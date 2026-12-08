@@ -6,14 +6,87 @@ export const G = {
   uFenster: { value: 0 },     // Helligkeit der Fenster
   uNass: { value: 0.4 },      // Nässe der Straße
   uRausch: { value: null },
+  uRegen: { value: 0 },       // Stärke des Regens
+  uZeit: { value: 0 },        // Sekunden seit Start
+  uNeon: { value: 1 },        // Helligkeit der Neonröhren
 };
 
 const HASH = `
 float h12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 `;
 
+// Tropfenringe auf nassem Boden: liefert die Neigung (xy) und ein kurzes Aufblitzen (z).
+const RINGE = `
+vec3 ringe( vec2 p, float zeit ) {
+  vec2 n = vec2( 0.0 ); float bl = 0.0;
+  for ( int k = 0; k < 2; k ++ ) {
+    vec2 q = p * ( k == 0 ? 1.0 : 1.73 ) + float( k ) * 7.3;
+    vec2 i = floor( q ), f = fract( q ) - 0.5;
+    float h = h12( i + float( k ) * 31.0 );
+    float t = fract( zeit * ( 0.9 + h * 0.7 ) + h * 9.0 );
+    vec2 c = ( vec2( h12( i + 3.1 ), h12( i + 8.7 ) ) - 0.5 ) * 0.5;
+    vec2 v = f - c; float d = length( v ), rad = t * 0.42;
+    float welle = sin( ( d - rad ) * 46.0 ) * smoothstep( 0.07, 0.0, abs( d - rad ) ) * ( 1.0 - t ) * ( 1.0 - t );
+    n += v / ( d + 1e-3 ) * welle;
+    bl += smoothstep( 0.035, 0.0, d ) * smoothstep( 0.12, 0.0, t );
+  }
+  return vec3( n, bl );
+}`;
+
+// Nasser Boden. schwelle: ab welchem Rauschwert Pfützen stehen; glatt: wie stark die Nässe die Fläche glättet.
+function nass(m, schwelle, glatt) {
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, { uNass: G.uNass, uRausch: G.uRausch, uRegen: G.uRegen, uZeit: G.uZeit });
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWelt;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\n vWelt = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uNass, uRegen, uZeit;\nuniform sampler2D uRausch;\nvarying vec3 vWelt;\n' + HASH + RINGE)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        float pf = texture2D( uRausch, vWelt.xz * 0.0228 ).r * 0.65 + texture2D( uRausch, vWelt.xz * 0.00517 + 0.3 ).r * 0.35;
+        float pfz = smoothstep( ${schwelle.toFixed(2)} - 0.2 * uNass, ${(schwelle + 0.06).toFixed(2)} - 0.2 * uNass, pf ) * step( 0.01, uNass );
+        roughnessFactor = mix( roughnessFactor * ( 1.0 - ${glatt.toFixed(2)} * uNass ), 0.03, pfz );
+        diffuseColor.rgb *= mix( 1.0 - 0.32 * uNass, 0.4, pfz );
+        vec3 rg = uRegen > 0.01 ? ringe( vWelt.xz * 2.3, uZeit ) : vec3( 0.0 );`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        normal = normalize( mix( normal, normalize( vNormal ), pfz ) );
+        normal = normalize( normal + ( viewMatrix * vec4( rg.x, 0.0, rg.y, 0.0 ) ).xyz * 0.55 * uRegen * ( 0.3 + 0.7 * pfz ) );`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3( 0.55, 0.6, 0.7 ) * rg.z * uRegen * 0.12;');
+  };
+  m.customProgramCacheKey = () => 'nass' + schwelle + '_' + glatt;
+  return m;
+}
+
+// Neonröhren: leuchten in ihrer Eckfarbe, summen leicht, und manche Schilder flackern oder setzen kurz aus.
+function neon() {
+  const m = new THREE.MeshBasicMaterial({ vertexColors: true });
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uZeit = G.uZeit; sh.uniforms.uNeon = G.uNeon;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform float uZeit, uNeon;\nvarying float vNeon;')
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        #ifdef USE_INSTANCING
+          vec3 nOrt = ( modelMatrix * instanceMatrix * vec4( 0.0, 0.0, 0.0, 1.0 ) ).xyz;
+        #else
+          vec3 nOrt = ( modelMatrix * vec4( 0.0, 0.0, 0.0, 1.0 ) ).xyz;
+        #endif
+        float nh = fract( sin( dot( nOrt.xz + nOrt.y, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
+        float summen = 0.95 + 0.05 * sin( uZeit * 47.0 + nh * 40.0 );
+        float takt = floor( uZeit * 11.0 + nh * 100.0 );
+        float zufall = fract( sin( takt * 12.345 + nh * 71.0 ) * 4375.85 );
+        float aus = step( 0.985, zufall );
+        float kaputt = step( 0.86, nh ) * step( 0.55, fract( sin( floor( uZeit * 17.0 ) * 3.71 + nh * 13.0 ) * 951.3 ) ) * step( 0.6, sin( uZeit * 0.7 + nh * 30.0 ) );
+        vNeon = uNeon * summen * ( 1.0 - 0.75 * aus ) * ( 1.0 - 0.85 * kaputt );`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vNeon;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 1.0 ), 0.3 ) * vNeon;');
+  };
+  m.customProgramCacheKey = () => 'neon';
+  return m;
+}
+
 // Fassade: eine Kachel = ein Fenster. Jedes Fenster leuchtet für sich (an/aus, warm/kalt).
-function fassade(t) {
+function fassade(t, feld = false) {
   const m = new THREE.MeshStandardMaterial({
     map: t.map, normalMap: t.normal, roughnessMap: t.orm, metalnessMap: t.orm, roughness: 1, metalness: 1,
     emissiveMap: t.emis, emissive: 0xffffff, vertexColors: true,
@@ -23,6 +96,25 @@ function fassade(t) {
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uAnteil = G.uAnteil;
     sh.uniforms.uFenster = G.uFenster;
+    // Fassadenfelder aus Blender: jede Instanz zeigt ihre eigene Kachel (eigener Fensterplatz für das Licht).
+    if (feld) sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute vec2 aKachel;')
+      .replace('#include <uv_vertex>', `#include <uv_vertex>
+        #ifdef USE_MAP
+          vMapUv += aKachel;
+        #endif
+        #ifdef USE_NORMALMAP
+          vNormalMapUv += aKachel;
+        #endif
+        #ifdef USE_ROUGHNESSMAP
+          vRoughnessMapUv += aKachel;
+        #endif
+        #ifdef USE_METALNESSMAP
+          vMetalnessMapUv += aKachel;
+        #endif
+        #ifdef USE_EMISSIVEMAP
+          vEmissiveMapUv += aKachel;
+        #endif`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform float uAnteil;\nuniform float uFenster;\n' + HASH)
       .replace('#include <color_fragment>', ton ? '#include <color_fragment>' :
@@ -34,14 +126,14 @@ function fassade(t) {
         vec3 fTon = mix( vec3( 1.0, 0.74, 0.44 ), vec3( 0.78, 0.9, 1.0 ), step( 0.7, h12( fid + 5.7 ) ) );
         totalEmissiveRadiance *= fAn * fHell * uFenster * fTon;`);
   };
-  m.customProgramCacheKey = () => 'fassade' + (ton ? 1 : 0);
+  m.customProgramCacheKey = () => 'fassade' + (ton ? 1 : 0) + (feld ? 'f' : '');
   return m;
 }
 
 export function baueMaterial(T) {
   G.uRausch.value = T.rausch;
-  const M = { stil: {} };
-  for (const n in T.stil) M.stil[n] = fassade(T.stil[n]);
+  const M = { stil: {}, feld: {} };
+  for (const n in T.stil) { M.stil[n] = fassade(T.stil[n]); M.feld[n] = fassade(T.stil[n], true); }
 
   M.ziegel = new THREE.MeshStandardMaterial({ map: T.ziegel.map, normalMap: T.ziegel.normal, roughness: 0.92, vertexColors: true });
   M.stein = new THREE.MeshStandardMaterial({ map: T.stein.map, normalMap: T.stein.normal, roughness: 0.85, vertexColors: true });
@@ -59,22 +151,12 @@ export function baueMaterial(T) {
   M.werbung = new THREE.MeshStandardMaterial({ map: T.werbung, emissiveMap: T.werbung, emissive: 0xffffff, emissiveIntensity: 0.3, roughness: 0.5 });
   M.schirm = new THREE.MeshStandardMaterial({ map: T.werbung, emissiveMap: T.werbung, emissive: 0xffffff, emissiveIntensity: 1, roughness: 0.3 });
   M.leucht = new THREE.MeshBasicMaterial({ vertexColors: true });
+  // Lichtschein hinter Neonschildern
+  M.schein = new THREE.MeshBasicMaterial({ map: T.licht, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
 
-  // Asphalt mit Pfützen: glatte, dunkle Flecken, die den Himmel spiegeln.
-  M.asphalt = new THREE.MeshStandardMaterial({ map: T.asphalt.map, normalMap: T.asphalt.normal, roughnessMap: T.asphalt.orm, roughness: 1, metalness: 0 });
-  M.asphalt.onBeforeCompile = (sh) => {
-    sh.uniforms.uNass = G.uNass;
-    sh.uniforms.uRausch = G.uRausch;
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uNass;\nuniform sampler2D uRausch;')
-      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        float pf = texture2D( uRausch, vMapUv * 0.137 ).r * 0.65 + texture2D( uRausch, vMapUv * 0.031 + 0.3 ).r * 0.35;
-        float pfz = smoothstep( 0.66 - 0.2 * uNass, 0.72 - 0.2 * uNass, pf ) * step( 0.01, uNass );
-        roughnessFactor = mix( roughnessFactor * ( 1.0 - 0.45 * uNass ), 0.03, pfz );
-        diffuseColor.rgb *= mix( 1.0 - 0.3 * uNass, 0.4, pfz );`)
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = normalize( mix( normal, normalize( vNormal ), pfz ) );');
-  };
-  M.gehweg = new THREE.MeshStandardMaterial({ map: T.gehweg.map, normalMap: T.gehweg.normal, roughness: 0.88 });
+  // Asphalt und Gehweg werden nass: dunkler, glatter, mit Pfützen und Tropfenringen im Regen.
+  M.asphalt = nass(new THREE.MeshStandardMaterial({ map: T.asphalt.map, normalMap: T.asphalt.normal, roughnessMap: T.asphalt.orm, roughness: 1, metalness: 0 }), 0.66, 0.55);
+  M.gehweg = nass(new THREE.MeshStandardMaterial({ map: T.gehweg.map, normalMap: T.gehweg.normal, roughness: 0.88 }), 0.8, 0.5);
   M.bord = new THREE.MeshStandardMaterial({ map: T.stein.map, normalMap: T.stein.normal, roughness: 0.8, color: 0x9a9a98 });
   M.farbe = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   M.abzieh = new THREE.MeshStandardMaterial({ map: T.abzieh, transparent: true, depthWrite: false, roughness: 0.75, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
@@ -94,6 +176,7 @@ export function baueMaterial(T) {
   M.lichtvorn = new THREE.MeshBasicMaterial({ vertexColors: true });
   M.lichthinten = new THREE.MeshBasicMaterial({ vertexColors: true });
   M.glimm = new THREE.MeshBasicMaterial({ vertexColors: true });
+  M.lichtneon = neon();
   M.amp = {};
   for (const g of ['ns', 'ow']) for (const f of ['r', 'g', 'n']) M.amp[g + '_' + f] = new THREE.MeshBasicMaterial({ color: 0x111111 });
   return M;

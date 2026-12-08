@@ -37,6 +37,12 @@ export class Bild {
         this.ao = ao;
         c.addPass(ao);
       }
+      if (this.vorn) {
+        // Die Waffe in der Hand: eigene Szene, nach der Welt gezeichnet, mit frischer Tiefe (ragt nie in Wände).
+        const p = new RenderPass(this.vorn.scene, this.vorn.kamera);
+        p.clear = false; p.clearDepth = true;
+        c.addPass(p);
+      }
       this.bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.42, 0.75, 0.9);
       c.addPass(this.bloom);
       c.addPass(new OutputPass());
@@ -50,9 +56,16 @@ export class Bild {
     this.r.setSize(w, h, false);
     if (this.composer) this.composer.setSize(w, h);
     if (this.kamera) { this.kamera.aspect = w / h; this.kamera.updateProjectionMatrix(); }
+    if (this.vorn && this.vorn.groesse) this.vorn.groesse(w, h);
   }
 
   zeichne() {
-    if (this.composer) this.composer.render(); else this.r.render(this.scene, this.kamera);
+    if (this.composer) { this.composer.render(); return; }
+    this.r.render(this.scene, this.kamera);
+    if (this.vorn && this.vorn.sichtbar !== false) {
+      this.r.autoClear = false; this.r.clearDepth();
+      this.r.render(this.vorn.scene, this.vorn.kamera);
+      this.r.autoClear = true;
+    }
   }
 }

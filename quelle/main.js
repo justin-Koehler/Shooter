@@ -15,6 +15,11 @@ import { Bild } from './bild.js';
 import { Eingabe } from './eingabe.js';
 import { Spieler } from './spieler.js';
 import { STUFEN, naechsteStufe, startStufe } from './stufen.js';
+import { Wetter } from './wetter.js';
+import { Luft } from './luft.js';
+import { Blaster } from './blaster.js';
+import { Schuss, ziele } from './schuss.js';
+import { Klang } from './klang.js';
 
 const $ = (id) => document.getElementById(id);
 const url = new URLSearchParams(location.search);
@@ -59,12 +64,16 @@ async function start() {
 
   melde('Modelle laden …', 0.3); await warte();
   const lade = (n) => (MODELLDATEN[n] ? ladeGlb(MODELLDATEN[n]) : Promise.resolve(null)).catch((e) => { throw new Error(`Modell ${n} ist beschädigt: ${e.message}`); });
-  const [mStadt, mAutos, mKampf] = await Promise.all([lade('stadt'), lade('autos'), lade('kampf')]);
+  const [mStadt, mAutos, mKampf, mWaffe, mFassade, mNeon] = await Promise.all(['stadt', 'autos', 'kampf', 'waffe', 'fassade', 'neon'].map(lade));
   const V = vorlagen();
   if (mStadt) for (const n in mStadt) V[n] = flach(mStadt[n]);
+  if (mNeon) for (const n in mNeon) V[n] = flach(mNeon[n]);
 
   melde('Stadt bauen …', 0.45); await warte();
-  const W = baueWelt(scene, T, M, V, { fern: S.fern });
+  let kit = null;
+  if (mFassade) { kit = {}; for (const n in mFassade) kit[n] = flach(mFassade[n]); }
+  const W = baueWelt(scene, T, M, V, { fern: S.fern, kit });
+  W.setzeDetail(S.fassade);
 
   melde('Verkehr …', 0.75); await warte();
   const r = zufall(99);
@@ -79,7 +88,13 @@ async function start() {
   let zeit = url.get('zeit') || 'abend';
   if (!ZEITEN[zeit]) zeit = 'abend';
   himmel.setze(zeit);
+  const blaster = new Blaster(), klang = new Klang();
+  const schuss = new Schuss(scene, mWaffe, M);
+  bild.vorn = { scene: schuss.szene, kamera: schuss.kamera, groesse: (w, h) => schuss.groesse(w, h) };
   bild.setze(stufe, scene, kamera);
+  const wetter = new Wetter(zufall(Date.now() % 100000));
+  if (url.get('wetter')) { wetter.erzwinge(url.get('wetter')); if (url.get('wetter') === 'regen') { wetter.regen = wetter.ziel; wetter.nass = 1; } wetter.rest = 1e9; }
+  const luft = new Luft(scene, W.lichter, { viele: stufe === 'hoch' ? 1 : stufe === 'mittel' ? 0.6 : 0.3 });
 
   const eingabe = new Eingabe(canvas);
   const spieler = new Spieler(kamera, raum, eingabe);
@@ -88,7 +103,7 @@ async function start() {
   if (url.get('nick')) spieler.nick = parseFloat(url.get('nick'));
   if (url.get('flug')) spieler.flug = true;
 
-  const spiel = { scene, kamera, bild, himmel, spieler, verkehr, fuhrpark, raum, W, M, T, eingabe, zeit, stufe, uhr: 0, modelle: { stadt: mStadt, autos: mAutos, kampf: mKampf } };
+  const spiel = { scene, kamera, bild, himmel, wetter, luft, blaster, schuss, klang, spieler, verkehr, fuhrpark, raum, W, M, T, eingabe, zeit, stufe, uhr: 0, modelle: { stadt: mStadt, autos: mAutos, kampf: mKampf } };
   window.__spiel = spiel;
 
   addEventListener('resize', () => bild.groesse());
@@ -96,13 +111,23 @@ async function start() {
   const naechsteZeit = () => { const n = Object.keys(ZEITEN); spiel.zeit = n[(n.indexOf(spiel.zeit) + 1) % n.length]; himmel.setze(spiel.zeit); $('k-zeit').textContent = ZEITEN[spiel.zeit].name; };
   $('k-zeit').textContent = ZEITEN[zeit].name;
   $('k-zeit').onclick = naechsteZeit;
-  const setzeStufe = (n) => { spiel.stufe = n; himmel.schatten(STUFEN[n].schatten); bild.setze(n, scene, kamera); $('k-stufe').textContent = 'Grafik: ' + n; merk.setz('stufe', n); };
+  const setzeStufe = (n) => { spiel.stufe = n; W.setzeDetail(STUFEN[n].fassade); himmel.schatten(STUFEN[n].schatten); bild.setze(n, scene, kamera); $('k-stufe').textContent = 'Grafik: ' + n; merk.setz('stufe', n); };
   $('k-stufe').textContent = 'Grafik: ' + stufe;
   $('k-stufe').onclick = () => { const n = Object.keys(STUFEN); setzeStufe(n[(n.indexOf(spiel.stufe) + 1) % n.length]); };
 
   $('lade').style.display = 'none';
   $('start').style.display = 'flex';
-  $('los').onclick = () => { $('start').style.display = 'none'; $('hud').style.display = 'block'; eingabe.aktiv = true; eingabe.sperren(); };
+  $('los').onclick = () => { $('start').style.display = 'none'; $('hud').style.display = 'block'; eingabe.aktiv = true; eingabe.sperren(); klang.start(); };
+  // Daumen-Stick sichtbar machen
+  const stick = $('stick'), knauf = $('knauf');
+  eingabe.stickZeigen = (an, x, y, dx, dy) => {
+    stick.style.display = an ? 'block' : 'none';
+    if (an) { stick.style.left = x + 'px'; stick.style.top = y + 'px'; knauf.style.transform = `translate(${dx}px, ${dy}px)`; }
+  };
+  schuss.treffer = (p) => klang.einschlag(p.distanceTo(kamera.position));
+  const kreuz = $('kreuz'), munition = $('munition'), ladeAnzeige = $('ladebalken');
+  const _o = new THREE.Vector3(), _d = new THREE.Vector3(), _m = new THREE.Vector3(), _r = new THREE.Vector3(), _u = new THREE.Vector3();
+  let munAlt = -1;
   if (url.get('auto')) $('los').onclick();
 
   // Hauptschleife
@@ -115,13 +140,41 @@ async function start() {
     if (dt <= 0) return;
     spiel.uhr += dt;
     if (eingabe.war('zeit')) naechsteZeit();
+    if (eingabe.war('wetter')) wetter.erzwinge(wetter.ziel > 0 ? 'trocken' : 'regen');
+    wetter.schritt(dt);
+    himmel.wetter(wetter.regen, wetter.nass);
     const phase = ampelPhase(spiel.uhr);
     himmel.ampel(phase);
     spiel.hindernisse = [spieler.k];
     verkehr.schritt(dt, phase, spieler.flug ? null : spiel.hindernisse);
     fuhrpark.schritt(kamera.position, spieler.k);
+    const blick = { bx: eingabe.bx, by: eingabe.by };
     spieler.schritt(dt, fuhrpark.kaesten);
+    // Schießen
+    const darf = eingabe.aktiv && !spieler.gesperrt && !spieler.flug;
+    const lud = blaster.laedt;
+    const n = blaster.schritt(dt, darf && eingabe.feuer, darf && eingabe.war('nachladen'));
+    if (blaster.laedt && !lud) klang.nachladen();
+    for (let k = 0; k < n; k++) {
+      kamera.getWorldDirection(_d);
+      _r.set(1, 0, 0).applyQuaternion(kamera.quaternion); _u.set(0, 1, 0).applyQuaternion(kamera.quaternion);
+      const w = Math.random() * 6.283, a = Math.sqrt(Math.random()) * blaster.streuung;
+      _d.addScaledVector(_r, Math.cos(w) * a).addScaledVector(_u, Math.sin(w) * a).normalize();
+      const z = ziele(raum, _o.copy(kamera.position), _d, 320, fuhrpark.kaesten);
+      schuss.feuer(schuss.muendungsOrt(kamera, _m), z.punkt, z.normale, z.kasten);
+      spieler.rueckstoss += 0.011;
+      spieler.gier += (Math.random() - 0.5) * 0.004;
+      klang.schuss();
+    }
+    schuss.schritt(dt, kamera, spieler, himmel, blaster.laedt ? 1 - blaster.rest / blaster.ladezeit + 0.001 : 0, blick, raum);
+    bild.vorn.sichtbar = !spieler.flug; schuss.halter.visible = !spieler.flug;
+    const spalt = 7 + blaster.streuung * 520 + Math.min(10, spieler.tempo * 0.9);
+    kreuz.style.setProperty('--spalt', spalt.toFixed(1) + 'px');
+    if (blaster.magazin !== munAlt) { munAlt = blaster.magazin; munition.textContent = blaster.magazin; munition.classList.toggle('knapp', blaster.magazin <= 6); }
+    ladeAnzeige.style.width = blaster.laedt ? Math.round((1 - blaster.rest / blaster.ladezeit) * 100) + '%' : '0';
+    klang.regen(wetter.regen);
     himmel.schritt(dt, kamera, spieler.ort);
+    luft.schritt(dt, kamera, ZEITEN[spiel.zeit], wetter.regen, wetter.nass, himmel.dir);
     bild.zeichne();
     // Bildrate messen, bei Ruckeln eine Stufe herunter
     fpsZeit += dt; fpsBilder++;

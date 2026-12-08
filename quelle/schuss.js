@@ -1,0 +1,348 @@
+// Die Waffe in der Hand (eigene kleine Szene vor der Welt) und alles, was beim Schießen zu sehen ist:
+// Energiebolzen, Funken, Brandflecken, Mündungsblitz.
+import * as THREE from 'three';
+import { alsObjekt } from './modelle.js';
+import { artMaterial } from './material.js';
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const _a = V(0, 0, 0), _b = V(0, 0, 0), _c = V(0, 0, 0), _q = new THREE.Quaternion();
+
+// Ersatz-Blaster aus Quadern, falls das Blender-Modell fehlt.
+function ersatzBlaster(M) {
+  const g = new THREE.Group();
+  const teil = (w, h, t, x, y, z, mat) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, t), mat); m.position.set(x, y, z); g.add(m); return m; };
+  const dunkel = new THREE.MeshStandardMaterial({ color: 0x2b2e33, roughness: 0.45, metalness: 0.6 });
+  const rot = new THREE.MeshStandardMaterial({ color: 0xc8102e, roughness: 0.4, metalness: 0.5 });
+  const leucht = new THREE.MeshBasicMaterial({ color: 0x3fd0ff });
+  teil(0.42, 0.075, 0.06, 0.14, 0.085, 0, dunkel);
+  teil(0.05, 0.14, 0.045, -0.01, 0, 0, dunkel).rotation.z = 0.25;
+  teil(0.2, 0.03, 0.064, 0.2, 0.05, 0, rot);
+  teil(0.16, 0.012, 0.02, 0.1, 0.125, 0, leucht);
+  const schlitten = new THREE.Group(); schlitten.position.set(-0.02, 0.13, 0); g.add(schlitten);
+  const s = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.03, 0.062), dunkel); schlitten.add(s);
+  const muendung = new THREE.Group(); muendung.position.set(0.36, 0.085, 0); g.add(muendung);
+  g.teil = { schlitten, muendung };
+  return g;
+}
+
+const BOLZEN_V = `
+attribute vec3 aA; attribute vec3 aB; attribute float aStark;
+varying vec2 vQ; varying float vS;
+void main() {
+  vec3 achse = aB - aA;
+  vec3 mitte = mix( aA, aB, position.y );
+  vec3 seite = normalize( cross( achse, cameraPosition - mitte ) );
+  float weit = distance( cameraPosition, mitte );
+  vec3 w = mitte + seite * position.x * max( 0.09, weit * 0.006 );
+  vQ = position.xy; vS = aStark;
+  gl_Position = projectionMatrix * viewMatrix * vec4( w, 1.0 );
+}`;
+const BOLZEN_F = `
+uniform vec3 uFarbe;
+varying vec2 vQ; varying float vS;
+void main() {
+  float quer = 1.0 - abs( vQ.x ) * 2.0;
+  float kern = smoothstep( 0.55, 1.0, quer );
+  float laengs = smoothstep( 0.0, 0.5, vQ.y ) * smoothstep( 1.0, 0.92, vQ.y );
+  vec3 c = ( uFarbe * quer * quer * 2.2 + vec3( 1.0 ) * kern * 2.5 ) * laengs * vS;
+  if ( max( c.r, max( c.g, c.b ) ) < 0.01 ) discard;
+  gl_FragColor = vec4( c, 1.0 );
+}`;
+const FUNKEN_V = `
+attribute float aLeben; attribute vec3 aFarbe;
+varying float vL; varying vec3 vF;
+uniform float uHoehe;
+void main() {
+  vec4 mv = viewMatrix * vec4( position, 1.0 );
+  vL = aLeben; vF = aFarbe;
+  gl_PointSize = clamp( uHoehe * ( 0.02 + 0.05 * aLeben ) / max( - mv.z, 0.3 ), 1.0, 40.0 ) * step( 0.001, aLeben );
+  gl_Position = projectionMatrix * mv;
+}`;
+const FUNKEN_F = `
+varying float vL; varying vec3 vF;
+void main() {
+  float d = length( gl_PointCoord - 0.5 );
+  float a = smoothstep( 0.5, 0.0, d ) * vL;
+  if ( a < 0.01 ) discard;
+  gl_FragColor = vec4( mix( vF, vec3( 1.0 ), smoothstep( 0.6, 1.0, vL ) * 0.7 ) * a * 2.4, 1.0 );
+}`;
+const FLECK_V = `
+attribute float aStart;
+uniform float uZeit;
+varying vec2 vQ; varying float vAlter;
+void main() {
+  vQ = uv; vAlter = uZeit - aStart;
+  gl_Position = projectionMatrix * viewMatrix * vec4( position, 1.0 );
+}`;
+const FLECK_F = `
+varying vec2 vQ; varying float vAlter;
+void main() {
+  float d = length( vQ - 0.5 ) * 2.0;
+  float russ = smoothstep( 1.0, 0.25, d ) * 0.78 * smoothstep( 14.0, 9.0, vAlter );
+  float glut = smoothstep( 0.55, 0.0, d ) * exp( - vAlter * 1.6 );
+  vec3 c = mix( vec3( 0.015 ), vec3( 1.0, 0.75, 0.45 ) * 3.0 + vec3( 0.2, 0.9, 1.6 ), glut );
+  float a = max( russ, glut );
+  if ( a < 0.01 || vAlter < 0.0 ) discard;
+  gl_FragColor = vec4( c, a );
+}`;
+
+export class Schuss {
+  // modell: geladene waffe.glb (oder null), M: Materialien, scene: die Welt
+  constructor(scene, modell, M) {
+    this.scene = scene;
+    // --- Waffe vor der Kamera
+    this.szene = new THREE.Scene();
+    this.kamera = new THREE.PerspectiveCamera(52, 1, 0.03, 8);
+    this.sonne = new THREE.DirectionalLight(0xffffff, 1);
+    this.hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1);
+    this.blitzLicht = new THREE.PointLight(0x66d8ff, 0, 3, 1.5);
+    this.szene.add(this.sonne, this.sonne.target, this.hemi, this.blitzLicht);
+    this.halter = new THREE.Group();     // sitzt an der Kamera
+    this.gelenk = new THREE.Group();     // bewegt die Waffe (Wippen, Rückstoß, Nachladen)
+    this.szene.add(this.halter); this.halter.add(this.gelenk);
+    const mat = (art) => artMaterial(M, art);
+    let blaster;
+    if (modell && modell.blaster) {
+      blaster = alsObjekt(modell.blaster, mat);
+      for (const n of ['hand_r', 'hand_l']) if (modell[n]) blaster.add(alsObjekt(modell[n], mat));
+    } else blaster = ersatzBlaster(M);
+    blaster.traverse((o) => { o.castShadow = false; o.frustumCulled = false; });
+    blaster.rotation.y = Math.PI / 2;    // Modell: Lauf nach +x; Kamera blickt nach −z
+    this.blaster = blaster;
+    this.gelenk.add(blaster);
+    this.schlitten = blaster.teil.schlitten || null;
+    this.schlittenX = this.schlitten ? this.schlitten.position.x : 0;
+    this.muendung = blaster.teil.muendung || blaster;
+    this.RUHE = V(0.165, -0.2, -0.43);
+    // Mündungsblitz
+    const bg = new THREE.PlaneGeometry(0.34, 0.34);
+    this.blitz = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ map: sternTextur(), color: 0x9fe8ff, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+    this.blitz.renderOrder = 5;
+    this.szene.add(this.blitz);
+
+    // --- Bolzen
+    const N = 40;
+    this.nB = N; this.bolzen = [];
+    const g = new THREE.InstancedBufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3));
+    g.setIndex([0, 1, 2, 0, 2, 3]);
+    this.bA = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3); this.bB = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3);
+    this.bS = new THREE.InstancedBufferAttribute(new Float32Array(N), 1);
+    for (const a of [this.bA, this.bB, this.bS]) a.setUsage(THREE.DynamicDrawUsage);
+    g.setAttribute('aA', this.bA); g.setAttribute('aB', this.bB); g.setAttribute('aStark', this.bS);
+    g.instanceCount = N;
+    this.bolzenNetz = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uFarbe: { value: new THREE.Color(0.2, 0.75, 1.0) } }, vertexShader: BOLZEN_V, fragmentShader: BOLZEN_F, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
+    this.bolzenNetz.frustumCulled = false; this.bolzenNetz.renderOrder = 7;
+    scene.add(this.bolzenNetz);
+
+    // --- Funken
+    const F = 420;
+    this.nF = F; this.fNaechster = 0;
+    this.fPos = new Float32Array(F * 3); this.fVel = new Float32Array(F * 3); this.fLeben = new Float32Array(F); this.fFarbe = new Float32Array(F * 3); this.fDauer = new Float32Array(F);
+    const fg = new THREE.BufferGeometry();
+    this.fAttrP = new THREE.BufferAttribute(this.fPos, 3).setUsage(THREE.DynamicDrawUsage);
+    this.fAttrL = new THREE.BufferAttribute(this.fLeben, 1).setUsage(THREE.DynamicDrawUsage);
+    this.fAttrF = new THREE.BufferAttribute(this.fFarbe, 3).setUsage(THREE.DynamicDrawUsage);
+    fg.setAttribute('position', this.fAttrP); fg.setAttribute('aLeben', this.fAttrL); fg.setAttribute('aFarbe', this.fAttrF);
+    this.uF = { uHoehe: { value: 800 } };
+    this.funken = new THREE.Points(fg, new THREE.ShaderMaterial({ uniforms: this.uF, vertexShader: FUNKEN_V, fragmentShader: FUNKEN_F, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    this.funken.frustumCulled = false; this.funken.renderOrder = 7;
+    scene.add(this.funken);
+
+    // --- Brandflecken
+    const K = 72;
+    this.nK = K; this.kNaechster = 0;
+    this.kPos = new Float32Array(K * 12); this.kStart = new Float32Array(K * 4).fill(-1e6);
+    const kg = new THREE.BufferGeometry(), kuv = new Float32Array(K * 8), ki = [];
+    for (let k = 0; k < K; k++) { kuv.set([0, 0, 1, 0, 1, 1, 0, 1], k * 8); ki.push(k * 4, k * 4 + 1, k * 4 + 2, k * 4, k * 4 + 2, k * 4 + 3); }
+    this.kAttrP = new THREE.BufferAttribute(this.kPos, 3).setUsage(THREE.DynamicDrawUsage);
+    this.kAttrS = new THREE.BufferAttribute(this.kStart, 1).setUsage(THREE.DynamicDrawUsage);
+    kg.setAttribute('position', this.kAttrP); kg.setAttribute('uv', new THREE.BufferAttribute(kuv, 2)); kg.setAttribute('aStart', this.kAttrS);
+    kg.setIndex(ki);
+    this.uK = { uZeit: { value: 0 } };
+    this.flecken = new THREE.Mesh(kg, new THREE.ShaderMaterial({ uniforms: this.uK, vertexShader: FLECK_V, fragmentShader: FLECK_F, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }));
+    this.flecken.frustumCulled = false; this.flecken.renderOrder = 2;
+    scene.add(this.flecken);
+
+    // Licht des Mündungsblitzes in der Welt
+    this.weltBlitz = new THREE.PointLight(0x66d8ff, 0, 16, 1.6);
+    scene.add(this.weltBlitz);
+
+    this.tritt = 0; this.lade = 0; this.zeit = 0; this.schatten = 1; this.schattenUhr = 0;
+    this.schwung = V(0, 0, 0);
+    this.treffer = null;      // Rückruf: (punkt, normale, kasten) wenn ein Bolzen einschlägt
+  }
+
+  // Ein Bolzen von der Mündung zum Ziel. Der Einschlag passiert, wenn er ankommt.
+  feuer(von, ziel, normale, kasten) {
+    const l = von.distanceTo(ziel);
+    this.bolzen.push({ von: von.clone(), dir: ziel.clone().sub(von).divideScalar(Math.max(l, 1e-3)), l, weg: Math.min(1.2, l), normale: normale ? normale.clone() : null, kasten });
+    if (this.bolzen.length > this.nB) this.bolzen.shift();
+    this.tritt = 1; this.blitzAn = 1;
+    this.blitzDreh = Math.random() * 6.28;
+  }
+
+  funkenWurf(p, n, anzahl, farbe, tempo = 7) {
+    for (let k = 0; k < anzahl; k++) {
+      const i = this.fNaechster; this.fNaechster = (i + 1) % this.nF;
+      this.fPos[i * 3] = p.x; this.fPos[i * 3 + 1] = p.y; this.fPos[i * 3 + 2] = p.z;
+      const rx = Math.random() * 2 - 1, ry = Math.random() * 2 - 1, rz = Math.random() * 2 - 1, v = tempo * (0.3 + Math.random());
+      this.fVel[i * 3] = (n.x * 0.9 + rx * 0.8) * v; this.fVel[i * 3 + 1] = (n.y * 0.9 + ry * 0.8) * v + 1.5; this.fVel[i * 3 + 2] = (n.z * 0.9 + rz * 0.8) * v;
+      this.fLeben[i] = 1; this.fDauer[i] = 0.25 + Math.random() * 0.45;
+      this.fFarbe[i * 3] = farbe[0]; this.fFarbe[i * 3 + 1] = farbe[1]; this.fFarbe[i * 3 + 2] = farbe[2];
+    }
+  }
+
+  fleck(p, n) {
+    const k = this.kNaechster; this.kNaechster = (k + 1) % this.nK;
+    const u = Math.abs(n.y) > 0.9 ? _a.set(1, 0, 0) : _a.set(0, 1, 0).cross(n).normalize();
+    const v = _b.copy(n).cross(u);
+    const s = 0.16 + Math.random() * 0.1, e = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+    for (let q = 0; q < 4; q++) {
+      const o = (k * 4 + q) * 3;
+      this.kPos[o] = p.x + (u.x * e[q][0] + v.x * e[q][1]) * s + n.x * 0.012;
+      this.kPos[o + 1] = p.y + (u.y * e[q][0] + v.y * e[q][1]) * s + n.y * 0.012;
+      this.kPos[o + 2] = p.z + (u.z * e[q][0] + v.z * e[q][1]) * s + n.z * 0.012;
+      this.kStart[k * 4 + q] = this.zeit;
+    }
+    this.kAttrP.needsUpdate = true; this.kAttrS.needsUpdate = true;
+  }
+
+  // Ort der Mündung in der Welt (für den Start der Bolzen).
+  muendungsOrt(kamera, ziel) {
+    return ziel.set(0.13, -0.11, -0.75).applyQuaternion(kamera.quaternion).add(kamera.position);
+  }
+
+  // z: Tageszeit-Werte, himmel: für das Licht, spieler: für Wippen; laedt 0..1 = Fortschritt des Nachladens (0 = lädt nicht)
+  schritt(dt, kamera, spieler, himmel, laedt, blick, raum) {
+    this.zeit += dt; this.uK.uZeit.value = this.zeit;
+    // Licht wie in der Welt; steht der Spieler im Schatten, bekommt auch die Waffe keine Sonne.
+    this.schattenUhr -= dt;
+    if (this.schattenUhr <= 0 && raum) {
+      this.schattenUhr = 0.15;
+      const p = kamera.position, d = himmel.dir;
+      this.imSchatten = raum.strahl(p.x, p.y, p.z, d.x, d.y, d.z, 400) !== null;
+    }
+    this.schatten += ((this.imSchatten ? 0.06 : 1) - this.schatten) * Math.min(1, 6 * dt);
+    this.sonne.color.copy(himmel.sonne.color); this.sonne.intensity = himmel.sonne.intensity * this.schatten;
+    this.sonne.position.copy(kamera.position).addScaledVector(himmel.dir, 10); this.sonne.target.position.copy(kamera.position);
+    this.hemi.color.copy(himmel.hemi.color); this.hemi.groundColor.copy(himmel.hemi.groundColor); this.hemi.intensity = himmel.hemi.intensity * 1.15;
+    this.szene.environment = this.scene.environment; this.szene.environmentIntensity = this.scene.environmentIntensity;
+
+    // Waffe folgt der Kamera, hängt beim Umsehen leicht nach, wippt beim Gehen
+    this.kamera.position.copy(kamera.position); this.kamera.quaternion.copy(kamera.quaternion);
+    this.halter.position.copy(kamera.position); this.halter.quaternion.copy(kamera.quaternion);
+    const s = this.schwung;
+    s.x += (-blick.bx * 0.9 - s.x) * Math.min(1, 10 * dt); s.y += (blick.by * 0.9 - s.y) * Math.min(1, 10 * dt);
+    s.x = Math.max(-0.05, Math.min(0.05, s.x)); s.y = Math.max(-0.05, Math.min(0.05, s.y));
+    const gang = Math.min(1, spieler.tempo / 5), ph = spieler.schritt_;
+    const rennt = spieler.tempo > 6.5 ? 1 : 0;
+    this.renn = (this.renn || 0) + (rennt - (this.renn || 0)) * Math.min(1, 7 * dt);
+    this.tritt = Math.max(0, this.tritt - dt * 9);
+    const kick = this.tritt * this.tritt;
+    const lp = laedt > 0 ? Math.sin(Math.min(1, laedt) * Math.PI) : 0;
+    const G = this.gelenk, R = this.RUHE;
+    G.position.set(
+      R.x + s.x + Math.sin(ph) * 0.012 * gang - this.renn * 0.05,
+      R.y + s.y + Math.abs(Math.cos(ph)) * 0.012 * gang - 0.008 * gang - lp * 0.2 - this.renn * 0.07 + (spieler.k.boden ? 0 : 0.012),
+      R.z + kick * 0.055 + lp * 0.05);
+    G.rotation.set(kick * 0.09 - lp * 0.75 + s.y * 0.6 - this.renn * 0.25, s.x * 0.8 + this.renn * 0.5, lp * 0.5 + Math.sin(ph) * 0.02 * gang);
+    if (this.schlitten) this.schlitten.position.x = this.schlittenX - kick * 0.032;
+
+    // Mündungsblitz
+    this.blitzAn = Math.max(0, (this.blitzAn || 0) - dt * 16);
+    this.blitz.material.opacity = this.blitzAn;
+    this.blitz.visible = this.blitzAn > 0.01;
+    if (this.blitz.visible) {
+      this.muendung.getWorldPosition(this.blitz.position);
+      this.blitz.quaternion.copy(kamera.quaternion);
+      this.blitz.rotateZ(this.blitzDreh || 0);
+      this.blitz.scale.setScalar(0.6 + this.blitzAn * 0.7);
+      this.blitzLicht.position.copy(this.blitz.position);
+    }
+    this.blitzLicht.intensity = this.blitzAn * 2.2;
+    this.weltBlitz.intensity = this.blitzAn * 26;
+    this.weltBlitz.position.copy(kamera.position).addScaledVector(_c.set(0, 0, -1).applyQuaternion(kamera.quaternion), 1.0);
+
+    // Bolzen fliegen
+    const TEMPO = 240, LANG = 7;
+    for (let k = this.bolzen.length - 1; k >= 0; k--) {
+      const b = this.bolzen[k];
+      b.weg += TEMPO * dt;
+      if (b.weg >= b.l) {
+        this.bolzen.splice(k, 1);
+        if (b.normale) {
+          _a.copy(b.von).addScaledVector(b.dir, b.l);
+          this.funkenWurf(_a, b.normale, 14, [0.3, 0.8, 1.0]);
+          this.funkenWurf(_a, b.normale, 8, [1.0, 0.7, 0.3], 4);
+          this.fleck(_a, b.normale);
+          if (this.treffer) this.treffer(_a, b.normale, b.kasten);
+        }
+      }
+    }
+    for (let k = 0; k < this.nB; k++) {
+      const b = this.bolzen[k];
+      if (!b) { this.bS.array[k] = 0; continue; }
+      const kopf = Math.min(b.weg, b.l), ende = Math.max(0, kopf - LANG);
+      this.bA.setXYZ(k, b.von.x + b.dir.x * ende, b.von.y + b.dir.y * ende, b.von.z + b.dir.z * ende);
+      this.bB.setXYZ(k, b.von.x + b.dir.x * kopf, b.von.y + b.dir.y * kopf, b.von.z + b.dir.z * kopf);
+      this.bS.array[k] = 1;
+    }
+    this.bA.needsUpdate = this.bB.needsUpdate = this.bS.needsUpdate = true;
+
+    // Funken fallen
+    let lebt = false;
+    for (let i = 0; i < this.nF; i++) {
+      if (this.fLeben[i] <= 0) continue;
+      lebt = true;
+      this.fLeben[i] -= dt / this.fDauer[i];
+      if (this.fLeben[i] <= 0) { this.fLeben[i] = 0; continue; }
+      this.fVel[i * 3 + 1] -= 16 * dt;
+      this.fPos[i * 3] += this.fVel[i * 3] * dt; this.fPos[i * 3 + 1] += this.fVel[i * 3 + 1] * dt; this.fPos[i * 3 + 2] += this.fVel[i * 3 + 2] * dt;
+      if (this.fPos[i * 3 + 1] < 0.03) { this.fPos[i * 3 + 1] = 0.03; this.fVel[i * 3 + 1] *= -0.35; }
+    }
+    if (lebt || this.funkenLief) { this.fAttrP.needsUpdate = true; this.fAttrL.needsUpdate = true; this.fAttrF.needsUpdate = true; }
+    this.funkenLief = lebt;
+  }
+
+  groesse(w, h) {
+    this.kamera.aspect = w / h; this.kamera.updateProjectionMatrix();
+    this.uF.uHoehe.value = h;
+  }
+}
+
+function sternTextur() {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d');
+  const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(190,240,255,0.7)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  x.globalCompositeOperation = 'lighter';
+  x.translate(64, 64);
+  for (let k = 0; k < 6; k++) {
+    x.rotate(Math.PI / 3 + 0.2 * k);
+    const s = x.createLinearGradient(0, 0, 62, 0);
+    s.addColorStop(0, 'rgba(255,255,255,0.9)'); s.addColorStop(1, 'rgba(120,220,255,0)');
+    x.fillStyle = s; x.beginPath(); x.moveTo(0, -5); x.lineTo(62, 0); x.lineTo(0, 5); x.fill();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+// Wohin trifft ein Strahl? Liefert { t, punkt, normale, kasten } – Häuser, Autos, Boden.
+export function ziele(raum, o, d, max, extra) {
+  let t = max, kasten = null;
+  const tr = raum.strahl(o.x, o.y, o.z, d.x, d.y, d.z, max, extra);
+  if (tr) { t = tr.t; kasten = tr.kasten; }
+  let boden = false;
+  if (d.y < -1e-6) { const tb = -o.y / d.y; if (tb < t) { t = tb; kasten = null; boden = true; } }
+  if (!kasten && !boden) return { t: max, punkt: o.clone().addScaledVector(d, max), normale: null, kasten: null };
+  const punkt = o.clone().addScaledVector(d, t), normale = new THREE.Vector3(0, 1, 0);
+  if (kasten) {
+    const b = kasten, a = [[punkt.x - b.x0, -1, 0, 0], [b.x1 - punkt.x, 1, 0, 0], [punkt.y - b.y0, 0, -1, 0], [b.y1 - punkt.y, 0, 1, 0], [punkt.z - b.z0, 0, 0, -1], [b.z1 - punkt.z, 0, 0, 1]];
+    let best = a[0];
+    for (const e of a) if (Math.abs(e[0]) < Math.abs(best[0])) best = e;
+    normale.set(best[1], best[2], best[3]);
+  }
+  return { t, punkt, normale, kasten };
+}

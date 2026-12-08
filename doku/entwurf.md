@@ -56,3 +56,29 @@ alles, was dazugehört, so detailliert wie im Browser möglich. Helden und Robot
 ## Dem Bauenden überlassen
 
 Genaue Farben, Mengen und Abstände der Möbel, Feinheiten der Texturen, Anzahl der Autos je Qualitätsstufe.
+
+## Nachtrag: realistischer Look, Wetter, Waffe (Wunsch vom 8.12.)
+
+Wunsch: Ich-Sicht mit sichtbarer Waffe, Staub in der Luft, Neonschilder, manchmal Regen – jeweils als Shader –, die Gebäude aus
+Blender, insgesamt ein möglichst realistischer Look.
+
+Entschieden (meine Wahl, weil der Weg mir überlassen wurde):
+
+- **Gebäude aus Blender als Bausatz, nicht als fertige Einzelhäuser.** Ein Feld = eine Fensterachse × ein Stockwerk, in Blender mit
+  echter Tiefe modelliert (zurückgesetzte Fenster, Fensterbänke, Pfosten, Pfeiler). Das Spiel setzt daraus per Instancing rund
+  60 000 Felder zu den Häusern der Innenstadt zusammen. Grund: Jedes Haus einzeln zu exportieren wären über 100 MB – zu viel für
+  Browser und Handy. Der Bausatz ist rund 100 KB groß. Verworfen: (a) alles als ein großes Blender-Modell (zu groß), (b) Tiefe nur
+  per Shader vortäuschen (keine echte Silhouette, kein Schattenwurf in den Laibungen).
+- Die Felder zeigen dieselbe gemalte Kachel wie die flache Wand (UV = Kachelkoordinate). So sehen ferne flache Häuser und nahe
+  modellierte gleich aus, und schwache Geräte (Stufe „niedrig“) schalten einfach auf die flachen Wände zurück.
+- **Regen** (`wetter.js` Regeln, `luft.js` Bild): Regenfäden als Instanzen in einem Kasten um die Kamera, Tropfenringe und Pfützen im
+  Boden-Shader, dunkler Himmel, mehr Dunst, Regenrauschen. Es regnet rund ein Viertel der Zeit; die Straße trocknet danach langsam.
+- **Lichtspiegel auf nasser Straße**: Jede Laterne und jedes Leuchtschild zieht einen Streifen zum Betrachter hin (Shader, kein
+  teures Spiegeln der ganzen Szene).
+- **Staub**: schwebende Teilchen um die Kamera, die im Gegenlicht aufleuchten; bei Regen verschwinden sie.
+- **Neon**: Röhrenschilder aus Blender (`neon.glb`) in Schaufenstern und als Ausleger; der Shader lässt sie summen und manche flackern.
+- **Waffe in der Hand** (`blaster.js` Regeln, `schuss.js` Bild, `klang.js` Ton): eigene kleine Szene vor der Welt, damit die Waffe nie
+  in Wände ragt. Energiebolzen, Funken, Brandflecken, Mündungsblitz, Rückstoß, Nachladen, Fadenkreuz, Munitionsanzeige, Touch-Knöpfe.
+
+Grenze, ehrlich gesagt: „Hyperrealistisch“ wie ein Konsolenspiel geht im Browser nicht (kein Raytracing, begrenzte Dreiecke und
+Texturen). Ziel ist das Beste, was ein Browser flüssig schafft.

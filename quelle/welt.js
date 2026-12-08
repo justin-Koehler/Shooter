@@ -12,11 +12,13 @@ const SW = P.GH;
 
 function netzMaterial(M, name) {
   if (name.startsWith('stil_')) return [M.stil[name.slice(5)], true, true];
+  if (name.startsWith('flach_')) return [M.stil[name.slice(6)], true, true];
+  if (name === 'kern') return [M.matt, true, false];
   if (name.startsWith('amp_')) return [M.amp[name.slice(4)], false, false];
   const tab = {
     stein: [M.stein, true, true], dach: [M.dach, false, true], ziegel: [M.ziegel, true, true], metall: [M.metall, true, true], matt: [M.matt, true, true],
     gras: [M.gras, false, true], scheibe: [M.scheibe, false, false], innen: [M.innen, false, false], schild: [M.schild, false, false],
-    strasse: [M.strasse, false, false], werbung: [M.werbung, false, false], schirm: [M.schirm, false, false], leucht: [M.leucht, false, false],
+    strasse: [M.strasse, false, false], schein: [M.schein, false, false], werbung: [M.werbung, false, false], schirm: [M.schirm, false, false], leucht: [M.leucht, false, false],
     wasser: [M.wasser, false, true], bord: [M.bord, false, true], gehweg: [M.gehweg, false, true], farbe: [M.farbe, false, true], abzieh: [M.abzieh, false, true],
   };
   return tab[name];
@@ -31,8 +33,53 @@ function alsGruppe(N, M, name) {
     const me = new THREE.Mesh(N.n[n].geo(), mat);
     me.castShadow = wirft; me.receiveShadow = faengt;
     if (n === 'scheibe') me.renderOrder = 2;
+    if (n === 'schein') me.renderOrder = 1;
+    me.name = n;
     g.add(me);
   }
+  return g;
+}
+
+// Setzt die Fassadenfelder eines Blocks als Instanzen. kit[name] = [{ art, geo }] aus Blender.
+function felderSetzen(felder, kit, M, r) {
+  const g = new THREE.Group();
+  g.name = 'felder';
+  const nach = {};
+  const m4 = new THREE.Matrix4();
+  let anzahl = 0;
+  for (const f of felder) {
+    const S = f.S, w = S.L / f.nb, sz = w / f.bw;
+    for (let k = 0; k < f.n; k++) for (let c = 0; c < f.nb; c++) {
+      const name = 'feld_' + f.stil + (r() < 0.16 ? '_b' : '_a');
+      if (!kit[name]) continue;
+      const p = S.P((c + 0.5) * w, f.y0 + k * f.fh, 0);
+      const e = nach[name] || (nach[name] = { m: [], ton: [], kachel: [] });
+      // Feld: +x nach außen, +y oben, −z von außen gesehen nach rechts
+      m4.set(S.n[0], 0, -S.t[0] * sz, p[0], 0, 1, 0, p[1], S.n[2], 0, -S.t[2] * sz, p[2], 0, 0, 0, 1);
+      for (let q = 0; q < 16; q++) e.m.push(m4.elements[q]);
+      e.ton.push(f.ton[0], f.ton[1], f.ton[2]);
+      e.kachel.push(f.uo + c, f.vo + k);
+      anzahl++;
+    }
+  }
+  for (const name in nach) {
+    const e = nach[name], n = e.kachel.length / 2, stil = name.split('_')[1];
+    for (const teil of kit[name]) {
+      const istKachel = teil.art === 'kachel';
+      const geo = new THREE.BufferGeometry();
+      geo.index = teil.geo.index;
+      for (const a in teil.geo.attributes) geo.setAttribute(a, teil.geo.attributes[a]);
+      if (istKachel) geo.setAttribute('aKachel', new THREE.InstancedBufferAttribute(new Float32Array(e.kachel), 2));
+      const mat = istKachel ? M.feld[stil] : teil.art === 'stein' || teil.art === 'ton' ? M.stein : artMaterial(M, teil.art);
+      const im = new THREE.InstancedMesh(geo, mat, n);
+      im.instanceMatrix.array.set(e.m);
+      if (istKachel || teil.art === 'ton') im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(e.ton), 3);
+      im.castShadow = false; im.receiveShadow = true;
+      im.name = name;
+      g.add(im);
+    }
+  }
+  g.userData.anzahl = anzahl;
   return g;
 }
 
@@ -44,7 +91,8 @@ export function baueWelt(scene, T, M, V, opt) {
   const koll = [], GN = new Netze(), FN = new Netze();
   const I = { lichtfleck: [] };
   for (const n in V) I[n] = [];
-  const sperr = [], dampf = [], parken = [];
+  const sperr = [], dampf = [], parken = [], lichter = [];
+  const detail = { felder: [], flach: [], kern: [], anzahl: 0 };
   const karte = { haeuser: [], park: bauRect(PARK.i, PARK.j) };
   const welt = new THREE.Group();
   scene.add(welt);
@@ -75,6 +123,8 @@ export function baueWelt(scene, T, M, V, opt) {
     }
     const N = new Netze();
     N.koll = koll;
+    if (st === 0) { N.lichter = lichter; N.inst = I; }
+    if (st === 0 && opt.kit) N.felder = [];
     gehwegPlatte(GN, i, j, koll);
     if (istPark(i, j)) park(N, I, r, koll);
     else for (const lot of lose(i, j, r)) {
@@ -85,6 +135,12 @@ export function baueWelt(scene, T, M, V, opt) {
     moebel(N, I, i, j, r, st === 0, koll, sperr);
     const g = alsGruppe(N, M, `block_${i}_${j}`);
     welt.add(g);
+    if (N.felder && N.felder.length) {
+      const fg = felderSetzen(N.felder, opt.kit, M, r);
+      welt.add(fg);
+      detail.felder.push(fg); detail.anzahl += fg.userData.anzahl;
+      for (const me of g.children) { if (me.name.startsWith('flach_')) detail.flach.push(me); else if (me.name === 'kern') detail.kern.push(me); }
+    }
   }
 
   // Kreuzungen: Ampeln und Straßenschilder
@@ -174,9 +230,16 @@ export function baueWelt(scene, T, M, V, opt) {
     const y = e.hoch || 0.2, h = e.s / 2;
     lf.quad([e.x - h, y, e.z + h], [e.x + h, y, e.z + h], [e.x + h, y, e.z - h], [e.x - h, y, e.z - h], [1, 1, 1], undefined, [0, 1, 0]);
   }
+  for (const e of I.lichtfleck) lichter.push({ x: e.x, y: e.hoch ? e.hoch + 3.6 : 7.4, z: e.z, farbe: [1.0, 0.72, 0.4], breite: e.hoch ? 0.8 : 1.5 });
   const lichtflecken = new THREE.Mesh(lf.geo(), M.lichtfleck);
   lichtflecken.renderOrder = 1;
   welt.add(lichtflecken);
 
-  return { welt, koll, spuren, parken, dampf, karte, AUTOFARBEN, LIEFERFARBEN, matrix };
+  // Modellierte Fassaden an- oder abschalten (aus = flache Texturwände, für schwache Geräte).
+  const setzeDetail = (an) => {
+    for (const o of detail.felder) o.visible = an;
+    for (const o of detail.kern) o.visible = an;
+    for (const o of detail.flach) o.visible = !an;
+  };
+  return { welt, koll, spuren, parken, dampf, karte, lichter, detail, setzeDetail, AUTOFARBEN, LIEFERFARBEN, matrix };
 }

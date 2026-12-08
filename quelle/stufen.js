@@ -1,8 +1,8 @@
 // Qualitätsstufen (ohne Grafik, damit die Regel getestet werden kann).
 export const STUFEN = {
-  niedrig: { pixel: 1, schatten: 0, nachbearbeitung: false, verdeckung: false, texturHoch: false, verkehr: 0.35, fern: 5, aniso: 2, sichtweite: 0.75 },
-  mittel: { pixel: 1.5, schatten: 2048, nachbearbeitung: true, verdeckung: false, texturHoch: false, verkehr: 0.6, fern: 7, aniso: 4, sichtweite: 1 },
-  hoch: { pixel: 2, schatten: 4096, nachbearbeitung: true, verdeckung: true, texturHoch: true, verkehr: 1, fern: 9, aniso: 8, sichtweite: 1 },
+  niedrig: { pixel: 1, schatten: 0, nachbearbeitung: false, verdeckung: false, texturHoch: false, fassade: false, verkehr: 0.35, fern: 5, aniso: 2, sichtweite: 0.75 },
+  mittel: { pixel: 1.5, schatten: 2048, nachbearbeitung: true, verdeckung: false, texturHoch: false, fassade: true, verkehr: 0.6, fern: 7, aniso: 4, sichtweite: 1 },
+  hoch: { pixel: 2, schatten: 4096, nachbearbeitung: true, verdeckung: true, texturHoch: true, fassade: true, verkehr: 1, fern: 9, aniso: 8, sichtweite: 1 },
 };
 const REIHE = ['niedrig', 'mittel', 'hoch'];
 

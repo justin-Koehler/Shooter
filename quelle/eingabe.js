@@ -19,7 +19,7 @@ export class Eingabe {
     addEventListener('keydown', (e) => {
       if (e.repeat) return;
       this.tasten.add(e.code);
-      const m = { Space: 'sprung', KeyR: 'nachladen', KeyF: 'flug', KeyT: 'zeit', KeyQ: 'qualitaet', KeyM: 'karte', Escape: 'pause', KeyP: 'pause', KeyE: 'benutzen', Enter: 'weiter' }[e.code];
+      const m = { Space: 'sprung', KeyR: 'nachladen', KeyF: 'flug', KeyT: 'zeit', KeyG: 'wetter', KeyQ: 'qualitaet', KeyM: 'karte', Escape: 'pause', KeyP: 'pause', KeyE: 'benutzen', Enter: 'weiter' }[e.code];
       if (m) this.einmal.add(m);
       if (this.aktiv && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
     });

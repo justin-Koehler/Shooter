@@ -33,7 +33,9 @@ for (const a of ansichten) {
   await s.waitForFunction('window.__bereit === true', null, { timeout: 240000 });
   const warten = parseInt(process.env.WARTEN || '1500');
   await s.waitForTimeout(warten);
-  const info = await s.evaluate(`(() => { const p = window.__spiel; if (!p) return { fehler: window.__fehler }; const i = p.bild.r.info; return { fehler: window.__fehler || null, aufrufe: i.render.calls, dreiecke: i.render.triangles, texturen: i.memory.textures, geometrien: i.memory.geometries, autos: p.verkehr.autos.length, kaesten: p.W.koll.length }; })()`);
+  // TUN: JavaScript, das vor dem Bild auf der Seite läuft (z. B. den Abzug halten), danach TUNWARTEN ms warten.
+  if (process.env.TUN) { await s.evaluate(process.env.TUN); await s.waitForTimeout(parseInt(process.env.TUNWARTEN || '1500')); }
+  const info = await s.evaluate(`(() => { const p = window.__spiel; if (!p) return { fehler: window.__fehler }; const i = p.bild.r.info; return { fehler: window.__fehler || null, aufrufe: i.render.calls, dreiecke: i.render.triangles, texturen: i.memory.textures, geometrien: i.memory.geometries, autos: p.verkehr.autos.length, kaesten: p.W.koll.length, felder: p.W.detail ? p.W.detail.anzahl : 0 }; })()`);
   await s.screenshot({ path: path.join(ziel, name + '.png') });
   console.log(name, JSON.stringify(info), `${Date.now() - t0} ms`);
   if (info.fehler) fehler.push(info.fehler);

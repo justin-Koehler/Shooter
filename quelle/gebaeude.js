@@ -2,6 +2,7 @@
 import { farbe, mal } from './basis.js';
 import { uvLaden, uvHoch, uvWerbung, uvInnen, SCHILD_ANZ } from './texturen.js';
 import { P } from './plan.js';
+import { Matrix4 } from 'three';
 
 const SW = P.GH;      // Gehweghöhe
 const EG = 4.4;       // Höhe des Erdgeschosses
@@ -16,6 +17,36 @@ const TON = {
   deko: ['#e0d4b8', '#cfc0a0', '#d8c8b0', '#c8c0b4'],
 };
 const MARKISE = [['#a01818', '#f0e8d8'], ['#1a4a2a', '#e8e0c8'], ['#1a2a5a', '#e8e8e8'], ['#202020', '#202020'], ['#b86a10', '#f4e8c8'], ['#5a1a3a', '#5a1a3a'], ['#2a6a6a', '#f0f0e8']];
+// Farben, in denen Leuchtschilder auf nasser Straße spiegeln
+const SCHEIN = [[1.0, 0.25, 0.45], [0.2, 0.85, 1.0], [1.0, 0.75, 0.2], [0.4, 1.0, 0.35], [1.0, 0.45, 0.15], [0.75, 0.45, 1.0], [1.0, 0.9, 0.75]];
+function licht(N, S, t, y, a, r, breite, stark = 1) {
+  if (!N.lichter) return;
+  const p = S.P(t, y, a), c = r.w(SCHEIN);
+  N.lichter.push({ x: p[0], y: p[1], z: p[2], farbe: [c[0] * stark, c[1] * stark, c[2] * stark], breite, nx: S.n[0], nz: S.n[2] });
+}
+// Neonröhren-Schilder aus Blender: Name -> [Breite, Höhe, Farbe des Scheins]
+const NEON = {
+  neon_open: [1.4, 0.7, [1.0, 0.2, 0.2]], neon_bar: [1.6, 0.9, [1.0, 0.2, 0.5]], neon_pizza: [2.0, 0.9, [1.0, 0.7, 0.1]], neon_diner: [2.4, 0.9, [0.1, 0.85, 0.95]],
+  neon_kaffee: [1.2, 1.2, [1.0, 0.5, 0.1]], neon_pfeil: [1.8, 0.6, [1.0, 0.95, 0.1]], neon_musik: [1.8, 0.8, [0.75, 0.4, 1.0]], neon_nudeln: [1.3, 1.2, [1.0, 0.25, 0.2]],
+  neon_tattoo: [1.8, 0.6, [1.0, 0.2, 0.25]], neon_herz: [0.9, 0.9, [1.0, 0.2, 0.5]],
+};
+const NEON_QUER = { neon_hotel_quer: [3.2, [1.0, 0.85, 0.7]], neon_24h_quer: [1.1, [0.3, 1.0, 0.3]] };
+// Setzt ein Blender-Modell an die Wand: +x nach außen, +y oben, −z von außen gesehen nach rechts.
+function anWand(N, name, S, t, y, a) {
+  const p = S.P(t, y, a);
+  N.inst[name].push({ m: new Matrix4().set(S.n[0], 0, -S.t[0], p[0], 0, 1, 0, p[1], S.n[2], 0, -S.t[2], p[2], 0, 0, 0, 1) });
+}
+// Neonschild im Schaufenster (hinter der Scheibe) samt Lichtschein auf Glas und Gehweg.
+function neonSchild(N, S, t0, t1, y0, y1, r) {
+  const namen = Object.keys(NEON).filter((n) => N.inst && N.inst[n]);
+  if (!namen.length) return;
+  const name = r.w(namen), [w, h, c] = NEON[name];
+  if (t1 - t0 < w + 0.3 || y1 - y0 < h + 0.2) return;
+  const t = r.b(t0 + w / 2 + 0.1, t1 - w / 2 - 0.1), y = y1 - h / 2 - r.b(0.15, 0.5);
+  anWand(N, name, S, t, y, -0.38);
+  fl(N.hol('schein'), S, t - w * 1.1, t + w * 1.1, y - h * 1.3, y + h * 1.3, -0.36, c, [0, 0, 1, 1]);
+  if (N.lichter) { const p = S.P(t, y, 0.2); N.lichter.push({ x: p[0], y: p[1], z: p[2], farbe: c, breite: w * 0.7, nx: S.n[0], nz: S.n[2] }); }
+}
 const DUNKEL = farbe('#1c1d1f'), RAHMEN = farbe('#2a2c2e'), EISEN = farbe('#141516');
 
 // Eine Wandseite eines Rechtecks. P(t, y, a): t läuft von außen gesehen von links nach rechts, a = Abstand nach außen.
@@ -84,6 +115,7 @@ function einLaden(N, S, a, b, r, einfach, hoch) {
   const k = r.i(0, SCHILD_ANZ - 1), m = (a + b) / 2;
   const w = Math.min(b - a - 1.2, 4.4), h = w / 4, cy = oben + (EG - 3.25) / 2;
   fl(N.hol('schild'), S, m - w / 2, m + w / 2, cy - h / 2, cy + h / 2, 0.1, W, uvLaden(k));
+  if (!einfach) licht(N, S, m, cy, 0.3, r, w * 0.55, 0.5);
   const bild = r.p(0.1) ? 5 : r.i(0, 3);
   if (einfach) {
     fl(N.hol('innen'), S, a + 0.35, b - 0.35, SW, oben, 0.01, W, uvInnen(bild));
@@ -92,6 +124,7 @@ function einLaden(N, S, a, b, r, einfach, hoch) {
   nische(N, S, a + 0.35, b - 0.35, SW, oben, 1.2, uvInnen(bild), farbe('#2a2420'));
   fl(N.hol('scheibe'), S, a + 0.35, b - 0.35, SW, oben, 0.0);
   const links = r.p(0.5), d0 = links ? a + 0.55 : b - 1.75, d1 = d0 + 1.2;
+  if (N.inst && r.p(0.5)) neonSchild(N, S, links ? d1 + 0.2 : a + 0.5, links ? b - 0.5 : d0 - 0.2, SW + 0.9, oben - 0.1, r);
   const brC = mal(sockel, 0.6);
   if (d0 - (a + 0.35) > 0.3) fb(st, S, a + 0.35, d0, SW - 0.1, SW + 0.55, -0.06, 0.05, brC, { ohne: 'u' });
   if ((b - 0.35) - d1 > 0.3) fb(st, S, d1, b - 0.35, SW - 0.1, SW + 0.55, -0.06, 0.05, brC, { ohne: 'u' });
@@ -112,7 +145,16 @@ function einLaden(N, S, a, b, r, einfach, hoch) {
     }
   } else if (hoch && r.p(0.5)) {
     const y0 = SW + EG + r.b(0.5, 3), hh = r.b(4, 5.6);
-    quer(N.hol('schild'), S, r.p(0.5) ? a + 0.3 : b - 0.3, 0.25, 0.25 + hh / 4, y0, y0 + hh, uvHoch(r.i(0, 31)));
+    const tq = r.p(0.5) ? a + 0.3 : b - 0.3;
+    const qn = Object.keys(NEON_QUER).filter((n) => N.inst && N.inst[n]);
+    if (qn.length && r.p(0.45)) {
+      const name = r.w(qn), [h, c] = NEON_QUER[name], y = SW + EG + 0.6 + h / 2;
+      anWand(N, name, S, tq, y, 0);
+      if (N.lichter) { const p = S.P(tq, y, 0.9); N.lichter.push({ x: p[0], y: p[1], z: p[2], farbe: c, breite: 1.2, nx: 0, nz: 0 }); }
+    } else {
+      quer(N.hol('schild'), S, tq, 0.25, 0.25 + hh / 4, y0, y0 + hh, uvHoch(r.i(0, 31)));
+      licht(N, S, tq, y0 + hh / 2, 0.9, r, 1.3, 0.9);
+    }
   }
 }
 
@@ -326,7 +368,10 @@ export function baueHaus(N, lot, r, stufe, T) {
       const fenster = e.frei || lot.s[s] || k > 0;
       if (fenster) {
         const uo = r.i(0, 50), vo = r.i(0, 50);
-        fl(fass, S, 0, S.L, t.y0, yb, 0, ton, [uo, vo, uo + nb, vo + t.n]);
+        // Mit Fassaden-Bausatz: die flache Wand ist nur Ersatz (schwache Geräte), davor sitzen modellierte Felder.
+        const feld = N.felder && !einfach;
+        fl(feld ? N.hol('flach_' + e.stil) : fass, S, 0, S.L, t.y0, yb, 0, ton, [uo, vo, uo + nb, vo + t.n]);
+        if (feld) N.felder.push({ stil: e.stil, S, y0: t.y0, n: t.n, nb, bw, fh, ton, uo, vo });
       } else {
         fl(N.hol('ziegel'), S, 0, S.L, t.y0, yb, 0, mal(ton, 0.9), [0, 0, S.L / 2.6, (yb - t.y0) / 3.2]);
       }
@@ -341,6 +386,8 @@ export function baueHaus(N, lot, r, stufe, T) {
     br.box(q.x0, yb, q.z0 + bd, q.x0 + bd, yb + bh, q.z1 - bd, bc, { ohne: 'u' });
     br.box(q.x1 - bd, yb, q.z0 + bd, q.x1, yb + bh, q.z1 - bd, bc, { ohne: 'u' });
     N.koll.push({ x0: q.x0, z0: q.z0, x1: q.x1, z1: q.z1, y0: k ? t.y0 : 0, y1: yb });
+    // Dunkler Kern hinter den Feldern: wirft den Schatten des Hauses und schließt Fugen.
+    if (N.felder && !einfach) N.hol('kern').box(q.x0 + 0.46, t.y0, q.z0 + 0.46, q.x1 - 0.46, yb - 0.02, q.z1 - 0.46, [0.012, 0.012, 0.014], { ohne: 'u' });
   });
 
   // Kranzgesims bei Stein- und Backsteinbauten
