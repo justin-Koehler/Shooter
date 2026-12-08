@@ -22,16 +22,24 @@ npx http-server .    # oder ein anderer kleiner Webserver, dann index.html öffn
 |---|---|---|
 | Laufen | WASD | linker Daumen |
 | Umsehen | Maus | rechter Daumen |
-| Schießen | Linksklick | FEUER |
-| Nachladen | R | LADEN |
 | Rennen / Springen | Shift / Leertaste | LAUF / HOCH |
-| Ausweichrolle | C oder rechte Maustaste | ROLLE |
 | Funkspruch weiter | Enter | Funk-Kasten antippen |
 | Pause | Esc oder P | Knopf oben rechts |
 
+Den Helden wählt man im Hauptmenü unter „Held wählen“ (oder mit `?held=funke|granit|volta` in der Adresse).
+Jeder spielt anders:
+
+| | Funke (Blaster) | Granit (Nahkampf, Tank) | Volta (fliegt, Blitze) |
+|---|---|---|---|
+| Linksklick / FEUER | Schießen | Faustkombo (dritter Schlag: Aufwärtshaken) | Kettenblitz halten (kostet Energie, springt auf Nachbarn) |
+| Rechte Maustaste / SCHILD | Ausweichrolle | Schild halten (blockt von vorn, kostet Ausdauer) | Blitzsprung |
+| C | Ausweichrolle | Ansturm (rammt Roboter weg) | Blitzsprung (kurzer Teleport-Sprint) |
+| R | Nachladen | Erdstoß (aus der Luft stärker) | Donnerschlag (aus der Luft stärker) |
+| Leertaste halten | Springen | Springen | Schweben, dann gleiten |
+
 ## Aufbau
 
-- `quelle/` – das Spiel. Regeln ohne Grafik (getestet): `plan`, `kollision`, `verkehr`, `wetter`, `blaster`, `pfad`, `gegner`, `held`, `wellen`, `dinge`, `kampagne`, `boss`. Bild und Ton: `welt`, `gebaeude`, `strasse`, `himmel`, `luft`, `schuss`, `kampfbild`, `bossbild`, `rauch`, `bild`, `klang`. Oberfläche: `menue`, `anzeige`, `main`.
+- `quelle/` – das Spiel. Regeln ohne Grafik (getestet): `plan`, `kollision`, `verkehr`, `wetter`, `blaster`, `pfad`, `gegner`, `held`, `wellen`, `dinge`, `kampagne`, `boss`, `helden`. Bild und Ton: `welt`, `gebaeude`, `strasse`, `himmel`, `luft`, `schuss`, `kampfbild`, `bossbild`, `heldenbild`, `rauch`, `bild`, `klang`. Oberfläche: `menue`, `anzeige`, `main`.
 - `quelle/kampagne_daten.js` – die Geschichte als Daten (Sprecher, Kapitel, Aufträge).
 - `modelle/` – Modelle aus Blender (`werkzeuge/blender/*.py` erzeugt sie).
 - `tests/` – `npm test` (Regeln, Daten, Modelle), `node tests/rauch.mjs` (Seite im Browser öffnen, Bild ablegen), `node tests/probe.mjs` (ein Automat spielt Wellen oder Kampagne).

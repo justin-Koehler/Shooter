@@ -37,6 +37,7 @@ export class Anzeige {
     if (this.alt.kraft === w) return;
     this.alt.kraft = w;
     $('kraft').classList.toggle('bereit', b);
+    const t = $('t-laden'); if (t) { t.classList.toggle('bereit', b); t.style.setProperty('--fuell', w * 5 + '%'); }
     $('kraft-name').style.background = b ? '' : `linear-gradient(90deg, rgba(255,255,255,0.22) ${w * 5}%, rgba(12,14,20,0.75) ${w * 5}%)`;
   }
 

@@ -217,6 +217,10 @@
   .daumen { display: none; }
   body.handy .daumen { display: block; }
   body.handy #waffe { bottom: auto; top: max(50px, calc(env(safe-area-inset-top) + 40px)); }
+  /* am Handy zeigt der Kraft-Knopf selbst, ob die Kraft bereit ist */
+  body.handy #kraft.an { display: none; }
+  body.handy #hud:not(.held-funke) #t-laden { background: conic-gradient(rgba(255, 255, 255, 0.28) var(--fuell, 0%), rgba(12, 14, 20, 0.42) 0); }
+  body.handy #hud:not(.held-funke) #t-laden.bereit { border-color: var(--heldfarbe, var(--gelb)); box-shadow: 0 0 14px var(--heldfarbe, var(--gelb)); }
   body.handy #munition { font-size: 34px; }
   body.handy #punkte { top: auto; bottom: max(150px, calc(env(safe-area-inset-bottom) + 130px)); right: max(110px, calc(env(safe-area-inset-right) + 96px)); font-size: 17px; }
   body.handy #karte { width: 114px; height: 76px; }

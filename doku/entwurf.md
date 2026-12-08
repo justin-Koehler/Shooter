@@ -116,3 +116,19 @@ wird nur das Spielprinzip des Genres; Namen, Figuren, Bilder, Texte und Klänge 
 - **Grafik:** weicher Rauch und Feuer bei Explosionen und beschädigten Robotern (`quelle/rauch.js`), Boss-Posen und Effekte
   (`quelle/bossbild.js`), Licht für die Waffe bei Nacht, ein letzter Bildschliff (Farbstimmung, Vignette, Korn, Farbsäume bei
   Treffern, entsättigtes Bild mit rotem Rand bei wenig Leben), kurze Zeitlupe nach dem Sieg.
+
+## Nachtrag: zwei neue Helden mit ganz anderem Spielstil (Wunsch vom 8.12.)
+
+Gewünscht: „noch zwei Helden, die komplett anders vom Spielstil sind“, dazu geniale Grafik. Beide sind eigene Figuren.
+
+- **Funke** (bisher): Fernkampf mit Impulsblaster, Rolle, Nachladen.
+- **Granit „Das Bollwerk“:** Nahkampf-Tank mit Steinfäusten, 190 Leben, 20 % weniger Schaden, langsamer. Faustkombo
+  (2 Schläge, dann Aufwärtshaken mit Rückstoß), Schild halten (blockt Treffer von vorn gegen Ausdauer; leer = Schild bricht),
+  Ansturm (rammt Roboter beiseite), Erdstoß (Ring-Schaden; aus der Luft größer und stärker, mit Sturzflug).
+- **Volta „Die Gewitterschwinge“:** fliegende Blitzheldin, 80 Leben, schnell. Kettenblitz (Strahl, springt auf zwei Nachbarn;
+  verbraucht Energie, leer = kurze Sperre), Schweben mit Leertaste (kostet Energie, danach Gleiten), Blitzsprung (kurzer Sprint),
+  Donnerschlag (Einschlag am Boden, aus der Luft stärker).
+- Regeln ohne Grafik in `quelle/helden.js` (getestet); Hände, Schild, Blitze, Ringe in `quelle/heldenbild.js`; Robotern kann
+  man jetzt einen Rückstoß geben (der Koloss bleibt stehen). Heldenwahl im Hauptmenü mit Karten und Werten; die Anzeige
+  wechselt je Held (Munition, Energie, Kraft-Uhr). Gilt in allen Modi; die Funksprüche der Kampagne sprechen weiter Funke an.
+
