@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Heldenstadt</title>
+<meta name="claude:search" content="Heldenstadt ist ein 3D-Spiel aus der Ich-Sicht im Browser. Man läuft durch eine Großstadt im New-York-Stil mit Hochhäusern, Leuchtreklame, Ampeln und Verkehr, bei Tag, Abend oder Nacht. Steuerung mit Maus und Tastatur oder per Touch am Handy. Früher Stand eines Helden-Shooters mit Robotern.">
 <style>
   html, body { margin: 0; height: 100%; background: #0b0d12; color: #eef1f6; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; overscroll-behavior: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
   #bild { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
@@ -25,7 +26,7 @@
 <body>
 <canvas id="bild"></canvas>
 <div id="lade" class="voll"><h1>HELDENSTADT</h1><div id="lade-rahmen"><div id="lade-balken"></div></div><div id="lade-text">Laden …</div></div>
-<div id="start" class="voll"><h1>HELDENSTADT</h1><button id="los">Spielen</button></div>
+<div id="start" class="voll"><h1>HELDENSTADT</h1><button id="los">Spielen</button><div style="color:#c9d0de;font-size:15px;line-height:1.6;max-width:520px">Rechner: WASD laufen · Maus umsehen · Shift rennen · Leertaste springen · T Tageszeit · F Freiflug<br>Handy: linker Daumen laufen · rechter Daumen umsehen</div></div>
 <div id="hud"><div id="leiste"><span id="k-fps"></span><button id="k-zeit"></button><button id="k-stufe"></button></div></div>
 <div id="fehler" class="voll"><h2>Das hat nicht geklappt</h2><div id="fehler-text"></div></div>
 <script type="module" src="heldenstadt.js"></script>

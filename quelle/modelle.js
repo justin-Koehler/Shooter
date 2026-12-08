@@ -63,8 +63,11 @@ export function flach(modell) {
   return legeZusammen(liste);
 }
 
-export async function ladeGlb(url) {
-  const gltf = await new GLTFLoader().loadAsync(url);
+// quelle: Adresse einer GLB-Datei oder ihre Bytes (Uint8Array).
+export async function ladeGlb(quelle) {
+  const lader = new GLTFLoader();
+  const gltf = typeof quelle === 'string' ? await lader.loadAsync(quelle)
+    : await lader.parseAsync(quelle.buffer.slice(quelle.byteOffset, quelle.byteOffset + quelle.byteLength), '');
   const out = {};
   for (const k of gltf.scene.children) out[k.name] = wandle(k, gltf.parser.associations, true);
   return out;

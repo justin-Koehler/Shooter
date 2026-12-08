@@ -6,6 +6,7 @@ import { baueMaterial, G } from './material.js';
 import { baueWelt } from './welt.js';
 import { vorlagen } from './strasse.js';
 import { ladeGlb, flach } from './modelle.js';
+import MODELLDATEN from './_modelldaten.js';
 import { Raum } from './kollision.js';
 import { Verkehr, ampelPhase } from './verkehr.js';
 import { Fuhrpark } from './autos.js';
@@ -18,6 +19,11 @@ import { STUFEN, naechsteStufe, startStufe } from './stufen.js';
 const $ = (id) => document.getElementById(id);
 const url = new URLSearchParams(location.search);
 const warte = () => new Promise((r) => setTimeout(r, 0));
+// Der Speicher des Browsers kann fehlen oder gesperrt sein (eingebettete Seiten): dann geht es ohne.
+const merk = {
+  hol(k) { try { return localStorage.getItem('heldenstadt.' + k); } catch (e) { return null; } },
+  setz(k, v) { try { localStorage.setItem('heldenstadt.' + k, v); } catch (e) { /* ohne Speicher weiter */ } },
+};
 
 function melde(text, anteil) {
   $('lade-text').textContent = text;
@@ -36,7 +42,7 @@ async function start() {
   const probe = document.createElement('canvas').getContext('webgl2');
   if (!probe) throw new Error('Dieser Browser kann kein WebGL 2. Bitte einen aktuellen Browser benutzen.');
   const handy = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) < 900);
-  let stufe = url.get('stufe') || localStorage.getItem('heldenstadt.stufe') || startStufe({ handy, kerne: navigator.hardwareConcurrency, speicher: navigator.deviceMemory });
+  let stufe = url.get('stufe') || merk.hol('stufe') || startStufe({ handy, kerne: navigator.hardwareConcurrency, speicher: navigator.deviceMemory });
   if (!STUFEN[stufe]) stufe = 'mittel';
   const S = STUFEN[stufe];
   document.body.classList.toggle('handy', handy);
@@ -52,7 +58,7 @@ async function start() {
   const M = baueMaterial(T);
 
   melde('Modelle laden …', 0.3); await warte();
-  const lade = (n) => ladeGlb(`modelle/${n}.glb`).catch((e) => { if (url.get('streng')) throw new Error(`Modell ${n} konnte nicht geladen werden: ${e.message}`); console.warn('Modell fehlt:', n); return null; });
+  const lade = (n) => (MODELLDATEN[n] ? ladeGlb(MODELLDATEN[n]) : Promise.resolve(null)).catch((e) => { throw new Error(`Modell ${n} ist beschädigt: ${e.message}`); });
   const [mStadt, mAutos, mKampf] = await Promise.all([lade('stadt'), lade('autos'), lade('kampf')]);
   const V = vorlagen();
   if (mStadt) for (const n in mStadt) V[n] = flach(mStadt[n]);
@@ -90,7 +96,7 @@ async function start() {
   const naechsteZeit = () => { const n = Object.keys(ZEITEN); spiel.zeit = n[(n.indexOf(spiel.zeit) + 1) % n.length]; himmel.setze(spiel.zeit); $('k-zeit').textContent = ZEITEN[spiel.zeit].name; };
   $('k-zeit').textContent = ZEITEN[zeit].name;
   $('k-zeit').onclick = naechsteZeit;
-  const setzeStufe = (n) => { spiel.stufe = n; himmel.schatten(STUFEN[n].schatten); bild.setze(n, scene, kamera); $('k-stufe').textContent = 'Grafik: ' + n; localStorage.setItem('heldenstadt.stufe', n); };
+  const setzeStufe = (n) => { spiel.stufe = n; himmel.schatten(STUFEN[n].schatten); bild.setze(n, scene, kamera); $('k-stufe').textContent = 'Grafik: ' + n; merk.setz('stufe', n); };
   $('k-stufe').textContent = 'Grafik: ' + stufe;
   $('k-stufe').onclick = () => { const n = Object.keys(STUFEN); setzeStufe(n[(n.indexOf(spiel.stufe) + 1) % n.length]); };
 

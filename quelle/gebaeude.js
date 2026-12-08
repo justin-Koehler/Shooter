@@ -145,7 +145,7 @@ function lobby(N, S, t0, t1, r, ton, einfach) {
   fb(me, S, t0, t1, SW + 2.5, SW + 2.58, -0.02, 0.07, RAHMEN);
   const m = (t0 + t1) / 2, bw = Math.min(3.2, (t1 - t0) / 2 - 0.5);
   fb(me, S, m - bw, m + bw, SW + 3.25, SW + 3.45, 0, 2.6, DUNKEL);
-  fb(N.hol('leucht'), S, m - bw + 0.2, m + bw - 0.2, SW + 3.22, SW + 3.25, 0.3, 2.4, [1.6, 1.4, 1.1]);
+  fb(N.hol('leucht'), S, m - bw + 0.2, m + bw - 0.2, SW + 3.22, SW + 3.25, 0.3, 2.4, [0.8, 0.72, 0.6]);
 }
 
 function wohnEingang(N, S, r, nb, ton, st0) {

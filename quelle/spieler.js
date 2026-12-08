@@ -5,8 +5,8 @@ import { GRENZE } from './plan.js';
 export class Spieler {
   constructor(kamera, raum, eingabe) {
     this.kamera = kamera; this.raum = raum; this.e = eingabe;
-    this.k = { x: -12.5, y: 0.16, z: 30, vy: 0, r: 0.36, h: 1.8, boden: true };
-    this.gier = 0.25; this.nick = 0.04;
+    this.k = { x: -12, y: 0.16, z: 13.5, vy: 0, r: 0.36, h: 1.8, boden: true };
+    this.gier = -0.5; this.nick = 0.06;
     this.vx = 0; this.vz = 0;
     this.auge = 1.66; this.augeY = this.k.y + this.auge;
     this.flug = false;
