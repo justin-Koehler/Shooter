@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "bauen": "esbuild quelle/main.js --bundle --format=esm --minify --target=es2020 --outfile=heldenstadt.js",
-    "test": "node --test tests/",
+    "test": "node --test tests/*.test.mjs",
     "rauch": "node tests/rauch.mjs",
     "modelle": "sh werkzeuge/modelle.sh"
   },

@@ -1,0 +1,111 @@
+// Eingabe: Tastatur + Maus am Rechner, zwei Daumen am Handy. Liefert für alle dieselben Werte.
+export class Eingabe {
+  constructor(flaeche) {
+    this.el = flaeche;
+    this.vor = 0; this.seit = 0;          // −1..1
+    this.bx = 0; this.by = 0;             // aufgelaufene Blickbewegung (wird je Runde abgeholt)
+    this.feuer = false; this.rennen = false;
+    this.einmal = new Set();              // Tasten, die einmal gedrückt wurden ('sprung', 'nachladen', 'flug', 'zeit', ...)
+    this.tasten = new Set();
+    this.touch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+    this.gesperrt = false;                // Maus eingefangen?
+    this.aktiv = false;                   // Spiel läuft (nicht im Menü)
+    this.empf = 1;
+    this._ziehen = false;
+    this.stick = { id: null, x0: 0, y0: 0, x: 0, y: 0 };
+    this.blick = { id: null, x: 0, y: 0 };
+    this.feuerId = null;
+
+    addEventListener('keydown', (e) => {
+      if (e.repeat) return;
+      this.tasten.add(e.code);
+      const m = { Space: 'sprung', KeyR: 'nachladen', KeyF: 'flug', KeyT: 'zeit', KeyQ: 'qualitaet', KeyM: 'karte', Escape: 'pause', KeyP: 'pause', KeyE: 'benutzen', Enter: 'weiter' }[e.code];
+      if (m) this.einmal.add(m);
+      if (this.aktiv && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
+    });
+    addEventListener('keyup', (e) => this.tasten.delete(e.code));
+    addEventListener('blur', () => { this.tasten.clear(); this.feuer = false; });
+
+    flaeche.addEventListener('mousedown', (e) => {
+      if (!this.aktiv) return;
+      if (!this.gesperrt) { this.sperren(); this._ziehen = true; }
+      if (e.button === 0) this.feuer = true;
+    });
+    addEventListener('mouseup', (e) => { if (e.button === 0) this.feuer = false; this._ziehen = false; });
+    addEventListener('mousemove', (e) => {
+      if (!this.aktiv) return;
+      if (this.gesperrt || this._ziehen) { this.bx += e.movementX * 0.0022 * this.empf; this.by += e.movementY * 0.0022 * this.empf; }
+    });
+    flaeche.addEventListener('contextmenu', (e) => e.preventDefault());
+    document.addEventListener('pointerlockchange', () => { this.gesperrt = document.pointerLockElement === flaeche; if (!this.gesperrt && this.aktiv && !this.touch) this.einmal.add('entsperrt'); });
+    document.addEventListener('pointerlockerror', () => { this.gesperrt = false; });
+
+    // Daumen: linke Bildhälfte = Laufen (Stick entsteht, wo der Daumen aufsetzt), rechte = Umsehen.
+    const start = (e) => {
+      if (!this.aktiv) return;
+      for (const t of e.changedTouches) {
+        const ziel = t.target.closest ? t.target.closest('[data-knopf]') : null;
+        if (ziel) {
+          const k = ziel.dataset.knopf;
+          if (k === 'feuer') { this.feuer = true; this.feuerId = t.identifier; if (this.blick.id === null) { this.blick.id = t.identifier; this.blick.x = t.clientX; this.blick.y = t.clientY; } }
+          else if (k === 'rennen') this.rennen = !this.rennen;
+          else this.einmal.add(k);
+          continue;
+        }
+        if (t.clientX < innerWidth * 0.42 && this.stick.id === null) {
+          this.stick.id = t.identifier; this.stick.x0 = this.stick.x = t.clientX; this.stick.y0 = this.stick.y = t.clientY;
+          this.stickZeigen && this.stickZeigen(true, t.clientX, t.clientY, 0, 0);
+        } else if (this.blick.id === null) { this.blick.id = t.identifier; this.blick.x = t.clientX; this.blick.y = t.clientY; }
+      }
+      e.preventDefault();
+    };
+    const zug = (e) => {
+      for (const t of e.changedTouches) {
+        if (t.identifier === this.stick.id) {
+          const R = 56; let dx = t.clientX - this.stick.x0, dy = t.clientY - this.stick.y0; const l = Math.hypot(dx, dy);
+          if (l > R) { dx *= R / l; dy *= R / l; }
+          this.seit = dx / R; this.vor = -dy / R;
+          this.stickZeigen && this.stickZeigen(true, this.stick.x0, this.stick.y0, dx, dy);
+        } else if (t.identifier === this.blick.id) {
+          this.bx += (t.clientX - this.blick.x) * 0.0052 * this.empf; this.by += (t.clientY - this.blick.y) * 0.0052 * this.empf;
+          this.blick.x = t.clientX; this.blick.y = t.clientY;
+        }
+      }
+      if (this.aktiv) e.preventDefault();
+    };
+    const ende = (e) => {
+      for (const t of e.changedTouches) {
+        if (t.identifier === this.stick.id) { this.stick.id = null; this.vor = this.seit = 0; this.stickZeigen && this.stickZeigen(false); }
+        if (t.identifier === this.blick.id) this.blick.id = null;
+        if (t.identifier === this.feuerId) { this.feuerId = null; this.feuer = false; }
+      }
+    };
+    document.addEventListener('touchstart', start, { passive: false });
+    document.addEventListener('touchmove', zug, { passive: false });
+    document.addEventListener('touchend', ende);
+    document.addEventListener('touchcancel', ende);
+  }
+
+  sperren() {
+    if (this.touch) return;
+    try { const p = this.el.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* eingebettete Seiten dürfen das manchmal nicht: dann wird gezogen */ }
+  }
+  freigeben() { if (document.pointerLockElement) document.exitPointerLock(); }
+
+  // Einmal je Runde: Tastatur in Laufrichtung umrechnen.
+  lesen() {
+    const t = this.tasten;
+    if (!this.touch || t.size) {
+      const v = (t.has('KeyW') || t.has('ArrowUp') ? 1 : 0) - (t.has('KeyS') || t.has('ArrowDown') ? 1 : 0);
+      const s = (t.has('KeyD') || t.has('ArrowRight') ? 1 : 0) - (t.has('KeyA') || t.has('ArrowLeft') ? 1 : 0);
+      if (this.stick.id === null) { this.vor = v; this.seit = s; }
+      if (!this.touch) this.rennen = t.has('ShiftLeft') || t.has('ShiftRight');
+    }
+    const bx = this.bx, by = this.by;
+    this.bx = 0; this.by = 0;
+    return { bx, by };
+  }
+  war(name) { return this.einmal.delete(name); }
+  hoch() { return this.tasten.has('Space'); }
+  runter() { return this.tasten.has('KeyC') || this.tasten.has('ControlLeft'); }
+}

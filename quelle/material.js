@@ -83,6 +83,24 @@ export function baueMaterial(T) {
 
   // Autos
   M.lack = new THREE.MeshPhysicalMaterial({ roughness: 0.5, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.06, vertexColors: true });
-  M.autoglas = new THREE.MeshStandardMaterial({ color: 0x1a2026, roughness: 0.05, metalness: 0.9 });
+  M.autoglas = new THREE.MeshStandardMaterial({ roughness: 0.05, metalness: 0.9, vertexColors: true });
+  M.gummi = new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0, vertexColors: true });
+  M.chrom = new THREE.MeshStandardMaterial({ roughness: 0.14, metalness: 1, vertexColors: true });
+  M.panzer = new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.55, vertexColors: true });
+  M.wasser = new THREE.MeshStandardMaterial({ color: 0x35586a, roughness: 0.03, metalness: 0.3 });
+  // Leuchtendes: Lampen (Farbe je Tageszeit), Scheinwerfer, Rücklichter, sonstiges Glimmen aus den Modellen
+  M.lampe = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  M.lichtlampe = M.lampe;
+  M.lichtvorn = new THREE.MeshBasicMaterial({ vertexColors: true });
+  M.lichthinten = new THREE.MeshBasicMaterial({ vertexColors: true });
+  M.glimm = new THREE.MeshBasicMaterial({ vertexColors: true });
+  M.amp = {};
+  for (const g of ['ns', 'ow']) for (const f of ['r', 'g', 'n']) M.amp[g + '_' + f] = new THREE.MeshBasicMaterial({ color: 0x111111 });
   return M;
+}
+
+// Material zu einer Art aus den Blender-Modellen ("lack", "metall", "lichtvorn" ...).
+export function artMaterial(M, art) {
+  if (art.startsWith('licht')) return M[art] || M.glimm;
+  return M[art === 'glas' ? 'autoglas' : art] || M.matt;
 }

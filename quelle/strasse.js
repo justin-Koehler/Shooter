@@ -1,7 +1,7 @@
 // Straßen, Gehwege, Markierungen, Straßenmöbel und der Park.
 import * as THREE from 'three';
 import { Netz, farbe, mal, matrix } from './basis.js';
-import { P, avX, stZ, blockRect, bauRect } from './plan.js';
+import { P, PARK, avX, stZ, blockRect, bauRect } from './plan.js';
 import { seite, fl, fb } from './gebaeude.js';
 import { uvAbzieh, uvStrasse, uvWerbung } from './texturen.js';
 
@@ -115,7 +115,7 @@ export function markierungen(GN, r) {
 // Vorlagen für Dinge, die oft vorkommen. Jede Vorlage: { netz, mat } oder mehrere Teile.
 export function vorlagen() {
   const V = {};
-  const neu = (name, mat, fn) => { const n = new Netz(); fn(n); V[name] = { geo: n.geo(), mat }; };
+  const neu = (name, art, fn) => { const n = new Netz(); fn(n); (V[name] || (V[name] = [])).push({ geo: n.geo(), art }); };
   const gruen = farbe('#2c3a32'), grau = farbe('#6a6e70');
 
   neu('laterne', 'metall', (n) => {
@@ -124,7 +124,7 @@ export function vorlagen() {
     n.mit(new THREE.Matrix4().makeRotationZ(0.12).setPosition(0, 8.5, 0), () => n.box(-0.1, -0.05, -0.05, 2.5, 0.05, 0.05, gruen));
     n.box(2.1, 8.68, -0.17, 2.95, 8.84, 0.17, grau);
   });
-  neu('laterneLicht', 'lampe', (n) => n.box(2.2, 8.64, -0.13, 2.9, 8.68, 0.13, W));
+  neu('laterne', 'lichtlampe', (n) => n.box(2.2, 8.64, -0.13, 2.9, 8.68, 0.13, W));
 
   neu('ampel', 'metall', (n) => {
     const gelb = farbe('#c99a08');
@@ -235,9 +235,9 @@ export function vorlagen() {
     n.zyl(0, 3.5, 0, 0.16, 0.1, 0.1, 8, EISEN);
     n.zyl(0, 4.05, 0, 0.2, 0.03, 0.12, 8, EISEN);
   });
-  neu('parklaterneLicht', 'lampe', (n) => n.kugel(0, 3.82, 0, 0.26, W, 1, 1, 1, 1));
+  neu('parklaterne', 'lichtlampe', (n) => n.kugel(0, 3.82, 0, 0.26, W, 1, 1, 1, 1));
 
-  neu('stamm', 'matt', (n) => {
+  neu('baum1', 'matt', (n) => {
     const rinde = farbe('#3a2e24');
     n.box(-0.75, -0.05, -0.75, 0.75, 0.012, 0.75, farbe('#1e1812'), { ohne: 'u' });
     n.zyl(0, 0, 0, 0.17, 0.11, 3.1, 7, rinde);
@@ -246,7 +246,7 @@ export function vorlagen() {
     n.mit(new THREE.Matrix4().makeRotationX(0.5).setPosition(0, 3.0, 0), () => n.zyl(0, 0, 0, 0.08, 0.04, 1.8, 5, rinde));
     n.zyl(0, 3.0, 0, 0.1, 0.04, 2.2, 5, rinde);
   });
-  neu('krone', 'laub', (n) => {
+  neu('baum1', 'laub', (n) => {
     const g = ['#5a8a3a', '#4a7a30', '#6a9a44', '#3e6a28', '#5e8e3e'];
     const b = [[0, 5.3, 0, 1.75], [1.2, 4.6, 0.3, 1.35], [-1.15, 4.5, -0.2, 1.4], [0.2, 4.5, 1.15, 1.3], [-0.1, 4.6, -1.2, 1.3], [0.6, 6.0, -0.5, 1.15], [-0.6, 6.1, 0.5, 1.1]];
     b.forEach((k, i) => n.kugel(k[0], k[1], k[2], k[3], farbe(g[i % g.length]), 1, 0.82, 1, 1));
@@ -257,6 +257,7 @@ export function vorlagen() {
       n.p[i] += n.n[i] * f; n.p[i + 1] += n.n[i + 1] * f; n.p[i + 2] += n.n[i + 2] * f;
     }
   });
+  V.baum2 = V.baum1;
   return V;
 }
 
@@ -338,7 +339,6 @@ export function moebel(N, I, i, j, r, voll, koll, sperr) {
       const t = 9 + k * (L - 18) / nl;
       lam.push(t);
       const p = setz('laterne', t, -0.7);
-      I.laterneLicht.push({ m: matrix(p[0], p[1], p[2], d) });
       const q = S.P(t, 0, 1.6);
       I.lichtfleck.push({ x: q[0], z: q[2], s: 11 });
       kol(p[0], p[2], 0.14, 8);
@@ -347,9 +347,8 @@ export function moebel(N, I, i, j, r, voll, koll, sperr) {
     for (let t = 14; t < L - 13; t += r.b(8.5, 12)) {
       if (lam.some((l) => Math.abs(l - t) < 3.2) || r.p(0.2)) continue;
       const sc = r.b(0.85, 1.3), p = S.P(t, SW, -1.15), m = matrix(p[0], p[1], p[2], r() * 6.28, sc);
-      I.stamm.push({ m });
       const hell = r.b(0.75, 1.1);
-      I.krone.push({ m, c: r.p(0.12) ? [hell * 1.25, hell * 0.95, hell * 0.45] : [hell, hell, hell] });
+      I[r.p(0.5) ? 'baum1' : 'baum2'].push({ m, c: r.p(0.12) ? [hell * 1.25, hell * 0.95, hell * 0.45] : [hell, hell, hell] });
       kol(p[0], p[2], 0.2, 3);
     }
     if (!voll) continue;
@@ -395,7 +394,7 @@ export function baustelle(I, S, t, dampf, koll) {
 
 // Der Park: Rasen, Wege, Bäume, Brunnen, Bänke, Zaun.
 export function park(N, I, r, koll) {
-  const b = bauRect(P.PARK_I, P.PARK_J);
+  const b = bauRect(PARK.i, PARK.j);
   const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2, y = SW;
   const st = N.hol('stein'), gr = N.hol('gras'), me = N.hol('metall');
   const weg = 2.2, rand = farbe('#8a8478');
@@ -418,7 +417,7 @@ export function park(N, I, r, koll) {
     for (let k = 0; k < anz; k++) {
       const x = r.b(f.x0 + 1.5, f.x1 - 1.5), z = r.b(f.z0 + 1.5, f.z1 - 1.5), sc = r.b(1.0, 1.7);
       const m = matrix(x, y + 0.1, z, r() * 6.28, sc), h = r.b(0.7, 1.1);
-      I.stamm.push({ m }); I.krone.push({ m, c: r.p(0.15) ? [h * 1.3, h * 0.9, h * 0.4] : [h, h, h] });
+      I[r.p(0.5) ? 'baum1' : 'baum2'].push({ m, c: r.p(0.15) ? [h * 1.3, h * 0.9, h * 0.4] : [h, h, h] });
       koll.push({ x0: x - 0.22, z0: z - 0.22, x1: x + 0.22, z1: z + 0.22, y0: 0, y1: 3 });
     }
   }
@@ -436,7 +435,7 @@ export function park(N, I, r, koll) {
     I.bank.push({ m: matrix(x, y, z, -w - Math.PI / 2) });
     koll.push({ x0: x - 0.6, z0: z - 0.6, x1: x + 0.6, z1: z + 0.6, y0: 0, y1: 1 });
   }
-  const lampe = (x, z) => { const m = matrix(x, y, z, 0); I.parklaterne.push({ m }); I.parklaterneLicht.push({ m }); I.lichtfleck.push({ x, z, s: 7, hoch: y + 0.12 }); koll.push({ x0: x - 0.12, z0: z - 0.12, x1: x + 0.12, z1: z + 0.12, y0: 0, y1: 4 }); };
+  const lampe = (x, z) => { const m = matrix(x, y, z, 0); I.parklaterne.push({ m }); I.lichtfleck.push({ x, z, s: 7, hoch: y + 0.12 }); koll.push({ x0: x - 0.12, z0: z - 0.12, x1: x + 0.12, z1: z + 0.12, y0: 0, y1: 4 }); };
   for (let k = 0; k < 4; k++) { const w = k / 4 * 6.283 + 0.785; lampe(cx + Math.cos(w) * (R + 0.2), cz + Math.sin(w) * (R + 0.2)); }
   for (const x of [b.x0 + 12, b.x0 + 26, b.x1 - 26, b.x1 - 12]) { lampe(x, cz - weg + 0.4); I.bank.push({ m: matrix(x + 3, y, cz + weg - 0.5, Math.PI) }); }
   // Zaun außen herum, mit Eingängen an den Wegen

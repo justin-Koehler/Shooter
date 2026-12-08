@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Heldenstadt</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0d12; color: #eef1f6; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; overscroll-behavior: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  #bild { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .voll { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 24px; box-sizing: border-box; }
+  #lade { background: #0b0d12; z-index: 30; }
+  #lade h1, #start h1 { font-size: clamp(34px, 8vw, 84px); margin: 0; letter-spacing: 0.06em; font-weight: 900; font-style: italic; }
+  #lade-rahmen { width: min(420px, 70vw); height: 8px; background: #232733; border-radius: 4px; overflow: hidden; }
+  #lade-balken { height: 100%; width: 0; background: #ffc531; transition: width 0.2s; }
+  #lade-text { color: #9aa3b5; font-size: 15px; }
+  #start { display: none; background: linear-gradient(180deg, rgba(8, 10, 16, 0.25), rgba(8, 10, 16, 0.78)); z-index: 20; }
+  #fehler { display: none; background: #14080a; z-index: 40; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  #los { background: #ffc531; color: #14161c; border: 0; border-radius: 10px; padding: 16px 44px; font-size: 22px; font-weight: 800; }
+  #hud { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+  #leiste { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); display: flex; gap: 8px; pointer-events: auto; }
+  #leiste button, #k-fps { background: rgba(12, 14, 20, 0.6); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 8px; padding: 7px 12px; font-size: 13px; }
+</style>
+</head>
+<body>
+<canvas id="bild"></canvas>
+<div id="lade" class="voll"><h1>HELDENSTADT</h1><div id="lade-rahmen"><div id="lade-balken"></div></div><div id="lade-text">Laden …</div></div>
+<div id="start" class="voll"><h1>HELDENSTADT</h1><button id="los">Spielen</button></div>
+<div id="hud"><div id="leiste"><span id="k-fps"></span><button id="k-zeit"></button><button id="k-stufe"></button></div></div>
+<div id="fehler" class="voll"><h2>Das hat nicht geklappt</h2><div id="fehler-text"></div></div>
+<script type="module" src="heldenstadt.js"></script>
+</body>
+</html>

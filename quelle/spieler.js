@@ -1,0 +1,65 @@
+// Der Spieler: Laufen, Rennen, Springen, Kamera. Freiflug zum Umsehen.
+import * as THREE from 'three';
+import { GRENZE } from './plan.js';
+
+export class Spieler {
+  constructor(kamera, raum, eingabe) {
+    this.kamera = kamera; this.raum = raum; this.e = eingabe;
+    this.k = { x: -12.5, y: 0.16, z: 30, vy: 0, r: 0.36, h: 1.8, boden: true };
+    this.gier = 0.25; this.nick = 0.04;
+    this.vx = 0; this.vz = 0;
+    this.auge = 1.66; this.augeY = this.k.y + this.auge;
+    this.flug = false;
+    this.schritt_ = 0; this.wippe = 0; this.tempo = 0;
+    this.rueckstoss = 0;
+    this.ort = new THREE.Vector3();
+    this.richtung = new THREE.Vector3();
+    this.gesperrt = false;   // z. B. während eines Dialogs
+  }
+
+  setzeOrt(x, z, gier) { const k = this.k; k.x = x; k.z = z; k.y = 3; k.vy = 0; this.raum.bewege(k, 0, 0, 0.5); this.augeY = k.y + this.auge; if (gier !== undefined) this.gier = gier; this.vx = this.vz = 0; }
+
+  schritt(dt, extra) {
+    const e = this.e, k = this.k;
+    const { bx, by } = e.lesen();
+    this.gier -= bx; this.nick -= by;
+    this.nick = Math.max(-1.5, Math.min(1.5, this.nick));
+    if (e.war('flug')) { this.flug = !this.flug; k.vy = 0; }
+    const sg = Math.sin(this.gier), cg = Math.cos(this.gier);
+    let vor = this.gesperrt ? 0 : e.vor, seit = this.gesperrt ? 0 : e.seit;
+    const l = Math.hypot(vor, seit);
+    if (l > 1) { vor /= l; seit /= l; }
+    if (this.flug) {
+      const v = (e.rennen ? 90 : 26) * dt, cp = Math.cos(this.nick), sp = Math.sin(this.nick);
+      k.x += (-sg * cp * vor + cg * seit) * v; k.z += (-cg * cp * vor - sg * seit) * v;
+      k.y += (sp * vor + (e.hoch() ? 1 : 0) - (e.runter() ? 1 : 0)) * v;
+      if (k.y < 0.2) k.y = 0.2;
+      this.augeY = k.y + this.auge;
+      this.tempo = 0;
+    } else {
+      const ziel = e.rennen && vor > 0.3 ? 8.6 : 5.0;
+      const zx = (-sg * vor + cg * seit) * ziel, zz = (-cg * vor - sg * seit) * ziel;
+      const zug = k.boden ? 14 : 3.5, f = Math.min(1, zug * dt);
+      this.vx += (zx - this.vx) * f; this.vz += (zz - this.vz) * f;
+      if (!this.gesperrt && e.war('sprung') && k.boden) { k.vy = 6.6; k.boden = false; this.gesprungen = true; }
+      const x0 = k.x, z0 = k.z;
+      this.raum.bewege(k, this.vx * dt, this.vz * dt, dt, extra, GRENZE);
+      this.tempo = Math.hypot(k.x - x0, k.z - z0) / Math.max(dt, 1e-4);
+      if (this.tempo < Math.hypot(this.vx, this.vz) * 0.5) { this.vx *= 0.6; this.vz *= 0.6; }   // an der Wand: Schwung abbauen
+      // Auge folgt weich (Bordsteinkanten nicht ruckeln lassen), Schritte wippen leicht
+      const zielY = k.y + this.auge;
+      this.augeY += (zielY - this.augeY) * Math.min(1, 16 * dt);
+      if (k.boden && this.tempo > 0.5) { this.schritt_ += this.tempo * dt * 1.9; this.wippe = Math.sin(this.schritt_ * 2) * 0.028 * Math.min(1, this.tempo / 5); } else this.wippe *= 0.85;
+    }
+    this.rueckstoss *= Math.max(0, 1 - 12 * dt);
+    const c = this.kamera;
+    c.position.set(k.x, this.augeY + this.wippe, k.z);
+    c.rotation.set(0, 0, 0);
+    c.rotation.order = 'YXZ';
+    c.rotation.y = this.gier; c.rotation.x = this.nick + this.rueckstoss;
+    const sollFov = 72 + (e.rennen && this.tempo > 6 ? 6 : 0);
+    if (Math.abs(c.fov - sollFov) > 0.05) { c.fov += (sollFov - c.fov) * Math.min(1, 8 * dt); c.updateProjectionMatrix(); }
+    this.ort.set(k.x, k.y, k.z);
+    c.getWorldDirection(this.richtung);
+  }
+}
