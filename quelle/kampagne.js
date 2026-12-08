@@ -109,7 +109,7 @@ export class Kampagne {
     else if (d.typ === 'geh') w.marke(d.ort);
     else if (d.typ === 'kampf') { w.marke(d.ort); s.offen = liste(d.gegner); }
     else if (d.typ === 'halte') { w.marke(d.ort); s.offen = liste(d.gegner); s.uhr = d.sekunden; s.takt = d.sekunden * 0.8 / Math.max(1, Math.ceil(s.offen.length / 3)); }
-    else if (d.typ === 'boss') { w.marke(d.ort); s.offen = ['koloss', ...liste(d.begleit)]; w.boss(true); }
+    else if (d.typ === 'boss') { w.marke(d.ort); s.offen = ['koloss', ...liste(d.begleit)]; w.boss(true, d); }
     else if (d.typ === 'zerstoere') {
       w.marke(d.orte[0]);
       for (const o of d.orte) { s.ids.push(w.objekt(d.was, o[0], o[1], d.leben || 160)); const p = w.plaetze(anzahl(d.wachen), o, 4, 12), q = liste(d.wachen); q.forEach((art, k) => { if (p[k]) w.setze(art, p[k].x, p[k].z, { wache: true }); }); }

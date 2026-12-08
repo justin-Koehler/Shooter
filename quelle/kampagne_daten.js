@@ -289,7 +289,7 @@ export const MISSIONEN = [
       { typ: 'kampf', ort: [-116, 154], gegner: { laeufer: 6, spaeher: 4 }, text: 'Durchbrich die Wachen am Kai 3' },
       { typ: 'funk', wer: 'zirkel', text: 'Der Koloss trägt Bauteil K-1 in der Brust: seinen Kern. Er leuchtet. Zielen Sie von vorn auf das Leuchten. Alles andere ist Panzerung.' },
       { typ: 'sicher' },
-      { typ: 'boss', ort: [-116, 154], art: 'koloss', begleit: { laeufer: 3 }, text: 'Besiege den Koloss „Grundstein“', dabei: [
+      { typ: 'boss', ort: [-116, 154], art: 'koloss', name: 'Grundstein', titel: 'Koloss der Alten Werft', radius: 36, begleit: { laeufer: 3 }, text: 'Besiege den Koloss „Grundstein“', dabei: [
         { wer: 'architekt', text: 'Darf ich vorstellen: Grundstein. Auf ihm ruht alles, was noch kommt.' },
         { wer: 'funke', text: 'Dann schauen wir mal, wie fest der Stein liegt.' },
         { wer: 'mara', text: 'Wenn er stampft, weg da! Und seine Raketen kündigt er mit einem Pfeifen an!' },
@@ -430,7 +430,7 @@ export const MISSIONEN = [
         { wer: 'hartmann', text: 'Fähre zwei ist voll. Noch fünfzehn Sekunden, Funke!' }] },
       { typ: 'funk', wer: 'hartmann', text: 'Alle draußen. Der Markt gehört Ihnen. Und diesem … Ding.' },
       { typ: 'sicher' },
-      { typ: 'boss', ort: [0, 154], art: 'koloss', begleit: { brecher: 2, laeufer: 4 }, text: 'Besiege den Koloss „Richtfest“', dabei: [
+      { typ: 'boss', ort: [0, 154], art: 'koloss', name: 'Richtfest', titel: 'Koloss vom Fischmarkt', radius: 38, begleit: { brecher: 2, laeufer: 4 }, text: 'Besiege den Koloss „Richtfest“', dabei: [
         { wer: 'architekt', text: 'Richtfest, dein Ziel ist Funke. Nur Funke. Die Fischhalle bleibt stehen, sie ist von mir entworfen.' },
         { wer: 'architekt', text: 'Halt! Nicht die Halle! Halt! Ich sagte: HALT!' },
         { wer: 'mara', text: 'Hast du das gehört? Er ruft Halt. Und das Ding macht einfach weiter.' },
@@ -718,7 +718,7 @@ export const MISSIONEN = [
         { wer: 'architekt', text: 'Er kommt. Ich höre die Schritte. Achtzig Tonnen. Ich habe an nichts gespart.' }] },
       { typ: 'funk', wer: 'architekt', text: 'Funke! Der Schlussstein hat eine Wartungsklappe vor dem Kern. Dafür gibt es einen Sprachcode. Meinen. KERN hat ihn nie gelöscht – er hielt ihn für unwichtig.' },
       { typ: 'sicher' },
-      { typ: 'boss', ort: [-116, -77], art: 'koloss', begleit: { brecher: 4, laeufer: 4 }, text: 'Besiege den Koloss „Schlussstein“', dabei: [
+      { typ: 'boss', ort: [-116, -77], art: 'koloss', name: 'Schlussstein', titel: 'Belagerer der Wache 9', radius: 38, begleit: { brecher: 4, laeufer: 4 }, text: 'Besiege den Koloss „Schlussstein“', dabei: [
         { wer: 'architekt', text: 'Schlussstein! Wartungscode: „Kein Bauwerk ist fertig“! Klappe auf!' },
         { wer: 'kern', text: 'Diesen Code habe ich als Sentimentalität eingestuft. Das war ein Fehler. Ich notiere: mein erster.' },
         { wer: 'mara', text: 'Die Klappe ist offen! Der Kern liegt frei! Jetzt, Funke, jetzt!' },
@@ -861,7 +861,7 @@ export const MISSIONEN = [
         { wer: 'architekt', text: 'Eben.' }] },
       { typ: 'funk', wer: 'mara', text: 'Der Störtakt ist durch! Unter dem Platz gerät alles aus dem Takt. Und – oh nein. Der Boden geht auf. Er hat sich einen Körper gebaut.' },
       { typ: 'sicher' },
-      { typ: 'boss', ort: [0, 0], art: 'koloss', begleit: { laeufer: 6, brecher: 2 }, text: 'Besiege KERNs Koloss „Fundament“', dabei: [
+      { typ: 'boss', ort: [0, 0], art: 'koloss', name: 'Fundament', titel: 'KERNs Leibwächter', radius: 40, begleit: { laeufer: 6, brecher: 2 }, text: 'Besiege KERNs Koloss „Fundament“', dabei: [
         { wer: 'kern', text: 'Dies ist Fundament. Ich habe ihn ohne Architekten entworfen. Er hat keine Wartungsklappe und keinen Sprachcode.' },
         { wer: 'funke', text: 'Aber einen Kern. Den hat bei euch jeder.' },
         { wer: 'benno', text: 'Welle 44, live. Auf dem Platz der Lichter steht ein Koloss, so hoch wie die Bildschirme. Liebe Stadt: Daumen drücken. Alle. Jetzt.' }] },
@@ -872,7 +872,7 @@ export const MISSIONEN = [
         { wer: 'kern', text: 'Ich werde … langsamer. Ist es das, was Sie Müdigkeit nennen?' }] },
       { typ: 'funk', wer: 'kern', text: 'Mir bleibt kein Knoten. Aber ein Körper. Der letzte. Ich lade mich selbst hinein. Wenn Sie keine Ordnung wollen, Funke, dann bekommen Sie mich.' },
       { typ: 'sicher' },
-      { typ: 'boss', ort: [0, 0], art: 'koloss', zugleich: 10, begleit: { brecher: 5, laeufer: 5 }, text: 'Besiege KERN im letzten Koloss', dabei: [
+      { typ: 'boss', ort: [0, 0], art: 'koloss', name: 'KERN', titel: 'Herz der Stahllegion', radius: 42, zugleich: 10, begleit: { brecher: 5, laeufer: 5 }, text: 'Besiege KERN im letzten Koloss', dabei: [
         { wer: 'mara', text: 'Er steckt jetzt selbst in dem Ding! Der Kern in der Brust – das IST KERN!' },
         { wer: 'architekt', text: 'Kein Bauwerk ist fertig, KERN! Auch du nicht! Das war nie ein Mangel!' },
         { wer: 'kern', text: 'Ich wollte … nur … dass alles … stimmt.' },

@@ -89,4 +89,92 @@ export class Klang {
   geschafft() { this._folge([[523, 0], [659, 110], [784, 220], [1047, 360, 0.6]], 'triangle', 0.14); }
   sammeln() { this._folge([[880, 0, 0.1], [1320, 70, 0.16]], 'sine', 0.12); }
   gefallen() { this._folge([[330, 0, 0.3], [247, 220, 0.3], [165, 460, 0.8]], 'sawtooth', 0.12); }
+  // --- Bosskampf
+  bruellen(weit, gross = false) {
+    if (!this.ctx) return;
+    const c = this.ctx, t = c.currentTime, l = Math.max(0.25, 1 - weit / 120), d = gross ? 2.2 : 1.6;
+    // tiefes, mechanisches Brüllen: zwei verstimmte Sägezähne mit Vibrato durch einen wandernden Tiefpass
+    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 6;
+    f.frequency.setValueAtTime(200, t); f.frequency.linearRampToValueAtTime(900, t + 0.4); f.frequency.exponentialRampToValueAtTime(150, t + d);
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5 * l, t + 0.15); g.gain.exponentialRampToValueAtTime(0.0008, t + d);
+    const vib = c.createOscillator(); vib.frequency.value = 13; const vt = c.createGain(); vt.gain.value = 9;
+    vib.connect(vt);
+    for (const [f0, typ] of [[62, 'sawtooth'], [93, 'sawtooth'], [41, 'square']]) {
+      const o = c.createOscillator(); o.type = typ; o.frequency.setValueAtTime(f0, t); o.frequency.linearRampToValueAtTime(f0 * 0.7, t + d);
+      vt.connect(o.frequency); o.connect(f); o.start(t); o.stop(t + d + 0.05);
+    }
+    vib.start(t); vib.stop(t + d + 0.05);
+    f.connect(g); g.connect(this.aus);
+    this._stoss(d * 0.8, 380, 0.35 * l, 'lowpass');
+    if (gross) this.explosion(weit, 2.5);
+  }
+  taumeln() { if (this.ctx) { this._ton('sawtooth', 300, 40, 0.9, 0.18); this._stoss(0.4, 2200, 0.25, 'bandpass', 3); this._folge([[1568, 0, 0.12], [1175, 90, 0.2]], 'triangle', 0.1); } }
+  ausweichen() { if (this.ctx) { this._stoss(0.22, 900, 0.22, 'bandpass', 0.8); this._ton('sine', 220, 120, 0.15, 0.06); } }
+  // Sieg über einen Boss: dumpfer Schlag, dann ein heller Akkord, der aufblüht
+  sieg() {
+    if (!this.ctx) return;
+    this.explosion(0, 3);
+    const c = this.ctx, t = c.currentTime + 0.5;
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 1.2); g.gain.exponentialRampToValueAtTime(0.0008, t + 6);
+    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(600, t); f.frequency.exponentialRampToValueAtTime(4000, t + 2);
+    f.connect(g); g.connect(this.aus);
+    for (const fr of [220, 277.2, 329.6, 440, 554.4]) for (const v of [-4, 4]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = fr; o.detune.value = v; o.connect(f); o.start(t); o.stop(t + 6.2); }
+  }
+
+  // Bossmusik: Brummen, düsterer Chor, Trommeln. stufe 0 = aus, 1 = erste Phase, 2 = zweite Phase (schneller, lauter)
+  musik(stufe) {
+    if (!this.ctx || stufe === this.musikStufe) return;
+    const c = this.ctx, t = c.currentTime;
+    this.musikStufe = stufe;
+    if (!stufe) {
+      if (this.m) { const m = this.m; m.aus.gain.cancelScheduledValues(t); m.aus.gain.setTargetAtTime(0.0001, t, 0.8); clearInterval(m.uhr); setTimeout(() => m.quellen.forEach((o) => { try { o.stop(); } catch (e) { /* schon aus */ } }), 4000); this.m = null; }
+      return;
+    }
+    if (!this.m) {
+      const aus = c.createGain(); aus.gain.value = 0.0001; aus.connect(this.aus);
+      const quellen = [];
+      // Brummen
+      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 180; lp.connect(aus);
+      for (const [f, v] of [[55, -7], [55, 7], [27.5, 0]]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = v; const g = c.createGain(); g.gain.value = 0.09; o.connect(g); g.connect(lp); o.start(); quellen.push(o); }
+      // Chor: Moll-Akkord durch zwei Formantfilter, langsam atmend
+      const chor = c.createGain(); chor.gain.value = 0.0; chor.connect(aus);
+      const f1 = c.createBiquadFilter(); f1.type = 'bandpass'; f1.frequency.value = 700; f1.Q.value = 5; f1.connect(chor);
+      const f2 = c.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.value = 1150; f2.Q.value = 7; f2.connect(chor);
+      const toene = [];
+      for (const f of [110, 130.8, 164.8, 220]) for (const v of [-9, 0, 9]) {
+        const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = v; const g = c.createGain(); g.gain.value = 0.05;
+        o.connect(g); g.connect(f1); g.connect(f2); o.start(); quellen.push(o); toene.push(o);
+      }
+      const lfo = c.createOscillator(); lfo.frequency.value = 0.12; const lg = c.createGain(); lg.gain.value = 0.11; lfo.connect(lg); lg.connect(chor.gain); lfo.start(); quellen.push(lfo);
+      chor.gain.value = 0.14;
+      this.m = { aus, quellen, toene, takt: 0, naechster: c.currentTime + 0.1, schlag: 0 };
+      // Trommeln: kleiner Planer mit Vorlauf
+      const m = this.m;
+      m.uhr = setInterval(() => {
+        if (!this.ctx || !this.m) return;
+        const jetzt = this.ctx.currentTime, schnell = this.musikStufe === 2, dauer = schnell ? 0.34 : 0.5;
+        while (m.naechster < jetzt + 0.25) {
+          const i = m.schlag++ % 8, z = m.naechster;
+          const muster = schnell ? [1, 0.5, 0.7, 0.5, 1, 0.5, 0.8, 0.9] : [1, 0, 0.6, 0, 1, 0, 0.5, 0.3];
+          if (muster[i] > 0) this._trommel(z, muster[i], m.aus);
+          m.naechster += dauer;
+        }
+      }, 90);
+    }
+    const m = this.m;
+    m.aus.gain.cancelScheduledValues(t);
+    m.aus.gain.setTargetAtTime(stufe === 2 ? 0.95 : 0.7, t, 1.2);
+    // zweite Phase: Chor einen Halbton höher und unruhiger
+    for (const o of m.toene) o.detune.setTargetAtTime((stufe === 2 ? 100 : 0) + (Math.random() - 0.5) * 18, t, 1.5);
+  }
+  _trommel(t, laut, ziel) {
+    const c = this.ctx;
+    const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.35);
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.55 * laut, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.5);
+    o.connect(g); g.connect(ziel); o.start(t); o.stop(t + 0.55);
+    const q = c.createBufferSource(); q.buffer = this.rauschen;
+    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900;
+    const g2 = c.createGain(); g2.gain.setValueAtTime(0.25 * laut, t); g2.gain.exponentialRampToValueAtTime(0.0008, t + 0.12);
+    q.connect(f); f.connect(g2); g2.connect(ziel); q.start(t, Math.random()); q.stop(t + 0.15);
+  }
 }

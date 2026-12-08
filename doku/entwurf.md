@@ -96,3 +96,23 @@ Gewünscht: Roboter als Gegner („Doom Bots oder das Gegenstück“), ein Welle
 - **Handy:** Zielhilfe (ein Schuss knapp neben einen Roboter wird auf ihn gelenkt), Funk per Antippen weiter, Pause-Knopf.
 
 Wege, die zur Wahl standen: (a) Kampagne als feste Abfolge von Arenen – einfach, aber nicht die gewünschte offene Stadt; (b) offene Stadt mit Auftragsmarken und Schritt-Maschine – gewählt, weil sie zur Stadt passt und sich Inhalt als Daten ergänzen lässt; (c) frei geskriptete Missionen in Code – am flexibelsten, aber nicht prüfbar und fehleranfällig.
+
+## Nachtrag: Bosskämpfe im Stil der „Soulslike“-Spiele, schönere Grafik und Anzeige (Wunsch vom 8.12.)
+
+Gewünscht: Bosslevel „ähnlich wie bei Elden Ring“, dazu alles detaillierter und schöner, bessere Anzeige und Grafik. Übernommen
+wird nur das Spielprinzip des Genres; Namen, Figuren, Bilder, Texte und Klänge sind eigene.
+
+- **Arena:** Jeder Koloss ist ein Bosskampf. In der Kampagne wartet er in einer Arena (Mitte, Radius aus den Missionsdaten); wer
+  eintritt, löst den Auftritt aus, eine glühende Wand fährt hoch und lässt erst nach dem Sieg wieder hinaus. Im Wellen-Modus
+  schließt sich die Arena sofort um den Helden.
+- **Boss** (`quelle/boss.js`, ohne Grafik, getestet): zwei Phasen (ab halbem Leben brüllt er, ist kurz unverwundbar, wird schneller
+  und lernt Druckwelle und Strahl), Haltung – Kerntreffer füllen sie, ist sie voll, taumelt er 4 s und nimmt doppelten Schaden.
+  Große Angriffe werden angekündigt (Ring am Boden, Ziellinie): Stampfen, Sprung auf die Stelle des Helden, Druckwelle (überspringen),
+  Strahl in einem Bogen (überspringen oder ausweichen).
+- **Held:** Ausdauer für Rennen und Ausweichrolle (C / rechte Maustaste / ROLLE am Handy); die Rolle macht kurz unverwundbar.
+- **Anzeige:** Bossleiste unten mit Name, Titel, verzögertem Schadensstück und Haltungsbalken; Bänder „BEZWUNGEN“ und „GEFALLEN“;
+  Ausdauerbalken und verzögertes Lebensstück beim Helden.
+- **Klang:** eigene Bossmusik (Brummen, Chor, Trommeln; Phase 2 schneller und höher), Brüllen, Taumeln, Ausweichen, Sieg.
+- **Grafik:** weicher Rauch und Feuer bei Explosionen und beschädigten Robotern (`quelle/rauch.js`), Boss-Posen und Effekte
+  (`quelle/bossbild.js`), Licht für die Waffe bei Nacht, ein letzter Bildschliff (Farbstimmung, Vignette, Korn, Farbsäume bei
+  Treffern, entsättigtes Bild mit rotem Rand bei wenig Leben), kurze Zeitlupe nach dem Sieg.

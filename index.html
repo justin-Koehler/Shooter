@@ -84,7 +84,7 @@
   #marker i:nth-child(1) { transform: rotate(45deg) translateX(13px); } #marker i:nth-child(2) { transform: rotate(135deg) translateX(13px); }
   #marker i:nth-child(3) { transform: rotate(225deg) translateX(13px); } #marker i:nth-child(4) { transform: rotate(315deg) translateX(13px); }
   #marker.kopf i { background: var(--gelb); } #marker.tot i { background: var(--rot); width: 15px; }
-  #oben-links { position: absolute; left: max(10px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); display: flex; gap: 12px; align-items: flex-start; max-width: 62vw; }
+  #oben-links { position: absolute; left: max(10px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); display: flex; gap: 12px; align-items: flex-start; max-width: min(62vw, calc(50vw - 128px)); }
   #karte { width: 168px; height: 112px; flex: none; border: 2px solid rgba(255, 255, 255, 0.5); box-shadow: 4px 4px 0 rgba(8, 10, 16, 0.7); transform: skewX(-3deg); }
   #auftrag { display: none; transform: skewX(-8deg); }
   #auftrag.an { display: block; }
@@ -99,12 +99,8 @@
   #welle.an { display: block; }
   #welle-text { display: inline-block; background: var(--gelb); color: var(--tinte); font: italic 900 clamp(15px, 2vw, 22px)/1 var(--schrift); padding: 5px 14px; box-shadow: 3px 3px 0 var(--tinte); }
   #welle-rest { display: block; margin-top: 4px; font-weight: 800; font-size: 13px; text-shadow: 1px 1px 0 #000, 0 0 6px #000; }
-  #boss { display: none; width: 100%; }
-  #boss.an { display: block; }
-  #boss-name { font: italic 900 13px/1 var(--schrift); letter-spacing: 0.14em; color: var(--rot); text-shadow: 2px 2px 0 var(--tinte); text-align: center; margin-bottom: 3px; }
   .balken { height: 12px; background: rgba(10, 13, 20, 0.82); border: 2px solid var(--tinte); outline: 1px solid rgba(255, 255, 255, 0.35); transform: skewX(-14deg); overflow: hidden; }
   .balken > div { height: 100%; width: 100%; transition: width 0.12s; }
-  #boss-balken { background: linear-gradient(90deg, #ff7a1a, var(--rot)); }
   #banner { position: absolute; left: 0; right: 0; top: 23%; text-align: center; opacity: 0; transform: scale(1.25) skewX(-8deg); transition: opacity 0.25s, transform 0.25s; }
   #banner.an { opacity: 1; transform: scale(1) skewX(-8deg); }
   #banner-gross { display: inline-block; font: italic 900 clamp(26px, 6vw, 68px)/1 var(--schrift); color: var(--tinte); background: var(--gelb); padding: 0.12em 0.5em; box-shadow: 6px 6px 0 var(--tinte); max-width: 92vw; box-sizing: border-box; }
@@ -117,7 +113,13 @@
   #leben small { font: italic 900 12px/1 var(--schrift); letter-spacing: 0.16em; color: var(--gelb); text-shadow: 2px 2px 0 var(--tinte); }
   #leben-zahl { position: absolute; right: 0; top: -8px; font: italic 900 clamp(20px, 2.6vw, 30px)/1 var(--schrift); text-shadow: 3px 3px 0 var(--tinte); font-variant-numeric: tabular-nums; }
   #leben .balken { height: 14px; margin-top: 5px; transform: none; }
-  #leben-balken { background: linear-gradient(90deg, #36e07a, #b8f55a); }
+  #leben .balken { position: relative; }
+  #leben-balken, #leben-nach { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; }
+  #leben-nach { background: #fff2b0; transition: width 0.5s ease 0.35s; }
+  #leben-balken { background: linear-gradient(180deg, #5ef09a, #1fb35c); }
+  #leben .balken.duenn { height: 5px; margin-top: 4px; width: 78%; }
+  #ausdauer-balken { height: 100%; width: 100%; background: linear-gradient(180deg, #f6e27a, #c9a525); }
+  #ausdauer.leer #ausdauer-balken { background: #8a7a50; }
   #leben.knapp #leben-balken { background: var(--rot); animation: puls 0.6s infinite alternate; }
   #leben.knapp #leben-zahl { color: var(--rot); }
   @keyframes puls { to { filter: brightness(1.6); } }
@@ -128,8 +130,38 @@
   #funk.an { display: block; }
   #funk-wer { display: inline-block; font: italic 900 13px/1 var(--schrift); letter-spacing: 0.1em; text-transform: uppercase; color: var(--tinte); background: var(--farbe, var(--blau)); padding: 3px 9px; transform: skewX(-9deg); margin-bottom: 5px; }
   #funk-text { display: block; font-weight: 700; font-size: clamp(13px, 1.45vw, 17px); line-height: 1.35; min-height: 2.7em; }
-  #gefallen { display: none; position: absolute; inset: 0; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, rgba(90, 0, 0, 0.35), rgba(20, 0, 0, 0.85)); font: italic 900 clamp(40px, 10vw, 120px)/1 var(--schrift); color: var(--rot); text-shadow: 6px 6px 0 var(--tinte); }
-  #gefallen.an { display: flex; }
+  /* Bosskampf: Balken unten mit Namen, nachlaufendem Schaden und Haltung */
+  #bossleiste { position: absolute; left: 50%; bottom: max(70px, calc(env(safe-area-inset-bottom) + 60px)); width: min(880px, 62vw); transform: translateX(-50%); opacity: 0; transition: opacity 1.2s; }
+  #bossleiste.an { opacity: 1; }
+  #boss-kopf { display: flex; align-items: baseline; gap: 14px; margin-bottom: 6px; font-family: Georgia, "Palatino Linotype", "Book Antiqua", "Times New Roman", serif; }
+  #boss-name { font-size: clamp(16px, 1.9vw, 25px); font-weight: 400; letter-spacing: 0.1em; color: #f1e7d0; text-shadow: 0 0 8px #000, 0 2px 2px #000; font-variant: small-caps; }
+  #boss-titel { font-size: clamp(10px, 1vw, 12.5px); color: #b9a882; letter-spacing: 0.16em; text-transform: uppercase; font-style: italic; text-shadow: 0 1px 2px #000; }
+  #boss-zahl { margin-left: auto; font-style: normal; color: #f1e7d0; font-size: clamp(13px, 1.3vw, 16px); text-shadow: 0 0 6px #000; opacity: 0; transition: opacity 0.4s; font-variant-numeric: tabular-nums; }
+  #boss-zahl.an { opacity: 1; }
+  #boss-rahmen { position: relative; height: 10px; background: rgba(10, 7, 6, 0.82); border: 1px solid #7a6640; box-shadow: 0 0 0 1px #000, 0 3px 14px rgba(0, 0, 0, 0.7); overflow: hidden; }
+  #boss-nach, #boss-balken { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; }
+  #boss-nach { background: linear-gradient(180deg, #f7e1a0, #c99a3e); }
+  #boss-balken { background: linear-gradient(180deg, #c42c22 0%, #8a1510 55%, #5e0b08 100%); box-shadow: inset 0 1px 0 rgba(255, 180, 160, 0.35); }
+  #boss-mitte { position: absolute; left: 50%; top: -1px; bottom: -1px; width: 1px; background: rgba(255, 230, 180, 0.35); }
+  #bossleiste.p2 #boss-balken { background: linear-gradient(180deg, #ff4a24 0%, #a8160b 55%, #66070a 100%); box-shadow: 0 0 14px rgba(255, 60, 20, 0.7), inset 0 1px 0 rgba(255, 200, 160, 0.5); }
+  #boss-haltung { position: relative; height: 3px; width: 46%; margin: 4px auto 0; background: rgba(10, 7, 6, 0.6); }
+  #boss-haltung-balken { position: absolute; left: 50%; top: 0; bottom: 0; width: 0; transform: translateX(-50%); background: #ffcf6e; transition: width 0.15s; }
+  #boss-haltung.gebrochen #boss-haltung-balken { background: #fff; box-shadow: 0 0 10px #ffcf6e, 0 0 3px #fff; }
+  #hud.bosskampf #funk { bottom: auto; top: max(84px, calc(env(safe-area-inset-top) + 76px)); }
+  /* große Bänder: Sieg über einen Boss und Gefallen */
+  #sieg, #gefallen { position: absolute; left: 0; right: 0; top: 50%; height: clamp(110px, 22vh, 190px); margin-top: calc(clamp(110px, 22vh, 190px) / -2); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; text-align: center; isolation: isolate; }
+  #sieg::before, #gefallen::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(4, 3, 2, 0) 0%, rgba(4, 3, 2, 0.82) 26%, rgba(4, 3, 2, 0.82) 74%, rgba(4, 3, 2, 0) 100%); }
+  #sieg::after { content: ''; position: absolute; left: 18%; right: 18%; top: 50%; height: 1px; margin-top: clamp(30px, 6vh, 52px); background: linear-gradient(90deg, transparent, rgba(236, 192, 98, 0.7), transparent); }
+  #sieg > div, #gefallen > div { position: relative; }
+  #sieg b, #gefallen b { display: block; font: 400 clamp(34px, 6.6vw, 92px)/1 Georgia, "Palatino Linotype", "Book Antiqua", "Times New Roman", serif; letter-spacing: 0.3em; text-indent: 0.3em; }
+  #sieg span, #gefallen span { display: block; margin-top: 10px; font: italic clamp(12px, 1.3vw, 16px) Georgia, serif; letter-spacing: 0.26em; color: #d8ccb0; text-transform: uppercase; }
+  #sieg b { background: linear-gradient(180deg, #fff6d0 0%, #ecc062 50%, #9c6c1e 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: #ecc062; filter: drop-shadow(0 0 22px rgba(255, 190, 80, 0.5)); }
+  #sieg.an { animation: band 6.5s ease forwards; }
+  #gefallen b { color: #b3150f; text-shadow: 0 0 26px rgba(200, 20, 10, 0.55), 0 2px 2px #000; }
+  #gefallen.an { animation: band 3s ease forwards; background-color: rgba(30, 0, 0, 0.25); }
+  @keyframes band { 0% { opacity: 0; transform: scale(1.06); } 14% { opacity: 1; transform: scale(1); } 82% { opacity: 1; } 100% { opacity: 0; } }
+  #gefallen.an { animation-name: bandBleibt; }
+  @keyframes bandBleibt { 0% { opacity: 0; transform: scale(1.06); } 25% { opacity: 1; transform: scale(1); } 100% { opacity: 1; } }
   #waffe { position: absolute; right: max(18px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); text-align: right; transform: skewX(-8deg); }
   #munition { font: italic 900 clamp(40px, 7vw, 68px)/0.9 var(--schrift); color: #fff; text-shadow: 3px 3px 0 var(--tinte), 0 0 18px rgba(63, 208, 255, 0.5); font-variant-numeric: tabular-nums; }
   #munition.knapp { color: var(--rot); }
@@ -147,6 +179,7 @@
   body.handy #munition { font-size: 34px; }
   body.handy #punkte { top: auto; bottom: max(150px, calc(env(safe-area-inset-bottom) + 130px)); right: max(110px, calc(env(safe-area-inset-right) + 96px)); font-size: 17px; }
   body.handy #karte { width: 114px; height: 76px; }
+  @media (max-width: 900px) { body:not(.handy) #oben-links { max-width: 70vw; } body:not(.handy) #mitte-oben { top: 140px; } }
   body.handy #oben-links { gap: 8px; max-width: 35vw; }
   body.handy #mitte-oben { width: 28vw; }
   body.handy #k-pause { padding: 9px 16px; font-size: 15px; }
@@ -166,6 +199,9 @@
   #t-feuer { width: 92px; height: 92px; right: max(26px, env(safe-area-inset-right)); bottom: max(34px, env(safe-area-inset-bottom)); border-color: var(--gelb); font-size: 15px; }
   #t-sprung { width: 62px; height: 62px; right: max(134px, calc(env(safe-area-inset-right) + 108px)); bottom: max(24px, env(safe-area-inset-bottom)); }
   #t-laden { width: 56px; height: 56px; right: max(40px, calc(env(safe-area-inset-right) + 14px)); bottom: max(146px, calc(env(safe-area-inset-bottom) + 112px)); }
+  #t-weg { width: 62px; height: 62px; right: max(150px, calc(env(safe-area-inset-right) + 124px)); bottom: max(104px, calc(env(safe-area-inset-bottom) + 88px)); border-color: #f6e27a; font-size: 12px; }
+  body.handy #bossleiste { width: 50vw; bottom: max(14px, env(safe-area-inset-bottom)); }
+  body.handy #boss-titel { display: none; }
   #t-rennen { width: 56px; height: 56px; left: max(26px, env(safe-area-inset-left)); bottom: max(150px, calc(env(safe-area-inset-bottom) + 120px)); }
 </style>
 </head>
@@ -194,8 +230,8 @@
     <div class="reihe"><label>Roboter</label><div class="wahl" id="e-schwer"><button data-a="schwer" data-w="leicht">Leicht</button><button data-a="schwer" data-w="normal">Normal</button><button data-a="schwer" data-w="schwer">Schwer</button></div></div>
     <div class="reihe"><label for="e-empf">Blick-Tempo</label><input type="range" id="e-empf" min="0.4" max="2.5" step="0.1"></div>
     <div class="reihe"><label for="e-laut">Lautstärke</label><input type="range" id="e-laut" min="0" max="1" step="0.05"></div>
-    <p>Rechner: WASD laufen · Maus umsehen · Linksklick schießen · R nachladen · Shift rennen · Leertaste springen · Enter Funkspruch weiter · P Pause</p>
-    <p>Handy: linker Daumen laufen · rechter Daumen umsehen · Knöpfe rechts · beim Schießen hilft eine Zielhilfe</p>
+    <p>Rechner: WASD laufen · Maus umsehen · Linksklick schießen · R nachladen · Shift rennen · Leertaste springen · C oder rechte Maustaste ausweichen · Enter Funkspruch weiter · P Pause</p>
+    <p>Handy: linker Daumen laufen · rechter Daumen umsehen · Knöpfe rechts (ROLLE zum Ausweichen) · beim Schießen hilft eine Zielhilfe</p>
     <button class="klein" data-a="zurueck"><b>Zurück</b></button>
   </nav>
   <nav class="tafel" id="m-pause">
@@ -226,17 +262,19 @@
   <div id="kreuz"><i></i><i></i><i></i><i></i><b></b></div>
   <div id="marker"><i></i><i></i><i></i><i></i></div>
   <div id="oben-links"><canvas id="karte"></canvas><div id="auftrag"><small>AUFTRAG</small><div id="auftrag-text"></div><div id="auftrag-weg"><i id="pfeil"></i><span id="meter"></span></div></div></div>
-  <div id="mitte-oben"><div id="welle"><span id="welle-text"></span><span id="welle-rest"></span></div><div id="boss"><div id="boss-name">KOLOSS</div><div class="balken"><div id="boss-balken"></div></div></div></div>
+  <div id="mitte-oben"><div id="welle"><span id="welle-text"></span><span id="welle-rest"></span></div></div>
+  <div id="bossleiste"><div id="boss-kopf"><b id="boss-name"></b><span id="boss-titel"></span><i id="boss-zahl"></i></div><div id="boss-rahmen"><div id="boss-nach"></div><div id="boss-balken"></div><div id="boss-mitte"></div></div><div id="boss-haltung"><div id="boss-haltung-balken"></div></div></div>
+  <div id="sieg"><div><b id="sieg-gross">BEZWUNGEN</b><span id="sieg-klein"></span></div></div>
   <div id="banner"><span id="banner-gross"></span><span id="banner-klein"></span></div>
   <div id="hinweis"></div>
-  <div id="leben"><small>FUNKE</small><span id="leben-zahl">100</span><div class="balken"><div id="leben-balken"></div></div></div>
+  <div id="leben"><small>FUNKE</small><span id="leben-zahl">100</span><div class="balken"><div id="leben-nach"></div><div id="leben-balken"></div></div><div class="balken duenn" id="ausdauer"><div id="ausdauer-balken"></div></div></div>
   <div id="punkte"></div>
   <div id="funk" data-knopf="weiter"><span id="funk-wer"></span><span id="funk-text"></span></div>
   <div id="waffe"><small>IMPULSBLASTER</small><div id="munition">24</div><div id="ladeleiste"><div id="ladebalken"></div></div></div>
   <div class="daumen"><div id="stick"><div id="knauf"></div></div>
-  <div class="knopf" id="t-feuer" data-knopf="feuer">FEUER</div><div class="knopf" id="t-sprung" data-knopf="sprung">HOCH</div><div class="knopf" id="t-laden" data-knopf="nachladen">LADEN</div><div class="knopf" id="t-rennen" data-knopf="rennen">LAUF</div></div>
+  <div class="knopf" id="t-feuer" data-knopf="feuer">FEUER</div><div class="knopf" id="t-sprung" data-knopf="sprung">HOCH</div><div class="knopf" id="t-laden" data-knopf="nachladen">LADEN</div><div class="knopf" id="t-rennen" data-knopf="rennen">LAUF</div><div class="knopf" id="t-weg" data-knopf="ausweichen">ROLLE</div></div>
   <div id="leiste"><span id="k-fps"></span><button id="k-zeit" data-knopf="zeit"></button><button id="k-stufe" data-knopf="qualitaet"></button><button id="k-pause" data-knopf="pause">II</button></div>
-  <div id="gefallen">GEFALLEN</div>
+  <div id="gefallen"><div><b>GEFALLEN</b><span id="gefallen-klein"></span></div></div>
 </div>
 <div id="fehler" class="voll"><h2>Das hat nicht geklappt</h2><div id="fehler-text"></div></div>
 <script type="module" src="heldenstadt.js"></script>

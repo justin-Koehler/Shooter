@@ -155,7 +155,7 @@ async function start() {
     wetter: (was) => { wetter.erzwinge(was); wetter.rest = 1e9; },
     versetze: (x, z) => spieler.setzeOrt(x, z),
     weiter: () => { const a = eingabe.war('weiter'), b = eingabe.war('benutzen'); return a || b; },
-    boss: () => {},
+    boss: (an, d) => { gefecht.bossPlan = an && d ? { mitte: d.ort, name: d.name, titel: d.titel, radius: d.radius } : null; },
   };
 
   const hauptInfo = () => {
@@ -169,7 +169,7 @@ async function start() {
 
   const beginne = (art, opt = {}) => {
     klang.start();
-    gefecht.raeume(); held.neu(); vollesMagazin();
+    gefecht.raeume(); held.neu(); vollesMagazin(); klang.musik(0); gefecht.bossPlan = null;
     Object.assign(lauf, { art, pause: false, tot: 0, marke: null, siegUhr: 0, kampagne: null, wellen: null, punkte: 0, roboter: 0 });
     gefecht.bild.marken.length = 0;
     Object.assign(spieler, { gesperrt: false, auge: 1.66, flug: false, flugErlaubt: art === 'frei', nick: 0.02, beben: 0 });
@@ -200,6 +200,7 @@ async function start() {
   };
 
   const zumMenue = () => {
+    klang.musik(0);
     Object.assign(lauf, { art: 'menue', pause: false, tot: 0, kampagne: null, wellen: null, marke: null });
     gefecht.raeume(); gefecht.bild.marken.length = 0; verkehr.fuellen();
     eingabe.aktiv = false; eingabe.feuer = false; eingabe.freigeben();
@@ -258,7 +259,7 @@ async function start() {
       haltMit('ende');
       return;
     }
-    held.neu(); vollesMagazin();
+    held.neu(); vollesMagazin(); klang.musik(0);
     lauf.tot = 0; spieler.gesperrt = false; spieler.auge = 1.66; anzeige.gefallen(false);
     if (lauf.kampagne && lauf.kampagne.zustand === 'laeuft') { lauf.kampagne.gescheitert(); anzeige.hinweis('Zurück am letzten sicheren Punkt', 3); }
     else gefecht.raeume();
@@ -285,13 +286,16 @@ async function start() {
   } else zumMenue();
 
   // Hauptschleife
-  let zuletzt = performance.now(), fpsZeit = 0, fpsBilder = 0, langsam = 0;
+  let zuletzt = performance.now(), fpsZeit = 0, fpsBilder = 0, langsam = 0, zeitlupe = 0;
+  const LICHT = { tag: 1, abend: 0.62, nacht: 0.34 };
   const runde = (jetzt) => {
     requestAnimationFrame(runde);
     let dt = (jetzt - zuletzt) / 1000;
     zuletzt = jetzt;
     if (dt > 0.1) dt = 0.1;      // Tab war im Hintergrund: nicht nachholen
     if (dt <= 0) return;
+    // Zeitlupe nach dem Sieg über einen Boss
+    if (zeitlupe > 0 && !lauf.pause) { zeitlupe -= dt; dt *= 0.28 + 0.72 * Math.max(0, 1 - zeitlupe / 1.8) ** 3; }
     const imMenue = lauf.art === 'menue';
     if (imMenue) eingabe.einmal.clear();
     else {
@@ -323,7 +327,14 @@ async function start() {
       kamera.rotation.set(0, 0, 0); kamera.lookAt(-9 + 5 * Math.sin(t * 0.05), 15, -30);
       if (kamera.fov !== 58) { kamera.fov = 58; kamera.updateProjectionMatrix(); }
       spieler.ort.copy(kamera.position); spieler.tempo = 0;
-    } else spieler.schritt(dt, gefecht.extraSpieler);
+    } else {
+      // Ausweichen und Ausdauer (im freien Erkunden ohne Grenze)
+      if (eingabe.war('ausweichen') && !spieler.flug && !spieler.gesperrt && spieler.k.boden && spieler.dash <= 0 && (lauf.art === 'frei' || held.ausweichen())) { spieler.ausweichen(); klang.ausweichen(); }
+      spieler.darfRennen = lauf.art === 'frei' || !held.erschoepft;
+      spieler.schritt(dt, gefecht.extraSpieler);
+      if (lauf.art !== 'frei' && spieler.tempo > 6.5 && spieler.k.boden && spieler.dash <= 0) held.rennt(dt);
+      if (gefecht.arena) gefecht.arena.halte(spieler.k);
+    }
 
     // Schießen
     const darf = !imMenue && eingabe.aktiv && !spieler.gesperrt && !spieler.flug;
@@ -347,13 +358,21 @@ async function start() {
     if (!imMenue) {
       // Gefecht: Roboter, Geschosse, Aufsammler
       schlacht.staerke = staerke();
+      gefecht.licht = LICHT[spiel.zeit] || 1;
       for (const e of gefecht.schritt(dt)) {
-        if (e.typ === 'treffer') { anzeige.schaden(winkelZu(spieler, e.x, e.z), e.schaden / 25); spieler.beben = Math.min(1.6, spieler.beben + 0.5); }
+        if (e.typ === 'bossErwacht') { klang.musik(1); anzeige.hinweis(e.boss.name.toUpperCase() + ' ERWACHT', 2.4); }
+        else if (e.typ === 'bossPhase') { klang.musik(2); anzeige.hinweis(e.boss.name + ' entfesselt seine ganze Kraft', 2.8); }
+        else if (e.typ === 'bossTaumelt') anzeige.hinweis('Haltung gebrochen – ziel auf den Kern!', 2.6);
+        else if (e.typ === 'bossTot') {
+          if (!gefecht.bosse.length) { klang.musik(0); klang.sieg(); anzeige.sieg(e.boss.name + (e.boss.titel ? ' · ' + e.boss.titel : '')); zeitlupe = 1.8; }
+          if (lauf.wellen) lauf.punkte += 2000;
+        }
+        else if (e.typ === 'treffer') { anzeige.schaden(winkelZu(spieler, e.x, e.z), e.schaden / 25); bild.wirkung.treffer = Math.min(1.4, bild.wirkung.treffer + 0.35 + e.schaden / 40); spieler.beben = Math.min(1.6, spieler.beben + 0.5); }
         else if (e.typ === 'beben') spieler.beben = Math.min(2.2, spieler.beben + e.stark);
         else if (e.typ === 'tot') { lauf.roboter++; if (lauf.wellen) { const pk = punkteFuer(e.g.art, lauf.wellen.welle, e.kopf); lauf.punkte += pk; anzeige.hinweis(`+${pk}${e.kopf ? '  Volltreffer' : ''}`, 0.9); } }
         else if (e.typ === 'gesammelt' && e.ding.art === 'herz') anzeige.hinweis('+35 Energie', 1.2);
       }
-      if (held.tot && !lauf.tot) { lauf.tot = 0.0001; spieler.gesperrt = true; eingabe.feuer = false; anzeige.gefallen(true); klang.gefallen(); }
+      if (held.tot && !lauf.tot) { lauf.tot = 0.0001; spieler.gesperrt = true; eingabe.feuer = false; anzeige.gefallen(true, lauf.art === 'kampagne' ? 'Zurück zum letzten sicheren Punkt' : ''); klang.gefallen(); klang.musik(0); }
       if (lauf.tot) { lauf.tot += dt; spieler.auge = Math.max(0.5, 1.66 - lauf.tot * 2); if (lauf.tot > 2.6) nachTod(); }
 
       const k = spieler.k;
@@ -366,7 +385,10 @@ async function start() {
         }
         if (a.setze.length) {
           const p = gefecht.plaetze(a.setze.length, [k.x, k.z], 24, 58);
-          a.setze.forEach((art, i) => { const q = p[i] || p[0]; if (q) gefecht.setze(art, q.x, q.z); });
+          a.setze.forEach((art, i) => {
+            const q = art === 'koloss' ? gefecht.plaetze(1, [k.x, k.z], 16, 26)[0] : p[i] || p[0];
+            if (q) gefecht.setze(art, q.x, q.z);
+          });
         }
         if (a.geschafft) {
           const bonus = 200 * a.geschafft;
@@ -396,12 +418,11 @@ async function start() {
       }
       eingabe.einmal.delete('weiter'); eingabe.einmal.delete('benutzen');
       // Anzeige
-      let kol = null, nah = null, nd = 1e9;
+      let nah = null, nd = 1e9;
       for (const g of schlacht.gegner) {
-        if (g.art === 'koloss' && !kol) kol = g;
         const d = Math.hypot(g.k.x - k.x, g.k.z - k.z); if (d < nd) { nd = d; nah = g; }
       }
-      anzeige.boss(kol ? kol.leben / kol.max : null);
+      anzeige.boss(gefecht.bosse.find((b) => b.zustand !== 'wartet') || null);
       if (lauf.marke) anzeige.weg(winkelZu(spieler, lauf.marke[0], lauf.marke[1]), Math.hypot(lauf.marke[0] - k.x, lauf.marke[1] - k.z));
       else if (lauf.wellen && nah && schlacht.gegner.length <= 3 && !lauf.wellen.offen.length) anzeige.weg(winkelZu(spieler, nah.k.x, nah.k.z), nd, true);
       else anzeige.weg(null);
@@ -420,7 +441,8 @@ async function start() {
     klang.regen(wetter.regen);
     himmel.schritt(dt, kamera, spieler.ort);
     luft.schritt(dt, kamera, ZEITEN[spiel.zeit], wetter.regen, wetter.nass, himmel.dir);
-    bild.zeichne();
+    bild.wirkung.not = imMenue || lauf.art === 'frei' ? 0 : Math.max(0, Math.min(1, (40 - held.leben) / 32));
+    bild.zeichne(dt);
     // Bildrate messen, bei Ruckeln eine Stufe herunter
     fpsZeit += dt; fpsBilder++;
     if (fpsZeit >= 2) {

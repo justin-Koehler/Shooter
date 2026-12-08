@@ -25,12 +25,13 @@ npx http-server .    # oder ein anderer kleiner Webserver, dann index.html öffn
 | Schießen | Linksklick | FEUER |
 | Nachladen | R | LADEN |
 | Rennen / Springen | Shift / Leertaste | LAUF / HOCH |
+| Ausweichrolle | C oder rechte Maustaste | ROLLE |
 | Funkspruch weiter | Enter | Funk-Kasten antippen |
 | Pause | Esc oder P | Knopf oben rechts |
 
 ## Aufbau
 
-- `quelle/` – das Spiel. Regeln ohne Grafik (getestet): `plan`, `kollision`, `verkehr`, `wetter`, `blaster`, `pfad`, `gegner`, `held`, `wellen`, `dinge`, `kampagne`. Bild und Ton: `welt`, `gebaeude`, `strasse`, `himmel`, `luft`, `schuss`, `kampfbild`, `klang`. Oberfläche: `menue`, `anzeige`, `main`.
+- `quelle/` – das Spiel. Regeln ohne Grafik (getestet): `plan`, `kollision`, `verkehr`, `wetter`, `blaster`, `pfad`, `gegner`, `held`, `wellen`, `dinge`, `kampagne`, `boss`. Bild und Ton: `welt`, `gebaeude`, `strasse`, `himmel`, `luft`, `schuss`, `kampfbild`, `bossbild`, `rauch`, `bild`, `klang`. Oberfläche: `menue`, `anzeige`, `main`.
 - `quelle/kampagne_daten.js` – die Geschichte als Daten (Sprecher, Kapitel, Aufträge).
 - `modelle/` – Modelle aus Blender (`werkzeuge/blender/*.py` erzeugt sie).
 - `tests/` – `npm test` (Regeln, Daten, Modelle), `node tests/rauch.mjs` (Seite im Browser öffnen, Bild ablegen), `node tests/probe.mjs` (ein Automat spielt Wellen oder Kampagne).

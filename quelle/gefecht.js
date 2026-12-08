@@ -4,6 +4,10 @@ import { Schlacht } from './gegner.js';
 import { Kampfbild } from './kampfbild.js';
 import { Dinge, plaetze } from './dinge.js';
 import { Held } from './held.js';
+import { Boss, Arena } from './boss.js';
+
+// Namen für Kolosse ohne eigenen Namen (Wellen-Modus)
+const NAMEN = ['Rammbock', 'Hochofen', 'Stahlträger', 'Amboss', 'Walzwerk', 'Pfeiler', 'Kranhaken', 'Schmiedehammer'];
 import { ziele } from './schuss.js';
 
 const SCHADEN = 14;                 // ein Bolzen des Impulsblasters
@@ -22,6 +26,7 @@ export class Gefecht {
     this.extra = [];           // Kästen für Schüsse und Roboter: Autos in der Nähe + Ziele
     this.extraSpieler = [];    // dazu die Roboter selbst – der Held läuft nicht durch sie hindurch
     this.sp = { x: 0, y: 0, z: 0, h: 1.8, r: 0.36, vx: 0, vz: 0, boden: true };
+    this.bosse = []; this.arena = null; this.bossPlan = null; this.bossNr = 0;
   }
 
   lebend() { return this.schlacht.gegner.length; }
@@ -31,8 +36,24 @@ export class Gefecht {
     const g = this.schlacht.setze(art, x, z);
     g.stehtUhr = 0; g.altX = x; g.altZ = z;
     if (opt && opt.wache) { g.wacht = true; g.fest = true; }
+    if (art === 'koloss') this._boss(g);
     this.bild.dazu(g);
     return g;
+  }
+
+  // Jeder Koloss ist ein Bosskampf. Plan (Kampagne): { mitte: [x, z], name, titel, radius }; sonst Arena um den Helden.
+  _boss(g) {
+    const p = this.bossPlan || {}, k = this.spieler.k;
+    if (!this.arena || !this.arena.zu) {
+      const m = p.mitte || [k.x, k.z];
+      this.arena = new Arena(m[0], m[1], p.radius || 38);
+    }
+    const name = p.name || NAMEN[this.bossNr++ % NAMEN.length];
+    const b = new Boss(g, this.schlacht, { name, titel: p.titel || 'Koloss der Stahllegion', arena: this.arena, wartet: !!p.mitte, r: this.r });
+    // ohne Plan ist die Arena sofort zu; den Koloss nah genug heranholen
+    if (!p.mitte) { this.arena.halte(g.k); }
+    this.bosse.push(b);
+    return b;
   }
 
   plaetze(n, um, min, max) { return plaetze(this.r, n, um, min, max, this.spieler.k); }
@@ -43,6 +64,7 @@ export class Gefecht {
   // Alles vom Feld nehmen (Mission vorbei, Modus gewechselt).
   raeume() {
     this.schlacht.gegner.length = 0; this.schlacht.geschosse.length = 0;
+    this.bosse.length = 0; this.arena = null;
     this.dinge.leeren();
     this.bild.leeren();
   }
@@ -92,13 +114,27 @@ export class Gefecht {
     sp.x = k.x; sp.y = k.y; sp.z = k.z; sp.vx = this.spieler.vx; sp.vz = this.spieler.vz; sp.boden = k.boden;
     const weit = (x, z) => Math.hypot(x - k.x, z - k.z);
     if (!this.held.tot) {
-      for (const e of S.schritt(dt, sp, this.extra)) {
+      const alle = S.schritt(dt, sp, this.extra);
+      for (const b of this.bosse) for (const e of b.schritt(dt, sp)) {
+        if (e.typ === 'erwacht') { K.bruellen(weit(e.g.k.x, e.g.k.z)); aus.push({ typ: 'bossErwacht', boss: b }, { typ: 'beben', stark: 1.2 }); }
+        else if (e.typ === 'phase') { K.bruellen(weit(e.g.k.x, e.g.k.z), true); aus.push({ typ: 'bossPhase', boss: b }, { typ: 'beben', stark: 1.6 }); }
+        else if (e.typ === 'taumelt') { K.taumeln(); aus.push({ typ: 'bossTaumelt', boss: b }); }
+        else if (e.typ === 'warnung') { K.warnung(weit(e.g.k.x, e.g.k.z)); }
+        else if (e.typ === 'landung') { K.explosion(weit(e.x, e.z), 2.2); this.bild.explosion(e.x, 0.6, e.z, 1.4); }
+        else if (e.typ === 'welleStart') K.explosion(weit(e.x, e.z), 1.6);
+        if (e.typ !== 'landung') alle.push(e);
+      }
+      for (const e of alle) {
         B.ereignis(e);
         if (e.typ === 'schuss') K.roboSchuss(weit(e.x, e.z));
+        else if (e.typ === 'beben') aus.push(e);
         else if (e.typ === 'explosion') { K.explosion(weit(e.x, e.z), 1.2); aus.push({ typ: 'beben', stark: Math.max(0, 1 - weit(e.x, e.z) / 25) }); }
         else if (e.typ === 'stampf') { K.explosion(weit(e.x, e.z), 2); aus.push({ typ: 'beben', stark: Math.max(0.2, 1.6 - weit(e.x, e.z) / 20) }); }
         else if (e.typ === 'ausholen') K.warnung(weit(e.g.k.x, e.g.k.z));
-        else if (e.typ === 'spielerTreffer') { this.held.schaden(e.schaden); K.aua(); aus.push({ typ: 'treffer', schaden: e.schaden, x: e.x, z: e.z }); }
+        else if (e.typ === 'spielerTreffer') {
+          if (this.held.schaden(e.schaden)) { K.aua(); aus.push({ typ: 'treffer', schaden: e.schaden, x: e.x, z: e.z, art: e.art }); }
+          else aus.push({ typ: 'ausgewichen' });
+        }
         else if (e.typ === 'tot') {
           const g = e.g, gross = g.art === 'koloss' ? 3 : g.art === 'brecher' ? 1.6 : 1;
           K.explosion(weit(g.k.x, g.k.z), gross);
@@ -107,12 +143,17 @@ export class Gefecht {
           const p = HERZ[g.art] * (this.held.leben < 50 ? 2 : 1);
           if (this.r() < p) this.sammler('herz', g.k.x, g.k.z, 30);
           aus.push({ typ: 'tot', g, kopf: !!g.kopfZuletzt });
+          if (g.boss) {
+            const i = this.bosse.indexOf(g.boss); if (i >= 0) this.bosse.splice(i, 1);
+            if (!this.bosse.length && this.arena) this.arena.zu = false;
+            aus.push({ typ: 'bossTot', boss: g.boss });
+          }
         }
       }
       // Wer festhängt und den Helden nicht sieht, wird neu abgesetzt – so hängt keine Welle an einem verirrten Roboter.
       for (const g of S.gegner) {
         if (g.wacht && (g.sieht || g.getroffen > 0 || weit(g.k.x, g.k.z) < 36)) { g.wacht = false; g.fest = false; }
-        if (g.zustand !== 'jagt' || g.fest) continue;
+        if (g.zustand !== 'jagt' || g.fest || g.boss) continue;
         g.stehtUhr += dt;
         if (Math.hypot(g.k.x - g.altX, g.k.z - g.altZ) > 1.5 || g.sieht) { g.stehtUhr = 0; g.altX = g.k.x; g.altZ = g.k.z; }
         if (g.stehtUhr > 7 || (weit(g.k.x, g.k.z) > 150 && g.stehtUhr > 2)) {
@@ -137,7 +178,8 @@ export class Gefecht {
       }
     }
     this.held.schritt(dt);
-    B.schritt(dt, S, this.kamera);
+    B.schritt(dt, S, this.kamera, this.bosse, this.arena, this.licht === undefined ? 1 : this.licht);
+    if (this.arena && !this.arena.zu && B.boss.hoch < 0.02 && !this.bosse.length) this.arena = null;
     return aus;
   }
 }

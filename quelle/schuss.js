@@ -115,7 +115,10 @@ export class Schuss {
     this.sonne = new THREE.DirectionalLight(0xffffff, 1);
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1);
     this.blitzLicht = new THREE.PointLight(0x66d8ff, 0, 3, 1.5);
-    this.szene.add(this.sonne, this.sonne.target, this.hemi, this.blitzLicht);
+    // Stadtlicht: Neonschein von vorn-oben und eine kühle Kante von hinten, damit die Waffe nachts nicht absäuft
+    this.fuell = new THREE.DirectionalLight(0xffc6e8, 0);
+    this.kante = new THREE.DirectionalLight(0x7fe0ff, 0);
+    this.szene.add(this.sonne, this.sonne.target, this.hemi, this.blitzLicht, this.fuell, this.fuell.target, this.kante, this.kante.target);
     this.halter = new THREE.Group();     // sitzt an der Kamera
     this.gelenk = new THREE.Group();     // bewegt die Waffe (Wippen, Rückstoß, Nachladen)
     this.szene.add(this.halter); this.halter.add(this.gelenk);
@@ -246,6 +249,11 @@ export class Schuss {
     this.sonne.color.copy(himmel.sonne.color); this.sonne.intensity = himmel.sonne.intensity * this.schatten;
     this.sonne.position.copy(kamera.position).addScaledVector(himmel.dir, 10); this.sonne.target.position.copy(kamera.position);
     this.hemi.color.copy(himmel.hemi.color); this.hemi.groundColor.copy(himmel.hemi.groundColor); this.hemi.intensity = himmel.hemi.intensity * 1.15;
+    const dunkel = 1 - Math.min(1, himmel.sonne.intensity / 3) * this.schatten;
+    this.fuell.intensity = 0.15 + 1.5 * dunkel; this.kante.intensity = 0.2 + 1.8 * dunkel;
+    const q = kamera.quaternion;
+    this.fuell.position.set(-0.6, 0.9, 0.2).applyQuaternion(q).add(kamera.position); this.fuell.target.position.copy(kamera.position);
+    this.kante.position.set(0.9, 0.3, -1.2).applyQuaternion(q).add(kamera.position); this.kante.target.position.copy(kamera.position);
     this.szene.environment = this.scene.environment; this.szene.environmentIntensity = this.scene.environmentIntensity;
 
     // Waffe folgt der Kamera, hängt beim Umsehen leicht nach, wippt beim Gehen

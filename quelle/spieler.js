@@ -16,9 +16,21 @@ export class Spieler {
     this.richtung = new THREE.Vector3();
     this.gesperrt = false;   // z. B. wenn der Held gefallen ist
     this.flugErlaubt = true; this.beben = 0;
+    this.darfRennen = true; this.dash = 0; this.dashX = 0; this.dashZ = 0; this.dashSeit = 0; this.roll = 0;
   }
 
   setzeOrt(x, z, gier) { const k = this.k; k.x = x; k.z = z; k.y = 3; k.vy = 0; this.raum.bewege(k, 0, 0, 0.5); this.augeY = k.y + this.auge; if (gier !== undefined) this.gier = gier; this.vx = this.vz = 0; }
+
+  // Ausweichrolle in Laufrichtung (ohne Richtung: nach hinten)
+  ausweichen() {
+    const e = this.e;
+    let vor = e.vor, seit = e.seit;
+    if (Math.hypot(vor, seit) < 0.2) { vor = -1; seit = 0; }
+    const l = Math.hypot(vor, seit); vor /= l; seit /= l;
+    const sg = Math.sin(this.gier), cg = Math.cos(this.gier), v = 15.5;
+    this.dashX = (-sg * vor + cg * seit) * v; this.dashZ = (-cg * vor - sg * seit) * v;
+    this.dash = 0.25; this.dashSeit = seit || (vor < 0 ? 0.4 : -0.4);
+  }
 
   schritt(dt, extra) {
     const e = this.e, k = this.k;
@@ -38,17 +50,21 @@ export class Spieler {
       this.augeY = k.y + this.auge;
       this.tempo = 0;
     } else {
-      const ziel = e.rennen && vor > 0.3 ? 8.6 : 5.0;
+      const ziel = e.rennen && vor > 0.3 && this.darfRennen ? 8.6 : 5.0;
       const zx = (-sg * vor + cg * seit) * ziel, zz = (-cg * vor - sg * seit) * ziel;
       const zug = k.boden ? 14 : 3.5, f = Math.min(1, zug * dt);
       this.vx += (zx - this.vx) * f; this.vz += (zz - this.vz) * f;
       if (!this.gesperrt && e.war('sprung') && k.boden) { k.vy = 6.6; k.boden = false; this.gesprungen = true; }
+      if (this.dash > 0) {
+        this.dash -= dt; this.vx = this.dashX; this.vz = this.dashZ;
+        if (this.dash <= 0) { this.vx *= 0.3; this.vz *= 0.3; }
+      }
       const x0 = k.x, z0 = k.z;
       this.raum.bewege(k, this.vx * dt, this.vz * dt, dt, extra, GRENZE);
       this.tempo = Math.hypot(k.x - x0, k.z - z0) / Math.max(dt, 1e-4);
       if (this.tempo < Math.hypot(this.vx, this.vz) * 0.5) { this.vx *= 0.6; this.vz *= 0.6; }   // an der Wand: Schwung abbauen
       // Auge folgt weich (Bordsteinkanten nicht ruckeln lassen), Schritte wippen leicht
-      const zielY = k.y + this.auge;
+      const zielY = k.y + this.auge - (this.dash > 0 ? 0.32 : 0);
       this.augeY += (zielY - this.augeY) * Math.min(1, 16 * dt);
       if (k.boden && this.tempo > 0.5) { this.schritt_ += this.tempo * dt * 1.9; this.wippe = Math.sin(this.schritt_ * 2) * 0.028 * Math.min(1, this.tempo / 5); } else this.wippe *= 0.85;
     }
@@ -58,7 +74,10 @@ export class Spieler {
     c.rotation.set(0, 0, 0);
     c.rotation.order = 'YXZ';
     c.rotation.y = this.gier; c.rotation.x = this.nick + this.rueckstoss;
-    if (this.beben > 0.002) { const b = this.beben * 0.035; c.rotation.x += (Math.random() - 0.5) * b; c.rotation.y += (Math.random() - 0.5) * b; c.rotation.z = (Math.random() - 0.5) * b; this.beben *= Math.max(0, 1 - 6 * dt); }
+    const sollRoll = this.dash > 0 ? -this.dashSeit * 0.11 : 0;
+    this.roll += (sollRoll - this.roll) * Math.min(1, 18 * dt);
+    c.rotation.z = this.roll;
+    if (this.beben > 0.002) { const b = this.beben * 0.035; c.rotation.x += (Math.random() - 0.5) * b; c.rotation.y += (Math.random() - 0.5) * b; c.rotation.z += (Math.random() - 0.5) * b; this.beben *= Math.max(0, 1 - 6 * dt); }
     const sollFov = 72 + (e.rennen && this.tempo > 6 ? 6 : 0);
     if (Math.abs(c.fov - sollFov) > 0.05) { c.fov += (sollFov - c.fov) * Math.min(1, 8 * dt); c.updateProjectionMatrix(); }
     this.ort.set(k.x, k.y, k.z);

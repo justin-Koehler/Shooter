@@ -7,7 +7,7 @@ export class Anzeige {
   constructor() {
     this.hud = $('hud');
     this.e = {};
-    for (const id of ['rot', 'woher', 'marker', 'auftrag', 'auftrag-text', 'auftrag-weg', 'pfeil', 'meter', 'welle', 'welle-text', 'welle-rest', 'boss', 'boss-name', 'boss-balken',
+    for (const id of ['rot', 'woher', 'marker', 'auftrag', 'auftrag-text', 'auftrag-weg', 'pfeil', 'meter', 'welle', 'welle-text', 'welle-rest', 'bossleiste', 'boss-name', 'boss-titel', 'boss-zahl', 'boss-balken', 'boss-nach', 'boss-haltung', 'boss-haltung-balken', 'sieg', 'sieg-gross', 'sieg-klein', 'gefallen-klein', 'leben-nach', 'ausdauer', 'ausdauer-balken',
       'banner', 'banner-gross', 'banner-klein', 'leben', 'leben-balken', 'leben-zahl', 'punkte', 'funk', 'funk-wer', 'funk-text', 'gefallen', 'hinweis', 'karte']) this.e[id] = $(id);
     this.alt = {};
     this.rot = 0; this.woher = 0; this.markerUhr = 0; this.bannerUhr = 0; this.funkUhr = 0; this.funkVoll = ''; this.funkN = 0; this.hinweisUhr = 0;
@@ -22,16 +22,20 @@ export class Anzeige {
 
   modus(art) {
     this.hud.className = 'modus-' + art;
-    this.ziel(''); this.weg(null); this.boss(null); this.welle(null); this.punkte(null); this.gefallen(false);
+    this.ziel(''); this.weg(null); this.boss(null); this.e.sieg.classList.remove('an'); this.welle(null); this.punkte(null); this.gefallen(false);
     this.funkUhr = 0; this._an('funk', false); this.bannerUhr = 0; this._an('banner', false);
     this.rot = 0; this.woher = 0;
   }
 
   leben(held) {
+    const au = Math.round(held.ausdauer / held.ausdauerMax * 100);
+    if (this.alt.ausdauer !== au) { this.alt.ausdauer = au; this.e['ausdauer-balken'].style.width = au + '%'; }
+    if (this.alt.leer !== held.erschoepft) { this.alt.leer = held.erschoepft; this.e.ausdauer.classList.toggle('leer', held.erschoepft); }
     const a = Math.max(0, held.leben / held.max), z = Math.ceil(held.leben);
     if (this.alt.leben === z) return;
     this.alt.leben = z;
     this.e['leben-balken'].style.width = (a * 100).toFixed(1) + '%';
+    this.e['leben-nach'].style.width = (a * 100).toFixed(1) + '%';
     this.e['leben-zahl'].textContent = z;
     this.e.leben.classList.toggle('knapp', a < 0.3);
   }
@@ -76,17 +80,35 @@ export class Anzeige {
     this._an('funk', true);
   }
 
-  boss(anteil, name = 'KOLOSS') {
-    this._an('boss', anteil !== null);
-    if (anteil === null) return;
-    this._text('boss-name', name);
-    const b = Math.round(anteil * 200) / 2;
-    if (this.alt.bossB !== b) { this.alt.bossB = b; this.e['boss-balken'].style.width = b + '%'; }
+  // Boss-Balken unten: b = Boss aus boss.js oder null
+  boss(b) {
+    const an = !!b;
+    this._an('bossleiste', an);
+    if (this.alt.bossKampf !== an) { this.alt.bossKampf = an; this.hud.classList.toggle('bosskampf', an); }
+    if (!b) return;
+    this._text('boss-name', b.name); this._text('boss-titel', b.titel);
+    const g = b.g, l = Math.max(0, g.leben / g.max), n = Math.min(1, (Math.max(0, g.leben) + b.zuletzt) / g.max);
+    const bw = (l * 100).toFixed(1), nw = (n * 100).toFixed(1);
+    if (this.alt.bossB !== bw) { this.alt.bossB = bw; this.e['boss-balken'].style.width = bw + '%'; }
+    if (this.alt.bossN !== nw) { this.alt.bossN = nw; this.e['boss-nach'].style.width = nw + '%'; }
+    const z = Math.round(b.zuletzt);
+    this._an('boss-zahl', z > 0);
+    if (z > 0) this._text('boss-zahl', String(z));
+    const h = b.zustand === 'taumelt' ? 100 : Math.round(b.haltung / b.haltungMax * 100);
+    if (this.alt.bossH !== h) { this.alt.bossH = h; this.e['boss-haltung-balken'].style.width = h + '%'; }
+    const voll = b.zustand === 'taumelt';
+    if (this.alt.bossVoll !== voll) { this.alt.bossVoll = voll; this.e['boss-haltung'].classList.toggle('gebrochen', voll); }
+    if (this.alt.bossP2 !== b.phase) { this.alt.bossP2 = b.phase; this.e.bossleiste.classList.toggle('p2', b.phase === 2); }
+  }
+
+  sieg(name) {
+    this.e['sieg-klein'].textContent = name;
+    const s = this.e.sieg; s.classList.remove('an'); void s.offsetWidth; s.classList.add('an');
   }
 
   welle(text, rest = '') { this._an('welle', text !== null); if (text !== null) { this._text('welle-text', text); this._text('welle-rest', rest); } }
   punkte(n) { this._an('punkte', n !== null); if (n !== null) this._text('punkte', n.toLocaleString('de-DE')); }
-  gefallen(an) { this._an('gefallen', an); }
+  gefallen(an, text = '') { if (an) this.e['gefallen-klein'].textContent = text; this._an('gefallen', an); }
 
   schritt(dt) {
     this.zeit += dt;

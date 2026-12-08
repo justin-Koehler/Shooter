@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { alsObjekt, flach } from './modelle.js';
 import { artMaterial } from './material.js';
 import { bolzenNetz } from './schuss.js';
+import { Bossbild } from './bossbild.js';
+import { Rauch } from './rauch.js';
 
 const _v = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _e = new THREE.Euler();
 const WEISS = new THREE.MeshBasicMaterial({ color: 0xffffff });
@@ -76,12 +78,20 @@ export class Kampfbild {
     // Aufsammler
     this.dinge = new Map();        // Ding-Nummer -> { o, d }
     this.zeit = 0;
+    this.rauch = new Rauch(scene, modelle && modelle.viele !== undefined ? modelle.viele : 1);
+    this.boss = new Bossbild(scene, schuss); this.boss.rauch = this.rauch;
   }
 
   _figur(art, a) {
     const mod = this.modelle[art];
     const o = mod ? alsObjekt(mod, (ar) => artMaterial(this.M, ar)) : ersatz(art, a);
     o.traverse((x) => { if (x.isMesh) { x.castShadow = true; x.userData.mat = x.material; } });
+    // eigener Stoff für den Kern des Kolosses, damit er je nach Lage glühen kann
+    if (o.teil && o.teil.kern) {
+      const km = new THREE.MeshBasicMaterial({ color: 0xff7a1a });
+      o.teil.kern.traverse((x) => { if (x.isMesh) { x.material = km; x.userData.mat = km; } });
+      o.userData.kernMat = km;
+    }
     return o;
   }
 
@@ -96,6 +106,7 @@ export class Kampfbild {
   leeren() {
     for (const b of this.bilder.values()) this.gruppe.remove(b.o);
     this.bilder.clear();
+    this.boss.leeren();
     for (const b of this.dinge.values()) this.scene.remove(b.o);
     this.dinge.clear(); this.saeulen.length = 0;
   }
@@ -122,6 +133,7 @@ export class Kampfbild {
     this.schuss.funkenWurf(p, oben, Math.round(12 * gross), [1.0, 0.9, 0.7], 5);
     this.schuss.fleck(_v.set(x, 0.02, z), new THREE.Vector3(0, 1, 0), 4 * gross);
     this.licht.position.set(x, y + 1, z); this.licht.intensity = 240 * gross; this.licht.distance = 30 + 20 * gross;
+    this.rauch.explosion(x, y, z, gross);
     const n = Math.round(5 * gross);
     for (let k = 0; k < n; k++) {
       const t = this.tr[this.tNaechster]; this.tNaechster = (this.tNaechster + 1) % this.nT;
@@ -142,10 +154,12 @@ export class Kampfbild {
       this.explosion(e.g.k.x, e.g.k.y + e.g.a.h * 0.5, e.g.k.z, gross);
     } else if (e.typ === 'einschlag') this.schuss.funkenWurf(_v.set(e.x, e.y, e.z), { x: 0, y: 0.6, z: 0 }, 6, [1.0, 0.35, 0.15], 4);
     else if (e.typ === 'explosion') this.explosion(e.x, e.y, e.z, 1.6);
-    else if (e.typ === 'stampf') { this.schuss.funkenWurf(_v.set(e.x, 0.2, e.z), { x: 0, y: 0.4, z: 0 }, 60, [1.0, 0.7, 0.3], 14); this.schuss.fleck(_v.set(e.x, 0.02, e.z), new THREE.Vector3(0, 1, 0), 9); }
+    else if (e.typ === 'stampf') { this.schuss.funkenWurf(_v.set(e.x, 0.2, e.z), { x: 0, y: 0.4, z: 0 }, 60, [1.0, 0.7, 0.3], 14); this.schuss.fleck(_v.set(e.x, 0.02, e.z), new THREE.Vector3(0, 1, 0), 9); this.rauch.staub(e.x, e.z, 7); }
+    else if (e.typ === 'warnung') this.boss.warnung(e);
+    else if (e.typ === 'welleStart') { this.rauch.staub(e.x, e.z, 9); this.licht.position.set(e.x, 2, e.z); this.licht.intensity = 300; this.licht.distance = 50; }
   }
 
-  schritt(dt, schlacht, kamera) {
+  schritt(dt, schlacht, kamera, bosse = [], arena = null, licht = 1) {
     this.zeit += dt;
     // Roboter
     for (const b of this.bilder.values()) {
@@ -174,6 +188,9 @@ export class Kampfbild {
         if (T.rumpf) T.rumpf.rotation.z = (g.art === 'brecher' && g.tempo > 6 ? -0.25 : 0) - stampf * 0.2;
         if (stampf > 0 && T.bein_r) T.bein_r.rotation.z = Math.sin(stampf * Math.PI) * 0.9;
       }
+      if (g.boss) this.boss.pose(g.boss, o, T, dt);
+      // schwer beschädigte Roboter rauchen
+      if (g.leben < g.max * 0.35 && Math.random() < dt * (g.art === 'koloss' ? 10 : 4)) this.rauch.puff(k.x, k.y + g.a.h * 0.75, k.z, g.a.h * 0.35, 0.8, 'rauch');
       // kurz weiß aufblitzen, wenn getroffen
       const blitz = g.getroffen > 0.1;
       if (blitz !== b.blitz) { b.blitz = blitz; o.traverse((x) => { if (x.isMesh) x.material = blitz ? WEISS : x.userData.mat; }); }
@@ -205,6 +222,8 @@ export class Kampfbild {
     for (const m of this.marken) if (n < Mk.n) Mk.setze(n++, m.x, 0, m.z, m.x, 90, m.z, 0.5 + 0.2 * Math.sin(this.zeit * 3));
     for (; n < Mk.n; n++) Mk.aus(n);
     Mk.fertig();
+    this.boss.schritt(dt, bosse, arena, kamera);
+    this.rauch.schritt(dt, licht);
     // Licht der Explosion klingt ab
     this.licht.intensity *= Math.max(0, 1 - 7 * dt);
     // Trümmer

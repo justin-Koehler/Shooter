@@ -72,7 +72,9 @@ export class Schlacht {
 
   treffe(g, schaden, kopf, kern) {
     if (g.leben <= 0) return;
-    g.leben -= schaden * (kern ? g.a.kern : kopf ? g.a.kopf : 1);
+    let w = schaden * (kern ? g.a.kern : kopf ? g.a.kopf : 1);
+    if (g.boss) { w = g.boss.treffer(w, kern); if (w <= 0) { g.getroffen = 0.06; return; } }
+    g.leben -= w;
     g.getroffen = 0.18;
     if (g.zustand === 'landet') { g.zustand = 'jagt'; }
     if (g.leben <= 0) { g.leben = 0; g.zustand = 'tot'; }
@@ -104,6 +106,7 @@ export class Schlacht {
       const g = this.gegner[i], a = g.a, k = g.k;
       if (g.zustand === 'tot') { this.gegner.splice(i, 1); e.push({ typ: 'tot', g }); continue; }
       g.getroffen = Math.max(0, g.getroffen - dt);
+      if (g.gesteuert) continue;   // ein Regler (z. B. Bosskampf) bewegt ihn gerade selbst
       const dx = sp.x - k.x, dz = sp.z - k.z, weit = Math.hypot(dx, dz) || 0.001;
       if (g.zustand === 'landet') {
         g.uhr -= dt; g.gier = Math.atan2(-dx, -dz);
@@ -128,7 +131,7 @@ export class Schlacht {
       const zl = Math.hypot(zx, zz) || 0.001;
       zx /= zl; zz /= zl;
       if (!g.ziel.direkt && zl > 6) { zx += -zz * g.spur * 0.02; zz += zx * g.spur * 0.02; }   // nicht alle auf einer Linie
-      let vx = 0, vz = 0, tempo = a.tempo, schaut = Math.atan2(-zx, -zz);
+      let vx = 0, vz = 0, tempo = a.tempo * (g.tempoF || 1), schaut = Math.atan2(-zx, -zz);
       const nx = dx / weit, nz = dz / weit;
 
       if (g.art === 'brecher') {
@@ -155,21 +158,21 @@ export class Schlacht {
           if (weit > a.halte * 1.15) { vx = nx * tempo; vz = nz * tempo; }
           else if (weit < a.halte * 0.55) { vx = -nx * tempo * 0.6; vz = -nz * tempo * 0.6; }
           else { const f = a.flug ? 0.75 : 0.45; vx = -nz * g.seit * tempo * f; vz = nx * g.seit * tempo * f; }
-          // Feuer
-          if (g.salve > 0) {
+          // Feuer (nicht, solange ein Großangriff läuft)
+          if (g.still) { /* hält das Feuer */ } else if (g.salve > 0) {
             g.salveUhr -= dt;
             if (g.salveUhr <= 0) { g.salve--; g.salveUhr = 0.13; this._feuer(g, sp, a.bolzen, a.schaden); }
           } else {
             g.feuerUhr -= dt;
-            if (g.feuerUhr <= 0) { g.salve = a.salve; g.salveUhr = 0; g.feuerUhr = a.takt + r() * 0.9; }
+            if (g.feuerUhr <= 0) { g.salve = a.salve; g.salveUhr = 0; g.feuerUhr = (a.takt + r() * 0.9) * (g.taktF || 1); }
           }
         } else { vx = zx * tempo; vz = zz * tempo; g.salve = 0; }
         if (g.art === 'koloss') {
           // Raketen
           g.raketeUhr -= dt;
-          if (g.sieht && g.raketeUhr <= 0 && weit > 12) { g.raketeUhr = 7 + r() * 2; for (let q = 0; q < 2; q++) this._feuer(g, sp, 17, a.rakete, 'rakete', 0.95); }
-          // Stampfen
-          if (g.stampf > 0) {
+          if (g.sieht && !g.still && g.raketeUhr <= 0 && weit > 12) { g.raketeUhr = (7 + r() * 2) * (g.taktF || 1); for (let q = 0; q < 2; q++) this._feuer(g, sp, 17, a.rakete, 'rakete', 0.95); }
+          // Stampfen (beim Boss übernimmt das der Bosskampf, mit Ankündigung)
+          if (g.boss) { /* siehe boss.js */ } else if (g.stampf > 0) {
             g.stampf -= dt; vx = vz = 0;
             if (g.stampf <= 0) {
               e.push({ typ: 'stampf', g, x: k.x, z: k.z });
@@ -183,6 +186,7 @@ export class Schlacht {
         }
       }
       if (g.fest) vx = vz = 0;
+      if (g.drehFix) schaut = g.gier;
       // Abstand zu anderen Robotern halten
       for (const o of this.gegner) {
         if (o === g || !!o.a.flug !== !!a.flug) continue;
