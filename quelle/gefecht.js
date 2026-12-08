@@ -9,6 +9,7 @@ import { Boss, Arena } from './boss.js';
 // Namen für Kolosse ohne eigenen Namen (Wellen-Modus)
 const NAMEN = ['Rammbock', 'Hochofen', 'Stahlträger', 'Amboss', 'Walzwerk', 'Pfeiler', 'Kranhaken', 'Schmiedehammer'];
 import { ziele } from './schuss.js';
+import { imSchlag, kette, BLITZ } from './helden.js';
 
 const SCHADEN = 14;                 // ein Bolzen des Impulsblasters
 const HERZ = { spaeher: 0.07, laeufer: 0.11, brecher: 0.4, koloss: 1 };
@@ -106,6 +107,66 @@ export class Gefecht {
     return { punkt: z.punkt, normale: z.normale, kasten: z.kasten, robot: null, tot: false, ding: !!(z.kasten && z.kasten.ding) };
   }
 
+  // --- Kräfte der Helden
+  // Nahkampf (Granit): trifft alle Roboter im Schlagbereich vor dem Helden. schon: Set, damit ein Ansturm jeden nur einmal trifft.
+  // Liefert [{ g, tot, kern, punkt }] und trifft auch Dinge (Störsender …) in Reichweite.
+  nahkampf(gier, reichweite, schaden, stoss, hoch = false, wucht = 3, schon = null) {
+    const S = this.schlacht, k = this.spieler.k, aus = [];
+    for (const t of imSchlag(S.gegner, k.x, k.y, k.z, gier, reichweite, hoch ? 0.5 : 0.8, hoch)) {
+      const g = t.g;
+      if (schon) { if (schon.has(g)) continue; schon.add(g); }
+      const vorn = -Math.sin(g.gier) * -t.nx + -Math.cos(g.gier) * -t.nz > 0.3;
+      const kern = g.art === 'koloss' && vorn && k.y + 1.7 > g.k.y + g.a.h * 0.42;
+      S.treffe(g, schaden, false, kern, wucht, { x: t.nx * stoss, z: t.nz * stoss, y: stoss > 6 ? 5 : 1.2 });
+      g.kopfZuletzt = kern;
+      const punkt = new THREE.Vector3(g.k.x - t.nx * g.a.r * 0.8, Math.min(g.k.y + g.a.h * 0.6, k.y + 1.4), g.k.z - t.nz * g.a.r * 0.8);
+      this.schuss.funkenWurf(punkt, _n.set(-t.nx, 0.4, -t.nz), kern ? 22 : 14, kern ? [1.0, 0.6, 0.2] : [1.0, 0.5, 0.15], 7);
+      aus.push({ g, tot: g.leben <= 0, kern, punkt });
+    }
+    const fx = -Math.sin(gier), fz = -Math.cos(gier);
+    for (const d of this.dinge.liste) {
+      if (!d.kasten || d.weg || d.leben <= 0) continue;
+      const dx = d.x - k.x, dz = d.z - k.z, l = Math.hypot(dx, dz);
+      if (l < reichweite + 1.2 && (dx * fx + dz * fz) / (l || 1) > 0.5) { this.dinge.treffe(d.id, schaden); aus.push({ ding: d }); }
+    }
+    return aus;
+  }
+
+  // Druckwelle eines Helden (Erdstoß, Donnerschlag): nach außen schwächer, wirft Roboter weg. Liefert die Getroffenen.
+  wucht(x, y, z, radius, schaden, stoss, wucht = 2) {
+    const S = this.schlacht, aus = [];
+    for (const g of S.gegner) {
+      const dx = g.k.x - x, dz = g.k.z - z, d = Math.hypot(dx, g.k.y + g.a.h / 2 - y, dz), R = radius + g.a.r;
+      if (d >= R || g.leben <= 0) continue;
+      const f = 1 - 0.6 * d / R, l = Math.hypot(dx, dz) || 1;
+      S.treffe(g, schaden * f, false, false, wucht, { x: dx / l * stoss * f, z: dz / l * stoss * f, y: 7 * f });
+      aus.push(g);
+    }
+    for (const d of this.dinge.liste) if (d.kasten && !d.weg && d.leben > 0 && Math.hypot(d.x - x, d.z - z) < radius + 1) this.dinge.treffe(d.id, schaden * 0.8);
+    return aus;
+  }
+
+  // Kettenblitz (Volta): das Ziel unter dem Fadenkreuz (großzügig gesucht), dann Sprünge zu Nachbarn.
+  // Liefert { ziele: [g …], punkt } – punkt ist das Ende, wenn kein Roboter getroffen wurde.
+  blitz(o, d, schaden) {
+    const S = this.schlacht;
+    const z = ziele(this.raum, o, d, BLITZ.reichweite, this.extra);
+    let erst = null, kern = false;
+    const t = S.strahl(o.x, o.y, o.z, d.x, d.y, d.z, z.t);
+    if (t) { erst = t.g; kern = t.kern; }
+    else {
+      const h = S.imKegel(o.x, o.y, o.z, d.x, d.y, d.z, this.handy ? 0.16 : 0.11, BLITZ.reichweite);
+      if (h && this.raum.sicht(o.x, o.y, o.z, o.x + h.dx * h.t, o.y + h.dy * h.t, o.z + h.dz * h.t, this.extra)) erst = h.g;
+    }
+    if (!erst) {
+      if (z.kasten && z.kasten.ding) this.dinge.treffe(z.kasten.ding, schaden);
+      return { ziele: [], punkt: z.punkt, ding: !!(z.kasten && z.kasten.ding) };
+    }
+    const L = kette(S.gegner, erst), f = [1, ...BLITZ.kette];
+    L.forEach((g, i) => { S.treffe(g, schaden * f[i], false, i === 0 && kern, 0.5, null); g.kopfZuletzt = i === 0 && kern; });
+    return { ziele: L, punkt: null, kern };
+  }
+
   // Liefert, was das Spiel wissen muss: { typ: 'treffer', schaden, x, z } (Held getroffen), { typ: 'tot', g, kopf },
   // { typ: 'gesammelt', ding }, { typ: 'zerstoert', ding }, { typ: 'beben', stark }.
   schritt(dt) {
@@ -132,7 +193,13 @@ export class Gefecht {
         else if (e.typ === 'stampf') { K.explosion(weit(e.x, e.z), 2); aus.push({ typ: 'beben', stark: Math.max(0.2, 1.6 - weit(e.x, e.z) / 20) }); }
         else if (e.typ === 'ausholen') K.warnung(weit(e.g.k.x, e.g.k.z));
         else if (e.typ === 'spielerTreffer') {
-          if (this.held.schaden(e.schaden)) { K.aua(); aus.push({ typ: 'treffer', schaden: e.schaden, x: e.x, z: e.z, art: e.art }); }
+          const sg = this.spieler.gier, wx = e.x - k.x, wz = e.z - k.z, wl = Math.hypot(wx, wz) || 1;
+          const vonVorn = (wx * -Math.sin(sg) + wz * -Math.cos(sg)) / wl > 0.35;
+          const l0 = this.held.leben;
+          if (this.held.schaden(e.schaden, vonVorn)) {
+            if (this.held.geblockt) { K.geblockt(); aus.push({ typ: 'geblockt', schaden: e.schaden, x: e.x, z: e.z }); }
+            else { K.aua(); aus.push({ typ: 'treffer', schaden: l0 - this.held.leben, x: e.x, z: e.z, art: e.art }); }
+          }
           else aus.push({ typ: 'ausgewichen' });
         }
         else if (e.typ === 'tot') {

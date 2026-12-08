@@ -109,6 +109,52 @@ export class Klang {
     if (gross) this.explosion(weit, 2.5);
   }
   taumeln() { if (this.ctx) { this._ton('sawtooth', 300, 40, 0.9, 0.18); this._stoss(0.4, 2200, 0.25, 'bandpass', 3); this._folge([[1568, 0, 0.12], [1175, 90, 0.2]], 'triangle', 0.1); } }
+  // --- Granit
+  schwung(schwer) { if (this.ctx) { this._stoss(schwer ? 0.24 : 0.14, schwer ? 520 : 760, schwer ? 0.32 : 0.22, 'bandpass', 0.9); } }
+  faust(kern) {
+    if (!this.ctx) return;
+    this._ton('sine', 140, 45, 0.16, 0.55); this._stoss(0.08, 380, 0.5, 'lowpass');
+    this._stoss(0.06, 2400, 0.18, 'bandpass', 3);
+    if (kern) this._ton('triangle', 900, 300, 0.2, 0.14);
+  }
+  geblockt() { if (this.ctx) { this._ton('triangle', 1350, 900, 0.22, 0.16); this._ton('square', 260, 120, 0.12, 0.1); this._stoss(0.1, 3000, 0.22, 'bandpass', 6); } }
+  erdstoss(hoch) {
+    if (!this.ctx) return;
+    this._ton('sine', 70, 22, 0.9, 0.85); this._stoss(0.9, 180, 1.0, 'lowpass');
+    this._stoss(0.35, 900, 0.35, 'bandpass', 0.8);
+    if (hoch) this._ton('sawtooth', 110, 30, 0.6, 0.2);
+  }
+  ansturm() { if (this.ctx) { this._stoss(0.45, 300, 0.4, 'lowpass'); this._ton('sawtooth', 90, 55, 0.4, 0.14); } }
+  // --- Volta
+  blitzTakt() { if (this.ctx) { this._stoss(0.05, 3500 + Math.random() * 2500, 0.18, 'bandpass', 3); if (Math.random() < 0.4) this._ton('square', 1800 + Math.random() * 1200, 600, 0.05, 0.03); } }
+  blitzSummen(an) {
+    if (!this.ctx) return;
+    if (!this.summen) {
+      const c = this.ctx, o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
+      o.type = 'sawtooth'; o.frequency.value = 118; o2.type = 'square'; o2.frequency.value = 237;
+      f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 1.2; g.gain.value = 0;
+      o.connect(f); o2.connect(f); f.connect(g); g.connect(this.aus); o.start(); o2.start();
+      this.summen = g;
+    }
+    this.summen.gain.setTargetAtTime(an ? 0.07 : 0, this.ctx.currentTime, 0.04);
+  }
+  blitzsprung() { if (this.ctx) { this._ton('sawtooth', 300, 2400, 0.12, 0.12); this._stoss(0.12, 4000, 0.25, 'highpass'); } }
+  donner(hoch) {
+    if (!this.ctx) return;
+    this._stoss(0.06, 5000, 0.6, 'highpass');
+    this._stoss(1.4, 140, 0.9, 'lowpass'); this._ton('sine', 80, 25, 1.1, 0.5);
+    if (hoch) setTimeout(() => { if (this.ctx) this._stoss(1.2, 90, 0.6, 'lowpass'); }, 180);
+  }
+  schweben(an) {
+    if (!this.ctx) return;
+    if (!this.wind) {
+      const c = this.ctx, q = c.createBufferSource(); q.buffer = this.rauschen; q.loop = true;
+      const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 520; f.Q.value = 0.7;
+      const g = c.createGain(); g.gain.value = 0; q.connect(f); f.connect(g); g.connect(this.aus); q.start();
+      this.wind = g;
+    }
+    this.wind.gain.setTargetAtTime(an ? 0.2 : 0, this.ctx.currentTime, 0.12);
+  }
   ausweichen() { if (this.ctx) { this._stoss(0.22, 900, 0.22, 'bandpass', 0.8); this._ton('sine', 220, 120, 0.15, 0.06); } }
   // Sieg über einen Boss: dumpfer Schlag, dann ein heller Akkord, der aufblüht
   sieg() {

@@ -42,11 +42,12 @@ export class Boss {
   get verwundbar() { return this.zustand === 'kampf' || this.zustand === 'taumelt'; }
 
   // Aus Schlacht.treffe: liefert den Schaden, der wirklich zählt.
-  treffer(w, kern) {
+  // wucht: wie sehr der Treffer die Haltung erschüttert (Blaster 1, Fäuste mehr, Blitz weniger)
+  treffer(w, kern, wucht = 1) {
     if (!this.verwundbar) return 0;
     this.seitTreffer = 0;
     if (this.zustand === 'taumelt') { if (kern) w *= 2; }
-    else this.haltung = Math.min(this.haltungMax, this.haltung + (kern ? 9 : 1.2));
+    else this.haltung = Math.min(this.haltungMax, this.haltung + w * (kern ? 0.26 : 0.086) * wucht);
     this.zuletzt += w;
     return w;
   }

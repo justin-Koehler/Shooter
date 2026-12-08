@@ -5,6 +5,8 @@ export class Eingabe {
     this.vor = 0; this.seit = 0;          // −1..1
     this.bx = 0; this.by = 0;             // aufgelaufene Blickbewegung (wird je Runde abgeholt)
     this.feuer = false; this.rennen = false;
+    this.zweit = false;                   // rechte Maustaste / SCHILD gehalten
+    this.hochTouch = false;               // HOCH-Knopf gehalten (Schweben)
     this.einmal = new Set();              // Tasten, die einmal gedrückt wurden ('sprung', 'nachladen', 'flug', 'zeit', ...)
     this.tasten = new Set();
     this.touch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
@@ -24,15 +26,15 @@ export class Eingabe {
       if (this.aktiv && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
     });
     addEventListener('keyup', (e) => this.tasten.delete(e.code));
-    addEventListener('blur', () => { this.tasten.clear(); this.feuer = false; });
+    addEventListener('blur', () => { this.tasten.clear(); this.feuer = false; this.zweit = false; });
 
     flaeche.addEventListener('mousedown', (e) => {
       if (!this.aktiv) return;
       if (!this.gesperrt) { this.sperren(); this._ziehen = true; }
       if (e.button === 0) this.feuer = true;
-      if (e.button === 2) this.einmal.add('ausweichen');
+      if (e.button === 2) { this.zweit = true; this.einmal.add('rechts'); }
     });
-    addEventListener('mouseup', (e) => { if (e.button === 0) this.feuer = false; this._ziehen = false; });
+    addEventListener('mouseup', (e) => { if (e.button === 0) this.feuer = false; if (e.button === 2) this.zweit = false; this._ziehen = false; });
     addEventListener('mousemove', (e) => {
       if (!this.aktiv) return;
       if (this.gesperrt || this._ziehen) { this.bx += e.movementX * 0.0022 * this.empf; this.by += e.movementY * 0.0022 * this.empf; }
@@ -50,6 +52,8 @@ export class Eingabe {
           const k = ziel.dataset.knopf;
           if (k === 'feuer') { this.feuer = true; this.feuerId = t.identifier; if (this.blick.id === null) { this.blick.id = t.identifier; this.blick.x = t.clientX; this.blick.y = t.clientY; } }
           else if (k === 'rennen') this.rennen = !this.rennen;
+          else if (k === 'schild') { this.zweit = true; this.zweitId = t.identifier; }
+          else if (k === 'sprung') { this.einmal.add(k); this.hochTouch = true; this.hochId = t.identifier; }
           else this.einmal.add(k);
           continue;
         }
@@ -79,6 +83,8 @@ export class Eingabe {
         if (t.identifier === this.stick.id) { this.stick.id = null; this.vor = this.seit = 0; this.stickZeigen && this.stickZeigen(false); }
         if (t.identifier === this.blick.id) this.blick.id = null;
         if (t.identifier === this.feuerId) { this.feuerId = null; this.feuer = false; }
+        if (t.identifier === this.zweitId) { this.zweitId = null; this.zweit = false; }
+        if (t.identifier === this.hochId) { this.hochId = null; this.hochTouch = false; }
       }
     };
     document.addEventListener('touchstart', start, { passive: false });
@@ -107,6 +113,6 @@ export class Eingabe {
     return { bx, by };
   }
   war(name) { return this.einmal.delete(name); }
-  hoch() { return this.tasten.has('Space'); }
+  hoch() { return this.tasten.has('Space') || this.hochTouch; }
   runter() { return this.tasten.has('KeyC') || this.tasten.has('ControlLeft'); }
 }

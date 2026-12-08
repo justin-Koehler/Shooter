@@ -128,12 +128,15 @@ export class Kampfbild {
   }
 
   explosion(x, y, z, gross) {
+    // direkt vor der Kamera (Nahkampf) nicht das ganze Bild überstrahlen
+    const c = this.kamPos, d = c ? Math.hypot(x - c.x, y - c.y, z - c.z) : 99, nah = Math.min(1, d / 8);
     const p = _v.set(x, y, z), oben = { x: 0, y: 1, z: 0 };
-    this.schuss.funkenWurf(p, oben, Math.round(26 * gross), [1.0, 0.6, 0.2], 9 * Math.sqrt(gross));
-    this.schuss.funkenWurf(p, oben, Math.round(12 * gross), [1.0, 0.9, 0.7], 5);
+    this.schuss.funkenWurf(p, oben, Math.round(26 * gross * (0.3 + 0.7 * nah)), [1.0, 0.6, 0.2], 9 * Math.sqrt(gross) * (0.5 + 0.5 * nah));
+    this.schuss.funkenWurf(p, oben, Math.round(12 * gross * nah), [1.0, 0.9, 0.7], 5);
     this.schuss.fleck(_v.set(x, 0.02, z), new THREE.Vector3(0, 1, 0), 4 * gross);
-    this.licht.position.set(x, y + 1, z); this.licht.intensity = 240 * gross; this.licht.distance = 30 + 20 * gross;
-    this.rauch.explosion(x, y, z, gross);
+    this.licht.position.set(x, y + 1, z); this.licht.intensity = 240 * gross * (0.06 + 0.94 * nah * nah * nah); this.licht.distance = 30 + 20 * gross;
+    if (c && d < 9) { const dh = Math.max(Math.hypot(x - c.x, z - c.z), 0.5), f = 9 / dh; x = c.x + (x - c.x) * f; z = c.z + (z - c.z) * f; }   // Feuerball hinter den Roboter, nicht ins Gesicht
+    this.rauch.explosion(x, y, z, gross * (0.35 + 0.65 * nah), 0.12 + 0.88 * nah * nah);
     const n = Math.round(5 * gross);
     for (let k = 0; k < n; k++) {
       const t = this.tr[this.tNaechster]; this.tNaechster = (this.tNaechster + 1) % this.nT;
@@ -160,7 +163,7 @@ export class Kampfbild {
   }
 
   schritt(dt, schlacht, kamera, bosse = [], arena = null, licht = 1) {
-    this.zeit += dt;
+    this.zeit += dt; this.kamPos = kamera.position;
     // Roboter
     for (const b of this.bilder.values()) {
       const g = b.g, o = b.o, k = g.k, T = o.teil;

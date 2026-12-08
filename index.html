@@ -162,6 +162,47 @@
   @keyframes band { 0% { opacity: 0; transform: scale(1.06); } 14% { opacity: 1; transform: scale(1); } 82% { opacity: 1; } 100% { opacity: 0; } }
   #gefallen.an { animation-name: bandBleibt; }
   @keyframes bandBleibt { 0% { opacity: 0; transform: scale(1.06); } 25% { opacity: 1; transform: scale(1); } 100% { opacity: 1; } }
+  #kraft { display: none; align-items: center; gap: 7px; justify-content: flex-end; margin-bottom: 6px; font: italic 900 13px/1 var(--schrift); letter-spacing: 0.1em; color: #fff; }
+  #kraft.an { display: flex; }
+  #kraft i { font-style: normal; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 2px solid currentColor; background: rgba(12, 14, 20, 0.7); }
+  #kraft b { position: relative; padding: 5px 10px; background: rgba(12, 14, 20, 0.75); overflow: hidden; text-shadow: 1px 1px 0 #000; }
+  #kraft span { position: absolute; }
+  #kraft.bereit { color: var(--heldfarbe, var(--gelb)); }
+  #kraft.bereit b { box-shadow: 0 0 0 2px var(--heldfarbe, var(--gelb)), 0 0 16px var(--heldfarbe, var(--gelb)); animation: kraftPuls 1.4s ease-in-out infinite; }
+  #kraft:not(.bereit) { opacity: 0.55; }
+  @keyframes kraftPuls { 50% { box-shadow: 0 0 0 2px var(--heldfarbe, var(--gelb)), 0 0 4px var(--heldfarbe, var(--gelb)); } }
+  #hud.held-granit #munition, #hud.held-granit #ladeleiste { display: none; }
+  #hud.held-volta #ladebalken { background: #b48cff; box-shadow: 0 0 8px #b48cff; }
+  #hud.held-volta #munition { text-shadow: 3px 3px 0 var(--tinte), 0 0 18px rgba(180, 140, 255, 0.7); }
+  #hud.held-volta #ladeleiste { width: 160px; height: 7px; }
+  #hud.held-granit #kreuz b { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255, 160, 80, 0.8); background: none; left: -9px; top: -9px; box-shadow: none; }
+  #t-schild { display: none; width: 66px; height: 66px; right: max(232px, calc(env(safe-area-inset-right) + 206px)); bottom: max(40px, calc(env(safe-area-inset-bottom) + 28px)); border-color: #ff8a2a; font-size: 12px; }
+  body.handy #hud.held-granit #t-schild { display: flex; }
+  /* Heldenwahl */
+  #m-helden { width: min(1180px, 96vw); }
+  #karten { display: flex; gap: clamp(10px, 1.6vw, 22px); overflow-x: auto; padding: 6px 4px 14px; scroll-snap-type: x mandatory; touch-action: pan-x pan-y; }
+  .heldkarte { --farbe: #3fd0ff; position: relative; flex: 1 0 min(330px, 78vw); scroll-snap-align: center; text-align: left; border: 3px solid var(--tinte); padding: 0; color: var(--papier); background: #10131b; box-shadow: 6px 6px 0 var(--tinte); transform: skewX(-4deg); transition: transform 0.12s, box-shadow 0.12s; overflow: hidden; cursor: pointer; }
+  .heldkarte:hover, .heldkarte:focus-visible { transform: skewX(-4deg) translate(-3px, -4px); box-shadow: 10px 10px 0 var(--tinte), 0 0 0 3px var(--farbe); outline: none; }
+  .heldkarte.an { box-shadow: 6px 6px 0 var(--tinte), 0 0 0 4px var(--farbe), 0 0 40px color-mix(in srgb, var(--farbe) 45%, transparent); }
+  .heldkarte .bild { position: relative; height: clamp(120px, 24vh, 210px); display: flex; align-items: center; justify-content: center; overflow: hidden;
+    background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--farbe) 70%, #fff) 0%, var(--farbe) 22%, color-mix(in srgb, var(--farbe) 35%, #0a0c12) 58%, #0a0c12 100%); }
+  .heldkarte .bild::before { content: ''; position: absolute; inset: -20%; background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.13) 0 6deg, transparent 6deg 18deg); animation: strahlen 40s linear infinite; }
+  .heldkarte .bild::after { content: ''; position: absolute; inset: 0; background-image: radial-gradient(rgba(0, 0, 0, 0.45) 1.2px, transparent 1.6px); background-size: 7px 7px; mix-blend-mode: multiply; }
+  @keyframes strahlen { to { transform: rotate(360deg); } }
+  .heldkarte svg { position: relative; z-index: 1; height: 82%; filter: drop-shadow(4px 4px 0 #0a0c12) drop-shadow(0 0 18px rgba(255, 255, 255, 0.35)); transform: skewX(4deg); }
+  .heldkarte .inhalt { padding: 12px 16px 16px; transform: skewX(4deg); }
+  .heldkarte h3 { margin: 0; font: italic 900 clamp(26px, 4.4vh, 40px)/1 var(--schrift); color: var(--farbe); text-shadow: 3px 3px 0 var(--tinte); text-transform: uppercase; }
+  .heldkarte .titel { display: block; font: italic 800 13px/1.2 var(--schrift); letter-spacing: 0.12em; text-transform: uppercase; color: #cfd6e4; margin: 3px 0 8px; }
+  .heldkarte p { margin: 0 0 10px; font-size: 13px; line-height: 1.45; font-weight: 600; color: #dfe4ee; }
+  .heldkarte .werte { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: center; font: 800 11px/1 var(--schrift); letter-spacing: 0.08em; text-transform: uppercase; color: #aab2c2; margin-bottom: 10px; }
+  .heldkarte .werte i { display: flex; gap: 3px; }
+  .heldkarte .werte i u { flex: 1; height: 7px; background: rgba(255, 255, 255, 0.12); transform: skewX(-20deg); }
+  .heldkarte .werte i u.ja { background: var(--farbe); box-shadow: 0 0 6px var(--farbe); }
+  .heldkarte ul { margin: 0; padding: 0; list-style: none; font-size: 12px; font-weight: 700; color: #c4cbda; line-height: 1.6; }
+  .heldkarte ul li::before { content: '▸ '; color: var(--farbe); }
+  .heldkarte .gewaehlt { position: absolute; top: 10px; right: 10px; z-index: 2; background: var(--farbe); color: var(--tinte); font: italic 900 12px/1 var(--schrift); padding: 5px 10px; letter-spacing: 0.1em; display: none; transform: skewX(4deg); }
+  .heldkarte.an .gewaehlt { display: block; }
+  @media (max-height: 520px) { .heldkarte .bild { height: 90px; } .heldkarte p { display: none; } }
   #waffe { position: absolute; right: max(18px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); text-align: right; transform: skewX(-8deg); }
   #munition { font: italic 900 clamp(40px, 7vw, 68px)/0.9 var(--schrift); color: #fff; text-shadow: 3px 3px 0 var(--tinte), 0 0 18px rgba(63, 208, 255, 0.5); font-variant-numeric: tabular-nums; }
   #munition.knapp { color: var(--rot); }
@@ -213,9 +254,15 @@
   <div id="m-kopf"><h1>HELDEN<span>STADT</span></h1><p>Die Stahllegion rückt an. Die Stadt braucht einen Funken.<span id="quer">Tipp: Handy quer halten.</span></p></div>
   <nav class="tafel" id="m-haupt">
     <button class="haupt" data-a="kampagne"><b>Kampagne</b><small id="i-kampagne">Die Geschichte von Funke und der Stahllegion</small></button>
+    <button id="b-held" data-a="helden"><b>Held: <span id="i-held">Funke</span></b><small id="i-held-klein">Wähle zwischen drei Helden</small></button>
     <button data-a="wellen"><b>Wellen-Modus</b><small id="i-wellen">Halte die Stadt, so lange du kannst</small></button>
     <button data-a="frei"><b>Freies Erkunden</b><small>Die Stadt ohne Roboter</small></button>
     <button class="klein" data-a="einstellungen"><b>Einstellungen</b></button>
+  </nav>
+  <nav class="tafel" id="m-helden">
+    <h2>Wähle deinen Helden</h2>
+    <div id="karten"></div>
+    <button class="klein" data-a="zurueck"><b>Zurück</b></button>
   </nav>
   <nav class="tafel" id="m-kampagne">
     <h2>Kampagne</h2>
@@ -230,7 +277,7 @@
     <div class="reihe"><label>Roboter</label><div class="wahl" id="e-schwer"><button data-a="schwer" data-w="leicht">Leicht</button><button data-a="schwer" data-w="normal">Normal</button><button data-a="schwer" data-w="schwer">Schwer</button></div></div>
     <div class="reihe"><label for="e-empf">Blick-Tempo</label><input type="range" id="e-empf" min="0.4" max="2.5" step="0.1"></div>
     <div class="reihe"><label for="e-laut">Lautstärke</label><input type="range" id="e-laut" min="0" max="1" step="0.05"></div>
-    <p>Rechner: WASD laufen · Maus umsehen · Linksklick schießen · R nachladen · Shift rennen · Leertaste springen · C oder rechte Maustaste ausweichen · Enter Funkspruch weiter · P Pause</p>
+    <p>Rechner: WASD laufen · Maus umsehen · Shift rennen · Leertaste springen · Enter Funkspruch weiter · P Pause. Funke: Linksklick schießen, R nachladen, C/Rechtsklick ausweichen. Granit: Linksklick Fäuste, Rechtsklick halten Schild, C Ansturm, R Erdstoß. Volta: Linksklick halten Kettenblitz, Leertaste halten schweben, C/Rechtsklick Blitzsprung, R Donnerschlag.</p>
     <p>Handy: linker Daumen laufen · rechter Daumen umsehen · Knöpfe rechts (ROLLE zum Ausweichen) · beim Schießen hilft eine Zielhilfe</p>
     <button class="klein" data-a="zurueck"><b>Zurück</b></button>
   </nav>
@@ -267,12 +314,12 @@
   <div id="sieg"><div><b id="sieg-gross">BEZWUNGEN</b><span id="sieg-klein"></span></div></div>
   <div id="banner"><span id="banner-gross"></span><span id="banner-klein"></span></div>
   <div id="hinweis"></div>
-  <div id="leben"><small>FUNKE</small><span id="leben-zahl">100</span><div class="balken"><div id="leben-nach"></div><div id="leben-balken"></div></div><div class="balken duenn" id="ausdauer"><div id="ausdauer-balken"></div></div></div>
+  <div id="leben"><small id="leben-name">FUNKE</small><span id="leben-zahl">100</span><div class="balken"><div id="leben-nach"></div><div id="leben-balken"></div></div><div class="balken duenn" id="ausdauer"><div id="ausdauer-balken"></div></div></div>
   <div id="punkte"></div>
   <div id="funk" data-knopf="weiter"><span id="funk-wer"></span><span id="funk-text"></span></div>
-  <div id="waffe"><small>IMPULSBLASTER</small><div id="munition">24</div><div id="ladeleiste"><div id="ladebalken"></div></div></div>
+  <div id="waffe"><div id="kraft"><i>R</i><b id="kraft-name"></b><span id="kraft-uhr"></span></div><small id="waffe-name">IMPULSBLASTER</small><div id="munition">24</div><div id="ladeleiste"><div id="ladebalken"></div></div></div>
   <div class="daumen"><div id="stick"><div id="knauf"></div></div>
-  <div class="knopf" id="t-feuer" data-knopf="feuer">FEUER</div><div class="knopf" id="t-sprung" data-knopf="sprung">HOCH</div><div class="knopf" id="t-laden" data-knopf="nachladen">LADEN</div><div class="knopf" id="t-rennen" data-knopf="rennen">LAUF</div><div class="knopf" id="t-weg" data-knopf="ausweichen">ROLLE</div></div>
+  <div class="knopf" id="t-feuer" data-knopf="feuer">FEUER</div><div class="knopf" id="t-sprung" data-knopf="sprung">HOCH</div><div class="knopf" id="t-laden" data-knopf="nachladen">LADEN</div><div class="knopf" id="t-rennen" data-knopf="rennen">LAUF</div><div class="knopf" id="t-weg" data-knopf="ausweichen">ROLLE</div><div class="knopf" id="t-schild" data-knopf="schild">SCHILD</div></div>
   <div id="leiste"><span id="k-fps"></span><button id="k-zeit" data-knopf="zeit"></button><button id="k-stufe" data-knopf="qualitaet"></button><button id="k-pause" data-knopf="pause">II</button></div>
   <div id="gefallen"><div><b>GEFALLEN</b><span id="gefallen-klein"></span></div></div>
 </div>

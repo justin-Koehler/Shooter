@@ -31,7 +31,7 @@ void main() {
     float glut = form * smoothstep( 0.0, 0.25, vD.x );
     float heiss = clamp( vD.x * 1.4 - d * 0.6 + w * 0.4, 0.0, 1.0 );
     vec3 c = mix( vec3( 0.5, 0.06, 0.01 ), mix( vec3( 1.0, 0.42, 0.08 ), vec3( 1.0, 0.92, 0.62 ), smoothstep( 0.6, 1.0, heiss ) ), smoothstep( 0.0, 0.6, heiss ) );
-    gl_FragColor = vec4( c * glut * 3.2 * vNah, 1.0 );
+    gl_FragColor = vec4( c * vF * glut * 3.2 * vNah, 1.0 );
   } else {
     float a = form * smoothstep( 0.0, 0.35, vD.x ) * smoothstep( 1.0, 0.85, vD.x + 0.12 ) * vD.y * vNah;
     // einfache Beleuchtung: oben heller, dazu Glut von unten, solange der Rauch jung ist
@@ -108,16 +108,16 @@ export class Rauch {
     else this.rauch.neu(x, y, z, r() * 1.2, 0.8, r() * 1.2, groesse * 0.7, groesse * 0.9, 2.4 + Math.random() * 1.6, auf, [0.16, 0.15, 0.15], 0.8);
   }
   // Feuerball mit Rauchpilz
-  explosion(x, y, z, gross = 1) {
+  explosion(x, y, z, gross = 1, hell = 1) {
     const s = Math.sqrt(gross), r = () => Math.random() - 0.5;
-    for (let k = 0; k < Math.round(7 * s + 3); k++) this.feuer.neu(x + r() * s, y + r() * s, z + r() * s, r() * 9 * s, (1 + Math.random() * 4) * s, r() * 9 * s, (0.9 + Math.random() * 0.8) * s, 2.2 * s, 0.35 + Math.random() * 0.4, 3, [1, 1, 1], 1);
+    for (let k = 0; k < Math.round(7 * s + 3); k++) this.feuer.neu(x + r() * s, y + r() * s, z + r() * s, r() * 9 * s, (1 + Math.random() * 4) * s, r() * 9 * s, (0.9 + Math.random() * 0.8) * s, 2.2 * s, 0.35 + Math.random() * 0.4, 3, [hell, hell, hell], 1);
     for (let k = 0; k < Math.round(9 * s + 3); k++) this.rauch.neu(x + r() * s, y + r() * s * 0.5, z + r() * s, r() * 6 * s, (1 + Math.random() * 3) * s, r() * 6 * s, (1.0 + Math.random()) * s, 1.4 * s, 2.8 + Math.random() * 2.5, 0.9, [0.11, 0.1, 0.1], 0.9);
   }
   // Staubring am Boden (Stampfen, Landung)
-  staub(x, z, radius = 6) {
+  staub(x, z, radius = 6, innen = 1.5) {
     for (let k = 0; k < 14; k++) {
       const w = k / 14 * 6.283 + Math.random() * 0.3, v = radius * (1.4 + Math.random() * 0.6);
-      this.rauch.neu(x + Math.sin(w) * 1.5, 0.4, z + Math.cos(w) * 1.5, Math.sin(w) * v, 0.6, Math.cos(w) * v, 1.1, 1.8, 1.4 + Math.random() * 0.8, 0.15, [0.5, 0.47, 0.43], 0.6);
+      this.rauch.neu(x + Math.sin(w) * innen, 0.4, z + Math.cos(w) * innen, Math.sin(w) * v, 0.6, Math.cos(w) * v, 1.1, 1.8, 1.4 + Math.random() * 0.8, 0.15, [0.5, 0.47, 0.43], 0.6);
     }
   }
   // Licht des Himmels: Rauch ist bei Nacht dunkler

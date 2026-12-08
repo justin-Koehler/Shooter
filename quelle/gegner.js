@@ -70,10 +70,16 @@ export class Schlacht {
     return best;
   }
 
-  treffe(g, schaden, kopf, kern) {
+  // wucht: Erschütterung (Haltung des Bosses); stoss: { x, z } Wurf in m/s – der Roboter taumelt kurz zurück
+  treffe(g, schaden, kopf, kern, wucht = 1, stoss = null) {
     if (g.leben <= 0) return;
     let w = schaden * (kern ? g.a.kern : kopf ? g.a.kopf : 1);
-    if (g.boss) { w = g.boss.treffer(w, kern); if (w <= 0) { g.getroffen = 0.06; return; } }
+    if (g.boss) { w = g.boss.treffer(w, kern, wucht); if (w <= 0) { g.getroffen = 0.06; return; } }
+    if (stoss && g.art !== 'koloss') {
+      const f = g.art === 'brecher' ? 0.45 : g.a.flug ? 1.3 : 1;
+      g.stoss = { x: stoss.x * f, z: stoss.z * f, t: 0.32 };
+      if (stoss.y && !g.a.flug) g.k.vy = stoss.y * f;
+    }
     g.leben -= w;
     g.getroffen = 0.18;
     if (g.zustand === 'landet') { g.zustand = 'jagt'; }
@@ -107,6 +113,15 @@ export class Schlacht {
       if (g.zustand === 'tot') { this.gegner.splice(i, 1); e.push({ typ: 'tot', g }); continue; }
       g.getroffen = Math.max(0, g.getroffen - dt);
       if (g.gesteuert) continue;   // ein Regler (z. B. Bosskampf) bewegt ihn gerade selbst
+      if (g.stoss) {
+        // zurückgeworfen: fliegt ein Stück, bremst ab, kann so lange nichts tun
+        const s = g.stoss; s.t -= dt;
+        raum.bewege(k, s.x * dt, s.z * dt, a.flug ? 0.0001 : dt, extra, GRENZE);
+        s.x *= Math.max(0, 1 - 5 * dt); s.z *= Math.max(0, 1 - 5 * dt);
+        if (s.t <= 0) g.stoss = null;
+        if (g.zustand === 'landet') g.zustand = 'jagt';
+        continue;
+      }
       const dx = sp.x - k.x, dz = sp.z - k.z, weit = Math.hypot(dx, dz) || 0.001;
       if (g.zustand === 'landet') {
         g.uhr -= dt; g.gier = Math.atan2(-dx, -dz);

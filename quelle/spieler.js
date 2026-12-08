@@ -17,19 +17,24 @@ export class Spieler {
     this.gesperrt = false;   // z. B. wenn der Held gefallen ist
     this.flugErlaubt = true; this.beben = 0;
     this.darfRennen = true; this.dash = 0; this.dashX = 0; this.dashZ = 0; this.dashSeit = 0; this.roll = 0;
+    // je Held verschieden (siehe helden.js); schwebt/gleitet setzt das Spiel je Runde
+    this.laufTempo = 5.0; this.rennTempo = 8.6; this.luftZug = 3.5; this.sprungKraft = 6.6;
+    this.schwebt = false; this.gleitet = false; this.dashSchwebend = false; this.fovPlus = 0;
   }
 
   setzeOrt(x, z, gier) { const k = this.k; k.x = x; k.z = z; k.y = 3; k.vy = 0; this.raum.bewege(k, 0, 0, 0.5); this.augeY = k.y + this.auge; if (gier !== undefined) this.gier = gier; this.vx = this.vz = 0; }
 
   // Ausweichrolle in Laufrichtung (ohne Richtung: nach hinten)
-  ausweichen() {
+  // v: Tempo, dauer: Sekunden, vorwaerts: ohne Richtung nach vorn statt nach hinten (Ansturm, Blitzsprung)
+  ausweichen(v = 15.5, dauer = 0.25, vorwaerts = false, nurVor = false) {
     const e = this.e;
-    let vor = e.vor, seit = e.seit;
-    if (Math.hypot(vor, seit) < 0.2) { vor = -1; seit = 0; }
+    let vor = nurVor ? 1 : e.vor, seit = nurVor ? 0 : e.seit;
+    if (Math.hypot(vor, seit) < 0.2) { vor = vorwaerts ? 1 : -1; seit = 0; }
     const l = Math.hypot(vor, seit); vor /= l; seit /= l;
-    const sg = Math.sin(this.gier), cg = Math.cos(this.gier), v = 15.5;
+    const sg = Math.sin(this.gier), cg = Math.cos(this.gier);
     this.dashX = (-sg * vor + cg * seit) * v; this.dashZ = (-cg * vor - sg * seit) * v;
-    this.dash = 0.25; this.dashSeit = seit || (vor < 0 ? 0.4 : -0.4);
+    this.dash = dauer; this.dashSeit = seit || (vor < 0 ? 0.4 : -0.4);
+    this.dashSchwebend = !this.k.boden;
   }
 
   schritt(dt, extra) {
@@ -50,13 +55,16 @@ export class Spieler {
       this.augeY = k.y + this.auge;
       this.tempo = 0;
     } else {
-      const ziel = e.rennen && vor > 0.3 && this.darfRennen ? 8.6 : 5.0;
+      const ziel = e.rennen && vor > 0.3 && this.darfRennen ? this.rennTempo : this.laufTempo;
       const zx = (-sg * vor + cg * seit) * ziel, zz = (-cg * vor - sg * seit) * ziel;
-      const zug = k.boden ? 14 : 3.5, f = Math.min(1, zug * dt);
+      const zug = k.boden ? 14 : this.luftZug, f = Math.min(1, zug * dt);
       this.vx += (zx - this.vx) * f; this.vz += (zz - this.vz) * f;
-      if (!this.gesperrt && e.war('sprung') && k.boden) { k.vy = 6.6; k.boden = false; this.gesprungen = true; }
+      if (!this.gesperrt && e.war('sprung') && k.boden) { k.vy = this.sprungKraft; k.boden = false; this.gesprungen = true; }
+      // Schweben (Volta): Auftrieb gegen die Schwerkraft; Gleiten: langsam fallen
+      if (this.schwebt) k.vy = Math.min(5.5, k.vy + 34 * dt);
+      else if (this.gleitet && k.vy < -2.4) k.vy += (-2.4 - k.vy) * Math.min(1, 8 * dt);
       if (this.dash > 0) {
-        this.dash -= dt; this.vx = this.dashX; this.vz = this.dashZ;
+        this.dash -= dt; this.vx = this.dashX; this.vz = this.dashZ; if (this.dashSchwebend) k.vy = Math.max(k.vy, 0);
         if (this.dash <= 0) { this.vx *= 0.3; this.vz *= 0.3; }
       }
       const x0 = k.x, z0 = k.z;
@@ -78,7 +86,7 @@ export class Spieler {
     this.roll += (sollRoll - this.roll) * Math.min(1, 18 * dt);
     c.rotation.z = this.roll;
     if (this.beben > 0.002) { const b = this.beben * 0.035; c.rotation.x += (Math.random() - 0.5) * b; c.rotation.y += (Math.random() - 0.5) * b; c.rotation.z += (Math.random() - 0.5) * b; this.beben *= Math.max(0, 1 - 6 * dt); }
-    const sollFov = 72 + (e.rennen && this.tempo > 6 ? 6 : 0);
+    const sollFov = 72 + (e.rennen && this.tempo > 6 ? 6 : 0) + this.fovPlus;
     if (Math.abs(c.fov - sollFov) > 0.05) { c.fov += (sollFov - c.fov) * Math.min(1, 8 * dt); c.updateProjectionMatrix(); }
     this.ort.set(k.x, k.y, k.z);
     c.getWorldDirection(this.richtung);

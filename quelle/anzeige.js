@@ -20,8 +20,28 @@ export class Anzeige {
   _text(id, t) { if (this.alt[id] !== t) { this.alt[id] = t; this.e[id].textContent = t; } }
   _an(id, an) { const k = id + '.an'; if (this.alt[k] !== an) { this.alt[k] = an; this.e[id].classList.toggle('an', an); } }
 
+  // Der gewählte Held: Name, Waffe, Farbe, Beschriftung der Knöpfe am Handy
+  held(h) {
+    this.heldId = h.id;
+    this.hud.className = (this.hud.className.replace(/\s*held-\w+/g, '') + ' held-' + h.id).trim();
+    this.hud.style.setProperty('--heldfarbe', h.farbe);
+    $('leben-name').textContent = h.name.toUpperCase(); $('waffe-name').textContent = h.waffe;
+    const knopf = { funke: ['LADEN', 'ROLLE'], granit: ['STOSS', 'STURM'], volta: ['DONNER', 'SPRUNG'] }[h.id];
+    $('t-laden').textContent = knopf[0]; $('t-weg').textContent = knopf[1];
+    $('kraft').classList.toggle('an', h.id !== 'funke'); $('kraft-name').textContent = h.kraft;
+    this.alt.kraft = null; this.alt.munition = null;
+  }
+  // Fähigkeit auf R: anteil 0..1 (1 = bereit)
+  kraft(anteil) {
+    const b = anteil >= 1, w = Math.round(anteil * 20);
+    if (this.alt.kraft === w) return;
+    this.alt.kraft = w;
+    $('kraft').classList.toggle('bereit', b);
+    $('kraft-name').style.background = b ? '' : `linear-gradient(90deg, rgba(255,255,255,0.22) ${w * 5}%, rgba(12,14,20,0.75) ${w * 5}%)`;
+  }
+
   modus(art) {
-    this.hud.className = 'modus-' + art;
+    this.hud.className = 'modus-' + art + (this.heldId ? ' held-' + this.heldId : '');
     this.ziel(''); this.weg(null); this.boss(null); this.e.sieg.classList.remove('an'); this.welle(null); this.punkte(null); this.gefallen(false);
     this.funkUhr = 0; this._an('funk', false); this.bannerUhr = 0; this._an('banner', false);
     this.rot = 0; this.woher = 0;
