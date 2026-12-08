@@ -46,7 +46,7 @@ async function start() {
   const canvas = $('bild');
   const probe = document.createElement('canvas').getContext('webgl2');
   if (!probe) throw new Error('Dieser Browser kann kein WebGL 2. Bitte einen aktuellen Browser benutzen.');
-  const handy = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) < 900);
+  const handy = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches);
   let stufe = url.get('stufe') || merk.hol('stufe') || startStufe({ handy, kerne: navigator.hardwareConcurrency, speicher: navigator.deviceMemory });
   if (!STUFEN[stufe]) stufe = 'mittel';
   const S = STUFEN[stufe];
@@ -73,7 +73,6 @@ async function start() {
   let kit = null;
   if (mFassade) { kit = {}; for (const n in mFassade) kit[n] = flach(mFassade[n]); }
   const W = baueWelt(scene, T, M, V, { fern: S.fern, kit });
-  W.setzeDetail(S.fassade);
 
   melde('Verkehr …', 0.75); await warte();
   const r = zufall(99);
@@ -111,7 +110,7 @@ async function start() {
   const naechsteZeit = () => { const n = Object.keys(ZEITEN); spiel.zeit = n[(n.indexOf(spiel.zeit) + 1) % n.length]; himmel.setze(spiel.zeit); $('k-zeit').textContent = ZEITEN[spiel.zeit].name; };
   $('k-zeit').textContent = ZEITEN[zeit].name;
   $('k-zeit').onclick = naechsteZeit;
-  const setzeStufe = (n) => { spiel.stufe = n; W.setzeDetail(STUFEN[n].fassade); himmel.schatten(STUFEN[n].schatten); bild.setze(n, scene, kamera); $('k-stufe').textContent = 'Grafik: ' + n; merk.setz('stufe', n); };
+  const setzeStufe = (n) => { spiel.stufe = n; himmel.schatten(STUFEN[n].schatten); bild.setze(n, scene, kamera); $('k-stufe').textContent = 'Grafik: ' + n; merk.setz('stufe', n); };
   $('k-stufe').textContent = 'Grafik: ' + stufe;
   $('k-stufe').onclick = () => { const n = Object.keys(STUFEN); setzeStufe(n[(n.indexOf(spiel.stufe) + 1) % n.length]); };
 
@@ -148,6 +147,7 @@ async function start() {
     spiel.hindernisse = [spieler.k];
     verkehr.schritt(dt, phase, spieler.flug ? null : spiel.hindernisse);
     fuhrpark.schritt(kamera.position, spieler.k);
+    W.detailSchritt(kamera.position, STUFEN[spiel.stufe].fassade);
     const blick = { bx: eingabe.bx, by: eingabe.by };
     spieler.schritt(dt, fuhrpark.kaesten);
     // Schießen

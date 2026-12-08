@@ -1,0 +1,234 @@
+// Die Roboter der Stahllegion als Regelwerk (ohne Grafik): anrücken, zielen, schießen, zuschlagen, getroffen werden.
+import { naechstesZiel } from './pfad.js';
+import { GRENZE } from './plan.js';
+
+export const ARTEN = {
+  // Flugdrohne: schwach, schnell, umkreist den Helden
+  spaeher: { leben: 28, tempo: 7.5, r: 0.55, h: 0.6, flug: 6.5, reichweite: 40, halte: 15, schaden: 5, takt: 1.5, salve: 1, bolzen: 36, streu: 0.05, punkte: 50, kopf: 1 },
+  // Soldat: hält Abstand und schießt Salven
+  laeufer: { leben: 55, tempo: 3.8, r: 0.45, h: 1.9, reichweite: 34, halte: 15, schaden: 7, takt: 1.5, salve: 3, bolzen: 44, streu: 0.045, punkte: 100, kopf: 2 },
+  // Schwerer Nahkämpfer: rennt los und schlägt zu
+  brecher: { leben: 230, tempo: 4.4, r: 0.9, h: 2.5, nah: 2.4, schaden: 22, takt: 1.4, punkte: 300, kopf: 1.5 },
+  // Endgegner: Kanone, Raketen, Stampfen; Schwachstelle ist der Kern in der Brust
+  koloss: { leben: 2600, tempo: 2.1, r: 1.9, h: 5.5, reichweite: 70, halte: 9, schaden: 9, takt: 2.6, salve: 5, bolzen: 46, streu: 0.05, punkte: 3000, kopf: 1, kern: 2.5, stampf: 20, rakete: 28 },
+};
+
+export class Schlacht {
+  constructor(raum, r) {
+    this.raum = raum; this.r = r;
+    this.gegner = []; this.geschosse = [];
+    this.e = [];          // Ereignisse dieser Runde
+    this.nr = 0;
+    this.staerke = 1;     // Schaden der Roboter (Schwierigkeit)
+  }
+
+  setze(art, x, z) {
+    const a = ARTEN[art], r = this.r;
+    const g = {
+      nr: ++this.nr, art, a, leben: a.leben, max: a.leben,
+      k: { x, y: a.flug || 0.3, z, vy: 0, r: a.r, h: a.h, boden: false },
+      gier: 0, zustand: 'landet', uhr: 0.9, sieht: false, sichtUhr: r() * 0.3, wegUhr: 0, ziel: { x, z },
+      feuerUhr: 1 + r() * 1.5, salve: 0, salveUhr: 0, seit: r() < 0.5 ? 1 : -1, seitUhr: 2 + r() * 2, spur: (r() - 0.5) * 7,
+      schlag: 0, stampf: 0, raketeUhr: 4 + r() * 2, getroffen: 0, gang: 0, tempo: 0, phase: r() * 6.28,
+    };
+    this.gegner.push(g);
+    return g;
+  }
+
+  // Trifft der Strahl einen Roboter? Liefert { g, t, kopf, kern } des nächsten oder null.
+  strahl(ox, oy, oz, dx, dy, dz, max) {
+    let best = null, bt = max;
+    const A = dx * dx + dz * dz;
+    if (A < 1e-9) return null;
+    for (const g of this.gegner) {
+      const k = g.k, R = g.a.r * 1.1, px = ox - k.x, pz = oz - k.z;
+      const B = 2 * (px * dx + pz * dz), C = px * px + pz * pz - R * R, D = B * B - 4 * A * C;
+      if (D < 0) continue;
+      let t = (-B - Math.sqrt(D)) / (2 * A);
+      if (t < 0) { if (C > 0) continue; t = 0; }
+      if (t >= bt) continue;
+      const y = oy + dy * t;
+      if (y < k.y - 0.05 || y > k.y + g.a.h + 0.05) continue;
+      const rel = (y - k.y) / g.a.h;
+      const vorn = dx * -Math.sin(g.gier) + dz * -Math.cos(g.gier) < -0.2;   // Strahl kommt von vorn
+      bt = t;
+      best = { g, t, kopf: (g.art === 'laeufer' || g.art === 'brecher') && rel > 0.8, kern: g.art === 'koloss' && rel > 0.55 && rel < 0.78 && vorn };
+    }
+    return best;
+  }
+
+  treffe(g, schaden, kopf, kern) {
+    if (g.leben <= 0) return;
+    g.leben -= schaden * (kern ? g.a.kern : kopf ? g.a.kopf : 1);
+    g.getroffen = 0.18;
+    if (g.zustand === 'landet') { g.zustand = 'jagt'; }
+    if (g.leben <= 0) { g.leben = 0; g.zustand = 'tot'; }
+  }
+
+  // Druckwelle: trifft alle Roboter im Umkreis (z. B. explodierende Rakete, später Fähigkeiten des Helden).
+  flaeche(x, y, z, radius, schaden) {
+    for (const g of this.gegner) { const d = Math.hypot(g.k.x - x, g.k.y + g.a.h / 2 - y, g.k.z - z); if (d < radius + g.a.r) this.treffe(g, schaden * (1 - 0.6 * d / (radius + g.a.r)), false, false); }
+  }
+
+  _feuer(g, sp, tempo, schaden, art, hoch) {
+    const k = g.k, r = this.r;
+    const x = k.x - Math.sin(g.gier) * (g.a.r + 0.2), z = k.z - Math.cos(g.gier) * (g.a.r + 0.2), y = k.y + g.a.h * (hoch || (g.a.flug ? 0.3 : 0.7));
+    const weit = Math.hypot(sp.x - x, sp.z - z), flug = weit / tempo;
+    // etwas vorhalten, aber nicht perfekt – wer in Bewegung bleibt, wird seltener getroffen
+    const zx = sp.x + (sp.vx || 0) * flug * 0.55, zz = sp.z + (sp.vz || 0) * flug * 0.55, zy = sp.y + sp.h * 0.6;
+    let dx = zx - x, dy = zy - y, dz = zz - z;
+    const l = Math.hypot(dx, dy, dz) || 1, s = g.a.streu * l;
+    dx += (r() - 0.5) * 2 * s; dy += (r() - 0.5) * 2 * s; dz += (r() - 0.5) * 2 * s;
+    const n = Math.hypot(dx, dy, dz) || 1;
+    this.geschosse.push({ x, y, z, vx: dx / n * tempo, vy: dy / n * tempo, vz: dz / n * tempo, schaden: schaden * this.staerke, rest: art === 'rakete' ? 6 : 3, art: art || 'bolzen' });
+    this.e.push({ typ: 'schuss', g, x, y, z, art: art || 'bolzen' });
+  }
+
+  schritt(dt, sp, extra) {
+    const e = this.e = [], r = this.r, raum = this.raum;
+    // --- Roboter
+    for (let i = this.gegner.length - 1; i >= 0; i--) {
+      const g = this.gegner[i], a = g.a, k = g.k;
+      if (g.zustand === 'tot') { this.gegner.splice(i, 1); e.push({ typ: 'tot', g }); continue; }
+      g.getroffen = Math.max(0, g.getroffen - dt);
+      const dx = sp.x - k.x, dz = sp.z - k.z, weit = Math.hypot(dx, dz) || 0.001;
+      if (g.zustand === 'landet') {
+        g.uhr -= dt; g.gier = Math.atan2(-dx, -dz);
+        if (!a.flug) raum.bewege(k, 0, 0, dt, extra);
+        if (g.uhr <= 0) g.zustand = 'jagt';
+        continue;
+      }
+      // Sicht prüfen (nicht jede Runde – das ist teuer)
+      g.sichtUhr -= dt;
+      if (g.sichtUhr <= 0) {
+        g.sichtUhr = 0.25 + r() * 0.15;
+        g.sieht = weit < (a.reichweite || 30) + 15 && raum.sicht(k.x, k.y + a.h * 0.8, k.z, sp.x, sp.y + sp.h * 0.6, sp.z);
+      }
+      // Wohin?
+      g.wegUhr -= dt;
+      if (g.wegUhr <= 0) {
+        g.wegUhr = 0.35 + r() * 0.2;
+        const z = g.sieht && weit < 45 ? sp : naechstesZiel(k, sp);
+        g.ziel = z === sp ? { x: sp.x, z: sp.z, direkt: true } : z;
+      }
+      let zx = g.ziel.x - k.x, zz = g.ziel.z - k.z;
+      const zl = Math.hypot(zx, zz) || 0.001;
+      zx /= zl; zz /= zl;
+      if (!g.ziel.direkt && zl > 6) { zx += -zz * g.spur * 0.02; zz += zx * g.spur * 0.02; }   // nicht alle auf einer Linie
+      let vx = 0, vz = 0, tempo = a.tempo, schaut = Math.atan2(-zx, -zz);
+      const nx = dx / weit, nz = dz / weit;
+
+      if (g.art === 'brecher') {
+        if (g.schlag > 0) {
+          g.schlag -= dt; tempo = 0; schaut = Math.atan2(-nx, -nz);
+          if (g.schlag <= 0) {
+            e.push({ typ: 'schlag', g });
+            if (weit < a.nah + sp.r + 0.6 && Math.abs(sp.y - k.y) < 2.5) e.push({ typ: 'spielerTreffer', schaden: a.schaden * this.staerke, art: 'schlag', x: k.x, z: k.z });
+            g.feuerUhr = a.takt;
+          }
+        } else {
+          g.feuerUhr -= dt;
+          if (g.sieht && weit < 11) { tempo *= 1.85; zx = nx; zz = nz; schaut = Math.atan2(-nx, -nz); }
+          if (weit < a.nah + sp.r && g.feuerUhr <= 0) { g.schlag = 0.42; e.push({ typ: 'ausholen', g }); }
+          if (weit < a.r + sp.r + 0.3) tempo = 0;
+        }
+        vx = zx * tempo; vz = zz * tempo;
+      } else {
+        const kaempft = g.sieht && weit < a.reichweite;
+        if (kaempft) {
+          schaut = Math.atan2(-nx, -nz);
+          g.seitUhr -= dt;
+          if (g.seitUhr <= 0) { g.seitUhr = 1.5 + r() * 2.5; g.seit = -g.seit; }
+          if (weit > a.halte * 1.15) { vx = nx * tempo; vz = nz * tempo; }
+          else if (weit < a.halte * 0.55) { vx = -nx * tempo * 0.6; vz = -nz * tempo * 0.6; }
+          else { const f = a.flug ? 0.75 : 0.45; vx = -nz * g.seit * tempo * f; vz = nx * g.seit * tempo * f; }
+          // Feuer
+          if (g.salve > 0) {
+            g.salveUhr -= dt;
+            if (g.salveUhr <= 0) { g.salve--; g.salveUhr = 0.13; this._feuer(g, sp, a.bolzen, a.schaden); }
+          } else {
+            g.feuerUhr -= dt;
+            if (g.feuerUhr <= 0) { g.salve = a.salve; g.salveUhr = 0; g.feuerUhr = a.takt + r() * 0.9; }
+          }
+        } else { vx = zx * tempo; vz = zz * tempo; g.salve = 0; }
+        if (g.art === 'koloss') {
+          // Raketen
+          g.raketeUhr -= dt;
+          if (g.sieht && g.raketeUhr <= 0 && weit > 12) { g.raketeUhr = 7 + r() * 2; for (let q = 0; q < 2; q++) this._feuer(g, sp, 17, a.rakete, 'rakete', 0.95); }
+          // Stampfen
+          if (g.stampf > 0) {
+            g.stampf -= dt; vx = vz = 0;
+            if (g.stampf <= 0) {
+              e.push({ typ: 'stampf', g, x: k.x, z: k.z });
+              if (weit < 8 && sp.boden !== false && sp.y - k.y < 0.6) e.push({ typ: 'spielerTreffer', schaden: a.stampf * this.staerke, art: 'stampf', x: k.x, z: k.z });
+              g.stampfUhr = 3.2;
+            }
+          } else {
+            g.stampfUhr = (g.stampfUhr === undefined ? 1.2 : g.stampfUhr) - dt;
+            if (weit < 6.5 && g.stampfUhr <= 0) { g.stampf = 0.7; e.push({ typ: 'ausholen', g }); }
+          }
+        }
+      }
+      if (g.fest) vx = vz = 0;
+      // Abstand zu anderen Robotern halten
+      for (const o of this.gegner) {
+        if (o === g || !!o.a.flug !== !!a.flug) continue;
+        const ax = k.x - o.k.x, az = k.z - o.k.z, d = Math.hypot(ax, az), soll = a.r + o.a.r + 0.25;
+        if (d < soll && d > 1e-4) { const f = (soll - d) / soll * 5; vx += ax / d * f; vz += az / d * f; }
+        else if (d <= 1e-4) { vx += Math.cos(g.nr) * 2; vz += Math.sin(g.nr) * 2; }
+      }
+      // Drehen (weich) und bewegen
+      let dg = schaut - g.gier;
+      while (dg > Math.PI) dg -= 2 * Math.PI;
+      while (dg < -Math.PI) dg += 2 * Math.PI;
+      g.gier += dg * Math.min(1, (g.art === 'koloss' ? 2.2 : 7) * dt);
+      const x0 = k.x, z0 = k.z;
+      if (a.flug) {
+        g.phase += dt;
+        const y = a.flug + Math.sin(g.phase * 1.3) * 0.6;
+        raum.bewege(k, vx * dt, vz * dt, 0.0001, extra, GRENZE);
+        k.y += (y - k.y) * Math.min(1, 3 * dt); k.vy = 0;
+      } else raum.bewege(k, vx * dt, vz * dt, dt, extra, GRENZE);
+      g.tempo = Math.hypot(k.x - x0, k.z - z0) / Math.max(dt, 1e-4);
+      g.gang += g.tempo * dt;
+    }
+
+    // --- Geschosse
+    for (let i = this.geschosse.length - 1; i >= 0; i--) {
+      const s = this.geschosse[i];
+      s.rest -= dt;
+      const v = Math.hypot(s.vx, s.vy, s.vz) || 1, weg = v * dt, dx = s.vx / v, dy = s.vy / v, dz = s.vz / v;
+      if (s.art === 'rakete') {
+        // Raketen lenken leicht nach
+        const tx = sp.x - s.x, ty = sp.y + sp.h * 0.5 - s.y, tz = sp.z - s.z, tl = Math.hypot(tx, ty, tz) || 1, f = Math.min(1, 1.1 * dt);
+        s.vx += (tx / tl * v - s.vx) * f; s.vy += (ty / tl * v - s.vy) * f; s.vz += (tz / tl * v - s.vz) * f;
+      }
+      let ende = s.rest <= 0, punkt = null;
+      const wand = raum.strahl(s.x, s.y, s.z, dx, dy, dz, weg, extra);
+      let t = wand ? wand.t : weg;
+      if (dy < 0 && s.y + dy * t < 0.02) { t = Math.max(0, (0.02 - s.y) / dy); ende = true; }
+      if (wand) ende = true;
+      // Held: Abstand der Flugstrecke zur Körperachse
+      const px = sp.x - s.x, pz = sp.z - s.z;
+      const u = Math.max(0, Math.min(t, px * dx + pz * dz));
+      const qx = s.x + dx * u, qy = s.y + dy * u, qz = s.z + dz * u;
+      const nah = Math.hypot(qx - sp.x, qz - sp.z) < sp.r + 0.18 && qy > sp.y - 0.1 && qy < sp.y + sp.h + 0.1;
+      if (nah) { ende = true; t = u; }
+      if (ende) {
+        punkt = { x: s.x + dx * t, y: s.y + dy * t, z: s.z + dz * t };
+        this.geschosse.splice(i, 1);
+        if (s.art === 'rakete') {
+          e.push({ typ: 'explosion', ...punkt, radius: 5 });
+          const d = Math.hypot(punkt.x - sp.x, punkt.y - (sp.y + sp.h * 0.5), punkt.z - sp.z);
+          if (d < 5) e.push({ typ: 'spielerTreffer', schaden: s.schaden * (1 - 0.7 * d / 5), art: 'rakete', x: punkt.x, z: punkt.z });
+        } else {
+          e.push({ typ: 'einschlag', ...punkt, held: nah });
+          if (nah) e.push({ typ: 'spielerTreffer', schaden: s.schaden, art: 'bolzen', x: s.x - dx * 5, z: s.z - dz * 5 });
+        }
+        continue;
+      }
+      s.x += dx * weg; s.y += dy * weg; s.z += dz * weg;
+    }
+    return e;
+  }
+}

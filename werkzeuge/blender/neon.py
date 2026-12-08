@@ -10,7 +10,7 @@ und tragen auf beiden Seiten Röhren, jeweils von ihrer Seite lesbar.
 Gezeichnet wird jede Schildseite flach in (u, v): u nach rechts, v nach oben, so wie man sie von vorn sieht; w zeigt zum
 Betrachter. Eine Matrix legt die Seite an ihren Platz. So kann Schrift nicht versehentlich spiegelverkehrt landen.
 
-Röhren sind Kurven mit rundem Querschnitt (bevel_depth, 6 Ecken), in Netze umgewandelt, Material `lichtneon_<rrggbb>`.
+Röhren sind Kurven mit rundem Querschnitt (bevel_depth, 6 oder 8 Ecken), in Netze umgewandelt, Material `lichtneon_<rrggbb>`.
 Offene Röhren biegen an beiden Enden nach hinten in eine Elektrodenkappe, geschlossene Züge (Buchstabenumrisse) sitzen
 auf kleinen Stützen. Schrift: eingebaute Blender-Schrift -> Kurve -> Umriss als Röhre. Alle Bildzeichen sind eigene
 Linienzüge. Nur allgemeine Wörter, keine Marken.

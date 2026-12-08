@@ -44,6 +44,7 @@ function neonSchild(N, S, t0, t1, y0, y1, r) {
   if (t1 - t0 < w + 0.3 || y1 - y0 < h + 0.2) return;
   const t = r.b(t0 + w / 2 + 0.1, t1 - w / 2 - 0.1), y = y1 - h / 2 - r.b(0.15, 0.5);
   anWand(N, name, S, t, y, -0.38);
+  fb(N.hol('matt'), S, t - w / 2 - 0.08, t + w / 2 + 0.08, y - h / 2 - 0.08, y + h / 2 + 0.08, -0.45, -0.42, [0.01, 0.01, 0.012]);
   fl(N.hol('schein'), S, t - w * 1.1, t + w * 1.1, y - h * 1.3, y + h * 1.3, -0.36, c, [0, 0, 1, 1]);
   if (N.lichter) { const p = S.P(t, y, 0.2); N.lichter.push({ x: p[0], y: p[1], z: p[2], farbe: c, breite: w * 0.7, nx: S.n[0], nz: S.n[2] }); }
 }

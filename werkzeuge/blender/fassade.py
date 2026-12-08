@@ -24,7 +24,9 @@ Wer es andersherum braucht, stellt V_GLB_UNTEN auf False.
 Wasserdicht ohne T-Stöße: Die tragenden Flächen (Wand, Laibung, Glas) teilen an jeder gemeinsamen Kante dieselben
 Endpunkte; Wände mit Öffnungen werden dafür als Dreiecksnetz aus genau den Eckpunkten gebaut. Aufgesetzte Profile
 (Sturz, Bank, Bänder, Pfeiler) stehen als hinten offene Kästen davor. Flächen auf den Feldrändern (y = +-bw/2,
-z = 0 / fh), die beim Kacheln im Inneren verschwänden, gibt es nicht.
+z = 0 / fh), die beim Kacheln im Inneren verschwänden, gibt es nicht – einzige Ausnahme sind die Pfeiler von
+feld_beton_b (siehe PFEILER_GESCHLOSSEN). Sichtbare Flächen am oberen Rand gibt es dagegen: die Untersicht der
+Brüstung bei feld_raster und die Oberseite des Frieses bei feld_deko_b.
 """
 import os, sys, math
 
@@ -37,6 +39,10 @@ from gemeinsam import leeren, mat, dreiecke, exportiere
 
 ZIEL = os.path.normpath(os.path.join(HIER, '..', '..', 'modelle', 'fassade.glb'))
 V_GLB_UNTEN = True          # True: in der GLB ist v = z / fh (siehe Kopf)
+# feld_beton_b: Das Spiel mischt _a und _b feldweise (quelle/welt.js). Neben einem _a-Feld verschwänden die Außenflanken
+# und Enden der Pfeiler NICHT im Inneren, darum sind die Pfeiler rundum geschlossen (Flächen auf den Feldrändern, die
+# zwischen zwei _b-Feldern Rücken an Rücken verdeckt liegen). False lässt sie weg, dann darf _b nur neben/über _b stehen.
+PFEILER_GESCHLOSSEN = True
 PI = math.pi
 
 # Kachelmaße der Stile (bw, fh) – müssen zu STILE in quelle/texturen.js passen.
@@ -100,9 +106,10 @@ class Netz:
         if 'o' in seiten: self.vieleck([(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)], (0, 0, 1), material)
         if 'u' in seiten: self.vieleck([(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)], (0, 0, -1), material)
 
-    def stab(self, a, b, r, material, vorn=(1, 0, 0), ecken=3):
-        """Dünner Stab von a nach b als Prisma (3 Ecken = 6 Dreiecke, rundum geschlossen, Enden offen).
-        Eine Kante zeigt nach 'vorn', so wirkt er von vorn wie ein Rundstab."""
+    def stab(self, a, b, r, material, vorn=(1, 0, 0), ecken=3, hinten=True, kappen=False):
+        """Dünner Stab von a nach b als Prisma (3 Ecken = 6 Dreiecke, rundum geschlossen, Enden offen oder mit Kappen).
+        Eine Kante zeigt nach 'vorn', so wirkt er von vorn wie ein Rundstab. hinten=False lässt die Fläche weg, die
+        genau von 'vorn' wegzeigt (bei Stäben vor der Wand sieht man sie von außen nie)."""
         a, b = Vector(a), Vector(b)
         t = (b - a).normalized()
         e1 = Vector(vorn) - t * t.dot(Vector(vorn))
@@ -111,7 +118,12 @@ class Netz:
         ring = [e1 * math.cos(2 * PI * k / ecken) * r + e2 * math.sin(2 * PI * k / ecken) * r for k in range(ecken)]
         for k in range(ecken):
             p, q = ring[k], ring[(k + 1) % ecken]
+            if not hinten and (p + q).normalized().dot(e1) < -0.9:
+                continue
             self.vieleck([a + p, a + q, b + q, b + p], p + q, material)
+        if kappen:
+            self.vieleck([a + p for p in ring], -t, material)
+            self.vieleck([b + p for p in ring], t, material)
 
     def dreh(self, profil, n, material, ort=(0, 0, 0), achse='z', knick=30, phase=0.0):
         """Drehkörper mit gemeinsamen Ecken (rundherum weich). profil = [(r, h) oder (r, h, material)] an der Außenseite
@@ -334,12 +346,12 @@ def feld_sandstein(name, b):
         ya, yb = F.Y(a) - 0.04, F.Y(c) + 0.04
         zb, zo, xv = F.Z(g0) - 0.03, F.Z(g0) + 0.33, 0.31
         F.kiste(xr, xv, ya, yb, zb - 0.025, zb, ei, 'vlrou')          # Bodenblech
-        F.stab((xv - 0.015, ya + 0.015, zo), (xv - 0.015, yb - 0.015, zo), 0.017, ei, vorn=(1, 0, 1))    # Handlauf vorn
+        F.stab((xv - 0.015, ya, zo), (xv - 0.015, yb, zo), 0.017, ei, vorn=(1, 0, 1), kappen=True)    # Handlauf vorn
         for y in (ya + 0.015, yb - 0.015):
             F.stab((xr, y, zo), (xv - 0.015, y, zo), 0.017, ei, vorn=(0, 0, 1))              # Handlauf seitlich
         for k in range(5):
             y = ya + 0.015 + (yb - ya - 0.03) * k / 4
-            F.stab((xv - 0.015, y, zb), (xv - 0.015, y, zo), 0.013, ei)
+            F.stab((xv - 0.015, y, zb), (xv - 0.015, y, zo), 0.013, ei, hinten=False)
         F.kiste(xr, xv - 0.05, ya + 0.07, yb - 0.07, zb, zb + 0.15, kast, 'vlr')
         F.kiste(xr, xv - 0.05, ya + 0.07, yb - 0.07, zb, zb + 0.15, gruen, 'o')
     return F.fertig()
@@ -417,17 +429,22 @@ def feld_beton(name, b):
         F.kasten(0, 0.012, k1, g1, xg, xp, 'vr', pf)         # halbe Pfosten an den Feldrändern (der Nachbar ergänzt)
         F.kasten(0.988, 1, k1, g1, xg, xp, 'vl', pf)
     else:
-        # Betonpfeiler an beiden Rändern, 0.08 vor der Wand über die ganze Höhe. Vor dem Fensterband zeigt die Kachel
-        # Glas, darum tragen die Pfeiler dort Beton von weiter oben (um 6/12 bzw. 3/12 verschoben: die Schalungsfugen
-        # im Zwölftel-Takt laufen durch).
+        # Betonpfeiler an beiden Rändern, 0.08 vor der Wand über die ganze Höhe, als aufgesetzte Teile vor der
+        # durchlaufenden Wand. Vor dem Fensterband zeigt die Kachel Glas, darum tragen die Pfeiler überall den Beton
+        # aus dem oberen Kachelviertel (v 0.75..1), je halbe Höhe einmal: ihre Schalungsfugen liegen so auf jeder
+        # zweiten Fuge der Wand.
         xp = 0.08
-        stuecke = ((0, k1, 0), (k1, 0.5, 0.5), (0.5, g1, 0.25), (g1, 1, 0))
-        for u0, u1, kante, ny, st in ((0, 0.06, 0.06, +1, (0.034, 0.024)), (0.94, 1, 0.94, -1, (0.966, 0.976))):
-            for va, vb, dv in stuecke:
-                F.wand(u0, u1, va, vb, xp, uv=(u0, u1, va + dv, vb + dv))
-                F.seite(kante, va, vb, 0, xp, ny, st, vv=(va + dv, vb + dv))
-                if dv:                                       # Pfeilerflanke in der Tiefe des Fensterbands
-                    F.seite(kante, va, vb, xg, 0, ny, (st[0], st[0] + (st[1] - st[0]) * 2), vv=(va + dv, vb + dv))
+        for u0, u1, innen, aussen, ny, st in ((0, 0.06, 0.06, 0, +1, (0.034, 0.024)), (0.94, 1, 0.94, 1, -1, (0.966, 0.976))):
+            flanken = [(innen, ny)] + ([(aussen, -ny)] if PFEILER_GESCHLOSSEN else [])
+            for va, vb in ((0, 0.5), (0.5, 1)):
+                F.wand(u0, u1, va, vb, xp, uv=(u0, u1, 0.75, 1.0))
+                for kante, n in flanken:
+                    F.seite(kante, va, vb, 0, xp, n, st, vv=(0.75, 1.0))
+            for kante, n in flanken:                         # Flanke in der Tiefe des Fensterbands (Fugen wie vorn)
+                F.seite(kante, k1, g1, xg, 0, n, (st[1], 2 * st[1] - st[0]), vv=(0.7333, 0.9483))
+            if PFEILER_GESCHLOSSEN:
+                F.decke(1, u0, u1, 0, xp, +1, (0.985, 0.975))
+                F.decke(0, u0, u1, 0, xp, -1, (0.015, 0.025))
     return F.fertig()
 
 
@@ -509,9 +526,9 @@ def dachklima():
         m = Vector((mx, 0, hs + 0.05))
         N.vieleck([m + e * 0.10 - q * 0.05 + Vector((0, 0, 0.025)), m + e * 0.49 - q * 0.13 + Vector((0, 0, 0.04)),
                    m + e * 0.49 + q * 0.13 - Vector((0, 0, 0.03)), m + e * 0.10 + q * 0.05 - Vector((0, 0, 0.025))], (0, 0, 1), fl)
-    for w in (PI / 4, 3 * PI / 4):
+    for w, z in ((PI / 4, hk + 0.012), (3 * PI / 4, hk + 0.028)):     # zwei Bügel, der zweite liegt auf dem ersten
         e = Vector((math.cos(w), math.sin(w), 0)) * 0.55
-        N.stab(Vector((mx, 0, hk + 0.012)) - e, Vector((mx, 0, hk + 0.012)) + e, 0.016, me, vorn=(0, 0, 1))
+        N.stab(Vector((mx, 0, z)) - e, Vector((mx, 0, z)) + e, 0.016, me, vorn=(0, 0, 1))
     # Lamellen an beiden Längsseiten: Sägezahn-Keile, Oberseite fällt nach außen
     la, lb, n, t = x0 + 0.25, x1 - 0.25, 6, 0.07
     for s in (-1, 1):
@@ -547,8 +564,9 @@ def luefter():
     for k in range(n):
         w0, w1 = 2 * PI * k / n, 2 * PI * (k + 0.62) / n
         p = lambda w, rad, z: (math.cos(w) * rad, math.sin(w) * rad, z)
-        a0, a1 = p(w0, r - 0.004, 0.425), p(w0, r - 0.004, 0.575)       # Fuß vorn
-        b0, b1 = p(w1, r - 0.004, 0.425), p(w1, r - 0.004, 0.575)       # Fuß hinten
+        rf = r * math.cos(PI / n) - 0.003                              # Fuß knapp in der Ringfläche
+        a0, a1 = p(w0, rf, 0.425), p(w0, rf, 0.575)                      # Fuß vorn
+        b0, b1 = p(w1, rf, 0.425), p(w1, rf, 0.575)                      # Fuß hinten
         c0, c1 = p(w1, ra, 0.44), p(w1, ra, 0.56)                        # Schaufelkante außen
         wm = (w0 + w1) / 2
         N.vieleck([a0, c0, c1, a1], (math.cos(wm - 0.6), math.sin(wm - 0.6), 0), me)     # lange schräge Fläche

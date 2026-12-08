@@ -92,7 +92,7 @@ export function baueWelt(scene, T, M, V, opt) {
   const I = { lichtfleck: [] };
   for (const n in V) I[n] = [];
   const sperr = [], dampf = [], parken = [], lichter = [];
-  const detail = { felder: [], flach: [], kern: [], anzahl: 0 };
+  const detail = { bloecke: [], anzahl: 0 };
   const karte = { haeuser: [], park: bauRect(PARK.i, PARK.j) };
   const welt = new THREE.Group();
   scene.add(welt);
@@ -138,8 +138,9 @@ export function baueWelt(scene, T, M, V, opt) {
     if (N.felder && N.felder.length) {
       const fg = felderSetzen(N.felder, opt.kit, M, r);
       welt.add(fg);
-      detail.felder.push(fg); detail.anzahl += fg.userData.anzahl;
-      for (const me of g.children) { if (me.name.startsWith('flach_')) detail.flach.push(me); else if (me.name === 'kern') detail.kern.push(me); }
+      const b = blockRect(i, j), eintrag = { felder: fg, flach: [], kern: [], x0: b.x0, z0: b.z0, x1: b.x1, z1: b.z1, an: null };
+      for (const me of g.children) { if (me.name.startsWith('flach_')) eintrag.flach.push(me); else if (me.name === 'kern') eintrag.kern.push(me); }
+      detail.bloecke.push(eintrag); detail.anzahl += fg.userData.anzahl;
     }
   }
 
@@ -235,11 +236,16 @@ export function baueWelt(scene, T, M, V, opt) {
   lichtflecken.renderOrder = 1;
   welt.add(lichtflecken);
 
-  // Modellierte Fassaden an- oder abschalten (aus = flache Texturwände, für schwache Geräte).
-  const setzeDetail = (an) => {
-    for (const o of detail.felder) o.visible = an;
-    for (const o of detail.kern) o.visible = an;
-    for (const o of detail.flach) o.visible = !an;
+  // Modellierte Fassaden nur in der Nähe: je Block nach Entfernung umschalten (weite 0 = nie, nur flache Wände).
+  const detailSchritt = (kam, weite) => {
+    for (const e of detail.bloecke) {
+      const dx = Math.max(e.x0 - kam.x, 0, kam.x - e.x1), dz = Math.max(e.z0 - kam.z, 0, kam.z - e.z1);
+      const an = weite > 0 && dx * dx + dz * dz < weite * weite;
+      if (an === e.an) continue;
+      e.an = an; e.felder.visible = an;
+      for (const o of e.kern) o.visible = an;
+      for (const o of e.flach) o.visible = !an;
+    }
   };
-  return { welt, koll, spuren, parken, dampf, karte, lichter, detail, setzeDetail, AUTOFARBEN, LIEFERFARBEN, matrix };
+  return { welt, koll, spuren, parken, dampf, karte, lichter, detail, detailSchritt, AUTOFARBEN, LIEFERFARBEN, matrix };
 }

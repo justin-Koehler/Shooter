@@ -14,14 +14,14 @@ export const ZEITEN = {
   abend: {
     name: 'Abend', el: 9, az: 282, sonne: '#ff8a3c', sonneStark: 3.4, hemi: ['#7c8cd0', '#5c4838', 0.85], umgebung: 0.85,
     dunst: ['#c9906c', 0.0016], belichtung: 0.86, zenit: '#27407e', horizont: '#ff9c5c', wolken: [0.55, '#ffb890', '#6a5a7a'], sterne: 0.15, scheibe: 6,
-    fenster: 1.3, anteil: 0.42, nass: 0.55, lampe: [2.4, 1.8, 1.05], fleck: 0.3, schild: 0.9, werbung: 1.0, schirm: 1.6, innen: 1.0, leucht: 1, glimm: 2.2, vorn: 2.4, hinten: 1.8, ampel: 2.6,
-    regen: [0.95, 0.75, 0.6, 0.18], staub: [1.0, 0.7, 0.42, 0.9], spiegel: 0.75, neon: 2.6,
+    fenster: 1.3, anteil: 0.42, nass: 0.55, lampe: [2.4, 1.8, 1.05], fleck: 0.3, schild: 0.9, werbung: 1.0, schirm: 1.6, innen: 0.7, leucht: 1, glimm: 2.2, vorn: 2.4, hinten: 1.8, ampel: 2.6,
+    regen: [0.95, 0.75, 0.6, 0.18], staub: [1.0, 0.7, 0.42, 0.9], spiegel: 0.75, neon: 3.4,
   },
   nacht: {
-    name: 'Nacht', el: 46, az: 140, sonne: '#8ea6ff', sonneStark: 0.55, hemi: ['#34447a', '#1a1620', 1.0], umgebung: 1.0,
+    name: 'Nacht', el: 46, az: 140, sonne: '#8ea6ff', sonneStark: 0.55, hemi: ['#56659e', '#3a3038', 1.3], umgebung: 1.0,
     dunst: ['#171a2e', 0.0017], belichtung: 1.05, zenit: '#04060e', horizont: '#2c2748', wolken: [0.42, '#2a2c44', '#0c0d18'], sterne: 1, scheibe: 3,
-    fenster: 1.25, anteil: 0.5, nass: 0.7, lampe: [3.2, 2.5, 1.5], fleck: 0.55, schild: 1.5, werbung: 1.4, schirm: 1.3, innen: 1.4, leucht: 1.25, glimm: 2.8, vorn: 3.2, hinten: 2.4, ampel: 3,
-    regen: [0.5, 0.58, 0.8, 0.17], staub: [0.6, 0.65, 0.9, 0.35], spiegel: 1.0, neon: 3.2,
+    fenster: 1.25, anteil: 0.5, nass: 0.7, lampe: [3.2, 2.5, 1.5], fleck: 0.55, schild: 1.5, werbung: 1.4, schirm: 1.3, innen: 0.7, leucht: 1.25, glimm: 2.8, vorn: 3.2, hinten: 2.4, ampel: 3,
+    regen: [0.5, 0.58, 0.8, 0.17], staub: [0.6, 0.65, 0.9, 0.35], spiegel: 1.0, neon: 4.2,
   },
 };
 
@@ -124,7 +124,7 @@ export class Himmel {
     M.lichtfleck.opacity = z.fleck; M.lichtfleck.visible = z.fleck > 0;
     M.schild.emissiveIntensity = z.schild; M.strasse.emissiveIntensity = z.schild * 0.5; M.werbung.emissiveIntensity = z.werbung;
     M.schirm.emissiveIntensity = z.schirm; M.innen.emissiveIntensity = z.innen;
-    M.leucht.color.setScalar(z.leucht); M.schein.color.setScalar(z.neon * 0.11); M.glimm.color.setScalar(z.glimm);
+    M.leucht.color.setScalar(z.leucht); M.schein.color.setScalar(z.neon * 0.15); M.glimm.color.setScalar(z.glimm);
     M.lichtvorn.color.setScalar(z.vorn); M.lichthinten.color.setScalar(z.hinten);
     this.ampelStark = z.ampel;
   }
