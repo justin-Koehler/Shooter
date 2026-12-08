@@ -1,0 +1,15 @@
+{
+  "name": "heldenstadt",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bauen": "esbuild quelle/main.js --bundle --format=esm --minify --target=es2020 --outfile=heldenstadt.js",
+    "test": "node --test tests/",
+    "rauch": "node tests/rauch.mjs",
+    "modelle": "sh werkzeuge/modelle.sh"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "0.187.0"
+  }
+}
