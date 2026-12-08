@@ -105,3 +105,60 @@ test('Verteidigen: die Uhr läuft nur in der Zone', () => {
 });
 
 test('Lesezeit wächst mit der Länge', () => { assert.ok(lesezeit('Kurz.') < lesezeit('Das ist ein deutlich längerer Funkspruch, der mehr Zeit braucht.')); });
+
+test('Funk: Zeilen kommen in der Reihenfolge der Daten; ein Funk-Schritt wartet, bis das Gespräch nebenher ausgeredet ist', () => {
+  const mission = [{ id: 't', kapitel: 1, titel: 'Test', start: [0, 0], schritte: [
+    { typ: 'funk', wer: 'mara', text: 'Eins.' },
+    { typ: 'geh', ort: [0, 8], text: 'Geh', dabei: [{ wer: 'funke', text: 'Zwei.' }, { wer: 'mara', text: 'Drei.' }] },
+    { typ: 'funk', wer: 'mara', text: 'Vier.', dabei: [{ wer: 'funke', text: 'Fünf.' }] },
+    { typ: 'kampf', ort: [0, 10], gegner: { laeufer: 1 }, text: 'Kampf' },
+    { typ: 'funk', wer: 'mara', text: 'Sechs.' }] }];
+  const w = spielwelt();
+  const texte = [];
+  w.funk = (wer, text) => texte.push(text);
+  const k = new Kampagne(mission, w, null);
+  for (let t = 0; t < 120 && k.zustand !== 'ende'; t += 0.1) { w.spiele(0.1); k.schritt(0.1); }
+  assert.equal(k.zustand, 'ende');
+  assert.deepEqual(texte, ['Eins.', 'Zwei.', 'Drei.', 'Vier.', 'Fünf.', 'Sechs.']);
+});
+
+test('Funk: der gesprochene Text wird nicht zum Auftrag', () => {
+  const mission = [{ id: 't', kapitel: 1, titel: 'Test', start: [0, 0], schritte: [
+    { typ: 'funk', wer: 'mara', text: 'Hör zu.' }, { typ: 'geh', ort: [0, 30], text: 'Geh los' },
+    { typ: 'kampf', ort: [0, 40], gegner: { laeufer: 1 }, text: 'Kampf' }, { typ: 'funk', wer: 'mara', text: 'Gut.' }] }];
+  const w = spielwelt();
+  const k = new Kampagne(mission, w, null);
+  k.schritt(0.1); k.schritt(0.1);
+  assert.equal(k.schrittNr, 0);
+  assert.notEqual(w.zielText, 'Hör zu.');
+});
+
+test('Funk: "weiter" überspringt die laufende Zeile, auch nebenher', () => {
+  const mission = [{ id: 't', kapitel: 1, titel: 'Test', start: [0, 0], schritte: [
+    { typ: 'funk', wer: 'mara', text: 'Eine sehr lange Zeile, die viele Sekunden zum Lesen braucht, wenn niemand weiterdrückt.' },
+    { typ: 'geh', ort: [0, 300], text: 'Geh', dabei: [{ wer: 'funke', text: 'Noch eine lange Zeile, die man überspringen können soll.' }, { wer: 'mara', text: 'Und die dritte.' }] },
+    { typ: 'kampf', ort: [0, 40], gegner: { laeufer: 1 }, text: 'Kampf' }, { typ: 'funk', wer: 'mara', text: 'Gut.' }] }];
+  const w = spielwelt();
+  w.markeOrt = null; w.marke = () => {};   // der Held bleibt stehen
+  let n = 0; w.funk = () => n++;
+  w.weiter = () => true;
+  const k = new Kampagne(mission, w, null);
+  for (let i = 0; i < 12; i++) k.schritt(0.1);
+  assert.equal(n, 3, 'alle drei Zeilen sind nach wenigen Runden durch');
+});
+
+test('Wachen an Zielen werden als Wachen abgesetzt (sie warten, bis der Held kommt)', () => {
+  const mission = [{ id: 't', kapitel: 1, titel: 'Test', start: [0, 0], schritte: [
+    { typ: 'funk', wer: 'mara', text: 'Los.' }, { typ: 'zerstoere', was: 'stoersender', orte: [[0, 60]], wachen: { laeufer: 2 }, text: 'Zerstöre' },
+    { typ: 'kampf', ort: [0, 40], gegner: { laeufer: 1 }, text: 'Kampf' }, { typ: 'funk', wer: 'mara', text: 'Gut.' }] }];
+  const w = spielwelt();
+  const gesetzt = [];
+  const alt = w.setze.bind(w);
+  w.setze = (art, x, z, opt) => { gesetzt.push(opt || null); alt(art, x, z); };
+  w.markeOrt = null; w.marke = () => {};
+  const k = new Kampagne(mission, w, null);
+  for (let t = 0; t < 8; t += 0.1) k.schritt(0.1);
+  assert.equal(k.schrittNr, 1);
+  assert.equal(gesetzt.length, 2);
+  assert.ok(gesetzt.every((o) => o && o.wache === true));
+});

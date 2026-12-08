@@ -101,16 +101,18 @@ export class Kampagne {
       return;
     }
     const d = m.schritte[nr], s = this.s = { d, uhr: 0, offen: [], ids: [], gesetzt: 0, spawnUhr: 0 };
+    // Funk läuft als eine Schlange: erst die Zeile des Schritts, dann das Gespräch nebenher – nichts überholt etwas.
+    if (d.typ === 'funk') this.funkListe.push({ wer: d.wer, text: d.text, schritt: s });
     for (const l of d.dabei || []) this.funkListe.push(l);
-    if (d.text) w.ziel(d.text);
-    if (d.typ === 'funk') { w.funk(d.wer, d.text); s.uhr = lesezeit(d.text); this.funkUhr = Math.max(this.funkUhr, s.uhr); }
+    if (d.text && d.typ !== 'funk') w.ziel(d.text);
+    if (d.typ === 'funk') s.gesagt = false;
     else if (d.typ === 'geh') w.marke(d.ort);
     else if (d.typ === 'kampf') { w.marke(d.ort); s.offen = liste(d.gegner); }
     else if (d.typ === 'halte') { w.marke(d.ort); s.offen = liste(d.gegner); s.uhr = d.sekunden; s.takt = d.sekunden * 0.8 / Math.max(1, Math.ceil(s.offen.length / 3)); }
     else if (d.typ === 'boss') { w.marke(d.ort); s.offen = ['koloss', ...liste(d.begleit)]; w.boss(true); }
     else if (d.typ === 'zerstoere') {
       w.marke(d.orte[0]);
-      for (const o of d.orte) { s.ids.push(w.objekt(d.was, o[0], o[1], d.leben || 160)); const p = w.plaetze(anzahl(d.wachen), o, 4, 12), q = liste(d.wachen); q.forEach((art, k) => { if (p[k]) w.setze(art, p[k].x, p[k].z); }); }
+      for (const o of d.orte) { s.ids.push(w.objekt(d.was, o[0], o[1], d.leben || 160)); const p = w.plaetze(anzahl(d.wachen), o, 4, 12), q = liste(d.wachen); q.forEach((art, k) => { if (p[k]) w.setze(art, p[k].x, p[k].z, { wache: true }); }); }
     } else if (d.typ === 'sammle') { w.marke(d.orte[0]); for (const o of d.orte) s.ids.push(w.sammler(d.was, o[0], o[1])); }
     else if (d.typ === 'setze') { if (d.zeit) w.zeit(d.zeit); if (d.wetter) w.wetter(d.wetter); }
     else if (d.typ === 'warte') s.uhr = d.sekunden;
@@ -147,6 +149,16 @@ export class Kampagne {
     this.ereignis = [];
     if (this.zustand === 'ende') return this.ereignis;
     const hier = w.ort();
+    // Funksprüche, einer nach dem anderen (auch der Nachklang eines Auftrags im freien Spiel); "weiter" überspringt die laufende Zeile
+    const weiter = w.weiter();
+    if (weiter) this.funkUhr = 0;
+    this.funkUhr -= dt;
+    let frisch = null;   // die Zeile, die in dieser Runde beginnt, wird nicht gleich mit übersprungen
+    if (this.funkUhr <= 0 && this.funkListe.length) {
+      const l = frisch = this.funkListe.shift();
+      w.funk(l.wer, l.text); this.funkUhr = lesezeit(l.text);
+      if (l.schritt) { l.schritt.gesagt = true; l.schritt.uhr = this.funkUhr; }
+    }
     if (this.zustand === 'frei') {
       const m = this.aktuell;
       if (Math.hypot(hier.x - m.start[0], hier.z - m.start[1]) < 5) {
@@ -158,13 +170,9 @@ export class Kampagne {
       }
       return this.ereignis;
     }
-    // Funksprüche nebenher, einer nach dem anderen
-    this.funkUhr -= dt;
-    if (this.funkUhr <= 0 && this.funkListe.length) { const l = this.funkListe.shift(); w.funk(l.wer, l.text); this.funkUhr = lesezeit(l.text); }
-
     const s = this.s, d = s.d;
     let fertig = false;
-    if (d.typ === 'funk') { s.uhr -= dt; fertig = s.uhr <= 0 || w.weiter(); if (fertig) this.funkUhr = 0; }
+    if (d.typ === 'funk') { if (s.gesagt) { s.uhr -= dt; fertig = s.uhr <= 0 || (weiter && !(frisch && frisch.schritt === s)); } }
     else if (d.typ === 'geh') fertig = Math.hypot(hier.x - d.ort[0], hier.z - d.ort[1]) < (d.radius || 6);
     else if (d.typ === 'kampf' || d.typ === 'boss') {
       s.spawnUhr -= dt;

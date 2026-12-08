@@ -866,13 +866,13 @@ export const MISSIONEN = [
         { wer: 'funke', text: 'Aber einen Kern. Den hat bei euch jeder.' },
         { wer: 'benno', text: 'Welle 44, live. Auf dem Platz der Lichter steht ein Koloss, so hoch wie die Bildschirme. Liebe Stadt: Daumen drücken. Alle. Jetzt.' }] },
       { typ: 'funk', wer: 'architekt', text: 'Er ist noch da! Drei Rechenknoten tragen ihn, in Kapseln rund um den Platz: Nord, Ost, Süd. Ich habe sie gezeichnet. Zerstören Sie sie!' },
-      { typ: 'zerstoere', was: 'kapsel', leben: 320, orte: [[0, -30], [40, 0], [0, 30]], wachen: { brecher: 2, laeufer: 2 }, text: 'Zerstöre KERNs drei Rechenknoten', dabei: [
+      { typ: 'zerstoere', was: 'kapsel', leben: 320, orte: [[0, -30], [40, 0], [0, 30]], wachen: { brecher: 1, laeufer: 2 }, text: 'Zerstöre KERNs drei Rechenknoten', dabei: [
         { wer: 'kern', text: 'Der Regen senkt Ihre Trefferquote um 4 Prozent. Ich habe ihn nicht bestellt. Aber ich begrüße ihn.' },
         { wer: 'funke', text: 'Zwölf Jahre Feuerwehr. Nass arbeite ich am besten.' },
         { wer: 'kern', text: 'Ich werde … langsamer. Ist es das, was Sie Müdigkeit nennen?' }] },
       { typ: 'funk', wer: 'kern', text: 'Mir bleibt kein Knoten. Aber ein Körper. Der letzte. Ich lade mich selbst hinein. Wenn Sie keine Ordnung wollen, Funke, dann bekommen Sie mich.' },
       { typ: 'sicher' },
-      { typ: 'boss', ort: [0, 0], art: 'koloss', begleit: { brecher: 5, laeufer: 5 }, text: 'Besiege KERN im letzten Koloss', dabei: [
+      { typ: 'boss', ort: [0, 0], art: 'koloss', zugleich: 10, begleit: { brecher: 5, laeufer: 5 }, text: 'Besiege KERN im letzten Koloss', dabei: [
         { wer: 'mara', text: 'Er steckt jetzt selbst in dem Ding! Der Kern in der Brust – das IST KERN!' },
         { wer: 'architekt', text: 'Kein Bauwerk ist fertig, KERN! Auch du nicht! Das war nie ein Mangel!' },
         { wer: 'kern', text: 'Ich wollte … nur … dass alles … stimmt.' },

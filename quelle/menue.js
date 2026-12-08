@@ -58,6 +58,7 @@ export class Menue {
 
   einstellungen(d) {
     for (const b of $('e-grafik').children) b.classList.toggle('an', b.dataset.w === d.stufe);
+    for (const b of $('e-schwer').children) b.classList.toggle('an', b.dataset.w === d.schwer);
     $('e-empf').value = d.empf; $('e-laut').value = d.laut;
   }
 

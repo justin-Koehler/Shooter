@@ -26,9 +26,11 @@ export class Gefecht {
 
   lebend() { return this.schlacht.gegner.length; }
 
-  setze(art, x, z) {
+  // opt.wache: der Roboter bleibt an seinem Platz, bis der Held nah kommt, ihn trifft oder gesehen wird
+  setze(art, x, z, opt) {
     const g = this.schlacht.setze(art, x, z);
     g.stehtUhr = 0; g.altX = x; g.altZ = z;
+    if (opt && opt.wache) { g.wacht = true; g.fest = true; }
     this.bild.dazu(g);
     return g;
   }
@@ -109,6 +111,7 @@ export class Gefecht {
       }
       // Wer festhängt und den Helden nicht sieht, wird neu abgesetzt – so hängt keine Welle an einem verirrten Roboter.
       for (const g of S.gegner) {
+        if (g.wacht && (g.sieht || g.getroffen > 0 || weit(g.k.x, g.k.z) < 36)) { g.wacht = false; g.fest = false; }
         if (g.zustand !== 'jagt' || g.fest) continue;
         g.stehtUhr += dt;
         if (Math.hypot(g.k.x - g.altX, g.k.z - g.altZ) > 1.5 || g.sieht) { g.stehtUhr = 0; g.altX = g.k.x; g.altZ = g.k.z; }

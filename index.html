@@ -147,7 +147,11 @@
   body.handy #munition { font-size: 34px; }
   body.handy #punkte { top: auto; bottom: max(150px, calc(env(safe-area-inset-bottom) + 130px)); right: max(110px, calc(env(safe-area-inset-right) + 96px)); font-size: 17px; }
   body.handy #karte { width: 114px; height: 76px; }
-  body.handy #oben-links { flex-wrap: wrap; gap: 6px 10px; max-width: 46vw; }
+  body.handy #oben-links { gap: 8px; max-width: 35vw; }
+  body.handy #mitte-oben { width: 28vw; }
+  body.handy #k-pause { padding: 9px 16px; font-size: 15px; }
+  body.handy #auftrag small { font-size: 9px; padding: 2px 6px; }
+  body.handy #auftrag-weg { font-size: 12px; margin-top: 3px; }
   body.handy #leben { left: max(10px, env(safe-area-inset-left)); bottom: auto; top: max(98px, calc(env(safe-area-inset-top) + 92px)); width: 118px; }
   body.handy #leben small { display: none; }
   body.handy #leben-zahl { font-size: 17px; right: -34px; top: 3px; }
@@ -187,6 +191,7 @@
   <nav class="tafel" id="m-einstellungen">
     <h2>Einstellungen</h2>
     <div class="reihe"><label>Grafik</label><div class="wahl" id="e-grafik"><button data-a="grafik" data-w="niedrig">Niedrig</button><button data-a="grafik" data-w="mittel">Mittel</button><button data-a="grafik" data-w="hoch">Hoch</button></div></div>
+    <div class="reihe"><label>Roboter</label><div class="wahl" id="e-schwer"><button data-a="schwer" data-w="leicht">Leicht</button><button data-a="schwer" data-w="normal">Normal</button><button data-a="schwer" data-w="schwer">Schwer</button></div></div>
     <div class="reihe"><label for="e-empf">Blick-Tempo</label><input type="range" id="e-empf" min="0.4" max="2.5" step="0.1"></div>
     <div class="reihe"><label for="e-laut">Lautstärke</label><input type="range" id="e-laut" min="0" max="1" step="0.05"></div>
     <p>Rechner: WASD laufen · Maus umsehen · Linksklick schießen · R nachladen · Shift rennen · Leertaste springen · Enter Funkspruch weiter · P Pause</p>

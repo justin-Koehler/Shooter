@@ -125,6 +125,15 @@ async function start() {
   $('k-stufe').textContent = 'Grafik: ' + stufe;
   $('k-stufe').onclick = naechsteStufeVon;
 
+  // Wie hart die Roboter treffen: Einstellung × Gerät × Fortschritt (frühe Kapitel und Wellen sind milder)
+  const SCHWER = { leicht: 0.6, normal: 1, schwer: 1.45 }, KAPITEL_STAERKE = [0.55, 0.7, 0.8, 0.9, 1, 1];
+  spiel.schwer = SCHWER[merk.hol('schwer')] ? merk.hol('schwer') : 'normal';
+  const staerke = () => {
+    let f = SCHWER[spiel.schwer] * (handy ? 0.8 : 1);
+    if (lauf.wellen) f *= 0.7 + 0.04 * Math.max(0, lauf.wellen.welle - 1);
+    else if (lauf.kampagne && lauf.kampagne.aktuell) f *= KAPITEL_STAERKE[lauf.kampagne.aktuell.kapitel - 1] || 1;
+    return f;
+  };
   const kampagneStand = () => Math.max(0, Math.min(MISSIONEN.length, parseInt(merk.hol('kampagne') || '0', 10) || 0));
   const vollesMagazin = () => Object.assign(blaster, { magazin: blaster.groesse, rest: 0, warte: 0, streuung: 0 });
 
@@ -132,7 +141,7 @@ async function start() {
   const welt = {
     ort: () => spieler.k,
     lebend: () => gefecht.lebend(),
-    setze: (art, x, z) => gefecht.setze(art, x, z),
+    setze: (art, x, z, opt) => gefecht.setze(art, x, z, opt),
     plaetze: (n, um, min, max) => gefecht.plaetze(n, um, min, max),
     raeume: () => gefecht.raeume(),
     objekt: (typ, x, z, leben) => gefecht.objekt(typ, x, z, leben),
@@ -156,13 +165,13 @@ async function start() {
       wellen: bw ? `Rekord: Welle ${bw} · ${bp.toLocaleString('de-DE')} Punkte` : 'Halte die Stadt, so lange du kannst',
     });
   };
-  const einstellInfo = () => menue.einstellungen({ stufe: spiel.stufe, empf: eingabe.empf, laut: klang.pegel });
+  const einstellInfo = () => menue.einstellungen({ stufe: spiel.stufe, schwer: spiel.schwer, empf: eingabe.empf, laut: klang.pegel });
 
   const beginne = (art, opt = {}) => {
     klang.start();
     gefecht.raeume(); held.neu(); vollesMagazin();
     Object.assign(lauf, { art, pause: false, tot: 0, marke: null, siegUhr: 0, kampagne: null, wellen: null, punkte: 0, roboter: 0 });
-    gefecht.bild.marken.length = 0; schlacht.staerke = 1;
+    gefecht.bild.marken.length = 0;
     Object.assign(spieler, { gesperrt: false, auge: 1.66, flug: false, flugErlaubt: art === 'frei', nick: 0.02, beben: 0 });
     verkehr.fuellen();
     if (!url.get('wetter')) { wetter.erzwinge('trocken'); wetter.rest = 50 + Math.random() * 120; }
@@ -228,6 +237,7 @@ async function start() {
     else if (a === 'frei') beginne('frei');
     else if (a === 'einstellungen') { einstellInfo(); menue.zeige('einstellungen'); }
     else if (a === 'grafik') { setzeStufe(w); einstellInfo(); }
+    else if (a === 'schwer') { if (SCHWER[w]) { spiel.schwer = w; merk.setz('schwer', w); } einstellInfo(); }
     else if (a === 'weiter') pause(false);
     else if (a === 'abbrechen') { if (lauf.kampagne) lauf.kampagne.abbrechen(); verkehr.fuellen(); pause(false); }
     else if (a === 'hauptmenue') zumMenue();
@@ -336,10 +346,11 @@ async function start() {
 
     if (!imMenue) {
       // Gefecht: Roboter, Geschosse, Aufsammler
+      schlacht.staerke = staerke();
       for (const e of gefecht.schritt(dt)) {
         if (e.typ === 'treffer') { anzeige.schaden(winkelZu(spieler, e.x, e.z), e.schaden / 25); spieler.beben = Math.min(1.6, spieler.beben + 0.5); }
         else if (e.typ === 'beben') spieler.beben = Math.min(2.2, spieler.beben + e.stark);
-        else if (e.typ === 'tot') { lauf.roboter++; if (lauf.wellen) lauf.punkte += punkteFuer(e.g.art, lauf.wellen.welle, e.kopf); }
+        else if (e.typ === 'tot') { lauf.roboter++; if (lauf.wellen) { const pk = punkteFuer(e.g.art, lauf.wellen.welle, e.kopf); lauf.punkte += pk; anzeige.hinweis(`+${pk}${e.kopf ? '  Volltreffer' : ''}`, 0.9); } }
         else if (e.typ === 'gesammelt' && e.ding.art === 'herz') anzeige.hinweis('+35 Energie', 1.2);
       }
       if (held.tot && !lauf.tot) { lauf.tot = 0.0001; spieler.gesperrt = true; eingabe.feuer = false; anzeige.gefallen(true); klang.gefallen(); }
@@ -351,7 +362,7 @@ async function start() {
         const Wl = lauf.wellen, a = Wl.schritt(dt, gefecht.lebend());
         if (a.neu) {
           anzeige.banner('Welle ' + a.neu, wellenPlan(a.neu).koloss ? 'Ein Koloss rückt an!' : 'Die Stahllegion rückt an', 2.6, wellenPlan(a.neu).koloss ? 'rot' : '');
-          klang.fanfare(); schlacht.staerke = 1 + (a.neu - 1) * 0.04;
+          klang.fanfare();
         }
         if (a.setze.length) {
           const p = gefecht.plaetze(a.setze.length, [k.x, k.z], 24, 58);
