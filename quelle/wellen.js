@@ -1,4 +1,9 @@
 // Wellen-Modus (ohne Grafik): Welche Roboter kommen in Welle n, und wann werden sie abgesetzt?
+import { ARTEN } from './gegner.js';
+
+// Punkte für einen erledigten Roboter: spätere Wellen zählen mehr, Kopftreffer geben einen Zuschlag.
+export const punkteFuer = (art, welle, kopf) => Math.round(ARTEN[art].punkte * (1 + (Math.max(1, welle) - 1) * 0.1) * (kopf ? 1.25 : 1));
+
 export function welle(n) {
   const boss = n % 5 === 0;
   let laeufer = Math.min(14, 3 + n), spaeher = n >= 2 ? Math.min(8, Math.floor(n * 0.8)) : 0, brecher = n >= 3 ? Math.min(6, Math.floor((n - 1) / 2)) : 0;

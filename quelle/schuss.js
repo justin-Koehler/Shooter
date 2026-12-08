@@ -132,7 +132,7 @@ export class Schuss {
     this.schlitten = blaster.teil.schlitten || null;
     this.schlittenX = this.schlitten ? this.schlitten.position.x : 0;
     this.muendung = blaster.teil.muendung || blaster;
-    this.RUHE = V(0.165, -0.2, -0.43);
+    this.RUHE = V(0.19, -0.225, -0.53);
     // Mündungsblitz
     const bg = new THREE.PlaneGeometry(0.34, 0.34);
     this.blitz = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ map: sternTextur(), color: 0x9fe8ff, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, opacity: 0 }));

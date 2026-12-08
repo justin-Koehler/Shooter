@@ -115,3 +115,18 @@ Möbel kommen als GLB aus Blender-Skripten. Logik ohne Grafik (Plan, Kollision, 
 ### Aufgabe 11: Abnahme
 
 - [ ] `npm test` und `npm run rauch` grün; Bilder Tag/Abend/Nacht ansehen; Bildrate notieren; README; Link veröffentlichen; pushen.
+
+## Teil 2 und 3: Kampf, Wellen, Kampagne, Menü (Nachtrag 8.12.)
+
+Reihenfolge, jede Regel-Datei zuerst mit Test (node --test):
+
+1. `quelle/pfad.js` – Wege auf Avenues und Straßen (`aufStrasse`, `naechstesZiel`, `strassenPunkte`). Test: `tests/pfad.test.mjs`.
+2. `quelle/gegner.js` – `ARTEN`, `Schlacht` (setzen, Strahl, Treffer, Zielhilfe `imKegel`, Schritt mit Ereignissen). Test: `tests/gegner.test.mjs`.
+3. `quelle/held.js`, `quelle/wellen.js` – Lebensenergie, Wellenplan, Punkte. Test: `tests/wellen.test.mjs`.
+4. `quelle/dinge.js` – zerstörbare Ziele, Aufsammler, Startplätze (`plaetze`). Test: `tests/dinge.test.mjs`.
+5. `quelle/kampagne.js` – Schritt-Maschine, `pruefe()`. Test: `tests/kampagne.test.mjs` (prüft Daten, spielt alles durch).
+6. `quelle/kampagne_daten.js` – Geschichte (6 Kapitel). Test: `tests/kampagne_inhalt.test.mjs` (Umfang, Abwechslung, Namen).
+7. `modelle/kampf.glb` aus `werkzeuge/blender/kampf.py`. Test: `tests/kampf.test.mjs`.
+8. Bild und Ton: `quelle/kampfbild.js`, `quelle/gefecht.js`, `quelle/klang.js`.
+9. Oberfläche: `index.html` (Menüs, Anzeige), `quelle/menue.js`, `quelle/anzeige.js`, Modi in `quelle/main.js`.
+10. Abnahme: `npm test`, `tests/rauch.mjs` (Menü, Rechner, Handy), `tests/probe.mjs` (Automat spielt Wellen und Kampagne), Veröffentlichung.

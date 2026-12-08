@@ -4,23 +4,72 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Heldenstadt</title>
-<meta name="claude:search" content="Heldenstadt ist ein 3D-Spiel aus der Ich-Sicht im Browser. Man läuft durch eine Großstadt im New-York-Stil mit Hochhäusern, Leuchtreklame, Ampeln und Verkehr, bei Tag, Abend oder Nacht. Steuerung mit Maus und Tastatur oder per Touch am Handy. Früher Stand eines Helden-Shooters mit Robotern.">
+<meta name="claude:search" content="Heldenstadt ist ein 3D-Ego-Shooter im Browser im Comic-Helden-Stil. Als Held Funke verteidigt man eine Großstadt im New-York-Stil gegen die Roboter der Stahllegion. Es gibt eine lange Kampagne mit Kapiteln, Funksprüchen und Endgegnern, einen Wellen-Modus und freies Erkunden, mit Regen, Neonlicht, Tag, Abend und Nacht. Steuerung mit Maus und Tastatur oder per Touch am Handy.">
 <style>
-  html, body { margin: 0; height: 100%; background: #0b0d12; color: #eef1f6; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; overscroll-behavior: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  :root { --tinte: #0b0d12; --papier: #f4f1e8; --gelb: #ffc531; --blau: #3fd0ff; --rot: #ff3b2f; --schrift: "Arial Black", "Helvetica Neue", Impact, system-ui, sans-serif; }
+  html, body { margin: 0; height: 100%; background: var(--tinte); color: #eef1f6; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; overscroll-behavior: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
   #bild { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-  .voll { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 24px; box-sizing: border-box; }
-  #lade { background: #0b0d12; z-index: 30; }
-  #lade h1, #start h1 { font-size: clamp(34px, 8vw, 84px); margin: 0; letter-spacing: 0.06em; font-weight: 900; font-style: italic; }
-  #lade-rahmen { width: min(420px, 70vw); height: 8px; background: #232733; border-radius: 4px; overflow: hidden; }
-  #lade-balken { height: 100%; width: 0; background: #ffc531; transition: width 0.2s; }
-  #lade-text { color: #9aa3b5; font-size: 15px; }
-  #start { display: none; background: linear-gradient(180deg, rgba(8, 10, 16, 0.25), rgba(8, 10, 16, 0.78)); z-index: 20; }
-  #fehler { display: none; background: #14080a; z-index: 40; }
   button { font: inherit; color: inherit; cursor: pointer; }
-  #los { background: #ffc531; color: #14161c; border: 0; border-radius: 10px; padding: 16px 44px; font-size: 22px; font-weight: 800; }
+  .voll { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 24px; box-sizing: border-box; }
+  #lade { background: var(--tinte); z-index: 30; }
+  #lade h1 { font: italic 900 clamp(34px, 8vw, 84px)/1 var(--schrift); margin: 0; letter-spacing: 0.02em; color: var(--gelb); text-shadow: 4px 4px 0 var(--rot); }
+  #lade-rahmen { width: min(420px, 70vw); height: 8px; background: #232733; overflow: hidden; transform: skewX(-12deg); }
+  #lade-balken { height: 100%; width: 0; background: var(--gelb); transition: width 0.2s; }
+  #lade-text { color: #9aa3b5; font-size: 15px; }
+  #fehler { display: none; background: #14080a; z-index: 40; }
+
+  /* ---------- Menüs: Comic-Tafeln über der lebenden Stadt ---------- */
+  #menue { position: fixed; inset: 0; z-index: 20; display: none; flex-direction: column; justify-content: center; align-items: flex-start; box-sizing: border-box;
+    padding: max(18px, env(safe-area-inset-top)) 24px max(18px, env(safe-area-inset-bottom)) max(clamp(20px, 6vw, 96px), env(safe-area-inset-left));
+    background: radial-gradient(circle at 1px 1px, rgba(255, 197, 49, 0.13) 1.2px, transparent 1.6px) 0 0 / 9px 9px, linear-gradient(100deg, rgba(8, 10, 16, 0.94) 0%, rgba(8, 10, 16, 0.72) 38%, rgba(8, 10, 16, 0.12) 72%, rgba(8, 10, 16, 0) 100%); }
+  #menue[data-seite="pause"], #menue[data-seite="ende"], #menue[data-seite="sieg"] { background-color: rgba(8, 10, 16, 0.45); }
+  #m-kopf { display: none; margin-bottom: clamp(10px, 2.6vh, 28px); }
+  #menue[data-seite="haupt"] #m-kopf { display: block; }
+  #m-kopf h1 { margin: 0; font: italic 900 clamp(40px, 11vh, 118px)/0.86 var(--schrift); letter-spacing: -0.01em; color: var(--gelb); text-shadow: 0.045em 0.045em 0 var(--rot), 0.09em 0.09em 0 var(--tinte); transform: skewX(-6deg) rotate(-2.5deg); transform-origin: left bottom; }
+  #m-kopf h1 span { display: block; color: var(--papier); padding-left: 0.5em; }
+  #m-kopf p { margin: clamp(10px, 2.4vh, 22px) 0 0; font-weight: 700; font-size: clamp(13px, 2.2vh, 17px); color: #cfd6e4; max-width: 30em; }
+  .tafel { display: none; flex-direction: column; gap: clamp(7px, 1.5vh, 13px); width: min(430px, 86vw); max-height: 100%; overflow-y: auto; touch-action: pan-y; padding: 4px 14px 10px 4px; box-sizing: border-box; scrollbar-width: thin; }
+  .tafel.an { display: flex; }
+  .tafel h2 { margin: 0 0 4px; font: italic 900 clamp(26px, 6.5vh, 52px)/1 var(--schrift); color: var(--gelb); text-shadow: 3px 3px 0 var(--tinte); transform: skewX(-6deg); }
+  .tafel p { margin: 0; color: #cfd6e4; font-size: 14px; line-height: 1.5; font-weight: 600; }
+  .tafel > button, .wahl button { position: relative; text-align: left; border: 3px solid var(--tinte); background: var(--papier); color: var(--tinte); padding: clamp(8px, 1.6vh, 13px) 20px; transform: skewX(-9deg); box-shadow: 5px 5px 0 var(--tinte); transition: transform 0.08s, background 0.08s, box-shadow 0.08s; flex: none; }
+  .tafel > button > * { display: block; transform: skewX(9deg); }
+  .tafel > button b { font: italic 900 clamp(17px, 3.3vh, 25px)/1.1 var(--schrift); text-transform: uppercase; }
+  .tafel > button small { font-size: 12.5px; font-weight: 700; color: #4a4f5c; margin-top: 3px; }
+  .tafel > button:hover, .tafel > button:focus-visible, .wahl button:hover { background: var(--gelb); transform: skewX(-9deg) translate(-2px, -2px); box-shadow: 8px 8px 0 var(--tinte); outline: none; }
+  .tafel > button:active { transform: skewX(-9deg) translate(3px, 3px); box-shadow: 2px 2px 0 var(--tinte); }
+  .tafel > button.haupt { background: var(--gelb); }
+  .tafel > button.klein { align-self: flex-start; padding: 7px 18px; background: #232733; color: var(--papier); border-color: var(--papier); box-shadow: 4px 4px 0 var(--tinte); }
+  .tafel > button.klein b { font-size: clamp(13px, 2.4vh, 16px); }
+  .tafel > button.klein:hover { background: var(--blau); color: var(--tinte); }
+  .tafel > button.zu { opacity: 0.45; pointer-events: none; }
+  .kapitel { font: italic 900 14px/1.2 var(--schrift); color: var(--blau); text-transform: uppercase; letter-spacing: 0.06em; margin: 10px 0 0; text-shadow: 2px 2px 0 var(--tinte); }
+  #m-liste { display: flex; flex-direction: column; gap: 5px; }
+  #m-liste button { text-align: left; border: 2px solid var(--tinte); background: rgba(244, 241, 232, 0.92); color: var(--tinte); padding: 6px 12px; font-weight: 800; font-size: 14px; display: flex; gap: 10px; align-items: baseline; box-shadow: 3px 3px 0 var(--tinte); }
+  #m-liste button i { font: italic 900 13px var(--schrift); color: var(--rot); min-width: 1.6em; }
+  #m-liste button:hover { background: var(--gelb); }
+  #m-liste button.zu { background: rgba(35, 39, 51, 0.8); color: #7d8596; pointer-events: none; box-shadow: none; border-color: #3a4050; }
+  #m-liste button.naechste { background: var(--gelb); }
+  .reihe { display: flex; align-items: center; gap: 14px; background: rgba(12, 14, 20, 0.72); border: 2px solid rgba(255, 255, 255, 0.14); padding: 9px 14px; }
+  .reihe label { font-weight: 800; font-size: 14px; min-width: 7.5em; }
+  .reihe input[type=range] { flex: 1; accent-color: var(--gelb); min-width: 0; height: 26px; }
+  .wahl { display: flex; gap: 8px; flex: 1; }
+  .wahl button { flex: 1; text-align: center; padding: 6px 4px; font-weight: 800; font-size: 13px; box-shadow: 3px 3px 0 var(--tinte); border-width: 2px; transform: none; }
+  .wahl button:hover { transform: none; box-shadow: 3px 3px 0 var(--tinte); }
+  .wahl button.an { background: var(--gelb); }
+  .zahlen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .zahlen div { background: rgba(12, 14, 20, 0.78); border: 2px solid rgba(255, 255, 255, 0.14); padding: 8px 10px; }
+  .zahlen small { display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; color: var(--blau); text-transform: uppercase; }
+  .zahlen b { font: italic 900 clamp(20px, 4.4vh, 32px)/1.1 var(--schrift); color: var(--papier); }
+  #m-rekord { color: var(--gelb); font: italic 900 16px var(--schrift); text-shadow: 2px 2px 0 var(--tinte); }
+  #quer { display: none; }
+  @media (orientation: portrait) { body.handy #quer { display: block; margin-top: 8px; color: var(--gelb); font-weight: 800; font-size: 13px; } }
+
+  /* ---------- Anzeige im Spiel ---------- */
   #hud { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 10; }
-  #leiste { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); display: flex; gap: 8px; pointer-events: auto; }
-  #leiste button, #k-fps { background: rgba(12, 14, 20, 0.6); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 8px; padding: 7px 12px; font-size: 13px; }
+  #rot { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at center, rgba(255, 30, 20, 0) 45%, rgba(255, 30, 20, 0.55) 100%); }
+  #woher { position: absolute; left: 50%; top: 50%; width: 0; height: 0; opacity: 0; }
+  #woher i { position: absolute; left: -70px; top: clamp(-190px, -24vh, -110px); width: 140px; height: 26px; background: radial-gradient(ellipse at 50% 100%, rgba(255, 59, 47, 0.95), rgba(255, 59, 47, 0) 70%); }
   /* Fadenkreuz: vier Striche, die bei Streuung auseinandergehen */
   #kreuz { position: absolute; left: 50%; top: 50%; width: 0; height: 0; --spalt: 8px; }
   #kreuz i { position: absolute; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55); border-radius: 1px; }
@@ -28,37 +77,162 @@
   #kreuz i:nth-child(2) { width: 2px; height: 9px; left: -1px; top: var(--spalt); }
   #kreuz i:nth-child(3) { width: 9px; height: 2px; top: -1px; left: calc(-9px - var(--spalt)); }
   #kreuz i:nth-child(4) { width: 9px; height: 2px; top: -1px; left: var(--spalt); }
-  #kreuz b { position: absolute; width: 2px; height: 2px; left: -1px; top: -1px; background: #ffc531; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55); }
+  #kreuz b { position: absolute; width: 2px; height: 2px; left: -1px; top: -1px; background: var(--gelb); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55); }
+  #marker { position: absolute; left: 50%; top: 50%; width: 0; height: 0; opacity: 0; }
+  #marker.an { opacity: 1; }
+  #marker i { position: absolute; width: 11px; height: 2.5px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6); left: -5.5px; top: -1.25px; }
+  #marker i:nth-child(1) { transform: rotate(45deg) translateX(13px); } #marker i:nth-child(2) { transform: rotate(135deg) translateX(13px); }
+  #marker i:nth-child(3) { transform: rotate(225deg) translateX(13px); } #marker i:nth-child(4) { transform: rotate(315deg) translateX(13px); }
+  #marker.kopf i { background: var(--gelb); } #marker.tot i { background: var(--rot); width: 15px; }
+  #oben-links { position: absolute; left: max(10px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); display: flex; gap: 12px; align-items: flex-start; max-width: 62vw; }
+  #karte { width: 168px; height: 112px; flex: none; border: 2px solid rgba(255, 255, 255, 0.5); box-shadow: 4px 4px 0 rgba(8, 10, 16, 0.7); transform: skewX(-3deg); }
+  #auftrag { display: none; transform: skewX(-8deg); }
+  #auftrag.an { display: block; }
+  #auftrag small { display: inline-block; background: var(--gelb); color: var(--tinte); font: italic 900 11px/1 var(--schrift); letter-spacing: 0.1em; padding: 3px 8px; }
+  #auftrag-text { background: rgba(10, 13, 20, 0.82); border-left: 4px solid var(--gelb); padding: 6px 12px; font-weight: 800; font-size: clamp(13px, 1.5vw, 17px); line-height: 1.25; max-width: 24em; text-shadow: 1px 1px 0 #000; }
+  #auftrag-weg { display: none; align-items: center; gap: 8px; margin-top: 5px; background: rgba(10, 13, 20, 0.82); padding: 3px 10px 3px 6px; width: fit-content; font-weight: 900; font-size: 14px; color: var(--blau); font-variant-numeric: tabular-nums; }
+  #auftrag-weg.an { display: flex; }
+  #auftrag-weg.feind { color: var(--rot); }
+  #pfeil { width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 15px solid currentColor; }
+  #mitte-oben { position: absolute; left: 50%; top: max(10px, env(safe-area-inset-top)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; width: min(480px, 44vw); }
+  #welle { display: none; transform: skewX(-8deg); text-align: center; }
+  #welle.an { display: block; }
+  #welle-text { display: inline-block; background: var(--gelb); color: var(--tinte); font: italic 900 clamp(15px, 2vw, 22px)/1 var(--schrift); padding: 5px 14px; box-shadow: 3px 3px 0 var(--tinte); }
+  #welle-rest { display: block; margin-top: 4px; font-weight: 800; font-size: 13px; text-shadow: 1px 1px 0 #000, 0 0 6px #000; }
+  #boss { display: none; width: 100%; }
+  #boss.an { display: block; }
+  #boss-name { font: italic 900 13px/1 var(--schrift); letter-spacing: 0.14em; color: var(--rot); text-shadow: 2px 2px 0 var(--tinte); text-align: center; margin-bottom: 3px; }
+  .balken { height: 12px; background: rgba(10, 13, 20, 0.82); border: 2px solid var(--tinte); outline: 1px solid rgba(255, 255, 255, 0.35); transform: skewX(-14deg); overflow: hidden; }
+  .balken > div { height: 100%; width: 100%; transition: width 0.12s; }
+  #boss-balken { background: linear-gradient(90deg, #ff7a1a, var(--rot)); }
+  #banner { position: absolute; left: 0; right: 0; top: 23%; text-align: center; opacity: 0; transform: scale(1.25) skewX(-8deg); transition: opacity 0.25s, transform 0.25s; }
+  #banner.an { opacity: 1; transform: scale(1) skewX(-8deg); }
+  #banner-gross { display: inline-block; font: italic 900 clamp(26px, 6vw, 68px)/1 var(--schrift); color: var(--tinte); background: var(--gelb); padding: 0.12em 0.5em; box-shadow: 6px 6px 0 var(--tinte); max-width: 92vw; box-sizing: border-box; }
+  #banner.rot #banner-gross { background: var(--rot); color: var(--papier); }
+  #banner.blau #banner-gross { background: var(--blau); }
+  #banner-klein { display: block; margin-top: 12px; font-weight: 900; font-size: clamp(13px, 1.8vw, 19px); letter-spacing: 0.06em; text-transform: uppercase; text-shadow: 2px 2px 0 var(--tinte), 0 0 10px #000; }
+  #hinweis { position: absolute; left: 50%; top: 62%; transform: translateX(-50%); opacity: 0; transition: opacity 0.3s; font-weight: 800; font-size: 14px; background: rgba(10, 13, 20, 0.75); padding: 4px 12px; }
+  #hinweis.an { opacity: 1; }
+  #leben { position: absolute; left: max(18px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom)); width: clamp(150px, 22vw, 270px); transform: skewX(-8deg); }
+  #leben small { font: italic 900 12px/1 var(--schrift); letter-spacing: 0.16em; color: var(--gelb); text-shadow: 2px 2px 0 var(--tinte); }
+  #leben-zahl { position: absolute; right: 0; top: -8px; font: italic 900 clamp(20px, 2.6vw, 30px)/1 var(--schrift); text-shadow: 3px 3px 0 var(--tinte); font-variant-numeric: tabular-nums; }
+  #leben .balken { height: 14px; margin-top: 5px; transform: none; }
+  #leben-balken { background: linear-gradient(90deg, #36e07a, #b8f55a); }
+  #leben.knapp #leben-balken { background: var(--rot); animation: puls 0.6s infinite alternate; }
+  #leben.knapp #leben-zahl { color: var(--rot); }
+  @keyframes puls { to { filter: brightness(1.6); } }
+  #punkte { display: none; position: absolute; right: max(14px, env(safe-area-inset-right)); top: max(50px, calc(env(safe-area-inset-top) + 40px)); font: italic 900 clamp(18px, 2.4vw, 28px)/1 var(--schrift); color: var(--papier); text-shadow: 3px 3px 0 var(--tinte); transform: skewX(-8deg); font-variant-numeric: tabular-nums; }
+  #punkte.an { display: block; }
+  #punkte::before { content: 'PUNKTE '; font-size: 0.45em; color: var(--gelb); letter-spacing: 0.14em; }
+  #funk { display: none; position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(600px, 52vw); background: rgba(10, 13, 20, 0.88); border: 2px solid var(--tinte); outline: 1px solid rgba(255, 255, 255, 0.25); border-left: 6px solid var(--farbe, var(--blau)); padding: 8px 14px 10px; box-sizing: border-box; pointer-events: auto; text-align: left; box-shadow: 5px 5px 0 rgba(8, 10, 16, 0.7); }
+  #funk.an { display: block; }
+  #funk-wer { display: inline-block; font: italic 900 13px/1 var(--schrift); letter-spacing: 0.1em; text-transform: uppercase; color: var(--tinte); background: var(--farbe, var(--blau)); padding: 3px 9px; transform: skewX(-9deg); margin-bottom: 5px; }
+  #funk-text { display: block; font-weight: 700; font-size: clamp(13px, 1.45vw, 17px); line-height: 1.35; min-height: 2.7em; }
+  #gefallen { display: none; position: absolute; inset: 0; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, rgba(90, 0, 0, 0.35), rgba(20, 0, 0, 0.85)); font: italic 900 clamp(40px, 10vw, 120px)/1 var(--schrift); color: var(--rot); text-shadow: 6px 6px 0 var(--tinte); }
+  #gefallen.an { display: flex; }
   #waffe { position: absolute; right: max(18px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); text-align: right; transform: skewX(-8deg); }
-  #munition { font-size: clamp(40px, 7vw, 68px); font-weight: 900; font-style: italic; line-height: 0.9; color: #fff; text-shadow: 3px 3px 0 #14161c, 0 0 18px rgba(63, 208, 255, 0.5); font-variant-numeric: tabular-nums; }
-  #munition.knapp { color: #ff4d3d; }
-  #waffe small { display: block; font-size: 12px; font-weight: 800; letter-spacing: 0.16em; color: #ffc531; text-shadow: 2px 2px 0 #14161c; }
-  #ladeleiste { width: 120px; height: 5px; margin: 6px 0 0 auto; background: rgba(12, 14, 20, 0.6); border-radius: 3px; overflow: hidden; }
-  #ladebalken { height: 100%; width: 0; background: #3fd0ff; }
+  #munition { font: italic 900 clamp(40px, 7vw, 68px)/0.9 var(--schrift); color: #fff; text-shadow: 3px 3px 0 var(--tinte), 0 0 18px rgba(63, 208, 255, 0.5); font-variant-numeric: tabular-nums; }
+  #munition.knapp { color: var(--rot); }
+  #waffe small { display: block; font: italic 900 12px/1 var(--schrift); letter-spacing: 0.16em; color: var(--gelb); text-shadow: 2px 2px 0 var(--tinte); }
+  #ladeleiste { width: 120px; height: 5px; margin: 6px 0 0 auto; background: rgba(12, 14, 20, 0.6); overflow: hidden; }
+  #ladebalken { height: 100%; width: 0; background: var(--blau); }
+  #leiste { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); display: flex; gap: 8px; pointer-events: auto; }
+  #leiste button, #k-fps { background: rgba(12, 14, 20, 0.6); border: 1px solid rgba(255, 255, 255, 0.18); padding: 7px 12px; font-size: 13px; font-weight: 700; }
+  #hud:not(.modus-frei) #k-zeit, #hud:not(.modus-frei) #k-stufe { display: none; }
+  .modus-frei #leben, .modus-frei #karte { display: none; }
   /* Daumen-Bedienung: nur am Handy sichtbar */
   .daumen { display: none; }
   body.handy .daumen { display: block; }
-  body.handy #waffe { bottom: auto; top: max(54px, calc(env(safe-area-inset-top) + 44px)); }
+  body.handy #waffe { bottom: auto; top: max(50px, calc(env(safe-area-inset-top) + 40px)); }
+  body.handy #munition { font-size: 34px; }
+  body.handy #punkte { top: auto; bottom: max(150px, calc(env(safe-area-inset-bottom) + 130px)); right: max(110px, calc(env(safe-area-inset-right) + 96px)); font-size: 17px; }
+  body.handy #karte { width: 114px; height: 76px; }
+  body.handy #oben-links { flex-wrap: wrap; gap: 6px 10px; max-width: 46vw; }
+  body.handy #leben { left: max(10px, env(safe-area-inset-left)); bottom: auto; top: max(98px, calc(env(safe-area-inset-top) + 92px)); width: 118px; }
+  body.handy #leben small { display: none; }
+  body.handy #leben-zahl { font-size: 17px; right: -34px; top: 3px; }
+  body.handy #funk { width: 44vw; bottom: max(6px, env(safe-area-inset-bottom)); padding: 5px 10px 6px; }
+  body.handy #funk-text { font-size: 12.5px; line-height: 1.25; }
+  body.handy #auftrag-text { font-size: 12px; padding: 4px 8px; }
+  body.handy #k-fps { display: none; }
   #stick { position: absolute; width: 124px; height: 124px; margin: -62px 0 0 -62px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.35); background: rgba(12, 14, 20, 0.25); display: none; }
   #knauf { position: absolute; left: 34px; top: 34px; width: 56px; height: 56px; border-radius: 50%; background: rgba(255, 255, 255, 0.55); }
   .knopf { position: absolute; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.5); background: rgba(12, 14, 20, 0.42); color: #fff; font-weight: 800; font-size: 13px; pointer-events: auto; display: flex; align-items: center; justify-content: center; touch-action: none; }
   .knopf:active { background: rgba(255, 197, 49, 0.55); }
-  #t-feuer { width: 92px; height: 92px; right: max(26px, env(safe-area-inset-right)); bottom: max(34px, env(safe-area-inset-bottom)); border-color: #ffc531; font-size: 15px; }
+  #t-feuer { width: 92px; height: 92px; right: max(26px, env(safe-area-inset-right)); bottom: max(34px, env(safe-area-inset-bottom)); border-color: var(--gelb); font-size: 15px; }
   #t-sprung { width: 62px; height: 62px; right: max(134px, calc(env(safe-area-inset-right) + 108px)); bottom: max(24px, env(safe-area-inset-bottom)); }
   #t-laden { width: 56px; height: 56px; right: max(40px, calc(env(safe-area-inset-right) + 14px)); bottom: max(146px, calc(env(safe-area-inset-bottom) + 112px)); }
-  #t-rennen { width: 56px; height: 56px; left: max(26px, env(safe-area-inset-left)); bottom: max(190px, calc(env(safe-area-inset-bottom) + 160px)); }
+  #t-rennen { width: 56px; height: 56px; left: max(26px, env(safe-area-inset-left)); bottom: max(150px, calc(env(safe-area-inset-bottom) + 120px)); }
 </style>
 </head>
 <body>
 <canvas id="bild"></canvas>
 <div id="lade" class="voll"><h1>HELDENSTADT</h1><div id="lade-rahmen"><div id="lade-balken"></div></div><div id="lade-text">Laden …</div></div>
-<div id="start" class="voll"><h1>HELDENSTADT</h1><button id="los">Spielen</button><div style="color:#c9d0de;font-size:15px;line-height:1.6;max-width:520px">Rechner: WASD laufen · Maus umsehen · Linksklick schießen · R nachladen · Shift rennen · Leertaste springen · T Tageszeit · G Regen<br>Handy: linker Daumen laufen · rechter Daumen umsehen · Knöpfe rechts zum Schießen</div></div>
+
+<div id="menue">
+  <div id="m-kopf"><h1>HELDEN<span>STADT</span></h1><p>Die Stahllegion rückt an. Die Stadt braucht einen Funken.<span id="quer">Tipp: Handy quer halten.</span></p></div>
+  <nav class="tafel" id="m-haupt">
+    <button class="haupt" data-a="kampagne"><b>Kampagne</b><small id="i-kampagne">Die Geschichte von Funke und der Stahllegion</small></button>
+    <button data-a="wellen"><b>Wellen-Modus</b><small id="i-wellen">Halte die Stadt, so lange du kannst</small></button>
+    <button data-a="frei"><b>Freies Erkunden</b><small>Die Stadt ohne Roboter</small></button>
+    <button class="klein" data-a="einstellungen"><b>Einstellungen</b></button>
+  </nav>
+  <nav class="tafel" id="m-kampagne">
+    <h2>Kampagne</h2>
+    <button class="haupt" data-a="fortsetzen"><b id="i-fort">Fortsetzen</b><small id="i-fort-klein"></small></button>
+    <div id="m-liste"></div>
+    <button class="klein" data-a="neu"><b>Von vorn beginnen</b></button>
+    <button class="klein" data-a="zurueck"><b>Zurück</b></button>
+  </nav>
+  <nav class="tafel" id="m-einstellungen">
+    <h2>Einstellungen</h2>
+    <div class="reihe"><label>Grafik</label><div class="wahl" id="e-grafik"><button data-a="grafik" data-w="niedrig">Niedrig</button><button data-a="grafik" data-w="mittel">Mittel</button><button data-a="grafik" data-w="hoch">Hoch</button></div></div>
+    <div class="reihe"><label for="e-empf">Blick-Tempo</label><input type="range" id="e-empf" min="0.4" max="2.5" step="0.1"></div>
+    <div class="reihe"><label for="e-laut">Lautstärke</label><input type="range" id="e-laut" min="0" max="1" step="0.05"></div>
+    <p>Rechner: WASD laufen · Maus umsehen · Linksklick schießen · R nachladen · Shift rennen · Leertaste springen · Enter Funkspruch weiter · P Pause</p>
+    <p>Handy: linker Daumen laufen · rechter Daumen umsehen · Knöpfe rechts · beim Schießen hilft eine Zielhilfe</p>
+    <button class="klein" data-a="zurueck"><b>Zurück</b></button>
+  </nav>
+  <nav class="tafel" id="m-pause">
+    <h2>Pause</h2>
+    <button class="haupt" data-a="weiter"><b>Weiter</b></button>
+    <button id="b-abbrechen" data-a="abbrechen"><b>Auftrag abbrechen</b><small>Zurück in die freie Stadt</small></button>
+    <button data-a="einstellungen"><b>Einstellungen</b></button>
+    <button data-a="hauptmenue"><b>Hauptmenü</b></button>
+  </nav>
+  <nav class="tafel" id="m-ende">
+    <h2>Gefallen</h2>
+    <div class="zahlen"><div><small>Welle</small><b id="z-welle">0</b></div><div><small>Punkte</small><b id="z-punkte">0</b></div><div><small>Roboter</small><b id="z-roboter">0</b></div></div>
+    <div id="m-rekord"></div>
+    <button class="haupt" data-a="wellen"><b>Noch mal</b></button>
+    <button data-a="hauptmenue"><b>Hauptmenü</b></button>
+  </nav>
+  <nav class="tafel" id="m-sieg">
+    <h2>Die Stadt ist frei</h2>
+    <p id="i-sieg">Du hast die Kampagne durchgespielt. Jeder Auftrag lässt sich in der Kampagnen-Liste noch einmal spielen.</p>
+    <button class="haupt" data-a="kampagne"><b>Aufträge</b></button>
+    <button data-a="hauptmenue"><b>Hauptmenü</b></button>
+  </nav>
+</div>
+
 <div id="hud">
-<div id="kreuz"><i></i><i></i><i></i><i></i><b></b></div>
-<div id="waffe"><small>IMPULSBLASTER</small><div id="munition">24</div><div id="ladeleiste"><div id="ladebalken"></div></div></div>
-<div class="daumen"><div id="stick"><div id="knauf"></div></div>
-<div class="knopf" id="t-feuer" data-knopf="feuer">FEUER</div><div class="knopf" id="t-sprung" data-knopf="sprung">HOCH</div><div class="knopf" id="t-laden" data-knopf="nachladen">LADEN</div><div class="knopf" id="t-rennen" data-knopf="rennen">LAUF</div></div>
-<div id="leiste"><span id="k-fps"></span><button id="k-zeit"></button><button id="k-stufe"></button></div></div>
+  <div id="rot"></div>
+  <div id="woher"><i></i></div>
+  <div id="kreuz"><i></i><i></i><i></i><i></i><b></b></div>
+  <div id="marker"><i></i><i></i><i></i><i></i></div>
+  <div id="oben-links"><canvas id="karte"></canvas><div id="auftrag"><small>AUFTRAG</small><div id="auftrag-text"></div><div id="auftrag-weg"><i id="pfeil"></i><span id="meter"></span></div></div></div>
+  <div id="mitte-oben"><div id="welle"><span id="welle-text"></span><span id="welle-rest"></span></div><div id="boss"><div id="boss-name">KOLOSS</div><div class="balken"><div id="boss-balken"></div></div></div></div>
+  <div id="banner"><span id="banner-gross"></span><span id="banner-klein"></span></div>
+  <div id="hinweis"></div>
+  <div id="leben"><small>FUNKE</small><span id="leben-zahl">100</span><div class="balken"><div id="leben-balken"></div></div></div>
+  <div id="punkte"></div>
+  <div id="funk" data-knopf="weiter"><span id="funk-wer"></span><span id="funk-text"></span></div>
+  <div id="waffe"><small>IMPULSBLASTER</small><div id="munition">24</div><div id="ladeleiste"><div id="ladebalken"></div></div></div>
+  <div class="daumen"><div id="stick"><div id="knauf"></div></div>
+  <div class="knopf" id="t-feuer" data-knopf="feuer">FEUER</div><div class="knopf" id="t-sprung" data-knopf="sprung">HOCH</div><div class="knopf" id="t-laden" data-knopf="nachladen">LADEN</div><div class="knopf" id="t-rennen" data-knopf="rennen">LAUF</div></div>
+  <div id="leiste"><span id="k-fps"></span><button id="k-zeit" data-knopf="zeit"></button><button id="k-stufe" data-knopf="qualitaet"></button><button id="k-pause" data-knopf="pause">II</button></div>
+  <div id="gefallen">GEFALLEN</div>
+</div>
 <div id="fehler" class="voll"><h2>Das hat nicht geklappt</h2><div id="fehler-text"></div></div>
 <script type="module" src="heldenstadt.js"></script>
 </body>

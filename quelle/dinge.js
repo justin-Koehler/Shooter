@@ -1,0 +1,79 @@
+// Dinge auf der Straße (ohne Grafik): zerstörbare Ziele der Stahllegion, Aufsammler, Startplätze der Roboter.
+import { strassenPunkte } from './pfad.js';
+
+// Grundfläche (halbe Breite) und Höhe der Ziele – so groß ist auch ihr Kasten für Schüsse und Zusammenstöße.
+export const ZIELE = {
+  stoersender: { r: 0.7, h: 2.6 },
+  sendemast: { r: 1.0, h: 8.5 },
+  kapsel: { r: 1.3, h: 2.8 },
+};
+const NAH = 1.7;   // so nah muss der Held an einen Aufsammler heran
+
+export class Dinge {
+  constructor() { this.liste = []; this.kaesten = []; this.alle = new Map(); this.nr = 0; this.e = []; }
+
+  objekt(art, x, z, leben) {
+    const m = ZIELE[art] || ZIELE.stoersender;
+    const d = { id: ++this.nr, ziel: true, art, x, z, leben, max: leben, getroffen: 0 };
+    d.kasten = { x0: x - m.r, x1: x + m.r, z0: z - m.r, z1: z + m.r, y0: 0, y1: m.h, ding: d.id };
+    this.liste.push(d); this.kaesten.push(d.kasten); this.alle.set(d.id, d);
+    return d.id;
+  }
+  lebt(id) { const d = this.alle.get(id); return !!d && !d.weg && d.leben > 0; }
+  treffe(id, schaden) {
+    const d = this.alle.get(id);
+    if (!d || !d.ziel || d.weg || d.leben <= 0) return;
+    d.leben -= schaden; d.getroffen = 0.15;
+    if (d.leben <= 0) { d.leben = 0; this._weg(d); this.e.push({ typ: 'zerstoert', ding: d }); }
+  }
+
+  // dauer: nach so vielen Sekunden verschwindet der Aufsammler wieder (0 = bleibt liegen)
+  sammler(art, x, z, dauer = 0) {
+    const d = { id: ++this.nr, ziel: false, art, x, z, rest: dauer, genommen: false };
+    this.liste.push(d); this.alle.set(d.id, d);
+    return d.id;
+  }
+  gesammelt(id) { const d = this.alle.get(id); return !!d && d.genommen; }
+
+  _weg(d) {
+    d.weg = true;
+    const i = this.liste.indexOf(d); if (i >= 0) this.liste.splice(i, 1);
+    if (d.kasten) { const k = this.kaesten.indexOf(d.kasten); if (k >= 0) this.kaesten.splice(k, 1); }
+  }
+
+  leeren() {
+    for (const d of this.liste.slice()) this._weg(d);
+    this.e.length = 0;
+  }
+
+  // sp = Ort des Helden. Liefert Ereignisse: zerstoert, gesammelt, verfallen (je mit ding).
+  schritt(sp, dt = 0) {
+    const e = this.e; this.e = [];
+    for (const d of this.liste.slice()) {
+      if (d.ziel) { d.getroffen = Math.max(0, d.getroffen - dt); continue; }
+      if (Math.hypot(d.x - sp.x, d.z - sp.z) < NAH && sp.y < 3) { d.genommen = true; this._weg(d); e.push({ typ: 'gesammelt', ding: d }); continue; }
+      if (d.rest > 0) { d.rest -= dt; if (d.rest <= 0) { this._weg(d); e.push({ typ: 'verfallen', ding: d }); } }
+    }
+    return e;
+  }
+}
+
+let PUNKTE = null;
+// n Startplätze auf der Fahrbahn: min..max Meter von 'um' ([x, z]) entfernt, mindestens 12 m vom Helden.
+// Findet sich zu wenig, wird der Ring geweitet – es kommen immer n Plätze zurück.
+export function plaetze(r, n, um, min, max, held) {
+  if (n <= 0) return [];
+  if (!PUNKTE) PUNKTE = strassenPunkte(5);
+  let fern = 12, wahl = [];
+  for (let runde = 0; runde < 8; runde++) {
+    wahl = PUNKTE.filter((p) => {
+      const d = Math.hypot(p.x - um[0], p.z - um[1]);
+      return d >= min && d <= max && (!held || Math.hypot(p.x - held.x, p.z - held.z) >= fern);
+    });
+    if (wahl.length >= n) break;
+    min *= 0.7; max = max * 1.5 + 6; if (runde > 3) fern *= 0.6;
+  }
+  const aus = [];
+  for (let k = 0; k < n && wahl.length; k++) aus.push(wahl.splice(Math.floor(r() * wahl.length), 1)[0]);
+  return aus;
+}

@@ -38,6 +38,17 @@ function ersatz(art, a) {
   return o;
 }
 
+// Ersatz für die Ziele der Stahllegion, solange das Blender-Modell fehlt.
+function ersatzZiel(art) {
+  const dunkel = new THREE.MeshStandardMaterial({ color: 0x2a2d33, roughness: 0.5, metalness: 0.6 });
+  const rot = new THREE.MeshBasicMaterial({ color: 0xff3a1a }), o = new THREE.Group();
+  const teil = (geo, mat, y) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; o.add(m); return m; };
+  if (art === 'sendemast') { teil(new THREE.BoxGeometry(1.6, 0.6, 1.6), dunkel, 0.3); teil(new THREE.CylinderGeometry(0.12, 0.3, 7.6, 8), dunkel, 4.4); teil(new THREE.SphereGeometry(0.3, 10, 8), rot, 8.3); }
+  else if (art === 'kapsel') { teil(new THREE.IcosahedronGeometry(1.3, 1), dunkel, 1.4); teil(new THREE.TorusGeometry(1.32, 0.07, 6, 24), rot, 1.4).rotation.x = Math.PI / 2; }
+  else { teil(new THREE.BoxGeometry(1.2, 2.0, 1.2), dunkel, 1.0); teil(new THREE.BoxGeometry(0.9, 0.16, 0.9), rot, 2.1); teil(new THREE.CylinderGeometry(0.03, 0.03, 0.9, 6), dunkel, 2.6); }
+  return o;
+}
+
 export class Kampfbild {
   constructor(scene, modelle, M, schuss) {
     this.scene = scene; this.modelle = modelle || {}; this.M = M; this.schuss = schuss;
@@ -63,7 +74,7 @@ export class Kampfbild {
     });
     for (let k = 0; k < N; k++) this.tr.push({ rest: 0, p: new THREE.Vector3(), v: new THREE.Vector3(), d: new THREE.Vector3(), w: new THREE.Vector3(), netz: k % this.trNetze.length });
     // Aufsammler
-    this.sammler = [];             // { typ, x, y, z, o }
+    this.dinge = new Map();        // Ding-Nummer -> { o, d }
     this.zeit = 0;
   }
 
@@ -85,20 +96,25 @@ export class Kampfbild {
   leeren() {
     for (const b of this.bilder.values()) this.gruppe.remove(b.o);
     this.bilder.clear();
-    for (const s of this.sammler) this.scene.remove(s.o);
-    this.sammler.length = 0; this.saeulen.length = 0; this.marken.length = 0;
+    for (const b of this.dinge.values()) this.scene.remove(b.o);
+    this.dinge.clear(); this.saeulen.length = 0;
   }
 
-  aufsammler(typ, x, z) {
-    const mod = this.modelle[typ];
-    const o = mod ? alsObjekt(mod, (ar) => artMaterial(this.M, ar)) : new THREE.Mesh(new THREE.OctahedronGeometry(0.28), new THREE.MeshBasicMaterial({ color: typ === 'herz' ? 0x3dff8a : 0x3fd0ff }));
-    o.position.set(x, 0.9, z);
+  // Ein Ding aus dinge.js zeigen: zerstörbares Ziel oder Aufsammler.
+  zeige(d) {
+    const mod = this.modelle[d.art];
+    const o = mod ? alsObjekt(mod, (ar) => artMaterial(this.M, ar)) : d.ziel ? ersatzZiel(d.art) : new THREE.Mesh(new THREE.OctahedronGeometry(0.3), new THREE.MeshBasicMaterial({ color: d.art === 'herz' ? 0x3dff8a : 0x3fd0ff }));
+    o.position.set(d.x, d.ziel ? 0 : 0.9, d.z);
+    o.traverse((x) => { if (x.isMesh) { x.castShadow = !!d.ziel; x.userData.mat = x.material; } });
     this.scene.add(o);
-    const s = { typ, x, z, o };
-    this.sammler.push(s);
-    return s;
+    this.dinge.set(d.id, { o, d, blitz: false });
+    if (d.ziel) this.saeulen.push({ x: d.x, z: d.z, rest: 0.7, dauer: 0.7 });
   }
-  nimm(s) { this.scene.remove(s.o); this.sammler.splice(this.sammler.indexOf(s), 1); }
+  entferne(d) {
+    const b = this.dinge.get(d.id);
+    if (!b) return;
+    this.scene.remove(b.o); this.dinge.delete(d.id);
+  }
 
   explosion(x, y, z, gross) {
     const p = _v.set(x, y, z), oben = { x: 0, y: 1, z: 0 };
@@ -207,6 +223,12 @@ export class Kampfbild {
     }
     for (const im of this.trNetze) if (im.userData.neu) im.instanceMatrix.needsUpdate = true;
     // Aufsammler drehen sich und schweben
-    for (const s of this.sammler) { s.o.rotation.y += 2 * dt; s.o.position.y = 0.9 + Math.sin(this.zeit * 2.5 + s.x) * 0.12; }
+    for (const b of this.dinge.values()) {
+      const d = b.d, o = b.o;
+      if (!d.ziel) { o.rotation.y += 2 * dt; o.position.y = 0.9 + Math.sin(this.zeit * 2.5 + d.x) * 0.12; continue; }
+      const blitz = d.getroffen > 0.08;
+      if (blitz !== b.blitz) { b.blitz = blitz; o.traverse((x) => { if (x.isMesh) x.material = blitz ? WEISS : x.userData.mat; }); }
+      if (o.teil && o.teil.dreh) o.teil.dreh.rotation.y += 1.5 * dt;
+    }
   }
 }

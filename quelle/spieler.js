@@ -14,7 +14,8 @@ export class Spieler {
     this.rueckstoss = 0;
     this.ort = new THREE.Vector3();
     this.richtung = new THREE.Vector3();
-    this.gesperrt = false;   // z. B. während eines Dialogs
+    this.gesperrt = false;   // z. B. wenn der Held gefallen ist
+    this.flugErlaubt = true; this.beben = 0;
   }
 
   setzeOrt(x, z, gier) { const k = this.k; k.x = x; k.z = z; k.y = 3; k.vy = 0; this.raum.bewege(k, 0, 0, 0.5); this.augeY = k.y + this.auge; if (gier !== undefined) this.gier = gier; this.vx = this.vz = 0; }
@@ -24,7 +25,7 @@ export class Spieler {
     const { bx, by } = e.lesen();
     this.gier -= bx; this.nick -= by;
     this.nick = Math.max(-1.5, Math.min(1.5, this.nick));
-    if (e.war('flug')) { this.flug = !this.flug; k.vy = 0; }
+    if (e.war('flug') && this.flugErlaubt) { this.flug = !this.flug; k.vy = 0; }
     const sg = Math.sin(this.gier), cg = Math.cos(this.gier);
     let vor = this.gesperrt ? 0 : e.vor, seit = this.gesperrt ? 0 : e.seit;
     const l = Math.hypot(vor, seit);
@@ -57,6 +58,7 @@ export class Spieler {
     c.rotation.set(0, 0, 0);
     c.rotation.order = 'YXZ';
     c.rotation.y = this.gier; c.rotation.x = this.nick + this.rueckstoss;
+    if (this.beben > 0.002) { const b = this.beben * 0.035; c.rotation.x += (Math.random() - 0.5) * b; c.rotation.y += (Math.random() - 0.5) * b; c.rotation.z = (Math.random() - 0.5) * b; this.beben *= Math.max(0, 1 - 6 * dt); }
     const sollFov = 72 + (e.rennen && this.tempo > 6 ? 6 : 0);
     if (Math.abs(c.fov - sollFov) > 0.05) { c.fov += (sollFov - c.fov) * Math.min(1, 8 * dt); c.updateProjectionMatrix(); }
     this.ort.set(k.x, k.y, k.z);

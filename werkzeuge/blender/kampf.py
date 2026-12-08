@@ -62,7 +62,7 @@ def kasten(name, gr, ort, material, fase=0.0, dreh=(0, 0, 0), oben=(1, 1), unten
     return _obj(name, bm, material, ort, dreh)
 
 
-def prisma(name, profil, breite, material, fase=0.0, ort=(0, 0, 0), ebene='xz', skal=1.0, dreh=(0, 0, 0), versatz=(0, 0)):
+def prisma(name, profil, breite, material, fase=0.0, ort=(0, 0, 0), ebene='xz', skal=1.0, dreh=(0, 0, 0), versatz=(0, 0), richten=False):
     """Vieleck 'profil' wird quer zur Ebene auf 'breite' ausgezogen (mittig um ort).
     ebene 'xz': Profil (x, z), Breite längs y.  'yz': Profil (y, z), Breite längs x.  'xy': Profil (x, y), Breite längs z.
     'skal' (Zahl oder (a, b)) verkleinert das Profil auf der +Seite um seinen Schwerpunkt, 'versatz' schiebt es dort."""
@@ -81,8 +81,16 @@ def prisma(name, profil, breite, material, fase=0.0, ort=(0, 0, 0), ebene='xz', 
     for i in range(n):
         k = (i + 1) % n
         bm.faces.new((u[i], u[k], o[k], o[i]))
+    if richten:
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     _fase(bm, fase)
     return _obj(name, bm, material, ort, dreh)
+
+
+def profilteil(*a, **k):
+    """Wie prisma, richtet aber die Flächen vor dem Fasen aus. (prisma fast eine der beiden Deckflächen nach außen statt nach
+    innen – am Fuß ragt das 1–2 cm unter den Boden. Der Läufer bleibt, wie er ist; alle neueren Modelle nehmen profilteil.)"""
+    return prisma(*a, richten=True, **k)
 
 
 def _richte(o, p1, p2):
@@ -102,9 +110,10 @@ def stab(name, p1, p2, r, material, ecken=12, r2=None, fase=0.0):
     return _richte(_obj(name, bm, material), p1, p2)
 
 
-def drehteil(name, profil, material, ort=(0, 0, 0), ecken=12, achse='z', zu=False, phase=0.0):
+def drehteil(name, profil, material, ort=(0, 0, 0), ecken=12, achse='z', zu=False, phase=0.0, ohne=()):
     """Drehkörper: Profil aus (Radius, Höhe) um die Achse gedreht. zu=True schließt das Profil zum Ring.
-    Offene Enden mit Radius > 0 werden mit einer Fläche geschlossen. achse: 'x', 'y', 'z' oder ein Richtungsvektor."""
+    Offene Enden mit Radius > 0 werden mit einer Fläche geschlossen. achse: 'x', 'y', 'z' oder ein Richtungsvektor.
+    'ohne': Felder (Band, Segment), die offen bleiben (Luke)."""
     bm = bmesh.new()
     ringe = []
     for r, h in profil:
@@ -113,9 +122,10 @@ def drehteil(name, profil, material, ort=(0, 0, 0), ecken=12, achse='z', zu=Fals
         else:
             ringe.append([bm.verts.new((r * math.cos(phase + 2 * math.pi * i / ecken), r * math.sin(phase + 2 * math.pi * i / ecken), h)) for i in range(ecken)])
     paare = list(zip(ringe[:-1], ringe[1:])) + ([(ringe[-1], ringe[0])] if zu else [])
-    for a, b in paare:
+    for band, (a, b) in enumerate(paare):
         for i in range(ecken):
             k = (i + 1) % ecken
+            if (band, i) in ohne: continue
             if len(a) == 1 and len(b) == 1: continue
             if len(a) == 1: bm.faces.new((a[0], b[k], b[i]))
             elif len(b) == 1: bm.faces.new((a[i], a[k], b[0]))
@@ -171,6 +181,67 @@ def drehe(objekte, um, winkel):
     for o in objekte:
         o.matrix_basis = m @ o.matrix_basis
     return objekte
+
+
+def schiebe(objekte, v):
+    """Verschiebt fertige Teile gemeinsam."""
+    for o in objekte:
+        o.matrix_basis = Matrix.Translation(v) @ o.matrix_basis
+    return objekte
+
+
+def um_z(objekte, grad):
+    """Dreht fertige Teile um die Hochachse durch den Ursprung."""
+    return drehe(objekte, (0, 0, 0), (0, 0, RAD(grad)))
+
+
+def schale(name, profil, material, w0, w1, teile=1, dicke=0.03):
+    """Gewölbte Platte auf einem Drehkörper um z: Profilstück aus (Radius, Höhe), Winkel w0..w1 (Grad) in 'teile' Feldern,
+    um 'dicke' von der Fläche abgehoben, ringsum geschlossen (Vorder-, Rückseite und Rand)."""
+    n = len(profil)
+    nor = []
+    for j in range(n):
+        a, b = profil[max(j - 1, 0)], profil[min(j + 1, n - 1)]
+        d = Vector((b[0] - a[0], b[1] - a[1])).normalized()
+        nor.append((d.y, -d.x))                    # zeigt nach außen, wenn das Profil von unten nach oben läuft
+    bm = bmesh.new()
+    lagen = []
+    for t in (dicke, -0.01):
+        lage = []
+        for j, (r, h) in enumerate(profil):
+            rr, hh = r + nor[j][0] * t, h + nor[j][1] * t
+            lage.append([bm.verts.new((rr * math.cos(RAD(w0 + (w1 - w0) * i / teile)), rr * math.sin(RAD(w0 + (w1 - w0) * i / teile)), hh)) for i in range(teile + 1)])
+        lagen.append(lage)
+    A, I = lagen
+    for j in range(n - 1):
+        for i in range(teile):
+            bm.faces.new((A[j][i], A[j][i + 1], A[j + 1][i + 1], A[j + 1][i]))
+            bm.faces.new((I[j][i + 1], I[j][i], I[j + 1][i], I[j + 1][i + 1]))
+        bm.faces.new((A[j][0], A[j + 1][0], I[j + 1][0], I[j][0]))
+        bm.faces.new((A[j + 1][teile], A[j][teile], I[j][teile], I[j + 1][teile]))
+    for i in range(teile):
+        bm.faces.new((A[0][i + 1], A[0][i], I[0][i], I[0][i + 1]))
+        bm.faces.new((A[n - 1][i], A[n - 1][i + 1], I[n - 1][i + 1], I[n - 1][i]))
+    return _obj(name, bm, material)
+
+
+def roh(name, punkte, flaechen, material, zu=None):
+    """Netz aus Punkten und Flächen (Punktnummern) ohne Ausrichten. Mit 'zu' zeigen alle Flächen zu diesem Punkt hin
+    (Innenwände, die man durch eine Öffnung sieht)."""
+    bm = bmesh.new()
+    v = [bm.verts.new(q) for q in punkte]
+    for f in flaechen:
+        fl = bm.faces.new([v[i] for i in f])
+        if zu is not None:
+            fl.normal_update()
+            if fl.normal.dot(Vector(zu) - fl.calc_center_median()) < 0:
+                fl.normal_flip()
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(o)
+    me.materials.append(material)
+    return o
 
 
 def kanten(o, winkel=35):
@@ -264,6 +335,7 @@ def masse(o):
 
 def farben():
     global P1, P2, P3, PR, ME, MD, CH, GU, AUGE, SCHUB, KERN, KERN2, ROT, BLAU, GRUEN, ZBLAU, WAFFE
+    global P0, GIFT, ORANGE, AUGE2, KERN3, SENDER, WARN, KAPSEL, KAPSEL2, HEIL, ZELLE, RUSS, BETON, WEISS
     P1 = mat('panzer', '2a2d33')      # dunkle Panzerung
     P2 = mat('panzer', '3a3f47')      # hellere Platten
     P3 = mat('panzer', '4b515b')      # Kanten, Deckplatten
@@ -281,6 +353,21 @@ def farben():
     GRUEN = mat('lichtgruen', '40ff70')
     ZBLAU = mat('lichtblau', '40c0ff')
     WAFFE = mat('lichtwaffe', '40d0ff')
+    # Stahllegion (Brecher, Koloss) und Missionsobjekte
+    P0 = mat('panzer', '1f2227')      # sehr dunkles Gunmetal
+    GIFT = mat('panzer', 'b6d21c')    # giftiges Gelbgrün
+    ORANGE = mat('panzer', 'e2701a')  # Warn-Orange
+    AUGE2 = mat('lichtauge', 'ff2a1a')
+    KERN3 = mat('lichtkern', 'ff7a1a')
+    SENDER = mat('lichtsender', 'ff7a1a')
+    WARN = mat('lichtsender', 'ff2a1a')
+    KAPSEL = mat('lichtkapsel', 'ff7a1a')
+    KAPSEL2 = mat('lichtkapsel', 'a8440e')   # schwächerer Schein an den Kammerwänden
+    HEIL = mat('lichtheil', '3dff8a')
+    ZELLE = mat('lichtzelle', '3fd0ff')
+    RUSS = mat('matt', '2b1e17')      # Brandspuren
+    BETON = mat('matt', '77777a')
+    WEISS = mat('matt', 'e4e8e2')
 
 
 # ------------------------------------------------------------------------------------------------ Späher-Drohne
@@ -467,10 +554,547 @@ def laeufer():
     return baue('laeufer', T, G, glieder('laeufer'), {'muendung': ((0.01, yr, 0.68), 'unterarm_r')})
 
 
+# ------------------------------------------------------------------------------------------------ Brecher
+
+def brecher():
+    """Schwerer Nahkämpfer, 2,5 m: Fassbrust, eingelassener Kopf mit Sehschlitz, Rammfäuste, Rückenaggregat mit Abluftrohren."""
+    T = defaultdict(list)
+    HY = 0.30
+    G = gelenke({'rumpf': (0, 0, 1.12), 'bein_l': (0, HY, 1.00), 'schenkel_l': (0, HY, 0.52), 'kopf': (0.08, 0, 2.12),
+                 'arm_l': (0, 0.74, 1.90), 'unterarm_l': (0, 0.80, 1.36)})
+    # --- Becken
+    B = T['brecher']
+    B.append(profilteil('becken', [(-0.10, 0.84), (0.10, 0.84), (0.15, 0.96), (0.15, 1.08), (0.11, 1.16), (-0.11, 1.16), (-0.15, 1.08), (-0.15, 0.96)], 0.42, P1, 0.03, ebene='yz'))
+    B.append(stab('achse', (0, -0.26, 1.00), (0, 0.26, 1.00), 0.10, ME, 8))
+    B.append(kasten('schurz', (0.07, 0.24, 0.34), (0.235, 0, 0.97), ORANGE, 0.02, dreh=(0, RAD(8), 0), unten=(1, 0.5)))
+    B.append(kasten('heck', (0.07, 0.26, 0.26), (-0.235, 0, 1.0), P2, 0.02, unten=(1, 0.6)))
+    B.append(weich(ball('taille', 0.15, (0, 0, 1.12), ME, 2)))
+    # --- Bein links
+    L = defaultdict(list)
+    y = HY + 0.01
+    L['bein_l'] += [
+        stab('huefte', (0, 0.16, 1.00), (0, 0.47, 1.00), 0.165, P2, 10, fase=0.025),
+        kasten('schenkel', (0.30, 0.27, 0.42), (0.0, y, 0.76), P1, 0.035, unten=(0.8, 0.88)),
+        kasten('platte', (0.07, 0.22, 0.32), (0.155, y, 0.78), P2, 0.02, unten=(1, 0.75), dreh=(0, RAD(-4), 0)),
+        kasten('streif', (0.15, 0.022, 0.20), (0, 0.452, 0.77), ORANGE, 0.006),
+        stab('knie', (0, 0.17, 0.52), (0, 0.45, 0.52), 0.115, ME, 10, fase=0.015),
+    ]
+    schien = [(0.15, 0.49), (0.19, 0.39), (0.13, 0.17), (-0.11, 0.17), (-0.18, 0.37), (-0.13, 0.49)]
+    (mx, mz), w, l = auf_schraege(schien[1], schien[2], 0.03, 0.012)
+    L['schenkel_l'] += [
+        profilteil('schiene', schien, 0.25, P1, 0.03, ort=(0, y, 0)),
+        profilteil('knieschutz', [(0.14, 0.41), (0.235, 0.48), (0.225, 0.68), (0.155, 0.60)], 0.22, P2, 0.02, ort=(0, y, 0)),
+        kasten('streif', (0.03, 0.12, 0.17), (mx, y, mz), ORANGE, 0.008, dreh=(0, w, 0)),
+        stab('kolben', (-0.15, y, 0.45), (-0.115, y, 0.19), 0.03, CH, 6),
+        stab('knoechel', (0, 0.18, 0.135), (0, 0.44, 0.135), 0.085, ME, 8),
+        profilteil('fuss', [(-0.20, 0.0), (0.30, 0.0), (0.34, 0.045), (0.20, 0.16), (-0.10, 0.16), (-0.225, 0.075)], 0.31, P2, 0.022, ort=(0, y, 0)),
+        profilteil('zehe', [(0.24, 0.0), (0.42, 0.0), (0.44, 0.04), (0.30, 0.125)], 0.115, P1, 0.015, ort=(0, y - 0.075, 0)),
+        profilteil('zehe', [(0.24, 0.0), (0.42, 0.0), (0.44, 0.04), (0.30, 0.125)], 0.115, P1, 0.015, ort=(0, y + 0.075, 0)),
+        profilteil('ferse', [(-0.16, 0.0), (-0.27, 0.0), (-0.29, 0.05), (-0.19, 0.20), (-0.12, 0.20)], 0.16, P1, 0.015, ort=(0, y, 0)),
+    ]
+    # --- Arm links: Schulterpanzer aus zwei Lagen, Oberarm
+    schulter = [kasten('schulter', (0.66, 0.50, 0.40), (0, 0.86, 2.04), P2, 0.05, oben=(0.62, 0.5)),
+                kasten('schulterstreif', (0.36, 0.20, 0.03), (0, 0.86, 2.25), ORANGE, 0.01),
+                kasten('lamelle', (0.54, 0.09, 0.34), (0, 1.12, 1.80), P1, 0.025, unten=(0.8, 1), dreh=(RAD(8), 0, 0)),
+                kasten('niete', (0.70, 0.10, 0.07), (0, 0.70, 1.90), P3, 0.02)]
+    drehe(schulter, (0, 0.74, 1.95), (RAD(-16), 0, 0))
+    L['arm_l'] += schulter + [
+        stab('schulterkugel', (0, 0.60, 1.90), (0, 0.90, 1.90), 0.17, ME, 10, fase=0.02),
+        kasten('oberarm', (0.25, 0.24, 0.44), (0, 0.79, 1.62), P1, 0.035, unten=0.88),
+        stab('ellbogen', (0, 0.655, 1.36), (0, 0.945, 1.36), 0.12, ME, 10, fase=0.015),
+    ]
+    # --- Unterarm links: Stulpe, Faust mit Rammsohle, Schild außen
+    ya = 0.80
+    U = L['unterarm_l']
+    U += [
+        kasten('unterarm', (0.31, 0.30, 0.42), (0.01, ya, 1.10), P1, 0.035, oben=0.72),
+        kasten('stulpe', (0.38, 0.37, 0.11), (0.02, ya, 0.905), P2, 0.025),
+        kasten('faust', (0.40, 0.38, 0.30), (0.03, ya, 0.70), P2, 0.05, unten=0.94),
+        kasten('rammsohle', (0.46, 0.43, 0.09), (0.04, ya, 0.515), ME, 0.025, unten=0.9),
+        kasten('daumen', (0.15, 0.07, 0.17), (0.12, ya - 0.215, 0.69), P1, 0.02, unten=0.8),
+        stab('kolben', (-0.175, ya, 1.27), (-0.175, ya, 0.93), 0.032, CH, 6),
+        profilteil('schild', [(-0.19, 1.31), (0.21, 1.31), (0.27, 0.98), (0.22, 0.60), (-0.15, 0.60), (-0.21, 0.98)], 0.07, P2, 0.02, ort=(0, ya + 0.195, 0)),
+        kasten('winkel', (0.25, 0.022, 0.06), (0.135, ya + 0.235, 1.04), ORANGE, 0.006, dreh=(0, RAD(-28), 0)),
+        kasten('winkel', (0.25, 0.022, 0.06), (-0.075, ya + 0.235, 1.04), ORANGE, 0.006, dreh=(0, RAD(28), 0)),
+    ]
+    for i in range(4):
+        U.append(kasten('finger', (0.12, 0.082, 0.21), (0.215, ya - 0.138 + i * 0.092, 0.665), P1, 0.02, unten=(0.7, 0.9)))
+    for i in range(3):
+        U.append(kasten('zahn', (0.11, 0.10, 0.075), (0.04, ya - 0.14 + i * 0.14, 0.435), ORANGE, unten=(0.45, 0.45)))
+    beidseits(T, L)
+    # --- Rumpf
+    R = T['rumpf']
+    R.append(drehteil('bauch', [(0, 1.12), (0.18, 1.13), (0.18, 1.19), (0.15, 1.20), (0.15, 1.23), (0.20, 1.24), (0.20, 1.31), (0, 1.32)], ME, ecken=10))
+    R.append(profilteil('brust', [(-0.26, 1.28), (0.26, 1.28), (0.56, 1.74), (0.56, 2.00), (0.40, 2.14), (-0.40, 2.14), (-0.56, 2.00), (-0.56, 1.74)], 0.56, P1, 0.04, ort=(-0.02, 0, 0), ebene='yz'))
+    R.append(profilteil('brustplatte', [(-0.20, 1.36), (0.20, 1.36), (0.48, 1.76), (0.46, 2.04), (-0.46, 2.04), (-0.48, 1.76)], 0.20, P2, 0.025, ort=(0.34, 0, 0), ebene='yz', skal=0.62))
+    for i in range(4):
+        R.append(kasten('schlitz', (0.03, 0.04, 0.24), (0.438, -0.105 + i * 0.07, 1.74), MD))
+    R.append(kasten('riegel', (0.03, 0.40, 0.045), (0.44, 0, 1.895), P3, 0.008))
+    R.append(stab('schulterachse', (0, -0.62, 1.90), (0, 0.62, 1.90), 0.11, ME, 8))
+    R += paar(kasten('kragen', (0.36, 0.12, 0.22), (-0.03, 0.27, 2.20), P2, 0.03, oben=(0.75, 0.6)))
+    R.append(kasten('nacken', (0.13, 0.60, 0.25), (-0.215, 0, 2.21), P2, 0.03, oben=(0.7, 0.85)))
+    R.append(stab('hals', (0.08, 0, 2.10), (0.08, 0, 2.17), 0.085, ME, 8))
+    R += paar(kasten('rippe', (0.26, 0.03, 0.10), (0.02, 0.44, 1.55), ORANGE, 0.008, dreh=(RAD(-33), 0, 0)))
+    # Rückenaggregat mit Abluft
+    R.append(kasten('aggregat', (0.30, 0.66, 0.64), (-0.43, 0, 1.80), P2, 0.04, oben=(0.9, 0.85), unten=(0.7, 0.7)))
+    for i in range(4):
+        R.append(kasten('kuehlrippe', (0.045, 0.42, 0.035), (-0.585, 0, 1.63 + i * 0.075), MD))
+    R.append(kasten('aggregatstreif', (0.03, 0.30, 0.05), (-0.582, 0, 1.97), ORANGE, 0.008))
+    for s in (1, -1):
+        a, b = Vector((-0.46, 0.21 * s, 2.02)), Vector((-0.60, 0.25 * s, 2.44))
+        r = (b - a).normalized()
+        R.append(stab('abluft', a, b, 0.075, MD, 8))
+        R.append(ring('abluftkragen', b - r * 0.10, b + r * 0.03, 0.098, 0.062, P1, 8, fase=0.012))
+        R.append(drehteil('glut', [(0, 0), (0.062, 0), (0, 0.004)], SCHUB, b + r * 0.006, 8, tuple(r)))
+    # --- Kopf: flacher Keil, tief zwischen den Kragenplatten, Sehschlitz
+    K = T['kopf']
+    kopf = [(-0.11, 2.15), (-0.11, 2.28), (0.0, 2.335), (0.15, 2.295), (0.215, 2.205), (0.19, 2.15)]
+    K.append(profilteil('kopf', kopf, 0.25, P1, 0.022))
+    (mx, mz), w, l = auf_schraege(kopf[3], kopf[4], 0.02, 0.007)
+    K.append(kasten('visier', (0.02, 0.21, 0.034), (mx, 0, mz), AUGE2, 0.004, dreh=(0, w, 0)))
+    K.append(kasten('braue', (0.13, 0.27, 0.035), (0.105, 0, 2.325), P2, 0.01, dreh=(0, RAD(15), 0), oben=(0.8, 0.85)))
+    K.append(kasten('kinn', (0.08, 0.21, 0.07), (0.18, 0, 2.165), P2, 0.012))
+    K.append(stab('ohren', (-0.02, -0.14, 2.22), (-0.02, 0.14, 2.22), 0.045, ME, 8, fase=0.008))
+    return baue('brecher', T, G, glieder('brecher'))
+
+
+# ------------------------------------------------------------------------------------------------ Koloss
+
+def koloss():
+    """Endgegner, 5,5 m: Reaktorkern in der Brust (Schwachstelle), Raketenkästen auf den Schultern, rechts Kanone, links Klaue."""
+    T = defaultdict(list)
+    HY = 0.64
+    G = gelenke({'rumpf': (0, 0, 2.55), 'bein_l': (0, HY, 2.30), 'schenkel_l': (0, HY, 1.20), 'kopf': (0.16, 0, 4.66),
+                 'arm_l': (0, 1.42, 4.15), 'unterarm_l': (0, 1.58, 3.00), 'rakete_l': (0.05, 0.86, 4.90)})
+    G['kern'] = (0.90, 0, 3.74)
+    # --- Becken
+    B = T['koloss']
+    B.append(profilteil('becken', [(-0.22, 1.92), (0.22, 1.92), (0.32, 2.18), (0.32, 2.46), (0.24, 2.62), (-0.24, 2.62), (-0.32, 2.46), (-0.32, 2.18)], 0.92, P1, 0.06, ebene='yz'))
+    B.append(stab('achse', (0, -0.56, 2.30), (0, 0.56, 2.30), 0.22, ME, 10))
+    B.append(kasten('schurz', (0.14, 0.52, 0.78), (0.51, 0, 2.20), P2, 0.04, dreh=(0, RAD(8), 0), unten=(1, 0.5)))
+    B.append(kasten('schurzstreif', (0.04, 0.16, 0.56), (0.585, 0, 2.21), GIFT, 0.012, dreh=(0, RAD(8), 0), unten=(1, 0.5)))
+    B.append(kasten('heck', (0.14, 0.56, 0.60), (-0.51, 0, 2.26), P2, 0.04, unten=(1, 0.6)))
+    B.append(weich(ball('taille', 0.31, (0, 0, 2.55), ME, 2)))
+    # --- Bein links
+    L = defaultdict(list)
+    y = HY + 0.02
+    L['bein_l'] += [
+        stab('huefte', (0, 0.34, 2.30), (0, 1.02, 2.30), 0.35, P2, 12, fase=0.05),
+        kasten('schenkel', (0.64, 0.58, 0.96), (0.0, y, 1.76), P1, 0.07, unten=(0.8, 0.88)),
+        kasten('platte', (0.15, 0.48, 0.72), (0.335, y, 1.80), P2, 0.04, unten=(1, 0.75), dreh=(0, RAD(-4), 0)),
+        kasten('seitenplatte', (0.44, 0.07, 0.62), (0, y + 0.30, 1.76), P2, 0.03, unten=(0.7, 1)),
+        kasten('streif', (0.16, 0.03, 0.44), (0, y + 0.345, 1.78), GIFT, 0.01, unten=(0.6, 1)),
+        stab('knie', (0, 0.36, 1.20), (0, 0.96, 1.20), 0.25, ME, 12, fase=0.03),
+    ]
+    schien = [(0.32, 1.13), (0.40, 0.90), (0.28, 0.38), (-0.24, 0.38), (-0.38, 0.84), (-0.28, 1.13)]
+    (mx, mz), w, l = auf_schraege(schien[1], schien[2], 0.06, 0.02)
+    zehe = [(0.50, 0.0), (0.92, 0.0), (0.96, 0.08), (0.64, 0.28)]
+    L['schenkel_l'] += [
+        profilteil('schiene', schien, 0.54, P1, 0.06, ort=(0, y, 0)),
+        profilteil('knieschutz', [(0.30, 0.94), (0.51, 1.10), (0.48, 1.58), (0.34, 1.38)], 0.46, P2, 0.04, ort=(0, y, 0)),
+        kasten('kniestreif', (0.04, 0.16, 0.26), (0.515, y, 1.34), GIFT, 0.012, dreh=(0, RAD(-4), 0)),
+        kasten('streif', (0.06, 0.26, 0.36), (mx, y, mz), GIFT, 0.016, dreh=(0, w, 0)),
+        kasten('wade', (0.12, 0.40, 0.44), (-0.30, y, 0.86), P2, 0.035, dreh=(0, RAD(-15), 0), unten=(1, 0.7)),
+        stab('kolben', (-0.27, y - 0.14, 0.66), (-0.22, y - 0.14, 0.36), 0.05, CH, 6),
+        stab('kolben', (-0.27, y + 0.14, 0.66), (-0.22, y + 0.14, 0.36), 0.05, CH, 6),
+        stab('knoechel', (0, 0.38, 0.30), (0, 0.94, 0.30), 0.18, ME, 10),
+        profilteil('fuss', [(-0.42, 0.0), (0.62, 0.0), (0.70, 0.09), (0.42, 0.36), (-0.22, 0.36), (-0.47, 0.16)], 0.68, P2, 0.045, ort=(0, y, 0)),
+        profilteil('zehe', zehe, 0.26, P1, 0.03, ort=(0, y - 0.17, 0)),
+        profilteil('zehe', zehe, 0.26, P1, 0.03, ort=(0, y + 0.17, 0)),
+        kasten('zehenplatte', (0.20, 0.50, 0.04), (0.50, y, 0.305), GIFT, 0.012, dreh=(0, RAD(42), 0)),
+        profilteil('ferse', [(-0.34, 0.0), (-0.60, 0.0), (-0.64, 0.10), (-0.42, 0.46), (-0.26, 0.46)], 0.34, P1, 0.03, ort=(0, y, 0)),
+    ]
+    # --- Arm links: Schulterpanzer mit Finne, Oberarm
+    ys = 1.66
+    schulter = [kasten('schulter', (1.34, 0.96, 0.78), (0, ys, 4.42), P2, 0.09, oben=(0.6, 0.5)),
+                kasten('schulterstreif', (0.70, 0.34, 0.05), (0, ys, 4.825), GIFT, 0.016),
+                kasten('lamelle', (1.10, 0.16, 0.66), (0, ys + 0.50, 3.96), P1, 0.05, unten=(0.8, 1), dreh=(RAD(8), 0, 0)),
+                kasten('riegel', (1.42, 0.18, 0.14), (0, ys - 0.34, 4.14), P3, 0.04),
+                profilteil('finne', [(-0.46, 4.74), (0.28, 4.74), (0.06, 5.02), (-0.40, 5.14)], 0.09, P1, 0.02, ort=(0, ys + 0.10, 0)),
+                profilteil('finnenspitze', [(-0.19, 4.975), (0.085, 4.99), (-0.405, 5.16), (-0.44, 5.06)], 0.11, GIFT, 0.015, ort=(0, ys + 0.10, 0))]
+    drehe(schulter, (0, 1.42, 4.25), (RAD(-16), 0, 0))
+    yo = 1.52
+    L['arm_l'] += schulter + [
+        stab('schulterkugel', (0, 1.14, 4.15), (0, 1.80, 4.15), 0.36, ME, 12, fase=0.04),
+        kasten('oberarm', (0.50, 0.48, 0.92), (0, yo, 3.58), P1, 0.06, unten=0.88),
+        kasten('armstreif', (0.04, 0.20, 0.50), (0.262, yo, 3.60), GIFT, 0.012),
+        stab('ellbogen', (0, 1.29, 3.00), (0, 1.87, 3.00), 0.26, ME, 12, fase=0.03),
+    ]
+    beidseits(T, L)
+    # --- Unterarm links: Greifklaue mit drei Haken
+    ya = 1.58
+    U = T['unterarm_l']
+    U += [
+        kasten('unterarm', (0.58, 0.56, 0.86), (0.02, ya, 2.50), P1, 0.06, oben=0.75),
+        kasten('schiene', (0.44, 0.08, 0.60), (0.02, ya + 0.29, 2.46), P2, 0.03),
+        kasten('schienenstreif', (0.14, 0.03, 0.46), (0.02, ya + 0.34, 2.46), GIFT, 0.01),
+        stab('kolben', (-0.33, ya, 2.84), (-0.33, ya, 2.22), 0.06, CH, 6),
+        stab('handgelenk', (0.02, ya, 2.10), (0.02, ya, 1.94), 0.22, ME, 10),
+        drehteil('nabe', [(0, 2.0), (0.30, 2.0), (0.36, 1.94), (0.36, 1.82), (0.26, 1.72), (0, 1.72)], P2, (0.02, ya, 0), 9, phase=RAD(10)),
+    ]
+    haken = [(0.20, 1.92), (0.44, 1.84), (0.56, 1.48), (0.40, 0.98), (0.30, 0.94), (0.36, 1.42), (0.24, 1.66)]
+    for i in range(3):
+        h = [profilteil('haken', haken, 0.17, P1, 0.03, ort=(0.02, ya, 0)),
+             profilteil('hakenspitze', [(0.415, 1.20), (0.50, 1.24), (0.40, 0.96), (0.29, 0.92)], 0.19, GIFT, 0.02, ort=(0.02, ya, 0)),
+             stab('hakenbolzen', (0.02 + 0.36, ya - 0.12, 1.84), (0.02 + 0.36, ya + 0.12, 1.84), 0.07, ME, 6)]
+        U += drehe(h, (0.02, ya, 0), (0, 0, RAD(120 * i)))
+    # --- Unterarm rechts: Kanone
+    yr = -ya
+    T['unterarm_r'] += [
+        kasten('gehaeuse', (0.68, 0.62, 0.84), (0.02, yr, 2.52), P2, 0.07, oben=0.8),
+        kasten('streif', (0.04, 0.30, 0.50), (0.365, yr, 2.52), GIFT, 0.012),
+        kasten('schiene', (0.50, 0.08, 0.62), (0.02, yr - 0.32, 2.50), P1, 0.03),
+        stab('zelle', (-0.40, yr - 0.13, 2.26), (-0.40, yr - 0.13, 2.82), 0.10, CH, 8, fase=0.02),
+        stab('zelle', (-0.40, yr + 0.13, 2.26), (-0.40, yr + 0.13, 2.82), 0.10, CH, 8, fase=0.02),
+        stab('lauf', (0.02, yr, 2.12), (0.02, yr, 1.50), 0.19, MD, 10),
+        ring('huelse', (0.02, yr, 2.12), (0.02, yr, 1.96), 0.29, 0.17, ME, 10, fase=0.03),
+        ring('kuehlring', (0.02, yr, 1.90), (0.02, yr, 1.84), 0.25, 0.17, P1, 10),
+        ring('kuehlring', (0.02, yr, 1.78), (0.02, yr, 1.72), 0.25, 0.17, P1, 10),
+        ring('muendung', (0.02, yr, 1.64), (0.02, yr, 1.36), 0.29, 0.14, P1, 10, fase=0.04),
+        ring('muendungsring', (0.02, yr, 1.50), (0.02, yr, 1.44), 0.305, 0.27, GIFT, 10),
+    ]
+    # --- Rumpf
+    R = T['rumpf']
+    R.append(drehteil('bauch', [(0, 2.55), (0.37, 2.57), (0.37, 2.70), (0.31, 2.72), (0.31, 2.78), (0.42, 2.80), (0.42, 2.94), (0, 2.96)], ME, ecken=12))
+    R.append(profilteil('brust', [(-0.50, 2.88), (0.50, 2.88), (1.05, 3.74), (1.05, 4.30), (0.76, 4.58), (-0.76, 4.58), (-1.05, 4.30), (-1.05, 3.74)], 1.15, P1, 0.08, ort=(-0.05, 0, 0), ebene='yz'))
+    R.append(profilteil('brustplatte', [(-0.40, 3.02), (0.40, 3.02), (0.94, 3.76), (0.90, 4.42), (-0.90, 4.42), (-0.94, 3.76)], 0.38, P2, 0.05, ort=(0.71, 0, 0), ebene='yz', skal=0.64))
+    R.append(drehteil('kernfassung', [(0.42, -0.06), (0.60, -0.06), (0.60, 0.05), (0.50, 0.12), (0.42, 0.12)], ME, (0.90, 0, 3.74), 8, 'x', zu=True, phase=RAD(22.5)))
+    for i in range(4):
+        w = RAD(45 + 90 * i)
+        R.append(kasten('kernriegel', (0.10, 0.16, 0.16), (0.96, math.cos(w) * 0.60, 3.74 + math.sin(w) * 0.60), GIFT, 0.02, dreh=(w, 0, 0)))
+    R.append(stab('schulterachse', (0, -1.18, 4.15), (0, 1.18, 4.15), 0.24, ME, 10))
+    R += paar(kasten('kragen', (0.62, 0.22, 0.30), (-0.12, 0.44, 4.60), P2, 0.05, oben=(0.75, 0.6)))
+    R.append(kasten('nacken', (0.26, 1.06, 0.46), (-0.52, 0, 4.72), P2, 0.05, oben=(0.7, 0.8)))
+    R.append(stab('hals', (0.16, 0, 4.56), (0.16, 0, 4.72), 0.17, ME, 10))
+    R += paar(kasten('rippe', (0.56, 0.05, 0.20), (0.05, 0.80, 3.34), GIFT, 0.016, dreh=(RAD(-32.5), 0, 0)))
+    R += paar(kasten('sockel', (0.34, 0.36, 0.36), (0.05, 0.86, 4.72), ME, 0.04, oben=(0.8, 0.7)))
+    R += paar(stab('zapfen', (0.05, 0.62, 4.90), (0.05, 1.10, 4.90), 0.10, MD, 8))
+    # Rücken: Reaktorgehäuse, Kühlrippen, Abluft, Klingen
+    R.append(kasten('aggregat', (0.62, 1.36, 1.34), (-0.90, 0, 3.82), P2, 0.08, oben=(0.9, 0.85), unten=(0.7, 0.7)))
+    for i in range(5):
+        R.append(kasten('kuehlrippe', (0.09, 0.84, 0.07), (-1.215, 0, 3.42 + i * 0.15), MD))
+    R.append(kasten('aggregatstreif', (0.05, 0.60, 0.10), (-1.21, 0, 4.24), GIFT, 0.012))
+    for s in (1, -1):
+        a, b = Vector((-0.96, 0.40 * s, 4.30)), Vector((-1.30, 0.50 * s, 5.02))
+        r = (b - a).normalized()
+        R.append(stab('abluft', a, b, 0.15, MD, 8))
+        R.append(ring('abluftkragen', b - r * 0.22, b + r * 0.06, 0.20, 0.125, P1, 8, fase=0.025))
+        R.append(drehteil('glut', [(0, 0), (0.125, 0), (0, 0.006)], SCHUB, b + r * 0.012, 8, tuple(r)))
+    klinge = [profilteil('klinge', [(-1.00, 3.30), (-1.16, 3.24), (-1.62, 2.74), (-1.56, 2.62), (-1.04, 3.02)], 0.07, P1, 0.016, ort=(0, 0.50, 0)),
+              profilteil('klingenspitze', [(-1.36, 2.86), (-1.63, 2.73), (-1.56, 2.60), (-1.31, 2.80)], 0.085, GIFT, 0.012, ort=(0, 0.50, 0))]
+    drehe(klinge, (-1.0, 0.50, 3.2), (RAD(14), 0, 0))
+    R += paar(klinge)
+    # --- Kern: großer, leuchtender Reaktor – eigenes Teil, damit das Spiel ihn pulsieren lassen und treffen kann
+    T['kern'].append(drehteil('kern', [(0, -0.02), (0.43, -0.02), (0.43, 0.04), (0.36, 0.13), (0.20, 0.20), (0, 0.22)], KERN3, (0.90, 0, 3.74), 8, 'x', phase=RAD(22.5)))
+    # --- Raketenwerfer
+    for s, n in ((1, 'rakete_l'), (-1, 'rakete_r')):
+        yk = 0.86 * s
+        W = T[n]
+        W.append(kasten('kasten', (1.06, 0.60, 0.48), (0.05, yk, 5.20), P2, 0.05))
+        W.append(kasten('deckel', (0.80, 0.50, 0.06), (0.0, yk, 5.47), P1, 0.02, oben=(0.9, 0.8)))
+        W.append(kasten('blende', (0.06, 0.52, 0.40), (0.595, yk, 5.20), P0, 0.012))
+        W.append(kasten('seitenstreif', (0.46, 0.03, 0.10), (0.16, yk + 0.305 * s, 5.20), GIFT, 0.01))
+        W.append(kasten('heckgitter', (0.05, 0.44, 0.30), (-0.495, yk, 5.20), MD, 0.012))
+        W.append(kasten('gabel', (0.30, 0.44, 0.12), (0.05, yk, 4.93), ME, 0.03))
+        for i in range(3):
+            for k in range(2):
+                p = Vector((0.625, yk + (i - 1) * 0.165, 5.11 + k * 0.18))
+                W.append(ring('rohr', p - Vector((0.02, 0, 0)), p + Vector((0.025, 0, 0)), 0.068, 0.046, MD, 6))
+                W.append(drehteil('rakete', [(0.046, -0.02), (0.046, 0.0), (0, 0.045)], ORANGE, p, 6, 'x'))
+    baum = glieder('koloss')
+    baum.update({'kern': 'rumpf', 'rakete_l': 'rumpf', 'rakete_r': 'rumpf'})
+    # --- Kopf: breiter Keil mit Visierband, Kinnschutz und Doppelkamm
+    K = T['kopf']
+    kopf = [(-0.22, 4.70), (-0.24, 4.99), (-0.04, 5.12), (0.30, 5.04), (0.46, 4.86), (0.40, 4.70)]
+    K.append(profilteil('kopf', kopf, 0.52, P1, 0.045))
+    (mx, mz), w, l = auf_schraege(kopf[3], kopf[4], 0.04, 0.014)
+    K.append(kasten('visier', (0.04, 0.46, 0.085), (mx, 0, mz), AUGE2, 0.008, dreh=(0, w, 0)))
+    K.append(kasten('braue', (0.30, 0.58, 0.07), (0.20, 0, 5.11), P2, 0.02, dreh=(0, RAD(14), 0), oben=(0.8, 0.85)))
+    K.append(kasten('kinn', (0.16, 0.42, 0.16), (0.40, 0, 4.75), P2, 0.025, unten=(1, 0.7)))
+    K.append(stab('ohren', (-0.02, -0.30, 4.88), (-0.02, 0.30, 4.88), 0.10, ME, 8, fase=0.02))
+    kamm = [profilteil('kamm', [(-0.22, 5.02), (0.10, 5.09), (-0.18, 5.50), (-0.50, 5.44)], 0.05, P1, 0.012, ort=(0, 0.17, 0)),
+            profilteil('kammspitze', [(-0.085, 5.36), (-0.175, 5.51), (-0.51, 5.45), (-0.415, 5.30)], 0.065, GIFT, 0.01, ort=(0, 0.17, 0))]
+    drehe(kamm, (-0.1, 0.17, 5.02), (RAD(-16), 0, 0))
+    K += paar(kamm)
+    return baue('koloss', T, G, baum, {'muendung': ((0.02, yr, 1.36), 'unterarm_r'),
+                                       'muendung_l': ((0.67, 0.86, 5.20), 'rakete_l'), 'muendung_r': ((0.67, -0.86, 5.20), 'rakete_r')})
+
+
+# ------------------------------------------------------------------------------------------------ Läufer, sparsame Fassung
+
+def laeufer_lod1():
+    """Läufer für die Ferne: gleiche Pose und gleicher Umriss, ein Netz, keine Fasen, keine verdeckten Kleinteile."""
+    t = []
+    y = 0.155
+    t.append(kasten('becken', (0.17, 0.18, 0.19), (0, 0, 0.945), P1))
+    t.append(kasten('schurz', (0.035, 0.085, 0.16), (0.10, 0, 0.93), PR, dreh=(0, RAD(8), 0), unten=(1, 0.55)))
+    t.append(stab('bauch', (0, 0, 1.0), (0, 0, 1.16), 0.082, ME, 5))
+    schien = [(0.075, 0.47), (0.09, 0.40), (0.055, 0.15), (-0.045, 0.15), (-0.085, 0.36), (-0.06, 0.47)]
+    (mx, mz), w, l = auf_schraege(schien[1], schien[2], 0.02, 0.008)
+    links = [
+        kasten('schenkel', (0.14, 0.12, 0.47), (0.0, y, 0.785), P1, unten=(0.78, 0.85)),
+        kasten('streif', (0.07, 0.012, 0.16), (0, 0.218, 0.77), PR),
+        stab('knie', (0, 0.09, 0.50), (0, 0.22, 0.50), 0.055, ME, 5),
+        profilteil('schiene', schien, 0.105, P1, ort=(0, y, 0)),
+        profilteil('knieschutz', [(0.07, 0.42), (0.115, 0.47), (0.11, 0.585), (0.078, 0.55)], 0.09, P2, ort=(0, y, 0)),
+        kasten('streif', (0.02, 0.05, 0.17), (mx, y, mz), PR, dreh=(0, w, 0)),
+        profilteil('fuss', [(-0.115, 0.05), (-0.10, 0.0), (0.235, 0.0), (0.245, 0.028), (0.12, 0.095), (-0.06, 0.095)], 0.125, P2, ort=(0, y, 0)),
+    ]
+    schulter = [kasten('schulter', (0.21, 0.16, 0.15), (0, 0.355, 1.535), P2, oben=(0.7, 0.6)),
+                kasten('schulterstreif', (0.11, 0.075, 0.02), (0, 0.355, 1.612), PR)]
+    drehe(schulter, (0, 0.33, 1.52), (RAD(-18), 0, 0))
+    links += schulter + [kasten('oberarm', (0.095, 0.09, 0.36), (0, 0.335, 1.32), P1, unten=0.85)]
+    klinge = [profilteil('klinge', [(-0.16, 1.44), (-0.215, 1.42), (-0.37, 1.67), (-0.34, 1.72), (-0.19, 1.54)], 0.026, P1, ort=(0, 0.085, 0)),
+              profilteil('klingenspitze', [(-0.30, 1.585), (-0.375, 1.665), (-0.34, 1.73), (-0.285, 1.655)], 0.032, PR, ort=(0, 0.085, 0))]
+    drehe(klinge, (-0.18, 0.085, 1.45), (RAD(-14), 0, 0))
+    links += klinge
+    t += links + spiegle(links)
+    # Unterarme: links Hand, rechts Kanone
+    yr = -0.335
+    t += [
+        kasten('unterarm', (0.105, 0.095, 0.29), (0.005, 0.335, 1.03), P1, oben=0.8),
+        kasten('hand', (0.075, 0.05, 0.20), (0.01, 0.335, 0.80), P2, unten=(0.6, 0.9)),
+        kasten('gehaeuse', (0.13, 0.11, 0.27), (0.01, yr, 1.045), P2, oben=0.8),
+        kasten('streif', (0.02, 0.07, 0.15), (0.078, yr, 1.03), PR),
+        stab('lauf', (0.01, yr, 0.92), (0.01, yr, 0.74), 0.036, MD, 5),
+        stab('muendung', (0.01, yr, 0.76), (0.01, yr, 0.68), 0.05, P1, 5),
+    ]
+    # Rumpf
+    t.append(profilteil('brust', [(-0.10, 1.14), (0.10, 1.14), (0.25, 1.44), (0.23, 1.55), (0.10, 1.59), (-0.10, 1.59), (-0.23, 1.55), (-0.25, 1.44)], 0.22, P1, ort=(-0.01, 0, 0), ebene='yz'))
+    t.append(profilteil('brustplatte', [(-0.08, 1.20), (0.08, 1.20), (0.21, 1.44), (0.19, 1.53), (-0.19, 1.53), (-0.21, 1.44)], 0.08, P2, ort=(0.125, 0, 0), ebene='yz', skal=0.62))
+    t.append(drehteil('kern', [(0.045, 0.0), (0, 0.04)], KERN, (0.163, 0, 1.40), 6, 'x'))
+    t.append(kasten('tornister', (0.11, 0.24, 0.28), (-0.165, 0, 1.40), P2, oben=(1, 0.8), unten=(0.7, 0.6)))
+    # Kopf
+    kopf = [(-0.10, 1.62), (-0.095, 1.79), (-0.01, 1.84), (0.085, 1.80), (0.125, 1.725), (0.105, 1.62)]
+    t.append(profilteil('kopf', kopf, 0.165, P1))
+    (mx, mz), w, l = auf_schraege(kopf[3], kopf[4], 0.02, 0.006)
+    t.append(kasten('visier', (0.02, 0.172, 0.042), (mx, 0, mz), AUGE, dreh=(0, w, 0)))
+    t.append(profilteil('kamm', [(-0.09, 1.80), (0.03, 1.825), (-0.05, 1.905), (-0.15, 1.89)], 0.022, PR))
+    return einzeln('laeufer_lod1', t)
+
+
+# ------------------------------------------------------------------------------------------------ Missionsobjekte
+
+def stoersender():
+    """Störsender, 2,2 m: Panzersockel mit drei Krallen, Mast, Leuchtring, drei schräg stehende Antennenpaneele."""
+    t = []
+    t.append(drehteil('sockel', [(0, 0), (0.56, 0), (0.60, 0.05), (0.60, 0.13), (0.44, 0.36), (0.30, 0.43), (0, 0.43)], P1, ecken=6))
+    t.append(drehteil('sockelband', [(0.605, 0.07), (0.625, 0.07), (0.625, 0.12), (0.605, 0.12)], ORANGE, ecken=6, zu=True))
+    for i in range(3):
+        kralle = [profilteil('kralle', [(0.34, 0.0), (0.84, 0.0), (0.88, 0.05), (0.60, 0.27), (0.38, 0.36)], 0.22, P2, 0.025),
+                  kasten('krallenplatte', (0.30, 0.13, 0.03), (0.685, 0, 0.215), ORANGE, 0.008, dreh=(0, RAD(38), 0))]
+        t += um_z(kralle, 60 + 120 * i)
+    t.append(stab('manschette', (0, 0, 0.42), (0, 0, 0.74), 0.13, P2, 8, r2=0.10, fase=0.02))
+    t.append(stab('mast', (0, 0, 0.70), (0, 0, 1.98), 0.06, ME, 8))
+    # Leuchtring auf drei Speichen
+    t.append(ring('leuchtring', (0, 0, 0.93), (0, 0, 1.03), 0.30, 0.22, SENDER, 12))
+    t.append(ring('ringfassung', (0, 0, 0.90), (0, 0, 0.935), 0.315, 0.205, P2, 12))
+    for i in range(3):
+        t += um_z([kasten('speiche', (0.20, 0.05, 0.035), (0.13, 0, 0.918), ME)], 60 + 120 * i)
+    # Antennenpaneele: oben nach außen geneigt, unten schmaler
+    for i in range(3):
+        paneel = [kasten('paneel', (0.07, 0.56, 0.84), (0.40, 0, 1.56), P2, 0.02, unten=(1, 0.55)),
+                  kasten('paneelfeld', (0.03, 0.44, 0.60), (0.445, 0, 1.60), P0, 0.008, unten=(1, 0.6)),
+                  kasten('paneelstreif', (0.035, 0.30, 0.05), (0.447, 0, 1.87), ORANGE),
+                  kasten('paneelstreif', (0.035, 0.16, 0.05), (0.447, 0, 1.30), ORANGE),
+                  kasten('paneelrippe', (0.06, 0.08, 0.60), (0.345, 0, 1.56), ME, 0.012)]
+        drehe(paneel, (0.40, 0, 1.16), (0, RAD(22), 0))
+        paneel.append(stab('ausleger', (0.0, 0, 1.40), (0.43, 0, 1.50), 0.03, ME, 5))
+        paneel.append(stab('ausleger', (0.0, 0, 1.86), (0.60, 0, 1.76), 0.022, ME, 5))
+        t += um_z(paneel, 120 * i)
+    t.append(drehteil('knauf', [(0, 1.84), (0.10, 1.86), (0.10, 1.94), (0.06, 2.0), (0, 2.0)], P2, ecken=6))
+    t.append(stab('spitze', (0, 0, 1.98), (0, 0, 2.20), 0.022, MD, 5, r2=0.008))
+    t.append(kasten('schaltkasten', (0.16, 0.24, 0.20), (-0.36, 0, 0.36), P3, 0.02, dreh=(0, RAD(-35), 0)))
+    return einzeln('stoersender', t)
+
+
+def sendemast():
+    """Großer Sendemast, 9 m: Gitterfuß auf vier Fundamenten, Plattform mit Geländer, drei Schüsseln, Spitze mit Warnlicht."""
+    t = []
+    ebenen = [0.22, 1.9, 3.4, 4.6, 5.4]
+
+    def hw(z):
+        return 1.05 - (z - ebenen[0]) / (ebenen[-1] - ebenen[0]) * 0.65
+    ecken4 = [(1, 1), (-1, 1), (-1, -1), (1, -1)]
+    for a, b in ecken4:
+        t.append(kasten('fundament', (0.56, 0.56, 0.26), (a * 1.07, b * 1.07, 0.13), BETON, oben=0.8))
+        t.append(stab('holm', (a * hw(0.22), b * hw(0.22), 0.22), (a * hw(5.4), b * hw(5.4), 5.4), 0.075, P1, 4))
+    for k in range(4):
+        (a0, b0), (a1, b1) = ecken4[k], ecken4[(k + 1) % 4]
+        for z in ebenen[1:-1]:
+            t.append(stab('riegel', (a0 * hw(z), b0 * hw(z), z), (a1 * hw(z), b1 * hw(z), z), 0.045, P2, 4))
+        for z0, z1 in zip(ebenen[:-1], ebenen[1:]):
+            t.append(stab('strebe', (a0 * hw(z0), b0 * hw(z0), z0), (a1 * hw(z1), b1 * hw(z1), z1), 0.03, ME, 4))
+            t.append(stab('strebe', (a1 * hw(z0), b1 * hw(z0), z0), (a0 * hw(z1), b0 * hw(z1), z1), 0.03, ME, 4))
+    # Schaltschrank und Steigleitung
+    t.append(kasten('schrank', (0.70, 0.90, 1.05), (0, 0, 0.525), P2, 0.05, oben=(0.85, 0.9)))
+    t.append(kasten('schrankstreif', (0.03, 0.60, 0.10), (0.335, 0, 0.78), ORANGE, 0.008))
+    t.append(kasten('schranktuer', (0.03, 0.50, 0.50), (0.345, 0, 0.40), P0, 0.008))
+    t.append(stab('leitung', (0, 0, 1.0), (0, 0, 5.4), 0.08, MD, 6))
+    # Plattform mit Geländer
+    t.append(drehteil('plattform', [(0, 5.36), (0.96, 5.36), (1.06, 5.43), (1.06, 5.52), (0, 5.52)], P2, ecken=8))
+    t.append(drehteil('plattformband', [(1.065, 5.44), (1.085, 5.44), (1.085, 5.50), (1.065, 5.50)], ORANGE, ecken=8, zu=True))
+    for i in range(8):
+        w = RAD(45 * i)
+        t.append(stab('pfosten', (math.cos(w) * 1.0, math.sin(w) * 1.0, 5.52), (math.cos(w) * 1.0, math.sin(w) * 1.0, 6.26), 0.024, ME, 4))
+    t.append(ring('handlauf', (0, 0, 6.23), (0, 0, 6.28), 1.03, 0.97, P3, 8))
+    # Mittelmast
+    t.append(stab('mast', (0, 0, 5.5), (0, 0, 8.32), 0.18, ME, 8, r2=0.09))
+    for z, r in ((5.56, 0.26), (6.55, 0.22), (7.50, 0.18)):
+        t.append(ring('schelle', (0, 0, z), (0, 0, z + 0.12), r, 0.05, P2, 8, fase=0.02))
+    # Schüsseln: (Radius, Höhe, Richtung in Grad, Neigung in Grad)
+    for R, z, wg, ng in ((0.62, 6.50, 0, 8), (0.48, 7.10, 135, 12), (0.42, 6.85, 250, 5)):
+        d = Vector((math.cos(RAD(wg)) * math.cos(RAD(ng)), math.sin(RAD(wg)) * math.cos(RAD(ng)), math.sin(RAD(ng))))
+        m = Vector((0, 0, z))
+        c = m + d * (0.34 + R * 0.25)
+        t.append(stab('arm', m, c - d * 0.03, 0.05, ME, 5))
+        t.append(drehteil('schuessel', [(0, -0.05), (R * 0.55, -0.01), (R, R * 0.24), (R, R * 0.24 + 0.03), (R * 0.55, 0.035), (0, 0.0)], P3, tuple(c), 12, tuple(d)))
+        t.append(drehteil('schuesselrand', [(R + 0.004, R * 0.24 - 0.03), (R + 0.02, R * 0.24 - 0.03), (R + 0.02, R * 0.24 + 0.035), (R + 0.004, R * 0.24 + 0.035)], ORANGE, tuple(c), 12, tuple(d), zu=True))
+        t.append(stab('speiser', c, c + d * (R * 0.62), 0.016, MD, 4))
+        t.append(drehteil('horn', [(0, -0.05), (0.05, -0.05), (0.03, 0.03), (0, 0.03)], MD, tuple(c + d * (R * 0.62)), 6, tuple(d)))
+    # Sektorantennen und Stabantennen
+    for i in range(3):
+        sektor = [kasten('sektor', (0.09, 0.24, 0.72), (0.27, 0, 7.82), P3, 0.02),
+                  kasten('sektorstreif', (0.02, 0.16, 0.05), (0.318, 0, 8.08), ORANGE),
+                  kasten('halter', (0.20, 0.05, 0.05), (0.16, 0, 7.82), ME)]
+        t += um_z(sektor, 70 + 120 * i)
+    for wg, h in ((22.5, 1.9), (202.5, 1.4)):
+        x, y2 = math.cos(RAD(wg)) * 0.86, math.sin(RAD(wg)) * 0.86
+        t.append(stab('stabantenne', (x, y2, 5.52), (x, y2, 5.52 + h), 0.02, MD, 4, r2=0.008))
+    # Spitze mit Warnlicht
+    t.append(stab('spitze', (0, 0, 8.30), (0, 0, 8.80), 0.055, MD, 6, r2=0.035))
+    t.append(drehteil('lampenfuss', [(0, 8.74), (0.10, 8.74), (0.10, 8.80), (0, 8.80)], P2, ecken=8))
+    t.append(drehteil('warnlicht', [(0, 8.80), (0.085, 8.80), (0.105, 8.86), (0.105, 8.92), (0.06, 8.985), (0, 9.0)], WARN, ecken=8))
+    return einzeln('sendemast', t)
+
+
+def kapsel():
+    """Landekapsel, 3 m: eiförmiger Panzerkörper auf drei Beinen, Luke nach +x als Rampe heruntergeklappt, innen glimmt es."""
+    t = []
+    P = [(0, 0.50), (0.42, 0.52), (0.78, 0.70), (1.00, 1.05), (1.08, 1.50), (1.02, 1.98), (0.84, 2.42), (0.56, 2.76), (0.26, 2.95), (0, 3.0)]
+    N = 16
+    luke = {(b, i) for b in range(2, 6) for i in (0, N - 1)}          # Bänder 2..5 (z 0,70–2,42), zwei Felder um +x
+    t.append(drehteil('huelle', P, P2, ecken=N, ohne=luke))
+    # Kammer hinter der Luke: vorn dunkle Wände, hinten glimmt es
+    cw, sw = math.cos(RAD(22.5)), math.sin(RAD(22.5))
+    rand = [(r * cw, r * sw, h) for r, h in P[2:7]] + [(r * cw, -r * sw, h) for r, h in reversed(P[2:7])]
+    hinten = [(-0.30, q[1] * 0.80, 1.56 + (q[2] - 1.56) * 0.86) for q in rand]
+    halb = [tuple(Vector(a).lerp(Vector(b), 0.5)) for a, b in zip(rand, hinten)]
+    n = len(rand)
+    mitte = (0.4, 0, 1.56)
+    waende = [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+    t.append(roh('kammer', rand + halb, waende, RUSS, zu=mitte))
+    t.append(roh('schein', halb + hinten, waende, KAPSEL2, zu=mitte))
+    t.append(roh('glut', hinten, [tuple(range(n))], KAPSEL, zu=mitte))
+    for z, b in ((0.95, 0.52), (1.26, 0.64), (1.57, 0.68), (1.88, 0.64), (2.19, 0.52)):
+        t.append(kasten('lamelle', (0.10, b, 0.06), (-0.26, 0, z), P0, dreh=(0, RAD(-25), 0)))
+    # Lukenrahmen
+    oben = (0.795, 2.474); unten = (0.717, 0.669)
+    t.append(schale('rahmen', P[2:7], ORANGE, 22.5, 27.5, 1, 0.05))
+    t.append(schale('rahmen', P[2:7], ORANGE, -27.5, -22.5, 1, 0.05))
+    t.append(schale('rahmen', [P[6], oben], ORANGE, -27.5, 27.5, 2, 0.05))
+    t.append(schale('rahmen', [unten, P[2]], ORANGE, -27.5, 27.5, 2, 0.05))
+    # Luke als Rampe
+    tuer = [schale('rampe', P[2:7], P2, -21.5, 21.5, 2, 0.05),
+            schale('rampenstreif', P[3:6], ORANGE, -7, 7, 1, 0.065)]
+    drehe(tuer, (P[2][0] + 0.03, 0, P[2][1]), (0, RAD(109.5), 0))
+    t += tuer
+    t += paar(stab('rampenkolben', (0.93, 0.36, 1.05), (1.52, 0.30, 0.53), 0.025, CH, 5))
+    # Panzerplatten und Brandspuren
+    for w0, w1, j0, j1, m, d in ((40, 80, 3, 5, P1, 0.045), (100, 140, 4, 6, P1, 0.045), (160, 200, 3, 5, P1, 0.045), (220, 260, 4, 6, P1, 0.045),
+                                 (280, 320, 3, 5, P1, 0.045), (35, 75, 5, 6, P3, 0.03), (150, 215, 5, 6, P3, 0.03), (285, 325, 5, 6, P3, 0.03),
+                                 (30, 100, 1, 3, RUSS, 0.035), (125, 170, 1, 2, RUSS, 0.035), (175, 240, 1, 3, RUSS, 0.035), (255, 330, 1, 3, RUSS, 0.035),
+                                 (95, 130, 2, 4, RUSS, 0.03), (215, 262, 2, 4, RUSS, 0.03)):
+        t.append(schale('platte', P[j0:j1 + 1], m, w0, w1, max(1, round((w1 - w0) / 22.5)), d))
+    t.append(schale('band', P[6:8], ORANGE, 27.5, 332.5, 14, 0.025))
+    # Kappe und Bremsdüse
+    t.append(drehteil('kappe', [(0.30, 2.93), (0.34, 2.96), (0.30, 3.0), (0.16, 3.0), (0.16, 2.96)], P3, ecken=8, zu=True))
+    t.append(drehteil('duese', [(0.30, 0.54), (0.40, 0.30), (0.34, 0.30), (0.26, 0.50)], RUSS, ecken=10, zu=True))
+    t.append(drehteil('duesenglut', [(0, 0.44), (0.27, 0.44), (0, 0.445)], KAPSEL, ecken=10))
+    # Landebeine
+    for i in range(3):
+        bein = [stab('strebe', (0.94, 0, 1.30), (1.10, 0, 0.66), 0.055, ME, 6),
+                stab('strebe', (0.70, 0, 0.68), (1.10, 0, 0.62), 0.045, ME, 6),
+                stab('federbein', (1.09, 0, 0.70), (1.13, 0, 0.06), 0.06, CH, 6),
+                kasten('knieplatte', (0.12, 0.26, 0.40), (1.15, 0, 0.74), P1, 0.03, dreh=(0, RAD(-10), 0), unten=(1, 0.7)),
+                kasten('kniestreif', (0.03, 0.14, 0.10), (1.222, 0, 0.80), ORANGE, 0.006, dreh=(0, RAD(-10), 0)),
+                drehteil('teller', [(0, 0), (0.20, 0), (0.22, 0.03), (0.13, 0.09), (0, 0.09)], P1, (1.13, 0, 0), 8)]
+        t += um_z(bein, 60 + 120 * i)
+    return einzeln('kapsel', t)
+
+
+def herz():
+    """Heil-Aufsammler: weißer Medizin-Kanister mit grün leuchtendem Kreuz auf beiden Seiten. Ursprung in der Körpermitte."""
+    t = []
+    t.append(kasten('kanister', (0.20, 0.32, 0.34), (0, 0, -0.03), WEISS, 0.035))
+    t.append(kasten('boden', (0.215, 0.335, 0.05), (0, 0, -0.195), P3))
+    t.append(kasten('schulter', (0.215, 0.335, 0.035), (0, 0, 0.125), P3))
+    t.append(drehteil('verschluss', [(0, 0.13), (0.045, 0.13), (0.045, 0.185), (0.062, 0.185), (0.062, 0.24), (0, 0.24)], ME, (0, 0.085, 0), 6))
+    t.append(kasten('griff', (0.045, 0.17, 0.03), (0, -0.06, 0.225), ME))
+    t += [kasten('griffsteg', (0.04, 0.03, 0.09), (0, -0.13, 0.18), ME), kasten('griffsteg', (0.04, 0.03, 0.09), (0, 0.01, 0.18), ME)]
+    a, b = 0.036, 0.105
+    kreuz = [(-a, -b), (a, -b), (a, -a), (b, -a), (b, a), (a, a), (a, b), (-a, b), (-a, a), (-b, a), (-b, -a), (-a, -a)]
+    for s in (1, -1):
+        t.append(profilteil('kreuz', kreuz, 0.022, HEIL, ort=(0.104 * s, 0, -0.035), ebene='yz'))
+    return einzeln('herz', t)
+
+
+def zelle():
+    """Energiezelle: sechseckiger Leuchtkörper zwischen zwei Metallkappen, drei Halteschienen. Ursprung in der Mitte."""
+    t = []
+    t.append(drehteil('leuchtkoerper', [(0, -0.145), (0.118, -0.145), (0.128, 0), (0.118, 0.145), (0, 0.145)], ZELLE, ecken=6))
+    kappe = [(0, 0.13), (0.15, 0.13), (0.162, 0.145), (0.162, 0.195), (0.135, 0.215), (0.07, 0.215), (0.07, 0.25), (0, 0.25)]
+    t.append(drehteil('kappe', kappe, P2, ecken=6))
+    t.append(drehteil('kappe', [(r, -h) for r, h in reversed(kappe)], P2, ecken=6))
+    t.append(drehteil('pol', [(0.071, 0.222), (0.085, 0.222), (0.085, 0.24), (0.071, 0.24)], ORANGE, ecken=6, zu=True))
+    for i in range(3):
+        t += um_z([kasten('schiene', (0.03, 0.05, 0.27), (0.145, 0, 0), ME)], 120 * i)
+    return einzeln('zelle', t)
+
+
+def truemmer1():
+    """Abgerissene, geknickte Panzerplatte."""
+    t = [profilteil('platte', [(-0.20, -0.13), (0.05, -0.17), (0.21, -0.06), (0.16, 0.10), (-0.02, 0.15), (-0.22, 0.07)], 0.035, P2, 0.01, ebene='xy')]
+    knick = [profilteil('knick', [(0.05, -0.17), (0.21, -0.06), (0.27, -0.16), (0.17, -0.24)], 0.03, P1, ebene='xy')]
+    drehe(knick, (0.13, -0.115, 0), Matrix.Rotation(RAD(-42), 3, Vector((0.16, 0.11, 0)).normalized()).to_euler())
+    t += knick
+    t.append(kasten('streif', (0.20, 0.05, 0.012), (-0.03, 0.0, 0.021), ORANGE, dreh=(0, 0, RAD(12))))
+    t.append(kasten('rippe', (0.24, 0.025, 0.05), (-0.04, 0.02, -0.04), ME, dreh=(0, 0, RAD(-20))))
+    t.append(stab('bolzen', (-0.13, -0.05, -0.02), (-0.13, -0.05, 0.06), 0.022, CH, 5))
+    return einzeln('truemmer1', t)
+
+
+def truemmer2():
+    """Stück eines Roboterarms: Schale mit Gelenk und abgerissenem Kolben."""
+    t = [kasten('schale', (0.13, 0.12, 0.27), (0, 0, 0.0), P1, 0.018, oben=0.8),
+         stab('gelenk', (0, -0.075, -0.15), (0, 0.075, -0.15), 0.06, ME, 6),
+         kasten('streif', (0.012, 0.07, 0.15), (0.066, 0, -0.02), ORANGE),
+         stab('kolben', (-0.05, 0.0, 0.05), (-0.10, 0.03, 0.24), 0.018, CH, 5),
+         profilteil('bruch', [(-0.045, 0.13), (0.045, 0.13), (0.055, 0.20), (0.01, 0.165), (-0.02, 0.215)], 0.08, P2),
+         stab('kabel', (0.02, 0.02, 0.14), (0.06, 0.07, 0.235), 0.01, MD, 3)]
+    return einzeln('truemmer2', t)
+
+
+def truemmer3():
+    """Getriebeteil: Zahnrad mit sechs Zähnen auf einem abgebrochenen Wellenstück."""
+    rand = []
+    for i in range(6):
+        for dw, r in ((-22, 0.13), (-12, 0.19), (12, 0.19), (22, 0.13)):
+            w = RAD(60 * i + dw)
+            rand.append((math.cos(w) * r, math.sin(w) * r))
+    t = [profilteil('zahnrad', rand, 0.06, ME, ebene='xy'),
+         stab('nabe', (0, 0, -0.06), (0, 0, 0.06), 0.075, P2, 6),
+         stab('welle', (0, 0, 0.05), (0.03, 0.01, 0.20), 0.032, CH, 5),
+         kasten('keil', (0.05, 0.03, 0.02), (0.085, 0, 0.04), ORANGE)]
+    return einzeln('truemmer3', schiebe(t, (0, 0, -0.06)))
+
+
 # ------------------------------------------------------------------------------------------------ Ausgabe
 
-def saeubere_glb(pfad):
-    """Blender hängt bei gleichen Namen '.001' an – im GLB sollen die Teile aller Roboter gleich heißen."""
+def saeubere_glb(pfad, reihenfolge=None):
+    """Blender hängt bei gleichen Namen '.001' an – im GLB sollen die Teile aller Roboter gleich heißen.
+    'reihenfolge' legt die Folge der Wurzeln in der Szene fest (sonst alphabetisch): Der Lader im Spiel (GLTFLoader) zählt gleiche
+    Knotennamen in Lesefolge durch (rumpf, rumpf_1, rumpf_2 …) – so behalten die älteren Modelle ihre bisherigen Namen."""
     d = open(pfad, 'rb').read()
     laenge = struct.unpack('<I', d[12:16])[0]
     j = json.loads(d[20:20 + laenge].decode('utf-8'))
@@ -480,6 +1104,9 @@ def saeubere_glb(pfad):
         for k in ('rotation', 'scale'):
             if k in n:
                 raise RuntimeError('Knoten %s hat %s' % (n['name'], k))
+    if reihenfolge:
+        for sz in j['scenes']:
+            sz['nodes'].sort(key=lambda i: reihenfolge.index(j['nodes'][i]['name']))
     js = json.dumps(j, separators=(',', ':'), ensure_ascii=False).encode('utf-8')
     js += b' ' * (-len(js) % 4)
     with open(pfad, 'wb') as f:
@@ -504,7 +1131,8 @@ def dreiecke_netz(o):
     return n + sum(dreiecke_netz(k) for k in o.children)
 
 
-MODELLE = [spaeher, laeufer]
+# Die Folge ist zugleich die Folge der Wurzeln in der GLB (siehe saeubere_glb); Läufer und Späher bleiben vorn.
+MODELLE = [laeufer, spaeher, brecher, koloss, laeufer_lod1, stoersender, sendemast, kapsel, herz, zelle, truemmer1, truemmer2, truemmer3]
 
 
 def main():
@@ -526,7 +1154,7 @@ def exportiere_alle(wurzeln):
         waehle(o)
     bpy.ops.export_scene.gltf(filepath=ZIEL, export_format='GLB', use_selection=True, export_yup=True, export_apply=True,
                               export_animations=False, export_materials='EXPORT', export_normals=True, export_texcoords=True)
-    saeubere_glb(ZIEL)
+    saeubere_glb(ZIEL, [f.__name__ for f in MODELLE])
     for o in wurzeln:
         bericht(o)
     print('Materialien:', ' '.join(sorted(m.name for m in bpy.data.materials if m.users)))

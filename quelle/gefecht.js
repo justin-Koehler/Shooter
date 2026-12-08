@@ -1,0 +1,140 @@
+// Das Gefecht: verbindet die Regeln (Roboter, Dinge, Lebensenergie) mit Bild und Ton.
+import * as THREE from 'three';
+import { Schlacht } from './gegner.js';
+import { Kampfbild } from './kampfbild.js';
+import { Dinge, plaetze } from './dinge.js';
+import { Held } from './held.js';
+import { ziele } from './schuss.js';
+
+const SCHADEN = 14;                 // ein Bolzen des Impulsblasters
+const HERZ = { spaeher: 0.07, laeufer: 0.11, brecher: 0.4, koloss: 1 };
+const _p = new THREE.Vector3(), _n = new THREE.Vector3();
+const OBEN = { x: 0, y: 1, z: 0 };
+
+export class Gefecht {
+  // o: { scene, raum, modelle, M, schuss, klang, fuhrpark, spieler, kamera, r, handy }
+  constructor(o) {
+    Object.assign(this, o);
+    this.schlacht = new Schlacht(o.raum, o.r);
+    this.bild = new Kampfbild(o.scene, o.modelle, o.M, o.schuss);
+    this.dinge = new Dinge();
+    this.held = new Held();
+    this.extra = [];           // Kästen für Schüsse und Roboter: Autos in der Nähe + Ziele
+    this.extraSpieler = [];    // dazu die Roboter selbst – der Held läuft nicht durch sie hindurch
+    this.sp = { x: 0, y: 0, z: 0, h: 1.8, r: 0.36, vx: 0, vz: 0, boden: true };
+  }
+
+  lebend() { return this.schlacht.gegner.length; }
+
+  setze(art, x, z) {
+    const g = this.schlacht.setze(art, x, z);
+    g.stehtUhr = 0; g.altX = x; g.altZ = z;
+    this.bild.dazu(g);
+    return g;
+  }
+
+  plaetze(n, um, min, max) { return plaetze(this.r, n, um, min, max, this.spieler.k); }
+
+  objekt(art, x, z, leben) { const id = this.dinge.objekt(art, x, z, leben); this.bild.zeige(this.dinge.alle.get(id)); return id; }
+  sammler(art, x, z, dauer) { const id = this.dinge.sammler(art, x, z, dauer); this.bild.zeige(this.dinge.alle.get(id)); return id; }
+
+  // Alles vom Feld nehmen (Mission vorbei, Modus gewechselt).
+  raeume() {
+    this.schlacht.gegner.length = 0; this.schlacht.geschosse.length = 0;
+    this.dinge.leeren();
+    this.bild.leeren();
+  }
+
+  // Kästen für diese Runde zusammenstellen (nach fuhrpark.schritt, vor spieler.schritt).
+  vorbereiten() {
+    const E = this.extra, S = this.extraSpieler;
+    E.length = 0; S.length = 0;
+    for (const k of this.fuhrpark.kaesten) { E.push(k); S.push(k); }
+    for (const k of this.dinge.kaesten) { E.push(k); S.push(k); }
+    for (const g of this.schlacht.gegner) {
+      if (g.a.flug || g.zustand !== 'jagt') continue;
+      const k = g.k, r = g.a.r * 0.7;
+      const b = g.kasten || (g.kasten = { y0: 0, robot: true });
+      b.x0 = k.x - r; b.x1 = k.x + r; b.z0 = k.z - r; b.z1 = k.z + r; b.y0 = k.y; b.y1 = k.y + g.a.h;
+      S.push(b);
+    }
+  }
+
+  // Ein Schuss des Helden ab o in Richtung d (Länge 1; wird am Handy zum Roboter hin korrigiert).
+  // Liefert { punkt, normale, kasten, robot: { g, kopf, kern } | null, tot }.
+  feuer(o, d) {
+    const S = this.schlacht;
+    if (this.handy) {
+      const h = S.imKegel(o.x, o.y, o.z, d.x, d.y, d.z, 0.075, 90);
+      if (h && this.raum.sicht(o.x, o.y, o.z, o.x + h.dx * h.t, o.y + h.dy * h.t, o.z + h.dz * h.t, this.extra)) d.set(h.dx, h.dy, h.dz);
+    }
+    const z = ziele(this.raum, o, d, 320, this.extra);
+    const t = S.strahl(o.x, o.y, o.z, d.x, d.y, d.z, z.t);
+    if (t) {
+      const punkt = o.clone().addScaledVector(d, t.t);
+      S.treffe(t.g, SCHADEN, t.kopf, t.kern);
+      t.g.kopfZuletzt = t.kopf || t.kern;
+      _n.copy(d).multiplyScalar(-1);
+      this.schuss.funkenWurf(punkt, _n, t.kopf || t.kern ? 16 : 9, t.kern ? [1.0, 0.6, 0.2] : [0.5, 0.85, 1.0], 6);
+      return { punkt, normale: null, kasten: null, robot: t, tot: t.g.leben <= 0 };
+    }
+    if (z.kasten && z.kasten.ding) this.dinge.treffe(z.kasten.ding, SCHADEN);
+    return { punkt: z.punkt, normale: z.normale, kasten: z.kasten, robot: null, tot: false, ding: !!(z.kasten && z.kasten.ding) };
+  }
+
+  // Liefert, was das Spiel wissen muss: { typ: 'treffer', schaden, x, z } (Held getroffen), { typ: 'tot', g, kopf },
+  // { typ: 'gesammelt', ding }, { typ: 'zerstoert', ding }, { typ: 'beben', stark }.
+  schritt(dt) {
+    const S = this.schlacht, B = this.bild, K = this.klang, k = this.spieler.k, aus = [];
+    const sp = this.sp;
+    sp.x = k.x; sp.y = k.y; sp.z = k.z; sp.vx = this.spieler.vx; sp.vz = this.spieler.vz; sp.boden = k.boden;
+    const weit = (x, z) => Math.hypot(x - k.x, z - k.z);
+    if (!this.held.tot) {
+      for (const e of S.schritt(dt, sp, this.extra)) {
+        B.ereignis(e);
+        if (e.typ === 'schuss') K.roboSchuss(weit(e.x, e.z));
+        else if (e.typ === 'explosion') { K.explosion(weit(e.x, e.z), 1.2); aus.push({ typ: 'beben', stark: Math.max(0, 1 - weit(e.x, e.z) / 25) }); }
+        else if (e.typ === 'stampf') { K.explosion(weit(e.x, e.z), 2); aus.push({ typ: 'beben', stark: Math.max(0.2, 1.6 - weit(e.x, e.z) / 20) }); }
+        else if (e.typ === 'ausholen') K.warnung(weit(e.g.k.x, e.g.k.z));
+        else if (e.typ === 'spielerTreffer') { this.held.schaden(e.schaden); K.aua(); aus.push({ typ: 'treffer', schaden: e.schaden, x: e.x, z: e.z }); }
+        else if (e.typ === 'tot') {
+          const g = e.g, gross = g.art === 'koloss' ? 3 : g.art === 'brecher' ? 1.6 : 1;
+          K.explosion(weit(g.k.x, g.k.z), gross);
+          if (g.art === 'koloss') aus.push({ typ: 'beben', stark: 1.5 });
+          // manchmal bleibt ein Energiekern liegen, der heilt – öfter, wenn es eng wird
+          const p = HERZ[g.art] * (this.held.leben < 50 ? 2 : 1);
+          if (this.r() < p) this.sammler('herz', g.k.x, g.k.z, 30);
+          aus.push({ typ: 'tot', g, kopf: !!g.kopfZuletzt });
+        }
+      }
+      // Wer festhängt und den Helden nicht sieht, wird neu abgesetzt – so hängt keine Welle an einem verirrten Roboter.
+      for (const g of S.gegner) {
+        if (g.zustand !== 'jagt' || g.fest) continue;
+        g.stehtUhr += dt;
+        if (Math.hypot(g.k.x - g.altX, g.k.z - g.altZ) > 1.5 || g.sieht) { g.stehtUhr = 0; g.altX = g.k.x; g.altZ = g.k.z; }
+        if (g.stehtUhr > 7 || (weit(g.k.x, g.k.z) > 150 && g.stehtUhr > 2)) {
+          const p = this.plaetze(1, [k.x, k.z], 26, 60)[0];
+          if (p) { g.k.x = p.x; g.k.z = p.z; g.k.y = g.a.flug || 0.3; g.zustand = 'landet'; g.uhr = 0.9; g.stehtUhr = 0; g.altX = p.x; g.altZ = p.z; B.saeulen.push({ x: p.x, z: p.z, rest: 0.7, dauer: 0.7 }); }
+        }
+      }
+    }
+    for (const e of this.dinge.schritt(k, dt)) {
+      const d = e.ding;
+      B.entferne(d);
+      if (e.typ === 'zerstoert') {
+        B.explosion(d.x, 1.2, d.z, d.art === 'sendemast' ? 3 : 2);
+        K.explosion(weit(d.x, d.z), 1.8);
+        aus.push({ typ: 'beben', stark: Math.max(0, 1.2 - weit(d.x, d.z) / 30) });
+        aus.push(e);
+      } else if (e.typ === 'gesammelt') {
+        K.sammeln();
+        this.schuss.funkenWurf(_p.set(d.x, 1, d.z), OBEN, 14, d.art === 'herz' ? [0.3, 1.0, 0.55] : [0.3, 0.8, 1.0], 4);
+        if (d.art === 'herz') this.held.heile(35);
+        aus.push(e);
+      }
+    }
+    this.held.schritt(dt);
+    B.schritt(dt, S, this.kamera);
+    return aus;
+  }
+}

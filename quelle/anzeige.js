@@ -1,0 +1,164 @@
+// Die Anzeige im Spiel: Lebensenergie, Trefferzeichen, Auftrag, Funk, Wellen, Endgegner, Karte.
+import { GRENZE, PARK, blockRect } from './plan.js';
+
+const $ = (id) => document.getElementById(id);
+
+export class Anzeige {
+  constructor() {
+    this.hud = $('hud');
+    this.e = {};
+    for (const id of ['rot', 'woher', 'marker', 'auftrag', 'auftrag-text', 'auftrag-weg', 'pfeil', 'meter', 'welle', 'welle-text', 'welle-rest', 'boss', 'boss-name', 'boss-balken',
+      'banner', 'banner-gross', 'banner-klein', 'leben', 'leben-balken', 'leben-zahl', 'punkte', 'funk', 'funk-wer', 'funk-text', 'gefallen', 'hinweis', 'karte']) this.e[id] = $(id);
+    this.alt = {};
+    this.rot = 0; this.woher = 0; this.markerUhr = 0; this.bannerUhr = 0; this.funkUhr = 0; this.funkVoll = ''; this.funkN = 0; this.hinweisUhr = 0;
+    this.zeit = 0; this.kartenUhr = 0;
+    this._karteBauen();
+    addEventListener('resize', () => this._karteBauen());
+  }
+
+  // Text nur anfassen, wenn er sich ändert (spart dem Browser Arbeit).
+  _text(id, t) { if (this.alt[id] !== t) { this.alt[id] = t; this.e[id].textContent = t; } }
+  _an(id, an) { const k = id + '.an'; if (this.alt[k] !== an) { this.alt[k] = an; this.e[id].classList.toggle('an', an); } }
+
+  modus(art) {
+    this.hud.className = 'modus-' + art;
+    this.ziel(''); this.weg(null); this.boss(null); this.welle(null); this.punkte(null); this.gefallen(false);
+    this.funkUhr = 0; this._an('funk', false); this.bannerUhr = 0; this._an('banner', false);
+    this.rot = 0; this.woher = 0;
+  }
+
+  leben(held) {
+    const a = Math.max(0, held.leben / held.max), z = Math.ceil(held.leben);
+    if (this.alt.leben === z) return;
+    this.alt.leben = z;
+    this.e['leben-balken'].style.width = (a * 100).toFixed(1) + '%';
+    this.e['leben-zahl'].textContent = z;
+    this.e.leben.classList.toggle('knapp', a < 0.3);
+  }
+
+  // Der Held wurde getroffen. winkel: Richtung des Angreifers zur Blickrichtung (0 = vorn, + = rechts), stark 0..1
+  schaden(winkel, stark) {
+    this.rot = Math.min(1, this.rot + 0.35 + stark * 0.5);
+    this.woher = 1.2;
+    this.e.woher.style.transform = `rotate(${winkel.toFixed(2)}rad)`;
+  }
+
+  treffer(kopf, tot) {
+    this.markerUhr = tot ? 0.32 : 0.14;
+    this.e.marker.className = tot ? 'tot an' : kopf ? 'kopf an' : 'an';
+  }
+
+  banner(gross, klein = '', dauer = 2.6, art = '') {
+    this.e.banner.className = art + ' an'; this.alt['banner.an'] = true;
+    this.e['banner-gross'].textContent = gross; this.e['banner-klein'].textContent = klein;
+    this.bannerUhr = dauer;
+  }
+
+  hinweis(text, dauer = 2) { this._text('hinweis', text); this._an('hinweis', true); this.hinweisUhr = dauer; }
+
+  ziel(text) { this._text('auftrag-text', text); this._an('auftrag', !!text); }
+
+  // Pfeil zum Ziel: winkel zur Blickrichtung, Entfernung in Metern; null = kein Pfeil. feind = roter Pfeil
+  weg(winkel, meter, feind = false) {
+    this._an('auftrag-weg', winkel !== null);
+    if (winkel === null) return;
+    const w = Math.round(winkel * 20) / 20;
+    if (this.alt.pfeil !== w) { this.alt.pfeil = w; this.e.pfeil.style.transform = `rotate(${w}rad)`; }
+    this._text('meter', Math.round(meter) + ' m');
+    if (this.alt.feind !== feind) { this.alt.feind = feind; this.e['auftrag-weg'].classList.toggle('feind', feind); }
+  }
+
+  funk(sprecher, text) {
+    this.e['funk-wer'].textContent = sprecher.name;
+    this.e.funk.style.setProperty('--farbe', sprecher.farbe || '#3fd0ff');
+    this.funkVoll = text; this.funkN = 0; this.e['funk-text'].textContent = '';
+    this.funkUhr = Math.max(2.6, 1.6 + text.length * 0.065);
+    this._an('funk', true);
+  }
+
+  boss(anteil, name = 'KOLOSS') {
+    this._an('boss', anteil !== null);
+    if (anteil === null) return;
+    this._text('boss-name', name);
+    const b = Math.round(anteil * 200) / 2;
+    if (this.alt.bossB !== b) { this.alt.bossB = b; this.e['boss-balken'].style.width = b + '%'; }
+  }
+
+  welle(text, rest = '') { this._an('welle', text !== null); if (text !== null) { this._text('welle-text', text); this._text('welle-rest', rest); } }
+  punkte(n) { this._an('punkte', n !== null); if (n !== null) this._text('punkte', n.toLocaleString('de-DE')); }
+  gefallen(an) { this._an('gefallen', an); }
+
+  schritt(dt) {
+    this.zeit += dt;
+    if (this.rot > 0 || this.alt.rotAn) {
+      this.rot = Math.max(0, this.rot - dt * 0.9);
+      this.e.rot.style.opacity = this.rot.toFixed(2); this.alt.rotAn = this.rot > 0;
+    }
+    if (this.woher > 0 || this.alt.woherAn) {
+      this.woher = Math.max(0, this.woher - dt);
+      this.e.woher.style.opacity = Math.min(1, this.woher * 1.5).toFixed(2); this.alt.woherAn = this.woher > 0;
+    }
+    if (this.markerUhr > 0) { this.markerUhr -= dt; if (this.markerUhr <= 0) this.e.marker.className = ''; }
+    if (this.bannerUhr > 0) { this.bannerUhr -= dt; if (this.bannerUhr <= 0) this._an('banner', false); }
+    if (this.hinweisUhr > 0) { this.hinweisUhr -= dt; if (this.hinweisUhr <= 0) this._an('hinweis', false); }
+    if (this.funkUhr > 0) {
+      this.funkUhr -= dt;
+      if (this.funkN < this.funkVoll.length) {
+        this.funkN = Math.min(this.funkVoll.length, this.funkN + dt * 70);
+        this.e['funk-text'].textContent = this.funkVoll.slice(0, Math.floor(this.funkN));
+      }
+      if (this.funkUhr <= 0) this._an('funk', false);
+    }
+  }
+
+  // --- Karte: die ganze Stadt, Norden oben
+  _karteBauen() {
+    const c = this.e.karte, dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = c.clientWidth || 168, h = c.clientHeight || 112;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    this.kx = c.width / (GRENZE.x1 - GRENZE.x0); this.kz = c.height / (GRENZE.z1 - GRENZE.z0);
+    const g = document.createElement('canvas'); g.width = c.width; g.height = c.height;
+    const x = g.getContext('2d');
+    x.fillStyle = 'rgba(10, 13, 20, 0.82)'; x.fillRect(0, 0, g.width, g.height);
+    x.fillStyle = 'rgba(96, 108, 132, 0.55)';
+    for (let i = -1; i <= 4; i++) for (let j = -1; j <= 4; j++) {
+      const b = blockRect(i, j);
+      x.fillStyle = i === PARK.i && j === PARK.j ? 'rgba(70, 140, 84, 0.75)' : (i < 0 || i > 3 || j < 0 || j > 3) ? 'rgba(70, 80, 100, 0.4)' : 'rgba(96, 108, 132, 0.55)';
+      x.fillRect((b.x0 - GRENZE.x0) * this.kx, (b.z0 - GRENZE.z0) * this.kz, (b.x1 - b.x0) * this.kx, (b.z1 - b.z0) * this.kz);
+    }
+    this.grund = g; this.dpr = dpr;
+  }
+
+  // d: { x, z, gier, gegner: [{k, art}], dinge: [{x, z, ziel, art}], marke: [x, z] | null }
+  karte(d) {
+    const c = this.e.karte, x = c.getContext('2d'), kx = this.kx, kz = this.kz, s = this.dpr;
+    const X = (v) => (v - GRENZE.x0) * kx, Z = (v) => (v - GRENZE.z0) * kz;
+    x.clearRect(0, 0, c.width, c.height);
+    x.drawImage(this.grund, 0, 0);
+    if (d.marke) {
+      const p = 0.5 + 0.5 * Math.sin(this.zeit * 5);
+      x.strokeStyle = '#3fd0ff'; x.lineWidth = 1.5 * s;
+      x.beginPath(); x.arc(X(d.marke[0]), Z(d.marke[1]), (3.5 + p * 3) * s, 0, 6.283); x.stroke();
+      x.fillStyle = '#3fd0ff'; x.beginPath(); x.arc(X(d.marke[0]), Z(d.marke[1]), 2.2 * s, 0, 6.283); x.fill();
+    }
+    for (const o of d.dinge) {
+      x.fillStyle = o.ziel ? '#ff9a2e' : o.art === 'herz' ? '#3dff8a' : '#8fe6ff';
+      if (o.ziel) x.fillRect(X(o.x) - 2.5 * s, Z(o.z) - 2.5 * s, 5 * s, 5 * s);
+      else { x.beginPath(); x.arc(X(o.x), Z(o.z), 1.8 * s, 0, 6.283); x.fill(); }
+    }
+    x.fillStyle = '#ff4030';
+    for (const g of d.gegner) { x.beginPath(); x.arc(X(g.k.x), Z(g.k.z), (g.art === 'koloss' ? 4 : g.art === 'brecher' ? 2.6 : 1.8) * s, 0, 6.283); x.fill(); }
+    // Held: Pfeil in Blickrichtung
+    x.save();
+    x.translate(X(d.x), Z(d.z)); x.rotate(-d.gier);
+    x.fillStyle = '#ffc531'; x.strokeStyle = '#14161c'; x.lineWidth = 1 * s;
+    x.beginPath(); x.moveTo(0, -6 * s); x.lineTo(4 * s, 4.5 * s); x.lineTo(0, 2.4 * s); x.lineTo(-4 * s, 4.5 * s); x.closePath(); x.fill(); x.stroke();
+    x.restore();
+  }
+}
+
+// Winkel eines Punktes zur Blickrichtung des Helden (0 = vorn, + = rechts).
+export function winkelZu(spieler, x, z) {
+  const dx = x - spieler.k.x, dz = z - spieler.k.z, sg = Math.sin(spieler.gier), cg = Math.cos(spieler.gier);
+  return Math.atan2(dx * cg - dz * sg, -dx * sg - dz * cg);
+}

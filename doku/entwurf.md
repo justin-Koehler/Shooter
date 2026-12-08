@@ -82,3 +82,17 @@ Entschieden (meine Wahl, weil der Weg mir überlassen wurde):
 
 Grenze, ehrlich gesagt: „Hyperrealistisch“ wie ein Konsolenspiel geht im Browser nicht (kein Raytracing, begrenzte Dreiecke und
 Texturen). Ziel ist das Beste, was ein Browser flüssig schafft.
+
+## Nachtrag: Roboter, Wellen-Modus, Kampagne, Hauptmenü (Wunsch vom 8.12.)
+
+Gewünscht: Roboter als Gegner („Doom Bots oder das Gegenstück“), ein Wellen-Modus zum Verteidigen, eine sehr ausführliche, lange Kampagne und ein Hauptmenü.
+
+- **Gegner:** eine eigene Roboter-Armee, die „Stahllegion“ – keine Figuren aus fremden Reihen. Vier Arten: Späher (Flugdrohne), Läufer (Soldat mit Salven), Brecher (schwerer Nahkämpfer), Koloss (Endgegner mit Kanone, Raketen, Stampfen; Schwachstelle ist der Kern in der Brust). Regeln ohne Grafik in `quelle/gegner.js`, Wege durchs Straßennetz in `quelle/pfad.js`.
+- **Held:** 100 Lebenspunkte, erholt sich nach fünf Sekunden ohne Treffer; Energiekerne erledigter Roboter heilen (`quelle/held.js`, `quelle/gefecht.js`). Kopftreffer zählen doppelt.
+- **Wellen-Modus:** immer größere Wellen, jede fünfte mit Koloss; Punkte, Rekord wird gemerkt (`quelle/wellen.js`).
+- **Kampagne:** offene Stadt; der nächste Auftrag ist als Lichtsäule und auf der Karte markiert. Ein Auftrag ist eine Liste von Schritten (Funk, Gehen, Kampf, Halten, Zerstören, Sammeln, Endgegner, Tageszeit/Wetter setzen, sicherer Punkt). Die Maschine dazu steht in `quelle/kampagne.js` und spricht nur über eine schmale Schnittstelle mit dem Spiel; die Geschichte steht als reine Daten in `quelle/kampagne_daten.js` und wird von `pruefe()` und einem Durchspiel-Test geprüft. Wer fällt, startet am letzten sicheren Punkt. Fortschritt wird im Browser gemerkt.
+- **Hauptmenü:** Kampagne (fortsetzen, Auftragsliste nach Kapiteln, von vorn), Wellen-Modus, freies Erkunden, Einstellungen (Grafik, Blick-Tempo, Lautstärke); Pause mit Esc/P bzw. Knopf am Handy. Hinter dem Menü fährt die Kamera durch die lebende Stadt.
+- **Anzeige:** Lebensbalken, Trefferzeichen, Schadensrichtung, Auftrag mit Richtungspfeil und Entfernung, Stadtkarte, Funk-Kasten mit Sprecher, Wellen-Zähler, Balken des Endgegners.
+- **Handy:** Zielhilfe (ein Schuss knapp neben einen Roboter wird auf ihn gelenkt), Funk per Antippen weiter, Pause-Knopf.
+
+Wege, die zur Wahl standen: (a) Kampagne als feste Abfolge von Arenen – einfach, aber nicht die gewünschte offene Stadt; (b) offene Stadt mit Auftragsmarken und Schritt-Maschine – gewählt, weil sie zur Stadt passt und sich Inhalt als Daten ergänzen lässt; (c) frei geskriptete Missionen in Code – am flexibelsten, aber nicht prüfbar und fehleranfällig.

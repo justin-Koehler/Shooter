@@ -57,6 +57,19 @@ export class Schlacht {
     return best;
   }
 
+  // Zielhilfe (Handy): der Roboter, der dem Fadenkreuz am nächsten ist und höchstens 'winkel' (Bogenmaß) daneben liegt.
+  // Liefert { g, t, dx, dy, dz } mit der Richtung auf seine Körpermitte, oder null.
+  imKegel(ox, oy, oz, dx, dy, dz, winkel, max) {
+    let best = null, bw = winkel;
+    for (const g of this.gegner) {
+      const k = g.k, vx = k.x - ox, vy = k.y + g.a.h * 0.6 - oy, vz = k.z - oz, l = Math.hypot(vx, vy, vz);
+      if (l > max || l < 0.5) continue;
+      const w = Math.acos(Math.max(-1, Math.min(1, (vx * dx + vy * dy + vz * dz) / l)));
+      if (w < bw) { bw = w; best = { g, t: l, dx: vx / l, dy: vy / l, dz: vz / l }; }
+    }
+    return best;
+  }
+
   treffe(g, schaden, kopf, kern) {
     if (g.leben <= 0) return;
     g.leben -= schaden * (kern ? g.a.kern : kopf ? g.a.kopf : 1);

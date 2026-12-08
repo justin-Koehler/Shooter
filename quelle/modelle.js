@@ -33,6 +33,10 @@ function legeZusammen(liste) {
   });
 }
 
+// Der Lader zählt gleiche Knotennamen durch ("rumpf_1"); hier gilt der Name aus der Datei.
+let KNOTEN = null;
+const echterName = (k, a) => (KNOTEN && a && KNOTEN[a.nodes] && KNOTEN[a.nodes].name) || k.name;
+
 function wandle(node, assoc, wurzel) {
   node.updateMatrix();
   const eigen = [], kinder = {};
@@ -43,7 +47,7 @@ function wandle(node, assoc, wurzel) {
     if (a && a.nodes !== undefined) {
       const kind = wandle(k, assoc, false);
       if (m4) { kind.pos.applyMatrix4(m4); kind.quat.premultiply(node.quaternion); }
-      kinder[k.name] = kind;
+      kinder[echterName(k, a)] = kind;
     } else if (k.isMesh) eigen.push(vorbereiten(k, m4));
   }
   return { name: node.name, teile: legeZusammen(eigen), kinder, pos: node.position.clone(), quat: node.quaternion.clone() };
@@ -69,7 +73,9 @@ export async function ladeGlb(quelle) {
   const gltf = typeof quelle === 'string' ? await lader.loadAsync(quelle)
     : await lader.parseAsync(quelle.buffer.slice(quelle.byteOffset, quelle.byteOffset + quelle.byteLength), '');
   const out = {};
+  KNOTEN = gltf.parser.json.nodes;
   for (const k of gltf.scene.children) out[k.name] = wandle(k, gltf.parser.associations, true);
+  KNOTEN = null;
   return out;
 }
 
