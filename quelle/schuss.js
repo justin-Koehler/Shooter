@@ -33,7 +33,7 @@ void main() {
   vec3 mitte = mix( aA, aB, position.y );
   vec3 seite = normalize( cross( achse, cameraPosition - mitte ) );
   float weit = distance( cameraPosition, mitte );
-  vec3 w = mitte + seite * position.x * max( 0.09, weit * 0.006 );
+  vec3 w = mitte + seite * position.x * max( 0.09, weit * 0.006 ) * ( 0.4 + 0.6 * min( aStark, 3.0 ) );
   vQ = position.xy; vS = aStark;
   gl_Position = projectionMatrix * viewMatrix * vec4( w, 1.0 );
 }`;
@@ -48,6 +48,25 @@ void main() {
   if ( max( c.r, max( c.g, c.b ) ) < 0.01 ) discard;
   gl_FragColor = vec4( c, 1.0 );
 }`;
+// Ein Vorrat leuchtender Bolzen: setze(k, ax,ay,az, bx,by,bz, stark), danach fertig().
+export function bolzenNetz(n, farbe, breit = 1) {
+  const g = new THREE.InstancedBufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([-0.5 * breit, 0, 0, 0.5 * breit, 0, 0, 0.5 * breit, 1, 0, -0.5 * breit, 1, 0], 3));
+  g.setIndex([0, 1, 2, 0, 2, 3]);
+  const A = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3), B = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3), S = new THREE.InstancedBufferAttribute(new Float32Array(n), 1);
+  for (const a of [A, B, S]) a.setUsage(THREE.DynamicDrawUsage);
+  g.setAttribute('aA', A); g.setAttribute('aB', B); g.setAttribute('aStark', S);
+  g.instanceCount = n;
+  const netz = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uFarbe: { value: new THREE.Color(farbe[0], farbe[1], farbe[2]) } }, vertexShader: BOLZEN_V, fragmentShader: BOLZEN_F, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
+  netz.frustumCulled = false; netz.renderOrder = 7;
+  return {
+    netz, n,
+    setze(k, ax, ay, az, bx, by, bz, stark) { A.setXYZ(k, ax, ay, az); B.setXYZ(k, bx, by, bz); S.array[k] = stark; },
+    aus(k) { S.array[k] = 0; },
+    fertig() { A.needsUpdate = B.needsUpdate = S.needsUpdate = true; },
+  };
+}
+
 const FUNKEN_V = `
 attribute float aLeben; attribute vec3 aFarbe;
 varying float vL; varying vec3 vF;
@@ -193,11 +212,11 @@ export class Schuss {
     }
   }
 
-  fleck(p, n) {
+  fleck(p, n, gross = 1) {
     const k = this.kNaechster; this.kNaechster = (k + 1) % this.nK;
     const u = Math.abs(n.y) > 0.9 ? _a.set(1, 0, 0) : _a.set(0, 1, 0).cross(n).normalize();
     const v = _b.copy(n).cross(u);
-    const s = 0.16 + Math.random() * 0.1, e = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+    const s = (0.16 + Math.random() * 0.1) * gross, e = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
     for (let q = 0; q < 4; q++) {
       const o = (k * 4 + q) * 3;
       this.kPos[o] = p.x + (u.x * e[q][0] + v.x * e[q][1]) * s + n.x * 0.012;

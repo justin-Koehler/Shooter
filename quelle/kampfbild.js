@@ -1,0 +1,212 @@
+// Zeigt die Schlacht: Roboter-Modelle bewegen, Geschosse, Explosionen, Trümmer, Aufsammler, Wegmarken.
+import * as THREE from 'three';
+import { alsObjekt, flach } from './modelle.js';
+import { artMaterial } from './material.js';
+import { bolzenNetz } from './schuss.js';
+
+const _v = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _e = new THREE.Euler();
+const WEISS = new THREE.MeshBasicMaterial({ color: 0xffffff });
+
+// Ersatzfigur aus Quadern, solange ein Blender-Modell fehlt. Gleiche Gelenknamen wie die Modelle.
+function ersatz(art, a) {
+  const dunkel = new THREE.MeshStandardMaterial({ color: art === 'koloss' ? 0x3a3f46 : 0x24272c, roughness: 0.5, metalness: 0.6 });
+  const auge = new THREE.MeshBasicMaterial({ color: 0xff3a1a });
+  const o = new THREE.Group(); o.teil = {};
+  const h = a.h, b = a.r * 1.5;
+  const kasten = (eltern, name, w, hh, t, x, y, z, mat = dunkel, oy = 0) => {
+    const g = new THREE.Group(); g.position.set(x, y, z); eltern.add(g);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, hh, t), mat); m.position.y = oy; g.add(m);
+    if (name) o.teil[name] = g;
+    return g;
+  };
+  if (art === 'spaeher') {
+    kasten(o, null, 0.7, 0.3, 0.5, 0, 0.3, 0);
+    kasten(o, 'auge', 0.12, 0.12, 0.2, 0.36, 0.3, 0, auge);
+    kasten(o, 'rotor_l', 0.5, 0.03, 0.08, 0, 0.5, -0.4); kasten(o, 'rotor_r', 0.5, 0.03, 0.08, 0, 0.5, 0.4);
+    return o;
+  }
+  const rumpf = kasten(o, 'rumpf', b * 0.8, h * 0.34, b * 1.3, 0, h * 0.52, 0, dunkel, h * 0.17);
+  const kopf = kasten(rumpf, 'kopf', b * 0.45, h * 0.1, b * 0.5, 0, h * 0.36, 0, dunkel, h * 0.05);
+  kasten(kopf, null, 0.04, h * 0.03, b * 0.4, b * 0.23, h * 0.06, 0, auge);
+  if (art === 'koloss') kasten(rumpf, 'kern', 0.1, h * 0.12, b * 0.5, b * 0.41, h * 0.17, 0, new THREE.MeshBasicMaterial({ color: 0xff7a1a }));
+  for (const [n, z] of [['l', -1], ['r', 1]]) {
+    const bein = kasten(o, 'bein_' + n, b * 0.4, h * 0.26, b * 0.4, 0, h * 0.5, z * b * 0.4, dunkel, -h * 0.13);
+    kasten(bein, 'schenkel_' + n, b * 0.34, h * 0.24, b * 0.34, 0, -h * 0.26, 0, dunkel, -h * 0.12);
+    const arm = kasten(rumpf, 'arm_' + n, b * 0.32, h * 0.18, b * 0.32, 0, h * 0.3, z * b * 0.85, dunkel, -h * 0.09);
+    kasten(arm, 'unterarm_' + n, b * 0.36, h * 0.2, b * 0.36, 0, -h * 0.18, 0, dunkel, -h * 0.1);
+  }
+  return o;
+}
+
+export class Kampfbild {
+  constructor(scene, modelle, M, schuss) {
+    this.scene = scene; this.modelle = modelle || {}; this.M = M; this.schuss = schuss;
+    this.bilder = new Map();       // Gegner-Nummer -> { o, g }
+    this.gruppe = new THREE.Group(); scene.add(this.gruppe);
+    this.bolzen = bolzenNetz(90, [1.0, 0.25, 0.1]);
+    this.strahlen = bolzenNetz(24, [1.0, 0.55, 0.15], 6);   // Lichtsäulen beim Absetzen, Wegmarken
+    scene.add(this.bolzen.netz, this.strahlen.netz);
+    this.saeulen = [];             // { x, z, rest, dauer }
+    this.marken = [];              // dauerhafte Lichtsäulen: { x, z, farbe }
+    this.marke = bolzenNetz(6, [0.2, 0.85, 1.0], 14); scene.add(this.marke.netz);
+    this.licht = new THREE.PointLight(0xffa040, 0, 40, 1.4); scene.add(this.licht);
+    // Trümmer
+    const N = 70;
+    this.nT = N; this.tr = []; this.tNaechster = 0;
+    const teile = ['truemmer1', 'truemmer2', 'truemmer3'].map((n) => this.modelle[n]).filter(Boolean);
+    this.trNetze = (teile.length ? teile.map((m) => flach(m)[0].geo) : [new THREE.BoxGeometry(0.3, 0.12, 0.2), new THREE.BoxGeometry(0.16, 0.16, 0.4)]).map((geo) => {
+      const im = new THREE.InstancedMesh(geo, M.panzer, N);
+      im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled = false; im.castShadow = true;
+      for (let k = 0; k < N; k++) im.setMatrixAt(k, _m.makeScale(0, 0, 0));
+      scene.add(im);
+      return im;
+    });
+    for (let k = 0; k < N; k++) this.tr.push({ rest: 0, p: new THREE.Vector3(), v: new THREE.Vector3(), d: new THREE.Vector3(), w: new THREE.Vector3(), netz: k % this.trNetze.length });
+    // Aufsammler
+    this.sammler = [];             // { typ, x, y, z, o }
+    this.zeit = 0;
+  }
+
+  _figur(art, a) {
+    const mod = this.modelle[art];
+    const o = mod ? alsObjekt(mod, (ar) => artMaterial(this.M, ar)) : ersatz(art, a);
+    o.traverse((x) => { if (x.isMesh) { x.castShadow = true; x.userData.mat = x.material; } });
+    return o;
+  }
+
+  dazu(g) {
+    const o = this._figur(g.art, g.a);
+    this.gruppe.add(o);
+    this.bilder.set(g.nr, { o, g, blitz: false, feuer: 0 });
+    this.saeulen.push({ x: g.k.x, z: g.k.z, rest: 0.7, dauer: 0.7 });
+    this.schuss.funkenWurf(_v.set(g.k.x, g.k.y + 0.3, g.k.z), { x: 0, y: 1, z: 0 }, 18, [1.0, 0.6, 0.2], 6);
+  }
+
+  leeren() {
+    for (const b of this.bilder.values()) this.gruppe.remove(b.o);
+    this.bilder.clear();
+    for (const s of this.sammler) this.scene.remove(s.o);
+    this.sammler.length = 0; this.saeulen.length = 0; this.marken.length = 0;
+  }
+
+  aufsammler(typ, x, z) {
+    const mod = this.modelle[typ];
+    const o = mod ? alsObjekt(mod, (ar) => artMaterial(this.M, ar)) : new THREE.Mesh(new THREE.OctahedronGeometry(0.28), new THREE.MeshBasicMaterial({ color: typ === 'herz' ? 0x3dff8a : 0x3fd0ff }));
+    o.position.set(x, 0.9, z);
+    this.scene.add(o);
+    const s = { typ, x, z, o };
+    this.sammler.push(s);
+    return s;
+  }
+  nimm(s) { this.scene.remove(s.o); this.sammler.splice(this.sammler.indexOf(s), 1); }
+
+  explosion(x, y, z, gross) {
+    const p = _v.set(x, y, z), oben = { x: 0, y: 1, z: 0 };
+    this.schuss.funkenWurf(p, oben, Math.round(26 * gross), [1.0, 0.6, 0.2], 9 * Math.sqrt(gross));
+    this.schuss.funkenWurf(p, oben, Math.round(12 * gross), [1.0, 0.9, 0.7], 5);
+    this.schuss.fleck(_v.set(x, 0.02, z), new THREE.Vector3(0, 1, 0), 4 * gross);
+    this.licht.position.set(x, y + 1, z); this.licht.intensity = 240 * gross; this.licht.distance = 30 + 20 * gross;
+    const n = Math.round(5 * gross);
+    for (let k = 0; k < n; k++) {
+      const t = this.tr[this.tNaechster]; this.tNaechster = (this.tNaechster + 1) % this.nT;
+      t.rest = 3 + Math.random() * 2; t.p.set(x, y, z);
+      t.v.set((Math.random() - 0.5) * 12, 3 + Math.random() * 8, (Math.random() - 0.5) * 12);
+      t.w.set(Math.random() * 10, Math.random() * 10, Math.random() * 10); t.d.set(0, 0, 0);
+      t.gross = 0.8 + Math.random() * 0.9 * Math.sqrt(gross);
+    }
+  }
+
+  // Ereignisse aus Schlacht.schritt; liefert nichts, zeigt nur.
+  ereignis(e) {
+    if (e.typ === 'schuss') { const b = this.bilder.get(e.g.nr); if (b) b.feuer = 0.12; }
+    else if (e.typ === 'tot') {
+      const b = this.bilder.get(e.g.nr);
+      if (b) { this.gruppe.remove(b.o); this.bilder.delete(e.g.nr); }
+      const gross = e.g.art === 'koloss' ? 5 : e.g.art === 'brecher' ? 2 : e.g.art === 'spaeher' ? 0.7 : 1;
+      this.explosion(e.g.k.x, e.g.k.y + e.g.a.h * 0.5, e.g.k.z, gross);
+    } else if (e.typ === 'einschlag') this.schuss.funkenWurf(_v.set(e.x, e.y, e.z), { x: 0, y: 0.6, z: 0 }, 6, [1.0, 0.35, 0.15], 4);
+    else if (e.typ === 'explosion') this.explosion(e.x, e.y, e.z, 1.6);
+    else if (e.typ === 'stampf') { this.schuss.funkenWurf(_v.set(e.x, 0.2, e.z), { x: 0, y: 0.4, z: 0 }, 60, [1.0, 0.7, 0.3], 14); this.schuss.fleck(_v.set(e.x, 0.02, e.z), new THREE.Vector3(0, 1, 0), 9); }
+  }
+
+  schritt(dt, schlacht, kamera) {
+    this.zeit += dt;
+    // Roboter
+    for (const b of this.bilder.values()) {
+      const g = b.g, o = b.o, k = g.k, T = o.teil;
+      const landet = g.zustand === 'landet' ? Math.max(0, g.uhr) : 0;
+      o.position.set(k.x, k.y + landet * landet * 14, k.z);
+      o.rotation.y = g.gier + Math.PI / 2;
+      b.feuer = Math.max(0, b.feuer - dt);
+      if (g.art === 'spaeher') {
+        if (T.rotor_l) T.rotor_l.rotation.y += 40 * dt;
+        if (T.rotor_r) T.rotor_r.rotation.y -= 40 * dt;
+        o.rotation.z = -Math.min(0.35, g.tempo * 0.04);
+      } else {
+        const f = g.art === 'koloss' ? 0.75 : g.art === 'brecher' ? 1.5 : 2.6, ph = g.gang * f, st = Math.min(1, g.tempo / 2);
+        const sw = Math.sin(ph) * 0.62 * st;
+        if (T.bein_l) T.bein_l.rotation.z = sw;
+        if (T.bein_r) T.bein_r.rotation.z = -sw;
+        if (T.schenkel_l) T.schenkel_l.rotation.z = -Math.max(0, Math.cos(ph)) * 0.8 * st;
+        if (T.schenkel_r) T.schenkel_r.rotation.z = -Math.max(0, -Math.cos(ph)) * 0.8 * st;
+        o.position.y += Math.abs(Math.cos(ph)) * 0.05 * st * g.a.h / 1.9;
+        const zielt = g.sieht && g.a.reichweite, schlag = g.schlag > 0 ? 1 - g.schlag / 0.42 : 0, stampf = g.stampf > 0 ? 1 - g.stampf / 0.7 : 0;
+        if (T.arm_l) T.arm_l.rotation.z = -sw * 0.6 + (g.art === 'brecher' ? schlag * 2.2 - (g.schlag > 0 ? 1.0 : 0) : 0);
+        if (T.arm_r) T.arm_r.rotation.z = (zielt ? 1.0 : sw * 0.6) + (g.art === 'brecher' ? schlag * 2.2 - (g.schlag > 0 ? 1.0 : 0) : 0) - b.feuer * 1.5;
+        if (T.unterarm_r) T.unterarm_r.rotation.z = zielt ? 0.5 : 0.15;
+        if (T.unterarm_l) T.unterarm_l.rotation.z = 0.2;
+        if (T.rumpf) T.rumpf.rotation.z = (g.art === 'brecher' && g.tempo > 6 ? -0.25 : 0) - stampf * 0.2;
+        if (stampf > 0 && T.bein_r) T.bein_r.rotation.z = Math.sin(stampf * Math.PI) * 0.9;
+      }
+      // kurz weiß aufblitzen, wenn getroffen
+      const blitz = g.getroffen > 0.1;
+      if (blitz !== b.blitz) { b.blitz = blitz; o.traverse((x) => { if (x.isMesh) x.material = blitz ? WEISS : x.userData.mat; }); }
+    }
+    // Geschosse der Roboter
+    const B = this.bolzen;
+    let n = 0;
+    for (const s of schlacht.geschosse) {
+      if (n >= B.n) break;
+      const rak = s.art === 'rakete', l = rak ? 0.05 : 0.035;
+      B.setze(n++, s.x - s.vx * l, s.y - s.vy * l, s.z - s.vz * l, s.x, s.y, s.z, rak ? 2.6 : 1);
+      if (rak && Math.random() < 0.6) this.schuss.funkenWurf(_v.set(s.x, s.y, s.z), { x: -s.vx * 0.05, y: 0.2, z: -s.vz * 0.05 }, 1, [1.0, 0.6, 0.25], 1.5);
+    }
+    for (; n < B.n; n++) B.aus(n);
+    B.fertig();
+    // Lichtsäulen beim Absetzen
+    const S = this.strahlen;
+    n = 0;
+    for (let k = this.saeulen.length - 1; k >= 0; k--) {
+      const s = this.saeulen[k]; s.rest -= dt;
+      if (s.rest <= 0) { this.saeulen.splice(k, 1); continue; }
+      if (n < S.n) S.setze(n++, s.x, 0, s.z, s.x, 70, s.z, 1.6 * s.rest / s.dauer);
+    }
+    for (; n < S.n; n++) S.aus(n);
+    S.fertig();
+    // Wegmarken (dauerhafte Lichtsäulen, pulsieren)
+    const Mk = this.marke;
+    n = 0;
+    for (const m of this.marken) if (n < Mk.n) Mk.setze(n++, m.x, 0, m.z, m.x, 90, m.z, 0.5 + 0.2 * Math.sin(this.zeit * 3));
+    for (; n < Mk.n; n++) Mk.aus(n);
+    Mk.fertig();
+    // Licht der Explosion klingt ab
+    this.licht.intensity *= Math.max(0, 1 - 7 * dt);
+    // Trümmer
+    for (const im of this.trNetze) im.userData.neu = false;
+    for (let k = 0; k < this.nT; k++) {
+      const t = this.tr[k];
+      if (t.rest <= 0) continue;
+      t.rest -= dt;
+      const im = this.trNetze[t.netz]; im.userData.neu = true;
+      if (t.rest <= 0) { im.setMatrixAt(k, _m.makeScale(0, 0, 0)); continue; }
+      t.v.y -= 20 * dt; t.p.addScaledVector(t.v, dt);
+      if (t.p.y < 0.12) { t.p.y = 0.12; t.v.y *= -0.35; t.v.x *= 0.6; t.v.z *= 0.6; t.w.multiplyScalar(0.5); }
+      t.d.addScaledVector(t.w, dt);
+      const sk = t.gross * Math.min(1, t.rest * 2);
+      im.setMatrixAt(k, _m.compose(t.p, _q.setFromEuler(_e.set(t.d.x, t.d.y, t.d.z)), _s.set(sk, sk, sk)));
+    }
+    for (const im of this.trNetze) if (im.userData.neu) im.instanceMatrix.needsUpdate = true;
+    // Aufsammler drehen sich und schweben
+    for (const s of this.sammler) { s.o.rotation.y += 2 * dt; s.o.position.y = 0.9 + Math.sin(this.zeit * 2.5 + s.x) * 0.12; }
+  }
+}
