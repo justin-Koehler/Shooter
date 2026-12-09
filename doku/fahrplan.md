@@ -12,7 +12,7 @@ Phase 0–2: Bibel, Stadtplan, Graubox, Kampagne in Lighthaven, neue Oberfläche
 Phase 3 zum Teil: Roboter kommen überall hin, Wahrzeichen von 91 % sichtbar, 12 von 22 Kampfplätzen gut.
 
 ## Stufe A – Graubox fertig (Phase 3)
-- [ ] A1 Restliche 10 Kampfplätze: Deckung, Hochpunkt, etwas für jeden Helden (Kante, Laternen, lange Linie)
+- [~] A1 entfällt: Kampfplätze kommen je Auftrag in Stufe D
 - [ ] A2 Lange Blicke: 18 von 38 Straßenenden ohne Ziel
 - [ ] A3 Drei Ebenen: Treppe auf die Hochbahn, ein Dach, Tunnelstück Baulos 7
 - [ ] A4 Browser-Test, veröffentlichen
@@ -57,9 +57,16 @@ Phase 3 zum Teil: Roboter kommen überall hin, Wahrzeichen von 91 % sichtbar, 12
 - [ ] F3 Leistung: 60 fps Laptop, 30 Handy
 - [ ] F4 Zugänglichkeit: Untertitelgröße, Farbschwäche, Wackeln/Blitze aus, Tasten umlegen
 
-## Widersprüche – du entscheidest
-1. Bibel: Helden haben 80–190 Leben. Hero-Shooter-Maß: eher 200–250. Was gilt?
-2. Bibel: keine Minikarte. Spiel hat eine. Weg damit?
-3. Bibel: 5 Helden. Spiel hat 7 (Haken, Frost, Kurbel, Schatten extra). Streichen oder behalten?
-4. Bibel: 18 Aufträge. Spiel hat 30. Neu schreiben?
-5. Offen aus der Bibel: Geräte, Erst-Tester, Musik Weg A/B.
+## Entscheidungen (2026-12-09)
+Bibel freigegeben: alles 1:1 umsetzen. Letzter Stand vor dem Umbau: Commit 0d9f96a.
+1. Heldenleben nach Bibel: Funke 100, Granit 190 (−20 % Schaden), Volta 80, Zirkel 120, Lot 90.
+2. Minikarte fällt weg – aber erst, wenn Zielmarke und laternengelbe Führung stehen.
+3. 5 Helden. Haken, Frost, Kurbel, Schatten nicht wählbar; ihr Code wird für Zirkel und Lot genutzt.
+4. 18 Aufträge, aus den 30 umgebaut (gleiche Kennungen wo möglich). Alte Spielstände werden umgerechnet.
+5. Frühere Wünsche bleiben: große Schwärme, Overwatch-HUD, Gegner mit Leben/Rüstung/Schild.
+6. Kampfplätze werden je Bibel-Auftrag in Stufe D gebaut, nicht mehr für die alten 30 (A1 entfällt).
+
+## Arbeitsreihenfolge
+1. Helden-Grundwerte + Gegnerwerte zusammen (C1 Werte + B1), Zeit bis zum Abschuss abstimmen
+2. B2–B6 Gegner, dann C1–C3 Helden komplett
+3. A2–A4 Graubox, dann D, E, F
