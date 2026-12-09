@@ -2,7 +2,7 @@
 const $ = (id) => document.getElementById(id);
 
 // Wappen der Helden (eigene Zeichnungen)
-const WAPPEN = {
+export const WAPPEN = {
   funke: `<svg viewBox="0 0 120 120"><g stroke="#0a0c12" stroke-width="4" stroke-linejoin="round">
     <path d="M60 6 L70 46 L112 40 L76 62 L96 104 L60 78 L24 104 L44 62 L8 40 L50 46 Z" fill="#fff7c2"/>
     <circle cx="60" cy="58" r="16" fill="#3fd0ff"/><circle cx="60" cy="58" r="6" fill="#fff"/></g></svg>`,

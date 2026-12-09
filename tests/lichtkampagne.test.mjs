@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { baueGraubox } from '../quelle/lichtgrau.js';
+import { nutzeNetz } from '../quelle/pfad.js';
+import { MISSIONEN, SPRECHER } from '../quelle/kampagne_daten.js';
+import { pruefe } from '../quelle/kampagne.js';
+import { kampagneNachLichthafen } from '../quelle/lichtkampagne.js';
+
+test('Campaign in Lighthaven: every place lies on a Lighthaven street and the data still checks out', () => {
+  const G = baueGraubox();
+  const M = structuredClone(MISSIONEN);
+  kampagneNachLichthafen(M, G.punkte);
+  nutzeNetz(G.netz, G.punkte);
+  try {
+    assert.deepEqual(pruefe(M, SPRECHER), []);
+    // the walk targets of one mission do not all collapse onto the start
+    for (const m of M) {
+      const ziele = m.schritte.filter((s) => s.ort).map((s) => s.ort.join());
+      assert.ok(new Set([m.start.join(), ...ziele]).size >= Math.min(2, ziele.length + 1), m.id);
+    }
+    // the first mission starts near the Plaza of Lights
+    assert.ok(Math.hypot(M[0].start[0], M[0].start[1]) < 40, JSON.stringify(M[0].start));
+  } finally { nutzeNetz(null, null); }
+});

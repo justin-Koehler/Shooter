@@ -287,6 +287,240 @@
   body.handy #bossleiste { width: 50vw; bottom: max(14px, env(safe-area-inset-bottom)); }
   body.handy #boss-titel { display: none; }
   #t-rennen { width: 56px; height: 56px; left: max(26px, env(safe-area-inset-left)); bottom: max(150px, calc(env(safe-area-inset-bottom) + 120px)); }
+  /* =====================================================================
+     SIGNAL-Look (Mischung): moderner Hero-Shooter-Stil, klar und hell,
+     mit Lighthaven-Akzenten (Laternengelb, Zellenblau, Kernorange, Stempel).
+     Liegt über den alten Regeln; die alten bleiben als Grundlage.
+     ===================================================================== */
+  @font-face { font-family: "Barlow Condensed"; font-style: italic; font-weight: 600; font-display: swap; src: url(schrift/barlow-condensed-latin-600-italic.woff2) format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-style: italic; font-weight: 700; font-display: swap; src: url(schrift/barlow-condensed-latin-700-italic.woff2) format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-style: italic; font-weight: 800 900; font-display: swap; src: url(schrift/barlow-condensed-latin-800-italic.woff2) format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 600; font-display: swap; src: url(schrift/barlow-condensed-latin-600-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 700 900; font-display: swap; src: url(schrift/barlow-condensed-latin-700-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Barlow"; font-style: normal; font-weight: 400 500; font-display: swap; src: url(schrift/barlow-latin-500-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Barlow"; font-style: normal; font-weight: 600; font-display: swap; src: url(schrift/barlow-latin-600-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Barlow"; font-style: normal; font-weight: 700 900; font-display: swap; src: url(schrift/barlow-latin-700-normal.woff2) format("woff2"); }
+
+  :root {
+    --schrift: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", system-ui, sans-serif;
+    --text: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --nacht: #060912; --glas: rgba(9, 15, 27, 0.62); --glas-hell: rgba(255, 255, 255, 0.08); --kante: rgba(255, 255, 255, 0.16);
+    --zelle: #46d2ff; --kern: #ff7a1f; --gelb: #ffc531; --feuer: #ec3a2c; --papier: #f3f1ea;
+    --schraeg: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+    --ecke: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  }
+  html, body { font-family: var(--text); }
+
+  /* --- Ladebild --- */
+  #lade { background: radial-gradient(ellipse at 30% 40%, #10203a 0%, var(--nacht) 65%); }
+  #lade h1, #m-kopf h1 { font: italic 800 clamp(44px, 9vw, 104px)/0.84 var(--schrift); letter-spacing: 0.005em; color: #fff; text-shadow: 0 0 34px rgba(70, 210, 255, 0.28); transform: none; text-transform: uppercase; }
+  #lade-rahmen { height: 4px; background: rgba(255, 255, 255, 0.1); transform: skewX(-30deg); }
+  #lade-balken { background: linear-gradient(90deg, var(--zelle), var(--gelb)); box-shadow: 0 0 12px var(--gelb); }
+  #lade-text { font: italic 600 15px var(--schrift); letter-spacing: 0.18em; text-transform: uppercase; }
+
+  /* --- Menü --- */
+  #menue { background:
+      repeating-linear-gradient(115deg, rgba(70, 210, 255, 0.035) 0 2px, transparent 2px 16px),
+      linear-gradient(100deg, rgba(6, 9, 18, 0.95) 0%, rgba(6, 9, 18, 0.8) 34%, rgba(6, 9, 18, 0.18) 70%, rgba(6, 9, 18, 0.05) 100%); }
+  #m-kopf { position: relative; }
+  #m-kopf h1 span { display: block; padding-left: 0.42em; color: var(--gelb); text-shadow: 0 0 30px rgba(255, 197, 49, 0.35); }
+  #m-kopf h1::after { content: ''; display: block; width: 2.6em; height: 0.07em; margin: 0.14em 0 0 0.44em; background: linear-gradient(90deg, var(--gelb), rgba(255, 197, 49, 0)); transform: skewX(-30deg); }
+  #m-kopf p { font: 600 clamp(13px, 2.1vh, 17px)/1.45 var(--text); color: #c3cad8; }
+  .stempel { position: absolute; left: clamp(250px, 34vh, 400px); top: -0.4em; font: italic 800 13px/1 var(--schrift); letter-spacing: 0.2em; color: var(--gelb); border: 2px solid currentColor; outline: 1px solid currentColor; outline-offset: 2px;
+    padding: 6px 10px 5px; transform: rotate(-7deg); opacity: 0.8; text-transform: uppercase; white-space: nowrap; mix-blend-mode: screen; }
+  @media (max-width: 700px), (max-height: 520px) { .stempel { display: none; } }
+  .tafel { gap: clamp(6px, 1.2vh, 10px); }
+  .tafel h2 { font: italic 800 clamp(30px, 6.8vh, 56px)/1 var(--schrift); color: #fff; text-shadow: none; transform: none; text-transform: uppercase; letter-spacing: 0.01em; }
+  .tafel h2::after { content: ''; display: block; width: 72px; height: 4px; margin-top: 6px; background: var(--gelb); transform: skewX(-30deg); }
+  .tafel p { font-family: var(--text); font-weight: 500; color: #c3cad8; }
+  .tafel > button { transform: none; border: none; box-shadow: none; clip-path: var(--schraeg); background: var(--glas); color: #fff; padding: clamp(9px, 1.7vh, 14px) 26px clamp(9px, 1.7vh, 14px) 36px;
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: background-color 0.12s, color 0.12s, padding 0.15s; }
+  .tafel > button::before { content: ''; position: absolute; left: 12px; top: 0; bottom: 0; width: 4px; background: var(--zelle); transform: skewX(-25deg); transform-origin: bottom; transition: width 0.15s, background-color 0.12s; }
+  .tafel > button > * { transform: none; }
+  .tafel > button b { font: italic 800 clamp(19px, 3.4vh, 27px)/1.05 var(--schrift); letter-spacing: 0.02em; }
+  .tafel > button small { font: 600 12.5px/1.3 var(--text); color: #9aa6bb; margin-top: 2px; }
+  .tafel > button:hover, .tafel > button:focus-visible { background: var(--gelb); color: var(--nacht); transform: none; box-shadow: none; padding-left: 42px; }
+  .tafel > button:hover::before, .tafel > button:focus-visible::before { background: var(--nacht); }
+  .tafel > button:hover small, .tafel > button:focus-visible small { color: #3a3320; }
+  .tafel > button:active { transform: translateY(1px); box-shadow: none; filter: brightness(0.92); }
+  .tafel > button.haupt { background: var(--feuer); color: #fff; }
+  .tafel > button.haupt::before { background: #fff; }
+  .tafel > button.haupt small { color: rgba(255, 255, 255, 0.82); }
+  .tafel > button.haupt:hover, .tafel > button.haupt:focus-visible { background: #ff5243; color: #fff; }
+  .tafel > button.haupt:hover::before { background: #fff; }
+  .tafel > button.haupt:hover small { color: #fff; }
+  .tafel > button.klein { background: transparent; color: #c3cad8; border: none; box-shadow: none; padding: 6px 18px 6px 24px; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .tafel > button.klein::before { width: 3px; background: rgba(255, 255, 255, 0.35); }
+  .tafel > button.klein b { font: italic 700 clamp(14px, 2.4vh, 17px)/1 var(--schrift); letter-spacing: 0.14em; text-transform: uppercase; }
+  .tafel > button.klein:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+  .tafel > button.klein:hover::before { background: var(--gelb); }
+  .tafel.an > button { animation: rein 0.22s ease-out both; }
+  .tafel.an > button:nth-of-type(2) { animation-delay: 0.03s; } .tafel.an > button:nth-of-type(3) { animation-delay: 0.06s; }
+  .tafel.an > button:nth-of-type(4) { animation-delay: 0.09s; } .tafel.an > button:nth-of-type(5) { animation-delay: 0.12s; } .tafel.an > button:nth-of-type(6) { animation-delay: 0.15s; }
+  @keyframes rein { from { opacity: 0; transform: translateX(-18px); } }
+  @media (prefers-reduced-motion: reduce) { .tafel.an > button { animation: none; } }
+  .kapitel { font: italic 800 14px/1.2 var(--schrift); color: var(--zelle); text-shadow: none; letter-spacing: 0.16em; }
+  #m-liste button { border: none; clip-path: var(--schraeg); background: var(--glas); color: #fff; padding: 7px 18px; box-shadow: none; font: 600 14px var(--text); }
+  #m-liste button i { font: italic 800 15px var(--schrift); color: var(--gelb); }
+  #m-liste button:hover { background: var(--gelb); color: var(--nacht); }
+  #m-liste button:hover i { color: var(--nacht); }
+  #m-liste button.naechste { background: rgba(255, 197, 49, 0.9); color: var(--nacht); }
+  #m-liste button.naechste i { color: var(--nacht); }
+  #m-liste button.zu { background: rgba(9, 15, 27, 0.45); color: #6c768a; }
+  .reihe { background: var(--glas); border: none; border-left: 3px solid var(--zelle); clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+  .reihe label { font: italic 700 16px var(--schrift); letter-spacing: 0.08em; text-transform: uppercase; }
+  .wahl button { clip-path: var(--schraeg); border: none; box-shadow: none; background: var(--glas-hell); color: #fff; font: italic 700 15px var(--schrift); letter-spacing: 0.06em; text-transform: uppercase; }
+  .wahl button:hover { background: rgba(255, 255, 255, 0.18); box-shadow: none; }
+  .wahl button.an { background: var(--gelb); color: var(--nacht); }
+  .zahlen div { background: var(--glas); border: none; border-top: 3px solid var(--zelle); }
+  .zahlen small { font: italic 700 12px var(--schrift); letter-spacing: 0.18em; color: var(--zelle); }
+  .zahlen b { font: italic 800 clamp(24px, 5vh, 38px)/1.05 var(--schrift); }
+  #m-rekord { font: italic 800 18px var(--schrift); letter-spacing: 0.04em; text-shadow: none; }
+
+  /* Heldenkarten */
+  .heldkarte { border: none; box-shadow: none; transform: none; clip-path: var(--ecke); background: linear-gradient(180deg, rgba(14, 22, 38, 0.92), rgba(7, 11, 20, 0.95)); }
+  .heldkarte:hover, .heldkarte:focus-visible { transform: translateY(-4px); box-shadow: none; }
+  .heldkarte.an { box-shadow: none; background: linear-gradient(180deg, color-mix(in srgb, var(--farbe) 22%, #0e1626), rgba(7, 11, 20, 0.96)); }
+  .heldkarte.an::after { content: ''; position: absolute; inset: 0; pointer-events: none; border: 3px solid var(--farbe); clip-path: var(--ecke); }
+  .heldkarte .bild::after { background-image: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.06) 0 2px, transparent 2px 12px); mix-blend-mode: normal; }
+  .heldkarte svg { filter: drop-shadow(0 0 22px rgba(255, 255, 255, 0.35)); transform: none; }
+  .heldkarte .inhalt { transform: none; }
+  .heldkarte h3 { font: italic 800 clamp(30px, 4.8vh, 44px)/1 var(--schrift); text-shadow: none; }
+  .heldkarte .titel { font: italic 700 14px/1.2 var(--schrift); letter-spacing: 0.16em; }
+  .heldkarte p, .heldkarte ul, .heldkarte .superzeile { font-family: var(--text); }
+  .heldkarte .werte { font: italic 700 12px/1 var(--schrift); letter-spacing: 0.12em; }
+  .heldkarte .rolle, .heldkarte .gewaehlt { font: italic 800 12px/1 var(--schrift); letter-spacing: 0.14em; transform: none; clip-path: var(--schraeg); padding: 5px 14px; }
+
+  /* --- HUD --- */
+  #hud { font-family: var(--text); }
+  #karte { border: none; box-shadow: none; transform: none; clip-path: var(--ecke); outline: none; }
+  #oben-links::before { content: ''; position: absolute; left: 0; top: 0; width: 168px; height: 112px; pointer-events: none; z-index: 1;
+    background: linear-gradient(var(--zelle), var(--zelle)) 0 0 / 16px 2px no-repeat, linear-gradient(var(--zelle), var(--zelle)) 0 0 / 2px 16px no-repeat,
+      linear-gradient(var(--zelle), var(--zelle)) 100% 100% / 16px 2px no-repeat, linear-gradient(var(--zelle), var(--zelle)) 100% 100% / 2px 16px no-repeat; }
+  body.handy #oben-links::before { width: 114px; height: 76px; }
+  .modus-frei #oben-links::before { display: none; }
+  #auftrag { transform: none; }
+  #auftrag small { font: italic 800 12px/1 var(--schrift); letter-spacing: 0.2em; clip-path: var(--schraeg); padding: 4px 14px 3px; }
+  #auftrag-text { background: var(--glas); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-left: 3px solid var(--gelb); font: 600 clamp(13px, 1.45vw, 16px)/1.3 var(--text); text-shadow: none; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); padding-right: 20px; }
+  #auftrag-weg { background: var(--glas); font: italic 800 15px var(--schrift); letter-spacing: 0.06em; clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%); padding-right: 16px; }
+  #auftrag-weg.feind { color: var(--kern); }
+  #welle { transform: none; }
+  #welle-text { font: italic 800 clamp(18px, 2.2vw, 26px)/1 var(--schrift); letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 26px 5px; box-shadow: none; clip-path: var(--schraeg); }
+  #welle-rest { font: italic 700 15px var(--schrift); letter-spacing: 0.1em; text-transform: uppercase; color: #dfe6f2; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9); }
+  /* Leben: Zellen wie Akkuzellen, Zahl groß links */
+  #leben { transform: none; padding-left: clamp(64px, 5.8vw, 78px); }
+  #leben small { display: inline-block; font: italic 800 12px/1 var(--schrift); letter-spacing: 0.2em; color: var(--nacht); background: var(--heldfarbe, var(--gelb)); padding: 4px 14px 3px; clip-path: var(--schraeg); text-shadow: none; }
+  #leben-zahl { left: 0; right: auto; top: auto; bottom: -3px; font: italic 800 clamp(32px, 3.6vw, 46px)/1 var(--schrift); color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7); }
+  #leben .balken { height: 16px; margin-top: 6px; border: none; outline: none; background: rgba(9, 15, 27, 0.7); transform: skewX(-24deg); }
+  #leben .balken:not(.duenn)::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), rgba(6, 9, 18, 0.9) calc(10% - 2px) 10%); }
+  #leben-balken { background: linear-gradient(180deg, #8ae6ff, var(--zelle) 55%, #1d9bd0); box-shadow: 0 0 12px rgba(70, 210, 255, 0.55); }
+  #leben-nach { background: #fff; }
+  #leben .balken.duenn { height: 4px; margin-top: 5px; }
+  #ausdauer-balken { background: var(--gelb); }
+  #leben.knapp #leben-balken { background: linear-gradient(180deg, #ffb070, var(--kern)); box-shadow: 0 0 14px var(--kern); }
+  #leben.knapp #leben-zahl { color: var(--kern); }
+  /* Superkraft: Mitte unten, Ring mit Strichen */
+  #super, .modus-frei #super { left: 50%; transform: translateX(-50%); bottom: max(14px, env(safe-area-inset-bottom)); }
+  #super-ring { width: 74px; height: 74px; position: relative; box-shadow: 0 0 0 2px rgba(6, 9, 18, 0.8); background: conic-gradient(var(--heldfarbe, var(--gelb)) var(--fuell), rgba(255, 255, 255, 0.14) 0); }
+  #super-ring::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(transparent 0 8.6deg, rgba(6, 9, 18, 0.95) 8.6deg 10deg); }
+  #super-ring b { position: relative; z-index: 1; width: 58px; height: 58px; background: rgba(9, 15, 27, 0.9); font: italic 800 22px/1 var(--schrift); }
+  #super small { font: italic 800 12px/1 var(--schrift); letter-spacing: 0.16em; color: #dfe6f2; }
+  #super.bereit #super-ring::after { display: none; }
+  #super.bereit #super-ring b { font-size: 26px; }
+  /* Waffe und Fähigkeiten */
+  #waffe { transform: none; }
+  #munition { font: italic 800 clamp(48px, 7vw, 78px)/0.9 var(--schrift); text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6); }
+  #munition.knapp { color: var(--kern); }
+  #waffe small { font: italic 800 13px/1 var(--schrift); letter-spacing: 0.2em; color: #dfe6f2; text-shadow: 0 1px 4px #000; }
+  #ladeleiste { height: 4px; transform: skewX(-30deg); background: rgba(255, 255, 255, 0.14); }
+  #ladebalken { background: var(--heldfarbe, var(--zelle)); }
+  .chip { font: italic 800 13px/1 var(--schrift); letter-spacing: 0.1em; opacity: 0.7; }
+  .chip i { border: none; background: rgba(255, 255, 255, 0.92); color: var(--nacht); font: italic 800 12px var(--schrift); clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); min-width: 24px; }
+  .chip b { clip-path: var(--schraeg); padding: 8px 16px 7px; background: linear-gradient(90deg, rgba(255, 255, 255, 0.24) var(--fuell), rgba(9, 15, 27, 0.7) var(--fuell)); text-shadow: none; }
+  .chip.bereit b { background: rgba(9, 15, 27, 0.72); box-shadow: inset 0 -3px 0 var(--heldfarbe, var(--gelb)); }
+  .chip.aktiv b { box-shadow: none; }
+  .chip u { clip-path: var(--schraeg); padding: 2px 8px; font: italic 800 12px var(--schrift); }
+  /* Funk: Glasstreifen mit Sprecherfarbe, über der Superkraft */
+  #funk { bottom: max(112px, calc(env(safe-area-inset-bottom) + 104px)); background: var(--glas); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: none; outline: none; box-shadow: none;
+    border-left: 4px solid var(--farbe, var(--zelle)); clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); padding: 10px 26px 12px 16px; }
+  #funk-wer { font: italic 800 14px/1 var(--schrift); letter-spacing: 0.14em; clip-path: var(--schraeg); transform: none; padding: 4px 14px 3px; box-shadow: none; }
+  #funk-text { font: 500 clamp(14px, 1.45vw, 17px)/1.4 var(--text); }
+  #bossleiste { bottom: max(118px, calc(env(safe-area-inset-bottom) + 108px)); }
+  body.handy #funk { bottom: max(6px, env(safe-area-inset-bottom)); }
+  /* große Ansagen */
+  #banner { transform: scale(1.15); }
+  #banner.an { transform: scale(1); }
+  #banner-gross { font: italic 800 clamp(34px, 6.4vw, 80px)/1 var(--schrift); text-transform: uppercase; letter-spacing: 0.02em; padding: 0.1em 0.7em 0.06em; box-shadow: none; clip-path: polygon(0.4em 0, 100% 0, calc(100% - 0.4em) 100%, 0 100%); position: relative; overflow: hidden; }
+  #banner.an #banner-gross { animation: glanz 0.9s ease-out 0.1s; background-image: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.55) 50%, transparent 60%); background-size: 250% 100%; background-repeat: no-repeat; background-position: 150% 0; }
+  @keyframes glanz { from { background-position: 150% 0; } to { background-position: -60% 0; } }
+  #banner.rot #banner-gross { background-color: var(--kern); color: #fff; }
+  #banner.super #banner-gross { box-shadow: none; filter: drop-shadow(0 0 30px var(--heldfarbe, var(--gelb))); }
+  #banner-klein { font: italic 700 clamp(15px, 1.9vw, 21px) var(--schrift); letter-spacing: 0.2em; text-shadow: 0 2px 10px #000; }
+  #hinweis { background: var(--glas); font: italic 700 16px var(--schrift); letter-spacing: 0.08em; clip-path: var(--schraeg); padding: 6px 22px; }
+  #punkte { font: italic 800 clamp(22px, 2.6vw, 32px)/1 var(--schrift); text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7); }
+  #punkte::before { letter-spacing: 0.2em; }
+  #sieg b, #gefallen b { font: italic 800 clamp(48px, 8vw, 116px)/1 var(--schrift); letter-spacing: 0.12em; text-indent: 0.12em; text-transform: uppercase; }
+  #sieg span, #gefallen span { font: italic 700 clamp(14px, 1.5vw, 19px) var(--schrift); letter-spacing: 0.3em; }
+  #gefallen b { color: var(--kern); }
+  #boss-kopf { font-family: var(--schrift); }
+  #boss-name { font: italic 800 clamp(20px, 2.2vw, 30px) var(--schrift); font-variant: normal; text-transform: uppercase; letter-spacing: 0.06em; }
+  #boss-titel { font: italic 600 clamp(12px, 1.1vw, 15px) var(--schrift); }
+  #boss-rahmen { transform: skewX(-24deg); border: none; height: 12px; }
+  /* Leiste oben rechts */
+  #leiste button, #k-fps { background: var(--glas); border: none; clip-path: var(--schraeg); padding: 7px 18px; font: italic 700 14px var(--schrift); letter-spacing: 0.08em; text-transform: uppercase; }
+  #leiste button:hover { background: var(--gelb); color: var(--nacht); }
+  /* Handy-Knöpfe: Glas statt Kreisrand */
+  @media (max-height: 500px) { #banner { top: 30%; } #banner-gross { font-size: clamp(28px, 9vh, 48px); } #funk { width: min(480px, 46vw); bottom: max(100px, calc(env(safe-area-inset-bottom) + 92px)); } }
+  body.handy #leben { padding-left: 46px; }
+  body.handy #leben-zahl { font-size: 26px; right: auto; top: auto; bottom: -2px; }
+  .knopf { background: rgba(9, 15, 27, 0.5); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); font: italic 800 14px var(--schrift); letter-spacing: 0.08em; }
+  /* ---------- HUD nach Hero-Shooter-Vorbild: Bild + Zellen links, Ring Mitte, Kacheln + Munition rechts, leicht gekippt ---------- */
+  #leben { width: clamp(240px, 24vw, 320px); padding-left: 84px; bottom: max(22px, env(safe-area-inset-bottom)); transform: perspective(900px) rotateY(16deg); transform-origin: left bottom; }
+  #leben-bild { position: absolute; left: 0; bottom: -6px; width: 72px; height: 72px; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--heldfarbe, var(--zelle)) 55%, #0b1424), #0b1424 75%);
+    clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
+  #leben-bild::after { content: ''; position: absolute; inset: 0; border: 3px solid var(--heldfarbe, var(--zelle)); clip-path: inherit; pointer-events: none; }
+  #leben-bild svg { width: 78%; height: 78%; filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.3)); }
+  #leben-bild b { font: italic 800 34px var(--schrift); color: #fff; }
+  #leben small#leben-name { display: none; }
+  #leben-zahl { position: relative; left: auto; bottom: auto; display: block; font: italic 800 clamp(26px, 2.6vw, 34px)/1 var(--schrift); }
+  #leben-zahl::after { content: ' / ' attr(data-max); font-size: 0.5em; font-weight: 700; color: rgba(255, 255, 255, 0.7); letter-spacing: 0.04em; }
+  #leben .balken:not(.duenn) { height: 15px; margin-top: 5px; background: rgba(255, 255, 255, 0.12); transform: skewX(-20deg); }
+  #leben .balken:not(.duenn)::after { background: repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--zellen, 4) - 3px), rgba(6, 9, 18, 0.95) calc(100% / var(--zellen, 4) - 3px) calc(100% / var(--zellen, 4))); }
+  #leben-balken { background: linear-gradient(180deg, #ffffff, #dfeaf5); box-shadow: 0 0 10px rgba(70, 210, 255, 0.6); }
+  #leben-nach { background: rgba(255, 122, 31, 0.85); }
+  #leben.knapp #leben-balken { background: linear-gradient(180deg, #ffd0a8, var(--kern)); }
+  #leben .balken.duenn { width: 70%; }
+  /* Superkraft: großer dünner Ring mit Prozent */
+  #super, .modus-frei #super { bottom: max(34px, env(safe-area-inset-bottom)); width: 120px; }
+  #super-ring { width: 92px; height: 92px; box-shadow: none; background: conic-gradient(var(--heldfarbe, var(--gelb)) var(--fuell), rgba(255, 255, 255, 0.18) 0); }
+  #super-ring::after { background: repeating-conic-gradient(transparent 0 5.4deg, rgba(6, 9, 18, 0.9) 5.4deg 6deg); }
+  #super-ring b { width: 78px; height: 78px; background: radial-gradient(circle, rgba(9, 15, 27, 0.55), rgba(9, 15, 27, 0.85)); font-size: 30px; }
+  #super:not(.bereit):not(.aktiv) #super-zahl::after { content: '%'; font-size: 0.5em; margin-left: 1px; }
+  #super::before { content: ''; position: absolute; left: 50%; top: -7px; width: 106px; height: 106px; margin-left: -53px; border-radius: 50%; border: 1px dashed rgba(255, 255, 255, 0.28); animation: drehen 24s linear infinite; pointer-events: none; }
+  #super.bereit::before { border: 2px dashed var(--heldfarbe, var(--gelb)); animation-duration: 5s; }
+  #super.bereit #super-ring b { background: var(--heldfarbe, var(--gelb)); color: var(--nacht); font-size: 34px; }
+  @keyframes drehen { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { #super::before { animation: none; } }
+  #super small { margin-top: 8px; }
+  /* rechts: Fähigkeitskacheln links neben der Munition */
+  #waffe { display: grid; grid-template-columns: auto auto; column-gap: 22px; align-items: end; bottom: max(22px, env(safe-area-inset-bottom)); transform: perspective(900px) rotateY(-16deg); transform-origin: right bottom; }
+  #chips { grid-column: 1; grid-row: 1 / span 3; margin: 0; gap: 10px; align-self: end; }
+  #waffe small, #munition, #ladeleiste { grid-column: 2; }
+  .chip { flex-direction: column-reverse; gap: 6px; opacity: 0.8; }
+  .chip b { width: 62px; height: 46px; box-sizing: border-box; padding: 0 6px; display: flex; align-items: center; justify-content: center; text-align: center; white-space: normal; font-size: 12px; line-height: 1;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); background: linear-gradient(0deg, rgba(255, 255, 255, 0.26) var(--fuell), rgba(9, 15, 27, 0.72) var(--fuell)); }
+  .chip i { min-width: 26px; height: 18px; }
+  .chip u { top: -10px; right: -4px; }
+  #munition { font-size: clamp(42px, 4.6vw, 58px); }
+  #munition::after { content: '/' attr(data-max); font-size: 0.42em; color: rgba(255, 255, 255, 0.7); margin-left: 3px; }
+  #munition:not([data-max])::after { content: none; }
+  #funk { bottom: max(158px, calc(env(safe-area-inset-bottom) + 150px)); }
+  #bossleiste { bottom: max(158px, calc(env(safe-area-inset-bottom) + 150px)); }
+  #hud.bosskampf #funk { bottom: auto; }
+  body.handy #leben, body.handy #waffe { transform: none; }
+  body.handy #leben { padding-left: 52px; } body.handy #leben-bild { width: 44px; height: 44px; bottom: -2px; }
+  body.handy #waffe { display: block; }
 </style>
 </head>
 <body>
@@ -294,7 +528,7 @@
 <div id="lade" class="voll"><h1>IRON PANTHEON</h1><div id="lade-rahmen"><div id="lade-balken"></div></div><div id="lade-text">Loading …</div></div>
 
 <div id="menue">
-  <div id="m-kopf"><h1>IRON<span>PANTHEON</span></h1><p>The Steel Legion is coming. The city needs a spark.<span id="quer">Tip: turn your phone sideways.</span></p></div>
+  <div id="m-kopf"><div class="stempel">Station 9 · Lighthaven</div><h1>IRON<span>PANTHEON</span></h1><p>The Steel Legion is coming. The city needs a spark.<span id="quer">Tip: turn your phone sideways.</span></p></div>
   <nav class="tafel" id="m-haupt">
     <button class="haupt" data-a="kampagne"><b>Campaign</b><small id="i-kampagne">The story of Funke and the Steel Legion</small></button>
     <button id="b-held" data-a="helden"><b>Hero: <span id="i-held">Funke</span></b><small id="i-held-klein">Choose from three heroes</small></button>
@@ -359,7 +593,7 @@
   <div id="sieg"><div><b id="sieg-gross">DEFEATED</b><span id="sieg-klein"></span></div></div>
   <div id="banner"><span id="banner-gross"></span><span id="banner-klein"></span></div>
   <div id="hinweis"></div>
-  <div id="leben"><small id="leben-name">FUNKE</small><span id="leben-zahl">100</span><div class="balken"><div id="leben-nach"></div><div id="leben-balken"></div></div><div class="balken duenn" id="ausdauer"><div id="ausdauer-balken"></div></div></div>
+  <div id="leben"><div id="leben-bild"></div><small id="leben-name">FUNKE</small><span id="leben-zahl">100</span><div class="balken"><div id="leben-nach"></div><div id="leben-balken"></div></div><div class="balken duenn" id="ausdauer"><div id="ausdauer-balken"></div></div></div>
   <div id="punkte"></div>
   <div id="funk" data-knopf="weiter"><span id="funk-wer"></span><span id="funk-text"></span></div>
   <div id="super"><div id="super-ring"><b id="super-zahl">0</b></div><small id="super-name"></small></div>

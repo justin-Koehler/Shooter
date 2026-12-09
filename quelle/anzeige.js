@@ -1,5 +1,6 @@
 // Die Anzeige im Spiel: Lebensenergie, Trefferzeichen, Auftrag, Funk, Wellen, Endgegner, Karte.
 import { GRENZE, PARK, blockRect } from './plan.js';
+import { WAPPEN } from './menue.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -25,7 +26,7 @@ export class Anzeige {
     this.heldId = h.id;
     this.hud.className = (this.hud.className.replace(/\s*held-\w+/g, '') + ' held-' + h.id).trim();
     this.hud.style.setProperty('--heldfarbe', h.farbe);
-    $('leben-name').textContent = h.name.toUpperCase(); $('waffe-name').textContent = h.waffe;
+    $('leben-name').textContent = h.name.toUpperCase(); $('leben-bild').innerHTML = WAPPEN[h.id] || '<b>' + h.name[0] + '</b>'; $('waffe-name').textContent = h.waffe;
     // Fähigkeiten-Leiste: ein Feld je Fähigkeit; am Handy tragen die Knöpfe Name und Füllstand
     const C = $('chips'), KNOPF = { RMB: 't-schild', C: 't-weg', R: 't-laden' };
     C.textContent = '';
@@ -94,6 +95,7 @@ export class Anzeige {
     this.e['leben-balken'].style.width = (a * 100).toFixed(1) + '%';
     this.e['leben-nach'].style.width = (a * 100).toFixed(1) + '%';
     this.e['leben-zahl'].textContent = z;
+    if (this.alt.max !== held.max) { this.alt.max = held.max; this.e['leben-zahl'].dataset.max = Math.round(held.max); this.e.leben.style.setProperty('--zellen', Math.max(4, Math.min(30, Math.round(held.max / 10)))); }
     this.e.leben.classList.toggle('knapp', a < 0.3);
   }
 

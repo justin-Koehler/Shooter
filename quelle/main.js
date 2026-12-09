@@ -6,6 +6,7 @@ import { baueMaterial, G, WIND } from './material.js';
 import { baueWelt } from './welt.js';
 import { baueLichtbild } from './lichtbild.js';
 import { nutzeNetz } from './pfad.js';
+import { kampagneNachLichthafen } from './lichtkampagne.js';
 import { vorlagen } from './strasse.js';
 import { ladeGlb, flach } from './modelle.js';
 import MODELLDATEN from './_modelldaten.js';
@@ -94,7 +95,7 @@ async function start() {
   const lichthafen = url.get('stadt') === 'lichthafen';
   const W = lichthafen ? baueLichtbild(scene, M) : baueWelt(scene, T, M, V, { fern: S.fern, kit });
   const GB = W.graubox;
-  if (GB) { Object.assign(GRENZE, GB.grenze); nutzeNetz(GB.netz, GB.punkte); }
+  if (GB) { Object.assign(GRENZE, GB.grenze); nutzeNetz(GB.netz, GB.punkte); kampagneNachLichthafen(MISSIONEN, GB.punkte); }
 
   melde('Traffic …', 0.75); await warte();
   const r = zufall(99);
@@ -134,8 +135,6 @@ async function start() {
       for (const t of GB.teile) if (t.art === 'strasse') linie(t.punkte, t.breite, 'rgba(20, 24, 32, 0.9)');
       for (const t of GB.teile) if (t.art === 'haus' && t.farbe) { x.fillStyle = t.farbe; x.fillRect(X(t.cx) - 1.5 * anzeige.dpr, Z(t.cz) - 1.5 * anzeige.dpr, 3 * anzeige.dpr, 3 * anzeige.dpr); }
     };
-    // no campaign in the greybox yet (its missions are placed on the old grid city)
-    document.querySelectorAll('[data-a="kampagne"]').forEach((b) => { b.style.display = 'none'; });
     $('i-stadt').textContent = 'Back to the old city'; $('i-stadt-klein').textContent = 'The grid city with the campaign';
   }
   const gefecht = new Gefecht({ scene, raum, modelle: mKampf || {}, M, schuss, klang, fuhrpark, spieler, kamera, r: zufall(Date.now() % 1000000), handy });
@@ -297,6 +296,8 @@ async function start() {
   let neuSicher = 0;
   const menue = new Menue((a, w) => {
     klang.start();
+    // the campaign plays in Lighthaven: from the old city, switch over first
+    if (a === 'kampagne' && !lichthafen) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('seite', 'kampagne'); location.href = u.href; return; }
     if (a === 'kampagne') { menue.kampagne(MISSIONEN, KAPITEL, kampagneStand()); if (lauf.art !== 'menue') zumMenue(); menue.zeige('kampagne'); }
     else if (a === 'fortsetzen') beginne('kampagne', { mission: kampagneStand() });
     else if (a === 'mission') beginne('kampagne', { mission: parseInt(w, 10) || 0 });
@@ -361,7 +362,10 @@ async function start() {
     if (url.get('gier')) spieler.gier = parseFloat(url.get('gier'));
     if (url.get('nick')) spieler.nick = parseFloat(url.get('nick'));
     if (url.get('flug')) spieler.flug = true;
-  } else zumMenue();
+  } else {
+    zumMenue();
+    if (url.get('seite') === 'kampagne') { menue.kampagne(MISSIONEN, KAPITEL, kampagneStand()); menue.zeige('kampagne'); }
+  }
 
   // --- Kräfte von Granit und Volta (Funke schießt oben mit dem Blaster)
   let ansturmSchon = null, voltaZiel = null;
@@ -610,14 +614,14 @@ async function start() {
     const spalt = istFunke ? 7 + blaster.streuung * 520 + Math.min(10, spieler.tempo * 0.9) : H === 'volta' ? 11 + (blitzK.feuert ? 4 : 0) : H === 'granit' ? 6 : kraefte.spalt(H);
     kreuz.style.setProperty('--spalt', spalt.toFixed(1) + 'px');
     if (istFunke) {
-      if ('f' + blaster.magazin !== munAlt) { munAlt = 'f' + blaster.magazin; munition.textContent = blaster.magazin; munition.classList.toggle('knapp', blaster.magazin <= 6); }
+      if ('f' + blaster.magazin !== munAlt) { munAlt = 'f' + blaster.magazin; munition.textContent = blaster.magazin; munition.dataset.max = blaster.groesse; munition.classList.toggle('knapp', blaster.magazin <= 6); }
       ladeAnzeige.style.width = blaster.laedt ? Math.round((1 - blaster.rest / blaster.ladezeit) * 100) + '%' : '0';
     } else if (H === 'volta') {
       const e = Math.round(blitzK.energie);
-      if ('v' + e !== munAlt) { munAlt = 'v' + e; munition.textContent = e; munition.classList.toggle('knapp', blitzK.leer); ladeAnzeige.style.width = e + '%'; }
+      if ('v' + e !== munAlt) { munAlt = 'v' + e; munition.textContent = e; delete munition.dataset.max; munition.classList.toggle('knapp', blitzK.leer); ladeAnzeige.style.width = e + '%'; }
     } else if (H !== 'granit') {
       const m = kraefte.munition(H), key = H + m.zahl + (m.knapp ? '!' : '');
-      if (key !== munAlt) { munAlt = key; munition.textContent = m.zahl; munition.classList.toggle('knapp', m.knapp); }
+      if (key !== munAlt) { munAlt = key; munition.textContent = m.zahl; delete munition.dataset.max; munition.classList.toggle('knapp', m.knapp); }
       ladeAnzeige.style.width = Math.round(m.balken * 100) + '%';
     }
     // Schadenszahlen: jeder Treffer dieser Runde; die Zahl folgt dem Roboter, solange er lebt
