@@ -93,7 +93,7 @@ export function baueKraefte(c) {
     // Bibel: Funke lädt durch Volltreffer, Granit durch geblockten Schaden (beides main.js), Volta durch Treffer aus der Luft
     if (sum > schadenAlt && H !== 'funke' && H !== 'granit' && (H !== 'volta' || !spieler.k.boden)) superK.laden(sum - schadenAlt);
     schadenAlt = sum;
-    if (frei && superK.aktiv <= 0) superK.ladung = Math.min(SUPER.voll, superK.ladung + 8 * dt);   // zum Ausprobieren
+    if (frei && superK.aktiv <= 0) superK.ladung = Math.min(SUPER.voll, superK.ladung + (H === 'funke' ? 1.2 : 8) * dt);   // free mode: charges by itself (Funke slowly, ~80 s)
     for (const e of superK.schritt(dt)) if (e.typ === 'ende') endeSuper();
     if (superK.bereit && !warBereit) { klang.superBereit(); anzeige.hinweis(`${HELDEN[H].super.name} ready – ${handy ? 'SUPER' : 'Q'}`, 2.2); }
     warBereit = superK.bereit;

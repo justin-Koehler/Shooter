@@ -106,7 +106,8 @@ void main() {
   gl_FragColor = vec4( c, a );
 }`;
 
-const _glutA = new THREE.Color(0.32, 0.1, 0.02), _glutB = new THREE.Color(2.6, 1.05, 0.25), _glutW = new THREE.Color(2.8, 2.5, 2.0);
+const _glutA = new THREE.Color(0.32, 0.1, 0.02), _glutB = new THREE.Color(6.5, 2.4, 0.5), _glutW = new THREE.Color(7, 6.2, 4.5);
+const _glutBlech = new THREE.Color(1.6, 0.42, 0.08), _glutBlechW = new THREE.Color(2.2, 1.6, 0.9);
 
 export class Schuss {
   // modell: geladene waffe.glb (oder null), M: Materialien, scene: die Welt
@@ -142,6 +143,17 @@ export class Schuss {
     // heat (bible: the hotter the burner, the brighter hose, cell and muzzle glow): own material for the 'glut' parts
     this.glutStoff = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.35, 0.12, 0.03), toneMapped: false });
     if (blaster.teil.glut) blaster.teil.glut.traverse((o) => { if (o.isMesh) o.material = this.glutStoff; });
+    // the whole rifle glows with heat (own copies of its materials, so the world's stay as they are) and lights the hands
+    this.hitzeStoffe = [];
+    const glutTeile = new Set(); if (blaster.teil.glut) blaster.teil.glut.traverse((o) => glutTeile.add(o));
+    const kopie = new Map();
+    blaster.traverse((o) => {
+      if (!o.isMesh || glutTeile.has(o) || !o.material || Array.isArray(o.material) || !o.material.emissive) return;
+      if (!kopie.has(o.material)) { const m = o.material.clone(); m.emissive = new THREE.Color(0, 0, 0); kopie.set(o.material, m); this.hitzeStoffe.push(m); }
+      o.material = kopie.get(o.material);
+    });
+    this.hitzeLicht = new THREE.PointLight(0xff5a14, 0, 1.6, 1.6);
+    this.hitzeLicht.position.set(0.05, 0.08, 0); blaster.add(this.hitzeLicht);
     // Mündungsblitz
     const bg = new THREE.PlaneGeometry(0.36, 0.36);
     this.blitz = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ map: sternTextur(), color: 0xffc070, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, opacity: 0 }));
@@ -258,8 +270,13 @@ export class Schuss {
   hitze(h, weiss = false) {
     if (!this.glutStoff) return;
     const c = this.glutStoff.color;
-    if (weiss) c.copy(_glutW).multiplyScalar(0.9 + Math.random() * 0.2);
-    else c.copy(_glutA).lerp(_glutB, h * h).multiplyScalar(1 + (h > 0.5 ? (Math.random() - 0.5) * 0.15 * h : 0));
+    const flacker = 1 + (h > 0.4 ? (Math.random() - 0.5) * 0.35 * h : 0);
+    if (weiss) c.copy(_glutW).multiplyScalar(0.9 + Math.random() * 0.3);
+    else c.copy(_glutA).lerp(_glutB, h * h).multiplyScalar(flacker);
+    // the metal itself goes dull red, then orange, then near white; the glow lights the hands
+    const g = weiss ? 1.3 : h * h * h;
+    for (const m of this.hitzeStoffe || []) { m.emissive.copy(weiss ? _glutBlechW : _glutBlech).multiplyScalar(g * flacker); }
+    if (this.hitzeLicht) { this.hitzeLicht.intensity = (weiss ? 9 : 7 * h * h) * flacker; this.hitzeLicht.color.copy(weiss ? _glutBlechW : _glutBlech); }
   }
 
   muendungsOrt(kamera, ziel) {

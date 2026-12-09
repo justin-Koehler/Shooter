@@ -646,7 +646,7 @@ async function start() {
   let haltBild = 0, roboTon = 0, roboSchlag = 0;
   // melee for every hero (V): 35 damage, 2.4 m, every 0.8 s
   const NAH = { schaden: 35, reichweite: 2.4, stoss: 4, abklingen: 0.8 };
-  let nahUhr = 0;
+  let nahUhr = 0; let warHeiss = false;
   // the work crews talk (player's table): a short subtitle, and the browser's own voice if it has one
   let sprachUhr = 0;
   const STIMME = { laeufer: { wer: 'Clearance crew', hoehe: 0.8, tempo: 0.9 }, spaeher: { wer: 'Survey drone', hoehe: 1.5, tempo: 1.15 } };
@@ -861,6 +861,15 @@ async function start() {
         let n = 0; for (const g of schlacht.gegner) if (g.leben > 0 && Math.hypot(g.k.x - k.x, g.k.z - k.z) < 45) n++;
         anzeige.funke(true, brenner.hitze / 100, brenner.stufe >= 10 ? 'weiss' : brenner.stufe >= 5 ? 'glut' : '', n, 0);
         schuss.hitze(brenner.flammenwerfer ? 1 : brenner.hitze / 100, brenner.stufe >= 10);
+        // overheating you can see: sparks and embers spit from the vents, more the hotter it is; a call-out when RMB is ready
+        const hh = brenner.hitze / 100;
+        if (hh > 0.35 && Math.random() < (hh - 0.3) * 1.6) for (const [ox, oy, oz] of SCHLITZE) {
+          _o.set(ox, oy, oz).applyQuaternion(kamera.quaternion).add(kamera.position);
+          _u.set((Math.random() - 0.5) * 0.4, 1, (Math.random() - 0.5) * 0.4).applyQuaternion(kamera.quaternion).normalize();
+          schuss.funkenWurf(_o, _u, hh > 0.9 ? 3 : 1, hh > 0.9 ? [1.0, 0.85, 0.5] : FEUER, 2.5);
+        }
+        if (brenner.ueberhitzt && !warHeiss) anzeige.hinweis('OVERHEATED – right click!', 1.0);
+        warHeiss = brenner.ueberhitzt;
       } else if (H === 'granit' && bildNr % 4 === 0) anzeige.funke(true, glut.wert / 100, glut.weiss ? 'weiss' : 'granit', null, null);
       else if (H !== 'funke' && H !== 'granit') anzeige.funke(false);
       // Geräusch je Robotertyp: der nächste jeder Art meldet sich im Takt (Läufer im Gleichschritt alle 0,5 s)

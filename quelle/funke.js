@@ -19,7 +19,7 @@ export const FUNKE = {
   werfer: { dauer: 8, reichweite: 12, kegel: 0.5, dps: 320, brand: 3 },
   panzer: 25,
   brand: { dps: 10, ruestung: 60 },
-  superJeVolltreffer: 2.2, superJeBuerger: 10,
+  superJeVolltreffer: 0.6, superJeBuerger: 10,
 };
 
 export class Brenner {

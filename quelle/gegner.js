@@ -11,7 +11,7 @@ export const ARTEN = {
   // Soldat: hält Abstand und schießt Salven
   laeufer: { leben: 150, ruestung: 50, tempo: 3.8, r: 0.45, h: 1.9, reichweite: 34, halte: 15, schaden: 5, takt: 1.5, salve: 3, bolzen: 44, streu: 0.045, punkte: 100, kopf: 2 },
   // Schwerer Nahkämpfer: rennt los und schlägt zu
-  brecher: { leben: 300, ruestung: 200, tempo: 4.4, r: 0.9, h: 2.5, nah: 2.4, schaden: 22, takt: 1.4, punkte: 300, kopf: 1.5 },
+  brecher: { leben: 1000, ruestung: 400, tempo: 4.4, r: 0.9, h: 2.5, nah: 2.4, schaden: 22, takt: 1.4, punkte: 300, kopf: 1.5 },
   // Krabbler: kleine Laufdrohne, kommt im Schwarm (hundert und mehr), rennt heran und beißt. Ein Treffer genügt.
   krabbler: { leben: 10, tempo: 6.8, r: 0.3, h: 0.5, nah: 0.95, schaden: 3, takt: 0.75, punkte: 10, kopf: 1, schwarm: true },
   // Endgegner: Kanone, Raketen, Stampfen; Schwachstelle ist der Kern in der Brust
@@ -414,13 +414,15 @@ export class Schlacht {
       const nx = dx / weit, nz = dz / weit;
 
       if (g.art === 'brecher') {
-        // player's table – Breaker (demolition): never attacks you; it tears down your cover.
-        // The hammer only hurts you if you stand where it lands.
+        // Breaker (demolition): tears down your cover, and when you come close it swings the hammer at you.
+        // The hammer hurts you where it lands.
         const d = g.abriss;
         if (g.schlag > 0) {
           g.schlag -= dt; tempo = 0;
-          if (d) schaut = Math.atan2(-(d.x - k.x), -(d.z - k.z));
+          if (g.aufSpieler) schaut = Math.atan2(-nx, -nz);
+          else if (d) schaut = Math.atan2(-(d.x - k.x), -(d.z - k.z));
           if (g.schlag <= 0) {
+            g.aufSpieler = false;
             e.push({ typ: 'schlag', g });
             const fx = -Math.sin(g.gier), fz = -Math.cos(g.gier), hx = k.x + fx * a.nah, hz = k.z + fz * a.nah;
             if (d && !d.weg && Math.hypot(d.x - k.x, d.z - k.z) < a.nah + d.r + 0.9) {
@@ -436,12 +438,16 @@ export class Schlacht {
           g.wahlUhr = (g.wahlUhr || 0) - dt;
           if (g.wahlUhr <= 0 || (d && d.weg)) { g.wahlUhr = 0.5; g.abriss = this._deckungFuer(g, sp); }
           const z = g.abriss;
-          if (z) {
+          if (!sp.falsch && weit < a.nah + 1.0 && Math.abs((sp.y || 0) - k.y) < 2.5) {
+            // melee: you came too close
+            tempo = 0; schaut = Math.atan2(-nx, -nz);
+            if (g.feuerUhr <= 0) { g.schlag = 0.6; g.aufSpieler = true; e.push({ typ: 'ausholen', g }); }
+          } else if (z) {
             const ax = z.x - k.x, az = z.z - k.z, al = Math.hypot(ax, az) || 0.001;
             if (al < 10 || g.sieht) { zx = ax / al; zz = az / al; schaut = Math.atan2(-zx, -zz); }   // far and blind: follows the street route to the player
             if (al < 14) tempo *= 1.5;
             if (al < a.nah + z.r) { tempo = 0; if (g.feuerUhr <= 0) { g.schlag = 0.6; e.push({ typ: 'ausholen', g }); } }
-          } else if (weit < BRECHER.abstand) tempo = 0;   // nothing to tear down: it waits close by, it doesn't hit you
+          }   // nothing to tear down: it walks straight at you
         }
         vx = zx * tempo; vz = zz * tempo;
       } else {
