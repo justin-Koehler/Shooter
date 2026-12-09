@@ -37,7 +37,7 @@ export class Stimme {
     return p;
   }
 
-  // art: 'funk' (story line, queued), 'jetzt' (callout: now or never) or 'ruf' (bark: skipped if someone talks)
+  // art: 'funk' (story line, queued), 'jetzt' (callout: now or never), 'leise' (the same, quiet) or 'ruf' (bark: skipped if someone talks)
   sag(wer, text, art = 'funk') {
     const c = this.klang.ctx;
     if (!c || !this.kopf || this.klang.pegel <= 0) return false;
@@ -45,7 +45,7 @@ export class Stimme {
     if (!this.kopf.liste[key]) return false;
     const jetzt = c.currentTime;
     if (art === 'ruf' && this.bis > jetzt) return true;
-    if (art === 'jetzt' && this.bis > jetzt + 0.4) return true;
+    if ((art === 'jetzt' || art === 'leise') && this.bis > jetzt + 0.4) return true;
     if (art === 'funk' && this.quellen.length && this.quellen.every((v) => v.art === 'ruf')) this._stopp(() => true);
     const start = Math.max(jetzt + 0.03, this.bis);
     if (start - jetzt > 4) return true;              // too far behind: the subtitle has to do
@@ -55,7 +55,7 @@ export class Stimme {
     this._klang(key).then((b) => {
       if (!b || !this.klang.ctx || gen !== this.gen) return;   // stopped while it was still decoding
       const q = c.createBufferSource(); q.buffer = b;
-      const g = c.createGain(); g.gain.value = art === 'ruf' ? 0.8 : 1;
+      const g = c.createGain(); g.gain.value = art === 'ruf' ? 0.8 : art === 'leise' ? 0.55 : 1;
       q.connect(g); g.connect(this.klang.aus);
       q.start(Math.max(start, c.currentTime));
       const v = { q, art }; this.quellen.push(v);

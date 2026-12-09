@@ -14,6 +14,8 @@ export const FESTE = [
   ['oskar', 'Red light. They actually stop for those.'],
   ['laeufer', 'Please step back.'],
   ['spaeher', 'Position measured. Crews, to this point.'],
+  // Funke's ultimate (main.js, bible: spoken quietly)
+  ['funke', 'Backfire.'],
   // the crowd at the monument (kampagne.js _leute)
   ['laeufer', "Ma'am, please come with us. You will not be harmed."],
   ['mara', "They're taking someone from the monument! Ten seconds, Jonas!"],

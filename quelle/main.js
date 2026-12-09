@@ -582,7 +582,7 @@ async function start() {
   const kreuz = $('kreuz'), munition = $('munition'), ladeAnzeige = $('ladebalken');
   const _o = new THREE.Vector3(), _d = new THREE.Vector3(), _m = new THREE.Vector3(), _r = new THREE.Vector3(), _u = new THREE.Vector3();
   let munAlt = -1, bildNr = 0;
-  spiel.musik = musik; spiel.stimme = stimme;
+  spiel.musik = musik; spiel.stimme = stimme; spiel.kraefte = kraefte;
   spiel.beginne = beginne; spiel.waehleHeld = waehleHeld; spiel.ereignisse = ereignisse; spiel.zumMenue = zumMenue; spiel.pause = pause; spiel.menue = menue;
   if (url.get('auto')) {
     beginne(url.get('modus') || 'frei', { mission: parseInt(url.get('mission') || '0', 10) || 0, welle: parseInt(url.get('welle') || '0', 10) || 0 });
@@ -1122,7 +1122,14 @@ async function start() {
         for (const g of gefecht.schlacht.gegner) if (g.leben > 0 && g.zustand !== 'tot') nah = Math.min(nah, Math.hypot(g.k.x - spieler.k.x, g.k.z - spieler.k.z));
         musik.lage({ boss: gefecht.bosse.length > 0, ulti: kraefte.superK.aktiv > 0, kampf: klang.ctx && klang.letzterSchuss ? klang.ctx.currentTime - klang.letzterSchuss : Infinity, nah });
       }
-      if ((kraefte.superK.aktiv > 0) !== warUlti) { warUlti = !warUlti; if (warUlti) musik.ulti(spiel.heldId); }
+      if ((kraefte.superK.aktiv > 0) !== warUlti) {
+        warUlti = !warUlti;
+        if (warUlti) {
+          musik.ulti(spiel.heldId);   // his motif with the full orchestra, from the next bar
+          // bible: Funke's ultimate – "Backfire." spoken quietly, the pilot flame hisses, then his horn
+          if (spiel.heldId === 'funke') { stimme.sag('funke', 'Backfire.', 'leise'); anzeige.hinweis('Funke: “Backfire.”', 1.4); setTimeout(() => klang.zuendflamme(), 550); }
+        }
+      }
       if (lauf.art === 'mit') { ereignisse.schritt(dt); feuerbild.schritt(dt, [], flaschen.liste); }   // co-op guest: the host's story events and Funke's tank, as pictures
       if (lauf.kampagne && !lauf.tot) {
         ereignisse.schritt(dt);
