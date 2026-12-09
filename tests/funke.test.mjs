@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Brenner, FUNKE, flaschenKnall } from '../quelle/funke.js';
+import { Brenner, FUNKE, flaschenKnall, ultiFuerAbschuss } from '../quelle/funke.js';
 import { Schlacht, ARTEN } from '../quelle/gegner.js';
 import { Raum } from '../quelle/kollision.js';
 import { Held } from '../quelle/held.js';
@@ -111,4 +111,15 @@ test('Grenade patch: 25 damage a second inside, sets robots alight, goes out', (
   assert.ok(S.imFeuer(1, 1) && !S.imFeuer(5, 0));
   for (let i = 0; i < 6; i++) S.schritt(1, spielerWeit, []);
   assert.ok(!S.imFeuer(0, 0), 'burnt out after 6 s');
+});
+
+test('Flamethrower charge: extremely slow with time (over 8 minutes), faster by bringing robots down', () => {
+  const zeit = 100 / FUNKE.ulti.jeSekunde;
+  assert.ok(zeit >= 480 && zeit <= 600, `${zeit} s to full by time alone`);
+  assert.equal(ultiFuerAbschuss('laeufer'), 2.5);
+  assert.ok(ultiFuerAbschuss('brecher') > ultiFuerAbschuss('laeufer'));
+  assert.ok(ultiFuerAbschuss('krabbler') < 1, 'swarm drones barely count');
+  // a mission's worth: about six minutes and some thirty Walkers come to roughly one flamethrower
+  const mission = 360 * FUNKE.ulti.jeSekunde + 30 * ultiFuerAbschuss('laeufer');
+  assert.ok(mission >= 100 && mission < 200, `${mission}`);
 });

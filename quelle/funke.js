@@ -13,6 +13,8 @@
 //   Space: jump, pulls himself up on ledges.
 //   Passive Heatproof: his own fire and his own tank's blast do not hurt him; in burning ground the rifle does not cool down.
 //   Q Flamethrower: flames from the rifle's openings, no burning ring on the ground. 8 s, 12 m, 320 damage a second, no push.
+//     Charges extremely slowly on its own (Justin, 9 December: it must feel special): 0.2 % a second, full after 500 s
+//     (over 8 minutes). Every robot Funke's side brings down adds to it – a Walker 2.5 %, a Breaker 10 %. Roughly once a mission.
 //   25 armour on top of his health (shown yellow); armour halves the damage.
 export const FUNKE = {
   gewehr: { schaden: 14, takt: 1 / 8, magazin: 24 },
@@ -27,7 +29,7 @@ export const FUNKE = {
   werfer: { dauer: 8, reichweite: 12, kegel: 0.5, dps: 320, brand: 3 },
   panzer: 25,
   brand: { dps: 10, ruestung: 60 },
-  superJeVolltreffer: 0.6, superJeBuerger: 10,
+  ulti: { jeSekunde: 0.2, abschuss: { laeufer: 2.5, spaeher: 2, brecher: 10, krabbler: 0.4, koloss: 30 }, sonst: 2.5 },
 };
 
 // Blast of the pressure tank: stufen 0..10 (the rifle's heat when it goes off); voll = a Breaker tore it open (full force).
@@ -36,6 +38,9 @@ export function flaschenKnall(stufen, voll = false) {
   const l = ([a, b]) => a + (b - a) * f;
   return { radius: l(K.radius), schaden: Math.round(l(K.schaden)), stoss: l(K.stoss), f };
 }
+
+// Flamethrower charge (0..100) for a robot that fell
+export const ultiFuerAbschuss = (art) => FUNKE.ulti.abschuss[art] ?? FUNKE.ulti.sonst;
 
 export class Brenner {
   constructor() { this.neu(); }

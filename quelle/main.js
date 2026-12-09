@@ -8,7 +8,7 @@ import { baueLichtbild } from './lichtbild.js';
 import { platzAufbau, platzKaesten } from './platzaufbau.js';
 import { nutzeNetz, naechstesZiel } from './pfad.js';
 import { Leitlicht } from './leitlicht.js';
-import { Brenner, FUNKE, flaschenKnall } from './funke.js';
+import { Brenner, FUNKE, flaschenKnall, ultiFuerAbschuss } from './funke.js';
 import { Flaschen } from './flasche.js';
 import { Feuerbild } from './feuerbild.js';
 import { imBau } from './innen.js';
@@ -763,7 +763,6 @@ async function start() {
         const voll = z.robot.kopf || z.robot.kern;
         anzeige.treffer(voll, z.tot); klang.marker(z.tot, voll);
         brenner.treffer();   // overheat: every hit in a row glows hotter
-        if (voll) kraefte.superK.ladung = Math.min(100, kraefte.superK.ladung + FUNKE.superJeVolltreffer);
       }
       else if (z.schiff) { anzeige.treffer(false, z.tot); klang.marker(z.tot); }
       else if (z.ding) { anzeige.treffer(false, false); klang.marker(false); }
@@ -810,6 +809,8 @@ async function start() {
         else if (e.typ === 'geblockt') { glut.geblockt(e.schaden); kraefte.superK.ladung = Math.min(100, kraefte.superK.ladung + e.schaden * 0.9); heldenbild.schildTreffer(); spieler.beben = Math.min(1.2, spieler.beben + 0.25); anzeige.schaden(winkelZu(spieler, e.x, e.z), 0.15); }
         else if (e.typ === 'beben') spieler.beben = Math.min(2.2, spieler.beben + e.stark);
         else if (e.typ === 'tot') {
+          // Funke: every robot that falls charges the flamethrower (slowly – it should stay something special)
+          if (spiel.heldId === 'funke' && kraefte.superK.aktiv <= 0) kraefte.superK.ladung = Math.min(100, kraefte.superK.ladung + ultiFuerAbschuss(e.g.art));
           if (Math.hypot(e.g.k.x - spieler.k.x, e.g.k.z - spieler.k.z) < GEFUEHL.nah && !held.tot) {   // Bibel: vorwärts statt Deckung – der Kern gibt etwas zurück
             held.heile(GEFUEHL.nahLeben);
             if (spiel.heldId === 'volta') blitzK.energie = Math.min(blitzK.energie + GEFUEHL.nahEnergie, 100);
