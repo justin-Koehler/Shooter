@@ -106,7 +106,10 @@ export function mietshaus(lot) {
   B.ort('start', 0, 3.4, Y[2]);
   B.ort('treppenhaus', 0, 2.6, Y[0]);
   B.ort('tuer', 0, hv + 3, 0);
-  return B.ergebnis({ unten: 0, oben: oben + 0.5, start: { x: B.orte.start[0], z: B.orte.start[1], y: B.orte.start[2], gier: -lot.dreh } });
+  // outside the front door, looking at the building: where mission 1 begins (the player does not start indoors)
+  const [dx, dz] = B.orte.tuer;
+  return B.ergebnis({ unten: 0, oben: oben + 0.5, start: { x: B.orte.start[0], z: B.orte.start[1], y: B.orte.start[2], gier: -lot.dreh },
+    draussen: { x: dx, z: dz, y: 0, gier: Math.atan2(dx - lot.x, dz - lot.z) } });
 }
 
 // Which lot each building takes: the lot nearest to 'bei' (centre of the planned lot).

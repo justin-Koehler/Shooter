@@ -23,6 +23,14 @@ export const ZEITEN = {
     fenster: 1.25, anteil: 0.5, nass: 0.85, lampe: [3.2, 2.5, 1.5], fleck: 0.55, schild: 1.1, werbung: 1.1, schirm: 1.1, innen: 0.7, leucht: 1.25, glimm: 2.8, vorn: 3.2, hinten: 2.4, ampel: 3,
     regen: [0.5, 0.58, 0.8, 0.17], staub: [0.6, 0.65, 0.9, 0.35], spiegel: 1.0, neon: 3.0, strahlen: 0,
   },
+  // Power cut (mission 1, the night of the invasion): no lamp, window, sign or screen – only the moon over the city,
+  // car lights, muzzle flashes and the orange cores of the robots.
+  stromlos: {
+    name: 'Stromausfall', el: 38, az: 150, sonne: '#8197e6', sonneStark: 0.75, hemi: ['#3a4880', '#1c1822', 0.95], umgebung: 0.75,
+    dunst: ['#0b0e1c', 0.0021], belichtung: 1.1, zenit: '#03050c', horizont: '#1a1d36', wolken: [0.45, '#262a44', '#0a0b16'], sterne: 1, scheibe: 3,
+    fenster: 0, anteil: 0, nass: 0.85, lampe: [0, 0, 0], fleck: 0, schild: 0, werbung: 0, schirm: 0, innen: 0, leucht: 0, glimm: 0.6, vorn: 3.2, hinten: 2.4, ampel: 0,
+    regen: [0.4, 0.46, 0.66, 0.15], staub: [0.45, 0.5, 0.7, 0.3], spiegel: 0.9, neon: 0, strahlen: 0,
+  },
   // Die dunkle Minute des Lichterfests (Bibel, Auftrag 1): alle Lichter der Stadt aus. Sichtbar bleiben nur
   // Mündungsblitze, Geschosse und die orangen Kerne der Roboter (die leuchten aus sich selbst).
   dunkel: {

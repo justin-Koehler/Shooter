@@ -224,6 +224,59 @@ export class Klang {
   tarnung(an) { if (!this.ctx) return; if (an) { this._ton('sine', 1400, 300, 0.4, 0.1); this._stoss(0.4, 2400, 0.16, 'bandpass', 2); } else { this._ton('sine', 300, 1400, 0.25, 0.1); } }
   zeitlupe(an) { this._dauer('zeitTon', 160, 2.5, 0.3, an, 'lowpass'); if (this.ctx && an) this._ton('sine', 900, 90, 1.1, 0.14); }
   // Sieg über einen Boss: dumpfer Schlag, dann ein heller Akkord, der aufblüht
+  // Air-raid siren over the city (mission 1): a slow rise and fall, on until switched off
+  sirene(an) {
+    if (!this.ctx) return;
+    const c = this.ctx, t = c.currentTime;
+    if (an && !this._sirene) {
+      const o = c.createOscillator(), o2 = c.createOscillator(); o.type = 'sawtooth'; o2.type = 'square';
+      const lfo = c.createOscillator(), tief = c.createGain(); lfo.frequency.value = 0.09; tief.gain.value = 230;
+      o.frequency.value = 520; o2.frequency.value = 523; lfo.connect(tief); tief.connect(o.frequency); tief.connect(o2.frequency);
+      const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1400;
+      const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 3);
+      o.connect(f); o2.connect(f); f.connect(g); g.connect(this.aus);
+      o.start(t); o2.start(t); lfo.start(t);
+      this._sirene = { o, o2, lfo, g };
+    } else if (!an && this._sirene) {
+      const s = this._sirene; this._sirene = null;
+      // dies away like a siren losing its power
+      s.g.gain.cancelScheduledValues(t); s.g.gain.setValueAtTime(s.g.gain.value, t); s.g.gain.exponentialRampToValueAtTime(0.0001, t + 2.5);
+      s.o.frequency.cancelScheduledValues(t); s.o.frequency.linearRampToValueAtTime(120, t + 2.5);
+      for (const x of [s.o, s.o2, s.lfo]) x.stop(t + 2.6);
+    }
+  }
+  // Police sirens (two-tone) coming closer; weit 0..1 (1 = far)
+  polizei(an, weit = 0) {
+    if (!this.ctx) return;
+    const c = this.ctx, t = c.currentTime;
+    if (an && !this._polizei) {
+      const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = 660;
+      const lfo = c.createOscillator(); lfo.type = 'square'; lfo.frequency.value = 1.4;
+      const tief = c.createGain(); tief.gain.value = 110; lfo.connect(tief); tief.connect(o.frequency);
+      const g = c.createGain(); g.gain.value = 0.0001;
+      o.connect(g); g.connect(this.aus); o.start(t); lfo.start(t);
+      this._polizei = { o, lfo, g };
+    } else if (!an && this._polizei) {
+      const s = this._polizei; this._polizei = null;
+      s.g.gain.setTargetAtTime(0.0001, t, 0.4); s.o.stop(t + 2); s.lfo.stop(t + 2);
+    }
+    if (an && this._polizei) this._polizei.g.gain.setTargetAtTime(0.012 + 0.06 * (1 - weit), t, 0.3);
+  }
+  // Anti-aircraft gun on the quay: a dull thump
+  flak(weit) {
+    if (!this.ctx) return;
+    const l = Math.max(0, 1 - weit / 400);
+    if (l < 0.03) return;
+    this._ton('sine', 110, 38, 0.35, 0.35 * l);
+    this._stoss(0.2, 500, 0.25 * l, 'lowpass');
+  }
+  // The power fails: the city's hum drops away, a heavy clunk
+  strom() {
+    if (!this.ctx) return;
+    this._ton('sawtooth', 120, 30, 1.8, 0.16);
+    this._ton('sine', 60, 20, 1.2, 0.3);
+    this._stoss(0.4, 300, 0.5, 'lowpass');
+  }
   sieg() {
     if (!this.ctx) return;
     this.explosion(0, 3);

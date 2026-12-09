@@ -9,7 +9,7 @@ import { aufStrasse, netzAn } from './pfad.js';
 import { ARTEN } from './gegner.js';
 
 export const SCHRITTE = ['funk', 'geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'setze', 'warte', 'sicher'];
-const ZEITEN = ['tag', 'abend', 'nacht', 'dunkel'];   // dunkel: die dunkle Minute des Lichterfests (Auftrag 1)
+const ZEITEN = ['tag', 'abend', 'nacht', 'dunkel', 'stromlos'];   // stromlos: the power cut of mission 1   // dunkel: die dunkle Minute des Lichterfests (Auftrag 1)
 
 const anzahl = (g) => Object.values(g || {}).reduce((a, b) => a + b, 0);
 // f < 1: Gnade nach drei Toden – weniger Roboter, aber immer mindestens einer je Art
@@ -117,7 +117,11 @@ export class Kampagne {
       w.marke(d.ort); s.offen = liste(d.gegner, this._milde());
       if (d.dunkel) { s.dunkel = d.dunkel.sekunden; s.vorher = this.licht; w.zeit('dunkel'); this.licht = 'dunkel'; }   // Bibel, Auftrag 1: der erste Kampf ohne Licht
     }
-    else if (d.typ === 'halte') { w.marke(d.ort); s.offen = liste(d.gegner, this._milde()); s.uhr = d.sekunden; s.takt = d.sekunden * 0.8 / Math.max(1, Math.ceil(s.offen.length / 3)); }
+    else if (d.typ === 'halte') {
+      w.marke(d.ort); s.offen = liste(d.gegner, this._milde()); s.uhr = d.sekunden; s.takt = d.sekunden * 0.8 / Math.max(1, Math.ceil(s.offen.length / 3));
+      // schutz: civilians at the marker – a robot close to them hurts them; if all fall, back to the last safe point
+      if (d.schutz) { s.leute = d.schutz.n; s.leuteUhr = 0; if (w.ereignis) w.ereignis({ was: 'leute', ort: d.ort, n: d.schutz.n, r: d.schutz.r || 5.5 }); }
+    }
     else if (d.typ === 'boss') { w.marke(d.ort); s.offen = ['koloss', ...liste(d.begleit)]; w.boss(true, d); }
     else if (d.typ === 'zerstoere') {
       w.marke(d.orte[0]);
@@ -149,7 +153,7 @@ export class Kampagne {
   abbrechen() {
     if (this.zustand !== 'laeuft') return;
     this.w.raeume(); this.w.boss(false); this.funkListe.length = 0;
-    if (this.licht === 'dunkel') { this.licht = this.aktuell.zeit || 'abend'; this.w.zeit(this.licht); }   // nie im Dunkeln zurücklassen
+    if (this.licht === 'dunkel' || this.licht === 'stromlos') { this.licht = this.aktuell.zeit || 'abend'; this.w.zeit(this.licht); }   // nie im Dunkeln zurücklassen
     this.zustand = 'frei'; this._lade();
   }
 
@@ -169,10 +173,12 @@ export class Kampagne {
 
   _milde() { return this.w.milde ? this.w.milde() : 1; }
 
-  _nachschub(s, um, max, min, weit) {
+  _nachschub(s, um, max, min, weit, landen = false) {
     const w = this.w, frei = max - w.lebend();
     if (!s.offen.length || frei <= 0) return;
     const n = Math.min(frei, 3, s.offen.length), p = w.plaetze(n, um, min, weit);
+    // landen: a transport drone brings the group and drops it
+    if (landen && w.landen && p.length) { const fr = s.offen.splice(0, Math.min(n, p.length)); w.landen(p[0].x, p[0].z, fr); s.gesetzt += fr.length; return; }
     for (let k = 0; k < n && k < p.length; k++) { w.setze(s.offen.shift(), p[k].x, p[k].z); s.gesetzt++; }
   }
 
@@ -208,7 +214,7 @@ export class Kampagne {
     else if (d.typ === 'geh') fertig = Math.hypot(hier.x - d.ort[0], hier.z - d.ort[1]) < (d.radius || 6);
     else if (d.typ === 'kampf' || d.typ === 'boss') {
       s.spawnUhr -= dt;
-      if (s.spawnUhr <= 0) { s.spawnUhr = 2.5; this._nachschub(s, d.ort, d.zugleich || 8, d.typ === 'boss' ? 14 : 18, d.typ === 'boss' ? 30 : 42); }
+      if (s.spawnUhr <= 0) { s.spawnUhr = 2.5; this._nachschub(s, d.ort, d.zugleich || 8, d.typ === 'boss' ? 14 : 18, d.typ === 'boss' ? 30 : 42, d.landen); }
       fertig = !s.offen.length && s.gesetzt > 0 && w.lebend() === 0;
       if (s.dunkel !== undefined) {
         s.dunkel -= dt;
@@ -219,9 +225,19 @@ export class Kampagne {
     } else if (d.typ === 'halte') {
       const drin = Math.hypot(hier.x - d.ort[0], hier.z - d.ort[1]) < (d.radius || 14);
       if (drin) s.uhr -= dt;
-      w.ziel(`${d.text} – ${Math.max(0, Math.ceil(s.uhr))} s${drin ? '' : ' (back into the zone!)'}`);
+      w.ziel(`${d.text} – ${Math.max(0, Math.ceil(s.uhr))} s${s.leute !== undefined ? ` · ${s.leute} civilians` : ''}${drin ? '' : ' (back into the zone!)'}`);
       s.spawnUhr -= dt;
-      if (s.spawnUhr <= 0) { s.spawnUhr = s.takt; this._nachschub(s, d.ort, d.zugleich || 9, 22, 46); }
+      if (s.spawnUhr <= 0) { s.spawnUhr = s.takt; this._nachschub(s, d.ort, d.zugleich || 9, 22, 46, d.landen); }
+      if (s.leute !== undefined && w.nahe) {
+        const n = w.nahe(d.ort[0], d.ort[1], (d.schutz.r || 5.5) + 3.5);
+        s.leuteUhr += dt * n;
+        if (s.leuteUhr >= (d.schutz.takt || 4)) {
+          s.leuteUhr = 0; s.leute--;
+          if (w.ereignis) w.ereignis({ was: 'leuteWeg' });
+          this.ereignis.push({ typ: 'leuteWeg', rest: s.leute });
+          if (s.leute <= 0) { this.gescheitert(); return this.ereignis; }
+        }
+      }
       fertig = s.uhr <= 0;
     } else if (d.typ === 'zerstoere') {
       const offen = s.ids.filter((id) => w.objektLebt(id));

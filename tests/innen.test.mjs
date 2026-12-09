@@ -56,12 +56,13 @@ test('tenement: inside test, start point and three residents', () => {
   for (const p of B.personen) assert.ok(imBau(B, p.x, p.z, p.y));
 });
 
-test('mission 1 starts inside the tenement and its residents stand where the building puts them', async () => {
+test('the tenement draft starts outside the tenement door and its residents stand where the building puts them', async () => {
   const { baueGraubox } = await import('../quelle/lichtgrau.js');
-  const { MISSIONEN } = await import('../quelle/kampagne_daten.js');
-  const B = baueGraubox().innen.find((b) => b.name === 'mietshaus'), m = MISSIONEN.find((x) => x.id === 'blech');
+  const { MIETSHAUS_ENTWURF } = await import('../quelle/kampagne_daten.js');
+  const B = baueGraubox().innen.find((b) => b.name === 'mietshaus'), m = MIETSHAUS_ENTWURF[0];
   assert.equal(m.innen, 'mietshaus');
-  assert.ok(Math.hypot(m.start[0] - B.start.x, m.start[1] - B.start.z) < 0.5, 'start');
+  assert.ok(Math.hypot(m.start[0] - B.draussen.x, m.start[1] - B.draussen.z) < 0.5, 'start at the door');
+  assert.ok(!imBau(B, B.draussen.x, B.draussen.z, 0), 'the start is outside');
   const s = m.schritte.find((x) => x.typ === 'sammle');
   for (const [x, z, y] of s.orte) assert.ok(B.personen.some((p) => Math.hypot(p.x - x, p.z - z) < 0.5 && p.y === y), `resident at ${x} ${z}`);
   const k = m.schritte.find((x) => x.dunkel);

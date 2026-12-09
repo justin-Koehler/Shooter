@@ -1,0 +1,79 @@
+// Mission 1 "Tin on the Plaza" after the player's story (9 December): the night of the invasion.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { Kampagne } from '../quelle/kampagne.js';
+import { MISSIONEN } from '../quelle/kampagne_daten.js';
+
+const M = MISSIONEN.find((m) => m.id === 'blech');
+
+// a small world: robots only fall on command, drones and civilians are logged
+function welt() {
+  return {
+    p: { x: 0, z: 0 }, feinde: [], landungen: [], ereignisse: [], versetzt: [], zeiten: [], nah: 0,
+    ort() { return this.p; }, lebend() { return this.feinde.length; },
+    setze(art) { this.feinde.push(art); }, landen(x, z, fr) { this.landungen.push({ x, z, fr }); this.feinde.push(...fr); },
+    plaetze(n, um) { return Array.from({ length: n }, () => ({ x: um[0] + 25, z: um[1] })); },
+    raeume() { this.feinde.length = 0; }, funk() {}, ziel(t) { this.zielText = t; }, marke() {}, zeit(n) { this.zeiten.push(n); },
+    wetter() {}, versetze(x, z) { this.versetzt.push([x, z]); this.p = { x, z }; }, weiter() { return false; }, boss() {},
+    ereignis(e) { this.ereignisse.push(e); }, nahe() { return this.nah; },
+  };
+}
+const halteSchritt = (extra = {}) => ({
+  id: 't', kapitel: 1, titel: 'T', start: [0, 0], zeit: 'nacht', wetter: 'trocken',
+  schritte: [{ typ: 'sicher' }, { typ: 'halte', ort: [0, 0], radius: 20, sekunden: 60, zugleich: 6, landen: true, schutz: { n: 3, r: 4.6, takt: 4 }, gegner: { laeufer: 6 }, text: 'Hold', ...extra }, { typ: 'funk', wer: 'mara', text: 'Done.' }],
+});
+const laufe = (k, sek) => { const ev = []; for (let t = 0; t < sek; t += 0.1) ev.push(...k.schritt(0.1)); return ev; };
+
+test('mission 1: night at the harbour, the giant and the drones, sirens, the guns, then the power fails', () => {
+  assert.equal(M.zeit, 'nacht');
+  assert.ok(!M.innen, 'does not start in a building');
+  assert.ok(M.start[1] > 180, 'starts on the Harbor Front');
+  const ev = M.schritte.flatMap((s) => (s.ereignis || []).map((e) => e.was));
+  for (const was of ['invasion', 'sirene', 'flak', 'strom', 'zumPlatz', 'polizei']) assert.ok(ev.includes(was), was);
+  const inv = M.schritte[0].ereignis.find((e) => e.was === 'invasion');
+  assert.ok(inv.riese && inv.n >= 12, 'a giant and many drones');
+  const strom = M.schritte.find((s) => (s.ereignis || []).some((e) => e.was === 'strom'));
+  assert.equal(strom.zeit, 'stromlos', 'the power cut makes it dark');
+  assert.ok(M.schritte.findIndex((s) => (s.ereignis || []).some((e) => e.was === 'flak')) < M.schritte.indexOf(strom), 'guns fire before the dark');
+});
+
+test('mission 1: hold the plaza two minutes, the drones drop the robots, civilians at the monument, then the police', () => {
+  const h = M.schritte.find((s) => s.typ === 'halte');
+  assert.equal(h.sekunden, 120);
+  assert.ok(h.landen && h.schutz && h.schutz.n >= 6);
+  assert.ok(Math.hypot(h.ort[0], h.ort[1]) < 1, 'at the monument in the middle of the plaza');
+  const nach = M.schritte.slice(M.schritte.indexOf(h) + 1);
+  assert.ok(nach.some((s) => (s.ereignis || []).some((e) => e.was === 'polizei')), 'police come after the hold');
+});
+
+test('halte with landen: robots arrive by drone, in groups of up to three', () => {
+  const w = welt(), k = new Kampagne([halteSchritt()], w, { mission: 0 });
+  k.zustand = 'laeuft'; k._beginne(0);
+  laufe(k, 10);
+  assert.ok(w.landungen.length >= 1);
+  assert.ok(w.landungen.every((l) => l.fr.length >= 1 && l.fr.length <= 3));
+  assert.ok(w.ereignisse.some((e) => e.was === 'leute' && e.n === 3), 'the civilians are placed');
+});
+
+test('civilians: a robot next to them hurts one every few seconds; nobody near, nobody hurt', () => {
+  const w = welt(), k = new Kampagne([halteSchritt()], w, { mission: 0 });
+  k.zustand = 'laeuft'; k._beginne(0);
+  laufe(k, 10);
+  assert.equal(w.ereignisse.filter((e) => e.was === 'leuteWeg').length, 0);
+  w.nah = 1;
+  const ev = laufe(k, 4.2);
+  assert.equal(w.ereignisse.filter((e) => e.was === 'leuteWeg').length, 1);
+  assert.ok(ev.some((e) => e.typ === 'leuteWeg' && e.rest === 2));
+  assert.match(w.zielText, /2 civilians/);
+});
+
+test('civilians: when all of them fall, back to the last safe point and they are there again', () => {
+  const w = welt(), k = new Kampagne([halteSchritt()], w, { mission: 0 });
+  k.zustand = 'laeuft'; k._beginne(0);
+  laufe(k, 1);
+  w.nah = 2;
+  laufe(k, 6.5);
+  assert.equal(w.versetzt.length, 1, 'sent back');
+  assert.equal(w.ereignisse.filter((e) => e.was === 'leute').length, 2, 'the step starts again with everyone');
+  assert.equal(k.schrittNr, 1);
+});

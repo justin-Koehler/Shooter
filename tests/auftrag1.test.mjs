@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Kampagne } from '../quelle/kampagne.js';
-import { MISSIONEN } from '../quelle/kampagne_daten.js';
+import { MIETSHAUS_ENTWURF } from '../quelle/kampagne_daten.js';
 
-const M1 = [structuredClone(MISSIONEN.find((m) => m.id === 'blech'))];
+// the dark minute now lives in the tenement draft (the old mission 1, kept for a later mission)
+const M1 = [structuredClone(MIETSHAUS_ENTWURF[0])];
 
 // eine Welt, in der Roboter nur auf Befehl fallen (toete) und der Held zu jeder Marke läuft
 function welt() {

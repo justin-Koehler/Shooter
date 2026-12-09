@@ -194,7 +194,8 @@ async function start() {
     const st = { laeufer: 'Clearance crew', fahrer: 'Bus driver', kommissar: 'Inspector', schirm: 'Plaza screen' }[wer];
     anzeige.hinweis(st && !text.startsWith('*') ? `${st}: “${text}”` : text.replace(/\*/g, ''), 2.8);
   };
-  const ereignisse = new Ereignisse({ scene, raum, setze: (art, x, z, opt) => gefecht.setze(art, x, z, opt), sag, schuss, klang, spieler, teile: (W.graubox && W.graubox.teile) || [], innen: W.innen || [] });
+  const ereignisse = new Ereignisse({ scene, raum, setze: (art, x, z, opt) => gefecht.setze(art, x, z, opt), sag,
+    drohne: () => gefecht.lbild._baue(), gegner: () => gefecht.schlacht.gegner, treffe: (g, s) => gefecht.schlacht.treffe(g, s, false, false), schuss, klang, spieler, teile: (W.graubox && W.graubox.teile) || [], innen: W.innen || [] });
   const leitung = new Freileitung((W.lichter || []).filter((p) => p.y < 9).map((p) => ({ x: p.x, z: p.z })));
   Object.assign(spiel, { heldenbild, faeuste, blitzK, bild2, kraefte });
 
@@ -230,7 +231,7 @@ async function start() {
 
   addEventListener('resize', () => bild.groesse());
 
-  const setzeZeit = (n) => { if (!ZEITEN[n] || n === spiel.zeit) return; spiel.zeit = n; himmel.setze(n); if (W.innenLicht) W.innenLicht(n !== 'dunkel'); $('k-zeit').textContent = ZEITEN[n].name; };
+  const setzeZeit = (n) => { if (!ZEITEN[n] || n === spiel.zeit) return; spiel.zeit = n; himmel.setze(n); if (W.innenLicht) W.innenLicht(n !== 'dunkel' && n !== 'stromlos'); $('k-zeit').textContent = ZEITEN[n].name; };
   const naechsteZeit = () => { const n = Object.keys(ZEITEN); setzeZeit(n[(n.indexOf(spiel.zeit) + 1) % n.length]); };
   $('k-zeit').textContent = ZEITEN[zeit].name;
   $('k-zeit').onclick = naechsteZeit;
@@ -259,6 +260,8 @@ async function start() {
     lebend: () => gefecht.lebend(),
     milde: () => gnade.milde(spieler.k.x, spieler.k.z),
     setze: (art, x, z, opt) => gefecht.setze(art, x, z, opt),
+    landen: (x, z, fracht) => gefecht.landen(x, z, fracht),
+    nahe: (x, z, r) => gefecht.schlacht.gegner.filter((g) => g.leben > 0 && !g.a.flug && Math.hypot(g.k.x - x, g.k.z - z) < r).length,
     plaetze: (n, um, min, max) => gefecht.plaetze(n, um, min, max),
     raeume: () => gefecht.raeume(),
     objekt: (typ, x, z, leben) => gefecht.objekt(typ, x, z, leben),
@@ -269,7 +272,7 @@ async function start() {
     funk: (wer, text) => { anzeige.funk(SPRECHER[wer] || { name: wer }, text); klang.funk(); },
     ziel: (text) => anzeige.ziel(text),
     marke: (o) => { lauf.marke = o; leit.setze(o, spieler.k); const L = gefecht.bild.marken; L.length = 0; if (o) L.push({ x: o[0], z: o[1] }); },
-    zeit: (n) => { setzeZeit(n); kernHalo(n === 'dunkel'); if (W.schirme) W.schirme(n === 'dunkel' ? 'aus' : spiel.schirme || 'an'); },
+    zeit: (n) => { const aus = n === 'dunkel' || n === 'stromlos'; setzeZeit(n); kernHalo(aus); if (W.schirme) W.schirme(aus ? 'aus' : spiel.schirme || 'an'); },
     schirme: (art) => { spiel.schirme = art; if (W.schirme) W.schirme(art); },
     wetter: (was) => { wetter.erzwinge(was); wetter.rest = 1e9; },
     // back to a point: inside a building, onto the nearest floor of it (the mission start: its own start point)
@@ -327,7 +330,8 @@ async function start() {
       if (m) {
         // ein Stück vor dem Treffpunkt absetzen, Blick zur Marke
         const bau = m.innen && (W.innen || []).find((b) => b.name === m.innen);
-        if (bau) spieler.setzeOrt(bau.start.x, bau.start.z, bau.start.gier, bau.start.y + 0.05);
+        if (bau) { const d = bau.draussen || bau.start; spieler.setzeOrt(d.x, d.z, d.gier, d.y + 0.05); }   // in front of the door, never inside
+        else if (m.blick) spieler.setzeOrt(m.start[0], m.start[1], Math.atan2(m.start[0] - m.blick[0], m.start[1] - m.blick[1]));   // exactly here, looking that way
         else {
           const p = gefecht.plaetze(1, m.start, 20, 34)[0] || { x: m.start[0], z: m.start[1] + 20 };
           spieler.setzeOrt(p.x, p.z, Math.atan2(p.x - m.start[0], p.z - m.start[1]));
@@ -846,11 +850,12 @@ async function start() {
           if (e.typ === 'start') { verkehr.raeumen = true; anzeige.banner(e.mission.titel, `Chapter ${e.mission.kapitel} · ${KAPITEL[e.mission.kapitel - 1] || ''}`, 3.4); klang.fanfare(); }
           else if (e.typ === 'geschafft') {
             anzeige.banner('Mission complete', e.mission.titel, 3.4, 'blau'); klang.geschafft();
-            held.heile(100); gefecht.raeume(); verkehr.fuellen();
+            held.heile(100); gefecht.raeume(); verkehr.fuellen(); ereignisse.leeren();
             if (!url.get('wetter') && wetter.rest > 1e6) wetter.rest = 30 + Math.random() * 60;
           }
           else if (e.typ === 'speichern') { if (e.stand.mission > kampagneStand()) merk.setz(KAMPAGNE_SPEICHER, String(e.stand.mission)); }
           else if (e.typ === 'gesichert') anzeige.hinweis('Secured', 1.6);
+          else if (e.typ === 'leuteWeg') anzeige.hinweis(e.rest > 0 ? `A civilian is down – ${e.rest} left. Keep the robots off them!` : 'The civilians are lost', 2.4);
           else if (e.typ === 'ende') { anzeige.banner('The city is free', 'Campaign complete', 6, 'blau'); lauf.siegUhr = 7; }
         }
         if (lauf.siegUhr > 0) { lauf.siegUhr -= dt; if (lauf.siegUhr <= 0) haltMit('sieg'); }
@@ -866,12 +871,12 @@ async function start() {
       else if (lauf.wellen && nah && schlacht.gegner.length <= 3 && !lauf.wellen.offen.length) anzeige.weg(winkelZu(spieler, nah.k.x, nah.k.z), nd, true);
       else anzeige.weg(null);
       // lantern guidance: only on the way, not while robots are close
-      leit.schritt(dt, k, lauf.art === 'kampagne' && !!lauf.marke && nd > 30 && spiel.zeit !== 'dunkel');
+      leit.schritt(dt, k, lauf.art === 'kampagne' && !!lauf.marke && nd > 30 && spiel.zeit !== 'dunkel' && spiel.zeit !== 'stromlos');   // no lantern guidance while the power is out
       anzeige.leben(held);
       anzeige.gegnerBalken(schlacht.gegner, kamera, _bv);
       if (istFunke && bildNr % 4 === 0) {
         let n = 0; for (const g of schlacht.gegner) if (g.leben > 0 && Math.hypot(g.k.x - k.x, g.k.z - k.z) < 45) n++;
-        anzeige.funke(true, brenner.hitze / 100, brenner.stufe >= 10 ? 'weiss' : brenner.stufe >= 5 ? 'glut' : '', n, 0);
+        anzeige.funke(true, brenner.hitze / 100, brenner.stufe >= 10 ? 'weiss' : brenner.stufe >= 5 ? 'glut' : '', n, ereignisse.leuteZahl);
         schuss.hitze(brenner.flammenwerfer ? 1 : brenner.hitze / 100, brenner.stufe >= 10);
         // overheating you can see: sparks and embers spit from the vents, more the hotter it is; a call-out when RMB is ready
         const hh = brenner.hitze / 100;

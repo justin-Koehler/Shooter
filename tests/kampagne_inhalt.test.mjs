@@ -38,7 +38,7 @@ test('jede Mission: 8 bis 16 Schritte, Funk am Anfang und am Ende, mindestens zw
 
 test('über jeder Mission steht ein einzeiliger Kommentar', () => {
   const quelle = readFileSync(new URL('../quelle/kampagne_daten.js', import.meta.url), 'utf8');
-  const mit = [...quelle.matchAll(/^ *\/\/ .{20,}\n *\{\n *id: '([^']+)'/gm)].map((t) => t[1]);
+  const mit = [...quelle.split('export const MIETSHAUS_ENTWURF')[0].matchAll(/^ *\/\/ .{20,}\n *\{\n *id: '([^']+)'/gm)].map((t) => t[1]);
   assert.deepEqual(mit, MISSIONEN.map((m) => m.id));
 });
 
@@ -85,7 +85,8 @@ test('Schwierigkeit steigt: Kapitel 1 klein und ohne Brecher, neue Roboter und Z
       const g = s.gegner || s.begleit || s.wachen || {};
       if (g.brecher) assert.ok(m.kapitel >= ab.brecher, `${name(m)}: Brecher schon in Kapitel ${m.kapitel}`);
       if (s.typ === 'zerstoere') assert.ok(m.kapitel >= ab[s.was], `${name(m)}: ${s.was} schon in Kapitel ${m.kapitel}`);
-      if (s.typ === 'halte') assert.ok(s.sekunden >= 30 && s.sekunden <= 90, `${name(m)}: halte ${s.sekunden} s`);
+      // player's ruling (9 December): mission 1 holds the plaza two minutes until the police arrive
+      if (s.typ === 'halte') assert.ok(s.sekunden >= 30 && s.sekunden <= (m.id === 'blech' ? 120 : 90), `${name(m)}: halte ${s.sekunden} s`);
       if (m.kapitel === 1 && (s.typ === 'kampf' || s.typ === 'halte')) {
         assert.ok(Object.keys(g).every((art) => art === 'laeufer' || art === 'spaeher'), `${name(m)}: nur Läufer und Späher`);
         // player's ruling: the survival fight on the plaza (ueberleben) brings many robots
@@ -145,7 +146,7 @@ test('Tageszeit und Wetter erzählen mit: jede Tageszeit und Regen mindestens 6-
     assert.ok(['regen', 'trocken'].includes(m.wetter), `${name(m)} legt kein Wetter fest`);
     const zeiten = new Set([m.zeit]), wetter = new Set([m.wetter]);
     for (const s of m.schritte) if (s.typ === 'setze') { if (s.zeit) zeiten.add(s.zeit); if (s.wetter) wetter.add(s.wetter); }
-    for (const z of zeiten) zahl[z]++;
+    for (const z of zeiten) if (z in zahl) zahl[z]++;   // 'dunkel' (power cut) is not a time of day of its own
     if (wetter.has('regen')) zahl.regen++;
   }
   for (const was in zahl) assert.ok(zahl[was] >= 6, `${was}: nur in ${zahl[was]} Missionen`);
