@@ -333,13 +333,26 @@ export class Schlacht {
         g.sieht = weit < (a.reichweite || 30) + 15 && raum.sicht(k.x, k.y + a.h * 0.8, k.z, sp.x, sp.y + sp.h * 0.6, sp.z);
         if (g.sieht && !sahVorher && (!g.gesehen || g.blind >= GEFUEHL.vorbeiPause)) g.vorbei = true;   // Bibel: neu entdeckt – der erste Schuss geht vorbei
         if (g.sieht) { g.blind = 0; g.gesehen = true; }
+        // player's table – Walker (fire service clearance crew): says politely "Please step back." when it spots you
+        if (g.art === 'laeufer' && g.sieht && !sahVorher) e.push({ typ: 'spricht', g });
       }
+      // Scout (survey): measures you with a red beam; after a moment it calls the others to that spot
+      if (g.art === 'spaeher') {
+        g.misst = g.sieht && weit < (a.reichweite || 30) ? (g.misst || 0) + dt : 0;
+        g.meldeUhr = Math.max(0, (g.meldeUhr || 0) - dt);
+        if (g.misst > 0.9 && g.meldeUhr <= 0) {
+          g.meldeUhr = 4;
+          for (const n of this.gegner) if (n !== g && !n.a.flug && n.zustand !== 'tot' && Math.hypot(n.k.x - k.x, n.k.z - k.z) < 55) { n.gemeldet = 5; n.wegUhr = 0; }
+          e.push({ typ: 'gemeldet', g });
+        }
+      }
+      if (g.gemeldet > 0) g.gemeldet -= dt;
       if (!g.sieht) g.blind = (g.blind || 0) + dt;
       // Wohin?
       g.wegUhr -= dt;
       if (g.wegUhr <= 0) {
         g.wegUhr = 0.35 + r() * 0.2;
-        const z = g.sieht && weit < 45 ? sp : naechstesZiel(k, sp);
+        const z = (g.sieht && weit < 45) || g.gemeldet > 0 ? sp : naechstesZiel(k, sp);
         g.ziel = z === sp ? { x: sp.x, z: sp.z, direkt: true } : z;
       }
       let zx = g.ziel.x - k.x, zz = g.ziel.z - k.z;

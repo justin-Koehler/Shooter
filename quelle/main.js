@@ -627,6 +627,23 @@ async function start() {
   spiel.brenner = brenner; kraefteC.brenner = brenner; kraefteC.leitung = leitung;
 
   let haltBild = 0, roboTon = 0, roboSchlag = 0;
+  // the work crews talk (player's table): a short subtitle, and the browser's own voice if it has one
+  let sprachUhr = 0;
+  const STIMME = { laeufer: { wer: 'Clearance crew', hoehe: 0.8, tempo: 0.9 }, spaeher: { wer: 'Survey drone', hoehe: 1.5, tempo: 1.15 } };
+  const sprich = (art, text) => {
+    const jetzt = performance.now() / 1000;
+    if (jetzt < sprachUhr) return;
+    sprachUhr = jetzt + 6;
+    const st = STIMME[art];
+    anzeige.hinweis(`${st.wer}: “${text}”`, 1.8);
+    try {
+      if (window.speechSynthesis && klang.pegel > 0) {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-GB'; u.pitch = st.hoehe; u.rate = st.tempo; u.volume = Math.min(1, 0.6 * klang.pegel);
+        window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
+      }
+    } catch (e) { /* no voice: the subtitle is enough */ }
+  };
   const runde = (jetzt) => {
     requestAnimationFrame(runde);
     let dt = (jetzt - zuletzt) / 1000;
@@ -716,6 +733,8 @@ async function start() {
           if (!gefecht.bosse.length) { klang.musik(0); klang.sieg(); anzeige.sieg(e.boss.name + (e.boss.titel ? ' · ' + e.boss.titel : '')); zeitlupe = 1.8; }
           if (lauf.wellen) lauf.punkte += 2000;
         }
+        else if (e.typ === 'spricht') sprich('laeufer', 'Please step back.');
+        else if (e.typ === 'gemeldet') { sprich('spaeher', 'Position measured. Crews, to this point.'); klang.marker(false); }
         else if (e.typ === 'treffer') { gnade.getroffen(); if (e.art === 'schlag' || e.art === 'stampf') haltBild = 0.08; anzeige.schaden(winkelZu(spieler, e.x, e.z), e.schaden / 25); bild.wirkung.treffer = Math.min(1.4, bild.wirkung.treffer + (0.35 + e.schaden / 40) * (spieler.wackeln ? 1 : 0.3)); spieler.beben = Math.min(1.6, spieler.beben + 0.5); }
         else if (e.typ === 'geblockt') { glut.geblockt(e.schaden); kraefte.superK.ladung = Math.min(100, kraefte.superK.ladung + e.schaden * 0.9); heldenbild.schildTreffer(); spieler.beben = Math.min(1.2, spieler.beben + 0.25); anzeige.schaden(winkelZu(spieler, e.x, e.z), 0.15); }
         else if (e.typ === 'beben') spieler.beben = Math.min(2.2, spieler.beben + e.stark);

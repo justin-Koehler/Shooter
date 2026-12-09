@@ -188,9 +188,10 @@ test('Läufer hat die Mündung am rechten Unterarm, der Brecher braucht keine', 
 });
 
 test('Späher: Auge, Rotoren und Mündung', () => {
-  for (const n of ['auge', 'rotor_l', 'rotor_r', 'muendung']) assert.equal(mutterName('spaeher', teil('spaeher', n)), '', `spaeher: ${n}`);
+  // player's table: three small rotors
+  for (const n of ['auge', 'rotor_l', 'rotor_r', 'rotor_h', 'muendung']) assert.equal(mutterName('spaeher', teil('spaeher', n)), '', `spaeher: ${n}`);
   assert.equal(KNOTEN[teil('spaeher', 'muendung')].mesh, undefined);
-  assert.equal(nachfahren(wurzel('spaeher')).length, 4);
+  assert.equal(nachfahren(wurzel('spaeher')).length, 5);
 });
 
 test('kein Knoten trägt Drehung oder Skalierung; die Wurzeln sitzen im Ursprung', () => {

@@ -106,7 +106,7 @@ export class Klang {
     const l = Math.max(0, 1 - weit / 45); if (l < 0.05) return;
     if (art === 'laeufer') { this._stoss(0.05, 1900, 0.12 * l, 'bandpass', 5); setTimeout(() => this.ctx && this._ton('square', 420, 300, 0.05, 0.03 * l), 60); }   // Servo-Tritt im Takt
     else if (art === 'spaeher') this._ton('sawtooth', 880, 940, 0.35, 0.035 * l);                                                                       // Surren
-    else if (art === 'brecher') { this._stoss(0.18, 140, 0.4 * l, 'lowpass'); this._ton('square', 70, 48, 0.25, 0.1 * l); }                        // schwerer Tritt
+    else if (art === 'brecher') { this._stoss(0.18, 140, 0.4 * l, 'lowpass'); this._ton('square', 70, 48, 0.25, 0.1 * l); this._ton('sine', 1040, 1040, 0.22, 0.07 * l); }   // heavy step + the reversing-truck beep (player's table)
     else if (art === 'krabbler') { for (let i = 0; i < 3; i++) setTimeout(() => this.ctx && this._stoss(0.02, 5200, 0.07 * l, 'highpass'), i * 45); } // Klackern
     else if (art === 'koloss') this._ton('sine', 46, 40, 0.8, 0.22 * l);                                                                               // Grollen
   }

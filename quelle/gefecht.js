@@ -320,6 +320,7 @@ export class Gefecht {
         else if (e.typ === 'explosion') { K.explosion(weit(e.x, e.z), 1.2); aus.push({ typ: 'beben', stark: Math.max(0, 1 - weit(e.x, e.z) / 25) }); }
         else if (e.typ === 'stampf') { K.explosion(weit(e.x, e.z), 2); aus.push({ typ: 'beben', stark: Math.max(0.2, 1.6 - weit(e.x, e.z) / 20) }); }
         else if (e.typ === 'ausholen') K.warnung(weit(e.g.k.x, e.g.k.z));
+        else if (e.typ === 'spricht' || e.typ === 'gemeldet') aus.push(e);
         else if (e.typ === 'spielerTreffer') {
           const sg = this.spieler.gier, wx = e.x - k.x, wz = e.z - k.z, wl = Math.hypot(wx, wz) || 1;
           const vonVorn = (wx * -Math.sin(sg) + wz * -Math.cos(sg)) / wl > 0.35;
@@ -347,7 +348,7 @@ export class Gefecht {
       }
       // Wer festhängt und den Helden nicht sieht, wird neu abgesetzt – so hängt keine Welle an einem verirrten Roboter.
       for (const g of S.gegner) {
-        if (g.wacht && (g.sieht || g.getroffen > 0 || weit(g.k.x, g.k.z) < 36)) { g.wacht = false; g.fest = false; }
+        if (g.wacht && (g.sieht || g.getroffen > 0 || g.gemeldet > 0 || weit(g.k.x, g.k.z) < 36)) { g.wacht = false; g.fest = false; }
         if (g.zustand !== 'jagt' || g.fest || g.boss) continue;
         g.stehtUhr += dt;
         if (Math.hypot(g.k.x - g.altX, g.k.z - g.altZ) > 1.5 || g.sieht) { g.stehtUhr = 0; g.altX = g.k.x; g.altZ = g.k.z; }

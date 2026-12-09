@@ -77,7 +77,8 @@ export class Kampfbild {
     this.gruppe = new THREE.Group(); scene.add(this.gruppe);
     this.bolzen = bolzenNetz(90, [1.0, 0.25, 0.1]);
     this.strahlen = bolzenNetz(24, [1.0, 0.55, 0.15], 6);   // Lichtsäulen beim Absetzen, Wegmarken
-    scene.add(this.bolzen.netz, this.strahlen.netz);
+    this.messung = bolzenNetz(10, [1.0, 0.06, 0.04], 0.14);   // Scouts measure you with a red beam (player's table)
+    scene.add(this.bolzen.netz, this.strahlen.netz, this.messung.netz);
     this.saeulen = [];             // { x, z, rest, dauer }
     this.marken = [];              // dauerhafte Lichtsäulen: { x, z, farbe }
     this.marke = bolzenNetz(6, [0.2, 0.85, 1.0], 14); scene.add(this.marke.netz);
@@ -212,6 +213,7 @@ export class Kampfbild {
         const dreh = g.frost ? 0 : 40 * dt;
         if (T.rotor_l) T.rotor_l.rotation.y += dreh;
         if (T.rotor_r) T.rotor_r.rotation.y -= dreh;
+        if (T.rotor_h) T.rotor_h.rotation.y += dreh * 1.1;
         o.rotation.z = -Math.min(0.35, g.tempo * 0.04);
       } else {
         const f = g.art === 'koloss' ? 0.75 : g.art === 'brecher' ? 1.5 : 2.6, ph = (g.art === 'laeufer' || g.art === 'brecher' ? performance.now() / 1000 * g.a.tempo : g.gang) * f, st = g.starr > 0 ? 0 : Math.min(1, g.tempo / 2);
@@ -237,6 +239,23 @@ export class Kampfbild {
       const blitz = g.getroffen > 0.1 ? 1 : g.frost ? 2 : g.eis > 0.35 ? 3 : 0;
       if (blitz !== b.blitz) { b.blitz = blitz; const m = [null, WEISS, EIS, REIF][blitz]; o.traverse((x) => { if (x.isMesh) x.material = m || x.userData.mat; }); }
       if (g.frost && Math.random() < dt * 3) this.schuss.funkenWurf(_v.set(k.x + (Math.random() - 0.5) * a_r(g), k.y + g.a.h * Math.random(), k.z + (Math.random() - 0.5) * a_r(g)), { x: 0, y: -0.3, z: 0 }, 1, [0.6, 0.9, 1.0], 0.6);
+    }
+    // red measuring beams of the Scouts, from the eye to the hero
+    {
+      const Mz = this.messung; let m = 0;
+      for (const b of this.bilder.values()) {
+        const g = b.g;
+        if (g.art !== 'spaeher' || !(g.misst > 0) || m >= Mz.n) continue;
+        const T = b.o.teil;
+        if (T.auge) T.auge.getWorldPosition(_v); else _v.set(g.k.x, g.k.y, g.k.z);
+        const flack = 0.55 + 0.25 * Math.sin(performance.now() / 40 + m);
+        // the beam ends on the hero's chest, a little toward the scout – never through the camera itself
+        const cx = kamera.position.x, cy = kamera.position.y - 0.55, cz = kamera.position.z;
+        const dx = _v.x - cx, dy = _v.y - 0.15 - cy, dz = _v.z - cz, dl = Math.hypot(dx, dy, dz) || 1, rand = Math.min(1.4, dl * 0.4);
+        Mz.setze(m++, _v.x, _v.y - 0.15, _v.z, cx + dx / dl * rand, cy + dy / dl * rand, cz + dz / dl * rand, Math.min(1, g.misst * 2) * flack * 0.6);
+      }
+      for (; m < Mz.n; m++) Mz.aus(m);
+      Mz.fertig();
     }
     // Geschosse der Roboter
     const B = this.bolzen;

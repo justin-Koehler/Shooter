@@ -336,6 +336,7 @@ def masse(o):
 def farben():
     global P1, P2, P3, PR, ME, MD, CH, GU, AUGE, SCHUB, KERN, KERN2, ROT, BLAU, GRUEN, ZBLAU, WAFFE
     global P0, GIFT, ORANGE, AUGE2, KERN3, SENDER, WARN, KAPSEL, KAPSEL2, HEIL, ZELLE, RUSS, BETON, WEISS
+    global GRAU1, GRAU2, GELB, SCHWARZ, MESSING, BAUGELB, BAUGELB2, KRATZER, LEUCHTE, MESSGELB
     P1 = mat('panzer', '2a2d33')      # dunkle Panzerung
     P2 = mat('panzer', '3a3f47')      # hellere Platten
     P3 = mat('panzer', '4b515b')      # Kanten, Deckplatten
@@ -368,59 +369,55 @@ def farben():
     RUSS = mat('matt', '2b1e17')      # Brandspuren
     BETON = mat('matt', '77777a')
     WEISS = mat('matt', 'e4e8e2')
+    # the city's work crews (player's table): fire service grey with warning stripes, survey, demolition yellow
+    GRAU1 = mat('panzer', '7d848b')   # fire crew housing, darker
+    GRAU2 = mat('panzer', 'aab0b6')   # fire crew housing, lighter
+    GELB = mat('panzer', 'f2c21a')    # warning stripes
+    SCHWARZ = mat('panzer', '16171a')
+    MESSING = mat('metall', 'b8892e') # hose nozzle
+    BAUGELB = mat('panzer', 'e3a90f') # demolition yellow
+    BAUGELB2 = mat('panzer', 'b9860c')
+    KRATZER = mat('matt', '6b5a3a')   # scratches
+    LEUCHTE = mat('lichtsender', 'ff8a14')   # orange beacon
+    MESSGELB = mat('panzer', 'e8b623')       # survey head
 
 
 # ------------------------------------------------------------------------------------------------ Späher-Drohne
 
 def spaeher():
+    """Survey and traffic watch: a flying disc the size of a manhole cover, a surveying head hanging below,
+    three small rotors, one red eye that measures you with a red beam."""
     T = defaultdict(list)
     R = T['spaeher']
-    # Rumpf: flacher, nach oben verjüngter Keil mit Bauchwanne
-    umriss = [(0.21, 0.065), (0.10, 0.125), (-0.15, 0.125), (-0.25, 0.07), (-0.25, -0.07), (-0.15, -0.125), (0.10, -0.125), (0.21, -0.065)]
-    R.append(prisma('rumpf', umriss, 0.10, P1, 0.012, ort=(0, 0, 0.035), ebene='xy', skal=(0.72, 0.5)))
-    R.append(prisma('bauch', umriss, 0.07, P2, 0.010, ort=(0, 0, -0.05), ebene='xy', skal=(0.8, 0.6), dreh=(math.pi, 0, 0)))
-    R.append(kasten('ruecken', (0.20, 0.07, 0.03), (-0.05, 0, 0.09), PR, 0.008, oben=(0.8, 0.6)))
-    # V-Leitwerk
-    flosse = [(-0.12, 0.05), (-0.25, 0.05), (-0.33, 0.24), (-0.25, 0.24)]
-    f = prisma('flosse', flosse, 0.014, P2, 0.004, ort=(0, 0.075, 0))
-    drehe([f], (-0.2, 0.075, 0.05), (RAD(-28), 0, 0))
-    spitze = prisma('flossenspitze', [(-0.262, 0.19), (-0.325, 0.19), (-0.345, 0.25), (-0.262, 0.25)], 0.018, PR, 0.003, ort=(0, 0.075, 0))
-    drehe([spitze], (-0.2, 0.075, 0.05), (RAD(-28), 0, 0))
-    R += [f, spitze] + spiegle([f, spitze])
-    # Triebwerksringe mit Auslegern
-    for s in (1, -1):
-        y = 0.30 * s
-        R.append(drehteil('mantel', [(0.120, -0.045), (0.142, -0.045), (0.150, -0.015), (0.150, 0.03), (0.124, 0.045)], P2, (-0.02, y, 0), 14, zu=True))
-        R.append(drehteil('lippe', [(0.121, 0.044), (0.149, 0.03), (0.137, 0.054)], PR, (-0.02, y, 0), 14, zu=True))
-        R.append(kasten('ausleger', (0.10, 0.08, 0.035), (-0.02, 0.15 * s, 0.01), ME, 0.008))
-        R.append(kasten('strebe', (0.26, 0.016, 0.012), (-0.02, y, 0.034), MD))
-        R.append(kasten('strebe', (0.016, 0.26, 0.012), (-0.02, y, 0.034), MD))
-    # Waffe unter dem Rumpf
-    R.append(kasten('waffenblock', (0.17, 0.06, 0.045), (0.0, 0, -0.105), ME, 0.008, unten=(0.85, 0.7)))
-    R.append(stab('lauf', (0.06, 0, -0.118), (0.20, 0, -0.118), 0.013, MD, 8))
-    R.append(ring('muendung', (0.185, 0, -0.118), (0.215, 0, -0.118), 0.02, 0.011, MD, 8))
-    R.append(stab('antenne', (-0.12, 0, 0.09), (-0.16, 0, 0.21), 0.005, MD, 5, r2=0.002))
-    # Sensorkopf
-    A = T['auge']
-    A.append(drehteil('kopf', [(0, -0.02), (0.05, -0.02), (0.072, 0.0), (0.072, 0.07), (0.058, 0.092), (0.04, 0.092), (0.04, 0.085), (0, 0.085)], P2, (0.2, 0, -0.005), 8, 'x', phase=RAD(22.5)))
-    A.append(drehteil('linse', [(0, 0.08), (0.04, 0.08), (0.034, 0.098), (0, 0.104)], AUGE, (0.2, 0, -0.005), 8, 'x', phase=RAD(22.5)))
-    A.append(kasten('braue', (0.09, 0.15, 0.022), (0.255, 0, 0.066), P1, 0.006, dreh=(0, RAD(14), 0), oben=(0.8, 0.8)))
-    for s in (1, -1):
-        A.append(kasten('wange', (0.06, 0.016, 0.05), (0.245, 0.074 * s, -0.01), PR, 0.004))
-    # Rotoren
-    for s, n in ((1, 'rotor_l'), (-1, 'rotor_r')):
-        y = 0.30 * s
+    # the disc: flat, ribbed on top like a manhole cover, orange rim
+    R.append(drehteil('scheibe', [(0, -0.035), (0.29, -0.035), (0.325, -0.012), (0.325, 0.018), (0.30, 0.036), (0.10, 0.05), (0, 0.052)], GRAU2, ecken=24))
+    R.append(drehteil('rand', [(0.326, -0.008), (0.338, -0.004), (0.338, 0.014), (0.326, 0.018)], ORANGE, ecken=24, zu=True))
+    for k in range(8):
+        w = 2 * math.pi * k / 8
+        R.append(kasten('rippe', (0.20, 0.016, 0.012), (math.cos(w) * 0.19, math.sin(w) * 0.19, 0.046), GRAU1, dreh=(0, 0, w)))
+    R.append(drehteil('nabe', [(0, 0.05), (0.075, 0.05), (0.07, 0.066), (0, 0.07)], GRAU1, ecken=12))
+    R.append(drehteil('bauch', [(0, -0.075), (0.09, -0.07), (0.12, -0.035), (0, -0.035)], GRAU1, ecken=12))
+    R.append(stab('antenne', (-0.05, 0.03, 0.06), (-0.07, 0.04, 0.18), 0.005, MD, 5, r2=0.002))
+    # rotor arms
+    ROT_ORT = {'rotor_l': (math.cos(RAD(60)) * 0.43, math.sin(RAD(60)) * 0.43), 'rotor_r': (math.cos(RAD(-60)) * 0.43, math.sin(RAD(-60)) * 0.43), 'rotor_h': (-0.43, 0.0)}
+    for n, (x, y) in ROT_ORT.items():
+        R.append(stab('arm', (x * 0.7, y * 0.7, 0.0), (x, y, 0.0), 0.016, MD, 6))
+        R.append(drehteil('gondel', [(0, -0.03), (0.035, -0.03), (0.035, 0.02), (0, 0.03)], GRAU1, (x, y, 0), 8))
         r = T[n]
-        r.append(stab('nabe', (-0.02, y, -0.026), (-0.02, y, 0.04), 0.028, ME, 8))
-        for i in range(3):
-            w = 2 * math.pi * i / 3
-            b = kasten('blatt', (0.085, 0.034, 0.006), (-0.02 + math.cos(w) * 0.068, y + math.sin(w) * 0.068, 0.012), MD, dreh=(RAD(18) * s, 0, w))
-            r.append(b)
-        r.append(drehteil('schub', [(0, -0.036), (0.108, -0.036), (0.108, -0.026), (0, -0.026)], SCHUB, (-0.02, y, 0), 14))
-        r.append(drehteil('duese', [(0, -0.052), (0.036, -0.042), (0.036, -0.03), (0, -0.03)], MD, (-0.02, y, 0), 8))
-    gel = {'auge': (0.2, 0, -0.005), 'rotor_l': (-0.02, 0.30, 0), 'rotor_r': (-0.02, -0.30, 0)}
-    baum = {'auge': 'spaeher', 'rotor_l': 'spaeher', 'rotor_r': 'spaeher'}
-    return baue('spaeher', T, gel, baum, {'muendung': ((0.215, 0, -0.118), 'spaeher')})
+        r.append(stab('welle', (x, y, 0.02), (x, y, 0.05), 0.01, ME, 6))
+        for k in range(3):
+            w = 2 * math.pi * k / 3
+            r.append(kasten('blatt', (0.08, 0.022, 0.005), (x + math.cos(w) * 0.045, y + math.sin(w) * 0.045, 0.05), MD, dreh=(RAD(14), 0, w)))
+    # surveying head under the disc (the eye): a yellow instrument with a telescope and the red lens in front
+    A = T['auge']
+    A.append(stab('haenger', (0.04, 0, -0.07), (0.04, 0, -0.13), 0.014, MD, 6))
+    A.append(kasten('messkopf', (0.10, 0.085, 0.075), (0.04, 0, -0.165), MESSGELB, 0.01))
+    A.append(stab('fernrohr', (0.0, 0, -0.165), (0.135, 0, -0.165), 0.024, GRAU1, 10))
+    A.append(drehteil('linse', [(0, 0.0), (0.02, 0.0), (0.017, 0.012), (0, 0.016)], AUGE, (0.135, 0, -0.165), 10, 'x'))
+    A.append(kasten('libelle', (0.04, 0.02, 0.012), (0.04, 0, -0.122), GRUEN))
+    gel = {'auge': (0.04, 0, -0.07), 'rotor_l': ROT_ORT['rotor_l'] + (0.03,), 'rotor_r': ROT_ORT['rotor_r'] + (0.03,), 'rotor_h': ROT_ORT['rotor_h'] + (0.03,)}
+    baum = {'auge': 'spaeher', 'rotor_l': 'spaeher', 'rotor_r': 'spaeher', 'rotor_h': 'spaeher'}
+    return baue('spaeher', T, gel, baum, {'muendung': ((0.152, 0, -0.165), 'spaeher')})
 
 
 # ------------------------------------------------------------------------------------------------ Zweibeiner
@@ -462,7 +459,9 @@ def auf_schraege(p1, p2, dicke, raus=0.0):
 
 
 def laeufer():
-    """Schlanker Zweibeiner, 1,9 m: V-Brust, Rückenklingen, Kammflosse am Kopf, rechts Armkanone."""
+    """Clearance crew of the fire service, 1.9 m: slim, smooth helmet without a face and one horizontal light band,
+    grey housing with warning stripes on shoulders and shins, a hose nozzle built into the right forearm."""
+    P1, P2, PR = GRAU1, GRAU2, GELB
     T = defaultdict(list)
     HY, SY = 0.15, 0.31
     G = gelenke({'rumpf': (0, 0, 1.03), 'bein_l': (0, HY, 0.94), 'schenkel_l': (0, HY, 0.50), 'kopf': (0, 0, 1.62),
@@ -490,6 +489,7 @@ def laeufer():
         prisma('schiene', schien, 0.105, P1, 0.015, ort=(0, y, 0)),
         prisma('knieschutz', [(0.07, 0.42), (0.115, 0.47), (0.11, 0.585), (0.078, 0.55)], 0.09, P2, 0.01, ort=(0, y, 0)),
         kasten('streif', (0.02, 0.05, 0.17), (mx, y, mz), PR, 0.005, dreh=(0, w, 0)),
+        kasten('schwarzstreif', (0.022, 0.052, 0.045), (mx + 0.002, y, mz), SCHWARZ, dreh=(0, w, 0)),
         stab('kolben', (-0.068, y, 0.44), (-0.047, y, 0.17), 0.014, CH, 6),
         stab('knoechel', (0, 0.095, 0.115), (0, 0.215, 0.115), 0.042, ME, 8),
         prisma('fuss', [(-0.10, 0.0), (0.19, 0.0), (0.215, 0.03), (0.12, 0.095), (-0.06, 0.095), (-0.115, 0.05)], 0.125, P2, 0.012, ort=(0, y, 0)),
@@ -498,7 +498,8 @@ def laeufer():
     ]
     # --- Arm links (Oberarm)
     schulter = [kasten('schulter', (0.21, 0.16, 0.15), (0, 0.355, 1.535), P2, 0.02, oben=(0.7, 0.6)),
-                kasten('schulterstreif', (0.11, 0.075, 0.02), (0, 0.355, 1.612), PR, 0.006)]
+                kasten('schulterstreif', (0.15, 0.10, 0.02), (0, 0.355, 1.612), PR, 0.006),
+                kasten('schulterschwarz', (0.04, 0.102, 0.022), (0, 0.355, 1.613), SCHWARZ)]
     drehe(schulter, (0, 0.33, 1.52), (RAD(-18), 0, 0))
     L['arm_l'] += schulter + [
         kasten('oberarm', (0.095, 0.09, 0.27), (0, 0.335, 1.335), P1, 0.014, unten=0.85),
@@ -522,9 +523,11 @@ def laeufer():
         kasten('streif', (0.02, 0.07, 0.15), (0.078, yr, 1.03), PR, 0.005),
         kasten('schiene', (0.10, 0.02, 0.18), (0.01, yr - 0.058, 1.03), P1, 0.006),
         stab('zelle', (-0.068, yr, 0.93), (-0.068, yr, 1.10), 0.024, CH, 8, fase=0.005),
-        stab('lauf', (0.01, yr, 0.92), (0.01, yr, 0.74), 0.034, MD, 8),
-        ring('huelse', (0.01, yr, 0.915), (0.01, yr, 0.86), 0.052, 0.03, ME, 8, fase=0.008),
-        ring('muendung', (0.01, yr, 0.76), (0.01, yr, 0.68), 0.05, 0.026, P1, 8, fase=0.008),
+        stab('rohr', (0.01, yr, 0.92), (0.01, yr, 0.75), 0.03, MESSING, 10),
+        ring('kupplung', (0.01, yr, 0.93), (0.01, yr, 0.875), 0.05, 0.028, MESSING, 10, fase=0.006),
+        drehteil('duese', [(0.036, 0.765), (0.026, 0.71), (0.019, 0.68), (0.011, 0.68)], MESSING, (0.01, yr, 0), 10),
+        kasten('hebel', (0.012, 0.014, 0.10), (0.058, yr, 0.86), MD, dreh=(0, RAD(-22), 0)),
+        stab('griff', (0.078, yr, 0.82), (0.078, yr, 0.80), 0.014, GU, 6),
     ]
     # --- Rumpf
     R = T['rumpf']
@@ -537,27 +540,21 @@ def laeufer():
     R.append(kasten('kragen', (0.17, 0.21, 0.055), (-0.01, 0, 1.60), P2, 0.012, oben=0.7))
     R.append(stab('hals', (0, 0, 1.60), (0, 0, 1.67), 0.04, ME, 8))
     R.append(kasten('tornister', (0.11, 0.24, 0.28), (-0.165, 0, 1.40), P2, 0.016, oben=(1, 0.8), unten=(0.7, 0.6)))
-    klinge = [prisma('klinge', [(-0.16, 1.44), (-0.215, 1.42), (-0.37, 1.67), (-0.34, 1.72), (-0.19, 1.54)], 0.026, P1, 0.006, ort=(0, 0.085, 0)),
-              prisma('klingenspitze', [(-0.30, 1.585), (-0.375, 1.665), (-0.34, 1.73), (-0.285, 1.655)], 0.032, PR, 0.005, ort=(0, 0.085, 0))]
-    drehe(klinge, (-0.18, 0.085, 1.45), (RAD(-14), 0, 0))
-    R += paar(klinge)
-    R += paar(kasten('rippe', (0.10, 0.014, 0.05), (0.02, 0.2, 1.36), PR, 0.004, dreh=(RAD(-25), 0, 0)))
-    # --- Kopf: Keil mit Visierband und Kammflosse
+    R.append(kasten('rueckenstreif', (0.02, 0.24, 0.05), (-0.222, 0, 1.47), PR, 0.004))
+    # --- Head: a smooth helmet without a face, one horizontal light band all round
     K = T['kopf']
-    kopf = [(-0.10, 1.66), (-0.095, 1.79), (-0.01, 1.84), (0.085, 1.80), (0.125, 1.725), (0.105, 1.66)]
-    K.append(prisma('kopf', kopf, 0.165, P1, 0.016))
-    (mx, mz), w, l = auf_schraege(kopf[3], kopf[4], 0.02, 0.006)
-    K.append(kasten('visier', (0.02, 0.172, 0.042), (mx, 0, mz), AUGE, 0.004, dreh=(0, w, 0)))
-    K.append(kasten('kinn', (0.05, 0.12, 0.05), (0.10, 0, 1.678), P2, 0.008))
-    K.append(prisma('kamm', [(-0.09, 1.80), (0.03, 1.825), (-0.05, 1.905), (-0.15, 1.89)], 0.022, PR, 0.005))
-    K.append(stab('ohren', (-0.02, -0.095, 1.73), (-0.02, 0.095, 1.73), 0.032, ME, 8, fase=0.006))
+    K.append(drehteil('helm', [(0, 1.645), (0.092, 1.648), (0.111, 1.69), (0.115, 1.75), (0.104, 1.805), (0.074, 1.84), (0.03, 1.856), (0, 1.858)], P2, (0.01, 0, 0), 16))
+    K.append(drehteil('lichtband', [(0.112, 1.722), (0.121, 1.727), (0.121, 1.752), (0.112, 1.757)], AUGE, (0.01, 0, 0), 16, zu=True))
+    K.append(drehteil('kinnring', [(0.07, 1.64), (0.095, 1.645), (0.095, 1.665), (0.07, 1.67)], GU, (0.01, 0, 0), 12, zu=True))
     return baue('laeufer', T, G, glieder('laeufer'), {'muendung': ((0.01, yr, 0.68), 'unterarm_r')})
 
 
 # ------------------------------------------------------------------------------------------------ Brecher
 
 def brecher():
-    """Schwerer Nahkämpfer, 2,5 m: Fassbrust, eingelassener Kopf mit Sehschlitz, Rammfäuste, Rückenaggregat mit Abluftrohren."""
+    """Demolition and building, 2.5 m: twice as wide as a Walker, short thick legs, one arm a demolition hammer,
+    the other a gripping claw. Construction yellow, scratched, an orange rotating beacon on top."""
+    P1, P2, ORANGE = BAUGELB, BAUGELB2, SCHWARZ
     T = defaultdict(list)
     HY = 0.30
     G = gelenke({'rumpf': (0, 0, 1.12), 'bein_l': (0, HY, 1.00), 'schenkel_l': (0, HY, 0.52), 'kopf': (0.08, 0, 2.12),
@@ -603,25 +600,29 @@ def brecher():
         kasten('oberarm', (0.25, 0.24, 0.44), (0, 0.79, 1.62), P1, 0.035, unten=0.88),
         stab('ellbogen', (0, 0.655, 1.36), (0, 0.945, 1.36), 0.12, ME, 10, fase=0.015),
     ]
-    # --- Unterarm links: Stulpe, Faust mit Rammsohle, Schild außen
+    beidseits(T, L)
+    # --- left forearm: gripping claw
     ya = 0.80
-    U = L['unterarm_l']
+    U = T['unterarm_l']
     U += [
         kasten('unterarm', (0.31, 0.30, 0.42), (0.01, ya, 1.10), P1, 0.035, oben=0.72),
-        kasten('stulpe', (0.38, 0.37, 0.11), (0.02, ya, 0.905), P2, 0.025),
-        kasten('faust', (0.40, 0.38, 0.30), (0.03, ya, 0.70), P2, 0.05, unten=0.94),
-        kasten('rammsohle', (0.46, 0.43, 0.09), (0.04, ya, 0.515), ME, 0.025, unten=0.9),
-        kasten('daumen', (0.15, 0.07, 0.17), (0.12, ya - 0.215, 0.69), P1, 0.02, unten=0.8),
-        stab('kolben', (-0.175, ya, 1.27), (-0.175, ya, 0.93), 0.032, CH, 6),
-        profilteil('schild', [(-0.19, 1.31), (0.21, 1.31), (0.27, 0.98), (0.22, 0.60), (-0.15, 0.60), (-0.21, 0.98)], 0.07, P2, 0.02, ort=(0, ya + 0.195, 0)),
-        kasten('winkel', (0.25, 0.022, 0.06), (0.135, ya + 0.235, 1.04), ORANGE, 0.006, dreh=(0, RAD(-28), 0)),
-        kasten('winkel', (0.25, 0.022, 0.06), (-0.075, ya + 0.235, 1.04), ORANGE, 0.006, dreh=(0, RAD(28), 0)),
+        stab('zylinder', (-0.17, ya, 1.28), (-0.17, ya, 0.86), 0.045, CH, 8),
+        kasten('drehkranz', (0.34, 0.34, 0.10), (0.02, ya, 0.86), ME, 0.02),
     ]
-    for i in range(4):
-        U.append(kasten('finger', (0.12, 0.082, 0.21), (0.215, ya - 0.138 + i * 0.092, 0.665), P1, 0.02, unten=(0.7, 0.9)))
-    for i in range(3):
-        U.append(kasten('zahn', (0.11, 0.10, 0.075), (0.04, ya - 0.14 + i * 0.14, 0.435), ORANGE, unten=(0.45, 0.45)))
-    beidseits(T, L)
+    for s_, n in ((1, 'backe_a'), (-1, 'backe_b')):
+        backe = [(0.0, 0.84), (0.10 * s_, 0.80), (0.22 * s_, 0.62), (0.20 * s_, 0.48), (0.13 * s_, 0.50), (0.12 * s_, 0.62), (0.0, 0.76)]
+        U.append(prisma(n, [(x + 0.02, z) for x, z in backe], 0.09, MD, 0.012, ort=(0, ya, 0)))
+        U.append(kasten('zahn', (0.05, 0.10, 0.06), (0.02 + 0.17 * s_, ya, 0.50), ME, 0.008))
+    # --- right forearm: demolition hammer (hydraulic breaker)
+    yr = -0.80
+    T['unterarm_r'] += [
+        kasten('unterarm', (0.31, 0.30, 0.42), (0.01, yr, 1.10), P1, 0.035, oben=0.72),
+        kasten('hammerkasten', (0.30, 0.28, 0.46), (0.02, yr, 0.74), P2, 0.03, unten=(0.8, 0.8)),
+        kasten('warnstreif', (0.31, 0.29, 0.05), (0.02, yr, 0.86), SCHWARZ),
+        stab('schlauch', (-0.16, yr, 1.25), (-0.16, yr, 0.70), 0.03, GU, 6),
+        ring('fuehrung', (0.02, yr, 0.52), (0.02, yr, 0.44), 0.10, 0.06, ME, 10, fase=0.01),
+        stab('meissel', (0.02, yr, 0.50), (0.02, yr, 0.12), 0.05, MD, 10, r2=0.014),
+    ]
     # --- Rumpf
     R = T['rumpf']
     R.append(drehteil('bauch', [(0, 1.12), (0.18, 1.13), (0.18, 1.19), (0.15, 1.20), (0.15, 1.23), (0.20, 1.24), (0.20, 1.31), (0, 1.32)], ME, ecken=10))
@@ -630,6 +631,8 @@ def brecher():
     for i in range(4):
         R.append(kasten('schlitz', (0.03, 0.04, 0.24), (0.438, -0.105 + i * 0.07, 1.74), MD))
     R.append(kasten('riegel', (0.03, 0.40, 0.045), (0.44, 0, 1.895), P3, 0.008))
+    for (y_, z_, w_) in ((0.18, 1.62, 25), (-0.22, 1.85, -35), (0.05, 1.98, 60), (-0.1, 1.5, 10)):
+        R.append(kasten('kratzer', (0.012, 0.16, 0.014), (0.48 - abs(y_) * 0.25, y_, z_), KRATZER, dreh=(RAD(w_), 0, 0)))
     R.append(stab('schulterachse', (0, -0.62, 1.90), (0, 0.62, 1.90), 0.11, ME, 8))
     R += paar(kasten('kragen', (0.36, 0.12, 0.22), (-0.03, 0.27, 2.20), P2, 0.03, oben=(0.75, 0.6)))
     R.append(kasten('nacken', (0.13, 0.60, 0.25), (-0.215, 0, 2.21), P2, 0.03, oben=(0.7, 0.85)))
@@ -655,6 +658,9 @@ def brecher():
     K.append(kasten('braue', (0.13, 0.27, 0.035), (0.105, 0, 2.325), P2, 0.01, dreh=(0, RAD(15), 0), oben=(0.8, 0.85)))
     K.append(kasten('kinn', (0.08, 0.21, 0.07), (0.18, 0, 2.165), P2, 0.012))
     K.append(stab('ohren', (-0.02, -0.14, 2.22), (-0.02, 0.14, 2.22), 0.045, ME, 8, fase=0.008))
+    # orange rotating beacon on top
+    K.append(drehteil('leuchtsockel', [(0, 2.32), (0.075, 2.32), (0.075, 2.35), (0, 2.35)], MD, (0.0, 0, 0), 10))
+    K.append(drehteil('leuchte', [(0, 2.35), (0.06, 2.35), (0.06, 2.42), (0.04, 2.45), (0, 2.46)], LEUCHTE, (0.0, 0, 0), 10))
     return baue('brecher', T, G, glieder('brecher'))
 
 
@@ -824,6 +830,7 @@ def koloss():
 
 def laeufer_lod1():
     """Läufer für die Ferne: gleiche Pose und gleicher Umriss, ein Netz, keine Fasen, keine verdeckten Kleinteile."""
+    P1, P2, PR = GRAU1, GRAU2, GELB
     t = []
     y = 0.155
     t.append(kasten('becken', (0.17, 0.18, 0.19), (0, 0, 0.945), P1))
@@ -844,10 +851,6 @@ def laeufer_lod1():
                 kasten('schulterstreif', (0.11, 0.075, 0.02), (0, 0.355, 1.612), PR)]
     drehe(schulter, (0, 0.33, 1.52), (RAD(-18), 0, 0))
     links += schulter + [kasten('oberarm', (0.095, 0.09, 0.36), (0, 0.335, 1.32), P1, unten=0.85)]
-    klinge = [profilteil('klinge', [(-0.16, 1.44), (-0.215, 1.42), (-0.37, 1.67), (-0.34, 1.72), (-0.19, 1.54)], 0.026, P1, ort=(0, 0.085, 0)),
-              profilteil('klingenspitze', [(-0.30, 1.585), (-0.375, 1.665), (-0.34, 1.73), (-0.285, 1.655)], 0.032, PR, ort=(0, 0.085, 0))]
-    drehe(klinge, (-0.18, 0.085, 1.45), (RAD(-14), 0, 0))
-    links += klinge
     t += links + spiegle(links)
     # Unterarme: links Hand, rechts Kanone
     yr = -0.335
@@ -856,8 +859,7 @@ def laeufer_lod1():
         kasten('hand', (0.075, 0.05, 0.20), (0.01, 0.335, 0.80), P2, unten=(0.6, 0.9)),
         kasten('gehaeuse', (0.13, 0.11, 0.27), (0.01, yr, 1.045), P2, oben=0.8),
         kasten('streif', (0.02, 0.07, 0.15), (0.078, yr, 1.03), PR),
-        stab('lauf', (0.01, yr, 0.92), (0.01, yr, 0.74), 0.036, MD, 5),
-        stab('muendung', (0.01, yr, 0.76), (0.01, yr, 0.68), 0.05, P1, 5),
+        stab('rohr', (0.01, yr, 0.92), (0.01, yr, 0.68), 0.032, MESSING, 5),
     ]
     # Rumpf
     t.append(profilteil('brust', [(-0.10, 1.14), (0.10, 1.14), (0.25, 1.44), (0.23, 1.55), (0.10, 1.59), (-0.10, 1.59), (-0.23, 1.55), (-0.25, 1.44)], 0.22, P1, ort=(-0.01, 0, 0), ebene='yz'))
@@ -865,11 +867,8 @@ def laeufer_lod1():
     t.append(drehteil('kern', [(0.045, 0.0), (0, 0.04)], KERN, (0.163, 0, 1.40), 6, 'x'))
     t.append(kasten('tornister', (0.11, 0.24, 0.28), (-0.165, 0, 1.40), P2, oben=(1, 0.8), unten=(0.7, 0.6)))
     # Kopf
-    kopf = [(-0.10, 1.62), (-0.095, 1.79), (-0.01, 1.84), (0.085, 1.80), (0.125, 1.725), (0.105, 1.62)]
-    t.append(profilteil('kopf', kopf, 0.165, P1))
-    (mx, mz), w, l = auf_schraege(kopf[3], kopf[4], 0.02, 0.006)
-    t.append(kasten('visier', (0.02, 0.172, 0.042), (mx, 0, mz), AUGE, dreh=(0, w, 0)))
-    t.append(profilteil('kamm', [(-0.09, 1.80), (0.03, 1.825), (-0.05, 1.905), (-0.15, 1.89)], 0.022, PR))
+    t.append(drehteil('helm', [(0, 1.62), (0.10, 1.64), (0.115, 1.75), (0.075, 1.84), (0, 1.858)], P2, (0.01, 0, 0), 7))
+    t.append(drehteil('lichtband', [(0.116, 1.722), (0.122, 1.74), (0.116, 1.757)], AUGE, (0.01, 0, 0), 7, zu=True))
     return einzeln('laeufer_lod1', t)
 
 
