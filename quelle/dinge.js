@@ -28,8 +28,9 @@ export class Dinge {
   }
 
   // dauer: nach so vielen Sekunden verschwindet der Aufsammler wieder (0 = bleibt liegen)
-  sammler(art, x, z, dauer = 0) {
-    const d = { id: ++this.nr, ziel: false, art, x, z, rest: dauer, genommen: false };
+  // y: floor height (residents inside a building), name: who it is
+  sammler(art, x, z, dauer = 0, y = 0, name = '') {
+    const d = { id: ++this.nr, ziel: false, art, x, z, y, name, rest: dauer, genommen: false };
     this.liste.push(d); this.alle.set(d.id, d);
     return d.id;
   }
@@ -51,7 +52,7 @@ export class Dinge {
     const e = this.e; this.e = [];
     for (const d of this.liste.slice()) {
       if (d.ziel) { d.getroffen = Math.max(0, d.getroffen - dt); continue; }
-      if (Math.hypot(d.x - sp.x, d.z - sp.z) < NAH && sp.y < 3) { d.genommen = true; this._weg(d); e.push({ typ: 'gesammelt', ding: d }); continue; }
+      if (Math.hypot(d.x - sp.x, d.z - sp.z) < NAH && Math.abs(sp.y - (d.y || 0)) < (d.y ? 1.6 : 3)) { d.genommen = true; this._weg(d); e.push({ typ: 'gesammelt', ding: d }); continue; }
       if (d.rest > 0) { d.rest -= dt; if (d.rest <= 0) { this._weg(d); e.push({ typ: 'verfallen', ding: d }); } }
     }
     return e;

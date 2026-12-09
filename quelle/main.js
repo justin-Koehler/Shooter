@@ -171,6 +171,9 @@ async function start() {
   }
   const gefecht = new Gefecht({ scene, raum, modelle: mKampf || {}, M, schuss, klang, fuhrpark, spieler, kamera, r: zufall(Date.now() % 1000000), handy });
   gefecht.abreissbar = platzKoll.filter((b) => b.art === 'deckung');
+  // buildings you can enter: cellars and shafts below 0, and the walk graph for robots
+  for (const b of W.innen || []) raum.gruben.push(...(b.gruben || []));
+  gefecht.schlacht.innen = W.innen || [];
   const held = gefecht.held, schlacht = gefecht.schlacht;
   const zahlen = new Zahlen(), zahlenbild = new Zahlenbild(document.getElementById('hud'));
   const heldenbild = new Heldenbild(schuss, scene, gefecht.bild.rauch);
@@ -219,7 +222,7 @@ async function start() {
 
   addEventListener('resize', () => bild.groesse());
 
-  const setzeZeit = (n) => { if (!ZEITEN[n] || n === spiel.zeit) return; spiel.zeit = n; himmel.setze(n); $('k-zeit').textContent = ZEITEN[n].name; };
+  const setzeZeit = (n) => { if (!ZEITEN[n] || n === spiel.zeit) return; spiel.zeit = n; himmel.setze(n); if (W.innenLicht) W.innenLicht(n !== 'dunkel'); $('k-zeit').textContent = ZEITEN[n].name; };
   const naechsteZeit = () => { const n = Object.keys(ZEITEN); setzeZeit(n[(n.indexOf(spiel.zeit) + 1) % n.length]); };
   $('k-zeit').textContent = ZEITEN[zeit].name;
   $('k-zeit').onclick = naechsteZeit;
@@ -252,7 +255,7 @@ async function start() {
     raeume: () => gefecht.raeume(),
     objekt: (typ, x, z, leben) => gefecht.objekt(typ, x, z, leben),
     objektLebt: (id) => gefecht.dinge.lebt(id),
-    sammler: (typ, x, z) => gefecht.sammler(typ, x, z),
+    sammler: (typ, x, z, y, name) => gefecht.sammler(typ, x, z, 0, y, name),
     gesammelt: (id) => gefecht.dinge.gesammelt(id),
     funk: (wer, text) => { anzeige.funk(SPRECHER[wer] || { name: wer }, text); klang.funk(); },
     ziel: (text) => anzeige.ziel(text),
@@ -307,8 +310,12 @@ async function start() {
       const m = K.aktuell;
       if (m) {
         // ein Stück vor dem Treffpunkt absetzen, Blick zur Marke
-        const p = gefecht.plaetze(1, m.start, 20, 34)[0] || { x: m.start[0], z: m.start[1] + 20 };
-        spieler.setzeOrt(p.x, p.z, Math.atan2(p.x - m.start[0], p.z - m.start[1]));
+        const bau = m.innen && (W.innen || []).find((b) => b.name === m.innen);
+        if (bau) spieler.setzeOrt(bau.start.x, bau.start.z, bau.start.gier, bau.start.y + 0.05);
+        else {
+          const p = gefecht.plaetze(1, m.start, 20, 34)[0] || { x: m.start[0], z: m.start[1] + 20 };
+          spieler.setzeOrt(p.x, p.z, Math.atan2(p.x - m.start[0], p.z - m.start[1]));
+        }
         setzeZeit(m.zeit || 'tag');
         if (m.wetter && !url.get('wetter')) welt.wetter(m.wetter);
       }
@@ -535,12 +542,12 @@ async function start() {
     const k = spieler.k, S = gefecht.schlacht;
     brenner.schritt(dt, S.imFeuer(k.x, k.z));
     const zweit = eingabe.war('rechts'), kraft = eingabe.war('kraft') || (eingabe.touch && eingabe.war('nachladen'));
-    const hieb = eingabe.war('halligan') || (eingabe.touch && eingabe.war('ausweichen'));
-    if (!darf) { if (zweit) eingabe.halte('rechts'); if (kraft) eingabe.halte('kraft'); if (hieb) eingabe.halte('halligan'); }   // vorgemerkte Eingabe
+    const hieb = eingabe.war('nahkampf') || (eingabe.touch && eingabe.war('ausweichen'));
+    if (!darf) { if (zweit) eingabe.halte('rechts'); if (kraft) eingabe.halte('kraft'); if (hieb) eingabe.halte('nahkampf'); }   // vorgemerkte Eingabe
     // RMB: vent pressure – the whole ember in one burst of fire, then the rifle is cold
     if (darf && zweit && !brenner.flammenwerfer) {
       const p = brenner.ablassen();
-      if (!p) klang.leer();
+      if (!p) { klang.leer(); if (!brenner.ueberhitzt) anzeige.hinweis('Overheat the rifle first', 0.8); }
       else {
         kamera.getWorldDirection(_d);
         const t = gefecht.kegelTreffer(kamera.position, _d, p.reichweite, p.kegel, p.schaden, p.stoss, false);
@@ -610,7 +617,7 @@ async function start() {
     klang.flammen(werfer);
     if (werfer) {
       kamera.getWorldDirection(_d);
-      const t = gefecht.kegelTreffer(kamera.position, _d, W_.reichweite, W_.kegel, W_.dps * dt, 0.6);
+      const t = gefecht.kegelTreffer(kamera.position, _d, W_.reichweite, W_.kegel, W_.dps * dt, 0);   // burns, doesn't push
       for (const g of t) S.zuende(g, W_.brand);
       schuss.muendungsOrt(kamera, _m);
       feuerbild.flamme(_m, _d, dt, W_.reichweite);
@@ -629,6 +636,9 @@ async function start() {
   spiel.brenner = brenner; kraefteC.brenner = brenner; kraefteC.leitung = leitung;
 
   let haltBild = 0, roboTon = 0, roboSchlag = 0;
+  // melee for every hero (V): 35 damage, 2.4 m, every 0.8 s
+  const NAH = { schaden: 35, reichweite: 2.4, stoss: 4, abklingen: 0.8 };
+  let nahUhr = 0;
   // the work crews talk (player's table): a short subtitle, and the browser's own voice if it has one
   let sprachUhr = 0;
   const STIMME = { laeufer: { wer: 'Clearance crew', hoehe: 0.8, tempo: 0.9 }, spaeher: { wer: 'Survey drone', hoehe: 1.5, tempo: 1.15 } };
@@ -722,6 +732,15 @@ async function start() {
       klang.schuss();
     }
     if (!imMenue) { kraefte.schritt(dt, darf, H); if (H === 'granit' || H === 'volta') heldenKraefte(dt, darf, H); if (istFunke) funkeKraefte(dt, darf); }
+    // V: every hero has a melee blow (Funke's is the Halligan tool, in funkeKraefte)
+    nahUhr = Math.max(0, nahUhr - dt);
+    if (!imMenue && !istFunke && eingabe.war('nahkampf')) {
+      if (darf && nahUhr <= 0) {
+        nahUhr = NAH.abklingen; schuss.schlag = 1; klang.schwung(false);
+        const t = gefecht.nahkampf(spieler.gier, NAH.reichweite, NAH.schaden, NAH.stoss, false, 2.5);
+        if (t.some((x) => x.g)) { klang.blech(1, t.some((x) => x.tot)); anzeige.treffer(false, t.some((x) => x.tot)); haltBild = 0.05; spieler.beben = Math.min(1.2, spieler.beben + 0.25); }
+      } else if (!darf) eingabe.halte('nahkampf');
+    }
 
     if (!imMenue) {
       // Gefecht: Roboter, Geschosse, Aufsammler
@@ -750,6 +769,7 @@ async function start() {
           lauf.roboter++; if (lauf.wellen) { const pk = punkteFuer(e.g.art, lauf.wellen.welle, e.kopf); lauf.punkte += pk; anzeige.hinweis(`+${pk}${e.kopf ? '  Headshot' : ''}`, 0.9); } }
         else if (e.typ === 'schiffAbgeschossen') { if (lauf.platz) lauf.platz.unterwegs = false; if (lauf.wellen) lauf.punkte += 400; anzeige.hinweis('Landing ship down  +400', 1.6); }
         else if (e.typ === 'gesammelt' && e.ding.art === 'herz') anzeige.hinweis('+35 health', 1.2);
+        else if (e.typ === 'gesammelt' && e.ding.art === 'bewohner') { anzeige.hinweis(`${e.ding.name[0].toUpperCase() + e.ding.name.slice(1)}: out of the flat, down the stairs, out the door.`, 2.6); klang.marker(true); }
         else kraefte.ereignis(e);
       }
       if (held.tot && !lauf.tot) { gnade.tod(spieler.k.x, spieler.k.z); kraefte.neu(false); lauf.tot = 0.0001; spieler.gesperrt = true; eingabe.feuer = false; anzeige.gefallen(true, lauf.art === 'kampagne' ? 'Back to the last safe point' : ''); klang.gefallen(); klang.musik(0); }

@@ -20,7 +20,8 @@ export const lesezeit = (text) => Math.max(2.4, 1.2 + text.length * 0.06);
 export function pruefe(missionen, sprecher) {
   const f = [], ids = new Set();
   let nurForm = false;   // Aufträge in Lichthafen-Metern lassen sich ohne dessen Straßennetz nur auf die Form prüfen
-  const ort = (o, wo) => { if (!Array.isArray(o) || o.length !== 2 || (!nurForm && !aufStrasse(o[0], o[1]))) f.push(`${wo}: Ort ${JSON.stringify(o)} liegt nicht auf einer Straße im Spielfeld`); };
+  // [x, z] on a street, or [x, z, y, name] inside a building (checked against the building in tests/innen.test.mjs)
+  const ort = (o, wo) => { if (Array.isArray(o) && o.length >= 3 && o.slice(0, 3).every(Number.isFinite)) return; if (!Array.isArray(o) || o.length !== 2 || (!nurForm && !aufStrasse(o[0], o[1]))) f.push(`${wo}: Ort ${JSON.stringify(o)} liegt nicht auf einer Straße im Spielfeld`); };
   const funk = (l, wo) => {
     if (!sprecher[l.wer]) f.push(`${wo}: unbekannter Sprecher "${l.wer}"`);
     if (typeof l.text !== 'string' || l.text.length < 3 || l.text.length > 170) f.push(`${wo}: Funkspruch fehlt oder ist länger als 170 Zeichen`);
@@ -60,7 +61,7 @@ export function pruefe(missionen, sprecher) {
         if (!Array.isArray(s.orte) || s.orte.length < 1 || s.orte.length > 6) f.push(`${w}: ein bis sechs Orte`);
         else s.orte.forEach((o) => ort(o, w));
         if (s.typ === 'zerstoere') { gegner(s.wachen, w, 4, false); if (!['stoersender', 'sendemast', 'kapsel'].includes(s.was)) f.push(`${w}: was muss stoersender, sendemast oder kapsel sein`); }
-        else if (s.was !== 'zelle') f.push(`${w}: was muss "zelle" sein`);
+        else if (!['zelle', 'bewohner'].includes(s.was)) f.push(`${w}: was muss "zelle" oder "bewohner" sein`);
         kampf++;
       }
       if (s.typ === 'setze') { if (s.zeit && !ZEITEN.includes(s.zeit)) f.push(`${w}: unbekannte Tageszeit`); if (s.wetter && !['regen', 'trocken'].includes(s.wetter)) f.push(`${w}: wetter ist regen oder trocken`); }
@@ -120,7 +121,7 @@ export class Kampagne {
     else if (d.typ === 'zerstoere') {
       w.marke(d.orte[0]);
       for (const o of d.orte) { s.ids.push(w.objekt(d.was, o[0], o[1], d.leben || 160)); const p = w.plaetze(anzahl(d.wachen), o, 4, 12), q = liste(d.wachen); q.forEach((art, k) => { if (p[k]) w.setze(art, p[k].x, p[k].z, { wache: true }); }); }
-    } else if (d.typ === 'sammle') { w.marke(d.orte[0]); for (const o of d.orte) s.ids.push(w.sammler(d.was, o[0], o[1])); }
+    } else if (d.typ === 'sammle') { w.marke(d.orte[0]); for (const o of d.orte) s.ids.push(w.sammler(d.was, o[0], o[1], o[2] || 0, o[3])); }   // o: [x, z, y, name]
     else if (d.typ === 'setze') { if (d.zeit) { w.zeit(d.zeit); this.licht = d.zeit; } if (d.wetter) w.wetter(d.wetter); if (d.schirme && w.schirme) w.schirme(d.schirme); }
     else if (d.typ === 'warte') s.uhr = d.sekunden;
     else if (d.typ === 'sicher') { this.sicherNr = nr; this.sicherLicht = this.licht; this.tode = 0; this.sicherOrt = [this.w.ort().x, this.w.ort().z]; this.ereignis.push({ typ: 'gesichert' }); }

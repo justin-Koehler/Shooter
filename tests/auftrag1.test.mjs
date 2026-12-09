@@ -15,6 +15,8 @@ function welt() {
     zeit(n) { this.zeiten.push(n); }, schirme(a) { this.schirm.push(a); }, wetter() {}, versetze(x, z) { this.p = { x, z }; },
     weiter() { return false; }, boss() {}, milde() { return this.m; },
     toete(n) { this.feinde.splice(0, n); },
+    sam: new Map(), sammler(t, x, z) { const id = this.sam.size + 1; this.sam.set(id, { x, z }); return id; },
+    gesammelt(id) { const q = this.sam.get(id); if (Math.hypot(q.x - this.p.x, q.z - this.p.z) < 2) q.ja = true; return !!q.ja; },
     hin() { if (this.markeOrt) this.p = { x: this.markeOrt[0], z: this.markeOrt[1] }; },
   };
 }
@@ -75,7 +77,7 @@ test('Auftrag 1: Gnade – weniger Roboter, aber nie keiner', () => {
   w.m = 0.5;
   k.gescheitert();
   for (let i = 0; i < 600 && !(schritt(k) && schritt(k).dunkel); i++) { w.hin(); laufe(k, w, 0.5); }
-  assert.equal(k.s.offen.length + k.s.gesetzt, 2);
+  assert.equal(k.s.offen.length + k.s.gesetzt, 1);   // the Walker pair becomes one Walker – never none
 });
 
 test('Auftrag 1 endet mit weißen Bildschirmen', () => {

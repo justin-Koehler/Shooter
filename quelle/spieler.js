@@ -25,7 +25,7 @@ export class Spieler {
     this.zug = null; this.zugSteht = 0; this.tempoF = 1; this.rutscht = false;
   }
 
-  setzeOrt(x, z, gier) { const k = this.k; k.x = x; k.z = z; k.y = 3; k.vy = 0; this.raum.bewege(k, 0, 0, 0.5); this.augeY = k.y + this.auge; if (gier !== undefined) this.gier = gier; this.vx = this.vz = 0; }
+  setzeOrt(x, z, gier, y = 3) { const k = this.k; k.x = x; k.z = z; k.y = y; k.vy = 0; this.raum.bewege(k, 0, 0, 0.5); this.augeY = k.y + this.auge; if (gier !== undefined) this.gier = gier; this.vx = this.vz = 0; }
 
   // Ausweichrolle in Laufrichtung (ohne Richtung: nach hinten)
   // v: Tempo, dauer: Sekunden, vorwaerts: ohne Richtung nach vorn statt nach hinten (Ansturm, Blitzsprung)

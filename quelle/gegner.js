@@ -1,5 +1,6 @@
 // Die Roboter der Stahllegion als Regelwerk (ohne Grafik): anrücken, zielen, schießen, zuschlagen, getroffen werden.
 import { naechstesZiel } from './pfad.js';
+import { imBau, wegDurch } from './innen.js';
 import { GRENZE } from './plan.js';
 import { FUNKE } from './funke.js';
 import { GEFUEHL, feuernde } from './gefuehl.js';
@@ -261,6 +262,30 @@ export class Schlacht {
     this._gitter = G;
   }
 
+  // Inside a building (this.innen, from innen.js) robots follow the walk graph: through the front door,
+  // up the stairs, through the flat door. Returns the next waypoint or null when no building is involved.
+  _innenZiel(g, k, sp) {
+    const spy = sp.y || 0;
+    for (const bau of this.innen || []) {
+      const ich = imBau(bau, k.x, k.z, k.y), er = imBau(bau, sp.x, sp.z, spy);
+      if (!ich && !er) continue;
+      if (!er && ich) { /* leaving: walk out the front door first */ }
+      const aussen = bau.knoten.aussen;
+      if (!ich) {
+        const al = Math.hypot(aussen.x - k.x, aussen.z - k.z);
+        if (al > 1.2) { const z = al < 22 ? aussen : naechstesZiel(k, aussen); return { x: z.x, z: z.z, direkt: true }; }
+      }
+      const von = ich ? { x: k.x, y: k.y, z: k.z } : aussen, nach = er ? { x: sp.x, y: spy, z: sp.z } : aussen;
+      const weg = wegDurch(bau, von, nach);
+      if (!weg.length) return null;
+      if (weg.length === 1 || (er && Math.abs(spy - k.y) < 1.5 && g.sieht)) return { x: sp.x, z: sp.z, direkt: true };
+      const n0 = weg[0], nah = Math.hypot(n0.x - k.x, n0.z - k.z) < 0.7 && Math.abs(n0.y - k.y) < 1;
+      const n = nah ? weg[1] : n0;
+      return { x: n.x, z: n.z, direkt: true };
+    }
+    return null;
+  }
+
   // Breaker: which piece of cover to tear down. this.deckung = [{ x, z, r, weg }] (filled by the game each round).
   // Only cover close to the player counts – the cover the player is using.
   _deckungFuer(g, sp) {
@@ -378,6 +403,8 @@ export class Schlacht {
         g.wegUhr = 0.35 + r() * 0.2;
         const z = (g.sieht && weit < 45) || g.gemeldet > 0 ? sp : naechstesZiel(k, sp);
         g.ziel = z === sp ? { x: sp.x, z: sp.z, direkt: true } : z;
+        g.drinnen = !a.flug && this._innenZiel(g, k, sp);
+        if (g.drinnen) g.ziel = g.drinnen;
       }
       let zx = g.ziel.x - k.x, zz = g.ziel.z - k.z;
       const zl = Math.hypot(zx, zz) || 0.001;
@@ -419,13 +446,16 @@ export class Schlacht {
         vx = zx * tempo; vz = zz * tempo;
       } else {
         const kaempft = g.sieht && weit < a.reichweite;
+        // indoors on another floor: keep shooting if it sees you, but walk the stairs
+        if (kaempft && g.drinnen && Math.abs((sp.y || 0) - k.y) > 1.5) { vx = zx * tempo; vz = zz * tempo; }
         if (kaempft) {
           schaut = Math.atan2(-nx, -nz);
           g.seitUhr -= dt;
           if (g.seitUhr <= 0) { g.seitUhr = 1.5 + r() * 2.5; g.seit = -g.seit; }
           const paar = g.partner && g.partner.leben > 0 && g.partner.zustand !== 'tot' ? g.rolle : null;
           const halte = paar === 'geht' ? a.halte * LAEUFERPAAR.geht : a.halte;
-          if (paar === 'sichert' && weit < a.reichweite * 0.95) { /* secures the corner: holds where it saw you and keeps you down */ }
+          if (g.drinnen && Math.abs((sp.y || 0) - k.y) > 1.5) { /* walking the stairs, set above */ }
+          else if (paar === 'sichert' && weit < a.reichweite * 0.95) { /* secures the corner: holds where it saw you and keeps you down */ }
           else if (weit > halte * 1.15) { vx = nx * tempo; vz = nz * tempo; }
           else if (weit < halte * 0.55) { vx = -nx * tempo * 0.6; vz = -nz * tempo * 0.6; }
           else { const f = a.flug ? 0.75 : 0.45; vx = -nz * g.seit * tempo * f; vz = nx * g.seit * tempo * f; }

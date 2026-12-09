@@ -16,5 +16,7 @@ export function kanteFinden(raum, k, fx, fz) {
   if (y < k.y + KANTE.mind) return null;
   // room to stand up there?
   if (raum.strahl(px, y + 0.05, pz, 0, 1, 0, KANTE.frei)) return null;
+  // nothing over your own head on the way up (never pull up through a ceiling onto the floor above)
+  if (raum.strahl(k.x, k.y + 1, k.z, 0, 1, 0, y + KANTE.frei - k.y - 1)) return null;
   return y;
 }

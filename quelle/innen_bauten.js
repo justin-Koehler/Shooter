@@ -1,0 +1,115 @@
+// The buildings you can enter. Each one replaces the grey block on its lot with a shell you walk through.
+// Mission 1 (bible: "Innen (Wohnung, Treppenhaus)"): a tenement on W 44 ST with residents to get out before the dark minute.
+import { Bau, MASS, FARBE } from './innen.js';
+
+const G = MASS.geschoss;
+
+// lot: { x, z, w, d, dreh } with +v towards the street (the front door side)
+export function mietshaus(lot) {
+  const B = new Bau('mietshaus', lot);
+  const hu = lot.w / 2 - MASS.wand / 2, hv = lot.d / 2 - MASS.wand / 2;   // centre lines of the outer walls
+  const iu = hu - MASS.wand / 2, iv = hv - MASS.wand / 2;                  // inner faces
+  const Y = [0, G, 2 * G], dach = 3 * G, oben = dach + 0.6;
+  const S = 1.6, mitte = 0.15;          // stairwell: inner half width, centre wall half thickness
+  const vA = 0.5, vL = -1.5;            // flights run between v = 0.5 (vestibule side) and v = −1.5 (landing side)
+  const vBack = -iv;                    // landings reach the back wall (window)
+  const tuerV = 2.2;                    // flat doors from the vestibule
+  const fx = [-7.2, -4, 4, 7.2];        // window axes of the flats
+
+  // --- outer walls with windows and the front door
+  const vorne = [B.tuer(0, 1.6)], hinten = [], seite = [];
+  for (const [f, y] of Y.entries()) {
+    for (const u of fx) vorne.push(B.fenster(u, 1.5, y));
+    if (f > 0) vorne.push(B.fenster(0, 1.4, y));
+    for (const u of [-5.5, 5.5]) hinten.push(B.fenster(u, 1.4, y));
+    hinten.push(B.fenster(0, 1.2, y + 1.8, 0.9, 2.2));       // stairwell window at the half landing
+    for (const v of [-3, 3]) seite.push(B.fenster(v, 1.3, y));
+  }
+  B.wandU(hv, -hu - MASS.wand / 2, hu + MASS.wand / 2, 0, oben, vorne, FARBE.aussen);
+  B.wandU(-hv, -hu - MASS.wand / 2, hu + MASS.wand / 2, 0, oben, hinten, FARBE.aussen);
+  B.wandV(-hu, -hv, hv, 0, oben, seite, FARBE.aussen);
+  B.wandV(hu, -hv, hv, 0, oben, seite, FARBE.aussen);
+  B.platte(-iu, iu, -iv, iv, dach + MASS.platte, FARBE.dach);
+  B.kasten(-0.9, 0.9, hv + 0.15, hv + 1.4, 2.5, 2.7, FARBE.dach);                      // little canopy over the door
+
+  // --- floors: the ground floor is the street level; upper slabs leave the stair void open
+  B.kasten(-iu, iu, -iv, iv, 0, 0.02, FARBE.fliese, { koll: false });
+  for (const y of Y.slice(1)) {
+    B.platte(-iu, -S - mitte, -iv, iv, y);
+    B.platte(S + mitte, iu, -iv, iv, y);
+    B.platte(-S - mitte, S + mitte, vA, iv, y, FARBE.stein);
+  }
+
+  // --- stairwell: walls with the two flat doors per floor, flights, landings, centre wall, railings
+  for (const [f, y] of Y.entries()) {
+    const dg = [{ ...B.tuer(tuerV), unten: y, oben: y + MASS.tuerH }];
+    B.wandV(-S - mitte, -iv, iv, y, y + G, dg, FARBE.treppenhaus);
+    B.wandV(S + mitte, -iv, iv, y, y + G, dg, FARBE.treppenhaus);
+    if (f < 2) {
+      B.treppe(-S / 2 - mitte / 2, vA, '-v', S - mitte, 4, y);                         // flight A up to the half landing
+      B.platte(-S, S, vBack, vL, y + 1.8, FARBE.stein);                                // half landing
+      B.treppe(S / 2 + mitte / 2, vL, '+v', S - mitte, 4, y + 1.8);                   // flight B up to the next floor
+      B.kasten(-mitte, mitte, vL, vA, y, y + G - 0.2, FARBE.treppenhaus);              // centre wall between the flights
+      B.lampe(0, (vBack + vL) / 2, y + 1.8 + 2.9);
+    }
+    B.lampe(0, (vA + iv) / 2, y + G - 0.35);
+  }
+  // ground floor: under the first half landing and under flight B is a closed store
+  B.kasten(-S, S, vBack, vL, 0, 1.5, FARBE.treppenhaus);
+  B.kasten(mitte, S, vL, vA, 0, 1.75, FARBE.treppenhaus);
+  // top floor: railing in front of the open stair void
+  B.kasten(-S, -mitte, vA - 0.1, vA + 0.05, Y[2], Y[2] + 1.0, FARBE.messing);
+
+  // --- flats: living room at the front, bedroom at the back, a door between; furniture
+  for (const [f, y] of Y.entries()) {
+    for (const sg of [-1, 1]) {
+      const a = sg < 0 ? -iu : S + mitte + MASS.wand / 2, b = sg < 0 ? -S - mitte - MASS.wand / 2 : iu, m = (a + b) / 2;
+      B.wandU(0, a, b, y, y + G, [{ ...B.tuer(m), unten: y, oben: y + MASS.tuerH }]);
+      // living room: sofa, table, shelf
+      B.kasten(m - 1.6, m + 0.4, 3.8, 4.7, y, y + 0.8, FARBE.stoff);
+      B.kasten(m - 1.2, m + 0.0, 2.0, 2.9, y, y + 0.75, FARBE.moebel);
+      B.kasten(sg < 0 ? a : b - 0.5, sg < 0 ? a + 0.5 : b, 0.6, 2.8, y, y + 2.0, FARBE.moebel);
+      // bedroom: bed and wardrobe
+      B.kasten(m - 1.0, m + 1.0, -iv, -iv + 2.1, y, y + 0.55, FARBE.bett);
+      B.kasten(sg < 0 ? b - 0.65 : a, sg < 0 ? b : a + 0.65, -3.4, -1.0, y, y + 2.1, FARBE.moebel);
+      B.lampe(m, 2.6, y + G - 0.35);
+      B.lampe(m, -2.6, y + G - 0.35);
+      // walk graph inside the flat: door from the vestibule → living room → bedroom door → bedroom
+      const k = (sg < 0 ? 'w' : 'o') + f, v0 = 'v' + f;
+      B.knot(k + 'd', sg * (S + mitte + 0.9), tuerV, y, [v0]);
+      B.knot(k + 'l', m, 1.6, y, [k + 'd']);
+      B.knot(k + 't', m, 0, y, [k + 'l']);
+      B.knot(k + 's', m, -2.0, y, [k + 't']);
+    }
+  }
+
+  // --- walk graph: street → door → vestibule → flights → landings → next vestibule
+  B.knot('aussen', 0, hv + 3, 0);
+  B.knot('tuer', 0, iv - 0.6, 0, ['aussen']);
+  for (const [f, y] of Y.entries()) {
+    B.knot('v' + f, 0, 2.6, y, f === 0 ? ['tuer'] : ['b' + (f - 1) + 'o']);
+    if (f < 2) {
+      B.knot('a' + f + 'u', -S / 2 - mitte / 2, vA + 0.6, y, ['v' + f]);
+      B.knot('a' + f + 'o', -S / 2 - mitte / 2, vL - 0.5, y + 1.8, ['a' + f + 'u']);
+      B.knot('l' + f, 0, (vBack + vL) / 2, y + 1.8, ['a' + f + 'o']);
+      B.knot('b' + f + 'u', S / 2 + mitte / 2, vL - 0.5, y + 1.8, ['l' + f]);
+      B.knot('b' + f + 'o', S / 2 + mitte / 2, vA + 0.6, y + G, ['b' + f + 'u']);
+    }
+  }
+  // re-link the vestibules to the flats (the flats were knotted before the vestibules existed)
+  for (const f of [0, 1, 2]) for (const k of ['w', 'o']) { const n = B.knoten[k + f + 'd']; const v = B.knoten['v' + f]; if (!v.nach.includes(n.id)) v.nach.push(n.id); }
+
+  // --- residents (they are still inside when the lights go out) and named places
+  B.person(-5.5, 3.0, Y[2], 'Mrs. Albers, top floor');
+  B.person(5.6, -2.4, Y[1], 'the Okafor twins');
+  B.person(-5.2, -2.6, Y[0], 'Mr. Lindqvist, ground floor');
+  B.ort('start', 0, 3.4, Y[2]);
+  B.ort('treppenhaus', 0, 2.6, Y[0]);
+  B.ort('tuer', 0, hv + 3, 0);
+  return B.ergebnis({ unten: 0, oben: oben + 0.5, start: { x: B.orte.start[0], z: B.orte.start[1], y: B.orte.start[2], gier: -lot.dreh } });
+}
+
+// Which lot each building takes: the lot nearest to 'bei' (centre of the planned lot).
+export const INNEN = [
+  { name: 'mietshaus', bei: [-97.6, 143.6], baue: mietshaus },
+];

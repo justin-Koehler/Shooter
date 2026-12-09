@@ -8,7 +8,7 @@ const G = baueGraubox();
 
 test('jeder Bauplatz wird ein grauer, gedrehter Hauskasten; wichtige Orte sind farbig markiert', () => {
   const haeuser = G.teile.filter((t) => t.art === 'haus');
-  assert.equal(haeuser.length, parzellen().length);
+  assert.equal(haeuser.length + G.innen.length, parzellen().length);   // buildings you can enter take their lot
   for (const h of haeuser) assert.ok(h.dreh !== undefined && h.y1 >= 6 && h.w > 0 && h.d > 0);
   const markiert = haeuser.filter((h) => h.ort);
   for (const k of ['wache9', 'klinikum', 'zentralstation', 'funkhaus', 'praesidium', 'sternentheater', 'rathaus']) {

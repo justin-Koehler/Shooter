@@ -7,6 +7,7 @@ import { LICHTHAFEN as L, parzellen, ort, imKern, imPolygon, imSee, aufStrasse, 
 import { lichtnetz } from './lichtnetz.js';
 import { MISSIONEN } from './kampagne_daten.js';
 import { kampfAnker } from './lichtkampagne.js';
+import { INNEN } from './innen_bauten.js';
 
 // Bright greybox colours for the places the story needs (bible: "Wichtiges in kräftigen Farben").
 export const ORTFARBE = {
@@ -48,7 +49,21 @@ export function baueGraubox() {
     lose.forEach((p, i) => { if (vergeben.has(i)) return; const d = Math.hypot(p.x - o.x, p.z - o.z); if (d < bd) { bd = d; best = i; } });
     if (best >= 0 && bd < 60) { vergeben.add(best); ortAuf.set(best, key); }
   }
+  // buildings you can enter: they take their lot and replace the grey block with a shell (innen_bauten.js)
+  const innen = [], innenLos = new Map();
+  for (const def of INNEN) {
+    let best = -1, bd = Infinity;
+    lose.forEach((p, i) => { const d = Math.hypot(p.x - def.bei[0], p.z - def.bei[1]); if (d < bd) { bd = d; best = i; } });
+    if (best < 0 || bd > 6) continue;
+    const p = lose[best], nx = -Math.sin(p.dreh), nz = Math.cos(p.dreh);
+    const vorn = aufStrasse({ x: p.x + nx * (p.d / 2 + 8), z: p.z + nz * (p.d / 2 + 8) }) ? 0 : Math.PI;   // +v must face the street
+    const bau = def.baue({ x: p.x, z: p.z, w: p.w, d: p.d, dreh: p.dreh + vorn });
+    innen.push(bau); innenLos.set(best, bau);
+    for (const t of bau.teile) teile.push(t);
+    for (const k of bau.kaesten) kaesten.push(k);
+  }
   lose.forEach((p, i) => {
+    if (innenLos.has(i)) return;
     const key = ortAuf.get(i);
     let h = p.hoehe;
     if (key === 'brask') h = 170;
@@ -195,6 +210,6 @@ export function baueGraubox() {
   const start = punkte.reduce((b, p) => (Math.hypot(p.x + 70, p.z + 8) < Math.hypot(b.x + 70, b.z + 8) ? p : b));
   const xk = k.map((p) => p.x), zk = k.map((p) => p.z);
   const grenze = { x0: Math.min(...xk) - 4, x1: Math.max(...xk) + 4, z0: Math.min(...zk) - 4, z1: Math.max(...zk) + 4 };
-  _g = { teile, kaesten, punkte, start: { x: start.x, z: start.z, blick: platz }, grenze, netz };
+  _g = { teile, kaesten, punkte, start: { x: start.x, z: start.z, blick: platz }, grenze, netz, innen };
   return _g;
 }

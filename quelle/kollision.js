@@ -1,13 +1,21 @@
 // Kollision ohne Grafik: Kästen (achsparallel) in einem Gitter, ein stehender Zylinder als Körper, Strahlen für Schüsse und Sicht.
 const G = 20;        // Schwerkraft m/s²
 const STUFE = 0.5;   // so hoch darf eine Kante sein, um einfach hinaufzusteigen
+const NICHTS = -Infinity;   // _stoss: nothing to stand on
 
 export class Raum {
   constructor(kaesten, zelle = 12) {
     this.z = zelle;
     this.gitter = new Map();
     this.marke = 0;
+    this.gruben = [];   // areas where the ground is lower than 0 (cellars, shafts): { x0, x1, z0, z1, tief }
     for (const b of kaesten) this.dazu(b);
+  }
+
+  // Ground height at (x, z) without boxes: 0, or the bottom of a pit
+  grund(x, z) {
+    for (const g of this.gruben) if (x > g.x0 && x < g.x1 && z > g.z0 && z < g.z1) return -g.tief;
+    return 0;
   }
 
   dazu(b) {
@@ -33,7 +41,7 @@ export class Raum {
       k.x += sx; k.z += sz;
       k.vy -= G * h;
       k.y += k.vy * h;
-      let boden = 0;
+      let boden = this.gruben.length ? this.grund(k.x, k.z) : 0;
       for (let lauf = 0; lauf < 2; lauf++) {
         const z = this.z, m = ++this.marke;
         const ix0 = Math.floor((k.x - k.r) / z), ix1 = Math.floor((k.x + k.r) / z), iz0 = Math.floor((k.z - k.r) / z), iz1 = Math.floor((k.z + k.r) / z);
@@ -57,10 +65,10 @@ export class Raum {
     if (b.dreh !== undefined) return this._stossSchraeg(k, b);
     const cx = k.x < b.x0 ? b.x0 : k.x > b.x1 ? b.x1 : k.x, cz = k.z < b.z0 ? b.z0 : k.z > b.z1 ? b.z1 : k.z;
     const ax = k.x - cx, az = k.z - cz, d2 = ax * ax + az * az;
-    if (d2 >= k.r * k.r) return 0;
-    if (k.y + k.h <= b.y0) return 0;
+    if (d2 >= k.r * k.r) return NICHTS;
+    if (k.y + k.h <= b.y0) return NICHTS;
     if (k.y >= b.y1 - STUFE) return b.y1;
-    if (k.y + k.h * 0.6 < b.y0) { k.y = b.y0 - k.h; if (k.vy > 0) k.vy = 0; return 0; }   // Kopf stößt an
+    if (k.y + k.h * 0.6 < b.y0) { k.y = b.y0 - k.h; if (k.vy > 0) k.vy = 0; return NICHTS; }   // Kopf stößt an
     if (d2 > 1e-10) {
       const d = Math.sqrt(d2);
       k.x = cx + ax / d * k.r; k.z = cz + az / d * k.r;
@@ -68,19 +76,19 @@ export class Raum {
       const l = k.x - b.x0, r = b.x1 - k.x, o = k.z - b.z0, u = b.z1 - k.z, mn = Math.min(l, r, o, u);
       if (mn === l) k.x = b.x0 - k.r; else if (mn === r) k.x = b.x1 + k.r; else if (mn === o) k.z = b.z0 - k.r; else k.z = b.z1 + k.r;
     }
-    return 0;
+    return NICHTS;
   }
 
   // Wie _stoss, für einen gedrehten Kasten: den Körper in die Lage des Kastens drehen, dort prüfen, zurückdrehen.
   _stossSchraeg(k, b) {
-    if (k.x + k.r < b.x0 || k.x - k.r > b.x1 || k.z + k.r < b.z0 || k.z - k.r > b.z1) return 0;
+    if (k.x + k.r < b.x0 || k.x - k.r > b.x1 || k.z + k.r < b.z0 || k.z - k.r > b.z1) return NICHTS;
     const rx = k.x - b.cx, rz = k.z - b.cz, lx = rx * b.c + rz * b.s, lz = -rx * b.s + rz * b.c;
     const cx = lx < -b.hw ? -b.hw : lx > b.hw ? b.hw : lx, cz = lz < -b.hd ? -b.hd : lz > b.hd ? b.hd : lz;
     const ax = lx - cx, az = lz - cz, d2 = ax * ax + az * az;
-    if (d2 >= k.r * k.r) return 0;
-    if (k.y + k.h <= b.y0) return 0;
+    if (d2 >= k.r * k.r) return NICHTS;
+    if (k.y + k.h <= b.y0) return NICHTS;
     if (k.y >= b.y1 - STUFE) return b.y1;
-    if (k.y + k.h * 0.6 < b.y0) { k.y = b.y0 - k.h; if (k.vy > 0) k.vy = 0; return 0; }
+    if (k.y + k.h * 0.6 < b.y0) { k.y = b.y0 - k.h; if (k.vy > 0) k.vy = 0; return NICHTS; }
     let nx, nz;
     if (d2 > 1e-10) { const d = Math.sqrt(d2); nx = cx + ax / d * k.r; nz = cz + az / d * k.r; } else {
       const l = lx + b.hw, r = b.hw - lx, o = lz + b.hd, u = b.hd - lz, mn = Math.min(l, r, o, u);
@@ -88,7 +96,7 @@ export class Raum {
       if (mn === l) nx = -b.hw - k.r; else if (mn === r) nx = b.hw + k.r; else if (mn === o) nz = -b.hd - k.r; else nz = b.hd + k.r;
     }
     k.x = b.cx + nx * b.c - nz * b.s; k.z = b.cz + nx * b.s + nz * b.c;
-    return 0;
+    return NICHTS;
   }
 
   // Strahl ab (ox, oy, oz) in Richtung (dx, dy, dz) (Länge 1). Liefert { t, kasten } des nächsten Treffers oder null.

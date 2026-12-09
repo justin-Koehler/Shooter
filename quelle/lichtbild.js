@@ -68,6 +68,7 @@ class Sammler {
       this.viereck(P(ax, y0, az), P(ax, y1, az), P(bx, y1, bz), P(bx, y0, bz), col);
     }
     this.viereck(P(-hw, y1, -hd), P(-hw, y1, hd), P(hw, y1, hd), P(hw, y1, -hd), dach || col);
+    if (y0 > 0.05) this.viereck(P(-hw, y0, -hd), P(hw, y0, -hd), P(hw, y0, hd), P(-hw, y0, hd), col);   // underside (ceilings, lintels, stairs)
   }
   mesh(mat, name) {
     const g = new THREE.BufferGeometry();
@@ -90,7 +91,7 @@ export function baueLichtbild(scene, M) {
   const r = lcg(7);
   const welt = new THREE.Group();
   welt.name = 'lichthafen';
-  const boden = new Sammler(), haeuser = new Sammler(), wasser = new Sammler(), schirme = new Sammler();
+  const boden = new Sammler(), haeuser = new Sammler(), wasser = new Sammler(), schirme = new Sammler(), lampen = new Sammler();
   const vfarbe = Object.fromEntries(Object.entries(L.viertel).map(([k, v]) => [k, v.farbe]));
   const lichter = [];
 
@@ -129,6 +130,7 @@ export function baueLichtbild(scene, M) {
       haeuser.kasten({ ...t, w: 4.5, d: 4.5, y0: t.y1 * 0.4, y1: t.y1 }, col(FARBE.baum, 0.85 + r() * 0.3));
       continue;
     }
+    if (t.art === 'lampe') { lampen.kasten(t, col('#ffffff')); continue; }   // ceiling lamps of the interiors: they go out in the dark minute
     c = col(t.farbe || FARBE[t.art] || FARBE.grau);
     if (t.art === 'bildschirm') { schirme.kasten(t, col('#ffffff')); continue; }   // eigenes Material: sie gehen aus und werden weiß
     haeuser.kasten(t, c);
@@ -144,7 +146,10 @@ export function baueLichtbild(scene, M) {
   // die 400 Bildschirme am Platz: leuchten blau, sind in der dunklen Minute aus und werden am Ende von Auftrag 1 weiß
   const schirmMat = new THREE.MeshStandardMaterial({ color: '#1a2630', emissive: new THREE.Color(FARBE.bildschirm), emissiveIntensity: 0.9, roughness: 0.4, vertexColors: true });
   const mSchirm = schirme.mesh(schirmMat, 'bildschirme');
-  welt.add(mBoden, mWasser, mHaus, mSchirm);
+  const lampenMat = new THREE.MeshStandardMaterial({ color: '#fff2d0', emissive: new THREE.Color('#ffd9a0'), emissiveIntensity: 1.6, roughness: 0.5, vertexColors: true });
+  const mLampen = lampen.mesh(lampenMat, 'innenlampen');
+  welt.add(mBoden, mWasser, mHaus, mSchirm, mLampen);
+  const innenLicht = (an) => { lampenMat.emissiveIntensity = an ? 1.6 : 0.02; };
   const setzeSchirme = (art) => {
     if (art === 'aus') { schirmMat.emissiveIntensity = 0; }
     else if (art === 'weiss') { schirmMat.emissive.set('#ffffff'); schirmMat.emissiveIntensity = 2.4; }
@@ -154,6 +159,6 @@ export function baueLichtbild(scene, M) {
 
   return {
     welt, koll: G.kaesten, spuren: [], parken: [], dampf: [], karte: null, lichter, detail: { bloecke: [], anzahl: 0 },
-    detailSchritt: () => {}, AUTOFARBEN, LIEFERFARBEN, graubox: G, schirme: setzeSchirme,
+    detailSchritt: () => {}, AUTOFARBEN, LIEFERFARBEN, graubox: G, schirme: setzeSchirme, innen: G.innen, innenLicht,
   };
 }

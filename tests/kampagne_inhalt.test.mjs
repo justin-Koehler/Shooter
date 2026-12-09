@@ -90,7 +90,8 @@ test('Schwierigkeit steigt: Kapitel 1 klein und ohne Brecher, neue Roboter und Z
         assert.ok(Object.keys(g).every((art) => art === 'laeufer' || art === 'spaeher'), `${name(m)}: nur Läufer und Späher`);
         // player's ruling: the survival fight on the plaza (ueberleben) brings many robots
         if (s.ueberleben) assert.ok(summe(g) <= 40 && (g.spaeher || 0) <= 2, `${name(m)}: Überleben mit ${summe(g)} Robotern`);
-        else assert.ok(summe(g) >= 3 && summe(g) <= 6, `${name(m)}: Gruppe mit ${summe(g)} Robotern`);
+        // the dark minute in the stairwell of mission 1 starts with one Walker pair (more show up when the lights come back)
+        else assert.ok(summe(g) >= (s.dunkel ? 2 : 3) && summe(g) <= 6, `${name(m)}: Gruppe mit ${summe(g)} Robotern`);
       }
       if ((s.typ === 'kampf' || s.typ === 'halte') && !s.ueberleben) groesste[m.kapitel] = Math.max(groesste[m.kapitel] || 0, summe(g));
     }
@@ -178,7 +179,8 @@ function zuegigeWelt() {
     raeume() { this.feinde.length = 0; },
     objekt(typ, x, z, leben) { this.dinge.set(++this.nr, { x, z, t: leben / 60 }); return this.nr; },
     objektLebt(id) { return this.dinge.get(id).t > 0; },
-    sammler(typ, x, z) { this.dinge.set(++this.nr, { x, z, t: 0.5 }); return this.nr; },
+    // a resident upstairs (y > 0) takes the stairs: about 1.5 s per metre of height on top of the walk
+    sammler(typ, x, z, y = 0) { this.dinge.set(++this.nr, { x, z, t: 0.5 + y * 1.5 }); return this.nr; },
     gesammelt(id) { return this.dinge.get(id).t <= 0; },
     funk() {}, ziel() {}, marke(o) { this.markeOrt = o; }, zeit() {}, wetter() {}, versetze(x, z) { this.p = { x, z }; }, weiter() { return false; }, boss() {},
     spiele(dt) {
@@ -194,11 +196,11 @@ test('Gespräche nebenher sind ausgeredet, bevor der nächste Funkspruch kommt (
   const w = zuegigeWelt(), k = new Kampagne(MISSIONEN, w, null), fehler = [];
   for (let t = 0; t < 3600 * 6 && k.zustand !== 'ende'; t += 0.1) {
     w.spiele(0.1);
-    const mission = k.mission, nr = k.schrittNr, lief = k.zustand === 'laeuft', offen = k.funkListe.length, uhr = k.funkUhr;
+    const mission = k.mission, nr = k.schrittNr, lief = k.zustand === 'laeuft', offen = k.funkListe.length, uhr = k.funkUhr, vorher = k.funkListe.map((l) => l.text.slice(0, 30)).join(' | ');
     for (const e of k.schritt(0.1)) if (e.typ === 'geschafft' && k.funkListe.length) fehler.push(`${e.mission.id}: am Ende sind noch ${k.funkListe.length} Zeilen offen`);
     if (!lief || k.zustand !== 'laeuft' || k.mission !== mission || k.schrittNr === nr) continue;
     const s = k.aktuell.schritte[k.schrittNr];
-    if (s.typ === 'funk' && (offen > 0 || uhr > 2.5)) fehler.push(`${k.aktuell.id} Schritt ${k.schrittNr + 1}: Funk beginnt, nebenher noch ${offen} Zeile(n) offen (Rest ${uhr.toFixed(1)} s)`);
+    if (s.typ === 'funk' && (offen > 0 || uhr > 2.5)) fehler.push(`${k.aktuell.id} Schritt ${k.schrittNr + 1}: Funk beginnt, nebenher noch ${offen} Zeile(n) offen (Rest ${uhr.toFixed(1)} s) ${vorher}`);
   }
   assert.equal(k.zustand, 'ende');
   assert.deepEqual(fehler, []);

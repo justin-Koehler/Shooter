@@ -108,6 +108,16 @@ export class Bild {
         const ao = new GTAOPass(scene, kamera, w, h);
         ao.updateGtaoMaterial({ radius: 0.9, distanceExponent: 1.4, thickness: 1.2, scale: 1.15, samples: 12 });
         ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 8 });
+        // Glow, flames and smoke (sprites, see-through meshes without depth) must not cast shade:
+        // otherwise the AO pass draws them as dark squares.
+        ao._overrideVisibility = function () {
+          const cache = this._visibilityCache;
+          this.scene.traverse((o) => {
+            if (!o.visible) return;
+            const m = o.material;
+            if (o.isPoints || o.isLine || o.isLine2 || o.isSprite || (m && !Array.isArray(m) && m.transparent && !m.depthWrite)) { o.visible = false; cache.push(o); }
+          });
+        };
         this.ao = ao;
         c.addPass(ao);
       }

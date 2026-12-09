@@ -49,27 +49,28 @@ export const MISSIONEN = [
   //     Bauform: einführen (W 44 ST), vertiefen (Kampf im Dunkeln), drehen (Licht an, die ganze Rotte), abschließen (Platz).
   //     Orte in Metern von Lichthafen (lichthafen: true): W 44 ST südlich des Platzes, die Platzstraße hinauf zum Platz der Lichter.
   {
-    id: 'blech', kapitel: 1, titel: 'Tin on the Plaza', lichthafen: true, start: [-115, 157], zeit: 'abend', wetter: 'trocken',
+    id: 'blech', kapitel: 1, titel: 'Tin on the Plaza', lichthafen: true, innen: 'mietshaus', start: [-98.2, 146.9], zeit: 'abend', wetter: 'trocken',
+    // bible, Missionen: "Innen (Wohnung, Treppenhaus), Enge (W 44 ST), Platz". Player's ruling: a tenement full of people,
+    // the lights go out while Funke is still inside – the dark minute is fought in the stairwell.
     schritte: [
       { typ: 'funk', wer: 'benno', text: 'Wave 44, Benno Kranich. Ninety seconds to the dark minute, Lighthaven. Switch it all off. For the two hundred and twelve.' },
-      { typ: 'geh', ort: [-22, 174], radius: 8, text: 'Walk up W 44 ST to Plaza Street – the festival is about to start', dabei: [
-        { wer: 'mara', text: "Jonas? Mara. Something big just showed up on the harbour radar. It isn't a ship." },
-        { wer: 'funke', text: 'I clocked out four minutes ago.' },
-        { wer: 'mara', text: "Then clock back in." }] },
+      { typ: 'sammle', was: 'bewohner', orte: [[-103.5, 145.5, 7.2, 'Mrs. Albers'], [-91.6, 142.2, 3.6, 'the Okafor twins'], [-102.2, 140.1, 0, 'Mr. Lindqvist']],
+        text: 'Get the residents out before the dark minute', dabei: [
+        { wer: 'mara', text: "Jonas? Something big on the harbour radar. It isn't a ship." },
+        { wer: 'funke', text: 'I clocked out. And three doors here are still shut.' }] },
       { typ: 'funk', wer: 'benno', text: 'Three. Two. One. Lights out, Lighthaven.' },
-      { typ: 'kampf', ort: [-12, 178], gegner: { laeufer: 4 }, text: 'Survive the dark minute',
-        dunkel: { sekunden: 60, nach: 3, danach: 'nacht', zeigt: { laeufer: 6, spaeher: 1 }, funk: [
+      { typ: 'kampf', ort: [-98.0, 146.1], gegner: { laeufer: 2 }, text: 'Survive the dark minute in the stairwell',
+        dunkel: { sekunden: 60, nach: 2, danach: 'nacht', zeigt: { laeufer: 6, spaeher: 1 }, funk: [
           { wer: 'mara', text: "The plaza's lights are back. The city is switching on from the middle out." },
           { wer: 'funke', text: 'How many are still in there?' },
           { wer: 'mara', text: 'Twelve. More. Stop asking me to count.' }] },
-        tipp: "Their cores are the only light out there, Jonas. Shoot the orange, then move – they shoot where you were.",
+        tipp: "Their cores are the only light in there, Jonas. Shoot the orange, then move – they shoot where you were.",
         dabei: [
-          { wer: 'mara', text: "They came down in the dark. Their cores glow – that's all you'll get." },
+          { wer: 'mara', text: "Two of them just came through your front door. In the dark. Their cores glow – that's all you'll get." },
           { wer: 'funke', text: "Then that's what I aim for." }] },
       { typ: 'sicher' },
-      { typ: 'geh', ort: [-2, 140], radius: 8, text: 'Up Plaza Street – the plaza is lit, everything else is still waking up', dabei: [
-        { wer: 'benno', text: 'Wave 44. If you can hear me: stay inside. Whatever is walking down Plaza Street is not part of the festival.' },
-        { wer: 'funke', text: 'Doors shut, curtains drawn. Good.' }] },
+      { typ: 'geh', ort: [-2, 140], radius: 8, text: 'Out onto W 44 ST and up Plaza Street – the plaza is lit', dabei: [
+        { wer: 'benno', text: 'Wave 44. If you can hear me: stay inside. Whatever is walking down Plaza Street is not part of the festival.' }] },
       { typ: 'kampf', ort: [-2, 110], gegner: { spaeher: 3 }, text: 'Scouts over Plaza Street – bring them down', dabei: [
         { wer: 'mara', text: "Flying ones, low over the tram wires. I'm calling them Scouts. Mosquitoes with a badge." }] },
       { typ: 'geh', ort: [0, 55], radius: 10, text: 'Reach the Plaza of Lights – the crowd is still out there', dabei: [
@@ -84,7 +85,7 @@ export const MISSIONEN = [
       // player's ruling: when the screens come on, the plaza turns into a survival fight – many robots, few flyers
       // (no Breakers yet: the bible keeps them out of chapter 1)
       { typ: 'sicher' },
-      { typ: 'halte', ueberleben: true, ort: [0, 25], radius: 20, sekunden: 90, zugleich: 12, gegner: { laeufer: 30, spaeher: 2 }, text: 'The screens call them in – survive on the Plaza of Lights',
+      { typ: 'halte', ueberleben: true, ort: [0, 25], radius: 20, sekunden: 60, zugleich: 6, gegner: { laeufer: 16, spaeher: 1 }, text: 'The screens call them in – survive on the Plaza of Lights',
         tipp: "Keep moving, Jonas. Let them bunch up, then a grenade where they stand.",
         dabei: [
           { wer: 'mara', text: "Jonas, the white is a signal. Every robot in the city just turned toward the plaza." },
