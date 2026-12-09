@@ -54,21 +54,21 @@ export const MISSIONEN = [
   //     Then the power fails, the drones drop their robots on the Plaza of Lights, and Funke holds the crowd until the police come.
   //     Bauform: einführen (Hafen, Anflug), vertiefen (Stromausfall, Lauf zum Platz), drehen (Abwurf mitten in die Menge), abschließen (Polizei).
   {
-    id: 'blech', kapitel: 1, titel: 'Tin on the Plaza', lichthafen: true, start: [-3, 195], blick: [-3, 400], zeit: 'nacht', wetter: 'trocken',
+    id: 'blech', kapitel: 1, titel: 'Tin on the Plaza', lichthafen: true, start: [-3, 195], blick: [-3, 400], zeit: 'nacht', licht: 'fest', wetter: 'trocken',   // licht fest: the Lights Festival, the whole city lit
     schritte: [
       { typ: 'funk', wer: 'mara', text: 'Jonas. I know you quit. Look at the water.',
-        ereignis: [{ was: 'invasion', riese: [-140, 1150], von: [30, 640], halt: [0, 300], n: 16 }] },
+        ereignis: [{ was: 'invasion', riese: [-140, 1750], von: [30, 1250], halt: [0, 300], n: 16, tempo: 22 }] },
       { typ: 'funk', wer: 'benno', text: 'Wave 44. Folks, something is coming toward the harbour. Something very big.' },
       { typ: 'funk', wer: 'funke', text: "That's not a ship, Mara. That thing is walking. And the lights in front of it – drones, carrying something.",
         ereignis: [{ was: 'sirene', an: true }] },
       { typ: 'funk', wer: 'benno', text: 'The harbour guns are firing! Lighthaven is shooting back!',
-        ereignis: [{ was: 'flak', orte: [[-150, 196, 14], [-60, 200, 3], [45, 212, 3], [140, 246, 18], [240, 290, 3]], treffer: 2 }] },
-      { typ: 'warte', sekunden: 11, dabei: [
+        ereignis: [{ was: 'flak', orte: [[-150, 196, 14], [-60, 200, 3], [45, 212, 3], [140, 246, 18], [240, 290, 3]], treffer: 2, erst: 6, abstand: 8, knalle: 0.5 }] },
+      { typ: 'warte', sekunden: 60, bis: 'nah', dabei: [
         { wer: 'mara', text: "Sirens. All of them at once. I haven't heard that since the fire." },
         { wer: 'funke', text: 'Two down. Two. Out of all of those.' }] },
       { typ: 'setze', zeit: 'stromlos', ereignis: [{ was: 'strom' }] },
-      { typ: 'funk', wer: 'mara', text: "The grid's gone – the whole city. Jonas, they're turning toward the plaza. The festival crowd is still there.",
-        ereignis: [{ was: 'zumPlatz', ort: [0, 0] }] },
+      { typ: 'funk', wer: 'mara', text: "The grid's gone – the whole city. They're splitting up, Jonas. Five are turning toward the plaza – the festival crowd is still there.",
+        ereignis: [{ was: 'zumPlatz', ort: [0, 0], n: 5, verteilt: [[-300, -150], [250, -120], [-380, 60], [320, 80], [60, -280], [-160, -290]] }] },
       { typ: 'kampf', ort: [-2, 110], gegner: { laeufer: 3 }, landen: true, text: 'A drone drops Walkers on Plaza Street – take them down',
         tipp: "Their cores are the only light out there, Jonas. Shoot the orange, then move.",
         dabei: [

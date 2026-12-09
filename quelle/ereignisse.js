@@ -146,6 +146,11 @@ function technikerNetz() {
 // a glowing tracer round
 const SPUR = new THREE.BoxGeometry(0.25, 0.25, 7);
 const SPUR_STOFF = new THREE.MeshBasicMaterial({ color: 0xffc060, toneMapped: false, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
+// flak bursts in the sky: a flash ball that swells and fades (fog off, so it reads from far away)
+const KNALL = new THREE.SphereGeometry(1, 10, 8);
+const KNALL_STOFF = () => new THREE.MeshBasicMaterial({ color: 0xffb050, fog: false, toneMapped: false, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false });
+// the invasion drones' position lights: no fog, so the swarm shows as red points far out over the water
+const FERN_LICHT = new THREE.MeshBasicMaterial({ color: 0xff2a14, fog: false, toneMapped: false });
 const SPUR_BLAU = new THREE.MeshBasicMaterial({ color: 0xa0c8ff, toneMapped: false, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
 const _a = new THREE.Vector3(), _b = new THREE.Vector3();
 
@@ -153,7 +158,7 @@ export class Ereignisse {
   // w: { scene, raum, setze(art,x,z,opt), sag(wer,text), schuss, klang, spieler, teile (greybox parts), innen }
   constructor(w) {
     this.w = w; this.netze = []; this.kaesten = []; this.laufend = []; this.figuren = [];
-    this.drohnen = []; this.spuren = []; this.leute = []; this.riese = null; this.zeit = 0;
+    this.drohnen = []; this.spuren = []; this.knalle = []; this.leute = []; this.riese = null; this.zeit = 0;
   }
 
   leeren() {
@@ -161,16 +166,30 @@ export class Ereignisse {
     for (const b of this.kaesten) b.aus = true;
     this.netze.length = 0; this.kaesten.length = 0; this.laufend.length = 0; this.figuren.length = 0;
     for (const d of this.drohnen) if (d.netz) this.w.scene.remove(d.netz.o);
-    this.drohnen.length = 0; this.spuren.length = 0; this.leute.length = 0; this.riese = null; this.tech = null;
+    this.drohnen.length = 0; this.spuren.length = 0; this.knalle.length = 0; this.leute.length = 0; this.riese = null; this.tech = null;
     if (this.w.klang) { if (this.w.klang.sirene) this.w.klang.sirene(false); if (this.w.klang.polizei) this.w.klang.polizei(false); }
   }
 
   get leuteZahl() { return this.leute.filter((f) => !f.userData.weg).length; }
 
-  _spur(von, nach, stoff = SPUR_STOFF, tempo = 320) {
+  _spur(von, nach, stoff = SPUR_STOFF, tempo = 320, knall = false) {
     const m = this._netz(new THREE.Mesh(SPUR, stoff));
     m.position.copy(von); m.lookAt(nach);
-    this.spuren.push({ m, von: von.clone(), nach: nach.clone(), t: 0, dauer: Math.max(0.05, von.distanceTo(nach) / tempo) });
+    this.spuren.push({ m, von: von.clone(), nach: nach.clone(), t: 0, dauer: Math.max(0.05, von.distanceTo(nach) / tempo), knall });
+  }
+
+  // a flak shell bursts in the sky: flash ball, sparks, a dull thump far away
+  _knall(p, gross = 1) {
+    const W = this.w, m = this._netz(new THREE.Mesh(KNALL, KNALL_STOFF()));
+    m.position.copy(p); m.scale.setScalar(0.5);
+    this.knalle.push({ m, t: 0, dauer: 0.55, gross: (7 + Math.random() * 5) * gross });
+    if (W.schuss) W.schuss.funkenWurf(p, { x: 0, y: 0.2, z: 0 }, 10, [1.0, 0.7, 0.3], 16);
+    if (W.klang && W.klang.explosion && W.spieler && Math.random() < 0.4) W.klang.explosion(p.distanceTo(_a.set(W.spieler.k.x, 1.6, W.spieler.k.z)) / 18, 0.35);
+  }
+
+  // the first drone is close to where it stops: the story cuts the power now (step 'warte' with bis: 'nah')
+  get invasionNah() {
+    return this.drohnen.some((d) => d.zustand === 'anflug' && Math.hypot(d.ziel.x - d.netz.o.position.x, d.ziel.z - d.netz.o.position.z) < 150);
   }
 
   _drohneWeg(d) {
@@ -240,21 +259,29 @@ export class Ereignisse {
       const n = e.n || 14, [vx, vz] = e.von, [hx, hz] = e.halt;
       for (let i = 0; i < n && W.drohne; i++) {
         const netz = W.drohne(); netz.o.add(frachtNetz()); if (netz.kegel) netz.kegel.visible = false;
+        for (const q of netz.lichter) q.material = FERN_LICHT;
         const a = i * 2.399, r = 18 + 70 * Math.sqrt(i / n);
         const p = { x: vx + Math.cos(a) * r * 1.6, y: 70 + (i % 5) * 9, z: vz + Math.sin(a) * r };
         netz.o.position.set(p.x, p.y, p.z);
-        this.drohnen.push({ netz, zustand: 'anflug', ziel: { x: hx + Math.cos(a) * r, y: p.y - 10, z: hz + Math.sin(a) * r * 0.6 }, v: { x: 0, y: 0, z: 0 }, tempo: 14 + (i % 3) * 2, a, r, nr: i });
+        this.drohnen.push({ netz, zustand: 'anflug', ziel: { x: hx + Math.cos(a) * r, y: p.y - 10, z: hz + Math.sin(a) * r * 0.6 }, v: { x: 0, y: 0, z: 0 }, tempo: (e.tempo || 14) + (i % 3) * 2, a, r, nr: i });
       }
     } else if (e.was === 'sirene') {
       if (W.klang && W.klang.sirene) W.klang.sirene(e.an !== false);
     } else if (e.was === 'flak') {
-      this.laufend.push({ art: 'flak', orte: e.orte, t: 0, takt: 0, treffer: e.treffer || 2, getroffen: 0 });
+      this.laufend.push({ art: 'flak', orte: e.orte, t: 0, takt: 0, treffer: e.treffer || 2, getroffen: 0, erst: e.erst, abstand: e.abstand, knalle: e.knalle || 0 });
     } else if (e.was === 'strom') {
       if (W.klang) { if (W.klang.sirene) W.klang.sirene(false); if (W.klang.strom) W.klang.strom(); }
       for (const l of this.laufend) if (l.art === 'flak') l.ende = true;
       if (W.sag) W.sag('', '*The power fails. Street by street, Lighthaven goes dark.*');
     } else if (e.was === 'zumPlatz') {
-      for (const d of this.drohnen) if (d.zustand !== 'faellt') { d.zustand = 'kreisen'; d.mitte = e.ort; d.tempo = 22; }
+      const da = this.drohnen.filter((d) => d.zustand !== 'faellt'), [ox, oz] = e.ort;
+      da.sort((a, b) => Math.hypot(a.netz.o.position.x - ox, a.netz.o.position.z - oz) - Math.hypot(b.netz.o.position.x - ox, b.netz.o.position.z - oz));
+      const n = e.n === undefined ? da.length : e.n, fern = e.verteilt || [];
+      da.forEach((d, k) => {
+        d.zustand = 'kreisen'; d.tempo = 22;
+        d.mitte = k < n || !fern.length ? e.ort : fern[(k - n) % fern.length];
+        if (k >= n && fern.length) { d.fern = true; d.tempo = 30; }
+      });
     } else if (e.was === 'abzug') {
       for (const d of this.drohnen) if (d.zustand !== 'faellt') { d.zustand = 'abzug'; d.tempo = 26; }
     } else if (e.was === 'leute') {
@@ -337,10 +364,16 @@ export class Ereignisse {
     const W = this.w;
     this.zeit += dt;
     this._invasion(dt);
+    for (let i = this.knalle.length - 1; i >= 0; i--) {
+      const q = this.knalle[i]; q.t += dt; const f = q.t / q.dauer;
+      if (f >= 1) { W.scene.remove(q.m); const k = this.netze.indexOf(q.m); if (k >= 0) this.netze.splice(k, 1); this.knalle.splice(i, 1); continue; }
+      q.m.scale.setScalar(0.5 + q.gross * Math.sqrt(f)); q.m.material.opacity = (1 - f) * (1 - f);
+      q.m.material.color.setRGB(1, 0.75 - f * 0.4, 0.35 - f * 0.3);
+    }
     for (let i = this.spuren.length - 1; i >= 0; i--) {
       const q = this.spuren[i]; q.t += dt;
       const f = q.t / q.dauer;
-      if (f >= 1) { W.scene.remove(q.m); const k = this.netze.indexOf(q.m); if (k >= 0) this.netze.splice(k, 1); this.spuren.splice(i, 1); continue; }
+      if (f >= 1) { if (q.knall) this._knall(q.nach); W.scene.remove(q.m); const k = this.netze.indexOf(q.m); if (k >= 0) this.netze.splice(k, 1); this.spuren.splice(i, 1); continue; }
       q.m.position.lerpVectors(q.von, q.nach, f);
     }
     for (let i = this.laufend.length - 1; i >= 0; i--) {
@@ -365,9 +398,9 @@ export class Ereignisse {
         if (l.takt <= 0 && ziele.length) {
           l.takt = 0.12;
           const [x, z, y] = l.orte[Math.floor(Math.random() * l.orte.length)], d = ziele[Math.floor(Math.random() * ziele.length)];
-          const p = d.netz.o.position, ab = l.getroffen < l.treffer && l.t > 3 + l.getroffen * 3.5;
+          const p = d.netz.o.position, ab = l.getroffen < l.treffer && l.t > (l.erst || 3) + l.getroffen * (l.abstand || 3.5);
           _a.set(x, y || 2, z); _b.set(p.x + (ab ? 0 : (Math.random() - 0.5) * 30), p.y + (ab ? 0 : (Math.random() - 0.3) * 20), p.z + (ab ? 0 : (Math.random() - 0.5) * 30));
-          this._spur(_a, _b);
+          this._spur(_a, _b, SPUR_STOFF, 320, !ab && Math.random() < (l.knalle || 0));
           if (W.schuss && Math.random() < 0.3) W.schuss.funkenWurf(_a, { x: 0, y: 1, z: 0 }, 4, [1.0, 0.8, 0.4], 6);
           if (W.klang && W.klang.flak && Math.random() < 0.35 && W.spieler) W.klang.flak(Math.hypot(x - W.spieler.k.x, z - W.spieler.k.z));
           if (ab) { l.getroffen++; this._drohneWeg(d); }
@@ -437,7 +470,7 @@ export class Ereignisse {
         continue;
       }
       if (d.zustand === 'anflug') { zx = d.ziel.x; zy = d.ziel.y; zz = d.ziel.z; }
-      else if (d.zustand === 'kreisen') { const a = d.a + t * 0.12; zx = d.mitte[0] + Math.cos(a) * (20 + d.r * 0.4); zz = d.mitte[1] + Math.sin(a) * (20 + d.r * 0.4); zy = 45 + (d.nr % 5) * 7; }
+      else if (d.zustand === 'kreisen') { const a = d.a + t * 0.12, rr = d.fern ? 35 + (d.nr % 4) * 12 : 20 + d.r * 0.4; zx = d.mitte[0] + Math.cos(a) * rr; zz = d.mitte[1] + Math.sin(a) * rr; zy = (d.fern ? 70 : 45) + (d.nr % 5) * 7; }
       else { zx = p.x + (p.x - 0) * 0.2; zy = 110; zz = 900; }
       const dx = zx - p.x, dy = zy - p.y, dz = zz - p.z, l = Math.hypot(dx, dy, dz);
       if (d.zustand === 'abzug' && p.z > 800) { W.scene.remove(o); this.drohnen.splice(i, 1); continue; }
@@ -446,7 +479,9 @@ export class Ereignisse {
       // nose into the flight direction, a slight bank
       if (Math.hypot(dx, dz) > 1) { const g = Math.atan2(dx, dz); o.rotation.set(0, g + Math.PI, 0); o.rotateX(0.12); }
       // engines and lights of the real landing ships are animated in Landungsbild; here a light blink is enough
-      const an = Math.sin(t * 6 + d.nr) > 0.4; for (const q of d.netz.lichter) q.visible = an;
+      // far away the lights grow so the swarm stays readable as points; close up they are normal size
+      const an = Math.sin(t * 6 + d.nr) > 0.4, gr = W.spieler ? Math.min(7, Math.max(1, Math.hypot(p.x - W.spieler.k.x, p.z - W.spieler.k.z) / 140)) : 1;
+      for (const q of d.netz.lichter) { q.visible = an; q.scale.setScalar(gr); }
     }
   }
 }

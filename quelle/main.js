@@ -282,6 +282,7 @@ async function start() {
     objektLebt: (id) => gefecht.dinge.lebt(id),
     sammler: (typ, x, z, y, name, satz) => gefecht.sammler(typ, x, z, 0, y, name, satz),
     ereignis: (e) => ereignisse.starte(e),
+    invasionNah: () => ereignisse.invasionNah,
     gesammelt: (id) => gefecht.dinge.gesammelt(id),
     funk: (wer, text) => { anzeige.funk(SPRECHER[wer] || { name: wer }, text); klang.funk(); },
     ziel: (text) => anzeige.ziel(text),

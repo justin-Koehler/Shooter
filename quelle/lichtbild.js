@@ -4,6 +4,35 @@ import { laternen } from './leitweg.js';
 import * as THREE from 'three';
 import { baueGraubox } from './lichtgrau.js';
 import { LICHTHAFEN as L } from './lichthafen.js';
+import { G as GM } from './material.js';
+
+// Lit windows on the greybox facades: a window grid in world space (3 m × 3.4 m), each window on or off by a hash,
+// brightness and share follow the time of day (uFenster, uAnteil: festival night bright, power cut dark).
+function fensterStoff(basis) {
+  const m = basis.clone();
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uAnteil = GM.uAnteil; sh.uniforms.uFenster = GM.uFenster;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWP;\nvarying vec3 vWN;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;\nvWN = normalize( mat3( modelMatrix ) * objectNormal );');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+        uniform float uAnteil; uniform float uFenster; varying vec3 vWP; varying vec3 vWN;
+        float hf( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * .1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        if ( abs( vWN.y ) < 0.4 && uFenster > 0.0 ) {
+          float u = abs( vWN.x ) > abs( vWN.z ) ? vWP.z : vWP.x;
+          vec2 c = vec2( u / 3.0, ( vWP.y - 1.2 ) / 3.4 ), id = floor( c ), f = fract( c );
+          float glas = step( 0.2, f.x ) * step( f.x, 0.8 ) * step( 0.22, f.y ) * step( f.y, 0.78 ) * step( 0.0, id.y );
+          vec2 k = id + vec2( floor( dot( vWN.xz, vec2( 3.0, 7.0 ) ) + 0.5 ) * 131.0, 0.0 );
+          float an = step( 1.0 - uAnteil, hf( k ) ), hell = 0.35 + 0.65 * hf( k + 17.1 );
+          vec3 ton = mix( vec3( 1.0, 0.72, 0.4 ), vec3( 0.75, 0.88, 1.0 ), step( 0.72, hf( k + 5.7 ) ) );
+          totalEmissiveRadiance += ton * glas * an * hell * uFenster * 0.5;
+        }`);
+  };
+  m.customProgramCacheKey = () => 'graufenster';
+  return m;
+}
 
 const AUTOFARBEN = ['#17181a', '#e9e9eb', '#8a8f96', '#a81a1a', '#1c3564'];
 const LIEFERFARBEN = ['#f0f0ee', '#e8c020'];
@@ -91,7 +120,7 @@ export function baueLichtbild(scene, M) {
   const r = lcg(7);
   const welt = new THREE.Group();
   welt.name = 'lichthafen';
-  const boden = new Sammler(), haeuser = new Sammler(), wasser = new Sammler(), schirme = new Sammler(), lampen = new Sammler();
+  const boden = new Sammler(), haeuser = new Sammler(), fassaden = new Sammler(), wasser = new Sammler(), schirme = new Sammler(), lampen = new Sammler();
   const vfarbe = Object.fromEntries(Object.entries(L.viertel).map(([k, v]) => [k, v.farbe]));
   const lichter = [];
 
@@ -121,10 +150,10 @@ export function baueLichtbild(scene, M) {
     if (t.art === 'haus') {
       if (t.farbe) c = col(t.farbe);
       else { c = col(FARBE.grau).lerp(col(vfarbe[t.viertel] || FARBE.grau), 0.3); c.multiplyScalar(0.85 + r() * 0.25); }
-      haeuser.kasten(t, c, c.clone().multiplyScalar(0.7));
+      fassaden.kasten(t, c, c.clone().multiplyScalar(0.7));
       continue;
     }
-    if (t.art === 'kulisse') { c = col(FARBE.kulisse, 0.85 + r() * 0.3); haeuser.kasten(t, c, c.clone().multiplyScalar(0.8)); continue; }
+    if (t.art === 'kulisse') { c = col(FARBE.kulisse, 0.85 + r() * 0.3); fassaden.kasten(t, c, c.clone().multiplyScalar(0.8)); continue; }
     if (t.art === 'baum') {
       haeuser.kasten({ ...t, y1: t.y1 * 0.45 }, col('#5a4632'));
       haeuser.kasten({ ...t, w: 4.5, d: 4.5, y0: t.y1 * 0.4, y1: t.y1 }, col(FARBE.baum, 0.85 + r() * 0.3));
@@ -142,13 +171,14 @@ export function baueLichtbild(scene, M) {
 
   const mBoden = boden.mesh(M.matt, 'boden'); mBoden.receiveShadow = true;
   const mHaus = haeuser.mesh(M.matt, 'haeuser'); mHaus.castShadow = true; mHaus.receiveShadow = true;
+  const mFassade = fassaden.mesh(fensterStoff(M.matt), 'fassaden'); mFassade.castShadow = true; mFassade.receiveShadow = true;
   const mWasser = wasser.mesh(M.matt, 'wasser');
   // die 400 Bildschirme am Platz: leuchten blau, sind in der dunklen Minute aus und werden am Ende von Auftrag 1 weiß
   const schirmMat = new THREE.MeshStandardMaterial({ color: '#1a2630', emissive: new THREE.Color(FARBE.bildschirm), emissiveIntensity: 0.9, roughness: 0.4, vertexColors: true });
   const mSchirm = schirme.mesh(schirmMat, 'bildschirme');
   const lampenMat = new THREE.MeshStandardMaterial({ color: '#fff2d0', emissive: new THREE.Color('#ffd9a0'), emissiveIntensity: 1.6, roughness: 0.5, vertexColors: true });
   const mLampen = lampen.mesh(lampenMat, 'innenlampen');
-  welt.add(mBoden, mWasser, mHaus, mSchirm, mLampen);
+  welt.add(mBoden, mWasser, mHaus, mFassade, mSchirm, mLampen);
   const innenLicht = (an) => { lampenMat.emissiveIntensity = an ? 1.6 : 0.02; };
   const setzeSchirme = (art) => {
     if (art === 'aus') { schirmMat.emissiveIntensity = 0; }

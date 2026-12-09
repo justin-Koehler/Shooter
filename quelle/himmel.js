@@ -23,6 +23,13 @@ export const ZEITEN = {
     fenster: 1.25, anteil: 0.5, nass: 0.85, lampe: [3.2, 2.5, 1.5], fleck: 0.55, schild: 1.1, werbung: 1.1, schirm: 1.1, innen: 0.7, leucht: 1.25, glimm: 2.8, vorn: 3.2, hinten: 2.4, ampel: 3,
     regen: [0.5, 0.58, 0.8, 0.17], staub: [0.6, 0.65, 0.9, 0.35], spiegel: 1.0, neon: 3.0, strahlen: 0,
   },
+  // Festival night (mission 1, before the invasion): the Lights Festival – nearly every window lit, signs and screens bright.
+  fest: {
+    name: 'Festival Night', el: 46, az: 140, sonne: '#8ea6ff', sonneStark: 0.55, hemi: ['#5a68a4', '#3e3238', 1.35], umgebung: 1.0,
+    dunst: ['#1c1a30', 0.0017], belichtung: 1.05, zenit: '#05070f', horizont: '#3a2c4c', wolken: [0.42, '#2e2c46', '#0c0d18'], sterne: 0.8, scheibe: 3,
+    fenster: 1.6, anteil: 0.85, nass: 0.85, lampe: [3.6, 2.8, 1.7], fleck: 0.65, schild: 1.5, werbung: 1.5, schirm: 1.3, innen: 0.9, leucht: 1.5, glimm: 3.2, vorn: 3.2, hinten: 2.4, ampel: 3,
+    regen: [0.5, 0.58, 0.8, 0.17], staub: [0.6, 0.65, 0.9, 0.35], spiegel: 1.0, neon: 3.6, strahlen: 0,
+  },
   // Power cut (mission 1, the night of the invasion): no lamp, window, sign or screen – only the moon over the city,
   // car lights, muzzle flashes and the orange cores of the robots.
   stromlos: {

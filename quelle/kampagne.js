@@ -9,7 +9,7 @@ import { aufStrasse, netzAn } from './pfad.js';
 import { ARTEN } from './gegner.js';
 
 export const SCHRITTE = ['funk', 'geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'setze', 'warte', 'sicher', 'begleite'];
-const ZEITEN = ['tag', 'abend', 'nacht', 'dunkel', 'stromlos'];   // stromlos: the power cut of mission 1   // dunkel: die dunkle Minute des Lichterfests (Auftrag 1)
+const ZEITEN = ['tag', 'abend', 'nacht', 'dunkel', 'stromlos', 'fest'];   // fest: the lit festival night before the invasion   // stromlos: the power cut of mission 1   // dunkel: die dunkle Minute des Lichterfests (Auftrag 1)
 
 const anzahl = (g) => Object.values(g || {}).reduce((a, b) => a + b, 0);
 // f < 1: Gnade nach drei Toden – weniger Roboter, aber immer mindestens einer je Art
@@ -72,7 +72,8 @@ export function pruefe(missionen, sprecher) {
         kampf++;
       }
       if (s.typ === 'setze') { if (s.zeit && !ZEITEN.includes(s.zeit)) f.push(`${w}: unbekannte Tageszeit`); if (s.wetter && !['regen', 'trocken'].includes(s.wetter)) f.push(`${w}: wetter ist regen oder trocken`); }
-      if (s.typ === 'warte' && !(s.sekunden > 0 && s.sekunden <= 20)) f.push(`${w}: sekunden zwischen 0 und 20`);
+      if (s.typ === 'warte' && !(s.sekunden > 0 && s.sekunden <= (s.bis ? 60 : 20))) f.push(`${w}: sekunden zwischen 0 und 20 (mit bis: 60)`);
+      if (s.typ === 'warte' && s.bis && s.bis !== 'nah') f.push(`${w}: bis ist 'nah'`);
     });
     if (!kampf) f.push(`${wo}: keine Aufgabe (Kampf, Verteidigen, Zerstören, Sammeln oder Endgegner)`);
     const letzter = m.schritte[m.schritte.length - 1];
@@ -155,7 +156,7 @@ export class Kampagne {
     const o = this.sicherOrt || m.start;
     w.versetze(o[0], o[1]);
     // das Licht, das am sicheren Punkt galt – wer nach der dunklen Minute fällt, steht nicht wieder im Dunkeln
-    this.licht = this.sicherOrt ? this.sicherLicht : m.zeit;
+    this.licht = this.sicherOrt ? this.sicherLicht : (m.licht || m.zeit);
     if (this.licht) w.zeit(this.licht);
     // Bibel: wer dreimal an derselben Stelle fällt, bekommt einen Tipp vom Partner
     this.tode = (this.tode || 0) + 1;
@@ -259,7 +260,7 @@ export class Kampagne {
       const m = this.aktuell;
       if (Math.hypot(hier.x - m.start[0], hier.z - m.start[1]) < 5) {
         this.zustand = 'laeuft'; this.sicherNr = 0; this.sicherOrt = null; this.tode = 0;
-        if (m.zeit) { w.zeit(m.zeit); this.licht = m.zeit; }
+        if (m.zeit) { const z = m.licht || m.zeit; w.zeit(z); this.licht = z; }   // licht: a lighting variant to start in (mission 1: 'fest')
         if (m.wetter) w.wetter(m.wetter);
         this.ereignis.push({ typ: 'start', mission: m, nr: this.mission });
         this._beginne(0);
@@ -310,7 +311,7 @@ export class Kampagne {
       if (this._begleite(s, d, hier, dt)) return this.ereignis;
       fertig = Math.hypot(s.tech.x - d.ort[0], s.tech.z - d.ort[1]) <= (d.radius || 3);
       if (fertig && w.begleiter) w.begleiter({ wer: d.wer, x: s.tech.x, z: s.tech.z, gier: s.tech.gier, laeuft: false, duckt: false, arbeitet: true, leben: s.leben / (d.leben || 100) });
-    } else if (d.typ === 'warte') { s.uhr -= dt; fertig = s.uhr <= 0; }
+    } else if (d.typ === 'warte') { s.uhr -= dt; fertig = s.uhr <= 0 || (d.bis === 'nah' && !!w.invasionNah && w.invasionNah()); }   // bis 'nah': ends early once the drones are close
     else fertig = true;   // setze, sicher
     if (fertig) { if (d.typ === 'boss') w.boss(false); this._beginne(this.schrittNr + 1); }
     return this.ereignis;

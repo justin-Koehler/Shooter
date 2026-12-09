@@ -109,3 +109,28 @@ test('mission 1: the police come on foot from close by, not from the far end of 
   const p = M.schritte.flatMap((s) => s.ereignis || []).find((e) => e.was === 'polizei');
   assert.ok(p.von.every(([x, z]) => Math.hypot(x - p.ziel[0], z - p.ziel[1]) < 70), 'a short run to the plaza');
 });
+
+test('mission 1 intro: lit festival city, swarm far out, guns burst in the sky, power cut when the drones are near', () => {
+  assert.equal(M.licht, 'fest', 'the city is lit for the festival');
+  const inv = M.schritte.flatMap((s) => s.ereignis || []).find((e) => e.was === 'invasion');
+  assert.ok(inv.riese[1] >= 1500 && inv.von[1] >= 1100, 'giant and drones start far out on the water');
+  const flak = M.schritte.flatMap((s) => s.ereignis || []).find((e) => e.was === 'flak');
+  assert.ok(flak.knalle > 0, 'misses burst in the sky');
+  const i = M.schritte.findIndex((s) => (s.ereignis || []).some((e) => e.was === 'strom'));
+  assert.equal(M.schritte[i - 1].typ, 'warte');
+  assert.equal(M.schritte[i - 1].bis, 'nah', 'the power fails when the drones are close, not on a timer');
+  const zp = M.schritte.flatMap((s) => s.ereignis || []).find((e) => e.was === 'zumPlatz');
+  assert.ok(zp.n < inv.n && zp.verteilt.length >= 3, 'only some drones go to the plaza, the rest spread over the city');
+});
+
+test('warte bis nah: ends as soon as the world says the drones are close', () => {
+  const w = welt(); w.istNah = false; w.invasionNah = () => w.istNah;
+  const m = { id: 't', kapitel: 1, titel: 'T', start: [0, 0], zeit: 'nacht', wetter: 'trocken',
+    schritte: [{ typ: 'warte', sekunden: 60, bis: 'nah' }, { typ: 'setze', zeit: 'stromlos' }, { typ: 'warte', sekunden: 5 }] };
+  const k = new Kampagne([m], w, { mission: 0 });
+  k.zustand = 'laeuft'; k._beginne(0);
+  laufe(k, 5);
+  assert.equal(k.schrittNr, 0, 'still waiting');
+  w.istNah = true; laufe(k, 0.3);
+  assert.ok(w.zeiten.includes('stromlos'), 'power cut right after');
+});
