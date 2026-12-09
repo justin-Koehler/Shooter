@@ -8,12 +8,12 @@ export const HELDEN = {
   funke: {
     id: 'funke', name: 'Funke', titel: 'The Voice of the City', farbe: '#3fd0ff', rolle: 'Ranged',
     leben: 100, ruestung: 1, lauf: 5.0, renn: 8.6,
-    waffe: 'PULSE BLASTER', kraft: 'RELOAD',
-    text: 'Fast, precise, always moving. Keeps robots at bay with the pulse blaster.',
+    waffe: 'PULSE BLASTER', kraft: 'PRESSURE BLAST',
+    text: 'Fast, precise, always moving. Every hit heats his burner – past half heat his bolts set robots on fire.',
     werte: { leben: 2, tempo: 3, reichweite: 5, wucht: 2 },
-    tasten: ['Left click: pulse blaster', 'R: reload', 'C / right click: dodge roll', 'Q: Overcharge'],
-    chips: [{ taste: 'C', name: 'Roll', touch: 'ROLL', uhr: 'rolle' }, { taste: 'R', name: 'Reload', touch: 'RELOAD', uhr: 'laden' }],
-    super: { name: 'Overcharge', dauer: 7, text: 'The blaster glows: no reloading, twice the fire rate, more punch.' },
+    tasten: ['Left click: pulse blaster (ember bolts above half heat)', 'Right click: flame burst (burning robots lose armour)', 'C: dodge roll', 'E: pressure blast (pushes you too)', 'R: reload', 'Q: Counterfire'],
+    chips: [{ taste: 'RMB', name: 'Flame Burst', touch: 'FLAME', uhr: 'flamme' }, { taste: 'C', name: 'Roll', touch: 'ROLL', uhr: 'rolle' }, { taste: 'E', name: 'Pressure Blast', touch: 'BLAST', uhr: 'druck' }],
+    super: { name: 'Counterfire', dauer: 10, ansage: 'Counterfire.', text: 'A wall of fire across the street. Robots that walk through overheat – their core lies open.' },
   },
   granit: {
     id: 'granit', name: 'Granit', titel: 'The Bulwark', farbe: '#ff8a2a', rolle: 'Brawler',
@@ -21,9 +21,9 @@ export const HELDEN = {
     waffe: 'STONE FISTS', kraft: 'GROUND SLAM',
     text: 'Fists of glowing rock. Wades right in, blocks whatever comes and hurls robots down the street.',
     werte: { leben: 5, tempo: 1, reichweite: 1, wucht: 5 },
-    tasten: ['Left click: punch combo', 'Hold right click: shield', 'C: charge', 'R: ground slam (stronger from the air)', 'Q: Mountain Wrath'],
-    chips: [{ taste: 'RMB', name: 'Shield', touch: 'SHIELD', uhr: 'schild' }, { taste: 'C', name: 'Charge', touch: 'CHARGE', uhr: 'ansturm' }, { taste: 'R', name: 'Ground Slam', touch: 'SLAM', uhr: 'erd' }],
-    super: { name: 'Mountain Wrath', dauer: 8, text: 'Every blow shakes the street. Granit shrugs off almost anything.' },
+    tasten: ['Left click: punch combo', 'Hold right click: shield', 'C: charge', 'E: ground slam (stronger from the air)', 'Blocked hits heat your fists – white-hot, the third punch grabs and throws', 'Q: Controlled Demolition'],
+    chips: [{ taste: 'RMB', name: 'Shield', touch: 'SHIELD', uhr: 'schild' }, { taste: 'C', name: 'Charge', touch: 'CHARGE', uhr: 'ansturm' }, { taste: 'E', name: 'Ground Slam', touch: 'SLAM', uhr: 'erd' }],
+    super: { name: 'Controlled Demolition', dauer: 3.2, ansage: 'Three. Two. One.', text: 'Three charges into the ground, a countdown – then everything in the field goes up.' },
   },
   volta: {
     id: 'volta', name: 'Volta', titel: 'The Storm Wing', farbe: '#b48cff', rolle: 'Aerial',
@@ -31,9 +31,9 @@ export const HELDEN = {
     waffe: 'CHAIN LIGHTNING', kraft: 'THUNDERCLAP',
     text: 'Rides the storm. Hovers above the street while lightning jumps from robot to robot.',
     werte: { leben: 1, tempo: 5, reichweite: 4, wucht: 3 },
-    tasten: ['Hold left click: chain lightning', 'Hold Space: hover', 'C / right click: blink', 'R: thunderclap (stronger from the air)', 'Q: Thunderstorm'],
-    chips: [{ taste: 'C', name: 'Blink', touch: 'BLINK', uhr: 'sprung' }, { taste: 'R', name: 'Thunder', touch: 'THUNDER', uhr: 'donner' }],
-    super: { name: 'Thunderstorm', dauer: 7, text: 'Lightning strikes every robot around. Energy never runs out.' },
+    tasten: ['Hold left click: chain lightning', 'Hold Space: hover', 'Right click: blink', 'C: live wire – aim at two street lamps, press again at one end to glide', 'E: thunderclap (stronger from the air)', 'Q: Dark Minute'],
+    chips: [{ taste: 'RMB', name: 'Blink', touch: 'BLINK', uhr: 'sprung' }, { taste: 'C', name: 'Live Wire', touch: 'WIRE', uhr: 'leitung' }, { taste: 'E', name: 'Thunder', touch: 'THUNDER', uhr: 'donner' }],
+    super: { name: 'Dark Minute', dauer: 8, ansage: 'Lights out.', text: 'She pulls the power from the whole block. The robots lose their beat and stand lost.' },
   },
   haken: {
     id: 'haken', name: 'Haken', titel: 'The Roof Runner', farbe: '#ffd23a', rolle: 'Mobility',
@@ -211,7 +211,7 @@ export class Blitz {
     // Erholung
     if (!this.feuert && !this.schwebt) {
       this.ruhe -= dt;
-      if (this.ruhe <= 0) this.energie = Math.min(B.max, this.energie + B.erholung * dt);
+      if (this.ruhe <= 0) this.energie = Math.min(B.max, this.energie + B.erholung * (this.ladeF || 1) * dt);
     }
     return aus;
   }

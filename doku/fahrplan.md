@@ -29,9 +29,9 @@ Phase 3 zum Teil: Roboter kommen überall hin, Wahrzeichen von 91 % sichtbar, 12
 - [x] B6 Zwei Schwierigkeiten: schwer = klüger und schneller.
 
 ## Stufe C – Helden nach Bibel (Bibel-Stufen 1 und 4)
-- [ ] C1 Funke, Granit, Volta umbauen: Zweitfeuer, Kraft, Passiv, eigene Regel (Hitze, Glut, Freileitung), Überkraft mit Ansage
-- [ ] C2 Heldenakten in der Heldenwahl
-- [ ] C3 Haken, Frost, Kurbel, Schatten: aus der Wahl nehmen (Bibel: bei 5 Helden bleiben)
+- [x] C1 Funke, Granit, Volta umbauen: Zweitfeuer, Kraft, Passiv, eigene Regel (Hitze, Glut, Freileitung), Überkraft mit Ansage
+- [>] C2 Heldenakten in der Heldenwahl (kommt mit den Menüs in D)
+- [x] C3 Haken, Frost, Kurbel, Schatten: aus der Wahl nehmen (Bibel: bei 5 Helden bleiben)
 
 ## Stufe D – Kapitel 1 komplett (Bibel-Stufen 2, 3, 5, 6)
 - [ ] D1 Kampagne auf 18 Aufträge umstellen, Kapitel 1 = Blech am Platz, Sendepause, Lindenpark
@@ -56,6 +56,9 @@ Phase 3 zum Teil: Roboter kommen überall hin, Wahrzeichen von 91 % sichtbar, 12
 - [ ] F2 Hausbausteine, Kulisse, belebte Stadt, Wetter je Auftrag
 - [ ] F3 Leistung: 60 fps Laptop, 30 Handy
 - [ ] F4 Zugänglichkeit: Untertitelgröße, Farbschwäche, Wackeln/Blitze aus, Tasten umlegen
+
+## Tastenbelegung (alle Helden, seit Stufe C)
+Linksklick Waffe · Rechtsklick Zweitfeuer · C Bewegung bzw. eigene Regel · E Kraft · Q Überkraft · R Nachladen
 
 ## Entscheidungen (2026-12-09)
 Bibel freigegeben: alles 1:1 umsetzen. Letzter Stand vor dem Umbau: Commit 0d9f96a.

@@ -1,6 +1,7 @@
 // Die Roboter der Stahllegion als Regelwerk (ohne Grafik): anrücken, zielen, schießen, zuschlagen, getroffen werden.
 import { naechstesZiel } from './pfad.js';
 import { GRENZE } from './plan.js';
+import { FUNKE } from './funke.js';
 
 export const ARTEN = {
   // Flugdrohne: schwach, schnell, umkreist den Helden
@@ -84,7 +85,8 @@ export class Schlacht {
   // wucht: Erschütterung (Haltung des Bosses); stoss: { x, z } Wurf in m/s – der Roboter taumelt kurz zurück
   treffe(g, schaden, kopf, kern, wucht = 1, stoss = null) {
     if (g.leben <= 0) return;
-    let w = schaden * (kern ? g.a.kern || 1 : kopf ? g.a.kopf : 1);
+    if (g.offen > 0 && !kopf) kern = true;   // Gegenfeuer: der Kern liegt offen
+    let w = schaden * (kern ? g.a.kern || 1.5 : kopf ? g.a.kopf : 1);
     if (g.frost) w *= KAELTE.bonus;
     if (g.boss) { w = g.boss.treffer(w, kern, wucht); if (w <= 0) { g.getroffen = 0.06; return; } }
     g.ruhe = 0;
@@ -113,8 +115,20 @@ export class Schlacht {
     if (this.zahlen.length > 400) this.zahlen.splice(0, 200);
   }
 
-  // Schild lädt nach POOL.schildRuhe Sekunden ohne Treffer wieder auf
+  // Funkes Feuer: brennende Roboter verlieren Rüstung und Leben
+  zuende(g, t) { if (g.leben > 0) g.brand = Math.max(g.brand || 0, t); }
+  // Gegenfeuer: Wand durch (x, z) mit Normale (nx, nz), Breite b, Dauer t
+  feuerwand(x, z, nx, nz, b, t) { (this.waende || (this.waende = [])).push({ x, z, nx, nz, halb: b / 2, t }); }
+
+  // Schild lädt nach POOL.schildRuhe Sekunden ohne Treffer wieder auf; Brand und offener Kern klingen ab
   erhole(g, dt) {
+    if (g.offen > 0) g.offen -= dt;
+    if (g.brand > 0 && g.leben > 0) {
+      g.brand -= dt;
+      const r = Math.min(g.ruestung || 0, FUNKE.brand.ruestung * dt); g.ruestung -= r;
+      const w = Math.min(g.leben, FUNKE.brand.dps * dt); g.leben -= w; this.schadenSumme += r + w;
+      if (g.leben <= 0) { g.leben = 0; g.zustand = 'tot'; }
+    }
     g.ruhe = (g.ruhe || 0) + dt;
     if (g.a.schild && g.ruhe >= POOL.schildRuhe) g.schild = Math.min(g.a.schild, g.schild + POOL.schildLaden * dt);
   }
@@ -233,16 +247,32 @@ export class Schlacht {
     const e = this.e = [], r = this.r, raum = this.raum;
     const schein = opt && (opt.koeder || opt.blind) || null;
     this._baueGitter();
+    if (this.waende) this.waende = this.waende.filter((w) => (w.t -= dt) > 0);
     // --- Roboter
     for (let i = this.gegner.length - 1; i >= 0; i--) {
       const g = this.gegner[i], a = g.a, k = g.k;
-      if (g.zustand === 'tot') { this.gegner.splice(i, 1); e.push({ typ: 'tot', g }); continue; }
+      if (g.zustand === 'tot') {
+        this.gegner.splice(i, 1); e.push({ typ: 'tot', g });
+        if (g.offen > 0) for (const n of this.gegner) if (n !== g && Math.hypot(n.k.x - k.x, n.k.z - k.z) < 5) { this.zuende(n, 3); n.offen = Math.max(n.offen || 0, 2); }   // fällt ein Überhitzter, zündet er die Nachbarn an
+        continue;
+      }
+      if (this.waende && this.waende.length) for (const w of this.waende) {
+        const dx = k.x - w.x, dz = k.z - w.z;
+        if (Math.abs(dx * w.nx + dz * w.nz) < 1.2 && Math.abs(-dx * w.nz + dz * w.nx) < w.halb) { this.zuende(g, 3); g.offen = FUNKE.gegenfeuer.offen; }
+      }
       g.getroffen = Math.max(0, g.getroffen - dt);
       this.erhole(g, dt);
       if (g.gesteuert) continue;   // ein Regler (z. B. Bosskampf) bewegt ihn gerade selbst
       if (g.stoss) {
         // zurückgeworfen: fliegt ein Stück, bremst ab, kann so lange nichts tun
         const s = g.stoss; s.t -= dt;
+        if (g.geworfen > 0) {   // Granits Wurf: reißt mit, was er trifft
+          g.geworfen -= dt;
+          for (const n of this.gegner) if (n !== g && n.leben > 0 && !(g.mit || (g.mit = new Set())).has(n) && Math.hypot(n.k.x - k.x, n.k.z - k.z) < a.r + n.a.r + 0.4) {
+            g.mit.add(n); const l = Math.hypot(s.x, s.z) || 1;
+            this.treffe(n, 45, false, false, 2, { x: s.x / l * 12, z: s.z / l * 12, y: 4 });
+          }
+        }
         raum.bewege(k, s.x * dt, s.z * dt, a.flug ? 0.0001 : dt, extra, GRENZE);
         s.x *= Math.max(0, 1 - 5 * dt); s.z *= Math.max(0, 1 - 5 * dt);
         if (s.t <= 0) g.stoss = null;

@@ -218,6 +218,23 @@ export class Gefecht {
   }
 
   // Druckwelle eines Helden (Erdstoß, Donnerschlag): nach außen schwächer, wirft Roboter weg. Liefert die Getroffenen.
+  // Kegel vor dem Helden (Flammenstoß, Druckstoß): o Ursprung, d Blickrichtung (normiert), halber Öffnungswinkel in rad.
+  // Trifft jeden Roboter darin mit schaden (nach Abstand schwächer) und stößt ihn weg; liefert die Getroffenen.
+  kegel(o, d, reichweite, winkel, schaden, stoss = 0) {
+    const S = this.schlacht, aus = [], c = Math.cos(winkel);
+    for (const g of S.gegner) {
+      if (g.leben <= 0) continue;
+      const dx = g.k.x - o.x, dy = g.k.y + g.a.h / 2 - o.y, dz = g.k.z - o.z, l = Math.hypot(dx, dy, dz);
+      if (l > reichweite + g.a.r || l < 1e-6) continue;
+      if ((dx * d.x + dy * d.y + dz * d.z) / l < c && l > g.a.r + 0.8) continue;
+      const f = 1 - 0.5 * Math.min(1, l / reichweite), lh = Math.hypot(dx, dz) || 1;
+      S.treffe(g, schaden * f, false, false, 1, stoss ? { x: dx / lh * stoss * f, z: dz / lh * stoss * f, y: 3 * f } : null);
+      aus.push(g);
+    }
+    if (this.physik && stoss) this.physik.stoss(o.x + d.x * reichweite * 0.5, o.y, o.z + d.z * reichweite * 0.5, reichweite * 0.6, Math.min(13, stoss), schaden * 0.4);
+    return aus;
+  }
+
   wucht(x, y, z, radius, schaden, stoss, wucht = 2, ohnePhysik = false) {
     const S = this.schlacht, aus = [];
     if (this.physik && !ohnePhysik) this.physik.stoss(x, y, z, radius, Math.min(13, 3 + stoss * 0.8), schaden * 0.5);

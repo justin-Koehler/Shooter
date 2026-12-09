@@ -28,7 +28,7 @@ export class Anzeige {
     this.hud.style.setProperty('--heldfarbe', h.farbe);
     $('leben-name').textContent = h.name.toUpperCase(); $('leben-bild').innerHTML = WAPPEN[h.id] || '<b>' + h.name[0] + '</b>'; $('waffe-name').textContent = h.waffe;
     // Fähigkeiten-Leiste: ein Feld je Fähigkeit; am Handy tragen die Knöpfe Name und Füllstand
-    const C = $('chips'), KNOPF = { RMB: 't-schild', C: 't-weg', R: 't-laden' };
+    const C = $('chips'), KNOPF = { RMB: 't-schild', C: 't-weg', R: 't-laden', E: 't-laden' };
     C.textContent = '';
     for (const id of Object.values(KNOPF)) { const k = $(id); k.classList.remove('chipk', 'aktiv', 'da'); k.style.removeProperty('--fuell'); }
     $('t-laden').textContent = 'RELOAD';
@@ -166,6 +166,22 @@ export class Anzeige {
       s.style.width = (100 * (g.schild || 0) / voll).toFixed(1) + '%';
     }
   }
+
+  // Funke: Hitzebogen (0…1, zustand '', 'glut', 'voll', 'kalt') und Lagebild (Roboter und Bürger im Umkreis)
+  funke(an, hitze, zustand, roboter, buerger) {
+    if (this.alt.funkeAn !== an) { this.alt.funkeAn = an; this.hud.classList.toggle('bogen', an); }
+    const lage = an && roboter !== null;
+    if (this.alt.lageAn !== lage) { this.alt.lageAn = lage; this.hud.classList.toggle('lage', lage); }
+    if (!an) return;
+    const w = Math.round(hitze * 72);   // 72 von 100: offener Bogen
+    if (this.alt.hitzeW !== w) { this.alt.hitzeW = w; (this._hk || (this._hk = document.querySelector('#hitze circle'))).style.strokeDasharray = w + ' 100'; }
+    if (this.alt.hitzeZ !== zustand) { this.alt.hitzeZ = zustand; $('hitze').className = zustand; }
+    if (!lage) return;
+    const t = `<b>${roboter}</b> ROBOTS · <i>${buerger}</i> CIVILIANS`;
+    if (this.alt.lage !== t) { this.alt.lage = t; $('lagebild').innerHTML = t; }
+  }
+
+  dunkel(an) { if (this.alt.dunkel !== an) { this.alt.dunkel = an; this.hud.classList.toggle('dunkel', an); } }
 
   // Boss-Balken unten: b = Boss aus boss.js oder null
   boss(b) {

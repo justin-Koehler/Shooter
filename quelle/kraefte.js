@@ -1,5 +1,7 @@
 // Die Kräfte im Spiel: verbindet die Regeln der vier neuen Helden (helden2.js) und die Superkraft aller sieben
 // mit Welt, Bild, Ton und Anzeige. Funke, Granit und Volta behalten ihre Waffen in main.js; hier kommt nur ihre Superkraft dazu.
+import { FUNKE } from './funke.js';
+import { GLUT } from './glutleitung.js';
 import * as THREE from 'three';
 import { HELDEN, FAUST, BLITZ } from './helden.js';
 import { Superkraft, SUPER, Haken, HAKEN, Frost, FROST, Kurbel, KURBEL, Schatten, SCHATTEN } from './helden2.js';
@@ -38,6 +40,7 @@ export function baueKraefte(c) {
   const gefriert = (g) => { klang.gefriert(); schuss.funkenWurf(_q.set(g.k.x, g.k.y + g.a.h * 0.6, g.k.z), { x: 0, y: 0.5, z: 0 }, 18, EIS, 5); };
 
   // --- Superkraft: zünden und beenden
+  let sprengung = null;
   const startSuper = (H) => {
     const k = spieler.k, sup = HELDEN[H].super;
     superHeld = H; takt = 0;
@@ -49,6 +52,13 @@ export function baueKraefte(c) {
       kurbel.niete.neu();
     }
     if (H === 'schatten') klang.zeitlupe(true);
+    if (H === 'funke' && c.gegenfeuer) c.gegenfeuer();
+    if (H === 'granit') {
+      const fx = -Math.sin(spieler.gier), fz = -Math.cos(spieler.gier), m = { x: k.x + fx * 5, z: k.z + fz * 5 };
+      sprengung = { t: GLUT.sprengung.zaehlen, m, p: [0, 1, 2].map((i) => { const a = i / 3 * Math.PI * 2; return { x: m.x + Math.cos(a) * 3, z: m.z + Math.sin(a) * 3 }; }) };
+      for (const p of sprengung.p) ringe(p.x, p.z, 1.2, [1.0, 0.5, 0.12]);
+    }
+    if (sup.ansage) anzeige.funk({ name: HELDEN[H].name, farbe: HELDEN[H].farbe }, sup.ansage);
   };
   const endeSuper = () => {
     const H = superHeld; superHeld = null;
@@ -80,7 +90,8 @@ export function baueKraefte(c) {
 
     // Superkraft: lädt durch ausgeteilten Schaden
     const sum = S.schadenSumme;
-    if (sum > schadenAlt) superK.laden(sum - schadenAlt);
+    // Bibel: Funke lädt durch Volltreffer, Granit durch geblockten Schaden (beides main.js), Volta durch Treffer aus der Luft
+    if (sum > schadenAlt && H !== 'funke' && H !== 'granit' && (H !== 'volta' || !spieler.k.boden)) superK.laden(sum - schadenAlt);
     schadenAlt = sum;
     if (frei && superK.aktiv <= 0) superK.ladung = Math.min(SUPER.voll, superK.ladung + 8 * dt);   // zum Ausprobieren
     for (const e of superK.schritt(dt)) if (e.typ === 'ende') endeSuper();
@@ -94,18 +105,24 @@ export function baueKraefte(c) {
     let tempoF = 1;
 
     // --- Superkräfte, die jede Runde wirken
-    if (Z.ueberladung) { blaster.takt = 0.052; blaster.magazin = blaster.groesse; blaster.rest = 0; blaster.streuung = Math.min(blaster.streuung, 0.012); }
-    if (Z.bergzorn) held.faktor = 0.4;
-    if (Z.gewitter) {
-      blitzK.energie = BLITZ.max; blitzK.leer = false;
-      if (takt <= 0) {
-        takt = 0.3;
-        const nah = S.gegner.filter((g) => g.leben > 0 && Math.hypot(g.k.x - k.x, g.k.z - k.z) < 45).sort(() => Math.random() - 0.5).slice(0, 2);
-        for (const g of nah) { S.treffe(g, 42, false, false, 1); heldenbild._schlag(g.k.x, g.k.z, 1.2, g.k.y + g.a.h * 0.5); heldenbild.blitzLicht.position.set(g.k.x, 3, g.k.z); heldenbild.blitzLicht.intensity = 90; }
-        if (nah.length) { klang.donner(false); markerListe(nah); spieler.beben = Math.min(1.2, spieler.beben + 0.25); }
-        else heldenbild._schlag(k.x + (Math.random() - 0.5) * 40, k.z + (Math.random() - 0.5) * 40, 0.8);
+    // Granit: Kontrollierte Sprengung – drei Ladungen, 3-2-1, dann hebt es alles aus dem Feld
+    if (Z.bergzorn && sprengung) {
+      const vorher = Math.ceil(sprengung.t); sprengung.t -= dt; const jetzt = Math.ceil(sprengung.t);
+      if (jetzt !== vorher && jetzt > 0) { anzeige.hinweis(['', 'ONE', 'TWO', 'THREE'][jetzt], 0.9); klang.warnung(0); for (const p of sprengung.p) ringe(p.x, p.z, 1.2, [1.0, 0.5, 0.12]); }
+      if (sprengung.t <= 0) {
+        const G2 = GLUT.sprengung, m = sprengung.m;
+        const t = gefecht.wucht(m.x, 0.6, m.z, G2.radius, G2.schaden, G2.stoss, 4);
+        for (const p of sprengung.p) { ringe(p.x, p.z, G2.radius * 0.6, [1.0, 0.45, 0.1]); schuss.funkenWurf(_q.set(p.x, 0.4, p.z), { x: 0, y: 1, z: 0 }, 40, [1.0, 0.55, 0.15], 14); }
+        heldenbild.erdstoss(m.x, m.z, G2.radius, true); klang.explosion(Math.hypot(m.x - k.x, m.z - k.z), 3); spieler.beben = 2.4;
+        markerListe(t); sprengung = null;
       }
     }
+    // Volta: Dunkle Minute – der Block ohne Strom: die Roboter verlieren ihren Takt, ihre Energie geht nicht aus
+    if (Z.gewitter) {
+      blitzK.energie = BLITZ.max; blitzK.leer = false;
+      if (takt <= 0) { takt = 0.4; for (const g of S.gegner) if (g.leben > 0 && !g.boss && g.art !== 'koloss' && Math.hypot(g.k.x - k.x, g.k.z - k.z) < 50) S.betaeube(g, 0.6); }
+    }
+    anzeige.dunkel(!!Z.gewitter);
     if (Z.wirbel) {
       held.faktor = HAKEN.wirbel.ruestung; tempoF *= HAKEN.wirbel.tempoF;
       if (takt <= 0) {
@@ -330,10 +347,10 @@ export function baueKraefte(c) {
 
   // --- Zuschläge für die alten drei Helden (main.js fragt hier nach)
   // Impulsblaster: voller Schaden bis 22 m, dann Abfall bis 55 % bei 50 m
-  const funkeSchaden = () => { const b = Z.ueberladung ? 20 : 14; return (w) => b * (w <= 22 ? 1 : w >= 50 ? 0.55 : 1 - 0.45 * (w - 22) / 28); };
+  const funkeSchaden = () => { const b = c.brenner && c.brenner.glut ? 16 : 14; return (w) => b * (w <= 22 ? 1 : w >= 50 ? 0.55 : 1 - 0.45 * (w - 22) / 28); };
   // Granit im Bergzorn: jeder Schlag schickt eine Druckwelle hinterher
   const granitSchlag = (e) => {
-    if (!Z.bergzorn) return;
+    return;   // Bergzorn gibt es nach der Bibel nicht mehr (Überkraft ist jetzt die Kontrollierte Sprengung)
     const k = spieler.k, fx = -Math.sin(spieler.gier), fz = -Math.cos(spieler.gier), x = k.x + fx * 3.5, z = k.z + fz * 3.5;
     const t = gefecht.wucht(x, k.y + 0.8, z, 6.5, e.nr === 2 ? 70 : 45, 9, 2.5);
     ringe(x, z, 6.5, [1.0, 0.5, 0.12]); klang.erdstoss(false); spieler.beben = Math.min(1.8, spieler.beben + 0.5);
@@ -344,9 +361,9 @@ export function baueKraefte(c) {
   const ab = (uhr, voll) => 1 - Math.min(1, Math.max(0, uhr / voll));
   // je Fähigkeit: { a: 0..1 (1 = bereit), an: läuft gerade, n: Stückzahl }
   const chips = (H) => {
-    if (H === 'funke') return [{ a: held.ausdauer >= 22 ? 1 : held.ausdauer / 22 }, { a: blaster.laedt ? 1 - blaster.rest / blaster.ladezeit : 1 }];
+    if (H === 'funke') { const b = c.brenner; return [{ a: !b || b.kalt ? 0.15 : b.hitze >= FUNKE.flamme.mind ? ab(b.flammUhr, FUNKE.flamme.abklingen) : 0.3 }, { a: held.ausdauer >= 22 ? 1 : held.ausdauer / 22 }, { a: b ? ab(b.druckUhr, FUNKE.druck.abklingen) : 1 }]; }
     if (H === 'granit') return [{ a: held.erschoepft ? 0.2 : 1, an: faeuste.block }, { a: ab(faeuste.ansturmUhr, FAUST.ansturm.abklingen), an: faeuste.ansturm > 0 }, { a: ab(faeuste.erdUhr, FAUST.erdstoss.abklingen) }];
-    if (H === 'volta') return [{ a: blitzK.energie >= BLITZ.sprung.kosten ? ab(blitzK.sprungUhr, BLITZ.sprung.abklingen) : 0.2 }, { a: ab(blitzK.donnerUhr, BLITZ.donner.abklingen) }];
+    if (H === 'volta') return [{ a: blitzK.energie >= BLITZ.sprung.kosten ? ab(blitzK.sprungUhr, BLITZ.sprung.abklingen) : 0.2 }, { a: 1, an: !!(c.leitung && c.leitung.steht) }, { a: ab(blitzK.donnerUhr, BLITZ.donner.abklingen) }];
     if (H === 'haken') return [{ a: ab(haken.greifUhr, HAKEN.greif.abklingen), an: haken.zieht > 0 }, { a: ab(haken.zugUhr, HAKEN.zug.abklingen) }];
     if (H === 'frost') return [{ a: ab(frost.zapfenUhr, FROST.zapfen.abklingen) }, { a: ab(frost.bahnUhr, FROST.bahn.abklingen), an: frost.rutscht > 0 }, { a: ab(frost.wandUhr, FROST.wand.abklingen) }];
     if (H === 'kurbel') return [{ a: ab(kurbel.geschuetzUhr, KURBEL.geschuetz.abklingen), an: !!B.turm }, { a: kurbel.minen > 0 ? 1 : kurbel.minenUhr / KURBEL.mine.nachschub, n: kurbel.minen }];

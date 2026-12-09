@@ -19,7 +19,8 @@ test('Rüstung schluckt 30 %, Kern geht voll durch', () => {
   assert.equal(Math.round(g.ruestung), 200 - 70);
   assert.equal(g.leben, 300);
   S.treffe(g, 100, false, true);
-  assert.equal(Math.round(g.ruestung), 200 - 70 - 100);
+  assert.equal(Math.round(g.ruestung), 0);
+  assert.equal(Math.round(g.leben), 300 - (150 - 130), 'Kern ×1,5 geht ohne Abzug durch die Rüstung ins Leben');
 });
 
 test('Schild fängt zuerst und lädt nach 3 s Ruhe wieder auf', () => {

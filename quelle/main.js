@@ -6,6 +6,8 @@ import { baueMaterial, G, WIND } from './material.js';
 import { baueWelt } from './welt.js';
 import { baueLichtbild } from './lichtbild.js';
 import { nutzeNetz } from './pfad.js';
+import { Brenner, FUNKE } from './funke.js';
+import { Glut, Freileitung, LEITUNG } from './glutleitung.js';
 import { kampagneNachLichthafen } from './lichtkampagne.js';
 import { vorlagen } from './strasse.js';
 import { ladeGlb, flach } from './modelle.js';
@@ -149,7 +151,10 @@ async function start() {
   const lauf = { art: 'menue', pause: false, pauseSeit: 0, tot: 0, wellen: null, punkte: 0, roboter: 0, kampagne: null, marke: null, siegUhr: 0 };
   const spiel = { scene, kamera, bild, himmel, wetter, luft, blaster, schuss, klang, spieler, verkehr, fuhrpark, raum, W, M, T, eingabe, gefecht, anzeige, lauf, zeit, stufe, uhr: 0, modelle: { stadt: mStadt, autos: mAutos, kampf: mKampf } };
   window.__spiel = spiel;
-  const kraefte = baueKraefte({ eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, bild2, schuss, raum, lauf, blaster, faeuste, blitzK, handy });
+  const kraefteC = { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, bild2, schuss, raum, lauf, blaster, faeuste, blitzK, handy };
+  const kraefte = baueKraefte(kraefteC);
+  const brenner = new Brenner(), funkeFeuer = [], glut = new Glut(), GLUT_WURF = 24;
+  const leitung = new Freileitung((W.lichter || []).filter((p) => p.y < 9).map((p) => ({ x: p.x, z: p.z })));
   Object.assign(spiel, { heldenbild, faeuste, blitzK, bild2, kraefte });
 
   // Physik (Jolt) lädt im Hintergrund nach: Wrackteile und lose Dinge auf der Straße. Ohne sie läuft das Spiel wie bisher.
@@ -239,7 +244,7 @@ async function start() {
 
   const beginne = (art, opt = {}) => {
     klang.start();
-    gefecht.raeume(); held.neu(); vollesMagazin(); klang.musik(0); gefecht.bossPlan = null; stelleDinge(); zahlen.leeren(); schlacht.zahlen.length = 0;
+    gefecht.raeume(); held.neu(); brenner.neu(); funkeFeuer.length = 0; glut.neu(); leitung.neu(); vollesMagazin(); klang.musik(0); gefecht.bossPlan = null; stelleDinge(); zahlen.leeren(); schlacht.zahlen.length = 0;
     faeuste.neu(); blitzK.neu(); heldenbild.kettenblitz(null); kraefte.neu();
     Object.assign(lauf, { art, pause: false, tot: 0, marke: null, siegUhr: 0, kampagne: null, wellen: null, punkte: 0, roboter: 0 });
     gefecht.bild.marken.length = 0;
@@ -345,7 +350,7 @@ async function start() {
     else gefecht.raeume();
   };
 
-  waehleHeld(url.get('held') || (HELDEN_WAEHLBAR.includes(merk.hol('held')) ? merk.hol('held') : 'funke'));
+  waehleHeld(HELDEN_WAEHLBAR.includes(url.get('held')) ? url.get('held') : HELDEN_WAEHLBAR.includes(merk.hol('held')) ? merk.hol('held') : 'funke');   // Bibel: nur die fünf Helden
   menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId);
   $('lade').style.display = 'none';
   // Daumen-Stick sichtbar machen
@@ -383,13 +388,21 @@ async function start() {
   const heldenKraefte = (dt, darf, H) => {
     const k = spieler.k, frei = lauf.art === 'frei';
     if (H === 'granit') {
-      const ev = faeuste.schritt(dt, { feuer: darf && eingabe.feuer, block: darf && eingabe.zweit, ansturm: darf && eingabe.war('ausweichen'), kraft: darf && eingabe.war('nachladen'), boden: k.boden, held: frei ? null : held });
+      const ev = faeuste.schritt(dt, { feuer: darf && eingabe.feuer, block: darf && eingabe.zweit, ansturm: darf && eingabe.war('ausweichen'), kraft: darf && (eingabe.war('kraft') || eingabe.war('nachladen')), boden: k.boden, held: frei ? null : held });
       eingabe.einmal.delete('rechts');
       held.block = faeuste.block;
       for (const e of ev) {
         if (e.typ === 'ausholen') { heldenbild.ausholen(e.nr); klang.schwung(e.nr === 2); }
         else if (e.typ === 'schlag') {
           const t = gefecht.nahkampf(spieler.gier, e.reichweite, e.schaden, e.stoss, e.hoch, e.nr === 2 ? 4 : 2.5);
+          if (e.nr === 2 && t.length) {
+            const g = t.map((x) => x.g).find((g) => g.leben > 0 && g.art !== 'koloss' && !g.boss);
+            if (g && glut.packt()) {   // Bibel: weiße Glut – sie packt ihn und wirft ihn, wohin sie zielt
+              kamera.getWorldDirection(_hd); const l = Math.hypot(_hd.x, _hd.z) || 1;
+              g.stoss = { x: _hd.x / l * GLUT_WURF, z: _hd.z / l * GLUT_WURF, t: 0.8 }; g.k.vy = 6; g.geworfen = 0.8; g.mit = null;
+              klang.erdstoss(false); haltBild = 0.09; anzeige.hinweis('Grabbed!', 0.8);
+            }
+          }
           if (e.hoch) { kamera.getWorldDirection(_hd); heldenbild.ring(k.x + _hd.x * 3, k.z + _hd.z * 3, 3.2, [1, 0.5, 0.12], 0.35, 0.18); }
           if (t.length) { klang.faust(t.some((x) => x.kern)); spieler.beben = Math.min(1.4, spieler.beben + (e.nr === 2 ? 0.55 : 0.22)); meldeTreffer(t); }
           kraefte.granitSchlag(e);
@@ -410,8 +423,22 @@ async function start() {
       spieler.fovPlus = faeuste.ansturm > 0 ? 10 : 0;
     } else if (H === 'volta') {
       const inLuft = !k.boden;
-      const sprung = eingabe.war('ausweichen') | eingabe.war('rechts');
-      const ev = blitzK.schritt(dt, { feuer: darf && eingabe.feuer, hoch: darf && eingabe.hoch(), inLuft, sprung: darf && sprung, kraft: darf && eingabe.war('nachladen'), boden: k.boden });
+      const sprung = eingabe.war('rechts');
+      if (darf && eingabe.war('ausweichen')) {
+        kamera.getWorldDirection(_hd);
+        const r = leitung.taste(k.x, k.z, _hd.x, _hd.z);
+        if (r.typ === 'gewaehlt') { heldenbild.ring(r.p.x, r.p.z, 1.4, [0.6, 0.85, 1], 0.5, 0.2); klang.blitzTakt(); anzeige.hinweis('Lamp marked – aim at a second one (C)', 1.6); }
+        else if (r.typ === 'gespannt') { klang.blitzsprung(); anzeige.hinweis('Live wire up', 1.2); }
+        else if (r.typ === 'gleiten') {
+          const von = kamera.position.clone(), l = Math.hypot(r.nach.x - k.x, r.nach.z - k.z) || 1;
+          spieler.setzeOrt(r.nach.x - (r.nach.x - k.x) / l * 1.5, r.nach.z - (r.nach.z - k.z) / l * 1.5);
+          heldenbild.sprung(von, kamera.position.clone()); klang.blitzsprung(); held.schutz = Math.max(held.schutz, 0.3);
+        } else klang.leer();
+      }
+      blitzK.ladeF = leitung.ladung(k.x, k.z);
+      for (const g of leitung.schritt(dt, schlacht.gegner)) { schlacht.treffe(g, LEITUNG.schaden, false, false, 1); schlacht.betaeube(g, LEITUNG.betaeube); klang.blitzTakt(); }
+      if (leitung.steht) heldenbild.kettenblitz([new THREE.Vector3(leitung.a.x, LEITUNG.hoehe, leitung.a.z), new THREE.Vector3(leitung.b.x, LEITUNG.hoehe, leitung.b.z)]);
+      const ev = blitzK.schritt(dt, { feuer: darf && eingabe.feuer, hoch: darf && eingabe.hoch(), inLuft, sprung: darf && sprung, kraft: darf && (eingabe.war('kraft') || eingabe.war('nachladen')), boden: k.boden });
       spieler.schwebt = blitzK.schwebt; spieler.gleitet = darf && inLuft && eingabe.hoch() && !blitzK.schwebt;
       for (const e of ev) {
         if (e.typ === 'blitz') {
@@ -456,6 +483,54 @@ async function start() {
   // Hauptschleife
   let zuletzt = performance.now(), fpsZeit = 0, fpsBilder = 0, langsam = 0, zeitlupe = 0;
   const LICHT = { tag: 1, abend: 0.62, nacht: 0.34 };
+  // --- Funke (Bibel): Hitze, Flammenstoß, Druckstoß, Gegenfeuer
+  const FEUER = [1.0, 0.5, 0.12];
+  const funkeKraefte = (dt, darf) => {
+    const k = spieler.k;
+    for (const e of brenner.schritt(dt)) {
+      if (e.typ === 'voll') { anzeige.hinweis('Full heat – vent it: right click or E', 2.6); klang.warnung(0); }
+      else if (e.typ === 'aus') { anzeige.hinweis('Burner cooled off – no fire for a moment', 2.4); klang.leer(); }
+    }
+    const zweit = eingabe.war('rechts'), kraft = eingabe.war('kraft') || (eingabe.touch && eingabe.war('nachladen'));
+    if (darf && zweit) {
+      const f = brenner.flammenstoss();
+      if (!f) klang.leer();
+      else {
+        kamera.getWorldDirection(_d);
+        const t = gefecht.kegel(kamera.position, _d, f.reichweite, f.kegel, f.schaden, 2);
+        for (const g of t) gefecht.schlacht.zuende(g, f.brand);
+        for (let i = 1; i <= 6; i++) schuss.funkenWurf(_o.copy(kamera.position).addScaledVector(_d, i * 1.1), _d, 6, FEUER, 6 + i);
+        klang.explosion(4, 0.5); spieler.beben = Math.min(1.2, spieler.beben + 0.25);
+      }
+    }
+    if (darf && kraft) {
+      const p = brenner.druckstoss();
+      if (!p) klang.leer();
+      else {
+        kamera.getWorldDirection(_d);
+        const t = gefecht.kegel(kamera.position, _d, p.reichweite, p.kegel, p.schaden, p.stoss);
+        for (const g of t) gefecht.schlacht.betaeube(g, p.betaeube);
+        // der Stoß schiebt auch Funke: nach unten gezielt hoch aufs Vordach, nach hinten gezielt nach vorn
+        k.vy = Math.max(k.vy, -_d.y * p.selbst + (k.boden ? 2.5 : 0)); k.boden = false;
+        spieler.vx -= _d.x * p.selbst * 0.8; spieler.vz -= _d.z * p.selbst * 0.8;
+        for (let i = 1; i <= 5; i++) schuss.funkenWurf(_o.copy(kamera.position).addScaledVector(_d, i * 1.4), _d, 8, FEUER, 12);
+        klang.ansturm(); spieler.beben = Math.min(1.6, spieler.beben + 0.6); if (t.length) haltBild = 0.05;
+      }
+    }
+    // Feuer am Boden (Gegenfeuer, Feuerspur): Funken entlang der Wand
+    for (let i = funkeFeuer.length - 1; i >= 0; i--) {
+      const w = funkeFeuer[i]; w.t -= dt; if (w.t <= 0) { funkeFeuer.splice(i, 1); continue; }
+      const n = Math.max(2, Math.round(w.b / 2));
+      for (let j = 0; j < n; j++) { const s = (j / (n - 1) - 0.5) * w.b; if (Math.random() < 0.5) schuss.funkenWurf(_o.set(w.x - w.nz * s, 0.3, w.z + w.nx * s), { x: 0, y: 1, z: 0 }, 2, FEUER, 4); }
+    }
+  };
+  spiel.gegenfeuer = () => {   // Überkraft: Feuerwand 6 m vor Funke quer über die Straße
+    const g = spieler.gier, fx = -Math.sin(g), fz = -Math.cos(g), x = spieler.k.x + fx * 6, z = spieler.k.z + fz * 6, b = FUNKE.gegenfeuer.breite, t = FUNKE.gegenfeuer.dauer;
+    gefecht.schlacht.feuerwand(x, z, fx, fz, b, t); funkeFeuer.push({ x, z, nx: fx, nz: fz, b, t });
+    brenner.hitze = 0; brenner.vollUhr = 0;
+  };
+  spiel.brenner = brenner; kraefteC.brenner = brenner; kraefteC.gegenfeuer = spiel.gegenfeuer; kraefteC.leitung = leitung;
+
   let haltBild = 0, roboTon = 0, roboSchlag = 0;
   const runde = (jetzt) => {
     requestAnimationFrame(runde);
@@ -501,8 +576,10 @@ async function start() {
     } else {
       // Ausweichen und Ausdauer (im freien Erkunden ohne Grenze)
       if (spiel.heldId === 'funke') {
-        const w = eingabe.war('ausweichen'), r = eingabe.war('rechts');
-        if ((w || r) && !spieler.flug && !spieler.gesperrt && spieler.k.boden && spieler.dash <= 0 && (lauf.art === 'frei' || held.ausweichen())) { spieler.ausweichen(); klang.ausweichen(); }
+        if (eingabe.war('ausweichen') && !spieler.flug && !spieler.gesperrt && spieler.k.boden && spieler.dash <= 0 && (lauf.art === 'frei' || held.ausweichen())) {
+          spieler.ausweichen(); klang.ausweichen(); held.schutz = Math.max(held.schutz, 0.25);   // Bibel: unverwundbar während der Rolle
+          if (brenner.hitze >= FUNKE.voll) { const g = spieler.gier; gefecht.schlacht.feuerwand(spieler.k.x, spieler.k.z, Math.cos(g), -Math.sin(g), 4, 4); funkeFeuer.push({ x: spieler.k.x, z: spieler.k.z, nx: Math.cos(g), nz: -Math.sin(g), b: 4, t: 4 }); }   // Feuerspur
+        }
       }
       spieler.darfRennen = lauf.art === 'frei' || !held.erschoepft;
       spieler.schritt(dt, gefecht.extraSpieler);
@@ -523,14 +600,20 @@ async function start() {
       _d.addScaledVector(_r, Math.cos(w) * a).addScaledVector(_u, Math.sin(w) * a).normalize();
       const z = gefecht.feuer(_o.copy(kamera.position), _d, kraefte.funkeSchaden());
       schuss.feuer(schuss.muendungsOrt(kamera, _m), z.punkt, z.normale, z.kasten);
-      if (z.robot) { anzeige.treffer(z.robot.kopf || z.robot.kern, z.tot); klang.marker(z.tot, z.robot.kopf || z.robot.kern); }
+      if (z.robot) {
+        const voll = z.robot.kopf || z.robot.kern;
+        anzeige.treffer(voll, z.tot); klang.marker(z.tot, voll);
+        brenner.treffer(voll);
+        if (voll) kraefte.superK.ladung = Math.min(100, kraefte.superK.ladung + FUNKE.superJeVolltreffer);   // Bibel: Gegenfeuer lädt durch Volltreffer
+        if (brenner.glut && !z.tot) gefecht.schlacht.zuende(z.robot.g, 2);                                       // Glutbolzen
+      }
       else if (z.schiff) { anzeige.treffer(false, z.tot); klang.marker(z.tot); }
       else if (z.ding) { anzeige.treffer(false, false); klang.marker(false); }
       spieler.rueckstoss += 0.011;
       spieler.gier += (Math.random() - 0.5) * 0.004;
       klang.schuss();
     }
-    if (!imMenue) { kraefte.schritt(dt, darf, H); if (H === 'granit' || H === 'volta') heldenKraefte(dt, darf, H); }
+    if (!imMenue) { kraefte.schritt(dt, darf, H); if (H === 'granit' || H === 'volta') heldenKraefte(dt, darf, H); if (istFunke) funkeKraefte(dt, darf); }
 
     if (!imMenue) {
       // Gefecht: Roboter, Geschosse, Aufsammler
@@ -545,7 +628,7 @@ async function start() {
           if (lauf.wellen) lauf.punkte += 2000;
         }
         else if (e.typ === 'treffer') { if (e.art === 'schlag' || e.art === 'stampf') haltBild = 0.08; anzeige.schaden(winkelZu(spieler, e.x, e.z), e.schaden / 25); bild.wirkung.treffer = Math.min(1.4, bild.wirkung.treffer + 0.35 + e.schaden / 40); spieler.beben = Math.min(1.6, spieler.beben + 0.5); }
-        else if (e.typ === 'geblockt') { heldenbild.schildTreffer(); spieler.beben = Math.min(1.2, spieler.beben + 0.25); anzeige.schaden(winkelZu(spieler, e.x, e.z), 0.15); }
+        else if (e.typ === 'geblockt') { glut.geblockt(e.schaden); kraefte.superK.ladung = Math.min(100, kraefte.superK.ladung + e.schaden * 0.9); heldenbild.schildTreffer(); spieler.beben = Math.min(1.2, spieler.beben + 0.25); anzeige.schaden(winkelZu(spieler, e.x, e.z), 0.15); }
         else if (e.typ === 'beben') spieler.beben = Math.min(2.2, spieler.beben + e.stark);
         else if (e.typ === 'tot') { lauf.roboter++; if (lauf.wellen) { const pk = punkteFuer(e.g.art, lauf.wellen.welle, e.kopf); lauf.punkte += pk; anzeige.hinweis(`+${pk}${e.kopf ? '  Headshot' : ''}`, 0.9); } }
         else if (e.typ === 'schiffAbgeschossen') { if (lauf.wellen) lauf.punkte += 400; anzeige.hinweis('Landing ship down  +400', 1.6); }
@@ -610,6 +693,11 @@ async function start() {
       else anzeige.weg(null);
       anzeige.leben(held);
       anzeige.gegnerBalken(schlacht.gegner, kamera, _bv);
+      if (istFunke && bildNr % 4 === 0) {
+        let n = 0; for (const g of schlacht.gegner) if (g.leben > 0 && Math.hypot(g.k.x - k.x, g.k.z - k.z) < 45) n++;
+        anzeige.funke(true, brenner.hitze / FUNKE.voll, brenner.kalt ? 'kalt' : brenner.hitze >= FUNKE.voll ? 'voll' : brenner.glut ? 'glut' : '', n, 0);
+      } else if (H === 'granit' && bildNr % 4 === 0) anzeige.funke(true, glut.wert / 100, glut.weiss ? 'weiss' : 'granit', null, null);
+      else if (H !== 'funke' && H !== 'granit') anzeige.funke(false);
       // Geräusch je Robotertyp: der nächste jeder Art meldet sich im Takt (Läufer im Gleichschritt alle 0,5 s)
       if ((roboTon -= dt) <= 0) {
         roboTon = 0.5; roboSchlag++;
