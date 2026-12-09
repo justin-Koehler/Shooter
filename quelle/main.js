@@ -303,8 +303,8 @@ async function start() {
     gesammelt: (id) => gefecht.dinge.gesammelt(id),
     funk: (wer, text, art) => {
       anzeige.funk(SPRECHER[wer] || { name: wer }, text); klang.funk(); stimme.sag(wer, text, art);
-      // the Architect is on every screen: broadcast window, the song too slow and too big, the lights flicker
-      if (wer === 'architekt') { const d = stimme.dauer(wer, text) || Math.max(2.4, 1.2 + text.length * 0.06); sendung.zeige(d + 0.8); musik.brask(d); }
+      // the Architect is on the plaza screens (not in the HUD), the song too slow and too big, the lights flicker
+      if (wer === 'architekt') { const d = stimme.dauer(wer, text) || Math.max(2.4, 1.2 + text.length * 0.06); sendung.zeige(d + 0.8, text); musik.brask(d); }
     },
     sprechzeit: (wer, text) => stimme.dauer(wer, text),
     bisPause: () => musik.bisPause(),
@@ -487,7 +487,7 @@ async function start() {
 
   const leiseKraefte = () => { klang.blitzSummen(false); klang.schweben(false); heldenbild.kettenblitz(null); kraefte.leise(); };
   const zumMenue = () => {
-    klang.musik(0); musik.schnitt(); stimme.still(); sendung.aus(); leiseKraefte();
+    klang.musik(0); musik.schnitt(); stimme.still(); sendung.aus(); if (W.sendung) W.sendung(null, false); leiseKraefte();
     if (gefecht.fern) gefecht.gastEnde();
     Object.assign(lauf, { art: 'menue', pause: false, tot: 0, kampagne: null, wellen: null, marke: null });
     kraefte.neu(); gefecht.raeume(); ereignisse.leeren(); gefecht.bild.marken.length = 0; leit.aus(); leit.schritt(0, spieler.k, false); platzAn(false);
@@ -588,7 +588,7 @@ async function start() {
   const kreuz = $('kreuz'), munition = $('munition'), ladeAnzeige = $('ladebalken');
   const _o = new THREE.Vector3(), _d = new THREE.Vector3(), _m = new THREE.Vector3(), _r = new THREE.Vector3(), _u = new THREE.Vector3();
   let munAlt = -1, bildNr = 0;
-  spiel.musik = musik; spiel.stimme = stimme; spiel.kraefte = kraefte;
+  spiel.sendung = sendung; spiel.musik = musik; spiel.stimme = stimme; spiel.kraefte = kraefte;
   spiel.beginne = beginne; spiel.waehleHeld = waehleHeld; spiel.ereignisse = ereignisse; spiel.zumMenue = zumMenue; spiel.pause = pause; spiel.menue = menue;
   if (url.get('auto')) {
     beginne(url.get('modus') || 'frei', { mission: parseInt(url.get('mission') || '0', 10) || 0, welle: parseInt(url.get('welle') || '0', 10) || 0 });
@@ -1270,6 +1270,7 @@ async function start() {
       const jetzt = performance.now() / 1000;
       partnerbild.zeige(!imMenue && jetzt - koop.zuletzt < 1.5 ? partnerSpur.bei(jetzt) : null, dt);
     } else partnerbild.zeige(null, dt);
+    { const lief = sendung.an, neu = sendung.schritt(dt); if (W.sendung && (neu || lief)) W.sendung(sendung.c, sendung.an); }
     if (sendung.an) {
       const r = himmel.renderer; if (belBasis === null) belBasis = r.toneMappingExposure;
       r.toneMappingExposure = belBasis * (Math.random() < 0.06 ? 0.5 : 0.86 + 0.1 * Math.sin(performance.now() / 90));

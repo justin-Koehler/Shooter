@@ -19,14 +19,14 @@ export const ZEITEN = {
   },
   nacht: {
     name: 'Nacht', el: 46, az: 140, sonne: '#8ea6ff', sonneStark: 0.55, hemi: ['#56659e', '#3a3038', 1.3], umgebung: 1.0,
-    dunst: ['#171a2e', 0.0017], belichtung: 1.05, zenit: '#04060e', horizont: '#2c2748', wolken: [0.42, '#2a2c44', '#0c0d18'], sterne: 1, scheibe: 3,
+    dunst: ['#171a2e', 0.0017], belichtung: 1.05, zenit: '#050916', horizont: '#1d2646', wolken: [0.44, '#5a6690', '#0b0d1a'], sterne: 1, scheibe: 3, mond: 1, glut: '#3a2416',
     fenster: 1.25, anteil: 0.5, nass: 0.85, lampe: [3.2, 2.5, 1.5], fleck: 0.55, schild: 1.1, werbung: 1.1, schirm: 1.1, innen: 0.7, leucht: 1.25, glimm: 2.8, vorn: 3.2, hinten: 2.4, ampel: 3,
     regen: [0.5, 0.58, 0.8, 0.17], staub: [0.6, 0.65, 0.9, 0.35], spiegel: 1.0, neon: 3.0, strahlen: 0,
   },
   // Festival night (mission 1, before the invasion): the Lights Festival – nearly every window lit, signs and screens bright.
   fest: {
     name: 'Festival Night', el: 46, az: 140, sonne: '#8ea6ff', sonneStark: 0.55, hemi: ['#5a68a4', '#3e3238', 1.35], umgebung: 1.0,
-    dunst: ['#1c1a30', 0.0017], belichtung: 1.05, zenit: '#05070f', horizont: '#3a2c4c', wolken: [0.42, '#2e2c46', '#0c0d18'], sterne: 0.8, scheibe: 3,
+    dunst: ['#1c1a30', 0.0017], belichtung: 1.05, zenit: '#060a18', horizont: '#2a2848', wolken: [0.42, '#5e6690', '#0c0d1a'], sterne: 0.85, scheibe: 3, mond: 1, glut: '#55301c',
     fenster: 1.6, anteil: 0.85, nass: 0.85, lampe: [3.6, 2.8, 1.7], fleck: 0.65, schild: 1.5, werbung: 1.5, schirm: 1.3, innen: 0.9, leucht: 1.5, glimm: 3.2, vorn: 3.2, hinten: 2.4, ampel: 3,
     regen: [0.5, 0.58, 0.8, 0.17], staub: [0.6, 0.65, 0.9, 0.35], spiegel: 1.0, neon: 3.6, strahlen: 0,
   },
@@ -34,7 +34,7 @@ export const ZEITEN = {
   // car lights, muzzle flashes and the orange cores of the robots.
   stromlos: {
     name: 'Stromausfall', el: 38, az: 150, sonne: '#8197e6', sonneStark: 0.75, hemi: ['#3a4880', '#1c1822', 0.95], umgebung: 0.75,
-    dunst: ['#0b0e1c', 0.0021], belichtung: 1.1, zenit: '#03050c', horizont: '#1a1d36', wolken: [0.45, '#262a44', '#0a0b16'], sterne: 1, scheibe: 3,
+    dunst: ['#0b0e1c', 0.0021], belichtung: 1.1, zenit: '#03060f', horizont: '#141a34', wolken: [0.45, '#505c88', '#080a14'], sterne: 1.25, scheibe: 3, mond: 1,
     fenster: 0, anteil: 0, nass: 0.85, lampe: [0, 0, 0], fleck: 0, schild: 0, werbung: 0, schirm: 0, innen: 0, leucht: 0, glimm: 0.6, vorn: 3.2, hinten: 2.4, ampel: 0,
     regen: [0.4, 0.46, 0.66, 0.15], staub: [0.45, 0.5, 0.7, 0.3], spiegel: 0.9, neon: 0, strahlen: 0,
   },
@@ -42,7 +42,7 @@ export const ZEITEN = {
   // Mündungsblitze, Geschosse und die orangen Kerne der Roboter (die leuchten aus sich selbst).
   dunkel: {
     name: 'Dunkle Minute', el: 46, az: 140, sonne: '#2a3048', sonneStark: 0.04, hemi: ['#1a2036', '#0c0a10', 0.14], umgebung: 0.15,
-    dunst: ['#030408', 0.006], belichtung: 1.0, zenit: '#010103', horizont: '#05050a', wolken: [0.5, '#08090f', '#030306'], sterne: 0.25, scheibe: 0,
+    dunst: ['#030408', 0.006], belichtung: 1.0, zenit: '#010103', horizont: '#05050a', wolken: [0.5, '#08090f', '#030306'], sterne: 0.25, scheibe: 0, mond: 1,
     fenster: 0, anteil: 0, nass: 0.85, lampe: [0, 0, 0], fleck: 0, schild: 0, werbung: 0, schirm: 0, innen: 0, leucht: 0, glimm: 0, vorn: 0, hinten: 0, ampel: 0,
     regen: [0.2, 0.22, 0.3, 0.1], staub: [0.2, 0.2, 0.25, 0.1], spiegel: 0.4, neon: 0, strahlen: 0,
   },
@@ -57,34 +57,110 @@ void main() {
   gl_Position.z = gl_Position.w;
 }`;
 const FRAG = `
-uniform vec3 uZenit, uHorizont, uSonne, uSonneDir, uWolke, uWolkeDunkel;
-uniform float uSterne, uWolken, uZeit, uScheibe;
+uniform vec3 uZenit, uHorizont, uSonne, uSonneDir, uWolke, uWolkeDunkel, uGlut;
+uniform float uSterne, uWolken, uZeit, uScheibe, uMond;
 varying vec3 vDir;
 float h2( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * .1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
 float h3( vec3 p ) { p = fract( p * .1031 ); p += dot( p, p.zyx + 31.32 ); return fract( ( p.x + p.y ) * p.z ); }
 float rausch( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
   return mix( mix( h2( i ), h2( i + vec2( 1, 0 ) ), f.x ), mix( h2( i + vec2( 0, 1 ) ), h2( i + vec2( 1, 1 ) ), f.x ), f.y ); }
 float fbm( vec2 p ) { float a = 0.5, s = 0.0; for ( int i = 0; i < 5; i ++ ) { s += a * rausch( p ); p = p * 2.03 + 17.3; a *= 0.5; } return s; }
+float rausch3( vec3 p ) { vec3 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
+  return mix( mix( mix( h3( i ), h3( i + vec3( 1, 0, 0 ) ), f.x ), mix( h3( i + vec3( 0, 1, 0 ) ), h3( i + vec3( 1, 1, 0 ) ), f.x ), f.y ),
+              mix( mix( h3( i + vec3( 0, 0, 1 ) ), h3( i + vec3( 1, 0, 1 ) ), f.x ), mix( h3( i + vec3( 0, 1, 1 ) ), h3( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }
+float fbm3( vec3 p ) { float a = 0.5, s = 0.0; for ( int i = 0; i < 4; i ++ ) { s += a * rausch3( p ); p = p * 2.07 + 11.7; a *= 0.5; } return s; }
+// one layer of stars: a cell grid cut by the sky sphere; each star has its own place, size, colour and twinkle
+vec3 sterne( vec3 d, float skala, float schwelle, float gross ) {
+  vec3 q = d * skala, z = floor( q );
+  float r = h3( z );
+  if ( r < schwelle ) return vec3( 0.0 );
+  vec3 ort = 0.5 + ( vec3( h3( z + 1.7 ), h3( z + 5.1 ), h3( z + 9.3 ) ) - 0.5 ) * 0.5;
+  float e = length( fract( q ) - ort );
+  float hell = pow( h3( z + 3.0 ), 4.0 );                      // most are faint, a few are bright
+  float funkel = 0.72 + 0.28 * sin( uZeit * ( 1.5 + 5.0 * h3( z + 7.0 ) ) + r * 90.0 );
+  float kern = smoothstep( gross * ( 0.6 + 0.8 * hell ), 0.0, e );
+  float t = h3( z + 11.0 );
+  vec3 farbe = t < 0.5 ? mix( vec3( 1.0, 0.72, 0.5 ), vec3( 1.0, 0.96, 0.9 ), t * 2.0 ) : mix( vec3( 1.0, 0.96, 0.9 ), vec3( 0.68, 0.8, 1.0 ), t * 2.0 - 1.0 );
+  return farbe * kern * kern * ( 0.22 + hell * 2.6 ) * funkel;
+}
 void main() {
   vec3 d = normalize( vDir );
   float h = d.y;
   vec3 col = mix( uHorizont, uZenit, pow( clamp( h, 0.0, 1.0 ), 0.42 ) );
   col = mix( col, uHorizont * 0.55, smoothstep( 0.0, -0.25, h ) );
+  col += uGlut * exp( -max( h, 0.0 ) * 7.0 ) * 0.55;            // the city's glow low in the sky
   float sd = max( dot( d, uSonneDir ), 0.0 );
-  col += uSonne * ( pow( sd, 1400.0 ) * uScheibe + pow( sd, 48.0 ) * 0.22 + pow( sd, 5.0 ) * 0.14 );
-  float wolke = 0.0;
+
+  // --- clouds: a low layer with body (lit from the light's side, dark in the thick middle) and thin high streaks
+  float wolke = 0.0, schleier = 0.0; vec3 wc = vec3( 0.0 );
   if ( h > 0.0 ) {
     vec2 uv = d.xz / ( h + 0.14 ) * 0.7 + uZeit * 0.006;
-    float n = fbm( uv );
-    wolke = smoothstep( 1.0 - uWolken, 1.0 - uWolken + 0.32, n ) * smoothstep( 0.0, 0.16, h );
-    vec3 wc = mix( uWolke, uWolkeDunkel, smoothstep( 0.45, 0.95, n ) ) + uSonne * pow( sd, 7.0 ) * 0.45;
-    col = mix( col, wc, wolke * 0.92 );
+    float n = fbm( uv ), fein = fbm( uv * 3.3 - uZeit * 0.004 );
+    float dichte = n + ( fein - 0.5 ) * 0.24;
+    wolke = smoothstep( 1.0 - uWolken, 1.0 - uWolken + 0.32, dichte ) * smoothstep( 0.0, 0.16, h );
+    vec2 zl = uSonneDir.xz / ( max( uSonneDir.y, 0.0 ) + 0.14 ) * 0.7 - d.xz / ( h + 0.14 ) * 0.7;
+    float n2 = fbm( uv + normalize( zl + 1e-4 ) * 0.11 );
+    float hell = clamp( 0.5 + ( n - n2 ) * 4.5, 0.0, 1.0 );      // less cloud towards the light → this side is lit
+    wc = mix( uWolke, uWolkeDunkel, smoothstep( 0.45, 0.95, dichte ) ) * ( 0.62 + 0.76 * hell );
+    float rand = wolke * ( 1.0 - wolke ) * 4.0;                  // thin edges let the light through: silver lining
+    wc += uSonne * ( pow( sd, 7.0 ) * 0.45 + pow( sd, 40.0 ) * rand * 1.4 );
+    wc += uGlut * exp( -h * 4.0 ) * 1.1;                         // lit from below by the city
+    schleier = smoothstep( 0.5, 0.9, fbm( vec2( uv.x * 0.32, uv.y * 1.3 ) * 0.8 + 31.0 + uZeit * 0.002 ) ) * 0.3 * smoothstep( 0.05, 0.4, h );
   }
-  if ( uSterne > 0.0 && h > 0.0 ) {
-    vec3 q = d * 260.0; vec3 z = floor( q );
-    float s = step( 0.9975, h3( z ) ) * smoothstep( 0.5, 0.1, length( fract( q ) - 0.5 ) );
-    col += vec3( 0.9, 0.95, 1.0 ) * s * uSterne * ( 1.0 - wolke ) * ( 0.5 + 0.5 * h3( z + 3.0 ) ) * 1.6;
+
+  // --- stars, the Milky Way, a shooting star now and then
+  float frei = ( 1.0 - wolke ) * ( 1.0 - schleier * 1.6 );
+  if ( uSterne > 0.0 && h > -0.02 ) {
+    vec3 achse = normalize( vec3( 0.42, 0.5, -0.76 ) );
+    float b = dot( d, achse ), band = exp( -b * b * 26.0 );
+    vec3 st = sterne( d, 150.0, 0.985, 0.34 ) * 2.2 + sterne( d, 330.0, 0.975, 0.4 ) + sterne( d.zxy, 620.0, 0.972 - band * 0.05, 0.45 ) * 0.55;
+    float mw = band * ( 0.25 + 1.1 * fbm3( d * 5.0 + 3.0 ) );
+    float staub = smoothstep( 0.42, 0.7, fbm3( d * 9.0 + 40.0 ) ) * exp( -b * b * 90.0 );
+    mw *= 1.0 - 0.75 * staub;
+    vec3 milch = mix( vec3( 0.4, 0.5, 0.82 ), vec3( 0.8, 0.72, 0.7 ), smoothstep( 0.5, 0.95, dot( d, normalize( vec3( -0.6, 0.45, -0.3 ) ) ) ) ) * mw * 0.085;
+    float dunst = smoothstep( -0.02, 0.22, h );                   // stars fade into the haze at the horizon
+    float tt = uZeit / 11.0, k = floor( tt ), ph = fract( tt );
+    if ( ph < 0.07 && h3( vec3( k, 1.0, 2.0 ) ) > 0.45 ) {
+      vec3 a = normalize( vec3( h3( vec3( k, 3.0, 1.0 ) ) - 0.5, 0.35 + 0.5 * h3( vec3( k, 5.0, 2.0 ) ), h3( vec3( k, 7.0, 4.0 ) ) - 0.5 ) );
+      vec3 v = normalize( cross( a, vec3( 0.3, 1.0, 0.2 ) ) );
+      float lang = dot( d - a, v ), quer = length( d - a - v * lang ), kopf = ph / 0.07 * 0.3;
+      st += vec3( 1.0, 0.95, 0.85 ) * smoothstep( 0.0022, 0.0, quer ) * smoothstep( kopf - 0.1, kopf, lang ) * step( lang, kopf ) * 2.5 * sin( ph / 0.07 * 3.14 );
+    }
+    col += ( st * 1.5 + milch ) * uSterne * frei * dunst;
   }
+
+  // --- sun or moon
+  if ( uMond > 0.5 ) {
+    float R = 0.05;
+    vec3 mx = normalize( cross( vec3( 0.0, 1.0, 0.0 ), uSonneDir ) ), my = cross( uSonneDir, mx );
+    vec2 p = vec2( dot( d, mx ), dot( d, my ) ) / R;
+    float r2 = dot( p, p );
+    col += uSonne * ( pow( sd, 900.0 ) * 0.5 + pow( sd, 90.0 ) * 0.16 + pow( sd, 7.0 ) * 0.1 ) * uScheibe / 3.0;   // glow around it
+    if ( r2 < 1.0 && sd > 0.0 ) {
+      vec3 nrm = vec3( p, sqrt( 1.0 - r2 ) );
+      vec3 L = normalize( vec3( -0.62, 0.3, 0.72 ) );             // waxing gibbous
+      float nl = dot( nrm, L );
+      float tag = smoothstep( -0.03, 0.14, nl ) * ( 0.8 + 0.2 * nl );
+      float meer = smoothstep( 0.44, 0.6, fbm3( nrm * 2.3 + 7.0 ) );                 // the dark seas
+      float alb = mix( 1.0, 0.5, meer ) * ( 0.86 + 0.28 * fbm3( nrm * 11.0 ) );
+      vec2 g = p * 5.5 + 3.0, c = floor( g ), f = fract( g ) - 0.5 - ( vec2( h2( c ), h2( c + 7.0 ) ) - 0.5 ) * 0.5;
+      float kr = length( f ) / ( 0.1 + 0.28 * h2( c + 3.0 ) );                       // craters: dark floor, rim lit on the sun side
+      alb *= 1.0 - 0.22 * smoothstep( 1.0, 0.7, kr );
+      alb += smoothstep( 0.72, 0.95, kr ) * smoothstep( 1.15, 0.95, kr ) * dot( normalize( f + 1e-4 ), L.xy ) * 0.3;
+      alb += smoothstep( 0.9, 0.2, kr ) * step( 0.9, h2( c + 11.0 ) ) * 0.25;        // a few young bright ones
+      vec3 mond = vec3( 1.0, 0.96, 0.88 ) * alb * tag * 0.92 + vec3( 0.035, 0.05, 0.08 ) * ( 1.0 - tag );   // earthshine on the dark side
+      float kante = smoothstep( 1.0, 0.94, r2 );
+      col = mix( col, mond * min( uScheibe / 3.0, 1.0 ), kante );
+    }
+    float duenn = wolke * ( 1.0 - wolke );
+    float ring = exp( -pow( ( acos( min( sd, 1.0 ) ) - 0.085 ) / 0.02, 2.0 ) );      // corona through thin cloud
+    wc += vec3( 0.9, 0.75, 0.55 ) * ring * 0.35 * uScheibe / 3.0 + uSonne * pow( sd, 300.0 ) * duenn * 3.0;
+    col = mix( col, col * 0.8 + uSonne * 0.1 * ( 0.4 + pow( sd, 5.0 ) ), schleier );
+  } else {
+    col += uSonne * ( pow( sd, 1400.0 ) * uScheibe + pow( sd, 48.0 ) * 0.22 + pow( sd, 5.0 ) * 0.14 );
+    col = mix( col, mix( uWolke, col, 0.5 ), schleier );
+  }
+  col = mix( col, wc, wolke * 0.92 );
   gl_FragColor = vec4( col, 1.0 );
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -95,7 +171,7 @@ export class Himmel {
     this.scene = scene; this.renderer = renderer; this.M = M; this.G = G;
     this.u = {
       uZenit: { value: new THREE.Color() }, uHorizont: { value: new THREE.Color() }, uSonne: { value: new THREE.Color() }, uSonneDir: { value: new THREE.Vector3(0, 1, 0) },
-      uWolke: { value: new THREE.Color() }, uWolkeDunkel: { value: new THREE.Color() }, uSterne: { value: 0 }, uWolken: { value: 0.5 }, uZeit: { value: 0 }, uScheibe: { value: 8 },
+      uWolke: { value: new THREE.Color() }, uWolkeDunkel: { value: new THREE.Color() }, uGlut: { value: new THREE.Color() }, uMond: { value: 0 }, uSterne: { value: 0 }, uWolken: { value: 0.5 }, uZeit: { value: 0 }, uScheibe: { value: 8 },
     };
     this.mat = new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: VERT, fragmentShader: FRAG, side: THREE.BackSide, depthWrite: false, fog: false });
     this.kuppel = new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), this.mat);
@@ -137,6 +213,7 @@ export class Himmel {
     this.dir.copy(richtung(z.el, z.az));
     u.uZenit.value.set(z.zenit); u.uHorizont.value.set(z.horizont); u.uSonne.value.set(z.sonne); u.uSonneDir.value.copy(this.dir);
     u.uWolken.value = z.wolken[0]; u.uWolke.value.set(z.wolken[1]); u.uWolkeDunkel.value.set(z.wolken[2]); u.uSterne.value = z.sterne; u.uScheibe.value = z.scheibe;
+    u.uMond.value = z.mond ? 1 : 0; u.uGlut.value.set(z.glut || '#000000');
     this.sonne.color.set(z.sonne); this.sonne.intensity = z.sonneStark;
     this.hemi.color.set(z.hemi[0]); this.hemi.groundColor.set(z.hemi[1]); this.hemi.intensity = z.hemi[2];
     this.renderer.toneMappingExposure = z.belichtung;

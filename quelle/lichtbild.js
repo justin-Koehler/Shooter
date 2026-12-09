@@ -187,6 +187,25 @@ export function baueLichtbild(scene, M, { schatten = false } = {}) {
     else if (art === 'weiss') { schirmMat.emissive.set('#ffffff'); schirmMat.emissiveIntensity = 2.4; }
     else { schirmMat.emissive.set(FARBE.bildschirm); schirmMat.emissiveIntensity = 0.9; }
   };
+  // the Architect's broadcast: a picture plane just in front of every plaza screen (facing the plaza), shown only while he speaks
+  const sendeGeo = new THREE.BufferGeometry(), sp = [], su = [], si = [];
+  for (const t of G.teile) {
+    if (t.art !== 'bildschirm') continue;
+    const c = Math.cos(t.dreh), s = Math.sin(t.dreh), hw = t.w / 2 - 0.3, lz = t.d / 2 + 0.06, n = sp.length / 3;
+    for (const [lx, y, u, v] of [[-hw, t.y0 + 0.3, 0, 0], [hw, t.y0 + 0.3, 1, 0], [hw, t.y1 - 0.3, 1, 1], [-hw, t.y1 - 0.3, 0, 1]]) { sp.push(t.cx + lx * c - lz * s, y, t.cz + lx * s + lz * c); su.push(u, v); }
+    si.push(n, n + 1, n + 2, n, n + 2, n + 3);
+  }
+  sendeGeo.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); sendeGeo.setAttribute('uv', new THREE.Float32BufferAttribute(su, 2)); sendeGeo.setIndex(si);
+  const sendeMat = new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false, toneMapped: false });
+  const mSende = new THREE.Mesh(sendeGeo, sendeMat); mSende.name = 'sendung'; mSende.visible = false; welt.add(mSende);
+  let sendeTex = null;
+  const sendung = (leinwand, an) => {
+    if (an && leinwand) {
+      if (!sendeTex) { sendeTex = new THREE.CanvasTexture(leinwand); sendeTex.colorSpace = THREE.SRGBColorSpace; sendeMat.map = sendeTex; sendeMat.needsUpdate = true; }
+      sendeTex.needsUpdate = true;
+    }
+    mSende.visible = !!an;
+  };
   scene.add(welt);
   // street life: sidewalks + kerbs, lamps, bins, crates, cafés, awnings, signs, street paint, pigeons (strassenplan.js)
   welt.add(gehwege(G, M));
@@ -197,6 +216,6 @@ export function baueLichtbild(scene, M, { schatten = false } = {}) {
   return {
     leben, tauben,
     welt, koll: G.kaesten, spuren: [], parken: [], dampf: [], karte: null, lichter, detail: { bloecke: [], anzahl: 0 },
-    detailSchritt: () => {}, AUTOFARBEN, LIEFERFARBEN, graubox: G, schirme: setzeSchirme, innen: G.innen, innenLicht,
+    detailSchritt: () => {}, AUTOFARBEN, LIEFERFARBEN, graubox: G, schirme: setzeSchirme, sendung, innen: G.innen, innenLicht,
   };
 }
