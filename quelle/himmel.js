@@ -9,19 +9,19 @@ export const ZEITEN = {
     name: 'Tag', el: 52, az: 325, sonne: '#fff1dc', sonneStark: 3.3, hemi: ['#a9c4ee', '#6a6258', 1.0], umgebung: 0.9,
     dunst: ['#b5c6da', 0.0011], belichtung: 0.78, zenit: '#2a62c8', horizont: '#b3cdea', wolken: [0.5, '#ffffff', '#9aa6b8'], sterne: 0, scheibe: 9,
     fenster: 0, anteil: 0.25, nass: 0.25, lampe: [0.13, 0.13, 0.13], fleck: 0, schild: 0.12, werbung: 0.25, schirm: 0.9, innen: 0.45, leucht: 0.35, glimm: 1.2, vorn: 0.9, hinten: 0.7, ampel: 1.6,
-    regen: [0.78, 0.82, 0.88, 0.16], staub: [1.0, 0.93, 0.78, 0.55], spiegel: 0.12, neon: 1.3,
+    regen: [0.78, 0.82, 0.88, 0.16], staub: [1.0, 0.93, 0.78, 0.55], spiegel: 0.12, neon: 1.3, strahlen: 0.55,
   },
   abend: {
-    name: 'Abend', el: 9, az: 282, sonne: '#ff8a3c', sonneStark: 3.4, hemi: ['#7c8cd0', '#5c4838', 0.85], umgebung: 0.85,
+    name: 'Abend', el: 7, az: 270.5, sonne: '#ff8a3c', sonneStark: 3.4, hemi: ['#7c8cd0', '#5c4838', 0.85], umgebung: 0.85,
     dunst: ['#c9906c', 0.0016], belichtung: 0.86, zenit: '#27407e', horizont: '#ff9c5c', wolken: [0.55, '#ffb890', '#6a5a7a'], sterne: 0.15, scheibe: 6,
-    fenster: 1.3, anteil: 0.42, nass: 0.55, lampe: [2.4, 1.8, 1.05], fleck: 0.3, schild: 0.9, werbung: 1.0, schirm: 1.6, innen: 0.7, leucht: 1, glimm: 2.2, vorn: 2.4, hinten: 1.8, ampel: 2.6,
-    regen: [0.95, 0.75, 0.6, 0.18], staub: [1.0, 0.7, 0.42, 0.9], spiegel: 0.75, neon: 3.4,
+    fenster: 1.3, anteil: 0.42, nass: 0.65, lampe: [2.4, 1.8, 1.05], fleck: 0.3, schild: 0.9, werbung: 1.0, schirm: 1.6, innen: 0.7, leucht: 1, glimm: 2.2, vorn: 2.4, hinten: 1.8, ampel: 2.6,
+    regen: [0.95, 0.75, 0.6, 0.18], staub: [1.0, 0.7, 0.42, 0.9], spiegel: 0.75, neon: 3.4, strahlen: 1.3,
   },
   nacht: {
     name: 'Nacht', el: 46, az: 140, sonne: '#8ea6ff', sonneStark: 0.55, hemi: ['#56659e', '#3a3038', 1.3], umgebung: 1.0,
     dunst: ['#171a2e', 0.0017], belichtung: 1.05, zenit: '#04060e', horizont: '#2c2748', wolken: [0.42, '#2a2c44', '#0c0d18'], sterne: 1, scheibe: 3,
-    fenster: 1.25, anteil: 0.5, nass: 0.7, lampe: [3.2, 2.5, 1.5], fleck: 0.55, schild: 1.5, werbung: 1.4, schirm: 1.3, innen: 0.7, leucht: 1.25, glimm: 2.8, vorn: 3.2, hinten: 2.4, ampel: 3,
-    regen: [0.5, 0.58, 0.8, 0.17], staub: [0.6, 0.65, 0.9, 0.35], spiegel: 1.0, neon: 4.2,
+    fenster: 1.25, anteil: 0.5, nass: 0.85, lampe: [3.2, 2.5, 1.5], fleck: 0.55, schild: 1.5, werbung: 1.4, schirm: 1.3, innen: 0.7, leucht: 1.25, glimm: 2.8, vorn: 3.2, hinten: 2.4, ampel: 3,
+    regen: [0.5, 0.58, 0.8, 0.17], staub: [0.6, 0.65, 0.9, 0.35], spiegel: 1.0, neon: 4.2, strahlen: 0,
   },
 };
 

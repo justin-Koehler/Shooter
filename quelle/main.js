@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { zufall } from './zufall.js';
 import { baueTexturen } from './texturen.js';
-import { baueMaterial, G } from './material.js';
+import { baueMaterial, G, WIND } from './material.js';
 import { baueWelt } from './welt.js';
 import { vorlagen } from './strasse.js';
 import { ladeGlb, flach } from './modelle.js';
@@ -310,7 +310,7 @@ async function start() {
 
   // --- Kräfte von Granit und Volta (Funke schießt oben mit dem Blaster)
   let ansturmSchon = null, voltaZiel = null;
-  const _hv = new THREE.Vector3(), _hd = new THREE.Vector3();
+  const _hv = new THREE.Vector3(), _hd = new THREE.Vector3(); const _sonne = new THREE.Vector3(), _blick = new THREE.Vector3();
   const meldeTreffer = (t) => {
     const r = t.filter((x) => x.g);
     if (!r.length && t.some((x) => x.ding)) { anzeige.treffer(false, false); return; }
@@ -408,7 +408,7 @@ async function start() {
       else if (lauf.pause && p && menue.seite === 'pause' && jetzt - lauf.pauseSeit > 500) pause(false);
     }
     if (lauf.pause) { bild.zeichne(); return; }
-    spiel.uhr += dt; bildNr++;
+    spiel.uhr += dt; bildNr++; WIND.value += dt;
     if (lauf.art === 'frei') {
       if (eingabe.war('zeit')) naechsteZeit();
       if (eingabe.war('wetter')) wetter.erzwinge(wetter.ziel > 0 ? 'trocken' : 'regen');
@@ -557,8 +557,19 @@ async function start() {
     } else anzeige.kraft(1 - faeuste.erdUhr / FAUST.erdstoss.abklingen);
     klang.regen(wetter.regen);
     himmel.schritt(dt, kamera, spieler.ort);
-    luft.schritt(dt, kamera, ZEITEN[spiel.zeit], wetter.regen, wetter.nass, himmel.dir);
+    luft.schritt(dt, kamera, ZEITEN[spiel.zeit], wetter.regen, wetter.nass, himmel.dir, G.uNass.value);
     bild.wirkung.not = imMenue || lauf.art === 'frei' ? 0 : Math.max(0, Math.min(1, (40 - held.leben) / 32));
+    {
+      // Sonne auf dem Bildschirm für die Lichtstrahlen; schwächer bei Regen und wenn sie nicht im Bild ist
+      const so = bild.wirkung.sonne, zt = ZEITEN[spiel.zeit];
+      _sonne.copy(himmel.dir).multiplyScalar(2000).add(kamera.position).project(kamera);
+      kamera.getWorldDirection(_blick);
+      const vorn = _blick.dot(himmel.dir);
+      const rand = Math.max(Math.abs(_sonne.x), Math.abs(_sonne.y));
+      so.x = _sonne.x * 0.5 + 0.5; so.y = _sonne.y * 0.5 + 0.5;
+      so.stark = (zt.strahlen || 0) * (1 - 0.9 * wetter.regen) * Math.max(0, Math.min(1, (vorn - 0.05) * 3)) * Math.max(0, Math.min(1, (1.6 - rand) * 1.5));
+      so.farbe = so.farbe || new THREE.Color(); so.farbe.set(zt.sonne);
+    }
     bild.zeichne(dt);
     // Bildrate messen, bei Ruckeln eine Stufe herunter
     fpsZeit += dt; fpsBilder++;

@@ -130,6 +130,29 @@ function fassade(t, feld = false) {
   return m;
 }
 
+// Wind für das Laub: main.js zählt die Zeit hoch.
+export const WIND = { value: 0 };
+function mitWind(m) {
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uWind = WIND;
+    s.vertexShader = 'uniform float uWind;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      {
+        vec3 wo = vec3( 0.0 );
+        #ifdef USE_INSTANCING
+          wo = instanceMatrix[ 3 ].xyz;
+        #endif
+        float hoehe = max( position.y - 3.0, 0.0 );
+        float ph = wo.x * 0.21 + wo.z * 0.17;
+        float zitter = sin( uWind * 3.1 + position.x * 2.3 + position.z * 1.7 + ph ) * 0.05;
+        transformed.x += ( sin( uWind * 0.9 + ph ) * 0.09 + zitter ) * hoehe * 0.35;
+        transformed.z += ( cos( uWind * 0.7 + ph * 1.3 ) * 0.07 + zitter ) * hoehe * 0.35;
+        transformed.y += zitter * 0.4;
+      }`);
+  };
+  m.customProgramCacheKey = () => 'wind';
+  return m;
+}
+
 export function baueMaterial(T) {
   G.uRausch.value = T.rausch;
   const M = { stil: {}, feld: {} };
@@ -141,6 +164,10 @@ export function baueMaterial(T) {
   M.metall = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.45, vertexColors: true });
   M.matt = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, vertexColors: true });
   M.laub = new THREE.MeshStandardMaterial({ map: T.laub, roughness: 0.85, vertexColors: true });
+  // Kronen: dunkler Kern plus Blattbüschel (Alphakante), beide wiegen im Wind
+  M.laubkern = mitWind(new THREE.MeshStandardMaterial({ map: T.laub, color: 0x8a9a80, roughness: 0.95, vertexColors: true }));
+  M.blatt = mitWind(new THREE.MeshStandardMaterial({ map: T.blatt, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.78, vertexColors: true }));
+  M.blatt.userData.tiefe = mitWind(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: T.blatt, alphaTest: 0.42, side: THREE.DoubleSide }));
   M.gras = new THREE.MeshStandardMaterial({ map: T.gras.map, normalMap: T.gras.normal, roughness: 0.95, vertexColors: true });
 
   // Schaufensterglas: durchsichtig, spiegelt den Himmel.

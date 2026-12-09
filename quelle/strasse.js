@@ -246,18 +246,51 @@ export function vorlagen() {
     n.mit(new THREE.Matrix4().makeRotationX(0.5).setPosition(0, 3.0, 0), () => n.zyl(0, 0, 0, 0.08, 0.04, 1.8, 5, rinde));
     n.zyl(0, 3.0, 0, 0.1, 0.04, 2.2, 5, rinde);
   });
-  neu('baum1', 'laub', (n) => {
-    const g = ['#5a8a3a', '#4a7a30', '#6a9a44', '#3e6a28', '#5e8e3e'];
-    const b = [[0, 5.3, 0, 1.75], [1.2, 4.6, 0.3, 1.35], [-1.15, 4.5, -0.2, 1.4], [0.2, 4.5, 1.15, 1.3], [-0.1, 4.6, -1.2, 1.3], [0.6, 6.0, -0.5, 1.15], [-0.6, 6.1, 0.5, 1.1]];
-    b.forEach((k, i) => n.kugel(k[0], k[1], k[2], k[3], farbe(g[i % g.length]), 1, 0.82, 1, 1));
-    // Blätter leicht zerzausen
-    for (let i = 0; i < n.p.length; i += 3) {
-      const h = Math.sin(n.p[i] * 12.9 + n.p[i + 1] * 78.2 + n.p[i + 2] * 37.7) * 43758.5;
-      const f = (h - Math.floor(h) - 0.5) * 0.3;
-      n.p[i] += n.n[i] * f; n.p[i + 1] += n.n[i + 1] * f; n.p[i + 2] += n.n[i + 2] * f;
-    }
-  });
-  V.baum2 = V.baum1;
+  // Krone: dunkler Kern (schließt Löcher) und Blattbüschel als Karten, deren Normalen von der Kronenmitte
+  // wegzeigen – so wirkt die Krone weich beleuchtet statt kantig.
+  const krone = (name, lappen, mitte, saat) => {
+    let h = saat;
+    const rnd = () => { h = (h * 16807) % 2147483647; return (h - 1) / 2147483646; };
+    neu(name, 'laubkern', (n) => {
+      const g = ['#3e6a28', '#35602a', '#466e2c'];
+      lappen.forEach((k, i) => n.kugel(k[0], k[1], k[2], k[3] * 0.72, farbe(g[i % g.length]), 1, 0.85, 1, 1));
+    });
+    neu(name, 'blatt', (n) => {
+      const toene = [[0.95, 1, 0.9], [1.05, 1.08, 0.95], [0.88, 0.95, 0.82], [1.12, 1.1, 0.9]];
+      for (const k of lappen) {
+        const anzahl = Math.round(10 + k[3] * 8);
+        for (let a = 0; a < anzahl; a++) {
+          // Punkt nahe der Lappenoberfläche
+          const u = rnd() * 2 - 1, w = rnd() * 6.283, sq = Math.sqrt(1 - u * u), r = k[3] * (0.55 + rnd() * 0.45);
+          const px = k[0] + sq * Math.cos(w) * r, py = k[1] + u * r * 0.85, pz = k[2] + sq * Math.sin(w) * r;
+          // Normale: von der Kronenmitte weg (oben etwas betont)
+          let nx = px - mitte[0], ny = (py - mitte[1]) * 1.2 + 0.25, nz = pz - mitte[2];
+          const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+          // Karte quer zur Blickrichtung nach außen, zufällig gedreht
+          const gr = 0.75 + rnd() * 0.55 + k[3] * 0.18;
+          let ax = -nz, ay = 0, az = nx; let al = Math.hypot(ax, az); if (al < 0.1) { ax = 1; az = 0; al = 1; } ax /= al; az /= al;
+          let bx = ny * az - nz * ay, by = nz * ax - nx * az, bz = nx * ay - ny * ax;
+          const dr = rnd() * 6.283, cs = Math.cos(dr), sn = Math.sin(dr);
+          const ux = (ax * cs + bx * sn) * gr, uy = (ay * cs + by * sn) * gr, uz = (az * cs + bz * sn) * gr;
+          const vx = (bx * cs - ax * sn) * gr, vy = (by * cs - ay * sn) * gr, vz = (bz * cs - az * sn) * gr;
+          const q = Math.floor(rnd() * 4), u0 = (q % 2) * 0.5, v0 = Math.floor(q / 2) * 0.5;
+          const c = toene[Math.floor(rnd() * toene.length)];
+          const ecken = [[-1, -1, u0, v0], [1, -1, u0 + 0.5, v0], [1, 1, u0 + 0.5, v0 + 0.5], [-1, 1, u0, v0 + 0.5]];
+          const b0 = n.k;
+          for (const [eu, ev, tu, tv] of ecken) {
+            // Normale leicht zur Ecke kippen: wölbt die Karte im Licht
+            const kx = nx + (ux * eu + vx * ev) * 0.25, ky = ny + (uy * eu + vy * ev) * 0.25, kz = nz + (uz * eu + vz * ev) * 0.25, kl = Math.hypot(kx, ky, kz);
+            n.vert(px + ux * eu + vx * ev, py + uy * eu + vy * ev, pz + uz * eu + vz * ev, kx / kl, ky / kl, kz / kl, tu, tv, c);
+          }
+          n.i.push(b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3);
+        }
+      }
+    });
+  };
+  krone('baum1', [[0, 5.3, 0, 1.75], [1.2, 4.6, 0.3, 1.35], [-1.15, 4.5, -0.2, 1.4], [0.2, 4.5, 1.15, 1.3], [-0.1, 4.6, -1.2, 1.3], [0.6, 6.0, -0.5, 1.15], [-0.6, 6.1, 0.5, 1.1]], [0, 5.1, 0], 4711);
+  // zweite Art: schlanker und höher
+  V.baum2 = V.baum1.filter((t) => t.art === 'matt');
+  krone('baum2', [[0, 5.0, 0, 1.3], [0.35, 6.2, 0.2, 1.25], [-0.3, 7.2, -0.1, 1.05], [0.9, 4.7, -0.5, 1.05], [-0.95, 4.9, 0.45, 1.05], [0.1, 8.0, 0.15, 0.75], [-0.6, 5.9, -0.8, 0.95], [0.7, 5.8, 0.85, 0.95]], [0, 6.1, 0], 9001);
   return V;
 }
 

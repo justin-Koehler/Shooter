@@ -213,12 +213,13 @@ export function baueWelt(scene, T, M, V, opt) {
     for (const teil of V[n]) {
       const mat = artMaterial(M, teil.art);
       const im = new THREE.InstancedMesh(teil.geo, mat, liste.length);
-      const farbig = liste.some((e) => e.c) && (teil.art === 'lack' || teil.art === 'laub');
+      const farbig = liste.some((e) => e.c) && (teil.art === 'lack' || teil.art === 'laub' || teil.art === 'laubkern' || teil.art === 'blatt');
       liste.forEach((e, k) => {
         im.setMatrixAt(k, e.m);
         if (farbig) { const c = e.c || [1, 1, 1]; im.setColorAt(k, dummy.setRGB(c[0], c[1], c[2])); }
       });
       im.castShadow = !teil.art.startsWith('licht');
+      if (mat.userData.tiefe) im.customDepthMaterial = mat.userData.tiefe;
       im.receiveShadow = false;
       im.name = n;
       welt.add(im);

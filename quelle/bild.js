@@ -40,6 +40,43 @@ const SCHLIFF = {
     }`,
 };
 
+// Lichtstrahlen: helle Bildpunkte rund um die Sonne werden zur Sonne hin verwischt (radiale Unschärfe).
+// So fällt Licht in Bahnen zwischen den Hochhäusern hindurch. Wirkt im HDR-Bild, vor dem Leuchten.
+const STRAHLEN = {
+  uniforms: { tDiffuse: { value: null }, tTiefe: { value: null }, uSonne: { value: new THREE.Vector2(0.5, 0.5) }, uStark: { value: 0 }, uFarbe: { value: new THREE.Color(1, 0.8, 0.6) }, uSeite: { value: 1.7 } },
+  vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `
+    uniform sampler2D tDiffuse, tTiefe; uniform vec2 uSonne; uniform float uStark, uSeite; uniform vec3 uFarbe; varying vec2 vUv;
+    float hell(vec2 p) {
+      vec3 t = texture2D(tDiffuse, p).rgb;
+      float l = dot(t, vec3(0.2126, 0.7152, 0.0722));
+      float himmel = step(0.99999, texture2D(tTiefe, p).r);   // nichts gezeichnet = Himmel
+      vec2 d = (p - uSonne) * vec2(uSeite, 1.0);
+      // nur freier Himmel, hell und in der Nähe der Sonne
+      return himmel * (0.3 + smoothstep(0.04, 0.9, l)) * exp(-dot(d, d) * 2.5);
+    }
+    void main() {
+      vec3 c = texture2D(tDiffuse, vUv).rgb;
+      if (uStark < 0.01) { gl_FragColor = vec4(c, 1.0); return; }
+      vec2 schritt = (uSonne - vUv) / 30.0 * 0.92;
+      vec2 p = vUv; float summe = 0.0, gew = 1.0;
+      float z = fract(sin(dot(vUv, vec2(12.9898, 78.233))) * 43758.5453);
+      p += schritt * z;
+      for (int i = 0; i < 30; i++) { summe += hell(p) * gew; gew *= 0.955; p += schritt; }
+      vec2 d = (vUv - uSonne) * vec2(uSeite, 1.0);
+      float nah = exp(-dot(d, d) * 1.6);
+      gl_FragColor = vec4(c + uFarbe * summe / 30.0 * uStark * 1.6 * (0.35 + 0.65 * nah), 1.0);
+    }`,
+};
+
+// ShaderPass, der zusätzlich die Tiefe des gerade gezeichneten Bildes bekommt
+class TiefenPass extends ShaderPass {
+  render(r, schreib, lies, dt, maske) {
+    this.uniforms.tTiefe.value = lies.depthTexture;
+    super.render(r, schreib, lies, dt, maske);
+  }
+}
+
 export class Bild {
   constructor(canvas) {
     this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false });
@@ -50,7 +87,7 @@ export class Bild {
     this.composer = null;
     this.stufe = null;
     this.schliff = null;
-    this.wirkung = { treffer: 0, not: 0, stimmung: 1 };   // von außen gesetzt; Treffer klingt von selbst ab
+    this.wirkung = { treffer: 0, not: 0, stimmung: 1, sonne: { x: 0.5, y: 0.5, stark: 0 } };   // von außen gesetzt; Treffer klingt von selbst ab
   }
 
   setze(name, scene, kamera) {
@@ -63,8 +100,10 @@ export class Bild {
     if (s.nachbearbeitung) {
       const pr = this.r.getPixelRatio();
       const ziel = new THREE.WebGLRenderTarget(w * pr, h * pr, { type: THREE.HalfFloatType, samples: 4 });
+      if (s.strahlen !== false) ziel.depthTexture = new THREE.DepthTexture(w * pr, h * pr);
       const c = new EffectComposer(this.r, ziel);
       c.addPass(new RenderPass(scene, kamera));
+      if (s.strahlen !== false) { this.strahlen = new TiefenPass(STRAHLEN); c.addPass(this.strahlen); } else this.strahlen = null;
       if (s.verdeckung) {
         const ao = new GTAOPass(scene, kamera, w, h);
         ao.updateGtaoMaterial({ radius: 0.9, distanceExponent: 1.4, thickness: 1.2, scale: 1.15, samples: 12 });
@@ -102,6 +141,12 @@ export class Bild {
     if (this.schliff) {
       const u = this.schliff.uniforms;
       u.uZeit.value += dt; u.uTreffer.value = Math.min(1, w.treffer); u.uNot.value = w.not; u.uStimmung.value = w.stimmung;
+    }
+    if (this.strahlen) {
+      const u = this.strahlen.uniforms, so = w.sonne;
+      u.uSonne.value.set(so.x, so.y); u.uStark.value = so.stark; if (so.farbe) u.uFarbe.value.copy(so.farbe);
+      u.uSeite.value = (this.kamera ? this.kamera.aspect : 1.7);
+      this.strahlen.enabled = so.stark > 0.01;
     }
     if (this.composer) { this.composer.render(); return; }
     this.r.render(this.scene, this.kamera);

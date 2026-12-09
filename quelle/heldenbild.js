@@ -87,18 +87,28 @@ export class Heldenbild {
     const T = steinTexturen();
     this.stein = new THREE.MeshStandardMaterial({ map: T.map, bumpMap: T.map, bumpScale: 0.6, emissiveMap: T.glut, emissive: new THREE.Color(1.0, 0.42, 0.08), emissiveIntensity: 1.6, roughness: 0.88, metalness: 0.04 });
     const metall = new THREE.MeshStandardMaterial({ color: 0x2b2a2c, metalness: 0.85, roughness: 0.32 });
+    this.platte = new THREE.MeshStandardMaterial({ map: T.map, color: 0x6a625c, roughness: 0.75, metalness: 0.1, flatShading: true });
     this.glutRing = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.2, 0.42, 0.08), toneMapped: false });
     const g = this.granit = new THREE.Group();
     const faust = (s) => {
       const f = new THREE.Group();
-      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.094, 0.5, 12, 1), this.stein);
-      arm.rotation.x = Math.PI / 2; arm.position.z = 0.31; f.add(arm);
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.084, 0.36, 10, 1), this.stein);
+      arm.rotation.x = Math.PI / 2; arm.position.z = 0.25; f.add(arm);
       const block = new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.135, 0.16, 3, 0.04), this.stein); f.add(block);
-      for (let i = 0; i < 4; i++) { const k = new THREE.Mesh(new RoundedBoxGeometry(0.036, 0.042, 0.05, 2, 0.012), metall); k.position.set(-0.054 + i * 0.036, 0.034, -0.082); f.add(k); }
+      for (let i = 0; i < 4; i++) { const k = new THREE.Mesh(new RoundedBoxGeometry(0.036, 0.042, 0.05, 2, 0.012), this.platte); k.position.set(-0.054 + i * 0.036, 0.034, -0.082); k.rotation.z = (i - 1.5) * 0.06; f.add(k); }
       const daumen = new THREE.Mesh(new RoundedBoxGeometry(0.046, 0.05, 0.085, 2, 0.016), this.stein); daumen.position.set(-s * 0.082, -0.022, -0.03); daumen.rotation.y = s * 0.3; f.add(daumen);
-      const band = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.017, 8, 20), metall); band.position.z = 0.1; f.add(band);
-      const glut = new THREE.Mesh(new THREE.TorusGeometry(0.093, 0.005, 6, 24), this.glutRing); glut.position.z = 0.122; f.add(glut);
-      const band2 = band.clone(); band2.position.z = 0.36; band2.scale.setScalar(1.08); f.add(band2);
+      // Steinplatten auf dem Unterarm, kantig wie gebrochener Fels
+      [[0.068, 0.11, 0.042, 1.5], [0.064, 0.19, 0.036, 1.35]].forEach(([y, z, r, l], i) => {
+        const p = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), this.platte);
+        p.scale.set(1.25, 0.55, l); p.position.set(s * (i % 2 ? 0.012 : -0.01), y, z); p.rotation.set(0.15, s * 0.3 * (i - 1), s * 0.2); f.add(p);
+      });
+      // schmales Metallband am Handgelenk
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.084, 0.009, 6, 20), metall); band.position.z = 0.085; f.add(band);
+      // glühende Rune auf dem Handrücken
+      const rune = new THREE.Mesh(new THREE.CircleGeometry(0.026, 6), this.glutRing);
+      rune.rotation.x = -Math.PI / 2; rune.position.set(0, 0.069, 0.012); f.add(rune);
+      const runeRand = new THREE.Mesh(new THREE.RingGeometry(0.031, 0.037, 6), metall);
+      runeRand.rotation.x = -Math.PI / 2; runeRand.position.set(0, 0.0685, 0.012); f.add(runeRand);
       f.traverse((o) => { o.frustumCulled = false; o.castShadow = false; });
       g.add(f); return f;
     };

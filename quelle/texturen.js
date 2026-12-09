@@ -495,6 +495,28 @@ function laub(n, r) {
   return tex(c);
 }
 
+// Vier Blattbüschel (2x2-Atlas) auf durchsichtigem Grund: dicht in der Mitte, zum Rand zerzaust.
+function blatt(n, r) {
+  const c = leinwand(n), x = c.getContext('2d'), h = n / 2;
+  for (let q = 0; q < 4; q++) {
+    const ox = (q % 2) * h, oy = Math.floor(q / 2) * h, m = h / 2;
+    const ton = 82 + r() * 26;
+    for (let k = 0; k < 520; k++) {
+      // Abstand zur Mitte: meist innen, einzelne Blätter ragen heraus
+      const w = r() * 6.283, d = Math.pow(r(), 0.75) * m * 0.92;
+      const px = ox + m + Math.cos(w) * d, py = oy + m + Math.sin(w) * d * 0.9;
+      const s = h * (0.035 + r() * 0.03), innen = 1 - d / m;
+      const licht = 11 + r() * 19 + (1 - (py - oy) / h) * 12;   // oben heller
+      x.fillStyle = `hsl(${ton + (r() - 0.5) * 22},${28 + r() * 24}%,${licht + innen * 4}%)`;
+      x.beginPath(); x.ellipse(px, py, s, s * 0.45, r() * 6.3, 0, 6.3); x.fill();
+      if (r() < 0.25) { x.fillStyle = 'rgba(20,32,12,0.5)'; x.beginPath(); x.ellipse(px + s * 0.3, py + s * 0.3, s * 0.5, s * 0.22, r() * 6.3, 0, 6.3); x.fill(); }
+    }
+  }
+  const t = tex(c, true, false);
+  t.generateMipmaps = true;
+  return t;
+}
+
 export function baueTexturen(hoch, aniso) {
   ANISO = aniso;
   const r = zufall(4711);
@@ -517,6 +539,7 @@ export function baueTexturen(hoch, aniso) {
     for (let k = 0; k < 5000; k++) { a.strokeStyle = `hsl(${85 + rr() * 30},${40 + rr() * 30}%,${20 + rr() * 22}%)`; const px = rr() * n, py = rr() * n; a.beginPath(); a.moveTo(px, py); a.lineTo(px + (rr() - 0.5) * 5, py - 3 - rr() * 5); a.stroke(); }
   });
   T.laub = laub(q, r);
+  T.blatt = blatt(hoch ? 512 : 256, r);
   const strassen = [];
   for (let k = 0; k < 5; k++) strassen.push(`${k + 3} AV`);
   for (let k = 0; k < 5; k++) strassen.push(`W ${40 + k} ST`);

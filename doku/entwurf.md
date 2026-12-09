@@ -132,3 +132,15 @@ Gewünscht: „noch zwei Helden, die komplett anders vom Spielstil sind“, dazu
   man jetzt einen Rückstoß geben (der Koloss bleibt stehen). Heldenwahl im Hauptmenü mit Karten und Werten; die Anzeige
   wechselt je Held (Munition, Energie, Kraft-Uhr). Gilt in allen Modi; die Funksprüche der Kampagne sprechen weiter Funke an.
 
+
+## Nachtrag: Grafik-Schliff (Wunsch vom 9.12.)
+
+Gewünscht: die Grafik noch schöner, Helden bleiben.
+
+- **Bäume:** Kronen aus vielen Blattbüscheln (Karten mit durchsichtiger Blatt-Textur) um einen dunklen Kern statt glatter
+  Kugeln; zwei Baumformen; die Kronen wiegen im Wind und werfen löchrige Schatten.
+- **Nasse Straße:** abends und nachts ist der Asphalt feuchter, und Neon, Laternen und Scheinwerfer ziehen farbige
+  Lichtstreifen auf der Straße – auch ohne Regen.
+- **Lichtstrahlen:** ein Bildschritt verwischt freien Himmel rund um die Sonne zu Strahlen (Maske aus dem Tiefenpuffer).
+  Die Abendsonne steht jetzt genau im Westen und geht am Ende der Ost-West-Straßen unter.
+- **Granit:** Unterarm aus Steinplatten mit schmalem Metallband und glühender Rune statt großer Leuchtringe.

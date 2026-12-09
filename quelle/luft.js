@@ -169,7 +169,7 @@ export class Luft {
   }
 
   // z = Werte der Tageszeit (ZEITEN[...]), regen/nass aus dem Wetter, sonne = Richtung zum Licht.
-  schritt(dt, kamera, z, regen, nass, sonne) {
+  schritt(dt, kamera, z, regen, nass, sonne, boden = nass) {
     this.uR.uZeit.value += dt;
     this.uR.uKam.value.copy(kamera.position);
     this.uR.uRegen.value = regen;
@@ -180,7 +180,7 @@ export class Luft {
     this.uS.uFarbe.value.setRGB(z.staub[0], z.staub[1], z.staub[2]);
     this.uS.uDeck.value = z.staub[3] * (1 - 0.9 * Math.min(1, nass * 1.5));
     this.staub.visible = this.uS.uDeck.value > 0.02;
-    this.uP.uStark.value = z.spiegel * (0.1 + 0.9 * nass) * 0.3;
+    this.uP.uStark.value = z.spiegel * (0.1 + 0.9 * Math.max(nass, boden)) * 0.3;   // boden: Grundnässe der Straße (abends, nachts)
     this.spiegel.visible = this.spiegel.geometry.instanceCount > 0 && this.uP.uStark.value > 0.01;
   }
 }
