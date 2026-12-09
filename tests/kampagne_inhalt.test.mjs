@@ -88,9 +88,11 @@ test('Schwierigkeit steigt: Kapitel 1 klein und ohne Brecher, neue Roboter und Z
       if (s.typ === 'halte') assert.ok(s.sekunden >= 30 && s.sekunden <= 90, `${name(m)}: halte ${s.sekunden} s`);
       if (m.kapitel === 1 && (s.typ === 'kampf' || s.typ === 'halte')) {
         assert.ok(Object.keys(g).every((art) => art === 'laeufer' || art === 'spaeher'), `${name(m)}: nur Läufer und Späher`);
-        assert.ok(summe(g) >= 3 && summe(g) <= 6, `${name(m)}: Gruppe mit ${summe(g)} Robotern`);
+        // player's ruling: the survival fight on the plaza (ueberleben) brings many robots
+        if (s.ueberleben) assert.ok(summe(g) <= 40 && (g.spaeher || 0) <= 2, `${name(m)}: Überleben mit ${summe(g)} Robotern`);
+        else assert.ok(summe(g) >= 3 && summe(g) <= 6, `${name(m)}: Gruppe mit ${summe(g)} Robotern`);
       }
-      if (s.typ === 'kampf' || s.typ === 'halte') groesste[m.kapitel] = Math.max(groesste[m.kapitel] || 0, summe(g));
+      if ((s.typ === 'kampf' || s.typ === 'halte') && !s.ueberleben) groesste[m.kapitel] = Math.max(groesste[m.kapitel] || 0, summe(g));
     }
   }
   for (let k = 2; k <= 6; k++) assert.ok(groesste[k] >= groesste[k - 1], `größte Gruppe in Kapitel ${k} (${groesste[k]}) kleiner als davor (${groesste[k - 1]})`);

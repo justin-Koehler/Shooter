@@ -58,7 +58,7 @@ export const MISSIONEN = [
         { wer: 'mara', text: "Then clock back in." }] },
       { typ: 'funk', wer: 'benno', text: 'Three. Two. One. Lights out, Lighthaven.' },
       { typ: 'kampf', ort: [-12, 178], gegner: { laeufer: 4 }, text: 'Survive the dark minute',
-        dunkel: { sekunden: 60, nach: 3, danach: 'nacht', zeigt: { laeufer: 5, spaeher: 2 }, funk: [
+        dunkel: { sekunden: 60, nach: 3, danach: 'nacht', zeigt: { laeufer: 6, spaeher: 1 }, funk: [
           { wer: 'mara', text: "The plaza's lights are back. The city is switching on from the middle out." },
           { wer: 'funke', text: 'How many are still in there?' },
           { wer: 'mara', text: 'Twelve. More. Stop asking me to count.' }] },
@@ -76,13 +76,21 @@ export const MISSIONEN = [
         { wer: 'funke', text: 'Four exits, one fountain, two hundred people who were singing a minute ago.' },
         { wer: 'mara', text: "They're running for the arcades. Keep the robots on you." }] },
       { typ: 'sicher' },
-      { typ: 'kampf', ort: [0, 25], gegner: { laeufer: 4, spaeher: 2 }, text: 'Hold the Plaza of Lights – keep the robots off the crowd',
+      { typ: 'kampf', ort: [0, 25], gegner: { laeufer: 5, spaeher: 1 }, text: 'Hold the Plaza of Lights – keep the robots off the crowd',
         tipp: "Don't fight them in the open, Jonas. The monument is cover – let them walk into your line." },
       { typ: 'funk', wer: 'benno', text: "Wave 44, still on air. The lights came back, Lighthaven. That's what they're for. We'll keep–" },
       { typ: 'setze', schirme: 'weiss' },
-      { typ: 'funk', wer: 'mara', text: 'Wave 44 just dropped off the air. Mid-sentence.' },
-      { typ: 'funk', wer: 'mara', text: 'And every screen on the plaza just went white. All four hundred at once.' },
-      { typ: 'funk', wer: 'funke', text: 'Who switches off a radio station in the middle of this?' },
+      { typ: 'funk', wer: 'mara', text: 'Wave 44 just dropped off the air. Mid-sentence. And every screen on the plaza went white. All four hundred.' },
+      // player's ruling: when the screens come on, the plaza turns into a survival fight – many robots, few flyers
+      // (no Breakers yet: the bible keeps them out of chapter 1)
+      { typ: 'sicher' },
+      { typ: 'halte', ueberleben: true, ort: [0, 25], radius: 20, sekunden: 90, zugleich: 12, gegner: { laeufer: 30, spaeher: 2 }, text: 'The screens call them in – survive on the Plaza of Lights',
+        tipp: "Keep moving, Jonas. Let them bunch up, then a grenade where they stand.",
+        dabei: [
+          { wer: 'mara', text: "Jonas, the white is a signal. Every robot in the city just turned toward the plaza." },
+          { wer: 'mara', text: "Clearance crews and survey drones. That's not an army. That's the city's own work crews." },
+          { wer: 'funke', text: 'Then they know every street better than I do.' }] },
+      { typ: 'funk', wer: 'mara', text: "They're pulling back. The screens are still white. Whoever turned them on is still watching." },
     ],
   },
 

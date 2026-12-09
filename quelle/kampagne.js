@@ -54,7 +54,7 @@ export function pruefe(missionen, sprecher) {
       if (['geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss'].includes(s.typ) && (!s.text || s.text.length > 70)) f.push(`${w}: Auftragstext fehlt oder ist länger als 70 Zeichen`);
       if (s.typ === 'kampf' && s.dunkel) { const k = s.dunkel; if (!(k.sekunden > 0 && k.sekunden <= 90)) f.push(`${w}: dunkel.sekunden zwischen 0 und 90`); if (k.zeigt) gegner(k.zeigt, w, 16, true); if (k.danach && !ZEITEN.includes(k.danach)) f.push(`${w}: dunkel.danach unbekannt`); for (const l of k.funk || []) funk(l, w); }
       if (s.typ === 'kampf') { gegner(s.gegner, w, 16, false); if (!anzahl(s.gegner)) f.push(`${w}: keine Roboter`); kampf++; }
-      if (s.typ === 'halte') { gegner(s.gegner, w, 24, false); if (!(s.sekunden >= 20 && s.sekunden <= 150)) f.push(`${w}: sekunden zwischen 20 und 150`); kampf++; }
+      if (s.typ === 'halte') { gegner(s.gegner, w, 40, false); if (!(s.sekunden >= 20 && s.sekunden <= 150)) f.push(`${w}: sekunden zwischen 20 und 150`); kampf++; }
       if (s.typ === 'boss') { gegner(s.begleit, w, 10, false); if (s.art !== 'koloss') f.push(`${w}: art muss "koloss" sein`); kampf++; }
       if (s.typ === 'zerstoere' || s.typ === 'sammle') {
         if (!Array.isArray(s.orte) || s.orte.length < 1 || s.orte.length > 6) f.push(`${w}: ein bis sechs Orte`);
