@@ -27,7 +27,8 @@ export class Schlacht {
     this.gegner = []; this.geschosse = [];
     this.e = [];          // Ereignisse dieser Runde
     this.nr = 0;
-    this.staerke = 1;     // Schaden der Roboter (Schwierigkeit)
+    this.staerke = 1;     // Schaden der Roboter (Kapitel, Welle)
+    this.klug = false;    // Schwierigkeit „schwer“ (Bibel): klüger und schneller, nicht zäher
     this.schadenSumme = 0;   // ausgeteilter Schaden (lädt die Superkraft)
     this.zahlen = [];        // jeder Treffer { g, w, art, tot } – für die Schadenszahlen; das Spiel leert die Liste
   }
@@ -39,7 +40,7 @@ export class Schlacht {
       k: { x, y: a.flug || 0.3, z, vy: 0, r: a.r, h: a.h, boden: false },
       gier: 0, zustand: 'landet', uhr: 0.9, sieht: false, sichtUhr: r() * 0.3, wegUhr: 0, ziel: { x, z },
       feuerUhr: 1 + r() * 1.5, salve: 0, salveUhr: 0, seit: r() < 0.5 ? 1 : -1, seitUhr: 2 + r() * 2, spur: (r() - 0.5) * 7,
-      schlag: 0, stampf: 0, raketeUhr: 4 + r() * 2, getroffen: 0, gang: 0, tempo: 0, phase: r() * 6.28,
+      schlag: 0, stampf: 0, raketeUhr: 4 + r() * 2, getroffen: 0, gang: 0, tempo: 0, phase: art === 'laeufer' || art === 'brecher' ? 0 : r() * 6.28,
     };
     this.gegner.push(g);
     return g;
@@ -158,7 +159,7 @@ export class Schlacht {
     // etwas vorhalten, aber nicht perfekt – wer in Bewegung bleibt, wird seltener getroffen
     const zx = sp.x + (sp.vx || 0) * flug * 0.55, zz = sp.z + (sp.vz || 0) * flug * 0.55, zy = sp.y + sp.h * 0.6;
     let dx = zx - x, dy = zy - y, dz = zz - z;
-    const l = Math.hypot(dx, dy, dz) || 1, s = g.a.streu * l;
+    const l = Math.hypot(dx, dy, dz) || 1, s = g.a.streu * l * (this.klug ? 0.65 : 1);
     dx += (r() - 0.5) * 2 * s; dy += (r() - 0.5) * 2 * s; dz += (r() - 0.5) * 2 * s;
     const n = Math.hypot(dx, dy, dz) || 1;
     this.geschosse.push({ x, y, z, vx: dx / n * tempo, vy: dy / n * tempo, vz: dz / n * tempo, schaden: schaden * this.staerke, rest: art === 'rakete' ? 6 : 3, art: art || 'bolzen', ziel: falsch });
@@ -176,7 +177,7 @@ export class Schlacht {
     }
     let zx, zz;
     if (weit < 22) { zx = dx / weit; zz = dz / weit; } else { zx = g.ziel.x - k.x; zz = g.ziel.z - k.z; const l = Math.hypot(zx, zz) || 1; zx /= l; zz /= l; }
-    let tempo = a.tempo * (g.tempoF || 1) * (1 - KAELTE.bremse * (g.eis || 0));
+    let tempo = a.tempo * (g.tempoF || 1) * (this.klug ? 1.15 : 1) * (1 - KAELTE.bremse * (g.eis || 0));
     // Biss
     g.feuerUhr -= dt;
     const dran = weit < a.nah + sp.r;
@@ -292,7 +293,7 @@ export class Schlacht {
       const zl = Math.hypot(zx, zz) || 0.001;
       zx /= zl; zz /= zl;
       if (!g.ziel.direkt && zl > 6) { zx += -zz * g.spur * 0.02; zz += zx * g.spur * 0.02; }   // nicht alle auf einer Linie
-      let vx = 0, vz = 0, tempo = a.tempo * (g.tempoF || 1) * (1 - KAELTE.bremse * (g.eis || 0)), schaut = Math.atan2(-zx, -zz);
+      let vx = 0, vz = 0, tempo = a.tempo * (g.tempoF || 1) * (this.klug ? 1.15 : 1) * (1 - KAELTE.bremse * (g.eis || 0)), schaut = Math.atan2(-zx, -zz);
       const nx = dx / weit, nz = dz / weit;
 
       if (g.art === 'brecher') {
@@ -306,7 +307,7 @@ export class Schlacht {
         } else {
           g.feuerUhr -= dt;
           if (g.sieht && weit < 11) { tempo *= 1.85; zx = nx; zz = nz; schaut = Math.atan2(-nx, -nz); }
-          if (weit < a.nah + sp.r && g.feuerUhr <= 0) { g.schlag = 0.42; e.push({ typ: 'ausholen', g }); }
+          if (weit < a.nah + sp.r && g.feuerUhr <= 0) { g.schlag = 0.6; e.push({ typ: 'ausholen', g }); }
           if (weit < a.r + sp.r + 0.3) tempo = 0;
         }
         vx = zx * tempo; vz = zz * tempo;
@@ -325,7 +326,7 @@ export class Schlacht {
             if (g.salveUhr <= 0) { g.salve--; g.salveUhr = 0.13; this._feuer(g, sp, a.bolzen, a.schaden); }
           } else {
             g.feuerUhr -= dt;
-            if (g.feuerUhr <= 0) { g.salve = a.salve; g.salveUhr = 0; g.feuerUhr = (a.takt + r() * 0.9) * (g.taktF || 1); }
+            if (g.feuerUhr <= 0) { g.salve = a.salve; g.salveUhr = 0; g.feuerUhr = (a.takt + r() * 0.9) * (g.taktF || 1) * (this.klug ? 0.8 : 1); }
           }
         } else { vx = zx * tempo; vz = zz * tempo; g.salve = 0; }
         if (g.art === 'koloss') {

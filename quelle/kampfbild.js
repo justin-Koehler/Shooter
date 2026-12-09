@@ -192,7 +192,7 @@ export class Kampfbild {
         if (T.rotor_r) T.rotor_r.rotation.y -= dreh;
         o.rotation.z = -Math.min(0.35, g.tempo * 0.04);
       } else {
-        const f = g.art === 'koloss' ? 0.75 : g.art === 'brecher' ? 1.5 : 2.6, ph = g.gang * f, st = g.starr > 0 ? 0 : Math.min(1, g.tempo / 2);
+        const f = g.art === 'koloss' ? 0.75 : g.art === 'brecher' ? 1.5 : 2.6, ph = (g.art === 'laeufer' || g.art === 'brecher' ? performance.now() / 1000 * g.a.tempo : g.gang) * f, st = g.starr > 0 ? 0 : Math.min(1, g.tempo / 2);
         const sw = Math.sin(ph) * 0.62 * st;
         if (T.bein_l) T.bein_l.rotation.z = sw;
         if (T.bein_r) T.bein_r.rotation.z = -sw;

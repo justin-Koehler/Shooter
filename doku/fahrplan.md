@@ -21,12 +21,12 @@ Phase 3 zum Teil: Roboter kommen überall hin, Wahrzeichen von 91 % sichtbar, 12
 - [x] B1 Gegner mit Leben, Rüstung, Schild (dein Wunsch). Balken erst nach Treffer.
       Umgesetzt: Späher 60, Läufer 150 + 50 Rüstung, Krabbler 10, Brecher 300 + 200, Koloss 3000 + 1000 Rüstung + 1000 Schild.
       Heldenwerte und Schaden dazu neu abstimmen. Kern = Schwachstelle.
-- [ ] B2 Jede Art eine Aufgabe: Läufer-Trupps sichern Türen, Späher kreist und meldet, Brecher sucht tragende Wände.
+- [x] B2 Jede Art eine Aufgabe: Läufer-Trupps sichern Türen, Späher kreist und meldet, Brecher sucht tragende Wände.
       Gleichschritt. Starke Angriffe 0,5 s angekündigt. Gegner kommen sichtbar an.
-- [ ] B3 Neuer Gegner Verwahrer: trägt Bürger weg, stoppen ohne die Person zu treffen.
-- [ ] B4 Treffergefühl: Volltreffer heller, kurzer Bildstopp, Zerfall je Typ, Sprung nach der Kante, gemerkte Taste.
-- [ ] B5 Eigenes Geräusch je Robotertyp, gefährlichster am lautesten.
-- [ ] B6 Zwei Schwierigkeiten: schwer = klüger und schneller.
+- [>] B3 Neuer Gegner Verwahrer (kommt mit D3, braucht Bürger): trägt Bürger weg, stoppen ohne die Person zu treffen.
+- [x] B4 Treffergefühl: Volltreffer heller, kurzer Bildstopp, Zerfall je Typ, Sprung nach der Kante, gemerkte Taste.
+- [x] B5 Eigenes Geräusch je Robotertyp, gefährlichster am lautesten.
+- [x] B6 Zwei Schwierigkeiten: schwer = klüger und schneller.
 
 ## Stufe C – Helden nach Bibel (Bibel-Stufen 1 und 4)
 - [ ] C1 Funke, Granit, Volta umbauen: Zweitfeuer, Kraft, Passiv, eigene Regel (Hitze, Glut, Freileitung), Überkraft mit Ansage

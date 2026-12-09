@@ -194,8 +194,10 @@ async function start() {
   $('k-stufe').onclick = naechsteStufeVon;
 
   // Wie hart die Roboter treffen: Einstellung × Gerät × Fortschritt (frühe Kapitel und Wellen sind milder)
-  const SCHWER = { leicht: 0.6, normal: 1, schwer: 1.45 }, KAPITEL_STAERKE = [0.55, 0.7, 0.8, 0.9, 1, 1];
-  spiel.schwer = SCHWER[merk.hol('schwer')] ? merk.hol('schwer') : 'normal';
+  const SCHWER = { normal: 1, schwer: 1 },   // Bibel: zwei Stufen; schwer = klüger und schneller (schlacht.klug), nicht mehr Schaden
+  KAPITEL_STAERKE = [0.55, 0.7, 0.8, 0.9, 1, 1];
+  const _alt = { leicht: 'normal' };
+  spiel.schwer = SCHWER[_alt[merk.hol('schwer')] || merk.hol('schwer')] ? (_alt[merk.hol('schwer')] || merk.hol('schwer')) : 'normal';
   const staerke = () => {
     let f = SCHWER[spiel.schwer] * (handy ? 0.8 : 1);
     if (lauf.wellen) f *= 0.7 + 0.04 * Math.max(0, lauf.wellen.welle - 1);
@@ -396,7 +398,7 @@ async function start() {
         else if (e.typ === 'sturz') { k.vy = -26; }
         else if (e.typ === 'erdstoss') {
           const t = gefecht.wucht(k.x, k.y + 0.6, k.z, e.radius, e.schaden, e.hoch ? 16 : 12, 3);
-          heldenbild.erdstoss(k.x, k.z, e.radius, e.hoch); klang.erdstoss(e.hoch);
+          heldenbild.erdstoss(k.x, k.z, e.radius, e.hoch); klang.erdstoss(e.hoch); if (t.length) haltBild = 0.07;
           spieler.beben = Math.min(2.4, spieler.beben + (e.hoch ? 1.8 : 1.2));
           meldeTreffer(t.map((g) => ({ g, tot: g.leben <= 0 })));
         }
@@ -433,6 +435,7 @@ async function start() {
         else if (e.typ === 'sturz') { k.vy = -e.fall; }
         else if (e.typ === 'donner') {
           const t = gefecht.wucht(k.x, k.y + 0.6, k.z, e.radius, e.schaden, e.hoch ? 13 : 10, 2);
+          if (t.length) haltBild = 0.06;
           heldenbild.donner(k.x, k.z, e.radius, t.map((g) => ({ x: g.k.x, y: g.k.y + g.a.h * 0.5, z: g.k.z })));
           klang.donner(e.hoch); spieler.beben = Math.min(2.4, spieler.beben + (e.hoch ? 1.6 : 1.0));
           meldeTreffer(t.map((g) => ({ g, tot: g.leben <= 0 })));
@@ -453,6 +456,7 @@ async function start() {
   // Hauptschleife
   let zuletzt = performance.now(), fpsZeit = 0, fpsBilder = 0, langsam = 0, zeitlupe = 0;
   const LICHT = { tag: 1, abend: 0.62, nacht: 0.34 };
+  let haltBild = 0, roboTon = 0, roboSchlag = 0;
   const runde = (jetzt) => {
     requestAnimationFrame(runde);
     let dt = (jetzt - zuletzt) / 1000;
@@ -460,6 +464,8 @@ async function start() {
     if (dt > 0.1) dt = 0.1;      // Tab war im Hintergrund: nicht nachholen
     if (dt <= 0) return;
     // Zeitlupe nach dem Sieg über einen Boss
+    // Wucht (Bibel): bei schweren Schlägen steht das Bild einen Sekundenbruchteil
+    if (haltBild > 0) { haltBild -= dt; dt *= 0.06; }
     if (zeitlupe > 0 && !lauf.pause) { zeitlupe -= dt; dt *= 0.28 + 0.72 * Math.max(0, 1 - zeitlupe / 1.8) ** 3; }
     const imMenue = lauf.art === 'menue';
     if (imMenue) eingabe.einmal.clear();
@@ -528,7 +534,7 @@ async function start() {
 
     if (!imMenue) {
       // Gefecht: Roboter, Geschosse, Aufsammler
-      schlacht.staerke = staerke();
+      schlacht.staerke = staerke(); schlacht.klug = spiel.schwer === 'schwer';
       gefecht.licht = LICHT[spiel.zeit] || 1;
       for (const e of gefecht.schritt(dt)) {
         if (e.typ === 'bossErwacht') { klang.musik(1); anzeige.hinweis(e.boss.name.toUpperCase() + ' AWAKENS', 2.4); }
@@ -538,7 +544,7 @@ async function start() {
           if (!gefecht.bosse.length) { klang.musik(0); klang.sieg(); anzeige.sieg(e.boss.name + (e.boss.titel ? ' · ' + e.boss.titel : '')); zeitlupe = 1.8; }
           if (lauf.wellen) lauf.punkte += 2000;
         }
-        else if (e.typ === 'treffer') { anzeige.schaden(winkelZu(spieler, e.x, e.z), e.schaden / 25); bild.wirkung.treffer = Math.min(1.4, bild.wirkung.treffer + 0.35 + e.schaden / 40); spieler.beben = Math.min(1.6, spieler.beben + 0.5); }
+        else if (e.typ === 'treffer') { if (e.art === 'schlag' || e.art === 'stampf') haltBild = 0.08; anzeige.schaden(winkelZu(spieler, e.x, e.z), e.schaden / 25); bild.wirkung.treffer = Math.min(1.4, bild.wirkung.treffer + 0.35 + e.schaden / 40); spieler.beben = Math.min(1.6, spieler.beben + 0.5); }
         else if (e.typ === 'geblockt') { heldenbild.schildTreffer(); spieler.beben = Math.min(1.2, spieler.beben + 0.25); anzeige.schaden(winkelZu(spieler, e.x, e.z), 0.15); }
         else if (e.typ === 'beben') spieler.beben = Math.min(2.2, spieler.beben + e.stark);
         else if (e.typ === 'tot') { lauf.roboter++; if (lauf.wellen) { const pk = punkteFuer(e.g.art, lauf.wellen.welle, e.kopf); lauf.punkte += pk; anzeige.hinweis(`+${pk}${e.kopf ? '  Headshot' : ''}`, 0.9); } }
@@ -604,6 +610,13 @@ async function start() {
       else anzeige.weg(null);
       anzeige.leben(held);
       anzeige.gegnerBalken(schlacht.gegner, kamera, _bv);
+      // Geräusch je Robotertyp: der nächste jeder Art meldet sich im Takt (Läufer im Gleichschritt alle 0,5 s)
+      if ((roboTon -= dt) <= 0) {
+        roboTon = 0.5; roboSchlag++;
+        const naechst = {};
+        for (const g of schlacht.gegner) { if (g.zustand === 'tot' || g.zustand === 'landet') continue; const d = Math.hypot(g.k.x - k.x, g.k.z - k.z); if (!naechst[g.art] || d < naechst[g.art]) naechst[g.art] = d; }
+        for (const [art, d] of Object.entries(naechst)) if (art === 'laeufer' || art === 'krabbler' || roboSchlag % 2 === 0) klang.roboter(art, d);
+      }
       if (bildNr % 3 === 0 && lauf.art !== 'frei') anzeige.karte({ x: k.x, z: k.z, gier: spieler.gier, gegner: schlacht.gegner, dinge: gefecht.dinge.liste, marke: lauf.marke });
       anzeige.schritt(dt);
     }

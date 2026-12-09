@@ -61,7 +61,10 @@ export class Spieler {
       const zx = (-sg * vor + cg * seit) * ziel, zz = (-cg * vor - sg * seit) * ziel;
       const zug = k.boden ? (this.rutscht ? 3.2 : 14) : this.luftZug, f = Math.min(1, zug * dt);
       this.vx += (zx - this.vx) * f; this.vz += (zz - this.vz) * f;
-      if (!this.gesperrt && e.war('sprung') && k.boden) { k.vy = this.sprungKraft; k.boden = false; this.gesprungen = true; }
+      // Bibel: Springen geht noch kurz nach der Kante, ein zu früh gedrückter Sprung wird gemerkt
+      this.kante = k.boden ? 0.12 : Math.max(0, (this.kante || 0) - dt);
+      this.merkSprung = e.war('sprung') ? 0.15 : Math.max(0, (this.merkSprung || 0) - dt);
+      if (!this.gesperrt && this.merkSprung > 0 && this.kante > 0 && k.vy <= 0.5) { k.vy = this.sprungKraft; k.boden = false; this.gesprungen = true; this.kante = 0; this.merkSprung = 0; }
       // Schweben (Volta): Auftrieb gegen die Schwerkraft; Gleiten: langsam fallen
       if (this.schwebt) k.vy = Math.min(5.5, k.vy + 34 * dt);
       else if (this.gleitet && k.vy < -2.4) k.vy += (-2.4 - k.vy) * Math.min(1, 8 * dt);

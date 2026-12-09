@@ -91,6 +91,16 @@ export class Klang {
     // Kopftreffer: helles, kurzes Klingen obendrauf
     if (kopf) { this._ton('sine', 2350, 2300, 0.07, 0.09); this._ton('square', 3100, 3000, 0.03, 0.025); }
   }
+  // Jeder Robotertyp hat ein eigenes Geräusch (Bibel); der gefährlichste (Brecher) ist am lautesten.
+  roboter(art, weit) {
+    if (!this.ctx) return;
+    const l = Math.max(0, 1 - weit / 45); if (l < 0.05) return;
+    if (art === 'laeufer') { this._stoss(0.05, 1900, 0.12 * l, 'bandpass', 5); setTimeout(() => this.ctx && this._ton('square', 420, 300, 0.05, 0.03 * l), 60); }   // Servo-Tritt im Takt
+    else if (art === 'spaeher') this._ton('sawtooth', 880, 940, 0.35, 0.035 * l);                                                                       // Surren
+    else if (art === 'brecher') { this._stoss(0.18, 140, 0.4 * l, 'lowpass'); this._ton('square', 70, 48, 0.25, 0.1 * l); }                        // schwerer Tritt
+    else if (art === 'krabbler') { for (let i = 0; i < 3; i++) setTimeout(() => this.ctx && this._stoss(0.02, 5200, 0.07 * l, 'highpass'), i * 45); } // Klackern
+    else if (art === 'koloss') this._ton('sine', 46, 40, 0.8, 0.22 * l);                                                                               // Grollen
+  }
   warnung(weit) { if (this.ctx) { const l = Math.max(0, 1 - weit / 60); if (l > 0.03) this._ton('sawtooth', 220, 440, 0.3, 0.1 * l); } }
   funk() { if (this.ctx) { this._ton('sine', 1250, 1250, 0.05, 0.05); setTimeout(() => this.ctx && this._ton('sine', 1660, 1660, 0.06, 0.05), 70); } }
   _folge(toene, form = 'triangle', laut = 0.12) { if (!this.ctx) return; toene.forEach(([f, ms, d], k) => setTimeout(() => this.ctx && this._ton(form, f, f * 0.995, d || 0.22, laut), ms)); }
