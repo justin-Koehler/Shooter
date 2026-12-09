@@ -1,195 +1,205 @@
 // Lichthafen ("Lighthaven"), the campaign city: the street plan as data, without any picture.
-// Source: the world bible (districts, places, landmarks) and the drawn map (layout).
-// Grid units: u runs west → east along the streets (u = 0 is 3 AV, u = 5 is 8 AV),
-// v runs north → south along the avenues (v = 0 is W 40 ST, v = 4 is W 44 ST, v = 5 is the quay).
-// Block (i, j) lies between u = i … i+1 and v = j … j+1. Rows 0–3 are city, row 4 is the harbor front.
-// Phase 2 (greybox) turns these units into metres.
+// Layout traced from the drawn map (LichtHafen, 1536 × 1024 px); names and places from the world bible.
+// Traced in map pixels, stored in metres: x east, z south, the Plaza of Lights is the origin.
+// Phase 2 (greybox) builds the 3D city from these lines; parzellen() already lays out the building lots.
+
+export const MASSSTAB = 0.7;                     // metres per map pixel (the playable city is about 950 × 600 m)
+const MITTE = [745, 425];
+const P = ([px, py]) => ({ x: Math.round((px - MITTE[0]) * MASSSTAB * 10) / 10, z: Math.round((py - MITTE[1]) * MASSSTAB * 10) / 10 });
+const L = (pts) => pts.map(P);
 
 const VIERTEL = {
-  nordstadt: { name: 'North End', farbe: '#a8763e', hoehe: [14, 32] },
-  theater: { name: 'Theater District', farbe: '#7a4fa0', hoehe: [12, 26] },
-  florian: { name: 'Florian Quarter', farbe: '#a4483a', hoehe: [9, 18] },
-  lichter: { name: 'Lights District', farbe: '#e0b23c', hoehe: [18, 48] },
-  linden: { name: 'Linden Quarter', farbe: '#4f8a4a', hoehe: [10, 22] },
-  muenz: { name: 'Mint District', farbe: '#4a6fa8', hoehe: [36, 90] },
-  hafen: { name: 'Harbor', farbe: '#3e6e7a', hoehe: [6, 15] },
+  // order matters: a point belongs to the first district whose outline contains it
+  lichter: { name: 'Lights District', farbe: '#e0b23c', hoehe: [16, 40], umriss: L([[590, 250], [870, 300], [862, 548], [590, 488]]) },
+  linden: { name: 'Linden Quarter', farbe: '#4f8a4a', hoehe: [10, 22], umriss: L([[870, 300], [1100, 340], [1262, 385], [1292, 622], [1080, 598], [862, 548]]) },
+  muenz: { name: 'Mint District', farbe: '#4a6fa8', hoehe: [34, 80], umriss: L([[880, 30], [1165, 30], [1250, 250], [1262, 385], [1100, 340], [870, 300]]) },
+  nordstadt: { name: 'North End', farbe: '#a8763e', hoehe: [14, 30], umriss: L([[80, 30], [880, 30], [870, 300], [590, 250], [300, 170], [80, 110]]) },
+  theater: { name: 'Theater District', farbe: '#7a4fa0', hoehe: [12, 26], umriss: L([[0, 110], [300, 170], [590, 250], [590, 488], [320, 440], [0, 410]]) },
+  florian: { name: 'Florian Quarter', farbe: '#a4483a', hoehe: [9, 18], umriss: L([[0, 410], [320, 440], [590, 488], [565, 655], [330, 618], [60, 600], [0, 600]]) },
+  hafen: { name: 'Harbor', farbe: '#3e6e7a', hoehe: [6, 15], umriss: L([[0, 600], [60, 600], [330, 618], [565, 655], [590, 488], [862, 548], [1080, 598], [1292, 622], [1345, 740], [1430, 900], [1390, 960], [0, 760]]) },
 };
 
-// District of each block, row by row (north → south), west → east.
-const RASTER = [
-  ['theater', 'nordstadt', 'nordstadt', 'nordstadt', 'muenz'],
-  ['florian', 'theater', 'lichter', 'linden', 'muenz'],
-  ['florian', 'florian', 'lichter', 'linden', 'linden'],
-  ['florian', 'florian', 'hafen', 'hafen', 'hafen'],
-  ['hafen', 'hafen', 'hafen', 'hafen', 'hafen'],
+// Streets as traced lines. breite: carriageway in metres.
+const STRASSEN = [
+  { key: 'w40', name: 'W 40 ST', breite: 12, punkte: L([[150, 70], [420, 100], [700, 108], [880, 95], [1150, 108]]) },
+  { key: 'w41', name: 'W 41 ST', breite: 12, punkte: L([[110, 235], [340, 282], [590, 330], [880, 350], [1100, 368], [1242, 392]]) },
+  { key: 'w42', name: 'W 42 ST', breite: 14, punkte: L([[30, 330], [300, 385], [560, 418], [745, 425], [895, 440]]) },
+  { key: 'w43', name: 'W 43 ST', breite: 16, punkte: L([[0, 410], [320, 442], [590, 490], [860, 548], [1080, 578], [1288, 626]]) },
+  { key: 'w44', name: 'W 44 ST', breite: 12, punkte: L([[60, 590], [330, 612], [560, 645], [820, 693], [1060, 740], [1225, 795]]) },
+  { key: 'kai', name: 'Harbor Front', breite: 12, punkte: L([[150, 648], [480, 688], [800, 708], [1000, 758], [1200, 835], [1335, 880]]) },
+  { key: 'av3', name: '3 AV', breite: 14, punkte: L([[190, 100], [190, 225], [150, 400], [100, 600]]) },
+  { key: 'av4', name: '4 AV', breite: 14, punkte: L([[360, 100], [350, 250], [315, 430], [285, 625]]) },
+  { key: 'av5', name: '5 AV', breite: 16, punkte: L([[600, 90], [590, 240], [585, 480], [548, 668]]) },
+  { key: 'av6', name: '6 AV', breite: 19, punkte: L([[880, 60], [866, 350], [845, 560], [815, 720]]) },
+  { key: 'av7', name: '7 AV', breite: 16, punkte: L([[1165, 110], [1222, 250], [1268, 420], [1298, 630], [1340, 740], [1380, 880]]) },
+  { key: 'muenzgasse', name: 'Mint Lane', breite: 10, punkte: L([[880, 160], [1010, 150], [1200, 182]]) },
+  { key: 'boersenstr', name: 'Exchange Street', breite: 10, punkte: L([[878, 240], [1050, 252], [1228, 262]]) },
+  { key: 'bahnhofstr', name: 'Station Road', breite: 10, punkte: L([[450, 100], [452, 160]]) },
+  { key: 'marktstr', name: 'Market Street', breite: 10, punkte: L([[470, 140], [700, 152], [868, 168]]) },
+  { key: 'theatergasse', name: 'Theater Lane', breite: 10, punkte: L([[60, 280], [330, 335], [588, 376]]) },
+  { key: 'florianstr', name: 'Florian Street', breite: 10, punkte: L([[20, 500], [310, 527], [572, 570]]) },
+  { key: 'platzsued', name: 'Plaza Street', breite: 10, punkte: L([[745, 487], [740, 693]]) },
+  { key: 'leuchtfeuerweg', name: 'Lighthouse Way', breite: 12, punkte: L([[190, 225], [745, 425], [1010, 610], [1180, 760], [1385, 905]]) },
 ];
 
-// Named places. bloecke: blocks the place fills; u, v: its centre (default: centre of the first block).
+// Named places (centre point on the map).
 const ORTE = [
-  { key: 'zentralstation', name: 'Central Station', art: 'bahnhof', bloecke: [[1, 0]] },
-  { key: 'markthalle', name: 'Market Hall', art: 'halle', bloecke: [[2, 0]] },
-  { key: 'funkhaus', name: 'Wave 44 Radio House', art: 'funk', bloecke: [[3, 0]] },
-  { key: 'brask', name: 'Brask Tower', art: 'turm', bloecke: [[4, 0]] },
-  { key: 'klinikum', name: 'St. Florian Hospital', art: 'klinik', bloecke: [[0, 1]] },
-  { key: 'sternentheater', name: 'Star Theater', art: 'theater', bloecke: [[1, 1]] },
-  { key: 'rathaus', name: 'City Hall', art: 'amt', bloecke: [[2, 1]], u: 2.35, v: 1.5 },
-  { key: 'glockenhof', name: 'Bell Court', art: 'hof', bloecke: [[2, 1]], u: 2.75, v: 1.5 },
-  { key: 'praesidium', name: 'Police HQ', art: 'polizei', bloecke: [[3, 1]] },
-  { key: 'boerse', name: 'Exchange Hall', art: 'halle', bloecke: [[4, 1]], u: 4.5, v: 1.3 },
-  { key: 'muenzplatz', name: 'Mint Square', art: 'platz', bloecke: [[4, 1]], u: 4.5, v: 1.8 },
-  { key: 'umspannwerk', name: 'West Substation', art: 'strom', bloecke: [[0, 2]] },
-  { key: 'wache9', name: 'Station 9', art: 'wache', bloecke: [[1, 2]] },
-  { key: 'platz', name: 'Plaza of Lights', art: 'platz', bloecke: [[2, 2]], radius: 34 },
-  { key: 'lindenpark', name: 'Linden Park', art: 'park', bloecke: [[3, 2], [4, 2]], u: 4, v: 2.5 },
-  { key: 'fischhalle', name: 'Fish Hall', art: 'halle', bloecke: [[2, 3]] },
-  { key: 'containerhof', name: 'Container Yard', art: 'container', bloecke: [[3, 3], [4, 3]], u: 4, v: 3.5 },
-  { key: 'zollhof', name: 'Customs Yard', art: 'hof', bloecke: [[0, 4]] },
-  { key: 'werft', name: 'Old Shipyard', art: 'werft', bloecke: [[1, 4]] },
-  { key: 'fischmarkt', name: 'Fish Market', art: 'markt', bloecke: [[2, 4]] },
-  { key: 'leuchtfeuer', name: 'Old Lighthouse', art: 'leuchtturm', bloecke: [[4, 4]], u: 5.35, v: 5.45 },
-].map((o) => ({ ...o, i: o.bloecke[0][0], j: o.bloecke[0][1], u: o.u ?? o.bloecke[0][0] + 0.5, v: o.v ?? o.bloecke[0][1] + 0.5 }));
+  { key: 'platz', name: 'Plaza of Lights', art: 'platz', px: [745, 425], radius: 40 },
+  { key: 'rathaus', name: 'City Hall', art: 'amt', px: [668, 362] },
+  { key: 'glockenhof', name: 'Bell Court', art: 'hof', px: [826, 372] },
+  { key: 'zentralstation', name: 'Central Station', art: 'bahnhof', px: [455, 180] },
+  { key: 'markthalle', name: 'Market Hall', art: 'halle', px: [660, 175] },
+  { key: 'funkhaus', name: 'Wave 44 Radio House', art: 'funk', px: [815, 200] },
+  { key: 'brask', name: 'Brask Tower', art: 'turm', px: [1085, 205] },
+  { key: 'boerse', name: 'Exchange Hall', art: 'halle', px: [990, 290] },
+  { key: 'muenzplatz', name: 'Mint Square', art: 'platz', px: [1150, 305] },
+  { key: 'sternentheater', name: 'Star Theater', art: 'theater', px: [445, 345] },
+  { key: 'klinikum', name: 'St. Florian Hospital', art: 'klinik', px: [215, 495] },
+  { key: 'umspannwerk', name: 'West Substation', art: 'strom', px: [200, 560] },
+  { key: 'wache9', name: 'Station 9', art: 'wache', px: [430, 525] },
+  { key: 'praesidium', name: 'Police HQ', art: 'polizei', px: [945, 375] },
+  { key: 'lindenpark', name: 'Linden Park', art: 'park', px: [1090, 480] },
+  { key: 'fischhalle', name: 'Fish Hall', art: 'halle', px: [700, 605] },
+  { key: 'containerhof', name: 'Container Yard', art: 'container', px: [1150, 725] },
+  { key: 'zollhof', name: 'Customs Yard', art: 'hof', px: [225, 630] },
+  { key: 'werft', name: 'Old Shipyard', art: 'werft', px: [410, 652] },
+  { key: 'fischmarkt', name: 'Fish Market', art: 'markt', px: [705, 688] },
+  { key: 'leuchtfeuer', name: 'Old Lighthouse', art: 'leuchtturm', px: [1385, 905] },
+].map((o) => ({ ...o, ...P(o.px) }));
+
+function kuesteY(px) {   // map y of the coast at map x (for placing piers)
+  const k = [[0, 645], [60, 618], [150, 652], [480, 707], [800, 728], [1000, 780], [1200, 858], [1330, 903]];
+  for (let a = 0; a < k.length - 1; a++) if (px >= k[a][0] && px <= k[a + 1][0]) return k[a][1] + (k[a + 1][1] - k[a][1]) * (px - k[a][0]) / (k[a + 1][0] - k[a][0]);
+  return 900;
+}
 
 export const LICHTHAFEN = {
   name: 'Lighthaven',
-  spalten: 5,
-  reihen: 5,
-  avenues: ['3 AV', '4 AV', '5 AV', '6 AV', '7 AV', '8 AV'],
+  avenues: ['3 AV', '4 AV', '5 AV', '6 AV', '7 AV'],
   strassen: ['W 40 ST', 'W 41 ST', 'W 42 ST', 'W 43 ST', 'W 44 ST', 'Harbor Front'],
   viertel: VIERTEL,
   orte: ORTE,
-  // Seen from almost everywhere (bible: orientation). hoehe in metres.
+  strassennetz: STRASSEN,
+  // Playable area: west bank of the river, north of the sea. Everything outside is scenery.
+  kern: L([[60, 60], [1160, 60], [1232, 250], [1278, 420], [1308, 640], [1352, 760], [1408, 900], [1398, 930], [1360, 918], [1200, 860], [1000, 783], [800, 732], [480, 712], [150, 668], [40, 612], [20, 330]]),
   wahrzeichen: [
-    { key: 'brask', name: 'Brask Tower', u: 4.5, v: 0.5, hoehe: 120 },
-    { key: 'sendemast', name: 'Wave 44 Mast', u: 3.5, v: 0.5, hoehe: 70 },
-    { key: 'bildschirme', name: 'The 400 Screens', u: 2.5, v: 2.5, hoehe: 30 },
-    { key: 'leuchtfeuer', name: 'Old Lighthouse', u: 5.35, v: 5.45, hoehe: 34 },
+    { key: 'brask', name: 'Brask Tower', ...P([1085, 205]), hoehe: 120 },
+    { key: 'sendemast', name: 'Wave 44 Mast', ...P([815, 200]), hoehe: 70 },
+    { key: 'bildschirme', name: 'The 400 Screens', ...P([745, 425]), hoehe: 30 },
+    { key: 'leuchtfeuer', name: 'Old Lighthouse', ...P([1385, 905]), hoehe: 34 },
   ],
   linien: {
-    // Elevated railway on a viaduct, diagonal through the north like on the drawn map: from the north-west,
-    // a stop at Central Station (north of W 40 ST), then across the river on its own bridge.
-    hochbahn: { punkte: [[-1.6, -1.0], [0, -0.55], [1.5, -0.22], [3.2, -0.12], [4.8, -0.2], [5.45, -0.05], [6.9, 0.2]], halt: 'zentralstation' },
-    // Old diagonal street from before the fire: from the north-west over the plaza to the lighthouse.
-    leuchtfeuerweg: [[0, 0], [2.5, 2.5], [4.6, 4.6], [5.35, 5.45]],
+    // Railway on a viaduct, diagonal through the north (from the north-west to the river bridge), stops at Central Station.
+    hochbahn: { punkte: L([[0, 60], [300, 158], [455, 200], [600, 243], [800, 290], [1000, 322], [1190, 290], [1360, 270], [1536, 250]]), halt: 'zentralstation' },
+    // Old diagonal street from before the fire (bible): from the north-west over the plaza to the lighthouse.
+    leuchtfeuerweg: L([[190, 225], [745, 425], [1010, 610], [1180, 760], [1385, 905]]),
     // Disused tunnel under 4 AV (bible: Baulos 7), from Station 9 down to the vault under the harbor.
-    baulos7: { avenue: '4 AV', k: 1, v0: 1.5, v1: 5 },
-    // Lake in Linden Park (centre in grid units, radii in metres) and the roundabout where the river road meets the harbor.
-    see: { u: 4.25, v: 2.55, rx: 38, rz: 22 },
-    kreisel: { u: 5.1, v: 4.05, r: 16 },
-    // River road along the west bank, from the North Bridge down to the roundabout.
-    uferstrasse: [[5.05, -0.3], [5.12, 1.0], [5.08, 2.0], [5.14, 3.0], [5.1, 4.05]],
+    baulos7: { avenue: '4 AV', punkte: L([[315, 430], [285, 625], [282, 700]]) },
+    park: L([[930, 395], [1080, 380], [1250, 412], [1272, 560], [1150, 590], [1000, 575], [895, 552], [888, 450]]),
+    see: { ...P([1095, 497]), rx: 66, rz: 26, dreh: 12 },
+    kreisel: { ...P([1300, 630]), r: 17 },
+    containerfeld: L([[1080, 680], [1230, 700], [1240, 790], [1090, 772]]),
   },
   wasser: {
-    fluss: { name: 'The Lichte', u0: 5.45, u1: 6.6 },        // east, the far bank is scenery only
-    meer: { v0: 5.15 },                                        // south of the quay, ships pass by
-    bruecken: [{ v: 1.15, name: 'North Bridge' }, { v: 2.95, name: 'Linden Bridge' }],
-    piers: [0.3, 1.4, 2.6, 3.3, 4.1],                          // u of the piers sticking into the sea
+    fluss: { name: 'The Lichte', breite: 84, linie: L([[1215, 0], [1252, 120], [1300, 250], [1350, 380], [1405, 512], [1458, 640], [1485, 780], [1500, 1024]]) },
+    // land/sea border from the west to the lighthouse spit
+    kueste: L([[0, 645], [60, 618], [150, 652], [480, 707], [800, 728], [1000, 780], [1200, 858], [1330, 903], [1385, 935], [1425, 895], [1445, 800], [1440, 700]]),
+    bruecken: [
+      { name: 'North Bridge', punkte: L([[1215, 282], [1360, 275]]) },
+      { name: 'Linden Bridge', punkte: L([[1290, 490], [1500, 462]]) },
+    ],
+    // piers: where they leave the quay, and their length in metres
+    piers: [[165, 50], [275, 45], [365, 40], [500, 60], [545, 55], [615, 50], [790, 75], [840, 80], [880, 70], [950, 45], [1180, 40]]
+      .map(([px, len]) => ({ ...P([px, kuesteY(px)]), laenge: len })),
   },
-  // How the edges are closed (bible: every border has a reason in the story).
   raender: {
-    nord: 'railway embankment and the elevated line, police barricades under the arches',
+    nord: 'railway embankment and the viaduct, police barricades under the arches',
     west: 'crashed landing pods and barricades, facade scenery behind',
     ost: 'the river, the far bank is scenery with lights',
     sued: 'the sea with ships, the lighthouse at the tip',
   },
 };
 
-export function block(i, j) {
-  if (i < 0 || j < 0 || i >= LICHTHAFEN.spalten || j >= LICHTHAFEN.reihen) return null;
-  const orte = ORTE.filter((o) => o.bloecke.some(([a, b]) => a === i && b === j)).map((o) => o.key);
-  return { i, j, viertel: RASTER[j][i], orte };
-}
-
-export const ort = (key) => ORTE.find((o) => o.key === key) || null;
-
-// A place belongs to a district when its first block does (the lighthouse stands on the harbor tip).
-export const imViertel = (o, viertel) => RASTER[o.j][o.i] === viertel;
-
-// ---------------------------------------------------------------------------------------------
-// Organic geometry in metres (x east, z south). The grid keeps its topology (5 × 5 blocks between
-// 6 avenues and 6 streets/quay) but every crossing is moved, the whole grid is turned a little,
-// and most streets bend. 6 AV stays straight: the main axis from the north down to the harbor.
-
-const ABSTAND = { x: 120, z: 85 };
-const DREH = 6 * Math.PI / 180;
-
-// Hand-shaped offsets: the west leans, the north fans out, the quay waves.
-function versatz(k, l) {
-  let dx = 13 * Math.sin(1.3 * l + 0.7 * k) - (k === 0 ? 14 * (l - 2.5) / 2.5 : 0) + (k === 1 ? -8 * (l - 2.5) / 2.5 : 0);
-  let dz = 9 * Math.sin(1.1 * k + 0.5 * l + 0.6) + (l === 0 ? -10 * Math.cos(0.9 * k) : 0) + (l === 5 ? 14 * Math.sin(2.2 * k + 0.4) : 0);
-  if (k === 3) dx *= 0.15;                       // 6 AV runs straight
-  if (k === 5) dx += 10 * Math.sin(0.9 * l);     // 8 AV follows the river bend
-  return [dx, dz];
-}
-
-export function knoten(k, l) {
-  const [dx, dz] = versatz(k, l);
-  const x = (k - 2.5) * ABSTAND.x + dx, z = (l - 2.5) * ABSTAND.z + dz;
-  return { x: x * Math.cos(DREH) - z * Math.sin(DREH), z: x * Math.sin(DREH) + z * Math.cos(DREH) };
-}
-
-const kurveAvenue = (k, l) => (k === 3 ? 0 : Math.round(9 * Math.sin(2.3 * k + 1.1 * l + 0.4) * 10) / 10);
-const kurveStrasse = (l, k) => Math.round((l === 5 ? 13 : 8) * Math.sin(1.7 * l + 2.9 * k + 1) * 10) / 10;
-
-// A street piece from crossing a to crossing b, bent sideways by kurve metres (quadratic curve).
-function biege(a, b, kurve, n = 8) {
-  const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, lx = b.x - a.x, lz = b.z - a.z, len = Math.hypot(lx, lz);
-  const cx = mx - (lz / len) * kurve * 2, cz = mz + (lx / len) * kurve * 2;   // control point: twice the sag
-  const out = [];
-  for (let s = 0; s <= n; s++) {
-    const t = s / n, u = 1 - t;
-    out.push({ x: u * u * a.x + 2 * u * t * cx + t * t * b.x, z: u * u * a.z + 2 * u * t * cz + t * t * b.z });
+// ---- geometry helpers --------------------------------------------------------------------------
+export function imPolygon(p, poly) {
+  let drin = false;
+  for (let a = 0, b = poly.length - 1; a < poly.length; b = a++) {
+    const A = poly[a], B = poly[b];
+    if ((A.z > p.z) !== (B.z > p.z) && p.x < (B.x - A.x) * (p.z - A.z) / (B.z - A.z) + A.x) drin = !drin;
   }
-  return out;
+  return drin;
 }
-
-// All street pieces of the core: avenues (k fixed, l → l+1) and streets (l fixed, k → k+1).
-export const STRASSENNETZ = [];
-for (let k = 0; k <= 5; k++) for (let l = 0; l < 5; l++) {
-  const kurve = kurveAvenue(k, l);
-  STRASSENNETZ.push({ art: 'avenue', k, l, name: LICHTHAFEN.avenues[k], breite: k === 3 ? 19 : 16, kurve, punkte: biege(knoten(k, l), knoten(k, l + 1), kurve) });
+export function abstandZuLinie(p, linie) {
+  let best = Infinity;
+  for (let a = 0; a < linie.length - 1; a++) {
+    const A = linie[a], B = linie[a + 1], dx = B.x - A.x, dz = B.z - A.z, l2 = dx * dx + dz * dz;
+    const t = Math.max(0, Math.min(1, ((p.x - A.x) * dx + (p.z - A.z) * dz) / l2));
+    best = Math.min(best, Math.hypot(p.x - A.x - t * dx, p.z - A.z - t * dz));
+  }
+  return best;
 }
-for (let l = 0; l <= 5; l++) for (let k = 0; k < 5; k++) {
-  const kurve = kurveStrasse(l, k);
-  STRASSENNETZ.push({ art: l === 5 ? 'kai' : 'strasse', k, l, name: LICHTHAFEN.strassen[l], breite: l === 5 ? 14 : 12, kurve, punkte: biege(knoten(k, l), knoten(k + 1, l), kurve) });
-}
-const stueck = (art, k, l) => STRASSENNETZ.find((s) => (art === 'avenue' ? s.art === 'avenue' : s.art !== 'avenue') && s.k === k && s.l === l);
-
-// Outline of block (i, j) along the street centre lines, clockwise from the north-west corner.
-export function blockPolygon(i, j) {
-  const n = stueck('strasse', i, j).punkte;
-  const o = stueck('avenue', i + 1, j).punkte;
-  const s = [...stueck('strasse', i, j + 1).punkte].reverse();
-  const w = [...stueck('avenue', i, j).punkte].reverse();
-  return [...n.slice(0, -1), ...o.slice(0, -1), ...s.slice(0, -1), ...w.slice(0, -1)];
-}
-
 export function flaeche(poly) {
   let f = 0;
   for (let a = 0; a < poly.length; a++) { const p = poly[a], q = poly[(a + 1) % poly.length]; f += p.x * q.z - q.x * p.z; }
   return Math.abs(f) / 2;
 }
 
-// Grid units → metres, through the moved crossings (also a little outside the grid).
-export function punkt(u, v) {
-  const i = Math.min(4, Math.max(0, Math.floor(u))), j = Math.min(4, Math.max(0, Math.floor(v)));
-  const s = u - i, t = v - j;
-  const a = knoten(i, j), b = knoten(i + 1, j), c = knoten(i, j + 1), d = knoten(i + 1, j + 1);
-  return {
-    x: (1 - s) * (1 - t) * a.x + s * (1 - t) * b.x + (1 - s) * t * c.x + s * t * d.x,
-    z: (1 - s) * (1 - t) * a.z + s * (1 - t) * b.z + (1 - s) * t * c.z + s * t * d.z,
-  };
+export const ort = (key) => ORTE.find((o) => o.key === key) || null;
+export function viertelAn(p) {
+  for (const [k, v] of Object.entries(VIERTEL)) if (imPolygon(p, v.umriss)) return k;
+  return null;
+}
+export const imViertel = (o, viertel) => viertelAn(o) === viertel;
+export const imKern = (p) => imPolygon(p, LICHTHAFEN.kern);
+export function aufStrasse(p, rand = 0) {
+  return STRASSEN.some((s) => abstandZuLinie(p, s.punkte) < s.breite / 2 + rand);
+}
+export function imSee(p) {
+  const s = LICHTHAFEN.linien.see, d = -s.dreh * Math.PI / 180;
+  const dx = p.x - s.x, dz = p.z - s.z, u = dx * Math.cos(d) - dz * Math.sin(d), v = dx * Math.sin(d) + dz * Math.cos(d);
+  return (u / s.rx) ** 2 + (v / s.rz) ** 2 <= 1;
 }
 
-// Water in metres: a river with bends, a coast with harbor basins and a spit with the lighthouse.
-{
-  const W = LICHTHAFEN.wasser;
-  W.flusslinie = [[5.6, -1.4], [5.75, -0.4], [5.55, 0.7], [5.8, 1.8], [5.6, 2.9], [5.75, 3.8], [6.1, 4.8], [6.4, 6.0]].map(([u, v]) => punkt(u, v));
-  W.flussbreite = 70;
-  // Quay line west → east with two basins cut into the land and the spit at the end.
-  W.kueste = [[-1.6, 5.3], [-0.5, 5.15], [0.2, 5.05], [0.75, 5.0], [0.85, 4.75], [1.3, 4.72], [1.4, 5.05], [2.6, 5.1],
-    [3.1, 5.0], [3.2, 4.78], [3.75, 4.76], [3.85, 5.05], [4.6, 5.15], [5.0, 5.35], [5.25, 5.55], [5.45, 5.5], [5.5, 5.2], [5.6, 4.6]].map(([u, v]) => punkt(u, v));
-  W.becken = [
-    { name: 'Customs Fleet', punkte: [[0.75, 5.0], [0.85, 4.75], [1.3, 4.72], [1.4, 5.05]].map(([u, v]) => punkt(u, v)) },
-    { name: 'Fish Basin', punkte: [[3.1, 5.0], [3.2, 4.78], [3.75, 4.76], [3.85, 5.05]].map(([u, v]) => punkt(u, v)) },
-  ];
+// ---- building lots along the streets (Phase 2 builds houses on them) ---------------------------
+function lcg(saat) { let s = saat >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+
+// Do two convex outlines overlap (separating axis test), with a gap of luft metres?
+function ueberlappt(A, B, luft = 0) {
+  for (const poly of [A, B]) for (let i = 0; i < poly.length; i++) {
+    const p = poly[i], q = poly[(i + 1) % poly.length], nx = q.z - p.z, nz = p.x - q.x, l = Math.hypot(nx, nz);
+    const proj = (P) => P.map((e) => (e.x * nx + e.z * nz) / l);
+    const a = proj(A), b = proj(B);
+    if (Math.max(...a) + luft <= Math.min(...b) || Math.max(...b) + luft <= Math.min(...a)) return false;
+  }
+  return true;
+}
+
+// A lot: centre x, z, size w (along the street) × d (deep), turn dreh (radians), district and height.
+export function parzellen(saat = 44) {
+  const r = lcg(saat), out = [], gw = 4;           // gw: sidewalk
+  const platz = ort('platz'), park = LICHTHAFEN.linien.park, container = LICHTHAFEN.linien.containerfeld;
+  const frei = (p) => imKern(p) && !imPolygon(p, park) && !imPolygon(p, container)
+    && Math.hypot(p.x - platz.x, p.z - platz.z) > platz.radius + 8
+    && abstandZuLinie(p, LICHTHAFEN.linien.hochbahn.punkte) > 7;
+  for (const s of STRASSEN) for (let a = 0; a < s.punkte.length - 1; a++) {
+    const A = s.punkte[a], B = s.punkte[a + 1], lx = B.x - A.x, lz = B.z - A.z, len = Math.hypot(lx, lz);
+    const ux = lx / len, uz = lz / len, nx = -uz, nz = ux, dreh = Math.atan2(uz, ux);
+    for (const [seite, reihe] of [[1, 0], [-1, 0], [1, 1], [-1, 1]]) {
+      let t = 4 + r() * 4;
+      while (t < len - 4) {
+        const w = 8 + r() * 11, d = 9 + r() * 9;
+        const m = s.breite / 2 + gw + d / 2 + reihe * 20;
+        const c = { x: A.x + ux * (t + w / 2) + nx * m * seite, z: A.z + uz * (t + w / 2) + nz * m * seite };
+        const ecken = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => ({ x: c.x + ux * i * w / 2 + nx * j * d / 2, z: c.z + uz * i * w / 2 + nz * j * d / 2 }));
+        const ok = frei(c) && !aufStrasse(c, 2.5) && ecken.every((e) => frei(e) && !aufStrasse(e, 2.5))
+          && out.every((o) => Math.hypot(o.x - c.x, o.z - c.z) > 40 || !ueberlappt(o.ecken, ecken, 1.5));
+        if (ok) {
+          const vk = viertelAn(c) || 'hafen', h = VIERTEL[vk].hoehe;
+          out.push({ x: c.x, z: c.z, w, d, dreh, ecken, viertel: vk, hoehe: Math.round(h[0] + r() * r() * (h[1] - h[0])) });
+        }
+        t += w + 1 + r() * 2;
+      }
+    }
+  }
+  return out;
 }
