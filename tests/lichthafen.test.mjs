@@ -84,3 +84,63 @@ test('der Tunnel Baulos 7 liegt unter der 4 AV', () => {
   assert.equal(L.linien.baulos7.avenue, '4 AV');
   assert.equal(L.avenues.indexOf(L.linien.baulos7.avenue), L.linien.baulos7.k);
 });
+
+// --- organisch: die Stadt ist kein starres Rechteckraster ---
+import { knoten, STRASSENNETZ, blockPolygon, punkt, flaeche } from '../quelle/lichthafen.js';
+
+const winkel = (a, b) => Math.atan2(b.z - a.z, b.x - a.x) * 180 / Math.PI;
+
+test('organisch: Avenues laufen nicht parallel, das Raster ist gedreht und verzogen', () => {
+  const w = [0, 1, 2, 3, 4, 5].map((k) => winkel(knoten(k, 0), knoten(k, 4)));
+  assert.ok(Math.max(...w) - Math.min(...w) >= 4, 'Avenues zu parallel: ' + w.map((x) => x.toFixed(1)));
+  const st = winkel(knoten(0, 2), knoten(5, 2));
+  assert.ok(Math.abs(st) >= 3, 'W 42 ST liegt genau waagerecht');
+  // kein Knoten liegt auf seinem Rasterplatz
+  let gerade = 0;
+  for (let k = 0; k <= 5; k++) for (let l = 0; l <= 5; l++) {
+    const p = knoten(k, l);
+    if (Math.abs(p.x - (k - 2.5) * 120) < 1 && Math.abs(p.z - (l - 2.5) * 85) < 1) gerade++;
+  }
+  assert.ok(gerade <= 1);
+});
+
+test('organisch: die meisten Straßen sind gebogen, die Hauptachse 6 AV zum Hafen bleibt gerade', () => {
+  const krumm = STRASSENNETZ.filter((s) => Math.abs(s.kurve) > 2);
+  assert.ok(krumm.length >= STRASSENNETZ.length / 2, `${krumm.length}/${STRASSENNETZ.length} gebogen`);
+  for (const s of STRASSENNETZ.filter((s) => s.art === 'avenue' && s.k === 3)) assert.equal(s.kurve, 0);
+  for (const s of STRASSENNETZ) {
+    assert.ok(s.punkte.length >= 6);
+    assert.ok(s.breite >= 10 && s.breite <= 20);
+    assert.ok(s.name);
+  }
+});
+
+test('organisch: Blöcke sind unterschiedlich groß, aber alle bebaubar', () => {
+  const f = [];
+  for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) {
+    const p = blockPolygon(i, j);
+    assert.ok(p.length >= 12, 'Block mit gebogenen Kanten braucht viele Ecken');
+    f.push(flaeche(p));
+  }
+  assert.ok(Math.min(...f) > 6000 && Math.max(...f) < 16000, f.map(Math.round).join(','));
+  assert.ok(Math.max(...f) / Math.min(...f) > 1.25, 'alle Blöcke fast gleich groß');
+});
+
+test('organisch: runder Platz, Park mit See, gebogener Fluss, Küste mit Becken, Kreisverkehr, Landzunge', () => {
+  assert.ok(ort('platz').radius >= 25);
+  const see = L.linien.see;
+  assert.ok(see.rx > 10 && see.rz > 10);
+  const fl = L.wasser.flusslinie;
+  assert.ok(fl.length >= 5);
+  const dx = fl.map((p) => p.x);
+  assert.ok(Math.max(...dx) - Math.min(...dx) > 40, 'Fluss ist eine gerade Linie');
+  assert.ok(L.wasser.kueste.length >= 8);
+  assert.ok(L.wasser.becken.length >= 2);
+  assert.ok(L.linien.kreisel.r >= 12);
+  // Leuchtturm steht auf der Landzunge zwischen Fluss und Meer
+  const lt = punkt(ort('leuchtfeuer').u, ort('leuchtfeuer').v);
+  assert.ok(lt.x > knoten(5, 5).x - 20, 'Leuchtturm liegt im Südosten');
+  // Bahn: schräg durch den Norden
+  const b = L.linien.hochbahn.punkte.map(([u, v]) => punkt(u, v));
+  assert.ok(Math.abs(winkel(b[0], b[b.length - 1])) > 5, 'Bahn verläuft nicht schräg');
+});
