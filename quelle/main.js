@@ -200,7 +200,7 @@ async function start() {
     anzeige.hinweis(st && !text.startsWith('*') ? `${st}: “${text}”` : text.replace(/\*/g, ''), 2.8);
   };
   const ereignisse = new Ereignisse({ scene, raum, setze: (art, x, z, opt) => gefecht.setze(art, x, z, opt), sag,
-    drohne: () => gefecht.lbild._baue(), gegner: () => gefecht.schlacht.gegner, treffe: (g, s) => gefecht.schlacht.treffe(g, s, false, false), schuss, klang, spieler, teile: (W.graubox && W.graubox.teile) || [], innen: W.innen || [] });
+    drohne: () => gefecht.lbild._baue(), gegner: () => gefecht.schlacht.gegner, treffe: (g, s) => { if (!gefecht.fern) gefecht.schlacht.treffe(g, s, false, false); }, schuss, klang, spieler, teile: (W.graubox && W.graubox.teile) || [], innen: W.innen || [] });
   const leitung = new Freileitung((W.lichter || []).filter((p) => p.y < 9).map((p) => ({ x: p.x, z: p.z })));
   Object.assign(spiel, { heldenbild, faeuste, blitzK, bild2, kraefte });
 
@@ -261,7 +261,12 @@ async function start() {
 
   // Die Kampagne spricht nur über diese schmale Schnittstelle mit dem Spiel.
   const welt = {
-    ort: () => spieler.k,
+    // co-op: whichever player is closer to the mark counts (either of you can reach a place)
+    ort: () => {
+      const P = schlacht.partner, m = lauf.marke;
+      if (P && !P.tot && m && Math.hypot(P.x - m[0], P.z - m[1]) < Math.hypot(spieler.k.x - m[0], spieler.k.z - m[1])) return P;
+      return spieler.k;
+    },
     lebend: () => gefecht.lebend(),
     milde: () => gnade.milde(spieler.k.x, spieler.k.z),
     setze: (art, x, z, opt) => gefecht.setze(art, x, z, opt),
@@ -300,7 +305,7 @@ async function start() {
     gast: () => netz.offen && netz.rolle === 'gast',
     wirt: () => netz.offen && netz.rolle === 'wirt',
     status: (t) => { $('z-status').textContent = t || ''; },
-    startDaten: () => ({ art: lauf.art, x: spieler.k.x, y: spieler.k.y, z: spieler.k.z, gier: spieler.gier, zeit: spiel.zeit }),
+    startDaten: () => ({ art: lauf.art, x: spieler.k.x, y: spieler.k.y, z: spieler.k.z, gier: spieler.gier, zeit: spiel.zeit, marke: lauf.marke, ziel: koop.ziel }),
     zeige: () => {
       const an = netz.offen || netz.zustand === 'warte' || netz.zustand === 'suche';
       $('m-zusammen').classList.toggle('verbunden', an);
@@ -339,7 +344,24 @@ async function start() {
     if (lauf.art === 'mit') zumMenue();
     if (menue.seite === 'zusammen') koop.zeige();
   });
-  netz.an('start', (m) => { if (netz.rolle === 'gast') beginne('mit', m); });
+  netz.an('start', (m) => { if (netz.rolle === 'gast') { beginne('mit', m); if (m.marke) welt.marke(m.marke); if (m.ziel) anzeige.ziel(m.ziel); } });
+  // the story: the host's campaign talks to the world through 'welt'; these calls go to the guest as well
+  const FERN_WELT = ['funk', 'ziel', 'marke', 'zeit', 'schirme', 'wetter', 'ereignis', 'versetze'];
+  for (const n of FERN_WELT) { const f = welt[n]; welt[n] = (...a) => { if (koop.wirt() && lauf.art !== 'menue') netz.sende('kw', { n, a }); if (n === 'ziel') koop.ziel = a[0]; return f(...a); }; }
+  netz.an('kw', (m) => {
+    if (lauf.art !== 'mit' || !FERN_WELT.includes(m.n)) return;
+    if (m.n === 'versetze') welt.versetze(m.a[0] + 1.2, m.a[1] + 1.2);   // never on top of Funke
+    else welt[m.n](...m.a);
+  });
+  netz.an('ke', (e) => {
+    if (lauf.art !== 'mit') return;
+    if (e.typ === 'start') { anzeige.banner(e.titel, `Chapter ${e.kapitel} · ${KAPITEL[e.kapitel - 1] || ''}`, 3.4); klang.fanfare(); }
+    else if (e.typ === 'geschafft') { anzeige.banner('Mission complete', e.titel, 3.4, 'blau'); klang.geschafft(); held.heile(100); ereignisse.leeren(); }
+    else if (e.typ === 'gesichert') anzeige.hinweis('Secured', 1.6);
+    else if (e.typ === 'leuteWeg') anzeige.hinweis(e.rest > 0 ? `A civilian is down – ${e.rest} left. Keep the robots off them!` : 'The civilians are lost', 2.4);
+    else if (e.typ === 'ende') anzeige.banner('The city is free', 'Campaign complete', 6, 'blau');
+    else if (e.typ === 'gescheitert') anzeige.hinweis('Funke fell – back at the last safe point', 3);
+  });
   // the battle: the host sends pictures and shots, the guest sends its hits; robot blows on the guest come back as 'aua'
   netz.an('w', (m) => { if (lauf.art === 'mit') gefecht.spiegelBild(m); });
   netz.an('gs', (m) => { if (lauf.art === 'mit') gefecht.spiegelSchuesse(m.l); });
@@ -499,7 +521,7 @@ async function start() {
       anzeige.hinweis('Back next to Funke', 2.5);
       return;
     }
-    if (lauf.kampagne && lauf.kampagne.zustand === 'laeuft') { lauf.kampagne.gescheitert(); anzeige.hinweis('Back at the last safe point', 3); }
+    if (lauf.kampagne && lauf.kampagne.zustand === 'laeuft') { lauf.kampagne.gescheitert(); anzeige.hinweis('Back at the last safe point', 3); if (koop.wirt()) netz.sende('ke', { typ: 'gescheitert' }); }
     else gefecht.raeume();
   };
 
@@ -957,9 +979,11 @@ async function start() {
           lauf.platz.uhr = 1.5;
         }
       }
+      if (lauf.art === 'mit') ereignisse.schritt(dt);   // co-op guest: the host's story events, as pictures
       if (lauf.kampagne && !lauf.tot) {
         ereignisse.schritt(dt);
         for (const e of lauf.kampagne.schritt(dt)) {
+          if (koop.wirt() && ['start', 'geschafft', 'gesichert', 'leuteWeg', 'ende'].includes(e.typ)) netz.sende('ke', { typ: e.typ, titel: e.mission && e.mission.titel, kapitel: e.mission && e.mission.kapitel, rest: e.rest });
           if (e.typ === 'start') { verkehr.raeumen = true; anzeige.banner(e.mission.titel, `Chapter ${e.mission.kapitel} · ${KAPITEL[e.mission.kapitel - 1] || ''}`, 3.4); klang.fanfare(); }
           else if (e.typ === 'geschafft') {
             anzeige.banner('Mission complete', e.mission.titel, 3.4, 'blau'); klang.geschafft();
