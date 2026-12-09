@@ -10,6 +10,7 @@ import { nutzeNetz, naechstesZiel } from './pfad.js';
 import { Leitlicht } from './leitlicht.js';
 import { Brenner, FUNKE } from './funke.js';
 import { Feuerbild } from './feuerbild.js';
+import { imBau } from './innen.js';
 import { Glut, Freileitung, LEITUNG } from './glutleitung.js';
 import { kampagneNachLichthafen } from './lichtkampagne.js';
 import { vorlagen } from './strasse.js';
@@ -183,7 +184,7 @@ async function start() {
   // Was gerade läuft: 'menue', 'frei', 'wellen' oder 'kampagne'
   const lauf = { art: 'menue', pause: false, pauseSeit: 0, tot: 0, wellen: null, punkte: 0, roboter: 0, kampagne: null, marke: null, siegUhr: 0 };
   const spiel = { scene, kamera, bild, himmel, wetter, luft, blaster, schuss, klang, spieler, verkehr, fuhrpark, raum, W, M, T, eingabe, gefecht, anzeige, lauf, zeit, stufe, uhr: 0, modelle: { stadt: mStadt, autos: mAutos, kampf: mKampf } };
-  spiel.leit = leit; window.__spiel = spiel;
+  spiel.leit = leit; spiel.lauf = lauf; window.__spiel = spiel;
   const kraefteC = { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, bild2, schuss, raum, lauf, blaster, faeuste, blitzK, handy };
   const kraefte = baueKraefte(kraefteC);
   const brenner = new Brenner(), granaten = [], feuerbild = new Feuerbild(scene), glut = new Glut(), GLUT_WURF = 24;
@@ -263,7 +264,14 @@ async function start() {
     zeit: (n) => { setzeZeit(n); kernHalo(n === 'dunkel'); if (W.schirme) W.schirme(n === 'dunkel' ? 'aus' : spiel.schirme || 'an'); },
     schirme: (art) => { spiel.schirme = art; if (W.schirme) W.schirme(art); },
     wetter: (was) => { wetter.erzwinge(was); wetter.rest = 1e9; },
-    versetze: (x, z) => spieler.setzeOrt(x, z),
+    // back to a point: inside a building, onto the nearest floor of it (the mission start: its own start point)
+    versetze: (x, z) => {
+      for (const b of W.innen || []) {
+        if (Math.hypot(x - b.start.x, z - b.start.z) < 1) return spieler.setzeOrt(b.start.x, b.start.z, b.start.gier, b.start.y + 0.05);
+        if (imBau(b, x, z, 0)) return spieler.setzeOrt(x, z, spieler.gier, 0.05);
+      }
+      spieler.setzeOrt(x, z);
+    },
     weiter: () => eingabe.war('weiter'),
     boss: (an, d) => { gefecht.bossPlan = an && d ? { mitte: d.ort, name: d.name, titel: d.titel, radius: d.radius } : null; },
   };

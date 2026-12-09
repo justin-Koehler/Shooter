@@ -33,6 +33,9 @@ export class Raum {
 
   // Bewegt den Körper k = { x, y, z, vy, r, h, boden } um (dx, dz), lässt ihn fallen und löst Zusammenstöße.
   bewege(k, dx, dz, dt, extra = null, grenze = null) {
+    // a body that lost its place (Infinity/NaN) would make the grid loop below run forever: freeze it instead
+    if (!Number.isFinite(k.x + k.z + dx + dz)) { if (!Number.isFinite(k.x + k.z)) { k.x = k.alt ? k.alt.x : 0; k.z = k.alt ? k.alt.z : 0; } return; }
+    if (!Number.isFinite(k.y)) { k.y = 0; k.vy = 0; }
     const weg = Math.hypot(dx, dz);
     let n = Math.max(1, Math.ceil(weg / (k.r * 0.5)), Math.ceil(dt / 0.02));
     if (n > 40) { const f = 40 / n; n = 40; dx *= f; dz *= f; dt = Math.min(dt, 0.8); }
