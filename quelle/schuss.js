@@ -117,7 +117,7 @@ export class Schuss {
     this.kamera = new THREE.PerspectiveCamera(52, 1, 0.03, 8);
     this.sonne = new THREE.DirectionalLight(0xffffff, 1);
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1);
-    this.blitzLicht = new THREE.PointLight(0x66d8ff, 0, 3, 1.5);
+    this.blitzLicht = new THREE.PointLight(0xffa050, 0, 3, 1.5);
     // Stadtlicht: Neonschein von vorn-oben und eine kühle Kante von hinten, damit die Waffe nachts nicht absäuft
     this.fuell = new THREE.DirectionalLight(0xffc6e8, 0);
     this.kante = new THREE.DirectionalLight(0x7fe0ff, 0);
@@ -143,8 +143,8 @@ export class Schuss {
     this.glutStoff = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.35, 0.12, 0.03), toneMapped: false });
     if (blaster.teil.glut) blaster.teil.glut.traverse((o) => { if (o.isMesh) o.material = this.glutStoff; });
     // Mündungsblitz
-    const bg = new THREE.PlaneGeometry(0.34, 0.34);
-    this.blitz = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ map: sternTextur(), color: 0x9fe8ff, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+    const bg = new THREE.PlaneGeometry(0.36, 0.36);
+    this.blitz = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ map: sternTextur(), color: 0xffc070, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, opacity: 0 }));
     this.blitz.renderOrder = 5;
     this.szene.add(this.blitz);
 
@@ -159,7 +159,7 @@ export class Schuss {
     for (const a of [this.bA, this.bB, this.bS]) a.setUsage(THREE.DynamicDrawUsage);
     g.setAttribute('aA', this.bA); g.setAttribute('aB', this.bB); g.setAttribute('aStark', this.bS);
     g.instanceCount = N;
-    this.bolzenNetz = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uFarbe: { value: new THREE.Color(0.2, 0.75, 1.0) } }, vertexShader: BOLZEN_V, fragmentShader: BOLZEN_F, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
+    this.bolzenNetz = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uFarbe: { value: new THREE.Color(1.0, 0.5, 0.15) } }, vertexShader: BOLZEN_V, fragmentShader: BOLZEN_F, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
     this.bolzenNetz.frustumCulled = false; this.bolzenNetz.renderOrder = 7;
     scene.add(this.bolzenNetz);
 
@@ -193,8 +193,17 @@ export class Schuss {
     scene.add(this.flecken);
 
     // Licht des Mündungsblitzes in der Welt
-    this.weltBlitz = new THREE.PointLight(0x66d8ff, 0, 16, 1.6);
+    this.weltBlitz = new THREE.PointLight(0xff9a40, 0, 16, 1.6);
     scene.add(this.weltBlitz);
+
+    // thin trail from muzzle to the hit, lingers a moment
+    this.spuren = []; this.spurNetz = bolzenNetz(24, [1.0, 0.62, 0.3], 0.22);
+    scene.add(this.spurNetz.netz);
+    // impact flash on robots (hit = small, kill = big)
+    this.knalle = [];
+    const km = () => new THREE.MeshBasicMaterial({ map: sternTextur(), color: 0xffd090, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, fog: false });
+    for (let k = 0; k < 6; k++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), km()); m.visible = false; m.renderOrder = 8; scene.add(m); this.knalle.push({ m, t: 1, gross: 1 }); }
+    this.knallNr = 0;
 
     this.tritt = 0; this.lade = 0; this.zeit = 0; this.schatten = 1; this.schattenUhr = 0;
     this.schwung = V(0, 0, 0);
@@ -202,12 +211,20 @@ export class Schuss {
   }
 
   // Ein Bolzen von der Mündung zum Ziel. Der Einschlag passiert, wenn er ankommt.
-  feuer(von, ziel, normale, kasten) {
+  // robot: 0 = no robot, 1 = hit, 2 = kill (makes the impact bang louder)
+  feuer(von, ziel, normale, kasten, robot = 0) {
     const l = von.distanceTo(ziel);
-    this.bolzen.push({ von: von.clone(), dir: ziel.clone().sub(von).divideScalar(Math.max(l, 1e-3)), l, weg: Math.min(1.2, l), normale: normale ? normale.clone() : null, kasten });
+    this.bolzen.push({ von: von.clone(), dir: ziel.clone().sub(von).divideScalar(Math.max(l, 1e-3)), l, weg: Math.min(1.2, l), normale: normale ? normale.clone() : null, kasten, robot });
+    this.spuren.push({ a: von.clone(), b: ziel.clone(), t: 0 });
+    if (this.spuren.length > this.spurNetz.n) this.spuren.shift();
     if (this.bolzen.length > this.nB) this.bolzen.shift();
     this.tritt = 1; this.blitzAn = 1;
     this.blitzDreh = Math.random() * 6.28;
+  }
+
+  knall(p, dir, gross) {
+    const kn = this.knalle[this.knallNr = (this.knallNr + 1) % this.knalle.length];
+    kn.m.position.copy(p).addScaledVector(dir, -0.25); kn.t = 0; kn.gross = gross; kn.dreh = Math.random() * 6.28; kn.m.visible = true;
   }
 
   funkenWurf(p, n, anzahl, farbe, tempo = 7) {
@@ -291,19 +308,21 @@ export class Schuss {
     if (this.schlitten) this.schlitten.position.x = this.schlittenX - kick * 0.032;
 
     // Mündungsblitz
-    this.blitzAn = Math.max(0, (this.blitzAn || 0) - dt * 16);
-    this.blitz.material.opacity = this.blitzAn;
+    // show first, then fade: even at a slow frame rate every shot gets one frame of flash
+    this.blitzAn = this.blitzAn || 0;
+    this.blitz.material.opacity = Math.min(1, this.blitzAn * 1.3);
     this.blitz.visible = this.blitzAn > 0.01;
     if (this.blitz.visible) {
-      this.muendung.getWorldPosition(this.blitz.position);
+      this.muendungsOrt(kamera, this.blitz.position);
       this.blitz.quaternion.copy(kamera.quaternion);
       this.blitz.rotateZ(this.blitzDreh || 0);
-      this.blitz.scale.setScalar(0.6 + this.blitzAn * 0.7);
+      this.blitz.scale.setScalar(0.6 + this.blitzAn * 0.8);
       this.blitzLicht.position.copy(this.blitz.position);
     }
     this.blitzLicht.intensity = this.blitzAn * 2.2;
-    this.weltBlitz.intensity = this.blitzAn * 15;
+    this.weltBlitz.intensity = this.blitzAn * 10;
     this.weltBlitz.position.copy(kamera.position).addScaledVector(_c.set(0, 0, -1).applyQuaternion(kamera.quaternion), 1.0);
+    this.blitzAn = Math.max(0, this.blitzAn - dt * 13);
 
     // Bolzen fliegen
     const TEMPO = 240, LANG = 7;
@@ -314,10 +333,13 @@ export class Schuss {
         this.bolzen.splice(k, 1);
         if (b.normale) {
           _a.copy(b.von).addScaledVector(b.dir, b.l);
-          this.funkenWurf(_a, b.normale, 14, [0.3, 0.8, 1.0]);
-          this.funkenWurf(_a, b.normale, 8, [1.0, 0.7, 0.3], 4);
-          this.fleck(_a, b.normale);
-          if (this.treffer) this.treffer(_a, b.normale, b.kasten);
+          this.funkenWurf(_a, b.normale, 14, [1.0, 0.55, 0.2]);
+          this.funkenWurf(_a, b.normale, 8, [1.0, 0.85, 0.6], 4);
+          if (b.robot) {
+            this.funkenWurf(_a, b.normale, b.robot > 1 ? 40 : 22, [1.0, 0.85, 0.5], b.robot > 1 ? 12 : 9);
+            this.knall(_a, b.dir, b.robot > 1 ? 1.1 : 0.55);
+          } else this.fleck(_a, b.normale);
+          if (this.treffer) this.treffer(_a, b.normale, b.kasten, b.robot);
         }
       }
     }
@@ -330,6 +352,24 @@ export class Schuss {
       this.bS.array[k] = 1;
     }
     this.bA.needsUpdate = this.bB.needsUpdate = this.bS.needsUpdate = true;
+
+    // trails fade, impact flashes grow and fade
+    const SN = this.spurNetz;
+    for (let k = this.spuren.length - 1; k >= 0; k--) if ((this.spuren[k].t += dt) > 0.16) this.spuren.splice(k, 1);
+    for (let k = 0; k < SN.n; k++) {
+      const p = this.spuren[k];
+      if (!p) { SN.aus(k); continue; }
+      SN.setze(k, p.a.x, p.a.y, p.a.z, p.b.x, p.b.y, p.b.z, 0.55 * (1 - p.t / 0.16));
+    }
+    SN.fertig();
+    for (const kn of this.knalle) {
+      if (kn.t >= 1) continue;
+      kn.t = Math.min(1, kn.t + dt / 0.13);
+      kn.m.visible = kn.t < 1;
+      kn.m.material.opacity = (1 - kn.t) * 0.9;
+      kn.m.scale.setScalar(kn.gross * (0.5 + kn.t * 0.8));
+      kn.m.quaternion.copy(kamera.quaternion); kn.m.rotateZ(kn.dreh);
+    }
 
     // Funken fallen
     let lebt = false;

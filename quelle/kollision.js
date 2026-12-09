@@ -40,7 +40,7 @@ export class Raum {
         for (let ix = ix0; ix <= ix1; ix++) for (let iz = iz0; iz <= iz1; iz++) {
           const a = this.gitter.get(ix * 4096 + iz);
           if (!a) continue;
-          for (let i = 0; i < a.length; i++) { const b = a[i]; if (b._m === m) continue; b._m = m; boden = Math.max(boden, this._stoss(k, b)); }
+          for (let i = 0; i < a.length; i++) { const b = a[i]; if (b._m === m) continue; b._m = m; if (b.aus) continue; boden = Math.max(boden, this._stoss(k, b)); }
         }
         if (extra) for (let i = 0; i < extra.length; i++) boden = Math.max(boden, this._stoss(k, extra[i]));
       }
@@ -95,6 +95,7 @@ export class Raum {
   strahl(ox, oy, oz, dx, dy, dz, max, extra = null) {
     let best = max, treffer = null;
     const pruef = (b) => {
+      if (b.aus) return;
       if (b.dreh !== undefined) { const t = strahlSchraeg(b, ox, oy, oz, dx, dy, dz, best); if (t !== null) { best = t; treffer = b; } return; }
       let t0 = 0, t1 = best;
       if (Math.abs(dx) < 1e-9) { if (ox < b.x0 || ox > b.x1) return; } else { let a = (b.x0 - ox) / dx, c = (b.x1 - ox) / dx; if (a > c) { const q = a; a = c; c = q; } if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) return; }

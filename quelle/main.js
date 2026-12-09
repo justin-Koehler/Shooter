@@ -5,6 +5,7 @@ import { baueTexturen } from './texturen.js';
 import { baueMaterial, G, WIND } from './material.js';
 import { baueWelt } from './welt.js';
 import { baueLichtbild } from './lichtbild.js';
+import { platzAufbau, platzKaesten } from './platzaufbau.js';
 import { nutzeNetz, naechstesZiel } from './pfad.js';
 import { Leitlicht } from './leitlicht.js';
 import { Brenner, FUNKE } from './funke.js';
@@ -117,6 +118,19 @@ async function start() {
   const verkehr = new Verkehr(W.spuren, r, { dichte: mAutos ? S.verkehr : 0 });
   const fuhrpark = new Fuhrpark(scene, mAutos || {}, M, mAutos ? W.parken : [], verkehr, r, W, W.koll);
   const raum = new Raum(W.koll);
+  // empty plaza: cover and a high point, only switched on in that mode
+  const platzStuecke = GB ? platzAufbau(GB.start) : [], platzKoll = platzKaesten(platzStuecke);
+  for (const b of platzKoll) raum.dazu(b);
+  const platzBild = new THREE.Group(); platzBild.visible = false; scene.add(platzBild);
+  {
+    const farbe = { deckung: 0x8a8f99, hoch: 0x6f7c8f, stufe: 0x7a8494 };
+    for (const t of platzStuecke) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(t.w, t.y1 - t.y0, t.d), new THREE.MeshStandardMaterial({ color: farbe[t.art], roughness: 0.85 }));
+      m.position.set(t.cx, (t.y0 + t.y1) / 2, t.cz); m.rotation.y = -t.dreh; m.castShadow = m.receiveShadow = true;
+      platzBild.add(m);
+    }
+  }
+  const platzAn = (an) => { platzBild.visible = an; for (const b of platzKoll) b.aus = !an; };
 
   melde('Lighting …', 0.88); await warte();
   const himmel = new Himmel(scene, bild.r, M, G);
@@ -264,7 +278,7 @@ async function start() {
     faeuste.neu(); blitzK.neu(); heldenbild.kettenblitz(null); kraefte.neu();
     spiel.schirme = 'an'; if (W.schirme) W.schirme('an');
     Object.assign(lauf, { art, pause: false, tot: 0, marke: null, siegUhr: 0, kampagne: null, wellen: null, platz: null, punkte: 0, roboter: 0 });
-    gefecht.bild.marken.length = 0; leit.aus();
+    gefecht.bild.marken.length = 0; leit.aus(); platzAn(art === 'platz');
     Object.assign(spieler, { gesperrt: false, auge: 1.66, flug: false, flugErlaubt: art === 'frei', nick: 0.02, beben: 0 });
     verkehr.fuellen();
     if (!url.get('wetter')) { wetter.erzwinge('trocken'); wetter.rest = 50 + Math.random() * 120; }
@@ -285,7 +299,7 @@ async function start() {
       lauf.platz = { uhr: 2.5, n: 0 };
       verkehr.raeumen = true;
       setzeZeit(url.get('zeit') || 'abend');
-      anzeige.ziel('Empty plaza – run, jump, shoot. One Walker at a time.');
+      anzeige.ziel('Empty plaza – use the cover and the high point. Every third round: two Walkers.');
     } else {
       const K = lauf.kampagne = new Kampagne(MISSIONEN, welt, { mission: opt.mission || 0 });
       const m = K.aktuell;
@@ -305,8 +319,8 @@ async function start() {
   const zumMenue = () => {
     klang.musik(0); leiseKraefte();
     Object.assign(lauf, { art: 'menue', pause: false, tot: 0, kampagne: null, wellen: null, marke: null });
-    kraefte.neu(); gefecht.raeume(); gefecht.bild.marken.length = 0; leit.aus(); leit.schritt(0, spieler.k, false);
-    klang.flammen(false); gefecht.schlacht.felder = []; granaten.length = 0; feuerbild.schritt(0, [], []);   // no fire left behind the menu verkehr.fuellen();
+    kraefte.neu(); gefecht.raeume(); gefecht.bild.marken.length = 0; leit.aus(); leit.schritt(0, spieler.k, false); platzAn(false);
+    klang.flammen(false); gefecht.schlacht.felder = []; granaten.length = 0; feuerbild.schritt(0, [], []); verkehr.fuellen();   // no fire left behind the menu
     eingabe.aktiv = false; eingabe.feuer = false; eingabe.freigeben();
     spieler.flug = false;
     $('hud').style.display = 'none';
@@ -387,7 +401,7 @@ async function start() {
     stick.style.display = an ? 'block' : 'none';
     if (an) { stick.style.left = x + 'px'; stick.style.top = y + 'px'; knauf.style.transform = `translate(${dx}px, ${dy}px)`; }
   };
-  schuss.treffer = (p) => klang.einschlag(p.distanceTo(kamera.position));
+  schuss.treffer = (p, n, k, robot) => robot ? klang.blech(p.distanceTo(kamera.position), robot > 1) : klang.einschlag(p.distanceTo(kamera.position));
   const kreuz = $('kreuz'), munition = $('munition'), ladeAnzeige = $('ladebalken');
   const _o = new THREE.Vector3(), _d = new THREE.Vector3(), _m = new THREE.Vector3(), _r = new THREE.Vector3(), _u = new THREE.Vector3();
   let munAlt = -1, bildNr = 0;
@@ -679,7 +693,7 @@ async function start() {
       _d.addScaledVector(_r, Math.cos(w) * a).addScaledVector(_u, Math.sin(w) * a).normalize();
       const fall = kraefte.funkeSchaden(), sf = schussFaktor(blaster.magazin + n - k);   // Bibel: der letzte Schuss trifft härter
       const z = gefecht.feuer(_o.copy(kamera.position), _d, (w, t) => fall(w, t) * sf);
-      schuss.feuer(schuss.muendungsOrt(kamera, _m), z.punkt, z.normale, z.kasten);
+      schuss.feuer(schuss.muendungsOrt(kamera, _m), z.punkt, z.normale, z.kasten, z.robot ? (z.tot ? 2 : 1) : 0);
       if (z.robot) {
         const voll = z.robot.kopf || z.robot.kern;
         anzeige.treffer(voll, z.tot); klang.marker(z.tot, voll);
@@ -772,7 +786,7 @@ async function start() {
         lauf.platz.uhr -= dt;
         if (lauf.platz.uhr <= 0) {
           const q = gefecht.plaetze(1, [spieler.k.x, spieler.k.z], 22, 34)[0];
-          if (q) { gefecht.landen(q.x, q.z, ['laeufer']); lauf.platz.n++; lauf.platz.unterwegs = true; anzeige.ziel(`Empty plaza · Walker ${lauf.platz.n}`); }
+          if (q) { const zwei = lauf.platz.n % 3 === 2; gefecht.landen(q.x, q.z, zwei ? ['laeufer', 'laeufer'] : ['laeufer']); lauf.platz.n++; lauf.platz.unterwegs = true; anzeige.ziel(zwei ? `Empty plaza · round ${lauf.platz.n}: two Walkers` : `Empty plaza · round ${lauf.platz.n}`); }
           lauf.platz.uhr = 1.5;
         }
       }

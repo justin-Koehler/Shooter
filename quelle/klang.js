@@ -82,6 +82,14 @@ export class Klang {
     this._stoss(0.05, 1500, 0.11 * l, 'bandpass', 2);
   }
   aua() { if (this.ctx) { this._ton('sawtooth', 170, 60, 0.2, 0.22); this._stoss(0.12, 480, 0.34, 'lowpass'); } }
+  // bullet on a robot: metal clank with a punch; a kill bangs harder
+  blech(weit, tot = false) {
+    if (!this.ctx) return;
+    const l = Math.max(0, 1 - weit / 90); if (l < 0.03) return;
+    this._stoss(tot ? 0.22 : 0.08, tot ? 900 : 2400, (tot ? 0.55 : 0.32) * l, 'bandpass', tot ? 1 : 3);
+    this._ton('square', tot ? 220 : 520, tot ? 60 : 380, tot ? 0.16 : 0.05, (tot ? 0.16 : 0.07) * l);
+    this._ton('sine', tot ? 90 : 160, 40, tot ? 0.25 : 0.1, (tot ? 0.32 : 0.14) * l);
+  }
   // Landeschiffe: tiefes Triebwerksdröhnen (Dauerton, l = 0..1) und das Zischen der Luke
   triebwerk(l) { this._dauer('schiffTon', 170, 0.7, 0.55 * l, l > 0.02, 'lowpass'); this._dauer('schiffPfeifen', 1300, 3, 0.05 * l, l > 0.15, 'bandpass'); }
   luke(weit) { if (this.ctx) { const l = Math.max(0, 1 - weit / 90); if (l > 0.03) { this._stoss(0.6, 1100, 0.35 * l, 'bandpass', 0.7); this._ton('square', 140, 70, 0.3, 0.08 * l); } } }
