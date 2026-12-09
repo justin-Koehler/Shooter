@@ -1,6 +1,6 @@
 """Entwürfe zum Anschauen (noch nicht im Spiel): der Nieter und eine Drohne von Brask Bau -> doku/entwuerfe/*.png
 
-Aufruf:  <python-mit-bpy> werkzeuge/blender/entwurf.py [nieter|drohne]
+Aufruf:  <python-mit-bpy> werkzeuge/blender/entwurf.py [nieter|drohne|laeufer|brecher|schiff|riese] [+vorn]
 
 Eigene Formen aus gefasten Platten, Drehkörpern und Gliedern. Stil: kräftige Umrisse, wenige klare Farbflächen,
 ein leuchtendes "Gesicht", damit man die Figur auf einen Blick liest.
@@ -211,6 +211,426 @@ def drohne():
     return dict(name='drohne', mitte=(-0.05, 0, Z + 0.0), weite=1.75, hoehe=0.8, schwebt=Z - 0.33)
 
 
+# ------------------------------------------------------------------------------------------------ Helfer für Gruppen
+
+class sammle:
+    """Merkt sich alle Teile, die im Block entstehen (zum Drehen und Verschieben als Gruppe)."""
+    def __enter__(self):
+        self.vor = set(o.name for o in bpy.data.objects); self.teile = []
+        return self.teile
+    def __exit__(self, *a):
+        self.teile.extend(o for o in bpy.data.objects if o.name not in self.vor)
+
+
+def bewege(teile, M):
+    for o in teile:
+        o.matrix_basis = M @ o.matrix_basis
+
+
+def drehe_um(teile, punkt, achse, grad):
+    p = Vector(punkt)
+    bewege(teile, Matrix.Translation(p) @ Matrix.Rotation(RAD(grad), 4, achse) @ Matrix.Translation(-p))
+
+
+def stange(a, b, r, m, r2=None, ecken=20):
+    a, b = Vector(a), Vector(b); d = b - a
+    return rolle(r, d.length, (a + b) / 2, m, dreh=d.to_track_quat('Z', 'Y').to_euler(), r2=r2, ecken=ecken, fase=0)
+
+
+def kuppel(r, ort, m, massstab=(1, 1, 1)):
+    """Halbkugel, offen nach unten geschlossen."""
+    o = ball(r, (0, 0, 0), m, massstab)
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 0), plane_no=(0, 0, 1), clear_inner=True)
+    bmesh.ops.holes_fill(bm, edges=bm.edges[:])
+    bm.to_mesh(o.data); bm.free()
+    o.location = ort
+    return o
+
+
+def stoffe():
+    return dict(
+        gelb=stoff('lack', GELB, 0.42), gelbd=stoff('lack', GELB_D, 0.5), dunkel=stoff('metall', DUNKEL, 0.45, 0.5),
+        stahl=stoff('metall', STAHL, 0.35, 0.8), hell=stoff('lack', HELL, 0.45), rot=stoff('lack', ROT, 0.4),
+        glas=stoff('glas', GLAS, 0.1, 0.3), schwarz=stoff('lack', '14161a', 0.6),
+        glut=stoff('glut', 'ff5a1f', 0.4, 0, 12), weiss=stoff('glut', 'fff1c8', 0.4, 0, 16),
+        rotlicht=stoff('glut', 'ff3b2f', 0.4, 0, 10), gruen=stoff('glut', '39d98a', 0.4, 0, 10), bern=stoff('glut', 'ffb020', 0.4, 0, 9))
+
+
+# ------------------------------------------------------------------------------------------------ der Läufer (Walker)
+
+OESE_LAEUFER = Vector((-0.17, 0, 1.83))      # Kranöse: daran hängt er unter dem Schiff
+
+
+def laeufer(p=0.0, M=None):
+    """Räumtrupp. p = 0 steht, 1 = Beine angezogen und Arme unten (hängt am Schiff)."""
+    S = stoffe(); gelb, gelbd, dunkel, stahl, rot = S['gelb'], S['gelbd'], S['dunkel'], S['stahl'], S['rot']
+    L = lambda a, b: Vector(a).lerp(Vector(b), p)
+    with sammle() as alle:
+        # Beine: dünner Schenkel, dicker gelber Stiefelschaft, Stahlkappe
+        for s in (1, -1):
+            hu = Vector((-0.02, 0.15 * s, 0.96)); kn = L((0.07, 0.17 * s, 0.54), (0.34, 0.17 * s, 0.9)); fu = L((0.0, 0.17 * s, 0.13), (0.16, 0.17 * s, 0.5))
+            rolle(0.075, 0.09, (-0.02, 0.18 * s, 0.97), stahl, 'y')
+            glied(hu, kn, 0.14, dunkel, breit=0.13)
+            ball(0.095, kn, gelb)
+            glied(kn, fu, 0.15, gelbd, breit=0.15)
+            kasten((0.3, 0.17, 0.11), fu + Vector((0.05, 0, -0.07)), dunkel, 0.03)
+            kasten((0.11, 0.18, 0.1), fu + Vector((0.17, 0, -0.075)), gelb, 0.03)
+        kasten((0.24, 0.38, 0.17), (-0.02, 0, 1.0), dunkel, 0.045)
+        rolle(0.1, 0.12, (-0.01, 0, 1.11), stahl, 'z')
+        ball(0.2, (0, 0, 1.2), dunkel, (0.9, 1.1, 0.7))
+        # Brust: gelbe Tonne mit Warnweste (dunkle Platte, roter Winkel), Rucksack mit Gasflasche und Warnstreifen
+        ball(0.3, (0.0, 0, 1.42), gelb, (0.85, 1.08, 0.82))
+        kasten((0.07, 0.36, 0.22), (0.225, 0, 1.44), dunkel, 0.02, (0, RAD(-10), 0))
+        for s in (1, -1):
+            kasten((0.012, 0.17, 0.04), (0.265, 0.07 * s, 1.44), rot, 0.004, (RAD(35 * s), RAD(-10), 0))
+        rolle(0.022, 0.012, (0.262, 0.12, 1.52), S['glut'], 'x')
+        kasten((0.17, 0.36, 0.4), (-0.27, 0, 1.42), dunkel, 0.04)
+        kasten((0.02, 0.3, 0.1), (-0.36, 0, 1.29), gelbd, 0.006)
+        for y in (-0.1, -0.035, 0.035, 0.1):
+            kasten((0.012, 0.036, 0.1), (-0.372, y, 1.29), S['schwarz'], 0.002)
+        rolle(0.055, 0.22, (-0.385, 0, 1.49), rot, 'z')
+        for z in (1.38, 1.6):
+            ball(0.054, (-0.385, 0, z), rot, (1, 1, 0.5))
+        # Kranöse hinter dem Kopf
+        rolle(0.03, 0.14, (-0.17, 0, 1.69), stahl, 'z')
+        ring(0.07, 0.022, OESE_LAEUFER, gelb, (RAD(90), 0, 0))
+        # Kopf: Bauhelm mit Krempe und Stirnlampe, darunter im Schatten ein glühender Sehschlitz
+        rolle(0.06, 0.08, (0.03, 0, 1.63), stahl, 'z')
+        kasten((0.18, 0.22, 0.13), (0.07, 0, 1.705), dunkel, 0.03)
+        kasten((0.012, 0.17, 0.04), (0.163, 0, 1.705), S['glut'], 0.004)
+        kasten((0.38, 0.37, 0.022), (0.09, 0, 1.768), gelb, 0.01)
+        kuppel(0.165, (0.05, 0, 1.775), gelb, (1.15, 1.02, 0.76))
+        kasten((0.3, 0.045, 0.03), (0.05, 0, 1.895), gelbd, 0.01)
+        rolle(0.04, 0.04, (0.215, 0, 1.82), dunkel, 'x')
+        rolle(0.028, 0.012, (0.24, 0, 1.82), S['weiss'], 'x')
+        rolle(0.006, 0.22, (-0.3, 0.14, 1.72), stahl, 'z', ecken=8, fase=0)
+        ball(0.016, (-0.3, 0.14, 1.84), S['rotlicht'])
+        for s in (1, -1):
+            ball(0.15, (0.0, 0.38 * s, 1.55), gelb, (1, 0.95, 0.85))
+        # rechter Arm: Bolzensetzer (die Waffe) mit roter Trommel
+        sch, elb = (0, -0.4, 1.5), (0.04, -0.43, 1.2)
+        glied(sch, elb, 0.09, dunkel)
+        ball(0.078, elb, gelb)
+        with sammle() as waffe:
+            kasten((0.44, 0.15, 0.18), (0.3, -0.43, 1.2), gelbd, 0.03)
+            kasten((0.3, 0.05, 0.04), (0.3, -0.43, 1.31), dunkel, 0.01)
+            rolle(0.04, 0.16, (0.58, -0.43, 1.21), stahl, 'x')
+            rolle(0.052, 0.05, (0.66, -0.43, 1.21), dunkel, 'x')
+            rolle(0.03, 0.01, (0.69, -0.43, 1.21), S['glut'], 'x')
+            rolle(0.085, 0.08, (0.27, -0.43, 1.07), rot, 'y')
+        drehe_um(waffe, elb, 'Y', 82 * p)
+        # linker Arm: erhobene Hand mit rotem Halt-Licht ("Please step back.")
+        sch, elb, hand = (0, 0.4, 1.5), Vector((0.04, 0.43, 1.2)), Vector((0.34, 0.41, 1.31))
+        glied(sch, elb, 0.09, dunkel)
+        ball(0.078, elb, gelb)
+        with sammle() as halt:
+            glied(elb, hand, 0.1, gelbd, breit=0.11)
+            kasten((0.05, 0.19, 0.2), (0.41, 0.41, 1.36), dunkel, 0.02, (0, RAD(-12), 0))
+            rolle(0.062, 0.012, (0.44, 0.41, 1.362), S['rotlicht'], 'x')
+            for dy in (-0.065, 0, 0.065):
+                kasten((0.04, 0.05, 0.09), (0.425, 0.41 + dy, 1.5), dunkel, 0.012, (0, RAD(-12), 0))
+        drehe_um(halt, elb, 'Y', 105 * p)
+    if M is not None:
+        bewege(alle, M)
+    return dict(name='laeufer', mitte=(0.05, 0, 0.97), weite=2.05, teile=alle, blatt=dict(
+        titel='THE WALKER  ·  crew robot concept', unter='Brask Construction clearance crew · 1.9 m tall · always works in pairs',
+        zeilen=['Job: clears the street. Raised hand with a red stop light – “Please step back.”',
+                'Hard hat with a brim: the glowing visor sits in its shadow. One arm is a rivet gun',
+                'Lifting eye behind the head: that is where the landing ship holds it'],
+        farben=[(GELB, 'Brask yellow'), (DUNKEL, 'anthracite'), (ROT, 'gas red'), ('ff5a1f', 'ember')]))
+
+
+# ------------------------------------------------------------------------------------------------ der Brecher (Breaker)
+
+def brecher(M=None):
+    S = stoffe(); gelb, gelbd, dunkel, stahl, rot, hell = S['gelb'], S['gelbd'], S['dunkel'], S['stahl'], S['rot'], S['hell']
+    with sammle() as alle:
+        # Füße als kurze Raupen, breite Beine
+        for s in (1, -1):
+            kasten((0.72, 0.34, 0.26), (0.06, 0.48 * s, 0.13), dunkel, 0.1)
+            for x in (-0.2, 0.06, 0.32):
+                rolle(0.085, 0.37, (x, 0.48 * s, 0.13), stahl, 'y')
+            kasten((0.56, 0.38, 0.05), (0.04, 0.48 * s, 0.285), gelb, 0.02)
+            glied((0.0, 0.46 * s, 0.3), (-0.04, 0.34 * s, 0.92), 0.24, gelbd, breit=0.26)
+            kasten((0.1, 0.28, 0.26), (0.13, 0.41 * s, 0.62), gelb, 0.04, (0, RAD(-8), 0))
+        kasten((0.52, 0.9, 0.3), (-0.04, 0, 0.98), dunkel, 0.09)
+        rolle(0.33, 0.1, (-0.02, 0, 1.17), stahl, 'z')
+        # Rumpf: dunkler Bauch mit Ofenloch (Schwachstelle), darüber gelber Buckel, nach vorn geneigt
+        ball(0.52, (0.0, 0, 1.5), dunkel, (0.95, 1.15, 0.75))
+        rolle(0.15, 0.06, (0.47, 0, 1.4), dunkel, 'x')
+        rolle(0.115, 0.03, (0.495, 0, 1.4), S['glut'], 'x')
+        for z in (1.35, 1.4, 1.45):
+            kasten((0.02, 0.24, 0.016), (0.512, 0, z), dunkel, 0.003)
+        ball(0.62, (0.06, 0, 1.82), gelb, (0.98, 1.2, 0.8))
+        kasten((0.16, 0.7, 0.3), (0.63, 0, 1.7), dunkel, 0.04, (0, RAD(-14), 0))
+        for s in (1, -1):
+            rolle(0.09, 0.03, (0.705, 0.24 * s, 1.73), dunkel, 'x')
+            rolle(0.068, 0.02, (0.72, 0.24 * s, 1.73), S['weiss'], 'x')
+        for y in (-0.08, 0, 0.08):
+            kasten((0.012, 0.045, 0.2), (0.712, y, 1.71), rot, 0.004, (RAD(25), RAD(-14), 0))
+        # Gegengewicht hinten mit Warnstreifen, Rücklichtern, Auspuff; zwei Kranösen auf dem Buckel
+        kasten((0.4, 1.0, 0.6), (-0.52, 0, 1.75), gelbd, 0.12)
+        for k in range(5):
+            kasten((0.02, 0.07, 0.3), (-0.725, -0.28 + k * 0.14, 1.66), S['schwarz'], 0.004, (RAD(24), 0, 0))
+        for s in (1, -1):
+            rolle(0.05, 0.02, (-0.725, 0.4 * s, 1.94), S['rotlicht'], 'x')
+            rolle(0.035, 0.12, (-0.1, 0.25 * s, 2.3), stahl, 'z')
+            ring(0.1, 0.03, (-0.1, 0.25 * s, 2.4), gelb, (RAD(90), 0, 0))
+        rolle(0.06, 0.5, (-0.45, 0.32, 2.28), stahl, 'z')
+        kasten((0.14, 0.14, 0.02), (-0.47, 0.32, 2.55), dunkel, 0.005, (0, RAD(-25), 0))
+        # Kopf: Fahrerkabine mit Schutzgitter, tief zwischen den Schultern, Dachblech und Rundumleuchte
+        kasten((0.4, 0.46, 0.34), (0.52, 0, 2.06), dunkel, 0.07)
+        kasten((0.012, 0.3, 0.07), (0.722, 0, 2.07), S['glut'], 0.006)
+        for y in (-0.17, 0.17):
+            glied((0.755, y, 1.9), (0.755, y, 2.22), 0.03, stahl)
+        glied((0.755, -0.22, 2.07), (0.755, 0.22, 2.07), 0.022, stahl)
+        kasten((0.5, 0.56, 0.06), (0.54, 0, 2.26), gelb, 0.02, (0, RAD(10), 0))
+        rolle(0.055, 0.07, (0.4, 0, 2.34), S['bern'], 'z')
+        rolle(0.06, 0.015, (0.4, 0, 2.385), dunkel, 'z')
+        for s in (1, -1):
+            ball(0.3, (0.05, 0.74 * s, 2.0), gelb, (1.05, 0.9, 0.95))
+        # rechter Arm: Hydraulikhammer
+        sch, elb, wr = Vector((0.05, -0.74, 1.98)), Vector((0.3, -0.84, 1.42)), Vector((0.95, -0.84, 1.12))
+        d = wr - elb; hoch = Vector((0, 0, 1))
+        glied(sch, elb, 0.2, dunkel, breit=0.22)
+        ball(0.17, elb, gelb)
+        glied(elb + d * 0.2, elb + d * 0.85, 0.34, gelbd, breit=0.3, fase=0.04)
+        for t in (0.42, 0.56):
+            glied(elb + d * t + hoch * 0.01, elb + d * (t + 0.02) + hoch * 0.01, 0.36, S['schwarz'], breit=0.31, fase=0.004)
+        stange(elb + d * 0.1 + hoch * 0.24, elb + d * 0.8 + hoch * 0.24, 0.045, hell)
+        stange(elb + d * 0.1 + hoch * 0.24, elb + d * 0.45 + hoch * 0.24, 0.065, rot)
+        stange(elb + d * 0.95, elb + d * 1.2, 0.12, stahl, 0.09)
+        stange(elb + d * 1.2, elb + d * 1.8, 0.065, hell, 0.018)
+        # linker Arm: Abbruchgreifer mit drei Fingern
+        sch, elb, wr = Vector((0.05, 0.74, 1.98)), Vector((0.3, 0.84, 1.42)), Vector((0.8, 0.84, 1.2))
+        ax = (wr - elb).normalized(); q = ax.to_track_quat('Z', 'Y')
+        glied(sch, elb, 0.2, dunkel, breit=0.22)
+        ball(0.17, elb, gelb)
+        glied(elb, wr, 0.26, gelbd, breit=0.26, fase=0.04)
+        ball(0.14, wr, stahl)
+        for k in range(3):
+            w = k * 2.094 + 1.571; rad = q @ Vector((math.cos(w), math.sin(w), 0))
+            a, b, c = wr + ax * 0.1 + rad * 0.13, wr + ax * 0.38 + rad * 0.3, wr + ax * 0.64 + rad * 0.08
+            glied(a, b, 0.1, dunkel)
+            ball(0.06, b, gelb)
+            glied(b, c, 0.075, stahl)
+    if M is not None:
+        bewege(alle, M)
+    return dict(name='brecher', mitte=(0.15, 0, 1.25), weite=2.9, teile=alle, blatt=dict(
+        titel='THE BREAKER  ·  demolition robot concept', unter='Brask Construction demolition unit · 2.5 m tall · never attacks you, takes your cover',
+        zeilen=['Job: tears down what you hide behind. Right arm hydraulic hammer, left arm grapple',
+                'Caged cab sunk between the shoulders. The furnace port in the belly is the weak spot',
+                'Short crawler feet, counterweight on the back, two lifting eyes for the ship'],
+        farben=[(GELB, 'Brask yellow'), (DUNKEL, 'anthracite'), (ROT, 'gas red'), ('ff5a1f', 'ember')]))
+
+
+# ------------------------------------------------------------------------------------------------ das Landeschiff (Skyhook)
+
+HAKEN_X = (2.3, 1.1, -0.1, -1.3, -2.5)       # fünf Haken unter dem Träger
+HAKEN_Z = -0.98
+
+
+def schiff():
+    """Fliegender Portalkran: Träger mit Kopf, vier Mantelrotoren, darunter fünf Haken – die Roboter hängen an ihren Kranösen."""
+    S = stoffe(); gelb, gelbd, dunkel, stahl, rot, hell = S['gelb'], S['gelbd'], S['dunkel'], S['stahl'], S['rot'], S['hell']
+    H = 7.6                                   # Schwebehöhe des Trägers im Bild
+    offen = (0, 1)                            # diese Haken haben schon losgelassen
+    with sammle() as alle:
+        # Träger: gelber Kastenholm, dunkler Motorbuckel, rotes Band hinter dem Kopf, Warnstreifen am Heck
+        kasten((7.2, 1.5, 0.8), (0, 0, 0), gelb, 0.22)
+        kasten((0.3, 1.53, 0.83), (2.45, 0, 0), rot, 0.22)
+        kasten((3.6, 1.15, 0.55), (-0.9, 0, 0.6), dunkel, 0.16)
+        kasten((0.1, 0.9, 0.3), (0.93, 0, 0.62), S['schwarz'], 0.02)
+        for s in (1, -1):
+            stange((-2.2, 0.3 * s, 0.8), (-2.45, 0.3 * s, 1.25), 0.13, stahl)
+            for k in range(5):
+                kasten((0.16, 0.02, 0.95), (-3.35 + k * 0.32, 0.755 * s, 0), S['schwarz'], 0.004, (0, RAD(32), 0))
+        rolle(0.1, 0.12, (-0.2, 0, 0.93), S['bern'], 'z')
+        rolle(0.11, 0.02, (-0.2, 0, 1.0), dunkel, 'z')
+        kasten((0.05, 1.1, 0.16), (-3.62, 0, 0.05), S['rotlicht'], 0.01)
+        # Kopf vorn: gelbe Haube, dunkles Kinn, Visier-Band rundum mit Glutlinie, Helmgrat, zwei Scheinwerfer nach unten
+        ball(0.95, (3.75, 0, -0.15), gelb, (1.25, 1.05, 0.8))
+        ball(0.9, (3.7, 0, -0.34), dunkel, (1.2, 1.0, 0.75))
+        ball(0.97, (3.78, 0, -0.13), S['glas'], (1.3, 1.08, 0.3))
+        ring(1.0, 0.05, (3.79, 0, -0.13), S['glut']).scale = (1.265, 1.05, 1.0)
+        kasten((1.9, 0.26, 0.12), (3.7, 0, 0.6), gelbd, 0.05)
+        for s in (1, -1):
+            rolle(0.17, 0.2, (4.15, 0.5 * s, -0.9), dunkel, 'z')
+            rolle(0.125, 0.03, (4.15, 0.5 * s, -1.0), S['weiss'], 'z')
+            rolle(0.1, 0.05, (-3.2, 0.5 * s, -0.42), S['weiss'], 'z')
+        # vier Mantelrotoren an kurzen Armen, leicht nach außen gekippt, Glutring unten (Schub)
+        for sx in (1, -1):
+            for s in (1, -1):
+                x = 2.5 * sx - 0.1; mitte = Vector((x, 2.78 * s, 0.38)); kipp = (RAD(6 * s), 0, 0)
+                glied((x, 0.7 * s, 0.12), (x, 1.75 * s, 0.36), 0.3, dunkel, breit=0.6, fase=0.05)
+                ring(1.05, 0.2, mitte, gelb, kipp)
+                ring(1.05, 0.07, mitte + Vector((0, 0, 0.2)), S['schwarz'], kipp)
+                ring(0.96, 0.035, mitte + Vector((0, 0, -0.2)), S['glut'], kipp)
+                rolle(0.22, 0.42, mitte, dunkel, dreh=kipp)
+                ball(0.17, mitte + Vector((0, 0, 0.24)), stahl)
+                for k in range(4):
+                    w = k * 1.5708 + 0.4
+                    kasten((0.86, 0.2, 0.03), mitte + Vector((math.cos(w) * 0.5, math.sin(w) * 0.5, 0.02)), hell, 0.008, (kipp[0], RAD(11), w))
+                for k in range(3):
+                    w = k * 2.094 + (0.5 if s > 0 else 3.64)
+                    kasten((1.04, 0.07, 0.07), mitte + Vector((math.cos(w) * 0.52, math.sin(w) * 0.52, -0.14)), stahl, 0.01, (kipp[0], 0, w))
+                ball(0.085, mitte + Vector((0, 1.27 * s, 0)), S['rotlicht'] if s > 0 else S['gruen'])
+        # Heck: V-Leitwerk mit roten Spitzen
+        for s in (1, -1):
+            kasten((1.2, 0.1, 1.3), (-3.25, 0.6 * s, 0.95), gelb, 0.04, (RAD(-28 * s), RAD(-20), 0))
+            kasten((0.45, 0.115, 0.36), (-3.52, 0.85 * s, 1.47), rot, 0.03, (RAD(-28 * s), RAD(-20), 0))
+        # Hakenschiene: dunkle Schiene, je Haken ein Schaft, zwei Backen und eine Lampe an beiden Seiten des Trägers
+        kasten((6.4, 0.5, 0.25), (-0.1, 0, -0.5), dunkel, 0.06)
+        for i, x in enumerate(HAKEN_X):
+            auf = i in offen
+            rolle(0.09, 0.3, (x, 0, -0.74), stahl, 'z')
+            for s in (1, -1):
+                with sammle() as backe:
+                    kasten((0.18, 0.05, 0.3), (x, 0.07 * s, HAKEN_Z), gelb, 0.015)
+                    kasten((0.18, 0.09, 0.05), (x, 0.045 * s, HAKEN_Z - 0.13), gelb, 0.012)
+                if auf:
+                    drehe_um(backe, (x, 0.07 * s, -0.86), 'X', -42 * s)
+                rolle(0.075, 0.04, (x, 0.765 * s, -0.2), S['gruen'] if auf else S['bern'], 'y')
+                rolle(0.1, 0.03, (x, 0.755 * s, -0.2), dunkel, 'y')
+    bewege(alle, Matrix.Translation((0, 0, H)))
+    # Fracht: drei hängen noch, einer fällt, einer steht schon unten
+    for i, x in enumerate(HAKEN_X):
+        if i not in offen:
+            laeufer(1.0, Matrix.Translation(Vector((x, 0, H + HAKEN_Z + 0.02)) - OESE_LAEUFER))
+    laeufer(0.5, Matrix.Translation((HAKEN_X[1] + 0.25, 0, 2.5)) @ Matrix.Rotation(RAD(9), 4, 'Y'))
+    laeufer(0.0, Matrix.Translation((HAKEN_X[0] + 0.9, -1.5, 0)) @ Matrix.Rotation(RAD(-38), 4, 'Z'))
+    return dict(name='schiff', mitte=(0.3, 0, 4.4), weite=9.4, unten=True, gross=True,
+                blicke=[('vorn', (1.0, -0.86, -0.2), 62), ('seite', (0.02, -1.0, 0.03), 56), ('hinten', (-0.75, 0.85, 0.5), 75)],
+                marken=('SIDE', 'ABOVE'), blatt=dict(
+        titel='THE SKYHOOK  ·  landing ship concept', unter='Brask Construction flying crane · 9 m long · carries five Walkers under the beam',
+        zeilen=['Job: brings the crews. The robots hang from their lifting eyes and are dropped one by one',
+                'One head with a glowing visor line. A lamp per hook: amber = loaded, green = released',
+                'Four ducted rotors with ember rings, V tail – same family as the Marker drone'],
+        farben=[(GELB, 'Brask yellow'), (DUNKEL, 'anthracite'), (ROT, 'gas red'), ('ff5a1f', 'ember')]))
+
+
+# ------------------------------------------------------------------------------------------------ der Riese aus dem Meer (Tidewalker)
+
+def riese():
+    """Eigene Formensprache, nichts von Brask: ein alter Leuchtturm auf einem Schiffsrumpf, Grünspan, Rost, Seepocken, kaltes Licht."""
+    import random
+    rnd = random.Random(7)
+    tang_f, span, rost = stoff('lack', '1d4f52', 0.55), stoff('lack', '4a9c8c', 0.6), stoff('lack', '8a3b1e', 0.7)
+    bein, dunkel = stoff('lack', 'd8d2bf', 0.75), stoff('metall', '121c24', 0.5, 0.4)
+    messing, tang = stoff('metall', 'b08a3a', 0.35, 0.9), stoff('lack', '1c3a22', 0.8)
+    licht, kalt = stoff('glut', 'd9fbff', 0.4, 0, 6), stoff('glut', '4fe3ff', 0.4, 0, 9)
+    weiss, rotw = stoff('lack', 'e6e2d6', 0.6), stoff('lack', 'a8322a', 0.6)
+
+    def pocken(mitte, r, n, hoch):                         # Seepocken-Gürtel um eine Säule
+        for _ in range(n):
+            w = rnd.uniform(0, 6.283); z = rnd.uniform(-hoch, hoch)
+            ball(rnd.uniform(0.35, 0.8), (mitte[0] + math.cos(w) * r, mitte[1] + math.sin(w) * r, mitte[2] + z), bein, (1, 1, 0.7))
+
+    def tangfahne(ort, lang):
+        for k in range(3):
+            stange((ort[0] + k * 0.5 - 0.5, ort[1] + rnd.uniform(-0.4, 0.4), ort[2]), (ort[0] + k * 0.5 - 0.5 + rnd.uniform(-1, 1), ort[1], ort[2] - lang * rnd.uniform(0.6, 1)), 0.32, tang, 0.05, 8)
+
+    # Beine: Bohrinsel-Pfeiler, stehen knietief im Wasser, Rostbänder und Seepocken an der Wasserlinie
+    for s in (1, -1):
+        y = 8.5 * s
+        rolle(4.2, 26, (0, y, 9), tang_f, 'z', r2=3.3, ecken=32, fase=0)
+        for z in (3.5, 12, 19):
+            rolle(4.4 - z * 0.035, 1.6, (0, y, z), rost, 'z', ecken=32, fase=0)
+        pocken((0, y, 1.5), 4.3, 34, 2.5)
+        ball(5.2, (0.5, y * 0.92, 23), span, (1, 1, 0.8))                                  # Knie-Boje
+        rolle(1.3, 1.0, (5.2, y * 0.92, 23), messing, 'x', fase=0)
+        tangfahne((1.5, y * 1.35, 21), 7)
+    # Becken: ein Schiffsrumpf quer, unten rostrot, oben dunkel, Bullaugen mit kaltem Licht
+    ball(10, (0, 0, 26.5), rost, (0.85, 1.55, 0.55))
+    ball(10, (0, 0, 28.2), tang_f, (0.88, 1.58, 0.5))
+    for y in (-10, -6, -2, 2, 6, 10):
+        rolle(0.75, 0.6, (8.2 - abs(y) * 0.12, y, 28.6), messing, 'x', fase=0)
+        rolle(0.5, 0.2, (8.55 - abs(y) * 0.12, y, 28.6), kalt, 'x', fase=0)
+    # Rumpf: Taucherglocke – grünspanige Kuppel mit Nietenbändern, großes Bullauge als Herz
+    rolle(8.5, 6, (0, 0, 33.5), dunkel, 'z', r2=10.5, ecken=40, fase=0)
+    ball(12.5, (0.5, 0, 41), span, (0.88, 1.08, 0.82))
+    for z, r in ((36, 10.5), (41, 12.1), (46, 10.6)):
+        ring(r * 1.0, 0.55, (0.5, 0, z), messing).scale = (0.9, 1.1, 1)
+    rolle(4.6, 2.2, (10.6, 0, 41), messing, 'x', ecken=40, fase=0)
+    rolle(3.6, 1.0, (11.6, 0, 41), kalt, 'x', ecken=40, fase=0)
+    for k in range(8):
+        w = k * 0.785
+        ball(0.5, (11.75, math.cos(w) * 4.1, 41 + math.sin(w) * 4.1), messing)
+    kasten((0.8, 7.2, 0.7), (12.1, 0, 41), messing, 0.15)
+    kasten((0.8, 0.7, 7.2), (12.1, 0, 41), messing, 0.15)
+    for s in (1, -1):                                                                    # zwei Schornsteine auf dem Rücken
+        rolle(1.9, 11, (-7.5, 4.2 * s, 51), dunkel, dreh=(0, RAD(-12), 0), r2=1.6, fase=0)
+        rolle(2.05, 1.6, (-8.2, 4.2 * s, 54.3), rotw, dreh=(0, RAD(-12), 0), fase=0)
+    # Kopf: Leuchtturm, rot-weiß geringelt, Galerie, Laternenhaus mit kaltem Licht und Dach; leicht nach vorn geneigt
+    with sammle() as turm:
+        rolle(4.2, 4, (1, 0, 51.5), dunkel, 'z', r2=3.6, ecken=32, fase=0)
+        for k in range(4):
+            rolle(3.4 - k * 0.22, 2.6, (1, 0, 54.8 + k * 2.6), weiss if k % 2 else rotw, 'z', r2=3.4 - (k + 1) * 0.22, ecken=32, fase=0)
+        rolle(4.4, 0.6, (1, 0, 64.2), dunkel, 'z', ecken=32, fase=0)                      # Galerie
+        ring(4.3, 0.12, (1, 0, 65.3), messing)
+        for k in range(12):
+            w = k * 0.5236
+            stange((1 + math.cos(w) * 4.3, math.sin(w) * 4.3, 64.4), (1 + math.cos(w) * 4.3, math.sin(w) * 4.3, 65.3), 0.09, messing, ecken=6)
+        rolle(2.5, 3.4, (1, 0, 66.2), licht, 'z', ecken=24, fase=0)                        # Laterne = das Auge
+        for k in range(8):
+            w = k * 0.785 + 0.39
+            stange((1 + math.cos(w) * 2.55, math.sin(w) * 2.55, 64.5), (1 + math.cos(w) * 2.55, math.sin(w) * 2.55, 67.9), 0.14, dunkel, ecken=6)
+        rolle(3.3, 2.6, (1, 0, 69.2), span, 'z', r2=0.3, ecken=24, fase=0)
+        ball(0.6, (1, 0, 70.8), messing)
+        kasten((5.5, 2.2, 1.2), (4.6, 0, 66.2), dunkel, 0.3)                              # Blende: das Licht schaut nach vorn
+        rolle(2.0, 0.5, (7.2, 0, 66.2), licht, 'x', ecken=24, fase=0)
+    drehe_um(turm, (1, 0, 50), 'Y', 7)
+    # Schultern: genietete Bojen; Tang hängt herab
+    for s in (1, -1):
+        ball(6.2, (0, 14.5 * s, 46), tang_f, (1, 1, 0.92))
+        ring(6.0, 0.5, (0, 14.5 * s, 46), rost, (0, RAD(90), 0))
+        pocken((0, 14.5 * s, 49.5), 3.6, 10, 0.8)
+        tangfahne((0, 18.5 * s, 43), 9)
+    # rechter Arm: Schiffsschraube als Faust
+    sch, elb, wr = Vector((0, -15.5, 44)), Vector((3, -19, 31)), Vector((13, -18, 24))
+    stange(sch, elb, 3.0, tang_f, 2.6, 28)
+    ball(3.8, elb, span)
+    stange(elb, wr, 3.3, tang_f, 3.8, 28)
+    ax = (wr - elb).normalized(); q = ax.to_track_quat('Z', 'Y')
+    stange(wr - ax * 2.5, wr - ax * 1.2, 4.0, rost, None, 28)
+    stange(wr, wr + ax * 2.6, 1.7, messing, 0.9, 20)
+    for k in range(4):
+        w = k * 1.5708; rad = q @ Vector((math.cos(w), math.sin(w), 0))
+        o = ball(3.3, wr + ax * 1.4 + rad * 3.6, messing, (1, 0.62, 0.12))
+        o.rotation_euler = (q @ Matrix.Rotation(w, 4, 'Z').to_quaternion() @ Matrix.Rotation(RAD(28), 4, 'X').to_quaternion()).to_euler()
+    # linker Arm: hängt tief, schleift einen Anker an der Kette durch das Wasser
+    sch, elb, wr = Vector((0, 15.5, 44)), Vector((1, 19.5, 31)), Vector((5, 20, 20))
+    stange(sch, elb, 3.0, tang_f, 2.6, 28)
+    ball(3.8, elb, span)
+    stange(elb, wr, 3.3, tang_f, 3.6, 28)
+    ball(3.2, wr + Vector((0.4, 0, -1.2)), dunkel)
+    for k in range(6):
+        ring(1.25, 0.34, wr + Vector((0.6 + k * 0.5, 0, -4.4 - k * 1.9)), messing, (RAD(90), 0, RAD(90 * (k % 2))))
+    a = wr + Vector((4.2, 0, -16.5))
+    stange(a + Vector((0, 0, 1.2)), a + Vector((0, 0, -7.5)), 0.75, dunkel, 0.6, 12)
+    ring(1.3, 0.4, a + Vector((0, 0, 1.6)), dunkel, (RAD(90), 0, RAD(90)))
+    for s in (1, -1):
+        stange(a + Vector((0, 0, -7.2)), a + Vector((0, 4.2 * s, -4.4)), 0.7, dunkel, 0.5, 12)
+        stange(a + Vector((0, 4.2 * s, -4.4)), a + Vector((0, 4.6 * s, -2.6)), 1.1, dunkel, 0.05, 12)
+    stange(a + Vector((0, -2.8, -0.4)), a + Vector((0, 2.8, -0.4)), 0.45, dunkel, None, 10)
+    # Maßstab: Mole mit Hafenkran und zwei Lagerhäusern (ein Haus = 12 m)
+    grau = stoff('lack', '39414d', 0.8)
+    kasten((60, 9, 3), (38, -34, 0.6), grau, 0.3)
+    kasten((12, 8, 10), (22, -34, 6.8), stoff('lack', '4b5563', 0.8), 0.4)
+    kasten((12, 8, 12), (38, -34, 7.8), stoff('lack', '55606f', 0.8), 0.4)
+    kasten((1.2, 1.2, 20), (55, -34, 12), stoff('lack', '7a8491', 0.6), 0.1)
+    kasten((16, 1.0, 1.2), (50, -34, 22), stoff('lack', '7a8491', 0.6), 0.1)
+    return dict(name='riese', mitte=(4, 0, 35), weite=74, gross=True, wasser=True,
+                blicke=[('vorn', (1.0, -0.8, 0.06), 62), ('seite', (0.02, -1.0, 0.04), 62), ('hinten', (-0.8, 0.8, 0.3), 62)],
+                blatt=dict(
+        titel='THE TIDEWALKER  ·  sea colossus concept', unter='Not built by Brask · about 70 m tall · walks in from the open sea',
+        zeilen=['An old lighthouse on a ship’s hull: its lamp is the eye, a cold beam instead of ember',
+                'Verdigris, rust and barnacles, no yellow anywhere. The porthole in the chest is the heart',
+                'Right fist is a ship’s propeller. The left arm drags an anchor on a chain through the water'],
+        farben=[('4a9c8c', 'verdigris'), ('1d4f52', 'deep teal'), ('8a3b1e', 'rust'), ('4fe3ff', 'cold light')]))
+
+
 # ------------------------------------------------------------------------------------------------ Bild
 
 def buehne(info):
@@ -228,8 +648,8 @@ def buehne(info):
     w.node_tree.nodes['Background'].inputs['Color'].default_value = (0.11, 0.14, 0.2, 1)
     w.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.55
     # Boden + Hohlkehle in dunklem Blaugrau: das Gelb soll leuchten
-    bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 0, 0))
-    bpy.context.active_object.data.materials.append(stoff('boden', '1c222c', 0.8))
+    bpy.ops.mesh.primitive_plane_add(size=4000 if info.get('wasser') else 400 if info.get('gross') else 40, location=(0, 0, 0))
+    bpy.context.active_object.data.materials.append(stoff('wasser', '0c2a36', 0.12, 0.2) if info.get('wasser') else stoff('boden', '1c222c', 0.8))
     def licht(art, ort, kraft, farbe, gr=3.0, ziel=(0, 0, 0.3)):
         bpy.ops.object.light_add(type=art, location=ort)
         l = bpy.context.active_object; l.data.energy = kraft; l.data.color = farbe
@@ -241,6 +661,8 @@ def buehne(info):
     licht('AREA', m + Vector((1.6, -1.8, 2.2)) * k, 150 * k * k, (1.0, 0.94, 0.84), 2.2 * k, m)      # Hauptlicht warm
     licht('AREA', m + Vector((-1.2, 2.2, 1.0)) * k, 110 * k * k, (0.45, 0.7, 1.0), 2.0 * k, m)       # Kante kühl
     licht('AREA', m + Vector((2.0, 1.6, 0.5)) * k, 30 * k * k, (1.0, 0.8, 0.6), 2.5 * k, m)          # Aufheller
+    if info.get('unten'):                                                                            # Licht von unten: der Bauch soll lesbar sein
+        licht('AREA', m + Vector((1.5, -1.3, -0.42)) * k, 70 * k * k, (1.0, 0.9, 0.8), 2.0 * k, m)
 
 
 def kamera(info, richtung, name, brenn=62):
@@ -255,21 +677,54 @@ def kamera(info, richtung, name, brenn=62):
     bpy.ops.render.render(write_still=True)
 
 
-def baue(was):
+BAUER = {}
+
+
+def baue(was, nur=None):
     leeren()
-    info = {'nieter': nieter, 'drohne': drohne}[was]()
+    info = BAUER[was]()
     for o in list(bpy.context.scene.objects):                      # Fasen fest einrechnen
         if o.type == 'MESH' and o.modifiers:
             bpy.context.view_layer.objects.active = o
             for md in list(o.modifiers):
                 bpy.ops.object.modifier_apply(modifier=md.name)
     buehne(info)
-    kamera(info, (1.0, -0.72, 0.42), 'vorn')
-    kamera(info, (0.02, -1.0, 0.06), 'seite', 75)
-    kamera(info, (-0.75, 0.85, 0.55), 'hinten', 75)
+    for name, richtung, brenn in info.get('blicke', [('vorn', (1.0, -0.72, 0.42), 62), ('seite', (0.02, -1.0, 0.06), 75), ('hinten', (-0.75, 0.85, 0.55), 75)]):
+        if not nur or name in nur:
+            kamera(info, richtung, name, brenn)
+    if info.get('blatt') and (not nur or 'blatt' in nur):
+        blatt(info)
+
+
+def blatt(info):
+    """Setzt die drei Bilder zum Entwurfsblatt zusammen (Kopf, Hauptbild, zwei Nebenbilder, Text, Farben)."""
+    from PIL import Image, ImageDraw, ImageFont
+    B = info['blatt']; n = info['name']
+    F = lambda gr, fett=False: ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf' % ('-Bold' if fett else ''), gr)
+    hx = lambda h: tuple(int(h[k:k + 2], 16) for k in (0, 2, 4))
+    bild = lambda art, w, h: Image.open(os.path.join(ZIEL, '_%s_%s.png' % (n, art))).convert('RGB').resize((w, h), Image.LANCZOS)
+    im = Image.new('RGB', (1600, 1000), hx('151924')); d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, 1600, 110), fill=hx(GELB))
+    d.text((36, 14), B['titel'], font=F(56, True), fill=hx('14161a'))
+    d.text((40, 76), B['unter'], font=F(22), fill=hx('14161a'))
+    im.paste(bild('vorn', 1040, 737), (0, 110))
+    marken = info.get('marken', ('SIDE', 'BACK'))
+    for k, art in enumerate(('seite', 'hinten')):
+        im.paste(bild(art, 560, 397), (1040, 110 + 397 * k))
+        d.text((1056, 120 + 397 * k), marken[k], font=F(18, True), fill=hx(GELB))
+    d.rectangle((0, 847, 1040, 1000), fill=hx('151924')); d.rectangle((1040, 904, 1600, 1000), fill=hx('151924'))
+    for k, z in enumerate(B['zeilen']):
+        d.rectangle((38, 871 + 31 * k, 47, 880 + 31 * k), fill=hx('e8ebf0'))
+        d.text((57, 862 + 31 * k), z, font=F(21), fill=hx('e8ebf0'))
+    for k, (f, name) in enumerate(B['farben']):
+        d.rectangle((1060 + 135 * k, 924, 1105 + 135 * k, 969), fill=hx(f))
+        d.text((1111 + 135 * k, 939), name, font=F(13), fill=hx('c9ced4'))
+    im.save(os.path.join(ZIEL, n + '.png'))
 
 
 if __name__ == '__main__':
+    BAUER.update(nieter=nieter, drohne=drohne, laeufer=laeufer, brecher=brecher, schiff=schiff, riese=riese)
     os.makedirs(ZIEL, exist_ok=True)
-    for was in (sys.argv[1:] or ['nieter', 'drohne']):
-        baue(was)
+    nur = [a[1:] for a in sys.argv[1:] if a.startswith('+')]          # z. B. +vorn: nur dieses Bild, kein Blatt
+    for was in ([a for a in sys.argv[1:] if not a.startswith('+')] or list(BAUER)):
+        baue(was, nur)
