@@ -33,6 +33,7 @@ import { Schuss } from './schuss.js';
 import { Klang } from './klang.js';
 import { Musik } from './musik.js';
 import { Stimme } from './stimme.js';
+import { Sendung } from './sendung.js';
 import { Gefecht } from './gefecht.js';
 import { kernHalo } from './kampfbild.js';
 import { Anzeige, winkelZu } from './anzeige.js';
@@ -151,7 +152,8 @@ async function start() {
   himmel.setze(zeit);
   const blaster = new Blaster(), klang = new Klang();
   // adaptive music (musik.js) and recorded voices (stimme.js, stimmen.mp3/.json): the music ducks under every voice
-  const musik = new Musik(klang), stimme = new Stimme(klang);
+  const musik = new Musik(klang), stimme = new Stimme(klang), sendung = new Sendung();
+  let belBasis = null;   // exposure before Brask's broadcast: the city's light flickers while he talks
   klang.duck = (t, d) => musik.duck(t, d);
   stimme.lade();   // fetch the voices right away, so the first line of a mission already has one
   const schuss = new Schuss(scene, mWaffe, M);
@@ -299,7 +301,11 @@ async function start() {
     ereignis: (e) => ereignisse.starte(e),
     invasionNah: () => ereignisse.invasionNah,
     gesammelt: (id) => gefecht.dinge.gesammelt(id),
-    funk: (wer, text, art) => { anzeige.funk(SPRECHER[wer] || { name: wer }, text); klang.funk(); stimme.sag(wer, text, art); },
+    funk: (wer, text, art) => {
+      anzeige.funk(SPRECHER[wer] || { name: wer }, text); klang.funk(); stimme.sag(wer, text, art);
+      // the Architect is on every screen: broadcast window, the song too slow and too big, the lights flicker
+      if (wer === 'architekt') { const d = stimme.dauer(wer, text) || Math.max(2.4, 1.2 + text.length * 0.06); sendung.zeige(d + 0.8); musik.brask(d); }
+    },
     sprechzeit: (wer, text) => stimme.dauer(wer, text),
     bisPause: () => musik.bisPause(),
     ziel: (text) => anzeige.ziel(text),
@@ -481,7 +487,7 @@ async function start() {
 
   const leiseKraefte = () => { klang.blitzSummen(false); klang.schweben(false); heldenbild.kettenblitz(null); kraefte.leise(); };
   const zumMenue = () => {
-    klang.musik(0); musik.schnitt(); stimme.still(); leiseKraefte();
+    klang.musik(0); musik.schnitt(); stimme.still(); sendung.aus(); leiseKraefte();
     if (gefecht.fern) gefecht.gastEnde();
     Object.assign(lauf, { art: 'menue', pause: false, tot: 0, kampagne: null, wellen: null, marke: null });
     kraefte.neu(); gefecht.raeume(); ereignisse.leeren(); gefecht.bild.marken.length = 0; leit.aus(); leit.schritt(0, spieler.k, false); platzAn(false);
@@ -1261,6 +1267,10 @@ async function start() {
       const jetzt = performance.now() / 1000;
       partnerbild.zeige(!imMenue && jetzt - koop.zuletzt < 1.5 ? partnerSpur.bei(jetzt) : null, dt);
     } else partnerbild.zeige(null, dt);
+    if (sendung.an) {
+      const r = himmel.renderer; if (belBasis === null) belBasis = r.toneMappingExposure;
+      r.toneMappingExposure = belBasis * (Math.random() < 0.06 ? 0.5 : 0.86 + 0.1 * Math.sin(performance.now() / 90));
+    } else if (belBasis !== null) { himmel.renderer.toneMappingExposure = belBasis; belBasis = null; }
     bild.zeichne(dt);
     // Bildrate messen, bei Ruckeln eine Stufe herunter
     fpsZeit += dt; fpsBilder++;

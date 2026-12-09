@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lied, laenge, liedSchritte, waehleStufe, TEMPO, MOTIVE, AKKORDE } from '../quelle/musik.js';
+import { lied, laenge, liedSchritte, waehleStufe, TEMPO, MOTIVE, AKKORDE, BRASK } from '../quelle/musik.js';
 
 test('150 BPM: one beat is 0.4 s, a bar 1.6 s', () => {
   assert.equal(TEMPO.schlag, 60 / TEMPO.bpm);
@@ -39,4 +39,10 @@ test("Funke's motif is the rising fourth, two bars; chords one per bar", () => {
   const v = MOTIVE.volta.map((n) => n[1]);
   assert.equal(new Set(v).size, v.length);   // Volta: never the same note twice
   assert.equal(AKKORDE.dur.length, 4);
+});
+
+test('Brask has no motif: under him the city song runs at half tempo – 16 beats take 12.8 s', () => {
+  assert.equal(BRASK.langsam, 2);
+  assert.equal(laenge(lied('dur')) * TEMPO.schlag * BRASK.langsam, 12.8);
+  assert.equal(MOTIVE.brask, undefined);
 });

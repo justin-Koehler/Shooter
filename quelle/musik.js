@@ -4,6 +4,7 @@
 // The layer only changes at the start of a bar. Hard cuts only for defeat, victory and the blackout.
 
 export const TEMPO = { bpm: 150, schlag: 0.4, takt: 1.6, schritt: 0.2 };   // schritt = an eighth note
+export const BRASK = { langsam: 2 };   // under Brask the song runs at half tempo
 
 // Lichterlied (bible): D F# A · B A F# · G A B (pause) · high D. Semitones above D, length in beats, null = the pause.
 // The city sings it in major with the pause; the heroes in minor with the pause; KERN in minor without it (15 beats).
@@ -117,6 +118,33 @@ export class Musik {
     this.summen = false; this.schnitt(3.2);
   }
 
+  // Brask speaks (bible: he has no motif – under his speeches the Lichterlied plays too slow and too big).
+  // The normal layers stop; the city's song in major, half tempo, low brass + horn + choir, with the pause.
+  brask(dauer) {
+    if (!this._bau()) return;
+    const c = this.k.ctx, t0 = c.currentTime + 0.12, bis = t0 + dauer + 1.2;
+    if (!this.an) this.beginne();
+    this.brasks = { bis };
+    const b = this.bus.gain;
+    b.cancelScheduledValues(t0 - 0.1); b.setTargetAtTime(0.5, t0 - 0.1, 0.3);
+    this.chorG.gain.setTargetAtTime(0.55, t0, 0.6); this.padG.gain.setTargetAtTime(0.6, t0, 0.6); this.padF.frequency.setTargetAtTime(1500, t0, 0.6);
+    let t = t0, i = 0;
+    for (const [ton, d] of lied('dur')) {
+      const lang = d * TEMPO.schlag * BRASK.langsam;
+      if (t >= bis) break;
+      if (ton !== null) {
+        this._stimme('blech', hz(ton, 0), lang, t, 0.13);
+        this._stimme('horn', hz(ton, -1), lang, t, 0.12);
+        // the chord under each note: big, slow
+        const akk = AKKORDE.dur[Math.min(3, Math.floor(i / 3))];
+        this.pad.forEach((paar, k) => { for (const o of paar) o.frequency.setTargetAtTime(hz(akk[0] + [...akk[1], 12][k], -1), t, 0.3); });
+        this.chor.forEach(([k, o]) => o.frequency.setTargetAtTime(hz(akk[0] + akk[1][k], 0), t, 0.3));
+        if (i === 0 || ton === 12) this._trommel('pauke', t, 0.5);
+      }
+      t += lang; i++;
+    }
+  }
+
   lage(l) { this.wunsch = this.zwang != null ? this.zwang : waehleStufe(l); }   // zwang: fixed layer (testing)
   ulti(held) { if (this.an && !this.motiv) { this.motiv = { held: MOTIVE[held] ? held : 'funke', ab: null }; } }
   duck(t, dauer) {
@@ -133,6 +161,7 @@ export class Musik {
   }
 
   _schritt(s, t) {
+    if (this.brasks) { if (t < this.brasks.bis) return; this.brasks = null; this.chorG.gain.setTargetAtTime(0, t, 0.8); }   // his speech: nothing else plays
     const imTakt = s % 8, takt = Math.floor(s / 8), zyklus = s % 32;
     if (imTakt === 0) this._taktAnfang(takt, t);
     const st = this.stufe, art = st === 0 ? 'dur' : 'moll', akk = AKKORDE[art][takt % 4];
