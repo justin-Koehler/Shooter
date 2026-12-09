@@ -3,6 +3,10 @@ import * as THREE from 'three';
 import { flach } from './modelle.js';
 import { artMaterial } from './material.js';
 
+const _r = new THREE.Matrix4(), _a = new THREE.Vector3();
+// Breaker's throw: up at 5.5 m/s, rolls half a turn in the air (lands on its roof)
+const WURF = { hoch: 5.5, rollen: 5.8, weit: 7 };
+export { WURF };
 const NAMEN = ['limo', 'taxi', 'gelaende', 'transporter', 'bus', 'polizei'];
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _achse = new THREE.Vector3(0, 1, 0), _c = new THREE.Color();
 
@@ -27,9 +31,10 @@ export class Fuhrpark {
       const t = this.typ[p.typ] || this.typ.limo;
       if (!t) continue;
       const m = new THREE.Matrix4().makeRotationY(p.ry).setPosition(p.x, 0, p.z);
-      t.eintraege.push({ m, c: new THREE.Color(p.farbe[0], p.farbe[1], p.farbe[2]), x: p.x, z: p.z, ry: p.ry, auto: null });
       const hl = t.L / 2, hb = t.B / 2;
-      koll.push(p.laengs ? { x0: p.x - hl, x1: p.x + hl, z0: p.z - hb, z1: p.z + hb, y0: 0, y1: t.H, auto: true } : { x0: p.x - hb, x1: p.x + hb, z0: p.z - hl, z1: p.z + hl, y0: 0, y1: t.H, auto: true });
+      const box = p.laengs ? { x0: p.x - hl, x1: p.x + hl, z0: p.z - hb, z1: p.z + hb, y0: 0, y1: t.H, auto: true } : { x0: p.x - hb, x1: p.x + hb, z0: p.z - hl, z1: p.z + hl, y0: 0, y1: t.H, auto: true };
+      koll.push(box);
+      t.eintraege.push({ m, c: new THREE.Color(p.farbe[0], p.farbe[1], p.farbe[2]), x: p.x, z: p.z, ry: p.ry, auto: null, box, laengs: p.laengs, t });
     }
     for (const a of verkehr.autos) {
       const t = this.typ[a.typ] || this.typ.limo;
@@ -60,7 +65,38 @@ export class Fuhrpark {
     gruppe.add(this.blob);
   }
 
-  schritt(kam, spieler) {
+  // Parked cars near (x, z): cover the Breaker can throw aside. fn(entry, radius)
+  geparktNah(x, z, r, fn) {
+    for (const name in this.typ) for (const e of this.typ[name].eintraege) {
+      if (!e.box || e.flug || e.box.aus) continue;
+      if (Math.abs(e.x - x) < r && Math.abs(e.z - z) < r) fn(e, this.typ[name].B * 0.5 + 0.3);
+    }
+  }
+
+  // Breaker throws a parked car aside: it flies, rolls over and lands on its roof as new cover elsewhere.
+  wirf(e, vx, vz, raum) {
+    if (!e.box || e.flug) return;
+    e.box.aus = true;
+    const l = Math.hypot(vx, vz) || 1;
+    e.flug = { vx, vz, y: 0, vy: WURF.hoch, rollen: 0, ax: -vz / l, az: vx / l, raum };
+  }
+
+  _fliegt(e, t, dt) {
+    const f = e.flug;
+    f.vy -= 20 * dt; f.y += f.vy * dt; e.x += f.vx * dt; e.z += f.vz * dt;
+    f.rollen = Math.min(Math.PI, f.rollen + WURF.rollen * dt);
+    if (f.y <= 0 && f.vy < 0) {
+      f.y = 0; f.rollen = Math.PI; e.flug = null;
+      const hl = t.L / 2, hb = t.B / 2;
+      e.box = e.laengs ? { x0: e.x - hl, x1: e.x + hl, z0: e.z - hb, z1: e.z + hb, y0: 0, y1: t.H, auto: true } : { x0: e.x - hb, x1: e.x + hb, z0: e.z - hl, z1: e.z + hl, y0: 0, y1: t.H, auto: true };
+      f.raum.dazu(e.box);
+    }
+    _a.set(f.ax, 0, f.az);
+    e.m.makeTranslation(0, -t.H / 2, 0).premultiply(_r.makeRotationY(e.ry)).premultiply(_r.makeRotationAxis(_a, f.rollen));
+    e.m.premultiply(_r.makeTranslation(e.x, f.y + t.H / 2, e.z));
+  }
+
+  schritt(kam, spieler, dt = 1 / 60) {
     const V = this.verkehr, nah2 = this.nah * this.nah, weit2 = this.weit * this.weit;
     this.kaesten.length = 0;
     let nb = 0;
@@ -75,7 +111,7 @@ export class Fuhrpark {
           e.x = o.x; e.z = o.z;
           e.m.makeRotationY(Math.atan2(-o.dz, o.dx)).setPosition(o.x, 0, o.z);
           e.laengs = o.dx !== 0;
-        }
+        } else if (e.flug) this._fliegt(e, t, Math.min(dt, 0.1));
         const dx = e.x - kam.x, dz = e.z - kam.z, d2 = dx * dx + dz * dz;
         if (d2 > weit2) continue;
         if (d2 < nah2) {

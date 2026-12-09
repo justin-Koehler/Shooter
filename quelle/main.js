@@ -129,8 +129,9 @@ async function start() {
       m.position.set(t.cx, (t.y0 + t.y1) / 2, t.cz); m.rotation.y = -t.dreh; m.castShadow = m.receiveShadow = true;
       platzBild.add(m);
     }
+    platzKoll.forEach((b, i) => { b.netz = platzBild.children[i]; b.art = platzStuecke[i].art; });
   }
-  const platzAn = (an) => { platzBild.visible = an; for (const b of platzKoll) b.aus = !an; };
+  const platzAn = (an) => { platzBild.visible = an; for (const b of platzKoll) { b.aus = !an; b.netz.visible = true; } if (gefecht) gefecht.deckungNeu(); };
 
   melde('Lighting …', 0.88); await warte();
   const himmel = new Himmel(scene, bild.r, M, G);
@@ -169,6 +170,7 @@ async function start() {
     $('i-stadt').textContent = 'Back to the old city'; $('i-stadt-klein').textContent = 'The grid city with the campaign';
   }
   const gefecht = new Gefecht({ scene, raum, modelle: mKampf || {}, M, schuss, klang, fuhrpark, spieler, kamera, r: zufall(Date.now() % 1000000), handy });
+  gefecht.abreissbar = platzKoll.filter((b) => b.art === 'deckung');
   const held = gefecht.held, schlacht = gefecht.schlacht;
   const zahlen = new Zahlen(), zahlenbild = new Zahlenbild(document.getElementById('hud'));
   const heldenbild = new Heldenbild(schuss, scene, gefecht.bild.rauch);
@@ -299,7 +301,7 @@ async function start() {
       lauf.platz = { uhr: 2.5, n: 0 };
       verkehr.raeumen = true;
       setzeZeit(url.get('zeit') || 'abend');
-      anzeige.ziel('Empty plaza – use the cover and the high point. Every third round: two Walkers.');
+      anzeige.ziel('Empty plaza – use the cover and the high point. Walker pairs and, every fourth round, a Breaker that tears down your cover.');
     } else {
       const K = lauf.kampagne = new Kampagne(MISSIONEN, welt, { mission: opt.mission || 0 });
       const m = K.aktuell;
@@ -674,7 +676,7 @@ async function start() {
     himmel.ampel(phase);
     spiel.hindernisse = [spieler.k];
     verkehr.schritt(dt, phase, spieler.flug || imMenue ? null : spiel.hindernisse);
-    fuhrpark.schritt(kamera.position, imMenue ? null : spieler.k);
+    fuhrpark.schritt(kamera.position, imMenue ? null : spieler.k, dt);
     W.detailSchritt(kamera.position, STUFEN[spiel.stufe].fassade);
     gefecht.vorbereiten();
     const blick = { bx: eingabe.bx, by: eingabe.by };
@@ -734,6 +736,7 @@ async function start() {
           if (lauf.wellen) lauf.punkte += 2000;
         }
         else if (e.typ === 'spricht') sprich('laeufer', 'Please step back.');
+        else if (e.typ === 'abriss') { if (e.d.art === 'platz') e.d.ref.netz.visible = false; }
         else if (e.typ === 'gemeldet') { sprich('spaeher', 'Position measured. Crews, to this point.'); klang.marker(false); }
         else if (e.typ === 'treffer') { gnade.getroffen(); if (e.art === 'schlag' || e.art === 'stampf') haltBild = 0.08; anzeige.schaden(winkelZu(spieler, e.x, e.z), e.schaden / 25); bild.wirkung.treffer = Math.min(1.4, bild.wirkung.treffer + (0.35 + e.schaden / 40) * (spieler.wackeln ? 1 : 0.3)); spieler.beben = Math.min(1.6, spieler.beben + 0.5); }
         else if (e.typ === 'geblockt') { glut.geblockt(e.schaden); kraefte.superK.ladung = Math.min(100, kraefte.superK.ladung + e.schaden * 0.9); heldenbild.schildTreffer(); spieler.beben = Math.min(1.2, spieler.beben + 0.25); anzeige.schaden(winkelZu(spieler, e.x, e.z), 0.15); }
@@ -789,7 +792,12 @@ async function start() {
         lauf.platz.uhr -= dt;
         if (lauf.platz.uhr <= 0) {
           const q = gefecht.plaetze(1, [spieler.k.x, spieler.k.z], 22, 34)[0];
-          if (q) { const zwei = lauf.platz.n % 3 === 2; gefecht.landen(q.x, q.z, zwei ? ['laeufer', 'laeufer'] : ['laeufer']); lauf.platz.n++; lauf.platz.unterwegs = true; anzeige.ziel(zwei ? `Empty plaza · round ${lauf.platz.n}: two Walkers` : `Empty plaza · round ${lauf.platz.n}`); }
+          if (q) {
+            const n = lauf.platz.n, brecher = n % 4 === 3, zwei = !brecher && n % 3 === 2;
+            gefecht.landen(q.x, q.z, brecher ? ['brecher', 'laeufer', 'laeufer'] : zwei ? ['laeufer', 'laeufer'] : ['laeufer']);
+            lauf.platz.n++; lauf.platz.unterwegs = true;
+            anzeige.ziel(brecher ? `Empty plaza · round ${lauf.platz.n}: a Breaker tears down your cover` : zwei ? `Empty plaza · round ${lauf.platz.n}: a Walker pair` : `Empty plaza · round ${lauf.platz.n}`);
+          }
           lauf.platz.uhr = 1.5;
         }
       }

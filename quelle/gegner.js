@@ -21,6 +21,10 @@ export const ARTEN = {
 export const POOL = { ruestungSchluckt: 0.3, schildRuhe: 3, schildLaden: 60 };
 
 // Kälte (Held Frost): bremst erst, friert dann ein; Eingefrorene nehmen mehr Schaden
+// Player's table: Walkers in pairs (the one going in keeps 70 % of the usual distance);
+// Breaker looks for cover within 8 m of the player, waits 4.5 m away when there is none, the hammer hurts in a 1.4 m spot.
+export const LAEUFERPAAR = { geht: 0.7 };
+export const BRECHER = { nahHeld: 8, abstand: 4.5, trifft: 1.4 };
 export const KAELTE = { starr: 3.5, bonus: 1.5, tau: 0.22, bremse: 0.6, bossMax: 0.5, danach: 0.3 };
 
 export class Schlacht {
@@ -32,6 +36,7 @@ export class Schlacht {
     this.staerke = 1;     // Schaden der Roboter (Kapitel, Welle)
     this.klug = false;    // Schwierigkeit „schwer“ (Bibel): klüger und schneller, nicht zäher
     this.schadenSumme = 0;   // ausgeteilter Schaden (lädt die Superkraft)
+    this.deckung = [];       // cover the Breaker may tear down: [{ x, z, r, weg }]
     this.zahlen = [];        // jeder Treffer { g, w, art, tot } – für die Schadenszahlen; das Spiel leert die Liste
   }
 
@@ -44,6 +49,11 @@ export class Schlacht {
       feuerUhr: 1 + r() * 1.5, salve: 0, salveUhr: 0, seit: r() < 0.5 ? 1 : -1, seitUhr: 2 + r() * 2, spur: (r() - 0.5) * 7,
       schlag: 0, stampf: 0, raketeUhr: 4 + r() * 2, getroffen: 0, gang: 0, tempo: 0, phase: art === 'laeufer' || art === 'brecher' ? 0 : r() * 6.28,
     };
+    // player's table – Walkers come in pairs: the first secures the corner, the second goes in
+    if (art === 'laeufer') {
+      const p = this.gegner.find((o) => o.art === 'laeufer' && !o.partner && o.leben > 0);
+      if (p) { p.partner = g; g.partner = p; p.rolle = 'sichert'; g.rolle = 'geht'; }
+    }
     this.gegner.push(g);
     return g;
   }
@@ -251,6 +261,20 @@ export class Schlacht {
     this._gitter = G;
   }
 
+  // Breaker: which piece of cover to tear down. this.deckung = [{ x, z, r, weg }] (filled by the game each round).
+  // Only cover close to the player counts – the cover the player is using.
+  _deckungFuer(g, sp) {
+    let best = null, bw = Infinity;
+    for (const d of this.deckung) {
+      if (d.weg) continue;
+      const zumHeld = Math.hypot(d.x - sp.x, d.z - sp.z);
+      if (zumHeld > BRECHER.nahHeld) continue;
+      const w = Math.hypot(d.x - g.k.x, d.z - g.k.z) + zumHeld * 0.5;
+      if (w < bw) { bw = w; best = d; }
+    }
+    return best;
+  }
+
   // opt.koeder: Scheinziel, auf das alle gewöhnlichen Roboter losgehen; opt.blind: letzte bekannte Stelle des getarnten Helden.
   // Beide tragen falsch: true – dort trifft kein Schlag den echten Helden. Bosse lassen sich nicht täuschen.
   schritt(dt, held, extra, opt) {
@@ -363,18 +387,34 @@ export class Schlacht {
       const nx = dx / weit, nz = dz / weit;
 
       if (g.art === 'brecher') {
+        // player's table – Breaker (demolition): never attacks you; it tears down your cover.
+        // The hammer only hurts you if you stand where it lands.
+        const d = g.abriss;
         if (g.schlag > 0) {
-          g.schlag -= dt; tempo = 0; schaut = Math.atan2(-nx, -nz);
+          g.schlag -= dt; tempo = 0;
+          if (d) schaut = Math.atan2(-(d.x - k.x), -(d.z - k.z));
           if (g.schlag <= 0) {
             e.push({ typ: 'schlag', g });
-            if (!sp.falsch && weit < a.nah + sp.r + 0.6 && Math.abs(sp.y - k.y) < 2.5) e.push({ typ: 'spielerTreffer', schaden: a.schaden * this.staerke, art: 'schlag', x: k.x, z: k.z });
-            g.feuerUhr = a.takt;
+            const fx = -Math.sin(g.gier), fz = -Math.cos(g.gier), hx = k.x + fx * a.nah, hz = k.z + fz * a.nah;
+            if (d && !d.weg && Math.hypot(d.x - k.x, d.z - k.z) < a.nah + d.r + 0.9) {
+              d.weg = true;
+              const l = Math.hypot(d.x - k.x, d.z - k.z) || 1;
+              e.push({ typ: 'abriss', g, d, x: d.x, z: d.z, rx: (d.x - k.x) / l, rz: (d.z - k.z) / l });
+            }
+            if (!sp.falsch && Math.hypot(sp.x - hx, sp.z - hz) < BRECHER.trifft + sp.r && Math.abs(sp.y - k.y) < 2.5) e.push({ typ: 'spielerTreffer', schaden: a.schaden * this.staerke, art: 'schlag', x: k.x, z: k.z });
+            g.feuerUhr = a.takt; g.abriss = null; g.wahlUhr = 0;
           }
         } else {
           g.feuerUhr -= dt;
-          if (g.sieht && weit < 11) { tempo *= 1.85; zx = nx; zz = nz; schaut = Math.atan2(-nx, -nz); }
-          if (weit < a.nah + sp.r && g.feuerUhr <= 0) { g.schlag = 0.6; e.push({ typ: 'ausholen', g }); }
-          if (weit < a.r + sp.r + 0.3) tempo = 0;
+          g.wahlUhr = (g.wahlUhr || 0) - dt;
+          if (g.wahlUhr <= 0 || (d && d.weg)) { g.wahlUhr = 0.5; g.abriss = this._deckungFuer(g, sp); }
+          const z = g.abriss;
+          if (z) {
+            const ax = z.x - k.x, az = z.z - k.z, al = Math.hypot(ax, az) || 0.001;
+            if (al < 10 || g.sieht) { zx = ax / al; zz = az / al; schaut = Math.atan2(-zx, -zz); }   // far and blind: follows the street route to the player
+            if (al < 14) tempo *= 1.5;
+            if (al < a.nah + z.r) { tempo = 0; if (g.feuerUhr <= 0) { g.schlag = 0.6; e.push({ typ: 'ausholen', g }); } }
+          } else if (weit < BRECHER.abstand) tempo = 0;   // nothing to tear down: it waits close by, it doesn't hit you
         }
         vx = zx * tempo; vz = zz * tempo;
       } else {
@@ -383,8 +423,11 @@ export class Schlacht {
           schaut = Math.atan2(-nx, -nz);
           g.seitUhr -= dt;
           if (g.seitUhr <= 0) { g.seitUhr = 1.5 + r() * 2.5; g.seit = -g.seit; }
-          if (weit > a.halte * 1.15) { vx = nx * tempo; vz = nz * tempo; }
-          else if (weit < a.halte * 0.55) { vx = -nx * tempo * 0.6; vz = -nz * tempo * 0.6; }
+          const paar = g.partner && g.partner.leben > 0 && g.partner.zustand !== 'tot' ? g.rolle : null;
+          const halte = paar === 'geht' ? a.halte * LAEUFERPAAR.geht : a.halte;
+          if (paar === 'sichert' && weit < a.reichweite * 0.95) { /* secures the corner: holds where it saw you and keeps you down */ }
+          else if (weit > halte * 1.15) { vx = nx * tempo; vz = nz * tempo; }
+          else if (weit < halte * 0.55) { vx = -nx * tempo * 0.6; vz = -nz * tempo * 0.6; }
           else { const f = a.flug ? 0.75 : 0.45; vx = -nz * g.seit * tempo * f; vz = nx * g.seit * tempo * f; }
           // Feuer (nicht, solange ein Großangriff läuft)
           if (g.still) { /* hält das Feuer */ } else if (g.salve > 0) {

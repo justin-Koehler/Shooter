@@ -8,6 +8,13 @@ Erst ein Held und ein Kapitel ganz fertig: Funke und Kapitel 1 „Blech am Himme
 Granit, Volta, Wellenmodus, Freies Erkunden und die alte Stadt sind ausgeblendet (quelle/fokus.js), der Code bleibt; ?fokus=aus zeigt alles.
 Kapitel 1 speichert unter eigenem Schlüssel (kampagne-k1), alte Spielstände bleiben unberührt.
 
+## Gegner als Berufe der Stadt (Tabelle des Nutzers, 9. Dezember)
+
+- Läufer = Räumtrupp der Feuerwehr. Kommt im Paar: einer sichert die Ecke (bleibt stehen, wo er dich sah, und schießt), der andere geht näher heran. Fällt der Partner, geht auch der Sichernde vor. Sagt „Please step back.“
+- Späher = Vermessung. Misst dich mit rotem Strahl und ruft die Trupps zu dir.
+- Brecher = Abriss. Greift nie direkt an. Reißt deine Deckung ein: Platz-Deckung, geparkte Autos (fliegen weg und landen auf dem Dach, alte Stadt), schwere Dinge auf der Straße. Der Hammer trifft nur, wer genau dort steht. Ohne Deckung wartet er in 4,5 m Abstand. Leerer Platz: jede 4. Runde ein Brecher mit Läuferpaar.
+- Offen: Verwahrer (Rettung, braucht Bürger), Koloss in Bauphasen, Späher-Surren.
+
 ## Funke neu (Tabelle des Nutzers, 9. Dezember) – gilt vor der Bibel
 - LMB Feuergeschosse: 14 Schaden, 8 Schuss/s, Magazin 24. Passiv Überhitzen: +5 % je Treffer in Folge, max. +50 %, kühlt nach 1 s ohne Treffer.
 - RMB Druck ablassen: 20 + 8 je Glutstufe (max. 100), danach kalt, alle 6 s. E Brandgranate: 4 m, 6 s, 25/s, alle 10 s.

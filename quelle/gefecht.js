@@ -12,6 +12,7 @@ import { ziele } from './schuss.js';
 import { imSchlag, kette, BLITZ } from './helden.js';
 import { Bauten, SCHATTEN } from './helden2.js';
 import { SPRENG } from './physik.js';
+import { WURF } from './autos.js';
 import { Landungen } from './landung.js';
 import { Landungsbild } from './landungsbild.js';
 
@@ -42,6 +43,7 @@ export class Gefecht {
     this.lbild = new Landungsbild(o.scene, this.bild.rauch, o.schuss);
     this._schiffWeg = [];
     this.uhr = 0;
+    this.abreissbar = [];         // plaza cover boxes the Breaker may tear down (main.js fills it)
   }
 
   // Physik anschließen: Roboter zerfallen ab jetzt in ihre Teile, Dinge auf der Straße lassen sich wegstoßen.
@@ -102,6 +104,23 @@ export class Gefecht {
     if (this.physik) { this.physik.leeren('teile'); this.pbild.leeren(); }
   }
 
+  // Player's table – Breaker: plaza cover, parked cars and heavy things on the street near the player.
+  // The same object stays with the same piece of cover, so a torn-down piece stays torn down.
+  _deckungSammeln(D) {
+    const k = this.spieler.k, R = 14, M = this._dk || (this._dk = new WeakMap());
+    const nimm = (ref, art, x, z, r) => {
+      if (Math.abs(x - k.x) > R || Math.abs(z - k.z) > R) return;
+      let d = M.get(ref);
+      if (!d) M.set(ref, d = { ref, art, r, weg: false });
+      if (d.weg) return;
+      d.x = x; d.z = z; D.push(d);
+    };
+    for (const b of this.abreissbar) if (!b.aus) nimm(b, 'platz', b.cx, b.cz, Math.max(b.hw, b.hd));
+    this.fuhrpark.geparktNah(k.x, k.z, R, (e, r) => nimm(e, 'auto', e.x, e.z, r));
+    if (this.physik) for (const d of this.physik.dinge) if (!d.weg && d.masse >= 9) nimm(d, 'ding', d.x, d.z, 0.5);
+  }
+  deckungNeu() { this._dk = null; }
+
   // Kästen für diese Runde zusammenstellen (nach fuhrpark.schritt, vor spieler.schritt).
   vorbereiten() {
     const E = this.extra, S = this.extraSpieler;
@@ -109,6 +128,9 @@ export class Gefecht {
     for (const k of this.fuhrpark.kaesten) { E.push(k); S.push(k); }
     for (const k of this.dinge.kaesten) { E.push(k); S.push(k); }
     for (const k of this.bauten.kaesten) { E.push(k); S.push(k); }
+    // cover the Breaker may tear down (only gathered while a Breaker is on the field)
+    const D = this.schlacht.deckung; D.length = 0;
+    if (this.schlacht.gegner.some((g) => g.art === 'brecher')) this._deckungSammeln(D);
     for (const g of this.schlacht.gegner) {
       if (g.a.flug || g.zustand !== 'jagt') continue;
       const k = g.k, r = g.a.r * 0.7;
@@ -321,6 +343,15 @@ export class Gefecht {
         else if (e.typ === 'stampf') { K.explosion(weit(e.x, e.z), 2); aus.push({ typ: 'beben', stark: Math.max(0.2, 1.6 - weit(e.x, e.z) / 20) }); }
         else if (e.typ === 'ausholen') K.warnung(weit(e.g.k.x, e.g.k.z));
         else if (e.typ === 'spricht' || e.typ === 'gemeldet') aus.push(e);
+        else if (e.typ === 'abriss') {
+          const d = e.d, w = weit(e.x, e.z);
+          K.explosion(w, 0.9); aus.push({ typ: 'beben', stark: Math.max(0.15, 1 - w / 20) });
+          this.bild.explosion(e.x, 0.5, e.z, 0.7);
+          if (d.art === 'auto') this.fuhrpark.wirf(d.ref, e.rx * WURF.weit, e.rz * WURF.weit, this.raum);
+          else if (d.art === 'ding') { if (this.physik) this.physik.stoss(e.x - e.rx, 0.3, e.z - e.rz, 2.5, 12); }
+          else if (d.art === 'platz') d.ref.aus = true;
+          aus.push(e);
+        }
         else if (e.typ === 'spielerTreffer') {
           const sg = this.spieler.gier, wx = e.x - k.x, wz = e.z - k.z, wl = Math.hypot(wx, wz) || 1;
           const vonVorn = (wx * -Math.sin(sg) + wz * -Math.cos(sg)) / wl > 0.35;
