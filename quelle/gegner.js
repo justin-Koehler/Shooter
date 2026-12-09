@@ -44,6 +44,7 @@ export class Schlacht {
     this.neuGeschosse = null;   // co-op host: robot shots of this round, sent to the guest
     this.trupp = new Trupp(r);   // the squad brain (taktik.js): flanking, protected people, last known spot, falling back
     this.schuetzlinge = [];      // people the player protects: [{ wer, x, y, z, r, h, schutz: true }] (set by the campaign)
+    this.zonen = [];             // Oskar's switch boxes: { art: 'licht' (blinds Scouts) | 'ampel' (halts Walkers), x, z, r, t }
   }
 
   setze(art, x, z) {
@@ -173,6 +174,9 @@ export class Schlacht {
     return true;
   }
 
+  // Oskar's switch boxes: a lit street blinds Scouts (stays lit), a red light halts each Walker in reach once
+  zone(art, x, z, r = art === 'licht' ? 24 : 20, t = art === 'licht' ? 600 : 6, halt = 4) { const o = { art, x, z, r, t, halt }; this.zonen.push(o); return o; }
+
   // Kettenzug: zieht den Roboter bis auf 'nah' Meter an (x, z) heran. Der Koloss ist zu schwer.
   ziehe(g, x, z, tempo, nah = 2.6, y = 0) {
     if (g.leben <= 0 || g.art === 'koloss' || g.boss) return false;
@@ -237,8 +241,7 @@ export class Schlacht {
       tempo = 0;
       if (g.feuerUhr <= 0 && !sp.falsch && Math.abs(sp.y - k.y) < 1.6) {
         g.feuerUhr = a.takt * (0.85 + r() * 0.3); g.schlag = 0.2;
-        if (sp.schutz) e.push({ typ: 'schutzTreffer', wer: sp.wer, schaden: a.schaden * this.staerke });
-        else e.push({ typ: 'spielerTreffer', schaden: a.schaden * this.staerke, art: 'biss', x: k.x, z: k.z, partner: !!sp.partner });
+        e.push({ typ: 'spielerTreffer', schaden: a.schaden * this.staerke, art: 'biss', x: k.x, z: k.z, partner: !!sp.partner });
       }
     }
     if (g.schlag > 0) g.schlag -= dt;
@@ -332,6 +335,7 @@ export class Schlacht {
     this._baueGitter();
     if (this.felder) this.felder = this.felder.filter((f) => (f.t -= dt) > 0);
     this.trupp.plane(dt, this, held, e);
+    this.zonen = this.zonen.filter((z) => (z.t -= dt) > 0);
     // --- Roboter
     for (let i = this.gegner.length - 1; i >= 0; i--) {
       const g = this.gegner[i], a = g.a, k = g.k;
@@ -379,6 +383,11 @@ export class Schlacht {
         else { const s = Math.min(l - z.nah, z.tempo * dt); raum.bewege(k, zx / l * s, zz / l * s, a.flug ? 0.0001 : dt, extra, GRENZE); if (a.flug) k.y += (Math.max(1.2, z.y || 0) - k.y) * Math.min(1, 6 * dt); }
         if (g.zustand === 'landet') g.zustand = 'jagt';
         continue;
+      }
+      for (const z of this.zonen) {
+        if (Math.hypot(k.x - z.x, k.z - z.z) > z.r) continue;
+        if (z.art === 'licht' && g.art === 'spaeher') g.starr = Math.max(g.starr || 0, 0.25);   // blinded by the lamps: the Scout sags and measures nothing
+        else if (z.art === 'ampel' && g.art === 'laeufer' && !(z.hielt || (z.hielt = new Set())).has(g)) { z.hielt.add(g); this.betaeube(g, z.halt || 4); }   // red light: the Walkers obey
       }
       if (g.starr > 0) {
         // betäubt oder eingefroren: steht still (Drohnen sacken ab), tut nichts
@@ -442,7 +451,16 @@ export class Schlacht {
       let vx = 0, vz = 0, tempo = a.tempo * (g.tempoF || 1) * (this.klug ? 1.15 : 1) * (1 - KAELTE.bremse * (g.eis || 0)), schaut = Math.atan2(-zx, -zz);
       const nx = dx / weit, nz = dz / weit;
 
-      if (g.art === 'brecher') {
+      if (sp.schutz && g.art !== 'brecher') {
+        // bible: the Legion never shoots at citizens. On the job it walks up to them and takes them in its middle.
+        const seite = g.nr % 2 ? 1 : -1, hx = sp.hx ?? 0, hz = sp.hz ?? 1, ab = sp.r + 0.55;
+        const px = sp.x - hz * seite * ab, pz = sp.z + hx * seite * ab, ax = px - k.x, az = pz - k.z, al = Math.hypot(ax, az) || 0.001;
+        if (al < 14) { zx = ax / al; zz = az / al; }
+        tempo *= al < 1.5 ? Math.min(1, al / 1.5) * (sp.gefangen ? 0.5 : 1) : 1.1;
+        if (al < 0.25) tempo = 0;
+        vx = zx * tempo; vz = zz * tempo; g.salve = 0;
+        schaut = al < 1.5 ? Math.atan2(-hx, -hz) : Math.atan2(-zx, -zz);
+      } else if (g.art === 'brecher') {
         // Breaker (demolition): tears down your cover, and when you come close it swings the hammer at you.
         // The hammer hurts you where it lands.
         const d = g.abriss;
@@ -557,9 +575,7 @@ export class Schlacht {
     }
 
     // --- Geschosse (co-op: they hit either player)
-    const ziele = this.partner && !this.partner.tot ? [held, this.partner] : [held];
-    for (const s of this.schuetzlinge) if (!s.tot) ziele.push(s);
-    this.fliegen(dt, ziele, extra);
+    this.fliegen(dt, this.partner && !this.partner.tot ? [held, this.partner] : [held], extra);
     return e;
   }
 
@@ -596,12 +612,11 @@ export class Schlacht {
           e.push({ typ: 'explosion', ...punkt, radius: 5 });
           for (const sp of ziele) {
             const d = Math.hypot(punkt.x - sp.x, punkt.y - (sp.y + sp.h * 0.5), punkt.z - sp.z);
-            if (d < 5) e.push(sp.schutz ? { typ: 'schutzTreffer', wer: sp.wer, schaden: s.schaden * (1 - 0.7 * d / 5) } : { typ: 'spielerTreffer', schaden: s.schaden * (1 - 0.7 * d / 5), art: 'rakete', x: punkt.x, z: punkt.z, partner: !!sp.partner });
+            if (d < 5) e.push({ typ: 'spielerTreffer', schaden: s.schaden * (1 - 0.7 * d / 5), art: 'rakete', x: punkt.x, z: punkt.z, partner: !!sp.partner });
           }
         } else {
           e.push({ typ: 'einschlag', ...punkt, held: !!wen });
-          if (wen && wen.schutz) e.push({ typ: 'schutzTreffer', wer: wen.wer, schaden: s.schaden });
-          else if (wen) e.push({ typ: 'spielerTreffer', schaden: s.schaden, art: 'bolzen', x: s.x - dx * 5, z: s.z - dz * 5, partner: !!wen.partner });
+          if (wen) e.push({ typ: 'spielerTreffer', schaden: s.schaden, art: 'bolzen', x: s.x - dx * 5, z: s.z - dz * 5, partner: !!wen.partner });
         }
         continue;
       }

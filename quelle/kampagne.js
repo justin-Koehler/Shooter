@@ -138,11 +138,12 @@ export class Kampagne {
     }
     else if (d.typ === 'boss') { w.marke(d.ort); s.offen = ['koloss', ...liste(d.begleit)]; w.boss(true, d); }
     else if (d.typ === 'begleite') {
-      // someone walks with you: { wer, von, ort, tempo, leben, schaden, unterwegs: { alle (m), start, mehr, gegner: [arten] } }
-      s.tech = { x: d.von[0], z: d.von[1], gier: 0 }; s.leben = d.leben || 100; s.weg = 0; s.welle = 0; s.markeUhr = 0;
+      // someone walks with you: { wer, von, ort, tempo, frist, unterwegs: { alle (m), start, mehr, gegner: [arten] }, kaesten }
+      s.tech = { x: d.von[0], z: d.von[1], gier: 0 }; s.weg = 0; s.welle = 0; s.markeUhr = 0;
+      s.gefangen = null; s.ruhe = 0; s.kaesten = []; s.kastenNr = 0; s.kasten = null; s.rufUhr = 3; s.gerufen = new Set(); s.befreit = 0; s.abgefuehrt = 0;
       s.naechste = d.unterwegs ? d.unterwegs.alle : Infinity;
       w.marke([s.tech.x, s.tech.z]);
-      if (w.begleiter) w.begleiter({ wer: d.wer, x: s.tech.x, z: s.tech.z, gier: 0, laeuft: false, duckt: false, leben: 1 });
+      if (w.begleiter) w.begleiter({ wer: d.wer, x: s.tech.x, z: s.tech.z, gier: 0, laeuft: false, duckt: false, frist: null });
     }
     else if (d.typ === 'zerstoere') {
       w.marke(d.orte[0]);
@@ -154,24 +155,6 @@ export class Kampagne {
   }
 
   // Der Held ist gefallen: zurück zum letzten sicheren Punkt der Mission.
-  // a robot's shot or bite hit the people the player protects (gegner.js event 'schutzTreffer')
-  schutzTreffer(wer, schaden) {
-    const s = this.s, w = this.w;
-    if (this.zustand !== 'laeuft' || !s || !s.schutz || s.schutz.wer !== wer) return;
-    if (s.d.typ === 'begleite') {
-      s.leben -= schaden * (s.d.trefferF ?? 0.7);
-      if (s.leben <= 0) { s.schutz.tot = true; if (w.begleiter) w.begleiter(null); this.gescheitert(); }
-    } else if (s.leute !== undefined) {
-      s.leuteTreffer = (s.leuteTreffer || 0) + schaden;
-      if (s.leuteTreffer >= (s.d.schutz.treffer || 30)) {
-        s.leuteTreffer = 0; s.leute--;
-        if (w.ereignis) w.ereignis({ was: 'leuteWeg' });
-        this.ereignis.push({ typ: 'leuteWeg', rest: s.leute });
-        if (s.leute <= 0) { s.schutz.tot = true; this.gescheitert(); }
-      }
-    }
-  }
-
   gescheitert() {
     if (this.zustand !== 'laeuft') return;
     const m = this.aktuell, w = this.w;
@@ -216,20 +199,84 @@ export class Kampagne {
   // One frame of an escort. He walks along the streets while you are with him and no robot is close; robots right next
   // to him hurt him; every few dozen metres a drone drops a group near him, each group bigger than the last.
   // Returns true when he fell (the mission went back to the safe point).
+  // Escort after the bible (chapter 1, mission 2): the companion is no burden. He has no life bar and cannot die,
+  // the Legion never shoots at him. Instead: a pair of Walkers that reaches him takes him politely in their middle,
+  // and the player has 'frist' seconds to get him back (kill or drive off the escort). He helps: at switch boxes along
+  // the way (a pair appears with every drop) the player chooses one by standing at it, and Oskar switches it –
+  // a row of street lamps that blinds Scouts, or a traffic light that turns red and halts the Walkers.
+  // And he calls out robots: "Up high, left!"
   _begleite(s, d, hier, dt) {
     const w = this.w, t = s.tech, ziel = { x: d.ort[0], z: d.ort[1] };
     const rest = Math.hypot(t.x - ziel.x, t.z - ziel.z);
     const mit = Math.hypot(hier.x - t.x, hier.z - t.z) < (d.nah || 16);
     const gefahr = w.nahe ? w.nahe(t.x, t.z, 9) : 0;
-    let laeuft = false;
-    if (mit && !gefahr && rest > 0.05) {
-      const n = (w.weg && w.weg(t, ziel)) || ziel, dx = n.x - t.x, dz = n.z - t.z, l = Math.hypot(dx, dz);
-      if (l > 0.01) { const v = Math.min(l, (d.tempo || 3.2) * dt); t.x += dx / l * v; t.z += dz / l * v; s.weg += v; t.gier = Math.atan2(dx, dz); laeuft = true; }
+    let laeuft = false, arbeitet = false;
+    const geh = (n, tempo) => {
+      const dx = n.x - t.x, dz = n.z - t.z, l = Math.hypot(dx, dz);
+      if (l < 0.05) return true;
+      const v = Math.min(l, tempo * dt); t.x += dx / l * v; t.z += dz / l * v; t.gier = Math.atan2(dx, dz); laeuft = true;
+      return v;
+    };
+    s.ruhe = Math.max(0, (s.ruhe || 0) - dt);
+    // the Legion's second target (taktik.js): a Walker pair comes to take him – never to shoot him
+    if (!s.schutz) { s.schutz = { wer: d.wer, x: t.x, y: 0, z: t.z, r: 0.45, h: 1.8, schutz: true, abfuehren: true, vx: 0, vz: 0 }; if (w.schuetzlinge) w.schuetzlinge([s.schutz]); }
+    const G = s.gefangen;
+    if (G) {
+      // taken: the escort walks him to a pickup point; the player has G.frist seconds
+      G.frist -= dt;
+      geh((w.weg && w.weg(t, G.ziel)) || G.ziel, 1.4);
+      if ((w.nahe ? w.nahe(t.x, t.z, 3.2) : 0) === 0) {
+        s.gefangen = null; s.ruhe = 4; s.schutz.gefangen = false;
+        w.funk('oskar', (d.frei || ['Thank you. My knees thank you too.'])[s.befreit++ % (d.frei || [1]).length]);
+        this.ereignis.push({ typ: 'befreit' });
+      } else if (G.frist <= 0) {
+        w.funk('mara', d.weg || 'They took him, Jonas.');
+        if (w.begleiter) w.begleiter(null);
+        this.gescheitert(); return true;
+      }
+    } else {
+      const dran = w.nahe ? w.nahe(t.x, t.z, 2.2) : 0;
+      if (dran >= 2 && !(s.ruhe > 0)) {
+        // a pair of Walkers has him: politely, in their middle
+        const p = (w.plaetze && w.plaetze(1, [t.x, t.z], 22, 34)[0]) || { x: t.x + 25, z: t.z };
+        s.gefangen = { frist: d.frist || 10, ziel: { x: p.x, z: p.z } }; s.schutz.gefangen = true; s.kasten = null;
+        w.funk('laeufer', 'Sir, this district is being secured.');
+        if (s.abgefuehrt++ === 0) s.spaeter = { wer: 'oskar', text: d.abgefuehrt || "I'm sixty-one. I've been escorted out of better places.", t: 2.5 };
+        this.ereignis.push({ typ: 'abgefuehrt' });
+      } else if (s.kasten) {
+        // sent to a switch box
+        const k = s.kasten;
+        if (geh(k, (d.tempo || 3.2) * 1.2) === true || Math.hypot(k.x - t.x, k.z - t.z) < 1.1) {
+          laeuft = false; arbeitet = true; k.uhr -= dt;
+          if (k.uhr <= 0) {
+            k.an = true; s.kasten = null;
+            for (const o of s.kaesten) if (o.paar === k.paar && o !== k && !o.an) { o.weg = true; if (w.ereignis) w.ereignis({ was: 'kasten', id: o.id, zustand: 'weg' }); }
+            if (w.ereignis) w.ereignis({ was: 'kasten', id: k.id, zustand: 'an', art: k.art, x: k.x, z: k.z, gier: t.gier });
+            if (w.wirke) w.wirke(k.art, k.x, k.z);
+            w.funk('oskar', k.art === 'licht' ? "Lights on. Let's see them measure anything now." : 'Red light. They actually stop for those.');
+          }
+        }
+      } else {
+        // a box the player stands at: Oskar goes there
+        const k = (s.kaesten || []).find((o) => !o.an && !o.weg && Math.hypot(hier.x - o.x, hier.z - o.z) < (d.kastenNah || 2.5));
+        if (k) { s.kasten = k; k.uhr = 1.6; }
+        else if (mit && !gefahr && rest > 0.05) { const v = geh((w.weg && w.weg(t, ziel)) || ziel, d.tempo || 3.2); if (v !== true) s.weg += v; }
+      }
     }
-    const dran = w.nahe ? w.nahe(t.x, t.z, 3.5) : 0;
-    if (dran) {
-      s.leben -= dran * (d.schaden || 6) * dt;
-      if (s.leben <= 0) { if (w.begleiter) w.begleiter(null); this.gescheitert(); return true; }
+    if (s.spaeter && (s.spaeter.t -= dt) <= 0) { w.funk(s.spaeter.wer, s.spaeter.text); s.spaeter = null; }
+    // he knows every street: calls out robots relative to where the player looks
+    s.rufUhr -= dt;
+    if (s.rufUhr <= 0 && w.naechsterGegner && w.richtung) {
+      s.rufUhr = 0.5;
+      const g = w.naechsterGegner(t.x, t.z, 38, s.gerufen);
+      if (g) {
+        s.gerufen.add(g.nr); s.rufUhr = 6;
+        const r = w.richtung(), vx = g.x - hier.x, vz = g.z - hier.z;
+        const a = Math.atan2(r.x * vz - r.z * vx, r.x * vx + r.z * vz);   // > 0: to the right of the look direction
+        const seite = Math.abs(a) < 0.6 ? 'ahead' : Math.abs(a) > 2.3 ? 'behind you' : a > 0 ? 'right' : 'left';
+        const text = g.flug ? `Up high, ${seite === 'behind you' ? 'behind you' : seite}!` : seite === 'behind you' ? 'Behind you!' : seite === 'ahead' ? 'Straight ahead!' : `${seite[0].toUpperCase()}${seite.slice(1)}, on the street!`;
+        w.funk('oskar', text);
+      }
     }
     const u = d.unterwegs;
     if (u && s.weg >= s.naechste) {
@@ -239,17 +286,27 @@ export class Kampagne {
       s.welle++;
       const p = w.plaetze(1, [t.x, t.z], 16, 32)[0];
       if (p && w.landen) w.landen(p.x, p.z, fr);
+      // and a pair of switch boxes right where he is: the player picks one
+      if (d.kaesten !== false && w.plaetze) {
+        const q = w.plaetze(2, [t.x, t.z], 3, 8);
+        ['licht', 'ampel'].forEach((art, i) => {
+          if (!q[i]) return;
+          const k = { id: ++s.kastenNr, paar: s.welle, art, x: q[i].x, z: q[i].z, an: false, weg: false };
+          s.kaesten.push(k);
+          if (w.ereignis) w.ereignis({ was: 'kasten', id: k.id, zustand: 'aus', art, x: k.x, z: k.z });
+        });
+      }
     }
     s.markeUhr -= dt;
     if (s.markeUhr <= 0) {
       s.markeUhr = 0.5; w.marke([Math.round(t.x * 10) / 10, Math.round(t.z * 10) / 10]);
-      const zustand = gefahr ? ' – robots at him!' : !mit ? ' – he waits for you' : '';
-      w.ziel(`${d.text} – ${Math.round(rest)} m · ${Math.max(0, Math.ceil(s.leben / (d.leben || 100) * 100))}%${zustand}`);
+      const frei = (s.kaesten || []).some((o) => !o.an && !o.weg);
+      const zustand = s.gefangen ? ` – they're taking him! ${Math.max(0, Math.ceil(s.gefangen.frist))} s` : s.kasten ? ' – Oskar is at the box' : gefahr ? ' – robots at him!' : !mit ? ' – he waits for you' : frei ? ' – stand at a box to send him' : '';
+      w.ziel(`${d.text} – ${Math.round(rest)} m${zustand}`);
     }
-    if (w.begleiter) w.begleiter({ wer: d.wer, x: t.x, z: t.z, gier: t.gier, laeuft, duckt: !!gefahr, leben: s.leben / (d.leben || 100) });
-    // he is a target of his own: some robots go for him (taktik.js)
-    if (!s.schutz) { s.schutz = { wer: d.wer, x: t.x, y: 0, z: t.z, r: 0.45, h: 1.8, schutz: true, vx: 0, vz: 0 }; if (w.schuetzlinge) w.schuetzlinge([s.schutz]); }
-    s.schutz.x = t.x; s.schutz.z = t.z; s.schutz.h = gefahr ? 1.2 : 1.8;
+    if (w.begleiter) w.begleiter({ wer: d.wer, x: t.x, z: t.z, gier: t.gier, laeuft, duckt: !!gefahr && !s.gefangen, arbeitet, frist: s.gefangen ? Math.max(0, s.gefangen.frist / (d.frist || 10)) : null });
+    s.schutz.x = t.x; s.schutz.z = t.z; s.schutz.hx = Math.sin(t.gier || 0); s.schutz.hz = Math.cos(t.gier || 0);
+    s.schutz.ruhe = s.ruhe > 0;
     return false;
   }
 
@@ -337,7 +394,7 @@ export class Kampagne {
     } else if (d.typ === 'begleite') {
       if (this._begleite(s, d, hier, dt)) return this.ereignis;
       fertig = Math.hypot(s.tech.x - d.ort[0], s.tech.z - d.ort[1]) <= (d.radius || 3);
-      if (fertig && w.begleiter) w.begleiter({ wer: d.wer, x: s.tech.x, z: s.tech.z, gier: s.tech.gier, laeuft: false, duckt: false, arbeitet: true, leben: s.leben / (d.leben || 100) });
+      if (fertig && w.begleiter) w.begleiter({ wer: d.wer, x: s.tech.x, z: s.tech.z, gier: s.tech.gier, laeuft: false, duckt: false, arbeitet: true, frist: null });
     } else if (d.typ === 'warte') { s.uhr -= dt; fertig = s.uhr <= 0 || (d.bis === 'nah' && !!w.invasionNah && w.invasionNah()); }   // bis 'nah': ends early once the drones are close
     else fertig = true;   // setze, sicher
     if (fertig) { if (d.typ === 'boss') w.boss(false); this._beginne(this.schrittNr + 1); }

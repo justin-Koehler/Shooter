@@ -11,8 +11,9 @@ function welt() {
     ort() { return this.p; }, lebend() { return this.feinde.length; },
     setze() { assert.fail('robots come by drone'); }, landen(x, z, fr) { this.landungen.push({ x, z, fr }); this.feinde.push(...fr); },
     plaetze(n, um) { return Array.from({ length: n }, () => ({ x: um[0] + 25, z: um[1] })); },
-    raeume() { this.feinde.length = 0; }, funk() {}, ziel(t) { this.zielText = t; }, marke(o) { this.marken.push(o); }, zeit() {},
-    wetter() {}, versetze(x, z) { this.p = { x, z }; }, weiter() { return false; }, boss() {}, ereignis() {},
+    raeume() { this.feinde.length = 0; }, funk(wer, text) { (this.funke || (this.funke = [])).push([wer, text]); }, ziel(t) { this.zielText = t; }, marke(o) { this.marken.push(o); }, zeit() {},
+    wetter() {}, versetze(x, z) { this.p = { x, z }; }, weiter() { return false; }, boss() {}, ereignis(e) { (this.ev || (this.ev = [])).push(e); },
+    wirke(art, x, z) { (this.wirkt || (this.wirkt = [])).push({ art, x, z }); },
     nahe(x, z, r) { return r <= 4 ? this.dran : this.nah; }, begleiter(o) { this.bild.push(o); },
   };
 }
@@ -57,13 +58,55 @@ test('begleite: more and more robots on the way, all dropped by drones near him'
   assert.ok(n[n.length - 1] > n[0], 'and they grow');
 });
 
-test('begleite: robots right next to him hurt him; if he falls, back to the safe point', () => {
-  const w = welt(), k = new Kampagne([mission({ leben: 20, schaden: 10 })], w, { mission: 0 });
-  k.zustand = 'laeuft'; k._beginne(0);
-  w.dran = 1;
-  laufe(k, w, 3, false);
-  assert.equal(k.schrittNr, 1, 'restarted at the escort');
-  assert.ok(w.bild.includes(null) || w.bild[w.bild.length - 1].z === 0, 'he is back at the start');
+test('begleite (bible): no life bar – a Walker pair takes him along, ten seconds to get him back, else back to the safe point', () => {
+  const w = welt(), k = new Kampagne([mission({ frist: 10 })], w, { mission: 0 });
+  k.zustand = 'laeuft'; k._beginne(1);
+  w.dran = 1; laufe(k, w, 2, false);
+  assert.ok(!k.s.gefangen, 'one robot is not a pair');
+  assert.equal(w.bild[w.bild.length - 1].frist, null, 'no bar over his head');
+  w.dran = 2; laufe(k, w, 0.3, false);
+  assert.ok(k.s.gefangen, 'taken');
+  assert.ok(w.funke.some(([wer, t]) => wer === 'laeufer' && /secured/.test(t)), 'politely');
+  assert.ok(w.bild[w.bild.length - 1].frist > 0.9, 'the bar shows the time left');
+  laufe(k, w, 10.5, false);
+  assert.ok(w.bild.includes(null), 'too late: they took him');
+  assert.equal(k.schrittNr, 1, 'the escort starts again from the safe point');
+});
+
+test('begleite: kill the escort in time and he is free, walks on, and they leave him alone for a moment', () => {
+  const w = welt(), k = new Kampagne([mission()], w, { mission: 0 });
+  k.zustand = 'laeuft'; k._beginne(1);
+  w.dran = 2; laufe(k, w, 0.3, false);
+  assert.ok(k.s.gefangen);
+  w.dran = 0; laufe(k, w, 0.2, false);
+  assert.ok(!k.s.gefangen && k.s.ruhe > 0, 'free');
+  assert.ok(k.s.schutz.ruhe, 'the robots are told to back off');
+  w.dran = 2; laufe(k, w, 0.3, false);
+  assert.ok(!k.s.gefangen, 'not right away again');
+});
+
+test('begleite: a pair of switch boxes with every drop; stand at one and he switches it, the other goes dark', () => {
+  const w = welt(), k = new Kampagne([mission({ unterwegs: { alle: 20, start: 1, mehr: 0, gegner: ['laeufer'] } })], w, { mission: 0 });
+  w.plaetze = (n, um) => Array.from({ length: n }, (_, i) => ({ x: um[0] + 5 + i * 4, z: um[1] }));
+  k.zustand = 'laeuft'; k._beginne(1);
+  laufe(k, w, 6);
+  const neu = w.ev.filter((e) => e.was === 'kasten' && e.zustand === 'aus');
+  assert.equal(neu.length, 2);
+  assert.deepEqual(neu.map((e) => e.art).sort(), ['ampel', 'licht']);
+  const ampel = neu.find((e) => e.art === 'ampel');
+  w.p = { x: ampel.x, z: ampel.z };
+  laufe(k, w, 6, false);
+  assert.deepEqual(w.wirkt.map((x) => x.art), ['ampel'], 'the red light is on');
+  assert.ok(w.ev.some((e) => e.was === 'kasten' && e.zustand === 'weg'), 'the other box goes dark');
+});
+
+test('begleite: he calls out robots relative to where the player looks', () => {
+  const w = welt(), k = new Kampagne([mission()], w, { mission: 0 });
+  w.richtung = () => ({ x: 0, z: -1 });                    // looking north (-z)
+  w.naechsterGegner = (x, z, r, schon) => (schon.has(7) ? null : { nr: 7, x: -20, z: 0, flug: true });   // west: on the left
+  k.zustand = 'laeuft'; k._beginne(1);
+  laufe(k, w, 4, false);
+  assert.ok(w.funke.some(([wer, t]) => wer === 'oskar' && /left/i.test(t) && /high/i.test(t)), JSON.stringify(w.funke));
 });
 
 test('mission 2 of chapter 1: escort the technician from the Plaza to the West Substation, then the power comes back', () => {

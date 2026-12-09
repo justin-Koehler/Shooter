@@ -42,6 +42,8 @@ export const SPRECHER = {
   kommissar: { name: 'Inspector', farbe: '#8fb0ff', rand: true },
   schirm: { name: 'Plaza screen', farbe: '#f0f0f0', rand: true },
   oskar: { name: 'Oskar Lenz', farbe: '#ffd27a' },        // grid technician, Lighthaven Power (chapter 1, mission 2)
+  laeufer: { name: 'Walker', farbe: '#ff9a4a', rand: true },   // the Legion's clearance crews: polite
+  nour: { name: 'Nour Haddad', farbe: '#7fd6ff', rand: true },  // young fitter in the control room – later Volta (first meeting only)
 };
 
 export const KAPITEL = ['Tin in the Sky', 'Radio Silence', 'Steel Rain', 'Who Controls Whom?', 'The Tower', 'City Without a Blueprint'];
@@ -105,17 +107,21 @@ export const MISSIONEN = [
       { typ: 'funk', wer: 'mara', text: "Emergency power won't last the night. The West Substation has to be restarted by hand – and the man who can do it is on your plaza." },
       { typ: 'setze', zeit: 'stromlos', schirme: 'aus' },
       { typ: 'funk', wer: 'oskar', text: "You're the one with the glowing gun? Oskar Lenz, thirty-one years with Lighthaven Power. I walk, you shoot." },
-      { typ: 'funk', wer: 'funke', text: 'Deal. Stay close and get down when I say so.' },
-      { typ: 'begleite', wer: 'oskar', von: [3, 12], ort: [-381, 66], tempo: 3.3, leben: 100, schaden: 6,
+      { typ: 'funk', wer: 'oskar', text: 'You a firefighter?' },
+      { typ: 'funk', wer: 'funke', text: 'Used to be.' },
+      // bible: Oskar is no burden – no life bar, he cannot die, the Legion never shoots at him. A Walker pair takes him
+      // along politely; Funke has ten seconds to get him back. He switches boxes and calls out robots.
+      { typ: 'begleite', wer: 'oskar', von: [3, 12], ort: [-381, 66], tempo: 3.3, frist: 10,
         unterwegs: { alle: 55, start: 2, mehr: 0.6, gegner: ['laeufer', 'laeufer', 'spaeher'] },
         text: 'Escort Oskar to the West Substation',
-        tipp: "He only walks while you're with him and stops when robots come close. Clear them fast – every block west brings more.",
+        tipp: "Walker pairs try to lead him away – stop them within ten seconds. Stand at a switch box and he'll turn it on: lamps blind Scouts, a red light halts Walkers.",
+        frei: ['Thank you. My knees thank you too.', "That's twice. I'm buying you a beer when this is over.", 'Right. Where were we? West.'],
         dabei: [
           { wer: 'oskar', text: "West along the old tram line. Don't worry about me, I've walked this street in worse." },
           { wer: 'mara', text: "The drones are following the dark, Jonas. Every block you go west, more of them come down." },
-          { wer: 'oskar', text: "If one of those tin cans grabs me, tell my wife the fuse box in the cellar is labelled wrong." },
-          { wer: 'funke', text: "Nobody's grabbing anyone. Keep walking." },
-          { wer: 'oskar', text: 'Left at the Star Theater. My first date was in there. She fell asleep in the second act.' }] },
+          { wer: 'oskar', text: "Every box on this street is mine. Stand next to one and I'll show you what it does." },
+          { wer: 'oskar', text: 'Left at the Star Theater. My first date was in there. She fell asleep in the second act.' },
+          { wer: 'oskar', text: "Mrs Albers, third floor. I read her meter for twenty years. She's waving." }] },
       { typ: 'sicher' },
       { typ: 'halte', ort: [-381, 66], radius: 22, sekunden: 45, zugleich: 10, takt: 6, endlos: true, landen: true,
         gegner: { laeufer: 5, spaeher: 1 }, text: 'Hold the Substation gate while Oskar restarts the grid',
@@ -127,6 +133,10 @@ export const MISSIONEN = [
           { wer: 'oskar', text: 'Last one. Cover your eyes, Funke – when she comes back, she comes back bright.' }] },
       { typ: 'setze', zeit: 'nacht', schirme: 'an' },
       { typ: 'funk', wer: 'mara', text: 'There it is. Lighthaven is back on the grid – street by street, all the way to the harbour.' },
+      // bible: who sits in the control room – Nour Haddad, later Volta (first meeting, not playable yet)
+      { typ: 'funk', wer: 'oskar', text: 'Haddad. Who told you to hand over the grid?' },
+      { typ: 'funk', wer: 'nour', text: "The order had the right form. It said 'for the dark minute'. I signed in two seconds." },
+      { typ: 'funk', wer: 'oskar', text: 'Then help me take it back.' },
       { typ: 'funk', wer: 'oskar', text: "Thirty-one years and nobody ever said thank you for a fuse. Don't start now, I'd cry." },
       { typ: 'funk', wer: 'funke', text: 'Then I owe you one. Get home, Oskar. Stay off the main streets.' },
     ],

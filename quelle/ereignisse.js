@@ -154,6 +154,43 @@ const FERN_LICHT = new THREE.MeshBasicMaterial({ color: 0xff2a14, fog: false, to
 const SPUR_BLAU = new THREE.MeshBasicMaterial({ color: 0xa0c8ff, toneMapped: false, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
 const _a = new THREE.Vector3(), _b = new THREE.Vector3();
 
+// Oskar's switch boxes (escort): a grey cabinet with a lamp on top – yellow for the street lamps, red for the traffic light.
+// Off: the lamp glows faintly and a ring on the ground pulses; on: the effect stands in the street.
+const KASTEN_GRAU = new THREE.MeshStandardMaterial({ color: 0x5c6670, roughness: 0.6, metalness: 0.4 });
+const LATERNE_AN = new THREE.MeshBasicMaterial({ color: 0xffd890, toneMapped: false });
+function kastenNetz(art) {
+  const g = new THREE.Group();
+  const k = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.2, 0.4), KASTEN_GRAU); k.position.y = 0.6; g.add(k);
+  const farbe = art === 'licht' ? 0xffc040 : 0xff3020;
+  const lampe = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), new THREE.MeshBasicMaterial({ color: farbe, toneMapped: false })); lampe.position.y = 1.32; g.add(lampe);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.3, 32), new THREE.MeshBasicMaterial({ color: farbe, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.06; g.add(ring);
+  g.userData = { lampe, ring, art };
+  return g;
+}
+// the effect of a box: a row of street lamps (blinds Scouts) or a traffic light pole (red, halts Walkers)
+function wirkungNetz(art, gier) {
+  const g = new THREE.Group();
+  if (art === 'licht') {
+    const dx = Math.sin(gier || 0), dz = Math.cos(gier || 0);
+    for (let i = -2; i <= 2; i++) {
+      const p = new THREE.Group();
+      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 5, 6), KASTEN_GRAU); mast.position.y = 2.5; p.add(mast);
+      const kopf = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), LATERNE_AN); kopf.position.y = 5.1; p.add(kopf);
+      const kegel = new THREE.Mesh(new THREE.ConeGeometry(3.2, 5, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xffd890, transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+      kegel.position.y = 2.6; p.add(kegel);
+      p.position.set(dx * i * 7 + dz * 3.5, 0, dz * i * 7 - dx * 3.5); g.add(p);
+    }
+  } else {
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 3.4, 6), KASTEN_GRAU); mast.position.y = 1.7; g.add(mast);
+    const kasten = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.0, 0.3), new THREE.MeshStandardMaterial({ color: 0x1a1c20 })); kasten.position.y = 3.6; g.add(kasten);
+    const rot = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff2a10, toneMapped: false })); rot.position.set(0, 3.9, 0.16); rot.scale.setScalar(1.6); g.add(rot);
+    g.userData.rot = rot;
+    g.position.x = 1.2;
+  }
+  return g;
+}
+
 // health bar of the escorted figure: two sprites that keep their size on screen; the front one grows from the left edge
 function lebensBalken() {
   const g = new THREE.Group(), breite = 0.075, hoch = 0.011;
@@ -178,7 +215,7 @@ export class Ereignisse {
     for (const b of this.kaesten) b.aus = true;
     this.netze.length = 0; this.kaesten.length = 0; this.laufend.length = 0; this.figuren.length = 0;
     for (const d of this.drohnen) if (d.netz) this.w.scene.remove(d.netz.o);
-    this.drohnen.length = 0; this.spuren.length = 0; this.knalle.length = 0; this.leute.length = 0; this.riese = null; this.tech = null;
+    this.drohnen.length = 0; this.spuren.length = 0; this.knalle.length = 0; this.leute.length = 0; if (this.kastenListe) this.kastenListe.clear(); this.riese = null; this.tech = null;
     if (this.w.klang) { if (this.w.klang.sirene) this.w.klang.sirene(false); if (this.w.klang.polizei) this.w.klang.polizei(false); }
   }
 
@@ -220,12 +257,15 @@ export class Ereignisse {
     if (!this.tech || !this.netze.includes(this.tech.netz)) this.tech = { netz: this._netz(technikerNetz()), ph: 0, balken: lebensBalken() };
     const T = this.tech, n = T.netz, u = n.userData;
     if (T.balken.parent !== n) n.add(T.balken);
-    // health bar over his head: same size on screen at any distance, green → yellow → red, blinks when he is hit
-    const L = Math.max(0, Math.min(1, o.leben ?? 1)), B = T.balken.userData;
-    if (T.zuletzt !== undefined && L < T.zuletzt - 1e-4) T.blink = 0.25;
-    T.zuletzt = L; T.blink = Math.max(0, (T.blink || 0) - 1 / 60);
-    B.fg.scale.x = Math.max(0.0005, B.breite * L); B.fg.center.x = B.breite * 0.5 / B.fg.scale.x;
-    B.fg.material.color.setRGB(L > 0.5 ? 2 - L * 2 : 1, L > 0.5 ? 1 : L * 2, 0.15).multiplyScalar(T.blink > 0 ? 2.2 : 1);
+    // bible: no life bar. Only while a Walker pair leads him away: the time left to get him back, orange → red, blinking at the end
+    const F = o.frist, B = T.balken.userData;
+    T.balken.visible = F !== null && F !== undefined;
+    if (T.balken.visible) {
+      const L = Math.max(0, Math.min(1, F));
+      B.fg.scale.x = Math.max(0.0005, B.breite * L); B.fg.center.x = B.breite * 0.5 / B.fg.scale.x;
+      const blink = L < 0.3 && Math.sin(this.zeit * 14) > 0;
+      B.fg.material.color.setRGB(1, 0.25 + 0.4 * L, 0.05).multiplyScalar(blink ? 2 : 1);
+    }
     n.position.set(o.x, 0, o.z); n.rotation.y = (o.gier || 0) + Math.PI;
     if (o.laeuft) T.ph += 0.22;
     const sw = o.laeuft ? Math.sin(T.ph) * 0.6 : 0;
@@ -312,6 +352,19 @@ export class Ereignisse {
         f.position.set(x + Math.cos(a) * r, -0.45, z + Math.sin(a) * r); f.scale.set(1, 0.72, 1);   // crouching
         f.rotation.y = Math.atan2(Math.cos(a), Math.sin(a)); this.leute.push(f);
       }
+    } else if (e.was === 'kasten') {
+      // Oskar's switch boxes: aus (new), an (switched: the effect appears), weg (the other of the pair goes dark)
+      const K = this.kastenListe || (this.kastenListe = new Map());
+      let k = K.get(e.id);
+      if (!k && e.zustand === 'aus') { const n = this._netz(kastenNetz(e.art)); n.position.set(e.x, 0, e.z); k = { netz: n, zustand: 'aus' }; K.set(e.id, k); }
+      if (!k) return;
+      k.zustand = e.zustand; const u = k.netz.userData;
+      if (e.zustand !== 'aus') { u.ring.visible = false; u.lampe.material.color.multiplyScalar(e.zustand === 'an' ? 1 : 0.15); }
+      if (e.zustand === 'an') {
+        const n = this._netz(wirkungNetz(e.art, e.gier)); n.position.set(e.x, 0, e.z);
+        k.wirkung = n;
+        if (W.klang && W.klang.marker) W.klang.marker(true);
+      }
     } else if (e.was === 'leuteWeg') {
       const f = this.leute.find((q) => !q.userData.weg);
       if (f) { f.userData.weg = true; f.rotation.z = Math.PI / 2; f.position.y = 0.2; if (W.klang && W.klang.marker) W.klang.marker(false); }
@@ -383,6 +436,11 @@ export class Ereignisse {
     const W = this.w;
     this.zeit += dt;
     this._invasion(dt);
+    if (this.kastenListe) for (const k of this.kastenListe.values()) {
+      const u = k.netz.userData;
+      if (k.zustand === 'aus') { const p = 0.5 + 0.5 * Math.sin(this.zeit * 4); u.ring.material.opacity = 0.25 + 0.45 * p; u.ring.scale.setScalar(1 + p * 0.25); }
+      if (k.wirkung && k.wirkung.userData.rot) k.wirkung.userData.rot.visible = Math.sin(this.zeit * 6) > -0.6;
+    }
     for (let i = this.knalle.length - 1; i >= 0; i--) {
       const q = this.knalle[i]; q.t += dt; const f = q.t / q.dauer;
       if (f >= 1) { W.scene.remove(q.m); const k = this.netze.indexOf(q.m); if (k >= 0) this.netze.splice(k, 1); this.knalle.splice(i, 1); continue; }

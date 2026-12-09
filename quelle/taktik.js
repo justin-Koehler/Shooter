@@ -1,7 +1,8 @@
 // The robots' squad brain: pure rules, no pictures. Runs a few times a second for the whole field and gives each robot a job.
 // Ideas from how shooters make enemies feel clever (F.E.A.R., Halo, DOOM 2016):
 //  - a squad, not lone fighters: one keeps you busy, the others spread around you (flanking slots)
-//  - more than one target: some go for the people you protect, so you have to choose
+//  - more than one target: some go for the people you protect, so you have to choose – but the Legion never shoots
+//    at citizens (bible): it walks up and takes them along, politely; a Walker pair comes for Oskar
 //  - they only know what they saw: unseen robots go to where you were last seen and search there
 //  - they value their life: a badly hurt Walker falls back out of your sight, then returns ("smart mistake": it runs in the open)
 //  - they react to danger: they leave burning ground and sidestep when you aim at them
@@ -10,7 +11,7 @@
 export const TAKTIK = {
   takt: 0.4,              // seconds between two plans
   ring: [0, 60, -60, 115, -115, 165],   // flanking slots: degrees around the player, 0 = the side the squad comes from
-  auftrag: 0.35,          // share of the Walkers/Scouts/Crawlers that go for the protected people …
+  auftrag: 0.35,          // share of the Walkers that go for the protected people (a crowd) …
   auftragFern: 0.6,       // … when the player is far from them (more than 'fern' metres)
   fern: 18,
   wissenAlt: 5,           // after this long without contact the squad learns again where you are (noise, scans)
@@ -24,14 +25,13 @@ export const TAKTIK = {
 export const RUFE = {
   flanke: ['Moving around you. Please hold still.', 'Second crew, take the left side.', 'Surrounding the obstruction.'],
   auftrag: ['Securing the civilians. Please do not resist.', 'Civilians located. Proceeding.'],
-  begleiter: ['Target: the technician. Please step aside.', 'The technician is not authorised.'],
+  begleiter: ['Civilian located. Please remain calm, sir.', 'The technician is not authorised to be here.'],
   rueckzug: ['Unit damaged. Withdrawing.', 'Falling back. Please wait.'],
   suche: ['Last position reached. Searching.', 'Where did you go? Please come out.'],
   feuer: ['Fire on the ground. Avoiding.'],
 };
 
 const winkel = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
-const schiesst = (g) => g.art === 'laeufer' || g.art === 'spaeher';
 
 export class Trupp {
   constructor(r = Math.random) {
@@ -69,16 +69,18 @@ export class Trupp {
     const L = (S.schuetzlinge || []).filter((s) => !s.tot);
     for (const g of G) if (g.auftrag && !L.includes(g.auftrag)) g.auftrag = null;
     if (!L.length) return;
-    const kandidaten = G.filter((g) => schiesst(g) || g.art === 'krabbler');
+    const kandidaten = G.filter((g) => g.art === 'laeufer');
     for (const s of L) {
       const fern = Math.hypot(held.x - s.x, held.z - s.z) > TAKTIK.fern;
-      const soll = Math.round(kandidaten.length * (fern ? TAKTIK.auftragFern : TAKTIK.auftrag) / L.length);
       const jetzt = kandidaten.filter((g) => g.auftrag === s);
+      // one person (Oskar): always a pair; just freed: they back off; being taken: the escort stays as it is
+      const soll = s.abfuehren ? (s.ruhe ? 0 : s.gefangen ? jetzt.length : Math.min(2, kandidaten.length))
+        : Math.round(kandidaten.length * (fern ? TAKTIK.auftragFern : TAKTIK.auftrag) / L.length);
       if (jetzt.length < soll) {
         // the nearest free ones take the job
         const frei = kandidaten.filter((g) => !g.auftrag).sort((a, b) => Math.hypot(a.k.x - s.x, a.k.z - s.z) - Math.hypot(b.k.x - s.x, b.k.z - s.z));
         for (const g of frei.slice(0, soll - jetzt.length)) { g.auftrag = s; g.platz = null; if (g.art !== 'krabbler') this._ruf(e, g, s.wer === 'leute' ? 'auftrag' : 'begleiter'); }
-      } else if (jetzt.length > soll + 1) for (const g of jetzt.slice(soll)) g.auftrag = null;
+      } else if (jetzt.length > soll + (s.abfuehren ? 0 : 1)) for (const g of jetzt.slice(soll)) g.auftrag = null;
     }
   }
 

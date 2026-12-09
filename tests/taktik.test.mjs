@@ -61,33 +61,28 @@ test('reactions: leave burning ground, sidestep when the player aims right at it
   assert.ok(g.weich > 0 && Math.abs(g.weichDir.x) > 0.9, 'sidesteps across the line of fire');
 });
 
-test('in battle: robots on the job shoot at the protected person and hit him', () => {
+test('in battle (bible): the Legion never shoots at citizens – the pair walks up and takes Oskar in its middle', () => {
   const raum = { sicht: () => true, strahl: () => null, bewege: (k, dx, dz) => { k.x += dx; k.z += dz; } };
   const S = new Schlacht(raum, () => 0.5);
-  const oskar = { wer: 'oskar', x: 0, y: 0, z: 0, r: 0.45, h: 1.8, schutz: true, vx: 0, vz: 0 };
+  const oskar = { wer: 'oskar', x: 0, y: 0, z: 0, r: 0.45, h: 1.8, schutz: true, abfuehren: true, hx: 0, hz: 1, vx: 0, vz: 0 };
   S.schuetzlinge = [oskar];
-  for (let i = 0; i < 6; i++) { const g = S.setze('laeufer', 14 + i, 4); g.zustand = 'jagt'; g.uhr = 0; }
+  for (let i = 0; i < 4; i++) { const g = S.setze('laeufer', 14 + i, 4); g.zustand = 'jagt'; g.uhr = 0; }
   const held = { x: 60, y: 0, z: 60, h: 1.8, r: 0.36, vx: 0, vz: 0, boden: true };
-  let treffer = 0, spieler = 0;
-  for (let t = 0; t < 20; t += 0.05) for (const e of S.schritt(0.05, held, [])) { if (e.typ === 'schutzTreffer' && e.wer === 'oskar') treffer++; if (e.typ === 'spielerTreffer') spieler++; }
-  assert.ok(S.gegner.some((g) => g.auftrag === oskar), 'some take the job');
-  assert.ok(treffer > 0, 'Oskar gets hit');
+  for (let t = 0; t < 15; t += 0.05) S.schritt(0.05, held, []);
+  const paar = S.gegner.filter((g) => g.auftrag === oskar);
+  assert.equal(paar.length, 2, 'a pair');
+  for (const g of paar) assert.ok(Math.hypot(g.k.x, g.k.z) < 1.6, 'right beside him');
+  assert.ok(Math.sign(paar[0].k.x) !== Math.sign(paar[1].k.x), 'one on each side');
 });
 
-test('campaign: hits on Oskar cost him life; hits on the crowd cost people', () => {
-  const w = { ort: () => ({ x: 0, z: 0 }), lebend: () => 0, ziel() {}, marke() {}, funk() {}, zeit() {}, wetter() {}, versetze() {}, raeume() {}, boss() {}, weiter: () => false, ereignis() {}, nahe: () => 0,
-    plaetze: (n, um) => [{ x: um[0] + 20, z: um[1] }], landen() {}, begleiter() {}, weg: (v, n) => n, schuetzlinge(L) { this.L = L; } };
-  const m = { id: 't', kapitel: 1, titel: 'T', start: [0, 0], zeit: 'nacht', wetter: 'trocken', schritte: [
-    { typ: 'begleite', wer: 'oskar', von: [0, 0], ort: [0, 200], tempo: 3, leben: 100, text: 'Escort' },
-    { typ: 'halte', ort: [0, 0], radius: 20, sekunden: 60, zugleich: 4, schutz: { n: 4, r: 4.6, takt: 4 }, gegner: { laeufer: 4 }, text: 'Hold' },
-    { typ: 'funk', wer: 'mara', text: 'Done.' }] };
-  const k = new Kampagne([m], w, { mission: 0 });
-  k.zustand = 'laeuft'; k._beginne(0); k.schritt(0.1);
-  assert.equal(w.L[0].wer, 'oskar', 'Oskar is the robots\' second target');
-  const vor = k.s.leben; k.schutzTreffer('oskar', 10);
-  assert.ok(k.s.leben < vor);
-  k._beginne(1);
-  assert.equal(w.L[0].wer, 'leute');
-  const leute = k.s.leute; k.schutzTreffer('leute', 31);
-  assert.equal(k.s.leute, leute - 1, 'enough hits cost one person');
+test('switch boxes: lamps blind Scouts, a red light halts Walkers once', () => {
+  const raum = { sicht: () => false, strahl: () => null, bewege: (k, dx, dz) => { k.x += dx; k.z += dz; } };
+  const S = new Schlacht(raum, () => 0.5);
+  const sp = S.setze('spaeher', 5, 0), la = S.setze('laeufer', -5, 0); sp.zustand = la.zustand = 'jagt';
+  S.zone('licht', 0, 0); S.zone('ampel', 0, 0);
+  S.schritt(0.05, { x: 100, y: 0, z: 100, h: 1.8, r: 0.36, vx: 0, vz: 0 }, []);
+  assert.ok(sp.starr > 0, 'the Scout is blinded');
+  assert.ok(la.starr > 3, 'the Walker stops at red');
+  la.starr = 0; S.schritt(0.05, { x: 100, y: 0, z: 100, h: 1.8, r: 0.36, vx: 0, vz: 0 }, []);
+  assert.ok(!(la.starr > 0), 'only once');
 });
