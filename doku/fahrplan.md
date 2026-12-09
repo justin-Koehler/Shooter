@@ -13,6 +13,7 @@ Kapitel 1 speichert unter eigenem Schlüssel (kampagne-k1), alte Spielstände bl
 - Läufer = Räumtrupp der Feuerwehr. Kommt im Paar: einer sichert die Ecke (bleibt stehen, wo er dich sah, und schießt), der andere geht näher heran. Fällt der Partner, geht auch der Sichernde vor. Sagt „Please step back.“
 - Späher = Vermessung. Misst dich mit rotem Strahl und ruft die Trupps zu dir.
 - Brecher = Abriss. Greift nie direkt an. Reißt deine Deckung ein: Platz-Deckung, geparkte Autos (fliegen weg und landen auf dem Dach, alte Stadt), schwere Dinge auf der Straße. Der Hammer trifft nur, wer genau dort steht. Ohne Deckung wartet er in 4,5 m Abstand. Leerer Platz: jede 4. Runde ein Brecher mit Läuferpaar.
+- Trupp-Hirn (taktik.js, Wunsch 9. Dezember): Läufer verteilen sich um dich (Flanke), ein Teil geht auf Schützlinge (Oskar, Leute am Denkmal) und schießt auf sie, ungesehene Roboter gehen zur letzten bekannten Stelle und suchen, schwer verletzte Läufer ziehen sich einmal zurück, alle verlassen Feuer und weichen aus, wenn du auf sie zielst. Sie sagen höflich, was sie tun.
 - Offen: Verwahrer (Rettung, braucht Bürger), Koloss in Bauphasen, Späher-Surren.
 
 ## Funke neu (Tabelle des Nutzers, 9. Dezember) – gilt vor der Bibel

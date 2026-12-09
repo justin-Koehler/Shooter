@@ -154,6 +154,18 @@ const FERN_LICHT = new THREE.MeshBasicMaterial({ color: 0xff2a14, fog: false, to
 const SPUR_BLAU = new THREE.MeshBasicMaterial({ color: 0xa0c8ff, toneMapped: false, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
 const _a = new THREE.Vector3(), _b = new THREE.Vector3();
 
+// health bar of the escorted figure: two sprites that keep their size on screen; the front one grows from the left edge
+function lebensBalken() {
+  const g = new THREE.Group(), breite = 0.075, hoch = 0.011;
+  const stoff = (c, o) => new THREE.SpriteMaterial({ color: c, opacity: o, transparent: true, depthTest: false, fog: false, sizeAttenuation: false, toneMapped: false });
+  const bg = new THREE.Sprite(stoff(0x0a0c10, 0.75)); bg.scale.set(breite + 0.004, hoch + 0.004, 1);
+  const fg = new THREE.Sprite(stoff(0x40ff60, 1)); fg.scale.set(breite, hoch, 1);
+  bg.renderOrder = 998; fg.renderOrder = 999;
+  g.add(bg, fg); g.position.y = 2.35;
+  g.userData = { fg, breite };
+  return g;
+}
+
 export class Ereignisse {
   // w: { scene, raum, setze(art,x,z,opt), sag(wer,text), schuss, klang, spieler, teile (greybox parts), innen }
   constructor(w) {
@@ -205,8 +217,15 @@ export class Ereignisse {
   // The escorted figure (kampagne.js, step 'begleite'): o = { wer, x, z, gier, laeuft, duckt, arbeitet, leben } or null.
   begleiter(o) {
     if (!o) { if (this.tech) { this.w.scene.remove(this.tech.netz); const k = this.netze.indexOf(this.tech.netz); if (k >= 0) this.netze.splice(k, 1); } this.tech = null; return; }
-    if (!this.tech || !this.netze.includes(this.tech.netz)) this.tech = { netz: this._netz(technikerNetz()), ph: 0 };
+    if (!this.tech || !this.netze.includes(this.tech.netz)) this.tech = { netz: this._netz(technikerNetz()), ph: 0, balken: lebensBalken() };
     const T = this.tech, n = T.netz, u = n.userData;
+    if (T.balken.parent !== n) n.add(T.balken);
+    // health bar over his head: same size on screen at any distance, green → yellow → red, blinks when he is hit
+    const L = Math.max(0, Math.min(1, o.leben ?? 1)), B = T.balken.userData;
+    if (T.zuletzt !== undefined && L < T.zuletzt - 1e-4) T.blink = 0.25;
+    T.zuletzt = L; T.blink = Math.max(0, (T.blink || 0) - 1 / 60);
+    B.fg.scale.x = Math.max(0.0005, B.breite * L); B.fg.center.x = B.breite * 0.5 / B.fg.scale.x;
+    B.fg.material.color.setRGB(L > 0.5 ? 2 - L * 2 : 1, L > 0.5 ? 1 : L * 2, 0.15).multiplyScalar(T.blink > 0 ? 2.2 : 1);
     n.position.set(o.x, 0, o.z); n.rotation.y = (o.gier || 0) + Math.PI;
     if (o.laeuft) T.ph += 0.22;
     const sw = o.laeuft ? Math.sin(T.ph) * 0.6 : 0;

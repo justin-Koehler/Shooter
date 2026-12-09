@@ -275,9 +275,10 @@ async function start() {
     landen: (x, z, fracht) => gefecht.landen(x, z, fracht),
     nahe: (x, z, r) => gefecht.schlacht.gegner.filter((g) => g.leben > 0 && !g.a.flug && Math.hypot(g.k.x - x, g.k.z - z) < r).length,
     plaetze: (n, um, min, max) => gefecht.plaetze(n, um, min, max),
-    raeume: () => { gefecht.raeume(); ereignisse.begleiter(null); },
+    raeume: () => { gefecht.raeume(); ereignisse.begleiter(null); gefecht.schlacht.schuetzlinge = []; },
     weg: (von, nach) => naechstesZiel(von, nach),
     begleiter: (o) => ereignisse.begleiter(o),
+    schuetzlinge: (L) => { gefecht.schlacht.schuetzlinge = L || []; },
     objekt: (typ, x, z, leben) => gefecht.objekt(typ, x, z, leben),
     objektLebt: (id) => gefecht.dinge.lebt(id),
     sammler: (typ, x, z, y, name, satz) => gefecht.sammler(typ, x, z, 0, y, name, satz),
@@ -1013,6 +1014,8 @@ async function start() {
           if (lauf.wellen) lauf.punkte += 2000;
         }
         else if (e.typ === 'spricht') sprich('laeufer', 'Please step back.');
+        else if (e.typ === 'ruft') sprich(e.g.art, e.text);   // squad barks (taktik.js): the robots say what they plan
+        else if (e.typ === 'schutzTreffer') { if (lauf.kampagne && lauf.kampagne.schutzTreffer) lauf.kampagne.schutzTreffer(e.wer, e.schaden); }
         else if (e.typ === 'partnerTreffer') netz.sende('aua', { schaden: e.schaden, x: e.x, z: e.z, art: e.art });
         else if (e.typ === 'abriss') {
           if (e.d.art === 'platz') e.d.ref.netz.visible = false;

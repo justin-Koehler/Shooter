@@ -114,6 +114,7 @@ export class Kampagne {
       return;
     }
     const d = m.schritte[nr], s = this.s = { d, uhr: 0, offen: [], ids: [], gesetzt: 0, spawnUhr: 0 };
+    if (w.schuetzlinge) w.schuetzlinge([]);   // the robots' second target (taktik.js) is set again by the step that has one
     // Funk läuft als eine Schlange: erst die Zeile des Schritts, dann das Gespräch nebenher – nichts überholt etwas.
     if (d.typ === 'funk') this.funkListe.push({ wer: d.wer, text: d.text, schritt: s });
     for (const l of d.dabei || []) this.funkListe.push(l);
@@ -128,6 +129,11 @@ export class Kampagne {
     else if (d.typ === 'halte') {
       w.marke(d.ort); s.offen = liste(d.gegner, this._milde()); s.uhr = d.sekunden; s.takt = d.takt || d.sekunden * 0.8 / Math.max(1, Math.ceil(s.offen.length / 3));
       // schutz: civilians at the marker – a robot close to them hurts them; if all fall, back to the last safe point
+      if (d.schutz) {
+        // the crowd at the marker is a target of its own: some robots go for it and shoot at it
+        s.schutz = { wer: 'leute', x: d.ort[0], y: 0, z: d.ort[1], r: (d.schutz.r || 5.5) * 0.6, h: 1.7, schutz: true, vx: 0, vz: 0 };
+        if (w.schuetzlinge) w.schuetzlinge([s.schutz]);
+      }
       if (d.schutz) { s.leute = d.schutz.n; s.leuteUhr = 0; if (w.ereignis) w.ereignis({ was: 'leute', ort: d.ort, n: d.schutz.n, r: d.schutz.r || 5.5 }); }
     }
     else if (d.typ === 'boss') { w.marke(d.ort); s.offen = ['koloss', ...liste(d.begleit)]; w.boss(true, d); }
@@ -148,6 +154,24 @@ export class Kampagne {
   }
 
   // Der Held ist gefallen: zurück zum letzten sicheren Punkt der Mission.
+  // a robot's shot or bite hit the people the player protects (gegner.js event 'schutzTreffer')
+  schutzTreffer(wer, schaden) {
+    const s = this.s, w = this.w;
+    if (this.zustand !== 'laeuft' || !s || !s.schutz || s.schutz.wer !== wer) return;
+    if (s.d.typ === 'begleite') {
+      s.leben -= schaden * (s.d.trefferF ?? 0.7);
+      if (s.leben <= 0) { s.schutz.tot = true; if (w.begleiter) w.begleiter(null); this.gescheitert(); }
+    } else if (s.leute !== undefined) {
+      s.leuteTreffer = (s.leuteTreffer || 0) + schaden;
+      if (s.leuteTreffer >= (s.d.schutz.treffer || 30)) {
+        s.leuteTreffer = 0; s.leute--;
+        if (w.ereignis) w.ereignis({ was: 'leuteWeg' });
+        this.ereignis.push({ typ: 'leuteWeg', rest: s.leute });
+        if (s.leute <= 0) { s.schutz.tot = true; this.gescheitert(); }
+      }
+    }
+  }
+
   gescheitert() {
     if (this.zustand !== 'laeuft') return;
     const m = this.aktuell, w = this.w;
@@ -223,6 +247,9 @@ export class Kampagne {
       w.ziel(`${d.text} – ${Math.round(rest)} m · ${Math.max(0, Math.ceil(s.leben / (d.leben || 100) * 100))}%${zustand}`);
     }
     if (w.begleiter) w.begleiter({ wer: d.wer, x: t.x, z: t.z, gier: t.gier, laeuft, duckt: !!gefahr, leben: s.leben / (d.leben || 100) });
+    // he is a target of his own: some robots go for him (taktik.js)
+    if (!s.schutz) { s.schutz = { wer: d.wer, x: t.x, y: 0, z: t.z, r: 0.45, h: 1.8, schutz: true, vx: 0, vz: 0 }; if (w.schuetzlinge) w.schuetzlinge([s.schutz]); }
+    s.schutz.x = t.x; s.schutz.z = t.z; s.schutz.h = gefahr ? 1.2 : 1.8;
     return false;
   }
 

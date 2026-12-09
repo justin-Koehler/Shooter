@@ -314,6 +314,7 @@ export class Gefecht {
     const S = this.schlacht, B = this.bild, K = this.klang, k = this.spieler.k, aus = [];
     const sp = this.sp;
     sp.x = k.x; sp.y = k.y; sp.z = k.z; sp.vx = this.spieler.vx; sp.vz = this.spieler.vz; sp.boden = k.boden; sp.tot = this.held.tot;
+    if (this.spieler.richtung) { sp.dx = this.spieler.richtung.x; sp.dz = this.spieler.richtung.z; }   // where the player aims (robots sidestep)
     const weit = (x, z) => Math.hypot(x - k.x, z - k.z);
     if (this.fern) this._fern(dt, aus, weit);
     else if (!this.held.tot || (S.partner && !S.partner.tot)) {   // co-op: the robots go on while the partner lives
@@ -348,7 +349,7 @@ export class Gefecht {
         else if (e.typ === 'explosion') { K.explosion(weit(e.x, e.z), 1.2); aus.push({ typ: 'beben', stark: Math.max(0, 1 - weit(e.x, e.z) / 25) }); }
         else if (e.typ === 'stampf') { K.explosion(weit(e.x, e.z), 2); aus.push({ typ: 'beben', stark: Math.max(0.2, 1.6 - weit(e.x, e.z) / 20) }); }
         else if (e.typ === 'ausholen') K.warnung(weit(e.g.k.x, e.g.k.z));
-        else if (e.typ === 'spricht' || e.typ === 'gemeldet') aus.push(e);
+        else if (e.typ === 'spricht' || e.typ === 'gemeldet' || e.typ === 'ruft' || e.typ === 'schutzTreffer') aus.push(e);
         else if (e.typ === 'abriss') {
           const d = e.d, w = weit(e.x, e.z);
           K.explosion(w, 0.9); aus.push({ typ: 'beben', stark: Math.max(0.15, 1 - w / 20) });
