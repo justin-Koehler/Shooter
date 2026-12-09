@@ -77,6 +77,8 @@ export const HELDEN = {
   },
 };
 export const HELDEN_LISTE = ['funke', 'granit', 'volta', 'haken', 'frost', 'kurbel', 'schatten'];
+// Im Menü wählbar. Haken, Frost, Kurbel und Schatten sind eingebaut, aber noch nicht abgestimmt (zum Ausprobieren: ?held=haken).
+export const HELDEN_WAEHLBAR = ['funke', 'granit', 'volta'];
 
 // --- Granit: Fäuste, Schild, Ansturm, Erdstoß
 export const FAUST = {

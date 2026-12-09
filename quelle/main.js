@@ -26,7 +26,7 @@ import { Menue } from './menue.js';
 import { Wellen, welle as wellenPlan, punkteFuer } from './wellen.js';
 import { Kampagne } from './kampagne.js';
 import { MISSIONEN, SPRECHER, KAPITEL } from './kampagne_daten.js';
-import { HELDEN, HELDEN_LISTE, Faeuste, FAUST, Blitz } from './helden.js';
+import { HELDEN, HELDEN_WAEHLBAR, Faeuste, FAUST, Blitz } from './helden.js';
 import { Heldenbild2 } from './heldenbild2.js';
 import { baueKraefte } from './kraefte.js';
 import { Heldenbild } from './heldenbild.js';
@@ -127,7 +127,7 @@ async function start() {
   const waehleHeld = (id) => {
     if (!HELDEN[id]) id = 'funke';
     const h = HELDEN[id];
-    spiel.heldId = id; merk.setz('held', id);
+    spiel.heldId = id; if (HELDEN_WAEHLBAR.includes(id)) merk.setz('held', id);
     held.setze(h);
     Object.assign(spieler, { laufTempo: h.lauf, rennTempo: h.renn, luftZug: id === 'volta' ? 9 : id === 'granit' ? 2.5 : id === 'haken' ? 2.2 : 3.5, sprungKraft: id === 'volta' ? 7.4 : id === 'haken' ? 7.2 : 6.6, schwebt: false, gleitet: false, fovPlus: 0 });
     heldenbild.setze(id); bild2.setze(id); anzeige.held(h);
@@ -257,8 +257,8 @@ async function start() {
       b.textContent = 'Von vorn beginnen'; neuSicher = 0;
       merk.setz('kampagne', '0'); beginne('kampagne', { mission: 0 });
     }
-    else if (a === 'helden') { menue.helden(HELDEN, HELDEN_LISTE, spiel.heldId); menue.zeige('helden'); }
-    else if (a === 'held') { waehleHeld(w); klang.sammeln(); menue.helden(HELDEN, HELDEN_LISTE, spiel.heldId); setTimeout(() => { if (menue.seite === 'helden') menue.zurueck(); }, 260); }
+    else if (a === 'helden') { menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId); menue.zeige('helden'); }
+    else if (a === 'held') { waehleHeld(w); klang.sammeln(); menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId); setTimeout(() => { if (menue.seite === 'helden') menue.zurueck(); }, 260); }
     else if (a === 'wellen') beginne('wellen');
     else if (a === 'frei') beginne('frei');
     else if (a === 'einstellungen') { einstellInfo(); menue.zeige('einstellungen'); }
@@ -290,8 +290,8 @@ async function start() {
     else gefecht.raeume();
   };
 
-  waehleHeld(url.get('held') || merk.hol('held') || 'funke');
-  menue.helden(HELDEN, HELDEN_LISTE, spiel.heldId);
+  waehleHeld(url.get('held') || (HELDEN_WAEHLBAR.includes(merk.hol('held')) ? merk.hol('held') : 'funke'));
+  menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId);
   $('lade').style.display = 'none';
   // Daumen-Stick sichtbar machen
   const stick = $('stick'), knauf = $('knauf');
