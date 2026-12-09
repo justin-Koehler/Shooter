@@ -5,7 +5,8 @@ import { baueTexturen } from './texturen.js';
 import { baueMaterial, G, WIND } from './material.js';
 import { baueWelt } from './welt.js';
 import { baueLichtbild } from './lichtbild.js';
-import { nutzeNetz } from './pfad.js';
+import { nutzeNetz, naechstesZiel } from './pfad.js';
+import { Leitlicht } from './leitlicht.js';
 import { Brenner, FUNKE } from './funke.js';
 import { Glut, Freileitung, LEITUNG } from './glutleitung.js';
 import { kampagneNachLichthafen } from './lichtkampagne.js';
@@ -130,6 +131,7 @@ async function start() {
   const wetter = new Wetter(zufall(Date.now() % 100000));
   if (url.get('wetter')) { wetter.erzwinge(url.get('wetter')); if (url.get('wetter') === 'regen') { wetter.regen = wetter.ziel; wetter.nass = 1; } wetter.rest = 1e9; }
   const luft = new Luft(scene, W.lichter, { viele: stufe === 'hoch' ? 1 : stufe === 'mittel' ? 0.6 : 0.3 });
+  const leit = new Leitlicht(scene, W.lichter || [], naechstesZiel);   // lantern guidance to the next target
 
   const eingabe = new Eingabe(canvas);
   const spieler = new Spieler(kamera, raum, eingabe);
@@ -161,7 +163,7 @@ async function start() {
   // Was gerade läuft: 'menue', 'frei', 'wellen' oder 'kampagne'
   const lauf = { art: 'menue', pause: false, pauseSeit: 0, tot: 0, wellen: null, punkte: 0, roboter: 0, kampagne: null, marke: null, siegUhr: 0 };
   const spiel = { scene, kamera, bild, himmel, wetter, luft, blaster, schuss, klang, spieler, verkehr, fuhrpark, raum, W, M, T, eingabe, gefecht, anzeige, lauf, zeit, stufe, uhr: 0, modelle: { stadt: mStadt, autos: mAutos, kampf: mKampf } };
-  window.__spiel = spiel;
+  spiel.leit = leit; window.__spiel = spiel;
   const kraefteC = { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, bild2, schuss, raum, lauf, blaster, faeuste, blitzK, handy };
   const kraefte = baueKraefte(kraefteC);
   const brenner = new Brenner(), funkeFeuer = [], glut = new Glut(), GLUT_WURF = 24;
@@ -237,7 +239,7 @@ async function start() {
     gesammelt: (id) => gefecht.dinge.gesammelt(id),
     funk: (wer, text) => { anzeige.funk(SPRECHER[wer] || { name: wer }, text); klang.funk(); },
     ziel: (text) => anzeige.ziel(text),
-    marke: (o) => { lauf.marke = o; const L = gefecht.bild.marken; L.length = 0; if (o) L.push({ x: o[0], z: o[1] }); },
+    marke: (o) => { lauf.marke = o; leit.setze(o, spieler.k); const L = gefecht.bild.marken; L.length = 0; if (o) L.push({ x: o[0], z: o[1] }); },
     zeit: (n) => { setzeZeit(n); kernHalo(n === 'dunkel'); if (W.schirme) W.schirme(n === 'dunkel' ? 'aus' : spiel.schirme || 'an'); },
     schirme: (art) => { spiel.schirme = art; if (W.schirme) W.schirme(art); },
     wetter: (was) => { wetter.erzwinge(was); wetter.rest = 1e9; },
@@ -261,7 +263,7 @@ async function start() {
     faeuste.neu(); blitzK.neu(); heldenbild.kettenblitz(null); kraefte.neu();
     spiel.schirme = 'an'; if (W.schirme) W.schirme('an');
     Object.assign(lauf, { art, pause: false, tot: 0, marke: null, siegUhr: 0, kampagne: null, wellen: null, platz: null, punkte: 0, roboter: 0 });
-    gefecht.bild.marken.length = 0;
+    gefecht.bild.marken.length = 0; leit.aus();
     Object.assign(spieler, { gesperrt: false, auge: 1.66, flug: false, flugErlaubt: art === 'frei', nick: 0.02, beben: 0 });
     verkehr.fuellen();
     if (!url.get('wetter')) { wetter.erzwinge('trocken'); wetter.rest = 50 + Math.random() * 120; }
@@ -302,7 +304,7 @@ async function start() {
   const zumMenue = () => {
     klang.musik(0); leiseKraefte();
     Object.assign(lauf, { art: 'menue', pause: false, tot: 0, kampagne: null, wellen: null, marke: null });
-    kraefte.neu(); gefecht.raeume(); gefecht.bild.marken.length = 0; verkehr.fuellen();
+    kraefte.neu(); gefecht.raeume(); gefecht.bild.marken.length = 0; leit.aus(); leit.schritt(0, spieler.k, false); verkehr.fuellen();
     eingabe.aktiv = false; eingabe.feuer = false; eingabe.freigeben();
     spieler.flug = false;
     $('hud').style.display = 'none';
@@ -736,6 +738,8 @@ async function start() {
       if (lauf.marke) anzeige.weg(winkelZu(spieler, lauf.marke[0], lauf.marke[1]), Math.hypot(lauf.marke[0] - k.x, lauf.marke[1] - k.z));
       else if (lauf.wellen && nah && schlacht.gegner.length <= 3 && !lauf.wellen.offen.length) anzeige.weg(winkelZu(spieler, nah.k.x, nah.k.z), nd, true);
       else anzeige.weg(null);
+      // lantern guidance: only on the way, not while robots are close
+      leit.schritt(dt, k, lauf.art === 'kampagne' && !!lauf.marke && nd > 30 && spiel.zeit !== 'dunkel');
       anzeige.leben(held);
       anzeige.gegnerBalken(schlacht.gegner, kamera, _bv);
       if (istFunke && bildNr % 4 === 0) {

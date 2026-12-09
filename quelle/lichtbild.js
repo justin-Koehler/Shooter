@@ -1,5 +1,6 @@
 // Lichthafen greybox picture (Phase 2): draws baueGraubox().teile as a few merged meshes with vertex colours.
 // Returns an object shaped like baueWelt()'s, so main.js can use either city.
+import { laternen } from './leitweg.js';
 import * as THREE from 'three';
 import { baueGraubox } from './lichtgrau.js';
 import { LICHTHAFEN as L } from './lichthafen.js';
@@ -111,17 +112,7 @@ export function baueLichtbild(scene, M) {
     }
   }
   // street lights: one every ~45 m along each street, alternating sides
-  for (const t of G.teile) {
-    if (t.art !== 'strasse') continue;
-    let seite = 1;
-    for (let i = 0; i + 1 < t.punkte.length; i++) {
-      const A = t.punkte[i], B = t.punkte[i + 1], l = Math.hypot(B.x - A.x, B.z - A.z);
-      for (let u = 10; u < l; u += 45) {
-        const q = (t.breite / 2 + 1) * seite; seite = -seite;
-        lichter.push({ x: A.x + (B.x - A.x) * u / l - (B.z - A.z) / l * q, y: 7.4, z: A.z + (B.z - A.z) * u / l + (B.x - A.x) / l * q, farbe: [1.0, 0.72, 0.4], breite: 1.5 });
-      }
-    }
-  }
+  lichter.push(...laternen(G.teile));
 
   for (const t of G.teile) {
     if (t.cx === undefined) continue;
