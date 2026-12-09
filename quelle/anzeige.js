@@ -139,6 +139,34 @@ export class Anzeige {
     this._an('funk', true);
   }
 
+  // Balken über Gegnern, die gerade getroffen wurden (Bibel: vorher steht nichts über ihnen).
+  // Segmente: Leben weiß, Rüstung gelb, Schild hell gestreift. Krabbler (Schwarm) und Bosse bekommen keinen.
+  gegnerBalken(gegner, kamera, v) {
+    const box = this._balken || (this._balken = document.getElementById('gegner-balken'));
+    if (!box) return;
+    const W = innerWidth, H = innerHeight, zeige = [];
+    for (const g of gegner) if (g.leben > 0 && (g.ruhe || 0) < 3 && !g.a.schwarm && !g.boss) zeige.push(g);
+    zeige.length = Math.min(zeige.length, 14);
+    while (box.children.length < zeige.length) {
+      const d = document.createElement('div'); d.className = 'gb';
+      d.innerHTML = '<i class="gl"></i><i class="gr"></i><i class="gs"></i>'; box.appendChild(d);
+    }
+    for (let i = 0; i < box.children.length; i++) {
+      const d = box.children[i], g = zeige[i];
+      if (!g) { if (d.style.display !== 'none') d.style.display = 'none'; continue; }
+      v.set(g.k.x, g.k.y + g.a.h + 0.45, g.k.z).project(kamera);
+      if (v.z > 1) { d.style.display = 'none'; continue; }
+      const voll = g.max + (g.a.ruestung || 0) + (g.a.schild || 0), b = Math.max(34, Math.min(120, voll / 6));
+      d.style.display = ''; d.style.width = b + 'px';
+      d.style.transform = `translate(${((v.x + 1) / 2 * W - b / 2).toFixed(0)}px,${((1 - v.y) / 2 * H).toFixed(0)}px)`;
+      d.style.opacity = Math.min(1, 3 - (g.ruhe || 0)).toFixed(2);
+      const [l, r, s] = d.children;
+      l.style.width = (100 * g.leben / voll).toFixed(1) + '%';
+      r.style.width = (100 * (g.ruestung || 0) / voll).toFixed(1) + '%';
+      s.style.width = (100 * (g.schild || 0) / voll).toFixed(1) + '%';
+    }
+  }
+
   // Boss-Balken unten: b = Boss aus boss.js oder null
   boss(b) {
     const an = !!b;
@@ -146,7 +174,8 @@ export class Anzeige {
     if (this.alt.bossKampf !== an) { this.alt.bossKampf = an; this.hud.classList.toggle('bosskampf', an); }
     if (!b) return;
     this._text('boss-name', b.name); this._text('boss-titel', b.titel);
-    const g = b.g, l = Math.max(0, g.leben / g.max), n = Math.min(1, (Math.max(0, g.leben) + b.zuletzt) / g.max);
+    const g = b.g, voll = g.max + (g.a.ruestung || 0) + (g.a.schild || 0), jetzt = Math.max(0, g.leben) + (g.ruestung || 0) + (g.schild || 0);
+    const l = jetzt / voll, n = Math.min(1, (jetzt + b.zuletzt) / voll);
     const bw = (l * 100).toFixed(1), nw = (n * 100).toFixed(1);
     if (this.alt.bossB !== bw) { this.alt.bossB = bw; this.e['boss-balken'].style.width = bw + '%'; }
     if (this.alt.bossN !== nw) { this.alt.bossN = nw; this.e['boss-nach'].style.width = nw + '%'; }
@@ -155,8 +184,8 @@ export class Anzeige {
     if (z > 0) this._text('boss-zahl', String(z));
     const h = b.zustand === 'taumelt' ? 100 : Math.round(b.haltung / b.haltungMax * 100);
     if (this.alt.bossH !== h) { this.alt.bossH = h; this.e['boss-haltung-balken'].style.width = h + '%'; }
-    const voll = b.zustand === 'taumelt';
-    if (this.alt.bossVoll !== voll) { this.alt.bossVoll = voll; this.e['boss-haltung'].classList.toggle('gebrochen', voll); }
+    const bruch = b.zustand === 'taumelt';
+    if (this.alt.bossVoll !== bruch) { this.alt.bossVoll = bruch; this.e['boss-haltung'].classList.toggle('gebrochen', bruch); }
     if (this.alt.bossP2 !== b.phase) { this.alt.bossP2 = b.phase; this.e.bossleiste.classList.toggle('p2', b.phase === 2); }
   }
 

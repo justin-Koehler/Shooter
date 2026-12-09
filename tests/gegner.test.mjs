@@ -60,6 +60,7 @@ test('der Strahl des Helden trifft Roboter; Kopftreffer zählen mehr', () => {
   assert.equal(s.strahl(0, 1.0, 0, 1, 0, 0, 100), null, 'daneben');
   const k = s.strahl(0, ARTEN.laeufer.h * 0.9, 0, 0, 0, 1, 100);
   assert.ok(k.kopf);
+  g.ruestung = 0;
   const vor = g.leben;
   s.treffe(g, 10, false); const koerper = vor - g.leben;
   s.treffe(g, 10, true); const kopf = vor - koerper - g.leben;

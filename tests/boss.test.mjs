@@ -11,6 +11,7 @@ function aufbau(opt = {}) {
   const s = new Schlacht(new Raum([]), zufall(opt.zufall || 3));
   const g = s.setze('koloss', 0, -16);
   g.zustand = 'jagt';
+  if (!opt.schichten) { g.schild = g.ruestung = 0; g.a = { ...g.a, schild: 0 }; }   // hier geht es um den Boss, nicht um Schild und Rüstung
   const arena = new Arena(0, 0, 36);
   const b = new Boss(g, s, { name: 'Grundstein', arena, wartet: !!opt.wartet, r: zufall(9) });
   return { s, g, b, arena };

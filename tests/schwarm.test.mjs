@@ -15,10 +15,9 @@ test('Krabbler: ein Bolzen genügt, flink, Teil des Schwarms', () => {
   assert.ok(a.tempo > ARTEN.laeufer.tempo);
 });
 
-test('die normalen Roboter sind schwächer als zuvor', () => {
-  assert.ok(ARTEN.laeufer.leben <= 40);
-  assert.ok(ARTEN.spaeher.leben <= 20);
-  assert.ok(ARTEN.brecher.leben <= 170);
+test('Schwarm bleibt schwach: Krabbler fallen auf einen Treffer (die anderen haben Hero-Shooter-Werte, siehe gegnerwerte)', () => {
+  assert.ok(ARTEN.krabbler.leben <= 14);
+  assert.ok(!ARTEN.krabbler.ruestung && !ARTEN.krabbler.schild);
 });
 
 test('hundert Krabbler laufen über die Straßen zum Helden und klumpen nicht', () => {

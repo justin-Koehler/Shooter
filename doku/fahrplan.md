@@ -18,8 +18,8 @@ Phase 3 zum Teil: Roboter kommen überall hin, Wahrzeichen von 91 % sichtbar, 12
 - [ ] A4 Browser-Test, veröffentlichen
 
 ## Stufe B – Kampf im Hero-Shooter-Maß
-- [ ] B1 Gegner mit Leben, Rüstung, Schild (dein Wunsch). Balken erst nach Treffer.
-      Vorschlag: Späher 75, Läufer 200, Krabbler 40, Brecher 300 + 200 Rüstung, Koloss 3000 + 1500 Schild.
+- [x] B1 Gegner mit Leben, Rüstung, Schild (dein Wunsch). Balken erst nach Treffer.
+      Umgesetzt: Späher 60, Läufer 150 + 50 Rüstung, Krabbler 10, Brecher 300 + 200, Koloss 3000 + 1000 Rüstung + 1000 Schild.
       Heldenwerte und Schaden dazu neu abstimmen. Kern = Schwachstelle.
 - [ ] B2 Jede Art eine Aufgabe: Läufer-Trupps sichern Türen, Späher kreist und meldet, Brecher sucht tragende Wände.
       Gleichschritt. Starke Angriffe 0,5 s angekündigt. Gegner kommen sichtbar an.

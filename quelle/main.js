@@ -75,6 +75,7 @@ async function start() {
   const bild = new Bild(canvas);
   const scene = new THREE.Scene();
   const kamera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.12, 3200);
+  const _bv = new THREE.Vector3();
   scene.add(kamera);
 
   melde('Painting textures …', 0.12); await warte();
@@ -602,6 +603,7 @@ async function start() {
       else if (lauf.wellen && nah && schlacht.gegner.length <= 3 && !lauf.wellen.offen.length) anzeige.weg(winkelZu(spieler, nah.k.x, nah.k.z), nd, true);
       else anzeige.weg(null);
       anzeige.leben(held);
+      anzeige.gegnerBalken(schlacht.gegner, kamera, _bv);
       if (bildNr % 3 === 0 && lauf.art !== 'frei') anzeige.karte({ x: k.x, z: k.z, gier: spieler.gier, gegner: schlacht.gegner, dinge: gefecht.dinge.liste, marke: lauf.marke });
       anzeige.schritt(dt);
     }

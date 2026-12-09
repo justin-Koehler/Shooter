@@ -209,6 +209,7 @@ test('Roboter: Kälte bremst und friert ein, gefroren trifft es härter; Betäub
   assert.ok(g.eis > 0.4 && !(g.starr > 0));
   S.kuehle(g, 0.6);
   assert.ok(g.starr > 2 && g.frost, 'bei voller Kälte eingefroren');
+  g.ruestung = 0;
   const x0 = g.k.x, l0 = g.leben;
   for (let i = 0; i < 60; i++) S.schritt(1 / 60, sp, []);
   assert.equal(g.k.x, x0, 'eingefroren: bewegt sich nicht');

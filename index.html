@@ -521,6 +521,13 @@
   body.handy #leben, body.handy #waffe { transform: none; }
   body.handy #leben { padding-left: 52px; } body.handy #leben-bild { width: 44px; height: 44px; bottom: -2px; }
   body.handy #waffe { display: block; }
+/* Balken über getroffenen Gegnern: Leben weiß, Rüstung gelb, Schild hell gestreift */
+#gegner-balken { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
+#gegner-balken .gb { position: absolute; left: 0; top: 0; height: 7px; display: flex; background: rgba(10,14,22,.55); clip-path: var(--schraeg, none); box-shadow: 0 0 0 1px rgba(255,122,31,.55); will-change: transform; }
+#gegner-balken .gb i { height: 100%; display: block; }
+#gegner-balken .gl { background: #f4f1ea; }
+#gegner-balken .gr { background: var(--gelb, #ffc531); }
+#gegner-balken .gs { background: repeating-linear-gradient(115deg, #e8eef8 0 4px, #9fb0c8 4px 6px); }
 </style>
 </head>
 <body>
@@ -589,6 +596,7 @@
   <div id="marker"><i></i><i></i><i></i><i></i></div>
   <div id="oben-links"><canvas id="karte"></canvas><div id="auftrag"><small>MISSION</small><div id="auftrag-text"></div><div id="auftrag-weg"><i id="pfeil"></i><span id="meter"></span></div></div></div>
   <div id="mitte-oben"><div id="welle"><span id="welle-text"></span><span id="welle-rest"></span></div></div>
+  <div id="gegner-balken"></div>
   <div id="bossleiste"><div id="boss-kopf"><b id="boss-name"></b><span id="boss-titel"></span><i id="boss-zahl"></i></div><div id="boss-rahmen"><div id="boss-nach"></div><div id="boss-balken"></div><div id="boss-mitte"></div></div><div id="boss-haltung"><div id="boss-haltung-balken"></div></div></div>
   <div id="sieg"><div><b id="sieg-gross">DEFEATED</b><span id="sieg-klein"></span></div></div>
   <div id="banner"><span id="banner-gross"></span><span id="banner-klein"></span></div>

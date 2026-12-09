@@ -4,16 +4,19 @@ import { GRENZE } from './plan.js';
 
 export const ARTEN = {
   // Flugdrohne: schwach, schnell, umkreist den Helden
-  spaeher: { leben: 18, tempo: 7.5, r: 0.55, h: 0.6, flug: 6.5, reichweite: 40, halte: 15, schaden: 4, takt: 1.5, salve: 1, bolzen: 36, streu: 0.05, punkte: 50, kopf: 1 },
+  spaeher: { leben: 60, tempo: 7.5, r: 0.55, h: 0.6, flug: 6.5, reichweite: 40, halte: 15, schaden: 4, takt: 1.5, salve: 1, bolzen: 36, streu: 0.05, punkte: 50, kopf: 1 },
   // Soldat: hält Abstand und schießt Salven
-  laeufer: { leben: 36, tempo: 3.8, r: 0.45, h: 1.9, reichweite: 34, halte: 15, schaden: 5, takt: 1.5, salve: 3, bolzen: 44, streu: 0.045, punkte: 100, kopf: 2 },
+  laeufer: { leben: 150, ruestung: 50, tempo: 3.8, r: 0.45, h: 1.9, reichweite: 34, halte: 15, schaden: 5, takt: 1.5, salve: 3, bolzen: 44, streu: 0.045, punkte: 100, kopf: 2 },
   // Schwerer Nahkämpfer: rennt los und schlägt zu
-  brecher: { leben: 160, tempo: 4.4, r: 0.9, h: 2.5, nah: 2.4, schaden: 22, takt: 1.4, punkte: 300, kopf: 1.5, panzer: 0.3 },
+  brecher: { leben: 300, ruestung: 200, tempo: 4.4, r: 0.9, h: 2.5, nah: 2.4, schaden: 22, takt: 1.4, punkte: 300, kopf: 1.5 },
   // Krabbler: kleine Laufdrohne, kommt im Schwarm (hundert und mehr), rennt heran und beißt. Ein Treffer genügt.
   krabbler: { leben: 10, tempo: 6.8, r: 0.3, h: 0.5, nah: 0.95, schaden: 3, takt: 0.75, punkte: 10, kopf: 1, schwarm: true },
   // Endgegner: Kanone, Raketen, Stampfen; Schwachstelle ist der Kern in der Brust
-  koloss: { leben: 2600, tempo: 2.1, r: 1.9, h: 5.5, reichweite: 70, halte: 9, schaden: 9, takt: 2.6, salve: 5, bolzen: 46, streu: 0.05, punkte: 3000, kopf: 1, kern: 2.5, panzer: 0.2, stampf: 20, rakete: 28 },
+  koloss: { leben: 3000, ruestung: 1000, schild: 1000, tempo: 2.1, r: 1.9, h: 5.5, reichweite: 70, halte: 9, schaden: 9, takt: 2.6, salve: 5, bolzen: 46, streu: 0.05, punkte: 3000, kopf: 1, kern: 2.5, stampf: 20, rakete: 28 },
 };
+
+// Schichten wie im Hero-Shooter: erst Schild (lädt nach Ruhe wieder auf), dann Rüstung (schluckt einen Teil), dann Leben.
+export const POOL = { ruestungSchluckt: 0.3, schildRuhe: 3, schildLaden: 60 };
 
 // Kälte (Held Frost): bremst erst, friert dann ein; Eingefrorene nehmen mehr Schaden
 export const KAELTE = { starr: 3.5, bonus: 1.5, tau: 0.22, bremse: 0.6, bossMax: 0.5, danach: 0.3 };
@@ -32,7 +35,7 @@ export class Schlacht {
   setze(art, x, z) {
     const a = ARTEN[art], r = this.r;
     const g = {
-      nr: ++this.nr, art, a, leben: a.leben, max: a.leben,
+      nr: ++this.nr, art, a, leben: a.leben, max: a.leben, ruestung: a.ruestung || 0, schild: a.schild || 0, ruhe: 0,
       k: { x, y: a.flug || 0.3, z, vy: 0, r: a.r, h: a.h, boden: false },
       gier: 0, zustand: 'landet', uhr: 0.9, sieht: false, sichtUhr: r() * 0.3, wegUhr: 0, ziel: { x, z },
       feuerUhr: 1 + r() * 1.5, salve: 0, salveUhr: 0, seit: r() < 0.5 ? 1 : -1, seitUhr: 2 + r() * 2, spur: (r() - 0.5) * 7,
@@ -80,14 +83,22 @@ export class Schlacht {
   // wucht: Erschütterung (Haltung des Bosses); stoss: { x, z } Wurf in m/s – der Roboter taumelt kurz zurück
   treffe(g, schaden, kopf, kern, wucht = 1, stoss = null) {
     if (g.leben <= 0) return;
-    let w = schaden * (kern ? g.a.kern : kopf ? g.a.kopf : 1);
-    // Panzer (Brecher, Koloss) schluckt einen Teil – Kopf und Kern treffen ungedämpft
-    const panzer = g.a.panzer && !kopf && !kern;
-    if (panzer) w *= 1 - g.a.panzer;
+    let w = schaden * (kern ? g.a.kern || 1 : kopf ? g.a.kopf : 1);
     if (g.frost) w *= KAELTE.bonus;
     if (g.boss) { w = g.boss.treffer(w, kern, wucht); if (w <= 0) { g.getroffen = 0.06; return; } }
+    g.ruhe = 0;
+    // Schild fängt zuerst
+    let ab = 0;   // was Schild und Rüstung abbekommen (zählt für Zahl und Superkraft)
+    if (g.schild > 0) { const s = Math.min(g.schild, w); g.schild -= s; w -= s; ab += s; }
+    // Rüstung schluckt einen Teil (Kopf und Kern treffen voll)
+    const panzer = g.ruestung > 0 && w > 0 && !kopf && !kern;
+    if (g.ruestung > 0 && w > 0) {
+      const f = panzer ? 1 - POOL.ruestungSchluckt : 1, r = Math.min(g.ruestung, w * f);
+      g.ruestung -= r; w -= r / f; ab += r;
+    }
     const art = kern ? 'kern' : kopf && g.a.kopf > 1 ? 'kopf' : g.frost ? 'frost' : panzer ? 'panzer' : 'normal';
-    this.schadenSumme += Math.min(w, g.leben);
+    const echt = ab + Math.min(w, g.leben);
+    this.schadenSumme += echt;
     if (stoss && g.art !== 'koloss') {
       const f = g.art === 'brecher' ? 0.45 : g.a.flug ? 1.3 : 1;
       g.stoss = { x: stoss.x * f, z: stoss.z * f, t: 0.32 };
@@ -97,11 +108,18 @@ export class Schlacht {
     g.getroffen = 0.18;
     if (g.zustand === 'landet') { g.zustand = 'jagt'; }
     if (g.leben <= 0) { g.leben = 0; g.zustand = 'tot'; }
-    this.zahlen.push({ g, w, art, tot: g.leben <= 0 });
+    this.zahlen.push({ g, w: echt, art, tot: g.leben <= 0 });
     if (this.zahlen.length > 400) this.zahlen.splice(0, 200);
   }
 
+  // Schild lädt nach POOL.schildRuhe Sekunden ohne Treffer wieder auf
+  erhole(g, dt) {
+    g.ruhe = (g.ruhe || 0) + dt;
+    if (g.a.schild && g.ruhe >= POOL.schildRuhe) g.schild = Math.min(g.a.schild, g.schild + POOL.schildLaden * dt);
+  }
+
   // Kälte: menge 0…1 je Treffer. Bei 1 friert der Roboter ein; der Koloss (und jeder Boss) wird nur langsamer.
+
   kuehle(g, menge) {
     if (g.leben <= 0 || g.frost) return false;
     g.eis = (g.eis || 0) + menge;
@@ -219,6 +237,7 @@ export class Schlacht {
       const g = this.gegner[i], a = g.a, k = g.k;
       if (g.zustand === 'tot') { this.gegner.splice(i, 1); e.push({ typ: 'tot', g }); continue; }
       g.getroffen = Math.max(0, g.getroffen - dt);
+      this.erhole(g, dt);
       if (g.gesteuert) continue;   // ein Regler (z. B. Bosskampf) bewegt ihn gerade selbst
       if (g.stoss) {
         // zurückgeworfen: fliegt ein Stück, bremst ab, kann so lange nichts tun

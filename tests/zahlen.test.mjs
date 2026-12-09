@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Zahlen, ZAHLEN } from '../quelle/zahlen.js';
-import { Schlacht, ARTEN } from '../quelle/gegner.js';
+import { Schlacht, ARTEN, POOL } from '../quelle/gegner.js';
 
 const raum = { bewege() {}, sicht() { return true; } };
 
@@ -77,14 +77,15 @@ test('Schlacht meldet jeden Treffer mit Art: Kopf, Kern, Panzer, normal', () => 
   assert.equal(S.zahlen[0].w, 10 * ARTEN.laeufer.kopf);
 });
 
-test('Panzer schluckt einen Teil des Schadens, Kopftreffer gehen durch', () => {
+test('Rüstung schluckt einen Teil des Schadens, Kopftreffer gehen durch; die Zahl zeigt den echten Schaden', () => {
   const S = new Schlacht(raum, () => 0.5);
   const b = S.setze('brecher', 0, 0);
   S.treffe(b, 100, false, false);
-  assert.equal(Math.round(b.max - b.leben), Math.round(100 * (1 - ARTEN.brecher.panzer)));
-  const vorher = b.leben;
+  assert.equal(Math.round(ARTEN.brecher.ruestung - b.ruestung), Math.round(100 * (1 - POOL.ruestungSchluckt)));
+  assert.equal(S.zahlen.at(-1).art, 'panzer');
+  const vorher = b.ruestung;
   S.treffe(b, 10, true, false);
-  assert.equal(Math.round(vorher - b.leben), Math.round(10 * ARTEN.brecher.kopf));
+  assert.equal(Math.round(vorher - b.ruestung), Math.round(10 * ARTEN.brecher.kopf));
 });
 
 test('der letzte Treffer meldet tot', () => {
