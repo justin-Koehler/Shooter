@@ -30,7 +30,7 @@ export class Anzeige {
     const C = $('chips'), KNOPF = { RMB: 't-schild', C: 't-weg', R: 't-laden' };
     C.textContent = '';
     for (const id of Object.values(KNOPF)) { const k = $(id); k.classList.remove('chipk', 'aktiv', 'da'); k.style.removeProperty('--fuell'); }
-    $('t-laden').textContent = 'LADEN';
+    $('t-laden').textContent = 'RELOAD';
     this.chipEl = h.chips.map((c) => {
       const d = document.createElement('div'); d.className = 'chip';
       const i = document.createElement('i'), b = document.createElement('b'), u = document.createElement('u');

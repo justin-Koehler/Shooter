@@ -1,0 +1,113 @@
+// Bild der Landeschiffe: kantiger Rumpf mit Cockpit-Leiste, vier schwenkbare Triebwerke mit Glut und Schubkegel,
+// rote Positionslichter, ein offener Frachtraum, der beim Absetzen orange leuchtet, und ein Lichtkegel auf die Straße.
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const _v = new THREE.Vector3();
+
+function farbig(geo, hex, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
+  const g = geo.index ? geo.toNonIndexed() : geo;
+  if (rx || ry || rz) g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)));
+  g.translate(x, y, z);
+  const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
+  g.setAttribute('color', new THREE.BufferAttribute(a, 3));
+  return g;
+}
+const K = (x, y, z) => new THREE.BoxGeometry(x, y, z);
+
+// Vorne ist -z.
+function rumpf() {
+  const keil = new THREE.CylinderGeometry(0.9, 2.2, 7.5, 6, 1);   // sechskantiger Keil, vorne schmal
+  return mergeGeometries([
+    farbig(keil, '#2e3239', 0, 0, -0.3, Math.PI / 2, 0, 0),
+    farbig(K(5.4, 1.1, 5.2), '#24272d', 0, 0.35, 1.6),
+    farbig(K(3.2, 0.7, 6.2), '#3a3f47', 0, 1.1, 0.4),             // Rücken
+    farbig(K(0.5, 1.6, 2.4), '#1c1f24', 0, 1.8, 2.6),             // Finne
+    farbig(K(7.6, 0.28, 2.0), '#2a2e34', 0, 0.2, 1.8),            // Tragflächen
+    farbig(K(2.2, 0.25, 0.9), '#b8331f', 0, 1.47, -0.6),          // Abzeichen der Legion
+    farbig(K(3.6, 0.5, 3.4), '#15171b', 0, -0.7, 1.4),            // Frachtraum unten
+  ]);
+}
+function triebwerk() {
+  return mergeGeometries([
+    farbig(new THREE.CylinderGeometry(0.62, 0.72, 1.5, 10), '#33373e'),
+    farbig(new THREE.CylinderGeometry(0.74, 0.74, 0.18, 10), '#16181c', 0, -0.72, 0),
+  ]);
+}
+
+export class Landungsbild {
+  constructor(scene, rauch, schuss) {
+    this.scene = scene; this.rauch = rauch; this.schuss = schuss;
+    this.stoff = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.65 });
+    this.rumpfGeo = rumpf(); this.twGeo = triebwerk();
+    this.glut = new THREE.MeshBasicMaterial({ color: 0xff8a3a });
+    this.schub = new THREE.MeshBasicMaterial({ color: 0xff7a2a, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    this.rotLicht = new THREE.MeshBasicMaterial({ color: 0xff2010 });
+    this.cockpit = new THREE.MeshBasicMaterial({ color: 0xffb040 });
+    this.kegelStoff = new THREE.MeshBasicMaterial({ color: 0xffa050, transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    this.bilder = new Map();
+  }
+
+  _baue() {
+    const o = new THREE.Group();
+    const r = new THREE.Mesh(this.rumpfGeo, this.stoff); r.castShadow = true; o.add(r);
+    const ck = new THREE.Mesh(K(1.4, 0.22, 1.6), this.cockpit); ck.position.set(0, 0.85, -2.6); o.add(ck);
+    const tw = [];
+    for (const [x, z] of [[-3.2, -0.6], [3.2, -0.6], [-2.6, 3.4], [2.6, 3.4]]) {
+      const g = new THREE.Group(); g.position.set(x, 0.1, z); o.add(g);
+      const m = new THREE.Mesh(this.twGeo, this.stoff); m.castShadow = true; g.add(m);
+      const gl = new THREE.Mesh(new THREE.CircleGeometry(0.6, 12), this.glut); gl.rotation.x = Math.PI / 2; gl.position.y = -0.82; g.add(gl);
+      const s = new THREE.Mesh(new THREE.ConeGeometry(0.62, 3.2, 10, 1, true), this.schub); s.rotation.x = Math.PI; s.position.y = -2.4; g.add(s);
+      tw.push({ g, s });
+    }
+    const lichter = [];
+    for (const [x, y, z] of [[-3.8, 0.3, 1.8], [3.8, 0.3, 1.8], [0, 2.7, 3.6]]) {
+      const l = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 4), this.rotLicht); l.position.set(x, y, z); o.add(l); lichter.push(l);
+    }
+    const bucht = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.0), new THREE.MeshBasicMaterial({ color: 0x000000 }));
+    bucht.rotation.x = Math.PI / 2; bucht.position.set(0, -0.96, 1.4); o.add(bucht);
+    const kegel = new THREE.Mesh(new THREE.ConeGeometry(4, 12, 16, 1, true), this.kegelStoff);
+    kegel.position.y = -7; o.add(kegel);
+    this.scene.add(o);
+    return { o, tw, lichter, bucht, kegel, staub: 0 };
+  }
+
+  dazu(s) { this.bilder.set(s.nr, { ...this._baue(), s }); }
+
+  weg(s, zerstoert = false) {
+    const b = this.bilder.get(s.nr);
+    if (!b) return;
+    this.scene.remove(b.o); this.bilder.delete(s.nr);
+    if (zerstoert) for (let k = 0; k < 6; k++) this.schuss.funkenWurf(_v.set(s.x + (Math.random() - 0.5) * 6, s.y, s.z + (Math.random() - 0.5) * 6), { x: 0, y: 0.5, z: 0 }, 14, [1.0, 0.6, 0.2], 10);
+  }
+
+  leeren() { for (const b of this.bilder.values()) this.scene.remove(b.o); this.bilder.clear(); }
+
+  schritt(dt, schiffe, zeit) {
+    for (const s of schiffe) {
+      let b = this.bilder.get(s.nr);
+      if (!b) { this.dazu(s); b = this.bilder.get(s.nr); }
+      const o = b.o;
+      o.position.set(s.x, s.y, s.z);
+      o.rotation.set(0, 0, 0);
+      o.rotateY(s.gier + Math.PI); o.rotateX(s.neig);
+      const schwebt = s.zustand === 'absetzen';
+      // Triebwerke kippen beim Anflug nach vorn, beim Schweben senkrecht
+      const kipp = s.zustand === 'anflug' ? 0.7 * (1 - Math.min(1, s.t / 3.5)) : s.zustand === 'abflug' ? 0.8 * Math.min(1, s.t / 1.5) : 0;
+      for (const t of b.tw) {
+        t.g.rotation.x = kipp;
+        const f = 0.85 + 0.3 * Math.sin(zeit * 40 + t.g.position.x);
+        t.s.scale.set(1, (schwebt ? 1.25 : 0.9) * f, 1);
+      }
+      const an = Math.sin(zeit * 6 + s.nr) > 0.4;
+      for (const l of b.lichter) l.visible = an;
+      b.bucht.material.color.setHex(schwebt ? 0xff7a2a : 0x000000);
+      b.kegel.visible = schwebt;
+      if (s.getroffen > 0) b.o.children[0].material = this.cockpit; else b.o.children[0].material = this.stoff;
+      // Staub auf der Straße, solange es tief schwebt
+      if (schwebt && this.rauch) { b.staub -= dt; if (b.staub <= 0) { b.staub = 0.35; this.rauch.staub(s.x, s.z, 4); } }
+    }
+    for (const [nr, b] of this.bilder) if (!schiffe.includes(b.s)) { this.scene.remove(b.o); this.bilder.delete(nr); }
+  }
+}

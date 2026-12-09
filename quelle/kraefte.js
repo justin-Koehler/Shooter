@@ -84,7 +84,7 @@ export function baueKraefte(c) {
     schadenAlt = sum;
     if (frei && superK.aktiv <= 0) superK.ladung = Math.min(SUPER.voll, superK.ladung + 8 * dt);   // zum Ausprobieren
     for (const e of superK.schritt(dt)) if (e.typ === 'ende') endeSuper();
-    if (superK.bereit && !warBereit) { klang.superBereit(); anzeige.hinweis(`${HELDEN[H].super.name} bereit – ${handy ? 'SUPER' : 'Q'}`, 2.2); }
+    if (superK.bereit && !warBereit) { klang.superBereit(); anzeige.hinweis(`${HELDEN[H].super.name} ready – ${handy ? 'SUPER' : 'Q'}`, 2.2); }
     warBereit = superK.bereit;
     if (q && darf) { if (superK.zuende(HELDEN[H].super.dauer)) startSuper(H); else klang.leer(); }
     const an = superK.aktiv > 0 && superHeld === H;
@@ -175,7 +175,7 @@ export function baueKraefte(c) {
             S.treffe(g, Zg.schaden, false, false, 2);
             if (g.leben > 0) {
               if (S.ziehe(g, k.x, k.z, Zg.tempo, 2.3 + g.a.r, k.y + 1)) S.betaeube(g, Zg.starr + t.t / Zg.tempo);
-              else anzeige.hinweis('Zu schwer für die Kette', 1.4);
+              else anzeige.hinweis('Too heavy for the chain', 1.4);
             }
             zugRob = { g, rest: t.t / Zg.tempo + 0.3 };
             marker({ kopf: false, kern: false }, g.leben <= 0);
@@ -288,7 +288,7 @@ export function baueKraefte(c) {
           if (z.normale) { schuss.funkenWurf(z.punkt, z.normale, 18, GRUEN, 7); schuss.fleck(z.punkt, z.normale, 1); }
           marker(z.robot, z.tot, z.ding);
           bild2.kick(2, GRUEN); spieler.rueckstoss += e.zoom ? 0.035 : 0.06; klang.gewehr();
-          if (e.ausTarnung && z.robot) anzeige.hinweis('Aus dem Hinterhalt', 0.9);
+          if (e.ausTarnung && z.robot) anzeige.hinweis('Ambush', 0.9);
         }
         else if (e.typ === 'laden') klang.nachladen();
         else if (e.typ === 'tarn') {

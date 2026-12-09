@@ -61,42 +61,42 @@ function fehler(e) {
 async function start() {
   const canvas = $('bild');
   const probe = document.createElement('canvas').getContext('webgl2');
-  if (!probe) throw new Error('Dieser Browser kann kein WebGL 2. Bitte einen aktuellen Browser benutzen.');
+  if (!probe) throw new Error('This browser does not support WebGL 2. Please use a current browser.');
   const handy = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches);
   let stufe = url.get('stufe') || merk.hol('stufe') || startStufe({ handy, kerne: navigator.hardwareConcurrency, speicher: navigator.deviceMemory });
   if (!STUFEN[stufe]) stufe = 'mittel';
   const S = STUFEN[stufe];
   document.body.classList.toggle('handy', handy);
 
-  melde('Leinwand vorbereiten …', 0.05); await warte();
+  melde('Preparing canvas …', 0.05); await warte();
   const bild = new Bild(canvas);
   const scene = new THREE.Scene();
   const kamera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.12, 3200);
   scene.add(kamera);
 
-  melde('Texturen malen …', 0.12); await warte();
+  melde('Painting textures …', 0.12); await warte();
   const T = baueTexturen(S.texturHoch, Math.min(S.aniso, bild.r.capabilities.getMaxAnisotropy()));
   const M = baueMaterial(T);
 
-  melde('Modelle laden …', 0.3); await warte();
-  const lade = (n) => (MODELLDATEN[n] ? ladeGlb(MODELLDATEN[n]) : Promise.resolve(null)).catch((e) => { throw new Error(`Modell ${n} ist beschädigt: ${e.message}`); });
+  melde('Loading models …', 0.3); await warte();
+  const lade = (n) => (MODELLDATEN[n] ? ladeGlb(MODELLDATEN[n]) : Promise.resolve(null)).catch((e) => { throw new Error(`Model ${n} is damaged: ${e.message}`); });
   const [mStadt, mAutos, mKampf, mWaffe, mFassade, mNeon] = await Promise.all(['stadt', 'autos', 'kampf', 'waffe', 'fassade', 'neon'].map(lade));
   const V = vorlagen();
   if (mStadt) for (const n in mStadt) V[n] = flach(mStadt[n]);
   if (mNeon) for (const n in mNeon) V[n] = flach(mNeon[n]);
 
-  melde('Stadt bauen …', 0.45); await warte();
+  melde('Building the city …', 0.45); await warte();
   let kit = null;
   if (mFassade) { kit = {}; for (const n in mFassade) kit[n] = flach(mFassade[n]); }
   const W = baueWelt(scene, T, M, V, { fern: S.fern, kit });
 
-  melde('Verkehr …', 0.75); await warte();
+  melde('Traffic …', 0.75); await warte();
   const r = zufall(99);
   const verkehr = new Verkehr(W.spuren, r, { dichte: mAutos ? S.verkehr : 0 });
   const fuhrpark = new Fuhrpark(scene, mAutos || {}, M, mAutos ? W.parken : [], verkehr, r, W, W.koll);
   const raum = new Raum(W.koll);
 
-  melde('Licht …', 0.88); await warte();
+  melde('Lighting …', 0.88); await warte();
   const himmel = new Himmel(scene, bild.r, M, G);
   himmel.sichtweite = S.sichtweite;
   himmel.schatten(S.schatten);
@@ -207,8 +207,8 @@ async function start() {
   const hauptInfo = () => {
     const st = kampagneStand(), bw = parseInt(merk.hol('bestwelle') || '0', 10) || 0, bp = parseInt(merk.hol('bestpunkte') || '0', 10) || 0;
     menue.haupt({
-      kampagne: st === 0 ? `${KAPITEL.length} Kapitel, ${MISSIONEN.length} Aufträge: Funke gegen die Stahllegion` : st >= MISSIONEN.length ? 'Abgeschlossen – Aufträge noch einmal spielen' : `Weiter mit Auftrag ${st + 1}: ${MISSIONEN[st].titel}`,
-      wellen: bw ? `Rekord: Welle ${bw} · ${bp.toLocaleString('de-DE')} Punkte` : 'Halte die Stadt, so lange du kannst',
+      kampagne: st === 0 ? `${KAPITEL.length} chapters, ${MISSIONEN.length} missions: Funke against the Steel Legion` : st >= MISSIONEN.length ? 'Completed – replay missions' : `Continue with mission ${st + 1}: ${MISSIONEN[st].titel}`,
+      wellen: bw ? `Rekord: Welle ${bw} · ${bp.toLocaleString('de-DE')} Punkte` : 'Hold the city as long as you can',
     });
   };
   const einstellInfo = () => menue.einstellungen({ stufe: spiel.stufe, schwer: spiel.schwer, empf: eingabe.empf, laut: klang.pegel });
@@ -230,7 +230,7 @@ async function start() {
       if (opt.welle > 1) lauf.wellen.welle = opt.welle - 1;
       verkehr.raeumen = true;
       setzeZeit(url.get('zeit') || 'abend');
-      anzeige.ziel('Halte die Stadt, so lange du kannst');
+      anzeige.ziel('Hold the city as long as you can');
     } else {
       const K = lauf.kampagne = new Kampagne(MISSIONEN, welt, { mission: opt.mission || 0 });
       const m = K.aktuell;
@@ -279,8 +279,8 @@ async function start() {
     else if (a === 'neu') {
       // zweimal drücken, damit der Fortschritt nicht aus Versehen weg ist
       const b = document.querySelector('[data-a="neu"] b');
-      if (kampagneStand() > 0 && performance.now() - neuSicher > 4000) { neuSicher = performance.now(); b.textContent = 'Sicher? Fortschritt löschen'; setTimeout(() => { b.textContent = 'Von vorn beginnen'; }, 4000); return; }
-      b.textContent = 'Von vorn beginnen'; neuSicher = 0;
+      if (kampagneStand() > 0 && performance.now() - neuSicher > 4000) { neuSicher = performance.now(); b.textContent = 'Sure? Erase progress'; setTimeout(() => { b.textContent = 'Start over'; }, 4000); return; }
+      b.textContent = 'Start over'; neuSicher = 0;
       merk.setz('kampagne', '0'); beginne('kampagne', { mission: 0 });
     }
     else if (a === 'helden') { menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId); menue.zeige('helden'); }
@@ -312,7 +312,7 @@ async function start() {
     }
     held.neu(); vollesMagazin(); klang.musik(0); faeuste.neu(); blitzK.neu(); kraefte.neu(false);
     lauf.tot = 0; spieler.gesperrt = false; spieler.auge = 1.66; anzeige.gefallen(false);
-    if (lauf.kampagne && lauf.kampagne.zustand === 'laeuft') { lauf.kampagne.gescheitert(); anzeige.hinweis('Zurück am letzten sicheren Punkt', 3); }
+    if (lauf.kampagne && lauf.kampagne.zustand === 'laeuft') { lauf.kampagne.gescheitert(); anzeige.hinweis('Back at the last safe point', 3); }
     else gefecht.raeume();
   };
 
@@ -488,6 +488,7 @@ async function start() {
       const z = gefecht.feuer(_o.copy(kamera.position), _d, kraefte.funkeSchaden());
       schuss.feuer(schuss.muendungsOrt(kamera, _m), z.punkt, z.normale, z.kasten);
       if (z.robot) { anzeige.treffer(z.robot.kopf || z.robot.kern, z.tot); klang.marker(z.tot, z.robot.kopf || z.robot.kern); }
+      else if (z.schiff) { anzeige.treffer(false, z.tot); klang.marker(z.tot); }
       else if (z.ding) { anzeige.treffer(false, false); klang.marker(false); }
       spieler.rueckstoss += 0.011;
       spieler.gier += (Math.random() - 0.5) * 0.004;
@@ -500,9 +501,9 @@ async function start() {
       schlacht.staerke = staerke();
       gefecht.licht = LICHT[spiel.zeit] || 1;
       for (const e of gefecht.schritt(dt)) {
-        if (e.typ === 'bossErwacht') { klang.musik(1); anzeige.hinweis(e.boss.name.toUpperCase() + ' ERWACHT', 2.4); }
-        else if (e.typ === 'bossPhase') { klang.musik(2); anzeige.hinweis(e.boss.name + ' entfesselt seine ganze Kraft', 2.8); }
-        else if (e.typ === 'bossTaumelt') anzeige.hinweis('Haltung gebrochen – ziel auf den Kern!', 2.6);
+        if (e.typ === 'bossErwacht') { klang.musik(1); anzeige.hinweis(e.boss.name.toUpperCase() + ' AWAKENS', 2.4); }
+        else if (e.typ === 'bossPhase') { klang.musik(2); anzeige.hinweis(e.boss.name + ' unleashes its full power', 2.8); }
+        else if (e.typ === 'bossTaumelt') anzeige.hinweis('Stance broken – aim for the core!', 2.6);
         else if (e.typ === 'bossTot') {
           if (!gefecht.bosse.length) { klang.musik(0); klang.sieg(); anzeige.sieg(e.boss.name + (e.boss.titel ? ' · ' + e.boss.titel : '')); zeitlupe = 1.8; }
           if (lauf.wellen) lauf.punkte += 2000;
@@ -510,37 +511,40 @@ async function start() {
         else if (e.typ === 'treffer') { anzeige.schaden(winkelZu(spieler, e.x, e.z), e.schaden / 25); bild.wirkung.treffer = Math.min(1.4, bild.wirkung.treffer + 0.35 + e.schaden / 40); spieler.beben = Math.min(1.6, spieler.beben + 0.5); }
         else if (e.typ === 'geblockt') { heldenbild.schildTreffer(); spieler.beben = Math.min(1.2, spieler.beben + 0.25); anzeige.schaden(winkelZu(spieler, e.x, e.z), 0.15); }
         else if (e.typ === 'beben') spieler.beben = Math.min(2.2, spieler.beben + e.stark);
-        else if (e.typ === 'tot') { lauf.roboter++; if (lauf.wellen) { const pk = punkteFuer(e.g.art, lauf.wellen.welle, e.kopf); lauf.punkte += pk; anzeige.hinweis(`+${pk}${e.kopf ? '  Volltreffer' : ''}`, 0.9); } }
-        else if (e.typ === 'gesammelt' && e.ding.art === 'herz') anzeige.hinweis('+35 Energie', 1.2);
+        else if (e.typ === 'tot') { lauf.roboter++; if (lauf.wellen) { const pk = punkteFuer(e.g.art, lauf.wellen.welle, e.kopf); lauf.punkte += pk; anzeige.hinweis(`+${pk}${e.kopf ? '  Headshot' : ''}`, 0.9); } }
+        else if (e.typ === 'schiffAbgeschossen') { if (lauf.wellen) lauf.punkte += 400; anzeige.hinweis('Landing ship down  +400', 1.6); }
+        else if (e.typ === 'gesammelt' && e.ding.art === 'herz') anzeige.hinweis('+35 health', 1.2);
         else kraefte.ereignis(e);
       }
-      if (held.tot && !lauf.tot) { kraefte.neu(false); lauf.tot = 0.0001; spieler.gesperrt = true; eingabe.feuer = false; anzeige.gefallen(true, lauf.art === 'kampagne' ? 'Zurück zum letzten sicheren Punkt' : ''); klang.gefallen(); klang.musik(0); }
+      if (held.tot && !lauf.tot) { kraefte.neu(false); lauf.tot = 0.0001; spieler.gesperrt = true; eingabe.feuer = false; anzeige.gefallen(true, lauf.art === 'kampagne' ? 'Back to the last safe point' : ''); klang.gefallen(); klang.musik(0); }
       if (lauf.tot) { lauf.tot += dt; spieler.auge = Math.max(0.5, 1.66 - lauf.tot * 2); if (lauf.tot > 2.6) nachTod(); }
 
       const k = spieler.k;
       // Wellen-Modus
       if (lauf.wellen && !lauf.tot) {
-        const Wl = lauf.wellen, a = Wl.schritt(dt, gefecht.lebend());
+        const Wl = lauf.wellen, a = Wl.schritt(dt, gefecht.lebend(), gefecht.schwarmLebend());
         if (a.neu) {
-          anzeige.banner('Welle ' + a.neu, wellenPlan(a.neu).koloss ? 'Ein Koloss rückt an!' : 'Die Stahllegion rückt an', 2.6, wellenPlan(a.neu).koloss ? 'rot' : '');
+          anzeige.banner('Wave ' + a.neu, wellenPlan(a.neu).koloss ? 'A Colossus approaches!' : 'The Steel Legion is coming', 2.6, wellenPlan(a.neu).koloss ? 'rot' : '');
           klang.fanfare();
         }
         if (a.setze.length) {
-          const p = gefecht.plaetze(a.setze.length, [k.x, k.z], 24, 58);
-          a.setze.forEach((art, i) => {
-            const q = art === 'koloss' ? gefecht.plaetze(1, [k.x, k.z], 16, 26)[0] : p[i] || p[0];
-            if (q) gefecht.setze(art, q.x, q.z);
-          });
+          // Landeschiffe: ein Rudel Krabbler je Schiff, große Roboter zu fünft; der Koloss kommt selbst herab
+          const schw = a.setze.filter((x) => x === 'krabbler'), gross = a.setze.filter((x) => x !== 'krabbler' && x !== 'koloss');
+          const fracht = schw.length ? [schw] : [];
+          for (let i = 0; i < gross.length; i += 5) fracht.push(gross.slice(i, i + 5));
+          const p = gefecht.plaetze(fracht.length, [k.x, k.z], 26, 62);
+          fracht.forEach((f, i) => { const q = p[i] || p[0]; if (q) gefecht.landen(q.x, q.z, f); });
+          for (const art of a.setze) if (art === 'koloss') { const q = gefecht.plaetze(1, [k.x, k.z], 16, 26)[0]; if (q) gefecht.setze(art, q.x, q.z); }
         }
         if (a.geschafft) {
           const bonus = 200 * a.geschafft;
           lauf.punkte += bonus;
-          anzeige.banner(`Welle ${a.geschafft} geschafft`, `+${bonus} Punkte`, 2.4, 'blau'); klang.geschafft();
+          anzeige.banner(`Wave ${a.geschafft} cleared`, `+${bonus} points`, 2.4, 'blau'); klang.geschafft();
           const p = gefecht.plaetze(1, [k.x, k.z], 6, 16)[0];
           if (p && held.leben < held.max) gefecht.sammler('herz', p.x, p.z, 40);
         }
         const uebrig = Wl.offen.length + gefecht.lebend();
-        anzeige.welle('Welle ' + Math.max(1, Wl.welle), Wl.zustand === 'kampf' ? (uebrig === 1 ? 'Noch 1 Roboter' : `Noch ${uebrig} Roboter`) : Wl.welle ? `Nächste Welle in ${Math.max(1, Math.ceil(Wl.pause))} s` : 'Mach dich bereit');
+        anzeige.welle('Wave ' + Math.max(1, Wl.welle), Wl.zustand === 'kampf' ? (uebrig === 1 ? '1 robot left' : `${uebrig} robots left`) : Wl.welle ? `Next wave in ${Math.max(1, Math.ceil(Wl.pause))} s` : 'Get ready');
         anzeige.punkte(lauf.punkte);
       }
       // Kampagne
@@ -548,13 +552,13 @@ async function start() {
         for (const e of lauf.kampagne.schritt(dt)) {
           if (e.typ === 'start') { verkehr.raeumen = true; anzeige.banner(e.mission.titel, `Kapitel ${e.mission.kapitel} · ${KAPITEL[e.mission.kapitel - 1] || ''}`, 3.4); klang.fanfare(); }
           else if (e.typ === 'geschafft') {
-            anzeige.banner('Auftrag erfüllt', e.mission.titel, 3.4, 'blau'); klang.geschafft();
+            anzeige.banner('Mission complete', e.mission.titel, 3.4, 'blau'); klang.geschafft();
             held.heile(100); gefecht.raeume(); verkehr.fuellen();
             if (!url.get('wetter') && wetter.rest > 1e6) wetter.rest = 30 + Math.random() * 60;
           }
           else if (e.typ === 'speichern') { if (e.stand.mission > kampagneStand()) merk.setz('kampagne', String(e.stand.mission)); }
-          else if (e.typ === 'gesichert') anzeige.hinweis('Gesichert', 1.6);
-          else if (e.typ === 'ende') { anzeige.banner('Die Stadt ist frei', 'Kampagne abgeschlossen', 6, 'blau'); lauf.siegUhr = 7; }
+          else if (e.typ === 'gesichert') anzeige.hinweis('Secured', 1.6);
+          else if (e.typ === 'ende') { anzeige.banner('The city is free', 'Campaign complete', 6, 'blau'); lauf.siegUhr = 7; }
         }
         if (lauf.siegUhr > 0) { lauf.siegUhr -= dt; if (lauf.siegUhr <= 0) haltMit('sieg'); }
       }

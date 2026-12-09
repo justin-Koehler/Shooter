@@ -70,8 +70,8 @@ export class Menue {
   // Liste aller Aufträge, nach Kapiteln; stand = so viele sind geschafft
   kampagne(missionen, kapitel, stand) {
     const fertig = stand >= missionen.length, m = missionen[Math.min(stand, missionen.length - 1)];
-    $('i-fort').textContent = fertig ? 'Abgeschlossen' : stand > 0 ? 'Fortsetzen' : 'Beginnen';
-    $('i-fort-klein').textContent = fertig ? 'Alle Aufträge geschafft – wähle unten einen aus' : `Auftrag ${stand + 1} von ${missionen.length}: ${m.titel}`;
+    $('i-fort').textContent = fertig ? 'Completed' : stand > 0 ? 'Continue' : 'Begin';
+    $('i-fort-klein').textContent = fertig ? 'All missions done – pick one below' : `Mission ${stand + 1} of ${missionen.length}: ${m.titel}`;
     this.el.querySelector('[data-a="fortsetzen"]').classList.toggle('zu', fertig);
     const L = $('m-liste');
     L.textContent = '';
@@ -79,11 +79,11 @@ export class Menue {
     missionen.forEach((mi, i) => {
       if (mi.kapitel !== kap) {
         kap = mi.kapitel;
-        const h = document.createElement('div'); h.className = 'kapitel'; h.textContent = `Kapitel ${kap} · ${kapitel[kap - 1] || ''}`;
+        const h = document.createElement('div'); h.className = 'kapitel'; h.textContent = `Chapter ${kap} · ${kapitel[kap - 1] || ''}`;
         L.appendChild(h);
       }
       const b = document.createElement('button'), nr = document.createElement('i'), t = document.createElement('span');
-      nr.textContent = i + 1; t.textContent = i <= stand ? mi.titel : '– gesperrt –';
+      nr.textContent = i + 1; t.textContent = i <= stand ? mi.titel : '– locked –';
       b.append(nr, t);
       if (i > stand) b.className = 'zu'; else { b.dataset.a = 'mission'; b.dataset.w = i; if (i === stand) b.className = 'naechste'; }
       L.appendChild(b);
@@ -98,9 +98,9 @@ export class Menue {
         const h = HELDEN[id], b = document.createElement('button');
         b.className = 'heldkarte'; b.dataset.a = 'held'; b.dataset.w = id; b.style.setProperty('--farbe', h.farbe);
         const balken = (n) => Array.from({ length: 5 }, (_, i) => `<u class="${i < n ? 'ja' : ''}"></u>`).join('');
-        b.innerHTML = `<span class="rolle">${h.rolle || ''}</span><span class="gewaehlt">GEWÄHLT</span><div class="bild">${WAPPEN[id] || ''}</div><div class="inhalt">`
+        b.innerHTML = `<span class="rolle">${h.rolle || ''}</span><span class="gewaehlt">SELECTED</span><div class="bild">${WAPPEN[id] || ''}</div><div class="inhalt">`
           + `<h3>${h.name}</h3><span class="titel">${h.titel}</span><p>${h.text}</p>`
-          + `<div class="werte"><span>Leben</span><i>${balken(h.werte.leben)}</i><span>Tempo</span><i>${balken(h.werte.tempo)}</i><span>Reichweite</span><i>${balken(h.werte.reichweite)}</i><span>Wucht</span><i>${balken(h.werte.wucht)}</i></div>`
+          + `<div class="werte"><span>Health</span><i>${balken(h.werte.leben)}</i><span>Speed</span><i>${balken(h.werte.tempo)}</i><span>Range</span><i>${balken(h.werte.reichweite)}</i><span>Power</span><i>${balken(h.werte.wucht)}</i></div>`
           + `<ul>${h.tasten.filter((t) => !t.startsWith('Q')).map((t) => `<li>${t}</li>`).join('')}</ul>`
           + `<div class="superzeile"><b>Q · ${h.super.name}</b><br>${h.super.text}</div></div>`;
         K.appendChild(b);
@@ -120,7 +120,7 @@ export class Menue {
   pause(mitAbbrechen) { $('b-abbrechen').style.display = mitAbbrechen ? '' : 'none'; }
 
   ende(d) {
-    $('z-welle').textContent = d.welle; $('z-punkte').textContent = d.punkte.toLocaleString('de-DE'); $('z-roboter').textContent = d.roboter;
-    $('m-rekord').textContent = d.rekord ? 'Neuer Rekord!' : `Rekord: Welle ${d.bestWelle} · ${d.bestPunkte.toLocaleString('de-DE')} Punkte`;
+    $('z-welle').textContent = d.welle; $('z-punkte').textContent = d.punkte.toLocaleString('en-US'); $('z-roboter').textContent = d.roboter;
+    $('m-rekord').textContent = d.rekord ? 'New record!' : `Best: wave ${d.bestWelle} · ${d.bestPunkte.toLocaleString('en-US')} points`;
   }
 }

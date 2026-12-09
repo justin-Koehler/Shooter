@@ -81,6 +81,9 @@ export class Klang {
     this._stoss(0.05, 1500, 0.11 * l, 'bandpass', 2);
   }
   aua() { if (this.ctx) { this._ton('sawtooth', 170, 60, 0.2, 0.22); this._stoss(0.12, 480, 0.34, 'lowpass'); } }
+  // Landeschiffe: tiefes Triebwerksdröhnen (Dauerton, l = 0..1) und das Zischen der Luke
+  triebwerk(l) { this._dauer('schiffTon', 170, 0.7, 0.55 * l, l > 0.02, 'lowpass'); this._dauer('schiffPfeifen', 1300, 3, 0.05 * l, l > 0.15, 'bandpass'); }
+  luke(weit) { if (this.ctx) { const l = Math.max(0, 1 - weit / 90); if (l > 0.03) { this._stoss(0.6, 1100, 0.35 * l, 'bandpass', 0.7); this._ton('square', 140, 70, 0.3, 0.08 * l); } } }
   zischen(weit) { if (this.ctx) { const l = Math.max(0, 1 - weit / 50); if (l > 0.03) { this._stoss(0.2, 5200, 0.3 * l, 'highpass'); this._ton('sawtooth', 500, 1700, 0.18, 0.07 * l); } } }
   marker(tot, kopf = false) {
     if (!this.ctx) return;

@@ -7,29 +7,32 @@ import { Held } from '../quelle/held.js';
 const summe = (w) => w.laeufer + w.spaeher + w.brecher + w.koloss;
 
 test('Wellen werden größer und bunter; jede fünfte bringt einen Koloss', () => {
-  assert.deepEqual(welle(1), { laeufer: 4, spaeher: 0, brecher: 0, koloss: 0 });
+  assert.deepEqual(welle(1), { laeufer: 6, spaeher: 0, brecher: 0, krabbler: 20, koloss: 0 });
   assert.ok(welle(2).spaeher > 0);
   assert.ok(welle(3).brecher > 0);
   for (let n = 1; n < 30; n++) {
     assert.equal(welle(n).koloss > 0, n % 5 === 0, 'Welle ' + n);
     if (n % 5 !== 0 && (n + 1) % 5 !== 0) assert.ok(summe(welle(n + 1)) >= summe(welle(n)), 'Welle ' + n);
-    assert.ok(summe(welle(n)) <= 34, 'zu viele in Welle ' + n);
+    assert.ok(summe(welle(n)) <= 44, 'zu viele große Roboter in Welle ' + n);
   }
 });
 
 test('eine Welle: Pause, dann kommen alle Roboter nach und nach, nie mehr als erlaubt zugleich', () => {
-  const w = new Wellen(zufall(1), { gleichzeitig: 6 });
-  let lebend = 0, gesetzt = 0, max = 0, start = -1, t = 0, fertig = null;
-  for (; t < 300 && fertig === null; t += 0.1) {
-    const a = w.schritt(0.1, lebend);
+  const w = new Wellen(zufall(1), { gleichzeitig: 6, schwarm: 30 });
+  let gross = 0, schwarm = 0, gesetzt = 0, krabbler = 0, max = 0, start = -1, t = 0, fertig = null;
+  for (; t < 400 && fertig === null; t += 0.1) {
+    const a = w.schritt(0.1, gross + schwarm, schwarm);
     if (a.neu) start = t;
-    gesetzt += a.setze.length; lebend += a.setze.length; max = Math.max(max, lebend);
-    if (t % 1 < 0.1 && lebend > 0) lebend--;          // der Held erledigt einen pro Sekunde
+    for (const art of a.setze) { if (art === 'krabbler') { schwarm++; krabbler++; } else gross++; gesetzt++; }
+    max = Math.max(max, gross);
+    if (t % 1 < 0.1 && gross > 0) gross--;            // der Held erledigt einen großen pro Sekunde
+    if (t % 0.5 < 0.1) schwarm = Math.max(0, schwarm - 3);   // und Krabbler schnell
     if (a.geschafft) fertig = a.geschafft;
   }
   assert.ok(start >= 2, 'Pause vor der ersten Welle: ' + start);
   assert.equal(fertig, 1);
-  assert.equal(gesetzt, summe(welle(1)));
+  assert.equal(gesetzt - krabbler, summe(welle(1)));
+  assert.equal(krabbler, welle(1).krabbler);
   assert.ok(max <= 6);
   // danach wieder Pause, dann Welle 2
   let neu = null;

@@ -5,6 +5,7 @@ import { artMaterial } from './material.js';
 import { bolzenNetz } from './schuss.js';
 import { Bossbild } from './bossbild.js';
 import { Rauch } from './rauch.js';
+import { Schwarmbild } from './schwarmbild.js';
 
 const _v = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _e = new THREE.Euler();
 const WEISS = new THREE.MeshBasicMaterial({ color: 0xffffff });
@@ -84,6 +85,7 @@ export class Kampfbild {
     this.zeit = 0;
     this.rauch = new Rauch(scene, modelle && modelle.viele !== undefined ? modelle.viele : 1);
     this.boss = new Bossbild(scene, schuss); this.boss.rauch = this.rauch;
+    this.schwarm = new Schwarmbild(scene, 170, !(modelle && modelle.viele < 1));
   }
 
   _figur(art, a) {
@@ -99,10 +101,13 @@ export class Kampfbild {
     return o;
   }
 
-  dazu(g) {
+  // ausSchiff: fällt aus einem Landeschiff (keine Lichtsäule)
+  dazu(g, ausSchiff = false) {
+    if (g.a.schwarm) { this.schwarm.dazu(g); return; }
     const o = this._figur(g.art, g.a);
     this.gruppe.add(o);
     this.bilder.set(g.nr, { o, g, blitz: false, feuer: 0 });
+    if (ausSchiff) return;
     this.saeulen.push({ x: g.k.x, z: g.k.z, rest: 0.7, dauer: 0.7 });
     this.schuss.funkenWurf(_v.set(g.k.x, g.k.y + 0.3, g.k.z), { x: 0, y: 1, z: 0 }, 18, [1.0, 0.6, 0.2], 6);
   }
@@ -110,7 +115,7 @@ export class Kampfbild {
   leeren() {
     for (const b of this.bilder.values()) this.gruppe.remove(b.o);
     this.bilder.clear();
-    this.boss.leeren();
+    this.boss.leeren(); this.schwarm.leeren();
     for (const b of this.dinge.values()) this.scene.remove(b.o);
     this.dinge.clear(); this.saeulen.length = 0;
   }
@@ -154,7 +159,13 @@ export class Kampfbild {
   // Ereignisse aus Schlacht.schritt; liefert nichts, zeigt nur.
   ereignis(e) {
     if (e.typ === 'schuss') { const b = this.bilder.get(e.g.nr); if (b) b.feuer = 0.12; }
-    else if (e.typ === 'tot') {
+    else if (e.typ === 'tot' && e.g.a.schwarm) {
+      // Krabbler: kurzes Zerplatzen statt großer Explosion (es sind viele)
+      this.schwarm.weg(e.g);
+      const k = e.g.k;
+      this.schuss.funkenWurf(_v.set(k.x, k.y + 0.25, k.z), { x: 0, y: 1, z: 0 }, 7, [1.0, 0.55, 0.2], 4.5);
+      if (Math.random() < 0.35) this.rauch.puff(k.x, k.y + 0.3, k.z, 0.35, 0.5, 'rauch');
+    } else if (e.typ === 'tot') {
       const b = this.bilder.get(e.g.nr);
       if (b) { if (this.wrack) this.wrack(b.o, e.g); this.gruppe.remove(b.o); this.bilder.delete(e.g.nr); }
       const gross = e.g.art === 'koloss' ? 5 : e.g.art === 'brecher' ? 2 : e.g.art === 'spaeher' ? 0.7 : 1;
@@ -171,7 +182,7 @@ export class Kampfbild {
     // Roboter
     for (const b of this.bilder.values()) {
       const g = b.g, o = b.o, k = g.k, T = o.teil;
-      const landet = g.zustand === 'landet' ? Math.max(0, g.uhr) : 0;
+      const landet = g.zustand === 'landet' && !g.ausSchiff ? Math.max(0, g.uhr) : 0;
       o.position.set(k.x, k.y + landet * landet * 14, k.z);
       o.rotation.y = g.gier + Math.PI / 2;
       b.feuer = Math.max(0, b.feuer - dt);
@@ -233,6 +244,7 @@ export class Kampfbild {
     for (; n < Mk.n; n++) Mk.aus(n);
     Mk.fertig();
     this.boss.schritt(dt, bosse, arena, kamera);
+    this.schwarm.schritt(dt);
     this.rauch.schritt(dt, licht);
     // Licht der Explosion klingt ab
     this.licht.intensity *= Math.max(0, 1 - 7 * dt);

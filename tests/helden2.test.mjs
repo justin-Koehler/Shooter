@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { HELDEN, HELDEN_LISTE } from '../quelle/helden.js';
 import { Superkraft, SUPER, Magazin, Haken, HAKEN, Frost, FROST, Kurbel, KURBEL, Schatten, SCHATTEN, Bauten } from '../quelle/helden2.js';
-import { Schlacht } from '../quelle/gegner.js';
+import { Schlacht, ARTEN } from '../quelle/gegner.js';
 
 const lauf = (obj, sek, e, dt = 1 / 60) => { const alle = []; for (let t = 0; t < sek; t += dt) alle.push(...obj.schritt(dt, typeof e === 'function' ? e(t) : e)); return alle; };
 const raum = { bewege(k, dx, dz) { k.x += dx; k.z += dz; }, sicht: () => true, strahl: () => null };
@@ -231,7 +231,7 @@ test('Roboter: Schaden wird mitgezählt (für die Superkraft), nie mehr als das 
   S.treffe(g, 10, false, false);
   assert.equal(S.schadenSumme, 10);
   S.treffe(g, 500, false, false);
-  assert.equal(S.schadenSumme, 28, 'Überschaden zählt nicht');
+  assert.equal(S.schadenSumme, ARTEN.spaeher.leben, 'Überschaden zählt nicht');
 });
 
 test('Roboter: Köder zieht Feuer und Blick auf sich; getarnt verlieren sie den Helden und treffen ihn im Nahkampf nicht', () => {

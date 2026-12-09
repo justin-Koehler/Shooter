@@ -7,11 +7,13 @@ import { Held } from './held.js';
 import { Boss, Arena } from './boss.js';
 
 // Namen für Kolosse ohne eigenen Namen (Wellen-Modus)
-const NAMEN = ['Rammbock', 'Hochofen', 'Stahlträger', 'Amboss', 'Walzwerk', 'Pfeiler', 'Kranhaken', 'Schmiedehammer'];
+const NAMEN = ['Battering Ram', 'Blast Furnace', 'Girder', 'Anvil', 'Rolling Mill', 'Pillar', 'Crane Hook', 'Forge Hammer'];
 import { ziele } from './schuss.js';
 import { imSchlag, kette, BLITZ } from './helden.js';
 import { Bauten, SCHATTEN } from './helden2.js';
 import { SPRENG } from './physik.js';
+import { Landungen } from './landung.js';
+import { Landungsbild } from './landungsbild.js';
 
 const SCHADEN = 14;                 // ein Bolzen des Impulsblasters
 const HERZ = { spaeher: 0.07, laeufer: 0.11, brecher: 0.4, koloss: 1 };
@@ -36,6 +38,10 @@ export class Gefecht {
     this.physik = null;           // lose Dinge und Wrackteile (physik.js); null, solange Jolt nicht geladen ist
     this.pbild = null;
     this._schieber = [];
+    this.landungen = new Landungen();   // Landeschiffe bringen die Roboter
+    this.lbild = new Landungsbild(o.scene, this.bild.rauch, o.schuss);
+    this._schiffWeg = [];
+    this.uhr = 0;
   }
 
   // Physik anschließen: Roboter zerfallen ab jetzt in ihre Teile, Dinge auf der Straße lassen sich wegstoßen.
@@ -47,15 +53,21 @@ export class Gefecht {
     };
   }
 
-  lebend() { return this.schlacht.gegner.length; }
+  // Roboter auf dem Feld plus die, die noch in Landeschiffen sitzen
+  lebend() { const w = this.landungen.wartet(); return this.schlacht.gegner.length + w.gross + w.schwarm; }
+  schwarmLebend() { let n = this.landungen.wartet().schwarm; for (const g of this.schlacht.gegner) if (g.a.schwarm) n++; return n; }
+
+  // Ein Landeschiff bringt die Fracht [Arten] zum Punkt (x, z)
+  landen(x, z, fracht) { return this.landungen.ruf(x, z, fracht); }
 
   // opt.wache: der Roboter bleibt an seinem Platz, bis der Held nah kommt, ihn trifft oder gesehen wird
   setze(art, x, z, opt) {
     const g = this.schlacht.setze(art, x, z);
     g.stehtUhr = 0; g.altX = x; g.altZ = z;
     if (opt && opt.wache) { g.wacht = true; g.fest = true; }
+    if (opt && opt.y !== undefined) { g.k.y = opt.y; g.ausSchiff = true; g.uhr = g.a.flug ? 0.5 : 1.15; }
     if (art === 'koloss') this._boss(g);
-    this.bild.dazu(g);
+    this.bild.dazu(g, !!(opt && opt.y !== undefined));
     return g;
   }
 
@@ -67,7 +79,7 @@ export class Gefecht {
       this.arena = new Arena(m[0], m[1], p.radius || 38);
     }
     const name = p.name || NAMEN[this.bossNr++ % NAMEN.length];
-    const b = new Boss(g, this.schlacht, { name, titel: p.titel || 'Koloss der Stahllegion', arena: this.arena, wartet: !!p.mitte, r: this.r });
+    const b = new Boss(g, this.schlacht, { name, titel: p.titel || 'Colossus of the Steel Legion', arena: this.arena, wartet: !!p.mitte, r: this.r });
     // ohne Plan ist die Arena sofort zu; den Koloss nah genug heranholen
     if (!p.mitte) { this.arena.halte(g.k); }
     this.bosse.push(b);
@@ -86,6 +98,7 @@ export class Gefecht {
     this.dinge.leeren();
     this.bild.leeren();
     this.bauten.leeren(); this.blind = null; this.zeitF = 1;
+    this.landungen.leeren(); this.lbild.leeren(); this._schiffWeg.length = 0;
     if (this.physik) { this.physik.leeren('teile'); this.pbild.leeren(); }
   }
 
@@ -112,7 +125,16 @@ export class Gefecht {
     const S = this.schlacht;
     if (!(opt && opt.ohneHilfe)) this.zielhilfe(o, d);
     const z = ziele(this.raum, o, d, 320, this.extra);
-    const t = S.strahl(o.x, o.y, o.z, d.x, d.y, d.z, z.t);
+    let t = S.strahl(o.x, o.y, o.z, d.x, d.y, d.z, z.t);
+    // Landeschiffe abschießen (ihre Fracht ist dann verloren)
+    const schiff = this.landungen.schiffe.length ? this.landungen.strahl(o.x, o.y, o.z, d.x, d.y, d.z, t ? t.t : z.t) : null;
+    if (schiff) {
+      const w = typeof schaden === 'function' ? schaden(schiff.t, null) : schaden, punkt = o.clone().addScaledVector(d, schiff.t);
+      const e = this.landungen.treffe(schiff.s, w);
+      if (e) this._schiffWeg.push(e);
+      this.schuss.funkenWurf(punkt, _n.copy(d).multiplyScalar(-1), 8, [1.0, 0.7, 0.3], 5);
+      return { punkt, normale: null, kasten: null, robot: null, tot: !!e, ding: true, weit: schiff.t, schiff: schiff.s };
+    }
     // lose Dinge (Fässer, Kisten, Wrackteile) fangen den Schuss ab, wenn sie näher sind
     const lose = this.physik && this.physik.strahl(o.x, o.y, o.z, d.x, d.y, d.z, t ? t.t : z.t);
     if (lose) {
@@ -334,10 +356,37 @@ export class Gefecht {
       }
     }
     this.held.schritt(dt);
+    this._schiffe(dt, aus, weit);
     if (this.physik) this._physik(dt, aus, weit);
     B.schritt(dt, S, this.kamera, this.bosse, this.arena, this.licht === undefined ? 1 : this.licht);
     if (this.arena && !this.arena.zu && B.boss.hoch < 0.02 && !this.bosse.length) this.arena = null;
     return aus;
+  }
+
+  // Landeschiffe: fliegen ein, lassen Roboter fallen, fliegen fort – oder stürzen brennend ab.
+  _schiffe(dt, aus, weit) {
+    const L = this.landungen, K = this.klang;
+    this.uhr += dt;
+    for (const e of L.schritt(dt * this.zeitF)) {
+      if (e.typ === 'absetzen') {
+        const g = this.setze(e.art, e.x, e.z, { y: e.y });
+        if (!g.a.schwarm) this.schuss.funkenWurf(_p.set(e.x, e.y, e.z), OBEN, 6, [1.0, 0.6, 0.2], 3);
+      } else if (e.typ === 'ankunft') { K.luke && K.luke(weit(e.x, e.z)); aus.push({ typ: 'schiffDa', x: e.x, z: e.z }); }
+    }
+    for (const e of this._schiffWeg) {
+      this.bild.explosion(e.x, e.y, e.z, 4); this.bild.explosion(e.x, Math.max(2, e.y - 4), e.z, 2.5);
+      K.explosion(weit(e.x, e.z), 3);
+      if (this.physik) this.physik.stoss(e.x, 0.5, e.z, 10, 10, 20);
+      this.wucht(e.x, Math.max(1, e.y - 6), e.z, 9, 60, 6, 2, true);
+      this.lbild.weg(e.s, true);
+      aus.push({ typ: 'beben', stark: Math.max(0, 1.8 - weit(e.x, e.z) / 25) }, { typ: 'schiffAbgeschossen', x: e.x, z: e.z });
+    }
+    this._schiffWeg.length = 0;
+    // Triebwerke: so laut wie das nächste Schiff
+    let nah = 999;
+    for (const s of L.schiffe) nah = Math.min(nah, Math.hypot(s.x - this.spieler.k.x, s.y - this.spieler.k.y, s.z - this.spieler.k.z));
+    if (K.triebwerk) K.triebwerk(Math.max(0, 1 - nah / 110));
+    this.lbild.schritt(dt, L.schiffe, this.uhr);
   }
 
   // Lose Dinge und Wrackteile: Held, Roboter und Autos schieben sie weg; Sprengfässer zünden.

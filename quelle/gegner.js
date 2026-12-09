@@ -4,11 +4,13 @@ import { GRENZE } from './plan.js';
 
 export const ARTEN = {
   // Flugdrohne: schwach, schnell, umkreist den Helden
-  spaeher: { leben: 28, tempo: 7.5, r: 0.55, h: 0.6, flug: 6.5, reichweite: 40, halte: 15, schaden: 5, takt: 1.5, salve: 1, bolzen: 36, streu: 0.05, punkte: 50, kopf: 1 },
+  spaeher: { leben: 18, tempo: 7.5, r: 0.55, h: 0.6, flug: 6.5, reichweite: 40, halte: 15, schaden: 4, takt: 1.5, salve: 1, bolzen: 36, streu: 0.05, punkte: 50, kopf: 1 },
   // Soldat: hält Abstand und schießt Salven
-  laeufer: { leben: 55, tempo: 3.8, r: 0.45, h: 1.9, reichweite: 34, halte: 15, schaden: 7, takt: 1.5, salve: 3, bolzen: 44, streu: 0.045, punkte: 100, kopf: 2 },
+  laeufer: { leben: 36, tempo: 3.8, r: 0.45, h: 1.9, reichweite: 34, halte: 15, schaden: 5, takt: 1.5, salve: 3, bolzen: 44, streu: 0.045, punkte: 100, kopf: 2 },
   // Schwerer Nahkämpfer: rennt los und schlägt zu
-  brecher: { leben: 230, tempo: 4.4, r: 0.9, h: 2.5, nah: 2.4, schaden: 22, takt: 1.4, punkte: 300, kopf: 1.5, panzer: 0.3 },
+  brecher: { leben: 160, tempo: 4.4, r: 0.9, h: 2.5, nah: 2.4, schaden: 22, takt: 1.4, punkte: 300, kopf: 1.5, panzer: 0.3 },
+  // Krabbler: kleine Laufdrohne, kommt im Schwarm (hundert und mehr), rennt heran und beißt. Ein Treffer genügt.
+  krabbler: { leben: 10, tempo: 6.8, r: 0.3, h: 0.5, nah: 0.95, schaden: 3, takt: 0.75, punkte: 10, kopf: 1, schwarm: true },
   // Endgegner: Kanone, Raketen, Stampfen; Schwachstelle ist der Kern in der Brust
   koloss: { leben: 2600, tempo: 2.1, r: 1.9, h: 5.5, reichweite: 70, halte: 9, schaden: 9, takt: 2.6, salve: 5, bolzen: 46, streu: 0.05, punkte: 3000, kopf: 1, kern: 2.5, panzer: 0.2, stampf: 20, rakete: 28 },
 };
@@ -145,11 +147,73 @@ export class Schlacht {
     this.e.push({ typ: 'schuss', g, x, y, z, art: art || 'bolzen' });
   }
 
+  // Krabbler: Weg übers Straßennetz, nah heran direkt; hält Abstand zu Nachbarn (Gitter, einmal je Runde gebaut); beißt.
+  _krabbeln(g, dt, sp, extra) {
+    const a = g.a, k = g.k, r = this.r, e = this.e;
+    const dx = sp.x - k.x, dz = sp.z - k.z, weit = Math.hypot(dx, dz) || 0.001;
+    g.wegUhr -= dt;
+    if (g.wegUhr <= 0) {
+      g.wegUhr = 0.45 + r() * 0.35;
+      g.ziel = weit < 22 ? { x: sp.x, z: sp.z, direkt: true } : naechstesZiel(k, sp);
+    }
+    let zx, zz;
+    if (weit < 22) { zx = dx / weit; zz = dz / weit; } else { zx = g.ziel.x - k.x; zz = g.ziel.z - k.z; const l = Math.hypot(zx, zz) || 1; zx /= l; zz /= l; }
+    let tempo = a.tempo * (g.tempoF || 1) * (1 - KAELTE.bremse * (g.eis || 0));
+    // Biss
+    g.feuerUhr -= dt;
+    const dran = weit < a.nah + sp.r;
+    if (dran) {
+      tempo = 0;
+      if (g.feuerUhr <= 0 && !sp.falsch && Math.abs(sp.y - k.y) < 1.6) {
+        g.feuerUhr = a.takt * (0.85 + r() * 0.3); g.schlag = 0.2;
+        e.push({ typ: 'spielerTreffer', schaden: a.schaden * this.staerke, art: 'biss', x: k.x, z: k.z });
+      }
+    }
+    if (g.schlag > 0) g.schlag -= dt;
+    let vx = zx * tempo + -zz * g.spur * 0.08, vz = zz * tempo + zx * g.spur * 0.08;
+    // Nachbarn wegdrücken
+    const G = this._gitter, gz = 1.5;
+    if (G) {
+      const ix = Math.floor(k.x / gz), iz = Math.floor(k.z / gz), soll = a.r * 2 + 0.12;
+      for (let ax = ix - 1; ax <= ix + 1; ax++) for (let az = iz - 1; az <= iz + 1; az++) {
+        const L = G.get(ax * 65536 + az);
+        if (!L) continue;
+        for (const o of L) {
+          if (o === g) continue;
+          const px = k.x - o.k.x, pz = k.z - o.k.z, d = Math.hypot(px, pz);
+          if (d < soll) { if (d > 1e-4) { const f = (soll - d) / soll * 7; vx += px / d * f; vz += pz / d * f; } else { vx += Math.cos(g.nr) * 3; vz += Math.sin(g.nr) * 3; } }
+        }
+      }
+    }
+    if (g.fest) vx = vz = 0;
+    const schaut = Math.atan2(-dx, -dz);
+    let dg = schaut - g.gier;
+    while (dg > Math.PI) dg -= 2 * Math.PI;
+    while (dg < -Math.PI) dg += 2 * Math.PI;
+    g.gier += dg * Math.min(1, 10 * dt);
+    const x0 = k.x, z0 = k.z;
+    this.raum.bewege(k, vx * dt, vz * dt, dt, extra, GRENZE);
+    g.tempo = Math.hypot(k.x - x0, k.z - z0) / Math.max(dt, 1e-4);
+    g.gang += g.tempo * dt;
+  }
+
+  _baueGitter() {
+    let G = null;
+    for (const g of this.gegner) {
+      if (!g.a.schwarm || g.zustand === 'tot') continue;
+      if (!G) { G = this._gitterMap || (this._gitterMap = new Map()); G.clear(); }
+      const key = Math.floor(g.k.x / 1.5) * 65536 + Math.floor(g.k.z / 1.5);
+      let L = G.get(key); if (!L) G.set(key, L = []); L.push(g);
+    }
+    this._gitter = G;
+  }
+
   // opt.koeder: Scheinziel, auf das alle gewöhnlichen Roboter losgehen; opt.blind: letzte bekannte Stelle des getarnten Helden.
   // Beide tragen falsch: true – dort trifft kein Schlag den echten Helden. Bosse lassen sich nicht täuschen.
   schritt(dt, held, extra, opt) {
     const e = this.e = [], r = this.r, raum = this.raum;
     const schein = opt && (opt.koeder || opt.blind) || null;
+    this._baueGitter();
     // --- Roboter
     for (let i = this.gegner.length - 1; i >= 0; i--) {
       const g = this.gegner[i], a = g.a, k = g.k;
@@ -184,6 +248,7 @@ export class Schlacht {
       }
       if (g.eis > 0) g.eis = Math.max(0, g.eis - KAELTE.tau * dt);
       const sp = schein && !g.boss ? schein : held;
+      if (a.schwarm) { this._krabbeln(g, dt, sp, extra); continue; }
       const dx = sp.x - k.x, dz = sp.z - k.z, weit = Math.hypot(dx, dz) || 0.001;
       if (g.zustand === 'landet') {
         g.uhr -= dt; g.gier = Math.atan2(-dx, -dz);
@@ -266,7 +331,7 @@ export class Schlacht {
       if (g.drehFix) schaut = g.gier;
       // Abstand zu anderen Robotern halten
       for (const o of this.gegner) {
-        if (o === g || !!o.a.flug !== !!a.flug) continue;
+        if (o === g || !!o.a.flug !== !!a.flug || o.a.schwarm) continue;
         const ax = k.x - o.k.x, az = k.z - o.k.z, d = Math.hypot(ax, az), soll = a.r + o.a.r + 0.25;
         if (d < soll && d > 1e-4) { const f = (soll - d) / soll * 5; vx += ax / d * f; vz += az / d * f; }
         else if (d <= 1e-4) { vx += Math.cos(g.nr) * 2; vz += Math.sin(g.nr) * 2; }

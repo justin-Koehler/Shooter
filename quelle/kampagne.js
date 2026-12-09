@@ -86,7 +86,7 @@ export class Kampagne {
   _lade() {
     const m = this.aktuell;
     this.w.marke(m.start);
-    this.w.ziel(`Nächster Auftrag: ${m.titel}`);
+    this.w.ziel(`Next mission: ${m.titel}`);
   }
 
   _beginne(nr) {
@@ -95,7 +95,7 @@ export class Kampagne {
     if (nr >= m.schritte.length) {
       this.ereignis.push({ typ: 'geschafft', mission: m, nr: this.mission });
       this.mission++; w.boss(false); w.marke(null);
-      if (this.mission >= this.M.length) { this.zustand = 'ende'; this.ereignis.push({ typ: 'ende' }); w.ziel('Die Stadt ist frei.'); }
+      if (this.mission >= this.M.length) { this.zustand = 'ende'; this.ereignis.push({ typ: 'ende' }); w.ziel('The city is free.'); }
       else { this.zustand = 'frei'; this._lade(); }
       this.ereignis.push({ typ: 'speichern', stand: { mission: this.mission } });
       return;
@@ -181,7 +181,7 @@ export class Kampagne {
     } else if (d.typ === 'halte') {
       const drin = Math.hypot(hier.x - d.ort[0], hier.z - d.ort[1]) < (d.radius || 14);
       if (drin) s.uhr -= dt;
-      w.ziel(`${d.text} – ${Math.max(0, Math.ceil(s.uhr))} s${drin ? '' : ' (zurück in die Zone!)'}`);
+      w.ziel(`${d.text} – ${Math.max(0, Math.ceil(s.uhr))} s${drin ? '' : ' (back into the zone!)'}`);
       s.spawnUhr -= dt;
       if (s.spawnUhr <= 0) { s.spawnUhr = s.takt; this._nachschub(s, d.ort, d.zugleich || 9, 22, 46); }
       fertig = s.uhr <= 0;
