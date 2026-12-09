@@ -32,6 +32,7 @@ import { Wellen, welle as wellenPlan, punkteFuer } from './wellen.js';
 import { Kampagne } from './kampagne.js';
 import { MISSIONEN, SPRECHER, KAPITEL } from './kampagne_daten.js';
 import { HELDEN, HELDEN_WAEHLBAR, Faeuste, FAUST, Blitz } from './helden.js';
+import { GEFUEHL, schussFaktor, Gnade } from './gefuehl.js';
 import { Heldenbild2 } from './heldenbild2.js';
 import { baueKraefte } from './kraefte.js';
 import { Heldenbild } from './heldenbild.js';
@@ -144,7 +145,7 @@ async function start() {
   const held = gefecht.held, schlacht = gefecht.schlacht;
   const zahlen = new Zahlen(), zahlenbild = new Zahlenbild(document.getElementById('hud'));
   const heldenbild = new Heldenbild(schuss, scene, gefecht.bild.rauch);
-  const faeuste = new Faeuste(), blitzK = new Blitz();
+  const faeuste = new Faeuste(), blitzK = new Blitz(), gnade = new Gnade();
   const bild2 = new Heldenbild2(schuss, scene, heldenbild);
 
   // Was gerade läuft: 'menue', 'frei', 'wellen' oder 'kampagne'
@@ -492,6 +493,7 @@ async function start() {
       else if (e.typ === 'aus') { anzeige.hinweis('Burner cooled off – no fire for a moment', 2.4); klang.leer(); }
     }
     const zweit = eingabe.war('rechts'), kraft = eingabe.war('kraft') || (eingabe.touch && eingabe.war('nachladen'));
+    if (!darf) { if (zweit) eingabe.halte('rechts'); if (kraft) eingabe.halte('kraft'); }   // vorgemerkte Eingabe
     if (darf && zweit) {
       const f = brenner.flammenstoss();
       if (!f) klang.leer();
@@ -576,7 +578,9 @@ async function start() {
     } else {
       // Ausweichen und Ausdauer (im freien Erkunden ohne Grenze)
       if (spiel.heldId === 'funke') {
-        if (eingabe.war('ausweichen') && !spieler.flug && !spieler.gesperrt && spieler.k.boden && spieler.dash <= 0 && (lauf.art === 'frei' || held.ausweichen())) {
+        const rolle = eingabe.war('ausweichen');
+        if (rolle && !(!spieler.flug && !spieler.gesperrt && spieler.k.boden && spieler.dash <= 0)) eingabe.halte('ausweichen');   // zu früh gedrückt: kurz merken
+        if (rolle && !spieler.flug && !spieler.gesperrt && spieler.k.boden && spieler.dash <= 0 && (lauf.art === 'frei' || held.ausweichen())) {
           spieler.ausweichen(); klang.ausweichen(); held.schutz = Math.max(held.schutz, 0.25);   // Bibel: unverwundbar während der Rolle
           if (brenner.hitze >= FUNKE.voll) { const g = spieler.gier; gefecht.schlacht.feuerwand(spieler.k.x, spieler.k.z, Math.cos(g), -Math.sin(g), 4, 4); funkeFeuer.push({ x: spieler.k.x, z: spieler.k.z, nx: Math.cos(g), nz: -Math.sin(g), b: 4, t: 4 }); }   // Feuerspur
         }
@@ -598,7 +602,7 @@ async function start() {
       _r.set(1, 0, 0).applyQuaternion(kamera.quaternion); _u.set(0, 1, 0).applyQuaternion(kamera.quaternion);
       const w = Math.random() * 6.283, a = Math.sqrt(Math.random()) * blaster.streuung;
       _d.addScaledVector(_r, Math.cos(w) * a).addScaledVector(_u, Math.sin(w) * a).normalize();
-      const z = gefecht.feuer(_o.copy(kamera.position), _d, kraefte.funkeSchaden());
+      const z = gefecht.feuer(_o.copy(kamera.position), _d, kraefte.funkeSchaden() * schussFaktor(blaster.magazin + n - k));   // Bibel: der letzte Schuss trifft härter
       schuss.feuer(schuss.muendungsOrt(kamera, _m), z.punkt, z.normale, z.kasten);
       if (z.robot) {
         const voll = z.robot.kopf || z.robot.kern;
@@ -627,15 +631,21 @@ async function start() {
           if (!gefecht.bosse.length) { klang.musik(0); klang.sieg(); anzeige.sieg(e.boss.name + (e.boss.titel ? ' · ' + e.boss.titel : '')); zeitlupe = 1.8; }
           if (lauf.wellen) lauf.punkte += 2000;
         }
-        else if (e.typ === 'treffer') { if (e.art === 'schlag' || e.art === 'stampf') haltBild = 0.08; anzeige.schaden(winkelZu(spieler, e.x, e.z), e.schaden / 25); bild.wirkung.treffer = Math.min(1.4, bild.wirkung.treffer + 0.35 + e.schaden / 40); spieler.beben = Math.min(1.6, spieler.beben + 0.5); }
+        else if (e.typ === 'treffer') { gnade.getroffen(); if (e.art === 'schlag' || e.art === 'stampf') haltBild = 0.08; anzeige.schaden(winkelZu(spieler, e.x, e.z), e.schaden / 25); bild.wirkung.treffer = Math.min(1.4, bild.wirkung.treffer + 0.35 + e.schaden / 40); spieler.beben = Math.min(1.6, spieler.beben + 0.5); }
         else if (e.typ === 'geblockt') { glut.geblockt(e.schaden); kraefte.superK.ladung = Math.min(100, kraefte.superK.ladung + e.schaden * 0.9); heldenbild.schildTreffer(); spieler.beben = Math.min(1.2, spieler.beben + 0.25); anzeige.schaden(winkelZu(spieler, e.x, e.z), 0.15); }
         else if (e.typ === 'beben') spieler.beben = Math.min(2.2, spieler.beben + e.stark);
-        else if (e.typ === 'tot') { lauf.roboter++; if (lauf.wellen) { const pk = punkteFuer(e.g.art, lauf.wellen.welle, e.kopf); lauf.punkte += pk; anzeige.hinweis(`+${pk}${e.kopf ? '  Headshot' : ''}`, 0.9); } }
+        else if (e.typ === 'tot') {
+          if (Math.hypot(e.g.k.x - spieler.k.x, e.g.k.z - spieler.k.z) < GEFUEHL.nah && !held.tot) {   // Bibel: vorwärts statt Deckung – der Kern gibt etwas zurück
+            held.heile(GEFUEHL.nahLeben);
+            if (spiel.heldId === 'volta') blitzK.energie = Math.min(blitzK.energie + GEFUEHL.nahEnergie, 100);
+            else if (spiel.heldId === 'granit') held.ausdauer = Math.min(held.ausdauerMax, held.ausdauer + GEFUEHL.nahEnergie);
+          }
+          lauf.roboter++; if (lauf.wellen) { const pk = punkteFuer(e.g.art, lauf.wellen.welle, e.kopf); lauf.punkte += pk; anzeige.hinweis(`+${pk}${e.kopf ? '  Headshot' : ''}`, 0.9); } }
         else if (e.typ === 'schiffAbgeschossen') { if (lauf.wellen) lauf.punkte += 400; anzeige.hinweis('Landing ship down  +400', 1.6); }
         else if (e.typ === 'gesammelt' && e.ding.art === 'herz') anzeige.hinweis('+35 health', 1.2);
         else kraefte.ereignis(e);
       }
-      if (held.tot && !lauf.tot) { kraefte.neu(false); lauf.tot = 0.0001; spieler.gesperrt = true; eingabe.feuer = false; anzeige.gefallen(true, lauf.art === 'kampagne' ? 'Back to the last safe point' : ''); klang.gefallen(); klang.musik(0); }
+      if (held.tot && !lauf.tot) { gnade.tod(spieler.k.x, spieler.k.z); kraefte.neu(false); lauf.tot = 0.0001; spieler.gesperrt = true; eingabe.feuer = false; anzeige.gefallen(true, lauf.art === 'kampagne' ? 'Back to the last safe point' : ''); klang.gefallen(); klang.musik(0); }
       if (lauf.tot) { lauf.tot += dt; spieler.auge = Math.max(0.5, 1.66 - lauf.tot * 2); if (lauf.tot > 2.6) nachTod(); }
 
       const k = spieler.k;
@@ -656,6 +666,8 @@ async function start() {
           for (const art of a.setze) if (art === 'koloss') { const q = gefecht.plaetze(1, [k.x, k.z], 16, 26)[0]; if (q) gefecht.setze(art, q.x, q.z); }
         }
         if (a.geschafft) {
+          lauf.wellen.pause *= gnade.wellenende();   // Bibel: wer ohne Treffer bleibt, bekommt die nächste Welle früher
+          lauf.wellen.milde = gnade.milde(spieler.k.x, spieler.k.z);
           const bonus = 200 * a.geschafft;
           lauf.punkte += bonus;
           anzeige.banner(`Wave ${a.geschafft} cleared`, `+${bonus} points`, 2.4, 'blau'); klang.geschafft();

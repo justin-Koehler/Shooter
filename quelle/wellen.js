@@ -29,7 +29,7 @@ export class Wellen {
       if (this.pause > 0) return aus;
       this.welle++;
       const w = welle(this.welle), q = [];
-      for (const art of ['laeufer', 'spaeher', 'brecher']) for (let k = 0; k < w[art]; k++) q.push(art);
+      for (const art of ['laeufer', 'spaeher', 'brecher']) for (let k = 0; k < Math.max(art === 'laeufer' ? 1 : 0, Math.round(w[art] * (this.milde || 1))); k++) q.push(art);   // milde: Bibel, drei Tode an einer Stelle
       for (let k = q.length - 1; k > 0; k--) { const j = Math.floor(this.r() * (k + 1)); const t = q[k]; q[k] = q[j]; q[j] = t; }
       for (let k = 0; k < w.koloss; k++) q.splice(Math.min(q.length, 3), 0, 'koloss');
       this.offen = q; this.rudel = w.krabbler; this.zustand = 'kampf'; this.uhr = 0; this.rudelUhr = 1.2;

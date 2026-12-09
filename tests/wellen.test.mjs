@@ -53,6 +53,8 @@ test('der Held: Schaden, Tod, Erholung nach Ruhe, Heilen', () => {
   h.heile(500);
   assert.equal(h.leben, 100);
   h.schaden(250);
+  assert.ok(!h.tot && h.leben === 1, 'aus vollem Leben tötet kein Treffer (Bibel: Nachsicht)');
+  h.schaden(250);
   assert.ok(h.tot);
   assert.equal(h.leben, 0);
   h.schritt(20); h.heile(50);

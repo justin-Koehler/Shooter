@@ -1,3 +1,4 @@
+import { nachsicht } from './gefuehl.js';
 // Lebensenergie und Ausdauer des Helden (ohne Grafik).
 export class Held {
   constructor() { this.max = 100; this.ausdauerMax = 100; this.ruestung = 1; this.neu(); }
@@ -15,6 +16,7 @@ export class Held {
       if (this.ausdauer >= kosten) { this.ausdauer -= kosten; this.atem = 0.9; this.geblockt = true; w *= 0.1; }
       else { this.ausdauer = 0; this.erschoepft = true; this.atem = 1.2; this.block = false; w *= 0.6; }
     }
+    w = nachsicht(this.leben, this.max, w);
     this.leben -= w; this.ruhe = 0;
     if (this.leben <= 0) { this.leben = 0; this.tot = true; }
     return true;

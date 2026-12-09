@@ -1,3 +1,4 @@
+import { GEFUEHL } from './gefuehl.js';
 // Eingabe: Tastatur + Maus am Rechner, zwei Daumen am Handy. Liefert für alle dieselben Werte.
 export class Eingabe {
   constructor(flaeche) {
@@ -7,7 +8,7 @@ export class Eingabe {
     this.feuer = false; this.rennen = false;
     this.zweit = false;                   // rechte Maustaste / SCHILD gehalten
     this.hochTouch = false;               // HOCH-Knopf gehalten (Schweben)
-    this.einmal = new Set();              // Tasten, die einmal gedrückt wurden ('sprung', 'nachladen', 'flug', 'zeit', ...)
+    this.einmal = new Set(); this.zeit = new Map();              // Tasten, die einmal gedrückt wurden ('sprung', 'nachladen', 'flug', 'zeit', ...)
     this.tasten = new Set();
     this.touch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
     this.gesperrt = false;                // Maus eingefangen?
@@ -23,7 +24,7 @@ export class Eingabe {
       if (e.repeat) return;
       this.tasten.add(e.code);
       const m = { Space: 'sprung', KeyR: 'nachladen', KeyF: 'flug', KeyT: 'zeit', KeyG: 'wetter', KeyV: 'qualitaet', KeyQ: 'super', KeyM: 'karte', Escape: 'pause', KeyP: 'pause', KeyE: 'kraft', Enter: 'weiter', KeyC: 'ausweichen' }[e.code];
-      if (m) this.einmal.add(m);
+      if (m) this._druck(m);
       if (this.aktiv && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
     });
     addEventListener('keyup', (e) => this.tasten.delete(e.code));
@@ -33,7 +34,7 @@ export class Eingabe {
       if (!this.aktiv) return;
       if (!this.gesperrt) { this.sperren(); this._ziehen = true; }
       if (e.button === 0) this.feuer = true;
-      if (e.button === 2) { this.zweit = true; this.einmal.add('rechts'); }
+      if (e.button === 2) { this.zweit = true; this._druck('rechts'); }
     });
     addEventListener('mouseup', (e) => { if (e.button === 0) this.feuer = false; if (e.button === 2) this.zweit = false; this._ziehen = false; });
     addEventListener('mousemove', (e) => {
@@ -41,7 +42,7 @@ export class Eingabe {
       if (this.gesperrt || this._ziehen) { const f = 0.0022 * this.empf * this.zoomF; this.bx += e.movementX * f; this.by += e.movementY * f; }
     });
     flaeche.addEventListener('contextmenu', (e) => e.preventDefault());
-    document.addEventListener('pointerlockchange', () => { this.gesperrt = document.pointerLockElement === flaeche; if (!this.gesperrt && this.aktiv && !this.touch) this.einmal.add('entsperrt'); });
+    document.addEventListener('pointerlockchange', () => { this.gesperrt = document.pointerLockElement === flaeche; if (!this.gesperrt && this.aktiv && !this.touch) this._druck('entsperrt'); });
     document.addEventListener('pointerlockerror', () => { this.gesperrt = false; });
 
     // Daumen: linke Bildhälfte = Laufen (Stick entsteht, wo der Daumen aufsetzt), rechte = Umsehen.
@@ -53,9 +54,9 @@ export class Eingabe {
           const k = ziel.dataset.knopf;
           if (k === 'feuer') { this.feuer = true; this.feuerId = t.identifier; if (this.blick.id === null) { this.blick.id = t.identifier; this.blick.x = t.clientX; this.blick.y = t.clientY; } }
           else if (k === 'rennen') this.rennen = !this.rennen;
-          else if (k === 'schild') { this.zweit = true; this.zweitId = t.identifier; this.einmal.add('rechts'); }
-          else if (k === 'sprung') { this.einmal.add(k); this.hochTouch = true; this.hochId = t.identifier; }
-          else this.einmal.add(k);
+          else if (k === 'schild') { this.zweit = true; this.zweitId = t.identifier; this._druck('rechts'); }
+          else if (k === 'sprung') { this._druck(k); this.hochTouch = true; this.hochId = t.identifier; }
+          else this._druck(k);
           continue;
         }
         if (t.clientX < innerWidth * 0.42 && this.stick.id === null) {
@@ -113,7 +114,10 @@ export class Eingabe {
     this.bx = 0; this.by = 0;
     return { bx, by };
   }
+  _druck(name) { this.einmal.add(name); this.zeit.set(name, performance.now()); }
   war(name) { return this.einmal.delete(name); }
+  // Vorgemerkte Eingabe (Bibel, Nachsicht): ging die Aktion gerade nicht, bleibt der Druck kurz gemerkt.
+  halte(name) { const z = this.zeit.get(name); if (z !== undefined && performance.now() - z <= GEFUEHL.puffer * 1000) this.einmal.add(name); }
   hoch() { return this.tasten.has('Space') || this.hochTouch; }
   runter() { return this.tasten.has('KeyC') || this.tasten.has('ControlLeft'); }
 }

@@ -2,6 +2,7 @@
 import { naechstesZiel } from './pfad.js';
 import { GRENZE } from './plan.js';
 import { FUNKE } from './funke.js';
+import { GEFUEHL, feuernde } from './gefuehl.js';
 
 export const ARTEN = {
   // Flugdrohne: schwach, schnell, umkreist den Helden
@@ -175,6 +176,11 @@ export class Schlacht {
     let dx = zx - x, dy = zy - y, dz = zz - z;
     const l = Math.hypot(dx, dy, dz) || 1, s = g.a.streu * l * (this.klug ? 0.65 : 1);
     dx += (r() - 0.5) * 2 * s; dy += (r() - 0.5) * 2 * s; dz += (r() - 0.5) * 2 * s;
+    if (g.vorbei && !falsch) {   // Warnschuss: knapp seitlich vorbei
+      g.vorbei = false;
+      const h = Math.hypot(dx, dz) || 1, sd = r() < 0.5 ? -1 : 1, q = 1.8 + l * 0.04, px = -dz / h, pz = dx / h;
+      dx += px * sd * q; dz += pz * sd * q; dy += 0.5;
+    }
     const n = Math.hypot(dx, dy, dz) || 1;
     this.geschosse.push({ x, y, z, vx: dx / n * tempo, vy: dy / n * tempo, vz: dz / n * tempo, schaden: schaden * this.staerke, rest: art === 'rakete' ? 6 : 3, art: art || 'bolzen', ziel: falsch });
     this.e.push({ typ: 'schuss', g, x, y, z, art: art || 'bolzen' });
@@ -244,6 +250,7 @@ export class Schlacht {
   // opt.koeder: Scheinziel, auf das alle gewöhnlichen Roboter losgehen; opt.blind: letzte bekannte Stelle des getarnten Helden.
   // Beide tragen falsch: true – dort trifft kein Schlag den echten Helden. Bosse lassen sich nicht täuschen.
   schritt(dt, held, extra, opt) {
+    this._feuernd = feuernde(this.gegner);
     const e = this.e = [], r = this.r, raum = this.raum;
     const schein = opt && (opt.koeder || opt.blind) || null;
     this._baueGitter();
@@ -310,8 +317,12 @@ export class Schlacht {
       g.sichtUhr -= dt;
       if (g.sichtUhr <= 0) {
         g.sichtUhr = 0.25 + r() * 0.15;
+        const sahVorher = g.sieht;
         g.sieht = weit < (a.reichweite || 30) + 15 && raum.sicht(k.x, k.y + a.h * 0.8, k.z, sp.x, sp.y + sp.h * 0.6, sp.z);
+        if (g.sieht && !sahVorher && (!g.gesehen || g.blind >= GEFUEHL.vorbeiPause)) g.vorbei = true;   // Bibel: neu entdeckt – der erste Schuss geht vorbei
+        if (g.sieht) { g.blind = 0; g.gesehen = true; }
       }
+      if (!g.sieht) g.blind = (g.blind || 0) + dt;
       // Wohin?
       g.wegUhr -= dt;
       if (g.wegUhr <= 0) {
@@ -356,7 +367,8 @@ export class Schlacht {
             if (g.salveUhr <= 0) { g.salve--; g.salveUhr = 0.13; this._feuer(g, sp, a.bolzen, a.schaden); }
           } else {
             g.feuerUhr -= dt;
-            if (g.feuerUhr <= 0) { g.salve = a.salve; g.salveUhr = 0; g.feuerUhr = (a.takt + r() * 0.9) * (g.taktF || 1) * (this.klug ? 0.8 : 1); }
+            if (g.feuerUhr <= 0 && !g.boss && g.art !== 'koloss' && this._feuernd >= GEFUEHL.schuetzen) g.feuerUhr = 0.3 + r() * 0.4;   // Bibel: höchstens drei schießen zugleich
+            else if (g.feuerUhr <= 0) { g.salve = a.salve; this._feuernd++; g.salveUhr = 0; g.feuerUhr = (a.takt + r() * 0.9) * (g.taktF || 1) * (this.klug ? 0.8 : 1); }
           }
         } else { vx = zx * tempo; vz = zz * tempo; g.salve = 0; }
         if (g.art === 'koloss') {

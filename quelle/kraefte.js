@@ -97,6 +97,7 @@ export function baueKraefte(c) {
     for (const e of superK.schritt(dt)) if (e.typ === 'ende') endeSuper();
     if (superK.bereit && !warBereit) { klang.superBereit(); anzeige.hinweis(`${HELDEN[H].super.name} ready – ${handy ? 'SUPER' : 'Q'}`, 2.2); }
     warBereit = superK.bereit;
+    if (q && !darf) eingabe.halte('super');   // vorgemerkt
     if (q && darf) { if (superK.zuende(HELDEN[H].super.dauer)) startSuper(H); else klang.leer(); }
     const an = superK.aktiv > 0 && superHeld === H;
     Z.ueberladung = an && H === 'funke'; Z.bergzorn = an && H === 'granit'; Z.gewitter = an && H === 'volta';
