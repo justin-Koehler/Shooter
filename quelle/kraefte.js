@@ -52,7 +52,7 @@ export function baueKraefte(c) {
       kurbel.niete.neu();
     }
     if (H === 'schatten') klang.zeitlupe(true);
-    if (H === 'funke' && c.gegenfeuer) c.gegenfeuer();
+    if (H === 'funke' && c.brenner) c.brenner.ulti();
     if (H === 'granit') {
       const fx = -Math.sin(spieler.gier), fz = -Math.cos(spieler.gier), m = { x: k.x + fx * 5, z: k.z + fz * 5 };
       sprengung = { t: GLUT.sprengung.zaehlen, m, p: [0, 1, 2].map((i) => { const a = i / 3 * Math.PI * 2; return { x: m.x + Math.cos(a) * 3, z: m.z + Math.sin(a) * 3 }; }) };
@@ -362,7 +362,7 @@ export function baueKraefte(c) {
   const ab = (uhr, voll) => 1 - Math.min(1, Math.max(0, uhr / voll));
   // je Fähigkeit: { a: 0..1 (1 = bereit), an: läuft gerade, n: Stückzahl }
   const chips = (H) => {
-    if (H === 'funke') { const b = c.brenner; return [{ a: !b || b.kalt ? 0.15 : b.hitze >= FUNKE.flamme.mind ? ab(b.flammUhr, FUNKE.flamme.abklingen) : 0.3 }, { a: held.ausdauer >= 22 ? 1 : held.ausdauer / 22 }, { a: b ? ab(b.druckUhr, FUNKE.druck.abklingen) : 1 }]; }
+    if (H === 'funke') { const b = c.brenner; return [{ a: b ? ab(b.granatUhr, FUNKE.granate.abklingen) : 1 }, { a: !b ? 1 : b.ladungen > 0 ? 1 : b.ladeUhr / FUNKE.rolle.laden, n: b ? b.ladungen : 2 }, { a: b ? ab(b.druckUhr, FUNKE.druck.abklingen) : 1 }]; }
     if (H === 'granit') return [{ a: held.erschoepft ? 0.2 : 1, an: faeuste.block }, { a: ab(faeuste.ansturmUhr, FAUST.ansturm.abklingen), an: faeuste.ansturm > 0 }, { a: ab(faeuste.erdUhr, FAUST.erdstoss.abklingen) }];
     if (H === 'volta') return [{ a: blitzK.energie >= BLITZ.sprung.kosten ? ab(blitzK.sprungUhr, BLITZ.sprung.abklingen) : 0.2 }, { a: 1, an: !!(c.leitung && c.leitung.steht) }, { a: ab(blitzK.donnerUhr, BLITZ.donner.abklingen) }];
     if (H === 'haken') return [{ a: ab(haken.greifUhr, HAKEN.greif.abklingen), an: haken.zieht > 0 }, { a: ab(haken.zugUhr, HAKEN.zug.abklingen) }];

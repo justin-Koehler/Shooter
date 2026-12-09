@@ -1,8 +1,15 @@
 // Die Anzeige im Spiel: Lebensenergie, Trefferzeichen, Auftrag, Funk, Wellen, Endgegner, Karte.
 import { GRENZE, PARK, blockRect } from './plan.js';
-import { WAPPEN } from './menue.js';
 
 const $ = (id) => document.getElementById(id);
+
+// small ability symbols (bible: no information in colour only – every colour gets a shape)
+const SVG = (inhalt) => `<svg viewBox="0 0 24 24" aria-hidden="true">${inhalt}</svg>`;
+const SYMBOL = {
+  granate: SVG('<circle cx="11" cy="14.5" r="6.5" fill="currentColor"/><rect x="8.5" y="5" width="5" height="3.5" fill="currentColor"/><path d="M14 6.5l5.5-3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M11 11.5c-2 2-1 4.5 0 5 1-.6 2.2-2.6 0-5z" fill="#10131b"/>'),
+  rolle: SVG('<path d="M18.5 9A7.5 7.5 0 1 0 19 15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M21 4.5v6.5h-6.5z" fill="currentColor"/>'),
+  druck: SVG('<path d="M2.5 12h5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M10 12l11-7v14z" fill="currentColor"/><path d="M8.5 6.5l2 2M8.5 17.5l2-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
+};
 
 export class Anzeige {
   constructor() {
@@ -26,7 +33,8 @@ export class Anzeige {
     this.heldId = h.id;
     this.hud.className = (this.hud.className.replace(/\s*held-\w+/g, '') + ' held-' + h.id).trim();
     this.hud.style.setProperty('--heldfarbe', h.farbe);
-    $('leben-name').textContent = h.name.toUpperCase(); $('leben-bild').innerHTML = WAPPEN[h.id] || '<b>' + h.name[0] + '</b>'; $('waffe-name').textContent = h.waffe;
+    $('leben-name').textContent = h.name.toUpperCase();
+    $('ausdauer').style.display = h.id === 'funke' ? 'none' : '';   // bible v2: Funke has no stamina; $('waffe-name').textContent = h.waffe;
     // Fähigkeiten-Leiste: ein Feld je Fähigkeit; am Handy tragen die Knöpfe Name und Füllstand
     const C = $('chips'), KNOPF = { RMB: 't-schild', C: 't-weg', R: 't-laden', E: 't-laden' };
     C.textContent = '';
@@ -35,7 +43,9 @@ export class Anzeige {
     this.chipEl = h.chips.map((c) => {
       const d = document.createElement('div'); d.className = 'chip';
       const i = document.createElement('i'), b = document.createElement('b'), u = document.createElement('u');
-      i.textContent = c.taste === 'RMB' ? 'RM' : c.taste; b.textContent = c.name; d.append(i, b, u); C.append(d);
+      i.textContent = c.taste === 'RMB' ? 'RM' : c.taste; b.textContent = c.name;
+      if (SYMBOL[c.symbol]) { const y = document.createElement('span'); y.className = 'sym'; y.innerHTML = SYMBOL[c.symbol]; d.append(y); }
+      d.append(i, b, u); C.append(d);
       const knopf = $(KNOPF[c.taste]);
       if (knopf) { knopf.textContent = c.touch; knopf.classList.add('chipk', 'da'); }
       return { d, u, knopf, name: c.touch, alt: '' };

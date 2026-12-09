@@ -220,7 +220,7 @@ export class Gefecht {
   // Druckwelle eines Helden (Erdstoß, Donnerschlag): nach außen schwächer, wirft Roboter weg. Liefert die Getroffenen.
   // Kegel vor dem Helden (Flammenstoß, Druckstoß): o Ursprung, d Blickrichtung (normiert), halber Öffnungswinkel in rad.
   // Trifft jeden Roboter darin mit schaden (nach Abstand schwächer) und stößt ihn weg; liefert die Getroffenen.
-  kegel(o, d, reichweite, winkel, schaden, stoss = 0) {
+  kegelTreffer(o, d, reichweite, winkel, schaden, stoss = 0) {   // damage cone (Funke); kegel() above only finds robots
     const S = this.schlacht, aus = [], c = Math.cos(winkel);
     for (const g of S.gegner) {
       if (g.leben <= 0) continue;

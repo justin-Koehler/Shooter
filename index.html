@@ -170,6 +170,10 @@
   .chip { --fuell: 100%; position: relative; display: flex; align-items: center; gap: 5px; font: italic 900 12px/1 var(--schrift); letter-spacing: 0.08em; color: #fff; opacity: 0.62; }
   .chip i { font-style: normal; display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 4px; box-sizing: border-box; border: 2px solid currentColor; background: rgba(12, 14, 20, 0.7); font-size: 10px; letter-spacing: 0; }
   .chip b { padding: 6px 10px; background: linear-gradient(90deg, rgba(255, 255, 255, 0.26) var(--fuell), rgba(12, 14, 20, 0.78) var(--fuell)); text-shadow: 1px 1px 0 #000; text-transform: uppercase; white-space: nowrap; }
+  .chip .sym { display: inline-flex; width: 20px; height: 20px; }
+  .chip .sym svg { width: 100%; height: 100%; filter: drop-shadow(1px 1px 0 #000); }
+  #leben-bild { display: none !important; }   /* the hero badge bottom left is gone (player's ruling) */
+  #karte, #oben-links::before { display: none !important; }   /* no minimap (player's ruling) */
   .chip.bereit { opacity: 1; color: var(--heldfarbe, var(--gelb)); }
   .chip.bereit b { color: #fff; background: rgba(12, 14, 20, 0.78); box-shadow: 0 0 0 2px var(--heldfarbe, var(--gelb)); }
   .chip.aktiv { opacity: 1; color: var(--heldfarbe, var(--gelb)); }
@@ -618,7 +622,7 @@
   <div id="punkte"></div>
   <div id="funk" data-knopf="weiter"><span id="funk-wer"></span><span id="funk-text"></span></div>
   <div id="super"><div id="super-ring"><b id="super-zahl">0</b></div><small id="super-name"></small></div>
-  <div id="waffe"><div id="chips"></div><small id="waffe-name">PULSE BLASTER</small><div id="munition">24</div><div id="ladeleiste"><div id="ladebalken"></div></div></div>
+  <div id="waffe"><div id="chips"></div><small id="waffe-name">PULSE RIFLE</small><div id="munition">24</div><div id="ladeleiste"><div id="ladebalken"></div></div></div>
   <div class="daumen"><div id="stick"><div id="knauf"></div></div>
   <div class="knopf" id="t-feuer" data-knopf="feuer">FIRE</div><div class="knopf" id="t-sprung" data-knopf="sprung">JUMP</div><div class="knopf" id="t-laden" data-knopf="nachladen">RELOAD</div><div class="knopf" id="t-rennen" data-knopf="rennen">RUN</div><div class="knopf" id="t-weg" data-knopf="ausweichen">ROLL</div><div class="knopf" id="t-schild" data-knopf="schild">SHIELD</div><div class="knopf" id="t-super" data-knopf="super">SUPER</div></div>
   <div id="leiste"><span id="k-fps"></span><button id="k-zeit" data-knopf="zeit"></button><button id="k-stufe" data-knopf="qualitaet"></button><button id="k-pause" data-knopf="pause">II</button></div>

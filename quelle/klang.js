@@ -197,6 +197,7 @@ export class Klang {
   kette() { if (!this.ctx) return; for (let i = 0; i < 5; i++) setTimeout(() => this.ctx && this._stoss(0.03, 3800 + Math.random() * 2500, 0.16, 'bandpass', 7), i * 28); this._ton('sawtooth', 500, 1500, 0.14, 0.06); }
   hakenFest() { if (!this.ctx) return; this.kette(); setTimeout(() => { if (this.ctx) { this._ton('triangle', 1700, 900, 0.1, 0.16); this._stoss(0.06, 2600, 0.3, 'bandpass', 6); } }, 120); }
   // --- Frost
+  flammen(an) { this._dauer('flammTon', 420, 0.5, 0.55, an, 'lowpass'); this._dauer('flammZisch', 2600, 1.2, 0.08, an, 'bandpass'); }   // Funke's flamethrower roar
   froststrahl(an) { this._dauer('frostTon', 3400, 0.9, 0.16, an, 'highpass'); }
   gefriert() { if (!this.ctx) return; this._ton('triangle', 2400, 3600, 0.16, 0.1); this._stoss(0.18, 5200, 0.22, 'highpass'); }
   klirr(laut = 1) { if (!this.ctx) return; this._stoss(0.3, 6000, 0.4 * laut, 'highpass'); for (let i = 0; i < 4; i++) setTimeout(() => this.ctx && this._ton('triangle', 2200 + Math.random() * 2600, 1500, 0.09, 0.09 * laut), i * 35); }

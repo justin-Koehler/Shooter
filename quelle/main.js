@@ -8,6 +8,7 @@ import { baueLichtbild } from './lichtbild.js';
 import { nutzeNetz, naechstesZiel } from './pfad.js';
 import { Leitlicht } from './leitlicht.js';
 import { Brenner, FUNKE } from './funke.js';
+import { Feuerbild } from './feuerbild.js';
 import { Glut, Freileitung, LEITUNG } from './glutleitung.js';
 import { kampagneNachLichthafen } from './lichtkampagne.js';
 import { vorlagen } from './strasse.js';
@@ -166,7 +167,7 @@ async function start() {
   spiel.leit = leit; window.__spiel = spiel;
   const kraefteC = { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, bild2, schuss, raum, lauf, blaster, faeuste, blitzK, handy };
   const kraefte = baueKraefte(kraefteC);
-  const brenner = new Brenner(), funkeFeuer = [], glut = new Glut(), GLUT_WURF = 24;
+  const brenner = new Brenner(), granaten = [], feuerbild = new Feuerbild(scene), glut = new Glut(), GLUT_WURF = 24;
   const leitung = new Freileitung((W.lichter || []).filter((p) => p.y < 9).map((p) => ({ x: p.x, z: p.z })));
   Object.assign(spiel, { heldenbild, faeuste, blitzK, bild2, kraefte });
 
@@ -259,7 +260,7 @@ async function start() {
 
   const beginne = (art, opt = {}) => {
     klang.start();
-    gefecht.raeume(); held.neu(); brenner.neu(); funkeFeuer.length = 0; glut.neu(); leitung.neu(); vollesMagazin(); klang.musik(0); gefecht.bossPlan = null; stelleDinge(); zahlen.leeren(); schlacht.zahlen.length = 0;
+    gefecht.raeume(); held.neu(); brenner.neu(); granaten.length = 0; gefecht.schlacht.felder = []; klang.flammen(false); glut.neu(); leitung.neu(); vollesMagazin(); klang.musik(0); gefecht.bossPlan = null; stelleDinge(); zahlen.leeren(); schlacht.zahlen.length = 0;
     faeuste.neu(); blitzK.neu(); heldenbild.kettenblitz(null); kraefte.neu();
     spiel.schirme = 'an'; if (W.schirme) W.schirme('an');
     Object.assign(lauf, { art, pause: false, tot: 0, marke: null, siegUhr: 0, kampagne: null, wellen: null, platz: null, punkte: 0, roboter: 0 });
@@ -296,7 +297,7 @@ async function start() {
         if (m.wetter && !url.get('wetter')) welt.wetter(m.wetter);
       }
     }
-    menue.zu(); $('hud').style.display = 'block'; anzeige._karteBauen();
+    menue.zu(); $('hud').style.display = 'block';
     eingabe.einmal.clear(); eingabe.feuer = false; eingabe.aktiv = true; eingabe.sperren();
   };
 
@@ -509,54 +510,96 @@ async function start() {
   // Hauptschleife
   let zuletzt = performance.now(), fpsZeit = 0, fpsBilder = 0, langsam = 0, zeitlupe = 0;
   const LICHT = { tag: 1, abend: 0.62, nacht: 0.34 };
-  // --- Funke (Bibel): Hitze, Flammenstoß, Druckstoß, Gegenfeuer
+  // --- Funke (bible v2 + player's ruling): heat and white heat, fire grenade (RMB), pressure blast (E), flamethrower ultimate
   const FEUER = [1.0, 0.5, 0.12];
+  const W_ = FUNKE.werfer;
   const funkeKraefte = (dt, darf) => {
-    const k = spieler.k;
-    for (const e of brenner.schritt(dt)) {
-      if (e.typ === 'voll') { anzeige.hinweis('Full heat – vent it: right click or E', 2.6); klang.warnung(0); }
-      else if (e.typ === 'aus') { anzeige.hinweis('Burner cooled off – no fire for a moment', 2.4); klang.leer(); }
+    const k = spieler.k, S = gefecht.schlacht;
+    for (const e of brenner.schritt(dt, S.imFeuer(k.x, k.z))) {
+      if (e.typ === 'weiss') { anzeige.hinweis('WHITE HEAT – your shots pierce everything', 2.4); klang.superBereit(); }
+      else if (e.typ === 'weissEnde') anzeige.hinweis('White heat over', 1.2);
     }
     const zweit = eingabe.war('rechts'), kraft = eingabe.war('kraft') || (eingabe.touch && eingabe.war('nachladen'));
     if (!darf) { if (zweit) eingabe.halte('rechts'); if (kraft) eingabe.halte('kraft'); }   // vorgemerkte Eingabe
-    if (darf && zweit) {
-      const f = brenner.flammenstoss();
-      if (!f) klang.leer();
+    // RMB: fire grenade, lobbed in a short arc
+    if (darf && zweit && !brenner.flammenwerfer) {
+      const g = brenner.granate();
+      if (!g) klang.leer();
       else {
-        kamera.getWorldDirection(_d);
-        const t = gefecht.kegel(kamera.position, _d, f.reichweite, f.kegel, f.schaden, 2);
-        for (const g of t) gefecht.schlacht.zuende(g, f.brand);
-        for (let i = 1; i <= 6; i++) schuss.funkenWurf(_o.copy(kamera.position).addScaledVector(_d, i * 1.1), _d, 6, FEUER, 6 + i);
-        klang.explosion(4, 0.5); spieler.beben = Math.min(1.2, spieler.beben + 0.25);
+        kamera.getWorldDirection(_d); const p = kamera.position;
+        granaten.push({ p: { x: p.x + _d.x * 0.8, y: p.y + _d.y * 0.8 - 0.25, z: p.z + _d.z * 0.8 }, v: { x: _d.x * g.wurf, y: _d.y * g.wurf + 4, z: _d.z * g.wurf }, g, t: 0 });
+        klang.ausweichen();
       }
     }
+    for (let i = granaten.length - 1; i >= 0; i--) {
+      const q = granaten[i]; q.t += dt; q.v.y -= 22 * dt;
+      const l = Math.hypot(q.v.x, q.v.y, q.v.z) * dt || 1e-6;
+      const wand = raum.strahl(q.p.x, q.p.y, q.p.z, q.v.x * dt / l, q.v.y * dt / l, q.v.z * dt / l, l);
+      const s = wand ? wand.t / l : 1;
+      q.p.x += q.v.x * dt * s; q.p.y += q.v.y * dt * s; q.p.z += q.v.z * dt * s;
+      const robot = S.gegner.some((g) => g.leben > 0 && Math.hypot(g.k.x - q.p.x, g.k.z - q.p.z) < g.a.r + 0.35 && q.p.y > g.k.y - 0.2 && q.p.y < g.k.y + g.a.h);
+      if (!wand && !robot && q.p.y > 0.12 && q.t < 3) { if (Math.random() < 0.6) schuss.funkenWurf(_o.set(q.p.x, q.p.y, q.p.z), { x: 0, y: 0.3, z: 0 }, 1, FEUER, 2); continue; }
+      // burst: the ground below burns for 5 s
+      granaten.splice(i, 1);
+      const x = q.p.x, z = q.p.z;
+      S.feuerfeld(x, z, q.g.radius, q.g.dauer);
+      for (const g of gefecht.wucht(x, Math.max(0.4, q.p.y), z, q.g.radius, q.g.schaden, 3, 1)) S.zuende(g, 3);
+      schuss.funkenWurf(_o.set(x, Math.max(0.3, q.p.y), z), { x: 0, y: 1, z: 0 }, 34, FEUER, 9);
+      klang.explosion(Math.hypot(x - k.x, z - k.z) / 30, 0.6); spieler.beben = Math.min(1.2, spieler.beben + 0.3);
+    }
+    // E: pressure blast – pushes robots back, carries Funke, drives burning ground forward as a wave
     if (darf && kraft) {
       const p = brenner.druckstoss();
       if (!p) klang.leer();
       else {
         kamera.getWorldDirection(_d);
-        const t = gefecht.kegel(kamera.position, _d, p.reichweite, p.kegel, p.schaden, p.stoss);
-        for (const g of t) gefecht.schlacht.betaeube(g, p.betaeube);
-        // der Stoß schiebt auch Funke: nach unten gezielt hoch aufs Vordach, nach hinten gezielt nach vorn
+        const t = gefecht.kegelTreffer(kamera.position, _d, p.reichweite, p.kegel, p.schaden, p.stoss);
+        for (const g of t) S.betaeube(g, p.betaeube);
+        const lh = Math.hypot(_d.x, _d.z) || 1, fx = _d.x / lh, fz = _d.z / lh;
+        let welle = false;
+        for (const f of S.felder || []) {
+          const dx = f.x - k.x, dz = f.z - k.z, d = Math.hypot(dx, dz);
+          if (d < p.reichweite + f.r && (d < f.r + 1 || (dx * fx + dz * fz) / (d || 1) > 0.5)) {
+            S.schiebeFeuer(f, fx, fz, p.welle); welle = true;
+            for (const g of S.gegner) if (Math.hypot(g.k.x - f.x, g.k.z - f.z) < f.r + 1) S.zuende(g, 4);
+            for (let j = 0; j < 6; j++) schuss.funkenWurf(_o.set(f.x - fx * j * p.welle / 6, 0.4, f.z - fz * j * p.welle / 6), { x: fx, y: 0.4, z: fz }, 4, FEUER, 10);
+          }
+        }
+        if (welle) anzeige.hinweis('Fire wave!', 0.8);
+        // the blast carries Funke too: aimed down onto a roof, aimed back forwards
         k.vy = Math.max(k.vy, -_d.y * p.selbst + (k.boden ? 2.5 : 0)); k.boden = false;
         spieler.vx -= _d.x * p.selbst * 0.8; spieler.vz -= _d.z * p.selbst * 0.8;
         for (let i = 1; i <= 5; i++) schuss.funkenWurf(_o.copy(kamera.position).addScaledVector(_d, i * 1.4), _d, 8, FEUER, 12);
         klang.ansturm(); spieler.beben = Math.min(1.6, spieler.beben + 0.6); if (t.length) haltBild = 0.05;
       }
     }
-    // Feuer am Boden (Gegenfeuer, Feuerspur): Funken entlang der Wand
-    for (let i = funkeFeuer.length - 1; i >= 0; i--) {
-      const w = funkeFeuer[i]; w.t -= dt; if (w.t <= 0) { funkeFeuer.splice(i, 1); continue; }
-      const n = Math.max(2, Math.round(w.b / 2));
-      for (let j = 0; j < n; j++) { const s = (j / (n - 1) - 0.5) * w.b; if (Math.random() < 0.5) schuss.funkenWurf(_o.set(w.x - w.nz * s, 0.3, w.z + w.nx * s), { x: 0, y: 1, z: 0 }, 2, FEUER, 4); }
+    // Ultimate: flamethrower – a wide cone of fire while LMB is held (it fires by itself if nothing is held)
+    const werfer = brenner.flammenwerfer && darf && eingabe.feuer;
+    klang.flammen(werfer);
+    if (werfer) {
+      kamera.getWorldDirection(_d);
+      const t = gefecht.kegelTreffer(kamera.position, _d, W_.reichweite, W_.kegel, W_.dps * dt, 0.6);
+      for (const g of t) S.zuende(g, W_.brand);
+      // the flame starts at the muzzle; in the world it starts a little below the eye
+      _m.copy(kamera.position).addScaledVector(_d, 1.1); _r.set(1, 0, 0).applyQuaternion(kamera.quaternion); _u.set(0, 1, 0).applyQuaternion(kamera.quaternion); _m.addScaledVector(_r, 0.32).addScaledVector(_u, -0.3);
+      feuerbild.flamme(_m, _d, dt, W_.reichweite);
+      if (Math.random() < 0.5) schuss.funkenWurf(_m, _d, 2, FEUER, 18);
+      // the ground where the flame lands burns on
+      werferUhr -= dt;
+      if (werferUhr <= 0) {
+        werferUhr = 0.3;
+        const z = raum.strahl(kamera.position.x, kamera.position.y, kamera.position.z, _d.x, _d.y, _d.z, W_.reichweite);
+        let w = z ? z.t : W_.reichweite;
+        if (_d.y < -0.05) w = Math.min(w, kamera.position.y / -_d.y);
+        const fx = kamera.position.x + _d.x * w, fz = kamera.position.z + _d.z * w;
+        if (!(S.felder || []).some((f) => Math.hypot(f.x - fx, f.z - fz) < f.r * 0.6)) S.feuerfeld(fx, fz, W_.feld, 4);
+      }
+      spieler.beben = Math.max(spieler.beben, 0.18);
     }
+    feuerbild.schritt(dt, S.felder || [], granaten);
   };
-  spiel.gegenfeuer = () => {   // Überkraft: Feuerwand 6 m vor Funke quer über die Straße
-    const g = spieler.gier, fx = -Math.sin(g), fz = -Math.cos(g), x = spieler.k.x + fx * 6, z = spieler.k.z + fz * 6, b = FUNKE.gegenfeuer.breite, t = FUNKE.gegenfeuer.dauer;
-    gefecht.schlacht.feuerwand(x, z, fx, fz, b, t); funkeFeuer.push({ x, z, nx: fx, nz: fz, b, t });
-    brenner.hitze = 0; brenner.vollUhr = 0;
-  };
-  spiel.brenner = brenner; kraefteC.brenner = brenner; kraefteC.gegenfeuer = spiel.gegenfeuer; kraefteC.leitung = leitung;
+  let werferUhr = 0;
+  spiel.brenner = brenner; kraefteC.brenner = brenner; kraefteC.leitung = leitung;
 
   let haltBild = 0, roboTon = 0, roboSchlag = 0;
   const runde = (jetzt) => {
@@ -605,14 +648,19 @@ async function start() {
       if (spiel.heldId === 'funke') {
         const rolle = eingabe.war('ausweichen');
         if (rolle && !(!spieler.flug && !spieler.gesperrt && spieler.k.boden && spieler.dash <= 0)) eingabe.halte('ausweichen');   // zu früh gedrückt: kurz merken
-        if (rolle && !spieler.flug && !spieler.gesperrt && spieler.k.boden && spieler.dash <= 0 && (lauf.art === 'frei' || held.ausweichen())) {
-          spieler.ausweichen(); klang.ausweichen(); held.schutz = Math.max(held.schutz, 0.25);   // Bibel: unverwundbar während der Rolle
-          if (brenner.hitze >= FUNKE.voll) { const g = spieler.gier; gefecht.schlacht.feuerwand(spieler.k.x, spieler.k.z, Math.cos(g), -Math.sin(g), 4, 4); funkeFeuer.push({ x: spieler.k.x, z: spieler.k.z, nx: Math.cos(g), nz: -Math.sin(g), b: 4, t: 4 }); }   // Feuerspur
+        if (rolle && !spieler.flug && !spieler.gesperrt && spieler.k.boden && spieler.dash <= 0) {
+          if (spieler.tempo > 7.5 && spieler.e.vor > 0.3) {
+            // bible: from a sprint he slides under the shots and can keep firing
+            spieler.ausweichen(FUNKE.rutschen.tempo, FUNKE.rutschen.dauer, true, true); spieler.rutschen = true; spieler.dashSeit = 0;
+            klang.ausweichen(); held.schutz = Math.max(held.schutz, 0.35);
+          } else if (lauf.art === 'frei' || brenner.rolle()) {
+            spieler.ausweichen(); spieler.rutschen = false; klang.ausweichen(); held.schutz = Math.max(held.schutz, 0.25);   // bible: invulnerable during the roll
+          } else klang.leer();
         }
       }
-      spieler.darfRennen = lauf.art === 'frei' || !held.erschoepft;
+      spieler.darfRennen = lauf.art === 'frei' || spiel.heldId === 'funke' || !held.erschoepft;   // bible v2: Funke has no stamina
       spieler.schritt(dt, gefecht.extraSpieler);
-      if (lauf.art !== 'frei' && spieler.tempo > 6.5 && spieler.k.boden && spieler.dash <= 0) held.rennt(dt);
+      if (lauf.art !== 'frei' && spiel.heldId !== 'funke' && spieler.tempo > 6.5 && spieler.k.boden && spieler.dash <= 0) held.rennt(dt);
       if (gefecht.arena) gefecht.arena.halte(spieler.k);
     }
 
@@ -620,14 +668,15 @@ async function start() {
     const darf = !imMenue && eingabe.aktiv && !spieler.gesperrt && !spieler.flug;
     const H = spiel.heldId, istFunke = H === 'funke';
     const lud = blaster.laedt;
-    const n = istFunke ? blaster.schritt(dt, darf && eingabe.feuer, darf && eingabe.war('nachladen')) : 0;
+    const n = istFunke ? blaster.schritt(dt, darf && eingabe.feuer && !brenner.flammenwerfer, darf && eingabe.war('nachladen')) : 0;
     if (blaster.laedt && !lud) klang.nachladen();
     for (let k = 0; k < n; k++) {
       kamera.getWorldDirection(_d);
       _r.set(1, 0, 0).applyQuaternion(kamera.quaternion); _u.set(0, 1, 0).applyQuaternion(kamera.quaternion);
       const w = Math.random() * 6.283, a = Math.sqrt(Math.random()) * blaster.streuung;
       _d.addScaledVector(_r, Math.cos(w) * a).addScaledVector(_u, Math.sin(w) * a).normalize();
-      const z = gefecht.feuer(_o.copy(kamera.position), _d, kraefte.funkeSchaden() * schussFaktor(blaster.magazin + n - k));   // Bibel: der letzte Schuss trifft härter
+      const fall = kraefte.funkeSchaden(), sf = schussFaktor(blaster.magazin + n - k);   // Bibel: der letzte Schuss trifft härter
+      const z = gefecht.feuer(_o.copy(kamera.position), _d, (w, t) => fall(w, t) * sf);
       schuss.feuer(schuss.muendungsOrt(kamera, _m), z.punkt, z.normale, z.kasten);
       if (z.robot) {
         const voll = z.robot.kopf || z.robot.kern;
@@ -635,6 +684,17 @@ async function start() {
         brenner.treffer(voll);
         if (voll) kraefte.superK.ladung = Math.min(100, kraefte.superK.ladung + FUNKE.superJeVolltreffer);   // Bibel: Gegenfeuer lädt durch Volltreffer
         if (brenner.glut && !z.tot) gefecht.schlacht.zuende(z.robot.g, 2);                                       // Glutbolzen
+        // white heat: the shot pierces – it goes on through up to two more robots
+        if (brenner.durchschlag) {
+          _o.copy(z.punkt).addScaledVector(_d, z.robot.g.a.r * 2 + 0.3);
+          for (let j = 0; j < 2; j++) {
+            const z2 = gefecht.feuer(_o, _d, (w, t) => fall(w, t) * sf, { ohneHilfe: true });
+            if (!z2.robot) break;
+            anzeige.treffer(z2.robot.kopf || z2.robot.kern, z2.tot);
+            gefecht.schlacht.zuende(z2.robot.g, 2);
+            _o.copy(z2.punkt).addScaledVector(_d, z2.robot.g.a.r * 2 + 0.3);
+          }
+        }
       }
       else if (z.schiff) { anzeige.treffer(false, z.tot); klang.marker(z.tot); }
       else if (z.ding) { anzeige.treffer(false, false); klang.marker(false); }
@@ -744,7 +804,7 @@ async function start() {
       anzeige.gegnerBalken(schlacht.gegner, kamera, _bv);
       if (istFunke && bildNr % 4 === 0) {
         let n = 0; for (const g of schlacht.gegner) if (g.leben > 0 && Math.hypot(g.k.x - k.x, g.k.z - k.z) < 45) n++;
-        anzeige.funke(true, brenner.hitze / FUNKE.voll, brenner.kalt ? 'kalt' : brenner.hitze >= FUNKE.voll ? 'voll' : brenner.glut ? 'glut' : '', n, 0);
+        anzeige.funke(true, brenner.hitze / FUNKE.voll, brenner.weiss ? 'weiss' : brenner.glut ? 'glut' : '', n, 0);
       } else if (H === 'granit' && bildNr % 4 === 0) anzeige.funke(true, glut.wert / 100, glut.weiss ? 'weiss' : 'granit', null, null);
       else if (H !== 'funke' && H !== 'granit') anzeige.funke(false);
       // Geräusch je Robotertyp: der nächste jeder Art meldet sich im Takt (Läufer im Gleichschritt alle 0,5 s)
@@ -754,7 +814,6 @@ async function start() {
         for (const g of schlacht.gegner) { if (g.zustand === 'tot' || g.zustand === 'landet') continue; const d = Math.hypot(g.k.x - k.x, g.k.z - k.z); if (!naechst[g.art] || d < naechst[g.art]) naechst[g.art] = d; }
         for (const [art, d] of Object.entries(naechst)) if (art === 'laeufer' || art === 'krabbler' || roboSchlag % 2 === 0) klang.roboter(art, d);
       }
-      if (bildNr % 3 === 0 && lauf.art !== 'frei') anzeige.karte({ x: k.x, z: k.z, gier: spieler.gier, gegner: schlacht.gegner, dinge: gefecht.dinge.liste, marke: lauf.marke });
       anzeige.schritt(dt);
     }
 

@@ -119,7 +119,11 @@ export class Schlacht {
   // Funkes Feuer: brennende Roboter verlieren Rüstung und Leben
   zuende(g, t) { if (g.leben > 0) g.brand = Math.max(g.brand || 0, t); }
   // Gegenfeuer: Wand durch (x, z) mit Normale (nx, nz), Breite b, Dauer t
-  feuerwand(x, z, nx, nz, b, t) { (this.waende || (this.waende = [])).push({ x, z, nx, nz, halb: b / 2, t }); }
+  // burning ground (Funke's grenade, flamethrower): round patches; robots inside catch fire
+  feuerfeld(x, z, r, t) { const f = { x, z, r, t }; (this.felder || (this.felder = [])).push(f); return f; }
+  imFeuer(x, z) { return !!this.felder && this.felder.some((f) => Math.hypot(x - f.x, z - f.z) < f.r); }
+  // pressure blast: drive a patch forward along (nx, nz) by 'weit' metres
+  schiebeFeuer(f, nx, nz, weit) { f.x += nx * weit; f.z += nz * weit; f.t = Math.max(f.t, 2); }
 
   // Schild lädt nach POOL.schildRuhe Sekunden ohne Treffer wieder auf; Brand und offener Kern klingen ab
   erhole(g, dt) {
@@ -254,7 +258,7 @@ export class Schlacht {
     const e = this.e = [], r = this.r, raum = this.raum;
     const schein = opt && (opt.koeder || opt.blind) || null;
     this._baueGitter();
-    if (this.waende) this.waende = this.waende.filter((w) => (w.t -= dt) > 0);
+    if (this.felder) this.felder = this.felder.filter((f) => (f.t -= dt) > 0);
     // --- Roboter
     for (let i = this.gegner.length - 1; i >= 0; i--) {
       const g = this.gegner[i], a = g.a, k = g.k;
@@ -263,10 +267,7 @@ export class Schlacht {
         if (g.offen > 0) for (const n of this.gegner) if (n !== g && Math.hypot(n.k.x - k.x, n.k.z - k.z) < 5) { this.zuende(n, 3); n.offen = Math.max(n.offen || 0, 2); }   // fällt ein Überhitzter, zündet er die Nachbarn an
         continue;
       }
-      if (this.waende && this.waende.length) for (const w of this.waende) {
-        const dx = k.x - w.x, dz = k.z - w.z;
-        if (Math.abs(dx * w.nx + dz * w.nz) < 1.2 && Math.abs(-dx * w.nz + dz * w.nx) < w.halb) { this.zuende(g, 3); g.offen = FUNKE.gegenfeuer.offen; }
-      }
+      if (this.felder && this.felder.length && this.imFeuer(k.x, k.z)) this.zuende(g, 3);
       g.getroffen = Math.max(0, g.getroffen - dt);
       this.erhole(g, dt);
       if (g.gesteuert) continue;   // ein Regler (z. B. Bosskampf) bewegt ihn gerade selbst

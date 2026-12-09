@@ -8,12 +8,12 @@ export const HELDEN = {
   funke: {
     id: 'funke', name: 'Funke', titel: 'The Voice of the City', farbe: '#3fd0ff', rolle: 'Ranged',
     leben: 100, ruestung: 1, lauf: 5.0, renn: 8.6,
-    waffe: 'PULSE BLASTER', kraft: 'PRESSURE BLAST',
-    text: 'Fast, precise, always moving. Every hit heats his burner – past half heat his bolts set robots on fire.',
+    waffe: 'PULSE RIFLE', kraft: 'PRESSURE BLAST',
+    text: 'Fast, precise, always moving. Every hit heats his burner – past half heat his bolts set robots on fire, at full heat he burns white.',
     werte: { leben: 2, tempo: 3, reichweite: 5, wucht: 2 },
-    tasten: ['Left click: pulse blaster (ember bolts above half heat)', 'Right click: flame burst (burning robots lose armour)', 'C: dodge roll', 'E: pressure blast (pushes you too)', 'R: reload', 'Q: Counterfire'],
-    chips: [{ taste: 'RMB', name: 'Flame Burst', touch: 'FLAME', uhr: 'flamme' }, { taste: 'C', name: 'Roll', touch: 'ROLL', uhr: 'rolle' }, { taste: 'E', name: 'Pressure Blast', touch: 'BLAST', uhr: 'druck' }],
-    super: { name: 'Counterfire', dauer: 10, ansage: 'Counterfire.', text: 'A wall of fire across the street. Robots that walk through overheat – their core lies open.' },
+    tasten: ['Left click: pulse rifle (ember bolts above half heat, piercing in white heat)', 'Right click: fire grenade (the ground burns 5 s)', 'C: roll (2 charges) – slide while sprinting', 'E: pressure blast (pushes robots, fire and you)', 'R: reload', 'Q: Flamethrower'],
+    chips: [{ taste: 'RMB', name: 'Fire Grenade', touch: 'GRENADE', uhr: 'granate', symbol: 'granate' }, { taste: 'C', name: 'Roll', touch: 'ROLL', uhr: 'rolle', symbol: 'rolle' }, { taste: 'E', name: 'Pressure Blast', touch: 'BLAST', uhr: 'druck', symbol: 'druck' }],
+    super: { name: 'Flamethrower', dauer: 8, ansage: 'Stand back.', text: 'Eight seconds of a huge flamethrower. Everything in front of him burns, and so does the ground.' },
   },
   granit: {
     id: 'granit', name: 'Granit', titel: 'The Bulwark', farbe: '#ff8a2a', rolle: 'Brawler',

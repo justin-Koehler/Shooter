@@ -84,7 +84,7 @@ export class Spieler {
       if (this.zug) this.zugSteht = Math.hypot(k.x - x0, k.y - y0, k.z - z0) / Math.max(dt, 1e-4) < this.zug.tempo * 0.25 ? this.zugSteht + dt : 0;
       if (this.tempo < Math.hypot(this.vx, this.vz) * 0.5) { this.vx *= 0.6; this.vz *= 0.6; }   // an der Wand: Schwung abbauen
       // Auge folgt weich (Bordsteinkanten nicht ruckeln lassen), Schritte wippen leicht
-      const zielY = k.y + this.auge - (this.dash > 0 ? 0.32 : 0);
+      const zielY = k.y + this.auge - (this.dash > 0 ? (this.rutschen ? 0.75 : 0.32) : 0);   // rutschen: Funke's slide stays low
       this.augeY += (zielY - this.augeY) * Math.min(1, 16 * dt);
       if (k.boden && this.tempo > 0.5) { this.schritt_ += this.tempo * dt * 1.9; this.wippe = Math.sin(this.schritt_ * 2) * 0.028 * Math.min(1, this.tempo / 5); } else this.wippe *= 0.85;
     }
