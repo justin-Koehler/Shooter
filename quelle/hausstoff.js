@@ -1,0 +1,88 @@
+// Materials for the modelled story buildings (Blender, werkzeuge/blender/wache9.py …): the painted look.
+// Every surface gets a soft gradient (darker and cooler at the foot, lighter and warmer at the top) and big soft
+// colour patches; brick walls show their bond only in clusters, with large bricks – the rest of the wall stays calm.
+// At night the house's own lamps warm the wall around them, windows of the art "licht" glow (not in a power cut).
+import * as THREE from 'three';
+import { G as GM } from './material.js';
+
+const KOPF = `
+  varying vec3 vOP; varying vec3 vON;
+  uniform float uFenster; uniform float uHoehe;
+  float hz( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * .1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
+  float rz( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( hz( i ), hz( i + vec2( 1, 0 ) ), f.x ), mix( hz( i + vec2( 0, 1 ) ), hz( i + vec2( 1, 1 ) ), f.x ), f.y ); }`;
+
+const ZIEGEL = `
+  float reihe = floor( v / 0.15 ); vec2 st = vec2( u / 0.45 + mod( reihe, 2.0 ) * 0.5, v / 0.15 ); vec2 id = floor( st ), f = fract( st );
+  float haufen = smoothstep( 0.52, 0.72, rz( vec2( u, v ) * 0.28 + 11.0 ) );
+  float einzel = step( 0.9, hz( id + 3.1 ) );
+  float zeig = clamp( haufen + einzel * 0.8, 0.0, 1.0 ) * clamp( 1.0 - fwidth( st.y ) * 1.2, 0.0, 1.0 );
+  float kante = smoothstep( 0.0, 0.05, f.x ) * smoothstep( 1.0, 0.95, f.x ) * smoothstep( 0.0, 0.14, f.y ) * smoothstep( 1.0, 0.86, f.y );
+  vec3 stein = c * ( 0.86 + 0.3 * hz( id ) ) * mix( 1.0, 1.12, f.y );
+  c = mix( c, mix( c * 0.72, stein, kante ), zeig );`;
+
+// art: 'ziegel' | 'glatt' | 'licht'; lampen: lamp positions in the model's own space (at most 8)
+export function gemalt(m, art, { hoehe = 13, lampen = [] } = {}) {
+  const n = Math.min(lampen.length, 8);
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uFenster = GM.uFenster; sh.uniforms.uHoehe = { value: hoehe };
+    if (n) sh.uniforms.uLampen = { value: lampen.slice(0, n).map((p) => new THREE.Vector3(...p)) };
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvOP = position; vON = normal;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\n' + KOPF + (n ? `\nuniform vec3 uLampen[ ${n} ];` : ''))
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        vec3 eigen = diffuseColor.rgb;
+        { float u = abs( vON.x ) > abs( vON.z ) ? vOP.z : vOP.x; if ( abs( vON.y ) > 0.5 ) u = vOP.x;
+          float v = abs( vON.y ) > 0.5 ? vOP.z : vOP.y;
+          vec3 c = ${art === 'licht' ? 'vec3( 0.2, 0.36, 0.48 )' : 'diffuseColor.rgb'};
+          c *= mix( vec3( 0.72, 0.74, 0.86 ), vec3( 1.08, 1.04, 0.98 ), smoothstep( 0.0, uHoehe, vOP.y ) );
+          c *= 0.93 + 0.14 * rz( vec2( u, v ) * 0.35 + 3.0 );
+          ${art === 'ziegel' ? ZIEGEL : ''}
+          diffuseColor.rgb = c; }`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        ${art === 'licht' ? 'totalEmissiveRadiance += eigen * uFenster * 0.7;' : ''}
+        ${n ? `if ( uFenster > 0.0 ) { float schein = 0.0; vec3 nn = normalize( vON );
+          for ( int i = 0; i < ${n}; i ++ ) { vec3 dl = uLampen[ i ] - vOP; float d2 = dot( dl, dl ); schein += max( dot( nn, dl ) * inversesqrt( d2 + 1e-4 ), 0.0 ) / ( 1.0 + d2 * 0.16 ); }
+          totalEmissiveRadiance += diffuseColor.rgb * vec3( 1.0, 0.76, 0.48 ) * min( schein, 1.8 ) * min( uFenster, 1.3 ) * 0.95; }` : ''}`);
+  };
+  m.customProgramCacheKey = () => `gemalt_${art}_${n}`;
+  return m;
+}
+
+// art of a model part ("<art>_<hex>" in Blender) → material; M.leucht glows by the time of day
+export function hausStoffe(M, opt = {}) {
+  const S = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, ...o });
+  const stoffe = {
+    ziegel: gemalt(S({ roughness: 0.93 }), 'ziegel', opt),
+    stein: gemalt(S({ roughness: 0.8 }), 'glatt', opt),
+    lack: gemalt(S({ roughness: 0.4, metalness: 0.05 }), 'glatt', opt),
+    matt: gemalt(S({ roughness: 0.8 }), 'glatt', opt),
+    dach: gemalt(S({ roughness: 1 }), 'glatt', opt),
+    metall: gemalt(S({ roughness: 0.5, metalness: 0.45 }), 'glatt', opt),
+    gold: gemalt(S({ roughness: 0.45, metalness: 0.35 }), 'glatt', opt),
+    glas: gemalt(S({ roughness: 0.12, metalness: 0.55 }), 'glatt', opt),
+    licht: gemalt(S({ roughness: 0.12, metalness: 0.55 }), 'licht', opt),
+    leucht: M.leucht,
+  };
+  return (art) => stoffe[art] || stoffe.matt;
+}
+
+// Story buildings that exist as models. vorn: depth of the forecourt in front of the street side (+z of the lot),
+// kept free of street furniture; lampen: the house's lamps in model space (x, y up, z towards the street).
+export const BAUTEN = {
+  wache9: { hoehe: 13, lampen: [[-1.35, 3.85, 6.2], [3.35, 3.85, 6.2], [8.25, 3.85, 6.2], [-8.69, 2.3, 5.9], [9.56, 3.2, -3.3], [1.4, 3.3, -6.06], [5.6, 4.6, -6.2]] },
+};
+
+// places a loaded model (flach(): [{ art, geo }]) on its lot t (lichtgrau.js: cx, cz, dreh; the street side is +z of the lot)
+export function stelleBau(key, teile, t, M, { schatten = false } = {}) {
+  const stoff = hausStoffe(M, BAUTEN[key]);
+  const g = new THREE.Group(); g.name = 'bau_' + key;
+  for (const { art, geo } of teile) {
+    const me = new THREE.Mesh(geo, stoff(art)); me.name = key + '_' + art;
+    me.castShadow = schatten && art !== 'leucht'; me.receiveShadow = art !== 'leucht';
+    g.add(me);
+  }
+  g.position.set(t.cx, 0, t.cz); g.rotation.y = -(t.dreh || 0);
+  return g;
+}

@@ -7,6 +7,7 @@ import { LICHTHAFEN as L } from './lichthafen.js';
 import { G as GM } from './material.js';
 import { Strassenleben, gehwege } from './strassenbild.js';
 import { Tauben } from './tauben.js';
+import { stelleBau } from './hausstoff.js';
 
 // Lit windows on the greybox facades: a window grid in world space (3 m × 3.4 m), each window on or off by a hash,
 // brightness and share follow the time of day (uFenster, uAnteil: festival night bright, power cut dark).
@@ -117,7 +118,7 @@ function lcg(saat) { let s = saat >>> 0; return () => { s = (s * 1664525 + 10139
 
 const col = (hex, f = 1) => { const c = new THREE.Color(hex); c.r *= f; c.g *= f; c.b *= f; return c; };
 
-export function baueLichtbild(scene, M, { schatten = false } = {}) {
+export function baueLichtbild(scene, M, { schatten = false, bauten = {} } = {}) {
   const G = baueGraubox();
   const r = lcg(7);
   const welt = new THREE.Group();
@@ -150,6 +151,7 @@ export function baueLichtbild(scene, M, { schatten = false } = {}) {
     if (t.cx === undefined) continue;
     let c;
     if (t.art === 'haus') {
+      if (t.ort && bauten[t.ort]) { welt.add(stelleBau(t.ort, bauten[t.ort], t, M, { schatten })); continue; }   // modelled story building instead of the grey block
       if (t.farbe) c = col(t.farbe);
       else { c = col(FARBE.grau).lerp(col(vfarbe[t.viertel] || FARBE.grau), 0.3); c.multiplyScalar(0.85 + r() * 0.25); }
       fassaden.kasten(t, c, c.clone().multiplyScalar(0.7));

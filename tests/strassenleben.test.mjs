@@ -39,3 +39,12 @@ test('Kollision nur für große Dinge, gültige Kästen', () => {
     assert.ok(k.x0 <= k.cx && k.cx <= k.x1);
   }
 });
+
+test('Vorplatz der modellierten Wache 9 bleibt frei, keine Markise an ihr', async () => {
+  const { MODELLIERT } = await import('../quelle/strassenplan.js');
+  const h = G.teile.find((t) => t.ort === 'wache9'), m = MODELLIERT.wache9, c = Math.cos(h.dreh), s = Math.sin(h.dreh);
+  const drin = (p) => { const rx = p.x - h.cx, rz = p.z - h.cz, lx = rx * c + rz * s, lz = -rx * s + rz * c; return Math.abs(lx) < h.w / 2 + m.rand && lz > -h.d / 2 - m.rand && lz < h.d / 2 + m.vorn; };
+  assert.equal(P.dinge.filter((d) => d.art !== 'laterne' && drin(d)).length, 0);
+  assert.equal(P.koll.filter((k) => drin({ x: k.cx, z: k.cz })).length, 0);
+  assert.equal(P.fassade.filter((f) => Math.hypot(f.x - h.cx, f.z - h.cz) < 6).length, 0);
+});

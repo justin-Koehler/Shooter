@@ -17,6 +17,10 @@ export const BLOCK = {
   kisten: [0.6, 0.6, 1.2], bushalt: [1.9, 0.75, 2.6], pflanze: [0.7, 0.7, 0.8], kiosk: [1.4, 1.1, 2.6],
 };
 
+// story buildings that are modelled in full (hausstoff.js): no generic awnings on them, and the forecourt on the
+// street side (+z of the lot) stays free of street furniture. vorn = depth of that forecourt.
+export const MODELLIERT = { wache9: { vorn: 11, rand: 1.6 } };
+
 export function planeStrassenleben(G, saat = 909) {
   const r = lcg(saat), wahl = (L) => L[Math.floor(r() * L.length) % L.length];
   const strassen = G.teile.filter((t) => t.art === 'strasse');
@@ -147,6 +151,7 @@ export function planeStrassenleben(G, saat = 909) {
   const fassade = [];
   for (const h of haeuser) {
     if (h.art !== 'haus' || !imPolygon({ x: h.cx, z: h.cz }, kern)) continue;
+    if (MODELLIERT[h.ort]) continue;
     const c = Math.cos(h.dreh || 0), s = Math.sin(h.dreh || 0);
     const seiten = [[1, 0, h.w, h.d], [-1, 0, h.w, h.d], [0, 1, h.d, h.w], [0, -1, h.d, h.w]];
     for (const [ax, az, , ] of seiten) {
@@ -199,7 +204,11 @@ export function planeStrassenleben(G, saat = 909) {
   if (platz) for (let k = 0; k < 4; k++) { const a = r() * 6.28, R = 6 + r() * (platz.r - 12); tauben.push({ x: platz.x + Math.cos(a) * R, z: platz.z + Math.sin(a) * R, n: 6 + Math.floor(r() * 7) }); }
   for (const d of dinge) if ((d.art === 'bank' || d.art === 'cafe' || d.art === 'kiosk' || d.art === 'papierkorb') && r() < 0.28) tauben.push({ x: d.x + (r() - 0.5) * 3, z: d.z + (r() - 0.5) * 3, n: 2 + Math.floor(r() * 5) });
 
-  return { dinge, fassade, markierung, tauben, koll };
+  // keep the forecourts of the modelled buildings clear (lamps stay: they stand at the kerb)
+  const zonen = haeuser.filter((h) => MODELLIERT[h.ort]).map((h) => ({ h, m: MODELLIERT[h.ort], c: Math.cos(h.dreh || 0), s: Math.sin(h.dreh || 0) }));
+  const gesperrt = (p) => zonen.some(({ h, m, c, s }) => { const rx = p.x - h.cx, rz = p.z - h.cz, lx = rx * c + rz * s, lz = -rx * s + rz * c; return Math.abs(lx) < h.w / 2 + m.rand && lz > -h.d / 2 - m.rand && lz < h.d / 2 + m.vorn; });
+  const bleibt = (d) => d.art === 'laterne' || !gesperrt(d);
+  return { dinge: dinge.filter(bleibt), fassade, markierung, tauben: tauben.filter((t) => !gesperrt(t)), koll: koll.filter((k) => !gesperrt({ x: k.cx, z: k.cz })) };
 }
 
 function schnitt(A, B, C, D) {
