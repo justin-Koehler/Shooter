@@ -1,6 +1,7 @@
 #!/bin/sh
 # Bündelt das Spiel zu heldenstadt.js. Die Blender-Modelle (modelle/*.glb) werden mit eingepackt,
-# damit die Seite aus nur zwei Dateien besteht (index.html + heldenstadt.js).
+# damit die Seite aus wenigen Dateien besteht: index.html + heldenstadt.js, dazu heldenphysik.js (Jolt Physics,
+# wird im Hintergrund nachgeladen; fehlt die Datei, läuft das Spiel ohne Physik).
 set -e
 cd "$(dirname "$0")"
 {
@@ -15,3 +16,6 @@ cd "$(dirname "$0")"
   echo "export default {$namen };"
 } > quelle/_modelldaten.js
 npx esbuild quelle/main.js --bundle --format=esm --minify --target=es2020 --loader:.glb=binary --outfile=heldenstadt.js
+npx esbuild quelle/_jolt.js --bundle --format=esm --target=es2020 --external:node:module --external:fs --external:path --log-level=warning \
+  --banner:js='/* Jolt Physics (jolt-physics) - MIT License - Copyright (c) 2022-2024 Jorrit Rouwe - https://github.com/jrouwe/JoltPhysics.js */' \
+  --outfile=heldenphysik.js

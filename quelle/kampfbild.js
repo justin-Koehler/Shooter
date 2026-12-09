@@ -156,7 +156,7 @@ export class Kampfbild {
     if (e.typ === 'schuss') { const b = this.bilder.get(e.g.nr); if (b) b.feuer = 0.12; }
     else if (e.typ === 'tot') {
       const b = this.bilder.get(e.g.nr);
-      if (b) { this.gruppe.remove(b.o); this.bilder.delete(e.g.nr); }
+      if (b) { if (this.wrack) this.wrack(b.o, e.g); this.gruppe.remove(b.o); this.bilder.delete(e.g.nr); }
       const gross = e.g.art === 'koloss' ? 5 : e.g.art === 'brecher' ? 2 : e.g.art === 'spaeher' ? 0.7 : 1;
       this.explosion(e.g.k.x, e.g.k.y + e.g.a.h * 0.5, e.g.k.z, gross);
     } else if (e.typ === 'einschlag') this.schuss.funkenWurf(_v.set(e.x, e.y, e.z), { x: 0, y: 0.6, z: 0 }, 6, [1.0, 0.35, 0.15], 4);

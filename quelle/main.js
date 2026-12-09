@@ -30,6 +30,10 @@ import { HELDEN, HELDEN_WAEHLBAR, Faeuste, FAUST, Blitz } from './helden.js';
 import { Heldenbild2 } from './heldenbild2.js';
 import { baueKraefte } from './kraefte.js';
 import { Heldenbild } from './heldenbild.js';
+import { Physik, ladeJolt } from './physik.js';
+import { Physikbild } from './physikbild.js';
+import { strassendinge, freiIm } from './physikplan.js';
+import { GRENZE } from './plan.js';
 
 const $ = (id) => document.getElementById(id);
 const url = new URLSearchParams(location.search);
@@ -123,6 +127,25 @@ async function start() {
   const kraefte = baueKraefte({ eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, bild2, schuss, raum, lauf, blaster, faeuste, blitzK, handy });
   Object.assign(spiel, { heldenbild, faeuste, blitzK, bild2, kraefte });
 
+  // Physik (Jolt) lädt im Hintergrund nach: Wrackteile und lose Dinge auf der Straße. Ohne sie läuft das Spiel wie bisher.
+  const stelleDinge = () => {
+    const P = gefecht.physik;
+    if (!P) return;
+    P.leeren('dinge');
+    for (const d of strassendinge(freiIm(raum, GRENZE), zufall(4711))) P.ding(d.art, d.x, d.y, d.z, d.gier);
+    gefecht.pbild.dinge(P.dinge);
+  };
+  spiel.physik = null;
+  if (url.get('physik') !== '0') {
+    ladeJolt(() => import(new URL('./heldenphysik.js', import.meta.url).href)).then((J) => {
+      const P = new Physik(J, { max: handy ? 36 : 90, koerper: W.koll.length + 1500 });
+      P.welt(W.koll);
+      gefecht.physikAn(P, new Physikbild(scene, handy));
+      stelleDinge();
+      spiel.physik = P;
+    }).catch((e) => { spiel.physik = false; console.warn('Physik nicht verfügbar: ' + (e && e.message)); });
+  }
+
   // Der gewählte Held: Werte, Bewegung, Bild, Anzeige
   const waehleHeld = (id) => {
     if (!HELDEN[id]) id = 'funke';
@@ -189,7 +212,7 @@ async function start() {
 
   const beginne = (art, opt = {}) => {
     klang.start();
-    gefecht.raeume(); held.neu(); vollesMagazin(); klang.musik(0); gefecht.bossPlan = null;
+    gefecht.raeume(); held.neu(); vollesMagazin(); klang.musik(0); gefecht.bossPlan = null; stelleDinge();
     faeuste.neu(); blitzK.neu(); heldenbild.kettenblitz(null); kraefte.neu();
     Object.assign(lauf, { art, pause: false, tot: 0, marke: null, siegUhr: 0, kampagne: null, wellen: null, punkte: 0, roboter: 0 });
     gefecht.bild.marken.length = 0;

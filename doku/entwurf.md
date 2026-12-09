@@ -144,3 +144,27 @@ Gewünscht: die Grafik noch schöner, Helden bleiben.
 - **Lichtstrahlen:** ein Bildschritt verwischt freien Himmel rund um die Sonne zu Strahlen (Maske aus dem Tiefenpuffer).
   Die Abendsonne steht jetzt genau im Westen und geht am Ende der Ost-West-Straßen unter.
 - **Granit:** Unterarm aus Steinplatten mit schmalem Metallband und glühender Rune statt großer Leuchtringe.
+
+## Nachtrag: echte Physik (Wunsch vom 9.12.)
+
+Gewünscht: prüfen, ob fünf Bibliotheken von GitHub dem Projekt helfen, und einbauen, was hilft. Die Story wartet.
+
+- **Jolt Physics** – hilft und ist eingebaut (Browser-Fassung `jolt-physics`, MIT-Lizenz).
+- **Recast** (Wegfindung) – später: im Straßenraster bringt es wenig, für die neuen Orte der Kampagne lohnt es sich.
+- **Effekseer** (Effekte) – nein: die Effekte müssten erst in einem eigenen Editor gebaut werden.
+- **Terrain3D, Voxel Tools** – nein: beides sind Erweiterungen für die Godot-Engine, nicht für den Browser.
+
+Was die Physik im Spiel tut:
+
+- **Lose Dinge** an den Gehwegecken aller Kreuzungen: Sprengfässer, Mülltonnen, Kisten, Kartons, Leitkegel, Paletten.
+  Sie fallen, rollen, stapeln sich und werden von Held, Robotern und Autos weggeschoben.
+- **Sprengfässer:** Schüsse, Schläge und Explosionen zünden sie. Nach kurzer Zündschnur reißen sie Roboter im Umkreis
+  mit, schaden auch dem Helden und zünden Nachbarfässer.
+- **Wracks:** ein zerstörter Roboter zerfällt in seine echten Bauteile, die wegfliegen, liegen bleiben und nach einigen
+  Sekunden verschwinden.
+- **Stöße:** Schüsse, Nahkampf, Erdstoß, Donnerschlag, Granaten und Boss-Landungen stoßen alles Lose weg.
+
+Wie es gebaut ist: `physik.js` (Regeln, ohne Grafik, getestet) spricht mit Jolt; `physikplan.js` verteilt die Dinge;
+`physikbild.js` zeichnet sie. Held, Roboter und Schüsse behalten ihre eigene, einfache Kollision – die Physik rechnet nur
+das Lose. Jolt liegt als eigene Datei `heldenphysik.js` bei und lädt im Hintergrund nach. Lädt sie nicht, läuft das Spiel
+wie vorher. Auf dem Handy gibt es weniger Wrackteile zugleich.

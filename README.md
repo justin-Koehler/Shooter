@@ -39,10 +39,13 @@ Jeder spielt anders:
 
 ## Aufbau
 
-- `quelle/` – das Spiel. Regeln ohne Grafik (getestet): `plan`, `kollision`, `verkehr`, `wetter`, `blaster`, `pfad`, `gegner`, `held`, `wellen`, `dinge`, `kampagne`, `boss`, `helden`. Bild und Ton: `welt`, `gebaeude`, `strasse`, `himmel`, `luft`, `schuss`, `kampfbild`, `bossbild`, `heldenbild`, `rauch`, `bild`, `klang`. Oberfläche: `menue`, `anzeige`, `main`.
+- `quelle/` – das Spiel. Regeln ohne Grafik (getestet): `plan`, `kollision`, `verkehr`, `wetter`, `blaster`, `pfad`, `gegner`, `held`, `wellen`, `dinge`, `kampagne`, `boss`, `helden`, `physik`, `physikplan`. Bild und Ton: `welt`, `gebaeude`, `strasse`, `himmel`, `luft`, `schuss`, `kampfbild`, `bossbild`, `heldenbild`, `physikbild`, `rauch`, `bild`, `klang`. Oberfläche: `menue`, `anzeige`, `main`.
 - `quelle/kampagne_daten.js` – die Geschichte als Daten (Sprecher, Kapitel, Aufträge).
+- `heldenphysik.js` – Jolt Physics (WebAssembly) als eigene Datei. Sie lädt im Hintergrund nach; fehlt sie, läuft das Spiel ohne lose Dinge und Wrackteile (`?physik=0` schaltet sie ab).
 - `modelle/` – Modelle aus Blender (`werkzeuge/blender/*.py` erzeugt sie).
 - `tests/` – `npm test` (Regeln, Daten, Modelle), `node tests/rauch.mjs` (Seite im Browser öffnen, Bild ablegen), `node tests/probe.mjs` (ein Automat spielt Wellen oder Kampagne).
 - `doku/` – Entwurf und Plan.
 
 Alle Figuren, Namen und die Geschichte sind eigene Erfindungen.
+
+Fremde Bausteine: three.js (MIT) für das Bild, Jolt Physics (MIT, © Jorrit Rouwe) für die Physik.

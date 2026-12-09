@@ -11,6 +11,7 @@ const NAMEN = ['Rammbock', 'Hochofen', 'Stahlträger', 'Amboss', 'Walzwerk', 'Pf
 import { ziele } from './schuss.js';
 import { imSchlag, kette, BLITZ } from './helden.js';
 import { Bauten, SCHATTEN } from './helden2.js';
+import { SPRENG } from './physik.js';
 
 const SCHADEN = 14;                 // ein Bolzen des Impulsblasters
 const HERZ = { spaeher: 0.07, laeufer: 0.11, brecher: 0.4, koloss: 1 };
@@ -32,6 +33,18 @@ export class Gefecht {
     this.bauten = new Bauten();   // Geschütz, Minen, Eiswände, Köder der Helden
     this.blind = null;            // getarnter Held: die Stelle, an der ihn die Roboter zuletzt sahen
     this.zeitF = 1;               // Zeitlupe (Superkraft): Roboter und ihre Schüsse laufen langsamer
+    this.physik = null;           // lose Dinge und Wrackteile (physik.js); null, solange Jolt nicht geladen ist
+    this.pbild = null;
+    this._schieber = [];
+  }
+
+  // Physik anschließen: Roboter zerfallen ab jetzt in ihre Teile, Dinge auf der Straße lassen sich wegstoßen.
+  physikAn(physik, pbild) {
+    this.physik = physik; this.pbild = pbild;
+    this.bild.wrack = (o, g) => {
+      const k = this.spieler.k, dx = g.k.x - k.x, dz = g.k.z - k.z, l = Math.hypot(dx, dz) || 1;
+      pbild.wrack(o, g, physik, dx / l * 6, dz / l * 6);
+    };
   }
 
   lebend() { return this.schlacht.gegner.length; }
@@ -73,6 +86,7 @@ export class Gefecht {
     this.dinge.leeren();
     this.bild.leeren();
     this.bauten.leeren(); this.blind = null; this.zeitF = 1;
+    if (this.physik) { this.physik.leeren('teile'); this.pbild.leeren(); }
   }
 
   // Kästen für diese Runde zusammenstellen (nach fuhrpark.schritt, vor spieler.schritt).
@@ -99,6 +113,14 @@ export class Gefecht {
     if (!(opt && opt.ohneHilfe)) this.zielhilfe(o, d);
     const z = ziele(this.raum, o, d, 320, this.extra);
     const t = S.strahl(o.x, o.y, o.z, d.x, d.y, d.z, z.t);
+    // lose Dinge (Fässer, Kisten, Wrackteile) fangen den Schuss ab, wenn sie näher sind
+    const lose = this.physik && this.physik.strahl(o.x, o.y, o.z, d.x, d.y, d.z, t ? t.t : z.t);
+    if (lose) {
+      this.physik.treffe(lose.k, typeof schaden === 'function' ? schaden(lose.t, null) : schaden, d.x, d.y, d.z, lose.x, lose.y, lose.z, (opt && opt.wucht) || 1);
+      const punkt = o.clone().addScaledVector(d, lose.t);
+      this.schuss.funkenWurf(punkt, _n.copy(d).multiplyScalar(-1), 7, lose.k.art === 'fass' ? [1.0, 0.7, 0.3] : [0.9, 0.8, 0.6], 4);
+      return { punkt, normale: null, kasten: null, robot: null, tot: false, weit: lose.t, lose: lose.k };
+    }
     if (t) {
       const punkt = o.clone().addScaledVector(d, t.t);
       const w = typeof schaden === 'function' ? schaden(t.t, t) : schaden, st = opt && opt.stoss;
@@ -168,12 +190,15 @@ export class Gefecht {
       const dx = d.x - k.x, dz = d.z - k.z, l = Math.hypot(dx, dz);
       if (l < reichweite + 1.2 && (dx * fx + dz * fz) / (l || 1) > 0.5) { this.dinge.treffe(d.id, schaden); aus.push({ ding: d }); }
     }
+    // Fäuste schleudern lose Dinge weg (und zünden Sprengfässer – Vorsicht)
+    if (this.physik) this.physik.stoss(k.x + fx * reichweite * 0.6, k.y + 0.7, k.z + fz * reichweite * 0.6, reichweite * 0.75 + 0.8, Math.min(13, 5 + stoss * 0.7), schaden * 0.7);
     return aus;
   }
 
   // Druckwelle eines Helden (Erdstoß, Donnerschlag): nach außen schwächer, wirft Roboter weg. Liefert die Getroffenen.
-  wucht(x, y, z, radius, schaden, stoss, wucht = 2) {
+  wucht(x, y, z, radius, schaden, stoss, wucht = 2, ohnePhysik = false) {
     const S = this.schlacht, aus = [];
+    if (this.physik && !ohnePhysik) this.physik.stoss(x, y, z, radius, Math.min(13, 3 + stoss * 0.8), schaden * 0.5);
     for (const g of S.gegner) {
       const dx = g.k.x - x, dz = g.k.z - z, d = Math.hypot(dx, g.k.y + g.a.h / 2 - y, dz), R = radius + g.a.r;
       if (d >= R || g.leben <= 0) continue;
@@ -207,6 +232,8 @@ export class Gefecht {
       if (h && this.raum.sicht(o.x, o.y, o.z, o.x + h.dx * h.t, o.y + h.dy * h.t, o.z + h.dz * h.t, this.extra)) erst = h.g;
     }
     if (!erst) {
+      const lose = this.physik && this.physik.strahl(o.x, o.y, o.z, d.x, d.y, d.z, z.t);
+      if (lose) { this.physik.treffe(lose.k, schaden, d.x, d.y, d.z, lose.x, lose.y, lose.z, 0.6); return { ziele: [], punkt: new THREE.Vector3(lose.x, lose.y, lose.z), ding: false }; }
       if (z.kasten && z.kasten.ding) this.dinge.treffe(z.kasten.ding, schaden);
       return { ziele: [], punkt: z.punkt, ding: !!(z.kasten && z.kasten.ding) };
     }
@@ -237,11 +264,17 @@ export class Gefecht {
         else if (e.typ === 'phase') { K.bruellen(weit(e.g.k.x, e.g.k.z), true); aus.push({ typ: 'bossPhase', boss: b }, { typ: 'beben', stark: 1.6 }); }
         else if (e.typ === 'taumelt') { K.taumeln(); aus.push({ typ: 'bossTaumelt', boss: b }); }
         else if (e.typ === 'warnung') { K.warnung(weit(e.g.k.x, e.g.k.z)); }
-        else if (e.typ === 'landung') { K.explosion(weit(e.x, e.z), 2.2); this.bild.explosion(e.x, 0.6, e.z, 1.4); }
+        else if (e.typ === 'landung') { K.explosion(weit(e.x, e.z), 2.2); this.bild.explosion(e.x, 0.6, e.z, 1.4); if (this.physik) this.physik.stoss(e.x, 0.3, e.z, 9, 9, 30); }
         else if (e.typ === 'welleStart') K.explosion(weit(e.x, e.z), 1.6);
         if (e.typ !== 'landung') alle.push(e);
       }
+      const P = this.physik;
       for (const e of alle) {
+        if (P) {
+          if (e.typ === 'explosion') P.stoss(e.x, e.y, e.z, (e.radius || 5) + 1.5, 8, 30);
+          else if (e.typ === 'stampf') P.stoss(e.x, 0.3, e.z, 9, 9, 30);
+          else if (e.typ === 'tot') P.stoss(e.g.k.x, e.g.k.y + e.g.a.h * 0.4, e.g.k.z, e.g.art === 'koloss' ? 9 : e.g.art === 'brecher' ? 5 : 3.2, e.g.art === 'koloss' ? 10 : 5, 0);
+        }
         B.ereignis(e);
         if (e.typ === 'schuss') K.roboSchuss(weit(e.x, e.z));
         else if (e.typ === 'beben') aus.push(e);
@@ -301,8 +334,39 @@ export class Gefecht {
       }
     }
     this.held.schritt(dt);
+    if (this.physik) this._physik(dt, aus, weit);
     B.schritt(dt, S, this.kamera, this.bosse, this.arena, this.licht === undefined ? 1 : this.licht);
     if (this.arena && !this.arena.zu && B.boss.hoch < 0.02 && !this.bosse.length) this.arena = null;
     return aus;
+  }
+
+  // Lose Dinge und Wrackteile: Held, Roboter und Autos schieben sie weg; Sprengfässer zünden.
+  _physik(dt, aus, weit) {
+    const P = this.physik, L = this._schieber, k = this.spieler.k;
+    let n = 0;
+    const dazu = (x, y, z, hx, hy, hz) => { const s = L[n] || (L[n] = {}); s.x = x; s.y = y; s.z = z; s.hx = hx; s.hy = hy; s.hz = hz; n++; };
+    if (!this.spieler.flug && !this.held.tot) dazu(k.x, k.y + 0.95, k.z, 0.5, 0.75, 0.5);
+    for (const g of this.schlacht.gegner) if (g.zustand !== 'landet') dazu(g.k.x, g.k.y + g.a.h / 2, g.k.z, g.a.r * 0.75, g.a.h / 2, g.a.r * 0.75);
+    for (const b of this.fuhrpark.kaesten) dazu((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2 + 0.1, (b.z0 + b.z1) / 2, (b.x1 - b.x0) / 2, (b.y1 - b.y0) / 2 - 0.1, (b.z1 - b.z0) / 2);
+    L.length = n;
+    P.schiebe(L, dt);
+    for (const e of P.schritt(dt)) {
+      this.pbild.ereignis(e);
+      if (e.typ === 'fassZischt') this.klang.zischen(weit(e.k.x, e.k.z));
+      else if (e.typ === 'fassBumm') {
+        const w = weit(e.x, e.z);
+        e.getroffen = this.wucht(e.x, e.y + 0.3, e.z, SPRENG.radius, SPRENG.schaden, 11, 3, true);
+        this.bild.explosion(e.x, e.y + 0.4, e.z, 2.4); this.klang.explosion(w, 2.2);
+        aus.push({ typ: 'beben', stark: Math.max(0, 1.6 - w / 18) });
+        // zu nah dran: das Fass trifft auch den Helden
+        const d = Math.hypot(e.x - k.x, e.y - (k.y + 0.9), e.z - k.z), R = SPRENG.radius * 0.75;
+        if (d < R && !this.held.tot) {
+          const l0 = this.held.leben;
+          if (this.held.schaden(SPRENG.held * (1 - 0.7 * d / R), false) && !this.held.geblockt) { this.klang.aua(); aus.push({ typ: 'treffer', schaden: l0 - this.held.leben, x: e.x, z: e.z, art: 'fass' }); }
+        }
+        aus.push(e);
+      }
+    }
+    this.pbild.schritt(P, dt);
   }
 }
