@@ -118,7 +118,7 @@ export class Kampagne {
       if (d.dunkel) { s.dunkel = d.dunkel.sekunden; s.vorher = this.licht; w.zeit('dunkel'); this.licht = 'dunkel'; }   // Bibel, Auftrag 1: der erste Kampf ohne Licht
     }
     else if (d.typ === 'halte') {
-      w.marke(d.ort); s.offen = liste(d.gegner, this._milde()); s.uhr = d.sekunden; s.takt = d.sekunden * 0.8 / Math.max(1, Math.ceil(s.offen.length / 3));
+      w.marke(d.ort); s.offen = liste(d.gegner, this._milde()); s.uhr = d.sekunden; s.takt = d.takt || d.sekunden * 0.8 / Math.max(1, Math.ceil(s.offen.length / 3));
       // schutz: civilians at the marker – a robot close to them hurts them; if all fall, back to the last safe point
       if (d.schutz) { s.leute = d.schutz.n; s.leuteUhr = 0; if (w.ereignis) w.ereignis({ was: 'leute', ort: d.ort, n: d.schutz.n, r: d.schutz.r || 5.5 }); }
     }
@@ -166,8 +166,9 @@ export class Kampagne {
     this.ereignis.push({ typ: 'lichtAn' });
     for (const l of k.funk || []) this.funkListe.push(l);
     if (k.zeigt) {
-      const q = liste(k.zeigt, this._milde()), p = w.plaetze(q.length, d.ort, 16, 40);
-      q.forEach((art, i) => { if (p[i]) { w.setze(art, p[i].x, p[i].z); s.gesetzt++; } });
+      const q = liste(k.zeigt, this._milde());
+      if (w.landen) { const p = w.plaetze(Math.ceil(q.length / 4), d.ort, 16, 40); for (let i = 0; i < q.length; i += 4) { const o = p[i / 4] || p[0]; if (o) { const fr = q.slice(i, i + 4); w.landen(o.x, o.z, fr); s.gesetzt += fr.length; } } }
+      else { const p = w.plaetze(q.length, d.ort, 16, 40); q.forEach((art, i) => { if (p[i]) { w.setze(art, p[i].x, p[i].z); s.gesetzt++; } }); }
     }
   }
 
@@ -176,9 +177,15 @@ export class Kampagne {
   _nachschub(s, um, max, min, weit, landen = false) {
     const w = this.w, frei = max - w.lebend();
     if (!s.offen.length || frei <= 0) return;
+    // robots never just appear: a transport drone brings each group and drops it (the Colossus comes down by itself)
+    if (w.landen) {
+      const i = s.offen.indexOf('koloss');
+      if (i >= 0) { const q = w.plaetze(1, um, min, weit)[0]; if (q) { s.offen.splice(i, 1); w.setze('koloss', q.x, q.z); s.gesetzt++; } return; }
+      const n = Math.min(frei, landen ? 5 : 4, s.offen.length), p = w.plaetze(1, um, min, weit);
+      if (p.length) { const fr = s.offen.splice(0, n); w.landen(p[0].x, p[0].z, fr); s.gesetzt += fr.length; }
+      return;
+    }
     const n = Math.min(frei, 3, s.offen.length), p = w.plaetze(n, um, min, weit);
-    // landen: a transport drone brings the group and drops it
-    if (landen && w.landen && p.length) { const fr = s.offen.splice(0, Math.min(n, p.length)); w.landen(p[0].x, p[0].z, fr); s.gesetzt += fr.length; return; }
     for (let k = 0; k < n && k < p.length; k++) { w.setze(s.offen.shift(), p[k].x, p[k].z); s.gesetzt++; }
   }
 
@@ -225,6 +232,7 @@ export class Kampagne {
     } else if (d.typ === 'halte') {
       const drin = Math.hypot(hier.x - d.ort[0], hier.z - d.ort[1]) < (d.radius || 14);
       if (drin) s.uhr -= dt;
+      if (d.endlos && !s.offen.length) s.offen = liste(d.gegner, this._milde());   // the drones keep coming until the time is up
       w.ziel(`${d.text} – ${Math.max(0, Math.ceil(s.uhr))} s${s.leute !== undefined ? ` · ${s.leute} civilians` : ''}${drin ? '' : ' (back into the zone!)'}`);
       s.spawnUhr -= dt;
       if (s.spawnUhr <= 0) { s.spawnUhr = s.takt; this._nachschub(s, d.ort, d.zugleich || 9, 22, 46, d.landen); }

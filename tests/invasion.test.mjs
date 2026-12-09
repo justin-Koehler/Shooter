@@ -46,12 +46,12 @@ test('mission 1: hold the plaza two minutes, the drones drop the robots, civilia
   assert.ok(nach.some((s) => (s.ereignis || []).some((e) => e.was === 'polizei')), 'police come after the hold');
 });
 
-test('halte with landen: robots arrive by drone, in groups of up to three', () => {
+test('halte with landen: robots arrive by drone, in groups of up to five', () => {
   const w = welt(), k = new Kampagne([halteSchritt()], w, { mission: 0 });
   k.zustand = 'laeuft'; k._beginne(0);
   laufe(k, 10);
   assert.ok(w.landungen.length >= 1);
-  assert.ok(w.landungen.every((l) => l.fr.length >= 1 && l.fr.length <= 3));
+  assert.ok(w.landungen.every((l) => l.fr.length >= 1 && l.fr.length <= 5));
   assert.ok(w.ereignisse.some((e) => e.was === 'leute' && e.n === 3), 'the civilians are placed');
 });
 
@@ -76,4 +76,36 @@ test('civilians: when all of them fall, back to the last safe point and they are
   assert.equal(w.versetzt.length, 1, 'sent back');
   assert.equal(w.ereignisse.filter((e) => e.was === 'leute').length, 2, 'the step starts again with everyone');
   assert.equal(k.schrittNr, 1);
+});
+
+test('robots never just appear: every fight brings them by drone, even without landen', () => {
+  const w = welt(), k = new Kampagne([{ id: 't', kapitel: 1, titel: 'T', start: [0, 0], zeit: 'nacht', wetter: 'trocken',
+    schritte: [{ typ: 'kampf', ort: [0, 0], gegner: { laeufer: 7 }, text: 'Fight' }, { typ: 'funk', wer: 'mara', text: 'Done.' }] }], w, { mission: 0 });
+  w.setze = () => assert.fail('a robot appeared out of nowhere');
+  k.zustand = 'laeuft'; k._beginne(0);
+  laufe(k, 8);
+  assert.equal(w.landungen.reduce((n, l) => n + l.fr.length, 0), 7);
+});
+
+test('plaza hold (endlos): the drones keep coming to the very end, more at once', () => {
+  const w = welt(), k = new Kampagne([halteSchritt({ sekunden: 90, takt: 6, endlos: true, zugleich: 12, gegner: { laeufer: 6 } })], w, { mission: 0 });
+  k.zustand = 'laeuft'; k._beginne(0);
+  const spaet = [];
+  for (let t = 0; t < 88; t += 0.1) {
+    k.schritt(0.1);
+    if (w.feinde.length > 6) w.feinde.splice(0, w.feinde.length - 6);   // the player kills what lands
+    if (t > 70 && w.landungen.length && !spaet.includes(w.landungen.length)) spaet.push(w.landungen.length);
+  }
+  assert.ok(w.landungen.reduce((n, l) => n + l.fr.length, 0) > 6, 'more robots than in the list: it refills');
+  assert.ok(spaet.length >= 2, 'drones still landing in the last twenty seconds');
+});
+
+test('mission 1 plaza hold: drones until the end, up to twelve robots at once', () => {
+  const h = M.schritte.find((s) => s.typ === 'halte');
+  assert.ok(h.endlos && h.zugleich >= 12);
+});
+
+test('mission 1: the police come on foot from close by, not from the far end of the street', () => {
+  const p = M.schritte.flatMap((s) => s.ereignis || []).find((e) => e.was === 'polizei');
+  assert.ok(p.von.every(([x, z]) => Math.hypot(x - p.ziel[0], z - p.ziel[1]) < 70), 'a short run to the plaza');
 });

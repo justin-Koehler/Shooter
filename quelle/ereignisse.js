@@ -16,7 +16,7 @@
 //   abzug      {}                             the drones turn back to the sea
 //   leute      { ort:[x,z], n, r }            civilians crouching around the plaza monument
 //   leuteWeg   {}                             one of them is hit and falls
-//   polizei    { ziel:[x,z], von:[[x,z],…] }  police cars race in with blue lights and fire at the robots
+//   polizei    { ziel:[x,z], von:[[x,z],…] }  police officers come running (two from each point), take cover and fire at the robots
 import * as THREE from 'three';
 
 const ORANGE = 0xff6a1a;
@@ -97,19 +97,25 @@ function frachtNetz() {
   const a = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.25, 0.1), new THREE.MeshBasicMaterial({ color: ORANGE, toneMapped: false })); a.position.set(0, -1.9, -0.47); g.add(a);
   return g;
 }
-// a police car: white with a black band, red and blue lights on the roof
-function polizeiNetz() {
+// a police officer on foot: dark blue uniform, cap, yellow vest, a pistol; blue light blinking on the shoulder
+function polizistNetz() {
   const g = new THREE.Group();
-  const weiss = new THREE.MeshStandardMaterial({ color: 0xe8e8e4, roughness: 0.4, metalness: 0.4 });
+  const blau = new THREE.MeshStandardMaterial({ color: 0x1b2a4a, roughness: 0.75 });
+  const weste = new THREE.MeshStandardMaterial({ color: 0xc8d838, roughness: 0.6, emissive: 0x2a3008 });
   const schwarz = new THREE.MeshStandardMaterial({ color: 0x15171c, roughness: 0.5 });
-  const glas = new THREE.MeshStandardMaterial({ color: 0x1a2230, roughness: 0.1, metalness: 0.7 });
-  const b = (w, h, d, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); return o; };
-  b(1.9, 0.7, 4.6, 0, 0.75, 0, weiss); b(1.92, 0.3, 4.62, 0, 0.75, 0, schwarz); b(1.7, 0.6, 2.4, 0, 1.4, 0.2, glas);
-  const blau = b(0.6, 0.18, 0.3, -0.35, 1.8, 0.2, new THREE.MeshBasicMaterial({ color: 0x2050ff, toneMapped: false }));
-  const rot = b(0.6, 0.18, 0.3, 0.35, 1.8, 0.2, new THREE.MeshBasicMaterial({ color: 0xff2020, toneMapped: false }));
-  for (const [x, z] of [[-0.9, 1.5], [0.9, 1.5], [-0.9, -1.5], [0.9, -1.5]]) { const r = b(0.3, 0.66, 0.66, x, 0.33, z, schwarz); r.rotation.x = 0.3; }
-  const licht = new THREE.PointLight(0x3060ff, 0, 26, 1.6); licht.position.set(0, 2.4, 0); g.add(licht);
-  g.userData = { blau, rot, licht };
+  const haut = new THREE.MeshStandardMaterial({ color: 0xc99a78, roughness: 0.8 });
+  const m = (geo, mat, x, y, z, o = g) => { const q = new THREE.Mesh(geo, mat); q.position.set(x, y, z); o.add(q); return q; };
+  const bein = (x) => { const b = new THREE.Group(); b.position.set(x, 0.9, 0); m(new THREE.CylinderGeometry(0.09, 0.08, 0.86, 6), blau, 0, -0.43, 0, b); m(new THREE.BoxGeometry(0.14, 0.1, 0.26), schwarz, 0, -0.86, -0.05, b); g.add(b); return b; };
+  const bl = bein(-0.12), br = bein(0.12);
+  m(new THREE.CylinderGeometry(0.23, 0.2, 0.62, 10), blau, 0, 1.22, 0);
+  m(new THREE.CylinderGeometry(0.245, 0.215, 0.42, 10), weste, 0, 1.28, 0);
+  m(new THREE.SphereGeometry(0.15, 12, 10), haut, 0, 1.7, 0);
+  m(new THREE.CylinderGeometry(0.16, 0.16, 0.08, 12), blau, 0, 1.82, 0); m(new THREE.BoxGeometry(0.2, 0.03, 0.12), schwarz, 0, 1.79, -0.14);
+  const arme = new THREE.Group(); arme.position.set(0, 1.45, 0); g.add(arme);
+  for (const x of [-0.27, 0.27]) { const a = m(new THREE.CylinderGeometry(0.065, 0.06, 0.58, 6), blau, x, -0.26, 0, arme); a.userData.x = x; }
+  const waffe = m(new THREE.BoxGeometry(0.08, 0.12, 0.26), schwarz, 0.05, -0.05, -0.45, arme); waffe.visible = false;
+  const licht = m(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: 0x3060ff, toneMapped: false }), -0.22, 1.55, 0);
+  g.userData = { bl, br, arme, waffe, licht };
   return g;
 }
 // a glowing tracer round
@@ -225,10 +231,12 @@ export class Ereignisse {
     } else if (e.was === 'polizei') {
       const [tx, tz] = e.ziel;
       (e.von || []).forEach(([x, z], i) => {
-        const o = this._netz(polizeiNetz()), l = Math.hypot(tx - x, tz - z) || 1;
-        const halt = { x: tx - (tx - x) / l * (16 + i * 3), z: tz - (tz - z) / l * (16 + i * 3) };
-        o.position.set(x, 0, z); o.rotation.y = Math.atan2(tx - x, tz - z);
-        this.laufend.push({ art: 'polizei', o, halt, t: 0, takt: 0.6 + i * 0.2 });
+        for (let k = 0; k < 2; k++) {
+          const o = this._netz(polizistNetz()), l = Math.hypot(tx - x, tz - z) || 1, ex = (tz - z) / l, ez = -(tx - x) / l, quer = (k - 0.5) * 2.4;
+          const halt = { x: tx - (tx - x) / l * (14 + i * 2) + ex * quer, z: tz - (tz - z) / l * (14 + i * 2) + ez * quer };
+          o.position.set(x + ex * quer, 0, z + ez * quer); o.rotation.y = Math.atan2(x - tx, z - tz);
+          this.laufend.push({ art: 'polizei', o, halt, t: 0, takt: 0.8 + i * 0.25 + k * 0.4, tempo: 5.6 + Math.random() * 1.2, ph: Math.random() * 6 });
+        }
       });
       if (W.klang && W.klang.polizei) W.klang.polizei(true, 1);
     } else if (e.was === 'figur') {
@@ -324,21 +332,32 @@ export class Ereignisse {
           if (ab) { l.getroffen++; this._drohneWeg(d); }
         }
       } else if (l.art === 'polizei') {
-        const o = l.o, dx = l.halt.x - o.position.x, dz = l.halt.z - o.position.z, d = Math.hypot(dx, dz);
-        if (d > 0.5) { const v = Math.min(d, 22 * dt); o.position.x += dx / d * v; o.position.z += dz / d * v; }
-        const u = o.userData, an = Math.floor(this.zeit * 6) % 2 === 0;
-        u.blau.visible = an; u.rot.visible = !an; u.licht.color.setHex(an ? 0x3060ff : 0xff3030); u.licht.intensity = 30;
+        const o = l.o, dx = l.halt.x - o.position.x, dz = l.halt.z - o.position.z, d = Math.hypot(dx, dz), u = o.userData;
+        // running in on foot: legs and arms swing; there: stand, both hands on the pistol, aim
+        if (d > 0.5) {
+          const v = Math.min(d, l.tempo * dt); o.position.x += dx / d * v; o.position.z += dz / d * v; o.rotation.y = Math.atan2(-dx, -dz);
+          l.ph += dt * l.tempo * 2.2; const sw = Math.sin(l.ph) * 0.8;
+          u.bl.rotation.x = sw; u.br.rotation.x = -sw; u.arme.rotation.x = 0; u.arme.children.forEach((a) => { if (a.userData.x !== undefined) { a.rotation.x = (a.userData.x > 0 ? sw : -sw) * 0.7; a.position.z = 0; } });
+          o.position.y = Math.abs(Math.cos(l.ph)) * 0.06; u.waffe.visible = false;
+        } else {
+          u.bl.rotation.x = 0.15; u.br.rotation.x = -0.25; o.position.y = 0; u.waffe.visible = true;
+          u.arme.children.forEach((a) => { if (a.userData.x !== undefined) { a.rotation.x = Math.PI / 2; a.position.set(a.userData.x * 0.4, 0, -0.26); } });
+          if (l.ziel) o.rotation.y = Math.atan2(o.position.x - l.ziel.k.x, o.position.z - l.ziel.k.z);
+        }
+        const an = Math.floor(this.zeit * 6) % 2 === 0;
+        u.licht.material.color.setHex(an ? 0x3060ff : 0xff3030);
         if (W.klang && W.klang.polizei && W.spieler) W.klang.polizei(true, Math.min(1, Math.hypot(o.position.x - W.spieler.k.x, o.position.z - W.spieler.k.z) / 120));
         // parked: the officers fire at the nearest robot
         l.takt -= dt;
         if (d <= 0.5 && l.takt <= 0 && W.gegner) {
-          l.takt = 0.45;
+          l.takt = 0.55 + Math.random() * 0.4;
           let ziel = null, best = 60;
           for (const g of W.gegner()) { if (g.leben <= 0) continue; const w = Math.hypot(g.k.x - o.position.x, g.k.z - o.position.z); if (w < best) { best = w; ziel = g; } }
+          l.ziel = ziel;
           if (ziel) {
-            _a.set(o.position.x, 1.4, o.position.z); _b.set(ziel.k.x, ziel.k.y + ziel.a.h * 0.6, ziel.k.z);
+            _a.set(o.position.x, 1.45, o.position.z); _b.set(ziel.k.x, ziel.k.y + ziel.a.h * 0.6, ziel.k.z);
             this._spur(_a, _b, SPUR_BLAU, 260);
-            if (W.treffe) W.treffe(ziel, 90);
+            if (W.treffe) W.treffe(ziel, 45);
             if (W.klang && W.spieler) W.klang.roboSchuss(Math.hypot(o.position.x - W.spieler.k.x, o.position.z - W.spieler.k.z));
           }
         }
