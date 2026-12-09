@@ -138,7 +138,7 @@ export class Kampfbild {
     this.schuss.funkenWurf(p, oben, Math.round(26 * gross * (0.3 + 0.7 * nah)), [1.0, 0.6, 0.2], 9 * Math.sqrt(gross) * (0.5 + 0.5 * nah));
     this.schuss.funkenWurf(p, oben, Math.round(12 * gross * nah), [1.0, 0.9, 0.7], 5);
     this.schuss.fleck(_v.set(x, 0.02, z), new THREE.Vector3(0, 1, 0), 4 * gross);
-    this.licht.position.set(x, y + 1, z); this.licht.intensity = 240 * gross * (0.06 + 0.94 * nah * nah * nah); this.licht.distance = 30 + 20 * gross;
+    this.licht.position.set(x, y + 1, z); this.licht.intensity = 130 * gross * (0.06 + 0.94 * nah * nah * nah); this.licht.distance = 30 + 20 * gross;
     if (c && d < 9) { const dh = Math.max(Math.hypot(x - c.x, z - c.z), 0.5), f = 9 / dh; x = c.x + (x - c.x) * f; z = c.z + (z - c.z) * f; }   // Feuerball hinter den Roboter, nicht ins Gesicht
     this.rauch.explosion(x, y, z, gross * (0.35 + 0.65 * nah), 0.12 + 0.88 * nah * nah);
     const n = Math.round(5 * gross);
@@ -163,7 +163,7 @@ export class Kampfbild {
     else if (e.typ === 'explosion') this.explosion(e.x, e.y, e.z, 1.6);
     else if (e.typ === 'stampf') { this.schuss.funkenWurf(_v.set(e.x, 0.2, e.z), { x: 0, y: 0.4, z: 0 }, 60, [1.0, 0.7, 0.3], 14); this.schuss.fleck(_v.set(e.x, 0.02, e.z), new THREE.Vector3(0, 1, 0), 9); this.rauch.staub(e.x, e.z, 7); }
     else if (e.typ === 'warnung') this.boss.warnung(e);
-    else if (e.typ === 'welleStart') { this.rauch.staub(e.x, e.z, 9); this.licht.position.set(e.x, 2, e.z); this.licht.intensity = 300; this.licht.distance = 50; }
+    else if (e.typ === 'welleStart') { this.rauch.staub(e.x, e.z, 9); this.licht.position.set(e.x, 2, e.z); this.licht.intensity = 140; this.licht.distance = 50; }
   }
 
   schritt(dt, schlacht, kamera, bosse = [], arena = null, licht = 1) {

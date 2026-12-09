@@ -31,6 +31,8 @@ import { Heldenbild2 } from './heldenbild2.js';
 import { baueKraefte } from './kraefte.js';
 import { Heldenbild } from './heldenbild.js';
 import { Physik, ladeJolt } from './physik.js';
+import { Zahlen } from './zahlen.js';
+import { Zahlenbild } from './zahlenbild.js';
 import { Physikbild } from './physikbild.js';
 import { strassendinge, freiIm } from './physikplan.js';
 import { GRENZE } from './plan.js';
@@ -116,6 +118,7 @@ async function start() {
   const anzeige = new Anzeige();
   const gefecht = new Gefecht({ scene, raum, modelle: mKampf || {}, M, schuss, klang, fuhrpark, spieler, kamera, r: zufall(Date.now() % 1000000), handy });
   const held = gefecht.held, schlacht = gefecht.schlacht;
+  const zahlen = new Zahlen(), zahlenbild = new Zahlenbild(document.getElementById('hud'));
   const heldenbild = new Heldenbild(schuss, scene, gefecht.bild.rauch);
   const faeuste = new Faeuste(), blitzK = new Blitz();
   const bild2 = new Heldenbild2(schuss, scene, heldenbild);
@@ -212,7 +215,7 @@ async function start() {
 
   const beginne = (art, opt = {}) => {
     klang.start();
-    gefecht.raeume(); held.neu(); vollesMagazin(); klang.musik(0); gefecht.bossPlan = null; stelleDinge();
+    gefecht.raeume(); held.neu(); vollesMagazin(); klang.musik(0); gefecht.bossPlan = null; stelleDinge(); zahlen.leeren(); schlacht.zahlen.length = 0;
     faeuste.neu(); blitzK.neu(); heldenbild.kettenblitz(null); kraefte.neu();
     Object.assign(lauf, { art, pause: false, tot: 0, marke: null, siegUhr: 0, kampagne: null, wellen: null, punkte: 0, roboter: 0 });
     gefecht.bild.marken.length = 0;
@@ -484,7 +487,7 @@ async function start() {
       _d.addScaledVector(_r, Math.cos(w) * a).addScaledVector(_u, Math.sin(w) * a).normalize();
       const z = gefecht.feuer(_o.copy(kamera.position), _d, kraefte.funkeSchaden());
       schuss.feuer(schuss.muendungsOrt(kamera, _m), z.punkt, z.normale, z.kasten);
-      if (z.robot) { anzeige.treffer(z.robot.kopf || z.robot.kern, z.tot); klang.marker(z.tot); }
+      if (z.robot) { anzeige.treffer(z.robot.kopf || z.robot.kern, z.tot); klang.marker(z.tot, z.robot.kopf || z.robot.kern); }
       else if (z.ding) { anzeige.treffer(false, false); klang.marker(false); }
       spieler.rueckstoss += 0.011;
       spieler.gier += (Math.random() - 0.5) * 0.004;
@@ -588,6 +591,14 @@ async function start() {
       if (key !== munAlt) { munAlt = key; munition.textContent = m.zahl; munition.classList.toggle('knapp', m.knapp); }
       ladeAnzeige.style.width = Math.round(m.balken * 100) + '%';
     }
+    // Schadenszahlen: jeder Treffer dieser Runde; die Zahl folgt dem Roboter, solange er lebt
+    if (!imMenue) {
+      for (const t of schlacht.zahlen) { const g = t.g; zahlen.treffer(g, t.w, t.art, t.tot, g.k.x, g.k.y + g.a.h + 0.35, g.k.z); }
+      schlacht.zahlen.length = 0;
+      for (const z of zahlen.liste()) if (!z.tot && z.g.leben > 0) { z.x = z.g.k.x; z.y = z.g.k.y + z.g.a.h + 0.35; z.z = z.g.k.z; }
+      zahlen.schritt(dt);
+    } else if (zahlen.liste().length) zahlen.leeren();
+    zahlenbild.zeige(zahlen.liste(), kamera);
     if (!imMenue) {
       const sk = kraefte.superK;
       anzeige.chips(kraefte.chips(H));

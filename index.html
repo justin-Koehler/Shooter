@@ -78,6 +78,9 @@
   #kreuz i:nth-child(3) { width: 9px; height: 2px; top: -1px; left: calc(-9px - var(--spalt)); }
   #kreuz i:nth-child(4) { width: 9px; height: 2px; top: -1px; left: var(--spalt); }
   #kreuz b { position: absolute; width: 2px; height: 2px; left: -1px; top: -1px; background: var(--gelb); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55); }
+  #zahlen { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  #zahlen .zahl { position: absolute; left: 0; top: 0; font: 900 25px/1 var(--schrift, system-ui), sans-serif; font-style: italic; letter-spacing: 0.02em; white-space: nowrap;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.75), 0 0 6px rgba(0, 0, 0, 0.55); will-change: transform, opacity; }
   #marker { position: absolute; left: 50%; top: 50%; width: 0; height: 0; opacity: 0; }
   #marker.an { opacity: 1; }
   #marker i { position: absolute; width: 11px; height: 2.5px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6); left: -5.5px; top: -1.25px; }

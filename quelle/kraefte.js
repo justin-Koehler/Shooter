@@ -329,7 +329,8 @@ export function baueKraefte(c) {
   };
 
   // --- Zuschläge für die alten drei Helden (main.js fragt hier nach)
-  const funkeSchaden = () => (Z.ueberladung ? 20 : 14);
+  // Impulsblaster: voller Schaden bis 22 m, dann Abfall bis 55 % bei 50 m
+  const funkeSchaden = () => { const b = Z.ueberladung ? 20 : 14; return (w) => b * (w <= 22 ? 1 : w >= 50 ? 0.55 : 1 - 0.45 * (w - 22) / 28); };
   // Granit im Bergzorn: jeder Schlag schickt eine Druckwelle hinterher
   const granitSchlag = (e) => {
     if (!Z.bergzorn) return;

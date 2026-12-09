@@ -288,7 +288,7 @@ export class Schuss {
       this.blitzLicht.position.copy(this.blitz.position);
     }
     this.blitzLicht.intensity = this.blitzAn * 2.2;
-    this.weltBlitz.intensity = this.blitzAn * 26;
+    this.weltBlitz.intensity = this.blitzAn * 15;
     this.weltBlitz.position.copy(kamera.position).addScaledVector(_c.set(0, 0, -1).applyQuaternion(kamera.quaternion), 1.0);
 
     // Bolzen fliegen

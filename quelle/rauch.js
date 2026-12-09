@@ -31,7 +31,7 @@ void main() {
     float glut = form * smoothstep( 0.0, 0.25, vD.x );
     float heiss = clamp( vD.x * 1.4 - d * 0.6 + w * 0.4, 0.0, 1.0 );
     vec3 c = mix( vec3( 0.5, 0.06, 0.01 ), mix( vec3( 1.0, 0.42, 0.08 ), vec3( 1.0, 0.92, 0.62 ), smoothstep( 0.6, 1.0, heiss ) ), smoothstep( 0.0, 0.6, heiss ) );
-    gl_FragColor = vec4( c * vF * glut * 3.2 * vNah, 1.0 );
+    gl_FragColor = vec4( c * vF * glut * 2.0 * vNah, 1.0 );
   } else {
     float a = form * smoothstep( 0.0, 0.35, vD.x ) * smoothstep( 1.0, 0.85, vD.x + 0.12 ) * vD.y * vNah;
     // einfache Beleuchtung: oben heller, dazu Glut von unten, solange der Rauch jung ist

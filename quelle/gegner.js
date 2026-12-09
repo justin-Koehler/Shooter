@@ -8,9 +8,9 @@ export const ARTEN = {
   // Soldat: hält Abstand und schießt Salven
   laeufer: { leben: 55, tempo: 3.8, r: 0.45, h: 1.9, reichweite: 34, halte: 15, schaden: 7, takt: 1.5, salve: 3, bolzen: 44, streu: 0.045, punkte: 100, kopf: 2 },
   // Schwerer Nahkämpfer: rennt los und schlägt zu
-  brecher: { leben: 230, tempo: 4.4, r: 0.9, h: 2.5, nah: 2.4, schaden: 22, takt: 1.4, punkte: 300, kopf: 1.5 },
+  brecher: { leben: 230, tempo: 4.4, r: 0.9, h: 2.5, nah: 2.4, schaden: 22, takt: 1.4, punkte: 300, kopf: 1.5, panzer: 0.3 },
   // Endgegner: Kanone, Raketen, Stampfen; Schwachstelle ist der Kern in der Brust
-  koloss: { leben: 2600, tempo: 2.1, r: 1.9, h: 5.5, reichweite: 70, halte: 9, schaden: 9, takt: 2.6, salve: 5, bolzen: 46, streu: 0.05, punkte: 3000, kopf: 1, kern: 2.5, stampf: 20, rakete: 28 },
+  koloss: { leben: 2600, tempo: 2.1, r: 1.9, h: 5.5, reichweite: 70, halte: 9, schaden: 9, takt: 2.6, salve: 5, bolzen: 46, streu: 0.05, punkte: 3000, kopf: 1, kern: 2.5, panzer: 0.2, stampf: 20, rakete: 28 },
 };
 
 // Kälte (Held Frost): bremst erst, friert dann ein; Eingefrorene nehmen mehr Schaden
@@ -24,6 +24,7 @@ export class Schlacht {
     this.nr = 0;
     this.staerke = 1;     // Schaden der Roboter (Schwierigkeit)
     this.schadenSumme = 0;   // ausgeteilter Schaden (lädt die Superkraft)
+    this.zahlen = [];        // jeder Treffer { g, w, art, tot } – für die Schadenszahlen; das Spiel leert die Liste
   }
 
   setze(art, x, z) {
@@ -78,8 +79,12 @@ export class Schlacht {
   treffe(g, schaden, kopf, kern, wucht = 1, stoss = null) {
     if (g.leben <= 0) return;
     let w = schaden * (kern ? g.a.kern : kopf ? g.a.kopf : 1);
+    // Panzer (Brecher, Koloss) schluckt einen Teil – Kopf und Kern treffen ungedämpft
+    const panzer = g.a.panzer && !kopf && !kern;
+    if (panzer) w *= 1 - g.a.panzer;
     if (g.frost) w *= KAELTE.bonus;
     if (g.boss) { w = g.boss.treffer(w, kern, wucht); if (w <= 0) { g.getroffen = 0.06; return; } }
+    const art = kern ? 'kern' : kopf && g.a.kopf > 1 ? 'kopf' : g.frost ? 'frost' : panzer ? 'panzer' : 'normal';
     this.schadenSumme += Math.min(w, g.leben);
     if (stoss && g.art !== 'koloss') {
       const f = g.art === 'brecher' ? 0.45 : g.a.flug ? 1.3 : 1;
@@ -90,6 +95,8 @@ export class Schlacht {
     g.getroffen = 0.18;
     if (g.zustand === 'landet') { g.zustand = 'jagt'; }
     if (g.leben <= 0) { g.leben = 0; g.zustand = 'tot'; }
+    this.zahlen.push({ g, w, art, tot: g.leben <= 0 });
+    if (this.zahlen.length > 400) this.zahlen.splice(0, 200);
   }
 
   // Kälte: menge 0…1 je Treffer. Bei 1 friert der Roboter ein; der Koloss (und jeder Boss) wird nur langsamer.

@@ -117,7 +117,18 @@ export class Bild {
         p.clear = false; p.clearDepth = true;
         c.addPass(p);
       }
-      this.bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.42, 0.75, 0.9);
+      this.bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.34, 0.7, 0.95);
+      // Deckel: sehr helle Stellen (Explosion, Blitz, Sonne) leuchten nur begrenzt über – sonst wird das ganze Bild weiß.
+      this.bloom.materialHighPassFilter.fragmentShader = `
+        uniform sampler2D tDiffuse; uniform vec3 defaultColor; uniform float defaultOpacity, luminosityThreshold, smoothWidth; varying vec2 vUv;
+        void main() {
+          vec4 t = texture2D(tDiffuse, vUv);
+          float m = max(t.r, max(t.g, t.b));
+          if (m > 2.6) t.rgb *= 2.6 / m;
+          float v = dot(t.rgb, vec3(0.2126, 0.7152, 0.0722));
+          gl_FragColor = mix(vec4(defaultColor, defaultOpacity), t, smoothstep(luminosityThreshold, luminosityThreshold + smoothWidth, v));
+        }`;
+      this.bloom.materialHighPassFilter.needsUpdate = true;
       c.addPass(this.bloom);
       c.addPass(new OutputPass());
       this.schliff = new ShaderPass(SCHLIFF);

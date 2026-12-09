@@ -82,7 +82,12 @@ export class Klang {
   }
   aua() { if (this.ctx) { this._ton('sawtooth', 170, 60, 0.2, 0.22); this._stoss(0.12, 480, 0.34, 'lowpass'); } }
   zischen(weit) { if (this.ctx) { const l = Math.max(0, 1 - weit / 50); if (l > 0.03) { this._stoss(0.2, 5200, 0.3 * l, 'highpass'); this._ton('sawtooth', 500, 1700, 0.18, 0.07 * l); } } }
-  marker(tot) { if (this.ctx) this._ton('triangle', tot ? 1300 : 950, tot ? 2000 : 1150, tot ? 0.09 : 0.045, tot ? 0.16 : 0.1); }
+  marker(tot, kopf = false) {
+    if (!this.ctx) return;
+    this._ton('triangle', tot ? 1300 : 950, tot ? 2000 : 1150, tot ? 0.09 : 0.045, tot ? 0.16 : 0.1);
+    // Kopftreffer: helles, kurzes Klingen obendrauf
+    if (kopf) { this._ton('sine', 2350, 2300, 0.07, 0.09); this._ton('square', 3100, 3000, 0.03, 0.025); }
+  }
   warnung(weit) { if (this.ctx) { const l = Math.max(0, 1 - weit / 60); if (l > 0.03) this._ton('sawtooth', 220, 440, 0.3, 0.1 * l); } }
   funk() { if (this.ctx) { this._ton('sine', 1250, 1250, 0.05, 0.05); setTimeout(() => this.ctx && this._ton('sine', 1660, 1660, 0.06, 0.05), 70); } }
   _folge(toene, form = 'triangle', laut = 0.12) { if (!this.ctx) return; toene.forEach(([f, ms, d], k) => setTimeout(() => this.ctx && this._ton(form, f, f * 0.995, d || 0.22, laut), ms)); }
