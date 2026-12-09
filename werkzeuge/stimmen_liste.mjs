@@ -14,6 +14,11 @@ export const FESTE = [
   ['oskar', 'Red light. They actually stop for those.'],
   ['laeufer', 'Please step back.'],
   ['spaeher', 'Position measured. Crews, to this point.'],
+  // the crowd at the monument (kampagne.js _leute)
+  ['laeufer', "Ma'am, please come with us. You will not be harmed."],
+  ['mara', "They're taking someone from the monument! Ten seconds, Jonas!"],
+  ['mara', 'Got them back. Keep that circle tight.'],
+  ['mara', "They're gone. Into a drone. I couldn't see where."],
   // Oskar calls out robots (kampagne.js _begleite)
   ...['Up high, ahead!', 'Up high, left!', 'Up high, right!', 'Up high, behind you!', 'Behind you!', 'Straight ahead!', 'Left, on the street!', 'Right, on the street!'].map((t) => ['oskar', t]),
 ];

@@ -83,7 +83,7 @@ export const MISSIONEN = [
       { typ: 'sicher' },
       { typ: 'halte', ueberleben: true, ort: [0, 0, 0], radius: 20, sekunden: 120, zugleich: 12, takt: 6, endlos: true, landen: true, schutz: { n: 8, r: 4.6, takt: 4 },
         gegner: { laeufer: 15 }, text: 'Defend the people at the monument until the police arrive',
-        tipp: "Stand between them and the monument, Jonas. Every robot that reaches those people hurts someone – shoot the ones closest first.",
+        tipp: "They don't shoot the people, Jonas – they take them. A pair at the monument leads someone off. Stop the pair within ten seconds and they come back.",
         dabei: [
           { wer: 'mara', text: "Police are on their way. Two minutes, Jonas. Keep them off those people." },
           { wer: 'kommissar', text: 'Stay down! Behind the monument, all of you!' },

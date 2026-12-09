@@ -15,7 +15,9 @@
 //   zumPlatz   { ort:[x,z] }                  the drones fly on and circle over the plaza
 //   abzug      {}                             the drones turn back to the sea
 //   leute      { ort:[x,z], n, r }            civilians crouching around the plaza monument
-//   leuteWeg   {}                             one of them is hit and falls
+//   leuteFort  { i, ziel:[x,z], tempo }      a Walker pair leads person i away (they stand up and walk)
+//   leuteFrei  { i }                          freed: they run back to their place and crouch again
+//   leuteWeg   { i }                          led away for good: gone
 //   polizei    { ziel:[x,z], von:[[x,z],…] }  police officers come running (two from each point), take cover and fire at the robots
 import * as THREE from 'three';
 
@@ -366,9 +368,15 @@ export class Ereignisse {
         k.wirkung = n;
         if (W.klang && W.klang.marker) W.klang.marker(true);
       }
+    } else if (e.was === 'leuteFort') {
+      const f = this.leute[e.i];
+      if (f) { const u = f.userData; u.platz = u.platz || { x: f.position.x, z: f.position.z, gier: f.rotation.y }; u.fort = { ziel: { x: e.ziel[0], z: e.ziel[1] }, tempo: e.tempo || 1.4 }; f.scale.set(1, 1, 1); f.position.y = 0; }
+    } else if (e.was === 'leuteFrei') {
+      const f = this.leute[e.i];
+      if (f && f.userData.platz) { const u = f.userData; u.fort = { ziel: u.platz, tempo: 4.2, heim: true }; }
     } else if (e.was === 'leuteWeg') {
-      const f = this.leute.find((q) => !q.userData.weg);
-      if (f) { f.userData.weg = true; f.rotation.z = Math.PI / 2; f.position.y = 0.2; if (W.klang && W.klang.marker) W.klang.marker(false); }
+      const f = e.i !== undefined ? this.leute[e.i] : this.leute.find((q) => !q.userData.weg);
+      if (f) { f.userData.weg = true; f.userData.fort = null; f.visible = false; if (W.klang && W.klang.marker) W.klang.marker(false); }
     } else if (e.was === 'polizei') {
       const [tx, tz] = e.ziel;
       (e.von || []).forEach(([x, z], i) => {
@@ -437,6 +445,15 @@ export class Ereignisse {
     const W = this.w;
     this.zeit += dt;
     this._invasion(dt);
+    // people being led away walk with their escort; freed ones run back and crouch again
+    for (const f of this.leute) {
+      const u = f.userData, z = u.fort;
+      if (!z) continue;
+      const dx = z.ziel.x - f.position.x, dz = z.ziel.z - f.position.z, l = Math.hypot(dx, dz), v = z.tempo * dt;
+      if (l <= v) { f.position.x = z.ziel.x; f.position.z = z.ziel.z; if (z.heim) { u.fort = null; f.scale.set(1, 0.72, 1); f.position.y = -0.45; f.rotation.y = u.platz.gier; } continue; }
+      f.position.x += dx / l * v; f.position.z += dz / l * v; f.rotation.y = Math.atan2(dx, dz);
+      f.position.y = Math.abs(Math.sin(this.zeit * z.tempo * 4)) * 0.05;
+    }
     if (this.kastenListe) for (const k of this.kastenListe.values()) {
       const u = k.netz.userData;
       if (k.zustand === 'aus') { const p = 0.5 + 0.5 * Math.sin(this.zeit * 4); u.ring.material.opacity = 0.25 + 0.45 * p; u.ring.scale.setScalar(1 + p * 0.25); }

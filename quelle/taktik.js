@@ -78,7 +78,8 @@ export class Trupp {
         : Math.round(kandidaten.length * (fern ? TAKTIK.auftragFern : TAKTIK.auftrag) / L.length);
       if (jetzt.length < soll) {
         // the nearest free ones take the job
-        const frei = kandidaten.filter((g) => !g.auftrag).sort((a, b) => Math.hypot(a.k.x - s.x, a.k.z - s.z) - Math.hypot(b.k.x - s.x, b.k.z - s.z));
+        // for someone being led away, the ones at the crowd may switch over (the pair that takes them)
+        const frei = kandidaten.filter((g) => !g.auftrag || (s.abfuehren && g.auftrag !== s && !g.auftrag.abfuehren)).sort((a, b) => Math.hypot(a.k.x - s.x, a.k.z - s.z) - Math.hypot(b.k.x - s.x, b.k.z - s.z));
         for (const g of frei.slice(0, soll - jetzt.length)) { g.auftrag = s; g.platz = null; if (g.art !== 'krabbler') this._ruf(e, g, s.wer === 'leute' ? 'auftrag' : 'begleiter'); }
       } else if (jetzt.length > soll + (s.abfuehren ? 0 : 1)) for (const g of jetzt.slice(soll)) g.auftrag = null;
     }

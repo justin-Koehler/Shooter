@@ -55,24 +55,39 @@ test('halte with landen: robots arrive by drone, in groups of up to five', () =>
   assert.ok(w.ereignisse.some((e) => e.was === 'leute' && e.n === 3), 'the civilians are placed');
 });
 
-test('civilians: a robot next to them hurts one every few seconds; nobody near, nobody hurt', () => {
+test('civilians: never shot – a Walker pair at the monument leads one away; one robot alone does nothing', () => {
   const w = welt(), k = new Kampagne([halteSchritt()], w, { mission: 0 });
+  w.schuetz = []; w.schuetzlinge = (L) => { w.schuetz = L; };
   k.zustand = 'laeuft'; k._beginne(0);
-  laufe(k, 10);
-  assert.equal(w.ereignisse.filter((e) => e.was === 'leuteWeg').length, 0);
-  w.nah = 1;
+  w.nah = 1; laufe(k, 10);
+  assert.equal(w.ereignisse.filter((e) => e.was === 'leuteFort').length, 0, 'a single robot takes nobody');
+  w.nah = 2;
   const ev = laufe(k, 4.2);
-  assert.equal(w.ereignisse.filter((e) => e.was === 'leuteWeg').length, 1);
-  assert.ok(ev.some((e) => e.typ === 'leuteWeg' && e.rest === 2));
-  assert.match(w.zielText, /2 civilians/);
+  const fort = w.ereignisse.find((e) => e.was === 'leuteFort');
+  assert.ok(fort && ev.some((e) => e.typ === 'leuteFort'), 'the pair leads someone away');
+  assert.ok(w.schuetz.some((p) => p.abfuehren), 'the person walking away is a protectee of its own (the pair escorts them)');
+  assert.match(w.zielText, /taking someone! \d+ s/);
+  assert.equal(w.ereignisse.filter((e) => e.was === 'leuteWeg').length, 0, 'nobody falls');
 });
 
-test('civilians: when all of them fall, back to the last safe point and they are there again', () => {
+test('civilians: stop the pair in time and they come back; too late and they are gone', () => {
+  const w = welt(), k = new Kampagne([halteSchritt()], w, { mission: 0 });
+  k.zustand = 'laeuft'; k._beginne(0);
+  w.nah = 2; laufe(k, 4.2);
+  w.nah = 0; laufe(k, 3);
+  assert.ok(w.ereignisse.some((e) => e.was === 'leuteFrei'), 'freed');
+  assert.match(w.zielText, /3 civilians/);
+  w.nah = 2; const ev = laufe(k, 4.2 + 10.5);
+  assert.equal(w.ereignisse.filter((e) => e.was === 'leuteWeg').length, 1);
+  assert.ok(ev.some((e) => e.typ === 'leuteWeg' && e.rest === 2));
+});
+
+test('civilians: when all of them are taken, back to the last safe point and they are there again', () => {
   const w = welt(), k = new Kampagne([halteSchritt()], w, { mission: 0 });
   k.zustand = 'laeuft'; k._beginne(0);
   laufe(k, 1);
   w.nah = 2;
-  laufe(k, 6.5);
+  laufe(k, 3 * 14.5);
   assert.equal(w.versetzt.length, 1, 'sent back');
   assert.equal(w.ereignisse.filter((e) => e.was === 'leute').length, 2, 'the step starts again with everyone');
   assert.equal(k.schrittNr, 1);

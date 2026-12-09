@@ -385,7 +385,7 @@ async function start() {
     if (e.typ === 'start') { anzeige.banner(e.titel, `Chapter ${e.kapitel} · ${KAPITEL[e.kapitel - 1] || ''}`, 3.4); klang.fanfare(); }
     else if (e.typ === 'geschafft') { anzeige.banner('Mission complete', e.titel, 3.4, 'blau'); klang.geschafft(); held.heile(100); ereignisse.leeren(); }
     else if (e.typ === 'gesichert') anzeige.hinweis('Secured', 1.6);
-    else if (e.typ === 'leuteWeg') anzeige.hinweis(e.rest > 0 ? `A civilian is down – ${e.rest} left. Keep the robots off them!` : 'The civilians are lost', 2.4);
+    else if (e.typ === 'leuteWeg') anzeige.hinweis(e.rest > 0 ? `They took a civilian – ${e.rest} left. Stop the pairs at the monument!` : 'The civilians are gone', 2.4);
     else if (e.typ === 'ende') anzeige.banner('The city is free', 'Campaign complete', 6, 'blau');
     else if (e.typ === 'gescheitert') anzeige.hinweis('Funke fell – back at the last safe point', 3);
   });
@@ -1136,7 +1136,8 @@ async function start() {
           }
           else if (e.typ === 'speichern') { if (e.stand.mission > kampagneStand()) merk.setz(KAMPAGNE_SPEICHER, String(e.stand.mission)); }
           else if (e.typ === 'gesichert') anzeige.hinweis('Secured', 1.6);
-          else if (e.typ === 'leuteWeg') anzeige.hinweis(e.rest > 0 ? `A civilian is down – ${e.rest} left. Keep the robots off them!` : 'The civilians are lost', 2.4);
+          else if (e.typ === 'leuteWeg') anzeige.hinweis(e.rest > 0 ? `They took a civilian – ${e.rest} left. Stop the pairs at the monument!` : 'The civilians are gone', 2.4);
+          else if (e.typ === 'leuteFort') anzeige.hinweis('A Walker pair is leading someone away – stop them!', 2.4);
           else if (e.typ === 'ende') { anzeige.banner('The city is free', 'Campaign complete', 6, 'blau'); lauf.siegUhr = 7; }
         }
         if (lauf.siegUhr > 0) { lauf.siegUhr -= dt; if (lauf.siegUhr <= 0) haltMit('sieg'); }

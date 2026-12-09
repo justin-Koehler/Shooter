@@ -86,3 +86,14 @@ test('switch boxes: lamps blind Scouts, a red light halts Walkers once', () => {
   la.starr = 0; S.schritt(0.05, { x: 100, y: 0, z: 100, h: 1.8, r: 0.36, vx: 0, vz: 0 }, []);
   assert.ok(!(la.starr > 0), 'only once');
 });
+
+test('the crowd: two of the robots at the monument switch over to the person they lead away', () => {
+  const menge = { wer: 'leute', x: 0, z: 0, r: 2.8, h: 1.7, schutz: true };
+  const G = Array.from({ length: 6 }, (_, i) => roboter('laeufer', 3 + i, 3));
+  const T = new Trupp(fest), held = { x: 80, z: 80 };
+  T.plane(0.5, { gegner: G, raum: offen, schuetzlinge: [menge] }, held, []);
+  assert.ok(G.filter((g) => g.auftrag === menge).length >= 2, 'robots at the crowd');
+  const mensch = { wer: 'mensch', x: 4, z: 2, r: 0.45, h: 1.8, schutz: true, abfuehren: true, gefangen: false };
+  T.uhr = 0; T.plane(0.5, { gegner: G, raum: offen, schuetzlinge: [menge, mensch] }, held, []);
+  assert.equal(G.filter((g) => g.auftrag === mensch).length, 2, 'a pair takes them');
+});

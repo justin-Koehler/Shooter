@@ -128,13 +128,14 @@ export class Kampagne {
     }
     else if (d.typ === 'halte') {
       w.marke(d.ort); s.offen = liste(d.gegner, this._milde()); s.uhr = d.sekunden; s.takt = d.takt || d.sekunden * 0.8 / Math.max(1, Math.ceil(s.offen.length / 3));
-      // schutz: civilians at the marker – a robot close to them hurts them; if all fall, back to the last safe point
+      // schutz: civilians at the marker – the Legion never shoots them, a Walker pair leads one away; the player has
+      // frist seconds to stop the pair, or that person is gone. If all are gone, back to the last safe point
       if (d.schutz) {
-        // the crowd at the marker is a target of its own: some robots go for it and shoot at it
+        // the crowd at the marker is a target of its own: some robots go for it
         s.schutz = { wer: 'leute', x: d.ort[0], y: 0, z: d.ort[1], r: (d.schutz.r || 5.5) * 0.6, h: 1.7, schutz: true, vx: 0, vz: 0 };
         if (w.schuetzlinge) w.schuetzlinge([s.schutz]);
       }
-      if (d.schutz) { s.leute = d.schutz.n; s.leuteUhr = 0; if (w.ereignis) w.ereignis({ was: 'leute', ort: d.ort, n: d.schutz.n, r: d.schutz.r || 5.5 }); }
+      if (d.schutz) { s.leute = d.schutz.n; s.leuteUhr = 0; s.fort = null; s.weg = new Set(); if (w.ereignis) w.ereignis({ was: 'leute', ort: d.ort, n: d.schutz.n, r: d.schutz.r || 5.5 }); }
     }
     else if (d.typ === 'boss') { w.marke(d.ort); s.offen = ['koloss', ...liste(d.begleit)]; w.boss(true, d); }
     else if (d.typ === 'begleite') {
@@ -310,6 +311,46 @@ export class Kampagne {
     return false;
   }
 
+  // the crowd at the monument (bible: the Legion takes people, it never shoots them). Returns true if all are gone.
+  _leute(s, d, dt) {
+    const w = this.w, n = d.schutz.n, r = d.schutz.r || 5.5, f = s.fort;
+    if (s.spaeter && (s.spaeter.t -= dt) <= 0) { w.funk(s.spaeter.wer, s.spaeter.text); s.spaeter = null; }
+    if (f) {
+      // one of them is being led away: walking with the pair, the player has frist seconds
+      f.t += dt; f.frist -= dt;
+      const l = Math.hypot(f.ziel.x - f.von.x, f.ziel.z - f.von.z) || 1, a = Math.min(1, f.t * 1.4 / l);
+      f.p.x = f.von.x + (f.ziel.x - f.von.x) * a; f.p.z = f.von.z + (f.ziel.z - f.von.z) * a; f.p.gefangen = f.t > 1.5;
+      if (f.t > 2 && w.nahe(f.p.x, f.p.z, 3.2) === 0) {
+        s.fort = null; if (w.schuetzlinge) w.schuetzlinge([s.schutz]);
+        if (w.ereignis) w.ereignis({ was: 'leuteFrei', i: f.i });
+        w.funk('mara', 'Got them back. Keep that circle tight.', 'jetzt');
+      } else if (f.frist <= 0) {
+        s.fort = null; s.weg.add(f.i); s.leute--; if (w.schuetzlinge) w.schuetzlinge([s.schutz]);
+        if (w.ereignis) w.ereignis({ was: 'leuteWeg', i: f.i });
+        this.ereignis.push({ typ: 'leuteWeg', rest: s.leute });
+        w.funk('mara', "They're gone. Into a drone. I couldn't see where.", 'jetzt');
+        if (s.leute <= 0) { this.gescheitert(); return true; }
+      }
+      return false;
+    }
+    // a pair at the crowd for a few seconds: they pick one and lead them away
+    const dran = w.nahe(d.ort[0], d.ort[1], r + 3.5);
+    s.leuteUhr = dran >= 2 ? s.leuteUhr + dt : Math.max(0, s.leuteUhr - dt);
+    if (s.leuteUhr < (d.schutz.takt || 4)) return false;
+    s.leuteUhr = 0;
+    let i = 0; while (s.weg.has(i) && i < n) i++;
+    const a = i / n * Math.PI * 2 + 0.3, von = { x: d.ort[0] + Math.cos(a) * r, z: d.ort[1] + Math.sin(a) * r };
+    const ziel = { x: d.ort[0] + Math.cos(a) * (r + 26), z: d.ort[1] + Math.sin(a) * (r + 26) };
+    const p = { wer: 'mensch', x: von.x, y: 0, z: von.z, r: 0.45, h: 1.8, schutz: true, abfuehren: true, gefangen: false, vx: 0, vz: 0, hx: Math.cos(a), hz: Math.sin(a) };
+    s.fort = { i, von, ziel, p, t: 0, frist: d.schutz.frist || 10 };
+    if (w.schuetzlinge) w.schuetzlinge([s.schutz, p]);
+    if (w.ereignis) w.ereignis({ was: 'leuteFort', i, ziel: [ziel.x, ziel.z], tempo: 1.4 });
+    w.funk('laeufer', "Ma'am, please come with us. You will not be harmed.", 'jetzt');
+    s.spaeter = { wer: 'mara', text: "They're taking someone from the monument! Ten seconds, Jonas!", t: 2 };
+    this.ereignis.push({ typ: 'leuteFort' });
+    return false;
+  }
+
   _nachschub(s, um, max, min, weit, landen = false) {
     const w = this.w, frei = max - w.lebend();
     if (!s.offen.length || frei <= 0) return;
@@ -369,19 +410,10 @@ export class Kampagne {
       const drin = Math.hypot(hier.x - d.ort[0], hier.z - d.ort[1]) < (d.radius || 14);
       if (drin) s.uhr -= dt;
       if (d.endlos && !s.offen.length) s.offen = liste(d.gegner, this._milde());   // the drones keep coming until the time is up
-      w.ziel(`${d.text} – ${Math.max(0, Math.ceil(s.uhr))} s${s.leute !== undefined ? ` · ${s.leute} civilians` : ''}${drin ? '' : ' (back into the zone!)'}`);
+      w.ziel(`${d.text} – ${Math.max(0, Math.ceil(s.uhr))} s${s.leute !== undefined ? ` · ${s.leute} civilians` : ''}${s.fort ? ` – they're taking someone! ${Math.max(0, Math.ceil(s.fort.frist))} s` : ''}${drin ? '' : ' (back into the zone!)'}`);
       s.spawnUhr -= dt;
       if (s.spawnUhr <= 0) { s.spawnUhr = s.takt; this._nachschub(s, d.ort, d.zugleich || 9, 22, 46, d.landen); }
-      if (s.leute !== undefined && w.nahe) {
-        const n = w.nahe(d.ort[0], d.ort[1], (d.schutz.r || 5.5) + 3.5);
-        s.leuteUhr += dt * n;
-        if (s.leuteUhr >= (d.schutz.takt || 4)) {
-          s.leuteUhr = 0; s.leute--;
-          if (w.ereignis) w.ereignis({ was: 'leuteWeg' });
-          this.ereignis.push({ typ: 'leuteWeg', rest: s.leute });
-          if (s.leute <= 0) { this.gescheitert(); return this.ereignis; }
-        }
-      }
+      if (s.leute !== undefined && w.nahe && this._leute(s, d, dt)) return this.ereignis;
       fertig = s.uhr <= 0;
     } else if (d.typ === 'zerstoere') {
       const offen = s.ids.filter((id) => w.objektLebt(id));
