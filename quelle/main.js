@@ -30,8 +30,9 @@ import { Anzeige, winkelZu } from './anzeige.js';
 import { Menue } from './menue.js';
 import { Wellen, welle as wellenPlan, punkteFuer } from './wellen.js';
 import { Kampagne } from './kampagne.js';
-import { MISSIONEN, SPRECHER, KAPITEL } from './kampagne_daten.js';
-import { HELDEN, HELDEN_WAEHLBAR, Faeuste, FAUST, Blitz } from './helden.js';
+import { MISSIONEN as ALLE_MISSIONEN, SPRECHER, KAPITEL as ALLE_KAPITEL } from './kampagne_daten.js';
+import { FOKUS, fokusAn, fokusMissionen } from './fokus.js';
+import { HELDEN, HELDEN_WAEHLBAR as ALLE_WAEHLBAR, Faeuste, FAUST, Blitz } from './helden.js';
 import { GEFUEHL, schussFaktor, Gnade } from './gefuehl.js';
 import { Heldenbild2 } from './heldenbild2.js';
 import { baueKraefte } from './kraefte.js';
@@ -45,6 +46,13 @@ import { GRENZE } from './plan.js';
 
 const $ = (id) => document.getElementById(id);
 const url = new URLSearchParams(location.search);
+// Fokus: ein Held, ein Kapitel (fokus.js) – ?fokus=aus zeigt alles
+const fokus = fokusAn(location.search);
+const MISSIONEN = fokus ? fokusMissionen(ALLE_MISSIONEN) : ALLE_MISSIONEN;
+const KAPITEL = fokus ? ALLE_KAPITEL.slice(0, FOKUS.kapitel) : ALLE_KAPITEL;
+const HELDEN_WAEHLBAR = fokus ? [FOKUS.held] : ALLE_WAEHLBAR;
+const KAMPAGNE_SPEICHER = fokus ? FOKUS.speicher : 'kampagne';
+if (fokus) document.body.classList.add('fokus');
 const warte = () => new Promise((r) => setTimeout(r, 0));
 // Der Speicher des Browsers kann fehlen oder gesperrt sein (eingebettete Seiten): dann geht es ohne.
 const merk = {
@@ -99,7 +107,7 @@ async function start() {
   const lichthafen = url.get('stadt') === 'lichthafen';
   const W = lichthafen ? baueLichtbild(scene, M) : baueWelt(scene, T, M, V, { fern: S.fern, kit });
   const GB = W.graubox;
-  if (GB) { Object.assign(GRENZE, GB.grenze); nutzeNetz(GB.netz, GB.punkte); kampagneNachLichthafen(MISSIONEN, GB.punkte); }
+  if (GB) { Object.assign(GRENZE, GB.grenze); nutzeNetz(GB.netz, GB.punkte); kampagneNachLichthafen(ALLE_MISSIONEN, GB.punkte); }
 
   melde('Traffic …', 0.75); await warte();
   const r = zufall(99);
@@ -211,7 +219,7 @@ async function start() {
     else if (lauf.kampagne && lauf.kampagne.aktuell) f *= KAPITEL_STAERKE[lauf.kampagne.aktuell.kapitel - 1] || 1;
     return f;
   };
-  const kampagneStand = () => Math.max(0, Math.min(MISSIONEN.length, parseInt(merk.hol('kampagne') || '0', 10) || 0));
+  const kampagneStand = () => Math.max(0, Math.min(MISSIONEN.length, parseInt(merk.hol(KAMPAGNE_SPEICHER) || '0', 10) || 0));
   const vollesMagazin = () => Object.assign(blaster, { magazin: blaster.groesse, rest: 0, warte: 0, streuung: 0 });
 
   // Die Kampagne spricht nur über diese schmale Schnittstelle mit dem Spiel.
@@ -238,7 +246,7 @@ async function start() {
   const hauptInfo = () => {
     const st = kampagneStand(), bw = parseInt(merk.hol('bestwelle') || '0', 10) || 0, bp = parseInt(merk.hol('bestpunkte') || '0', 10) || 0;
     menue.haupt({
-      kampagne: st === 0 ? `${KAPITEL.length} chapters, ${MISSIONEN.length} missions: Funke against the Steel Legion` : st >= MISSIONEN.length ? 'Completed – replay missions' : `Continue with mission ${st + 1}: ${MISSIONEN[st].titel}`,
+      kampagne: st === 0 ? `${KAPITEL.length > 1 ? KAPITEL.length + ' chapters' : 'Chapter 1 · ' + KAPITEL[0]}, ${MISSIONEN.length} missions: Funke against the Steel Legion` : st >= MISSIONEN.length ? 'Completed – replay missions' : `Continue with mission ${st + 1}: ${MISSIONEN[st].titel}`,
       wellen: bw ? `Rekord: Welle ${bw} · ${bp.toLocaleString('de-DE')} Punkte` : 'Hold the city as long as you can',
     });
   };
@@ -323,7 +331,7 @@ async function start() {
       const b = document.querySelector('[data-a="neu"] b');
       if (kampagneStand() > 0 && performance.now() - neuSicher > 4000) { neuSicher = performance.now(); b.textContent = 'Sure? Erase progress'; setTimeout(() => { b.textContent = 'Start over'; }, 4000); return; }
       b.textContent = 'Start over'; neuSicher = 0;
-      merk.setz('kampagne', '0'); beginne('kampagne', { mission: 0 });
+      merk.setz(KAMPAGNE_SPEICHER, '0'); beginne('kampagne', { mission: 0 });
     }
     else if (a === 'helden') { menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId); menue.zeige('helden'); }
     else if (a === 'held') { waehleHeld(w); klang.sammeln(); menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId); setTimeout(() => { if (menue.seite === 'helden') menue.zurueck(); }, 260); }
@@ -708,7 +716,7 @@ async function start() {
             held.heile(100); gefecht.raeume(); verkehr.fuellen();
             if (!url.get('wetter') && wetter.rest > 1e6) wetter.rest = 30 + Math.random() * 60;
           }
-          else if (e.typ === 'speichern') { if (e.stand.mission > kampagneStand()) merk.setz('kampagne', String(e.stand.mission)); }
+          else if (e.typ === 'speichern') { if (e.stand.mission > kampagneStand()) merk.setz(KAMPAGNE_SPEICHER, String(e.stand.mission)); }
           else if (e.typ === 'gesichert') anzeige.hinweis('Secured', 1.6);
           else if (e.typ === 'ende') { anzeige.banner('The city is free', 'Campaign complete', 6, 'blau'); lauf.siegUhr = 7; }
         }

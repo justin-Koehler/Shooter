@@ -3,6 +3,11 @@
 Quelle: Bibel (alle 8 Tabs) + Bestand im Code. Regel: erst Graubox spielbar, dann schön.
 Nach jedem Schritt: Tests grün, spielbarer Stand, Push, Seite neu.
 
+## Fokus (Entscheidung Nutzer, 9. Dezember)
+Erst ein Held und ein Kapitel ganz fertig: Funke und Kapitel 1 „Blech am Himmel“ (Blech am Platz, Sendepause, Lindenpark).
+Granit, Volta, Wellenmodus, Freies Erkunden und die alte Stadt sind ausgeblendet (quelle/fokus.js), der Code bleibt; ?fokus=aus zeigt alles.
+Kapitel 1 speichert unter eigenem Schlüssel (kampagne-k1), alte Spielstände bleiben unberührt.
+
 ## Bauplan der Bibel (Stand 9. Dezember, Tab „Start hier“) – gilt ab jetzt
 Sicherungspunkt vor Stufe 1: Commit cfaeee1. Eine Stufe ist fertig, wenn sie gespielt und geprüft ist.
 - [ ] 1 Leerer Platz: Funke mit Wucht und Nachsicht (Tab Spielgefühl) gegen einzelne Läufer – fertig, wenn Laufen, Schießen und ein Gegner Spaß machen (Urteil: Nutzer)

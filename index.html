@@ -214,6 +214,7 @@
   body.handy #t-schild.da { display: flex; }
   /* Heldenwahl */
   #m-helden { width: min(1180px, 96vw); }
+  body.fokus .nicht-fokus { display: none !important; }
   #karten { display: flex; gap: clamp(10px, 1.6vw, 22px); overflow-x: auto; padding: 6px 4px 14px; scroll-snap-type: x mandatory; touch-action: pan-x pan-y; }
   .heldkarte { --farbe: #3fd0ff; position: relative; flex: 1 0 min(300px, 78vw); scroll-snap-align: center; text-align: left; border: 3px solid var(--tinte); padding: 0; color: var(--papier); background: #10131b; box-shadow: 6px 6px 0 var(--tinte); transform: skewX(-4deg); transition: transform 0.12s, box-shadow 0.12s; overflow: hidden; cursor: pointer; }
   .heldkarte:hover, .heldkarte:focus-visible { transform: skewX(-4deg) translate(-3px, -4px); box-shadow: 10px 10px 0 var(--tinte), 0 0 0 3px var(--farbe); outline: none; }
@@ -547,11 +548,11 @@
   <div id="m-kopf"><div class="stempel">Station 9 · Lighthaven</div><h1>IRON<span>PANTHEON</span></h1><p>The Steel Legion is coming. The city needs a spark.<span id="quer">Tip: turn your phone sideways.</span></p></div>
   <nav class="tafel" id="m-haupt">
     <button class="haupt" data-a="kampagne"><b>Campaign</b><small id="i-kampagne">The story of Funke and the Steel Legion</small></button>
-    <button id="b-held" data-a="helden"><b>Hero: <span id="i-held">Funke</span></b><small id="i-held-klein">Choose from three heroes</small></button>
+    <button id="b-held" class="nicht-fokus" data-a="helden"><b>Hero: <span id="i-held">Funke</span></b><small id="i-held-klein">Choose from three heroes</small></button>
     <button data-a="platz"><b>Empty Plaza</b><small>Feel test: one Walker at a time</small></button>
-    <button data-a="wellen"><b>Wave Mode</b><small id="i-wellen">Hold the city as long as you can</small></button>
-    <button data-a="frei"><b>Free Roam</b><small>The city without robots</small></button>
-    <button data-a="stadt" id="b-stadt"><b id="i-stadt">Lighthaven (greybox)</b><small id="i-stadt-klein">The new city, grey and walkable</small></button>
+    <button class="nicht-fokus" data-a="wellen"><b>Wave Mode</b><small id="i-wellen">Hold the city as long as you can</small></button>
+    <button class="nicht-fokus" data-a="frei"><b>Free Roam</b><small>The city without robots</small></button>
+    <button class="nicht-fokus" data-a="stadt" id="b-stadt"><b id="i-stadt">Lighthaven (greybox)</b><small id="i-stadt-klein">The new city, grey and walkable</small></button>
     <button class="klein" data-a="einstellungen"><b>Settings</b></button>
   </nav>
   <nav class="tafel" id="m-helden">
