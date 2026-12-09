@@ -84,7 +84,7 @@ test('Flamethrower: 8 s, 12 m, 320 a second, then the rifle comes back', () => {
   const b = new Brenner();
   b.ulti();
   assert.ok(b.flammenwerfer);
-  assert.deepEqual([FUNKE.werfer.dauer, FUNKE.werfer.reichweite, FUNKE.werfer.dps], [8, 12, 320]);
+  assert.deepEqual([FUNKE.werfer.dauer, FUNKE.werfer.reichweite, FUNKE.werfer.dps], [8, 12, 520]);
   for (let i = 0; i < 8; i++) b.schritt(1.01);
   assert.ok(!b.flammenwerfer);
 });
@@ -123,13 +123,13 @@ test('Grenade patch: 25 damage a second inside, sets robots alight, goes out', (
   assert.ok(!S.imFeuer(0, 0), 'burnt out after 6 s');
 });
 
-test('Flamethrower charge: extremely slow with time (over 8 minutes), faster by bringing robots down', () => {
+test('Flamethrower charge: hard to get – over 16 minutes by time alone, faster by bringing robots down', () => {
   const zeit = 100 / FUNKE.ulti.jeSekunde;
-  assert.ok(zeit >= 480 && zeit <= 600, `${zeit} s to full by time alone`);
-  assert.equal(ultiFuerAbschuss('laeufer'), 2.5);
+  assert.ok(zeit >= 960 && zeit <= 1200, `${zeit} s to full by time alone`);
+  assert.equal(ultiFuerAbschuss('laeufer'), 1.5);
   assert.ok(ultiFuerAbschuss('brecher') > ultiFuerAbschuss('laeufer'));
   assert.ok(ultiFuerAbschuss('krabbler') < 1, 'swarm drones barely count');
-  // a mission's worth: about six minutes and some thirty Walkers come to roughly one flamethrower
-  const mission = 360 * FUNKE.ulti.jeSekunde + 30 * ultiFuerAbschuss('laeufer');
-  assert.ok(mission >= 100 && mission < 200, `${mission}`);
+  // a mission's worth: about six minutes and some forty Walkers come to roughly one flamethrower
+  const mission = 360 * FUNKE.ulti.jeSekunde + 40 * ultiFuerAbschuss('laeufer');
+  assert.ok(mission >= 90 && mission < 130, `${mission}`);
 });

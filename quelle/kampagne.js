@@ -8,7 +8,7 @@
 import { aufStrasse, netzAn } from './pfad.js';
 import { ARTEN } from './gegner.js';
 
-export const SCHRITTE = ['funk', 'geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'setze', 'warte', 'sicher'];
+export const SCHRITTE = ['funk', 'geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'setze', 'warte', 'sicher', 'begleite'];
 const ZEITEN = ['tag', 'abend', 'nacht', 'dunkel', 'stromlos'];   // stromlos: the power cut of mission 1   // dunkel: die dunkle Minute des Lichterfests (Auftrag 1)
 
 const anzahl = (g) => Object.values(g || {}).reduce((a, b) => a + b, 0);
@@ -52,7 +52,14 @@ export function pruefe(missionen, sprecher) {
       for (const l of s.dabei || []) funk(l, w + ' dabei');
       if (s.typ === 'funk') funk(s, w);
       if (['geh', 'kampf', 'halte', 'boss'].includes(s.typ)) ort(s.ort, w);
-      if (['geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss'].includes(s.typ) && (!s.text || s.text.length > 70)) f.push(`${w}: Auftragstext fehlt oder ist länger als 70 Zeichen`);
+      if (s.typ === 'begleite') {
+        ort(s.von, w + ' von'); ort(s.ort, w);
+        if (!sprecher[s.wer]) f.push(`${w}: unbekannter Begleiter "${s.wer}"`);
+        const u = s.unterwegs;
+        if (u) { if (!(u.alle >= 20) || !(u.start >= 1) || !(u.mehr >= 0) || !Array.isArray(u.gegner) || !u.gegner.length) f.push(`${w}: unterwegs braucht alle (ab 20 m), start, mehr und gegner`); else for (const a of u.gegner) if (!ARTEN[a] || a === 'koloss') f.push(`${w}: unbekannter Roboter "${a}"`); }
+        kampf++;
+      }
+      if (['geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'begleite'].includes(s.typ) && (!s.text || s.text.length > 70)) f.push(`${w}: Auftragstext fehlt oder ist länger als 70 Zeichen`);
       if (s.typ === 'kampf' && s.dunkel) { const k = s.dunkel; if (!(k.sekunden > 0 && k.sekunden <= 90)) f.push(`${w}: dunkel.sekunden zwischen 0 und 90`); if (k.zeigt) gegner(k.zeigt, w, 16, true); if (k.danach && !ZEITEN.includes(k.danach)) f.push(`${w}: dunkel.danach unbekannt`); for (const l of k.funk || []) funk(l, w); }
       if (s.typ === 'kampf') { gegner(s.gegner, w, 16, false); if (!anzahl(s.gegner)) f.push(`${w}: keine Roboter`); kampf++; }
       if (s.typ === 'halte') { gegner(s.gegner, w, 40, false); if (!(s.sekunden >= 20 && s.sekunden <= 150)) f.push(`${w}: sekunden zwischen 20 und 150`); kampf++; }
@@ -123,6 +130,13 @@ export class Kampagne {
       if (d.schutz) { s.leute = d.schutz.n; s.leuteUhr = 0; if (w.ereignis) w.ereignis({ was: 'leute', ort: d.ort, n: d.schutz.n, r: d.schutz.r || 5.5 }); }
     }
     else if (d.typ === 'boss') { w.marke(d.ort); s.offen = ['koloss', ...liste(d.begleit)]; w.boss(true, d); }
+    else if (d.typ === 'begleite') {
+      // someone walks with you: { wer, von, ort, tempo, leben, schaden, unterwegs: { alle (m), start, mehr, gegner: [arten] } }
+      s.tech = { x: d.von[0], z: d.von[1], gier: 0 }; s.leben = d.leben || 100; s.weg = 0; s.welle = 0; s.markeUhr = 0;
+      s.naechste = d.unterwegs ? d.unterwegs.alle : Infinity;
+      w.marke([s.tech.x, s.tech.z]);
+      if (w.begleiter) w.begleiter({ wer: d.wer, x: s.tech.x, z: s.tech.z, gier: 0, laeuft: false, duckt: false, leben: 1 });
+    }
     else if (d.typ === 'zerstoere') {
       w.marke(d.orte[0]);
       for (const o of d.orte) { s.ids.push(w.objekt(d.was, o[0], o[1], d.leben || 160)); const p = w.plaetze(anzahl(d.wachen), o, 4, 12), q = liste(d.wachen); q.forEach((art, k) => { if (p[k]) w.setze(art, p[k].x, p[k].z, { wache: true }); }); }
@@ -173,6 +187,43 @@ export class Kampagne {
   }
 
   _milde() { return this.w.milde ? this.w.milde() : 1; }
+
+  // One frame of an escort. He walks along the streets while you are with him and no robot is close; robots right next
+  // to him hurt him; every few dozen metres a drone drops a group near him, each group bigger than the last.
+  // Returns true when he fell (the mission went back to the safe point).
+  _begleite(s, d, hier, dt) {
+    const w = this.w, t = s.tech, ziel = { x: d.ort[0], z: d.ort[1] };
+    const rest = Math.hypot(t.x - ziel.x, t.z - ziel.z);
+    const mit = Math.hypot(hier.x - t.x, hier.z - t.z) < (d.nah || 16);
+    const gefahr = w.nahe ? w.nahe(t.x, t.z, 9) : 0;
+    let laeuft = false;
+    if (mit && !gefahr && rest > 0.05) {
+      const n = (w.weg && w.weg(t, ziel)) || ziel, dx = n.x - t.x, dz = n.z - t.z, l = Math.hypot(dx, dz);
+      if (l > 0.01) { const v = Math.min(l, (d.tempo || 3.2) * dt); t.x += dx / l * v; t.z += dz / l * v; s.weg += v; t.gier = Math.atan2(dx, dz); laeuft = true; }
+    }
+    const dran = w.nahe ? w.nahe(t.x, t.z, 3.5) : 0;
+    if (dran) {
+      s.leben -= dran * (d.schaden || 6) * dt;
+      if (s.leben <= 0) { if (w.begleiter) w.begleiter(null); this.gescheitert(); return true; }
+    }
+    const u = d.unterwegs;
+    if (u && s.weg >= s.naechste) {
+      s.naechste += u.alle;
+      const n = Math.round(u.start + s.welle * u.mehr), fr = [];
+      for (let i = 0; i < n; i++) fr.push(u.gegner[(s.welle + i) % u.gegner.length]);
+      s.welle++;
+      const p = w.plaetze(1, [t.x, t.z], 16, 32)[0];
+      if (p && w.landen) w.landen(p.x, p.z, fr);
+    }
+    s.markeUhr -= dt;
+    if (s.markeUhr <= 0) {
+      s.markeUhr = 0.5; w.marke([Math.round(t.x * 10) / 10, Math.round(t.z * 10) / 10]);
+      const zustand = gefahr ? ' – robots at him!' : !mit ? ' – he waits for you' : '';
+      w.ziel(`${d.text} – ${Math.round(rest)} m · ${Math.max(0, Math.ceil(s.leben / (d.leben || 100) * 100))}%${zustand}`);
+    }
+    if (w.begleiter) w.begleiter({ wer: d.wer, x: t.x, z: t.z, gier: t.gier, laeuft, duckt: !!gefahr, leben: s.leben / (d.leben || 100) });
+    return false;
+  }
 
   _nachschub(s, um, max, min, weit, landen = false) {
     const w = this.w, frei = max - w.lebend();
@@ -255,6 +306,10 @@ export class Kampagne {
       const offen = s.ids.filter((id) => !w.gesammelt(id));
       fertig = offen.length === 0;
       if (!fertig) { const k = s.ids.indexOf(offen[0]); w.marke(d.orte[k]); if (s.rest !== offen.length) { s.rest = offen.length; w.ziel(`${d.text} (${d.orte.length - offen.length}/${d.orte.length})`); } }
+    } else if (d.typ === 'begleite') {
+      if (this._begleite(s, d, hier, dt)) return this.ereignis;
+      fertig = Math.hypot(s.tech.x - d.ort[0], s.tech.z - d.ort[1]) <= (d.radius || 3);
+      if (fertig && w.begleiter) w.begleiter({ wer: d.wer, x: s.tech.x, z: s.tech.z, gier: s.tech.gier, laeuft: false, duckt: false, arbeitet: true, leben: s.leben / (d.leben || 100) });
     } else if (d.typ === 'warte') { s.uhr -= dt; fertig = s.uhr <= 0; }
     else fertig = true;   // setze, sicher
     if (fertig) { if (d.typ === 'boss') w.boss(false); this._beginne(this.schrittNr + 1); }

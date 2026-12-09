@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Volta, VOLTA, stabFaengt, stabZiele, imSprung, wolkenZiel } from '../quelle/volta.js';
+import { Volta, VOLTA, stabFaengt, stabZiele, stabSchaden, imSprung, wolkenZiel } from '../quelle/volta.js';
+import { Superkraft } from '../quelle/helden2.js';
 
 const rob = (x, z, leben = 100) => ({ k: { x, y: 0.3, z }, a: { h: 2, r: 0.5 }, leben });
 
@@ -54,4 +55,31 @@ test('Gewitterwolke: zehn Sekunden, ein Blitz je Sekunde, zuerst am Stab', () =>
   assert.ok(wolkenZiel({ x: 50, y: 0, z: 0 }, g, { x: 0, z: 0 }).stab);
   assert.equal(wolkenZiel(null, g, { x: 0, z: 0 }).g, g[1]);
   assert.equal(wolkenZiel(null, [], { x: 0, z: 0 }), null);
+});
+
+test('Stab trifft einen Roboter: nagelt ihn fest, zieht Blitze von weiter her an, und sie treffen ihn viel härter', () => {
+  const v = new Volta(), g = { k: { x: 0, y: 0, z: -20 }, a: { h: 2, r: 0.5 }, leben: 100 };
+  v.setzeStab(0, 0, -20, { x: 0, y: 1, z: 0 }, g);
+  assert.equal(v.stab.g, g);
+  const o = { x: 6, y: 1.6, z: 0 }, d = { x: 0, y: 0, z: -1 };   // aims 6 m past it
+  assert.equal(stabFaengt(v.stab, o, d, 40), null, 'a bare rod would not catch this');
+  assert.ok(stabFaengt(v.stab, o, d, 40, VOLTA.stab.pin.fang) !== null, 'a rod in a robot does');
+  const nachbar = { k: { x: 3, y: 0, z: -20 }, a: { h: 2 }, leben: 100 };
+  const t = stabSchaden(v.stab, [g, nachbar], 10);
+  assert.equal(t.find((x) => x.g === g).schaden, 10 * VOLTA.stab.pin.mal);
+  assert.ok(VOLTA.stab.pin.mal >= 3, 'much stronger');
+  assert.equal(t.find((x) => x.g === nachbar).schaden, 10 * VOLTA.stab.anteil);
+  // a rod in the ground: neighbours only, as before
+  v.setzeStab(0, 0, -20);
+  assert.ok(stabSchaden(v.stab, [g, nachbar], 10).every((x) => x.schaden === 10 * VOLTA.stab.anteil));
+  // E again still teleports
+  assert.equal(v.schritt(0.1, { kraft: true })[0].typ, 'teleport');
+});
+
+test('Ulti schwerer zu bekommen, dafür stärker: Volta lädt halb so schnell, die Wolke schlägt härter', () => {
+  assert.ok(VOLTA.wolke.lade <= 0.5);
+  assert.ok(VOLTA.wolke.schaden >= 220);
+  const s = new Superkraft();
+  for (let i = 0; i < 100; i++) s.schritt(1, 0);
+  assert.equal(s.ladung, 0, 'no free charge over time when the hero says so');
 });

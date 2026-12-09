@@ -276,7 +276,7 @@ export class Heldenbild {
     this.blitzLicht.position.copy(nach); this.blitzLicht.intensity = Math.max(this.blitzLicht.intensity, 60);
   }
   // Kettenblitz dieser Runde: [[von, nach], ...]; null = aus
-  kettenblitz(paare) { this.strahl = paare; }
+  kettenblitz(paare, stark = false) { this.strahl = paare; this.strahlStark = stark; }
 
   // ---------- Blitzableiter: ein Stab aus Kupfer mit leuchtender Spitze, steckt in Wand, Dach oder Straße
   _stabBau() {
@@ -303,6 +303,7 @@ export class Heldenbild {
     this.stabWurf = von ? { von: von.clone(), nach: V(s.x, s.y, s.z), t: 0 } : null;
     this.stabGlut = 1;
   }
+  stabOrt(x, y, z) { if (!this.stabWurf) this.stabBild.position.set(x, y, z); else this.stabWurf.nach.set(x, y, z); }
   stabSpitzeOrt(ziel) { this.stabBild.updateMatrixWorld(true); return this.stabSpitze.getWorldPosition(ziel); }
 
   // ---------- Gewitterwolke: dunkle Ballen über ihr, in denen es wetterleuchtet
@@ -475,7 +476,9 @@ export class Heldenbild {
         });
       }
       const fl = 0.85 + Math.random() * 0.4;
-      this.strahlAeste.forEach((p, i) => W.pfad(p, (i === 0 ? 1.15 : 0.95) * fl));
+      const dick = this.strahlStark ? 2 : 1;   // into a nailed robot: much stronger
+      this.strahlAeste.forEach((p, i) => W.pfad(p, (i === 0 ? 1.15 : 0.95) * fl * (dick > 1 ? 1.3 : 1), dick));
+      if (dick > 1) this.stabGlut = Math.max(this.stabGlut, 0.8);
       this.strahlAlt.forEach((p) => W.pfad(p, 0.22));
       const ende = this.strahl[this.strahl.length - 1][1];
       this.blitzLicht.position.copy(this.strahl[0][1]); this.blitzLicht.intensity = Math.max(this.blitzLicht.intensity, 26 + Math.random() * 34);

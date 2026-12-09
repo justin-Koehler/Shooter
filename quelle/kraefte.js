@@ -93,12 +93,13 @@ export function baueKraefte(c) {
     // Superkraft: lädt durch ausgeteilten Schaden
     const sum = S.schadenSumme;
     // Bibel: Funke lädt durch Volltreffer, Granit durch geblockten Schaden (beides main.js), Volta durch Treffer aus der Luft
-    if (sum > schadenAlt && H !== 'funke' && H !== 'granit' && (H !== 'volta' || !spieler.k.boden)) superK.laden(sum - schadenAlt);
+    if (sum > schadenAlt && H !== 'funke' && H !== 'granit' && H !== 'volta') superK.laden(sum - schadenAlt);
+    if (sum > schadenAlt && H === 'volta') superK.laden((sum - schadenAlt) * VOLTA.wolke.lade);   // player (9 Dec): her storm is harder to get
     schadenAlt = sum;
     // Funke: the flamethrower charges extremely slowly with time, in every mode (kills add more, main.js); others charge in free mode
     if (H === 'funke' && superK.aktiv <= 0) superK.ladung = Math.min(SUPER.voll, superK.ladung + FUNKE.ulti.jeSekunde * dt);
     else if (frei && superK.aktiv <= 0) superK.ladung = Math.min(SUPER.voll, superK.ladung + 8 * dt);
-    for (const e of superK.schritt(dt)) if (e.typ === 'ende') endeSuper();
+    for (const e of superK.schritt(dt, H === 'funke' || H === 'volta' ? 0 : undefined)) if (e.typ === 'ende') endeSuper();   // Funke and Volta earn it, time alone gives nothing extra
     if (superK.bereit && !warBereit) { klang.superBereit(); anzeige.hinweis(`${HELDEN[H].super.name} ready – ${handy ? 'SUPER' : 'Q'}`, 2.2); }
     warBereit = superK.bereit;
     if (q && !darf) eingabe.halte('super');   // vorgemerkt

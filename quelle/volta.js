@@ -2,7 +2,9 @@
 //   hold LMB    Chain lightning – a steady beam, jumps on to up to two more robots
 //   hold Space  passive: flight – she lifts off and stays up
 //   Shift       Lightning dash – a fast leap, briefly untouchable; a robot that falls to the dash makes it ready at once
-//   E           Lightning rod – the rod draws all her lightning and passes it on to its neighbours; sticks in walls and roofs
+//   E           Lightning rod – thrown; the rod draws all her lightning and passes it on to its neighbours; sticks in walls and roofs.
+//               Thrown into a robot it nails him to the ground: he cannot move, lightning aimed his way goes to him by itself
+//               and hits much harder
 //   E again     Teleport – she leaps to the rod as lightning and lands with a thunderclap
 //   Q           Thunderstorm – a cloud follows her for ten seconds, a bolt every second, first at the rod
 //   RMB         free;  no sprint
@@ -11,8 +13,8 @@ export const VOLTA = {
   takt: 0.1, schaden: 7, kette: [0.6, 0.4], ketteWeit: 10, reichweite: 36,
   flug: { hoehe: 12, steig: 6.5 },
   sprung: { weit: 11, dauer: 0.2, schutz: 0.45, schaden: 70, breite: 1.8, abklingen: 4 },
-  stab: { reichweite: 45, dauer: 16, abklingen: 7, fang: 3.5, radius: 11, weiter: 3, anteil: 0.9, teleport: { radius: 7.5, schaden: 120, stoss: 11 } },
-  wolke: { dauer: 10, takt: 1, schaden: 130, radius: 24, hoehe: 16 },
+  stab: { reichweite: 45, dauer: 16, abklingen: 7, fang: 3.5, radius: 11, weiter: 3, anteil: 0.9, pin: { fang: 8, mal: 3, takt: 0.25, starr: 0.6 }, teleport: { radius: 7.5, schaden: 120, stoss: 11 } },
+  wolke: { dauer: 10, takt: 1, schaden: 240, radius: 24, hoehe: 16, lade: 0.5 },   // lade: her storm charges half as fast as other ultimates
 };
 
 export class Volta {
@@ -51,7 +53,8 @@ export class Volta {
     return aus;
   }
   // the rod landed (the game found the spot): n = the surface normal there
-  setzeStab(x, y, z, n = { x: 0, y: 1, z: 0 }) { this.stab = { x, y, z, n, rest: VOLTA.stab.dauer }; }
+  // g: the robot the rod went into (nailed to the ground while the rod stands), or nothing
+  setzeStab(x, y, z, n = { x: 0, y: 1, z: 0 }, g = null) { this.stab = { x, y, z, n, rest: VOLTA.stab.dauer, g, pinUhr: 0 }; }
   // a robot fell to the dash: ready again at once
   sprungFrei() { this.sprungUhr = 0; }
   get imSprung() { return this.sprungAn > 0; }
@@ -88,6 +91,14 @@ export function stabZiele(stab, gegner, radius = VOLTA.stab.radius, n = VOLTA.st
     if (d < radius) L.push({ g, d });
   }
   return L.sort((a, b) => a.d - b.d).slice(0, n).map((x) => x.g);
+}
+
+// What a beam tick does at the rod: the nailed robot takes it much harder, the neighbours get their share. → [{ g, schaden }]
+export function stabSchaden(stab, gegner, schaden) {
+  const S = VOLTA.stab, pin = stab.g && stab.g.leben > 0 ? stab.g : null, aus = [];
+  if (pin) aus.push({ g: pin, schaden: schaden * S.pin.mal });
+  for (const g of stabZiele(stab, gegner, S.radius, S.weiter + (pin ? 1 : 0))) if (g !== pin && aus.length < S.weiter + (pin ? 1 : 0)) aus.push({ g, schaden: schaden * S.anteil });
+  return aus;
 }
 
 // The dash hits robots along its path (from a to b, flat)

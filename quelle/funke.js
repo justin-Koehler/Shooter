@@ -26,10 +26,10 @@ export const FUNKE = {
     rakete: { tempo: 36, weite: 55, schaden: 160, breite: 1.7 },
   },
   halligan: { schaden: 40, reichweite: 2.8, kegel: 0.7, abklingen: 0.8 },
-  werfer: { dauer: 8, reichweite: 12, kegel: 0.5, dps: 320, brand: 3 },
+  werfer: { dauer: 8, reichweite: 12, kegel: 0.5, dps: 520, brand: 3 },
   panzer: 25,
   brand: { dps: 10, ruestung: 60 },
-  ulti: { jeSekunde: 0.2, abschuss: { laeufer: 2.5, spaeher: 2, brecher: 10, krabbler: 0.4, koloss: 30 }, sonst: 2.5 },
+  ulti: { jeSekunde: 0.1, abschuss: { laeufer: 1.5, spaeher: 1.2, brecher: 6, krabbler: 0.25, koloss: 20 }, sonst: 1.5 },   // player (9 Dec): harder to get, hits harder
 };
 
 // Blast of the pressure tank: stufen 0..10 (the rifle's heat when it goes off); voll = a Breaker tore it open (full force).

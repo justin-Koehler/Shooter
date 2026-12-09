@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { Kampagne, pruefe } from '../quelle/kampagne.js';
 import { MISSIONEN, SPRECHER, KAPITEL } from '../quelle/kampagne_daten.js';
 
-const AUFGABEN = ['kampf', 'halte', 'zerstoere', 'sammle', 'boss'];
+const AUFGABEN = ['kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'begleite'];
 const AV = [-232, -116, 0, 116, 232], ST = [-154, -77, 0, 77, 154];
 const summe = (g) => Object.values(g || {}).reduce((a, b) => a + b, 0);
 const aufgaben = (m) => m.schritte.filter((s) => AUFGABEN.includes(s.typ));
@@ -64,7 +64,8 @@ test('Sprecher: mindestens fünf, jeder mit mindestens acht Zeilen (Randfiguren 
 test('jede Aufgaben-Art kommt mindestens 6-mal vor (Endgegner mindestens 4-mal)', () => {
   const zahl = Object.fromEntries(AUFGABEN.map((a) => [a, 0]));
   for (const m of MISSIONEN) for (const s of aufgaben(m)) zahl[s.typ]++;
-  for (const a of AUFGABEN) assert.ok(zahl[a] >= (a === 'boss' ? 4 : 6), `${a}: ${zahl[a]}-mal`);
+  // the escort (begleite) is new with mission 2 of chapter 1 (player's wish, 9 December) – once is enough for now
+  for (const a of AUFGABEN) assert.ok(zahl[a] >= (a === 'boss' ? 4 : a === 'begleite' ? 1 : 6), `${a}: ${zahl[a]}-mal`);
 });
 
 test('Endgegner am Ende von Kapitel 2, 3, 5 und 6; das Finale hat mehrere Phasen', () => {

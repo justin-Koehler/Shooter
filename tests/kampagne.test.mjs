@@ -9,7 +9,7 @@ function spielwelt(opt = {}) {
   const w = {
     p: { x: 0, z: 0 }, feinde: [], dinge: new Map(), nr: 0, log: [], markeOrt: null, zielText: '', tempo: opt.tempo || 9, bossAn: false, funkZahl: 0,
     ort() { return this.p; }, lebend() { return this.feinde.length; },
-    setze(art, x, z) { assert.ok(aufStrasse(x, z), 'Roboter abseits der Straße'); this.feinde.push({ art, t: opt.kampfzeit || 1.5 }); this.log.push('setze ' + art); },
+    setze(art, x, z) { assert.ok(this.lichthafen || aufStrasse(x, z), 'Roboter abseits der Straße');   /* Lighthaven places: tests/lichtkampagne.test.mjs */ this.feinde.push({ art, t: opt.kampfzeit || 1.5 }); this.log.push('setze ' + art); },
     plaetze(n, um) { const a = []; for (let k = 0; k < n; k++) a.push({ x: um[0], z: um[1] }); return a; },
     raeume() { this.feinde.length = 0; for (const d of this.dinge.values()) d.weg = true; },
     objekt(typ, x, z) { const id = ++this.nr; this.dinge.set(id, { typ, x, z, t: 2 }); return id; },
@@ -53,7 +53,7 @@ test('die ganze Kampagne lässt sich durchspielen', () => {
   const k = new Kampagne(MISSIONEN, w, { mission: 0 });
   let geschafft = 0, t = 0;
   for (; t < 3600 * 6 && k.zustand !== 'ende'; t += 0.1) {
-    w.spiele(0.1);
+    w.spiele(0.1); w.lichthafen = !!(k.aktuell && k.aktuell.lichthafen);
     for (const e of k.schritt(0.1)) { if (e.typ === 'geschafft') geschafft++; if (e.typ === 'speichern') gespeichert.push(e.stand.mission); }
   }
   assert.equal(k.zustand, 'ende', `hängt in Mission ${k.mission + 1}, Schritt ${k.schrittNr + 1}: ${w.zielText}`);

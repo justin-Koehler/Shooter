@@ -118,6 +118,31 @@ function polizistNetz() {
   g.userData = { bl, br, arme, waffe, licht };
   return g;
 }
+// Oskar Lenz, grid technician: orange hi-vis jacket with reflective stripes, yellow helmet with a headlamp, a toolbox
+function technikerNetz() {
+  const g = new THREE.Group();
+  const jacke = new THREE.MeshStandardMaterial({ color: 0xe8681c, roughness: 0.65, emissive: 0x401400 });
+  const streif = new THREE.MeshStandardMaterial({ color: 0xdadada, roughness: 0.3, emissive: 0x606060 });
+  const hose = new THREE.MeshStandardMaterial({ color: 0x2b3340, roughness: 0.8 });
+  const helm = new THREE.MeshStandardMaterial({ color: 0xf2c21a, roughness: 0.4 });
+  const haut = new THREE.MeshStandardMaterial({ color: 0xc99a78, roughness: 0.8 });
+  const kiste = new THREE.MeshStandardMaterial({ color: 0xb0201c, roughness: 0.5, metalness: 0.3 });
+  const m = (geo, mat, x, y, z, o = g) => { const q = new THREE.Mesh(geo, mat); q.position.set(x, y, z); o.add(q); return q; };
+  const bein = (x) => { const b = new THREE.Group(); b.position.set(x, 0.9, 0); m(new THREE.CylinderGeometry(0.1, 0.09, 0.86, 6), hose, 0, -0.43, 0, b); m(new THREE.BoxGeometry(0.15, 0.12, 0.28), hose, 0, -0.86, -0.05, b); g.add(b); return b; };
+  const bl = bein(-0.12), br = bein(0.12);
+  const rumpf = new THREE.Group(); g.add(rumpf);
+  m(new THREE.CylinderGeometry(0.25, 0.23, 0.66, 10), jacke, 0, 1.24, 0, rumpf);
+  for (const y of [1.08, 1.32]) m(new THREE.CylinderGeometry(0.255, 0.24, 0.05, 10), streif, 0, y, 0, rumpf);
+  m(new THREE.SphereGeometry(0.15, 12, 10), haut, 0, 1.72, 0, rumpf);
+  m(new THREE.SphereGeometry(0.17, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), helm, 0, 1.78, 0, rumpf);
+  m(new THREE.CylinderGeometry(0.2, 0.2, 0.02, 14), helm, 0, 1.78, 0, rumpf);
+  const lampe = m(new THREE.CylinderGeometry(0.035, 0.035, 0.05, 8), new THREE.MeshBasicMaterial({ color: 0xfff2c0, toneMapped: false }), 0, 1.84, -0.16, rumpf); lampe.rotation.x = Math.PI / 2;
+  const kegel = new THREE.SpotLight(0xffe8b0, 30, 22, 0.5, 0.6, 1.4); kegel.position.set(0, 1.84, -0.18); kegel.target.position.set(0, 0.2, -6); rumpf.add(kegel, kegel.target);
+  const armL = m(new THREE.CylinderGeometry(0.07, 0.065, 0.6, 6), jacke, -0.3, 1.2, 0, rumpf), armR = m(new THREE.CylinderGeometry(0.07, 0.065, 0.6, 6), jacke, 0.3, 1.2, 0, rumpf);
+  const box = m(new THREE.BoxGeometry(0.42, 0.22, 0.2), kiste, 0.38, 0.8, 0, rumpf);
+  g.userData = { bl, br, rumpf, armL, armR, box, kegel };
+  return g;
+}
 // a glowing tracer round
 const SPUR = new THREE.BoxGeometry(0.25, 0.25, 7);
 const SPUR_STOFF = new THREE.MeshBasicMaterial({ color: 0xffc060, toneMapped: false, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
@@ -136,7 +161,7 @@ export class Ereignisse {
     for (const b of this.kaesten) b.aus = true;
     this.netze.length = 0; this.kaesten.length = 0; this.laufend.length = 0; this.figuren.length = 0;
     for (const d of this.drohnen) if (d.netz) this.w.scene.remove(d.netz.o);
-    this.drohnen.length = 0; this.spuren.length = 0; this.leute.length = 0; this.riese = null;
+    this.drohnen.length = 0; this.spuren.length = 0; this.leute.length = 0; this.riese = null; this.tech = null;
     if (this.w.klang) { if (this.w.klang.sirene) this.w.klang.sirene(false); if (this.w.klang.polizei) this.w.klang.polizei(false); }
   }
 
@@ -157,6 +182,22 @@ export class Ereignisse {
   }
 
   _netz(o) { this.w.scene.add(o); this.netze.push(o); return o; }
+
+  // The escorted figure (kampagne.js, step 'begleite'): o = { wer, x, z, gier, laeuft, duckt, arbeitet, leben } or null.
+  begleiter(o) {
+    if (!o) { if (this.tech) { this.w.scene.remove(this.tech.netz); const k = this.netze.indexOf(this.tech.netz); if (k >= 0) this.netze.splice(k, 1); } this.tech = null; return; }
+    if (!this.tech || !this.netze.includes(this.tech.netz)) this.tech = { netz: this._netz(technikerNetz()), ph: 0 };
+    const T = this.tech, n = T.netz, u = n.userData;
+    n.position.set(o.x, 0, o.z); n.rotation.y = (o.gier || 0) + Math.PI;
+    if (o.laeuft) T.ph += 0.22;
+    const sw = o.laeuft ? Math.sin(T.ph) * 0.6 : 0;
+    u.bl.rotation.x = sw; u.br.rotation.x = -sw; u.armL.rotation.x = -sw * 0.6;
+    // ducks with his arms over his head when robots are close; kneels and works at the gate
+    const tief = o.duckt ? 0.45 : o.arbeitet ? 0.5 : 0;
+    u.rumpf.position.y = -tief; u.rumpf.rotation.x = o.duckt ? -0.5 : o.arbeitet ? -0.3 : 0;
+    u.armL.rotation.z = o.duckt ? 2.4 : 0; u.armR.rotation.z = o.duckt ? -2.4 : o.arbeitet ? -0.6 + Math.sin(this.zeit * 9) * 0.3 : 0;
+    u.bl.visible = u.br.visible = true; u.box.visible = !o.arbeitet;
+  }
   _kasten(x, z, r, h) { const b = { x0: x - r, x1: x + r, z0: z - r, z1: z + r, y0: 0, y1: h }; this.w.raum.dazu(b); this.kaesten.push(b); return b; }
 
   _kapsel(x, z, neig = 0.25, dreh = Math.random() * 6.28) {

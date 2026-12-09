@@ -31,7 +31,7 @@ export const HELDEN = {
     waffe: 'CHAIN LIGHTNING', kraft: 'LIGHTNING ROD',
     text: 'Rides the storm. Hovers above the street while lightning jumps from robot to robot.',
     werte: { leben: 1, tempo: 5, reichweite: 4, wucht: 3 },
-    tasten: ['Hold left click: chain lightning – a steady beam that jumps to two more robots', 'Hold Space: fly – lift off and stay up', 'Shift: lightning dash – untouchable for a moment; a kill in the dash makes it ready again', 'E: lightning rod – sticks in walls and roofs, draws your lightning and passes it on', 'E again: teleport to the rod with a thunderclap', 'Q: Thunderstorm'],
+    tasten: ['Hold left click: chain lightning – a steady beam that jumps to two more robots', 'Hold Space: fly – lift off and stay up', 'Shift: lightning dash – untouchable for a moment; a kill in the dash makes it ready again', 'E: throw the lightning rod – sticks in walls and roofs, draws your lightning and passes it on', 'Rod into a robot: nailed to the ground, your lightning finds him and hits three times as hard', 'E again: teleport to the rod with a thunderclap', 'Q: Thunderstorm'],
     chips: [{ taste: 'Shift', name: 'Lightning Dash', touch: 'DASH', uhr: 'sprung' }, { taste: 'E', name: 'Rod · Teleport', touch: 'ROD', uhr: 'stab' }],
     super: { name: 'Thunderstorm', dauer: 10, ansage: 'Here comes the storm.', text: 'A storm cloud follows her for ten seconds. Every second a bolt comes down – first at her lightning rod.' },
   },

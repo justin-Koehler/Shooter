@@ -52,7 +52,7 @@ import { strassendinge, freiIm } from './physikplan.js';
 import { GRENZE } from './plan.js';
 import { Netz, Nachlauf, sauberCode } from './netz.js';
 import { Partnerbild } from './partnerbild.js';
-import { Volta, VOLTA, stabFaengt, stabZiele, imSprung, wolkenZiel } from './volta.js';
+import { Volta, VOLTA, stabFaengt, stabZiele, stabSchaden, imSprung, wolkenZiel } from './volta.js';
 import { bildDerSchlacht, schuesse } from './koop.js';
 
 const $ = (id) => document.getElementById(id);
@@ -275,7 +275,9 @@ async function start() {
     landen: (x, z, fracht) => gefecht.landen(x, z, fracht),
     nahe: (x, z, r) => gefecht.schlacht.gegner.filter((g) => g.leben > 0 && !g.a.flug && Math.hypot(g.k.x - x, g.k.z - z) < r).length,
     plaetze: (n, um, min, max) => gefecht.plaetze(n, um, min, max),
-    raeume: () => gefecht.raeume(),
+    raeume: () => { gefecht.raeume(); ereignisse.begleiter(null); },
+    weg: (von, nach) => naechstesZiel(von, nach),
+    begleiter: (o) => ereignisse.begleiter(o),
     objekt: (typ, x, z, leben) => gefecht.objekt(typ, x, z, leben),
     objektLebt: (id) => gefecht.dinge.lebt(id),
     sammler: (typ, x, z, y, name, satz) => gefecht.sammler(typ, x, z, 0, y, name, satz),
@@ -351,8 +353,9 @@ async function start() {
   });
   netz.an('start', (m) => { if (netz.rolle === 'gast') { beginne('mit', m); if (m.marke) welt.marke(m.marke); if (m.ziel) anzeige.ziel(m.ziel); } });
   // the story: the host's campaign talks to the world through 'welt'; these calls go to the guest as well
-  const FERN_WELT = ['funk', 'ziel', 'marke', 'zeit', 'schirme', 'wetter', 'ereignis', 'versetze', 'sammler'];
-  for (const n of FERN_WELT) { const f = welt[n]; welt[n] = (...a) => { if (koop.wirt() && lauf.art !== 'menue') netz.sende('kw', { n, a }); if (n === 'ziel') koop.ziel = a[0]; return f(...a); }; }
+  const FERN_WELT = ['funk', 'ziel', 'marke', 'zeit', 'schirme', 'wetter', 'ereignis', 'versetze', 'sammler', 'begleiter'];
+  let begleiterUhr = 0;   // the escorted figure moves every frame: send it ten times a second
+  for (const n of FERN_WELT) { const f = welt[n]; welt[n] = (...a) => { if (koop.wirt() && lauf.art !== 'menue' && (n !== 'begleiter' || !a[0] || performance.now() - begleiterUhr > 100)) { if (n === 'begleiter') begleiterUhr = performance.now(); netz.sende('kw', { n, a }); } if (n === 'ziel') koop.ziel = a[0]; return f(...a); }; }
   netz.an('kw', (m) => {
     if (lauf.art !== 'mit' || !FERN_WELT.includes(m.n)) return;
     if (m.n === 'versetze') welt.versetze(m.a[0] + 1.2, m.a[1] + 1.2);   // never on top of Funke
@@ -372,6 +375,23 @@ async function start() {
   netz.an('w', (m) => { if (lauf.art === 'mit') gefecht.spiegelBild(m); });
   netz.an('gs', (m) => { if (lauf.art === 'mit') gefecht.spiegelSchuesse(m.l); });
   netz.an('tr', (m) => { if (koop.wirt() && lauf.art !== 'menue') gefecht.fernTreffer(m.m, m.nr, m.a); });
+  // Funke's pressure tank in co-op: the host shows the guest where it lies ('fl'); Volta's lightning sets it off ('fz'); both see the blast ('fk')
+  netz.an('fl', (m) => {
+    if (lauf.art !== 'mit') return;
+    flaschen.liste.length = 0;
+    for (const [nr, x, y, z, r] of m.l) if (!flascheGezuendet.has(nr)) flaschen.liste.push({ nr, zustand: r ? 'rakete' : 'liegt', t: 1, p: { x, y, z }, v: { x: 0, y: 0, z: 0 }, weg: 0, getroffen: new Set(), dreh: 0 });
+  });
+  netz.an('fz', (m) => {
+    if (!koop.wirt() || lauf.art === 'menue') return;
+    const f = flaschen.liste.find((q) => q.nr === m.nr);
+    if (f) { const q = flaschen.platzt(f); flaschenKnallt(q.x, q.y, q.z, flaschenKnall(0, true)); anzeige.hinweis('Volta lit your tank!', 1.2); }
+  });
+  netz.an('fk', (m) => {
+    if (lauf.art !== 'mit') return;
+    const w = Math.hypot(m.x - spieler.k.x, m.z - spieler.k.z);
+    gefecht.bild.explosion(m.x, m.y + 0.5, m.z, 0.8 + m.r / 4); klang.explosion(w / 30, 0.9 + m.f * 1.2);
+    spieler.beben = Math.min(2, spieler.beben + Math.max(0.15, (0.5 + m.f) * (1 - w / (m.r * 4))));
+  });
   netz.an('aua', (m) => { if (lauf.art === 'mit' && !lauf.tot) gefecht.fernAua.push(m); });
   netz.an('menue', () => { if (netz.rolle === 'gast' && lauf.art !== 'menue') { zumMenue(); koop.status('Funke is back in the menu – waiting'); } });
 
@@ -560,6 +580,7 @@ async function start() {
   }
 
   // --- Kräfte von Granit und Volta (Funke schießt oben mit dem Blaster)
+  const flascheGezuendet = new Set();   // tanks her lightning already set off (the guest waits for the host to confirm)
   let ansturmSchon = null, voltaZiel = null, voltaSchon = null, voltaVon = null, voltaBasis = 0;
   const _hv = new THREE.Vector3(), _hd = new THREE.Vector3(); const _sonne = new THREE.Vector3(), _blick = new THREE.Vector3();
   const meldeTreffer = (t) => {
@@ -620,16 +641,24 @@ async function start() {
           kamera.getWorldDirection(_hd);
           const o = _hv.copy(kamera.position);
           const wand = raum.strahl(o.x, o.y, o.z, _hd.x, _hd.y, _hd.z, VOLTA.reichweite, gefecht.extra);
-          const tS = stabFaengt(volta.stab, o, _hd, wand ? wand.t : VOLTA.reichweite);
-          if (tS !== null) {
-            // the rod draws the beam and hands it on to its neighbours
-            const z = stabZiele(volta.stab, schlacht.gegner);
-            for (const g of z) schlacht.treffe(g, e.schaden * VOLTA.stab.anteil, false, false, 0.5);
-            voltaZiel = { stab: volta.stab, ziele: z, punkt: null };
+          const st = volta.stab, pin = st && st.g && st.g.leben > 0;
+          const tS = stabFaengt(st, o, _hd, pin ? VOLTA.reichweite : wand ? wand.t : VOLTA.reichweite, pin ? VOLTA.stab.pin.fang : undefined);
+          // Funke's pressure tank in the beam: her lightning sets it off, full force
+          const fl = flaschen.liste.length ? flaschen.strahl(o, _hd, wand ? wand.t : VOLTA.reichweite) : null;
+          if (fl && !flascheGezuendet.has(fl.f.nr)) {
+            flascheGezuendet.add(fl.f.nr);
+            const q = flaschen.platzt(fl.f);
+            if (lauf.art === 'mit') netz.sende('fz', { nr: fl.f.nr }); else flaschenKnallt(q.x, q.y, q.z, flaschenKnall(0, true));
+            voltaZiel = { ziele: [], punkt: new THREE.Vector3(q.x, q.y + 0.3, q.z) };
+          } else if (tS !== null) {
+            // the rod draws the beam: the robot it is nailed into takes it much harder, the neighbours get their share
+            const T = stabSchaden(st, schlacht.gegner, e.schaden);
+            for (const x of T) schlacht.treffe(x.g, x.schaden, false, false, 0.5);
+            voltaZiel = { stab: st, ziele: T.map((x) => x.g).filter((g) => g !== st.g), punkt: null, stark: pin };
           } else voltaZiel = gefecht.blitz(o, _hd, e.schaden);
-          if (voltaZiel.ziele.length) {
+          if (voltaZiel.ziele.length || voltaZiel.stark) {
             klang.blitzTakt();
-            const tot = voltaZiel.ziele.some((g) => g.leben <= 0);
+            const tot = voltaZiel.ziele.some((g) => g.leben <= 0) || (voltaZiel.stark && voltaZiel.stab.g && voltaZiel.stab.g.leben <= 0);
             if (tot) { anzeige.treffer(voltaZiel.kern, true); klang.marker(true); } else if (Math.random() < 0.35) anzeige.treffer(voltaZiel.kern, false);
           } else if (voltaZiel.ding) anzeige.treffer(false, false);
         }
@@ -654,9 +683,17 @@ async function start() {
             const b = w.kasten, f = [[Math.abs(px - b.x0), -1, 0, 0], [Math.abs(px - b.x1), 1, 0, 0], [Math.abs(py - b.y1), 0, 1, 0], [Math.abs(py - b.y0), 0, -1, 0], [Math.abs(pz - b.z0), 0, 0, -1], [Math.abs(pz - b.z1), 0, 0, 1]].sort((a, c) => a[0] - c[0])[0];
             n = { x: f[1], y: f[2], z: f[3] };
           }
-          volta.setzeStab(px, py, pz, n);
+          // a robot in the way: the rod goes through him into the ground – he is nailed there
+          const rob = schlacht.strahl(o.x, o.y, o.z, _hd.x, _hd.y, _hd.z, t);
+          if (rob && rob.g && rob.g.leben > 0) {
+            const g = rob.g;
+            volta.setzeStab(g.k.x, g.k.y, g.k.z, { x: 0, y: 1, z: 0 }, g);
+            schlacht.treffe(g, VOLTA.sprung.schaden * 0.5, false, false, 1); schlacht.betaeube(g, VOLTA.stab.pin.starr);
+            anzeige.treffer(false, g.leben <= 0); klang.blech(0.8, g.leben <= 0);
+            anzeige.hinweis('Nailed! Your lightning goes to him – E again to strike there', 1.6);
+          } else { volta.setzeStab(px, py, pz, n); anzeige.hinweis('Lightning rod set – E again to strike there', 1.4); }
           heldenbild.stab(volta.stab, kamera.position.clone());
-          klang.blitzTakt(); anzeige.hinweis('Lightning rod set – E again to strike there', 1.4);
+          klang.blitzTakt();
         }
         else if (e.typ === 'teleport') {
           // she leaps to the rod as lightning and lands with a thunderclap
@@ -675,15 +712,26 @@ async function start() {
         else if (e.typ === 'stabWeg') heldenbild.stab(null);
         else if (e.typ === 'nochNicht' || e.typ === 'leer') klang.leer();
       }
+      // the nailed robot cannot move while the rod stands (a Colossus shrugs it off)
+      if (volta.stab && volta.stab.g) {
+        const st = volta.stab, g = st.g;
+        if (g.leben <= 0 || !schlacht.gegner.includes(g)) st.g = null;
+        else {
+          st.pinUhr -= dt;
+          if (st.pinUhr <= 0) { st.pinUhr = VOLTA.stab.pin.takt; if (!schlacht.betaeube(g, VOLTA.stab.pin.starr)) st.g = null; }
+          st.x = g.k.x; st.y = g.k.y; st.z = g.k.z; heldenbild.stabOrt(st.x, st.y, st.z);
+        }
+      }
       // the dash hits what it passes; a robot falling to it makes the dash ready at once
-      if (volta.imSprung && voltaVon) {
+      // checked until the dash is really over, so a slow frame cannot skip the robots in between
+      if (voltaVon) {
         for (const g of imSprung(schlacht.gegner, voltaVon, k)) {
           if (voltaSchon.has(g)) continue;
           voltaSchon.add(g); schlacht.treffe(g, VOLTA.sprung.schaden, false, false, 1);
           if (g.leben <= 0) { volta.sprungFrei(); anzeige.hinweis('Dash ready!', 0.9); klang.marker(true); }
           else anzeige.treffer(false, false);
         }
-        voltaVon = { x: k.x, z: k.z };
+        voltaVon = volta.imSprung || spieler.dash > 0 ? { x: k.x, z: k.z } : null;
       }
       // Q: the storm cloud – a bolt every second, first at the rod
       heldenbild.wolke(volta.wolke ? { x: k.x, y: k.y + VOLTA.wolke.hoehe, z: k.z } : null);
@@ -709,10 +757,11 @@ async function start() {
         const P = (g) => new THREE.Vector3(g.k.x, g.k.y + g.a.h * 0.6, g.k.z), paare = [];
         if (voltaZiel.stab) {
           const s = new THREE.Vector3(voltaZiel.stab.x, voltaZiel.stab.y + 0.6, voltaZiel.stab.z);
-          paare.push([von, s]); for (const g of voltaZiel.ziele) paare.push([s, P(g)]);
+          const s2 = voltaZiel.stab.g ? new THREE.Vector3(voltaZiel.stab.x, voltaZiel.stab.y + 1.3, voltaZiel.stab.z) : s;
+          paare.push([von, s2]); for (const g of voltaZiel.ziele) paare.push([s2, P(g)]);
         } else if (voltaZiel.ziele.length) { let a = von; for (const g of voltaZiel.ziele) { const b = P(g); paare.push([a, b]); a = b; } }
         else paare.push([von, voltaZiel.punkt.clone()]);
-        heldenbild.kettenblitz(paare);
+        heldenbild.kettenblitz(paare, !!voltaZiel.stark);
       } else heldenbild.kettenblitz(null);
       if (!volta.feuert) voltaZiel = null;
       klang.blitzSummen(volta.feuert); klang.schweben(spieler.schwebt);
@@ -728,6 +777,7 @@ async function start() {
   const flaschenKnallt = (x, y, z, K) => {
     const k = spieler.k, w = Math.hypot(x - k.x, z - k.z);
     const t = gefecht.wucht(x, y + 0.4, z, K.radius, K.schaden, K.stoss, 3);
+    if (koop.wirt() && lauf.art !== 'menue') netz.sende('fk', { x, y, z, r: K.radius, f: K.f });
     gefecht.bild.explosion(x, y + 0.5, z, 0.8 + K.radius / 4);
     for (let i = 0; i < 3 + K.f * 5; i++) schuss.funkenWurf(_o.set(x, y + 0.5, z), { x: 0, y: 1, z: 0 }, 30, FEUER, 8 + K.radius * 1.5);
     klang.explosion(w / 30, 0.9 + K.f * 1.2);
@@ -1043,7 +1093,7 @@ async function start() {
           lauf.platz.uhr = 1.5;
         }
       }
-      if (lauf.art === 'mit') ereignisse.schritt(dt);   // co-op guest: the host's story events, as pictures
+      if (lauf.art === 'mit') { ereignisse.schritt(dt); feuerbild.schritt(dt, [], flaschen.liste); }   // co-op guest: the host's story events and Funke's tank, as pictures
       if (lauf.kampagne && !lauf.tot) {
         ereignisse.schritt(dt);
         for (const e of lauf.kampagne.schritt(dt)) {
@@ -1160,7 +1210,11 @@ async function start() {
       if (!schlacht.neuGeschosse) { schlacht.neuGeschosse = []; gefecht.toteNr = []; }
       if (schlacht.neuGeschosse.length) { netz.sende('gs', { l: schuesse(schlacht.neuGeschosse) }); schlacht.neuGeschosse.length = 0; }
       koop.bildUhr = (koop.bildUhr || 0) + dt;
-      if (koop.bildUhr >= 1 / 15) { koop.bildUhr = 0; netz.sende('w', bildDerSchlacht(schlacht, gefecht.landungen.schiffe, gefecht.toteNr)); gefecht.toteNr.length = 0; }
+      if (koop.bildUhr >= 1 / 15) {
+        koop.bildUhr = 0; netz.sende('w', bildDerSchlacht(schlacht, gefecht.landungen.schiffe, gefecht.toteNr)); gefecht.toteNr.length = 0;
+        if (flaschen.liste.length || koop.hatteFlasche) netz.sende('fl', { l: flaschen.liste.map((f) => [f.nr, +f.p.x.toFixed(2), +f.p.y.toFixed(2), +f.p.z.toFixed(2), f.zustand === 'rakete' ? 1 : 0]) });
+        koop.hatteFlasche = flaschen.liste.length > 0;
+      }
     } else if (schlacht.neuGeschosse) { schlacht.neuGeschosse = null; gefecht.toteNr = null; }
     // co-op: send my pose ~20 times a second, draw the partner 100 ms behind
     if (netz.offen) {

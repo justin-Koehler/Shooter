@@ -20,13 +20,14 @@ export class Superkraft {
     this.ladung = 0; this.aktiv = dauer; this.dauer = dauer;
     return true;
   }
-  schritt(dt) {
+  // passiv: charge per second by time alone (heroes with their own rule pass theirs, or 0)
+  schritt(dt, passiv = SUPER.jeSekunde) {
     if (this.aktiv > 0) {
       this.aktiv -= dt;
       if (this.aktiv <= 0) { this.aktiv = 0; return [{ typ: 'ende' }]; }
       return [];
     }
-    this.ladung = Math.min(SUPER.voll, this.ladung + SUPER.jeSekunde * dt);
+    this.ladung = Math.min(SUPER.voll, this.ladung + (typeof passiv === 'number' ? passiv : SUPER.jeSekunde) * dt);
     return [];
   }
 }

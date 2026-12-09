@@ -41,6 +41,7 @@ export const SPRECHER = {
   fahrer: { name: 'Bus driver', farbe: '#ffd166', rand: true },
   kommissar: { name: 'Inspector', farbe: '#8fb0ff', rand: true },
   schirm: { name: 'Plaza screen', farbe: '#f0f0f0', rand: true },
+  oskar: { name: 'Oskar Lenz', farbe: '#ffd27a' },        // grid technician, Lighthaven Power (chapter 1, mission 2)
 };
 
 export const KAPITEL = ['Tin in the Sky', 'Radio Silence', 'Steel Rain', 'Who Controls Whom?', 'The Tower', 'City Without a Blueprint'];
@@ -91,6 +92,43 @@ export const MISSIONEN = [
       { typ: 'warte', sekunden: 12, dabei: [{ wer: 'mara', text: "The drones are turning back to the sea. Whatever that was – it was a test." }] },
       { typ: 'setze', zeit: 'nacht' },
       { typ: 'funk', wer: 'mara', text: "Emergency power's on. Bring me a core from one of those things. It burns hotter than anything I've got." },
+    ],
+  },
+
+  // 2 · Der lange Weg nach Westen (Justin, 9 December): the power is still out. Grid technician Oskar Lenz (new figure) can restart
+  //     the West Substation by hand – Funke walks him there from the Plaza of Lights through the dark city. The drones follow
+  //     the dark: the further west, the more robots they drop. At the Substation Funke holds the gate while Oskar works.
+  //     Bauform: einführen (Oskar), vertiefen (der Weg, immer mehr Roboter), drehen (er duckt sich, man muss ihn schützen), abschließen (Licht).
+  {
+    id: 'techniker', kapitel: 1, titel: 'The Long Way West', lichthafen: true, start: [0, 16], zeit: 'nacht', wetter: 'trocken',
+    schritte: [
+      { typ: 'funk', wer: 'mara', text: "Emergency power won't last the night. The West Substation has to be restarted by hand – and the man who can do it is on your plaza." },
+      { typ: 'setze', zeit: 'stromlos', schirme: 'aus' },
+      { typ: 'funk', wer: 'oskar', text: "You're the one with the glowing gun? Oskar Lenz, thirty-one years with Lighthaven Power. I walk, you shoot." },
+      { typ: 'funk', wer: 'funke', text: 'Deal. Stay close and get down when I say so.' },
+      { typ: 'begleite', wer: 'oskar', von: [3, 12], ort: [-381, 66], tempo: 3.3, leben: 100, schaden: 6,
+        unterwegs: { alle: 55, start: 2, mehr: 0.6, gegner: ['laeufer', 'laeufer', 'spaeher'] },
+        text: 'Escort Oskar to the West Substation',
+        tipp: "He only walks while you're with him and stops when robots come close. Clear them fast – every block west brings more.",
+        dabei: [
+          { wer: 'oskar', text: "West along the old tram line. Don't worry about me, I've walked this street in worse." },
+          { wer: 'mara', text: "The drones are following the dark, Jonas. Every block you go west, more of them come down." },
+          { wer: 'oskar', text: "If one of those tin cans grabs me, tell my wife the fuse box in the cellar is labelled wrong." },
+          { wer: 'funke', text: "Nobody's grabbing anyone. Keep walking." },
+          { wer: 'oskar', text: 'Left at the Star Theater. My first date was in there. She fell asleep in the second act.' }] },
+      { typ: 'sicher' },
+      { typ: 'halte', ort: [-381, 66], radius: 22, sekunden: 45, zugleich: 10, takt: 6, endlos: true, landen: true,
+        gegner: { laeufer: 5, spaeher: 1 }, text: 'Hold the Substation gate while Oskar restarts the grid',
+        tipp: 'Stay at the gate. Oskar needs forty-five seconds – the drones will keep coming until the lights are on.',
+        dabei: [
+          { wer: 'oskar', text: 'Breaker one... breaker two... come on, old girl.' },
+          { wer: 'mara', text: 'Forty-five seconds, Jonas. Then the whole west side has light again.' },
+          { wer: 'oskar', text: "Whoever wired this in 1987 owes me a beer. And an apology." },
+          { wer: 'oskar', text: 'Last one. Cover your eyes, Funke – when she comes back, she comes back bright.' }] },
+      { typ: 'setze', zeit: 'nacht', schirme: 'an' },
+      { typ: 'funk', wer: 'mara', text: 'There it is. Lighthaven is back on the grid – street by street, all the way to the harbour.' },
+      { typ: 'funk', wer: 'oskar', text: "Thirty-one years and nobody ever said thank you for a fuse. Don't start now, I'd cry." },
+      { typ: 'funk', wer: 'funke', text: 'Then I owe you one. Get home, Oskar. Stay off the main streets.' },
     ],
   },
 
