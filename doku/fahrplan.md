@@ -18,6 +18,8 @@ Kapitel 1 speichert unter eigenem Schlüssel (kampagne-k1), alte Spielstände bl
 - Leute am Denkmal (Mission 1, Bibel): die Legion schießt nie auf sie. Ein Läufer-Paar führt eine Person ab, 10 s um das Paar zu stoppen, dann kommt sie zurück – sonst ist sie weg. Alle weg = zurück zum Sicherpunkt.
 - Brask (Bibel): spricht er, erscheint ein Sendungs-Fenster (Silhouette, „All channels“, sendung.js), das Licht der Stadt flackert und darunter läuft das Lichterlied in Dur, halbes Tempo, Blech + Horn + Chor + Pauken – kein eigenes Motiv.
 - Wache 9 ist das erste Story-Haus als Blender-Modell im Spiel (werkzeuge/blender/wache9.py → modelle/wache9.glb, hausstoff.js): Comic-Stil mit dicken, runden Formen, wenigen großen Details, gemalten Verläufen und Ziegeln nur in Flecken; nachts leuchten Fenster und Lampen. Der Vorplatz bleibt frei. Muster für alle weiteren Häuser.
+- Boden von Lighthaven neu (Entwurf vom Nutzer am 9. Dezember abgenommen; bodenplan.js, bodenbild.js, modelle/boden.glb): blaugrauer Asphalt mit Flicken und Teerfugen, große Gehweg-Platten entlang der Bordsteinkante, dicke Bordsteine mit Rinne, Gullys und Kanaldeckel aus Blender, Beton-Vorplatz vor Wache 9 mit „KEEP CLEAR“ und abgesenktem Bordstein. Gehwege werden an Kreuzungen sauber beschnitten (nichts liegt doppelt). Nachts wärmen Laternen und Hauslampen den Boden (eine Lichtkarte der ganzen Stadt). Der Boden bleibt flach: der Bordstein ist eine Kante, der Gehweg liegt nicht höher.
+- Entscheidungen des Nutzers vom 9. Dezember: normale Häuser als Baukasten je Viertel (6–8 Typen); Spielgröße egal, Schönheit zuerst; Brask bleibt Schatten; seine Durchsagen laufen auf Bildschirmen in der ganzen Stadt; Verwahrer/Koloss-Phasen/Späher-Surren erst Kapitel 2; „Fourth Floor“ später entscheiden; Lighthaven wird überall die Stadt; nächstes Story-Modell: Platz der Lichter; Spielgefühl mit Funke: macht Spaß.
 - Der Architekt erscheint auf den Bildschirmen am Platz (Leinwand als Textur, mit Untertitel), nicht mehr im HUD. Nachthimmel neu: Mond mit Meeren, Kratern, Phase und Hof, Sterne in drei Schichten mit Farbe und Funkeln, Milchstraße mit Staubbändern, Sternschnuppen, Wolken mit Mondlicht, Silberrand und Stadtglühen, hohe Schleier.
 - Straßenleben Lichthafen (strassenplan.js, strassenbild.js, tauben.js): ~3400 Dinge (Laternen, Hydranten, Mülltonnen, Säcke, Kisten, Container, Cafés, Automaten, Telefonzellen, Bänke, Haltestellen, Räder, Kioske), Markisen, Leuchtschilder, Klimageräte, Dachtanks, Gehwege mit Bordstein, Zebrastreifen, Tauben (fliehen vor Spieler und Schüssen). Kollision nur für große Dinge.
 - Offen: Verwahrer (Rettung, braucht Bürger), Koloss in Bauphasen, Späher-Surren.
@@ -35,11 +37,11 @@ Kapitel 1 speichert unter eigenem Schlüssel (kampagne-k1), alte Spielstände bl
 
 ## Bauplan der Bibel (Stand 9. Dezember, Tab „Start hier“) – gilt ab jetzt
 Sicherungspunkt vor Stufe 1: Commit cfaeee1. Eine Stufe ist fertig, wenn sie gespielt und geprüft ist.
-- [ ] 1 Leerer Platz: Funke mit Wucht und Nachsicht (Tab Spielgefühl) gegen einzelne Läufer – fertig, wenn Laufen, Schießen und ein Gegner Spaß machen (Urteil: Nutzer)
+- [x] 1 Leerer Platz: Funke mit Wucht und Nachsicht (Tab Spielgefühl) gegen einzelne Läufer – fertig, wenn Laufen, Schießen und ein Gegner Spaß machen (Urteil: Nutzer)
       Gebaut: Menü „Empty Plaza“ (?stadt=lichthafen&modus=platz), Nachsicht (Puffer, letzte 15 %, kein Tod aus vollem Leben),
       versteckte Kniffe (letzter Schuss ×2, Warnschuss, max. 3 Schützen, Nahabschuss heilt, Gnade nach 3 Toden, Druck bei sauberer Welle),
       Wucht (Treffer stößt zurück, Bass im Schuss, Zeitlupe am Wellenende, Wackeln/Blitze abschaltbar).
-      Später: Bürger retten lädt Überkraft (keine Bürger bisher), Roboter kippen über Geländer (Physik). Offen: Urteil des Nutzers.
+      Später: Bürger retten lädt Überkraft (keine Bürger bisher), Roboter kippen über Geländer (Physik). Urteil des Nutzers am 9. Dezember: macht Spaß.
 - [x] 2 Funkes Feuer: am 9. Dezember nach der Tabelle des Nutzers neu gebaut (siehe oben)
 - [ ] 3 Drei Probestücke für Kniffe, je 2 Minuten, graue Klötze – mindestens zwei machen Spaß
 - [ ] 4 Auftrag 1 ganz: Bauform, Führung, Funksprüche, Musikstufen – ein Tester erzählt ihn richtig nach

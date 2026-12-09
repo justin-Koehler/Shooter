@@ -3,7 +3,8 @@
 Call:  <python-with-bpy> werkzeuge/blender/boden.py [target.glb]     ->  modelle/boden.glb
 
 Each model is one object, origin on the street surface (z = 0). Kerb stones lie along x, the street side is -y,
-they are 1 m long, stand 0.16 m above the street and reach 0.14 m into the ground. Three variants, each a little
+they are 1 m long, stand 0.16 m above the street and reach 0.14 m into the ground; a flat gutter slab (0.3 m) lies
+before each on the street side. Three variants, each a little
 different and a little crooked, so a row never looks ruled. Material names as everywhere ("<art>_<rrggbb>").
 """
 import os, sys, math, random
@@ -23,7 +24,8 @@ def bordstein(name, farbe, absenkung=0.0):
     l = 0.985 + rnd.uniform(-0.012, 0.008)
     o = quader('t', (l, 0.34, h + 0.14), (0, 0.17, (h - 0.14) / 2 + rnd.uniform(-0.006, 0.01)), mat('stein', farbe), 0, (0, math.radians(rnd.uniform(-0.6, 0.6)), math.radians(rnd.uniform(-0.5, 0.5))))
     runde(o, 0.045 if h > 0.08 else 0.025)
-    return fuege(name, [o])
+    rinne = runde(quader('t', (l, 0.3, 0.03), (0, -0.15, -0.003), mat('stein', '767a82')), 0.008)        # gutter slab on the street side
+    return fuege(name, [o, rinne])
 
 
 def gully(name):

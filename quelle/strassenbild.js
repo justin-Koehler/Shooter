@@ -132,8 +132,8 @@ function formen() {
   };
   F.antenne = { fest: form([zyl('#6a6e74', [0, 1.6, 0], 0.04, 3.2), box('#6a6e74', [0, 2.6, 0], [1.6, 0.03, 0.03]), box('#6a6e74', [0, 2.2, 0], [1.2, 0.03, 0.03]), box('#6a6e74', [0, 2.9, 0], [0.03, 0.03, 0.9]), zyl('#6a6e74', [0.6, 1.0, 0], 0.25, 0.05, [0, 0, 0.9], 12)]) };
   // street paint
-  F.strich = { fest: form([box('#e6e2d6', [0, 0, 0], [0.16, 0.01, 3])]) };
-  F.zebra = { fest: form([box('#ece8dc', [0, 0, 0], [0.5, 0.01, 3.2])]) };
+  F.strich = { fest: form([box('#ede3c8', [0, 0, 0], [0.26, 0.01, 3])]) };
+  F.zebra = { fest: form([box('#ede3c8', [0, 0, 0], [0.56, 0.01, 3.2])]) };
   F.deckel = { fest: form([zyl('#2a2b2e', [0, 0, 0], 0.36, 0.02, null, 14), zyl('#3a3b3e', [0, 0.004, 0], 0.3, 0.02, null, 14)]) };
   return F;
 }
@@ -182,21 +182,23 @@ function stuecke(P) {
   }
   for (const m of P.markierung) {
     if (m.art === 'zebra') { const n = Math.max(3, Math.floor(m.breit / 1.0)); for (let i = 0; i < n; i++) { const p = vor(m, (i - (n - 1) / 2) * 1.0, 0); push('zebra', p.x, 0.045, p.z, m.gier); } }
-    else push(m.art, m.x, m.art === 'deckel' ? 0.04 : 0.045, m.z, m.gier);
+    else push(m.art, m.x, m.art === 'deckel' ? 0.03 : 0.045, m.z, m.gier);
   }
   return L;
 }
 
-const WEIT = { strich: 110, zebra: 130, deckel: 70, klima: 160, sack: 120, karton: 120, palette: 120, rad: 140, roller: 120, poller: 150, zeitung: 140, hydrant: 150, papierkorb: 150 };
+const WEIT = { bord_a: 80, bord_b: 80, bord_c: 80, bord_tief: 80, gully: 90, strich: 110, zebra: 130, deckel: 70, klima: 160, sack: 120, karton: 120, palette: 120, rad: 140, roller: 120, poller: 150, zeitung: 140, hydrant: 150, papierkorb: 150 };
 
 export class Strassenleben {
-  constructor(scene, M, G, { schatten = false } = {}) {
+  // extra: more shapes and pieces (the ground kit: kerb stones, drains – bodenbild.js) and the worn street paint
+  constructor(scene, M, G, { schatten = false, extra = {} } = {}) {
     this.plan = planeStrassenleben(G);
-    const F = formen(), L = stuecke(this.plan);
+    const F = { ...formen(), ...(extra.formen || {}) }, L = stuecke(this.plan).concat(extra.stuecke || []);
+    const kitDeckel = !!(extra.formen && extra.formen.deckel);
     this.gruppe = new THREE.Group(); this.gruppe.name = 'strassenleben';
     this.arten = [];
     const mat = { fest: M.matt, farbig: M.matt, farbig2: M.matt, leucht: M.leucht };
-    const malen = M.farbe;   // street paint: polygon offset against the asphalt
+    const malen = extra.malen || M.farbe;   // street paint: polygon offset against the asphalt
     const nachArt = new Map();
     for (const s of L) { if (!nachArt.has(s.art)) nachArt.set(s.art, []); nachArt.get(s.art).push(s); }
     for (const [art, liste] of nachArt) {
@@ -205,7 +207,7 @@ export class Strassenleben {
       const lagen = [];
       for (const lage of ['fest', 'farbig', 'farbig2', 'leucht']) {
         if (!f[lage]) continue;
-        const flach = art === 'strich' || art === 'zebra' || art === 'deckel';
+        const flach = art === 'strich' || art === 'zebra' || (art === 'deckel' && !kitDeckel);
         const im = new THREE.InstancedMesh(f[lage], flach ? malen : mat[lage], liste.length);
         im.name = 'strasse_' + art + '_' + lage;
         im.castShadow = schatten && !flach && lage !== 'leucht'; im.receiveShadow = !flach && lage !== 'leucht';
@@ -238,51 +240,4 @@ export class Strassenleben {
       for (const l of a.lagen) { l.im.count = n; l.im.instanceMatrix.needsUpdate = true; if (l.im.instanceColor) l.im.instanceColor.needsUpdate = true; }
     }
   }
-}
-
-// sidewalks and kerbs: a lighter band under every street, kerb stones along the edges (gaps where streets cross)
-export function gehwege(G, M) {
-  const S = G.teile.filter((t) => t.art === 'strasse');
-  const p = [], n = [], c = [];
-  const quad = (a, b, cc, d, nx, ny, nz, col) => { for (const v of [a, b, cc, a, cc, d]) { p.push(...v); n.push(nx, ny, nz); c.push(col.r, col.g, col.b); } };
-  const geh = C('#a6a297'), bord = C('#b4b0a6'), bordS = C('#8e8a82');
-  const naheAnderer = (x, z, s, rand) => S.some((q) => q !== s && abstand(x, z, q) < q.breite / 2 + rand);
-  for (const s of S) {
-    for (let i = 0; i + 1 < s.punkte.length; i++) {
-      const A = s.punkte[i], B = s.punkte[i + 1], l = Math.hypot(B.x - A.x, B.z - A.z) || 1, tx = (B.x - A.x) / l, tz = (B.z - A.z) / l;
-      // sidewalk band (under the street, which lies higher)
-      const o = s.breite / 2 + 4.5, ex = tx * 3, ez = tz * 3;
-      quad([A.x - ex - tz * o, 0.018, A.z - ez + tx * o], [B.x + ex - tz * o, 0.018, B.z + ez + tx * o], [B.x + ex + tz * o, 0.018, B.z + ez - tx * o], [A.x - ex + tz * o, 0.018, A.z - ez - tx * o], 0, 1, 0, geh);
-      // kerb stones, 2 m pieces
-      for (let u = 0; u < l; u += 2) {
-        const u1 = Math.min(l, u + 2);
-        for (const sg of [1, -1]) {
-          const k = s.breite / 2 * sg, mx = A.x + tx * (u + u1) / 2 - tz * k, mz = A.z + tz * (u + u1) / 2 + tx * k;
-          if (naheAnderer(mx, mz, s, 0.4)) continue;
-          const a0 = [A.x + tx * u - tz * k, 0, A.z + tz * u + tx * k], a1 = [A.x + tx * u1 - tz * k, 0, A.z + tz * u1 + tx * k];
-          const w = 0.24 * sg, b0 = [a0[0] - tz * w, 0, a0[2] + tx * w], b1 = [a1[0] - tz * w, 0, a1[2] + tx * w];
-          const H = 0.14, up = (v) => [v[0], H, v[2]];
-          quad(up(a0), up(a1), up(b1), up(b0), 0, 1, 0, bord);
-          quad(a0, a1, up(a1), up(a0), tz * sg, 0, -tx * sg, bordS);
-        }
-      }
-    }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
-  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }));
-  m.name = 'gehwege'; m.receiveShadow = true;
-  void M;
-  return m;
-}
-function abstand(x, z, s) {
-  let best = Infinity;
-  for (let i = 0; i + 1 < s.punkte.length; i++) {
-    const A = s.punkte[i], B = s.punkte[i + 1], dx = B.x - A.x, dz = B.z - A.z, l2 = dx * dx + dz * dz || 1;
-    const t = Math.max(0, Math.min(1, ((x - A.x) * dx + (z - A.z) * dz) / l2));
-    best = Math.min(best, Math.hypot(x - A.x - t * dx, z - A.z - t * dz));
-  }
-  return best;
 }

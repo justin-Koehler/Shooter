@@ -109,7 +109,7 @@ async function start() {
 
   melde('Loading models …', 0.3); await warte();
   const lade = (n) => (MODELLDATEN[n] ? ladeGlb(MODELLDATEN[n]) : Promise.resolve(null)).catch((e) => { throw new Error(`Model ${n} is damaged: ${e.message}`); });
-  const [mStadt, mAutos, mKampf, mWaffe, mFassade, mNeon, mWache9] = await Promise.all(['stadt', 'autos', 'kampf', 'waffe', 'fassade', 'neon', 'wache9'].map(lade));
+  const [mStadt, mAutos, mKampf, mWaffe, mFassade, mNeon, mWache9, mBoden] = await Promise.all(['stadt', 'autos', 'kampf', 'waffe', 'fassade', 'neon', 'wache9', 'boden'].map(lade));
   const V = vorlagen();
   if (mStadt) for (const n in mStadt) V[n] = flach(mStadt[n]);
   if (mNeon) for (const n in mNeon) V[n] = flach(mNeon[n]);
@@ -119,7 +119,8 @@ async function start() {
   if (mFassade) { kit = {}; for (const n in mFassade) kit[n] = flach(mFassade[n]); }
   // ?stadt=lichthafen: the new city as a walkable greybox (Phase 2); otherwise the old grid city
   const lichthafen = url.get('stadt') === 'lichthafen';
-  const W = lichthafen ? baueLichtbild(scene, M, { schatten: stufe === 'hoch', bauten: mWache9 && mWache9.wache9 ? { wache9: flach(mWache9.wache9) } : {} }) : baueWelt(scene, T, M, V, { fern: S.fern, kit });
+  const W = lichthafen ? baueLichtbild(scene, M, { schatten: stufe === 'hoch', bauten: mWache9 && mWache9.wache9 ? { wache9: flach(mWache9.wache9) } : {},
+    bodenteile: mBoden ? Object.fromEntries(Object.entries(mBoden).map(([k, v]) => [k, flach(v)])) : null }) : baueWelt(scene, T, M, V, { fern: S.fern, kit });
   const GB = W.graubox;
   if (GB) { Object.assign(GRENZE, GB.grenze); nutzeNetz(GB.netz, GB.punkte); kampagneNachLichthafen(ALLE_MISSIONEN, GB.punkte); }
 

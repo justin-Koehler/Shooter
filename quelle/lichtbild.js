@@ -5,9 +5,11 @@ import * as THREE from 'three';
 import { baueGraubox } from './lichtgrau.js';
 import { LICHTHAFEN as L } from './lichthafen.js';
 import { G as GM } from './material.js';
-import { Strassenleben, gehwege } from './strassenbild.js';
+import { Strassenleben } from './strassenbild.js';
+import { bodenStoffe, baueBoden, lichtkarte } from './bodenbild.js';
+import { fahrbahnen } from './bodenplan.js';
 import { Tauben } from './tauben.js';
-import { stelleBau } from './hausstoff.js';
+import { stelleBau, BAUTEN } from './hausstoff.js';
 
 // Lit windows on the greybox facades: a window grid in world space (3 m × 3.4 m), each window on or off by a hash,
 // brightness and share follow the time of day (uFenster, uAnteil: festival night bright, power cut dark).
@@ -41,7 +43,7 @@ const AUTOFARBEN = ['#17181a', '#e9e9eb', '#8a8f96', '#a81a1a', '#1c3564'];
 const LIEFERFARBEN = ['#f0f0ee', '#e8c020'];
 
 const FARBE = {
-  boden: '#6d6f72', strasse: '#3b3d41', platz: '#a49c8c', park: '#4f7a45', see: '#3d6f8c', meer: '#2f5a78', fluss: '#3a6782',
+  boden: '#a39d90', strasse: '#4b4c50', platz: '#a49c8c', park: '#4f7a45', see: '#3d6f8c', meer: '#2f5a78', fluss: '#3a6782',
   bruecke: '#7a7670', steg: '#6b5440', denkmal: '#d8c690', bildschirm: '#8fe6ff', leuchtturm: '#f0ece0', viadukt: '#8a8478',
   stuetze: '#77716a', baum: '#3f6a34', sperre: '#d8b030', kaikante: '#8a8680', kulisse: '#4c5058', mast: '#c0c4c8', grau: '#9a9da2',
   barrikade: '#c8c2b4', wrack: '#7a4a3a', rampe: '#e08a2a',
@@ -118,12 +120,12 @@ function lcg(saat) { let s = saat >>> 0; return () => { s = (s * 1664525 + 10139
 
 const col = (hex, f = 1) => { const c = new THREE.Color(hex); c.r *= f; c.g *= f; c.b *= f; return c; };
 
-export function baueLichtbild(scene, M, { schatten = false, bauten = {} } = {}) {
+export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodenteile = null } = {}) {
   const G = baueGraubox();
   const r = lcg(7);
   const welt = new THREE.Group();
   welt.name = 'lichthafen';
-  const boden = new Sammler(), haeuser = new Sammler(), fassaden = new Sammler(), wasser = new Sammler(), schirme = new Sammler(), lampen = new Sammler();
+  const boden = new Sammler(), asphalt = new Sammler(), haeuser = new Sammler(), fassaden = new Sammler(), wasser = new Sammler(), schirme = new Sammler(), lampen = new Sammler();
   const vfarbe = Object.fromEntries(Object.entries(L.viertel).map(([k, v]) => [k, v.farbe]));
   const lichter = [];
 
@@ -138,12 +140,13 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {} } = {}) 
       case 'boden': boden.flaeche(t.umriss, 0, col(FARBE.boden)); break;
       case 'park': boden.flaeche(t.umriss, 0.02, col(FARBE.park)); break;
       case 'see': wasser.ellipse(t.x, t.z, t.rx, t.rz, (t.dreh || 0) * Math.PI / 180, 0.04, col(FARBE.see)); break;
-      case 'strasse': boden.band(t.punkte, t.breite, 0.03, col(FARBE.strasse)); break;
       case 'platz': boden.kreis(t.x, t.z, t.r, 0.05, col(FARBE.platz), 48); break;
       case 'bruecke': boden.band(t.punkte, t.breite, 0.35, col(FARBE.bruecke)); break;
       default: break;
     }
   }
+  // the asphalt: mitred pieces, so it fits the sidewalks and kerbs exactly (bodenplan.js)
+  for (const f of fahrbahnen(G.teile)) asphalt.flaeche(f.map(([x, z]) => ({ x, z })), 0.03, col(FARBE.strasse));
   // street lights: one every ~45 m along each street, alternating sides
   lichter.push(...laternen(G.teile));
 
@@ -173,7 +176,9 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {} } = {}) 
     }
   }
 
-  const mBoden = boden.mesh(M.matt, 'boden'); mBoden.receiveShadow = true;
+  const BS = bodenStoffe();
+  const mBoden = boden.mesh(BS.grund, 'boden'); mBoden.receiveShadow = true;
+  const mAsphalt = asphalt.mesh(BS.asphalt, 'asphalt'); mAsphalt.receiveShadow = true;
   const mHaus = haeuser.mesh(M.matt, 'haeuser'); mHaus.castShadow = true; mHaus.receiveShadow = true;
   const mFassade = fassaden.mesh(fensterStoff(M.matt), 'fassaden'); mFassade.castShadow = true; mFassade.receiveShadow = true;
   const mWasser = wasser.mesh(M.matt, 'wasser');
@@ -182,7 +187,7 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {} } = {}) 
   const mSchirm = schirme.mesh(schirmMat, 'bildschirme');
   const lampenMat = new THREE.MeshStandardMaterial({ color: '#fff2d0', emissive: new THREE.Color('#ffd9a0'), emissiveIntensity: 1.6, roughness: 0.5, vertexColors: true });
   const mLampen = lampen.mesh(lampenMat, 'innenlampen');
-  welt.add(mBoden, mWasser, mHaus, mFassade, mSchirm, mLampen);
+  welt.add(mBoden, mAsphalt, mWasser, mHaus, mFassade, mSchirm, mLampen);
   const innenLicht = (an) => { lampenMat.emissiveIntensity = an ? 1.6 : 0.02; };
   const setzeSchirme = (art) => {
     if (art === 'aus') { schirmMat.emissiveIntensity = 0; }
@@ -209,9 +214,20 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {} } = {}) 
     mSende.visible = !!an;
   };
   scene.add(welt);
-  // street life: sidewalks + kerbs, lamps, bins, crates, cafés, awnings, signs, street paint, pigeons (strassenplan.js)
-  welt.add(gehwege(G, M));
-  const leben = new Strassenleben(scene, M, G, { schatten });
+  // the fine ground: sidewalks, kerbs, forecourts (bodenbild.js); street life: lamps, bins, crates, cafés, awnings, signs, street paint, pigeons (strassenplan.js)
+  const fein = baueBoden(G, BS, bodenteile);
+  welt.add(fein.gruppe);
+  const leben = new Strassenleben(scene, M, G, { schatten, extra: { formen: fein.formen, stuecke: fein.stuecke, malen: BS.farbe } });
+  // light on the ground at night: every street lamp, and the lamps on the modelled buildings
+  {
+    const pfuetzen = leben.plan.dinge.filter((d) => d.art === 'laterne').map((d) => ({ x: d.x + Math.sin(d.gier) * 1.5, z: d.z + Math.cos(d.gier) * 1.5, r: 13, kraft: 0.8 }));
+    for (const t of G.teile) {
+      if (t.art !== 'haus' || !bauten[t.ort] || !BAUTEN[t.ort]) continue;
+      const c = Math.cos(t.dreh || 0), s = Math.sin(t.dreh || 0);
+      for (const [lx, , lz] of BAUTEN[t.ort].lampen) pfuetzen.push({ x: t.cx + lx * c - lz * s, z: t.cz + lx * s + lz * c, r: 7.5, kraft: 0.75 });
+    }
+    lichtkarte(pfuetzen);
+  }
   if (!G.lebenKoll) { G.lebenKoll = true; G.kaesten.push(...leben.plan.koll); }   // the big ones block (benches, dumpsters, booths)
   const tauben = new Tauben(scene, M, leben.plan.tauben, lcg(31));
 
