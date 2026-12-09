@@ -547,7 +547,7 @@ async function start() {
     // RMB: vent pressure – the whole ember in one burst of fire, then the rifle is cold
     if (darf && zweit && !brenner.flammenwerfer) {
       const p = brenner.ablassen();
-      if (!p) { klang.leer(); if (!brenner.ueberhitzt) anzeige.hinweis('Overheat the rifle first', 0.8); }
+      if (!p) { klang.leer(); if (!brenner.ueberhitzt) anzeige.hinweis('Heat the rifle to half first', 0.8); }
       else {
         kamera.getWorldDirection(_d);
         const t = gefecht.kegelTreffer(kamera.position, _d, p.reichweite, p.kegel, p.schaden, p.stoss, false);

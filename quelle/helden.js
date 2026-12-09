@@ -11,7 +11,7 @@ export const HELDEN = {
     waffe: 'FIRE ROUNDS', kraft: 'FIRE GRENADE',
     text: 'A firefighter with a fire rifle. Every hit in a row makes it glow hotter – then he vents the whole ember in one blast.',
     werte: { leben: 2, tempo: 3, reichweite: 4, wucht: 3 },
-    tasten: ['Left click: fire rounds (hits heat the rifle, up to +50 % damage)', 'Right click: vent pressure – only when overheated, all the ember in one burst', 'E: fire grenade (4 m of burning ground, 6 s)', 'V: melee – Halligan tool, rips off armour', 'Space: jump, pulls up on ledges', 'Q: Flamethrower'],
+    tasten: ['Left click: fire rounds (hits heat the rifle, up to +50 % damage)', 'Right click: vent pressure – from half heat, the hotter the rifle the harder it hits (up to 400)', 'E: fire grenade (4 m of burning ground, 6 s)', 'V: melee – Halligan tool, rips off armour', 'Space: jump, pulls up on ledges', 'Q: Flamethrower'],
     chips: [{ taste: 'RMB', name: 'Vent Pressure', touch: 'VENT', uhr: 'ablassen', symbol: 'druck' }, { taste: 'E', name: 'Fire Grenade', touch: 'GRENADE', uhr: 'granate', symbol: 'granate' }],
     super: { name: 'Flamethrower', dauer: 8, ansage: 'Stand back.', text: 'Eight seconds of flame from the rifle itself. Everything in front of him burns.' },
   },
