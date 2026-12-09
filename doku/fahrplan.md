@@ -33,15 +33,25 @@ Phase 3 zum Teil: Roboter kommen überall hin, Wahrzeichen von 91 % sichtbar, 12
 - [>] C2 Heldenakten in der Heldenwahl (kommt mit den Menüs in D)
 - [x] C3 Haken, Frost, Kurbel, Schatten: aus der Wahl nehmen (Bibel: bei 5 Helden bleiben)
 
-## Stufe D – Kapitel 1 komplett (Bibel-Stufen 2, 3, 5, 6)
-- [ ] D1 Kampagne auf 18 Aufträge umstellen, Kapitel 1 = Blech am Platz, Sendepause, Lindenpark
-- [ ] D2 Partnerheld: Wahl vor dem Auftrag, kämpft selbst, eine Befehlstaste, aufhelfen, 1/3 Schaden
-- [ ] D3 Bürger und Verbündete: ducken, fliehen, danken
-- [ ] D4 Ziel oben, Marke in der Welt, laternengelbe Führung, Funk mit Protokoll, Speicherpunkte, Neustart in 5 s
-- [ ] D5 Werkbank mit erstem Umbau
-- [ ] D6 Cutscene-System (Comic-Tafeln) und „Feierabend“
-- [ ] D7 Musik Weg A (im Browser erzeugt): Lichterlied, 4 Stufen, Heldenmotive; Regler Musik/Effekte/Stimmen
-- [ ] D8 Fremdtest mit drei Prüffragen
+## Stufe D – Kapitel 1 komplett (Bibel-Stufen 1–6, in dieser Reihenfolge)
+Bibel: Eine Stufe ist fertig, wenn sie durchgespielt und geprüft ist. Erst dann beginnt die nächste.
+- [ ] D1 Heldenakten für Funke, Granit, Volta in der Heldenwahl (Spindtür, Akte mit 3 Reitern, Kraft-Clips)
+- [ ] D2 Kapitel 1 „Blech am Himmel“ mit Funksprüchen je Held, jeder Auftrag mit eigenem Kniff:
+      1 Blech am Platz – die Legion landet, Funke kehrt zurück (Einführung: zeigen, üben, prüfen)
+      2 Sendepause – Volta bringt dem Funkhaus den Strom zurück
+      3 Lindenpark – Granit gräbt Anwohner aus einem U-Bahn-Zugang, Funke deckt sie
+      Enthüllung: Die Roboter räumen Gebäude genau so, wie Wache 9 es gelernt hat. Kein Boss.
+      Dazu: Kampfplätze je Auftrag (Deckung, Hochpunkt, 2 Wege, etwas für jeden Helden), Bürger (ducken, fliehen, danken),
+      Ziel oben + Marke in der Welt + laternengelbe Führung (dann Minikarte weg), Funkprotokoll, Speicherpunkt vor jedem Kampf,
+      ruhige Minute nach jedem Kampf, alte Spielstände umrechnen (30 → 18).
+- [ ] D3 Partnerheld: Wahl vor dem Auftrag, vereinfachte Fähigkeiten, eine Befehlstaste „Setz deine Kraft dort ein“,
+      gegenseitig aufhelfen (Partner 1× je Auftrag), etwa 1/3 Schaden, Pfeil am Rand, eigene Wortwechsel je Paar
+- [x] D4 Zweitfeuer für alle drei und Funkes Druckstoß (in Stufe C erledigt)
+- [ ] D5 Werkbank mit dem ersten Umbau je Held (3 Plätze × 2, „KERN sagt dich zu 61 % voraus“)
+- [ ] D6 Cutscene-System als Comic-Tafeln (40–90 s, überspringbar) und „Feierabend“ vor Auftrag 1
+- [ ] D7 Musik nach Bibel-Stufe 2: Lichterlied, 4 Stufen, Heldenmotive (Weg A: im Browser erzeugt); Regler Musik/Effekte/Stimmen
+- [ ] D8 Durchspielen, Fremdtest, drei Prüffragen – erst dann Stufe E
+Verwahrer und „retten vor Verwahrern“ kommen in Kapitel 2 (neue Missionsart), nicht in Kapitel 1.
 
 ## Stufe E – Kapitel 2 bis 6 (Bibel-Stufen 7–11)
 - [ ] E1 Kapitel 2 + Koloss Grundstein
