@@ -403,6 +403,9 @@ export class Gefecht {
         aus.push(e);
       }
     }
+    // co-op host: the partner can pick things up too (residents, cases) – no healing for the host from that
+    const P = this.schlacht.partner;
+    if (P && !P.tot && !this.fern) for (const e of this.dinge.schritt(P, 0)) { B.entferne(e.ding); if (e.typ === 'gesammelt') { K.sammeln(); e.partner = true; aus.push(e); } }
     this.held.schritt(dt);
     this._schiffe(dt, aus, weit);
     if (this.physik) this._physik(dt, aus, weit);
@@ -452,6 +455,11 @@ export class Gefecht {
       const g = S.gegner.find((o) => o.fern === nr);
       this.fernEreignisse.push({ typ: 'schuss', g: g || { nr: -1 }, x, y, z, art });
     }
+  }
+  // guest: the host saw this pick-up happen (by either player): take the local copy away
+  fernGenommen(x, z) {
+    const d = this.dinge.liste.find((q) => !q.ziel && Math.hypot(q.x - x, q.z - z) < 1.5);
+    if (d) { d.genommen = true; this.dinge._weg(d); this.bild.entferne(d); }
   }
   // host: a hit from the guest
   fernTreffer(m, nr, a) {

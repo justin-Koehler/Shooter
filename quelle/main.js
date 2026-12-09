@@ -309,9 +309,11 @@ async function start() {
     zeige: () => {
       const an = netz.offen || netz.zustand === 'warte' || netz.zustand === 'suche';
       $('m-zusammen').classList.toggle('verbunden', an);
-      $('z-code').textContent = netz.rolle === 'wirt' && netz.code ? netz.code : '';
-      $('z-link').textContent = netz.rolle === 'wirt' && netz.code ? location.origin + location.pathname + '?stadt=lichthafen&beitreten=' + netz.code : '';
-      if (!an) koop.status(netz.zustand === 'fehler' ? undefined : 'Funke hosts, Volta joins with the code.');
+      const zeigCode = netz.rolle === 'wirt' && netz.code && netz.zustand !== 'fehler';
+      $('z-code').textContent = zeigCode ? netz.code : '';
+      $('z-link').textContent = zeigCode ? location.origin + location.pathname + '?stadt=lichthafen&beitreten=' + netz.code : '';
+      if (netz.zustand === 'fehler') koop.status(koop.fehlerText + ' – try again in a moment.');
+      else if (!an) koop.status('Funke hosts, Volta joins with the code.');
       menue.zeige('zusammen');
     },
     oeffne: () => {
@@ -327,8 +329,9 @@ async function start() {
       koop.zeige();
     },
   };
-  netz.an('status', (s) => koop.status(s.text));
+  netz.an('status', (s) => { if (s.zustand === 'fehler') koop.fehlerText = s.text; koop.status(s.text); });
   addEventListener('pagehide', () => netz.zu());
+  setInterval(() => netz.wache(), 1000);   // heartbeat apart from the frames: a paused game or a hidden tab stays connected
   $('z-eingabe').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') koop.tritt(e.target.value); });
   netz.an('p', (m) => { koop.zuletzt = performance.now() / 1000; partnerSpur.dazu(koop.zuletzt, m); });
   netz.an('auf', () => {
@@ -346,13 +349,14 @@ async function start() {
   });
   netz.an('start', (m) => { if (netz.rolle === 'gast') { beginne('mit', m); if (m.marke) welt.marke(m.marke); if (m.ziel) anzeige.ziel(m.ziel); } });
   // the story: the host's campaign talks to the world through 'welt'; these calls go to the guest as well
-  const FERN_WELT = ['funk', 'ziel', 'marke', 'zeit', 'schirme', 'wetter', 'ereignis', 'versetze'];
+  const FERN_WELT = ['funk', 'ziel', 'marke', 'zeit', 'schirme', 'wetter', 'ereignis', 'versetze', 'sammler'];
   for (const n of FERN_WELT) { const f = welt[n]; welt[n] = (...a) => { if (koop.wirt() && lauf.art !== 'menue') netz.sende('kw', { n, a }); if (n === 'ziel') koop.ziel = a[0]; return f(...a); }; }
   netz.an('kw', (m) => {
     if (lauf.art !== 'mit' || !FERN_WELT.includes(m.n)) return;
     if (m.n === 'versetze') welt.versetze(m.a[0] + 1.2, m.a[1] + 1.2);   // never on top of Funke
     else welt[m.n](...m.a);
   });
+  netz.an('sw', (m) => { if (lauf.art === 'mit') gefecht.fernGenommen(m.x, m.z); });
   netz.an('ke', (e) => {
     if (lauf.art !== 'mit') return;
     if (e.typ === 'start') { anzeige.banner(e.titel, `Chapter ${e.kapitel} · ${KAPITEL[e.kapitel - 1] || ''}`, 3.4); klang.fanfare(); }
@@ -890,6 +894,7 @@ async function start() {
       schlacht.staerke = staerke(); schlacht.klug = spiel.schwer === 'schwer';
       gefecht.licht = LICHT[spiel.zeit] || 1;
       for (const e of gefecht.schritt(dt)) {
+        if (e.typ === 'gesammelt' && koop.wirt()) netz.sende('sw', { x: e.ding.x, z: e.ding.z });   // co-op: the guest's copy goes too
         if (e.typ === 'bossErwacht') { klang.musik(1); anzeige.hinweis(e.boss.name.toUpperCase() + ' AWAKENS', 2.4); }
         else if (e.typ === 'bossPhase') { klang.musik(2); anzeige.hinweis(e.boss.name + ' unleashes its full power', 2.8); }
         else if (e.typ === 'bossTaumelt') anzeige.hinweis('Stance broken – aim for the core!', 2.6);
@@ -1099,7 +1104,6 @@ async function start() {
       if (koop.bildUhr >= 1 / 15) { koop.bildUhr = 0; netz.sende('w', bildDerSchlacht(schlacht, gefecht.landungen.schiffe, gefecht.toteNr)); gefecht.toteNr.length = 0; }
     } else if (schlacht.neuGeschosse) { schlacht.neuGeschosse = null; gefecht.toteNr = null; }
     // co-op: send my pose ~20 times a second, draw the partner 100 ms behind
-    netz.wache();
     if (netz.offen) {
       koop.uhr += dt;
       if (!imMenue && koop.uhr >= 0.05) { koop.uhr = 0; const k = spieler.k; netz.sende('p', { x: +k.x.toFixed(2), y: +k.y.toFixed(2), z: +k.z.toFixed(2), gier: +spieler.gier.toFixed(3), tempo: +spieler.tempo.toFixed(1), held: spiel.heldId, tot: !!held.tot }); }

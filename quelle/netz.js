@@ -3,6 +3,12 @@
 const holePeer = () => import('peerjs').then((m) => m.Peer || (m.default && m.default.Peer) || m.default);   // loaded only when needed (not in tests)
 
 export const PRAEFIX = 'ironpantheon-';
+const FEHLER = {
+  network: "Can't reach the game server", 'server-error': "Can't reach the game server", 'socket-error': "Can't reach the game server",
+  'socket-closed': 'The game server closed the line', 'browser-incompatible': "This browser can't play together",
+  'peer-unavailable': 'No game with that code', 'webrtc': 'The connection between you two failed',
+};
+const fehlerText = (e) => FEHLER[e && e.type] || 'Network problem (' + ((e && (e.type || e.message)) || '?') + ')';
 const ZEICHEN = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // no 0/O, 1/I: easy to read out loud
 
 export function neuerCode(r = Math.random, n = 5) {
@@ -42,7 +48,7 @@ export class Netz {
   wache(jetzt = Date.now()) {
     if (!this.offen) return;
     if (!this._puls || jetzt - this._puls > 2000) { this._puls = jetzt; this.sende('h'); }
-    if (jetzt - this.gehoert > 10000) this._getrennt();
+    if (jetzt - this.gehoert > 12000) { this._getrennt(); this._schliesse(); }
   }
 
   // the host opens a room under a fresh code
@@ -63,7 +69,7 @@ export class Netz {
       p.on('open', () => ok(code));
       p.on('error', (e) => {
         if (e.type === 'unavailable-id') { p.destroy(); this.gastgeber(neuerCode()).then(ok, fehl); return; }   // the code is taken: draw another
-        this._status('fehler', 'Network: ' + (e.type || e.message)); if (!this.offen) fehl(e);
+        this._status('fehler', fehlerText(e)); if (!this.offen) fehl(e);
       });
       p.on('connection', (c) => {
         if (this._con && this._con.open) { c.on('open', () => { c.send({ t: 'voll' }); setTimeout(() => c.close(), 300); }); return; }   // two players only
@@ -96,8 +102,7 @@ export class Netz {
         this._nimm(c, ok);
       });
       p.on('error', (e) => {
-        const text = e.type === 'peer-unavailable' ? 'No game with that code' : 'Network: ' + (e.type || e.message);
-        this._status('fehler', text); if (!this.offen) fehl(e);
+        this._status('fehler', fehlerText(e)); if (!this.offen) fehl(e);
       });
     }));
   }
@@ -108,6 +113,12 @@ export class Netz {
     c.on('data', (d) => { if (d && d.t === 'voll') { this._status('fehler', 'That game is full'); c.close(); return; } this._empfange(d); });
     c.on('close', () => this._getrennt());
     c.on('error', () => this._getrennt());
+  }
+
+  // close the line itself (after a timeout: no half-open connection is left)
+  _schliesse() {
+    if (this._con) { try { this._con.close(); } catch (e) { /* closed */ } this._con = null; }
+    if (this._kanal) { try { this._kanal.close(); } catch (e) { /* closed */ } this._kanal = null; }
   }
 
   zu() {
