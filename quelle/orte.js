@@ -324,7 +324,8 @@ const glutsenke = () => ort('glutsenke', 'Glutsenke', {
   // Schmelzgrube (Arena): flacher Ring mit glühenden Rinnen
   p.z(0, -88, 31, 0, 0.12, 'schlacke', { seg: 28, frei: true }); p.z(0, -88, 5, 0.1, 0.2, 'metalldunkel', { seg: 16, frei: true }); p.z(0, -88, 3.6, 0.18, 0.24, 'glut', { seg: 16, frei: true });
   for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + 0.26; p.kd(Math.sin(a) * 17, 0.15, -88 + Math.cos(a) * 17, 0.7, 0.06, 24, a, 'glut'); }
-  for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; if ((Math.abs(Math.sin(a)) < 0.35 && Math.cos(a) > 0) || Math.abs(Math.cos(a)) < 0.35) continue;   // Zugänge von Süden, Westen und Osten p.k(Math.sin(a) * 33 - 1.4, Math.sin(a) * 33 + 1.4, -88 + Math.cos(a) * 33 - 1.4, -88 + Math.cos(a) * 33 + 1.4, 0, 1.3 + (i % 3) * 0.5, 'schlacke', { ton: 0.8 }); }
+  // Randblöcke; Zugänge von Süden, Westen und Osten bleiben offen
+  for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; if ((Math.abs(Math.sin(a)) < 0.35 && Math.cos(a) > 0) || Math.abs(Math.cos(a)) < 0.35) continue; p.k(Math.sin(a) * 33 - 1.4, Math.sin(a) * 33 + 1.4, -88 + Math.cos(a) * 33 - 1.4, -88 + Math.cos(a) * 33 + 1.4, 0, 1.3 + (i % 3) * 0.5, 'schlacke', { ton: 0.8 }); }
   // Felsen, Schrott, Lampen
   for (const [x, z, r, h] of [[42, 62, 4, 5], [-44, 64, 3.6, 4.4], [-92, 76, 6, 8], [92, 86, 6, 7], [-94, -30, 5, 6], [94, 4, 5, 7], [-40, 118, 5, 5], [44, 120, 5, 6], [96, -100, 7, 9], [-96, -112, 7, 9]]) p.fels(x, z, r, h, 'sandsteindunkel');
   p.kd(52, 0.9, 8, 5, 1.8, 2.4, 0.5, 'rost'); p.s([52, 1.8, 8], [57, 5.4, 4], 0.5, 'gelb'); p.s([57, 5.4, 4], [61, 2.6, 2], 0.4, 'gelb'); p.kd(61.6, 2, 1.7, 1.6, 1.2, 1.2, 0.5, 'metalldunkel');
