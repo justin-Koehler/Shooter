@@ -68,9 +68,10 @@ test('Blaster und beide Hände sind als Modelle auf oberster Ebene vorhanden', (
   }
 });
 
-test('Rifle (node blaster) has the children schlitten, kern, glut and muendung', () => {
+test('Rifle (node blaster) has the children schlitten, kern, glut, heiss and muendung', () => {
   const b = knoten('blaster');
-  assert.deepEqual(kinder(b).map((k) => k.name).sort(), ['glut', 'kern', 'muendung', 'schlitten']);
+  assert.deepEqual(kinder(b).map((k) => k.name).sort(), ['glut', 'heiss', 'kern', 'muendung', 'schlitten']);
+  assert.ok(kind(b, 'heiss').mesh !== undefined, 'hot metal: only these spots glow with heat');
   assert.ok(kind(b, 'glut').mesh !== undefined, 'heat parts');
   assert.ok(kind(b, 'schlitten').mesh !== undefined);
   assert.ok(kind(b, 'kern').mesh !== undefined);
@@ -136,8 +137,9 @@ test('Schlitten is the bolt cover over the ejection port, about 9 cm, origin in 
 test('Hände: rechter Unterarm nach hinten-unten-rechts, linker nach hinten-unten-links', () => {
   const r = grenzen(knoten('hand_r')), l = grenzen(knoten('hand_l'));
   assert.ok(r.min[0] < -0.3 && r.min[1] < -0.2 && r.max[2] > 0.15, 'rechts: ' + JSON.stringify(r));
-  assert.ok(l.min[1] < -0.2 && l.min[2] < -0.25 && l.min[0] < 0, 'links: ' + JSON.stringify(l));
-  // rechte Hand am Griff (um den Ursprung), linke am Vorderschaft (um x = 0,17)
+  // the left forearm comes into view from the lower left (not steeply from the middle, where it read as a second hose)
+  assert.ok(l.min[1] < -0.2 && l.min[2] < -0.4 && l.min[0] < 0.1, 'links: ' + JSON.stringify(l));
+  // rechte Hand am Griff (um den Ursprung), linke weit vorn am Handschutz (um x = 0,39)
   assert.ok(r.max[0] > 0.03 && r.max[0] < 0.12);
-  assert.ok(l.max[0] > 0.35 && l.max[0] < 0.42, 'linke Hand vorn am Handschutz');
+  assert.ok(l.max[0] > 0.38 && l.max[0] < 0.445, 'linke Hand vorn am Handschutz, hinter dem roten Kragen: ' + l.max[0]);
 });

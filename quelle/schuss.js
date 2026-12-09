@@ -143,16 +143,17 @@ export class Schuss {
     // heat (bible: the hotter the burner, the brighter hose, cell and muzzle glow): own material for the 'glut' parts
     this.glutStoff = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.35, 0.12, 0.03), toneMapped: false });
     if (blaster.teil.glut) blaster.teil.glut.traverse((o) => { if (o.isMesh) o.material = this.glutStoff; });
-    // the whole rifle glows with heat (own copies of its materials, so the world's stay as they are) and lights the hands
+    // hot metal (Justin, 9 December: not the whole rifle, only certain spots): the nozzle, the barrel stub and the
+    // cooling slots (child "heiss") go dull red, orange, near white. Own copies of their materials; the hands never glow.
     this.hitzeStoffe = [];
-    const glutTeile = new Set(); if (blaster.teil.glut) blaster.teil.glut.traverse((o) => glutTeile.add(o));
-    blaster.traverse((o) => { if (o.userData.hand) o.traverse((q) => glutTeile.add(q)); });   // Justin: only the rifle glows, never the hands
-    const kopie = new Map();
-    blaster.traverse((o) => {
-      if (!o.isMesh || glutTeile.has(o) || !o.material || Array.isArray(o.material) || !o.material.emissive) return;
-      if (!kopie.has(o.material)) { const m = o.material.clone(); m.emissive = new THREE.Color(0, 0, 0); kopie.set(o.material, m); this.hitzeStoffe.push(m); }
-      o.material = kopie.get(o.material);
-    });
+    if (blaster.teil.heiss) {
+      const kopie = new Map();
+      blaster.teil.heiss.traverse((o) => {
+        if (!o.isMesh || !o.material || Array.isArray(o.material) || !o.material.emissive) return;
+        if (!kopie.has(o.material)) { const m = o.material.clone(); m.emissive = new THREE.Color(0, 0, 0); kopie.set(o.material, m); this.hitzeStoffe.push(m); }
+        o.material = kopie.get(o.material);
+      });
+    }
     this.hitzeLicht = new THREE.PointLight(0xff5a14, 0, 1.6, 1.6);
     this.hitzeLicht.position.set(0.05, 0.08, 0); blaster.add(this.hitzeLicht);
     // Mündungsblitz
@@ -274,8 +275,8 @@ export class Schuss {
     const flacker = 1 + (h > 0.4 ? (Math.random() - 0.5) * 0.35 * h : 0);
     if (weiss) c.copy(_glutW).multiplyScalar(0.9 + Math.random() * 0.3);
     else c.copy(_glutA).lerp(_glutB, h * h).multiplyScalar(flacker);
-    // the metal itself goes dull red, then orange, then near white; the glow lights the hands
-    const g = weiss ? 1.3 : h * h * h;
+    // the hot spots of the metal go dull red, then orange, then near white
+    const g = weiss ? 1.5 : h * h * 1.25;
     for (const m of this.hitzeStoffe || []) { m.emissive.copy(weiss ? _glutBlechW : _glutBlech).multiplyScalar(g * flacker); }
     if (this.hitzeLicht) { this.hitzeLicht.intensity = 0; this.hitzeLicht.color.copy(weiss ? _glutBlechW : _glutBlech); }
   }

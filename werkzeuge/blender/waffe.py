@@ -9,7 +9,8 @@ Aufruf (ohne Argumente):  <python-mit-bpy> werkzeuge/blender/waffe.py
 Achsen wie in doku/modelle.md (z oben, Lauf nach +x, links +y). Abweichend von den übrigen Modellen liegt der Ursprung
 aller drei Modelle in der Mitte des Pistolengriffs – das Spiel setzt Blaster und Hände an dieselbe Stelle.
 
-  blaster   Kinder: schlitten (fährt beim Schuss ~3 cm nach −x), kern (Signalfarbe), glut (Hitze, orange), muendung (Punkt)
+  blaster   Kinder: schlitten (fährt beim Schuss ~3 cm nach −x), kern (Signalfarbe), glut (Hitze, orange), muendung (Punkt),
+            heiss (Metall, das bei Hitze glüht: Düse, Laufstück, Kühlschlitze – nur diese Stellen, nicht das ganze Gewehr)
   hand_r    rechter Panzerhandschuh am Griff, Unterarm nach hinten-unten-rechts
   hand_l    linker Panzerhandschuh unter dem Vorderschaft, Unterarm nach hinten-unten-links
 
@@ -341,7 +342,7 @@ def schlittenkoerper(name, material, fase):
 
 def blaster():
     """Impulsgewehr: Griff im Ursprung, Laufachse auf ZL, Strahlrohr vorn, Schlauch links hinten."""
-    B, S, K, G = [], [], [], []
+    B, S, K, G, H = [], [], [], [], []      # H: metal that glows when the burner is hot (child "heiss")
 
     # --- Griff (um 18° nach hinten geneigt, Ursprung in seiner Mitte) – wie bisher, damit die rechte Hand passt
     xz = lambda a, s: (gp(a, s).x, gp(a, s).z)
@@ -390,7 +391,7 @@ def blaster():
     B.append(prisma('kragen', [(y * 1.06, ZL + (z - ZL) * 1.06) for y, z in HG], 0.010, RO, 0.002, ort=(0.205, 0, 0), ebene='yz'))
     B.append(prisma('kragen2', [(y * 1.06, ZL + (z - ZL) * 1.06) for y, z in HG], 0.010, RO, 0.002, ort=(0.445, 0, 0), ebene='yz'))
     for i in range(6):
-        B += paar(kasten('schlitz', (0.024, 0.0016, 0.007), (0.240 + i * 0.033, 0.0352, 0.106), MD, dreh=(0, RAD(-25), 0)))
+        H += paar(kasten('schlitz', (0.024, 0.0016, 0.007), (0.240 + i * 0.033, 0.0352, 0.106), MD, dreh=(0, RAD(-25), 0)))
     # Hitzefenster links (zum Auge hin): ein langes Glühen unter den Schlitzen
     G.append(kasten('hitzefenster', (0.170, 0.0016, 0.006), (0.325, 0.0362, 0.084), GLUT))
 
@@ -404,7 +405,7 @@ def blaster():
     K.append(kasten('ladeanzeige', (0.002, 0.026, 0.0032), (-0.2058, 0, 0.0795), KERN))
 
     # --- Lauf und Strahlrohr (Messing) mit Kupplung, Gummigriff und Absperrhebel
-    B.append(stab('lauf', (0.450, 0, ZL), (0.482, 0, ZL), 0.0140, MD, 12))
+    H.append(stab('lauf', (0.450, 0, ZL), (0.482, 0, ZL), 0.0140, MD, 12))
     B.append(rohr('kupplung', (0.478, 0, ZL), (0.502, 0, ZL), 0.0300, 0.0130, MS, 14, fase=0.003))
     for w in (0, math.pi):
         B.append(kasten('klaue', (0.016, 0.010, 0.010), (0.490, 0.031 * math.cos(w), ZL + 0.031 * math.sin(w) * 0 + (0.0 if w == 0 else 0.0)), MS, 0.002))
@@ -412,8 +413,8 @@ def blaster():
     for i in range(4):
         B.append(stab('griffring', (0.506 + i * 0.009, 0, ZL), (0.5095 + i * 0.009, 0, ZL), 0.0272, GH, 14))
     B.append(stab('ventil', (0.540, 0, ZL), (0.556, 0, ZL), 0.0255, MS, 14, fase=0.002))
-    B.append(stab('kegel', (0.556, 0, ZL), (0.628, 0, ZL), 0.0225, MS, 16, r2=0.0125))
-    B.append(rohr('spitze', (0.626, 0, ZL), (0.640, 0, ZL), 0.0140, 0.0085, ME, 14, fase=0.0015))
+    H.append(stab('kegel', (0.556, 0, ZL), (0.628, 0, ZL), 0.0225, MS, 16, r2=0.0125))
+    H.append(rohr('spitze', (0.626, 0, ZL), (0.640, 0, ZL), 0.0140, 0.0085, ME, 14, fase=0.0015))
     B.append(kasten('hebelbock', (0.016, 0.020, 0.012), (0.548, 0, ZL + 0.029), MS, 0.003))
     B.append(stab('hebelachse', (0.548, -0.013, ZL + 0.031), (0.548, 0.013, ZL + 0.031), 0.0045, ME, 8))
     B.append(stab('hebel', (0.548, 0, ZL + 0.033), (0.505, 0, ZL + 0.066), 0.0055, RO, 8))
@@ -421,8 +422,8 @@ def blaster():
     G.append(rohr('kupplungsglut', (0.4995, 0, ZL), (0.5025, 0, ZL), 0.0305, 0.020, GLUT, 14))
     G.append(stab('muendungsglut', (0.636, 0, ZL), (0.641, 0, ZL), 0.0088, GLUT, 12))
 
-    # --- Schlauch zum Brenner: vom Gehäuse links hinten nach hinten-unten-links aus dem Bild
-    zug = [V(-0.120, 0.030, 0.072), V(-0.165, 0.070, 0.060), V(-0.225, 0.105, 0.025), V(-0.300, 0.128, -0.040), V(-0.390, 0.140, -0.120), V(-0.500, 0.146, -0.220)]
+    # --- Schlauch zum Brenner: vom Gehäuse links hinten dicht am Gewehr nach hinten-unten aus dem Bild (nicht zur Bildmitte: dort wirkte er wie ein zweiter Arm)
+    zug = [V(-0.120, 0.030, 0.072), V(-0.170, 0.058, 0.058), V(-0.235, 0.070, 0.020), V(-0.310, 0.068, -0.050), V(-0.400, 0.058, -0.130), V(-0.520, 0.045, -0.230)]
     B.append(rohr('schlauchanschluss', (-0.112, 0.026, 0.072), (-0.135, 0.046, 0.068), 0.0175, 0.008, MS, 12, fase=0.002))
     for a, b in zip(zug[:-1], zug[1:]):
         B.append(stab('schlauch', a, b, 0.0145, SL, 12))
@@ -441,8 +442,9 @@ def blaster():
     schlitten = verbinde('schlitten', S, (-0.025, 0, 0.104))
     kern = verbinde('kern', K, (0, 0, 0))
     glut = verbinde('glut', G, (0, 0, 0))
+    heiss = verbinde('heiss', H, (0, 0, 0))
     bpy.context.view_layer.update()
-    eltern(schlitten, wurzel); eltern(kern, wurzel); eltern(glut, wurzel)
+    eltern(schlitten, wurzel); eltern(kern, wurzel); eltern(glut, wurzel); eltern(heiss, wurzel)
     e = leer('muendung', MUENDUNG)
     bpy.context.view_layer.update()
     eltern(e, wurzel)
@@ -583,7 +585,7 @@ def hand_r():
     return hand('hand_r', F, D, innen, n, GA_, W, d, teller, wurzel)
 
 
-LX = 0.150   # die linke Hand liegt beim Gewehr weiter vorn auf dem Handschutz
+LX = 0.190   # die linke Hand liegt weit vorn auf dem Handschutz
 
 
 def hand_l():
@@ -598,7 +600,7 @@ def hand_l():
     def innen(p):
         return Vector((p.x, 0, 0.066))
     W = V(0.150, 0.080, -0.006)
-    d = Vector((-0.6, 0.55, -0.55))
+    d = Vector((-0.60, 0.70, -0.40))      # Unterarm kommt von links unten ins Bild (vorher steil aus der Bildmitte)
     n = Vector((0, -0.36, -0.93))
     vor = Vector((0, -0.82, 0.57))
     teller = [V(x, 0.030, z) for x in (0.130, 0.211) for z in (0.020, -0.004)]
