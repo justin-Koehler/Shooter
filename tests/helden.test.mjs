@@ -7,8 +7,8 @@ import { Schlacht } from '../quelle/gegner.js';
 const lauf = (obj, sek, e, dt = 1 / 60) => { const alle = []; for (let t = 0; t < sek; t += dt) alle.push(...obj.schritt(dt, typeof e === 'function' ? e(t) : e)); return alle; };
 const raum = { bewege(k, dx, dz) { k.x += dx; k.z += dz; }, sicht: () => true, strahl: () => null };
 
-test('drei Helden mit eigenen Werten, alle Pflichtfelder da', () => {
-  assert.deepEqual(HELDEN_LISTE, ['funke', 'granit', 'volta']);
+test('die ersten drei Helden mit eigenen Werten, alle Pflichtfelder da', () => {
+  assert.deepEqual(HELDEN_LISTE.slice(0, 3), ['funke', 'granit', 'volta']);
   for (const id of HELDEN_LISTE) {
     const h = HELDEN[id];
     for (const f of ['name', 'titel', 'farbe', 'leben', 'ruestung', 'lauf', 'renn', 'waffe', 'kraft', 'text', 'werte', 'tasten']) assert.ok(h[f] !== undefined, `${id}.${f}`);

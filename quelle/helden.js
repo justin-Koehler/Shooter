@@ -1,34 +1,82 @@
-// Die drei Helden als Regelwerk (ohne Grafik). Jeder spielt sich anders:
+// Die Helden als Regelwerk (ohne Grafik). Jeder spielt sich anders (die vier neuen stehen in helden2.js):
 //   Funke  – Fernkampf mit dem Impulsblaster (Magazin, Nachladen, Ausweichrolle)
 //   Granit – Nahkampf: Faust-Kombos, Schild (blockt von vorn, kostet Ausdauer), Ansturm, Erdstoß
 //   Volta  – Luft und Blitz: Kettenblitz aus Energie, Schweben, Blitzsprung, Donnerschlag aus der Höhe
+// chips: die Fähigkeiten-Leiste (taste: Beschriftung am Rechner, touch: Knopf am Handy, uhr: Name der Abklinguhr im Spiel)
+// super: die Superkraft auf Q – lädt sich im Kampf auf
 export const HELDEN = {
   funke: {
-    id: 'funke', name: 'Funke', titel: 'Die Stimme der Stadt', farbe: '#3fd0ff',
+    id: 'funke', name: 'Funke', titel: 'Die Stimme der Stadt', farbe: '#3fd0ff', rolle: 'Fernkampf',
     leben: 100, ruestung: 1, lauf: 5.0, renn: 8.6,
     waffe: 'IMPULSBLASTER', kraft: 'NACHLADEN',
     text: 'Schnell, treffsicher, immer in Bewegung. Hält Roboter mit dem Impulsblaster auf Abstand.',
     werte: { leben: 2, tempo: 3, reichweite: 5, wucht: 2 },
-    tasten: ['Linksklick: Impulsblaster', 'R: Nachladen', 'C / Rechtsklick: Ausweichrolle'],
+    tasten: ['Linksklick: Impulsblaster', 'R: Nachladen', 'C / Rechtsklick: Ausweichrolle', 'Q: Überladung'],
+    chips: [{ taste: 'C', name: 'Rolle', touch: 'ROLLE', uhr: 'rolle' }, { taste: 'R', name: 'Laden', touch: 'LADEN', uhr: 'laden' }],
+    super: { name: 'Überladung', dauer: 7, text: 'Der Blaster glüht: kein Nachladen, doppelt so schnell, mehr Wucht.' },
   },
   granit: {
-    id: 'granit', name: 'Granit', titel: 'Das Bollwerk', farbe: '#ff8a2a',
+    id: 'granit', name: 'Granit', titel: 'Das Bollwerk', farbe: '#ff8a2a', rolle: 'Nahkampf',
     leben: 190, ruestung: 0.8, lauf: 4.4, renn: 7.4,
     waffe: 'STEINFÄUSTE', kraft: 'ERDSTOSS',
     text: 'Fäuste aus glühendem Fels. Geht mitten hinein, blockt, was kommt, und wirft Roboter durch die Straße.',
     werte: { leben: 5, tempo: 1, reichweite: 1, wucht: 5 },
-    tasten: ['Linksklick: Faust-Kombo', 'Rechtsklick halten: Schild', 'C: Ansturm', 'R: Erdstoß (aus der Luft stärker)'],
+    tasten: ['Linksklick: Faust-Kombo', 'Rechtsklick halten: Schild', 'C: Ansturm', 'R: Erdstoß (aus der Luft stärker)', 'Q: Bergzorn'],
+    chips: [{ taste: 'RMB', name: 'Schild', touch: 'SCHILD', uhr: 'schild' }, { taste: 'C', name: 'Ansturm', touch: 'STURM', uhr: 'ansturm' }, { taste: 'R', name: 'Erdstoß', touch: 'STOSS', uhr: 'erd' }],
+    super: { name: 'Bergzorn', dauer: 8, text: 'Jeder Schlag lässt die Straße beben. Granit steckt fast alles weg.' },
   },
   volta: {
-    id: 'volta', name: 'Volta', titel: 'Die Gewitterschwinge', farbe: '#b48cff',
+    id: 'volta', name: 'Volta', titel: 'Die Gewitterschwinge', farbe: '#b48cff', rolle: 'Luftkampf',
     leben: 80, ruestung: 1, lauf: 5.6, renn: 9.4,
     waffe: 'KETTENBLITZ', kraft: 'DONNERSCHLAG',
     text: 'Reitet auf dem Sturm. Schwebt über der Straße, ein Blitz springt von Roboter zu Roboter.',
     werte: { leben: 1, tempo: 5, reichweite: 4, wucht: 3 },
-    tasten: ['Linksklick halten: Kettenblitz', 'Leertaste halten: Schweben', 'C / Rechtsklick: Blitzsprung', 'R: Donnerschlag (aus der Luft stärker)'],
+    tasten: ['Linksklick halten: Kettenblitz', 'Leertaste halten: Schweben', 'C / Rechtsklick: Blitzsprung', 'R: Donnerschlag (aus der Luft stärker)', 'Q: Gewittersturm'],
+    chips: [{ taste: 'C', name: 'Sprung', touch: 'BLITZ', uhr: 'sprung' }, { taste: 'R', name: 'Donner', touch: 'DONNER', uhr: 'donner' }],
+    super: { name: 'Gewittersturm', dauer: 7, text: 'Blitze schlagen rundum in jeden Roboter ein. Die Energie geht nicht aus.' },
+  },
+  haken: {
+    id: 'haken', name: 'Haken', titel: 'Der Dachspringer', farbe: '#ffd23a', rolle: 'Beweglich',
+    leben: 120, ruestung: 1, lauf: 5.4, renn: 9.0,
+    waffe: 'SCHROTFLINTE', kraft: 'KETTENZUG',
+    text: 'Schwingt am Greifhaken über die Dächer, holt sich Roboter mit der Kette heran und räumt aus nächster Nähe auf.',
+    werte: { leben: 3, tempo: 5, reichweite: 2, wucht: 4 },
+    tasten: ['Linksklick: Schrotflinte', 'Rechtsklick: Greifhaken (nochmal: loslassen)', 'C / E: Kettenzug – holt einen Roboter heran', 'R: Nachladen', 'Q: Kettenwirbel'],
+    chips: [{ taste: 'RMB', name: 'Greifhaken', touch: 'HAKEN', uhr: 'greif' }, { taste: 'C', name: 'Kettenzug', touch: 'ZUG', uhr: 'zug' }],
+    super: { name: 'Kettenwirbel', dauer: 5, text: 'Die Kette kreist: alles in der Nähe wird zerschlagen. Schneller, zäher.' },
+  },
+  frost: {
+    id: 'frost', name: 'Frost', titel: 'Die Winterhand', farbe: '#9ff0ff', rolle: 'Kontrolle',
+    leben: 110, ruestung: 1, lauf: 5.0, renn: 8.4,
+    waffe: 'FROSTSTRAHL', kraft: 'EISWAND',
+    text: 'Friert Roboter ein und zersplittert sie mit Eiszapfen. Baut Wände aus Eis und gleitet auf der eigenen Bahn davon.',
+    werte: { leben: 2, tempo: 3, reichweite: 3, wucht: 3 },
+    tasten: ['Linksklick halten: Froststrahl (friert ein)', 'Rechtsklick: Eiszapfen (zersplittert Gefrorene)', 'C / E: Eisbahn', 'R: Eiswand', 'Q: Schneesturm'],
+    chips: [{ taste: 'RMB', name: 'Eiszapfen', touch: 'ZAPFEN', uhr: 'zapfen' }, { taste: 'C', name: 'Eisbahn', touch: 'BAHN', uhr: 'bahn' }, { taste: 'R', name: 'Eiswand', touch: 'WAND', uhr: 'wand' }],
+    super: { name: 'Schneesturm', dauer: 6, text: 'Ein Sturm aus Eis um Frost herum: alles in weitem Umkreis friert ein.' },
+  },
+  kurbel: {
+    id: 'kurbel', name: 'Kurbel', titel: 'Die Tüftlerin', farbe: '#ff6a4d', rolle: 'Baumeisterin',
+    leben: 130, ruestung: 0.9, lauf: 4.8, renn: 8.0,
+    waffe: 'NIETENWERFER', kraft: 'GESCHÜTZ',
+    text: 'Baut ein Geschütz, legt Minen und lässt sich von ihrer Drohne flicken. Wer klug baut, kämpft nie allein.',
+    werte: { leben: 3, tempo: 2, reichweite: 4, wucht: 3 },
+    tasten: ['Linksklick halten: Nietenwerfer', 'Rechtsklick: Geschütz aufstellen', 'C / E: Mine legen (bis zu drei)', 'R: Nachladen', 'Q: Kampfanzug „Eisenkurbel“'],
+    chips: [{ taste: 'RMB', name: 'Geschütz', touch: 'TURM', uhr: 'geschuetz' }, { taste: 'C', name: 'Mine', touch: 'MINE', uhr: 'mine' }],
+    super: { name: 'Eisenkurbel', dauer: 10, text: 'Steigt in den Kampfanzug: dicke Panzerung, zwei Kanonen, ein Stampfen zum Einstieg.' },
+  },
+  schatten: {
+    id: 'schatten', name: 'Schatten', titel: 'Die Unsichtbare', farbe: '#7dffb0', rolle: 'Scharfschützin',
+    leben: 85, ruestung: 1, lauf: 5.4, renn: 9.0,
+    waffe: 'PRÄZISIONSGEWEHR', kraft: 'TARNUNG',
+    text: 'Ein Schuss, ein Treffer. Verschwindet, lässt ein Trugbild zurück und schlägt aus dem Nichts zu.',
+    werte: { leben: 1, tempo: 4, reichweite: 5, wucht: 4 },
+    tasten: ['Linksklick: Präzisionsgewehr', 'Rechtsklick halten: Zielfernrohr (mehr Schaden)', 'C / E: Tarnung – ein Trugbild lenkt ab', 'R: Nachladen', 'Q: Zeitlupe'],
+    chips: [{ taste: 'RMB', name: 'Zielfernrohr', touch: 'ZOOM', uhr: 'zoom' }, { taste: 'C', name: 'Tarnung', touch: 'TARNEN', uhr: 'tarn' }],
+    super: { name: 'Zeitlupe', dauer: 6, text: 'Die Welt wird langsam. Roboter und ihre Schüsse kriechen, Schatten nicht.' },
   },
 };
-export const HELDEN_LISTE = ['funke', 'granit', 'volta'];
+export const HELDEN_LISTE = ['funke', 'granit', 'volta', 'haken', 'frost', 'kurbel', 'schatten'];
 
 // --- Granit: Fäuste, Schild, Ansturm, Erdstoß
 export const FAUST = {

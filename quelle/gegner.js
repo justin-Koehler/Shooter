@@ -13,6 +13,9 @@ export const ARTEN = {
   koloss: { leben: 2600, tempo: 2.1, r: 1.9, h: 5.5, reichweite: 70, halte: 9, schaden: 9, takt: 2.6, salve: 5, bolzen: 46, streu: 0.05, punkte: 3000, kopf: 1, kern: 2.5, stampf: 20, rakete: 28 },
 };
 
+// Kälte (Held Frost): bremst erst, friert dann ein; Eingefrorene nehmen mehr Schaden
+export const KAELTE = { starr: 3.5, bonus: 1.5, tau: 0.22, bremse: 0.6, bossMax: 0.5, danach: 0.3 };
+
 export class Schlacht {
   constructor(raum, r) {
     this.raum = raum; this.r = r;
@@ -20,6 +23,7 @@ export class Schlacht {
     this.e = [];          // Ereignisse dieser Runde
     this.nr = 0;
     this.staerke = 1;     // Schaden der Roboter (Schwierigkeit)
+    this.schadenSumme = 0;   // ausgeteilter Schaden (lädt die Superkraft)
   }
 
   setze(art, x, z) {
@@ -74,7 +78,9 @@ export class Schlacht {
   treffe(g, schaden, kopf, kern, wucht = 1, stoss = null) {
     if (g.leben <= 0) return;
     let w = schaden * (kern ? g.a.kern : kopf ? g.a.kopf : 1);
+    if (g.frost) w *= KAELTE.bonus;
     if (g.boss) { w = g.boss.treffer(w, kern, wucht); if (w <= 0) { g.getroffen = 0.06; return; } }
+    this.schadenSumme += Math.min(w, g.leben);
     if (stoss && g.art !== 'koloss') {
       const f = g.art === 'brecher' ? 0.45 : g.a.flug ? 1.3 : 1;
       g.stoss = { x: stoss.x * f, z: stoss.z * f, t: 0.32 };
@@ -86,12 +92,31 @@ export class Schlacht {
     if (g.leben <= 0) { g.leben = 0; g.zustand = 'tot'; }
   }
 
+  // Kälte: menge 0…1 je Treffer. Bei 1 friert der Roboter ein; der Koloss (und jeder Boss) wird nur langsamer.
+  kuehle(g, menge) {
+    if (g.leben <= 0 || g.frost) return false;
+    g.eis = (g.eis || 0) + menge;
+    if (g.art === 'koloss' || g.boss) { g.eis = Math.min(KAELTE.bossMax, g.eis); return false; }
+    if (g.eis < 1) return false;
+    g.eis = 1; g.frost = true; g.starr = KAELTE.starr; g.salve = 0; g.schlag = 0;
+    this.e.push({ typ: 'gefroren', g });
+    return true;
+  }
+
+  // Betäuben: der Roboter tut t Sekunden nichts (Bosse nicht)
+  betaeube(g, t) {
+    if (g.leben <= 0 || g.art === 'koloss' || g.boss) return false;
+    g.starr = Math.max(g.starr || 0, t); g.salve = 0; g.schlag = 0;
+    return true;
+  }
+
   // Druckwelle: trifft alle Roboter im Umkreis (z. B. explodierende Rakete, später Fähigkeiten des Helden).
   flaeche(x, y, z, radius, schaden) {
     for (const g of this.gegner) { const d = Math.hypot(g.k.x - x, g.k.y + g.a.h / 2 - y, g.k.z - z); if (d < radius + g.a.r) this.treffe(g, schaden * (1 - 0.6 * d / (radius + g.a.r)), false, false); }
   }
 
   _feuer(g, sp, tempo, schaden, art, hoch) {
+    const falsch = sp.falsch ? sp : null;
     const k = g.k, r = this.r;
     const x = k.x - Math.sin(g.gier) * (g.a.r + 0.2), z = k.z - Math.cos(g.gier) * (g.a.r + 0.2), y = k.y + g.a.h * (hoch || (g.a.flug ? 0.3 : 0.7));
     const weit = Math.hypot(sp.x - x, sp.z - z), flug = weit / tempo;
@@ -101,12 +126,15 @@ export class Schlacht {
     const l = Math.hypot(dx, dy, dz) || 1, s = g.a.streu * l;
     dx += (r() - 0.5) * 2 * s; dy += (r() - 0.5) * 2 * s; dz += (r() - 0.5) * 2 * s;
     const n = Math.hypot(dx, dy, dz) || 1;
-    this.geschosse.push({ x, y, z, vx: dx / n * tempo, vy: dy / n * tempo, vz: dz / n * tempo, schaden: schaden * this.staerke, rest: art === 'rakete' ? 6 : 3, art: art || 'bolzen' });
+    this.geschosse.push({ x, y, z, vx: dx / n * tempo, vy: dy / n * tempo, vz: dz / n * tempo, schaden: schaden * this.staerke, rest: art === 'rakete' ? 6 : 3, art: art || 'bolzen', ziel: falsch });
     this.e.push({ typ: 'schuss', g, x, y, z, art: art || 'bolzen' });
   }
 
-  schritt(dt, sp, extra) {
+  // opt.koeder: Scheinziel, auf das alle gewöhnlichen Roboter losgehen; opt.blind: letzte bekannte Stelle des getarnten Helden.
+  // Beide tragen falsch: true – dort trifft kein Schlag den echten Helden. Bosse lassen sich nicht täuschen.
+  schritt(dt, held, extra, opt) {
     const e = this.e = [], r = this.r, raum = this.raum;
+    const schein = opt && (opt.koeder || opt.blind) || null;
     // --- Roboter
     for (let i = this.gegner.length - 1; i >= 0; i--) {
       const g = this.gegner[i], a = g.a, k = g.k;
@@ -122,6 +150,16 @@ export class Schlacht {
         if (g.zustand === 'landet') g.zustand = 'jagt';
         continue;
       }
+      if (g.starr > 0) {
+        // betäubt oder eingefroren: steht still (Drohnen sacken ab), tut nichts
+        g.starr -= dt; g.tempo = 0;
+        raum.bewege(k, 0, 0, dt, extra, GRENZE);
+        if (g.starr <= 0) { g.starr = 0; if (g.frost) { g.frost = false; g.eis = KAELTE.danach; e.push({ typ: 'taut', g }); } }
+        if (g.zustand === 'landet') g.zustand = 'jagt';
+        continue;
+      }
+      if (g.eis > 0) g.eis = Math.max(0, g.eis - KAELTE.tau * dt);
+      const sp = schein && !g.boss ? schein : held;
       const dx = sp.x - k.x, dz = sp.z - k.z, weit = Math.hypot(dx, dz) || 0.001;
       if (g.zustand === 'landet') {
         g.uhr -= dt; g.gier = Math.atan2(-dx, -dz);
@@ -146,7 +184,7 @@ export class Schlacht {
       const zl = Math.hypot(zx, zz) || 0.001;
       zx /= zl; zz /= zl;
       if (!g.ziel.direkt && zl > 6) { zx += -zz * g.spur * 0.02; zz += zx * g.spur * 0.02; }   // nicht alle auf einer Linie
-      let vx = 0, vz = 0, tempo = a.tempo * (g.tempoF || 1), schaut = Math.atan2(-zx, -zz);
+      let vx = 0, vz = 0, tempo = a.tempo * (g.tempoF || 1) * (1 - KAELTE.bremse * (g.eis || 0)), schaut = Math.atan2(-zx, -zz);
       const nx = dx / weit, nz = dz / weit;
 
       if (g.art === 'brecher') {
@@ -154,7 +192,7 @@ export class Schlacht {
           g.schlag -= dt; tempo = 0; schaut = Math.atan2(-nx, -nz);
           if (g.schlag <= 0) {
             e.push({ typ: 'schlag', g });
-            if (weit < a.nah + sp.r + 0.6 && Math.abs(sp.y - k.y) < 2.5) e.push({ typ: 'spielerTreffer', schaden: a.schaden * this.staerke, art: 'schlag', x: k.x, z: k.z });
+            if (!sp.falsch && weit < a.nah + sp.r + 0.6 && Math.abs(sp.y - k.y) < 2.5) e.push({ typ: 'spielerTreffer', schaden: a.schaden * this.staerke, art: 'schlag', x: k.x, z: k.z });
             g.feuerUhr = a.takt;
           }
         } else {
@@ -191,7 +229,7 @@ export class Schlacht {
             g.stampf -= dt; vx = vz = 0;
             if (g.stampf <= 0) {
               e.push({ typ: 'stampf', g, x: k.x, z: k.z });
-              if (weit < 8 && sp.boden !== false && sp.y - k.y < 0.6) e.push({ typ: 'spielerTreffer', schaden: a.stampf * this.staerke, art: 'stampf', x: k.x, z: k.z });
+              if (!sp.falsch && weit < 8 && sp.boden !== false && sp.y - k.y < 0.6) e.push({ typ: 'spielerTreffer', schaden: a.stampf * this.staerke, art: 'stampf', x: k.x, z: k.z });
               g.stampfUhr = 3.2;
             }
           } else {
@@ -226,13 +264,15 @@ export class Schlacht {
     }
 
     // --- Geschosse
+    const sp = held;
     for (let i = this.geschosse.length - 1; i >= 0; i--) {
       const s = this.geschosse[i];
       s.rest -= dt;
       const v = Math.hypot(s.vx, s.vy, s.vz) || 1, weg = v * dt, dx = s.vx / v, dy = s.vy / v, dz = s.vz / v;
       if (s.art === 'rakete') {
         // Raketen lenken leicht nach
-        const tx = sp.x - s.x, ty = sp.y + sp.h * 0.5 - s.y, tz = sp.z - s.z, tl = Math.hypot(tx, ty, tz) || 1, f = Math.min(1, 1.1 * dt);
+        const zp = s.ziel || sp;
+        const tx = zp.x - s.x, ty = zp.y + zp.h * 0.5 - s.y, tz = zp.z - s.z, tl = Math.hypot(tx, ty, tz) || 1, f = Math.min(1, 1.1 * dt);
         s.vx += (tx / tl * v - s.vx) * f; s.vy += (ty / tl * v - s.vy) * f; s.vz += (tz / tl * v - s.vz) * f;
       }
       let ende = s.rest <= 0, punkt = null;
