@@ -117,8 +117,8 @@ async function start() {
   melde('Building the city …', 0.45); await warte();
   let kit = null;
   if (mFassade) { kit = {}; for (const n in mFassade) kit[n] = flach(mFassade[n]); }
-  // ?stadt=lichthafen: the new city as a walkable greybox (Phase 2); otherwise the old grid city
-  const lichthafen = url.get('stadt') === 'lichthafen';
+  // Lighthaven is the city of the game (player's choice, 9 December). The old grid city only opens with ?stadt=alt.
+  const lichthafen = url.get('stadt') !== 'alt';
   const W = lichthafen ? baueLichtbild(scene, M, { schatten: stufe === 'hoch', bauten: mWache9 && mWache9.wache9 ? { wache9: flach(mWache9.wache9) } : {},
     bodenteile: mBoden ? Object.fromEntries(Object.entries(mBoden).map(([k, v]) => [k, flach(v)])) : null }) : baueWelt(scene, T, M, V, { fern: S.fern, kit });
   const GB = W.graubox;
@@ -183,7 +183,6 @@ async function start() {
       for (const t of GB.teile) if (t.art === 'strasse') linie(t.punkte, t.breite, 'rgba(20, 24, 32, 0.9)');
       for (const t of GB.teile) if (t.art === 'haus' && t.farbe) { x.fillStyle = t.farbe; x.fillRect(X(t.cx) - 1.5 * anzeige.dpr, Z(t.cz) - 1.5 * anzeige.dpr, 3 * anzeige.dpr, 3 * anzeige.dpr); }
     };
-    $('i-stadt').textContent = 'Back to the old city'; $('i-stadt-klein').textContent = 'The grid city with the campaign';
   }
   const gefecht = new Gefecht({ scene, raum, modelle: mKampf || {}, M, schuss, klang, fuhrpark, spieler, kamera, r: zufall(Date.now() % 1000000), handy });
   gefecht.abreissbar = platzKoll.filter((b) => b.art === 'deckung');
@@ -539,7 +538,6 @@ async function start() {
     else if (a === 'wirt') koop.oeffne();
     else if (a === 'beitreten') koop.tritt($('z-eingabe').value);
     else if (a === 'trennen') { netz.zu(); koop.zeige(); }
-    else if (a === 'stadt') { const u = new URL(location.href); if (lichthafen) u.searchParams.delete('stadt'); else u.searchParams.set('stadt', 'lichthafen'); location.href = u.href; }
     else if (a === 'einstellungen') { einstellInfo(); menue.zeige('einstellungen'); }
     else if (a === 'grafik') { setzeStufe(w); einstellInfo(); }
     else if (a === 'wackeln') { spieler.wackeln = w === 'an'; merk.setz('wackeln', w); einstellInfo(); }
