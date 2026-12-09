@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { baueGraubox } from '../quelle/lichtgrau.js';
 import { Raum } from '../quelle/kollision.js';
-import { LICHTHAFEN as L, ort, parzellen, imKern, aufStrasse } from '../quelle/lichthafen.js';
+import { LICHTHAFEN as L, ort, parzellen, imKern, aufStrasse, abstandZuLinie } from '../quelle/lichthafen.js';
 
 const G = baueGraubox();
 
@@ -55,6 +55,10 @@ test('die Ränder sind dicht: wer nach außen läuft, bleibt in der Stadt', () =
 test('Straßen sind frei: kein fester Kasten steht mitten auf einer Fahrbahn (außer Bahnstützen und Container)', () => {
   for (const b of G.kaesten) {
     if (b.stuetze || b.container || b.rand || b.denkmal || b.y0 > 3) continue;   // das Denkmal steht mitten auf dem Platz
+    if (b.deckung) { // Deckung und Rampen stehen am Bordstein: die Mitte jeder Straße (6 m) bleibt frei
+      for (const s of L.strassennetz) assert.ok(abstandZuLinie({ x: b.cx, z: b.cz }, s.punkte) > 3 + Math.min(b.hw, b.hd), `Deckung bei ${b.cx.toFixed(1)}, ${b.cz.toFixed(1)} sperrt ${s.name}`);
+      continue;
+    }
     const c = b.cx !== undefined ? { x: b.cx, z: b.cz } : { x: (b.x0 + b.x1) / 2, z: (b.z0 + b.z1) / 2 };
     assert.ok(!aufStrasse(c), `Kasten bei ${c.x.toFixed(1)}, ${c.z.toFixed(1)} steht auf der Straße`);
   }

@@ -5,6 +5,8 @@
 import { schraegerKasten } from './kollision.js';
 import { LICHTHAFEN as L, parzellen, ort, imKern, imPolygon, imSee, aufStrasse, abstandZuLinie } from './lichthafen.js';
 import { lichtnetz } from './lichtnetz.js';
+import { MISSIONEN } from './kampagne_daten.js';
+import { kampfAnker } from './lichtkampagne.js';
 
 // Bright greybox colours for the places the story needs (bible: "Wichtiges in kräftigen Farben").
 export const ORTFARBE = {
@@ -49,24 +51,24 @@ export function baueGraubox() {
   lose.forEach((p, i) => {
     const key = ortAuf.get(i);
     let h = p.hoehe;
-    if (key === 'brask') h = 120;
+    if (key === 'brask') h = 170;
     else if (key) h = Math.max(h, 14);
     const teil = { art: 'haus', cx: p.x, cz: p.z, w: p.w, d: p.d, dreh: p.dreh, y0: 0, y1: h, viertel: p.viertel, ort: key, farbe: key ? ORTFARBE[key] : null };
     if (key === 'brask') teil.wahrzeichen = 'brask';
     stelle(teil, { haus: true, ort: key });
-    if (key === 'funkhaus') stelle({ art: 'mast', wahrzeichen: 'sendemast', cx: p.x, cz: p.z, w: 2.2, d: 2.2, dreh: p.dreh, y0: h, y1: 70 }, null);
+    if (key === 'funkhaus') stelle({ art: 'mast', wahrzeichen: 'sendemast', cx: p.x, cz: p.z, w: 2.2, d: 2.2, dreh: p.dreh, y0: h, y1: 115 }, null);
   });
 
   // --- plaza: monument in the middle, the 400 screens as big panels around it (KERN will hack them)
   stelle({ art: 'denkmal', cx: platz.x, cz: platz.z, w: 5, d: 5, dreh: 0, y0: 0, y1: 8 }, { denkmal: true });
   for (let i = 0; i < 6; i++) {
     const a = i / 6 * Math.PI * 2 + 0.3, rr = platz.radius + 14;
-    stelle({ art: 'bildschirm', wahrzeichen: i === 0 ? 'bildschirme' : undefined, cx: platz.x + Math.cos(a) * rr, cz: platz.z + Math.sin(a) * rr, w: 14, d: 0.6, dreh: a + Math.PI / 2, y0: 11, y1: 19 }, null);
+    stelle({ art: 'bildschirm', wahrzeichen: i === 0 ? 'bildschirme' : undefined, cx: platz.x + Math.cos(a) * rr, cz: platz.z + Math.sin(a) * rr, w: 18, d: 0.6, dreh: a + Math.PI / 2, y0: 18, y1: 32 }, null);
   }
 
   // --- lighthouse on the spit
   const lt = ort('leuchtfeuer');
-  stelle({ art: 'leuchtturm', wahrzeichen: 'leuchtfeuer', cx: lt.x, cz: lt.z, w: 7, d: 7, dreh: 0, y0: 0, y1: 34 }, { leuchtturm: true });
+  stelle({ art: 'leuchtturm', wahrzeichen: 'leuchtfeuer', cx: lt.x, cz: lt.z, w: 7, d: 7, dreh: 0, y0: 0, y1: 48 }, { leuchtturm: true });
 
   // --- railway viaduct: deck at 9 m on pillars; pillars stand beside the streets, never on them
   const hb = L.linien.hochbahn.punkte;
@@ -98,6 +100,68 @@ export function baueGraubox() {
     if (!imPolygon(c, L.linien.park) || imSee(c) || aufStrasse(c, 3) || abstandZuLinie(c, L.linien.leuchtfeuerweg) < 8) continue;
     stelle({ art: 'baum', cx: c.x, cz: c.z, w: 0.9, d: 0.9, dreh: 0, y0: 0, y1: 7 + r() * 4 }, { baum: true });
     gesetzt++;
+  }
+
+  // --- street furniture for fights (bible: cover, a high point, two ways in). Kept at the kerb, the middle lane stays free.
+  //   low cover: barricades and wrecks every ~26 m, sides alternating; a stepped loading ramp (steps 0.45 m, deck 2.7 m)
+  //   just past every big crossing, so each fight has a place up high you can walk onto.
+  const fremdeFahrbahn = (c, s0) => L.strassennetz.some((s) => s !== s0 && abstandZuLinie(c, s.punkte) < s.breite / 2 + 1.5);
+  const mitteFrei = (c, halb) => L.strassennetz.every((s) => abstandZuLinie(c, s.punkte) > 3.2 + halb);
+  const amPlatz = (c) => Math.hypot(c.x - platz.x, c.z - platz.z) < platz.radius + 4;
+  const proben = (s) => { // every 2 m along the street: position, direction
+    const out = [];
+    for (let i = 0; i < s.punkte.length - 1; i++) {
+      const A = s.punkte[i], B = s.punkte[i + 1], len = Math.hypot(B.x - A.x, B.z - A.z), dx = (B.x - A.x) / len, dz = (B.z - A.z) / len;
+      for (let t = 0; t < len; t += 2) out.push({ x: A.x + dx * t, z: A.z + dz * t, dx, dz });
+    }
+    return out;
+  };
+  const neben = (q, s, seite, abst) => ({ x: q.x - q.dz * seite * abst, z: q.z + q.dx * seite * abst });
+  const hochpunkte = [];
+  const rampe = (c, rx, rz) => { // 6 steps then the deck, climbing along (rx, rz)
+    const dreh = Math.atan2(rz, rx);
+    for (let k = 0; k < 7; k++) {
+      const lang = k < 6 ? 1.2 : 4, mitte = k < 6 ? k * 1.2 + 0.6 : 7.2 + 2, h = Math.min(6, k + 1) * 0.45;
+      stelle({ art: 'rampe', cx: c.x + rx * mitte, cz: c.z + rz * mitte, w: lang, d: 2.6, dreh, y0: 0, y1: h }, { deckung: true, hochpunkt: k === 6 });
+    }
+    hochpunkte.push(c);
+  };
+  // fight places of the campaign: a ramp up high and two barricades at the nearest free kerb (or on the plaza rim)
+  const alle = L.strassennetz.map((s) => ({ s, P: proben(s) }));
+  const frei = (c, s0) => imKern(c) && !fremdeFahrbahn(c, s0) && mitteFrei(c, 1.2) && Math.hypot(c.x - platz.x, c.z - platz.z) > 21
+    && !kaesten.some((b) => !b.rand && c.x > b.x0 - 1 && c.x < b.x1 + 1 && c.z > b.z0 - 1 && c.z < b.z1 + 1);
+  for (const f of kampfAnker(MISSIONEN)) {
+    const kandidaten = [];
+    for (const { s, P } of alle) for (const q of P) {
+      const d = Math.hypot(q.x - f.x, q.z - f.z); if (d > 30) continue;
+      for (const seite of [1, -1]) for (const dir of [1, -1]) kandidaten.push({ d, s, q, seite, dir });
+    }
+    // the plaza rim: tangent ramps at r = 25
+    if (Math.hypot(f.x - platz.x, f.z - platz.z) < 40) for (let i = 0; i < 24; i++) {
+      const a = i / 24 * Math.PI * 2, q = { x: platz.x + Math.cos(a) * 25, z: platz.z + Math.sin(a) * 25, dx: -Math.sin(a), dz: Math.cos(a) };
+      kandidaten.push({ d: Math.hypot(q.x - f.x, q.z - f.z), s: null, q, seite: 0, dir: 1 });
+    }
+    kandidaten.sort((a, b) => a.d - b.d);
+    for (const k of kandidaten) {
+      const c = k.s ? neben(k.q, k.s, k.seite, k.s.breite / 2 - 1.5) : k.q, rx = k.q.dx * k.dir, rz = k.q.dz * k.dir;
+      const fuss = [0, 3, 6, 9.2, 11].map((t) => ({ x: c.x + rx * t, z: c.z + rz * t }));
+      if (!fuss.every((p) => frei(p, k.s)) || (!k.s && fuss.some((p) => L.strassennetz.some((s) => abstandZuLinie(p, s.punkte) < s.breite / 2 + 1)))) continue;
+      rampe(c, rx, rz);
+      for (const t of [-6, 16]) { const b = { x: c.x + rx * t, z: c.z + rz * t }; if (frei(b, k.s)) stelle({ art: 'barrikade', cx: b.x, cz: b.z, w: 3.2, d: 0.9, dreh: Math.atan2(rz, rx) + Math.PI / 2 * (t < 0 ? 1 : 0), y0: 0, y1: 1.2 }, { deckung: true }); }
+      break;
+    }
+  }
+
+  for (const s of L.strassennetz) {
+    const P = proben(s);
+    let seite = 1;
+    for (let i = 6; i < P.length - 6; i += 13) {
+      const q = P[i], c = neben(q, s, seite, s.breite / 2 - 1.6);
+      seite = -seite;
+      if (!imKern(c) || amPlatz(c) || fremdeFahrbahn(c, s) || !mitteFrei(c, 1) || kaesten.some((b) => b.deckung && Math.hypot(b.cx - c.x, b.cz - c.z) < 6)) continue;
+      const wrack = r() < 0.35, dreh = Math.atan2(q.dz, q.dx) + (wrack ? (r() - 0.5) * 0.5 : 0);
+      stelle(wrack ? { art: 'wrack', cx: c.x, cz: c.z, w: 4.4, d: 1.9, dreh, y0: 0, y1: 1.5 } : { art: 'barrikade', cx: c.x, cz: c.z, w: 3.2, d: 0.9, dreh, y0: 0, y1: 1.2 }, { deckung: true });
+    }
   }
 
   // --- closed edges: an invisible wall along the core outline; barricades where it is land, a quay edge at the water

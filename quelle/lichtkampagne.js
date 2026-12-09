@@ -33,6 +33,7 @@ export function umrechner(punkte) {
     const [k, t] = zelle(AV, x), [l, u] = zelle(ST, z);
     const p00 = A[l][k], p10 = A[l][k + 1], p01 = A[l + 1][k], p11 = A[l + 1][k + 1];
     const ziel = { x: (p00.x * (1 - t) + p10.x * t) * (1 - u) + (p01.x * (1 - t) + p11.x * t) * u, z: (p00.z * (1 - t) + p10.z * t) * (1 - u) + (p01.z * (1 - t) + p11.z * t) * u };
+    if (!punkte) return [ziel.x, ziel.z];
     let best = punkte[0], bd = Infinity;
     for (const p of punkte) { const d = (p.x - ziel.x) ** 2 + (p.z - ziel.z) ** 2; if (d < bd) { bd = d; best = p; } }
     return [Math.round(best.x * 10) / 10, Math.round(best.z * 10) / 10];
@@ -50,6 +51,18 @@ export function kampagneNachLichthafen(missionen, punkte) {
     }
   }
   return missionen;
+}
+
+// Where the campaign fights (kampf, halte, boss), before snapping, merged within 25 m.
+// The greybox puts cover and a ramp up high next to each (bible: every fight place has both).
+export function kampfAnker(missionen) {
+  const um = umrechner(null), out = [];
+  for (const m of missionen) for (const s of m.schritte) {
+    if (!['kampf', 'halte', 'boss'].includes(s.typ) || !s.ort) continue;
+    const [x, z] = um(s.ort);
+    if (!out.some((o) => Math.hypot(o.x - x, o.z - z) < 25)) out.push({ x, z });
+  }
+  return out;
 }
 
 export const LIGHTHAVEN_NAME = L.name;

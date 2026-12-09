@@ -1,10 +1,11 @@
 // Street network of Lichthafen for the robots (no graphics): the traced streets become a Wegnetz.
 // Crossings and T-junctions are found automatically and become nodes, so every street is connected.
 import { Wegnetz } from './wegnetz.js';
-import { LICHTHAFEN } from './lichthafen.js';
+import { LICHTHAFEN, ort } from './lichthafen.js';
 
 const VERSCHMELZE = 3;      // points closer than this (m) are one node
 const ANSCHLUSS = 12;       // a street end this close to another street joins it (T-junction)
+const RING = 10, RINGN = 10; // the monument in the middle of the plaza: streets meeting there go round it on a ring
 
 function schnitt(a, b, c, d) {   // segment ab × segment cd → { t, u } or null
   const rx = b.x - a.x, rz = b.z - a.z, sx = d.x - c.x, sz = d.z - c.z, n = rx * sz - rz * sx;
@@ -58,15 +59,34 @@ export function lichtnetz() {
     for (let n = 0; n < knoten.length; n++) if (Math.hypot(knoten[n][0] - x, knoten[n][1] - z) < VERSCHMELZE) return n;
     knoten.push([x, z]); return knoten.length - 1;
   };
+  // ring round the monument: nodes inside it are replaced by the shorter arc between the ring nodes next to their neighbours
+  const pl = ort('platz'), ring = [];
+  for (let k = 0; k < RINGN; k++) { const a = k / RINGN * Math.PI * 2; knoten.push([pl.x + Math.cos(a) * RING, pl.z + Math.sin(a) * RING]); ring.push(knoten.length - 1); }
+  const innen = (n) => Math.hypot(knoten[n][0] - pl.x, knoten[n][1] - pl.z) < RING - 1;
+  const amRing = (n) => { const w = Math.atan2(knoten[n][1] - pl.z, knoten[n][0] - pl.x); return ((Math.round(w / (Math.PI * 2) * RINGN) % RINGN) + RINGN) % RINGN; };
+  const bogen = (a, b) => { const out = [], vor = (b - a + RINGN) % RINGN, schritt = vor <= RINGN / 2 ? 1 : -1; for (let k = a; ; k = (k + schritt + RINGN) % RINGN) { out.push(ring[k]); if (k === b) break; } return out; };
   const ketten = [];
   for (const L of listen) {
     L.sort((a, b) => a.s - b.s);
-    const ids = [];
+    let ids = [];
     for (const p of L) { const n = id(p.x, p.z); if (ids[ids.length - 1] !== n) ids.push(n); }
+    const neu = [];
+    for (let i = 0; i < ids.length; i++) {
+      if (!innen(ids[i])) { neu.push(ids[i]); continue; }
+      const vor = neu.length ? neu[neu.length - 1] : null; let j = i; while (j < ids.length && innen(ids[j])) j++;
+      const nach = j < ids.length ? ids[j] : null;
+      if (vor !== null && nach !== null) neu.push(...bogen(amRing(vor), amRing(nach)));
+      else if (vor !== null) neu.push(ring[amRing(vor)]);
+      else if (nach !== null) neu.push(ring[amRing(nach)]);
+      i = j - 1;
+    }
+    ids = neu.filter((n, i) => i === 0 || neu[i - 1] !== n);
     if (ids.length > 1) ketten.push(ids.map((n) => 'n' + n).join('-'));
   }
+  ketten.push([...ring, ring[0]].map((n) => 'n' + n).join('-'));
   const kn = {};
-  knoten.forEach((p, n) => { kn['n' + n] = p; });
+  const benutzt = new Set(ketten.flatMap((k) => k.split('-')));
+  knoten.forEach((p, n) => { if (benutzt.has('n' + n)) kn['n' + n] = p; });
   _netz = new Wegnetz(kn, ketten, 9);
   return _netz;
 }

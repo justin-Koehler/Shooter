@@ -28,7 +28,9 @@ test('ein Roboter findet über die Straßen vom Fischmarkt zur Zentralstation', 
 
 test('begehbar: auf der Fahrbahn ja, mitten in einem Haus nein', () => {
   const n = lichtnetz();
-  assert.ok(n.begehbar(0, 0), 'der Platz');
+  const pl = ort('platz');
+  assert.ok(n.begehbar(pl.x + 10, pl.z), 'der Platz rund ums Denkmal');
+  assert.ok(n.naechste(pl.x, pl.z) && n.k.every((k) => Math.hypot(k.x - pl.x, k.z - pl.z) > 8), 'kein Knoten im Denkmal');
   const haus = parzellen().find((p) => p.d > 14);
   assert.ok(!n.begehbar(haus.x, haus.z));
 });

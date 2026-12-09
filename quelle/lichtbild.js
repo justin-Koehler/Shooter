@@ -11,6 +11,7 @@ const FARBE = {
   boden: '#6d6f72', strasse: '#3b3d41', platz: '#a49c8c', park: '#4f7a45', see: '#3d6f8c', meer: '#2f5a78', fluss: '#3a6782',
   bruecke: '#7a7670', steg: '#6b5440', denkmal: '#d8c690', bildschirm: '#8fe6ff', leuchtturm: '#f0ece0', viadukt: '#8a8478',
   stuetze: '#77716a', baum: '#3f6a34', sperre: '#d8b030', kaikante: '#8a8680', kulisse: '#4c5058', mast: '#c0c4c8', grau: '#9a9da2',
+  barrikade: '#c8c2b4', wrack: '#7a4a3a', rampe: '#e08a2a',
 };
 
 // Collects triangles (position, normal, colour) and turns them into one mesh.
