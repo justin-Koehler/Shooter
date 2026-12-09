@@ -12,5 +12,8 @@
     "esbuild": "^0.25.0",
     "jolt-physics": "^1.1.2",
     "three": "0.187.0"
+  },
+  "dependencies": {
+    "peerjs": "^1.5.5"
   }
 }

@@ -50,6 +50,8 @@ import { Zahlenbild } from './zahlenbild.js';
 import { Physikbild } from './physikbild.js';
 import { strassendinge, freiIm } from './physikplan.js';
 import { GRENZE } from './plan.js';
+import { Netz, Nachlauf, sauberCode } from './netz.js';
+import { Partnerbild } from './partnerbild.js';
 
 const $ = (id) => document.getElementById(id);
 const url = new URLSearchParams(location.search);
@@ -289,6 +291,56 @@ async function start() {
     boss: (an, d) => { gefecht.bossPlan = an && d ? { mitte: d.ort, name: d.name, titel: d.titel, radius: d.radius } : null; },
   };
 
+  // --- Co-op (netz.js): the host plays Funke and runs the world, the guest joins by code and plays Volta
+  const netz = spiel.netz = new Netz(url.get('netz') === 'lokal' ? 'lokal' : 'peer');
+  const partnerbild = new Partnerbild(scene), partnerSpur = new Nachlauf(0.1);
+  const koop = spiel.koop = {
+    uhr: 0, zuletzt: 0,
+    gast: () => netz.offen && netz.rolle === 'gast',
+    wirt: () => netz.offen && netz.rolle === 'wirt',
+    status: (t) => { $('z-status').textContent = t || ''; },
+    startDaten: () => ({ art: lauf.art, x: spieler.k.x, y: spieler.k.y, z: spieler.k.z, gier: spieler.gier, zeit: spiel.zeit }),
+    zeige: () => {
+      const an = netz.offen || netz.zustand === 'warte' || netz.zustand === 'suche';
+      $('m-zusammen').classList.toggle('verbunden', an);
+      $('z-code').textContent = netz.rolle === 'wirt' && netz.code ? netz.code : '';
+      $('z-link').textContent = netz.rolle === 'wirt' && netz.code ? location.origin + location.pathname + '?stadt=lichthafen&beitreten=' + netz.code : '';
+      if (!an) koop.status(netz.zustand === 'fehler' ? undefined : 'Funke hosts, Volta joins with the code.');
+      menue.zeige('zusammen');
+    },
+    oeffne: () => {
+      netz.zu(); waehleHeld('funke');
+      netz.gastgeber().then(() => koop.zeige(), () => koop.zeige());
+      koop.zeige();
+    },
+    tritt: (roh) => {
+      const code = sauberCode(roh);
+      if (code.length < 4) { koop.status('Type the code your partner sees'); return; }
+      netz.zu(); waehleHeld('volta');
+      netz.beitreten(code).then(() => koop.zeige(), () => koop.zeige());
+      koop.zeige();
+    },
+  };
+  netz.an('status', (s) => koop.status(s.text));
+  addEventListener('pagehide', () => netz.zu());
+  $('z-eingabe').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') koop.tritt(e.target.value); });
+  netz.an('p', (m) => { koop.zuletzt = performance.now() / 1000; partnerSpur.dazu(koop.zuletzt, m); });
+  netz.an('auf', () => {
+    klang.marker(true);
+    if (netz.rolle === 'wirt') {
+      koop.status('Volta is here – pick a mode and play together');
+      if (lauf.art !== 'menue') { anzeige.hinweis('Volta joined the game', 3); netz.sende('start', koop.startDaten()); }
+    } else koop.status('Connected – waiting for Funke to start');
+  });
+  netz.an('zu', () => {
+    partnerSpur.proben.length = 0;
+    if (lauf.art !== 'menue') anzeige.hinweis('Your partner left the game', 3);
+    if (lauf.art === 'mit') zumMenue();
+    if (menue.seite === 'zusammen') koop.zeige();
+  });
+  netz.an('start', (m) => { if (netz.rolle === 'gast') beginne('mit', m); });
+  netz.an('menue', () => { if (netz.rolle === 'gast' && lauf.art !== 'menue') { zumMenue(); koop.status('Funke is back in the menu – waiting'); } });
+
   const hauptInfo = () => {
     const st = kampagneStand(), bw = parseInt(merk.hol('bestwelle') || '0', 10) || 0, bp = parseInt(merk.hol('bestpunkte') || '0', 10) || 0;
     menue.haupt({
@@ -326,6 +378,12 @@ async function start() {
       verkehr.raeumen = true;
       setzeZeit(url.get('zeit') || 'abend');
       anzeige.ziel('Empty plaza – use the cover and the high point. Walker pairs and, every fourth round, a Breaker that tears down your cover.');
+    } else if (art === 'mit') {
+      // co-op guest: the host runs the world; start next to Funke
+      if (spiel.heldId !== 'volta') waehleHeld('volta');
+      spieler.setzeOrt((opt.x ?? 0) + 2, (opt.z ?? 0) + 2, opt.gier, (opt.y ?? 0) + 0.5);
+      verkehr.raeumen = opt.art !== 'frei';
+      if (opt.zeit) setzeZeit(opt.zeit);
     } else {
       const K = lauf.kampagne = new Kampagne(MISSIONEN, welt, { mission: opt.mission || 0 });
       const m = K.aktuell;
@@ -344,6 +402,7 @@ async function start() {
     }
     menue.zu(); $('hud').style.display = 'block';
     eingabe.einmal.clear(); eingabe.feuer = false; eingabe.aktiv = true; eingabe.sperren();
+    if (koop.wirt()) netz.sende('start', koop.startDaten());
   };
 
   const leiseKraefte = () => { klang.blitzSummen(false); klang.schweben(false); heldenbild.kettenblitz(null); kraefte.leise(); };
@@ -358,6 +417,8 @@ async function start() {
     if (!url.get('zeit')) setzeZeit('abend');
     if (!url.get('wetter') && wetter.rest > 1e6) { wetter.erzwinge('trocken'); wetter.rest = 60; }
     menue.vorher.length = 0; hauptInfo(); menue.zeige('haupt', false);
+    if (koop.wirt()) netz.sende('menue');
+    if (netz.offen) { menue.zeige('zusammen'); }
   };
 
   const pause = (an) => {
@@ -392,6 +453,10 @@ async function start() {
     else if (a === 'wellen') beginne('wellen');
     else if (a === 'platz') { if (!lichthafen) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('modus', 'platz'); location.href = u.href; return; } beginne('platz'); }
     else if (a === 'frei') beginne('frei');
+    else if (a === 'zusammen') { if (!lichthafen) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('seite', 'zusammen'); location.href = u.href; return; } koop.zeige(); }
+    else if (a === 'wirt') koop.oeffne();
+    else if (a === 'beitreten') koop.tritt($('z-eingabe').value);
+    else if (a === 'trennen') { netz.zu(); koop.zeige(); }
     else if (a === 'stadt') { const u = new URL(location.href); if (lichthafen) u.searchParams.delete('stadt'); else u.searchParams.set('stadt', 'lichthafen'); location.href = u.href; }
     else if (a === 'einstellungen') { einstellInfo(); menue.zeige('einstellungen'); }
     else if (a === 'grafik') { setzeStufe(w); einstellInfo(); }
@@ -447,6 +512,8 @@ async function start() {
     zumMenue();
     if (url.get('seite') === 'kampagne') { menue.kampagne(MISSIONEN, KAPITEL, kampagneStand()); menue.zeige('kampagne'); }
     if (url.get('modus') === 'platz' && lichthafen) beginne('platz');
+    if (url.get('seite') === 'zusammen') koop.zeige();
+    if (url.get('beitreten')) { if (!lichthafen) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); location.href = u.href; return; } $('z-eingabe').value = url.get('beitreten'); koop.tritt(url.get('beitreten')); }
   }
 
   // --- Kräfte von Granit und Volta (Funke schießt oben mit dem Blaster)
@@ -975,6 +1042,14 @@ async function start() {
       so.stark = (zt.strahlen || 0) * (1 - 0.9 * wetter.regen) * Math.max(0, Math.min(1, (vorn - 0.05) * 3)) * Math.max(0, Math.min(1, (1.6 - rand) * 1.5));
       so.farbe = so.farbe || new THREE.Color(); so.farbe.set(zt.sonne);
     }
+    // co-op: send my pose ~20 times a second, draw the partner 100 ms behind
+    netz.wache();
+    if (netz.offen) {
+      koop.uhr += dt;
+      if (!imMenue && koop.uhr >= 0.05) { koop.uhr = 0; const k = spieler.k; netz.sende('p', { x: +k.x.toFixed(2), y: +k.y.toFixed(2), z: +k.z.toFixed(2), gier: +spieler.gier.toFixed(3), tempo: +spieler.tempo.toFixed(1), held: spiel.heldId, tot: !!held.tot }); }
+      const jetzt = performance.now() / 1000;
+      partnerbild.zeige(!imMenue && jetzt - koop.zuletzt < 1.5 ? partnerSpur.bei(jetzt) : null, dt);
+    } else partnerbild.zeige(null, dt);
     bild.zeichne(dt);
     // Bildrate messen, bei Ruckeln eine Stufe herunter
     fpsZeit += dt; fpsBilder++;
