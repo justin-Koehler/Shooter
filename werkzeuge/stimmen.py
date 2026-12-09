@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Renders every spoken line (werkzeuge/stimmen_liste.mjs) with Kokoro TTS into stimmen.bin.
+"""Renders every spoken line (werkzeuge/stimmen_liste.mjs) with Kokoro TTS into stimmen.mp3 + stimmen.json.
 
   pip install kokoro-onnx soundfile ; model files kokoro-v1.0.onnx + voices-v1.0.bin (kokoro-onnx GitHub release)
   python3 werkzeuge/stimmen.py /path/to/kokoro-models      (needs node and ffmpeg)
 
 Only lines that are new or changed are rendered again (cache in werkzeuge/.stimmen/).
 """
-import json, os, struct, subprocess, sys, tempfile
+import json, os, subprocess, sys, tempfile
 
 import numpy as np
 import soundfile as sf
@@ -75,10 +75,10 @@ def main():
         sek = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', datei]))
         liste[z['key']] = [len(daten), len(roh), round(sek, 2)]
         daten += roh
-    kopf = json.dumps(liste, separators=(',', ':')).encode()
-    with open(os.path.join(WURZEL, 'stimmen.bin'), 'wb') as f:
-        f.write(struct.pack('<I', len(kopf))); f.write(kopf); f.write(daten)
-    print(len(liste), 'lines,', round((len(daten) + len(kopf)) / 1e6, 2), 'MB')
+    # stimmen.mp3: all recordings one after the other (still a valid mp3); stimmen.json: where each one sits
+    open(os.path.join(WURZEL, 'stimmen.mp3'), 'wb').write(daten)
+    open(os.path.join(WURZEL, 'stimmen.json'), 'w').write(json.dumps(liste, separators=(',', ':')))
+    print(len(liste), 'lines,', round(len(daten) / 1e6, 2), 'MB')
 
 
 if __name__ == '__main__':

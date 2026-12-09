@@ -1,5 +1,5 @@
-// Spoken lines: pre-recorded voices (werkzeuge/stimmen.py renders them into stimmen.bin), played through WebAudio.
-// stimmen.bin = 4 bytes header length (little endian) + JSON { key: [offset, length, seconds] } + mp3 data.
+// Spoken lines: pre-recorded voices (werkzeuge/stimmen.py renders them), played through WebAudio.
+// stimmen.mp3 = all recordings one after the other; stimmen.json = { key: [offset, length, seconds] }.
 // Without the file (or for a line that has no recording) the game stays silent and shows the subtitle only.
 
 // the same key in the browser and in the build script: speaker + FNV-1a hash of the text
@@ -9,25 +9,20 @@ export function stimmKey(wer, text) {
   return wer + ':' + h.toString(16).padStart(8, '0');
 }
 
-// reads the header of stimmen.bin; returns { liste, daten } (daten = offset of the mp3 data)
-export function leseKopf(puffer) {
-  const n = new DataView(puffer).getUint32(0, true);
-  const liste = JSON.parse(new TextDecoder().decode(new Uint8Array(puffer, 4, n)));
-  return { liste, daten: 4 + n };
-}
 
 // who may interrupt whom: radio lines (funk) queue, barks only play when nobody talks
 export class Stimme {
-  constructor(klang, url = 'stimmen.bin') {
+  constructor(klang, url = 'stimmen') {
     this.klang = klang; this.url = url; this.kopf = null; this.puffer = null; this.cache = new Map();
     this.quellen = []; this.bis = 0; this.gen = 0;   // quellen: scheduled and playing voices { q, art }
   }
 
   lade() {
     if (this.ladend || typeof fetch === 'undefined') return;
-    this.ladend = fetch(this.url).then((r) => (r.ok ? r.arrayBuffer() : null)).then((b) => {
-      if (!b) return;
-      this.puffer = b; this.kopf = leseKopf(b);
+    const hol = (end, art) => fetch(this.url + end).then((r) => (r.ok ? r[art]() : null));
+    this.ladend = Promise.all([hol('.json', 'json'), hol('.mp3', 'arrayBuffer')]).then(([liste, b]) => {
+      if (!liste || !b) return;
+      this.puffer = b; this.kopf = { liste, daten: 0 };
     }).catch(() => {});
   }
 

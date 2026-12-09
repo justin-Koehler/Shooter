@@ -150,7 +150,7 @@ async function start() {
   if (!ZEITEN[zeit]) zeit = 'abend';
   himmel.setze(zeit);
   const blaster = new Blaster(), klang = new Klang();
-  // adaptive music (musik.js) and recorded voices (stimme.js, stimmen.bin): the music ducks under every voice
+  // adaptive music (musik.js) and recorded voices (stimme.js, stimmen.mp3/.json): the music ducks under every voice
   const musik = new Musik(klang), stimme = new Stimme(klang);
   klang.duck = (t, d) => musik.duck(t, d);
   stimme.lade();   // fetch the voices right away, so the first line of a mission already has one
