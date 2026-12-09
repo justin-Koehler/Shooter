@@ -31,7 +31,7 @@ const STRASSEN = [
   { key: 'av4', name: '4 AV', breite: 14, punkte: L([[360, 100], [350, 250], [315, 430], [285, 625]]) },
   { key: 'av5', name: '5 AV', breite: 16, punkte: L([[600, 90], [590, 240], [585, 480], [548, 668]]) },
   { key: 'av6', name: '6 AV', breite: 19, punkte: L([[880, 60], [866, 350], [845, 560], [815, 720]]) },
-  { key: 'av7', name: '7 AV', breite: 16, punkte: L([[1165, 110], [1222, 250], [1268, 420], [1298, 630], [1340, 740], [1380, 880]]) },
+  { key: 'av7', name: '7 AV', breite: 16, punkte: L([[1165, 110], [1222, 250], [1268, 420], [1298, 630], [1340, 740], [1365, 872]]) },
   { key: 'muenzgasse', name: 'Mint Lane', breite: 10, punkte: L([[880, 160], [1010, 150], [1200, 182]]) },
   { key: 'boersenstr', name: 'Exchange Street', breite: 10, punkte: L([[878, 240], [1050, 252], [1228, 262]]) },
   { key: 'bahnhofstr', name: 'Station Road', breite: 10, punkte: L([[450, 100], [452, 160]]) },
@@ -39,7 +39,7 @@ const STRASSEN = [
   { key: 'theatergasse', name: 'Theater Lane', breite: 10, punkte: L([[60, 280], [330, 335], [588, 376]]) },
   { key: 'florianstr', name: 'Florian Street', breite: 10, punkte: L([[20, 500], [310, 527], [572, 570]]) },
   { key: 'platzsued', name: 'Plaza Street', breite: 10, punkte: L([[745, 487], [740, 693]]) },
-  { key: 'leuchtfeuerweg', name: 'Lighthouse Way', breite: 12, punkte: L([[190, 225], [745, 425], [1010, 610], [1180, 760], [1385, 905]]) },
+  { key: 'leuchtfeuerweg', name: 'Lighthouse Way', breite: 12, punkte: L([[190, 225], [745, 425], [1010, 610], [1180, 760], [1355, 884]]) },   // ends at the lighthouse forecourt
 ];
 
 // Named places (centre point on the map).
