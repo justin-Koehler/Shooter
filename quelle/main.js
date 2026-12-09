@@ -1182,7 +1182,7 @@ async function start() {
           _u.set((Math.random() - 0.5) * 0.4, 1, (Math.random() - 0.5) * 0.4).applyQuaternion(kamera.quaternion).normalize();
           schuss.funkenWurf(_o, _u, hh > 0.9 ? 3 : 1, hh > 0.9 ? [1.0, 0.85, 0.5] : FEUER, 2.5);
         }
-        if (brenner.ueberhitzt && !warHeiss) anzeige.hinweis('HOT – right click vents it', 1.0);
+        if (brenner.ueberhitzt && !warHeiss && !brenner.weiss) anzeige.hinweis('HOT – right click vents it', 1.0);
         warHeiss = brenner.ueberhitzt;
       } else if (H === 'granit' && bildNr % 4 === 0) anzeige.funke(true, glut.wert / 100, glut.weiss ? 'weiss' : 'granit', null, null);
       else if (H !== 'funke' && H !== 'granit') anzeige.funke(false);

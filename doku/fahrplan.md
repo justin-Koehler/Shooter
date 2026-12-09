@@ -46,6 +46,10 @@ Sicherungspunkt vor Stufe 1: Commit cfaeee1. Eine Stufe ist fertig, wenn sie ges
       Wucht (Treffer stößt zurück, Bass im Schuss, Zeitlupe am Wellenende, Wackeln/Blitze abschaltbar).
       Später: Bürger retten lädt Überkraft (keine Bürger bisher), Roboter kippen über Geländer (Physik). Urteil des Nutzers am 9. Dezember: macht Spaß.
 - [x] 2 Funkes Feuer: am 9. Dezember nach der Tabelle des Nutzers neu gebaut (siehe oben)
+      Nutzer, 9. Dezember (spät): kein Q mehr für Funke. Weißglut = oberste Stufe des Überhitzens (48 Treffer in Folge),
+      Gewehr wird von selbst Flammenwerfer, hält solange der Strahl trifft, 1 s ohne Treffer → zurück auf 60 %. Keine Sperre.
+      Anzeige unten rechts: Symbol-Kacheln + Waffen-Umriss (hudzeichen.js). Oben rechts keine Knöpfe mehr (T Zeit, O Grafik).
+      Treffer-Rot nach Schaden. Wegmarke dünn und blass. Entwürfe zum Urteil: Nieter und Drohne (doku/entwuerfe/, werkzeuge/blender/entwurf.py).
 - [ ] 3 Drei Probestücke für Kniffe, je 2 Minuten, graue Klötze – mindestens zwei machen Spaß
 - [ ] 4 Auftrag 1 ganz: Bauform, Führung, Funksprüche, Musikstufen – ein Tester erzählt ihn richtig nach
 - [~] 5 Granit und Volta mit Kernmechanik (gebaut, Glut/Freileitung); Heldenakten gestrichen (Nutzer: Geschichte nur über die Kampagne)
