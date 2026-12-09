@@ -12,7 +12,7 @@ export const HELDEN = {
     text: 'A firefighter with a fire rifle. Every hit in a row makes it glow hotter – then he vents the whole ember in one blast.',
     werte: { leben: 2, tempo: 3, reichweite: 4, wucht: 3 },
     tasten: ['Left click: fire rounds (hits heat the rifle, up to +50 % damage)', 'Right click: vent pressure – from half heat, the hotter the rifle the harder it hits (up to 400)', 'E: pressure tank – throw it far; shoot it (the hotter the rifle, the bigger the blast), hit it with the Halligan (a rocket through their line), or let a Breaker grab it', 'V: melee – Halligan tool, rips off armour', 'Space: jump, pulls up on ledges', 'Q: Flamethrower'],
-    chips: [{ taste: 'RMB', name: 'Vent Pressure', touch: 'VENT', uhr: 'ablassen', symbol: 'druck' }, { taste: 'E', name: 'Pressure Tank', touch: 'TANK', uhr: 'flasche', symbol: 'flasche' }, { taste: 'Shift', name: 'Sprint', touch: 'RUN' }],
+    chips: [{ taste: 'RMB', name: 'Vent Pressure', touch: 'VENT', uhr: 'ablassen', symbol: 'druck' }, { taste: 'E', name: 'Pressure Tank', touch: 'TANK', uhr: 'flasche', symbol: 'flasche' }, { taste: 'Shift', name: 'Sprint' }],
     super: { name: 'Flamethrower', dauer: 8, ansage: 'Stand back.', text: 'Eight seconds of flame from the rifle itself. Everything in front of him burns.' },
   },
   granit: {
@@ -27,13 +27,13 @@ export const HELDEN = {
   },
   volta: {
     id: 'volta', name: 'Volta', titel: 'The Storm Wing', farbe: '#b48cff', rolle: 'Aerial',
-    leben: 80, ruestung: 1, lauf: 5.6, renn: 9.4,
-    waffe: 'CHAIN LIGHTNING', kraft: 'THUNDERCLAP',
+    leben: 80, ruestung: 1, lauf: 5.6, renn: 5.6,   // Justin: Volta does not sprint – she flies
+    waffe: 'CHAIN LIGHTNING', kraft: 'LIGHTNING ROD',
     text: 'Rides the storm. Hovers above the street while lightning jumps from robot to robot.',
     werte: { leben: 1, tempo: 5, reichweite: 4, wucht: 3 },
-    tasten: ['Hold left click: chain lightning', 'Hold Space: hover', 'Right click: blink', 'C: live wire – aim at two street lamps, press again at one end to glide', 'E: thunderclap (stronger from the air)', 'Q: Dark Minute'],
-    chips: [{ taste: 'RMB', name: 'Blink', touch: 'BLINK', uhr: 'sprung' }, { taste: 'C', name: 'Live Wire', touch: 'WIRE', uhr: 'leitung' }, { taste: 'E', name: 'Thunder', touch: 'THUNDER', uhr: 'donner' }],
-    super: { name: 'Dark Minute', dauer: 8, ansage: 'Lights out.', text: 'She pulls the power from the whole block. The robots lose their beat and stand lost.' },
+    tasten: ['Hold left click: chain lightning – a steady beam that jumps to two more robots', 'Hold Space: fly – lift off and stay up', 'Shift: lightning dash – untouchable for a moment; a kill in the dash makes it ready again', 'E: lightning rod – sticks in walls and roofs, draws your lightning and passes it on', 'E again: teleport to the rod with a thunderclap', 'Q: Thunderstorm'],
+    chips: [{ taste: 'Shift', name: 'Lightning Dash', touch: 'DASH', uhr: 'sprung' }, { taste: 'E', name: 'Rod · Teleport', touch: 'ROD', uhr: 'stab' }],
+    super: { name: 'Thunderstorm', dauer: 10, ansage: 'Here comes the storm.', text: 'A storm cloud follows her for ten seconds. Every second a bolt comes down – first at her lightning rod.' },
   },
   haken: {
     id: 'haken', name: 'Haken', titel: 'The Roof Runner', farbe: '#ffd23a', rolle: 'Mobility',

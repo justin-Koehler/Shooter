@@ -1,5 +1,6 @@
 // Die Kräfte im Spiel: verbindet die Regeln der vier neuen Helden (helden2.js) und die Superkraft aller sieben
 // mit Welt, Bild, Ton und Anzeige. Funke, Granit und Volta behalten ihre Waffen in main.js; hier kommt nur ihre Superkraft dazu.
+import { VOLTA } from './volta.js';
 import { FUNKE } from './funke.js';
 import { GLUT } from './glutleitung.js';
 import * as THREE from 'three';
@@ -53,6 +54,7 @@ export function baueKraefte(c) {
     }
     if (H === 'schatten') klang.zeitlupe(true);
     if (H === 'funke' && c.brenner) c.brenner.ulti();
+    if (H === 'volta' && c.volta) c.volta.wolkeAn();   // the storm cloud (main.js lets it strike)
     if (H === 'granit') {
       const fx = -Math.sin(spieler.gier), fz = -Math.cos(spieler.gier), m = { x: k.x + fx * 5, z: k.z + fz * 5 };
       sprengung = { t: GLUT.sprengung.zaehlen, m, p: [0, 1, 2].map((i) => { const a = i / 3 * Math.PI * 2; return { x: m.x + Math.cos(a) * 3, z: m.z + Math.sin(a) * 3 }; }) };
@@ -121,11 +123,8 @@ export function baueKraefte(c) {
       }
     }
     // Volta: Dunkle Minute – der Block ohne Strom: die Roboter verlieren ihren Takt, ihre Energie geht nicht aus
-    if (Z.gewitter) {
-      blitzK.energie = BLITZ.max; blitzK.leer = false;
-      if (takt <= 0) { takt = 0.4; for (const g of S.gegner) if (g.leben > 0 && !g.boss && g.art !== 'koloss' && Math.hypot(g.k.x - k.x, g.k.z - k.z) < 50) S.betaeube(g, 0.6); }
-    }
-    anzeige.dunkel(!!Z.gewitter);
+    // Volta's storm cloud strikes in main.js (volta.js)
+    anzeige.dunkel(false);
     if (Z.wirbel) {
       held.faktor = HAKEN.wirbel.ruestung; tempoF *= HAKEN.wirbel.tempoF;
       if (takt <= 0) {
@@ -366,7 +365,7 @@ export function baueKraefte(c) {
   const chips = (H) => {
     if (H === 'funke') { const b = c.brenner; return [{ a: !b ? 1 : b.ueberhitzt ? ab(b.ablassUhr, FUNKE.ablassen.abklingen) : Math.min(0.99, b.stufen / FUNKE.ablassen.ab), n: b && b.stufe ? b.stufe : undefined }, { a: b ? ab(b.flaschenUhr, FUNKE.flasche.abklingen) : 1 }, { a: 1, an: spieler.tempo > 7 && spieler.k.boden }]; }
     if (H === 'granit') return [{ a: held.erschoepft ? 0.2 : 1, an: faeuste.block }, { a: ab(faeuste.ansturmUhr, FAUST.ansturm.abklingen), an: faeuste.ansturm > 0 }, { a: ab(faeuste.erdUhr, FAUST.erdstoss.abklingen) }];
-    if (H === 'volta') return [{ a: blitzK.energie >= BLITZ.sprung.kosten ? ab(blitzK.sprungUhr, BLITZ.sprung.abklingen) : 0.2 }, { a: 1, an: !!(c.leitung && c.leitung.steht) }, { a: ab(blitzK.donnerUhr, BLITZ.donner.abklingen) }];
+    if (H === 'volta') { const v = c.volta; return v ? [{ a: ab(v.sprungUhr, VOLTA.sprung.abklingen), an: v.imSprung }, { a: v.stab ? 1 : ab(v.stabUhr, VOLTA.stab.abklingen), an: !!v.stab }] : []; }
     if (H === 'haken') return [{ a: ab(haken.greifUhr, HAKEN.greif.abklingen), an: haken.zieht > 0 }, { a: ab(haken.zugUhr, HAKEN.zug.abklingen) }];
     if (H === 'frost') return [{ a: ab(frost.zapfenUhr, FROST.zapfen.abklingen) }, { a: ab(frost.bahnUhr, FROST.bahn.abklingen), an: frost.rutscht > 0 }, { a: ab(frost.wandUhr, FROST.wand.abklingen) }];
     if (H === 'kurbel') return [{ a: ab(kurbel.geschuetzUhr, KURBEL.geschuetz.abklingen), an: !!B.turm }, { a: kurbel.minen > 0 ? 1 : kurbel.minenUhr / KURBEL.mine.nachschub, n: kurbel.minen }];

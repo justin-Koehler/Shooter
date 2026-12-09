@@ -39,7 +39,7 @@ export class Anzeige {
     $('ausdauer').style.display = h.id === 'funke' ? 'none' : '';   // bible v2: Funke has no stamina
     $('waffe-name').textContent = h.waffe;
     // Fähigkeiten-Leiste: ein Feld je Fähigkeit; am Handy tragen die Knöpfe Name und Füllstand
-    const C = $('chips'), KNOPF = { RMB: 't-schild', C: 't-weg', V: 't-weg', R: 't-laden', E: 't-laden' };
+    const C = $('chips'), KNOPF = { RMB: 't-schild', C: 't-weg', V: 't-weg', R: 't-laden', E: 't-laden', Shift: 't-weg' };
     C.textContent = '';
     for (const id of Object.values(KNOPF)) { const k = $(id); k.classList.remove('chipk', 'aktiv', 'da'); k.style.removeProperty('--fuell'); }
     $('t-laden').textContent = 'RELOAD';
@@ -49,7 +49,7 @@ export class Anzeige {
       i.textContent = c.taste === 'RMB' ? 'RM' : c.taste; b.textContent = c.name;
       if (SYMBOL[c.symbol]) { const y = document.createElement('span'); y.className = 'sym'; y.innerHTML = SYMBOL[c.symbol]; d.append(y); }
       d.append(i, b, u); C.append(d);
-      const knopf = $(KNOPF[c.taste]);
+      const knopf = c.touch ? $(KNOPF[c.taste]) : null;
       if (knopf) { knopf.textContent = c.touch; knopf.classList.add('chipk', 'da'); }
       return { d, u, knopf, name: c.touch, alt: '' };
     });

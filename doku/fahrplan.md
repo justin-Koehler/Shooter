@@ -38,7 +38,8 @@ Sicherungspunkt vor Stufe 1: Commit cfaeee1. Eine Stufe ist fertig, wenn sie ges
 - [ ] 4 Auftrag 1 ganz: Bauform, Führung, Funksprüche, Musikstufen – ein Tester erzählt ihn richtig nach
 - [~] 5 Granit und Volta mit Kernmechanik (gebaut, Glut/Freileitung); Heldenakten gestrichen (Nutzer: Geschichte nur über die Kampagne)
 - [ ] 6 Partnerheld – steht nie im Weg, fällt nie außerhalb des Bildes
-- [x] 7 Überkräfte für Funke, Granit, Volta (Flammenwerfer statt Gegenfeuer – Nutzer, Kontrollierte Sprengung, Dunkle Minute)
+- [x] 7 Überkräfte für Funke, Granit, Volta (Flammenwerfer statt Gegenfeuer – Nutzer, Kontrollierte Sprengung, Gewitterwolke)
+- [x] Volta neu nach Nutzer-Liste (quelle/volta.js): Kettenblitz-Strahl (LMB, springt auf 2 weitere), Fliegen (Leertaste halten), Blitzsprung (Shift, Kill = sofort wieder bereit), Blitzableiter + Teleport (E), Gewitterwolke (Q); kein Sprint; Blitze mit Ästen (blitzform.js/blitzbild.js), neue Hände
 - [ ] 8 Kapitel 1 und 2 mit Cutscene „Feierabend“ und Boss Grundstein – sechs Aufträge, sechs Kniffe
 - [ ] 9 Werkbank mit dem ersten Umbau je Held
 - [ ] 10 Zirkel und Lot, dazu Kapitel 3

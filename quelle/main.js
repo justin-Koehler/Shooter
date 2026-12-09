@@ -52,6 +52,7 @@ import { strassendinge, freiIm } from './physikplan.js';
 import { GRENZE } from './plan.js';
 import { Netz, Nachlauf, sauberCode } from './netz.js';
 import { Partnerbild } from './partnerbild.js';
+import { Volta, VOLTA, stabFaengt, stabZiele, imSprung, wolkenZiel } from './volta.js';
 import { bildDerSchlacht, schuesse } from './koop.js';
 
 const $ = (id) => document.getElementById(id);
@@ -184,7 +185,7 @@ async function start() {
   const held = gefecht.held, schlacht = gefecht.schlacht;
   const zahlen = new Zahlen(), zahlenbild = new Zahlenbild(document.getElementById('hud'));
   const heldenbild = new Heldenbild(schuss, scene, gefecht.bild.rauch);
-  const faeuste = new Faeuste(), blitzK = new Blitz(), gnade = new Gnade();
+  const faeuste = new Faeuste(), blitzK = new Blitz(), gnade = new Gnade(), volta = new Volta();
   const bild2 = new Heldenbild2(schuss, scene, heldenbild);
 
   // Was gerade läuft: 'menue', 'frei', 'wellen' oder 'kampagne'
@@ -202,7 +203,8 @@ async function start() {
   const ereignisse = new Ereignisse({ scene, raum, setze: (art, x, z, opt) => gefecht.setze(art, x, z, opt), sag,
     drohne: () => gefecht.lbild._baue(), gegner: () => gefecht.schlacht.gegner, treffe: (g, s) => { if (!gefecht.fern) gefecht.schlacht.treffe(g, s, false, false); }, schuss, klang, spieler, teile: (W.graubox && W.graubox.teile) || [], innen: W.innen || [] });
   const leitung = new Freileitung((W.lichter || []).filter((p) => p.y < 9).map((p) => ({ x: p.x, z: p.z })));
-  Object.assign(spiel, { heldenbild, faeuste, blitzK, bild2, kraefte });
+  Object.assign(spiel, { heldenbild, faeuste, blitzK, bild2, kraefte, volta });
+  kraefteC.volta = volta;
 
   // Physik (Jolt) lädt im Hintergrund nach: Wrackteile und lose Dinge auf der Straße. Ohne sie läuft das Spiel wie bisher.
   const stelleDinge = () => {
@@ -231,7 +233,7 @@ async function start() {
     held.setze(h);
     Object.assign(spieler, { laufTempo: h.lauf, rennTempo: h.renn, luftZug: id === 'volta' ? 9 : id === 'granit' ? 2.5 : id === 'haken' ? 2.2 : 3.5, sprungKraft: id === 'volta' ? 7.4 : id === 'haken' ? 7.2 : 6.6, schwebt: false, gleitet: false, fovPlus: 0 });
     heldenbild.setze(id); bild2.setze(id); anzeige.held(h);
-    faeuste.neu(); blitzK.neu(); kraefte.neu();
+    faeuste.neu(); blitzK.neu(); volta.neu(); heldenbild.stab(null); kraefte.neu();
   };
 
   addEventListener('resize', () => bild.groesse());
@@ -386,7 +388,7 @@ async function start() {
     klang.start();
     if (gefecht.fern && art !== 'mit') gefecht.gastEnde();
     gefecht.raeume(); ereignisse.leeren(); held.neu(); brenner.neu(); flaschen.leeren(); gefecht.schlacht.felder = []; klang.flammen(false); glut.neu(); leitung.neu(); vollesMagazin(); klang.musik(0); gefecht.bossPlan = null; stelleDinge(); zahlen.leeren(); schlacht.zahlen.length = 0;
-    faeuste.neu(); blitzK.neu(); heldenbild.kettenblitz(null); kraefte.neu();
+    faeuste.neu(); blitzK.neu(); volta.neu(); heldenbild.stab(null); heldenbild.wolke(null); heldenbild.kettenblitz(null); kraefte.neu();
     spiel.schirme = 'an'; if (W.schirme) W.schirme('an');
     Object.assign(lauf, { art, pause: false, tot: 0, marke: null, siegUhr: 0, kampagne: null, wellen: null, platz: null, punkte: 0, roboter: 0 });
     gefecht.bild.marken.length = 0; leit.aus(); platzAn(art === 'platz');
@@ -542,7 +544,7 @@ async function start() {
   const kreuz = $('kreuz'), munition = $('munition'), ladeAnzeige = $('ladebalken');
   const _o = new THREE.Vector3(), _d = new THREE.Vector3(), _m = new THREE.Vector3(), _r = new THREE.Vector3(), _u = new THREE.Vector3();
   let munAlt = -1, bildNr = 0;
-  spiel.beginne = beginne; spiel.zumMenue = zumMenue; spiel.pause = pause; spiel.menue = menue;
+  spiel.beginne = beginne; spiel.waehleHeld = waehleHeld; spiel.zumMenue = zumMenue; spiel.pause = pause; spiel.menue = menue;
   if (url.get('auto')) {
     beginne(url.get('modus') || 'frei', { mission: parseInt(url.get('mission') || '0', 10) || 0, welle: parseInt(url.get('welle') || '0', 10) || 0 });
     for (const k of ['x', 'y', 'z']) if (url.get(k)) spieler.k[k] = parseFloat(url.get(k));
@@ -558,7 +560,7 @@ async function start() {
   }
 
   // --- Kräfte von Granit und Volta (Funke schießt oben mit dem Blaster)
-  let ansturmSchon = null, voltaZiel = null;
+  let ansturmSchon = null, voltaZiel = null, voltaSchon = null, voltaVon = null, voltaBasis = 0;
   const _hv = new THREE.Vector3(), _hd = new THREE.Vector3(); const _sonne = new THREE.Vector3(), _blick = new THREE.Vector3();
   const meldeTreffer = (t) => {
     const r = t.filter((x) => x.g);
@@ -604,61 +606,117 @@ async function start() {
       }
       spieler.fovPlus = faeuste.ansturm > 0 ? 10 : 0;
     } else if (H === 'volta') {
-      const inLuft = !k.boden;
-      const sprung = eingabe.war('rechts');
-      if (darf && eingabe.war('ausweichen')) {
-        kamera.getWorldDirection(_hd);
-        const r = leitung.taste(k.x, k.z, _hd.x, _hd.z);
-        if (r.typ === 'gewaehlt') { heldenbild.ring(r.p.x, r.p.z, 1.4, [0.6, 0.85, 1], 0.5, 0.2); klang.blitzTakt(); anzeige.hinweis('Lamp marked – aim at a second one (C)', 1.6); }
-        else if (r.typ === 'gespannt') { klang.blitzsprung(); anzeige.hinweis('Live wire up', 1.2); }
-        else if (r.typ === 'gleiten') {
-          const von = kamera.position.clone(), l = Math.hypot(r.nach.x - k.x, r.nach.z - k.z) || 1;
-          spieler.setzeOrt(r.nach.x - (r.nach.x - k.x) / l * 1.5, r.nach.z - (r.nach.z - k.z) / l * 1.5);
-          heldenbild.sprung(von, kamera.position.clone()); klang.blitzsprung(); held.schutz = Math.max(held.schutz, 0.3);
-        } else klang.leer();
-      }
-      blitzK.ladeF = leitung.ladung(k.x, k.z);
-      for (const g of leitung.schritt(dt, schlacht.gegner)) { schlacht.treffe(g, LEITUNG.schaden, false, false, 1); schlacht.betaeube(g, LEITUNG.betaeube); klang.blitzTakt(); }
-      if (leitung.steht) heldenbild.kettenblitz([new THREE.Vector3(leitung.a.x, LEITUNG.hoehe, leitung.a.z), new THREE.Vector3(leitung.b.x, LEITUNG.hoehe, leitung.b.z)]);
-      const ev = blitzK.schritt(dt, { feuer: darf && eingabe.feuer, hoch: darf && eingabe.hoch(), inLuft, sprung: darf && sprung, kraft: darf && (eingabe.war('kraft') || eingabe.war('nachladen')), boden: k.boden });
-      spieler.schwebt = blitzK.schwebt; spieler.gleitet = darf && inLuft && eingabe.hoch() && !blitzK.schwebt;
+      const inLuft = !k.boden, hoch = darf && eingabe.hoch();
+      // flight (passive): hold Space – she lifts off and stays up; let go – she glides down
+      if (k.boden) voltaBasis = k.y;
+      const ueber = k.y - voltaBasis;
+      spieler.schwebt = hoch && inLuft && ueber < VOLTA.flug.hoehe;
+      if (hoch && inLuft && !spieler.schwebt) k.vy = Math.max(0, Math.min(k.vy, 0.5));   // at the top: she hangs in the air
+      spieler.gleitet = inLuft && !spieler.schwebt;
+      const ev = volta.schritt(dt, { feuer: darf && eingabe.feuer, sprung: darf && (eingabe.war('umschalt') || eingabe.war('ausweichen')), kraft: darf && eingabe.war('kraft') });
+      eingabe.einmal.delete('rechts');   // right click is free
       for (const e of ev) {
         if (e.typ === 'blitz') {
           kamera.getWorldDirection(_hd);
-          voltaZiel = gefecht.blitz(_hv.copy(kamera.position), _hd, e.schaden);
+          const o = _hv.copy(kamera.position);
+          const wand = raum.strahl(o.x, o.y, o.z, _hd.x, _hd.y, _hd.z, VOLTA.reichweite, gefecht.extra);
+          const tS = stabFaengt(volta.stab, o, _hd, wand ? wand.t : VOLTA.reichweite);
+          if (tS !== null) {
+            // the rod draws the beam and hands it on to its neighbours
+            const z = stabZiele(volta.stab, schlacht.gegner);
+            for (const g of z) schlacht.treffe(g, e.schaden * VOLTA.stab.anteil, false, false, 0.5);
+            voltaZiel = { stab: volta.stab, ziele: z, punkt: null };
+          } else voltaZiel = gefecht.blitz(o, _hd, e.schaden);
           if (voltaZiel.ziele.length) {
             klang.blitzTakt();
             const tot = voltaZiel.ziele.some((g) => g.leben <= 0);
             if (tot) { anzeige.treffer(voltaZiel.kern, true); klang.marker(true); } else if (Math.random() < 0.35) anzeige.treffer(voltaZiel.kern, false);
           } else if (voltaZiel.ding) anzeige.treffer(false, false);
         }
-        else if (e.typ === 'blitzsprung') {
+        else if (e.typ === 'sprung') {
+          // lightning dash: a fast leap, untouchable; robots in the way take a jolt
+          voltaVon = { x: k.x, z: k.z }; voltaSchon = new Set();
           const von = kamera.position.clone();
-          spieler.ausweichen(44, 0.17, true); held.schutz = Math.max(held.schutz, 0.3);
-          kamera.getWorldDirection(_hd); _hd.y = 0; _hd.normalize();
-          const e2 = eingabe, sg = Math.sin(spieler.gier), cg = Math.cos(spieler.gier);
-          if (Math.hypot(e2.vor, e2.seit) > 0.2) { const l = Math.hypot(e2.vor, e2.seit); _hd.set((-sg * e2.vor + cg * e2.seit) / l, 0, (-cg * e2.vor - sg * e2.seit) / l); }
-          heldenbild.sprung(von.clone().add(_hv.set(0, -0.4, 0)), von.clone().addScaledVector(_hd, 7.5).add(_hv.set(0, -0.4, 0)));
+          spieler.ausweichen(VOLTA.sprung.weit / VOLTA.sprung.dauer, VOLTA.sprung.dauer, true); held.schutz = Math.max(held.schutz, VOLTA.sprung.schutz);
+          const nach = von.clone().add(_hv.set(spieler.dashX, 0, spieler.dashZ).multiplyScalar(VOLTA.sprung.dauer));
+          heldenbild.sprung(von.add(_hv.set(0, -0.4, 0)), nach.add(_hv.set(0, -0.4, 0)), true);
           klang.blitzsprung();
         }
-        else if (e.typ === 'sturz') { k.vy = -e.fall; }
-        else if (e.typ === 'donner') {
-          const t = gefecht.wucht(k.x, k.y + 0.6, k.z, e.radius, e.schaden, e.hoch ? 13 : 10, 2);
-          if (t.length) haltBild = 0.06;
-          heldenbild.donner(k.x, k.z, e.radius, t.map((g) => ({ x: g.k.x, y: g.k.y + g.a.h * 0.5, z: g.k.z })));
-          klang.donner(e.hoch); spieler.beben = Math.min(2.4, spieler.beben + (e.hoch ? 1.6 : 1.0));
+        else if (e.typ === 'stabWurf') {
+          // the rod flies where she looks and sticks: wall, roof or street
+          kamera.getWorldDirection(_hd);
+          const o = kamera.position, R = VOLTA.stab.reichweite;
+          const w = raum.strahl(o.x, o.y, o.z, _hd.x, _hd.y, _hd.z, R, gefecht.extra);
+          let t = w ? w.t : R, n = { x: -_hd.x, y: -_hd.y, z: -_hd.z };
+          if (_hd.y < 0) { const tb = -o.y / _hd.y; if (tb < t) { t = tb; n = { x: 0, y: 1, z: 0 }; } }
+          const px = o.x + _hd.x * t, py = Math.max(0, o.y + _hd.y * t), pz = o.z + _hd.z * t;
+          if (w && t === w.t && w.kasten && w.kasten.x0 !== undefined) {
+            const b = w.kasten, f = [[Math.abs(px - b.x0), -1, 0, 0], [Math.abs(px - b.x1), 1, 0, 0], [Math.abs(py - b.y1), 0, 1, 0], [Math.abs(py - b.y0), 0, -1, 0], [Math.abs(pz - b.z0), 0, 0, -1], [Math.abs(pz - b.z1), 0, 0, 1]].sort((a, c) => a[0] - c[0])[0];
+            n = { x: f[1], y: f[2], z: f[3] };
+          }
+          volta.setzeStab(px, py, pz, n);
+          heldenbild.stab(volta.stab, kamera.position.clone());
+          klang.blitzTakt(); anzeige.hinweis('Lightning rod set – E again to strike there', 1.4);
+        }
+        else if (e.typ === 'teleport') {
+          // she leaps to the rod as lightning and lands with a thunderclap
+          const s = e.stab, von = kamera.position.clone();
+          const x = s.x + s.n.x * 0.9, z = s.z + s.n.z * 0.9, y = s.n.y > 0.5 ? s.y : Math.max(0, s.y - 0.9);
+          spieler.setzeOrt(x, z, spieler.gier, y + 0.05); voltaBasis = Math.min(voltaBasis, y);
+          held.schutz = Math.max(held.schutz, 0.4);
+          const T = VOLTA.stab.teleport;
+          const t = gefecht.wucht(x, y + 0.6, z, T.radius, T.schaden, T.stoss, 2);
+          heldenbild.sprung(von, kamera.position.clone(), true);
+          heldenbild.donner(x, z, T.radius, t.map((g) => ({ x: g.k.x, y: g.k.y + g.a.h * 0.5, z: g.k.z })), y);
+          heldenbild.stab(null);
+          klang.donner(true); spieler.beben = Math.min(2.4, spieler.beben + 1.5); haltBild = 0.07;
           meldeTreffer(t.map((g) => ({ g, tot: g.leben <= 0 })));
         }
-        else if (e.typ === 'leer') klang.leer();
+        else if (e.typ === 'stabWeg') heldenbild.stab(null);
+        else if (e.typ === 'nochNicht' || e.typ === 'leer') klang.leer();
       }
-      if (blitzK.feuert && voltaZiel) {
+      // the dash hits what it passes; a robot falling to it makes the dash ready at once
+      if (volta.imSprung && voltaVon) {
+        for (const g of imSprung(schlacht.gegner, voltaVon, k)) {
+          if (voltaSchon.has(g)) continue;
+          voltaSchon.add(g); schlacht.treffe(g, VOLTA.sprung.schaden, false, false, 1);
+          if (g.leben <= 0) { volta.sprungFrei(); anzeige.hinweis('Dash ready!', 0.9); klang.marker(true); }
+          else anzeige.treffer(false, false);
+        }
+        voltaVon = { x: k.x, z: k.z };
+      }
+      // Q: the storm cloud – a bolt every second, first at the rod
+      heldenbild.wolke(volta.wolke ? { x: k.x, y: k.y + VOLTA.wolke.hoehe, z: k.z } : null);
+      for (let i = volta.wolkeSchritt(dt); i > 0; i--) {
+        const z = wolkenZiel(volta.stab, schlacht.gegner, k), W2 = VOLTA.wolke, oben = { x: k.x, y: k.y + W2.hoehe, z: k.z };
+        if (!z) { heldenbild.himmelsblitz(oben, { x: k.x + (Math.random() - 0.5) * 16, y: 0, z: k.z + (Math.random() - 0.5) * 16 }); klang.donner(false); continue; }
+        if (z.stab) {
+          const S2 = z.stab, ziele = stabZiele(S2, schlacht.gegner, VOLTA.stab.radius, 4);
+          heldenbild.himmelsblitz(oben, S2, ziele.map((g) => ({ x: g.k.x, y: g.k.y + g.a.h * 0.6, z: g.k.z })));
+          for (const g of ziele) schlacht.treffe(g, W2.schaden, false, false, 1);
+          meldeTreffer(ziele.map((g) => ({ g, tot: g.leben <= 0 })));
+        } else {
+          const g = z.g;
+          heldenbild.himmelsblitz(oben, { x: g.k.x, y: g.k.y + g.a.h * 0.6, z: g.k.z });
+          schlacht.treffe(g, W2.schaden, false, false, 1);
+          meldeTreffer([{ g, tot: g.leben <= 0 }]);
+        }
+        klang.donner(false); spieler.beben = Math.min(1.6, spieler.beben + 0.5);
+      }
+      // the beam: hand → first robot → next…, or hand → rod → each neighbour
+      if (volta.feuert && voltaZiel) {
         const von = heldenbild.handOrt(kamera, new THREE.Vector3());
-        const p = voltaZiel.ziele.length ? voltaZiel.ziele.map((g) => new THREE.Vector3(g.k.x, g.k.y + g.a.h * 0.6, g.k.z)) : [voltaZiel.punkt.clone()];
-        heldenbild.kettenblitz([von, ...p]);
+        const P = (g) => new THREE.Vector3(g.k.x, g.k.y + g.a.h * 0.6, g.k.z), paare = [];
+        if (voltaZiel.stab) {
+          const s = new THREE.Vector3(voltaZiel.stab.x, voltaZiel.stab.y + 0.6, voltaZiel.stab.z);
+          paare.push([von, s]); for (const g of voltaZiel.ziele) paare.push([s, P(g)]);
+        } else if (voltaZiel.ziele.length) { let a = von; for (const g of voltaZiel.ziele) { const b = P(g); paare.push([a, b]); a = b; } }
+        else paare.push([von, voltaZiel.punkt.clone()]);
+        heldenbild.kettenblitz(paare);
       } else heldenbild.kettenblitz(null);
-      if (!blitzK.feuert) voltaZiel = null;
-      klang.blitzSummen(blitzK.feuert); klang.schweben(blitzK.schwebt);
-      spieler.fovPlus = blitzK.schwebt ? 4 : 0;
+      if (!volta.feuert) voltaZiel = null;
+      klang.blitzSummen(volta.feuert); klang.schweben(spieler.schwebt);
+      spieler.fovPlus = spieler.schwebt ? 4 : volta.imSprung ? 12 : 0;
     }
   };
 
@@ -844,7 +902,7 @@ async function start() {
       spieler.ort.copy(kamera.position); spieler.tempo = 0;
     } else {
       // Ausweichen und Ausdauer (im freien Erkunden ohne Grenze)
-      spieler.darfRennen = lauf.art === 'frei' || spiel.heldId === 'funke' || !held.erschoepft;   // bible v2: Funke has no stamina
+      spieler.darfRennen = spiel.heldId !== 'volta' && (lauf.art === 'frei' || spiel.heldId === 'funke' || !held.erschoepft);   // Volta does not sprint   // bible v2: Funke has no stamina
       spieler.schritt(dt, gefecht.extraSpieler);
       if (lauf.art !== 'frei' && spiel.heldId !== 'funke' && spieler.tempo > 6.5 && spieler.k.boden && spieler.dash <= 0) held.rennt(dt);
       if (gefecht.arena) gefecht.arena.halte(spieler.k);
@@ -924,7 +982,7 @@ async function start() {
           if (spiel.heldId === 'funke' && kraefte.superK.aktiv <= 0) kraefte.superK.ladung = Math.min(100, kraefte.superK.ladung + ultiFuerAbschuss(e.g.art));
           if (Math.hypot(e.g.k.x - spieler.k.x, e.g.k.z - spieler.k.z) < GEFUEHL.nah && !held.tot) {   // Bibel: vorwärts statt Deckung – der Kern gibt etwas zurück
             held.heile(GEFUEHL.nahLeben);
-            if (spiel.heldId === 'volta') blitzK.energie = Math.min(blitzK.energie + GEFUEHL.nahEnergie, 100);
+            if (spiel.heldId === 'volta') volta.energie = Math.min(volta.energie + GEFUEHL.nahEnergie, 100);
             else if (spiel.heldId === 'granit') held.ausdauer = Math.min(held.ausdauerMax, held.ausdauer + GEFUEHL.nahEnergie);
           }
           lauf.roboter++; if (lauf.wellen) { const pk = punkteFuer(e.g.art, lauf.wellen.welle, e.kopf); lauf.punkte += pk; anzeige.hinweis(`+${pk}${e.kopf ? '  Headshot' : ''}`, 0.9); } }
@@ -1043,18 +1101,18 @@ async function start() {
     }
 
     schuss.schritt(dt, kamera, spieler, himmel, istFunke ? (blaster.laedt ? 1 - blaster.rest / blaster.ladezeit + 0.001 : 0) : kraefte.laedt(H), blick, raum);
-    heldenbild.schritt(dt, kamera, spieler, { block: faeuste.block, ansturm: faeuste.ansturm > 0, sturz: H === 'granit' ? faeuste.sturz : blitzK.sturz, feuert: blitzK.feuert, schwebt: blitzK.schwebt, energie: blitzK.energie / 100 });
+    heldenbild.schritt(dt, kamera, spieler, { block: faeuste.block, ansturm: faeuste.ansturm > 0, sturz: H === 'granit' ? faeuste.sturz : false, feuert: volta.feuert, schwebt: spieler.schwebt, energie: volta.energie / 100, sprung: volta.imSprung });
     bild2.schritt(dt, kamera, spieler, kraefte.Z);
     const waffeAn = !spieler.flug && !imMenue;
     bild.vorn.sichtbar = waffeAn; schuss.halter.visible = waffeAn;
-    const spalt = istFunke ? 7 + blaster.streuung * 520 + Math.min(10, spieler.tempo * 0.9) : H === 'volta' ? 11 + (blitzK.feuert ? 4 : 0) : H === 'granit' ? 6 : kraefte.spalt(H);
+    const spalt = istFunke ? 7 + blaster.streuung * 520 + Math.min(10, spieler.tempo * 0.9) : H === 'volta' ? 11 + (volta.feuert ? 4 : 0) : H === 'granit' ? 6 : kraefte.spalt(H);
     kreuz.style.setProperty('--spalt', spalt.toFixed(1) + 'px');
     if (istFunke) {
       if ('f' + blaster.magazin !== munAlt) { munAlt = 'f' + blaster.magazin; munition.textContent = blaster.magazin; munition.dataset.max = blaster.groesse; munition.classList.toggle('knapp', blaster.magazin <= 6); }
       ladeAnzeige.style.width = blaster.laedt ? Math.round((1 - blaster.rest / blaster.ladezeit) * 100) + '%' : '0';
     } else if (H === 'volta') {
-      const e = Math.round(blitzK.energie);
-      if ('v' + e !== munAlt) { munAlt = 'v' + e; munition.textContent = e; delete munition.dataset.max; munition.classList.toggle('knapp', blitzK.leer); ladeAnzeige.style.width = e + '%'; }
+      const e = Math.round(volta.energie);
+      if ('v' + e !== munAlt) { munAlt = 'v' + e; munition.textContent = e; delete munition.dataset.max; munition.classList.toggle('knapp', volta.leer); ladeAnzeige.style.width = e + '%'; }
     } else if (H !== 'granit') {
       const m = kraefte.munition(H), key = H + m.zahl + (m.knapp ? '!' : '');
       if (key !== munAlt) { munAlt = key; munition.textContent = m.zahl; delete munition.dataset.max; munition.classList.toggle('knapp', m.knapp); }

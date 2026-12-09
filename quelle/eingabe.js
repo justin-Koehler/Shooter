@@ -25,6 +25,7 @@ export class Eingabe {
       this.tasten.add(e.code);
       const m = { Space: 'sprung', KeyR: 'nachladen', KeyF: 'flug', KeyT: 'zeit', KeyG: 'wetter', KeyV: 'nahkampf', KeyO: 'qualitaet', KeyQ: 'super', KeyM: 'karte', Escape: 'pause', KeyP: 'pause', KeyE: 'kraft', Enter: 'weiter', KeyC: 'ausweichen' }[e.code];
       if (m) this._druck(m);
+      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') this._druck('umschalt');
       if (this.aktiv && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
     });
     addEventListener('keyup', (e) => this.tasten.delete(e.code));

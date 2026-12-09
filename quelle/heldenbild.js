@@ -1,13 +1,15 @@
 // Wie die Helden aussehen und was ihre Kräfte in der Welt zeigen:
 //   Granit – Fäuste aus Basalt mit Glutrissen, Energieschild aus Waben, Erdstoß mit Schockwelle
-//   Volta  – Handschuhe mit Sturmadern, knisternde Bögen zwischen den Fingern, Kettenblitz, Donnerschlag vom Himmel
+//   Volta  – Sturmhandschuhe mit Spulenringen und Sturmkern, Bögen zwischen den Fingern; Kettenblitz mit Ästen,
+//            Blitzableiter, Blitzsprung, Teleport mit Donnerschlag, Gewitterwolke mit Einschlägen vom Himmel
 // Funke benutzt den Blaster aus schuss.js.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { bolzenNetz } from './schuss.js';
+import { Blitzbild } from './blitzbild.js';
+import { blitzPfad } from './blitzform.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const _a = V(0, 0, 0), _b = V(0, 0, 0), _c = V(0, 0, 0), _s = V(0, 0, 0), _u = V(0, 0, 0);
+const _a = V(0, 0, 0), _b = V(0, 0, 0), _c = V(0, 0, 0), _s = V(0, 0, 0), _u = V(0, 0, 0), _m = new THREE.Matrix4();
 const OBEN = { x: 0, y: 1, z: 0 };
 const glatt = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 
@@ -124,58 +126,79 @@ export class Heldenbild {
   // ---------- Volta
   _volta() {
     const g = this.volta = new THREE.Group();
-    const haut = new THREE.MeshStandardMaterial({ color: 0x251b3d, metalness: 0.7, roughness: 0.28 });
-    const platte = new THREE.MeshStandardMaterial({ color: 0x5b4a86, metalness: 0.85, roughness: 0.22 });
+    const stoff = new THREE.MeshStandardMaterial({ color: 0x1a1426, metalness: 0.35, roughness: 0.6 });
+    const haut = new THREE.MeshStandardMaterial({ color: 0x2a2140, metalness: 0.75, roughness: 0.26 });
+    const platte = new THREE.MeshStandardMaterial({ color: 0x3e3366, metalness: 0.9, roughness: 0.25 });
+    const kupfer = new THREE.MeshStandardMaterial({ color: 0xc07a48, metalness: 1, roughness: 0.3 });
     this.ader = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.7, 0.5, 1.7), toneMapped: false });
+    this.spulen = [];
     const hand = (s) => {
       const h = new THREE.Group();
-      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.064, 0.44, 12, 1), haut); arm.rotation.x = Math.PI / 2; arm.position.z = 0.27; h.add(arm);
-      const schiene = new THREE.Mesh(new RoundedBoxGeometry(0.075, 0.03, 0.3, 2, 0.012), platte); schiene.position.set(0, 0.052, 0.25); h.add(schiene);
-      for (const x of [-0.022, 0.022]) { const a = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.006, 0.28), this.ader); a.position.set(x, 0.07, 0.25); h.add(a); }
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.0035, 6, 24), this.ader); ring.position.z = 0.05; h.add(ring);
-      const hand = new THREE.Mesh(new RoundedBoxGeometry(0.095, 0.036, 0.1, 2, 0.014), haut); hand.position.z = -0.015; h.add(hand);
+      // Unterarm: Stoffärmel, darüber gepanzerte Schiene mit zwei Sturmadern
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.062, 0.46, 14, 1), stoff); arm.rotation.x = Math.PI / 2; arm.position.z = 0.29; h.add(arm);
+      const schiene = new THREE.Mesh(new RoundedBoxGeometry(0.082, 0.034, 0.3, 2, 0.014), platte); schiene.position.set(0, 0.05, 0.26); h.add(schiene);
+      for (const x of [-0.024, 0.024]) { const a = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.005, 0.27), this.ader); a.position.set(x, 0.069, 0.26); h.add(a); }
+      // drei Spulenringe aus Kupfer, jeder mit leuchtender Wicklung – sie pulsieren nacheinander zur Hand hin
+      for (let k = 0; k < 3; k++) {
+        const z = 0.36 - k * 0.11, r = 0.064 - k * 0.003;
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.008, 8, 28), kupfer); ring.position.z = z; h.add(ring);
+        const glut = new THREE.Mesh(new THREE.TorusGeometry(r + 0.004, 0.0028, 6, 28), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.7, 0.5, 1.7), toneMapped: false }));
+        glut.position.z = z; h.add(glut); this.spulen.push({ m: glut.material, k, s });
+      }
+      // Handrücken: Platte mit dem Sturmkern (ein Kristall, der mit der Energie leuchtet)
+      const ruecken = new THREE.Mesh(new RoundedBoxGeometry(0.1, 0.03, 0.105, 2, 0.013), haut); ruecken.position.z = -0.012; h.add(ruecken);
+      const deckel = new THREE.Mesh(new RoundedBoxGeometry(0.07, 0.012, 0.07, 2, 0.005), platte); deckel.position.set(0, 0.02, -0.005); h.add(deckel);
+      const kern = new THREE.Mesh(new THREE.OctahedronGeometry(0.017, 0), this.ader); kern.position.set(0, 0.032, -0.005); kern.scale.set(1, 0.6, 1.5); h.add(kern);
+      h.userData.kern = kern;
+      // Handfläche: Strahler (hier tritt der Blitz aus)
+      const palme = new THREE.Mesh(new THREE.CircleGeometry(0.022, 20), this.ader); palme.rotation.x = Math.PI / 2; palme.position.set(0, -0.0165, -0.01); h.add(palme);
+      h.userData.palme = palme;
+      // Finger aus zwei Gliedern; Kappen aus Metall mit glühender Spitze
       const finger = [];
       for (let i = 0; i < 4; i++) {
-        const f = new THREE.Group(); f.position.set(-0.033 + i * 0.022, 0, -0.065);
-        const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.0105, 0.05, 3, 6), haut); m.rotation.x = Math.PI / 2; m.position.z = -0.03; f.add(m);
-        const spitze = new THREE.Mesh(new THREE.SphereGeometry(0.008, 6, 6), this.ader); spitze.position.z = -0.062; f.add(spitze);
-        f.userData.spitze = spitze;
+        const f = new THREE.Group(); f.position.set(-0.034 + i * 0.0225, 0, -0.064);
+        const l1 = [0.03, 0.034, 0.032, 0.026][i];
+        const g1 = new THREE.Mesh(new THREE.CapsuleGeometry(0.0108, l1, 3, 8), haut); g1.rotation.x = Math.PI / 2; g1.position.z = -l1 / 2; f.add(g1);
+        const knoechel = new THREE.Mesh(new THREE.SphereGeometry(0.0118, 8, 6), platte); f.add(knoechel);
+        const f2 = new THREE.Group(); f2.position.z = -l1 - 0.006; f.add(f2);
+        const g2 = new THREE.Mesh(new THREE.CapsuleGeometry(0.0098, l1 * 0.8, 3, 8), haut); g2.rotation.x = Math.PI / 2; g2.position.z = -l1 * 0.4; f2.add(g2);
+        const kappe = new THREE.Mesh(new THREE.CylinderGeometry(0.0102, 0.0108, 0.014, 8), platte); kappe.rotation.x = Math.PI / 2; kappe.position.z = -l1 * 0.8 - 0.004; f2.add(kappe);
+        const spitze = new THREE.Mesh(new THREE.SphereGeometry(0.0075, 8, 6), this.ader); spitze.position.z = -l1 * 0.8 - 0.013; f2.add(spitze);
+        f.userData.spitze = spitze; f.userData.glied = f2;
         h.add(f); finger.push(f);
       }
-      const daumen = new THREE.Group(); daumen.position.set(-s * 0.05, -0.008, -0.01); daumen.rotation.y = s * 0.9;
-      const dm = new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 0.04, 3, 6), haut); dm.rotation.x = Math.PI / 2; dm.position.z = -0.025; daumen.add(dm); h.add(daumen);
+      const daumen = new THREE.Group(); daumen.position.set(-s * 0.05, -0.006, -0.008); daumen.rotation.y = s * 0.9;
+      const dm = new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 0.038, 3, 8), haut); dm.rotation.x = Math.PI / 2; dm.position.z = -0.024; daumen.add(dm);
+      const ds = new THREE.Mesh(new THREE.SphereGeometry(0.007, 8, 6), this.ader); ds.position.z = -0.05; daumen.add(ds); daumen.userData.spitze = ds;
+      h.add(daumen); h.userData.daumen = daumen;
       h.userData.finger = finger;
       h.traverse((o) => { o.frustumCulled = false; o.castShadow = false; });
       g.add(h); return h;
     };
     this.handR = hand(1); this.handL = hand(-1);
-    // Kugel in der rechten Hand
-    this.kugel = new THREE.Mesh(new THREE.SphereGeometry(0.024, 12, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.5, 2.2, 4), toneMapped: false }));
-    this.kugel.position.set(0, -0.045, -0.03); this.handR.add(this.kugel);
+    // Glanz vor der rechten Handfläche (wächst beim Feuern)
     this.kugelGlanz = new THREE.Sprite(new THREE.SpriteMaterial({ map: glanzTextur('rgba(170,130,255,0.7)'), blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true }));
-    this.kugelGlanz.scale.setScalar(0.16); this.kugelGlanz.renderOrder = 9; this.kugel.add(this.kugelGlanz);
-    // knisternde Bögen zwischen den Fingern
-    const N = 48;
-    this.boegenPos = new Float32Array(N * 2 * 3);
-    const bg = new THREE.BufferGeometry(); this.boegenAttr = new THREE.BufferAttribute(this.boegenPos, 3).setUsage(THREE.DynamicDrawUsage);
-    bg.setAttribute('position', this.boegenAttr);
-    this.boegen = new THREE.LineSegments(bg, new THREE.LineBasicMaterial({ color: new THREE.Color(1.6, 1.3, 3.5), toneMapped: false, transparent: true, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false }));
-    this.boegen.frustumCulled = false; this.boegen.renderOrder = 9; this.nBoegen = N;
-    this.halter.add(this.boegen);    // in Kamera-Koordinaten (Halter), nicht im Gelenk
+    this.kugelGlanz.scale.setScalar(0.12); this.kugelGlanz.renderOrder = 9; this.kugelGlanz.position.set(0, -0.05, -0.04); this.handR.add(this.kugelGlanz);
+    this.glanzL = new THREE.Sprite(this.kugelGlanz.material.clone()); this.glanzL.scale.setScalar(0.08); this.glanzL.renderOrder = 9; this.glanzL.position.set(0, -0.05, -0.02); this.handL.add(this.glanzL);
+    // knisternde Bögen an den Händen: echte Blitzbänder, in Kamera-Koordinaten (Halter)
+    this.handBlitz = new Blitzbild(260, [0.6, 0.45, 1.0]);
+    this.handBlitz.netz.material.depthTest = false; this.handBlitz.netz.renderOrder = 9;
+    this.boegen = this.handBlitz.netz; this.halter.add(this.boegen);
+    this.handBoegen = [];
     this.handLicht = new THREE.PointLight(0x9a7cff, 0, 1.4, 1.3); g.add(this.handLicht);
-    this.halter.add(g);
-    this.boegenUhr = 0; this.feuerAn = 0; this.donnerT = 9; this.sprungT = 9;
+    g.scale.setScalar(0.8); this.halter.add(g);
+    this.boegenUhr = 0; this.feuerAn = 0; this.donnerT = 9; this.sprungT = 9; this.schwebAn = 0;
   }
 
   // ---------- Effekte in der Welt
   _welt() {
     // Blitze: viele kurze Stücke, ein heller Kern darüber
-    this.blitzNetz = bolzenNetz(160, [0.62, 0.45, 1.0], 0.5);
-    this.blitzKern = bolzenNetz(160, [1.0, 1.0, 1.0], 0.16);
-    this.scene.add(this.blitzNetz.netz, this.blitzKern.netz);
-    this.blitze = [];          // { pkte: [Vector3...], rest, dauer, stark }
-    this.strahl = null;        // laufender Kettenblitz: [Vector3 ...] (Hand, Ziel 1, Ziel 2, ...)
-    this.strahlUhr = 0; this.strahlZacken = [];
+    this.weltBlitz = new Blitzbild(2400, [0.55, 0.4, 1.0]);
+    this.scene.add(this.weltBlitz.netz);
+    this.blitze = [];          // { aeste (blitzPfad), rest, dauer, hell, schlaege: [Zeitpunkte der Nachschläge] }
+    this.strahl = null;        // laufender Kettenblitz: [[von, nach], ...] – Hand→Ziel→Ziel oder Hand→Stab→Nachbarn
+    this.strahlUhr = 0; this.strahlAeste = []; this.strahlAlt = [];
+    this._stabBau(); this._wolkeBau();
     this.blitzLicht = new THREE.PointLight(0xa27cff, 0, 18, 1.6); this.scene.add(this.blitzLicht);
     this.wuchtLicht = new THREE.PointLight(0xff7a2a, 0, 26, 1.6); this.scene.add(this.wuchtLicht);
     // Ringe
@@ -198,10 +221,10 @@ export class Heldenbild {
   // ---------- Auslöser
   ausholen(nr) { this.schlag = { t: 0, nr }; }
   schildTreffer() { this.schildBlitz = 1; }
-  ring(x, z, radius, farbe, dauer = 0.6, breit = 0.08) {
+  ring(x, z, radius, farbe, dauer = 0.6, breit = 0.08, y = 0) {
     const r = this.ringe.find((q) => q.t >= q.dauer) || this.ringe[0];
     r.t = 0; r.dauer = dauer; r.r = radius; r.m.visible = true;
-    r.m.position.set(x, 0.12, z); r.m.material.uniforms.uFarbe.value.setRGB(farbe[0], farbe[1], farbe[2]); r.m.material.uniforms.uBreit.value = breit;
+    r.m.position.set(x, y + 0.12, z); r.m.material.uniforms.uFarbe.value.setRGB(farbe[0], farbe[1], farbe[2]); r.m.material.uniforms.uBreit.value = breit;
   }
   // Granit schlägt auf den Boden
   erdstoss(x, z, radius, hoch) {
@@ -214,43 +237,96 @@ export class Heldenbild {
     S.fleck(_a.set(x, 0.02, z), _b.set(0, 1, 0), 6 + radius * 0.3);
     this.wuchtLicht.position.set(x, 2.5, z); this.wuchtLicht.intensity = 90;
   }
-  // Volta: Donnerschlag – Blitze aus dem Himmel auf die getroffenen Roboter und an den Aufschlag
-  donner(x, z, radius, ziele) {
+  // Volta: Teleport-Einschlag – Donnerschlag am Stab, Blitze aus dem Himmel auf die getroffenen Roboter
+  donner(x, z, radius, ziele, y = 0) {
     this.donnerT = 0;
-    this.ring(x, z, radius, [0.7, 0.5, 1.4], 0.55, 0.12);
-    this.ring(x, z, radius * 0.5, [1.2, 1.1, 1.6], 0.35, 0.2);
-    this._schlag(x, z, 1.6);
-    for (const p of ziele) this._schlag(p.x, p.z, 1.1, p.y);
-    this.schuss.fleck(_a.set(x, 0.02, z), _b.set(0, 1, 0), 5);
-    this.blitzLicht.position.set(x, 4, z); this.blitzLicht.intensity = 120;
+    this.ring(x, z, radius, [0.7, 0.5, 1.4], 0.55, 0.12, y);
+    this.ring(x, z, radius * 0.5, [1.2, 1.1, 1.6], 0.35, 0.2, y);
+    this._einschlag(V(x + (Math.random() - 0.5) * 8, y + 40, z + (Math.random() - 0.5) * 8), V(x, y + 0.1, z), 1.6);
+    for (const p of ziele) this._einschlag(V(p.x + (Math.random() - 0.5) * 10, p.y + 36, p.z + (Math.random() - 0.5) * 10), V(p.x, p.y, p.z), 1.1);
+    this.schuss.fleck(_a.set(x, y + 0.02, z), _b.set(0, 1, 0), 5);
+    this.blitzLicht.position.set(x, y + 4, z); this.blitzLicht.intensity = 140;
   }
-  _schlag(x, z, stark, y = 0) {
-    const pkte = [V(x + (Math.random() - 0.5) * 6, y + 34, z + (Math.random() - 0.5) * 6), V(x, y + 0.2, z)];
-    this.blitze.push({ pkte: this._zacken(pkte, 14, 0.12), rest: 0.32, dauer: 0.32, stark });
-    this.schuss.funkenWurf(_a.set(x, y + 0.3, z), OBEN, 12, [0.75, 0.6, 1.0], 8);
+  // ein Blitz von a nach b, der wie ein echter mehrmals nachschlägt (gleicher Kanal, flackernd)
+  _einschlag(a, b, hell, aeste = 0.45) {
+    const L = a.distanceTo(b);
+    const pfad = blitzPfad(a, b, { zack: 0.13, tiefe: L > 20 ? 7 : 6, aeste, breit: 0.08 + 0.05 * hell });
+    const n = 1 + (Math.random() * 3 | 0), schlaege = [0];
+    for (let k = 1; k <= n; k++) schlaege.push(schlaege[k - 1] + 0.05 + Math.random() * 0.07);
+    const dauer = schlaege[n] + 0.12;
+    this.blitze.push({ aeste: pfad, rest: dauer, dauer, hell, schlaege });
+    this.schuss.funkenWurf(_a.set(b.x, b.y + 0.3, b.z), OBEN, 14, [0.75, 0.6, 1.0], 9);
+    if (this.rauch && b.y < 1) this.rauch.staub(b.x, b.z, 1.6, 2);
   }
+  // Gewitterwolke: ein Blitz von oben; trifft er den Stab, springt er von dort weiter auf die Nachbarn
+  himmelsblitz(oben, ziel, weiter = []) {
+    const a = V(oben.x + (Math.random() - 0.5) * 7, oben.y - 1, oben.z + (Math.random() - 0.5) * 7), b = V(ziel.x, ziel.y, ziel.z);
+    this._einschlag(a, b, 1.5, 0.55);
+    for (const p of weiter) this._einschlag(b, V(p.x, p.y, p.z), 0.9, 0.2);
+    this.ring(b.x, b.z, 3.5, [0.7, 0.5, 1.4], 0.35, 0.14, Math.max(0, b.y - 0.8));
+    this.blitzLicht.position.set(b.x, b.y + 3, b.z); this.blitzLicht.intensity = 150;
+    this.wolkeBlitz = 1;
+    if (this.stabBild.visible && Math.hypot(b.x - this.stabBild.position.x, b.z - this.stabBild.position.z) < 1.5) this.stabGlut = 1;
+  }
+  // Blitzsprung und Teleport: ein heller, fast gerader Kanal von wo sie war, wo sie ist
   sprung(von, nach) {
     this.sprungT = 0;
-    const pk = this._zacken([von.clone(), nach.clone()], 8, 0.08);
-    this.blitze.push({ pkte: pk, rest: 0.22, dauer: 0.22, stark: 0.8 });
+    this.blitze.push({ aeste: blitzPfad(von, nach, { zack: 0.06, tiefe: 5, aeste: 0.5, breit: 0.12 }), rest: 0.28, dauer: 0.28, hell: 1.3, schlaege: [0, 0.09] });
     this.schuss.funkenWurf(von, OBEN, 10, [0.7, 0.55, 1.0], 5);
+    this.blitzLicht.position.copy(nach); this.blitzLicht.intensity = Math.max(this.blitzLicht.intensity, 60);
   }
-  // Kettenblitz dieser Runde: pkte = [Hand, Ziel 1, ...]; null = aus
-  kettenblitz(pkte) { this.strahl = pkte; }
+  // Kettenblitz dieser Runde: [[von, nach], ...]; null = aus
+  kettenblitz(paare) { this.strahl = paare; }
 
-  // Zackenlinie zwischen Punkten (neu gewürfelt)
-  _zacken(pkte, teile, zack) {
-    const aus = [pkte[0].clone()];
-    for (let i = 1; i < pkte.length; i++) {
-      const a = pkte[i - 1], b = pkte[i], l = a.distanceTo(b);
-      for (let k = 1; k <= teile; k++) {
-        const t = k / teile, p = a.clone().lerp(b, t);
-        if (k < teile) { const z = zack * l * Math.sin(t * Math.PI); p.x += (Math.random() - 0.5) * z; p.y += (Math.random() - 0.5) * z; p.z += (Math.random() - 0.5) * z; }
-        aus.push(p);
-      }
-    }
-    return aus;
+  // ---------- Blitzableiter: ein Stab aus Kupfer mit leuchtender Spitze, steckt in Wand, Dach oder Straße
+  _stabBau() {
+    const g = this.stabBild = new THREE.Group();
+    const metall = new THREE.MeshStandardMaterial({ color: 0xb07a50, metalness: 1, roughness: 0.28 });
+    const dunkel = new THREE.MeshStandardMaterial({ color: 0x2a2140, metalness: 0.8, roughness: 0.3 });
+    const stange = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.04, 1.5, 10), metall); stange.position.y = 0.75; g.add(stange);
+    for (let k = 0; k < 3; k++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.07 - k * 0.012, 0.012, 6, 16), dunkel); r.rotation.x = Math.PI / 2; r.position.y = 0.55 + k * 0.28; g.add(r); }
+    const fuss = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.2, 10), dunkel); fuss.rotation.x = Math.PI; fuss.position.y = 0.02; g.add(fuss);
+    this.stabSpitze = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.3, 3.2), toneMapped: false }));
+    this.stabSpitze.position.y = 1.55; g.add(this.stabSpitze);
+    this.stabGlanz = new THREE.Sprite(new THREE.SpriteMaterial({ map: glanzTextur('rgba(160,120,255,0.8)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+    this.stabGlanz.scale.setScalar(1.4); this.stabSpitze.add(this.stabGlanz);
+    this.stabLicht = new THREE.PointLight(0x9a7cff, 0, 9, 1.6); this.stabLicht.position.y = 1.6; g.add(this.stabLicht);
+    g.visible = false; this.scene.add(g);
+    this.stabWurf = null; this.stabGlut = 0; this.stabUhr = 0;
   }
+  // s: { x, y, z, n } oder null; von: wo der Wurf beginnt (Welt)
+  stab(s, von) {
+    const g = this.stabBild;
+    if (!s) { if (g.visible && this.rauch) this.rauch.puff(g.position.x, g.position.y + 0.5, g.position.z, 0.6, 1, 'staub'); g.visible = false; this.stabWurf = null; return; }
+    g.visible = true; g.position.set(s.x, s.y, s.z);
+    g.quaternion.setFromUnitVectors(_a.set(0, 1, 0), _b.set(s.n.x, s.n.y, s.n.z).normalize());
+    this.stabWurf = von ? { von: von.clone(), nach: V(s.x, s.y, s.z), t: 0 } : null;
+    this.stabGlut = 1;
+  }
+  stabSpitzeOrt(ziel) { this.stabBild.updateMatrixWorld(true); return this.stabSpitze.getWorldPosition(ziel); }
+
+  // ---------- Gewitterwolke: dunkle Ballen über ihr, in denen es wetterleuchtet
+  _wolkeBau() {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const x = c.getContext('2d');
+    for (let i = 0; i < 22; i++) {
+      const px = 30 + Math.random() * 68, py = 34 + Math.random() * 60, r = 18 + Math.random() * 24, gr = x.createRadialGradient(px, py, 0, px, py, r);
+      gr.addColorStop(0, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+    }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const g = this.wolkeBild = new THREE.Group(); this.wolkeBallen = [];
+    for (let i = 0; i < 16; i++) {
+      const m = new THREE.SpriteMaterial({ map: t, color: 0x2c2838, transparent: true, depthWrite: false, opacity: 0 });
+      const sp = new THREE.Sprite(m), w = i / 16 * 6.283, r = 2 + Math.random() * 6;
+      sp.position.set(Math.cos(w) * r, (Math.random() - 0.5) * 1.6, Math.sin(w) * r); sp.scale.setScalar(7 + Math.random() * 6);
+      sp.userData.w = Math.random() * 6.28; g.add(sp); this.wolkeBallen.push(sp);
+    }
+    this.wolkeLicht = new THREE.PointLight(0xa080ff, 0, 40, 1.4); g.add(this.wolkeLicht);
+    g.visible = false; this.scene.add(g);
+    this.wolkeAn = 0; this.wolkeZiel = null; this.wolkeBlitz = 0;
+  }
+  // p: { x, y, z } (Mitte der Wolke) oder null
+  wolke(p) { this.wolkeZiel = p; }
 
   // zustand: { block, ansturm, feuert, schwebt, energie (0..1), geblockt }
   schritt(dt, kamera, spieler, zustand) {
@@ -313,99 +389,155 @@ export class Heldenbild {
   _voltaSchritt(dt, spieler, Z, kamera) {
     const gang = Math.min(1, spieler.tempo / 5), ph = spieler.schritt_;
     this.feuerAn += ((Z.feuert ? 1 : 0) - this.feuerAn) * Math.min(1, 18 * dt);
+    this.schwebAn += ((Z.schwebt ? 1 : spieler.k && !spieler.k.boden ? 0.5 : 0) - this.schwebAn) * Math.min(1, 6 * dt);
     this.donnerT += dt; this.sprungT += dt;
-    const f = this.feuerAn, sw = Z.schwebt ? 1 : 0;
-    const wipp = Math.sin(ph) * 0.012 * gang, hub = Math.abs(Math.cos(ph)) * 0.01 * gang;
-    const R = { x: 0.19 + wipp, y: -0.12 + hub, z: -0.42, rx: 0.25, ry: -0.25, rz: 0.2 };
-    const L = { x: -0.19 + wipp, y: -0.14 + hub, z: -0.4, rx: 0.3, ry: 0.3, rz: -0.25 };
+    const f = this.feuerAn, sw = this.schwebAn;
+    const wipp = Math.sin(ph) * 0.012 * gang * (1 - sw), hub = Math.abs(Math.cos(ph)) * 0.01 * gang * (1 - sw);
+    const R = { x: 0.24 + wipp, y: -0.165 + hub, z: -0.5, rx: 0.42, ry: -0.25, rz: 0.3 };
+    const L = { x: -0.24 + wipp, y: -0.175 + hub, z: -0.48, rx: 0.46, ry: 0.28, rz: -0.35 };
     const schweb = Math.sin(this.zeit * 2.2) * 0.008;
     R.y += schweb; L.y -= schweb;
-    // Feuern: rechte Hand weit vor, Handfläche nach vorn, Finger gespreizt
-    R.x += (0.13 - R.x) * f; R.y += (-0.11 - R.y) * f; R.z += (-0.56 - R.z) * f; R.rx += (-1.35 - R.rx) * f; R.rz += (0 - R.rz) * f;
-    R.x += (Math.random() - 0.5) * 0.006 * f; R.y += (Math.random() - 0.5) * 0.006 * f;
-    // Schweben: Arme leicht nach unten außen gespreizt
-    for (const [F, s] of [[R, 1], [L, -1]]) { F.x += s * 0.05 * sw * (F === R ? 1 - f : 1); F.y -= 0.05 * sw; F.rz += s * 0.35 * sw; }
-    // Donnerschlag: beide Hände nach unten geschleudert
-    if (this.donnerT < 0.5) { const d = glatt(0, 0.07, this.donnerT) * (1 - glatt(0.2, 0.5, this.donnerT)); for (const F of [R, L]) { F.y -= d * 0.2; F.rx -= d * 0.8; F.z -= d * 0.1; } }
-    if (Z.sturz) { for (const F of [R, L]) { F.y += 0.1; F.rx += 0.6; } }
+    // Feuern: rechte Hand weit vor, Handfläche nach vorn, Finger gespreizt; links stützt nach
+    R.x += (0.16 - R.x) * f; R.y += (-0.16 - R.y) * f; R.z += (-0.66 - R.z) * f; R.rx += (1.15 - R.rx) * f; R.ry += (-0.1 - R.ry) * f; R.rz += (0 - R.rz) * f;
+    L.x += (-0.2 - L.x) * f * 0.5; L.z += (-0.56 - L.z) * f * 0.5; L.rx += (0.3 - L.rx) * f * 0.5;
+    R.x += (Math.random() - 0.5) * 0.007 * f; R.y += (Math.random() - 0.5) * 0.007 * f;
+    // Fliegen: Arme nach unten außen, Handflächen zum Boden – sie drückt sich mit Strom nach oben
+    for (const [F, s] of [[R, 1], [L, -1]]) { F.x += s * 0.06 * sw * (F === R ? 1 - f : 1); F.y -= 0.06 * sw; F.rz += s * 0.45 * sw; F.rx += 0.15 * sw * (F === R ? 1 - f : 1); }
+    // Blitzsprung: beide Hände nach hinten gerissen, dann zurück
+    if (this.sprungT < 0.35) { const d = glatt(0, 0.04, this.sprungT) * (1 - glatt(0.15, 0.35, this.sprungT)); for (const [F, s] of [[R, 1], [L, -1]]) { F.z += d * 0.16; F.y -= d * 0.06; F.x += s * d * 0.05; F.rx -= d * 0.5; } }
+    // Donnerschlag (Teleport): beide Hände nach unten geschleudert
+    if (this.donnerT < 0.5) { const d = glatt(0, 0.07, this.donnerT) * (1 - glatt(0.2, 0.5, this.donnerT)); for (const F of [R, L]) { F.y -= d * 0.2; F.rx += d * 0.8; F.z -= d * 0.1; } }
     const setze = (o, F) => { o.position.set(F.x, F.y, F.z); o.rotation.set(F.rx, F.ry, F.rz); };
     setze(this.handR, R); setze(this.handL, L);
-    this.handR.userData.finger.forEach((fi, i) => { fi.rotation.x = 0.7 * (1 - f) + 0.1; fi.rotation.y = (i - 1.5) * 0.14 * f; });
-    this.handL.userData.finger.forEach((fi) => { fi.rotation.x = 0.8; });
-    // Adern pulsieren mit der Energie
+    // Finger: locker gekrümmt; beim Feuern gespreizt und gestreckt, beim Fliegen halb offen
+    const krumm = (h, a, spreiz) => h.userData.finger.forEach((fi, i) => { fi.rotation.x = -a; fi.rotation.y = -(i - 1.5) * spreiz; fi.userData.glied.rotation.x = -a * 0.9; });
+    krumm(this.handR, 0.55 * (1 - f) * (1 - 0.5 * sw) + 0.05 + Math.sin(this.zeit * 1.7) * 0.03, 0.05 + 0.16 * f + 0.08 * sw);
+    krumm(this.handL, 0.6 * (1 - 0.5 * sw) + Math.sin(this.zeit * 1.3 + 1) * 0.03, 0.05 + 0.08 * sw);
+    // Adern, Kern und Spulen leuchten mit der Energie; die Spulen pulsieren zur Hand hin
     const e = Z.energie === undefined ? 1 : Z.energie;
-    const puls = 0.6 + 0.4 * e + 0.35 * Math.sin(this.zeit * 9) * f + (this.donnerT < 0.4 ? 1.5 : 0);
+    const stoss = (this.donnerT < 0.4 ? 1.5 : 0) + (this.sprungT < 0.3 ? 1.2 : 0);
+    const puls = 0.55 + 0.45 * e + 0.35 * Math.sin(this.zeit * 9) * f + stoss;
     this.ader.color.setRGB(0.7 * puls, 0.5 * puls, 1.7 * puls);
-    this.kugel.scale.setScalar(0.8 + 0.5 * f + 0.1 * Math.sin(this.zeit * 14));
-    this.kugelGlanz.material.opacity = 0.55 + 0.45 * f;
-    this.handLicht.position.copy(this.handR.position); this.handLicht.intensity = 0.4 + 1.6 * f * (0.7 + Math.random() * 0.6);
-    // Bögen neu würfeln
-    this.boegenUhr -= dt;
-    if (this.boegenUhr <= 0) {
-      this.boegenUhr = 0.035;
-      this._boegen(e, f);
+    const tempo = 3 + 9 * f + 4 * sw;
+    for (const sp of this.spulen) {
+      const w = Math.max(0, Math.sin(this.zeit * tempo - sp.k * 1.6 + (sp.s > 0 ? 0 : 1.3)));
+      const h = (0.25 + 0.75 * e) * (0.35 + 1.6 * w * w * (0.4 + f + sw * 0.6)) + stoss * 0.6;
+      sp.m.color.setRGB(0.6 * h, 0.45 * h, 1.6 * h);
     }
+    for (const h of [this.handR, this.handL]) h.userData.kern.rotation.y += dt * (1.5 + 8 * f);
+    this.kugelGlanz.material.opacity = 0.2 + 0.8 * f;
+    this.kugelGlanz.scale.setScalar(0.08 + 0.1 * f * (0.8 + Math.random() * 0.4));
+    this.glanzL.material.opacity = 0.15 + 0.6 * sw;
+    this.handLicht.position.copy(this.handR.position); this.handLicht.intensity = 0.3 + 1.8 * f * (0.7 + Math.random() * 0.6) + sw * 0.6;
+    // Bögen neu würfeln – schnell, wie echtes Knistern
+    this.boegenUhr -= dt;
+    if (this.boegenUhr <= 0) { this.boegenUhr = 0.03 + Math.random() * 0.03; this._boegen(e, f, sw); }
+    const B = this.handBlitz; B.leeren();
+    for (const b of this.handBoegen) B.pfad(b.aeste, b.hell * (0.35 + Math.random() * 0.45));
+    B.fertig();
   }
 
-  _boegen(e, f) {
-    const P = this.boegenPos; let n = 0;
+  // kleine Blitze an den Händen (Halter-Koordinaten)
+  _boegen(e, f, sw) {
     this.volta.updateMatrixWorld(true);
-    const inv = this.halter.matrixWorld.clone().invert();
-    const spitze = (h, i) => h.userData.finger[i].userData.spitze.getWorldPosition(_s).applyMatrix4(inv).clone();
-    const bogen = (a, b, teile) => {
-      let p = a.clone();
-      for (let k = 1; k <= teile && n < this.nBoegen; k++) {
-        const q = a.clone().lerp(b, k / teile);
-        if (k < teile) { const z = a.distanceTo(b) * 0.25; q.x += (Math.random() - 0.5) * z; q.y += (Math.random() - 0.5) * z; q.z += (Math.random() - 0.5) * z; }
-        P.set([p.x, p.y, p.z, q.x, q.y, q.z], n * 6); n++; p = q;
-      }
-    };
-    const mitte = this.kugel.getWorldPosition(_u).applyMatrix4(inv).clone();
-    const wie = Math.random() < 0.35 + 0.6 * e;
-    for (let i = 0; i < 4; i++) if (wie && Math.random() < 0.4 + 0.6 * f) bogen(spitze(this.handR, i), mitte, 3);
-    if (Math.random() < 0.5 * e) { const i = Math.random() * 3 | 0; bogen(spitze(this.handL, i), spitze(this.handL, i + 1), 3); }
-    if (f > 0.5 && Math.random() < 0.6) { const i = Math.random() * 4 | 0; bogen(mitte, mitte.clone().add(_a.set((Math.random() - 0.5) * 0.25, (Math.random() - 0.3) * 0.2, -0.1 - Math.random() * 0.2)), 4); }
-    for (let k = n; k < this.nBoegen; k++) P.fill(0, k * 6, k * 6 + 6);
-    this.boegenAttr.needsUpdate = true;
+    const inv = _m.copy(this.halter.matrixWorld).invert();
+    const ort = (o) => o.getWorldPosition(V(0, 0, 0)).applyMatrix4(inv);
+    const spitze = (h, i) => ort(h.userData.finger[i].userData.spitze);
+    const aus = this.handBoegen = [];
+    const bogen = (a, b, hell, breit = 0.0016, aeste = 0.25) => aus.push({ aeste: blitzPfad(a, b, { zack: 0.3, tiefe: 3, aeste, breit }), hell });
+    const palmeR = ort(this.handR.userData.palme), palmeL = ort(this.handL.userData.palme);
+    const fern = (p, weit, unten) => p.clone().add(_a.set((Math.random() - 0.5) * weit, -Math.random() * unten - 0.01, (Math.random() - 0.5) * weit));
+    const ruhig = 0.25 + 0.55 * e;
+    // rechte Hand: Fingerspitzen → Handfläche; beim Feuern dichter und heller
+    for (let i = 0; i < 4; i++) if (Math.random() < ruhig * 0.45 + 0.6 * f) bogen(spitze(this.handR, i), palmeR, 0.8 + f);
+    if (Math.random() < ruhig * 0.4 + 0.4 * f) bogen(ort(this.handR.userData.daumen.userData.spitze), palmeR, 0.8 + f);
+    // zwischen benachbarten Fingern springen Funken über
+    for (const h of [this.handR, this.handL]) if (Math.random() < ruhig * 0.5) { const i = Math.random() * 3 | 0; bogen(spitze(h, i), spitze(h, i + 1), 0.7); }
+    // die Spulen am Unterarm entladen sich ab und zu in den Handrücken
+    if (Math.random() < 0.15 + 0.35 * f + 0.3 * sw) { const h = Math.random() < 0.6 ? this.handR : this.handL; bogen(h.localToWorld(V(0, 0.07, 0.25)).applyMatrix4(inv), ort(h.userData.kern), 0.9); }
+    // beim Feuern: zuckende Fransen aus der Handfläche nach vorn
+    if (f > 0.4) for (let k = 0; k < 2; k++) if (Math.random() < 0.7) bogen(palmeR, palmeR.clone().add(_a.set((Math.random() - 0.5) * 0.18, (Math.random() - 0.6) * 0.12, -0.06 - Math.random() * 0.2)), 1.3, 0.004, 0.4);
+    // beim Fliegen: Entladungen aus beiden Handflächen nach unten
+    if (sw > 0.3) for (const p of [palmeR, palmeL]) if (Math.random() < 0.7 * sw) bogen(p, fern(p, 0.18, 0.3), 1.1, 0.0035, 0.4);
   }
 
   _weltSchritt(dt, kamera) {
-    const N = this.blitzNetz, K = this.blitzKern;
-    let ns = 0;
-    const strich = (pk, stark) => {
-      for (let i = 1; i < pk.length && ns < N.n; i++) {
-        const a = pk[i - 1], b = pk[i];
-        N.setze(ns, a.x, a.y, a.z, b.x, b.y, b.z, stark); K.setze(ns, a.x, a.y, a.z, b.x, b.y, b.z, stark * 0.9); ns++;
-      }
-    };
-    // Kettenblitz: alle paar Hundertstel neu gezackt
+    const W = this.weltBlitz; W.leeren();
+    // Kettenblitz: alle paar Hundertstel ein neuer Kanal mit Ästen; der alte glimmt kurz nach (wie im Auge)
     this.strahlUhr -= dt;
-    if (this.strahl && this.strahl.length > 1) {
-      if (this.strahlUhr <= 0 || this.strahlZacken.length === 0) {
-        this.strahlUhr = 0.045;
-        this.strahlZacken = [];
-        for (let i = 1; i < this.strahl.length; i++) {
-          const a = this.strahl[i - 1], b = this.strahl[i], teile = Math.max(4, Math.min(16, Math.round(a.distanceTo(b) / 1.6)));
-          this.strahlZacken.push(this._zacken([a, b], teile, i === 1 ? 0.07 : 0.12));
-          if (Math.random() < 0.5) {
-            const z = this.strahlZacken[this.strahlZacken.length - 1], s = z[Math.random() * (z.length - 2) + 1 | 0];
-            this.strahlZacken.push(this._zacken([s, s.clone().add(_a.set((Math.random() - 0.5) * 3, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 3))], 4, 0.25));
-          }
-        }
+    if (this.strahl && this.strahl.length) {
+      if (this.strahlUhr <= 0 || !this.strahlAeste.length) {
+        this.strahlUhr = 0.04 + Math.random() * 0.03;
+        this.strahlAlt = this.strahlAeste;
+        this.strahlAeste = this.strahl.map(([a, b], i) => {
+          const L = a.distanceTo(b);
+          return blitzPfad(a, b, { zack: i === 0 ? 0.09 : 0.13, tiefe: L > 14 ? 6 : L > 5 ? 5 : 4, aeste: i === 0 ? 0.3 : 0.4, breit: i === 0 ? 0.07 : 0.055 });
+        });
       }
-      this.strahlZacken.forEach((z, i) => strich(z, i === 0 ? 1.1 : 0.75));
-      const ende = this.strahl[1];
-      this.blitzLicht.position.copy(ende); this.blitzLicht.intensity = Math.max(this.blitzLicht.intensity, 24 + Math.random() * 30);
-      if (Math.random() < 0.5) this.schuss.funkenWurf(this.strahl[this.strahl.length - 1], OBEN, 2, [0.75, 0.6, 1.0], 5);
-    } else this.strahlZacken = [];
+      const fl = 0.85 + Math.random() * 0.4;
+      this.strahlAeste.forEach((p, i) => W.pfad(p, (i === 0 ? 1.15 : 0.95) * fl));
+      this.strahlAlt.forEach((p) => W.pfad(p, 0.22));
+      const ende = this.strahl[this.strahl.length - 1][1];
+      this.blitzLicht.position.copy(this.strahl[0][1]); this.blitzLicht.intensity = Math.max(this.blitzLicht.intensity, 26 + Math.random() * 34);
+      if (Math.random() < 0.5) this.schuss.funkenWurf(ende, OBEN, 2, [0.75, 0.6, 1.0], 5);
+    } else { this.strahlAeste = []; this.strahlAlt = []; }
+    // Einschläge: heller erster Schlag, dann Nachschläge im gleichen Kanal, dazwischen fast dunkel
     for (let i = this.blitze.length - 1; i >= 0; i--) {
       const b = this.blitze[i]; b.rest -= dt;
       if (b.rest <= 0) { this.blitze.splice(i, 1); continue; }
-      const f = b.rest / b.dauer, flacker = Math.random() < 0.8 ? 1 : 0.3;
-      strich(b.pkte, b.stark * (0.4 + 1.6 * f) * flacker);
+      const t = b.dauer - b.rest;
+      let h = 0.12;
+      for (const s0 of b.schlaege) { const d = t - s0; if (d >= 0 && d < 0.06) h = Math.max(h, 1.6 * (1 - d / 0.06) + 0.25); }
+      W.pfad(b.aeste, b.hell * h * (0.85 + Math.random() * 0.3));
+      if (h > 1) this.blitzLicht.intensity = Math.max(this.blitzLicht.intensity, 40 * b.hell * h);
     }
-    for (let k = ns; k < N.n; k++) { N.aus(k); K.aus(k); }
-    N.fertig(); K.fertig();
+    // Blitzableiter: fliegt hin, glüht, knistert zur Umgebung
+    const g = this.stabBild;
+    if (g.visible) {
+      this.stabUhr -= dt; this.stabGlut = Math.max(0, this.stabGlut - dt * 1.5);
+      if (this.stabWurf) {
+        const w = this.stabWurf; w.t += dt / 0.14;
+        if (w.t >= 1) { this.stabWurf = null; g.position.copy(w.nach); this.schuss.funkenWurf(w.nach, OBEN, 10, [0.75, 0.6, 1.0], 6); if (this.rauch) this.rauch.puff(w.nach.x, w.nach.y + 0.2, w.nach.z, 0.4, 1, 'staub'); }
+        else { g.position.lerpVectors(w.von, w.nach, w.t); W.linie([w.von, g.position], 0.03, 0.5 * (1 - w.t)); }
+      }
+      const p = this.stabSpitzeOrt(_c);
+      const puls = 0.8 + 0.2 * Math.sin(this.zeit * 11) + this.stabGlut * 1.5;
+      this.stabSpitze.material.color.setRGB(1.6 * puls, 1.3 * puls, 3.2 * puls);
+      this.stabGlanz.scale.setScalar(1.2 + 0.4 * Math.random() + this.stabGlut * 2);
+      this.stabLicht.intensity = 4 + 3 * Math.random() + this.stabGlut * 30;
+      if (this.stabUhr <= 0) {
+        this.stabUhr = 0.05 + Math.random() * 0.12;
+        this.stabFunken = [];
+        const n = 1 + (Math.random() * (2 + this.stabGlut * 4) | 0);
+        for (let k = 0; k < n; k++) this.stabFunken.push(blitzPfad(p, V(p.x + (Math.random() - 0.5) * 1.6, p.y + (Math.random() - 0.4) * 1.2, p.z + (Math.random() - 0.5) * 1.6), { zack: 0.3, tiefe: 3, aeste: 0.3, breit: 0.02 }));
+      }
+      for (const f of this.stabFunken || []) W.pfad(f, 0.6 + Math.random() * 0.5);
+    }
+    // Gewitterwolke: wächst auf, folgt ihr, wetterleuchtet; bei jedem Einschlag blitzt sie innen hell auf
+    const wz = this.wolkeZiel;
+    this.wolkeAn += ((wz ? 1 : 0) - this.wolkeAn) * Math.min(1, (wz ? 2.5 : 1.5) * dt);
+    const wb = this.wolkeBild;
+    wb.visible = this.wolkeAn > 0.01;
+    if (wb.visible) {
+      if (wz) { if (!this.wolkeDa) wb.position.set(wz.x, wz.y, wz.z); else wb.position.lerp(_a.set(wz.x, wz.y, wz.z), Math.min(1, 2.5 * dt)); }
+      this.wolkeDa = !!wz;
+      this.wolkeBlitz = Math.max(0, this.wolkeBlitz - dt * 4);
+      const leuchten = Math.random() < 0.04 ? 0.6 : 0;
+      const hell = Math.max(this.wolkeBlitz, leuchten);
+      for (const sp of this.wolkeBallen) {
+        sp.userData.w += dt * 0.4; sp.material.rotation = sp.userData.w * 0.2;
+        sp.material.opacity = Math.min(0.92, this.wolkeAn * 0.95);
+        const c = 0.17 + hell * (0.7 + Math.random() * 0.5);
+        sp.material.color.setRGB(c * 0.95, c * 0.9, c * 1.25);
+      }
+      wb.rotation.y += dt * 0.15;
+      this.wolkeLicht.intensity = hell * 120;
+      if (Math.random() < 0.06 * this.wolkeAn) {   // Wolke-zu-Wolke-Blitze, die nicht einschlagen
+        const a = V((Math.random() - 0.5) * 9, -0.5, (Math.random() - 0.5) * 9).add(wb.position), b = V((Math.random() - 0.5) * 9, -1, (Math.random() - 0.5) * 9).add(wb.position);
+        this.blitze.push({ aeste: blitzPfad(a, b, { zack: 0.2, tiefe: 5, aeste: 0.5, breit: 0.05 }), rest: 0.12, dauer: 0.12, hell: 0.6, schlaege: [0] });
+      }
+    } else this.wolkeDa = false;
+    W.fertig();
     this.blitzLicht.intensity *= Math.max(0, 1 - 9 * dt);
     this.wuchtLicht.intensity *= Math.max(0, 1 - 6 * dt);
     for (const r of this.ringe) {
