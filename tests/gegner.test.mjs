@@ -76,14 +76,13 @@ test('tödlicher Treffer: Ereignis und der Roboter ist weg', () => {
   assert.equal(s.gegner.length, 0);
 });
 
-test('Brecher kommt heran, schlägt dich aber nie direkt (Tabelle: reißt Deckung ein)', () => {
+test('Brecher kommt heran und schlägt zu, wenn du nah bist', () => {
   const s = new Schlacht(new Raum([]), zufall(6));
   const sp = held(avX(2), stZ(2));
   const g = s.setze('brecher', avX(2), stZ(2) + 40);
   let treffer = 0;
   lauf(s, sp, 25, (t, e) => { treffer += e.filter((x) => x.typ === 'spielerTreffer').length; });
-  assert.equal(treffer, 0);
-  assert.ok(Math.hypot(g.k.x - sp.x, g.k.z - sp.z) < 8, 'bleibt in der Nähe');
+  assert.ok(treffer > 0, 'schlägt zu');
 });
 
 test('Späher bleibt in der Luft und schießt', () => {

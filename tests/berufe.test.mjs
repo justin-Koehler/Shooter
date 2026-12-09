@@ -61,14 +61,13 @@ test('Breaker tears down your cover and never hits you directly', () => {
   assert.equal(treffer, 0, 'the player behind the cover is not hit');
 });
 
-test('Breaker with no cover to tear down waits near you without hitting', () => {
+test('Breaker with no cover to tear down walks up to you and swings the hammer', () => {
   const S = new Schlacht(new Raum([]), () => 0.5);
   const g = S.setze('brecher', 0, 0); g.zustand = 'jagt'; g.k.y = 0; g.sichtUhr = 0;
   S.deckung = [{ x: 50, z: 50, r: 1 }];   // too far from the player
   let treffer = 0;
   for (let i = 0; i < 200; i++) { S.schritt(0.05, held(0, 15), []); treffer += S.e.filter((e) => e.typ === 'spielerTreffer').length; }
-  assert.equal(treffer, 0);
-  assert.ok(Math.hypot(g.k.x, g.k.z - 15) < 6, 'it stays close');
+  assert.ok(treffer > 0, 'the hammer lands');
 });
 
 test('the hammer hurts you if you stand where it lands', () => {

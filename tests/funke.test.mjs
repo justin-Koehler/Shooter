@@ -14,37 +14,37 @@ test('Rifle: 14 damage, 8 shots a second, magazine 24', () => {
   assert.equal(FUNKE.gewehr.magazin, 24);
 });
 
-test('Overheat: +5 % per hit in a row, at most +50 %, cools after 1 s without a hit', () => {
+test('Overheat: a third of a level per hit, +5 % a level, at most +50 %, cools slowly after 2.5 s without a hit', () => {
   const b = new Brenner();
   assert.equal(b.faktor, 1);
-  b.treffer(); b.treffer(); b.treffer();
-  assert.ok(Math.abs(b.faktor - 1.15) < 1e-9);
-  for (let i = 0; i < 20; i++) b.treffer();
+  for (let i = 0; i < 9; i++) b.treffer();
+  assert.equal(b.stufe, 3); assert.ok(Math.abs(b.faktor - 1.15) < 1e-9);
+  for (let i = 0; i < 40; i++) b.treffer();
   assert.ok(Math.abs(b.faktor - 1.5) < 1e-9);
-  b.schritt(0.9); assert.ok(Math.abs(b.faktor - 1.5) < 1e-9, 'still hot before 1 s');
-  b.schritt(0.2); b.schritt(2);
+  b.schritt(2.4); assert.ok(Math.abs(b.faktor - 1.5) < 1e-9, 'still hot before 2.5 s');
+  b.schritt(0.2); b.schritt(2); assert.ok(b.stufe >= 7, 'cools slowly');
+  for (let i = 0; i < 10; i++) b.schritt(1);
   assert.equal(b.faktor, 1);
 });
 
 test('Heatproof: in his grenade flames the rifle does not cool down', () => {
   const b = new Brenner();
-  for (let i = 0; i < 6; i++) b.treffer();
+  for (let i = 0; i < 18; i++) b.treffer();
   for (let i = 0; i < 10; i++) b.schritt(0.5, true);
   assert.equal(b.stufe, 6);
 });
 
-test('Vent pressure (RMB): 20 + 8 per ember level, max 100, then cold, every 6 s', () => {
+test('Vent pressure (RMB): only from half heat, 80 at half up to 400 at full, then cold', () => {
   const b = new Brenner();
-  assert.equal(b.ablassen().schaden, 20);
-  assert.equal(b.ablassen(), null, 'cooldown');
-  b.schritt(6.01);
-  for (let i = 0; i < 4; i++) b.treffer();
-  assert.equal(b.ablassen().schaden, 52);
+  assert.equal(b.ablassen(), null, 'cold rifle: nothing');
+  for (let i = 0; i < 15; i++) b.treffer();
+  const p = b.ablassen(); assert.ok(p && Math.abs(p.schaden - (80 + 64 * (15 * 0.34 - 5))) < 1e-6, String(p && p.schaden));
   assert.equal(b.stufe, 0, 'rifle is cold');
-  b.schritt(6.01);
-  for (let i = 0; i < 30; i++) b.treffer();
-  assert.equal(b.ablassen().schaden, 100);
+  b.schritt(1.01);
+  for (let i = 0; i < 40; i++) b.treffer();
+  assert.equal(b.ablassen().schaden, 400);
 });
+
 
 test('Fire grenade (E): 4 m wide, 6 s, 25 a second, every 10 s', () => {
   const b = new Brenner();
@@ -60,11 +60,11 @@ test('Halligan (V): 40 damage', () => {
   assert.equal(b.halligan().schaden, 40);
 });
 
-test('Flamethrower: 8 s, 12 m, 90 a second, then the rifle comes back', () => {
+test('Flamethrower: 8 s, 12 m, 320 a second, then the rifle comes back', () => {
   const b = new Brenner();
   b.ulti();
   assert.ok(b.flammenwerfer);
-  assert.deepEqual([FUNKE.werfer.dauer, FUNKE.werfer.reichweite, FUNKE.werfer.dps], [8, 12, 90]);
+  assert.deepEqual([FUNKE.werfer.dauer, FUNKE.werfer.reichweite, FUNKE.werfer.dps], [8, 12, 320]);
   for (let i = 0; i < 8; i++) b.schritt(1.01);
   assert.ok(!b.flammenwerfer);
 });

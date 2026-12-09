@@ -273,7 +273,10 @@ export class Schlacht {
       const aussen = bau.knoten.aussen;
       if (!ich) {
         const al = Math.hypot(aussen.x - k.x, aussen.z - k.z);
-        if (al > 1.2) { const z = al < 22 ? aussen : naechstesZiel(k, aussen); return { x: z.x, z: z.z, direkt: true }; }
+        if (al > 3.5) { const z = al < 22 ? aussen : naechstesZiel(k, aussen); return { x: z.x, z: z.z, direkt: true }; }
+        // in front of the house: straight for the front door
+        const t = bau.knoten.tuer || aussen;
+        if (Math.hypot(t.x - k.x, t.z - k.z) > 0.6) return { x: t.x, z: t.z, direkt: true };
       }
       const von = ich ? { x: k.x, y: k.y, z: k.z } : aussen, nach = er ? { x: sp.x, y: spy, z: sp.z } : aussen;
       const weg = wegDurch(bau, von, nach);
@@ -459,7 +462,7 @@ export class Schlacht {
           g.seitUhr -= dt;
           if (g.seitUhr <= 0) { g.seitUhr = 1.5 + r() * 2.5; g.seit = -g.seit; }
           const paar = g.partner && g.partner.leben > 0 && g.partner.zustand !== 'tot' ? g.rolle : null;
-          const halte = paar === 'geht' ? a.halte * LAEUFERPAAR.geht : a.halte;
+          const halte = (paar === 'geht' ? a.halte * LAEUFERPAAR.geht : a.halte) * (g.drinnen ? 0.25 : 1);   // indoors: rooms are small, they close in
           if (g.drinnen && Math.abs((sp.y || 0) - k.y) > 1.5) { /* walking the stairs, set above */ }
           else if (paar === 'sichert' && weit < a.reichweite * 0.95) { /* secures the corner: holds where it saw you and keeps you down */ }
           else if (weit > halte * 1.15) { vx = nx * tempo; vz = nz * tempo; }
