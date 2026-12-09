@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import { baueGraubox } from './lichtgrau.js';
 import { LICHTHAFEN as L } from './lichthafen.js';
 import { G as GM } from './material.js';
+import { Strassenleben, gehwege } from './strassenbild.js';
+import { Tauben } from './tauben.js';
 
 // Lit windows on the greybox facades: a window grid in world space (3 m × 3.4 m), each window on or off by a hash,
 // brightness and share follow the time of day (uFenster, uAnteil: festival night bright, power cut dark).
@@ -115,7 +117,7 @@ function lcg(saat) { let s = saat >>> 0; return () => { s = (s * 1664525 + 10139
 
 const col = (hex, f = 1) => { const c = new THREE.Color(hex); c.r *= f; c.g *= f; c.b *= f; return c; };
 
-export function baueLichtbild(scene, M) {
+export function baueLichtbild(scene, M, { schatten = false } = {}) {
   const G = baueGraubox();
   const r = lcg(7);
   const welt = new THREE.Group();
@@ -186,8 +188,14 @@ export function baueLichtbild(scene, M) {
     else { schirmMat.emissive.set(FARBE.bildschirm); schirmMat.emissiveIntensity = 0.9; }
   };
   scene.add(welt);
+  // street life: sidewalks + kerbs, lamps, bins, crates, cafés, awnings, signs, street paint, pigeons (strassenplan.js)
+  welt.add(gehwege(G, M));
+  const leben = new Strassenleben(scene, M, G, { schatten });
+  if (!G.lebenKoll) { G.lebenKoll = true; G.kaesten.push(...leben.plan.koll); }   // the big ones block (benches, dumpsters, booths)
+  const tauben = new Tauben(scene, M, leben.plan.tauben, lcg(31));
 
   return {
+    leben, tauben,
     welt, koll: G.kaesten, spuren: [], parken: [], dampf: [], karte: null, lichter, detail: { bloecke: [], anzahl: 0 },
     detailSchritt: () => {}, AUTOFARBEN, LIEFERFARBEN, graubox: G, schirme: setzeSchirme, innen: G.innen, innenLicht,
   };

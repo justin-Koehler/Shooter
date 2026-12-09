@@ -119,7 +119,7 @@ async function start() {
   if (mFassade) { kit = {}; for (const n in mFassade) kit[n] = flach(mFassade[n]); }
   // ?stadt=lichthafen: the new city as a walkable greybox (Phase 2); otherwise the old grid city
   const lichthafen = url.get('stadt') === 'lichthafen';
-  const W = lichthafen ? baueLichtbild(scene, M) : baueWelt(scene, T, M, V, { fern: S.fern, kit });
+  const W = lichthafen ? baueLichtbild(scene, M, { schatten: stufe === 'hoch' }) : baueWelt(scene, T, M, V, { fern: S.fern, kit });
   const GB = W.graubox;
   if (GB) { Object.assign(GRENZE, GB.grenze); nutzeNetz(GB.netz, GB.punkte); kampagneNachLichthafen(ALLE_MISSIONEN, GB.punkte); }
 
@@ -1227,6 +1227,9 @@ async function start() {
     }
     klang.regen(wetter.regen);
     himmel.schritt(dt, kamera, spieler.ort);
+    // street life: only what is near is drawn; pigeons walk, peck and fly off from the player and from shots
+    if (W.leben) W.leben.schritt(dt, kamera.position);
+    if (W.tauben) { if (eingabe.feuer && !lauf.tot) W.tauben.schreck(spieler.k.x, spieler.k.z); W.tauben.schritt(dt, spieler.k, kamera.position); }
     luft.schritt(dt, kamera, ZEITEN[spiel.zeit], wetter.regen, wetter.nass, himmel.dir, G.uNass.value);
     bild.wirkung.not = imMenue || lauf.art === 'frei' ? 0 : Math.max(0, Math.min(1, (40 - held.leben) / 32));
     {
