@@ -29,7 +29,7 @@ export class Netz {
 
   sende(t, d = {}) {
     if (!this.offen) return false;
-    const m = Object.assign({ t }, d);
+    const m = Object.assign({}, d, { t });
     try {
       if (this._kanal) this._kanal.postMessage(m);
       else if (this._con && this._con.open) this._con.send(m);

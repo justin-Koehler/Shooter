@@ -52,6 +52,7 @@ import { strassendinge, freiIm } from './physikplan.js';
 import { GRENZE } from './plan.js';
 import { Netz, Nachlauf, sauberCode } from './netz.js';
 import { Partnerbild } from './partnerbild.js';
+import { bildDerSchlacht, schuesse } from './koop.js';
 
 const $ = (id) => document.getElementById(id);
 const url = new URLSearchParams(location.search);
@@ -339,6 +340,11 @@ async function start() {
     if (menue.seite === 'zusammen') koop.zeige();
   });
   netz.an('start', (m) => { if (netz.rolle === 'gast') beginne('mit', m); });
+  // the battle: the host sends pictures and shots, the guest sends its hits; robot blows on the guest come back as 'aua'
+  netz.an('w', (m) => { if (lauf.art === 'mit') gefecht.spiegelBild(m); });
+  netz.an('gs', (m) => { if (lauf.art === 'mit') gefecht.spiegelSchuesse(m.l); });
+  netz.an('tr', (m) => { if (koop.wirt() && lauf.art !== 'menue') gefecht.fernTreffer(m.m, m.nr, m.a); });
+  netz.an('aua', (m) => { if (lauf.art === 'mit' && !lauf.tot) gefecht.fernAua.push(m); });
   netz.an('menue', () => { if (netz.rolle === 'gast' && lauf.art !== 'menue') { zumMenue(); koop.status('Funke is back in the menu – waiting'); } });
 
   const hauptInfo = () => {
@@ -352,6 +358,7 @@ async function start() {
 
   const beginne = (art, opt = {}) => {
     klang.start();
+    if (gefecht.fern && art !== 'mit') gefecht.gastEnde();
     gefecht.raeume(); ereignisse.leeren(); held.neu(); brenner.neu(); flaschen.leeren(); gefecht.schlacht.felder = []; klang.flammen(false); glut.neu(); leitung.neu(); vollesMagazin(); klang.musik(0); gefecht.bossPlan = null; stelleDinge(); zahlen.leeren(); schlacht.zahlen.length = 0;
     faeuste.neu(); blitzK.neu(); heldenbild.kettenblitz(null); kraefte.neu();
     spiel.schirme = 'an'; if (W.schirme) W.schirme('an');
@@ -381,6 +388,7 @@ async function start() {
     } else if (art === 'mit') {
       // co-op guest: the host runs the world; start next to Funke
       if (spiel.heldId !== 'volta') waehleHeld('volta');
+      gefecht.gastWerden((m, nr, a) => netz.sende('tr', { m, nr, a }));
       spieler.setzeOrt((opt.x ?? 0) + 2, (opt.z ?? 0) + 2, opt.gier, (opt.y ?? 0) + 0.5);
       verkehr.raeumen = opt.art !== 'frei';
       if (opt.zeit) setzeZeit(opt.zeit);
@@ -408,6 +416,7 @@ async function start() {
   const leiseKraefte = () => { klang.blitzSummen(false); klang.schweben(false); heldenbild.kettenblitz(null); kraefte.leise(); };
   const zumMenue = () => {
     klang.musik(0); leiseKraefte();
+    if (gefecht.fern) gefecht.gastEnde();
     Object.assign(lauf, { art: 'menue', pause: false, tot: 0, kampagne: null, wellen: null, marke: null });
     kraefte.neu(); gefecht.raeume(); ereignisse.leeren(); gefecht.bild.marken.length = 0; leit.aus(); leit.schritt(0, spieler.k, false); platzAn(false);
     klang.flammen(false); gefecht.schlacht.felder = []; flaschen.leeren(); feuerbild.schritt(0, [], []); verkehr.fuellen();   // no fire left behind the menu
@@ -484,6 +493,12 @@ async function start() {
     }
     held.neu(); vollesMagazin(); klang.musik(0); faeuste.neu(); blitzK.neu(); kraefte.neu(false);
     lauf.tot = 0; spieler.gesperrt = false; spieler.auge = 1.66; anzeige.gefallen(false);
+    if (lauf.art === 'mit') {   // co-op guest: back on your feet next to Funke
+      const q = partnerSpur.proben[partnerSpur.proben.length - 1];
+      if (q) spieler.setzeOrt(q.p.x + 1.5, q.p.z + 1.5, spieler.gier, q.p.y + 0.5);
+      anzeige.hinweis('Back next to Funke', 2.5);
+      return;
+    }
     if (lauf.kampagne && lauf.kampagne.zustand === 'laeuft') { lauf.kampagne.gescheitert(); anzeige.hinweis('Back at the last safe point', 3); }
     else gefecht.raeume();
   };
@@ -861,6 +876,7 @@ async function start() {
           if (lauf.wellen) lauf.punkte += 2000;
         }
         else if (e.typ === 'spricht') sprich('laeufer', 'Please step back.');
+        else if (e.typ === 'partnerTreffer') netz.sende('aua', { schaden: e.schaden, x: e.x, z: e.z, art: e.art });
         else if (e.typ === 'abriss') {
           if (e.d.art === 'platz') e.d.ref.netz.visible = false;
           // a Breaker tore open Funke's pressure tank: full blast, right in its hands
@@ -1042,6 +1058,22 @@ async function start() {
       so.stark = (zt.strahlen || 0) * (1 - 0.9 * wetter.regen) * Math.max(0, Math.min(1, (vorn - 0.05) * 3)) * Math.max(0, Math.min(1, (1.6 - rand) * 1.5));
       so.farbe = so.farbe || new THREE.Color(); so.farbe.set(zt.sonne);
     }
+    // co-op host: the partner is a target for the robots; snapshots go out ~15 times a second
+    const wirtLaeuft = koop.wirt() && !imMenue;
+    const pq = partnerSpur.proben[partnerSpur.proben.length - 1];
+    if (wirtLaeuft && pq && performance.now() / 1000 - koop.zuletzt < 1.5) {
+      const P = koop.partnerK || (koop.partnerK = { r: 0.36, h: 1.8, vx: 0, vz: 0, boden: true, partner: true });
+      const v = pq.p, dtp = 0.05;
+      if (P.x !== undefined) { P.vx = (v.x - P.x) / dtp * 0.5 + P.vx * 0.5; P.vz = (v.z - P.z) / dtp * 0.5 + P.vz * 0.5; }
+      P.x = v.x; P.y = v.y; P.z = v.z; P.tot = !!v.tot;
+      schlacht.partner = P;
+    } else schlacht.partner = null;
+    if (wirtLaeuft) {
+      if (!schlacht.neuGeschosse) { schlacht.neuGeschosse = []; gefecht.toteNr = []; }
+      if (schlacht.neuGeschosse.length) { netz.sende('gs', { l: schuesse(schlacht.neuGeschosse) }); schlacht.neuGeschosse.length = 0; }
+      koop.bildUhr = (koop.bildUhr || 0) + dt;
+      if (koop.bildUhr >= 1 / 15) { koop.bildUhr = 0; netz.sende('w', bildDerSchlacht(schlacht, gefecht.landungen.schiffe, gefecht.toteNr)); gefecht.toteNr.length = 0; }
+    } else if (schlacht.neuGeschosse) { schlacht.neuGeschosse = null; gefecht.toteNr = null; }
     // co-op: send my pose ~20 times a second, draw the partner 100 ms behind
     netz.wache();
     if (netz.offen) {

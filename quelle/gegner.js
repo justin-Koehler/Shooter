@@ -39,6 +39,8 @@ export class Schlacht {
     this.schadenSumme = 0;   // ausgeteilter Schaden (lädt die Superkraft)
     this.deckung = [];       // cover the Breaker may tear down: [{ x, z, r, weg }]
     this.zahlen = [];        // jeder Treffer { g, w, art, tot } – für die Schadenszahlen; das Spiel leert die Liste
+    this.partner = null;     // co-op: the second player { x, y, z, r, h, vx, vz, boden, tot, partner: true }
+    this.neuGeschosse = null;   // co-op host: robot shots of this round, sent to the guest
   }
 
   setze(art, x, z) {
@@ -181,6 +183,16 @@ export class Schlacht {
     for (const g of this.gegner) { const d = Math.hypot(g.k.x - x, g.k.y + g.a.h / 2 - y, g.k.z - z); if (d < radius + g.a.r) this.treffe(g, schaden * (1 - 0.6 * d / (radius + g.a.r)), false, false); }
   }
 
+  // co-op: each robot hunts the nearer living player; it only switches when the other one is clearly closer
+  _jagd(g, held) {
+    const p = this.partner;
+    if (!p || p.tot) { g.jagtPartner = false; return held; }
+    if (held.tot) { g.jagtPartner = true; return p; }
+    const dh = Math.hypot(held.x - g.k.x, held.z - g.k.z), dp = Math.hypot(p.x - g.k.x, p.z - g.k.z);
+    if (g.jagtPartner) { if (dh < dp * 0.7) g.jagtPartner = false; } else if (dp < dh * 0.7) g.jagtPartner = true;
+    return g.jagtPartner ? p : held;
+  }
+
   _feuer(g, sp, tempo, schaden, art, hoch) {
     const falsch = sp.falsch ? sp : null;
     const k = g.k, r = this.r;
@@ -197,7 +209,9 @@ export class Schlacht {
       dx += px * sd * q; dz += pz * sd * q; dy += 0.5;
     }
     const n = Math.hypot(dx, dy, dz) || 1;
-    this.geschosse.push({ x, y, z, vx: dx / n * tempo, vy: dy / n * tempo, vz: dz / n * tempo, schaden: schaden * this.staerke, rest: art === 'rakete' ? 6 : 3, art: art || 'bolzen', ziel: falsch });
+    const ku = { x, y, z, vx: dx / n * tempo, vy: dy / n * tempo, vz: dz / n * tempo, schaden: schaden * this.staerke, rest: art === 'rakete' ? 6 : 3, art: art || 'bolzen', ziel: falsch || (sp.partner ? sp : null) };
+    this.geschosse.push(ku);
+    if (this.neuGeschosse) this.neuGeschosse.push({ s: ku, nr: g.nr });
     this.e.push({ typ: 'schuss', g, x, y, z, art: art || 'bolzen' });
   }
 
@@ -220,7 +234,7 @@ export class Schlacht {
       tempo = 0;
       if (g.feuerUhr <= 0 && !sp.falsch && Math.abs(sp.y - k.y) < 1.6) {
         g.feuerUhr = a.takt * (0.85 + r() * 0.3); g.schlag = 0.2;
-        e.push({ typ: 'spielerTreffer', schaden: a.schaden * this.staerke, art: 'biss', x: k.x, z: k.z });
+        e.push({ typ: 'spielerTreffer', schaden: a.schaden * this.staerke, art: 'biss', x: k.x, z: k.z, partner: !!sp.partner });
       }
     }
     if (g.schlag > 0) g.schlag -= dt;
@@ -370,7 +384,7 @@ export class Schlacht {
         continue;
       }
       if (g.eis > 0) g.eis = Math.max(0, g.eis - KAELTE.tau * dt);
-      const sp = schein && !g.boss ? schein : held;
+      const sp = schein && !g.boss ? schein : this._jagd(g, held);
       if (a.schwarm) { this._krabbeln(g, dt, sp, extra); continue; }
       const dx = sp.x - k.x, dz = sp.z - k.z, weit = Math.hypot(dx, dz) || 0.001;
       if (g.zustand === 'landet') {
@@ -435,7 +449,7 @@ export class Schlacht {
               const l = Math.hypot(d.x - k.x, d.z - k.z) || 1;
               e.push({ typ: 'abriss', g, d, x: d.x, z: d.z, rx: (d.x - k.x) / l, rz: (d.z - k.z) / l });
             }
-            if (!sp.falsch && Math.hypot(sp.x - hx, sp.z - hz) < BRECHER.trifft + sp.r && Math.abs(sp.y - k.y) < 2.5) e.push({ typ: 'spielerTreffer', schaden: a.schaden * this.staerke, art: 'schlag', x: k.x, z: k.z });
+            if (!sp.falsch && Math.hypot(sp.x - hx, sp.z - hz) < BRECHER.trifft + sp.r && Math.abs(sp.y - k.y) < 2.5) e.push({ typ: 'spielerTreffer', schaden: a.schaden * this.staerke, art: 'schlag', x: k.x, z: k.z, partner: !!sp.partner });
             g.feuerUhr = a.takt; g.abriss = null; g.wahlUhr = 0;
           }
         } else {
@@ -489,7 +503,7 @@ export class Schlacht {
             g.stampf -= dt; vx = vz = 0;
             if (g.stampf <= 0) {
               e.push({ typ: 'stampf', g, x: k.x, z: k.z });
-              if (!sp.falsch && weit < 8 && sp.boden !== false && sp.y - k.y < 0.6) e.push({ typ: 'spielerTreffer', schaden: a.stampf * this.staerke, art: 'stampf', x: k.x, z: k.z });
+              if (!sp.falsch && weit < 8 && sp.boden !== false && sp.y - k.y < 0.6) e.push({ typ: 'spielerTreffer', schaden: a.stampf * this.staerke, art: 'stampf', x: k.x, z: k.z, partner: !!sp.partner });
               g.stampfUhr = 3.2;
             }
           } else {
@@ -523,15 +537,21 @@ export class Schlacht {
       g.gang += g.tempo * dt;
     }
 
-    // --- Geschosse
-    const sp = held;
+    // --- Geschosse (co-op: they hit either player)
+    this.fliegen(dt, this.partner && !this.partner.tot ? [held, this.partner] : [held], extra);
+    return e;
+  }
+
+  // Moves the robots' shots; 'ziele' are the players they can hit (none on a co-op guest: there they are only pictures).
+  fliegen(dt, ziele, extra) {
+    const e = this.e, raum = this.raum;
     for (let i = this.geschosse.length - 1; i >= 0; i--) {
       const s = this.geschosse[i];
       s.rest -= dt;
       const v = Math.hypot(s.vx, s.vy, s.vz) || 1, weg = v * dt, dx = s.vx / v, dy = s.vy / v, dz = s.vz / v;
-      if (s.art === 'rakete') {
+      if (s.art === 'rakete' && (s.ziel || ziele[0])) {
         // Raketen lenken leicht nach
-        const zp = s.ziel || sp;
+        const zp = s.ziel || ziele[0];
         const tx = zp.x - s.x, ty = zp.y + zp.h * 0.5 - s.y, tz = zp.z - s.z, tl = Math.hypot(tx, ty, tz) || 1, f = Math.min(1, 1.1 * dt);
         s.vx += (tx / tl * v - s.vx) * f; s.vy += (ty / tl * v - s.vy) * f; s.vz += (tz / tl * v - s.vz) * f;
       }
@@ -540,22 +560,26 @@ export class Schlacht {
       let t = wand ? wand.t : weg;
       if (dy < 0 && s.y + dy * t < 0.02) { t = Math.max(0, (0.02 - s.y) / dy); ende = true; }
       if (wand) ende = true;
-      // Held: Abstand der Flugstrecke zur Körperachse
-      const px = sp.x - s.x, pz = sp.z - s.z;
-      const u = Math.max(0, Math.min(t, px * dx + pz * dz));
-      const qx = s.x + dx * u, qy = s.y + dy * u, qz = s.z + dz * u;
-      const nah = Math.hypot(qx - sp.x, qz - sp.z) < sp.r + 0.18 && qy > sp.y - 0.1 && qy < sp.y + sp.h + 0.1;
-      if (nah) { ende = true; t = u; }
+      // Spieler: Abstand der Flugstrecke zur Körperachse
+      let wen = null;
+      for (const sp of ziele) {
+        const px = sp.x - s.x, pz = sp.z - s.z;
+        const u = Math.max(0, Math.min(t, px * dx + pz * dz));
+        const qx = s.x + dx * u, qy = s.y + dy * u, qz = s.z + dz * u;
+        if (Math.hypot(qx - sp.x, qz - sp.z) < sp.r + 0.18 && qy > sp.y - 0.1 && qy < sp.y + sp.h + 0.1) { ende = true; t = u; wen = sp; }
+      }
       if (ende) {
         punkt = { x: s.x + dx * t, y: s.y + dy * t, z: s.z + dz * t };
         this.geschosse.splice(i, 1);
         if (s.art === 'rakete') {
           e.push({ typ: 'explosion', ...punkt, radius: 5 });
-          const d = Math.hypot(punkt.x - sp.x, punkt.y - (sp.y + sp.h * 0.5), punkt.z - sp.z);
-          if (d < 5) e.push({ typ: 'spielerTreffer', schaden: s.schaden * (1 - 0.7 * d / 5), art: 'rakete', x: punkt.x, z: punkt.z });
+          for (const sp of ziele) {
+            const d = Math.hypot(punkt.x - sp.x, punkt.y - (sp.y + sp.h * 0.5), punkt.z - sp.z);
+            if (d < 5) e.push({ typ: 'spielerTreffer', schaden: s.schaden * (1 - 0.7 * d / 5), art: 'rakete', x: punkt.x, z: punkt.z, partner: !!sp.partner });
+          }
         } else {
-          e.push({ typ: 'einschlag', ...punkt, held: nah });
-          if (nah) e.push({ typ: 'spielerTreffer', schaden: s.schaden, art: 'bolzen', x: s.x - dx * 5, z: s.z - dz * 5 });
+          e.push({ typ: 'einschlag', ...punkt, held: !!wen });
+          if (wen) e.push({ typ: 'spielerTreffer', schaden: s.schaden, art: 'bolzen', x: s.x - dx * 5, z: s.z - dz * 5, partner: !!wen.partner });
         }
         continue;
       }
