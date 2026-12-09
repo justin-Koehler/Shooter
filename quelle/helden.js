@@ -9,11 +9,11 @@ export const HELDEN = {
     id: 'funke', name: 'Funke', titel: 'The Voice of the City', farbe: '#3fd0ff', rolle: 'Ranged',
     leben: 100, panzer: 25, ruestung: 1, lauf: 5.0, renn: 8.6,
     waffe: 'FIRE ROUNDS', kraft: 'PRESSURE TANK',
-    text: 'A firefighter with a fire rifle. Every hit in a row makes it glow hotter – then he vents the whole ember in one blast.',
+    text: 'A firefighter with a fire rifle. Every hit in a row makes it glow hotter – at white heat the rifle itself turns into a flamethrower.',
     werte: { leben: 2, tempo: 3, reichweite: 4, wucht: 3 },
-    tasten: ['Left click: fire rounds (hits heat the rifle, up to +50 % damage)', 'Right click: vent pressure – from half heat, the hotter the rifle the harder it hits (up to 400)', 'E: pressure tank – throw it far; shoot it (the hotter the rifle, the bigger the blast), hit it with the Halligan (a rocket through their line), or let a Breaker grab it', 'V: melee – Halligan tool, rips off armour', 'Space: jump, pulls up on ledges', 'Q: Flamethrower'],
-    chips: [{ taste: 'RMB', name: 'Vent Pressure', touch: 'VENT', uhr: 'ablassen', symbol: 'druck' }, { taste: 'E', name: 'Pressure Tank', touch: 'TANK', uhr: 'flasche', symbol: 'flasche' }, { taste: 'Shift', name: 'Sprint' }],
-    super: { name: 'Flamethrower', dauer: 8, ansage: 'Stand back.', text: 'Eight seconds of flame from the rifle itself. Everything in front of him burns.' },
+    tasten: ['Left click: fire rounds (hits heat the rifle, up to +50 % damage)', 'White heat: at full ember every shot is a jet of fire – it holds as long as you keep hitting, one second without a hit and it falls back', 'Right click: vent pressure – from half heat, the hotter the rifle the harder it hits (up to 400)', 'E: pressure tank – throw it far; shoot it (the hotter the rifle, the bigger the blast), hit it with the Halligan (a rocket through their line), or let a Breaker grab it', 'V: melee – Halligan tool, rips off armour', 'Space: jump, pulls up on ledges'],
+    chips: [{ taste: 'RMB', name: 'Vent Pressure', touch: 'VENT', uhr: 'ablassen', symbol: 'druck' }, { taste: 'E', name: 'Pressure Tank', touch: 'TANK', uhr: 'flasche', symbol: 'flasche' }, { taste: 'Shift', name: 'Sprint', symbol: 'sprint' }],
+    super: { name: 'White Heat', dauer: 0, ohneTaste: true, ansage: 'Backfire.', text: 'No key: hit again and again until the rifle glows white – then every shot is a jet of fire, for as long as you keep hitting.' },
   },
   granit: {
     id: 'granit', name: 'Granit', titel: 'The Bulwark', farbe: '#ff8a2a', rolle: 'Brawler',
@@ -22,7 +22,7 @@ export const HELDEN = {
     text: 'Fists of glowing rock. Wades right in, blocks whatever comes and hurls robots down the street.',
     werte: { leben: 5, tempo: 1, reichweite: 1, wucht: 5 },
     tasten: ['Left click: punch combo', 'Hold right click: shield', 'C: charge', 'E: ground slam (stronger from the air)', 'Blocked hits heat your fists – white-hot, the third punch grabs and throws', 'Q: Controlled Demolition'],
-    chips: [{ taste: 'RMB', name: 'Shield', touch: 'SHIELD', uhr: 'schild' }, { taste: 'C', name: 'Charge', touch: 'CHARGE', uhr: 'ansturm' }, { taste: 'E', name: 'Ground Slam', touch: 'SLAM', uhr: 'erd' }],
+    chips: [{ taste: 'RMB', name: 'Shield', touch: 'SHIELD', uhr: 'schild', symbol: 'schild' }, { taste: 'C', name: 'Charge', touch: 'CHARGE', uhr: 'ansturm', symbol: 'ansturm' }, { taste: 'E', name: 'Ground Slam', touch: 'SLAM', uhr: 'erd', symbol: 'erd' }],
     super: { name: 'Controlled Demolition', dauer: 3.2, ansage: 'Three. Two. One.', text: 'Three charges into the ground, a countdown – then everything in the field goes up.' },
   },
   volta: {
@@ -32,7 +32,7 @@ export const HELDEN = {
     text: 'Rides the storm. Hovers above the street while lightning jumps from robot to robot.',
     werte: { leben: 1, tempo: 5, reichweite: 4, wucht: 3 },
     tasten: ['Hold left click: chain lightning – a steady beam that jumps to two more robots', 'Hold Space: fly – lift off and stay up', 'Shift: lightning dash – untouchable for a moment; a kill in the dash makes it ready again', 'E: throw the lightning rod – sticks in walls and roofs, draws your lightning and passes it on', 'Rod into a robot: nailed to the ground, your lightning finds him and hits three times as hard', 'E again: teleport to the rod with a thunderclap', 'Q: Thunderstorm'],
-    chips: [{ taste: 'Shift', name: 'Lightning Dash', touch: 'DASH', uhr: 'sprung' }, { taste: 'E', name: 'Rod · Teleport', touch: 'ROD', uhr: 'stab' }],
+    chips: [{ taste: 'Shift', name: 'Lightning Dash', touch: 'DASH', uhr: 'sprung', symbol: 'blitz' }, { taste: 'E', name: 'Rod · Teleport', touch: 'ROD', uhr: 'stab', symbol: 'stab' }],
     super: { name: 'Thunderstorm', dauer: 10, ansage: 'Here comes the storm.', text: 'A storm cloud follows her for ten seconds. Every second a bolt comes down – first at her lightning rod.' },
   },
   haken: {
@@ -42,7 +42,7 @@ export const HELDEN = {
     text: 'Swings across rooftops on a grappling hook, drags robots in with the chain and cleans up up close.',
     werte: { leben: 3, tempo: 5, reichweite: 2, wucht: 4 },
     tasten: ['Left click: shotgun', 'Right click: grapple (again: let go)', 'C / E: chain pull – drags a robot in', 'R: reload', 'Q: Chain Whirl'],
-    chips: [{ taste: 'RMB', name: 'Grapple', touch: 'HOOK', uhr: 'greif' }, { taste: 'C', name: 'Chain Pull', touch: 'PULL', uhr: 'zug' }],
+    chips: [{ taste: 'RMB', name: 'Grapple', touch: 'HOOK', uhr: 'greif', symbol: 'greif' }, { taste: 'C', name: 'Chain Pull', touch: 'PULL', uhr: 'zug', symbol: 'zug' }],
     super: { name: 'Chain Whirl', dauer: 5, text: 'The chain whirls: everything nearby gets smashed. Faster, tougher.' },
   },
   frost: {
@@ -52,7 +52,7 @@ export const HELDEN = {
     text: 'Freezes robots and shatters them with icicles. Raises walls of ice and glides away on her own ice trail.',
     werte: { leben: 2, tempo: 3, reichweite: 3, wucht: 3 },
     tasten: ['Hold left click: frost beam (freezes)', 'Right click: icicle (shatters frozen robots)', 'C / E: ice trail', 'R: ice wall', 'Q: Blizzard'],
-    chips: [{ taste: 'RMB', name: 'Icicle', touch: 'ICICLE', uhr: 'zapfen' }, { taste: 'C', name: 'Ice Trail', touch: 'TRAIL', uhr: 'bahn' }, { taste: 'R', name: 'Ice Wall', touch: 'WALL', uhr: 'wand' }],
+    chips: [{ taste: 'RMB', name: 'Icicle', touch: 'ICICLE', uhr: 'zapfen', symbol: 'zapfen' }, { taste: 'C', name: 'Ice Trail', touch: 'TRAIL', uhr: 'bahn', symbol: 'bahn' }, { taste: 'R', name: 'Ice Wall', touch: 'WALL', uhr: 'wand', symbol: 'wand' }],
     super: { name: 'Blizzard', dauer: 6, text: 'A storm of ice around Frost: everything in a wide radius freezes.' },
   },
   kurbel: {
@@ -62,7 +62,7 @@ export const HELDEN = {
     text: 'Builds a turret, lays mines and gets patched up by her drone. Build smart and you never fight alone.',
     werte: { leben: 3, tempo: 2, reichweite: 4, wucht: 3 },
     tasten: ['Hold left click: rivet gun', 'Right click: deploy turret', 'C / E: lay mine (up to three)', 'R: reload', 'Q: battle suit "Iron Crank"'],
-    chips: [{ taste: 'RMB', name: 'Turret', touch: 'TURRET', uhr: 'geschuetz' }, { taste: 'C', name: 'Mine', touch: 'MINE', uhr: 'mine' }],
+    chips: [{ taste: 'RMB', name: 'Turret', touch: 'TURRET', uhr: 'geschuetz', symbol: 'geschuetz' }, { taste: 'C', name: 'Mine', touch: 'MINE', uhr: 'mine', symbol: 'mine' }],
     super: { name: 'Iron Crank', dauer: 10, text: 'Climbs into the battle suit: heavy armor, two cannons and a stomp to enter.' },
   },
   schatten: {
@@ -72,7 +72,7 @@ export const HELDEN = {
     text: 'One shot, one hit. Vanishes, leaves a decoy behind and strikes out of nowhere.',
     werte: { leben: 1, tempo: 4, reichweite: 5, wucht: 4 },
     tasten: ['Left click: precision rifle', 'Hold right click: scope (more damage)', 'C / E: cloak – a decoy distracts', 'R: reload', 'Q: Slow Motion'],
-    chips: [{ taste: 'RMB', name: 'Scope', touch: 'ZOOM', uhr: 'zoom' }, { taste: 'C', name: 'Cloak', touch: 'CLOAK', uhr: 'tarn' }],
+    chips: [{ taste: 'RMB', name: 'Scope', touch: 'ZOOM', uhr: 'zoom', symbol: 'zoom' }, { taste: 'C', name: 'Cloak', touch: 'CLOAK', uhr: 'tarn', symbol: 'tarn' }],
     super: { name: 'Slow Motion', dauer: 6, text: 'The world slows down. Robots and their shots crawl, Schatten does not.' },
   },
 };

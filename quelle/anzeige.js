@@ -1,17 +1,8 @@
 // Die Anzeige im Spiel: Lebensenergie, Trefferzeichen, Auftrag, Funk, Wellen, Endgegner, Karte.
 import { GRENZE, PARK, blockRect } from './plan.js';
+import { SYMBOL, WAFFENBILD } from './hudzeichen.js';
 
 const $ = (id) => document.getElementById(id);
-
-// small ability symbols (bible: no information in colour only – every colour gets a shape)
-const SVG = (inhalt) => `<svg viewBox="0 0 24 24" aria-hidden="true">${inhalt}</svg>`;
-const SYMBOL = {
-  flasche: SVG('<rect x="8" y="7" width="8" height="14" rx="3" fill="currentColor"/><rect x="10.5" y="3" width="3" height="4" fill="currentColor"/><path d="M8.5 2.5h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
-  granate: SVG('<circle cx="11" cy="14.5" r="6.5" fill="currentColor"/><rect x="8.5" y="5" width="5" height="3.5" fill="currentColor"/><path d="M14 6.5l5.5-3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M11 11.5c-2 2-1 4.5 0 5 1-.6 2.2-2.6 0-5z" fill="#10131b"/>'),
-  rolle: SVG('<path d="M18.5 9A7.5 7.5 0 1 0 19 15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M21 4.5v6.5h-6.5z" fill="currentColor"/>'),
-  halligan: SVG('<path d="M5 20L17.5 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M13 5.5l3-2.5 5 1.5-2.5 2.5 2 5-3-1z" fill="currentColor"/><path d="M3.5 21.5l3-1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
-  druck: SVG('<path d="M2.5 12h5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M10 12l11-7v14z" fill="currentColor"/><path d="M8.5 6.5l2 2M8.5 17.5l2-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
-};
 
 export class Anzeige {
   constructor() {
@@ -38,6 +29,7 @@ export class Anzeige {
     $('leben-name').textContent = h.name.toUpperCase();
     $('ausdauer').style.display = h.id === 'funke' ? 'none' : '';   // bible v2: Funke has no stamina
     $('waffe-name').textContent = h.waffe;
+    $('waffe-bild').innerHTML = WAFFENBILD[h.id] || WAFFENBILD.funke; $('waffe-bild').title = h.waffe;
     // Fähigkeiten-Leiste: ein Feld je Fähigkeit; am Handy tragen die Knöpfe Name und Füllstand
     const C = $('chips'), KNOPF = { RMB: 't-schild', C: 't-weg', V: 't-weg', R: 't-laden', E: 't-laden', Shift: 't-weg' };
     C.textContent = '';
@@ -46,14 +38,17 @@ export class Anzeige {
     this.chipEl = h.chips.map((c) => {
       const d = document.createElement('div'); d.className = 'chip';
       const i = document.createElement('i'), b = document.createElement('b'), u = document.createElement('u');
-      i.textContent = c.taste === 'RMB' ? 'RM' : c.taste; b.textContent = c.name;
-      if (SYMBOL[c.symbol]) { const y = document.createElement('span'); y.className = 'sym'; y.innerHTML = SYMBOL[c.symbol]; d.append(y); }
+      i.textContent = c.taste === 'RMB' ? 'RM' : c.taste;
+      // tile shows the symbol; the name stays as a tooltip and for screen readers
+      if (SYMBOL[c.symbol]) b.innerHTML = SYMBOL[c.symbol]; else b.textContent = c.name;
+      d.title = c.name; d.setAttribute('aria-label', c.name);
       d.append(i, b, u); C.append(d);
       const knopf = c.touch ? $(KNOPF[c.taste]) : null;
       if (knopf) { knopf.textContent = c.touch; knopf.classList.add('chipk', 'da'); }
       return { d, u, knopf, name: c.touch, alt: '' };
     });
     $('super-name').textContent = h.super.name;
+    $('t-super').style.display = h.super.ohneTaste ? 'none' : '';   // Funke: no Q, his flamethrower is the white heat
     this.alt.super = null; this.alt.munition = null; this.alt.zust = null;
   }
   // Stand der Fähigkeiten: je Feld { a: 0..1 (1 = bereit), an: läuft gerade, n: Stückzahl }
@@ -119,8 +114,11 @@ export class Anzeige {
 
   // Der Held wurde getroffen. winkel: Richtung des Angreifers zur Blickrichtung (0 = vorn, + = rechts), stark 0..1
   schaden(winkel, stark) {
-    this.rot = Math.min(1, this.rot + 0.35 + stark * 0.5);
-    this.woher = 1.2;
+    // Justin (9 Dec): the red must match the hit – a scratch barely shows, a heavy blow fills the edge
+    const k = Math.max(0, Math.min(1, stark));
+    this.rot = Math.min(0.85, this.rot + k * 0.5);
+    this.woherK = Math.max(this.woher > 0 ? this.woherK || 0 : 0, 0.3 + 0.7 * k);
+    this.woher = 0.6 + 0.6 * k;
     this.e.woher.style.transform = `rotate(${winkel.toFixed(2)}rad)`;
   }
 
@@ -240,7 +238,7 @@ export class Anzeige {
     }
     if (this.woher > 0 || this.alt.woherAn) {
       this.woher = Math.max(0, this.woher - dt);
-      this.e.woher.style.opacity = Math.min(1, this.woher * 1.5).toFixed(2); this.alt.woherAn = this.woher > 0;
+      this.e.woher.style.opacity = (Math.min(1, this.woher * 2) * (this.woherK || 1)).toFixed(2); this.alt.woherAn = this.woher > 0;
     }
     if (this.markerUhr > 0) { this.markerUhr -= dt; if (this.markerUhr <= 0) this.e.marker.className = ''; }
     if (this.bannerUhr > 0) { this.bannerUhr -= dt; if (this.bannerUhr <= 0) this._an('banner', false); }

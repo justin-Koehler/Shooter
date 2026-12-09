@@ -15,6 +15,8 @@ test('sieben Helden, jeder mit Fähigkeiten-Leiste und Superkraft', () => {
     for (const f of ['name', 'titel', 'farbe', 'leben', 'ruestung', 'lauf', 'renn', 'waffe', 'text', 'werte', 'tasten', 'chips', 'super']) assert.ok(h[f] !== undefined, `${id}.${f}`);
     assert.ok(h.chips.length >= 2 && h.chips.length <= 3, `${id}: 2–3 Fähigkeiten in der Leiste`);
     for (const c of h.chips) assert.ok(c.taste && c.name && (c.touch || c.name === 'Sprint'), `${id}: Chip mit Taste, Name, Handy-Knopf (Sprint hat schon einen)`);
+    // Funke has no Q (Justin, 9 Dec): his big moment is the white heat of the rifle, earned by hits
+    if (h.super.ohneTaste) { assert.equal(id, 'funke'); assert.ok(h.super.name && h.super.text && !h.tasten.some((t) => t.startsWith('Q'))); continue; }
     assert.ok(h.super.name && h.super.text && h.super.dauer > 0, `${id}: Superkraft`);
     assert.ok(h.tasten.some((t) => t.startsWith('Q')), `${id}: Q in der Tastenliste`);
   }

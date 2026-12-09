@@ -53,7 +53,6 @@ export function baueKraefte(c) {
       kurbel.niete.neu();
     }
     if (H === 'schatten') klang.zeitlupe(true);
-    if (H === 'funke' && c.brenner) c.brenner.ulti();
     if (H === 'volta' && c.volta) c.volta.wolkeAn();   // the storm cloud (main.js lets it strike)
     if (H === 'granit') {
       const fx = -Math.sin(spieler.gier), fz = -Math.cos(spieler.gier), m = { x: k.x + fx * 5, z: k.z + fz * 5 };
@@ -96,14 +95,14 @@ export function baueKraefte(c) {
     if (sum > schadenAlt && H !== 'funke' && H !== 'granit' && H !== 'volta') superK.laden(sum - schadenAlt);
     if (sum > schadenAlt && H === 'volta') superK.laden((sum - schadenAlt) * VOLTA.wolke.lade);   // player (9 Dec): her storm is harder to get
     schadenAlt = sum;
-    // Funke: the flamethrower charges extremely slowly with time, in every mode (kills add more, main.js); others charge in free mode
-    if (H === 'funke' && superK.aktiv <= 0) superK.ladung = Math.min(SUPER.voll, superK.ladung + FUNKE.ulti.jeSekunde * dt);
+    // Funke has no Q (Justin, 9 Dec): his flamethrower is the white heat of the rifle. The others charge in free mode.
+    if (H === 'funke') superK.ladung = 0;
     else if (frei && superK.aktiv <= 0) superK.ladung = Math.min(SUPER.voll, superK.ladung + 8 * dt);
     for (const e of superK.schritt(dt, H === 'funke' || H === 'volta' ? 0 : undefined)) if (e.typ === 'ende') endeSuper();   // Funke and Volta earn it, time alone gives nothing extra
-    if (superK.bereit && !warBereit) { klang.superBereit(); anzeige.hinweis(`${HELDEN[H].super.name} ready – ${handy ? 'SUPER' : 'Q'}`, 2.2); }
+    if (H !== 'funke' && superK.bereit && !warBereit) { klang.superBereit(); anzeige.hinweis(`${HELDEN[H].super.name} ready – ${handy ? 'SUPER' : 'Q'}`, 2.2); }
     warBereit = superK.bereit;
     if (q && !darf) eingabe.halte('super');   // vorgemerkt
-    if (q && darf) { if (superK.zuende(HELDEN[H].super.dauer)) startSuper(H); else klang.leer(); }
+    if (q && darf && H !== 'funke') { if (superK.zuende(HELDEN[H].super.dauer)) startSuper(H); else klang.leer(); }
     const an = superK.aktiv > 0 && superHeld === H;
     Z.ueberladung = an && H === 'funke'; Z.bergzorn = an && H === 'granit'; Z.gewitter = an && H === 'volta';
     Z.wirbel = an && H === 'haken'; Z.sturm = an && H === 'frost'; Z.mech = an && H === 'kurbel'; Z.zeitlupe = an && H === 'schatten';

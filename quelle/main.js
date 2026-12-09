@@ -8,7 +8,7 @@ import { baueLichtbild } from './lichtbild.js';
 import { platzAufbau, platzKaesten } from './platzaufbau.js';
 import { nutzeNetz, naechstesZiel } from './pfad.js';
 import { Leitlicht } from './leitlicht.js';
-import { Brenner, FUNKE, flaschenKnall, ultiFuerAbschuss } from './funke.js';
+import { Brenner, FUNKE, flaschenKnall } from './funke.js';
 import { Flaschen } from './flasche.js';
 import { Feuerbild } from './feuerbild.js';
 import { imBau } from './innen.js';
@@ -586,7 +586,8 @@ async function start() {
   schuss.treffer = (p, n, k, robot) => robot ? klang.blech(p.distanceTo(kamera.position), robot > 1) : klang.einschlag(p.distanceTo(kamera.position));
   const kreuz = $('kreuz'), munition = $('munition'), ladeAnzeige = $('ladebalken');
   const _o = new THREE.Vector3(), _d = new THREE.Vector3(), _m = new THREE.Vector3(), _r = new THREE.Vector3(), _u = new THREE.Vector3();
-  let munAlt = -1, bildNr = 0;
+  let munAlt = -1, bildNr = 0, ladAlt = false;
+  const waffeFeld = $('waffe');
   spiel.sendung = sendung; spiel.musik = musik; spiel.stimme = stimme; spiel.kraefte = kraefte;
   spiel.beginne = beginne; spiel.waehleHeld = waehleHeld; spiel.ereignisse = ereignisse; spiel.zumMenue = zumMenue; spiel.pause = pause; spiel.menue = menue;
   if (url.get('auto')) {
@@ -809,7 +810,7 @@ async function start() {
     if (t.length) { anzeige.treffer(false, t.some((g) => g.leben <= 0)); haltBild = 0.05 + K.f * 0.05; }
   };
   const FEUER = [1.0, 0.5, 0.12];
-  const W_ = FUNKE.werfer;
+  const W_ = FUNKE.weissglut;
   const funkeKraefte = (dt, darf) => {
     const k = spieler.k, S = gefecht.schlacht;
     brenner.schritt(dt, S.imFeuer(k.x, k.z));
@@ -817,7 +818,7 @@ async function start() {
     const hieb = eingabe.war('nahkampf') || (eingabe.touch && eingabe.war('ausweichen'));
     if (!darf) { if (zweit) eingabe.halte('rechts'); if (kraft) eingabe.halte('kraft'); if (hieb) eingabe.halte('nahkampf'); }   // vorgemerkte Eingabe
     // RMB: vent pressure – the whole ember in one burst of fire, then the rifle is cold
-    if (darf && zweit && !brenner.flammenwerfer) {
+    if (darf && zweit) {
       const p = brenner.ablassen();
       if (!p) { klang.leer(); if (!brenner.ueberhitzt) anzeige.hinweis('Heat the rifle to half first', 0.8); }
       else {
@@ -889,13 +890,14 @@ async function start() {
         }
       }
     }
-    // Ultimate: flamethrower – flames out of the rifle's openings while LMB is held, no burning ring on the ground
+    // White heat: the rifle is the flamethrower – flames out of its openings while LMB is held; it holds as long as the jet touches a robot
     const werfer = brenner.flammenwerfer && darf && eingabe.feuer;
     klang.flammen(werfer);
     if (werfer) {
       kamera.getWorldDirection(_d);
       const t = gefecht.kegelTreffer(kamera.position, _d, W_.reichweite, W_.kegel, W_.dps * dt, 0);   // burns, doesn't push
       for (const g of t) S.zuende(g, W_.brand);
+      if (t.length) brenner.flammeTrifft();
       schuss.muendungsOrt(kamera, _m);
       feuerbild.flamme(_m, _d, dt, W_.reichweite);
       // the heat window and the vents along the barrel spit flame too
@@ -918,6 +920,8 @@ async function start() {
   let nahUhr = 0; let warHeiss = false;
   // the work crews talk (player's table): a short subtitle, and the browser's own voice if it has one
   let sprachUhr = 0, musikUhr = 0, warUlti = false;
+  // the hero's big moment: Funke's white heat (earned by hits, no key), the others' Q
+  const grossAn = () => (spiel.heldId === 'funke' ? brenner.weiss : kraefte.superK.aktiv > 0);
   const STIMME = { laeufer: { wer: 'Clearance crew', hoehe: 0.8, tempo: 0.9 }, spaeher: { wer: 'Survey drone', hoehe: 1.5, tempo: 1.15 } };
   const sprich = (art, text) => {
     const jetzt = performance.now() / 1000;
@@ -987,8 +991,7 @@ async function start() {
     const darf = !imMenue && eingabe.aktiv && !spieler.gesperrt && !spieler.flug;
     const H = spiel.heldId, istFunke = H === 'funke';
     const lud = blaster.laedt;
-    if (istFunke && brenner.gesperrt !== koop.warGesperrt) { koop.warGesperrt = brenner.gesperrt; if (brenner.gesperrt) { anzeige.hinweis('OVERHEATED – vent it (RMB) or let it cool', 1.8); klang.leer(); } }
-    const n = istFunke ? blaster.schritt(dt, darf && eingabe.feuer && !brenner.flammenwerfer && !brenner.gesperrt, darf && eingabe.war('nachladen')) : 0;
+    const n = istFunke ? blaster.schritt(dt, darf && eingabe.feuer && !brenner.flammenwerfer, darf && eingabe.war('nachladen')) : 0;
     if (blaster.laedt && !lud) klang.nachladen();
     for (let k = 0; k < n; k++) {
       kamera.getWorldDirection(_d);
@@ -1050,12 +1053,12 @@ async function start() {
           }
         }
         else if (e.typ === 'gemeldet') { sprich('spaeher', 'Position measured. Crews, to this point.'); klang.marker(false); }
-        else if (e.typ === 'treffer') { gnade.getroffen(); if (e.art === 'schlag' || e.art === 'stampf') haltBild = 0.08; anzeige.schaden(winkelZu(spieler, e.x, e.z), e.schaden / 25); bild.wirkung.treffer = Math.min(1.4, bild.wirkung.treffer + (0.35 + e.schaden / 40) * (spieler.wackeln ? 1 : 0.3)); spieler.beben = Math.min(1.6, spieler.beben + 0.5); }
+        else if (e.typ === 'treffer') { gnade.getroffen(); if (e.art === 'schlag' || e.art === 'stampf') haltBild = 0.08; anzeige.schaden(winkelZu(spieler, e.x, e.z), e.schaden / 25); bild.wirkung.treffer = Math.min(1.2, bild.wirkung.treffer + (0.04 + e.schaden / 45) * (spieler.wackeln ? 1 : 0.3)); spieler.beben = Math.min(1.6, spieler.beben + Math.min(0.5, 0.06 + e.schaden / 40)); }
         else if (e.typ === 'geblockt') { glut.geblockt(e.schaden); kraefte.superK.ladung = Math.min(100, kraefte.superK.ladung + e.schaden * 0.9); heldenbild.schildTreffer(); spieler.beben = Math.min(1.2, spieler.beben + 0.25); anzeige.schaden(winkelZu(spieler, e.x, e.z), 0.15); }
         else if (e.typ === 'beben') spieler.beben = Math.min(2.2, spieler.beben + e.stark);
         else if (e.typ === 'tot') {
           // Funke: every robot that falls charges the flamethrower (slowly – it should stay something special)
-          if (spiel.heldId === 'funke' && kraefte.superK.aktiv <= 0) kraefte.superK.ladung = Math.min(100, kraefte.superK.ladung + ultiFuerAbschuss(e.g.art));
+
           if (Math.hypot(e.g.k.x - spieler.k.x, e.g.k.z - spieler.k.z) < GEFUEHL.nah && !held.tot) {   // Bibel: vorwärts statt Deckung – der Kern gibt etwas zurück
             held.heile(GEFUEHL.nahLeben);
             if (spiel.heldId === 'volta') volta.energie = Math.min(volta.energie + GEFUEHL.nahEnergie, 100);
@@ -1125,14 +1128,14 @@ async function start() {
       if (musikUhr <= 0) {
         musikUhr = 0.25; let nah = Infinity;
         for (const g of gefecht.schlacht.gegner) if (g.leben > 0 && g.zustand !== 'tot') nah = Math.min(nah, Math.hypot(g.k.x - spieler.k.x, g.k.z - spieler.k.z));
-        musik.lage({ boss: gefecht.bosse.length > 0, ulti: kraefte.superK.aktiv > 0, kampf: klang.ctx && klang.letzterSchuss ? klang.ctx.currentTime - klang.letzterSchuss : Infinity, nah });
+        musik.lage({ boss: gefecht.bosse.length > 0, ulti: grossAn(), kampf: klang.ctx && klang.letzterSchuss ? klang.ctx.currentTime - klang.letzterSchuss : Infinity, nah });
       }
-      if ((kraefte.superK.aktiv > 0) !== warUlti) {
+      if (grossAn() !== warUlti) {
         warUlti = !warUlti;
         if (warUlti) {
           musik.ulti(spiel.heldId);   // his motif with the full orchestra, from the next bar
-          // bible: Funke's ultimate – "Backfire." spoken quietly, the pilot flame hisses, then his horn
-          if (spiel.heldId === 'funke') { stimme.sag('funke', 'Backfire.', 'leise'); anzeige.hinweis('Funke: “Backfire.”', 1.4); setTimeout(() => klang.zuendflamme(), 550); }
+          // bible: Funke's big moment (white heat) – "Backfire." spoken quietly, the pilot flame hisses, then his horn
+          if (spiel.heldId === 'funke') { stimme.sag('funke', 'Backfire.', 'leise'); anzeige.hinweis('WHITE HEAT – keep the flame on them', 1.6); klang.zuendflamme(); }
         }
       }
       if (lauf.art === 'mit') { ereignisse.schritt(dt); feuerbild.schritt(dt, [], flaschen.liste); }   // co-op guest: the host's story events and Funke's tank, as pictures
@@ -1170,8 +1173,8 @@ async function start() {
       anzeige.gegnerBalken(schlacht.gegner, kamera, _bv);
       if (istFunke && bildNr % 4 === 0) {
         let n = 0; for (const g of schlacht.gegner) if (g.leben > 0 && Math.hypot(g.k.x - k.x, g.k.z - k.z) < 45) n++;
-        anzeige.funke(true, brenner.hitze / 100, brenner.stufe >= 10 ? 'weiss' : brenner.stufe >= 5 ? 'glut' : '', n, ereignisse.leuteZahl);
-        schuss.hitze(brenner.flammenwerfer ? 1 : brenner.hitze / 100, brenner.stufe >= 10);
+        anzeige.funke(true, brenner.hitze / 100, brenner.weiss ? 'weiss' : brenner.stufe >= 5 ? 'glut' : '', n, ereignisse.leuteZahl);
+        schuss.hitze(brenner.hitze / 100, brenner.weiss);
         // overheating you can see: sparks and embers spit from the vents, more the hotter it is; a call-out when RMB is ready
         const hh = brenner.hitze / 100;
         if (hh > 0.35 && Math.random() < (hh - 0.3) * 1.6) for (const [ox, oy, oz] of SCHLITZE) {
@@ -1179,7 +1182,7 @@ async function start() {
           _u.set((Math.random() - 0.5) * 0.4, 1, (Math.random() - 0.5) * 0.4).applyQuaternion(kamera.quaternion).normalize();
           schuss.funkenWurf(_o, _u, hh > 0.9 ? 3 : 1, hh > 0.9 ? [1.0, 0.85, 0.5] : FEUER, 2.5);
         }
-        if (brenner.ueberhitzt && !warHeiss) anzeige.hinweis('OVERHEATED – right click!', 1.0);
+        if (brenner.ueberhitzt && !warHeiss) anzeige.hinweis('HOT – right click vents it', 1.0);
         warHeiss = brenner.ueberhitzt;
       } else if (H === 'granit' && bildNr % 4 === 0) anzeige.funke(true, glut.wert / 100, glut.weiss ? 'weiss' : 'granit', null, null);
       else if (H !== 'funke' && H !== 'granit') anzeige.funke(false);
@@ -1203,10 +1206,12 @@ async function start() {
     if (istFunke) {
       if ('f' + blaster.magazin !== munAlt) { munAlt = 'f' + blaster.magazin; munition.textContent = blaster.magazin; munition.dataset.max = blaster.groesse; munition.classList.toggle('knapp', blaster.magazin <= 6); }
       ladeAnzeige.style.width = blaster.laedt ? Math.round((1 - blaster.rest / blaster.ladezeit) * 100) + '%' : '0';
-    } else if (H === 'volta') {
+      if (blaster.laedt !== ladAlt) { ladAlt = blaster.laedt; waffeFeld.classList.toggle('laedt', !!ladAlt); }
+    } else if (ladAlt) { ladAlt = false; waffeFeld.classList.remove('laedt'); }
+    if (H === 'volta') {
       const e = Math.round(volta.energie);
       if ('v' + e !== munAlt) { munAlt = 'v' + e; munition.textContent = e; delete munition.dataset.max; munition.classList.toggle('knapp', volta.leer); ladeAnzeige.style.width = e + '%'; }
-    } else if (H !== 'granit') {
+    } else if (!istFunke && H !== 'granit') {
       const m = kraefte.munition(H), key = H + m.zahl + (m.knapp ? '!' : '');
       if (key !== munAlt) { munAlt = key; munition.textContent = m.zahl; delete munition.dataset.max; munition.classList.toggle('knapp', m.knapp); }
       ladeAnzeige.style.width = Math.round(m.balken * 100) + '%';

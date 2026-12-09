@@ -67,7 +67,7 @@
 
   /* ---------- Anzeige im Spiel ---------- */
   #hud { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 10; }
-  #rot { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at center, rgba(255, 30, 20, 0) 45%, rgba(255, 30, 20, 0.55) 100%); }
+  #rot { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at center, rgba(255, 30, 20, 0) 58%, rgba(255, 30, 20, 0.42) 100%); }
   #woher { position: absolute; left: 50%; top: 50%; width: 0; height: 0; opacity: 0; }
   #woher i { position: absolute; left: -70px; top: clamp(-190px, -24vh, -110px); width: 140px; height: 26px; background: radial-gradient(ellipse at 50% 100%, rgba(255, 59, 47, 0.95), rgba(255, 59, 47, 0) 70%); }
   /* Fadenkreuz: vier Striche, die bei Streuung auseinandergehen */
@@ -515,24 +515,41 @@
   @keyframes drehen { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { #super::before { animation: none; } }
   #super small { margin-top: 8px; }
-  /* rechts: Fähigkeitskacheln links neben der Munition */
-  #waffe { display: grid; grid-template-columns: auto auto; column-gap: 22px; align-items: end; bottom: max(22px, env(safe-area-inset-bottom)); transform: perspective(900px) rotateY(-16deg); transform-origin: right bottom; }
-  #chips { grid-column: 1; grid-row: 1 / span 3; margin: 0; gap: 10px; align-self: end; }
-  #waffe small, #munition, #ladeleiste { grid-column: 2; }
-  .chip { flex-direction: column-reverse; gap: 6px; opacity: 0.8; }
-  .chip b { width: 62px; height: 46px; box-sizing: border-box; padding: 0 6px; display: flex; align-items: center; justify-content: center; text-align: center; white-space: normal; font-size: 12px; line-height: 1;
-    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); background: linear-gradient(0deg, rgba(255, 255, 255, 0.26) var(--fuell), rgba(9, 15, 27, 0.72) var(--fuell)); }
-  .chip i { min-width: 26px; height: 18px; }
-  .chip u { top: -10px; right: -4px; }
-  #munition { font-size: clamp(42px, 4.6vw, 58px); }
+  /* rechts unten: schräge Reihe – Fähigkeits-Kacheln mit Symbol, daneben die Waffe als Umriss, Munition darüber */
+  #waffe { display: grid; grid-template-columns: auto auto; column-gap: 24px; align-items: end; bottom: max(22px, env(safe-area-inset-bottom)); transform: perspective(900px) rotateY(-16deg); transform-origin: right bottom; }
+  #chips { grid-column: 1; grid-row: 1 / span 3; margin: 0; gap: 7px; align-self: end; }
+  #munition, #waffe-bild, #ladeleiste { grid-column: 2; justify-self: end; }
+  #waffe #waffe-name { display: none; }
+  .chip { flex-direction: column-reverse; gap: 6px; opacity: 1; color: #fff; }
+  .chip b { width: 58px; height: 50px; box-sizing: border-box; padding: 0 6px; display: flex; align-items: center; justify-content: center; text-align: center; white-space: normal; font-size: 11px; line-height: 1;
+    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); color: rgba(255, 255, 255, 0.5);
+    background: linear-gradient(0deg, rgba(255, 255, 255, 0.3) var(--fuell), rgba(9, 15, 27, 0.68) var(--fuell)); }
+  .chip b svg { width: 30px; height: 30px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
+  .chip.bereit b { color: #fff; background: rgba(9, 15, 27, 0.68); box-shadow: inset 0 -4px 0 var(--heldfarbe, var(--gelb)); }
+  .chip.aktiv b { color: var(--nacht); background: var(--heldfarbe, var(--gelb)); box-shadow: none; }
+  .chip.aktiv b svg { filter: none; }
+  .chip i { min-width: 26px; height: 17px; font-size: 11px; opacity: 0.6; }
+  .chip.bereit i, .chip.aktiv i { opacity: 1; }
+  .chip u { top: -9px; right: -3px; }
+  #munition { font-size: clamp(40px, 4.2vw, 54px); margin-right: 4px; }
   #munition::after { content: '/' attr(data-max); font-size: 0.42em; color: rgba(255, 255, 255, 0.7); margin-left: 3px; }
   #munition:not([data-max])::after { content: none; }
+  #waffe-bild { width: 168px; height: 56px; margin-top: 2px; color: #fff; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.65)); transition: opacity 0.12s; }
+  #waffe-bild svg { display: block; width: 100%; height: 100%; }
+  #waffe.laedt #waffe-bild { opacity: 0.4; }
+  #ladeleiste { width: 150px; margin: 5px 6px 0 auto; }
   #funk { bottom: max(158px, calc(env(safe-area-inset-bottom) + 150px)); }
   #bossleiste { bottom: max(158px, calc(env(safe-area-inset-bottom) + 150px)); }
   #hud.bosskampf #funk { bottom: auto; }
   body.handy #leben, body.handy #waffe { transform: none; }
   body.handy #leben { padding-left: 52px; } body.handy #leben-bild { width: 44px; height: 44px; bottom: -2px; }
   body.handy #waffe { display: block; }
+  /* Justin (9 Dec): no GUI top right while playing – time and graphics live in the menu (keys T / O), the phone keeps its pause button */
+  #k-fps, #k-zeit, #k-stufe, #lagebild, #hud.lage #lagebild { display: none; }
+  body:not(.handy) #leiste { display: none; }
+  /* Funke has no Q: his big moment is the white heat of the rifle (heat arc around the crosshair) */
+  #hud.held-funke #super { display: none; }
+  body.handy #waffe-bild { display: none; } body.handy #waffe #waffe-name { display: block; }
 /* Balken über getroffenen Gegnern: Leben weiß, Rüstung gelb, Schild hell gestreift */
 #gegner-balken { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
 #gegner-balken .gb { position: absolute; left: 0; top: 0; height: 7px; display: flex; background: rgba(10,14,22,.55); clip-path: var(--schraeg, none); box-shadow: 0 0 0 1px rgba(255,122,31,.55); will-change: transform; }
@@ -548,7 +565,7 @@
 #hud.dunkel::before { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse at center, rgba(0,0,10,.35), rgba(0,0,12,.82)); pointer-events: none; z-index: 0; } #hitze.voll circle { stroke: #ff3a1f; animation: hitzeBlink .35s infinite alternate; } #hitze.kalt circle { stroke: #7d8796; }
 @keyframes hitzeBlink { to { opacity: .35; } }
 #lagebild { position: absolute; right: 24px; top: 96px; font: 700 15px/1.2 var(--schrift, sans-serif); color: #e9eef5; text-shadow: 0 1px 2px #000; letter-spacing: .04em; display: none; text-align: right; }
-#hud.lage #lagebild { display: block; } #lagebild b { color: #ff7a1f; } #lagebild i { color: #ffc531; font-style: normal; }
+#lagebild b { color: #ff7a1f; } #lagebild i { color: #ffc531; font-style: normal; }
 </style>
 </head>
 <body>
@@ -639,7 +656,7 @@
   <div id="punkte"></div>
   <div id="funk" data-knopf="weiter"><span id="funk-wer"></span><span id="funk-text"></span></div>
   <div id="super"><div id="super-ring"><b id="super-zahl">0</b></div><small id="super-name"></small></div>
-  <div id="waffe"><div id="chips"></div><small id="waffe-name">FIRE ROUNDS</small><div id="munition">24</div><div id="ladeleiste"><div id="ladebalken"></div></div></div>
+  <div id="waffe"><div id="chips"></div><small id="waffe-name">FIRE ROUNDS</small><div id="munition">24</div><div id="waffe-bild"></div><div id="ladeleiste"><div id="ladebalken"></div></div></div>
   <div class="daumen"><div id="stick"><div id="knauf"></div></div>
   <div class="knopf" id="t-feuer" data-knopf="feuer">FIRE</div><div class="knopf" id="t-sprung" data-knopf="sprung">JUMP</div><div class="knopf" id="t-laden" data-knopf="nachladen">RELOAD</div><div class="knopf" id="t-rennen" data-knopf="rennen">RUN</div><div class="knopf" id="t-weg" data-knopf="ausweichen">ROLL</div><div class="knopf" id="t-schild" data-knopf="schild">SHIELD</div><div class="knopf" id="t-super" data-knopf="super">SUPER</div></div>
   <div id="leiste"><span id="k-fps"></span><button id="k-zeit" data-knopf="zeit"></button><button id="k-stufe" data-knopf="qualitaet"></button><button id="k-pause" data-knopf="pause">II</button></div>

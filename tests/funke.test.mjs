@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Brenner, FUNKE, flaschenKnall, ultiFuerAbschuss } from '../quelle/funke.js';
+import { Brenner, FUNKE, flaschenKnall } from '../quelle/funke.js';
 import { Schlacht, ARTEN } from '../quelle/gegner.js';
 import { Raum } from '../quelle/kollision.js';
 import { Held } from '../quelle/held.js';
@@ -14,32 +14,52 @@ test('Rifle: 14 damage, 8 shots a second, magazine 24', () => {
   assert.equal(FUNKE.gewehr.magazin, 24);
 });
 
-test('Overheat: about a quarter level per hit, +5 % a level, at most +50 %, cools slowly after 2.5 s without a hit', () => {
+test('Overheat: a fifth of a level per hit, +5 % a level, at most +50 %, cools slowly after 2.5 s without a hit', () => {
   const b = new Brenner();
   assert.equal(b.faktor, 1);
-  for (let i = 0; i < 12; i++) b.treffer();
+  for (let i = 0; i < 15; i++) b.treffer();
   assert.equal(b.stufe, 3); assert.ok(Math.abs(b.faktor - 1.15) < 1e-9);
-  for (let i = 0; i < 19; i++) b.treffer();
+  for (let i = 0; i < 24; i++) b.treffer();
   b.schritt(2.4); assert.equal(b.stufe, 8, 'still hot before 2.5 s');
   b.schritt(0.2); b.schritt(2); assert.ok(b.stufe >= 5, 'cools slowly');
   for (let i = 0; i < 10; i++) b.schritt(1);
   assert.equal(b.faktor, 1);
 });
 
-test('Fully overheated (100 %): the rifle locks until it is down to 40 %, cooling at once – or RMB vents it', () => {
+test('White heat is the top of the overheat: two magazines of hits in a row, no lock, no key', () => {
   const b = new Brenner();
-  for (let i = 0; i < 40; i++) b.treffer();
-  assert.ok(Math.abs(b.faktor - 1.5) < 1e-9); assert.ok(b.gesperrt);
-  b.schritt(1); assert.ok(b.gesperrt && b.stufe < 10, 'cools right away');
-  for (let i = 0; i < 4; i++) b.schritt(0.5);
-  assert.ok(!b.gesperrt && b.stufe <= 4);
-  for (let i = 0; i < 40; i++) b.treffer();
-  assert.ok(b.ablassen()); assert.ok(!b.gesperrt, 'venting unlocks');
+  let n = 0; while (!b.weiss && n < 200) { b.treffer(); n++; }
+  assert.ok(n >= 44 && n <= 52, `${n} hits to white heat (Justin: must take a while)`);
+  assert.ok(b.weiss && b.flammenwerfer, 'the rifle turns into the flamethrower by itself');
+  assert.equal(b.gesperrt, undefined, 'the rifle no longer locks');
+  assert.equal(b.ulti, undefined, 'no Q');
+  assert.equal(FUNKE.ulti, undefined);
+});
+
+test('White heat stays while the flame keeps hitting, and falls back after one second without a hit', () => {
+  const b = new Brenner();
+  while (!b.weiss) b.treffer();
+  for (let i = 0; i < 100; i++) { b.schritt(0.1); b.flammeTrifft(); }
+  assert.ok(b.weiss, 'ten seconds of flame on target: still white');
+  b.schritt(0.9); assert.ok(b.weiss, 'under a second: still white');
+  b.schritt(0.2); assert.ok(!b.weiss, 'a second without a hit: back');
+  assert.equal(b.stufen, FUNKE.weissglut.fallAuf, 'falls back to hot, not to cold');
+  assert.ok(b.ueberhitzt, 'RMB still works after the fall');
+  assert.deepEqual([FUNKE.weissglut.halt, FUNKE.weissglut.reichweite], [1, 12]);
+});
+
+test('White heat: burning ground does not hold it (only hits do); RMB vents it at full force and ends it', () => {
+  const b = new Brenner();
+  while (!b.weiss) b.treffer();
+  b.schritt(1.1, true); assert.ok(!b.weiss);
+  while (!b.weiss) b.treffer();
+  const p = b.ablassen();
+  assert.equal(p.schaden, FUNKE.ablassen.max); assert.ok(!b.weiss); assert.equal(b.stufen, 0);
 });
 
 test('Heatproof: in burning ground the rifle does not cool down', () => {
   const b = new Brenner();
-  for (let i = 0; i < 24; i++) b.treffer();
+  for (let i = 0; i < 30; i++) b.treffer();
   for (let i = 0; i < 10; i++) b.schritt(0.5, true);
   assert.equal(b.stufe, 6);
 });
@@ -47,14 +67,13 @@ test('Heatproof: in burning ground the rifle does not cool down', () => {
 test('Vent pressure (RMB): only from half heat, 80 at half up to 400 at full, then cold', () => {
   const b = new Brenner();
   assert.equal(b.ablassen(), null, 'cold rifle: nothing');
-  for (let i = 0; i < 25; i++) b.treffer();
-  const p = b.ablassen(); assert.ok(p && Math.abs(p.schaden - (80 + 64 * (25 * 0.26 - 5))) < 1e-6, String(p && p.schaden));
+  for (let i = 0; i < 30; i++) b.treffer();
+  const p = b.ablassen(); assert.ok(p && Math.abs(p.schaden - (80 + 64 * (30 * 0.21 - 5))) < 1e-6, String(p && p.schaden));
   assert.equal(b.stufe, 0, 'rifle is cold');
   b.schritt(1.01);
-  for (let i = 0; i < 40; i++) b.treffer();
+  for (let i = 0; i < 50; i++) b.treffer();
   assert.equal(b.ablassen().schaden, 400);
 });
-
 
 test('Pressure tank (E): thrown far, every 8 s', () => {
   const b = new Brenner();
@@ -71,22 +90,13 @@ test('Pressure tank blast grows with the heat of the rifle: 3.5 m / 110 cold, 11
   assert.deepEqual([weiss.radius, weiss.schaden], [11, 450]);
   assert.ok(halb.radius > kalt.radius && halb.radius < weiss.radius && halb.schaden > kalt.schaden);
   assert.deepEqual(flaschenKnall(0, true).radius, 11);
-  const b = new Brenner(); for (let i = 0; i < 40; i++) b.treffer();
+  const b = new Brenner(); for (let i = 0; i < 50; i++) b.treffer();
   assert.equal(b.knall().schaden, 450);
 });
 
 test('Halligan (V): 40 damage', () => {
   const b = new Brenner();
   assert.equal(b.halligan().schaden, 40);
-});
-
-test('Flamethrower: 8 s, 12 m, 320 a second, then the rifle comes back', () => {
-  const b = new Brenner();
-  b.ulti();
-  assert.ok(b.flammenwerfer);
-  assert.deepEqual([FUNKE.werfer.dauer, FUNKE.werfer.reichweite, FUNKE.werfer.dps], [8, 12, 520]);
-  for (let i = 0; i < 8; i++) b.schritt(1.01);
-  assert.ok(!b.flammenwerfer);
 });
 
 test('Armour: Funke has 25 yellow armour that halves damage, then health takes the rest', () => {
@@ -121,15 +131,4 @@ test('Grenade patch: 25 damage a second inside, sets robots alight, goes out', (
   assert.ok(S.imFeuer(1, 1) && !S.imFeuer(5, 0));
   for (let i = 0; i < 6; i++) S.schritt(1, spielerWeit, []);
   assert.ok(!S.imFeuer(0, 0), 'burnt out after 6 s');
-});
-
-test('Flamethrower charge: hard to get – over 16 minutes by time alone, faster by bringing robots down', () => {
-  const zeit = 100 / FUNKE.ulti.jeSekunde;
-  assert.ok(zeit >= 960 && zeit <= 1200, `${zeit} s to full by time alone`);
-  assert.equal(ultiFuerAbschuss('laeufer'), 1.5);
-  assert.ok(ultiFuerAbschuss('brecher') > ultiFuerAbschuss('laeufer'));
-  assert.ok(ultiFuerAbschuss('krabbler') < 1, 'swarm drones barely count');
-  // a mission's worth: about six minutes and some forty Walkers come to roughly one flamethrower
-  const mission = 360 * FUNKE.ulti.jeSekunde + 40 * ultiFuerAbschuss('laeufer');
-  assert.ok(mission >= 90 && mission < 130, `${mission}`);
 });

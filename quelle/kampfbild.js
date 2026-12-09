@@ -105,7 +105,7 @@ export class Kampfbild {
     scene.add(this.bolzen.netz, this.strahlen.netz, this.messung.netz);
     this.saeulen = [];             // { x, z, rest, dauer }
     this.marken = [];              // dauerhafte Lichtsäulen: { x, z, farbe }
-    this.marke = bolzenNetz(6, [0.2, 0.85, 1.0], 14); scene.add(this.marke.netz);
+    this.marke = bolzenNetz(6, [0.2, 0.85, 1.0], 2.6); scene.add(this.marke.netz);   // Justin (9 Dec): a thin, faint thread of light, not a wall
     this.licht = new THREE.PointLight(0xffa040, 0, 40, 1.4); scene.add(this.licht);
     // Trümmer
     const N = 70;
@@ -305,7 +305,11 @@ export class Kampfbild {
     // Wegmarken (dauerhafte Lichtsäulen, pulsieren)
     const Mk = this.marke;
     n = 0;
-    for (const m of this.marken) if (n < Mk.n) Mk.setze(n++, m.x, 0, m.z, m.x, 90, m.z, 0.5 + 0.2 * Math.sin(this.zeit * 3));
+    for (const m of this.marken) if (n < Mk.n) {
+      // fades out as you come close (the arrow and the lanterns lead the last metres)
+      const nah = kamera ? Math.max(0, Math.min(1, (Math.hypot(m.x - kamera.position.x, m.z - kamera.position.z) - 8) / 30)) : 1;
+      Mk.setze(n++, m.x, 0, m.z, m.x, 55, m.z, (0.13 + 0.03 * Math.sin(this.zeit * 2)) * nah);
+    }
     for (; n < Mk.n; n++) Mk.aus(n);
     Mk.fertig();
     this.boss.schritt(dt, bosse, arena, kamera);

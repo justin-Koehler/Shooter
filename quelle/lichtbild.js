@@ -44,7 +44,7 @@ const LIEFERFARBEN = ['#f0f0ee', '#e8c020'];
 
 const FARBE = {
   boden: '#a39d90', strasse: '#4b4c50', platz: '#a49c8c', park: '#4f7a45', see: '#3d6f8c', meer: '#2f5a78', fluss: '#3a6782',
-  bruecke: '#7a7670', steg: '#6b5440', denkmal: '#d8c690', bildschirm: '#8fe6ff', leuchtturm: '#f0ece0', viadukt: '#8a8478',
+  bruecke: '#7a7670', steg: '#6b5440', denkmal: '#d8c690', bildschirm: '#5fb4d2', leuchtturm: '#f0ece0', viadukt: '#8a8478',
   stuetze: '#77716a', baum: '#3f6a34', sperre: '#d8b030', kaikante: '#8a8680', kulisse: '#4c5058', mast: '#c0c4c8', grau: '#9a9da2',
   barrikade: '#c8c2b4', wrack: '#7a4a3a', rampe: '#e08a2a',
 };
@@ -182,23 +182,28 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
   const leben = new Strassenleben(scene, M, G, { schatten, extra: { formen: fein.formen, stuecke: fein.stuecke, malen: BS.farbe } });
   // screens all over the city (strassenplan.js): thin boxes on the walls, the same material and broadcast as on the plaza
   const wandSchirme = leben.plan.fassade.filter((f) => f.art === 'schirm').map((f) => ({ cx: f.x + f.nx * 0.14, cz: f.z + f.nz * 0.14, w: f.breit, d: 0.28, y0: f.y, y1: f.y + f.hoch, dreh: Math.atan2(-f.nx, f.nz) }));
-  for (const t of wandSchirme) schirme.kasten(t, col('#ffffff'));
+  const wandS = new Sammler();
+  for (const t of wandSchirme) wandS.kasten(t, col('#ffffff'));
   const mBoden = boden.mesh(BS.grund, 'boden'); mBoden.receiveShadow = true;
   const mAsphalt = asphalt.mesh(BS.asphalt, 'asphalt'); mAsphalt.receiveShadow = true;
   const mHaus = haeuser.mesh(M.matt, 'haeuser'); mHaus.castShadow = true; mHaus.receiveShadow = true;
   const mFassade = fassaden.mesh(fensterStoff(M.matt), 'fassaden'); mFassade.castShadow = true; mFassade.receiveShadow = true;
   const mWasser = wasser.mesh(M.matt, 'wasser');
-  // die 400 Bildschirme am Platz: leuchten blau, sind in der dunklen Minute aus und werden am Ende von Auftrag 1 weiß
-  const schirmMat = new THREE.MeshStandardMaterial({ color: '#1a2630', emissive: new THREE.Color(FARBE.bildschirm), emissiveIntensity: 0.9, roughness: 0.4, vertexColors: true });
+  // die 400 Bildschirme am Platz: leuchten blau (gedämpft – Justin, 9 Dec: the blue light was too much), sind in der dunklen Minute aus und werden am Ende von Auftrag 1 weiß
+  const SCHIRM_HELL = 0.42;
+  const schirmMat = new THREE.MeshStandardMaterial({ color: '#1a2630', emissive: new THREE.Color(FARBE.bildschirm), emissiveIntensity: SCHIRM_HELL, roughness: 0.4, vertexColors: true });
   const mSchirm = schirme.mesh(schirmMat, 'bildschirme');
+  // wall screens on standby: dark glass with a faint glow (Justin, 9 Dec: the bright blue was too much); the broadcast picture lights them
+  const wandMat = new THREE.MeshStandardMaterial({ color: '#0d141c', emissive: new THREE.Color('#2f7896'), emissiveIntensity: 0.16, roughness: 0.25, metalness: 0.2, vertexColors: true });
+  const mWand = wandS.mesh(wandMat, 'wandschirme');
   const lampenMat = new THREE.MeshStandardMaterial({ color: '#fff2d0', emissive: new THREE.Color('#ffd9a0'), emissiveIntensity: 1.6, roughness: 0.5, vertexColors: true });
   const mLampen = lampen.mesh(lampenMat, 'innenlampen');
-  welt.add(mBoden, mAsphalt, mWasser, mHaus, mFassade, mSchirm, mLampen);
+  welt.add(mBoden, mAsphalt, mWasser, mHaus, mFassade, mSchirm, mWand, mLampen);
   const innenLicht = (an) => { lampenMat.emissiveIntensity = an ? 1.6 : 0.02; };
   const setzeSchirme = (art) => {
-    if (art === 'aus') { schirmMat.emissiveIntensity = 0; }
-    else if (art === 'weiss') { schirmMat.emissive.set('#ffffff'); schirmMat.emissiveIntensity = 2.4; }
-    else { schirmMat.emissive.set(FARBE.bildschirm); schirmMat.emissiveIntensity = 0.9; }
+    if (art === 'aus') { schirmMat.emissiveIntensity = 0; wandMat.emissiveIntensity = 0; }
+    else if (art === 'weiss') { schirmMat.emissive.set('#ffffff'); schirmMat.emissiveIntensity = 2.4; wandMat.emissive.set('#ffffff'); wandMat.emissiveIntensity = 1.2; }
+    else { schirmMat.emissive.set(FARBE.bildschirm); schirmMat.emissiveIntensity = SCHIRM_HELL; wandMat.emissive.set('#2f7896'); wandMat.emissiveIntensity = 0.16; }
   };
   // the Architect's broadcast: a picture plane just in front of every screen (plaza: facing the plaza; walls: facing the street), shown only while he speaks
   const sendeGeo = new THREE.BufferGeometry(), sp = [], su = [], si = [];

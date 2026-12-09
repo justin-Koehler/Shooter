@@ -102,7 +102,7 @@ export class Menue {
           + `<h3>${h.name}</h3><span class="titel">${h.titel}</span><p>${h.text}</p>`
           + `<div class="werte"><span>Health</span><i>${balken(h.werte.leben)}</i><span>Speed</span><i>${balken(h.werte.tempo)}</i><span>Range</span><i>${balken(h.werte.reichweite)}</i><span>Power</span><i>${balken(h.werte.wucht)}</i></div>`
           + `<ul>${h.tasten.filter((t) => !t.startsWith('Q')).map((t) => `<li>${t}</li>`).join('')}</ul>`
-          + `<div class="superzeile"><b>Q · ${h.super.name}</b><br>${h.super.text}</div></div>`;
+          + `<div class="superzeile"><b>${h.super.ohneTaste ? '' : 'Q · '}${h.super.name}</b><br>${h.super.text}</div></div>`;
         K.appendChild(b);
       }
     }
