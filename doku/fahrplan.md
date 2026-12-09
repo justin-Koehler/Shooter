@@ -1,59 +1,65 @@
 # IRON PANTHEON – Fahrplan
 
-Wie wir die Bibel Schritt für Schritt umsetzen. Regel aus der Bibel: erst mit grauen Klötzen spielbar, dann schön.
-Nach jedem Schritt: Tests grün, spielbarer Stand, Push, Seite neu veröffentlichen.
+Quelle: Bibel (alle 8 Tabs) + Bestand im Code. Regel: erst Graubox spielbar, dann schön.
+Nach jedem Schritt: Tests grün, spielbarer Stand, Push, Seite neu.
+
+## Ziel laut Bibel (fest)
+5 Helden (Funke, Granit, Volta, Zirkel, Lot) · 18 Aufträge in 6 Kapiteln · 1 Partnerheld je Auftrag ·
+6 Umbauten je Held · 3 Bereinigte · 4 Kolosse + KERN · 6 Cutscenes · 7 Schlüsselorte · 1 Lied, 5 Motive, 4 Musikstufen.
 
 ## Erledigt
-- Phase 0: Bibel und Grundlagen
-- Phase 1: Stadtplan Lighthaven
-- Phase 2: begehbare Graubox, Kampagne läuft in Lighthaven, neue Oberfläche
+Phase 0–2: Bibel, Stadtplan, Graubox, Kampagne in Lighthaven, neue Oberfläche.
+Phase 3 zum Teil: Roboter kommen überall hin, Wahrzeichen von 91 % sichtbar, 12 von 22 Kampfplätzen gut.
 
-## Phase 3 – Graubox testen (läuft)
-Werkzeug: `node werkzeuge/spieltest.mjs`, Bericht in `doku/phase3-spieltest.md`
-- [x] Roboter kommen überall hin (160 von 160), Ring um das Denkmal
-- [x] Wahrzeichen von 91 % der Straßen zu sehen (höherer Turm, Mast, Schirme, Leuchtturm)
-- [x] Deckung am Bordstein, Rampen mit Hochpunkt an Kampfplätzen (12 von 22 gut)
-- [ ] 3.1 Restliche 10 Kampfplätze: Deckung und Hochpunkt
-- [ ] 3.2 Lange Blicke: 18 von 38 Straßenenden sehen nichts Großes (Kräne, Leuchtfeuer)
-- [ ] 3.3 Drei Ebenen: Hochbahn begehbar (Treppen), ein Dach, ein Tunnelstück
-- [ ] 3.4 Im Browser prüfen, veröffentlichen
+## Stufe A – Graubox fertig (Phase 3)
+- [ ] A1 Restliche 10 Kampfplätze: Deckung, Hochpunkt, etwas für jeden Helden (Kante, Laternen, lange Linie)
+- [ ] A2 Lange Blicke: 18 von 38 Straßenenden ohne Ziel
+- [ ] A3 Drei Ebenen: Treppe auf die Hochbahn, ein Dach, Tunnelstück Baulos 7
+- [ ] A4 Browser-Test, veröffentlichen
 
-## Phase 4 – Mission 1 komplett spielbar (Vertical Slice)
-- [ ] 4.1 **Gegner im Hero-Shooter-Maß** (Wunsch): Leben, Rüstung, Schild als Balken über Gegnern.
-      Richtwerte: Späher 75, Läufer 200, Krabbler 40, Brecher 400 + 200 Rüstung, Koloss 3000 + 1500 Schild.
-      Heldenschaden passend neu skalieren. Kern = Schwachstelle mit doppeltem Schaden.
-- [ ] 4.2 Gegner klüger: jeder Typ eine Aufgabe (Läufer drängen, Späher stören von oben,
-      Brecher zwingt zum Ausweichen, Verwahrer nimmt Bürger mit). Starke Angriffe 0,5 s vorher angekündigt.
-      Gegner kommen sichtbar an. Gleichschritt der Legion. Zwei Schwierigkeiten: schwer = klüger und schneller.
-- [ ] 4.3 Treffergefühl: Trefferzeichen, Volltreffer heller, kurzer Bildstopp, roter Rand zur Schussrichtung,
-      Roboter zerfallen je Typ anders, Sprung kurz nach der Kante, gemerkte Eingabe, Nachladen an der Waffe.
-- [ ] 4.4 Partnerheld: folgt, nie in der Schusslinie, macht 1/3 Schaden, sagt an, was er tut,
-      aufhelfen, Pfeil am Rand, Tipp nach drei Toden.
-- [ ] 4.5 Bürger und Verbündete: ducken, fliehen, zeigen, danken. Zurufe höchstens alle 20 s.
-- [ ] 4.6 Mission 1 als Einführung: zeigen, üben, prüfen. Ziel in einem Satz oben und als Marke.
-      Funk mit Untertitel und Protokoll. Speicherpunkt vor jedem Kampf. In 5 s wieder im Spiel. Ruhige Minute nach Kampf.
-- [ ] 4.7 Ton: eigener Klang je Robotertyp, Ton aus der richtigen Richtung, Warnungen lauter als Musik, drei Regler.
-- [ ] 4.8 Test durch jemand Fremdes, drei Prüffragen.
+## Stufe B – Kampf im Hero-Shooter-Maß
+- [ ] B1 Gegner mit Leben, Rüstung, Schild (dein Wunsch). Balken erst nach Treffer.
+      Vorschlag: Späher 75, Läufer 200, Krabbler 40, Brecher 300 + 200 Rüstung, Koloss 3000 + 1500 Schild.
+      Heldenwerte und Schaden dazu neu abstimmen. Kern = Schwachstelle.
+- [ ] B2 Jede Art eine Aufgabe: Läufer-Trupps sichern Türen, Späher kreist und meldet, Brecher sucht tragende Wände.
+      Gleichschritt. Starke Angriffe 0,5 s angekündigt. Gegner kommen sichtbar an.
+- [ ] B3 Neuer Gegner Verwahrer: trägt Bürger weg, stoppen ohne die Person zu treffen.
+- [ ] B4 Treffergefühl: Volltreffer heller, kurzer Bildstopp, Zerfall je Typ, Sprung nach der Kante, gemerkte Taste.
+- [ ] B5 Eigenes Geräusch je Robotertyp, gefährlichster am lautesten.
+- [ ] B6 Zwei Schwierigkeiten: schwer = klüger und schneller.
 
-## Phase 5 – Produktion
-- [ ] 5.1 Alle Missionen fest in Lighthaven bauen (eigene Orte statt Umrechnung), jede mit einer eigenen Sache.
-- [ ] 5.2 Innenräume: Wache 9, Klinikkeller, Stockwerk 30, Gewölbe.
-- [ ] 5.3 Helden nach Bibel abgleichen und abstimmen.
-- [ ] 5.4 Musik nach Tab „Musik“.
-- [ ] 5.5 Geschichte: Reden beim Laufen, Zwischenszenen höchstens 1 Minute und überspringbar.
-- [ ] 5.6 Stadt verändert sich ab Kapitel 4 (KERN macht alles gerade und still).
-- [ ] 5.7 Speichern nach jedem Auftrag, alte Spielstände laden weiter.
-- [ ] 5.8 Zugänglichkeit: Untertitelgröße, Form zur Farbe, Wackeln und Blitze aus, Tasten umlegen, Touch.
-- [ ] 5.9 Kampagne Teil 2 „Das Echo“.
+## Stufe C – Helden nach Bibel (Bibel-Stufen 1 und 4)
+- [ ] C1 Funke, Granit, Volta umbauen: Zweitfeuer, Kraft, Passiv, eigene Regel (Hitze, Glut, Freileitung), Überkraft mit Ansage
+- [ ] C2 Heldenakten in der Heldenwahl
+- [ ] C3 Haken, Frost, Kurbel, Schatten: aus der Wahl nehmen (Bibel: bei 5 Helden bleiben)
 
-## Phase 6 – Kunst
-- [ ] 6.1 Baukasten aus etwa 10 Hausbausteinen, eigene Höhe je Viertel, Fenster als Lichtmuster, Kopien zeichnen.
-- [ ] 6.2 Kulisse in 2–3 Reihen mit Dunst, Ränder mit Grund aus der Geschichte.
-- [ ] 6.3 Leben: Schiffe, Züge, Kräne, Scheinwerfer, Dampf, Tauben, Wäsche. Wetter und Stimmung je Auftrag.
-- [ ] 6.4 Figuren mit klarem Umriss, atmen, Gesten. Zehn Bürger mit fünf Bewegungen.
-- [ ] 6.5 Leistung: 60 Bilder/s Laptop, 30 Handy. Einfacher in der Ferne. Ladebalken.
+## Stufe D – Kapitel 1 komplett (Bibel-Stufen 2, 3, 5, 6)
+- [ ] D1 Kampagne auf 18 Aufträge umstellen, Kapitel 1 = Blech am Platz, Sendepause, Lindenpark
+- [ ] D2 Partnerheld: Wahl vor dem Auftrag, kämpft selbst, eine Befehlstaste, aufhelfen, 1/3 Schaden
+- [ ] D3 Bürger und Verbündete: ducken, fliehen, danken
+- [ ] D4 Ziel oben, Marke in der Welt, laternengelbe Führung, Funk mit Protokoll, Speicherpunkte, Neustart in 5 s
+- [ ] D5 Werkbank mit erstem Umbau
+- [ ] D6 Cutscene-System (Comic-Tafeln) und „Feierabend“
+- [ ] D7 Musik Weg A (im Browser erzeugt): Lichterlied, 4 Stufen, Heldenmotive; Regler Musik/Effekte/Stimmen
+- [ ] D8 Fremdtest mit drei Prüffragen
 
-## Offen (deine Entscheidung)
-- Auf welchen Geräten muss das Spiel laufen?
-- Wer testet neue Aufträge als Erster?
-- Skill „ponytail“: woher?
+## Stufe E – Kapitel 2 bis 6 (Bibel-Stufen 7–11)
+- [ ] E1 Kapitel 2 + Koloss Grundstein
+- [ ] E2 Zirkel spielbar + Kapitel 3 (Richtfest)
+- [ ] E3 Lot spielbar
+- [ ] E4 Kapitel 4 + Bereinigte Bergung; Stadt wird gerade und still
+- [ ] E5 Kapitel 5/6, Netz, Abriss, Schlussstein, Finale mit KERN, alle Cutscenes
+- [ ] E6 Innenräume: Wache 9, Klinikkeller, Funkhaus, Brask-Turm 14 und 30, Gewölbe
+
+## Stufe F – Zusatz und Kunst (Bibel-Stufe 12, Phase 6)
+- [ ] F1 Heldenmissionen und zweite Umbauten
+- [ ] F2 Hausbausteine, Kulisse, belebte Stadt, Wetter je Auftrag
+- [ ] F3 Leistung: 60 fps Laptop, 30 Handy
+- [ ] F4 Zugänglichkeit: Untertitelgröße, Farbschwäche, Wackeln/Blitze aus, Tasten umlegen
+
+## Widersprüche – du entscheidest
+1. Bibel: Helden haben 80–190 Leben. Hero-Shooter-Maß: eher 200–250. Was gilt?
+2. Bibel: keine Minikarte. Spiel hat eine. Weg damit?
+3. Bibel: 5 Helden. Spiel hat 7 (Haken, Frost, Kurbel, Schatten extra). Streichen oder behalten?
+4. Bibel: 18 Aufträge. Spiel hat 30. Neu schreiben?
+5. Offen aus der Bibel: Geräte, Erst-Tester, Musik Weg A/B.
