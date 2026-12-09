@@ -15,7 +15,7 @@ export class Spieler {
     this.ort = new THREE.Vector3();
     this.richtung = new THREE.Vector3();
     this.gesperrt = false;   // z. B. wenn der Held gefallen ist
-    this.flugErlaubt = true; this.beben = 0;
+    this.flugErlaubt = true; this.beben = 0; this.wackeln = true;
     this.darfRennen = true; this.dash = 0; this.dashX = 0; this.dashZ = 0; this.dashSeit = 0; this.roll = 0;
     // je Held verschieden (siehe helden.js); schwebt/gleitet setzt das Spiel je Runde
     this.laufTempo = 5.0; this.rennTempo = 8.6; this.luftZug = 3.5; this.sprungKraft = 6.6;
@@ -97,6 +97,7 @@ export class Spieler {
     const sollRoll = this.dash > 0 ? -this.dashSeit * 0.11 : 0;
     this.roll += (sollRoll - this.roll) * Math.min(1, 18 * dt);
     c.rotation.z = this.roll;
+    if (!this.wackeln) this.beben = 0;
     if (this.beben > 0.002) { const b = this.beben * 0.035; c.rotation.x += (Math.random() - 0.5) * b; c.rotation.y += (Math.random() - 0.5) * b; c.rotation.z += (Math.random() - 0.5) * b; this.beben *= Math.max(0, 1 - 6 * dt); }
     const sollFov = 72 + (e.rennen && this.tempo > 6 && this.fovPlus >= 0 ? 6 : 0) + this.fovPlus;
     if (Math.abs(c.fov - sollFov) > 0.05) { c.fov += (sollFov - c.fov) * Math.min(1, (this.fovPlus < -10 || c.fov < 60 ? 16 : 8) * dt); c.updateProjectionMatrix(); }

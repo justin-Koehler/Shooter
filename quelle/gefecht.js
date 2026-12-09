@@ -145,7 +145,7 @@ export class Gefecht {
     }
     if (t) {
       const punkt = o.clone().addScaledVector(d, t.t);
-      const w = typeof schaden === 'function' ? schaden(t.t, t) : schaden, st = opt && opt.stoss;
+      const w = typeof schaden === 'function' ? schaden(t.t, t) : schaden, st = opt && opt.stoss !== undefined ? opt.stoss : 1.2;   // Bibel: jeder Treffer bewegt das Ziel
       S.treffe(t.g, w, t.kopf, t.kern, (opt && opt.wucht) || 1, st ? { x: d.x * st, z: d.z * st } : null);
       t.g.kopfZuletzt = t.kopf || t.kern;
       _n.copy(d).multiplyScalar(-1);

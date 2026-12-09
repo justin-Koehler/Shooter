@@ -6,6 +6,10 @@ Nach jedem Schritt: Tests grün, spielbarer Stand, Push, Seite neu.
 ## Bauplan der Bibel (Stand 9. Dezember, Tab „Start hier“) – gilt ab jetzt
 Sicherungspunkt vor Stufe 1: Commit cfaeee1. Eine Stufe ist fertig, wenn sie gespielt und geprüft ist.
 - [ ] 1 Leerer Platz: Funke mit Wucht und Nachsicht (Tab Spielgefühl) gegen einzelne Läufer – fertig, wenn Laufen, Schießen und ein Gegner Spaß machen (Urteil: Nutzer)
+      Gebaut: Menü „Empty Plaza“ (?stadt=lichthafen&modus=platz), Nachsicht (Puffer, letzte 15 %, kein Tod aus vollem Leben),
+      versteckte Kniffe (letzter Schuss ×2, Warnschuss, max. 3 Schützen, Nahabschuss heilt, Gnade nach 3 Toden, Druck bei sauberer Welle),
+      Wucht (Treffer stößt zurück, Bass im Schuss, Zeitlupe am Wellenende, Wackeln/Blitze abschaltbar).
+      Später: Bürger retten lädt Überkraft (keine Bürger bisher), Roboter kippen über Geländer (Physik). Offen: Urteil des Nutzers.
 - [x] 2 Funkes Feuer: Hitze, Flammenstoß, Druckstoß mit Rückstoß (in Stufe C gebaut)
 - [ ] 3 Drei Probestücke für Kniffe, je 2 Minuten, graue Klötze – mindestens zwei machen Spaß
 - [ ] 4 Auftrag 1 ganz: Bauform, Führung, Funksprüche, Musikstufen – ein Tester erzählt ihn richtig nach

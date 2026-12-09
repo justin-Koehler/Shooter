@@ -49,6 +49,7 @@ export class Klang {
     this._ton('sawtooth', 1150 * v, 170, 0.14, 0.2);
     this._ton('square', 420 * v, 70, 0.11, 0.16);
     this._stoss(0.09, 2600, 0.3, 'highpass');
+    this._ton('sine', 120 * v, 42, 0.13, 0.26);   // Bibel: jeder Schuss hat einen Bass
   }
   einschlag(weit) {
     if (!this.ctx) return;

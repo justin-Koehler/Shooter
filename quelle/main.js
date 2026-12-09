@@ -125,6 +125,7 @@ async function start() {
   const eingabe = new Eingabe(canvas);
   const spieler = new Spieler(kamera, raum, eingabe);
   eingabe.empf = parseFloat(merk.hol('empf')) || 1;
+  spieler.wackeln = merk.hol('wackeln') !== 'aus';   // Bibel: Bildwackeln und Blitze lassen sich abschalten
   klang.laut(merk.hol('laut') === null ? 0.7 : parseFloat(merk.hol('laut')) || 0);
   const anzeige = new Anzeige();
   if (GB) {
@@ -241,13 +242,13 @@ async function start() {
       wellen: bw ? `Rekord: Welle ${bw} · ${bp.toLocaleString('de-DE')} Punkte` : 'Hold the city as long as you can',
     });
   };
-  const einstellInfo = () => menue.einstellungen({ stufe: spiel.stufe, schwer: spiel.schwer, empf: eingabe.empf, laut: klang.pegel });
+  const einstellInfo = () => menue.einstellungen({ wackeln: spieler.wackeln, stufe: spiel.stufe, schwer: spiel.schwer, empf: eingabe.empf, laut: klang.pegel });
 
   const beginne = (art, opt = {}) => {
     klang.start();
     gefecht.raeume(); held.neu(); brenner.neu(); funkeFeuer.length = 0; glut.neu(); leitung.neu(); vollesMagazin(); klang.musik(0); gefecht.bossPlan = null; stelleDinge(); zahlen.leeren(); schlacht.zahlen.length = 0;
     faeuste.neu(); blitzK.neu(); heldenbild.kettenblitz(null); kraefte.neu();
-    Object.assign(lauf, { art, pause: false, tot: 0, marke: null, siegUhr: 0, kampagne: null, wellen: null, punkte: 0, roboter: 0 });
+    Object.assign(lauf, { art, pause: false, tot: 0, marke: null, siegUhr: 0, kampagne: null, wellen: null, platz: null, punkte: 0, roboter: 0 });
     gefecht.bild.marken.length = 0;
     Object.assign(spieler, { gesperrt: false, auge: 1.66, flug: false, flugErlaubt: art === 'frei', nick: 0.02, beben: 0 });
     verkehr.fuellen();
@@ -263,6 +264,13 @@ async function start() {
       verkehr.raeumen = true;
       setzeZeit(url.get('zeit') || 'abend');
       anzeige.ziel('Hold the city as long as you can');
+    } else if (art === 'platz') {
+      // Bibel, Spielgefühl: der Test auf dem leeren Platz – laufen, schießen, ein einzelner Läufer, immer wieder
+      if (!startOrt()) spieler.setzeOrt(0, 10, 0);
+      lauf.platz = { uhr: 2.5, n: 0 };
+      verkehr.raeumen = true;
+      setzeZeit(url.get('zeit') || 'abend');
+      anzeige.ziel('Empty plaza – run, jump, shoot. One Walker at a time.');
     } else {
       const K = lauf.kampagne = new Kampagne(MISSIONEN, welt, { mission: opt.mission || 0 });
       const m = K.aktuell;
@@ -320,10 +328,12 @@ async function start() {
     else if (a === 'helden') { menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId); menue.zeige('helden'); }
     else if (a === 'held') { waehleHeld(w); klang.sammeln(); menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId); setTimeout(() => { if (menue.seite === 'helden') menue.zurueck(); }, 260); }
     else if (a === 'wellen') beginne('wellen');
+    else if (a === 'platz') { if (!lichthafen) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('modus', 'platz'); location.href = u.href; return; } beginne('platz'); }
     else if (a === 'frei') beginne('frei');
     else if (a === 'stadt') { const u = new URL(location.href); if (lichthafen) u.searchParams.delete('stadt'); else u.searchParams.set('stadt', 'lichthafen'); location.href = u.href; }
     else if (a === 'einstellungen') { einstellInfo(); menue.zeige('einstellungen'); }
     else if (a === 'grafik') { setzeStufe(w); einstellInfo(); }
+    else if (a === 'wackeln') { spieler.wackeln = w === 'an'; merk.setz('wackeln', w); einstellInfo(); }
     else if (a === 'schwer') { if (SCHWER[w]) { spiel.schwer = w; merk.setz('schwer', w); } einstellInfo(); }
     else if (a === 'weiter') pause(false);
     else if (a === 'abbrechen') { if (lauf.kampagne) lauf.kampagne.abbrechen(); verkehr.fuellen(); pause(false); }
@@ -374,6 +384,7 @@ async function start() {
   } else {
     zumMenue();
     if (url.get('seite') === 'kampagne') { menue.kampagne(MISSIONEN, KAPITEL, kampagneStand()); menue.zeige('kampagne'); }
+    if (url.get('modus') === 'platz' && lichthafen) beginne('platz');
   }
 
   // --- Kräfte von Granit und Volta (Funke schießt oben mit dem Blaster)
@@ -631,7 +642,7 @@ async function start() {
           if (!gefecht.bosse.length) { klang.musik(0); klang.sieg(); anzeige.sieg(e.boss.name + (e.boss.titel ? ' · ' + e.boss.titel : '')); zeitlupe = 1.8; }
           if (lauf.wellen) lauf.punkte += 2000;
         }
-        else if (e.typ === 'treffer') { gnade.getroffen(); if (e.art === 'schlag' || e.art === 'stampf') haltBild = 0.08; anzeige.schaden(winkelZu(spieler, e.x, e.z), e.schaden / 25); bild.wirkung.treffer = Math.min(1.4, bild.wirkung.treffer + 0.35 + e.schaden / 40); spieler.beben = Math.min(1.6, spieler.beben + 0.5); }
+        else if (e.typ === 'treffer') { gnade.getroffen(); if (e.art === 'schlag' || e.art === 'stampf') haltBild = 0.08; anzeige.schaden(winkelZu(spieler, e.x, e.z), e.schaden / 25); bild.wirkung.treffer = Math.min(1.4, bild.wirkung.treffer + (0.35 + e.schaden / 40) * (spieler.wackeln ? 1 : 0.3)); spieler.beben = Math.min(1.6, spieler.beben + 0.5); }
         else if (e.typ === 'geblockt') { glut.geblockt(e.schaden); kraefte.superK.ladung = Math.min(100, kraefte.superK.ladung + e.schaden * 0.9); heldenbild.schildTreffer(); spieler.beben = Math.min(1.2, spieler.beben + 0.25); anzeige.schaden(winkelZu(spieler, e.x, e.z), 0.15); }
         else if (e.typ === 'beben') spieler.beben = Math.min(2.2, spieler.beben + e.stark);
         else if (e.typ === 'tot') {
@@ -641,7 +652,7 @@ async function start() {
             else if (spiel.heldId === 'granit') held.ausdauer = Math.min(held.ausdauerMax, held.ausdauer + GEFUEHL.nahEnergie);
           }
           lauf.roboter++; if (lauf.wellen) { const pk = punkteFuer(e.g.art, lauf.wellen.welle, e.kopf); lauf.punkte += pk; anzeige.hinweis(`+${pk}${e.kopf ? '  Headshot' : ''}`, 0.9); } }
-        else if (e.typ === 'schiffAbgeschossen') { if (lauf.wellen) lauf.punkte += 400; anzeige.hinweis('Landing ship down  +400', 1.6); }
+        else if (e.typ === 'schiffAbgeschossen') { if (lauf.platz) lauf.platz.unterwegs = false; if (lauf.wellen) lauf.punkte += 400; anzeige.hinweis('Landing ship down  +400', 1.6); }
         else if (e.typ === 'gesammelt' && e.ding.art === 'herz') anzeige.hinweis('+35 health', 1.2);
         else kraefte.ereignis(e);
       }
@@ -666,6 +677,7 @@ async function start() {
           for (const art of a.setze) if (art === 'koloss') { const q = gefecht.plaetze(1, [k.x, k.z], 16, 26)[0]; if (q) gefecht.setze(art, q.x, q.z); }
         }
         if (a.geschafft) {
+          zeitlupe = Math.max(zeitlupe, 0.9);   // Bibel: der letzte Abschuss einer Welle läuft kurz langsamer
           lauf.wellen.pause *= gnade.wellenende();   // Bibel: wer ohne Treffer bleibt, bekommt die nächste Welle früher
           lauf.wellen.milde = gnade.milde(spieler.k.x, spieler.k.z);
           const bonus = 200 * a.geschafft;
@@ -679,6 +691,15 @@ async function start() {
         anzeige.punkte(lauf.punkte);
       }
       // Kampagne
+      if (lauf.platz && schlacht.gegner.length) lauf.platz.unterwegs = false;   // der Läufer ist gelandet
+      if (lauf.platz && !lauf.tot && !schlacht.gegner.length && !lauf.platz.unterwegs) {
+        lauf.platz.uhr -= dt;
+        if (lauf.platz.uhr <= 0) {
+          const q = gefecht.plaetze(1, [spieler.k.x, spieler.k.z], 22, 34)[0];
+          if (q) { gefecht.landen(q.x, q.z, ['laeufer']); lauf.platz.n++; lauf.platz.unterwegs = true; anzeige.ziel(`Empty plaza · Walker ${lauf.platz.n}`); }
+          lauf.platz.uhr = 1.5;
+        }
+      }
       if (lauf.kampagne && !lauf.tot) {
         for (const e of lauf.kampagne.schritt(dt)) {
           if (e.typ === 'start') { verkehr.raeumen = true; anzeige.banner(e.mission.titel, `Kapitel ${e.mission.kapitel} · ${KAPITEL[e.mission.kapitel - 1] || ''}`, 3.4); klang.fanfare(); }
