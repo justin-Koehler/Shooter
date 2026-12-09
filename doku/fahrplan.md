@@ -3,6 +3,23 @@
 Quelle: Bibel (alle 8 Tabs) + Bestand im Code. Regel: erst Graubox spielbar, dann schön.
 Nach jedem Schritt: Tests grün, spielbarer Stand, Push, Seite neu.
 
+## Bauplan der Bibel (Stand 9. Dezember, Tab „Start hier“) – gilt ab jetzt
+Sicherungspunkt vor Stufe 1: Commit cfaeee1. Eine Stufe ist fertig, wenn sie gespielt und geprüft ist.
+- [ ] 1 Leerer Platz: Funke mit Wucht und Nachsicht (Tab Spielgefühl) gegen einzelne Läufer – fertig, wenn Laufen, Schießen und ein Gegner Spaß machen (Urteil: Nutzer)
+- [x] 2 Funkes Feuer: Hitze, Flammenstoß, Druckstoß mit Rückstoß (in Stufe C gebaut)
+- [ ] 3 Drei Probestücke für Kniffe, je 2 Minuten, graue Klötze – mindestens zwei machen Spaß
+- [ ] 4 Auftrag 1 ganz: Bauform, Führung, Funksprüche, Musikstufen – ein Tester erzählt ihn richtig nach
+- [~] 5 Granit und Volta mit Kernmechanik (gebaut, Glut/Freileitung); Heldenakten gestrichen (Nutzer: Geschichte nur über die Kampagne)
+- [ ] 6 Partnerheld – steht nie im Weg, fällt nie außerhalb des Bildes
+- [x] 7 Überkräfte für Funke, Granit, Volta (Gegenfeuer, Kontrollierte Sprengung, Dunkle Minute)
+- [ ] 8 Kapitel 1 und 2 mit Cutscene „Feierabend“ und Boss Grundstein – sechs Aufträge, sechs Kniffe
+- [ ] 9 Werkbank mit dem ersten Umbau je Held
+- [ ] 10 Zirkel und Lot, dazu Kapitel 3
+- [ ] 11 Kapitel 4–6 mit den drei Bereinigten und den übrigen Cutscenes
+- [ ] 12 Neue Oberfläche, lebendige Stadt, Feinschliff
+Abweichung: Wucht-Kniff 9 „weniger Leben, mehr Gegner“ – Gegnerwerte bleiben im Overwatch-Maß (Entscheidung „Wünsche bleiben“).
+Die Stufen A–F unten sind die alte Gliederung und bleiben nur als Nachweis stehen.
+
 ## Ziel laut Bibel (fest)
 5 Helden (Funke, Granit, Volta, Zirkel, Lot) · 18 Aufträge in 6 Kapiteln · 1 Partnerheld je Auftrag ·
 6 Umbauten je Held · 3 Bereinigte · 4 Kolosse + KERN · 6 Cutscenes · 7 Schlüsselorte · 1 Lied, 5 Motive, 4 Musikstufen.
