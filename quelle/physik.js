@@ -84,6 +84,13 @@ export class Physik {
       const hx = (k.x1 - k.x0) / 2, hy = (k.y1 - k.y0) / 2, hz = (k.z1 - k.z0) / 2;
       if (hx < 0.02 || hy < 0.02 || hz < 0.02 || k.y1 < 0.02) continue;
       const v = new J.Vec3(hx, hy, hz), f = new J.BoxShape(v, Math.min(0.03, Math.min(hx, hy, hz) * 0.4), null); J.destroy(v);
+      if (k.dreh !== undefined) {
+        // gedrehter Kasten: echte Maße, um die Hochachse gedreht (Jolt: Drehung um +y ist gegen unsere dreh-Richtung)
+        const hw = k.hw, hd = k.hd, v2 = new J.Vec3(hw, hy, hd), f2 = new J.BoxShape(v2, Math.min(0.03, Math.min(hw, hy, hd) * 0.4), null); J.destroy(v2); J.destroy(f);
+        const h = -k.dreh / 2;
+        this.feste.push(this._koerper(f2, k.cx, (k.y0 + k.y1) / 2, k.cz, { x: 0, y: Math.sin(h), z: 0, w: Math.cos(h) }, J.EMotionType_Static, FEST, { reib: 0.8 }));
+        continue;
+      }
       this.feste.push(this._koerper(f, (k.x0 + k.x1) / 2, (k.y0 + k.y1) / 2, (k.z0 + k.z1) / 2, null, J.EMotionType_Static, FEST, { reib: 0.8 }));
     }
     return this.feste.length;

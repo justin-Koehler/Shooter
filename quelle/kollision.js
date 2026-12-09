@@ -54,6 +54,7 @@ export class Raum {
 
   // Ein Kasten gegen den Körper. Liefert die Höhe, auf der der Körper stehen kann (0 = keine).
   _stoss(k, b) {
+    if (b.dreh !== undefined) return this._stossSchraeg(k, b);
     const cx = k.x < b.x0 ? b.x0 : k.x > b.x1 ? b.x1 : k.x, cz = k.z < b.z0 ? b.z0 : k.z > b.z1 ? b.z1 : k.z;
     const ax = k.x - cx, az = k.z - cz, d2 = ax * ax + az * az;
     if (d2 >= k.r * k.r) return 0;
@@ -70,10 +71,31 @@ export class Raum {
     return 0;
   }
 
+  // Wie _stoss, für einen gedrehten Kasten: den Körper in die Lage des Kastens drehen, dort prüfen, zurückdrehen.
+  _stossSchraeg(k, b) {
+    if (k.x + k.r < b.x0 || k.x - k.r > b.x1 || k.z + k.r < b.z0 || k.z - k.r > b.z1) return 0;
+    const rx = k.x - b.cx, rz = k.z - b.cz, lx = rx * b.c + rz * b.s, lz = -rx * b.s + rz * b.c;
+    const cx = lx < -b.hw ? -b.hw : lx > b.hw ? b.hw : lx, cz = lz < -b.hd ? -b.hd : lz > b.hd ? b.hd : lz;
+    const ax = lx - cx, az = lz - cz, d2 = ax * ax + az * az;
+    if (d2 >= k.r * k.r) return 0;
+    if (k.y + k.h <= b.y0) return 0;
+    if (k.y >= b.y1 - STUFE) return b.y1;
+    if (k.y + k.h * 0.6 < b.y0) { k.y = b.y0 - k.h; if (k.vy > 0) k.vy = 0; return 0; }
+    let nx, nz;
+    if (d2 > 1e-10) { const d = Math.sqrt(d2); nx = cx + ax / d * k.r; nz = cz + az / d * k.r; } else {
+      const l = lx + b.hw, r = b.hw - lx, o = lz + b.hd, u = b.hd - lz, mn = Math.min(l, r, o, u);
+      nx = lx; nz = lz;
+      if (mn === l) nx = -b.hw - k.r; else if (mn === r) nx = b.hw + k.r; else if (mn === o) nz = -b.hd - k.r; else nz = b.hd + k.r;
+    }
+    k.x = b.cx + nx * b.c - nz * b.s; k.z = b.cz + nx * b.s + nz * b.c;
+    return 0;
+  }
+
   // Strahl ab (ox, oy, oz) in Richtung (dx, dy, dz) (Länge 1). Liefert { t, kasten } des nächsten Treffers oder null.
   strahl(ox, oy, oz, dx, dy, dz, max, extra = null) {
     let best = max, treffer = null;
     const pruef = (b) => {
+      if (b.dreh !== undefined) { const t = strahlSchraeg(b, ox, oy, oz, dx, dy, dz, best); if (t !== null) { best = t; treffer = b; } return; }
       let t0 = 0, t1 = best;
       if (Math.abs(dx) < 1e-9) { if (ox < b.x0 || ox > b.x1) return; } else { let a = (b.x0 - ox) / dx, c = (b.x1 - ox) / dx; if (a > c) { const q = a; a = c; c = q; } if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) return; }
       if (Math.abs(dy) < 1e-9) { if (oy < b.y0 || oy > b.y1) return; } else { let a = (b.y0 - oy) / dy, c = (b.y1 - oy) / dy; if (a > c) { const q = a; a = c; c = q; } if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) return; }
@@ -104,4 +126,43 @@ export class Raum {
     if (l < 1e-6) return true;
     return this.strahl(ax, ay, az, dx / l, dy / l, dz / l, l, extra) === null;
   }
+}
+
+// Ein gedrehter Kasten: Mitte (cx, cz), Länge w entlang der Richtung dreh (Bogenmaß, 0 = +x), Tiefe d quer dazu, Höhe y0..y1.
+// x0..z1 ist die achsparallele Hülle (für das Gitter); weitere Eigenschaften (z. B. haus) kommen aus extra.
+export function schraegerKasten(cx, cz, w, d, dreh, y0, y1, extra = {}) {
+  const c = Math.cos(dreh), s = Math.sin(dreh), hw = w / 2, hd = d / 2;
+  const ex = Math.abs(c) * hw + Math.abs(s) * hd, ez = Math.abs(s) * hw + Math.abs(c) * hd;
+  return { ...extra, x0: cx - ex, x1: cx + ex, z0: cz - ez, z1: cz + ez, y0, y1, cx, cz, hw, hd, dreh, c, s };
+}
+
+// Strahl gegen einen gedrehten Kasten: Abstand des ersten Treffers (≤ max) oder null.
+function strahlSchraeg(b, ox, oy, oz, dx, dy, dz, max) {
+  const rx = ox - b.cx, rz = oz - b.cz;
+  const lox = rx * b.c + rz * b.s, loz = -rx * b.s + rz * b.c, ldx = dx * b.c + dz * b.s, ldz = -dx * b.s + dz * b.c;
+  let t0 = 0, t1 = max;
+  for (const [o, d, lo, hi] of [[lox, ldx, -b.hw, b.hw], [oy, dy, b.y0, b.y1], [loz, ldz, -b.hd, b.hd]]) {
+    if (Math.abs(d) < 1e-9) { if (o < lo || o > hi) return null; continue; }
+    let a = (lo - o) / d, c = (hi - o) / d;
+    if (a > c) { const q = a; a = c; c = q; }
+    if (a > t0) t0 = a; if (c < t1) t1 = c;
+    if (t0 > t1) return null;
+  }
+  return t0 < max ? t0 : null;
+}
+
+// Nach außen zeigende Normale der Kastenfläche, die dem Punkt p am nächsten liegt (achsparallel oder gedreht).
+export function normaleAn(b, p) {
+  if (b.dreh === undefined) {
+    const a = [[p.x - b.x0, -1, 0, 0], [b.x1 - p.x, 1, 0, 0], [p.y - b.y0, 0, -1, 0], [b.y1 - p.y, 0, 1, 0], [p.z - b.z0, 0, 0, -1], [b.z1 - p.z, 0, 0, 1]];
+    let best = a[0];
+    for (const e of a) if (Math.abs(e[0]) < Math.abs(best[0])) best = e;
+    return { x: best[1], y: best[2], z: best[3] };
+  }
+  const rx = p.x - b.cx, rz = p.z - b.cz, lx = rx * b.c + rz * b.s, lz = -rx * b.s + rz * b.c;
+  const a = [[lx + b.hw, -1, 0, 0], [b.hw - lx, 1, 0, 0], [p.y - b.y0, 0, -1, 0], [b.y1 - p.y, 0, 1, 0], [lz + b.hd, 0, 0, -1], [b.hd - lz, 0, 0, 1]];
+  let best = a[0];
+  for (const e of a) if (Math.abs(e[0]) < Math.abs(best[0])) best = e;
+  const [, nx, ny, nz] = best;
+  return { x: nx * b.c - nz * b.s, y: ny, z: nx * b.s + nz * b.c };
 }

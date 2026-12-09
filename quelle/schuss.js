@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { alsObjekt } from './modelle.js';
 import { artMaterial } from './material.js';
+import { normaleAn } from './kollision.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const _a = V(0, 0, 0), _b = V(0, 0, 0), _c = V(0, 0, 0), _q = new THREE.Quaternion();
@@ -366,10 +367,8 @@ export function ziele(raum, o, d, max, extra) {
   if (!kasten && !boden) return { t: max, punkt: o.clone().addScaledVector(d, max), normale: null, kasten: null };
   const punkt = o.clone().addScaledVector(d, t), normale = new THREE.Vector3(0, 1, 0);
   if (kasten) {
-    const b = kasten, a = [[punkt.x - b.x0, -1, 0, 0], [b.x1 - punkt.x, 1, 0, 0], [punkt.y - b.y0, 0, -1, 0], [b.y1 - punkt.y, 0, 1, 0], [punkt.z - b.z0, 0, 0, -1], [b.z1 - punkt.z, 0, 0, 1]];
-    let best = a[0];
-    for (const e of a) if (Math.abs(e[0]) < Math.abs(best[0])) best = e;
-    normale.set(best[1], best[2], best[3]);
+    const n = normaleAn(kasten, punkt);
+    normale.set(n.x, n.y, n.z);
   }
   return { t, punkt, normale, kasten };
 }
