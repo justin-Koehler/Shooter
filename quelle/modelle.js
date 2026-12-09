@@ -1,6 +1,7 @@
 // Lädt die Blender-Modelle (GLB). Materialnamen "<art>_<rrggbb>" werden zu Art + Eckfarbe; gleiche Arten werden zusammengelegt.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const _c = new THREE.Color();
@@ -69,7 +70,7 @@ export function flach(modell) {
 
 // quelle: Adresse einer GLB-Datei oder ihre Bytes (Uint8Array).
 export async function ladeGlb(quelle) {
-  const lader = new GLTFLoader();
+  const lader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);   // gepackte Modelle (bauen.sh)
   const gltf = typeof quelle === 'string' ? await lader.loadAsync(quelle)
     : await lader.parseAsync(quelle.buffer.slice(quelle.byteOffset, quelle.byteOffset + quelle.byteLength), '');
   const out = {};

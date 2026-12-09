@@ -1,9 +1,9 @@
 // Erzeugt von bauen.sh – nicht von Hand ändern.
 import autos from '../modelle/autos.glb';
-import boden from '../modelle/boden.glb';
-import fassade from '../modelle/fassade.glb';
+import boden from '../modelle/_gepackt/boden.glb';
+import fassade from '../modelle/_gepackt/fassade.glb';
 import kampf from '../modelle/kampf.glb';
-import neon from '../modelle/neon.glb';
-import wache9 from '../modelle/wache9.glb';
+import neon from '../modelle/_gepackt/neon.glb';
+import wache9 from '../modelle/_gepackt/wache9.glb';
 import waffe from '../modelle/waffe.glb';
 export default { autos, boden, fassade, kampf, neon, wache9, waffe, };

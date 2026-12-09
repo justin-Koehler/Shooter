@@ -4,13 +4,19 @@
 # wird im Hintergrund nachgeladen; fehlt die Datei, läuft das Spiel ohne Physik).
 set -e
 cd "$(dirname "$0")"
+# meshoptimizer (gltfpack): diese Modelle werden für das Bündel gepackt (kleiner, auch nach gzip). Die übrigen würden
+# gepackt nach gzip größer oder ändern ihre Knoten. Quelle bleibt modelle/*.glb, die Tests lesen weiter die Quelle.
+PACKEN="wache9 neon boden fassade"
+mkdir -p modelle/_gepackt
 {
   echo "// Erzeugt von bauen.sh – nicht von Hand ändern."
   namen=""
   for f in modelle/*.glb; do
     [ -f "$f" ] || continue
     n=$(basename "$f" .glb)
-    echo "import $n from '../$f';"
+    q="$f"
+    case " $PACKEN " in *" $n "*) q="modelle/_gepackt/$n.glb"; npx gltfpack -i "$f" -o "$q" -cc -noq -kn -km -ke >/dev/null ;; esac
+    echo "import $n from '../$q';"
     namen="$namen $n,"
   done
   echo "export default {$namen };"
