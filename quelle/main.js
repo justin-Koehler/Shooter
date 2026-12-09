@@ -11,6 +11,7 @@ import { Leitlicht } from './leitlicht.js';
 import { Brenner, FUNKE } from './funke.js';
 import { Feuerbild } from './feuerbild.js';
 import { imBau } from './innen.js';
+import { Ereignisse } from './ereignisse.js';
 import { Glut, Freileitung, LEITUNG } from './glutleitung.js';
 import { kampagneNachLichthafen } from './lichtkampagne.js';
 import { vorlagen } from './strasse.js';
@@ -188,6 +189,12 @@ async function start() {
   const kraefteC = { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, bild2, schuss, raum, lauf, blaster, faeuste, blitzK, handy };
   const kraefte = baueKraefte(kraefteC);
   const brenner = new Brenner(), granaten = [], feuerbild = new Feuerbild(scene), glut = new Glut(), GLUT_WURF = 24;
+  // story events of the campaign (pods, door strokes, the knocking Walker, the 44 bus, lanterns, bystanders)
+  const sag = (wer, text) => {
+    const st = { laeufer: 'Clearance crew', fahrer: 'Bus driver', kommissar: 'Inspector', schirm: 'Plaza screen' }[wer];
+    anzeige.hinweis(st && !text.startsWith('*') ? `${st}: “${text}”` : text.replace(/\*/g, ''), 2.8);
+  };
+  const ereignisse = new Ereignisse({ scene, raum, setze: (art, x, z, opt) => gefecht.setze(art, x, z, opt), sag, schuss, klang, spieler, teile: (W.graubox && W.graubox.teile) || [], innen: W.innen || [] });
   const leitung = new Freileitung((W.lichter || []).filter((p) => p.y < 9).map((p) => ({ x: p.x, z: p.z })));
   Object.assign(spiel, { heldenbild, faeuste, blitzK, bild2, kraefte });
 
@@ -256,7 +263,8 @@ async function start() {
     raeume: () => gefecht.raeume(),
     objekt: (typ, x, z, leben) => gefecht.objekt(typ, x, z, leben),
     objektLebt: (id) => gefecht.dinge.lebt(id),
-    sammler: (typ, x, z, y, name) => gefecht.sammler(typ, x, z, 0, y, name),
+    sammler: (typ, x, z, y, name, satz) => gefecht.sammler(typ, x, z, 0, y, name, satz),
+    ereignis: (e) => ereignisse.starte(e),
     gesammelt: (id) => gefecht.dinge.gesammelt(id),
     funk: (wer, text) => { anzeige.funk(SPRECHER[wer] || { name: wer }, text); klang.funk(); },
     ziel: (text) => anzeige.ziel(text),
@@ -287,7 +295,7 @@ async function start() {
 
   const beginne = (art, opt = {}) => {
     klang.start();
-    gefecht.raeume(); held.neu(); brenner.neu(); granaten.length = 0; gefecht.schlacht.felder = []; klang.flammen(false); glut.neu(); leitung.neu(); vollesMagazin(); klang.musik(0); gefecht.bossPlan = null; stelleDinge(); zahlen.leeren(); schlacht.zahlen.length = 0;
+    gefecht.raeume(); ereignisse.leeren(); held.neu(); brenner.neu(); granaten.length = 0; gefecht.schlacht.felder = []; klang.flammen(false); glut.neu(); leitung.neu(); vollesMagazin(); klang.musik(0); gefecht.bossPlan = null; stelleDinge(); zahlen.leeren(); schlacht.zahlen.length = 0;
     faeuste.neu(); blitzK.neu(); heldenbild.kettenblitz(null); kraefte.neu();
     spiel.schirme = 'an'; if (W.schirme) W.schirme('an');
     Object.assign(lauf, { art, pause: false, tot: 0, marke: null, siegUhr: 0, kampagne: null, wellen: null, platz: null, punkte: 0, roboter: 0 });
@@ -336,7 +344,7 @@ async function start() {
   const zumMenue = () => {
     klang.musik(0); leiseKraefte();
     Object.assign(lauf, { art: 'menue', pause: false, tot: 0, kampagne: null, wellen: null, marke: null });
-    kraefte.neu(); gefecht.raeume(); gefecht.bild.marken.length = 0; leit.aus(); leit.schritt(0, spieler.k, false); platzAn(false);
+    kraefte.neu(); gefecht.raeume(); ereignisse.leeren(); gefecht.bild.marken.length = 0; leit.aus(); leit.schritt(0, spieler.k, false); platzAn(false);
     klang.flammen(false); gefecht.schlacht.felder = []; granaten.length = 0; feuerbild.schritt(0, [], []); verkehr.fuellen();   // no fire left behind the menu
     eingabe.aktiv = false; eingabe.feuer = false; eingabe.freigeben();
     spieler.flug = false;
@@ -777,7 +785,10 @@ async function start() {
           lauf.roboter++; if (lauf.wellen) { const pk = punkteFuer(e.g.art, lauf.wellen.welle, e.kopf); lauf.punkte += pk; anzeige.hinweis(`+${pk}${e.kopf ? '  Headshot' : ''}`, 0.9); } }
         else if (e.typ === 'schiffAbgeschossen') { if (lauf.platz) lauf.platz.unterwegs = false; if (lauf.wellen) lauf.punkte += 400; anzeige.hinweis('Landing ship down  +400', 1.6); }
         else if (e.typ === 'gesammelt' && e.ding.art === 'herz') anzeige.hinweis('+35 health', 1.2);
-        else if (e.typ === 'gesammelt' && e.ding.art === 'bewohner') { anzeige.hinweis(`${e.ding.name[0].toUpperCase() + e.ding.name.slice(1)}: out of the flat, down the stairs, out the door.`, 2.6); klang.marker(true); }
+        else if (e.typ === 'gesammelt' && (e.ding.art === 'bewohner' || e.ding.art === 'kater')) {
+          const n = e.ding.name || 'Resident';
+          anzeige.hinweis(e.ding.satz ? `${n[0].toUpperCase() + n.slice(1)}: “${e.ding.satz}”` : `${n[0].toUpperCase() + n.slice(1)}: out of the flat, down the stairs, out the door.`, 3.2); klang.marker(true);
+        }
         else kraefte.ereignis(e);
       }
       if (held.tot && !lauf.tot) { gnade.tod(spieler.k.x, spieler.k.z); kraefte.neu(false); lauf.tot = 0.0001; spieler.gesperrt = true; eingabe.feuer = false; anzeige.gefallen(true, lauf.art === 'kampagne' ? 'Back to the last safe point' : ''); klang.gefallen(); klang.musik(0); }
@@ -830,6 +841,7 @@ async function start() {
         }
       }
       if (lauf.kampagne && !lauf.tot) {
+        ereignisse.schritt(dt);
         for (const e of lauf.kampagne.schritt(dt)) {
           if (e.typ === 'start') { verkehr.raeumen = true; anzeige.banner(e.mission.titel, `Chapter ${e.mission.kapitel} · ${KAPITEL[e.mission.kapitel - 1] || ''}`, 3.4); klang.fanfare(); }
           else if (e.typ === 'geschafft') {

@@ -53,6 +53,19 @@ function bewohnerFigur(n) {
   return g;
 }
 
+// Mikesch, Mrs. Brandt's tomcat, hiding under the stairs (mission 1): a small grey cat, eyes catching the light
+function katerFigur() {
+  const g = new THREE.Group(), fell = new THREE.MeshStandardMaterial({ color: 0x6b6460, roughness: 0.9 });
+  const m = (geo, mat, x, y, z) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); g.add(o); return o; };
+  m(new THREE.CapsuleGeometry(0.11, 0.3, 4, 8), fell, 0, 0.17, 0).rotation.z = Math.PI / 2;
+  m(new THREE.SphereGeometry(0.1, 10, 8), fell, 0.24, 0.27, 0);
+  m(new THREE.ConeGeometry(0.035, 0.07, 4), fell, 0.25, 0.38, 0.05); m(new THREE.ConeGeometry(0.035, 0.07, 4), fell, 0.25, 0.38, -0.05);
+  const auge = new THREE.MeshBasicMaterial({ color: 0xc8ff60, toneMapped: false });
+  m(new THREE.SphereGeometry(0.016, 6, 4), auge, 0.33, 0.29, 0.035); m(new THREE.SphereGeometry(0.016, 6, 4), auge, 0.33, 0.29, -0.035);
+  const schwanz = m(new THREE.CylinderGeometry(0.025, 0.02, 0.32, 6), fell, -0.27, 0.3, 0); schwanz.rotation.z = 0.6;
+  return g;
+}
+
 function ersatzZiel(art) {
   const dunkel = new THREE.MeshStandardMaterial({ color: 0x2a2d33, roughness: 0.5, metalness: 0.6 });
   const rot = new THREE.MeshBasicMaterial({ color: 0xff3a1a }), o = new THREE.Group();
@@ -157,8 +170,8 @@ export class Kampfbild {
   // Ein Ding aus dinge.js zeigen: zerstörbares Ziel oder Aufsammler.
   zeige(d) {
     const mod = this.modelle[d.art];
-    const o = d.art === 'bewohner' ? bewohnerFigur(d.nr || d.id) : mod ? alsObjekt(mod, (ar) => artMaterial(this.M, ar)) : d.ziel ? ersatzZiel(d.art) : new THREE.Mesh(new THREE.OctahedronGeometry(0.3), new THREE.MeshBasicMaterial({ color: d.art === 'herz' ? 0x3dff8a : 0x3fd0ff }));
-    o.position.set(d.x, d.art === 'bewohner' ? (d.y || 0) : d.ziel ? 0 : 0.9, d.z);
+    const o = d.art === 'bewohner' ? bewohnerFigur(d.nr || d.id) : d.art === 'kater' ? katerFigur() : mod ? alsObjekt(mod, (ar) => artMaterial(this.M, ar)) : d.ziel ? ersatzZiel(d.art) : new THREE.Mesh(new THREE.OctahedronGeometry(0.3), new THREE.MeshBasicMaterial({ color: d.art === 'herz' ? 0x3dff8a : 0x3fd0ff }));
+    o.position.set(d.x, d.art === 'bewohner' || d.art === 'kater' ? (d.y || 0) : d.ziel ? 0 : 0.9, d.z);
     o.traverse((x) => { if (x.isMesh) { x.castShadow = !!d.ziel; x.userData.mat = x.material; } });
     this.scene.add(o);
     this.dinge.set(d.id, { o, d, blitz: false });
@@ -318,6 +331,7 @@ export class Kampfbild {
     // Aufsammler drehen sich und schweben
     for (const b of this.dinge.values()) {
       const d = b.d, o = b.o;
+      if (d.art === 'kater') { o.rotation.y = Math.sin(this.zeit * 0.4) * 0.8; continue; }
       if (d.art === 'bewohner') { o.rotation.y = Math.sin(this.zeit * 0.9 + d.x) * 0.5; continue; }   // a resident waits and looks around
       if (!d.ziel) { o.rotation.y += 2 * dt; o.position.y = 0.9 + Math.sin(this.zeit * 2.5 + d.x) * 0.12; continue; }
       const blitz = d.getroffen > 0.08;

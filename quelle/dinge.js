@@ -29,8 +29,8 @@ export class Dinge {
 
   // dauer: nach so vielen Sekunden verschwindet der Aufsammler wieder (0 = bleibt liegen)
   // y: floor height (residents inside a building), name: who it is
-  sammler(art, x, z, dauer = 0, y = 0, name = '') {
-    const d = { id: ++this.nr, ziel: false, art, x, z, y, name, rest: dauer, genommen: false };
+  sammler(art, x, z, dauer = 0, y = 0, name = '', satz = '') {
+    const d = { id: ++this.nr, ziel: false, art, x, z, y, name, satz, rest: dauer, genommen: false };
     this.liste.push(d); this.alle.set(d.id, d);
     return d.id;
   }

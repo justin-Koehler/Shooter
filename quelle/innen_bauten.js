@@ -100,9 +100,9 @@ export function mietshaus(lot) {
   for (const f of [0, 1, 2]) for (const k of ['w', 'o']) { const n = B.knoten[k + f + 'd']; const v = B.knoten['v' + f]; if (!v.nach.includes(n.id)) v.nach.push(n.id); }
 
   // --- residents (they are still inside when the lights go out) and named places
-  B.person(-5.5, 3.0, Y[2], 'Mrs. Albers, top floor');
-  B.person(5.6, -2.4, Y[1], 'the Okafor twins');
-  B.person(-5.2, -2.6, Y[0], 'Mr. Lindqvist, ground floor');
+  B.person(-5.5, 3.0, Y[2], 'Mrs. Brandt, top floor');
+  B.person(5.6, -2.4, Y[1], 'Emre and Elif');
+  B.person(-5.2, -2.6, Y[0], 'the fish-shop owner, ground floor');
   B.ort('start', 0, 3.4, Y[2]);
   B.ort('treppenhaus', 0, 2.6, Y[0]);
   B.ort('tuer', 0, hv + 3, 0);

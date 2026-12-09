@@ -52,8 +52,10 @@ export const einrasten = (punkte) => ([x, z]) => {
 export function kampagneNachLichthafen(missionen, punkte) {
   const alt = umrechner(punkte), snap = einrasten(punkte);
   for (const m of missionen) {
-    const um = m.lichthafen ? snap : alt;   // lichthafen: true – schon in Metern von Lichthafen, nur auf die Straße setzen
-    m.start = um(m.start);
+    const um0 = m.lichthafen ? snap : alt;   // lichthafen: true – schon in Metern von Lichthafen, nur auf die Straße setzen
+    // points with a height [x, z, y, …] are inside a building (residents, the cat, the stairwell): they stay exactly where they are
+    const um = (o) => (Array.isArray(o) && o.length >= 3 ? o : um0(o));
+    if (!m.innen) m.start = um(m.start);
     for (const s of m.schritte) {
       if (s.ort) s.ort = um(s.ort);
       if (s.orte) s.orte = s.orte.map(um);

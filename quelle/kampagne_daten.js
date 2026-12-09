@@ -37,6 +37,10 @@ export const SPRECHER = {
   zirkel: { name: 'Compass', farbe: '#9be37a' },            // Einheit Z-7, ein übergelaufener Läufer
   architekt: { name: 'The Architect', farbe: '#ff5468' },   // Cornelius Brask, Erbauer der Stahllegion
   kern: { name: 'KERN', farbe: '#e4e4f0' },                 // die Maschinen-Intelligenz hinter der Legion
+  // chapter 1 bystanders (bible): the 44 driver is Willi, the inspector is Hartmann – both not named yet
+  fahrer: { name: 'Bus driver', farbe: '#ffd166', rand: true },
+  kommissar: { name: 'Inspector', farbe: '#8fb0ff', rand: true },
+  schirm: { name: 'Plaza screen', farbe: '#f0f0f0', rand: true },
 };
 
 export const KAPITEL = ['Tin in the Sky', 'Radio Silence', 'Steel Rain', 'Who Controls Whom?', 'The Tower', 'City Without a Blueprint'];
@@ -50,48 +54,62 @@ export const MISSIONEN = [
   //     Orte in Metern von Lichthafen (lichthafen: true): W 44 ST südlich des Platzes, die Platzstraße hinauf zum Platz der Lichter.
   {
     id: 'blech', kapitel: 1, titel: 'Tin on the Plaza', lichthafen: true, innen: 'mietshaus', start: [-98.2, 146.9], zeit: 'abend', wetter: 'trocken',
-    // bible, Missionen: "Innen (Wohnung, Treppenhaus), Enge (W 44 ST), Platz". Player's ruling: a tenement full of people,
-    // the lights go out while Funke is still inside – the dark minute is fought in the stairwell.
+    // bible, chapter 1, mission 1 (tab "Kapitel 1"): Funke's flat over the fish shop on W 44 ST, the stairwell, the street, the plaza.
+    // Origin of the Legion (tab Story): Brask Bau built it in the harbour; cargo drones drop the pods on the Festival of Lights.
+    // Bystanders (bible): Mrs. Brandt and her tomcat Mikesch, the twins Emre and Elif, the fish-shop owner; the 44 driver (Willi,
+    // not named yet) and the inspector (Hartmann, not named yet). Events: the pod slams into the crossing, the first Walker knocks
+    // and waits three seconds, orange strokes on the marked doors (Funke's own house has one), paper lanterns on the plaza.
+    // Only Walkers in mission 1 (bible).
     schritte: [
-      { typ: 'funk', wer: 'benno', text: 'Wave 44, Benno Kranich. Ninety seconds to the dark minute, Lighthaven. Switch it all off. For the two hundred and twelve.' },
-      { typ: 'sammle', was: 'bewohner', orte: [[-103.5, 145.5, 7.2, 'Mrs. Albers'], [-91.6, 142.2, 3.6, 'the Okafor twins'], [-102.2, 140.1, 0, 'Mr. Lindqvist']],
-        text: 'Get the residents out before the dark minute', dabei: [
-        { wer: 'mara', text: "Jonas? Something big on the harbour radar. It isn't a ship." },
-        { wer: 'funke', text: 'I clocked out. And three doors here are still shut.' }] },
-      { typ: 'funk', wer: 'benno', text: 'Three. Two. One. Lights out, Lighthaven.' },
-      { typ: 'kampf', ort: [-98.0, 146.1], gegner: { laeufer: 2 }, text: 'Survive the dark minute in the stairwell',
-        dunkel: { sekunden: 60, nach: 2, danach: 'nacht', zeigt: { laeufer: 6, spaeher: 1 }, funk: [
-          { wer: 'mara', text: "The plaza's lights are back. The city is switching on from the middle out." },
+      { typ: 'funk', wer: 'mara', text: 'Jonas. I know you quit. Look out the window.', ereignis: [{ was: 'einschlag', ort: [-82.7, 162.6] }],
+        dabei: [{ wer: 'benno', text: "Wave 44. Fireworks over the harbour, folks – early. Nobody told me." }] },
+      { typ: 'sammle', was: 'bewohner', orte: [[-103.5, 145.5, 7.2, 'Mrs. Brandt', "Not without Mikesch. He's under the stairs. He always hides there."]],
+        text: 'Knock on every door – Mrs. Brandt first, top floor', dabei: [
+        { wer: 'funke', text: 'How many are still in there?' },
+        { wer: 'mara', text: 'Your building? Four doors with lights on.' },
+        { wer: 'funke', text: 'Only until the street is clear.' }] },
+      { typ: 'sammle', was: 'kater', orte: [[-98.3, 145.3, 0, 'Mikesch', '…mrrp.']], text: 'Find Mikesch under the stairs',
+        ereignis: [{ was: 'klopfen', ort: [-96.9, 146.2, 3.6], blick: -1.62 }],
+        dabei: [
+        { wer: 'mara', text: "Something knocks in your stairwell. Up close: Halligan, V." }] },
+      { typ: 'sammle', was: 'bewohner', orte: [[-91.6, 142.2, 3.6, 'Emre and Elif', "Twenty. We counted twenty. That's not fireworks."], [-102.2, 140.1, 0, 'the fish-shop owner', 'You still owe me two fish rolls, Jonas.']],
+        text: 'Get the twins and the fish-shop owner out' },
+      { typ: 'funk', wer: 'benno', text: 'Three. Two. One. Lights out, Lighthaven. The dark minute. For the two hundred and twelve.' },
+      { typ: 'kampf', ort: [-98.0, 146.1, 0], gegner: { laeufer: 2 }, text: 'Survive the dark minute in the stairwell',
+        dunkel: { sekunden: 60, nach: 2, danach: 'nacht', zeigt: { laeufer: 6 }, funk: [
+          { wer: 'mara', text: 'The lights are coming back. From the plaza outwards, street by street.' },
           { wer: 'funke', text: 'How many are still in there?' },
-          { wer: 'mara', text: 'Twelve. More. Stop asking me to count.' }] },
+          { wer: 'mara', text: 'In your house? None. On the street? Stop asking me to count.' }] },
         tipp: "Their cores are the only light in there, Jonas. Shoot the orange, then move – they shoot where you were.",
         dabei: [
-          { wer: 'mara', text: "Two of them just came through your front door. In the dark. Their cores glow – that's all you'll get." },
-          { wer: 'funke', text: "Then that's what I aim for." }] },
+          { wer: 'mara', text: 'Two of them just came through your front door. Their cores glow – aim for that.' },
+          { wer: 'funke', text: 'Two at a time. One covers the corner.' }] },
       { typ: 'sicher' },
-      { typ: 'geh', ort: [-2, 140], radius: 8, text: 'Out onto W 44 ST and up Plaza Street – the plaza is lit', dabei: [
-        { wer: 'benno', text: 'Wave 44. If you can hear me: stay inside. Whatever is walking down Plaza Street is not part of the festival.' }] },
-      { typ: 'kampf', ort: [-2, 110], gegner: { spaeher: 3 }, text: 'Scouts over Plaza Street – bring them down', dabei: [
-        { wer: 'mara', text: "Flying ones, low over the tram wires. I'm calling them Scouts. Mosquitoes with a badge." }] },
-      { typ: 'geh', ort: [0, 55], radius: 10, text: 'Reach the Plaza of Lights – the crowd is still out there', dabei: [
-        { wer: 'funke', text: 'Four exits, one fountain, two hundred people who were singing a minute ago.' },
-        { wer: 'mara', text: "They're running for the arcades. Keep the robots on you." }] },
+      { typ: 'kampf', ort: [-2, 110], gegner: { laeufer: 4 }, text: 'Out onto W 44 ST and up Plaza Street – clear the Walkers',
+        ereignis: [{ was: 'striche', strasse: 'W 44 ST', anteil: 0.6 }, { was: 'bus', ort: [-113.1, 157.0], dreh: -1.754 }, { was: 'figur', ort: [-110.6, 157.4, 0], blick: 1.3, farbe: 0x2c4a7a }],
+        dabei: [
+          { wer: 'fahrer', text: "Get on, move down, there's room for everyone!" },
+          { wer: 'funke', text: "There's an orange line on every door they want cleared. Mine's got one too." },
+          { wer: 'mara', text: "That thing in your hands cuts steel girders. I never tried it on anything that shoots back." }] },
+      { typ: 'geh', ort: [0, 55], radius: 10, text: 'Reach the Plaza of Lights – the crowd is still out there',
+        ereignis: [{ was: 'laternen', ort: [0, 30], r: 26, n: 140 }, { was: 'figur', ort: [6, 46, 0], blick: 3.0, farbe: 0x2a2e3a }, { was: 'kapseln', orte: [[-14, 18], [12, 8], [19, 34]] }],
+        dabei: [
+          { wer: 'kommissar', text: "Don't run. Walk. Children in the middle." },
+          { wer: 'funke', text: 'Look at the pods. Grey, a bracket and a B. Brask Bau. Civil protection.' }] },
       { typ: 'sicher' },
-      { typ: 'kampf', ort: [0, 25], gegner: { laeufer: 5, spaeher: 1 }, text: 'Hold the Plaza of Lights – keep the robots off the crowd',
+      { typ: 'kampf', ort: [0, 25], gegner: { laeufer: 5 }, text: 'Hold the Plaza of Lights – keep the robots off the crowd',
         tipp: "Don't fight them in the open, Jonas. The monument is cover – let them walk into your line." },
-      { typ: 'funk', wer: 'benno', text: "Wave 44, still on air. The lights came back, Lighthaven. That's what they're for. We'll keep–" },
       { typ: 'setze', schirme: 'weiss' },
-      { typ: 'funk', wer: 'mara', text: 'Wave 44 just dropped off the air. Mid-sentence. And every screen on the plaza went white. All four hundred.' },
-      // player's ruling: when the screens come on, the plaza turns into a survival fight – many robots, few flyers
-      // (no Breakers yet: the bible keeps them out of chapter 1)
+      { typ: 'funk', wer: 'schirm', text: 'This is a safety measure by Brask Bau. Please leave the marked buildings.' },
       { typ: 'sicher' },
-      { typ: 'halte', ueberleben: true, ort: [0, 25], radius: 20, sekunden: 60, zugleich: 6, gegner: { laeufer: 16, spaeher: 1 }, text: 'The screens call them in – survive on the Plaza of Lights',
+      { typ: 'halte', ueberleben: true, ort: [0, 25], radius: 20, sekunden: 60, zugleich: 6, gegner: { laeufer: 16 }, text: 'The screens call them in – hold the plaza until the crowd is out',
         tipp: "Keep moving, Jonas. Let them bunch up, then a grenade where they stand.",
         dabei: [
-          { wer: 'mara', text: "Jonas, the white is a signal. Every robot in the city just turned toward the plaza." },
-          { wer: 'mara', text: "Clearance crews and survey drones. That's not an army. That's the city's own work crews." },
-          { wer: 'funke', text: 'Then they know every street better than I do.' }] },
-      { typ: 'funk', wer: 'mara', text: "They're pulling back. The screens are still white. Whoever turned them on is still watching." },
+          { wer: 'mara', text: 'Every screen in the city is white. And every robot just turned toward the plaza.' },
+          { wer: 'kommissar', text: "Last bus is out! Whoever you are – thank you." },
+          { wer: 'funke', text: 'They clear houses the way we did. Two by two. Who taught them that?' },
+          { wer: 'benno', text: "Wave 44. I don't know what that is. But someone's standing on the plaza and shooting back." }] },
+      { typ: 'funk', wer: 'mara', text: "Give me that core. It burns hotter than anything I've got. From now on your rifle glows." },
     ],
   },
 

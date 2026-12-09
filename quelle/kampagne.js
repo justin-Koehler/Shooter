@@ -43,7 +43,7 @@ export function pruefe(missionen, sprecher) {
     if (!Number.isInteger(m.kapitel) || m.kapitel < kapitel || m.kapitel > kapitel + 1) f.push(`${wo}: Kapitel müssen aufsteigen (ohne Lücke)`);
     kapitel = m.kapitel || kapitel;
     nurForm = !!m.lichthafen && !netzAn();
-    ort(m.start, wo + ' Start');
+    if (!m.innen) ort(m.start, wo + ' Start');   // a mission that starts inside a building (innen) starts off the street
     if (!Array.isArray(m.schritte) || m.schritte.length < 4) { f.push(`${wo}: mindestens vier Schritte`); return; }
     let kampf = 0;
     m.schritte.forEach((s, si) => {
@@ -61,7 +61,7 @@ export function pruefe(missionen, sprecher) {
         if (!Array.isArray(s.orte) || s.orte.length < 1 || s.orte.length > 6) f.push(`${w}: ein bis sechs Orte`);
         else s.orte.forEach((o) => ort(o, w));
         if (s.typ === 'zerstoere') { gegner(s.wachen, w, 4, false); if (!['stoersender', 'sendemast', 'kapsel'].includes(s.was)) f.push(`${w}: was muss stoersender, sendemast oder kapsel sein`); }
-        else if (!['zelle', 'bewohner'].includes(s.was)) f.push(`${w}: was muss "zelle" oder "bewohner" sein`);
+        else if (!['zelle', 'bewohner', 'kater'].includes(s.was)) f.push(`${w}: was muss "zelle", "bewohner" oder "kater" sein`);
         kampf++;
       }
       if (s.typ === 'setze') { if (s.zeit && !ZEITEN.includes(s.zeit)) f.push(`${w}: unbekannte Tageszeit`); if (s.wetter && !['regen', 'trocken'].includes(s.wetter)) f.push(`${w}: wetter ist regen oder trocken`); }
@@ -110,6 +110,7 @@ export class Kampagne {
     if (d.typ === 'funk') this.funkListe.push({ wer: d.wer, text: d.text, schritt: s });
     for (const l of d.dabei || []) this.funkListe.push(l);
     if (d.text && d.typ !== 'funk') w.ziel(d.text);
+    if (w.ereignis) for (const e of d.ereignis || []) w.ereignis(e);   // story events (ereignisse.js)
     if (d.typ === 'funk') s.gesagt = false;
     else if (d.typ === 'geh') w.marke(d.ort);
     else if (d.typ === 'kampf') {
@@ -121,7 +122,7 @@ export class Kampagne {
     else if (d.typ === 'zerstoere') {
       w.marke(d.orte[0]);
       for (const o of d.orte) { s.ids.push(w.objekt(d.was, o[0], o[1], d.leben || 160)); const p = w.plaetze(anzahl(d.wachen), o, 4, 12), q = liste(d.wachen); q.forEach((art, k) => { if (p[k]) w.setze(art, p[k].x, p[k].z, { wache: true }); }); }
-    } else if (d.typ === 'sammle') { w.marke(d.orte[0]); for (const o of d.orte) s.ids.push(w.sammler(d.was, o[0], o[1], o[2] || 0, o[3])); }   // o: [x, z, y, name]
+    } else if (d.typ === 'sammle') { w.marke(d.orte[0]); for (const o of d.orte) s.ids.push(w.sammler(d.was, o[0], o[1], o[2] || 0, o[3], o[4])); }   // o: [x, z, y, name, line]
     else if (d.typ === 'setze') { if (d.zeit) { w.zeit(d.zeit); this.licht = d.zeit; } if (d.wetter) w.wetter(d.wetter); if (d.schirme && w.schirme) w.schirme(d.schirme); }
     else if (d.typ === 'warte') s.uhr = d.sekunden;
     else if (d.typ === 'sicher') { this.sicherNr = nr; this.sicherLicht = this.licht; this.tode = 0; this.sicherOrt = [this.w.ort().x, this.w.ort().z]; this.ereignis.push({ typ: 'gesichert' }); }

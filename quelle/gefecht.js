@@ -91,7 +91,7 @@ export class Gefecht {
   plaetze(n, um, min, max) { return plaetze(this.r, n, um, min, max, this.spieler.k); }
 
   objekt(art, x, z, leben) { const id = this.dinge.objekt(art, x, z, leben); this.bild.zeige(this.dinge.alle.get(id)); return id; }
-  sammler(art, x, z, dauer, y, name) { const id = this.dinge.sammler(art, x, z, dauer, y, name); this.bild.zeige(this.dinge.alle.get(id)); return id; }
+  sammler(art, x, z, dauer, y, name, satz) { const id = this.dinge.sammler(art, x, z, dauer, y, name, satz); this.bild.zeige(this.dinge.alle.get(id)); return id; }
 
   // Alles vom Feld nehmen (Mission vorbei, Modus gewechselt).
   raeume() {

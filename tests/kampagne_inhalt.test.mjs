@@ -53,12 +53,12 @@ test('Texte: mindestens 320 Funkzeilen, Funk höchstens 170 Zeichen, Auftrag hö
   assert.deepEqual(doppelt, [], 'kein Funkspruch kommt zweimal vor');
 });
 
-test('Sprecher: mindestens fünf, jeder mit mindestens acht Zeilen', () => {
+test('Sprecher: mindestens fünf, jeder mit mindestens acht Zeilen (Randfiguren ausgenommen)', () => {
   const zahl = {};
   for (const l of alleZeilen) zahl[l.wer] = (zahl[l.wer] || 0) + 1;
   assert.ok(Object.keys(SPRECHER).length >= 5);
   assert.ok(SPRECHER.mara && SPRECHER.funke, 'Mara und Funke sind dabei');
-  for (const wer in SPRECHER) assert.ok((zahl[wer] || 0) >= 8, `${wer} hat nur ${zahl[wer] || 0} Zeilen`);
+  for (const wer in SPRECHER) if (!SPRECHER[wer].rand) assert.ok((zahl[wer] || 0) >= 8, `${wer} hat nur ${zahl[wer] || 0} Zeilen`);
 });
 
 test('jede Aufgaben-Art kommt mindestens 6-mal vor (Endgegner mindestens 4-mal)', () => {
