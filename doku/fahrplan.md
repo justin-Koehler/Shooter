@@ -35,7 +35,8 @@ Phase 3 zum Teil: Roboter kommen überall hin, Wahrzeichen von 91 % sichtbar, 12
 
 ## Stufe D – Kapitel 1 komplett (Bibel-Stufen 1–6, in dieser Reihenfolge)
 Bibel: Eine Stufe ist fertig, wenn sie durchgespielt und geprüft ist. Erst dann beginnt die nächste.
-- [ ] D1 Heldenakten für Funke, Granit, Volta in der Heldenwahl (Spindtür, Akte mit 3 Reitern, Kraft-Clips)
+- [x] D1 gestrichen (Entscheidung Nutzer): keine Heldenakte im Menü. Herkunft und Wunde lernt man nur in der Kampagne
+      (Funksprüche je Held, Wortwechsel, Cutscenes, freiwillige Heldenmissionen). Die Heldenkarten bleiben, wie sie sind.
 - [ ] D2 Kapitel 1 „Blech am Himmel“ mit Funksprüchen je Held, jeder Auftrag mit eigenem Kniff:
       1 Blech am Platz – die Legion landet, Funke kehrt zurück (Einführung: zeigen, üben, prüfen)
       2 Sendepause – Volta bringt dem Funkhaus den Strom zurück
