@@ -48,7 +48,7 @@ const hz = (ton, okt = 0) => D * Math.pow(2, ton / 12 + okt);
 export class Musik {
   constructor(klang) {
     this.k = klang; this.an = false; this.stufe = 0; this.wunsch = 0; this.schritt = 0; this.naechster = 0;
-    this.stille = 0; this.summen = false; this.motiv = null; this.ende = null; this.held = 'funke';
+    this.stille = 0; this.summen = false; this.motiv = null;
   }
 
   _bau() {
@@ -85,7 +85,7 @@ export class Musik {
   beginne(opt = {}) {
     if (!this._bau()) return;
     const c = this.k.ctx, t = c.currentTime;
-    this.an = true; this.summen = !!opt.summen; this.ende = null; this.stille = 0; this.motiv = null;
+    this.an = true; this.summen = !!opt.summen; this.stille = 0; this.motiv = null;
     this.stufe = this.wunsch = 0; this.schritt = 0; this.naechster = t + 0.15;
     this.bus.gain.cancelScheduledValues(t); this.bus.gain.setValueAtTime(0.0001, t); this.bus.gain.exponentialRampToValueAtTime(0.42, t + 2.5);
   }
@@ -102,10 +102,19 @@ export class Musik {
     this.bus.gain.setValueAtTime(0.0001, t + pause); this.bus.gain.exponentialRampToValueAtTime(0.42, t + pause + 1.5);
     this.naechster = t + pause; this.schritt = 0;
   }
-  // the blackout in mission 1: the song breaks off in its pause – G A B, and the high D never comes
+  // seconds until the pause of the city's song (the beat before the high D); 0 if nobody hums
+  bisPause() {
+    const c = this.k.ctx;
+    if (!c || !this.an || !this.summen) return 0;
+    const jetzt = this.schritt - (this.naechster - c.currentTime) / TEMPO.schritt;   // current step, fractional
+    let p = Math.floor(jetzt / 32) * 32 + 22;
+    if (p < jetzt + 0.5) p += 32;
+    return (p - jetzt) * TEMPO.schritt;
+  }
+  // the blackout in mission 1, called in the pause: everything stops, the high D never comes
   abbruch() {
     if (!this.an) return;
-    this.ende = { ab: null };
+    this.summen = false; this.schnitt(3.2);
   }
 
   lage(l) { this.wunsch = this.zwang != null ? this.zwang : waehleStufe(l); }   // zwang: fixed layer (testing)
@@ -126,17 +135,6 @@ export class Musik {
   _schritt(s, t) {
     const imTakt = s % 8, takt = Math.floor(s / 8), zyklus = s % 32;
     if (imTakt === 0) this._taktAnfang(takt, t);
-    // the blackout: from the next song start play G A B, then nothing
-    if (this.ende) {
-      if (this.ende.ab === null && imTakt === 0) this.ende.ab = s;
-      if (this.ende.ab === null) return;
-      const k = s - this.ende.ab;
-      if (k === 0) this._stimme('summ', hz(5, 1), 0.38, t, 0.16);
-      if (k === 2) this._stimme('summ', hz(7, 1), 0.38, t, 0.16);
-      if (k === 4) { this._stimme('summ', hz(9, 1), 0.36, t, 0.16); this.padG.gain.setTargetAtTime(0, t + 0.35, 0.03); }
-      if (k === 6) { this.ende = null; this.summen = false; this.schnitt(3.2); }
-      return;
-    }
     const st = this.stufe, art = st === 0 ? 'dur' : 'moll', akk = AKKORDE[art][takt % 4];
     // hero motif (ultimate): full orchestra, it takes the melody for two bars
     if (this.motiv) {

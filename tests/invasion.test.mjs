@@ -134,3 +134,15 @@ test('warte bis nah: ends as soon as the world says the drones are close', () =>
   w.istNah = true; laufe(k, 0.3);
   assert.ok(w.zeiten.includes('stromlos'), 'power cut right after');
 });
+
+test('warte aufPause: the blackout lands in the pause of the city song (bible)', () => {
+  const w = welt(); w.invasionNah = () => true; w.bisPause = () => 2;
+  const m = { id: 't', kapitel: 1, titel: 'T', start: [0, 0], zeit: 'nacht', wetter: 'trocken',
+    schritte: [{ typ: 'warte', sekunden: 60, bis: 'nah', aufPause: true }, { typ: 'setze', zeit: 'stromlos' }, { typ: 'warte', sekunden: 5 }] };
+  const k = new Kampagne([m], w, { mission: 0 });
+  k.zustand = 'laeuft'; k._beginne(0);
+  laufe(k, 1.5);
+  assert.ok(!w.zeiten.includes('stromlos'), 'drones are close, but the song has not reached its pause yet');
+  laufe(k, 1);
+  assert.ok(w.zeiten.includes('stromlos'), 'power cut in the pause');
+});

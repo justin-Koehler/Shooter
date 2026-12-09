@@ -65,7 +65,7 @@ export const MISSIONEN = [
         ereignis: [{ was: 'sirene', an: true }] },
       { typ: 'funk', wer: 'benno', text: 'The harbour guns are firing! Lighthaven is shooting back!',
         ereignis: [{ was: 'flak', orte: [[-150, 196, 14], [-60, 200, 3], [45, 212, 3], [140, 246, 18], [240, 290, 3]], treffer: 2, erst: 6, abstand: 8, knalle: 0.5 }] },
-      { typ: 'warte', sekunden: 60, bis: 'nah', dabei: [
+      { typ: 'warte', sekunden: 60, bis: 'nah', aufPause: true, dabei: [
         { wer: 'mara', text: "Sirens. All of them at once. I haven't heard that since the fire." },
         { wer: 'funke', text: 'Two down. Two. Out of all of those.' }] },
       { typ: 'setze', zeit: 'stromlos', ereignis: [{ was: 'strom' }] },

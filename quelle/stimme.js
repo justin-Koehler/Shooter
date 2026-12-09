@@ -20,7 +20,7 @@ export function leseKopf(puffer) {
 export class Stimme {
   constructor(klang, url = 'stimmen.bin') {
     this.klang = klang; this.url = url; this.kopf = null; this.puffer = null; this.cache = new Map();
-    this.laeuft = null; this.bis = 0; this.schlange = [];
+    this.quellen = []; this.bis = 0; this.gen = 0;   // quellen: scheduled and playing voices { q, art }
   }
 
   lade() {
@@ -42,7 +42,7 @@ export class Stimme {
     return p;
   }
 
-  // art: 'funk' (story line, queued) or 'ruf' (bark: skipped if someone talks)
+  // art: 'funk' (story line, queued), 'jetzt' (callout: now or never) or 'ruf' (bark: skipped if someone talks)
   sag(wer, text, art = 'funk') {
     const c = this.klang.ctx;
     if (!c || !this.kopf || this.klang.pegel <= 0) return false;
@@ -50,26 +50,35 @@ export class Stimme {
     if (!this.kopf.liste[key]) return false;
     const jetzt = c.currentTime;
     if (art === 'ruf' && this.bis > jetzt) return true;
-    if (art === 'funk' && this.laeuft && this.laeuft.art === 'ruf') { try { this.laeuft.q.stop(); } catch (e) { /* done */ } this.bis = jetzt; }
+    if (art === 'jetzt' && this.bis > jetzt + 0.4) return true;
+    if (art === 'funk' && this.quellen.length && this.quellen.every((v) => v.art === 'ruf')) this._stopp(() => true);
     const start = Math.max(jetzt + 0.03, this.bis);
     if (start - jetzt > 4) return true;              // too far behind: the subtitle has to do
     const dauer = this.kopf.liste[key][2];
     this.bis = start + dauer + 0.15;
+    const gen = this.gen;
     this._klang(key).then((b) => {
-      if (!b || !this.klang.ctx) return;
+      if (!b || !this.klang.ctx || gen !== this.gen) return;   // stopped while it was still decoding
       const q = c.createBufferSource(); q.buffer = b;
       const g = c.createGain(); g.gain.value = art === 'ruf' ? 0.8 : 1;
       q.connect(g); g.connect(this.klang.aus);
       q.start(Math.max(start, c.currentTime));
-      this.laeuft = { q, art };
-      q.onended = () => { if (this.laeuft && this.laeuft.q === q) this.laeuft = null; };
+      const v = { q, art }; this.quellen.push(v);
+      q.onended = () => { this.quellen = this.quellen.filter((o) => o !== v); };
       if (this.klang.duck) this.klang.duck(Math.max(start, c.currentTime), dauer);
     });
     return true;
   }
 
-  still() {
-    if (this.laeuft) { try { this.laeuft.q.stop(); } catch (e) { /* done */ } this.laeuft = null; }
-    this.bis = 0;
+  // the player skipped the line: stop the story voice that is talking now
+  weiter() { this._stopp(() => true); }
+  still() { this._stopp(() => true); this.bis = 0; }
+  get laeuft() { return this.quellen.length > 0; }
+
+  _stopp(welche) {
+    this.gen = (this.gen || 0) + 1;
+    for (const v of this.quellen.filter(welche)) { try { v.q.stop(); } catch (e) { /* done */ } }
+    this.quellen = this.quellen.filter((v) => !welche(v));
+    if (this.klang.ctx) this.bis = Math.min(this.bis, this.klang.ctx.currentTime);
   }
 }

@@ -227,10 +227,10 @@ export class Kampagne {
       geh((w.weg && w.weg(t, G.ziel)) || G.ziel, 1.4);
       if ((w.nahe ? w.nahe(t.x, t.z, 3.2) : 0) === 0) {
         s.gefangen = null; s.ruhe = 4; s.schutz.gefangen = false;
-        w.funk('oskar', (d.frei || ['Thank you. My knees thank you too.'])[s.befreit++ % (d.frei || [1]).length]);
+        w.funk('oskar', (d.frei || ['Thank you. My knees thank you too.'])[s.befreit++ % (d.frei || [1]).length], 'jetzt');
         this.ereignis.push({ typ: 'befreit' });
       } else if (G.frist <= 0) {
-        w.funk('mara', d.weg || 'They took him, Jonas.');
+        w.funk('mara', d.weg || 'They took him, Jonas.', 'jetzt');
         if (w.begleiter) w.begleiter(null);
         this.gescheitert(); return true;
       }
@@ -240,7 +240,7 @@ export class Kampagne {
         // a pair of Walkers has him: politely, in their middle
         const p = (w.plaetze && w.plaetze(1, [t.x, t.z], 22, 34)[0]) || { x: t.x + 25, z: t.z };
         s.gefangen = { frist: d.frist || 10, ziel: { x: p.x, z: p.z } }; s.schutz.gefangen = true; s.kasten = null;
-        w.funk('laeufer', 'Sir, this district is being secured.');
+        w.funk('laeufer', 'Sir, this district is being secured.', 'jetzt');
         if (s.abgefuehrt++ === 0) s.spaeter = { wer: 'oskar', text: d.abgefuehrt || "I'm sixty-one. I've been escorted out of better places.", t: 2.5 };
         this.ereignis.push({ typ: 'abgefuehrt' });
       } else if (s.kasten) {
@@ -253,7 +253,7 @@ export class Kampagne {
             for (const o of s.kaesten) if (o.paar === k.paar && o !== k && !o.an) { o.weg = true; if (w.ereignis) w.ereignis({ was: 'kasten', id: o.id, zustand: 'weg' }); }
             if (w.ereignis) w.ereignis({ was: 'kasten', id: k.id, zustand: 'an', art: k.art, x: k.x, z: k.z, gier: t.gier });
             if (w.wirke) w.wirke(k.art, k.x, k.z);
-            w.funk('oskar', k.art === 'licht' ? "Lights on. Let's see them measure anything now." : 'Red light. They actually stop for those.');
+            w.funk('oskar', k.art === 'licht' ? "Lights on. Let's see them measure anything now." : 'Red light. They actually stop for those.', 'jetzt');
           }
         }
       } else {
@@ -275,7 +275,7 @@ export class Kampagne {
         const a = Math.atan2(r.x * vz - r.z * vx, r.x * vx + r.z * vz);   // > 0: to the right of the look direction
         const seite = Math.abs(a) < 0.6 ? 'ahead' : Math.abs(a) > 2.3 ? 'behind you' : a > 0 ? 'right' : 'left';
         const text = g.flug ? `Up high, ${seite === 'behind you' ? 'behind you' : seite}!` : seite === 'behind you' ? 'Behind you!' : seite === 'ahead' ? 'Straight ahead!' : `${seite[0].toUpperCase()}${seite.slice(1)}, on the street!`;
-        w.funk('oskar', text);
+        w.funk('oskar', text, 'jetzt');   // a callout is now or never
       }
     }
     const u = d.unterwegs;
@@ -395,7 +395,14 @@ export class Kampagne {
       if (this._begleite(s, d, hier, dt)) return this.ereignis;
       fertig = Math.hypot(s.tech.x - d.ort[0], s.tech.z - d.ort[1]) <= (d.radius || 3);
       if (fertig && w.begleiter) w.begleiter({ wer: d.wer, x: s.tech.x, z: s.tech.z, gier: s.tech.gier, laeuft: false, duckt: false, arbeitet: true, frist: null });
-    } else if (d.typ === 'warte') { s.uhr -= dt; fertig = s.uhr <= 0 || (d.bis === 'nah' && !!w.invasionNah && w.invasionNah()); }   // bis 'nah': ends early once the drones are close
+    } else if (d.typ === 'warte') {
+      s.uhr -= dt;
+      if (s.zurPause !== undefined) fertig = (s.zurPause -= dt) <= 0;
+      else if (s.uhr <= 0 || (d.bis === 'nah' && !!w.invasionNah && w.invasionNah())) {   // bis 'nah': ends early once the drones are close
+        // aufPause: the next step lands in the pause of the city's song (bible: the first impact in the pause)
+        if (d.aufPause && w.bisPause) s.zurPause = Math.min(7, w.bisPause()); else fertig = true;
+      }
+    }
     else fertig = true;   // setze, sicher
     if (fertig) { if (d.typ === 'boss') w.boss(false); this._beginne(this.schrittNr + 1); }
     return this.ereignis;

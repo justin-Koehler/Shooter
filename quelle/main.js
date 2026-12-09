@@ -299,8 +299,9 @@ async function start() {
     ereignis: (e) => ereignisse.starte(e),
     invasionNah: () => ereignisse.invasionNah,
     gesammelt: (id) => gefecht.dinge.gesammelt(id),
-    funk: (wer, text) => { anzeige.funk(SPRECHER[wer] || { name: wer }, text); klang.funk(); stimme.sag(wer, text); },
+    funk: (wer, text, art) => { anzeige.funk(SPRECHER[wer] || { name: wer }, text); klang.funk(); stimme.sag(wer, text, art); },
     sprechzeit: (wer, text) => stimme.dauer(wer, text),
+    bisPause: () => musik.bisPause(),
     ziel: (text) => anzeige.ziel(text),
     marke: (o) => { lauf.marke = o; leit.setze(o, spieler.k); const L = gefecht.bild.marken; L.length = 0; if (o) L.push({ x: o[0], z: o[1] }); },
     zeit: (n) => { const aus = n === 'dunkel' || n === 'stromlos'; setzeZeit(n); kernHalo(aus); if (W.schirme) W.schirme(aus ? 'aus' : spiel.schirme || 'an'); },
@@ -314,7 +315,7 @@ async function start() {
       }
       spieler.setzeOrt(x, z);
     },
-    weiter: () => eingabe.war('weiter'),
+    weiter: () => { const w = eingabe.war('weiter'); if (w) stimme.weiter(); return w; },   // a skipped line: its voice stops too
     boss: (an, d) => { gefecht.bossPlan = an && d ? { mitte: d.ort, name: d.name, titel: d.titel, radius: d.radius } : null; },
   };
 
@@ -1115,6 +1116,7 @@ async function start() {
       }
       // the music listens to the situation: robots near, shots, boss, ultimate (layer changes wait for the bar)
       musikUhr -= dt;
+      if (eingabe.feuer && !lauf.tot && klang.ctx) klang.letzterSchuss = klang.ctx.currentTime;   // every hero's fire counts, not only the gun sound
       if (musikUhr <= 0) {
         musikUhr = 0.25; let nah = Infinity;
         for (const g of gefecht.schlacht.gegner) if (g.leben > 0 && g.zustand !== 'tot') nah = Math.min(nah, Math.hypot(g.k.x - spieler.k.x, g.k.z - spieler.k.z));
