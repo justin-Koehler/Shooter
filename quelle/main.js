@@ -4,6 +4,8 @@ import { zufall } from './zufall.js';
 import { baueTexturen } from './texturen.js';
 import { baueMaterial, G, WIND } from './material.js';
 import { baueWelt } from './welt.js';
+import { baueLichtbild } from './lichtbild.js';
+import { nutzeNetz } from './pfad.js';
 import { vorlagen } from './strasse.js';
 import { ladeGlb, flach } from './modelle.js';
 import MODELLDATEN from './_modelldaten.js';
@@ -88,7 +90,11 @@ async function start() {
   melde('Building the city …', 0.45); await warte();
   let kit = null;
   if (mFassade) { kit = {}; for (const n in mFassade) kit[n] = flach(mFassade[n]); }
-  const W = baueWelt(scene, T, M, V, { fern: S.fern, kit });
+  // ?stadt=lichthafen: the new city as a walkable greybox (Phase 2); otherwise the old grid city
+  const lichthafen = url.get('stadt') === 'lichthafen';
+  const W = lichthafen ? baueLichtbild(scene, M) : baueWelt(scene, T, M, V, { fern: S.fern, kit });
+  const GB = W.graubox;
+  if (GB) { Object.assign(GRENZE, GB.grenze); nutzeNetz(GB.netz, GB.punkte); }
 
   melde('Traffic …', 0.75); await warte();
   const r = zufall(99);
@@ -116,6 +122,22 @@ async function start() {
   eingabe.empf = parseFloat(merk.hol('empf')) || 1;
   klang.laut(merk.hol('laut') === null ? 0.7 : parseFloat(merk.hol('laut')) || 0);
   const anzeige = new Anzeige();
+  if (GB) {
+    // minimap of Lighthaven: water, core, park, streets, plaza, key places
+    anzeige.stadtKarte = (x, X, Z) => {
+      const poly = (pts, f) => { x.fillStyle = f; x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(X(p.x), Z(p.z)) : x.moveTo(X(p.x), Z(p.z)))); x.closePath(); x.fill(); };
+      const linie = (pts, b, f) => { x.strokeStyle = f; x.lineWidth = Math.max(1, b * anzeige.kx); x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(X(p.x), Z(p.z)) : x.moveTo(X(p.x), Z(p.z)))); x.stroke(); };
+      for (const t of GB.teile) if (t.art === 'meer') poly([...t.kueste, { x: 3000, z: 3000 }, { x: -3000, z: 3000 }], 'rgba(40, 80, 120, 0.7)');
+      for (const t of GB.teile) if (t.art === 'fluss') linie(t.punkte, t.breite, 'rgba(40, 80, 120, 0.7)');
+      for (const t of GB.teile) if (t.art === 'boden') poly(t.umriss, 'rgba(96, 108, 132, 0.55)');
+      for (const t of GB.teile) if (t.art === 'park') poly(t.umriss, 'rgba(70, 140, 84, 0.75)');
+      for (const t of GB.teile) if (t.art === 'strasse') linie(t.punkte, t.breite, 'rgba(20, 24, 32, 0.9)');
+      for (const t of GB.teile) if (t.art === 'haus' && t.farbe) { x.fillStyle = t.farbe; x.fillRect(X(t.cx) - 1.5 * anzeige.dpr, Z(t.cz) - 1.5 * anzeige.dpr, 3 * anzeige.dpr, 3 * anzeige.dpr); }
+    };
+    // no campaign in the greybox yet (its missions are placed on the old grid city)
+    document.querySelectorAll('[data-a="kampagne"]').forEach((b) => { b.style.display = 'none'; });
+    $('i-stadt').textContent = 'Back to the old city'; $('i-stadt-klein').textContent = 'The grid city with the campaign';
+  }
   const gefecht = new Gefecht({ scene, raum, modelle: mKampf || {}, M, schuss, klang, fuhrpark, spieler, kamera, r: zufall(Date.now() % 1000000), handy });
   const held = gefecht.held, schlacht = gefecht.schlacht;
   const zahlen = new Zahlen(), zahlenbild = new Zahlenbild(document.getElementById('hud'));
@@ -135,7 +157,7 @@ async function start() {
     const P = gefecht.physik;
     if (!P) return;
     P.leeren('dinge');
-    for (const d of strassendinge(freiIm(raum, GRENZE), zufall(4711))) P.ding(d.art, d.x, d.y, d.z, d.gier);
+    if (!GB) for (const d of strassendinge(freiIm(raum, GRENZE), zufall(4711))) P.ding(d.art, d.x, d.y, d.z, d.gier);
     gefecht.pbild.dinge(P.dinge);
   };
   spiel.physik = null;
@@ -223,9 +245,11 @@ async function start() {
     verkehr.fuellen();
     if (!url.get('wetter')) { wetter.erzwinge('trocken'); wetter.rest = 50 + Math.random() * 120; }
     anzeige.modus(art);
-    if (art === 'frei') spieler.setzeOrt(-12, 13.5, -0.5);
+    // Lighthaven: start on the street west of the plaza, looking at it
+    const startOrt = () => { if (GB) spieler.setzeOrt(GB.start.x, GB.start.z, Math.atan2(GB.start.x - GB.start.blick.x, GB.start.z - GB.start.blick.z)); else return false; return true; };
+    if (art === 'frei') { if (!startOrt()) spieler.setzeOrt(-12, 13.5, -0.5); }
     else if (art === 'wellen') {
-      spieler.setzeOrt(0, 10, 0);
+      if (!startOrt()) spieler.setzeOrt(0, 10, 0);
       lauf.wellen = new Wellen(zufall(Date.now() % 1000000), { gleichzeitig: handy ? 8 : 11 });
       if (opt.welle > 1) lauf.wellen.welle = opt.welle - 1;
       verkehr.raeumen = true;
@@ -287,6 +311,7 @@ async function start() {
     else if (a === 'held') { waehleHeld(w); klang.sammeln(); menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId); setTimeout(() => { if (menue.seite === 'helden') menue.zurueck(); }, 260); }
     else if (a === 'wellen') beginne('wellen');
     else if (a === 'frei') beginne('frei');
+    else if (a === 'stadt') { const u = new URL(location.href); if (lichthafen) u.searchParams.delete('stadt'); else u.searchParams.set('stadt', 'lichthafen'); location.href = u.href; }
     else if (a === 'einstellungen') { einstellInfo(); menue.zeige('einstellungen'); }
     else if (a === 'grafik') { setzeStufe(w); einstellInfo(); }
     else if (a === 'schwer') { if (SCHWER[w]) { spiel.schwer = w; merk.setz('schwer', w); } einstellInfo(); }

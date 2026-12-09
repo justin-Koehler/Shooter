@@ -1,0 +1,158 @@
+// Lichthafen greybox picture (Phase 2): draws baueGraubox().teile as a few merged meshes with vertex colours.
+// Returns an object shaped like baueWelt()'s, so main.js can use either city.
+import * as THREE from 'three';
+import { baueGraubox } from './lichtgrau.js';
+import { LICHTHAFEN as L } from './lichthafen.js';
+
+const AUTOFARBEN = ['#17181a', '#e9e9eb', '#8a8f96', '#a81a1a', '#1c3564'];
+const LIEFERFARBEN = ['#f0f0ee', '#e8c020'];
+
+const FARBE = {
+  boden: '#6d6f72', strasse: '#3b3d41', platz: '#a49c8c', park: '#4f7a45', see: '#3d6f8c', meer: '#2f5a78', fluss: '#3a6782',
+  bruecke: '#7a7670', steg: '#6b5440', denkmal: '#d8c690', bildschirm: '#8fe6ff', leuchtturm: '#f0ece0', viadukt: '#8a8478',
+  stuetze: '#77716a', baum: '#3f6a34', sperre: '#d8b030', kaikante: '#8a8680', kulisse: '#4c5058', mast: '#c0c4c8', grau: '#9a9da2',
+};
+
+// Collects triangles (position, normal, colour) and turns them into one mesh.
+class Sammler {
+  constructor() { this.p = []; this.n = []; this.c = []; }
+  dreieck(a, b, c, col) {
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+    this.p.push(...a, ...b, ...c);
+    for (let i = 0; i < 3; i++) { this.n.push(nx, ny, nz); this.c.push(col.r, col.g, col.b); }
+  }
+  viereck(a, b, c, d, col) { this.dreieck(a, b, c, col); this.dreieck(a, c, d, col); }
+  // flat polygon at height y, facing up
+  flaeche(umriss, y, col) {
+    const v = umriss.map((p) => new THREE.Vector2(p.x, p.z));
+    if (THREE.ShapeUtils.isClockWise(v)) v.reverse();
+    for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(v, [])) {
+      // +x/+z counter-clockwise seen from above (−y view) means the normal points down; swap to face up
+      this.dreieck([v[i].x, y, v[i].y], [v[k].x, y, v[k].y], [v[j].x, y, v[j].y], col);
+    }
+  }
+  // ribbon along a polyline, width b, at height y
+  band(punkte, b, y, col) {
+    for (let i = 0; i + 1 < punkte.length; i++) {
+      const A = punkte[i], B = punkte[i + 1], l = Math.hypot(B.x - A.x, B.z - A.z) || 1;
+      const qx = -(B.z - A.z) / l * b / 2, qz = (B.x - A.x) / l * b / 2;
+      // a little longer at the ends so joints have no gaps
+      const ex = (B.x - A.x) / l * b * 0.25, ez = (B.z - A.z) / l * b * 0.25;
+      const a0 = [A.x - ex + qx, y, A.z - ez + qz], a1 = [A.x - ex - qx, y, A.z - ez - qz], b1 = [B.x + ex - qx, y, B.z + ez - qz], b0 = [B.x + ex + qx, y, B.z + ez + qz];
+      this.viereck(a0, b0, b1, a1, col);
+    }
+  }
+  kreis(x, z, r, y, col, n = 40) {
+    const u = [];
+    for (let i = 0; i < n; i++) u.push({ x: x + Math.cos(i / n * Math.PI * 2) * r, z: z + Math.sin(i / n * Math.PI * 2) * r });
+    this.flaeche(u, y, col);
+  }
+  ellipse(x, z, rx, rz, dreh, y, col, n = 40) {
+    const c = Math.cos(dreh), s = Math.sin(dreh), u = [];
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, lx = Math.cos(a) * rx, lz = Math.sin(a) * rz; u.push({ x: x + lx * c - lz * s, z: z + lx * s + lz * c }); }
+    this.flaeche(u, y, col);
+  }
+  // rotated box (dreh as in kollision.js: local x axis = (cos, sin))
+  kasten(t, col, dach) {
+    const c = Math.cos(t.dreh || 0), s = Math.sin(t.dreh || 0), hw = t.w / 2, hd = t.d / 2;
+    const P = (lx, y, lz) => [t.cx + lx * c - lz * s, y, t.cz + lx * s + lz * c];
+    const y0 = t.y0, y1 = t.y1;
+    const e = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]];
+    for (let i = 0; i < 4; i++) {
+      const [ax, az] = e[i], [bx, bz] = e[(i + 1) % 4];
+      // outward: walking the corners counter-clockwise in local (x, z) → face normal points outwards with this order
+      this.viereck(P(ax, y0, az), P(ax, y1, az), P(bx, y1, bz), P(bx, y0, bz), col);
+    }
+    this.viereck(P(-hw, y1, -hd), P(-hw, y1, hd), P(hw, y1, hd), P(hw, y1, -hd), dach || col);
+  }
+  mesh(mat, name) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
+    g.computeBoundingSphere();
+    const m = new THREE.Mesh(g, mat);
+    m.name = name;
+    return m;
+  }
+}
+
+function lcg(saat) { let s = saat >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+
+const col = (hex, f = 1) => { const c = new THREE.Color(hex); c.r *= f; c.g *= f; c.b *= f; return c; };
+
+export function baueLichtbild(scene, M) {
+  const G = baueGraubox();
+  const r = lcg(7);
+  const welt = new THREE.Group();
+  welt.name = 'lichthafen';
+  const boden = new Sammler(), haeuser = new Sammler(), wasser = new Sammler();
+  const vfarbe = Object.fromEntries(Object.entries(L.viertel).map(([k, v]) => [k, v.farbe]));
+  const lichter = [];
+
+  // far ground under everything, then the water, then the city floor on top
+  boden.flaeche([{ x: -2000, z: -2000 }, { x: 2000, z: -2000 }, { x: 2000, z: 2000 }, { x: -2000, z: 2000 }], -0.05, col('#55585c'));
+  for (const t of G.teile) {
+    if (t.art === 'meer') wasser.flaeche([...t.kueste, { x: 2000, z: 2000 }, { x: -2000, z: 2000 }], -0.02, col(FARBE.meer));
+    else if (t.art === 'fluss') wasser.band(t.punkte, t.breite, -0.01, col(FARBE.fluss));
+  }
+  for (const t of G.teile) {
+    switch (t.art) {
+      case 'boden': boden.flaeche(t.umriss, 0, col(FARBE.boden)); break;
+      case 'park': boden.flaeche(t.umriss, 0.02, col(FARBE.park)); break;
+      case 'see': wasser.ellipse(t.x, t.z, t.rx, t.rz, (t.dreh || 0) * Math.PI / 180, 0.04, col(FARBE.see)); break;
+      case 'strasse': boden.band(t.punkte, t.breite, 0.03, col(FARBE.strasse)); break;
+      case 'platz': boden.kreis(t.x, t.z, t.r, 0.05, col(FARBE.platz), 48); break;
+      case 'bruecke': boden.band(t.punkte, t.breite, 0.35, col(FARBE.bruecke)); break;
+      default: break;
+    }
+  }
+  // street lights: one every ~45 m along each street, alternating sides
+  for (const t of G.teile) {
+    if (t.art !== 'strasse') continue;
+    let seite = 1;
+    for (let i = 0; i + 1 < t.punkte.length; i++) {
+      const A = t.punkte[i], B = t.punkte[i + 1], l = Math.hypot(B.x - A.x, B.z - A.z);
+      for (let u = 10; u < l; u += 45) {
+        const q = (t.breite / 2 + 1) * seite; seite = -seite;
+        lichter.push({ x: A.x + (B.x - A.x) * u / l - (B.z - A.z) / l * q, y: 7.4, z: A.z + (B.z - A.z) * u / l + (B.x - A.x) / l * q, farbe: [1.0, 0.72, 0.4], breite: 1.5 });
+      }
+    }
+  }
+
+  for (const t of G.teile) {
+    if (t.cx === undefined) continue;
+    let c;
+    if (t.art === 'haus') {
+      if (t.farbe) c = col(t.farbe);
+      else { c = col(FARBE.grau).lerp(col(vfarbe[t.viertel] || FARBE.grau), 0.3); c.multiplyScalar(0.85 + r() * 0.25); }
+      haeuser.kasten(t, c, c.clone().multiplyScalar(0.7));
+      continue;
+    }
+    if (t.art === 'kulisse') { c = col(FARBE.kulisse, 0.85 + r() * 0.3); haeuser.kasten(t, c, c.clone().multiplyScalar(0.8)); continue; }
+    if (t.art === 'baum') {
+      haeuser.kasten({ ...t, y1: t.y1 * 0.45 }, col('#5a4632'));
+      haeuser.kasten({ ...t, w: 4.5, d: 4.5, y0: t.y1 * 0.4, y1: t.y1 }, col(FARBE.baum, 0.85 + r() * 0.3));
+      continue;
+    }
+    c = col(t.farbe || FARBE[t.art] || FARBE.grau);
+    haeuser.kasten(t, c);
+    if (t.art === 'leuchtturm') {
+      haeuser.kasten({ ...t, w: 4, d: 4, y0: t.y1, y1: t.y1 + 4 }, col('#ffd27a'));
+      lichter.push({ x: t.cx, y: t.y1 + 2, z: t.cz, farbe: [1, 0.85, 0.5], breite: 3 });
+    }
+  }
+
+  const mBoden = boden.mesh(M.matt, 'boden'); mBoden.receiveShadow = true;
+  const mHaus = haeuser.mesh(M.matt, 'haeuser'); mHaus.castShadow = true; mHaus.receiveShadow = true;
+  const mWasser = wasser.mesh(M.matt, 'wasser');
+  welt.add(mBoden, mWasser, mHaus);
+  scene.add(welt);
+
+  return {
+    welt, koll: G.kaesten, spuren: [], parken: [], dampf: [], karte: null, lichter, detail: { bloecke: [], anzahl: 0 },
+    detailSchritt: () => {}, AUTOFARBEN, LIEFERFARBEN, graubox: G,
+  };
+}

@@ -200,6 +200,9 @@ export class Anzeige {
     const x = g.getContext('2d');
     x.fillStyle = 'rgba(10, 13, 20, 0.82)'; x.fillRect(0, 0, g.width, g.height);
     x.fillStyle = 'rgba(96, 108, 132, 0.55)';
+    // another city draws its own map: stadtKarte(ctx, X, Z)
+    this.dpr = dpr;
+    if (this.stadtKarte) { this.stadtKarte(x, (v) => (v - GRENZE.x0) * this.kx, (v) => (v - GRENZE.z0) * this.kz); this.grund = g; this.dpr = dpr; return; }
     for (let i = -1; i <= 4; i++) for (let j = -1; j <= 4; j++) {
       const b = blockRect(i, j);
       x.fillStyle = i === PARK.i && j === PARK.j ? 'rgba(70, 140, 84, 0.75)' : (i < 0 || i > 3 || j < 0 || j > 3) ? 'rgba(70, 80, 100, 0.4)' : 'rgba(96, 108, 132, 0.55)';

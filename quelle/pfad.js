@@ -5,10 +5,15 @@ const HA = P.AV_W / 2 + P.GW_AV - 0.6;   // halbe begehbare Breite einer Avenue 
 const HS = P.ST_W / 2 + P.GW_ST - 0.6;
 const N = 5;                             // Avenues 0..4, Straßen 0..4
 
+// Another city (Lichthafen) can hand over its own path network; then these functions ask it instead of the grid.
+let NETZ = null, NETZPUNKTE = null;
+export function nutzeNetz(netz, punkte) { NETZ = netz; NETZPUNKTE = punkte; }
+
 const avenue = (x) => { for (let k = 0; k < N; k++) if (Math.abs(x - avX(k)) <= HA) return k; return -1; };
 const strasse = (z) => { for (let l = 0; l < N; l++) if (Math.abs(z - stZ(l)) <= HS) return l; return -1; };
 
 export function aufStrasse(x, z) {
+  if (NETZ) return NETZ.begehbar(x, z);
   if (x < GRENZE.x0 || x > GRENZE.x1 || z < GRENZE.z0 || z > GRENZE.z1) return false;
   return avenue(x) >= 0 || strasse(z) >= 0;
 }
@@ -23,6 +28,7 @@ function anschluesse(p) {
 
 // Der Punkt, auf den man von 'von' aus zulaufen muss, um (auf Straßen) nach 'nach' zu kommen.
 export function naechstesZiel(von, nach) {
+  if (NETZ) return NETZ.naechstesZiel(von, nach);
   const a = avenue(von.x), s = strasse(von.z);
   if (a < 0 && s < 0) {
     // im Block: zur nächsten Straße
@@ -61,6 +67,7 @@ export function naechstesZiel(von, nach) {
 
 // Punkte auf den Fahrbahnen im Spielfeld (für Startplätze der Roboter), etwa alle 'abstand' Meter.
 export function strassenPunkte(abstand) {
+  if (NETZPUNKTE) return NETZPUNKTE;
   const out = [];
   for (let k = 0; k < N; k++) for (let z = GRENZE.z0 + 6; z <= GRENZE.z1 - 6; z += abstand) for (const o of [-4, 4]) out.push({ x: avX(k) + o, z });
   for (let l = 0; l < N; l++) for (let x = GRENZE.x0 + 6; x <= GRENZE.x1 - 6; x += abstand) { if (avenue(x) >= 0) continue; for (const o of [-3, 3]) out.push({ x, z: stZ(l) + o }); }
