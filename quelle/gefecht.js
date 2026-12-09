@@ -10,6 +10,7 @@ import { Boss, Arena } from './boss.js';
 const NAMEN = ['Rammbock', 'Hochofen', 'Stahlträger', 'Amboss', 'Walzwerk', 'Pfeiler', 'Kranhaken', 'Schmiedehammer'];
 import { ziele } from './schuss.js';
 import { imSchlag, kette, BLITZ } from './helden.js';
+import { Bauten, SCHATTEN } from './helden2.js';
 
 const SCHADEN = 14;                 // ein Bolzen des Impulsblasters
 const HERZ = { spaeher: 0.07, laeufer: 0.11, brecher: 0.4, koloss: 1 };
@@ -28,6 +29,9 @@ export class Gefecht {
     this.extraSpieler = [];    // dazu die Roboter selbst – der Held läuft nicht durch sie hindurch
     this.sp = { x: 0, y: 0, z: 0, h: 1.8, r: 0.36, vx: 0, vz: 0, boden: true };
     this.bosse = []; this.arena = null; this.bossPlan = null; this.bossNr = 0;
+    this.bauten = new Bauten();   // Geschütz, Minen, Eiswände, Köder der Helden
+    this.blind = null;            // getarnter Held: die Stelle, an der ihn die Roboter zuletzt sahen
+    this.zeitF = 1;               // Zeitlupe (Superkraft): Roboter und ihre Schüsse laufen langsamer
   }
 
   lebend() { return this.schlacht.gegner.length; }
@@ -68,6 +72,7 @@ export class Gefecht {
     this.bosse.length = 0; this.arena = null;
     this.dinge.leeren();
     this.bild.leeren();
+    this.bauten.leeren(); this.blind = null; this.zeitF = 1;
   }
 
   // Kästen für diese Runde zusammenstellen (nach fuhrpark.schritt, vor spieler.schritt).
@@ -76,6 +81,7 @@ export class Gefecht {
     E.length = 0; S.length = 0;
     for (const k of this.fuhrpark.kaesten) { E.push(k); S.push(k); }
     for (const k of this.dinge.kaesten) { E.push(k); S.push(k); }
+    for (const k of this.bauten.kaesten) { E.push(k); S.push(k); }
     for (const g of this.schlacht.gegner) {
       if (g.a.flug || g.zustand !== 'jagt') continue;
       const k = g.k, r = g.a.r * 0.7;
@@ -87,24 +93,57 @@ export class Gefecht {
 
   // Ein Schuss des Helden ab o in Richtung d (Länge 1; wird am Handy zum Roboter hin korrigiert).
   // Liefert { punkt, normale, kasten, robot: { g, kopf, kern } | null, tot }.
-  feuer(o, d) {
+  // schaden: Zahl oder Funktion (Entfernung, Treffer) → Zahl. opt: { ohneHilfe, stoss (m/s zurück), farbe (Funken), wucht }
+  feuer(o, d, schaden = SCHADEN, opt = null) {
     const S = this.schlacht;
-    if (this.handy) {
-      const h = S.imKegel(o.x, o.y, o.z, d.x, d.y, d.z, 0.075, 90);
-      if (h && this.raum.sicht(o.x, o.y, o.z, o.x + h.dx * h.t, o.y + h.dy * h.t, o.z + h.dz * h.t, this.extra)) d.set(h.dx, h.dy, h.dz);
-    }
+    if (!(opt && opt.ohneHilfe)) this.zielhilfe(o, d);
     const z = ziele(this.raum, o, d, 320, this.extra);
     const t = S.strahl(o.x, o.y, o.z, d.x, d.y, d.z, z.t);
     if (t) {
       const punkt = o.clone().addScaledVector(d, t.t);
-      S.treffe(t.g, SCHADEN, t.kopf, t.kern);
+      const w = typeof schaden === 'function' ? schaden(t.t, t) : schaden, st = opt && opt.stoss;
+      S.treffe(t.g, w, t.kopf, t.kern, (opt && opt.wucht) || 1, st ? { x: d.x * st, z: d.z * st } : null);
       t.g.kopfZuletzt = t.kopf || t.kern;
       _n.copy(d).multiplyScalar(-1);
-      this.schuss.funkenWurf(punkt, _n, t.kopf || t.kern ? 16 : 9, t.kern ? [1.0, 0.6, 0.2] : [0.5, 0.85, 1.0], 6);
-      return { punkt, normale: null, kasten: null, robot: t, tot: t.g.leben <= 0 };
+      this.schuss.funkenWurf(punkt, _n, t.kopf || t.kern ? 16 : 9, t.kern ? [1.0, 0.6, 0.2] : (opt && opt.farbe) || [0.5, 0.85, 1.0], 6);
+      return { punkt, normale: null, kasten: null, robot: t, tot: t.g.leben <= 0, weit: t.t };
     }
-    if (z.kasten && z.kasten.ding) this.dinge.treffe(z.kasten.ding, SCHADEN);
-    return { punkt: z.punkt, normale: z.normale, kasten: z.kasten, robot: null, tot: false, ding: !!(z.kasten && z.kasten.ding) };
+    if (z.kasten && z.kasten.ding) this.dinge.treffe(z.kasten.ding, typeof schaden === 'function' ? schaden(z.t, null) : schaden);
+    return { punkt: z.punkt, normale: z.normale, kasten: z.kasten, robot: null, tot: false, ding: !!(z.kasten && z.kasten.ding), weit: z.t };
+  }
+
+  // Zielhilfe am Handy: dreht d zum Roboter, der dem Fadenkreuz am nächsten ist
+  zielhilfe(o, d, winkel = 0.075) {
+    if (!this.handy) return false;
+    const h = this.schlacht.imKegel(o.x, o.y, o.z, d.x, d.y, d.z, winkel, 90);
+    if (h && this.raum.sicht(o.x, o.y, o.z, o.x + h.dx * h.t, o.y + h.dy * h.t, o.z + h.dz * h.t, this.extra)) { d.set(h.dx, h.dy, h.dz); return true; }
+    return false;
+  }
+
+  // Der Roboter unter dem Fadenkreuz (großzügig gesucht, mit freier Sicht) – für Kettenzug und Greifhaken. Liefert { g, t } oder null.
+  anvisiert(o, d, weit, winkel = 0.11) {
+    const S = this.schlacht, z = ziele(this.raum, o, d, weit, this.extra);
+    const t = S.strahl(o.x, o.y, o.z, d.x, d.y, d.z, z.t);
+    if (t) return { g: t.g, t: t.t };
+    const h = S.imKegel(o.x, o.y, o.z, d.x, d.y, d.z, this.handy ? winkel * 1.5 : winkel, weit);
+    if (h && this.raum.sicht(o.x, o.y, o.z, o.x + h.dx * h.t, o.y + h.dy * h.t, o.z + h.dz * h.t, this.extra)) return { g: h.g, t: h.t };
+    return null;
+  }
+
+  // Alle Roboter in einem Kegel vor dem Helden mit freier Sicht (Froststrahl)
+  kegel(o, d, weit, winkel) {
+    const aus = [], cw = Math.cos(winkel);
+    for (const g of this.schlacht.gegner) {
+      if (g.leben <= 0) continue;
+      const k = g.k, vx = k.x - o.x, vy = k.y + g.a.h * 0.55 - o.y, vz = k.z - o.z, l = Math.hypot(vx, vy, vz);
+      if (l > weit + g.a.r) continue;
+      // nahe, große Roboter füllen mehr vom Kegel
+      const c = (vx * d.x + vy * d.y + vz * d.z) / (l || 1), zugabe = Math.min(0.5, g.a.r / Math.max(l, 0.5));
+      if (c < cw - zugabe * 0.6) continue;
+      if (!this.raum.sicht(o.x, o.y, o.z, k.x, k.y + g.a.h * 0.55, k.z, this.extra)) continue;
+      aus.push(g);
+    }
+    return aus;
   }
 
   // --- Kräfte der Helden
@@ -146,6 +185,15 @@ export class Gefecht {
     return aus;
   }
 
+  // Das Trugbild der getarnten Schatten platzt und reißt Roboter in der Nähe mit
+  koederPlatzt(e) {
+    const k = this.spieler.k, w = Math.hypot(e.x - k.x, e.z - k.z);
+    e.getroffen = this.wucht(e.x, e.y + 1, e.z, SCHATTEN.koeder.radius, SCHATTEN.koeder.schaden, 8, 2);
+    this.schuss.funkenWurf(_p.set(e.x, e.y + 1, e.z), OBEN, 40, [0.45, 1.0, 0.7], 9);
+    this.klang.explosion(w, 1.1);
+    return e.getroffen;
+  }
+
   // Kettenblitz (Volta): das Ziel unter dem Fadenkreuz (großzügig gesucht), dann Sprünge zu Nachbarn.
   // Liefert { ziele: [g …], punkt } – punkt ist das Ende, wenn kein Roboter getroffen wurde.
   blitz(o, d, schaden) {
@@ -175,8 +223,16 @@ export class Gefecht {
     sp.x = k.x; sp.y = k.y; sp.z = k.z; sp.vx = this.spieler.vx; sp.vz = this.spieler.vz; sp.boden = k.boden;
     const weit = (x, z) => Math.hypot(x - k.x, z - k.z);
     if (!this.held.tot) {
-      const alle = S.schritt(dt, sp, this.extra);
-      for (const b of this.bosse) for (const e of b.schritt(dt, sp)) {
+      const zt = dt * this.zeitF, B2 = this.bauten;
+      const alle = S.schritt(zt, sp, this.extra, B2.koeder || this.blind ? { koeder: B2.koeder, blind: this.blind } : null);
+      // Bauten der Helden: Geschütz feuert, Minen zünden, Eiswände schmelzen, der Köder platzt
+      for (const e of B2.schritt(dt, S.gegner, (ax, ay, az, bx, by, bz) => this.raum.sicht(ax, ay, az, bx, by, bz, this.fuhrpark.kaesten))) {
+        if (e.typ === 'gSchuss') { S.treffe(e.g, e.schaden, false, false, 0.5); e.tot = e.g.leben <= 0; }
+        else if (e.typ === 'koederBumm') this.koederPlatzt(e);
+        else if (e.typ === 'mineBumm') { e.getroffen = this.wucht(e.x, e.y + 0.6, e.z, e.radius, e.schaden, 9, 2); B.explosion(e.x, e.y + 0.6, e.z, 1.3); K.explosion(weit(e.x, e.z), 1.5); aus.push({ typ: 'beben', stark: Math.max(0, 1 - weit(e.x, e.z) / 22) }); }
+        aus.push(e);
+      }
+      for (const b of this.bosse) for (const e of b.schritt(zt, sp)) {
         if (e.typ === 'erwacht') { K.bruellen(weit(e.g.k.x, e.g.k.z)); aus.push({ typ: 'bossErwacht', boss: b }, { typ: 'beben', stark: 1.2 }); }
         else if (e.typ === 'phase') { K.bruellen(weit(e.g.k.x, e.g.k.z), true); aus.push({ typ: 'bossPhase', boss: b }, { typ: 'beben', stark: 1.6 }); }
         else if (e.typ === 'taumelt') { K.taumeln(); aus.push({ typ: 'bossTaumelt', boss: b }); }

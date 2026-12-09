@@ -110,6 +110,14 @@ export class Schlacht {
     return true;
   }
 
+  // Kettenzug: zieht den Roboter bis auf 'nah' Meter an (x, z) heran. Der Koloss ist zu schwer.
+  ziehe(g, x, z, tempo, nah = 2.6, y = 0) {
+    if (g.leben <= 0 || g.art === 'koloss' || g.boss) return false;
+    const l = Math.hypot(x - g.k.x, z - g.k.z);
+    g.zug = { x, z, y, tempo, nah, t: l / tempo + 0.3 }; g.stoss = null; g.salve = 0; g.schlag = 0;
+    return true;
+  }
+
   // Druckwelle: trifft alle Roboter im Umkreis (z. B. explodierende Rakete, später Fähigkeiten des Helden).
   flaeche(x, y, z, radius, schaden) {
     for (const g of this.gegner) { const d = Math.hypot(g.k.x - x, g.k.y + g.a.h / 2 - y, g.k.z - z); if (d < radius + g.a.r) this.treffe(g, schaden * (1 - 0.6 * d / (radius + g.a.r)), false, false); }
@@ -147,6 +155,15 @@ export class Schlacht {
         raum.bewege(k, s.x * dt, s.z * dt, a.flug ? 0.0001 : dt, extra, GRENZE);
         s.x *= Math.max(0, 1 - 5 * dt); s.z *= Math.max(0, 1 - 5 * dt);
         if (s.t <= 0) g.stoss = null;
+        if (g.zustand === 'landet') g.zustand = 'jagt';
+        continue;
+      }
+      if (g.zug) {
+        // an der Kette: wird mit festem Tempo zum Helden gezogen (Kettenzug)
+        const z = g.zug; z.t -= dt;
+        const zx = z.x - k.x, zz = z.z - k.z, l = Math.hypot(zx, zz);
+        if (l <= z.nah || z.t <= 0) g.zug = null;
+        else { const s = Math.min(l - z.nah, z.tempo * dt); raum.bewege(k, zx / l * s, zz / l * s, a.flug ? 0.0001 : dt, extra, GRENZE); if (a.flug) k.y += (Math.max(1.2, z.y || 0) - k.y) * Math.min(1, 6 * dt); }
         if (g.zustand === 'landet') g.zustand = 'jagt';
         continue;
       }

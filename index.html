@@ -162,26 +162,57 @@
   @keyframes band { 0% { opacity: 0; transform: scale(1.06); } 14% { opacity: 1; transform: scale(1); } 82% { opacity: 1; } 100% { opacity: 0; } }
   #gefallen.an { animation-name: bandBleibt; }
   @keyframes bandBleibt { 0% { opacity: 0; transform: scale(1.06); } 25% { opacity: 1; transform: scale(1); } 100% { opacity: 1; } }
-  #kraft { display: none; align-items: center; gap: 7px; justify-content: flex-end; margin-bottom: 6px; font: italic 900 13px/1 var(--schrift); letter-spacing: 0.1em; color: #fff; }
-  #kraft.an { display: flex; }
-  #kraft i { font-style: normal; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 2px solid currentColor; background: rgba(12, 14, 20, 0.7); }
-  #kraft b { position: relative; padding: 5px 10px; background: rgba(12, 14, 20, 0.75); overflow: hidden; text-shadow: 1px 1px 0 #000; }
-  #kraft span { position: absolute; }
-  #kraft.bereit { color: var(--heldfarbe, var(--gelb)); }
-  #kraft.bereit b { box-shadow: 0 0 0 2px var(--heldfarbe, var(--gelb)), 0 0 16px var(--heldfarbe, var(--gelb)); animation: kraftPuls 1.4s ease-in-out infinite; }
-  #kraft:not(.bereit) { opacity: 0.55; }
-  @keyframes kraftPuls { 50% { box-shadow: 0 0 0 2px var(--heldfarbe, var(--gelb)), 0 0 4px var(--heldfarbe, var(--gelb)); } }
+  /* Fähigkeiten-Leiste über der Waffe: Taste, Name, Füllstand der Abklingzeit */
+  #chips { display: flex; gap: 9px; justify-content: flex-end; margin-bottom: 8px; }
+  .chip { --fuell: 100%; position: relative; display: flex; align-items: center; gap: 5px; font: italic 900 12px/1 var(--schrift); letter-spacing: 0.08em; color: #fff; opacity: 0.62; }
+  .chip i { font-style: normal; display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 4px; box-sizing: border-box; border: 2px solid currentColor; background: rgba(12, 14, 20, 0.7); font-size: 10px; letter-spacing: 0; }
+  .chip b { padding: 6px 10px; background: linear-gradient(90deg, rgba(255, 255, 255, 0.26) var(--fuell), rgba(12, 14, 20, 0.78) var(--fuell)); text-shadow: 1px 1px 0 #000; text-transform: uppercase; white-space: nowrap; }
+  .chip.bereit { opacity: 1; color: var(--heldfarbe, var(--gelb)); }
+  .chip.bereit b { color: #fff; background: rgba(12, 14, 20, 0.78); box-shadow: 0 0 0 2px var(--heldfarbe, var(--gelb)); }
+  .chip.aktiv { opacity: 1; color: var(--heldfarbe, var(--gelb)); }
+  .chip.aktiv b { background: var(--heldfarbe, var(--gelb)); color: var(--tinte); text-shadow: none; box-shadow: 0 0 14px var(--heldfarbe, var(--gelb)); }
+  .chip u { text-decoration: none; position: absolute; right: -7px; top: -9px; background: var(--heldfarbe, var(--gelb)); color: var(--tinte); font-size: 11px; padding: 2px 5px; }
+  .chip u:empty { display: none; }
+  /* Superkraft: Ring füllt sich im Kampf, Q zündet */
+  #super { --fuell: 0%; position: absolute; left: calc(max(18px, env(safe-area-inset-left)) + clamp(150px, 22vw, 270px) + 64px); bottom: max(12px, env(safe-area-inset-bottom)); width: 96px; text-align: center; }
+  #super-ring { width: 66px; height: 66px; margin: 0 auto; border-radius: 50%; background: conic-gradient(var(--heldfarbe, var(--gelb)) var(--fuell), rgba(255, 255, 255, 0.16) 0); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 3px var(--tinte); }
+  #super-ring b { width: 52px; height: 52px; border-radius: 50%; background: rgba(10, 13, 20, 0.92); display: flex; align-items: center; justify-content: center; font: italic 900 18px/1 var(--schrift); color: #fff; font-variant-numeric: tabular-nums; }
+  #super small { display: block; margin-top: 5px; font: italic 900 10px/1 var(--schrift); letter-spacing: 0.1em; text-transform: uppercase; color: #cfd6e4; text-shadow: 1px 1px 0 #000; white-space: nowrap; }
+  #super.bereit #super-ring { animation: superPuls 0.9s ease-in-out infinite; }
+  #super.bereit #super-ring b { background: var(--heldfarbe, var(--gelb)); color: var(--tinte); font-size: 26px; }
+  #super.bereit small { color: var(--heldfarbe, var(--gelb)); }
+  #super.aktiv #super-ring { box-shadow: 0 0 0 3px var(--tinte), 0 0 26px var(--heldfarbe, var(--gelb)); }
+  @keyframes superPuls { 50% { box-shadow: 0 0 0 3px var(--tinte), 0 0 30px 6px var(--heldfarbe, var(--gelb)); transform: scale(1.07); } }
+  .modus-frei #super { left: max(18px, env(safe-area-inset-left)); }
+  #banner.super #banner-gross { background: var(--heldfarbe, var(--gelb)); box-shadow: 6px 6px 0 var(--tinte), 0 0 50px var(--heldfarbe, var(--gelb)); }
+  /* Zielfernrohr und Schleier (Tarnung, Zeitlupe, Schneesturm, Kampfanzug) */
+  #zielrohr { --r: min(36vh, 36vw); position: absolute; inset: 0; opacity: 0; transition: opacity 0.1s; background: radial-gradient(circle at 50% 50%, transparent 0, transparent var(--r), rgba(0, 0, 0, 0.55) calc(var(--r) + 3px), #04060a calc(var(--r) + 46px)); }
+  #zielrohr::before, #zielrohr::after { content: ''; position: absolute; background: rgba(125, 255, 176, 0.75); box-shadow: 0 0 6px rgba(125, 255, 176, 0.6); }
+  #zielrohr::before { left: 50%; top: calc(50% - var(--r)); width: 1px; height: calc(var(--r) * 2); }
+  #zielrohr::after { top: 50%; left: calc(50% - var(--r)); height: 1px; width: calc(var(--r) * 2); }
+  #hud.z-zoom #zielrohr { opacity: 1; }
+  #hud.z-zoom #kreuz { opacity: 0; }
+  #schleier { position: absolute; inset: 0; opacity: 0; transition: opacity 0.3s; }
+  #hud.z-getarnt #schleier { opacity: 1; background: radial-gradient(ellipse at center, transparent 42%, rgba(60, 255, 160, 0.2) 100%); box-shadow: inset 0 0 110px rgba(80, 255, 170, 0.28); }
+  #hud.z-zeitlupe #schleier { opacity: 1; background: radial-gradient(ellipse at center, transparent 30%, rgba(20, 70, 50, 0.55) 100%); box-shadow: inset 0 0 160px rgba(125, 255, 176, 0.3); }
+  #hud.z-sturm #schleier { opacity: 1; background: radial-gradient(ellipse at center, transparent 38%, rgba(170, 232, 255, 0.34) 100%); }
+  #hud.z-mech #schleier { opacity: 1; box-shadow: inset 0 0 0 9px rgba(196, 71, 43, 0.6), inset 0 0 0 12px rgba(10, 12, 16, 0.8), inset 0 0 120px rgba(0, 0, 0, 0.6); }
+  body.zeitlupe #bild { filter: saturate(0.5) contrast(1.12) brightness(1.05); }
   #hud.held-granit #munition, #hud.held-granit #ladeleiste { display: none; }
+  #hud.held-frost #ladebalken { background: #9ff0ff; box-shadow: 0 0 8px #9ff0ff; }
+  #hud.held-frost #ladeleiste { width: 160px; height: 7px; }
+  #hud.held-haken #ladebalken, #hud.held-kurbel #ladebalken, #hud.held-schatten #ladebalken { background: var(--heldfarbe); }
+  #hud.held-haken #kreuz b { width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(255, 210, 58, 0.75); background: none; left: -17px; top: -17px; box-shadow: none; }
   #hud.held-volta #ladebalken { background: #b48cff; box-shadow: 0 0 8px #b48cff; }
   #hud.held-volta #munition { text-shadow: 3px 3px 0 var(--tinte), 0 0 18px rgba(180, 140, 255, 0.7); }
   #hud.held-volta #ladeleiste { width: 160px; height: 7px; }
   #hud.held-granit #kreuz b { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255, 160, 80, 0.8); background: none; left: -9px; top: -9px; box-shadow: none; }
   #t-schild { display: none; width: 66px; height: 66px; right: max(232px, calc(env(safe-area-inset-right) + 206px)); bottom: max(40px, calc(env(safe-area-inset-bottom) + 28px)); border-color: #ff8a2a; font-size: 12px; }
-  body.handy #hud.held-granit #t-schild { display: flex; }
+  body.handy #t-schild.da { display: flex; }
   /* Heldenwahl */
   #m-helden { width: min(1180px, 96vw); }
   #karten { display: flex; gap: clamp(10px, 1.6vw, 22px); overflow-x: auto; padding: 6px 4px 14px; scroll-snap-type: x mandatory; touch-action: pan-x pan-y; }
-  .heldkarte { --farbe: #3fd0ff; position: relative; flex: 1 0 min(330px, 78vw); scroll-snap-align: center; text-align: left; border: 3px solid var(--tinte); padding: 0; color: var(--papier); background: #10131b; box-shadow: 6px 6px 0 var(--tinte); transform: skewX(-4deg); transition: transform 0.12s, box-shadow 0.12s; overflow: hidden; cursor: pointer; }
+  .heldkarte { --farbe: #3fd0ff; position: relative; flex: 1 0 min(300px, 78vw); scroll-snap-align: center; text-align: left; border: 3px solid var(--tinte); padding: 0; color: var(--papier); background: #10131b; box-shadow: 6px 6px 0 var(--tinte); transform: skewX(-4deg); transition: transform 0.12s, box-shadow 0.12s; overflow: hidden; cursor: pointer; }
   .heldkarte:hover, .heldkarte:focus-visible { transform: skewX(-4deg) translate(-3px, -4px); box-shadow: 10px 10px 0 var(--tinte), 0 0 0 3px var(--farbe); outline: none; }
   .heldkarte.an { box-shadow: 6px 6px 0 var(--tinte), 0 0 0 4px var(--farbe), 0 0 40px color-mix(in srgb, var(--farbe) 45%, transparent); }
   .heldkarte .bild { position: relative; height: clamp(120px, 24vh, 210px); display: flex; align-items: center; justify-content: center; overflow: hidden;
@@ -200,6 +231,9 @@
   .heldkarte .werte i u.ja { background: var(--farbe); box-shadow: 0 0 6px var(--farbe); }
   .heldkarte ul { margin: 0; padding: 0; list-style: none; font-size: 12px; font-weight: 700; color: #c4cbda; line-height: 1.6; }
   .heldkarte ul li::before { content: '▸ '; color: var(--farbe); }
+  .heldkarte .rolle { position: absolute; top: 10px; left: 10px; z-index: 2; background: var(--tinte); color: var(--farbe); font: italic 900 11px/1 var(--schrift); padding: 5px 9px; letter-spacing: 0.1em; text-transform: uppercase; transform: skewX(4deg); }
+  .heldkarte .superzeile { margin: 9px 0 0; padding: 7px 9px; border-left: 4px solid var(--farbe); background: rgba(255, 255, 255, 0.07); font-size: 12px; line-height: 1.4; font-weight: 700; color: #e8ecf4; }
+  .heldkarte .superzeile b { color: var(--farbe); text-transform: uppercase; letter-spacing: 0.06em; }
   .heldkarte .gewaehlt { position: absolute; top: 10px; right: 10px; z-index: 2; background: var(--farbe); color: var(--tinte); font: italic 900 12px/1 var(--schrift); padding: 5px 10px; letter-spacing: 0.1em; display: none; transform: skewX(4deg); }
   .heldkarte.an .gewaehlt { display: block; }
   @media (max-height: 520px) { .heldkarte .bild { height: 90px; } .heldkarte p { display: none; } }
@@ -218,9 +252,11 @@
   body.handy .daumen { display: block; }
   body.handy #waffe { bottom: auto; top: max(50px, calc(env(safe-area-inset-top) + 40px)); }
   /* am Handy zeigt der Kraft-Knopf selbst, ob die Kraft bereit ist */
-  body.handy #kraft.an { display: none; }
-  body.handy #hud:not(.held-funke) #t-laden { background: conic-gradient(rgba(255, 255, 255, 0.28) var(--fuell, 0%), rgba(12, 14, 20, 0.42) 0); }
-  body.handy #hud:not(.held-funke) #t-laden.bereit { border-color: var(--heldfarbe, var(--gelb)); box-shadow: 0 0 14px var(--heldfarbe, var(--gelb)); }
+  body.handy #chips, body.handy #super { display: none; }
+  .knopf.chipk { --fuell: 100%; background: conic-gradient(rgba(255, 255, 255, 0.26) var(--fuell), rgba(12, 14, 20, 0.42) 0); }
+  .knopf.chipk.aktiv { background: var(--heldfarbe, var(--gelb)); color: var(--tinte); }
+  #t-super { --fuell: 0%; width: 66px; height: 66px; left: max(22px, env(safe-area-inset-left)); bottom: max(222px, calc(env(safe-area-inset-bottom) + 196px)); font-size: 11px; border-color: rgba(255, 255, 255, 0.4); background: conic-gradient(color-mix(in srgb, var(--heldfarbe, var(--gelb)) 75%, transparent) var(--fuell), rgba(12, 14, 20, 0.42) 0); }
+  #t-super.bereit { border-color: var(--heldfarbe, var(--gelb)); background: var(--heldfarbe, var(--gelb)); color: var(--tinte); animation: superPuls 0.9s ease-in-out infinite; }
   body.handy #munition { font-size: 34px; }
   body.handy #punkte { top: auto; bottom: max(150px, calc(env(safe-area-inset-bottom) + 130px)); right: max(110px, calc(env(safe-area-inset-right) + 96px)); font-size: 17px; }
   body.handy #karte { width: 114px; height: 76px; }
@@ -258,7 +294,7 @@
   <div id="m-kopf"><h1>HELDEN<span>STADT</span></h1><p>Die Stahllegion rückt an. Die Stadt braucht einen Funken.<span id="quer">Tipp: Handy quer halten.</span></p></div>
   <nav class="tafel" id="m-haupt">
     <button class="haupt" data-a="kampagne"><b>Kampagne</b><small id="i-kampagne">Die Geschichte von Funke und der Stahllegion</small></button>
-    <button id="b-held" data-a="helden"><b>Held: <span id="i-held">Funke</span></b><small id="i-held-klein">Wähle zwischen drei Helden</small></button>
+    <button id="b-held" data-a="helden"><b>Held: <span id="i-held">Funke</span></b><small id="i-held-klein">Wähle zwischen sieben Helden</small></button>
     <button data-a="wellen"><b>Wellen-Modus</b><small id="i-wellen">Halte die Stadt, so lange du kannst</small></button>
     <button data-a="frei"><b>Freies Erkunden</b><small>Die Stadt ohne Roboter</small></button>
     <button class="klein" data-a="einstellungen"><b>Einstellungen</b></button>
@@ -308,6 +344,7 @@
 </div>
 
 <div id="hud">
+  <div id="schleier"></div><div id="zielrohr"></div>
   <div id="rot"></div>
   <div id="woher"><i></i></div>
   <div id="kreuz"><i></i><i></i><i></i><i></i><b></b></div>
@@ -321,9 +358,10 @@
   <div id="leben"><small id="leben-name">FUNKE</small><span id="leben-zahl">100</span><div class="balken"><div id="leben-nach"></div><div id="leben-balken"></div></div><div class="balken duenn" id="ausdauer"><div id="ausdauer-balken"></div></div></div>
   <div id="punkte"></div>
   <div id="funk" data-knopf="weiter"><span id="funk-wer"></span><span id="funk-text"></span></div>
-  <div id="waffe"><div id="kraft"><i>R</i><b id="kraft-name"></b><span id="kraft-uhr"></span></div><small id="waffe-name">IMPULSBLASTER</small><div id="munition">24</div><div id="ladeleiste"><div id="ladebalken"></div></div></div>
+  <div id="super"><div id="super-ring"><b id="super-zahl">0</b></div><small id="super-name"></small></div>
+  <div id="waffe"><div id="chips"></div><small id="waffe-name">IMPULSBLASTER</small><div id="munition">24</div><div id="ladeleiste"><div id="ladebalken"></div></div></div>
   <div class="daumen"><div id="stick"><div id="knauf"></div></div>
-  <div class="knopf" id="t-feuer" data-knopf="feuer">FEUER</div><div class="knopf" id="t-sprung" data-knopf="sprung">HOCH</div><div class="knopf" id="t-laden" data-knopf="nachladen">LADEN</div><div class="knopf" id="t-rennen" data-knopf="rennen">LAUF</div><div class="knopf" id="t-weg" data-knopf="ausweichen">ROLLE</div><div class="knopf" id="t-schild" data-knopf="schild">SCHILD</div></div>
+  <div class="knopf" id="t-feuer" data-knopf="feuer">FEUER</div><div class="knopf" id="t-sprung" data-knopf="sprung">HOCH</div><div class="knopf" id="t-laden" data-knopf="nachladen">LADEN</div><div class="knopf" id="t-rennen" data-knopf="rennen">LAUF</div><div class="knopf" id="t-weg" data-knopf="ausweichen">ROLLE</div><div class="knopf" id="t-schild" data-knopf="schild">SCHILD</div><div class="knopf" id="t-super" data-knopf="super">SUPER</div></div>
   <div id="leiste"><span id="k-fps"></span><button id="k-zeit" data-knopf="zeit"></button><button id="k-stufe" data-knopf="qualitaet"></button><button id="k-pause" data-knopf="pause">II</button></div>
   <div id="gefallen"><div><b>GEFALLEN</b><span id="gefallen-klein"></span></div></div>
 </div>

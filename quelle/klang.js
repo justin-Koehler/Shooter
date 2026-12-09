@@ -156,6 +156,44 @@ export class Klang {
     this.wind.gain.setTargetAtTime(an ? 0.2 : 0, this.ctx.currentTime, 0.12);
   }
   ausweichen() { if (this.ctx) { this._stoss(0.22, 900, 0.22, 'bandpass', 0.8); this._ton('sine', 220, 120, 0.15, 0.06); } }
+
+  // --- Dauerton aus gefiltertem Rauschen (Froststrahl, Zeitlupe): einmal anlegen, dann nur lauter und leiser
+  _dauer(name, freq, guete, laut, an, art = 'bandpass') {
+    if (!this.ctx) return;
+    if (!this[name]) {
+      const c = this.ctx, q = c.createBufferSource(); q.buffer = this.rauschen; q.loop = true;
+      const f = c.createBiquadFilter(); f.type = art; f.frequency.value = freq; f.Q.value = guete;
+      const g = c.createGain(); g.gain.value = 0; q.connect(f); f.connect(g); g.connect(this.aus); q.start();
+      this[name] = g;
+    }
+    this[name].gain.setTargetAtTime(an ? laut : 0, this.ctx.currentTime, 0.06);
+  }
+  // --- Superkraft
+  superBereit() { this._folge([[660, 0, 0.12], [880, 90, 0.12], [1320, 180, 0.35]], 'triangle', 0.11); }
+  superkraft() { if (!this.ctx) return; this._stoss(0.7, 220, 0.6, 'lowpass'); this._ton('sawtooth', 110, 660, 0.5, 0.16); this._folge([[523, 60, 0.2], [784, 160, 0.2], [1047, 260, 0.6]], 'sawtooth', 0.1); }
+  superEnde() { if (this.ctx) this._ton('triangle', 700, 180, 0.4, 0.09); }
+  // --- Haken
+  flinte() { if (!this.ctx) return; this._stoss(0.22, 900, 0.75, 'lowpass'); this._stoss(0.09, 3200, 0.45, 'highpass'); this._ton('square', 190, 45, 0.2, 0.3); setTimeout(() => { if (this.ctx) { this._stoss(0.04, 2200, 0.2, 'bandpass', 5); setTimeout(() => this.ctx && this._stoss(0.05, 1500, 0.24, 'bandpass', 5), 110); } }, 190); }
+  kette() { if (!this.ctx) return; for (let i = 0; i < 5; i++) setTimeout(() => this.ctx && this._stoss(0.03, 3800 + Math.random() * 2500, 0.16, 'bandpass', 7), i * 28); this._ton('sawtooth', 500, 1500, 0.14, 0.06); }
+  hakenFest() { if (!this.ctx) return; this.kette(); setTimeout(() => { if (this.ctx) { this._ton('triangle', 1700, 900, 0.1, 0.16); this._stoss(0.06, 2600, 0.3, 'bandpass', 6); } }, 120); }
+  // --- Frost
+  froststrahl(an) { this._dauer('frostTon', 3400, 0.9, 0.16, an, 'highpass'); }
+  gefriert() { if (!this.ctx) return; this._ton('triangle', 2400, 3600, 0.16, 0.1); this._stoss(0.18, 5200, 0.22, 'highpass'); }
+  klirr(laut = 1) { if (!this.ctx) return; this._stoss(0.3, 6000, 0.4 * laut, 'highpass'); for (let i = 0; i < 4; i++) setTimeout(() => this.ctx && this._ton('triangle', 2200 + Math.random() * 2600, 1500, 0.09, 0.09 * laut), i * 35); }
+  zapfen() { if (!this.ctx) return; this._ton('triangle', 1900, 500, 0.12, 0.16); this._stoss(0.1, 4200, 0.3, 'highpass'); }
+  eisbahn() { if (!this.ctx) return; this._stoss(0.6, 2600, 0.24, 'bandpass', 0.8); this._ton('sine', 500, 1300, 0.4, 0.06); }
+  eiswand() { if (!this.ctx) return; this._stoss(0.5, 300, 0.5, 'lowpass'); this._ton('triangle', 300, 1900, 0.35, 0.12); this._stoss(0.35, 5000, 0.2, 'highpass'); }
+  // --- Kurbel
+  niete() { if (!this.ctx) return; const v = 0.93 + Math.random() * 0.14; this._ton('square', 310 * v, 90, 0.07, 0.17); this._stoss(0.05, 2100, 0.32, 'bandpass', 2); }
+  kanone() { if (!this.ctx) return; this._stoss(0.2, 500, 0.6, 'lowpass'); this._ton('sawtooth', 240, 50, 0.18, 0.24); this._stoss(0.06, 3000, 0.25, 'highpass'); }
+  aufbau() { this._folge([[300, 0, 0.08], [450, 80, 0.08], [600, 160, 0.08], [900, 240, 0.2]], 'square', 0.07); if (this.ctx) this._stoss(0.25, 1500, 0.25, 'bandpass', 3); }
+  abbau() { this._folge([[700, 0, 0.1], [420, 90, 0.2]], 'square', 0.06); }
+  mine() { if (!this.ctx) return; this._stoss(0.05, 1200, 0.3, 'bandpass', 4); setTimeout(() => this.ctx && this._ton('sine', 1500, 1500, 0.07, 0.07), 520); }
+  turmSchuss(weit) { if (!this.ctx) return; const l = Math.max(0, 1 - weit / 70); if (l < 0.03) return; this._ton('square', 520, 140, 0.05, 0.1 * l); this._stoss(0.04, 2600, 0.2 * l, 'bandpass', 2); }
+  // --- Schatten
+  gewehr() { if (!this.ctx) return; this._stoss(0.05, 4500, 0.7, 'highpass'); this._stoss(0.5, 380, 0.7, 'lowpass'); this._ton('sawtooth', 900, 60, 0.3, 0.25); this._ton('sine', 2600, 700, 0.5, 0.05); }
+  tarnung(an) { if (!this.ctx) return; if (an) { this._ton('sine', 1400, 300, 0.4, 0.1); this._stoss(0.4, 2400, 0.16, 'bandpass', 2); } else { this._ton('sine', 300, 1400, 0.25, 0.1); } }
+  zeitlupe(an) { this._dauer('zeitTon', 160, 2.5, 0.3, an, 'lowpass'); if (this.ctx && an) this._ton('sine', 900, 90, 1.1, 0.14); }
   // Sieg über einen Boss: dumpfer Schlag, dann ein heller Akkord, der aufblüht
   sieg() {
     if (!this.ctx) return;

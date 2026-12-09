@@ -192,19 +192,19 @@ export class Bauten {
   constructor() { this.leeren(); }
   leeren() { this.turm = null; this.minen = []; this.waende = []; this.koeder = null; this.kaesten = []; this.nr = 0; }
 
-  geschuetz(x, z) { this.turm = { x, z, y: 0, rest: KURBEL.geschuetz.dauer, uhr: 0.4, gier: 0, nr: ++this.nr, ziel: null }; return this.turm; }
-  mine(x, z) {
-    const m = { x, z, scharf: KURBEL.mine.scharf, nr: ++this.nr };
+  geschuetz(x, z, y = 0) { this.turm = { x, z, y, rest: KURBEL.geschuetz.dauer, uhr: 0.4, gier: 0, nr: ++this.nr, ziel: null }; return this.turm; }
+  mine(x, z, y = 0) {
+    const m = { x, z, y, scharf: KURBEL.mine.scharf, nr: ++this.nr };
     this.minen.push(m);
     while (this.minen.length > KURBEL.mine.max) this.minen.shift();
     return m;
   }
   // Eiswand mit Mitte (x, z), quer zur Blickrichtung gier (Kasten achsparallel: die längere Seite folgt der Wandrichtung)
-  wand(x, z, gier) {
+  wand(x, z, gier, y = 0) {
     const W = FROST.wand, quer = Math.abs(Math.cos(gier)) >= Math.abs(Math.sin(gier));   // Blick entlang z → Wand entlang x
     const bx = (quer ? W.breit : W.dick) / 2, bz = (quer ? W.dick : W.breit) / 2;
-    const kasten = { x0: x - bx, x1: x + bx, y0: 0, y1: W.hoch, z0: z - bz, z1: z + bz, eis: true };
-    const w = { x, z, quer, rest: W.dauer, dauer: W.dauer, kasten, nr: ++this.nr };
+    const kasten = { x0: x - bx, x1: x + bx, y0: y, y1: y + W.hoch, z0: z - bz, z1: z + bz, eis: true };
+    const w = { x, z, y, quer, rest: W.dauer, dauer: W.dauer, kasten, nr: ++this.nr };
     this.waende.push(w); this.kaesten.push(kasten);
     return w;
   }
@@ -220,7 +220,7 @@ export class Bauten {
     const t = this.turm;
     if (t) {
       t.rest -= dt; t.uhr -= dt;
-      if (t.rest <= 0) { this.turm = null; aus.push({ typ: 'gWeg', x: t.x, z: t.z }); }
+      if (t.rest <= 0) { this.turm = null; aus.push({ typ: 'gWeg', x: t.x, y: t.y, z: t.z }); }
       else {
         // Ziel alle paar Takte neu wählen: der nächste sichtbare Roboter
         if (!t.ziel || t.ziel.leben <= 0 || t.uhr <= 0) {
@@ -228,14 +228,14 @@ export class Bauten {
           for (const g of gegner) {
             if (g.leben <= 0) continue;
             const d = Math.hypot(g.k.x - t.x, g.k.z - t.z);
-            if (d < bd && sicht(t.x, 1.3, t.z, g.k.x, g.k.y + g.a.h * 0.6, g.k.z)) { bd = d; best = g; }
+            if (d < bd && sicht(t.x, t.y + 1.3, t.z, g.k.x, g.k.y + g.a.h * 0.6, g.k.z)) { bd = d; best = g; }
           }
           t.ziel = best;
         }
         if (t.ziel) t.gier = Math.atan2(-(t.ziel.k.x - t.x), -(t.ziel.k.z - t.z));
         if (t.uhr <= 0) {
           t.uhr = G.takt;
-          if (t.ziel) aus.push({ typ: 'gSchuss', von: { x: t.x, y: 1.3, z: t.z }, g: t.ziel, schaden: G.schaden });
+          if (t.ziel) aus.push({ typ: 'gSchuss', von: { x: t.x, y: t.y + 1.3, z: t.z }, g: t.ziel, schaden: G.schaden });
         }
       }
     }
@@ -245,7 +245,7 @@ export class Bauten {
       if (m.scharf > 0) continue;
       if (gegner.some((g) => g.leben > 0 && !g.a.flug && Math.hypot(g.k.x - m.x, g.k.z - m.z) < M.ausloeser + g.a.r)) {
         this.minen.splice(i, 1);
-        aus.push({ typ: 'mineBumm', x: m.x, z: m.z, radius: M.radius, schaden: M.schaden });
+        aus.push({ typ: 'mineBumm', x: m.x, y: m.y, z: m.z, radius: M.radius, schaden: M.schaden });
       }
     }
     for (let i = this.waende.length - 1; i >= 0; i--) {

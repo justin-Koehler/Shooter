@@ -253,3 +253,16 @@ test('Roboter: Köder zieht Feuer und Blick auf sich; getarnt verlieren sie den 
   assert.equal(treffer, 0, 'getarnt: der Brecher läuft zur letzten bekannten Stelle');
   assert.ok(S2.gegner[0].k.x > 5, 'er ist weggelaufen');
 });
+
+test('Roboter: der Kettenzug holt ihn heran, der Koloss bleibt stehen', () => {
+  const S = new Schlacht(raum, zufall());
+  const g = S.setze('laeufer', 30, 0);
+  const sp = { x: 0, y: 0, z: 0, h: 1.8, r: 0.36, vx: 0, vz: 0, boden: true };
+  assert.equal(S.ziehe(g, 0, 0, 30), true);
+  S.betaeube(g, 2);   // wie im Spiel: der Herangezogene ist kurz benommen
+  for (let i = 0; i < 90; i++) S.schritt(1 / 60, sp, []);
+  assert.ok(Math.hypot(g.k.x, g.k.z) < 3.2, 'steht jetzt vor dem Helden');
+  assert.ok(!g.zug, 'die Kette ist los');
+  const K = S.setze('koloss', 40, 40);
+  assert.equal(S.ziehe(K, 0, 0, 30), false);
+});

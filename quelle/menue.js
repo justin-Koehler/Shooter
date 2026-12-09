@@ -15,6 +15,24 @@ const WAPPEN = {
     <path d="M60 64 C40 40 22 34 6 36 C18 46 22 58 22 70 C34 62 46 62 60 64 Z" fill="#e8deff"/>
     <path d="M60 64 C80 40 98 34 114 36 C102 46 98 58 98 70 C86 62 74 62 60 64 Z" fill="#e8deff"/>
     <path d="M66 8 L44 62 L60 62 L50 112 L80 50 L64 50 L76 8 Z" fill="#b48cff"/></g></svg>`,
+  haken: `<svg viewBox="0 0 120 120"><g stroke="#0a0c12" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M60 8 v18" fill="none" stroke-width="9"/><circle cx="60" cy="12" r="8" fill="#fff3c0"/>
+    <path d="M52 24 h16 v44 q0 18 18 18 q14 0 16 -16 l10 10 q-6 30 -30 30 q-30 0 -30 -34 Z" fill="#ffd23a"/>
+    <path d="M52 68 q0 18 -18 18 q-14 0 -16 -16 l-10 10 q6 30 30 30 q16 0 24 -12" fill="#e0b022"/>
+    <path d="M60 32 v30" fill="none" stroke="#fff3c0" stroke-width="3"/></g></svg>`,
+  frost: `<svg viewBox="0 0 120 120"><g stroke="#0a0c12" stroke-width="4" stroke-linejoin="round">
+    <path d="M60 6 L78 40 L112 46 L86 68 L94 104 L60 88 L26 104 L34 68 L8 46 L42 40 Z" fill="#e6faff"/>
+    <path d="M60 22 L72 52 L60 84 L48 52 Z" fill="#9ff0ff"/>
+    <path d="M60 22 v62 M38 52 h44 M44 36 l32 34 M76 36 l-32 34" fill="none" stroke="#3aa8d0" stroke-width="2.5"/></g></svg>`,
+  kurbel: `<svg viewBox="0 0 120 120"><g stroke="#0a0c12" stroke-width="4" stroke-linejoin="round">
+    <path d="M52 6 h16 l3 13 l12 5 l11 -7 l11 11 l-7 11 l5 12 l13 3 v16 l-13 3 l-5 12 l7 11 l-11 11 l-11 -7 l-12 5 l-3 13 h-16 l-3 -13 l-12 -5 l-11 7 l-11 -11 l7 -11 l-5 -12 l-13 -3 v-16 l13 -3 l5 -12 l-7 -11 l11 -11 l11 7 l12 -5 Z" fill="#ff6a4d"/>
+    <circle cx="60" cy="60" r="24" fill="#2a2d33"/>
+    <path d="M46 74 l16 -16 q-6 -14 8 -20 l-4 10 l8 6 l10 -4 q-2 14 -16 12 l-16 16 q-6 4 -8 -2 Z" fill="#ffd9a0"/></g></svg>`,
+  schatten: `<svg viewBox="0 0 120 120"><g stroke="#0a0c12" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M60 10 C34 10 20 30 20 54 C20 78 36 98 60 112 C84 98 100 78 100 54 C100 30 86 10 60 10 Z" fill="#14201c"/>
+    <circle cx="60" cy="56" r="27" fill="none" stroke="#7dffb0" stroke-width="5"/>
+    <path d="M60 22 v20 M60 70 v20 M26 56 h20 M74 56 h20" fill="none" stroke="#7dffb0" stroke-width="4"/>
+    <circle cx="60" cy="56" r="6" fill="#eafff2"/></g></svg>`,
 };
 
 export class Menue {
@@ -80,10 +98,11 @@ export class Menue {
         const h = HELDEN[id], b = document.createElement('button');
         b.className = 'heldkarte'; b.dataset.a = 'held'; b.dataset.w = id; b.style.setProperty('--farbe', h.farbe);
         const balken = (n) => Array.from({ length: 5 }, (_, i) => `<u class="${i < n ? 'ja' : ''}"></u>`).join('');
-        b.innerHTML = `<span class="gewaehlt">GEWÄHLT</span><div class="bild">${WAPPEN[id] || ''}</div><div class="inhalt">`
+        b.innerHTML = `<span class="rolle">${h.rolle || ''}</span><span class="gewaehlt">GEWÄHLT</span><div class="bild">${WAPPEN[id] || ''}</div><div class="inhalt">`
           + `<h3>${h.name}</h3><span class="titel">${h.titel}</span><p>${h.text}</p>`
           + `<div class="werte"><span>Leben</span><i>${balken(h.werte.leben)}</i><span>Tempo</span><i>${balken(h.werte.tempo)}</i><span>Reichweite</span><i>${balken(h.werte.reichweite)}</i><span>Wucht</span><i>${balken(h.werte.wucht)}</i></div>`
-          + `<ul>${h.tasten.map((t) => `<li>${t}</li>`).join('')}</ul></div>`;
+          + `<ul>${h.tasten.filter((t) => !t.startsWith('Q')).map((t) => `<li>${t}</li>`).join('')}</ul>`
+          + `<div class="superzeile"><b>Q · ${h.super.name}</b><br>${h.super.text}</div></div>`;
         K.appendChild(b);
       }
     }

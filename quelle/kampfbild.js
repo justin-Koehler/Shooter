@@ -51,6 +51,10 @@ function ersatzZiel(art) {
   return o;
 }
 
+const EIS = new THREE.MeshStandardMaterial({ color: 0xc4ecff, emissive: 0x2c7fb0, emissiveIntensity: 0.55, roughness: 0.16, metalness: 0.15, flatShading: true });
+const REIF = new THREE.MeshStandardMaterial({ color: 0x8fb4c8, emissive: 0x16425c, emissiveIntensity: 0.35, roughness: 0.5, metalness: 0.4 });
+const a_r = (g) => g.a.r * 1.6;
+
 export class Kampfbild {
   constructor(scene, modelle, M, schuss) {
     this.scene = scene; this.modelle = modelle || {}; this.M = M; this.schuss = schuss;
@@ -172,11 +176,12 @@ export class Kampfbild {
       o.rotation.y = g.gier + Math.PI / 2;
       b.feuer = Math.max(0, b.feuer - dt);
       if (g.art === 'spaeher') {
-        if (T.rotor_l) T.rotor_l.rotation.y += 40 * dt;
-        if (T.rotor_r) T.rotor_r.rotation.y -= 40 * dt;
+        const dreh = g.frost ? 0 : 40 * dt;
+        if (T.rotor_l) T.rotor_l.rotation.y += dreh;
+        if (T.rotor_r) T.rotor_r.rotation.y -= dreh;
         o.rotation.z = -Math.min(0.35, g.tempo * 0.04);
       } else {
-        const f = g.art === 'koloss' ? 0.75 : g.art === 'brecher' ? 1.5 : 2.6, ph = g.gang * f, st = Math.min(1, g.tempo / 2);
+        const f = g.art === 'koloss' ? 0.75 : g.art === 'brecher' ? 1.5 : 2.6, ph = g.gang * f, st = g.starr > 0 ? 0 : Math.min(1, g.tempo / 2);
         const sw = Math.sin(ph) * 0.62 * st;
         if (T.bein_l) T.bein_l.rotation.z = sw;
         if (T.bein_r) T.bein_r.rotation.z = -sw;
@@ -195,8 +200,10 @@ export class Kampfbild {
       // schwer beschädigte Roboter rauchen
       if (g.leben < g.max * 0.35 && Math.random() < dt * (g.art === 'koloss' ? 10 : 4)) this.rauch.puff(k.x, k.y + g.a.h * 0.75, k.z, g.a.h * 0.35, 0.8, 'rauch');
       // kurz weiß aufblitzen, wenn getroffen
-      const blitz = g.getroffen > 0.1;
-      if (blitz !== b.blitz) { b.blitz = blitz; o.traverse((x) => { if (x.isMesh) x.material = blitz ? WEISS : x.userData.mat; }); }
+      // 1 = getroffen (weiß), 2 = eingefroren (Eis), 3 = unterkühlt (bläulich bereift)
+      const blitz = g.getroffen > 0.1 ? 1 : g.frost ? 2 : g.eis > 0.35 ? 3 : 0;
+      if (blitz !== b.blitz) { b.blitz = blitz; const m = [null, WEISS, EIS, REIF][blitz]; o.traverse((x) => { if (x.isMesh) x.material = m || x.userData.mat; }); }
+      if (g.frost && Math.random() < dt * 3) this.schuss.funkenWurf(_v.set(k.x + (Math.random() - 0.5) * a_r(g), k.y + g.a.h * Math.random(), k.z + (Math.random() - 0.5) * a_r(g)), { x: 0, y: -0.3, z: 0 }, 1, [0.6, 0.9, 1.0], 0.6);
     }
     // Geschosse der Roboter
     const B = this.bolzen;

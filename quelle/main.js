@@ -27,6 +27,8 @@ import { Wellen, welle as wellenPlan, punkteFuer } from './wellen.js';
 import { Kampagne } from './kampagne.js';
 import { MISSIONEN, SPRECHER, KAPITEL } from './kampagne_daten.js';
 import { HELDEN, HELDEN_LISTE, Faeuste, FAUST, Blitz } from './helden.js';
+import { Heldenbild2 } from './heldenbild2.js';
+import { baueKraefte } from './kraefte.js';
 import { Heldenbild } from './heldenbild.js';
 
 const $ = (id) => document.getElementById(id);
@@ -112,12 +114,14 @@ async function start() {
   const held = gefecht.held, schlacht = gefecht.schlacht;
   const heldenbild = new Heldenbild(schuss, scene, gefecht.bild.rauch);
   const faeuste = new Faeuste(), blitzK = new Blitz();
+  const bild2 = new Heldenbild2(schuss, scene, heldenbild);
 
   // Was gerade läuft: 'menue', 'frei', 'wellen' oder 'kampagne'
   const lauf = { art: 'menue', pause: false, pauseSeit: 0, tot: 0, wellen: null, punkte: 0, roboter: 0, kampagne: null, marke: null, siegUhr: 0 };
   const spiel = { scene, kamera, bild, himmel, wetter, luft, blaster, schuss, klang, spieler, verkehr, fuhrpark, raum, W, M, T, eingabe, gefecht, anzeige, lauf, zeit, stufe, uhr: 0, modelle: { stadt: mStadt, autos: mAutos, kampf: mKampf } };
   window.__spiel = spiel;
-  Object.assign(spiel, { heldenbild, faeuste, blitzK });
+  const kraefte = baueKraefte({ eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, bild2, schuss, raum, lauf, blaster, faeuste, blitzK, handy });
+  Object.assign(spiel, { heldenbild, faeuste, blitzK, bild2, kraefte });
 
   // Der gewählte Held: Werte, Bewegung, Bild, Anzeige
   const waehleHeld = (id) => {
@@ -125,9 +129,9 @@ async function start() {
     const h = HELDEN[id];
     spiel.heldId = id; merk.setz('held', id);
     held.setze(h);
-    Object.assign(spieler, { laufTempo: h.lauf, rennTempo: h.renn, luftZug: id === 'volta' ? 9 : id === 'granit' ? 2.5 : 3.5, sprungKraft: id === 'volta' ? 7.4 : 6.6, schwebt: false, gleitet: false, fovPlus: 0 });
-    heldenbild.setze(id); anzeige.held(h);
-    faeuste.neu(); blitzK.neu();
+    Object.assign(spieler, { laufTempo: h.lauf, rennTempo: h.renn, luftZug: id === 'volta' ? 9 : id === 'granit' ? 2.5 : id === 'haken' ? 2.2 : 3.5, sprungKraft: id === 'volta' ? 7.4 : id === 'haken' ? 7.2 : 6.6, schwebt: false, gleitet: false, fovPlus: 0 });
+    heldenbild.setze(id); bild2.setze(id); anzeige.held(h);
+    faeuste.neu(); blitzK.neu(); kraefte.neu();
   };
 
   addEventListener('resize', () => bild.groesse());
@@ -170,7 +174,7 @@ async function start() {
     zeit: (n) => setzeZeit(n),
     wetter: (was) => { wetter.erzwinge(was); wetter.rest = 1e9; },
     versetze: (x, z) => spieler.setzeOrt(x, z),
-    weiter: () => { const a = eingabe.war('weiter'), b = eingabe.war('benutzen'); return a || b; },
+    weiter: () => eingabe.war('weiter'),
     boss: (an, d) => { gefecht.bossPlan = an && d ? { mitte: d.ort, name: d.name, titel: d.titel, radius: d.radius } : null; },
   };
 
@@ -186,7 +190,7 @@ async function start() {
   const beginne = (art, opt = {}) => {
     klang.start();
     gefecht.raeume(); held.neu(); vollesMagazin(); klang.musik(0); gefecht.bossPlan = null;
-    faeuste.neu(); blitzK.neu(); heldenbild.kettenblitz(null);
+    faeuste.neu(); blitzK.neu(); heldenbild.kettenblitz(null); kraefte.neu();
     Object.assign(lauf, { art, pause: false, tot: 0, marke: null, siegUhr: 0, kampagne: null, wellen: null, punkte: 0, roboter: 0 });
     gefecht.bild.marken.length = 0;
     Object.assign(spieler, { gesperrt: false, auge: 1.66, flug: false, flugErlaubt: art === 'frei', nick: 0.02, beben: 0 });
@@ -216,11 +220,11 @@ async function start() {
     eingabe.einmal.clear(); eingabe.feuer = false; eingabe.aktiv = true; eingabe.sperren();
   };
 
-  const leiseKraefte = () => { klang.blitzSummen(false); klang.schweben(false); heldenbild.kettenblitz(null); };
+  const leiseKraefte = () => { klang.blitzSummen(false); klang.schweben(false); heldenbild.kettenblitz(null); kraefte.leise(); };
   const zumMenue = () => {
     klang.musik(0); leiseKraefte();
     Object.assign(lauf, { art: 'menue', pause: false, tot: 0, kampagne: null, wellen: null, marke: null });
-    gefecht.raeume(); gefecht.bild.marken.length = 0; verkehr.fuellen();
+    kraefte.neu(); gefecht.raeume(); gefecht.bild.marken.length = 0; verkehr.fuellen();
     eingabe.aktiv = false; eingabe.feuer = false; eingabe.freigeben();
     spieler.flug = false;
     $('hud').style.display = 'none';
@@ -280,7 +284,7 @@ async function start() {
       haltMit('ende');
       return;
     }
-    held.neu(); vollesMagazin(); klang.musik(0); faeuste.neu(); blitzK.neu();
+    held.neu(); vollesMagazin(); klang.musik(0); faeuste.neu(); blitzK.neu(); kraefte.neu(false);
     lauf.tot = 0; spieler.gesperrt = false; spieler.auge = 1.66; anzeige.gefallen(false);
     if (lauf.kampagne && lauf.kampagne.zustand === 'laeuft') { lauf.kampagne.gescheitert(); anzeige.hinweis('Zurück am letzten sicheren Punkt', 3); }
     else gefecht.raeume();
@@ -330,6 +334,7 @@ async function start() {
           const t = gefecht.nahkampf(spieler.gier, e.reichweite, e.schaden, e.stoss, e.hoch, e.nr === 2 ? 4 : 2.5);
           if (e.hoch) { kamera.getWorldDirection(_hd); heldenbild.ring(k.x + _hd.x * 3, k.z + _hd.z * 3, 3.2, [1, 0.5, 0.12], 0.35, 0.18); }
           if (t.length) { klang.faust(t.some((x) => x.kern)); spieler.beben = Math.min(1.4, spieler.beben + (e.nr === 2 ? 0.55 : 0.22)); meldeTreffer(t); }
+          kraefte.granitSchlag(e);
         }
         else if (e.typ === 'ansturm') { spieler.ausweichen(e.tempo, e.dauer, true, true); ansturmSchon = new Set(); klang.ansturm(); }
         else if (e.typ === 'sturz') { k.vy = -26; }
@@ -454,7 +459,7 @@ async function start() {
       _r.set(1, 0, 0).applyQuaternion(kamera.quaternion); _u.set(0, 1, 0).applyQuaternion(kamera.quaternion);
       const w = Math.random() * 6.283, a = Math.sqrt(Math.random()) * blaster.streuung;
       _d.addScaledVector(_r, Math.cos(w) * a).addScaledVector(_u, Math.sin(w) * a).normalize();
-      const z = gefecht.feuer(_o.copy(kamera.position), _d);
+      const z = gefecht.feuer(_o.copy(kamera.position), _d, kraefte.funkeSchaden());
       schuss.feuer(schuss.muendungsOrt(kamera, _m), z.punkt, z.normale, z.kasten);
       if (z.robot) { anzeige.treffer(z.robot.kopf || z.robot.kern, z.tot); klang.marker(z.tot); }
       else if (z.ding) { anzeige.treffer(false, false); klang.marker(false); }
@@ -462,7 +467,7 @@ async function start() {
       spieler.gier += (Math.random() - 0.5) * 0.004;
       klang.schuss();
     }
-    if (!imMenue && !istFunke) heldenKraefte(dt, darf, H);
+    if (!imMenue) { kraefte.schritt(dt, darf, H); if (H === 'granit' || H === 'volta') heldenKraefte(dt, darf, H); }
 
     if (!imMenue) {
       // Gefecht: Roboter, Geschosse, Aufsammler
@@ -481,8 +486,9 @@ async function start() {
         else if (e.typ === 'beben') spieler.beben = Math.min(2.2, spieler.beben + e.stark);
         else if (e.typ === 'tot') { lauf.roboter++; if (lauf.wellen) { const pk = punkteFuer(e.g.art, lauf.wellen.welle, e.kopf); lauf.punkte += pk; anzeige.hinweis(`+${pk}${e.kopf ? '  Volltreffer' : ''}`, 0.9); } }
         else if (e.typ === 'gesammelt' && e.ding.art === 'herz') anzeige.hinweis('+35 Energie', 1.2);
+        else kraefte.ereignis(e);
       }
-      if (held.tot && !lauf.tot) { lauf.tot = 0.0001; spieler.gesperrt = true; eingabe.feuer = false; anzeige.gefallen(true, lauf.art === 'kampagne' ? 'Zurück zum letzten sicheren Punkt' : ''); klang.gefallen(); klang.musik(0); }
+      if (held.tot && !lauf.tot) { kraefte.neu(false); lauf.tot = 0.0001; spieler.gesperrt = true; eingabe.feuer = false; anzeige.gefallen(true, lauf.art === 'kampagne' ? 'Zurück zum letzten sicheren Punkt' : ''); klang.gefallen(); klang.musik(0); }
       if (lauf.tot) { lauf.tot += dt; spieler.auge = Math.max(0.5, 1.66 - lauf.tot * 2); if (lauf.tot > 2.6) nachTod(); }
 
       const k = spieler.k;
@@ -526,7 +532,7 @@ async function start() {
         }
         if (lauf.siegUhr > 0) { lauf.siegUhr -= dt; if (lauf.siegUhr <= 0) haltMit('sieg'); }
       }
-      eingabe.einmal.delete('weiter'); eingabe.einmal.delete('benutzen');
+      eingabe.einmal.delete('weiter');
       // Anzeige
       let nah = null, nd = 1e9;
       for (const g of schlacht.gegner) {
@@ -541,11 +547,12 @@ async function start() {
       anzeige.schritt(dt);
     }
 
-    schuss.schritt(dt, kamera, spieler, himmel, istFunke && blaster.laedt ? 1 - blaster.rest / blaster.ladezeit + 0.001 : 0, blick, raum);
+    schuss.schritt(dt, kamera, spieler, himmel, istFunke ? (blaster.laedt ? 1 - blaster.rest / blaster.ladezeit + 0.001 : 0) : kraefte.laedt(H), blick, raum);
     heldenbild.schritt(dt, kamera, spieler, { block: faeuste.block, ansturm: faeuste.ansturm > 0, sturz: H === 'granit' ? faeuste.sturz : blitzK.sturz, feuert: blitzK.feuert, schwebt: blitzK.schwebt, energie: blitzK.energie / 100 });
+    bild2.schritt(dt, kamera, spieler, kraefte.Z);
     const waffeAn = !spieler.flug && !imMenue;
     bild.vorn.sichtbar = waffeAn; schuss.halter.visible = waffeAn;
-    const spalt = istFunke ? 7 + blaster.streuung * 520 + Math.min(10, spieler.tempo * 0.9) : H === 'volta' ? 11 + (blitzK.feuert ? 4 : 0) : 6;
+    const spalt = istFunke ? 7 + blaster.streuung * 520 + Math.min(10, spieler.tempo * 0.9) : H === 'volta' ? 11 + (blitzK.feuert ? 4 : 0) : H === 'granit' ? 6 : kraefte.spalt(H);
     kreuz.style.setProperty('--spalt', spalt.toFixed(1) + 'px');
     if (istFunke) {
       if ('f' + blaster.magazin !== munAlt) { munAlt = 'f' + blaster.magazin; munition.textContent = blaster.magazin; munition.classList.toggle('knapp', blaster.magazin <= 6); }
@@ -553,8 +560,16 @@ async function start() {
     } else if (H === 'volta') {
       const e = Math.round(blitzK.energie);
       if ('v' + e !== munAlt) { munAlt = 'v' + e; munition.textContent = e; munition.classList.toggle('knapp', blitzK.leer); ladeAnzeige.style.width = e + '%'; }
-      anzeige.kraft(1 - blitzK.donnerUhr / 6);
-    } else anzeige.kraft(1 - faeuste.erdUhr / FAUST.erdstoss.abklingen);
+    } else if (H !== 'granit') {
+      const m = kraefte.munition(H), key = H + m.zahl + (m.knapp ? '!' : '');
+      if (key !== munAlt) { munAlt = key; munition.textContent = m.zahl; munition.classList.toggle('knapp', m.knapp); }
+      ladeAnzeige.style.width = Math.round(m.balken * 100) + '%';
+    }
+    if (!imMenue) {
+      const sk = kraefte.superK;
+      anzeige.chips(kraefte.chips(H));
+      anzeige.superkraft(sk.ladung, sk.bereit, sk.aktiv > 0 ? sk.aktiv / sk.dauer : 0, handy ? '!' : 'Q');
+    }
     klang.regen(wetter.regen);
     himmel.schritt(dt, kamera, spieler.ort);
     luft.schritt(dt, kamera, ZEITEN[spiel.zeit], wetter.regen, wetter.nass, himmel.dir, G.uNass.value);

@@ -26,23 +26,59 @@ export class Anzeige {
     this.hud.className = (this.hud.className.replace(/\s*held-\w+/g, '') + ' held-' + h.id).trim();
     this.hud.style.setProperty('--heldfarbe', h.farbe);
     $('leben-name').textContent = h.name.toUpperCase(); $('waffe-name').textContent = h.waffe;
-    const knopf = { funke: ['LADEN', 'ROLLE'], granit: ['STOSS', 'STURM'], volta: ['DONNER', 'SPRUNG'] }[h.id];
-    $('t-laden').textContent = knopf[0]; $('t-weg').textContent = knopf[1];
-    $('kraft').classList.toggle('an', h.id !== 'funke'); $('kraft-name').textContent = h.kraft;
-    this.alt.kraft = null; this.alt.munition = null;
+    // Fähigkeiten-Leiste: ein Feld je Fähigkeit; am Handy tragen die Knöpfe Name und Füllstand
+    const C = $('chips'), KNOPF = { RMB: 't-schild', C: 't-weg', R: 't-laden' };
+    C.textContent = '';
+    for (const id of Object.values(KNOPF)) { const k = $(id); k.classList.remove('chipk', 'aktiv', 'da'); k.style.removeProperty('--fuell'); }
+    $('t-laden').textContent = 'LADEN';
+    this.chipEl = h.chips.map((c) => {
+      const d = document.createElement('div'); d.className = 'chip';
+      const i = document.createElement('i'), b = document.createElement('b'), u = document.createElement('u');
+      i.textContent = c.taste === 'RMB' ? 'RM' : c.taste; b.textContent = c.name; d.append(i, b, u); C.append(d);
+      const knopf = $(KNOPF[c.taste]);
+      if (knopf) { knopf.textContent = c.touch; knopf.classList.add('chipk', 'da'); }
+      return { d, u, knopf, name: c.touch, alt: '' };
+    });
+    $('super-name').textContent = h.super.name;
+    this.alt.super = null; this.alt.munition = null; this.alt.zust = null;
   }
-  // Fähigkeit auf R: anteil 0..1 (1 = bereit)
-  kraft(anteil) {
-    const b = anteil >= 1, w = Math.round(anteil * 20);
-    if (this.alt.kraft === w) return;
-    this.alt.kraft = w;
-    $('kraft').classList.toggle('bereit', b);
-    const t = $('t-laden'); if (t) { t.classList.toggle('bereit', b); t.style.setProperty('--fuell', w * 5 + '%'); }
-    $('kraft-name').style.background = b ? '' : `linear-gradient(90deg, rgba(255,255,255,0.22) ${w * 5}%, rgba(12,14,20,0.75) ${w * 5}%)`;
+  // Stand der Fähigkeiten: je Feld { a: 0..1 (1 = bereit), an: läuft gerade, n: Stückzahl }
+  chips(liste) {
+    if (!this.chipEl) return;
+    this.chipEl.forEach((c, i) => {
+      const s = liste[i]; if (!s) return;
+      const w = Math.round(Math.max(0, Math.min(1, s.a)) * 25) * 4, key = w + (s.an ? 'a' : '') + (s.n === undefined ? '' : 'n' + s.n);
+      if (c.alt === key) return;
+      c.alt = key;
+      c.d.className = 'chip' + (s.an ? ' aktiv' : w >= 100 ? ' bereit' : '');
+      c.d.style.setProperty('--fuell', w + '%');
+      c.u.textContent = s.n === undefined ? '' : s.n;
+      if (c.knopf) { c.knopf.style.setProperty('--fuell', w + '%'); c.knopf.classList.toggle('aktiv', !!s.an); if (s.n !== undefined) c.knopf.textContent = c.name + ' ' + s.n; }
+    });
+  }
+  // Superkraft: ladung 0..100; aktiv = verbleibender Anteil 0..1, solange sie läuft
+  superkraft(ladung, bereit, aktiv, taste) {
+    const w = aktiv > 0 ? Math.round(aktiv * 50) * 2 : Math.floor(ladung), key = (aktiv > 0 ? 'a' : bereit ? 'b' : '') + w;
+    if (this.alt.super === key) return;
+    this.alt.super = key;
+    const el = $('super'), t = $('t-super');
+    el.className = aktiv > 0 ? 'aktiv' : bereit ? 'bereit' : '';
+    el.style.setProperty('--fuell', w + '%'); t.style.setProperty('--fuell', w + '%');
+    $('super-zahl').textContent = aktiv > 0 ? '' : bereit ? taste : w;
+    t.classList.toggle('bereit', bereit && !(aktiv > 0));
+  }
+  // Schleier über dem Bild: Zielfernrohr, Tarnung, Zeitlupe, Schneesturm, Kampfanzug
+  zustand(o) {
+    const key = (o.zoom ? 'z' : '') + (o.getarnt ? 'g' : '') + (o.zeitlupe ? 'l' : '') + (o.sturm ? 's' : '') + (o.mech ? 'm' : '');
+    if (this.alt.zust === key) return;
+    this.alt.zust = key;
+    const L = this.hud.classList;
+    L.toggle('z-zoom', !!o.zoom); L.toggle('z-getarnt', !!o.getarnt && !o.zeitlupe); L.toggle('z-zeitlupe', !!o.zeitlupe); L.toggle('z-sturm', !!o.sturm); L.toggle('z-mech', !!o.mech);
+    document.body.classList.toggle('zeitlupe', !!o.zeitlupe);
   }
 
   modus(art) {
-    this.hud.className = 'modus-' + art + (this.heldId ? ' held-' + this.heldId : '');
+    this.hud.className = 'modus-' + art + (this.heldId ? ' held-' + this.heldId : ''); this.alt.zust = null; document.body.classList.remove('zeitlupe');
     this.ziel(''); this.weg(null); this.boss(null); this.e.sieg.classList.remove('an'); this.welle(null); this.punkte(null); this.gefallen(false);
     this.funkUhr = 0; this._an('funk', false); this.bannerUhr = 0; this._an('banner', false);
     this.rot = 0; this.woher = 0;

@@ -3,13 +3,13 @@ export class Held {
   constructor() { this.max = 100; this.ausdauerMax = 100; this.ruestung = 1; this.neu(); }
   // Werte des gewählten Helden übernehmen (siehe helden.js)
   setze(def) { this.max = def.leben; this.ruestung = def.ruestung; this.neu(); }
-  neu() { this.leben = this.max; this.ruhe = 0; this.tot = false; this.ausdauer = this.ausdauerMax; this.schutz = 0; this.atem = 0; this.erschoepft = false; this.block = false; this.geblockt = false; }
+  neu() { this.leben = this.max; this.ruhe = 0; this.tot = false; this.ausdauer = this.ausdauerMax; this.schutz = 0; this.atem = 0; this.erschoepft = false; this.block = false; this.geblockt = false; this.faktor = 1; }
   // Liefert, ob der Treffer zählt (im Ausweichen nicht). vonVorn: kommt der Treffer aus Blickrichtung?
   // Mit erhobenem Schild (block) schluckt ein Treffer von vorn Ausdauer statt Leben – bis die Ausdauer bricht.
   schaden(w, vonVorn = false) {
     this.geblockt = false;
     if (this.tot || this.schutz > 0) return false;
-    w *= this.ruestung;
+    w *= this.ruestung * this.faktor;   // faktor: Superkraft (Bergzorn, Kettenwirbel, Kampfanzug)
     if (this.block && vonVorn) {
       const kosten = w * 1.1;
       if (this.ausdauer >= kosten) { this.ausdauer -= kosten; this.atem = 0.9; this.geblockt = true; w *= 0.1; }

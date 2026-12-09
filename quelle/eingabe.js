@@ -13,6 +13,7 @@ export class Eingabe {
     this.gesperrt = false;                // Maus eingefangen?
     this.aktiv = false;                   // Spiel läuft (nicht im Menü)
     this.empf = 1;
+    this.zoomF = 1;                       // Zielfernrohr: Blick langsamer
     this._ziehen = false;
     this.stick = { id: null, x0: 0, y0: 0, x: 0, y: 0 };
     this.blick = { id: null, x: 0, y: 0 };
@@ -21,7 +22,7 @@ export class Eingabe {
     addEventListener('keydown', (e) => {
       if (e.repeat) return;
       this.tasten.add(e.code);
-      const m = { Space: 'sprung', KeyR: 'nachladen', KeyF: 'flug', KeyT: 'zeit', KeyG: 'wetter', KeyQ: 'qualitaet', KeyM: 'karte', Escape: 'pause', KeyP: 'pause', KeyE: 'benutzen', Enter: 'weiter', KeyC: 'ausweichen' }[e.code];
+      const m = { Space: 'sprung', KeyR: 'nachladen', KeyF: 'flug', KeyT: 'zeit', KeyG: 'wetter', KeyV: 'qualitaet', KeyQ: 'super', KeyM: 'karte', Escape: 'pause', KeyP: 'pause', KeyE: 'ausweichen', Enter: 'weiter', KeyC: 'ausweichen' }[e.code];
       if (m) this.einmal.add(m);
       if (this.aktiv && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
     });
@@ -37,7 +38,7 @@ export class Eingabe {
     addEventListener('mouseup', (e) => { if (e.button === 0) this.feuer = false; if (e.button === 2) this.zweit = false; this._ziehen = false; });
     addEventListener('mousemove', (e) => {
       if (!this.aktiv) return;
-      if (this.gesperrt || this._ziehen) { this.bx += e.movementX * 0.0022 * this.empf; this.by += e.movementY * 0.0022 * this.empf; }
+      if (this.gesperrt || this._ziehen) { const f = 0.0022 * this.empf * this.zoomF; this.bx += e.movementX * f; this.by += e.movementY * f; }
     });
     flaeche.addEventListener('contextmenu', (e) => e.preventDefault());
     document.addEventListener('pointerlockchange', () => { this.gesperrt = document.pointerLockElement === flaeche; if (!this.gesperrt && this.aktiv && !this.touch) this.einmal.add('entsperrt'); });
@@ -52,7 +53,7 @@ export class Eingabe {
           const k = ziel.dataset.knopf;
           if (k === 'feuer') { this.feuer = true; this.feuerId = t.identifier; if (this.blick.id === null) { this.blick.id = t.identifier; this.blick.x = t.clientX; this.blick.y = t.clientY; } }
           else if (k === 'rennen') this.rennen = !this.rennen;
-          else if (k === 'schild') { this.zweit = true; this.zweitId = t.identifier; }
+          else if (k === 'schild') { this.zweit = true; this.zweitId = t.identifier; this.einmal.add('rechts'); }
           else if (k === 'sprung') { this.einmal.add(k); this.hochTouch = true; this.hochId = t.identifier; }
           else this.einmal.add(k);
           continue;
@@ -72,7 +73,7 @@ export class Eingabe {
           this.seit = dx / R; this.vor = -dy / R;
           this.stickZeigen && this.stickZeigen(true, this.stick.x0, this.stick.y0, dx, dy);
         } else if (t.identifier === this.blick.id) {
-          this.bx += (t.clientX - this.blick.x) * 0.0052 * this.empf; this.by += (t.clientY - this.blick.y) * 0.0052 * this.empf;
+          const f = 0.0052 * this.empf * this.zoomF; this.bx += (t.clientX - this.blick.x) * f; this.by += (t.clientY - this.blick.y) * f;
           this.blick.x = t.clientX; this.blick.y = t.clientY;
         }
       }

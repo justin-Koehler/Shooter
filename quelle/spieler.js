@@ -20,6 +20,8 @@ export class Spieler {
     // je Held verschieden (siehe helden.js); schwebt/gleitet setzt das Spiel je Runde
     this.laufTempo = 5.0; this.rennTempo = 8.6; this.luftZug = 3.5; this.sprungKraft = 6.6;
     this.schwebt = false; this.gleitet = false; this.dashSchwebend = false; this.fovPlus = 0;
+    // zug: { x, y, z, tempo } – der Greifhaken zieht dorthin; tempoF: schneller/langsamer; rutscht: wenig Halt (Eisbahn)
+    this.zug = null; this.zugSteht = 0; this.tempoF = 1; this.rutscht = false;
   }
 
   setzeOrt(x, z, gier) { const k = this.k; k.x = x; k.z = z; k.y = 3; k.vy = 0; this.raum.bewege(k, 0, 0, 0.5); this.augeY = k.y + this.auge; if (gier !== undefined) this.gier = gier; this.vx = this.vz = 0; }
@@ -55,9 +57,9 @@ export class Spieler {
       this.augeY = k.y + this.auge;
       this.tempo = 0;
     } else {
-      const ziel = e.rennen && vor > 0.3 && this.darfRennen ? this.rennTempo : this.laufTempo;
+      const ziel = (e.rennen && vor > 0.3 && this.darfRennen ? this.rennTempo : this.laufTempo) * this.tempoF;
       const zx = (-sg * vor + cg * seit) * ziel, zz = (-cg * vor - sg * seit) * ziel;
-      const zug = k.boden ? 14 : this.luftZug, f = Math.min(1, zug * dt);
+      const zug = k.boden ? (this.rutscht ? 3.2 : 14) : this.luftZug, f = Math.min(1, zug * dt);
       this.vx += (zx - this.vx) * f; this.vz += (zz - this.vz) * f;
       if (!this.gesperrt && e.war('sprung') && k.boden) { k.vy = this.sprungKraft; k.boden = false; this.gesprungen = true; }
       // Schweben (Volta): Auftrieb gegen die Schwerkraft; Gleiten: langsam fallen
@@ -67,9 +69,16 @@ export class Spieler {
         this.dash -= dt; this.vx = this.dashX; this.vz = this.dashZ; if (this.dashSchwebend) k.vy = Math.max(k.vy, 0);
         if (this.dash <= 0) { this.vx *= 0.3; this.vz *= 0.3; }
       }
-      const x0 = k.x, z0 = k.z;
+      if (this.zug) {
+        // Greifhaken: geradewegs zum Ankerpunkt; wer ankommt oder hängen bleibt, lässt los (Schwung bleibt)
+        const z = this.zug, dx = z.x - k.x, dy = z.y - (k.y + 1), dz = z.z - k.z, l = Math.hypot(dx, dy, dz);
+        if (l < 2.4 || this.zugSteht > 0.3) { this.zug = null; this.zugSteht = 0; if (k.vy < 7) k.vy = 7; }
+        else { this.vx = dx / l * z.tempo; this.vz = dz / l * z.tempo; k.vy = dy / l * z.tempo + 20 * dt; k.boden = false; }
+      }
+      const x0 = k.x, y0 = k.y, z0 = k.z;
       this.raum.bewege(k, this.vx * dt, this.vz * dt, dt, extra, GRENZE);
       this.tempo = Math.hypot(k.x - x0, k.z - z0) / Math.max(dt, 1e-4);
+      if (this.zug) this.zugSteht = Math.hypot(k.x - x0, k.y - y0, k.z - z0) / Math.max(dt, 1e-4) < this.zug.tempo * 0.25 ? this.zugSteht + dt : 0;
       if (this.tempo < Math.hypot(this.vx, this.vz) * 0.5) { this.vx *= 0.6; this.vz *= 0.6; }   // an der Wand: Schwung abbauen
       // Auge folgt weich (Bordsteinkanten nicht ruckeln lassen), Schritte wippen leicht
       const zielY = k.y + this.auge - (this.dash > 0 ? 0.32 : 0);
@@ -86,8 +95,8 @@ export class Spieler {
     this.roll += (sollRoll - this.roll) * Math.min(1, 18 * dt);
     c.rotation.z = this.roll;
     if (this.beben > 0.002) { const b = this.beben * 0.035; c.rotation.x += (Math.random() - 0.5) * b; c.rotation.y += (Math.random() - 0.5) * b; c.rotation.z += (Math.random() - 0.5) * b; this.beben *= Math.max(0, 1 - 6 * dt); }
-    const sollFov = 72 + (e.rennen && this.tempo > 6 ? 6 : 0) + this.fovPlus;
-    if (Math.abs(c.fov - sollFov) > 0.05) { c.fov += (sollFov - c.fov) * Math.min(1, 8 * dt); c.updateProjectionMatrix(); }
+    const sollFov = 72 + (e.rennen && this.tempo > 6 && this.fovPlus >= 0 ? 6 : 0) + this.fovPlus;
+    if (Math.abs(c.fov - sollFov) > 0.05) { c.fov += (sollFov - c.fov) * Math.min(1, (this.fovPlus < -10 || c.fov < 60 ? 16 : 8) * dt); c.updateProjectionMatrix(); }
     this.ort.set(k.x, k.y, k.z);
     c.getWorldDirection(this.richtung);
   }
