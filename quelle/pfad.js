@@ -8,6 +8,7 @@ const N = 5;                             // Avenues 0..4, Straßen 0..4
 // Another city (Lichthafen) can hand over its own path network; then these functions ask it instead of the grid.
 let NETZ = null, NETZPUNKTE = null;
 export function nutzeNetz(netz, punkte) { NETZ = netz; NETZPUNKTE = punkte; }
+export const netzAn = () => !!NETZ;   // ist das Straßennetz von Lichthafen aktiv?
 
 const avenue = (x) => { for (let k = 0; k < N; k++) if (Math.abs(x - avX(k)) <= HA) return k; return -1; };
 const strasse = (z) => { for (let l = 0; l < N; l++) if (Math.abs(z - stZ(l)) <= HS) return l; return -1; };

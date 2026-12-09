@@ -89,7 +89,7 @@ export function baueLichtbild(scene, M) {
   const r = lcg(7);
   const welt = new THREE.Group();
   welt.name = 'lichthafen';
-  const boden = new Sammler(), haeuser = new Sammler(), wasser = new Sammler();
+  const boden = new Sammler(), haeuser = new Sammler(), wasser = new Sammler(), schirme = new Sammler();
   const vfarbe = Object.fromEntries(Object.entries(L.viertel).map(([k, v]) => [k, v.farbe]));
   const lichter = [];
 
@@ -139,6 +139,7 @@ export function baueLichtbild(scene, M) {
       continue;
     }
     c = col(t.farbe || FARBE[t.art] || FARBE.grau);
+    if (t.art === 'bildschirm') { schirme.kasten(t, col('#ffffff')); continue; }   // eigenes Material: sie gehen aus und werden weiß
     haeuser.kasten(t, c);
     if (t.art === 'leuchtturm') {
       haeuser.kasten({ ...t, w: 4, d: 4, y0: t.y1, y1: t.y1 + 4 }, col('#ffd27a'));
@@ -149,11 +150,19 @@ export function baueLichtbild(scene, M) {
   const mBoden = boden.mesh(M.matt, 'boden'); mBoden.receiveShadow = true;
   const mHaus = haeuser.mesh(M.matt, 'haeuser'); mHaus.castShadow = true; mHaus.receiveShadow = true;
   const mWasser = wasser.mesh(M.matt, 'wasser');
-  welt.add(mBoden, mWasser, mHaus);
+  // die 400 Bildschirme am Platz: leuchten blau, sind in der dunklen Minute aus und werden am Ende von Auftrag 1 weiß
+  const schirmMat = new THREE.MeshStandardMaterial({ color: '#1a2630', emissive: new THREE.Color(FARBE.bildschirm), emissiveIntensity: 0.9, roughness: 0.4, vertexColors: true });
+  const mSchirm = schirme.mesh(schirmMat, 'bildschirme');
+  welt.add(mBoden, mWasser, mHaus, mSchirm);
+  const setzeSchirme = (art) => {
+    if (art === 'aus') { schirmMat.emissiveIntensity = 0; }
+    else if (art === 'weiss') { schirmMat.emissive.set('#ffffff'); schirmMat.emissiveIntensity = 2.4; }
+    else { schirmMat.emissive.set(FARBE.bildschirm); schirmMat.emissiveIntensity = 0.9; }
+  };
   scene.add(welt);
 
   return {
     welt, koll: G.kaesten, spuren: [], parken: [], dampf: [], karte: null, lichter, detail: { bloecke: [], anzahl: 0 },
-    detailSchritt: () => {}, AUTOFARBEN, LIEFERFARBEN, graubox: G,
+    detailSchritt: () => {}, AUTOFARBEN, LIEFERFARBEN, graubox: G, schirme: setzeSchirme,
   };
 }

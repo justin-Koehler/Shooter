@@ -52,6 +52,20 @@ function ersatzZiel(art) {
   return o;
 }
 
+// Bibel: Orange ist die Legion und ihre Kerne. Das Glühen der Roboter hängt nicht am Stadtlicht –
+// in der dunklen Minute (Auftrag 1) ist es das Einzige, was man von ihnen sieht.
+const GLUT = new THREE.MeshBasicMaterial({ vertexColors: true });
+GLUT.color.setScalar(2.2);
+const HALO = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255,170,80,1)'); g.addColorStop(0.35, 'rgba(255,110,30,0.55)'); g.addColorStop(1, 'rgba(255,90,20,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+  return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.18 });
+})();
+// Lichthof um die Kerne: im Dunkeln deutlich, sonst nur ein Hauch
+export const kernHalo = (dunkel) => { HALO.opacity = dunkel ? 0.95 : 0.18; };
+
 const EIS = new THREE.MeshStandardMaterial({ color: 0xc4ecff, emissive: 0x2c7fb0, emissiveIntensity: 0.55, roughness: 0.16, metalness: 0.15, flatShading: true });
 const REIF = new THREE.MeshStandardMaterial({ color: 0x8fb4c8, emissive: 0x16425c, emissiveIntensity: 0.35, roughness: 0.5, metalness: 0.4 });
 const a_r = (g) => g.a.r * 1.6;
@@ -91,7 +105,15 @@ export class Kampfbild {
   _figur(art, a) {
     const mod = this.modelle[art];
     const o = mod ? alsObjekt(mod, (ar) => artMaterial(this.M, ar)) : ersatz(art, a);
-    o.traverse((x) => { if (x.isMesh) { x.castShadow = true; x.userData.mat = x.material; } });
+    let halo = null;
+    o.traverse((x) => {
+      if (!x.isMesh) return;
+      if (x.material === this.M.glimm) {   // leuchtende Teile: eigenes Glühen, und ein Lichthof am ersten davon
+        x.material = GLUT;
+        if (!halo && art !== 'krabbler') { x.geometry.computeBoundingSphere(); halo = new THREE.Sprite(HALO); halo.position.copy(x.geometry.boundingSphere.center); const s = Math.max(0.9, a.r * 2.2); halo.scale.set(s, s, 1); x.add(halo); }
+      }
+      x.castShadow = true; x.userData.mat = x.material;
+    });
     // eigener Stoff für den Kern des Kolosses, damit er je nach Lage glühen kann
     if (o.teil && o.teil.kern) {
       const km = new THREE.MeshBasicMaterial({ color: 0xff7a1a });

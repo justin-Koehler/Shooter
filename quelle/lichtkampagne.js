@@ -40,10 +40,19 @@ export function umrechner(punkte) {
   };
 }
 
+// Puts a Lighthaven point on the nearest free street point.
+export const einrasten = (punkte) => ([x, z]) => {
+  if (!punkte || !punkte.length) return [x, z];
+  let best = punkte[0], bd = Infinity;
+  for (const p of punkte) { const d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d < bd) { bd = d; best = p; } }
+  return [Math.round(best.x * 10) / 10, Math.round(best.z * 10) / 10];
+};
+
 // Rewrites all places of the missions in place (start, ort, orte). Call once, after the greybox exists.
 export function kampagneNachLichthafen(missionen, punkte) {
-  const um = umrechner(punkte);
+  const alt = umrechner(punkte), snap = einrasten(punkte);
   for (const m of missionen) {
+    const um = m.lichthafen ? snap : alt;   // lichthafen: true – schon in Metern von Lichthafen, nur auf die Straße setzen
     m.start = um(m.start);
     for (const s of m.schritte) {
       if (s.ort) s.ort = um(s.ort);
@@ -56,10 +65,10 @@ export function kampagneNachLichthafen(missionen, punkte) {
 // Where the campaign fights (kampf, halte, boss), before snapping, merged within 25 m.
 // The greybox puts cover and a ramp up high next to each (bible: every fight place has both).
 export function kampfAnker(missionen) {
-  const um = umrechner(null), out = [];
+  const alt = umrechner(null), out = [];
   for (const m of missionen) for (const s of m.schritte) {
     if (!['kampf', 'halte', 'boss'].includes(s.typ) || !s.ort) continue;
-    const [x, z] = um(s.ort);
+    const [x, z] = m.lichthafen ? s.ort : alt(s.ort);
     if (!out.some((o) => Math.hypot(o.x - x, o.z - z) < 25)) out.push({ x, z });
   }
   return out;

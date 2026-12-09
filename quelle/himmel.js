@@ -23,6 +23,14 @@ export const ZEITEN = {
     fenster: 1.25, anteil: 0.5, nass: 0.85, lampe: [3.2, 2.5, 1.5], fleck: 0.55, schild: 1.1, werbung: 1.1, schirm: 1.1, innen: 0.7, leucht: 1.25, glimm: 2.8, vorn: 3.2, hinten: 2.4, ampel: 3,
     regen: [0.5, 0.58, 0.8, 0.17], staub: [0.6, 0.65, 0.9, 0.35], spiegel: 1.0, neon: 3.0, strahlen: 0,
   },
+  // Die dunkle Minute des Lichterfests (Bibel, Auftrag 1): alle Lichter der Stadt aus. Sichtbar bleiben nur
+  // Mündungsblitze, Geschosse und die orangen Kerne der Roboter (die leuchten aus sich selbst).
+  dunkel: {
+    name: 'Dunkle Minute', el: 46, az: 140, sonne: '#2a3048', sonneStark: 0.04, hemi: ['#1a2036', '#0c0a10', 0.14], umgebung: 0.15,
+    dunst: ['#030408', 0.006], belichtung: 1.0, zenit: '#010103', horizont: '#05050a', wolken: [0.5, '#08090f', '#030306'], sterne: 0.25, scheibe: 0,
+    fenster: 0, anteil: 0, nass: 0.85, lampe: [0, 0, 0], fleck: 0, schild: 0, werbung: 0, schirm: 0, innen: 0, leucht: 0, glimm: 0, vorn: 0, hinten: 0, ampel: 0,
+    regen: [0.2, 0.22, 0.3, 0.1], staub: [0.2, 0.2, 0.25, 0.1], spiegel: 0.4, neon: 0, strahlen: 0,
+  },
 };
 
 const VERT = `

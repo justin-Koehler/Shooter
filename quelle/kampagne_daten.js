@@ -44,28 +44,45 @@ export const KAPITEL = ['Tin in the Sky', 'Radio Silence', 'Steel Rain', 'Who Co
 export const MISSIONEN = [
   // ───────────────────────────── Kapitel 1: Blech am Himmel ─────────────────────────────
 
-  // 1 · Platz der Lichter: die ersten Läufer landen, der Architekt kapert alle 400 Bildschirme (Einführung).
+  // 1 · Blech am Platz (Bibel, Missionen 1). Kniff: die dunkle Minute des Lichterfests – der erste Kampf ohne Licht,
+  //     nur Mündungsblitze und orange Kerne. Wendung: die Lichter gehen an, und man sieht, wie viele es sind.
+  //     Bauform: einführen (W 44 ST), vertiefen (Kampf im Dunkeln), drehen (Licht an, die ganze Rotte), abschließen (Platz).
+  //     Orte in Metern von Lichthafen (lichthafen: true): W 44 ST südlich des Platzes, die Platzstraße hinauf zum Platz der Lichter.
   {
-    id: 'blech', kapitel: 1, titel: 'Tin on the Plaza', start: [-8, 16], zeit: 'abend', wetter: 'trocken',
+    id: 'blech', kapitel: 1, titel: 'Tin on the Plaza', lichthafen: true, start: [-115, 157], zeit: 'abend', wetter: 'trocken',
     schritte: [
-      { typ: 'funk', wer: 'mara', text: 'Funke, can you hear me? Machines are falling out of the sky over the Plaza of Lights. And no, this is not a publicity stunt.' },
-      { typ: 'funk', wer: 'funke', text: 'I clocked out four minutes ago. Where is the fire?' },
-      { typ: 'funk', wer: 'mara', text: "5 AV, just south of the Plaza. Your blaster is loaded. Aim, pull, move on. That's all the manual I had time for." },
-      { typ: 'geh', ort: [0, 44], text: 'Head south on 5 AV', dabei: [
-        { wer: 'funke', text: 'Shorter than a fire extinguisher label. Works for me.' }] },
+      { typ: 'funk', wer: 'benno', text: 'Wave 44, Benno Kranich. Ninety seconds to the dark minute, Lighthaven. Switch it all off. For the two hundred and twelve.' },
+      { typ: 'geh', ort: [-22, 174], radius: 8, text: 'Walk up W 44 ST to Plaza Street – the festival is about to start', dabei: [
+        { wer: 'mara', text: "Jonas? Mara. Something big just showed up on the harbour radar. It isn't a ship." },
+        { wer: 'funke', text: 'I clocked out four minutes ago.' },
+        { wer: 'mara', text: "Then clock back in." }] },
+      { typ: 'funk', wer: 'benno', text: 'Three. Two. One. Lights out, Lighthaven.' },
+      { typ: 'kampf', ort: [-12, 178], gegner: { laeufer: 4 }, text: 'Survive the dark minute',
+        dunkel: { sekunden: 60, nach: 3, danach: 'nacht', zeigt: { laeufer: 5, spaeher: 2 }, funk: [
+          { wer: 'mara', text: "The plaza's lights are back. The city is switching on from the middle out." },
+          { wer: 'funke', text: 'How many are still in there?' },
+          { wer: 'mara', text: 'Twelve. More. Stop asking me to count.' }] },
+        tipp: "Their cores are the only light out there, Jonas. Shoot the orange, then move – they shoot where you were.",
+        dabei: [
+          { wer: 'mara', text: "They came down in the dark. Their cores glow – that's all you'll get." },
+          { wer: 'funke', text: "Then that's what I aim for." }] },
       { typ: 'sicher' },
-      { typ: 'kampf', ort: [0, 62], gegner: { laeufer: 4 }, text: 'Take out the Walkers', dabei: [
-        { wer: 'benno', text: 'Wave 44, Benny Crane. Scrap metal is landing on the Plaza of Lights. These are not extras. Please move along. Quickly.' }] },
-      { typ: 'funk', wer: 'architekt', text: 'Citizens of this city. I am called the Architect. Your city is a shell full of flaws. My Steel Legion is here to correct them.' },
-      { typ: 'geh', ort: [0, 10], text: 'Back to the Plaza of Lights', dabei: [
-        { wer: 'funke', text: 'He is on every billboard at once.' },
-        { wer: 'mara', text: 'He hijacked the screens. All four hundred.' },
-        { wer: 'funke', text: 'Then at least somebody is finally watching.' }] },
+      { typ: 'geh', ort: [-2, 140], radius: 8, text: 'Up Plaza Street – the plaza is lit, everything else is still waking up', dabei: [
+        { wer: 'benno', text: 'Wave 44. If you can hear me: stay inside. Whatever is walking down Plaza Street is not part of the festival.' },
+        { wer: 'funke', text: 'Doors shut, curtains drawn. Good.' }] },
+      { typ: 'kampf', ort: [-2, 110], gegner: { spaeher: 3 }, text: 'Scouts over Plaza Street – bring them down', dabei: [
+        { wer: 'mara', text: "Flying ones, low over the tram wires. I'm calling them Scouts. Mosquitoes with a badge." }] },
+      { typ: 'geh', ort: [0, 55], radius: 10, text: 'Reach the Plaza of Lights – the crowd is still out there', dabei: [
+        { wer: 'funke', text: 'Four exits, one fountain, two hundred people who were singing a minute ago.' },
+        { wer: 'mara', text: "They're running for the arcades. Keep the robots on you." }] },
       { typ: 'sicher' },
-      { typ: 'kampf', ort: [0, 0], gegner: { laeufer: 4, spaeher: 2 }, text: 'Clear the Plaza of Lights', dabei: [
-        { wer: 'mara', text: "I'm calling the flying ones Scouts. Weak, but annoying. Mosquitoes with a badge." }] },
-      { typ: 'funk', wer: 'mara', text: "The Plaza is clear. But there are more lights hanging in the sky, and none of them are stars. Come to Station 9." },
-      { typ: 'funk', wer: 'funke', text: "My old firehouse? Don't tell me you rebuilt my locker." },
+      { typ: 'kampf', ort: [0, 25], gegner: { laeufer: 4, spaeher: 2 }, text: 'Hold the Plaza of Lights – keep the robots off the crowd',
+        tipp: "Don't fight them in the open, Jonas. The monument is cover – let them walk into your line." },
+      { typ: 'funk', wer: 'benno', text: "Wave 44, still on air. The lights came back, Lighthaven. That's what they're for. We'll keep–" },
+      { typ: 'setze', schirme: 'weiss' },
+      { typ: 'funk', wer: 'mara', text: 'Wave 44 just dropped off the air. Mid-sentence.' },
+      { typ: 'funk', wer: 'mara', text: 'And every screen on the plaza just went white. All four hundred at once.' },
+      { typ: 'funk', wer: 'funke', text: 'Who switches off a radio station in the middle of this?' },
     ],
   },
 

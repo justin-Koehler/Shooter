@@ -18,7 +18,8 @@ test('Campaign in Lighthaven: every place lies on a Lighthaven street and the da
       const ziele = m.schritte.filter((s) => s.ort).map((s) => s.ort.join());
       assert.ok(new Set([m.start.join(), ...ziele]).size >= Math.min(2, ziele.length + 1), m.id);
     }
-    // the first mission starts near the Plaza of Lights
-    assert.ok(Math.hypot(M[0].start[0], M[0].start[1]) < 40, JSON.stringify(M[0].start));
+    // the first mission starts on W 44 ST south of the Plaza of Lights (bible: Funke lives there, the fight walks up to the plaza)
+    const d0 = Math.hypot(M[0].start[0], M[0].start[1]);
+    assert.ok(d0 > 120 && d0 < 230, JSON.stringify(M[0].start));
   } finally { nutzeNetz(null, null); }
 });

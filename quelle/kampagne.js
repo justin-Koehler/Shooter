@@ -5,20 +5,22 @@
 //         objekt(typ, x, z, leben) -> id, objektLebt(id), sammler(typ, x, z) -> id, gesammelt(id),
 //         funk(wer, text), ziel(text), marke([x,z] | null), zeit(name), wetter(was), versetze(x, z), weiter() -> bool,
 //         boss(aktiv) }
-import { aufStrasse } from './pfad.js';
+import { aufStrasse, netzAn } from './pfad.js';
 import { ARTEN } from './gegner.js';
 
 export const SCHRITTE = ['funk', 'geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'setze', 'warte', 'sicher'];
-const ZEITEN = ['tag', 'abend', 'nacht'];
+const ZEITEN = ['tag', 'abend', 'nacht', 'dunkel'];   // dunkel: die dunkle Minute des Lichterfests (Auftrag 1)
 
 const anzahl = (g) => Object.values(g || {}).reduce((a, b) => a + b, 0);
-const liste = (g) => { const q = []; for (const art in g) for (let k = 0; k < g[art]; k++) q.push(art); return q; };
+// f < 1: Gnade nach drei Toden – weniger Roboter, aber immer mindestens einer je Art
+const liste = (g, f = 1) => { const q = []; for (const art in g) { const n = g[art] > 0 ? Math.max(1, Math.round(g[art] * f)) : 0; for (let k = 0; k < n; k++) q.push(art); } return q; };
 export const lesezeit = (text) => Math.max(2.4, 1.2 + text.length * 0.06);
 
 // Prüft die Missionsdaten; liefert eine Liste von Fehlern (leer = alles in Ordnung).
 export function pruefe(missionen, sprecher) {
   const f = [], ids = new Set();
-  const ort = (o, wo) => { if (!Array.isArray(o) || o.length !== 2 || !aufStrasse(o[0], o[1])) f.push(`${wo}: Ort ${JSON.stringify(o)} liegt nicht auf einer Straße im Spielfeld`); };
+  let nurForm = false;   // Aufträge in Lichthafen-Metern lassen sich ohne dessen Straßennetz nur auf die Form prüfen
+  const ort = (o, wo) => { if (!Array.isArray(o) || o.length !== 2 || (!nurForm && !aufStrasse(o[0], o[1]))) f.push(`${wo}: Ort ${JSON.stringify(o)} liegt nicht auf einer Straße im Spielfeld`); };
   const funk = (l, wo) => {
     if (!sprecher[l.wer]) f.push(`${wo}: unbekannter Sprecher "${l.wer}"`);
     if (typeof l.text !== 'string' || l.text.length < 3 || l.text.length > 170) f.push(`${wo}: Funkspruch fehlt oder ist länger als 170 Zeichen`);
@@ -39,6 +41,7 @@ export function pruefe(missionen, sprecher) {
     if (!m.titel || m.titel.length > 40) f.push(`${wo}: Titel fehlt oder ist länger als 40 Zeichen`);
     if (!Number.isInteger(m.kapitel) || m.kapitel < kapitel || m.kapitel > kapitel + 1) f.push(`${wo}: Kapitel müssen aufsteigen (ohne Lücke)`);
     kapitel = m.kapitel || kapitel;
+    nurForm = !!m.lichthafen && !netzAn();
     ort(m.start, wo + ' Start');
     if (!Array.isArray(m.schritte) || m.schritte.length < 4) { f.push(`${wo}: mindestens vier Schritte`); return; }
     let kampf = 0;
@@ -49,6 +52,7 @@ export function pruefe(missionen, sprecher) {
       if (s.typ === 'funk') funk(s, w);
       if (['geh', 'kampf', 'halte', 'boss'].includes(s.typ)) ort(s.ort, w);
       if (['geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss'].includes(s.typ) && (!s.text || s.text.length > 70)) f.push(`${w}: Auftragstext fehlt oder ist länger als 70 Zeichen`);
+      if (s.typ === 'kampf' && s.dunkel) { const k = s.dunkel; if (!(k.sekunden > 0 && k.sekunden <= 90)) f.push(`${w}: dunkel.sekunden zwischen 0 und 90`); if (k.zeigt) gegner(k.zeigt, w, 16, true); if (k.danach && !ZEITEN.includes(k.danach)) f.push(`${w}: dunkel.danach unbekannt`); for (const l of k.funk || []) funk(l, w); }
       if (s.typ === 'kampf') { gegner(s.gegner, w, 16, false); if (!anzahl(s.gegner)) f.push(`${w}: keine Roboter`); kampf++; }
       if (s.typ === 'halte') { gegner(s.gegner, w, 24, false); if (!(s.sekunden >= 20 && s.sekunden <= 150)) f.push(`${w}: sekunden zwischen 20 und 150`); kampf++; }
       if (s.typ === 'boss') { gegner(s.begleit, w, 10, false); if (s.art !== 'koloss') f.push(`${w}: art muss "koloss" sein`); kampf++; }
@@ -107,16 +111,19 @@ export class Kampagne {
     if (d.text && d.typ !== 'funk') w.ziel(d.text);
     if (d.typ === 'funk') s.gesagt = false;
     else if (d.typ === 'geh') w.marke(d.ort);
-    else if (d.typ === 'kampf') { w.marke(d.ort); s.offen = liste(d.gegner); }
-    else if (d.typ === 'halte') { w.marke(d.ort); s.offen = liste(d.gegner); s.uhr = d.sekunden; s.takt = d.sekunden * 0.8 / Math.max(1, Math.ceil(s.offen.length / 3)); }
+    else if (d.typ === 'kampf') {
+      w.marke(d.ort); s.offen = liste(d.gegner, this._milde());
+      if (d.dunkel) { s.dunkel = d.dunkel.sekunden; s.vorher = this.licht; w.zeit('dunkel'); this.licht = 'dunkel'; }   // Bibel, Auftrag 1: der erste Kampf ohne Licht
+    }
+    else if (d.typ === 'halte') { w.marke(d.ort); s.offen = liste(d.gegner, this._milde()); s.uhr = d.sekunden; s.takt = d.sekunden * 0.8 / Math.max(1, Math.ceil(s.offen.length / 3)); }
     else if (d.typ === 'boss') { w.marke(d.ort); s.offen = ['koloss', ...liste(d.begleit)]; w.boss(true, d); }
     else if (d.typ === 'zerstoere') {
       w.marke(d.orte[0]);
       for (const o of d.orte) { s.ids.push(w.objekt(d.was, o[0], o[1], d.leben || 160)); const p = w.plaetze(anzahl(d.wachen), o, 4, 12), q = liste(d.wachen); q.forEach((art, k) => { if (p[k]) w.setze(art, p[k].x, p[k].z, { wache: true }); }); }
     } else if (d.typ === 'sammle') { w.marke(d.orte[0]); for (const o of d.orte) s.ids.push(w.sammler(d.was, o[0], o[1])); }
-    else if (d.typ === 'setze') { if (d.zeit) w.zeit(d.zeit); if (d.wetter) w.wetter(d.wetter); }
+    else if (d.typ === 'setze') { if (d.zeit) { w.zeit(d.zeit); this.licht = d.zeit; } if (d.wetter) w.wetter(d.wetter); if (d.schirme && w.schirme) w.schirme(d.schirme); }
     else if (d.typ === 'warte') s.uhr = d.sekunden;
-    else if (d.typ === 'sicher') { this.sicherNr = nr; this.sicherOrt = [this.w.ort().x, this.w.ort().z]; this.ereignis.push({ typ: 'gesichert' }); }
+    else if (d.typ === 'sicher') { this.sicherNr = nr; this.sicherLicht = this.licht; this.tode = 0; this.sicherOrt = [this.w.ort().x, this.w.ort().z]; this.ereignis.push({ typ: 'gesichert' }); }
   }
 
   // Der Held ist gefallen: zurück zum letzten sicheren Punkt der Mission.
@@ -127,6 +134,12 @@ export class Kampagne {
     this.funkListe.length = 0;
     const o = this.sicherOrt || m.start;
     w.versetze(o[0], o[1]);
+    // das Licht, das am sicheren Punkt galt – wer nach der dunklen Minute fällt, steht nicht wieder im Dunkeln
+    this.licht = this.sicherOrt ? this.sicherLicht : m.zeit;
+    if (this.licht) w.zeit(this.licht);
+    // Bibel: wer dreimal an derselben Stelle fällt, bekommt einen Tipp vom Partner
+    this.tode = (this.tode || 0) + 1;
+    if (this.tode === 3) { const n = this.sicherOrt ? this.sicherNr + 1 : 0; this.funkListe.push({ wer: 'mara', text: (m.schritte.slice(n).find((x) => x.tipp) || {}).tipp || "Third time here, Jonas. Don't stand in their line – roll, use the cover, let them come to you." }); }
     this._beginne(this.sicherOrt ? this.sicherNr + 1 : 0);   // nach dem sicheren Punkt weiter, sonst von vorn
   }
 
@@ -134,8 +147,25 @@ export class Kampagne {
   abbrechen() {
     if (this.zustand !== 'laeuft') return;
     this.w.raeume(); this.w.boss(false); this.funkListe.length = 0;
+    if (this.licht === 'dunkel') { this.licht = this.aktuell.zeit || 'abend'; this.w.zeit(this.licht); }   // nie im Dunkeln zurücklassen
     this.zustand = 'frei'; this._lade();
   }
+
+  // Die dunkle Minute endet: das Licht kehrt zurück, und man sieht, wie viele es sind.
+  _lichtAn(s, d) {
+    const w = this.w, k = d.dunkel;
+    s.dunkel = undefined;
+    this.licht = k.danach || s.vorher || 'nacht';
+    w.zeit(this.licht);
+    this.ereignis.push({ typ: 'lichtAn' });
+    for (const l of k.funk || []) this.funkListe.push(l);
+    if (k.zeigt) {
+      const q = liste(k.zeigt, this._milde()), p = w.plaetze(q.length, d.ort, 16, 40);
+      q.forEach((art, i) => { if (p[i]) { w.setze(art, p[i].x, p[i].z); s.gesetzt++; } });
+    }
+  }
+
+  _milde() { return this.w.milde ? this.w.milde() : 1; }
 
   _nachschub(s, um, max, min, weit) {
     const w = this.w, frei = max - w.lebend();
@@ -162,8 +192,8 @@ export class Kampagne {
     if (this.zustand === 'frei') {
       const m = this.aktuell;
       if (Math.hypot(hier.x - m.start[0], hier.z - m.start[1]) < 5) {
-        this.zustand = 'laeuft'; this.sicherNr = 0; this.sicherOrt = null;
-        if (m.zeit) w.zeit(m.zeit);
+        this.zustand = 'laeuft'; this.sicherNr = 0; this.sicherOrt = null; this.tode = 0;
+        if (m.zeit) { w.zeit(m.zeit); this.licht = m.zeit; }
         if (m.wetter) w.wetter(m.wetter);
         this.ereignis.push({ typ: 'start', mission: m, nr: this.mission });
         this._beginne(0);
@@ -178,6 +208,12 @@ export class Kampagne {
       s.spawnUhr -= dt;
       if (s.spawnUhr <= 0) { s.spawnUhr = 2.5; this._nachschub(s, d.ort, d.zugleich || 8, d.typ === 'boss' ? 14 : 18, d.typ === 'boss' ? 30 : 42); }
       fertig = !s.offen.length && s.gesetzt > 0 && w.lebend() === 0;
+      if (s.dunkel !== undefined) {
+        s.dunkel -= dt;
+        const weg = s.gesetzt - w.lebend();
+        if (s.dunkel <= 0 || weg >= (d.dunkel.nach || 99) || fertig) this._lichtAn(s, d);   // nie zu lange im Dunkeln
+        if (s.dunkel !== undefined) fertig = false;
+      }
     } else if (d.typ === 'halte') {
       const drin = Math.hypot(hier.x - d.ort[0], hier.z - d.ort[1]) < (d.radius || 14);
       if (drin) s.uhr -= dt;

@@ -26,6 +26,7 @@ import { Blaster } from './blaster.js';
 import { Schuss } from './schuss.js';
 import { Klang } from './klang.js';
 import { Gefecht } from './gefecht.js';
+import { kernHalo } from './kampfbild.js';
 import { Anzeige, winkelZu } from './anzeige.js';
 import { Menue } from './menue.js';
 import { Wellen, welle as wellenPlan, punkteFuer } from './wellen.js';
@@ -226,6 +227,7 @@ async function start() {
   const welt = {
     ort: () => spieler.k,
     lebend: () => gefecht.lebend(),
+    milde: () => gnade.milde(spieler.k.x, spieler.k.z),
     setze: (art, x, z, opt) => gefecht.setze(art, x, z, opt),
     plaetze: (n, um, min, max) => gefecht.plaetze(n, um, min, max),
     raeume: () => gefecht.raeume(),
@@ -236,7 +238,8 @@ async function start() {
     funk: (wer, text) => { anzeige.funk(SPRECHER[wer] || { name: wer }, text); klang.funk(); },
     ziel: (text) => anzeige.ziel(text),
     marke: (o) => { lauf.marke = o; const L = gefecht.bild.marken; L.length = 0; if (o) L.push({ x: o[0], z: o[1] }); },
-    zeit: (n) => setzeZeit(n),
+    zeit: (n) => { setzeZeit(n); kernHalo(n === 'dunkel'); if (W.schirme) W.schirme(n === 'dunkel' ? 'aus' : spiel.schirme || 'an'); },
+    schirme: (art) => { spiel.schirme = art; if (W.schirme) W.schirme(art); },
     wetter: (was) => { wetter.erzwinge(was); wetter.rest = 1e9; },
     versetze: (x, z) => spieler.setzeOrt(x, z),
     weiter: () => eingabe.war('weiter'),
@@ -256,6 +259,7 @@ async function start() {
     klang.start();
     gefecht.raeume(); held.neu(); brenner.neu(); funkeFeuer.length = 0; glut.neu(); leitung.neu(); vollesMagazin(); klang.musik(0); gefecht.bossPlan = null; stelleDinge(); zahlen.leeren(); schlacht.zahlen.length = 0;
     faeuste.neu(); blitzK.neu(); heldenbild.kettenblitz(null); kraefte.neu();
+    spiel.schirme = 'an'; if (W.schirme) W.schirme('an');
     Object.assign(lauf, { art, pause: false, tot: 0, marke: null, siegUhr: 0, kampagne: null, wellen: null, platz: null, punkte: 0, roboter: 0 });
     gefecht.bild.marken.length = 0;
     Object.assign(spieler, { gesperrt: false, auge: 1.66, flug: false, flugErlaubt: art === 'frei', nick: 0.02, beben: 0 });
@@ -710,7 +714,7 @@ async function start() {
       }
       if (lauf.kampagne && !lauf.tot) {
         for (const e of lauf.kampagne.schritt(dt)) {
-          if (e.typ === 'start') { verkehr.raeumen = true; anzeige.banner(e.mission.titel, `Kapitel ${e.mission.kapitel} · ${KAPITEL[e.mission.kapitel - 1] || ''}`, 3.4); klang.fanfare(); }
+          if (e.typ === 'start') { verkehr.raeumen = true; anzeige.banner(e.mission.titel, `Chapter ${e.mission.kapitel} · ${KAPITEL[e.mission.kapitel - 1] || ''}`, 3.4); klang.fanfare(); }
           else if (e.typ === 'geschafft') {
             anzeige.banner('Mission complete', e.mission.titel, 3.4, 'blau'); klang.geschafft();
             held.heile(100); gefecht.raeume(); verkehr.fuellen();
