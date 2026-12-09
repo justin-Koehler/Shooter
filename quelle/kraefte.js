@@ -362,7 +362,7 @@ export function baueKraefte(c) {
   const ab = (uhr, voll) => 1 - Math.min(1, Math.max(0, uhr / voll));
   // je Fähigkeit: { a: 0..1 (1 = bereit), an: läuft gerade, n: Stückzahl }
   const chips = (H) => {
-    if (H === 'funke') { const b = c.brenner; return [{ a: !b ? 1 : b.ueberhitzt ? ab(b.ablassUhr, FUNKE.ablassen.abklingen) : Math.min(0.99, b.stufen / FUNKE.ablassen.ab), n: b && b.stufe ? b.stufe : undefined }, { a: b ? ab(b.granatUhr, FUNKE.granate.abklingen) : 1 }]; }
+    if (H === 'funke') { const b = c.brenner; return [{ a: !b ? 1 : b.ueberhitzt ? ab(b.ablassUhr, FUNKE.ablassen.abklingen) : Math.min(0.99, b.stufen / FUNKE.ablassen.ab), n: b && b.stufe ? b.stufe : undefined }, { a: b ? ab(b.flaschenUhr, FUNKE.flasche.abklingen) : 1 }]; }
     if (H === 'granit') return [{ a: held.erschoepft ? 0.2 : 1, an: faeuste.block }, { a: ab(faeuste.ansturmUhr, FAUST.ansturm.abklingen), an: faeuste.ansturm > 0 }, { a: ab(faeuste.erdUhr, FAUST.erdstoss.abklingen) }];
     if (H === 'volta') return [{ a: blitzK.energie >= BLITZ.sprung.kosten ? ab(blitzK.sprungUhr, BLITZ.sprung.abklingen) : 0.2 }, { a: 1, an: !!(c.leitung && c.leitung.steht) }, { a: ab(blitzK.donnerUhr, BLITZ.donner.abklingen) }];
     if (H === 'haken') return [{ a: ab(haken.greifUhr, HAKEN.greif.abklingen), an: haken.zieht > 0 }, { a: ab(haken.zugUhr, HAKEN.zug.abklingen) }];

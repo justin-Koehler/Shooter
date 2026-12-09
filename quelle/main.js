@@ -8,7 +8,8 @@ import { baueLichtbild } from './lichtbild.js';
 import { platzAufbau, platzKaesten } from './platzaufbau.js';
 import { nutzeNetz, naechstesZiel } from './pfad.js';
 import { Leitlicht } from './leitlicht.js';
-import { Brenner, FUNKE } from './funke.js';
+import { Brenner, FUNKE, flaschenKnall } from './funke.js';
+import { Flaschen } from './flasche.js';
 import { Feuerbild } from './feuerbild.js';
 import { imBau } from './innen.js';
 import { Ereignisse } from './ereignisse.js';
@@ -176,6 +177,7 @@ async function start() {
   // buildings you can enter: cellars and shafts below 0, and the walk graph for robots
   for (const b of W.innen || []) raum.gruben.push(...(b.gruben || []));
   gefecht.schlacht.innen = W.innen || [];
+  gefecht.flaschen = null;   // set below, once Funke's tanks exist
   const held = gefecht.held, schlacht = gefecht.schlacht;
   const zahlen = new Zahlen(), zahlenbild = new Zahlenbild(document.getElementById('hud'));
   const heldenbild = new Heldenbild(schuss, scene, gefecht.bild.rauch);
@@ -188,7 +190,7 @@ async function start() {
   spiel.leit = leit; spiel.lauf = lauf; window.__spiel = spiel;
   const kraefteC = { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, bild2, schuss, raum, lauf, blaster, faeuste, blitzK, handy };
   const kraefte = baueKraefte(kraefteC);
-  const brenner = new Brenner(), granaten = [], feuerbild = new Feuerbild(scene), glut = new Glut(), GLUT_WURF = 24;
+  const brenner = spiel.brenner = new Brenner(), flaschen = spiel.flaschen = gefecht.flaschen = new Flaschen(), feuerbild = new Feuerbild(scene), glut = new Glut(), GLUT_WURF = 24;
   // story events of the campaign (pods, door strokes, the knocking Walker, the 44 bus, lanterns, bystanders)
   const sag = (wer, text) => {
     const st = { laeufer: 'Clearance crew', fahrer: 'Bus driver', kommissar: 'Inspector', schirm: 'Plaza screen' }[wer];
@@ -298,7 +300,7 @@ async function start() {
 
   const beginne = (art, opt = {}) => {
     klang.start();
-    gefecht.raeume(); ereignisse.leeren(); held.neu(); brenner.neu(); granaten.length = 0; gefecht.schlacht.felder = []; klang.flammen(false); glut.neu(); leitung.neu(); vollesMagazin(); klang.musik(0); gefecht.bossPlan = null; stelleDinge(); zahlen.leeren(); schlacht.zahlen.length = 0;
+    gefecht.raeume(); ereignisse.leeren(); held.neu(); brenner.neu(); flaschen.leeren(); gefecht.schlacht.felder = []; klang.flammen(false); glut.neu(); leitung.neu(); vollesMagazin(); klang.musik(0); gefecht.bossPlan = null; stelleDinge(); zahlen.leeren(); schlacht.zahlen.length = 0;
     faeuste.neu(); blitzK.neu(); heldenbild.kettenblitz(null); kraefte.neu();
     spiel.schirme = 'an'; if (W.schirme) W.schirme('an');
     Object.assign(lauf, { art, pause: false, tot: 0, marke: null, siegUhr: 0, kampagne: null, wellen: null, platz: null, punkte: 0, roboter: 0 });
@@ -349,7 +351,7 @@ async function start() {
     klang.musik(0); leiseKraefte();
     Object.assign(lauf, { art: 'menue', pause: false, tot: 0, kampagne: null, wellen: null, marke: null });
     kraefte.neu(); gefecht.raeume(); ereignisse.leeren(); gefecht.bild.marken.length = 0; leit.aus(); leit.schritt(0, spieler.k, false); platzAn(false);
-    klang.flammen(false); gefecht.schlacht.felder = []; granaten.length = 0; feuerbild.schritt(0, [], []); verkehr.fuellen();   // no fire left behind the menu
+    klang.flammen(false); gefecht.schlacht.felder = []; flaschen.leeren(); feuerbild.schritt(0, [], []); verkehr.fuellen();   // no fire left behind the menu
     eingabe.aktiv = false; eingabe.feuer = false; eingabe.freigeben();
     spieler.flug = false;
     $('hud').style.display = 'none';
@@ -555,7 +557,17 @@ async function start() {
   // Hauptschleife
   let zuletzt = performance.now(), fpsZeit = 0, fpsBilder = 0, langsam = 0, zeitlupe = 0;
   const LICHT = { tag: 1, abend: 0.62, nacht: 0.34 };
-  // --- Funke (player's table, 9 December): overheat, vent pressure (RMB), fire grenade (E), Halligan (V), flamethrower ultimate
+  // --- Funke (player's table, 9 December): overheat, vent pressure (RMB), pressure tank (E), Halligan (V), flamethrower ultimate
+  // a pressure tank goes off: the blast was worked out from the rifle's heat (or full force when a Breaker tore it open)
+  const flaschenKnallt = (x, y, z, K) => {
+    const k = spieler.k, w = Math.hypot(x - k.x, z - k.z);
+    const t = gefecht.wucht(x, y + 0.4, z, K.radius, K.schaden, K.stoss, 3);
+    gefecht.bild.explosion(x, y + 0.5, z, 0.8 + K.radius / 4);
+    for (let i = 0; i < 3 + K.f * 5; i++) schuss.funkenWurf(_o.set(x, y + 0.5, z), { x: 0, y: 1, z: 0 }, 30, FEUER, 8 + K.radius * 1.5);
+    klang.explosion(w / 30, 0.9 + K.f * 1.2);
+    spieler.beben = Math.min(2, spieler.beben + Math.max(0.15, (0.5 + K.f) * (1 - w / (K.radius * 4))));
+    if (t.length) { anzeige.treffer(false, t.some((g) => g.leben <= 0)); haltBild = 0.05 + K.f * 0.05; }
+  };
   const FEUER = [1.0, 0.5, 0.12];
   const W_ = FUNKE.werfer;
   const funkeKraefte = (dt, darf) => {
@@ -580,36 +592,41 @@ async function start() {
         if (t.length) { anzeige.treffer(false, t.some((g) => g.leben <= 0)); haltBild = 0.04 + p.stufe * 0.004; }
       }
     }
-    // E: fire grenade, lobbed in a short arc
+    // E: pressure tank (Justin, 9 December) – thrown far, lies there until a round, the Halligan or a Breaker sets it off
     if (darf && kraft && !brenner.flammenwerfer) {
-      const g = brenner.granate();
-      if (!g) klang.leer();
+      const w = brenner.flasche();
+      if (!w) klang.leer();
       else {
         kamera.getWorldDirection(_d); const p = kamera.position;
-        granaten.push({ p: { x: p.x + _d.x * 0.8, y: p.y + _d.y * 0.8 - 0.25, z: p.z + _d.z * 0.8 }, v: { x: _d.x * g.wurf, y: _d.y * g.wurf + 4, z: _d.z * g.wurf }, g, t: 0 });
-        klang.ausweichen();
+        flaschen.wirf({ x: p.x + _d.x * 0.7, y: p.y - 0.2, z: p.z + _d.z * 0.7 }, _d, w);
+        schuss.schlag = 0.6; klang.ausweichen();
       }
     }
-    for (let i = granaten.length - 1; i >= 0; i--) {
-      const q = granaten[i]; q.t += dt; q.v.y -= 22 * dt;
-      const l = Math.hypot(q.v.x, q.v.y, q.v.z) * dt || 1e-6;
-      const wand = raum.strahl(q.p.x, q.p.y, q.p.z, q.v.x * dt / l, q.v.y * dt / l, q.v.z * dt / l, l);
-      const s = wand ? wand.t / l : 1;
-      q.p.x += q.v.x * dt * s; q.p.y += q.v.y * dt * s; q.p.z += q.v.z * dt * s;
-      const robot = S.gegner.some((g) => g.leben > 0 && Math.hypot(g.k.x - q.p.x, g.k.z - q.p.z) < g.a.r + 0.35 && q.p.y > g.k.y - 0.2 && q.p.y < g.k.y + g.a.h);
-      if (!wand && !robot && q.p.y > 0.12 && q.t < 3) { if (Math.random() < 0.6) schuss.funkenWurf(_o.set(q.p.x, q.p.y, q.p.z), { x: 0, y: 0.3, z: 0 }, 1, FEUER, 2); continue; }
-      // burst: 4 m of ground burns for 6 s, 25 damage a second inside
-      granaten.splice(i, 1);
-      const x = q.p.x, z = q.p.z;
-      S.feuerfeld(x, z, q.g.radius, q.g.dauer, q.g.schaden);
-      schuss.funkenWurf(_o.set(x, Math.max(0.3, q.p.y), z), { x: 0, y: 1, z: 0 }, 34, FEUER, 9);
-      klang.explosion(Math.hypot(x - k.x, z - k.z) / 30, 0.6); spieler.beben = Math.min(1.2, spieler.beben + 0.3);
+    for (const e of flaschen.schritt(dt, raum, S.gegner)) {
+      if (e.typ === 'rakete') {
+        // the rocket ploughs through the line
+        const R = FUNKE.flasche.rakete, l = Math.hypot(e.f.v.x, e.f.v.z) || 1;
+        S.treffe(e.g, R.schaden, false, false, 3, { x: e.f.v.x / l * 9, z: e.f.v.z / l * 9, y: 3 });
+        _o.set(e.g.k.x, e.g.k.y + e.g.a.h * 0.5, e.g.k.z); schuss.funkenWurf(_o, { x: 0, y: 0.5, z: 0 }, 22, [1.0, 0.8, 0.45], 10);
+        klang.blech(1, e.g.leben <= 0); anzeige.treffer(false, e.g.leben <= 0);
+      } else if (e.typ === 'knall') flaschenKnallt(e.x, e.y, e.z, brenner.knall());
+    }
+    for (const f of flaschen.liste) if (f.zustand === 'rakete') {
+      // white jet of air out of the torn valve
+      _o.set(f.p.x, f.p.y, f.p.z); schuss.funkenWurf(_o, { x: -f.v.x / 36, y: 0.15, z: -f.v.z / 36 }, 3, [0.95, 0.97, 1.0], 8);
     }
     // V: Halligan tool – a blow that rips off armour
     if (darf && hieb && !brenner.flammenwerfer) {
       const h = brenner.halligan();
-      if (h) {
-        kamera.getWorldDirection(_d);
+      kamera.getWorldDirection(_d);
+      const tank = h && flaschen.nahe(k.x, k.z, h.reichweite + 0.8, _d);
+      if (tank) {
+        // rips the valve off: the tank shoots like a rocket through the robots' line
+        flaschen.zuende(tank, _d);
+        schuss.schlag = 1; klang.blech(0.8, false); klang.ansturm();
+        _o.set(tank.p.x, tank.p.y, tank.p.z); schuss.funkenWurf(_o, { x: 0, y: 1, z: 0 }, 20, [0.95, 0.97, 1.0], 9);
+        anzeige.hinweis('Valve off!', 0.7); haltBild = 0.05; spieler.beben = Math.min(1.4, spieler.beben + 0.3);
+      } else if (h) {
         let g = null, best = Infinity;
         for (const r of S.gegner) {
           if (r.leben <= 0) continue;
@@ -650,7 +667,7 @@ async function start() {
       if (Math.random() < 0.5) schuss.funkenWurf(_m, _d, 2, FEUER, 18);
       spieler.beben = Math.max(spieler.beben, 0.18);
     }
-    feuerbild.schritt(dt, S.felder || [], granaten);
+    feuerbild.schritt(dt, S.felder || [], flaschen.liste);
   };
   const SCHLITZE = [[0.15, -0.13, -0.5], [0.12, -0.115, -0.62]];   // openings on the rifle (camera space)
   spiel.brenner = brenner; kraefteC.brenner = brenner; kraefteC.leitung = leitung;
@@ -737,7 +754,10 @@ async function start() {
       const w = Math.random() * 6.283, a = Math.sqrt(Math.random()) * blaster.streuung;
       _d.addScaledVector(_r, Math.cos(w) * a).addScaledVector(_u, Math.sin(w) * a).normalize();
       const fall = kraefte.funkeSchaden(), sf = schussFaktor(blaster.magazin + n - k);   // Bibel: der letzte Schuss trifft härter
+      const fl = flaschen.liste.length ? flaschen.strahl(kamera.position, _d) : null;
       const z = gefecht.feuer(_o.copy(kamera.position), _d, (w, t) => fall(w, t) * sf);
+      // the round hits Funke's pressure tank first: it blows up, as big as the rifle is hot
+      if (fl && fl.t < kamera.position.distanceTo(z.punkt) + 0.3) { const q = flaschen.platzt(fl.f); flaschenKnallt(q.x, q.y, q.z, brenner.knall()); }
       schuss.feuer(schuss.muendungsOrt(kamera, _m), z.punkt, z.normale, z.kasten, z.robot ? (z.tot ? 2 : 1) : 0);
       if (z.robot) {
         const voll = z.robot.kopf || z.robot.kern;
@@ -775,7 +795,16 @@ async function start() {
           if (lauf.wellen) lauf.punkte += 2000;
         }
         else if (e.typ === 'spricht') sprich('laeufer', 'Please step back.');
-        else if (e.typ === 'abriss') { if (e.d.art === 'platz') e.d.ref.netz.visible = false; }
+        else if (e.typ === 'abriss') {
+          if (e.d.art === 'platz') e.d.ref.netz.visible = false;
+          // a Breaker tore open Funke's pressure tank: full blast, right in its hands
+          if (e.d.art === 'flasche' && flaschen.liste.includes(e.d.ref)) {
+            const q = flaschen.platzt(e.d.ref);
+            // the tank goes off in its hands: the Breaker blows itself up (armour and all), the blast takes the rest
+            if (e.g && e.g.leben > 0) { e.g.ruestung = 0; gefecht.schlacht.treffe(e.g, e.g.leben + 1, false, false, 3); }
+            flaschenKnallt(q.x, q.y, q.z, flaschenKnall(0, true)); anzeige.hinweis('The Breaker grabbed your tank – and blew itself up!', 1.8);
+          }
+        }
         else if (e.typ === 'gemeldet') { sprich('spaeher', 'Position measured. Crews, to this point.'); klang.marker(false); }
         else if (e.typ === 'treffer') { gnade.getroffen(); if (e.art === 'schlag' || e.art === 'stampf') haltBild = 0.08; anzeige.schaden(winkelZu(spieler, e.x, e.z), e.schaden / 25); bild.wirkung.treffer = Math.min(1.4, bild.wirkung.treffer + (0.35 + e.schaden / 40) * (spieler.wackeln ? 1 : 0.3)); spieler.beben = Math.min(1.6, spieler.beben + 0.5); }
         else if (e.typ === 'geblockt') { glut.geblockt(e.schaden); kraefte.superK.ladung = Math.min(100, kraefte.superK.ladung + e.schaden * 0.9); heldenbild.schildTreffer(); spieler.beben = Math.min(1.2, spieler.beben + 0.25); anzeige.schaden(winkelZu(spieler, e.x, e.z), 0.15); }

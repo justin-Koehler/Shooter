@@ -8,11 +8,11 @@ export const HELDEN = {
   funke: {
     id: 'funke', name: 'Funke', titel: 'The Voice of the City', farbe: '#3fd0ff', rolle: 'Ranged',
     leben: 100, panzer: 25, ruestung: 1, lauf: 5.0, renn: 8.6,
-    waffe: 'FIRE ROUNDS', kraft: 'FIRE GRENADE',
+    waffe: 'FIRE ROUNDS', kraft: 'PRESSURE TANK',
     text: 'A firefighter with a fire rifle. Every hit in a row makes it glow hotter – then he vents the whole ember in one blast.',
     werte: { leben: 2, tempo: 3, reichweite: 4, wucht: 3 },
-    tasten: ['Left click: fire rounds (hits heat the rifle, up to +50 % damage)', 'Right click: vent pressure – from half heat, the hotter the rifle the harder it hits (up to 400)', 'E: fire grenade (4 m of burning ground, 6 s)', 'V: melee – Halligan tool, rips off armour', 'Space: jump, pulls up on ledges', 'Q: Flamethrower'],
-    chips: [{ taste: 'RMB', name: 'Vent Pressure', touch: 'VENT', uhr: 'ablassen', symbol: 'druck' }, { taste: 'E', name: 'Fire Grenade', touch: 'GRENADE', uhr: 'granate', symbol: 'granate' }],
+    tasten: ['Left click: fire rounds (hits heat the rifle, up to +50 % damage)', 'Right click: vent pressure – from half heat, the hotter the rifle the harder it hits (up to 400)', 'E: pressure tank – throw it far; shoot it (the hotter the rifle, the bigger the blast), hit it with the Halligan (a rocket through their line), or let a Breaker grab it', 'V: melee – Halligan tool, rips off armour', 'Space: jump, pulls up on ledges', 'Q: Flamethrower'],
+    chips: [{ taste: 'RMB', name: 'Vent Pressure', touch: 'VENT', uhr: 'ablassen', symbol: 'druck' }, { taste: 'E', name: 'Pressure Tank', touch: 'TANK', uhr: 'flasche', symbol: 'flasche' }],
     super: { name: 'Flamethrower', dauer: 8, ansage: 'Stand back.', text: 'Eight seconds of flame from the rifle itself. Everything in front of him burns.' },
   },
   granit: {

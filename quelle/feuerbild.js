@@ -1,4 +1,4 @@
-// Picture of Funke's fire: burning patches on the ground (flickering glow) and the lobbed fire grenades.
+// Picture of Funke's fire: burning patches on the ground (flickering glow) and his pressure tank (E).
 import * as THREE from 'three';
 
 const MAX = 32;
@@ -19,12 +19,21 @@ export class Feuerbild {
       const m = new THREE.Mesh(kreis, new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
       m.renderOrder = 2; m.visible = false; scene.add(m); this.flecken.push(m);
     }
-    const kugel = new THREE.SphereGeometry(0.16, 10, 8);
-    this.kugeln = [];
-    for (let i = 0; i < 4; i++) {
-      const m = new THREE.Mesh(kugel, new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.1, 0.3), toneMapped: false }));
-      m.visible = false; scene.add(m); this.kugeln.push(m);
-    }
+    // the pressure tank: a red cylinder from the breathing set, grey shoulder and valve, an orange warning light
+    const tank = this.tank = new THREE.Group();
+    const rot = new THREE.MeshStandardMaterial({ color: 0xb8241a, roughness: 0.35, metalness: 0.55 });
+    const grau = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.3, metalness: 0.85 });
+    const rumpf = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.62, 14), rot); tank.add(rumpf);
+    const kopf = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), rot); kopf.position.y = 0.31; tank.add(kopf);
+    const ventil = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.16, 8), grau); ventil.position.y = 0.5; tank.add(ventil);
+    const rad = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.018, 6, 12), grau); rad.position.y = 0.58; rad.rotation.x = Math.PI / 2; tank.add(rad);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.165, 0.06, 14), new THREE.MeshBasicMaterial({ color: 0xf2f0e8 })); band.position.y = 0.1; tank.add(band);
+    this.tankLicht = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 1.2, 0.2), toneMapped: false }));
+    this.tankLicht.position.set(0, 0.2, 0.16); tank.add(this.tankLicht);
+    // a blinking orange glow so the tank can be found again on a dark street
+    this.tankSchein = new THREE.Sprite(new THREE.SpriteMaterial({ map: glutTextur(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    this.tankSchein.scale.setScalar(0.9); this.tankSchein.position.set(0, 0.2, 0.2); tank.add(this.tankSchein);
+    tank.scale.setScalar(1.4); tank.visible = false; scene.add(tank);
     // flamethrower: a pool of flame puffs that fly out of the muzzle, grow and cool from white-yellow to dark red
     this.puffs = [];
     const ptex = glutTextur();
@@ -72,8 +81,8 @@ export class Feuerbild {
     }
   }
 
-  // felder: [{ x, z, r, t }], granaten: [{ p: {x,y,z} }]
-  schritt(dt, felder, granaten) {
+  // felder: [{ x, z, r, t }], flaschen: [{ p: {x,y,z}, v, zustand, dreh }]
+  schritt(dt, felder, flaschen = []) {
     this.zeit += dt; this._puffs(dt);
     for (let i = 0; i < MAX; i++) {
       const m = this.flecken[i], f = felder && felder[i];
@@ -85,9 +94,15 @@ export class Feuerbild {
       // flame tongues rising out of the patch
       if (Math.random() < dt * 14 * f.r / 3) this._zunge(f);
     }
-    for (let i = 0; i < this.kugeln.length; i++) {
-      const m = this.kugeln[i], g = granaten[i];
-      m.visible = !!g; if (g) m.position.set(g.p.x, g.p.y, g.p.z);
+    const f = flaschen[0], T = this.tank;
+    T.visible = !!f;
+    if (f) {
+      T.position.set(f.p.x, f.p.y, f.p.z);
+      if (f.zustand === 'fliegt') T.rotation.set(f.dreh, 0, f.dreh * 0.4);
+      else if (f.zustand === 'liegt') { T.rotation.set(0, f.nr * 1.7, Math.PI / 2); T.position.y = Math.max(f.p.y, 0.16); }
+      else { T.rotation.set(0, Math.atan2(f.v.x, f.v.z), 0); T.rotateX(-Math.PI / 2); }   // rocket: the torn valve points back, the gas jet pushes it
+      const an = f.zustand !== 'liegt' || Math.sin(this.zeit * 8) > 0;
+      this.tankLicht.visible = an; this.tankSchein.visible = an;
     }
   }
 }

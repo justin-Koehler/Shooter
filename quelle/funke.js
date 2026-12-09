@@ -4,17 +4,25 @@
 //     About 30 hits to overheat. 2.5 s without a hit and it cools, slowly (one level a second).
 //   RMB Vent pressure: only when the rifle is overheated (upper half of the heat bar): all the ember in one burst of fire,
 //     80 damage at half heat up to 400 at full heat, then the rifle is cold.
-//   E Fire grenade: sets a 4 m patch alight for 6 s, 25 damage a second. Every 10 s.
+//   E Pressure tank (Justin, 9 December): Funke throws a compressed-air cylinder from his breathing set – far. It lies there,
+//     harmless, until something hits it. A rifle round blows it up – the hotter the rifle glows in that moment, the bigger the
+//     blast (3.5 m and 110 damage cold, up to 11 m and 450 damage white-hot). A Halligan blow rips the valve off and it shoots
+//     like a rocket through the robots' line (160 to each robot it passes), then blows up where it hits. Left lying, a Breaker
+//     tears it open like any cover – and blows itself up at full force. Every 8 s, one tank at a time.
 //   V Melee (every hero has one; Funke's is the Halligan tool): a blow that rips off armour, 40 damage. Not an ability.
 //   Space: jump, pulls himself up on ledges.
-//   Passive Heatproof: his own fire does not hurt him; in the flames of his grenade the rifle does not cool down.
+//   Passive Heatproof: his own fire and his own tank's blast do not hurt him; in burning ground the rifle does not cool down.
 //   Q Flamethrower: flames from the rifle's openings, no burning ring on the ground. 8 s, 12 m, 320 damage a second, no push.
 //   25 armour on top of his health (shown yellow); armour halves the damage.
 export const FUNKE = {
   gewehr: { schaden: 14, takt: 1 / 8, magazin: 24 },
   ueberhitzen: { jeStufe: 0.05, stufen: 10, jeTreffer: 0.34, kuehlNach: 2.5, kuehl: 1 },
   ablassen: { ab: 5, basis: 80, jeStufe: 64, max: 400, abklingen: 1, reichweite: 9, kegel: 0.5, stoss: 7 },
-  granate: { abklingen: 10, radius: 2, dauer: 6, schaden: 25, wurf: 17 },
+  flasche: {
+    abklingen: 8, wurf: 30, hoch: 5, schwere: 14, r: 0.55, liegt: 40,
+    knall: { radius: [3.5, 11], schaden: [110, 450], stoss: [6, 16] },
+    rakete: { tempo: 36, weite: 55, schaden: 160, breite: 1.7 },
+  },
   halligan: { schaden: 40, reichweite: 2.8, kegel: 0.7, abklingen: 0.8 },
   werfer: { dauer: 8, reichweite: 12, kegel: 0.5, dps: 320, brand: 3 },
   panzer: 25,
@@ -22,9 +30,16 @@ export const FUNKE = {
   superJeVolltreffer: 0.6, superJeBuerger: 10,
 };
 
+// Blast of the pressure tank: stufen 0..10 (the rifle's heat when it goes off); voll = a Breaker tore it open (full force).
+export function flaschenKnall(stufen, voll = false) {
+  const K = FUNKE.flasche.knall, f = voll ? 1 : Math.max(0, Math.min(1, stufen / FUNKE.ueberhitzen.stufen));
+  const l = ([a, b]) => a + (b - a) * f;
+  return { radius: l(K.radius), schaden: Math.round(l(K.schaden)), stoss: l(K.stoss), f };
+}
+
 export class Brenner {
   constructor() { this.neu(); }
-  neu() { this.stufen = 0; this.ruhe = 9; this.ablassUhr = 0; this.granatUhr = 0; this.halliganUhr = 0; this.werferUhr = 0; }
+  neu() { this.stufen = 0; this.ruhe = 9; this.ablassUhr = 0; this.flaschenUhr = 0; this.halliganUhr = 0; this.werferUhr = 0; }
   // whole ember levels 0..10
   get stufe() { return Math.floor(this.stufen + 1e-9); }
   // damage factor of the rifle: 1.0 .. 1.5
@@ -39,7 +54,7 @@ export class Brenner {
   // imFeuer: Funke stands in his own grenade's flames – the rifle keeps its heat
   schritt(dt, imFeuer = false) {
     const U = FUNKE.ueberhitzen;
-    this.ablassUhr = Math.max(0, this.ablassUhr - dt); this.granatUhr = Math.max(0, this.granatUhr - dt);
+    this.ablassUhr = Math.max(0, this.ablassUhr - dt); this.flaschenUhr = Math.max(0, this.flaschenUhr - dt);
     this.halliganUhr = Math.max(0, this.halliganUhr - dt); this.werferUhr = Math.max(0, this.werferUhr - dt);
     if (imFeuer) { this.ruhe = 0; return; }
     this.ruhe += dt;
@@ -54,13 +69,15 @@ export class Brenner {
     this.stufen = 0; this.ruhe = 9;
     return { schaden: Math.min(A.max, A.basis + A.jeStufe * Math.max(0, heiss - A.ab)), reichweite: A.reichweite, kegel: A.kegel, stoss: A.stoss, stufe };
   }
-  // E: { radius, dauer, schaden, wurf } or null
-  granate() {
-    if (this.granatUhr > 0) return null;
-    const G = FUNKE.granate;
-    this.granatUhr = G.abklingen;
-    return { radius: G.radius, dauer: G.dauer, schaden: G.schaden, wurf: G.wurf };
+  // E: throw a pressure tank – { wurf, hoch, schwere } or null while it reloads
+  flasche() {
+    if (this.flaschenUhr > 0) return null;
+    const F = FUNKE.flasche;
+    this.flaschenUhr = F.abklingen;
+    return { wurf: F.wurf, hoch: F.hoch, schwere: F.schwere };
   }
+  // the blast of a tank at the rifle's present heat
+  knall() { return flaschenKnall(this.stufen); }
   // V: { schaden, reichweite, kegel } or null
   halligan() {
     const H = FUNKE.halligan;

@@ -6,6 +6,7 @@ const $ = (id) => document.getElementById(id);
 // small ability symbols (bible: no information in colour only – every colour gets a shape)
 const SVG = (inhalt) => `<svg viewBox="0 0 24 24" aria-hidden="true">${inhalt}</svg>`;
 const SYMBOL = {
+  flasche: SVG('<rect x="8" y="7" width="8" height="14" rx="3" fill="currentColor"/><rect x="10.5" y="3" width="3" height="4" fill="currentColor"/><path d="M8.5 2.5h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
   granate: SVG('<circle cx="11" cy="14.5" r="6.5" fill="currentColor"/><rect x="8.5" y="5" width="5" height="3.5" fill="currentColor"/><path d="M14 6.5l5.5-3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M11 11.5c-2 2-1 4.5 0 5 1-.6 2.2-2.6 0-5z" fill="#10131b"/>'),
   rolle: SVG('<path d="M18.5 9A7.5 7.5 0 1 0 19 15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M21 4.5v6.5h-6.5z" fill="currentColor"/>'),
   halligan: SVG('<path d="M5 20L17.5 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M13 5.5l3-2.5 5 1.5-2.5 2.5 2 5-3-1z" fill="currentColor"/><path d="M3.5 21.5l3-1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),

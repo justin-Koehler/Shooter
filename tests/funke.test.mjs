@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Brenner, FUNKE } from '../quelle/funke.js';
+import { Brenner, FUNKE, flaschenKnall } from '../quelle/funke.js';
 import { Schlacht, ARTEN } from '../quelle/gegner.js';
 import { Raum } from '../quelle/kollision.js';
 import { Held } from '../quelle/held.js';
@@ -27,7 +27,7 @@ test('Overheat: a third of a level per hit, +5 % a level, at most +50 %, cools s
   assert.equal(b.faktor, 1);
 });
 
-test('Heatproof: in his grenade flames the rifle does not cool down', () => {
+test('Heatproof: in burning ground the rifle does not cool down', () => {
   const b = new Brenner();
   for (let i = 0; i < 18; i++) b.treffer();
   for (let i = 0; i < 10; i++) b.schritt(0.5, true);
@@ -46,13 +46,23 @@ test('Vent pressure (RMB): only from half heat, 80 at half up to 400 at full, th
 });
 
 
-test('Fire grenade (E): 4 m wide, 6 s, 25 a second, every 10 s', () => {
+test('Pressure tank (E): thrown far, every 8 s', () => {
   const b = new Brenner();
-  const g = b.granate();
-  assert.deepEqual([g.radius * 2, g.dauer, g.schaden], [4, 6, 25]);
-  assert.equal(b.granate(), null);
-  b.schritt(9.9); assert.equal(b.granate(), null);
-  b.schritt(0.2); assert.ok(b.granate());
+  const w = b.flasche();
+  assert.ok(w && w.wurf >= 28, 'a long throw');
+  assert.equal(b.flasche(), null);
+  b.schritt(7.9); assert.equal(b.flasche(), null);
+  b.schritt(0.2); assert.ok(b.flasche());
+});
+
+test('Pressure tank blast grows with the heat of the rifle: 3.5 m / 110 cold, 11 m / 450 white-hot; a Breaker gets the full blast', () => {
+  const kalt = flaschenKnall(0), halb = flaschenKnall(5), weiss = flaschenKnall(10);
+  assert.deepEqual([kalt.radius, kalt.schaden], [3.5, 110]);
+  assert.deepEqual([weiss.radius, weiss.schaden], [11, 450]);
+  assert.ok(halb.radius > kalt.radius && halb.radius < weiss.radius && halb.schaden > kalt.schaden);
+  assert.deepEqual(flaschenKnall(0, true).radius, 11);
+  const b = new Brenner(); for (let i = 0; i < 40; i++) b.treffer();
+  assert.equal(b.knall().schaden, 450);
 });
 
 test('Halligan (V): 40 damage', () => {

@@ -25,7 +25,7 @@ export const POOL = { ruestungSchluckt: 0.3, schildRuhe: 3, schildLaden: 60 };
 // Player's table: Walkers in pairs (the one going in keeps 70 % of the usual distance);
 // Breaker looks for cover within 8 m of the player, waits 4.5 m away when there is none, the hammer hurts in a 1.4 m spot.
 export const LAEUFERPAAR = { geht: 0.7 };
-export const BRECHER = { nahHeld: 8, abstand: 4.5, trifft: 1.4 };
+export const BRECHER = { nahHeld: 8, abstand: 4.5, trifft: 1.4, lockt: 22 };
 export const KAELTE = { starr: 3.5, bonus: 1.5, tau: 0.22, bremse: 0.6, bossMax: 0.5, danach: 0.3 };
 
 export class Schlacht {
@@ -295,6 +295,8 @@ export class Schlacht {
     let best = null, bw = Infinity;
     for (const d of this.deckung) {
       if (d.weg) continue;
+      // Funke's pressure tank (lockt): the Breaker tears down the nearest cover, and a tank lying close by comes first
+      if (d.lockt) { const w = Math.hypot(d.x - g.k.x, d.z - g.k.z); if (w < BRECHER.lockt && w - 100 < bw) { bw = w - 100; best = d; } continue; }
       const zumHeld = Math.hypot(d.x - sp.x, d.z - sp.z);
       if (zumHeld > BRECHER.nahHeld) continue;
       const w = Math.hypot(d.x - g.k.x, d.z - g.k.z) + zumHeld * 0.5;

@@ -130,7 +130,11 @@ export class Gefecht {
     for (const k of this.bauten.kaesten) { E.push(k); S.push(k); }
     // cover the Breaker may tear down (only gathered while a Breaker is on the field)
     const D = this.schlacht.deckung; D.length = 0;
-    if (this.schlacht.gegner.some((g) => g.art === 'brecher')) this._deckungSammeln(D);
+    if (this.schlacht.gegner.some((g) => g.art === 'brecher')) {
+      this._deckungSammeln(D);
+      // Funke's pressure tank lying on the ground: a Breaker goes for it first (and blows itself up)
+      if (this.flaschen) for (const f of this.flaschen.liste) if (f.zustand === 'liegt') { const d = f.deckung || (f.deckung = { ref: f, art: 'flasche', r: 0.4, weg: false, lockt: true }); d.x = f.p.x; d.z = f.p.z; D.push(d); }
+    }
     for (const g of this.schlacht.gegner) {
       if (g.a.flug || g.zustand !== 'jagt') continue;
       const k = g.k, r = g.a.r * 0.7;
