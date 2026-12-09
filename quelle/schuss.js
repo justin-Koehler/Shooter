@@ -130,7 +130,7 @@ export class Schuss {
     let blaster;
     if (modell && modell.blaster) {
       blaster = alsObjekt(modell.blaster, mat);
-      for (const n of ['hand_r', 'hand_l']) if (modell[n]) blaster.add(alsObjekt(modell[n], mat));
+      for (const n of ['hand_r', 'hand_l']) if (modell[n]) { const h = alsObjekt(modell[n], mat); h.userData.hand = true; blaster.add(h); }
     } else blaster = ersatzBlaster(M);
     blaster.traverse((o) => { o.castShadow = false; o.frustumCulled = false; });
     blaster.rotation.y = Math.PI / 2;    // Modell: Lauf nach +x; Kamera blickt nach −z
@@ -146,6 +146,7 @@ export class Schuss {
     // the whole rifle glows with heat (own copies of its materials, so the world's stay as they are) and lights the hands
     this.hitzeStoffe = [];
     const glutTeile = new Set(); if (blaster.teil.glut) blaster.teil.glut.traverse((o) => glutTeile.add(o));
+    blaster.traverse((o) => { if (o.userData.hand) o.traverse((q) => glutTeile.add(q)); });   // Justin: only the rifle glows, never the hands
     const kopie = new Map();
     blaster.traverse((o) => {
       if (!o.isMesh || glutTeile.has(o) || !o.material || Array.isArray(o.material) || !o.material.emissive) return;
@@ -276,7 +277,7 @@ export class Schuss {
     // the metal itself goes dull red, then orange, then near white; the glow lights the hands
     const g = weiss ? 1.3 : h * h * h;
     for (const m of this.hitzeStoffe || []) { m.emissive.copy(weiss ? _glutBlechW : _glutBlech).multiplyScalar(g * flacker); }
-    if (this.hitzeLicht) { this.hitzeLicht.intensity = (weiss ? 9 : 7 * h * h) * flacker; this.hitzeLicht.color.copy(weiss ? _glutBlechW : _glutBlech); }
+    if (this.hitzeLicht) { this.hitzeLicht.intensity = 0; this.hitzeLicht.color.copy(weiss ? _glutBlechW : _glutBlech); }
   }
 
   muendungsOrt(kamera, ziel) {

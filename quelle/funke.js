@@ -18,7 +18,7 @@
 //   25 armour on top of his health (shown yellow); armour halves the damage.
 export const FUNKE = {
   gewehr: { schaden: 14, takt: 1 / 8, magazin: 24 },
-  ueberhitzen: { jeStufe: 0.05, stufen: 10, jeTreffer: 0.34, kuehlNach: 2.5, kuehl: 1 },
+  ueberhitzen: { jeStufe: 0.05, stufen: 10, jeTreffer: 0.26, kuehlNach: 2.5, kuehl: 1, sperrBis: 4, sperrKuehl: 2.2 },   // Justin 9 Dec: a bit slower; at 100 % the rifle locks until it is down to 40 % (or RMB vents it)
   ablassen: { ab: 5, basis: 80, jeStufe: 64, max: 400, abklingen: 1, reichweite: 9, kegel: 0.5, stoss: 7 },
   flasche: {
     abklingen: 8, wurf: 30, hoch: 5, schwere: 14, r: 0.55, liegt: 40,
@@ -44,7 +44,7 @@ export const ultiFuerAbschuss = (art) => FUNKE.ulti.abschuss[art] ?? FUNKE.ulti.
 
 export class Brenner {
   constructor() { this.neu(); }
-  neu() { this.stufen = 0; this.ruhe = 9; this.ablassUhr = 0; this.flaschenUhr = 0; this.halliganUhr = 0; this.werferUhr = 0; }
+  neu() { this.gesperrt = false; this.stufen = 0; this.ruhe = 9; this.ablassUhr = 0; this.flaschenUhr = 0; this.halliganUhr = 0; this.werferUhr = 0; }
   // whole ember levels 0..10
   get stufe() { return Math.floor(this.stufen + 1e-9); }
   // damage factor of the rifle: 1.0 .. 1.5
@@ -53,7 +53,8 @@ export class Brenner {
   get hitze() { return this.stufen / FUNKE.ueberhitzen.stufen * 100; }
   get flammenwerfer() { return this.werferUhr > 0; }
   // a rifle hit on a robot
-  treffer() { const U = FUNKE.ueberhitzen; this.stufen = Math.min(U.stufen, this.stufen + U.jeTreffer); this.ruhe = 0; }
+  treffer() { const U = FUNKE.ueberhitzen; this.stufen = Math.min(U.stufen, this.stufen + U.jeTreffer); this.ruhe = 0; if (this.stufen >= U.stufen - 1e-6) this.gesperrt = true; }
+  // fully overheated: the rifle won't fire until it has cooled down (it cools at once and faster) – or RMB vents it
   // overheated: the only time RMB works
   get ueberhitzt() { return this.stufen >= FUNKE.ablassen.ab - 1e-6; }
   // imFeuer: Funke stands in his own grenade's flames – the rifle keeps its heat
@@ -61,6 +62,7 @@ export class Brenner {
     const U = FUNKE.ueberhitzen;
     this.ablassUhr = Math.max(0, this.ablassUhr - dt); this.flaschenUhr = Math.max(0, this.flaschenUhr - dt);
     this.halliganUhr = Math.max(0, this.halliganUhr - dt); this.werferUhr = Math.max(0, this.werferUhr - dt);
+    if (this.gesperrt) { this.stufen = Math.max(0, this.stufen - U.sperrKuehl * dt); if (this.stufen <= U.sperrBis) this.gesperrt = false; return; }
     if (imFeuer) { this.ruhe = 0; return; }
     this.ruhe += dt;
     if (this.ruhe > U.kuehlNach) this.stufen = Math.max(0, this.stufen - U.kuehl * dt);
@@ -71,7 +73,7 @@ export class Brenner {
     if (this.ablassUhr > 0 || !this.ueberhitzt) return null;
     this.ablassUhr = A.abklingen;
     const stufe = this.stufe, heiss = this.stufen;
-    this.stufen = 0; this.ruhe = 9;
+    this.stufen = 0; this.ruhe = 9; this.gesperrt = false;
     return { schaden: Math.min(A.max, A.basis + A.jeStufe * Math.max(0, heiss - A.ab)), reichweite: A.reichweite, kegel: A.kegel, stoss: A.stoss, stufe };
   }
   // E: throw a pressure tank – { wurf, hoch, schwere } or null while it reloads

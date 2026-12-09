@@ -14,22 +14,32 @@ test('Rifle: 14 damage, 8 shots a second, magazine 24', () => {
   assert.equal(FUNKE.gewehr.magazin, 24);
 });
 
-test('Overheat: a third of a level per hit, +5 % a level, at most +50 %, cools slowly after 2.5 s without a hit', () => {
+test('Overheat: about a quarter level per hit, +5 % a level, at most +50 %, cools slowly after 2.5 s without a hit', () => {
   const b = new Brenner();
   assert.equal(b.faktor, 1);
-  for (let i = 0; i < 9; i++) b.treffer();
+  for (let i = 0; i < 12; i++) b.treffer();
   assert.equal(b.stufe, 3); assert.ok(Math.abs(b.faktor - 1.15) < 1e-9);
-  for (let i = 0; i < 40; i++) b.treffer();
-  assert.ok(Math.abs(b.faktor - 1.5) < 1e-9);
-  b.schritt(2.4); assert.ok(Math.abs(b.faktor - 1.5) < 1e-9, 'still hot before 2.5 s');
-  b.schritt(0.2); b.schritt(2); assert.ok(b.stufe >= 7, 'cools slowly');
+  for (let i = 0; i < 19; i++) b.treffer();
+  b.schritt(2.4); assert.equal(b.stufe, 8, 'still hot before 2.5 s');
+  b.schritt(0.2); b.schritt(2); assert.ok(b.stufe >= 5, 'cools slowly');
   for (let i = 0; i < 10; i++) b.schritt(1);
   assert.equal(b.faktor, 1);
 });
 
+test('Fully overheated (100 %): the rifle locks until it is down to 40 %, cooling at once – or RMB vents it', () => {
+  const b = new Brenner();
+  for (let i = 0; i < 40; i++) b.treffer();
+  assert.ok(Math.abs(b.faktor - 1.5) < 1e-9); assert.ok(b.gesperrt);
+  b.schritt(1); assert.ok(b.gesperrt && b.stufe < 10, 'cools right away');
+  for (let i = 0; i < 4; i++) b.schritt(0.5);
+  assert.ok(!b.gesperrt && b.stufe <= 4);
+  for (let i = 0; i < 40; i++) b.treffer();
+  assert.ok(b.ablassen()); assert.ok(!b.gesperrt, 'venting unlocks');
+});
+
 test('Heatproof: in burning ground the rifle does not cool down', () => {
   const b = new Brenner();
-  for (let i = 0; i < 18; i++) b.treffer();
+  for (let i = 0; i < 24; i++) b.treffer();
   for (let i = 0; i < 10; i++) b.schritt(0.5, true);
   assert.equal(b.stufe, 6);
 });
@@ -37,8 +47,8 @@ test('Heatproof: in burning ground the rifle does not cool down', () => {
 test('Vent pressure (RMB): only from half heat, 80 at half up to 400 at full, then cold', () => {
   const b = new Brenner();
   assert.equal(b.ablassen(), null, 'cold rifle: nothing');
-  for (let i = 0; i < 15; i++) b.treffer();
-  const p = b.ablassen(); assert.ok(p && Math.abs(p.schaden - (80 + 64 * (15 * 0.34 - 5))) < 1e-6, String(p && p.schaden));
+  for (let i = 0; i < 25; i++) b.treffer();
+  const p = b.ablassen(); assert.ok(p && Math.abs(p.schaden - (80 + 64 * (25 * 0.26 - 5))) < 1e-6, String(p && p.schaden));
   assert.equal(b.stufe, 0, 'rifle is cold');
   b.schritt(1.01);
   for (let i = 0; i < 40; i++) b.treffer();

@@ -854,7 +854,8 @@ async function start() {
     const darf = !imMenue && eingabe.aktiv && !spieler.gesperrt && !spieler.flug;
     const H = spiel.heldId, istFunke = H === 'funke';
     const lud = blaster.laedt;
-    const n = istFunke ? blaster.schritt(dt, darf && eingabe.feuer && !brenner.flammenwerfer, darf && eingabe.war('nachladen')) : 0;
+    if (istFunke && brenner.gesperrt !== koop.warGesperrt) { koop.warGesperrt = brenner.gesperrt; if (brenner.gesperrt) { anzeige.hinweis('OVERHEATED – vent it (RMB) or let it cool', 1.8); klang.leer(); } }
+    const n = istFunke ? blaster.schritt(dt, darf && eingabe.feuer && !brenner.flammenwerfer && !brenner.gesperrt, darf && eingabe.war('nachladen')) : 0;
     if (blaster.laedt && !lud) klang.nachladen();
     for (let k = 0; k < n; k++) {
       kamera.getWorldDirection(_d);
