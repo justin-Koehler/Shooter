@@ -246,7 +246,7 @@ export class Schuss {
   }
 
   muendungsOrt(kamera, ziel) {
-    return ziel.set(0.13, -0.11, -0.75).applyQuaternion(kamera.quaternion).add(kamera.position);
+    return ziel.set(0.091, -0.092, -0.75).applyQuaternion(kamera.quaternion).add(kamera.position);   // where the rifle's nozzle tip appears on screen
   }
 
   // z: Tageszeit-Werte, himmel: für das Licht, spieler: für Wippen; laedt 0..1 = Fortschritt des Nachladens (0 = lädt nicht)

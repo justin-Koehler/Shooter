@@ -34,7 +34,8 @@ export class Anzeige {
     this.hud.className = (this.hud.className.replace(/\s*held-\w+/g, '') + ' held-' + h.id).trim();
     this.hud.style.setProperty('--heldfarbe', h.farbe);
     $('leben-name').textContent = h.name.toUpperCase();
-    $('ausdauer').style.display = h.id === 'funke' ? 'none' : '';   // bible v2: Funke has no stamina; $('waffe-name').textContent = h.waffe;
+    $('ausdauer').style.display = h.id === 'funke' ? 'none' : '';   // bible v2: Funke has no stamina
+    $('waffe-name').textContent = h.waffe;
     // Fähigkeiten-Leiste: ein Feld je Fähigkeit; am Handy tragen die Knöpfe Name und Füllstand
     const C = $('chips'), KNOPF = { RMB: 't-schild', C: 't-weg', R: 't-laden', E: 't-laden' };
     C.textContent = '';

@@ -76,7 +76,7 @@ Bibel: Eine Stufe ist fertig, wenn sie durchgespielt und geprüft ist. Erst dann
       3 Lindenpark – Granit gräbt Anwohner aus einem U-Bahn-Zugang, Funke deckt sie
       Enthüllung: Die Roboter räumen Gebäude genau so, wie Wache 9 es gelernt hat. Kein Boss.
       Dazu: Kampfplätze je Auftrag (Deckung, Hochpunkt, 2 Wege, etwas für jeden Helden), Bürger (ducken, fliehen, danken),
-      Ziel oben + Marke in der Welt + laternengelbe Führung (steht ab Auftrag 1: Laternen gehen am Weg nacheinander an, leitweg.js + leitlicht.js; Minikarte bleibt, bis alle drei Aufträge sie nutzen), Funkprotokoll, Speicherpunkt vor jedem Kampf,
+      Ziel oben + Marke in der Welt + laternengelbe Führung (steht ab Auftrag 1: Laternen gehen am Weg nacheinander an, leitweg.js + leitlicht.js; Minikarte ist weg, Entscheidung Nutzer 9. Dezember), Funkprotokoll, Speicherpunkt vor jedem Kampf,
       ruhige Minute nach jedem Kampf, alte Spielstände umrechnen (30 → 18).
 - [ ] D3 Partnerheld: Wahl vor dem Auftrag, vereinfachte Fähigkeiten, eine Befehlstaste „Setz deine Kraft dort ein“,
       gegenseitig aufhelfen (Partner 1× je Auftrag), etwa 1/3 Schaden, Pfeil am Rand, eigene Wortwechsel je Paar
@@ -107,7 +107,7 @@ Linksklick Waffe · Rechtsklick Zweitfeuer · C Bewegung bzw. eigene Regel · E 
 ## Entscheidungen (2026-12-09)
 Bibel freigegeben: alles 1:1 umsetzen. Letzter Stand vor dem Umbau: Commit 0d9f96a.
 1. Heldenleben nach Bibel: Funke 100, Granit 190 (−20 % Schaden), Volta 80, Zirkel 120, Lot 90.
-2. Minikarte fällt weg – aber erst, wenn Zielmarke und laternengelbe Führung stehen.
+2. Minikarte ist weg (Nutzer, 9. Dezember). Ziel oben, Marke in der Welt und Laternen führen.
 3. 5 Helden. Haken, Frost, Kurbel, Schatten nicht wählbar; ihr Code wird für Zirkel und Lot genutzt.
 4. 18 Aufträge, aus den 30 umgebaut (gleiche Kennungen wo möglich). Alte Spielstände werden umgerechnet.
 5. Frühere Wünsche bleiben: große Schwärme, Overwatch-HUD, Gegner mit Leben/Rüstung/Schild.

@@ -305,7 +305,8 @@ async function start() {
   const zumMenue = () => {
     klang.musik(0); leiseKraefte();
     Object.assign(lauf, { art: 'menue', pause: false, tot: 0, kampagne: null, wellen: null, marke: null });
-    kraefte.neu(); gefecht.raeume(); gefecht.bild.marken.length = 0; leit.aus(); leit.schritt(0, spieler.k, false); verkehr.fuellen();
+    kraefte.neu(); gefecht.raeume(); gefecht.bild.marken.length = 0; leit.aus(); leit.schritt(0, spieler.k, false);
+    klang.flammen(false); gefecht.schlacht.felder = []; granaten.length = 0; feuerbild.schritt(0, [], []);   // no fire left behind the menu verkehr.fuellen();
     eingabe.aktiv = false; eingabe.feuer = false; eingabe.freigeben();
     spieler.flug = false;
     $('hud').style.display = 'none';
@@ -316,6 +317,7 @@ async function start() {
 
   const pause = (an) => {
     if (lauf.art === 'menue' || lauf.pause === an) return;
+    if (an) klang.flammen(false);
     lauf.pause = an; lauf.pauseSeit = performance.now();
     if (an) leiseKraefte();
     eingabe.aktiv = !an; eingabe.feuer = false; eingabe.einmal.clear();
@@ -580,8 +582,8 @@ async function start() {
       kamera.getWorldDirection(_d);
       const t = gefecht.kegelTreffer(kamera.position, _d, W_.reichweite, W_.kegel, W_.dps * dt, 0.6);
       for (const g of t) S.zuende(g, W_.brand);
-      // the flame starts at the muzzle; in the world it starts a little below the eye
-      _m.copy(kamera.position).addScaledVector(_d, 1.1); _r.set(1, 0, 0).applyQuaternion(kamera.quaternion); _u.set(0, 1, 0).applyQuaternion(kamera.quaternion); _m.addScaledVector(_r, 0.32).addScaledVector(_u, -0.3);
+      // the flame comes out of the rifle's nozzle
+      schuss.muendungsOrt(kamera, _m);
       feuerbild.flamme(_m, _d, dt, W_.reichweite);
       if (Math.random() < 0.5) schuss.funkenWurf(_m, _d, 2, FEUER, 18);
       // the ground where the flame lands burns on
