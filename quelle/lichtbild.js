@@ -177,6 +177,12 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
   }
 
   const BS = bodenStoffe();
+  // the fine ground and the street life come first: their plan also says where screens hang on the walls
+  const fein = baueBoden(G, BS, bodenteile);
+  const leben = new Strassenleben(scene, M, G, { schatten, extra: { formen: fein.formen, stuecke: fein.stuecke, malen: BS.farbe } });
+  // screens all over the city (strassenplan.js): thin boxes on the walls, the same material and broadcast as on the plaza
+  const wandSchirme = leben.plan.fassade.filter((f) => f.art === 'schirm').map((f) => ({ cx: f.x + f.nx * 0.14, cz: f.z + f.nz * 0.14, w: f.breit, d: 0.28, y0: f.y, y1: f.y + f.hoch, dreh: Math.atan2(-f.nx, f.nz) }));
+  for (const t of wandSchirme) schirme.kasten(t, col('#ffffff'));
   const mBoden = boden.mesh(BS.grund, 'boden'); mBoden.receiveShadow = true;
   const mAsphalt = asphalt.mesh(BS.asphalt, 'asphalt'); mAsphalt.receiveShadow = true;
   const mHaus = haeuser.mesh(M.matt, 'haeuser'); mHaus.castShadow = true; mHaus.receiveShadow = true;
@@ -194,15 +200,15 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
     else if (art === 'weiss') { schirmMat.emissive.set('#ffffff'); schirmMat.emissiveIntensity = 2.4; }
     else { schirmMat.emissive.set(FARBE.bildschirm); schirmMat.emissiveIntensity = 0.9; }
   };
-  // the Architect's broadcast: a picture plane just in front of every plaza screen (facing the plaza), shown only while he speaks
+  // the Architect's broadcast: a picture plane just in front of every screen (plaza: facing the plaza; walls: facing the street), shown only while he speaks
   const sendeGeo = new THREE.BufferGeometry(), sp = [], su = [], si = [];
-  for (const t of G.teile) {
-    if (t.art !== 'bildschirm') continue;
+  for (const t of [...G.teile.filter((q) => q.art === 'bildschirm'), ...wandSchirme]) {
     const c = Math.cos(t.dreh), s = Math.sin(t.dreh), hw = t.w / 2 - 0.3, lz = t.d / 2 + 0.06, n = sp.length / 3;
     for (const [lx, y, u, v] of [[-hw, t.y0 + 0.3, 0, 0], [hw, t.y0 + 0.3, 1, 0], [hw, t.y1 - 0.3, 1, 1], [-hw, t.y1 - 0.3, 0, 1]]) { sp.push(t.cx + lx * c - lz * s, y, t.cz + lx * s + lz * c); su.push(u, v); }
     si.push(n, n + 1, n + 2, n, n + 2, n + 3);
   }
   sendeGeo.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); sendeGeo.setAttribute('uv', new THREE.Float32BufferAttribute(su, 2)); sendeGeo.setIndex(si);
+  sendeGeo.computeVertexNormals();   // the ambient occlusion pass (quality "high") reads normals; without them the picture turned black
   const sendeMat = new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false, toneMapped: false });
   const mSende = new THREE.Mesh(sendeGeo, sendeMat); mSende.name = 'sendung'; mSende.visible = false; welt.add(mSende);
   let sendeTex = null;
@@ -215,9 +221,7 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
   };
   scene.add(welt);
   // the fine ground: sidewalks, kerbs, forecourts (bodenbild.js); street life: lamps, bins, crates, cafés, awnings, signs, street paint, pigeons (strassenplan.js)
-  const fein = baueBoden(G, BS, bodenteile);
   welt.add(fein.gruppe);
-  const leben = new Strassenleben(scene, M, G, { schatten, extra: { formen: fein.formen, stuecke: fein.stuecke, malen: BS.farbe } });
   // light on the ground at night: every street lamp, and the lamps on the modelled buildings
   {
     const pfuetzen = leben.plan.dinge.filter((d) => d.art === 'laterne').map((d) => ({ x: d.x + Math.sin(d.gier) * 1.5, z: d.z + Math.cos(d.gier) * 1.5, r: 13, kraft: 0.8 }));

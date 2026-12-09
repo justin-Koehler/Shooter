@@ -170,6 +170,26 @@ export function planeStrassenleben(G, saat = 909) {
     else if (h.y1 > 9 && r() < 0.3) fassade.push({ art: 'antenne', x: h.cx + (r() - 0.5) * h.w * 0.5, z: h.cz + (r() - 0.5) * h.d * 0.5, gier: r() * 6.28, y: h.y1 });
   }
 
+  // screens on the walls (player's choice, 9 December): the Architect speaks from every street, not only on the plaza.
+  // Own random numbers, so nothing else moves. Above the shops, well apart from each other.
+  {
+    const rs = lcg(saat + 77), stehen = [];
+    for (const h of haeuser) {
+      if (h.art !== 'haus' || MODELLIERT[h.ort] || h.y1 < 9.5 || !imPolygon({ x: h.cx, z: h.cz }, kern)) continue;
+      const c = Math.cos(h.dreh || 0), s = Math.sin(h.dreh || 0);
+      for (const [ax, az] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const lx = ax * h.w / 2, lz = az * h.d / 2, mx = h.cx + lx * c - lz * s, mz = h.cz + lx * s + lz * c;
+        const nx = ax * c - az * s, nz = ax * s + az * c, breit = ax ? h.d : h.w, v = rs(), v2 = rs(), v3 = rs();
+        if (breit < 8 || v > 0.6) continue;
+        if (!strassen.some((q) => abstandZuLinie({ x: mx + nx * 3, z: mz + nz * 3 }, q.punkte) < q.breite / 2 + 6)) continue;
+        const quer = (v2 - 0.5) * (breit - 5), x = mx - nz * quer, z = mz + nx * quer;
+        if (stehen.some((q) => Math.hypot(q.x - x, q.z - z) < 36)) continue;
+        stehen.push({ x, z });
+        fassade.push({ art: 'schirm', x, z, gier: blickZu(nx, nz), nx, nz, y: 5.4 + v3 * 1.0, breit: 3.6, hoch: 2.7 });
+      }
+    }
+  }
+
   // street markings: a dashed centre line, zebras before crossings, manholes
   const markierung = [];
   for (const s of strassen) {

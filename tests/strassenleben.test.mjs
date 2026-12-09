@@ -48,3 +48,19 @@ test('Vorplatz der modellierten Wache 9 bleibt frei, keine Markise an ihr', asyn
   assert.equal(P.koll.filter((k) => drin({ x: k.cx, z: k.cz })).length, 0);
   assert.equal(P.fassade.filter((f) => Math.hypot(f.x - h.cx, f.z - h.cz) < 6).length, 0);
 });
+
+test('Bildschirme hängen in der ganzen Stadt an Hauswänden zur Straße, mit Abstand', () => {
+  const S = P.fassade.filter((f) => f.art === 'schirm');
+  assert.ok(S.length >= 60, `nur ${S.length} Bildschirme`);
+  const strassen = G.teile.filter((t) => t.art === 'strasse');
+  for (const s of S) {
+    assert.ok(s.y >= 5 && s.y + s.hoch < 9.5 && Math.abs(Math.hypot(s.nx, s.nz) - 1) < 1e-6);
+    assert.ok(strassen.some((q) => abstandZuLinie({ x: s.x + s.nx * 3, z: s.z + s.nz * 3 }, q.punkte) < q.breite / 2 + 12), 'Bildschirm zeigt nicht zur Straße');
+  }
+  for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) assert.ok(Math.hypot(S[i].x - S[j].x, S[i].z - S[j].z) >= 36);
+  // from most street lamps one is near
+  const lampen = P.dinge.filter((d) => d.art === 'laterne' && !d.platz);
+  const nah = lampen.filter((l) => S.some((s) => Math.hypot(s.x - l.x, s.z - l.z) < 110)).length;
+  assert.ok(nah / lampen.length > 0.75, `nur ${(nah / lampen.length * 100).toFixed(0)} % der Laternen haben einen Bildschirm in der Nähe`);
+  assert.deepEqual(P2.fassade.filter((f) => f.art === 'schirm').slice(0, 20), S.slice(0, 20));
+});
