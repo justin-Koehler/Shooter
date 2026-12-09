@@ -8,6 +8,7 @@ const SVG = (inhalt) => `<svg viewBox="0 0 24 24" aria-hidden="true">${inhalt}</
 const SYMBOL = {
   granate: SVG('<circle cx="11" cy="14.5" r="6.5" fill="currentColor"/><rect x="8.5" y="5" width="5" height="3.5" fill="currentColor"/><path d="M14 6.5l5.5-3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M11 11.5c-2 2-1 4.5 0 5 1-.6 2.2-2.6 0-5z" fill="#10131b"/>'),
   rolle: SVG('<path d="M18.5 9A7.5 7.5 0 1 0 19 15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M21 4.5v6.5h-6.5z" fill="currentColor"/>'),
+  halligan: SVG('<path d="M5 20L17.5 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M13 5.5l3-2.5 5 1.5-2.5 2.5 2 5-3-1z" fill="currentColor"/><path d="M3.5 21.5l3-1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
   druck: SVG('<path d="M2.5 12h5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M10 12l11-7v14z" fill="currentColor"/><path d="M8.5 6.5l2 2M8.5 17.5l2-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
 };
 
@@ -37,7 +38,7 @@ export class Anzeige {
     $('ausdauer').style.display = h.id === 'funke' ? 'none' : '';   // bible v2: Funke has no stamina
     $('waffe-name').textContent = h.waffe;
     // Fähigkeiten-Leiste: ein Feld je Fähigkeit; am Handy tragen die Knöpfe Name und Füllstand
-    const C = $('chips'), KNOPF = { RMB: 't-schild', C: 't-weg', R: 't-laden', E: 't-laden' };
+    const C = $('chips'), KNOPF = { RMB: 't-schild', C: 't-weg', V: 't-weg', R: 't-laden', E: 't-laden' };
     C.textContent = '';
     for (const id of Object.values(KNOPF)) { const k = $(id); k.classList.remove('chipk', 'aktiv', 'da'); k.style.removeProperty('--fuell'); }
     $('t-laden').textContent = 'RELOAD';
@@ -100,13 +101,18 @@ export class Anzeige {
     const au = Math.round(held.ausdauer / held.ausdauerMax * 100);
     if (this.alt.ausdauer !== au) { this.alt.ausdauer = au; this.e['ausdauer-balken'].style.width = au + '%'; }
     if (this.alt.leer !== held.erschoepft) { this.alt.leer = held.erschoepft; this.e.ausdauer.classList.toggle('leer', held.erschoepft); }
-    const a = Math.max(0, held.leben / held.max), z = Math.ceil(held.leben);
-    if (this.alt.leben === z) return;
-    this.alt.leben = z;
-    this.e['leben-balken'].style.width = (a * 100).toFixed(1) + '%';
-    this.e['leben-nach'].style.width = (a * 100).toFixed(1) + '%';
+    // armour (yellow) sits after the green health in the same bar
+    const pm = held.panzerMax || 0, voll = held.max + pm, p = Math.max(0, held.panzer || 0);
+    const a = Math.max(0, held.leben / held.max), z = Math.ceil(held.leben + p), zp = Math.ceil(p);
+    if (this.alt.leben === z && this.alt.panzer === zp) return;
+    this.alt.leben = z; this.alt.panzer = zp;
+    const gl = Math.max(0, held.leben / voll) * 100;
+    this.e['leben-balken'].style.width = gl.toFixed(1) + '%';
+    this.e['leben-nach'].style.width = (gl + p / voll * 100).toFixed(1) + '%';
+    const lp = this._lp || (this._lp = document.getElementById('leben-panzer'));
+    if (lp) { lp.style.left = gl.toFixed(1) + '%'; lp.style.width = (p / voll * 100).toFixed(1) + '%'; }
     this.e['leben-zahl'].textContent = z;
-    if (this.alt.max !== held.max) { this.alt.max = held.max; this.e['leben-zahl'].dataset.max = Math.round(held.max); this.e.leben.style.setProperty('--zellen', Math.max(4, Math.min(30, Math.round(held.max / 10)))); }
+    if (this.alt.max !== voll) { this.alt.max = voll; this.e['leben-zahl'].dataset.max = Math.round(voll); this.e.leben.style.setProperty('--zellen', Math.max(4, Math.min(30, Math.round(voll / 10)))); }
     this.e.leben.classList.toggle('knapp', a < 0.3);
   }
 

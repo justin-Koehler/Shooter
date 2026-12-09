@@ -348,7 +348,7 @@ export function baueKraefte(c) {
 
   // --- Zuschläge für die alten drei Helden (main.js fragt hier nach)
   // Impulsblaster: voller Schaden bis 22 m, dann Abfall bis 55 % bei 50 m
-  const funkeSchaden = () => { const b = c.brenner && c.brenner.glut ? 16 : 14; return (w) => b * (w <= 22 ? 1 : w >= 50 ? 0.55 : 1 - 0.45 * (w - 22) / 28); };
+  const funkeSchaden = () => { const b = FUNKE.gewehr.schaden * (c.brenner ? c.brenner.faktor : 1); return (w) => b * (w <= 22 ? 1 : w >= 50 ? 0.55 : 1 - 0.45 * (w - 22) / 28); };   // overheat: +5 % per hit in a row
   // Granit im Bergzorn: jeder Schlag schickt eine Druckwelle hinterher
   const granitSchlag = (e) => {
     return;   // Bergzorn gibt es nach der Bibel nicht mehr (Überkraft ist jetzt die Kontrollierte Sprengung)
@@ -362,7 +362,7 @@ export function baueKraefte(c) {
   const ab = (uhr, voll) => 1 - Math.min(1, Math.max(0, uhr / voll));
   // je Fähigkeit: { a: 0..1 (1 = bereit), an: läuft gerade, n: Stückzahl }
   const chips = (H) => {
-    if (H === 'funke') { const b = c.brenner; return [{ a: b ? ab(b.granatUhr, FUNKE.granate.abklingen) : 1 }, { a: !b ? 1 : b.ladungen > 0 ? 1 : b.ladeUhr / FUNKE.rolle.laden, n: b ? b.ladungen : 2 }, { a: b ? ab(b.druckUhr, FUNKE.druck.abklingen) : 1 }]; }
+    if (H === 'funke') { const b = c.brenner; return [{ a: b ? ab(b.ablassUhr, FUNKE.ablassen.abklingen) : 1, n: b && b.stufe ? b.stufe : undefined }, { a: b ? ab(b.granatUhr, FUNKE.granate.abklingen) : 1 }, { a: b ? ab(b.halliganUhr, FUNKE.halligan.abklingen) : 1 }]; }
     if (H === 'granit') return [{ a: held.erschoepft ? 0.2 : 1, an: faeuste.block }, { a: ab(faeuste.ansturmUhr, FAUST.ansturm.abklingen), an: faeuste.ansturm > 0 }, { a: ab(faeuste.erdUhr, FAUST.erdstoss.abklingen) }];
     if (H === 'volta') return [{ a: blitzK.energie >= BLITZ.sprung.kosten ? ab(blitzK.sprungUhr, BLITZ.sprung.abklingen) : 0.2 }, { a: 1, an: !!(c.leitung && c.leitung.steht) }, { a: ab(blitzK.donnerUhr, BLITZ.donner.abklingen) }];
     if (H === 'haken') return [{ a: ab(haken.greifUhr, HAKEN.greif.abklingen), an: haken.zieht > 0 }, { a: ab(haken.zugUhr, HAKEN.zug.abklingen) }];

@@ -8,10 +8,10 @@ function halte(b, sek, abzug, dt = 1 / 60) {
   return n;
 }
 
-test('Dauerfeuer: rund neun Schuss pro Sekunde', () => {
+test('Dauerfeuer: acht Schuss pro Sekunde (Tabelle des Nutzers)', () => {
   const b = new Blaster();
-  const n = halte(b, 1.1, true);
-  assert.ok(n >= 10 && n <= 11, 'Schüsse: ' + n);
+  const n = halte(b, 1.0, true);
+  assert.ok(n >= 8 && n <= 9, 'Schüsse: ' + n);
 });
 
 test('nach langer Pause fällt genau ein Schuss, kein Feuerstoß', () => {

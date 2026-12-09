@@ -1,3 +1,4 @@
+import { kanteFinden } from './kante.js';
 // Der Spieler: Laufen, Rennen, Springen, Kamera. Freiflug zum Umsehen.
 import * as THREE from 'three';
 import { GRENZE } from './plan.js';
@@ -65,6 +66,13 @@ export class Spieler {
       this.kante = k.boden ? 0.12 : Math.max(0, (this.kante || 0) - dt);
       this.merkSprung = e.war('sprung') ? 0.15 : Math.max(0, (this.merkSprung || 0) - dt);
       if (!this.gesperrt && this.merkSprung > 0 && this.kante > 0 && k.vy <= 0.5) { k.vy = this.sprungKraft; k.boden = false; this.gesprungen = true; this.kante = 0; this.merkSprung = 0; }
+      // pull up on a ledge: in the air, pushing forward against a wall whose top the hands can reach
+      this.hochzieh = Math.max(0, (this.hochzieh || 0) - dt);
+      if (!k.boden && !this.gesperrt && vor > 0.3 && k.vy < 4 && this.dash <= 0 && !this.zug && this.hochzieh <= 0) {
+        const y = kanteFinden(this.raum, k, -sg, -cg);
+        if (y !== null) { k.vy = Math.sqrt(2 * 20 * (y - k.y + 0.25)); this.hochzieh = 0.45; this.zogHoch = true; }
+      }
+      if (this.hochzieh > 0) { this.vx = -sg * 2.6; this.vz = -cg * 2.6; }
       // Schweben (Volta): Auftrieb gegen die Schwerkraft; Gleiten: langsam fallen
       if (this.schwebt) k.vy = Math.min(5.5, k.vy + 34 * dt);
       else if (this.gleitet && k.vy < -2.4) k.vy += (-2.4 - k.vy) * Math.min(1, 8 * dt);

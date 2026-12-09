@@ -3,7 +3,7 @@ export class Blaster {
   constructor() {
     this.groesse = 24;      // Schuss im Magazin
     this.magazin = 24;
-    this.takt = 0.105;      // Sekunden zwischen zwei Schüssen
+    this.takt = 0.125;      // seconds between two shots (Funke: 8 a second)
     this.ladezeit = 1.35;
     this.warte = 0;         // Zeit bis zum nächsten Schuss
     this.rest = 0;          // verbleibende Ladezeit

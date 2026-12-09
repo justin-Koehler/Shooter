@@ -298,13 +298,15 @@ export class Schuss {
     this.renn = (this.renn || 0) + (rennt - (this.renn || 0)) * Math.min(1, 7 * dt);
     this.tritt = Math.max(0, this.tritt - dt * 9);
     const kick = this.tritt * this.tritt;
+    this.schlag = Math.max(0, (this.schlag || 0) - dt * 3.6);
+    const hb = this.schlag > 0 ? Math.sin((1 - this.schlag) * Math.PI) : 0;   // Halligan blow: the rifle swings across
     const lp = laedt > 0 ? Math.sin(Math.min(1, laedt) * Math.PI) : 0;
     const G = this.gelenk, R = this.RUHE;
     G.position.set(
-      R.x + s.x + Math.sin(ph) * 0.012 * gang - this.renn * 0.05,
+      R.x + s.x + Math.sin(ph) * 0.012 * gang - this.renn * 0.05 - hb * 0.16,
       R.y + s.y + Math.abs(Math.cos(ph)) * 0.012 * gang - 0.008 * gang - lp * 0.2 - this.renn * 0.07 + (spieler.k.boden ? 0 : 0.012),
-      R.z + kick * 0.055 + lp * 0.05);
-    G.rotation.set(kick * 0.09 - lp * 0.75 + s.y * 0.6 - this.renn * 0.25, s.x * 0.8 + this.renn * 0.5, lp * 0.5 + Math.sin(ph) * 0.02 * gang);
+      R.z + kick * 0.055 + lp * 0.05 - hb * 0.12);
+    G.rotation.set(kick * 0.09 - lp * 0.75 + s.y * 0.6 - this.renn * 0.25 - hb * 0.3, s.x * 0.8 + this.renn * 0.5 + hb * 0.6, lp * 0.5 + Math.sin(ph) * 0.02 * gang + hb * 0.9);
     if (this.schlitten) this.schlitten.position.x = this.schlittenX - kick * 0.032;
 
     // Mündungsblitz

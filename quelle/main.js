@@ -526,19 +526,33 @@ async function start() {
   // Hauptschleife
   let zuletzt = performance.now(), fpsZeit = 0, fpsBilder = 0, langsam = 0, zeitlupe = 0;
   const LICHT = { tag: 1, abend: 0.62, nacht: 0.34 };
-  // --- Funke (bible v2 + player's ruling): heat and white heat, fire grenade (RMB), pressure blast (E), flamethrower ultimate
+  // --- Funke (player's table, 9 December): overheat, vent pressure (RMB), fire grenade (E), Halligan (V), flamethrower ultimate
   const FEUER = [1.0, 0.5, 0.12];
   const W_ = FUNKE.werfer;
   const funkeKraefte = (dt, darf) => {
     const k = spieler.k, S = gefecht.schlacht;
-    for (const e of brenner.schritt(dt, S.imFeuer(k.x, k.z))) {
-      if (e.typ === 'weiss') { anzeige.hinweis('WHITE HEAT – your shots pierce everything', 2.4); klang.superBereit(); }
-      else if (e.typ === 'weissEnde') anzeige.hinweis('White heat over', 1.2);
-    }
+    brenner.schritt(dt, S.imFeuer(k.x, k.z));
     const zweit = eingabe.war('rechts'), kraft = eingabe.war('kraft') || (eingabe.touch && eingabe.war('nachladen'));
-    if (!darf) { if (zweit) eingabe.halte('rechts'); if (kraft) eingabe.halte('kraft'); }   // vorgemerkte Eingabe
-    // RMB: fire grenade, lobbed in a short arc
+    const hieb = eingabe.war('halligan') || (eingabe.touch && eingabe.war('ausweichen'));
+    if (!darf) { if (zweit) eingabe.halte('rechts'); if (kraft) eingabe.halte('kraft'); if (hieb) eingabe.halte('halligan'); }   // vorgemerkte Eingabe
+    // RMB: vent pressure – the whole ember in one burst of fire, then the rifle is cold
     if (darf && zweit && !brenner.flammenwerfer) {
+      const p = brenner.ablassen();
+      if (!p) klang.leer();
+      else {
+        kamera.getWorldDirection(_d);
+        const t = gefecht.kegelTreffer(kamera.position, _d, p.reichweite, p.kegel, p.schaden, p.stoss, false);
+        for (const g of t) S.zuende(g, 2 + p.stufe * 0.3);
+        schuss.muendungsOrt(kamera, _m);
+        for (let i = 0; i < 26 + p.stufe * 4; i++) feuerbild.flamme(_m, _d, 1 / 60, p.reichweite);
+        for (let i = 1; i <= 5; i++) schuss.funkenWurf(_o.copy(kamera.position).addScaledVector(_d, i * 1.5), _d, 6 + p.stufe, FEUER, 12);
+        schuss.blitzAn = 1; schuss.tritt = 1.3;
+        klang.ansturm(); spieler.beben = Math.min(1.6, spieler.beben + 0.3 + p.stufe * 0.04);
+        if (t.length) { anzeige.treffer(false, t.some((g) => g.leben <= 0)); haltBild = 0.04 + p.stufe * 0.004; }
+      }
+    }
+    // E: fire grenade, lobbed in a short arc
+    if (darf && kraft && !brenner.flammenwerfer) {
       const g = brenner.granate();
       if (!g) klang.leer();
       else {
@@ -555,66 +569,61 @@ async function start() {
       q.p.x += q.v.x * dt * s; q.p.y += q.v.y * dt * s; q.p.z += q.v.z * dt * s;
       const robot = S.gegner.some((g) => g.leben > 0 && Math.hypot(g.k.x - q.p.x, g.k.z - q.p.z) < g.a.r + 0.35 && q.p.y > g.k.y - 0.2 && q.p.y < g.k.y + g.a.h);
       if (!wand && !robot && q.p.y > 0.12 && q.t < 3) { if (Math.random() < 0.6) schuss.funkenWurf(_o.set(q.p.x, q.p.y, q.p.z), { x: 0, y: 0.3, z: 0 }, 1, FEUER, 2); continue; }
-      // burst: the ground below burns for 5 s
+      // burst: 4 m of ground burns for 6 s, 25 damage a second inside
       granaten.splice(i, 1);
       const x = q.p.x, z = q.p.z;
-      S.feuerfeld(x, z, q.g.radius, q.g.dauer);
-      for (const g of gefecht.wucht(x, Math.max(0.4, q.p.y), z, q.g.radius, q.g.schaden, 3, 1)) S.zuende(g, 3);
+      S.feuerfeld(x, z, q.g.radius, q.g.dauer, q.g.schaden);
       schuss.funkenWurf(_o.set(x, Math.max(0.3, q.p.y), z), { x: 0, y: 1, z: 0 }, 34, FEUER, 9);
       klang.explosion(Math.hypot(x - k.x, z - k.z) / 30, 0.6); spieler.beben = Math.min(1.2, spieler.beben + 0.3);
     }
-    // E: pressure blast – pushes robots back, carries Funke, drives burning ground forward as a wave
-    if (darf && kraft) {
-      const p = brenner.druckstoss();
-      if (!p) klang.leer();
-      else {
+    // V: Halligan tool – a blow that rips off armour
+    if (darf && hieb && !brenner.flammenwerfer) {
+      const h = brenner.halligan();
+      if (h) {
         kamera.getWorldDirection(_d);
-        const t = gefecht.kegelTreffer(kamera.position, _d, p.reichweite, p.kegel, p.schaden, p.stoss);
-        for (const g of t) S.betaeube(g, p.betaeube);
-        const lh = Math.hypot(_d.x, _d.z) || 1, fx = _d.x / lh, fz = _d.z / lh;
-        let welle = false;
-        for (const f of S.felder || []) {
-          const dx = f.x - k.x, dz = f.z - k.z, d = Math.hypot(dx, dz);
-          if (d < p.reichweite + f.r && (d < f.r + 1 || (dx * fx + dz * fz) / (d || 1) > 0.5)) {
-            S.schiebeFeuer(f, fx, fz, p.welle); welle = true;
-            for (const g of S.gegner) if (Math.hypot(g.k.x - f.x, g.k.z - f.z) < f.r + 1) S.zuende(g, 4);
-            for (let j = 0; j < 6; j++) schuss.funkenWurf(_o.set(f.x - fx * j * p.welle / 6, 0.4, f.z - fz * j * p.welle / 6), { x: fx, y: 0.4, z: fz }, 4, FEUER, 10);
-          }
+        let g = null, best = Infinity;
+        for (const r of S.gegner) {
+          if (r.leben <= 0) continue;
+          const dx = r.k.x - k.x, dz = r.k.z - k.z, l = Math.hypot(dx, dz) - r.a.r;
+          if (l > h.reichweite || l >= best) continue;
+          if (l > 0.3 && (dx * _d.x + dz * _d.z) / (Math.hypot(dx, dz) * (Math.hypot(_d.x, _d.z) || 1)) < Math.cos(h.kegel)) continue;
+          g = r; best = l;
         }
-        if (welle) anzeige.hinweis('Fire wave!', 0.8);
-        // the blast carries Funke too: aimed down onto a roof, aimed back forwards
-        k.vy = Math.max(k.vy, -_d.y * p.selbst + (k.boden ? 2.5 : 0)); k.boden = false;
-        spieler.vx -= _d.x * p.selbst * 0.8; spieler.vz -= _d.z * p.selbst * 0.8;
-        for (let i = 1; i <= 5; i++) schuss.funkenWurf(_o.copy(kamera.position).addScaledVector(_d, i * 1.4), _d, 8, FEUER, 12);
-        klang.ansturm(); spieler.beben = Math.min(1.6, spieler.beben + 0.6); if (t.length) haltBild = 0.05;
+        schuss.schlag = 1; klang.ausweichen();
+        if (g) {
+          const weg = g.ruestung || 0; g.ruestung = 0;   // rips the armour off, then the blow lands in full
+          const lh = Math.hypot(_d.x, _d.z) || 1;
+          S.treffe(g, h.schaden, false, false, 2, { x: _d.x / lh * 4, z: _d.z / lh * 4, y: 2 });
+          _o.set(g.k.x, g.k.y + g.a.h * 0.6, g.k.z);
+          schuss.funkenWurf(_o, { x: -_d.x, y: 0.4, z: -_d.z }, weg > 0 ? 34 : 16, [1.0, 0.8, 0.45], 9);
+          schuss.knall(_o, _d, weg > 0 ? 1.0 : 0.6);
+          klang.blech(1, g.leben <= 0); anzeige.treffer(false, g.leben <= 0);
+          if (weg > 0) anzeige.hinweis('Armour off!', 0.7);
+          haltBild = 0.06; spieler.beben = Math.min(1.4, spieler.beben + 0.35);
+        }
       }
     }
-    // Ultimate: flamethrower – a wide cone of fire while LMB is held (it fires by itself if nothing is held)
+    // Ultimate: flamethrower – flames out of the rifle's openings while LMB is held, no burning ring on the ground
     const werfer = brenner.flammenwerfer && darf && eingabe.feuer;
     klang.flammen(werfer);
     if (werfer) {
       kamera.getWorldDirection(_d);
       const t = gefecht.kegelTreffer(kamera.position, _d, W_.reichweite, W_.kegel, W_.dps * dt, 0.6);
       for (const g of t) S.zuende(g, W_.brand);
-      // the flame comes out of the rifle's nozzle
       schuss.muendungsOrt(kamera, _m);
       feuerbild.flamme(_m, _d, dt, W_.reichweite);
-      if (Math.random() < 0.5) schuss.funkenWurf(_m, _d, 2, FEUER, 18);
-      // the ground where the flame lands burns on
-      werferUhr -= dt;
-      if (werferUhr <= 0) {
-        werferUhr = 0.3;
-        const z = raum.strahl(kamera.position.x, kamera.position.y, kamera.position.z, _d.x, _d.y, _d.z, W_.reichweite);
-        let w = z ? z.t : W_.reichweite;
-        if (_d.y < -0.05) w = Math.min(w, kamera.position.y / -_d.y);
-        const fx = kamera.position.x + _d.x * w, fz = kamera.position.z + _d.z * w;
-        if (!(S.felder || []).some((f) => Math.hypot(f.x - fx, f.z - fz) < f.r * 0.6)) S.feuerfeld(fx, fz, W_.feld, 4);
+      // the heat window and the vents along the barrel spit flame too
+      for (const [ox, oy, oz] of SCHLITZE) {
+        _o.set(ox, oy, oz).applyQuaternion(kamera.quaternion).add(kamera.position);
+        _u.set(0, 1, 0).applyQuaternion(kamera.quaternion).multiplyScalar(0.8).add(_d).normalize();
+        if (Math.random() < 0.7) schuss.funkenWurf(_o, _u, 2, FEUER, 3);
       }
+      if (Math.random() < 0.5) schuss.funkenWurf(_m, _d, 2, FEUER, 18);
       spieler.beben = Math.max(spieler.beben, 0.18);
     }
     feuerbild.schritt(dt, S.felder || [], granaten);
   };
-  let werferUhr = 0;
+  const SCHLITZE = [[0.15, -0.13, -0.5], [0.12, -0.115, -0.62]];   // openings on the rifle (camera space)
   spiel.brenner = brenner; kraefteC.brenner = brenner; kraefteC.leitung = leitung;
 
   let haltBild = 0, roboTon = 0, roboSchlag = 0;
@@ -661,19 +670,6 @@ async function start() {
       spieler.ort.copy(kamera.position); spieler.tempo = 0;
     } else {
       // Ausweichen und Ausdauer (im freien Erkunden ohne Grenze)
-      if (spiel.heldId === 'funke') {
-        const rolle = eingabe.war('ausweichen');
-        if (rolle && !(!spieler.flug && !spieler.gesperrt && spieler.k.boden && spieler.dash <= 0)) eingabe.halte('ausweichen');   // zu früh gedrückt: kurz merken
-        if (rolle && !spieler.flug && !spieler.gesperrt && spieler.k.boden && spieler.dash <= 0) {
-          if (spieler.tempo > 7.5 && spieler.e.vor > 0.3) {
-            // bible: from a sprint he slides under the shots and can keep firing
-            spieler.ausweichen(FUNKE.rutschen.tempo, FUNKE.rutschen.dauer, true, true); spieler.rutschen = true; spieler.dashSeit = 0;
-            klang.ausweichen(); held.schutz = Math.max(held.schutz, 0.35);
-          } else if (lauf.art === 'frei' || brenner.rolle()) {
-            spieler.ausweichen(); spieler.rutschen = false; klang.ausweichen(); held.schutz = Math.max(held.schutz, 0.25);   // bible: invulnerable during the roll
-          } else klang.leer();
-        }
-      }
       spieler.darfRennen = lauf.art === 'frei' || spiel.heldId === 'funke' || !held.erschoepft;   // bible v2: Funke has no stamina
       spieler.schritt(dt, gefecht.extraSpieler);
       if (lauf.art !== 'frei' && spiel.heldId !== 'funke' && spieler.tempo > 6.5 && spieler.k.boden && spieler.dash <= 0) held.rennt(dt);
@@ -697,20 +693,8 @@ async function start() {
       if (z.robot) {
         const voll = z.robot.kopf || z.robot.kern;
         anzeige.treffer(voll, z.tot); klang.marker(z.tot, voll);
-        brenner.treffer(voll);
-        if (voll) kraefte.superK.ladung = Math.min(100, kraefte.superK.ladung + FUNKE.superJeVolltreffer);   // Bibel: Gegenfeuer lädt durch Volltreffer
-        if (brenner.glut && !z.tot) gefecht.schlacht.zuende(z.robot.g, 2);                                       // Glutbolzen
-        // white heat: the shot pierces – it goes on through up to two more robots
-        if (brenner.durchschlag) {
-          _o.copy(z.punkt).addScaledVector(_d, z.robot.g.a.r * 2 + 0.3);
-          for (let j = 0; j < 2; j++) {
-            const z2 = gefecht.feuer(_o, _d, (w, t) => fall(w, t) * sf, { ohneHilfe: true });
-            if (!z2.robot) break;
-            anzeige.treffer(z2.robot.kopf || z2.robot.kern, z2.tot);
-            gefecht.schlacht.zuende(z2.robot.g, 2);
-            _o.copy(z2.punkt).addScaledVector(_d, z2.robot.g.a.r * 2 + 0.3);
-          }
-        }
+        brenner.treffer();   // overheat: every hit in a row glows hotter
+        if (voll) kraefte.superK.ladung = Math.min(100, kraefte.superK.ladung + FUNKE.superJeVolltreffer);
       }
       else if (z.schiff) { anzeige.treffer(false, z.tot); klang.marker(z.tot); }
       else if (z.ding) { anzeige.treffer(false, false); klang.marker(false); }
@@ -820,8 +804,8 @@ async function start() {
       anzeige.gegnerBalken(schlacht.gegner, kamera, _bv);
       if (istFunke && bildNr % 4 === 0) {
         let n = 0; for (const g of schlacht.gegner) if (g.leben > 0 && Math.hypot(g.k.x - k.x, g.k.z - k.z) < 45) n++;
-        anzeige.funke(true, brenner.hitze / FUNKE.voll, brenner.weiss ? 'weiss' : brenner.glut ? 'glut' : '', n, 0);
-        schuss.hitze(brenner.flammenwerfer ? 1 : brenner.hitze / FUNKE.voll, brenner.weiss);
+        anzeige.funke(true, brenner.hitze / 100, brenner.stufe >= 10 ? 'weiss' : brenner.stufe >= 5 ? 'glut' : '', n, 0);
+        schuss.hitze(brenner.flammenwerfer ? 1 : brenner.hitze / 100, brenner.stufe >= 10);
       } else if (H === 'granit' && bildNr % 4 === 0) anzeige.funke(true, glut.wert / 100, glut.weiss ? 'weiss' : 'granit', null, null);
       else if (H !== 'funke' && H !== 'granit') anzeige.funke(false);
       // Geräusch je Robotertyp: der nächste jeder Art meldet sich im Takt (Läufer im Gleichschritt alle 0,5 s)

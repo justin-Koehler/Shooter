@@ -120,6 +120,7 @@
   #leben-balken, #leben-nach { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; }
   #leben-nach { background: #fff2b0; transition: width 0.5s ease 0.35s; }
   #leben-balken { background: linear-gradient(180deg, #5ef09a, #1fb35c); }
+  #leben-panzer { position: absolute; top: 0; bottom: 0; width: 0; background: linear-gradient(180deg, #ffe066, #e0a800); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.25); }
   #leben .balken.duenn { height: 5px; margin-top: 4px; width: 78%; }
   #ausdauer-balken { height: 100%; width: 100%; background: linear-gradient(180deg, #f6e27a, #c9a525); }
   #ausdauer.leer #ausdauer-balken { background: #8a7a50; }
@@ -578,7 +579,7 @@
     <div class="reihe"><label>Screen shake &amp; flashes</label><div class="wahl" id="e-wackeln"><button data-a="wackeln" data-w="an">On</button><button data-a="wackeln" data-w="aus">Off</button></div></div>
     <div class="reihe"><label for="e-empf">Look speed</label><input type="range" id="e-empf" min="0.4" max="2.5" step="0.1"></div>
     <div class="reihe"><label for="e-laut">Volume</label><input type="range" id="e-laut" min="0" max="1" step="0.05"></div>
-    <p>Computer: WASD move · mouse look · Shift sprint · Space jump · Enter next radio line · P pause. Funke: left click rifle, right click fire grenade, E pressure blast, C roll (slide while sprinting), Q flamethrower, R reload. Granit: left click fists, hold right click shield, C charge, R ground slam. Volta: hold left click chain lightning, hold Space hover, C/right click blink, R thunderclap.</p>
+    <p>Computer: WASD move · mouse look · Shift sprint · Space jump · Enter next radio line · P pause. Funke: left click fire rounds (hits in a row glow hotter), right click vent pressure, E fire grenade, V Halligan tool, Space jump (pulls up on ledges), Q flamethrower, R reload. O quality. Granit: left click fists, hold right click shield, C charge, R ground slam. Volta: hold left click chain lightning, hold Space hover, C/right click blink, R thunderclap.</p>
     <p>Phone: left thumb move · right thumb look · buttons on the right (ROLL to dodge) · aim assist helps when shooting</p>
     <button class="klein" data-a="zurueck"><b>Back</b></button>
   </nav>
@@ -618,11 +619,11 @@
   <div id="sieg"><div><b id="sieg-gross">DEFEATED</b><span id="sieg-klein"></span></div></div>
   <div id="banner"><span id="banner-gross"></span><span id="banner-klein"></span></div>
   <div id="hinweis"></div>
-  <div id="leben"><div id="leben-bild"></div><small id="leben-name">FUNKE</small><span id="leben-zahl">100</span><div class="balken"><div id="leben-nach"></div><div id="leben-balken"></div></div><div class="balken duenn" id="ausdauer"><div id="ausdauer-balken"></div></div></div>
+  <div id="leben"><div id="leben-bild"></div><small id="leben-name">FUNKE</small><span id="leben-zahl">100</span><div class="balken"><div id="leben-nach"></div><div id="leben-balken"></div><div id="leben-panzer"></div></div><div class="balken duenn" id="ausdauer"><div id="ausdauer-balken"></div></div></div>
   <div id="punkte"></div>
   <div id="funk" data-knopf="weiter"><span id="funk-wer"></span><span id="funk-text"></span></div>
   <div id="super"><div id="super-ring"><b id="super-zahl">0</b></div><small id="super-name"></small></div>
-  <div id="waffe"><div id="chips"></div><small id="waffe-name">PULSE RIFLE</small><div id="munition">24</div><div id="ladeleiste"><div id="ladebalken"></div></div></div>
+  <div id="waffe"><div id="chips"></div><small id="waffe-name">FIRE ROUNDS</small><div id="munition">24</div><div id="ladeleiste"><div id="ladebalken"></div></div></div>
   <div class="daumen"><div id="stick"><div id="knauf"></div></div>
   <div class="knopf" id="t-feuer" data-knopf="feuer">FIRE</div><div class="knopf" id="t-sprung" data-knopf="sprung">JUMP</div><div class="knopf" id="t-laden" data-knopf="nachladen">RELOAD</div><div class="knopf" id="t-rennen" data-knopf="rennen">RUN</div><div class="knopf" id="t-weg" data-knopf="ausweichen">ROLL</div><div class="knopf" id="t-schild" data-knopf="schild">SHIELD</div><div class="knopf" id="t-super" data-knopf="super">SUPER</div></div>
   <div id="leiste"><span id="k-fps"></span><button id="k-zeit" data-knopf="zeit"></button><button id="k-stufe" data-knopf="qualitaet"></button><button id="k-pause" data-knopf="pause">II</button></div>

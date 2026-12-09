@@ -8,12 +8,16 @@ Erst ein Held und ein Kapitel ganz fertig: Funke und Kapitel 1 „Blech am Himme
 Granit, Volta, Wellenmodus, Freies Erkunden und die alte Stadt sind ausgeblendet (quelle/fokus.js), der Code bleibt; ?fokus=aus zeigt alles.
 Kapitel 1 speichert unter eigenem Schlüssel (kampagne-k1), alte Spielstände bleiben unberührt.
 
-## Funke neu (Bibel Fassung 2 + Entscheidung Nutzer, 9. Dezember)
-- Hauptwaffe: normales Impulsgewehr (Nutzer). Modell: rotes Gehäuse, Magazin, Handschutz, Messing-Strahlrohr vorn, Schlauch zum Brenner (Bibel). Glut-Teile leuchten mit der Hitze.
-- RMB: Brandgranate statt Flammenstrahl (Nutzer) – Boden brennt 5 s. E: Druckstoß treibt brennenden Boden als Welle (Bibel).
-- Q: Flammenwerfer 8 s statt Feuerwand (Nutzer). Weißglut bei voller Hitze, Volltreffer doppelt Hitze, Feuerfest, Rolle mit 2 Ladungen, Rutschen aus dem Sprint, keine Ausdauer (Bibel).
+## Funke neu (Tabelle des Nutzers, 9. Dezember) – gilt vor der Bibel
+- LMB Feuergeschosse: 14 Schaden, 8 Schuss/s, Magazin 24. Passiv Überhitzen: +5 % je Treffer in Folge, max. +50 %, kühlt nach 1 s ohne Treffer.
+- RMB Druck ablassen: 20 + 8 je Glutstufe (max. 100), danach kalt, alle 6 s. E Brandgranate: 4 m, 6 s, 25/s, alle 10 s.
+- V Halligan-Tool: 40 Schaden, reißt Panzerung ab. Leertaste: Springen, zieht sich an Kanten hoch (kante.js). Qualität jetzt auf O.
+- Passiv Hitzefest: eigenes Feuer schadet nicht; in den Flammen der Granate kühlt die Waffe nicht ab.
+- Q Flammenwerfer: 8 s, 12 m, 90/s, Flammen aus der Waffe, kein Feuerkreis am Boden.
+- 25 Rüstung, gelb im Lebensbalken, halbiert den Schaden, füllt sich mit dem Leben auf (Nutzer).
+- Weg (Nutzer): Rolle/Rutschen auf C, Druckstoß, Weißglut.
 - HUD: kein Heldenwappen unten links, keine Minikarte, kleine Symbole an den Fähigkeiten (Nutzer).
-- Fehler behoben: Gewehr machte keinen Schaden (Schadensfunktion × Zahl = NaN); doppelte Methode kegel() in gefecht.js.
+- Leerer Platz: Deckung, Hochpunkt mit Stufen, jede dritte Runde zwei Läufer (platzaufbau.js).
 
 ## Bauplan der Bibel (Stand 9. Dezember, Tab „Start hier“) – gilt ab jetzt
 Sicherungspunkt vor Stufe 1: Commit cfaeee1. Eine Stufe ist fertig, wenn sie gespielt und geprüft ist.
@@ -22,12 +26,12 @@ Sicherungspunkt vor Stufe 1: Commit cfaeee1. Eine Stufe ist fertig, wenn sie ges
       versteckte Kniffe (letzter Schuss ×2, Warnschuss, max. 3 Schützen, Nahabschuss heilt, Gnade nach 3 Toden, Druck bei sauberer Welle),
       Wucht (Treffer stößt zurück, Bass im Schuss, Zeitlupe am Wellenende, Wackeln/Blitze abschaltbar).
       Später: Bürger retten lädt Überkraft (keine Bürger bisher), Roboter kippen über Geländer (Physik). Offen: Urteil des Nutzers.
-- [x] 2 Funkes Feuer: Hitze, Flammenstoß, Druckstoß mit Rückstoß (in Stufe C gebaut; am 9. Dezember auf Fassung 2 umgebaut, siehe oben)
+- [x] 2 Funkes Feuer: am 9. Dezember nach der Tabelle des Nutzers neu gebaut (siehe oben)
 - [ ] 3 Drei Probestücke für Kniffe, je 2 Minuten, graue Klötze – mindestens zwei machen Spaß
 - [ ] 4 Auftrag 1 ganz: Bauform, Führung, Funksprüche, Musikstufen – ein Tester erzählt ihn richtig nach
 - [~] 5 Granit und Volta mit Kernmechanik (gebaut, Glut/Freileitung); Heldenakten gestrichen (Nutzer: Geschichte nur über die Kampagne)
 - [ ] 6 Partnerheld – steht nie im Weg, fällt nie außerhalb des Bildes
-- [x] 7 Überkräfte für Funke, Granit, Volta (Gegenfeuer, Kontrollierte Sprengung, Dunkle Minute)
+- [x] 7 Überkräfte für Funke, Granit, Volta (Flammenwerfer statt Gegenfeuer – Nutzer, Kontrollierte Sprengung, Dunkle Minute)
 - [ ] 8 Kapitel 1 und 2 mit Cutscene „Feierabend“ und Boss Grundstein – sechs Aufträge, sechs Kniffe
 - [ ] 9 Werkbank mit dem ersten Umbau je Held
 - [ ] 10 Zirkel und Lot, dazu Kapitel 3

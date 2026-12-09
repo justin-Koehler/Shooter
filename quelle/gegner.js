@@ -120,7 +120,7 @@ export class Schlacht {
   zuende(g, t) { if (g.leben > 0) g.brand = Math.max(g.brand || 0, t); }
   // Gegenfeuer: Wand durch (x, z) mit Normale (nx, nz), Breite b, Dauer t
   // burning ground (Funke's grenade, flamethrower): round patches; robots inside catch fire
-  feuerfeld(x, z, r, t) { const f = { x, z, r, t }; (this.felder || (this.felder = [])).push(f); return f; }
+  feuerfeld(x, z, r, t, dps = 0) { const f = { x, z, r, t, dps }; (this.felder || (this.felder = [])).push(f); return f; }
   imFeuer(x, z) { return !!this.felder && this.felder.some((f) => Math.hypot(x - f.x, z - f.z) < f.r); }
   // pressure blast: drive a patch forward along (nx, nz) by 'weit' metres
   schiebeFeuer(f, nx, nz, weit) { f.x += nx * weit; f.z += nz * weit; f.t = Math.max(f.t, 2); }
@@ -128,7 +128,7 @@ export class Schlacht {
   // Schild lädt nach POOL.schildRuhe Sekunden ohne Treffer wieder auf; Brand und offener Kern klingen ab
   erhole(g, dt) {
     if (g.offen > 0) g.offen -= dt;
-    if (g.brand > 0 && g.leben > 0) {
+    if (g.brand > 0 && g.leben > 0 && !g.imFeld) {
       g.brand -= dt;
       const r = Math.min(g.ruestung || 0, FUNKE.brand.ruestung * dt); g.ruestung -= r;
       const w = Math.min(g.leben, FUNKE.brand.dps * dt); g.leben -= w; this.schadenSumme += r + w;
@@ -267,7 +267,18 @@ export class Schlacht {
         if (g.offen > 0) for (const n of this.gegner) if (n !== g && Math.hypot(n.k.x - k.x, n.k.z - k.z) < 5) { this.zuende(n, 3); n.offen = Math.max(n.offen || 0, 2); }   // fällt ein Überhitzter, zündet er die Nachbarn an
         continue;
       }
-      if (this.felder && this.felder.length && this.imFeuer(k.x, k.z)) this.zuende(g, 3);
+      g.imFeld = false;
+      if (this.felder && this.felder.length) for (const f of this.felder) {
+        if (Math.hypot(k.x - f.x, k.z - f.z) >= f.r) continue;
+        this.zuende(g, 3);
+        if (f.dps > 0 && g.leben > 0 && !g.imFeld) {
+          // the grenade's patch burns with its own damage (the 3 s afterburn starts when the robot leaves)
+          g.imFeld = true;
+          let w = f.dps * dt; const r = Math.min(g.ruestung || 0, w * 0.5); g.ruestung -= r; w -= r;
+          w = Math.min(g.leben, w); g.leben -= w; this.schadenSumme += r + w; g.getroffen = Math.max(g.getroffen, 0.05);
+          if (g.leben <= 0) { g.leben = 0; g.zustand = 'tot'; }
+        }
+      }
       g.getroffen = Math.max(0, g.getroffen - dt);
       this.erhole(g, dt);
       if (g.gesteuert) continue;   // ein Regler (z. B. Bosskampf) bewegt ihn gerade selbst

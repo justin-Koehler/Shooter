@@ -7,13 +7,13 @@
 export const HELDEN = {
   funke: {
     id: 'funke', name: 'Funke', titel: 'The Voice of the City', farbe: '#3fd0ff', rolle: 'Ranged',
-    leben: 100, ruestung: 1, lauf: 5.0, renn: 8.6,
-    waffe: 'PULSE RIFLE', kraft: 'PRESSURE BLAST',
-    text: 'Fast, precise, always moving. Every hit heats his burner – past half heat his bolts set robots on fire, at full heat he burns white.',
-    werte: { leben: 2, tempo: 3, reichweite: 5, wucht: 2 },
-    tasten: ['Left click: pulse rifle (ember bolts above half heat, piercing in white heat)', 'Right click: fire grenade (the ground burns 5 s)', 'C: roll (2 charges) – slide while sprinting', 'E: pressure blast (pushes robots, fire and you)', 'R: reload', 'Q: Flamethrower'],
-    chips: [{ taste: 'RMB', name: 'Fire Grenade', touch: 'GRENADE', uhr: 'granate', symbol: 'granate' }, { taste: 'C', name: 'Roll', touch: 'ROLL', uhr: 'rolle', symbol: 'rolle' }, { taste: 'E', name: 'Pressure Blast', touch: 'BLAST', uhr: 'druck', symbol: 'druck' }],
-    super: { name: 'Flamethrower', dauer: 8, ansage: 'Stand back.', text: 'Eight seconds of a huge flamethrower. Everything in front of him burns, and so does the ground.' },
+    leben: 100, panzer: 25, ruestung: 1, lauf: 5.0, renn: 8.6,
+    waffe: 'FIRE ROUNDS', kraft: 'FIRE GRENADE',
+    text: 'A firefighter with a fire rifle. Every hit in a row makes it glow hotter – then he vents the whole ember in one blast.',
+    werte: { leben: 2, tempo: 3, reichweite: 4, wucht: 3 },
+    tasten: ['Left click: fire rounds (each hit in a row +5 % damage, up to +50 %)', 'Right click: vent pressure – all the ember in one burst', 'E: fire grenade (4 m of burning ground, 6 s)', 'V: Halligan tool – rips off armour', 'Space: jump, pulls up on ledges', 'Q: Flamethrower'],
+    chips: [{ taste: 'RMB', name: 'Vent Pressure', touch: 'VENT', uhr: 'ablassen', symbol: 'druck' }, { taste: 'E', name: 'Fire Grenade', touch: 'GRENADE', uhr: 'granate', symbol: 'granate' }, { taste: 'V', name: 'Halligan', touch: 'HALLIGAN', uhr: 'halligan', symbol: 'halligan' }],
+    super: { name: 'Flamethrower', dauer: 8, ansage: 'Stand back.', text: 'Eight seconds of flame from the rifle itself. Everything in front of him burns.' },
   },
   granit: {
     id: 'granit', name: 'Granit', titel: 'The Bulwark', farbe: '#ff8a2a', rolle: 'Brawler',
