@@ -8,6 +8,13 @@ Erst ein Held und ein Kapitel ganz fertig: Funke und Kapitel 1 „Blech am Himme
 Granit, Volta, Wellenmodus, Freies Erkunden und die alte Stadt sind ausgeblendet (quelle/fokus.js), der Code bleibt; ?fokus=aus zeigt alles.
 Kapitel 1 speichert unter eigenem Schlüssel (kampagne-k1), alte Spielstände bleiben unberührt.
 
+## Funke neu (Bibel Fassung 2 + Entscheidung Nutzer, 9. Dezember)
+- Hauptwaffe: normales Impulsgewehr (Nutzer). Modell: rotes Gehäuse, Magazin, Handschutz, Messing-Strahlrohr vorn, Schlauch zum Brenner (Bibel). Glut-Teile leuchten mit der Hitze.
+- RMB: Brandgranate statt Flammenstrahl (Nutzer) – Boden brennt 5 s. E: Druckstoß treibt brennenden Boden als Welle (Bibel).
+- Q: Flammenwerfer 8 s statt Feuerwand (Nutzer). Weißglut bei voller Hitze, Volltreffer doppelt Hitze, Feuerfest, Rolle mit 2 Ladungen, Rutschen aus dem Sprint, keine Ausdauer (Bibel).
+- HUD: kein Heldenwappen unten links, keine Minikarte, kleine Symbole an den Fähigkeiten (Nutzer).
+- Fehler behoben: Gewehr machte keinen Schaden (Schadensfunktion × Zahl = NaN); doppelte Methode kegel() in gefecht.js.
+
 ## Bauplan der Bibel (Stand 9. Dezember, Tab „Start hier“) – gilt ab jetzt
 Sicherungspunkt vor Stufe 1: Commit cfaeee1. Eine Stufe ist fertig, wenn sie gespielt und geprüft ist.
 - [ ] 1 Leerer Platz: Funke mit Wucht und Nachsicht (Tab Spielgefühl) gegen einzelne Läufer – fertig, wenn Laufen, Schießen und ein Gegner Spaß machen (Urteil: Nutzer)
@@ -15,7 +22,7 @@ Sicherungspunkt vor Stufe 1: Commit cfaeee1. Eine Stufe ist fertig, wenn sie ges
       versteckte Kniffe (letzter Schuss ×2, Warnschuss, max. 3 Schützen, Nahabschuss heilt, Gnade nach 3 Toden, Druck bei sauberer Welle),
       Wucht (Treffer stößt zurück, Bass im Schuss, Zeitlupe am Wellenende, Wackeln/Blitze abschaltbar).
       Später: Bürger retten lädt Überkraft (keine Bürger bisher), Roboter kippen über Geländer (Physik). Offen: Urteil des Nutzers.
-- [x] 2 Funkes Feuer: Hitze, Flammenstoß, Druckstoß mit Rückstoß (in Stufe C gebaut)
+- [x] 2 Funkes Feuer: Hitze, Flammenstoß, Druckstoß mit Rückstoß (in Stufe C gebaut; am 9. Dezember auf Fassung 2 umgebaut, siehe oben)
 - [ ] 3 Drei Probestücke für Kniffe, je 2 Minuten, graue Klötze – mindestens zwei machen Spaß
 - [ ] 4 Auftrag 1 ganz: Bauform, Führung, Funksprüche, Musikstufen – ein Tester erzählt ihn richtig nach
 - [~] 5 Granit und Volta mit Kernmechanik (gebaut, Glut/Freileitung); Heldenakten gestrichen (Nutzer: Geschichte nur über die Kampagne)

@@ -106,6 +106,8 @@ void main() {
   gl_FragColor = vec4( c, a );
 }`;
 
+const _glutA = new THREE.Color(0.32, 0.1, 0.02), _glutB = new THREE.Color(2.6, 1.05, 0.25), _glutW = new THREE.Color(2.8, 2.5, 2.0);
+
 export class Schuss {
   // modell: geladene waffe.glb (oder null), M: Materialien, scene: die Welt
   constructor(scene, modell, M) {
@@ -136,7 +138,10 @@ export class Schuss {
     this.schlitten = blaster.teil.schlitten || null;
     this.schlittenX = this.schlitten ? this.schlitten.position.x : 0;
     this.muendung = blaster.teil.muendung || blaster;
-    this.RUHE = V(0.19, -0.225, -0.53);
+    this.RUHE = V(0.175, -0.235, -0.64);   // the rifle is longer than the old blaster: further forward so it doesn't fill the screen
+    // heat (bible: the hotter the burner, the brighter hose, cell and muzzle glow): own material for the 'glut' parts
+    this.glutStoff = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.35, 0.12, 0.03), toneMapped: false });
+    if (blaster.teil.glut) blaster.teil.glut.traverse((o) => { if (o.isMesh) o.material = this.glutStoff; });
     // Mündungsblitz
     const bg = new THREE.PlaneGeometry(0.34, 0.34);
     this.blitz = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ map: sternTextur(), color: 0x9fe8ff, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, opacity: 0 }));
@@ -232,6 +237,14 @@ export class Schuss {
   }
 
   // Ort der Mündung in der Welt (für den Start der Bolzen).
+  // h: heat 0..1, weiss: white heat. Flickers a little when hot.
+  hitze(h, weiss = false) {
+    if (!this.glutStoff) return;
+    const c = this.glutStoff.color;
+    if (weiss) c.copy(_glutW).multiplyScalar(0.9 + Math.random() * 0.2);
+    else c.copy(_glutA).lerp(_glutB, h * h).multiplyScalar(1 + (h > 0.5 ? (Math.random() - 0.5) * 0.15 * h : 0));
+  }
+
   muendungsOrt(kamera, ziel) {
     return ziel.set(0.13, -0.11, -0.75).applyQuaternion(kamera.quaternion).add(kamera.position);
   }

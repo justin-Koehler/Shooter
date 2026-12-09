@@ -1,11 +1,15 @@
-"""Waffenmodell für die Ich-Sicht: Impulsblaster und die beiden Hände des Helden -> modelle/waffe.glb
+"""Waffenmodell für die Ich-Sicht: Funkes Impulsgewehr und die beiden Hände des Helden -> modelle/waffe.glb
+
+Bibel: der Impulsblaster ist aus einem Strahlrohr gebaut, ein Schlauch führt zum Brenner auf dem Rücken. Spielerwunsch:
+ein normales Gewehr, das Sinn ergibt. Also: Gehäuse in Feuerwehrrot, Magazin (24 Schuss), Handschutz, vorn ein Messing-
+Strahlrohr mit Absperrhebel, hinten links der Schlauch zum Brenner. Orange glühende Teile (Kind "glut") zeigen die Hitze.
 
 Aufruf (ohne Argumente):  <python-mit-bpy> werkzeuge/blender/waffe.py
 
 Achsen wie in doku/modelle.md (z oben, Lauf nach +x, links +y). Abweichend von den übrigen Modellen liegt der Ursprung
 aller drei Modelle in der Mitte des Pistolengriffs – das Spiel setzt Blaster und Hände an dieselbe Stelle.
 
-  blaster   Kinder: schlitten (fährt beim Schuss ~3 cm nach −x), kern (alles Leuchtende), muendung (Punkt)
+  blaster   Kinder: schlitten (fährt beim Schuss ~3 cm nach −x), kern (Signalfarbe), glut (Hitze, orange), muendung (Punkt)
   hand_r    rechter Panzerhandschuh am Griff, Unterarm nach hinten-unten-rechts
   hand_l    linker Panzerhandschuh unter dem Vorderschaft, Unterarm nach hinten-unten-links
 
@@ -269,7 +273,7 @@ def masse(o):
 # ------------------------------------------------------------------------------------------------ Farben
 
 def farben():
-    global P1, P2, PR, ME, MD, GU, GH, GF, KERN
+    global P1, P2, PR, ME, MD, GU, GH, GF, KERN, MS, RO, SL, GLUT
     P1 = mat('panzer', '2b2e33')      # dunkles Graphit: Gehäuse, Laufmantel
     P2 = mat('panzer', '454b54')      # etwas hellere Platten: Schlitten, Vorderschaft
     PR = mat('panzer', 'c8102e')      # Heldenrot: Akzente am Blaster, Panzerung der Handschuhe
@@ -279,6 +283,10 @@ def farben():
     GH = mat('gummi', '1c1d20')       # Handschuh
     GF = mat('gummi', '0e0f11')       # Fugen und Gelenke am Handschuh
     KERN = mat('lichtkern', '3fd0ff')
+    MS = mat('chrom', 'c79a3c')       # Messing: Strahlrohr, Kupplung
+    RO = mat('panzer', 'b0141f')      # Feuerwehrrot: Gehäuse des Gewehrs
+    SL = mat('matt', '2a2422')        # Schlauch (gummiert)
+    GLUT = mat('lichtglut', 'ff7a1a') # Hitze: das Spiel macht sie heller, je heißer der Brenner
 
 
 # ------------------------------------------------------------------------------------------------ Maße des Blasters
@@ -303,7 +311,7 @@ SX0, SX1 = -0.170, 0.029      # Schlitten in Ruhe
 NUT0, NUT1, NUTB = -0.118, -0.012, 0.012   # Fenster im Schlitten (x von, bis, halbe Breite)
 HECK = 0.014                  # Länge des verjüngten Schlittenhecks
 HUB = 0.032                   # Rücklauf des Schlittens
-MUENDUNG = (0.45, 0, ZL)
+MUENDUNG = (0.642, 0, ZL)
 
 
 def schlittenkoerper(name, material, fase):
@@ -332,113 +340,109 @@ def schlittenkoerper(name, material, fase):
 # ------------------------------------------------------------------------------------------------ Blaster
 
 def blaster():
-    B, S, K = [], [], []
+    """Impulsgewehr: Griff im Ursprung, Laufachse auf ZL, Strahlrohr vorn, Schlauch links hinten."""
+    B, S, K, G = [], [], [], []
 
-    # --- Griff (um 18° nach hinten geneigt, Ursprung in seiner Mitte)
+    # --- Griff (um 18° nach hinten geneigt, Ursprung in seiner Mitte) – wie bisher, damit die rechte Hand passt
     xz = lambda a, s: (gp(a, s).x, gp(a, s).z)
     B.append(prisma('griff', [xz(-0.023, 0.060), xz(-0.0255, 0.0), xz(-0.022, -0.046), xz(0.021, -0.046), xz(0.023, 0.060)], 0.030, P1, 0.005))
     schale = prisma('schale', [xz(-0.019, 0.044), xz(-0.021, 0.0), xz(-0.018, -0.040), xz(0.017, -0.040), xz(0.019, 0.044)], 0.006, GU, 0.002, ort=(0, 0.016, 0))
     schraube = stab('schraube', gp(0, -0.004, 0.018), gp(0, -0.004, 0.0198), 0.0035, ME, 6)
     B += paar([schale, schraube])
-    for i in range(4):          # Rillen in den Griffschalen
+    for i in range(4):
         B += paar(kasten('rille', (0.030, 0.0012, 0.0022), gp(0, 0.026 - i * 0.008 if i < 1 else -0.014 - (i - 1) * 0.008, 0.0192), MD, dreh=(0, GW, 0)))
     B.append(kasten('boden', (0.054, 0.036, 0.011), gp(0.001, -0.050), P2, 0.003, dreh=(0, GW, 0)))
-    B.append(kasten('bodenmarke', (0.004, 0.022, 0.005), gp(-0.027, -0.050), PR, dreh=(0, GW, 0)))
-
-    # --- Gehäuse
-    B.append(prisma('gehaeuse', [(-0.165, BETT), (-0.165, 0.074), (-0.128, 0.058), (-0.030, 0.052), (0.118, 0.054), (0.118, BETT)], 0.056, P1, 0.005))
-    for x in (-0.075, 0.012):
-        B += paar(stab('stift', (x, 0.0275, 0.069), (x, 0.0292, 0.069), 0.0034, ME, 6))
-    B.append(kasten('hebel', (0.022, 0.003, 0.007), (-0.098, 0.0292, 0.072), PR, 0.001, dreh=(0, RAD(-12), 0)))
-    B.append(stab('hebelachse', (-0.106, 0.0275, 0.0735), (-0.106, 0.0318, 0.0735), 0.0042, ME, 6))
-    B.append(kasten('heckplatte', (0.003, 0.034, 0.007), (-0.1655, 0, 0.0795), MD))
 
     # --- Abzugsbügel und Abzug
-    B.append(prisma('buegel', [(0.030, 0.034), (0.030, 0.028), (0.097, 0.024), (0.106, 0.032), (0.113, 0.056), (0.104, 0.056), (0.098, 0.035), (0.095, 0.031)], 0.014, P1, 0.002))
-    B.append(prisma('abzug', [(0.054, 0.056), (0.062, 0.056), (0.066, 0.041), (0.064, 0.036), (0.0595, 0.041)], 0.007, ME, 0.001))
+    B.append(prisma('buegel', [(0.030, 0.034), (0.030, 0.028), (0.097, 0.024), (0.106, 0.032), (0.113, 0.050), (0.104, 0.050), (0.098, 0.035), (0.095, 0.031)], 0.014, P1, 0.002))
+    B.append(prisma('abzug', [(0.054, 0.050), (0.062, 0.050), (0.066, 0.041), (0.064, 0.036), (0.0595, 0.041)], 0.007, ME, 0.001))
 
-    # --- Vorderschaft unter dem Lauf
-    B.append(prisma('schaft', SCHAFT, 0.177, P2, 0.004, ort=(0.1935, 0, 0), ebene='yz'))
-    B.append(prisma('schaftnase', SCHAFT, 0.026, P2, 0.003, ort=(0.293, 0, 0), ebene='yz', skal=(0.70, 0.60), versatz=(0, 0.011)))
-    B.append(stab('unterlauf', (0.290, 0, 0.068), (0.352, 0, 0.068), 0.0085, MD, 8))
-    B.append(stab('unterlaufkappe', (0.346, 0, 0.068), (0.358, 0, 0.068), 0.0105, ME, 8, fase=0.002))
-    for i in range(3):          # Griffrippen an der Schaftseite (rechts liegen die Finger darauf)
-        B += paar(kasten('schaftrippe', (0.150, 0.0014, 0.0035), (0.19, 0.0292, 0.060 + i * 0.009), MD))
+    # --- Unteres Gehäuse (Graphit) mit Magazinschacht
+    B.append(prisma('unterteil', [(-0.205, BETT), (-0.205, 0.060), (-0.170, 0.047), (0.200, 0.047), (0.200, BETT)], 0.054, P1, 0.004))
+    B.append(prisma('schacht', [(0.118, 0.050), (0.190, 0.050), (0.188, 0.030), (0.120, 0.030)], 0.050, P2, 0.004))
+    B.append(kasten('magknopf', (0.010, 0.004, 0.010), (0.112, 0.0285, 0.066), ME, 0.002))
 
-    # --- Laufmantel mit Schiene, Korn und Kühlschlitzen
-    B.append(prisma('mantel', MANTEL, 0.241, P1, 0.003, ort=(0.1515, 0, 0), ebene='yz'))
-    B.append(prisma('kragen', [(y * 1.05, ZL + (z - ZL) * 1.05) for y, z in MANTEL], 0.010, PR, 0.002, ort=(0.270, 0, 0), ebene='yz'))
-    B.append(prisma('nase', MANTEL, 0.030, P1, 0.003, ort=(0.290, 0, 0), ebene='yz', skal=0.72))
-    for i in range(5):
-        B += paar(kasten('schlitz', (0.020, 0.0016, 0.008), (0.062 + i * 0.030, HB + 0.0002, 0.106), MD, dreh=(0, RAD(-25), 0)))
-    B.append(kasten('schiene', (0.226, 0.018, 0.005), (0.157, 0, OBEN + 0.002), MD, 0.0015))
-    for i in range(10):
-        B.append(kasten('zahn', (0.012, 0.024, 0.0045), (0.052 + i * 0.0225, 0, OBEN + 0.0052), P2))
-    for x in (0.040, 0.262):
-        B += paar(stab('mantelschraube', (x, 0.0155, OBEN - 0.0005), (x, 0.0155, OBEN + 0.0014), 0.0028, ME, 6))
-    B.append(prisma('korn', [(0.262, OBEN + 0.004), (0.290, OBEN + 0.004), (0.285, 0.1475), (0.274, 0.1475)], 0.005, ME, 0.001))
-    B.append(kasten('kornfuss', (0.034, 0.014, 0.004), (0.276, 0, OBEN + 0.002), P2, 0.001))
-
-    # --- Lauf mit Kühlrippen und Mündungsring
-    B.append(stab('lauf', (0.285, 0, ZL), (0.420, 0, ZL), 0.0135, MD, 12))
-    for i in range(6):
-        B.append(stab('kuehlrippe', (0.315 + i * 0.012, 0, ZL), (0.3205 + i * 0.012, 0, ZL), 0.0215, ME, 12))
-    B.append(rohr('muendungsring', (0.402, 0, ZL), (0.450, 0, ZL), 0.0235, 0.0120, P1, 12, fase=0.004))
-    B.append(rohr('ringband', (0.412, 0, ZL), (0.420, 0, ZL), 0.0250, 0.0200, ME, 12))
-
-    # --- Energiezelle links am Gehäuse
-    zy, zz = 0.034, 0.070
-    B.append(kasten('zellenhalter', (0.050, 0.014, 0.022), (0.092, 0.027, zz), P1, 0.003))
-    B.append(stab('zelle', (0.058, zy, zz), (0.128, zy, zz), 0.0122, MD, 10, fase=0.002))
-    for x in (0.066, 0.113):
-        B.append(stab('zellenband', (x, zy, zz), (x + 0.007, zy, zz), 0.0138, ME, 10))
-    B.append(stab('zellenkappe', (0.050, zy, zz), (0.059, zy, zz), 0.0100, PR, 10, fase=0.002))
-    K.append(stab('zellenfenster', (0.078, zy, zz), (0.108, zy, zz), 0.0131, KERN, 10))
-
-    # --- Schlitten (Kind): oberes hinteres Gehäuseteil mit Fenster, Kimme, Griffrillen
-    S.append(schlittenkoerper('schlitten', P2, 0.003))
-    xk = SX0 + HECK + 0.011
-    S.append(kasten('kimmenfuss', (0.020, 0.036, 0.004), (xk, 0, OBEN + 0.0015), MD, 0.001))
-    S += paar(kasten('kimme', (0.012, 0.011, 0.011), (xk, 0.0105, OBEN + 0.0075), MD, 0.0015))
-    S += paar(kasten('kimmenpunkt', (0.0012, 0.0038, 0.0038), (xk - 0.006, 0.0105, OBEN + 0.0088), KERN))
-    for i in range(6):
-        S += paar(kasten('griffrille', (0.004, 0.0018, 0.020), (-0.150 + i * 0.0085, HB + 0.0002, 0.1015), MD, dreh=(0, RAD(18), 0)))
-    S += paar(kasten('zierleiste', (0.172, 0.0016, 0.0028), (-0.066, HB + 0.0002, 0.1158), ME))
-    S.append(kasten('heck', (0.003, 0.036, 0.021), (SX0 - 0.0008, 0, 0.1045), MD, 0.002))
-    S.append(stab('heckknopf', (SX0 - 0.0045, 0, 0.1045), (SX0, 0, 0.1045), 0.0072, ME, 8, fase=0.0015))
-    S += paar(kasten('heckmarke', (0.002, 0.004, 0.013), (SX0 - 0.0024, 0.0125, 0.1045), PR))
-    S.append(kasten('ladeanzeige', (0.002, 0.026, 0.0032), (SX0 - 0.0006, 0, 0.1215), KERN))
-    for x in (SX0 + HECK + 0.030, NUT1 + 0.006):
-        S += paar(stab('deckschraube', (x, 0.0165, OBEN - 0.0005), (x, 0.0165, OBEN + 0.0014), 0.0028, ME, 6))
-    S += paar(kasten('seitenplatte', (0.050, 0.0022, 0.013), (-0.040, HB + 0.0002, 0.1010), P1, 0.001))
-    S.append(kasten('brueckenplatte', (0.030, 0.030, 0.003), (0.009, 0, OBEN + 0.0008), PR, 0.0012))
-
-    # --- Energiekammer im Fenster (steht fest auf dem Gehäuse; das Fenster des Schlittens fährt darüber weg)
-    k0, k1 = NUT0 + 0.003, NUT1 - HUB - 0.003
-    zk = 0.1245
-    K.append(stab('kammer', (k0 + 0.006, 0, zk), (k1 - 0.006, 0, zk), 0.0100, KERN, 10))
-    for x in (k0, k1 - 0.007):
-        B.append(kasten('kammerbock', (0.007, 0.022, 0.050), (x + 0.0035, 0, 0.112), ME, 0.002))
-    B.append(kasten('kammerband', (0.005, 0.0215, 0.047), ((k0 + k1) / 2, 0, 0.1125), ME, 0.0015))
-    B.append(kasten('kammersockel', (k1 - k0 - 0.004, 0.016, 0.03), ((k0 + k1) / 2, 0, 0.100), MD))
-    B.append(stab('kolben', (k1 - 0.003, 0, ZL), (0.034, 0, ZL), 0.0065, ME, 8))
-
-    # --- Leuchtstreifen: auf den Schrägen des Laufmantels, am Korn, um den Lauf, in der Mündung, am Heck
-    w = math.atan2(OBEN - 0.118, 0.021 - HB)       # Neigung der linken Schräge
+    # --- Magazin, leicht nach vorn gebogen, mit Sichtfenster (die Patronen glühen)
+    B.append(prisma('magazin', [(0.124, 0.032), (0.186, 0.032), (0.200, -0.040), (0.214, -0.098), (0.156, -0.106), (0.146, -0.044)], 0.036, MD, 0.004))
+    B.append(prisma('magboden', [(0.152, -0.100), (0.220, -0.092), (0.218, -0.112), (0.150, -0.120)], 0.042, RO, 0.003))
     for i in range(4):
-        K += paar(kasten('streifen', (0.046, 0.0075, 0.003), (0.071 + i * 0.054, (HB + 0.021) / 2 + 0.0006, (OBEN + 0.118) / 2 + 0.0004), KERN, dreh=(w + math.pi, 0, 0)))
-    K.append(kasten('kornpunkt', (0.002, 0.0034, 0.0034), (0.2665, 0, OBEN + 0.0085), KERN, dreh=(0, RAD(-20), 0)))
-    K.append(stab('laufglimmen', (0.388, 0, ZL), (0.396, 0, ZL), 0.0178, KERN, 12))
-    K.append(stab('muendungsglimmen', (0.418, 0, ZL), (0.428, 0, ZL), 0.0126, KERN, 12))
-    for i in range(3):          # Ladeanzeige links über der Energiezelle
-        K.append(kasten('ladepunkt', (0.006, 0.0016, 0.0045), (0.046 + i * 0.010, HB + 0.0002, 0.0965), KERN))
-    K.append(kasten('heckleuchte', (0.002, 0.018, 0.0036), (-0.1668, 0, 0.0795), KERN))
+        B += paar(kasten('magrippe', (0.050, 0.0014, 0.003), (0.168 + i * 0.006, 0.0182, 0.010 - i * 0.022), P2, dreh=(0, RAD(-14), 0)))
+    G.append(kasten('magfenster', (0.006, 0.0016, 0.050), (0.178, 0.0185, -0.012), GLUT, dreh=(0, RAD(-12), 0)))
+
+    # --- Oberes Gehäuse in Feuerwehrrot, darauf die Schiene
+    B.append(prisma('oberteil', MANTEL, 0.405, RO, 0.004, ort=(-0.0025, 0, 0), ebene='yz'))
+    B.append(prisma('auswurf', [(-0.030, 0.094), (0.040, 0.094), (0.040, 0.114), (-0.030, 0.114)], 0.004, MD, ort=(0, -HB, 0)))
+    B.append(kasten('schiene', (0.560, 0.018, 0.005), (0.110, 0, OBEN + 0.002), MD, 0.0015))
+    for i in range(22):
+        B.append(kasten('zahn', (0.012, 0.024, 0.0045), (-0.160 + i * 0.0255, 0, OBEN + 0.0052), P2))
+    for x in (-0.150, 0.150):
+        B += paar(stab('gehaeuseschraube', (x, HB - 0.001, 0.104), (x, HB + 0.0012, 0.104), 0.0035, ME, 6))
+    B.append(kasten('wappen9', (0.020, 0.0016, 0.020), (-0.090, HB + 0.0004, 0.103), ME, 0.002))   # Plakette der Wache 9 (ohne Schrift)
+
+    # --- Hinterschaft: Pufferrohr und kurze Schulterstütze (bleibt unten aus dem Bild)
+    B.append(stab('puffer', (-0.205, 0, 0.098), (-0.300, 0, 0.098), 0.0165, MD, 10))
+    B.append(prisma('schaftkolben', [(-0.270, 0.118), (-0.345, 0.118), (-0.352, 0.000), (-0.318, 0.000), (-0.292, 0.070), (-0.270, 0.080)], 0.042, P1, 0.006))
+    B.append(prisma('kolbenkappe', [(-0.345, 0.118), (-0.358, 0.118), (-0.365, 0.000), (-0.352, 0.000)], 0.046, GU, 0.003))
+
+    # --- Handschutz (Graphit) mit Kühlschlitzen; die linke Hand liegt darauf
+    HG = [(-0.033, 0.122), (-0.036, 0.096), (-0.031, 0.044), (0.031, 0.044), (0.036, 0.096), (0.033, 0.122)]
+    B.append(prisma('handschutz', HG, 0.250, P2, 0.004, ort=(0.325, 0, 0), ebene='yz'))
+    B.append(prisma('kragen', [(y * 1.06, ZL + (z - ZL) * 1.06) for y, z in HG], 0.010, RO, 0.002, ort=(0.205, 0, 0), ebene='yz'))
+    B.append(prisma('kragen2', [(y * 1.06, ZL + (z - ZL) * 1.06) for y, z in HG], 0.010, RO, 0.002, ort=(0.445, 0, 0), ebene='yz'))
+    for i in range(6):
+        B += paar(kasten('schlitz', (0.024, 0.0016, 0.007), (0.240 + i * 0.033, 0.0352, 0.106), MD, dreh=(0, RAD(-25), 0)))
+    # Hitzefenster links (zum Auge hin): ein langes Glühen unter den Schlitzen
+    G.append(kasten('hitzefenster', (0.170, 0.0016, 0.006), (0.325, 0.0362, 0.084), GLUT))
+
+    # --- Kimme und Korn mit Leuchtpunkten in Heldenfarbe
+    B.append(kasten('kimmenfuss', (0.022, 0.030, 0.006), (-0.150, 0, OBEN + 0.008), MD, 0.0015))
+    B += paar(kasten('kimme', (0.012, 0.009, 0.014), (-0.150, 0.0095, OBEN + 0.017), MD, 0.0015))
+    K += paar(kasten('kimmenpunkt', (0.0012, 0.0036, 0.0036), (-0.157, 0.0095, OBEN + 0.019), KERN))
+    B.append(prisma('korn', [(0.418, OBEN + 0.007), (0.444, OBEN + 0.007), (0.438, 0.158), (0.428, 0.158)], 0.005, ME, 0.001))
+    B.append(kasten('kornfuss', (0.032, 0.016, 0.006), (0.431, 0, OBEN + 0.006), MD, 0.001))
+    K.append(kasten('kornpunkt', (0.002, 0.0034, 0.0034), (0.4235, 0, 0.1545), KERN, dreh=(0, RAD(-20), 0)))
+    K.append(kasten('ladeanzeige', (0.002, 0.026, 0.0032), (-0.2058, 0, 0.0795), KERN))
+
+    # --- Lauf und Strahlrohr (Messing) mit Kupplung, Gummigriff und Absperrhebel
+    B.append(stab('lauf', (0.450, 0, ZL), (0.482, 0, ZL), 0.0140, MD, 12))
+    B.append(rohr('kupplung', (0.478, 0, ZL), (0.502, 0, ZL), 0.0300, 0.0130, MS, 14, fase=0.003))
+    for w in (0, math.pi):
+        B.append(kasten('klaue', (0.016, 0.010, 0.010), (0.490, 0.031 * math.cos(w), ZL + 0.031 * math.sin(w) * 0 + (0.0 if w == 0 else 0.0)), MS, 0.002))
+    B.append(stab('rohrgriff', (0.502, 0, ZL), (0.540, 0, ZL), 0.0255, GU, 14))
+    for i in range(4):
+        B.append(stab('griffring', (0.506 + i * 0.009, 0, ZL), (0.5095 + i * 0.009, 0, ZL), 0.0272, GH, 14))
+    B.append(stab('ventil', (0.540, 0, ZL), (0.556, 0, ZL), 0.0255, MS, 14, fase=0.002))
+    B.append(stab('kegel', (0.556, 0, ZL), (0.628, 0, ZL), 0.0225, MS, 16, r2=0.0125))
+    B.append(rohr('spitze', (0.626, 0, ZL), (0.640, 0, ZL), 0.0140, 0.0085, ME, 14, fase=0.0015))
+    B.append(kasten('hebelbock', (0.016, 0.020, 0.012), (0.548, 0, ZL + 0.029), MS, 0.003))
+    B.append(stab('hebelachse', (0.548, -0.013, ZL + 0.031), (0.548, 0.013, ZL + 0.031), 0.0045, ME, 8))
+    B.append(stab('hebel', (0.548, 0, ZL + 0.033), (0.505, 0, ZL + 0.066), 0.0055, RO, 8))
+    B.append(ball('hebelknauf', 0.0095, (0.502, 0, ZL + 0.068), RO))
+    G.append(rohr('kupplungsglut', (0.4995, 0, ZL), (0.5025, 0, ZL), 0.0305, 0.020, GLUT, 14))
+    G.append(stab('muendungsglut', (0.636, 0, ZL), (0.641, 0, ZL), 0.0088, GLUT, 12))
+
+    # --- Schlauch zum Brenner: vom Gehäuse links hinten nach hinten-unten-links aus dem Bild
+    zug = [V(-0.120, 0.030, 0.072), V(-0.165, 0.070, 0.060), V(-0.225, 0.105, 0.025), V(-0.300, 0.128, -0.040), V(-0.390, 0.140, -0.120), V(-0.500, 0.146, -0.220)]
+    B.append(rohr('schlauchanschluss', (-0.112, 0.026, 0.072), (-0.135, 0.046, 0.068), 0.0175, 0.008, MS, 12, fase=0.002))
+    for a, b in zip(zug[:-1], zug[1:]):
+        B.append(stab('schlauch', a, b, 0.0145, SL, 12))
+        B.append(ball('schlauchknie', 0.0145, b, SL))
+    for t in (0.35, 0.7):
+        for a, b in zip(zug[1:-1], zug[2:]):
+            m = a.lerp(b, t)
+            G.append(stab('schlauchglut', m - (b - a).normalized() * 0.003, m + (b - a).normalized() * 0.003, 0.0152, GLUT, 12))
+
+    # --- Schlitten (Kind): Verschlussdeckel links über dem Auswurf mit Ladegriff
+    S.append(kasten('verschluss', (0.090, 0.004, 0.018), (-0.025, HB + 0.002, 0.104), P2, 0.0015))
+    S.append(kasten('ladegriff', (0.014, 0.020, 0.012), (-0.060, HB + 0.012, 0.104), ME, 0.003))
+    S.append(kasten('ladegriffmarke', (0.004, 0.0016, 0.008), (-0.060, HB + 0.0225, 0.104), RO))
 
     wurzel = verbinde('blaster', B, (0, 0, 0))
-    schlitten = verbinde('schlitten', S, ((SX0 + SX1) / 2, 0, 0.11))
+    schlitten = verbinde('schlitten', S, (-0.025, 0, 0.104))
     kern = verbinde('kern', K, (0, 0, 0))
+    glut = verbinde('glut', G, (0, 0, 0))
     bpy.context.view_layer.update()
-    eltern(schlitten, wurzel); eltern(kern, wurzel)
+    eltern(schlitten, wurzel); eltern(kern, wurzel); eltern(glut, wurzel)
     e = leer('muendung', MUENDUNG)
     bpy.context.view_layer.update()
     eltern(e, wurzel)
@@ -579,8 +583,12 @@ def hand_r():
     return hand('hand_r', F, D, innen, n, GA_, W, d, teller, wurzel)
 
 
+LX = 0.150   # die linke Hand liegt beim Gewehr weiter vorn auf dem Handschutz
+
+
 def hand_l():
-    """Linke Hand unter dem Vorderschaft: Finger rechts am Schaft nach oben, Daumen links."""
+    """Linke Hand unter dem Handschutz: Finger rechts am Schaft nach oben, Daumen links."""
+    V = lambda x, y, z: Vector((x + LX, y, z))
     kette = [(-0.004, 0.020), (-0.040, 0.043), (-0.0395, 0.069), (-0.0395, 0.092)]
     X = {'zeige': 0.2015, 'mittel': 0.181, 'ring': 0.1605, 'klein': 0.1405}
     F = {f: [V(X[f], y, z) for y, z in kette] for f in X}
@@ -588,11 +596,11 @@ def hand_l():
     D = [V(0.188, 0.058, 0.004), V(0.203, 0.0385, 0.042), V(0.222, 0.0398, 0.068), V(0.236, 0.0402, 0.094)]
 
     def innen(p):
-        return V(p.x, 0, 0.066)
+        return Vector((p.x, 0, 0.066))
     W = V(0.150, 0.080, -0.006)
-    d = V(-0.6, 0.55, -0.55)
-    n = V(0, -0.36, -0.93)
-    vor = V(0, -0.82, 0.57)
+    d = Vector((-0.6, 0.55, -0.55))
+    n = Vector((0, -0.36, -0.93))
+    vor = Vector((0, -0.82, 0.57))
     teller = [V(x, 0.030, z) for x in (0.130, 0.211) for z in (0.020, -0.004)]
     wurzel = [V(x, 0.028, z) for x in (0.131, 0.210) for z in (0.019, -0.004)]
     wurzel += [V(0.206, 0.047, 0.040), V(0.196, 0.052, 0.040), V(0.180, 0.056, 0.030), V(0.150, 0.050, 0.022), V(0.212, 0.044, 0.020)]
@@ -687,7 +695,7 @@ def bericht(o):
                                                    '' if k.type == 'EMPTY' else '  %d Dreiecke' % dreiecke_netz(k)))
 
 
-GRENZEN = {'blaster': 4000, 'hand_r': 2200, 'hand_l': 2200}
+GRENZEN = {'blaster': 7000, 'hand_r': 2200, 'hand_l': 2200}
 
 
 def main():

@@ -68,9 +68,10 @@ test('Blaster und beide Hände sind als Modelle auf oberster Ebene vorhanden', (
   }
 });
 
-test('Blaster hat die Kinder schlitten, kern und muendung', () => {
+test('Rifle (node blaster) has the children schlitten, kern, glut and muendung', () => {
   const b = knoten('blaster');
-  assert.deepEqual(kinder(b).map((k) => k.name).sort(), ['kern', 'muendung', 'schlitten']);
+  assert.deepEqual(kinder(b).map((k) => k.name).sort(), ['glut', 'kern', 'muendung', 'schlitten']);
+  assert.ok(kind(b, 'glut').mesh !== undefined, 'heat parts');
   assert.ok(kind(b, 'schlitten').mesh !== undefined);
   assert.ok(kind(b, 'kern').mesh !== undefined);
 });
@@ -80,7 +81,7 @@ test('muendung ist ein leerer Punkt vorn auf der Laufachse', () => {
   assert.equal(m.mesh, undefined, 'kein Netz');
   assert.equal((m.children || []).length, 0);
   const [x, y, z] = ort(m);
-  assert.ok(x > 0.35 && x < 0.5, 'glTF-x der Mündung: ' + x);
+  assert.ok(x > 0.6 && x < 0.7, 'glTF-x der Mündung (Spitze des Strahlrohrs): ' + x);
   assert.ok(Math.abs(z) < 1e-6, 'Mündung liegt in der Mittelebene, glTF-z: ' + z);
   assert.ok(y > 0.05 && y < 0.16, 'Mündung liegt über dem Griff, glTF-y: ' + y);
   // Die Mündung sitzt am vorderen Ende des Blasters (höchstens 1 cm dahinter oder davor).
@@ -105,26 +106,26 @@ test('alle Materialnamen haben die Form <art>_<rrggbb>', () => {
 test('Dreiecksgrenzen', () => {
   const zahl = { blaster: dreiecke(knoten('blaster')), hand_r: dreiecke(knoten('hand_r')), hand_l: dreiecke(knoten('hand_l')) };
   for (const v of Object.values(zahl)) assert.ok(Number.isInteger(v) && v > 300, 'Dreieckszahl ' + v);
-  assert.ok(zahl.blaster <= 4000, 'blaster samt Kindern: ' + zahl.blaster);
+  assert.ok(zahl.blaster <= 7000, 'Gewehr samt Kindern: ' + zahl.blaster);
   assert.ok(zahl.hand_r <= 2200, 'hand_r: ' + zahl.hand_r);
   assert.ok(zahl.hand_l <= 2200, 'hand_l: ' + zahl.hand_l);
 });
 
-test('Maße des Blasters: Lauf nach +x, Ursprung im Griff', () => {
+test('Rifle size: barrel to +x, origin in the grip, stock and hose behind', () => {
   const b = grenzen(knoten('blaster'));
-  assert.ok(b.min[0] >= -0.25 && b.min[0] < -0.1, 'hinten: ' + b.min[0]);
-  assert.ok(b.max[0] <= 0.5 && b.max[0] > 0.35, 'vorn: ' + b.max[0]);
-  assert.ok(b.max[0] - b.min[0] > 0.55 && b.max[0] - b.min[0] < 0.7, 'Länge');
-  assert.ok(b.min[1] < -0.04 && b.max[1] > 0.1 && b.max[1] - b.min[1] < 0.3, 'Höhe: Griff unter, Lauf über dem Ursprung');
-  assert.ok(b.min[2] > -0.06 && b.max[2] < 0.06, 'Breite');
+  assert.ok(b.min[0] >= -0.55 && b.min[0] < -0.3, 'hinten (Schlauch): ' + b.min[0]);
+  assert.ok(b.max[0] <= 0.7 && b.max[0] > 0.6, 'vorn: ' + b.max[0]);
+  assert.ok(b.max[0] - b.min[0] > 1.0 && b.max[0] - b.min[0] < 1.25, 'Länge');
+  assert.ok(b.min[1] < -0.04 && b.max[1] > 0.1 && b.max[1] - b.min[1] < 0.45, 'Höhe: Griff und Schlauch unter, Lauf über dem Ursprung');
+  assert.ok(b.min[2] > -0.2 && b.max[2] < 0.06, 'Breite: nur der Schlauch geht nach links');
 });
 
-test('Schlitten ist das obere hintere Teil, etwa 0,2 m lang, mit Ursprung in seiner Mitte', () => {
+test('Schlitten is the bolt cover over the ejection port, about 9 cm, origin in its middle', () => {
   const s = kind(knoten('blaster'), 'schlitten');
   const o = ort(s);
   const a = grenzen(s);
   const laenge = a.max[0] - a.min[0];
-  assert.ok(laenge > 0.17 && laenge < 0.23, 'Länge ' + laenge);
+  assert.ok(laenge > 0.07 && laenge < 0.12, 'Länge ' + laenge);
   assert.ok(Math.abs((a.max[0] + a.min[0]) / 2 - o[0]) < 0.01, 'Ursprung in der Mitte (x)');
   assert.ok(o[1] > a.min[1] && o[1] < a.max[1], 'Ursprung in der Höhe des Schlittens');
   assert.ok(o[0] < 0 && o[1] > 0.08, 'oben hinten');
@@ -138,5 +139,5 @@ test('Hände: rechter Unterarm nach hinten-unten-rechts, linker nach hinten-unte
   assert.ok(l.min[1] < -0.2 && l.min[2] < -0.25 && l.min[0] < 0, 'links: ' + JSON.stringify(l));
   // rechte Hand am Griff (um den Ursprung), linke am Vorderschaft (um x = 0,17)
   assert.ok(r.max[0] > 0.03 && r.max[0] < 0.12);
-  assert.ok(l.max[0] > 0.2 && l.max[0] < 0.27);
+  assert.ok(l.max[0] > 0.35 && l.max[0] < 0.42, 'linke Hand vorn am Handschutz');
 });

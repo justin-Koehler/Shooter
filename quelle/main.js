@@ -805,6 +805,7 @@ async function start() {
       if (istFunke && bildNr % 4 === 0) {
         let n = 0; for (const g of schlacht.gegner) if (g.leben > 0 && Math.hypot(g.k.x - k.x, g.k.z - k.z) < 45) n++;
         anzeige.funke(true, brenner.hitze / FUNKE.voll, brenner.weiss ? 'weiss' : brenner.glut ? 'glut' : '', n, 0);
+        schuss.hitze(brenner.flammenwerfer ? 1 : brenner.hitze / FUNKE.voll, brenner.weiss);
       } else if (H === 'granit' && bildNr % 4 === 0) anzeige.funke(true, glut.wert / 100, glut.weiss ? 'weiss' : 'granit', null, null);
       else if (H !== 'funke' && H !== 'granit') anzeige.funke(false);
       // Geräusch je Robotertyp: der nächste jeder Art meldet sich im Takt (Läufer im Gleichschritt alle 0,5 s)
