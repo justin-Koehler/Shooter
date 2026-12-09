@@ -45,6 +45,7 @@ export class Klang {
 
   schuss() {
     if (!this.ctx) return;
+    this.letzterSchuss = this.ctx.currentTime;   // the music hears the fight
     const v = 0.94 + Math.random() * 0.12;
     this._ton('sawtooth', 1150 * v, 170, 0.14, 0.2);
     this._ton('square', 420 * v, 70, 0.11, 0.16);
@@ -76,6 +77,7 @@ export class Klang {
   }
   roboSchuss(weit) {
     if (!this.ctx) return;
+    if (weit < 80) this.letzterSchuss = this.ctx.currentTime;
     const l = Math.max(0, 1 - weit / 85);
     if (l < 0.03) return;
     this._ton('square', 640, 150, 0.12, 0.085 * l);

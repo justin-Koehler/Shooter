@@ -31,6 +31,8 @@ import { Luft } from './luft.js';
 import { Blaster } from './blaster.js';
 import { Schuss } from './schuss.js';
 import { Klang } from './klang.js';
+import { Musik } from './musik.js';
+import { Stimme } from './stimme.js';
 import { Gefecht } from './gefecht.js';
 import { kernHalo } from './kampfbild.js';
 import { Anzeige, winkelZu } from './anzeige.js';
@@ -148,6 +150,10 @@ async function start() {
   if (!ZEITEN[zeit]) zeit = 'abend';
   himmel.setze(zeit);
   const blaster = new Blaster(), klang = new Klang();
+  // adaptive music (musik.js) and recorded voices (stimme.js, stimmen.bin): the music ducks under every voice
+  const musik = new Musik(klang), stimme = new Stimme(klang);
+  klang.duck = (t, d) => musik.duck(t, d);
+  stimme.lade();   // fetch the voices right away, so the first line of a mission already has one
   const schuss = new Schuss(scene, mWaffe, M);
   bild.vorn = { scene: schuss.szene, kamera: schuss.kamera, groesse: (w, h) => schuss.groesse(w, h) };
   bild.setze(stufe, scene, kamera);
@@ -201,7 +207,7 @@ async function start() {
     anzeige.hinweis(st && !text.startsWith('*') ? `${st}: “${text}”` : text.replace(/\*/g, ''), 2.8);
   };
   const ereignisse = new Ereignisse({ scene, raum, setze: (art, x, z, opt) => gefecht.setze(art, x, z, opt), sag,
-    drohne: () => gefecht.lbild._baue(), gegner: () => gefecht.schlacht.gegner, treffe: (g, s) => { if (!gefecht.fern) gefecht.schlacht.treffe(g, s, false, false); }, schuss, klang, spieler, teile: (W.graubox && W.graubox.teile) || [], innen: W.innen || [] });
+    musik, drohne: () => gefecht.lbild._baue(), gegner: () => gefecht.schlacht.gegner, treffe: (g, s) => { if (!gefecht.fern) gefecht.schlacht.treffe(g, s, false, false); }, schuss, klang, spieler, teile: (W.graubox && W.graubox.teile) || [], innen: W.innen || [] });
   const leitung = new Freileitung((W.lichter || []).filter((p) => p.y < 9).map((p) => ({ x: p.x, z: p.z })));
   Object.assign(spiel, { heldenbild, faeuste, blitzK, bild2, kraefte, volta });
   kraefteC.volta = volta;
@@ -293,7 +299,8 @@ async function start() {
     ereignis: (e) => ereignisse.starte(e),
     invasionNah: () => ereignisse.invasionNah,
     gesammelt: (id) => gefecht.dinge.gesammelt(id),
-    funk: (wer, text) => { anzeige.funk(SPRECHER[wer] || { name: wer }, text); klang.funk(); },
+    funk: (wer, text) => { anzeige.funk(SPRECHER[wer] || { name: wer }, text); klang.funk(); stimme.sag(wer, text); },
+    sprechzeit: (wer, text) => stimme.dauer(wer, text),
     ziel: (text) => anzeige.ziel(text),
     marke: (o) => { lauf.marke = o; leit.setze(o, spieler.k); const L = gefecht.bild.marken; L.length = 0; if (o) L.push({ x: o[0], z: o[1] }); },
     zeit: (n) => { const aus = n === 'dunkel' || n === 'stromlos'; setzeZeit(n); kernHalo(aus); if (W.schirme) W.schirme(aus ? 'aus' : spiel.schirme || 'an'); },
@@ -415,9 +422,9 @@ async function start() {
   const einstellInfo = () => menue.einstellungen({ wackeln: spieler.wackeln, stufe: spiel.stufe, schwer: spiel.schwer, empf: eingabe.empf, laut: klang.pegel });
 
   const beginne = (art, opt = {}) => {
-    klang.start();
+    klang.start(); stimme.lade(); stimme.still();
     if (gefecht.fern && art !== 'mit') gefecht.gastEnde();
-    gefecht.raeume(); ereignisse.leeren(); held.neu(); brenner.neu(); flaschen.leeren(); gefecht.schlacht.felder = []; klang.flammen(false); glut.neu(); leitung.neu(); vollesMagazin(); klang.musik(0); gefecht.bossPlan = null; stelleDinge(); zahlen.leeren(); schlacht.zahlen.length = 0;
+    gefecht.raeume(); ereignisse.leeren(); held.neu(); brenner.neu(); flaschen.leeren(); gefecht.schlacht.felder = []; klang.flammen(false); glut.neu(); leitung.neu(); vollesMagazin(); klang.musik(0); musik.beginne(); gefecht.bossPlan = null; stelleDinge(); zahlen.leeren(); schlacht.zahlen.length = 0;
     faeuste.neu(); blitzK.neu(); volta.neu(); heldenbild.stab(null); heldenbild.wolke(null); heldenbild.kettenblitz(null); kraefte.neu();
     spiel.schirme = 'an'; if (W.schirme) W.schirme('an');
     Object.assign(lauf, { art, pause: false, tot: 0, marke: null, siegUhr: 0, kampagne: null, wellen: null, platz: null, punkte: 0, roboter: 0 });
@@ -473,7 +480,7 @@ async function start() {
 
   const leiseKraefte = () => { klang.blitzSummen(false); klang.schweben(false); heldenbild.kettenblitz(null); kraefte.leise(); };
   const zumMenue = () => {
-    klang.musik(0); leiseKraefte();
+    klang.musik(0); musik.schnitt(); stimme.still(); leiseKraefte();
     if (gefecht.fern) gefecht.gastEnde();
     Object.assign(lauf, { art: 'menue', pause: false, tot: 0, kampagne: null, wellen: null, marke: null });
     kraefte.neu(); gefecht.raeume(); ereignisse.leeren(); gefecht.bild.marken.length = 0; leit.aus(); leit.schritt(0, spieler.k, false); platzAn(false);
@@ -502,7 +509,7 @@ async function start() {
 
   let neuSicher = 0;
   const menue = new Menue((a, w) => {
-    klang.start();
+    klang.start(); stimme.lade();
     // the campaign plays in Lighthaven: from the old city, switch over first
     if (a === 'kampagne' && !lichthafen) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('seite', 'kampagne'); location.href = u.href; return; }
     if (a === 'kampagne') { menue.kampagne(MISSIONEN, KAPITEL, kampagneStand()); if (lauf.art !== 'menue') zumMenue(); menue.zeige('kampagne'); }
@@ -549,7 +556,7 @@ async function start() {
       haltMit('ende');
       return;
     }
-    held.neu(); vollesMagazin(); klang.musik(0); faeuste.neu(); blitzK.neu(); kraefte.neu(false);
+    held.neu(); vollesMagazin(); klang.musik(0); musik.beginne(); faeuste.neu(); blitzK.neu(); kraefte.neu(false);
     lauf.tot = 0; spieler.gesperrt = false; spieler.auge = 1.66; anzeige.gefallen(false);
     if (lauf.art === 'mit') {   // co-op guest: back on your feet next to Funke
       const q = partnerSpur.proben[partnerSpur.proben.length - 1];
@@ -574,6 +581,7 @@ async function start() {
   const kreuz = $('kreuz'), munition = $('munition'), ladeAnzeige = $('ladebalken');
   const _o = new THREE.Vector3(), _d = new THREE.Vector3(), _m = new THREE.Vector3(), _r = new THREE.Vector3(), _u = new THREE.Vector3();
   let munAlt = -1, bildNr = 0;
+  spiel.musik = musik; spiel.stimme = stimme;
   spiel.beginne = beginne; spiel.waehleHeld = waehleHeld; spiel.ereignisse = ereignisse; spiel.zumMenue = zumMenue; spiel.pause = pause; spiel.menue = menue;
   if (url.get('auto')) {
     beginne(url.get('modus') || 'frei', { mission: parseInt(url.get('mission') || '0', 10) || 0, welle: parseInt(url.get('welle') || '0', 10) || 0 });
@@ -903,7 +911,7 @@ async function start() {
   const NAH = { schaden: 35, reichweite: 2.4, stoss: 4, abklingen: 0.8 };
   let nahUhr = 0; let warHeiss = false;
   // the work crews talk (player's table): a short subtitle, and the browser's own voice if it has one
-  let sprachUhr = 0;
+  let sprachUhr = 0, musikUhr = 0, warUlti = false;
   const STIMME = { laeufer: { wer: 'Clearance crew', hoehe: 0.8, tempo: 0.9 }, spaeher: { wer: 'Survey drone', hoehe: 1.5, tempo: 1.15 } };
   const sprich = (art, text) => {
     const jetzt = performance.now() / 1000;
@@ -911,6 +919,7 @@ async function start() {
     sprachUhr = jetzt + 6;
     const st = STIMME[art];
     anzeige.hinweis(`${st.wer}: “${text}”`, 1.8);
+    if (stimme.sag(art, text, 'ruf')) return;
     try {
       if (window.speechSynthesis && klang.pegel > 0) {
         const u = new SpeechSynthesisUtterance(text);
@@ -1014,11 +1023,11 @@ async function start() {
       gefecht.licht = LICHT[spiel.zeit] || 1;
       for (const e of gefecht.schritt(dt)) {
         if (e.typ === 'gesammelt' && koop.wirt()) netz.sende('sw', { x: e.ding.x, z: e.ding.z });   // co-op: the guest's copy goes too
-        if (e.typ === 'bossErwacht') { klang.musik(1); anzeige.hinweis(e.boss.name.toUpperCase() + ' AWAKENS', 2.4); }
-        else if (e.typ === 'bossPhase') { klang.musik(2); anzeige.hinweis(e.boss.name + ' unleashes its full power', 2.8); }
+        if (e.typ === 'bossErwacht') { anzeige.hinweis(e.boss.name.toUpperCase() + ' AWAKENS', 2.4); }
+        else if (e.typ === 'bossPhase') { anzeige.hinweis(e.boss.name + ' unleashes its full power', 2.8); }
         else if (e.typ === 'bossTaumelt') anzeige.hinweis('Stance broken – aim for the core!', 2.6);
         else if (e.typ === 'bossTot') {
-          if (!gefecht.bosse.length) { klang.musik(0); klang.sieg(); anzeige.sieg(e.boss.name + (e.boss.titel ? ' · ' + e.boss.titel : '')); zeitlupe = 1.8; }
+          if (!gefecht.bosse.length) { musik.schnitt(2); klang.sieg(); anzeige.sieg(e.boss.name + (e.boss.titel ? ' · ' + e.boss.titel : '')); zeitlupe = 1.8; }
           if (lauf.wellen) lauf.punkte += 2000;
         }
         else if (e.typ === 'spricht') sprich('laeufer', 'Please step back.');
@@ -1055,7 +1064,7 @@ async function start() {
         }
         else kraefte.ereignis(e);
       }
-      if (held.tot && !lauf.tot) { gnade.tod(spieler.k.x, spieler.k.z); kraefte.neu(false); lauf.tot = 0.0001; spieler.gesperrt = true; eingabe.feuer = false; anzeige.gefallen(true, lauf.art === 'kampagne' ? 'Back to the last safe point' : ''); klang.gefallen(); klang.musik(0); }
+      if (held.tot && !lauf.tot) { gnade.tod(spieler.k.x, spieler.k.z); kraefte.neu(false); lauf.tot = 0.0001; spieler.gesperrt = true; eingabe.feuer = false; anzeige.gefallen(true, lauf.art === 'kampagne' ? 'Back to the last safe point' : ''); klang.gefallen(); musik.schnitt(); stimme.still(); }
       if (lauf.tot) { lauf.tot += dt; spieler.auge = Math.max(0.5, 1.66 - lauf.tot * 2); if (lauf.tot > 2.6) nachTod(); }
 
       const k = spieler.k;
@@ -1104,14 +1113,22 @@ async function start() {
           lauf.platz.uhr = 1.5;
         }
       }
+      // the music listens to the situation: robots near, shots, boss, ultimate (layer changes wait for the bar)
+      musikUhr -= dt;
+      if (musikUhr <= 0) {
+        musikUhr = 0.25; let nah = Infinity;
+        for (const g of gefecht.schlacht.gegner) if (g.leben > 0 && g.zustand !== 'tot') nah = Math.min(nah, Math.hypot(g.k.x - spieler.k.x, g.k.z - spieler.k.z));
+        musik.lage({ boss: gefecht.bosse.length > 0, ulti: kraefte.superK.aktiv > 0, kampf: klang.ctx && klang.letzterSchuss ? klang.ctx.currentTime - klang.letzterSchuss : Infinity, nah });
+      }
+      if ((kraefte.superK.aktiv > 0) !== warUlti) { warUlti = !warUlti; if (warUlti) musik.ulti(spiel.heldId); }
       if (lauf.art === 'mit') { ereignisse.schritt(dt); feuerbild.schritt(dt, [], flaschen.liste); }   // co-op guest: the host's story events and Funke's tank, as pictures
       if (lauf.kampagne && !lauf.tot) {
         ereignisse.schritt(dt);
         for (const e of lauf.kampagne.schritt(dt)) {
           if (koop.wirt() && ['start', 'geschafft', 'gesichert', 'leuteWeg', 'ende'].includes(e.typ)) netz.sende('ke', { typ: e.typ, titel: e.mission && e.mission.titel, kapitel: e.mission && e.mission.kapitel, rest: e.rest });
-          if (e.typ === 'start') { verkehr.raeumen = true; anzeige.banner(e.mission.titel, `Chapter ${e.mission.kapitel} · ${KAPITEL[e.mission.kapitel - 1] || ''}`, 3.4); klang.fanfare(); }
+          if (e.typ === 'start') { verkehr.raeumen = true; anzeige.banner(e.mission.titel, `Chapter ${e.mission.kapitel} · ${KAPITEL[e.mission.kapitel - 1] || ''}`, 3.4); klang.fanfare(); musik.beginne({ summen: e.mission.licht === 'fest' }); }
           else if (e.typ === 'geschafft') {
-            anzeige.banner('Mission complete', e.mission.titel, 3.4, 'blau'); klang.geschafft();
+            anzeige.banner('Mission complete', e.mission.titel, 3.4, 'blau'); musik.schnitt(3); klang.geschafft();
             held.heile(100); gefecht.raeume(); verkehr.fuellen(); ereignisse.leeren();
             if (!url.get('wetter') && wetter.rest > 1e6) wetter.rest = 30 + Math.random() * 60;
           }

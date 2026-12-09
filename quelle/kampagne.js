@@ -337,7 +337,7 @@ export class Kampagne {
     let frisch = null;   // die Zeile, die in dieser Runde beginnt, wird nicht gleich mit übersprungen
     if (this.funkUhr <= 0 && this.funkListe.length) {
       const l = frisch = this.funkListe.shift();
-      w.funk(l.wer, l.text); this.funkUhr = lesezeit(l.text);
+      w.funk(l.wer, l.text); this.funkUhr = Math.max(lesezeit(l.text), w.sprechzeit ? w.sprechzeit(l.wer, l.text) + 0.5 : 0);
       if (l.schritt) { l.schritt.gesagt = true; l.schritt.uhr = this.funkUhr; }
     }
     if (this.zustand === 'frei') {

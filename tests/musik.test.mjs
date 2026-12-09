@@ -1,0 +1,42 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { lied, laenge, liedSchritte, waehleStufe, TEMPO, MOTIVE, AKKORDE } from '../quelle/musik.js';
+
+test('150 BPM: one beat is 0.4 s, a bar 1.6 s', () => {
+  assert.equal(TEMPO.schlag, 60 / TEMPO.bpm);
+  assert.equal(TEMPO.takt, 4 * TEMPO.schlag);
+});
+
+test('Lichterlied: D F# A · B A F# · G A B, pause, high D – 16 beats, KERN 15 without the pause', () => {
+  const dur = lied('dur');
+  assert.deepEqual(dur.map((n) => n[0]), [0, 4, 7, 9, 7, 4, 5, 7, 9, null, 12]);
+  assert.equal(laenge(dur), 16);
+  assert.deepEqual(lied('moll').map((n) => n[0]), [0, 3, 7, 8, 7, 3, 5, 7, 8, null, 12]);
+  const kern = lied('kern');
+  assert.equal(laenge(kern), 15);
+  assert.ok(kern.every((n) => n[0] !== null));
+});
+
+test('the song in eighth steps: the pause is a gap before the high D', () => {
+  const s = liedSchritte('dur');
+  assert.deepEqual(s.get(0), [0, 2]);
+  assert.equal(s.has(22), false);            // beat 12 = the pause
+  assert.deepEqual(s.get(24), [12, 8]);      // the high D on beat 13, four beats long
+});
+
+test('layers: city, danger, fight, boss/ultimate', () => {
+  assert.equal(waehleStufe({ nah: Infinity, kampf: Infinity }), 0);
+  assert.equal(waehleStufe({ nah: 50, kampf: Infinity }), 1);
+  assert.equal(waehleStufe({ nah: 50, kampf: 2 }), 2);
+  assert.equal(waehleStufe({ nah: 50, kampf: 2, boss: true }), 3);
+  assert.equal(waehleStufe({ nah: Infinity, kampf: Infinity, ulti: true }), 3);
+});
+
+test("Funke's motif is the rising fourth, two bars; chords one per bar", () => {
+  const m = MOTIVE.funke;
+  assert.equal(m[1][1] - m[0][1], 5);
+  assert.ok(m.every(([a, , d]) => a + d <= 16));
+  const v = MOTIVE.volta.map((n) => n[1]);
+  assert.equal(new Set(v).size, v.length);   // Volta: never the same note twice
+  assert.equal(AKKORDE.dur.length, 4);
+});

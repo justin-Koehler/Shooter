@@ -330,6 +330,7 @@ export class Ereignisse {
       this.laufend.push({ art: 'flak', orte: e.orte, t: 0, takt: 0, treffer: e.treffer || 2, getroffen: 0, erst: e.erst, abstand: e.abstand, knalle: e.knalle || 0 });
     } else if (e.was === 'strom') {
       if (W.klang) { if (W.klang.sirene) W.klang.sirene(false); if (W.klang.strom) W.klang.strom(); }
+      if (W.musik) W.musik.abbruch();   // bible: the city's song breaks off in its pause – the high note never comes
       for (const l of this.laufend) if (l.art === 'flak') l.ende = true;
       if (W.sag) W.sag('', '*The power fails. Street by street, Lighthaven goes dark.*');
     } else if (e.was === 'zumPlatz') {
