@@ -7,7 +7,7 @@ const richtung = (el, az) => new THREE.Vector3(Math.cos(el * GRAD) * Math.sin(az
 export const ZEITEN = {
   tag: {
     name: 'Tag', el: 52, az: 325, sonne: '#fff1dc', sonneStark: 3.3, hemi: ['#a9c4ee', '#6a6258', 1.0], umgebung: 0.9,
-    dunst: ['#b5c6da', 0.0011], belichtung: 0.78, zenit: '#1d5ad0', horizont: '#bcdcf4', wolken: [0.5, '#ffffff', '#9aa6b8', '#8ea4d8'], maler: 1, bank: 1, sterne: 0, scheibe: 9,
+    dunst: ['#b5c6da', 0.0011], belichtung: 0.78, zenit: '#1650c8', horizont: '#a4cff2', wolken: [0.42, '#ffffff', '#9aa6b8', '#8ea4d8'], maler: 1, bank: 1, sterne: 0, scheibe: 9,
     fenster: 0, anteil: 0.25, nass: 0.25, lampe: [0.13, 0.13, 0.13], fleck: 0, schild: 0.12, werbung: 0.25, schirm: 0.9, innen: 0.45, leucht: 0.35, glimm: 1.2, vorn: 0.9, hinten: 0.7, ampel: 1.6,
     regen: [0.78, 0.82, 0.88, 0.16], staub: [1.0, 0.93, 0.78, 0.55], spiegel: 0.12, neon: 1.3, strahlen: 0.55,
   },

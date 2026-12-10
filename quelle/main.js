@@ -38,6 +38,7 @@ import { Gefecht } from './gefecht.js';
 import { kernHalo } from './kampfbild.js';
 import { Anzeige, winkelZu } from './anzeige.js';
 import { Menue } from './menue.js';
+import { Lobby } from './lobby.js';
 import { Wellen, welle as wellenPlan, punkteFuer } from './wellen.js';
 import { Kampagne } from './kampagne.js';
 import { MISSIONEN as ALLE_MISSIONEN, SPRECHER, KAPITEL as ALLE_KAPITEL } from './kampagne_daten.js';
@@ -348,6 +349,13 @@ async function start() {
     zeige: () => {
       const an = netz.offen || netz.zustand === 'warte' || netz.zustand === 'suche';
       $('m-zusammen').classList.toggle('verbunden', an);
+      const platz = $('m-platz');   // the lobby's "+" slot shows who is with you
+      if (platz) {
+        const partner = netz.rolle === 'gast' ? HELDEN.funke : HELDEN.volta;
+        platz.classList.toggle('besetzt', netz.offen); platz.style.setProperty('--partner', partner.farbe);
+        platz.querySelector('b').textContent = netz.offen ? partner.name : 'Invite';
+        platz.querySelector('small').textContent = netz.offen ? 'is with you' : 'or join a friend';
+      }
       const zeigCode = netz.rolle === 'wirt' && netz.code && netz.zustand !== 'fehler';
       $('z-code').textContent = zeigCode ? netz.code : '';
       $('z-link').textContent = zeigCode ? location.origin + location.pathname + '?stadt=lichthafen&beitreten=' + netz.code : '';
@@ -586,6 +594,8 @@ async function start() {
   };
 
   waehleHeld(HELDEN_WAEHLBAR.includes(url.get('held')) ? url.get('held') : HELDEN_WAEHLBAR.includes(merk.hol('held')) ? merk.hol('held') : 'funke');   // Bibel: nur die fünf Helden
+  menue.lobby = spiel.lobby = new Lobby($('m-held').querySelector('.bild'), MODELLDATEN.helden || null);
+  menue.lobby.an(menue.seite === 'haupt');
   menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId);
   $('lade').style.display = 'none';
   // Daumen-Stick sichtbar machen

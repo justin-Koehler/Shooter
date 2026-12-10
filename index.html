@@ -641,6 +641,27 @@
   #m-held .titel { display: block; font: 600 clamp(13px, 2vh, 16px)/1.3 var(--text); color: #c9d2e2; }
   #m-held i { display: inline-block; margin-top: 9px; font: italic 700 13px/1 var(--schrift); letter-spacing: 0.2em; text-transform: uppercase; color: #fff; opacity: 0.72; }
   #m-held:hover i { opacity: 1; color: var(--farbe); }
+  /* lobby: the hero in 3D (quelle/lobby.js) once helden.glb is there, the emblem until then; a "+" slot beside him for a second player */
+  #m-held .bild .drei { display: none; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  #m-held .bild.mit-modell { width: clamp(220px, 44vh, 400px); aspect-ratio: 0.72; margin: 0 -24px -40px auto; }
+  #m-held:hover .bild.mit-modell { transform: none; }
+  #m-held .bild.mit-modell .drei { display: block; } #m-held .bild.mit-modell .wappen { display: none; }
+  #m-held .bild .wappen { width: 100%; height: 100%; } #m-held .bild .wappen svg { width: 100%; height: 100%; display: block; }
+  #m-platz { position: absolute; right: calc(100% - 10px); bottom: 118px; width: 128px; height: clamp(170px, 30vh, 250px); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px;
+    padding: 0 8px 14px; border: 2px dashed rgba(255, 255, 255, 0.32); border-radius: 6px; cursor: pointer; color: #fff; text-align: center;
+    background: radial-gradient(ellipse 34% 10% at 50% 92%, rgba(255, 255, 255, 0.14), transparent 70%), linear-gradient(180deg, rgba(8, 13, 26, 0.1), rgba(8, 13, 26, 0.55));
+    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s; }
+  #m-platz::before { content: ''; position: absolute; left: 50%; top: 14%; width: 58%; height: 58%; transform: translateX(-50%); opacity: 0.13; background: #fff;
+    -webkit-mask: radial-gradient(circle at 50% 14%, #000 13%, transparent 13.5%), radial-gradient(ellipse 50% 44% at 50% 72%, #000 98%, transparent 100%);
+    mask: radial-gradient(circle at 50% 14%, #000 13%, transparent 13.5%), radial-gradient(ellipse 50% 44% at 50% 72%, #000 98%, transparent 100%); }
+  #m-platz .plus { position: absolute; top: 36%; left: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: var(--farbe); color: #08101e;
+    font: 800 40px/50px var(--schrift); box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.18), 0 6px 18px rgba(0, 0, 0, 0.45); transition: transform 0.2s; }
+  #m-platz b { font: italic 800 20px/1 var(--schrift); letter-spacing: 0.06em; text-transform: uppercase; }
+  #m-platz small { font: 600 11px/1.2 var(--text); color: #c9d2e2; }
+  #m-platz:hover, #m-platz:focus-visible { transform: translateY(-4px); border-color: var(--farbe); }
+  #m-platz:hover .plus { transform: scale(1.12) rotate(90deg); }
+  #m-platz.besetzt { border-style: solid; border-color: var(--partner, #b48cff); }
+  #m-platz.besetzt .plus { background: var(--partner, #b48cff); font-size: 0; } #m-platz.besetzt .plus::after { content: '✓'; font-size: 28px; }
   @media (max-width: 760px), (max-height: 480px) { #m-held { display: none !important; } }
 </style>
 </head>
@@ -659,7 +680,7 @@
     <button class="nicht-fokus" data-a="frei"><b>Free Roam</b><small>The city without robots</small></button>
     <button class="klein" data-a="einstellungen"><b>Settings</b></button>
   </nav>
-  <aside id="m-held" data-a="helden"><div class="bild"></div><div class="text"><span class="rolle"></span><b class="name"></b><span class="titel"></span><i>Change hero ›</i></div></aside>
+  <aside id="m-held" data-a="helden"><button id="m-platz" data-a="zusammen" title="Play together"><span class="plus">+</span><b>Invite</b><small>or join a friend</small></button><div class="bild"><div class="wappen"></div></div><div class="text"><span class="rolle"></span><b class="name"></b><span class="titel"></span><i>Change hero ›</i></div></aside>
   <nav class="tafel" id="m-zusammen">
     <h2>Play together</h2>
     <button class="haupt" data-a="wirt"><b>Host a game</b><small>You play Funke and lead the mission</small></button>

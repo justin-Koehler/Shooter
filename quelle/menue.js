@@ -54,12 +54,13 @@ export class Menue {
     if (merken && this.seite && this.seite !== name) this.vorher.push(this.seite);
     this.seite = name;
     this.el.style.display = 'flex'; this.el.dataset.seite = name;
+    if (this.lobby) this.lobby.an(name === 'haupt');
     for (const t of this.tafeln) t.classList.toggle('an', t.id === 'm-' + name);
     const erster = this.el.querySelector('.tafel.an button');
     if (erster && !('ontouchstart' in window)) erster.focus({ preventScroll: true });
   }
   zurueck() { const v = this.vorher.pop(); if (v) this.zeige(v, false); }
-  zu() { this.seite = null; this.vorher.length = 0; this.el.style.display = 'none'; }
+  zu() { this.seite = null; this.vorher.length = 0; this.el.style.display = 'none'; if (this.lobby) this.lobby.an(false); }
 
   // Texte im Hauptmenü
   haupt(d) {
@@ -109,7 +110,7 @@ export class Menue {
     for (const b of K.children) b.classList.toggle('an', b.dataset.w === aktiv);
     const h = HELDEN[aktiv];
     const S = $('m-held');
-    if (S) { S.style.setProperty('--farbe', h.farbe); S.querySelector('.bild').innerHTML = WAPPEN[aktiv] || ''; S.querySelector('.rolle').textContent = h.rolle || 'Hero';
+    if (S) { S.style.setProperty('--farbe', h.farbe); S.querySelector('.wappen').innerHTML = WAPPEN[aktiv] || ''; if (this.lobby) this.lobby.held(aktiv, h.farbe); S.querySelector('.rolle').textContent = h.rolle || 'Hero';
       S.querySelector('.name').textContent = h.name; S.querySelector('.titel').textContent = h.titel; }
     $('i-held').textContent = h.name; $('i-held-klein').textContent = `${h.titel} – ${h.waffe.toLowerCase().replace(/^./, (c) => c.toUpperCase())}`;
   }
