@@ -13,10 +13,21 @@ function teil(geo, farbe, [x, y, z], [sx, sy, sz], [rx, ry, rz] = [0, 0, 0]) {
   return g;
 }
 
+// mirror a non-indexed geometry in x and keep its faces facing outwards (swap two corners of every triangle)
+function spiegeln(geo) {
+  const g = geo.clone(); g.applyMatrix4(new THREE.Matrix4().makeScale(-1, 1, 1));
+  for (const name of Object.keys(g.attributes)) {
+    const a = g.attributes[name], k = a.itemSize;
+    for (let i = 0; i < a.count; i += 3) for (let j = 0; j < k; j++) { const t = a.array[(i + 1) * k + j]; a.array[(i + 1) * k + j] = a.array[(i + 2) * k + j]; a.array[(i + 2) * k + j] = t; }
+  }
+  return g;
+}
+
 export const TAUBE = { scheu: 5.5, knall: 28, flug: 7.5, weit: 130 };
 
 export class Tauben {
-  constructor(scene, M, schwaerme, r = Math.random) {
+  // kit: the Blender street kit (strasse.glb, flach()); its 'taube' body and 'taube_fluegel' (origin at the shoulder, along +x) replace the shapes below
+  constructor(scene, M, schwaerme, r = Math.random, kit = null) {
     this.r = r;
     const K = new THREE.SphereGeometry(1, 9, 7), B = new THREE.BoxGeometry(1, 1, 1), S = new THREE.ConeGeometry(1, 1, 5);
     const koerper = mergeGeometries([
@@ -28,9 +39,12 @@ export class Tauben {
     ]);
     const fluegel = (s) => mergeGeometries([teil(B, '#7a828e', [s * 0.11, 0, -0.02], [0.22, 0.015, 0.13]), teil(B, '#3e4450', [s * 0.17, -0.002, -0.06], [0.1, 0.016, 0.06])]);
     const n = schwaerme.reduce((a, s) => a + s.n, 0);
-    this.koerper = new THREE.InstancedMesh(koerper, M.matt, n);
-    this.links = new THREE.InstancedMesh(fluegel(1), M.matt, n);
-    this.rechts = new THREE.InstancedMesh(fluegel(-1), M.matt, n);
+    const eins = (L) => mergeGeometries(L.map((t) => (t.geo.index ? t.geo.toNonIndexed() : t.geo)));
+    const ausKit = kit && kit.taube && kit.taube_fluegel;
+    const kF = ausKit ? eins(kit.taube_fluegel) : null;
+    this.koerper = new THREE.InstancedMesh(ausKit ? eins(kit.taube) : koerper, M.matt, n);
+    this.links = new THREE.InstancedMesh(ausKit ? kF : fluegel(1), M.matt, n);
+    this.rechts = new THREE.InstancedMesh(ausKit ? spiegeln(kF) : fluegel(-1), M.matt, n);
     for (const im of [this.koerper, this.links, this.rechts]) { im.frustumCulled = false; im.castShadow = false; scene.add(im); }
     this.orte = schwaerme.map((s) => ({ x: s.x, z: s.z }));
     this.v = [];

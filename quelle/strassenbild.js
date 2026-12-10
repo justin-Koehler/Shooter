@@ -151,7 +151,26 @@ function formen() {
 }
 
 // what the plan says → single instances (groups split into their pieces)
-function stuecke(P) {
+// Blender street kit (modelle/strasse.glb, flach()): replaces the procedural piece of the same art.
+// putz parts take the instance colour (farbig), leucht/licht glow, everything else keeps its own vertex colours.
+const AUS_KIT = { laterne: 'laterne', hydrant: 'hydrant', papierkorb: 'papierkorb', poller: 'poller', bank: 'bank', bushalt: 'haltestelle', telefon: 'telefonzelle',
+  schild_rot: 'verkehrsschild_stop', schild_blau: 'verkehrsschild_halt_verboten', schild_gelb: 'verkehrsschild_fussgaenger',
+  ampel: 'ampel', strassenschild: 'strassenschild', litfass: 'litfass', briefkasten: 'briefkasten', uhr: 'uhr', kuebel: 'blumenkuebel' };
+export function kitFormen(kit) {
+  const F = {};
+  if (!kit) return F;
+  const lage = (a) => (a === 'putz' ? 'farbig' : a === 'leucht' || a === 'licht' ? 'leucht' : 'fest');
+  for (const [art, name] of Object.entries(AUS_KIT)) {
+    if (!kit[name]) continue;
+    const g = {};
+    for (const t of kit[name]) (g[lage(t.art)] || (g[lage(t.art)] = [])).push(t.geo.index ? t.geo.toNonIndexed() : t.geo);
+    F[art] = {};
+    for (const l in g) F[art][l] = g[l].length > 1 ? mergeGeometries(g[l]) : g[l][0];
+  }
+  return F;
+}
+
+function stuecke(P, F_KIT = {}) {
   const L = [];
   const push = (art, x, y, z, gier, farbe, farbe2, sx = 1) => L.push({ art, x, y, z, gier, farbe, farbe2, sx });
   const vor = (d, lx, lz) => ({ x: d.x + Math.cos(d.gier) * lx + Math.sin(d.gier) * lz, z: d.z - Math.sin(d.gier) * lx + Math.cos(d.gier) * lz });
@@ -163,7 +182,7 @@ function stuecke(P) {
       case 'hydrant': push('hydrant', d.x, 0, d.z, d.gier, v < 0.7 ? '#c8302a' : '#e2b42a'); break;
       case 'papierkorb': push('papierkorb', d.x, 0, d.z, d.gier, v < 0.5 ? '#e0702a' : v < 0.8 ? '#2f6b3a' : '#2a5590'); break;
       case 'poller': for (let i = 0; i < d.n; i++) { const p = vor(d, (i - (d.n - 1) / 2) * 1.4, 0); push('poller', p.x, 0, p.z, d.gier); } break;
-      case 'schild': push('schild', d.x, 0, d.z, d.gier, farbeVon[d.farbe]); break;
+      case 'schild': push(F_KIT['schild_' + d.farbe] ? 'schild_' + d.farbe : 'schild', d.x, 0, d.z, d.gier, farbeVon[d.farbe]); break;
       case 'zeitung': push('zeitung', d.x, 0, d.z, d.gier, d.farbe); break;
       case 'rad': for (let i = 0; i < d.n; i++) { const p = vor(d, (i - (d.n - 1) / 2) * 0.85, 0); push('rad', p.x, 0, p.z, d.gier, ['#c8302a', '#2a7ad0', '#2a9a5a', '#f2c230', '#e8e8e8', '#2a2a2a'][Math.floor((v * 7 + i * 0.37) * 6) % 6]); } break;
       case 'bank': push('bank', d.x, 0, d.z, d.gier); break;
@@ -183,6 +202,8 @@ function stuecke(P) {
       case 'telefon': push('telefon', d.x, 0, d.z, d.gier, d.farbe); break;
       case 'pflanze': push('pflanze', d.x, 0, d.z, d.gier, d.bluete || '#e8506a'); break;
       case 'kiosk': push('kiosk', d.x, 0, d.z, d.gier, d.farbe); break;
+      case 'ampel': case 'strassenschild': case 'litfass': case 'briefkasten': case 'uhr': push(d.art, d.x, 0, d.z, d.gier, '#c8302a'); break;
+      case 'kuebel': push('kuebel', d.x, 0, d.z, d.gier, d.farbe); break;
       default: break;
     }
   }
@@ -205,7 +226,7 @@ export class Strassenleben {
   // extra: more shapes and pieces (the ground kit: kerb stones, drains – bodenbild.js) and the worn street paint
   constructor(scene, M, G, { schatten = false, extra = {} } = {}) {
     this.plan = planeStrassenleben(G);
-    const F = { ...formen(), ...(extra.formen || {}) }, L = stuecke(this.plan).concat(extra.stuecke || []);
+    const F = { ...formen(), ...kitFormen(extra.kit), ...(extra.formen || {}) }, L = stuecke(this.plan, F).concat(extra.stuecke || []);
     const kitDeckel = !!(extra.formen && extra.formen.deckel);
     this.gruppe = new THREE.Group(); this.gruppe.name = 'strassenleben';
     this.arten = [];

@@ -14,14 +14,15 @@ export const blickZu = (dx, dz) => Math.atan2(dx, dz);
 // collision footprint per object (half sizes, height) – only the big ones block
 export const BLOCK = {
   container: [1.1, 0.7, 1.4], bank: [0.95, 0.35, 0.9], telefon: [0.55, 0.55, 2.4], automat: [0.5, 0.42, 1.9],
-  kisten: [0.6, 0.6, 1.2], bushalt: [1.9, 0.75, 2.6], pflanze: [0.7, 0.7, 0.8], kiosk: [1.4, 1.1, 2.6],
+  kisten: [0.6, 0.6, 1.2], bushalt: [1.9, 0.75, 2.6], pflanze: [0.7, 0.7, 0.8], kiosk: [1.4, 1.1, 2.6], litfass: [0.62, 0.62, 3.2],
 };
 
 // story buildings that are modelled in full (hausstoff.js): no generic awnings on them, and the forecourt on the
 // street side (+z of the lot) stays free of street furniture. vorn = depth of that forecourt.
 // modelled story buildings (bau_*.glb): no wall props on them, forecourt kept free
 const BAU = { vorn: 2.5, rand: 1.2 };
-export const MODELLIERT = { wache9: { vorn: 11, rand: 1.6 }, markthalle: BAU, funkhaus: BAU, boerse: BAU, brask: BAU };
+export const MODELLIERT = { wache9: { vorn: 11, rand: 1.6 }, markthalle: BAU, funkhaus: BAU, boerse: BAU, brask: BAU,
+  sternentheater: BAU, rathaus: BAU, glockenhof: BAU, praesidium: BAU, klinikum: BAU };
 
 export function planeStrassenleben(G, saat = 909) {
   const r = lcg(saat), wahl = (L) => L[Math.floor(r() * L.length) % L.length];
@@ -147,6 +148,42 @@ export function planeStrassenleben(G, saat = 909) {
       const x = platz.x + Math.cos(a) * (platz.r - 8), z = platz.z + Math.sin(a) * (platz.r - 8);
       if (!aufFahrbahn(x, z, 0.5) && !inKasten(x, z, 2)) stelle('kiosk', x, z, blickZu(platz.x - x, platz.z - z), 2.4, { farbe: a < 2 ? '#2a7a8a' : '#d8503a' });
     }
+  }
+
+  // street furniture from the Blender kit (strasse.glb), own random numbers so nothing above moves:
+  // traffic lights and street-name signs at the crossings, advertising columns, post boxes, clocks and planters
+  {
+    const rk = lcg(saat + 101), neu = (art, x, z, gier, rad, mehr = {}) => { merke(x, z, rad); dinge.push({ art, x, z, gier, v: rk(), ...mehr }); };
+    const kreuz = [];
+    for (let i = 0; i < strassen.length; i++) for (let j = i + 1; j < strassen.length; j++) {
+      const P = strassen[i].punkte, Q = strassen[j].punkte;
+      for (let a = 0; a + 1 < P.length; a++) for (let b = 0; b + 1 < Q.length; b++) {
+        const A = P[a], B = P[a + 1], C = Q[b], D = Q[b + 1], rx = B.x - A.x, rz = B.z - A.z, sx = D.x - C.x, sz = D.z - C.z, den = rx * sz - rz * sx;
+        if (Math.abs(den) < 1e-6) continue;
+        const t = ((C.x - A.x) * sz - (C.z - A.z) * sx) / den, u = ((C.x - A.x) * rz - (C.z - A.z) * rx) / den;
+        if (t < 0 || t > 1 || u < 0 || u > 1) continue;
+        const l1 = Math.hypot(rx, rz), l2 = Math.hypot(sx, sz);
+        kreuz.push({ x: A.x + rx * t, z: A.z + rz * t, u1: [rx / l1, rz / l1], u2: [sx / l2, sz / l2], b1: strassen[i].breite, b2: strassen[j].breite, s1: strassen[i], s2: strassen[j] });
+      }
+    }
+    for (const k of kreuz) {
+      if (!imPolygon(k, kern) || amPlatz(k.x, k.z, 12)) continue;
+      const ecken = [[1, 1], [-1, -1], [1, -1], [-1, 1]].map(([a, b]) => ({ x: k.x + k.u1[0] * a * (k.b2 / 2 + 1.3) + k.u2[0] * b * (k.b1 / 2 + 1.3), z: k.z + k.u1[1] * a * (k.b2 / 2 + 1.3) + k.u2[1] * b * (k.b1 / 2 + 1.3) }));
+      ecken.forEach((e, n) => {
+        if (!gut(e.x, e.z, 0.5)) return;
+        const gier = blickZu(k.x - e.x, k.z - e.z);
+        if (n < 2) neu('ampel', e.x, e.z, gier, 0.5);
+        else if (n === 2) neu('strassenschild', e.x, e.z, gier, 0.4, { strasse1: k.s1.name, strasse2: k.s2.name });
+      });
+    }
+    entlang(() => 2.2, 23, (x, z, gier) => {
+      if (!gut(x, z, 0.9)) return;
+      const w = rk();
+      if (w < 0.22) { neu('litfass', x, z, gier, 0.9); koll.push({ x0: x - 0.62, x1: x + 0.62, z0: z - 0.62, z1: z + 0.62, y0: 0, y1: 3.2, cx: x, cz: z, hw: 0.62, hd: 0.62, dreh: 0, c: 1, s: 0, ding: 'litfass' }); }
+      else if (w < 0.36) neu('briefkasten', x, z, gier, 0.4);
+      else if (w < 0.44) neu('uhr', x, z, gier, 0.4);
+      else if (w < 0.62) neu('kuebel', x, z, gier, 0.6, { farbe: ['#2f6b3a', '#7a4a2a', '#2a5590', '#a8a49c'][Math.floor(rk() * 4)] });
+    }, 11);
   }
 
   // facades facing a street: awnings + shop signs on the ground floor, air conditioners above, tanks on the roof

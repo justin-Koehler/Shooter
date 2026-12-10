@@ -122,7 +122,7 @@ function lcg(saat) { let s = saat >>> 0; return () => { s = (s * 1664525 + 10139
 
 const col = (hex, f = 1) => { const c = new THREE.Color(hex); c.r *= f; c.g *= f; c.b *= f; return c; };
 
-export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodenteile = null, haeuser: hausModelle = null, dinge: dingModelle = null } = {}) {
+export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodenteile = null, haeuser: hausModelle = null, dinge: dingModelle = null, strasse: strassenKit = null } = {}) {
   const G = baueGraubox();
   const r = lcg(7);
   const welt = new THREE.Group();
@@ -212,7 +212,7 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
   const BS = bodenStoffe();
   // the fine ground and the street life come first: their plan also says where screens hang on the walls
   const fein = baueBoden(G, BS, bodenteile);
-  const leben = new Strassenleben(scene, M, G, { schatten, extra: { formen: fein.formen, stuecke: fein.stuecke, malen: BS.farbe } });
+  const leben = new Strassenleben(scene, M, G, { schatten, extra: { formen: fein.formen, stuecke: fein.stuecke, malen: BS.farbe, kit: strassenKit } });
   // screens all over the city (strassenplan.js): thin boxes on the walls, the same material and broadcast as on the plaza
   const wandSchirme = leben.plan.fassade.filter((f) => f.art === 'schirm').map((f) => ({ cx: f.x + f.nx * 0.14, cz: f.z + f.nz * 0.14, w: f.breit, d: 0.28, y0: f.y, y1: f.y + f.hoch, dreh: Math.atan2(-f.nx, f.nz) }));
   const wandS = new Sammler();
@@ -281,7 +281,7 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
     lichtkarte(pfuetzen);
   }
   if (!G.lebenKoll) { G.lebenKoll = true; G.kaesten.push(...leben.plan.koll); }   // the big ones block (benches, dumpsters, booths)
-  const tauben = new Tauben(scene, M, leben.plan.tauben, lcg(31));
+  const tauben = new Tauben(scene, M, leben.plan.tauben, lcg(31), strassenKit);
 
   return {
     leben, tauben, haeuser: hbild,
