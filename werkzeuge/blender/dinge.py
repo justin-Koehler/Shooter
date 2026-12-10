@@ -202,9 +202,68 @@ def schirmgeruest():
     return fuege('schirmgeruest', t)
 
 
+def stellung():
+    """Verteidigungsposten der Bürgerwehr an den Kampfplätzen (statt der nackten Bohlentreppe).
+    Passt genau auf die Kollision aus lichtgrau.js rampe(): 6 Stufen à 1,2 m (je 0,45 m höher) entlang +x,
+    dann die Plattform x 7,2..11,2 auf 2,7 m; Breite 2,6 m (y -1,3..1,3). Ursprung am Fuß der ersten Stufe."""
+    STAHL, DUNKEL, GELB = mat('metall', '5a6470'), mat('metall', '30353d'), mat('lack', 'ffc21a')
+    BLECH, PLANE, SACK = mat('metall', '7d8792'), mat('matt', '2f5f9e'), mat('matt', 'c9b48a')
+    ROT, LICHT, HOLZ = mat('lack', 'c8302a'), mat('leucht', 'fff2c8'), mat('lack', '9a6a3c')
+    t = []
+    H, X0, X1 = 2.7, 7.2, 11.2
+    for k in range(6):                                              # Stufen: Riffelblech mit gelber Kante
+        z = (k + 1) * 0.45
+        t.append(r(quader('t', (1.2, 2.3, 0.08), (k * 1.2 + 0.6, 0, z - 0.04), BLECH), 0.02))
+        t.append(quader('t', (0.12, 2.3, 0.09), (k * 1.2 + 0.06, 0, z - 0.035), GELB))
+    for y in (-1.22, 1.22):                                         # Wangen: geschlossene Stahlplatten, Warnstreifen unten
+        pkt = [(0, 0), (X0, 0), (X0, H), (0, 0.45)]
+        o = prisma('t', [(x, z) for x, z in pkt], y - 0.08, y + 0.08, STAHL); t.append(o)
+        for i in range(6):
+            t.append(quader('t', (0.5, 0.18, 0.22), (0.4 + i * 1.15, y * 1.02, 0.12), GELB if i % 2 == 0 else DUNKEL))
+    for y in (-1.2, 1.2):                                           # Handlauf mit Pfosten
+        for k in (0, 3, 6):
+            z = (k + 1) * 0.45 if k < 6 else H
+            t.append(zylinder('t', 0.045, 1.0, (k * 1.2 + 0.2, y, z + 0.5), GELB, 6))
+        o = quader('t', (math.hypot(X0, H - 0.45), 0.09, 0.09), (0, 0, 0), GELB)
+        o.data.transform(Matrix.Rotation(-math.atan2(H - 0.45, X0), 4, 'Y'))
+        o.data.transform(Matrix.Translation((X0 / 2 + 0.2, y, (0.45 + H) / 2 + 1.0))); t.append(o)
+    # Plattform: Unterbau mit Plane verkleidet, Gerüstbeine an den Ecken
+    t.append(r(quader('t', (X1 - X0, 2.6, 0.16), ((X0 + X1) / 2, 0, H - 0.08), BLECH), 0.03))
+    t.append(quader('t', (X1 - X0 - 0.3, 2.5, H - 0.3), ((X0 + X1) / 2, 0, (H - 0.3) / 2), PLANE))
+    for x in (X0 + 0.12, X1 - 0.12):
+        for y in (-1.22, 1.22):
+            t.append(quader('t', (0.14, 0.14, H + 1.1), (x, y, (H + 1.1) / 2), DUNKEL))
+    for y in (-1.27, 1.27):                                          # Kreuzstreben vor der Plane
+        for sx in (-1, 1):
+            o = quader('t', (math.hypot(X1 - X0, H) - 0.3, 0.06, 0.08), (0, 0, 0), DUNKEL)
+            o.data.transform(Matrix.Rotation(sx * math.atan2(H, X1 - X0), 4, 'Y'))
+            o.data.transform(Matrix.Translation(((X0 + X1) / 2, y, H / 2))); t.append(o)
+        t.append(quader('t', (1.8, 0.03, 0.5), ((X0 + X1) / 2, y * 1.01, H * 0.55), mat('lack', 'f4f0e6')))   # Schild auf der Plane
+        t.append(quader('t', (1.8, 0.04, 0.14), ((X0 + X1) / 2, y * 1.012, H * 0.55), ROT))
+    for y in (-1.25, 1.25):                                          # Geländer oben
+        t.append(zylinder('t', 0.05, X1 - X0, ((X0 + X1) / 2, y, H + 1.05), GELB, 6, 'x'))
+    t.append(zylinder('t', 0.05, 2.5, (X1 - 0.1, 0, H + 1.05), GELB, 6, 'y'))
+    rnd = random.Random(4)                                          # Sandsackwall an der Stirnseite
+    for lage in range(3):
+        n = 5 - lage % 2
+        for i in range(n):
+            y = -1.0 + (i + (0.5 if lage % 2 else 0)) * 0.5
+            o = kugel('t', 0.38, (X1 - 0.38 + rnd.uniform(-0.03, 0.03), y, H + 0.14 + lage * 0.22), SACK, 1, (0.55, 0.95, 0.42))
+            t.append(o)
+    for y in (-0.7, 0.75):                                          # Munitionskisten
+        t.append(r(quader('t', (0.7, 0.45, 0.4), (X0 + 1.2, y, H + 0.2), HOLZ), 0.03))
+    t.append(zylinder('t', 0.05, 2.2, (X0 + 0.25, 1.1, H + 1.1), DUNKEL, 6))   # Suchscheinwerfer
+    o = zylinder('t', 0.3, 0.45, (X0 + 0.25, 1.1 - 0.2, H + 2.25), DUNKEL, 12, 'y', r2=0.36); t.append(o)
+    t.append(zylinder('t', 0.3, 0.05, (X0 + 0.25, 1.1 - 0.45, H + 2.25), LICHT, 12, 'y'))
+    t.append(zylinder('t', 0.04, 3.4, (X1 - 0.2, -1.15, H + 1.7), DUNKEL, 6))   # Fahne
+    t.append(quader('t', (1.2, 0.04, 0.75), (X1 - 0.85, -1.15, H + 3.0), ROT))
+    t.append(quader('t', (0.55, 0.05, 0.14), (X1 - 0.85, -1.15, H + 3.0), GELB))
+    return fuege('stellung', t)
+
+
 BAUER = {
     'baum_rund': lambda: baum('baum_rund', 3, 'rund'), 'baum_pappel': lambda: baum('baum_pappel', 8, 'pappel'),
-    'barrikade': barrikade, 'wrack': wrack, 'container': container, 'denkmal': denkmal, 'schirmgeruest': schirmgeruest,
+    'barrikade': barrikade, 'wrack': wrack, 'container': container, 'denkmal': denkmal, 'schirmgeruest': schirmgeruest, 'stellung': stellung,
 }
 
 

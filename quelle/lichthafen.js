@@ -195,11 +195,56 @@ export function parzellen(saat = 44) {
           && out.every((o) => Math.hypot(o.x - c.x, o.z - c.z) > 40 || !ueberlappt(o.ecken, ecken, 1.5));
         if (ok) {
           const vk = viertelAn(c) || 'hafen', h = VIERTEL[vk].hoehe;
-          out.push({ x: c.x, z: c.z, w, d, dreh, ecken, viertel: vk, hoehe: Math.round(h[0] + r() * r() * (h[1] - h[0])) });
+          const vor = (k) => { for (let j = 2; j < 34; j += 2) if (aufStrasse({ x: c.x + nx * k * (d / 2 + j), z: c.z + nz * k * (d / 2 + j) })) return j; return 99; };
+          const jv = vor(1), jh = vor(-1), um = jv === jh ? seite > 0 : jh < jv;   // local +z (front) faces the nearer street
+          out.push({ x: c.x, z: c.z, w, d, dreh: um ? dreh + Math.PI : dreh, ecken, reihe, viertel: vk, hoehe: Math.round(h[0] + r() * r() * (h[1] - h[0])) });
         }
         t += w + 1 + r() * 2;
       }
     }
   }
+  fuelleLuecken(out, saat, frei, gw);
   return out;
+}
+
+// second pass: close the gaps of the front rows with narrower houses (own seed, appended, so earlier lots stay put).
+// Infill lots carry fueller: true and never become story or interior lots.
+function fuelleLuecken(out, saat, frei, gw) {
+  const r = lcg(saat + 1);
+  for (const s of STRASSEN) for (let a = 0; a < s.punkte.length - 1; a++) {
+    const A = s.punkte[a], B = s.punkte[a + 1], lx = B.x - A.x, lz = B.z - A.z, len = Math.hypot(lx, lz);
+    const ux = lx / len, uz = lz / len, nx = -uz, nz = ux, dreh = Math.atan2(uz, ux);
+    for (const seite of [1, -1]) {
+      const vorn = s.breite / 2 + gw;
+      // what already stands along this side: intervals of the corner projections
+      const iv = [];
+      for (const o of out) {
+        const q = o.ecken.map((e) => [(e.x - A.x) * ux + (e.z - A.z) * uz, ((e.x - A.x) * nx + (e.z - A.z) * nz) * seite]);
+        if (Math.max(...q.map((v) => v[1])) < vorn - 1 || Math.min(...q.map((v) => v[1])) > vorn + 18) continue;
+        iv.push([Math.min(...q.map((v) => v[0])), Math.max(...q.map((v) => v[0]))]);
+      }
+      iv.sort((x, y) => x[0] - y[0]);
+      let t = 3;
+      const luecken = [];
+      for (const [i0, i1] of iv) { if (i0 - t >= 3.6) luecken.push([t, Math.min(i0, len - 3)]); t = Math.max(t, i1); }
+      if (len - 3 - t >= 3.6) luecken.push([t, len - 3]);
+      for (const [g0, g1] of luecken) {   // greedy: the widest house that fits at t, else step on
+        let t = g0 + 0.2;
+        while (g1 - t >= 5) {
+          let ok = null;
+          for (let w = Math.min(15, g1 - t - 0.2); w >= 5 && !ok; w -= 1.5) for (const d of [10 + r() * 6, 8]) {
+            const tm = t + w / 2, m = vorn + d / 2;
+            const c = { x: A.x + ux * tm + nx * m * seite, z: A.z + uz * tm + nz * m * seite };
+            const ecken = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => ({ x: c.x + ux * i * w / 2 + nx * j * d / 2, z: c.z + uz * i * w / 2 + nz * j * d / 2 }));
+            if (frei(c) && !aufStrasse(c, 2.5) && ecken.every((e) => frei(e) && !aufStrasse(e, 2.5))
+              && out.every((o) => Math.hypot(o.x - c.x, o.z - c.z) > 40 || !ueberlappt(o.ecken, ecken, 0.3))) { ok = { c, w, d, ecken }; break; }
+          }
+          if (!ok) { t += 1; continue; }
+          const { c, w, d, ecken } = ok, vk = viertelAn(c) || 'hafen', h = VIERTEL[vk].hoehe;
+          out.push({ x: c.x, z: c.z, w, d, dreh: seite > 0 ? dreh + Math.PI : dreh, ecken, reihe: 0, fueller: true, viertel: vk, hoehe: Math.round(h[0] + r() * r() * (h[1] - h[0])) });
+          t += w + 0.2;
+        }
+      }
+    }
+  }
 }

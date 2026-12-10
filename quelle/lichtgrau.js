@@ -46,14 +46,14 @@ export function baueGraubox() {
   for (const key of Object.keys(ORTFARBE)) {
     const o = ort(key);
     let best = -1, bd = Infinity;
-    lose.forEach((p, i) => { if (vergeben.has(i)) return; const d = Math.hypot(p.x - o.x, p.z - o.z); if (d < bd) { bd = d; best = i; } });
+    lose.forEach((p, i) => { if (vergeben.has(i) || p.fueller) return; const d = Math.hypot(p.x - o.x, p.z - o.z); if (d < bd) { bd = d; best = i; } });
     if (best >= 0 && bd < 60) { vergeben.add(best); ortAuf.set(best, key); }
   }
   // buildings you can enter: they take their lot and replace the grey block with a shell (innen_bauten.js)
   const innen = [], innenLos = new Map();
   for (const def of INNEN) {
     let best = -1, bd = Infinity;
-    lose.forEach((p, i) => { const d = Math.hypot(p.x - def.bei[0], p.z - def.bei[1]); if (d < bd) { bd = d; best = i; } });
+    lose.forEach((p, i) => { if (p.fueller) return; const d = Math.hypot(p.x - def.bei[0], p.z - def.bei[1]); if (d < bd) { bd = d; best = i; } });
     if (best < 0 || bd > 6) continue;
     const p = lose[best], nx = -Math.sin(p.dreh), nz = Math.cos(p.dreh);
     const vorn = aufStrasse({ x: p.x + nx * (p.d / 2 + 8), z: p.z + nz * (p.d / 2 + 8) }) ? 0 : Math.PI;   // +v must face the street
@@ -68,7 +68,7 @@ export function baueGraubox() {
     let h = p.hoehe;
     if (key === 'brask') h = 170;
     else if (key) h = Math.max(h, 14);
-    const teil = { art: 'haus', cx: p.x, cz: p.z, w: p.w, d: p.d, dreh: p.dreh, y0: 0, y1: h, viertel: p.viertel, ort: key, farbe: key ? ORTFARBE[key] : null };
+    const teil = { art: 'haus', cx: p.x, cz: p.z, w: p.w, d: p.d, dreh: p.dreh, y0: 0, y1: h, reihe: p.reihe, viertel: p.viertel, ort: key, farbe: key ? ORTFARBE[key] : null };
     if (key === 'brask') teil.wahrzeichen = 'brask';
     stelle(teil, { haus: true, ort: key });
     if (key === 'funkhaus') stelle({ art: 'mast', wahrzeichen: 'sendemast', cx: p.x, cz: p.z, w: 2.2, d: 2.2, dreh: p.dreh, y0: h, y1: 115 }, null);
@@ -139,6 +139,7 @@ export function baueGraubox() {
       const lang = k < 6 ? 1.2 : 4, mitte = k < 6 ? k * 1.2 + 0.6 : 7.2 + 2, h = Math.min(6, k + 1) * 0.45;
       stelle({ art: 'rampe', cx: c.x + rx * mitte, cz: c.z + rz * mitte, w: lang, d: 2.6, dreh, y0: 0, y1: h }, { deckung: true, hochpunkt: k === 6 });
     }
+    teile.push({ art: 'stellung', cx: c.x, cz: c.z, dreh, w: 0.1, d: 0.1, y0: 0, y1: 0 });   // the defence post model on it (dinge.glb), no collision of its own
     hochpunkte.push(c);
   };
   // fight places of the campaign: a ramp up high and two barricades at the nearest free kerb (or on the plaza rim)

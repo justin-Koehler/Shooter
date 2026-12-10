@@ -182,6 +182,11 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
     }
     if (t.art === 'lampe') { lampen.kasten(t, col('#ffffff')); continue; }   // ceiling lamps of the interiors: they go out in the dark minute
     c = col(t.farbe || FARBE[t.art] || FARBE.grau);
+    if (t.art === 'stellung') {
+      if (dingModelle && dingModelle.stellung) dliste.push({ modell: 'stellung', m: new THREE.Matrix4().compose(new THREE.Vector3(t.cx, 0, t.cz), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -t.dreh), new THREE.Vector3(1, 1, 1)) });
+      continue;
+    }
+    if (t.art === 'rampe' && dingModelle && dingModelle.stellung) continue;   // drawn by the defence post model
     if (t.art === 'rampe') {   // Baustellentreppe: Bohlen in Holz, gelb-schwarze Kanten, dunkle Fuge unten
       const h = col(['#b9824a', '#a8743f', '#c48f55'][Math.floor(r() * 3)]);
       haeuser.kasten(t, h, h.clone().multiplyScalar(1.12));
@@ -211,7 +216,12 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
   // screens all over the city (strassenplan.js): thin boxes on the walls, the same material and broadcast as on the plaza
   const wandSchirme = leben.plan.fassade.filter((f) => f.art === 'schirm').map((f) => ({ cx: f.x + f.nx * 0.14, cz: f.z + f.nz * 0.14, w: f.breit, d: 0.28, y0: f.y, y1: f.y + f.hoch, dreh: Math.atan2(-f.nx, f.nz) }));
   const wandS = new Sammler();
-  for (const t of wandSchirme) wandS.kasten(t, col('#ffffff'));
+  for (const t of wandSchirme) {   // the screen, a dark steel frame behind it on the wall and two brackets: nothing floats
+    wandS.kasten(t, col('#ffffff'));
+    const nx = -Math.sin(t.dreh), nz = Math.cos(t.dreh), c0 = Math.cos(t.dreh), s0 = Math.sin(t.dreh);
+    haeuser.kasten({ cx: t.cx - nx * 0.02, cz: t.cz - nz * 0.02, w: t.w + 0.4, d: 0.24, dreh: t.dreh, y0: t.y0 - 0.2, y1: t.y1 + 0.2 }, col('#262b33'));
+    for (const q of [-0.35, 0.35]) haeuser.kasten({ cx: t.cx + c0 * q * t.w - nx * 0.05, cz: t.cz + s0 * q * t.w - nz * 0.05, w: 0.16, d: 0.4, dreh: t.dreh, y0: t.y1 + 0.2, y1: t.y1 + 0.75 }, col('#ffc21a'));
+  }
   const mBoden = boden.mesh(BS.grund, 'boden'); mBoden.receiveShadow = true;
   const mAsphalt = asphalt.mesh(BS.asphalt, 'asphalt'); mAsphalt.receiveShadow = true;
   const mHaus = haeuser.mesh(M.matt, 'haeuser'); mHaus.castShadow = true; mHaus.receiveShadow = true;
