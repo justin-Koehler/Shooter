@@ -178,3 +178,27 @@ test('Funk beim Halten: eine Zeile mit "bei" wartet, bis nur noch so viele Sekun
   assert.ok(wann['Zum Schluss.'] > 30 && wann['Zum Schluss.'] < 36, 'zum Schluss nach ' + wann['Zum Schluss.']);
   assert.equal(k.zustand, 'ende');
 });
+
+// Tutorial (Justin, 10 Dec): a 'lerne' step waits until the player did the action once – or gives up after a while
+test('lerne: done when the action was done, never blocks', async () => {
+  const { Kampagne } = await import('../quelle/kampagne.js');
+  const zahl = { laufen: 0 };
+  const w = { ort: () => ({ x: 0, z: 0 }), lebend: () => 0, funk() {}, ziel(t) { w.t = t; }, marke() {}, zeit() {}, wetter() {}, weiter: () => false, boss() {}, uebung: (was) => zahl[was] || 0 };
+  const m = { id: 't', kapitel: 1, titel: 'T', start: [0, 0], schritte: [{ typ: 'lerne', was: 'laufen', text: 'Walk' }, { typ: 'lerne', was: 'springen', text: 'Jump', sekunden: 3 }, { typ: 'funk', wer: 'mara', text: 'Done.' }] };
+  const k = new Kampagne([m], w, { mission: 0 });
+  k.schritt(0.1);
+  assert.equal(k.schrittNr, 0); assert.match(w.t, /^Tutorial: Walk/);
+  for (let i = 0; i < 10; i++) k.schritt(0.1);
+  assert.equal(k.schrittNr, 0, 'not done while standing still');
+  zahl.laufen = 2; k.schritt(0.1);
+  assert.equal(k.schrittNr, 1, 'walked: next');
+  for (let i = 0; i < 35; i++) k.schritt(0.1);
+  assert.equal(k.schrittNr, 2, 'never pressed jump: moves on after its time');
+});
+
+test('varied lines: the monument call is not always the same', async () => {
+  const { SPRUECHE } = await import('../quelle/kampagne.js');
+  assert.ok(SPRUECHE.leuteFort.length >= 4);
+  assert.equal(SPRUECHE.leuteFort[0], "They're taking someone from the monument! Ten seconds, Jonas!", 'the recorded line stays first');
+  for (const l of Object.values(SPRUECHE).flat()) assert.ok(l.length <= 170);
+});

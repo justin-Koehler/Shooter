@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { ladeGlb, flach } from '../quelle/modelle.js';
-import { HAUSTYPEN, waehleTyp } from '../quelle/haeuserbild.js';
+import { HAUSTYPEN, waehleTyp, waehleModell, pierSieben, VARIANTEN } from '../quelle/haeuserbild.js';
 import { baueGraubox } from '../quelle/lichtgrau.js';
 
 const BYTES = new Uint8Array(fs.readFileSync(new URL('../modelle/haeuser.glb', import.meta.url)));
@@ -42,4 +42,18 @@ test('bau_*.glb: Story-Gebäude laden, Stoffe bekannt, Dreiecke im Rahmen', asyn
     assert.ok(d > 3000 && d <= (DECKEL[k] || 20000), `${k}: ${d} Dreiecke`);
     for (const t of teile) assert.ok(ARTEN.has(t.art), `${k}: Stoff ${t.art}`);
   }
+});
+
+test('Vielfalt: jeder Grundtyp hat eine Variante, die Viertel mischen sie; PIER 7 steht genau einmal', () => {
+  for (const [n, v] of Object.entries(VARIANTEN)) { assert.ok(v.length >= 2, n); for (const x of v) assert.ok(M[x], x); }
+  assert.ok(M.speicher_pier7, 'speicher_pier7');
+  const lose = baueGraubox().teile.filter((q) => q.art === 'haus' && !q.ort);
+  const je = {};
+  for (const t of lose) { const g = waehleTyp(t); (je[g] || (je[g] = new Set())).add(waehleModell(t, M)); }
+  for (const [g, s] of Object.entries(je)) if ([...lose].filter((t) => waehleTyp(t) === g).length >= 6) assert.ok(s.size >= 2, `${g}: nur ein Modell`);
+  const p = pierSieben(lose);
+  assert.ok(p && waehleTyp(p) === 'speicher_g', 'one big warehouse at the harbour');
+  // the sign is in exactly one model: the warehouse types every other lot uses carry no lettering
+  const schrift = (n) => flach(M[n]).reduce((a, t) => a + (t.geo.index ? t.geo.index.count : t.geo.attributes.position.count) / 3, 0);
+  assert.ok(schrift('speicher_pier7') > schrift('speicher_g'), 'PIER 7 has its letters and the ramp');
 });

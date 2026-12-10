@@ -8,7 +8,7 @@ import { baueLichtbild } from './lichtbild.js';
 import { platzAufbau, platzKaesten } from './platzaufbau.js';
 import { nutzeNetz, naechstesZiel } from './pfad.js';
 import { Leitlicht } from './leitlicht.js';
-import { Brenner, FUNKE, flaschenKnall } from './funke.js';
+import { Brenner, FUNKE, flaschenKnall, hitzeZustand } from './funke.js';
 import { Flaschen } from './flasche.js';
 import { Feuerbild } from './feuerbild.js';
 import { imBau } from './innen.js';
@@ -26,7 +26,10 @@ import { Himmel, ZEITEN } from './himmel.js';
 import { Bild } from './bild.js';
 import { Eingabe } from './eingabe.js';
 import { Spieler } from './spieler.js';
-import { STUFEN, naechsteStufe, startStufe } from './stufen.js';
+import { STUFEN, startStufe, regle, neuerRegler } from './stufen.js';
+import { platzWelle, verstaerke } from './platzwellen.js';
+import { BAEUME, lies as liesSkill, missionGeschafft, platzWelle as platzPunkte, naechste as naechsterSkill, kaufe as kaufeSkill, wende as wendeSkill } from './fertigkeiten.js';
+import { BLITZ as BLITZ_WERTE } from './helden.js';
 import { Wetter } from './wetter.js';
 import { Luft } from './luft.js';
 import { Blaster } from './blaster.js';
@@ -313,14 +316,19 @@ async function start() {
     faeuste.neu(); blitzK.neu(); volta.neu(); heldenbild.stab(null); kraefte.neu();
   };
 
-  addEventListener('resize', () => bild.groesse());
+  // resize (full screen fires a burst of them): one rebuild 150 ms after the last
+  let groesseUhr = 0;
+  addEventListener('resize', () => { clearTimeout(groesseUhr); groesseUhr = setTimeout(() => bild.groesse(), 150); });
+  // a lost WebGL context (too little GPU memory, a driver reset) no longer kills the game: pause, wait, rebuild the passes
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); bild.verloren = true; if (lauf.art !== 'menue' && !lauf.pause) pause(true); anzeige.hinweis('Graphics reset – one moment', 3); });
+  canvas.addEventListener('webglcontextrestored', () => { bild.verloren = false; bild.skala = Math.min(bild.skala, 0.85); setzeStufe(spiel.stufe); });
 
   const setzeZeit = (n) => { if (!ZEITEN[n] || n === spiel.zeit) return; spiel.zeit = n; himmel.setze(n); if (W.innenLicht) W.innenLicht(n !== 'dunkel' && n !== 'stromlos'); $('k-zeit').textContent = ZEITEN[n].name; };
   const naechsteZeit = () => { const n = Object.keys(ZEITEN); setzeZeit(n[(n.indexOf(spiel.zeit) + 1) % n.length]); };
   $('k-zeit').textContent = ZEITEN[zeit].name;
   $('k-zeit').onclick = naechsteZeit;
   const setzeStufe = (n) => { if (!STUFEN[n]) return; spiel.stufe = n; himmel.schatten(STUFEN[n].schatten); bild.setze(n, scene, kamera); $('k-stufe').textContent = 'Grafik: ' + n; merk.setz('stufe', n); };
-  const naechsteStufeVon = () => { const n = Object.keys(STUFEN); setzeStufe(n[(n.indexOf(spiel.stufe) + 1) % n.length]); };
+  const naechsteStufeVon = () => { const n = Object.keys(STUFEN); bild.skala = 1; regler = neuerRegler(); setzeStufe(n[(n.indexOf(spiel.stufe) + 1) % n.length]); };
   $('k-stufe').textContent = 'Grafik: ' + stufe;
   $('k-stufe').onclick = naechsteStufeVon;
 
@@ -332,12 +340,36 @@ async function start() {
   const staerke = () => {
     let f = SCHWER[spiel.schwer] * (handy ? 0.8 : 1);
     if (lauf.wellen) f *= 0.7 + 0.04 * Math.max(0, lauf.wellen.welle - 1);
+    else if (lauf.platz && lauf.platz.plan) f *= lauf.platz.plan.schaden;   // plaza waves: every wave hits harder
     else if (lauf.kampagne && lauf.kampagne.aktuell) f *= KAPITEL_STAERKE[lauf.kampagne.aktuell.kapitel - 1] || 1;
     return f;
   };
   const kampagneStand = () => Math.max(0, Math.min(MISSIONEN.length, parseInt(merk.hol(KAMPAGNE_SPEICHER) || '0', 10) || 0));
   const vollesMagazin = () => Object.assign(blaster, { magazin: blaster.groesse, rest: 0, warte: 0, streuung: 0 });
 
+  const uebung = { laufen: 0, umsehen: 0, rennen: 0, feuer: 0, gier: null };
+  // skill tree (fertigkeiten.js): points from missions, side goals and plaza waves, spent in the Station 9 workshop
+  let skill = liesSkill(merk.hol('fertigkeiten'));
+  const skillTabellen = { funke: FUNKE, faust: FAUST, blitz: BLITZ_WERTE };
+  wendeSkill(skill, skillTabellen);
+  const skillFrei = () => ({ zweit: merk.hol('frei_zweit') === '1' || kampagneStand() > MISSIONEN.findIndex((m) => m.id === 'wache9') });
+  const skillPunkt = (r, warum) => { skill = r.st; merk.setz('fertigkeiten', JSON.stringify(skill)); if (r.dazu > 0) anzeige.hinweis(`+${r.dazu} skill point${r.dazu > 1 ? 's' : ''}${warum ? ' – ' + warum : ''} · Station 9 workshop`, 3); };
+  const werkstatt = () => {
+    const frei = skillFrei(), L = $('w-liste');
+    $('w-punkte').textContent = String(skill.punkte);
+    L.textContent = '';
+    for (const [held, B] of Object.entries(BAEUME)) {
+      const n = skill.gekauft[held] || 0, k = naechsterSkill(skill, held, frei), box = document.createElement('div');
+      box.className = 'ast' + (held === spiel.heldId ? ' mein' : '');
+      box.innerHTML = `<h3>${HELDEN[held].name} · ${B.name}</h3>` + B.stufen.map((st, i) => `<div class="stufe ${i < n ? 'hat' : i === n ? 'naechste' : ''}"><b>${i + 1}. ${st.name}</b><small>${st.text}${st.frei && !frei[st.frei] ? ' – unlocked in the story' : ''}</small></div>`).join('');
+      const b = document.createElement('button');
+      b.dataset.a = 'skill'; b.dataset.w = held;
+      b.innerHTML = k.geht ? `<b>Learn ${k.stufe.name}</b><small>1 point</small>` : `<b>${k.grund === 'complete' ? 'Complete' : k.grund === 'story' ? 'Locked' : 'Learn ' + k.stufe.name}</b><small>${k.grund === 'points' ? 'no points left' : k.grund === 'story' ? 'Mara builds it in mission 3' : 'every step learned'}</small>`;
+      if (!k.geht) b.classList.add('zu');
+      box.appendChild(b); L.appendChild(box);
+    }
+    menue.zeige('werkstatt');
+  };
   // Die Kampagne spricht nur über diese schmale Schnittstelle mit dem Spiel.
   const welt = {
     // co-op: whichever player is closer to the mark counts (either of you can reach a place)
@@ -379,7 +411,26 @@ async function start() {
     bisPause: () => musik.bisPause(),
     ziel: (text) => anzeige.ziel(text),
     marke: (o) => { lauf.marke = o; leit.setze(o, spieler.k); const L = gefecht.bild.marken; L.length = 0; if (o) L.push({ x: o[0], z: o[1] }); },
-    zeit: (n) => { const aus = n === 'dunkel' || n === 'stromlos'; setzeZeit(n); kernHalo(aus); if (W.schirme) W.schirme(aus ? 'aus' : spiel.schirme || 'an'); },
+    // power cut: every lamp, window and sign goes dark – only the screens stay lit (Brask's own power; Justin, 10 Dec)
+    zeit: (n) => { const aus = n === 'dunkel' || n === 'stromlos'; setzeZeit(n); kernHalo(aus); if (W.schirme) W.schirme(n === 'dunkel' ? 'aus' : spiel.schirme || 'an'); },
+    // tutorial (step 'lerne'): how much of an action the player has done so far, and the key for it on this hero
+    uebung: (was) => {
+      const z = eingabe.zahl, chip = (HELDEN[spiel.heldId] || HELDEN.funke).chips[0] || {};
+      if (was === 'springen') return z.sprung || 0;
+      if (was === 'kraft') return z.kraft || 0;
+      if (was === 'zweit') return (z.rechts || 0) + (chip.taste === 'Shift' ? z.umschalt || 0 : 0) + (chip.taste === 'C' ? z.ausweichen || 0 : 0);
+      return uebung[was] || 0;
+    },
+    lerneText: (was) => {
+      const H = HELDEN[spiel.heldId] || HELDEN.funke, chip = H.chips[0] || {};
+      if (was === 'zweit' && chip.name) return handy ? `Second attack – tap ${chip.touch || chip.name}: ${chip.name}` : `Second attack – ${chip.taste === 'RMB' ? 'right click' : chip.taste}: ${chip.name}`;
+      if (was === 'rennen' && spiel.heldId === 'volta') return handy ? 'Fly – hold UP' : 'Fly – hold Space';
+      if (handy) return { laufen: 'Walk along the Harbor Front – left thumb', umsehen: 'Look around – right thumb', springen: 'Jump – tap UP', rennen: 'Sprint – tap RUN, then walk', feuer: 'Fire a few rounds over the water – hold FIRE' }[was] || null;
+      return null;
+    },
+    gelernt: () => anzeige.hinweis('Good', 0.9),
+    // something Mara builds in the story (chapter 1, mission 3: the pressure valve on the right mouse button)
+    frei: (was) => { merk.setz('frei_' + was, '1'); anzeige.hinweis(was === 'zweit' ? 'New: vent pressure – right click' : 'New ability', 2.4); },
     schirme: (art) => { spiel.schirme = art; if (W.schirme) W.schirme(art); },
     wetter: (was) => { wetter.erzwinge(was); wetter.rest = 1e9; },
     // back to a point: inside a building, onto the nearest floor of it (the mission start: its own start point)
@@ -530,10 +581,10 @@ async function start() {
     } else if (art === 'platz') {
       // Bibel, Spielgefühl: der Test auf dem leeren Platz – laufen, schießen, ein einzelner Läufer, immer wieder
       if (!startOrt()) spieler.setzeOrt(0, 10, 0);
-      lauf.platz = { uhr: 2.5, n: 0 };
+      lauf.platz = { welle: 0, pause: 4, laeuft: false, drops: [], dropUhr: 0, rekord: parseInt(merk.hol('platzRekord') || '0', 10) || 0 };
       verkehr.raeumen = true;
       setzeZeit(url.get('zeit') || 'abend');
-      anzeige.ziel('Empty plaza – use the cover and the high point. Walker pairs and, every fourth round, a Breaker that tears down your cover.');
+      anzeige.ziel('Plaza waves – use the cover and the high point. Every wave is harder.');
     } else if (art === 'mit') {
       // co-op guest: the host runs the world; start next to Funke
       if (spiel.heldId !== 'volta') waehleHeld('volta');
@@ -618,7 +669,9 @@ async function start() {
     else if (a === 'beitreten') koop.tritt($('z-eingabe').value);
     else if (a === 'trennen') { netz.zu(); koop.zeige(); }
     else if (a === 'einstellungen') { einstellInfo(); menue.zeige('einstellungen'); }
-    else if (a === 'grafik') { setzeStufe(w); einstellInfo(); }
+    else if (a === 'werkstatt') werkstatt();
+    else if (a === 'skill') { const r = kaufeSkill(skill, w, skillFrei()); if (r.ok) { skill = r.st; merk.setz('fertigkeiten', JSON.stringify(skill)); wendeSkill(skill, skillTabellen); klang.sammeln(); } menue.zeige('werkstatt', false); werkstatt(); }
+    else if (a === 'grafik') { bild.skala = 1; regler = neuerRegler(); setzeStufe(w); einstellInfo(); }
     else if (a === 'wackeln') { spieler.wackeln = w === 'an'; merk.setz('wackeln', w); einstellInfo(); }
     else if (a === 'schwer') { if (SCHWER[w]) { spiel.schwer = w; merk.setz('schwer', w); } einstellInfo(); }
     else if (a === 'weiter') pause(false);
@@ -876,7 +929,7 @@ async function start() {
   };
 
   // Hauptschleife
-  let zuletzt = performance.now(), fpsZeit = 0, fpsBilder = 0, langsam = 0, zeitlupe = 0;
+  let zuletzt = performance.now(), fpsZeit = 0, fpsBilder = 0, zeitlupe = 0, regler = neuerRegler();
   const LICHT = { tag: 1, abend: 0.62, nacht: 0.34 };
   // --- Funke (player's table, 9 December): overheat, vent pressure (RMB), pressure tank (E), Halligan (V), flamethrower ultimate
   // a pressure tank goes off: the blast was worked out from the rifle's heat (or full force when a Breaker tore it open)
@@ -924,8 +977,11 @@ async function start() {
     const zweit = eingabe.war('rechts'), kraft = eingabe.war('kraft') || (eingabe.touch && eingabe.war('nachladen'));
     const hieb = eingabe.war('nahkampf') || (eingabe.touch && eingabe.war('ausweichen'));
     if (!darf) { if (zweit) eingabe.halte('rechts'); if (kraft) eingabe.halte('kraft'); if (hieb) eingabe.halte('nahkampf'); }   // vorgemerkte Eingabe
-    // RMB: vent pressure – the whole ember in one burst of fire, then the rifle is cold
-    if (darf && zweit) {
+    // RMB: vent pressure – the whole ember in one burst of fire, then the rifle is cold. In the campaign Mara builds the valve
+    // from a robot core in mission 3 (Back to Station 9); before that the right click does nothing
+    const ventil = lauf.art !== 'kampagne' || merk.hol('frei_zweit') === '1' || kampagneStand() > MISSIONEN.findIndex((m) => m.id === 'wache9');
+    if (darf && zweit && !ventil) anzeige.hinweis('No valve yet – Mara is working on it', 1.2);
+    if (darf && zweit && ventil) {
       const p = brenner.ablassen();
       if (!p) { klang.leer(); if (!brenner.ueberhitzt) anzeige.hinweis('Heat the rifle to half first', 0.8); }
       else {
@@ -1091,6 +1147,12 @@ async function start() {
       spieler.darfRennen = spiel.heldId !== 'volta' && (lauf.art === 'frei' || spiel.heldId === 'funke' || !held.erschoepft);   // Volta does not sprint   // bible v2: Funke has no stamina
       spieler.schritt(dt, gefecht.extraSpieler);
       schrittTon(dt);
+      // tutorial counters (kampagne.js, step 'lerne')
+      if (eingabe.vor || eingabe.seit) uebung.laufen += dt;
+      if ((eingabe.rennen && eingabe.vor > 0.3) || (spiel.heldId === 'volta' && eingabe.hoch())) uebung.rennen += dt;
+      if (eingabe.feuer) uebung.feuer += dt;
+      if (uebung.gier !== null) { let a = spieler.gier - uebung.gier; a = Math.atan2(Math.sin(a), Math.cos(a)); uebung.umsehen += Math.abs(a); }
+      uebung.gier = spieler.gier;
       if (lauf.art !== 'frei' && spiel.heldId !== 'funke' && spieler.tempo > 6.5 && spieler.k.boden && spieler.dash <= 0) held.rennt(dt);
       if (gefecht.arena) gefecht.arena.halte(spieler.k);
     }
@@ -1173,7 +1235,7 @@ async function start() {
             else if (spiel.heldId === 'granit') held.ausdauer = Math.min(held.ausdauerMax, held.ausdauer + GEFUEHL.nahEnergie);
           }
           lauf.roboter++; if (lauf.wellen) { const pk = punkteFuer(e.g.art, lauf.wellen.welle, e.kopf); lauf.punkte += pk; anzeige.hinweis(`+${pk}${e.kopf ? '  Headshot' : ''}`, 0.9); } }
-        else if (e.typ === 'schiffAbgeschossen') { if (lauf.platz) lauf.platz.unterwegs = false; if (lauf.wellen) lauf.punkte += 400; anzeige.hinweis('Landing ship down  +400', 1.6); }
+        else if (e.typ === 'schiffAbgeschossen') { if (lauf.wellen) lauf.punkte += 400; anzeige.hinweis('Landing ship down  +400', 1.6); }
         else if (e.typ === 'gesammelt' && e.ding.art === 'herz') anzeige.hinweis('+35 health', 1.2);
         else if (e.typ === 'gesammelt' && (e.ding.art === 'bewohner' || e.ding.art === 'kater')) {
           const n = e.ding.name || 'Resident';
@@ -1181,7 +1243,7 @@ async function start() {
         }
         else kraefte.ereignis(e);
       }
-      if (held.tot && !lauf.tot) { gnade.tod(spieler.k.x, spieler.k.z); kraefte.neu(false); lauf.tot = 0.0001; spieler.gesperrt = true; eingabe.feuer = false; anzeige.gefallen(true, lauf.art === 'kampagne' ? 'Back to the last safe point' : ''); klang.gefallen(); musik.schnitt(); stimme.still(); }
+      if (held.tot && !lauf.tot) { lauf.gefallen = true; gnade.tod(spieler.k.x, spieler.k.z); kraefte.neu(false); lauf.tot = 0.0001; spieler.gesperrt = true; eingabe.feuer = false; anzeige.gefallen(true, lauf.art === 'kampagne' ? 'Back to the last safe point' : ''); klang.gefallen(); musik.schnitt(); stimme.still(); }
       if (lauf.tot) { lauf.tot += dt; spieler.auge = Math.max(0.5, 1.66 - lauf.tot * 2); if (lauf.tot > 2.6) nachTod(); }
 
       const k = spieler.k;
@@ -1216,18 +1278,33 @@ async function start() {
         anzeige.punkte(lauf.punkte);
       }
       // Kampagne
-      if (lauf.platz && schlacht.gegner.length) lauf.platz.unterwegs = false;   // der Läufer ist gelandet
-      if (lauf.platz && !lauf.tot && !schlacht.gegner.length && !lauf.platz.unterwegs) {
-        lauf.platz.uhr -= dt;
-        if (lauf.platz.uhr <= 0) {
-          const q = gefecht.plaetze(1, [spieler.k.x, spieler.k.z], 22, 34)[0];
-          if (q) {
-            const n = lauf.platz.n, brecher = n % 4 === 3, zwei = !brecher && n % 3 === 2;
-            gefecht.landen(q.x, q.z, brecher ? ['brecher', 'laeufer', 'laeufer'] : zwei ? ['laeufer', 'laeufer'] : ['laeufer']);
-            lauf.platz.n++; lauf.platz.unterwegs = true;
-            anzeige.ziel(brecher ? `Empty plaza · round ${lauf.platz.n}: a Breaker tears down your cover` : zwei ? `Empty plaza · round ${lauf.platz.n}: a Walker pair` : `Empty plaza · round ${lauf.platz.n}`);
+      // Plaza in waves (platzwellen.js; Justin, 10 Dec): announced waves, a short break, each wave harder
+      if (lauf.platz && !lauf.tot) {
+        const P = lauf.platz, lebend = gefecht.lebend();
+        if (!P.laeuft) {
+          P.pause -= dt;
+          anzeige.ziel(`Plaza · wave ${P.welle + 1} in ${Math.max(0, Math.ceil(P.pause))} s${P.welle ? ` · best: wave ${P.rekord}` : ''}`);
+          if (P.pause <= 0) {
+            P.welle++; P.plan = platzWelle(P.welle); P.drops = P.plan.drops.slice(); P.dropUhr = 0; P.laeuft = true;
+            anzeige.banner(`Wave ${P.welle}`, P.plan.text, P.plan.neu ? 3.4 : 2.6, P.plan.neu ? 'blau' : ''); klang.fanfare();
           }
-          lauf.platz.uhr = 1.5;
+        } else {
+          P.dropUhr -= dt;
+          if (P.drops.length && P.dropUhr <= 0) {
+            // always in the middle of the plaza (Justin, 10 Dec), around the monument
+            const M0 = GB ? [GB.start.blick.x, GB.start.blick.z] : [0, 0], q = gefecht.plaetze(1, M0, 6, 16)[0] || { x: M0[0] + 9, z: M0[1] };
+            const fr = P.drops.shift(); if (fr[0] === 'koloss') gefecht.setze('koloss', q.x, q.z); else gefecht.landen(q.x, q.z, fr);
+            P.dropUhr = P.plan.abstand;
+          }
+          for (const g of schlacht.gegner) if (!g.welleN) { g.welleN = P.welle; verstaerke(g, P.plan); }   // this wave's life, armour, speed
+          const rest = P.drops.reduce((a, d) => a + d.length, 0) + lebend;
+          anzeige.ziel(`Plaza · wave ${P.welle} – ${rest} robots left`);
+          if (!P.drops.length && lebend === 0 && P.dropUhr < 0.6) {
+            P.laeuft = false; P.pause = P.plan.pause;
+            if (P.welle > P.rekord) { P.rekord = P.welle; merk.setz('platzRekord', String(P.welle)); }
+            held.heile(30); anzeige.hinweis(`Wave ${P.welle} cleared`, 2); klang.geschafft();
+            if (P.welle % 5 === 0) skillPunkt(platzPunkte(skill, P.welle), `plaza wave ${P.welle}`);
+          }
         }
       }
       // the music listens to the situation: robots near, shots, boss, ultimate (layer changes wait for the bar)
@@ -1251,6 +1328,9 @@ async function start() {
         ereignisse.schritt(dt);
         for (const e of lauf.kampagne.schritt(dt)) {
           if (koop.wirt() && ['start', 'geschafft', 'gesichert', 'leuteWeg', 'ende'].includes(e.typ)) netz.sende('ke', { typ: e.typ, titel: e.mission && e.mission.titel, kapitel: e.mission && e.mission.kapitel, rest: e.rest });
+          if (e.typ === 'start') { lauf.gefallen = false; lauf.verloren = false; }
+          if (e.typ === 'leuteWeg') lauf.verloren = true;
+          if (e.typ === 'geschafft' && !koop.gast()) { const neben = !lauf.gefallen && !lauf.verloren; skillPunkt(missionGeschafft(skill, e.mission.id, neben), neben ? 'side goal: nobody lost, never fell' : 'mission complete'); }
           if (e.typ === 'start') { verkehr.raeumen = true; anzeige.banner(e.mission.titel, `Chapter ${e.mission.kapitel} · ${KAPITEL[e.mission.kapitel - 1] || ''}`, 3.4); klang.fanfare(); musik.beginne({ summen: e.mission.licht === 'fest' }); }
           else if (e.typ === 'geschafft') {
             anzeige.banner('Mission complete', e.mission.titel, 3.4, 'blau'); musik.schnitt(3); klang.geschafft();
@@ -1281,7 +1361,9 @@ async function start() {
       anzeige.gegnerBalken(schlacht.gegner, kamera, _bv);
       if (istFunke && bildNr % 4 === 0) {
         let n = 0; for (const g of schlacht.gegner) if (g.leben > 0 && Math.hypot(g.k.x - k.x, g.k.z - k.z) < 45) n++;
-        anzeige.funke(true, brenner.hitze / 100, brenner.weiss ? 'weiss' : brenner.stufe >= 5 ? 'glut' : '', n, ereignisse.leuteZahl);
+        // the heat ring at the crosshair (Justin, 10 Dec: it did not show the overheat): grey track with a tick where venting
+        // becomes possible; past it the ring blinks red (right click ready), white at white heat, grey right after venting
+        anzeige.funke(true, brenner.hitze / 100, hitzeZustand(brenner), n, ereignisse.leuteZahl);
         schuss.hitze(brenner.hitze / 100, brenner.weiss);
         const bonus = Math.round((brenner.faktor - 1) * 100), hb = $('hitze-bonus');
         if (hb && hb.dataset.w !== String(bonus)) { hb.dataset.w = bonus; hb.textContent = bonus > 0 ? '+' + bonus + ' %' : ''; hb.className = brenner.stufe >= 7 ? 'glut' : ''; }
@@ -1397,14 +1479,19 @@ async function start() {
     filmSchritt(dt);
     bild.zeichne(dt);
     // Bildrate messen, bei Ruckeln eine Stufe herunter
-    fpsZeit += dt; fpsBilder++;
-    if (fpsZeit >= 2) {
+    // Bildrate messen (echte Zeit, nicht die Spielzeit mit Zeitlupe) und regeln: erst weniger Pixel, dann Schatten seltener,
+    // zuletzt eine Stufe hinunter (stufen.js, regle). ?skala=fest schaltet den Regler ab.
+    { const jetzt = performance.now(); fpsZeit += Math.min(0.25, (jetzt - (spiel.fpsUhr || jetzt)) / 1000); spiel.fpsUhr = jetzt; } fpsBilder++;
+    if (fpsZeit >= 1) {
       const fps = fpsBilder / fpsZeit;
       spiel.fps = fps; fpsZeit = 0; fpsBilder = 0;
       $('k-fps').textContent = Math.round(fps) + ' B/s';
-      if (eingabe.aktiv && !url.get('stufe')) {
-        langsam = fps < 26 ? langsam + 1 : 0;
-        if (langsam >= 2) { const n = naechsteStufe(spiel.stufe, fps); if (n !== spiel.stufe) setzeStufe(n); langsam = 0; }
+      if (eingabe.aktiv && !lauf.pause && url.get('skala') !== 'fest') {
+        const r = regle(regler, fps, { stufe: spiel.stufe, darfStufe: !url.get('stufe') });
+        if (r.stufe !== spiel.stufe) { bild.skala = r.skala; setzeStufe(r.stufe); }
+        else bild.setzeSkala(r.skala);
+        bild.schattenTakt = r.schattenTakt;
+        regler = r;
       }
     }
     if (!window.__bereit) { spiel.bilder = (spiel.bilder || 0) + 1; if (spiel.bilder > 2) window.__bereit = true; }

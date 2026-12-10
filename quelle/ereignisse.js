@@ -19,6 +19,10 @@
 //   leuteFrei  { i }                          freed: they run back to their place and crouch again
 //   leuteWeg   { i }                          led away for good: gone
 //   polizei    { ziel:[x,z], von:[[x,z],…] }  police officers come running (two from each point), take cover and fire at the robots
+//   evakuieren { nach:[x,z] }                 the police lead the civilians away from the monument (half the officers walk with them)
+//   funken     { ort:[x,z,y], dauer, farbe }  sparks spraying from a switchgear (Nour at the substation: a first hint of lightning)
+//   aussteigen { von:[x,z], nach:[x,z], n }   passengers climb out of the bus one by one and run off (City Hall)
+//   kreisen    { n, orte:[[x,z],…] }          transport ships already over the city, circling high over points all across it (mission 2)
 import * as THREE from 'three';
 import { Flotte } from './flotte.js';
 import { Flakbild } from './flakbild.js';
@@ -187,7 +191,7 @@ export class Ereignisse {
     if (this.w.klang) { if (this.w.klang.sirene) this.w.klang.sirene(false); if (this.w.klang.polizei) this.w.klang.polizei(false); }
   }
 
-  get leuteZahl() { return this.leute.filter((f) => !f.userData.weg).length; }
+  get leuteZahl() { return this.leute.filter((f) => !f.userData.weg && !f.userData.aus).length; }
 
   _spur(von, nach, stoff = SPUR_STOFF, tempo = 320, knall = false) {
     const m = this._netz(new THREE.Mesh(SPUR, stoff));
@@ -326,13 +330,15 @@ export class Ereignisse {
       for (const d of this.drohnen) if (d.zustand !== 'faellt') { d.zustand = 'abzug'; d.tempo = 26; }
     } else if (e.was === 'leute') {
       const [x, z] = e.ort, n = e.n || 8, r = e.r || 5.5;
-      for (const f of this.leute) { W.scene.remove(f); const k = this.netze.indexOf(f); if (k >= 0) this.netze.splice(k, 1); }
+      const bleiben = this.leute.filter((f) => f.userData.aus);   // passengers leaving the bus are not the crowd
+      for (const f of this.leute) { if (f.userData.aus) continue; W.scene.remove(f); const k = this.netze.indexOf(f); if (k >= 0) this.netze.splice(k, 1); }
       this.leute.length = 0;   // a restart of the step brings them back whole
       for (let i = 0; i < n; i++) {
         const a = i / n * Math.PI * 2 + 0.3, f = this._netz(figurNetz(MAENTEL[(i * 3 + (i >> 2)) % MAENTEL.length], W.leute, null, i));
         f.position.set(x + Math.cos(a) * r, 0, z + Math.sin(a) * r); f.userData.hocke(true);   // crouching
         f.rotation.y = Math.atan2(Math.cos(a), Math.sin(a)); this.leute.push(f);
       }
+      this.leute.push(...bleiben);
     } else if (e.was === 'kasten') {
       // Oskar's switch boxes: aus (new), an (switched: the effect appears), weg (the other of the pair goes dark)
       const K = this.kastenListe || (this.kastenListe = new Map());
@@ -366,6 +372,36 @@ export class Ereignisse {
         }
       });
       if (W.klang && W.klang.polizei) W.klang.polizei(true, 1);
+    } else if (e.was === 'evakuieren') {
+      // Justin, 10 Dec: the police lead the people away – they stand up and walk off in a loose line, officers beside them
+      const [nx, nz] = e.nach;
+      this.leute.filter((f) => !f.userData.weg).forEach((f, k) => {
+        const u = f.userData; u.hocke(false); f.position.y = 0;
+        u.fort = { ziel: { x: nx + ((k % 3) - 1) * 1.4, z: nz + Math.floor(k / 3) * 1.6 }, tempo: 1.7 + (k % 4) * 0.12, sicher: true };
+      });
+      this.laufend.filter((l) => l.art === 'polizei').forEach((l, k) => {
+        if (k % 2) return;
+        l.halt = { x: nx + (k % 4 ? 2.4 : -2.4), z: nz + 1 + k * 0.8 }; l.tempo = 1.9; l.geleit = true;
+      });
+    } else if (e.was === 'funken') {
+      this.laufend.push({ art: 'funken', ort: e.ort, t: 0, dauer: e.dauer || 8, farbe: e.farbe || [0.7, 0.85, 1.0] });
+    } else if (e.was === 'aussteigen') {
+      const [vx, vz] = e.von, [nx, nz] = e.nach, n = e.n || 10;
+      for (let i = 0; i < n; i++) {
+        const f = this._netz(figurNetz(MAENTEL[(i * 3 + 1) % MAENTEL.length], W.leute, null, 20 + i));
+        f.position.set(vx, 0, vz); f.visible = false; f.userData.aus = true; this.leute.push(f);
+        this.laufend.push({ art: 'aussteigen', f, t: 0, ab: i * 1.3, ziel: { x: nx + ((i % 3) - 1) * 2, z: nz + (i % 4) * 1.5 }, tempo: 3.6 + (i % 3) * 0.5 });
+      }
+    } else if (e.was === 'kreisen') {
+      // Justin, 10 Dec: in mission 2 the ships hang over the whole city, not only over the plaza
+      if (W.scene && !this.flotte) this.flotte = new Flotte(W.scene, W.modelle);
+      const orte = e.orte || [[0, 0]], n = e.n || orte.length;
+      for (let i = 0; i < n && this.flotte; i++) {
+        const [mx, mz] = orte[i % orte.length], a = i * 2.399;
+        const netz = { o: new THREE.Object3D(), lichter: [] };
+        netz.o.position.set(mx + Math.cos(a) * 40, 70 + (i % 5) * 7, mz + Math.sin(a) * 40);
+        this.drohnen.push({ art: 'skyhook', netz, zustand: 'kreisen', mitte: [mx, mz], fern: true, v: { x: 0, y: 0, z: 0 }, tempo: 16 + (i % 3) * 3, a, r: 40, nr: i });
+      }
     } else if (e.was === 'figur') {
       if (this.figuren.length >= 6) return;   // bible: at most six bystanders at once
       const f = this._netz(figurNetz(e.farbe || 0x3a4a6a, W.leute, e.art, this.figuren.length)), [x, z, y] = e.ort;
@@ -428,7 +464,7 @@ export class Ereignisse {
       const u = f.userData, z = u.fort;
       if (!z) continue;
       const dx = z.ziel.x - f.position.x, dz = z.ziel.z - f.position.z, l = Math.hypot(dx, dz), v = z.tempo * dt;
-      if (l <= v) { f.position.x = z.ziel.x; f.position.z = z.ziel.z; f.position.y = 0; u.gehe(0); if (z.heim) { u.fort = null; u.hocke(true); f.rotation.y = u.platz.gier; } continue; }
+      if (l <= v) { f.position.x = z.ziel.x; f.position.z = z.ziel.z; f.position.y = 0; u.gehe(0); if (z.heim) { u.fort = null; u.hocke(true); f.rotation.y = u.platz.gier; } else if (z.sicher) { u.fort = null; u.weg = true; f.visible = false; } continue; }
       f.position.x += dx / l * v; f.position.z += dz / l * v; f.rotation.y = Math.atan2(dx, dz);
       f.position.y = Math.abs(Math.sin(this.zeit * z.tempo * 4)) * 0.05; u.gehe(Math.sin(this.zeit * z.tempo * 4) * 0.6);
     }
@@ -507,9 +543,10 @@ export class Ereignisse {
         const an = Math.floor(this.zeit * 6) % 2 === 0;
         u.licht.material.color.setHex(an ? 0x3060ff : 0xff3030);
         if (W.klang && W.klang.polizei && W.spieler) W.klang.polizei(true, Math.min(1, Math.hypot(o.position.x - W.spieler.k.x, o.position.z - W.spieler.k.z) / 120));
+        if (l.geleit && d <= 0.5) { o.visible = false; this.laufend.splice(i, 1); continue; }   // gone with the people
         // parked: the officers fire at the nearest robot
         l.takt -= dt;
-        if (d <= 0.5 && l.takt <= 0 && W.gegner) {
+        if (!l.geleit && d <= 0.5 && l.takt <= 0 && W.gegner) {
           l.takt = 0.55 + Math.random() * 0.4;
           let ziel = null, best = 60;
           for (const g of W.gegner()) { if (g.leben <= 0) continue; const w = Math.hypot(g.k.x - o.position.x, g.k.z - o.position.z); if (w < best) { best = w; ziel = g; } }
@@ -521,6 +558,15 @@ export class Ereignisse {
             if (W.klang && W.spieler) W.klang.roboSchuss(Math.hypot(o.position.x - W.spieler.k.x, o.position.z - W.spieler.k.z));
           }
         }
+      } else if (l.art === 'funken') {
+        if (l.t > l.dauer) { this.laufend.splice(i, 1); continue; }
+        if (W.schuss && Math.random() < 0.35) { _a.set(l.ort[0], l.ort[2] || 1.2, l.ort[1]); W.schuss.funkenWurf(_a, { x: 0, y: 0.6, z: 0 }, 6 + Math.floor(Math.random() * 10), l.farbe, 8); }
+      } else if (l.art === 'aussteigen') {
+        // the passenger appears at the door after 'ab' seconds and runs off; gone once there
+        if (l.t < l.ab) continue;
+        const f = l.f, u = f.userData;
+        if (!f.visible && !u.weg) { f.visible = true; u.hocke(false); u.fort = { ziel: l.ziel, tempo: l.tempo, sicher: true }; }
+        if (u.weg || !u.fort) this.laufend.splice(i, 1);
       } else if (l.art === 'klopfen') {
         // bible: the Walker is polite – that is scarier than force
         if (!l.a && l.t > 0.2) { l.a = true; if (W.sag) W.sag('laeufer', '*Knock. Knock. Knock.*'); if (W.klang && W.klang.blech) W.klang.blech(0.4, false); }

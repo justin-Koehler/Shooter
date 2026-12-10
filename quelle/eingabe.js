@@ -8,7 +8,7 @@ export class Eingabe {
     this.feuer = false; this.rennen = false;
     this.zweit = false;                   // rechte Maustaste / SCHILD gehalten
     this.hochTouch = false;               // HOCH-Knopf gehalten (Schweben)
-    this.einmal = new Set(); this.zeit = new Map();              // Tasten, die einmal gedrückt wurden ('sprung', 'nachladen', 'flug', 'zeit', ...)
+    this.einmal = new Set(); this.zeit = new Map(); this.zahl = {};              // Tasten, die einmal gedrückt wurden ('sprung', 'nachladen', 'flug', 'zeit', ...)
     this.tasten = new Set();
     this.touch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
     this.gesperrt = false;                // Maus eingefangen?
@@ -115,7 +115,7 @@ export class Eingabe {
     this.bx = 0; this.by = 0;
     return { bx, by };
   }
-  _druck(name) { this.einmal.add(name); this.zeit.set(name, performance.now()); }
+  _druck(name) { this.einmal.add(name); this.zeit.set(name, performance.now()); this.zahl[name] = (this.zahl[name] || 0) + 1; }   // zahl: presses so far (tutorial)
   war(name) { return this.einmal.delete(name); }
   // Vorgemerkte Eingabe (Bibel, Nachsicht): ging die Aktion gerade nicht, bleibt der Druck kurz gemerkt.
   halte(name) { const z = this.zeit.get(name); if (z !== undefined && performance.now() - z <= GEFUEHL.puffer * 1000) this.einmal.add(name); }

@@ -5,6 +5,7 @@
 // Facades: awnings, shop signs, air conditioners; roofs: water tanks, antennas. Streets: dashes, zebras, manholes.
 import { laternen } from './leitweg.js';
 import { LICHTHAFEN, abstandZuLinie, imPolygon } from './lichthafen.js';
+import { pierSieben } from './haeuserbild.js';
 
 function lcg(saat) { let s = saat >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
@@ -219,8 +220,10 @@ export function planeStrassenleben(G, saat = 909) {
   // Own random numbers, so nothing else moves. Above the shops, well apart from each other.
   {
     const rs = lcg(saat + 77), stehen = [];
+    const pier = pierSieben(haeuser.filter((h) => h.art === 'haus' && !h.ort));   // its PIER 7 lettering stays free (Justin, 10 Dec)
     for (const h of haeuser) {
       if (h.art !== 'haus' || MODELLIERT[h.ort] || h.y1 < 9.5 || !imPolygon({ x: h.cx, z: h.cz }, kern)) continue;
+      if (h === pier) { for (let k = 0; k < 12; k++) rs(); continue; }   // same draws as its four sides, nothing else moves
       const c = Math.cos(h.dreh || 0), s = Math.sin(h.dreh || 0);
       for (const [ax, az] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const lx = ax * h.w / 2, lz = az * h.d / 2, mx = h.cx + lx * c - lz * s, mz = h.cz + lx * s + lz * c;

@@ -28,10 +28,11 @@ test('Umfang: 6 Kapitel, 28 bis 32 Missionen, 4 bis 6 je Kapitel', () => {
 
 test('jede Mission: 8 bis 16 Schritte, Funk am Anfang und am Ende, mindestens zwei Aufgaben', () => {
   for (const m of MISSIONEN) {
-    const n = m.schritte.length;
+    const S = m.schritte.filter((x) => x.typ !== 'lerne');   // the tutorial (mission 1) comes before the story and does not count
+    const n = S.length;
     assert.ok(n >= 8 && n <= 16, `${name(m)}: ${n} Schritte`);
-    assert.equal(m.schritte[0].typ, 'funk', `${name(m)} beginnt mit Funk`);
-    assert.equal(m.schritte[n - 1].typ, 'funk', `${name(m)} endet mit Funk`);
+    assert.equal(S[0].typ, 'funk', `${name(m)} beginnt mit Funk`);
+    assert.equal(S[n - 1].typ, 'funk', `${name(m)} endet mit Funk`);
     assert.ok(aufgaben(m).length >= 2, `${name(m)}: nur ${aufgaben(m).length} Aufgabe(n)`);
   }
 });
@@ -123,10 +124,15 @@ test('Abwechslung: keine zwei Missionen hintereinander mit demselben Ablauf', ()
   assert.equal(new Set(MISSIONEN.map((m) => m.titel)).size, MISSIONEN.length, 'jeder Titel nur einmal');
 });
 
-test('alle 25 Kreuzungen der Stadt kommen als Ort vor', () => {
-  const alle = MISSIONEN.flatMap(orte);
+test('alle 25 Kreuzungen der Stadt kommen als Ort vor', async () => {
+  // missions already in Lighthaven metres (lichthafen: true) count for the crossing whose Lighthaven place they are near
+  const { umrechner } = await import('../quelle/lichtkampagne.js'), lh = umrechner(null);
+  const alt = MISSIONEN.filter((m) => !m.lichthafen).flatMap(orte), neu = MISSIONEN.filter((m) => m.lichthafen).flatMap(orte);
   const fehlt = [];
-  for (const x of AV) for (const z of ST) if (!alle.some((o) => Math.abs(o[0] - x) <= 14 && Math.abs(o[1] - z) <= 9.5)) fehlt.push([x, z]);
+  for (const x of AV) for (const z of ST) {
+    const [lx, lz] = lh([x, z]);
+    if (!alt.some((o) => Math.abs(o[0] - x) <= 14 && Math.abs(o[1] - z) <= 9.5) && !neu.some((o) => Math.hypot(o[0] - lx, o[1] - lz) <= 45)) fehlt.push([x, z]);
+  }
   assert.deepEqual(fehlt, []);
 });
 

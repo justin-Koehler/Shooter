@@ -58,41 +58,62 @@ export const MISSIONEN = [
   {
     id: 'blech', kapitel: 1, titel: 'Tin on the Plaza', lichthafen: true, start: [-3, 195], blick: [-3, 400], zeit: 'nacht', licht: 'fest', wetter: 'trocken',   // licht fest: the Lights Festival, the whole city lit
     schritte: [
-      { typ: 'funk', wer: 'mara', text: 'Jonas. I know you quit. Look at the water.',
+      // tutorial inside the story (Justin, 10 Dec): looking comes with Mara's first line, sprinting with the run to the guns,
+      // the rifle's heat with the first Walkers, the pressure tank (E) before the plaza. A key shows only when it is needed.
+      { typ: 'funk', wer: 'mara', text: 'Jonas. I know you quit. Look at the water.', ziel: 'Look at the water',
         ereignis: [{ was: 'invasion', riese: [-140, 1750], von: [30, 1250], halt: [0, 300], n: 36, begleit: 18, tempo: 22 }] },
-      { typ: 'funk', wer: 'benno', text: 'Wave 44. Folks, something is coming toward the harbour. Something very big.' },
       { typ: 'funk', wer: 'funke', text: "That's not a ship, Mara. That thing is walking. And the lights in front of it – drones, carrying something.",
         ereignis: [{ was: 'sirene', an: true }] },
       { typ: 'funk', wer: 'benno', text: 'The harbour guns are firing! Lighthaven is shooting back!',
         ereignis: [{ was: 'flak', orte: [[-150, 196, 14], [-60, 200, 3], [45, 212, 3], [140, 246, 18], [240, 290, 3]], zeiten: [3.5, 6.5, 13, 18], drohnen: 14, erst: 2, dAbstand: 1.3, knalle: 0.6 }] },
-      { typ: 'warte', sekunden: 60, bis: 'nah', aufPause: true, dabei: [
-        { wer: 'mara', text: "Sirens. All of them at once. I haven't heard that since the fire." },
+      { typ: 'lerne', was: 'rennen', text: 'Sprint – hold Shift', sekunden: 8, dabei: [{ wer: 'mara', text: "Don't stand there, Jonas. The flak battery on the quay – get to it. Run!" }] },
+      { typ: 'geh', ort: [-56, 196], radius: 10, text: 'Sprint to the flak battery on the quay', dabei: [
+        { wer: 'benno', text: 'Wave 44. Folks, something is coming toward the harbour. Something very big.' },
+        { wer: 'mara', text: "Sirens. All of them at once. I haven't heard that since the fire." }] },
+      { typ: 'warte', sekunden: 40, bis: 'nah', aufPause: true, ziel: 'Watch the guns – count the drones that fall', dabei: [
         { wer: 'funke', text: 'Two down. Two. Out of all of those.' }] },
       { typ: 'setze', zeit: 'stromlos', ereignis: [{ was: 'strom' }] },
       { typ: 'funk', wer: 'mara', text: "The grid's gone – the whole city. They're splitting up, Jonas. Five are turning toward the plaza – the festival crowd is still there.",
         ereignis: [{ was: 'zumPlatz', ort: [0, 0], n: 5, verteilt: [[-300, -150], [250, -120], [-380, 60], [320, 80], [60, -280], [-160, -290]] }] },
-      { typ: 'kampf', ort: [-2, 110], gegner: { laeufer: 3 }, landen: true, text: 'A drone drops Walkers on Plaza Street – take them down',
+      { typ: 'kampf', ort: [-2, 110], gegner: { laeufer: 3 }, landen: true, text: 'Walkers on Plaza Street – keep hitting, the rifle heats up',
         tipp: "Their cores are the only light out there, Jonas. Shoot the orange, then move.",
         dabei: [
           { wer: 'funke', text: "One of them is coming down right in front of me." },
-          { wer: 'mara', text: "Their cores glow. In the dark that's all you need." }] },
+          { wer: 'mara', text: 'Watch the ring around your sight. Every hit heats the rifle, and a hot rifle hits harder. Keep hitting.' }] },
       { typ: 'geh', ort: [0, 45], radius: 12, text: 'Run up Plaza Street to the Plaza of Lights – people are still there',
         dabei: [
           { wer: 'funke', text: "I'm on my way. How many people?" },
           { wer: 'mara', text: "A few hundred got out. The rest are pressed against the monument. They can't see where to run." }] },
+      { typ: 'lerne', was: 'kraft', text: 'Throw a pressure tank – E', sekunden: 12, dabei: [{ wer: 'mara', text: 'Your breathing set has spare tanks. Throw one between them, then shoot it. Old firefighter trick, new use.' }] },
       { typ: 'sicher' },
-      { typ: 'halte', ueberleben: true, ort: [0, 0, 0], radius: 20, sekunden: 120, zugleich: 12, takt: 6, endlos: true, landen: true, schutz: { n: 8, r: 4.6, takt: 4 },
+      { typ: 'halte', ueberleben: true, ort: [0, 0, 0], radius: 20, sekunden: 60, zugleich: 12, takt: 6, endlos: true, landen: true, schutz: { n: 8, r: 4.6, takt: 4 },
         gegner: { laeufer: 15 }, text: 'Defend the people at the monument until the police arrive',
         tipp: "They don't shoot the people, Jonas – they take them. A pair at the monument leads someone off. Stop the pair within ten seconds and they come back.",
         dabei: [
           { wer: 'mara', text: "Police are on their way. Two minutes, Jonas. Keep them off those people." },
-          { wer: 'kommissar', text: 'Stay down! Behind the monument, all of you!', bei: 100 },
-          { wer: 'funke', text: 'They drop five at a time. Shoot the drone and the robots fall with it.', bei: 75 },
-          { wer: 'benno', text: "Wave 44, on battery. The plaza is dark. Someone down there is shooting back – and it glows orange.", bei: 40 }] },
-      { typ: 'funk', wer: 'kommissar', text: 'Lighthaven Police! Everybody down!',
-        ereignis: [{ was: 'polizei', ziel: [0, 0], von: [[-3, 44], [5, 50], [-10, 54]] }, { was: 'abzug' }, { was: 'rueckzug' }] },
-      { typ: 'warte', sekunden: 12, dabei: [{ wer: 'mara', text: "The drones are turning back to the sea. Whatever that was – it was a test." }] },
-      { typ: 'setze', zeit: 'nacht' },
+          { wer: 'kommissar', text: 'Stay down! Behind the monument, all of you!', bei: 50 },
+          { wer: 'funke', text: 'They drop five at a time. Shoot the drone and the robots fall with it.', bei: 35 },
+          { wer: 'benno', text: "Wave 44, on battery. The plaza is dark. Someone down there is shooting back – and it glows orange.", bei: 15 }] },
+      { typ: 'sicher' },
+      // the end of the plaza (Justin, 10 Dec): far too many – it should feel lost. Drones from every side, no let-up. At the
+      // worst moment (phasen, 30 s left) the police come in with their weapons drawn and fight with you to the end.
+      { typ: 'halte', ueberleben: true, ort: [0, 0, 0], radius: 22, sekunden: 65, zugleich: 18, takt: 3, endlos: true, landen: true,
+        gegner: { laeufer: 26 }, text: "They're coming from every side – hold on!",
+        tipp: 'Stay at the monument and keep moving around it. Throw a tank into the biggest group. The police are coming.',
+        phasen: [{ bei: 30, zugleich: 12, takt: 4, text: 'Hold the line together with the police', ereignis: [{ was: 'polizei', ziel: [0, 0], von: [[-3, 44], [5, 50], [-10, 54], [40, 8], [-40, -6]] }] }],
+        dabei: [
+          { wer: 'mara', text: "Jonas... there are too many. I count forty. Fifty. I can't—" },
+          { wer: 'funke', text: 'Then stop counting, Mara.' },
+          { wer: 'benno', text: "Wave 44. I can see the plaza from the roof. I'm sorry, folks. I don't know how to say this.", bei: 44 },
+          { wer: 'kommissar', text: 'Lighthaven Police! Weapons free – fire at those machines!', bei: 30 },
+          { wer: 'kommissar', text: 'Hold the line! Nobody else goes into a drone tonight!', bei: 12 }] },
+      // the police lead the people away from the monument (Justin, 10 Dec)
+      { typ: 'warte', sekunden: 14, ziel: 'The police lead the people to safety', ereignis: [{ was: 'abzug' }, { was: 'rueckzug' }, { was: 'evakuieren', nach: [0, 34] }], dabei: [
+        { wer: 'mara', text: "The drones are turning back to the sea. Whatever that was – it was a test." },
+        // once, so it is clear that Jonas and Funke are the same person (Justin, 10 Dec)
+        { wer: 'mara', text: "Jonas Funke. Twelve years at Station 9 and you still run toward the fire. They'll call you Funke again after tonight." }] },
+      // the emergency power comes on (zeit) and the Architect shows himself on every screen of the plaza (Justin, 10 Dec)
+      { typ: 'funk', zeit: 'nacht', wer: 'architekt', text: 'Lighthaven. Tonight you saw what I can switch off. Tomorrow I will show you what I can switch on.' },
       { typ: 'funk', wer: 'mara', text: "Emergency power's on. Bring me a core from one of those things. It burns hotter than anything I've got." },
     ],
   },
@@ -102,41 +123,44 @@ export const MISSIONEN = [
   //     the dark: the further west, the more robots they drop. At the Substation Funke holds the gate while Oskar works.
   //     Bauform: einführen (Oskar), vertiefen (der Weg, immer mehr Roboter), drehen (er duckt sich, man muss ihn schützen), abschließen (Licht).
   {
-    id: 'techniker', kapitel: 1, titel: 'The Long Way West', lichthafen: true, start: [0, 16], zeit: 'nacht', wetter: 'trocken',
+    id: 'techniker', kapitel: 1, titel: 'The Long Way West', lichthafen: true, start: [0, 16], startNah: 40, zeit: 'nacht', wetter: 'trocken',   // startNah: begins on the plaza where mission 1 ended (Justin, 10 Dec)
     schritte: [
       { typ: 'funk', wer: 'mara', text: "Emergency power won't last the night. The West Substation has to be restarted by hand – and the man who can do it is on your plaza." },
-      { typ: 'setze', zeit: 'stromlos', schirme: 'aus' },
+      // power cut again: only the screens glow; the transport ships hang over the whole city (Justin, 10 Dec)
+      { typ: 'setze', zeit: 'stromlos', ereignis: [{ was: 'kreisen', n: 16, orte: [[-380, 60], [-300, -150], [-200, 40], [-120, -260], [-60, 120], [0, -200], [60, -280], [150, -100], [250, -120], [320, 80], [-250, 160], [120, 140]] }] },
       { typ: 'funk', wer: 'oskar', text: "You're the one with the glowing gun? Oskar Lenz, thirty-one years with Lighthaven Power. I walk, you shoot." },
-      { typ: 'funk', wer: 'oskar', text: 'You a firefighter?' },
-      { typ: 'funk', wer: 'funke', text: 'Used to be.' },
+      { typ: 'funk', wer: 'oskar', text: 'You a firefighter?', dabei: [{ wer: 'funke', text: 'Used to be.' }] },
       // bible: Oskar is no burden – no life bar, he cannot die, the Legion never shoots at him. A Walker pair takes him
-      // along politely; Funke has ten seconds to get him back. He switches boxes and calls out robots.
-      { typ: 'begleite', wer: 'oskar', von: [3, 12], ort: [-381, 66], tempo: 3.3, frist: 10,
-        unterwegs: { alle: 55, start: 2, mehr: 0.6, gegner: ['laeufer', 'laeufer', 'spaeher'] },
+      // along politely; Funke has fifteen seconds to get him back. He calls out robots.
+      // Simpler (Justin, 10 Dec): no switch boxes, fewer and smaller drops, more time, he keeps up from further away.
+      { typ: 'begleite', wer: 'oskar', von: [3, 12], ort: [-381, 66], tempo: 3.4, frist: 15, nah: 24, kaesten: false,
+        unterwegs: { alle: 80, start: 2, mehr: 0.25, gegner: ['laeufer', 'laeufer'] },
         text: 'Escort Oskar to the West Substation',
-        tipp: "Walker pairs try to lead him away – stop them within ten seconds. Stand at a switch box and he'll turn it on: lamps blind Scouts, a red light halts Walkers.",
+        tipp: 'Stay close to Oskar. If a Walker pair leads him away, shoot one of them – you have fifteen seconds.',
         frei: ['Thank you. My knees thank you too.', "That's twice. I'm buying you a beer when this is over.", 'Right. Where were we? West.'],
         dabei: [
           { wer: 'oskar', text: "West along the old tram line. Don't worry about me, I've walked this street in worse." },
           { wer: 'mara', text: "The drones are following the dark, Jonas. Every block you go west, more of them come down." },
-          { wer: 'oskar', text: "Every box on this street is mine. Stand next to one and I'll show you what it does." },
           { wer: 'oskar', text: 'Left at the Star Theater. My first date was in there. She fell asleep in the second act.' },
           { wer: 'oskar', text: "Mrs Albers, third floor. I read her meter for twenty years. She's waving." }] },
       { typ: 'sicher' },
-      { typ: 'halte', ort: [-381, 66], radius: 22, sekunden: 45, zugleich: 10, takt: 6, endlos: true, landen: true,
-        gegner: { laeufer: 5, spaeher: 1 }, text: 'Hold the Substation gate while Oskar restarts the grid',
+      { typ: 'halte', ort: [-381, 66], radius: 22, sekunden: 45, zugleich: 7, takt: 7, endlos: true, landen: true,
+        gegner: { laeufer: 4 }, text: 'Hold the Substation gate while Oskar restarts the grid',
         tipp: 'Stay at the gate. Oskar needs forty-five seconds – the drones will keep coming until the lights are on.',
         dabei: [
           { wer: 'oskar', text: 'Breaker one... breaker two... come on, old girl.' },
           { wer: 'mara', text: 'Forty-five seconds, Jonas. Then the whole west side has light again.' },
           { wer: 'oskar', text: "Whoever wired this in 1987 owes me a beer. And an apology.", bei: 27 },
           { wer: 'oskar', text: 'Last one. Cover your eyes, Funke – when she comes back, she comes back bright.', bei: 9 }] },
-      { typ: 'setze', zeit: 'nacht', schirme: 'an', ereignis: [{ was: 'rueckzug' }, { was: 'film', ziel: [60, 140], hoch: 30, dauer: 4.2, dunkel: 1.2 }] },
+      { typ: 'setze', zeit: 'nacht', schirme: 'an', ereignis: [{ was: 'rueckzug' }, { was: 'abzug' }, { was: 'film', ziel: [60, 140], hoch: 30, dauer: 4.2, dunkel: 1.2 }] },
       { typ: 'funk', wer: 'mara', text: 'There it is. Lighthaven is back on the grid – street by street, all the way to the harbour.' },
       // bible: who sits in the control room – Nour Haddad, later Volta (first meeting, not playable yet)
-      { typ: 'funk', wer: 'oskar', text: 'Haddad. Who told you to hand over the grid?' },
-      { typ: 'funk', wer: 'nour', text: "The order had the right form. It said 'for the dark minute'. I signed in two seconds." },
+      // Nour stands at the switchgear (a real figure now); blue sparks jump to her hands – the first hint of Volta
+      { typ: 'funk', wer: 'oskar', text: 'Haddad. Who told you to hand over the grid?',
+        ereignis: [{ was: 'figur', ort: [-385, 71], blick: 2.6, farbe: 0x2f6fb0 }, { was: 'funken', ort: [-386.5, 69.5, 1.3], dauer: 14, farbe: [0.6, 0.8, 1.0] }] },
+      { typ: 'funk', wer: 'nour', text: "The order had the right form. It said 'for the festival blackout'. I signed in two seconds." },
       { typ: 'funk', wer: 'oskar', text: 'Then help me take it back.' },
+      { typ: 'funk', wer: 'nour', text: "Ignore the sparks. They've jumped to my hands since I was a kid. Static, the doctors said." },
       { typ: 'funk', wer: 'oskar', text: "Thirty-one years and nobody ever said thank you for a fuse. Don't start now, I'd cry." },
       { typ: 'funk', wer: 'funke', text: 'Then I owe you one. Get home, Oskar. Stay off the main streets.' },
     ],
@@ -144,42 +168,51 @@ export const MISSIONEN = [
 
   // 2 · 4 AV bis Wache 9: Maras abgestürzte Energiezellen einsammeln, dann das Tor der alten Feuerwache halten.
   {
-    id: 'wache9', kapitel: 1, titel: 'Back to Station 9', start: [-60, 0], zeit: 'abend', wetter: 'trocken',
+    id: 'wache9', kapitel: 1, lichthafen: true, titel: 'Back to Station 9', start: [-112.6, -28.4], zeit: 'abend', wetter: 'trocken',
     schritte: [
-      { typ: 'funk', wer: 'mara', text: 'Bad news: my delivery drone with the power cells crashed on 4 AV. Good news: you were coming this way anyway.' },
-      { typ: 'geh', ort: [-112, 0], text: 'Go to the intersection at the Star Theater', dabei: [
+      // Justin, 10 Dec: no cells – Funke brings Mara the robot core she asked for, and she builds the pressure valve from it
+      { typ: 'funk', wer: 'mara', text: "The core I asked for – there's a dead Walker on 4 AV by the Star Theater. Still glowing. Bring it to Station 9." },
+      { typ: 'geh', ort: [-202.1, -51], text: 'Go to the intersection at the Star Theater', dabei: [
         { wer: 'funke', text: 'So you live in the old firehouse now.' },
         { wer: 'mara', text: 'I work here. I sleep on the hose rack. Smells like rubber and heroism.' }] },
-      { typ: 'sammle', was: 'zelle', orte: [[-116, -22], [-112, -44], [-120, -62]], text: 'Collect the power cells on 4 AV', dabei: [
-        { wer: 'mara', text: "The cells glow blue. Don't sit on them, don't lick them, just pick them up." },
-        { wer: 'funke', text: 'You know my hobbies frighteningly well.' }] },
-      { typ: 'geh', ort: [-116, -72], text: 'Run to the gate of Station 9', dabei: [
-        { wer: 'mara', text: 'Damn. The Legion tracked the cells too. A squad is coming up 4 AV, straight for my gate.' }] },
+      { typ: 'sammle', was: 'kern', orte: [[-215.7, -13.8]], text: 'Take the core out of the wrecked Walker on 4 AV', dabei: [
+        { wer: 'mara', text: "Careful, it's still hot. It burns hotter than anything I've got – that's the point." }] },
+      { typ: 'geh', ort: [-220.1, 83.2], text: 'Bring the core to the gate of Station 9' },
+      { typ: 'funk', wer: 'mara', text: 'Damn. They want their core back. A squad is coming up 4 AV, straight for my gate.' },
+      { typ: 'funk', wer: 'mara', text: 'Rifle. Ten seconds. A valve, a coil, their core – done. Right click vents all the heat at once. The hotter, the harder.' },
+      { typ: 'setze', frei: 'zweit' },
+      { typ: 'lerne', was: 'zweit', text: "Try Mara's pressure valve – right click", sekunden: 12 },
       { typ: 'sicher' },
-      { typ: 'halte', ort: [-116, -77], sekunden: 30, gegner: { laeufer: 4, spaeher: 2 }, text: 'Hold the gate of Station 9', dabei: [
+      { typ: 'halte', ort: [-220.1, 83.2], sekunden: 30, gegner: { laeufer: 4, spaeher: 2 }, text: 'Hold the gate of Station 9 – heat the rifle, then vent it',
+        tipp: 'Keep hitting until the rifle glows, then right click into the pack. A cold rifle vents nothing.', dabei: [
         { wer: 'mara', text: 'Hold them off for thirty seconds and the roll-up door is down!' },
         { wer: 'funke', text: 'That door was slow twelve years ago.' },
-        { wer: 'mara', text: "It's a monument. Monuments take their time." }] },
-      { typ: 'funk', wer: 'mara', text: "Gate's shut. Come in, there's coffee. And a blaster attachment I've never tested." },
+        { wer: 'mara', text: "It's a monument. Monuments take their time." },
+        { wer: 'mara', text: 'Let it get hot first, Jonas. Then give them all of it.', bei: 12 }] },
+      { typ: 'funk', wer: 'mara', text: "Gate's shut. Come in, there's coffee. And now that I've seen my valve work, I want three more cores." },
       { typ: 'funk', wer: 'funke', text: "I'll take the coffee. We'll discuss the rest." },
     ],
   },
 
   // 3 · Rathaus: Polizeisperre mit festsitzendem Linienbus; Hauptkommissar Hartmann tritt auf (und ist nicht begeistert).
   {
-    id: 'rathaus', kapitel: 1, titel: 'Gridlock at City Hall', start: [-84, -77], zeit: 'tag', wetter: 'trocken',
+    id: 'rathaus', kapitel: 1, lichthafen: true, titel: 'Gridlock at City Hall', start: [-173, 36.1], zeit: 'tag', wetter: 'trocken',
     schritte: [
       { typ: 'funk', wer: 'mara', text: 'Morning, Funke. Police radio is going nuts: a full city bus is stuck at City Hall, and Scouts are circling above it.' },
-      { typ: 'geh', ort: [-20, -77], text: 'Take W 41 ST to City Hall', dabei: [
+      { typ: 'geh', ort: [-80.9, -27.9], text: 'Take W 41 ST to City Hall', dabei: [
         { wer: 'benno', text: 'Traffic on Wave 44: W 41 ST is jammed. Cause: robots. Detour: none. Stay home.' },
         { wer: 'mara', text: "Benny Crane. On air for twenty years. He'd announce the apocalypse like a Friday traffic jam." }] },
       { typ: 'sicher' },
-      { typ: 'kampf', ort: [0, -77], gegner: { spaeher: 5 }, text: 'Shoot down the Scouts over City Hall' },
+      { typ: 'kampf', ort: [-55.2, -60.9], gegner: { spaeher: 5 }, text: 'Shoot down the Scouts over City Hall' },
       { typ: 'funk', wer: 'hartmann', text: 'Chief Inspector Hartmann here. Who is shooting at my roadblock? Identify yourself!' },
       { typ: 'funk', wer: 'funke', text: 'Funke. Used to be fire department, now scrap metal disposal.' },
+      { typ: 'funk', wer: 'hartmann', text: "Wait. The plaza, the night of the blackout. That orange glow at the monument – that was you." },
       { typ: 'funk', wer: 'hartmann', text: 'Another one with a ray gun. My day keeps getting better. Fine: the bus has to be emptied. Keep the intersection clear for me.' },
       { typ: 'sicher' },
-      { typ: 'halte', ort: [0, -77], sekunden: 40, gegner: { laeufer: 5, spaeher: 1 }, text: 'Cover the bus at City Hall', dabei: [
+      // the passengers climb out and run; Walker pairs try to lead them off, as on the plaza (Justin, 10 Dec)
+      { typ: 'halte', ort: [-55.2, -60.9], sekunden: 40, gegner: { laeufer: 5, spaeher: 1 }, schutz: { n: 5, r: 4.2, takt: 5 }, text: 'Cover the bus at City Hall',
+        ereignis: [{ was: 'bus', ort: [-43.1, -60.1], dreh: 1.5708 }, { was: 'aussteigen', von: [-43.1, -60.1], nach: [-85.7, -5.2], n: 12 }],
+        tipp: 'The pairs go for the passengers. Stop each pair before they reach the corner – you have ten seconds.', dabei: [
         { wer: 'hartmann', text: "Everybody out, start at the back! Don't film, run!" },
         { wer: 'funke', text: 'Inspector, company coming from the left.' },
         { wer: 'hartmann', text: "I see it. I just don't have a gun that glows." }] },
@@ -190,21 +223,26 @@ export const MISSIONEN = [
 
   // 4 · Zentralstation bis Funkhaus: Benno Kranich sendet weiter, während Roboter im Foyer stehen; Notstrom holen, Eingang halten.
   {
-    id: 'sendepause', kapitel: 1, titel: 'Off the Air', start: [0, -116], zeit: 'nacht', wetter: 'regen',
+    id: 'sendepause', kapitel: 1, lichthafen: true, titel: 'Off the Air', start: [-110.9, -110.7], zeit: 'nacht', wetter: 'regen',
     schritte: [
       { typ: 'funk', wer: 'benno', text: "Wave 44, Benny Crane. Weather: rain. Traffic: robots. And if Funke is listening: the things are standing in my lobby. Taking requests." },
       { typ: 'funk', wer: 'mara', text: 'You heard him. Broadcast House is on 6 AV, way up north. Central Station is the fastest way there.' },
-      { typ: 'geh', ort: [0, -138], text: 'Go to Central Station' },
+      { typ: 'geh', ort: [-203.1, -185.6], text: 'Go to Central Station' },
       { typ: 'sicher' },
-      { typ: 'kampf', ort: [0, -154], gegner: { laeufer: 4, spaeher: 2 }, text: 'Clear the Central Station forecourt', dabei: [
+      { typ: 'kampf', ort: [-203.1, -185.6], gegner: { laeufer: 4, spaeher: 2 }, text: 'Clear the Central Station forecourt', dabei: [
         { wer: 'mara', text: 'Walkers fire in three-round bursts. After the third there is a pause. That is your moment.' },
         { wer: 'funke', text: 'In the rain. At night. Of course.' }] },
-      { typ: 'geh', ort: [74, -154], text: 'Follow W 40 ST to Broadcast House', dabei: [
+      { typ: 'geh', ort: [-37.7, -189.4], text: 'Follow W 40 ST to Broadcast House', dabei: [
         { wer: 'benno', text: "The lights are flickering. Dear listeners, if I'm gone in a moment: blame the power. I never quit." }] },
-      { typ: 'funk', wer: 'mara', text: "His backup power is dead. The van outside Broadcast House has cells of mine. Bring them to him." },
-      { typ: 'sammle', was: 'zelle', orte: [[92, -154], [110, -140], [122, -160]], text: 'Fetch the backup cells at Broadcast House' },
+      // Justin, 10 Dec: no cells – into the studio house and clear it floor by floor while Benny stays on air
+      { typ: 'funk', wer: 'mara', text: "They're inside, Jonas. The lobby first, then the stairs. Benny is in the studio upstairs and he won't stop talking." },
       { typ: 'sicher' },
-      { typ: 'halte', ort: [116, -154], sekunden: 45, gegner: { laeufer: 4, spaeher: 2 }, text: 'Hold the Broadcast House entrance', dabei: [
+      { typ: 'kampf', ort: [47, -142.6, 0], gegner: { laeufer: 3 }, text: 'Clear the Wave 44 lobby', dabei: [
+        { wer: 'benno', text: "Dear listeners, a man with a glowing rifle just walked into my lobby. I'm calling it: this is the good part of the show." }] },
+      { typ: 'kampf', ort: [52.1, -140.8, 3.6], gegner: { laeufer: 3 }, text: 'Up the stairs – clear the studio floor', dabei: [
+        { wer: 'benno', text: 'Three of them by the coffee machine. Mind the machine, Funke. It is older than the station.' }] },
+      { typ: 'sicher' },
+      { typ: 'halte', ort: [40.1, -144], sekunden: 45, gegner: { laeufer: 4, spaeher: 2 }, text: 'Hold the Broadcast House entrance', dabei: [
         { wer: 'benno', text: 'The transmitter is back! Next track, for the tin gentlemen in my lobby: "Rust in the Rain".' },
         { wer: 'funke', text: 'Crane, get away from the window!' },
         { wer: 'benno', text: "The microphone is at the window. And where the microphone is, I am." },
@@ -216,31 +254,33 @@ export const MISSIONEN = [
 
   // 5 · Nordrand des Lindenparks: Großlandung in drei Wellen, der Architekt spricht Funke direkt an – am Ende fällt der Funk aus.
   {
-    id: 'lindenpark', kapitel: 1, titel: 'Landing at Linden Park', start: [116, -116], zeit: 'nacht', wetter: 'trocken',
+    id: 'lindenpark', kapitel: 1, lichthafen: true, titel: 'Landing at Linden Park', start: [88, -78.6], zeit: 'nacht', wetter: 'trocken',
     schritte: [
       { typ: 'funk', wer: 'mara', text: "Funke, something big is coming down over Linden Park. Police are sealing the northwest corner. Hartmann sounds like he needs you. He'd never say it." },
-      { typ: 'geh', ort: [116, -90], text: "Meet Chief Inspector Hartmann at the park's northwest corner", dabei: [
+      { typ: 'geh', ort: [162.1, -45], text: "Meet Chief Inspector Hartmann at the park's northwest corner", dabei: [
         { wer: 'hartmann', text: 'Funke. Good. My people are getting residents out. You hold the corner.' },
         { wer: 'funke', text: 'You could have said "please."' },
         { wer: 'hartmann', text: 'I could have.' }] },
       { typ: 'sicher' },
-      { typ: 'halte', ort: [116, -77], sekunden: 40, gegner: { laeufer: 4, spaeher: 2 }, text: 'Hold the northwest corner of the park', dabei: [
+      { typ: 'halte', ort: [186.7, -42.9], sekunden: 40, gegner: { laeufer: 4, spaeher: 2 }, text: 'Hold the northwest corner of the park', dabei: [
         { wer: 'architekt', text: 'So you are the glitch in my plan. A spark. How fitting. Sparks get stamped out.' },
         { wer: 'funke', text: 'Twelve years on the fire department. I know what happens to sparks you underestimate.' }] },
       { typ: 'funk', wer: 'mara', text: 'The landing is shifting to the north gate of the park. Run east along W 41 ST!' },
-      { typ: 'geh', ort: [158, -77], text: 'Run along the north edge of the park' },
+      { typ: 'geh', ort: [223.7, -39.9], text: 'Run along the north edge of the park' },
       { typ: 'sicher' },
-      { typ: 'kampf', ort: [174, -77], gegner: { laeufer: 4, spaeher: 2 }, landen: true, text: 'Shoot the dropships down before they unload at the north gate', dabei: [
+      { typ: 'kampf', ort: [236, -38.9], gegner: { laeufer: 4, spaeher: 2 }, landen: true, text: 'Shoot the dropships down before they unload at the north gate', dabei: [
         { wer: 'architekt', text: 'I have measured this city. Every street, every traffic light, every delay. It cannot be saved. Only reordered.' },
         { wer: 'mara', text: "Don't listen. He's giving a lecture, you have work to do." }] },
-      { typ: 'geh', ort: [220, -77], text: 'On to the northeast corner of the park' },
       { typ: 'sicher' },
-      { typ: 'halte', ort: [232, -77], radius: 22, sekunden: 45, zugleich: 6, takt: 7, endlos: true, landen: true, gegner: { laeufer: 4, spaeher: 2 }, text: 'Hold the northeast corner – the landing keeps coming', dabei: [
+      // a hunt instead of a second hold (Justin, 10 Dec): the dropships come in one after another – down with them before they land
+      { typ: 'kampf', ort: [291.7, -30.6], landen: true, zugleich: 3, gegner: { laeufer: 4, spaeher: 2 }, text: 'Hunt the dropships at the northeast corner before they land', dabei: [
         { wer: 'benno', text: 'Wave 44 with an announcement: Linden Park stays closed today. The ducks have been informed.' }] },
+      // the fight holds its breath: the Architect, big on the screens
+      { typ: 'funk', wer: 'architekt', text: 'Enough. Spark, look at the screens. I am not your enemy. I am the man who will finish what this city started.' },
       { typ: 'funk', wer: 'hartmann', text: 'All units to the northeast corner! Weapons free – open fire on those machines!',
-        ereignis: [{ was: 'polizei', ziel: [232, -77], von: [[232, -40], [196, -52], [268, -52], [232, -112]] }] },
+        ereignis: [{ was: 'polizei', ziel: [291.7, -30.6], von: [[286.1, -35.6], [266.8, -34.8], [311, -31.4], [261.3, -39.8]] }] },
       { typ: 'sicher' },
-      { typ: 'halte', ort: [232, -77], radius: 24, sekunden: 60, zugleich: 10, takt: 4, endlos: true, landen: true, gegner: { laeufer: 4, spaeher: 2 }, text: 'Final wave: hold the corner together with the police', dabei: [
+      { typ: 'halte', ort: [291.7, -30.6], radius: 24, sekunden: 60, zugleich: 10, takt: 4, endlos: true, landen: true, gegner: { laeufer: 4, spaeher: 2 }, text: 'Final wave: hold the corner together with the police', dabei: [
         { wer: 'mara', text: "Jonas, look up. The sky over the park is full. Everything they have left is coming down at once." },
         { wer: 'hartmann', text: 'Lighthaven Police! Hold the line!' },
         { wer: 'funke', text: 'Now would be a good time for "please".' },

@@ -608,13 +608,24 @@
 #gegner-balken .gr { background: var(--gelb, #ffc531); }
 #gegner-balken .gs { background: repeating-linear-gradient(115deg, #e8eef8 0 4px, #9fb0c8 4px 6px); }
 /* Funke: Hitze als Bogen ums Fadenkreuz (Bibel: Ressourcenbogen), Lagebild am Rand */
+#w-liste { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: min(980px, 92vw); }
+#w-liste .ast { background: rgba(10, 14, 22, .72); border: 1px solid rgba(255,255,255,.12); padding: 10px; text-align: left; }
+#w-liste .ast.mein { border-color: var(--heldfarbe, #ffc531); }
+#w-liste h3 { margin: 0 0 6px; font: italic 800 15px/1.1 var(--schrift); text-transform: uppercase; }
+#w-liste .stufe { padding: 4px 6px; margin: 2px 0; opacity: .55; } #w-liste .stufe.hat { opacity: 1; color: #ffc531; } #w-liste .stufe.naechste { opacity: 1; outline: 1px dashed rgba(255,255,255,.35); }
+#w-liste .stufe b { display: block; font-size: 13px; } #w-liste .stufe small { font-size: 11px; color: #c9d2e2; }
+#w-liste button.zu { opacity: .45; }
+@media (max-width: 760px) { #w-liste { grid-template-columns: 1fr; } }
 #hitze { position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; pointer-events: none; display: none; transform: rotate(140deg); }
 #hud.bogen #hitze { display: block; }
-#hitze circle { fill: none; stroke: #ff7a1f; stroke-width: 4; stroke-dasharray: 0 100; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(255,122,31,.7)); transition: stroke .2s; }
+#hitze circle { fill: none; } #hitze circle.spur { stroke: rgba(255,255,255,.16); stroke-width: 4; stroke-dasharray: 72 100; stroke-linecap: round; }
+#hitze circle.marke { stroke: #fff; stroke-width: 9; stroke-dasharray: 0.9 100; stroke-dashoffset: -35.6; opacity: .75; }
+#hitze circle.wert { stroke: #ff7a1f; stroke-width: 4; stroke-dasharray: 0 100; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(255,122,31,.7)); transition: stroke .2s; }
 #hitze-bonus { position: absolute; left: 50%; top: 50%; margin: 34px 0 0 30px; pointer-events: none; display: none; font: italic 800 15px/1 var(--schrift); color: #ff8a3a; text-shadow: 0 0 6px rgba(255,122,31,.7), 0 1px 0 rgba(0,0,0,.6); }
 #hud.bogen #hitze-bonus { display: block; } #hitze-bonus.glut { color: #ffe08a; text-shadow: 0 0 9px rgba(255,200,80,.9), 0 1px 0 rgba(0,0,0,.6); }
-#hitze.glut circle { stroke: #ffc531; } #hitze.granit circle { stroke: #ff9a4a; } #hitze.weiss circle { stroke: #fff; filter: drop-shadow(0 0 6px #fff); }
-#hud.dunkel::before { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse at center, rgba(0,0,10,.35), rgba(0,0,12,.82)); pointer-events: none; z-index: 0; } #hitze.voll circle { stroke: #ff3a1f; animation: hitzeBlink .35s infinite alternate; } #hitze.kalt circle { stroke: #7d8796; }
+#hitze.glut circle.wert { stroke: #ffc531; } #hitze.granit circle.wert { stroke: #ff9a4a; } #hitze.weiss circle.wert { stroke: #fff; filter: drop-shadow(0 0 6px #fff); }
+#hud.dunkel::before { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse at center, rgba(0,0,10,.35), rgba(0,0,12,.82)); pointer-events: none; z-index: 0; } #hitze.bereit circle.wert { stroke: #ff3a1f; stroke-width: 6; filter: drop-shadow(0 0 5px rgba(255,40,20,.95)); } #hitze.kalt circle.wert { stroke: #7d8796; }
+#hitze.bereit circle.marke { opacity: 0; }
 @keyframes hitzeBlink { to { opacity: .35; } }
 #lagebild { position: absolute; right: 24px; top: 96px; font: 700 15px/1.2 var(--schrift, sans-serif); color: #e9eef5; text-shadow: 0 1px 2px #000; letter-spacing: .04em; display: none; text-align: right; }
 #lagebild b { color: #ff7a1f; } #lagebild i { color: #ffc531; font-style: normal; }
@@ -682,11 +693,18 @@
   <nav class="tafel" id="m-haupt">
     <button class="haupt" data-a="kampagne"><b>Campaign</b><small id="i-kampagne">The story of Funke and the Steel Legion</small></button>
     <button id="b-held" class="nicht-fokus" data-a="helden"><b>Hero: <span id="i-held">Funke</span></b><small id="i-held-klein">Choose from three heroes</small></button>
-    <button data-a="platz"><b>Empty Plaza</b><small>Feel test: one Walker at a time</small></button>
+    <button data-a="platz"><b>Plaza Waves</b><small>Wave after wave, each one harder</small></button>
     <button class="nicht-fokus" data-a="zusammen"><b>Play Together</b><small>Two players: Funke hosts, Volta joins with a code</small></button>
     <button class="nicht-fokus" data-a="wellen"><b>Wave Mode</b><small id="i-wellen">Hold the city as long as you can</small></button>
     <button class="nicht-fokus" data-a="frei"><b>Free Roam</b><small>The city without robots</small></button>
+    <button class="nicht-fokus" data-a="werkstatt"><b>Station 9 Workshop</b><small>Spend skill points</small></button>
     <button class="klein" data-a="einstellungen"><b>Settings</b></button>
+  </nav>
+  <nav class="tafel" id="m-werkstatt">
+    <h2>Station 9 Workshop</h2>
+    <p>Skill points: <b id="w-punkte">0</b> · one point per mission, one more for its side goal, one for every fifth plaza wave.</p>
+    <div id="w-liste"></div>
+    <button class="klein" data-a="zurueck"><b>Back</b></button>
   </nav>
   <aside id="m-held" data-a="helden"><button id="m-platz" data-a="zusammen" title="Play together"><span class="plus">+</span><b>Invite</b><small>or join a friend</small></button><div class="bild"><div class="wappen"></div></div><div class="text"><span class="rolle"></span><b class="name"></b><span class="titel"></span><i>Change hero ›</i></div></aside>
   <nav class="tafel" id="m-zusammen">
@@ -726,6 +744,7 @@
     <h2>Pause</h2>
     <button class="haupt" data-a="weiter"><b>Resume</b></button>
     <button id="b-abbrechen" data-a="abbrechen"><b>Abort mission</b><small>Back to the free city</small></button>
+    <button data-a="werkstatt"><b>Station 9 Workshop</b><small>Spend skill points</small></button>
     <button data-a="einstellungen"><b>Settings</b></button>
     <button data-a="hauptmenue"><b>Main menu</b></button>
   </nav>
@@ -749,7 +768,7 @@
   <div id="rot"></div>
   <div id="woher"><i></i></div>
   <div id="kreuz"><i></i><i></i><i></i><i></i><b></b></div>
-  <div id="hitze"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" pathLength="100"/></svg></div><b id="hitze-bonus"></b><div id="lagebild"></div>
+  <div id="hitze"><svg viewBox="0 0 100 100"><circle class="spur" cx="50" cy="50" r="44" pathLength="100"/><circle class="marke" cx="50" cy="50" r="44" pathLength="100"/><circle class="wert" cx="50" cy="50" r="44" pathLength="100"/></svg></div><b id="hitze-bonus"></b><div id="lagebild"></div>
   <div id="marker"><i></i><i></i><i></i><i></i></div>
   <div id="oben-links"><canvas id="karte"></canvas><div id="auftrag"><small>MISSION</small><div id="auftrag-text"></div><div id="auftrag-weg"><i id="pfeil"></i><span id="meter"></span></div></div></div>
   <div id="mitte-oben"><div id="welle"><span id="welle-text"></span><span id="welle-rest"></span></div></div>

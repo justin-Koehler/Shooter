@@ -28,22 +28,28 @@ test('mission 1: night at the harbour, the giant and the drones, sirens, the gun
   assert.equal(M.zeit, 'nacht');
   assert.ok(!M.innen, 'does not start in a building');
   assert.ok(M.start[1] > 180, 'starts on the Harbor Front');
-  const ev = M.schritte.flatMap((s) => (s.ereignis || []).map((e) => e.was));
+  const ev = M.schritte.flatMap((s) => [...(s.ereignis || []), ...(s.phasen || []).flatMap((q) => q.ereignis || [])].map((e) => e.was));
   for (const was of ['invasion', 'sirene', 'flak', 'strom', 'zumPlatz', 'polizei']) assert.ok(ev.includes(was), was);
-  const inv = M.schritte[0].ereignis.find((e) => e.was === 'invasion');
+  assert.ok(['rennen', 'kraft'].every((w) => M.schritte.some((s) => s.typ === 'lerne' && s.was === w)), 'sprinting and the tank are learned inside the story (Justin, 10 Dec)');
+  const inv = M.schritte.find((s) => s.typ === 'funk').ereignis.find((e) => e.was === 'invasion');
   assert.ok(inv.riese && inv.n >= 12, 'a giant and many drones');
   const strom = M.schritte.find((s) => (s.ereignis || []).some((e) => e.was === 'strom'));
   assert.equal(strom.zeit, 'stromlos', 'the power cut makes it dark');
   assert.ok(M.schritte.findIndex((s) => (s.ereignis || []).some((e) => e.was === 'flak')) < M.schritte.indexOf(strom), 'guns fire before the dark');
 });
 
-test('mission 1: hold the plaza two minutes, the drones drop the robots, civilians at the monument, then the police', () => {
+test('mission 1: hold the plaza, the drones drop the robots, civilians at the monument, then the police lead them away', () => {
   const h = M.schritte.find((s) => s.typ === 'halte');
-  assert.equal(h.sekunden, 120);
+  assert.equal(h.sekunden, 60);   // then an overwhelming wave, then the police fight with you (Justin, 10 Dec)
+  const nachH = M.schritte.slice(M.schritte.indexOf(h) + 1).filter((s) => s.typ === 'halte');
+  assert.ok(nachH.length >= 1 && nachH[0].zugleich > h.zugleich, 'the last wave is far bigger');
+  assert.ok((nachH[0].phasen || []).some((p) => (p.ereignis || []).some((e) => e.was === 'polizei')), 'the police come in and fight during the last hold');
   assert.ok(h.landen && h.schutz && h.schutz.n >= 6);
   assert.ok(Math.hypot(h.ort[0], h.ort[1]) < 1, 'at the monument in the middle of the plaza');
   const nach = M.schritte.slice(M.schritte.indexOf(h) + 1);
-  assert.ok(nach.some((s) => (s.ereignis || []).some((e) => e.was === 'polizei')), 'police come after the hold');
+  assert.ok(nach.some((s) => (s.phasen || []).some((p) => (p.ereignis || []).some((e) => e.was === 'polizei'))), 'police come after the hold');
+  const p = nach.findIndex((s) => (s.phasen || []).some((q) => (q.ereignis || []).some((e) => e.was === 'polizei')));
+  assert.ok(nach.slice(p).some((s) => (s.ereignis || []).some((e) => e.was === 'evakuieren')), 'then the police lead the people away');
 });
 
 test('halte with landen: robots arrive by drone, in groups of up to five', () => {
@@ -121,7 +127,7 @@ test('mission 1 plaza hold: drones until the end, up to twelve robots at once', 
 });
 
 test('mission 1: the police come on foot from close by, not from the far end of the street', () => {
-  const p = M.schritte.flatMap((s) => s.ereignis || []).find((e) => e.was === 'polizei');
+  const p = M.schritte.flatMap((s) => [...(s.ereignis || []), ...(s.phasen || []).flatMap((q) => q.ereignis || [])]).find((e) => e.was === 'polizei');
   assert.ok(p.von.every(([x, z]) => Math.hypot(x - p.ziel[0], z - p.ziel[1]) < 70), 'a short run to the plaza');
 });
 

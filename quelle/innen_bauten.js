@@ -112,7 +112,68 @@ export function mietshaus(lot) {
     draussen: { x: dx, z: dz, y: 0, gier: Math.atan2(dx - lot.x, dz - lot.z) } });
 }
 
+// Chapter 1, mission 5 (Justin, 10 Dec): the Wave 44 studio house next to the Radio House – a lobby with the reception desk
+// on the ground floor, the stairwell on the left, the studio with Benny's desk upstairs. The robots stand in the lobby.
+export function funkhaus(lot) {
+  const B = new Bau('funkhaus', lot);
+  const hu = lot.w / 2 - MASS.wand / 2, hv = lot.d / 2 - MASS.wand / 2, iu = hu - MASS.wand / 2, iv = hv - MASS.wand / 2;
+  const Y = [0, G], dach = 2 * G, oben = dach + 0.6;
+  const S = 1.6, mitte = 0.15, uc = -iu + S + 0.2;      // stairwell along the left wall: centre line uc
+  const vA = 0.5, vL = -1.5, vBack = -iv;
+  // outer walls: a wide glass front with the door, studio windows upstairs
+  const vorne = [B.tuer(0, 2.0), { ...B.fenster(-3.4, 2.6, 0, 0.4, 2.8) }, { ...B.fenster(3.4, 2.6, 0, 0.4, 2.8) }, B.fenster(-3, 2.2, G), B.fenster(3, 2.2, G)];
+  const hinten = [B.fenster(2.5, 1.6, G)], seite = [B.fenster(2.5, 1.4, 0), B.fenster(-2.5, 1.4, G)];
+  B.wandU(hv, -hu - MASS.wand / 2, hu + MASS.wand / 2, 0, oben, vorne, FARBE.aussen);
+  B.wandU(-hv, -hu - MASS.wand / 2, hu + MASS.wand / 2, 0, oben, hinten, FARBE.aussen);
+  B.wandV(-hu, -hv, hv, 0, oben, seite, FARBE.aussen);
+  B.wandV(hu, -hv, hv, 0, oben, seite, FARBE.aussen);
+  B.platte(-iu, iu, -iv, iv, dach + MASS.platte, FARBE.dach);
+  B.kasten(-2.2, 2.2, hv + 0.15, hv + 1.6, 2.7, 2.9, FARBE.rot);                                // red canopy: WAVE 44
+  // floors
+  B.kasten(-iu, iu, -iv, iv, 0, 0.02, FARBE.fliese, { koll: false });
+  B.platte(uc + S + mitte, iu, -iv, iv, G);
+  B.platte(Math.max(-iu, uc - S - mitte), uc + S + mitte, vA, iv, G, FARBE.stein);
+  // stairs: flight up to the half landing at the back, flight back to the studio floor
+  B.treppe(uc - S / 2 - mitte / 2, vA, '-v', S - mitte, 4, 0);
+  B.platte(uc - S, uc + S, vBack, vL, 1.8, FARBE.stein);
+  B.treppe(uc + S / 2 + mitte / 2, vL, '+v', S - mitte, 4, 1.8);
+  B.kasten(uc - mitte, uc + mitte, vL, vA, 0, G - 0.2, FARBE.putz);
+  B.wandV(uc + S + mitte, -iv, vA, G, dach, [], FARBE.putz);                                      // studio side of the stair void
+  B.kasten(uc - S, uc - mitte, vA - 0.1, vA + 0.05, G, G + 1.0, FARBE.messing);                 // railing at the top
+  B.lampe(uc, (vBack + vL) / 2, 1.8 + 2.9);
+  // lobby: reception desk, benches, the Wave 44 sign on the back wall
+  B.kasten(-0.2, 3.4, 1.2, 2.2, 0, 1.1, FARBE.holz);
+  B.kasten(2.2, iu - 0.4, 4.6, 5.2, 0, 0.45, FARBE.stoff);
+  B.kasten(1.0, 4.6, -iv, -iv + 0.15, 1.6, 2.8, FARBE.rot);
+  B.lampe(1.5, 3.5, G - 0.35); B.lampe(1.5, -3.0, G - 0.35);
+  // studio: a glass wall, Benny's desk with the console and the microphone, the ON AIR lamp
+  B.wandU(-0.8, uc + S + mitte + MASS.wand / 2, iu, G, dach, [{ ...B.tuer(iu - 1.6), unten: G, oben: G + MASS.tuerH }], FARBE.glas);
+  B.kasten(1.0, 4.4, -4.2, -3.2, G, G + 0.8, FARBE.moebel);
+  B.kasten(1.6, 3.8, -4.1, -3.5, G + 0.8, G + 0.95, FARBE.blech);
+  B.kasten(2.6, 2.75, -3.6, -3.45, G + 0.95, G + 1.35, FARBE.blech);
+  B.kasten(1.8, 3.6, -iv, -iv + 0.12, G + 2.2, G + 2.6, FARBE.rot);
+  B.lampe(2.6, -3.0, dach - 0.35); B.lampe(2.6, 3.0, dach - 0.35);
+  // walk graph: street → door → lobby → flights → studio
+  B.knot('aussen', 0, hv + 3, 0);
+  B.knot('tuer', 0, iv - 0.6, 0, ['aussen']);
+  B.knot('lobby', 0, 3.0, 0, ['tuer']);
+  B.knot('a0u', uc - S / 2 - mitte / 2, vA + 0.6, 0, ['lobby']);
+  B.knot('a0o', uc - S / 2 - mitte / 2, vL - 0.5, 1.8, ['a0u']);
+  B.knot('l0', uc, (vBack + vL) / 2, 1.8, ['a0o']);
+  B.knot('b0u', uc + S / 2 + mitte / 2, vL - 0.5, 1.8, ['l0']);
+  B.knot('b0o', uc + S / 2 + mitte / 2, vA + 0.6, G, ['b0u']);
+  B.knot('flur', 2.0, 2.4, G, ['b0o']);
+  B.knot('studio', 2.6, -2.2, G, ['flur']);
+  B.ort('lobby', 1.0, 3.2, 0);
+  B.ort('studio', 2.6, -2.0, G);
+  B.ort('tuer', 0, hv + 3, 0);
+  const [dx, dz] = B.orte.tuer;
+  return B.ergebnis({ unten: 0, oben: oben + 0.5, start: { x: B.orte.lobby[0], z: B.orte.lobby[1], y: 0, gier: -lot.dreh },
+    draussen: { x: dx, z: dz, y: 0, gier: Math.atan2(dx - lot.x, dz - lot.z) } });
+}
+
 // Which lot each building takes: the lot nearest to 'bei' (centre of the planned lot).
 export const INNEN = [
   { name: 'mietshaus', bei: [-102.3, 144.3], baue: mietshaus },
+  { name: 'funkhaus', bei: [50.2, -143.5], baue: funkhaus },
 ];

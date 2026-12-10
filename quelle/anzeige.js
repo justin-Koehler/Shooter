@@ -190,7 +190,7 @@ export class Anzeige {
     if (this.alt.lageAn !== lage) { this.alt.lageAn = lage; this.hud.classList.toggle('lage', lage); }
     if (!an) return;
     const w = Math.round(hitze * 72);   // 72 von 100: offener Bogen
-    if (this.alt.hitzeW !== w) { this.alt.hitzeW = w; (this._hk || (this._hk = document.querySelector('#hitze circle'))).style.strokeDasharray = w + ' 100'; }
+    if (this.alt.hitzeW !== w) { this.alt.hitzeW = w; (this._hk || (this._hk = document.querySelector('#hitze circle.wert'))).style.strokeDasharray = w + ' 100'; }
     if (this.alt.hitzeZ !== zustand) { this.alt.hitzeZ = zustand; $('hitze').className = zustand; }
     if (!lage) return;
     const t = `<b>${roboter}</b> ROBOTS · <i>${buerger}</i> CIVILIANS`;

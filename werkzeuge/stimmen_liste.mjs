@@ -6,6 +6,7 @@
 import { MISSIONEN } from '../quelle/kampagne_daten.js';
 import { RUFE } from '../quelle/taktik.js';
 import { stimmKey } from '../quelle/stimme.js';
+import { SPRUECHE } from '../quelle/kampagne.js';
 
 // lines the code says itself (kampagne.js, main.js) – keep in step with the code
 // [wer, text, ton?, einmal?] – all of them may repeat (boxes, abductions, spotting) unless einmal
@@ -52,6 +53,10 @@ export function zeilen() {
     });
   }
   for (const [wer, text, ton, einmal] of FESTE) dazu(wer, text, 'fest', { ton, oft: !einmal });
+  // the varied calls (kampagne.js SPRUECHE): Mara at the monument and for Oskar, the Walkers' polite words – said often
+  const WER = { leuteFort: 'mara', leuteFrei: 'mara', leuteWeg: 'mara', laeuferLeute: 'laeufer', laeuferOskar: 'laeufer', oskarWeg: 'mara' };
+  const TON = { leuteFort: 'dringend', leuteFrei: 'erleichtert', leuteWeg: 'sorge', oskarWeg: 'sorge' };
+  for (const [art, L] of Object.entries(SPRUECHE)) for (const t of L) dazu(WER[art], t, 'fest', { ton: TON[art], oft: 1 });
   for (const L of Object.values(RUFE)) for (const t of L) dazu('laeufer', t, 'ruf', { oft: 1 });
   return aus;
 }

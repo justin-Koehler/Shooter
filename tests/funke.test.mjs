@@ -133,3 +133,19 @@ test('Grenade patch: 25 damage a second inside, sets robots alight, goes out', (
   for (let i = 0; i < 6; i++) S.schritt(1, spielerWeit, []);
   assert.ok(!S.imFeuer(0, 0), 'burnt out after 6 s');
 });
+
+// Justin, 10 Dec: the heat ring at the crosshair did not show the overheat – it must say when right click can vent
+test('Hitzering: kalt, glüht, überhitzt (Rechtsklick bereit), weiß, nach dem Ablassen grau', async () => {
+  const { Brenner, hitzeZustand, FUNKE } = await import('../quelle/funke.js');
+  const b = new Brenner();
+  assert.equal(hitzeZustand(b), '');
+  for (let i = 0; i < 12; i++) b.treffer();
+  assert.equal(hitzeZustand(b), 'glut');
+  while (!b.ueberhitzt) b.treffer();
+  assert.equal(hitzeZustand(b), 'bereit', 'past half: blinks – the valve is ready');
+  assert.ok(b.ablassen());
+  assert.equal(hitzeZustand(b), 'kalt', 'just vented');
+  for (let i = 0; i < 60; i++) b.treffer();
+  assert.equal(hitzeZustand(b), 'weiss');
+  assert.ok(FUNKE.ablassen.ab / FUNKE.ueberhitzen.stufen === 0.5, 'the tick on the ring sits at half');
+});

@@ -86,6 +86,30 @@ def ladenfront(S, x0, x1, farbe, schild=None, markise=True, z1=4.0):
             o.rotation_euler = (0, 0, PI / 2); bpy.context.view_layer.update(); S.teile.append(o)
 
 
+def feuertreppe(S, xc, gs, b=3.2):
+    """Feuertreppe vor der Fassade (New York): Gitterpodest je Geschoss mit Geländer, dazwischen eine Treppe in Stufen,
+    unten eine hochgeklappte Leiter. Alles in schwarzem Eisen."""
+    E = mat('metall', '24272e')
+    x0, x1 = xc - b / 2, xc + b / 2
+    for k, z in enumerate(gs):
+        zb = z - 0.25                                                                             # Podest knapp unter dem Fenster
+        S.q(x0, x1, zb - 0.1, zb, 0.02, 1.15, E)
+        S.q(x0, x1, zb + 0.95, zb + 1.02, 1.08, 1.15, E)                                         # Handlauf
+        S.q(x0, x1, zb + 0.45, zb + 0.5, 1.1, 1.14, E)
+        for x in (x0, x1 - 0.05):
+            S.q(x, x + 0.05, zb, zb + 1.02, 0.02, 1.15, E)
+        if k + 1 < len(gs):                                                                       # Treppe zum nächsten Podest
+            dz = (gs[k + 1] - z) / 8.0
+            for i in range(8):
+                xa = x1 - 0.15 - (i + 1) * (b - 0.3) / 8.0
+                S.q(xa, xa + (b - 0.3) / 8.0 + 0.04, zb + i * dz, zb + i * dz + 0.06, 0.2, 0.95, E)
+    if gs:                                                                                        # hochgeklappte Leiter unten
+        zb = gs[0] - 0.25
+        S.q(x1 - 0.7, x1 - 0.64, zb - 2.2, zb, 0.5, 0.56, E); S.q(x1 - 0.16, x1 - 0.1, zb - 2.2, zb, 0.5, 0.56, E)
+        for i in range(6):
+            S.q(x1 - 0.7, x1 - 0.1, zb - 2.1 + i * 0.36, zb - 2.06 + i * 0.36, 0.5, 0.56, E)
+
+
 def dachkram(teile, B, T, z, rnd, tank=True):
     """Auf dem Flachdach: Wassertank auf Stelzen, Klimakästen, Schornsteine, Ausstieg."""
     D = mat('metall', '3a3f48')
@@ -154,6 +178,14 @@ REIHE = {
     'putz_g': (4, 'putz', dict(erker=0, spar=2, laden='6a3a8a', schild='FLOWERS')),
     'putz_hoch_k': (6, 'putz', dict(erker=0, balkone=(1, 3), spar=2, laden='1f7a8a', schild='CHEMIST')),
     'putz_hoch_g': (7, 'putz', dict(spar=2, laden='b9480f', schild='MARLOWE TEA ROOMS')),
+    # Varianten (Justin, 10 Dec: Häuser vielfältiger): gleiche Maße, andere Läden, Erker/Balkone und Ziegel
+    'backstein_k2': (3, 'backstein', dict(laden='2a5590', schild='HARDWARE', ziegel='8e3c2a')),
+    'backstein_g2': (3, 'backstein', dict(erker=0, balkone=(1, 2), laden='7a2a3a', schild='DELICATESSEN', ziegel='a0583e')),
+    'backstein_hoch2': (4, 'backstein', dict(erker=0, balkone=(2,), spar=1, laden='3a6a2a', schild='GREENGROCER', ziegel='9a4a30')),
+    'putz_k2': (4, 'putz', dict(balkone=(1, 2), laden='2f6b3a', schild='BARBER')),
+    'putz_g2': (4, 'putz', dict(spar=1, laden='c8362a', schild='PIZZERIA NAPOLI')),
+    'putz_hoch_k2': (6, 'putz', dict(erker=0, balkone=(2, 4), spar=2, laden='8a6a1a', schild='LAUNDRY')),
+    'putz_hoch_g2': (7, 'putz', dict(erker=0, balkone=(2, 4, 6), spar=2, laden='23468a', schild='HOTEL ASTORIA')),
 }
 
 
@@ -162,10 +194,11 @@ def reihe(name, B, T, H, rnd):
     alt = W.runde, W.bogen, W.ring
     import haus_reihe as HR                    # erst hier: der Import ersetzt W.runde/W.bogen/W.ring (bau_*.py importieren haeuser)
     g, stil, kw = REIHE[name.removesuffix('_offen')]
+    kw = dict(kw); zg = kw.pop('ziegel', 'b8523a')
     assert abs(HR.gesch_hoehen(g)[-1] - H) < 1e-6, (name, HR.gesch_hoehen(g)[-1])
     W.runde = HR.runde = alt[0]; W.bogen, W.ring = HR.bogen, HR.ring
     try:
-        return HR.baue(name, B, T, g, rnd.randrange(1 << 20), stil, name.endswith('_offen'), ziegel='b8523a' if stil == 'backstein' else None, **kw)
+        return HR.baue(name, B, T, g, rnd.randrange(1 << 20), stil, name.endswith('_offen'), ziegel=zg if stil == 'backstein' else None, **kw)
     finally:
         W.runde, W.bogen, W.ring = alt
 
@@ -186,6 +219,8 @@ def lichter(name, B, T, H, rnd):
         for x in achsen(B):
             V.fenster(x, z, 1.3, 2.1, schmuck=False)
     V.gesims(B, H - 1.2)
+    if name.endswith('2'):                                                                        # Variante: Feuertreppe links
+        feuertreppe(V, -B / 2 + 2.4, gs, 3.0)
     # senkrechtes Schild an der Ecke
     xs = B / 2 - 0.4
     V.q(xs - 0.35, xs + 0.35, 5.0, min(H - 1.5, 14), 0.2, 1.6, farbe, 0.1)
@@ -232,15 +267,17 @@ def turm(name, B, T, H, rnd):
     extra = []
     # Krone: zwei Stufen, Goldkanten, Lichtspitze
     z, b, t = zk + 0.6, B - 3, T - 3
-    for k in range(2):
-        h = (H - zk) * (0.55 if k == 0 else 0.45)
+    stufen = 3 if name.endswith('2') else 2                                                     # Variante: dreistufige Krone
+    for k in range(stufen):
+        h = (H - zk) * ((0.55, 0.45)[k] if stufen == 2 else (0.45, 0.33, 0.22)[k])
         extra.append(runde(quader('t', (b, t, h), (0, 0, z + h / 2), mat('putz', 'ffffff')), 0.1))
         extra.append(runde(quader('t', (b + 0.4, t + 0.4, 0.3), (0, 0, z + h), W.GOLD), 0.06))
         for s in (-1, 1):
             extra.append(runde(quader('t', (0.5, 0.3, h * 0.8), (s * b / 4, -t / 2 - 0.1, z + h * 0.45), W.STEIN), 0.05))
-        z += h; b -= 3; t -= 3
-    extra.append(zylinder('t', 0.25, 5.0, (0, 0, z + 2.5), W.DUNKEL, 8, r2=0.08))
-    extra.append(W.kugel if False else quader('t', (0.5, 0.5, 0.5), (0, 0, z + 5.2), mat('leucht', 'ff3a22')))
+        z += h; b -= 3 if stufen == 2 else 2.2; t -= 3 if stufen == 2 else 2.2
+    nadel = 9.0 if stufen == 3 else 5.0
+    extra.append(zylinder('t', 0.25, nadel, (0, 0, z + nadel / 2), W.DUNKEL, 8, r2=0.08))
+    extra.append(quader('t', (0.5, 0.5, 0.5), (0, 0, z + nadel + 0.2), mat('leucht', 'ff3a22')))
     return fertigbau(name, B, T, zk + 0.6, mat('putz', 'ffffff'), [V, Hs, R, L], extra)
 
 
@@ -284,8 +321,17 @@ def speicher(name, B, T, H, rnd):
         a = math.atan2(H - zt, B / 2); l = math.hypot(B / 2, H - zt) + 0.5
         p = quader('t', (l, T + 0.8, 0.22), (s * B / 4, 0, (zt + H) / 2 + 0.1), D, 0, (0, s * a, 0)); runde(p, 0.05); extra.append(p)
     extra.append(runde(quader('t', (0.4, T + 0.9, 0.3), (0, 0, H + 0.1), W.DUNKEL), 0.08))
-    if rnd.random() < 0.7:
-        V.text(rnd.choice(['DOCK 3', 'PIER 7', 'LIGHTHAVEN', 'SALT & CO', 'BRASK']), 0, zt + 0.5, 0.06, 0.8, mat('matt', 'f4ecda'), 0.03)
+    # Schrift am Giebel: nur das eine Haus 'speicher_pier7' trägt PIER 7 (Justin, 10 Dec: Pier 7 nur einmal); die übrigen
+    # Typen stehen viele Male am Hafen und bleiben deshalb ohne Namen
+    if name == 'speicher_pier7':
+        V.text('PIER 7', 0, zt + 0.5, 0.06, 0.9, mat('matt', 'f4ecda'), 0.03)
+    if name.endswith('2') or name == 'speicher_pier7':                                             # Variante: Laderampe, Fallrohre
+        V.q(-B / 2 + 0.6, B / 2 - 0.6, 0.0, 1.1, -0.03, 1.9, W.STEIN, 0.04)
+        for x in (-2.2, 2.2):
+            V.q(x - 0.22, x + 0.22, 0.5, 1.0, 1.9, 2.05, mat('matt', '1c1c1c'))                     # Puffer
+        for x in (-B / 2 + 0.35, B / 2 - 0.35):
+            V.q(x - 0.08, x + 0.08, 0.0, zt, 0.0, 0.18, W.ZINK)
+        V.q(-B / 2 + 0.6, B / 2 - 0.6, 4.0, 4.25, -0.03, 0.9, HOLZD, 0.03)                         # Vordach über der Rampe
     return fertigbau(name, B, T, zt, mat('ziegel', rnd.choice(['a84a34', '9e4532', 'b8523a'])), [V, Hs, R, L], extra)
 
 
@@ -298,6 +344,13 @@ TYPEN = {
     'lichter_k': (lichter, 10, 10, 18, 8), 'lichter_g': (lichter, 16, 15, 22, 9),
     'turm_k': (turm, 12, 12, 40, 10), 'turm_g': (turm, 18, 16, 45, 11), 'turm_hoch': (turm, 18, 16, 70, 12),
     'speicher_k': (speicher, 10, 12, 8, 13), 'speicher_g': (speicher, 16, 14, 10, 14), 'speicher_hoch': (speicher, 16, 14, 14, 15),
+    # Varianten (Justin, 10 Dec): gleiche Maße wie oben, eigene Saat und Details; haeuserbild.js (VARIANTEN) mischt sie
+    'backstein_k2': (reihe, 10, 10, 11.8, 21), 'backstein_g2': (reihe, 16, 15, 11.8, 22), 'backstein_hoch2': (reihe, 16, 15, 15, 23),
+    'putz_k2': (reihe, 10, 10, 15, 24), 'putz_g2': (reihe, 16, 15, 15, 25), 'putz_hoch_k2': (reihe, 10, 10, 21, 26), 'putz_hoch_g2': (reihe, 16, 15, 24, 27),
+    'lichter_k2': (lichter, 10, 10, 18, 28), 'lichter_g2': (lichter, 16, 15, 22, 29),
+    'turm_k2': (turm, 12, 12, 40, 30), 'turm_g2': (turm, 18, 16, 45, 31), 'turm_hoch2': (turm, 18, 16, 70, 32),
+    'speicher_k2': (speicher, 10, 12, 8, 33), 'speicher_g2': (speicher, 16, 14, 10, 34), 'speicher_hoch2': (speicher, 16, 14, 14, 35),
+    'speicher_pier7': (speicher, 16, 14, 10, 36),                                                  # einmal in der Stadt
 }
 
 

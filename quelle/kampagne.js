@@ -8,7 +8,23 @@
 import { aufStrasse, netzAn } from './pfad.js';
 import { ARTEN } from './gegner.js';
 
-export const SCHRITTE = ['funk', 'geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'setze', 'warte', 'sicher', 'begleite'];
+export const SCHRITTE = ['funk', 'geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'setze', 'warte', 'sicher', 'begleite', 'lerne'];
+// tutorial (step 'lerne', Justin 10 Dec): what the player has to do once, and how much of it counts
+//   laufen/rennen/feuer: seconds held, umsehen: radians turned, springen/zweit/kraft: one press
+export const UEBUNGEN = { laufen: 1.2, umsehen: 1.2, springen: 1, rennen: 1, feuer: 0.4, zweit: 1, kraft: 1 };
+
+// varied lines instead of the same one every time (Justin, 10 Dec: not always "Ten seconds, Jonas")
+// the first line of each list is the recorded one
+export const SPRUECHE = {
+  leuteFort: ["They're taking someone from the monument! Ten seconds, Jonas!", 'A pair has someone by the arm – get them back!', "West side of the monument – they're walking someone off!",
+    "They've got one! Stop that pair before they reach the drone!", "Someone's being led away. Move, Jonas!", 'Two of them, one civilian. You know what to do.'],
+  leuteFrei: ['Got them back. Keep that circle tight.', "They're back at the monument. Good.", 'That one is safe. Eyes on the others.', 'Nice. Nobody leaves that plaza with them.'],
+  leuteWeg: ["They're gone. Into a drone. I couldn't see where.", "We lost one. Don't lose another.", "Too late for that one. Stay close to the rest."],
+  laeuferLeute: ["Ma'am, please come with us. You will not be harmed.", 'Sir, please follow us. This is for your safety.', 'Please remain calm. You are being relocated.'],
+  laeuferOskar: ['Sir, this district is being secured.', 'Sir, you are out after curfew. Come with us.', 'Please step away from the equipment, sir.'],
+  oskarWeg: ['They took him, Jonas.', "Oskar's gone. They had him too long."],
+};
+const spruch = (art, n) => { const l = SPRUECHE[art]; return l[n % l.length]; };
 const ZEITEN = ['tag', 'abend', 'nacht', 'dunkel', 'stromlos', 'fest'];   // fest: the lit festival night before the invasion   // stromlos: the power cut of mission 1   // dunkel: die dunkle Minute des Lichterfests (Auftrag 1)
 
 const anzahl = (g) => Object.values(g || {}).reduce((a, b) => a + b, 0);
@@ -59,18 +75,22 @@ export function pruefe(missionen, sprecher) {
         if (u) { if (!(u.alle >= 20) || !(u.start >= 1) || !(u.mehr >= 0) || !Array.isArray(u.gegner) || !u.gegner.length) f.push(`${w}: unterwegs braucht alle (ab 20 m), start, mehr und gegner`); else for (const a of u.gegner) if (!ARTEN[a] || a === 'koloss') f.push(`${w}: unbekannter Roboter "${a}"`); }
         kampf++;
       }
-      if (['geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'begleite'].includes(s.typ) && (!s.text || s.text.length > 70)) f.push(`${w}: Auftragstext fehlt oder ist länger als 70 Zeichen`);
+      if (['geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'begleite', 'lerne'].includes(s.typ) && (!s.text || s.text.length > 70)) f.push(`${w}: Auftragstext fehlt oder ist länger als 70 Zeichen`);
+      if (s.typ === 'lerne' && !UEBUNGEN[s.was]) f.push(`${w}: was muss eines von ${Object.keys(UEBUNGEN).join(', ')} sein`);
+      if (s.ziel !== undefined && (typeof s.ziel !== 'string' || s.ziel.length > 70)) f.push(`${w}: ziel ist ein Text bis 70 Zeichen`);
       if (s.typ === 'kampf' && s.dunkel) { const k = s.dunkel; if (!(k.sekunden > 0 && k.sekunden <= 90)) f.push(`${w}: dunkel.sekunden zwischen 0 und 90`); if (k.zeigt) gegner(k.zeigt, w, 16, true); if (k.danach && !ZEITEN.includes(k.danach)) f.push(`${w}: dunkel.danach unbekannt`); for (const l of k.funk || []) funk(l, w); }
       if (s.typ === 'kampf') { gegner(s.gegner, w, 16, false); if (!anzahl(s.gegner)) f.push(`${w}: keine Roboter`); kampf++; }
+      if (s.typ === 'halte') for (const p of s.phasen || []) { if (!(p.bei > 0 && p.bei < s.sekunden)) f.push(`${w}: phasen.bei liegt nicht in der Haltezeit`); for (const e of p.ereignis || []) if (!e.was) f.push(`${w}: phasen.ereignis ohne was`); }
       if (s.typ === 'halte') { gegner(s.gegner, w, 40, false); if (!(s.sekunden >= 20 && s.sekunden <= 150)) f.push(`${w}: sekunden zwischen 20 und 150`); kampf++; }
       if (s.typ === 'boss') { gegner(s.begleit, w, 10, false); if (s.art !== 'koloss') f.push(`${w}: art muss "koloss" sein`); kampf++; }
       if (s.typ === 'zerstoere' || s.typ === 'sammle') {
         if (!Array.isArray(s.orte) || s.orte.length < 1 || s.orte.length > 6) f.push(`${w}: ein bis sechs Orte`);
         else s.orte.forEach((o) => ort(o, w));
         if (s.typ === 'zerstoere') { gegner(s.wachen, w, 4, false); if (!['stoersender', 'sendemast', 'kapsel'].includes(s.was)) f.push(`${w}: was muss stoersender, sendemast oder kapsel sein`); }
-        else if (!['zelle', 'bewohner', 'kater'].includes(s.was)) f.push(`${w}: was muss "zelle", "bewohner" oder "kater" sein`);
+        else if (!['zelle', 'bewohner', 'kater', 'kern'].includes(s.was)) f.push(`${w}: was muss "zelle", "bewohner", "kater" oder "kern" sein`);
         kampf++;
       }
+      if (s.typ === 'funk' && s.zeit && !ZEITEN.includes(s.zeit)) f.push(`${w}: unbekannte Tageszeit`);
       if (s.typ === 'setze') { if (s.zeit && !ZEITEN.includes(s.zeit)) f.push(`${w}: unbekannte Tageszeit`); if (s.wetter && !['regen', 'trocken'].includes(s.wetter)) f.push(`${w}: wetter ist regen oder trocken`); }
       if (s.typ === 'warte' && !(s.sekunden > 0 && s.sekunden <= (s.bis ? 60 : 20))) f.push(`${w}: sekunden zwischen 0 und 20 (mit bis: 60)`);
       if (s.typ === 'warte' && s.bis && s.bis !== 'nah') f.push(`${w}: bis ist 'nah'`);
@@ -98,7 +118,7 @@ export class Kampagne {
 
   _lade() {
     const m = this.aktuell;
-    this.w.marke(m.start);
+    this.w.marke(m.start); this.freiUhr = 4;
     this.w.ziel(`Next mission: ${m.titel}`);
   }
 
@@ -120,9 +140,10 @@ export class Kampagne {
     // a line with "bei" waits on a hold until only that many seconds are left (the talk is spread over the hold)
     for (const l of d.dabei || []) if (l.bei !== undefined && d.typ === 'halte') (s.spaeter || (s.spaeter = [])).push(l); else this.funkListe.push(l);
     if (s.spaeter) s.spaeter.sort((a, b) => b.bei - a.bei);
-    if (d.text && d.typ !== 'funk') w.ziel(d.text);
+    if (d.text && d.typ !== 'funk') w.ziel(d.typ === 'lerne' ? `Tutorial: ${(w.lerneText && w.lerneText(d.was)) || d.text}` : d.text);
+    else if (d.ziel) w.ziel(d.ziel);   // a radio line or a wait may say what to do meanwhile (clear goals, Justin 10 Dec)
     if (w.ereignis) for (const e of d.ereignis || []) w.ereignis(e);   // story events (ereignisse.js)
-    if (d.typ === 'funk') s.gesagt = false;
+    if (d.typ === 'funk') { s.gesagt = false; if (d.zeit) { w.zeit(d.zeit); this.licht = d.zeit; } }   // a radio line may change the light too
     else if (d.typ === 'geh') w.marke(d.ort);
     else if (d.typ === 'kampf') {
       w.marke(d.ort); s.offen = liste(d.gegner, this._milde());
@@ -152,8 +173,9 @@ export class Kampagne {
       w.marke(d.orte[0]);
       for (const o of d.orte) { s.ids.push(w.objekt(d.was, o[0], o[1], d.leben || 160)); const p = w.plaetze(anzahl(d.wachen), o, 4, 12), q = liste(d.wachen); q.forEach((art, k) => { if (p[k]) w.setze(art, p[k].x, p[k].z, { wache: true }); }); }
     } else if (d.typ === 'sammle') { w.marke(d.orte[0]); for (const o of d.orte) s.ids.push(w.sammler(d.was, o[0], o[1], o[2] || 0, o[3], o[4])); }   // o: [x, z, y, name, line]
-    else if (d.typ === 'setze') { if (d.zeit) { w.zeit(d.zeit); this.licht = d.zeit; } if (d.wetter) w.wetter(d.wetter); if (d.schirme && w.schirme) w.schirme(d.schirme); }
+    else if (d.typ === 'setze') { if (d.frei && w.frei) w.frei(d.frei); if (d.zeit) { w.zeit(d.zeit); this.licht = d.zeit; } if (d.wetter) w.wetter(d.wetter); if (d.schirme && w.schirme) w.schirme(d.schirme); }
     else if (d.typ === 'warte') s.uhr = d.sekunden;
+    else if (d.typ === 'lerne') { s.uhr = d.sekunden || 20; s.ab = w.uebung ? w.uebung(d.was) : null; if (d.ort) w.marke(d.ort); }
     else if (d.typ === 'sicher') { this.sicherNr = nr; this.sicherLicht = this.licht; this.tode = 0; this.sicherOrt = [this.w.ort().x, this.w.ort().z]; this.ereignis.push({ typ: 'gesichert' }); }
   }
 
@@ -199,6 +221,9 @@ export class Kampagne {
 
   _milde() { return this.w.milde ? this.w.milde() : 1; }
 
+  // how often a kind of line was said in this campaign run (the next one is a different line)
+  zaehle(art) { const z = this._spruchZahl || (this._spruchZahl = {}); return (z[art] = (z[art] === undefined ? -1 : z[art]) + 1); }
+
   // One frame of an escort. He walks along the streets while you are with him and no robot is close; robots right next
   // to him hurt him; every few dozen metres a drone drops a group near him, each group bigger than the last.
   // Returns true when he fell (the mission went back to the safe point).
@@ -233,7 +258,7 @@ export class Kampagne {
         w.funk('oskar', (d.frei || ['Thank you. My knees thank you too.'])[s.befreit++ % (d.frei || [1]).length], 'jetzt');
         this.ereignis.push({ typ: 'befreit' });
       } else if (G.frist <= 0) {
-        w.funk('mara', d.weg || 'They took him, Jonas.', 'jetzt');
+        w.funk('mara', d.weg || spruch('oskarWeg', this.zaehle('oskarWeg')), 'jetzt');
         if (w.begleiter) w.begleiter(null);
         this.gescheitert(); return true;
       }
@@ -243,7 +268,7 @@ export class Kampagne {
         // a pair of Walkers has him: politely, in their middle
         const p = (w.plaetze && w.plaetze(1, [t.x, t.z], 22, 34)[0]) || { x: t.x + 25, z: t.z };
         s.gefangen = { frist: d.frist || 10, ziel: { x: p.x, z: p.z } }; s.schutz.gefangen = true; s.kasten = null;
-        w.funk('laeufer', 'Sir, this district is being secured.', 'jetzt');
+        w.funk('laeufer', spruch('laeuferOskar', this.zaehle('laeuferOskar')), 'jetzt');
         if (s.abgefuehrt++ === 0) s.spaeter = { wer: 'oskar', text: d.abgefuehrt || "I'm sixty-one. I've been escorted out of better places.", t: 2.5 };
         this.ereignis.push({ typ: 'abgefuehrt' });
       } else if (s.kasten) {
@@ -325,12 +350,12 @@ export class Kampagne {
       if (f.t > 2 && w.nahe(f.p.x, f.p.z, 3.2) === 0) {
         s.fort = null; if (w.schuetzlinge) w.schuetzlinge([s.schutz]);
         if (w.ereignis) w.ereignis({ was: 'leuteFrei', i: f.i });
-        w.funk('mara', 'Got them back. Keep that circle tight.', 'jetzt');
+        w.funk('mara', spruch('leuteFrei', this.zaehle('leuteFrei')), 'jetzt');
       } else if (f.frist <= 0) {
         s.fort = null; s.weg.add(f.i); s.leute--; if (w.schuetzlinge) w.schuetzlinge([s.schutz]);
         if (w.ereignis) w.ereignis({ was: 'leuteWeg', i: f.i });
         this.ereignis.push({ typ: 'leuteWeg', rest: s.leute });
-        w.funk('mara', "They're gone. Into a drone. I couldn't see where.", 'jetzt');
+        w.funk('mara', spruch('leuteWeg', this.zaehle('leuteWeg')), 'jetzt');
         if (s.leute <= 0) { this.gescheitert(); return true; }
       }
       return false;
@@ -347,8 +372,8 @@ export class Kampagne {
     s.fort = { i, von, ziel, p, t: 0, frist: d.schutz.frist || 10 };
     if (w.schuetzlinge) w.schuetzlinge([s.schutz, p]);
     if (w.ereignis) w.ereignis({ was: 'leuteFort', i, ziel: [ziel.x, ziel.z], tempo: 1.4 });
-    w.funk('laeufer', "Ma'am, please come with us. You will not be harmed.", 'jetzt');
-    s.spaeter = { wer: 'mara', text: "They're taking someone from the monument! Ten seconds, Jonas!", t: 2 };
+    w.funk('laeufer', spruch('laeuferLeute', this.zaehle('laeuferLeute')), 'jetzt');
+    s.spaeter = { wer: 'mara', text: spruch('leuteFort', this.zaehle('leuteFort')), t: 2 };
     this.ereignis.push({ typ: 'leuteFort' });
     return false;
   }
@@ -385,11 +410,13 @@ export class Kampagne {
     }
     if (this.zustand === 'frei') {
       const m = this.aktuell;
-      if (Math.hypot(hier.x - m.start[0], hier.z - m.start[1]) < 5) {
+      if (m.startNah && (this.freiUhr = (this.freiUhr || 0) - dt) > 0) return this.ereignis;   // let "Mission complete" be read first
+      if (Math.hypot(hier.x - m.start[0], hier.z - m.start[1]) < (m.startNah || 5)) {   // startNah: begins right where the last one ended
         this.zustand = 'laeuft'; this.sicherNr = 0; this.sicherOrt = null; this.tode = 0;
         if (m.zeit) { const z = m.licht || m.zeit; w.zeit(z); this.licht = z; }   // licht: a lighting variant to start in (mission 1: 'fest')
         if (m.wetter) w.wetter(m.wetter);
         this.ereignis.push({ typ: 'start', mission: m, nr: this.mission });
+        w.ziel(m.titel);   // never "Next mission" while it already runs (the first task replaces it)
         this._beginne(0);
       }
       return this.ereignis;
@@ -402,6 +429,9 @@ export class Kampagne {
       s.spawnUhr -= dt;
       if (s.spawnUhr <= 0) { s.spawnUhr = 2.5; this._nachschub(s, d.ort, d.zugleich || 8, d.typ === 'boss' ? 14 : 18, d.typ === 'boss' ? 30 : 42, d.landen); }
       fertig = !s.offen.length && s.gesetzt > 0 && w.lebend() === 0;
+      // clear goal: how many are left (Justin, 10 Dec)
+      const rest = s.offen.length + w.lebend();
+      if (d.typ === 'kampf' && s.gesetzt > 0 && rest !== s.rest) { s.rest = rest; w.ziel(`${d.text} – ${rest} left`); }
       if (s.dunkel !== undefined) {
         s.dunkel -= dt;
         const weg = s.gesetzt - w.lebend();
@@ -412,10 +442,18 @@ export class Kampagne {
       const drin = Math.hypot(hier.x - d.ort[0], hier.z - d.ort[1]) < (d.radius || 14);
       if (drin) s.uhr -= dt;
       while (s.spaeter && s.spaeter.length && s.uhr <= s.spaeter[0].bei) this.funkListe.push(s.spaeter.shift());
+      // phasen: the hold changes on the way (the plaza finale: the police come in, fewer robots at once)
+      for (const p of d.phasen || []) if (!(s.phase || (s.phase = new Set())).has(p) && s.uhr <= p.bei) {
+        s.phase.add(p);
+        if (p.zugleich) s.zugleich = p.zugleich;
+        if (p.takt) s.takt = p.takt;
+        if (p.text) s.text = p.text;
+        if (w.ereignis) for (const e of p.ereignis || []) w.ereignis(e);
+      }
       if (d.endlos && !s.offen.length) s.offen = liste(d.gegner, this._milde());   // the drones keep coming until the time is up
-      w.ziel(`${d.text} – ${Math.max(0, Math.ceil(s.uhr))} s${s.leute !== undefined ? ` · ${s.leute} civilians` : ''}${s.fort ? ` – they're taking someone! ${Math.max(0, Math.ceil(s.fort.frist))} s` : ''}${drin ? '' : ' (back into the zone!)'}`);
+      w.ziel(`${s.text || d.text} – ${Math.max(0, Math.ceil(s.uhr))} s${s.leute !== undefined ? ` · ${s.leute} civilians` : ''}${s.fort ? ` – they're taking someone! ${Math.max(0, Math.ceil(s.fort.frist))} s` : ''}${drin ? '' : ' (back into the zone!)'}`);
       s.spawnUhr -= dt;
-      if (s.spawnUhr <= 0) { s.spawnUhr = s.takt; this._nachschub(s, d.ort, d.zugleich || 9, 22, 46, d.landen); }
+      if (s.spawnUhr <= 0) { s.spawnUhr = s.takt; this._nachschub(s, d.ort, s.zugleich || d.zugleich || 9, 22, 46, d.landen); }
       if (s.leute !== undefined && w.nahe && this._leute(s, d, dt)) return this.ereignis;
       fertig = s.uhr <= 0;
     } else if (d.typ === 'zerstoere') {
@@ -430,6 +468,12 @@ export class Kampagne {
       if (this._begleite(s, d, hier, dt)) return this.ereignis;
       fertig = Math.hypot(s.tech.x - d.ort[0], s.tech.z - d.ort[1]) <= (d.radius || 3);
       if (fertig && w.begleiter) w.begleiter({ wer: d.wer, x: s.tech.x, z: s.tech.z, gier: s.tech.gier, laeuft: false, duckt: false, arbeitet: true, frist: null });
+    } else if (d.typ === 'lerne') {
+      // done once the player did it (or after a while, or with "next": the tutorial never blocks)
+      s.uhr -= dt;
+      const jetzt = w.uebung ? w.uebung(d.was) : null;
+      fertig = s.ab === null || jetzt === null || jetzt - s.ab >= (d.menge || UEBUNGEN[d.was]) || s.uhr <= 0 || weiter;
+      if (fertig && w.gelernt) w.gelernt(d.was);
     } else if (d.typ === 'warte') {
       s.uhr -= dt;
       if (s.zurPause !== undefined) fertig = (s.zurPause -= dt) <= 0;

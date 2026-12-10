@@ -98,3 +98,12 @@ export class Brenner {
     return { schaden: H.schaden, reichweite: H.reichweite, kegel: H.kegel };
   }
 }
+
+// the state of the heat ring at the crosshair: weiss (flamethrower), bereit (overheated: right click vents), kalt (just vented),
+// glut (glowing, not yet half), '' (cold)
+export function hitzeZustand(b) {
+  if (b.weiss) return 'weiss';
+  if (b.ueberhitzt) return 'bereit';   // not 'voll': that is a global full-screen class in index.html
+  if (b.ablassUhr > 0) return 'kalt';
+  return b.stufe >= 2 ? 'glut' : '';
+}

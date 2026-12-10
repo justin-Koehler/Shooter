@@ -6,7 +6,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { STUFEN } from './stufen.js';
+import { STUFEN, pixelVerhaeltnis } from './stufen.js';
 
 // Letzter Schliff im Bildraum: Farbstimmung (kühle Schatten, warme Lichter), Vignette, feines Korn,
 // Farbsäume am Rand bei Treffern und ein entsättigtes, rot pulsierendes Bild, wenn das Leben knapp ist.
@@ -88,12 +88,23 @@ export class Bild {
     this.stufe = null;
     this.schliff = null;
     this.wirkung = { treffer: 0, not: 0, stimmung: 1, sonne: { x: 0.5, y: 0.5, stark: 0 } };   // von außen gesetzt; Treffer klingt von selbst ab
+    this.skala = 1;          // share of the level's resolution (the frame-rate regulator in stufen.js sets it)
+    this.schattenTakt = 1;   // 2: the shadow map is drawn every second frame only
+    this.bildNr = 0;
+  }
+
+  // fewer pixels when the frame rate drops (the composer's targets follow); no rebuild of the passes
+  setzeSkala(k) {
+    k = Math.max(0.5, Math.min(1, k));
+    if (Math.abs(k - this.skala) < 1e-3 || !this.s) return;
+    this.skala = k;
+    this.groesse();
   }
 
   setze(name, scene, kamera) {
     const s = STUFEN[name];
     this.stufe = name; this.s = s; this.scene = scene; this.kamera = kamera;
-    this.r.setPixelRatio(Math.min(window.devicePixelRatio || 1, s.pixel));
+    this.r.setPixelRatio(this._pr());
     if (this.composer) { this.composer.dispose(); this.composer = null; }
     const w = window.innerWidth, h = window.innerHeight;
     this.r.setSize(w, h, false);
@@ -106,7 +117,7 @@ export class Bild {
       if (s.strahlen !== false) { this.strahlen = new TiefenPass(STRAHLEN); c.addPass(this.strahlen); } else this.strahlen = null;
       if (s.verdeckung) {
         const ao = new GTAOPass(scene, kamera, w, h);
-        ao.updateGtaoMaterial({ radius: 0.9, distanceExponent: 1.4, thickness: 1.2, scale: 1.15, samples: 12 });
+        ao.updateGtaoMaterial({ radius: 0.9, distanceExponent: 1.4, thickness: 1.2, scale: 1.15, samples: 8 });   // 12 -> 8: same look after the denoiser, far less work
         ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 8 });
         // Glow, flames and smoke (sprites, see-through meshes without depth) must not cast shade:
         // otherwise the AO pass draws them as dark squares.
@@ -148,8 +159,13 @@ export class Bild {
     this.groesse();
   }
 
+  _pr() { return pixelVerhaeltnis(window.devicePixelRatio, this.s ? this.s.pixel : 1, this.skala, window.innerWidth, window.innerHeight); }
+
   groesse() {
     const w = window.innerWidth, h = window.innerHeight;
+    if (this.verloren) return;   // context lost: wait for it to come back (main.js rebuilds then)
+    const pr = this._pr();
+    if (pr !== this.r.getPixelRatio()) { this.r.setPixelRatio(pr); if (this.composer) this.composer.setPixelRatio(pr); }
     this.r.setSize(w, h, false);
     if (this.composer) this.composer.setSize(w, h);
     if (this.kamera) { this.kamera.aspect = w / h; this.kamera.updateProjectionMatrix(); }
@@ -158,6 +174,12 @@ export class Bild {
 
   zeichne(dt = 0.016) {
     const w = this.wirkung;
+    // shadows every second frame under load (they lag one frame behind; the shadow matrix stays with its map)
+    this.bildNr++;
+    if (this.r.shadowMap.enabled) {
+      this.r.shadowMap.autoUpdate = this.schattenTakt <= 1;
+      if (this.schattenTakt > 1 && this.bildNr % this.schattenTakt === 0) this.r.shadowMap.needsUpdate = true;
+    }
     w.treffer = Math.max(0, w.treffer - dt * 2.2);
     if (this.schliff) {
       const u = this.schliff.uniforms;

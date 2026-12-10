@@ -13,6 +13,13 @@ export const HAUSTYPEN = {
   turm_k: [12, 12, 40], turm_g: [18, 16, 45], turm_hoch: [18, 16, 70],
   speicher_k: [10, 12, 8], speicher_g: [16, 14, 10], speicher_hoch: [16, 14, 14],
 };
+// Varianten (Justin, 10 Dec: Häuser vielfältiger): gleiche Maße wie der Grundtyp, andere Läden, Erker, Balkone, Ziegel,
+// Feuertreppen, Kronen und Laderampen. Die Typwahl bleibt beim Grundtyp (Läden, Plakate, Dächer rechnen damit);
+// welches Modell ein Grundstück zeigt, entscheidet waehleModell. speicher_pier7 steht genau einmal am Hafen.
+export const VARIANTEN = {};
+for (const n of Object.keys(HAUSTYPEN)) { VARIANTEN[n] = [n, n + '2']; HAUSTYPEN[n + '2'] = HAUSTYPEN[n]; }
+HAUSTYPEN.speicher_pier7 = HAUSTYPEN.speicher_g;
+const GRUND = (n) => !/2$|_pier7$/.test(n);
 // the row houses' roof slab lies this far above H: the model is scaled so that the slab meets the lot's top (the collision
 // box), so robots a Skyhook sets on a roof stand on it, not in it
 const DACH = { backstein_k: 0.72, backstein_g: 0.72, backstein_hoch: 0.72, putz_k: 0.72, putz_g: 0.72, putz_hoch_k: 0.72, putz_hoch_g: 0.72 };
@@ -25,7 +32,7 @@ export function waehleTyp(t) {
   const fam = FAMILIE[t.viertel] || 'putz';
   let best = null, bs = Infinity;
   for (const [n, [B, T, H]] of Object.entries(HAUSTYPEN)) {
-    if (!n.startsWith(fam + '_')) continue;
+    if (!n.startsWith(fam + '_') || !GRUND(n)) continue;
     const s = Math.abs(Math.log(t.w / B)) + Math.abs(Math.log(t.d / T)) + 2 * Math.abs(Math.log((t.y1 - (t.y0 || 0)) / H));
     if (s < bs) { bs = s; best = n; }
   }
@@ -33,6 +40,20 @@ export function waehleTyp(t) {
 }
 
 const hash = (t) => { const v = Math.sin(t.cx * 12.9898 + t.cz * 78.233) * 43758.5453; return v - Math.floor(v); };
+const hash2 = (t) => { const v = Math.sin(t.cx * 39.3468 + t.cz * 11.135 + 4.1) * 24634.6345; return v - Math.floor(v); };
+// the model a lot shows: one of the variants of its type (fixed per lot); modelle: only variants that exist
+export function waehleModell(t, modelle) {
+  const n = waehleTyp(t);
+  if (!n) return null;
+  const v = (VARIANTEN[n] || [n]).filter((x) => !modelle || modelle[x]);
+  return v.length ? v[Math.floor(hash2(t) * v.length)] : n;
+}
+// the one lot that carries PIER 7: the big warehouse nearest to the water (largest z), deterministic
+export function pierSieben(lose) {
+  let best = null;
+  for (const t of lose) if (waehleTyp(t) === 'speicher_g' && !t.offen && (!best || t.cz > best.cz || (t.cz === best.cz && t.cx < best.cx))) best = t;
+  return best;
+}
 // Putzfarbe des Hauses (fest je Grundstück): Modell und ferner Kasten tragen dieselbe
 export const putzFarbe = (t) => new THREE.Color(t.farbe || PASTELL[Math.floor(hash(t) * PASTELL.length)]);
 // Farbe des fernen Kastens: wie die Wand des Modells (Backstein rot, Turm Stein, sonst Putz)
@@ -54,8 +75,9 @@ export class Haeuserbild {
     const r = ((s) => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; })(11);
     this.typen = {};
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
+    const pier = modelle.speicher_pier7 ? pierSieben(lose) : null;
     for (const t of lose) {
-      const n0 = waehleTyp(t), n = t.offen && modelle[n0 + '_offen'] ? n0 + '_offen' : n0;   // laeden.js: the open shop variant
+      const n0 = waehleTyp(t), n = t.offen && modelle[n0 + '_offen'] ? n0 + '_offen' : t === pier ? 'speicher_pier7' : waehleModell(t, modelle);   // laeden.js: the open shop variant
       if (!n || !modelle[n]) continue;
       const [B, T, H] = HAUSTYPEN[n0];
       q.setFromAxisAngle(Y, -(t.dreh || 0));
