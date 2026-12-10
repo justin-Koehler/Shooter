@@ -1,6 +1,7 @@
 """Funke, "The Voice of the City": Jonas, früher Wache 9 in Lighthaven, mit dem Feuergewehr (Strahlrohr als Mündung).
-Stilisierter Held: breite Schultern, schmale Taille, runde, verjüngte Glieder, Gesicht unter dem hochgeklappten Visier,
-Atemschutzmaske am Kragen, Einsatzjacke mit Reflexstreifen, Flasche und Halligan auf dem Rücken, Schlauch zum Gewehr.
+Stilisierter Held: breite Schultern, schmale Taille, runde, verjüngte Glieder, Gesicht ganz verhüllt (Haube, Visierschlitz,
+Atemschutzmaske mit Messingfilter, Schlauch zur Flasche), anthrazitfarbene Einsatzkleidung mit orange-weißen Reflexstreifen,
+Flasche und Halligan auf dem Rücken, Schlauch zum Gewehr.
 
 Aufbau wie gehabt (helden.py): held_funke -> rumpf -> kopf, arm_l, arm_r, waffe (-> muendung); bein_l, bein_r.
 Starre Teile ohne Haut: die Haltung (rechts Standbein, links Spielbein, Brust zur Linken gedreht, Kopf zur Kamera) steckt
@@ -13,7 +14,7 @@ from gemeinsam import mat
 import waffe as W
 from helden_teile import V, RAD, ellbogen, gewehr, glieder, riemen, schlauchzug, stab, rohr, auf_rumpf, band, loft, backe, neun
 from helden_form import glied, klotz, schale, kugelform, blob, fein, huellring, verforme, haltung, drehung, gewichtet
-from helden_funke_kopf import kopf, HALS
+from helden_funke_kopf import kopf, HALS, ANSCHLUSS
 
 ST = [   # Jacke: (z, cx, cy, rx, ry_vorn, ry_hinten, n)
     (0.84, 0, 0.010, 0.156, 0.112, 0.118, 2.3), (0.94, 0, 0.006, 0.160, 0.116, 0.120, 2.3), (1.03, 0, 0.004, 0.146, 0.108, 0.108, 2.2),
@@ -30,13 +31,14 @@ S0 = 0.25                                            # Schultergelenk ±x bei z 
 
 def farben():
     return dict(
-        mantel=mat('matt', '2c313a'), mantel2=mat('matt', '20242b'), hose=mat('matt', '292d34'), band=mat('lack', 'ffb21f'),
-        silber=mat('lack', 'e8edf2'), helm=mat('lack', 'd0202c'), rot=mat('lack', 'c81e2a'), rot2=mat('panzer', 'b0141f'),
+        mantel=mat('matt', '272c33'), mantel2=mat('matt', '1b1f25'), hose=mat('matt', '33383f'), band=mat('lack', 'ff7a1f'),
+        silber=mat('lack', 'e8edf2'), naht=mat('matt', '15181c'), haube=mat('matt', '1a1d22'), haube2=mat('matt', '262a31'),
+        rahmen=mat('panzer', '3a3f48'), cyan=mat('leucht', 'b8fbff'), cyan2=mat('leucht', '26c4ef'), maske2=mat('gummi', '15171b'),
+        messing2=mat('chrom', '9c7428'), helm=mat('lack', 'd0202c'), rot=mat('lack', 'c81e2a'), rot2=mat('panzer', 'b0141f'),
         messing=mat('chrom', 'c79a3c'), gurt=mat('gummi', '1a1b1e'), leder=mat('gummi', '4a3428'), sohle=mat('gummi', '121315'),
         stiefel=mat('gummi', '1e2024'), dunkel=mat('panzer', '2b2e33'), stahl=mat('metall', '9aa0a8'), flasche=mat('metall', 'c4c9cf'),
-        glas=mat('glas', '5e7686'), visier=mat('glas', 'c8701a'), licht=mat('leucht', 'ffb040'), glut=mat('leucht', 'ff6a14'),
-        schlauch=mat('matt', '2a2422'), joch=mat('matt', 'a81e28'), maske=mat('gummi', '3a4048'), haut=mat('matt', 'b57a58'), bart=mat('matt', '84593f'), auge=mat('matt', '22160f'), weiss=mat('matt', 'e6ddd2'),
-        braue=mat('matt', '33211a'), lippe=mat('matt', '8c5444'))
+        licht=mat('leucht', 'ffb040'), glut=mat('leucht', 'ff6a14'),
+        schlauch=mat('matt', '2a2422'), joch=mat('matt', '3c434e'), maske=mat('gummi', '2c3036'))
 
 
 def streifen(name, a, b, r, F, ecken=16):
@@ -56,7 +58,7 @@ def rumpf(F):
         x, y, z = q.co
         if y < 0:
             q.co.y -= 0.014 * math.exp(-((abs(x) - 0.105) / 0.065) ** 2 - ((z - 1.32) / 0.07) ** 2) * min(1.0, -y / 0.08)
-    jacke.data.materials.append(F['joch'])            # rotes Schulterjoch über dem Brustband
+    jacke.data.materials.append(F['joch'])            # helleres Schulterjoch über dem Brustband
     for p in jacke.data.polygons:
         p.material_index = 1 if p.center.z > 1.236 else 0
     R = [jacke, huellring('rock', fein(ROCK, 2), 0.016, F['mantel'], 24, 0.005)]
@@ -77,7 +79,7 @@ def rumpf(F):
     R.append(band('guertel', sf, 1.000, 1.062, 0.034, F['gurt'], 32))
     p, n = auf_rumpf(sf, 0.0, 1.031, True, 0.038)
     R.append(klotz('schnalle', (0.080, 0.016, 0.052), p, (1, 0, 0), (0, 0, 1), F['messing'], 0.006))
-    R.append(klotz('schnallenfeld', (0.050, 0.010, 0.028), p - V(0, 0.008, 0), (1, 0, 0), (0, 0, 1), F['rot2'], 0.004))
+    R.append(klotz('schnallenfeld', (0.050, 0.010, 0.028), p - V(0, 0.008, 0), (1, 0, 0), (0, 0, 1), F['rot2'], 0.004, 1))
     for sx in (-1, 1):                               # Taschen am Gürtel
         p, n = auf_rumpf(sf, sx * 0.140, 1.020, True, 0.048)
         R.append(klotz('tasche', (0.080, 0.050, 0.090), p, V(0, 0, 1).cross(n), (0, 0, 1), F['mantel2'], 0.012))
@@ -98,37 +100,27 @@ def rumpf(F):
         hin = [auf_rumpf(sf, x, z, False, 0.006)[0] for z in (1.47, 1.36)]
         R.append(riemen('gurt', vorn + [V(x * 1.05, 0.004, 1.548)] + hin, 0.056, 0.016, F['gurt'], V(0, 0.0, 1.2), 3))
         p, n = auf_rumpf(sf, x, 1.10, True, 0.030)
-        R.append(klotz('gurtschnalle', (0.070, 0.016, 0.040), p, (1, 0, 0), (0, 0, 1), F['stahl'], 0.005))
+        R.append(klotz('gurtschnalle', (0.070, 0.016, 0.040), p, (1, 0, 0), (0, 0, 1), F['stahl'], 0.005, 1))
     pa, _ = auf_rumpf(sf, -0.118, 1.30, True, 0.026); pb, _ = auf_rumpf(sf, 0.118, 1.30, True, 0.026)
     R.append(riemen('brustgurt', [pa, V(0, pa.y - 0.014, 1.30), pb], 0.034, 0.010, F['gurt'], V(0, 0.1, 1.30), 4))
-    R.append(klotz('brustschnalle', (0.044, 0.014, 0.032), V(0, pa.y - 0.026, 1.30), (1, 0, 0), (0, 0, 1), F['dunkel'], 0.005))
+    R.append(klotz('brustschnalle', (0.044, 0.014, 0.032), V(0, pa.y - 0.026, 1.30), (1, 0, 0), (0, 0, 1), F['dunkel'], 0.005, 1))
     p, n = auf_rumpf(sf, 0.118, 1.37, True, 0.050)
     R.append(klotz('funk', (0.060, 0.036, 0.100), p, (1, 0, 0), (0, 0, 1), F['dunkel'], 0.010))
     R.append(stab('antenne', p + V(0.018, 0, 0.048), p + V(0.024, 0.0, 0.135), 0.0065, F['gurt'], 8))
-    R.append(klotz('funklicht', (0.034, 0.006, 0.008), p + V(0, -0.019, 0.030), (1, 0, 0), (0, 0, 1), F['glut'], 0.002))
-    R += maske(F, sf)
+    R.append(klotz('funklicht', (0.034, 0.006, 0.008), p + V(0, -0.019, 0.030), (1, 0, 0), (0, 0, 1), F['glut'], 0.002, 1))
+    R += naehte(F, sf)
     R += ruecken(F)
     return R, sf
 
 
-def maske(F, sf):
-    """Atemschutzmaske hängt am Halsband vor der rechten Brust, Lungenautomat rot, Schlauch zum Gurt."""
-    m, _ = auf_rumpf(sf, -0.060, 1.345, True, 0.040)
-    vor = V(-0.12, -0.62, -0.78).normalized()
-    quer = V(1, -0.05, 0.0); quer = (quer - vor * quer.dot(vor)).normalized(); hoch = vor.cross(quer)
-    c = m - vor * 0.05
-    T = [schale('maske', c, (vor, quer, hoch), (0.050, 0.068, 0.084), (-62, 62), (-58, 60), 0.012, F['maske'], 6, 5),
-         schale('maskenglas', c, (vor, quer, hoch), (0.058, 0.070, 0.086), (-46, 46), (-8, 52), 0.004, F['glas'], 6, 3)]
-    r0 = c + vor * 0.060 * math.cos(RAD(-32)) + hoch * 0.084 * math.sin(RAD(-32))
-    T.append(stab('automat', r0 - vor * 0.006, r0 + vor * 0.030, 0.026, F['rot'], 16, r2=0.022, fase=0.004))
-    T.append(rohr('automatring', r0 + vor * 0.018, r0 + vor * 0.026, 0.0255, 0.018, F['messing'], 16))
-    T.append(stab('automatgitter', r0 + vor * 0.029, r0 + vor * 0.033, 0.015, F['dunkel'], 12))
-    for s in (-1, 1):                                # Halsband hinter den Kragen
-        a = c + quer * s * 0.062 + hoch * 0.05
-        T.append(schlauchzug('halsband', [a, V(s * 0.085, -0.075, 1.50), V(s * 0.12, 0.0, 1.53)], 0.0055, F['gurt'], 6, 4))
-    gp, _ = auf_rumpf(sf, -0.118, 1.12, True, 0.035)
-    T.append(schlauchzug('maskenschlauch', [r0 - hoch * 0.02 - vor * 0.01, r0 - hoch * 0.07 + quer * -0.03, gp + V(0.01, -0.03, 0.03), gp],
-                         0.013, F['schlauch'], 8, 4))
+def naehte(F, sf):
+    """Nähte: Seitenteile der Jacke vorn und hinten, Rückennaht, Ziernaht unter dem Joch."""
+    T = []
+    for sx in (-1, 1):
+        for vorn in (True, False):
+            pts = [auf_rumpf(sf, sx * 0.168 * (1.0 if vorn else 0.9), z, vorn, 0.001)[0] for z in (1.075, 1.12, 1.17, 1.20)]
+            T.append(riemen('naht', pts, 0.005, 0.003, F['naht'], V(0, -0.5 if vorn else 0.5, 1.1), 2))
+    T.append(band('jochnaht', sf, 1.2445, 1.2495, 0.0015, F['naht'], 32))
     return T
 
 
@@ -168,12 +160,13 @@ def schulterpolster(sx, S, F):
     X, Y, Z = V(sx, 0, 0.25), V(0, 1, 0), V(-sx * 0.25, 0, 1)
     c = S + V(sx * 0.012, 0.004, -0.004)
     T = [schale('polster', c, (X, Y, Z), (0.100, 0.122, 0.094), (-80, 80), (-46, 88), 0.016, F['mantel2'], 6, 3),
-         schale('polsterplatte', c + X.normalized() * 0.010, (X, Y, Z), (0.104, 0.116, 0.092), (-68, 68), (-26, 80), 0.014, F['rot'], 6, 3),
-         schale('polsterstreifen', c + X.normalized() * 0.012, (X, Y, Z), (0.1155, 0.1275, 0.1035), (-68, 68), (-2, 10), 0.006, F['band'], 12, 1, 0)]
+         schale('polsterplatte', c + X.normalized() * 0.010, (X, Y, Z), (0.104, 0.116, 0.092), (-68, 68), (-26, 80), 0.014, F['joch'], 6, 3),
+         schale('polsterstreifen', c + X.normalized() * 0.012, (X, Y, Z), (0.1155, 0.1275, 0.1035), (-68, 68), (-2, 10), 0.006, F['band'], 12, 1, 0),
+         schale('polsterlinie', c + X.normalized() * 0.012, (X, Y, Z), (0.1175, 0.1295, 0.1055), (-68, 68), (2, 6), 0.006, F['silber'], 12, 1, 0)]
     if sx < 0:                                       # Abzeichen der Wache 9 auf der rechten Schulter
         n = V(-1, -0.35, 0.25).normalized(); m = c + n * 0.112
         T.append(stab('abzeichen', m - n * 0.004, m + n * 0.006, 0.030, F['messing'], 18, fase=0.003))
-        T.append(stab('abzeichenfeld', m + n * 0.006, m + n * 0.008, 0.023, F['mantel2'], 18))
+        T.append(stab('abzeichenfeld', m + n * 0.006, m + n * 0.008, 0.023, F['rot2'], 18))
         T += neun(m + n * 0.008, n, (0, 0, 1), 0.0085, F['messing'])
     return T
 
@@ -298,6 +291,12 @@ def funke():
     K = kopf(F)
     kf = drehung(f(HALS), KOPF_DREH, 'ZYX')
     verforme(K, lambda p: kf(f(HALS + (p - HALS) * 1.05)))          # Kopf etwas größer (Heldenmaß)
+    kt = lambda p: kf(f(HALS + (p - HALS) * 1.05))
+    a0, a1 = kt(ANSCHLUSS), kt(ANSCHLUSS + (ANSCHLUSS - V(-0.020, -0.104, 1.570)).normalized() * 0.03)
+    lauf = [auf_rumpf(sf, -0.128, z, True, 0.034)[0] for z in (1.505,)] + [V(-0.142, 0.000, 1.588)] + \
+           [auf_rumpf(sf, -0.128, z, False, 0.034)[0] for z in (1.48, 1.42)]          # auf dem rechten Schultergurt über die Schulter
+    R.append(schlauchzug('atemschlauch', [a0, a1] + [f(q) for q in lauf] + [f(V(-0.060, 0.262, 1.50)), f(V(-0.025, 0.268, 1.478))],
+                         0.0135, F['schlauch'], 10, 3))
     T = {'rumpf': R, 'kopf': K, 'arm_r': arm_r, 'arm_l': arm_l}
     P_r, P_l = f(V(-0.10, 0.0, 0.92)), f(V(0.10, 0.0, 0.92))
     T['bein_r'] = bein(P_r, V(-0.100, 0.015, 0.100), V(0, -1, 0), -8, F)
