@@ -1,5 +1,6 @@
 // Spoken lines: pre-recorded voices (werkzeuge/stimmen.py renders them), played through WebAudio.
-// stimmen.mp3 = all recordings one after the other; stimmen.json = { key: [offset, length, seconds, 1 = in-ear radio] }.
+// stimmen.mp3 = all recordings one after the other; stimmen.json = { key: [offset, length, seconds, 1 = in-ear radio,
+// [[offset, length, seconds] of more takes]] } – a line that plays again and again has 2–3 takes; each time another one.
 // While a voice talks, music and effects step back (klang.duck → musik.js, klang.ducken → effects); radio lines click.
 // Without the file (or for a line that has no recording) the game stays silent and shows the subtitle only.
 
@@ -13,8 +14,9 @@ export function stimmKey(wer, text) {
 
 // who may interrupt whom: radio lines (funk) queue, barks only play when nobody talks
 export class Stimme {
-  constructor(klang, url = 'stimmen') {
+  constructor(klang, url = 'stimmen', zufall = Math.random) {
     this.klang = klang; this.url = url; this.kopf = null; this.puffer = null; this.cache = new Map();
+    this.zufall = zufall; this.zuletzt = new Map();   // key → take played last
     this.quellen = []; this.bis = 0; this.gen = 0;   // quellen: scheduled and playing voices { q, art }
   }
 
@@ -28,13 +30,27 @@ export class Stimme {
   }
 
   hat(wer, text) { return !!(this.kopf && this.kopf.liste[stimmKey(wer, text)]); }
-  dauer(wer, text) { const e = this.kopf && this.kopf.liste[stimmKey(wer, text)]; return e ? e[2] : 0; }
+  // the longest take (story timing waits for the line)
+  dauer(wer, text) { const e = this.kopf && this.kopf.liste[stimmKey(wer, text)]; return e ? Math.max(e[2], ...(e[4] || []).map((t) => t[2])) : 0; }
 
-  async _klang(key) {
-    if (this.cache.has(key)) return this.cache.get(key);
-    const e = this.kopf.liste[key], c = this.klang.ctx;
-    const p = c.decodeAudioData(this.puffer.slice(this.kopf.daten + e[0], this.kopf.daten + e[0] + e[1])).catch(() => null);
-    this.cache.set(key, p);
+  // [offset, length, seconds] of the take to play now: never the same one twice in a row
+  take(key) {
+    const e = this.kopf.liste[key], alle = [e, ...(e[4] || [])];
+    if (alle.length === 1) return { i: 0, t: e };
+    const vorher = this.zuletzt.get(key);
+    const n = vorher === undefined ? alle.length : alle.length - 1;
+    let i = Math.floor(this.zufall() * n) % n;
+    if (vorher !== undefined && i >= vorher) i++;
+    this.zuletzt.set(key, i);
+    return { i, t: alle[i] };
+  }
+
+  async _klang(key, { i, t }) {
+    const id = key + '#' + i;
+    if (this.cache.has(id)) return this.cache.get(id);
+    const c = this.klang.ctx;
+    const p = c.decodeAudioData(this.puffer.slice(this.kopf.daten + t[0], this.kopf.daten + t[0] + t[1])).catch(() => null);
+    this.cache.set(id, p);
     return p;
   }
 
@@ -50,10 +66,10 @@ export class Stimme {
     if (art === 'funk' && this.quellen.length && this.quellen.every((v) => v.art === 'ruf')) this._stopp(() => true);
     const start = Math.max(jetzt + 0.03, this.bis);
     if (start - jetzt > 4) return true;              // too far behind: the subtitle has to do
-    const dauer = this.kopf.liste[key][2];
+    const take = this.take(key), dauer = take.t[2];
     this.bis = start + dauer + 0.15;
     const gen = this.gen;
-    this._klang(key).then((b) => {
+    this._klang(key, take).then((b) => {
       if (!b || !this.klang.ctx || gen !== this.gen) return;   // stopped while it was still decoding
       const t0 = Math.max(start, c.currentTime), vol = art === 'ruf' ? 0.8 : art === 'leise' ? 0.55 : 1;
       const q = c.createBufferSource(); q.buffer = b;
