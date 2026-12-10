@@ -600,7 +600,7 @@ def hand_l():
     def innen(p):
         return Vector((p.x, 0, 0.066))
     W = V(0.150, 0.080, -0.006)
-    d = Vector((-0.60, 0.70, -0.40))      # Unterarm kommt von links unten ins Bild (vorher steil aus der Bildmitte)
+    d = Vector((-0.34, 0.86, -0.38))      # Unterarm kommt von links ins Bild, wie ein angewinkelter Arm (vorher lang und gerade aus der Bildmitte)
     n = Vector((0, -0.36, -0.93))
     vor = Vector((0, -0.82, 0.57))
     teller = [V(x, 0.030, z) for x in (0.130, 0.211) for z in (0.020, -0.004)]

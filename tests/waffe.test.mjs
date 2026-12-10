@@ -137,8 +137,8 @@ test('Schlitten is the bolt cover over the ejection port, about 9 cm, origin in 
 test('Hände: rechter Unterarm nach hinten-unten-rechts, linker nach hinten-unten-links', () => {
   const r = grenzen(knoten('hand_r')), l = grenzen(knoten('hand_l'));
   assert.ok(r.min[0] < -0.3 && r.min[1] < -0.2 && r.max[2] > 0.15, 'rechts: ' + JSON.stringify(r));
-  // the left forearm comes into view from the lower left (not steeply from the middle, where it read as a second hose)
-  assert.ok(l.min[1] < -0.2 && l.min[2] < -0.4 && l.min[0] < 0.1, 'links: ' + JSON.stringify(l));
+  // the left forearm comes into view from the left like a bent arm (not long and straight from the middle of the picture)
+  assert.ok(l.min[1] < -0.2 && l.min[2] < -0.4 && l.min[0] > 0.1 && l.min[0] < 0.2, 'links: ' + JSON.stringify(l));
   // rechte Hand am Griff (um den Ursprung), linke weit vorn am Handschutz (um x = 0,39)
   assert.ok(r.max[0] > 0.03 && r.max[0] < 0.12);
   assert.ok(l.max[0] > 0.38 && l.max[0] < 0.445, 'linke Hand vorn am Handschutz, hinter dem roten Kragen: ' + l.max[0]);
