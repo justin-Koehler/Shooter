@@ -121,7 +121,12 @@ async function start() {
   if (mFassade) { kit = {}; for (const n in mFassade) kit[n] = flach(mFassade[n]); }
   // Lighthaven is the city of the game (player's choice, 9 December). The old grid city only opens with ?stadt=alt.
   const lichthafen = url.get('stadt') !== 'alt';
-  const W = lichthafen ? baueLichtbild(scene, M, { schatten: stufe === 'hoch', bauten: mWache9 && mWache9.wache9 ? { wache9: flach(mWache9.wache9) } : {},
+  // Story-Gebäude: wache9.glb und jede modelle/bau_<ort>.glb (Wurzelobjekt heißt wie der Ort in lichtgrau.js)
+  const bauten = mWache9 && mWache9.wache9 ? { wache9: flach(mWache9.wache9) } : {};
+  for (const [n, m] of await Promise.all(Object.keys(MODELLDATEN).filter((n) => n.startsWith('bau_')).map(async (n) => [n.slice(4), await lade(n)]))) {
+    if (m && m[n]) bauten[n] = flach(m[n]);
+  }
+  const W = lichthafen ? baueLichtbild(scene, M, { schatten: stufe === 'hoch', bauten,
     bodenteile: mBoden ? Object.fromEntries(Object.entries(mBoden).map(([k, v]) => [k, flach(v)])) : null,
     haeuser: mHaeuser ? Object.fromEntries(Object.entries(mHaeuser).map(([k, v]) => [k, flach(v)])) : null }) : baueWelt(scene, T, M, V, { fern: S.fern, kit });
   const GB = W.graubox;

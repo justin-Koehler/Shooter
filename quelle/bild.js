@@ -169,7 +169,7 @@ export class Bild {
       u.uSeite.value = (this.kamera ? this.kamera.aspect : 1.7);
       this.strahlen.enabled = so.stark > 0.01;
     }
-    if (this.composer) { this.composer.render(); return; }
+    if (this.composer) { this.r.info.autoReset = false; this.r.info.reset(); this.composer.render(); return; }   // info zählt alle Pässe eines Bildes
     this.r.render(this.scene, this.kamera);
     if (this.vorn && this.vorn.sichtbar !== false) {
       this.r.autoClear = false; this.r.clearDepth();

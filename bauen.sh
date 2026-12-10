@@ -15,7 +15,8 @@ mkdir -p modelle/_gepackt
     [ -f "$f" ] || continue
     n=$(basename "$f" .glb)
     q="$f"
-    case " $PACKEN " in *" $n "*) q="modelle/_gepackt/$n.glb"; npx gltfpack -i "$f" -o "$q" -cc -noq -kn -km -ke -kv >/dev/null ;; esac
+    p=; case " $PACKEN " in *" $n "*) p=1 ;; esac; case "$n" in bau_*) p=1 ;; esac   # Story-Gebäude bau_* immer packen
+    if [ -n "$p" ]; then q="modelle/_gepackt/$n.glb"; npx gltfpack -i "$f" -o "$q" -cc -noq -kn -km -ke -kv >/dev/null; fi
     echo "import $n from '../$q';"
     namen="$namen $n,"
   done

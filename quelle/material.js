@@ -1,6 +1,18 @@
 // Materialien. G enthält gemeinsame Werte, die sich mit der Tageszeit ändern.
 import * as THREE from 'three';
 
+// Overwatch-Look für alle beleuchteten Materialien: Kanten, die vom Himmel weg zeigen, fangen Himmelslicht (Randlicht).
+// Nur an senkrechten Flächen (Wände, Roboter, Figuren), nicht am Boden – sonst wird der Horizont milchig.
+THREE.ShaderChunk.lights_fragment_end = `
+#if defined( RE_IndirectDiffuse )
+{
+  vec3 obenV = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );
+  float rand = pow( 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ), 3.0 ) * ( 1.0 - abs( dot( geometryNormal, obenV ) ) );
+  irradiance += ( irradiance + iblIrradiance ) * rand * 1.1;
+}
+#endif
+` + THREE.ShaderChunk.lights_fragment_end;
+
 export const G = {
   uAnteil: { value: 0.3 },    // Anteil beleuchteter Fenster
   uFenster: { value: 0 },     // Helligkeit der Fenster
