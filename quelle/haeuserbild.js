@@ -4,10 +4,11 @@
 import * as THREE from 'three';
 import { hausStoffe } from './hausstoff.js';
 
-// Maße (B quer zur Straße, T tief, H Traufe/Dach) wie TYPEN in haeuser.py
+// Maße (B quer zur Straße, T tief, H Traufe/Dach) wie TYPEN in haeuser.py. backstein_*/putz_*: H = Traufe der Reihenhäuser
+// (Brüstung, Giebel und Schornsteine ragen darüber); die begehbaren *_offen aus haeuser.glb stehen bewusst nicht hier.
 export const HAUSTYPEN = {
-  backstein_k: [10, 10, 11.5], backstein_g: [16, 15, 11.5], backstein_hoch: [16, 15, 16],
-  putz_k: [10, 10, 15], putz_g: [16, 15, 15], putz_hoch_k: [10, 10, 22], putz_hoch_g: [16, 15, 24],
+  backstein_k: [10, 10, 11.8], backstein_g: [16, 15, 11.8], backstein_hoch: [16, 15, 15],
+  putz_k: [10, 10, 15], putz_g: [16, 15, 15], putz_hoch_k: [10, 10, 21], putz_hoch_g: [16, 15, 24],
   lichter_k: [10, 10, 18], lichter_g: [16, 15, 22],
   turm_k: [12, 12, 40], turm_g: [18, 16, 45], turm_hoch: [18, 16, 70],
   speicher_k: [10, 12, 8], speicher_g: [16, 14, 10], speicher_hoch: [16, 14, 14],

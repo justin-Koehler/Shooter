@@ -4,6 +4,7 @@ Aufruf (aus werkzeuge/blender):
     python3 haus_reihe_bild.py                  -> doku/entwuerfe/haus_pilot.png (vorn) und haus_pilot_34.png (3/4)
     python3 haus_reihe_bild.py +nah=<datei.png>  zusätzlich Nahbild nur vom Pilot
     python3 haus_reihe_bild.py +messen          Kennzahlen: Wache 9, backstein_g (Bausatz), Pilot
+    python3 haus_reihe_bild.py +kit             -> doku/entwuerfe/haus_kit.png: die 7 Reihenhaus-Typen aus haeuser.glb
 Lädt die GLB wie das Spiel und färbt nach Materialnamen (<art>_<rrggbb>). Kamera in Augenhöhe 1.7 m, waagerecht,
 mit Objektiv-Shift: senkrechte Kanten bleiben senkrecht.
 """
@@ -104,6 +105,28 @@ def bilder():
             kamera(a[5:], (-5.0, -21.0, 1.7), (-10.0, 0.0), pilot)
 
 
+KIT = {'backstein_k': (10, 10), 'backstein_g': (16, 15), 'backstein_hoch': (16, 15), 'putz_k': (10, 10), 'putz_g': (16, 15),
+       'putz_hoch_k': (10, 10), 'putz_hoch_g': (16, 15)}
+
+
+def kit(datei=os.path.join(DOKU, 'haus_kit.png')):
+    """Die 7 Reihenhaus-Typen aus haeuser.glb als Straßenzeile (Fronten in einer Flucht), 3/4-Blick in Augenhöhe.
+    putz_ffffff färbt das Spiel je Haus; hier bekommt jedes Putzhaus ein Pastell aus haeuserbild.js."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    x, haeuser = 0.0, []
+    for n, (B, T) in KIT.items():
+        haeuser += lade('haeuser.glb', x + B / 2, T / 2, nur=n); x += B
+    faerbe(); buehne()
+    pastell = iter(['e9b98f', 'b8d0c2', 'c8b7d8', 'f0d89c'])
+    for o in haeuser:
+        for sl in o.material_slots:
+            if sl.material and sl.material.name.startswith('putz_ffffff'):
+                h = next(pastell); m = sl.material.copy(); sl.material = m
+                m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = tuple((int(h[k:k + 2], 16) / 255) ** 2.2 for k in (0, 2, 4)) + (1,)
+    sc = bpy.context.scene; sc.cycles.samples = 16; sc.render.resolution_y = 440
+    kamera(datei, (-22.0, -66.0, 1.7), (44.0, 0.0), haeuser)
+
+
 def messe(datei, name, B, T, H, schritt=0.05):
     """Strahlen von vorn auf das Fassadenrechteck B x H (Ebene y = -T/2): Glas, Öffnungen, Vorsprünge, flache Wand, Tiefen."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -136,9 +159,11 @@ def messe(datei, name, B, T, H, schritt=0.05):
 
 
 if __name__ == '__main__':
-    if '+messen' in sys.argv:
+    if '+kit' in sys.argv:
+        kit()
+    elif '+messen' in sys.argv:
         messe('wache9.glb', 'wache9', 18, 11, 13.4)
-        messe('haeuser.glb', 'backstein_g', 16, 15, 11.5)
+        messe('haeuser.glb', 'backstein_g', 16, 15, 11.8)
         messe('haus_pilot.glb', 'reihe_pilot', 14, 12, 16.55)
     else:
         bilder()

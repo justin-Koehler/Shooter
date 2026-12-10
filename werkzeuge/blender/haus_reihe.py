@@ -32,7 +32,9 @@ STILE = {'backstein': dict(wand=('ziegel', 'a9543c'), laden=['1f5a4a', '7a2a24',
 
 # Fasen: unter 3.5 cm keine, bis 8 cm eine Stufe, darüber zwei (große Kanten fangen das Licht, kleine kosten nur Dreiecke).
 # Achtung: der Import ersetzt W.runde/W.bogen/W.ring für den ganzen Prozess; wache9 nicht im selben Lauf bauen.
-_runde = W.runde
+# haeuser.py (Bausatz) setzt HR.runde auf die Spielfasen und tauscht W.* nur während des Baus.
+_runde, _bogen, _ring = W.runde, W.bogen, W.ring
+SPAR = 0              # Sparstufe des Hauses im Bau (baue): 1 knapper Schmuck, 2 dazu schlichte Fenster, Tür, Quader, Geländer
 
 
 def runde(o, w, seg=2):
@@ -40,9 +42,8 @@ def runde(o, w, seg=2):
 
 
 W.runde = runde
-_bogen, _ring = W.bogen, W.ring
-W.bogen = lambda xc, z0, b, zk, stich, n=10: _bogen(xc, z0, b, zk, stich, min(n, 10))   # Bögen mit 10 statt 18 Teilen
-W.ring = lambda xc, zk, rx, rz, dick, n=10: _ring(xc, zk, rx, rz, dick, min(n, 10))
+W.bogen = bogen = lambda xc, z0, b, zk, stich, n=10: _bogen(xc, z0, b, zk, stich, min(n, 10))   # Bögen mit 10 statt 18 Teilen
+W.ring = ring = lambda xc, zk, rx, rz, dick, n=10: _ring(xc, zk, rx, rz, dick, min(n, 10))
 
 
 def versatz(P, m):
@@ -121,9 +122,14 @@ class Fassade(Seite):
 
     # ---- Bauteile --------------------------------------------------------------------------------------------
     def fenster2(self, xc, z0, b, h, rund=0.0, an=None):
-        """wache9-Fenster (Laibung, Kreuz, Sims, Sturz mit großem Schlussstein) plus dicke Steingewände links und rechts."""
-        self.fenster(xc, z0, b, h, rund, an, rollo=False)
+        """wache9-Fenster (Laibung, Kreuz, Sims, Sturz mit großem Schlussstein) plus dicke Steingewände links und rechts.
+        SPAR 2: schlichtes Fenster mit dicker Verdachung."""
         x0, x1 = xc - b / 2, xc + b / 2
+        if SPAR >= 2:
+            self.schlicht(xc, z0, b, h, an)
+            self.q(x0 - 0.22, x1 + 0.22, z0 + h, z0 + h + 0.3, -0.03, 0.16, W.STEIN)
+            return
+        self.fenster(xc, z0, b, h, rund, an, rollo=False)
         zj = z0 + h - rund - (0.3 if rund else 0.0)
         for x in (x0 - 0.14, x1 + 0.14):
             self.q(x - 0.14, x + 0.14, z0, zj, -0.03, 0.09, W.STEIN, 0.04)
@@ -141,7 +147,7 @@ class Fassade(Seite):
         self.q(xc - 0.04, xc + 0.04, z0 + 0.1, z0 + h - 0.1, -0.22, -0.18, W.CREME)
         self.q(x0 - 0.1, x1 + 0.1, z0 - 0.16, z0, -0.3, 0.12, W.STEIN, 0.04)
 
-    def laden(self, L, xe, name, zf=ZF, offen=False):
+    def laden(self, L, xe, name, zf=ZF, offen=False, markise=True):
         """Viktorianischer Laden über die ganze Breite: Steinpilaster mit Kragsteinen, Steinsockel, große Schaufenster (licht),
         Eingang 1.3 m tief zurückgesetzt (offen: begehbarer Bogen), tiefes Schildbrett mit Goldschrift, Gesims, Markisen, Laterne."""
         x0, x1, pw, we, de = -L / 2, L / 2, 0.62, 2.0, 1.3
@@ -150,9 +156,10 @@ class Fassade(Seite):
         self.loch(x0 + pw, x1 - pw, 0, zf)
         for p in (x0, x1 - pw):                                                                 # Pilaster mit Sockel, Kapitell, Kragstein
             self.q(p, p + pw, 0, 0.62, -0.03, 0.3, W.STEIN, 0.06)
-            self.q(p + 0.07, p + pw - 0.07, 0.62, zf - 0.3, -0.03, 0.2, W.STEIN, 0.05, schief=0.3)
+            self.q(p + 0.07, p + pw - 0.07, 0.62, zf - 0.3, -0.03, 0.2, W.STEIN, 0.05 if SPAR < 2 else 0.0, schief=0.3)
             self.q(p, p + pw, zf - 0.3, zf - 0.05, -0.03, 0.3, W.STEIN, 0.06)
-            self.konsole(p + pw / 2, pw - 0.14, [(0, zf - 0.05), (0.3, zf - 0.05), (0.32, zf + 0.15), (0.58, zf + 0.55), (0.58, zf + 0.85), (0, zf + 0.85)], W.STEIN, 0.06)
+            if SPAR < 2:
+                self.konsole(p + pw / 2, pw - 0.14, [(0, zf - 0.05), (0.3, zf - 0.05), (0.32, zf + 0.15), (0.58, zf + 0.55), (0.58, zf + 0.85), (0, zf + 0.85)], W.STEIN, 0.06)
         self.q(x0 + pw, x1 - pw, zf, zf + 0.85, -0.03, 0.3, LADEN, 0.06)                        # Schildbrett
         for (a, c, d, e) in [(x0 + pw + 0.1, x1 - pw - 0.1, zf + 0.08, zf + 0.13), (x0 + pw + 0.1, x1 - pw - 0.1, zf + 0.72, zf + 0.77),
                              (x0 + pw + 0.1, x0 + pw + 0.15, zf + 0.08, zf + 0.77), (x1 - pw - 0.15, x1 - pw - 0.1, zf + 0.08, zf + 0.77)]:
@@ -172,18 +179,26 @@ class Fassade(Seite):
                 self.q(x - 0.1, x + 0.1, 0.84, zf, -0.36, -0.12, LADEN, 0.03)
             self.q(a, b, 2.85, 2.99, -0.36, -0.14, LADEN, 0.03)
             self.q(a, b, zf - 0.14, zf, -0.36, -0.12, LADEN)
-            n = max(2, int((b - a) / 0.6))
+            n = max(2, int((b - a) / 0.6)) if not SPAR else 1                                  # Sprossen im Oberlicht
             for j in range(1, n):
                 x = a + (b - a) * j / n
                 self.q(x - 0.03, x + 0.03, 2.99, zf - 0.14, -0.29, -0.2, LADEN)
             ma = a + (0.75 if offen and a == xb and s > 0 else 0.08)                             # Platz für die Laterne
             mb = b - (0.75 if offen and b == xa and s < 0 else 0.08)
-            if mb - ma > 1.0:
+            if mb - ma > 1.0 and markise:
                 self.markise(ma, mb, zf - 0.02, 1.1)
         if offen:
             self.torbogen(xe, zf)
             self.laterne(xe + s * (BOGEN[0] / 2 + 0.5), 2.3, 0.82, 1.4)
             return
+        if SPAR >= 2:                                                                           # schlichte Tür im Ladenrahmen
+            self.q(xa - 0.1, xb + 0.1, 0, 0.15, -0.4, 0.3, W.STEIN, 0.04)
+            self.q(xa, xb, 0.15, zf, -0.4, -0.34, LADEN)
+            self.q(xe - 0.55, xe + 0.55, 0.15, 2.75, -0.34, -0.24, LADEN)
+            self.q(xe - 0.38, xe + 0.38, 1.05, 2.5, -0.24, -0.22, W.LICHT)
+            self.q(xa + 0.12, xb - 0.12, 2.95, zf - 0.2, -0.34, -0.3, W.LICHT)
+            self.q(xa, xb, zf - 0.2, zf, -0.36, -0.12, LADEN)
+            self.laterne(xe, 2.3, 0.82, 1.4); return
         # Eingang in der Nische: Boden, Stufe, Seiten mit Glas, Decke, Oberlicht, Tür mit Seitenlichtern
         self.q(xa, xb, 0, 0.06, -de - 0.1, 0.0, W.STEIN)
         self.q(xa - 0.1, xb + 0.1, 0, 0.15, -0.05, 0.3, W.STEIN, 0.04)
@@ -206,17 +221,17 @@ class Fassade(Seite):
     def torbogen(self, xc, zf, j=0.38):
         """Offener Ladenbogen ohne Glas und Tür: Steingewände durch die ganze Wand, Zwickel in Ladenfarbe, Steinbogen,
         großer Schlussstein. Nichts ragt in die Öffnung."""
-        bw, zk, st = BOGEN
+        bw, zk, st = BOGEN; f = 0.05 if SPAR < 2 else 0.0
         xa, xb = xc - bw / 2, xc + bw / 2
         self.q(xa, xb, 0, 0.02, -WAND, 0.18, W.STEIN)                                          # Schwelle, bündig mit dem Raumboden
         for (a, c) in ((xa - j, xa), (xb, xb + j)):
-            self.q(a, c, 0, zk, -WAND, 0.18, W.STEIN, 0.05)
-        self.q(xa - j - 0.06, xa, zk - 0.3, zk + 0.02, -WAND, 0.26, W.STEIN, 0.05)
-        self.q(xb, xb + j + 0.06, zk - 0.3, zk + 0.02, -WAND, 0.26, W.STEIN, 0.05)
+            self.q(a, c, 0, zk, -WAND, 0.18, W.STEIN, f)
+        self.q(xa - j - 0.06, xa, zk - 0.3, zk + 0.02, -WAND, 0.26, W.STEIN, f)
+        self.q(xb, xb + j + 0.06, zk - 0.3, zk + 0.02, -WAND, 0.26, W.STEIN, f)
         zw = [(xa - j, zk), (xa, zk)] + W.bogenlinie(xc, zk, bw / 2, st, 10, PI, 0)[1:-1] + [(xb, zk), (xb + j, zk), (xb + j, zf), (xa - j, zf)]
         self.prisma(zw, -WAND, -0.05, LADEN)
-        self.prisma(W.ring(xc, zk, bw / 2, st, 0.32), -0.05, 0.2, W.STEIN, 0.05)
-        self.prisma([(xc - 0.22, zk + st - 0.05), (xc + 0.22, zk + st - 0.05), (xc + 0.32, zk + st + 0.55), (xc - 0.32, zk + st + 0.55)], -0.05, 0.3, W.STEIN, 0.05)
+        self.prisma(W.ring(xc, zk, bw / 2, st, 0.32), -0.05, 0.2, W.STEIN, f)
+        self.prisma([(xc - 0.22, zk + st - 0.05), (xc + 0.22, zk + st - 0.05), (xc + 0.32, zk + st + 0.55), (xc - 0.32, zk + st + 0.55)], -0.05, 0.3, W.STEIN, f)
 
     def markise(self, xa, xb, zt, tief):
         n = max(3, round((xb - xa) / 0.55))
@@ -241,8 +256,9 @@ class Fassade(Seite):
         for p, q in zip(P, P[1:]):
             S, w = self.flaeche(p, q)
             S.q(-w / 2, w / 2, z + h - 0.09, z + h, -0.05, 0.05, W.DUNKEL, 0.03)
-            S.q(-w / 2, w / 2, z + 0.08, z + 0.15, -0.03, 0.03, W.DUNKEL)
-            n = max(2, round(w / 0.24))
+            if SPAR < 2:
+                S.q(-w / 2, w / 2, z + 0.08, z + 0.15, -0.03, 0.03, W.DUNKEL)
+            n = max(2, round(w / (0.34 if SPAR >= 2 else 0.24)))
             for j in range(1, n):
                 xx = -w / 2 + w * j / n
                 S.q(xx - 0.025, xx + 0.025, z + 0.15, z + h - 0.09, -0.025, 0.025, W.DUNKEL)
@@ -294,11 +310,15 @@ class Fassade(Seite):
             x = x0 + 0.7 + (L - 1.4) * i / n
             self.konsole(x, 0.3, [(0, z + 0.3), (0.5, z + 0.3), (0.5, z + 0.08), (0.24, z - 0.28), (0, z - 0.42)], W.STEIN, 0.04)
         for x in (x0 + 0.3, x1 - 0.3):
-            self.konsole(x, 0.5, [(0, z + 0.3), (0.56, z + 0.3), (0.56, z - 0.1), (0.3, z - 0.75), (0, z - 0.95)], W.STEIN, 0.06)
+            self.konsole(x, 0.5, [(0, z + 0.3), (0.56, z + 0.3), (0.56, z - 0.1), (0.3, z - 0.75), (0, z - 0.95)], W.STEIN, 0.06 if SPAR < 2 else 0.04)
 
     def ecken(self, L, z0, z1):
-        """Eckquader, abwechselnd lang und kurz; jeder Block greift um die Ecke (Seitenwand) und bleibt in der Grundfläche."""
+        """Eckquader, abwechselnd lang und kurz; jeder Block greift um die Ecke (Seitenwand) und bleibt in der Grundfläche.
+        SPAR 2: eine glatte Steinlisene je Ecke."""
         for s in (-1, 1):
+            if SPAR >= 2:
+                self.q(s * (L / 2 - 0.01) - 0.35 * (1 + s), s * (L / 2 - 0.01) + 0.35 * (1 - s), z0, z1, -0.45, 0.08, W.STEIN, 0.06)
+                continue
             z, k = z0, 0
             while z < z1 - 0.25:
                 h = min(W.rnd.uniform(0.78, 0.98), z1 - z)
@@ -320,17 +340,20 @@ def _dreiecke():
     return sum(len(p.vertices) - 2 for o in bpy.data.objects if o.type == 'MESH' for p in o.data.polygons)
 
 
-def baue(name, breite, tiefe, geschosse, saat, stil='backstein', offen=False):
+def baue(name, breite, tiefe, geschosse, saat, stil='backstein', offen=False, erker=None, balkone=(1,), spar=0, achsen=None,
+         laden=None, schild=None, ziegel=None, markise=True):
     """Baut ein Reihenhaus, gibt das Wurzelobjekt zurück. breite/tiefe in m, geschosse >= 2 (inkl. Erdgeschoss).
-    offen: Laden ohne Glas und Tür in der Hauptachse, dahinter ein Raum (Seiten/Rückseite zu, Decke DECKE, keine Treppe)."""
-    global LADEN, ROLLO, LEUCHT
-    B, T, n = float(breite), float(tiefe), int(geschosse)
+    offen: Laden ohne Glas und Tür in der Hauptachse, dahinter ein Raum (Seiten/Rückseite zu, Decke DECKE, keine Treppe).
+    erker: Geschoss, auf dem der Erker als Balkon endet (None: oberstes ab 3 Geschossen, 0: Balkone in den Geschossen balkone).
+    spar: 0..2 (SPAR); achsen: Zahl der Fensterachsen; laden: Lackfarbe (hex); schild: Ladenname; ziegel: Ziegelfarbe (hex)."""
+    global LADEN, ROLLO, LEUCHT, SPAR
+    B, T, n, SPAR = float(breite), float(tiefe), int(geschosse), spar
     rnd = random.Random(saat); W.rnd.seed(saat)
     st = STILE[stil]
-    WM = mat(*st['wand'])
+    WM = mat('ziegel', ziegel) if ziegel else mat(*st['wand'])
     W.STEIN, W.CREME, W.GOLD = mat('stein', 'ead9b6'), mat('matt', 'f6eedc'), mat('gold', 'f0b93a')
     W.GLAS, W.LICHT, W.DUNKEL = mat('glas', '35607f'), mat('licht', 'ffd28a'), mat('metall', '33373f')
-    LADEN, ROLLO, LEUCHT = mat('lack', rnd.choice(st['laden'])), mat('matt', 'f2e3b8'), mat('leucht', 'ffe2a8')
+    LADEN, ROLLO, LEUCHT = mat('lack', laden or rnd.choice(st['laden'])), mat('matt', 'f2e3b8'), mat('leucht', 'ffe2a8')
     DACH, TOPF = mat('dach', '4a4b54'), mat('matt', 'c0643a')
     z = gesch_hoehen(n); ZT = z[-1]; ZP = ZT + 1.35                                              # Traufe, Brüstung oben
     posten, stand = {}, [_dreiecke()]
@@ -348,7 +371,7 @@ def baue(name, breite, tiefe, geschosse, saat, stil='backstein', offen=False):
     buche('Schale')
 
     # ================= Straßenseite =================
-    na = max(2, round((B - 1.4) / 4.2))                                                         # Fensterachsen
+    na = achsen or max(2, round((B - 1.4) / 4.2))                                               # Fensterachsen
     achsen = [-(B - 1.4) / 2 + (B - 1.4) * (i + 0.5) / na for i in range(na)]
     ie = na // 2 if na % 2 else rnd.randrange(na)                                               # Hauptachse: Eingang, Erker, Giebel
     if offen:                                                                                   # Bogen samt Gewänden muss zwischen die Pilaster
@@ -356,24 +379,24 @@ def baue(name, breite, tiefe, geschosse, saat, stil='backstein', offen=False):
         g = B / 2 - 0.62 - BOGEN[0] / 2 - 0.38
         achsen[ie] = max(-g, min(g, achsen[ie]))
     xe = achsen[ie]
-    V.laden(B, xe, rnd.choice(LAEDEN), offen=offen); buche('Laden')
-    erker = n >= 3
-    if erker:
-        V.erker(xe, z[1:n], rnd.random() < 0.6); buche('Erker')
-    else:                                                                                       # nur ein Obergeschoss: Balkon statt Erker
+    V.laden(B, xe, schild or rnd.choice(LAEDEN), offen=offen, markise=markise); buche('Laden')
+    m = (n - 1 if n >= 3 else 0) if erker is None else min(erker, n - 1); assert m != 1         # Erker endet auf Geschoss m >= 2
+    if m:
+        V.erker(xe, z[1:m + 1], rnd.random() < 0.6); buche('Erker')
+    for k in ([] if m else balkone):                                                            # Balkone statt Erker
         P = [(xe - 1.3, 0.0), (xe - 1.3, 0.85), (xe + 1.3, 0.85), (xe + 1.3, 0.0)]
-        V.koerper(P, z[1] + 0.25, z[1] + 0.47, W.STEIN, 0.06)
+        V.koerper(P, z[k] + 0.25, z[k] + 0.47, W.STEIN, 0.06)
         for x in (xe - 1.0, xe + 1.0):
-            V.konsole(x, 0.26, [(0, z[1] + 0.25), (0.75, z[1] + 0.25), (0.3, z[1] - 0.2), (0, z[1] - 0.3)], W.STEIN)
-        V.gelaender(P, z[1] + 0.47)
+            V.konsole(x, 0.26, [(0, z[k] + 0.25), (0.75, z[k] + 0.25), (0.3, z[k] - 0.2), (0, z[k] - 0.3)], W.STEIN)
+        V.gelaender(P, z[k] + 0.47)
     for k in range(1, n):
         oben = k == n - 1
         hk = z[k + 1] - z[k] - 1.1
         for x in achsen:
-            if x == xe and erker and not oben:
+            if x == xe and k < m:
                 continue
-            if x == xe and (erker or k == 1):                                                   # Balkontür
-                z0 = z[k] + (0.42 if erker else 0.47) + 0.03
+            if x == xe and (k == m if m else k in balkone):                                    # Balkontür
+                z0 = z[k] + (0.42 if m else 0.47) + 0.03
                 V.fenster2(x, z0, 1.4, z[k + 1] - 0.55 - z0, 0.45 if oben else 0.0)
             else:
                 V.fenster2(x, z[k] + 0.55, 1.5 if not oben else 1.4, hk, 0.45 if oben else 0.0)
@@ -386,19 +409,20 @@ def baue(name, breite, tiefe, geschosse, saat, stil='backstein', offen=False):
     for (a, c) in ((-B / 2, xe - gb / 2 - 0.4), (xe + gb / 2 + 0.4, B / 2)):                   # Abdeckung, am Giebel unterbrochen
         V.q(a, c, ZP - 0.04, ZP + 0.2, -WAND - 0.08, 0.1, W.STEIN, 0.07)
     V.prisma(W.bogen(xe, ZT + 0.7, gb, zk, 0.75), -WAND, 0.04, WM)
-    V.prisma(W.ring(xe, zk, gb / 2, 0.75, 0.3), -WAND - 0.08, 0.16, W.STEIN, 0.06)
+    V.prisma(W.ring(xe, zk, gb / 2, 0.75, 0.3), -WAND - 0.08, 0.16, W.STEIN, 0.06 if SPAR < 2 else 0.0)
     for x in (xe - gb / 2 - 0.15, xe + gb / 2 + 0.15):
         V.q(x - 0.3, x + 0.3, ZT + 0.7, zk + 0.1, -WAND - 0.1, 0.16, W.STEIN, 0.06, schief=0.6)
         V.knauf(x, zk + 0.42, 0.0, 0.3, W.STEIN)
-    V.zyl(xe, ZP + 0.35, 0.1, 0.62, 0.12, W.STEIN, 'a', 20, fase=0.04)
-    V.schrift(rnd.choice(['1868', '1879', '1887', '1894']), xe, ZP + 0.17, 0.2, 0.42, W.GOLD, 0.04)
+    if not SPAR:                                                                                # Jahresscheibe
+        V.zyl(xe, ZP + 0.35, 0.1, 0.62, 0.12, W.STEIN, 'a', 20, fase=0.04)
+        V.schrift(rnd.choice(['1868', '1879', '1887', '1894']), xe, ZP + 0.17, 0.2, 0.42, W.GOLD, 0.04)
     buche('Ecken, Gesims, Giebel')
 
     # ================= Seiten (Brandwände) und Rückseite =================
     for S, (a, c) in ((R, (-T / 2, T / 2 - HINTEN)), (L, (-T / 2 + HINTEN, T / 2))):
         S.q(a, c, ZP - 0.04, ZP + 0.2, -WAND - 0.05, FUGE, W.STEIN, 0.07)
     for k in range(1, n):
-        for x in (-B / 4, B / 4):
+        for x in (-B / 4, B / 4)[:2 - (SPAR > 0 and B < 12)]:                                  # SPAR, schmal: eine Achse
             H.schlicht(x, z[k] + 0.6, 1.3, min(2.1, z[k + 1] - z[k] - 1.2))
     H.schlicht(-B / 4, 1.1, 1.6, 1.9, True)
     xd = B / 4
@@ -407,7 +431,8 @@ def baue(name, breite, tiefe, geschosse, saat, stil='backstein', offen=False):
     H.q(xd - 0.8, xd + 0.8, 2.6, 2.92, -0.03, 0.12, W.STEIN, 0.04)
     H.q(xd - 0.8, xd + 0.8, 0, 0.18, -0.4, 0.28, W.STEIN, 0.04)
     H.q(xd + 0.86, xd + 0.94, 2.45, 2.55, 0, 0.2, W.DUNKEL); H.q(xd + 0.76, xd + 1.04, 2.1, 2.45, 0.02, 0.28, LEUCHT, 0.03)
-    H.q(-B / 2 + FUGE, B / 2 - FUGE, ZT - 0.1, ZT + 0.2, -0.03, 0.2, W.STEIN, 0.05)
+    if SPAR < 2:
+        H.q(-B / 2 + FUGE, B / 2 - FUGE, ZT - 0.1, ZT + 0.2, -0.03, 0.2, W.STEIN, 0.05)
     H.q(-B / 2 + FUGE, B / 2 - FUGE, ZP - 0.04, ZP + 0.2, -WAND - 0.05, 0.1, W.STEIN, 0.07)
     H.zyl(B / 2 - 0.8, ZT / 2, 0.15, 0.09, ZT, W.DUNKEL, 'z', 10, fase=0.02)
     H.q(B / 2 - 1.0, B / 2 - 0.6, ZT - 0.45, ZT - 0.1, 0.02, 0.29, W.DUNKEL, 0.04)
@@ -424,11 +449,13 @@ def baue(name, breite, tiefe, geschosse, saat, stil='backstein', offen=False):
     for s in (-1, 1):
         x, y = s * (B / 2 - FUGE - 0.6), -T / 2 + 2.6 + rnd.uniform(0, 0.6)
         teile.append(runde(quader('t', (1.0, 1.9, ZP + 2.4 - ZT), (x, y, (ZP + 2.4 + ZT) / 2), WM), 0.06))
-        teile.append(runde(quader('t', (1.14, 2.04, 0.22), (x, y, ZP + 1.95), W.STEIN), 0.06))
+        if not SPAR:
+            teile.append(runde(quader('t', (1.14, 2.04, 0.22), (x, y, ZP + 1.95), W.STEIN), 0.06))
         teile.append(runde(quader('t', (1.2, 2.1, 0.26), (x, y, ZP + 2.5), W.STEIN), 0.07))
-        for k in (-1, 0, 1):
-            teile.append(runde(zylinder('t', 0.17, 0.62, (x, y + k * 0.6, ZP + 2.94), TOPF, 10, 'z', 0.13), 0.03))
-    teile.append(runde(quader('t', (1.4, 1.4, 0.7), (-B / 4, 1.5, ZT + 1.05), W.DUNKEL), 0.06))
+        for k in ((-1, 0, 1) if not SPAR else (-0.5, 0.5)):
+            teile.append(runde(zylinder('t', 0.17, 0.62, (x, y + k * 0.6, ZP + 2.94), TOPF, 8 if SPAR else 10, 'z', 0.13), 0.03))
+    if not SPAR:                                                                                # Ausstieg (von der Straße unsichtbar)
+        teile.append(runde(quader('t', (1.4, 1.4, 0.7), (-B / 4, 1.5, ZT + 1.05), W.DUNKEL), 0.06))
     buche('Dach')
 
     if offen:                                                                                   # Ladenraum: Holzboden, Decke, helle Wände

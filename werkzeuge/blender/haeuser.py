@@ -7,6 +7,7 @@ Markisen), gleiche gemalte Stoffe. Pro Viertel eigene Haustypen, je eine kleine 
 Grundfläche; das Spiel streckt sie auf die Grundstücke. Die Straßenseite ist -y (im Spiel +z), Ursprung Boden-Mitte.
 Wände: 'ziegel_…' (Backstein, das Spiel malt den Verband) oder 'putz_ffffff' (weiß: das Spiel färbt jedes Haus anders ein).
 Sparsam: nur die Straßenseite hat volle Fenster; Seiten schlichter, Rückseite nur Glas.
+backstein_* und putz_* sind Reihenhäuser aus haus_reihe.baue (REIHE), dazu begehbare *_offen (nicht in HAUSTYPEN).
 """
 import os, sys, math, random
 
@@ -45,15 +46,6 @@ def fenster_leicht(S, xc, z0, b, h, rahmen=None, glas_an=None, sims=True):
     S.q(xc - 0.035, xc + 0.035, z0 + f, z1 - f, -0.21, -0.16, R)
     if sims:
         S.q(x0 - 0.14, x1 + 0.14, z0 - 0.16, z0, -0.3, 0.16, W.STEIN, 0.04)
-
-
-def blumenkasten(S, xc, z, b):
-    S.q(xc - b / 2, xc + b / 2, z, z + 0.26, 0.16, 0.44, mat('lack', '7a4a2a'), 0.03)
-    for i in range(int(b / 0.3)):
-        x = xc - b / 2 + 0.15 + i * 0.3
-        S.kugel(x, z + 0.34, 0.3, 0.17, mat('matt', W.rnd.choice(['4f8c3c', '3f7a36', '5a9a44'])), (1, 0.8, 0.9))
-        if W.rnd.random() < 0.5:
-            S.kugel(x + 0.08, z + 0.44, 0.36, 0.07, mat('matt', W.rnd.choice(['e8506a', 'f2c230', 'f4f1e8'])))
 
 
 def balkon(S, xc, z, b):
@@ -153,75 +145,29 @@ def achsen(L, b=1.4, rand=1.6, abstand=3.0):
 
 # ------------------------------------------------------------------------------------------------ Haustypen
 
-LAEDEN = [('BAKERY', 'c8362a'), ('CAFE', '237a62'), ('BOOKS', '2a5590'), ('DELI', 'b9480f'), ('TAILOR', '6a3a8a'), ('HARDWARE', '3a3f48'), ('FLOWERS', '2f8a5a'), ('', 'c8362a')]
+# Reihenhäuser aus haus_reihe.baue (Bausprache der Wache 9): Geschosse, Stil, Schalter; ihr H in TYPEN ist die Traufe
+REIHE = {
+    'backstein_k': (3, 'backstein', dict(erker=0, spar=1, laden='c8362a', schild='BAKERY')),
+    'backstein_g': (3, 'backstein', dict(laden='237a62', schild='PEMBERTON BOOKS')),
+    'backstein_hoch': (4, 'backstein', dict(laden='23468a', schild='HOLLIS & CROWE')),
+    'putz_k': (4, 'putz', dict(erker=0, spar=2, markise=False, laden='d9861c', schild='TEA')),
+    'putz_g': (4, 'putz', dict(erker=0, spar=2, laden='6a3a8a', schild='FLOWERS')),
+    'putz_hoch_k': (6, 'putz', dict(erker=0, balkone=(1, 3), spar=2, laden='1f7a8a', schild='CHEMIST')),
+    'putz_hoch_g': (7, 'putz', dict(spar=2, laden='b9480f', schild='MARLOWE TEA ROOMS')),
+}
 
 
-def backstein(name, B, T, H, rnd, ziegel='b8523a'):
-    """Florian/Linden: rotes Backstein-Bürgerhaus. Laden unten, Fenster mit Steinsturz und Schlussstein, Blumenkästen,
-    dickes Gesims mit Konsolen, Steinpfeiler an den Ecken, Wassertank auf dem Dach."""
-    V, Hs, R, L = seiten(B, T)
-    schild, farbe = rnd.choice(LAEDEN)
-    ladenfront(V, -B / 2 + 0.9, B / 2 - 0.9, mat('lack', farbe), schild)
-    V.pfeiler(B, 0, H - 1.0, 0.75)
-    for i, z in enumerate(geschosse(H)):
-        for x in achsen(B):
-            V.fenster(x, z, 1.35, 2.0, rund=0.45 if z == geschosse(H)[-1] else 0.0, schmuck=True)
-            if i == 0 and rnd.random() < 0.6:
-                blumenkasten(V, x, z - 0.55, 1.6)
-    V.gesims(B, H - 1.2)
-    for S, L_ in ((R, T), (L, T)):
-        for z in geschosse(H):
-            for x in achsen(L_, rand=2.0, abstand=3.4):
-                fenster_leicht(S, x, z, 1.2, 1.9)
-        S.q(-L_ / 2 - 0.1, L_ / 2 + 0.1, H - 1.2, H - 0.8, -0.03, 0.2, W.STEIN, 0.05)
-        S.q(-L_ / 2, L_ / 2, 0, 0.6, -0.03, 0.1, W.STEIN, 0.04)
-    for z in geschosse(H):
-        for x in achsen(B, abstand=3.6):
-            fenster_leicht(Hs, x, z, 1.2, 1.8, sims=False)
-    V.fallrohr(B / 2 - 0.4, H - 1.3)
-    extra = []
-    dachkram(extra, B, T, H, rnd, tank=B > 12)
-    extra.append(runde(quader('t', (B + 0.1, T + 0.1, 0.25), (0, 0, H + 0.12), W.STEIN), 0.06))   # Abdeckung der Brüstung
-    return fertigbau(name, B, T, H, mat('ziegel', ziegel), [V, Hs, R, L], extra)
-
-
-def putz(name, B, T, H, rnd):
-    """Nordstadt/Theater: verputztes Stadthaus in Pastell (Spiel färbt). Stein-Erdgeschoss mit Bögen, Balkone in der Mitte,
-    Fenster mit cremigen Faschen, oben ein Mansarddach mit Gauben."""
-    V, Hs, R, L = seiten(B, T)
-    schild, farbe = rnd.choice(LAEDEN)
-    ladenfront(V, -B / 2 + 0.6, B / 2 - 0.6, mat('lack', farbe), schild, markise=rnd.random() < 0.7)
-    V.q(-B / 2 - 0.05, B / 2 + 0.05, 0, 4.2, -0.03, 0.06, W.STEIN)                                 # Stein-Erdgeschoss
-    V.q(-B / 2 - 0.12, B / 2 + 0.12, 4.2, 4.55, -0.03, 0.22, W.STEIN, 0.06)
-    gs = geschosse(H - 2.5)
-    for i, z in enumerate(gs):
-        xs = achsen(B)
-        for k, x in enumerate(xs):
-            V.fenster(x, z, 1.3, 2.1, schmuck=(i % 2 == 0), rollo=True)
-            if k in (len(xs) // 2, (len(xs) - 1) // 2) and i % 2 == 1:
-                balkon(V, x, z - 0.1, 2.2)
-    zt = H - 2.5
-    V.gesims(B, zt - 0.7, konsolen=False)
-    for S, L_ in ((R, T), (L, T)):
-        for z in gs:
-            for x in achsen(L_, rand=2.0, abstand=3.4):
-                fenster_leicht(S, x, z, 1.2, 1.9)
-    for z in gs:
-        for x in achsen(B, abstand=3.6):
-            fenster_leicht(Hs, x, z, 1.2, 1.8, sims=False)
-    # Mansarde: schräger Dachkörper, Gauben zur Straße, Kupfer-Kamm
-    extra = []
-    D = mat('dach', '4f5a6a')
-    m = prisma('t', [(-T / 2 + 0.1, zt), (T / 2 - 0.1, zt), (T / 2 - 1.4, H), (-T / 2 + 1.4, H)], -B / 2 + 0.1, B / 2 - 0.1, D)
-    m.data.transform(Matrix.Rotation(PI / 2, 4, 'Z')); runde(m, 0.08); extra.append(m)      # Neigung zur Straße
-    for x in achsen(B, abstand=3.4):
-        g = quader('t', (1.5, 1.4, 1.7), (x, -T / 2 + 0.9, zt + 1.0), W.CREME); runde(g, 0.06); extra.append(g)
-        extra.append(quader('t', (1.0, 0.1, 1.1), (x, -T / 2 + 0.17, zt + 0.95), W.LICHT if rnd.random() < 0.4 else W.GLAS))
-        d = prisma('t', [(x - 0.95, zt + 1.85), (x + 0.95, zt + 1.85), (x, zt + 2.6)], -T / 2 + 0.1, -T / 2 + 1.7, D); runde(d, 0.04); extra.append(d)
-    extra.append(runde(quader('t', (B - 2.6, 0.3, 0.3), (0, 0, H + 0.1), W.KUPFER), 0.08))
-    for s in (-1, 1):
-        extra.append(runde(quader('t', (0.9, 0.9, 2.2), (s * (B / 2 - 2.2), T / 4, H), mat('ziegel', '9e4532')), 0.05))
-    return fertigbau(name, B, T, zt, mat('putz', 'ffffff'), [V, Hs, R, L], extra)
+def reihe(name, B, T, H, rnd):
+    """Reihenhaus aus REIHE; Name auf _offen: begehbarer Ladenbogen mit Raum. Ziegelwand wie der übrige Bausatz."""
+    alt = W.runde, W.bogen, W.ring
+    import haus_reihe as HR                    # erst hier: der Import ersetzt W.runde/W.bogen/W.ring (bau_*.py importieren haeuser)
+    g, stil, kw = REIHE[name.removesuffix('_offen')]
+    assert abs(HR.gesch_hoehen(g)[-1] - H) < 1e-6, (name, HR.gesch_hoehen(g)[-1])
+    W.runde = HR.runde = alt[0]; W.bogen, W.ring = HR.bogen, HR.ring
+    try:
+        return HR.baue(name, B, T, g, rnd.randrange(1 << 20), stil, name.endswith('_offen'), ziegel='b8523a' if stil == 'backstein' else None, **kw)
+    finally:
+        W.runde, W.bogen, W.ring = alt
 
 
 def lichter(name, B, T, H, rnd):
@@ -343,17 +289,19 @@ def speicher(name, B, T, H, rnd):
     return fertigbau(name, B, T, zt, mat('ziegel', rnd.choice(['a84a34', '9e4532', 'b8523a'])), [V, Hs, R, L], extra)
 
 
-# name: (Bauer, B, T, H, Saat); Viertel → Typen in haeuserbild.js
+# name: (Bauer, B, T, H, Saat); Viertel → Typen in haeuserbild.js (HAUSTYPEN: gleiche B, T, H)
 TYPEN = {
-    'backstein_k': (backstein, 10, 10, 11.5, 1), 'backstein_g': (backstein, 16, 15, 11.5, 2), 'backstein_hoch': (backstein, 16, 15, 16, 3),
-    'putz_k': (putz, 10, 10, 15, 4), 'putz_g': (putz, 16, 15, 15, 5), 'putz_hoch_k': (putz, 10, 10, 22, 6), 'putz_hoch_g': (putz, 16, 15, 24, 7),
+    'backstein_k': (reihe, 10, 10, 11.8, 1), 'backstein_g': (reihe, 16, 15, 11.8, 2), 'backstein_hoch': (reihe, 16, 15, 15, 3),
+    'putz_k': (reihe, 10, 10, 15, 4), 'putz_g': (reihe, 16, 15, 15, 5), 'putz_hoch_k': (reihe, 10, 10, 21, 6), 'putz_hoch_g': (reihe, 16, 15, 24, 7),
+    'backstein_k_offen': (reihe, 10, 10, 11.8, 1), 'backstein_g_offen': (reihe, 16, 15, 11.8, 2),     # nicht in HAUSTYPEN
+    'putz_k_offen': (reihe, 10, 10, 15, 4), 'putz_g_offen': (reihe, 16, 15, 15, 5),
     'lichter_k': (lichter, 10, 10, 18, 8), 'lichter_g': (lichter, 16, 15, 22, 9),
     'turm_k': (turm, 12, 12, 40, 10), 'turm_g': (turm, 18, 16, 45, 11), 'turm_hoch': (turm, 18, 16, 70, 12),
     'speicher_k': (speicher, 10, 12, 8, 13), 'speicher_g': (speicher, 16, 14, 10, 14), 'speicher_hoch': (speicher, 16, 14, 14, 15),
 }
 
 
-_runde = W.runde
+_runde = W.runde        # Original aus wache9 (haus_reihe wird erst in reihe() importiert)
 
 
 def spielfasen():
@@ -373,7 +321,7 @@ def main():
     for n, (f, B, T, H, saat) in TYPEN.items():
         if nur and n not in nur:
             continue
-        W.rnd.seed(saat)
+        farben(); W.rnd.seed(saat)                                      # reihe() setzt eigene Farben
         o = f(n, B, T, H, random.Random(saat))
         wurzeln.append(o)
         print('%-14s %6d Dreiecke' % (n, sum(len(p.vertices) - 2 for p in o.data.polygons)), flush=True)
