@@ -346,16 +346,55 @@ function schilder(n, r, strassen) {
   return { schilder: tex(c, true, false), strassen: tex(c2, true, false) };
 }
 
+// Ads of the story's own firms and places, recurring all over the city (player, 10 Dec): Brask Bau, Wave 44, KERN, Station 9, …
 const WERBUNG = [
-  ['NOVA COLA', 'So schmeckt die Nacht', ['#c0101c', '#ff5a3a'], '#fff'], ['ZAP!', 'ENERGY DRINK', ['#0a0a0a', '#1a3a0a'], '#b8ff20'],
-  ['CITY NEWS 24', 'LIVE · rund um die Uhr', ['#0a2a6a', '#1a6ad0'], '#fff'], ['AURORA 9', 'Das neue Phone', ['#101018', '#5a2a9a'], '#e8d8ff'],
-  ['BURGER PLANET', 'Jetzt 2 für 1', ['#f2b010', '#e05a10'], '#3a1004'], ['MIDNIGHT ON 9TH', 'DAS MUSICAL', ['#1a0a2a', '#a0105a'], '#ffd870'],
-  ['SKYLINE AIR', 'Flieg weiter.', ['#58b8f0', '#e8f6ff'], '#0a3a6a'], ['VOLT', 'Elektrisch. Schnell.', ['#e8e8e8', '#9aa8b8'], '#101820'],
-  ['KRONE', 'UHREN SEIT 1921', ['#0c0c0c', '#3a2c10'], '#e8c860'], ['PIXEL PARK', 'Die Spielhalle', ['#ff2a8a', '#6a2aff'], '#fff'],
-  ['FRESCO', 'Frisch gepresst', ['#ff9a1a', '#ffd84a'], '#7a2a00'], ['HELDENSTADT', 'Radio 101.5', ['#0a3a3a', '#10a08a'], '#f0fff8'],
-  ['METRO BANK', 'Wir sind da.', ['#103a2a', '#1a7a4a'], '#fff'], ['LUXE', 'PARFUM', ['#f0d8d0', '#d8a8a0'], '#4a1a1a'],
-  ['TURBO PIZZA', 'In 20 Minuten', ['#1a8a2a', '#d8f0c0'], '#b01010'], ['STERNKINO', 'Jetzt im Kino', ['#0a0a1a', '#2a2a6a'], '#ffe060'],
+  ['BRASK BAU', 'WE BUILD LIGHTHAVEN', ['#2a0c12', '#8a1a2a'], '#ff5468'], ['WAVE 44', "BENNO · EVERY MORNING", ['#0a2a3a', '#10a0b0'], '#f0fff8'],
+  ['LIGHTS FESTIVAL', 'PLAZA OF LIGHTS · TONIGHT', ['#2a0a4a', '#ff7a1a'], '#ffe8a0'], ['KERN', 'THE CITY WATCHES OVER YOU', ['#05101a', '#1a4a6a'], '#7fe0ff'],
+  ['MARKET HALL', 'FRESH FISH EVERY DAY', ['#f2b010', '#e05a10'], '#3a1004'], ['STAR THEATER', 'MIDNIGHT ON NINTH', ['#1a0a2a', '#a0105a'], '#ffd870'],
+  ['HARBOUR FERRY', 'TO THE ISLAND · EVERY 20 MIN', ['#58b8f0', '#e8f6ff'], '#0a3a6a'], ['STATION 9', 'TEST YOUR SMOKE ALARM', ['#8a1010', '#d83020'], '#fff3d0'],
+  ['HARGREAVE & SONS', 'HARDWARE SINCE 1921', ['#0c3a20', '#1a6a3a'], '#f0e0a0'], ['BRASK BAU', 'NEW HOMES · NEW HARBOUR', ['#e8e0d0', '#c8b8a0'], '#8a1a2a'],
+  ['OLD SHIPYARD', 'CONCERTS · MARKETS', ['#ff9a1a', '#ffd84a'], '#7a2a00'], ['WAVE 44', "THE HARBOUR'S VOICE", ['#ff2a8a', '#6a2aff'], '#fff'],
+  ['HARBOUR BANK', 'HERE SINCE BEFORE THE FIRE', ['#103a2a', '#1a7a4a'], '#fff'], ['GLOCKENHOF', 'BELL CONCERT SUNDAY', ['#0c0c0c', '#3a2c10'], '#e8c860'],
+  ['LIGHTHAVEN TRAM', 'ALL LINES · ALL NIGHT', ['#e8e8e8', '#9aa8b8'], '#101820'], ['KERN', 'NEVER AGAIN A HARBOUR FIRE', ['#0a0a1a', '#2a2a6a'], '#7fe0ff'],
 ];
+
+// Paper posters, 4×2 portrait cells (1:1.41): bold flat shapes, big type – pasted on the bare side walls at street level.
+const PLAKATE = [
+  ['LIGHTS', 'FESTIVAL', 'PLAZA OF LIGHTS · 10 DEC', '#161a4a', '#ff8a2a', '#ffe8a0', 'kreise'],
+  ['WAVE 44', 'LIVE', "BENNO'S HARBOUR NIGHT", '#0d5a66', '#2ad0d0', '#f0fff8', 'wellen'],
+  ['MIDNIGHT', 'ON NINTH', 'STAR THEATER · NOW PLAYING', '#1a0a2a', '#ffcc40', '#ffd870', 'stern'],
+  ['LIGHTHAVEN', '2030', 'BRASK BAU · WE BUILD TOMORROW', '#efe6d2', '#b0203a', '#5a0c18', 'stadt'],
+  ['STATION 9', 'NEEDS YOU', 'VOLUNTEER FIREFIGHTERS WANTED', '#b41818', '#ffd040', '#fff3d0', 'helm'],
+  ['FISH', 'FRIDAY', 'MARKET HALL · FROM 6 AM', '#f2c030', '#e05a10', '#3a1004', 'fisch'],
+  ['ISLAND', 'LINE', 'HARBOUR FERRY · EVERY 20 MIN', '#2a88c8', '#e8f6ff', '#ffffff', 'wellen'],
+  ['KERN', 'IS AWAKE', 'YOUR CITY IS SAFE', '#05101a', '#7fe0ff', '#c8f4ff', 'auge'],
+];
+function plakate(n) {
+  const zw = n / 4, zh = Math.round(zw * 1.41), c = leinwand(n, zh * 2), x = c.getContext('2d');
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  PLAKATE.forEach(([a, b, klein, grund, akzent, schrift, form], k) => {
+    const cx = (k % 4) * zw, cy = Math.floor(k / 4) * zh;
+    x.save(); x.translate(cx, cy); x.beginPath(); x.rect(0, 0, zw, zh); x.clip();
+    x.fillStyle = grund; x.fillRect(0, 0, zw, zh);
+    x.fillStyle = akzent; x.strokeStyle = akzent; x.lineWidth = zw * 0.035;
+    const mx = zw / 2, my = zh * 0.38;
+    if (form === 'kreise') for (let i = 0; i < 7; i++) { x.globalAlpha = 0.35 + 0.1 * (i % 3); x.beginPath(); x.arc(zw * (0.15 + 0.12 * i), zh * (0.22 + 0.14 * Math.sin(i * 1.7)), zw * (0.06 + 0.03 * (i % 3)), 0, 6.3); x.fill(); }
+    if (form === 'wellen') for (let i = 1; i < 5; i++) { x.globalAlpha = 1 - i * 0.18; x.beginPath(); x.arc(mx, my + zh * 0.08, zw * 0.09 * i, Math.PI * 1.15, Math.PI * 1.85); x.stroke(); }
+    if (form === 'stern') { x.beginPath(); for (let i = 0; i < 10; i++) { const r = zw * (i % 2 ? 0.12 : 0.3), w = -Math.PI / 2 + i * Math.PI / 5; x.lineTo(mx + Math.cos(w) * r, my + Math.sin(w) * r); } x.fill(); }
+    if (form === 'stadt') for (let i = 0; i < 9; i++) { const h = zh * (0.1 + 0.25 * ((i * 7) % 5) / 4); x.fillRect(zw * (0.04 + i * 0.104), zh * 0.56 - h, zw * 0.09, h); }
+    if (form === 'helm') { x.beginPath(); x.arc(mx, my + zh * 0.06, zw * 0.26, Math.PI, 0); x.fill(); x.fillRect(mx - zw * 0.36, my + zh * 0.05, zw * 0.72, zw * 0.06); }
+    if (form === 'fisch') { x.beginPath(); x.ellipse(mx - zw * 0.05, my, zw * 0.28, zw * 0.13, 0, 0, 6.3); x.fill(); x.beginPath(); x.moveTo(mx + zw * 0.2, my); x.lineTo(mx + zw * 0.38, my - zw * 0.12); x.lineTo(mx + zw * 0.38, my + zw * 0.12); x.fill(); }
+    if (form === 'auge') { x.beginPath(); x.ellipse(mx, my, zw * 0.34, zw * 0.15, 0, 0, 6.3); x.stroke(); x.beginPath(); x.arc(mx, my, zw * 0.08, 0, 6.3); x.fill(); }
+    x.globalAlpha = 1; x.fillStyle = schrift;
+    passend(x, a, '900 {s}px Impact, "Arial Black", sans-serif', zw * 0.86, zh * 0.13); x.fillText(a, mx, zh * 0.66);
+    passend(x, b, '900 {s}px Impact, "Arial Black", sans-serif', zw * 0.86, zh * 0.11); x.fillText(b, mx, zh * 0.78);
+    passend(x, klein, '700 {s}px "Arial Black", Arial, sans-serif', zw * 0.86, zh * 0.038); x.fillText(klein, mx, zh * 0.9);
+    x.globalAlpha = 0.18; x.fillStyle = '#000'; x.fillRect(0, zh - zh * 0.012, zw, zh * 0.012); x.fillRect(zw - zw * 0.012, 0, zw * 0.012, zh);   // paper edge
+    x.restore();
+  });
+  return tex(c, true, false);
+}
+
 
 // Werbe-Atlas 4×4, jede Zelle 2:1.
 function werbung(n) {
@@ -545,6 +584,7 @@ export function baueTexturen(hoch, aniso) {
   for (let k = 0; k < 5; k++) strassen.push(`W ${40 + k} ST`);
   Object.assign(T, schilder(hoch ? 2048 : 1024, r, strassen));
   T.werbung = werbung(hoch ? 2048 : 1024);
+  T.plakate = plakate(hoch ? 1024 : 512);
   T.innen = innen(hoch ? 2048 : 1024, r);
   T.abzieh = abziehbilder(hoch ? 1024 : 512, r);
   T.licht = fleckTextur(128, 'rgba(255,255,255,1)', 'rgba(255,255,255,0)');

@@ -10,7 +10,7 @@
 // Mission 1 "Tin on the Plaza" (night of the invasion):
 //   invasion   { riese:[x,z], von:[x,z], halt:[x,z], n, begleit }   a giant robot far out at sea, n Skyhooks with robots and 'begleit' escort drones coming in
 //   sirene     { an }                         air-raid sirens over the city
-//   flak       { orte:[[x,z,y],…], treffer, drohnen }  the city fires from the quay; 'treffer' Skyhooks and 'drohnen' escorts go down in flames
+//   flak       { orte:[[x,z,y],…], treffer | zeiten:[s,…], drohnen, dAbstand }  the city fires from the quay; 'treffer' Skyhooks and 'drohnen' escorts go down in flames
 //   strom      {}                             the power fails (the time of day goes to 'dunkel' in the same step)
 //   zumPlatz   { ort:[x,z] }                  the drones fly on and circle over the plaza
 //   abzug      {}                             the drones turn back to the sea
@@ -21,6 +21,7 @@
 //   polizei    { ziel:[x,z], von:[[x,z],…] }  police officers come running (two from each point), take cover and fire at the robots
 import * as THREE from 'three';
 import { Flotte } from './flotte.js';
+import { Flakbild } from './flakbild.js';
 import { alsObjekt } from './modelle.js';
 
 const ORANGE = 0xff6a1a;
@@ -151,11 +152,8 @@ function technikerNetz() {
   return g;
 }
 // a glowing tracer round
-const SPUR = new THREE.BoxGeometry(0.25, 0.25, 7);
-const SPUR_STOFF = new THREE.MeshBasicMaterial({ color: 0xffc060, toneMapped: false, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
-// flak bursts in the sky: a flash ball that swells and fades (fog off, so it reads from far away)
-const KNALL = new THREE.SphereGeometry(1, 10, 8);
-const KNALL_STOFF = () => new THREE.MeshBasicMaterial({ color: 0xffb050, fog: false, toneMapped: false, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false });
+const SPUR = new THREE.BoxGeometry(0.2, 0.2, 9);
+const SPUR_STOFF = new THREE.MeshBasicMaterial({ color: 0xffd890, toneMapped: false, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
 // the invasion drones' position lights: no fog, so the swarm shows as red points far out over the water
 const SPUR_BLAU = new THREE.MeshBasicMaterial({ color: 0xa0c8ff, toneMapped: false, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
 const _a = new THREE.Vector3(), _b = new THREE.Vector3();
@@ -213,7 +211,7 @@ export class Ereignisse {
   // w: { scene, raum, setze(art,x,z,opt), sag(wer,text), schuss, klang, spieler, teile (greybox parts), innen }
   constructor(w) {
     this.w = w; this.netze = []; this.kaesten = []; this.laufend = []; this.figuren = [];
-    this.drohnen = []; this.spuren = []; this.knalle = []; this.leute = []; this.riese = null; this.zeit = 0;
+    this.drohnen = []; this.spuren = []; this.leute = []; this.riese = null; this.zeit = 0;
   }
 
   leeren() {
@@ -221,7 +219,7 @@ export class Ereignisse {
     for (const b of this.kaesten) b.aus = true;
     this.netze.length = 0; this.kaesten.length = 0; this.laufend.length = 0; this.figuren.length = 0;
     for (const d of this.drohnen) if (d.netz) this.w.scene.remove(d.netz.o);
-    this.drohnen.length = 0; this.spuren.length = 0; this.knalle.length = 0; this.leute.length = 0; if (this.kastenListe) this.kastenListe.clear(); this.riese = null; this.tech = null;
+    this.drohnen.length = 0; this.spuren.length = 0; this.leute.length = 0; if (this.flakbild) this.flakbild.leeren(); if (this.kastenListe) this.kastenListe.clear(); this.riese = null; this.tech = null;
     if (this.flotte) this.flotte.zeichne([]);
     if (this.w.klang) { if (this.w.klang.sirene) this.w.klang.sirene(false); if (this.w.klang.polizei) this.w.klang.polizei(false); }
   }
@@ -236,9 +234,8 @@ export class Ereignisse {
 
   // a flak shell bursts in the sky: flash ball, sparks, a dull thump far away
   _knall(p, gross = 1) {
-    const W = this.w, m = this._netz(new THREE.Mesh(KNALL, KNALL_STOFF()));
-    m.position.copy(p); m.scale.setScalar(0.5);
-    this.knalle.push({ m, t: 0, dauer: 0.55, gross: (7 + Math.random() * 5) * gross });
+    const W = this.w;
+    (this.flakbild || (this.flakbild = new Flakbild(W.scene))).knall(p, gross * (0.85 + Math.random() * 0.4));
     if (W.schuss) W.schuss.funkenWurf(p, { x: 0, y: 0.2, z: 0 }, 10, [1.0, 0.7, 0.3], 16);
     if (W.klang && W.klang.explosion && W.spieler && Math.random() < 0.4) W.klang.explosion(p.distanceTo(_a.set(W.spieler.k.x, 1.6, W.spieler.k.z)) / 18, 0.35);
   }
@@ -253,6 +250,7 @@ export class Ereignisse {
     const W = this.w;
     d.zustand = 'faellt'; d.v = { x: d.v.x * 0.4, y: 2, z: d.v.z * 0.4 }; d.dreh = (Math.random() - 0.5) * 3;
     if (W.schuss) for (let q = 0; q < 4; q++) W.schuss.funkenWurf(d.netz.o.position, { x: 0, y: 0.6, z: 0 }, 40, [1.0, 0.55, 0.15], 22);
+    this._knall(d.netz.o.position, d.art === 'drohne' ? 1.3 : 2.2);
     if (W.klang && W.spieler) W.klang.explosion(d.netz.o.position.distanceTo(_a.set(W.spieler.k.x, 1.6, W.spieler.k.z)) / 18, 1.6);
   }
 
@@ -335,7 +333,7 @@ export class Ereignisse {
     } else if (e.was === 'sirene') {
       if (W.klang && W.klang.sirene) W.klang.sirene(e.an !== false);
     } else if (e.was === 'flak') {
-      this.laufend.push({ art: 'flak', orte: e.orte, t: 0, takt: 0, treffer: e.treffer || 2, getroffen: 0, drohnen: e.drohnen || 0, dGetroffen: 0, erst: e.erst, abstand: e.abstand, knalle: e.knalle || 0 });
+      this.laufend.push({ art: 'flak', orte: e.orte, t: 0, takt: 0, treffer: e.zeiten ? e.zeiten.length : e.treffer || 2, zeiten: e.zeiten, getroffen: 0, drohnen: e.drohnen || 0, dGetroffen: 0, erst: e.erst, abstand: e.abstand, dAbstand: e.dAbstand, knalle: e.knalle || 0 });
     } else if (e.was === 'strom') {
       if (W.klang) { if (W.klang.sirene) W.klang.sirene(false); if (W.klang.strom) W.klang.strom(); }
       if (W.musik) W.musik.abbruch();   // bible: the city's song breaks off in its pause – the high note never comes
@@ -465,12 +463,7 @@ export class Ereignisse {
       if (k.zustand === 'aus') { const p = 0.5 + 0.5 * Math.sin(this.zeit * 4); u.ring.material.opacity = 0.25 + 0.45 * p; u.ring.scale.setScalar(1 + p * 0.25); }
       if (k.wirkung && k.wirkung.userData.rot) k.wirkung.userData.rot.visible = Math.sin(this.zeit * 6) > -0.6;
     }
-    for (let i = this.knalle.length - 1; i >= 0; i--) {
-      const q = this.knalle[i]; q.t += dt; const f = q.t / q.dauer;
-      if (f >= 1) { W.scene.remove(q.m); const k = this.netze.indexOf(q.m); if (k >= 0) this.netze.splice(k, 1); this.knalle.splice(i, 1); continue; }
-      q.m.scale.setScalar(0.5 + q.gross * Math.sqrt(f)); q.m.material.opacity = (1 - f) * (1 - f);
-      q.m.material.color.setRGB(1, 0.75 - f * 0.4, 0.35 - f * 0.3);
-    }
+    if (this.flakbild) this.flakbild.schritt(dt);
     for (let i = this.spuren.length - 1; i >= 0; i--) {
       const q = this.spuren[i]; q.t += dt;
       const f = q.t / q.dauer;
@@ -501,8 +494,8 @@ export class Ereignisse {
           const [x, z, y] = l.orte[Math.floor(Math.random() * l.orte.length)], d = ziele[Math.floor(Math.random() * ziele.length)];
           // Skyhooks fall on a fixed beat (the radio counts them); escort drones are easier and go down in between
           const p = d.netz.o.position, klein = d.art === 'drohne', ab = klein
-            ? l.dGetroffen < l.drohnen && l.t > (l.erst || 3) + 1.5 + l.dGetroffen * 2.5
-            : l.getroffen < l.treffer && l.t > (l.erst || 3) + l.getroffen * (l.abstand || 3.5);
+            ? l.dGetroffen < l.drohnen && l.t > (l.erst || 3) + 1.5 + l.dGetroffen * (l.dAbstand || 2.5)
+            : l.getroffen < l.treffer && l.t > (l.zeiten ? l.zeiten[l.getroffen] : (l.erst || 3) + l.getroffen * (l.abstand || 3.5));
           _a.set(x, y || 2, z); _b.set(p.x + (ab ? 0 : (Math.random() - 0.5) * 30), p.y + (ab ? 0 : (Math.random() - 0.3) * 20), p.z + (ab ? 0 : (Math.random() - 0.5) * 30));
           this._spur(_a, _b, SPUR_STOFF, 320, !ab && Math.random() < (l.knalle || 0));
           if (W.schuss && Math.random() < 0.3) W.schuss.funkenWurf(_a, { x: 0, y: 1, z: 0 }, 4, [1.0, 0.8, 0.4], 6);

@@ -64,7 +64,7 @@ export const MISSIONEN = [
       { typ: 'funk', wer: 'funke', text: "That's not a ship, Mara. That thing is walking. And the lights in front of it – drones, carrying something.",
         ereignis: [{ was: 'sirene', an: true }] },
       { typ: 'funk', wer: 'benno', text: 'The harbour guns are firing! Lighthaven is shooting back!',
-        ereignis: [{ was: 'flak', orte: [[-150, 196, 14], [-60, 200, 3], [45, 212, 3], [140, 246, 18], [240, 290, 3]], treffer: 2, drohnen: 6, erst: 6, abstand: 8, knalle: 0.5 }] },
+        ereignis: [{ was: 'flak', orte: [[-150, 196, 14], [-60, 200, 3], [45, 212, 3], [140, 246, 18], [240, 290, 3]], zeiten: [3.5, 6.5, 19, 28], drohnen: 14, erst: 2, dAbstand: 2.2, knalle: 0.6 }] },
       { typ: 'warte', sekunden: 60, bis: 'nah', aufPause: true, dabei: [
         { wer: 'mara', text: "Sirens. All of them at once. I haven't heard that since the fire." },
         { wer: 'funke', text: 'Two down. Two. Out of all of those.' }] },

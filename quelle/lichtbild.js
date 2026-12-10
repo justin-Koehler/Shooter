@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { baueGraubox } from './lichtgrau.js';
 import { LICHTHAFEN as L } from './lichthafen.js';
 import { G as GM } from './material.js';
+import { plakate } from './plakate.js';
 import { wasserStoff } from './wasserbild.js';
 import { Strassenleben } from './strassenbild.js';
 import { bodenStoffe, baueBoden, lichtkarte, PLATZ } from './bodenbild.js';
@@ -235,7 +236,7 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
   const kaesten = {};
   for (const k in zellen) { const m = zellen[k].mesh(fStoff, 'fern_' + k); m.castShadow = true; m.receiveShadow = true; kaesten[k] = m; welt.add(m); }
   if (dliste.length) new Dingbild(welt, dliste, dingModelle, M, { schatten });
-  const hbild = lose.length ? new Haeuserbild(welt, lose, hausModelle, M, { schatten, kaesten }) : null; mFassade.castShadow = true; mFassade.receiveShadow = true;
+  const hbild = lose.length ? new Haeuserbild(welt, lose, hausModelle, M, { schatten, kaesten }) : null; if (lose.length && M.plakat) plakate(welt, lose, M); mFassade.castShadow = true; mFassade.receiveShadow = true;
   const mWasser = wasser.mesh(wasserStoff(GM), 'wasser');
   // die 400 Bildschirme am Platz: leuchten blau (gedämpft – Justin, 9 Dec: the blue light was too much), sind in der dunklen Minute aus und werden am Ende von Auftrag 1 weiß
   const SCHIRM_HELL = 0.42;

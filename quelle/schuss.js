@@ -63,6 +63,22 @@ void main() {
   if ( max( c.r, max( c.g, c.b ) ) < 0.01 ) discard;
   gl_FragColor = vec4( c, 1.0 );
 }`;
+// Funke's shot as a flying ember (player, 10 Dec: "like embers, but don't overdo it"): a hot head, an orange body,
+// and a tail that breaks into a few glowing flecks cooling to red.
+const GLUT_F = `
+varying vec2 vQ; varying float vS;
+float h( float x ) { return fract( sin( x * 91.7 ) * 43758.5453 ); }
+void main() {
+  float y = vQ.y, quer = 1.0 - abs( vQ.x ) * 2.0;
+  float kern = smoothstep( 0.6, 1.0, quer ) * smoothstep( 0.55, 0.95, y );
+  float laengs = smoothstep( 0.0, 0.6, y ) * smoothstep( 1.0, 0.94, y );
+  float z = floor( y * 14.0 ), fl = fract( y * 14.0 );
+  float flocke = mix( smoothstep( 0.5, 0.15, abs( fl - 0.5 ) ) * step( 0.35, h( z + vS * 3.1 ) ), 1.0, smoothstep( 0.5, 0.75, y ) );
+  vec3 farbe = mix( vec3( 0.85, 0.16, 0.03 ), vec3( 1.0, 0.52, 0.12 ), smoothstep( 0.15, 0.7, y ) );
+  vec3 c = ( farbe * quer * quer * 2.0 * flocke + vec3( 1.0, 0.9, 0.62 ) * kern * 2.4 ) * laengs * min( vS, 1.5 );
+  if ( max( c.r, max( c.g, c.b ) ) < 0.01 ) discard;
+  gl_FragColor = vec4( c, 1.0 );
+}`;
 // Ein Vorrat leuchtender Bolzen: setze(k, ax,ay,az, bx,by,bz, stark), danach fertig().
 export function bolzenNetz(n, farbe, breit = 1) {
   const g = new THREE.InstancedBufferGeometry();
@@ -191,7 +207,7 @@ export class Schuss {
     for (const a of [this.bA, this.bB, this.bS]) a.setUsage(THREE.DynamicDrawUsage);
     g.setAttribute('aA', this.bA); g.setAttribute('aB', this.bB); g.setAttribute('aStark', this.bS);
     g.instanceCount = N;
-    this.bolzenNetz = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uFarbe: { value: new THREE.Color(1.0, 0.5, 0.15) } }, vertexShader: BOLZEN_V, fragmentShader: BOLZEN_F, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
+    this.bolzenNetz = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: BOLZEN_V, fragmentShader: GLUT_F, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
     this.bolzenNetz.frustumCulled = false; this.bolzenNetz.renderOrder = 7;
     scene.add(this.bolzenNetz);
 
@@ -371,6 +387,10 @@ export class Schuss {
     for (let k = this.bolzen.length - 1; k >= 0; k--) {
       const b = this.bolzen[k];
       b.weg += TEMPO * dt;
+      if (b.weg - (b.glut || 0) > 9 && b.weg < b.l) {
+        b.glut = b.weg; _a.copy(b.von).addScaledVector(b.dir, b.weg - 3);
+        this.funkenWurf(_a, _c.set(0, 0.3, 0), 1, [1.0, 0.38, 0.08], 1.2);
+      }
       if (b.weg >= b.l) {
         this.bolzen.splice(k, 1);
         if (b.normale) {
@@ -391,7 +411,7 @@ export class Schuss {
       const kopf = Math.min(b.weg, b.l), ende = Math.max(0, kopf - LANG);
       this.bA.setXYZ(k, b.von.x + b.dir.x * ende, b.von.y + b.dir.y * ende, b.von.z + b.dir.z * ende);
       this.bB.setXYZ(k, b.von.x + b.dir.x * kopf, b.von.y + b.dir.y * kopf, b.von.z + b.dir.z * kopf);
-      this.bS.array[k] = 1;
+      this.bS.array[k] = 1 + (b.saat || (b.saat = Math.random() * 0.4));
     }
     this.bA.needsUpdate = this.bB.needsUpdate = this.bS.needsUpdate = true;
 

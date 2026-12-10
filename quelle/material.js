@@ -188,6 +188,8 @@ export function baueMaterial(T) {
   M.schild = new THREE.MeshStandardMaterial({ map: T.schilder, emissiveMap: T.schilder, emissive: 0xffffff, emissiveIntensity: 0.2, roughness: 0.6 });
   M.strasse = new THREE.MeshStandardMaterial({ map: T.strassen, emissiveMap: T.strassen, emissive: 0xffffff, emissiveIntensity: 0.15, roughness: 0.5, side: THREE.DoubleSide });
   M.werbung = new THREE.MeshStandardMaterial({ map: T.werbung, emissiveMap: T.werbung, emissive: 0xffffff, emissiveIntensity: 0.3, roughness: 0.5 });
+  M.wandbild = new THREE.MeshStandardMaterial({ map: T.werbung, color: 0xdcdcdc, roughness: 0.92 });   // painted on the brick
+  M.plakat = new THREE.MeshStandardMaterial({ map: T.plakate, roughness: 0.85 });
   M.schirm = new THREE.MeshStandardMaterial({ map: T.werbung, emissiveMap: T.werbung, emissive: 0xffffff, emissiveIntensity: 1, roughness: 0.3 });
   M.leucht = new THREE.MeshBasicMaterial({ vertexColors: true });
   // Lichtschein hinter Neonschildern
