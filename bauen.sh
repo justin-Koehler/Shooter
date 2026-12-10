@@ -6,7 +6,7 @@ set -e
 cd "$(dirname "$0")"
 # meshoptimizer (gltfpack): diese Modelle werden für das Bündel gepackt (kleiner, auch nach gzip). Die übrigen würden
 # gepackt nach gzip größer oder ändern ihre Knoten. Quelle bleibt modelle/*.glb, die Tests lesen weiter die Quelle.
-PACKEN="wache9 neon boden fassade"
+PACKEN="wache9 boden"
 mkdir -p modelle/_gepackt
 {
   echo "// Erzeugt von bauen.sh – nicht von Hand ändern."
@@ -15,7 +15,7 @@ mkdir -p modelle/_gepackt
     [ -f "$f" ] || continue
     n=$(basename "$f" .glb)
     q="$f"
-    case " $PACKEN " in *" $n "*) q="modelle/_gepackt/$n.glb"; npx gltfpack -i "$f" -o "$q" -cc -noq -kn -km -ke >/dev/null ;; esac
+    case " $PACKEN " in *" $n "*) q="modelle/_gepackt/$n.glb"; npx gltfpack -i "$f" -o "$q" -cc -noq -kn -km -ke -kv >/dev/null ;; esac
     echo "import $n from '../$q';"
     namen="$namen $n,"
   done
