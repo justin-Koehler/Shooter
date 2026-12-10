@@ -14,13 +14,13 @@ const dreiecke = (m) => m.teile.reduce((n, t) => n + (t.geo.index ? t.geo.index.
 const namen = (m, out = []) => { for (const n in m.kinder) { out.push(n); namen(m.kinder[n], out); } return out; };
 
 test('legion.glb: alle Modelle, Dreiecke im Rahmen, Datei klein', () => {
-  const MAX = { laeufer: 4000, brecher: 5500, spaeher: 2000, krabbler: 900, skyhook: 24000, skyhook_fern: 9000, riese: 16000 };
+  const MAX = { laeufer: 7000, brecher: 8000, spaeher: 2000, krabbler: 900, skyhook: 24000, skyhook_fern: 9500, riese: 16000 };
   for (const [n, max] of Object.entries(MAX)) {
     assert.ok(M[n], n);
     const d = dreiecke(M[n]);
     assert.ok(d > 100 && d < max, `${n}: ${d} Dreiecke`);
   }
-  assert.ok(BYTES.length < 1.8e6, `${(BYTES.length / 1e6).toFixed(2)} MB`);
+  assert.ok(BYTES.length < 2.3e6, `${(BYTES.length / 1e6).toFixed(2)} MB`);
 });
 
 test('legion.glb: Gelenke wie die alten Roboter (kampfbild.js bewegt sie)', () => {

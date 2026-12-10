@@ -17,6 +17,7 @@ from gemeinsam import leeren
 
 ZIEL = os.path.normpath(os.path.join(HIER, '..', '..', 'doku', 'entwuerfe'))
 RAD = math.radians
+PI = math.pi
 GROB = 0          # 0 = Entwurfsbild, 1 = Spielmodell, 2 = klein, 3 = fern (legion.py setzt das)
 
 # Farben von Brask Bau (wie die übrigen Roboter): Baugelb, Anthrazit, Warnrot, Glut
@@ -67,7 +68,8 @@ def rolle(r, lang, ort, m, achse='z', r2=None, ecken=24, fase=0.006, dreh=None):
 
 
 def ball(r, ort, m, massstab=(1, 1, 1)):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=(32, min(28, max(12, int(r * 40))), 7, 5)[GROB], ring_count=(16, min(14, max(7, int(r * 20))), 4, 3)[GROB], radius=r, location=ort)
+    klein = GROB and r < 0.03                                         # Nieten und Lichtpunkte: im Spiel grob
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=6 if klein else (32, min(28, max(12, int(r * 40))), 7, 5)[GROB], ring_count=4 if klein else (16, min(14, max(7, int(r * 20))), 4, 3)[GROB], radius=r, location=ort)
     o = bpy.context.active_object; o.scale = massstab
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     return _fertig(o, m, 0, glatt=True)
@@ -327,6 +329,19 @@ def laeufer(p=0.0, M=None, w_waffe=None, w_halt=None):
             glied(kn, fu, 0.15, gelbd, breit=0.15)
             kasten((0.3, 0.17, 0.11), fu + Vector((0.05, 0, -0.07)), dunkel, 0.03)
             kasten((0.11, 0.18, 0.1), fu + Vector((0.17, 0, -0.075)), gelb, 0.03)
+            if GROB < 2:
+                # Overwatch-Schicht: Panzerplatten über der Mechanik, Hydraulik sichtbar, kleine Lichter
+                mo = hu.lerp(kn, 0.5)
+                kasten((0.05, 0.13, 0.26), mo + Vector((0.075, 0, 0.02)), gelbd, 0.02, (0, RAD(-12 + 30 * p), 0))
+                for k in (-1, 1):
+                    ball(0.011, mo + Vector((0.1, 0.045 * k, 0.11)), stahl)
+                kasten((0.07, 0.15, 0.13), kn + Vector((0.085, 0, 0.0)), gelb, 0.03, (0, RAD(-8), 0))
+                rolle(0.022, 0.012, kn + Vector((0.123, 0, 0.0)), S['glut'], 'x')
+                stange(kn + Vector((-0.07, 0, -0.02)), fu + Vector((-0.08, 0, 0.12)), 0.022, stahl)
+                stange(kn + Vector((-0.07, 0, -0.02)), kn.lerp(fu, 0.45) + Vector((-0.075, 0, 0)), 0.034, dunkel)
+                for k in range(3):
+                    kasten((0.012, 0.155, 0.03), kn.lerp(fu, 0.3 + k * 0.17) + Vector((0.08, 0, 0)), S['schwarz'], 0.004)
+                kasten((0.08, 0.2, 0.06), fu + Vector((0.25, 0, -0.1)), stahl, 0.02)
         kasten((0.24, 0.38, 0.17), (-0.02, 0, 1.0), dunkel, 0.045)
         rolle(0.1, 0.12, (-0.01, 0, 1.11), stahl, 'z')
         ball(0.2, (0, 0, 1.2), dunkel, (0.9, 1.1, 0.7))
@@ -343,6 +358,24 @@ def laeufer(p=0.0, M=None, w_waffe=None, w_halt=None):
         rolle(0.055, 0.22, (-0.385, 0, 1.49), rot, 'z')
         for z in (1.38, 1.6):
             ball(0.054, (-0.385, 0, z), rot, (1, 1, 0.5))
+        with sammle() as rumpf:
+            if GROB < 2:
+                for s in (1, -1):                                       # Brustplatten über der Tonne
+                    kasten((0.07, 0.17, 0.2), (0.2, 0.165 * s, 1.52), gelbd, 0.025, (RAD(-12 * s), RAD(-14), 0))
+                    kasten((0.02, 0.15, 0.025), (0.235, 0.165 * s, 1.6), S['schwarz'], 0.005, (RAD(-12 * s), RAD(-14), 0))
+                    for k in range(3):                                  # Lüftungsschlitze an den Flanken
+                        kasten((0.13, 0.02, 0.022), (-0.03, 0.312 * s, 1.36 + k * 0.05), S['schwarz'], 0.004)
+                    rolle(0.014, 0.01, (0.1, 0.29 * s, 1.47), S['glut'], 'y')
+                    stange((0.12, 0.11 * s, 1.07), (0.17, 0.12 * s, 1.27), 0.016, stahl)   # Bauchkolben
+                    stange((0.12, 0.11 * s, 1.07), (0.14, 0.115 * s, 1.16), 0.026, dunkel)
+                for k in range(4):                                      # Wirbelsäule: Stahlringe im Bauch, hinten sichtbar
+                    rolle(0.07, 0.022, (-0.13, 0, 1.08 + k * 0.045), stahl, 'x')
+                rolle(0.135, 0.045, (0.02, 0, 1.595), stahl, 'z')         # Kragen
+                rolle(0.11, 0.03, (0.02, 0, 1.578), dunkel, 'z')
+                for k in range(5):                                      # Kühlrippen am Rucksack
+                    kasten((0.03, 0.3, 0.018), (-0.36, 0, 1.5 + k * 0.04), stahl, 0.004)
+                stange((-0.3, 0.17, 1.6), (-0.12, 0.3, 1.62), 0.014, S['schwarz'])     # Kabel zur Schulter
+                stange((-0.3, -0.17, 1.6), (-0.12, -0.3, 1.62), 0.014, S['schwarz'])
         # Kranöse hinter dem Kopf
         rolle(0.03, 0.14, (-0.17, 0, 1.69), stahl, 'z')
         ring(0.07, 0.022, OESE_LAEUFER, gelb, (RAD(90), 0, 0))
@@ -355,10 +388,30 @@ def laeufer(p=0.0, M=None, w_waffe=None, w_halt=None):
         kasten((0.3, 0.045, 0.03), (0.05, 0, 1.895), gelbd, 0.01)
         rolle(0.04, 0.04, (0.215, 0, 1.82), dunkel, 'x')
         rolle(0.028, 0.012, (0.24, 0, 1.82), S['weiss'], 'x')
+        if GROB < 2:
+            for s in (1, -1):
+                rolle(0.05, 0.05, (0.06, 0.125 * s, 1.7), dunkel, 'y')
+                rolle(0.032, 0.012, (0.06, 0.152 * s, 1.7), S['glut'], 'y')
+            kasten((0.05, 0.16, 0.05), (0.15, 0, 1.645), gelbd, 0.015)
+            for k in (-1, 0, 1):
+                kasten((0.012, 0.05, 0.012), (0.177, k * 0.05, 1.645), S['schwarz'], 0.003)
+            for k in range(6):                                          # Nieten an der Krempe
+                a = RAD(-60 + k * 24)
+                ball(0.012, (0.09 + math.cos(a) * 0.2, math.sin(a) * 0.17, 1.782), stahl)
         rolle(0.006, 0.22, (-0.3, 0.14, 1.72), stahl, 'z', ecken=8, fase=0)
         ball(0.016, (-0.3, 0.14, 1.84), S['rotlicht'])
         for s in (1, -1):
-            ball(0.15, (0.0, 0.38 * s, 1.55), gelb, (1, 0.95, 0.85))
+            ball(0.105, (0.0, 0.38 * s, 1.53), dunkel)
+            kuppel(0.18, (0.0, 0.4 * s, 1.6), gelb, (1.1, 0.95, 0.75))
+            rolle(0.17, 0.035, (0.0, 0.4 * s, 1.6), dunkel, 'z')
+            if GROB < 2:
+                for k in range(4):                                       # Warnstreifen außen
+                    kasten((0.05, 0.012, 0.05), (-0.09 + k * 0.06, 0.555 * s, 1.58), S['schwarz'] if k % 2 else gelb, 0.004, (RAD(-30), 0, 0) if s > 0 else (RAD(30), 0, 0))
+                for k in range(5):
+                    a = RAD(k * 72)
+                    ball(0.012, (math.cos(a) * 0.15, 0.4 * s + math.sin(a) * 0.13, 1.61), stahl)
+                stange((-0.02, 0.4 * s, 1.45), (0.03, 0.42 * s, 1.27), 0.02, stahl)   # Oberarmkolben
+                kasten((0.1, 0.08, 0.16), (0.04, 0.45 * s, 1.36), gelbd, 0.025)
         # rechter Arm: Bolzensetzer (die Waffe) mit roter Trommel
         sch, elb = (0, -0.4, 1.5), (0.04, -0.43, 1.2)
         glied(sch, elb, 0.09, dunkel)
@@ -386,7 +439,7 @@ def laeufer(p=0.0, M=None, w_waffe=None, w_halt=None):
         drehe_um(halt, elb, 'Y', 105 * p if w_halt is None else w_halt)
     if M is not None:
         bewege(alle, M)
-    return dict(name='laeufer', mitte=(0.05, 0, 0.97), weite=2.05, teile=alle, waffe=waffe, halt=halt, blatt=dict(
+    return dict(name='laeufer', mitte=(0.05, 0, 0.97), weite=2.05, teile=alle, waffe=waffe, halt=halt, rumpf=rumpf, blatt=dict(
         titel='THE WALKER  ·  crew robot concept', unter='Brask Construction clearance crew · 1.9 m tall · always works in pairs',
         zeilen=['Job: clears the street. Raised hand with a red stop light – “Please step back.”',
                 'Hard hat with a brim: the glowing visor sits in its shadow. One arm is a rivet gun',
@@ -407,6 +460,13 @@ def brecher(M=None):
             kasten((0.56, 0.38, 0.05), (0.04, 0.48 * s, 0.285), gelb, 0.02)
             glied((0.0, 0.46 * s, 0.3), (-0.04, 0.34 * s, 0.92), 0.24, gelbd, breit=0.26)
             kasten((0.1, 0.28, 0.26), (0.13, 0.41 * s, 0.62), gelb, 0.04, (0, RAD(-8), 0))
+            for k in range(6):                                      # Kettenglieder
+                kasten((0.1, 0.36, 0.035), (-0.24 + k * 0.1, 0.48 * s, 0.012), S['schwarz'], 0.008)
+            stange((-0.2, 0.44 * s, 0.32), (-0.17, 0.37 * s, 0.86), 0.028, stahl)       # Beinkolben
+            stange((-0.2, 0.44 * s, 0.32), (-0.185, 0.405 * s, 0.6), 0.045, dunkel)
+            rolle(0.03, 0.012, (0.185, 0.41 * s, 0.66), S['glut'], 'x')
+            for k in (-1, 1):
+                ball(0.016, (0.18, 0.41 * s + k * 0.09, 0.72), stahl)
         kasten((0.52, 0.9, 0.3), (-0.04, 0, 0.98), dunkel, 0.09)
         rolle(0.33, 0.1, (-0.02, 0, 1.17), stahl, 'z')
         # Rumpf: dunkler Bauch mit Ofenloch (Schwachstelle), darüber gelber Buckel, nach vorn geneigt
@@ -415,6 +475,19 @@ def brecher(M=None):
         rolle(0.115, 0.03, (0.495, 0, 1.4), S['glut'], 'x')
         for z in (1.35, 1.4, 1.45):
             kasten((0.02, 0.24, 0.016), (0.512, 0, z), dunkel, 0.003)
+        for k in range(8):                                          # Nietenkranz um die Ofenklappe
+            a = k * PI / 4
+            ball(0.018, (0.5, math.cos(a) * 0.19, 1.4 + math.sin(a) * 0.19), stahl)
+        with sammle() as buckel:
+            for s in (1, -1):                                       # Seitenplatten am Buckel, Lüftung
+                kasten((0.5, 0.06, 0.34), (-0.02, 0.6 * s, 1.84), gelbd, 0.04, (RAD(18 * s), 0, 0))
+                for k in range(3):
+                    kasten((0.3, 0.02, 0.03), (-0.02, 0.635 * s, 1.76 + k * 0.07), S['schwarz'], 0.005, (RAD(18 * s), 0, 0))
+            kasten((0.9, 0.16, 0.03), (0.0, 0, 2.3), S['schwarz'], 0.01, (0, RAD(8), 0))   # Mittelfuge auf dem Buckel
+            for s in (1, -1):                                       # Auspuffe hinten mit Glut
+                rolle(0.06, 0.55, (-0.68, 0.22 * s, 2.15), stahl, 'z')
+                rolle(0.075, 0.06, (-0.68, 0.22 * s, 2.45), dunkel, 'z')
+                rolle(0.05, 0.012, (-0.68, 0.22 * s, 2.485), S['glut'], 'z')
         ball(0.62, (0.06, 0, 1.82), gelb, (0.98, 1.2, 0.8))
         kasten((0.16, 0.7, 0.3), (0.63, 0, 1.7), dunkel, 0.04, (0, RAD(-14), 0))
         for s in (1, -1):
@@ -441,12 +514,22 @@ def brecher(M=None):
         kasten((0.5, 0.56, 0.06), (0.54, 0, 2.26), gelb, 0.02, (0, RAD(10), 0))
         rolle(0.055, 0.07, (0.4, 0, 2.34), S['bern'], 'z')
         rolle(0.06, 0.015, (0.4, 0, 2.385), dunkel, 'z')
-        for s in (1, -1):
-            ball(0.3, (0.05, 0.74 * s, 2.0), gelb, (1.05, 0.9, 0.95))
+        for s in (1, -1):                                           # Schulter: dunkles Gelenk unter einer Panzerkappe
+            ball(0.22, (0.05, 0.74 * s, 1.98), dunkel)
+            kuppel(0.36, (0.05, 0.76 * s, 2.05), gelb, (1.05, 0.9, 0.7))
+            rolle(0.355, 0.06, (0.05, 0.76 * s, 2.05), dunkel, 'z')
+            for k in range(6):
+                kasten((0.09, 0.015, 0.08), (-0.2 + k * 0.09, 1.07 * s, 2.0), S['schwarz'] if k % 2 else gelbd, 0.005)
+            for k in range(6):
+                a = k * PI / 3
+                ball(0.02, (0.05 + math.cos(a) * 0.31, 0.76 * s + math.sin(a) * 0.27, 2.07), stahl)
+        rolle(0.07, 0.09, (0.05, 0.76, 2.33), S['bern'], 'z')       # Warnleuchte auf der linken Schulter
+        rolle(0.075, 0.02, (0.05, 0.76, 2.28), dunkel, 'z')
         # rechter Arm: Hydraulikhammer
         sch, elb, wr = Vector((0.05, -0.74, 1.98)), Vector((0.3, -0.84, 1.42)), Vector((0.95, -0.84, 1.12))
         d = wr - elb; hoch = Vector((0, 0, 1))
         glied(sch, elb, 0.2, dunkel, breit=0.22)
+        stange(sch + Vector((-0.12, 0, -0.08)), elb + Vector((-0.12, 0, 0.1)), 0.03, stahl)
         ball(0.17, elb, gelb)
         glied(elb + d * 0.2, elb + d * 0.85, 0.34, gelbd, breit=0.3, fase=0.04)
         for t in (0.42, 0.56):
@@ -459,8 +542,11 @@ def brecher(M=None):
         sch, elb, wr = Vector((0.05, 0.74, 1.98)), Vector((0.3, 0.84, 1.42)), Vector((0.8, 0.84, 1.2))
         ax = (wr - elb).normalized(); q = ax.to_track_quat('Z', 'Y')
         glied(sch, elb, 0.2, dunkel, breit=0.22)
+        stange(sch + Vector((-0.12, 0, -0.08)), elb + Vector((-0.12, 0, 0.1)), 0.03, stahl)
         ball(0.17, elb, gelb)
         glied(elb, wr, 0.26, gelbd, breit=0.26, fase=0.04)
+        for t in (0.3, 0.6):
+            ball(0.02, elb.lerp(wr, t) + Vector((0, 0, 0.14)), stahl)
         ball(0.14, wr, stahl)
         for k in range(3):
             w = k * 2.094 + 1.571; rad = q @ Vector((math.cos(w), math.sin(w), 0))
@@ -470,7 +556,7 @@ def brecher(M=None):
             glied(b, c, 0.075, stahl)
     if M is not None:
         bewege(alle, M)
-    return dict(name='brecher', mitte=(0.15, 0, 1.25), weite=2.9, teile=alle, blatt=dict(
+    return dict(name='brecher', mitte=(0.15, 0, 1.25), weite=2.9, teile=alle, rumpf=buckel, blatt=dict(
         titel='THE BREAKER  ·  demolition robot concept', unter='Brask Construction demolition unit · 2.5 m tall · never attacks you, takes your cover',
         zeilen=['Job: tears down what you hide behind. Right arm hydraulic hammer, left arm grapple',
                 'Caged cab sunk between the shoulders. The furnace port in the belly is the weak spot',
