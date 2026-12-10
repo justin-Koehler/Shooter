@@ -115,12 +115,12 @@ export class Bahn {
     this.weg = new Weg(hb.punkte);
     this.plan = fahrplan(this.weg, this.weg.naechst(halt.x, halt.z));
     // own lights: they go dark with the city's power; the brightness follows the time of day (himmel.js sets M.*)
-    this.mFenster = new THREE.MeshStandardMaterial({ color: '#27323e', roughness: 0.22, metalness: 0.35, emissive: '#ffc06a', emissiveIntensity: 1 });
-    // lamps and wires write no depth: the ambient occlusion pass (bild.js) leaves them out, one draw call each less
+    this.mFenster = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.22, metalness: 0.2, emissive: '#ffc06a', emissiveIntensity: 1 });   // dark glass, amber sign
+    // head/tail lamps and wires write no depth: the ambient occlusion pass (bild.js) leaves them out, one draw call each less
     const ohneTiefe = { vertexColors: true, transparent: true, depthWrite: false };
-    this.mVorn = new THREE.MeshBasicMaterial(ohneTiefe); this.mHinten = new THREE.MeshBasicMaterial(ohneTiefe); this.mLampe = new THREE.MeshBasicMaterial(ohneTiefe);
+    this.mVorn = new THREE.MeshBasicMaterial(ohneTiefe); this.mHinten = new THREE.MeshBasicMaterial(ohneTiefe);
     this.mDraht = new THREE.MeshStandardMaterial({ ...ohneTiefe, roughness: 0.6, metalness: 0.3 });
-    const stoff = (art) => (art === 'leucht' ? this.mFenster : art === 'lichtvorn' ? this.mVorn : art === 'lichthinten' ? this.mHinten : art === 'licht' ? this.mLampe : artMaterial(M, art));
+    const stoff = (art) => (art === 'leucht' ? this.mFenster : art === 'lichtvorn' ? this.mVorn : art === 'lichthinten' ? this.mHinten : artMaterial(M, art));
     this.gruppe = new THREE.Group(); this.gruppe.name = 'hochbahn'; scene.add(this.gruppe);
     const lagen = (name, n, schatten2, eigen) => (kit[name] || []).map(({ art, geo }) => {
       const im = new THREE.InstancedMesh(geo, eigen || stoff(art), n);
@@ -195,7 +195,6 @@ export class Bahn {
     const l = M.leucht ? M.leucht.color.r : 1; this.mFenster.emissiveIntensity = h * Math.min(1.3, 0.05 + 0.95 * l * l);   // by day dark glass, lit at night
     if (M.lichtvorn) this.mVorn.color.copy(M.lichtvorn.color).multiplyScalar(h);
     if (M.lichthinten) this.mHinten.color.copy(M.lichthinten.color).multiplyScalar(h);
-    if (M.lampe) this.mLampe.color.copy(M.lampe.color).multiplyScalar(h);
     for (const z of this.zuege) z.schritt(dt, this.an);
     // the trains, every frame
     let nk = 0, nm = 0, nah = Infinity, tempo = 0;

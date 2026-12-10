@@ -1,12 +1,13 @@
 """Lighthaven's elevated railway -> modelle/bahn.glb: bahn_kopf, bahn_mitte, bahn_gleis, bahn_gelaender, bahn_mast, bahn_draht.
 
 Call:  python3 bahn.py           (writes the GLB)
-       python3 bahn.py +bild     (also renders doku/entwuerfe/bahn.png and bahn_nah.png; Cycles, 2 cores)
+       python3 bahn.py +bild     (preview doku/entwuerfe/bahn.png, with +nah the cab close-up bahn_nah.png; Cycles, 2 cores)
 Blender: z up, front -y (in game +z), metres. Cars: origin on the rail top at the car centre, the cab of bahn_kopf at -y;
 the game puts one kopf at each end of a train (the rear one turned round), the bogies pivot at y = +-4.45.
 Track piece, parapet, mast, wire: origin on the deck top (10.4 m in game); track and wire centred on the track,
 parapet and mast at the deck edge (x = 0, deck inside +x). Track and parapet are 6 m long, a wire span 36 m.
-Livery: cream body, deep green skirt, a gold belt line and gold doors; lit windows 'leucht' (the game switches them).
+Livery: cream body, deep green skirt, a gold belt line and gold doors. 'leucht': window glass (dark) and the amber destination
+sign; the game gives them one material that glows warm at night and goes dark without power.
 Materials '<art>_<hex>': lack (cars, also bogies and glass), matt (viaduct parts), leucht, licht, lichtvorn, lichthinten.
 """
 import os, sys, math, re
@@ -29,7 +30,7 @@ F = {}
 def farben():
     """The body colours (after leeren(): it empties the materials too)."""
     F.update({'unten': mat('lack', DUNKEL), 'dach': mat('lack', DACH), 'gruen': mat('lack', GRUEN), 'gold': mat('lack', GOLD), 'creme': mat('lack', CREME),
-              'tuer': mat('lack', GOLD), 'fuge': mat('lack', FUGE), 'fenster': mat('leucht', 'ffd08a'), 'scheibe': mat('lack', '1a2430'), 'schild': mat('leucht', 'ffb648')})
+              'tuer': mat('lack', GOLD), 'fuge': mat('lack', FUGE), 'fenster': mat('leucht', '2b3846'), 'scheibe': mat('lack', '1a2430'), 'schild': mat('leucht', 'ffb648')})
 
 # ---------------------------------------------------------------- car body: one loft of a rounded profile
 # half profile (x, z) from the bottom edge to the roof ridge; the colour bands follow the heights
@@ -283,7 +284,7 @@ def mast():
     t.append(rohr(linie((2.2, 0, 5.95), (2.55, 0, 5.8)), 0.022, D, (0, 1, 0), 4))
     t.append(rohr(linie((0.1, 0, 7.42), (0.75, 0, 7.6)), 0.035, S, (0, 1, 0), 6))
     t.append(kasten((0.36, 0.24, 0.13), (0.82, 0, 7.6), D, 0.03))
-    t.append(quader('l', (0.28, 0.17, 0.02), (0.82, 0, 7.53), mat('licht', 'ffd9a0')))
+    t.append(quader('l', (0.28, 0.17, 0.02), (0.82, 0, 7.53), mat('matt', 'ffe2a8')))   # a pale lens: no own glowing layer (draw calls)
     return fuege('bahn_mast', t)
 
 
@@ -333,8 +334,9 @@ def bild():
         alt()
         for m in bpy.data.materials:
             b = m.node_tree.nodes.get('Principled BSDF') if m.node_tree else None
-            if b and m.name.startswith(('lichtvorn', 'lichthinten', 'licht_')):
-                b.inputs['Emission Color'].default_value = m.diffuse_color; b.inputs['Emission Strength'].default_value = 5.0
+            if b and m.name.startswith(('lichtvorn', 'lichthinten', 'leucht_2b3846')):   # lamps; the dark window glass glows warm (as at dusk in game)
+                b.inputs['Emission Color'].default_value = (1.0, 0.62, 0.3, 1) if m.name.startswith('leucht') else m.diffuse_color
+                b.inputs['Emission Strength'].default_value = 1.5 if m.name.startswith('leucht') else 5.0
     SB.stoffe = stoffe
     w = {o.name: o for o in main()}
 
