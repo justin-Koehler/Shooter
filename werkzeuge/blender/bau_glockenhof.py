@@ -66,7 +66,6 @@ def baue():
         V.q(xs - 0.02, xs + 0.02, 4.68, 5.0, a - 0.02, a + 0.02, W.DUNKEL)
     A.profil(V, glocke_pkt(0.85, 3.55, 1.15, 0.8), xs - 0.07, xs + 0.07, G, 0.03)
     V.kugel(xs, 3.45, 0.85, 0.13, G)
-    A.merke(V, xs, 4.2, 0.85)
     # notice board on the right
     V.q(3.05, 4.25, 1.3, 2.75, -0.03, 0.1, G, 0.04)
     V.q(3.15, 4.15, 1.4, 2.65, 0.1, 0.12, HOLZ)

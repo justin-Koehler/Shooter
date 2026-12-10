@@ -94,14 +94,15 @@ def baue():
         V.q(xt + rt, B / 2, z, z + 0.1, -0.03, 0.08, TEAL)
     # the stair tower: white drum, glass-block strip, teal rings, the red cross on top
     zt = 15.6
-    V.zyl(xt, zt / 2, -0.1, rt, zt, WAND, 'z', 24, fase=0.05)
-    V.q(xt - 0.38, xt + 0.38, 1.0, 14.6, 1.38, 1.53, TEALD, 0.03)
+    at = -0.3                                                                 # centre behind the wall face: front at 1.3 m
+    V.zyl(xt, zt / 2, at, rt, zt, WAND, 'z', 24, fase=0.05)
+    V.q(xt - 0.38, xt + 0.38, 1.0, 14.6, 1.18, 1.33, TEALD, 0.03)
     for i in range(12):
         z = 1.1 + i * (13.4 / 12)
-        V.q(xt - 0.3, xt + 0.3, z, z + 13.4 / 12 - 0.08, 1.5, 1.52, W.LICHT if i % 3 else W.GLAS)
+        V.q(xt - 0.3, xt + 0.3, z, z + 13.4 / 12 - 0.08, 1.3, 1.32, W.LICHT if i % 3 else W.GLAS)
     for z in (4.4, zt - 1.2, zt - 0.7):
-        V.zyl(xt, z, -0.1, rt + 0.1, 0.14, TEAL, 'z', 24, fase=0.03)
-    V.zyl(xt, zt, -0.1, rt + 0.2, 0.3, TEAL, 'z', 24, fase=0.06)
+        V.zyl(xt, z, at, rt + 0.1, 0.14, TEAL, 'z', 24, fase=0.03)
+    V.zyl(xt, zt, at, rt + 0.2, 0.3, TEAL, 'z', 24, fase=0.06)
     zk, ak = zt + 2.0, 0.0
     for x in (xt - 0.5, xt + 0.5):
         V.q(x - 0.08, x + 0.08, zt, zk - 1.0, ak - 0.08, ak + 0.08, TEALD)

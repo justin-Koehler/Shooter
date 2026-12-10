@@ -110,7 +110,7 @@ def saeule(S, x, z0, z1, a, r, m, kapitell=None, ecken=16):
     kap = kapitell or m
     S.q(x - r * 1.35, x + r * 1.35, z0, z0 + 0.32, a - r * 1.35, a + r * 1.35, m, 0.05)
     S.zyl(x, z0 + 0.45, a, r * 1.18, 0.26, m, 'z', ecken, fase=0.06)
-    S.zyl(x, (z0 + z1) / 2, a, r, z1 - z0 - 1.1, m, 'z', ecken, r2=r * 0.86, fase=0.02)
+    S.zyl(x, (z0 + z1) / 2, a, r, z1 - z0 - 1.1, m, 'z', ecken, r2=r * 0.86, fase=0.05)
     S.zyl(x, z1 - 0.48, a, r * 0.95, 0.24, kap, 'z', ecken, r2=r * 1.22, fase=0.05)
     S.q(x - r * 1.4, x + r * 1.4, z1 - 0.36, z1, a - r * 1.4, a + r * 1.4, kap, 0.06)
 
@@ -217,7 +217,9 @@ def fahne(teile, x0, y0, z0, laenge, hoehe, streifen, richtung=1.0, ns=10, nd=No
     gesamt = sum(t for _, t in streifen)
     nd = nd or gesamt * max(1, round(5 / gesamt))
     pk = lambda s, d: (x0 + richtung * laenge * s, y0 + math.sin(s * 5.5 + 0.6) * welle * s, z0 - hoehe * d - 0.25 * s * s)
-    vv = [pk(i / ns, j / nd) for j in range(nd + 1) for i in range(ns + 1)]
+    vorn = [pk(i / ns, j / nd) for j in range(nd + 1) for i in range(ns + 1)]
+    n = len(vorn)
+    vv = vorn + [(x, y + 0.012, z) for x, y, z in vorn]                 # own vertices for the back: both sides survive the export
     j0 = 0.0
     for farbe, t in streifen:
         ja, jb = round(j0 / gesamt * nd), round((j0 + t) / gesamt * nd); j0 += t
@@ -225,7 +227,7 @@ def fahne(teile, x0, y0, z0, laenge, hoehe, streifen, richtung=1.0, ns=10, nd=No
         for j in range(ja, jb):
             for i in range(ns):
                 q4 = [j * (ns + 1) + i, j * (ns + 1) + i + 1, (j + 1) * (ns + 1) + i + 1, (j + 1) * (ns + 1) + i]
-                ff += [q4, q4[::-1]]
+                ff += [q4, [k + n for k in q4[::-1]]]
         me = bpy.data.meshes.new('fahne'); me.from_pydata(vv, [], ff); me.materials.append(mat('lack', farbe))
         bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS'); bm.to_mesh(me); bm.free()
         o = bpy.data.objects.new('fahne', me); bpy.context.collection.objects.link(o); teile.append(o)
@@ -299,7 +301,7 @@ def bild(key, mitte, weite, richtung, brenn, aufl, proben):
     o.location = m + Vector(richtung).normalized() * weite * 2.75
     o.rotation_euler = (m - o.location).to_track_quat('-Z', 'Y').to_euler()
     sc.camera = o
-    ziel = os.path.join(ENTWUERFE, 'bau_%s%s.png' % (key, next((a[6:] for a in sys.argv if a.startswith('+name=')), '')))
+    ziel = next((a[6:] for a in sys.argv if a.startswith('+ziel=')), os.path.join(ENTWUERFE, 'bau_%s.png' % key))
     sc.render.filepath = ziel
     bpy.ops.render.render(write_still=True)
     print('Bild', ziel)
@@ -313,7 +315,7 @@ def los(key, baue, B, T, hoehe, mitte, weite, richtung=(0.9, -1.35, 0.32), brenn
     global T_BILD
     T_BILD = (B, T)
     leeren(); farben(); W.rnd.seed(7)
-    if not BILD:
+    if not BILD or '+grob' in sys.argv:                         # +grob: picture of the coarse game model
         Hs.spielfasen()
     LAMPEN.clear()
     o = baue()
@@ -338,7 +340,8 @@ def los(key, baue, B, T, hoehe, mitte, weite, richtung=(0.9, -1.35, 0.32), brenn
         return o
     pfad = os.path.join(MODELLE, 'bau_%s.glb' % key)
     exportiere(pfad, [o])
-    pruefe(pfad, key, B, T)
+    n = pruefe(pfad, key, B, T)
+    assert n == sum(len(p.vertices) - 2 for p in o.data.polygons), 'GLB hat andere Dreieckszahl als das Blender-Objekt'
     spiel = [[round(p.x, 2), round(p.z, 2), round(-p.y, 2)] for p in LAMPEN[:8]]
     print("  %s: { hoehe: %s, lampen: %s }," % (key, hoehe, json.dumps(spiel)))
     return o

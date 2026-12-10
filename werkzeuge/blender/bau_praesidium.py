@@ -182,7 +182,6 @@ def baue():
     o = zylinder('t', 0.5, 0.9, (sx, sy, kz), D, 18, 'z', 0.6); o.rotation_euler = (math.radians(70), 0, math.radians(20)); extra.append(A.rd(o, 0.05))
     o = zylinder('t', 0.52, 0.06, (sx + 0.47 * ax[0], sy + 0.47 * ax[1], kz + 0.47 * ax[2]), mat('leucht', 'fff4d6'), 18, 'z'); o.rotation_euler = (math.radians(70), 0, math.radians(20)); extra.append(o)
     extra.append(A.rd(quader('t', (1.5, 1.1, 0.9), (2.0, 2.6, zr + 0.45), mat('metall', 'c9ccd0')), 0.07))
-    A.merke(None, 0, -T / 2 - 0.4, 6.5)
     return Hs.fertigbau(KEY, B, T, ZG + 0.72, WAND, [V, Hk, R, L], extra)
 
 
