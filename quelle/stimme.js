@@ -1,5 +1,6 @@
 // Spoken lines: pre-recorded voices (werkzeuge/stimmen.py renders them), played through WebAudio.
-// stimmen.mp3 = all recordings one after the other; stimmen.json = { key: [offset, length, seconds] }.
+// stimmen.mp3 = all recordings one after the other; stimmen.json = { key: [offset, length, seconds, 1 = in-ear radio] }.
+// While a voice talks, music and effects step back (klang.duck → musik.js, klang.ducken → effects); radio lines click.
 // Without the file (or for a line that has no recording) the game stays silent and shows the subtitle only.
 
 // the same key in the browser and in the build script: speaker + FNV-1a hash of the text
@@ -54,15 +55,32 @@ export class Stimme {
     const gen = this.gen;
     this._klang(key).then((b) => {
       if (!b || !this.klang.ctx || gen !== this.gen) return;   // stopped while it was still decoding
+      const t0 = Math.max(start, c.currentTime), vol = art === 'ruf' ? 0.8 : art === 'leise' ? 0.55 : 1;
       const q = c.createBufferSource(); q.buffer = b;
-      const g = c.createGain(); g.gain.value = art === 'ruf' ? 0.8 : art === 'leise' ? 0.55 : 1;
+      const g = c.createGain(); g.gain.value = vol;
       q.connect(g); g.connect(this.klang.aus);
-      q.start(Math.max(start, c.currentTime));
-      const v = { q, art }; this.quellen.push(v);
+      q.start(t0);
+      // in-ear radio: the key clicks open inside the file's 70 ms lead-in and lets go in the gap after the line
+      const knack = this.kopf.liste[key][3] ? [this._knack(t0, false, vol), this._knack(t0 + dauer - 0.04, true, vol)] : [];
+      const v = { q, art, knack }; this.quellen.push(v);
       q.onended = () => { this.quellen = this.quellen.filter((o) => o !== v); };
-      if (this.klang.duck) this.klang.duck(Math.max(start, c.currentTime), dauer);
+      // stay down 0.2 s past the line, so the gap to a queued next line (0.15 s) does not pump
+      if (this.klang.duck) this.klang.duck(t0, dauer + 0.2);
+      if (this.klang.ducken) this.klang.ducken(t0, dauer + 0.2);
     });
     return true;
+  }
+
+  // radio squelch, quiet: a band-passed noise burst with a fast edge – short when the key opens, longer and darker when it lets go
+  _knack(t, ende, vol) {
+    const k = this.klang, c = k.ctx, d = ende ? 0.09 : 0.045, v = (ende ? 0.09 : 0.12) * vol;
+    const q = c.createBufferSource(); q.buffer = k.rauschen; q.loop = true;
+    const f = c.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 0.9; f.frequency.setValueAtTime(ende ? 2600 : 3000, t);
+    if (ende) f.frequency.exponentialRampToValueAtTime(1500, t + d);
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.003);
+    g.gain.setValueAtTime(v * 0.7, t + d * 0.5); g.gain.exponentialRampToValueAtTime(0.0003, t + d);
+    q.connect(f); f.connect(g); g.connect(k.aus); q.start(t, Math.random()); q.stop(t + d + 0.01);
+    return q;
   }
 
   // the player skipped the line: stop the story voice that is talking now
@@ -72,8 +90,12 @@ export class Stimme {
 
   _stopp(welche) {
     this.gen = (this.gen || 0) + 1;
-    for (const v of this.quellen.filter(welche)) { try { v.q.stop(); } catch (e) { /* done */ } }
+    const weg = this.quellen.filter(welche);
+    for (const v of weg) for (const q of [v.q, ...v.knack]) { try { q.stop(); } catch (e) { /* done */ } }
     this.quellen = this.quellen.filter((v) => !welche(v));
-    if (this.klang.ctx) this.bis = Math.min(this.bis, this.klang.ctx.currentTime);
+    const c = this.klang.ctx;
+    if (c) this.bis = Math.min(this.bis, c.currentTime);
+    // nobody talks any more: music and effects come back now, not when the cut line would have ended
+    if (c && weg.length && !this.quellen.length) { if (this.klang.duck) this.klang.duck(c.currentTime, 0.01); if (this.klang.ducken) this.klang.ducken(c.currentTime, 0); }
   }
 }
