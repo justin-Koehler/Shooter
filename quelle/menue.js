@@ -108,6 +108,9 @@ export class Menue {
     }
     for (const b of K.children) b.classList.toggle('an', b.dataset.w === aktiv);
     const h = HELDEN[aktiv];
+    const S = $('m-held');
+    if (S) { S.style.setProperty('--farbe', h.farbe); S.querySelector('.bild').innerHTML = WAPPEN[aktiv] || ''; S.querySelector('.rolle').textContent = h.rolle || 'Hero';
+      S.querySelector('.name').textContent = h.name; S.querySelector('.titel').textContent = h.titel; }
     $('i-held').textContent = h.name; $('i-held-klein').textContent = `${h.titel} – ${h.waffe.toLowerCase().replace(/^./, (c) => c.toUpperCase())}`;
   }
 

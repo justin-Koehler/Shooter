@@ -62,6 +62,7 @@ const GRUND = `
 // centre and radius of the Plaza of Lights (lichtbild.js sets it)
 export const PLATZ = { uPlatz: { value: new THREE.Vector3(0, 0, -1) } };
 const PFLASTER = `
+  vec3 c0 = c;
   vec2 q = vec2( sd.x, sd.y - 0.34 ) / 1.2; q.x += 0.5 * mod( floor( q.y ), 2.0 );
   vec2 gi = floor( q ), gf = fract( q );
   float nah = clamp( 1.0 - fwidth( q.x ) * 3.0, 0.0, 1.0 );
@@ -70,7 +71,35 @@ const PFLASTER = `
   float fuge = smoothstep( 0.0, 0.04, gf.x ) * smoothstep( 1.0, 0.96, gf.x ) * smoothstep( 0.0, 0.04, gf.y ) * smoothstep( 1.0, 0.96, gf.y );
   c *= mix( 1.0, mix( 0.66, 1.0, fuge ) * mix( 1.0, 1.06, gf.y * fuge ), nah );
   c *= 0.93 + 0.12 * rz( p * 0.3 );
-  c *= 0.84 + 0.16 * smoothstep( 0.3, 1.1, sd.y );`;
+  c *= 0.84 + 0.16 * smoothstep( 0.3, 1.1, sd.y );
+  // along the houses (player, 10 Dec: "cobbles at the houses like the plaza floor"): a dark granite gutter line, then
+  // setts laid in fish-scale arcs, ring by ring like the plaza, a warm stone here and there; the slabs stay at the kerb
+  float bv = sd.y - 2.45;
+  if ( bv > -0.24 ) {
+    float nahB = clamp( 1.0 - fwidth( sd.x ) * 6.0, 0.0, 1.0 );
+    if ( bv < 0.0 ) {
+      float f = fract( sd.x / 0.6 );
+      c = c0 * vec3( 0.5, 0.51, 0.56 ) * ( 0.92 + 0.12 * hz( vec2( floor( sd.x / 0.6 ), 7.0 ) ) );
+      c *= mix( 1.0, mix( 0.72, 1.0, smoothstep( 0.0, 0.05, f ) * smoothstep( 1.0, 0.95, f ) ), nahB );
+    } else {
+      vec2 qb = vec2( sd.x, bv ); float bj = -1000.0; vec2 bc = vec2( 0.0 ); float j0 = floor( qb.y / 0.57 );
+      for ( int k = 0; k < 4; k ++ ) {
+        float j = j0 - float( k ), off = 0.5 * mod( j, 2.0 ), i = floor( qb.x / 1.6 - off + 0.5 );
+        for ( int t = - 1; t <= 1; t ++ ) {
+          vec2 cc = vec2( 1.6 * ( i + float( t ) + off ), 0.57 * j ), dd = qb - cc;
+          if ( dot( dd, dd ) < 1.2769 && dd.y >= 0.0 && j > bj ) { bj = j; bc = cc; }
+        }
+      }
+      vec2 dd = qb - bc; float rr = length( dd ), ri = floor( rr / 0.21 ), rf = fract( rr / 0.21 );
+      float n = max( 3.0, floor( 3.14159265 * ( ri + 0.5 ) * 0.21 / 0.23 ) ), sa = atan( dd.y, dd.x ) / 3.14159265 * n + hz( vec2( ri, bj ) );
+      float sf = fract( sa ), lang = 3.14159265 * max( rr, 0.05 ) / n;
+      vec2 id = vec2( ri + bc.x * 7.0, floor( sa ) + bj * 13.0 );
+      vec3 st = c0 * vec3( 0.8, 0.79, 0.8 ) * ( 0.86 + 0.22 * hz( id ) );
+      st = mix( st, c0 * vec3( 0.8, 0.6, 0.52 ), step( 0.9, hz( id + 3.0 ) ) );
+      float fuge = smoothstep( 0.0, 0.1, rf ) * smoothstep( 1.0, 0.9, rf ) * smoothstep( 0.0, 0.025, sf * lang ) * smoothstep( lang, lang - 0.025, sf * lang );
+      c = st * mix( 1.0, mix( 0.62, 1.0, fuge ) * mix( 0.96, 1.06, rf * fuge ), nahB ) * ( 0.93 + 0.12 * rz( p * 0.3 ) );
+    }
+  }`;
 const BETON = `
   vec2 g = sd / 3.0, gf = fract( g );
   float fuge = smoothstep( 0.0, 0.014, gf.x ) * smoothstep( 1.0, 0.986, gf.x ) * smoothstep( 0.0, 0.014, gf.y ) * smoothstep( 1.0, 0.986, gf.y );

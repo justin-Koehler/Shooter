@@ -26,6 +26,20 @@ function ersatzBlaster(M) {
   return g;
 }
 
+// Halligan swing: a drawn swoosh arc in front of the camera, hard white head, warm tail (stylised melee streak)
+const WISCH_V = `
+varying float vA; varying float vR;
+void main() { vA = atan( position.y, position.x ) / 2.8274; vR = ( length( position.xy ) - 0.3 ) / 0.2; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }`;
+const WISCH_F = `
+uniform float uP; uniform float uA; varying float vA; varying float vR;
+void main() {
+  float hinter = uP - vA;
+  if ( hinter < 0.0 || hinter > 0.55 ) discard;
+  float k = 1.0 - hinter / 0.55, breit = 1.0 - abs( vR * 2.0 - 1.0 ) * ( 1.6 - 0.6 * k );
+  if ( breit < 0.0 ) discard;
+  vec3 c = mix( vec3( 1.0, 0.45, 0.12 ), vec3( 1.0, 0.97, 0.9 ), smoothstep( 0.55, 0.95, k ) );
+  gl_FragColor = vec4( c * 1.6, smoothstep( 0.0, 0.25, breit ) * k * uA );
+}`;
 const BOLZEN_V = `
 attribute vec3 aA; attribute vec3 aB; attribute float aStark;
 varying vec2 vQ; varying float vS;
@@ -161,6 +175,10 @@ export class Schuss {
     this.blitz = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ map: sternTextur(), color: 0xffc070, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, opacity: 0 }));
     this.blitz.renderOrder = 5;
     this.szene.add(this.blitz);
+    this.wisch = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.5, 40, 1, 0, Math.PI * 0.9), new THREE.ShaderMaterial({ uniforms: { uP: { value: 0 }, uA: { value: 0 } },
+      vertexShader: WISCH_V, fragmentShader: WISCH_F, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+    this.wisch.position.set(0.03, -0.05, -0.62); this.wisch.rotation.set(-0.55, 0.2, 0.3); this.wisch.renderOrder = 6; this.wisch.visible = false; this.wisch.frustumCulled = false;
+    this.halter.add(this.wisch);
 
     // --- Bolzen
     const N = 40;
@@ -319,6 +337,9 @@ export class Schuss {
     const kick = this.tritt * this.tritt;
     this.schlag = Math.max(0, (this.schlag || 0) - dt * 3.6);
     const hb = this.schlag > 0 ? Math.sin((1 - this.schlag) * Math.PI) : 0;   // Halligan blow: the rifle swings across
+    const pw = this.schlag > 0 ? 1 - this.schlag : 1;
+    this.wisch.visible = pw > 0.06 && pw < 0.85;
+    if (this.wisch.visible) { this.wisch.material.uniforms.uP.value = Math.min(1.5, (pw - 0.06) / 0.4); this.wisch.material.uniforms.uA.value = 1 - Math.max(0, (pw - 0.5) / 0.35); }
     const lp = laedt > 0 ? Math.sin(Math.min(1, laedt) * Math.PI) : 0;
     const G = this.gelenk, R = this.RUHE;
     G.position.set(

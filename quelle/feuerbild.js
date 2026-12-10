@@ -11,6 +11,29 @@ function glutTextur() {
   return new THREE.CanvasTexture(c);
 }
 
+// cel-shaded flame puffs (stylised like the explosion in knallbild.js): hard steps from white-hot through orange to red,
+// then dark smoke that breaks into flakes. aLeben: x = age 0..1 (below 0: off), y = seed.
+const PUFF_V = `
+  attribute vec2 aLeben;
+  varying vec3 vN; varying vec3 vV; varying vec3 vP; varying vec2 vL;
+  void main() {
+    vec4 wp = modelMatrix * instanceMatrix * vec4( position, 1.0 );
+    vN = normalize( mat3( modelMatrix * instanceMatrix ) * normal ); vV = cameraPosition - wp.xyz; vP = position + aLeben.y * 17.0; vL = aLeben;
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }`;
+const PUFF_F = `
+  varying vec3 vN; varying vec3 vV; varying vec3 vP; varying vec2 vL;
+  float h( vec3 p ) { return fract( sin( dot( p, vec3( 12.9898, 78.233, 37.719 ) ) ) * 43758.5453 ); }
+  void main() {
+    float t = vL.x;
+    if ( t < 0.0 || h( floor( vP * 4.0 ) ) < ( t - 0.62 ) * 2.8 ) discard;
+    float f = dot( normalize( vN ), normalize( vV ) ), heiss = f * ( 1.0 - t * 0.9 ) + 0.38 * ( 1.0 - t );
+    vec3 c = heiss > 0.8 ? vec3( 1.0, 0.97, 0.8 ) : heiss > 0.56 ? vec3( 1.0, 0.74, 0.2 ) : heiss > 0.33 ? vec3( 0.98, 0.4, 0.08 ) : vec3( 0.5, 0.14, 0.06 );
+    c = mix( c, vec3( 0.17, 0.15, 0.14 ), smoothstep( 0.58, 0.9, t ) );
+    gl_FragColor = vec4( c * ( 1.8 - 1.3 * t ), 1.0 );
+  }`;
+const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3();
+
 export class Feuerbild {
   constructor(scene) {
     const tex = glutTextur(), kreis = new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2);
@@ -42,6 +65,14 @@ export class Feuerbild {
       m.visible = false; scene.add(m);
       this.puffs.push({ m, alter: 9, leben: 0.5, v: new THREE.Vector3() });
     }
+    const n = this.puffs.length;
+    this.leben = new THREE.InstancedBufferAttribute(new Float32Array(n * 2).fill(-1), 2);
+    const kugel = new THREE.IcosahedronGeometry(1, 1); kugel.setAttribute('aLeben', this.leben);
+    this.celle = new THREE.InstancedMesh(kugel, new THREE.ShaderMaterial({ vertexShader: PUFF_V, fragmentShader: PUFF_F }), n);
+    this.celle.frustumCulled = false; this.celle.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    _m4.makeScale(0, 0, 0); for (let i = 0; i < n; i++) this.celle.setMatrixAt(i, _m4);
+    scene.add(this.celle);
+    this.puffs.forEach((P, i) => { P.i = i; P.saat = Math.random(); });
     this.naechster = 0; this.zeit = 0;
   }
 
@@ -67,18 +98,25 @@ export class Feuerbild {
   }
 
   _puffs(dt) {
+    const L = this.leben.array;
+    let neu = false;
     for (const P of this.puffs) {
-      if (!P.m.visible) continue;
-      P.alter += dt;
+      if (!P.m.visible) { if (L[P.i * 2] >= 0) { L[P.i * 2] = -1; _m4.makeScale(0, 0, 0); this.celle.setMatrixAt(P.i, _m4); neu = true; } continue; }
+      P.alter += dt; neu = true;
       const t = P.alter / P.leben;
-      if (t >= 1) { P.m.visible = false; continue; }
+      if (t >= 1) { P.m.visible = false; L[P.i * 2] = -1; _m4.makeScale(0, 0, 0); this.celle.setMatrixAt(P.i, _m4); continue; }
       P.v.multiplyScalar(Math.pow(0.18, dt)); P.v.y += 6 * dt;   // slows down and rises
       P.m.position.addScaledVector(P.v, dt);
       const g = 0.2 + t * 2.6; P.m.scale.set(g, g, 1);
       // white-yellow → orange → dark red
       P.m.material.color.setRGB(1, Math.max(0.15, 0.95 - t * 1.2), Math.max(0, 0.6 - t * 1.6));
-      P.m.material.opacity = (t < 0.1 ? t / 0.1 : 1 - (t - 0.1) / 0.9) * (0.22 + 0.2 * t);
+      // the soft glow stays only around the hot part; the shape comes from the drawn puff
+      P.m.material.opacity = (t < 0.1 ? t / 0.1 : Math.max(0, 1 - (t - 0.1) / 0.4)) * 0.16;
+      const r = g * (0.3 + 0.08 * P.saat);
+      this.celle.setMatrixAt(P.i, _m4.compose(P.m.position, _q, _s.set(r, r * (0.85 + 0.3 * P.saat), r)));
+      L[P.i * 2] = t; L[P.i * 2 + 1] = P.saat;
     }
+    if (neu) { this.celle.instanceMatrix.needsUpdate = true; this.leben.needsUpdate = true; }
   }
 
   // felder: [{ x, z, r, t }], flaschen: [{ p: {x,y,z}, v, zustand, dreh }]

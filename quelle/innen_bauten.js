@@ -114,5 +114,5 @@ export function mietshaus(lot) {
 
 // Which lot each building takes: the lot nearest to 'bei' (centre of the planned lot).
 export const INNEN = [
-  { name: 'mietshaus', bei: [-97.6, 143.6], baue: mietshaus },
+  { name: 'mietshaus', bei: [-102.3, 144.3], baue: mietshaus },
 ];
