@@ -30,7 +30,8 @@ LAEDEN = ['HARGREAVE & SONS', 'MARLOWE TEA ROOMS', 'PEMBERTON BOOKS', 'ASHCOMBE 
 STILE = {'backstein': dict(wand=('ziegel', 'a9543c'), laden=['1f5a4a', '7a2a24', '23395e']),
          'putz': dict(wand=('putz', 'ffffff'), laden=['1f5a4a', '7a2a24', '23395e'])}
 
-# Fasen: unter 3.5 cm keine, bis 8 cm eine Stufe, darüber zwei (große Kanten fangen das Licht, kleine kosten nur Dreiecke)
+# Fasen: unter 3.5 cm keine, bis 8 cm eine Stufe, darüber zwei (große Kanten fangen das Licht, kleine kosten nur Dreiecke).
+# Achtung: der Import ersetzt W.runde/W.bogen/W.ring für den ganzen Prozess; wache9 nicht im selben Lauf bauen.
 _runde = W.runde
 
 
@@ -145,6 +146,7 @@ class Fassade(Seite):
         Eingang 1.3 m tief zurückgesetzt (offen: begehbarer Bogen), tiefes Schildbrett mit Goldschrift, Gesims, Markisen, Laterne."""
         x0, x1, pw, we, de = -L / 2, L / 2, 0.62, 2.0, 1.3
         xa, xb = (xe - BOGEN[0] / 2 - 0.38, xe + BOGEN[0] / 2 + 0.38) if offen else (xe - we / 2, xe + we / 2)
+        s = 1 if xe <= 0 else -1                                                                # offen: Laterne auf der breiteren Seite
         self.loch(x0 + pw, x1 - pw, 0, zf)
         for p in (x0, x1 - pw):                                                                 # Pilaster mit Sockel, Kapitell, Kragstein
             self.q(p, p + pw, 0, 0.62, -0.03, 0.3, W.STEIN, 0.06)
@@ -158,8 +160,10 @@ class Fassade(Seite):
         self.schrift(name, (x0 + x1) / 2, zf + 0.22, 0.32, 0.5, W.GOLD)
         self.q(x0, x1, zf + 0.85, zf + 1.1, -0.03, 0.56, W.STEIN, 0.08)                          # Gesims darüber
         for (a, b) in ((x0 + pw, xa), (xb, x1 - pw)):                                           # Schaufenster
+            if b - a < 0.6:
+                continue
             self.q(a, b, 0, 0.28, -0.38, 0.02, W.STEIN, 0.04)                                 # Steinsockel, darüber Lackfüllung
-            self.q(a + 0.05, b - 0.05, 0.28, 0.7, -0.36, -0.05, LADEN, 0.03)
+            self.q(a, b, 0.28, 0.7, -0.36, -0.05, LADEN, 0.03)
             self.q(a, b, 0.7, 0.84, -0.38, 0.1, W.STEIN, 0.04)
             self.q(a, b, 0.84, zf - 0.1, -0.3, -0.27, W.LICHT)
             k = max(1, round((b - a) / 2.4))
@@ -172,10 +176,13 @@ class Fassade(Seite):
             for j in range(1, n):
                 x = a + (b - a) * j / n
                 self.q(x - 0.03, x + 0.03, 2.99, zf - 0.14, -0.29, -0.2, LADEN)
-            self.markise(a + (0.75 if offen and a == xb else 0.08), b - 0.08, zf - 0.02, 1.1)
+            ma = a + (0.75 if offen and a == xb and s > 0 else 0.08)                             # Platz für die Laterne
+            mb = b - (0.75 if offen and b == xa and s < 0 else 0.08)
+            if mb - ma > 1.0:
+                self.markise(ma, mb, zf - 0.02, 1.1)
         if offen:
             self.torbogen(xe, zf)
-            self.laterne(xe + BOGEN[0] / 2 + 0.5, 2.3, 0.82, 1.4)
+            self.laterne(xe + s * (BOGEN[0] / 2 + 0.5), 2.3, 0.82, 1.4)
             return
         # Eingang in der Nische: Boden, Stufe, Seiten mit Glas, Decke, Oberlicht, Tür mit Seitenlichtern
         self.q(xa, xb, 0, 0.06, -de - 0.1, 0.0, W.STEIN)
@@ -201,6 +208,7 @@ class Fassade(Seite):
         großer Schlussstein. Nichts ragt in die Öffnung."""
         bw, zk, st = BOGEN
         xa, xb = xc - bw / 2, xc + bw / 2
+        self.q(xa, xb, 0, 0.02, -WAND, 0.18, W.STEIN)                                          # Schwelle, bündig mit dem Raumboden
         for (a, c) in ((xa - j, xa), (xb, xb + j)):
             self.q(a, c, 0, zk, -WAND, 0.18, W.STEIN, 0.05)
         self.q(xa - j - 0.06, xa, zk - 0.3, zk + 0.02, -WAND, 0.26, W.STEIN, 0.05)
@@ -342,7 +350,12 @@ def baue(name, breite, tiefe, geschosse, saat, stil='backstein', offen=False):
     # ================= Straßenseite =================
     na = max(2, round((B - 1.4) / 4.2))                                                         # Fensterachsen
     achsen = [-(B - 1.4) / 2 + (B - 1.4) * (i + 0.5) / na for i in range(na)]
-    xe = achsen[na // 2] if na % 2 else achsen[rnd.randrange(na)]                               # Hauptachse: Eingang, Erker, Giebel
+    ie = na // 2 if na % 2 else rnd.randrange(na)                                               # Hauptachse: Eingang, Erker, Giebel
+    if offen:                                                                                   # Bogen samt Gewänden muss zwischen die Pilaster
+        assert B >= 5.4, 'offene Variante braucht mindestens 5.4 m Breite'
+        g = B / 2 - 0.62 - BOGEN[0] / 2 - 0.38
+        achsen[ie] = max(-g, min(g, achsen[ie]))
+    xe = achsen[ie]
     V.laden(B, xe, rnd.choice(LAEDEN), offen=offen); buche('Laden')
     erker = n >= 3
     if erker:
