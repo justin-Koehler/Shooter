@@ -128,7 +128,7 @@ def baue():
     for k in range(12):
         w = 2 * PI * k / 12
         N.kasten((-0.05, -0.2, H + 0.7), (0.05, 0.0, H + 2.2), CHROM, Matrix.Translation((CX + (rt - 0.22) * math.cos(w), CY + (rt - 0.22) * math.sin(w), 0)) @ Matrix.Rotation(w - PI / 2, 4, 'Z'))
-    teile.append(glatt(rd(zylinder('t', rt + 0.45, 0.28, (CX, CY, H + 3.14), AKZ, 24), 0.06), 35))
+    teile.append(glatt(rd(zylinder('t', rt + 0.3, 0.28, (CX, CY, H + 3.14), AKZ, 24), 0.06), 35))   # keeps 0.3 m off the mast
     teile.append(glatt(rd(zylinder('t', rt - 0.4, 0.5, (CX, CY, H + 3.52), PUTZH, 24, r2=rt - 0.9), 0.05), 35))
     teile.append(rd(zylinder('t', 0.08, 2.6, (CX, CY, H + 5.0), CHROM, 8, r2=0.04), 0.01))
     teile.append(kugel('t', 0.2, (CX, CY, H + 6.35), ROT, 1))

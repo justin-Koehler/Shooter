@@ -62,7 +62,7 @@ def bogenkrone(teile, N, bx, by, z0, zs, rz):
     each with a gold band, a lit sunburst field and gold rays."""
     teile.append(quader('krone', (bx, by, zs - z0), (0, 0, (z0 + zs) / 2), BLAU))
     for (L, D, dreh) in ((bx, by, 0), (by, bx, PI / 2)):
-        o = prisma('bogen', [(-L / 2, zs)] + bogenlinie(0, zs, L / 2, rz, 16)[1:-1] + [(L / 2, zs)], -D / 2, D / 2, BLAU)
+        o = prisma('bogen', bogenlinie(0, zs, L / 2, rz, 16), -D / 2, D / 2, BLAU)
         o.rotation_euler = (0, 0, dreh); teile.append(o)
     for S, L in seiten(bx, by):
         hw = L / 2

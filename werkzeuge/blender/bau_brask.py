@@ -139,7 +139,7 @@ def baue():
         n = 6
         for i in range(n):
             x0 = -Lw / 2 + i * Lw / n
-            N.tafel(S, x0 + 0.2, x0 + Lw / n - 0.2, 1.0, zl, 0.2, LICHT if (S is not Hn and rnd.random() < 0.35) else GLAS)
+            N.q(S, x0 + 0.2, x0 + Lw / n - 0.2, 1.0, zl, -0.05, 0.2, LICHT if (S is not Hn and rnd.random() < 0.35) else GLAS)
             N.q(S, x0 - 0.12, x0 + 0.12, 0.0, ZP, -0.05, 0.4, STAHL)
         N.q(S, Lw / 2 - 0.12, Lw / 2 + 0.12, 0.0, ZP, -0.05, 0.4, STAHL)
         N.q(S, -Lw / 2, Lw / 2, zl + 0.3, zl + 0.6, -0.05, 0.4, DUNKEL)
@@ -186,6 +186,7 @@ def baue():
     teile.append(platte(PH, ZF, ZF + 1.2, DUNKEL))
     teile.append(platte(fasenplan(B - 0.6, T - 0.6, 1.45), ZF + 1.2, ZF + 2.4, LICHT))          # visor line
     teile.append(platte(PH, ZF + 2.4, ZK - 4.0, DUNKEL))
+    teile.append(platte(fasenplan(B - 0.8, T - 0.8, 1.6), ZK - 4.0, ZK - 1.0, SCHWARZ))   # core behind the stripes
     teile.append(platte(PH, ZK - 1.0, ZK, DUNKEL))
     teile.append(platte(fasenplan(B + 0.2, T + 0.2, 1.65), ZK - 0.1, ZK + 0.5, STAHL, 0.06))
     for p, q, t, nrm, l, flaeche in kanten(PH):                                # lights along the lower edge
