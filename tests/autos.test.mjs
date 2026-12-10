@@ -95,6 +95,23 @@ test('Fuhrpark: fahrende Autos geben gedrehte Kästen in Spielernähe', () => {
   assert.ok(!a.weg && V.autos.some((c) => c.weg) === V.autos.some((c) => Math.hypot(V.ort(c).x - o.x, V.ort(c).z - o.z) > 200));
 });
 
+test('Fuhrpark: beim Räumen gehen Autos außer Sicht schon ab 20 m, die vor der Kamera fahren weiter', () => {
+  const { scene, Mt } = szene();
+  const V = new Verkehr([spur], zufall(5), { dichte: 1 });
+  const F = new Fuhrpark(scene, M, Mt, [], V, zufall(6), {}, []);
+  const kam = new THREE.PerspectiveCamera(70, 16 / 9, 0.1, 1000);
+  kam.position.set(100, 2, 2); kam.lookAt(200, 1, 2); kam.updateMatrixWorld();
+  V.raeumen = true;
+  F.schritt(kam, null, 1 / 60);
+  let hinten = 0, vorn = 0;
+  for (const c of V.autos) {
+    const o = V.ort(c), dx = o.x - 100, d = Math.hypot(dx, o.z - 2);
+    if (d > 21 && dx < 0.2 * d) { hinten++; assert.ok(c.weg, `hinten bei x ${o.x.toFixed(0)}: weg`); }
+    if (d < 19 || dx > 0.4 * d) { vorn++; assert.ok(!c.weg, `vorn bei x ${o.x.toFixed(0)}: bleibt`); }
+  }
+  assert.ok(hinten > 0 && vorn > 0, `${hinten} hinten, ${vorn} vorn`);
+});
+
 test('autoKasten: dreh = −ry (Modell-Front +x)', () => {
   const t = { L: 4, B: 2, H: 1.5 }, b = autoKasten(0, 0, t, Math.PI / 2);   // ry = 90°: Front zeigt nach −z
   assert.ok(Math.abs(b.c) < 1e-9 && Math.abs(b.s + 1) < 1e-9);

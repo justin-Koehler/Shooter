@@ -7,6 +7,8 @@ import { planeAutos, ueberlappt, PARK, SPUR } from '../quelle/autoplan.js';
 import { LICHTHAFEN, imPolygon, abstandZuLinie } from '../quelle/lichthafen.js';
 import { Verkehr, ampelPhase, laengen, projiziere, TYPEN } from '../quelle/verkehr.js';
 import { zufall } from '../quelle/zufall.js';
+import { MISSIONEN } from '../quelle/kampagne_daten.js';
+import { kampagneNachLichthafen } from '../quelle/lichtkampagne.js';
 
 const G = baueGraubox(), leben = planeStrassenleben(G);
 const A = planeAutos(G, leben.dinge);
@@ -83,6 +85,20 @@ test('Spuren: wo zwei Straßen sich kreuzen, haben ihre Haltelinien verschiedene
     }
   }
   assert.ok(geprueft > 40, `${geprueft} Kreuzungen geprüft`);
+});
+
+test('Kampagne: kein Start, Ziel, Fundstück oder Kampfplatz liegt in einem parkenden Auto', () => {
+  const orte = [];
+  for (const m of kampagneNachLichthafen(structuredClone(MISSIONEN), G.punkte)) {
+    if (!m.innen && m.start) orte.push(m.start);
+    for (const s of m.schritte) orte.push(...(s.ort ? [s.ort] : []), ...(s.orte || []));
+  }
+  const flach = orte.filter((o) => Array.isArray(o) && o.length === 2);
+  assert.ok(flach.length > 150, `${flach.length} Orte`);
+  for (const [x, z] of flach) for (const r of R) {
+    const rx = x - r.cx, rz = z - r.cz;
+    assert.ok(Math.abs(rx * r.c + rz * r.s) > r.hw + 0.5 || Math.abs(-rx * r.s + rz * r.c) > r.hd + 0.5, `${x}, ${z} im Auto`);
+  }
 });
 
 test('Verkehr in Lighthaven: zwei Minuten ohne Überlappung, alle Orte endlich; Räumen leert die Straßen', () => {
