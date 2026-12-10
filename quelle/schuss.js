@@ -130,7 +130,7 @@ export class Schuss {
     let blaster;
     if (modell && modell.blaster) {
       blaster = alsObjekt(modell.blaster, mat);
-      for (const n of ['hand_r', 'hand_l']) if (modell[n]) { const h = alsObjekt(modell[n], mat); h.userData.hand = true; blaster.add(h); }
+      for (const n of ['hand_r']) /* no left arm in view (user: it always looked odd) */ if (modell[n]) { const h = alsObjekt(modell[n], mat); h.userData.hand = true; blaster.add(h); }
     } else blaster = ersatzBlaster(M);
     blaster.traverse((o) => { o.castShadow = false; o.frustumCulled = false; });
     blaster.rotation.y = Math.PI / 2;    // Modell: Lauf nach +x; Kamera blickt nach −z

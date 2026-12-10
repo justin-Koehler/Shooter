@@ -8,9 +8,9 @@
 //   laternen   { ort:[x,z], r, n }           paper lanterns of the Festival of Lights on the ground, still glowing
 //   figur      { ort:[x,z,y], blick }        a bystander (bus driver, inspector) – at most six at a time
 // Mission 1 "Tin on the Plaza" (night of the invasion):
-//   invasion   { riese:[x,z], von:[x,z], halt:[x,z], n }   a giant robot far out at sea, n transport drones with robots coming in
+//   invasion   { riese:[x,z], von:[x,z], halt:[x,z], n, begleit }   a giant robot far out at sea, n Skyhooks with robots and 'begleit' escort drones coming in
 //   sirene     { an }                         air-raid sirens over the city
-//   flak       { orte:[[x,z,y],…], treffer }  the city fires from the quay; 'treffer' drones go down in flames
+//   flak       { orte:[[x,z,y],…], treffer, drohnen }  the city fires from the quay; 'treffer' Skyhooks and 'drohnen' escorts go down in flames
 //   strom      {}                             the power fails (the time of day goes to 'dunkel' in the same step)
 //   zumPlatz   { ort:[x,z] }                  the drones fly on and circle over the plaza
 //   abzug      {}                             the drones turn back to the sea
@@ -20,6 +20,7 @@
 //   leuteWeg   { i }                          led away for good: gone
 //   polizei    { ziel:[x,z], von:[[x,z],…] }  police officers come running (two from each point), take cover and fire at the robots
 import * as THREE from 'three';
+import { Flotte } from './flotte.js';
 
 const ORANGE = 0xff6a1a;
 let _zeichen = null;
@@ -91,14 +92,6 @@ function rieseNetz() {
   g.userData = { kern, lichter: [l1, l2], la, ra };
   return g;
 }
-// a robot hanging under a transport drone
-function frachtNetz() {
-  const g = new THREE.Group();
-  const m = new THREE.MeshStandardMaterial({ color: 0x3a3e46, roughness: 0.6, metalness: 0.5 });
-  const k = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.2, 0.9), m); k.position.y = -2.6; g.add(k);
-  const a = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.25, 0.1), new THREE.MeshBasicMaterial({ color: ORANGE, toneMapped: false })); a.position.set(0, -1.9, -0.47); g.add(a);
-  return g;
-}
 // a police officer on foot: dark blue uniform, cap, yellow vest, a pistol; blue light blinking on the shoulder
 function polizistNetz() {
   const g = new THREE.Group();
@@ -152,7 +145,6 @@ const SPUR_STOFF = new THREE.MeshBasicMaterial({ color: 0xffc060, toneMapped: fa
 const KNALL = new THREE.SphereGeometry(1, 10, 8);
 const KNALL_STOFF = () => new THREE.MeshBasicMaterial({ color: 0xffb050, fog: false, toneMapped: false, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false });
 // the invasion drones' position lights: no fog, so the swarm shows as red points far out over the water
-const FERN_LICHT = new THREE.MeshBasicMaterial({ color: 0xff2a14, fog: false, toneMapped: false });
 const SPUR_BLAU = new THREE.MeshBasicMaterial({ color: 0xa0c8ff, toneMapped: false, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
 const _a = new THREE.Vector3(), _b = new THREE.Vector3();
 
@@ -218,6 +210,7 @@ export class Ereignisse {
     this.netze.length = 0; this.kaesten.length = 0; this.laufend.length = 0; this.figuren.length = 0;
     for (const d of this.drohnen) if (d.netz) this.w.scene.remove(d.netz.o);
     this.drohnen.length = 0; this.spuren.length = 0; this.knalle.length = 0; this.leute.length = 0; if (this.kastenListe) this.kastenListe.clear(); this.riese = null; this.tech = null;
+    if (this.flotte) this.flotte.zeichne([]);
     if (this.w.klang) { if (this.w.klang.sirene) this.w.klang.sirene(false); if (this.w.klang.polizei) this.w.klang.polizei(false); }
   }
 
@@ -317,19 +310,20 @@ export class Ereignisse {
         r.rotation.y = Math.atan2(-e.riese[0], -e.riese[1]) + Math.PI;   // faces the city
         r.userData.ziel = e.riese[1] - 160;
       }
-      const n = e.n || 14, [vx, vz] = e.von, [hx, hz] = e.halt;
-      for (let i = 0; i < n && W.drohne; i++) {
-        const netz = W.drohne(); netz.o.add(frachtNetz()); if (netz.kegel) netz.kegel.visible = false;
-        for (const q of netz.lichter) q.material = FERN_LICHT;
-        const a = i * 2.399, r = 18 + 70 * Math.sqrt(i / n);
-        const p = { x: vx + Math.cos(a) * r * 1.6, y: 70 + (i % 5) * 9, z: vz + Math.sin(a) * r };
+      // the fleet is drawn instanced (flotte.js): a ship here is only an invisible Object3D that moves
+      const n = e.n || 14, b = e.begleit || 0, [vx, vz] = e.von, [hx, hz] = e.halt, weit = Math.sqrt(Math.max(1, (n + b) / 16));
+      if (W.scene && !this.flotte) this.flotte = new Flotte(W.scene);
+      for (let i = 0; i < n + b && this.flotte; i++) {
+        const netz = { o: new THREE.Object3D(), lichter: [] }, art = i < n ? 'skyhook' : 'drohne';
+        const a = i * 2.399, r = (18 + 70 * Math.sqrt(i / (n + b))) * weit;
+        const p = { x: vx + Math.cos(a) * r * 1.6, y: (art === 'drohne' ? 62 : 70) + (i % 5) * 9, z: vz + Math.sin(a) * r };
         netz.o.position.set(p.x, p.y, p.z);
-        this.drohnen.push({ netz, zustand: 'anflug', ziel: { x: hx + Math.cos(a) * r, y: p.y - 10, z: hz + Math.sin(a) * r * 0.6 }, v: { x: 0, y: 0, z: 0 }, tempo: (e.tempo || 14) + (i % 3) * 2, a, r, nr: i });
+        this.drohnen.push({ art, netz, zustand: 'anflug', ziel: { x: hx + Math.cos(a) * r, y: p.y - 10, z: hz + Math.sin(a) * r * 0.6 }, v: { x: 0, y: 0, z: 0 }, tempo: (e.tempo || 14) + (i % 3) * 2, a, r, nr: i });
       }
     } else if (e.was === 'sirene') {
       if (W.klang && W.klang.sirene) W.klang.sirene(e.an !== false);
     } else if (e.was === 'flak') {
-      this.laufend.push({ art: 'flak', orte: e.orte, t: 0, takt: 0, treffer: e.treffer || 2, getroffen: 0, erst: e.erst, abstand: e.abstand, knalle: e.knalle || 0 });
+      this.laufend.push({ art: 'flak', orte: e.orte, t: 0, takt: 0, treffer: e.treffer || 2, getroffen: 0, drohnen: e.drohnen || 0, dGetroffen: 0, erst: e.erst, abstand: e.abstand, knalle: e.knalle || 0 });
     } else if (e.was === 'strom') {
       if (W.klang) { if (W.klang.sirene) W.klang.sirene(false); if (W.klang.strom) W.klang.strom(); }
       if (W.musik) W.musik.abbruch();   // bible: the city's song breaks off in its pause – the high note never comes
@@ -493,12 +487,15 @@ export class Ereignisse {
         if (l.takt <= 0 && ziele.length) {
           l.takt = 0.12;
           const [x, z, y] = l.orte[Math.floor(Math.random() * l.orte.length)], d = ziele[Math.floor(Math.random() * ziele.length)];
-          const p = d.netz.o.position, ab = l.getroffen < l.treffer && l.t > (l.erst || 3) + l.getroffen * (l.abstand || 3.5);
+          // Skyhooks fall on a fixed beat (the radio counts them); escort drones are easier and go down in between
+          const p = d.netz.o.position, klein = d.art === 'drohne', ab = klein
+            ? l.dGetroffen < l.drohnen && l.t > (l.erst || 3) + 1.5 + l.dGetroffen * 2.5
+            : l.getroffen < l.treffer && l.t > (l.erst || 3) + l.getroffen * (l.abstand || 3.5);
           _a.set(x, y || 2, z); _b.set(p.x + (ab ? 0 : (Math.random() - 0.5) * 30), p.y + (ab ? 0 : (Math.random() - 0.3) * 20), p.z + (ab ? 0 : (Math.random() - 0.5) * 30));
           this._spur(_a, _b, SPUR_STOFF, 320, !ab && Math.random() < (l.knalle || 0));
           if (W.schuss && Math.random() < 0.3) W.schuss.funkenWurf(_a, { x: 0, y: 1, z: 0 }, 4, [1.0, 0.8, 0.4], 6);
           if (W.klang && W.klang.flak && Math.random() < 0.35 && W.spieler) W.klang.flak(Math.hypot(x - W.spieler.k.x, z - W.spieler.k.z));
-          if (ab) { l.getroffen++; this._drohneWeg(d); }
+          if (ab) { if (klein) l.dGetroffen++; else l.getroffen++; this._drohneWeg(d); }
         }
       } else if (l.art === 'polizei') {
         const o = l.o, dx = l.halt.x - o.position.x, dz = l.halt.z - o.position.z, d = Math.hypot(dx, dz), u = o.userData;
@@ -573,10 +570,7 @@ export class Ereignisse {
       if (l > 0.01) { d.v.x = dx / l * d.tempo; d.v.z = dz / l * d.tempo; p.x += dx / l * v; p.y += dy / l * v; p.z += dz / l * v; }
       // nose into the flight direction, a slight bank
       if (Math.hypot(dx, dz) > 1) { const g = Math.atan2(dx, dz); o.rotation.set(0, g + Math.PI, 0); o.rotateX(0.12); }
-      // engines and lights of the real landing ships are animated in Landungsbild; here a light blink is enough
-      // far away the lights grow so the swarm stays readable as points; close up they are normal size
-      const an = Math.sin(t * 6 + d.nr) > 0.4, gr = W.spieler ? Math.min(7, Math.max(1, Math.hypot(p.x - W.spieler.k.x, p.z - W.spieler.k.z) / 140)) : 1;
-      for (const q of d.netz.lichter) { q.visible = an; q.scale.setScalar(gr); }
     }
+    if (this.flotte) this.flotte.zeichne(this.drohnen, t, W.spieler && W.spieler.k);
   }
 }

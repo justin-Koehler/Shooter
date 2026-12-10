@@ -59,12 +59,12 @@ export const MISSIONEN = [
     id: 'blech', kapitel: 1, titel: 'Tin on the Plaza', lichthafen: true, start: [-3, 195], blick: [-3, 400], zeit: 'nacht', licht: 'fest', wetter: 'trocken',   // licht fest: the Lights Festival, the whole city lit
     schritte: [
       { typ: 'funk', wer: 'mara', text: 'Jonas. I know you quit. Look at the water.',
-        ereignis: [{ was: 'invasion', riese: [-140, 1750], von: [30, 1250], halt: [0, 300], n: 16, tempo: 22 }] },
+        ereignis: [{ was: 'invasion', riese: [-140, 1750], von: [30, 1250], halt: [0, 300], n: 36, begleit: 18, tempo: 22 }] },
       { typ: 'funk', wer: 'benno', text: 'Wave 44. Folks, something is coming toward the harbour. Something very big.' },
       { typ: 'funk', wer: 'funke', text: "That's not a ship, Mara. That thing is walking. And the lights in front of it – drones, carrying something.",
         ereignis: [{ was: 'sirene', an: true }] },
       { typ: 'funk', wer: 'benno', text: 'The harbour guns are firing! Lighthaven is shooting back!',
-        ereignis: [{ was: 'flak', orte: [[-150, 196, 14], [-60, 200, 3], [45, 212, 3], [140, 246, 18], [240, 290, 3]], treffer: 2, erst: 6, abstand: 8, knalle: 0.5 }] },
+        ereignis: [{ was: 'flak', orte: [[-150, 196, 14], [-60, 200, 3], [45, 212, 3], [140, 246, 18], [240, 290, 3]], treffer: 2, drohnen: 6, erst: 6, abstand: 8, knalle: 0.5 }] },
       { typ: 'warte', sekunden: 60, bis: 'nah', aufPause: true, dabei: [
         { wer: 'mara', text: "Sirens. All of them at once. I haven't heard that since the fire." },
         { wer: 'funke', text: 'Two down. Two. Out of all of those.' }] },

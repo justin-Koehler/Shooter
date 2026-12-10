@@ -222,6 +222,7 @@ async function start() {
     if (!GB) for (const d of strassendinge(freiIm(raum, GRENZE), zufall(4711))) P.ding(d.art, d.x, d.y, d.z, d.gier);
     gefecht.pbild.dinge(P.dinge);
   };
+  spiel.ereignisse = ereignisse;   // for tests (tests/rauch.mjs TUN)
   spiel.physik = null;
   if (url.get('physik') !== '0') {
     ladeJolt(() => import(new URL('./heldenphysik.js', import.meta.url).href)).then((J) => {
