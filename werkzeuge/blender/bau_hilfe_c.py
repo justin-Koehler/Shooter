@@ -124,7 +124,7 @@ def pfosten(N, plan, abstand, z0, z1, m, tief=0.2, breit=0.1, innen=0.0):
         N.kasten((-breit / 2, -tief - innen, z0), (breit / 2, -innen, z1), m, M)
 
 
-def schrift(S, body, xc, z, a, groesse, m, dicke=0.06, breite=None, font=FONT):
+def schrift(S, body, xc, z, a, groesse, m, dicke=0.06, breite=None, font=FONT, hoehe=None):
     """Text on the wall of S (bold TTF if present). breite: scale so the text is exactly that wide."""
     bpy.ops.object.text_add(location=(0, 0, 0), rotation=(PI / 2, 0, 0))
     o = bpy.context.active_object; t = o.data
@@ -134,6 +134,9 @@ def schrift(S, body, xc, z, a, groesse, m, dicke=0.06, breite=None, font=FONT):
     bpy.ops.object.convert(target='MESH')
     if breite:
         k = breite / max(o.dimensions.x, 1e-3); o.scale = (k, k, 1)
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    if hoehe:                                                    # tall condensed letters: stretch the height only
+        o.scale = (1, hoehe / max(o.dimensions.y, 1e-3), 1)
         bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     o.location = (xc, -a, z)
     o.data.materials.append(m); S.teile.append(o)
