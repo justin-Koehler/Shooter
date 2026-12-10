@@ -68,15 +68,15 @@ def rolle(r, lang, ort, m, achse='z', r2=None, ecken=24, fase=0.006, dreh=None):
 
 
 def ball(r, ort, m, massstab=(1, 1, 1)):
-    klein = GROB and r < 0.03                                         # Nieten und Lichtpunkte: im Spiel grob
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=6 if klein else (32, min(28, max(12, int(r * 40))), 7, 5)[GROB], ring_count=4 if klein else (16, min(14, max(7, int(r * 20))), 4, 3)[GROB], radius=r, location=ort)
+    klein = GROB and (r < 0.03 or (r > 0.3 and m.name.startswith('glut')))  # Nieten, Lichtpunkte, große Warnlichter (unbeleuchtet): grob
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=6 if klein else (32, min(24, max(12, int(r * 40))), 7, 5)[GROB], ring_count=4 if klein else (16, min(12, max(7, int(r * 20))), 4, 3)[GROB], radius=r, location=ort)
     o = bpy.context.active_object; o.scale = massstab
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     return _fertig(o, m, 0, glatt=True)
 
 
 def ring(R, r, ort, m, dreh=(0, 0, 0)):
-    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, major_segments=(40, min(40, max(12, int(R * 32))), 10, 8)[GROB], minor_segments=(12, (4 if r < 0.03 else 6) if r < 0.1 else 8, 4, 3)[GROB], location=ort, rotation=dreh)
+    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, major_segments=(40, min(40, max(12, int(R * 32))), 10, 8)[GROB], minor_segments=(12, 4 if r < 0.03 else 6, 4, 3)[GROB], location=ort, rotation=dreh)
     return _fertig(bpy.context.active_object, m, 0, glatt=True)
 
 
@@ -1061,28 +1061,34 @@ def polier(kulisse=True, G=None):
     """Brask-Bauarbeiter in Kran-Größe: alles an ihm ist eine Maschine, die es so groß wirklich gibt."""
     S = stoffe(); gelb, gelbd, dunkel, stahl, rot, hell = S['gelb'], S['gelbd'], S['dunkel'], S['stahl'], S['rot'], S['hell']
     gelb, gelbd, creme = stoff('lack', 'e8641b', 0.45), stoff('lack', 'b9480f', 0.5), stoff('lack', 'e9e4d6', 0.5)   # Koloss ist orange-weiß, nicht Brask-gelb wie die Kleinen
-    beton = stoff('lack', '8b9097', 0.85)
+    X, Z = Vector((1, 0, 0)), Vector((0, 0, 1))
+    beton, dunkel, schwarz = stoff('lack', '8b9097', 0.85), S['guss'], S['schwarz']        # Gussgrau statt Schwarz: Formen bleiben auf Distanz lesbar
     # Füße: Raupenfahrwerke wie beim Raupenkran, jedes so groß wie ein Haus
     for s in (1, -1):
         y = 8 * s
-        kasten((15, 6, 4.2), (1, y, 2.1), dunkel, 1.6)
+        rk = kasten((15, 6, 4.2), (1, y, 2.1), dunkel, 1.6)
+        aufkleber(rk, (-2.0, 20 * s, 2.6), (0, -s, 0), Z, nummer('01', 2.2, creme, 0.12))
         for x in (-4.5, -1.7, 1.1, 3.9, 6.7):
             rolle(1.5, 6.5, (x, y, 2.1), stahl, 'y', fase=0)
-        kasten((11, 6.8, 0.8), (0.5, y, 4.7), gelb, 0.3)
+        fe = kasten((11, 6.8, 0.8), (0.5, y, 4.7), gelb, 0.3)
+        warnstreifen(fe, (0.71, 0.71, 0), 1.0, schwarz, wo=lambda c: c.x > 3.4)                      # Warnstreifen vorn auf der Schürze
         # Beine: Hydraulikstempel (blanke Kolbenstange im gelben Zylinder), Knie-Schild
         hu, kn, fu = Vector((0, 6.5 * s, 25)), Vector((2.2, 7.5 * s, 15.5)), Vector((0.5, y, 5))
         stange(fu, kn, 1.3, hell, ecken=24)
         stange(fu, fu.lerp(kn, 0.62), 2.3, gelbd, ecken=24)
+        glied_schale(fu, kn, [(0.5, 2.45, 2.45), (0.6, 2.45, 2.45)], gelb, ecken=24, n=2, drall=1.0, streifen=(schwarz, 2), fase=0.15)   # Warnmanschette
         ball(3.1, kn, creme)
         stange(kn, hu, 2.5, dunkel, ecken=24)
-        kasten((1.4, 5.2, 5.5), (5.0, 7.5 * s, 15.3), gelb, 0.5, (0, RAD(-8), 0))
+        ks = schale([(0, 2.45, 2.7), (0.8, 2.35, 2.6), (1.4, 1.6, 1.9)], gelb, ecken=20, n=3.2, ort=(4.2, 7.5 * s, 15.3), achse=(1, 0, 0.15), quer=Z, fase=0.4)
+        schneide(ks, (0, 0, 15.1), Z, 0.4)                                                              # Knieschild mit Fuge
     # Leiter am rechten Bein: zeigt die Größe
     for k in range(14):
         kasten((0.12, 1.0, 0.12), (2.9, -9.2, 5.6 + k * 0.7), hell, 0.02)
     for dy in (-0.5, 0.5):
         kasten((0.14, 0.14, 9.8), (2.9, -9.2 + dy, 10.2), hell, 0.03)
     # Becken mit Drehkranz: der Oberkörper dreht sich wie ein Kran-Oberwagen
-    kasten((10, 19, 4.5), (0, 0, 25.5), dunkel, 1.4)
+    bk = schale([(23.3, 4.6, 9.2), (25.5, 5.1, 9.6), (27.7, 4.7, 9.3)], dunkel, ecken=24, n=4, fase=0.8)
+    aufkleber(bk, (20, 0, 25.6), -X, Z, logo(2.6, creme, gelb, 0.25))                                    # Brask-Plakette vorn am Becken
     rolle(7.0, 1.6, (0, 0, 28.5), stahl, 'z', ecken=40, fase=0)
     # Rumpf: Maschinendeck, darauf quer eine Mischtrommel als Brust (weiß mit orangen Wendeln), Glutkern vorn, Betongewichte hinten
     kasten((10, 15, 5), (0.5, 0, 31.6), dunkel, 1.2)
@@ -1100,12 +1106,16 @@ def polier(kulisse=True, G=None):
         rolle(0.75, 7, (-4.2, 4.5 * s, 46), stahl, 'z', fase=0)
         rolle(0.9, 0.5, (-4.2, 4.5 * s, 49.6), dunkel, 'z', fase=0)
         kasten((7, 5.2, 6.5), (0.5, 11.6 * s, 39.8), dunkel, 1.0)                       # kantige Schultern
-        kasten((7.6, 5.8, 1.0), (0.5, 11.6 * s, 43.2), gelb, 0.3)
+        A, o = (0, 0.3 * s, 0.95), (0.5, 12.0 * s, 42.0)                                              # Schulterpanzer, Warnrand, Nummer
+        pa = schale([(0, 4.3, 3.4), (1.0, 4.4, 3.5), (2.2, 3.9, 3.1), (3.0, 2.7, 2.2), (3.4, 1.2, 1.0)], gelb, ecken=28, n=2.8, ort=o, achse=A, fase=0.4)
+        schale([(-0.7, 4.44, 3.54), (0.3, 4.48, 3.58)], gelb, ecken=28, n=2.8, ort=o, achse=A, drall=1.0, streifen=(schwarz, 2), fase=0.15)
+        aufkleber(pa, (1.0, 30 * s, 43.4), (0, -s, 0), Z, nummer('01', 2.4, schwarz, 0.15))
         for k in range(4):
             kasten((0.3, 0.9, 5.6), (4.05, 11.6 * s - 1.8 + k * 1.2, 39.8), gelb, 0.05, (RAD(28), 0, 0))
     # Kopf: Kranführer-Kabine, seitlich versetzt, großes Glas mit Glutband, flaches Dach mit Scheinwerferleiste, Antennenmast
     rolle(2.2, 2.4, (1.0, 1.5, 45.0), stahl, 'z', fase=0)
     kasten((6.4, 6.0, 4.8), (2.4, 1.5, 48.2), dunkel, 0.7)
+    kasten((0.3, 5.6, 3.6), (5.36, 1.5, 48.4), creme, 0.3, (0, RAD(-10), 0))                          # altweißer Rahmen ums Glas
     kasten((0.4, 5.0, 3.0), (5.5, 1.5, 48.4), S['glas'], 0.2, (0, RAD(-10), 0))
     kasten((0.3, 4.6, 0.7), (5.72, 1.5, 48.3), S['glut'], 0.1, (0, RAD(-10), 0))
     kasten((8.4, 7.0, 0.7), (2.9, 1.5, 50.9), gelb, 0.25)
@@ -1166,7 +1176,7 @@ def polier(kulisse=True, G=None):
         zeilen=['A site machine on two legs, as tall as a tower crane. Orange and white, not Brask yellow',
                 'Mixer drum for a chest, crane cab for a head, crane jib and digger arm, crawler feet',
                 'Wrecking ball right, digger bucket left. The ember core in the chest is the weak spot'],
-        farben=[('e8641b', 'site orange'), ('e9e4d6', 'drum white'), (DUNKEL, 'anthracite'), ('ff5a1f', 'ember')]))
+        farben=[('e8641b', 'site orange'), ('e9e4d6', 'drum white'), (GUSS, 'gunmetal'), ('ff5a1f', 'ember')]))
 
 
 # ------------------------------------------------------------------------------------------------ Bild
