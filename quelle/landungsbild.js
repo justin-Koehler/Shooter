@@ -38,16 +38,20 @@ function triebwerk() {
 }
 
 export class Landungsbild {
-  // modell: the Skyhook from legion.glb (flying crane, four ducted rotors baked in); without it the old wedge ship
-  constructor(scene, rauch, schuss, modell = null) {
+  // modelle: legion.glb – skyhook (flying crane, ducts, riveter pods and docked drones baked in) and skyhook_last
+  // (a Walker hanging by its lifting eye); without them the old wedge ship
+  constructor(scene, rauch, schuss, modelle = null) {
+    const modell = modelle && modelle.skyhook;
     this.scene = scene; this.rauch = rauch; this.schuss = schuss;
     this.stoff = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: modell ? 0.3 : 0.65 });
     this.sky = !!modell;
+    if (modell && modelle.skyhook_last) this.last = ausModell(modelle.skyhook_last);
     if (modell) { [this.rumpfGeo, this.glutGeo] = ausModell(modell); this.glutStoff = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }); } else this.rumpfGeo = rumpf();
     this.twGeo = triebwerk();
     this.glut = new THREE.MeshBasicMaterial({ color: 0xff8a3a });
     this.schub = new THREE.MeshBasicMaterial({ color: 0xff7a2a, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
     this.rotLicht = new THREE.MeshBasicMaterial({ color: 0xff2010 });
+    this.schubLeicht = new THREE.MeshBasicMaterial({ color: 0xff8a3a, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
     this.cockpit = new THREE.MeshBasicMaterial({ color: 0xffb040 });
     this.kegelStoff = new THREE.MeshBasicMaterial({ color: 0xffa050, transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
     this.bilder = new Map();
@@ -64,8 +68,8 @@ export class Landungsbild {
     for (const [x, z] of S ? [[-2.78, -2.4], [2.78, -2.4], [-2.78, 2.6], [2.78, 2.6]] : [[-3.2, -0.6], [3.2, -0.6], [-2.6, 3.4], [2.6, 3.4]]) {
       const g = new THREE.Group(); g.position.set(x, S ? 0.38 : 0.1, z); o.add(g);
       if (!S) { const m = new THREE.Mesh(this.twGeo, this.stoff); m.castShadow = true; g.add(m); }
-      const gl = new THREE.Mesh(new THREE.CircleGeometry(S ? 0.9 : 0.6, 12), this.glut); gl.rotation.x = Math.PI / 2; gl.position.y = S ? -0.22 : -0.82; g.add(gl);
-      const s = new THREE.Mesh(new THREE.ConeGeometry(S ? 0.95 : 0.62, 3.2, 10, 1, true), this.schub); s.rotation.x = Math.PI; s.position.y = S ? -1.8 : -2.4; g.add(s);
+      if (!S) { const gl = new THREE.Mesh(new THREE.CircleGeometry(0.6, 12), this.glut); gl.rotation.x = Math.PI / 2; gl.position.y = -0.82; g.add(gl); }   // Skyhook: the ember ring is in the model
+      const s = new THREE.Mesh(new THREE.ConeGeometry(S ? 0.85 : 0.62, S ? 2.4 : 3.2, 12, 1, true), S ? this.schubLeicht : this.schub); s.rotation.x = Math.PI; s.position.y = S ? -1.4 : -2.4; g.add(s);
       tw.push({ g, s });
     }
     const lichter = [];
@@ -76,8 +80,14 @@ export class Landungsbild {
     bucht.rotation.x = Math.PI / 2; if (S) bucht.position.set(0, -0.64, 0.1); else bucht.position.set(0, -0.96, 1.4); o.add(bucht);
     const kegel = new THREE.Mesh(new THREE.ConeGeometry(4, 12, 16, 1, true), this.kegelStoff);
     kegel.position.y = -7; o.add(kegel);
+    // Walkers on the five hooks (front first); one drops off per robot unloaded
+    const haken = [];
+    if (S && this.last) for (const x of [2.3, 1.1, -0.1, -1.3, -2.5]) {
+      const h = new THREE.Group(); h.position.set(0, -0.96, -x); o.add(h); haken.push(h);
+      const k = new THREE.Mesh(this.last[0], this.stoff); k.castShadow = true; h.add(k); h.add(new THREE.Mesh(this.last[1], this.glutStoff));
+    }
     this.scene.add(o);
-    return { o, tw, lichter, bucht, kegel, staub: 0 };
+    return { o, tw, lichter, bucht, kegel, haken, staub: 0 };
   }
 
   dazu(s) { this.bilder.set(s.nr, { ...this._baue(), s }); }
@@ -111,6 +121,7 @@ export class Landungsbild {
       for (const l of b.lichter) l.visible = an;
       b.bucht.material.color.setHex(schwebt ? 0xff7a2a : 0x000000);
       b.kegel.visible = schwebt;
+      if (b.haken.length) { const n = Math.min(5, s.fracht.filter((a) => a !== 'krabbler').length); b.haken.forEach((h, i) => { h.visible = i < n; }); }
       if (s.getroffen > 0) b.o.children[0].material = this.cockpit; else b.o.children[0].material = this.stoff;
       // Staub auf der Straße, solange es tief schwebt
       if (schwebt && this.rauch) { b.staub -= dt; if (b.staub <= 0) { b.staub = 0.35; this.rauch.staub(s.x, s.z, 4); } }

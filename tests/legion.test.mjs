@@ -14,13 +14,13 @@ const dreiecke = (m) => m.teile.reduce((n, t) => n + (t.geo.index ? t.geo.index.
 const namen = (m, out = []) => { for (const n in m.kinder) { out.push(n); namen(m.kinder[n], out); } return out; };
 
 test('legion.glb: alle Modelle, Dreiecke im Rahmen, Datei klein', () => {
-  const MAX = { laeufer: 4000, brecher: 5500, spaeher: 2000, krabbler: 900, skyhook: 8000, skyhook_fern: 7000, riese: 12000 };
+  const MAX = { laeufer: 4000, brecher: 5500, spaeher: 2000, krabbler: 900, skyhook: 24000, skyhook_fern: 9000, riese: 16000 };
   for (const [n, max] of Object.entries(MAX)) {
     assert.ok(M[n], n);
     const d = dreiecke(M[n]);
     assert.ok(d > 100 && d < max, `${n}: ${d} Dreiecke`);
   }
-  assert.ok(BYTES.length < 1.4e6, `${(BYTES.length / 1e6).toFixed(2)} MB`);
+  assert.ok(BYTES.length < 1.8e6, `${(BYTES.length / 1e6).toFixed(2)} MB`);
 });
 
 test('legion.glb: Gelenke wie die alten Roboter (kampfbild.js bewegt sie)', () => {
@@ -47,7 +47,7 @@ test('Flotte und Schwarm bauen aus den Modellen', () => {
   const scene = new THREE.Scene();
   const f = new Flotte(scene, M);
   const k = f.arten.skyhook[0].geometry;
-  assert.ok(k.attributes.position.count / 3 < 7000 && k.attributes.color, 'Flotten-Skyhook schlank und farbig');
+  assert.ok(k.attributes.position.count / 3 < 9000 && k.attributes.color, 'Flotten-Skyhook schlank und farbig');
   const s = new Schwarmbild(scene, 10, false, M.krabbler);
   assert.ok(s.koerper.geometry.attributes.color && s.a.geometry.attributes.position.count > 30 && s.auge.geometry.attributes.position.count > 3);
 });

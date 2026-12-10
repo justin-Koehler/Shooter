@@ -84,14 +84,14 @@ test('Pressure tank (E): thrown far, every 8 s', () => {
   b.schritt(0.2); assert.ok(b.flasche());
 });
 
-test('Pressure tank blast grows with the heat of the rifle: 3.5 m / 110 cold, 11 m / 450 white-hot; a Breaker gets the full blast', () => {
+test('Pressure tank blast grows with the heat of the rifle: 4.5 m / 240 cold, 12 m / 850 white-hot (user 10 Dec: more damage); a Breaker gets the full blast', () => {
   const kalt = flaschenKnall(0), halb = flaschenKnall(5), weiss = flaschenKnall(10);
-  assert.deepEqual([kalt.radius, kalt.schaden], [3.5, 110]);
-  assert.deepEqual([weiss.radius, weiss.schaden], [11, 450]);
+  assert.deepEqual([kalt.radius, kalt.schaden], [4.5, 240]);
+  assert.deepEqual([weiss.radius, weiss.schaden], [12, 850]);
   assert.ok(halb.radius > kalt.radius && halb.radius < weiss.radius && halb.schaden > kalt.schaden);
-  assert.deepEqual(flaschenKnall(0, true).radius, 11);
+  assert.deepEqual(flaschenKnall(0, true).radius, 12);
   const b = new Brenner(); for (let i = 0; i < 50; i++) b.treffer();
-  assert.equal(b.knall().schaden, 450);
+  assert.equal(b.knall().schaden, 850);
 });
 
 test('Halligan (V): 40 damage', () => {

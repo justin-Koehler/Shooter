@@ -45,7 +45,7 @@ def stoff(name, hexf, rau=0.5, metall=0.0, leucht=0.0):
 def _fertig(o, m, fase=0.0, glatt=False):
     o.data.materials.append(m)
     if fase > 0 and GROB < 2 and (GROB == 0 or fase >= 0.02):
-        md = o.modifiers.new('fase', 'BEVEL'); md.width = fase; md.segments = 1 if GROB else 3; md.limit_method = 'ANGLE'; md.angle_limit = RAD(30)
+        md = o.modifiers.new('fase', 'BEVEL'); md.width = fase; md.segments = (2 if fase >= 0.1 else 1) if GROB else 3; md.limit_method = 'ANGLE'; md.angle_limit = RAD(30)
     if glatt:
         for p in o.data.polygons:
             p.use_smooth = True
@@ -67,14 +67,14 @@ def rolle(r, lang, ort, m, achse='z', r2=None, ecken=24, fase=0.006, dreh=None):
 
 
 def ball(r, ort, m, massstab=(1, 1, 1)):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=(32, 12, 7, 5)[GROB], ring_count=(16, 7, 4, 3)[GROB], radius=r, location=ort)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=(32, min(28, max(12, int(r * 40))), 7, 5)[GROB], ring_count=(16, min(14, max(7, int(r * 20))), 4, 3)[GROB], radius=r, location=ort)
     o = bpy.context.active_object; o.scale = massstab
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     return _fertig(o, m, 0, glatt=True)
 
 
 def ring(R, r, ort, m, dreh=(0, 0, 0)):
-    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, major_segments=(40, 16, 10, 8)[GROB], minor_segments=(12, 6, 4, 3)[GROB], location=ort, rotation=dreh)
+    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, major_segments=(40, min(40, max(16, int(R * 32))), 10, 8)[GROB], minor_segments=(12, 6 if r < 0.1 else 8, 4, 3)[GROB], location=ort, rotation=dreh)
     return _fertig(bpy.context.active_object, m, 0, glatt=True)
 
 
@@ -151,6 +151,29 @@ def nieter(M=None):
     if M is not None:
         bewege(alle, M)
     return dict(name='nieter', mitte=(0.02, 0, 0.23), weite=0.8, hoehe=0.5)
+
+
+def kapsel(M=None):
+    """Nieter im Ruhezustand: Beine eingeklappt, nur der Helm als glatte Platte, Sehschlitz aus, ein winziges Standby-Licht.
+    Ursprung: Bauch (z = 0) – dort hält ihn der Magnet. Helm nach +z."""
+    S = stoffe()
+    with sammle() as alle:
+        rolle(0.06, 0.05, (0, 0, -0.02), S['stahl'], 'z')                                       # Magnetkupplung
+        kasten((0.36, 0.27, 0.07), (0, 0, 0.04), S['dunkel'], 0.025)                              # Bauch
+        for sx in (1, -1):                                                                        # eingeklappte Beine: nur die Knie
+            for sy in (1, -1):
+                kasten((0.11, 0.06, 0.05), (0.12 * sx, 0.13 * sy, 0.05), S['dunkel'], 0.015)
+                ball(0.032, (0.16 * sx, 0.15 * sy, 0.065), S['gelbd'])
+        kuppel(0.205, (-0.01, 0, 0.07), S['gelb'], (1.0, 0.8, 0.62))                              # Helm = die Platte, die man sieht
+        kasten((0.07, 0.3, 0.022), (-0.19, 0, 0.085), S['gelbd'], 0.008)                          # Krempe
+        for y in (-0.07, 0.07):
+            kasten((0.22, 0.03, 0.012), (-0.03, y, 0.196), S['schwarz'], 0.003)                    # zwei Warnstreifen über den Helm
+        kasten((0.045, 0.22, 0.075), (0.175, 0, 0.085), S['dunkel'], 0.015, (0, RAD(-16), 0))    # Gesicht, eingezogen
+        kasten((0.01, 0.16, 0.018), (0.197, 0, 0.09), S['glas'], 0.003, (0, RAD(-16), 0))       # Schlitz dunkel
+        ball(0.011, (-0.12, 0.1, 0.17), S['rotlicht'])                                           # Standby
+    if M is not None:
+        bewege(alle, M)
+    return dict(name='kapsel', mitte=(0, 0, 0.1), weite=0.6, hoehe=0.3)
 
 
 # ------------------------------------------------------------------------------------------------ die Drohne
@@ -459,9 +482,10 @@ def brecher(M=None):
 
 HAKEN_X = (2.3, 1.1, -0.1, -1.3, -2.5)       # fünf Haken unter dem Träger
 HAKEN_Z = -0.98
+KAPSEL_X = (1.7, 0.5, -0.7, -1.9)            # Kapselplätze zwischen den Haken (je zwei)
 
 
-def schiff(H=7.6, offen=(0, 1), fracht=True, szene=True, nieter_n=7, docks=4):
+def schiff(H=7.6, offen=(0, 1), fracht=True, szene=True, nieter_n=4, docks=4):
     """Fliegender Portalkran: Träger mit Kopf, vier Mantelrotoren, darunter fünf Haken – die Roboter hängen an ihren Kranösen."""
     S = stoffe(); gelb, gelbd, dunkel, stahl, rot, hell = S['gelb'], S['gelbd'], S['dunkel'], S['stahl'], S['rot'], S['hell']
     # H: Schwebehöhe des Trägers im Bild, offen: diese Haken haben schon losgelassen
@@ -525,26 +549,29 @@ def schiff(H=7.6, offen=(0, 1), fracht=True, szene=True, nieter_n=7, docks=4):
     bewege(alle, Matrix.Translation((0, 0, H)))
     if not fracht:
         return dict(name='schiff', teile=alle)
+    # fracht='bord': nur was fest an Bord ist (Kapseln, angedockte Drohnen) – die Läufer hängt das Spiel selbst an die Haken
     # Fracht: drei hängen noch, einer fällt, einer steht schon unten. Vorlagen werden einmal gebaut und dann kopiert.
     T, R = Matrix.Translation, Matrix.Rotation
     def vorlage(bauer, *a):
+        global GROB
+        alt = GROB; GROB = max(GROB, 2) if GROB else 0      # Fracht im Spielmodell gröber als das Schiff
         with sammle() as t:
             bauer(*a)
+        GROB = alt
         return fasse(t)
     haengt, N, D = vorlage(laeufer, 1.0), vorlage(nieter), vorlage(drohne)
     for i, x in enumerate(HAKEN_X):
-        if i not in offen:
+        if i not in offen and fracht != 'bord':
             kopie(haengt, T(Vector((x, 0, H + HAKEN_Z + 0.02)) - OESE_LAEUFER))
     if szene:
         laeufer(0.5, T((HAKEN_X[1] + 0.25, 0, 2.5)) @ R(RAD(9), 4, 'Y'))
         laeufer(0.0, T((HAKEN_X[0] + 0.9, -1.5, 0)) @ R(RAD(-38), 4, 'Z'))
-    # Nieter: haften mit ihren Magnetfüßen kopfüber unter dem Träger und an seinen Flanken, einige lassen sich fallen
-    for k in range(nieter_n):
-        x = 2.9 - k * 0.95
+    # Nieter: eingerollt als Kapseln, kopfüber mit dem Bauch am Träger, zwischen den Haken links und rechts der Schiene.
+    # Man sieht von unten nur die Helmplatten. Wer abgeworfen wird, entrollt sich im Fall.
+    K = vorlage(kapsel)
+    for x in KAPSEL_X[:nieter_n]:
         for s in (1, -1):
-            kopie(N, T((x, 0.52 * s, H - 0.4)) @ R(math.pi, 4, 'X') @ R(RAD(90 * s + 15 * (k % 3 - 1)), 4, 'Z'))
-            if k % 2 == 0:
-                kopie(N, T((x - 0.45, 0.75 * s, H + 0.02)) @ R(RAD(-90 * s), 4, 'X') @ R(RAD(90 + 20 * (k % 3 - 1)), 4, 'Z'))
+            kopie(K, T((x, 0.5 * s, H - 0.4)) @ R(math.pi, 4, 'X'))
     for x, y, z, w in ((-1.6, 1.3, 4.6, 40), (-2.3, -1.1, 3.1, -70), (-0.7, 1.9, 1.5, 160), (-2.6, 0.9, 0.0, 20), (-1.2, -2.2, 0.0, -50)) if szene else ():
         kopie(N, T((x, y, z)) @ R(RAD(w), 4, 'Z') @ R(RAD(25 if z > 0 else 0), 4, 'Y'))
     # Drohnen: hängen an Kupplungen unter den vier Rotor-Armen; eine hat abgekoppelt und fliegt voraus
@@ -558,15 +585,15 @@ def schiff(H=7.6, offen=(0, 1), fracht=True, szene=True, nieter_n=7, docks=4):
                 kopie(D, T((x + 3.6, y - 1.6, H - 2.3)) @ R(RAD(-25), 4, 'Z') @ R(RAD(10), 4, 'Y'))
             else:
                 kopie(D, T((x, y, H - 0.05 - 1.2)) @ R(RAD(90 * sy), 4, 'Z'))
-    for o in (haengt, N, D):
+    for o in (haengt, N, D, K):
         bpy.data.objects.remove(o)
     return dict(name='schiff', mitte=(0.3, 0, 4.4), weite=9.4, unten=True, gross=True,
                 blicke=[('vorn', (1.0, -0.86, -0.2), 62), ('seite', (0.02, -1.0, 0.03), 56), ('hinten', (-0.75, 0.85, 0.5), 75)],
                 marken=('SIDE', 'ABOVE'), blatt=dict(
-        titel='THE SKYHOOK  ·  landing ship concept', unter='Brask Construction flying crane · 9 m long · five Walkers on hooks, a swarm of Riveters, four Markers',
+        titel='THE SKYHOOK  ·  landing ship concept', unter='Brask Construction flying crane · 9 m long · five Walkers on hooks, eight curled-up Riveters, four Markers',
         zeilen=['Job: brings the crews. The robots hang from their lifting eyes and are dropped one by one',
                 'One head with a glowing visor line. A lamp per hook: amber = loaded, green = released',
-                'Riveters cling to the beam with magnet feet. Markers hang under the rotor arms and undock'],
+                'Riveters ride curled up under the beam, only their helmet plates show. Markers dock under the rotor arms'],
         farben=[(GELB, 'Brask yellow'), (DUNKEL, 'anthracite'), (ROT, 'gas red'), ('ff5a1f', 'ember')]))
 
 
@@ -911,7 +938,7 @@ def blatt(info):
 
 
 if __name__ == '__main__':
-    BAUER.update(nieter=nieter, drohne=drohne, laeufer=laeufer, brecher=brecher, schiff=schiff, riese=riese, polier=polier)
+    BAUER.update(nieter=nieter, kapsel=kapsel, drohne=drohne, laeufer=laeufer, brecher=brecher, schiff=schiff, riese=riese, polier=polier)
     os.makedirs(ZIEL, exist_ok=True)
     nur = [a[1:] for a in sys.argv[1:] if a.startswith('+')]          # z. B. +vorn: nur dieses Bild, kein Blatt
     for was in ([a for a in sys.argv[1:] if not a.startswith('+')] or list(BAUER)):

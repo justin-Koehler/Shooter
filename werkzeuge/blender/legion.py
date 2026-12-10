@@ -159,13 +159,22 @@ def krabbler():
 # ------------------------------------------------------------------------------------------------ Schiffe und Riese
 
 def skyhook():
-    _, objs = neu(E.schiff, 0.0, (), False)
+    """Landeschiff mit fester Fracht an Bord (Nieter-Kapseln, vier angedockte Drohnen); Läufer hängt das Spiel an die Haken."""
+    _, objs = neu(E.schiff, 0.0, (), 'bord', False, 4, 4)
     return netz('skyhook', objs, (0, 0, 0))
+
+
+def skyhook_last():
+    """Ein Läufer, wie er am Haken hängt: Ursprung = Kranöse (dort sitzt der Haken)."""
+    E.GROB = 2
+    _, objs = neu(E.laeufer, 1.0, T(-E.OESE_LAEUFER))
+    E.GROB = 1
+    return netz('skyhook_last', objs, (0, 0, 0))
 
 
 def skyhook_fern():
     E.GROB = 3
-    _, objs = neu(E.schiff, 0.0, (1, 3), True, False, 0, 2)
+    _, objs = neu(E.schiff, 0.0, (1, 3), True, False, 4, 2)
     E.GROB = 1
     return netz('skyhook_fern', objs, (0, 0, 0))
 
@@ -185,7 +194,7 @@ def riese():
     return w
 
 
-MODELLE = [laeufer, brecher, spaeher, krabbler, skyhook, skyhook_fern, riese]
+MODELLE = [laeufer, brecher, spaeher, krabbler, skyhook, skyhook_last, skyhook_fern, riese]
 ART = {'lack': 'panzer', 'glut': 'lichtauge'}      # Spiel-Arten (material.js); metall und glas bleiben
 
 

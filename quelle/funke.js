@@ -24,7 +24,7 @@ export const FUNKE = {
   ablassen: { ab: 5, basis: 80, jeStufe: 64, max: 400, abklingen: 1, reichweite: 9, kegel: 0.5, stoss: 7 },
   flasche: {
     abklingen: 8, wurf: 30, hoch: 5, schwere: 14, r: 0.55, liegt: 40,
-    knall: { radius: [3.5, 11], schaden: [110, 450], stoss: [6, 16] },
+    knall: { radius: [4.5, 12], schaden: [240, 850], stoss: [8, 18] },   // Nutzer 10 Dec: mehr Schaden
     rakete: { tempo: 36, weite: 55, schaden: 160, breite: 1.7 },
   },
   halligan: { schaden: 40, reichweite: 2.8, kegel: 0.7, abklingen: 0.8 },
