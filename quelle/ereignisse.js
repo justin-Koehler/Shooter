@@ -22,6 +22,7 @@
 //   evakuieren { nach:[x,z] }                 the police lead the civilians away from the monument (half the officers walk with them)
 //   funken     { ort:[x,z,y], dauer, farbe }  sparks spraying from a switchgear (Nour at the substation: a first hint of lightning)
 //   aussteigen { von:[x,z], nach:[x,z], n }   passengers climb out of the bus one by one and run off (City Hall)
+//   rettung    { ort:[x,z] }                  a burning car with someone trapped beside it: stand next to it ~2 s to pull them out
 //   kreisen    { n, orte:[[x,z],…] }          transport ships already over the city, circling high over points all across it (mission 2)
 import * as THREE from 'three';
 import { Flotte } from './flotte.js';
@@ -49,6 +50,16 @@ function zeichenTextur() {
 
 // a harbour flak gun (Justin, 10 Dec: the shots must not come out of nowhere): sandbag ring, a turning mount, twin barrels
 // that follow the target, a muzzle flash. userData: { dreh (yaw group), rohr (pitch group), blitz (flash), rueck }
+// a burnt-out car on fire (rescue moment)
+function wrackNetz() {
+  const g = new THREE.Group(), lack = new THREE.MeshStandardMaterial({ color: 0x3a1c16, roughness: 0.85, metalness: 0.3 }), glas = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.4 });
+  const k = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.9, 1.8), lack); k.position.y = 0.65; g.add(k);
+  const d = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.7, 1.6), glas); d.position.set(-0.2, 1.4, 0); g.add(d);
+  const glut = new THREE.Mesh(new THREE.SphereGeometry(0.7, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff6a1a, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false }));
+  glut.position.set(1.3, 1.1, 0); glut.scale.set(1.2, 1.6, 1.2); g.add(glut); g.userData.glut = glut;
+  return g;
+}
+
 const FLAK_GRAU = new THREE.MeshStandardMaterial({ color: 0x4c5a52, roughness: 0.6, metalness: 0.5 });
 const FLAK_DUNKEL = new THREE.MeshStandardMaterial({ color: 0x23272b, roughness: 0.5, metalness: 0.7 });
 const SAND = new THREE.MeshStandardMaterial({ color: 0x8a7a5a, roughness: 0.95 });
@@ -201,7 +212,7 @@ export class Ereignisse {
 
   constructor(w) {
     this.w = w; this.netze = []; this.kaesten = []; this.laufend = []; this.figuren = [];
-    this.drohnen = []; this.truemmer = []; this.spuren = []; this.leute = []; this.riese = null; this.zeit = 0;
+    this.drohnen = []; this.truemmer = []; this.spuren = []; this.leute = []; this.riese = null; this.zeit = 0; this.rettungen = [];
   }
 
   // weich (a mission was completed): people the police are leading away and Oskar stay and walk on – nobody vanishes in view
@@ -213,7 +224,7 @@ export class Ereignisse {
     for (const b of this.kaesten) b.aus = true;
     this.netze.length = 0; this.kaesten.length = 0; this.laufend.length = 0; this.figuren.length = 0;
     for (const d of this.drohnen) if (d.netz) this.w.scene.remove(d.netz.o);
-    this.drohnen.length = 0; this.truemmer.length = 0; this.spuren.length = 0; if (this.gischtBild) this.gischtBild.leeren(); this.leute.length = 0; if (this.flakbild) this.flakbild.leeren(); if (this.kastenListe) this.kastenListe.clear(); this.riese = null; this.tech = null;
+    this.rettungen.length = 0; this.drohnen.length = 0; this.truemmer.length = 0; this.spuren.length = 0; if (this.gischtBild) this.gischtBild.leeren(); this.leute.length = 0; if (this.flakbild) this.flakbild.leeren(); if (this.kastenListe) this.kastenListe.clear(); this.riese = null; this.tech = null;
     if (this.flotte) this.flotte.zeichne([]);
     if (this.w.klang) { if (this.w.klang.sirene) this.w.klang.sirene(false); if (this.w.klang.polizei) this.w.klang.polizei(false); }
     if (weich) { this.netze.push(...bleibt); this.laufend.push(...lBleibt); this.leute.push(...leuteBleibt); }
@@ -416,6 +427,15 @@ export class Ereignisse {
         if (k % 2) return;
         l.halt = { x: nx + (k % 4 ? 2.4 : -2.4), z: nz + 1 + k * 0.8 }; l.tempo = 1.9; l.geleit = true; l.o.userData.bleibt = true;
       });
+    } else if (e.was === 'rettung') {
+      // rescue moment (Justin, 10 Dec: feels heroic, not only fighting) – Funke was a firefighter
+      const [x, z] = e.ort, a = Math.random() * Math.PI * 2;
+      const auto = this._netz(wrackNetz()); auto.position.set(x, 0, z); auto.rotation.y = a;
+      const f = this._netz(figurNetz(MAENTEL[Math.floor(Math.random() * MAENTEL.length)], W.leute, null, 40 + this.rettungen.length));
+      f.position.set(x + Math.cos(a) * 1.6, 0, z - Math.sin(a) * 1.6); f.rotation.y = a; f.userData.hocke(true);
+      f.userData.aus = true; this.leute.push(f);   // walks with the people (and is not part of a crowd at a monument)
+      this._kasten(x, z, 1.1, 1.4);
+      this.rettungen.push({ auto, f, x, z, zieh: 0, fertig: false, t: 0 });
     } else if (e.was === 'oskar') {
       // Oskar among the people at the monument (Justin, 10 Dec); he stays on the plaza – mission 2 starts with him there
       if (!this.oskar || !this.netze.includes(this.oskar)) { this.oskar = this._netz(technikerNetz(W.leute)); this.oskar.userData.bleibt = true; }
@@ -496,6 +516,24 @@ export class Ereignisse {
   schritt(dt) {
     const W = this.w;
     this.zeit += dt;
+    // rescue moments: fire and smoke at the car; standing right next to it pulls the person out (about two seconds)
+    for (let i = this.rettungen.length - 1; i >= 0; i--) {
+      const R = this.rettungen[i]; R.t += dt;
+      if (!R.fertig) {
+        if (W.schuss && Math.random() < 0.5) { _a.set(R.x + (Math.random() - 0.5) * 2, 1.3, R.z + (Math.random() - 0.5) * 1.2); W.schuss.funkenWurf(_a, { x: 0, y: 1, z: 0 }, 2, [1.0, 0.5, 0.12], 2.5); }
+        if (Math.random() < dt * 2.5) this._rauch.knall(_a.set(R.x, 2.2, R.z), 0.6, { blitz: false, n: 1, dauer: 2.5 });
+        R.auto.userData.glut.scale.setScalar(1.1 + Math.sin(this.zeit * 9) * 0.15);
+        const k = W.spieler && W.spieler.k, nah = k && Math.hypot(k.x - R.f.position.x, k.z - R.f.position.z) < 2.8;
+        R.zieh = nah ? R.zieh + dt : Math.max(0, R.zieh - dt * 0.5);
+        if (W.rettungLauf) W.rettungLauf(nah ? Math.min(1, R.zieh / 1.8) : null);
+        if (R.zieh >= 1.8) {
+          R.fertig = true; const u = R.f.userData; u.hocke(false);
+          u.fort = { ziel: { x: R.x + (Math.random() - 0.5) * 40, z: R.z + 30 + Math.random() * 20 }, tempo: 3.6, sicher: true };
+          if (W.gerettet) W.gerettet();
+        }
+      }
+      if (R.t > 90) { this.w.scene.remove(R.auto); this.rettungen.splice(i, 1); }
+    }
     this._invasion(dt);
     // people being led away walk with their escort; freed ones run back and crouch again
     for (const f of this.leute) {

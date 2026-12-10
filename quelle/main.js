@@ -932,6 +932,10 @@ async function start() {
 
   // Hauptschleife
   let zuletzt = performance.now(), fpsZeit = 0, fpsBilder = 0, zeitlupe = 0, regler = neuerRegler(), finUhr = 0, finAlt = null, finZahl = 0;
+  // rescue moments (ereignisse.js 'rettung'): now and then a burning car with someone trapped – in fights and in the city
+  let rettUhr = 25;
+  ereignisse.w.gerettet = () => { lauf.gerettet = (lauf.gerettet || 0) + 1; held.heile(20); klang.sammeln(); anzeige.hinweis('Saved! +20 health', 1.8); stimme.sag('funke', 'Got you. Run – that way, away from the street.', 'leise'); };
+  ereignisse.w.rettungLauf = (f) => { if (f !== null && f < 1) anzeige.hinweis(`Pulling them out… ${Math.round(f * 100)} %`, 0.3); };
   const LICHT = { tag: 1, abend: 0.62, nacht: 0.34 };
   // --- Funke (player's table, 9 December): overheat, vent pressure (RMB), pressure tank (E), Halligan (V), flamethrower ultimate
   // a pressure tank goes off: the blast was worked out from the rifle's heat (or full force when a Breaker tore it open)
@@ -1190,6 +1194,13 @@ async function start() {
       spieler.rueckstoss += 0.011;
       spieler.gier += (Math.random() - 0.5) * 0.004;
       klang.schuss();
+    }
+    if (!imMenue && !lauf.tot && (lauf.kampagne || lauf.art === 'frei' || lauf.platz)) {
+      rettUhr -= dt;
+      if (rettUhr <= 0) {
+        rettUhr = 70 + Math.random() * 50;
+        if (ereignisse.rettungen.filter((r) => !r.fertig).length === 0) { const q = gefecht.plaetze(1, [spieler.k.x, spieler.k.z], 14, 28)[0]; if (q) { ereignisse.starte({ was: 'rettung', ort: [q.x, q.z] }); anzeige.hinweis('Someone is trapped by a burning car – get them out!', 3); } }
+      }
     }
     // Finisher (finisher.js): a badly damaged robot sparks; up close and in front, V takes it apart in slow motion
     if (!imMenue && !lauf.tot) {
