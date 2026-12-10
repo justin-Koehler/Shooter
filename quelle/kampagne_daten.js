@@ -237,6 +237,14 @@ export const MISSIONEN = [
       { typ: 'sicher' },
       { typ: 'halte', ort: [232, -77], radius: 22, sekunden: 45, zugleich: 6, takt: 7, endlos: true, landen: true, gegner: { laeufer: 4, spaeher: 2 }, text: 'Hold the northeast corner – the landing keeps coming', dabei: [
         { wer: 'benno', text: 'Wave 44 with an announcement: Linden Park stays closed today. The ducks have been informed.' }] },
+      { typ: 'funk', wer: 'hartmann', text: 'All units to the northeast corner! Weapons free – open fire on those machines!',
+        ereignis: [{ was: 'polizei', ziel: [232, -77], von: [[232, -40], [196, -52], [268, -52], [232, -112]] }] },
+      { typ: 'sicher' },
+      { typ: 'halte', ort: [232, -77], radius: 24, sekunden: 60, zugleich: 10, takt: 4, endlos: true, landen: true, gegner: { laeufer: 4, spaeher: 2 }, text: 'Final wave: hold the corner together with the police', dabei: [
+        { wer: 'mara', text: "Jonas, look up. The sky over the park is full. Everything they have left is coming down at once." },
+        { wer: 'hartmann', text: 'Lighthaven Police! Hold the line!' },
+        { wer: 'funke', text: 'Now would be a good time for "please".' },
+        { wer: 'hartmann', text: 'Now is a good time for "fire".' }] },
       { typ: 'funk', wer: 'mara', text: "That was the landing. But there's still – krrz – do you hear that? Funke? Something is blanketing every fre– krrz –" },
       { typ: 'funk', wer: 'funke', text: 'Mara? ... Mara. Great. Radio silence.' },
     ],

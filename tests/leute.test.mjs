@@ -49,7 +49,7 @@ test('leute.js: Modell und Ersatzfigur haben dieselben userData', () => {
   assert.equal(schluessel(polizistNetz(M)), schluessel(polizistNetz()));
   assert.equal(schluessel(technikerNetz(M)), schluessel(technikerNetz()));
   const p = polizistNetz(M).userData;
-  assert.ok(p.licht.material.color && p.waffe.visible === false && p.arme.isObject3D && p.bl.isObject3D);
+  assert.ok(p.licht.material.color && p.waffe.visible === true && p.arme.isObject3D && p.bl.isObject3D);
 });
 
 test('Bürger: stehen auf dem Boden, hocken echt (niedriger, Knie vorn), wenige Zeichenaufrufe', () => {
@@ -78,9 +78,9 @@ test('Mantelfarbe: farbe färbt die Jacke, andere Teile bleiben', () => {
   assert.ok([...a].filter((x) => b.has(x)).length > 3, 'Haut, Hose, Schuhe gleich');
 });
 
-test('Polizist: zielt mit der Pistole nach vorn (−z), rennt mit Waffe im Holster', () => {
+test('Polizist: zielt mit der Pistole nach vorn (−z), rennt mit gezogener Waffe', () => {
   const p = polizistNetz(M), u = p.userData, w = new THREE.Vector3();
-  u.renne(0.6); assert.equal(u.waffe.visible, false);
+  u.renne(0.6); assert.equal(u.waffe.visible, true);
   u.ziele(); p.updateMatrixWorld(true); u.waffe.getWorldPosition(w);
   assert.ok(u.waffe.visible && w.z < -0.3 && w.y > 1.1 && w.y < 1.6 && Math.abs(w.x) < 0.25, `Waffe bei ${w.toArray().map((v) => v.toFixed(2))}`);
 });
@@ -101,7 +101,7 @@ test('Ersatzfiguren ohne leute.glb: die Methoden wirken wie der alte Code', () =
   f.userData.hocke(true); assert.ok(innen.scale.y === 0.72 && innen.position.y === -0.45);
   f.userData.gehe(0.5); f.userData.hocke(false); assert.ok(innen.scale.y === 1 && innen.position.y === 0);
   const p = polizistNetz().userData;
-  p.renne(0.4); assert.ok(!p.waffe.visible && p.bl.rotation.x === 0.4);
+  p.renne(0.4); assert.ok(p.waffe.visible && p.bl.rotation.x === 0.4);
   p.ziele(); assert.ok(p.waffe.visible && p.arme.children.some((a) => a.rotation.x === Math.PI / 2));
   const t = technikerNetz().userData;
   t.stelle({ duckt: true }, 0, 0); assert.ok(t.rumpf.position.y === -0.45 && t.armL.rotation.z === 2.4 && t.box.visible);

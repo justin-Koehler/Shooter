@@ -106,10 +106,10 @@ export function polizistNetz(M = null) {
   if (!M || !M.polizist) return altPolizist();
   const g = bau(M, 'polizist', undefined, false), T = g.teil;
   T.arm_l.userData.x = -0.23; T.arm_r.userData.x = 0.23;
-  T.leucht.material.color.setHex(0x3060ff); T.waffe.visible = false;
+  T.leucht.material.color.setHex(0x3060ff);
   Object.assign(g.userData, {
     bl: T.bein_l, br: T.bein_r, arme: T.rumpf, waffe: T.waffe, licht: T.leucht,
-    renne(sw) { T.bein_l.rotation.x = sw; T.bein_r.rotation.x = -sw; T.arm_l.rotation.set(-sw * 0.7, 0, 0); T.arm_r.rotation.set(sw * 0.7, 0, 0); T.waffe.visible = false; },
+    renne(sw) { T.bein_l.rotation.x = sw; T.bein_r.rotation.x = -sw; T.arm_l.rotation.set(-sw * 0.7, 0, 0); T.arm_r.rotation.set(sw * 0.7, 0, 0); },
     // both hands on the pistol, arms straight to the front
     ziele() { T.bein_l.rotation.x = 0.15; T.bein_r.rotation.x = -0.25; T.arm_r.rotation.set(Math.PI / 2 - 0.05, 0, -0.35); T.arm_l.rotation.set(Math.PI / 2 + 0.02, 0, 0.45); T.waffe.visible = true; },
   });
@@ -165,12 +165,12 @@ function altPolizist() {
   m(new THREE.CylinderGeometry(0.16, 0.16, 0.08, 12), blau, 0, 1.82, 0); m(new THREE.BoxGeometry(0.2, 0.03, 0.12), schwarz, 0, 1.79, -0.14);
   const arme = new THREE.Group(); arme.position.set(0, 1.45, 0); g.add(arme);
   for (const x of [-0.27, 0.27]) { const a = m(new THREE.CylinderGeometry(0.065, 0.06, 0.58, 6), blau, x, -0.26, 0, arme); a.userData.x = x; }
-  const waffe = m(new THREE.BoxGeometry(0.08, 0.12, 0.26), schwarz, 0.05, -0.05, -0.45, arme); waffe.visible = false;
+  const waffe = m(new THREE.BoxGeometry(0.08, 0.12, 0.26), schwarz, 0.05, -0.05, -0.45, arme);
   const licht = m(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: 0x3060ff, toneMapped: false }), -0.22, 1.55, 0);
   const arm = (f) => arme.children.forEach((a) => { if (a.userData.x !== undefined) f(a); });
   g.userData = {
     bl, br, arme, waffe, licht,
-    renne(sw) { bl.rotation.x = sw; br.rotation.x = -sw; arme.rotation.x = 0; arm((a) => { a.rotation.x = (a.userData.x > 0 ? sw : -sw) * 0.7; a.position.z = 0; }); waffe.visible = false; },
+    renne(sw) { bl.rotation.x = sw; br.rotation.x = -sw; arme.rotation.x = 0; arm((a) => { a.rotation.x = (a.userData.x > 0 ? sw : -sw) * 0.7; a.position.z = 0; }); },
     ziele() { bl.rotation.x = 0.15; br.rotation.x = -0.25; waffe.visible = true; arm((a) => { a.rotation.x = Math.PI / 2; a.position.set(a.userData.x * 0.4, 0, -0.26); }); },
   };
   return g;

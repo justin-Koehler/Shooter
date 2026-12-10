@@ -59,6 +59,8 @@ export function kampagneNachLichthafen(missionen, punkte) {
     for (const s of m.schritte) {
       if (s.ort) s.ort = um(s.ort);
       if (s.orte) s.orte = s.orte.map(um);
+      // police on an old-map mission: their target and entry points move with the map too
+      if (!m.lichthafen) for (const e of s.ereignis || []) if (e.was === 'polizei') { e.ziel = um(e.ziel); e.von = (e.von || []).map(um); }
     }
   }
   return missionen;
