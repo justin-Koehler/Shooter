@@ -55,6 +55,7 @@ BESETZUNG = {
     'kommissar': {'stimme': [('bm_lewis', 0.65), ('am_onyx', 0.35)], 'tempo': 1.04, 'filter': NAH, 'st': -0.8,
                   'ausdruck': 1.0, 'grund': 'ruf', 'kraft': 'am_fenrir'},                            # the same man on the plaza
     'schirm':    {'stimme': [('af_sarah', 1.0)], 'tempo': 0.95, 'filter': AM + ',aecho=0.8:0.5:40:0.2', 'ausdruck': 0.2, 'grund': 'hoeflich'},   # Brask Bau screens: a friendly announcement voice
+    'brask':     {'stimme': [('bm_fable', 0.75), ('bm_daniel', 0.25)], 'tempo': 0.92, 'filter': AM, 'st': -1.0, 'ausdruck': 0.5, 'grund': 'warm'},   # Brask in public: the same voice, but warm (later: the Architect)
     'ruiz':      {'stimme': [('am_fenrir', 0.7), ('am_onyx', 0.3)], 'tempo': 1.0, 'filter': NAH, 'ausdruck': 0.9, 'grund': 'barsch'},   # site foreman, rough but warm (prologue)
     'teo':       {'stimme': [('am_liam', 1.0)], 'tempo': 1.08, 'filter': NAH, 'ausdruck': 1.2, 'grund': 'ruhig'},                    # young site worker (prologue)
     'nour':      {'stimme': [('af_bella', 1.0)], 'tempo': 1.05, 'filter': FUNK, 'knack': 1, 'ausdruck': 1.0, 'grund': 'sorge',
@@ -97,6 +98,16 @@ TOENE = {
     'Two down. Two. Out of all of those.': 'muede',
     "Thirty-one years and nobody ever said thank you for a fuse. Don't start now, I'd cry.": 'warm',
     'The order had the right form. It said \'for the festival blackout\'. I signed in two seconds.': 'sorge',
+    # chapter 1, big story draft (10 Dec)
+    'Six years. It still smells like smoke and coffee. ...The board. Two hundred and twelve names.': 'leise',
+    "And Wendt's helmet. He gave me the name, you know. 'Funke – you always catch first.'": 'warm',
+    '...I know who he was, Jonas.': 'leise',
+    "That is my job, Mr Funke. Not yours. Next time I find you on a scene, I'll arrest you.": 'barsch',
+    'Mara... there are hundreds of them. All switched off. All the same core.': 'angst',
+    'Project KERN. Donor: K.W. What kind of donor does a machine need?': 'sorge',
+    '...Jonas. We need to go. Now.': 'angst',
+    'They tracked the core! They want it back!': 'ruf',
+    'Three. Two. One. Lights out, Lighthaven. The dark minute. For the two hundred and twelve.': 'leise',
     # prologue (Day Shift)
     "Ruiz! It won't let go – it's got my arm! Ruiz!": 'angst',
     "That's not in its program! Jonas – the fire cabinet by the trailer, the red one!": 'ruf',
@@ -147,7 +158,7 @@ def sprich(k, text, stimme, tempo, sprache, satz, teil):
     for s_ in re.findall(r'[^.!?…]+[.!?…]*', text):
         teile = re.findall(r'[^,;:]+[,;:]?', s_)
         for i, t in enumerate(teile):
-            if t.strip():
+            if re.search(r'[A-Za-z0-9]', t):   # pieces without letters ('...', '–') have nothing to say
                 stuecke.append((t.strip(), satz if i == len(teile) - 1 else teil))
     if not stuecke:
         return k.create(text, voice=stimme, speed=tempo, lang=sprache)

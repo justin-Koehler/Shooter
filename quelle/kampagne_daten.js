@@ -42,6 +42,7 @@ export const SPRECHER = {
   kommissar: { name: 'Inspector', farbe: '#8fb0ff', rand: true },
   schirm: { name: 'Plaza screen', farbe: '#f0f0f0', rand: true },
   oskar: { name: 'Oskar Lenz', farbe: '#ffd27a' },
+  brask: { name: 'Cornelius Brask', farbe: '#f2b82a', rand: true },   // Brask Bau's founder on the site screens (prologue)
   ruiz: { name: 'Ruiz', farbe: '#f2b84b', rand: true },     // (only in the prologue so far)                  // site foreman, Brask Bau building site (prologue): rough but warm
   teo: { name: 'Teo', farbe: '#9fd3a0', rand: true },       // young worker on the site (prologue)        // grid technician, Lighthaven Power (chapter 1, mission 2)
   laeufer: { name: 'Walker', farbe: '#ff9a4a', rand: true },   // the Legion's clearance crews: polite
@@ -60,7 +61,7 @@ export const MISSIONEN = [
   {
     id: 'tagschicht', kapitel: 1, prolog: true, titel: 'Day Shift', lichthafen: true, start: [0, 70], blick: [0, 130], zeit: 'tag', wetter: 'trocken',
     schritte: [
-      { typ: 'funk', wer: 'ruiz', text: "Morning, Jonas. Coffee's on the trailer, the bots started at six. Walk with me, I'll show you today's mess.",
+      { typ: 'funk', wer: 'ruiz', text: "Morning, Jonas. Your excavator's fuelled, coffee's on the trailer, the bots started at six. Walk with me.",
         ereignis: [{ was: 'baustelle', ort: [0, 105] }], waffen: 'keine' },
       { typ: 'lerne', was: 'laufen', text: 'Walk onto the site – W A S D' },
       { typ: 'lerne', was: 'umsehen', text: 'Look around – move the mouse' },
@@ -75,7 +76,7 @@ export const MISSIONEN = [
         { wer: 'funke', text: "Maybe it likes you." }] },
       { typ: 'lerne', was: 'kraft', text: "Start the mixer – press its big green button (E)", sekunden: 12,
         dabei: [{ wer: 'ruiz', text: 'Mixer is yours today. Big green button. Try not to pour it on my boots.' }] },
-      { typ: 'funk', wer: 'schirm', text: 'Brask Bau. Building tomorrow, today. Festival of Lights: tonight at eight.' },
+      { typ: 'funk', wer: 'brask', text: 'Six years ago this harbour burned. Lighthaven will never build on luck again. Never again two hundred and twelve.' },
       { typ: 'funk', wer: 'teo', text: "Ruiz! It won't let go – it's got my arm! Ruiz!", ereignis: [{ was: 'sirene', an: true }] },
       { typ: 'funk', wer: 'ruiz', text: "That's not in its program! Jonas – the fire cabinet by the trailer, the red one!" },
       { typ: 'sammle', was: 'axt', orte: [[-3.2, 86.5]], text: 'Break open the fire cabinet – take the axe', dabei: [
@@ -98,24 +99,97 @@ export const MISSIONEN = [
     ],
   },
 
+  // ── Kapitel 1 after the big story draft (Justin, 10 Dec: KERN = Konrad Wendt; only hinted at in chapter 1) ──
+
+  // 1 · Malfunctions: three incidents – robots "bringing people to safety" who do not want to go. They knock, wait three
+  //     seconds, clear two by two, one covering the corner – the way the fire brigade did it. The first axe duel.
+  {
+    id: 'malfunctions', kapitel: 1, titel: 'Malfunctions', lichthafen: true, start: [0, 60], zeit: 'tag', wetter: 'trocken',
+    schritte: [
+      { typ: 'funk', wer: 'mara', text: "Three more calls since noon, Jonas. Robots 'escorting' people out of their homes. Nobody asked them to. Bell Court first.", waffen: 'axt' },
+      { typ: 'geh', ort: [54, -53], text: 'Run to Bell Court – a robot is clearing a house', dabei: [
+        { wer: 'benno', text: 'Wave 44: little malfunctions all over town today. Brask Bau says: stay calm, stay inside, the units are being updated.' }] },
+      { typ: 'kampf', ort: [54, -53], gegner: { laeufer: 3 }, zuFuss: [10, 20], text: 'Stop the robots clearing Bell Court',
+        ereignis: [{ was: 'klopfen', ort: [60.5, -47.5, 0], blick: 3.14 }] },
+      { typ: 'funk', wer: 'funke', text: "Knock, wait three seconds, clear two by two – one covers the corner. Mara, that's how we cleared buildings." },
+      { typ: 'funk', wer: 'mara', text: 'Market Hall. A cleaning unit is herding the stallholders into a van. Go!' },
+      { typ: 'geh', ort: [-62, -190], text: 'To the Market Hall' },
+      { typ: 'kampf', ort: [-62, -190], gegner: { laeufer: 3 }, zuFuss: [10, 22], text: 'Get the robots off the stallholders' },
+      { typ: 'funk', wer: 'mara', text: 'Last one is at the Star Theater. A bigger model. Careful, Jonas – it has a shield arm.' },
+      { typ: 'geh', ort: [-214, -53], text: 'To the Star Theater' },
+      { typ: 'sicher' },
+      { typ: 'kampf', ort: [-214, -53], gegner: { laeufer: 3 }, zuFuss: [8, 14], ruestung: 170, text: 'The big one – read its strikes, block, parry',
+        tipp: 'Its guard glows red – strike where it is not. When it winds up, turn your guard into its strike. Turn late for a parry.' },
+      { typ: 'funk', wer: 'funke', text: 'They all do it the same way, Mara. Like somebody taught them.' },
+      { typ: 'funk', wer: 'mara', text: "...Bring the axe to Station 9. I'll put the kettle on." },
+    ],
+  },
+
+  // 2 · Back to Station 9: Jonas has not been inside since the fire. Mara's workshop. The board with the 212 names and Wendt's
+  //     helmet (Mara goes quiet). The first rifle from the core, the yard to try it. Hartmann. At nightfall the robots come.
+  {
+    id: 'station9', kapitel: 1, titel: 'Back to Station 9', lichthafen: true, start: [-220, 100], zeit: 'abend', wetter: 'trocken',
+    schritte: [
+      { typ: 'funk', wer: 'mara', text: "Station 9. My workshop now. Come in, Jonas. It's been a while, hasn't it?", waffen: 'axt' },
+      { typ: 'geh', ort: [-220, 83], radius: 4, text: 'Walk into Station 9' },
+      { typ: 'funk', wer: 'funke', text: 'Six years. It still smells like smoke and coffee. ...The board. Two hundred and twelve names.' },
+      { typ: 'funk', wer: 'funke', text: "And Wendt's helmet. He gave me the name, you know. 'Funke – you always catch first.'" },
+      { typ: 'funk', wer: 'mara', text: '...I know who he was, Jonas.' },
+      { typ: 'funk', wer: 'mara', text: "Give me ten minutes with that core. A fire hose body, their heart in it. Don't watch, it makes me nervous." },
+      { typ: 'setze', waffen: 'alle', frei: ['wendt', 'zweit'] },
+      { typ: 'funk', wer: 'mara', text: "Done. Out in the yard – shoot the old training dummies. Keep hitting and it glows. When it sparks, right click." },
+      { typ: 'zerstoere', was: 'puppe', orte: [[-232, 92], [-226, 98], [-214, 96]], leben: 160, text: 'Shoot the old training dummies in the yard – left click' },
+      { typ: 'lerne', was: 'zweit', text: 'Keep hitting until it sparks – then right click to vent', sekunden: 25 },
+      { typ: 'funk', wer: 'hartmann', text: 'Chief Inspector Hartmann. So you are the excavator driver who takes robots apart with an axe.' },
+      { typ: 'funk', wer: 'funke', text: 'They were dragging people out of their homes.' },
+      { typ: 'funk', wer: 'hartmann', text: "That is my job, Mr Funke. Not yours. Next time I find you on a scene, I'll arrest you." },
+      { typ: 'sicher' },
+      { typ: 'halte', ort: [-220, 83], sekunden: 45, gegner: { laeufer: 5 }, zuFuss: [18, 30], text: 'Night falls – robots close in on Station 9. Hold the gate',
+        dabei: [
+          { wer: 'mara', text: 'They tracked the core! They want it back!' },
+          { wer: 'funke', text: 'Then they can come and get it.' }] },
+      { typ: 'funk', wer: 'mara', text: "They came for the core, Jonas. Whatever is inside it – it's calling them home. To the depot." },
+    ],
+  },
+
+  // 3 · The Depot: sneaking into Brask Bau's harbour depot with Mara. Rows of robots, all with the same core.
+  //     A file: "Project KERN – Donor: K.W." Jonas reads it and does not understand yet. Mara does. Alarm, escape.
+  {
+    id: 'depot', kapitel: 1, titel: 'The Depot', lichthafen: true, start: [240, 196], zeit: 'nacht', wetter: 'trocken',
+    schritte: [
+      { typ: 'funk', wer: 'mara', text: "Brask Bau's depot. Every unit comes here for its 'update'. Stay out of their lights, Jonas.", waffen: 'alle',
+        ereignis: [{ was: 'reihen', ort: [276, 222], nx: 8, nz: 5, abstand: 2.4, blick: 3.14 }] },
+      { typ: 'schleiche', ort: [279, 214], radius: 3.5, text: 'Sneak into the depot – stay out of the red light',
+        wachen: [[262, 204, 0.4, 0.8, 0], [272, 196, -1.2, 0.7, 2], [286, 205, 3.6, 0.9, 1]],
+        tipp: 'Wait for the light to pass. Then move. Slowly. Buildings and containers block their view.' },
+      { typ: 'funk', wer: 'funke', text: 'Mara... there are hundreds of them. All switched off. All the same core.' },
+      { typ: 'sammle', was: 'akte', orte: [[282, 226, 0, 'Brask Bau file', 'PROJECT KERN – Donor: K.W. – Integration 98 % – Units: 400']], text: 'Find out what they are building – the file in the office' },
+      { typ: 'funk', wer: 'funke', text: "Project KERN. Donor: K.W. What kind of donor does a machine need?" },
+      { typ: 'funk', wer: 'mara', text: '...Jonas. We need to go. Now.' },
+      { typ: 'funk', wer: 'laeufer', text: 'Intruder. Please remain where you are. You will not be harmed.' },
+      { typ: 'sicher' },
+      { typ: 'kampf', ort: [268, 205], gegner: { laeufer: 4, spaeher: 1 }, zuFuss: [10, 22], text: 'Alarm! Fight your way out of the depot' },
+      { typ: 'geh', ort: [200, 190], text: 'Escape along the quay' },
+      { typ: 'funk', wer: 'mara', text: "We're out. ...The festival starts in an hour. Go home, Jonas. Or go to the plaza. I'll be there." },
+    ],
+  },
+
   // 1 · Blech am Platz (Justin, 9 December): the night of the invasion. Funke stands on the Harbor Front; something huge wades
   //     toward the harbour, transport drones full of robots fly in, the sirens wail, the harbour guns fire and bring two down.
   //     Then the power fails, the drones drop their robots on the Plaza of Lights, and Funke holds the crowd until the police come.
   //     Bauform: einführen (Hafen, Anflug), vertiefen (Stromausfall, Lauf zum Platz), drehen (Abwurf mitten in die Menge), abschließen (Polizei).
   {
-    id: 'blech', kapitel: 1, titel: 'Tin on the Plaza', lichthafen: true, start: [32, 224, 0.4], blick: [20, 420],   // on the pier: nothing between you and the water (Justin, 10 Dec)
+    id: 'blech', kapitel: 1, titel: 'Lights Out', lichthafen: true, start: [32, 224, 0.4], blick: [20, 420],   // on the pier: nothing between you and the water (Justin, 10 Dec)
     zeit: 'nacht', licht: 'fest', wetter: 'trocken',   // licht fest: the Lights Festival, the whole city lit
     schritte: [
       // tutorial inside the story (Justin, 10 Dec): looking comes with Mara's first line, sprinting with the run to the guns,
       // the rifle's heat with the first Walkers, the pressure tank (E) before the plaza. A key shows only when it is needed.
-      { typ: 'funk', wer: 'mara', text: 'Jonas. I know you quit. Look at the water.', ziel: 'Look at the water',
+      { typ: 'funk', wer: 'benno', text: 'Three. Two. One. Lights out, Lighthaven. The dark minute. For the two hundred and twelve.', ziel: 'The dark minute – look at the water',
         ereignis: [{ was: 'invasion', riese: [-140, 1750], von: [30, 1250], halt: [0, 300], n: 36, begleit: 18, tempo: 22 }] },
       { typ: 'funk', wer: 'funke', text: "That's not a ship, Mara. That thing is walking. And the lights in front of it – drones, carrying something.",
-        ereignis: [{ was: 'sirene', an: true }] },
-      { typ: 'funk', wer: 'benno', text: 'The harbour guns are firing! Lighthaven is shooting back!',
-        ereignis: [{ was: 'flak', orte: [[-150, 196, 14], [-60, 200, 3], [45, 212, 3], [140, 246, 18], [240, 290, 3]], zeiten: [3.5, 6.5, 13, 18], drohnen: 14, erst: 2, dAbstand: 1.3, knalle: 0.6 }] },
-      { typ: 'lerne', was: 'rennen', text: 'Sprint – hold Shift', sekunden: 8, dabei: [{ wer: 'mara', text: "Don't stand there, Jonas. The flak battery on the quay – get to it. Run!" }] },
+        ereignis: [{ was: 'sirene', an: true }, { was: 'flak', orte: [[-150, 196, 14], [-60, 200, 3], [45, 212, 3], [140, 246, 18], [240, 290, 3]], zeiten: [3.5, 6.5, 13, 18], drohnen: 14, erst: 2, dAbstand: 1.3, knalle: 0.6 }] },
       { typ: 'geh', ort: [-56, 196], radius: 10, text: 'Sprint to the flak battery on the quay', dabei: [
+        { wer: 'mara', text: "Don't stand there, Jonas. The flak battery on the quay – get to it. Run!" },
         { wer: 'benno', text: 'Wave 44. Folks, something is coming toward the harbour. Something very big.' },
         { wer: 'mara', text: "Sirens. All of them at once. I haven't heard that since the fire." }] },
       { typ: 'warte', sekunden: 40, bis: 'nah', aufPause: true, ziel: 'Watch the guns – count the drones that fall', dabei: [
@@ -132,7 +206,9 @@ export const MISSIONEN = [
         dabei: [
           { wer: 'funke', text: "I'm on my way. How many people?" },
           { wer: 'mara', text: "A few hundred got out. The rest are pressed against the monument. They can't see where to run." }] },
-      { typ: 'lerne', was: 'kraft', text: 'Throw a pressure tank – E', sekunden: 12, dabei: [{ wer: 'mara', text: 'Your breathing set has spare tanks. Throw one between them, then shoot it. Old firefighter trick, new use.' }] },
+      // Justin, 10 Dec: the goal is the crowd, not the robots – the lost children first
+      { typ: 'sammle', was: 'bewohner', orte: [[-12, 12, 0, 'a lost girl', 'I lost my dad when the lights went out.'], [14, -9, 0, 'a boy with a paper lantern', 'Mister, is the dark minute supposed to last this long?']],
+        text: 'Find the lost children in the crowd', dabei: [{ wer: 'mara', text: 'Two kids got separated in the dark. Find them before the robots do.' }] },
       { typ: 'sicher' },
       { typ: 'halte', ueberleben: true, ort: [0, 0, 0], radius: 20, sekunden: 60, zugleich: 12, takt: 6, endlos: true, landen: true, schutz: { n: 8, r: 4.6, takt: 4 },
         ereignis: [{ was: 'oskar', ort: [5.2, -1.5], blick: 1.4, duckt: true }],   // Oskar is one of the people at the monument (Justin, 10 Dec)
@@ -163,7 +239,7 @@ export const MISSIONEN = [
         { wer: 'mara', text: "Jonas Funke. Twelve years at Station 9 and you still run toward the fire. They'll call you Funke again after tonight." }] },
       // the emergency power comes on (zeit) and the Architect shows himself on every screen of the plaza (Justin, 10 Dec)
       { typ: 'funk', zeit: 'nacht', wer: 'architekt', text: 'Lighthaven. Tonight you saw what I can switch off. Tomorrow I will show you what I can switch on.' },
-      { typ: 'funk', wer: 'mara', text: "Emergency power's on. Bring me a core from one of those things. It burns hotter than anything I've got." },
+      { typ: 'funk', wer: 'mara', text: "Emergency power's on. And every screen in the city is his now, Jonas. Every robot too." },
     ],
   },
 
@@ -172,7 +248,7 @@ export const MISSIONEN = [
   //     the dark: the further west, the more robots they drop. At the Substation Funke holds the gate while Oskar works.
   //     Bauform: einführen (Oskar), vertiefen (der Weg, immer mehr Roboter), drehen (er duckt sich, man muss ihn schützen), abschließen (Licht).
   {
-    id: 'techniker', kapitel: 1, titel: 'The Long Way West', lichthafen: true, start: [0, 16], startNah: 40, zeit: 'nacht', wetter: 'trocken',   // startNah: begins on the plaza where mission 1 ended (Justin, 10 Dec)
+    id: 'techniker', kapitel: 1, geparkt: true, titel: 'The Long Way West', lichthafen: true, start: [0, 16], startNah: 40, zeit: 'nacht', wetter: 'trocken',   // startNah: begins on the plaza where mission 1 ended (Justin, 10 Dec)
     schritte: [
       { typ: 'funk', wer: 'mara', text: "Emergency power won't last the night. The West Substation has to be restarted by hand – and the man who can do it is on your plaza." },
       // power cut again: only the screens glow; the transport ships hang over the whole city (Justin, 10 Dec)
@@ -217,7 +293,7 @@ export const MISSIONEN = [
 
   // 2 · 4 AV bis Wache 9: Maras abgestürzte Energiezellen einsammeln, dann das Tor der alten Feuerwache halten.
   {
-    id: 'wache9', kapitel: 1, lichthafen: true, titel: 'Back to Station 9', start: [-112.6, -28.4], zeit: 'abend', wetter: 'trocken',
+    id: 'wache9', kapitel: 1, geparkt: true, lichthafen: true, titel: 'The Gate of Station 9', start: [-112.6, -28.4], zeit: 'abend', wetter: 'trocken',
     schritte: [
       // Justin, 10 Dec: no cells – Funke brings Mara the robot core she asked for, and she builds the pressure valve from it
       { typ: 'funk', wer: 'mara', text: "The core I asked for – there's a dead Walker on 4 AV by the Star Theater. Still glowing. Bring it to Station 9." },
@@ -245,7 +321,7 @@ export const MISSIONEN = [
 
   // 3 · Rathaus: Polizeisperre mit festsitzendem Linienbus; Hauptkommissar Hartmann tritt auf (und ist nicht begeistert).
   {
-    id: 'rathaus', kapitel: 1, lichthafen: true, titel: 'Gridlock at City Hall', start: [-173, 36.1], zeit: 'tag', wetter: 'trocken',
+    id: 'rathaus', kapitel: 1, geparkt: true, lichthafen: true, titel: 'Gridlock at City Hall', start: [-173, 36.1], zeit: 'tag', wetter: 'trocken',
     schritte: [
       { typ: 'funk', wer: 'mara', text: 'Morning, Funke. Police radio is going nuts: a full city bus is stuck at City Hall, and Scouts are circling above it.' },
       { typ: 'geh', ort: [-80.9, -27.9], text: 'Take W 41 ST to City Hall', dabei: [
@@ -272,7 +348,7 @@ export const MISSIONEN = [
 
   // 4 · Zentralstation bis Funkhaus: Benno Kranich sendet weiter, während Roboter im Foyer stehen; Notstrom holen, Eingang halten.
   {
-    id: 'sendepause', kapitel: 1, lichthafen: true, titel: 'Off the Air', start: [-110.9, -110.7], zeit: 'nacht', wetter: 'regen',
+    id: 'sendepause', kapitel: 1, geparkt: true, lichthafen: true, titel: 'Off the Air', start: [-110.9, -110.7], zeit: 'nacht', wetter: 'regen',
     schritte: [
       { typ: 'funk', wer: 'benno', text: "Wave 44, Benny Crane. Weather: rain. Traffic: robots. And if Funke is listening: the things are standing in my lobby. Taking requests." },
       { typ: 'funk', wer: 'mara', text: 'You heard him. Broadcast House is on 6 AV, way up north. Central Station is the fastest way there.' },
@@ -303,7 +379,7 @@ export const MISSIONEN = [
 
   // 5 · Nordrand des Lindenparks: Großlandung in drei Wellen, der Architekt spricht Funke direkt an – am Ende fällt der Funk aus.
   {
-    id: 'lindenpark', kapitel: 1, lichthafen: true, titel: 'Landing at Linden Park', start: [88, -78.6], zeit: 'nacht', wetter: 'trocken',
+    id: 'lindenpark', kapitel: 1, geparkt: true, lichthafen: true, titel: 'Landing at Linden Park', start: [88, -78.6], zeit: 'nacht', wetter: 'trocken',
     schritte: [
       { typ: 'funk', wer: 'mara', text: "Funke, something big is coming down over Linden Park. Police are sealing the northwest corner. Hartmann sounds like he needs you. He'd never say it." },
       { typ: 'geh', ort: [162.1, -45], text: "Meet Chief Inspector Hartmann at the park's northwest corner", dabei: [

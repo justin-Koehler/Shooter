@@ -8,7 +8,20 @@
 import { aufStrasse, netzAn } from './pfad.js';
 import { ARTEN } from './gegner.js';
 
-export const SCHRITTE = ['funk', 'geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'setze', 'warte', 'sicher', 'begleite', 'lerne'];
+export const SCHRITTE = ['funk', 'geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'setze', 'warte', 'sicher', 'begleite', 'lerne', 'schleiche'];
+// sneaking (The Depot): guards sweep their gaze; inside a cone (reach, half angle) with a free line of sight you are seen
+export const SICHT = { weit: 15, winkel: 0.42, schwenk: 0.55 };
+export function wacheBlick(w, t) { return w[2] + Math.sin(t * SICHT.schwenk + (w[4] || 0)) * (w[3] === undefined ? 0.8 : w[3]); }
+export function gesehen(wachen, t, p, frei = () => true) {
+  for (const w of wachen) {
+    const dx = p.x - w[0], dz = p.z - w[1], d = Math.hypot(dx, dz);
+    if (d > SICHT.weit || d < 0.01) continue;
+    const g = wacheBlick(w, t), fx = Math.sin(g), fz = Math.cos(g);
+    if ((dx * fx + dz * fz) / d < Math.cos(SICHT.winkel)) continue;
+    if (frei(w[0], w[1], p.x, p.z)) return w;
+  }
+  return null;
+}
 // tutorial (step 'lerne', Justin 10 Dec): what the player has to do once, and how much of it counts
 //   laufen/rennen/feuer: seconds held, umsehen: radians turned, springen/zweit/kraft: one press
 export const UEBUNGEN = { laufen: 1.2, umsehen: 1.2, springen: 1, rennen: 1, feuer: 0.4, zweit: 1, kraft: 1 };
@@ -75,7 +88,8 @@ export function pruefe(missionen, sprecher) {
         if (u) { if (!(u.alle >= 20) || !(u.start >= 1) || !(u.mehr >= 0) || !Array.isArray(u.gegner) || !u.gegner.length) f.push(`${w}: unterwegs braucht alle (ab 20 m), start, mehr und gegner`); else for (const a of u.gegner) if (!ARTEN[a] || a === 'koloss') f.push(`${w}: unbekannter Roboter "${a}"`); }
         kampf++;
       }
-      if (['geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'begleite', 'lerne'].includes(s.typ) && (!s.text || s.text.length > 70)) f.push(`${w}: Auftragstext fehlt oder ist länger als 70 Zeichen`);
+      if (s.typ === 'schleiche') { ort(s.ort, w); if (!Array.isArray(s.wachen) || !s.wachen.length) f.push(`${w}: schleiche braucht wachen`); kampf++; }
+      if (['geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'begleite', 'lerne', 'schleiche'].includes(s.typ) && (!s.text || s.text.length > 70)) f.push(`${w}: Auftragstext fehlt oder ist länger als 70 Zeichen`);
       if (s.typ === 'lerne' && !UEBUNGEN[s.was]) f.push(`${w}: was muss eines von ${Object.keys(UEBUNGEN).join(', ')} sein`);
       if (s.ziel !== undefined && (typeof s.ziel !== 'string' || s.ziel.length > 70)) f.push(`${w}: ziel ist ein Text bis 70 Zeichen`);
       if (s.typ === 'kampf' && s.dunkel) { const k = s.dunkel; if (!(k.sekunden > 0 && k.sekunden <= 90)) f.push(`${w}: dunkel.sekunden zwischen 0 und 90`); if (k.zeigt) gegner(k.zeigt, w, 16, true); if (k.danach && !ZEITEN.includes(k.danach)) f.push(`${w}: dunkel.danach unbekannt`); for (const l of k.funk || []) funk(l, w); }
@@ -86,8 +100,8 @@ export function pruefe(missionen, sprecher) {
       if (s.typ === 'zerstoere' || s.typ === 'sammle') {
         if (!Array.isArray(s.orte) || s.orte.length < 1 || s.orte.length > 6) f.push(`${w}: ein bis sechs Orte`);
         else s.orte.forEach((o) => ort(o, w));
-        if (s.typ === 'zerstoere') { gegner(s.wachen, w, 4, false); if (!['stoersender', 'sendemast', 'kapsel'].includes(s.was)) f.push(`${w}: was muss stoersender, sendemast oder kapsel sein`); }
-        else if (!['zelle', 'bewohner', 'kater', 'kern', 'axt'].includes(s.was)) f.push(`${w}: was muss "zelle", "bewohner", "kater", "kern" oder "axt" sein`);
+        if (s.typ === 'zerstoere') { gegner(s.wachen, w, 4, false); if (!['stoersender', 'sendemast', 'kapsel', 'puppe'].includes(s.was)) f.push(`${w}: was muss stoersender, sendemast, kapsel oder puppe sein`); }
+        else if (!['zelle', 'bewohner', 'kater', 'kern', 'axt', 'akte'].includes(s.was)) f.push(`${w}: was muss "zelle", "bewohner", "kater", "kern", "axt" oder "akte" sein`);
         kampf++;
       }
       if (s.typ === 'funk' && s.zeit && !ZEITEN.includes(s.zeit)) f.push(`${w}: unbekannte Tageszeit`);
@@ -175,8 +189,9 @@ export class Kampagne {
       w.marke(d.orte[0]);
       for (const o of d.orte) { s.ids.push(w.objekt(d.was, o[0], o[1], d.leben || 160)); const p = w.plaetze(anzahl(d.wachen), o, 4, 12), q = liste(d.wachen); q.forEach((art, k) => { if (p[k]) w.setze(art, p[k].x, p[k].z, { wache: true }); }); }
     } else if (d.typ === 'sammle') { w.marke(d.orte[0]); for (const o of d.orte) s.ids.push(w.sammler(d.was, o[0], o[1], o[2] || 0, o[3], o[4])); }   // o: [x, z, y, name, line]
-    else if (d.typ === 'setze') { if (d.frei && w.frei) w.frei(d.frei); if (d.zeit) { w.zeit(d.zeit); this.licht = d.zeit; } if (d.wetter) w.wetter(d.wetter); if (d.schirme && w.schirme) w.schirme(d.schirme); }
+    else if (d.typ === 'setze') { if (d.frei && w.frei) for (const f of [].concat(d.frei)) w.frei(f); if (d.zeit) { w.zeit(d.zeit); this.licht = d.zeit; } if (d.wetter) w.wetter(d.wetter); if (d.schirme && w.schirme) w.schirme(d.schirme); }
     else if (d.typ === 'warte') s.uhr = d.sekunden;
+    else if (d.typ === 'schleiche') { w.marke(d.ort); s.t = 0; if (w.ereignis) w.ereignis({ was: 'wachen', liste: d.wachen }); }
     else if (d.typ === 'lerne') { s.uhr = d.sekunden || 20; s.ab = w.uebung ? w.uebung(d.was) : null; if (d.ort) w.marke(d.ort); }
     else if (d.typ === 'sicher') { this.sicherNr = nr; this.sicherLicht = this.licht; this.tode = 0; this.sicherOrt = [this.w.ort().x, this.w.ort().z]; this.ereignis.push({ typ: 'gesichert' }); }
   }
@@ -471,6 +486,12 @@ export class Kampagne {
       if (this._begleite(s, d, hier, dt)) return this.ereignis;
       fertig = Math.hypot(s.tech.x - d.ort[0], s.tech.z - d.ort[1]) <= (d.radius || 3);
       if (fertig && w.begleiter) w.begleiter({ wer: d.wer, x: s.tech.x, z: s.tech.z, gier: s.tech.gier, laeuft: false, duckt: false, arbeitet: true, frist: null });
+    } else if (d.typ === 'schleiche') {
+      s.t += dt;
+      if (w.ereignis) w.ereignis({ was: 'wachenBlick', t: s.t });
+      const wer = gesehen(d.wachen, s.t, hier, w.sichtFrei || (() => true));
+      if (wer) { w.funk('mara', d.gesehen || "They saw you! Back – out of their light!", 'jetzt'); this.ereignis.push({ typ: 'gesehen' }); this.gescheitert(); return this.ereignis; }
+      fertig = Math.hypot(hier.x - d.ort[0], hier.z - d.ort[1]) < (d.radius || 4);
     } else if (d.typ === 'lerne') {
       // done once the player did it (or after a while, or with "next": the tutorial never blocks)
       s.uhr -= dt;

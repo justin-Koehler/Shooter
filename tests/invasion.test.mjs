@@ -30,7 +30,7 @@ test('mission 1: night at the harbour, the giant and the drones, sirens, the gun
   assert.ok(M.start[1] > 180, 'starts on the Harbor Front');
   const ev = M.schritte.flatMap((s) => [...(s.ereignis || []), ...(s.phasen || []).flatMap((q) => q.ereignis || [])].map((e) => e.was));
   for (const was of ['invasion', 'sirene', 'flak', 'strom', 'zumPlatz', 'polizei']) assert.ok(ev.includes(was), was);
-  assert.ok(['rennen', 'kraft'].every((w) => M.schritte.some((s) => s.typ === 'lerne' && s.was === w)), 'sprinting and the tank are learned inside the story (Justin, 10 Dec)');
+  assert.ok(M.schritte.find((s) => s.typ === 'funk').text.includes('dark minute'), 'it starts with the dark minute for the 212 (big story draft, 10 Dec)');
   const inv = M.schritte.find((s) => s.typ === 'funk').ereignis.find((e) => e.was === 'invasion');
   assert.ok(inv.riese && inv.n >= 12, 'a giant and many drones');
   const strom = M.schritte.find((s) => (s.ereignis || []).some((e) => e.was === 'strom'));

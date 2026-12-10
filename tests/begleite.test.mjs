@@ -111,7 +111,7 @@ test('begleite: he calls out robots relative to where the player looks', () => {
 
 test('mission 2 of chapter 1: escort the technician from the Plaza to the West Substation, then the power comes back', () => {
   const ids = fokusMissionen(MISSIONEN).map((m) => m.id);
-  assert.equal(ids[ids.indexOf('blech') + 1], 'techniker');   // right after the plaza (the prologue comes first since 10 Dec)
+  assert.ok(MISSIONEN.some((m) => m.id === 'techniker'), 'parked for a later chapter (big story draft, 10 Dec)');
   assert.ok(MISSIONEN.some((m) => m.id === 'sendepause'), 'the old mission stays in the code for later');
   const m = MISSIONEN.find((x) => x.id === 'techniker');
   assert.equal(m.kapitel, 1);

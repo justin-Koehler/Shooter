@@ -21,8 +21,9 @@ const alleZeilen = MISSIONEN.flatMap(zeilen);
 test('Umfang: 6 Kapitel, 28 bis 32 Missionen, 4 bis 6 je Kapitel', () => {
   assert.equal(KAPITEL.length, 6);
   assert.ok(KAPITEL.every((k) => typeof k === 'string' && k.length >= 3), 'jedes Kapitel hat einen Namen');
-  assert.ok(MISSIONEN.length >= 28 && MISSIONEN.length <= 32, `${MISSIONEN.length} Missionen`);
-  for (let k = 1; k <= 6; k++) { const n = imKapitel(k).filter((m) => !m.prolog).length; assert.ok(n >= 4 && n <= 6, `Kapitel ${k} hat ${n} Missionen`); }   // the prologue (Day Shift) comes on top
+  const aktiv = MISSIONEN.filter((m) => !m.geparkt && !m.prolog);   // parked missions wait for later chapters (big story draft, 10 Dec)
+  assert.ok(aktiv.length >= 28 && aktiv.length <= 32, `${aktiv.length} Missionen`);
+  for (let k = 1; k <= 6; k++) { const n = imKapitel(k).filter((m) => !m.prolog && !m.geparkt).length; assert.ok(n >= 4 && n <= 6, `Kapitel ${k} hat ${n} Missionen`); }   // the prologue (Day Shift) comes on top
   assert.deepEqual(pruefe(MISSIONEN, SPRECHER), []);
 });
 
@@ -86,7 +87,7 @@ test('Schwierigkeit steigt: Kapitel 1 klein und ohne Brecher, neue Roboter und Z
     for (const s of m.schritte) {
       const g = s.gegner || s.begleit || s.wachen || {};
       if (g.brecher) assert.ok(m.kapitel >= ab.brecher, `${name(m)}: Brecher schon in Kapitel ${m.kapitel}`);
-      if (s.typ === 'zerstoere') assert.ok(m.kapitel >= ab[s.was], `${name(m)}: ${s.was} schon in Kapitel ${m.kapitel}`);
+      if (s.typ === 'zerstoere' && s.was !== 'puppe') assert.ok(m.kapitel >= ab[s.was], `${name(m)}: ${s.was} schon in Kapitel ${m.kapitel}`);
       // player's ruling (9 December): mission 1 holds the plaza two minutes until the police arrive
       if (s.typ === 'halte') assert.ok(s.sekunden >= 30 && s.sekunden <= (m.id === 'blech' ? 120 : 90), `${name(m)}: halte ${s.sekunden} s`);
       if (m.kapitel === 1 && (s.typ === 'kampf' || s.typ === 'halte')) {

@@ -5,7 +5,7 @@ import { MISSIONEN } from '../quelle/kampagne_daten.js';
 
 test('Fokus: Kapitel 1 der Bibel hat drei Aufträge, alle vorhanden', () => {
   const m = fokusMissionen(MISSIONEN);
-  assert.deepEqual(m.map((x) => x.id), ['tagschicht', 'blech', 'techniker', 'wache9', 'rathaus', 'sendepause', 'lindenpark']);   // 10 Dec: prologue + reworked chapter 1
+  assert.deepEqual(m.map((x) => x.id), ['tagschicht', 'malfunctions', 'station9', 'depot', 'blech']);   // 10 Dec: the big story draft
   assert.ok(m.every((x) => x.kapitel === FOKUS.kapitel));
 });
 

@@ -202,3 +202,12 @@ test('varied lines: the monument call is not always the same', async () => {
   assert.equal(SPRUECHE.leuteFort[0], "They're taking someone from the monument! Ten seconds, Jonas!", 'the recorded line stays first');
   for (const l of Object.values(SPRUECHE).flat()) assert.ok(l.length <= 170);
 });
+
+test('schleiche: im Sichtkegel mit freier Sicht gesehen, hinter Deckung oder seitlich nicht', async () => {
+  const { gesehen, SICHT } = await import('../quelle/kampagne.js');
+  const w = [[0, 0, 0, 0]];   // looking toward +z, no sweep
+  assert.ok(gesehen(w, 0, { x: 0, z: 8 }));
+  assert.equal(gesehen(w, 0, { x: 8, z: 1 }), null, 'to the side');
+  assert.equal(gesehen(w, 0, { x: 0, z: SICHT.weit + 2 }), null, 'too far');
+  assert.equal(gesehen(w, 0, { x: 0, z: 8 }, () => false), null, 'behind cover');
+});

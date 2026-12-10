@@ -162,7 +162,7 @@ export class Kampfbild {
   // Ein Ding aus dinge.js zeigen: zerstörbares Ziel oder Aufsammler.
   zeige(d) {
     const mod = this.modelle[d.art];
-    const o = d.art === 'bewohner' ? bewohnerFigur(d.nr || d.id, this.leute) : d.art === 'kater' ? katerFigur() : mod ? alsObjekt(mod, (ar) => artMaterial(this.M, ar)) : d.ziel ? ersatzZiel(d.art) : new THREE.Mesh(new THREE.OctahedronGeometry(0.3), new THREE.MeshBasicMaterial({ color: d.art === 'herz' ? 0x3dff8a : d.art === 'kern' ? 0xff6a1a : d.art === 'axt' ? 0xff2a1a : 0x3fd0ff }));
+    const o = d.art === 'bewohner' ? bewohnerFigur(d.nr || d.id, this.leute) : d.art === 'kater' ? katerFigur() : mod ? alsObjekt(mod, (ar) => artMaterial(this.M, ar)) : d.ziel ? ersatzZiel(d.art) : new THREE.Mesh(new THREE.OctahedronGeometry(0.3), new THREE.MeshBasicMaterial({ color: d.art === 'herz' ? 0x3dff8a : d.art === 'kern' ? 0xff6a1a : d.art === 'axt' ? 0xff2a1a : d.art === 'akte' ? 0xf4f0e0 : 0x3fd0ff }));
     o.position.set(d.x, d.art === 'bewohner' || d.art === 'kater' ? (d.y || 0) : d.ziel ? 0 : 0.9, d.z);
     o.traverse((x) => { if (x.isMesh) { x.castShadow = !!d.ziel; x.userData.mat = x.material; } });
     this.scene.add(o);

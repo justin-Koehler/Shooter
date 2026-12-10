@@ -354,9 +354,9 @@ async function start() {
   const uebung = { laufen: 0, umsehen: 0, rennen: 0, feuer: 0, gier: null };
   // skill tree (fertigkeiten.js): points from missions, side goals and plaza waves, spent in the Station 9 workshop
   let skill = liesSkill(merk.hol('fertigkeiten'));
-  const skillTabellen = { funke: FUNKE, faust: FAUST, blitz: BLITZ_WERTE };
+  const skillTabellen = { funke: FUNKE, faust: FAUST, blitz: BLITZ_WERTE, axt: AXT };
   wendeSkill(skill, skillTabellen);
-  const skillFrei = () => ({ zweit: merk.hol('frei_zweit') === '1' || kampagneStand() > MISSIONEN.findIndex((m) => m.id === 'wache9') });
+  const skillFrei = () => ({ wendt: merk.hol('frei_wendt') === '1', zweit: merk.hol('frei_zweit') === '1' || kampagneStand() > MISSIONEN.findIndex((m) => m.id === 'wache9') });
   const skillPunkt = (r, warum) => { skill = r.st; merk.setz('fertigkeiten', JSON.stringify(skill)); if (r.dazu > 0) anzeige.hinweis(`+${r.dazu} skill point${r.dazu > 1 ? 's' : ''}${warum ? ' – ' + warum : ''} · Station 9 workshop`, 3); };
   const werkstatt = () => {
     const frei = skillFrei(), L = $('w-liste');
@@ -436,7 +436,9 @@ async function start() {
     // which weapons the story allows (prologue: none, then only the axe); 'alle' afterwards
     waffen: (art) => { lauf.waffen = art; if (art === 'axt') { waffe = 'axt'; axt.ziehe(); } if (art === 'keine') waffe = 'gewehr'; },
     // something Mara builds in the story (chapter 1, mission 3: the pressure valve on the right mouse button)
-    frei: (was) => { merk.setz('frei_' + was, '1'); anzeige.hinweis(was === 'zweit' ? 'New: vent pressure – right click' : 'New ability', 2.4); },
+    frei: (was) => { merk.setz('frei_' + was, '1'); anzeige.hinweis(was === 'zweit' ? 'New: vent pressure – right click' : was === 'wendt' ? "Unlocked in the Station 9 workshop: Wendt's Grip" : 'New ability', 2.4); },
+    // line of sight from a guard to the player (sneaking): nothing solid in between
+    sichtFrei: (x1, z1, x2, z2) => { const dx = x2 - x1, dz = z2 - z1, d = Math.hypot(dx, dz) || 1; return raum.strahl(x1, 1.6, z1, dx / d, 0, dz / d, d - 0.6) === null; },
     schirme: (art) => { spiel.schirme = art; if (W.schirme) W.schirme(art); },
     wetter: (was) => { wetter.erzwinge(was); wetter.rest = 1e9; },
     // back to a point: inside a building, onto the nearest floor of it (the mission start: its own start point)
@@ -1386,6 +1388,7 @@ async function start() {
         else if (e.typ === 'schiffAbgeschossen') { if (lauf.wellen) lauf.punkte += 400; anzeige.hinweis('Landing ship down  +400', 1.6); }
         else if (e.typ === 'gesammelt' && e.ding.art === 'herz') anzeige.hinweis('+35 health', 1.2);
         else if (e.typ === 'gesammelt' && e.ding.art === 'axt') { lauf.waffen = 'axt'; waffe = 'axt'; axt.ziehe(); klang.blech(0, false); klang.schwung(true); anzeige.hinweis('The fire axe – left click strike, right click sweep, flick the mouse to change your guard', 4); }
+        else if (e.typ === 'gesammelt' && e.ding.art === 'akte') { anzeige.hinweis(e.ding.satz || 'A document', 5); klang.marker(true); }
         else if (e.typ === 'gesammelt' && (e.ding.art === 'bewohner' || e.ding.art === 'kater')) {
           const n = e.ding.name || 'Resident';
           anzeige.hinweis(e.ding.satz ? `${n[0].toUpperCase() + n.slice(1)}: “${e.ding.satz}”` : `${n[0].toUpperCase() + n.slice(1)}: out of the flat, down the stairs, out the door.`, 3.2); klang.marker(true);

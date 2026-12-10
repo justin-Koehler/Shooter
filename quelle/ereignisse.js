@@ -31,7 +31,7 @@
 import * as THREE from 'three';
 import { Flotte } from './flotte.js';
 import { Flakbild } from './flakbild.js';
-import { alsObjekt } from './modelle.js';
+import { alsObjekt, flach } from './modelle.js';
 import { figurNetz, polizistNetz, technikerNetz } from './leute.js';
 
 const ORANGE = 0xff6a1a;
@@ -463,6 +463,34 @@ export class Ereignisse {
       });
     } else if (e.was === 'baustelle') {
       this._baustelle(e);
+    } else if (e.was === 'wachen') {
+      // The Depot: guard robots with their light cones on the ground (kampagne.js, step 'schleiche')
+      for (const g of this.wachen || []) { this.w.scene.remove(g.n); this.w.scene.remove(g.k); }
+      const SW = 15, WI = 0.42;
+      this.wachen = e.liste.map((w) => {
+        const n = this._netz(W.modelle && W.modelle.laeufer ? alsObjekt(W.modelle.laeufer, (a) => a === 'lichtauge' ? new THREE.MeshBasicMaterial({ color: 0xff3a2a }) : a === 'panzer' ? new THREE.MeshStandardMaterial({ color: 0x3a3f48, roughness: 0.5, metalness: 0.5 }) : new THREE.MeshStandardMaterial({ color: 0x22252a, roughness: 0.6 })) : bauroboterNetz());
+        n.position.set(w[0], 0, w[1]);
+        const k = this._netz(new THREE.Mesh(new THREE.CircleGeometry(SW, 24, Math.PI / 2 - WI, 2 * WI), new THREE.MeshBasicMaterial({ color: 0xff4a2a, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide })));
+        k.rotation.x = -Math.PI / 2; k.position.set(w[0], 0.06, w[1]);
+        this._kasten(w[0], w[1], 0.5, 2);
+        return { w, n, k };
+      });
+    } else if (e.was === 'wachenBlick') {
+      for (const g of this.wachen || []) { const w = g.w, a = w[2] + Math.sin(e.t * 0.55 + (w[4] || 0)) * (w[3] === undefined ? 0.8 : w[3]); g.n.rotation.y = a + Math.PI; g.k.rotation.z = a - Math.PI / 2; }
+    } else if (e.was === 'reihen') {
+      // rows of switched-off robots in the depot, all with the same core (instanced: one mesh per part)
+      const [x0, z0] = e.ort, nx = e.nx || 8, nz = e.nz || 6, ab = e.abstand || 2.6;
+      const M = W.modelle && W.modelle.laeufer;
+      if (M) {
+        const teile = flach(M);
+        const mats = { panzer: new THREE.MeshStandardMaterial({ color: 0x4a4f58, roughness: 0.5, metalness: 0.5 }), lichtauge: new THREE.MeshBasicMaterial({ color: 0xff7a2a }), metall: new THREE.MeshStandardMaterial({ color: 0x2a2d33, roughness: 0.6, metalness: 0.6 }) };
+        const o = new THREE.Object3D();
+        for (const t of teile) {
+          const im = this._netz(new THREE.InstancedMesh(t.geo, mats[t.art] || mats.metall, nx * nz)); let i = 0;
+          for (let a = 0; a < nx; a++) for (let b = 0; b < nz; b++) { o.position.set(x0 + a * ab, 0, z0 + b * ab); o.rotation.y = e.blick || 0; o.updateMatrix(); im.setMatrixAt(i++, o.matrix); }
+          im.instanceMatrix.needsUpdate = true; im.frustumCulled = false;
+        }
+      }
     } else if (e.was === 'bauschirm') {
       this.bauSchirmText(e.zeilen || ['MALFUNCTION', 'PLEASE STAY CALM']);
     } else if (e.was === 'starren') {

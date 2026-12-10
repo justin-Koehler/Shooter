@@ -5,10 +5,10 @@
 // Each step multiplies or adds to the hero's numbers (FUNKE in funke.js, FAUST and BLITZ in helden.js): { ziel, pfad, mal | plus }.
 export const BAEUME = {
   funke: { name: 'Fire Rifle', stufen: [
+    { name: "Wendt's Grip", text: 'Axe strikes hit 15 % harder – the way Wendt taught you', frei: 'wendt', w: [['axt', 'leicht.schaden', 'mal', 1.15], ['axt', 'schwer.schaden', 'mal', 1.15]] },
     { name: 'Hot Rounds', text: 'Rifle rounds hit 10 % harder', w: [['funke', 'gewehr.schaden', 'mal', 1.1]] },
     { name: 'Pressure Valve', text: 'Venting hits 25 % harder', frei: 'zweit', w: [['funke', 'ablassen.basis', 'mal', 1.25], ['funke', 'ablassen.jeStufe', 'mal', 1.25]] },
     { name: 'Quick Ember', text: 'The rifle heats 20 % faster', w: [['funke', 'ueberhitzen.jeTreffer', 'mal', 1.2]] },
-    { name: 'Long Breath', text: 'The heat holds 1.5 s longer before it cools', w: [['funke', 'ueberhitzen.kuehlNach', 'plus', 1.5]] },
     { name: 'Backdraft', text: 'Venting reaches 4 m further and pushes harder', frei: 'zweit', w: [['funke', 'ablassen.reichweite', 'plus', 4], ['funke', 'ablassen.stoss', 'mal', 1.3]] },
   ] },
   granit: { name: 'Stone Fists', stufen: [
