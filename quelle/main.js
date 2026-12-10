@@ -30,6 +30,7 @@ import { STUFEN, startStufe, regle, neuerRegler } from './stufen.js';
 import { platzWelle, verstaerke } from './platzwellen.js';
 import { finisherZiel, angeschlagen, finisherSpruch, FINISHER } from './finisher.js';
 import { Axt, AXT, gross, geblockt } from './axt.js';
+import { sterne as sterneVon, sternText } from './sterne.js';
 import { BAEUME, lies as liesSkill, missionGeschafft, platzWelle as platzPunkte, naechste as naechsterSkill, kaufe as kaufeSkill, wende as wendeSkill } from './fertigkeiten.js';
 import { BLITZ as BLITZ_WERTE } from './helden.js';
 import { Wetter } from './wetter.js';
@@ -654,7 +655,7 @@ async function start() {
     klang.start(); stimme.lade();
     // the campaign plays in Lighthaven: from the old city, switch over first
     if (a === 'kampagne' && !lichthafen) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('seite', 'kampagne'); location.href = u.href; return; }
-    if (a === 'kampagne') { menue.kampagne(MISSIONEN, KAPITEL, kampagneStand()); if (lauf.art !== 'menue') zumMenue(); menue.zeige('kampagne'); }
+    if (a === 'kampagne') { menue.kampagne(MISSIONEN, KAPITEL, kampagneStand(), JSON.parse(merk.hol('sterne') || '{}')); if (lauf.art !== 'menue') zumMenue(); menue.zeige('kampagne'); }
     else if (a === 'fortsetzen') beginne('kampagne', { mission: kampagneStand() });
     else if (a === 'mission') beginne('kampagne', { mission: parseInt(w, 10) || 0 });
     else if (a === 'neu') {
@@ -1378,6 +1379,7 @@ async function start() {
             if (spiel.heldId === 'volta') volta.energie = Math.min(volta.energie + GEFUEHL.nahEnergie, 100);
             else if (spiel.heldId === 'granit') held.ausdauer = Math.min(held.ausdauerMax, held.ausdauer + GEFUEHL.nahEnergie);
           }
+          if (lauf.abschuesse) lauf.abschuesse.push(lauf.missionUhr || 0);
           lauf.roboter++; if (lauf.wellen) { const pk = punkteFuer(e.g.art, lauf.wellen.welle, e.kopf); lauf.punkte += pk; anzeige.hinweis(`+${pk}${e.kopf ? '  Headshot' : ''}`, 0.9); } }
         else if (e.typ === 'schiffAbgeschossen') { if (lauf.wellen) lauf.punkte += 400; anzeige.hinweis('Landing ship down  +400', 1.6); }
         else if (e.typ === 'gesammelt' && e.ding.art === 'herz') anzeige.hinweis('+35 health', 1.2);
@@ -1470,10 +1472,19 @@ async function start() {
       }
       if (lauf.art === 'mit') { ereignisse.schritt(dt); feuerbild.schritt(dt, [], flaschen.liste); qualm.schritt(dt); }   // co-op guest: the host's story events and Funke's tank, as pictures
       if (lauf.kampagne && !lauf.tot) {
+        lauf.missionUhr = (lauf.missionUhr || 0) + dt;
         ereignisse.schritt(dt);
         for (const e of lauf.kampagne.schritt(dt)) {
           if (koop.wirt() && ['start', 'geschafft', 'gesichert', 'leuteWeg', 'ende'].includes(e.typ)) netz.sende('ke', { typ: e.typ, titel: e.mission && e.mission.titel, kapitel: e.mission && e.mission.kapitel, rest: e.rest });
-          if (e.typ === 'start') { lauf.gefallen = false; lauf.verloren = false; }
+          if (e.typ === 'start') { lauf.gefallen = false; lauf.verloren = false; lauf.missionUhr = 0; lauf.abschuesse = []; lauf.finisher = 0; lauf.gerettet = 0; }
+          if (e.typ === 'geschafft' && !koop.gast()) {
+            // stars (sterne.js): time, combo, saved – the best result per mission is kept; all three the first time: a skill point
+            const st = sterneVon(e.mission, { dauer: lauf.missionUhr || 0, finisher: lauf.finisher, abschuesse: lauf.abschuesse, verloren: lauf.verloren, gefallen: lauf.gefallen, gerettet: lauf.gerettet });
+            const alle = JSON.parse(merk.hol('sterne') || '{}'), vorher = alle[e.mission.id] || 0;
+            if (st.n > vorher) { alle[e.mission.id] = st.n; merk.setz('sterne', JSON.stringify(alle)); }
+            setTimeout(() => anzeige.hinweis(`${sternText(st.n)}  ${st.zeit ? 'Time ✓' : 'Time ✗'} · ${st.kombo ? 'Combo ✓' : 'Combo ✗'} · ${st.gerettet ? 'Saved ✓' : 'Saved ✗'}`, 4), 1500);
+            if (st.n === 3 && vorher < 3) { skill = { ...skill, punkte: skill.punkte + 1 }; merk.setz('fertigkeiten', JSON.stringify(skill)); setTimeout(() => anzeige.hinweis('Three stars: +1 skill point', 2.5), 5800); }
+          }
           if (e.typ === 'leuteWeg') lauf.verloren = true;
           if (e.typ === 'geschafft' && !koop.gast()) { const neben = !lauf.gefallen && !lauf.verloren; skillPunkt(missionGeschafft(skill, e.mission.id, neben), neben ? 'side goal: nobody lost, never fell' : 'mission complete'); }
           if (e.typ === 'start') { verkehr.raeumen = true; anzeige.banner(e.mission.titel, `Chapter ${e.mission.kapitel} · ${KAPITEL[e.mission.kapitel - 1] || ''}`, 3.4); klang.fanfare(); musik.beginne({ summen: e.mission.licht === 'fest' }); }

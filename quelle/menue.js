@@ -69,7 +69,7 @@ export class Menue {
   }
 
   // Liste aller Aufträge, nach Kapiteln; stand = so viele sind geschafft
-  kampagne(missionen, kapitel, stand) {
+  kampagne(missionen, kapitel, stand, sterne = {}) {
     const fertig = stand >= missionen.length, m = missionen[Math.min(stand, missionen.length - 1)];
     $('i-fort').textContent = fertig ? 'Completed' : stand > 0 ? 'Continue' : 'Begin';
     $('i-fort-klein').textContent = fertig ? 'All missions done – pick one below' : `Mission ${stand + 1} of ${missionen.length}: ${m.titel}`;
@@ -86,6 +86,7 @@ export class Menue {
       const b = document.createElement('button'), nr = document.createElement('i'), t = document.createElement('span');
       nr.textContent = i + 1; t.textContent = i <= stand ? mi.titel : '– locked –';
       b.append(nr, t);
+      if (i <= stand && sterne[mi.id] !== undefined) { const st = document.createElement('small'); st.className = 'sterne'; st.textContent = '★'.repeat(sterne[mi.id]) + '☆'.repeat(3 - sterne[mi.id]); b.append(st); }
       if (i > stand) b.className = 'zu'; else { b.dataset.a = 'mission'; b.dataset.w = i; if (i === stand) b.className = 'naechste'; }
       L.appendChild(b);
     });
