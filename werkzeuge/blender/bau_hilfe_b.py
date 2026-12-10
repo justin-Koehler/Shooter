@@ -190,6 +190,15 @@ def anker(S, xc, zc, g, a0, a1, m):
         S.prisma([(xc + s * 0.76 * g, zb - 0.06 * g), (xc + s * 0.38 * g, zb - 0.06 * g), (xc + s * 0.7 * g, zb + 0.3 * g)], a0, a1, m, 0.02)
 
 
+def markise(S, x0, x1, zt, tief, m1, m2, n=None):
+    """Striped awning (profile as in haeuser.ladenfront)."""
+    n = n or max(4, int((x1 - x0) / 0.5))
+    for i in range(n):
+        xa, xb = x0 + (x1 - x0) * i / n, x0 + (x1 - x0) * (i + 1) / n
+        o = W.prisma('t', [(0.0, zt), (-tief, zt - 0.6), (-tief, zt - 0.86), (-tief + 0.07, zt - 0.86), (-tief + 0.07, zt - 0.66), (0.0, zt - 0.08)], -xb, -xa, m1 if i % 2 == 0 else m2)
+        o.rotation_euler = (0, 0, PI / 2); bpy.context.view_layer.update(); rd(o, 0.02); S.teile.append(o)
+
+
 def fertig(name, seiten, koerper, extra):
     """Like haeuser.fertigbau, but several solid bodies (stone base, render upper floors, risalit …) share one cut."""
     teile, schnitte = [], []
