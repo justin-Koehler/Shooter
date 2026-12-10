@@ -39,6 +39,8 @@ export class Knallbild {
       this.knalle.push({ g, mat, ballen, welle, t: 1, gross: 1, boden: 0 });
     }
     this.n = 0;
+    // one flash of light for the newest blast (Justin, 10 Dec: cooler explosions) – it lights the street around it
+    this.licht = new THREE.PointLight(0xffa04a, 0, 30, 1.6); this.licht.visible = false; scene.add(this.licht); this.lichtK = null;
   }
 
   // dauer: a big blast (the pressure tank) takes longer to burn out
@@ -51,6 +53,7 @@ export class Knallbild {
       b.r = (k === 0 ? 0.85 : 0.45 + Math.random() * 0.35) * gross;
     }
     K.welle.position.set(x, Math.max(0.05, y - 0.7), z); K.welle.visible = y < 3;
+    this.licht.position.set(x, y + 1.2, z); this.licht.distance = 18 + 14 * gross; this.lichtK = K;
   }
 
   schritt(dt) {
@@ -59,7 +62,9 @@ export class Knallbild {
       K.t = Math.min(1, K.t + dt / (K.dauer || DAUER));
       const t = K.t, auf = 1 - Math.pow(1 - Math.min(1, t / 0.18), 3), s = auf * (1 + t * 0.35);
       K.mat.uniforms.uT.value = t;
-      for (const b of K.ballen) { b.m.position.copy(b.o).multiplyScalar(0.6 + 0.4 * auf); b.m.position.y += t * t * 1.2 * K.gross; b.m.scale.setScalar(b.r * s); }
+      // the balls rise into a mushroom: the core climbs fastest, the outer ones spread and lag
+      for (const [k, b] of K.ballen.entries()) { b.m.position.copy(b.o).multiplyScalar(0.6 + 0.6 * auf); b.m.position.y += t * t * (k === 0 ? 2.6 : 1.5) * K.gross; b.m.scale.setScalar(b.r * s * (k === 0 ? 1 + t * 0.4 : 1)); }
+      if (K === this.lichtK) { const f = Math.max(0, 1 - t / 0.45); this.licht.intensity = 90 * K.gross * f * f; this.licht.visible = f > 0; }
       const w = Math.min(1, t / 0.4);
       K.welle.scale.setScalar(0.5 + w * 3.2 * K.gross); K.welle.material.opacity = (1 - w) * 0.8;
       if (t >= 1) { K.g.visible = false; K.welle.visible = false; }

@@ -617,7 +617,7 @@
 #w-liste button.zu { opacity: .45; }
 @media (max-width: 760px) { #w-liste { grid-template-columns: 1fr; } }
 #hitze { position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; pointer-events: none; display: none; transform: rotate(140deg); }
-#hud.bogen #hitze { display: block; }
+#hud.bogen #hitze { display: none; }   /* Justin, 10 Dec: no ring – the rifle itself glows, and sprays sparks when the vent is ready */
 #hitze circle { fill: none; } #hitze circle.spur { stroke: rgba(255,255,255,.16); stroke-width: 4; stroke-dasharray: 72 100; stroke-linecap: round; }
 #hitze circle.marke { stroke: #fff; stroke-width: 9; stroke-dasharray: 0.9 100; stroke-dashoffset: -35.6; opacity: .75; }
 #hitze circle.wert { stroke: #ff7a1f; stroke-width: 4; stroke-dasharray: 0 100; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(255,122,31,.7)); transition: stroke .2s; }

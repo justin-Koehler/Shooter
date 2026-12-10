@@ -19,11 +19,11 @@ const SCHLIFF = {
     void main() {
       vec2 m = vUv - 0.5; float r2 = dot(m, m);
       // Farbsäume: wachsen zum Rand hin und bei Treffern
-      float saum = (0.0018 + 0.012 * uTreffer) * r2 * 4.0;
+      float saum = 0.012 * uTreffer * r2 * 4.0;   // only on hits: at rest the colour split turned every star green (red and blue slid off it)
       vec3 c = vec3(texture2D(tDiffuse, vUv + m * saum).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - m * saum).b);
       // Stimmung: Schatten leicht blaugrün, Lichter leicht warm, sanfte S-Kurve, etwas mehr Sättigung
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-      vec3 ton = mix(vec3(0.94, 1.0, 1.06), vec3(1.05, 1.0, 0.93), smoothstep(0.15, 0.75, l));
+      vec3 ton = mix(vec3(0.96, 0.97, 1.06), vec3(1.05, 1.0, 0.93), smoothstep(0.15, 0.75, l));   // shadows blue, not green
       vec3 g = c * mix(vec3(1.0), ton, uStimmung);
       g = mix(g, g * g * (3.0 - 2.0 * g), 0.22 * uStimmung);
       g = mix(vec3(l), g, 1.0 + 0.1 * uStimmung);

@@ -436,7 +436,8 @@ async function start() {
     // back to a point: inside a building, onto the nearest floor of it (the mission start: its own start point)
     versetze: (x, z) => {
       for (const b of W.innen || []) {
-        if (Math.hypot(x - b.start.x, z - b.start.z) < 1) return spieler.setzeOrt(b.start.x, b.start.z, b.start.gier, b.start.y + 0.05);
+        // shops you can walk into (laeden.js) have no start point – only the story buildings do (crash: 'y0.start.x', 10 Dec)
+        if (b.start && Math.hypot(x - b.start.x, z - b.start.z) < 1) return spieler.setzeOrt(b.start.x, b.start.z, b.start.gier, b.start.y + 0.05);
         if (imBau(b, x, z, 0)) return spieler.setzeOrt(x, z, spieler.gier, 0.05);
       }
       spieler.setzeOrt(x, z);
@@ -1236,6 +1237,7 @@ async function start() {
           { const g = e.g, w = Math.hypot(g.k.x - spieler.k.x, g.k.z - spieler.k.z), gross = g.art === 'brecher' ? 1.8 : g.art === 'koloss' ? 3 : g.art === 'krabbler' ? 0.3 : 1;
             _o.set(g.k.x, g.k.y + (g.a.h || 1.5) * 0.6, g.k.z);
             schuss.funkenWurf(_o, { x: 0, y: 1, z: 0 }, Math.round(30 * gross), [1.0, 0.55, 0.15], 12 + 4 * gross);
+            if (gross >= 1) { gefecht.bild.knall.zeige(_o.x, _o.y, _o.z, 0.75 * gross, 0.8 + 0.15 * gross); qualm.knall(_o, 0.5 * gross); }   // fireball, light flash, smoke
             klang.explosion(w / 18, 0.8 * gross);
             if (w < 40) { spieler.beben = Math.min(2, spieler.beben + 0.35 * gross * (1 - w / 40)); haltBild = Math.max(haltBild, gross >= 1 ? 0.045 : 0.02); } }
           // Funke: every robot that falls charges the flamethrower (slowly – it should stay something special)
@@ -1379,7 +1381,13 @@ async function start() {
         const bonus = Math.round((brenner.faktor - 1) * 100), hb = $('hitze-bonus');
         if (hb && hb.dataset.w !== String(bonus)) { hb.dataset.w = bonus; hb.textContent = bonus > 0 ? '+' + bonus + ' %' : ''; hb.className = brenner.stufe >= 7 ? 'glut' : ''; }
         // overheating you can see: sparks and embers spit from the vents, more the hotter it is; a call-out when RMB is ready
-        const hh = brenner.hitze / 100;
+        const hh = brenner.hitze / 100, bereit = brenner.ueberhitzt && !brenner.weiss;
+        // vent ready (Justin, 10 Dec): the rifle sprays sparks from its openings all the time – that is the signal, not a ring
+        if (bereit) for (const [ox, oy, oz] of SCHLITZE) {
+          _o.set(ox, oy, oz).applyQuaternion(kamera.quaternion).add(kamera.position);
+          _u.set((Math.random() - 0.5) * 0.8, 1, (Math.random() - 0.5) * 0.8).applyQuaternion(kamera.quaternion).normalize();
+          schuss.funkenWurf(_o, _u, 2, [1.0, 0.7 + 0.25 * hh, 0.3], 3.2);
+        }
         if (hh > 0.35 && Math.random() < (hh - 0.3) * 1.6) for (const [ox, oy, oz] of SCHLITZE) {
           _o.set(ox, oy, oz).applyQuaternion(kamera.quaternion).add(kamera.position);
           _u.set((Math.random() - 0.5) * 0.4, 1, (Math.random() - 0.5) * 0.4).applyQuaternion(kamera.quaternion).normalize();
