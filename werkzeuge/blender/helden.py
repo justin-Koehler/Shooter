@@ -268,7 +268,8 @@ def halligan(a, b, quer, F):
 # ================================================================================================ Ablauf
 
 from held_volta import volta
-HELDEN = {'funke': funke, 'volta': volta}
+from helden_granit import granit
+HELDEN = {'funke': funke, 'volta': volta, 'granit': granit}
 
 
 def main():
