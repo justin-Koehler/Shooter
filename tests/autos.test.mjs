@@ -49,7 +49,8 @@ test('Fuhrpark: alle Autos in einem Stapel je Material, nah voll, fern sparsam, 
   const V = new Verkehr([spur], zufall(3), { dichte: 1 });
   const F = new Fuhrpark(scene, M, Mt, parken, V, zufall(4), {}, koll);
   assert.equal(koll.length, parken.length);
-  assert.ok(F.stapel.length >= 5 && F.stapel.length <= 9, `${F.stapel.length} Stapel`);
+  assert.ok(F.stapel.length >= 5 && F.stapel.length <= 6, `${F.stapel.length} Stapel (Zeichenaufrufe)`);
+  assert.equal(F.stapel.filter((s) => s.bm.castShadow).length, 3, 'nur Lack, Matt, Metall werfen Schatten');
   assert.ok(F.stapel.every((s) => s.bm.isBatchedMesh && s.bm.instanceCount === F.eintraege.length));
   F.schritt(new THREE.Vector3(0, 2, 20), null, 1 / 60);
   const lack = F.stapel.find((s) => s.art === 'lack'), e = F.eintraege;
@@ -88,6 +89,10 @@ test('Fuhrpark: fahrende Autos geben gedrehte Kästen in Spielernähe', () => {
   const k = F.kaesten.find((b) => Math.hypot(b.cx - o.x, b.cz - o.z) < 0.01);
   assert.ok(k && k.auto && Math.abs(k.hw * 2 - a.len) < 0.01);
   assert.ok(Math.abs(Math.atan2(k.s, k.c) - Math.atan2(o.dz, o.dx)) < 1e-6, 'Kasten in Fahrtrichtung');
+  // Straße räumen: was weiter als 200 m weg ist, verschwindet gleich; was nah ist, fährt erst weg
+  V.raeumen = true;
+  F.schritt(new THREE.Vector3(o.x, 2, o.z), null, 1 / 60);
+  assert.ok(!a.weg && V.autos.some((c) => c.weg) === V.autos.some((c) => Math.hypot(V.ort(c).x - o.x, V.ort(c).z - o.z) > 200));
 });
 
 test('autoKasten: dreh = −ry (Modell-Front +x)', () => {

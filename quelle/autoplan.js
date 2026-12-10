@@ -14,7 +14,7 @@ const BREITE = { transporter: 2.0, gelaende: 2.0 };     // body width (mirrors s
 export const ZWEISPURIG = 9.5;                         // carriageway from which a street gets traffic
 export const SPUR = (breite) => (breite >= 11 ? 1.7 : 1.4);   // lane centre from the street centre line
 export const PARK = (breite) => breite / 2 - 1.1;           // parked car centre from the street centre line
-const WENDE = 8;                                       // segments of a U-turn
+const WENDE = 10;                                      // segments of a U-turn
 
 // sRGB hex -> linear [r, g, b] (what THREE.Color holds)
 export const linear = (hex) => [1, 3, 5].map((k) => { const c = parseInt(hex.slice(k, k + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
@@ -78,10 +78,13 @@ function versetzt(P, off) {
     return [p.x + mx / c * off, p.z + mz / c * off];
   });
 }
-// half circle round M from the right side (off) to the left, bulging along (tx, tz)
-function wende(M, tx, tz, off) {
+// U-turn round M from the right lane (off) to the left one, bulging along (tx, tz) out to rho: a wide balloon, not a spin
+function wende(M, tx, tz, off, rho) {
   const out = [];
-  for (let k = 1; k < WENDE; k++) { const a = Math.PI * k / WENDE, c = Math.cos(a), s = Math.sin(a); out.push([M.x - tz * off * c + tx * off * s, M.z + tx * off * c + tz * off * s]); }
+  for (let k = 1; k < WENDE; k++) {
+    const a = Math.PI * k / WENDE, r = off + (rho - off) * Math.sin(a), c = Math.cos(a) * r, s = Math.sin(a) * r;
+    out.push([M.x - tz * c + tx * s, M.z + tx * c + tz * s]);
+  }
   return out;
 }
 function schnitt(a, b, c, d) {
@@ -97,12 +100,13 @@ const verlaengert = (P, e) => {   // ends pushed out by e metres (T-junctions co
 
 // One traffic loop for a street piece P (already oriented: it starts at the far end, away from the plaza).
 function schleife(S, P, strassen) {
-  const off = SPUR(S.breite), n = P.length, E = P[n - 1], A = P[0];
+  const off = SPUR(S.breite), rho = Math.min(S.breite / 2 - 1.3, off + 2.5), n = P.length, E = P[n - 1], A = P[0];
   const te = [(E.x - P[n - 2].x), (E.z - P[n - 2].z)], ta = [(P[1].x - A.x), (P[1].z - A.z)];
   const le = Math.hypot(...te), la = Math.hypot(...ta);
   const hin = versetzt(P, off), zurueck = versetzt([...P].reverse(), off);
-  const pfad = [...hin, ...wende(E, te[0] / le, te[1] / le, off), ...zurueck, ...wende(A, -ta[0] / la, -ta[1] / la, off), hin[0]];
-  const Lp = laengen(pfad), ub = Lp[Lp.length - 1], uw = laengen(hin).pop(), uz = uw + laengen([hin[n - 1], ...wende(E, te[0] / le, te[1] / le, off), zurueck[0]]).pop();
+  const wE = wende(E, te[0] / le, te[1] / le, off, rho), wA = wende(A, -ta[0] / la, -ta[1] / la, off, rho);
+  const pfad = [...hin, ...wE, ...zurueck, ...wA, hin[0]];
+  const Lp = laengen(pfad), ub = Lp[Lp.length - 1], uw = laengen(hin).pop(), uz = uw + laengen([hin[n - 1], ...wE, zurueck[0]]).pop();
   const halte = [], hg = [];
   for (const Q of strassen) {
     if (Q === S) continue;
@@ -171,7 +175,12 @@ export function planeAutos(G, dinge = [], o = {}) {
         while (K.length > 1 && imAnderen(K[0])) { K[0] = schritt(K[0], K[1], 2); if (Math.hypot(K[1].x - K[0].x, K[1].z - K[0].z) < 2.5) K.shift(); }
         return K;
       };
-      const Q = kuerze(kuerze(P.map((p) => ({ ...p }))).reverse()).reverse();
+      const kappe = (K, d) => {   // and room for the U-turn balloon on the asphalt
+        while (K.length > 1 && d > 0) { const l = Math.hypot(K[1].x - K[0].x, K[1].z - K[0].z); if (l > d + 2.5) { K[0] = schritt(K[0], K[1], d); break; } d -= l; K.shift(); }
+        return K;
+      };
+      const rand = Math.min(S.breite / 2 - 1.3, SPUR(S.breite) + 2.5) + 1;
+      const Q = kappe(kuerze(kappe(kuerze(P.map((p) => ({ ...p }))), rand).reverse()), rand).reverse();
       if (Q.length < 2 || lang(Q) < 60) continue;
       if (platz && Math.hypot(Q[0].x - platz.x, Q[0].z - platz.z) < Math.hypot(Q[Q.length - 1].x - platz.x, Q[Q.length - 1].z - platz.z)) Q.reverse();
       spuren.push(schleife(S, Q, strassen));

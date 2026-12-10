@@ -1,6 +1,7 @@
 // Fuhrpark: draws parked and moving cars. One BatchedMesh per material holds every car type in both versions
 // (near: full model, far: <name>_lod1), so all cars together cost one draw call per material.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { flach } from './modelle.js';
 import { artMaterial } from './material.js';
 import { schraegerKasten } from './kollision.js';
@@ -13,6 +14,19 @@ export { WURF };
 export const NAMEN = ['limo', 'taxi', 'gelaende', 'transporter', 'bus', 'polizei'];
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color();
 const nichtIndiziert = (g) => (g.index ? g.toNonIndexed() : g);
+const SCHATTEN = ['lack', 'matt', 'metall'];
+// All lamps in one batch (lichtvorn): himmel.js keeps rear lights at 3/4 of the front lights at every hour, so they get 3/4 here.
+const LICHT = { lichthinten: 0.75 };
+function lampenZusammen(teile) {
+  const l = teile.filter((t) => t.art.startsWith('licht'));
+  if (l.length < 2) return teile;
+  const geos = l.map((t) => {
+    const g = nichtIndiziert(t.geo).clone(), k = LICHT[t.art] ?? 1, c = g.attributes.color.array;
+    if (k !== 1) for (let i = 0; i < c.length; i++) c[i] *= k;
+    return g;
+  });
+  return [...teile.filter((t) => !t.art.startsWith('licht')), { art: 'lichtvorn', geo: mergeGeometries(geos) }];
+}   // the big parts cast shadows; glass, chrome and lamps add draw calls, not shape
 // the box of a car standing at (x, z), nose along angle ry (model front is +x)
 export const autoKasten = (x, z, t, ry) => schraegerKasten(x, z, t.L, t.B, -ry, 0, t.H, { auto: true });
 
@@ -21,16 +35,16 @@ export class Fuhrpark {
     this.typ = {};
     this.kaesten = [];      // boxes of the moving cars near the player
     this.verkehr = verkehr;
-    this.nah = 55; this.weit = 420;
+    this.nah = 45; this.weit = 320;   // full model up close, the lean one up to 320 m, beyond that nothing
     this.eintraege = [];
     const gruppe = this.gruppe = new THREE.Group();
     gruppe.name = 'autos';
     scene.add(gruppe);
     for (const name of NAMEN) {
       if (!modelle[name]) continue;
-      const voll = flach(modelle[name]), lod = modelle[name + '_lod1'] ? flach(modelle[name + '_lod1']) : voll;
-      const box = new THREE.Box3();
-      for (const t of voll) box.union(t.geo.boundingBox);
+      const roh = flach(modelle[name]), box = new THREE.Box3();
+      for (const t of roh) box.union(t.geo.boundingBox);
+      const voll = lampenZusammen(roh), lod = modelle[name + '_lod1'] ? lampenZusammen(flach(modelle[name + '_lod1'])) : voll;
       this.typ[name] = { name, voll, lod, L: box.max.x - box.min.x, B: box.max.z - box.min.z, H: box.max.y };
     }
     const ersatz = this.typ.limo || Object.values(this.typ)[0];
@@ -62,7 +76,7 @@ export class Fuhrpark {
       const ecken = geos.reduce((s, g) => s + g.geo.attributes.position.count, 0);
       const bm = new THREE.BatchedMesh(n, ecken, 0, artMaterial(M, art));
       bm.name = 'autos_' + art; bm.frustumCulled = false; bm.sortObjects = false;
-      bm.castShadow = !art.startsWith('licht'); bm.receiveShadow = false;
+      bm.castShadow = SCHATTEN.includes(art); bm.receiveShadow = false;
       const id = {};
       for (const g of geos) id[g.t.name + g.stufe] = bm.addGeometry(g.geo);
       const irgendeine = geos[0] ? id[geos[0].t.name + geos[0].stufe] : 0;
@@ -142,6 +156,7 @@ export class Fuhrpark {
         neu = true;
       } else if (e.flug) { this._fliegt(e, t, Math.min(dt, 0.1)); neu = true; }
       const dx = e.x - kam.x, dz = e.z - kam.z, d2 = dx * dx + dz * dz;
+      if (a && V.raeumen && d2 > 40000) { a.weg = true; this._stufe(e, 0, false); continue; }   // clearing the streets: far cars just go
       const stufe = d2 > weit2 ? 0 : d2 < nah2 ? 1 : 2;
       this._stufe(e, stufe, neu || e.stufe === 0);
       if (stufe !== 1) continue;
