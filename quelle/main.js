@@ -28,6 +28,7 @@ import { Eingabe } from './eingabe.js';
 import { Spieler } from './spieler.js';
 import { STUFEN, startStufe, regle, neuerRegler } from './stufen.js';
 import { platzWelle, verstaerke } from './platzwellen.js';
+import { finisherZiel, angeschlagen, finisherSpruch, FINISHER } from './finisher.js';
 import { BAEUME, lies as liesSkill, missionGeschafft, platzWelle as platzPunkte, naechste as naechsterSkill, kaufe as kaufeSkill, wende as wendeSkill } from './fertigkeiten.js';
 import { BLITZ as BLITZ_WERTE } from './helden.js';
 import { Wetter } from './wetter.js';
@@ -930,7 +931,7 @@ async function start() {
   };
 
   // Hauptschleife
-  let zuletzt = performance.now(), fpsZeit = 0, fpsBilder = 0, zeitlupe = 0, regler = neuerRegler();
+  let zuletzt = performance.now(), fpsZeit = 0, fpsBilder = 0, zeitlupe = 0, regler = neuerRegler(), finUhr = 0, finAlt = null, finZahl = 0;
   const LICHT = { tag: 1, abend: 0.62, nacht: 0.34 };
   // --- Funke (player's table, 9 December): overheat, vent pressure (RMB), pressure tank (E), Halligan (V), flamethrower ultimate
   // a pressure tank goes off: the blast was worked out from the rifle's heat (or full force when a Breaker tore it open)
@@ -1189,6 +1190,28 @@ async function start() {
       spieler.rueckstoss += 0.011;
       spieler.gier += (Math.random() - 0.5) * 0.004;
       klang.schuss();
+    }
+    // Finisher (finisher.js): a badly damaged robot sparks; up close and in front, V takes it apart in slow motion
+    if (!imMenue && !lauf.tot) {
+      finUhr -= dt;
+      if (finUhr <= 0) {
+        finUhr = 0.25;
+        for (const g of gefecht.schlacht.gegner) if (angeschlagen(g) && Math.hypot(g.k.x - spieler.k.x, g.k.z - spieler.k.z) < 35) { _o.set(g.k.x, g.k.y + (g.a.h || 1.6) * 0.7, g.k.z); schuss.funkenWurf(_o, { x: 0, y: 1, z: 0 }, 3, [1.0, 0.6, 0.2], 3); }
+      }
+      const fz = darf ? finisherZiel(gefecht.schlacht.gegner, spieler.k, spieler.gier) : null;
+      if (fz && fz !== finAlt) anzeige.hinweis(handy ? 'Tap MELEE – finish it!' : 'V – finish it!', 1.0);
+      finAlt = fz;
+      if (fz && eingabe.einmal.has('nahkampf')) {
+        eingabe.einmal.delete('nahkampf');
+        const g = fz; _o.set(g.k.x, g.k.y + (g.a.h || 1.6) * 0.6, g.k.z);
+        g.ruestung = 0; gefecht.schlacht.treffe(g, (g.leben + 1) * 4, false, true, 6);
+        gefecht.bild.knall.zeige(_o.x, _o.y, _o.z, g.art === 'brecher' ? 1.8 : 1.1, 1.1); qualm.knall(_o, 0.8);
+        schuss.funkenWurf(_o, { x: 0, y: 1, z: 0 }, 60, [1.0, 0.6, 0.2], 16); schuss.schlag = 1;
+        klang.blech(0, true); klang.explosion(0.4, 1.4);
+        zeitlupe = Math.max(zeitlupe, FINISHER.zeitlupe); haltBild = Math.max(haltBild, 0.08); spieler.beben = Math.min(2, spieler.beben + 0.9);
+        stimme.sag(H, finisherSpruch(H, finZahl), 'leise'); anzeige.hinweis(finisherSpruch(H, finZahl++), 1.4);
+        lauf.finisher = (lauf.finisher || 0) + 1;
+      }
     }
     if (!imMenue) { kraefte.schritt(dt, darf, H); if (H === 'granit' || H === 'volta') heldenKraefte(dt, darf, H); if (istFunke) funkeKraefte(dt, darf); }
     // V: every hero has a melee blow (Funke's is the Halligan tool, in funkeKraefte)
