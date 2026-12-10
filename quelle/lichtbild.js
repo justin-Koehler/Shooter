@@ -15,6 +15,7 @@ import { bodenStoffe, baueBoden, lichtkarte, PLATZ } from './bodenbild.js';
 import { fahrbahnen } from './bodenplan.js';
 import { Tauben } from './tauben.js';
 import { stelleBau, BAUTEN } from './hausstoff.js';
+import { Hafenbild } from './hafenbild.js';
 
 // Lit windows on the greybox facades: a window grid in world space (3 m × 3.4 m), each window on or off by a hash,
 // brightness and share follow the time of day (uFenster, uAnteil: festival night bright, power cut dark).
@@ -125,7 +126,7 @@ function lcg(saat) { let s = saat >>> 0; return () => { s = (s * 1664525 + 10139
 
 const col = (hex, f = 1) => { const c = new THREE.Color(hex); c.r *= f; c.g *= f; c.b *= f; return c; };
 
-export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodenteile = null, haeuser: hausModelle = null, dinge: dingModelle = null, strasse: strassenKit = null } = {}) {
+export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodenteile = null, haeuser: hausModelle = null, dinge: dingModelle = null, strasse: strassenKit = null, hafen: hafenKit = null } = {}) {
   const G = baueGraubox();
   const r = lcg(7);
   const welt = new THREE.Group();
@@ -158,7 +159,7 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
   lichter.push(...laternen(G.teile));
 
   for (const t of G.teile) {
-    if (t.cx === undefined) continue;
+    if (t.cx === undefined || (hafenKit && (t.art === 'steg' || t.art === 'kaikante'))) continue;   // hafenbild.js draws piers and quay
     let c;
     if (t.art === 'haus') {
       if (t.ort && bauten[t.ort]) { welt.add(stelleBau(t.ort, bauten[t.ort], t, M, { schatten })); continue; }   // modelled story building instead of the grey block
@@ -297,9 +298,10 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
   }
   if (!G.lebenKoll) { G.lebenKoll = true; G.kaesten.push(...leben.plan.koll); }   // the big ones block (benches, dumpsters, booths)
   const tauben = new Tauben(scene, M, leben.plan.tauben, lcg(31), strassenKit);
+  const hafen = hafenKit ? new Hafenbild(welt, G, hafenKit, M, { schatten }) : null;
 
   return {
-    leben, tauben, haeuser: hbild, daecher,
+    leben, tauben, haeuser: hbild, daecher, hafen,
     welt, koll: G.kaesten, spuren: [], parken: [], dampf: [], karte: null, lichter, detail: { bloecke: [], anzahl: 0 },
     detailSchritt: () => {}, AUTOFARBEN, LIEFERFARBEN, graubox: G, schirme: setzeSchirme, sendung, innen: G.innen, innenLicht,
   };
