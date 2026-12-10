@@ -109,7 +109,7 @@ async function start() {
 
   melde('Loading models …', 0.3); await warte();
   const lade = (n) => (MODELLDATEN[n] ? ladeGlb(MODELLDATEN[n]) : Promise.resolve(null)).catch((e) => { throw new Error(`Model ${n} is damaged: ${e.message}`); });
-  const [mStadt, mAutos, mKampfAlt, mWaffe, mFassade, mNeon, mWache9, mBoden, mLegion] = await Promise.all(['stadt', 'autos', 'kampf', 'waffe', 'fassade', 'neon', 'wache9', 'boden', 'legion'].map(lade));
+  const [mStadt, mAutos, mKampfAlt, mWaffe, mFassade, mNeon, mWache9, mBoden, mLegion, mHaeuser] = await Promise.all(['stadt', 'autos', 'kampf', 'waffe', 'fassade', 'neon', 'wache9', 'boden', 'legion', 'haeuser'].map(lade));
   // legion.glb (werkzeuge/blender/legion.py): the designed robots, Skyhook and the Foreman replace the old ones of the same name
   const mKampf = mKampfAlt || mLegion ? { ...(mKampfAlt || {}), ...(mLegion || {}) } : null;
   const V = vorlagen();
@@ -122,7 +122,8 @@ async function start() {
   // Lighthaven is the city of the game (player's choice, 9 December). The old grid city only opens with ?stadt=alt.
   const lichthafen = url.get('stadt') !== 'alt';
   const W = lichthafen ? baueLichtbild(scene, M, { schatten: stufe === 'hoch', bauten: mWache9 && mWache9.wache9 ? { wache9: flach(mWache9.wache9) } : {},
-    bodenteile: mBoden ? Object.fromEntries(Object.entries(mBoden).map(([k, v]) => [k, flach(v)])) : null }) : baueWelt(scene, T, M, V, { fern: S.fern, kit });
+    bodenteile: mBoden ? Object.fromEntries(Object.entries(mBoden).map(([k, v]) => [k, flach(v)])) : null,
+    haeuser: mHaeuser ? Object.fromEntries(Object.entries(mHaeuser).map(([k, v]) => [k, flach(v)])) : null }) : baueWelt(scene, T, M, V, { fern: S.fern, kit });
   const GB = W.graubox;
   if (GB) { Object.assign(GRENZE, GB.grenze); nutzeNetz(GB.netz, GB.punkte); kampagneNachLichthafen(ALLE_MISSIONEN, GB.punkte); }
 
@@ -1236,6 +1237,7 @@ async function start() {
     himmel.schritt(dt, kamera, spieler.ort);
     // street life: only what is near is drawn; pigeons walk, peck and fly off from the player and from shots
     if (W.leben) W.leben.schritt(dt, kamera.position);
+    if (W.haeuser) W.haeuser.schritt(kamera.position);
     if (W.tauben) { if (eingabe.feuer && !lauf.tot) W.tauben.schreck(spieler.k.x, spieler.k.z); W.tauben.schritt(dt, spieler.k, kamera.position); }
     luft.schritt(dt, kamera, ZEITEN[spiel.zeit], wetter.regen, wetter.nass, himmel.dir, G.uNass.value);
     bild.wirkung.not = imMenue || lauf.art === 'frei' ? 0 : Math.max(0, Math.min(1, (40 - held.leben) / 32));

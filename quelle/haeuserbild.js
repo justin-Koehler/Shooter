@@ -1,0 +1,99 @@
+// Die Häuser von Lichthafen als Blender-Modelle (modelle/haeuser.glb, werkzeuge/blender/haeuser.py).
+// Jedes Grundstück bekommt einen Haustyp seines Viertels in passender Größe, gestreckt auf das Grundstück.
+// Nahe Zellen zeigen die Modelle (instanziert je Typ und Stoff), ferne die alten Kästen mit Shader-Fenstern.
+import * as THREE from 'three';
+import { hausStoffe } from './hausstoff.js';
+
+// Maße (B quer zur Straße, T tief, H Traufe/Dach) wie TYPEN in haeuser.py
+export const HAUSTYPEN = {
+  backstein_k: [10, 10, 11.5], backstein_g: [16, 15, 11.5], backstein_hoch: [16, 15, 16],
+  putz_k: [10, 10, 15], putz_g: [16, 15, 15], putz_hoch_k: [10, 10, 22], putz_hoch_g: [16, 15, 24],
+  lichter_k: [10, 10, 18], lichter_g: [16, 15, 22],
+  turm_k: [12, 12, 40], turm_g: [18, 16, 45], turm_hoch: [18, 16, 70],
+  speicher_k: [10, 12, 8], speicher_g: [16, 14, 10], speicher_hoch: [16, 14, 14],
+};
+const FAMILIE = { florian: 'backstein', linden: 'backstein', nordstadt: 'putz', theater: 'putz', lichter: 'lichter', muenz: 'turm', hafen: 'speicher' };
+const WAND = new Set(['putz', 'ziegel', 'stein', 'dach']);
+const PASTELL = ['#e9b98f', '#dcc9a2', '#b8d0c2', '#e4a993', '#c8b7d8', '#f0d89c', '#a8c5da', '#e8c4b2', '#d6dcae'];
+
+// Typ fürs Grundstück: Familie nach Viertel, dann die kleinste Streckung (Höhe zählt doppelt: Geschosse sollen passen)
+export function waehleTyp(t) {
+  const fam = FAMILIE[t.viertel] || 'putz';
+  let best = null, bs = Infinity;
+  for (const [n, [B, T, H]] of Object.entries(HAUSTYPEN)) {
+    if (!n.startsWith(fam + '_')) continue;
+    const s = Math.abs(Math.log(t.w / B)) + Math.abs(Math.log(t.d / T)) + 2 * Math.abs(Math.log((t.y1 - (t.y0 || 0)) / H));
+    if (s < bs) { bs = s; best = n; }
+  }
+  return best;
+}
+
+export const zellKey = (x, z, zelle) => Math.floor(x / zelle) + ',' + Math.floor(z / zelle);
+
+export class Haeuserbild {
+  // lose: Grundstücke [{ cx, cz, w, d, dreh, y0, y1, viertel, farbe }]; modelle: { typ: [{ art, geo }] } (flach());
+  // kaesten: { zellKey: Mesh } der fernen Kästen; nah: ab hier (m bis Zellmitte) Modelle statt Kästen
+  constructor(welt, lose, modelle, M, { schatten = false, kaesten = {}, zelle = 120, nah = 160 } = {}) {
+    this.zelle = zelle; this.nah = nah; this.kaesten = kaesten; this.letzte = null;
+    const stoff = hausStoffe(M, { hoehe: 16 });
+    const r = ((s) => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; })(11);
+    this.typen = {};
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
+    for (const t of lose) {
+      const n = waehleTyp(t);
+      if (!n || !modelle[n]) continue;
+      const [B, T, H] = HAUSTYPEN[n];
+      q.setFromAxisAngle(Y, -(t.dreh || 0));
+      m4.compose(new THREE.Vector3(t.cx, t.y0 || 0, t.cz), q, new THREE.Vector3(t.w / B, (t.y1 - (t.y0 || 0)) / H, t.d / T));
+      const putz = new THREE.Color(t.farbe || PASTELL[Math.floor(r() * PASTELL.length)]);
+      const ziegel = new THREE.Color(1, 1, 1).multiplyScalar(0.85 + r() * 0.25);
+      (this.typen[n] || (this.typen[n] = { lose: [] })).lose.push({ zelle: zellKey(t.cx, t.cz, zelle), m: m4.clone(), putz, ziegel });
+    }
+    for (const [n, T] of Object.entries(this.typen)) {
+      T.meshes = modelle[n].map(({ art, geo }) => {
+        const im = new THREE.InstancedMesh(geo, stoff(art), T.lose.length);
+        im.name = 'haus_' + n + '_' + art; im.count = 0; im.frustumCulled = false;
+        im.castShadow = schatten && WAND.has(art);   // Schatten nur von den großen Flächen im.receiveShadow = art !== 'leucht';
+        if (art === 'putz' || art === 'ziegel') im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(T.lose.length * 3), 3);
+        im.userData.art = art;
+        welt.add(im);
+        return im;
+      });
+    }
+  }
+
+  // Zellen nah/fern umschalten, sobald die Kamera 12 m weiter ist
+  schritt(pos) {
+    if (this.letzte && Math.hypot(pos.x - this.letzte.x, pos.z - this.letzte.z) < 12) return;
+    this.letzte = { x: pos.x, z: pos.z };
+    const Z = this.zelle, nahe = new Set();
+    for (const k in this.kaesten) {
+      const [i, j] = k.split(',').map(Number);
+      const nah = Math.hypot((i + 0.5) * Z - pos.x, (j + 0.5) * Z - pos.z) < this.nah;
+      this.kaesten[k].visible = !nah;
+      if (nah) nahe.add(k);
+    }
+    for (const T of Object.values(this.typen)) {
+      let c = 0;
+      for (const l of T.lose) {
+        if (!nahe.has(l.zelle)) continue;
+        for (const im of T.meshes) {
+          im.setMatrixAt(c, l.m);
+          if (im.instanceColor) im.setColorAt(c, im.userData.art === 'putz' ? l.putz : l.ziegel);
+        }
+        c++;
+      }
+      for (const im of T.meshes) {
+        im.count = c; im.instanceMatrix.needsUpdate = true;
+        if (im.instanceColor) im.instanceColor.needsUpdate = true;
+      }
+    }
+  }
+
+  // Dreiecke, die gerade gezeichnet werden (für Tests und Rauchtest)
+  dreiecke() {
+    let n = 0;
+    for (const T of Object.values(this.typen)) for (const im of T.meshes) n += im.count * (im.geometry.index ? im.geometry.index.count : im.geometry.attributes.position.count) / 3;
+    return n;
+  }
+}

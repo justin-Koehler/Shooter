@@ -1,6 +1,7 @@
 // Lichthafen greybox picture (Phase 2): draws baueGraubox().teile as a few merged meshes with vertex colours.
 // Returns an object shaped like baueWelt()'s, so main.js can use either city.
 import { laternen } from './leitweg.js';
+import { Haeuserbild, waehleTyp, zellKey } from './haeuserbild.js';
 import * as THREE from 'three';
 import { baueGraubox } from './lichtgrau.js';
 import { LICHTHAFEN as L } from './lichthafen.js';
@@ -120,7 +121,7 @@ function lcg(saat) { let s = saat >>> 0; return () => { s = (s * 1664525 + 10139
 
 const col = (hex, f = 1) => { const c = new THREE.Color(hex); c.r *= f; c.g *= f; c.b *= f; return c; };
 
-export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodenteile = null } = {}) {
+export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodenteile = null, haeuser: hausModelle = null } = {}) {
   const G = baueGraubox();
   const r = lcg(7);
   const welt = new THREE.Group();
@@ -128,6 +129,7 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
   const boden = new Sammler(), asphalt = new Sammler(), haeuser = new Sammler(), fassaden = new Sammler(), wasser = new Sammler(), schirme = new Sammler(), lampen = new Sammler();
   const vfarbe = Object.fromEntries(Object.entries(L.viertel).map(([k, v]) => [k, v.farbe]));
   const lichter = [];
+  const zellen = {}, lose = [];   // Häuser als Modelle (haeuserbild.js): ihre fernen Kästen je Zelle
 
   // far ground under everything, then the water, then the city floor on top
   boden.flaeche([{ x: -2000, z: -2000 }, { x: 2000, z: -2000 }, { x: 2000, z: 2000 }, { x: -2000, z: 2000 }], -0.05, col('#55585c'));
@@ -157,6 +159,11 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
       if (t.ort && bauten[t.ort]) { welt.add(stelleBau(t.ort, bauten[t.ort], t, M, { schatten })); continue; }   // modelled story building instead of the grey block
       if (t.farbe) c = col(t.farbe);
       else { c = col(FARBE.grau).lerp(col(vfarbe[t.viertel] || FARBE.grau), 0.3); c.multiplyScalar(0.85 + r() * 0.25); }
+      if (hausModelle && hausModelle[waehleTyp(t)]) {
+        const k = zellKey(t.cx, t.cz, 120);
+        (zellen[k] || (zellen[k] = new Sammler())).kasten(t, c, c.clone().multiplyScalar(0.7)); lose.push(t);
+        continue;
+      }
       fassaden.kasten(t, c, c.clone().multiplyScalar(0.7));
       continue;
     }
@@ -187,7 +194,11 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
   const mBoden = boden.mesh(BS.grund, 'boden'); mBoden.receiveShadow = true;
   const mAsphalt = asphalt.mesh(BS.asphalt, 'asphalt'); mAsphalt.receiveShadow = true;
   const mHaus = haeuser.mesh(M.matt, 'haeuser'); mHaus.castShadow = true; mHaus.receiveShadow = true;
-  const mFassade = fassaden.mesh(fensterStoff(M.matt), 'fassaden'); mFassade.castShadow = true; mFassade.receiveShadow = true;
+  const fStoff = fensterStoff(M.matt);
+  const mFassade = fassaden.mesh(fStoff, 'fassaden');
+  const kaesten = {};
+  for (const k in zellen) { const m = zellen[k].mesh(fStoff, 'fern_' + k); m.castShadow = true; m.receiveShadow = true; kaesten[k] = m; welt.add(m); }
+  const hbild = lose.length ? new Haeuserbild(welt, lose, hausModelle, M, { schatten, kaesten }) : null; mFassade.castShadow = true; mFassade.receiveShadow = true;
   const mWasser = wasser.mesh(M.matt, 'wasser');
   // die 400 Bildschirme am Platz: leuchten blau (gedämpft – Justin, 9 Dec: the blue light was too much), sind in der dunklen Minute aus und werden am Ende von Auftrag 1 weiß
   const SCHIRM_HELL = 0.42;
@@ -241,7 +252,7 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
   const tauben = new Tauben(scene, M, leben.plan.tauben, lcg(31));
 
   return {
-    leben, tauben,
+    leben, tauben, haeuser: hbild,
     welt, koll: G.kaesten, spuren: [], parken: [], dampf: [], karte: null, lichter, detail: { bloecke: [], anzahl: 0 },
     detailSchritt: () => {}, AUTOFARBEN, LIEFERFARBEN, graubox: G, schirme: setzeSchirme, sendung, innen: G.innen, innenLicht,
   };

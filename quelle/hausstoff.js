@@ -56,6 +56,7 @@ export function hausStoffe(M, opt = {}) {
   const stoffe = {
     ziegel: gemalt(S({ roughness: 0.93 }), 'ziegel', opt),
     stein: gemalt(S({ roughness: 0.8 }), 'glatt', opt),
+    putz: gemalt(S({ roughness: 0.88 }), 'glatt', opt),
     lack: gemalt(S({ roughness: 0.4, metalness: 0.05 }), 'glatt', opt),
     matt: gemalt(S({ roughness: 0.8 }), 'glatt', opt),
     dach: gemalt(S({ roughness: 1 }), 'glatt', opt),
