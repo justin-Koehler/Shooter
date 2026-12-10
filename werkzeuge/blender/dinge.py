@@ -261,9 +261,35 @@ def stellung():
     return fuege('stellung', t)
 
 
+def tor(name='tor', gitter=True):
+    """Toreinfahrt zwischen zwei Reihenhäusern: 1 m breit gebaut, das Spiel streckt sie in x auf die Lücke (0,3–5,8 m).
+    Bündig mit den Fassaden (Vorderseite -y), 4,4 m hoch; ohne Gitter: geschlossene Mauer mit Fallrohr."""
+    ZIEGEL, STEIN, EISEN, DUNKEL = mat('stein', 'a5533c'), mat('stein', 'd8cdb4'), mat('metall', '262b30'), mat('matt', '1c1f24')
+    t = [quader('t', (1.0, 0.5, 4.2), (0, 0, 2.1), ZIEGEL)]
+    t.append(r(quader('t', (1.04, 0.62, 0.22), (0, -0.02, 4.31), STEIN), 0.04))           # Mauerkrone
+    t.append(quader('t', (1.02, 0.56, 0.35), (0, -0.01, 0.175), STEIN))                    # Sockel
+    if gitter:
+        t.append(quader('t', (0.8, 0.58, 3.0), (0, -0.01, 1.5), DUNKEL))                  # Öffnung (dunkel dahinter)
+        o = zylinder('t', 0.4, 0.58, (0, -0.01, 3.0), DUNKEL, 12, 'y'); t.append(o)
+        bogen = zylinder('t', 0.5, 0.54, (0, 0.0, 3.0), STEIN, 12, 'y', r2=0.5)
+        t.append(bogen)
+        t.append(quader('t', (0.82, 0.6, 0.12), (0, -0.03, 0.06), STEIN))
+        for i in range(7):                                                                 # Torgitter
+            x = -0.36 + i * 0.12
+            t.append(quader('t', (0.025, 0.04, 2.9 + 0.3 * math.cos((x / 0.4) * PI / 2)), (x, -0.32, 1.45 + 0.15 * math.cos((x / 0.4) * PI / 2)), EISEN))
+        for z in (0.5, 2.2):
+            t.append(quader('t', (0.8, 0.05, 0.05), (0, -0.33, z), EISEN))
+        t.append(quader('t', (0.22, 0.06, 0.22), (0, -0.33, 3.55), mat('gold', 'd4a640')))  # Schlussstein-Plakette
+    else:
+        t.append(zylinder('t', 0.05, 4.2, (0.3, -0.3, 2.1), mat('metall', '3c6e5a'), 8))  # Fallrohr
+        t.append(quader('t', (0.6, 0.04, 0.8), (-0.1, -0.27, 2.2), mat('lack', 'c8302a')))  # altes Plakat
+    return fuege(name, t)
+
+
 BAUER = {
     'baum_rund': lambda: baum('baum_rund', 3, 'rund'), 'baum_pappel': lambda: baum('baum_pappel', 8, 'pappel'),
     'barrikade': barrikade, 'wrack': wrack, 'container': container, 'denkmal': denkmal, 'schirmgeruest': schirmgeruest, 'stellung': stellung,
+    'tor': tor, 'mauer': lambda: tor('mauer', False),
 }
 
 

@@ -204,7 +204,38 @@ export function parzellen(saat = 44) {
     }
   }
   fuelleLuecken(out, saat, frei, gw);
+  out.tore = schlitze(out, gw);
   return out;
+}
+
+// third pass: the narrow slits left between two neighbouring houses of a front row (0.3–5.5 m) get a wall with a gate,
+// flush with the facades, so the street front is closed: [{ x, z, w, dreh }] (local +z towards the street)
+function schlitze(out, gw) {
+  const tore = [];
+  for (const s of STRASSEN) for (let a = 0; a < s.punkte.length - 1; a++) {
+    const A = s.punkte[a], B = s.punkte[a + 1], lx = B.x - A.x, lz = B.z - A.z, len = Math.hypot(lx, lz);
+    const ux = lx / len, uz = lz / len, nx = -uz, nz = ux, dreh = Math.atan2(uz, ux), vorn = s.breite / 2 + gw;
+    for (const seite of [1, -1]) {
+      const iv = [];
+      for (const o of out) {
+        if (Math.abs(Math.sin(o.dreh - dreh)) > 0.2) continue;   // only houses along this street
+        const q = o.ecken.map((e) => [(e.x - A.x) * ux + (e.z - A.z) * uz, ((e.x - A.x) * nx + (e.z - A.z) * nz) * seite]);
+        const v0 = Math.min(...q.map((v) => v[1]));
+        if (Math.abs(v0 - vorn) > 1.2) continue;                  // its front stands on the building line
+        iv.push([Math.min(...q.map((v) => v[0])), Math.max(...q.map((v) => v[0]))]);
+      }
+      iv.sort((x, y) => x[0] - y[0]);
+      for (let i = 0; i + 1 < iv.length; i++) {
+        const g0 = iv[i][1], g1 = iv[i + 1][0], w = g1 - g0;
+        if (w < 0.3 || w > 5.5 || g0 < 0 || g1 > len) continue;
+        const tm = (g0 + g1) / 2, m = vorn + 0.3;
+        const c = { x: A.x + ux * tm + nx * m * seite, z: A.z + uz * tm + nz * m * seite };
+        if (aufStrasse(c, 1)) continue;
+        tore.push({ x: c.x, z: c.z, w: w + 0.3, dreh: seite > 0 ? dreh + Math.PI : dreh });
+      }
+    }
+  }
+  return tore;
 }
 
 // second pass: close the gaps of the front rows with narrower houses (own seed, appended, so earlier lots stay put).

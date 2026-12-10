@@ -182,6 +182,10 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
     }
     if (t.art === 'lampe') { lampen.kasten(t, col('#ffffff')); continue; }   // ceiling lamps of the interiors: they go out in the dark minute
     c = col(t.farbe || FARBE[t.art] || FARBE.grau);
+    if ((t.art === 'tor' || t.art === 'mauer') && dingModelle && dingModelle[t.art]) {
+      dliste.push({ modell: t.art, m: new THREE.Matrix4().compose(new THREE.Vector3(t.cx, 0, t.cz), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -t.dreh), new THREE.Vector3(t.w, 1, 1)) });
+      continue;
+    }
     if (t.art === 'stellung') {
       if (dingModelle && dingModelle.stellung) dliste.push({ modell: 'stellung', m: new THREE.Matrix4().compose(new THREE.Vector3(t.cx, 0, t.cz), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -t.dreh), new THREE.Vector3(1, 1, 1)) });
       continue;

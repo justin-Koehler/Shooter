@@ -74,6 +74,9 @@ export function baueGraubox() {
     if (key === 'funkhaus') stelle({ art: 'mast', wahrzeichen: 'sendemast', cx: p.x, cz: p.z, w: 2.2, d: 2.2, dreh: p.dreh, y0: h, y1: 115 }, null);
   });
 
+  // --- the slits between neighbouring houses: a wall with a gate, flush with the facades (lichthafen.js schlitze)
+  for (const g of lose.tore || []) stelle({ art: g.w >= 2.2 ? 'tor' : 'mauer', cx: g.x, cz: g.z, w: g.w, d: 0.5, dreh: g.dreh, y0: 0, y1: 4.4 }, { mauer: true });
+
   // --- plaza: monument in the middle, the 400 screens as big panels around it (KERN will hack them)
   stelle({ art: 'denkmal', cx: platz.x, cz: platz.z, w: 5, d: 5, dreh: 0, y0: 0, y1: 8 }, { denkmal: true });
   for (let i = 0; i < 6; i++) {
