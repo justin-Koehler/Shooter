@@ -47,7 +47,7 @@ const AUTOFARBEN = ['#17181a', '#e9e9eb', '#8a8f96', '#a81a1a', '#1c3564'];
 const LIEFERFARBEN = ['#f0f0ee', '#e8c020'];
 
 const FARBE = {
-  boden: '#a39d90', strasse: '#4b4c50', platz: '#a49c8c', park: '#4f7a45', see: '#3d6f8c', meer: '#2f5a78', fluss: '#3a6782',
+  boden: '#a39d90', strasse: '#4b4c50', platz: '#a49c8c', park: '#4f7a45', see: '#3a7f98', meer: '#22708e', fluss: '#327a92',
   bruecke: '#7a7670', steg: '#6b5440', denkmal: '#d8c690', bildschirm: '#5fb4d2', leuchtturm: '#f0ece0', viadukt: '#8a8478',
   stuetze: '#77716a', baum: '#3f6a34', sperre: '#d8b030', kaikante: '#8a8680', kulisse: '#4c5058', mast: '#c0c4c8', grau: '#9a9da2',
   barrikade: '#c8c2b4', wrack: '#7a4a3a', rampe: '#e08a2a',
@@ -236,7 +236,7 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
   const kaesten = {};
   for (const k in zellen) { const m = zellen[k].mesh(fStoff, 'fern_' + k); m.castShadow = true; m.receiveShadow = true; kaesten[k] = m; welt.add(m); }
   if (dliste.length) new Dingbild(welt, dliste, dingModelle, M, { schatten });
-  const hbild = lose.length ? new Haeuserbild(welt, lose, hausModelle, M, { schatten, kaesten }) : null; if (lose.length && M.plakat) plakate(welt, lose, M); mFassade.castShadow = true; mFassade.receiveShadow = true;
+  const hbild = lose.length ? new Haeuserbild(welt, lose, hausModelle, M, { schatten, kaesten }) : null; if (lose.length && M.plakat) plakate(welt, lose, M, G.teile.filter((t) => t.art === 'strasse')); mFassade.castShadow = true; mFassade.receiveShadow = true;
   const mWasser = wasser.mesh(wasserStoff(GM), 'wasser');
   // die 400 Bildschirme am Platz: leuchten blau (gedämpft – Justin, 9 Dec: the blue light was too much), sind in der dunklen Minute aus und werden am Ende von Auftrag 1 weiß
   const SCHIRM_HELL = 0.42;
