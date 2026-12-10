@@ -82,7 +82,7 @@ export class Bild {
     this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false });
     this.r.toneMapping = THREE.ACESFilmicToneMapping;
     this.r.shadowMap.enabled = true;
-    this.r.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.r.shadowMap.type = THREE.PCFShadowMap;   // r187: PCF with shadow.radius (Vogel disk) is the soft one; PCFSoft was removed
     this.r.info.autoReset = true;
     this.composer = null;
     this.stufe = null;

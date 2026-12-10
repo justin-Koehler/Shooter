@@ -214,6 +214,8 @@ export class Himmel {
     if (!groesse) return;
     if (s.shadow.map) { s.shadow.map.dispose(); s.shadow.map = null; }
     s.shadow.mapSize.set(groesse, groesse);
+    // soft edges (player, 10 Dec: "very nice soft shadows"): a wide filter in texels, and shadows a touch lighter than black
+    s.shadow.radius = groesse >= 4096 ? 5 : 3.5; s.shadow.intensity = 0.86;
     this.weite = groesse >= 4096 ? 125 : 85;
     const c = s.shadow.camera;
     c.left = -this.weite; c.right = this.weite; c.top = this.weite; c.bottom = -this.weite; c.near = 1; c.far = 1500;
