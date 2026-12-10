@@ -13,6 +13,9 @@ export const HAUSTYPEN = {
   turm_k: [12, 12, 40], turm_g: [18, 16, 45], turm_hoch: [18, 16, 70],
   speicher_k: [10, 12, 8], speicher_g: [16, 14, 10], speicher_hoch: [16, 14, 14],
 };
+// the row houses' roof slab lies this far above H: the model is scaled so that the slab meets the lot's top (the collision
+// box), so robots a Skyhook sets on a roof stand on it, not in it
+const DACH = { backstein_k: 0.72, backstein_g: 0.72, backstein_hoch: 0.72, putz_k: 0.72, putz_g: 0.72, putz_hoch_k: 0.72, putz_hoch_g: 0.72 };
 const FAMILIE = { florian: 'backstein', linden: 'backstein', nordstadt: 'putz', theater: 'putz', lichter: 'lichter', muenz: 'turm', hafen: 'speicher' };
 const WAND = new Set(['putz', 'ziegel', 'stein', 'dach']);
 const PASTELL = ['#e9b98f', '#dcc9a2', '#b8d0c2', '#e4a993', '#c8b7d8', '#f0d89c', '#a8c5da', '#e8c4b2', '#d6dcae'];
@@ -56,7 +59,7 @@ export class Haeuserbild {
       if (!n || !modelle[n]) continue;
       const [B, T, H] = HAUSTYPEN[n];
       q.setFromAxisAngle(Y, -(t.dreh || 0));
-      m4.compose(new THREE.Vector3(t.cx, t.y0 || 0, t.cz), q, new THREE.Vector3(t.w / B, (t.y1 - (t.y0 || 0)) / H, t.d / T));
+      m4.compose(new THREE.Vector3(t.cx, t.y0 || 0, t.cz), q, new THREE.Vector3(t.w / B, (t.y1 - (t.y0 || 0)) / (H + (DACH[n] || 0)), t.d / T));
       const putz = putzFarbe(t);
       const ziegel = new THREE.Color(1, 1, 1).multiplyScalar(0.85 + r() * 0.25);
       (this.typen[n] || (this.typen[n] = { lose: [] })).lose.push({ zelle: zellKey(t.cx, t.cz, zelle), m: m4.clone(), putz, ziegel });

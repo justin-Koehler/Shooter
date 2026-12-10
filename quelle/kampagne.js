@@ -108,7 +108,7 @@ export class Kampagne {
     if (nr >= m.schritte.length) {
       this.ereignis.push({ typ: 'geschafft', mission: m, nr: this.mission });
       this.mission++; w.boss(false); w.marke(null);
-      if (this.mission >= this.M.length) { this.zustand = 'ende'; this.ereignis.push({ typ: 'ende' }); w.ziel('The city is free.'); }
+      if (this.mission >= this.M.length) { this.zustand = 'ende'; this.ereignis.push({ typ: 'ende' }); w.ziel(this.M.every((x) => x.kapitel === 1) ? 'End of Chapter 1 – to be continued.' : 'The city is free.'); }
       else { this.zustand = 'frei'; this._lade(); }
       this.ereignis.push({ typ: 'speichern', stand: { mission: this.mission } });
       return;
@@ -117,7 +117,9 @@ export class Kampagne {
     if (w.schuetzlinge) w.schuetzlinge([]);   // the robots' second target (taktik.js) is set again by the step that has one
     // Funk läuft als eine Schlange: erst die Zeile des Schritts, dann das Gespräch nebenher – nichts überholt etwas.
     if (d.typ === 'funk') this.funkListe.push({ wer: d.wer, text: d.text, schritt: s });
-    for (const l of d.dabei || []) this.funkListe.push(l);
+    // a line with "bei" waits on a hold until only that many seconds are left (the talk is spread over the hold)
+    for (const l of d.dabei || []) if (l.bei !== undefined && d.typ === 'halte') (s.spaeter || (s.spaeter = [])).push(l); else this.funkListe.push(l);
+    if (s.spaeter) s.spaeter.sort((a, b) => b.bei - a.bei);
     if (d.text && d.typ !== 'funk') w.ziel(d.text);
     if (w.ereignis) for (const e of d.ereignis || []) w.ereignis(e);   // story events (ereignisse.js)
     if (d.typ === 'funk') s.gesagt = false;
@@ -409,6 +411,7 @@ export class Kampagne {
     } else if (d.typ === 'halte') {
       const drin = Math.hypot(hier.x - d.ort[0], hier.z - d.ort[1]) < (d.radius || 14);
       if (drin) s.uhr -= dt;
+      while (s.spaeter && s.spaeter.length && s.uhr <= s.spaeter[0].bei) this.funkListe.push(s.spaeter.shift());
       if (d.endlos && !s.offen.length) s.offen = liste(d.gegner, this._milde());   // the drones keep coming until the time is up
       w.ziel(`${d.text} – ${Math.max(0, Math.ceil(s.uhr))} s${s.leute !== undefined ? ` · ${s.leute} civilians` : ''}${s.fort ? ` – they're taking someone! ${Math.max(0, Math.ceil(s.fort.frist))} s` : ''}${drin ? '' : ' (back into the zone!)'}`);
       s.spawnUhr -= dt;

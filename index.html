@@ -67,6 +67,11 @@
 
   /* ---------- Anzeige im Spiel ---------- */
   #hud { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+  /* a short camera moment: letterbox bars, only the radio line stays */
+  body::before, body::after { content: ''; position: fixed; left: 0; right: 0; height: 0; background: #05070a; z-index: 9; transition: height 0.45s ease; pointer-events: none; }
+  body::before { top: 0; } body::after { bottom: 0; }
+  body.film::before, body.film::after { height: 9vh; }
+  body.film #hud > :not(#funk) { visibility: hidden; }
   #rot { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at center, rgba(255, 30, 20, 0) 58%, rgba(255, 30, 20, 0.42) 100%); }
   #woher { position: absolute; left: 50%; top: 50%; width: 0; height: 0; opacity: 0; }
   #woher i { position: absolute; left: -70px; top: clamp(-190px, -24vh, -110px); width: 140px; height: 26px; background: radial-gradient(ellipse at 50% 100%, rgba(255, 59, 47, 0.95), rgba(255, 59, 47, 0) 70%); }

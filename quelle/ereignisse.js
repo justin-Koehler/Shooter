@@ -373,6 +373,14 @@ export class Ereignisse {
         d.mitte = k < n || !fern.length ? e.ort : fern[(k - n) % fern.length];
         if (k >= n && fern.length) { d.fern = true; d.tempo = 30; }
       });
+    } else if (e.was === 'film') {
+      if (W.film) W.film(e);   // a short camera moment (main.js)
+    } else if (e.was === 'rueckzug') {
+      // the fight is over: the robots still standing hold their fire and fall back toward the sea; ships drop nothing more
+      if (W.abziehen) W.abziehen();
+      const gs = (W.gegner ? W.gegner() : []).filter((g) => g.leben > 0);
+      for (const g of gs) { g.still = true; g.dach = null; g.rueck = 99; g.rueckOrt = { x: g.k.x * 0.6, z: 520 }; }
+      if (gs.length) this.laufend.push({ art: 'rueckzug', gs, t: 0 });
     } else if (e.was === 'abzug') {
       for (const d of this.drohnen) if (d.zustand !== 'faellt') { d.zustand = 'abzug'; d.tempo = 26; }
     } else if (e.was === 'leute') {
@@ -507,6 +515,13 @@ export class Ereignisse {
     }
     for (let i = this.laufend.length - 1; i >= 0; i--) {
       const l = this.laufend[i]; l.t += dt;
+      if (l.art === 'rueckzug') {
+        // after 7 s the stragglers are gone (out of the player's way; they are not counted as kills)
+        if ((l.t += dt) < 7) continue;
+        const alle = W.gegner ? W.gegner() : [];
+        for (const g of l.gs) { const k = alle.indexOf(g); if (k >= 0 && g.leben > 0) alle.splice(k, 1); }
+        this.laufend.splice(i, 1); continue;
+      }
       if (l.art === 'fall') {
         const f = Math.min(1, l.t / l.dauer), k = l.k;
         k.position.set(l.x - 30 * (1 - f), 90 * (1 - f * f) - 0.35 * f, l.z - 60 * (1 - f));

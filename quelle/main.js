@@ -222,7 +222,7 @@ async function start() {
     anzeige.hinweis(st && !text.startsWith('*') ? `${st}: “${text}”` : text.replace(/\*/g, ''), 2.8);
   };
   const ereignisse = new Ereignisse({ scene, raum, setze: (art, x, z, opt) => gefecht.setze(art, x, z, opt), sag,
-    musik, modelle: mLegion || {}, drohne: () => gefecht.lbild._baue(), gegner: () => gefecht.schlacht.gegner, treffe: (g, s) => { if (!gefecht.fern) gefecht.schlacht.treffe(g, s, false, false); }, schuss, klang, spieler, teile: (W.graubox && W.graubox.teile) || [], innen: W.innen || [] });
+    musik, modelle: mLegion || {}, drohne: () => gefecht.lbild._baue(), gegner: () => gefecht.schlacht.gegner, treffe: (g, s) => { if (!gefecht.fern) gefecht.schlacht.treffe(g, s, false, false); }, abziehen: () => { for (const q of gefecht.landungen.schiffe) q.fracht.length = 0; }, film: (e) => filmStart(e), schuss, klang, spieler, teile: (W.graubox && W.graubox.teile) || [], innen: W.innen || [] });
   const leitung = new Freileitung((W.lichter || []).filter((p) => p.y < 9).map((p) => ({ x: p.x, z: p.z })));
   Object.assign(spiel, { heldenbild, faeuste, blitzK, bild2, kraefte, volta });
   kraefteC.volta = volta;
@@ -238,6 +238,34 @@ async function start() {
   spiel.ereignisse = ereignisse;   // for tests (tests/rauch.mjs TUN)
   // landing ships come out of the fleet, else from far out over the sea; now and then one clamps onto a flat roof
   // near the target and sets its Walkers up there (player, 10 Dec)
+  // short camera moments (player, 10 Dec: quick, only where the story needs them; Enter or a click skips). The camera rises
+  // from Funke's eyes, looks over the city toward "ziel", and comes back. dunkel: the city is still dark for that many
+  // seconds of the shot, then the light comes back (the grid restart).
+  let film = null;
+  const _fq = new THREE.Quaternion(), _fo = new THREE.Object3D(), _fp = new THREE.Vector3();
+  const filmStart = (e) => {
+    if (lauf.art !== 'kampagne') return;
+    film = { t: 0, dauer: e.dauer || 3.6, hoch: e.hoch || 28, ziel: e.ziel || [0, 0], dunkel: e.dunkel || 0, hell: !e.dunkel };
+    document.body.classList.add('film'); spieler.gesperrt = true; eingabe.feuer = false;
+  };
+  const filmEnde = () => {
+    if (!film) return;
+    if (!film.hell) { himmel.setze(spiel.zeit); kernHalo(false); if (W.innenLicht) W.innenLicht(true); if (W.schirme) W.schirme(spiel.schirme || 'an'); }
+    film = null; document.body.classList.remove('film'); spieler.gesperrt = !!lauf.tot; schuss.gelenk.visible = true;
+  };
+  const filmSchritt = (dt) => {
+    if (!film) return;
+    if (film.t === 0 && film.dunkel) { himmel.setze('stromlos'); kernHalo(true); if (W.innenLicht) W.innenLicht(false); if (W.schirme) W.schirme('aus'); }
+    film.t += dt;
+    if (!film.hell && film.t >= film.dunkel) { film.hell = true; himmel.setze(spiel.zeit); kernHalo(false); if (W.innenLicht) W.innenLicht(true); if (W.schirme) W.schirme(spiel.schirme || 'an'); klang.stromAn(); }
+    if (film.t >= film.dauer || eingabe.war('weiter') || lauf.tot || lauf.art !== 'kampagne') { filmEnde(); return; }
+    const k = spieler.k, [zx, zz] = film.ziel, l = Math.hypot(zx - k.x, zz - k.z) || 1;
+    const w = film.t < film.dauer - 0.8 ? Math.min(1, film.t / 1.1) : Math.max(0, (film.dauer - film.t) / 0.8), f = w * w * (3 - 2 * w);
+    _fp.set(k.x - (zx - k.x) / l * 10, k.y + film.hoch, k.z - (zz - k.z) / l * 10);
+    _fo.position.copy(_fp); _fo.lookAt(zx, 4, zz); _fq.copy(_fo.quaternion);
+    kamera.position.lerp(_fp, f); kamera.quaternion.slerp(_fq, f);
+    schuss.gelenk.visible = f < 0.05;
+  };
   let dachBis = 0;
   gefecht.herkunft = (x, z, fracht) => {
     const von = ereignisse.vonFlotte(x, z) || { x: x * 0.8, y: 82, z: z + 280 }, jetzt = performance.now() / 1000;
@@ -1348,6 +1376,7 @@ async function start() {
       const r = himmel.renderer; if (belBasis === null) belBasis = r.toneMappingExposure;
       r.toneMappingExposure = belBasis * (Math.random() < 0.06 ? 0.5 : 0.86 + 0.1 * Math.sin(performance.now() / 90));
     } else if (belBasis !== null) { himmel.renderer.toneMappingExposure = belBasis; belBasis = null; }
+    filmSchritt(dt);
     bild.zeichne(dt);
     // Bildrate messen, bei Ruckeln eine Stufe herunter
     fpsZeit += dt; fpsBilder++;

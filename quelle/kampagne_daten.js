@@ -86,11 +86,11 @@ export const MISSIONEN = [
         tipp: "They don't shoot the people, Jonas – they take them. A pair at the monument leads someone off. Stop the pair within ten seconds and they come back.",
         dabei: [
           { wer: 'mara', text: "Police are on their way. Two minutes, Jonas. Keep them off those people." },
-          { wer: 'kommissar', text: 'Stay down! Behind the monument, all of you!' },
-          { wer: 'funke', text: 'They drop five at a time. Shoot the drone and the robots fall with it.' },
-          { wer: 'benno', text: "Wave 44, on battery. The plaza is dark. Someone down there is shooting back – and it glows orange." }] },
+          { wer: 'kommissar', text: 'Stay down! Behind the monument, all of you!', bei: 100 },
+          { wer: 'funke', text: 'They drop five at a time. Shoot the drone and the robots fall with it.', bei: 75 },
+          { wer: 'benno', text: "Wave 44, on battery. The plaza is dark. Someone down there is shooting back – and it glows orange.", bei: 40 }] },
       { typ: 'funk', wer: 'kommissar', text: 'Lighthaven Police! Everybody down!',
-        ereignis: [{ was: 'polizei', ziel: [0, 0], von: [[-3, 44], [5, 50], [-10, 54]] }, { was: 'abzug' }] },
+        ereignis: [{ was: 'polizei', ziel: [0, 0], von: [[-3, 44], [5, 50], [-10, 54]] }, { was: 'abzug' }, { was: 'rueckzug' }] },
       { typ: 'warte', sekunden: 12, dabei: [{ wer: 'mara', text: "The drones are turning back to the sea. Whatever that was – it was a test." }] },
       { typ: 'setze', zeit: 'nacht' },
       { typ: 'funk', wer: 'mara', text: "Emergency power's on. Bring me a core from one of those things. It burns hotter than anything I've got." },
@@ -129,9 +129,9 @@ export const MISSIONEN = [
         dabei: [
           { wer: 'oskar', text: 'Breaker one... breaker two... come on, old girl.' },
           { wer: 'mara', text: 'Forty-five seconds, Jonas. Then the whole west side has light again.' },
-          { wer: 'oskar', text: "Whoever wired this in 1987 owes me a beer. And an apology." },
-          { wer: 'oskar', text: 'Last one. Cover your eyes, Funke – when she comes back, she comes back bright.' }] },
-      { typ: 'setze', zeit: 'nacht', schirme: 'an' },
+          { wer: 'oskar', text: "Whoever wired this in 1987 owes me a beer. And an apology.", bei: 27 },
+          { wer: 'oskar', text: 'Last one. Cover your eyes, Funke – when she comes back, she comes back bright.', bei: 9 }] },
+      { typ: 'setze', zeit: 'nacht', schirme: 'an', ereignis: [{ was: 'rueckzug' }, { was: 'film', ziel: [60, 140], hoch: 30, dauer: 4.2, dunkel: 1.2 }] },
       { typ: 'funk', wer: 'mara', text: 'There it is. Lighthaven is back on the grid – street by street, all the way to the harbour.' },
       // bible: who sits in the control room – Nour Haddad, later Volta (first meeting, not playable yet)
       { typ: 'funk', wer: 'oskar', text: 'Haddad. Who told you to hand over the grid?' },
@@ -219,7 +219,7 @@ export const MISSIONEN = [
     id: 'lindenpark', kapitel: 1, titel: 'Landing at Linden Park', start: [116, -116], zeit: 'nacht', wetter: 'trocken',
     schritte: [
       { typ: 'funk', wer: 'mara', text: "Funke, something big is coming down over Linden Park. Police are sealing the northwest corner. Hartmann sounds like he needs you. He'd never say it." },
-      { typ: 'geh', ort: [116, -90], text: 'Go to the northwest corner of Linden Park', dabei: [
+      { typ: 'geh', ort: [116, -90], text: "Meet Chief Inspector Hartmann at the park's northwest corner", dabei: [
         { wer: 'hartmann', text: 'Funke. Good. My people are getting residents out. You hold the corner.' },
         { wer: 'funke', text: 'You could have said "please."' },
         { wer: 'hartmann', text: 'I could have.' }] },
@@ -230,12 +230,12 @@ export const MISSIONEN = [
       { typ: 'funk', wer: 'mara', text: 'The landing is shifting to the north gate of the park. Run east along W 41 ST!' },
       { typ: 'geh', ort: [158, -77], text: 'Run along the north edge of the park' },
       { typ: 'sicher' },
-      { typ: 'kampf', ort: [174, -77], gegner: { laeufer: 4, spaeher: 2 }, text: 'Smash the landing at the north gate', dabei: [
+      { typ: 'kampf', ort: [174, -77], gegner: { laeufer: 4, spaeher: 2 }, landen: true, text: 'Shoot the dropships down before they unload at the north gate', dabei: [
         { wer: 'architekt', text: 'I have measured this city. Every street, every traffic light, every delay. It cannot be saved. Only reordered.' },
         { wer: 'mara', text: "Don't listen. He's giving a lecture, you have work to do." }] },
       { typ: 'geh', ort: [220, -77], text: 'On to the northeast corner of the park' },
       { typ: 'sicher' },
-      { typ: 'kampf', ort: [232, -77], gegner: { laeufer: 3, spaeher: 3 }, text: 'Drive the robots from the northeast corner', dabei: [
+      { typ: 'halte', ort: [232, -77], radius: 22, sekunden: 45, zugleich: 6, takt: 7, endlos: true, landen: true, gegner: { laeufer: 4, spaeher: 2 }, text: 'Hold the northeast corner – the landing keeps coming', dabei: [
         { wer: 'benno', text: 'Wave 44 with an announcement: Linden Park stays closed today. The ducks have been informed.' }] },
       { typ: 'funk', wer: 'mara', text: "That was the landing. But there's still – krrz – do you hear that? Funke? Something is blanketing every fre– krrz –" },
       { typ: 'funk', wer: 'funke', text: 'Mara? ... Mara. Great. Radio silence.' },

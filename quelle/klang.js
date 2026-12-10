@@ -292,6 +292,13 @@ export class Klang {
     this._stoss(0.2, 500, 0.25 * l, 'lowpass');
   }
   // The power fails: the city's hum drops away, a heavy clunk
+  // the grid comes back: a rising hum and the clunk of the breakers
+  stromAn() {
+    if (!this.ctx) return;
+    this._ton('sine', 40, 120, 1.4, 0.22);
+    this._ton('sawtooth', 30, 90, 1.1, 0.05);
+    this._stoss(0.18, 900, 0.4, 'bandpass', 1.2);
+  }
   strom() {
     if (!this.ctx) return;
     this._ton('sawtooth', 120, 30, 1.8, 0.16);

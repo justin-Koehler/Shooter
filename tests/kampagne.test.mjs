@@ -162,3 +162,19 @@ test('Wachen an Zielen werden als Wachen abgesetzt (sie warten, bis der Held kom
   assert.equal(gesetzt.length, 2);
   assert.ok(gesetzt.every((o) => o && o.wache === true));
 });
+
+test('Funk beim Halten: eine Zeile mit "bei" wartet, bis nur noch so viele Sekunden übrig sind', () => {
+  const mission = [{ id: 't', kapitel: 1, titel: 'Test', start: [0, 0], schritte: [
+    { typ: 'halte', ort: [0, 0], sekunden: 40, gegner: { laeufer: 1 }, text: 'Halte', dabei: [
+      { wer: 'mara', text: 'Gleich.' }, { wer: 'oskar', text: 'Zum Schluss.', bei: 8 }, { wer: 'funke', text: 'Mitte.', bei: 22 }] },
+    { typ: 'funk', wer: 'mara', text: 'Ende.' }] }];
+  const w = spielwelt(), wann = {};
+  let t = 0;
+  w.funk = (wer, text) => { wann[text] = t; };
+  const k = new Kampagne(mission, w, null);
+  for (; t < 90 && k.zustand !== 'ende'; t += 0.1) { w.spiele(0.1); k.schritt(0.1); }
+  assert.ok(wann['Gleich.'] < 2, 'sofort');
+  assert.ok(wann['Mitte.'] > 15 && wann['Mitte.'] < 22, 'Mitte nach ' + wann['Mitte.']);
+  assert.ok(wann['Zum Schluss.'] > 30 && wann['Zum Schluss.'] < 36, 'zum Schluss nach ' + wann['Zum Schluss.']);
+  assert.equal(k.zustand, 'ende');
+});
