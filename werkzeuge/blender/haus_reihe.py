@@ -167,7 +167,9 @@ class Fassade(Seite):
         self.schrift(name, (x0 + x1) / 2, zf + 0.22, 0.32, 0.5, W.GOLD)
         self.q(x0, x1, zf + 0.85, zf + 1.1, -0.03, 0.56, W.STEIN, 0.08)                          # Gesims darüber
         for (a, b) in ((x0 + pw, xa), (xb, x1 - pw)):                                           # Schaufenster
-            if b - a < 0.6:
+            if b - a < 0.6:                                                                     # schmaler Rest (neben dem Bogen): Stein
+                if b - a > 0.01:
+                    self.q(a, b, 0, zf, -WAND, 0.02, W.STEIN)
                 continue
             self.q(a, b, 0, 0.28, -0.38, 0.02, W.STEIN, 0.04)                                 # Steinsockel, darüber Lackfüllung
             self.q(a, b, 0.28, 0.7, -0.36, -0.05, LADEN, 0.03)
@@ -256,12 +258,11 @@ class Fassade(Seite):
         for p, q in zip(P, P[1:]):
             S, w = self.flaeche(p, q)
             S.q(-w / 2, w / 2, z + h - 0.09, z + h, -0.05, 0.05, W.DUNKEL, 0.03)
-            if SPAR < 2:
+            if SPAR < 2:                                                                       # Fußleiste; SPAR 2: Stäbe stehen auf der Platte
                 S.q(-w / 2, w / 2, z + 0.08, z + 0.15, -0.03, 0.03, W.DUNKEL)
             n = max(2, round(w / (0.34 if SPAR >= 2 else 0.24)))
-            for j in range(1, n):
-                xx = -w / 2 + w * j / n
-                S.q(xx - 0.025, xx + 0.025, z + 0.15, z + h - 0.09, -0.025, 0.025, W.DUNKEL)
+            for xx in (-w / 2 + w * j / n for j in range(1, n)):
+                S.q(xx - 0.025, xx + 0.025, z + (0.15 if SPAR < 2 else 0.0), z + h - 0.09, -0.025, 0.025, W.DUNKEL)
         for i, (x, a) in enumerate(P):
             self.q(x - 0.07, x + 0.07, z, z + h + 0.04, a - 0.07, a + 0.07, W.DUNKEL)
             if 0 < i < len(P) - 1:
