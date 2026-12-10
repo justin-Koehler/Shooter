@@ -88,6 +88,7 @@ export const MISSIONEN = [
       { typ: 'lerne', was: 'kraft', text: 'Throw a pressure tank – E', sekunden: 12, dabei: [{ wer: 'mara', text: 'Your breathing set has spare tanks. Throw one between them, then shoot it. Old firefighter trick, new use.' }] },
       { typ: 'sicher' },
       { typ: 'halte', ueberleben: true, ort: [0, 0, 0], radius: 20, sekunden: 60, zugleich: 12, takt: 6, endlos: true, landen: true, schutz: { n: 8, r: 4.6, takt: 4 },
+        ereignis: [{ was: 'oskar', ort: [5.2, -1.5], blick: 1.4, duckt: true }],   // Oskar is one of the people at the monument (Justin, 10 Dec)
         gegner: { laeufer: 15 }, text: 'Defend the people at the monument until the police arrive',
         tipp: "They don't shoot the people, Jonas – they take them. A pair at the monument leads someone off. Stop the pair within ten seconds and they come back.",
         dabei: [
@@ -105,11 +106,11 @@ export const MISSIONEN = [
         dabei: [
           { wer: 'mara', text: "Jonas... there are too many. I count forty. Fifty. I can't—" },
           { wer: 'funke', text: 'Then stop counting, Mara.' },
-          { wer: 'benno', text: "Wave 44. I can see the plaza from the roof. I'm sorry, folks. I don't know how to say this.", bei: 44 },
           { wer: 'kommissar', text: 'Lighthaven Police! Weapons free – fire at those machines!', bei: 30 },
-          { wer: 'kommissar', text: 'Hold the line! Nobody else goes into a drone tonight!', bei: 12 }] },
+          { wer: 'kommissar', text: 'Hold the line! Nobody else goes into a drone tonight!', bei: 12 },
+          { wer: 'oskar', text: "Not me, officer. I'm staying. Somebody has to turn the lights back on.", bei: 4 }] },
       // the police lead the people away from the monument (Justin, 10 Dec)
-      { typ: 'warte', sekunden: 14, ziel: 'The police lead the people to safety', ereignis: [{ was: 'abzug' }, { was: 'rueckzug' }, { was: 'evakuieren', nach: [0, 34] }], dabei: [
+      { typ: 'warte', sekunden: 14, ziel: 'The police lead the people to safety', ereignis: [{ was: 'abzug' }, { was: 'rueckzug' }, { was: 'evakuieren', nach: [2, 150] }, { was: 'oskar', ort: [4, 9], blick: 3.4 }], dabei: [
         { wer: 'mara', text: "The drones are turning back to the sea. Whatever that was – it was a test." },
         // once, so it is clear that Jonas and Funke are the same person (Justin, 10 Dec)
         { wer: 'mara', text: "Jonas Funke. Twelve years at Station 9 and you still run toward the fire. They'll call you Funke again after tonight." }] },

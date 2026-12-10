@@ -204,14 +204,19 @@ export class Ereignisse {
     this.drohnen = []; this.truemmer = []; this.spuren = []; this.leute = []; this.riese = null; this.zeit = 0;
   }
 
-  leeren() {
-    for (const n of this.netze) { this.w.scene.remove(n); }
+  // weich (a mission was completed): people the police are leading away and Oskar stay and walk on – nobody vanishes in view
+  leeren(weich = false) {
+    const bleibt = weich ? new Set(this.netze.filter((n) => n.userData && n.userData.bleibt && !n.userData.weg)) : new Set();
+    const lBleibt = weich ? this.laufend.filter((l) => l.art === 'polizei' && l.geleit) : [];
+    const leuteBleibt = this.leute.filter((f) => bleibt.has(f));
+    for (const n of this.netze) { if (!bleibt.has(n)) this.w.scene.remove(n); }
     for (const b of this.kaesten) b.aus = true;
     this.netze.length = 0; this.kaesten.length = 0; this.laufend.length = 0; this.figuren.length = 0;
     for (const d of this.drohnen) if (d.netz) this.w.scene.remove(d.netz.o);
     this.drohnen.length = 0; this.truemmer.length = 0; this.spuren.length = 0; if (this.gischtBild) this.gischtBild.leeren(); this.leute.length = 0; if (this.flakbild) this.flakbild.leeren(); if (this.kastenListe) this.kastenListe.clear(); this.riese = null; this.tech = null;
     if (this.flotte) this.flotte.zeichne([]);
     if (this.w.klang) { if (this.w.klang.sirene) this.w.klang.sirene(false); if (this.w.klang.polizei) this.w.klang.polizei(false); }
+    if (weich) { this.netze.push(...bleibt); this.laufend.push(...lBleibt); this.leute.push(...leuteBleibt); }
   }
 
   get leuteZahl() { return this.leute.filter((f) => !f.userData.weg && !f.userData.aus).length; }
@@ -253,10 +258,13 @@ export class Ereignisse {
   }
 
   _netz(o) { this.w.scene.add(o); this.netze.push(o); return o; }
+  // far enough from the player that nobody sees someone vanish
+  _weit(p) { const k = this.w.spieler && this.w.spieler.k; return !k || Math.hypot(p.x - k.x, p.z - k.z) > 55; }
 
   // The escorted figure (kampagne.js, step 'begleite'): o = { wer, x, z, gier, laeuft, duckt, arbeitet, leben } or null.
   begleiter(o) {
     if (!o) { if (this.tech) { this.w.scene.remove(this.tech.netz); const k = this.netze.indexOf(this.tech.netz); if (k >= 0) this.netze.splice(k, 1); } this.tech = null; return; }
+    if (this.oskar) { this.w.scene.remove(this.oskar); const k = this.netze.indexOf(this.oskar); if (k >= 0) this.netze.splice(k, 1); this.oskar = null; }   // the static Oskar from the plaza becomes the escorted one
     if (!this.tech || !this.netze.includes(this.tech.netz)) this.tech = { netz: this._netz(technikerNetz(this.w.leute)), ph: 0, balken: lebensBalken() };
     const T = this.tech, n = T.netz, u = n.userData;
     if (T.balken.parent !== n) n.add(T.balken);
@@ -401,13 +409,18 @@ export class Ereignisse {
       // Justin, 10 Dec: the police lead the people away – they stand up and walk off in a loose line, officers beside them
       const [nx, nz] = e.nach;
       this.leute.filter((f) => !f.userData.weg).forEach((f, k) => {
-        const u = f.userData; u.hocke(false); f.position.y = 0;
+        const u = f.userData; u.hocke(false); f.position.y = 0; u.bleibt = true;
         u.fort = { ziel: { x: nx + ((k % 3) - 1) * 1.4, z: nz + Math.floor(k / 3) * 1.6 }, tempo: 1.7 + (k % 4) * 0.12, sicher: true };
       });
       this.laufend.filter((l) => l.art === 'polizei').forEach((l, k) => {
         if (k % 2) return;
-        l.halt = { x: nx + (k % 4 ? 2.4 : -2.4), z: nz + 1 + k * 0.8 }; l.tempo = 1.9; l.geleit = true;
+        l.halt = { x: nx + (k % 4 ? 2.4 : -2.4), z: nz + 1 + k * 0.8 }; l.tempo = 1.9; l.geleit = true; l.o.userData.bleibt = true;
       });
+    } else if (e.was === 'oskar') {
+      // Oskar among the people at the monument (Justin, 10 Dec); he stays on the plaza – mission 2 starts with him there
+      if (!this.oskar || !this.netze.includes(this.oskar)) { this.oskar = this._netz(technikerNetz(W.leute)); this.oskar.userData.bleibt = true; }
+      this.oskar.position.set(e.ort[0], 0, e.ort[1]); this.oskar.rotation.y = e.blick || 0;
+      if (this.oskar.userData.stelle) this.oskar.userData.stelle({ laeuft: false, duckt: !!e.duckt, arbeitet: false }, 0, this.zeit);
     } else if (e.was === 'funken') {
       this.laufend.push({ art: 'funken', ort: e.ort, t: 0, dauer: e.dauer || 8, farbe: e.farbe || [0.7, 0.85, 1.0] });
     } else if (e.was === 'aussteigen') {
@@ -489,7 +502,7 @@ export class Ereignisse {
       const u = f.userData, z = u.fort;
       if (!z) continue;
       const dx = z.ziel.x - f.position.x, dz = z.ziel.z - f.position.z, l = Math.hypot(dx, dz), v = z.tempo * dt;
-      if (l <= v) { f.position.x = z.ziel.x; f.position.z = z.ziel.z; f.position.y = 0; u.gehe(0); if (z.heim) { u.fort = null; u.hocke(true); f.rotation.y = u.platz.gier; } else if (z.sicher) { u.fort = null; u.weg = true; f.visible = false; } continue; }
+      if (l <= v) { f.position.x = z.ziel.x; f.position.z = z.ziel.z; f.position.y = 0; u.gehe(0); if (z.heim) { u.fort = null; u.hocke(true); f.rotation.y = u.platz.gier; } else if (z.sicher && this._weit(f.position)) { u.fort = null; u.weg = true; f.visible = false; } continue; }
       f.position.x += dx / l * v; f.position.z += dz / l * v; f.rotation.y = Math.atan2(dx, dz);
       f.position.y = Math.abs(Math.sin(this.zeit * z.tempo * 4)) * 0.05; u.gehe(Math.sin(this.zeit * z.tempo * 4) * 0.6);
     }
@@ -576,7 +589,7 @@ export class Ereignisse {
         const an = Math.floor(this.zeit * 6) % 2 === 0;
         u.licht.material.color.setHex(an ? 0x3060ff : 0xff3030);
         if (W.klang && W.klang.polizei && W.spieler) W.klang.polizei(true, Math.min(1, Math.hypot(o.position.x - W.spieler.k.x, o.position.z - W.spieler.k.z) / 120));
-        if (l.geleit && d <= 0.5) { o.visible = false; this.laufend.splice(i, 1); continue; }   // gone with the people
+        if (l.geleit && d <= 0.5) { if (this._weit(o.position)) { o.visible = false; o.userData.weg = true; this.laufend.splice(i, 1); } continue; }   // gone with the people, out of sight
         // parked: the officers fire at the nearest robot
         l.takt -= dt;
         if (!l.geleit && d <= 0.5 && l.takt <= 0 && W.gegner) {
