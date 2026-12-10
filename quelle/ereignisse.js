@@ -23,6 +23,10 @@
 //   funken     { ort:[x,z,y], dauer, farbe }  sparks spraying from a switchgear (Nour at the substation: a first hint of lightning)
 //   aussteigen { von:[x,z], nach:[x,z], n }   passengers climb out of the bus one by one and run off (City Hall)
 //   rettung    { ort:[x,z] }                  a burning car with someone trapped beside it: stand next to it ~2 s to pull them out
+//   baustelle  { ort:[x,z], dreh }             the prologue's building site (Day Shift): fence, girders, crane, mixer, site trailer
+//                                             with the fire cabinet, the Brask Bau screen and construction robots at work
+//   fehlfunktion { nr, art }                  construction robot nr stops, its light turns orange – it becomes a real enemy
+//   starren    { nr }                         a construction robot stops and turns its head to the player (an omen)
 //   kreisen    { n, orte:[[x,z],…] }          transport ships already over the city, circling high over points all across it (mission 2)
 import * as THREE from 'three';
 import { Flotte } from './flotte.js';
@@ -50,6 +54,26 @@ function zeichenTextur() {
 
 // a harbour flak gun (Justin, 10 Dec: the shots must not come out of nowhere): sandbag ring, a turning mount, twin barrels
 // that follow the target, a muzzle flash. userData: { dreh (yaw group), rohr (pitch group), blitz (flash), rueck }
+// a Brask Bau construction robot (prologue): yellow, a visor that glows blue – orange when it malfunctions
+const BAU_GELB = new THREE.MeshStandardMaterial({ color: 0xe6b422, roughness: 0.5, metalness: 0.35 });
+const BAU_DUNKEL = new THREE.MeshStandardMaterial({ color: 0x2b2e33, roughness: 0.6, metalness: 0.6 });
+function bauroboterNetz() {
+  const g = new THREE.Group();
+  const rumpf = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.0, 0.6), BAU_GELB); rumpf.position.y = 1.35; g.add(rumpf);
+  const kopf = new THREE.Group(); kopf.position.y = 2.05; g.add(kopf);
+  kopf.add(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.38, 0.45), BAU_GELB));
+  const visier = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.1, 0.05), new THREE.MeshBasicMaterial({ color: 0x46d2ff })); visier.position.set(0, 0.02, 0.24); kopf.add(visier);
+  for (const s of [-1, 1]) {
+    const bein = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.85, 0.3), BAU_DUNKEL); bein.position.set(s * 0.25, 0.43, 0); g.add(bein);
+    const arm = new THREE.Group(); arm.position.set(s * 0.58, 1.75, 0); g.add(arm);
+    const a = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.8, 0.2), BAU_DUNKEL); a.position.y = -0.35; arm.add(a);
+    g.userData['arm' + (s < 0 ? 'L' : 'R')] = arm;
+  }
+  const streifen = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.12, 0.62), BAU_DUNKEL); streifen.position.y = 1.55; g.add(streifen);
+  g.userData.kopf = kopf; g.userData.visier = visier;
+  return g;
+}
+
 // a burnt-out car on fire (rescue moment)
 function wrackNetz() {
   const g = new THREE.Group(), lack = new THREE.MeshStandardMaterial({ color: 0x3a1c16, roughness: 0.85, metalness: 0.3 }), glas = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.4 });
@@ -224,6 +248,7 @@ export class Ereignisse {
     for (const b of this.kaesten) b.aus = true;
     this.netze.length = 0; this.kaesten.length = 0; this.laufend.length = 0; this.figuren.length = 0;
     for (const d of this.drohnen) if (d.netz) this.w.scene.remove(d.netz.o);
+    this.bauRobo = null; this.kran = null; this.mischer = null; this.bauSchirm = null; this.bauTraeger = null; this.schrank = null;
     this.rettungen.length = 0; this.drohnen.length = 0; this.truemmer.length = 0; this.spuren.length = 0; if (this.gischtBild) this.gischtBild.leeren(); this.leute.length = 0; if (this.flakbild) this.flakbild.leeren(); if (this.kastenListe) this.kastenListe.clear(); this.riese = null; this.tech = null;
     if (this.flotte) this.flotte.zeichne([]);
     if (this.w.klang) { if (this.w.klang.sirene) this.w.klang.sirene(false); if (this.w.klang.polizei) this.w.klang.polizei(false); }
@@ -427,6 +452,20 @@ export class Ereignisse {
         if (k % 2) return;
         l.halt = { x: nx + (k % 4 ? 2.4 : -2.4), z: nz + 1 + k * 0.8 }; l.tempo = 1.9; l.geleit = true; l.o.userData.bleibt = true;
       });
+    } else if (e.was === 'baustelle') {
+      this._baustelle(e);
+    } else if (e.was === 'starren') {
+      const B = this.bauRobo && this.bauRobo[e.nr]; if (B) { B.starrt = 3.5; B.netz.userData.visier.material.color.setHex(0xff8a2a); }
+    } else if (e.was === 'fehlfunktion') {
+      // the construction robot turns hostile: its model goes, a real robot stands in its place (armoured: the big one)
+      const B = this.bauRobo && this.bauRobo[e.nr];
+      if (B && !B.weg) {
+        B.weg = true; B.netz.visible = false;
+        const p = B.netz.position, g = W.setze(e.art || 'laeufer', p.x, p.z, {});
+        if (g && e.ruestung) { g.ruestung = e.ruestung; g.a = { ...g.a, ruestung: e.ruestung }; }
+        if (W.schuss) { _a.set(p.x, 2, p.z); W.schuss.funkenWurf(_a, { x: 0, y: 1, z: 0 }, 30, [1.0, 0.55, 0.15], 8); }
+        if (W.klang && W.klang.blech) W.klang.blech(1, true);
+      }
     } else if (e.was === 'rettung') {
       // rescue moment (Justin, 10 Dec: feels heroic, not only fighting) – Funke was a firefighter
       const [x, z] = e.ort, a = Math.random() * Math.PI * 2;
@@ -465,6 +504,55 @@ export class Ereignisse {
       const f = this._netz(figurNetz(e.farbe || 0x3a4a6a, W.leute, e.art, this.figuren.length)), [x, z, y] = e.ort;
       f.position.set(x, y || 0, z); f.rotation.y = e.blick || 0; this.figuren.push(f);
     }
+  }
+
+  // Day Shift (prologue): a Brask Bau building site on Plaza Street – they are building the festival stage
+  _baustelle(e) {
+    const [cx, cz] = e.ort, d = e.dreh || 0, c = Math.cos(d), sn = Math.sin(d);
+    const at = (u, v) => ({ x: cx + u * c - v * sn, z: cz + u * sn + v * c });
+    const box = (u, v, w, h, t, mat, y = 0, koll = true) => { const p = at(u, v), m = this._netz(new THREE.Mesh(new THREE.BoxGeometry(w, h, t), mat)); m.position.set(p.x, y + h / 2, p.z); m.rotation.y = -d; if (koll) this._kasten(p.x, p.z, Math.max(w, t) / 2, y + h); return m; };
+    const zaun = new THREE.MeshStandardMaterial({ color: 0xd8d8d0, roughness: 0.4, metalness: 0.6, transparent: true, opacity: 0.55 });
+    const rot = new THREE.MeshStandardMaterial({ color: 0xc8261a, roughness: 0.5 }), stahl = new THREE.MeshStandardMaterial({ color: 0x7a5a3a, roughness: 0.7, metalness: 0.4 });
+    const holz = new THREE.MeshStandardMaterial({ color: 0x8a6a48, roughness: 0.9 }), grau = new THREE.MeshStandardMaterial({ color: 0x8c8c88, roughness: 0.9 });
+    // fence on both sides, a gate at the north end
+    for (let v = -26; v <= 26; v += 3.4) { box(-6.2, v, 0.1, 2.0, 3.3, zaun, 0, false); box(6.2, v, 0.1, 2.0, 3.3, zaun, 0, false); }
+    // girder stacks, pallets, the mixer, scaffolding, the stage frame they are building
+    for (let i = 0; i < 4; i++) box(-3.6, -14 + i * 0.01, 0.4, 0.4, 6, stahl, i * 0.42);
+    box(3.8, -8, 1.2, 0.3, 1.2, holz); box(3.8, -6.2, 1.2, 0.3, 1.2, holz);
+    const mp = at(3.5, 4), misch = this._netz(new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 1.8, 12), new THREE.MeshStandardMaterial({ color: 0xe07a1a, roughness: 0.5 })));
+    misch.position.set(mp.x, 1.6, mp.z); misch.rotation.z = Math.PI / 2.6; this._kasten(mp.x, mp.z, 1.1, 2.4); this.mischer = misch;
+    for (const u of [-4.5, -1.5, 1.5, 4.5]) for (const y of [0, 3]) box(u, 14, 0.12, 3, 0.12, stahl, y, false);
+    box(0, 14, 9.2, 0.2, 1.4, holz, 3); box(0, 14, 9.2, 0.2, 1.4, holz, 6);
+    // crane: a tower and a jib that slowly turns, a pallet on the hook
+    const kp = at(-4.2, 22), turm = this._netz(new THREE.Mesh(new THREE.BoxGeometry(1, 18, 1), BAU_GELB)); turm.position.set(kp.x, 9, kp.z); this._kasten(kp.x, kp.z, 0.6, 18);
+    const ausleger = this._netz(new THREE.Group()); ausleger.position.set(kp.x, 18, kp.z);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(16, 0.6, 0.6), BAU_GELB); arm.position.x = 5; ausleger.add(arm);
+    const seil = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 9, 4), BAU_DUNKEL); seil.position.set(10, -4.5, 0); ausleger.add(seil);
+    const last = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.5, 1.4), holz); last.position.set(10, -9.2, 0); ausleger.add(last);
+    this.kran = ausleger;
+    // site trailer with the red fire cabinet (the axe)
+    box(-4.6, -20, 2.6, 2.6, 6, grau, 0);
+    const sp = at(-3.25, -18.5), schrank = this._netz(new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.1, 0.7), rot)); schrank.position.set(sp.x, 1.3, sp.z); schrank.rotation.y = -d; this.schrank = schrank;
+    // the Brask Bau screen: an advert and the countdown to the Festival of Lights
+    const tc = document.createElement('canvas'); tc.width = 512; tc.height = 256; const x = tc.getContext('2d');
+    x.fillStyle = '#10161e'; x.fillRect(0, 0, 512, 256); x.fillStyle = '#e6b422'; x.font = 'bold 54px sans-serif'; x.textAlign = 'center'; x.fillText('BRASK BAU', 256, 86);
+    x.fillStyle = '#f0f0f0'; x.font = '28px sans-serif'; x.fillText('building tomorrow, today', 256, 130); x.fillStyle = '#ffb02e'; x.font = 'bold 30px sans-serif'; x.fillText('FESTIVAL OF LIGHTS · TONIGHT 20:00', 256, 200);
+    const tex = new THREE.CanvasTexture(tc); tex.colorSpace = THREE.SRGBColorSpace;
+    const schirm = this._netz(new THREE.Mesh(new THREE.PlaneGeometry(6, 3), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })));
+    const bp = at(0, 26); schirm.position.set(bp.x, 5.5, bp.z); schirm.rotation.y = Math.PI - d; this.bauSchirm = { netz: schirm, c: tc, tex };
+    box(-2.6, 26, 0.2, 4.2, 0.2, BAU_DUNKEL, 0, false); box(2.6, 26, 0.2, 4.2, 0.2, BAU_DUNKEL, 0, false);
+    // construction robots at work: two carry a girder, one welds the stage frame, one feeds the mixer
+    this.bauRobo = [[-1.8, -10, 'tragen'], [1.8, -10, 'tragen'], [-2.5, 12.6, 'schweissen'], [2.2, 4, 'mischen'], [2.6, 12.6, 'schweissen']].map(([u, v, art], i) => {
+      const n = this._netz(bauroboterNetz()), p = at(u, v); n.position.set(p.x, 0, p.z); n.rotation.y = -d + (art === 'schweissen' ? 0 : Math.PI / 2);
+      return { netz: n, art, u, v, ph: i * 1.3, at };
+    });
+    this.bauTraeger = box(0, -10, 0.3, 0.3, 4.6, stahl, 1.5, false);
+  }
+
+  bauSchirmText(zeilen, farbe = '#ff7a2a') {
+    const B = this.bauSchirm; if (!B) return;
+    const x = B.c.getContext('2d'); x.fillStyle = '#10161e'; x.fillRect(0, 0, 512, 256); x.fillStyle = farbe; x.font = 'bold 40px sans-serif'; x.textAlign = 'center';
+    zeilen.forEach((t, i) => x.fillText(t, 256, 100 + i * 60)); B.tex.needsUpdate = true;
   }
 
   _striche(e) {
@@ -516,6 +604,21 @@ export class Ereignisse {
   schritt(dt) {
     const W = this.w;
     this.zeit += dt;
+    // the building site at work: robots carry, weld, feed the mixer; the crane turns, the drum spins
+    if (this.bauRobo) {
+      for (const B of this.bauRobo) {
+        if (B.weg) continue;
+        const u = B.netz.userData; B.ph += dt;
+        if (B.starrt > 0) { B.starrt -= dt; u.kopf.rotation.y = Math.min(1.2, u.kopf.rotation.y + dt * 2); if (B.starrt <= 0) u.visier.material.color.setHex(0x46d2ff); continue; }
+        u.kopf.rotation.y *= 0.9;
+        if (B.art === 'tragen') { const v = B.v + Math.sin(B.ph * 0.35) * 6, p = B.at(B.u, v); B.netz.position.set(p.x, Math.abs(Math.sin(B.ph * 4)) * 0.05, p.z); u.armL.rotation.x = u.armR.rotation.x = -1.4; }
+        else if (B.art === 'schweissen') { u.armR.rotation.x = -1.2 + Math.sin(B.ph * 3) * 0.1; if (W.schuss && Math.random() < 0.6) { const p = B.netz.position; _a.set(p.x + Math.sin(B.netz.rotation.y) * 0.8, 1.6, p.z + Math.cos(B.netz.rotation.y) * 0.8); W.schuss.funkenWurf(_a, { x: 0, y: 0.5, z: 0 }, 3, [0.7, 0.85, 1.0], 3); } }
+        else { u.armL.rotation.x = u.armR.rotation.x = -0.8 + Math.sin(B.ph * 2) * 0.5; }
+      }
+      if (this.bauTraeger && this.bauRobo[0] && !this.bauRobo[0].weg) { const p = this.bauRobo[0].netz.position, q = this.bauRobo[1].netz.position; this.bauTraeger.position.set((p.x + q.x) / 2, 1.9, (p.z + q.z) / 2); }
+      if (this.kran) this.kran.rotation.y += dt * 0.12;
+      if (this.mischer) this.mischer.rotation.y += dt * 1.5;
+    }
     // rescue moments: fire and smoke at the car; standing right next to it pulls the person out (about two seconds)
     for (let i = this.rettungen.length - 1; i >= 0; i--) {
       const R = this.rettungen[i]; R.t += dt;

@@ -1496,7 +1496,7 @@ async function start() {
         const hh = brenner.hitze / 100, bereit = brenner.ueberhitzt && !brenner.weiss;
         // the rifle's LCD: the damage bonus of the heat, SEC when the vent is ready, MAX at white heat
         { const bonus = Math.round((brenner.faktor - 1) * 100);
-          schuss.lcdZeige(brenner.weiss ? 'MAX' : bereit ? 'SEC' : `+${bonus}%`, brenner.weiss ? '#ffffff' : bereit ? '#ff5a2a' : bonus >= 24 ? '#ffc531' : '#7dff9a', bereit); }
+          schuss.lcdZeige(brenner.weiss ? 'MAX' : bereit ? 'SEC' : `+${bonus}%`, brenner.weiss ? '#ffd9a0' : bereit ? '#ff4a1a' : '#9a3418', bereit); }
         // vent ready (Justin, 10 Dec): the rifle sprays sparks from its openings all the time – that is the signal, not a ring
         if (bereit && bildNr % 3 === 0) for (const [ox, oy, oz] of SCHLITZE) {
           _o.set(ox, oy, oz).applyQuaternion(kamera.quaternion).add(kamera.position);
