@@ -72,6 +72,8 @@ export class Lobby {
     if (this.figur) this.szene.remove(this.figur);
     this.figur = alsObjekt(this.modelle['held_' + id], (a) => this._stoff(a));
     this.figur.rotation.y = -0.42;
+    const h = new THREE.Box3().setFromObject(this.figur).max.y;   // big heroes (Granit 2.05 m) stay inside the frame
+    this.figur.scale.setScalar(h > 1.92 ? 1.92 / h : 1);
     this.szene.add(this.figur);
     this.rand.color.set(farbe); this.boden.material.color.set(farbe);
     if (this.laeuft) this._schleife();
