@@ -42,6 +42,7 @@ import { Menue } from './menue.js';
 import { Lobby } from './lobby.js';
 import { Flakbild } from './flakbild.js';
 import { LICHTHAFEN } from './lichthafen.js';
+import { Bahn } from './bahn.js';
 import { Wellen, welle as wellenPlan, punkteFuer } from './wellen.js';
 import { Kampagne } from './kampagne.js';
 import { MISSIONEN as ALLE_MISSIONEN, SPRECHER, KAPITEL as ALLE_KAPITEL } from './kampagne_daten.js';
@@ -168,6 +169,12 @@ async function start() {
   if (!ZEITEN[zeit]) zeit = 'abend';
   himmel.setze(zeit);
   const blaster = new Blaster(), klang = new Klang();
+  // the elevated railway on the viaduct (bahn.js): it runs on the city's power, so it stops and goes dark whenever the lamps go out
+  const mBahn = lichthafen ? await lade('bahn') : null;
+  if (mBahn) {
+    W.bahn = new Bahn(scene, M, Object.fromEntries(Object.entries(mBahn).map(([k, v]) => [k, flach(v)])), { schatten: stufe === 'hoch', klang });
+    const licht = W.innenLicht; W.innenLicht = (an) => { if (licht) licht(an); W.bahn.strom(an); };
+  }
   // adaptive music (musik.js) and recorded voices (stimme.js, stimmen.mp3/.json): the music ducks under every voice
   const musik = new Musik(klang), stimme = new Stimme(klang), sendung = new Sendung();
   let belBasis = null;   // exposure before Brask's broadcast: the city's light flickers while he talks
@@ -1335,6 +1342,7 @@ async function start() {
     // street life: only what is near is drawn; pigeons walk, peck and fly off from the player and from shots
     if (W.leben) W.leben.schritt(dt, kamera.position);
     if (W.haeuser) W.haeuser.schritt(kamera.position);
+    if (W.bahn) W.bahn.schritt(dt, kamera.position);
     if (W.tauben) { if (eingabe.feuer && !lauf.tot) W.tauben.schreck(spieler.k.x, spieler.k.z); W.tauben.schritt(dt, spieler.k, kamera.position); }
     luft.schritt(dt, kamera, ZEITEN[spiel.zeit], wetter.regen, wetter.nass, himmel.dir, G.uNass.value);
     bild.wirkung.not = imMenue || lauf.art === 'frei' ? 0 : Math.max(0, Math.min(1, (40 - held.leben) / 32));

@@ -416,6 +416,11 @@ export class Klang {
     this._ton('sine', 40, 100, 1.9, 0.2, { ziel: k, an: 0.6, halt: 0.4, gleit: 0.9 });
     this._ton('sawtooth', 30, 100, 1.8, 0.06, { ziel: k, an: 0.55, halt: 0.4, gleit: 0.9, tp: 420 });
   }
+  // an elevated train passing (bahn.js), weit m away, t = speed 0..1: wheels on a rail joint over a low rumble
+  bahn(weit, t) {
+    if (!this.ctx || !this._frei('bahn', 0.2)) return; const k = this._kanal(weit, 130, 0.3); if (!k) return;
+    this._stoss(0.03, 1100, 0.2 * t, 'bandpass', 4, { ziel: k }); this._ton('triangle', 70, 45, 0.09, 0.14 * t, { ziel: k, bei: 0.09 }); this._stoss(0.6, 160, 0.3 * t, 'lowpass', 1, { ziel: k, an: 0.12 });
+  }
   // the power fails: a heavy clunk, sparks, the city's hum sinks away
   strom() {
     if (!this.ctx) return;
