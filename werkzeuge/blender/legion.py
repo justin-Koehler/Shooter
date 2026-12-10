@@ -125,7 +125,7 @@ DROHNE = 0.55     # Marker im Spiel: so groß wie der alte Späher
 
 
 def spaeher():
-    E.GROB = 2
+    E.GROB = 1          # Spielstufe: die Flotte zeigt dieselbe Drohne 3.5-fach am Himmel
     M = Matrix.Scale(DROHNE, 4) @ T((0, 0, -1.0))
     _, objs = neu(E.drohne, M, 0)
     s = DROHNE
@@ -143,14 +143,14 @@ def spaeher():
 
 def krabbler():
     E.GROB = 3
-    _, objs = neu(E.nieter)
+    info, objs = neu(E.nieter)
     E.GROB = 1
 
     def regel(c):
         if abs(c.y) > 0.12 and c.z < 0.27 and abs(c.x) > 0.1:
             return 'satz_a' if (c.x > 0) == (c.y > 0) else 'satz_b'     # vorn links + hinten rechts, dann die andere Diagonale
         return 'wurzel'
-    g = verteile(objs, regel)
+    g = verteile(objs, regel, info['gruppen'])
     glut = [o for o in g['wurzel'] if o.data.materials[0].name.startswith('glut')]
     g['auge'] = glut; g['wurzel'] = [o for o in g['wurzel'] if o not in glut]
     return glieder('krabbler', g, {}, {'satz_a': 'wurzel', 'satz_b': 'wurzel', 'auge': 'wurzel'})['wurzel']
