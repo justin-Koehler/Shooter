@@ -48,7 +48,7 @@ def krempe(c, m):
 
 def kopf(F):
     c = AUGE
-    T, st = gesicht(c, F, 1.0, 1.04, 0.35)
+    T, st = gesicht(c, F, 1.0, 1.04, 0.35, True, 0.0, 1.0, 1.0)
     T.append(glied('hals', [V(0, 0.022, 1.46), V(0, 0.016, 1.53), V(0, 0.010, c.z - 0.07)], [0.057, 0.056, 0.052], F['haut'], (0, -1, 0), 16, 2.0, 'flach'))
     # Helm: Schale, Kamm und Rippen, Krempe, Band
     H = helm_st(c)

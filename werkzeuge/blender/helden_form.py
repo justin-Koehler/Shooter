@@ -195,10 +195,10 @@ KOPF = [   # (z über Augenhöhe, cy, rx, ry_vorn, ry_hinten, n) – stilisierte
     (-0.126, -0.019, 0.022, 0.070, 0.012, 2.2)]
 
 
-def gesicht(c, F, k=1.0, kiefer=1.0, laecheln=0.25, bart_zonen=True, weich_=0.0, offen=0.0):
+def gesicht(c, F, k=1.0, kiefer=1.0, laecheln=0.25, bart_zonen=True, weich_=0.0, offen=0.0, tiefe=0.0):
     """Kopf mit Gesicht um c (Augenhöhe, Mitte). F: haut, bart, auge, weiss, braue, lippe. weich_ 0..1: zarter (Frau):
     flacheres Kinn, kleinere Nase, schmale geschwungene Brauen, größere Augen mit Lidstrich, vollere Lippen. -> (teile, stationen)"""
-    w_, o_ = weich_, offen                        # offen 0..1: flachere Höhlen, größere, vorstehende Augen, Brauen höher
+    w_, o_, t_ = weich_, offen, tiefe             # offen: offene Augen, Brauen höher; tiefe: Wangenknochen, Nase, Kinn plastischer
     c = Vector(c)
     st = []
     for z, cy, rx, yv, yh, n in reversed(KOPF):        # aufsteigend (form_bei)
@@ -220,6 +220,12 @@ def gesicht(c, F, k=1.0, kiefer=1.0, laecheln=0.25, bart_zonen=True, weich_=0.0,
         d.x += math.copysign(0.0045, x) * g(abs(x) - 0.062, 0.016) * g(z + 0.024, 0.014) * vorn
         d.y -= 0.0060 * (1 - 0.6 * w_) * g(x, 0.022) * g(z + 0.103, 0.012) * vorn
         d.y -= 0.0030 * g(x, 0.016) * g(z + 0.068, 0.006) * vorn        # Unterlippe
+        if t_:
+            d.y -= 0.0045 * t_ * g(abs(x) - 0.050, 0.014) * g(z + 0.022, 0.014) * vorn     # Wangenknochen vor
+            d.y += 0.0030 * t_ * g(abs(x) - 0.050, 0.012) * g(z + 0.050, 0.012) * vorn     # Wangen darunter hohl
+            d.y -= 0.0040 * t_ * g(x, 0.020) * g(z + 0.100, 0.014) * vorn                  # Kinn vor
+            d.y += 0.0020 * t_ * g(x, 0.012) * g(z + 0.084, 0.006) * vorn                  # Kinnfalte
+            d.y += 0.0025 * t_ * g(abs(x) - 0.033, 0.013) * g(z + 0.002, 0.010) * vorn     # tiefere Augenhöhlen
         q.co += d * k
     if bart_zonen and 'bart' in F:                # Bartschatten und Koteletten als eigene Farbe
         me.materials.append(F['bart'])
@@ -230,7 +236,7 @@ def gesicht(c, F, k=1.0, kiefer=1.0, laecheln=0.25, bart_zonen=True, weich_=0.0,
     T = [o]
     fv = lambda x, z, ab=0.0: H_auf(st, c.x + x * k, c.z + z * k, ab * k)
     # Nase
-    b0, _ = fv(0, 0.012, -0.002); sp, _ = fv(0, -0.030, 0.024 - 0.006 * w_); fl, _ = fv(0.015, -0.038, 0.004); fr, _ = fv(-0.015, -0.038, 0.004)
+    b0, _ = fv(0, 0.012, -0.002 + 0.003 * t_); sp, _ = fv(0, -0.030, 0.024 - 0.006 * w_ + 0.007 * t_); fl, _ = fv(0.015, -0.038, 0.004); fr, _ = fv(-0.015, -0.038, 0.004)
     T.append(blob('nase', [b0 + V(0.006 * k, 0, 0), b0 - V(0.006 * k, 0, 0), sp, sp + V(0.009 * k, 0.006 * k, -0.006 * k),
                            sp + V(-0.009 * k, 0.006 * k, -0.006 * k), fl, fr, fl + V(0, 0.012 * k, 0.004 * k), fr + V(0, 0.012 * k, 0.004 * k),
                            fv(0, -0.040, 0.000)[0]], F['haut']))
