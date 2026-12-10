@@ -90,124 +90,130 @@ def gelenk(ort, r, m, achse='y'):
 
 # ------------------------------------------------------------------------------------------------ der Nieter
 
-def nieter():
-    gelb, gelbd = stoff('lack', GELB, 0.42), stoff('lack', GELB_D, 0.5)
-    dunkel, stahl = stoff('metall', DUNKEL, 0.45, 0.5), stoff('metall', STAHL, 0.35, 0.8)
-    rot, glas = stoff('lack', ROT, 0.4), stoff('glas', GLAS, 0.12, 0.3)
-    glut, weiss = stoff('glut', 'ff4a12', 0.4, 0, 7), stoff('glut', 'fff1c8', 0.4, 0, 14)
-    schwarz = stoff('lack', '14161a', 0.6)
+def nieter(M=None):
+    with sammle() as alle:
+        gelb, gelbd = stoff('lack', GELB, 0.42), stoff('lack', GELB_D, 0.5)
+        dunkel, stahl = stoff('metall', DUNKEL, 0.45, 0.5), stoff('metall', STAHL, 0.35, 0.8)
+        rot, glas = stoff('lack', ROT, 0.4), stoff('glas', GLAS, 0.12, 0.3)
+        glut, weiss = stoff('glut', 'ff4a12', 0.4, 0, 7), stoff('glut', 'fff1c8', 0.4, 0, 14)
+        schwarz = stoff('lack', '14161a', 0.6)
 
-    # Rumpf: gedrungener Käfer – dunkle Wanne, darauf ein gelber Helm, vorn tiefer als hinten (geduckt, sprungbereit)
-    kasten((0.36, 0.25, 0.09), (0.0, 0, 0.17), dunkel, 0.03)
-    ball(0.2, (-0.015, 0, 0.215), gelb, (0.98, 0.78, 0.6))                                   # Helm
-    kasten((0.2, 0.3, 0.03), (-0.1, 0, 0.215), gelbd, 0.012, (0, RAD(4), 0))                 # Krempe hinten
-    for y in (-0.1, -0.035, 0.035, 0.1):                                                     # Warnstreifen hinten
-        kasten((0.012, 0.036, 0.03), (-0.2, y, 0.213), schwarz, 0.002)
-    # Gesicht: Schweißermaske – große schräge Scheibe mit glühendem Sehschlitz, Stirnblech darüber
-    kasten((0.05, 0.235, 0.125), (0.165, 0, 0.2), dunkel, 0.02, (0, RAD(-16), 0))
-    kasten((0.012, 0.185, 0.06), (0.194, 0, 0.207), glas, 0.006, (0, RAD(-16), 0))
-    kasten((0.012, 0.15, 0.02), (0.201, 0, 0.209), glut, 0.004, (0, RAD(-16), 0))
-    kasten((0.075, 0.26, 0.026), (0.165, 0, 0.275), gelb, 0.009, (0, RAD(17), 0))
-    for y in (-0.1, 0.1):                                                                    # Greifzangen unter dem Gesicht
-        kasten((0.085, 0.026, 0.03), (0.215, y, 0.132), stahl, 0.007, (0, RAD(22), RAD(-16 if y > 0 else 16)))
-    # Gasflasche quer hinter dem Helm, rot, mit Ventil
-    rolle(0.05, 0.2, (-0.15, 0, 0.275), rot, 'y')
-    for y in (-0.1, 0.1):
-        ball(0.049, (-0.15, y, 0.275), rot, (1, 0.5, 1))
-    rolle(0.014, 0.035, (-0.15, 0.135, 0.275), stahl, 'y')
-    # Schweißarm: wie ein Skorpionschwanz von hinten über den Kopf nach vorn, Düse glüht
-    p0, p1, p2, p3 = (-0.05, 0, 0.32), (-0.07, 0, 0.47), (0.12, 0, 0.5), (0.24, 0, 0.4)
-    gelenk(p0, 0.045, stahl)
-    glied(p0, p1, 0.046, dunkel)
-    gelenk(p1, 0.04, gelb)
-    glied(p1, p2, 0.04, dunkel)
-    gelenk(p2, 0.036, gelb)
-    glied(p2, p3, 0.034, stahl)
-    d = (Vector((0.31, 0, 0.305)) - Vector(p3))
-    q = d.to_track_quat('Z', 'Y').to_euler()
-    rolle(0.04, 0.06, Vector(p3) + d * 0.12, dunkel, dreh=q, r2=0.032)
-    rolle(0.03, 0.07, Vector(p3) + d * 0.6, stahl, dreh=q, r2=0.013)
-    ball(0.02, Vector(p3) + d * 0.98, weiss)
-    rolle(0.012, 0.05, Vector(p3) + d * 1.3, stoff('glut', '6fd6ff', 0.4, 0, 16), dreh=q, r2=0.001, fase=0)   # kleine blaue Schweißflamme
-    # vier kräftige Beine: Hüfte – Knie hoch und außen – spitze Klaue mit Magnetteller
-    for sx in (1, -1):
-        for sy in (1, -1):
-            hu = Vector((0.12 * sx, 0.12 * sy, 0.175))
-            kn = Vector((0.2 * sx, 0.245 * sy, 0.255))
-            fu = Vector((0.245 * sx, 0.3 * sy, 0.03))
-            gelenk(hu, 0.045, dunkel, 'x')
-            glied(hu, kn, 0.055, dunkel)
-            ball(0.05, kn, gelb)
-            glied(kn, kn.lerp(fu, 0.55), 0.05, gelbd)
-            glied(kn.lerp(fu, 0.45), fu, 0.034, stahl)
-            rolle(0.046, 0.024, (fu.x, fu.y, 0.013), dunkel, 'z', r2=0.034)
-            rolle(0.026, 0.006, (fu.x, fu.y, 0.002), glut, 'z')
-    # Antenne mit rotem Licht
-    rolle(0.005, 0.11, (-0.19, -0.11, 0.28), stahl, 'z', ecken=8, fase=0)
-    ball(0.014, (-0.19, -0.11, 0.34), stoff('glut', 'ff3b2f', 0.4, 0, 12))
+        # Rumpf: gedrungener Käfer – dunkle Wanne, darauf ein gelber Helm, vorn tiefer als hinten (geduckt, sprungbereit)
+        kasten((0.36, 0.25, 0.09), (0.0, 0, 0.17), dunkel, 0.03)
+        ball(0.2, (-0.015, 0, 0.215), gelb, (0.98, 0.78, 0.6))                                   # Helm
+        kasten((0.2, 0.3, 0.03), (-0.1, 0, 0.215), gelbd, 0.012, (0, RAD(4), 0))                 # Krempe hinten
+        for y in (-0.1, -0.035, 0.035, 0.1):                                                     # Warnstreifen hinten
+            kasten((0.012, 0.036, 0.03), (-0.2, y, 0.213), schwarz, 0.002)
+        # Gesicht: Schweißermaske – große schräge Scheibe mit glühendem Sehschlitz, Stirnblech darüber
+        kasten((0.05, 0.235, 0.125), (0.165, 0, 0.2), dunkel, 0.02, (0, RAD(-16), 0))
+        kasten((0.012, 0.185, 0.06), (0.194, 0, 0.207), glas, 0.006, (0, RAD(-16), 0))
+        kasten((0.012, 0.15, 0.02), (0.201, 0, 0.209), glut, 0.004, (0, RAD(-16), 0))
+        kasten((0.075, 0.26, 0.026), (0.165, 0, 0.275), gelb, 0.009, (0, RAD(17), 0))
+        for y in (-0.1, 0.1):                                                                    # Greifzangen unter dem Gesicht
+            kasten((0.085, 0.026, 0.03), (0.215, y, 0.132), stahl, 0.007, (0, RAD(22), RAD(-16 if y > 0 else 16)))
+        # Gasflasche quer hinter dem Helm, rot, mit Ventil
+        rolle(0.05, 0.2, (-0.15, 0, 0.275), rot, 'y')
+        for y in (-0.1, 0.1):
+            ball(0.049, (-0.15, y, 0.275), rot, (1, 0.5, 1))
+        rolle(0.014, 0.035, (-0.15, 0.135, 0.275), stahl, 'y')
+        # Schweißarm: wie ein Skorpionschwanz von hinten über den Kopf nach vorn, Düse glüht
+        p0, p1, p2, p3 = (-0.05, 0, 0.32), (-0.07, 0, 0.47), (0.12, 0, 0.5), (0.24, 0, 0.4)
+        gelenk(p0, 0.045, stahl)
+        glied(p0, p1, 0.046, dunkel)
+        gelenk(p1, 0.04, gelb)
+        glied(p1, p2, 0.04, dunkel)
+        gelenk(p2, 0.036, gelb)
+        glied(p2, p3, 0.034, stahl)
+        d = (Vector((0.31, 0, 0.305)) - Vector(p3))
+        q = d.to_track_quat('Z', 'Y').to_euler()
+        rolle(0.04, 0.06, Vector(p3) + d * 0.12, dunkel, dreh=q, r2=0.032)
+        rolle(0.03, 0.07, Vector(p3) + d * 0.6, stahl, dreh=q, r2=0.013)
+        ball(0.02, Vector(p3) + d * 0.98, weiss)
+        rolle(0.012, 0.05, Vector(p3) + d * 1.3, stoff('glut', '6fd6ff', 0.4, 0, 16), dreh=q, r2=0.001, fase=0)   # kleine blaue Schweißflamme
+        # vier kräftige Beine: Hüfte – Knie hoch und außen – spitze Klaue mit Magnetteller
+        for sx in (1, -1):
+            for sy in (1, -1):
+                hu = Vector((0.12 * sx, 0.12 * sy, 0.175))
+                kn = Vector((0.2 * sx, 0.245 * sy, 0.255))
+                fu = Vector((0.245 * sx, 0.3 * sy, 0.03))
+                gelenk(hu, 0.045, dunkel, 'x')
+                glied(hu, kn, 0.055, dunkel)
+                ball(0.05, kn, gelb)
+                glied(kn, kn.lerp(fu, 0.55), 0.05, gelbd)
+                glied(kn.lerp(fu, 0.45), fu, 0.034, stahl)
+                rolle(0.046, 0.024, (fu.x, fu.y, 0.013), dunkel, 'z', r2=0.034)
+                rolle(0.026, 0.006, (fu.x, fu.y, 0.002), glut, 'z')
+        # Antenne mit rotem Licht
+        rolle(0.005, 0.11, (-0.19, -0.11, 0.28), stahl, 'z', ecken=8, fase=0)
+        ball(0.014, (-0.19, -0.11, 0.34), stoff('glut', 'ff3b2f', 0.4, 0, 12))
+    if M is not None:
+        bewege(alle, M)
     return dict(name='nieter', mitte=(0.02, 0, 0.23), weite=0.8, hoehe=0.5)
 
 
 # ------------------------------------------------------------------------------------------------ die Drohne
 
-def drohne():
-    gelb, gelbd = stoff('lack', GELB, 0.42), stoff('lack', GELB_D, 0.5)
-    dunkel, stahl = stoff('metall', DUNKEL, 0.45, 0.5), stoff('metall', STAHL, 0.35, 0.8)
-    rot, glas = stoff('lack', ROT, 0.4), stoff('glas', GLAS, 0.1, 0.3)
-    auge, weiss = stoff('glut', 'ff5a1f', 0.3, 0, 14), stoff('glut', 'fff1c8', 0.4, 0, 20)
-    schwarz, hell = stoff('lack', '14161a', 0.6), stoff('lack', HELL, 0.45)
-    Z = 1.0
-    # Rumpf: gedrungener Keil – gelbe Haube oben, dunkler Bauch, vorn ein einziges großes Auge
-    ball(0.26, (0, 0, Z), gelb, (1.25, 0.82, 0.62))
-    ball(0.25, (0.0, 0, Z - 0.05), dunkel, (1.2, 0.78, 0.6))
-    kasten((0.3, 0.3, 0.05), (-0.1, 0, Z + 0.15), gelbd, 0.02, (0, RAD(-6), 0))             # Rückenplatte
-    for y in (-0.1, -0.035, 0.035, 0.1):
-        kasten((0.014, 0.034, 0.052), (-0.253, y, Z + 0.135), schwarz, 0.002, (0, RAD(-6), 0))
-    # Auge: dunkler Ring, glühende Linse, weißer Kern; Stirnblech darüber gibt den Blick
-    rolle(0.135, 0.09, (0.27, 0, Z - 0.005), dunkel, 'x', r2=0.115)
-    rolle(0.1, 0.02, (0.318, 0, Z - 0.005), glas, 'x')
-    ball(0.074, (0.312, 0, Z - 0.005), auge, (0.45, 1, 1))
-    ball(0.03, (0.34, 0, Z - 0.005), weiss, (0.4, 1, 1))
-    kasten((0.14, 0.33, 0.035), (0.25, 0, Z + 0.118), gelb, 0.012, (0, RAD(16), 0))
-    for y in (-0.15, 0.15):                                                                  # Backen neben dem Auge
-        kasten((0.12, 0.03, 0.12), (0.24, y, Z - 0.01), gelbd, 0.012, (0, 0, RAD(-12 if y > 0 else 12)))
-    # zwei Mantelrotoren an kurzen Armen, leicht nach außen gekippt
-    for s in (1, -1):
-        mitte = Vector((0.0, 0.56 * s, Z + 0.07))
-        glied((0, 0.18 * s, Z + 0.04), (0, 0.36 * s, Z + 0.07), 0.07, dunkel, breit=0.12)
-        kipp = (RAD(8 * s), 0, 0)
-        ring(0.205, 0.035, mitte, gelb, kipp)
-        ring(0.205, 0.012, mitte + Vector((0, 0, 0.036)), schwarz, kipp)
-        rolle(0.045, 0.09, mitte, dunkel, dreh=kipp)
-        ball(0.03, mitte + Vector((0, 0, 0.05)), stahl)
-        for k in range(3):
-            w = k * 2.094 + 0.5
-            kasten((0.17, 0.045, 0.008), mitte + Vector((math.cos(w) * 0.095, math.sin(w) * 0.095, 0)), hell, 0.002, (kipp[0], RAD(10), w))
-        for k in range(4):                                                                   # Streben im Mantel
-            w = k * 1.5708 + 0.785
-            kasten((0.2, 0.012, 0.012), mitte + Vector((math.cos(w) * 0.1, math.sin(w) * 0.1, -0.03)), stahl, 0.002, (kipp[0], 0, w))
-        ball(0.016, mitte + Vector((0, 0.235 * s, 0.0)), stoff('glut', 'ff3b2f' if s > 0 else '39d98a', 0.4, 0, 10))
-    # Heck: kurzer Ausleger mit V-Leitwerk
-    glied((-0.26, 0, Z + 0.03), (-0.5, 0, Z + 0.1), 0.06, dunkel, breit=0.07)
-    for s in (1, -1):
-        kasten((0.16, 0.014, 0.2), (-0.53, 0.075 * s, Z + 0.2), gelb, 0.006, (RAD(-32 * s), RAD(-18), 0))
-        kasten((0.05, 0.016, 0.06), (-0.565, 0.115 * s, Z + 0.275), rot, 0.004, (RAD(-32 * s), RAD(-18), 0))
-    # Bauch: Werkzeugträger – Markier-Sprüher an einem Schwenkkopf, Farbtank dahinter
-    rolle(0.05, 0.06, (0.07, 0, Z - 0.17), stahl, 'z')
-    kasten((0.1, 0.085, 0.07), (0.08, 0, Z - 0.235), dunkel, 0.014)
-    rolle(0.022, 0.16, (0.19, 0, Z - 0.25), stahl, 'x', r2=0.016)
-    rolle(0.03, 0.035, (0.275, 0, Z - 0.25), rot, 'x', r2=0.022)
-    rolle(0.05, 0.17, (-0.09, 0, Z - 0.2), rot, 'x')
-    for x in (-0.175, -0.005):
-        ball(0.049, (x, 0, Z - 0.2), rot, (0.45, 1, 1))
-    for s in (1, -1):                                                                        # Landekufen
-        glied((-0.14, 0.13 * s, Z - 0.13), (-0.16, 0.2 * s, Z - 0.31), 0.018, stahl)
-        glied((0.12, 0.13 * s, Z - 0.13), (0.14, 0.2 * s, Z - 0.31), 0.018, stahl)
-        glied((-0.2, 0.2 * s, Z - 0.31), (0.2, 0.2 * s, Z - 0.31), 0.022, dunkel)
-    # Antenne und Warnlicht
-    rolle(0.005, 0.16, (-0.16, 0.07, Z + 0.25), stahl, 'z', ecken=8, fase=0)
-    ball(0.012, (-0.16, 0.07, Z + 0.335), weiss)
-    rolle(0.03, 0.03, (-0.02, 0, Z + 0.175), stoff('glut', 'ffb020', 0.4, 0, 8), 'z', r2=0.022)
+def drohne(M=None):
+    with sammle() as alle:
+        gelb, gelbd = stoff('lack', GELB, 0.42), stoff('lack', GELB_D, 0.5)
+        dunkel, stahl = stoff('metall', DUNKEL, 0.45, 0.5), stoff('metall', STAHL, 0.35, 0.8)
+        rot, glas = stoff('lack', ROT, 0.4), stoff('glas', GLAS, 0.1, 0.3)
+        auge, weiss = stoff('glut', 'ff5a1f', 0.3, 0, 14), stoff('glut', 'fff1c8', 0.4, 0, 20)
+        schwarz, hell = stoff('lack', '14161a', 0.6), stoff('lack', HELL, 0.45)
+        Z = 1.0
+        # Rumpf: gedrungener Keil – gelbe Haube oben, dunkler Bauch, vorn ein einziges großes Auge
+        ball(0.26, (0, 0, Z), gelb, (1.25, 0.82, 0.62))
+        ball(0.25, (0.0, 0, Z - 0.05), dunkel, (1.2, 0.78, 0.6))
+        kasten((0.3, 0.3, 0.05), (-0.1, 0, Z + 0.15), gelbd, 0.02, (0, RAD(-6), 0))             # Rückenplatte
+        for y in (-0.1, -0.035, 0.035, 0.1):
+            kasten((0.014, 0.034, 0.052), (-0.253, y, Z + 0.135), schwarz, 0.002, (0, RAD(-6), 0))
+        # Auge: dunkler Ring, glühende Linse, weißer Kern; Stirnblech darüber gibt den Blick
+        rolle(0.135, 0.09, (0.27, 0, Z - 0.005), dunkel, 'x', r2=0.115)
+        rolle(0.1, 0.02, (0.318, 0, Z - 0.005), glas, 'x')
+        ball(0.074, (0.312, 0, Z - 0.005), auge, (0.45, 1, 1))
+        ball(0.03, (0.34, 0, Z - 0.005), weiss, (0.4, 1, 1))
+        kasten((0.14, 0.33, 0.035), (0.25, 0, Z + 0.118), gelb, 0.012, (0, RAD(16), 0))
+        for y in (-0.15, 0.15):                                                                  # Backen neben dem Auge
+            kasten((0.12, 0.03, 0.12), (0.24, y, Z - 0.01), gelbd, 0.012, (0, 0, RAD(-12 if y > 0 else 12)))
+        # zwei Mantelrotoren an kurzen Armen, leicht nach außen gekippt
+        for s in (1, -1):
+            mitte = Vector((0.0, 0.56 * s, Z + 0.07))
+            glied((0, 0.18 * s, Z + 0.04), (0, 0.36 * s, Z + 0.07), 0.07, dunkel, breit=0.12)
+            kipp = (RAD(8 * s), 0, 0)
+            ring(0.205, 0.035, mitte, gelb, kipp)
+            ring(0.205, 0.012, mitte + Vector((0, 0, 0.036)), schwarz, kipp)
+            rolle(0.045, 0.09, mitte, dunkel, dreh=kipp)
+            ball(0.03, mitte + Vector((0, 0, 0.05)), stahl)
+            for k in range(3):
+                w = k * 2.094 + 0.5
+                kasten((0.17, 0.045, 0.008), mitte + Vector((math.cos(w) * 0.095, math.sin(w) * 0.095, 0)), hell, 0.002, (kipp[0], RAD(10), w))
+            for k in range(4):                                                                   # Streben im Mantel
+                w = k * 1.5708 + 0.785
+                kasten((0.2, 0.012, 0.012), mitte + Vector((math.cos(w) * 0.1, math.sin(w) * 0.1, -0.03)), stahl, 0.002, (kipp[0], 0, w))
+            ball(0.016, mitte + Vector((0, 0.235 * s, 0.0)), stoff('glut', 'ff3b2f' if s > 0 else '39d98a', 0.4, 0, 10))
+        # Heck: kurzer Ausleger mit V-Leitwerk
+        glied((-0.26, 0, Z + 0.03), (-0.5, 0, Z + 0.1), 0.06, dunkel, breit=0.07)
+        for s in (1, -1):
+            kasten((0.16, 0.014, 0.2), (-0.53, 0.075 * s, Z + 0.2), gelb, 0.006, (RAD(-32 * s), RAD(-18), 0))
+            kasten((0.05, 0.016, 0.06), (-0.565, 0.115 * s, Z + 0.275), rot, 0.004, (RAD(-32 * s), RAD(-18), 0))
+        # Bauch: Werkzeugträger – Markier-Sprüher an einem Schwenkkopf, Farbtank dahinter
+        rolle(0.05, 0.06, (0.07, 0, Z - 0.17), stahl, 'z')
+        kasten((0.1, 0.085, 0.07), (0.08, 0, Z - 0.235), dunkel, 0.014)
+        rolle(0.022, 0.16, (0.19, 0, Z - 0.25), stahl, 'x', r2=0.016)
+        rolle(0.03, 0.035, (0.275, 0, Z - 0.25), rot, 'x', r2=0.022)
+        rolle(0.05, 0.17, (-0.09, 0, Z - 0.2), rot, 'x')
+        for x in (-0.175, -0.005):
+            ball(0.049, (x, 0, Z - 0.2), rot, (0.45, 1, 1))
+        for s in (1, -1):                                                                        # Landekufen
+            glied((-0.14, 0.13 * s, Z - 0.13), (-0.16, 0.2 * s, Z - 0.31), 0.018, stahl)
+            glied((0.12, 0.13 * s, Z - 0.13), (0.14, 0.2 * s, Z - 0.31), 0.018, stahl)
+            glied((-0.2, 0.2 * s, Z - 0.31), (0.2, 0.2 * s, Z - 0.31), 0.022, dunkel)
+        # Antenne und Warnlicht
+        rolle(0.005, 0.16, (-0.16, 0.07, Z + 0.25), stahl, 'z', ecken=8, fase=0)
+        ball(0.012, (-0.16, 0.07, Z + 0.335), weiss)
+        rolle(0.03, 0.03, (-0.02, 0, Z + 0.175), stoff('glut', 'ffb020', 0.4, 0, 8), 'z', r2=0.022)
+    if M is not None:
+        bewege(alle, M)
     return dict(name='drohne', mitte=(-0.05, 0, Z + 0.0), weite=1.75, hoehe=0.8, schwebt=Z - 0.33)
 
 
@@ -502,13 +508,27 @@ def schiff():
             laeufer(1.0, Matrix.Translation(Vector((x, 0, H + HAKEN_Z + 0.02)) - OESE_LAEUFER))
     laeufer(0.5, Matrix.Translation((HAKEN_X[1] + 0.25, 0, 2.5)) @ Matrix.Rotation(RAD(9), 4, 'Y'))
     laeufer(0.0, Matrix.Translation((HAKEN_X[0] + 0.9, -1.5, 0)) @ Matrix.Rotation(RAD(-38), 4, 'Z'))
+    # Nieter: haften mit ihren Magnetfüßen kopfüber unter dem Träger und an seinen Flanken, einige lassen sich fallen
+    T, R = Matrix.Translation, Matrix.Rotation
+    for k in range(7):
+        x = 2.9 - k * 0.95
+        for s in (1, -1):
+            nieter(T((x, 0.52 * s, H - 0.4)) @ R(math.pi, 4, 'X') @ R(RAD(90 * s + 15 * (k % 3 - 1)), 4, 'Z'))
+            if k % 2 == 0:
+                nieter(T((x - 0.45, 0.75 * s, H + 0.02)) @ R(RAD(-90 * s), 4, 'X') @ R(RAD(90 + 20 * (k % 3 - 1)), 4, 'Z'))
+    for x, y, z, w in ((-1.6, 1.3, 4.6, 40), (-2.3, -1.1, 3.1, -70), (-0.7, 1.9, 1.5, 160), (-2.6, 0.9, 0.0, 20), (-1.2, -2.2, 0.0, -50)):
+        nieter(T((x, y, z)) @ R(RAD(w), 4, 'Z') @ R(RAD(25 if z > 0 else 0), 4, 'Y'))
+    # Drohnen: zwei sitzen auf dem Motorbuckel, eine fliegt schon voraus
+    for x in (0.55, -1.25):
+        drohne(T((x, 0, H + 0.875 - 0.67)))
+    drohne(T((6.2, -2.6, H - 0.2)) @ R(RAD(-25), 4, 'Z'))
     return dict(name='schiff', mitte=(0.3, 0, 4.4), weite=9.4, unten=True, gross=True,
                 blicke=[('vorn', (1.0, -0.86, -0.2), 62), ('seite', (0.02, -1.0, 0.03), 56), ('hinten', (-0.75, 0.85, 0.5), 75)],
                 marken=('SIDE', 'ABOVE'), blatt=dict(
-        titel='THE SKYHOOK  ·  landing ship concept', unter='Brask Construction flying crane · 9 m long · carries five Walkers under the beam',
+        titel='THE SKYHOOK  ·  landing ship concept', unter='Brask Construction flying crane · 9 m long · five Walkers on hooks, a swarm of Riveters, three Markers',
         zeilen=['Job: brings the crews. The robots hang from their lifting eyes and are dropped one by one',
                 'One head with a glowing visor line. A lamp per hook: amber = loaded, green = released',
-                'Four ducted rotors with ember rings, V tail – same family as the Marker drone'],
+                'Riveters cling to the beam with their magnet feet and let go in a swarm. Markers ride on top'],
         farben=[(GELB, 'Brask yellow'), (DUNKEL, 'anthracite'), (ROT, 'gas red'), ('ff5a1f', 'ember')]))
 
 
