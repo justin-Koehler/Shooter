@@ -133,6 +133,29 @@ def laterne(S, x, z, a, m_licht, gross=1.0, arm=True):
     merke(S, x, z, a)
 
 
+def fenster_einfach(S, xc, z0, b, h, an=None, sims=True):
+    """Cheap window for long side walls: reveal, glass (some lit), one mullion, a sill."""
+    x0, x1 = xc - b / 2, xc + b / 2
+    S.loch(x0, x1, z0, z0 + h)
+    an = W.rnd.random() < 0.3 if an is None else an
+    S.q(x0, x1, z0, z0 + h, -0.22, -0.2, W.LICHT if an else W.GLAS)
+    S.q(xc - 0.04, xc + 0.04, z0, z0 + h, -0.2, -0.15, W.CREME)
+    if sims:
+        S.q(x0 - 0.12, x1 + 0.12, z0 - 0.16, z0, -0.25, 0.14, W.STEIN, 0.04)
+
+
+def ecksteine(S, L, z0, z1, breit=0.8, hoch=(1.1, 1.5), fase=0.05):
+    """Quoins at both ends of S: few tall stone blocks, alternating long and short, a little crooked."""
+    for s in (-1, 1):
+        z, k = z0, 0
+        while z < z1 - 0.3:
+            h = min(W.rnd.uniform(*hoch), z1 - z)
+            l = breit + (0.35 if k % 2 else 0.0) + W.rnd.uniform(-0.08, 0.08)
+            xa = -L / 2 - 0.08 if s < 0 else L / 2 - l
+            S.q(xa, xa + l + 0.08, z + 0.02, z + h - 0.02, -0.03, 0.11, W.STEIN, fase, schief=0.4)
+            z += h; k += 1
+
+
 def nische(S, x0, x1, z0, z1, tiefe):
     """Recess cut into the solid body: tiefe metres deep behind the wall face (one cutter, keep it off the others)."""
     S.schnitte.append(quader('s', (x1 - x0, tiefe + 1.0, z1 - z0), ((x0 + x1) / 2, -(1.0 - tiefe) / 2, (z0 + z1) / 2), None))
@@ -302,6 +325,12 @@ def los(key, baue, B, T, hoehe, mitte, weite, richtung=(0.9, -1.35, 0.32), brenn
     for m in o.data.materials:
         assert m and ART.match(m.name), m
     print('%s: %d Dreiecke im Blender-Objekt' % (key, sum(len(p.vertices) - 2 for p in o.data.polygons)), flush=True)
+    if '+stoffe' in sys.argv:
+        from collections import Counter
+        c = Counter()
+        for p in o.data.polygons:
+            c[o.data.materials[p.material_index].name] += len(p.vertices) - 2
+        print(c.most_common(14))
     if BILD:
         bild(key, mitte, weite, richtung, brenn, aufl, proben)
         return o
