@@ -143,8 +143,13 @@ export class Fuhrpark {
   schritt(kam, spieler, dt = 1 / 60) {   // kam: the camera (or just a position)
     if (!this.stapel.length) return;
     const V = this.verkehr, nah2 = this.nah * this.nah, weit2 = this.weit * this.weit, kp = kam.isCamera ? kam.position : kam;
-    let bx = 0, bz = 0;   // where the camera looks (flat); clearing the streets, cars out of sight go from 20 m on
-    if (kam.isCamera && V.raeumen) { kam.getWorldDirection(_a); const l = Math.hypot(_a.x, _a.z); if (l > 0.3) { bx = _a.x / l; bz = _a.z / l; } }
+    // where the camera looks (flat) and how wide (half the horizontal view + 0.5 rad for a car's own length):
+    // clearing the streets, cars out of sight go from 20 m on
+    let bx = 0, bz = 0, sicht = 1;
+    if (kam.isCamera && V.raeumen) {
+      kam.getWorldDirection(_a); const l = Math.hypot(_a.x, _a.z);
+      if (l > 0.3) { bx = _a.x / l; bz = _a.z / l; sicht = Math.cos(Math.min(Math.PI, Math.atan(Math.tan(kam.fov * Math.PI / 360) * kam.aspect) + 0.5)); }
+    }
     this.kaesten.length = 0;
     let nb = 0;
     for (const e of this.eintraege) {
@@ -158,7 +163,7 @@ export class Fuhrpark {
         neu = true;
       } else if (e.flug) { this._fliegt(e, t, Math.min(dt, 0.1)); neu = true; }
       const dx = e.x - kp.x, dz = e.z - kp.z, d2 = dx * dx + dz * dz;
-      if (a && V.raeumen && (d2 > 40000 || (d2 > 400 && (bx || bz) && dx * bx + dz * bz < 0.3 * Math.sqrt(d2)))) { a.weg = true; this._stufe(e, 0, false); continue; }   // far or unseen cars just go
+      if (a && V.raeumen && (d2 > 40000 || (d2 > 400 && (bx || bz) && dx * bx + dz * bz < sicht * Math.sqrt(d2)))) { a.weg = true; this._stufe(e, 0, false); continue; }   // far or unseen cars just go
       const stufe = d2 > weit2 ? 0 : d2 < nah2 ? 1 : 2;
       this._stufe(e, stufe, neu || e.stufe === 0);
       if (stufe !== 1) continue;

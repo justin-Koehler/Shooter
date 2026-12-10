@@ -95,7 +95,7 @@ test('Fuhrpark: fahrende Autos geben gedrehte Kästen in Spielernähe', () => {
   assert.ok(!a.weg && V.autos.some((c) => c.weg) === V.autos.some((c) => Math.hypot(V.ort(c).x - o.x, V.ort(c).z - o.z) > 200));
 });
 
-test('Fuhrpark: beim Räumen gehen Autos außer Sicht schon ab 20 m, die vor der Kamera fahren weiter', () => {
+test('Fuhrpark: beim Räumen gehen Autos außer Sicht (Blickfeld aus fov und aspect) schon ab 20 m, die vor der Kamera fahren weiter', () => {
   const { scene, Mt } = szene();
   const V = new Verkehr([spur], zufall(5), { dichte: 1 });
   const F = new Fuhrpark(scene, M, Mt, [], V, zufall(6), {}, []);
@@ -106,7 +106,7 @@ test('Fuhrpark: beim Räumen gehen Autos außer Sicht schon ab 20 m, die vor der
   let hinten = 0, vorn = 0;
   for (const c of V.autos) {
     const o = V.ort(c), dx = o.x - 100, d = Math.hypot(dx, o.z - 2);
-    if (d > 21 && dx < 0.2 * d) { hinten++; assert.ok(c.weg, `hinten bei x ${o.x.toFixed(0)}: weg`); }
+    if (d > 21 && dx < 0) { hinten++; assert.ok(c.weg, `hinten bei x ${o.x.toFixed(0)}: weg`); }
     if (d < 19 || dx > 0.4 * d) { vorn++; assert.ok(!c.weg, `vorn bei x ${o.x.toFixed(0)}: bleibt`); }
   }
   assert.ok(hinten > 0 && vorn > 0, `${hinten} hinten, ${vorn} vorn`);
