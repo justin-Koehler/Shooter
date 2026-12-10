@@ -3,7 +3,8 @@
 //   Passive Overheat: every hit makes the rifle glow more (a fifth of an ember level), +5 % damage per level, at most +50 %.
 //     About 48 hits in a row (two magazines) to white heat. 2.5 s without a hit and it cools, slowly (one level a second).
 //   RMB Vent pressure: only when the rifle is overheated (upper half of the heat bar): all the ember in one burst of fire,
-//     80 damage at half heat up to 400 at full heat, then the rifle is cold.
+//     300 damage at half heat up to 1200 at full heat (Nutzer 10 Dec: far above the flamethrower's 320 a second, but once),
+//     then the rifle is cold.
 //   E Pressure tank (Justin, 9 December): Funke throws a compressed-air cylinder from his breathing set – far. It lies there,
 //     harmless, until something hits it. A rifle round blows it up – the hotter the rifle glows in that moment, the bigger the
 //     blast (3.5 m and 110 damage cold, up to 11 m and 450 damage white-hot). A Halligan blow rips the valve off and it shoots
@@ -21,7 +22,7 @@ export const FUNKE = {
   gewehr: { schaden: 14, takt: 1 / 8, magazin: 24 },
   ueberhitzen: { jeStufe: 0.05, stufen: 10, jeTreffer: 0.21, kuehlNach: 2.5, kuehl: 1 },   // Justin 9 Dec: white heat must take a while – 48 hits in a row
   weissglut: { halt: 1, fallAuf: 6, reichweite: 12, kegel: 0.5, dps: 320, brand: 3 },
-  ablassen: { ab: 5, basis: 80, jeStufe: 64, max: 400, abklingen: 1, reichweite: 9, kegel: 0.5, stoss: 7 },
+  ablassen: { ab: 5, basis: 300, jeStufe: 180, max: 1200, abklingen: 1, reichweite: 11, kegel: 0.6, stoss: 12 },
   flasche: {
     abklingen: 8, wurf: 30, hoch: 5, schwere: 14, r: 0.55, liegt: 40,
     knall: { radius: [4.5, 12], schaden: [240, 850], stoss: [8, 18] },   // Nutzer 10 Dec: mehr Schaden

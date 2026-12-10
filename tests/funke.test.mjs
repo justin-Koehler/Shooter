@@ -64,15 +64,16 @@ test('Heatproof: in burning ground the rifle does not cool down', () => {
   assert.equal(b.stufe, 6);
 });
 
-test('Vent pressure (RMB): only from half heat, 80 at half up to 400 at full, then cold', () => {
+test('Vent pressure (RMB): only from half heat, 300 at half up to 1200 at full, then cold', () => {
   const b = new Brenner();
   assert.equal(b.ablassen(), null, 'cold rifle: nothing');
   for (let i = 0; i < 30; i++) b.treffer();
-  const p = b.ablassen(); assert.ok(p && Math.abs(p.schaden - (80 + 64 * (30 * 0.21 - 5))) < 1e-6, String(p && p.schaden));
+  const p = b.ablassen(); assert.ok(p && Math.abs(p.schaden - (300 + 180 * (30 * 0.21 - 5))) < 1e-6, String(p && p.schaden));
   assert.equal(b.stufe, 0, 'rifle is cold');
   b.schritt(1.01);
   for (let i = 0; i < 50; i++) b.treffer();
-  assert.equal(b.ablassen().schaden, 400);
+  assert.equal(b.ablassen().schaden, 1200);
+  assert.ok(FUNKE.ablassen.max > 3 * FUNKE.weissglut.dps, 'one vent beats three seconds of flamethrower');
 });
 
 test('Pressure tank (E): thrown far, every 8 s', () => {

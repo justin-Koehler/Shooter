@@ -69,7 +69,7 @@ export class Landungsbild {
       const g = new THREE.Group(); g.position.set(x, S ? 0.38 : 0.1, z); o.add(g);
       if (!S) { const m = new THREE.Mesh(this.twGeo, this.stoff); m.castShadow = true; g.add(m); }
       if (!S) { const gl = new THREE.Mesh(new THREE.CircleGeometry(0.6, 12), this.glut); gl.rotation.x = Math.PI / 2; gl.position.y = -0.82; g.add(gl); }   // Skyhook: the ember ring is in the model
-      const s = new THREE.Mesh(new THREE.ConeGeometry(S ? 0.85 : 0.62, S ? 2.4 : 3.2, 12, 1, true), S ? this.schubLeicht : this.schub); s.rotation.x = Math.PI; s.position.y = S ? -1.4 : -2.4; g.add(s);
+      const s = new THREE.Mesh(new THREE.ConeGeometry(S ? 0.85 : 0.62, S ? 2.4 : 3.2, 12, 1, true), S ? this.schubLeicht : this.schub); s.rotation.x = Math.PI; s.position.y = S ? -1.4 : -2.4; s.visible = !S; g.add(s);   // Skyhook: keine Lichtkegel (Nutzer 10 Dec)
       tw.push({ g, s });
     }
     const lichter = [];
