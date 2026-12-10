@@ -55,11 +55,11 @@ export class Haeuserbild {
     this.typen = {};
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
     for (const t of lose) {
-      const n = waehleTyp(t);
+      const n0 = waehleTyp(t), n = t.offen && modelle[n0 + '_offen'] ? n0 + '_offen' : n0;   // laeden.js: the open shop variant
       if (!n || !modelle[n]) continue;
-      const [B, T, H] = HAUSTYPEN[n];
+      const [B, T, H] = HAUSTYPEN[n0];
       q.setFromAxisAngle(Y, -(t.dreh || 0));
-      m4.compose(new THREE.Vector3(t.cx, t.y0 || 0, t.cz), q, new THREE.Vector3(t.w / B, (t.y1 - (t.y0 || 0)) / (H + (DACH[n] || 0)), t.d / T));
+      m4.compose(new THREE.Vector3(t.cx, t.y0 || 0, t.cz), q, new THREE.Vector3(t.w / B, (t.y1 - (t.y0 || 0)) / (H + (DACH[n0] || 0)), t.d / T));
       const putz = putzFarbe(t);
       const ziegel = new THREE.Color(1, 1, 1).multiplyScalar(0.85 + r() * 0.25);
       (this.typen[n] || (this.typen[n] = { lose: [] })).lose.push({ zelle: zellKey(t.cx, t.cz, zelle), m: m4.clone(), putz, ziegel });

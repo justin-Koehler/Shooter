@@ -24,7 +24,7 @@ export function baueGraubox() {
   const r = lcg(2026), teile = [], kaesten = [];
   const stelle = (teil, koll) => {
     teile.push(teil);
-    if (koll) kaesten.push(schraegerKasten(teil.cx, teil.cz, teil.w, teil.d, teil.dreh || 0, teil.y0, teil.y1, koll));
+    if (koll) kaesten.push(teil.kasten = schraegerKasten(teil.cx, teil.cz, teil.w, teil.d, teil.dreh || 0, teil.y0, teil.y1, koll));   // laeden.js opens some
   };
 
   // --- ground: city floor, streets, plaza, park, lake, water

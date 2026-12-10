@@ -2,6 +2,7 @@
 // Returns an object shaped like baueWelt()'s, so main.js can use either city.
 import { laternen } from './leitweg.js';
 import { Haeuserbild, waehleTyp, zellKey, fernFarbe } from './haeuserbild.js';
+import { laeden } from './laeden.js';
 import { Dingbild, dingeFuer } from './dingebild.js';
 import * as THREE from 'three';
 import { baueGraubox } from './lichtgrau.js';
@@ -239,6 +240,9 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
   // flat roofs a Skyhook can clamp onto and set Walkers on (brick and theatre houses, 8–24 m, at least 8 m wide)
   const daecher = lose.filter((t) => /^(backstein|lichter)/.test(waehleTyp(t) || '') && t.y1 - (t.y0 || 0) >= 8 && t.y1 - (t.y0 || 0) <= 24 && Math.min(t.w, t.d) >= 8)
     .map((t) => ({ cx: t.cx, cz: t.cz, c: Math.cos(t.dreh || 0), s: Math.sin(t.dreh || 0), hw: t.w / 2, hd: t.d / 2, y: t.y1 }));
+  // open shops you can walk into (laeden.js): built once, the lots and boxes live in the cached grey box
+  if (!G.laeden && lose.length) { G.laeden = laeden(lose, G.kaesten, strassenKit, { schatten }); G.innen.push(...G.laeden.innen); }
+  if (G.laeden) { welt.add(G.laeden.gruppe); for (const l of G.laeden.lichter) lampen.kasten(l, col('#ffffff')); }
   const hbild = lose.length ? new Haeuserbild(welt, lose, hausModelle, M, { schatten, kaesten }) : null; if (lose.length && M.plakat) plakate(welt, lose, M, G.teile.filter((t) => t.art === 'strasse')); mFassade.castShadow = true; mFassade.receiveShadow = true;
   const mWasser = wasser.mesh(wasserStoff(GM), 'wasser');
   // die 400 Bildschirme am Platz: leuchten blau (gedämpft – Justin, 9 Dec: the blue light was too much), sind in der dunklen Minute aus und werden am Ende von Auftrag 1 weiß
@@ -287,6 +291,7 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
       const c = Math.cos(t.dreh || 0), s = Math.sin(t.dreh || 0);
       for (const [lx, , lz] of BAUTEN[t.ort].lampen) pfuetzen.push({ x: t.cx + lx * c - lz * s, z: t.cz + lx * s + lz * c, r: 7.5, kraft: 0.75 });
     }
+    if (G.laeden) for (const l of G.laeden.lichter) pfuetzen.push({ x: l.x, z: l.z, r: 6, kraft: 0.7 });
     lichtkarte(pfuetzen);
   }
   if (!G.lebenKoll) { G.lebenKoll = true; G.kaesten.push(...leben.plan.koll); }   // the big ones block (benches, dumpsters, booths)
