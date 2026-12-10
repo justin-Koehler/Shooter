@@ -56,7 +56,8 @@ def szene():
     stelle('fischkisten', 2.2, -4.5, d=0.3); stelle('netzhaufen', -2.2, -21.0, d=0.6)
     stelle('reusen', 2.3, -12.0, d=-0.2); stelle('seilrolle', -2.4, -14.5)
     stelle('hafenmeister', 1.9, -20.0, d=PI / 2)
-    for n in ('fischkisten', 'netzhaufen', 'reusen', 'seilrolle', 'poller', 'laterne_hafen', 'rettungsring', 'hafenmeister', 'klampe'):
+    stelle('kisten', -2.3, -5.5, d=PI / 2 + 0.1)
+    for n in ('fischkisten', 'kisten', 'netzhaufen', 'reusen', 'seilrolle', 'poller', 'laterne_hafen', 'rettungsring', 'hafenmeister', 'klampe'):
         for o in bpy.data.objects:
             if o.name.startswith(n) and abs(o.location.x) < 4.1 and o.location.y < 2.0:
                 o.location.z = 0.4

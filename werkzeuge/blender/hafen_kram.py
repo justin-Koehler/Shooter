@@ -1,4 +1,4 @@
-"""Hafen II, Kleinkram: Poller, Klampe, Seilrolle, Leiter, Hafenlaterne, Rettungsring, Fischkisten, Netzhaufen,
+"""Hafen II, Kleinkram: Poller, Klampe, Seilrolle, Leiter, Hafenlaterne, Rettungsring, Fischkisten, Frachtkisten, Netzhaufen,
 Reusen, Bojen, Dalben. Boden z = 0 (Deck-Dinge: auf dem Deck; Wasser-Dinge: Wasserlinie), Vorderseite -y."""
 import math, random
 from gemeinsam import mat, kugel, fuege
@@ -128,6 +128,33 @@ def fischkisten():
         t += fischkiste(gr, (x, y, z), f, d, voll=(k == 4), rnd=rnd)
     t += fischkiste(gr, (0.3, -0.62, 0), TUERKIS, 0.25, voll=True, rnd=rnd)
     return fuege('fischkisten', t)
+
+
+def kiste(gr, ort, farbe, leiste, dreh_=0.0):
+    """Frachtkiste: Kern, drei umlaufende Leisten, Diagonalstrebe auf beiden Langseiten."""
+    bx, by, bz = gr
+    t = [kasten(gr, (0, 0, bz / 2), farbe, 0.015)]
+    for z in (0.045, bz / 2, bz - 0.045):
+        t.append(kasten((bx + 0.03, by + 0.03, 0.07), (0, 0, z), leiste, 0.0))
+    w = math.atan2(bz - 0.14, bx - 0.12)
+    for s in (-1, 1):
+        t.append(kasten((math.hypot(bx - 0.12, bz - 0.14), 0.025, 0.07), (0, s * (by / 2 + 0.012), bz / 2), leiste, 0.0, (0, s * w, 0)))
+    for o in t:
+        setze(o, ROT(dreh_), T(*ort))
+    return t
+
+
+def kisten():
+    """Frachtkisten: große Holzkiste, darauf eine türkis gestrichene, daneben eine kleine und ein rotes Fass. ~1.9 x 0.9 x 1.1."""
+    hell, dunkel = holz('c79461'), holz('7d5636')
+    t = kiste((1.0, 0.72, 0.62), (-0.3, 0, 0), hell, dunkel, 0.02)
+    t += kiste((0.72, 0.56, 0.48), (-0.34, 0.02, 0.62), matt(TUERKIS), holz('b98450'), -0.12)
+    t += kiste((0.62, 0.52, 0.44), (0.58, -0.08, 0), holz('b07a48'), dunkel, 0.18)
+    n = fein(10, 16)
+    t.append(dreh([(0.0, 0.0), (0.24, 0.0), (0.28, 0.2), (0.29, 0.34), (0.28, 0.48), (0.24, 0.68), (0.0, 0.68)], matt(ROT_), n, (0.62, 0.36, 0)))
+    for z in (0.12, 0.56):
+        t.append(dreh([(0.275, z - 0.025), (0.285, z + 0.025)], matt(SCHWARZ), n, (0.62, 0.36, 0), deckel=False))
+    return fuege('kisten', t)
 
 
 def netzhaufen():

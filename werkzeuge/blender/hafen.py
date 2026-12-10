@@ -16,7 +16,7 @@ ZIEL = os.path.normpath(os.path.join(HIER, '..', '..', 'modelle', 'hafen.glb'))
 BAUER = {
     'steg_feld': H.steg_feld, 'steg_kopf': H.steg_kopf, 'kai_kante': H.kai_kante, 'steg_tor': H.steg_tor, 'fender': H.fender,
     'poller': K.poller, 'poller_rot': K.poller_rot, 'klampe': K.klampe, 'seilrolle': K.seilrolle, 'leiter': K.leiter,
-    'laterne_hafen': K.laterne_hafen, 'rettungsring': K.rettungsring, 'fischkisten': K.fischkisten, 'netzhaufen': K.netzhaufen,
+    'laterne_hafen': K.laterne_hafen, 'rettungsring': K.rettungsring, 'fischkisten': K.fischkisten, 'kisten': K.kisten, 'netzhaufen': K.netzhaufen,
     'reusen': K.reusen, 'boje': K.boje, 'boje_gelb': K.boje_gelb, 'spitzboje': K.spitzboje, 'dalben': K.dalben,
     'ruderboot': B.ruderboot, 'fischerboot': B.fischerboot, 'hafenmeister': B.hafenmeister,
 }

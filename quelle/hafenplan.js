@@ -5,7 +5,7 @@ import { LICHTHAFEN as L, imKern } from './lichthafen.js';
 import { MISSIONEN } from './kampagne_daten.js';
 
 export const STEG = { halb: 4, deck: 0.4, feld: 5 };
-export const KLEIN = ['poller', 'poller_rot', 'klampe', 'seilrolle', 'rettungsring', 'fischkisten', 'netzhaufen', 'reusen', 'laterne_hafen', 'hafenmeister'];
+export const KLEIN = ['poller', 'poller_rot', 'klampe', 'seilrolle', 'rettungsring', 'fischkisten', 'kisten', 'netzhaufen', 'reusen', 'laterne_hafen', 'hafenmeister'];
 export const SEITE = ['fender', 'leiter'];                 // hang on the side of a pier, just past its edge
 export const WASSER = ['ruderboot', 'fischerboot', 'boje', 'boje_gelb', 'spitzboje', 'dalben'];
 export const HOCH = ['laterne_hafen', 'hafenmeister', 'fischerboot', 'dalben', 'spitzboje', 'steg_tor'];
@@ -96,11 +96,11 @@ export function planeHafen(G) {
     const rk = Math.max(1, Math.floor(n / 2) - 1), rs = -leiterSeite, rz = z0 + STEG.feld * rk + 1.2;
     if (nass(rz, x + rs * 3.25)) setze('rettungsring', x + rs * 3.25, STEG.deck, rz, -rs * PI / 2);
     // props near the head and near the root, never in the middle lane
-    const kram = ['fischkisten', 'netzhaufen', 'reusen', 'seilrolle'];
+    const kram = ['fischkisten', 'netzhaufen', 'kisten', 'reusen', 'seilrolle'];
     const pz = [z1 - 4.5, wz + 4.5, (wz + z1) / 2 + 3];
     for (let j = 0; j < (p.laenge >= 50 ? 3 : 2); j++) {
       const s = (i + j) % 2 ? 1 : -1, m = kram[(i + j * 3) % kram.length];
-      if (nass(pz[j], x + s * 2.2)) setze(m, x + s * (m === 'fischkisten' ? 2.0 : 2.2), STEG.deck, pz[j], (r() - 0.5) * 0.8 + (s > 0 ? PI / 2 : -PI / 2));
+      if (nass(pz[j], x + s * 2.2)) setze(m, x + s * (m === 'fischkisten' || m === 'kisten' ? 2.0 : 2.2), STEG.deck, pz[j], (r() - 0.5) * 0.8 + (s > 0 ? PI / 2 : -PI / 2));
     }
     if (i === 7) setze('hafenmeister', x + 1.9, STEG.deck, z1 - 7.5, -PI / 2);
     // the moored boat: beside the edge, past the fenders
