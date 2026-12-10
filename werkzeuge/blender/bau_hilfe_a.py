@@ -69,7 +69,7 @@ def stern(S, xc, zc, a0, a1, r, m, spitzen=5, innen=0.45, fase=0.02):
     return S.prisma(stern_pkt(xc, zc, r, spitzen, innen), a0, a1, m, fase)
 
 
-def dreh(name, profil, ort, m, ecken=16, glatt=True):
+def dreh(name, profil, ort, m, ecken=16, glatt=True, kappen=True):
     """Lathe around z: profil = [(r, z), …] bottom to top; r = 0 closes the end."""
     bm = bmesh.new()
     ringe = []
@@ -88,9 +88,9 @@ def dreh(name, profil, ort, m, ecken=16, glatt=True):
                 bm.faces.new((A[k], B_[0], A[(k + 1) % ecken]))
             else:
                 bm.faces.new((A[k], A[(k + 1) % ecken], B_[(k + 1) % ecken], B_[k]))
-    if len(ringe[0]) > 1:
+    if kappen and len(ringe[0]) > 1:
         bm.faces.new(ringe[0][::-1])
-    if len(ringe[-1]) > 1:
+    if kappen and len(ringe[-1]) > 1:
         bm.faces.new(ringe[-1])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     if glatt:                                                   # smooth, but edges sharper than 50 degrees stay hard
