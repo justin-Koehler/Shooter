@@ -90,7 +90,7 @@ def laeufer():
         if c.z >= 1.6 and c.x > -0.1 and abs(c.y) < 0.25:
             return 'kopf'
         return 'wurzel' if c.z < 1.05 else 'rumpf'
-    g = verteile(objs, regel, {'unterarm_r': info['waffe'], 'unterarm_l': info['halt'], 'rumpf': info['rumpf']})
+    g = verteile(objs, regel, info['gruppen'])
     G = {'rumpf': (0, 0, 1.05), 'kopf': (0.03, 0, 1.6), 'bein_l': (-0.02, 0.15, 0.96), 'schenkel_l': (0.07, 0.17, 0.54),
          'arm_l': (0, 0.4, 1.5), 'unterarm_l': (0.06, 0.45, 1.2), 'bein_r': (-0.02, -0.15, 0.96), 'schenkel_r': (0.07, -0.17, 0.54),
          'arm_r': (0, -0.4, 1.5), 'unterarm_r': (0.04, -0.43, 1.2)}
@@ -112,7 +112,7 @@ def brecher():
         if c.x > 0.3 and c.z > 1.88 and abs(c.y) < 0.4:
             return 'kopf'
         return 'wurzel' if c.z < 1.12 else 'rumpf'
-    g = verteile(objs, regel, {'rumpf': info['rumpf']})
+    g = verteile(objs, regel, info['gruppen'])
     G = {'rumpf': (-0.02, 0, 1.15), 'kopf': (0.4, 0, 1.9), 'bein_l': (-0.04, 0.34, 0.92), 'schenkel_l': (0.0, 0.46, 0.35),
          'arm_l': (0.05, 0.74, 1.98), 'unterarm_l': (0.3, 0.84, 1.42)}
     for n in list(G):

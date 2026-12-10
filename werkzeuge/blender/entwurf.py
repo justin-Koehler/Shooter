@@ -76,7 +76,7 @@ def ball(r, ort, m, massstab=(1, 1, 1)):
 
 
 def ring(R, r, ort, m, dreh=(0, 0, 0)):
-    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, major_segments=(40, min(40, max(16, int(R * 32))), 10, 8)[GROB], minor_segments=(12, 6 if r < 0.1 else 8, 4, 3)[GROB], location=ort, rotation=dreh)
+    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, major_segments=(40, min(40, max(12, int(R * 32))), 10, 8)[GROB], minor_segments=(12, (4 if r < 0.03 else 6) if r < 0.1 else 8, 4, 3)[GROB], location=ort, rotation=dreh)
     return _fertig(bpy.context.active_object, m, 0, glatt=True)
 
 
@@ -307,7 +307,204 @@ def stoffe():
         stahl=stoff('metall', STAHL, 0.35, 0.8), hell=stoff('lack', HELL, 0.45), rot=stoff('lack', ROT, 0.4),
         glas=stoff('glas', GLAS, 0.1, 0.3), schwarz=stoff('lack', '14161a', 0.6),
         glut=stoff('glut', 'ff5a1f', 0.4, 0, 12), weiss=stoff('glut', 'fff1c8', 0.4, 0, 16),
-        rotlicht=stoff('glut', 'ff3b2f', 0.4, 0, 10), gruen=stoff('glut', '39d98a', 0.4, 0, 10), bern=stoff('glut', 'ffb020', 0.4, 0, 9))
+        rotlicht=stoff('glut', 'ff3b2f', 0.4, 0, 10), gruen=stoff('glut', '39d98a', 0.4, 0, 10), bern=stoff('glut', 'ffb020', 0.4, 0, 9),
+        guss=stoff('metall', GUSS, 0.42, 0.55), creme=stoff('lack', CREME, 0.4))
+
+
+# ------------------------------------------------------------------------------------------------ Panzer-Werkzeuge
+# Overwatch-Schicht: geformte Schalen statt Kugeln und Kästen, Fugen als echte Spalte über einem dunklen Kern,
+# Warnstreifen, Nummern und Logo als Geometrie. Alles nur so fein, wie man es auf 12–15 m noch sieht.
+
+GUSS, CREME = '3a3f48', 'e8e4da'       # Gussgrau (Unterbau, Gelenke), Altweiß (Akzentplatten)
+
+
+def _rahmen(achse, quer):
+    z = Vector(achse).normalized(); x = Vector(quer) - z * Vector(quer).dot(z)
+    if x.length < 1e-6:
+        x = Vector((0, 0, 1)) - z * z.z
+    x.normalize()
+    return Matrix((x, z.cross(x), z)).transposed()
+
+
+def schale(schnitte, m, ecken=20, n=2.5, ort=(0, 0, 0), achse=(0, 0, 1), quer=(1, 0, 0), fase=0.025, drall=0.0, streifen=None):
+    """Panzerschale aus Superellipsen-Querschnitten [(h, rx, ry[, cx, cy])] entlang 'achse' (lokal z, 'quer' = lokal x).
+    n: 2 Ellipse, 3–4 gerundetes Rechteck. Mantel weich, Deckel flach und gefast.
+    drall: Verdrehung je Schnitt in Segmenten (schräge Streifen), streifen=(m2, je): jedes zweite Segmentbündel in m2."""
+    e = (max(10, ecken * 2 // 3), max(6, ecken // 4), 6)[GROB - 1] if GROB else ecken
+    e -= e % 2
+    if GROB >= 2 and len(schnitte) > 3 - (GROB == 3):          # grob: nur Anfang, Mitte, Ende (fern: Anfang, Ende)
+        schnitte = [schnitte[0], schnitte[-1]] if GROB == 3 else [schnitte[0], schnitte[len(schnitte) // 2], schnitte[-1]]
+    R = _rahmen(achse, quer); o0 = Vector(ort)
+    vs, fs = [], []
+    for i, s in enumerate(schnitte):
+        h, rx, ry = s[:3]; cx, cy = (s[3], s[4]) if len(s) > 4 else ((s[3], 0) if len(s) > 3 else (0, 0))
+        for k in range(e):
+            t = 2 * PI * (k + 0.5 + drall * i) / e; c, si = math.cos(t), math.sin(t)
+            vs.append(o0 + R @ Vector((cx + rx * math.copysign(abs(c) ** (2 / n), c), cy + ry * math.copysign(abs(si) ** (2 / n), si), h)))
+    N = len(schnitte)
+    for i in range(N - 1):
+        for k in range(e):
+            a, b = i * e + k, i * e + (k + 1) % e
+            fs.append((a, b, b + e, a + e))
+    fs += [tuple(range(e))[::-1], tuple(range((N - 1) * e, N * e))]
+    me = bpy.data.meshes.new('schale'); me.from_pydata([tuple(v) for v in vs], [], fs); me.update()
+    o = bpy.data.objects.new('schale', me); bpy.context.scene.collection.objects.link(o)
+    me.materials.append(m)
+    if streifen and GROB < 2:
+        me.materials.append(streifen[0])
+    for j, p in enumerate(me.polygons):
+        p.use_smooth = j < len(fs) - 2
+        if streifen and GROB < 2 and j < len(fs) - 2:
+            p.material_index = ((j % e) // streifen[1]) % 2
+    if fase > 0 and GROB < 2 and (GROB == 0 or fase >= 0.02):
+        md = o.modifiers.new('fase', 'BEVEL'); md.width = fase; md.segments = 1 if GROB else 3; md.limit_method = 'ANGLE'; md.angle_limit = RAD(40)
+        md.harden_normals = True
+    return o
+
+
+def glied_schale(a, b, schnitte, m, **k):
+    """Schale entlang eines Glieds a->b; h in den Schnitten als Anteil 0..1 der Länge."""
+    a, b = Vector(a), Vector(b); d = b - a
+    return schale([(s[0] * d.length,) + tuple(s[1:]) for s in schnitte], m, ort=a, achse=d, **k)
+
+
+def _zu_neu(o, bm, name):
+    me = bpy.data.meshes.new(name); bm.to_mesh(me)
+    for m in o.data.materials:
+        me.materials.append(m)
+    t = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(t); t.matrix_world = o.matrix_world.copy()
+    for md in o.modifiers:
+        if md.type == 'BEVEL':
+            n = t.modifiers.new('fase', 'BEVEL'); n.width, n.segments, n.limit_method, n.angle_limit, n.harden_normals = md.width, md.segments, md.limit_method, md.angle_limit, md.harden_normals
+    return t
+
+
+def schneide(o, punkt, normale, fuge=0.03, m_vorn=None):
+    """Zerlegt ein Teil an einer Ebene in zwei Platten mit Fuge; darunter sieht man den dunklen Kern.
+    m_vorn: neues Material für die Platte auf der Seite der Normale. Liefert [vorn, hinten]."""
+    if GROB >= 2:
+        return [o, None]
+    Mi = o.matrix_world.inverted(); p = Mi @ Vector(punkt); n = (Mi.to_3x3() @ Vector(normale)).normalized()
+    teile = []
+    for s in (1, -1):
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=p + n * (s * fuge / 2), plane_no=n * s, clear_inner=True)
+        if not bm.faces:
+            bm.free(); teile.append(None); continue
+        neu = bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0)['faces']
+        for f in neu:
+            f.smooth = False
+        t = _zu_neu(o, bm, o.name); bm.free()
+        if s > 0 and m_vorn is not None:
+            t.data.materials[0] = m_vorn
+        teile.append(t)
+    bpy.data.objects.remove(o)
+    return teile
+
+
+def band(o, normale, von, bis, m2, wo=None):
+    """Färbt einen Streifen der Fläche zwischen zwei parallelen Ebenen (Welt-Abstand entlang 'normale') in m2."""
+    if GROB >= 2:
+        return o
+    M = o.matrix_world; Mi = M.inverted(); nw = Vector(normale).normalized(); n = (Mi.to_3x3() @ nw).normalized()
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    for d in (von, bis):
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=Mi @ (nw * d), plane_no=n)
+    if m2.name not in [m.name for m in o.data.materials]:
+        o.data.materials.append(m2)
+    i = [m.name for m in o.data.materials].index(m2.name)
+    for f in bm.faces:
+        c = M @ f.calc_center_median()
+        if von < c.dot(nw) < bis and (wo is None or wo(c)):
+            f.material_index = i
+    bm.to_mesh(o.data); bm.free()
+    return o
+
+
+def warnstreifen(o, normale, breite, m2, wo=None):
+    """Schräge Warnstreifen: schneidet in gleich breite Bänder und färbt jedes zweite (Welt-Richtung 'normale')."""
+    if GROB >= 2:
+        return o
+    M = o.matrix_world; Mi = M.inverted(); nw = Vector(normale).normalized(); n = (Mi.to_3x3() @ nw).normalized()
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    ds = [(M @ v.co).dot(nw) for v in bm.verts]
+    k = math.floor(min(ds) / breite) + 1
+    while k * breite < max(ds):
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=Mi @ (nw * (k * breite)), plane_no=n)
+        k += 1
+    o.data.materials.append(m2); i = len(o.data.materials) - 1
+    for f in bm.faces:
+        c = M @ f.calc_center_median()
+        if math.floor(c.dot(nw) / breite) % 2 and (wo is None or wo(c)):
+            f.material_index = i
+    bm.to_mesh(o.data); bm.free()
+    return o
+
+
+def auf(o, von, richtung):
+    """Trifft die Oberfläche von o (Strahl von 'von' in 'richtung'): (Punkt, Normale) in Welt oder None."""
+    bpy.context.view_layer.update()
+    M = o.matrix_world; Mi = M.inverted()
+    ok, p, n, _ = o.ray_cast(Mi @ Vector(von), (Mi.to_3x3() @ Vector(richtung)).normalized())
+    return (M @ p, (M.to_3x3() @ n).normalized()) if ok else None
+
+
+_AUF = None      # (schale, punkt, normale) während aufkleber: Teile folgen der Wölbung
+
+
+def _platte(gr, ort, r, u, m, fase=0.004):
+    if _AUF:
+        sch, p0, n0 = _AUF; ort = Vector(ort); t = auf(sch, ort + n0 * 0.15, -n0)
+        if t:
+            ort = t[0] + n0 * (ort - p0).dot(n0)
+    o = kasten(gr, ort, m, fase)
+    n = r.cross(u)
+    o.rotation_euler = Matrix((r, u, n)).transposed().to_euler()
+    return o
+
+
+ZIFFER = {'0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg'}
+
+
+def aufkleber(o, von, richtung, oben, zeichne):
+    """Setzt ein flaches Zeichen auf die Schale o: zeichne(punkt, rechts, hoch, normale) baut es (nur Spielmodell und Bild)."""
+    if GROB >= 2:
+        return
+    t = auf(o, von, richtung)
+    if not t:
+        print('   aufkleber verfehlt', von); return
+    p, n = t
+    u = Vector(oben) - n * Vector(oben).dot(n); u.normalize(); r = u.cross(n)
+    global _AUF
+    _AUF = (o, p, n)
+    zeichne(p, r, u, n)
+    _AUF = None
+
+
+def nummer(txt, h, m, dicke=0.012):
+    """Schablonen-Nummer aus Balken (7 Segmente) als Zeichenfunktion für aufkleber."""
+    def z(p, r, u, n):
+        w, s = h * 0.56, h * 0.17
+        seg = {'a': (0, 0.5, 1), 'd': (0, -0.5, 1), 'g': (0, 0, 1), 'b': (0.5, 0.25, 0), 'c': (0.5, -0.25, 0), 'e': (-0.5, -0.25, 0), 'f': (-0.5, 0.25, 0)}
+        for i, ch in enumerate(txt):
+            mx = (i - (len(txt) - 1) / 2) * (w + h * 0.24)
+            for sg in ZIFFER[ch]:
+                sx, sy, q = seg[sg]
+                c = p + n * (dicke * 0.3) + r * (mx + sx * (w - s)) + u * (sy * (h - s))
+                _platte((w - s * 0.5, s, dicke) if q else (s, (h - s) / 2 - s * 0.25, dicke), c, r, u, m, 0.002)
+    return z
+
+
+def logo(gr, platte, zeichen, dicke=0.014):
+    """BRASK-Plakette: dunkle Platte mit zwei gelben Winkeln (Kranspitze) als Zeichenfunktion."""
+    def z(p, r, u, n):
+        _platte((gr * 1.5, gr, dicke), p + n * (dicke * 0.2), r, u, platte, min(0.012, gr * 0.12))
+        for k, dz in enumerate((0.16, -0.2)):
+            for s in (1, -1):
+                rr = (r * math.cos(RAD(38)) * s + u * math.sin(RAD(38))).normalized(); uu = n.cross(rr)
+                c = p + n * (dicke * 0.75) + u * (gr * dz) + r * (s * gr * 0.19)
+                _platte((gr * 0.5, gr * 0.12, dicke * 0.6), c, rr, uu, zeichen, 0.002)
+    return z
 
 
 # ------------------------------------------------------------------------------------------------ der Läufer (Walker)
@@ -315,253 +512,277 @@ def stoffe():
 OESE_LAEUFER = Vector((-0.17, 0, 1.83))      # Kranöse: daran hängt er unter dem Schiff
 
 
+def balken(lang, breit, winkel, m, dicke=0.014):
+    """Schräger Farbbalken (Warnwinkel-Hälfte) als Zeichenfunktion für aufkleber."""
+    def z(p, r, u, n):
+        rr = (r * math.cos(RAD(winkel)) + u * math.sin(RAD(winkel))).normalized()
+        _platte((lang, breit, dicke), p + n * (dicke * 0.2), rr, n.cross(rr), m, 0.004)
+    return z
+
+
 def laeufer(p=0.0, M=None, w_waffe=None, w_halt=None):
-    """Räumtrupp. p = 0 steht, 1 = Beine angezogen und Arme unten (hängt am Schiff)."""
-    S = stoffe(); gelb, gelbd, dunkel, stahl, rot = S['gelb'], S['gelbd'], S['dunkel'], S['stahl'], S['rot']
+    """Räumtrupp. p = 0 steht, 1 = Beine angezogen und Arme unten (hängt am Schiff).
+    Farbblöcke: gelbe Schalen (Helm, Brust, Schultern, Schienbeine, Unterarme), Gussgrau darunter (Becken, Bauch,
+    Oberarme, Oberschenkel, Hände), Altweiß als Akzent (Brustband, Knie, Helmgrat, Deckplatte), Glut: Visier, Kern, Knie."""
+    S = stoffe(); gelb, guss, creme, stahl, rot, schwarz, glut = S['gelb'], S['guss'], S['creme'], S['stahl'], S['rot'], S['schwarz'], S['glut']
     L = lambda a, b: Vector(a).lerp(Vector(b), p)
+    X, Z = Vector((1, 0, 0)), Vector((0, 0, 1))
+    fein = GROB < 2              # 'fein and teil(...)': nur im Spielmodell und im Bild, nicht an Bord der Schiffe
+    G = {}
     with sammle() as alle:
-        # Beine: dünner Schenkel, dicker gelber Stiefelschaft, Stahlkappe
-        for s in (1, -1):
+        # Beine: Gussrahmen mit gelber Schenkelplatte, altweiße Kniekappe, gelbe Schienbeinschale mit Fuge, Kolben hinten
+        for s, sd in ((1, 'l'), (-1, 'r')):
             hu = Vector((-0.02, 0.15 * s, 0.96)); kn = L((0.07, 0.17 * s, 0.54), (0.34, 0.17 * s, 0.9)); fu = L((0.0, 0.17 * s, 0.13), (0.16, 0.17 * s, 0.5))
-            rolle(0.075, 0.09, (-0.02, 0.18 * s, 0.97), stahl, 'y')
-            glied(hu, kn, 0.14, dunkel, breit=0.13)
-            ball(0.095, kn, gelb)
-            glied(kn, fu, 0.15, gelbd, breit=0.15)
-            kasten((0.3, 0.17, 0.11), fu + Vector((0.05, 0, -0.07)), dunkel, 0.03)
-            kasten((0.11, 0.18, 0.1), fu + Vector((0.17, 0, -0.075)), gelb, 0.03)
-            if GROB < 2:
-                # Overwatch-Schicht: Panzerplatten über der Mechanik, Hydraulik sichtbar, kleine Lichter
-                mo = hu.lerp(kn, 0.5)
-                kasten((0.05, 0.13, 0.26), mo + Vector((0.075, 0, 0.02)), gelbd, 0.02, (0, RAD(-12 + 30 * p), 0))
-                for k in (-1, 1):
-                    ball(0.011, mo + Vector((0.1, 0.045 * k, 0.11)), stahl)
-                kasten((0.07, 0.15, 0.13), kn + Vector((0.085, 0, 0.0)), gelb, 0.03, (0, RAD(-8), 0))
-                rolle(0.022, 0.012, kn + Vector((0.123, 0, 0.0)), S['glut'], 'x')
-                stange(kn + Vector((-0.07, 0, -0.02)), fu + Vector((-0.08, 0, 0.12)), 0.022, stahl)
-                stange(kn + Vector((-0.07, 0, -0.02)), kn.lerp(fu, 0.45) + Vector((-0.075, 0, 0)), 0.034, dunkel)
-                for k in range(3):
-                    kasten((0.012, 0.155, 0.03), kn.lerp(fu, 0.3 + k * 0.17) + Vector((0.08, 0, 0)), S['schwarz'], 0.004)
-                kasten((0.08, 0.2, 0.06), fu + Vector((0.25, 0, -0.1)), stahl, 0.02)
-        kasten((0.24, 0.38, 0.17), (-0.02, 0, 1.0), dunkel, 0.045)
-        rolle(0.1, 0.12, (-0.01, 0, 1.11), stahl, 'z')
-        ball(0.2, (0, 0, 1.2), dunkel, (0.9, 1.1, 0.7))
-        # Brust: gelbe Tonne mit Warnweste (dunkle Platte, roter Winkel), Rucksack mit Gasflasche und Warnstreifen
-        ball(0.3, (0.0, 0, 1.42), gelb, (0.85, 1.08, 0.82))
-        kasten((0.07, 0.36, 0.22), (0.225, 0, 1.44), dunkel, 0.02, (0, RAD(-10), 0))
-        for s in (1, -1):
-            kasten((0.012, 0.17, 0.04), (0.265, 0.07 * s, 1.44), rot, 0.004, (RAD(35 * s), RAD(-10), 0))
-        rolle(0.022, 0.012, (0.262, 0.12, 1.52), S['glut'], 'x')
-        kasten((0.17, 0.36, 0.4), (-0.27, 0, 1.42), dunkel, 0.04)
-        kasten((0.02, 0.3, 0.1), (-0.36, 0, 1.29), gelbd, 0.006)
-        for y in (-0.1, -0.035, 0.035, 0.1):
-            kasten((0.012, 0.036, 0.1), (-0.372, y, 1.29), S['schwarz'], 0.002)
-        rolle(0.055, 0.22, (-0.385, 0, 1.49), rot, 'z')
-        for z in (1.38, 1.6):
-            ball(0.054, (-0.385, 0, z), rot, (1, 1, 0.5))
+            with sammle() as bein:
+                rolle(0.085, 0.07, (-0.02, 0.215 * s, 0.96), stahl, 'y')
+                fein and rolle(0.05, 0.08, (-0.02, 0.225 * s, 0.96), guss, 'y')
+                glied_schale(hu, kn, [(-0.08, 0.075, 0.07), (0.45, 0.085, 0.075), (1.0, 0.06, 0.062)], guss, ecken=14, fase=0)
+                glied_schale(hu, kn, [(0.1, 0.03, 0.07, 0.06), (0.45, 0.042, 0.082, 0.075), (0.82, 0.026, 0.062, 0.062)], gelb, ecken=16, n=3)
+            with sammle() as schenkel:
+                d = (fu - kn).normalized(); hinten = (-X - d * (-d.x)).normalized()
+                rolle(0.066, 0.13, kn, guss, 'y')
+                glied_schale(kn, kn + Vector((0.12, 0, 0.03)), [(0.0, 0.085, 0.08), (0.5, 0.078, 0.075), (0.9, 0.045, 0.045)], creme, ecken=16, n=2.4)
+                if fein:
+                    rolle(0.024, 0.014, kn + Vector((0.112, 0, 0.028)), glut, 'x')
+                    glied_schale(kn, fu, [(0.0, 0.055, 0.058), (1.0, 0.045, 0.05)], guss, ecken=12, fase=0)
+                sb = glied_schale(kn, fu, [(0.1, 0.085, 0.085, 0.025), (0.36, 0.097, 0.09, 0.036), (0.76, 0.076, 0.078, 0.03), (0.97, 0.06, 0.07, 0.018)], gelb, ecken=20, n=2.6)
+                schneide(sb, kn.lerp(fu, 0.33), d, 0.032)
+                stange(kn + hinten * 0.07 + d * 0.06, fu + hinten * 0.08 + Z * 0.1, 0.025, stahl)       # Wadenkolben
+                fein and stange(kn + hinten * 0.07 + d * 0.06, kn.lerp(fu, 0.5) + hinten * 0.078, 0.04, guss)
+                # Fuß: Gusssohle, gelbe Kappe, Stahlferse
+                schale([(0, 0.05, 0.085), (0.18, 0.055, 0.09), (0.33, 0.042, 0.083)], guss, ecken=16, n=3.5, ort=fu + Vector((-0.11, 0, -0.07)), achse=X, quer=Z)
+                schale([(0, 0.058, 0.094), (0.08, 0.055, 0.09), (0.15, 0.034, 0.074)], gelb, ecken=16, n=3, ort=fu + Vector((0.11, 0, -0.06)), achse=X, quer=Z)
+            G['bein_' + sd], G['schenkel_' + sd] = bein, schenkel
+        with sammle() as becken:
+            schale([(0.88, 0.12, 0.17), (0.95, 0.14, 0.2), (1.04, 0.135, 0.19), (1.1, 0.1, 0.14)], guss, ecken=20, n=3, ort=(-0.02, 0, 0))
+            kasten((0.05, 0.2, 0.1), (0.122, 0, 0.975), gelb, 0.025, (0, RAD(-8), 0))                       # Gurtschloss
+        G['wurzel'] = becken
         with sammle() as rumpf:
-            if GROB < 2:
-                for s in (1, -1):                                       # Brustplatten über der Tonne
-                    kasten((0.07, 0.17, 0.2), (0.2, 0.165 * s, 1.52), gelbd, 0.025, (RAD(-12 * s), RAD(-14), 0))
-                    kasten((0.02, 0.15, 0.025), (0.235, 0.165 * s, 1.6), S['schwarz'], 0.005, (RAD(-12 * s), RAD(-14), 0))
-                    for k in range(3):                                  # Lüftungsschlitze an den Flanken
-                        kasten((0.13, 0.02, 0.022), (-0.03, 0.312 * s, 1.36 + k * 0.05), S['schwarz'], 0.004)
-                    rolle(0.014, 0.01, (0.1, 0.29 * s, 1.47), S['glut'], 'y')
-                    stange((0.12, 0.11 * s, 1.07), (0.17, 0.12 * s, 1.27), 0.016, stahl)   # Bauchkolben
-                    stange((0.12, 0.11 * s, 1.07), (0.14, 0.115 * s, 1.16), 0.026, dunkel)
-                for k in range(4):                                      # Wirbelsäule: Stahlringe im Bauch, hinten sichtbar
-                    rolle(0.07, 0.022, (-0.13, 0, 1.08 + k * 0.045), stahl, 'x')
-                rolle(0.135, 0.045, (0.02, 0, 1.595), stahl, 'z')         # Kragen
-                rolle(0.11, 0.03, (0.02, 0, 1.578), dunkel, 'z')
-                for k in range(5):                                      # Kühlrippen am Rucksack
-                    kasten((0.03, 0.3, 0.018), (-0.36, 0, 1.5 + k * 0.04), stahl, 0.004)
-                stange((-0.3, 0.17, 1.6), (-0.12, 0.3, 1.62), 0.014, S['schwarz'])     # Kabel zur Schulter
-                stange((-0.3, -0.17, 1.6), (-0.12, -0.3, 1.62), 0.014, S['schwarz'])
-        # Kranöse hinter dem Kopf
-        rolle(0.03, 0.14, (-0.17, 0, 1.69), stahl, 'z')
-        ring(0.07, 0.022, OESE_LAEUFER, gelb, (RAD(90), 0, 0))
-        # Kopf: Bauhelm mit Krempe und Stirnlampe, darunter im Schatten ein glühender Sehschlitz
-        rolle(0.06, 0.08, (0.03, 0, 1.63), stahl, 'z')
-        kasten((0.18, 0.22, 0.13), (0.07, 0, 1.705), dunkel, 0.03)
-        kasten((0.012, 0.17, 0.04), (0.163, 0, 1.705), S['glut'], 0.004)
-        kasten((0.38, 0.37, 0.022), (0.09, 0, 1.768), gelb, 0.01)
-        kuppel(0.165, (0.05, 0, 1.775), gelb, (1.15, 1.02, 0.76))
-        kasten((0.3, 0.045, 0.03), (0.05, 0, 1.895), gelbd, 0.01)
-        rolle(0.04, 0.04, (0.215, 0, 1.82), dunkel, 'x')
-        rolle(0.028, 0.012, (0.24, 0, 1.82), S['weiss'], 'x')
-        if GROB < 2:
+            # Bauch: offene Wirbelsäule und Kolben – der dunkle Unterbau zeigt sich
+            for k in range(3):
+                rolle(0.118 - 0.012 * (k % 2), 0.042, (-0.02, 0, 1.1 + k * 0.045), stahl if k % 2 else guss, 'z')
             for s in (1, -1):
-                rolle(0.05, 0.05, (0.06, 0.125 * s, 1.7), dunkel, 'y')
-                rolle(0.032, 0.012, (0.06, 0.152 * s, 1.7), S['glut'], 'y')
-            kasten((0.05, 0.16, 0.05), (0.15, 0, 1.645), gelbd, 0.015)
-            for k in (-1, 0, 1):
-                kasten((0.012, 0.05, 0.012), (0.177, k * 0.05, 1.645), S['schwarz'], 0.003)
-            for k in range(6):                                          # Nieten an der Krempe
-                a = RAD(-60 + k * 24)
-                ball(0.012, (0.09 + math.cos(a) * 0.2, math.sin(a) * 0.17, 1.782), stahl)
-        rolle(0.006, 0.22, (-0.3, 0.14, 1.72), stahl, 'z', ecken=8, fase=0)
-        ball(0.016, (-0.3, 0.14, 1.84), S['rotlicht'])
-        for s in (1, -1):
-            ball(0.105, (0.0, 0.38 * s, 1.53), dunkel)
-            kuppel(0.18, (0.0, 0.4 * s, 1.6), gelb, (1.1, 0.95, 0.75))
-            rolle(0.17, 0.035, (0.0, 0.4 * s, 1.6), dunkel, 'z')
-            if GROB < 2:
-                for k in range(4):                                       # Warnstreifen außen
-                    kasten((0.05, 0.012, 0.05), (-0.09 + k * 0.06, 0.555 * s, 1.58), S['schwarz'] if k % 2 else gelb, 0.004, (RAD(-30), 0, 0) if s > 0 else (RAD(30), 0, 0))
-                for k in range(5):
-                    a = RAD(k * 72)
-                    ball(0.012, (math.cos(a) * 0.15, 0.4 * s + math.sin(a) * 0.13, 1.61), stahl)
-                stange((-0.02, 0.4 * s, 1.45), (0.03, 0.42 * s, 1.27), 0.02, stahl)   # Oberarmkolben
-                kasten((0.1, 0.08, 0.16), (0.04, 0.45 * s, 1.36), gelbd, 0.025)
-        # rechter Arm: Bolzensetzer (die Waffe) mit roter Trommel
-        sch, elb = (0, -0.4, 1.5), (0.04, -0.43, 1.2)
-        glied(sch, elb, 0.09, dunkel)
-        ball(0.078, elb, gelb)
+                stange((0.07, 0.1 * s, 1.03), (0.14, 0.13 * s, 1.26), 0.02, stahl)
+                fein and stange((0.07, 0.1 * s, 1.03), (0.1, 0.112 * s, 1.13), 0.033, guss)
+            # Brust: dunkler Kern, darüber die gelbe Schale – Mittelfuge mit Glutkern, unten altweißes Band mit rotem Winkel (Warnweste)
+            if fein:
+                schale([(1.15, 0.14, 0.16), (1.27, 0.2, 0.26), (1.45, 0.225, 0.29), (1.6, 0.195, 0.25), (1.665, 0.14, 0.17)], guss, ecken=16, n=2.6, ort=(-0.03, 0, 0), fase=0)
+            br = schale([(1.22, 0.19, 0.245, 0.03), (1.31, 0.248, 0.305, 0.045), (1.45, 0.265, 0.328, 0.04), (1.57, 0.245, 0.305, 0.02), (1.655, 0.19, 0.235, 0.0)],
+                        gelb, ecken=24, n=2.7, ort=(-0.03, 0, 0))
+            oben, unten = schneide(br, (0, 0, 1.335), Z, 0.034)
+            if unten:
+                unten.data.materials[0] = creme
+                for s, pl in zip((1, -1), schneide(oben, (0, 0, 0), (0, 1, 0), 0.042)):
+                    vorn = schneide(pl, (0.0, 0, 0), X, 0.03)[0]                    # Flankenfuge
+                    vorn = schneide(vorn, (0, 0, 1.59), Z, 0.03)[1]                 # Kragenfuge
+                    aufkleber(vorn, (1.0, 0.095 * s, 1.44), -X, Z, balken(0.19, 0.05, 30 * s, rot))
+                kasten((0.06, 0.024, 0.2), (0.215, 0, 1.47), glut, 0.004)
+            rolle(0.14, 0.04, (-0.01, 0, 1.66), guss, 'z')                                                   # Kragen
+            # Rucksack: Gussblock, rote Gasflasche quer oben, Warnband und Brask-Plakette hinten
+            rs = schale([(1.25, 0.09, 0.16), (1.6, 0.1, 0.17), (1.645, 0.08, 0.14)], guss, ecken=16, n=3.5, ort=(-0.29, 0, 0))
+            rolle(0.062, 0.28, (-0.33, 0, 1.69), rot, 'y')
+            for s in (1, -1):
+                rolle(0.06, 0.04, (-0.33, 0.16 * s, 1.69), rot, dreh=(RAD(-90 * s), 0, 0), r2=0.032)
+            fein and rolle(0.018, 0.04, (-0.33, 0.19, 1.69), stahl, 'y')
+            if fein:
+                wb = kasten((0.03, 0.31, 0.1), (-0.39, 0, 1.31), gelb, 0.012)
+                warnstreifen(wb, (0, 0.71, -0.71), 0.055, schwarz)
+                aufkleber(rs, (-0.8, 0, 1.47), X, Z, logo(0.13, gelb, schwarz))
+            rolle(0.03, 0.14, (-0.17, 0, 1.69), stahl, 'z')                                                  # Kranöse
+            ring(0.07, 0.022, OESE_LAEUFER, gelb, (RAD(90), 0, 0))
+            fein and rolle(0.006, 0.22, (-0.3, 0.14, 1.8), stahl, 'z', ecken=8, fase=0)
+            fein and ball(0.016, (-0.3, 0.14, 1.92), S['rotlicht'])
+        G['rumpf'] = rumpf
+        with sammle() as kopf:
+            # Kopf: Bauhelm mit Krempe und Grat, darunter im Schatten das Gesicht mit umlaufendem Glutvisier
+            rolle(0.06, 0.08, (0.03, 0, 1.63), stahl, 'z')
+            kasten((0.19, 0.22, 0.13), (0.065, 0, 1.705), guss, 0.035)
+            kasten((0.02, 0.19, 0.05), (0.155, 0, 1.705), glut, 0.006)
+            for s in (1, -1):
+                fein and kasten((0.09, 0.02, 0.04), (0.105, 0.105 * s, 1.705), glut, 0.005)
+                fein and rolle(0.052, 0.05, (0.04, 0.125 * s, 1.7), guss, 'y')
+            schale([(1.752, 0.205, 0.19, 0.045), (1.775, 0.2, 0.185, 0.045)], gelb, ecken=28, n=2.2, fase=0.008)
+            helm = schale([(1.765, 0.168, 0.158, 0.035), (1.83, 0.165, 0.155, 0.03), (1.885, 0.14, 0.132, 0.022), (1.925, 0.09, 0.085, 0.012), (1.94, 0.035, 0.035, 0.005)],
+                          gelb, ecken=24, n=2.1)
+            band(helm, (0, 1, 0), -0.03, 0.03, creme, wo=lambda c: c.z > 1.8)
+            fein and rolle(0.042, 0.045, (0.2, 0, 1.82), guss, 'x')
+            fein and rolle(0.03, 0.012, (0.224, 0, 1.82), S['weiss'], 'x')
+        G['kopf'] = kopf
+        for s, sd in ((1, 'l'), (-1, 'r')):
+            sch = Vector((0, 0.4 * s, 1.5)); elb = Vector((0.06, 0.45, 1.2)) if s > 0 else Vector((0.04, -0.43, 1.2))
+            A = (0, 0.5 * s, 0.87)
+            with sammle() as arm:
+                pa = schale([(0.0, 0.2, 0.17), (0.07, 0.205, 0.175), (0.13, 0.18, 0.155), (0.18, 0.12, 0.105), (0.2, 0.05, 0.045)], gelb, ecken=24, n=2.3, ort=sch, achse=A)
+                if fein:
+                    schale([(-0.035, 0.209, 0.179), (0.03, 0.213, 0.183)], gelb, ecken=28, n=2.3, ort=sch, achse=A, drall=1.0, streifen=(schwarz, 2), fase=0.012)
+                    aufkleber(pa, (0.02, 1.0 * s, 1.63), (0, -s, 0), Z, nummer('07', 0.13, schwarz))
+                glied_schale(sch, elb, [(0.0, 0.062, 0.062), (0.6, 0.06, 0.06), (1.0, 0.052, 0.052)], guss, ecken=14)
+                fein and stange(sch + Vector((-0.07, 0.02 * s, -0.06)), elb + Vector((-0.06, 0, 0.08)), 0.02, stahl)
+                rolle(0.072, 0.13, elb, guss, 'y')
+                fein and rolle(0.045, 0.145, elb, stahl, 'y')
+            G['arm_' + sd] = arm
+        # rechter Unterarm: Bolzensetzer (die Waffe) – gelbes Gehäuse, Gussnase, altweiße Deckplatte, rote Trommel
+        e = Vector((0.04, -0.43, 1.2))
         with sammle() as waffe:
-            kasten((0.44, 0.15, 0.18), (0.3, -0.43, 1.2), gelbd, 0.03)
-            kasten((0.3, 0.05, 0.04), (0.3, -0.43, 1.31), dunkel, 0.01)
-            rolle(0.04, 0.16, (0.58, -0.43, 1.21), stahl, 'x')
-            rolle(0.052, 0.05, (0.66, -0.43, 1.21), dunkel, 'x')
-            rolle(0.03, 0.01, (0.69, -0.43, 1.21), S['glut'], 'x')
-            rolle(0.085, 0.08, (0.27, -0.43, 1.07), rot, 'y')
-        drehe_um(waffe, elb, 'Y', 82 * p if w_waffe is None else w_waffe)
-        # linker Arm: erhobene Hand mit rotem Halt-Licht ("Please step back.")
-        sch, elb, hand = (0, 0.4, 1.5), Vector((0.06, 0.45, 1.2)), Vector((0.36, 0.43, 1.42))
-        glied(sch, elb, 0.09, dunkel)
-        ball(0.078, elb, gelb)
+            gh = schale([(0.0, 0.085, 0.08), (0.08, 0.1, 0.088), (0.3, 0.1, 0.088), (0.43, 0.078, 0.072), (0.47, 0.06, 0.058)], gelb, ecken=24, n=3.2,
+                        ort=e + Vector((0.04, 0, 0)), achse=X, quer=Z)
+            schneide(gh, e + Vector((0.36, 0, 0)), X, 0.03, m_vorn=guss)
+            schale([(0, 0.018, 0.05), (0.2, 0.02, 0.055), (0.25, 0.012, 0.04)], creme, ecken=12, n=3, ort=e + Vector((0.08, 0, 0.088)), achse=X, quer=Z, fase=0.008)
+            rolle(0.042, 0.16, e + Vector((0.58, 0, 0)), stahl, 'x')
+            rolle(0.056, 0.05, e + Vector((0.65, 0, 0)), guss, 'x')
+            rolle(0.036, 0.012, e + Vector((0.678, 0, 0)), glut, 'x')
+            rolle(0.09, 0.085, e + Vector((0.24, 0, -0.12)), rot, 'y')
+            fein and rolle(0.04, 0.095, e + Vector((0.24, 0, -0.12)), stahl, 'y')
+        drehe_um(waffe, e, 'Y', 82 * p if w_waffe is None else w_waffe)
+        # linker Unterarm: erhobene Hand mit rotem Halt-Licht ("Please step back.")
+        e, hand = Vector((0.06, 0.45, 1.2)), Vector((0.36, 0.43, 1.42))
         with sammle() as halt:
-            stange(elb, hand, 0.065, gelbd, 0.08)
-            stange(elb.lerp(hand, 0.72), hand, 0.092, dunkel)
-            kasten((0.07, 0.2, 0.17), (0.41, 0.43, 1.47), dunkel, 0.025, (0, RAD(-14), 0))
-            rolle(0.058, 0.014, (0.447, 0.43, 1.475), S['rotlicht'], 'x')
+            glied_schale(e, hand, [(0.08, 0.075, 0.07), (0.45, 0.088, 0.08), (0.85, 0.07, 0.068), (0.95, 0.058, 0.058)], gelb, ecken=20, n=2.8, quer=Z)
+            stange(e.lerp(hand, 0.88), hand, 0.05, guss)
+            kasten((0.07, 0.2, 0.17), (0.41, 0.43, 1.47), guss, 0.03, (0, RAD(-14), 0))
+            fein and rolle(0.08, 0.012, (0.441, 0.43, 1.475), creme, dreh=(0, RAD(76), 0))
+            rolle(0.064, 0.016, (0.447, 0.43, 1.476), S['rotlicht'], dreh=(0, RAD(76), 0))
             for dy in (-0.07, 0, 0.07):
-                kasten((0.055, 0.058, 0.13), (0.445, 0.43 + dy, 1.61), gelbd, 0.02, (0, RAD(-14), 0))
-            kasten((0.055, 0.1, 0.055), (0.415, 0.3, 1.47), gelbd, 0.02, (RAD(-25), RAD(-14), 0))
-        drehe_um(halt, elb, 'Y', 105 * p if w_halt is None else w_halt)
+                kasten((0.055, 0.058, 0.13), (0.445, 0.43 + dy, 1.61), gelb, 0.02, (0, RAD(-14), 0))
+            fein and kasten((0.055, 0.1, 0.055), (0.415, 0.3, 1.47), gelb, 0.02, (RAD(-25), RAD(-14), 0))
+        drehe_um(halt, e, 'Y', 105 * p if w_halt is None else w_halt)
+        G['unterarm_r'], G['unterarm_l'] = waffe, halt
     if M is not None:
         bewege(alle, M)
-    return dict(name='laeufer', mitte=(0.05, 0, 0.97), weite=2.05, teile=alle, waffe=waffe, halt=halt, rumpf=rumpf, blatt=dict(
+    return dict(name='laeufer', mitte=(0.05, 0, 0.97), weite=2.05, teile=alle, waffe=waffe, halt=halt, rumpf=G['rumpf'], gruppen=G, blatt=dict(
         titel='THE WALKER  ·  crew robot concept', unter='Brask Construction clearance crew · 1.9 m tall · always works in pairs',
         zeilen=['Job: clears the street. Raised hand with a red stop light – “Please step back.”',
                 'Hard hat with a brim: the glowing visor sits in its shadow. One arm is a rivet gun',
                 'Lifting eye behind the head: that is where the landing ship holds it'],
-        farben=[(GELB, 'Brask yellow'), (DUNKEL, 'anthracite'), (ROT, 'gas red'), ('ff5a1f', 'ember')]))
+        farben=[(GELB, 'Brask yellow'), (GUSS, 'gunmetal'), (CREME, 'off-white'), ('ff5a1f', 'ember')]))
 
 
 # ------------------------------------------------------------------------------------------------ der Brecher (Breaker)
 
 def brecher(M=None):
-    S = stoffe(); gelb, gelbd, dunkel, stahl, rot, hell = S['gelb'], S['gelbd'], S['dunkel'], S['stahl'], S['rot'], S['hell']
+    """Abbruchroboter. Farbblöcke: gelber Buckel, Schulterpanzer, Unterarme und Kettenschürzen; Gussgrau für Bauch, Becken,
+    Beine, Oberarme, Kabine und Gegengewicht; Altweiß für Kabinenrahmen, Kniepanzer und Ofenring; Glut: Visier, Ofen, Auspuff."""
+    S = stoffe(); gelb, guss, creme, stahl, rot, hell, schwarz, glut = S['gelb'], S['guss'], S['creme'], S['stahl'], S['rot'], S['hell'], S['schwarz'], S['glut']
+    X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
+    G = {}
     with sammle() as alle:
-        # Füße als kurze Raupen, breite Beine
-        for s in (1, -1):
-            kasten((0.72, 0.34, 0.26), (0.06, 0.48 * s, 0.13), dunkel, 0.1)
-            for x in (-0.2, 0.06, 0.32):
-                rolle(0.085, 0.37, (x, 0.48 * s, 0.13), stahl, 'y')
-            kasten((0.56, 0.38, 0.05), (0.04, 0.48 * s, 0.285), gelb, 0.02)
-            glied((0.0, 0.46 * s, 0.3), (-0.04, 0.34 * s, 0.92), 0.24, gelbd, breit=0.26)
-            kasten((0.1, 0.28, 0.26), (0.13, 0.41 * s, 0.62), gelb, 0.04, (0, RAD(-8), 0))
-            for k in range(6):                                      # Kettenglieder
-                kasten((0.1, 0.36, 0.035), (-0.24 + k * 0.1, 0.48 * s, 0.012), S['schwarz'], 0.008)
-            stange((-0.2, 0.44 * s, 0.32), (-0.17, 0.37 * s, 0.86), 0.028, stahl)       # Beinkolben
-            stange((-0.2, 0.44 * s, 0.32), (-0.185, 0.405 * s, 0.6), 0.045, dunkel)
-            rolle(0.03, 0.012, (0.185, 0.41 * s, 0.66), S['glut'], 'x')
-            for k in (-1, 1):
-                ball(0.016, (0.18, 0.41 * s + k * 0.09, 0.72), stahl)
-        kasten((0.52, 0.9, 0.3), (-0.04, 0, 0.98), dunkel, 0.09)
-        rolle(0.33, 0.1, (-0.02, 0, 1.17), stahl, 'z')
-        # Rumpf: dunkler Bauch mit Ofenloch (Schwachstelle), darüber gelber Buckel, nach vorn geneigt
-        ball(0.52, (0.0, 0, 1.5), dunkel, (0.95, 1.15, 0.75))
-        rolle(0.15, 0.06, (0.47, 0, 1.4), dunkel, 'x')
-        rolle(0.115, 0.03, (0.495, 0, 1.4), S['glut'], 'x')
-        for z in (1.35, 1.4, 1.45):
-            kasten((0.02, 0.24, 0.016), (0.512, 0, z), dunkel, 0.003)
-        for k in range(8):                                          # Nietenkranz um die Ofenklappe
-            a = k * PI / 4
-            ball(0.018, (0.5, math.cos(a) * 0.19, 1.4 + math.sin(a) * 0.19), stahl)
-        with sammle() as buckel:
-            for s in (1, -1):                                       # Seitenplatten am Buckel, Lüftung
-                kasten((0.5, 0.06, 0.34), (-0.02, 0.6 * s, 1.84), gelbd, 0.04, (RAD(18 * s), 0, 0))
-                for k in range(3):
-                    kasten((0.3, 0.02, 0.03), (-0.02, 0.635 * s, 1.76 + k * 0.07), S['schwarz'], 0.005, (RAD(18 * s), 0, 0))
-            kasten((0.9, 0.16, 0.03), (0.0, 0, 2.3), S['schwarz'], 0.01, (0, RAD(8), 0))   # Mittelfuge auf dem Buckel
-            for s in (1, -1):                                       # Auspuffe hinten mit Glut
-                rolle(0.06, 0.55, (-0.68, 0.22 * s, 2.15), stahl, 'z')
-                rolle(0.075, 0.06, (-0.68, 0.22 * s, 2.45), dunkel, 'z')
-                rolle(0.05, 0.012, (-0.68, 0.22 * s, 2.485), S['glut'], 'z')
-        ball(0.62, (0.06, 0, 1.82), gelb, (0.98, 1.2, 0.8))
-        kasten((0.16, 0.7, 0.3), (0.63, 0, 1.7), dunkel, 0.04, (0, RAD(-14), 0))
-        for s in (1, -1):
-            rolle(0.09, 0.03, (0.705, 0.24 * s, 1.73), dunkel, 'x')
-            rolle(0.068, 0.02, (0.72, 0.24 * s, 1.73), S['weiss'], 'x')
-        for y in (-0.08, 0, 0.08):
-            kasten((0.012, 0.045, 0.2), (0.712, y, 1.71), rot, 0.004, (RAD(25), RAD(-14), 0))
-        # Gegengewicht hinten mit Warnstreifen, Rücklichtern, Auspuff; zwei Kranösen auf dem Buckel
-        kasten((0.4, 1.0, 0.6), (-0.52, 0, 1.75), gelbd, 0.12)
-        for k in range(5):
-            kasten((0.02, 0.07, 0.3), (-0.725, -0.28 + k * 0.14, 1.66), S['schwarz'], 0.004, (RAD(24), 0, 0))
-        for s in (1, -1):
-            rolle(0.05, 0.02, (-0.725, 0.4 * s, 1.94), S['rotlicht'], 'x')
-            rolle(0.035, 0.12, (-0.1, 0.25 * s, 2.3), stahl, 'z')
-            ring(0.1, 0.03, (-0.1, 0.25 * s, 2.4), gelb, (RAD(90), 0, 0))
-        rolle(0.06, 0.5, (-0.45, 0.32, 2.28), stahl, 'z')
-        kasten((0.14, 0.14, 0.02), (-0.47, 0.32, 2.55), dunkel, 0.005, (0, RAD(-25), 0))
-        # Kopf: Fahrerkabine mit Schutzgitter, tief zwischen den Schultern, Dachblech und Rundumleuchte
-        kasten((0.4, 0.46, 0.34), (0.52, 0, 2.06), dunkel, 0.07)
-        kasten((0.012, 0.3, 0.07), (0.722, 0, 2.07), S['glut'], 0.006)
-        for y in (-0.17, 0.17):
-            glied((0.755, y, 1.9), (0.755, y, 2.22), 0.03, stahl)
-        glied((0.755, -0.22, 2.07), (0.755, 0.22, 2.07), 0.022, stahl)
-        kasten((0.5, 0.56, 0.06), (0.54, 0, 2.26), gelb, 0.02, (0, RAD(10), 0))
-        rolle(0.055, 0.07, (0.4, 0, 2.34), S['bern'], 'z')
-        rolle(0.06, 0.015, (0.4, 0, 2.385), dunkel, 'z')
-        for s in (1, -1):                                           # Schulter: dunkles Gelenk unter einer Panzerkappe
-            ball(0.22, (0.05, 0.74 * s, 1.98), dunkel)
-            kuppel(0.36, (0.05, 0.76 * s, 2.05), gelb, (1.05, 0.9, 0.7))
-            rolle(0.355, 0.06, (0.05, 0.76 * s, 2.05), dunkel, 'z')
-            for k in range(6):
-                kasten((0.09, 0.015, 0.08), (-0.2 + k * 0.09, 1.07 * s, 2.0), S['schwarz'] if k % 2 else gelbd, 0.005)
-            for k in range(6):
-                a = k * PI / 3
-                ball(0.02, (0.05 + math.cos(a) * 0.31, 0.76 * s + math.sin(a) * 0.27, 2.07), stahl)
-        rolle(0.07, 0.09, (0.05, 0.76, 2.33), S['bern'], 'z')       # Warnleuchte auf der linken Schulter
-        rolle(0.075, 0.02, (0.05, 0.76, 2.28), dunkel, 'z')
-        # rechter Arm: Hydraulikhammer
-        sch, elb, wr = Vector((0.05, -0.74, 1.98)), Vector((0.3, -0.84, 1.42)), Vector((0.95, -0.84, 1.12))
-        d = wr - elb; hoch = Vector((0, 0, 1))
-        glied(sch, elb, 0.2, dunkel, breit=0.22)
-        stange(sch + Vector((-0.12, 0, -0.08)), elb + Vector((-0.12, 0, 0.1)), 0.03, stahl)
-        ball(0.17, elb, gelb)
-        glied(elb + d * 0.2, elb + d * 0.85, 0.34, gelbd, breit=0.3, fase=0.04)
-        for t in (0.42, 0.56):
-            glied(elb + d * t + hoch * 0.01, elb + d * (t + 0.02) + hoch * 0.01, 0.36, S['schwarz'], breit=0.31, fase=0.004)
-        stange(elb + d * 0.1 + hoch * 0.24, elb + d * 0.8 + hoch * 0.24, 0.045, hell)
-        stange(elb + d * 0.1 + hoch * 0.24, elb + d * 0.45 + hoch * 0.24, 0.065, rot)
-        stange(elb + d * 0.95, elb + d * 1.2, 0.12, stahl, 0.09)
-        stange(elb + d * 1.2, elb + d * 1.8, 0.065, hell, 0.018)
-        # linker Arm: Abbruchgreifer mit drei Fingern
-        sch, elb, wr = Vector((0.05, 0.74, 1.98)), Vector((0.3, 0.84, 1.42)), Vector((0.8, 0.84, 1.2))
+        for s, sd in ((1, 'l'), (-1, 'r')):
+            hu, kn = Vector((-0.04, 0.34 * s, 0.92)), Vector((0.0, 0.46 * s, 0.35))
+            with sammle() as bein:                                  # Bein: Gussrahmen, gelbe Schenkelplatte, Kolben hinten
+                glied_schale(kn, hu, [(-0.05, 0.13, 0.12), (0.5, 0.14, 0.13), (1.05, 0.12, 0.12)], guss, ecken=16, n=2.6, fase=0)
+                glied_schale(kn, hu, [(0.18, 0.12, 0.15, 0.05, 0.03 * s), (0.6, 0.13, 0.16, 0.06, 0.035 * s), (0.95, 0.1, 0.14, 0.05, 0.03 * s)], gelb, ecken=20, n=3.4, fase=0.035)
+                stange((-0.2, 0.44 * s, 0.34), (-0.17, 0.37 * s, 0.86), 0.03, stahl)
+                stange((-0.2, 0.44 * s, 0.34), (-0.185, 0.405 * s, 0.6), 0.05, guss)
+            with sammle() as schenkel:                              # Raupe: dunkler Kettenkörper, Rollen, gelbe Schürze mit Warnstreifen
+                schale([(-0.32, 0.12, 0.17), (-0.2, 0.135, 0.175), (0.32, 0.135, 0.175), (0.44, 0.11, 0.165)], guss, ecken=16, n=3.6, ort=(0, 0.48 * s, 0.135), achse=X, quer=Z)
+                for x in (-0.2, 0.06, 0.32):
+                    rolle(0.09, 0.37, (x, 0.48 * s, 0.13), stahl, 'y')
+                    rolle(0.045, 0.39, (x, 0.48 * s, 0.13), guss, 'y')
+                sz = schale([(-0.26, 0.035, 0.2), (0.3, 0.04, 0.205), (0.42, 0.03, 0.19)], gelb, ecken=16, n=4, ort=(0.04, 0.48 * s, 0.29), achse=X, quer=Z)
+                warnstreifen(sz, (0.71, 0, 0.71), 0.08, schwarz, wo=lambda c: c.x > 0.3)
+                schale([(0, 0.1, 0.11), (0.06, 0.1, 0.1), (0.12, 0.06, 0.07)], creme, ecken=16, n=2.6, ort=kn + Vector((0.08, 0, 0.12)), achse=(1, 0, 0.4))   # Kniepanzer
+                rolle(0.03, 0.014, kn + Vector((0.2, 0, 0.17)), glut, dreh=(0, RAD(68), 0))
+            G['bein_' + sd], G['schenkel_' + sd] = bein, schenkel
+        with sammle() as becken:
+            schale([(0.83, 0.24, 0.4), (0.98, 0.27, 0.45), (1.12, 0.24, 0.42)], guss, ecken=20, n=3.2, ort=(-0.04, 0, 0))
+        G['wurzel'] = becken
+        with sammle() as rumpf:
+            rolle(0.33, 0.1, (-0.02, 0, 1.17), stahl, 'z')                                     # Drehkranz
+            # Bauch: dunkle Wanne mit dem Ofen (Schwachstelle): altweißer Ring, Glut, Gitter
+            schale([(1.13, 0.36, 0.45), (1.32, 0.47, 0.56), (1.55, 0.51, 0.6), (1.75, 0.45, 0.55)], guss, ecken=24, n=2.6, ort=(0.0, 0, 0))
+            rolle(0.175, 0.06, (0.47, 0, 1.4), creme, dreh=(0, RAD(76), 0))
+            rolle(0.135, 0.04, (0.5, 0, 1.4), glut, dreh=(0, RAD(76), 0))
+            for z in (1.35, 1.4, 1.45):
+                kasten((0.03, 0.26, 0.022), (0.523, 0, z), guss, 0.006, (0, RAD(-14), 0))
+            # Buckel: geformte gelbe Schale, Mittelfuge mit dunklem Grat, untere Schürze abgesetzt
+            bu = schale([(1.5, 0.52, 0.64), (1.72, 0.62, 0.74), (2.05, 0.6, 0.7), (2.3, 0.46, 0.52), (2.42, 0.3, 0.32)], gelb, ecken=28, n=3.3, ort=(0.0, 0, 0), fase=0.05)
+            oben, unten = schneide(bu, (0, 0, 1.74), Z, 0.045)
+            if unten:
+                unten.data.materials[0] = creme                         # altweißes Band wie beim Läufer
+                for pl in schneide(oben, (0, 0, 0), Y, 0.06):
+                    schneide(pl, (-0.12, 0, 0), X, 0.04)
+            kasten((0.9, 0.08, 0.06), (-0.04, 0, 2.36), guss, 0.02, (0, RAD(8), 0))               # Grat in der Mittelfuge
+            for s in (1, -1):
+                rolle(0.05, 0.12, (-0.1, 0.25 * s, 2.33), stahl, 'z')
+                ring(0.1, 0.03, (-0.1, 0.25 * s, 2.43), stahl, (RAD(90), 0, 0))
+                rolle(0.06, 0.55, (-0.68, 0.22 * s, 2.15), stahl, 'z')                          # Auspuffe
+                rolle(0.078, 0.07, (-0.68, 0.22 * s, 2.45), guss, 'z')
+                rolle(0.052, 0.014, (-0.68, 0.22 * s, 2.488), glut, 'z')
+            # Gegengewicht: Gussblock, hinten große Warnplatte, Brask-Plakette, Rücklichter
+            gg = schale([(-0.5, 0.29, 0.21), (0.4, 0.31, 0.22), (0.5, 0.27, 0.19)], guss, ecken=16, n=4, ort=(-0.52, 0, 1.75), achse=Y, quer=Z, fase=0.06)
+            wp = kasten((0.04, 0.86, 0.26), (-0.735, 0, 1.6), gelb, 0.02)
+            warnstreifen(wp, (0, 0.6, 0.8), 0.1, schwarz)
+            aufkleber(gg, (-1.5, 0, 1.88), X, Z, logo(0.17, gelb, schwarz))
+            for s in (1, -1):
+                rolle(0.05, 0.02, (-0.75, 0.4 * s, 1.88), S['rotlicht'], 'x')
+                aufkleber(gg, (-0.52, 1.5 * s, 1.78), (0, -s, 0), Z, nummer('12', 0.16, gelb))
+            # Gesicht unter der Kabine: dunkle Platte, zwei große Scheinwerfer, roter Warnwinkel
+            kasten((0.16, 0.7, 0.3), (0.63, 0, 1.7), guss, 0.05, (0, RAD(-14), 0))
+            for s in (1, -1):
+                rolle(0.095, 0.03, (0.705, 0.24 * s, 1.73), creme, dreh=(0, RAD(76), 0))
+                rolle(0.07, 0.02, (0.716, 0.24 * s, 1.73), S['weiss'], dreh=(0, RAD(76), 0))
+        G['rumpf'] = rumpf
+        with sammle() as kopf:                                     # Kabine: tief zwischen den Schultern, Glutvisier, Schutzgitter
+            schale([(1.88, 0.2, 0.23), (2.18, 0.21, 0.24), (2.24, 0.18, 0.21)], guss, ecken=16, n=3.6, ort=(0.52, 0, 0), fase=0.04)
+            kasten((0.03, 0.4, 0.1), (0.725, 0, 2.07), creme, 0.012)
+            kasten((0.03, 0.34, 0.06), (0.732, 0, 2.07), glut, 0.006)
+            for y in (-0.17, 0.17):
+                glied((0.765, y, 1.9), (0.765, y, 2.22), 0.03, stahl)
+            glied((0.765, -0.22, 2.07), (0.765, 0.22, 2.07), 0.024, stahl)
+            dach = kasten((0.5, 0.56, 0.07), (0.54, 0, 2.27), gelb, 0.025, (0, RAD(10), 0))
+            band(dach, X, 0.7, 0.8, creme)
+            rolle(0.055, 0.07, (0.4, 0, 2.34), S['bern'], 'z')
+            rolle(0.06, 0.015, (0.4, 0, 2.385), guss, 'z')
+        G['kopf'] = kopf
+        arme = {}
+        for s, sd in ((1, 'l'), (-1, 'r')):
+            sch, elb = Vector((0.05, 0.74 * s, 1.98)), Vector((0.3, 0.84 * s, 1.42))
+            A = (0, 0.42 * s, 0.9)
+            with sammle() as arm:                                   # Schulter: gelber Panzer mit Warnrand und Nummer, Gussoberarm
+                pa = schale([(-0.02, 0.37, 0.33), (0.08, 0.37, 0.33), (0.18, 0.32, 0.29), (0.26, 0.2, 0.18), (0.29, 0.1, 0.09)], gelb, ecken=28, n=2.9, ort=sch + Vector((0, 0.02 * s, 0.02)), achse=A)
+                schale([(-0.06, 0.38, 0.34), (0.03, 0.385, 0.345)], gelb, ecken=28, n=2.9, ort=sch + Vector((0, 0.02 * s, 0.02)), achse=A, drall=1.0, streifen=(schwarz, 2), fase=0.015)
+                aufkleber(pa, (0.08, 1.8 * s, 2.06), (0, -s, 0), Z, nummer('12', 0.17, schwarz))
+                glied_schale(sch, elb, [(0.0, 0.12, 0.12), (0.6, 0.11, 0.11), (1.0, 0.1, 0.1)], guss, ecken=16)
+                stange(sch + Vector((-0.12, 0, -0.08)), elb + Vector((-0.12, 0, 0.1)), 0.032, stahl)
+                rolle(0.16, 0.24, elb, guss, 'y')
+                rolle(0.09, 0.26, elb, stahl, 'y')
+                if s > 0:                                           # Warnleuchte auf der linken Schulter
+                    rolle(0.07, 0.09, (0.05, 0.78, 2.32), S['bern'], 'z')
+                    rolle(0.08, 0.02, (0.05, 0.78, 2.27), guss, 'z')
+            G['arm_' + sd] = arm
+        # rechter Unterarm: Hydraulikhammer – gelbes Gehäuse mit Fuge, Warnring vorn, rote Hydraulik, Meißel
+        elb, wr = Vector((0.3, -0.84, 1.42)), Vector((0.95, -0.84, 1.12))
+        d = wr - elb
+        with sammle() as hammer:
+            hm = glied_schale(elb, wr, [(0.15, 0.15, 0.14), (0.3, 0.18, 0.16), (0.78, 0.18, 0.16), (0.92, 0.15, 0.14)], gelb, ecken=24, n=3.2, quer=Z, fase=0.04)
+            schneide(hm, elb + d * 0.5, d, 0.045)
+            glied_schale(elb, wr, [(0.92, 0.155, 0.145), (1.0, 0.15, 0.14)], gelb, ecken=24, n=3.2, quer=Z, drall=1.0, streifen=(schwarz, 2), fase=0.012)
+            stange(elb + d * 0.15 + Z * 0.21, elb + d * 0.82 + Z * 0.21, 0.045, hell)
+            stange(elb + d * 0.15 + Z * 0.21, elb + d * 0.48 + Z * 0.21, 0.068, rot)
+            stange(elb + d * 0.98, elb + d * 1.22, 0.12, stahl, 0.09)
+            stange(elb + d * 1.22, elb + d * 1.8, 0.065, hell, 0.018)
+        # linker Unterarm: Abbruchgreifer mit drei Fingern
+        elb, wr = Vector((0.3, 0.84, 1.42)), Vector((0.8, 0.84, 1.2))
         ax = (wr - elb).normalized(); q = ax.to_track_quat('Z', 'Y')
-        glied(sch, elb, 0.2, dunkel, breit=0.22)
-        stange(sch + Vector((-0.12, 0, -0.08)), elb + Vector((-0.12, 0, 0.1)), 0.03, stahl)
-        ball(0.17, elb, gelb)
-        glied(elb, wr, 0.26, gelbd, breit=0.26, fase=0.04)
-        for t in (0.3, 0.6):
-            ball(0.02, elb.lerp(wr, t) + Vector((0, 0, 0.14)), stahl)
-        ball(0.14, wr, stahl)
-        for k in range(3):
-            w = k * 2.094 + 1.571; rad = q @ Vector((math.cos(w), math.sin(w), 0))
-            a, b, c = wr + ax * 0.1 + rad * 0.13, wr + ax * 0.38 + rad * 0.3, wr + ax * 0.64 + rad * 0.08
-            glied(a, b, 0.1, dunkel)
-            ball(0.06, b, gelb)
-            glied(b, c, 0.075, stahl)
+        with sammle() as greifer:
+            gf = glied_schale(elb, wr, [(0.12, 0.13, 0.12), (0.3, 0.15, 0.135), (0.8, 0.135, 0.125), (0.95, 0.11, 0.1)], gelb, ecken=24, n=3, quer=Z, fase=0.035)
+            schneide(gf, elb.lerp(wr, 0.62), ax, 0.04, m_vorn=creme)
+            rolle(0.13, 0.16, wr, stahl, dreh=q.to_euler())
+            for k in range(3):
+                w = k * 2.094 + 1.571; rad = q @ Vector((math.cos(w), math.sin(w), 0))
+                a, b, c = wr + ax * 0.1 + rad * 0.13, wr + ax * 0.38 + rad * 0.3, wr + ax * 0.64 + rad * 0.08
+                glied(a, b, 0.1, guss, fase=0.02)
+                ball(0.06, b, gelb)
+                glied(b, c, 0.075, stahl, fase=0.015)
+        G['unterarm_r'], G['unterarm_l'] = hammer, greifer
     if M is not None:
         bewege(alle, M)
-    return dict(name='brecher', mitte=(0.15, 0, 1.25), weite=2.9, teile=alle, rumpf=buckel, blatt=dict(
+    return dict(name='brecher', mitte=(0.15, 0, 1.25), weite=2.9, teile=alle, rumpf=G['rumpf'], gruppen=G, blatt=dict(
         titel='THE BREAKER  ·  demolition robot concept', unter='Brask Construction demolition unit · 2.5 m tall · never attacks you, takes your cover',
         zeilen=['Job: tears down what you hide behind. Right arm hydraulic hammer, left arm grapple',
                 'Caged cab sunk between the shoulders. The furnace port in the belly is the weak spot',
                 'Short crawler feet, counterweight on the back, two lifting eyes for the ship'],
-        farben=[(GELB, 'Brask yellow'), (DUNKEL, 'anthracite'), (ROT, 'gas red'), ('ff5a1f', 'ember')]))
+        farben=[(GELB, 'Brask yellow'), (GUSS, 'gunmetal'), (CREME, 'off-white'), ('ff5a1f', 'ember')]))
 
 
 # ------------------------------------------------------------------------------------------------ das Landeschiff (Skyhook)
@@ -937,7 +1158,7 @@ def polier(kulisse=True, G=None):
 def buehne(info):
     sc = bpy.context.scene
     sc.render.engine = 'CYCLES'
-    sc.cycles.samples = 56
+    sc.cycles.samples = 32
     try:
         sc.cycles.use_denoising = True
     except Exception:
