@@ -2,12 +2,13 @@
 // Returns an object shaped like baueWelt()'s, so main.js can use either city.
 import { laternen } from './leitweg.js';
 import { Haeuserbild, waehleTyp, zellKey } from './haeuserbild.js';
+import { Dingbild, dingeFuer } from './dingebild.js';
 import * as THREE from 'three';
 import { baueGraubox } from './lichtgrau.js';
 import { LICHTHAFEN as L } from './lichthafen.js';
 import { G as GM } from './material.js';
 import { Strassenleben } from './strassenbild.js';
-import { bodenStoffe, baueBoden, lichtkarte } from './bodenbild.js';
+import { bodenStoffe, baueBoden, lichtkarte, PLATZ } from './bodenbild.js';
 import { fahrbahnen } from './bodenplan.js';
 import { Tauben } from './tauben.js';
 import { stelleBau, BAUTEN } from './hausstoff.js';
@@ -121,7 +122,7 @@ function lcg(saat) { let s = saat >>> 0; return () => { s = (s * 1664525 + 10139
 
 const col = (hex, f = 1) => { const c = new THREE.Color(hex); c.r *= f; c.g *= f; c.b *= f; return c; };
 
-export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodenteile = null, haeuser: hausModelle = null } = {}) {
+export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodenteile = null, haeuser: hausModelle = null, dinge: dingModelle = null } = {}) {
   const G = baueGraubox();
   const r = lcg(7);
   const welt = new THREE.Group();
@@ -129,7 +130,8 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
   const boden = new Sammler(), asphalt = new Sammler(), haeuser = new Sammler(), fassaden = new Sammler(), wasser = new Sammler(), schirme = new Sammler(), lampen = new Sammler();
   const vfarbe = Object.fromEntries(Object.entries(L.viertel).map(([k, v]) => [k, v.farbe]));
   const lichter = [];
-  const zellen = {}, lose = [];   // Häuser als Modelle (haeuserbild.js): ihre fernen Kästen je Zelle
+  const zellen = {}, lose = [];
+  const dliste = [], rd = lcg(13);   // Dinge als Modelle (dingebild.js)   // Häuser als Modelle (haeuserbild.js): ihre fernen Kästen je Zelle
 
   // far ground under everything, then the water, then the city floor on top
   boden.flaeche([{ x: -2000, z: -2000 }, { x: 2000, z: -2000 }, { x: 2000, z: 2000 }, { x: -2000, z: 2000 }], -0.05, col('#55585c'));
@@ -142,7 +144,7 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
       case 'boden': boden.flaeche(t.umriss, 0, col(FARBE.boden)); break;
       case 'park': boden.flaeche(t.umriss, 0.02, col(FARBE.park)); break;
       case 'see': wasser.ellipse(t.x, t.z, t.rx, t.rz, (t.dreh || 0) * Math.PI / 180, 0.04, col(FARBE.see)); break;
-      case 'platz': boden.kreis(t.x, t.z, t.r, 0.05, col(FARBE.platz), 48); break;
+      case 'platz': boden.kreis(t.x, t.z, t.r, 0.05, col(FARBE.platz), 96); PLATZ.uPlatz.value.set(t.x, t.z, t.r); break;
       case 'bruecke': boden.band(t.punkte, t.breite, 0.35, col(FARBE.bruecke)); break;
       default: break;
     }
@@ -168,6 +170,10 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
       continue;
     }
     if (t.art === 'kulisse') { c = col(FARBE.kulisse, 0.85 + r() * 0.3); fassaden.kasten(t, c, c.clone().multiplyScalar(0.8)); continue; }
+    if (dingModelle) {
+      const d = dingeFuer(t, rd);
+      if (d && d.every((x) => dingModelle[x.modell])) { dliste.push(...d); continue; }
+    }
     if (t.art === 'baum') {
       haeuser.kasten({ ...t, y1: t.y1 * 0.45 }, col('#5a4632'));
       haeuser.kasten({ ...t, w: 4.5, d: 4.5, y0: t.y1 * 0.4, y1: t.y1 }, col(FARBE.baum, 0.85 + r() * 0.3));
@@ -175,7 +181,21 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
     }
     if (t.art === 'lampe') { lampen.kasten(t, col('#ffffff')); continue; }   // ceiling lamps of the interiors: they go out in the dark minute
     c = col(t.farbe || FARBE[t.art] || FARBE.grau);
-    if (t.art === 'bildschirm') { schirme.kasten(t, col('#ffffff')); continue; }   // eigenes Material: sie gehen aus und werden weiß
+    if (t.art === 'rampe') {   // Baustellentreppe: Bohlen in Holz, gelb-schwarze Kanten, dunkle Fuge unten
+      const h = col(['#b9824a', '#a8743f', '#c48f55'][Math.floor(r() * 3)]);
+      haeuser.kasten(t, h, h.clone().multiplyScalar(1.12));
+      for (const sx of [-1, 1]) {
+        const c0 = Math.cos(t.dreh || 0), s0 = Math.sin(t.dreh || 0), lx = sx * (t.w / 2 - 0.09);
+        haeuser.kasten({ cx: t.cx + lx * c0, cz: t.cz + lx * s0, w: 0.18, d: t.d + 0.04, dreh: t.dreh, y0: t.y1 - 0.1, y1: t.y1 + 0.03 }, col('#ffc21a'));
+      }
+      haeuser.kasten({ ...t, w: t.w + 0.04, d: t.d + 0.04, y0: 0, y1: Math.min(0.12, t.y1) }, col('#3a3530'));
+      continue;
+    }
+    if (t.art === 'bildschirm') {
+      schirme.kasten(t, col('#ffffff'));
+      if (dingModelle && dingModelle.schirmgeruest) dliste.push({ modell: 'schirmgeruest', m: new THREE.Matrix4().compose(new THREE.Vector3(t.cx, 0, t.cz), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -t.dreh), new THREE.Vector3(t.w / 18, 1, 1)) });
+      continue;
+    }   // eigenes Material: sie gehen aus und werden weiß
     haeuser.kasten(t, c);
     if (t.art === 'leuchtturm') {
       haeuser.kasten({ ...t, w: 4, d: 4, y0: t.y1, y1: t.y1 + 4 }, col('#ffd27a'));
@@ -198,6 +218,7 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
   const mFassade = fassaden.mesh(fStoff, 'fassaden');
   const kaesten = {};
   for (const k in zellen) { const m = zellen[k].mesh(fStoff, 'fern_' + k); m.castShadow = true; m.receiveShadow = true; kaesten[k] = m; welt.add(m); }
+  if (dliste.length) new Dingbild(welt, dliste, dingModelle, M, { schatten });
   const hbild = lose.length ? new Haeuserbild(welt, lose, hausModelle, M, { schatten, kaesten }) : null; mFassade.castShadow = true; mFassade.receiveShadow = true;
   const mWasser = wasser.mesh(M.matt, 'wasser');
   // die 400 Bildschirme am Platz: leuchten blau (gedämpft – Justin, 9 Dec: the blue light was too much), sind in der dunklen Minute aus und werden am Ende von Auftrag 1 weiß

@@ -144,7 +144,7 @@ function fassade(t, feld = false) {
 
 // Wind für das Laub: main.js zählt die Zeit hoch.
 export const WIND = { value: 0 };
-function mitWind(m) {
+export function mitWind(m) {
   m.onBeforeCompile = (s) => {
     s.uniforms.uWind = WIND;
     s.vertexShader = 'uniform float uWind;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>

@@ -109,7 +109,7 @@ async function start() {
 
   melde('Loading models …', 0.3); await warte();
   const lade = (n) => (MODELLDATEN[n] ? ladeGlb(MODELLDATEN[n]) : Promise.resolve(null)).catch((e) => { throw new Error(`Model ${n} is damaged: ${e.message}`); });
-  const [mStadt, mAutos, mKampfAlt, mWaffe, mFassade, mNeon, mWache9, mBoden, mLegion, mHaeuser] = await Promise.all(['stadt', 'autos', 'kampf', 'waffe', 'fassade', 'neon', 'wache9', 'boden', 'legion', 'haeuser'].map(lade));
+  const [mStadt, mAutos, mKampfAlt, mWaffe, mFassade, mNeon, mWache9, mBoden, mLegion, mHaeuser, mDinge] = await Promise.all(['stadt', 'autos', 'kampf', 'waffe', 'fassade', 'neon', 'wache9', 'boden', 'legion', 'haeuser', 'dinge'].map(lade));
   // legion.glb (werkzeuge/blender/legion.py): the designed robots, Skyhook and the Foreman replace the old ones of the same name
   const mKampf = mKampfAlt || mLegion ? { ...(mKampfAlt || {}), ...(mLegion || {}) } : null;
   const V = vorlagen();
@@ -128,7 +128,8 @@ async function start() {
   }
   const W = lichthafen ? baueLichtbild(scene, M, { schatten: stufe === 'hoch', bauten,
     bodenteile: mBoden ? Object.fromEntries(Object.entries(mBoden).map(([k, v]) => [k, flach(v)])) : null,
-    haeuser: mHaeuser ? Object.fromEntries(Object.entries(mHaeuser).map(([k, v]) => [k, flach(v)])) : null }) : baueWelt(scene, T, M, V, { fern: S.fern, kit });
+    haeuser: mHaeuser ? Object.fromEntries(Object.entries(mHaeuser).map(([k, v]) => [k, flach(v)])) : null,
+    dinge: mDinge ? Object.fromEntries(Object.entries(mDinge).map(([k, v]) => [k, flach(v)])) : null }) : baueWelt(scene, T, M, V, { fern: S.fern, kit });
   const GB = W.graubox;
   if (GB) { Object.assign(GRENZE, GB.grenze); nutzeNetz(GB.netz, GB.punkte); kampagneNachLichthafen(ALLE_MISSIONEN, GB.punkte); }
 

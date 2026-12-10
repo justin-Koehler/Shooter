@@ -42,7 +42,25 @@ const ASPHALT = `
   c *= 1.0 - 0.5 * riss * nah;
   c *= 0.965 + 0.07 * hz( floor( p * 28.0 ) ) * clamp( 1.0 - fwidth( p.x ) * 20.0, 0.0, 1.0 );`;
 const GRUND = `
-  c *= ( 0.9 + 0.2 * rz( p * 0.17 + 3.0 ) ) * ( 0.97 + 0.06 * rz( p * 1.3 ) );`;
+  c *= ( 0.9 + 0.2 * rz( p * 0.17 + 3.0 ) ) * ( 0.97 + 0.06 * rz( p * 1.3 ) );
+  { vec2 d = p - uPlatz.xy; float rr = length( d );   // Platz der Lichter: Ringpflaster, Zierbänder, Stern in der Mitte
+    if ( rr < uPlatz.z ) {
+      float ring = rr / 1.5, ri = floor( ring ), rf = fract( ring );
+      float n = max( 8.0, floor( 6.2831853 * ( ri + 0.5 ) ) ), a = atan( d.y, d.x ) / 6.2831853 + 0.5;
+      float sa = a * n + hz( vec2( ri, 1.0 ) ), si = floor( sa ), sf = fract( sa ), lang = 6.2831853 * rr / n;
+      vec3 s = c * ( 0.9 + 0.16 * hz( vec2( ri, si ) ) );
+      s = mix( s, c * vec3( 0.74, 0.52, 0.44 ), step( 3.5, mod( ri, 5.0 ) ) );
+      float a8 = abs( fract( a * 8.0 ) - 0.5 ) * 2.0;
+      if ( rr < mix( 7.0, 2.6, a8 ) ) s = c * mix( vec3( 1.12, 0.96, 0.66 ), vec3( 0.95, 0.86, 0.7 ), step( 0.5, fract( a * 8.0 ) ) );
+      if ( abs( rr - 7.6 ) < 0.35 ) s = c * vec3( 0.55, 0.5, 0.48 );
+      if ( rr > uPlatz.z - 1.4 ) s = c * vec3( 0.68, 0.66, 0.64 );
+      float nahP = clamp( 1.0 - fwidth( rr ) * 5.0, 0.0, 1.0 );
+      float fuge = smoothstep( 0.0, 0.05, rf ) * smoothstep( 1.0, 0.95, rf ) * smoothstep( 0.0, 0.05, sf * lang ) * smoothstep( lang, lang - 0.05, sf * lang );
+      if ( rr < 7.0 ) fuge = 1.0;
+      c = s * mix( 1.0, mix( 0.7, 1.0, fuge ), nahP );
+    } }`;
+// centre and radius of the Plaza of Lights (lichtbild.js sets it)
+export const PLATZ = { uPlatz: { value: new THREE.Vector3(0, 0, -1) } };
 const PFLASTER = `
   vec2 q = vec2( sd.x, sd.y - 0.34 ) / 1.2; q.x += 0.5 * mod( floor( q.y ), 2.0 );
   vec2 gi = floor( q ), gf = fract( q );
@@ -73,7 +91,7 @@ const FARBE = `
 export function bodenStoffe() {
   return {
     asphalt: gemalt(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 }), 'asphalt', ASPHALT),
-    grund: gemalt(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 }), 'grund', GRUND),
+    grund: gemalt(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 }), 'grund', GRUND, PLATZ, 'uniform vec3 uPlatz;'),
     gehweg: gemalt(new THREE.MeshStandardMaterial({ color: '#cdc1aa', roughness: 0.9, metalness: 0 }), 'gehweg', PFLASTER),
     farbe: gemalt(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'farbe', FARBE),
   };
