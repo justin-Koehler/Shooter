@@ -54,7 +54,12 @@ test('der Riese hat freie Bahn: nichts weiter draußen als 120 m vor dem Kai', (
 });
 
 test('die Kaimauer läuft an jedem Tor vorbei, und hafen.glb hat jedes geplante Modell', () => {
-  assert.equal(P.stuecke.filter((s) => s.m === 'steg_tor').length, PIERS.length);
+  const tore = P.stuecke.filter((s) => s.m === 'steg_tor');
+  for (const p of PIERS) {   // every pier mouth is closed: by a gate, or by the warehouse standing on its root
+    const tor = tore.some((t) => Math.abs(t.x - p.x) < 0.01);
+    const haus = G.teile.some((t) => t.art === 'haus' && Math.abs(t.cx - p.x) < t.w / 2 && Math.abs(t.cz - p.z) < t.d / 2 + 3);
+    assert.ok(tor !== haus, `Steg bei x ${p.x}: Tor ${tor}, Lagerhaus ${haus}`);
+  }
   for (const s of P.stuecke.filter((q) => q.m === 'kai_kante')) assert.ok(s.sx > 0.7 && s.sx < 1.3, 'Mauersteine kaum gestreckt');
   const b = fs.readFileSync(new URL('../modelle/hafen.glb', import.meta.url));
   const js = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString());

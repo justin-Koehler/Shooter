@@ -35,6 +35,12 @@ export function planeHafen(G) {
   const stuecke = [], fern = { stege: [], kai: [] }, lampen = [];
   const setze = (m, x, y, z, gier = 0, sx = 1) => stuecke.push({ m, x, y, z, gier, sx, gruppe: gruppeVon(x) });
   const wand = (G ? G.teile : []).filter((t) => t.art === 'kaikante');
+  const bauten = (G ? G.kaesten : []).filter((b) => !b.rand);
+  const imBau = (x, z, mg = 0.5) => bauten.some((b) => {   // inside a house or any other solid box
+    if (x < b.x0 - mg || x > b.x1 + mg || z < b.z0 - mg || z > b.z1 + mg) return false;
+    const rx = x - b.cx, rz = z - b.cz;
+    return Math.abs(rx * b.c + rz * b.s) < b.hw + mg && Math.abs(-rx * b.s + rz * b.c) < b.hd + mg;
+  });
 
   // where the pier meets the quay wall (or null), and where its water begins (all three: both edges and the middle)
   const kreuzung = (p) => {
@@ -51,11 +57,14 @@ export function planeHafen(G) {
     const r = lcg(101 + i * 7), x = p.x, z0 = p.z, z1 = p.z + p.laenge, n = Math.round(p.laenge / STEG.feld);
     let wz = z0;
     while (wz < z1 && [-4, 0, 4].some((d) => imKern({ x: x + d, z: wz }))) wz += 0.25;
-    for (let k = 0; k < n; k++) setze('steg_feld', x, 0, z0 + STEG.feld * (k + 0.5));
+    for (let k = 0; k < n; k++) stuecke.push({ m: 'steg_feld', x, y: 0, z: z0 + STEG.feld * (k + 0.5), gier: 0, sx: 1, gruppe: gruppeVon(x), steg: { x0: x - 4, x1: x + 4, z0, z1 } });
     setze('steg_kopf', x, 0, z1);
     fern.stege.push({ x, z0, z1 });
     const kz = kreuzung(p);
-    if (kz) { tore.push({ t: kz.t, u: kz.u }); setze('steg_tor', x, 0, kz.z, PI - kz.t.dreh); }
+    if (kz) {   // a gate closes the pier mouth; where a warehouse stands on the root, its back wall does that
+      tore.push({ t: kz.t, u: kz.u });
+      if (!imBau(x, kz.z)) setze('steg_tor', x, 0, kz.z, PI - kz.t.dreh);
+    }
 
     // along both edges: a slot in the middle of every span between two pile heads (piles at z0 + 5k + 0.2)
     const hut = i === 7 ? { x0: x - 0.2, x1: x + 4, z0: z1 - 10.2, z1: z1 - 4.8 } : null;   // the harbour master's hut
@@ -78,7 +87,7 @@ export function planeHafen(G) {
       const lx = x + s * 3.05, lz = z0 + STEG.feld * k + 1.25;
       if (!nass(lz, lx) || !frei(lx, lz)) return false;
       setze('laterne_hafen', lx, STEG.deck, lz, s > 0 ? -PI / 2 : PI / 2);
-      lampen.push({ x: lx - s * 0.3, y: STEG.deck + 0.012, z: lz, r: 4.6 });
+      lampen.push({ x: lx - s * 0.3, y: STEG.deck + 0.012, z: lz, r: 4.6, x0: x - STEG.halb, x1: x + STEG.halb, z0: wz, z1 });
       return true;
     };
     if (!lampe(n - 1, 1)) lampe(n - 1, -1);
@@ -122,8 +131,9 @@ export function planeHafen(G) {
         // a ladder down to the water every ~70 m on the long stretches, a life ring on the promenade side
         for (let u = a + 30; u < b - 20; u += 70) {
           const px = t.cx + u * c, pz = t.cz + u * s;
-          setze('leiter', px + nx * 0.68, 0.5, pz + nz * 0.68, gier);
-          if (frei(px, pz)) setze('rettungsring', px - nx * 1.0 + c * 2.4, 0, pz - nz * 1.0 + s * 2.4, gier + PI);
+          if (!imBau(px + nx * 0.68, pz + nz * 0.68, 0.2)) setze('leiter', px + nx * 0.68, 0.5, pz + nz * 0.68, gier);
+          const rx = px - nx * 1.0 + c * 2.4, rz = pz - nz * 1.0 + s * 2.4;
+          if (frei(px, pz) && !imBau(rx, rz)) setze('rettungsring', rx, 0, rz, gier + PI);
         }
       }
       a = Math.max(a, g1);

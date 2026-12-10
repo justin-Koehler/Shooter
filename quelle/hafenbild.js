@@ -21,11 +21,11 @@ function roh(g, m4) {
   return out;
 }
 
-function quader(cx, cz, w, d, dreh, y0, y1, farbe, liste) {   // a box as six quads, for the far version
+function quader(cx, cz, w, d, dreh, y0, y1, farbe, oben, liste) {   // a box for the far version, its top in its own colour
   const g = new THREE.BoxGeometry(w, y1 - y0, d);
   g.applyMatrix4(new THREE.Matrix4().compose(_p.set(cx, (y0 + y1) / 2, cz), _q.setFromAxisAngle(Y, -dreh), _s.set(1, 1, 1)));
-  const c = new THREE.Color(farbe), n = g.attributes.position.count, a = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
+  const c = new THREE.Color(farbe), o = new THREE.Color(oben), n = g.attributes.position.count, a = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const f = g.attributes.normal.getY(i) > 0.5 ? o : c; a[i * 3] = f.r; a[i * 3 + 1] = f.g; a[i * 3 + 2] = f.b; }
   g.setAttribute('color', new THREE.BufferAttribute(a, 3));
   liste.push(roh(g));
 }
@@ -79,16 +79,16 @@ export class Hafenbild {
 
     // far version: plain boxes under the decks and inside the quay stones (always drawn, they hide under the kit nearby)
     const fern = [];
-    for (const s of plan.fern.stege) quader(s.x, (s.z0 + s.z1) / 2, 7.9, s.z1 - s.z0, 0, -0.1, 0.36, '#5e4432', fern);
-    for (const k of plan.fern.kai) quader(k.cx, k.cz, k.w, 1.1, k.dreh, -0.5, 0.86, '#8f8a80', fern);
+    for (const s of plan.fern.stege) quader(s.x, (s.z0 + s.z1) / 2, 7.9, s.z1 - s.z0, 0, -0.1, 0.36, '#6a4a30', '#a87648', fern);
+    for (const k of plan.fern.kai) quader(k.cx, k.cz, k.w, 1.1, k.dreh, -0.5, 0.86, '#9a948a', '#c4bdb0', fern);
     if (fern.length) { const me = new THREE.Mesh(mergeGeometries(fern), M.matt); me.name = 'hafen_fern'; me.receiveShadow = true; this.gruppe.add(me); }
 
     // pools of lamp light on the decks (M.lichtfleck: invisible by day)
     if (plan.lampen.length && M.lichtfleck) {
       const pos = [], uv = [], idx = [];
-      for (const l of plan.lampen) {
-        const n = pos.length / 3;
-        for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { pos.push(l.x + (u - 0.5) * 2 * l.r, l.y, l.z - (v - 0.5) * 2 * l.r); uv.push(u, v); }
+      for (const l of plan.lampen) {   // cut to the deck: no light hangs over the water
+        const n = pos.length / 3, a0 = Math.max(l.x - l.r, l.x0), a1 = Math.min(l.x + l.r, l.x1), b0 = Math.max(l.z - l.r, l.z0), b1 = Math.min(l.z + l.r, l.z1);
+        for (const [x, z] of [[a0, b1], [a1, b1], [a1, b0], [a0, b0]]) { pos.push(x, l.y, z); uv.push((x - l.x + l.r) / (2 * l.r), (l.z + l.r - z) / (2 * l.r)); }
         idx.push(n, n + 1, n + 2, n, n + 2, n + 3);
       }
       const g = new THREE.BufferGeometry();
@@ -107,7 +107,8 @@ export class Hafenbild {
     for (const r of this.reihen) {
       const w2 = r.weit * r.weit; let n = 0;
       for (let i = 0; i < r.liste.length; i++) {
-        const s = r.liste[i], dx = s.x - kam.x, dz = s.z - kam.z;
+        const s = r.liste[i], b = s.steg;   // deck fields: the whole pier switches, never half near and half far
+        const dx = b ? Math.max(b.x0 - kam.x, 0, kam.x - b.x1) : s.x - kam.x, dz = b ? Math.max(b.z0 - kam.z, 0, kam.z - b.z1) : s.z - kam.z;
         if (dx * dx + dz * dz > w2) continue;
         for (const im of r.ims) im.setMatrixAt(n, r.matrizen[i]);
         n++;
