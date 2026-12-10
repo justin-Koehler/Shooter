@@ -222,7 +222,7 @@ async function start() {
     anzeige.hinweis(st && !text.startsWith('*') ? `${st}: “${text}”` : text.replace(/\*/g, ''), 2.8);
   };
   const ereignisse = new Ereignisse({ scene, raum, setze: (art, x, z, opt) => gefecht.setze(art, x, z, opt), sag,
-    musik, modelle: mLegion || {}, drohne: () => gefecht.lbild._baue(), gegner: () => gefecht.schlacht.gegner, treffe: (g, s) => { if (!gefecht.fern) gefecht.schlacht.treffe(g, s, false, false); }, abziehen: () => { for (const q of gefecht.landungen.schiffe) q.fracht.length = 0; }, film: (e) => filmStart(e), schuss, klang, spieler, teile: (W.graubox && W.graubox.teile) || [], innen: W.innen || [] });
+    musik, modelle: mLegion || {}, drohne: () => gefecht.lbild._baue(), gegner: () => gefecht.schlacht.gegner, treffe: (g, s) => { if (!gefecht.fern) gefecht.schlacht.treffe(g, s, false, false); }, abziehen: () => { for (const q of gefecht.landungen.schiffe) q.fracht.length = 0; }, film: (e) => filmStart(e), entferne: (g) => { const a = gefecht.schlacht.gegner, i = a.indexOf(g); if (i >= 0) a.splice(i, 1); gefecht.bild.weg(g); }, schuss, klang, spieler, teile: (W.graubox && W.graubox.teile) || [], innen: W.innen || [] });
   const leitung = new Freileitung((W.lichter || []).filter((p) => p.y < 9).map((p) => ({ x: p.x, z: p.z })));
   Object.assign(spiel, { heldenbild, faeuste, blitzK, bild2, kraefte, volta });
   kraefteC.volta = volta;
@@ -235,14 +235,14 @@ async function start() {
     if (!GB) for (const d of strassendinge(freiIm(raum, GRENZE), zufall(4711))) P.ding(d.art, d.x, d.y, d.z, d.gier);
     gefecht.pbild.dinge(P.dinge);
   };
-  spiel.ereignisse = ereignisse;   // for tests (tests/rauch.mjs TUN)
+  spiel.ereignisse = ereignisse; spiel.gefecht = gefecht; spiel.welt = W; spiel.spieler = spieler;   // for tests (tests/rauch.mjs TUN)
   // landing ships come out of the fleet, else from far out over the sea; now and then one clamps onto a flat roof
   // near the target and sets its Walkers up there (player, 10 Dec)
   // short camera moments (player, 10 Dec: quick, only where the story needs them; Enter or a click skips). The camera rises
   // from Funke's eyes, looks over the city toward "ziel", and comes back. dunkel: the city is still dark for that many
   // seconds of the shot, then the light comes back (the grid restart).
   let film = null;
-  const _fq = new THREE.Quaternion(), _fo = new THREE.Object3D(), _fp = new THREE.Vector3();
+  const _fq = new THREE.Quaternion(), _fo = new THREE.PerspectiveCamera(), _fp = new THREE.Vector3();
   const filmStart = (e) => {
     if (lauf.art !== 'kampagne') return;
     film = { t: 0, dauer: e.dauer || 3.6, hoch: e.hoch || 28, ziel: e.ziel || [0, 0], dunkel: e.dunkel || 0, hell: !e.dunkel };
@@ -270,7 +270,7 @@ async function start() {
   gefecht.herkunft = (x, z, fracht) => {
     const von = ereignisse.vonFlotte(x, z) || { x: x * 0.8, y: 82, z: z + 280 }, jetzt = performance.now() / 1000;
     let dach = null;
-    if (W.daecher && W.daecher.length && jetzt > dachBis && fracht.length && fracht.length <= 3 && fracht.every((a) => a === 'laeufer') && Math.random() < 0.55) {
+    if (W.daecher && W.daecher.length && jetzt > dachBis && fracht.length <= 5 && fracht.includes('laeufer') && fracht.every((a) => a === 'laeufer' || a === 'spaeher') && Math.random() < 0.55) {
       let bw = 32;
       for (const d of W.daecher) { const w = Math.hypot(d.cx - x, d.cz - z); if (w < bw && w > 6) { bw = w; dach = d; } }
       if (dach) dachBis = jetzt + 18;

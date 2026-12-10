@@ -518,8 +518,7 @@ export class Ereignisse {
       if (l.art === 'rueckzug') {
         // after 7 s the stragglers are gone (out of the player's way; they are not counted as kills)
         if ((l.t += dt) < 7) continue;
-        const alle = W.gegner ? W.gegner() : [];
-        for (const g of l.gs) { const k = alle.indexOf(g); if (k >= 0 && g.leben > 0) alle.splice(k, 1); }
+        for (const g of l.gs) if (g.leben > 0 && W.entferne) W.entferne(g);
         this.laufend.splice(i, 1); continue;
       }
       if (l.art === 'fall') {

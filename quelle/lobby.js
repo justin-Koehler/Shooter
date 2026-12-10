@@ -40,11 +40,11 @@ export class Lobby {
     const S = this.szene = new THREE.Scene();
     const pm = new THREE.PMREMGenerator(r); S.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; S.environmentIntensity = 0.45;
     this.kamera = new THREE.PerspectiveCamera(26, 0.7, 0.1, 50);
-    this.kamera.position.set(0, 1.25, 6.4); this.kamera.lookAt(0, 1.02, 0);
-    S.add(new THREE.HemisphereLight(0xd8e8ff, 0x2a2230, 0.9));
-    const key = new THREE.DirectionalLight(0xfff0dc, 2.6); key.position.set(-2.2, 4, 3.2); S.add(key);
+    this.kamera.position.set(0, 1.2, 5.3); this.kamera.lookAt(0, 0.98, 0);
+    S.add(new THREE.HemisphereLight(0xe4eeff, 0x3a3040, 1.5));
+    const key = new THREE.DirectionalLight(0xfff0dc, 3.6); key.position.set(-2.2, 4, 3.2); S.add(key);
     this.rand = new THREE.DirectionalLight(0xffffff, 3.2); this.rand.position.set(2.6, 2.4, -3); S.add(this.rand);   // rim in the hero's colour
-    const fill = new THREE.DirectionalLight(0x9fc4ff, 0.7); fill.position.set(3, 1, 2.5); S.add(fill);
+    const fill = new THREE.DirectionalLight(0x9fc4ff, 1.3); fill.position.set(3, 1, 2.5); S.add(fill);
     this.boden = scheibe(0xffffff); S.add(this.boden);
     // drag to turn; a drag is not a click (the box opens the hero choice when clicked)
     const c = r.domElement; let x0 = null, weit = 0;

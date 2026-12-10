@@ -228,6 +228,13 @@ export class Kampfbild {
     else if (e.typ === 'welleStart') { this.rauch.staub(e.x, e.z, 9); this.licht.position.set(e.x, 2, e.z); this.licht.intensity = 140; this.licht.distance = 50; }
   }
 
+  // a robot leaves without dying (it fell back out of the fight): its picture goes, no explosion
+  weg(g) {
+    if (g.a && g.a.schwarm) { this.schwarm.weg(g); return; }
+    const b = this.bilder.get(g.nr);
+    if (b) { this.gruppe.remove(b.o); this.bilder.delete(g.nr); }
+  }
+
   schritt(dt, schlacht, kamera, bosse = [], arena = null, licht = 1) {
     this.knall.schritt(dt);
     this.zeit += dt; this.kamPos = kamera.position;
