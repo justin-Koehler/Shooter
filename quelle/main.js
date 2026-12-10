@@ -176,6 +176,7 @@ async function start() {
   if (mBahn) {
     W.bahn = new Bahn(scene, M, Object.fromEntries(Object.entries(mBahn).map(([k, v]) => [k, flach(v)])), { schatten: stufe === 'hoch', klang });
     const licht = W.innenLicht; W.innenLicht = (an) => { if (licht) licht(an); W.bahn.strom(an); };
+    W.bahn.strom(zeit !== 'dunkel' && zeit !== 'stromlos');   // starting straight into a blackout (?zeit=stromlos) never calls innenLicht
   }
   // adaptive music (musik.js) and recorded voices (stimme.js, stimmen.mp3/.json): the music ducks under every voice
   const musik = new Musik(klang), stimme = new Stimme(klang), sendung = new Sendung();
