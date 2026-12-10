@@ -25,6 +25,7 @@ export class Eingabe {
       this.tasten.add(e.code);
       const m = { Space: 'sprung', KeyR: 'nachladen', KeyF: 'flug', KeyT: 'zeit', KeyG: 'wetter', KeyV: 'nahkampf', KeyO: 'qualitaet', KeyQ: 'super', KeyM: 'karte', Escape: 'pause', KeyP: 'pause', KeyE: 'kraft', Enter: 'weiter', KeyC: 'ausweichen' }[e.code];
       if (m) this._druck(m);
+      if (e.code === 'Digit1') this._druck('waffe1'); else if (e.code === 'Digit2') this._druck('waffe2');   // rifle / axe (Funke)
       if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') this._druck('umschalt');
       if (this.aktiv && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
     });
@@ -43,6 +44,7 @@ export class Eingabe {
       if (this.gesperrt || this._ziehen) { const f = 0.0022 * this.empf * this.zoomF; this.bx += e.movementX * f; this.by += e.movementY * f; }
     });
     flaeche.addEventListener('contextmenu', (e) => e.preventDefault());
+    flaeche.addEventListener('wheel', (e) => { if (this.aktiv && Math.abs(e.deltaY) > 4) this._druck('waffeRad'); }, { passive: true });
     document.addEventListener('pointerlockchange', () => { this.gesperrt = document.pointerLockElement === flaeche; if (!this.gesperrt && this.aktiv && !this.touch) this._druck('entsperrt'); });
     document.addEventListener('pointerlockerror', () => { this.gesperrt = false; });
 

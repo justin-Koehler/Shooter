@@ -300,6 +300,7 @@
   .knopf:active { background: rgba(255, 197, 49, 0.55); }
   #t-feuer { width: 92px; height: 92px; right: max(26px, env(safe-area-inset-right)); bottom: max(34px, env(safe-area-inset-bottom)); border-color: var(--gelb); font-size: 15px; }
   #t-sprung { width: 62px; height: 62px; right: max(134px, calc(env(safe-area-inset-right) + 108px)); bottom: max(24px, env(safe-area-inset-bottom)); }
+  #t-wechsel { width: 52px; height: 52px; right: max(104px, calc(env(safe-area-inset-right) + 78px)); bottom: max(210px, calc(env(safe-area-inset-bottom) + 176px)); }
   #t-laden { width: 56px; height: 56px; right: max(40px, calc(env(safe-area-inset-right) + 14px)); bottom: max(146px, calc(env(safe-area-inset-bottom) + 112px)); }
   #t-weg { width: 62px; height: 62px; right: max(150px, calc(env(safe-area-inset-right) + 124px)); bottom: max(104px, calc(env(safe-area-inset-bottom) + 88px)); border-color: #f6e27a; font-size: 12px; }
   body.handy #bossleiste { width: 50vw; bottom: max(14px, env(safe-area-inset-bottom)); }
@@ -616,6 +617,17 @@
 #w-liste .stufe b { display: block; font-size: 13px; } #w-liste .stufe small { font-size: 11px; color: #c9d2e2; }
 #w-liste button.zu { opacity: .45; }
 @media (max-width: 760px) { #w-liste { grid-template-columns: 1fr; } }
+/* axe stance (Funke's melee, axt.js): three chevrons around the crosshair – yours bright, the enemy's guard red, an
+   incoming strike blinks */
+#axt { position: absolute; left: 50%; top: 50%; width: 0; height: 0; display: none; pointer-events: none; }
+#hud.axt #axt { display: block; }
+#axt i { position: absolute; width: 0; height: 0; border: 14px solid transparent; opacity: .35; filter: drop-shadow(0 0 3px #000); }
+#axt i[data-r="links"] { left: -58px; top: -14px; border-right: 22px solid #fff; border-left: 0; }
+#axt i[data-r="rechts"] { left: 36px; top: -14px; border-left: 22px solid #fff; border-right: 0; }
+#axt i[data-r="oben"] { left: -14px; top: -58px; border-bottom: 22px solid #fff; border-top: 0; }
+#axt i.mein { opacity: 1; } #axt i.mein[data-r="links"] { border-right-color: #ffc531; } #axt i.mein[data-r="rechts"] { border-left-color: #ffc531; } #axt i.mein[data-r="oben"] { border-bottom-color: #ffc531; }
+#axt i.deckung[data-r="links"] { border-right-color: #ff4a3a; opacity: .8; } #axt i.deckung[data-r="rechts"] { border-left-color: #ff4a3a; opacity: .8; } #axt i.deckung[data-r="oben"] { border-bottom-color: #ff4a3a; opacity: .8; }
+#axt i.kommt { animation: axtKommt .18s infinite alternate; opacity: 1; } @keyframes axtKommt { to { transform: scale(1.35); } }
 #hitze { position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; pointer-events: none; display: none; transform: rotate(140deg); }
 #hud.bogen #hitze { display: none; }   /* Justin, 10 Dec: no ring – the rifle itself glows, and sprays sparks when the vent is ready */
 #hitze circle { fill: none; } #hitze circle.spur { stroke: rgba(255,255,255,.16); stroke-width: 4; stroke-dasharray: 72 100; stroke-linecap: round; }
@@ -768,7 +780,7 @@
   <div id="rot"></div>
   <div id="woher"><i></i></div>
   <div id="kreuz"><i></i><i></i><i></i><i></i><b></b></div>
-  <div id="hitze"><svg viewBox="0 0 100 100"><circle class="spur" cx="50" cy="50" r="44" pathLength="100"/><circle class="marke" cx="50" cy="50" r="44" pathLength="100"/><circle class="wert" cx="50" cy="50" r="44" pathLength="100"/></svg></div><b id="hitze-bonus"></b><div id="lagebild"></div>
+  <div id="axt"><i data-r="links"></i><i data-r="oben"></i><i data-r="rechts"></i></div><div id="hitze"><svg viewBox="0 0 100 100"><circle class="spur" cx="50" cy="50" r="44" pathLength="100"/><circle class="marke" cx="50" cy="50" r="44" pathLength="100"/><circle class="wert" cx="50" cy="50" r="44" pathLength="100"/></svg></div><b id="hitze-bonus"></b><div id="lagebild"></div>
   <div id="marker"><i></i><i></i><i></i><i></i></div>
   <div id="oben-links"><canvas id="karte"></canvas><div id="auftrag"><small>MISSION</small><div id="auftrag-text"></div><div id="auftrag-weg"><i id="pfeil"></i><span id="meter"></span></div></div></div>
   <div id="mitte-oben"><div id="welle"><span id="welle-text"></span><span id="welle-rest"></span></div></div>
@@ -783,7 +795,7 @@
   <div id="super"><div id="super-ring"><b id="super-zahl">0</b></div><small id="super-name"></small></div>
   <div id="waffe"><div id="chips"></div><small id="waffe-name">FIRE ROUNDS</small><div id="munition">24</div><div id="waffe-bild"></div><div id="ladeleiste"><div id="ladebalken"></div></div></div>
   <div class="daumen"><div id="stick"><div id="knauf"></div></div>
-  <div class="knopf" id="t-feuer" data-knopf="feuer">FIRE</div><div class="knopf" id="t-sprung" data-knopf="sprung">JUMP</div><div class="knopf" id="t-laden" data-knopf="nachladen">RELOAD</div><div class="knopf" id="t-rennen" data-knopf="rennen">RUN</div><div class="knopf" id="t-weg" data-knopf="ausweichen">ROLL</div><div class="knopf" id="t-schild" data-knopf="schild">SHIELD</div><div class="knopf" id="t-super" data-knopf="super">SUPER</div></div>
+  <div class="knopf" id="t-feuer" data-knopf="feuer">FIRE</div><div class="knopf" id="t-sprung" data-knopf="sprung">JUMP</div><div class="knopf" id="t-laden" data-knopf="nachladen">RELOAD</div><div class="knopf" id="t-rennen" data-knopf="rennen">RUN</div><div class="knopf" id="t-weg" data-knopf="ausweichen">ROLL</div><div class="knopf" id="t-schild" data-knopf="schild">SHIELD</div><div class="knopf" id="t-super" data-knopf="super">SUPER</div><div class="knopf" id="t-wechsel" data-knopf="waffeRad">AXE</div></div>
   <div id="leiste"><span id="k-fps"></span><button id="k-zeit" data-knopf="zeit"></button><button id="k-stufe" data-knopf="qualitaet"></button><button id="k-pause" data-knopf="pause">II</button></div>
   <div id="gefallen"><div><b>FALLEN</b><span id="gefallen-klein"></span></div></div>
 </div>

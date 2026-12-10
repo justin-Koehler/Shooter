@@ -29,6 +29,7 @@ import { Spieler } from './spieler.js';
 import { STUFEN, startStufe, regle, neuerRegler } from './stufen.js';
 import { platzWelle, verstaerke } from './platzwellen.js';
 import { finisherZiel, angeschlagen, finisherSpruch, FINISHER } from './finisher.js';
+import { Axt, AXT, gross, geblockt } from './axt.js';
 import { BAEUME, lies as liesSkill, missionGeschafft, platzWelle as platzPunkte, naechste as naechsterSkill, kaufe as kaufeSkill, wende as wendeSkill } from './fertigkeiten.js';
 import { BLITZ as BLITZ_WERTE } from './helden.js';
 import { Wetter } from './wetter.js';
@@ -744,6 +745,70 @@ async function start() {
   const flascheGezuendet = new Set();   // tanks her lightning already set off (the guest waits for the host to confirm)
   let ansturmSchon = null, voltaZiel = null, voltaSchon = null, voltaVon = null, voltaBasis = 0;
   const _hv = new THREE.Vector3(), _hd = new THREE.Vector3(); const _sonne = new THREE.Vector3(), _blick = new THREE.Vector3();
+  // one frame of the axe: stance from the look movement, strikes, the duel with a big robot
+  const axtSchritt = (dt, darf) => {
+    let bx = 0, by = 0;
+    if (axtGier !== null) { bx = -Math.atan2(Math.sin(spieler.gier - axtGier), Math.cos(spieler.gier - axtGier)); by = -(spieler.nick - axtNick); }
+    axtGier = spieler.gier; axtNick = spieler.nick;
+    const leicht = darf && eingabe.feuer && !feuerAlt; feuerAlt = eingabe.feuer;
+    const schwer = darf && eingabe.war('rechts');
+    eingabe.einmal.delete('nachladen');
+    // lock on: the nearest big robot in front
+    if (!duell || !gross(duell) || Math.hypot(duell.k.x - spieler.k.x, duell.k.z - spieler.k.z) > AXT.duellWeit + 3) {
+      duell = null; let bd = AXT.duellWeit;
+      for (const g of gefecht.schlacht.gegner) {
+        if (!gross(g)) continue;
+        const dx = g.k.x - spieler.k.x, dz = g.k.z - spieler.k.z, d = Math.hypot(dx, dz);
+        if (d < bd && (dx * -Math.sin(spieler.gier) + dz * -Math.cos(spieler.gier)) / (d || 1) > 0.5) { bd = d; duell = g; }
+      }
+      if (duell) { duell.deckung = duell.deckung || 'oben'; duell.deckUhr = 1; duell.angriffUhr = 1.5; duell.ausholen = null; klang.marker(true); anzeige.hinweis('Duel – match their strike to block, switch late to parry', 2); }
+    }
+    for (const e of axt.schritt(dt, { leicht, schwer, bx, by })) {
+      const A = AXT[e.art], f = e.doppelt ? 2 : 1;
+      klang.schwung(e.art === 'schwer');
+      if (e.art === 'leicht') {
+        const schon = new Set();
+        if (duell && geblockt(duell, e.richtung) && Math.hypot(duell.k.x - spieler.k.x, duell.k.z - spieler.k.z) < A.reichweite + 1.5) {
+          schon.add(duell); klang.geblockt(); _o.set(duell.k.x, duell.k.y + 1.6, duell.k.z); schuss.funkenWurf(_o, { x: 0, y: 1, z: 0 }, 20, [1, 0.9, 0.6], 8); anzeige.hinweis('Blocked – strike where the guard is not', 0.8);
+        }
+        const t = gefecht.nahkampf(spieler.gier, A.reichweite, A.schaden * f, A.stoss, false, 3, schon);
+        if (t.some((x) => x.g)) { klang.blech(0.2, t.some((x) => x.tot)); haltBild = Math.max(haltBild, 0.05); spieler.beben = Math.min(1.4, spieler.beben + 0.3); meldeTreffer(t); }
+      } else {
+        // heavy sweep: everything around, knocked back
+        let n = 0;
+        for (const g of gefecht.schlacht.gegner) {
+          const dx = g.k.x - spieler.k.x, dz = g.k.z - spieler.k.z, d = Math.hypot(dx, dz);
+          if (g.leben <= 0 || d > A.radius + (g.a.r || 0.5)) continue;
+          gefecht.schlacht.treffe(g, A.schaden * f, false, false, 5, { x: dx / (d || 1) * A.stoss, z: dz / (d || 1) * A.stoss, y: 3 }); n++;
+        }
+        _o.set(spieler.k.x, spieler.k.y + 0.4, spieler.k.z); schuss.funkenWurf(_o, { x: 0, y: 1, z: 0 }, 40, [1, 0.55, 0.15], 9);
+        klang.explosion(0.3, 0.7); spieler.beben = Math.min(1.8, spieler.beben + 0.6); if (n) haltBild = Math.max(haltBild, 0.08);
+      }
+    }
+    // the big one: its guard moves, it winds up from a direction you can see, then strikes
+    if (duell) {
+      const g = duell; g.feuerUhr = 9;   // its own melee is replaced by the duel strikes
+      g.deckUhr -= dt; if (g.deckUhr <= 0) { g.deckUhr = AXT.deckungWechsel[0] + Math.random() * (AXT.deckungWechsel[1] - AXT.deckungWechsel[0]); g.deckung = ['links', 'oben', 'rechts'][Math.floor(Math.random() * 3)]; }
+      const d = Math.hypot(g.k.x - spieler.k.x, g.k.z - spieler.k.z);
+      if (g.ausholen) {
+        g.ausholen.t -= dt;
+        if (g.ausholen.t <= 0) {
+          const r = d < 4.2 ? axt.abwehr(g.ausholen.richtung) : 'weit';
+          if (r === 'treffer') { if (gefecht.held.schaden(AXT.angriff.schaden * (schlacht.staerke || 1), false)) { klang.aua(); klang.schwerTreffer(1); anzeige.schaden(0, 1); bild.wirkung.treffer = 1; spieler.beben = 1.4; } }
+          else if (r === 'block') { klang.geblockt(); _o.set(spieler.k.x - Math.sin(spieler.gier), spieler.k.y + 1.4, spieler.k.z - Math.cos(spieler.gier)); schuss.funkenWurf(_o, { x: 0, y: 1, z: 0 }, 18, [1, 0.9, 0.6], 6); haltBild = 0.06; }
+          else if (r === 'parade') { klang.geblockt(); klang.blech(0, true); gefecht.schlacht.betaeube(g, AXT.konter); haltBild = 0.1; zeitlupe = Math.max(zeitlupe, 0.5); anzeige.hinweis('PARRY! Next strike hits double', 1.4); }
+          g.ausholen = null; g.angriffUhr = AXT.angriff.alle[0] + Math.random() * (AXT.angriff.alle[1] - AXT.angriff.alle[0]);
+        }
+      } else if (d < 5 && (g.angriffUhr -= dt) <= 0) { g.ausholen = { richtung: ['links', 'oben', 'rechts'][Math.floor(Math.random() * 3)], t: AXT.angriff.ausholen }; klang.warnung && klang.warnung(0); }
+    }
+    // indicator
+    for (const el of document.querySelectorAll('#axt i')) {
+      const r = el.dataset.r;
+      el.classList.toggle('mein', r === axt.richtung); el.classList.toggle('deckung', !!duell && duell.deckung === r); el.classList.toggle('kommt', !!duell && !!duell.ausholen && duell.ausholen.richtung === r);
+    }
+    const s = axt.schlag;
+    schuss.axtStellung(true, axt.richtung, s ? { art: s.art, richtung: s.richtung, f: s.t / AXT[s.art].dauer } : null, axt.ziehUhr / AXT.ziehen);
+  };
   const meldeTreffer = (t) => {
     const r = t.filter((x) => x.g);
     if (!r.length && t.some((x) => x.ding)) { anzeige.treffer(false, false); return; }
@@ -932,6 +997,9 @@ async function start() {
 
   // Hauptschleife
   let zuletzt = performance.now(), fpsZeit = 0, fpsBilder = 0, zeitlupe = 0, regler = neuerRegler(), finUhr = 0, finAlt = null, finZahl = 0;
+  // Funke's axe (axt.js): weapon, stance, duel with a big robot, shoulder camera while locked on
+  const axt = new Axt(), selbstbild = new Partnerbild(scene);
+  let waffe = 'gewehr', feuerAlt = false, axtGier = null, axtNick = null, duell = null, schulter = 0;
   // rescue moments (ereignisse.js 'rettung'): now and then a burning car with someone trapped – in fights and in the city
   let rettUhr = 25;
   ereignisse.w.gerettet = () => { lauf.gerettet = (lauf.gerettet || 0) + 1; held.heile(20); klang.sammeln(); anzeige.hinweis('Saved! +20 health', 1.8); stimme.sag('funke', 'Got you. Run – that way, away from the street.', 'leise'); };
@@ -1167,7 +1235,17 @@ async function start() {
     const darf = !imMenue && eingabe.aktiv && !spieler.gesperrt && !spieler.flug;
     const H = spiel.heldId, istFunke = H === 'funke';
     const lud = blaster.laedt;
-    const n = istFunke ? blaster.schritt(dt, darf && eingabe.feuer && !brenner.flammenwerfer, darf && eingabe.war('nachladen')) : 0;
+    // weapon switch (Funke): 1 rifle, 2 axe, the wheel toggles
+    if (istFunke) {
+      const w1 = eingabe.war('waffe1'), w2 = eingabe.war('waffe2'), rad = eingabe.war('waffeRad');
+      const neu = w1 ? 'gewehr' : w2 ? 'axt' : rad ? (waffe === 'gewehr' ? 'axt' : 'gewehr') : waffe;
+      if (neu !== waffe) { waffe = neu; if (waffe === 'axt') axt.ziehe(); klang.schwung(false); anzeige.hinweis(waffe === 'axt' ? 'Fire axe – left click strike, right click sweep, flick the mouse to guard' : 'Rifle', 1.4); }
+    } else waffe = 'gewehr';
+    const mitAxt = istFunke && waffe === 'axt';
+    $('hud').classList.toggle('axt', mitAxt && !imMenue);
+    const n = istFunke && !mitAxt ? blaster.schritt(dt, darf && eingabe.feuer && !brenner.flammenwerfer, darf && eingabe.war('nachladen')) : 0;
+    if (mitAxt) axtSchritt(dt, darf);
+    else { duell = null; schuss.axtStellung(false); }
     if (blaster.laedt && !lud) klang.nachladen();
     for (let k = 0; k < n; k++) {
       kamera.getWorldDirection(_d);
@@ -1533,6 +1611,16 @@ async function start() {
       const r = himmel.renderer; if (belBasis === null) belBasis = r.toneMappingExposure;
       r.toneMappingExposure = belBasis * (Math.random() < 0.06 ? 0.5 : 0.86 + 0.1 * Math.sin(performance.now() / 90));
     } else if (belBasis !== null) { himmel.renderer.toneMappingExposure = belBasis; belBasis = null; }
+    // shoulder camera while locked on with the axe (Justin, 10 Dec: first person, over the shoulder in a duel)
+    schulter += ((duell && !imMenue && !lauf.tot ? 1 : 0) - schulter) * Math.min(1, dt * 5);
+    if (schulter > 0.02) {
+      const s = schulter, fx = -Math.sin(spieler.gier), fz = -Math.cos(spieler.gier);
+      kamera.position.x += (-fx * 3.2 + fz * 0.9) * s; kamera.position.z += (-fz * 3.2 - fx * 0.9) * s; kamera.position.y += 0.45 * s;
+      if (duell) { const q = kamera.quaternion.clone(); kamera.lookAt(duell.k.x, duell.k.y + 1.4, duell.k.z); kamera.quaternion.slerp(q, 1 - s); }
+      selbstbild.zeige({ held: 'funke', x: spieler.k.x, y: spieler.k.y, z: spieler.k.z, gier: spieler.gier + Math.PI, tempo: spieler.tempo || 0 }, dt);
+      selbstbild.gruppe.traverse((o) => { if (o.isSprite) o.visible = false; });   // no name tag over your own head
+      schuss.halter.visible = s < 0.5;
+    } else { selbstbild.zeige(null, dt); schuss.halter.visible = true; }
     filmSchritt(dt);
     bild.zeichne(dt);
     // Bildrate messen, bei Ruckeln eine Stufe herunter

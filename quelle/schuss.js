@@ -190,7 +190,18 @@ export class Schuss {
     this.lcd = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 0.03), new THREE.MeshBasicMaterial({ map: this.lcdTex, toneMapped: false }));
     this.lcd.position.set(-0.062, 0.128, 0.16); this.lcd.rotation.set(-0.2, 0.45, 0); this.lcd.renderOrder = 6; this.lcd.material.depthTest = false;
     this.gelenk.add(this.lcd); this.lcdAlt = '';
-        this.hitzeLicht = new THREE.PointLight(0xff5a14, 0, 1.6, 1.6);
+        // Funke's fire axe (axt.js): red head with a pick, yellow-black handle; shown instead of the rifle
+    {
+      const ax = new THREE.Group(), stiel = new THREE.MeshStandardMaterial({ color: 0xe0b020, roughness: 0.6 }), kopf = new THREE.MeshStandardMaterial({ color: 0xc8261a, roughness: 0.35, metalness: 0.4 }), stahl = new THREE.MeshStandardMaterial({ color: 0xc8ccd2, roughness: 0.25, metalness: 0.9 });
+      const h = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.78, 10), stiel); h.position.y = 0.2; ax.add(h);
+      for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.05, 10), new THREE.MeshStandardMaterial({ color: 0x111111 })); b.position.y = -0.12 + i * 0.07; ax.add(b); }
+      const kb = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.12, 0.09), kopf); kb.position.y = 0.58; ax.add(kb);
+      const klinge = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.16, 0.14), stahl); klinge.position.set(0, 0.58, 0.1); ax.add(klinge);
+      const dorn = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.14, 8), kopf); dorn.rotation.x = -Math.PI / 2; dorn.position.set(0, 0.58, -0.11); ax.add(dorn);
+      ax.traverse((o) => { o.frustumCulled = false; });
+      ax.visible = false; this.axt = ax; this.halter.add(ax);
+    }
+    this.hitzeLicht = new THREE.PointLight(0xff5a14, 0, 1.6, 1.6);
     this.hitzeLicht.position.set(0.05, 0.08, 0); blaster.add(this.hitzeLicht);
     // Mündungsblitz
     const bg = new THREE.PlaneGeometry(0.36, 0.36);
@@ -334,6 +345,22 @@ export class Schuss {
     this.lcdTex.needsUpdate = true;
   }
   lcdSichtbar(an) { if (this.lcd) this.lcd.visible = an; }
+  // axe in the hand: an = shown (rifle hidden); schlag: { art, richtung, f 0..1 } or null; zieh 0..1 (drawing)
+  axtStellung(an, richtung, schlag, zieh = 0) {
+    if (!this.axt) return;
+    this.axt.visible = an; this.gelenk.visible = !an;
+    if (!an) return;
+    const ruhe = { links: [-0.05, -0.32, -0.55, 0.2, 0.9], oben: [0.18, -0.3, -0.5, 0.05, 0.1], rechts: [0.32, -0.3, -0.55, 0.2, -0.9] }[richtung] || [0.18, -0.3, -0.5, 0.05, 0.1];
+    let [x, y, z, rx, rz] = ruhe; y -= zieh * 0.4;
+    if (schlag) {
+      const f = schlag.f, s = schlag.art === 'schwer';
+      const aus = f < (s ? 0.55 : 0.35) ? f / (s ? 0.55 : 0.35) : 1 - (f - (s ? 0.55 : 0.35)) / (s ? 0.45 : 0.65);   // wind up, then through
+      if (schlag.richtung === 'oben') { rx += -1.6 * aus + (f > 0.35 ? 1.8 : 0); y += 0.15 * aus; }
+      else { const sg = schlag.richtung === 'links' ? -1 : 1; rz += sg * 1.4 * aus - (f > 0.35 ? sg * 2.2 : 0); x += -sg * 0.2 * (f > 0.35 ? 1 : -aus); }
+      if (s) { rx -= 0.4; y -= 0.05; }
+    }
+    this.axt.position.set(x, y, z); this.axt.rotation.set(rx, 0, rz);
+  }
 
   muendungsOrt(kamera, ziel) {
     return ziel.set(0.091, -0.092, -0.75).applyQuaternion(kamera.quaternion).add(kamera.position);   // where the rifle's nozzle tip appears on screen
