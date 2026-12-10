@@ -103,7 +103,9 @@ export class Fuhrpark {
     f.rollen = Math.min(Math.PI, f.rollen + WURF.rollen * dt);
     if (f.y <= 0 && f.vy < 0) {
       f.y = 0; f.rollen = Math.PI; e.flug = null;
-      e.box = autoKasten(e.x, e.z, t, e.ry);
+      // half a roll about the horizontal axis a mirrors the heading h: h' = 2 (h·a) a − h
+      const hx = Math.cos(e.ry), hz = -Math.sin(e.ry), d = hx * f.ax + hz * f.az;
+      e.box = autoKasten(e.x, e.z, t, Math.atan2(-(2 * d * f.az - hz), 2 * d * f.ax - hx));
       f.raum.dazu(e.box);
     }
     _a.set(f.ax, 0, f.az);

@@ -12,8 +12,8 @@ export const FARBE = { taxi: '#f2b70a', polizei: '#f4f4f2', bus: '#f2f2f0' };
 const LEN = Object.fromEntries(TYPEN.map((t) => [t.name, t.len]));
 const BREITE = { transporter: 2.0, gelaende: 2.0 };     // body width (mirrors stick out a little)
 export const ZWEISPURIG = 9.5;                         // carriageway from which a street gets traffic
-export const SPUR = (breite) => (breite >= 11 ? 1.7 : 1.5);   // lane centre from the street centre line
-export const PARK = (breite) => breite / 2 - 1.15;           // parked car centre from the street centre line
+export const SPUR = (breite) => (breite >= 11 ? 1.7 : 1.4);   // lane centre from the street centre line
+export const PARK = (breite) => breite / 2 - 1.1;           // parked car centre from the street centre line
 const WENDE = 8;                                       // segments of a U-turn
 
 // sRGB hex -> linear [r, g, b] (what THREE.Color holds)
@@ -159,31 +159,13 @@ export function planeAutos(G, dinge = [], o = {}) {
   };
 
   const belegt = o.belegt ?? 0.5;   // the same on every quality tier: parked cars are cover
+  const wenden = [];                 // U-turn centres: no parking there
   for (const S of strassen) {
     const teile = stuecke(S.punkte, (p) => imPolygon(p, L.kern) && !nahPlatz(p, 6));
     for (const P of teile) {
-      // parking: both kerbs, cars face the way traffic goes on that side
-      for (const sg of [1, -1]) {
-        const off = sg * PARK(S.breite);
-        for (let i = 0; i + 1 < P.length; i++) {
-          const A = P[i], B = P[i + 1], l = Math.hypot(B.x - A.x, B.z - A.z), tx = (B.x - A.x) / l, tz = (B.z - A.z) / l;
-          let u = 2.5 + r.b(0, 3);
-          for (;;) {
-            const x = A.x + tx * u, z = A.z + tz * u, typ = typFuer(x, z), len = LEN[typ];
-            if (u + len > l - 2.5) break;
-            const m = u + len / 2, hx = tx * sg, hz = tz * sg;
-            const R = { cx: A.x + tx * m - tz * off, cz: A.z + tz * m + tx * off, c: hx, s: hz, hw: len / 2, hd: (BREITE[typ] || 1.9) / 2 };
-            if (r.p(belegt) && frei(S, R, len)) {
-              autos.dazu(R, R.cx - len / 2, R.cz - len / 2, R.cx + len / 2, R.cz + len / 2);
-              const f = FARBE[typ] || (typ === 'transporter' ? r.w(LIEFERFARBEN) : r.w(AUTOFARBEN));
-              parken.push({ typ, x: R.cx, z: R.cz, ry: Math.atan2(-hz, hx) + r.b(-0.025, 0.025), farbe: linear(f), laengs: Math.abs(hx) > 0.5, strasse: S.name });
-            }
-            u += len + r.b(0.7, 2.2);
-          }
-        }
-      }
-      // traffic: wide enough for two lanes beside the parked cars; the ends keep clear of crossing streets
-      if (S.breite < ZWEISPURIG) continue;
+      // traffic: wide enough for two lanes beside the parked cars; the ends keep clear of crossing streets.
+      // Lighthouse Way (the old diagonal) stays quiet: it meets other streets three at a time, two light phases can't serve that.
+      if (S.breite < ZWEISPURIG || S.name === 'Lighthouse Way') continue;
       const imAnderen = (p) => strassen.some((Q) => Q !== S && abstandZuLinie(p, Q.punkte) < Q.breite / 2 + 6);
       const kuerze = (K) => {   // pull the start back until it is clear of the crossing street
         while (K.length > 1 && imAnderen(K[0])) { K[0] = schritt(K[0], K[1], 2); if (Math.hypot(K[1].x - K[0].x, K[1].z - K[0].z) < 2.5) K.shift(); }
@@ -193,6 +175,27 @@ export function planeAutos(G, dinge = [], o = {}) {
       if (Q.length < 2 || lang(Q) < 60) continue;
       if (platz && Math.hypot(Q[0].x - platz.x, Q[0].z - platz.z) < Math.hypot(Q[Q.length - 1].x - platz.x, Q[Q.length - 1].z - platz.z)) Q.reverse();
       spuren.push(schleife(S, Q, strassen));
+      wenden.push(Q[0], Q[Q.length - 1]);
+    }
+    // parking: both kerbs, cars face the way traffic goes on that side
+    for (const P of teile) for (const sg of [1, -1]) {
+      const off = sg * PARK(S.breite);
+      for (let i = 0; i + 1 < P.length; i++) {
+        const A = P[i], B = P[i + 1], l = Math.hypot(B.x - A.x, B.z - A.z), tx = (B.x - A.x) / l, tz = (B.z - A.z) / l;
+        let u = 2.5 + r.b(0, 3);
+        for (;;) {
+          const x = A.x + tx * u, z = A.z + tz * u, typ = typFuer(x, z), len = LEN[typ];
+          if (u + len > l - 2.5) break;
+          const m = u + len / 2, hx = tx * sg, hz = tz * sg;
+          const R = { cx: A.x + tx * m - tz * off, cz: A.z + tz * m + tx * off, c: hx, s: hz, hw: len / 2, hd: (BREITE[typ] || 1.9) / 2 };
+          if (r.p(belegt) && !wenden.some((w) => Math.hypot(w.x - R.cx, w.z - R.cz) < len / 2 + 4) && frei(S, R, len)) {
+            autos.dazu(R, R.cx - len / 2, R.cz - len / 2, R.cx + len / 2, R.cz + len / 2);
+            const f = FARBE[typ] || (typ === 'transporter' ? r.w(LIEFERFARBEN) : r.w(AUTOFARBEN));
+            parken.push({ typ, x: R.cx, z: R.cz, ry: Math.atan2(-hz, hx) + r.b(-0.025, 0.025), farbe: linear(f), laengs: Math.abs(hx) > 0.5, strasse: S.name });
+          }
+          u += len + r.b(0.7, 2.2);
+        }
+      }
     }
   }
   return { parken, spuren };
