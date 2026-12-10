@@ -32,11 +32,19 @@ const W = '#ffffff';   // tinted parts are white: the instance colour paints the
 const EISEN = '#1f2a26', GRAU = '#5a5f66', DUNKEL = '#26282c', HOLZ = '#9a6a3a', HOLZD = '#6e4a28', BETON = '#a8a49c', GUMMI = '#151516';
 function formen() {
   const F = {};
+  // Laterne wie in King's Row: Zierfuß, kanneliert, Schnörkelarm, Käfiglaterne mit Spitze, Stadtbanner (farbig)
+  const bogen = (f, p, r, rot) => teil(new THREE.TorusGeometry(r, 0.025, 4, 10, Math.PI), f, p, [1, 1, 1], rot);
   F.laterne = {
-    fest: form([zyl(EISEN, [0, 0.3, 0], 0.22, 0.6), zyl(EISEN, [0, 3.6, 0], 0.08, 6.6), zyl(EISEN, [0, 2.4, 0], 0.13, 0.14), zyl(EISEN, [0, 0.75, 0], 0.15, 0.12),
-      box(EISEN, [0, 7.0, 0.45], [0.07, 0.07, 0.95]), box(EISEN, [0, 6.75, 0.2], [0.05, 0.5, 0.05], [0.6, 0, 0]),
-      zyl(EISEN, [0, 7.02, 0.92], 0.24, 0.1, null, 6), kegel(EISEN, [0, 7.22, 0.92], 0.3, 0.3, null, 6), zyl(EISEN, [0, 6.5, 0.92], 0.12, 0.08, null, 6)]),
-    leucht: form([zyl('#ffd9a0', [0, 6.75, 0.92], 0.19, 0.42, null, 6)]),
+    fest: form([zyl(EISEN, [0, 0.06, 0], 0.32, 0.12, null, 8), zyl(EISEN, [0, 0.4, 0], 0.24, 0.6, null, 8), zyl(EISEN, [0, 0.74, 0], 0.28, 0.08, null, 8),
+      kegel(EISEN, [0, 1.0, 0], 0.2, 0.45, null, 8), zyl(EISEN, [0, 3.9, 0], 0.075, 6.0, null, 8),
+      ...[1.6, 2.4, 4.6].map((y) => zyl(EISEN, [0, y, 0], 0.115, 0.1, null, 8)), kugel(EISEN, [0, 6.95, 0], [0.12, 0.1, 0.12]),
+      box(EISEN, [0, 7.0, 0.48], [0.07, 0.07, 1.0]), bogen(EISEN, [0, 6.75, 0.3], 0.25, [0, Math.PI / 2, 0]), kugel(EISEN, [0, 6.62, 0.05], [0.05, 0.05, 0.05]),
+      zyl(EISEN, [0, 7.05, 0.95], 0.06, 0.12, null, 6), kegel(EISEN, [0, 7.33, 0.95], 0.3, 0.26, null, 6), kugel(EISEN, [0, 7.5, 0.95], [0.05, 0.08, 0.05]),
+      zyl(EISEN, [0, 7.16, 0.95], 0.26, 0.05, null, 6), zyl(EISEN, [0, 6.5, 0.95], 0.2, 0.06, null, 6), kegel(EISEN, [0, 6.38, 0.95], 0.12, 0.18, [Math.PI, 0, 0], 6),
+      ...[0, 1, 2, 3, 4, 5].map((k) => box(EISEN, [Math.cos(k * Math.PI / 3) * 0.2, 6.83, 0.95 + Math.sin(k * Math.PI / 3) * 0.2], [0.025, 0.62, 0.025])),
+      box(EISEN, [0, 5.1, -0.32], [0.04, 0.04, 0.6]), box(EISEN, [0, 3.9, -0.32], [0.04, 0.04, 0.6])]),
+    farbig: form([box(W, [0, 4.5, -0.42], [0.03, 1.2, 0.52]), kegel(W, [0, 3.82, -0.42], 0.27, 0.16, [Math.PI, 0, 0], 4)]),
+    leucht: form([zyl('#ffd9a0', [0, 6.83, 0.95], 0.18, 0.58, null, 6)]),
   };
   F.hydrant = {
     fest: form([zyl('#3a3d42', [0, 0.04, 0], 0.22, 0.08)]),
@@ -47,7 +55,8 @@ function formen() {
     fest: form([zyl(DUNKEL, [0, 0.5, -0.24], 0.035, 1.0), zyl(DUNKEL, [0, 0.98, 0], 0.235, 0.05), zyl('#111', [0, 0.95, 0], 0.2, 0.02)]),
     farbig: form([zyl(W, [0, 0.68, 0], 0.22, 0.56, null, 12)]),
   };
-  F.poller = { fest: form([zyl('#3a3f46', [0, 0.45, 0], 0.1, 0.9), kugel('#3a3f46', [0, 0.9, 0], [0.1, 0.07, 0.1]), zyl('#e8e8e0', [0, 0.72, 0], 0.104, 0.08)]) };
+  F.poller = { fest: form([zyl('#2e3338', [0, 0.04, 0], 0.15, 0.08, null, 8), kegel('#2e3338', [0, 0.45, 0], 0.13, 0.82, null, 8), zyl('#2e3338', [0, 0.82, 0], 0.11, 0.08, null, 8),
+    kugel('#2e3338', [0, 0.92, 0], [0.1, 0.1, 0.1]), zyl('#d9a63a', [0, 0.66, 0], 0.095, 0.06, null, 8), zyl('#e8e8e0', [0, 0.56, 0], 0.1, 0.07, null, 8)]) };
   F.schild = {
     fest: form([zyl('#8a9096', [0, 1.3, 0], 0.04, 2.6), zyl('#f2f2f2', [0, 2.35, -0.01], 0.33, 0.03, [Math.PI / 2, 0, 0], 16)]),
     farbig: form([zyl(W, [0, 2.35, 0.012], 0.27, 0.03, [Math.PI / 2, 0, 0], 16)]),
@@ -80,11 +89,14 @@ function formen() {
   };
   F.tonne = {
     fest: form([zyl(GUMMI, [-0.25, 0.1, -0.3], 0.1, 0.06, [0, 0, Math.PI / 2]), zyl(GUMMI, [0.25, 0.1, -0.3], 0.1, 0.06, [0, 0, Math.PI / 2]), box(DUNKEL, [0, 0.98, -0.38], [0.5, 0.05, 0.05])]),
-    farbig: form([box(W, [0, 0.52, 0], [0.58, 0.86, 0.66]), box(W, [0, 0.98, 0.02], [0.64, 0.06, 0.74]), box(W, [0, 0.62, 0.34], [0.44, 0.3, 0.03])]),
+    farbig: form([box(W, [0, 0.52, 0], [0.58, 0.86, 0.66]), box(W, [0, 0.98, 0.02], [0.64, 0.06, 0.74]), box(W, [0, 0.62, 0.34], [0.44, 0.3, 0.03]),
+      box(W, [0, 1.0, 0.36], [0.5, 0.05, 0.08]), ...[-0.2, 0, 0.2].map((x) => box(W, [x, 0.52, 0.335], [0.06, 0.7, 0.02])), box(W, [0.31, 0.5, 0], [0.04, 0.6, 0.5])]),
+    farbig2: form([box(W, [0, 0.78, 0.345], [0.3, 0.1, 0.02])]),
   };
   F.sack = { fest: form([kugel('#16171a', [0, 0.26, 0], [0.32, 0.27, 0.3]), kegel('#16171a', [0, 0.56, 0], 0.08, 0.14), kugel('#22242a', [0.12, 0.3, 0.12], [0.12, 0.1, 0.12])]) };
   const latten = (f, b) => [box(f, [0, 0.4, 0], [b, 0.8, b]), ...[-1, 1].flatMap((sx) => [-1, 1].map((sz) => box(HOLZD, [sx * b / 2, 0.4, sz * b / 2], [0.08, 0.82, 0.08]))), box(HOLZD, [0, 0.4, b / 2 + 0.01], [b, 0.1, 0.02]), box(HOLZD, [b / 2 + 0.01, 0.4, 0], [0.02, 0.1, b])];
-  F.kiste = { fest: form(latten('#b07e48', 0.8)) };
+  F.kiste = { fest: form([...latten('#b07e48', 0.8), ...[-1, 1].flatMap((sx) => [-1, 1].map((sy) => box('#4a4f56', [sx * 0.36, 0.4 + sy * 0.36, 0.41], [0.12, 0.12, 0.02]))),
+    box('#2a2c30', [0, 0.52, 0.415], [0.34, 0.08, 0.01]), box('#2a2c30', [0, 0.38, 0.415], [0.22, 0.08, 0.01])]) };
   F.karton = { fest: form([box('#c49a62', [0, 0.25, 0], [0.62, 0.5, 0.5]), box('#d8c49a', [0, 0.505, 0], [0.1, 0.01, 0.52]), box('#a8804c', [0.18, 0.505, 0.06], [0.14, 0.01, 0.2])]) };
   F.palette = { fest: form([...[-0.45, 0, 0.45].map((x) => box(HOLZD, [x, 0.06, 0], [0.14, 0.12, 1.0])), ...[-0.4, -0.13, 0.13, 0.4].map((z) => box('#b8905a', [0, 0.14, z], [1.2, 0.03, 0.16]))]) };
   F.container = {
@@ -147,7 +159,7 @@ function stuecke(P) {
   for (const d of P.dinge) {
     const v = d.v;
     switch (d.art) {
-      case 'laterne': push('laterne', d.x, 0, d.z, d.gier); break;
+      case 'laterne': push('laterne', d.x, 0, d.z, d.gier, ['#2a5ab8', '#c8302a', '#2f7a62', '#e2a52a'][Math.floor((v || 0) * 4) % 4]); break;   // Stadtbanner
       case 'hydrant': push('hydrant', d.x, 0, d.z, d.gier, v < 0.7 ? '#c8302a' : '#e2b42a'); break;
       case 'papierkorb': push('papierkorb', d.x, 0, d.z, d.gier, v < 0.5 ? '#e0702a' : v < 0.8 ? '#2f6b3a' : '#2a5590'); break;
       case 'poller': for (let i = 0; i < d.n; i++) { const p = vor(d, (i - (d.n - 1) / 2) * 1.4, 0); push('poller', p.x, 0, p.z, d.gier); } break;

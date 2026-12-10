@@ -28,6 +28,17 @@ export function waehleTyp(t) {
   return best;
 }
 
+const hash = (t) => { const v = Math.sin(t.cx * 12.9898 + t.cz * 78.233) * 43758.5453; return v - Math.floor(v); };
+// Putzfarbe des Hauses (fest je Grundstück): Modell und ferner Kasten tragen dieselbe
+export const putzFarbe = (t) => new THREE.Color(t.farbe || PASTELL[Math.floor(hash(t) * PASTELL.length)]);
+// Farbe des fernen Kastens: wie die Wand des Modells (Backstein rot, Turm Stein, sonst Putz)
+export function fernFarbe(t) {
+  const n = waehleTyp(t) || '';
+  if (n.startsWith('backstein') || n.startsWith('speicher')) return new THREE.Color('#a8503a').multiplyScalar(0.9 + hash(t) * 0.2);
+  if (n.startsWith('turm')) return new THREE.Color('#e6d8bc');
+  return putzFarbe(t).multiplyScalar(0.92);
+}
+
 export const zellKey = (x, z, zelle) => Math.floor(x / zelle) + ',' + Math.floor(z / zelle);
 
 export class Haeuserbild {
@@ -45,7 +56,7 @@ export class Haeuserbild {
       const [B, T, H] = HAUSTYPEN[n];
       q.setFromAxisAngle(Y, -(t.dreh || 0));
       m4.compose(new THREE.Vector3(t.cx, t.y0 || 0, t.cz), q, new THREE.Vector3(t.w / B, (t.y1 - (t.y0 || 0)) / H, t.d / T));
-      const putz = new THREE.Color(t.farbe || PASTELL[Math.floor(r() * PASTELL.length)]);
+      const putz = putzFarbe(t);
       const ziegel = new THREE.Color(1, 1, 1).multiplyScalar(0.85 + r() * 0.25);
       (this.typen[n] || (this.typen[n] = { lose: [] })).lose.push({ zelle: zellKey(t.cx, t.cz, zelle), m: m4.clone(), putz, ziegel });
     }

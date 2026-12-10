@@ -1,7 +1,7 @@
 // Lichthafen greybox picture (Phase 2): draws baueGraubox().teile as a few merged meshes with vertex colours.
 // Returns an object shaped like baueWelt()'s, so main.js can use either city.
 import { laternen } from './leitweg.js';
-import { Haeuserbild, waehleTyp, zellKey } from './haeuserbild.js';
+import { Haeuserbild, waehleTyp, zellKey, fernFarbe } from './haeuserbild.js';
 import { Dingbild, dingeFuer } from './dingebild.js';
 import * as THREE from 'three';
 import { baueGraubox } from './lichtgrau.js';
@@ -163,7 +163,8 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
       else { c = col(FARBE.grau).lerp(col(vfarbe[t.viertel] || FARBE.grau), 0.3); c.multiplyScalar(0.85 + r() * 0.25); }
       if (hausModelle && hausModelle[waehleTyp(t)]) {
         const k = zellKey(t.cx, t.cz, 120);
-        (zellen[k] || (zellen[k] = new Sammler())).kasten(t, c, c.clone().multiplyScalar(0.7)); lose.push(t);
+        const f = fernFarbe(t);
+        (zellen[k] || (zellen[k] = new Sammler())).kasten(t, f, col('#4f5a6a')); lose.push(t);
         continue;
       }
       fassaden.kasten(t, c, c.clone().multiplyScalar(0.7));
