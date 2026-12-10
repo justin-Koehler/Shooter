@@ -133,6 +133,11 @@ export function planeStrassenleben(G, saat = 909) {
     else if (w < 0.74 && gut(x, z, 0.9)) stelle('pflanze', x, z, gier, 0.9, { bluete: wahl(['#e8506a', '#f2c230', '#f2f2ee', '#b05ad8', '#ff8a3a']) });
     else if (w < 0.84 && gut(x, z, 0.6)) stelle('saecke', x, z, gier, 0.6, { n: 2 + Math.floor(r() * 4) });
     else if (w < 0.88 && gut(x, z, 0.7)) stelle('paletten', x, z, gier + (r() - 0.5), 0.9, { n: 1 + Math.floor(r() * 4) });
+    else if (w >= 0.88 && w < 0.97) {   // workshop and yard clutter; picked from w so the street's random sequence stays as it was
+      const k = Math.floor((w - 0.88) / 0.09 * 5), was = ['fass_gruppe', 'gasflaschen', 'werkzeugkiste', 'rohrstapel', 'muellsack_haufen'][k];
+      const platzBedarf = [1.1, 0.7, 0.7, 1.6, 1.0][k];
+      if (gut(x, z, platzBedarf) && !inKasten(x, z, platzBedarf * 0.8)) stelle('kram', x, z, gier, platzBedarf, { was, farbe: ['#2a5a9a', '#c8462e', '#3a7a4a', '#d8a22a'][Math.floor(w * 997) % 4] });
+    }
   }, 3);
 
   // the plaza: a ring of benches, planters and bollards, a kiosk; pigeons gather here

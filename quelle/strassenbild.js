@@ -155,7 +155,8 @@ function formen() {
 // putz parts take the instance colour (farbig), leucht/licht glow, everything else keeps its own vertex colours.
 const AUS_KIT = { laterne: 'laterne', hydrant: 'hydrant', papierkorb: 'papierkorb', poller: 'poller', bank: 'bank', bushalt: 'haltestelle', telefon: 'telefonzelle',
   schild_rot: 'verkehrsschild_stop', schild_blau: 'verkehrsschild_halt_verboten', schild_gelb: 'verkehrsschild_fussgaenger',
-  ampel: 'ampel', strassenschild: 'strassenschild', litfass: 'litfass', briefkasten: 'briefkasten', uhr: 'uhr', kuebel: 'blumenkuebel' };
+  ampel: 'ampel', strassenschild: 'strassenschild', litfass: 'litfass', briefkasten: 'briefkasten', uhr: 'uhr', kuebel: 'blumenkuebel',
+  kiste: 'kiste_holz', palette: 'palette', fass_gruppe: 'fass_gruppe', gasflaschen: 'gasflaschen', werkzeugkiste: 'werkzeugkiste', rohrstapel: 'rohrstapel', muellsack_haufen: 'muellsack_haufen' };
 export function kitFormen(kit) {
   const F = {};
   if (!kit) return F;
@@ -164,7 +165,7 @@ export function kitFormen(kit) {
     if (!kit[name]) continue;
     const g = {};
     for (const t of kit[name]) (g[lage(t.art)] || (g[lage(t.art)] = [])).push(t.geo.index ? t.geo.toNonIndexed() : t.geo);
-    F[art] = {};
+    F[art] = { kit: true };
     for (const l in g) F[art][l] = g[l].length > 1 ? mergeGeometries(g[l]) : g[l][0];
   }
   return F;
@@ -191,11 +192,12 @@ function stuecke(P, F_KIT = {}) {
       case 'tonnen': d.farben.forEach((f, i) => { const p = vor(d, (i - (d.n - 1) / 2) * 0.72, 0); push('tonne', p.x, 0, p.z, d.gier + (v - 0.5) * 0.3 * (i % 2 ? 1 : -1), f); }); break;
       case 'saecke': for (let i = 0; i < d.n; i++) { const p = vor(d, Math.cos(i * 2.4) * 0.45, Math.sin(i * 2.4) * 0.35); push('sack', p.x, 0, p.z, i * 1.7 + v); } break;
       case 'kisten': for (let i = 0; i < d.n; i++) {
-        const oben = i >= 2, p = vor(d, oben ? (i - 2.5) * 0.4 : (i - 0.5) * 0.86, oben ? 0 : (v - 0.5) * 0.2);
+        const oben = i >= 2, p = vor(d, oben ? (i - 2.5) * 0.98 : (i - 0.5) * 0.98, oben ? 0 : (v - 0.5) * 0.2);
         const art = d.papp ? 'karton' : 'kiste', h = art === 'kiste' ? 0.8 : 0.5;
         push(art, p.x, oben ? h : 0, p.z, d.gier + (i * 0.37 + v) % 0.5 - 0.25);
       } break;
-      case 'paletten': for (let i = 0; i < d.n; i++) push('palette', d.x, i * 0.15, d.z, d.gier + (i % 2) * 0.1); break;
+      case 'paletten': for (let i = 0; i < (F_KIT.palette?.kit ? 1 : d.n); i++) push('palette', d.x, i * 0.15, d.z, d.gier + (i % 2) * 0.1); break;
+      case 'kram': if (F_KIT[d.was]) push(d.was, d.x, 0, d.z, d.gier, d.farbe); break;   // Blender clutter, only with the kit
       case 'container': push('container', d.x, 0, d.z, d.gier, d.farbe); break;
       case 'cafe': for (let i = 0; i < d.n; i++) { const p = vor(d, (i - (d.n - 1) / 2) * 3, 0); push('cafe', p.x, 0, p.z, d.gier + i, d.farbe[0], d.farbe[1]); } break;
       case 'automat': push('automat', d.x, 0, d.z, d.gier, d.farbe); break;
@@ -220,7 +222,7 @@ function stuecke(P, F_KIT = {}) {
   return L;
 }
 
-const WEIT = { bord_a: 80, bord_b: 80, bord_c: 80, bord_tief: 80, gully: 90, strich: 110, zebra: 130, deckel: 70, klima: 160, sack: 120, karton: 120, palette: 120, rad: 140, roller: 120, poller: 150, zeitung: 140, hydrant: 150, papierkorb: 150 };
+const WEIT = { bord_a: 80, bord_b: 80, bord_c: 80, bord_tief: 80, gully: 90, strich: 110, zebra: 130, deckel: 70, klima: 160, sack: 120, karton: 120, palette: 120, fass_gruppe: 130, gasflaschen: 120, werkzeugkiste: 110, rohrstapel: 130, muellsack_haufen: 120, rad: 140, roller: 120, poller: 150, zeitung: 140, hydrant: 150, papierkorb: 150 };
 
 export class Strassenleben {
   // extra: more shapes and pieces (the ground kit: kerb stones, drains – bodenbild.js) and the worn street paint
