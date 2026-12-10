@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { alsObjekt, flach } from './modelle.js';
 import { artMaterial } from './material.js';
 import { bolzenNetz } from './schuss.js';
+import { bewohnerFigur } from './leute.js';
 import { Bossbild } from './bossbild.js';
 import { Rauch } from './rauch.js';
 import { Knallbild } from './knallbild.js';
@@ -43,17 +44,6 @@ function ersatz(art, a) {
 }
 
 // Ersatz für die Ziele der Stahllegion, solange das Blender-Modell fehlt.
-// A resident waiting in a flat (mission 1): plain greybox figure, a warm coat, raises a hand when you come in.
-function bewohnerFigur(n) {
-  const g = new THREE.Group(), mantel = [0x8a5a3a, 0x4a6a8a, 0x7a3a4a, 0x5a7a4a][n % 4];
-  const m = (geo, farbe, x, y, z) => { const o = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: farbe, roughness: 0.8 })); o.position.set(x, y, z); g.add(o); return o; };
-  m(new THREE.CylinderGeometry(0.24, 0.3, 1.0, 10), mantel, 0, 0.95, 0);
-  m(new THREE.CylinderGeometry(0.09, 0.09, 0.5, 6), 0x2a2a30, -0.12, 0.25, 0); m(new THREE.CylinderGeometry(0.09, 0.09, 0.5, 6), 0x2a2a30, 0.12, 0.25, 0);
-  m(new THREE.SphereGeometry(0.17, 12, 10), 0xd9b08c, 0, 1.62, 0);
-  const arm = m(new THREE.CylinderGeometry(0.07, 0.07, 0.6, 6), mantel, 0.32, 1.55, 0); arm.rotation.z = -0.35;
-  return g;
-}
-
 // Mikesch, Mrs. Brandt's tomcat, hiding under the stairs (mission 1): a small grey cat, eyes catching the light
 function katerFigur() {
   const g = new THREE.Group(), fell = new THREE.MeshStandardMaterial({ color: 0x6b6460, roughness: 0.9 });
@@ -96,8 +86,8 @@ const REIF = new THREE.MeshStandardMaterial({ color: 0x8fb4c8, emissive: 0x16425
 const a_r = (g) => g.a.r * 1.6;
 
 export class Kampfbild {
-  constructor(scene, modelle, M, schuss) {
-    this.scene = scene; this.modelle = modelle || {}; this.M = M; this.schuss = schuss;
+  constructor(scene, modelle, M, schuss, leute = null) {
+    this.scene = scene; this.modelle = modelle || {}; this.M = M; this.schuss = schuss; this.leute = leute;
     this.bilder = new Map();       // Gegner-Nummer -> { o, g }
     this.gruppe = new THREE.Group(); scene.add(this.gruppe);
     this.bolzen = bolzenNetz(90, [1.0, 0.25, 0.1]);
@@ -172,7 +162,7 @@ export class Kampfbild {
   // Ein Ding aus dinge.js zeigen: zerstörbares Ziel oder Aufsammler.
   zeige(d) {
     const mod = this.modelle[d.art];
-    const o = d.art === 'bewohner' ? bewohnerFigur(d.nr || d.id) : d.art === 'kater' ? katerFigur() : mod ? alsObjekt(mod, (ar) => artMaterial(this.M, ar)) : d.ziel ? ersatzZiel(d.art) : new THREE.Mesh(new THREE.OctahedronGeometry(0.3), new THREE.MeshBasicMaterial({ color: d.art === 'herz' ? 0x3dff8a : 0x3fd0ff }));
+    const o = d.art === 'bewohner' ? bewohnerFigur(d.nr || d.id, this.leute) : d.art === 'kater' ? katerFigur() : mod ? alsObjekt(mod, (ar) => artMaterial(this.M, ar)) : d.ziel ? ersatzZiel(d.art) : new THREE.Mesh(new THREE.OctahedronGeometry(0.3), new THREE.MeshBasicMaterial({ color: d.art === 'herz' ? 0x3dff8a : 0x3fd0ff }));
     o.position.set(d.x, d.art === 'bewohner' || d.art === 'kater' ? (d.y || 0) : d.ziel ? 0 : 0.9, d.z);
     o.traverse((x) => { if (x.isMesh) { x.castShadow = !!d.ziel; x.userData.mat = x.material; } });
     this.scene.add(o);

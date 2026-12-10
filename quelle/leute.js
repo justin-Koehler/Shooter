@@ -8,20 +8,25 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const HOCKE_NEIG = 0.55;                      // = leute_teile.NEIG: lean of the upper body when crouching
-export const BUERGER = ['buerger_a', 'buerger_b', 'buerger_c', 'buerger_d'];
+export const BUERGER = ['buerger_a', 'buerger_b', 'buerger_c', 'buerger_d', 'buerger_e', 'buerger_f'];
 const ARTEN = { kommissar: 'kommissar', fahrer: 'buerger_c' };
-const GLUEHT = { reflex: 0.3, leucht: 2.2 };         // self-lit share per art: hi-vis cloth, lamps
+const GLUEHT = { reflex: 0.3, signal: 0.06, leucht: 2.2 };   // self-lit share per art: reflective stripes, hi-vis cloth, lamps
+// roughness and metalness per art (= leute_bild.RAUH): skin and hair softer, eyes glossy, leather and lacquer shine
+export const RAUH = { matt: 0.82, mantel: 0.8, manteld: 0.8, mantelh: 0.8, haut: 0.6, haar: 0.5, glanz: 0.2, leder: 0.45, gummi: 0.9, lack: 0.35, metall: 0.32, reflex: 0.55, signal: 0.7, leucht: 0.5 };
+const TON = { mantel: 1, manteld: 0.72, mantelh: 1.2 };  // coat tones follow the tint farbe
 
-// one material for every person: vertex colours, the attribute 'glueht' lets hi-vis and lamps light themselves
+// one material for every person: vertex colours; per vertex 'glueht' (self-lit share) and 'stoff' (roughness, metalness)
 let _koerper = null;
 export function koerperStoff() {
   if (_koerper) return _koerper;
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.05, emissive: 0xffffff });
   m.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float glueht;\nvarying float vGlueht;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlueht = glueht;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlueht;')
-      .replace('vec3 totalEmissiveRadiance = emissive;', 'vec3 totalEmissiveRadiance = emissive * vColor.rgb * vGlueht;');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float glueht;\nattribute vec2 stoff;\nvarying float vGlueht;\nvarying vec2 vStoff;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlueht = glueht;\nvStoff = stoff;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlueht;\nvarying vec2 vStoff;')
+      .replace('vec3 totalEmissiveRadiance = emissive;', 'vec3 totalEmissiveRadiance = emissive * vColor.rgb * vGlueht;')
+      .replace('float roughnessFactor = roughness;', 'float roughnessFactor = vStoff.x;')
+      .replace('float metalnessFactor = metalness;', 'float metalnessFactor = vStoff.y;');
   };
   return (_koerper = m);
 }
@@ -33,13 +38,16 @@ function verschmelze(teile, farbe) {
     const n = geo.attributes.position.count, g = new THREE.BufferGeometry();
     g.setAttribute('position', geo.attributes.position); g.setAttribute('normal', geo.attributes.normal);
     let col = geo.attributes.color;
-    if (art === 'mantel' && farbe !== undefined) {
-      _c.setHex(farbe); const a = new Float32Array(n * 3);
-      for (let i = 0; i < n; i++) { a[i * 3] = _c.r; a[i * 3 + 1] = _c.g; a[i * 3 + 2] = _c.b; }
+    if (TON[art] && farbe !== undefined) {
+      _c.setHex(farbe); const t = TON[art], a = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { a[i * 3] = Math.min(1, _c.r * t); a[i * 3 + 1] = Math.min(1, _c.g * t); a[i * 3 + 2] = Math.min(1, _c.b * t); }
       col = new THREE.BufferAttribute(a, 3);
     }
     g.setAttribute('color', col);
     g.setAttribute('glueht', new THREE.BufferAttribute(new Float32Array(n).fill(GLUEHT[art] || 0), 1));
+    const st = new Float32Array(n * 2), rau = RAUH[art] ?? 0.72, met = art === 'metall' ? 0.6 : 0.02;
+    for (let i = 0; i < n; i++) { st[i * 2] = rau; st[i * 2 + 1] = met; }
+    g.setAttribute('stoff', new THREE.BufferAttribute(st, 2));
     return g;
   });
   const g = liste.length > 1 ? mergeGeometries(liste) : liste[0];
@@ -63,7 +71,7 @@ function bau(M, name, farbe, schatten) {
   return o;
 }
 
-// a bystander: variant i (0–3) or art ('kommissar', 'fahrer'); farbe tints the coat. Crouches with posed parts.
+// a bystander: variant i (0–5) or art ('kommissar', 'fahrer'); farbe tints the coat. Crouches with posed parts.
 export function figurNetz(farbe = 0x3a4a6a, M = null, art = null, i = 0) {
   const name = ARTEN[art] || BUERGER[i % BUERGER.length];
   if (!M || !M[name]) return altFigur(farbe);
@@ -81,6 +89,15 @@ export function figurNetz(farbe = 0x3a4a6a, M = null, art = null, i = 0) {
     if (!T.bein_l) return;
     T.bein_l.rotation.x = sw; T.bein_r.rotation.x = -sw; T.arm_l.rotation.x = -sw * 0.7; T.arm_r.rotation.x = sw * 0.7;
   };
+  return g;
+}
+
+// A resident waiting in a flat (mission 1): a bystander from leute.glb in a warm coat, one hand raised (cylinder figure without it).
+export function bewohnerFigur(n, leute = null) {
+  const nr = typeof n === 'number' ? n : [...String(n)].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const g = figurNetz([0x8a5a3a, 0x4a6a8a, 0x7a3a4a, 0x5a7a4a, 0x6a5a8a, 0x8a7a3a][nr % 6], leute, null, nr);
+  const arm = g.getObjectByName('arm_r');
+  if (arm) arm.rotation.z = 2.6;                     // waves
   return g;
 }
 

@@ -23,11 +23,11 @@ const _p = new THREE.Vector3(), _n = new THREE.Vector3();
 const OBEN = { x: 0, y: 1, z: 0 };
 
 export class Gefecht {
-  // o: { scene, raum, modelle, M, schuss, klang, fuhrpark, spieler, kamera, r, handy }
+  // o: { scene, raum, modelle, leute, M, schuss, klang, fuhrpark, spieler, kamera, r, handy }
   constructor(o) {
     Object.assign(this, o);
     this.schlacht = new Schlacht(o.raum, o.r);
-    this.bild = new Kampfbild(o.scene, o.modelle, o.M, o.schuss);
+    this.bild = new Kampfbild(o.scene, o.modelle, o.M, o.schuss, o.leute);
     this.dinge = new Dinge();
     this.held = new Held();
     this.extra = [];           // Kästen für Schüsse und Roboter: Autos in der Nähe + Ziele

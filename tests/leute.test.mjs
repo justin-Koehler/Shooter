@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as THREE from 'three';
 import { ladeGlb, flach } from '../quelle/modelle.js';
-import { figurNetz, polizistNetz, technikerNetz, BUERGER, HOCKE_NEIG } from '../quelle/leute.js';
+import { figurNetz, polizistNetz, technikerNetz, bewohnerFigur, BUERGER, HOCKE_NEIG } from '../quelle/leute.js';
 
 const BYTES = new Uint8Array(fs.readFileSync(new URL('../modelle/leute.glb', import.meta.url)));
 const M = await ladeGlb(BYTES);
@@ -25,17 +25,17 @@ const kasten = (g) => {
 };
 const netze = (g) => { let n = 0; g.traverseVisible((o) => { if (o.isMesh) n++; }); return n; };
 
-test('leute.glb: alle Figuren, je 2500–6000 Dreiecke, Datei unter 500 KB', () => {
+test('leute.glb: alle Figuren, je 7000–10000 Dreiecke, Datei höchstens 1 MB', () => {
   for (const n of NAMEN) {
     assert.ok(M[n], n);
     const d = dreiecke(flach(M[n]));
-    assert.ok(d > 2500 && d < 6000, `${n}: ${d} Dreiecke`);
+    assert.ok(d >= 7000 && d <= 10000, `${n}: ${d} Dreiecke`);
     const soll = KNOTEN[n.startsWith('buerger') ? 'buerger' : n], hat = new Set();
     const geh = (m) => { for (const k in m.kinder) { hat.add(k); geh(m.kinder[k]); } };
     geh(M[n]);
     for (const k of soll) assert.ok(hat.has(k), `${n}: Knoten ${k} fehlt`);
   }
-  assert.ok(BYTES.length < 500 * 1024, `${(BYTES.length / 1024).toFixed(0)} KiB`);
+  assert.ok(BYTES.length <= 1024 * 1024, `${(BYTES.length / 1024).toFixed(0)} KiB`);
 });
 
 test('leute.js: Hocke-Neigung wie in leute_teile.py (die Hockarme sind dafür modelliert)', () => {
@@ -53,7 +53,8 @@ test('leute.js: Modell und Ersatzfigur haben dieselben userData', () => {
 });
 
 test('Bürger: stehen auf dem Boden, hocken echt (niedriger, Knie vorn), wenige Zeichenaufrufe', () => {
-  for (let i = 0; i < 4; i++) {
+  assert.equal(BUERGER.length, 6);
+  for (let i = 0; i < BUERGER.length; i++) {
     const f = figurNetz(0x336699, M, null, i), s = kasten(f);
     assert.ok(Math.abs(s.min.y) < 0.05 && s.max.y > 1.6 && s.max.y < 1.9, `${BUERGER[i]} steht ${s.min.y.toFixed(2)}–${s.max.y.toFixed(2)}`);
     assert.ok(netze(f) <= 5, `${BUERGER[i]}: ${netze(f)} Netze`);
@@ -106,4 +107,20 @@ test('Ersatzfiguren ohne leute.glb: die Methoden wirken wie der alte Code', () =
   t.stelle({ duckt: true }, 0, 0); assert.ok(t.rumpf.position.y === -0.45 && t.armL.rotation.z === 2.4 && t.box.visible);
   t.stelle({ arbeitet: true }, 0, 0); assert.ok(!t.box.visible && t.rumpf.position.y === -0.5);
   t.stelle({ laeuft: true }, 0.3, 0); assert.ok(Math.abs(t.rumpf.position.y) < 1e-9 && t.bl.rotation.x === 0.3);
+});
+
+test('Bewohner (Mission 1): Figur aus leute.glb, eine Hand über dem Kopf; ohne Modell die Zylinderfigur', () => {
+  const b = bewohnerFigur(3, M), s = kasten(b), hand = kasten(b.getObjectByName('arm_r'));
+  assert.ok(b.getObjectByName('rumpf') && hand.max.y > s.max.y - 0.1, `Hand ${hand.max.y.toFixed(2)} Kopf ${s.max.y.toFixed(2)}`);
+  assert.ok(Math.abs(s.min.y) < 0.05);
+  assert.ok(bewohnerFigur(1).children.length >= 1);
+});
+
+test('Mantelschoß: in der Hocke unsichtbar an den Beinen, drapiert in den Hockbeinen; schwingt beim Gehen mit', () => {
+  const f = figurNetz(0x336699, M, null, 1), u = f.userData;
+  const steh = kasten(f.getObjectByName('bein_l'));
+  u.gehe(0.6); const geh = kasten(f.getObjectByName('bein_l'));
+  assert.ok(Math.max(Math.abs(geh.max.z - steh.max.z), Math.abs(geh.min.z - steh.min.z)) > 0.15, `Schoß folgt dem Bein ${steh.min.z.toFixed(2)}..${steh.max.z.toFixed(2)} -> ${geh.min.z.toFixed(2)}..${geh.max.z.toFixed(2)}`);
+  u.gehe(0); u.hocke(true); const h = kasten(f);
+  assert.ok(!f.getObjectByName('bein_l').visible && h.min.y > -0.08 && h.max.y < 1.4);
 });
