@@ -66,6 +66,8 @@ def main():
                 B.bild(w, os.path.join(SCHMIER, 'held_%s_nah.png' % name), hoehe, blick, aufl=(480, 480), nah=True)
             if '+hinten' in args:
                 B.bild(w, os.path.join(SCHMIER, 'held_%s_hinten.png' % name), hoehe, (0.62, 0.78, 0.0), (288, 360))
+            if '+rechts' in args:
+                B.bild(w, os.path.join(SCHMIER, 'held_%s_rechts.png' % name), hoehe, (-0.62, 0.78, 0.0), (288, 360))
 
 
 if __name__ == '__main__':

@@ -32,7 +32,7 @@ S0 = 0.25                                            # Schultergelenk ±x bei z 
 def farben():
     return dict(
         mantel=mat('matt', '272c33'), mantel2=mat('matt', '1b1f25'), hose=mat('matt', '33383f'), band=mat('lack', 'ff7a1f'),
-        silber=mat('lack', 'e8edf2'), naht=mat('matt', '15181c'), haube=mat('matt', '1a1d22'), haube2=mat('matt', '262a31'),
+        silber=mat('lack', 'e8edf2'), naht=mat('matt', '4c535e'), haube=mat('matt', '1a1d22'), haube2=mat('matt', '262a31'),
         rahmen=mat('panzer', '3a3f48'), cyan=mat('leucht', 'b8fbff'), cyan2=mat('leucht', '26c4ef'), maske2=mat('gummi', '15171b'),
         messing2=mat('chrom', '9c7428'), helm=mat('lack', 'd0202c'), rot=mat('lack', 'c81e2a'), rot2=mat('panzer', 'b0141f'),
         messing=mat('chrom', 'c79a3c'), gurt=mat('gummi', '1a1b1e'), leder=mat('gummi', '4a3428'), sohle=mat('gummi', '121315'),
@@ -163,11 +163,11 @@ def schulterpolster(sx, S, F):
          schale('polsterplatte', c + X.normalized() * 0.010, (X, Y, Z), (0.104, 0.116, 0.092), (-68, 68), (-26, 80), 0.014, F['joch'], 6, 3),
          schale('polsterstreifen', c + X.normalized() * 0.012, (X, Y, Z), (0.1155, 0.1275, 0.1035), (-68, 68), (-2, 10), 0.006, F['band'], 12, 1, 0),
          schale('polsterlinie', c + X.normalized() * 0.012, (X, Y, Z), (0.1175, 0.1295, 0.1055), (-68, 68), (2, 6), 0.006, F['silber'], 12, 1, 0)]
-    if sx < 0:                                       # Abzeichen der Wache 9 auf der rechten Schulter
-        n = V(-1, -0.35, 0.25).normalized(); m = c + n * 0.112
-        T.append(stab('abzeichen', m - n * 0.004, m + n * 0.006, 0.030, F['messing'], 18, fase=0.003))
-        T.append(stab('abzeichenfeld', m + n * 0.006, m + n * 0.008, 0.023, F['rot2'], 18))
-        T += neun(m + n * 0.008, n, (0, 0, 1), 0.0085, F['messing'])
+    if sx > 0:                                       # Abzeichen der Wache 9 auf der linken Schulter (zur Kamera)
+        n = V(1, -0.40, -0.22).normalized(); m = c + n * 0.110
+        T.append(stab('abzeichen', m - n * 0.004, m + n * 0.006, 0.035, F['messing'], 18, fase=0.003))
+        T.append(stab('abzeichenfeld', m + n * 0.006, m + n * 0.008, 0.028, F['rot2'], 18))
+        T += neun(m + n * 0.008, n, (0, 0, 1), 0.0105, F['messing'])
     return T
 
 

@@ -139,12 +139,12 @@ def kopf(F):
     T.append(klotz('schild', (0.074, 0.088, 0.012), sm, (1, 0, 0), nz, F['messing'], 0.005, 2, oben=(0.78, 0.8)))
     T.append(klotz('schildfeld', (0.054, 0.064, 0.008), sm + nz * 0.004, (1, 0, 0), nz, F['rot2'], 0.003, 2, oben=(0.8, 0.8)))
     T += neun(sm + nz * 0.008, nz, (0, 0, 1), 0.012, F['messing'])
-    # Visiergelenke an den Helmseiten, Bügel hinunter zum Rahmen
+    # Visiergelenke an den Schläfen (Enden des Rahmens), Bügel hinauf unter die Krempe
     for s in (-1, 1):
-        g = c + V(s * 0.104, -0.040, 0.050)
+        g = c + V(s * 0.093, -0.030, 0.002)
         T.append(stab('gelenk', g - V(s * 0.010, 0, 0), g + V(s * 0.006, 0, 0), 0.019, F['dunkel'], 12))
         T.append(stab('gelenkniet', g + V(s * 0.005, 0, 0), g + V(s * 0.010, 0, 0), 0.011, F['messing'], 12, fase=0.002))
-        T.append(riemen('buegel', [g + V(s * 0.004, 0.004, -0.004), c + V(s * 0.090, -0.046, 0.018), c + V(s * 0.078, -0.062, 0.002)],
+        T.append(riemen('buegel', [g + V(s * 0.002, 0.006, 0.006), c + V(s * 0.097, -0.012, 0.024), c + V(s * 0.097, 0.004, 0.044)],
                         0.014, 0.005, F['rahmen'], c + V(0, 0, 0.02), 3))
     # Lampe an der linken Helmseite, warm glühend
     T.append(klotz('lampe', (0.030, 0.062, 0.034), V(c.x + 0.112, c.y + 0.020, c.z + 0.072), (0, 1, 0), (0, 0, 1), F['dunkel'], 0.007, 1))
