@@ -6,8 +6,8 @@ import * as THREE from 'three';
 import { G as GM } from './material.js';
 
 const KOPF = `
-  varying vec3 vOP; varying vec3 vON;
-  uniform float uFenster; uniform float uHoehe;
+  varying vec3 vOP; varying vec3 vON; varying vec3 vIP;
+  uniform float uFenster; uniform float uHoehe; uniform float uAnteil;
   float hz( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * .1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
   float rz( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( hz( i ), hz( i + vec2( 1, 0 ) ), f.x ), mix( hz( i + vec2( 0, 1 ) ), hz( i + vec2( 1, 1 ) ), f.x ), f.y ); }`;
 
@@ -20,15 +20,26 @@ const ZIEGEL = `
   vec3 stein = c * ( 0.86 + 0.3 * hz( id ) ) * mix( 1.0, 1.12, f.y );
   c = mix( c, mix( c * 0.72, stein, kante ), zeig );`;
 
+// windows at night (player, 10 Dec: "die Lichter in den Häusern sollen echt schön sein"): each window on or off for
+// itself (share from the time of day), mostly warm lamp light in a few tones, now and then the cool blue of a TV,
+// brighter towards the ceiling of the room. The window is found from its place in the model (a cell per bay and storey).
+const LICHT = `
+  { vec3 wid = floor( vOP / vec3( 1.9, 3.1, 1.9 ) ) + floor( vIP * 0.37 );
+    float an = step( 1.0 - min( 1.0, uAnteil * 1.2 + 0.1 ), hz( wid.xz + wid.y * 7.13 ) );
+    vec3 ton = hz( wid.xz + 3.7 + wid.y ) < 0.1 ? vec3( 0.5, 0.68, 1.0 ) : mix( vec3( 1.0, 0.6, 0.28 ), vec3( 1.0, 0.85, 0.58 ), hz( wid.xz + 9.1 + wid.y ) );
+    ton = mix( ton, eigen / max( max( eigen.r, eigen.g ), max( eigen.b, 0.05 ) ), 0.25 );
+    float hell = ( 0.55 + 0.6 * hz( wid.xz + 5.3 + wid.y ) ) * ( 0.7 + 0.55 * smoothstep( 0.15, 0.9, fract( vOP.y / 3.1 ) ) );
+    totalEmissiveRadiance += ton * hell * an * uFenster * 0.85; }`;
+
 // art: 'ziegel' | 'glatt' | 'licht'; lampen: lamp positions in the model's own space (at most 8)
 export function gemalt(m, art, { hoehe = 13, lampen = [] } = {}) {
   const n = Math.min(lampen.length, 8);
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uFenster = GM.uFenster; sh.uniforms.uHoehe = { value: hoehe };
+    sh.uniforms.uFenster = GM.uFenster; sh.uniforms.uHoehe = { value: hoehe }; sh.uniforms.uAnteil = GM.uAnteil;
     if (n) sh.uniforms.uLampen = { value: lampen.slice(0, n).map((p) => new THREE.Vector3(...p)) };
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvOP = position; vON = normal;');
+      .replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON; varying vec3 vIP;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvOP = position; vON = normal; vIP = modelMatrix[ 3 ].xyz;\n#ifdef USE_INSTANCING\nvIP += instanceMatrix[ 3 ].xyz;\n#endif');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\n' + KOPF + (n ? `\nuniform vec3 uLampen[ ${n} ];` : ''))
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -41,7 +52,7 @@ export function gemalt(m, art, { hoehe = 13, lampen = [] } = {}) {
           ${art === 'ziegel' ? ZIEGEL : ''}
           diffuseColor.rgb = c; }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        ${art === 'licht' ? 'totalEmissiveRadiance += eigen * uFenster * 0.7;' : ''}
+        ${art === 'licht' ? LICHT : ''}
         ${n ? `if ( uFenster > 0.0 ) { float schein = 0.0; vec3 nn = normalize( vON );
           for ( int i = 0; i < ${n}; i ++ ) { vec3 dl = uLampen[ i ] - vOP; float d2 = dot( dl, dl ); schein += max( dot( nn, dl ) * inversesqrt( d2 + 1e-4 ), 0.0 ) / ( 1.0 + d2 * 0.16 ); }
           totalEmissiveRadiance += diffuseColor.rgb * vec3( 1.0, 0.76, 0.48 ) * min( schein, 1.8 ) * min( uFenster, 1.3 ) * 0.95; }` : ''}`);

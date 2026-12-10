@@ -28,7 +28,7 @@ export const FUNKE = {
     knall: { radius: [4.5, 12], schaden: [240, 850], stoss: [8, 18] },   // Nutzer 10 Dec: mehr Schaden
     rakete: { tempo: 36, weite: 55, schaden: 160, breite: 1.7 },
   },
-  halligan: { schaden: 40, reichweite: 2.8, kegel: 0.7, abklingen: 0.8 },
+  halligan: { schaden: 40, reichweite: 2.8, kegel: 0.7, abklingen: 0.8, reisst: 150 },   // balance 10 Dec: tears off up to 150 armour a blow (a Breaker needs three)
   panzer: 25,
   brand: { dps: 10, ruestung: 60 },
 };

@@ -10,7 +10,7 @@
 //   RMB         free;  no sprint
 export const VOLTA = {
   max: 100, strahlKosten: 15, erholung: 30, ruhe: 0.45, leer: 25,
-  takt: 0.1, schaden: 7, kette: [0.6, 0.4], ketteWeit: 10, reichweite: 36,
+  takt: 0.1, schaden: 9, kette: [0.6, 0.4],   // balance 10 Dec: 90 a second (was 70, the weakest single-target damage of the three) ketteWeit: 10, reichweite: 36,
   flug: { hoehe: 12, steig: 6.5 },
   sprung: { weit: 11, dauer: 0.2, schutz: 0.45, schaden: 70, breite: 1.8, abklingen: 4 },
   stab: { reichweite: 45, dauer: 16, abklingen: 7, fang: 3.5, radius: 11, weiter: 3, anteil: 0.9, pin: { fang: 8, mal: 3, takt: 0.25, starr: 0.6 }, teleport: { radius: 7.5, schaden: 120, stoss: 11 } },

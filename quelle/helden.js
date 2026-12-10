@@ -161,7 +161,7 @@ export const BLITZ = {
   erholung: 30,           // je Sekunde, wenn nichts zehrt
   ruhe: 0.45,             // so lange nach dem letzten Zehren, bis die Energie zurückkommt
   takt: 0.1,              // ein Blitzschlag je Takt
-  schaden: 7,             // je Takt am ersten Ziel (70 je Sekunde)
+  schaden: 9,             // je Takt am ersten Ziel (90 je Sekunde; balance 10 Dec)
   kette: [0.6, 0.4],      // Anteil für das zweite und dritte Ziel
   ketteWeit: 10,
   reichweite: 36,

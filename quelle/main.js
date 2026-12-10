@@ -889,7 +889,7 @@ async function start() {
         }
         schuss.schlag = 1; klang.ausweichen();
         if (g) {
-          const weg = g.ruestung || 0; g.ruestung = 0;   // rips the armour off, then the blow lands in full
+          const weg = Math.min(g.ruestung || 0, FUNKE.halligan.reisst); g.ruestung -= weg;   // rips armour off (up to 150), then the blow lands in full
           const lh = Math.hypot(_d.x, _d.z) || 1;
           S.treffe(g, h.schaden, false, false, 2, { x: _d.x / lh * 4, z: _d.z / lh * 4, y: 2 });
           _o.set(g.k.x, g.k.y + g.a.h * 0.6, g.k.z);

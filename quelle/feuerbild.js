@@ -27,10 +27,10 @@ const PUFF_F = `
   void main() {
     float t = vL.x;
     if ( t < 0.0 || h( floor( vP * 4.0 ) ) < ( t - 0.62 ) * 2.8 ) discard;
-    float f = dot( normalize( vN ), normalize( vV ) ), heiss = f * ( 1.0 - t * 0.9 ) + 0.38 * ( 1.0 - t );
-    vec3 c = heiss > 0.8 ? vec3( 1.0, 0.97, 0.8 ) : heiss > 0.56 ? vec3( 1.0, 0.74, 0.2 ) : heiss > 0.33 ? vec3( 0.98, 0.4, 0.08 ) : vec3( 0.5, 0.14, 0.06 );
-    c = mix( c, vec3( 0.17, 0.15, 0.14 ), smoothstep( 0.58, 0.9, t ) );
-    gl_FragColor = vec4( c * ( 1.8 - 1.3 * t ), 1.0 );
+    float f = dot( normalize( vN ), normalize( vV ) ), heiss = f * ( 1.0 - t * 1.25 ) + 0.3 * ( 1.0 - t );
+    vec3 c = heiss > 0.88 ? vec3( 1.0, 0.95, 0.72 ) : heiss > 0.64 ? vec3( 1.0, 0.66, 0.14 ) : heiss > 0.38 ? vec3( 0.95, 0.32, 0.06 ) : vec3( 0.46, 0.1, 0.05 );
+    c = mix( c, vec3( 0.16, 0.14, 0.13 ), smoothstep( 0.55, 0.88, t ) );
+    gl_FragColor = vec4( c * ( 1.25 - 0.85 * t ), 1.0 );
   }`;
 const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3();
 
@@ -62,6 +62,7 @@ export class Feuerbild {
     const ptex = glutTextur();
     for (let i = 0; i < 170; i++) {
       const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: ptex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+      m.material.visible = false;   // only carries position and life now: the drawn puffs (this.celle) show the fire
       m.visible = false; scene.add(m);
       this.puffs.push({ m, alter: 9, leben: 0.5, v: new THREE.Vector3() });
     }
@@ -111,7 +112,7 @@ export class Feuerbild {
       // white-yellow → orange → dark red
       P.m.material.color.setRGB(1, Math.max(0.15, 0.95 - t * 1.2), Math.max(0, 0.6 - t * 1.6));
       // the soft glow stays only around the hot part; the shape comes from the drawn puff
-      P.m.material.opacity = (t < 0.1 ? t / 0.1 : Math.max(0, 1 - (t - 0.1) / 0.4)) * 0.16;
+      P.m.material.opacity = (t < 0.1 ? t / 0.1 : Math.max(0, 1 - (t - 0.1) / 0.4)) * 0.07;
       const r = g * (0.3 + 0.08 * P.saat);
       this.celle.setMatrixAt(P.i, _m4.compose(P.m.position, _q, _s.set(r, r * (0.85 + 0.3 * P.saat), r)));
       L[P.i * 2] = t; L[P.i * 2 + 1] = P.saat;

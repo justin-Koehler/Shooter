@@ -40,6 +40,38 @@ void main() {
   gl_FragColor = vec4( uFarbe, a );
 }`;
 
+// splashes where the drops hit the ground (player, 10 Dec: rain nicer): a little crown that grows and fades, at a new
+// random spot around the eye each cycle; only as many as the rain is strong
+const SPRITZ_V = `
+uniform vec3 uKam;
+uniform float uZeit, uRegen, uGroesse;
+attribute vec4 aSaat;
+varying float vA; varying float vPh;
+void main() {
+  float t = uZeit * ( 1.6 + aSaat.w * 1.4 ) + aSaat.w * 13.0, k = floor( t );
+  vPh = fract( t );
+  vec2 off = fract( sin( vec2( k * 12.9898 + aSaat.x * 78.23, k * 39.346 + aSaat.y * 17.13 ) ) * 43758.5453 );
+  vec3 p = vec3( uKam.x + ( off.x - 0.5 ) * 24.0, 0.05, uKam.z + ( off.y - 0.5 ) * 24.0 );
+  vec4 mv = viewMatrix * vec4( p, 1.0 );
+  float weit = - mv.z;
+  vA = step( fract( aSaat.z * 7.13 ), uRegen ) * smoothstep( 15.0, 7.0, weit ) * smoothstep( 0.8, 1.8, weit ) * step( vPh, 0.32 );
+  gl_PointSize = clamp( uGroesse / max( weit, 0.3 ), 1.0, 36.0 );
+  gl_Position = projectionMatrix * mv;
+}`;
+const SPRITZ_F = `
+uniform vec3 uFarbe;
+uniform float uDeck;
+varying float vA; varying float vPh;
+void main() {
+  vec2 q = gl_PointCoord - vec2( 0.5, 0.72 ); q.y = - q.y;
+  float p = vPh / 0.32, r = 0.1 + 0.3 * p;
+  float krone = smoothstep( 0.06, 0.0, abs( length( q * vec2( 1.0, 1.5 ) ) - r ) ) * step( - 0.01, q.y ) * step( q.y, 0.2 + 0.1 * p );
+  float ring = smoothstep( 0.035, 0.0, abs( length( q * vec2( 1.0, 4.0 ) ) - r * 1.25 ) );
+  float a = max( krone, ring * 0.7 ) * ( 1.0 - p ) * vA * min( 1.0, uDeck * 4.0 );
+  if ( a < 0.01 ) discard;
+  gl_FragColor = vec4( uFarbe * 1.3, a );
+}`;
+
 const STAUB_V = `
 uniform vec3 uKam, uKasten, uSonneDir;
 uniform float uZeit, uGroesse;
@@ -135,6 +167,13 @@ export class Luft {
     this.regen = new THREE.Mesh(rg, new THREE.ShaderMaterial({ uniforms: this.uR, vertexShader: REGEN_V, fragmentShader: REGEN_F, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false }));
     this.regen.frustumCulled = false; this.regen.renderOrder = 6; this.regen.visible = false;
     scene.add(this.regen);
+    const spg = new THREE.BufferGeometry(), nSp = Math.round(1400 * viele);
+    spg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nSp * 3), 3));
+    spg.setAttribute('aSaat', new THREE.BufferAttribute(saat(nSp, 23), 4));
+    this.spritz = new THREE.Points(spg, new THREE.ShaderMaterial({ uniforms: { uKam: this.uR.uKam, uZeit: this.uR.uZeit, uRegen: this.uR.uRegen, uFarbe: this.uR.uFarbe, uDeck: this.uR.uDeck, uGroesse: { value: 46 } },
+      vertexShader: SPRITZ_V, fragmentShader: SPRITZ_F, transparent: true, depthWrite: false, fog: false }));
+    this.spritz.frustumCulled = false; this.spritz.renderOrder = 6; this.spritz.visible = false;
+    scene.add(this.spritz);
 
     // Staub
     const sg = new THREE.BufferGeometry();
@@ -173,7 +212,7 @@ export class Luft {
     this.uR.uZeit.value += dt;
     this.uR.uKam.value.copy(kamera.position);
     this.uR.uRegen.value = regen;
-    this.regen.visible = regen > 0.01;
+    this.regen.visible = regen > 0.01; this.spritz.visible = regen > 0.05;
     this.uR.uFarbe.value.setRGB(z.regen[0], z.regen[1], z.regen[2]);
     this.uR.uDeck.value = z.regen[3];
     this.uS.uSonneDir.value.copy(sonne);

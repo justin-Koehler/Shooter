@@ -7,13 +7,13 @@ const richtung = (el, az) => new THREE.Vector3(Math.cos(el * GRAD) * Math.sin(az
 export const ZEITEN = {
   tag: {
     name: 'Tag', el: 52, az: 325, sonne: '#fff1dc', sonneStark: 3.3, hemi: ['#a9c4ee', '#6a6258', 1.0], umgebung: 0.9,
-    dunst: ['#b5c6da', 0.0011], belichtung: 0.78, zenit: '#2a62c8', horizont: '#b3cdea', wolken: [0.5, '#ffffff', '#9aa6b8'], sterne: 0, scheibe: 9,
+    dunst: ['#b5c6da', 0.0011], belichtung: 0.78, zenit: '#1d5ad0', horizont: '#bcdcf4', wolken: [0.5, '#ffffff', '#9aa6b8', '#8ea4d8'], maler: 1, bank: 1, sterne: 0, scheibe: 9,
     fenster: 0, anteil: 0.25, nass: 0.25, lampe: [0.13, 0.13, 0.13], fleck: 0, schild: 0.12, werbung: 0.25, schirm: 0.9, innen: 0.45, leucht: 0.35, glimm: 1.2, vorn: 0.9, hinten: 0.7, ampel: 1.6,
     regen: [0.78, 0.82, 0.88, 0.16], staub: [1.0, 0.93, 0.78, 0.55], spiegel: 0.12, neon: 1.3, strahlen: 0.55,
   },
   abend: {
     name: 'Abend', el: 7, az: 270.5, sonne: '#ff8a3c', sonneStark: 3.4, hemi: ['#7c8cd0', '#5c4838', 0.85], umgebung: 0.85,
-    dunst: ['#c9906c', 0.0016], belichtung: 0.86, zenit: '#27407e', horizont: '#ff9c5c', wolken: [0.55, '#ffb890', '#6a5a7a'], sterne: 0.15, scheibe: 6,
+    dunst: ['#c9906c', 0.0016], belichtung: 0.86, zenit: '#27407e', horizont: '#ff9c5c', wolken: [0.55, '#ffb890', '#6a5a7a', '#7a5f8c'], maler: 0.8, bank: 0.8, sterne: 0.15, scheibe: 6,
     fenster: 1.3, anteil: 0.42, nass: 0.65, lampe: [2.4, 1.8, 1.05], fleck: 0.3, schild: 0.72, werbung: 0.85, schirm: 1.25, innen: 0.7, leucht: 1, glimm: 2.2, vorn: 2.4, hinten: 1.8, ampel: 2.6,
     regen: [0.95, 0.75, 0.6, 0.18], staub: [1.0, 0.7, 0.42, 0.9], spiegel: 0.75, neon: 2.5, strahlen: 0.8,
   },
@@ -57,8 +57,8 @@ void main() {
   gl_Position.z = gl_Position.w;
 }`;
 const FRAG = `
-uniform vec3 uZenit, uHorizont, uSonne, uSonneDir, uWolke, uWolkeDunkel, uGlut;
-uniform float uSterne, uWolken, uZeit, uScheibe, uMond;
+uniform vec3 uZenit, uHorizont, uSonne, uSonneDir, uWolke, uWolkeDunkel, uGlut, uWolkeSchatten;
+uniform float uSterne, uWolken, uZeit, uScheibe, uMond, uMaler, uBank;
 varying vec3 vDir;
 float h2( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * .1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
 float h3( vec3 p ) { p = fract( p * .1031 ); p += dot( p, p.zyx + 31.32 ); return fract( ( p.x + p.y ) * p.z ); }
@@ -95,13 +95,17 @@ void main() {
   float wolke = 0.0, schleier = 0.0; vec3 wc = vec3( 0.0 );
   if ( h > 0.0 ) {
     vec2 uv = d.xz / ( h + 0.14 ) * 0.7 + uZeit * 0.006;
+    uv += ( vec2( fbm( uv * 0.55 + 4.0 ), fbm( uv * 0.55 + 9.0 ) ) - 0.5 ) * 0.7 * uMaler;   // domain warp: round, billowing heaps
     float n = fbm( uv ), fein = fbm( uv * 3.3 - uZeit * 0.004 );
     float dichte = n + ( fein - 0.5 ) * 0.24;
-    wolke = smoothstep( 1.0 - uWolken, 1.0 - uWolken + 0.32, dichte ) * smoothstep( 0.0, 0.16, h );
+    wolke = smoothstep( 1.0 - uWolken, 1.0 - uWolken + mix( 0.32, 0.11, uMaler ), dichte ) * smoothstep( 0.0, 0.16, h );
     vec2 zl = uSonneDir.xz / ( max( uSonneDir.y, 0.0 ) + 0.14 ) * 0.7 - d.xz / ( h + 0.14 ) * 0.7;
     float n2 = fbm( uv + normalize( zl + 1e-4 ) * 0.11 );
     float hell = clamp( 0.5 + ( n - n2 ) * 4.5, 0.0, 1.0 );      // less cloud towards the light → this side is lit
     wc = mix( uWolke, uWolkeDunkel, smoothstep( 0.45, 0.95, dichte ) ) * ( 0.62 + 0.76 * hell );
+    // painted like a stylised game sky (player, 10 Dec): two clear tones, bright tops and cool lavender-blue shade, a narrow soft edge
+    vec3 maler = mix( uWolkeSchatten, uWolke * 1.04, smoothstep( 0.4, 0.56, hell - 0.18 * smoothstep( 0.6, 1.0, dichte ) ) );
+    wc = mix( wc, maler, uMaler );
     float rand = wolke * ( 1.0 - wolke ) * 4.0;                  // thin edges let the light through: silver lining
     wc += uSonne * ( pow( sd, 7.0 ) * 0.45 + pow( sd, 40.0 ) * rand * 1.4 );
     wc += uGlut * exp( -h * 4.0 ) * 1.1;                         // lit from below by the city
@@ -160,7 +164,16 @@ void main() {
     col += uSonne * ( pow( sd, 1400.0 ) * uScheibe + pow( sd, 48.0 ) * 0.22 + pow( sd, 5.0 ) * 0.14 );
     col = mix( col, mix( uWolke, col, 0.5 ), schleier );
   }
-  col = mix( col, wc, wolke * 0.92 );
+  // a bank of heaped clouds along the horizon, softened by distance
+  if ( uBank > 0.0 && h > -0.03 && h < 0.2 ) {
+    vec2 dn = normalize( d.xz + 1e-5 );
+    float top = 0.03 + 0.075 * fbm( dn * 2.4 + 1.7 + uZeit * 0.0015 ) + 0.045 * fbm( dn * 7.5 + 5.3 );
+    float bank = smoothstep( top, top - 0.01, h ) * uBank;
+    vec3 bc = mix( uWolkeSchatten, uWolke, smoothstep( top - 0.07, top - 0.006, h + 0.02 * fbm( dn * 30.0 ) ) );
+    bc = mix( bc, uHorizont, 0.42 ) + uSonne * pow( sd, 6.0 ) * 0.25;
+    col = mix( col, bc, bank );
+  }
+  col = mix( col, wc, wolke * mix( 0.92, 0.98, uMaler ) );
   gl_FragColor = vec4( col, 1.0 );
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -172,6 +185,7 @@ export class Himmel {
     this.u = {
       uZenit: { value: new THREE.Color() }, uHorizont: { value: new THREE.Color() }, uSonne: { value: new THREE.Color() }, uSonneDir: { value: new THREE.Vector3(0, 1, 0) },
       uWolke: { value: new THREE.Color() }, uWolkeDunkel: { value: new THREE.Color() }, uGlut: { value: new THREE.Color() }, uMond: { value: 0 }, uSterne: { value: 0 }, uWolken: { value: 0.5 }, uZeit: { value: 0 }, uScheibe: { value: 8 },
+      uWolkeSchatten: { value: new THREE.Color() }, uMaler: { value: 0 }, uBank: { value: 0 },
     };
     this.mat = new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: VERT, fragmentShader: FRAG, side: THREE.BackSide, depthWrite: false, fog: false });
     this.kuppel = new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), this.mat);
@@ -214,6 +228,7 @@ export class Himmel {
     u.uZenit.value.set(z.zenit); u.uHorizont.value.set(z.horizont); u.uSonne.value.set(z.sonne); u.uSonneDir.value.copy(this.dir);
     u.uWolken.value = z.wolken[0]; u.uWolke.value.set(z.wolken[1]); u.uWolkeDunkel.value.set(z.wolken[2]); u.uSterne.value = z.sterne; u.uScheibe.value = z.scheibe;
     u.uMond.value = z.mond ? 1 : 0; u.uGlut.value.set(z.glut || '#000000');
+    u.uWolkeSchatten.value.set(z.wolken[3] || z.wolken[2]); u.uMaler.value = z.maler || 0; u.uBank.value = z.bank || 0;
     this.sonne.color.set(z.sonne); this.sonne.intensity = z.sonneStark;
     this.hemi.color.set(z.hemi[0]); this.hemi.groundColor.set(z.hemi[1]); this.hemi.intensity = z.hemi[2];
     this.renderer.toneMappingExposure = z.belichtung;
