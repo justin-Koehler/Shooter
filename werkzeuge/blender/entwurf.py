@@ -17,6 +17,7 @@ from gemeinsam import leeren
 
 ZIEL = os.path.normpath(os.path.join(HIER, '..', '..', 'doku', 'entwuerfe'))
 RAD = math.radians
+GROB = 0          # 0 = Entwurfsbild, 1 = Spielmodell, 2 = klein, 3 = fern (legion.py setzt das)
 
 # Farben von Brask Bau (wie die übrigen Roboter): Baugelb, Anthrazit, Warnrot, Glut
 GELB, GELB_D = 'f2c21a', 'c9950f'
@@ -43,8 +44,8 @@ def stoff(name, hexf, rau=0.5, metall=0.0, leucht=0.0):
 
 def _fertig(o, m, fase=0.0, glatt=False):
     o.data.materials.append(m)
-    if fase > 0:
-        md = o.modifiers.new('fase', 'BEVEL'); md.width = fase; md.segments = 3; md.limit_method = 'ANGLE'; md.angle_limit = RAD(30)
+    if fase > 0 and GROB < 2 and (GROB == 0 or fase >= 0.02):
+        md = o.modifiers.new('fase', 'BEVEL'); md.width = fase; md.segments = 1 if GROB else 3; md.limit_method = 'ANGLE'; md.angle_limit = RAD(30)
     if glatt:
         for p in o.data.polygons:
             p.use_smooth = True
@@ -59,20 +60,21 @@ def kasten(gr, ort, m, fase=0.012, dreh=(0, 0, 0)):
 
 
 def rolle(r, lang, ort, m, achse='z', r2=None, ecken=24, fase=0.006, dreh=None):
+    ecken = (max(8, ecken // 2), max(5, ecken // 4), max(4, ecken // 6))[GROB - 1] if GROB else ecken
     d = dreh if dreh is not None else {'z': (0, 0, 0), 'x': (0, math.pi / 2, 0), 'y': (-math.pi / 2, 0, 0)}[achse]
     bpy.ops.mesh.primitive_cone_add(vertices=ecken, radius1=r, radius2=r if r2 is None else r2, depth=lang, location=ort, rotation=d)
     return _fertig(bpy.context.active_object, m, fase, glatt=True)
 
 
 def ball(r, ort, m, massstab=(1, 1, 1)):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=r, location=ort)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=(32, 12, 7, 5)[GROB], ring_count=(16, 7, 4, 3)[GROB], radius=r, location=ort)
     o = bpy.context.active_object; o.scale = massstab
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     return _fertig(o, m, 0, glatt=True)
 
 
 def ring(R, r, ort, m, dreh=(0, 0, 0)):
-    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, major_segments=40, minor_segments=12, location=ort, rotation=dreh)
+    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, major_segments=(40, 16, 10, 8)[GROB], minor_segments=(12, 6, 4, 3)[GROB], location=ort, rotation=dreh)
     return _fertig(bpy.context.active_object, m, 0, glatt=True)
 
 
@@ -153,7 +155,7 @@ def nieter(M=None):
 
 # ------------------------------------------------------------------------------------------------ die Drohne
 
-def drohne(M=None):
+def drohne(M=None, neig=8):
     with sammle() as alle:
         gelb, gelbd = stoff('lack', GELB, 0.42), stoff('lack', GELB_D, 0.5)
         dunkel, stahl = stoff('metall', DUNKEL, 0.45, 0.5), stoff('metall', STAHL, 0.35, 0.8)
@@ -179,7 +181,7 @@ def drohne(M=None):
         for s in (1, -1):
             mitte = Vector((0.0, 0.56 * s, Z + 0.07))
             glied((0, 0.18 * s, Z + 0.04), (0, 0.36 * s, Z + 0.07), 0.07, dunkel, breit=0.12)
-            kipp = (RAD(8 * s), 0, 0)
+            kipp = (RAD(neig * s), 0, 0)
             ring(0.205, 0.035, mitte, gelb, kipp)
             ring(0.205, 0.012, mitte + Vector((0, 0, 0.036)), schwarz, kipp)
             rolle(0.045, 0.09, mitte, dunkel, dreh=kipp)
@@ -288,7 +290,7 @@ def stoffe():
 OESE_LAEUFER = Vector((-0.17, 0, 1.83))      # Kranöse: daran hängt er unter dem Schiff
 
 
-def laeufer(p=0.0, M=None):
+def laeufer(p=0.0, M=None, w_waffe=None, w_halt=None):
     """Räumtrupp. p = 0 steht, 1 = Beine angezogen und Arme unten (hängt am Schiff)."""
     S = stoffe(); gelb, gelbd, dunkel, stahl, rot = S['gelb'], S['gelbd'], S['dunkel'], S['stahl'], S['rot']
     L = lambda a, b: Vector(a).lerp(Vector(b), p)
@@ -345,7 +347,7 @@ def laeufer(p=0.0, M=None):
             rolle(0.052, 0.05, (0.66, -0.43, 1.21), dunkel, 'x')
             rolle(0.03, 0.01, (0.69, -0.43, 1.21), S['glut'], 'x')
             rolle(0.085, 0.08, (0.27, -0.43, 1.07), rot, 'y')
-        drehe_um(waffe, elb, 'Y', 82 * p)
+        drehe_um(waffe, elb, 'Y', 82 * p if w_waffe is None else w_waffe)
         # linker Arm: erhobene Hand mit rotem Halt-Licht ("Please step back.")
         sch, elb, hand = (0, 0.4, 1.5), Vector((0.06, 0.45, 1.2)), Vector((0.36, 0.43, 1.42))
         glied(sch, elb, 0.09, dunkel)
@@ -358,10 +360,10 @@ def laeufer(p=0.0, M=None):
             for dy in (-0.07, 0, 0.07):
                 kasten((0.055, 0.058, 0.13), (0.445, 0.43 + dy, 1.61), gelbd, 0.02, (0, RAD(-14), 0))
             kasten((0.055, 0.1, 0.055), (0.415, 0.3, 1.47), gelbd, 0.02, (RAD(-25), RAD(-14), 0))
-        drehe_um(halt, elb, 'Y', 105 * p)
+        drehe_um(halt, elb, 'Y', 105 * p if w_halt is None else w_halt)
     if M is not None:
         bewege(alle, M)
-    return dict(name='laeufer', mitte=(0.05, 0, 0.97), weite=2.05, teile=alle, blatt=dict(
+    return dict(name='laeufer', mitte=(0.05, 0, 0.97), weite=2.05, teile=alle, waffe=waffe, halt=halt, blatt=dict(
         titel='THE WALKER  ·  crew robot concept', unter='Brask Construction clearance crew · 1.9 m tall · always works in pairs',
         zeilen=['Job: clears the street. Raised hand with a red stop light – “Please step back.”',
                 'Hard hat with a brim: the glowing visor sits in its shadow. One arm is a rivet gun',
@@ -459,11 +461,10 @@ HAKEN_X = (2.3, 1.1, -0.1, -1.3, -2.5)       # fünf Haken unter dem Träger
 HAKEN_Z = -0.98
 
 
-def schiff():
+def schiff(H=7.6, offen=(0, 1), fracht=True, szene=True, nieter_n=7, docks=4):
     """Fliegender Portalkran: Träger mit Kopf, vier Mantelrotoren, darunter fünf Haken – die Roboter hängen an ihren Kranösen."""
     S = stoffe(); gelb, gelbd, dunkel, stahl, rot, hell = S['gelb'], S['gelbd'], S['dunkel'], S['stahl'], S['rot'], S['hell']
-    H = 7.6                                   # Schwebehöhe des Trägers im Bild
-    offen = (0, 1)                            # diese Haken haben schon losgelassen
+    # H: Schwebehöhe des Trägers im Bild, offen: diese Haken haben schon losgelassen
     with sammle() as alle:
         # Träger: gelber Kastenholm, dunkler Motorbuckel, rotes Band hinter dem Kopf, Warnstreifen am Heck
         kasten((7.2, 1.5, 0.8), (0, 0, 0), gelb, 0.22)
@@ -522,6 +523,8 @@ def schiff():
                 rolle(0.075, 0.04, (x, 0.765 * s, -0.2), S['gruen'] if auf else S['bern'], 'y')
                 rolle(0.1, 0.03, (x, 0.755 * s, -0.2), dunkel, 'y')
     bewege(alle, Matrix.Translation((0, 0, H)))
+    if not fracht:
+        return dict(name='schiff', teile=alle)
     # Fracht: drei hängen noch, einer fällt, einer steht schon unten. Vorlagen werden einmal gebaut und dann kopiert.
     T, R = Matrix.Translation, Matrix.Rotation
     def vorlage(bauer, *a):
@@ -532,22 +535,23 @@ def schiff():
     for i, x in enumerate(HAKEN_X):
         if i not in offen:
             kopie(haengt, T(Vector((x, 0, H + HAKEN_Z + 0.02)) - OESE_LAEUFER))
-    laeufer(0.5, T((HAKEN_X[1] + 0.25, 0, 2.5)) @ R(RAD(9), 4, 'Y'))
-    laeufer(0.0, T((HAKEN_X[0] + 0.9, -1.5, 0)) @ R(RAD(-38), 4, 'Z'))
+    if szene:
+        laeufer(0.5, T((HAKEN_X[1] + 0.25, 0, 2.5)) @ R(RAD(9), 4, 'Y'))
+        laeufer(0.0, T((HAKEN_X[0] + 0.9, -1.5, 0)) @ R(RAD(-38), 4, 'Z'))
     # Nieter: haften mit ihren Magnetfüßen kopfüber unter dem Träger und an seinen Flanken, einige lassen sich fallen
-    for k in range(7):
+    for k in range(nieter_n):
         x = 2.9 - k * 0.95
         for s in (1, -1):
             kopie(N, T((x, 0.52 * s, H - 0.4)) @ R(math.pi, 4, 'X') @ R(RAD(90 * s + 15 * (k % 3 - 1)), 4, 'Z'))
             if k % 2 == 0:
                 kopie(N, T((x - 0.45, 0.75 * s, H + 0.02)) @ R(RAD(-90 * s), 4, 'X') @ R(RAD(90 + 20 * (k % 3 - 1)), 4, 'Z'))
-    for x, y, z, w in ((-1.6, 1.3, 4.6, 40), (-2.3, -1.1, 3.1, -70), (-0.7, 1.9, 1.5, 160), (-2.6, 0.9, 0.0, 20), (-1.2, -2.2, 0.0, -50)):
+    for x, y, z, w in ((-1.6, 1.3, 4.6, 40), (-2.3, -1.1, 3.1, -70), (-0.7, 1.9, 1.5, 160), (-2.6, 0.9, 0.0, 20), (-1.2, -2.2, 0.0, -50)) if szene else ():
         kopie(N, T((x, y, z)) @ R(RAD(w), 4, 'Z') @ R(RAD(25 if z > 0 else 0), 4, 'Y'))
     # Drohnen: hängen an Kupplungen unter den vier Rotor-Armen; eine hat abgekoppelt und fliegt voraus
     S = stoffe()
-    for sx in (1, -1):
-        for sy in (1, -1):
-            x, y = 2.5 * sx - 0.1, 1.25 * sy; frei = sx > 0 and sy < 0
+    for sx, sy in ((-1, 1), (-1, -1), (1, 1), (1, -1))[4 - docks:]:
+        if True:
+            x, y = 2.5 * sx - 0.1, 1.25 * sy; frei = sx > 0 and sy < 0 and szene
             kasten((0.5, 0.5, 0.16), (x, y, H + 0.03), S['dunkel'], 0.04)
             rolle(0.07, 0.04, (x + 0.3, y, H + 0.03), S['gruen'] if frei else S['bern'], 'x')
             if frei:
@@ -703,7 +707,7 @@ def gitter(a, b, breit, m, felder=8, r=0.22):
             stange(p[0].lerp(p[1], t0), q[0].lerp(q[1], t1), r * 0.6, m, ecken=6)
 
 
-def polier():
+def polier(kulisse=True, G=None):
     """Brask-Bauarbeiter in Kran-Größe: alles an ihm ist eine Maschine, die es so groß wirklich gibt."""
     S = stoffe(); gelb, gelbd, dunkel, stahl, rot, hell = S['gelb'], S['gelbd'], S['dunkel'], S['stahl'], S['rot'], S['hell']
     gelb, gelbd, creme = stoff('lack', 'e8641b', 0.45), stoff('lack', 'b9480f', 0.5), stoff('lack', 'e9e4d6', 0.5)   # Koloss ist orange-weiß, nicht Brask-gelb wie die Kleinen
@@ -738,7 +742,8 @@ def polier():
         for k in (0.8, 3.2):
             ring(6.3, 0.42, (1, k * s, 38), gelb, (RAD(90), 0, RAD(14)))
     rolle(1.9, 0.8, (7.1, 0, 37.0), dunkel, 'x', fase=0)
-    rolle(1.45, 0.4, (7.45, 0, 37.0), S['glut'], 'x', fase=0)
+    k = rolle(1.45, 0.4, (7.45, 0, 37.0), S['glut'], 'x', fase=0)
+    if G is not None: G['kern'] = [k]
     for k in range(5):
         kasten((4.2, 12, 1.25), (-6.6, 0, 34.6 + k * 1.5), beton, 0.2)
     for s in (1, -1):
@@ -760,10 +765,11 @@ def polier():
     for dy in (-3.1, 3.1):
         stange((5.6, 1.5 + dy, 45.9), (5.9, 1.5 + dy, 50.6), 0.18, creme, ecken=8)
     stange((0.2, -2.6, 46), (0.2, -2.6, 55.5), 0.16, stahl, ecken=8)
-    ball(0.45, (0.2, -2.6, 55.8), S['rotlicht'])
+    l1 = ball(0.45, (0.2, -2.6, 55.8), S['rotlicht'])
     rolle(0.6, 0.9, (0.5, 1.5, 51.7), S['bern'], 'z', fase=0)
     # rechter Arm: Turmkran-Ausleger mit Laufkatze, Seil, Hakenflasche und Abrissbirne; rote Flugwarnlichter
     sch, elb, spitze = Vector((0.5, -12.5, 39.5)), Vector((2.5, -14.5, 30.5)), Vector((27, -14.5, 36.5))
+    vor = set(bpy.data.objects)
     stange(sch, elb, 2.1, dunkel, ecken=24)
     ball(2.7, elb, gelb)
     gitter(elb, spitze, 3.6, creme, 9)
@@ -773,8 +779,10 @@ def polier():
     kasten((1.6, 1.0, 2.0), k0 + Vector((0, 0, -11.8)), gelb, 0.3)
     stange(k0 + Vector((0, 0, -12.8)), k0 + Vector((0, 0, -14.6)), 0.2, stahl, ecken=8)
     ball(2.6, k0 + Vector((0, 0, -16.8)), dunkel, (1, 1, 1.12))
-    ball(0.45, spitze + Vector((0.3, 0, 1.8)), S['rotlicht'])
-    ball(0.45, elb.lerp(spitze, 0.5) + Vector((0, 0, 3.1)), S['rotlicht'])
+    l2 = [ball(0.45, spitze + Vector((0.3, 0, 1.8)), S['rotlicht']), ball(0.45, elb.lerp(spitze, 0.5) + Vector((0, 0, 3.1)), S['rotlicht'])]
+    if G is not None:
+        G['ra'] = [o for o in bpy.data.objects if o not in vor and o not in l2]; G['ra_sch'] = sch; G['l1'] = [l1]; G['l2'] = l2
+        vor = set(bpy.data.objects)
     # linker Arm: Baggerausleger mit Hydraulikzylindern, Stiel und Löffel mit Zähnen
     sch, elb, wr = Vector((0.5, 12.5, 39.5)), Vector((9.5, 14, 33.5)), Vector((13.5, 14, 21.5))
     glied(sch, elb, 3.0, gelb, breit=2.6, fase=0.5)
@@ -790,6 +798,10 @@ def polier():
         for dy in (-2.1, -0.7, 0.7, 2.1):
             stange(wr + Vector((3.6, dy, -4.6)), wr + Vector((5.6, dy, -5.4)), 0.5, hell, 0.08, 10)
     drehe_um(loeffel, wr, 'Y', -22)
+    if G is not None:
+        G['la'] = [o for o in bpy.data.objects if o not in vor]; G['la_sch'] = sch
+    if not kulisse:
+        return dict(name='polier')
     # Maßstab: Mole mit zwei Lagerhäusern (12 m) und einem echten Hafenkran
     grau = stoff('lack', '39414d', 0.8)
     kasten((60, 9, 3), (38, -36, 0.6), grau, 0.3)

@@ -2,6 +2,7 @@
 // rote Positionslichter, ein offener Frachtraum, der beim Absetzen orange leuchtet, und ein Lichtkegel auf die Straße.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { ausModell } from './flotte.js';
 
 const _v = new THREE.Vector3();
 
@@ -37,10 +38,13 @@ function triebwerk() {
 }
 
 export class Landungsbild {
-  constructor(scene, rauch, schuss) {
+  // modell: the Skyhook from legion.glb (flying crane, four ducted rotors baked in); without it the old wedge ship
+  constructor(scene, rauch, schuss, modell = null) {
     this.scene = scene; this.rauch = rauch; this.schuss = schuss;
-    this.stoff = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.65 });
-    this.rumpfGeo = rumpf(); this.twGeo = triebwerk();
+    this.stoff = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: modell ? 0.3 : 0.65 });
+    this.sky = !!modell;
+    if (modell) { [this.rumpfGeo, this.glutGeo] = ausModell(modell); this.glutStoff = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }); } else this.rumpfGeo = rumpf();
+    this.twGeo = triebwerk();
     this.glut = new THREE.MeshBasicMaterial({ color: 0xff8a3a });
     this.schub = new THREE.MeshBasicMaterial({ color: 0xff7a2a, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
     this.rotLicht = new THREE.MeshBasicMaterial({ color: 0xff2010 });
@@ -52,21 +56,24 @@ export class Landungsbild {
   _baue() {
     const o = new THREE.Group();
     const r = new THREE.Mesh(this.rumpfGeo, this.stoff); r.castShadow = true; o.add(r);
-    const ck = new THREE.Mesh(K(1.4, 0.22, 1.6), this.cockpit); ck.position.set(0, 0.85, -2.6); o.add(ck);
+    const S = this.sky;
+    if (S) o.add(new THREE.Mesh(this.glutGeo, this.glutStoff));
+    else { const ck = new THREE.Mesh(K(1.4, 0.22, 1.6), this.cockpit); ck.position.set(0, 0.85, -2.6); o.add(ck); }
     const tw = [];
-    for (const [x, z] of [[-3.2, -0.6], [3.2, -0.6], [-2.6, 3.4], [2.6, 3.4]]) {
-      const g = new THREE.Group(); g.position.set(x, 0.1, z); o.add(g);
-      const m = new THREE.Mesh(this.twGeo, this.stoff); m.castShadow = true; g.add(m);
-      const gl = new THREE.Mesh(new THREE.CircleGeometry(0.6, 12), this.glut); gl.rotation.x = Math.PI / 2; gl.position.y = -0.82; g.add(gl);
-      const s = new THREE.Mesh(new THREE.ConeGeometry(0.62, 3.2, 10, 1, true), this.schub); s.rotation.x = Math.PI; s.position.y = -2.4; g.add(s);
+    // Skyhook: the ducts are part of the hull, here only their glow and thrust (they tilt as a whole)
+    for (const [x, z] of S ? [[-2.78, -2.4], [2.78, -2.4], [-2.78, 2.6], [2.78, 2.6]] : [[-3.2, -0.6], [3.2, -0.6], [-2.6, 3.4], [2.6, 3.4]]) {
+      const g = new THREE.Group(); g.position.set(x, S ? 0.38 : 0.1, z); o.add(g);
+      if (!S) { const m = new THREE.Mesh(this.twGeo, this.stoff); m.castShadow = true; g.add(m); }
+      const gl = new THREE.Mesh(new THREE.CircleGeometry(S ? 0.9 : 0.6, 12), this.glut); gl.rotation.x = Math.PI / 2; gl.position.y = S ? -0.22 : -0.82; g.add(gl);
+      const s = new THREE.Mesh(new THREE.ConeGeometry(S ? 0.95 : 0.62, 3.2, 10, 1, true), this.schub); s.rotation.x = Math.PI; s.position.y = S ? -1.8 : -2.4; g.add(s);
       tw.push({ g, s });
     }
     const lichter = [];
-    for (const [x, y, z] of [[-3.8, 0.3, 1.8], [3.8, 0.3, 1.8], [0, 2.7, 3.6]]) {
+    for (const [x, y, z] of S ? [[-4.05, 0.38, -2.4], [4.05, 0.38, 2.6], [0, 1.0, 3.6]] : [[-3.8, 0.3, 1.8], [3.8, 0.3, 1.8], [0, 2.7, 3.6]]) {
       const l = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 4), this.rotLicht); l.position.set(x, y, z); o.add(l); lichter.push(l);
     }
-    const bucht = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.0), new THREE.MeshBasicMaterial({ color: 0x000000 }));
-    bucht.rotation.x = Math.PI / 2; bucht.position.set(0, -0.96, 1.4); o.add(bucht);
+    const bucht = new THREE.Mesh(S ? new THREE.PlaneGeometry(0.6, 6.4) : new THREE.PlaneGeometry(3.2, 3.0), new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.DoubleSide }));
+    bucht.rotation.x = Math.PI / 2; if (S) bucht.position.set(0, -0.64, 0.1); else bucht.position.set(0, -0.96, 1.4); o.add(bucht);
     const kegel = new THREE.Mesh(new THREE.ConeGeometry(4, 12, 16, 1, true), this.kegelStoff);
     kegel.position.y = -7; o.add(kegel);
     this.scene.add(o);

@@ -21,6 +21,7 @@
 //   polizei    { ziel:[x,z], von:[[x,z],…] }  police officers come running (two from each point), take cover and fire at the robots
 import * as THREE from 'three';
 import { Flotte } from './flotte.js';
+import { alsObjekt } from './modelle.js';
 
 const ORANGE = 0xff6a1a;
 let _zeichen = null;
@@ -90,6 +91,17 @@ function rieseNetz() {
   const kern = b(9, 9, 1, 0, 84, -13.3, glut);                     // core
   const l1 = b(2.2, 2.2, 2.2, -29, 109, 0, rot), l2 = b(2.2, 2.2, 2.2, 29, 109, 0, rot);
   g.userData = { kern, lichter: [l1, l2], la, ra };
+  return g;
+}
+// the Foreman from legion.glb (front +x): arms la/ra swing about their local z, kern pulses, licht_a/licht_b blink
+function rieseAusModell(m) {
+  const koerper = new THREE.MeshLambertMaterial({ vertexColors: true, fog: false });
+  const glut = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, toneMapped: false });
+  const innen = alsObjekt(m, (art) => (art.startsWith('licht') ? glut : koerper)), T = innen.teil;
+  innen.traverse((x) => { x.castShadow = false; });
+  innen.rotation.y = Math.PI / 2;
+  const g = new THREE.Group(); g.add(innen);
+  g.userData = { kern: T.kern, lichter: [T.licht_a, T.licht_b], la: T.la, ra: T.ra, achse: 'z', mass: 3.8 };
   return g;
 }
 // a police officer on foot: dark blue uniform, cap, yellow vest, a pistol; blue light blinking on the shoulder
@@ -305,14 +317,14 @@ export class Ereignisse {
       this._laternen(e);
     } else if (e.was === 'invasion') {
       if (e.riese) {
-        const r = this.riese = this._netz(rieseNetz());
-        r.position.set(e.riese[0], -6, e.riese[1]); r.scale.setScalar(1.8);
+        const r = this.riese = this._netz(W.modelle && W.modelle.riese ? rieseAusModell(W.modelle.riese) : rieseNetz());
+        r.position.set(e.riese[0], -6, e.riese[1]); r.scale.setScalar(r.userData.mass || 1.8);
         r.rotation.y = Math.atan2(-e.riese[0], -e.riese[1]) + Math.PI;   // faces the city
         r.userData.ziel = e.riese[1] - 160;
       }
       // the fleet is drawn instanced (flotte.js): a ship here is only an invisible Object3D that moves
       const n = e.n || 14, b = e.begleit || 0, [vx, vz] = e.von, [hx, hz] = e.halt, weit = Math.sqrt(Math.max(1, (n + b) / 16));
-      if (W.scene && !this.flotte) this.flotte = new Flotte(W.scene);
+      if (W.scene && !this.flotte) this.flotte = new Flotte(W.scene, W.modelle);
       for (let i = 0; i < n + b && this.flotte; i++) {
         const netz = { o: new THREE.Object3D(), lichter: [] }, art = i < n ? 'skyhook' : 'drohne';
         const a = i * 2.399, r = (18 + 70 * Math.sqrt(i / (n + b))) * weit;
@@ -544,7 +556,7 @@ export class Ereignisse {
       const u = r.userData;
       if (r.position.z > u.ziel) r.position.z -= 1.6 * dt;
       r.position.y = -6 + Math.sin(t * 0.7) * 1.2;
-      u.la.rotation.x = Math.sin(t * 0.7) * 0.15; u.ra.rotation.x = -Math.sin(t * 0.7) * 0.15;
+      const ax = u.achse || 'x'; u.la.rotation[ax] = Math.sin(t * 0.7) * 0.15; u.ra.rotation[ax] = -Math.sin(t * 0.7) * 0.15;
       const an = Math.sin(t * 3) > 0.3; for (const l of u.lichter) l.visible = an;
       u.kern.scale.setScalar(1 + Math.sin(t * 2) * 0.12);
     }

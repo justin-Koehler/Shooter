@@ -124,7 +124,7 @@ export class Kampfbild {
     this.zeit = 0;
     this.rauch = new Rauch(scene, modelle && modelle.viele !== undefined ? modelle.viele : 1);
     this.boss = new Bossbild(scene, schuss); this.boss.rauch = this.rauch;
-    this.schwarm = new Schwarmbild(scene, 170, !(modelle && modelle.viele < 1));
+    this.schwarm = new Schwarmbild(scene, 170, !(modelle && modelle.viele < 1), modelle && modelle.krabbler);
   }
 
   _figur(art, a) {

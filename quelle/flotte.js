@@ -4,6 +4,18 @@
 // A ship in the game logic is only an invisible Object3D (position, rotation); zeichne() copies those into the instances.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { flach } from './modelle.js';
+
+// A Blender model (legion.glb, front +x) as [body, glow] geometry with front -z; 'licht…' parts are the glow.
+export function ausModell(modell, mass = 1) {
+  const L = flach(modell), dreh = new THREE.Matrix4().makeRotationY(Math.PI / 2).scale(new THREE.Vector3(mass, mass, mass));
+  const teil = (glut) => {
+    const g = L.filter((t) => t.art.startsWith('licht') === glut).map((t) => {
+      const n = t.geo.index ? t.geo.toNonIndexed() : t.geo.clone(); n.deleteAttribute('uv'); return n.applyMatrix4(dreh); });
+    return g.length ? mergeGeometries(g) : new THREE.BufferGeometry();
+  };
+  return [teil(false), teil(true)];
+}
 
 const GELB = '#f2c21a', GELB_D = '#c9950f', DUNKEL = '#23262c', ROT = '#c8321e', STAHL = '#5c6068', GLUT = '#ff6a1f';
 
@@ -64,12 +76,15 @@ const MAX = { skyhook: 64, drohne: 64 };
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3();
 
 export class Flotte {
-  constructor(scene) {
+  // modelle: legion.glb (skyhook_fern, spaeher); without it the procedural shapes below are used
+  constructor(scene, modelle = null) {
+    const M = modelle || {};
+    const formen = { skyhook: M.skyhook_fern ? ausModell(M.skyhook_fern) : skyhookGeo(), drohne: M.spaeher ? ausModell(M.spaeher, 3.5) : drohneGeo() };
     const koerper = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.3 });
     const glut = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
     const mesh = (geo, stoff, n) => { const m = new THREE.InstancedMesh(geo, stoff, n); m.count = 0; m.frustumCulled = false; scene.add(m); return m; };
     this.arten = {};
-    for (const [art, [k, g]] of [['skyhook', skyhookGeo()], ['drohne', drohneGeo()]]) this.arten[art] = [mesh(k, koerper, MAX[art]), mesh(g, glut, MAX[art])];
+    for (const [art, [k, g]] of Object.entries(formen)) this.arten[art] = [mesh(k, koerper, MAX[art]), mesh(g, glut, MAX[art])];
     // one blinking red light per ship: grows with distance so the swarm stays readable as points (fog off)
     this.licht = mesh(new THREE.SphereGeometry(0.22, 6, 4), new THREE.MeshBasicMaterial({ color: 0xff2a14, fog: false, toneMapped: false }), MAX.skyhook + MAX.drohne);
   }

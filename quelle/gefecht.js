@@ -41,7 +41,7 @@ export class Gefecht {
     this.pbild = null;
     this._schieber = [];
     this.landungen = new Landungen();   // Landeschiffe bringen die Roboter
-    this.lbild = new Landungsbild(o.scene, this.bild.rauch, o.schuss);
+    this.lbild = new Landungsbild(o.scene, this.bild.rauch, o.schuss, o.modelle && o.modelle.skyhook);
     this._schiffWeg = [];
     this.uhr = 0;
     this.abreissbar = [];         // plaza cover boxes the Breaker may tear down (main.js fills it)

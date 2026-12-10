@@ -2,6 +2,7 @@
 // glühendes Auge) – hundert Stück kosten kaum mehr als ein einzelner Roboter.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { ausModell } from './flotte.js';
 
 const _m = new THREE.Matrix4(), _b = new THREE.Matrix4(), _r = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(1, 1, 1), _e = new THREE.Euler(), _c = new THREE.Color();
 const NULL = new THREE.Matrix4().makeScale(0, 0, 0);
@@ -14,6 +15,12 @@ function farbig(geo, hex, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
   for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
   g.setAttribute('color', new THREE.BufferAttribute(a, 3));
   return g;
+}
+
+// Der Nieter aus legion.glb: Wurzel = Körper, satz_a/satz_b = die zwei Beindiagonalen, auge = die glühenden Teile.
+function ausGlb(m) {
+  const k = m.kinder, alle = (x) => { const [a, b] = ausModell(x); return b.attributes.position ? mergeGeometries([a, b]) : a; };
+  return { koerper: ausModell({ teile: m.teile, kinder: {} })[0], satzA: alle(k.satz_a), satzB: alle(k.satz_b), auge: ausModell(k.auge)[1] };
 }
 
 // Vorne ist -z (wie bei den Robotern, gier = 0 schaut nach -z).
@@ -39,9 +46,9 @@ function formen() {
 }
 
 export class Schwarmbild {
-  constructor(scene, n = 160, schatten = true) {
+  constructor(scene, n = 160, schatten = true, modell = null) {
     this.n = n; this.frei = []; this.belegt = new Map();
-    const f = formen();
+    const f = modell && modell.kinder && modell.kinder.satz_a ? ausGlb(modell) : formen();
     const stoff = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.7 });
     const netz = (geo, mat) => {
       const im = new THREE.InstancedMesh(geo, mat, n);
