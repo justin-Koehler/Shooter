@@ -26,9 +26,10 @@ def rd(o, w, seg=2):
     return W.runde(o, w, seg)
 
 
-def neu(name, v, f, m):
+def neu(name, v, f, m, recalc=True):
     me = bpy.data.meshes.new(name); me.from_pydata(v, [], f)
-    bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bm.to_mesh(me); bm.free()
+    if recalc:
+        bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bm.to_mesh(me); bm.free()
     o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o)
     if m is not None:
         me.materials.append(m)
@@ -98,8 +99,12 @@ class Netz:
         _, v, f = self._l(m); n = len(v); v += [tuple(p_) for p_ in c]
         f += [[n + i for i in q_] for q_ in ((0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0))]
 
+    def tafel(self, S, x0, x1, z0, z1, a, m):
+        """Single quad in the wall plane of S at distance a, facing outwards."""
+        self.flaeche([S.M @ Vector((x, -a, z)) for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))], m)
+
     def objekte(self):
-        out = [neu(n, v, f, m) for n, (m, v, f) in self.d.items()]
+        out = [neu(n, v, f, m, False) for n, (m, v, f) in self.d.items()]
         self.d = {}
         return out
 
