@@ -195,15 +195,16 @@ KOPF = [   # (z über Augenhöhe, cy, rx, ry_vorn, ry_hinten, n) – stilisierte
     (-0.126, -0.019, 0.022, 0.070, 0.012, 2.2)]
 
 
-def gesicht(c, F, k=1.0, kiefer=1.0, laecheln=0.25, bart_zonen=True, weich_=0.0):
+def gesicht(c, F, k=1.0, kiefer=1.0, laecheln=0.25, bart_zonen=True, weich_=0.0, offen=0.0):
     """Kopf mit Gesicht um c (Augenhöhe, Mitte). F: haut, bart, auge, weiss, braue, lippe. weich_ 0..1: zarter (Frau):
     flacheres Kinn, kleinere Nase, schmale geschwungene Brauen, größere Augen mit Lidstrich, vollere Lippen. -> (teile, stationen)"""
-    w_ = weich_
+    w_, o_ = weich_, offen                        # offen 0..1: flachere Höhlen, größere, vorstehende Augen, Brauen höher
     c = Vector(c)
     st = []
     for z, cy, rx, yv, yh, n in reversed(KOPF):        # aufsteigend (form_bei)
         j = kiefer if z < -0.05 else 1.0
-        st.append((c.z + z * k, c.x, c.y + cy * k, rx * k * j, yv * k, yh * k, n))
+        zk = z * k * (1 - 0.08 * w_) if w_ and z < 0 else z * k      # zart: kürzeres Untergesicht
+        st.append((c.z + zk, c.x, c.y + cy * k, rx * k * j, yv * k, yh * k, n))
     st = fein(st, 2)
     o = loft('kopf', st, F['haut'], 32, winkel=80)
     me = o.data
@@ -214,8 +215,8 @@ def gesicht(c, F, k=1.0, kiefer=1.0, laecheln=0.25, bart_zonen=True, weich_=0.0)
         x, y, z = (q.co - c) / k
         vorn = max(0.0, -y / 0.09)
         d = V(0, 0, 0)
-        d.y -= 0.0055 * g(z - 0.020, 0.010) * max(0.0, 1 - (abs(x) / 0.072) ** 4) * vorn
-        d.y += 0.0045 * g(abs(x) - 0.033, 0.016) * g(z + 0.002, 0.011) * vorn
+        d.y -= 0.0055 * (1 - 0.5 * o_) * g(z - 0.020, 0.010) * max(0.0, 1 - (abs(x) / 0.072) ** 4) * vorn
+        d.y += 0.0045 * (1 - 0.5 * o_) * g(abs(x) - 0.033, 0.016) * g(z + 0.002, 0.011) * vorn
         d.x += math.copysign(0.0045, x) * g(abs(x) - 0.062, 0.016) * g(z + 0.024, 0.014) * vorn
         d.y -= 0.0060 * (1 - 0.6 * w_) * g(x, 0.022) * g(z + 0.103, 0.012) * vorn
         d.y -= 0.0030 * g(x, 0.016) * g(z + 0.068, 0.006) * vorn        # Unterlippe
@@ -235,17 +236,28 @@ def gesicht(c, F, k=1.0, kiefer=1.0, laecheln=0.25, bart_zonen=True, weich_=0.0)
                            fv(0, -0.040, 0.000)[0]], F['haut']))
     # Augen (dunkle Mandeln, leicht eingelassen) und kräftige Brauen
     for s in (-1, 1):
-        p, n = fv(s * 0.033, -0.002, -0.0018)
+        p, n = fv(s * 0.033, -0.002, -0.0018 + 0.0012 * o_)
         ra = ((1, 0, 0), n.cross(V(1, 0, 0)).cross(n), n)
-        e = 1 + 0.12 * w_
-        T.append(kugelform('auge', p, (0.0128 * k * e, 0.0060 * k, 0.0082 * k * e), F['weiss'], ra, 10, 6))
-        T.append(kugelform('iris', p + n * 0.0038 * k + V(-s * 0.0012 * k, 0, 0), (0.0056 * k * e, 0.0030 * k, 0.0066 * k * e), F['auge'], ra, 8, 5))
-        br = [fv(s * x, z + w_ * h, 0.0095)[0] for x, z, h in ((0.010, 0.017, 0.001), (0.024, 0.021, 0.004), (0.040, 0.022, 0.005), (0.056, 0.016, 0.001))]
-        bb = 1 - 0.4 * w_
+        e = 1 + 0.22 * w_
+        ri = 1 - 0.12 * w_
+        if o_:                                    # offene Augen: Rahmen Breite/Höhe/Tiefe, Iris, Pupille, Glanzpunkt
+            ra = ((1, 0, 0), n.cross(V(1, 0, 0)), n)
+            ip = p + V(-s * 0.0010 * k, 0, 0.0004 * k)
+            T.append(kugelform('auge', p, (0.0128 * k * e, 0.0074 * k * e, 0.0060 * k), F['weiss'], ra, 12, 8))
+            T.append(kugelform('iris', ip + n * 0.0036 * k, (0.0058 * k * e * ri, 0.0062 * k * e * ri, 0.0030 * k), F['auge'], ra, 10, 6))
+            T.append(kugelform('pupille', ip + n * 0.0058 * k, (0.0024 * k * e, 0.0026 * k * e, 0.0012 * k), F['braue'], ra, 8, 5))
+            T.append(kugelform('glanz', ip + n * 0.0064 * k + V(0.0016 * k, 0, 0.0026 * k), (0.0010 * k, 0.0010 * k, 0.0005 * k), F['weiss'], ra, 6, 4))
+        else:
+            T.append(kugelform('auge', p, (0.0128 * k * e, 0.0060 * k, 0.0082 * k * e), F['weiss'], ra, 10, 6))
+            T.append(kugelform('iris', p + n * 0.0038 * k + V(-s * 0.0012 * k, 0, 0), (0.0056 * k * e * ri, 0.0030 * k, 0.0066 * k * e * ri), F['auge'], ra, 8, 5))
+        br = [fv(s * x, z + w_ * h + 0.004 * o_, 0.0095 - 0.003 * o_)[0] for x, z, h in ((0.010, 0.017, 0.004), (0.024, 0.021, 0.008), (0.040, 0.022, 0.009), (0.056, 0.016, 0.005))]
+        bb = 1 - 0.6 * w_
         if w_ > 0:
-            lid = [fv(s * x, z, 0.0042)[0] for x, z in ((0.018, 0.003), (0.030, 0.0065), (0.044, 0.004), (0.050, 0.001))]
-            T.append(glied('lid', lid, [(0.0016 * k, 0.0012 * k)] * 4, F['auge'], (0, -1, 0), 6, 2.0, True, 2))
-        T.append(glied('braue', br, [(0.0055 * k * bb, 0.0032 * k), (0.0068 * k * bb, 0.0036 * k), (0.0062 * k * bb, 0.0034 * k), (0.004 * k * bb, 0.0025 * k)],
+            ea, eh = 0.0128 * e, (0.0074 if o_ else 0.0082) * e                   # Lidstrich auf der Oberkante, außen kleiner Schwung
+            lid = [fv(s * (0.033 + ea * t), -0.002 + eh * 0.95 * math.sqrt(max(0.0, 1 - t * t)) + (0.0016 if t > 1 else 0), 0.0010 + 0.0012 * o_)[0]
+                   for t in (-0.9, -0.45, 0.0, 0.45, 0.9, 1.22)]
+            T.append(glied('lid', lid, [(0.0011 * k, 0.0009 * k)] * 5 + [(0.0005 * k, 0.0005 * k)], F['braue'], (0, -1, 0), 6, 2.0, True, 2))
+        T.append(glied('braue', br, [(0.0055 * k * bb, 0.0032 * k * bb), (0.0068 * k * bb, 0.0036 * k * bb), (0.0062 * k * bb, 0.0034 * k * bb), (0.004 * k * bb, 0.0025 * k * bb)],
                        F['braue'], (0, -1, 0), 8, 2.2, True, 2))
     # Mund: schmal, ein Mundwinkel etwas höher (schiefes Grinsen)
     mp = [fv(x, -0.058 + laecheln * 0.016 * max(x / 0.022, 0) ** 2, -0.0008)[0] for x in (-0.022, -0.011, 0.0, 0.011, 0.023)]

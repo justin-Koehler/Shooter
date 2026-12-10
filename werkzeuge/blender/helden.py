@@ -49,7 +49,7 @@ def main():
     for w in wurzeln:
         n, hoehe, zmin = H.bericht(w)
         zahlen[w.name] = n
-        grenze = {'held_funke': 35000 if not os.environ.get('OHNE_GRENZE') else 99999}.get(w.name, 25000)
+        grenze = 35000 if w.name in ('held_funke', 'held_volta') else 25000
         assert n <= grenze, '%s: %d Dreiecke' % (w.name, n)
         assert abs(zmin) < 0.003, '%s steht nicht auf z = 0 (%.4f)' % (w.name, zmin)
     if len(namen) == len(HELDEN) or '+glb' in args:
@@ -60,7 +60,7 @@ def main():
         for w in wurzeln:
             name = w.name[5:]
             hoehe = {'granit': 2.1, 'volta': 1.75}.get(name, 1.85)
-            blick = {'funke': (0.41, -0.91, 0.0)}.get(name, (-0.58, -0.81, 0.0))   # Funke wie in der Lobby (Figur um −0.42 gedreht)
+            blick = {'funke': (0.41, -0.91, 0.0), 'volta': (0.41, -0.91, 0.0)}.get(name, (-0.58, -0.81, 0.0))   # wie in der Lobby (Figur um −0.42 gedreht)
             B.bild(w, os.path.join(H.BILDER, 'held_%s.png' % name), hoehe, blick)
             if '+nah' in args:
                 B.bild(w, os.path.join(SCHMIER, 'held_%s_nah.png' % name), hoehe, blick, aufl=(480, 480), nah=True)
