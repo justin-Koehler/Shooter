@@ -348,12 +348,18 @@ export class Schuss {
     this.lcdTex.needsUpdate = true;
   }
   lcdSichtbar(an) { if (this.lcd) this.lcd.visible = an; }
+  // the Blender axe (modelle/axt.glb) replaces the stand-in: handle along the hand, blade forward
+  setzeAxtModell(o) {
+    if (!this.axt) return;
+    while (this.axt.children.length) this.axt.remove(this.axt.children[0]);
+    const w = new THREE.Group(); o.rotation.x = Math.PI / 2; w.rotation.y = Math.PI; w.add(o); this.axt.add(w);   // glTF: handle along −z → up, blade forward
+  }
   // axe in the hand: an = shown (rifle hidden); schlag: { art, richtung, f 0..1 } or null; zieh 0..1 (drawing)
   axtStellung(an, richtung, schlag, zieh = 0) {
     if (!this.axt) return;
     this.axt.visible = an; this.gelenk.visible = !an;
     if (!an) return;
-    const ruhe = { links: [-0.05, -0.32, -0.55, 0.2, 0.9], oben: [0.18, -0.3, -0.5, 0.05, 0.1], rechts: [0.32, -0.3, -0.55, 0.2, -0.9] }[richtung] || [0.18, -0.3, -0.5, 0.05, 0.1];
+    const ruhe = { links: [0.02, -0.5, -0.6, -0.8, 0.95], oben: [0.22, -0.52, -0.58, -0.95, 0.3], rechts: [0.34, -0.5, -0.6, -0.8, -0.5] }[richtung] || [0.22, -0.52, -0.58, -0.95, 0.3];
     let [x, y, z, rx, rz] = ruhe; y -= zieh * 0.4;
     if (schlag) {
       const f = schlag.f, s = schlag.art === 'schwer';

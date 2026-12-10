@@ -1,5 +1,6 @@
 // Erzeugt von bauen.sh – nicht von Hand ändern.
 import autos from '../modelle/autos.glb';
+import axt from '../modelle/axt.glb';
 import bahn from '../modelle/bahn.glb';
 import bau_boerse from '../modelle/_gepackt/bau_boerse.glb';
 import bau_brask from '../modelle/_gepackt/bau_brask.glb';
@@ -31,4 +32,4 @@ import neon from '../modelle/neon.glb';
 import strasse from '../modelle/strasse.glb';
 import wache9 from '../modelle/_gepackt/wache9.glb';
 import waffe from '../modelle/waffe.glb';
-export default { autos, bahn, bau_boerse, bau_brask, bau_fischhalle, bau_funkhaus, bau_glockenhof, bau_kai3, bau_klinikum, bau_leuchtfeuer, bau_markthalle, bau_praesidium, bau_rathaus, bau_sternentheater, bau_technikmuseum, bau_umspannwerk, bau_werft, bau_zentralstation, bau_zollhof, boden, dinge, fassade, haeuser, hafen, helden, kampf, legion, leute, neon, strasse, wache9, waffe, };
+export default { autos, axt, bahn, bau_boerse, bau_brask, bau_fischhalle, bau_funkhaus, bau_glockenhof, bau_kai3, bau_klinikum, bau_leuchtfeuer, bau_markthalle, bau_praesidium, bau_rathaus, bau_sternentheater, bau_technikmuseum, bau_umspannwerk, bau_werft, bau_zentralstation, bau_zollhof, boden, dinge, fassade, haeuser, hafen, helden, kampf, legion, leute, neon, strasse, wache9, waffe, };

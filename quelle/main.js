@@ -16,7 +16,7 @@ import { Ereignisse } from './ereignisse.js';
 import { Glut, Freileitung, LEITUNG } from './glutleitung.js';
 import { kampagneNachLichthafen } from './lichtkampagne.js';
 import { vorlagen } from './strasse.js';
-import { ladeGlb, flach } from './modelle.js';
+import { ladeGlb, flach, alsObjekt } from './modelle.js';
 import MODELLDATEN from './_modelldaten.js';
 import { Raum } from './kollision.js';
 import { Verkehr, ampelPhase } from './verkehr.js';
@@ -124,6 +124,7 @@ async function start() {
   // legion.glb (werkzeuge/blender/legion.py): the designed robots, Skyhook and the Foreman replace the old ones of the same name
   const mHafen = await lade('hafen');   // harbour kit (hafenbild.js)
   const mLeute = await lade('leute');   // people of the story events (leute.js)
+  const mHelden = await lade('helden'), mAxt = await lade('axt');   // Funke's body for the shoulder view, the fire axe (werkzeuge/blender/axt.py)
   const mKampf = mKampfAlt || mLegion ? { ...(mKampfAlt || {}), ...(mLegion || {}) } : null;
   const V = vorlagen();
   if (mStadt) for (const n in mStadt) V[n] = flach(mStadt[n]);
@@ -1001,6 +1002,18 @@ async function start() {
   let zuletzt = performance.now(), fpsZeit = 0, fpsBilder = 0, zeitlupe = 0, regler = neuerRegler(), finUhr = 0, finAlt = null, finZahl = 0;
   // Funke's axe (axt.js): weapon, stance, duel with a big robot, shoulder camera while locked on
   const axt = new Axt(), selbstbild = new Partnerbild(scene);
+  // the models (vertex colours, like the lobby): the axe in the first-person hand and on Funke's body in the shoulder view
+  const figurStoffe = {}, figurStoff = (art) => figurStoffe[art] || (figurStoffe[art] = /^(leucht|licht|glimm)/.test(art) ? new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })
+    : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: art === 'metall' ? 0.3 : art === 'lack' ? 0.35 : 0.65, metalness: art === 'metall' ? 0.8 : art === 'gold' ? 0.7 : 0.05 }));
+  const axtModell = () => { if (!mAxt || !mAxt.axt) return null; const o = alsObjekt(mAxt.axt, figurStoff); o.traverse((q) => { q.frustumCulled = false; }); return o; };
+  { const m = axtModell(); if (m) schuss.setzeAxtModell(m); }
+  let selbstFigur = null;
+  if (mHelden && mHelden.held_funke) {
+    selbstFigur = alsObjekt(mHelden.held_funke, figurStoff); selbstFigur.visible = false; scene.add(selbstFigur);
+    const am = axtModell(), hand = selbstFigur.teil.arm_r;
+    if (am && hand) { am.position.set(0, -0.7, 0.1); am.rotation.set(Math.PI / 2, 0, 0); hand.add(am); }
+  }
+  const BAU_SPERRE = [77, 133].flatMap((z) => [-4.5, -1.5, 1.5, 4.5].map((x) => ({ x, z })));
   let waffe = 'gewehr', feuerAlt = false, axtGier = null, axtNick = null, duell = null, schulter = 0;
   // rescue moments (ereignisse.js 'rettung'): now and then a burning car with someone trapped – in fights and in the city
   let rettUhr = 25;
@@ -1206,6 +1219,7 @@ async function start() {
     const phase = ampelPhase(spiel.uhr);
     himmel.ampel(phase);
     spiel.hindernisse = [spieler.k];
+    if (ereignisse.bauRobo) spiel.hindernisse.push(...BAU_SPERRE);   // the building site closes Plaza Street (prologue): traffic stops at the fence
     verkehr.schritt(dt, phase, spieler.flug || imMenue ? null : spiel.hindernisse);
     fuhrpark.schritt(kamera, imMenue ? null : spieler.k, dt);
     W.detailSchritt(kamera.position, STUFEN[spiel.stufe].fassade);
@@ -1622,10 +1636,17 @@ async function start() {
       const s = schulter, fx = -Math.sin(spieler.gier), fz = -Math.cos(spieler.gier);
       kamera.position.x += (-fx * 3.2 + fz * 0.9) * s; kamera.position.z += (-fz * 3.2 - fx * 0.9) * s; kamera.position.y += 0.45 * s;
       if (duell) { const q = kamera.quaternion.clone(); kamera.lookAt(duell.k.x, duell.k.y + 1.4, duell.k.z); kamera.quaternion.slerp(q, 1 - s); }
-      selbstbild.zeige({ held: 'funke', x: spieler.k.x, y: spieler.k.y, z: spieler.k.z, gier: spieler.gier + Math.PI, tempo: spieler.tempo || 0 }, dt);
-      selbstbild.gruppe.traverse((o) => { if (o.isSprite) o.visible = false; });   // no name tag over your own head
+      if (selbstFigur) {
+        // Funke's own model (helden.glb) with the axe in the right hand; the arm follows the strike
+        selbstFigur.visible = true; selbstFigur.position.set(spieler.k.x, spieler.k.y, spieler.k.z); selbstFigur.rotation.y = spieler.gier + Math.PI;
+        const ar = selbstFigur.teil.arm_r, sl = axt.schlag, f = sl ? sl.t / AXT[sl.art].dauer : 0;
+        if (ar) { ar.rotation.x = sl ? -2.2 * Math.sin(Math.min(1, f) * Math.PI) : -0.6; ar.rotation.z = sl && sl.richtung !== 'oben' ? (sl.richtung === 'links' ? 0.8 : -0.8) * Math.sin(f * Math.PI) : 0; }
+      } else {
+        selbstbild.zeige({ held: 'funke', x: spieler.k.x, y: spieler.k.y, z: spieler.k.z, gier: spieler.gier + Math.PI, tempo: spieler.tempo || 0 }, dt);
+        selbstbild.gruppe.traverse((o) => { if (o.isSprite) o.visible = false; });   // no name tag over your own head
+      }
       schuss.halter.visible = s < 0.5;
-    } else { selbstbild.zeige(null, dt); schuss.halter.visible = true; }
+    } else { selbstbild.zeige(null, dt); if (selbstFigur) selbstFigur.visible = false; schuss.halter.visible = true; }
     filmSchritt(dt);
     bild.zeichne(dt);
     // Bildrate messen, bei Ruckeln eine Stufe herunter
