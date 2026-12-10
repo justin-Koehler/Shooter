@@ -67,6 +67,8 @@ const ORTE = [
   { key: 'werft', name: 'Old Shipyard', art: 'werft', px: [410, 652] },
   { key: 'fischmarkt', name: 'Fish Market', art: 'markt', px: [705, 688] },
   { key: 'leuchtfeuer', name: 'Old Lighthouse', art: 'leuchtturm', px: [1385, 905] },
+  { key: 'technikmuseum', name: 'Tech Museum', art: 'museum', px: [497.3, 288.4] },   // the lot on W 41 ST (bau_technikmuseum.glb)
+  { key: 'kai3', name: 'Pier 3', art: 'faehre', px: [586.3, 672.9] },   // ferry terminal facing the quay (bau_kai3.glb)
 ].map((o) => ({ ...o, ...P(o.px) }));
 
 function kuesteY(px) {   // map y of the coast at map x (for placing piers)

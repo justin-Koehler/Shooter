@@ -14,6 +14,7 @@ export const ORTFARBE = {
   wache9: '#d8452f', klinikum: '#e6e6e6', praesidium: '#3a6fd0', zentralstation: '#c89a50', funkhaus: '#e88a2a',
   sternentheater: '#8a4fc0', rathaus: '#e0b23c', glockenhof: '#d4b468', markthalle: '#b07a40', boerse: '#5080c0',
   brask: '#9fb4d8', umspannwerk: '#e0d040', fischhalle: '#4aa0a0', zollhof: '#708090', werft: '#8a6a4a',
+  technikmuseum: '#2a9a8a', kai3: '#23385c',
 };
 
 function lcg(saat) { let s = saat >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
@@ -84,9 +85,10 @@ export function baueGraubox() {
     stelle({ art: 'bildschirm', wahrzeichen: i === 0 ? 'bildschirme' : undefined, cx: platz.x + Math.cos(a) * rr, cz: platz.z + Math.sin(a) * rr, w: 18, d: 0.6, dreh: a + Math.PI / 2, y0: 18, y1: 32 }, null);
   }
 
-  // --- lighthouse on the spit
-  const lt = ort('leuchtfeuer');
-  stelle({ art: 'leuchtturm', wahrzeichen: 'leuchtfeuer', cx: lt.x, cz: lt.z, w: 7, d: 7, dreh: 0, y0: 0, y1: 48 }, { leuchtturm: true });
+  // --- lighthouse on the spit (bau_leuchtfeuer.glb): door towards Lighthouse Way; boxes for the lantern and the keeper's cottage
+  const lt = ort('leuchtfeuer'), ld = 2.18, lc = Math.cos(ld), ls = Math.sin(ld);
+  stelle({ art: 'leuchtturm', wahrzeichen: 'leuchtfeuer', ort: 'leuchtfeuer', cx: lt.x, cz: lt.z, w: 7, d: 7, dreh: ld, y0: 0, y1: 40.4 }, { leuchtturm: true });
+  kaesten.push(schraegerKasten(lt.x, lt.z, 4.8, 4.8, ld, 40.4, 48, { leuchtturm: true }), schraegerKasten(lt.x - 6.15 * lc + 0.5 * ls, lt.z - 6.15 * ls - 0.5 * lc, 6.8, 6.5, ld, 0, 5, { leuchtturm: true }));
 
   // --- railway viaduct: deck at 9 m on pillars; pillars stand beside the streets, never on them
   const hb = L.linien.hochbahn.punkte;

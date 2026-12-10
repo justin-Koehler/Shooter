@@ -209,6 +209,7 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
       if (dingModelle && dingModelle.schirmgeruest) dliste.push({ modell: 'schirmgeruest', m: new THREE.Matrix4().compose(new THREE.Vector3(t.cx, 0, t.cz), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -t.dreh), new THREE.Vector3(t.w / 18, 1, 1)) });
       continue;
     }   // eigenes Material: sie gehen aus und werden weiß
+    if (t.art === 'leuchtturm' && bauten[t.ort]) { welt.add(stelleBau(t.ort, bauten[t.ort], t, M, { schatten })); lichter.push({ x: t.cx, y: 43.1, z: t.cz, farbe: [1, 0.85, 0.5], breite: 3 }); continue; }
     haeuser.kasten(t, c);
     if (t.art === 'leuchtturm') {
       haeuser.kasten({ ...t, w: 4, d: 4, y0: t.y1, y1: t.y1 + 4 }, col('#ffd27a'));

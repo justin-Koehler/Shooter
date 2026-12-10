@@ -23,7 +23,7 @@ export const BLOCK = {
 const BAU = { vorn: 2.5, rand: 1.2 };
 export const MODELLIERT = { wache9: { vorn: 11, rand: 1.6 }, markthalle: BAU, funkhaus: BAU, boerse: BAU, brask: BAU,
   sternentheater: BAU, rathaus: BAU, glockenhof: BAU, praesidium: BAU, klinikum: BAU,
-  umspannwerk: BAU, zollhof: BAU, werft: BAU, fischhalle: BAU, zentralstation: BAU };
+  umspannwerk: BAU, zollhof: BAU, werft: BAU, fischhalle: BAU, zentralstation: BAU, technikmuseum: BAU, kai3: BAU };
 
 export function planeStrassenleben(G, saat = 909) {
   const r = lcg(saat), wahl = (L) => L[Math.floor(r() * L.length) % L.length];
