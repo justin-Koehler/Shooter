@@ -464,100 +464,35 @@ def hand(name, F, D, innen, n_hand, vor, W, d, teller, wurzel):
     innen(p): Punkt im Inneren der Waffe nahe p – die Fingerrücken zeigen davon weg
     n_hand: Richtung des Handrückens,  vor: Richtung der Grundglieder am Knöchel,  W: Mitte des Handgelenks,  d: Richtung des Unterarms
     teller / wurzel: zusätzliche Punkte für die Hüllen von Handteller (an den Knöcheln) und Handwurzel (am Handgelenk)."""
+    from helden_form import glied as rund_glied, blob      # runde Formen wie Funkes Handschuhe im Menü (helden_funke.py)
+    LE, RT, BD, SI, MA = mat('gummi', '4a3428'), mat('panzer', 'c8102e'), mat('lack', 'ffb21f'), mat('lack', 'e8edf2'), mat('matt', '2c313a')
     T = []
     d = Vector(d).normalized(); n_hand = Vector(n_hand).normalized(); vor = Vector(vor).normalized()
-    dick = (n_hand - d * n_hand.dot(d)).normalized()          # am Handgelenk: zum Handrücken
-    breit = d.cross(dick)                                     # am Handgelenk: zur Daumen- oder Kleinfingerseite
-
-    # --- Finger: drei Glieder, dunkle Gelenke, Panzerplättchen auf Grund- und Mittelglied
+    # --- Finger und Daumen: je ein glatter Strang durch die Gelenkpunkte (Lederhandschuh)
     for f in FINGER:
         p = [Vector(x) for x in F[f]]
-        r = FR[f]
-        for i in range(3):
-            m = (p[i] + p[i + 1]) / 2
-            ob = m - innen(m)
-            ra, rb = r * (1 - 0.07 * i), r * (1 - 0.07 * (i + 1))
-            T.append(glied('glied', p[i], p[i + 1], ra, rb, GH, ob, 8 if f == 'zeige' else 6))
-            if i > 0:
-                T.append(ball('gelenk', ra * 1.06, p[i], GF))
-            if i < 2:
-                ax = (p[i + 1] - p[i]).normalized()
-                o = (ob - ax * ob.dot(ax)).normalized()
-                l = (p[i + 1] - p[i]).length
-                T.append(an(kasten('fingerplatte', (l * 0.62, ra * 1.5, 0.005), (0, 0, 0), PR, oben=(0.8, 0.7)), m + o * (ra * 0.88 - 0.0002), ax, o))
-    # --- Daumen
+        r = FR[f] * 1.25
+        T.append(rund_glied('finger', [p[0] - (p[1] - p[0]).normalized() * 0.010] + p, [r * 1.08, r * 1.05, r, r * 0.95, r * 0.9], LE, n_hand, 9, 2.0, True, 2))
     p = [Vector(x) for x in D]
-    rd = (0.0140, 0.0120, 0.0110, 0.0098)
-    for i in range(3):
-        m = (p[i] + p[i + 1]) / 2
-        ob = m - innen(m)
-        T.append(glied('daumen', p[i], p[i + 1], rd[i], rd[i + 1], GH, ob, 8))
-        if i > 0:
-            T.append(ball('gelenk', rd[i] * 1.07, p[i], GF))
-            ax = (p[i + 1] - p[i]).normalized()
-            o = (ob - ax * ob.dot(ax)).normalized()
-            l = (p[i + 1] - p[i]).length
-            T.append(an(kasten('daumenplatte', (l * 0.66, rd[i] * 1.5, 0.006), (0, 0, 0), PR, 0.0012, oben=(0.8, 0.7)), m + o * (rd[i] * 0.88 - 0.0004), ax, o))
-
-    # --- Handteller (an den Knöcheln) und Handwurzel (zum Handgelenk)
+    T.append(rund_glied('daumen', p, [0.0170, 0.0155, 0.0142, 0.0128], LE, n_hand, 9, 2.0, True, 2))
+    # --- Handteller und Handwurzel, geglättet; rotes Knöchelpolster
     kn = [Vector(F[f][0]) for f in FINGER]
-    quer = (kn[0] - kn[3]).normalized()                       # Knöchelreihe, vom kleinen Finger zum Zeigefinger
+    quer = (kn[0] - kn[3]).normalized()
     pts = list(teller)
-    for i, k in enumerate(kn):
-        for s in (1, -1):
-            pts.append(k + vor * 0.004 + n_hand * 0.0135 * s)
-    for s in (1, -1):
-        pts.append(kn[0] + quer * 0.0105 + n_hand * 0.012 * s)
-        pts.append(kn[3] - quer * 0.0095 + n_hand * 0.011 * s)
-    T.append(weich(huelle('teller', pts, GH, 0.004), 50))
-    ring_ = [W + d * 0.012 + breit * math.cos(2 * math.pi * (i + 0.5) / 8) * 0.033 + dick * math.sin(2 * math.pi * (i + 0.5) / 8) * 0.0255 for i in range(8)]
-    T.append(weich(huelle('wurzel', list(wurzel) + ring_, GH, 0.004), 50))
-
-    # --- Knöchelplatten und Handrückenplatte
-    for i, k in enumerate(kn):
-        T.append(an(kasten('knoechel', (0.020, 0.0165, 0.007), (0, 0, 0), PR, 0.002, oben=(0.75, 0.8)), k + n_hand * 0.0138 - vor * 0.001, vor, n_hand))
-    # Die Rückenplatte liegt als flache Hülle auf vier Punkten des Handrückens und folgt so seiner Form.
-    ecken_ = [kn[0] + quer * 0.002 + n_hand * 0.0135 - vor * 0.013, kn[3] - quer * 0.002 + n_hand * 0.0135 - vor * 0.013,
-              W + d * 0.004 + breit * 0.019 + dick * 0.0215, W + d * 0.004 - breit * 0.019 + dick * 0.0215]
-    za = (ecken_[0] - ecken_[2]).cross(ecken_[1] - ecken_[3]).normalized()
-    if za.dot(n_hand) < 0: za = -za
-    T.append(huelle('rueckenplatte', [e + za * h for e in ecken_ for h in (0.0035, -0.004)], PR, 0.002))
-
-    # --- Unterarm: Ärmel, Manschette, Schienen mit dunklen Fugen
-    arm = [(0.0, 0.0320, 0.0245), (0.03, 0.0330, 0.0265), (0.13, 0.0450, 0.0400), (0.30, 0.0560, 0.0520), (0.50, 0.0580, 0.0540)]
-
-    def halb(t):
-        for (t0, b0, d0), (t1, b1, d1) in zip(arm[:-1], arm[1:]):
-            if t <= t1:
-                u = (t - t0) / (t1 - t0)
-                return b0 + (b1 - b0) * u, d0 + (d1 - d0) * u
-        return arm[-1][1], arm[-1][2]
-    T.append(schlauch('aermel', W, d, breit, arm, GH, 12))
-
-    def schale(nm, t0, t1, dicke, material, rand=0.006):
-        (b0, d0), (b1, d1) = halb(t0), halb(t1)
-        (ba, da), (bb, db) = halb(t0 + rand), halb(t1 - rand)
-        return schlauch(nm, W, d, breit, [(t0, b0 - 0.002, d0 - 0.002), (t0 + rand * 0.4, ba + dicke, da + dicke),
-                                          (t1 - rand * 0.4, bb + dicke, db + dicke), (t1, b1 - 0.002, d1 - 0.002)], material, 12, kappen=False)
-    T.append(schale('manschette', 0.014, 0.050, 0.0065, P1, 0.008))
-    T.append(schale('manschettenrand', 0.050, 0.060, 0.0085, ME, 0.003))
-    m = W + d * 0.031                   # Pulsplatte auf der Manschette, dem Auge zugewandt
-    s = AUGE - m
-    s = (s - d * s.dot(d)).normalized()
-    b, dd = halb(0.031)
-    r = 1 / math.sqrt((s.dot(breit) / (b + 0.0065)) ** 2 + (s.dot(dick) / (dd + 0.0065)) ** 2)
-    T.append(an(kasten('pulsplatte', (0.024, 0.022, 0.006), (0, 0, 0), PR, 0.0015, oben=(0.8, 0.7)), m + s * (r - 0.0005), -d, s))
-    T.append(schale('schiene', 0.068, 0.196, 0.0060, PR))
-    T.append(schale('schiene', 0.204, 0.345, 0.0060, PR))
-    T.append(schale('schiene', 0.353, 0.498, 0.0060, PR))
-    # Grat auf der Seite, die das Auge sieht
-    for t0, t1 in ():                 # keine dunklen Grate mehr: sie ließen den Arm wie ein geschlitztes Rohr aussehen
-        m = W + d * (t0 + t1) / 2
-        s = AUGE - m
-        s = (s - d * s.dot(d)).normalized()
-        b, dd = halb((t0 + t1) / 2)
-        r = 1 / math.sqrt((s.dot(breit) / (b + 0.006)) ** 2 + (s.dot(dick) / (dd + 0.006)) ** 2)
-        T.append(an(kasten('grat', (t1 - t0, 0.026, 0.008), (0, 0, 0), P1, 0.002, oben=(0.9, 0.6)), m + s * (r + 0.002), -d, s))
+    for k in kn:
+        pts += [k + vor * 0.004 + n_hand * 0.016, k + vor * 0.004 - n_hand * 0.014]
+    pts += [kn[0] + quer * 0.011 + n_hand * 0.013, kn[3] - quer * 0.010 + n_hand * 0.012]
+    T.append(blob('teller', pts, LE))
+    dick = (n_hand - d * n_hand.dot(d)).normalized(); breit = d.cross(dick)
+    ring_ = [W + d * 0.012 + breit * math.cos(2 * math.pi * (i + 0.5) / 8) * 0.035 + dick * math.sin(2 * math.pi * (i + 0.5) / 8) * 0.028 for i in range(8)]
+    T.append(blob('wurzel', list(wurzel) + ring_, GH))                # schwarzes Bündchen am Handgelenk
+    T.append(rund_glied('knoechel', [k + n_hand * 0.0175 for k in reversed(kn)], [(0.011, 0.0075)] * 4, RT, n_hand, 10, 2.4, True, 2))
+    # --- Stulpe (weit, Leder, gelber Rand) und Ärmel der Einsatzjacke mit Reflexstreifen
+    T.append(schlauch('stulpe', W, d, breit, [(0.0, 0.034, 0.027), (0.04, 0.045, 0.039), (0.09, 0.056, 0.050), (0.115, 0.060, 0.054)], LE, 16))
+    T.append(schlauch('stulpenrand', W, d, breit, [(0.105, 0.062, 0.056), (0.122, 0.062, 0.056)], BD, 16))
+    T.append(schlauch('aermel', W, d, breit, [(0.10, 0.052, 0.047), (0.20, 0.060, 0.055), (0.34, 0.064, 0.059), (0.50, 0.066, 0.061)], MA, 16))
+    T.append(schlauch('reflex', W, d, breit, [(0.205, 0.066, 0.061), (0.255, 0.067, 0.062)], BD, 16))
+    T.append(schlauch('reflex', W, d, breit, [(0.222, 0.069, 0.064), (0.238, 0.069, 0.064)], SI, 16))
     return verbinde(name, T, (0, 0, 0))
 
 
