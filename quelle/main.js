@@ -125,7 +125,7 @@ async function start() {
   // legion.glb (werkzeuge/blender/legion.py): the designed robots, Skyhook and the Foreman replace the old ones of the same name
   const mHafen = await lade('hafen');   // harbour kit (hafenbild.js)
   const mLeute = await lade('leute');   // people of the story events (leute.js)
-  const mHelden = await lade('helden'), mAxt = await lade('axt');   // Funke's body for the shoulder view, the fire axe (werkzeuge/blender/axt.py)
+  const mHelden = await lade('helden'), mAxt = await lade('axt'), mBaustelle = await lade('baustelle');   // + the prologue's site (werkzeuge/blender/baustelle.py)   // Funke's body for the shoulder view, the fire axe (werkzeuge/blender/axt.py)
   const mKampf = mKampfAlt || mLegion ? { ...(mKampfAlt || {}), ...(mLegion || {}) } : null;
   const V = vorlagen();
   if (mStadt) for (const n in mStadt) V[n] = flach(mStadt[n]);
@@ -1008,6 +1008,7 @@ async function start() {
     : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: art === 'metall' ? 0.3 : art === 'lack' ? 0.35 : 0.65, metalness: art === 'metall' ? 0.8 : art === 'gold' ? 0.7 : 0.05 }));
   const axtModell = () => { if (!mAxt || !mAxt.axt) return null; const o = alsObjekt(mAxt.axt, figurStoff); o.traverse((q) => { q.frustumCulled = false; }); return o; };
   { const m = axtModell(); if (m) schuss.setzeAxtModell(m); }
+  ereignisse.w.bauModelle = mBaustelle; ereignisse.w.figurStoff = figurStoff;
   let selbstFigur = null;
   if (mHelden && mHelden.held_funke) {
     selbstFigur = alsObjekt(mHelden.held_funke, figurStoff); selbstFigur.visible = false; scene.add(selbstFigur);
@@ -1220,7 +1221,8 @@ async function start() {
     const phase = ampelPhase(spiel.uhr);
     himmel.ampel(phase);
     spiel.hindernisse = [spieler.k];
-    if (ereignisse.bauRobo) spiel.hindernisse.push(...BAU_SPERRE);   // the building site closes Plaza Street (prologue): traffic stops at the fence
+    if (ereignisse.bauRobo) spiel.hindernisse.push(...BAU_SPERRE);
+    fuhrpark.sperre = ereignisse.bauRobo ? (x, z) => Math.abs(x) < 9 && z > 76 && z < 134 : null;   // and no car inside the site   // the building site closes Plaza Street (prologue): traffic stops at the fence
     verkehr.schritt(dt, phase, spieler.flug || imMenue ? null : spiel.hindernisse);
     fuhrpark.schritt(kamera, imMenue ? null : spieler.k, dt);
     W.detailSchritt(kamera.position, STUFEN[spiel.stufe].fassade);

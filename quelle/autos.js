@@ -162,6 +162,9 @@ export class Fuhrpark {
         e.m.makeRotationY(e.ry).setPosition(o.x, 0, o.z);
         neu = true;
       } else if (e.flug) { this._fliegt(e, t, Math.min(dt, 0.1)); neu = true; }
+      // a closed area (the prologue's building site): no parked or passing car inside it
+      if (this.sperre && this.sperre(e.x, e.z)) { if (a) a.weg = true; if (e.box) e.box.aus = true; this._stufe(e, 0, false); continue; }
+      else if (e.box && e.box.aus && !e.flug) e.box.aus = false;
       const dx = e.x - kp.x, dz = e.z - kp.z, d2 = dx * dx + dz * dz;
       if (a && V.raeumen && (d2 > 40000 || (d2 > 400 && (bx || bz) && dx * bx + dz * bz < sicht * Math.sqrt(d2)))) { a.weg = true; this._stufe(e, 0, false); continue; }   // far or unseen cars just go
       const stufe = d2 > weit2 ? 0 : d2 < nah2 ? 1 : 2;

@@ -257,7 +257,7 @@ export class Ereignisse {
     for (const b of this.kaesten) b.aus = true;
     this.netze.length = 0; this.kaesten.length = 0; this.laufend.length = 0; this.figuren.length = 0;
     for (const d of this.drohnen) if (d.netz) this.w.scene.remove(d.netz.o);
-    this.bauRobo = null; this.kran = null; this.mischer = null; this.bauSchirm = null; this.bauTraeger = null; this.schrank = null;
+    this.bauRobo = null; this.kran = null; this.baken = null; this.mischer = null; this.bauSchirm = null; this.bauTraeger = null; this.schrank = null;
     this.rettungen.length = 0; this.drohnen.length = 0; this.truemmer.length = 0; this.spuren.length = 0; if (this.gischtBild) this.gischtBild.leeren(); this.leute.length = 0; if (this.flakbild) this.flakbild.leeren(); if (this.kastenListe) this.kastenListe.clear(); this.riese = null; this.tech = null;
     if (this.flotte) this.flotte.zeichne([]);
     if (this.w.klang) { if (this.w.klang.sirene) this.w.klang.sirene(false); if (this.w.klang.polizei) this.w.klang.polizei(false); }
@@ -519,6 +519,7 @@ export class Ereignisse {
 
   // Day Shift (prologue): a Brask Bau building site on Plaza Street – they are building the festival stage
   _baustelle(e) {
+    if (this.w.bauModelle && this.w.bauModelle.bauroboter) return this._baustelleModelle(e);
     const [cx, cz] = e.ort, d = e.dreh || 0, c = Math.cos(d), sn = Math.sin(d);
     const at = (u, v) => ({ x: cx + u * c - v * sn, z: cz + u * sn + v * c });
     const box = (u, v, w, h, t, mat, y = 0, koll = true) => { const p = at(u, v), m = this._netz(new THREE.Mesh(new THREE.BoxGeometry(w, h, t), mat)); m.position.set(p.x, y + h / 2, p.z); m.rotation.y = -d; if (koll) this._kasten(p.x, p.z, Math.max(w, t) / 2, y + h); return m; };
@@ -558,6 +559,57 @@ export class Ereignisse {
       return { netz: n, art, u, v, ph: i * 1.3, at };
     });
     this.bauTraeger = box(0, -10, 0.3, 0.3, 4.6, stahl, 1.5, false);
+  }
+
+  // the site from modelle/baustelle.glb (werkzeuge/blender/baustelle.py): stylised, chunky, bevelled, Brask yellow
+  _baustelleModelle(e) {
+    const W = this.w, Mo = W.bauModelle, stoff = W.figurStoff;
+    const [cx, cz] = e.ort, d = e.dreh || 0, c = Math.cos(d), sn = Math.sin(d);
+    const at = (u, v) => ({ x: cx + u * c - v * sn, z: cz + u * sn + v * c });
+    const setze = (n, u, v, rot = 0, koll = null) => {
+      if (!Mo[n]) return null;
+      const o = this._netz(alsObjekt(Mo[n], stoff)), p = at(u, v);
+      o.position.set(p.x, 0, p.z); o.rotation.y = -d + rot;
+      o.traverse((q) => { if (q.isMesh) { q.castShadow = true; q.receiveShadow = true; } });
+      if (koll) this._kasten(p.x, p.z, koll[0], koll[1]);
+      return o;
+    };
+    const Q = Math.PI / 2;
+    for (let v = -24.4; v <= 24.4; v += 3.2) { setze('zaun', -6.3, v, Q); setze('zaun', 6.3, v, Q); }
+    for (const u of [-4.8, -1.6, 1.6, 4.8]) setze('zaun', u, 27.8, 0);
+    setze('bauwagen', -4.2, -19, Q, [1.4, 2.8]);
+    setze('geruest', 4.7, -2, -Q, [0.8, 9]);
+    setze('buehne', 0, 16.5, Math.PI, [3.5, 1.1]);
+    const kran = setze('kran', -4.6, 24, 0, [1.5, 22]);
+    this.kran = kran && (kran.teil.ausleger || null);
+    setze('traeger', -3.7, -10, Q, [0.6, 0.6]); setze('traeger', 3.9, -13, Q, [0.6, 0.6]);
+    setze('kabeltrommel', 4.0, -7.5, 0.3, [0.6, 1.2]); setze('kabeltrommel', 4.4, 7, -0.4, [0.6, 1.2]);
+    setze('dixi', 4.9, -22, -Q, [0.7, 2.4]); setze('schubkarre', 2.6, -4.5, 0.6); setze('schubkarre', -3.2, 9, -0.9);
+    setze('kiste', -3.9, 2, 0.2); setze('kiste', 3.7, 10, -0.3); setze('kiste', -2.2, -15.5, 1.2);
+    for (const [u, v] of [[-2.8, -25.6], [-1, -25.6], [1, -25.6], [2.8, -25.6], [-2.4, 25.6], [2.4, 25.6]]) setze('bake', u, v, 0);
+    for (const [u, v] of [[-1.4, -6], [1.6, -8.5], [0.2, 5.5], [-2.5, 11], [2.0, 21], [-0.8, -22]]) setze('pylon', u, v, v);
+    const mi = setze('mischer', 3.5, 4, -Q, [0.9, 2]);
+    this.mischer = mi && (mi.teil.trommel || null);
+    this.schrank = null;
+    this.baken = this.netze.filter((n) => n.name === 'bake');
+    // the Brask Bau screen over the far end: the advert and the countdown
+    const tc = document.createElement('canvas'); tc.width = 512; tc.height = 256; const x = tc.getContext('2d');
+    x.fillStyle = '#20242b'; x.fillRect(0, 0, 512, 256); x.fillStyle = '#f2b82a'; x.fillRect(0, 0, 512, 18); x.fillRect(0, 238, 512, 18);
+    x.font = 'bold 60px sans-serif'; x.textAlign = 'center'; x.fillText('BRASK BAU', 256, 98);
+    x.fillStyle = '#f4f4f0'; x.font = 'italic 30px sans-serif'; x.fillText('building tomorrow, today', 256, 142); x.fillStyle = '#2fe0d0'; x.font = 'bold 30px sans-serif'; x.fillText('FESTIVAL OF LIGHTS · TONIGHT 20:00', 256, 204);
+    const tex = new THREE.CanvasTexture(tc); tex.colorSpace = THREE.SRGBColorSpace;
+    const schirm = this._netz(new THREE.Mesh(new THREE.PlaneGeometry(7, 3.5), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, side: THREE.DoubleSide })));
+    const bp = at(0, 20.2); schirm.position.set(bp.x, 10.2, bp.z); schirm.rotation.y = Math.PI - d; this.bauSchirm = { netz: schirm, c: tc, tex };
+    // the worker robots (their own model: compact, hard-hat head, teal visor)
+    this.bauRobo = [[-1.8, -10, 'tragen'], [1.8, -10, 'tragen'], [-2.5, 12.2, 'schweissen'], [2.3, 4, 'mischen'], [2.6, 12.2, 'schweissen']].map(([u, v, art], i) => {
+      const n = this._netz(new THREE.Group()), o = alsObjekt(Mo.bauroboter, stoff); n.add(o);
+      o.traverse((q) => { if (q.isMesh) q.castShadow = true; });
+      const p = at(u, v); n.position.set(p.x, 0, p.z); n.rotation.y = -d + (art === 'schweissen' ? Math.PI : art === 'mischen' ? -Math.PI / 2 : Math.PI / 2);
+      const visier = { material: { color: { setHex: (h) => { o.traverse((q) => { if (q.isMesh && q.material && q.material.toneMapped === false) { q.material = q.material.clone(); q.material.color.setHex(h); } }); } } } };
+      n.userData = { kopf: o.teil.kopf || o, visier, armL: o.teil.arm_l || new THREE.Group(), armR: o.teil.arm_r || new THREE.Group() };
+      return { netz: n, art, u, v, ph: i * 1.3, at };
+    });
+    if (Mo.traeger) { this.bauTraeger = this._netz(alsObjekt(Mo.traeger, stoff)); this.bauTraeger.scale.set(0.55, 0.45, 0.45); }
   }
 
   bauSchirmText(zeilen, farbe = '#ff7a2a') {
@@ -626,8 +678,10 @@ export class Ereignisse {
         else if (B.art === 'schweissen') { u.armR.rotation.x = -1.2 + Math.sin(B.ph * 3) * 0.1; if (W.schuss && Math.random() < 0.6) { const p = B.netz.position; _a.set(p.x + Math.sin(B.netz.rotation.y) * 0.8, 1.6, p.z + Math.cos(B.netz.rotation.y) * 0.8); W.schuss.funkenWurf(_a, { x: 0, y: 0.5, z: 0 }, 3, [0.7, 0.85, 1.0], 3); } }
         else { u.armL.rotation.x = u.armR.rotation.x = -0.8 + Math.sin(B.ph * 2) * 0.5; }
       }
-      if (this.bauTraeger && this.bauRobo[0] && !this.bauRobo[0].weg) { const p = this.bauRobo[0].netz.position, q = this.bauRobo[1].netz.position; this.bauTraeger.position.set((p.x + q.x) / 2, 1.9, (p.z + q.z) / 2); }
+      if (this.bauTraeger && this.bauRobo[0] && !this.bauRobo[0].weg) { const p = this.bauRobo[0].netz.position, q = this.bauRobo[1].netz.position; this.bauTraeger.position.set((p.x + q.x) / 2, 1.75, (p.z + q.z) / 2); this.bauTraeger.rotation.y = Math.atan2(q.x - p.x, q.z - p.z) + Math.PI / 2; }
+      else if (this.bauTraeger && this.bauRobo[0] && this.bauRobo[0].weg && this.bauTraeger.position.y > 0.1) { this.bauTraeger.position.y = 0.1; }   // dropped when the carrier malfunctions
       if (this.kran) this.kran.rotation.y += dt * 0.12;
+      if (this.baken) { const an = Math.sin(this.zeit * 5) > 0; for (const b of this.baken) b.traverse((q) => { if (q.isMesh && q.material && q.material.toneMapped === false) q.visible = an; }); }
       if (this.mischer) this.mischer.rotation.y += dt * 1.5;
     }
     // rescue moments: fire and smoke at the car; standing right next to it pulls the person out (about two seconds)
