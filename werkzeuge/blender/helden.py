@@ -17,54 +17,9 @@ import bpy
 from mathutils import Vector, Matrix
 from gemeinsam import leeren, mat, eltern, kugel
 import helden_teile as H
+import helden_bild as B
 from helden_teile import (V, RAD, loft, band, auf_rumpf, strang, schlauchzug, riemen, schale, faust, ellbogen, spx, beide,
-                          teil, gewehr, kasten, prisma, stab, rohr, ball, huelle, glied, an, leer)
-
-
-def wurzel(name):
-    e = bpy.data.objects.new(name, None)
-    bpy.context.scene.collection.objects.link(e)
-    return e
-
-
-def glieder(name, teile, gelenke, waffe_teile=None, muendung=None, hoehe=None):
-    """teile: {glied: [objekte]}, gelenke: {glied: ort}. Baut den Baum held_<name>; 'hoehe' skaliert alles auf diese Höhe."""
-    if hoehe:
-        alle = [o for l in list(teile.values()) + [waffe_teile or []] for o in l if o is not None]
-        H.backe(alle)
-        k = hoehe / max(v.co.z for o in alle for v in o.data.vertices)
-        for o in alle:
-            o.data.transform(Matrix.Scale(k, 4))
-        gelenke = {g: Vector(p) * k for g, p in gelenke.items()}
-        muendung = Vector(muendung) * k if muendung is not None else None
-        print('  Maßstab %.3f' % k)
-    w = wurzel('held_' + name)
-    w['massstab'] = k if hoehe else 1.0
-    o = {g: teil(g, teile[g], gelenke[g]) for g in ('rumpf', 'kopf', 'arm_l', 'arm_r', 'bein_l', 'bein_r')}
-    if waffe_teile:
-        o['waffe'] = teil('waffe', waffe_teile, gelenke['waffe'])
-    bpy.context.view_layer.update()
-    for g in ('rumpf', 'bein_l', 'bein_r'):
-        eltern(o[g], w)
-    for g in ('kopf', 'arm_l', 'arm_r', 'waffe'):
-        if g in o:
-            eltern(o[g], o['rumpf'])
-    if muendung is not None:
-        e = leer('muendung', muendung)
-        bpy.context.view_layer.update()
-        eltern(e, o['waffe'])
-    bpy.context.view_layer.update()
-    return w, o
-
-
-def neun(mitte, normal, oben, s, material):
-    """Die Ziffer 9 als erhabenes Relief (Höhe ~ 2.2 s)."""
-    n = Vector(normal).normalized(); u = Vector(oben); u = (u - n * u.dot(n)).normalized(); r = u.cross(n)
-    c = Vector(mitte)
-    T = [rohr('neun', c + u * 0.5 * s, c + u * 0.5 * s + n * 0.3 * s, 0.75 * s, 0.36 * s, material, 14)]
-    a = c + u * 0.5 * s + r * 0.56 * s; b = c - u * 1.25 * s + r * 0.12 * s
-    T.append(an(kasten('neun', ((a - b).length, 0.36 * s, 0.3 * s), (0, 0, 0), material), (a + b) / 2 + n * 0.15 * s, a - b, n))
-    return T
+                          teil, gewehr, kasten, prisma, stab, rohr, ball, huelle, glied, an, leer, glieder, neun, reflex, stiefel)
 
 
 # ================================================================================================ Funke
@@ -98,34 +53,6 @@ def funke_farben():
         stiefel=mat('gummi', '1d1f22'), platte=mat('panzer', 'c8102e'), dunkel=mat('panzer', '2b2e33'), stahl=mat('metall', '9aa0a8'),
         flasche=mat('metall', 'b9c0c8'), glas=mat('glas', '0b0d12'), cyan=mat('leucht', '3fd0ff'), schlauch=mat('matt', '2a2422'),
         maske=mat('gummi', '202328'), knoechel=mat('panzer', '3a3f48'))
-
-
-def reflex(name, pts, radien, F, oben=(0, 0, 1), ecken=14):
-    """Reflexstreifen um ein Glied: orange mit silberner Mittellinie."""
-    a, b = Vector(pts[0]), Vector(pts[1])
-    m = (a + b) / 2; d = (b - a) * 0.16
-    return [strang(name, [a, b], [(r + 0.006) for r in radien], F['band'], oben, ecken, kappen='flach'),
-            strang(name, [m - d, m + d], [(r + 0.009) for r in ((radien[0] + radien[1]) / 2,) * 2], F['silber'], oben, ecken, kappen='flach')]
-
-
-def stiefel(x, F):
-    T = []
-    um = []
-    for i in range(24):                       # Umriss: Ferse hinten (+y), Kappe vorn (−y)
-        w = 2 * math.pi * i / 24
-        hinten = math.sin(w) > 0
-        cy, r = (0.035, 0.064) if hinten else (-0.135, 0.070)
-        um.append((x + math.cos(w) * r, cy + math.sin(w) * r * (1.0 if hinten else 1.15)))
-    pts = [V(a, b, 0.032) for a, b in um] + [V(x + (a - x) * 0.9, b * 0.92 + 0.004, 0.105 if b < -0.06 else 0.15) for a, b in um]
-    pts += [V(x + 0.088 * math.cos(2 * math.pi * i / 12), 0.02 + 0.084 * math.sin(2 * math.pi * i / 12), 0.17) for i in range(12)]
-    T.append(H.weich(huelle('stiefel', pts, F['stiefel'], 0.012), 48))
-    T.append(H.weich(huelle('sohle', [V(x + (a - x) * 1.06, b * 1.05 + 0.002, z) for a, b in um for z in (0.0, 0.036)], F['sohle'], 0.008), 40))
-    T.append(strang('schaft', [V(x, 0.02, 0.12), V(x, 0.02, 0.40)], [(0.088, 0.086), (0.094, 0.092)], F['stiefel'], (0, -1, 0), 16, kappen='flach'))
-    T.append(strang('rand', [V(x, 0.02, 0.385), V(x, 0.02, 0.415)], [(0.099, 0.097)] * 2, F['sohle'], (0, -1, 0), 16, kappen='flach'))
-    for s in (-1, 1):                        # Zuglaschen
-        T.append(kasten('lasche', (0.012, 0.026, 0.05), (x + s * 0.096, 0.02, 0.43), F['gurt'], 0.004))
-    T.append(an(kasten('kappe', (0.10, 0.07, 0.012), (0, 0, 0), F['sohle'], 0.005, oben=(0.8, 0.7)), V(x, -0.19, 0.075), (1, 0, 0), (0, -0.85, 0.5)))
-    return T
 
 
 def funke_bein(sx, F, vor=0.0):
@@ -340,7 +267,8 @@ def halligan(a, b, quer, F):
 
 # ================================================================================================ Ablauf
 
-HELDEN = {'funke': funke}
+from held_volta import volta
+HELDEN = {'funke': funke, 'volta': volta}
 
 
 def main():
@@ -366,16 +294,16 @@ def main():
     if len(namen) == len(HELDEN) or '+glb' in args:
         H.exportiere(wurzeln)
     if mit_bild:
-        H.stoffe_fuer_bild()
-        H.buehne()
+        B.stoffe_fuer_bild()
+        B.buehne()
         for w in wurzeln:
             name = w.name[5:]
             hoehe = {'granit': 2.1, 'volta': 1.75}.get(name, 1.85)
-            H.bild(w, os.path.join(H.BILDER, 'held_%s.png' % name), hoehe)
+            B.bild(w, os.path.join(H.BILDER, 'held_%s.png' % name), hoehe)
             if '+nah' in args:
-                H.bild(w, os.path.join('/tmp/claude-0/s/982775109149/scratchpad', 'held_%s_nah.png' % name), hoehe, aufl=(480, 480), nah=True)
+                B.bild(w, os.path.join('/tmp/claude-0/s/982775109149/scratchpad', 'held_%s_nah.png' % name), hoehe, aufl=(480, 480), nah=True)
             if '+hinten' in args:
-                H.bild(w, os.path.join('/tmp/claude-0/s/982775109149/scratchpad', 'held_%s_hinten.png' % name), hoehe, (0.62, 0.78, 0.0), (288, 360))
+                B.bild(w, os.path.join('/tmp/claude-0/s/982775109149/scratchpad', 'held_%s_hinten.png' % name), hoehe, (0.62, 0.78, 0.0), (288, 360))
 
 
 if __name__ == '__main__':

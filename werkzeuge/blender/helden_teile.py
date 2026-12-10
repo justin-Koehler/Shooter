@@ -10,7 +10,7 @@ sys.path.insert(0, HIER)
 import bpy, bmesh
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
-from gemeinsam import leeren, mat, fuege, eltern
+from gemeinsam import leeren, mat, fuege, eltern, kugel
 import waffe as W
 from waffe import kasten, prisma, stab, rohr, ball, huelle, glied, an, weich, kanten, leer, masse, dreiecke_netz, saeubere_glb, _obj
 
@@ -389,85 +389,83 @@ def exportiere(wurzeln, pfad=ZIEL):
     print('Materialien:', ' '.join(sorted(m['name'] for m in j.get('materials', []))))
 
 
-# ------------------------------------------------------------------------------------------------ Bühne
+# ------------------------------------------------------------------------------------------------ Glieder und Bausteine
 
-ARTEN = {'matt': (0.85, 0.0), 'gummi': (0.9, 0.0), 'lack': (0.28, 0.15), 'panzer': (0.42, 0.5), 'metall': (0.4, 0.65),
-         'chrom': (0.2, 1.0), 'glas': (0.06, 0.6), 'stein': (0.8, 0.0)}
-
-
-def stoffe_fuer_bild():
-    """Diffusfarbe -> Principled (Rauheit/Metall je Art), Leuchtendes strahlt."""
-    for m in bpy.data.materials:
-        art = m.name.rsplit('_', 1)[0]
-        m.use_nodes = True
-        b = m.node_tree.nodes.get('Principled BSDF')
-        if b is None:
-            continue
-        c = tuple(m.diffuse_color)
-        b.inputs['Base Color'].default_value = c
-        r, me = ARTEN.get(art, (0.6, 0.0))
-        b.inputs['Roughness'].default_value = r
-        b.inputs['Metallic'].default_value = me
-        if art == 'lack':
-            b.inputs['Coat Weight'].default_value = 0.6
-        if art.startswith('leucht') or art.startswith('licht'):
-            b.inputs['Emission Color'].default_value = c
-            b.inputs['Emission Strength'].default_value = 5.0
+def wurzel(name):
+    e = bpy.data.objects.new(name, None)
+    bpy.context.scene.collection.objects.link(e)
+    return e
 
 
-def buehne():
-    sc = bpy.context.scene
-    sc.render.engine = 'CYCLES'
-    sc.cycles.samples = 16
-    sc.cycles.device = 'CPU'
-    try:
-        sc.cycles.use_denoising = True
-    except Exception:
-        pass
-    sc.render.threads_mode = 'FIXED'; sc.render.threads = 2
-    sc.render.resolution_x, sc.render.resolution_y = 576, 720
-    sc.view_settings.view_transform = 'Standard'
-    w = bpy.data.worlds.new('welt'); sc.world = w; w.use_nodes = True
-    bg = w.node_tree.nodes['Background']
-    bg.inputs['Color'].default_value = (0.42, 0.52, 0.66, 1); bg.inputs['Strength'].default_value = 0.75
-    bpy.ops.mesh.primitive_circle_add(vertices=48, radius=2.2, fill_type='NGON', location=(0, 0, -0.001))
-    bm_ = bpy.data.materials.new('bodenbild'); bm_.use_nodes = True
-    bm_.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.07, 0.075, 0.085, 1)
-    bm_.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.8
-    bpy.context.active_object.data.materials.append(bm_)
-
-    def licht(art, ort, kraft, farbe, gr=1.0, ziel=(0, 0, 1.0)):
-        ld = bpy.data.lights.new('l', art); ld.energy = kraft; ld.color = farbe
-        if art == 'AREA': ld.size = gr
-        if art == 'SUN': ld.angle = RAD(3)
-        l = bpy.data.objects.new('l', ld); sc.collection.objects.link(l); l.location = ort
-        l.rotation_euler = (Vector(ziel) - Vector(ort)).to_track_quat('-Z', 'Y').to_euler()
-    licht('SUN', (-2.5, -3.0, 4.0), 3.2, (1.0, 0.95, 0.86))          # Tageslicht von vorn rechts oben (Sicht des Helden)
-    licht('AREA', (2.4, 2.6, 2.4), 420, (0.62, 0.82, 1.0), 1.6)     # Kante kühl von hinten links
-    licht('AREA', (-2.2, 2.4, 1.8), 220, (1.0, 0.85, 0.7), 1.4)     # Kante warm von hinten rechts
+def glieder(name, teile, gelenke, waffe_teile=None, muendung=None, hoehe=None):
+    """teile: {glied: [objekte]}, gelenke: {glied: ort}. Baut den Baum held_<name>; 'hoehe' skaliert alles auf diese Höhe."""
+    if hoehe:
+        alle = [o for l in list(teile.values()) + [waffe_teile or []] for o in l if o is not None]
+        backe(alle)
+        k = hoehe / max(v.co.z for o in alle for v in o.data.vertices)
+        for o in alle:
+            o.data.transform(Matrix.Scale(k, 4))
+        gelenke = {g: Vector(p) * k for g, p in gelenke.items()}
+        muendung = Vector(muendung) * k if muendung is not None else None
+        print('  Maßstab %.3f' % k)
+    w = wurzel('held_' + name)
+    w['massstab'] = k if hoehe else 1.0
+    o = {g: teil(g, teile[g], gelenke[g]) for g in ('rumpf', 'kopf', 'arm_l', 'arm_r', 'bein_l', 'bein_r')}
+    if waffe_teile:
+        o['waffe'] = teil('waffe', waffe_teile, gelenke['waffe'])
+    bpy.context.view_layer.update()
+    for g in ('rumpf', 'bein_l', 'bein_r'):
+        eltern(o[g], w)
+    for g in ('kopf', 'arm_l', 'arm_r', 'waffe'):
+        if g in o:
+            eltern(o[g], o['rumpf'])
+    if muendung is not None:
+        e = leer('muendung', muendung)
+        bpy.context.view_layer.update()
+        eltern(e, o['waffe'])
+    bpy.context.view_layer.update()
+    return w, o
 
 
-def bild(wurzel, pfad, hoehe=1.85, richtung=(-0.58, -0.81, 0.0), aufl=None, nah=False):
-    sc = bpy.context.scene
-    if aufl:
-        sc.render.resolution_x, sc.render.resolution_y = aufl
-    for o in sc.objects:                      # nur dieser Held
-        if o.name.startswith('held_') and o is not wurzel:
-            def aus(x):
-                x.hide_render = True
-                for k in x.children: aus(k)
-            aus(o)
-    m = V(0, 0, hoehe * (0.74 if nah else 0.51))
-    cam = bpy.data.cameras.new('cam'); cam.lens = 120 if nah else 50
-    o = bpy.data.objects.new('cam', cam); sc.collection.objects.link(o)
-    o.location = m + Vector(richtung).normalized() * hoehe * 1.62 + V(0, 0, hoehe * 0.27)
-    o.rotation_euler = (m - o.location).to_track_quat('-Z', 'Y').to_euler()
-    sc.camera = o
-    sc.render.filepath = pfad
-    bpy.ops.render.render(write_still=True)
-    sc.render.resolution_x, sc.render.resolution_y = 576, 720
-    bpy.data.objects.remove(o, do_unlink=True)
-    for x in sc.objects:
-        if x.name.startswith('held_') or x.parent:
-            x.hide_render = False
-    print('Bild', pfad)
+def neun(mitte, normal, oben, s, material):
+    """Die Ziffer 9 als erhabenes Relief (Höhe ~ 2.2 s)."""
+    n = Vector(normal).normalized(); u = Vector(oben); u = (u - n * u.dot(n)).normalized(); r = u.cross(n)
+    c = Vector(mitte)
+    T = [rohr('neun', c + u * 0.5 * s, c + u * 0.5 * s + n * 0.3 * s, 0.75 * s, 0.36 * s, material, 14)]
+    a = c + u * 0.5 * s + r * 0.56 * s; b = c - u * 1.25 * s + r * 0.12 * s
+    T.append(an(kasten('neun', ((a - b).length, 0.36 * s, 0.3 * s), (0, 0, 0), material), (a + b) / 2 + n * 0.15 * s, a - b, n))
+    return T
+
+
+def reflex(name, pts, radien, F, oben=(0, 0, 1), ecken=14):
+    """Reflexstreifen um ein Glied: orange mit silberner Mittellinie."""
+    a, b = Vector(pts[0]), Vector(pts[1])
+    m = (a + b) / 2; d = (b - a) * 0.16
+    return [strang(name, [a, b], [(r + 0.006) for r in radien], F['band'], oben, ecken, kappen='flach'),
+            strang(name, [m - d, m + d], [(r + 0.009) for r in ((radien[0] + radien[1]) / 2,) * 2], F['silber'], oben, ecken, kappen='flach')]
+
+
+def stiefel(x, F, gr=1.0, schaft=0.40, laschen=True):
+    """Stiefel um x; F braucht 'stiefel', 'sohle', 'gurt'. gr skaliert, schaft = Höhe des Schafts (vor gr)."""
+    T = []
+    um = []
+    for i in range(24):                       # Umriss: Ferse hinten (+y), Kappe vorn (−y)
+        w = 2 * math.pi * i / 24
+        hinten = math.sin(w) > 0
+        cy, r = (0.035, 0.064) if hinten else (-0.135, 0.070)
+        um.append((math.cos(w) * r, cy + math.sin(w) * r * (1.0 if hinten else 1.15)))
+    pts = [V(a, b, 0.032) for a, b in um] + [V(a * 0.9, b * 0.92 + 0.004, 0.105 if b < -0.06 else 0.15) for a, b in um]
+    pts += [V(0.088 * math.cos(2 * math.pi * i / 12), 0.02 + 0.084 * math.sin(2 * math.pi * i / 12), 0.17) for i in range(12)]
+    T.append(weich(huelle('stiefel', pts, F['stiefel'], 0.012), 48))
+    T.append(weich(huelle('sohle', [V(a * 1.06, b * 1.05 + 0.002, z) for a, b in um for z in (0.0, 0.036)], F['sohle'], 0.008), 40))
+    T.append(strang('schaft', [V(0, 0.02, 0.12), V(0, 0.02, schaft)], [(0.088, 0.086), (0.094, 0.092)], F['stiefel'], (0, -1, 0), 16, kappen='flach'))
+    T.append(strang('rand', [V(0, 0.02, schaft - 0.015), V(0, 0.02, schaft + 0.015)], [(0.099, 0.097)] * 2, F['sohle'], (0, -1, 0), 16, kappen='flach'))
+    if laschen:                              # Zuglaschen
+        for s in (-1, 1):
+            T.append(kasten('lasche', (0.012, 0.026, 0.05), (s * 0.096, 0.02, schaft + 0.03), F['gurt'], 0.004))
+    T.append(an(kasten('kappe', (0.10, 0.07, 0.012), (0, 0, 0), F['sohle'], 0.005, oben=(0.8, 0.7)), V(0, -0.19, 0.075), (1, 0, 0), (0, -0.85, 0.5)))
+    backe(T)
+    M = Matrix.Translation((x, 0, 0)) @ Matrix.Scale(gr, 4)
+    for o in T:
+        o.data.transform(M)
+    return T
