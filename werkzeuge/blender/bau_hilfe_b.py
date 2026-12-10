@@ -199,9 +199,10 @@ def markise(S, x0, x1, zt, tief, m1, m2, n=None):
         o.rotation_euler = (0, 0, PI / 2); bpy.context.view_layer.update(); rd(o, 0.02); S.teile.append(o)
 
 
-def fertig(name, seiten, koerper, extra):
-    """Like haeuser.fertigbau, but several solid bodies (stone base, render upper floors, risalit …) share one cut."""
-    teile, schnitte = [], []
+def fertig(name, seiten, koerper, extra, schnitte=()):
+    """Like haeuser.fertigbau, but several solid bodies (stone base, render upper floors, risalit …) share one cut.
+    schnitte: extra cutters already in world space (from Seiten finished elsewhere)."""
+    teile, schnitte = [], list(schnitte)
     for S in seiten:
         S.fertig(); teile += S.teile; schnitte += S.schnitte
     if schnitte:
