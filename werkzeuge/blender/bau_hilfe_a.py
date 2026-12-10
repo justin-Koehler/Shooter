@@ -212,11 +212,13 @@ def deckel(teile, B, T, H, rand, dach, ueber=0.05):
     teile.append(quader('t', (B - 0.8, T - 0.8, 0.06), (0, 0, H + 0.27), dach))
 
 
-def fahne(teile, x0, y0, z0, laenge, hoehe, streifen, richtung=1.0, ns=10, nd=4, welle=0.18):
+def fahne(teile, x0, y0, z0, laenge, hoehe, streifen, richtung=1.0, ns=10, nd=None, welle=0.18):
     """Flag on a vertical pole at (x0, y0): waves along x (richtung ±1), stripes = [(hex, share), …] top to bottom."""
+    gesamt = sum(t for _, t in streifen)
+    nd = nd or gesamt * max(1, round(5 / gesamt))
     pk = lambda s, d: (x0 + richtung * laenge * s, y0 + math.sin(s * 5.5 + 0.6) * welle * s, z0 - hoehe * d - 0.25 * s * s)
     vv = [pk(i / ns, j / nd) for j in range(nd + 1) for i in range(ns + 1)]
-    gesamt, j0 = sum(t for _, t in streifen), 0.0
+    j0 = 0.0
     for farbe, t in streifen:
         ja, jb = round(j0 / gesamt * nd), round((j0 + t) / gesamt * nd); j0 += t
         ff = []
