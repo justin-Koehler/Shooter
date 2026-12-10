@@ -10,7 +10,7 @@ export const SEITE = ['fender', 'leiter'];                 // hang on the side o
 export const WASSER = ['ruderboot', 'fischerboot', 'boje', 'boje_gelb', 'spitzboje', 'dalben'];
 export const HOCH = ['laterne_hafen', 'hafenmeister', 'fischerboot', 'dalben', 'spitzboje', 'steg_tor'];
 // mission 1: Funke stands on the Harbor Front and looks out to sea – nothing tall in that strip
-export const SICHT = { x0: -40, x1: 30, z0: 190 };
+export const SICHT = { x0: 12, x1: 54, z0: 205 };   // moved with the start onto the pier at x 32 (10 Dec)
 export const FLAK = MISSIONEN.flatMap((m) => (m.schritte || []).flatMap((s) => [].concat(s.ereignis || []))).filter((e) => e.was === 'flak').flatMap((e) => e.orte);
 
 export function frei(x, z) {

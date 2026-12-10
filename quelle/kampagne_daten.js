@@ -56,7 +56,8 @@ export const MISSIONEN = [
   //     Then the power fails, the drones drop their robots on the Plaza of Lights, and Funke holds the crowd until the police come.
   //     Bauform: einführen (Hafen, Anflug), vertiefen (Stromausfall, Lauf zum Platz), drehen (Abwurf mitten in die Menge), abschließen (Polizei).
   {
-    id: 'blech', kapitel: 1, titel: 'Tin on the Plaza', lichthafen: true, start: [-3, 195], blick: [-3, 400], zeit: 'nacht', licht: 'fest', wetter: 'trocken',   // licht fest: the Lights Festival, the whole city lit
+    id: 'blech', kapitel: 1, titel: 'Tin on the Plaza', lichthafen: true, start: [32, 224, 0.4], blick: [20, 420],   // on the pier: nothing between you and the water (Justin, 10 Dec)
+    zeit: 'nacht', licht: 'fest', wetter: 'trocken',   // licht fest: the Lights Festival, the whole city lit
     schritte: [
       // tutorial inside the story (Justin, 10 Dec): looking comes with Mara's first line, sprinting with the run to the guns,
       // the rifle's heat with the first Walkers, the pressure tank (E) before the plaza. A key shows only when it is needed.
