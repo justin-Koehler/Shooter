@@ -21,6 +21,7 @@ import MODELLDATEN from './_modelldaten.js';
 import { Raum } from './kollision.js';
 import { Verkehr, ampelPhase } from './verkehr.js';
 import { Fuhrpark } from './autos.js';
+import { planeAutos } from './autoplan.js';
 import { Himmel, ZEITEN } from './himmel.js';
 import { Bild } from './bild.js';
 import { Eingabe } from './eingabe.js';
@@ -137,6 +138,7 @@ async function start() {
     strasse: mStrasse ? Object.fromEntries(Object.entries(mStrasse).map(([k, v]) => [k, flach(v)])) : null }) : baueWelt(scene, T, M, V, { fern: S.fern, kit });
   const GB = W.graubox;
   if (GB) { Object.assign(GRENZE, GB.grenze); nutzeNetz(GB.netz, GB.punkte); kampagneNachLichthafen(ALLE_MISSIONEN, GB.punkte); }
+  if (GB && mAutos) Object.assign(W, planeAutos(GB, W.leben ? W.leben.plan.dinge : []));   // Lighthaven: parked cars and traffic loops
 
   melde('Traffic …', 0.75); await warte();
   const r = zufall(99);
