@@ -1,6 +1,6 @@
 """Entwürfe zum Anschauen (noch nicht im Spiel): der Nieter und eine Drohne von Brask Bau -> doku/entwuerfe/*.png
 
-Aufruf:  <python-mit-bpy> werkzeuge/blender/entwurf.py [nieter|drohne|laeufer|brecher|schiff|riese] [+vorn]
+Aufruf:  <python-mit-bpy> werkzeuge/blender/entwurf.py [nieter|drohne|laeufer|brecher|schiff|riese|polier] [+vorn]
 
 Eigene Formen aus gefasten Platten, Drehkörpern und Gliedern. Stil: kräftige Umrisse, wenige klare Farbflächen,
 ein leuchtendes "Gesicht", damit man die Figur auf einen Blick liest.
@@ -321,15 +321,17 @@ def laeufer(p=0.0, M=None):
             rolle(0.085, 0.08, (0.27, -0.43, 1.07), rot, 'y')
         drehe_um(waffe, elb, 'Y', 82 * p)
         # linker Arm: erhobene Hand mit rotem Halt-Licht ("Please step back.")
-        sch, elb, hand = (0, 0.4, 1.5), Vector((0.04, 0.43, 1.2)), Vector((0.34, 0.41, 1.31))
+        sch, elb, hand = (0, 0.4, 1.5), Vector((0.06, 0.45, 1.2)), Vector((0.36, 0.43, 1.42))
         glied(sch, elb, 0.09, dunkel)
         ball(0.078, elb, gelb)
         with sammle() as halt:
-            glied(elb, hand, 0.1, gelbd, breit=0.11)
-            kasten((0.05, 0.19, 0.2), (0.41, 0.41, 1.36), dunkel, 0.02, (0, RAD(-12), 0))
-            rolle(0.062, 0.012, (0.44, 0.41, 1.362), S['rotlicht'], 'x')
-            for dy in (-0.065, 0, 0.065):
-                kasten((0.04, 0.05, 0.09), (0.425, 0.41 + dy, 1.5), dunkel, 0.012, (0, RAD(-12), 0))
+            stange(elb, hand, 0.065, gelbd, 0.08)
+            stange(elb.lerp(hand, 0.72), hand, 0.092, dunkel)
+            kasten((0.07, 0.2, 0.17), (0.41, 0.43, 1.47), dunkel, 0.025, (0, RAD(-14), 0))
+            rolle(0.058, 0.014, (0.447, 0.43, 1.475), S['rotlicht'], 'x')
+            for dy in (-0.07, 0, 0.07):
+                kasten((0.055, 0.058, 0.13), (0.445, 0.43 + dy, 1.61), gelbd, 0.02, (0, RAD(-14), 0))
+            kasten((0.055, 0.1, 0.055), (0.415, 0.3, 1.47), gelbd, 0.02, (RAD(-25), RAD(-14), 0))
         drehe_um(halt, elb, 'Y', 105 * p)
     if M is not None:
         bewege(alle, M)
@@ -631,6 +633,119 @@ def riese():
         farben=[('4a9c8c', 'verdigris'), ('1d4f52', 'deep teal'), ('8a3b1e', 'rust'), ('4fe3ff', 'cold light')]))
 
 
+# ------------------------------------------------------------------------------------------------ der Koloss als Bauarbeiter (Foreman)
+
+def gitter(a, b, breit, m, felder=8, r=0.22):
+    """Kranausleger: drei Gurte mit Zickzack-Streben von a nach b (Dreieck, Spitze oben)."""
+    a, b = Vector(a), Vector(b); d = (b - a); quer = d.cross(Vector((0, 0, 1))).normalized() * breit / 2
+    hoch = quer.cross(d).normalized() * breit * 0.85
+    gurte = [(a + quer, b + quer * 0.5), (a - quer, b - quer * 0.5), (a + hoch, b + hoch * 0.5)]
+    for p, q in gurte:
+        stange(p, q, r, m, ecken=8)
+    for k in range(felder):
+        t0, t1 = k / felder, (k + 1) / felder
+        for i in range(3):
+            p, q = gurte[i], gurte[(i + 1) % 3]
+            stange(p[0].lerp(p[1], t0), q[0].lerp(q[1], t1), r * 0.6, m, ecken=6)
+
+
+def polier():
+    """Brask-Bauarbeiter in Kran-Größe: alles an ihm ist eine Maschine, die es so groß wirklich gibt."""
+    S = stoffe(); gelb, gelbd, dunkel, stahl, rot, hell = S['gelb'], S['gelbd'], S['dunkel'], S['stahl'], S['rot'], S['hell']
+    beton = stoff('lack', '8b9097', 0.85)
+    # Füße: Raupenfahrwerke wie beim Raupenkran, jedes so groß wie ein Haus
+    for s in (1, -1):
+        y = 8 * s
+        kasten((15, 6, 4.2), (1, y, 2.1), dunkel, 1.6)
+        for x in (-4.5, -1.7, 1.1, 3.9, 6.7):
+            rolle(1.5, 6.5, (x, y, 2.1), stahl, 'y', fase=0)
+        kasten((11, 6.8, 0.8), (0.5, y, 4.7), gelb, 0.3)
+        # Beine: Hydraulikstempel (blanke Kolbenstange im gelben Zylinder), Knie-Schild
+        hu, kn, fu = Vector((0, 6.5 * s, 25)), Vector((2.2, 7.5 * s, 15.5)), Vector((0.5, y, 5))
+        stange(fu, kn, 1.3, hell, ecken=24)
+        stange(fu, fu.lerp(kn, 0.62), 2.3, gelbd, ecken=24)
+        ball(3.1, kn, gelb)
+        stange(kn, hu, 2.5, dunkel, ecken=24)
+        kasten((1.4, 5.2, 5.5), (5.0, 7.5 * s, 15.3), gelb, 0.5, (0, RAD(-8), 0))
+    # Leiter am rechten Bein: zeigt die Größe
+    for k in range(14):
+        kasten((0.12, 1.0, 0.12), (2.9, -9.2, 5.6 + k * 0.7), hell, 0.02)
+    for dy in (-0.5, 0.5):
+        kasten((0.14, 0.14, 9.8), (2.9, -9.2 + dy, 10.2), hell, 0.03)
+    # Becken mit Drehkranz: der Oberkörper dreht sich wie ein Kran-Oberwagen
+    kasten((10, 19, 4.5), (0, 0, 25.5), dunkel, 1.4)
+    rolle(7.0, 1.6, (0, 0, 28.5), stahl, 'z', ecken=40, fase=0)
+    # Rumpf: Maschinenhaus mit Warnweste, Glutkern in der Brust, Gegengewichte aus Beton auf dem Rücken
+    kasten((12, 17, 12), (0.5, 0, 35.3), gelb, 2.6)
+    kasten((1.2, 12, 7), (6.3, 0, 36.2), dunkel, 0.5, (0, RAD(-6), 0))
+    for s in (1, -1):
+        kasten((0.3, 5.6, 1.2), (7.0, 2.2 * s, 37.2), rot, 0.1, (RAD(33 * s), RAD(-6), 0))
+    rolle(1.9, 0.8, (6.85, 0, 33.6), dunkel, 'x', fase=0)
+    rolle(1.45, 0.4, (7.2, 0, 33.6), S['glut'], 'x', fase=0)
+    for k in range(5):
+        kasten((4.2, 13, 1.25), (-7.4, 0, 31.2 + k * 1.5), beton, 0.2)
+    for y in (-6.8, 6.8):
+        for k in range(5):
+            kasten((0.5, 0.2, 9.5), (-8.6 + k * 0.95, y, 34.2), S['schwarz'], 0.03, (0, RAD(30), 0))
+    for s in (1, -1):
+        rolle(0.75, 6, (-4.5, 5.5 * s, 43.5), stahl, 'z', fase=0)
+        rolle(0.9, 0.5, (-4.5, 5.5 * s, 46.6), dunkel, 'z', fase=0)
+        ball(4.3, (0.5, 11.3 * s, 39.6), gelb, (1, 0.95, 0.9))
+    # Kopf: Führerkabine unter einem Bauhelm mit Krempe (wie die Läufer), Sehschlitz im Schatten, Stirnlampe, Rundumlicht
+    rolle(2.0, 2.0, (1.2, 0, 42.0), stahl, 'z', fase=0)
+    kasten((5.6, 6.6, 3.8), (2.0, 0, 44.6), dunkel, 0.9)
+    kasten((0.3, 5.2, 1.1), (4.85, 0, 44.7), S['glut'], 0.1)
+    kasten((11.5, 11, 0.6), (2.6, 0, 46.6), gelb, 0.28)
+    kuppel(4.9, (1.4, 0, 46.8), gelb, (1.15, 1.02, 0.76))
+    kasten((9, 1.3, 0.8), (1.4, 0, 50.4), gelbd, 0.3)
+    rolle(1.15, 1.2, (6.4, 0, 48.2), dunkel, 'x', fase=0)
+    rolle(0.85, 0.4, (7.1, 0, 48.2), S['weiss'], 'x', fase=0)
+    rolle(0.6, 0.9, (-1.5, 0, 51.1), S['bern'], 'z', fase=0)
+    # rechter Arm: Turmkran-Ausleger mit Laufkatze, Seil, Hakenflasche und Abrissbirne; rote Flugwarnlichter
+    sch, elb, spitze = Vector((0.5, -12.5, 39.5)), Vector((2.5, -14.5, 30.5)), Vector((27, -14.5, 36.5))
+    stange(sch, elb, 2.1, dunkel, ecken=24)
+    ball(2.7, elb, gelb)
+    gitter(elb, spitze, 3.6, gelb, 9)
+    kasten((2.6, 2.2, 1.2), elb.lerp(spitze, 0.78) + Vector((0, 0, -0.6)), dunkel, 0.3)
+    k0 = elb.lerp(spitze, 0.78) + Vector((0, 0, -1.2))
+    stange(k0, k0 + Vector((0, 0, -11)), 0.12, stahl, ecken=8)
+    kasten((1.6, 1.0, 2.0), k0 + Vector((0, 0, -11.8)), gelb, 0.3)
+    stange(k0 + Vector((0, 0, -12.8)), k0 + Vector((0, 0, -14.6)), 0.2, stahl, ecken=8)
+    ball(2.6, k0 + Vector((0, 0, -16.8)), dunkel, (1, 1, 1.12))
+    ball(0.45, spitze + Vector((0.3, 0, 1.8)), S['rotlicht'])
+    ball(0.45, elb.lerp(spitze, 0.5) + Vector((0, 0, 3.1)), S['rotlicht'])
+    # linker Arm: Baggerausleger mit Hydraulikzylindern, Stiel und Löffel mit Zähnen
+    sch, elb, wr = Vector((0.5, 12.5, 39.5)), Vector((9.5, 14, 33.5)), Vector((13.5, 14, 21.5))
+    glied(sch, elb, 3.0, gelb, breit=2.6, fase=0.5)
+    ball(2.3, elb, dunkel)
+    glied(elb, wr, 2.3, gelbd, breit=2.2, fase=0.4)
+    stange(sch + Vector((2, 0, 3.4)), elb + Vector((-1.5, 0, 3.0)), 0.75, gelbd, ecken=16)
+    stange(sch.lerp(elb, 0.4) + Vector((0, 0, 3.2)), elb + Vector((0.6, 0, 2.2)), 0.45, hell, ecken=16)
+    stange(elb + Vector((2.6, 0, -0.5)), wr + Vector((2.2, 0, 2.5)), 0.42, hell, ecken=16)
+    rolle(1.3, 2.8, wr, stahl, 'y', fase=0)
+    with sammle() as loeffel:
+        kasten((5.2, 5.6, 4.2), wr + Vector((1.2, 0, -3.0)), dunkel, 0.9)
+        kasten((3.8, 4.8, 0.8), wr + Vector((1.6, 0, -0.9)), S['schwarz'], 0.1)
+        for dy in (-2.1, -0.7, 0.7, 2.1):
+            stange(wr + Vector((3.6, dy, -4.6)), wr + Vector((5.6, dy, -5.4)), 0.5, hell, 0.08, 10)
+    drehe_um(loeffel, wr, 'Y', -22)
+    # Maßstab: Mole mit zwei Lagerhäusern (12 m) und einem echten Hafenkran
+    grau = stoff('lack', '39414d', 0.8)
+    kasten((60, 9, 3), (38, -36, 0.6), grau, 0.3)
+    kasten((12, 8, 10), (24, -36, 6.8), stoff('lack', '4b5563', 0.8), 0.4)
+    kasten((12, 8, 12), (40, -36, 7.8), stoff('lack', '55606f', 0.8), 0.4)
+    kasten((1.2, 1.2, 20), (56, -36, 12), stoff('lack', '7a8491', 0.6), 0.1)
+    kasten((16, 1.0, 1.2), (51, -36, 22), stoff('lack', '7a8491', 0.6), 0.1)
+    return dict(name='polier', mitte=(6, 0, 26), weite=58, gross=True, wasser=True,
+                blicke=[('vorn', (1.0, -0.8, 0.07), 62), ('seite', (0.02, -1.0, 0.04), 62), ('hinten', (-0.8, 0.8, 0.3), 62)],
+                blatt=dict(
+        titel='THE FOREMAN  ·  colossus concept', unter='Brask Construction walking crane · about 50 m tall · wades in from the sea',
+        zeilen=['A construction worker the size of a tower crane: hard hat, vest, cab for a face',
+                'Every part is a machine that really is this big: crane jib, digger arm, crawler feet',
+                'Wrecking ball right, digger bucket left. The ember core in the chest is the weak spot'],
+        farben=[(GELB, 'Brask yellow'), (DUNKEL, 'anthracite'), ('8b9097', 'concrete'), ('ff5a1f', 'ember')]))
+
+
 # ------------------------------------------------------------------------------------------------ Bild
 
 def buehne(info):
@@ -723,7 +838,7 @@ def blatt(info):
 
 
 if __name__ == '__main__':
-    BAUER.update(nieter=nieter, drohne=drohne, laeufer=laeufer, brecher=brecher, schiff=schiff, riese=riese)
+    BAUER.update(nieter=nieter, drohne=drohne, laeufer=laeufer, brecher=brecher, schiff=schiff, riese=riese, polier=polier)
     os.makedirs(ZIEL, exist_ok=True)
     nur = [a[1:] for a in sys.argv[1:] if a.startswith('+')]          # z. B. +vorn: nur dieses Bild, kein Blatt
     for was in ([a for a in sys.argv[1:] if not a.startswith('+')] or list(BAUER)):
