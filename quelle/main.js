@@ -1064,7 +1064,7 @@ async function start() {
     himmel.ampel(phase);
     spiel.hindernisse = [spieler.k];
     verkehr.schritt(dt, phase, spieler.flug || imMenue ? null : spiel.hindernisse);
-    fuhrpark.schritt(kamera.position, imMenue ? null : spieler.k, dt);
+    fuhrpark.schritt(kamera, imMenue ? null : spieler.k, dt);
     W.detailSchritt(kamera.position, STUFEN[spiel.stufe].fassade);
     gefecht.vorbereiten();
     const blick = { bx: eingabe.bx, by: eingabe.by };
