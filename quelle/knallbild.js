@@ -41,9 +41,10 @@ export class Knallbild {
     this.n = 0;
   }
 
-  zeige(x, y, z, gross) {
+  // dauer: a big blast (the pressure tank) takes longer to burn out
+  zeige(x, y, z, gross, dauer = DAUER) {
     const K = this.knalle[this.n]; this.n = (this.n + 1) % N;
-    K.t = 0; K.gross = gross; K.g.position.set(x, y, z); K.g.visible = true;
+    K.t = 0; K.gross = gross; K.dauer = dauer; K.g.position.set(x, y, z); K.g.visible = true;
     for (const [k, b] of K.ballen.entries()) {
       const a = Math.random() * Math.PI * 2, e = k === 0 ? 0 : 0.35 + Math.random() * 0.5;
       b.o.set(Math.cos(a) * e, (k === 0 ? 0.1 : Math.random() * 0.7 - 0.1), Math.sin(a) * e).multiplyScalar(gross);
@@ -55,7 +56,7 @@ export class Knallbild {
   schritt(dt) {
     for (const K of this.knalle) {
       if (K.t >= 1) continue;
-      K.t = Math.min(1, K.t + dt / DAUER);
+      K.t = Math.min(1, K.t + dt / (K.dauer || DAUER));
       const t = K.t, auf = 1 - Math.pow(1 - Math.min(1, t / 0.18), 3), s = auf * (1 + t * 0.35);
       K.mat.uniforms.uT.value = t;
       for (const b of K.ballen) { b.m.position.copy(b.o).multiplyScalar(0.6 + 0.4 * auf); b.m.position.y += t * t * 1.2 * K.gross; b.m.scale.setScalar(b.r * s); }

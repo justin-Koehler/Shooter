@@ -21,6 +21,7 @@ import haeuser from '../modelle/_gepackt/haeuser.glb';
 import kampf from '../modelle/kampf.glb';
 import legion from '../modelle/legion.glb';
 import neon from '../modelle/neon.glb';
+import strasse from '../modelle/strasse.glb';
 import wache9 from '../modelle/_gepackt/wache9.glb';
 import waffe from '../modelle/waffe.glb';
-export default { autos, bau_boerse, bau_brask, bau_fischhalle, bau_funkhaus, bau_glockenhof, bau_klinikum, bau_markthalle, bau_praesidium, bau_rathaus, bau_sternentheater, bau_umspannwerk, bau_werft, bau_zentralstation, bau_zollhof, boden, dinge, fassade, haeuser, kampf, legion, neon, wache9, waffe, };
+export default { autos, bau_boerse, bau_brask, bau_fischhalle, bau_funkhaus, bau_glockenhof, bau_klinikum, bau_markthalle, bau_praesidium, bau_rathaus, bau_sternentheater, bau_umspannwerk, bau_werft, bau_zentralstation, bau_zollhof, boden, dinge, fassade, haeuser, kampf, legion, neon, strasse, wache9, waffe, };

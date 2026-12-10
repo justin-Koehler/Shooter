@@ -30,7 +30,7 @@ for (const a of ansichten) {
   s.on('console', (m) => { if (m.type() === 'error' && !/404|Failed to load resource/.test(m.text())) fehler.push('Konsole: ' + m.text()); });
   const t0 = Date.now();
   await s.goto(`http://localhost:${port}/?${process.env.MENUE ? "" : "auto=1&"}stufe=${process.env.STUFE || 'hoch'}&${par}`);
-  await s.waitForFunction('window.__bereit === true', null, { timeout: 240000 });
+  await s.waitForFunction('window.__bereit === true', null, { timeout: parseInt(process.env.LADEZEIT || '240000') });
   const warten = parseInt(process.env.WARTEN || '1500');
   await s.waitForTimeout(warten);
   // TUN: JavaScript, das vor dem Bild auf der Seite läuft (z. B. den Abzug halten), danach TUNWARTEN ms warten.

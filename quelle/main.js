@@ -39,6 +39,7 @@ import { kernHalo } from './kampfbild.js';
 import { Anzeige, winkelZu } from './anzeige.js';
 import { Menue } from './menue.js';
 import { Lobby } from './lobby.js';
+import { Flakbild } from './flakbild.js';
 import { Wellen, welle as wellenPlan, punkteFuer } from './wellen.js';
 import { Kampagne } from './kampagne.js';
 import { MISSIONEN as ALLE_MISSIONEN, SPRECHER, KAPITEL as ALLE_KAPITEL } from './kampagne_daten.js';
@@ -213,7 +214,7 @@ async function start() {
   spiel.leit = leit; spiel.lauf = lauf; window.__spiel = spiel;
   const kraefteC = { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, bild2, schuss, raum, lauf, blaster, faeuste, blitzK, handy };
   const kraefte = baueKraefte(kraefteC);
-  const brenner = spiel.brenner = new Brenner(), flaschen = spiel.flaschen = gefecht.flaschen = new Flaschen(), feuerbild = new Feuerbild(scene), glut = new Glut(), GLUT_WURF = 24;
+  const brenner = spiel.brenner = new Brenner(), flaschen = spiel.flaschen = gefecht.flaschen = new Flaschen(), feuerbild = new Feuerbild(scene), qualm = new Flakbild(scene), glut = new Glut(), GLUT_WURF = 24;
   // story events of the campaign (pods, door strokes, the knocking Walker, the 44 bus, lanterns, bystanders)
   const sag = (wer, text) => {
     const st = { laeufer: 'Clearance crew', fahrer: 'Bus driver', kommissar: 'Inspector', schirm: 'Plaza screen' }[wer];
@@ -433,6 +434,7 @@ async function start() {
     if (lauf.art !== 'mit') return;
     const w = Math.hypot(m.x - spieler.k.x, m.z - spieler.k.z);
     gefecht.bild.explosion(m.x, m.y + 0.5, m.z, 0.8 + m.r / 4); klang.explosion(w / 30, 0.9 + m.f * 1.2);
+    gefecht.bild.knall.zeige(m.x, m.y + 0.8, m.z, 0.9 + m.r * 0.3, 0.95 + m.f * 0.35); qualm.knall(_o.set(m.x, m.y + 1.2 + m.r * 0.15, m.z), 0.55 + m.r * 0.12);
     spieler.beben = Math.min(2, spieler.beben + Math.max(0.15, (0.5 + m.f) * (1 - w / (m.r * 4))));
   });
   netz.an('aua', (m) => { if (lauf.art === 'mit' && !lauf.tot) gefecht.fernAua.push(m); });
@@ -825,6 +827,9 @@ async function start() {
     const t = gefecht.wucht(x, y + 0.4, z, K.radius, K.schaden, K.stoss, 3);
     if (koop.wirt() && lauf.art !== 'menue') netz.sende('fk', { x, y, z, r: K.radius, f: K.f });
     gefecht.bild.explosion(x, y + 0.5, z, 0.8 + K.radius / 4);
+    // Overwatch-sized blast (player, 10 Dec): a big drawn fireball growing with the rifle's heat, a dark smoke cloud that hangs on
+    gefecht.bild.knall.zeige(x, y + 0.8, z, 0.9 + K.radius * 0.3, 0.95 + K.f * 0.35);
+    qualm.knall(_o.set(x, y + 1.2 + K.radius * 0.15, z), 0.55 + K.radius * 0.12);
     for (let i = 0; i < 3 + K.f * 5; i++) schuss.funkenWurf(_o.set(x, y + 0.5, z), { x: 0, y: 1, z: 0 }, 30, FEUER, 8 + K.radius * 1.5);
     klang.explosion(w / 30, 0.9 + K.f * 1.2);
     spieler.beben = Math.min(2, spieler.beben + Math.max(0.15, (0.5 + K.f) * (1 - w / (K.radius * 4))));
@@ -930,7 +935,7 @@ async function start() {
       if (Math.random() < 0.5) schuss.funkenWurf(_m, _d, 2, FEUER, 18);
       spieler.beben = Math.max(spieler.beben, 0.18);
     }
-    feuerbild.schritt(dt, S.felder || [], flaschen.liste);
+    feuerbild.schritt(dt, S.felder || [], flaschen.liste); qualm.schritt(dt);
   };
   const SCHLITZE = [[0.15, -0.13, -0.5], [0.12, -0.115, -0.62]];   // openings on the rifle (camera space)
   spiel.brenner = brenner; kraefteC.brenner = brenner; kraefteC.leitung = leitung;
@@ -1159,7 +1164,7 @@ async function start() {
           if (spiel.heldId === 'funke') { stimme.sag('funke', 'Backfire.', 'leise'); anzeige.hinweis('WHITE HEAT – keep the flame on them', 1.6); klang.zuendflamme(); }
         }
       }
-      if (lauf.art === 'mit') { ereignisse.schritt(dt); feuerbild.schritt(dt, [], flaschen.liste); }   // co-op guest: the host's story events and Funke's tank, as pictures
+      if (lauf.art === 'mit') { ereignisse.schritt(dt); feuerbild.schritt(dt, [], flaschen.liste); qualm.schritt(dt); }   // co-op guest: the host's story events and Funke's tank, as pictures
       if (lauf.kampagne && !lauf.tot) {
         ereignisse.schritt(dt);
         for (const e of lauf.kampagne.schritt(dt)) {
