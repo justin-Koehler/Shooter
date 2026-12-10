@@ -41,7 +41,9 @@ export const SPRECHER = {
   fahrer: { name: 'Bus driver', farbe: '#ffd166', rand: true },
   kommissar: { name: 'Inspector', farbe: '#8fb0ff', rand: true },
   schirm: { name: 'Plaza screen', farbe: '#f0f0f0', rand: true },
-  oskar: { name: 'Oskar Lenz', farbe: '#ffd27a' },        // grid technician, Lighthaven Power (chapter 1, mission 2)
+  oskar: { name: 'Oskar Lenz', farbe: '#ffd27a' },
+  ruiz: { name: 'Ruiz', farbe: '#f2b84b', rand: true },     // (only in the prologue so far)                  // site foreman, Brask Bau building site (prologue): rough but warm
+  teo: { name: 'Teo', farbe: '#9fd3a0', rand: true },       // young worker on the site (prologue)        // grid technician, Lighthaven Power (chapter 1, mission 2)
   laeufer: { name: 'Walker', farbe: '#ff9a4a', rand: true },   // the Legion's clearance crews: polite
   nour: { name: 'Nour Haddad', farbe: '#7fd6ff', rand: true },  // young fitter in the control room – later Volta (first meeting only)
 };
@@ -50,6 +52,51 @@ export const KAPITEL = ['Tin in the Sky', 'Radio Silence', 'Steel Rain', 'Who Co
 
 export const MISSIONEN = [
   // ───────────────────────────── Kapitel 1: Blech am Himmel ─────────────────────────────
+
+  // 0 · Day Shift (Prolog, Justin 10 Dec): Jonas has quit the fire brigade and works the early shift on a Brask Bau site on Plaza
+  //     Street – they are building the festival stage. Starts without a weapon; the robots carry, weld and mix. One stares at him,
+  //     then they malfunction one by one. The fire axe from the cabinet, Teo freed, the demolition unit in a duel. Mara takes the core.
+  //     Ends in the afternoon with the screen: "Malfunction. Please stay calm." (more story missions follow later)
+  {
+    id: 'tagschicht', kapitel: 1, prolog: true, titel: 'Day Shift', lichthafen: true, start: [0, 70], blick: [0, 130], zeit: 'tag', wetter: 'trocken',
+    schritte: [
+      { typ: 'funk', wer: 'ruiz', text: "Morning, Jonas. Coffee's on the trailer, the bots started at six. Walk with me, I'll show you today's mess.",
+        ereignis: [{ was: 'baustelle', ort: [0, 105] }], waffen: 'keine' },
+      { typ: 'lerne', was: 'laufen', text: 'Walk onto the site – W A S D' },
+      { typ: 'lerne', was: 'umsehen', text: 'Look around – move the mouse' },
+      { typ: 'geh', ort: [-3, 88], radius: 4, text: 'Get your coffee at the site trailer', dabei: [
+        { wer: 'benno', text: 'Wave 44, good morning Lighthaven! Festival of Lights tonight – Brask Bau is building the stage on Plaza Street as we speak.' },
+        { wer: 'ruiz', text: "Stage has to stand by eight. The bots don't sleep, so neither do we." }] },
+      { typ: 'lerne', was: 'rennen', text: 'A van is backing in – sprint out of the way (Shift)', sekunden: 10,
+        dabei: [{ wer: 'ruiz', text: 'Van! Move, Jonas, move!' }] },
+      { typ: 'lerne', was: 'springen', text: 'Jump the barrier – Space', sekunden: 10 },
+      { typ: 'geh', ort: [2, 112], radius: 4, text: 'Take the plans to the stage crew', ereignis: [{ was: 'starren', nr: 3 }], dabei: [
+        { wer: 'ruiz', text: "See that one? Stopped dead yesterday and stared at me for a full minute. They've been weird all week." },
+        { wer: 'funke', text: "Maybe it likes you." }] },
+      { typ: 'lerne', was: 'kraft', text: "Start the mixer – press its big green button (E)", sekunden: 12,
+        dabei: [{ wer: 'ruiz', text: 'Mixer is yours today. Big green button. Try not to pour it on my boots.' }] },
+      { typ: 'funk', wer: 'schirm', text: 'Brask Bau. Building tomorrow, today. Festival of Lights: tonight at eight.' },
+      { typ: 'funk', wer: 'teo', text: "Ruiz! It won't let go – it's got my arm! Ruiz!", ereignis: [{ was: 'sirene', an: true }] },
+      { typ: 'funk', wer: 'ruiz', text: "That's not in its program! Jonas – the fire cabinet by the trailer, the red one!" },
+      { typ: 'sammle', was: 'axt', orte: [[-3.2, 86.5]], text: 'Break open the fire cabinet – take the axe', dabei: [
+        { wer: 'funke', text: 'Station 9. They still engrave them.' }] },
+      { typ: 'kampf', ort: [0, 95], gegner: { laeufer: 1 }, vorhanden: true, text: 'Take the malfunctioning robot apart',
+        ereignis: [{ was: 'fehlfunktion', nr: 0 }],
+        tipp: 'Left click strikes fast, right click sweeps everything around you. Flick the mouse to change where you strike from.' },
+      { typ: 'sammle', was: 'bewohner', orte: [[2.5, 96, 0, 'Teo', 'Thanks, man. I thought it was going to fold me in half.']], text: 'Pull Teo out from under the girder' },
+      { typ: 'sicher' },
+      { typ: 'kampf', ort: [0, 112], gegner: { laeufer: 2 }, vorhanden: true, text: 'Two more lose it – keep them off the workers',
+        ereignis: [{ was: 'fehlfunktion', nr: 1 }, { was: 'fehlfunktion', nr: 2 }] },
+      { typ: 'kampf', ort: [2, 117], gegner: { laeufer: 1 }, vorhanden: true, text: 'The demolition unit – read its strikes, block, parry',
+        ereignis: [{ was: 'fehlfunktion', nr: 4, ruestung: 160 }],
+        tipp: 'Its guard glows red – strike where it is not. When it winds up, turn your guard into its strike. Turn late for a parry.' },
+      { typ: 'funk', wer: 'mara', text: "Don't touch the core – let me. Neighbour, workshop on the corner. ...These things have the same core. All of them." },
+      { typ: 'funk', wer: 'ruiz', text: 'You moved like a firefighter out there.' },
+      { typ: 'funk', wer: 'funke', text: 'Used to be.' },
+      { typ: 'funk', wer: 'mara', text: "Keep the axe, Jonas. I'll keep the core. Something tells me we'll both need them.", waffen: 'alle' },
+      { typ: 'funk', wer: 'schirm', text: 'Malfunction. Please stay calm.', ereignis: [{ was: 'bauschirm', zeilen: ['MALFUNCTION', 'PLEASE STAY CALM'] }, { was: 'sirene', an: false }] },
+    ],
+  },
 
   // 1 · Blech am Platz (Justin, 9 December): the night of the invasion. Funke stands on the Harbor Front; something huge wades
   //     toward the harbour, transport drones full of robots fly in, the sirens wail, the harbour guns fire and bring two down.

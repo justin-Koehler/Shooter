@@ -431,6 +431,8 @@ async function start() {
       return null;
     },
     gelernt: () => anzeige.hinweis('Good', 0.9),
+    // which weapons the story allows (prologue: none, then only the axe); 'alle' afterwards
+    waffen: (art) => { lauf.waffen = art; if (art === 'axt') { waffe = 'axt'; axt.ziehe(); } if (art === 'keine') waffe = 'gewehr'; },
     // something Mara builds in the story (chapter 1, mission 3: the pressure valve on the right mouse button)
     frei: (was) => { merk.setz('frei_' + was, '1'); anzeige.hinweis(was === 'zweit' ? 'New: vent pressure – right click' : 'New ability', 2.4); },
     schirme: (art) => { spiel.schirme = art; if (W.schirme) W.schirme(art); },
@@ -565,7 +567,7 @@ async function start() {
     gefecht.raeume(); ereignisse.leeren(); held.neu(); brenner.neu(); flaschen.leeren(); gefecht.schlacht.felder = []; klang.flammen(false); glut.neu(); leitung.neu(); vollesMagazin(); klang.musik(0); musik.beginne(); gefecht.bossPlan = null; stelleDinge(); zahlen.leeren(); schlacht.zahlen.length = 0;
     faeuste.neu(); blitzK.neu(); volta.neu(); heldenbild.stab(null); heldenbild.wolke(null); heldenbild.kettenblitz(null); kraefte.neu();
     spiel.schirme = 'an'; if (W.schirme) W.schirme('an');
-    Object.assign(lauf, { art, pause: false, tot: 0, marke: null, siegUhr: 0, kampagne: null, wellen: null, platz: null, punkte: 0, roboter: 0 });
+    Object.assign(lauf, { art, pause: false, tot: 0, marke: null, siegUhr: 0, kampagne: null, wellen: null, platz: null, punkte: 0, roboter: 0, waffen: 'alle' });
     gefecht.bild.marken.length = 0; leit.aus(); platzAn(art === 'platz');
     Object.assign(spieler, { gesperrt: false, auge: 1.66, flug: false, flugErlaubt: art === 'frei', nick: 0.02, beben: 0 });
     verkehr.fuellen();
@@ -678,7 +680,7 @@ async function start() {
     else if (a === 'wackeln') { spieler.wackeln = w === 'an'; merk.setz('wackeln', w); einstellInfo(); }
     else if (a === 'schwer') { if (SCHWER[w]) { spiel.schwer = w; merk.setz('schwer', w); } einstellInfo(); }
     else if (a === 'weiter') pause(false);
-    else if (a === 'abbrechen') { if (lauf.kampagne) lauf.kampagne.abbrechen(); verkehr.fuellen(); pause(false); }
+    else if (a === 'abbrechen') { lauf.waffen = 'alle'; if (lauf.kampagne) lauf.kampagne.abbrechen(); verkehr.fuellen(); pause(false); }
     else if (a === 'hauptmenue') zumMenue();
   });
   $('e-empf').oninput = (e) => { eingabe.empf = parseFloat(e.target.value) || 1; merk.setz('empf', String(eingabe.empf)); };
@@ -1238,12 +1240,15 @@ async function start() {
     // weapon switch (Funke): 1 rifle, 2 axe, the wheel toggles
     if (istFunke) {
       const w1 = eingabe.war('waffe1'), w2 = eingabe.war('waffe2'), rad = eingabe.war('waffeRad');
-      const neu = w1 ? 'gewehr' : w2 ? 'axt' : rad ? (waffe === 'gewehr' ? 'axt' : 'gewehr') : waffe;
+      let neu = w1 ? 'gewehr' : w2 ? 'axt' : rad ? (waffe === 'gewehr' ? 'axt' : 'gewehr') : waffe;
+      if (lauf.waffen === 'axt') neu = 'axt'; else if (lauf.waffen === 'keine') neu = 'gewehr';
       if (neu !== waffe) { waffe = neu; if (waffe === 'axt') axt.ziehe(); klang.schwung(false); anzeige.hinweis(waffe === 'axt' ? 'Fire axe – left click strike, right click sweep, flick the mouse to guard' : 'Rifle', 1.4); }
     } else waffe = 'gewehr';
-    const mitAxt = istFunke && waffe === 'axt';
+    const mitAxt = istFunke && waffe === 'axt' && lauf.waffen !== 'keine';
+    const ohneWaffe = lauf.waffen === 'keine';   // prologue: Jonas starts with empty hands
     $('hud').classList.toggle('axt', mitAxt && !imMenue);
-    const n = istFunke && !mitAxt ? blaster.schritt(dt, darf && eingabe.feuer && !brenner.flammenwerfer, darf && eingabe.war('nachladen')) : 0;
+    if (ohneWaffe) { schuss.axtStellung(false); schuss.gelenk.visible = false; }
+    const n = istFunke && !mitAxt && !ohneWaffe ? blaster.schritt(dt, darf && eingabe.feuer && !brenner.flammenwerfer, darf && eingabe.war('nachladen')) : 0;
     if (mitAxt) axtSchritt(dt, darf);
     else { duell = null; schuss.axtStellung(false); }
     if (blaster.laedt && !lud) klang.nachladen();
@@ -1302,7 +1307,7 @@ async function start() {
         lauf.finisher = (lauf.finisher || 0) + 1;
       }
     }
-    if (!imMenue) { kraefte.schritt(dt, darf, H); if (H === 'granit' || H === 'volta') heldenKraefte(dt, darf, H); if (istFunke) funkeKraefte(dt, darf); }
+    if (!imMenue) { kraefte.schritt(dt, darf, H); if (H === 'granit' || H === 'volta') heldenKraefte(dt, darf, H); if (istFunke) funkeKraefte(dt, darf && lauf.waffen === 'alle'); }
     // V: every hero has a melee blow (Funke's is the Halligan tool, in funkeKraefte)
     nahUhr = Math.max(0, nahUhr - dt);
     if (!imMenue && !istFunke && eingabe.war('nahkampf')) {
@@ -1362,6 +1367,7 @@ async function start() {
           lauf.roboter++; if (lauf.wellen) { const pk = punkteFuer(e.g.art, lauf.wellen.welle, e.kopf); lauf.punkte += pk; anzeige.hinweis(`+${pk}${e.kopf ? '  Headshot' : ''}`, 0.9); } }
         else if (e.typ === 'schiffAbgeschossen') { if (lauf.wellen) lauf.punkte += 400; anzeige.hinweis('Landing ship down  +400', 1.6); }
         else if (e.typ === 'gesammelt' && e.ding.art === 'herz') anzeige.hinweis('+35 health', 1.2);
+        else if (e.typ === 'gesammelt' && e.ding.art === 'axt') { lauf.waffen = 'axt'; waffe = 'axt'; axt.ziehe(); klang.blech(0, false); klang.schwung(true); anzeige.hinweis('The fire axe – left click strike, right click sweep, flick the mouse to change your guard', 4); }
         else if (e.typ === 'gesammelt' && (e.ding.art === 'bewohner' || e.ding.art === 'kater')) {
           const n = e.ding.name || 'Resident';
           anzeige.hinweis(e.ding.satz ? `${n[0].toUpperCase() + n.slice(1)}: “${e.ding.satz}”` : `${n[0].toUpperCase() + n.slice(1)}: out of the flat, down the stairs, out the door.`, 3.2); klang.marker(true);
@@ -1495,8 +1501,7 @@ async function start() {
         // overheating you can see: sparks and embers spit from the vents, more the hotter it is; a call-out when RMB is ready
         const hh = brenner.hitze / 100, bereit = brenner.ueberhitzt && !brenner.weiss;
         // the rifle's LCD: the damage bonus of the heat, SEC when the vent is ready, MAX at white heat
-        { const bonus = Math.round((brenner.faktor - 1) * 100);
-          schuss.lcdZeige(brenner.weiss ? 'MAX' : bereit ? 'SEC' : `+${bonus}%`, brenner.weiss ? '#ffd9a0' : bereit ? '#ff4a1a' : '#9a3418', bereit); }
+        schuss.lcdSichtbar(false);   // Justin, 10 Dec: no number – the rifle itself glows
         // vent ready (Justin, 10 Dec): the rifle sprays sparks from its openings all the time – that is the signal, not a ring
         if (bereit && bildNr % 3 === 0) for (const [ox, oy, oz] of SCHLITZE) {
           _o.set(ox, oy, oz).applyQuaternion(kamera.quaternion).add(kamera.position);

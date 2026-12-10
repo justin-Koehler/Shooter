@@ -138,6 +138,7 @@ void main() {
 
 const _glutA = new THREE.Color(0.32, 0.1, 0.02), _glutB = new THREE.Color(6.5, 2.4, 0.5), _glutW = new THREE.Color(7, 6.2, 4.5);
 const _glutBlech = new THREE.Color(1.6, 0.42, 0.08), _glutBlechW = new THREE.Color(2.2, 1.6, 0.9);
+const _glutGelb = new THREE.Color(1.0, 0.78, 0.28), _glutMisch = new THREE.Color();
 
 export class Schuss {
   // modell: geladene waffe.glb (oder null), M: Materialien, scene: die Welt
@@ -327,10 +328,12 @@ export class Schuss {
     const flacker = 1 + (h > 0.4 ? (Math.random() - 0.5) * 0.35 * h : 0);
     if (weiss) c.copy(_glutW).multiplyScalar(0.9 + Math.random() * 0.3);
     else c.copy(_glutA).lerp(_glutB, h * h).multiplyScalar(flacker);
-    // the hot spots of the metal go dull red, then orange, then near white
-    const g = weiss ? 1.5 : h * h * 1.25;
-    for (const m of this.hitzeStoffe || []) { m.emissive.copy(weiss ? _glutBlechW : _glutBlech).multiplyScalar(g * flacker); }
-    if (this.hitzeLicht) { this.hitzeLicht.intensity = 0; this.hitzeLicht.color.copy(weiss ? _glutBlechW : _glutBlech); }
+    // the hot spots of the metal glow clearly (Justin, 10 Dec: the heat is shown by the rifle, not by a number):
+    // dull red at the start, orange, then yellow, white at white heat; a soft light from the barrel lights the hand
+    const g = weiss ? 2.2 : (0.15 + h) * h * 2.6;
+    _glutMisch.copy(_glutBlech).lerp(_glutGelb, Math.max(0, (h - 0.45) / 0.55));
+    for (const m of this.hitzeStoffe || []) { m.emissive.copy(weiss ? _glutBlechW : _glutMisch).multiplyScalar(g * flacker); }
+    if (this.hitzeLicht) { this.hitzeLicht.intensity = weiss ? 2.5 : h * h * 1.8; this.hitzeLicht.color.copy(weiss ? _glutBlechW : _glutMisch); }
   }
 
   // text on the rifle's LCD; farbe css colour; blink: flashes (overheat ready)

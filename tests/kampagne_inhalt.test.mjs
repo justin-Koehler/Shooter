@@ -22,7 +22,7 @@ test('Umfang: 6 Kapitel, 28 bis 32 Missionen, 4 bis 6 je Kapitel', () => {
   assert.equal(KAPITEL.length, 6);
   assert.ok(KAPITEL.every((k) => typeof k === 'string' && k.length >= 3), 'jedes Kapitel hat einen Namen');
   assert.ok(MISSIONEN.length >= 28 && MISSIONEN.length <= 32, `${MISSIONEN.length} Missionen`);
-  for (let k = 1; k <= 6; k++) { const n = imKapitel(k).length; assert.ok(n >= 4 && n <= 6, `Kapitel ${k} hat ${n} Missionen`); }
+  for (let k = 1; k <= 6; k++) { const n = imKapitel(k).filter((m) => !m.prolog).length; assert.ok(n >= 4 && n <= 6, `Kapitel ${k} hat ${n} Missionen`); }   // the prologue (Day Shift) comes on top
   assert.deepEqual(pruefe(MISSIONEN, SPRECHER), []);
 });
 
@@ -30,7 +30,7 @@ test('jede Mission: 8 bis 16 Schritte, Funk am Anfang und am Ende, mindestens zw
   for (const m of MISSIONEN) {
     const S = m.schritte.filter((x) => x.typ !== 'lerne');   // the tutorial (mission 1) comes before the story and does not count
     const n = S.length;
-    assert.ok(n >= 8 && n <= 16, `${name(m)}: ${n} Schritte`);
+    assert.ok(n >= 8 && n <= (m.prolog ? 18 : 16), `${name(m)}: ${n} Schritte`);   // the prologue tells more
     assert.equal(S[0].typ, 'funk', `${name(m)} beginnt mit Funk`);
     assert.equal(S[n - 1].typ, 'funk', `${name(m)} endet mit Funk`);
     assert.ok(aufgaben(m).length >= 2, `${name(m)}: nur ${aufgaben(m).length} Aufgabe(n)`);
@@ -94,7 +94,7 @@ test('Schwierigkeit steigt: Kapitel 1 klein und ohne Brecher, neue Roboter und Z
         // player's ruling: the survival fight on the plaza (ueberleben) brings many robots
         if (s.ueberleben) assert.ok(summe(g) <= 40 && (g.spaeher || 0) <= 2, `${name(m)}: Überleben mit ${summe(g)} Robotern`);
         // the dark minute in the stairwell of mission 1 starts with one Walker pair (more show up when the lights come back)
-        else assert.ok(summe(g) >= (s.dunkel ? 2 : 3) && summe(g) <= 6, `${name(m)}: Gruppe mit ${summe(g)} Robotern`);
+        else if (!m.prolog) assert.ok(summe(g) >= (s.dunkel ? 2 : 3) && summe(g) <= 6, `${name(m)}: Gruppe mit ${summe(g)} Robotern`);   // prologue: single site robots
       }
       if ((s.typ === 'kampf' || s.typ === 'halte') && !s.ueberleben) groesste[m.kapitel] = Math.max(groesste[m.kapitel] || 0, summe(g));
     }

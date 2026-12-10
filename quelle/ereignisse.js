@@ -454,6 +454,8 @@ export class Ereignisse {
       });
     } else if (e.was === 'baustelle') {
       this._baustelle(e);
+    } else if (e.was === 'bauschirm') {
+      this.bauSchirmText(e.zeilen || ['MALFUNCTION', 'PLEASE STAY CALM']);
     } else if (e.was === 'starren') {
       const B = this.bauRobo && this.bauRobo[e.nr]; if (B) { B.starrt = 3.5; B.netz.userData.visier.material.color.setHex(0xff8a2a); }
     } else if (e.was === 'fehlfunktion') {

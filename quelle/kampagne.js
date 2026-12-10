@@ -87,7 +87,7 @@ export function pruefe(missionen, sprecher) {
         if (!Array.isArray(s.orte) || s.orte.length < 1 || s.orte.length > 6) f.push(`${w}: ein bis sechs Orte`);
         else s.orte.forEach((o) => ort(o, w));
         if (s.typ === 'zerstoere') { gegner(s.wachen, w, 4, false); if (!['stoersender', 'sendemast', 'kapsel'].includes(s.was)) f.push(`${w}: was muss stoersender, sendemast oder kapsel sein`); }
-        else if (!['zelle', 'bewohner', 'kater', 'kern'].includes(s.was)) f.push(`${w}: was muss "zelle", "bewohner", "kater" oder "kern" sein`);
+        else if (!['zelle', 'bewohner', 'kater', 'kern', 'axt'].includes(s.was)) f.push(`${w}: was muss "zelle", "bewohner", "kater", "kern" oder "axt" sein`);
         kampf++;
       }
       if (s.typ === 'funk' && s.zeit && !ZEITEN.includes(s.zeit)) f.push(`${w}: unbekannte Tageszeit`);
@@ -143,10 +143,12 @@ export class Kampagne {
     if (d.text && d.typ !== 'funk') w.ziel(d.typ === 'lerne' ? `Tutorial: ${(w.lerneText && w.lerneText(d.was)) || d.text}` : d.text);
     else if (d.ziel) w.ziel(d.ziel);   // a radio line or a wait may say what to do meanwhile (clear goals, Justin 10 Dec)
     if (w.ereignis) for (const e of d.ereignis || []) w.ereignis(e);   // story events (ereignisse.js)
+    if (d.waffen && w.waffen) w.waffen(d.waffen);   // the weapons the story allows from this step on (prologue)
     if (d.typ === 'funk') { s.gesagt = false; if (d.zeit) { w.zeit(d.zeit); this.licht = d.zeit; } }   // a radio line may change the light too
     else if (d.typ === 'geh') w.marke(d.ort);
     else if (d.typ === 'kampf') {
       w.marke(d.ort); s.offen = liste(d.gegner, this._milde());
+      if (d.vorhanden) { s.offen = []; s.gesetzt = Math.max(1, w.lebend()); }   // the robots are already there (an event turned them)
       if (d.dunkel) { s.dunkel = d.dunkel.sekunden; s.vorher = this.licht; w.zeit('dunkel'); this.licht = 'dunkel'; }   // Bibel, Auftrag 1: der erste Kampf ohne Licht
     }
     else if (d.typ === 'halte') {
@@ -385,6 +387,7 @@ export class Kampagne {
     if (w.landen) {
       const i = s.offen.indexOf('koloss');
       if (i >= 0) { const q = w.plaetze(1, um, min, weit)[0]; if (q) { s.offen.splice(i, 1); w.setze('koloss', q.x, q.z); s.gesetzt++; } return; }
+      if (!landen && s.d.zuFuss) { const p = w.plaetze(1, um, s.d.zuFuss[0], s.d.zuFuss[1])[0]; if (p) { w.setze(s.offen.shift(), p.x, p.z, s.d.ruestung ? { ruestung: s.d.ruestung } : undefined); s.gesetzt++; } return; }   // on foot from close by (the prologue's site robots)
       const n = Math.min(frei, landen ? 5 : 4, s.offen.length), p = w.plaetze(1, um, min, weit);
       if (p.length) { const fr = s.offen.splice(0, n); w.landen(p[0].x, p[0].z, fr); s.gesetzt += fr.length; }
       return;
@@ -473,6 +476,7 @@ export class Kampagne {
       s.uhr -= dt;
       const jetzt = w.uebung ? w.uebung(d.was) : null;
       fertig = s.ab === null || jetzt === null || jetzt - s.ab >= (d.menge || UEBUNGEN[d.was]) || s.uhr <= 0 || weiter;
+      if (fertig && (this.funkListe.length || this.funkUhr > 0.3) && s.uhr > -8) fertig = false;   // the radio that explains it is said first
       if (fertig && w.gelernt) w.gelernt(d.was);
     } else if (d.typ === 'warte') {
       s.uhr -= dt;
