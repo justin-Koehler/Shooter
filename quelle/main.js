@@ -1379,14 +1379,17 @@ async function start() {
         anzeige.funke(true, brenner.hitze / 100, hitzeZustand(brenner), n, ereignisse.leuteZahl);
         schuss.hitze(brenner.hitze / 100, brenner.weiss);
         const bonus = Math.round((brenner.faktor - 1) * 100), hb = $('hitze-bonus');
-        if (hb && hb.dataset.w !== String(bonus)) { hb.dataset.w = bonus; hb.textContent = bonus > 0 ? '+' + bonus + ' %' : ''; hb.className = brenner.stufe >= 7 ? 'glut' : ''; }
+        if (hb && hb.dataset.w !== '') { hb.dataset.w = ''; hb.textContent = ''; }   // the number moved onto the rifle's LCD (Justin, 10 Dec)
         // overheating you can see: sparks and embers spit from the vents, more the hotter it is; a call-out when RMB is ready
         const hh = brenner.hitze / 100, bereit = brenner.ueberhitzt && !brenner.weiss;
+        // the rifle's LCD: the damage bonus of the heat, SEC when the vent is ready, MAX at white heat
+        { const bonus = Math.round((brenner.faktor - 1) * 100);
+          schuss.lcdZeige(brenner.weiss ? 'MAX' : bereit ? 'SEC' : `+${bonus}%`, brenner.weiss ? '#ffffff' : bereit ? '#ff5a2a' : bonus >= 24 ? '#ffc531' : '#7dff9a', bereit); }
         // vent ready (Justin, 10 Dec): the rifle sprays sparks from its openings all the time – that is the signal, not a ring
-        if (bereit) for (const [ox, oy, oz] of SCHLITZE) {
+        if (bereit && bildNr % 3 === 0) for (const [ox, oy, oz] of SCHLITZE) {
           _o.set(ox, oy, oz).applyQuaternion(kamera.quaternion).add(kamera.position);
           _u.set((Math.random() - 0.5) * 0.8, 1, (Math.random() - 0.5) * 0.8).applyQuaternion(kamera.quaternion).normalize();
-          schuss.funkenWurf(_o, _u, 2, [1.0, 0.7 + 0.25 * hh, 0.3], 3.2);
+          schuss.funkenWurf(_o, _u, 1, [1.0, 0.7 + 0.25 * hh, 0.3], 3.2);
         }
         if (hh > 0.35 && Math.random() < (hh - 0.3) * 1.6) for (const [ox, oy, oz] of SCHLITZE) {
           _o.set(ox, oy, oz).applyQuaternion(kamera.quaternion).add(kamera.position);

@@ -47,6 +47,29 @@ function zeichenTextur() {
   return _zeichen;
 }
 
+// a harbour flak gun (Justin, 10 Dec: the shots must not come out of nowhere): sandbag ring, a turning mount, twin barrels
+// that follow the target, a muzzle flash. userData: { dreh (yaw group), rohr (pitch group), blitz (flash), rueck }
+const FLAK_GRAU = new THREE.MeshStandardMaterial({ color: 0x4c5a52, roughness: 0.6, metalness: 0.5 });
+const FLAK_DUNKEL = new THREE.MeshStandardMaterial({ color: 0x23272b, roughness: 0.5, metalness: 0.7 });
+const SAND = new THREE.MeshStandardMaterial({ color: 0x8a7a5a, roughness: 0.95 });
+function flakNetz() {
+  const g = new THREE.Group();
+  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, b = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.5, 0.6), SAND); b.position.set(Math.cos(a) * 2.2, 0.25 + (i % 2) * 0.05, Math.sin(a) * 2.2); b.rotation.y = -a; g.add(b); }
+  const sockel = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 0.7, 12), FLAK_GRAU); sockel.position.y = 0.35; g.add(sockel);
+  const dreh = new THREE.Group(); dreh.position.y = 0.8; g.add(dreh);
+  const sitz = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.6, 1.4), FLAK_GRAU); sitz.position.y = 0.3; dreh.add(sitz);
+  const schild = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.0, 0.12), FLAK_GRAU); schild.position.set(0, 0.8, 0.75); dreh.add(schild);
+  const rohr = new THREE.Group(); rohr.position.y = 0.75; dreh.add(rohr);
+  for (const sx of [-0.28, 0.28]) {
+    const r = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 3.4, 8), FLAK_DUNKEL); r.rotation.x = Math.PI / 2; r.position.set(sx, 0, 1.7); rohr.add(r);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.35, 8), FLAK_DUNKEL); m.rotation.x = Math.PI / 2; m.position.set(sx, 0, 3.35); rohr.add(m);
+  }
+  const blitz = new THREE.Mesh(new THREE.SphereGeometry(0.55, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd080, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+  blitz.position.set(0, 0, 3.8); blitz.visible = false; rohr.add(blitz);
+  g.userData = { dreh, rohr, blitz, rueck: 0, ziel: null };
+  return g;
+}
+
 function kapselNetz() {
   const g = new THREE.Group();
   const grau = new THREE.MeshStandardMaterial({ color: 0x6a6e74, roughness: 0.55, metalness: 0.5 });
@@ -303,7 +326,9 @@ export class Ereignisse {
     } else if (e.was === 'sirene') {
       if (W.klang && W.klang.sirene) W.klang.sirene(e.an !== false);
     } else if (e.was === 'flak') {
-      this.laufend.push({ art: 'flak', orte: e.orte, t: 0, takt: 0, treffer: e.zeiten ? e.zeiten.length : e.treffer || 2, zeiten: e.zeiten, getroffen: 0, drohnen: e.drohnen || 0, dGetroffen: 0, erst: e.erst, abstand: e.abstand, dAbstand: e.dAbstand, knalle: e.knalle || 0 });
+      // the guns stand where the shots come from (on the quay or on a roof, y = height)
+      const geschuetze = e.orte.map(([x, z, y]) => { const n = this._netz(flakNetz()); n.position.set(x, Math.max(0, (y || 0) - 1.5), z); n.userData.dreh.rotation.y = Math.PI; n.userData.rohr.rotation.x = -0.9; return n; });
+      this.laufend.push({ art: 'flak', geschuetze, orte: e.orte, t: 0, takt: 0, treffer: e.zeiten ? e.zeiten.length : e.treffer || 2, zeiten: e.zeiten, getroffen: 0, drohnen: e.drohnen || 0, dGetroffen: 0, erst: e.erst, abstand: e.abstand, dAbstand: e.dAbstand, knalle: e.knalle || 0 });
     } else if (e.was === 'strom') {
       if (W.klang) { if (W.klang.sirene) W.klang.sirene(false); if (W.klang.strom) W.klang.strom(); }
       if (W.musik) W.musik.abbruch();   // bible: the city's song breaks off in its pause – the high note never comes
@@ -513,17 +538,25 @@ export class Ereignisse {
         }
       } else if (l.art === 'flak') {
         // the city answers: tracers from the quay, now and then a drone goes down
+        for (const G of l.geschuetze || []) { const u = G.userData; if (u.blitz.visible && (u.rueck -= dt) <= 0) u.blitz.visible = false; u.rohr.position.z = -Math.max(0, u.rueck) * 3; }
         if (l.ende) { this.laufend.splice(i, 1); continue; }
         l.takt -= dt;
         const ziele = this.drohnen.filter((d) => d.zustand !== 'faellt');
         if (l.takt <= 0 && ziele.length) {
           l.takt = 0.12;
-          const [x, z, y] = l.orte[Math.floor(Math.random() * l.orte.length)], d = ziele[Math.floor(Math.random() * ziele.length)];
+          const gi = Math.floor(Math.random() * l.orte.length), [x, z, y] = l.orte[gi], d = ziele[Math.floor(Math.random() * ziele.length)];
+          const G = l.geschuetze && l.geschuetze[gi];
+          if (G) {   // turn to the target, kick back, flash
+            const u = G.userData, tp = d.netz.o.position, dx = tp.x - G.position.x, dz = tp.z - G.position.z;
+            u.dreh.rotation.y = Math.atan2(dx, dz); u.rohr.rotation.x = -Math.atan2(tp.y - G.position.y - 1.5, Math.hypot(dx, dz));
+            u.rueck = 0.08; u.blitz.visible = true; u.blitz.scale.setScalar(0.7 + Math.random() * 0.6);
+          }
           // Skyhooks fall on a fixed beat (the radio counts them); escort drones are easier and go down in between
           const p = d.netz.o.position, klein = d.art === 'drohne', ab = klein
             ? l.dGetroffen < l.drohnen && l.t > (l.erst || 3) + 1.5 + l.dGetroffen * (l.dAbstand || 2.5)
             : l.getroffen < l.treffer && l.t > (l.zeiten ? l.zeiten[l.getroffen] : (l.erst || 3) + l.getroffen * (l.abstand || 3.5));
-          _a.set(x, y || 2, z); _b.set(p.x + (ab ? 0 : (Math.random() - 0.5) * 30), p.y + (ab ? 0 : (Math.random() - 0.3) * 20), p.z + (ab ? 0 : (Math.random() - 0.5) * 30));
+          if (G) { G.userData.blitz.getWorldPosition(_a); } else _a.set(x, y || 2, z);
+          _b.set(p.x + (ab ? 0 : (Math.random() - 0.5) * 30), p.y + (ab ? 0 : (Math.random() - 0.3) * 20), p.z + (ab ? 0 : (Math.random() - 0.5) * 30));
           this._spur(_a, _b, SPUR_STOFF, 320, !ab && Math.random() < (l.knalle || 0));
           if (W.schuss && Math.random() < 0.3) W.schuss.funkenWurf(_a, { x: 0, y: 1, z: 0 }, 4, [1.0, 0.8, 0.4], 6);
           if (W.klang && W.klang.flak && Math.random() < 0.35 && W.spieler) W.klang.flak(Math.hypot(x - W.spieler.k.x, z - W.spieler.k.z));

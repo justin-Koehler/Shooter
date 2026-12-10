@@ -184,7 +184,13 @@ export class Schuss {
         o.material = kopie.get(o.material);
       });
     }
-    this.hitzeLicht = new THREE.PointLight(0xff5a14, 0, 1.6, 1.6);
+    // a small LCD on the rifle (Justin, 10 Dec): the heat bonus in segment digits, SEC when the vent is ready
+    const lc = document.createElement('canvas'); lc.width = 128; lc.height = 64;
+    this.lcdC = lc; this.lcdTex = new THREE.CanvasTexture(lc); this.lcdTex.colorSpace = THREE.SRGBColorSpace;
+    this.lcd = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 0.03), new THREE.MeshBasicMaterial({ map: this.lcdTex, toneMapped: false }));
+    this.lcd.position.set(-0.062, 0.128, 0.16); this.lcd.rotation.set(-0.2, 0.45, 0); this.lcd.renderOrder = 6; this.lcd.material.depthTest = false;
+    this.gelenk.add(this.lcd); this.lcdAlt = '';
+        this.hitzeLicht = new THREE.PointLight(0xff5a14, 0, 1.6, 1.6);
     this.hitzeLicht.position.set(0.05, 0.08, 0); blaster.add(this.hitzeLicht);
     // Mündungsblitz
     const bg = new THREE.PlaneGeometry(0.36, 0.36);
@@ -314,6 +320,20 @@ export class Schuss {
     for (const m of this.hitzeStoffe || []) { m.emissive.copy(weiss ? _glutBlechW : _glutBlech).multiplyScalar(g * flacker); }
     if (this.hitzeLicht) { this.hitzeLicht.intensity = 0; this.hitzeLicht.color.copy(weiss ? _glutBlechW : _glutBlech); }
   }
+
+  // text on the rifle's LCD; farbe css colour; blink: flashes (overheat ready)
+  lcdZeige(text, farbe, blink = false) {
+    if (!this.lcdC) return;
+    const an = !blink || Math.floor(performance.now() / 180) % 2 === 0, k = text + farbe + an;
+    if (k === this.lcdAlt) return;
+    this.lcdAlt = k;
+    const x = this.lcdC.getContext('2d');
+    x.fillStyle = '#0b1410'; x.fillRect(0, 0, 128, 64);
+    x.strokeStyle = 'rgba(255,255,255,0.15)'; x.lineWidth = 3; x.strokeRect(2, 2, 124, 60);
+    if (an) { x.fillStyle = farbe; x.shadowColor = farbe; x.shadowBlur = 10; x.font = 'bold 40px "Courier New", monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 64, 34); x.shadowBlur = 0; }
+    this.lcdTex.needsUpdate = true;
+  }
+  lcdSichtbar(an) { if (this.lcd) this.lcd.visible = an; }
 
   muendungsOrt(kamera, ziel) {
     return ziel.set(0.091, -0.092, -0.75).applyQuaternion(kamera.quaternion).add(kamera.position);   // where the rifle's nozzle tip appears on screen
