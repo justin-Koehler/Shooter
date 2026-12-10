@@ -524,7 +524,7 @@ def hand(name, F, D, innen, n_hand, vor, W, d, teller, wurzel):
     T.append(huelle('rueckenplatte', [e + za * h for e in ecken_ for h in (0.0035, -0.004)], PR, 0.002))
 
     # --- Unterarm: Ärmel, Manschette, Schienen mit dunklen Fugen
-    arm = [(0.0, 0.0320, 0.0245), (0.03, 0.0330, 0.0265), (0.13, 0.0390, 0.0350), (0.30, 0.0440, 0.0420), (0.50, 0.0430, 0.0420)]
+    arm = [(0.0, 0.0320, 0.0245), (0.03, 0.0330, 0.0265), (0.13, 0.0450, 0.0400), (0.30, 0.0560, 0.0520), (0.50, 0.0580, 0.0540)]
 
     def halb(t):
         for (t0, b0, d0), (t1, b1, d1) in zip(arm[:-1], arm[1:]):
@@ -551,7 +551,7 @@ def hand(name, F, D, innen, n_hand, vor, W, d, teller, wurzel):
     T.append(schale('schiene', 0.204, 0.345, 0.0060, PR))
     T.append(schale('schiene', 0.353, 0.498, 0.0060, PR))
     # Grat auf der Seite, die das Auge sieht
-    for t0, t1 in ((0.082, 0.182), (0.218, 0.331)):
+    for t0, t1 in ():                 # keine dunklen Grate mehr: sie ließen den Arm wie ein geschlitztes Rohr aussehen
         m = W + d * (t0 + t1) / 2
         s = AUGE - m
         s = (s - d * s.dot(d)).normalized()
@@ -600,7 +600,7 @@ def hand_l():
     def innen(p):
         return Vector((p.x, 0, 0.066))
     W = V(0.150, 0.080, -0.006)
-    d = Vector((-0.34, 0.86, -0.38))      # Unterarm kommt von links ins Bild, wie ein angewinkelter Arm (vorher lang und gerade aus der Bildmitte)
+    d = Vector((-0.26, 0.74, -0.62))      # Unterarm kommt von links ins Bild, wie ein angewinkelter Arm (vorher lang und gerade aus der Bildmitte)
     n = Vector((0, -0.36, -0.93))
     vor = Vector((0, -0.82, 0.57))
     teller = [V(x, 0.030, z) for x in (0.130, 0.211) for z in (0.020, -0.004)]

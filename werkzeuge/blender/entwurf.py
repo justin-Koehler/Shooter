@@ -254,6 +254,26 @@ def kuppel(r, ort, m, massstab=(1, 1, 1)):
     return o
 
 
+def fasse(teile):
+    """Eine Gruppe zu einem einzigen Objekt verschmelzen (Fasen eingerechnet) – als Vorlage für viele Kopien."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    for o in teile:
+        if o.modifiers:
+            me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); o.modifiers.clear(); o.data = me
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in teile:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = teile[0]
+    bpy.ops.object.join()
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    return bpy.context.view_layer.objects.active
+
+
+def kopie(o, M):
+    c = o.copy(); bpy.context.scene.collection.objects.link(c); c.matrix_basis = M
+    return c
+
+
 def stoffe():
     return dict(
         gelb=stoff('lack', GELB, 0.42), gelbd=stoff('lack', GELB_D, 0.5), dunkel=stoff('metall', DUNKEL, 0.45, 0.5),
@@ -502,34 +522,40 @@ def schiff():
                 rolle(0.075, 0.04, (x, 0.765 * s, -0.2), S['gruen'] if auf else S['bern'], 'y')
                 rolle(0.1, 0.03, (x, 0.755 * s, -0.2), dunkel, 'y')
     bewege(alle, Matrix.Translation((0, 0, H)))
-    # Fracht: drei hängen noch, einer fällt, einer steht schon unten
+    # Fracht: drei hängen noch, einer fällt, einer steht schon unten. Vorlagen werden einmal gebaut und dann kopiert.
+    T, R = Matrix.Translation, Matrix.Rotation
+    def vorlage(bauer, *a):
+        with sammle() as t:
+            bauer(*a)
+        return fasse(t)
+    haengt, N, D = vorlage(laeufer, 1.0), vorlage(nieter), vorlage(drohne)
     for i, x in enumerate(HAKEN_X):
         if i not in offen:
-            laeufer(1.0, Matrix.Translation(Vector((x, 0, H + HAKEN_Z + 0.02)) - OESE_LAEUFER))
-    laeufer(0.5, Matrix.Translation((HAKEN_X[1] + 0.25, 0, 2.5)) @ Matrix.Rotation(RAD(9), 4, 'Y'))
-    laeufer(0.0, Matrix.Translation((HAKEN_X[0] + 0.9, -1.5, 0)) @ Matrix.Rotation(RAD(-38), 4, 'Z'))
+            kopie(haengt, T(Vector((x, 0, H + HAKEN_Z + 0.02)) - OESE_LAEUFER))
+    laeufer(0.5, T((HAKEN_X[1] + 0.25, 0, 2.5)) @ R(RAD(9), 4, 'Y'))
+    laeufer(0.0, T((HAKEN_X[0] + 0.9, -1.5, 0)) @ R(RAD(-38), 4, 'Z'))
     # Nieter: haften mit ihren Magnetfüßen kopfüber unter dem Träger und an seinen Flanken, einige lassen sich fallen
-    T, R = Matrix.Translation, Matrix.Rotation
     for k in range(7):
         x = 2.9 - k * 0.95
         for s in (1, -1):
-            nieter(T((x, 0.52 * s, H - 0.4)) @ R(math.pi, 4, 'X') @ R(RAD(90 * s + 15 * (k % 3 - 1)), 4, 'Z'))
+            kopie(N, T((x, 0.52 * s, H - 0.4)) @ R(math.pi, 4, 'X') @ R(RAD(90 * s + 15 * (k % 3 - 1)), 4, 'Z'))
             if k % 2 == 0:
-                nieter(T((x - 0.45, 0.75 * s, H + 0.02)) @ R(RAD(-90 * s), 4, 'X') @ R(RAD(90 + 20 * (k % 3 - 1)), 4, 'Z'))
+                kopie(N, T((x - 0.45, 0.75 * s, H + 0.02)) @ R(RAD(-90 * s), 4, 'X') @ R(RAD(90 + 20 * (k % 3 - 1)), 4, 'Z'))
     for x, y, z, w in ((-1.6, 1.3, 4.6, 40), (-2.3, -1.1, 3.1, -70), (-0.7, 1.9, 1.5, 160), (-2.6, 0.9, 0.0, 20), (-1.2, -2.2, 0.0, -50)):
-        nieter(T((x, y, z)) @ R(RAD(w), 4, 'Z') @ R(RAD(25 if z > 0 else 0), 4, 'Y'))
+        kopie(N, T((x, y, z)) @ R(RAD(w), 4, 'Z') @ R(RAD(25 if z > 0 else 0), 4, 'Y'))
     # Drohnen: hängen an Kupplungen unter den vier Rotor-Armen; eine hat abgekoppelt und fliegt voraus
     S = stoffe()
     for sx in (1, -1):
         for sy in (1, -1):
             x, y = 2.5 * sx - 0.1, 1.25 * sy; frei = sx > 0 and sy < 0
-            with sammle() as kupplung:
-                kasten((0.5, 0.5, 0.16), (x, y, H + 0.03), S['dunkel'], 0.04)
-                rolle(0.07, 0.04, (x + 0.3, y, H + 0.03), S['gruen'] if frei else S['bern'], 'x')
+            kasten((0.5, 0.5, 0.16), (x, y, H + 0.03), S['dunkel'], 0.04)
+            rolle(0.07, 0.04, (x + 0.3, y, H + 0.03), S['gruen'] if frei else S['bern'], 'x')
             if frei:
-                drohne(T((x + 3.6, y - 1.6, H - 2.3)) @ R(RAD(-25), 4, 'Z') @ R(RAD(10), 4, 'Y'))
+                kopie(D, T((x + 3.6, y - 1.6, H - 2.3)) @ R(RAD(-25), 4, 'Z') @ R(RAD(10), 4, 'Y'))
             else:
-                drohne(T((x, y, H - 0.05 - 1.2)) @ R(RAD(90 * sy), 4, 'Z'))
+                kopie(D, T((x, y, H - 0.05 - 1.2)) @ R(RAD(90 * sy), 4, 'Z'))
+    for o in (haengt, N, D):
+        bpy.data.objects.remove(o)
     return dict(name='schiff', mitte=(0.3, 0, 4.4), weite=9.4, unten=True, gross=True,
                 blicke=[('vorn', (1.0, -0.86, -0.2), 62), ('seite', (0.02, -1.0, 0.03), 56), ('hinten', (-0.75, 0.85, 0.5), 75)],
                 marken=('SIDE', 'ABOVE'), blatt=dict(
