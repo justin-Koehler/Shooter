@@ -68,6 +68,7 @@ const fokus = fokusAn(location.search);
 const MISSIONEN = fokus ? fokusMissionen(ALLE_MISSIONEN) : ALLE_MISSIONEN;
 const KAPITEL = fokus ? ALLE_KAPITEL.slice(0, FOKUS.kapitel) : ALLE_KAPITEL;
 const HELDEN_WAEHLBAR = fokus ? [FOKUS.held] : ALLE_WAEHLBAR;
+const HELDEN_BALD = ALLE_WAEHLBAR.filter((id) => !HELDEN_WAEHLBAR.includes(id));   // shown as 3D previews (coming soon)
 const KAMPAGNE_SPEICHER = fokus ? FOKUS.speicher : 'kampagne';
 if (fokus) document.body.classList.add('fokus');
 const warte = () => new Promise((r) => setTimeout(r, 0));
@@ -553,6 +554,7 @@ async function start() {
     klang.musik(0); musik.schnitt(); stimme.still(); sendung.aus(); if (W.sendung) W.sendung(null, false); leiseKraefte();
     if (gefecht.fern) gefecht.gastEnde();
     Object.assign(lauf, { art: 'menue', pause: false, tot: 0, kampagne: null, wellen: null, marke: null });
+    menue.zeigeHeld(HELDEN, spiel.heldId);   // after a preview the lobby shows the playable hero again
     kraefte.neu(); gefecht.raeume(); ereignisse.leeren(); gefecht.bild.marken.length = 0; leit.aus(); leit.schritt(0, spieler.k, false); platzAn(false);
     klang.flammen(false); gefecht.schlacht.felder = []; flaschen.leeren(); feuerbild.schritt(0, [], []); verkehr.fuellen();   // no fire left behind the menu
     eingabe.aktiv = false; eingabe.feuer = false; eingabe.freigeben();
@@ -592,8 +594,9 @@ async function start() {
       b.textContent = 'Start over'; neuSicher = 0;
       merk.setz(KAMPAGNE_SPEICHER, '0'); beginne('kampagne', { mission: 0 });
     }
-    else if (a === 'helden') { menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId); menue.zeige('helden'); }
-    else if (a === 'held') { waehleHeld(w); klang.sammeln(); menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId); setTimeout(() => { if (menue.seite === 'helden') menue.zurueck(); }, 260); }
+    else if (a === 'helden') { menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId, HELDEN_BALD); menue.zeige('helden'); }
+    else if (a === 'vorschau') { klang.sammeln(); menue.zeigeHeld(HELDEN, w, true); setTimeout(() => { if (menue.seite === 'helden') menue.zurueck(); }, 260); }
+    else if (a === 'held') { waehleHeld(w); klang.sammeln(); menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId, HELDEN_BALD); setTimeout(() => { if (menue.seite === 'helden') menue.zurueck(); }, 260); }
     else if (a === 'wellen') beginne('wellen');
     else if (a === 'platz') { if (!lichthafen) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('modus', 'platz'); location.href = u.href; return; } beginne('platz'); }
     else if (a === 'frei') beginne('frei');
@@ -640,7 +643,7 @@ async function start() {
   waehleHeld(HELDEN_WAEHLBAR.includes(url.get('held')) ? url.get('held') : HELDEN_WAEHLBAR.includes(merk.hol('held')) ? merk.hol('held') : 'funke');   // Bibel: nur die fünf Helden
   menue.lobby = spiel.lobby = new Lobby($('m-held').querySelector('.bild'), MODELLDATEN.helden || null);
   menue.lobby.an(menue.seite === 'haupt');
-  menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId);
+  menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId, HELDEN_BALD);
   $('lade').style.display = 'none';
   // Daumen-Stick sichtbar machen
   const stick = $('stick'), knauf = $('knauf');
@@ -654,7 +657,7 @@ async function start() {
   let munAlt = -1, bildNr = 0, ladAlt = false;
   const waffeFeld = $('waffe');
   spiel.sendung = sendung; spiel.musik = musik; spiel.stimme = stimme; spiel.kraefte = kraefte;
-  spiel.beginne = beginne; spiel.waehleHeld = waehleHeld; spiel.ereignisse = ereignisse; spiel.zumMenue = zumMenue; spiel.pause = pause; spiel.menue = menue;
+  spiel.beginne = beginne; spiel.waehleHeld = waehleHeld; spiel.stimme = stimme; spiel.ereignisse = ereignisse; spiel.zumMenue = zumMenue; spiel.pause = pause; spiel.menue = menue;
   if (url.get('auto')) {
     beginne(url.get('modus') || 'frei', { mission: parseInt(url.get('mission') || '0', 10) || 0, welle: parseInt(url.get('welle') || '0', 10) || 0 });
     for (const k of ['x', 'y', 'z']) if (url.get(k)) spieler.k[k] = parseFloat(url.get(k));

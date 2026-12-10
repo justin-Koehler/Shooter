@@ -92,14 +92,15 @@ export class Menue {
   }
 
   // Heldenwahl: eine Karte je Held; aktiv = gewählter Held
-  helden(HELDEN, liste, aktiv) {
+  // vorschau: heroes that are not playable yet; their card shows the 3D model in the lobby (coming soon)
+  helden(HELDEN, liste, aktiv, vorschau = []) {
     const K = $('karten');
     if (!K.childElementCount) {
-      for (const id of liste) {
-        const h = HELDEN[id], b = document.createElement('button');
-        b.className = 'heldkarte'; b.dataset.a = 'held'; b.dataset.w = id; b.style.setProperty('--farbe', h.farbe);
+      for (const id of [...liste, ...vorschau]) {
+        const h = HELDEN[id], b = document.createElement('button'), bald = !liste.includes(id);
+        b.className = 'heldkarte' + (bald ? ' bald' : ''); b.dataset.a = bald ? 'vorschau' : 'held'; b.dataset.w = id; b.style.setProperty('--farbe', h.farbe);
         const balken = (n) => Array.from({ length: 5 }, (_, i) => `<u class="${i < n ? 'ja' : ''}"></u>`).join('');
-        b.innerHTML = `<span class="rolle">${h.rolle || ''}</span><span class="gewaehlt">SELECTED</span><div class="bild">${WAPPEN[id] || ''}</div><div class="inhalt">`
+        b.innerHTML = `<span class="rolle">${bald ? 'Coming soon' : h.rolle || ''}</span><span class="gewaehlt">SELECTED</span><div class="bild">${WAPPEN[id] || ''}</div><div class="inhalt">`
           + `<h3>${h.name}</h3><span class="titel">${h.titel}</span><p>${h.text}</p>`
           + `<div class="werte"><span>Health</span><i>${balken(h.werte.leben)}</i><span>Speed</span><i>${balken(h.werte.tempo)}</i><span>Range</span><i>${balken(h.werte.reichweite)}</i><span>Power</span><i>${balken(h.werte.wucht)}</i></div>`
           + `<ul>${h.tasten.filter((t) => !t.startsWith('Q')).map((t) => `<li>${t}</li>`).join('')}</ul>`
@@ -108,11 +109,18 @@ export class Menue {
       }
     }
     for (const b of K.children) b.classList.toggle('an', b.dataset.w === aktiv);
+    this.zeigeHeld(HELDEN, aktiv);
     const h = HELDEN[aktiv];
-    const S = $('m-held');
-    if (S) { S.style.setProperty('--farbe', h.farbe); S.querySelector('.wappen').innerHTML = WAPPEN[aktiv] || ''; if (this.lobby) this.lobby.held(aktiv, h.farbe); S.querySelector('.rolle').textContent = h.rolle || 'Hero';
-      S.querySelector('.name').textContent = h.name; S.querySelector('.titel').textContent = h.titel; }
     $('i-held').textContent = h.name; $('i-held-klein').textContent = `${h.titel} – ${h.waffe.toLowerCase().replace(/^./, (c) => c.toUpperCase())}`;
+  }
+
+  // the hero on the main page: card and 3D model; bald = a preview of a hero that is not playable yet
+  zeigeHeld(HELDEN, id, bald = false) {
+    const h = HELDEN[id], S = $('m-held');
+    if (!S) return;
+    S.style.setProperty('--farbe', h.farbe); S.querySelector('.wappen').innerHTML = WAPPEN[id] || ''; if (this.lobby) this.lobby.held(id, h.farbe);
+    S.querySelector('.rolle').textContent = bald ? 'Preview · coming soon' : h.rolle || 'Hero';
+    S.querySelector('.name').textContent = h.name; S.querySelector('.titel').textContent = h.titel;
   }
 
   einstellungen(d) {

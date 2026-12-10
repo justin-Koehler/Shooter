@@ -235,6 +235,7 @@
   .heldkarte { --farbe: #3fd0ff; position: relative; flex: 1 0 min(300px, 78vw); scroll-snap-align: center; text-align: left; border: 3px solid var(--tinte); padding: 0; color: var(--papier); background: #10131b; box-shadow: 6px 6px 0 var(--tinte); transform: skewX(-4deg); transition: transform 0.12s, box-shadow 0.12s; overflow: hidden; cursor: pointer; }
   .heldkarte:hover, .heldkarte:focus-visible { transform: skewX(-4deg) translate(-3px, -4px); box-shadow: 10px 10px 0 var(--tinte), 0 0 0 3px var(--farbe); outline: none; }
   .heldkarte.an { box-shadow: 6px 6px 0 var(--tinte), 0 0 0 4px var(--farbe), 0 0 40px color-mix(in srgb, var(--farbe) 45%, transparent); }
+  .heldkarte.bald .bild { filter: saturate(0.55) brightness(0.8); } .heldkarte.bald .rolle { background: #3a3f4c; color: #fff; }
   .heldkarte .bild { position: relative; height: clamp(120px, 24vh, 210px); display: flex; align-items: center; justify-content: center; overflow: hidden;
     background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--farbe) 70%, #fff) 0%, var(--farbe) 22%, color-mix(in srgb, var(--farbe) 35%, #0a0c12) 58%, #0a0c12 100%); }
   .heldkarte .bild::before { content: ''; position: absolute; inset: -20%; background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.13) 0 6deg, transparent 6deg 18deg); animation: strahlen 40s linear infinite; }
