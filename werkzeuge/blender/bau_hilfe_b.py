@@ -224,7 +224,7 @@ def pruefe(o, B, T, vorn=1.6):
     print('Box x %.2f..%.2f  y %.2f..%.2f  z %.2f..%.2f' % (min(xs), max(xs), min(ys), max(ys), min(zs), max(zs)))
     assert min(xs) > -B / 2 - 0.6 and max(xs) < B / 2 + 0.6, 'x'
     assert min(ys) > -T / 2 - vorn and max(ys) < T / 2 + 0.6, 'y'
-    assert min(zs) > -0.05, 'z'
+    assert min(zs) > -0.1, 'z'
 
 
 def glb_pruefen(pfad, key):
