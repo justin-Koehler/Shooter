@@ -93,7 +93,7 @@ def baue():
     V, R, Hn, L = [S for S, _ in seiten(B, T)]
     # the portal: a deep recess, bronze screen with lit glass, three bronze doors, four giant columns
     xp, zp = 4.3, 10.2
-    V.loch(-xp, xp, 0.0, zp)
+    V.loch(-xp, xp, 0.0, zp); V.schnitte[-1].scale.y = 1.3                      # recess 1.3 m deep
     V.q(-xp, xp, 0, zp, -1.25, -1.15, BRONZE)
     for j in range(5):
         for i in range(4):
