@@ -1250,7 +1250,7 @@ async function start() {
     if (ohneWaffe) { schuss.axtStellung(false); schuss.gelenk.visible = false; }
     const n = istFunke && !mitAxt && !ohneWaffe ? blaster.schritt(dt, darf && eingabe.feuer && !brenner.flammenwerfer, darf && eingabe.war('nachladen')) : 0;
     if (mitAxt) axtSchritt(dt, darf);
-    else { duell = null; schuss.axtStellung(false); }
+    else { duell = null; schuss.axtStellung(false); if (ohneWaffe) schuss.gelenk.visible = false; }
     if (blaster.laedt && !lud) klang.nachladen();
     for (let k = 0; k < n; k++) {
       kamera.getWorldDirection(_d);

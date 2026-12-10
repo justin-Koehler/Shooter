@@ -57,7 +57,16 @@ function zeichenTextur() {
 // a Brask Bau construction robot (prologue): yellow, a visor that glows blue – orange when it malfunctions
 const BAU_GELB = new THREE.MeshStandardMaterial({ color: 0xe6b422, roughness: 0.5, metalness: 0.35 });
 const BAU_DUNKEL = new THREE.MeshStandardMaterial({ color: 0x2b2e33, roughness: 0.6, metalness: 0.6 });
-function bauroboterNetz() {
+function bauroboterNetz(modelle) {
+  // the Walker's own model, repainted Brask Bau yellow – the same machine, still friendly (Justin: derived from the Walker)
+  if (modelle && modelle.laeufer) {
+    const auge = new THREE.MeshBasicMaterial({ color: 0x46d2ff });
+    const o = alsObjekt(modelle.laeufer, (art) => art === 'panzer' ? BAU_GELB : art === 'lichtauge' ? auge : BAU_DUNKEL);
+    const g = new THREE.Group(); g.add(o); o.rotation.y = Math.PI;
+    const kopf = o.teil.rumpf || o, dummy = new THREE.Group();
+    g.userData = { kopf, visier: { material: auge }, armL: dummy, armR: dummy };
+    return g;
+  }
   const g = new THREE.Group();
   const rumpf = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.0, 0.6), BAU_GELB); rumpf.position.y = 1.35; g.add(rumpf);
   const kopf = new THREE.Group(); kopf.position.y = 2.05; g.add(kopf);
@@ -540,12 +549,12 @@ export class Ereignisse {
     x.fillStyle = '#10161e'; x.fillRect(0, 0, 512, 256); x.fillStyle = '#e6b422'; x.font = 'bold 54px sans-serif'; x.textAlign = 'center'; x.fillText('BRASK BAU', 256, 86);
     x.fillStyle = '#f0f0f0'; x.font = '28px sans-serif'; x.fillText('building tomorrow, today', 256, 130); x.fillStyle = '#ffb02e'; x.font = 'bold 30px sans-serif'; x.fillText('FESTIVAL OF LIGHTS · TONIGHT 20:00', 256, 200);
     const tex = new THREE.CanvasTexture(tc); tex.colorSpace = THREE.SRGBColorSpace;
-    const schirm = this._netz(new THREE.Mesh(new THREE.PlaneGeometry(6, 3), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })));
+    const schirm = this._netz(new THREE.Mesh(new THREE.PlaneGeometry(6, 3), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, side: THREE.DoubleSide })));
     const bp = at(0, 26); schirm.position.set(bp.x, 5.5, bp.z); schirm.rotation.y = Math.PI - d; this.bauSchirm = { netz: schirm, c: tc, tex };
     box(-2.6, 26, 0.2, 4.2, 0.2, BAU_DUNKEL, 0, false); box(2.6, 26, 0.2, 4.2, 0.2, BAU_DUNKEL, 0, false);
     // construction robots at work: two carry a girder, one welds the stage frame, one feeds the mixer
     this.bauRobo = [[-1.8, -10, 'tragen'], [1.8, -10, 'tragen'], [-2.5, 12.6, 'schweissen'], [2.2, 4, 'mischen'], [2.6, 12.6, 'schweissen']].map(([u, v, art], i) => {
-      const n = this._netz(bauroboterNetz()), p = at(u, v); n.position.set(p.x, 0, p.z); n.rotation.y = -d + (art === 'schweissen' ? 0 : Math.PI / 2);
+      const n = this._netz(bauroboterNetz(this.w.modelle)), p = at(u, v); n.position.set(p.x, 0, p.z); n.rotation.y = -d + (art === 'schweissen' ? 0 : Math.PI / 2);
       return { netz: n, art, u, v, ph: i * 1.3, at };
     });
     this.bauTraeger = box(0, -10, 0.3, 0.3, 4.6, stahl, 1.5, false);
