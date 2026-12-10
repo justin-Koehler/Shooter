@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 
 const _v = new THREE.Vector3();
-const FARBE = { normal: '#ffffff', kopf: '#ff3b30', kern: '#ff9a1f', panzer: '#ffd24a', frost: '#9feaff' };
-const GROESSE = { normal: 1, panzer: 0.92, frost: 1, kopf: 1.3, kern: 1.3 };
+const FARBE = { normal: '#ffffff', kopf: '#ff3b30', kern: '#ff9a1f', panzer: '#ffd24a', frost: '#9feaff', warm: '#ffb27a', heiss: '#ff8a3a', glut: '#ffd040' };
+const GROESSE = { normal: 1, panzer: 0.92, frost: 1, kopf: 1.3, kern: 1.3, warm: 1.05, heiss: 1.12, glut: 1.22 };
 
 export class Zahlenbild {
   constructor(eltern, n = 36) {

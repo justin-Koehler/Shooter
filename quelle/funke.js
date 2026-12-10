@@ -1,6 +1,7 @@
 // Funke after the player's table (9 December):
 //   LMB Fire rounds: 14 damage, 8 shots a second, magazine 24.
-//   Passive Overheat: every hit makes the rifle glow more (a fifth of an ember level), +5 % damage per level, at most +50 %.
+//   Passive Overheat: every hit makes the rifle glow more (a fifth of an ember level), +6 % damage per level, at most +60 %
+//     (player 10 Dec: "the hotter, the more damage" – the damage numbers turn orange, then yellow, and the HUD shows the bonus).
 //     About 48 hits in a row (two magazines) to white heat. 2.5 s without a hit and it cools, slowly (one level a second).
 //   RMB Vent pressure: only when the rifle is overheated (upper half of the heat bar): all the ember in one burst of fire,
 //     300 damage at half heat up to 1200 at full heat (Nutzer 10 Dec: far above the flamethrower's 320 a second, but once),
@@ -20,7 +21,7 @@
 //   25 armour on top of his health (shown yellow); armour halves the damage.
 export const FUNKE = {
   gewehr: { schaden: 14, takt: 1 / 8, magazin: 24 },
-  ueberhitzen: { jeStufe: 0.05, stufen: 10, jeTreffer: 0.21, kuehlNach: 2.5, kuehl: 1 },   // Justin 9 Dec: white heat must take a while – 48 hits in a row
+  ueberhitzen: { jeStufe: 0.06, stufen: 10, jeTreffer: 0.21, kuehlNach: 2.5, kuehl: 1 },   // Justin 9 Dec: white heat must take a while – 48 hits in a row
   weissglut: { halt: 1, fallAuf: 6, reichweite: 12, kegel: 0.5, dps: 320, brand: 3 },
   ablassen: { ab: 5, basis: 300, jeStufe: 180, max: 1200, abklingen: 1, reichweite: 11, kegel: 0.6, stoss: 12 },
   flasche: {

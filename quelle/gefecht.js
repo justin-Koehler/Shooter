@@ -61,7 +61,8 @@ export class Gefecht {
   schwarmLebend() { let n = this.landungen.wartet().schwarm; for (const g of this.schlacht.gegner) if (g.a.schwarm) n++; return n; }
 
   // Ein Landeschiff bringt die Fracht [Arten] zum Punkt (x, z)
-  landen(x, z, fracht) { return this.landungen.ruf(x, z, fracht); }
+  // herkunft (main.js): (x, z, fracht) → { von, dach } – the ship comes out of the fleet, and Walkers may be set on a roof
+  landen(x, z, fracht, opt) { return this.landungen.ruf(x, z, fracht, opt || (this.herkunft ? this.herkunft(x, z, fracht) : null)); }
 
   // opt.wache: der Roboter bleibt an seinem Platz, bis der Held nah kommt, ihn trifft oder gesehen wird
   setze(art, x, z, opt) {
@@ -500,6 +501,7 @@ export class Gefecht {
     for (const e of this.fern ? [] : L.schritt(dt * this.zeitF)) {
       if (e.typ === 'absetzen') {
         const g = this.setze(e.art, e.x, e.z, { y: e.y });
+        if (e.dach) g.dach = e.dach;   // set on a roof: holds it while it sees you (gegner.js)
         if (!g.a.schwarm) this.schuss.funkenWurf(_p.set(e.x, e.y, e.z), OBEN, 6, [1.0, 0.6, 0.2], 3);
       } else if (e.typ === 'ankunft') { K.luke && K.luke(weit(e.x, e.z)); aus.push({ typ: 'schiffDa', x: e.x, z: e.z }); }
     }

@@ -152,6 +152,7 @@ function technikerNetz() {
   return g;
 }
 // a glowing tracer round
+const TRUEMMER = new THREE.BoxGeometry(1, 1, 1), TRUEMMER_STOFF = new THREE.MeshStandardMaterial({ color: 0x2a2d33, roughness: 0.6, metalness: 0.4 });
 const SPUR = new THREE.BoxGeometry(0.2, 0.2, 9);
 const SPUR_STOFF = new THREE.MeshBasicMaterial({ color: 0xffd890, toneMapped: false, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
 // the invasion drones' position lights: no fog, so the swarm shows as red points far out over the water
@@ -209,9 +210,25 @@ function lebensBalken() {
 
 export class Ereignisse {
   // w: { scene, raum, setze(art,x,z,opt), sag(wer,text), schuss, klang, spieler, teile (greybox parts), innen }
+  // a landing ship leaves the fleet (player, 10 Dec: they must not pop out of nothing): the nearest Skyhook within 450 m
+  // starts the flight; the fleet thins, but a core of eight always stays in the sky
+  vonFlotte(x, z) {
+    let best = -1, bw = 450, n = 0;
+    for (let i = 0; i < this.drohnen.length; i++) {
+      const d = this.drohnen[i];
+      if (d.art !== 'skyhook' || d.zustand === 'faellt' || d.zustand === 'abzug') continue;
+      n++; const p = d.netz.o.position, w = Math.hypot(p.x - x, p.z - z);
+      if (w < bw) { bw = w; best = i; }
+    }
+    if (best < 0) return null;
+    const d = this.drohnen[best], p = d.netz.o.position, von = { x: p.x, y: p.y, z: p.z };
+    if (n > 8) { if (this.w.scene) this.w.scene.remove(d.netz.o); this.drohnen.splice(best, 1); }
+    return von;
+  }
+
   constructor(w) {
     this.w = w; this.netze = []; this.kaesten = []; this.laufend = []; this.figuren = [];
-    this.drohnen = []; this.spuren = []; this.leute = []; this.riese = null; this.zeit = 0;
+    this.drohnen = []; this.truemmer = []; this.spuren = []; this.leute = []; this.riese = null; this.zeit = 0;
   }
 
   leeren() {
@@ -219,7 +236,7 @@ export class Ereignisse {
     for (const b of this.kaesten) b.aus = true;
     this.netze.length = 0; this.kaesten.length = 0; this.laufend.length = 0; this.figuren.length = 0;
     for (const d of this.drohnen) if (d.netz) this.w.scene.remove(d.netz.o);
-    this.drohnen.length = 0; this.spuren.length = 0; this.leute.length = 0; if (this.flakbild) this.flakbild.leeren(); if (this.kastenListe) this.kastenListe.clear(); this.riese = null; this.tech = null;
+    this.drohnen.length = 0; this.truemmer.length = 0; this.spuren.length = 0; if (this.gischtBild) this.gischtBild.leeren(); this.leute.length = 0; if (this.flakbild) this.flakbild.leeren(); if (this.kastenListe) this.kastenListe.clear(); this.riese = null; this.tech = null;
     if (this.flotte) this.flotte.zeichne([]);
     if (this.w.klang) { if (this.w.klang.sirene) this.w.klang.sirene(false); if (this.w.klang.polizei) this.w.klang.polizei(false); }
   }
@@ -235,7 +252,7 @@ export class Ereignisse {
   // a flak shell bursts in the sky: flash ball, sparks, a dull thump far away
   _knall(p, gross = 1) {
     const W = this.w;
-    (this.flakbild || (this.flakbild = new Flakbild(W.scene))).knall(p, gross * (0.85 + Math.random() * 0.4));
+    this._rauch.knall(p, gross * (0.85 + Math.random() * 0.4));
     if (W.schuss) W.schuss.funkenWurf(p, { x: 0, y: 0.2, z: 0 }, 10, [1.0, 0.7, 0.3], 16);
     if (W.klang && W.klang.explosion && W.spieler && Math.random() < 0.4) W.klang.explosion(p.distanceTo(_a.set(W.spieler.k.x, 1.6, W.spieler.k.z)) / 18, 0.35);
   }
@@ -245,10 +262,18 @@ export class Ereignisse {
     return this.drohnen.some((d) => d.zustand === 'anflug' && Math.hypot(d.ziel.x - d.netz.o.position.x, d.ziel.z - d.netz.o.position.z) < 150);
   }
 
+  get _rauch() { return this.flakbild || (this.flakbild = new Flakbild(this.w.scene)); }
+  get _gischt() { return this.gischtBild || (this.gischtBild = new Flakbild(this.w.scene, [0.82, 0.9, 0.95])); }
+
   _drohneWeg(d) {
-    // hit: explodes, burns, falls into the harbour
+    // hit: explodes, plates break off, it falls burning with a trail of black smoke and blasts on the way down (player: "the crash must look wild")
     const W = this.w;
-    d.zustand = 'faellt'; d.v = { x: d.v.x * 0.4, y: 2, z: d.v.z * 0.4 }; d.dreh = (Math.random() - 0.5) * 3;
+    d.zustand = 'faellt'; d.rauchUhr = 0; d.knallUhr = 0.4;
+    if (d.art !== 'drohne') for (let k = 0; k < 6; k++) {
+      const m = this._netz(new THREE.Mesh(TRUEMMER, TRUEMMER_STOFF)), pp = d.netz.o.position;
+      m.position.copy(pp); m.scale.set(0.6 + Math.random() * 1.6, 0.25 + Math.random() * 0.5, 0.5 + Math.random() * 1.2);
+      this.truemmer.push({ m, v: new THREE.Vector3((Math.random() - 0.5) * 16, 4 + Math.random() * 8, (Math.random() - 0.5) * 16), w: new THREE.Vector3(Math.random() * 6, Math.random() * 6, Math.random() * 6) });
+    } d.v = { x: d.v.x * 0.4, y: 2, z: d.v.z * 0.4 }; d.dreh = (Math.random() - 0.5) * 3;
     if (W.schuss) for (let q = 0; q < 4; q++) W.schuss.funkenWurf(d.netz.o.position, { x: 0, y: 0.6, z: 0 }, 40, [1.0, 0.55, 0.15], 22);
     this._knall(d.netz.o.position, d.art === 'drohne' ? 1.3 : 2.2);
     if (W.klang && W.spieler) W.klang.explosion(d.netz.o.position.distanceTo(_a.set(W.spieler.k.x, 1.6, W.spieler.k.z)) / 18, 1.6);
@@ -464,6 +489,16 @@ export class Ereignisse {
       if (k.wirkung && k.wirkung.userData.rot) k.wirkung.userData.rot.visible = Math.sin(this.zeit * 6) > -0.6;
     }
     if (this.flakbild) this.flakbild.schritt(dt);
+    if (this.gischtBild) this.gischtBild.schritt(dt);
+    for (let i = this.truemmer.length - 1; i >= 0; i--) {
+      const q = this.truemmer[i]; q.v.y -= 9.8 * dt; q.m.position.addScaledVector(q.v, dt);
+      q.m.rotation.x += q.w.x * dt; q.m.rotation.y += q.w.y * dt; q.m.rotation.z += q.w.z * dt;
+      if (W.schuss && Math.random() < 0.5) W.schuss.funkenWurf(q.m.position, { x: 0, y: 1, z: 0 }, 1, [1.0, 0.5, 0.15], 2);
+      if (q.m.position.y < 0) {
+        if (q.m.position.z > 215) this._gischt.knall(q.m.position, 0.5, { blitz: false, n: 2, saeule: true, dauer: 1.4 });
+        W.scene.remove(q.m); const k = this.netze.indexOf(q.m); if (k >= 0) this.netze.splice(k, 1); this.truemmer.splice(i, 1);
+      }
+    }
     for (let i = this.spuren.length - 1; i >= 0; i--) {
       const q = this.spuren[i]; q.t += dt;
       const f = q.t / q.dauer;
@@ -478,6 +513,7 @@ export class Ereignisse {
         if (W.schuss && Math.random() < 0.8) W.schuss.funkenWurf(k.position, { x: 0.3, y: 1, z: 0.6 }, 2, [1.0, 0.5, 0.15], 4);
         if (f >= 1) {
           this._kasten(l.x, l.z, 0.8, 1.6);
+          this._rauch.knall(_a.set(l.x, 1.2, l.z), 2.2, { n: 6 });
           if (W.schuss) for (let q = 0; q < 3; q++) W.schuss.funkenWurf(k.position, { x: 0, y: 1, z: 0 }, 30, [1.0, 0.6, 0.2], 10);
           if (W.klang) W.klang.explosion(Math.hypot(l.x - W.spieler.k.x, l.z - W.spieler.k.z) / 30, 0.8);
           if (W.spieler) W.spieler.beben = Math.min(1.6, (W.spieler.beben || 0) + 0.6);
@@ -559,9 +595,20 @@ export class Ereignisse {
       if (d.zustand === 'faellt') {
         d.v.y -= 9.8 * dt; p.x += d.v.x * dt; p.y += d.v.y * dt; p.z += d.v.z * dt;
         o.rotation.z += d.dreh * dt; o.rotation.x += d.dreh * 0.5 * dt;
+        const gross = d.art === 'drohne' ? 0.45 : 1;
         if (W.schuss && Math.random() < 0.9) W.schuss.funkenWurf(p, { x: 0, y: 1, z: 0 }, 3, [1.0, 0.45, 0.1], 5);
+        if ((d.rauchUhr -= dt) <= 0) { d.rauchUhr = 0.09 / gross; this._rauch.knall(p, 0.75 * gross, { blitz: false, n: 1, dauer: 3.2 }); }   // black trail
+        if (gross === 1 && (d.knallUhr -= dt) <= 0) { d.knallUhr = 0.45 + Math.random() * 0.4; _a.set(p.x + (Math.random() - 0.5) * 6, p.y + (Math.random() - 0.5) * 3, p.z + (Math.random() - 0.5) * 6); this._rauch.knall(_a, 1.1, { n: 3 }); }
         if (p.y < 0) {
-          if (W.schuss) W.schuss.funkenWurf(p, { x: 0, y: 1, z: 0 }, 30, [0.8, 0.9, 1.0], 14);   // splash
+          if (p.z > 215) {   // into the harbour: a column of spray, a ring of foam
+            this._gischt.knall(_a.set(p.x, 0.5, p.z), 1.4 * gross, { blitz: false, n: 6, saeule: true, dauer: 2 });
+            this._gischt.knall(_a.set(p.x, 0.4, p.z), 1.2 * gross, { blitz: false, n: 5, dauer: 2.6 });
+            if (W.schuss) W.schuss.funkenWurf(p, { x: 0, y: 1, z: 0 }, 40, [0.8, 0.9, 1.0], 16);
+          } else {           // on land: one more blast
+            this._rauch.knall(_a.set(p.x, 1.5, p.z), 2.4 * gross, { n: 6 });
+            if (W.schuss) W.schuss.funkenWurf(p, { x: 0, y: 1, z: 0 }, 40, [1.0, 0.6, 0.2], 14);
+          }
+          if (W.klang && W.spieler && gross === 1) W.klang.explosion(p.distanceTo(_b.set(W.spieler.k.x, 1.6, W.spieler.k.z)) / 18, 1.2);
           W.scene.remove(o); this.drohnen.splice(i, 1);
         }
         continue;

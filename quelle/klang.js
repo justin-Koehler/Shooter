@@ -229,6 +229,23 @@ export class Klang {
   zeitlupe(an) { this._dauer('zeitTon', 160, 2.5, 0.3, an, 'lowpass'); if (this.ctx && an) this._ton('sine', 900, 90, 1.1, 0.14); }
   // Sieg über einen Boss: dumpfer Schlag, dann ein heller Akkord, der aufblüht
   // Air-raid siren over the city (mission 1): a slow rise and fall, on until switched off
+  // footsteps (player 10 Dec: "small details, sound details like footsteps"): a soft heel thump and a scuff, by ground
+  schritt(boden = 'stein', laut = 1) {
+    if (!this.ctx) return;
+    const v = 0.9 + Math.random() * 0.2, l = 0.15 * laut;
+    if (boden === 'holz') { this._ton('sine', 190 * v, 95, 0.09, l); this._stoss(0.06, 850 * v, l * 0.7, 'bandpass', 2.2); }
+    else if (boden === 'nass') { this._stoss(0.1, 2300 * v, l * 0.9, 'bandpass', 0.8); this._ton('sine', 140 * v, 70, 0.07, l * 0.55); }
+    else { this._ton('sine', 150 * v, 70, 0.06, l * 0.8); this._stoss(0.05, 1500 * v, l * 0.75, 'bandpass', 1.4); }
+  }
+  landung(stark) { if (!this.ctx) return; const l = Math.min(1, stark); this._ton('sine', 120, 45, 0.16, 0.32 * l); this._stoss(0.12, 700, 0.3 * l, 'lowpass'); }
+  // a robot's foot: light clank for Walkers, a heavy stomp for Breakers and the Colossus
+  roboSchritt(schwer, weit) {
+    if (!this.ctx) return;
+    const l = Math.max(0, 1 - weit / (schwer ? 45 : 26)); if (l < 0.05) return;
+    const v = 0.92 + Math.random() * 0.16;
+    this._ton('square', (schwer ? 70 : 140) * v, schwer ? 38 : 85, schwer ? 0.18 : 0.07, (schwer ? 0.2 : 0.07) * l);
+    this._stoss(schwer ? 0.14 : 0.05, (schwer ? 900 : 2600) * v, (schwer ? 0.2 : 0.09) * l, 'bandpass', 2);
+  }
   sirene(an) {
     if (!this.ctx) return;
     const c = this.ctx, t = c.currentTime;

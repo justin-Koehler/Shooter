@@ -605,6 +605,8 @@
 #hitze { position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; pointer-events: none; display: none; transform: rotate(140deg); }
 #hud.bogen #hitze { display: block; }
 #hitze circle { fill: none; stroke: #ff7a1f; stroke-width: 4; stroke-dasharray: 0 100; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(255,122,31,.7)); transition: stroke .2s; }
+#hitze-bonus { position: absolute; left: 50%; top: 50%; margin: 34px 0 0 30px; pointer-events: none; display: none; font: italic 800 15px/1 var(--schrift); color: #ff8a3a; text-shadow: 0 0 6px rgba(255,122,31,.7), 0 1px 0 rgba(0,0,0,.6); }
+#hud.bogen #hitze-bonus { display: block; } #hitze-bonus.glut { color: #ffe08a; text-shadow: 0 0 9px rgba(255,200,80,.9), 0 1px 0 rgba(0,0,0,.6); }
 #hitze.glut circle { stroke: #ffc531; } #hitze.granit circle { stroke: #ff9a4a; } #hitze.weiss circle { stroke: #fff; filter: drop-shadow(0 0 6px #fff); }
 #hud.dunkel::before { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse at center, rgba(0,0,10,.35), rgba(0,0,12,.82)); pointer-events: none; z-index: 0; } #hitze.voll circle { stroke: #ff3a1f; animation: hitzeBlink .35s infinite alternate; } #hitze.kalt circle { stroke: #7d8796; }
 @keyframes hitzeBlink { to { opacity: .35; } }
@@ -741,7 +743,7 @@
   <div id="rot"></div>
   <div id="woher"><i></i></div>
   <div id="kreuz"><i></i><i></i><i></i><i></i><b></b></div>
-  <div id="hitze"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" pathLength="100"/></svg></div><div id="lagebild"></div>
+  <div id="hitze"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" pathLength="100"/></svg></div><b id="hitze-bonus"></b><div id="lagebild"></div>
   <div id="marker"><i></i><i></i><i></i><i></i></div>
   <div id="oben-links"><canvas id="karte"></canvas><div id="auftrag"><small>MISSION</small><div id="auftrag-text"></div><div id="auftrag-weg"><i id="pfeil"></i><span id="meter"></span></div></div></div>
   <div id="mitte-oben"><div id="welle"><span id="welle-text"></span><span id="welle-rest"></span></div></div>

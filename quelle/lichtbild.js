@@ -236,6 +236,9 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
   const kaesten = {};
   for (const k in zellen) { const m = zellen[k].mesh(fStoff, 'fern_' + k); m.castShadow = true; m.receiveShadow = true; kaesten[k] = m; welt.add(m); }
   if (dliste.length) new Dingbild(welt, dliste, dingModelle, M, { schatten });
+  // flat roofs a Skyhook can clamp onto and set Walkers on (brick and theatre houses, 8–24 m, at least 8 m wide)
+  const daecher = lose.filter((t) => /^(backstein|lichter)/.test(waehleTyp(t) || '') && t.y1 - (t.y0 || 0) >= 8 && t.y1 - (t.y0 || 0) <= 24 && Math.min(t.w, t.d) >= 8)
+    .map((t) => ({ cx: t.cx, cz: t.cz, c: Math.cos(t.dreh || 0), s: Math.sin(t.dreh || 0), hw: t.w / 2, hd: t.d / 2, y: t.y1 }));
   const hbild = lose.length ? new Haeuserbild(welt, lose, hausModelle, M, { schatten, kaesten }) : null; if (lose.length && M.plakat) plakate(welt, lose, M, G.teile.filter((t) => t.art === 'strasse')); mFassade.castShadow = true; mFassade.receiveShadow = true;
   const mWasser = wasser.mesh(wasserStoff(GM), 'wasser');
   // die 400 Bildschirme am Platz: leuchten blau (gedämpft – Justin, 9 Dec: the blue light was too much), sind in der dunklen Minute aus und werden am Ende von Auftrag 1 weiß
@@ -290,7 +293,7 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
   const tauben = new Tauben(scene, M, leben.plan.tauben, lcg(31), strassenKit);
 
   return {
-    leben, tauben, haeuser: hbild,
+    leben, tauben, haeuser: hbild, daecher,
     welt, koll: G.kaesten, spuren: [], parken: [], dampf: [], karte: null, lichter, detail: { bloecke: [], anzahl: 0 },
     detailSchritt: () => {}, AUTOFARBEN, LIEFERFARBEN, graubox: G, schirme: setzeSchirme, sendung, innen: G.innen, innenLicht,
   };

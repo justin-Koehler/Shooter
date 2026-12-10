@@ -563,6 +563,11 @@ export class Schlacht {
       while (dg > Math.PI) dg -= 2 * Math.PI;
       while (dg < -Math.PI) dg += 2 * Math.PI;
       g.gier += dg * Math.min(1, (g.art === 'koloss' ? 2.2 : 7) * dt);
+      if (g.dach && g.sieht && k.y > g.dach.y - 1 && (g.dachT = (g.dachT || 0) + dt) < 25) {
+        // on a roof (a Skyhook set it there): it holds the edge and shoots down; it only jumps when it lost you
+        const d = g.dach, px = k.x + vx * 0.4 - d.cx, pz = k.z + vz * 0.4 - d.cz;
+        if (Math.abs(px * d.c + pz * d.s) > d.hw - 0.9 || Math.abs(-px * d.s + pz * d.c) > d.hd - 0.9) vx = vz = 0;
+      }
       const x0 = k.x, z0 = k.z;
       if (a.flug) {
         g.phase += dt;

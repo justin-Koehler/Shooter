@@ -3,7 +3,7 @@
 // Arten: 'normal' (weiß), 'kopf' (rot, groß), 'kern' (orange, groß), 'panzer' (gelb, Schaden gedämpft), 'frost' (eisblau).
 
 export const ZAHLEN = { sammeln: 0.55, dauer: 1.25, steigen: 1.1, max: 36 };
-const RANG = { normal: 0, frost: 1, panzer: 1, kern: 3, kopf: 3 };
+const RANG = { normal: 0, warm: 0.4, heiss: 0.5, glut: 0.6, frost: 1, panzer: 1, kern: 3, kopf: 3 };
 
 export class Zahlen {
   constructor() { this.l = []; this.nr = 0; }

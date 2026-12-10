@@ -7,6 +7,8 @@ export const LANDUNG = {
   hoehe: 58,        // Anflughöhe (m)
   weit: 120,        // so weit vor dem Ziel taucht das Schiff auf (m)
   schwebe: 12,      // Schwebehöhe über dem Ziel (m)
+  dachSchwebe: 6.5, // über einem Dach: tief, die Greifer halten sich an der Dachkante fest
+  fernTempo: 55,    // m/s im Mittel, wenn es aus der Flotte oder von See her kommt (Anflug 4.2–7 s)
   takt: 0.38,       // s zwischen zwei großen Robotern
   taktSchwarm: 0.09,
   abflug: 5,        // s bis es wieder fort ist
@@ -21,7 +23,8 @@ export class Landungen {
   constructor() { this.schiffe = []; this.nr = 0; }
 
   // Ruft ein Schiff zum Punkt (x, z) mit der Fracht [Arten]. Liefert das Schiff.
-  ruf(x, z, fracht) {
+  // opt.von {x,y,z}: kommt von dort (ein Schiff der Flotte, sonst weit draußen über See); opt.dach: setzt auf diesem Dach ab
+  ruf(x, z, fracht, opt = null) {
     const laengsZ = aufAvenue(x), seite = (laengsZ ? z : x) > 0 ? 1 : -1;
     const ax = laengsZ ? 0 : seite, az = laengsZ ? seite : 0;
     const s = {
@@ -29,6 +32,12 @@ export class Landungen {
       ziel: { x, y: LANDUNG.schwebe, z }, von: { x: x + ax * LANDUNG.weit, y: LANDUNG.hoehe, z: z + az * LANDUNG.weit },
       ax, az, x: 0, y: 0, z: 0, gier: Math.atan2(ax, az), neig: 0, getroffen: 0,
     };
+    if (opt && opt.dach) { const d = opt.dach; s.dach = d; s.ziel = { x: d.cx, y: d.y + LANDUNG.dachSchwebe, z: d.cz }; }
+    if (opt && opt.von) {
+      const v = opt.von, dx = v.x - s.ziel.x, dz = v.z - s.ziel.z, l = Math.hypot(dx, dz) || 1;
+      s.von = { x: v.x, y: v.y, z: v.z }; s.ax = dx / l; s.az = dz / l; s.gier = Math.atan2(s.ax, s.az); s.fern = true;
+      s.dauer = Math.min(7, Math.max(LANDUNG.anflug, l / LANDUNG.fernTempo));
+    }
     s.x = s.von.x; s.y = s.von.y; s.z = s.von.z;
     this.schiffe.push(s);
     return s;
@@ -66,7 +75,8 @@ export class Landungen {
       const s = this.schiffe[i];
       s.t += dt; s.getroffen = Math.max(0, s.getroffen - dt);
       if (s.zustand === 'anflug') {
-        const f = Math.min(1, s.t / LANDUNG.anflug), w = weich(f), h = 1 - (1 - f) * (1 - f) * (1 - f);
+        // from far out it stays high over the roofs and only sinks on the last stretch
+        const f = Math.min(1, s.t / (s.dauer || LANDUNG.anflug)), w = weich(f), h = s.fern ? weich(Math.max(0, (f - 0.35) / 0.65)) : 1 - (1 - f) * (1 - f) * (1 - f);
         s.x = s.von.x + (s.ziel.x - s.von.x) * w; s.z = s.von.z + (s.ziel.z - s.von.z) * w;
         s.y = s.von.y + (s.ziel.y - s.von.y) * h;
         s.neig = -0.25 * (1 - f) + 0.3 * Math.max(0, f - 0.75);   // Nase unten beim Anflug, Bremsen am Ende
@@ -78,13 +88,16 @@ export class Landungen {
         while (s.takt <= 0 && s.fracht.length) {
           const art = s.fracht.shift(), n = s.fracht.length;
           const w = (s.nr * 2.399 + n * 2.399) % 6.283, r = art === 'krabbler' ? 1.6 : 1.1;
-          e.push({ typ: 'absetzen', s, art, x: s.x + Math.cos(w) * r, y: s.y - 1.6, z: s.z + Math.sin(w) * r });
+          e.push({ typ: 'absetzen', s, art, x: s.x + Math.cos(w) * r, y: s.y - 1.6, z: s.z + Math.sin(w) * r, dach: s.dach || null });
           s.takt += art === 'krabbler' ? LANDUNG.taktSchwarm : LANDUNG.takt;
         }
-        if (!s.fracht.length && s.takt <= -0.4) { s.zustand = 'abflug'; s.t = 0; s.ab = { x: s.x, y: s.y, z: s.z }; }
+        if (!s.fracht.length && s.takt <= -0.4) {
+          s.zustand = 'abflug'; s.t = 0; s.ab = { x: s.x, y: s.y, z: s.z };
+          if (s.fern) { s.ax = -s.ax; s.az = -s.az; s.gier = Math.atan2(s.ax, s.az); }   // back the way it came, to the fleet
+        }
       } else {
-        const f = Math.min(1, s.t / LANDUNG.abflug), w = f * f;
-        s.x = s.ab.x - s.ax * LANDUNG.weit * 1.3 * w; s.z = s.ab.z - s.az * LANDUNG.weit * 1.3 * w;
+        const D = s.fern ? 2.4 : 1, f = Math.min(1, s.t / (LANDUNG.abflug * (s.fern ? 1.6 : 1))), w = f * f;
+        s.x = s.ab.x - s.ax * LANDUNG.weit * 1.3 * D * w; s.z = s.ab.z - s.az * LANDUNG.weit * 1.3 * D * w;
         s.y = s.ab.y + (LANDUNG.hoehe + 20 - s.ab.y) * weich(f);
         s.neig = -0.3 * Math.sin(f * Math.PI);
         if (f >= 1) { this.schiffe.splice(i, 1); e.push({ typ: 'fort', s }); }

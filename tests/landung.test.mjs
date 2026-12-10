@@ -50,3 +50,29 @@ test('abgeschossen: ein Schiff kann zerstört werden und verliert seine Fracht',
   assert.equal(L.schiffe.length, 0);
   assert.deepEqual(L.wartet(), { gross: 0, schwarm: 0 });
 });
+
+test('Skyhook aus der Flotte: startet am Flottenschiff, ist in höchstens 7 s da und fliegt zurück', () => {
+  const L = new Landungen(), von = { x: 0, y: 80, z: 300 };
+  const s = L.ruf(10, 0, ['laeufer'], { von });
+  assert.equal(s.x, 0); assert.equal(s.z, 300); assert.equal(s.y, 80);
+  let da = null, t = 0;
+  for (; t < 9 && !da; t += 0.05) for (const e of L.schritt(0.05)) if (e.typ === 'ankunft') da = t;
+  assert.ok(da !== null && da <= 7.05, 'Ankunft nach ' + da);
+  for (let i = 0; i < 80; i++) L.schritt(0.05);
+  assert.equal(s.zustand, 'abflug');
+  for (let i = 0; i < 40; i++) L.schritt(0.05);
+  assert.ok(s.z > 30, 'fliegt zur Flotte zurück: z = ' + s.z);
+});
+
+test('Skyhook am Dach: schwebt tief über der Dachmitte, die Läufer landen auf dem Dach', () => {
+  const L = new Landungen(), dach = { cx: 40, cz: -20, c: 1, s: 0, hw: 6, hd: 5, y: 14 };
+  L.ruf(30, -10, ['laeufer', 'laeufer'], { von: { x: 40, y: 80, z: 250 }, dach });
+  const ab = [];
+  for (let t = 0; t < 12; t += 0.05) for (const e of L.schritt(0.05)) if (e.typ === 'absetzen') ab.push(e);
+  assert.equal(ab.length, 2);
+  for (const e of ab) {
+    assert.equal(e.dach, dach);
+    assert.ok(Math.abs(e.x - dach.cx) < dach.hw - 1 && Math.abs(e.z - dach.cz) < dach.hd - 1, 'auf dem Dach');
+    assert.ok(e.y > dach.y && e.y < dach.y + 7, 'knapp über dem Dach: ' + e.y);
+  }
+});

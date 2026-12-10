@@ -18,7 +18,7 @@ test('Overheat: a fifth of a level per hit, +5 % a level, at most +50 %, cools s
   const b = new Brenner();
   assert.equal(b.faktor, 1);
   for (let i = 0; i < 15; i++) b.treffer();
-  assert.equal(b.stufe, 3); assert.ok(Math.abs(b.faktor - 1.15) < 1e-9);
+  assert.equal(b.stufe, 3); assert.ok(Math.abs(b.faktor - (1 + 3 * FUNKE.ueberhitzen.jeStufe)) < 1e-9);
   for (let i = 0; i < 24; i++) b.treffer();
   b.schritt(2.4); assert.equal(b.stufe, 8, 'still hot before 2.5 s');
   b.schritt(0.2); b.schritt(2); assert.ok(b.stufe >= 5, 'cools slowly');

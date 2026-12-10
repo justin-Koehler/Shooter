@@ -40,6 +40,7 @@ import { Anzeige, winkelZu } from './anzeige.js';
 import { Menue } from './menue.js';
 import { Lobby } from './lobby.js';
 import { Flakbild } from './flakbild.js';
+import { LICHTHAFEN } from './lichthafen.js';
 import { Wellen, welle as wellenPlan, punkteFuer } from './wellen.js';
 import { Kampagne } from './kampagne.js';
 import { MISSIONEN as ALLE_MISSIONEN, SPRECHER, KAPITEL as ALLE_KAPITEL } from './kampagne_daten.js';
@@ -235,6 +236,19 @@ async function start() {
     gefecht.pbild.dinge(P.dinge);
   };
   spiel.ereignisse = ereignisse;   // for tests (tests/rauch.mjs TUN)
+  // landing ships come out of the fleet, else from far out over the sea; now and then one clamps onto a flat roof
+  // near the target and sets its Walkers up there (player, 10 Dec)
+  let dachBis = 0;
+  gefecht.herkunft = (x, z, fracht) => {
+    const von = ereignisse.vonFlotte(x, z) || { x: x * 0.8, y: 82, z: z + 280 }, jetzt = performance.now() / 1000;
+    let dach = null;
+    if (W.daecher && W.daecher.length && jetzt > dachBis && fracht.length && fracht.length <= 3 && fracht.every((a) => a === 'laeufer') && Math.random() < 0.55) {
+      let bw = 32;
+      for (const d of W.daecher) { const w = Math.hypot(d.cx - x, d.cz - z); if (w < bw && w > 6) { bw = w; dach = d; } }
+      if (dach) dachBis = jetzt + 18;
+    }
+    return { von, dach };
+  };
   spiel.physik = null;
   if (url.get('physik') !== '0') {
     ladeJolt(() => import(new URL('./heldenphysik.js', import.meta.url).href)).then((J) => {
@@ -822,6 +836,29 @@ async function start() {
   const LICHT = { tag: 1, abend: 0.62, nacht: 0.34 };
   // --- Funke (player's table, 9 December): overheat, vent pressure (RMB), pressure tank (E), Halligan (V), flamethrower ultimate
   // a pressure tank goes off: the blast was worked out from the rifle's heat (or full force when a Breaker tore it open)
+  // footsteps by distance walked (wood on the piers, splashy in the rain), a thump when landing, the robots' feet nearby
+  let schrittWeg = 0, warBoden = true, fallV = 0, roboUhr = 0;
+  const PIERS = LICHTHAFEN.wasser.piers;
+  const schrittTon = (dt) => {
+    const k = spieler.k;
+    if (k.boden && !warBoden && fallV < -5) klang.landung(-fallV / 14);
+    warBoden = k.boden; fallV = k.boden ? 0 : Math.min(fallV, k.vy);
+    if (k.boden && spieler.tempo > 0.8 && !spieler.flug) {
+      schrittWeg += spieler.tempo * dt;
+      const lang = spieler.tempo > 6.5 ? 2.5 : 1.9;
+      if (schrittWeg > lang) {
+        schrittWeg -= lang;
+        const steg = PIERS.some((p) => Math.abs(k.x - p.x) < 4 && k.z > p.z && k.z < p.z + p.laenge);
+        klang.schritt(steg ? 'holz' : wetter.nass > 0.4 ? 'nass' : 'stein', spieler.tempo > 6.5 ? 1.2 : 0.85);
+      }
+    } else schrittWeg = Math.min(schrittWeg, 1.2);
+    if ((roboUhr -= dt) <= 0) {   // the nearest walking robot's feet, about twice a second
+      roboUhr = 0.42;
+      let best = null, bw = 40;
+      for (const g of gefecht.schlacht.gegner) { if (g.leben <= 0) continue; const w = Math.hypot(g.k.x - k.x, g.k.z - k.z); if (w < bw && g.tempo > 0.5 && g.k.boden) { bw = w; best = g; } }
+      if (best) klang.roboSchritt(best.art === 'brecher' || best.art === 'koloss', bw);
+    }
+  };
   const flaschenKnallt = (x, y, z, K) => {
     const k = spieler.k, w = Math.hypot(x - k.x, z - k.z);
     const t = gefecht.wucht(x, y + 0.4, z, K.radius, K.schaden, K.stoss, 3);
@@ -1009,6 +1046,7 @@ async function start() {
       // Ausweichen und Ausdauer (im freien Erkunden ohne Grenze)
       spieler.darfRennen = spiel.heldId !== 'volta' && (lauf.art === 'frei' || spiel.heldId === 'funke' || !held.erschoepft);   // Volta does not sprint   // bible v2: Funke has no stamina
       spieler.schritt(dt, gefecht.extraSpieler);
+      schrittTon(dt);
       if (lauf.art !== 'frei' && spiel.heldId !== 'funke' && spieler.tempo > 6.5 && spieler.k.boden && spieler.dash <= 0) held.rennt(dt);
       if (gefecht.arena) gefecht.arena.halte(spieler.k);
     }
@@ -1201,6 +1239,8 @@ async function start() {
         let n = 0; for (const g of schlacht.gegner) if (g.leben > 0 && Math.hypot(g.k.x - k.x, g.k.z - k.z) < 45) n++;
         anzeige.funke(true, brenner.hitze / 100, brenner.weiss ? 'weiss' : brenner.stufe >= 5 ? 'glut' : '', n, ereignisse.leuteZahl);
         schuss.hitze(brenner.hitze / 100, brenner.weiss);
+        const bonus = Math.round((brenner.faktor - 1) * 100), hb = $('hitze-bonus');
+        if (hb && hb.dataset.w !== String(bonus)) { hb.dataset.w = bonus; hb.textContent = bonus > 0 ? '+' + bonus + ' %' : ''; hb.className = brenner.stufe >= 7 ? 'glut' : ''; }
         // overheating you can see: sparks and embers spit from the vents, more the hotter it is; a call-out when RMB is ready
         const hh = brenner.hitze / 100;
         if (hh > 0.35 && Math.random() < (hh - 0.3) * 1.6) for (const [ox, oy, oz] of SCHLITZE) {
@@ -1244,7 +1284,9 @@ async function start() {
     }
     // Schadenszahlen: jeder Treffer dieser Runde; die Zahl folgt dem Roboter, solange er lebt
     if (!imMenue) {
-      for (const t of schlacht.zahlen) { const g = t.g; zahlen.treffer(g, t.w, t.art, t.tot, g.k.x, g.k.y + g.a.h + 0.35, g.k.z); }
+      // Funke's heat shows in his numbers: warm, hot, glowing (plain hits only; head and core keep their colours)
+      const heiss = istFunke ? (brenner.stufe >= 7 ? 'glut' : brenner.stufe >= 4 ? 'heiss' : brenner.stufe >= 2 ? 'warm' : null) : null;
+      for (const t of schlacht.zahlen) { const g = t.g; zahlen.treffer(g, t.w, heiss && t.art === 'normal' ? heiss : t.art, t.tot, g.k.x, g.k.y + g.a.h + 0.35, g.k.z); }
       schlacht.zahlen.length = 0;
       for (const z of zahlen.liste()) if (!z.tot && z.g.leben > 0) { z.x = z.g.k.x; z.y = z.g.k.y + z.g.a.h + 0.35; z.z = z.g.k.z; }
       zahlen.schritt(dt);
