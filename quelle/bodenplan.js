@@ -159,7 +159,10 @@ export function bordsteine(teile, saat = 411) {
           const p0 = [a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0], p1 = [a[0] + (b[0] - a[0]) * t1, a[1] + (b[1] - a[1]) * t1];
           if (lauf) lauf.b = p1; else lauf = { a: p0, b: p1, nx: seite * sg.nx, nz: seite * sg.nz };
           bisGully -= sx;
-          if (bisGully <= 0) { bisGully = 34 + v2 * 14; gullys.push({ art: 'gully', x: x - seite * sg.nx * 0.27, z: z - seite * sg.nz * 0.27, gier }); }
+          if (bisGully <= 0) {
+            const gx = x - seite * sg.nx * 0.27, gz = z - seite * sg.nz * 0.27;
+            if (abstandZuLinie({ x: gx, z: gz }, rr.s.punkte) < rr.s.breite / 2 - 0.05) { bisGully = 34 + v2 * 14; gullys.push({ art: 'gully', x: gx, z: gz, gier }); }   // not past the outer corner of a bend
+          }
         }
         schluss();
       }

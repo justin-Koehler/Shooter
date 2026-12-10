@@ -975,7 +975,7 @@ export const MIETSHAUS_ENTWURF = [
   //     Bauform: einführen (W 44 ST), vertiefen (Kampf im Dunkeln), drehen (Licht an, die ganze Rotte), abschließen (Platz).
   //     Orte in Metern von Lichthafen (lichthafen: true): W 44 ST südlich des Platzes, die Platzstraße hinauf zum Platz der Lichter.
   {
-    id: 'mietshaus', kapitel: 1, titel: 'Fourth Floor', lichthafen: true, innen: 'mietshaus', start: [-99.2, 152.3], zeit: 'abend', wetter: 'trocken',
+    id: 'mietshaus', kapitel: 1, titel: 'Fourth Floor', lichthafen: true, innen: 'mietshaus', start: [-103.9, 152.7], zeit: 'abend', wetter: 'trocken',
     // bible, chapter 1, mission 1 (tab "Kapitel 1"): Funke's flat over the fish shop on W 44 ST, the stairwell, the street, the plaza.
     // Origin of the Legion (tab Story): Brask Bau built it in the harbour; cargo drones drop the pods on the Festival of Lights.
     // Bystanders (bible): Mrs. Brandt and her tomcat Mikesch, the twins Emre and Elif, the fish-shop owner; the 44 driver (Willi,
@@ -985,19 +985,19 @@ export const MIETSHAUS_ENTWURF = [
     schritte: [
       { typ: 'funk', wer: 'mara', text: 'Jonas. I know you quit. Look up – over the harbour.', ereignis: [{ was: 'einschlag', ort: [-82.7, 162.6] }],
         dabei: [{ wer: 'benno', text: "Wave 44. Fireworks over the harbour, folks – early. Nobody told me." }] },
-      { typ: 'sammle', was: 'bewohner', orte: [[-103.5, 145.5, 7.2, 'Mrs. Brandt', "Not without Mikesch. He's under the stairs. He always hides there."]],
+      { typ: 'sammle', was: 'bewohner', orte: [[-108.2, 145.9, 7.2, 'Mrs. Brandt', "Not without Mikesch. He's under the stairs. He always hides there."]],
         text: 'Knock on every door – Mrs. Brandt first, top floor', dabei: [
         { wer: 'funke', text: 'How many are still in there?' },
         { wer: 'mara', text: 'Your building? Four doors with lights on.' },
         { wer: 'funke', text: 'Only until the street is clear.' }] },
-      { typ: 'sammle', was: 'kater', orte: [[-98.3, 145.3, 0, 'Mikesch', '…mrrp.']], text: 'Find Mikesch under the stairs',
-        ereignis: [{ was: 'klopfen', ort: [-96.9, 146.2, 3.6], blick: -1.62 }],
+      { typ: 'sammle', was: 'kater', orte: [[-103.0, 145.7, 0, 'Mikesch', '…mrrp.']], text: 'Find Mikesch under the stairs',
+        ereignis: [{ was: 'klopfen', ort: [-101.6, 146.6, 3.6], blick: -1.62 }],
         dabei: [
         { wer: 'mara', text: "Something knocks in your stairwell. Up close: Halligan, V." }] },
-      { typ: 'sammle', was: 'bewohner', orte: [[-91.6, 142.2, 3.6, 'Emre and Elif', "Twenty. We counted twenty. That's not fireworks."], [-102.2, 140.1, 0, 'the fish-shop owner', 'You still owe me two fish rolls, Jonas.']],
+      { typ: 'sammle', was: 'bewohner', orte: [[-96.3, 142.6, 3.6, 'Emre and Elif', "Twenty. We counted twenty. That's not fireworks."], [-106.9, 140.5, 0, 'the fish-shop owner', 'You still owe me two fish rolls, Jonas.']],
         text: 'Get the twins and the fish-shop owner out' },
       { typ: 'funk', wer: 'benno', text: 'Three. Two. One. Lights out, Lighthaven. The dark minute. For the two hundred and twelve.' },
-      { typ: 'kampf', ort: [-98.0, 146.1, 0], gegner: { laeufer: 2 }, text: 'Survive the dark minute in the stairwell',
+      { typ: 'kampf', ort: [-102.7, 146.5, 0], gegner: { laeufer: 2 }, text: 'Survive the dark minute in the stairwell',
         dunkel: { sekunden: 60, nach: 2, danach: 'nacht', zeigt: { laeufer: 6 }, funk: [
           { wer: 'mara', text: 'The lights are coming back. From the plaza outwards, street by street.' },
           { wer: 'funke', text: 'How many are still in there?' },

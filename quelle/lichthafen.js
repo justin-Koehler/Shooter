@@ -41,6 +41,8 @@ const STRASSEN = [
   { key: 'platzsued', name: 'Plaza Street', breite: 10, punkte: L([[745, 487], [740, 693]]) },
   { key: 'leuchtfeuerweg', name: 'Lighthouse Way', breite: 12, punkte: L([[190, 225], [745, 425], [1010, 610], [1180, 760], [1355, 884]]) },   // ends at the lighthouse forecourt
 ];
+// narrower carriageways (player, 10 Dec: "the streets are a bit too wide"): the houses move closer together
+for (const s of STRASSEN) s.breite = Math.max(8, Math.round(s.breite * 0.8 * 2) / 2);
 
 // Named places (centre point on the map).
 const ORTE = [

@@ -59,7 +59,7 @@ test('Lage wie auf der gezeichneten Karte', () => {
 test('Straßen: alle Namen der Bibel, die 6 AV läuft fast gerade zum Hafen, viele sind schräg', () => {
   const namen = L.strassennetz.map((s) => s.name);
   for (const n of [...L.avenues, ...L.strassen]) assert.ok(namen.includes(n), n);
-  for (const s of L.strassennetz) assert.ok(s.punkte.length >= 2 && s.breite >= 10 && s.breite <= 20);
+  for (const s of L.strassennetz) assert.ok(s.punkte.length >= 2 && s.breite >= 8 && s.breite <= 16);
   const av6 = L.strassennetz.find((s) => s.name === '6 AV').punkte;
   assert.ok(av6[av6.length - 1].z > 150, '6 AV reicht bis zum Hafen');
   const schief = L.strassennetz.filter((s) => {
