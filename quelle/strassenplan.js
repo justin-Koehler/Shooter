@@ -19,7 +19,9 @@ export const BLOCK = {
 
 // story buildings that are modelled in full (hausstoff.js): no generic awnings on them, and the forecourt on the
 // street side (+z of the lot) stays free of street furniture. vorn = depth of that forecourt.
-export const MODELLIERT = { wache9: { vorn: 11, rand: 1.6 } };
+// modelled story buildings (bau_*.glb): no wall props on them, forecourt kept free
+const BAU = { vorn: 2.5, rand: 1.2 };
+export const MODELLIERT = { wache9: { vorn: 11, rand: 1.6 }, markthalle: BAU, funkhaus: BAU, boerse: BAU, brask: BAU };
 
 export function planeStrassenleben(G, saat = 909) {
   const r = lcg(saat), wahl = (L) => L[Math.floor(r() * L.length) % L.length];

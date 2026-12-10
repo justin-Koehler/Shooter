@@ -73,6 +73,10 @@ export function hausStoffe(M, opt = {}) {
 // kept free of street furniture; lampen: the house's lamps in model space (x, y up, z towards the street).
 export const BAUTEN = {
   wache9: { hoehe: 13, lampen: [[-1.35, 3.85, 6.2], [3.35, 3.85, 6.2], [8.25, 3.85, 6.2], [-8.69, 2.3, 5.9], [9.56, 3.2, -3.3], [1.4, 3.3, -6.06], [5.6, 4.6, -6.2]] },
+  markthalle: { hoehe: 14, lampen: [[-5.78, 3.9, 9.45], [5.78, 3.9, 9.45], [7.07, 4.3, 2.64], [-7.07, 4.3, 2.63], [-2.8, 3.6, -8.9]] },
+  funkhaus: { hoehe: 16, lampen: [[-4.15, 2.9, 5.02], [5.6, 3.95, 5.72], [3.9, 2.95, -4.97]] },
+  boerse: { hoehe: 24, lampen: [[-5.6, 3.55, 6.64], [5.6, 3.55, 6.64], [-1.4, 3.1, -6.44]] },
+  brask: { hoehe: 24, lampen: [[-5, 10.66, 9.53], [0, 10.66, 9.53], [5, 10.66, 9.53], [-3.4, 4.6, -9.33]] },
 };
 
 // places a loaded model (flach(): [{ art, geo }]) on its lot t (lichtgrau.js: cx, cz, dreh; the street side is +z of the lot)

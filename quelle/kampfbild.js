@@ -5,6 +5,7 @@ import { artMaterial } from './material.js';
 import { bolzenNetz } from './schuss.js';
 import { Bossbild } from './bossbild.js';
 import { Rauch } from './rauch.js';
+import { Knallbild } from './knallbild.js';
 import { Schwarmbild } from './schwarmbild.js';
 
 const _v = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _e = new THREE.Euler();
@@ -107,6 +108,7 @@ export class Kampfbild {
     this.marken = [];              // dauerhafte Lichtsäulen: { x, z, farbe }
     this.marke = bolzenNetz(6, [0.2, 0.85, 1.0], 2.6); scene.add(this.marke.netz);   // Justin (9 Dec): a thin, faint thread of light, not a wall
     this.licht = new THREE.PointLight(0xffa040, 0, 40, 1.4); scene.add(this.licht);
+    this.knall = new Knallbild(scene);
     // Trümmer
     const N = 70;
     this.nT = N; this.tr = []; this.tNaechster = 0;
@@ -192,7 +194,9 @@ export class Kampfbild {
     this.schuss.fleck(_v.set(x, 0.02, z), new THREE.Vector3(0, 1, 0), 4 * gross);
     this.licht.position.set(x, y + 1, z); this.licht.intensity = 130 * gross * (0.06 + 0.94 * nah * nah * nah); this.licht.distance = 30 + 20 * gross;
     if (c && d < 9) { const dh = Math.max(Math.hypot(x - c.x, z - c.z), 0.5), f = 9 / dh; x = c.x + (x - c.x) * f; z = c.z + (z - c.z) * f; }   // Feuerball hinter den Roboter, nicht ins Gesicht
-    this.rauch.explosion(x, y, z, gross * (0.35 + 0.65 * nah), 0.12 + 0.88 * nah * nah);
+    const ball = nah > 0.5;   // gezeichneter Feuerball: weiche Glut nur schwach dahinter
+    this.rauch.explosion(x, y, z, gross * (0.35 + 0.65 * nah) * (ball ? 0.7 : 1), (0.12 + 0.88 * nah * nah) * (ball ? 0.25 : 1));
+    if (ball) this.knall.zeige(x, y, z, 0.9 * Math.sqrt(gross));
     const n = Math.round(5 * gross);
     for (let k = 0; k < n; k++) {
       const t = this.tr[this.tNaechster]; this.tNaechster = (this.tNaechster + 1) % this.nT;
@@ -225,6 +229,7 @@ export class Kampfbild {
   }
 
   schritt(dt, schlacht, kamera, bosse = [], arena = null, licht = 1) {
+    this.knall.schritt(dt);
     this.zeit += dt; this.kamPos = kamera.position;
     // Roboter
     for (const b of this.bilder.values()) {

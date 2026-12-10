@@ -25,3 +25,20 @@ test('Typwahl: Familie nach Viertel, jedes Grundstück bekommt einen Typ', () =>
   assert.equal(waehleTyp({ viertel: 'florian', w: 10, d: 10, y1: 11 }), 'backstein_k');
   for (const t of baueGraubox().teile.filter((q) => q.art === 'haus')) assert.ok(HAUSTYPEN[waehleTyp(t)], t.viertel);
 });
+
+// Story-Gebäude (werkzeuge/blender/bau_*.py): ein Wurzelobjekt je Ort, bekannte Stoffe, Dreiecke im Rahmen, Lampen eingetragen
+test('bau_*.glb: Story-Gebäude laden, Stoffe bekannt, Dreiecke im Rahmen', async () => {
+  const { BAUTEN } = await import('../quelle/hausstoff.js');
+  const ARTEN = new Set(['ziegel', 'stein', 'putz', 'lack', 'matt', 'dach', 'metall', 'gold', 'glas', 'licht', 'leucht']);
+  const DECKEL = { boerse: 26000, brask: 30000 };
+  const orte = new Set(baueGraubox().teile.filter((t) => t.ort).map((t) => t.ort));
+  const dateien = fs.readdirSync(new URL('../modelle/', import.meta.url)).filter((f) => /^bau_.+\.glb$/.test(f));
+  assert.ok(dateien.length >= 4, `nur ${dateien.length}`);
+  for (const f of dateien) {
+    const k = f.slice(4, -4), B = await ladeGlb(new Uint8Array(fs.readFileSync(new URL('../modelle/' + f, import.meta.url))));
+    assert.ok(B[k], `${f}: Wurzel ${k}`); assert.ok(orte.has(k), `${k}: kein Grundstück`); assert.ok(BAUTEN[k], `${k}: fehlt in BAUTEN`);
+    const teile = flach(B[k]), d = teile.reduce((s, t) => s + (t.geo.index ? t.geo.index.count : t.geo.attributes.position.count) / 3, 0);
+    assert.ok(d > 3000 && d <= (DECKEL[k] || 20000), `${k}: ${d} Dreiecke`);
+    for (const t of teile) assert.ok(ARTEN.has(t.art), `${k}: Stoff ${t.art}`);
+  }
+});
