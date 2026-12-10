@@ -1008,13 +1008,13 @@ export const MIETSHAUS_ENTWURF = [
           { wer: 'funke', text: 'Two at a time. One covers the corner.' }] },
       { typ: 'sicher' },
       { typ: 'kampf', ort: [-2, 110], gegner: { laeufer: 4 }, text: 'Out onto W 44 ST and up Plaza Street – clear the Walkers',
-        ereignis: [{ was: 'striche', strasse: 'W 44 ST', anteil: 0.6 }, { was: 'bus', ort: [-113.1, 157.0], dreh: -1.754 }, { was: 'figur', ort: [-110.6, 157.4, 0], blick: 1.3, farbe: 0x2c4a7a }],
+        ereignis: [{ was: 'striche', strasse: 'W 44 ST', anteil: 0.6 }, { was: 'bus', ort: [-113.1, 157.0], dreh: -1.754 }, { was: 'figur', ort: [-110.6, 157.4, 0], blick: 1.3, farbe: 0x2c4a7a, art: 'fahrer' }],
         dabei: [
           { wer: 'fahrer', text: "Get on, move down, there's room for everyone!" },
           { wer: 'funke', text: "There's an orange line on every door they want cleared. Mine's got one too." },
           { wer: 'mara', text: "That thing in your hands cuts steel girders. I never tried it on anything that shoots back." }] },
       { typ: 'geh', ort: [0, 55], radius: 10, text: 'Reach the Plaza of Lights – the crowd is still out there',
-        ereignis: [{ was: 'laternen', ort: [0, 30], r: 26, n: 140 }, { was: 'figur', ort: [6, 46, 0], blick: 3.0, farbe: 0x2a2e3a }, { was: 'kapseln', orte: [[-14, 18], [12, 8], [19, 34]] }],
+        ereignis: [{ was: 'laternen', ort: [0, 30], r: 26, n: 140 }, { was: 'figur', ort: [6, 46, 0], blick: 3.0, farbe: 0x2a2e3a, art: 'kommissar' }, { was: 'kapseln', orte: [[-14, 18], [12, 8], [19, 34]] }],
         dabei: [
           { wer: 'kommissar', text: "Don't run. Walk. Children in the middle." },
           { wer: 'funke', text: 'Look at the pods. Grey, a bracket and a B. Brask Bau. Civil protection.' }] },

@@ -6,7 +6,7 @@
 //   klopfen    { ort:[x,z,y], blick }        a Walker knocks on a door, waits three seconds, then opens it
 //   bus        { ort:[x,z], dreh }           the 44 bus parked across the street
 //   laternen   { ort:[x,z], r, n }           paper lanterns of the Festival of Lights on the ground, still glowing
-//   figur      { ort:[x,z,y], blick }        a bystander (bus driver, inspector) – at most six at a time
+//   figur      { ort:[x,z,y], blick, farbe, art }  a bystander (art 'fahrer', 'kommissar' or a passer-by) – at most six at a time
 // Mission 1 "Tin on the Plaza" (night of the invasion):
 //   invasion   { riese:[x,z], von:[x,z], halt:[x,z], n, begleit }   a giant robot far out at sea, n Skyhooks with robots and 'begleit' escort drones coming in
 //   sirene     { an }                         air-raid sirens over the city
@@ -23,8 +23,10 @@ import * as THREE from 'three';
 import { Flotte } from './flotte.js';
 import { Flakbild } from './flakbild.js';
 import { alsObjekt } from './modelle.js';
+import { figurNetz, polizistNetz, technikerNetz } from './leute.js';
 
 const ORANGE = 0xff6a1a;
+const MAENTEL = [0xb8402e, 0x2f6fb0, 0x3a8a4a, 0xc89020, 0x7a4aa0];   // coats of the crouching civilians
 let _zeichen = null;
 // the Brask Bau mark: a square bracket around a B over a stripe – printed on every pod
 function zeichenTextur() {
@@ -49,16 +51,6 @@ function kapselNetz() {
   const kopf = new THREE.Mesh(new THREE.SphereGeometry(0.75, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), grau); kopf.position.y = 1.7; g.add(kopf);
   const tafel = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.55), schild); tafel.position.set(0, 1.05, 0.83); g.add(tafel);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.05, 6, 24), new THREE.MeshBasicMaterial({ color: ORANGE })); ring.rotation.x = Math.PI / 2; ring.position.y = 1.55; g.add(ring);
-  return g;
-}
-
-function figurNetz(farbe = 0x3a4a6a) {
-  const g = new THREE.Group();
-  const m = (geo, c, x, y, z) => { const o = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 })); o.position.set(x, y, z); g.add(o); return o; };
-  m(new THREE.CylinderGeometry(0.24, 0.3, 1.0, 10), farbe, 0, 0.95, 0);
-  m(new THREE.CylinderGeometry(0.09, 0.09, 0.5, 6), 0x2a2a30, -0.12, 0.25, 0); m(new THREE.CylinderGeometry(0.09, 0.09, 0.5, 6), 0x2a2a30, 0.12, 0.25, 0);
-  m(new THREE.SphereGeometry(0.17, 12, 10), 0xd9b08c, 0, 1.62, 0);
-  const arm = m(new THREE.CylinderGeometry(0.07, 0.07, 0.6, 6), farbe, 0.32, 1.55, 0); arm.rotation.z = -0.5;
   return g;
 }
 
@@ -103,52 +95,6 @@ function rieseAusModell(m) {
   innen.rotation.y = Math.PI / 2;
   const g = new THREE.Group(); g.add(innen);
   g.userData = { kern: T.kern, lichter: [T.licht_a, T.licht_b], la: T.la, ra: T.ra, achse: 'z', mass: 3.8 };
-  return g;
-}
-// a police officer on foot: dark blue uniform, cap, yellow vest, a pistol; blue light blinking on the shoulder
-function polizistNetz() {
-  const g = new THREE.Group();
-  const blau = new THREE.MeshStandardMaterial({ color: 0x1b2a4a, roughness: 0.75 });
-  const weste = new THREE.MeshStandardMaterial({ color: 0xc8d838, roughness: 0.6, emissive: 0x2a3008 });
-  const schwarz = new THREE.MeshStandardMaterial({ color: 0x15171c, roughness: 0.5 });
-  const haut = new THREE.MeshStandardMaterial({ color: 0xc99a78, roughness: 0.8 });
-  const m = (geo, mat, x, y, z, o = g) => { const q = new THREE.Mesh(geo, mat); q.position.set(x, y, z); o.add(q); return q; };
-  const bein = (x) => { const b = new THREE.Group(); b.position.set(x, 0.9, 0); m(new THREE.CylinderGeometry(0.09, 0.08, 0.86, 6), blau, 0, -0.43, 0, b); m(new THREE.BoxGeometry(0.14, 0.1, 0.26), schwarz, 0, -0.86, -0.05, b); g.add(b); return b; };
-  const bl = bein(-0.12), br = bein(0.12);
-  m(new THREE.CylinderGeometry(0.23, 0.2, 0.62, 10), blau, 0, 1.22, 0);
-  m(new THREE.CylinderGeometry(0.245, 0.215, 0.42, 10), weste, 0, 1.28, 0);
-  m(new THREE.SphereGeometry(0.15, 12, 10), haut, 0, 1.7, 0);
-  m(new THREE.CylinderGeometry(0.16, 0.16, 0.08, 12), blau, 0, 1.82, 0); m(new THREE.BoxGeometry(0.2, 0.03, 0.12), schwarz, 0, 1.79, -0.14);
-  const arme = new THREE.Group(); arme.position.set(0, 1.45, 0); g.add(arme);
-  for (const x of [-0.27, 0.27]) { const a = m(new THREE.CylinderGeometry(0.065, 0.06, 0.58, 6), blau, x, -0.26, 0, arme); a.userData.x = x; }
-  const waffe = m(new THREE.BoxGeometry(0.08, 0.12, 0.26), schwarz, 0.05, -0.05, -0.45, arme); waffe.visible = false;
-  const licht = m(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: 0x3060ff, toneMapped: false }), -0.22, 1.55, 0);
-  g.userData = { bl, br, arme, waffe, licht };
-  return g;
-}
-// Oskar Lenz, grid technician: orange hi-vis jacket with reflective stripes, yellow helmet with a headlamp, a toolbox
-function technikerNetz() {
-  const g = new THREE.Group();
-  const jacke = new THREE.MeshStandardMaterial({ color: 0xe8681c, roughness: 0.65, emissive: 0x401400 });
-  const streif = new THREE.MeshStandardMaterial({ color: 0xdadada, roughness: 0.3, emissive: 0x606060 });
-  const hose = new THREE.MeshStandardMaterial({ color: 0x2b3340, roughness: 0.8 });
-  const helm = new THREE.MeshStandardMaterial({ color: 0xf2c21a, roughness: 0.4 });
-  const haut = new THREE.MeshStandardMaterial({ color: 0xc99a78, roughness: 0.8 });
-  const kiste = new THREE.MeshStandardMaterial({ color: 0xb0201c, roughness: 0.5, metalness: 0.3 });
-  const m = (geo, mat, x, y, z, o = g) => { const q = new THREE.Mesh(geo, mat); q.position.set(x, y, z); o.add(q); return q; };
-  const bein = (x) => { const b = new THREE.Group(); b.position.set(x, 0.9, 0); m(new THREE.CylinderGeometry(0.1, 0.09, 0.86, 6), hose, 0, -0.43, 0, b); m(new THREE.BoxGeometry(0.15, 0.12, 0.28), hose, 0, -0.86, -0.05, b); g.add(b); return b; };
-  const bl = bein(-0.12), br = bein(0.12);
-  const rumpf = new THREE.Group(); g.add(rumpf);
-  m(new THREE.CylinderGeometry(0.25, 0.23, 0.66, 10), jacke, 0, 1.24, 0, rumpf);
-  for (const y of [1.08, 1.32]) m(new THREE.CylinderGeometry(0.255, 0.24, 0.05, 10), streif, 0, y, 0, rumpf);
-  m(new THREE.SphereGeometry(0.15, 12, 10), haut, 0, 1.72, 0, rumpf);
-  m(new THREE.SphereGeometry(0.17, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), helm, 0, 1.78, 0, rumpf);
-  m(new THREE.CylinderGeometry(0.2, 0.2, 0.02, 14), helm, 0, 1.78, 0, rumpf);
-  const lampe = m(new THREE.CylinderGeometry(0.035, 0.035, 0.05, 8), new THREE.MeshBasicMaterial({ color: 0xfff2c0, toneMapped: false }), 0, 1.84, -0.16, rumpf); lampe.rotation.x = Math.PI / 2;
-  const kegel = new THREE.SpotLight(0xffe8b0, 30, 22, 0.5, 0.6, 1.4); kegel.position.set(0, 1.84, -0.18); kegel.target.position.set(0, 0.2, -6); rumpf.add(kegel, kegel.target);
-  const armL = m(new THREE.CylinderGeometry(0.07, 0.065, 0.6, 6), jacke, -0.3, 1.2, 0, rumpf), armR = m(new THREE.CylinderGeometry(0.07, 0.065, 0.6, 6), jacke, 0.3, 1.2, 0, rumpf);
-  const box = m(new THREE.BoxGeometry(0.42, 0.22, 0.2), kiste, 0.38, 0.8, 0, rumpf);
-  g.userData = { bl, br, rumpf, armL, armR, box, kegel };
   return g;
 }
 // a glowing tracer round
@@ -284,7 +230,7 @@ export class Ereignisse {
   // The escorted figure (kampagne.js, step 'begleite'): o = { wer, x, z, gier, laeuft, duckt, arbeitet, leben } or null.
   begleiter(o) {
     if (!o) { if (this.tech) { this.w.scene.remove(this.tech.netz); const k = this.netze.indexOf(this.tech.netz); if (k >= 0) this.netze.splice(k, 1); } this.tech = null; return; }
-    if (!this.tech || !this.netze.includes(this.tech.netz)) this.tech = { netz: this._netz(technikerNetz()), ph: 0, balken: lebensBalken() };
+    if (!this.tech || !this.netze.includes(this.tech.netz)) this.tech = { netz: this._netz(technikerNetz(this.w.leute)), ph: 0, balken: lebensBalken() };
     const T = this.tech, n = T.netz, u = n.userData;
     if (T.balken.parent !== n) n.add(T.balken);
     // bible: no life bar. Only while a Walker pair leads him away: the time left to get him back, orange → red, blinking at the end
@@ -299,12 +245,7 @@ export class Ereignisse {
     n.position.set(o.x, 0, o.z); n.rotation.y = (o.gier || 0) + Math.PI;
     if (o.laeuft) T.ph += 0.22;
     const sw = o.laeuft ? Math.sin(T.ph) * 0.6 : 0;
-    u.bl.rotation.x = sw; u.br.rotation.x = -sw; u.armL.rotation.x = -sw * 0.6;
-    // ducks with his arms over his head when robots are close; kneels and works at the gate
-    const tief = o.duckt ? 0.45 : o.arbeitet ? 0.5 : 0;
-    u.rumpf.position.y = -tief; u.rumpf.rotation.x = o.duckt ? -0.5 : o.arbeitet ? -0.3 : 0;
-    u.armL.rotation.z = o.duckt ? 2.4 : 0; u.armR.rotation.z = o.duckt ? -2.4 : o.arbeitet ? -0.6 + Math.sin(this.zeit * 9) * 0.3 : 0;
-    u.bl.visible = u.br.visible = true; u.box.visible = !o.arbeitet;
+    u.stelle(o, sw, this.zeit);   // walks; ducks with an arm over the helmet when robots are close; kneels and works at the gate
   }
   _kasten(x, z, r, h) { const b = { x0: x - r, x1: x + r, z0: z - r, z1: z + r, y0: 0, y1: h }; this.w.raum.dazu(b); this.kaesten.push(b); return b; }
 
@@ -388,8 +329,8 @@ export class Ereignisse {
       for (const f of this.leute) { W.scene.remove(f); const k = this.netze.indexOf(f); if (k >= 0) this.netze.splice(k, 1); }
       this.leute.length = 0;   // a restart of the step brings them back whole
       for (let i = 0; i < n; i++) {
-        const a = i / n * Math.PI * 2 + 0.3, f = this._netz(figurNetz([0x5a3a3a, 0x3a4a6a, 0x4a5a3a, 0x6a5a3a][i % 4]));
-        f.position.set(x + Math.cos(a) * r, -0.45, z + Math.sin(a) * r); f.scale.set(1, 0.72, 1);   // crouching
+        const a = i / n * Math.PI * 2 + 0.3, f = this._netz(figurNetz(MAENTEL[(i * 3 + (i >> 2)) % MAENTEL.length], W.leute, null, i));
+        f.position.set(x + Math.cos(a) * r, 0, z + Math.sin(a) * r); f.userData.hocke(true);   // crouching
         f.rotation.y = Math.atan2(Math.cos(a), Math.sin(a)); this.leute.push(f);
       }
     } else if (e.was === 'kasten') {
@@ -407,7 +348,7 @@ export class Ereignisse {
       }
     } else if (e.was === 'leuteFort') {
       const f = this.leute[e.i];
-      if (f) { const u = f.userData; u.platz = u.platz || { x: f.position.x, z: f.position.z, gier: f.rotation.y }; u.fort = { ziel: { x: e.ziel[0], z: e.ziel[1] }, tempo: e.tempo || 1.4 }; f.scale.set(1, 1, 1); f.position.y = 0; }
+      if (f) { const u = f.userData; u.platz = u.platz || { x: f.position.x, z: f.position.z, gier: f.rotation.y }; u.fort = { ziel: { x: e.ziel[0], z: e.ziel[1] }, tempo: e.tempo || 1.4 }; u.hocke(false); f.position.y = 0; }
     } else if (e.was === 'leuteFrei') {
       const f = this.leute[e.i];
       if (f && f.userData.platz) { const u = f.userData; u.fort = { ziel: u.platz, tempo: 4.2, heim: true }; }
@@ -418,7 +359,7 @@ export class Ereignisse {
       const [tx, tz] = e.ziel;
       (e.von || []).forEach(([x, z], i) => {
         for (let k = 0; k < 2; k++) {
-          const o = this._netz(polizistNetz()), l = Math.hypot(tx - x, tz - z) || 1, ex = (tz - z) / l, ez = -(tx - x) / l, quer = (k - 0.5) * 2.4;
+          const o = this._netz(polizistNetz(W.leute)), l = Math.hypot(tx - x, tz - z) || 1, ex = (tz - z) / l, ez = -(tx - x) / l, quer = (k - 0.5) * 2.4;
           const halt = { x: tx - (tx - x) / l * (14 + i * 2) + ex * quer, z: tz - (tz - z) / l * (14 + i * 2) + ez * quer };
           o.position.set(x + ex * quer, 0, z + ez * quer); o.rotation.y = Math.atan2(x - tx, z - tz);
           this.laufend.push({ art: 'polizei', o, halt, t: 0, takt: 0.8 + i * 0.25 + k * 0.4, tempo: 5.6 + Math.random() * 1.2, ph: Math.random() * 6 });
@@ -427,7 +368,7 @@ export class Ereignisse {
       if (W.klang && W.klang.polizei) W.klang.polizei(true, 1);
     } else if (e.was === 'figur') {
       if (this.figuren.length >= 6) return;   // bible: at most six bystanders at once
-      const f = this._netz(figurNetz(e.farbe || 0x3a4a6a)), [x, z, y] = e.ort;
+      const f = this._netz(figurNetz(e.farbe || 0x3a4a6a, W.leute, e.art, this.figuren.length)), [x, z, y] = e.ort;
       f.position.set(x, y || 0, z); f.rotation.y = e.blick || 0; this.figuren.push(f);
     }
   }
@@ -487,9 +428,9 @@ export class Ereignisse {
       const u = f.userData, z = u.fort;
       if (!z) continue;
       const dx = z.ziel.x - f.position.x, dz = z.ziel.z - f.position.z, l = Math.hypot(dx, dz), v = z.tempo * dt;
-      if (l <= v) { f.position.x = z.ziel.x; f.position.z = z.ziel.z; if (z.heim) { u.fort = null; f.scale.set(1, 0.72, 1); f.position.y = -0.45; f.rotation.y = u.platz.gier; } continue; }
+      if (l <= v) { f.position.x = z.ziel.x; f.position.z = z.ziel.z; f.position.y = 0; u.gehe(0); if (z.heim) { u.fort = null; u.hocke(true); f.rotation.y = u.platz.gier; } continue; }
       f.position.x += dx / l * v; f.position.z += dz / l * v; f.rotation.y = Math.atan2(dx, dz);
-      f.position.y = Math.abs(Math.sin(this.zeit * z.tempo * 4)) * 0.05;
+      f.position.y = Math.abs(Math.sin(this.zeit * z.tempo * 4)) * 0.05; u.gehe(Math.sin(this.zeit * z.tempo * 4) * 0.6);
     }
     if (this.kastenListe) for (const k of this.kastenListe.values()) {
       const u = k.netz.userData;
@@ -558,11 +499,9 @@ export class Ereignisse {
         if (d > 0.5) {
           const v = Math.min(d, l.tempo * dt); o.position.x += dx / d * v; o.position.z += dz / d * v; o.rotation.y = Math.atan2(-dx, -dz);
           l.ph += dt * l.tempo * 2.2; const sw = Math.sin(l.ph) * 0.8;
-          u.bl.rotation.x = sw; u.br.rotation.x = -sw; u.arme.rotation.x = 0; u.arme.children.forEach((a) => { if (a.userData.x !== undefined) { a.rotation.x = (a.userData.x > 0 ? sw : -sw) * 0.7; a.position.z = 0; } });
-          o.position.y = Math.abs(Math.cos(l.ph)) * 0.06; u.waffe.visible = false;
+          u.renne(sw); o.position.y = Math.abs(Math.cos(l.ph)) * 0.06;
         } else {
-          u.bl.rotation.x = 0.15; u.br.rotation.x = -0.25; o.position.y = 0; u.waffe.visible = true;
-          u.arme.children.forEach((a) => { if (a.userData.x !== undefined) { a.rotation.x = Math.PI / 2; a.position.set(a.userData.x * 0.4, 0, -0.26); } });
+          u.ziele(); o.position.y = 0;
           if (l.ziel) o.rotation.y = Math.atan2(o.position.x - l.ziel.k.x, o.position.z - l.ziel.k.z);
         }
         const an = Math.floor(this.zeit * 6) % 2 === 0;

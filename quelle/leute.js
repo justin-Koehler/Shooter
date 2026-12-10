@@ -1,0 +1,192 @@
+// People of the story events (ereignisse.js): Oskar Lenz the grid technician, police officers on foot, bystanders and the
+// inspector. Models from modelle/leute.glb (werkzeuge/blender/leute.py, they look along −z); without it the old cylinder
+// figures. Both versions carry the same userData, so ereignisse.js does not care which one it got:
+//   figurNetz      hocke(an), gehe(sw)                                       front +z
+//   polizistNetz   bl, br, arme, waffe, licht, renne(sw), ziele()            front −z
+//   technikerNetz  bl, br, rumpf, armL, armR, box, kegel, stelle(o, sw, zeit) front −z
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+export const HOCKE_NEIG = 0.55;                      // = leute_teile.NEIG: lean of the upper body when crouching
+export const BUERGER = ['buerger_a', 'buerger_b', 'buerger_c', 'buerger_d'];
+const ARTEN = { kommissar: 'kommissar', fahrer: 'buerger_c' };
+const GLUEHT = { reflex: 0.3, leucht: 2.2 };         // self-lit share per art: hi-vis cloth, lamps
+
+// one material for every person: vertex colours, the attribute 'glueht' lets hi-vis and lamps light themselves
+let _koerper = null;
+export function koerperStoff() {
+  if (_koerper) return _koerper;
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.05, emissive: 0xffffff });
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float glueht;\nvarying float vGlueht;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlueht = glueht;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlueht;')
+      .replace('vec3 totalEmissiveRadiance = emissive;', 'vec3 totalEmissiveRadiance = emissive * vColor.rgb * vGlueht;');
+  };
+  return (_koerper = m);
+}
+
+// all parts of a node in one geometry; 'mantel' (the coat) takes the colour farbe
+const _c = new THREE.Color(), LAGER = new Map();
+function verschmelze(teile, farbe) {
+  const liste = teile.map(({ art, geo }) => {
+    const n = geo.attributes.position.count, g = new THREE.BufferGeometry();
+    g.setAttribute('position', geo.attributes.position); g.setAttribute('normal', geo.attributes.normal);
+    let col = geo.attributes.color;
+    if (art === 'mantel' && farbe !== undefined) {
+      _c.setHex(farbe); const a = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { a[i * 3] = _c.r; a[i * 3 + 1] = _c.g; a[i * 3 + 2] = _c.b; }
+      col = new THREE.BufferAttribute(a, 3);
+    }
+    g.setAttribute('color', col);
+    g.setAttribute('glueht', new THREE.BufferAttribute(new Float32Array(n).fill(GLUEHT[art] || 0), 1));
+    return g;
+  });
+  const g = liste.length > 1 ? mergeGeometries(liste) : liste[0];
+  g.computeBoundingSphere();
+  return g;
+}
+function geoVon(k, teile, farbe) { let g = LAGER.get(k); if (!g) LAGER.set(k, (g = verschmelze(teile, farbe))); return g; }
+
+// model tree from leute.glb: one mesh per node (the police light gets its own, it blinks); o.teil[name] = node
+function bau(M, name, farbe, schatten) {
+  const T = {};
+  const geh = (m, k) => {
+    const o = new THREE.Group(); o.name = k;
+    const leucht = k === 'licht' ? m.teile.filter((t) => t.art === 'leucht') : [], rest = m.teile.filter((t) => !leucht.includes(t));
+    if (rest.length) { const me = new THREE.Mesh(geoVon(`${name}:${k}:${farbe}`, rest, farbe), koerperStoff()); me.castShadow = schatten; o.add(me); }
+    if (leucht.length) { T.leucht = new THREE.Mesh(geoVon(`${name}:${k}:leucht`, leucht), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })); o.add(T.leucht); }
+    for (const n in m.kinder) { const c = geh(m.kinder[n], n); c.position.copy(m.kinder[n].pos); c.quaternion.copy(m.kinder[n].quat); o.add(c); T[n] = c; }
+    return o;
+  };
+  const o = geh(M[name], name); o.teil = T;
+  return o;
+}
+
+// a bystander: variant i (0–3) or art ('kommissar', 'fahrer'); farbe tints the coat. Crouches with posed parts.
+export function figurNetz(farbe = 0x3a4a6a, M = null, art = null, i = 0) {
+  const name = ARTEN[art] || BUERGER[i % BUERGER.length];
+  if (!M || !M[name]) return altFigur(farbe);
+  const innen = bau(M, name, farbe, false), T = innen.teil, R = T.rumpf, steh = R.position.clone(), hock = T.hockbeine;
+  innen.rotation.y = Math.PI;                          // the models look along −z, bystanders along +z
+  const g = new THREE.Group(); g.add(innen);
+  if (hock) hock.visible = T.hockarme.visible = false;
+  g.userData.hocke = (an) => {
+    if (!hock) return;
+    hock.visible = T.hockarme.visible = an;
+    T.bein_l.visible = T.bein_r.visible = T.arm_l.visible = T.arm_r.visible = !an;
+    R.position.copy(an ? hock.position : steh); R.rotation.set(an ? -HOCKE_NEIG : 0, 0, 0);
+  };
+  g.userData.gehe = (sw) => {
+    if (!T.bein_l) return;
+    T.bein_l.rotation.x = sw; T.bein_r.rotation.x = -sw; T.arm_l.rotation.x = -sw * 0.7; T.arm_r.rotation.x = sw * 0.7;
+  };
+  return g;
+}
+
+// a police officer on foot: dark blue uniform, cap, yellow vest, a pistol; blue light blinking on the shoulder
+export function polizistNetz(M = null) {
+  if (!M || !M.polizist) return altPolizist();
+  const g = bau(M, 'polizist', undefined, false), T = g.teil;
+  T.arm_l.userData.x = -0.23; T.arm_r.userData.x = 0.23;
+  T.leucht.material.color.setHex(0x3060ff); T.waffe.visible = false;
+  Object.assign(g.userData, {
+    bl: T.bein_l, br: T.bein_r, arme: T.rumpf, waffe: T.waffe, licht: T.leucht,
+    renne(sw) { T.bein_l.rotation.x = sw; T.bein_r.rotation.x = -sw; T.arm_l.rotation.set(-sw * 0.7, 0, 0); T.arm_r.rotation.set(sw * 0.7, 0, 0); T.waffe.visible = false; },
+    // both hands on the pistol, arms straight to the front
+    ziele() { T.bein_l.rotation.x = 0.15; T.bein_r.rotation.x = -0.25; T.arm_r.rotation.set(Math.PI / 2 - 0.05, 0, -0.35); T.arm_l.rotation.set(Math.PI / 2 + 0.02, 0, 0.45); T.waffe.visible = true; },
+  });
+  return g;
+}
+
+// Oskar Lenz, grid technician: orange hi-vis jacket, yellow helmet with a headlamp, a toolbox in the right hand
+export function technikerNetz(M = null) {
+  if (!M || !M.techniker) return altTechniker();
+  const g = bau(M, 'techniker', undefined, true), T = g.teil, R = T.rumpf, steh = R.position.clone(), hock = T.hockbeine;
+  hock.visible = false;
+  const kegel = new THREE.SpotLight(0xffe8b0, 30, 22, 0.5, 0.6, 1.4); kegel.target.position.set(0, -1.64, -5.8); T.lampe.add(kegel, kegel.target);
+  const u = g.userData;
+  Object.assign(u, { bl: T.bein_l, br: T.bein_r, rumpf: R, armL: T.arm_l, armR: T.arm_r, box: T.kiste, kegel });
+  // walks with the box; ducks with an arm over the helmet when robots are close; kneels and works at the gate
+  u.stelle = (o, sw, zeit) => {
+    const tief = !!(o.duckt || o.arbeitet);
+    hock.visible = tief; T.bein_l.visible = T.bein_r.visible = !tief;
+    R.position.copy(tief ? hock.position : steh); R.rotation.set(o.duckt ? -HOCKE_NEIG : o.arbeitet ? -HOCKE_NEIG * 0.6 : 0, 0, 0);
+    T.bein_l.rotation.x = sw; T.bein_r.rotation.x = -sw;
+    T.arm_l.rotation.set(o.duckt ? 0.6 : -sw * 0.6, 0, o.duckt ? 2.5 : 0);
+    T.arm_r.rotation.set(o.arbeitet ? 0.9 + Math.sin(zeit * 9) * 0.25 : 0, 0, 0);
+    T.kiste.visible = !o.arbeitet;
+  };
+  return g;
+}
+
+// ---- the old cylinder figures, used when leute.glb is missing ----
+function altFigur(farbe) {
+  const g = new THREE.Group(), innen = new THREE.Group(); g.add(innen);
+  const m = (geo, c, x, y, z) => { const o = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 })); o.position.set(x, y, z); innen.add(o); return o; };
+  m(new THREE.CylinderGeometry(0.24, 0.3, 1.0, 10), farbe, 0, 0.95, 0);
+  m(new THREE.CylinderGeometry(0.09, 0.09, 0.5, 6), 0x2a2a30, -0.12, 0.25, 0); m(new THREE.CylinderGeometry(0.09, 0.09, 0.5, 6), 0x2a2a30, 0.12, 0.25, 0);
+  m(new THREE.SphereGeometry(0.17, 12, 10), 0xd9b08c, 0, 1.62, 0);
+  const arm = m(new THREE.CylinderGeometry(0.07, 0.07, 0.6, 6), farbe, 0.32, 1.55, 0); arm.rotation.z = -0.5;
+  g.userData.hocke = (an) => { innen.scale.y = an ? 0.72 : 1; innen.position.y = an ? -0.45 : 0; };
+  g.userData.gehe = () => {};
+  return g;
+}
+
+function altPolizist() {
+  const g = new THREE.Group();
+  const blau = new THREE.MeshStandardMaterial({ color: 0x1b2a4a, roughness: 0.75 });
+  const weste = new THREE.MeshStandardMaterial({ color: 0xc8d838, roughness: 0.6, emissive: 0x2a3008 });
+  const schwarz = new THREE.MeshStandardMaterial({ color: 0x15171c, roughness: 0.5 });
+  const haut = new THREE.MeshStandardMaterial({ color: 0xc99a78, roughness: 0.8 });
+  const m = (geo, mat, x, y, z, o = g) => { const q = new THREE.Mesh(geo, mat); q.position.set(x, y, z); o.add(q); return q; };
+  const bein = (x) => { const b = new THREE.Group(); b.position.set(x, 0.9, 0); m(new THREE.CylinderGeometry(0.09, 0.08, 0.86, 6), blau, 0, -0.43, 0, b); m(new THREE.BoxGeometry(0.14, 0.1, 0.26), schwarz, 0, -0.86, -0.05, b); g.add(b); return b; };
+  const bl = bein(-0.12), br = bein(0.12);
+  m(new THREE.CylinderGeometry(0.23, 0.2, 0.62, 10), blau, 0, 1.22, 0);
+  m(new THREE.CylinderGeometry(0.245, 0.215, 0.42, 10), weste, 0, 1.28, 0);
+  m(new THREE.SphereGeometry(0.15, 12, 10), haut, 0, 1.7, 0);
+  m(new THREE.CylinderGeometry(0.16, 0.16, 0.08, 12), blau, 0, 1.82, 0); m(new THREE.BoxGeometry(0.2, 0.03, 0.12), schwarz, 0, 1.79, -0.14);
+  const arme = new THREE.Group(); arme.position.set(0, 1.45, 0); g.add(arme);
+  for (const x of [-0.27, 0.27]) { const a = m(new THREE.CylinderGeometry(0.065, 0.06, 0.58, 6), blau, x, -0.26, 0, arme); a.userData.x = x; }
+  const waffe = m(new THREE.BoxGeometry(0.08, 0.12, 0.26), schwarz, 0.05, -0.05, -0.45, arme); waffe.visible = false;
+  const licht = m(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: 0x3060ff, toneMapped: false }), -0.22, 1.55, 0);
+  const arm = (f) => arme.children.forEach((a) => { if (a.userData.x !== undefined) f(a); });
+  g.userData = {
+    bl, br, arme, waffe, licht,
+    renne(sw) { bl.rotation.x = sw; br.rotation.x = -sw; arme.rotation.x = 0; arm((a) => { a.rotation.x = (a.userData.x > 0 ? sw : -sw) * 0.7; a.position.z = 0; }); waffe.visible = false; },
+    ziele() { bl.rotation.x = 0.15; br.rotation.x = -0.25; waffe.visible = true; arm((a) => { a.rotation.x = Math.PI / 2; a.position.set(a.userData.x * 0.4, 0, -0.26); }); },
+  };
+  return g;
+}
+
+function altTechniker() {
+  const g = new THREE.Group();
+  const jacke = new THREE.MeshStandardMaterial({ color: 0xe8681c, roughness: 0.65, emissive: 0x401400 });
+  const streif = new THREE.MeshStandardMaterial({ color: 0xdadada, roughness: 0.3, emissive: 0x606060 });
+  const hose = new THREE.MeshStandardMaterial({ color: 0x2b3340, roughness: 0.8 });
+  const helm = new THREE.MeshStandardMaterial({ color: 0xf2c21a, roughness: 0.4 });
+  const haut = new THREE.MeshStandardMaterial({ color: 0xc99a78, roughness: 0.8 });
+  const kiste = new THREE.MeshStandardMaterial({ color: 0xb0201c, roughness: 0.5, metalness: 0.3 });
+  const m = (geo, mat, x, y, z, o = g) => { const q = new THREE.Mesh(geo, mat); q.position.set(x, y, z); o.add(q); return q; };
+  const bein = (x) => { const b = new THREE.Group(); b.position.set(x, 0.9, 0); m(new THREE.CylinderGeometry(0.1, 0.09, 0.86, 6), hose, 0, -0.43, 0, b); m(new THREE.BoxGeometry(0.15, 0.12, 0.28), hose, 0, -0.86, -0.05, b); g.add(b); return b; };
+  const bl = bein(-0.12), br = bein(0.12);
+  const rumpf = new THREE.Group(); g.add(rumpf);
+  m(new THREE.CylinderGeometry(0.25, 0.23, 0.66, 10), jacke, 0, 1.24, 0, rumpf);
+  for (const y of [1.08, 1.32]) m(new THREE.CylinderGeometry(0.255, 0.24, 0.05, 10), streif, 0, y, 0, rumpf);
+  m(new THREE.SphereGeometry(0.15, 12, 10), haut, 0, 1.72, 0, rumpf);
+  m(new THREE.SphereGeometry(0.17, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), helm, 0, 1.78, 0, rumpf);
+  m(new THREE.CylinderGeometry(0.2, 0.2, 0.02, 14), helm, 0, 1.78, 0, rumpf);
+  const lampe = m(new THREE.CylinderGeometry(0.035, 0.035, 0.05, 8), new THREE.MeshBasicMaterial({ color: 0xfff2c0, toneMapped: false }), 0, 1.84, -0.16, rumpf); lampe.rotation.x = Math.PI / 2;
+  const kegel = new THREE.SpotLight(0xffe8b0, 30, 22, 0.5, 0.6, 1.4); kegel.position.set(0, 1.84, -0.18); kegel.target.position.set(0, 0.2, -6); rumpf.add(kegel, kegel.target);
+  const armL = m(new THREE.CylinderGeometry(0.07, 0.065, 0.6, 6), jacke, -0.3, 1.2, 0, rumpf), armR = m(new THREE.CylinderGeometry(0.07, 0.065, 0.6, 6), jacke, 0.3, 1.2, 0, rumpf);
+  const box = m(new THREE.BoxGeometry(0.42, 0.22, 0.2), kiste, 0.38, 0.8, 0, rumpf);
+  const u = g.userData = { bl, br, rumpf, armL, armR, box, kegel };
+  u.stelle = (o, sw, zeit) => {
+    bl.rotation.x = sw; br.rotation.x = -sw; armL.rotation.x = -sw * 0.6;
+    const tief = o.duckt ? 0.45 : o.arbeitet ? 0.5 : 0;
+    rumpf.position.y = -tief; rumpf.rotation.x = o.duckt ? -0.5 : o.arbeitet ? -0.3 : 0;
+    armL.rotation.z = o.duckt ? 2.4 : 0; armR.rotation.z = o.duckt ? -2.4 : o.arbeitet ? -0.6 + Math.sin(zeit * 9) * 0.3 : 0;
+    bl.visible = br.visible = true; box.visible = !o.arbeitet;
+  };
+  return g;
+}
