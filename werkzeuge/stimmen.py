@@ -24,7 +24,8 @@ WURZEL = os.path.dirname(HIER)
 RATE, KBIT = 24000, '48k'
 ZIEL, SPITZE = -16.0, -1.5       # integrated loudness (LUFS) and true-peak ceiling (dBTP) of every line
 LEAD, TAIL = 0.07, 0.08          # silence kept before and after the voice (s)
-GRENZE = 4.0e6                   # warn above this pack size (bytes)
+GRENZE = 4.0e6
+RUBBERBAND = 'rubberband' in subprocess.run(['ffmpeg', '-hide_banner', '-filters'], capture_output=True, text=True).stdout                   # warn above this pack size (bytes)
 
 # radio: the voice in the ear – wider band and gentler slopes than a hard telephone cut, a small mid lift
 #   for the radio colour, de-essed and lightly compressed (keeps the words clear without the harsh edge)
@@ -122,6 +123,30 @@ WORTE = {
     'eile': r"\b(\w+ seconds|\w+ minutes|run|hurry|fast|quick)\b|^(shoot|run|hold|stay|keep|get|cover|bring|look|move)\b",
     'trocken': r"\b(great|of course|used to|my day|report|hobbies|discuss|ducks|pop ballads|apology|monuments?|heroism|lick)\b",
 }
+
+
+def sprich(k, text, stimme, tempo, sprache, satz, teil):
+    """Kokoro with pauses between sentences and clauses. Newer kokoro-onnx builds take sentence_pause/clause_pause;
+    the released 0.4.x does not, so there the text is spoken piece by piece and the silences are put in between."""
+    try:
+        return k.create(text, voice=stimme, speed=tempo, lang=sprache, sentence_pause=satz, clause_pause=teil)
+    except TypeError:
+        pass
+    stuecke = []   # (piece, pause after it)
+    for s_ in re.findall(r'[^.!?…]+[.!?…]*', text):
+        teile = re.findall(r'[^,;:]+[,;:]?', s_)
+        for i, t in enumerate(teile):
+            if t.strip():
+                stuecke.append((t.strip(), satz if i == len(teile) - 1 else teil))
+    if not stuecke:
+        return k.create(text, voice=stimme, speed=tempo, lang=sprache)
+    teile_audio, rate = [], 24000
+    for i, (t, pause) in enumerate(stuecke):
+        a, rate = k.create(t, voice=stimme, speed=tempo, lang=sprache)
+        teile_audio.append(a)
+        if i < len(stuecke) - 1 and pause > 0:
+            teile_audio.append(np.zeros(int(rate * pause), dtype=np.float32))
+    return np.concatenate(teile_audio), rate
 
 
 def ton_auto(z, b):
@@ -258,7 +283,9 @@ def bearbeite(roh, vor, p, seed):
         x = np.concatenate([b, np.zeros(int(RATE * 0.06), np.float32), x])
     with tempfile.TemporaryDirectory() as d:
         t = os.path.join(d, 't.wav'); sf.write(t, x, sr, subtype='FLOAT')
-        kette = [f'rubberband=pitch={2 ** (p["st"] / 12):.4f}:formant=preserved'] if abs(p['st']) > 0.05 else []
+        f_ = 2 ** (p["st"] / 12)
+        # rubberband keeps the formants; ffmpeg builds without librubberband (Homebrew's) shift by resampling instead
+        kette = ([f'rubberband=pitch={f_:.4f}:formant=preserved'] if RUBBERBAND else [f'asetrate={RATE}*{f_:.4f},aresample={RATE},atempo={1 / f_:.4f}']) if abs(p['st']) > 0.05 else []
         if p['muehe']: kette.append(f'equalizer=f=2600:t=o:w=1.2:g={3.5 * p["muehe"]:.1f}')
         ff('-i', t, '-af', ','.join(kette or ['anull']), '-ac', '1', '-ar', str(RATE), '-c:a', 'pcm_f32le', vor)
 
@@ -348,8 +375,7 @@ def main():
                 key = json.dumps(p['stimme'])
                 if key not in stile:
                     stile[key] = sum(k.get_voice_style(v) * w for v, w in p['stimme'])
-                tts, rate = k.create(p['text'], voice=stile[key], speed=p['tempo'], lang=sprache,
-                                     sentence_pause=p['pause'][0], clause_pause=p['pause'][1])
+                tts, rate = sprich(k, p['text'], stile[key], p['tempo'], sprache, p['pause'][0], p['pause'][1])
                 sf.write(roh, tts, rate, subtype='FLOAT')
                 open(roh + '.sig', 'w').write(sig_roh)
                 print(f'spoken {z["wer"]:9} {ton:11} {take} {z["text"][:50]}', flush=True)

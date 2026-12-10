@@ -164,6 +164,29 @@ export class Klang {
     const o = { ziel: this._kanal(weit, 85, 0.15) };
     this._stoss(0.008, 3500, 0.1, 'highpass', 0, o); this._ton('square', 640, 150, 0.12, 0.085, o); this._stoss(0.05, 1500, 0.11, 'bandpass', 2, o);
   }
+  // panic (Justin, 10 Dec): a robot takes aim at you – a short rising servo whine, louder the closer it is
+  anlegen(weit) {
+    if (!this.ctx) return;
+    const l = this._nah(weit, 45); if (l < 0.05 || !this._frei('anlegen', 0.12, l)) return;
+    const o = { ziel: this._kanal(weit, 45, 0.14) };
+    this._ton('sawtooth', 380, 1500, 0.32, 0.05, o); this._ton('sine', 760, 2900, 0.3, 0.04, o);
+  }
+  // a heavy hit on you: a dull thump and a ringing in the ears that fades
+  schwerTreffer(stark) {
+    if (!this.ctx) return;
+    const s = Math.min(1, stark);
+    this._ton('sine', 70, 35, 0.35, 0.5 * s); this._stoss(0.25, 300, 0.45 * s, 'lowpass');
+    if (s > 0.5) this._ton('sine', 4300, 4250, 1.6, 0.035 * s, { an: 0.02 });
+    if (this.duck) this.duck(0.5 * s, 1.2);
+  }
+  // low health: a heartbeat, double thump, faster the lower it gets
+  herz(stark) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime; if (t < (this._herzBis || 0)) return;
+    this._herzBis = t + 1.05 - 0.45 * stark;
+    const o = { ziel: this.ui };
+    this._ton('sine', 58, 40, 0.16, 0.5 * stark, o); this._ton('sine', 52, 36, 0.14, 0.38 * stark, { ...o, bei: 0.22 });
+  }
   aua() { if (this.ctx) { this._ton('sawtooth', 170, 60, 0.2, 0.22); this._stoss(0.12, 480, 0.34, 'lowpass'); } }
   // bullet on a robot: a metallic tick (click + ringing plate + small punch); a kill bangs harder (clank, deep ring, thud, rattle)
   blech(weit, tot = false) {

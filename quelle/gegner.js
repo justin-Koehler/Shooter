@@ -524,8 +524,10 @@ export class Schlacht {
             if (g.salveUhr <= 0) { g.salve--; g.salveUhr = 0.13; this._feuer(g, sp, a.bolzen, a.schaden); }
           } else {
             g.feuerUhr -= dt;
+            // a warning before the burst (Justin, 10 Dec: panic): the robot takes aim – a whine the player can react to
+            if (!g.angelegt && g.feuerUhr > 0 && g.feuerUhr < 0.4 && !sp.falsch) { g.angelegt = true; e.push({ typ: 'anlegen', g }); }
             if (g.feuerUhr <= 0 && !g.boss && g.art !== 'koloss' && this._feuernd >= GEFUEHL.schuetzen) g.feuerUhr = 0.3 + r() * 0.4;   // Bibel: höchstens drei schießen zugleich
-            else if (g.feuerUhr <= 0) { g.salve = a.salve; this._feuernd++; g.salveUhr = 0; g.feuerUhr = (a.takt + r() * 0.9) * (g.taktF || 1) * (this.klug ? 0.8 : 1); }
+            else if (g.feuerUhr <= 0) { g.angelegt = false; g.salve = a.salve; this._feuernd++; g.salveUhr = 0; g.feuerUhr = (a.takt + r() * 0.9) * (g.taktF || 1) * (this.klug ? 0.8 : 1); }
           }
         } else { vx = zx * tempo; vz = zz * tempo; g.salve = 0; }
         if (g.art === 'koloss') {
