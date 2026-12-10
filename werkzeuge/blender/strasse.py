@@ -3,16 +3,18 @@
 Aufruf:  python3 strasse.py [nur_name ...] [+bild]          (aus werkzeuge/blender)
 Blender: z oben, Vorderseite -y (im Spiel +z), Ursprung Boden-Mitte; Wandteile: Ursprung an der Wand.
 Stoffe '<art>_<hex>': stein putz lack matt metall gold glas, licht (nur nachts), leucht (immer).
-'putz_ffffff' färbt das Spiel je Exemplar (Banner, Telefonzelle, Kübel, Papierkorb, Hydrant, Briefkasten).
+'putz_ffffff' färbt das Spiel je Exemplar (Banner, Telefonzelle, Kübel, Papierkorb, Hydrant, Briefkasten, Fass, Zeitungsstand);
+'putz_9a9a9a' ist der dunklere Zweitton derselben Farbe.
 Teile: strasse_hilfe (Werkzeug), strasse_licht (Laternen, Uhr, Ampel), strasse_schilder (Schilder, Reklame),
-strasse_moebel (Haltestelle, Telefonzelle, Kleinkram, Vögel).
+strasse_moebel (Haltestelle, Telefonzelle, Kleinkram, Vögel), strasse_kram (Kisten, Fässer, Säcke, Bauzaun, Werkzeug),
+strasse_staende (Zeitungsstand, Blumenkarren, Cafétisch, Obststand).
 """
 import os, sys, re, json, struct
 HIER = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HIER)
 import bpy
 from gemeinsam import leeren, exportiere
 from strasse_hilfe import FEIN, dreiecke
-import strasse_licht as L, strasse_schilder as S, strasse_moebel as M
+import strasse_licht as L, strasse_schilder as S, strasse_moebel as M, strasse_kram as K, strasse_staende as St
 
 ZIEL = os.path.normpath(os.path.join(HIER, '..', '..', 'modelle', 'strasse.glb'))
 
@@ -26,8 +28,14 @@ BAUER = {
     'bank': M.bank, 'papierkorb': M.papierkorb, 'hydrant': M.hydrant, 'blumenkuebel': M.blumenkuebel,
     'fahrradstaender': M.fahrradstaender, 'poller': M.poller,
     'taube': M.taube, 'taube_fluegel': M.taube_fluegel, 'moewe': M.moewe, 'moewe_fluegel': M.moewe_fluegel,
+    'kiste_holz': K.kiste_holz, 'kiste_stapel': K.kiste_stapel, 'palette': K.palette, 'fass': K.fass, 'fass_gruppe': K.fass_gruppe,
+    'muellsack_haufen': K.muellsack_haufen, 'bauzaun': K.bauzaun, 'leiter': K.leiter, 'werkzeugkiste': K.werkzeugkiste,
+    'gasflaschen': K.gasflaschen, 'rohrstapel': K.rohrstapel,
+    'zeitungsstand': St.zeitungsstand, 'blumenstand': St.blumenstand, 'cafe_tisch': St.cafe_tisch, 'obststand': St.obststand,
 }
-GRENZE = {'laterne': 1200, 'taube': 300, 'taube_fluegel': 300, 'moewe': 300, 'moewe_fluegel': 300, **{n: 400 for n in S.STRASSEN}}
+KRAM = ('kiste_holz', 'kiste_stapel', 'palette', 'fass', 'fass_gruppe', 'muellsack_haufen', 'zeitungsstand', 'blumenstand',
+        'cafe_tisch', 'obststand', 'bauzaun', 'leiter', 'werkzeugkiste', 'gasflaschen', 'rohrstapel')
+GRENZE = {'laterne': 1200, **{n: 1200 for n in KRAM}, 'taube': 300, 'taube_fluegel': 300, 'moewe': 300, 'moewe_fluegel': 300, **{n: 400 for n in S.STRASSEN}}
 STOFF = re.compile(r'^(stein|putz|lack|matt|metall|gold|glas|licht|leucht)_[0-9a-f]{6}$')
 WAND = ('wandlaterne',)
 OHNE_BODEN = ('wandlaterne', 'dachreklame', 'taube_fluegel', 'moewe_fluegel') + tuple(S.STRASSEN)
@@ -79,7 +87,7 @@ def main():
     assert sorted(namen) == sorted(o.name for o in wurzeln), namen
     assert all(STOFF.match(s) for s in stoffe), stoffe
     if not nur:
-        assert len(namen) == len(BAUER) == 37, len(namen)
+        assert len(namen) == len(BAUER) == 52, len(namen)
     print('GLB geprüft: %d Wurzeln, %d Stoffe, %.0f KB' % (len(namen), len(stoffe), os.path.getsize(ZIEL) / 1024))
     return wurzeln
 

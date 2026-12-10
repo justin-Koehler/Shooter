@@ -5,13 +5,14 @@ import bpy
 from mathutils import Matrix
 from mathutils import Vector
 from gemeinsam import mat, quader, zylinder, kugel, fuege
-from strasse_hilfe import (FEIN, PI, ROT, T, fein, r, dreh, stab, rohr, spirale, linie, flach, eck, rund_rechteck, stern,
+from strasse_hilfe import (FEIN, PI, ROT, T, fein, r, kasten, bolzen, dreh, stab, rohr, spirale, linie, flach, eck, rund_rechteck, stern,
                            schrift, setze, kanten, netz)
 import strasse_licht as L
 from strasse_schilder import faecher, lack
 import wache9 as W
 
 PUTZ = lambda: mat('putz', 'ffffff')
+PUTZ2 = lambda: mat('putz', '9a9a9a')                      # dunklerer Zweitton derselben Spielfarbe
 SCHULTER = {'taube': (0.0, -0.03, 0.2), 'moewe': (0.0, -0.05, 0.33)}     # Flügelgelenk im Körper (Mitte), Halbbreite 0.06 / 0.1
 
 
@@ -27,16 +28,16 @@ def haltestelle():
     St, G, D = lack('2f5a46'), mat('glas', '9fc4d8'), lack('2a2d33'); t = []
     for x in (-1.85, 0.0, 1.85):
         for y in ((-0.6, 0.62) if x else (0.62,)):
-            t.append(r(quader('t', (0.09, 0.09, 2.45), (x, y, 1.225), St), 0.03, 0.04))
+            t.append(kasten((0.1, 0.1, 2.45), (x, y, 1.225), St, 0.025) if x else quader('t', (0.1, 0.1, 2.45), (x, y, 1.225), St))
     bo = [(y, 2.42 + 0.22 * math.cos((y - 0.05) / 0.95 * PI / 2)) for y in [-0.9 + 1.8 * i / fein(5, 12) for i in range(fein(5, 12) + 1)]]
     pr = bo + [(y, z + 0.1) for y, z in bo[::-1]]
     t.append(kanten(setze(W.prisma('t', [(-y, z) for y, z in pr], -2.0, 2.0, St), ROT(-PI / 2)), 30))
-    t.append(quader('t', (4.0, 0.05, 0.12), (0, -0.92, 2.5), lack('f2c21a')))
+    t.append(quader('t', (4.0, 0.06, 0.14), (0, -0.92, 2.5), lack('f2c21a')))
     for x0, x1 in ((-1.8, -0.05), (0.05, 1.8)):                     # Glasrückwand
         t.append(quader('t', (x1 - x0, 0.03, 1.95), ((x0 + x1) / 2, 0.62, 1.3), G))
     t.append(quader('t', (0.03, 1.1, 1.95), (-1.85, 0.0, 1.3), G))
-    t.append(quader('t', (3.7, 0.06, 0.08), (0, 0.62, 0.3), St))
-    t.append(r(quader('t', (0.16, 1.24, 2.0), (1.85, 0.0, 1.3), D), 0.03, 0.04))   # Werbetafel, beidseitig licht
+    t.append(quader('t', (3.7, 0.07, 0.09), (0, 0.62, 0.3), St))
+    t.append(kasten((0.16, 1.24, 2.0), (1.85, 0.0, 1.3), D, 0.03))   # Werbetafel, beidseitig licht
     Lw, F = mat('licht', 'fff1d8'), lambda h: mat('licht', h)
     for s in (-1, 1):
         bild = [flach([(-0.55, 0.35), (0.55, 0.35), (0.55, 2.25), (-0.55, 2.25)], -0.085, F('2a5ab8')),
@@ -46,10 +47,10 @@ def haltestelle():
         for o in bild:
             setze(o, ROT(PI / 2 if s > 0 else -PI / 2), T(1.85, 0, 0)); t.append(o)
     for x in (-1.2, 0.6):                                          # Bank an der Rückwand
-        t.append(quader('t', (0.06, 0.4, 0.06), (x, 0.4, 0.46), D))
-        t.append(quader('t', (0.06, 0.06, 0.46), (x, 0.56, 0.23), D))
+        t.append(quader('t', (0.07, 0.4, 0.07), (x, 0.4, 0.45), D))
+        t.append(quader('t', (0.07, 0.07, 0.46), (x, 0.56, 0.23), D))
     for k in range(3):
-        t.append(r(quader('t', (2.6, 0.12, 0.045), (-0.3, 0.26 + k * 0.14, 0.5), mat('matt', 'b0743c')), 0.012))
+        t.append(quader('t', (2.6, 0.12, 0.05), (-0.3, 0.26 + k * 0.14, 0.5), mat('matt', 'b0743c')))
     P, n = mat('metall', '9aa3aa'), fein(12, 32)                   # Haltestellenschild
     t.append(dreh([(0.04, 0), (0.035, 2.95)], P, 8, deckel=False))
     sch = [flach(eck(n, 0.27, 0, 2.62), -0.02, lack('f2c21a')), flach(eck(n, 0.22, 0, 2.62), -0.026, lack('2f8a4a'))]
@@ -59,7 +60,10 @@ def haltestelle():
     sch.append(kanten(W.prisma('t', eck(n, 0.27, 0, 2.62), -0.015, 0.015, P), 30))
     for o in sch:
         setze(o, ROT(PI / 2), T(-2.35, -0.6, 0)); t.append(o)
-    t.append(r(quader('t', (0.06, 0.34, 0.46), (-2.35, -0.6, 1.9), lack('f4f1e8')), 0.02))
+    t.append(quader('t', (0.07, 0.36, 0.48), (-2.35, -0.6, 1.9), lack('f4f1e8')))
+    for s in (-1, 1):                                              # Liniennummer auf dem Fahrplan
+        for o in [flach(rund_rechteck(0.2, 0.12, 0.02, 0, 2.05), -0.02, lack('2f8a4a'))] + schrift('44', 1.0, (0, -0.026, 2.05), lack('f4f1e8'), breit=0.14, hoch=0.08):
+            setze(o, ROT(PI / 2 if s > 0 else -PI / 2), T(-2.35 + s * 0.016, -0.6, 0)); t.append(o)
     return fuege('haltestelle', t)
 
 
@@ -101,10 +105,14 @@ def briefkasten():
     P, D = PUTZ(), lack('2a2d33'); _, GOLD = L._e(); n = fein(12, 32); t = []
     t.append(dreh([(0.31, 0), (0.31, 0.08), (0.27, 0.12)], D, n, deckel='u'))
     t.append(dreh([(0.27, 0.12), (0.26, 1.18), (0.3, 1.22), (0.3, 1.29), (0.25, 1.33), (0.2, 1.42), (0.1, 1.49), (0, 1.5)], P, n, deckel=False))
-    t.append(dreh([(0.265, 0.3), (0.265, 0.36)], D, n, deckel=False))
+    t.append(dreh([(0.268, 0.28), (0.268, 0.36)], PUTZ2(), n, deckel=False))
+    t.append(dreh([(0.305, 1.23), (0.305, 1.28)], PUTZ2(), n, deckel=False))
+    t.append(kasten((0.26, 0.03, 0.12), (0, -0.262, 0.62), lack('f4f1e8'), 0.008))
+    t += schrift('POST', 1.0, (0, -0.28, 0.62), D, breit=0.2, hoch=0.065)
+    for x in (-0.15, 0.15):
+        t.append(bolzen((x, -0.255, 0.95), mat('metall', '5a5f66'), 0.016, 0.012))
     t.append(r(quader('t', (0.34, 0.08, 0.07), (0, -0.25, 1.05), D), 0.02))
     t.append(r(quader('t', (0.4, 0.1, 0.04), (0, -0.27, 1.1), P), 0.015))
-    t.append(quader('t', (0.2, 0.02, 0.14), (0, -0.262, 0.8), lack('f4f1e8')))
     t.append(flach(stern(5, 0.07, 0.03, 0, 1.25), -0.27, GOLD))
     return fuege('briefkasten', t)
 
@@ -141,7 +149,8 @@ def papierkorb():
     t.append(dreh([(0.27, 0.87), (0.27, 0.9), (0.22, 0.97), (0.12, 1.01), (0, 1.02)], E, n, deckel='u'))
     t.append(dreh([(0, 1.0), (0.04, 1.03), (0, 1.07)], GOLD, 6, deckel=False))
     t.append(flach([(-0.11, 0.66), (0.11, 0.66), (0.11, 0.8), (-0.11, 0.8)], -0.235, mat('matt', '15161a')))
-    t.append(flach(stern(5, 0.06, 0.025, 0, 0.45), -0.238, GOLD))
+    t.append(flach(stern(5, 0.06, 0.025, 0, 0.5), -0.238, GOLD))
+    t.append(dreh([(0.232, 0.3), (0.232, 0.36)], PUTZ2(), n, deckel=False))
     return fuege('papierkorb', t)
 
 
@@ -149,7 +158,11 @@ def hydrant():
     """Hydrant 0.85 m: Körper 'putz_ffffff' (Probe rot), Kappen und Muttern Metall. Großer Stutzen vorn (-y)."""
     P, M = PUTZ(), mat('metall', '5a5f66'); n = fein(10, 28); t = []
     t.append(dreh([(0.21, 0), (0.21, 0.06), (0.15, 0.09)], M, n, deckel='u'))
-    t.append(dreh([(0.15, 0.09), (0.14, 0.5), (0.17, 0.52), (0.17, 0.58), (0.14, 0.64), (0.08, 0.72), (0.06, 0.74)], P, n, deckel=False))
+    t.append(dreh([(0.15, 0.09), (0.14, 0.5), (0.17, 0.52)], P, n, deckel=False))
+    t.append(dreh([(0.17, 0.52), (0.17, 0.58), (0.14, 0.64), (0.08, 0.72), (0.06, 0.74)], PUTZ2(), n, deckel=False))
+    for k in range(6):
+        a = k * PI / 3 + PI / 6
+        t.append(bolzen((0.175 * math.cos(a), 0.175 * math.sin(a), 0.06), M, 0.018, 0.015, '+z'))
     t.append(dreh([(0.05, 0.73), (0.05, 0.8), (0.0, 0.82)], M, 5, deckel=False))
     for s in (-1, 1):
         o = dreh([(0.0, 0.1), (0.055, 0.1), (0.055, 0.2), (0.065, 0.2), (0.065, 0.24), (0.04, 0.26)], P, 8, deckel=False)
@@ -164,8 +177,9 @@ def hydrant():
 def blumenkuebel():
     """Pflanzkübel 1.1 x 1.1 x 0.6 mit Steinkante, Busch und Blüten. Kübel 'putz_ffffff' (Probe blau)."""
     P, S = PUTZ(), mat('stein', 'd9cdb2'); rnd = random.Random(4); t = []
-    t.append(r(quader('t', (1.0, 1.0, 0.5), (0, 0, 0.25), P), 0.04))
-    t.append(r(quader('t', (1.12, 1.12, 0.1), (0, 0, 0.55), S), 0.03))
+    t.append(kasten((1.0, 1.0, 0.44), (0, 0, 0.3), P, 0.04))
+    t.append(kasten((1.04, 1.04, 0.1), (0, 0, 0.05), PUTZ2(), 0.025))
+    t.append(kasten((1.14, 1.14, 0.1), (0, 0, 0.55), S, 0.03))
     t.append(quader('t', (0.92, 0.92, 0.04), (0, 0, 0.59), mat('matt', '4a3626')))
     busch = ((0.0, 0.05, 0.4, '3d7a3c'), (0.27, -0.22, 0.28, '5b9b45'), (-0.29, -0.2, 0.27, '4f8c3c'), (-0.22, 0.3, 0.28, '5b9b45'))
     for x, y, rad, f in busch:
@@ -187,11 +201,13 @@ def fahrradstaender():
     """Fahrradständer 2.2 m: vier Bügel auf zwei Schienen, gelbe Manschetten. Bügel quer zur Straße (in y)."""
     M, Y = mat('metall', '9aa3aa'), lack('f2c21a'); t = []; n = fein(5, 12)
     for y in (-0.3, 0.3):
-        t.append(quader('t', (2.3, 0.08, 0.03), (0, y, 0.015), M))
+        t.append(kasten((2.3, 0.1, 0.035), (0, y, 0.0175), M, 0.01))
+        for x in (-1.1, 1.1):
+            t.append(bolzen((x, y, 0.035), mat('metall', '5a5f66'), 0.02, 0.012, '+z'))
     for x in (-0.84, -0.28, 0.28, 0.84):
         pk = [(x, -0.3, 0.0), (x, -0.3, 0.5)] + [(x, -0.3 * math.cos(PI * i / n), 0.5 + 0.3 * math.sin(PI * i / n)) for i in range(1, n)] + [(x, 0.3, 0.5), (x, 0.3, 0.0)]
-        t.append(rohr(pk, 0.03, M, ecken=6, deckel=False))
-        t.append(rohr(linie((x, -0.3, 0.5), (x, -0.3, 0.62)), 0.036, Y, ecken=6))
+        t.append(rohr(pk, 0.042, M, ecken=6, deckel=False))
+        t.append(rohr(linie((x, -0.3, 0.5), (x, -0.3, 0.64)), 0.05, Y, ecken=6))
     return fuege('fahrradstaender', t)
 
 

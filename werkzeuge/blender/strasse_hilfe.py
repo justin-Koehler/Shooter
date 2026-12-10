@@ -21,11 +21,23 @@ def fein(grob, feiner):
     return feiner if FEIN else grob
 
 
-def r(o, w, grenze=0.03):
-    """Fase: im Bild fein (3 Segmente), im Spiel 1 Segment, kleine fallen weg."""
+def r(o, w, grenze=0.008):
+    """Fase: im Bild fein (3 Segmente), im Spiel 1 Segment, ganz kleine fallen weg."""
     if FEIN:
-        return W.runde(o, w, 3)
+        return W.runde(o, w, 3) if w > 0 else o
     return o if w < grenze else W.runde(o, w, 1)
+
+
+def kasten(gr, ort, m, fase=0.02, dreh=(0, 0, 0)):
+    """Quader mit gefasten Kanten (gewichtete Normalen)."""
+    return r(quader('t', gr, ort, m, 0, dreh), fase)
+
+
+def bolzen(ort, m, rad=0.018, lang=0.012, achse='-y'):
+    """Bolzenkopf (Sechskant mit flacher Kuppe), zeigt entlang achse."""
+    o = dreh([(rad, -0.004), (rad, lang), (0, lang + rad * 0.35)], m, 6, deckel=False)
+    D = {'-y': ROT(PI / 2, 'X'), '+y': ROT(-PI / 2, 'X'), '+x': ROT(PI / 2, 'Y'), '-x': ROT(-PI / 2, 'Y'), '+z': ROT(0), '-z': ROT(PI, 'X')}[achse]
+    return setze(o, D, T(*ort))
 
 
 def kanten(o, grad=40):

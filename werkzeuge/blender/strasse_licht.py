@@ -2,7 +2,7 @@
 import math
 from mathutils import Vector
 from gemeinsam import mat, quader, zylinder, kugel, fuege
-from strasse_hilfe import (FEIN, PI, ROT, T, fein, r, dreh, stab, rohr, spirale, linie, flach, ring_xz, eck, rund_rechteck,
+from strasse_hilfe import (FEIN, PI, ROT, T, fein, r, kasten, bolzen, dreh, stab, rohr, spirale, linie, flach, ring_xz, eck, rund_rechteck,
                            stern, setze, kappe_vorn, kanten)
 import wache9 as W
 
@@ -192,7 +192,7 @@ def ampel():
     t.append(dreh([(0.085, 5.75), (0.11, 5.8), (0.11, 5.86), (0.05, 5.92), (0, 6.0)], M, fein(8, 16)))
     n = fein(5, 12)
     t.append(rohr([(0, -0.05, 5.3)] + [(0, -3.7 * i / n, 5.3 + 0.18 * math.sin(PI / 2 * i / n)) for i in range(1, n + 1)], 0.065, M, ecken=fein(6, 10)))
-    t.append(rohr(linie((0, -0.05, 5.82), (0, -2.0, 5.44)), 0.025, M, ecken=4))
+    t.append(rohr(linie((0, -0.05, 5.82), (0, -2.0, 5.44)), 0.035, M, ecken=4))
     t.append(stab(spirale((0, -0.36, 5.02), (0, -1, 0), (0, 0, 1), 0.24, 0.05, -5 * PI / 6, -5 * PI / 6 - 2 * PI * 1.3, fein(9, 24)), 0.05, 0.05, M))
     # Signalkopf am Ausleger, Linsen nach -x
     y0, zc = -3.3, 4.62
@@ -205,13 +205,13 @@ def ampel():
         t.append(setze(kappe_vorn(0.135, 0.2, (0, 0, 0), K), ROT(-PI / 2), T(-0.16, y0, zz)))
     # Fußgängerampel am Mast, nach -y
     t.append(r(quader('t', (0.34, 0.26, 0.62), (0, -0.25, 2.75), K), 0.04))
-    t.append(quader('t', (0.06, 0.16, 0.06), (0, -0.1, 2.75), M))
+    t.append(quader('t', (0.08, 0.16, 0.08), (0, -0.1, 2.75), M))
     for zz, f in ((2.9, 'ff5a2a'), (2.6, 'dff8ea')):
         t.append(quader('t', (0.24, 0.02, 0.22), (0, -0.385, zz), mat('leucht', f)))
         t.append(quader('t', (0.3, 0.12, 0.03), (0, -0.43, zz + 0.13), K))
     # Drücker
     t.append(r(quader('t', (0.18, 0.12, 0.3), (0, -0.15, 1.15), Y), 0.03))
     t.append(zylinder('t', 0.045, 0.03, (0, -0.215, 1.1), mat('metall', 'c9ced4'), 10, 'y'))
-    t.append(quader('t', (0.14, 0.01, 0.08), (0, -0.212, 1.23), WEISS))
+    t.append(kasten((0.14, 0.016, 0.08), (0, -0.212, 1.23), WEISS, 0.004))
     t.append(setze(flach([(-0.05, -0.012), (0.02, -0.012), (0.02, -0.03), (0.055, 0), (0.02, 0.03), (0.02, 0.012), (-0.05, 0.012)], -0.22, K), T(0, 0, 1.23)))
     return fuege('ampel', t)

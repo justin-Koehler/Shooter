@@ -2,7 +2,7 @@
 import math
 from mathutils import Vector
 from gemeinsam import mat, quader, zylinder, kugel, fuege
-from strasse_hilfe import (FEIN, PI, ROT, T, fein, r, dreh, stab, rohr, linie, flach, ring_xz, eck, rund_rechteck, stern, band,
+from strasse_hilfe import (FEIN, PI, ROT, T, fein, r, kasten, bolzen, dreh, stab, rohr, linie, flach, ring_xz, eck, rund_rechteck, stern, band,
                            schrift, wickle, setze, kanten, netz)
 import strasse_licht as L
 import wache9 as W
@@ -10,7 +10,7 @@ import wache9 as W
 WEISS, SCHWARZ = 'f4f1e8', '1e2024'
 STRASSEN = {'schild_w40': 'W 40 ST', 'schild_w41': 'W 41 ST', 'schild_w42': 'W 42 ST', 'schild_w43': 'W 43 ST', 'schild_w44': 'W 44 ST',
             'schild_kai': 'HARBOR FRONT', **{'schild_av%d' % k: '%d AV' % k for k in range(3, 8)}}
-Z_OBEN, Z_UNTEN = 2.86, 2.56            # Mitte der Schildplatten (x-Platte oben, y-Platte unten)
+Z_OBEN, Z_UNTEN = 2.92, 2.6             # Mitte der Schildplatten (x-Platte oben, y-Platte unten)
 
 
 def lack(h):
@@ -53,104 +53,111 @@ def rueckseite(objekte):
 
 # ---------------------------------------------------------------- Straßenschild an der Ecke
 def schildplatte(t, z, quer=False):
-    """Emailleplatte 0.96 x 0.24 mit erhabenem weißem Rand, in der x-z-Ebene (quer: um 90° gedreht)."""
-    G, Wt = lack('1f6a4a'), lack(WEISS)
-    teile = [kanten(W.prisma('t', rund_rechteck(0.92, 0.2, 0.03), -0.012, 0.012, G), 30),
-             ring_xz(rund_rechteck(0.96, 0.24, 0.05), rund_rechteck(0.9, 0.18, 0.02), -0.018, 0.018, Wt)]
+    """Emailleplatte 1.0 x 0.26, 3 cm dick, erhabener weißer Rand, Goldnieten; x-z-Ebene (quer: um 90° gedreht)."""
+    G, Wt = lack('1f6a4a'), lack(WEISS); E, GOLD = L._e()
+    teile = [kanten(W.prisma('t', rund_rechteck(0.96, 0.22, 0.035), -0.015, 0.015, G), 30),
+             ring_xz(rund_rechteck(1.0, 0.26, 0.055), rund_rechteck(0.93, 0.19, 0.025), -0.021, 0.021, Wt)]
+    for x in (-0.445, 0.445):
+        for s in (-1, 1):
+            teile.append(bolzen((x, s * 0.019, 0), GOLD, 0.013, 0.006, '-y' if s < 0 else '+y'))
     for o in teile:
         setze(o, T(0, 0, z), *([ROT(PI / 2)] if quer else []))
     t += teile
 
 
 def strassenschild():
-    """Straßennamen-Schild an der Ecke, 3.05 m: zwei gekreuzte Platten über dem Pfosten, Text kommt als eigene Platte."""
+    """Straßennamen-Schild an der Ecke, 3.2 m: zwei gekreuzte Platten über dem Pfosten, Text kommt als eigene Platte."""
     E, G = L._e(); t = []
-    t.append(dreh([(0.17, 0), (0.17, 0.07), (0.13, 0.11), (0.1, 0.3), (0.07, 0.36)], E, 8, deckel='u'))
-    t.append(dreh([(0.17, 0.18), (0.17, 0.22)], G, 8))
-    t.append(dreh([(0.062, 0.36), (0.05, 2.32)], E, 16, stern=0.16, deckel=False, hart=30))
-    t.append(dreh([(0.05, 2.32), (0.085, 2.37), (0.085, 2.43), (0.05, 2.45)], E, 8, deckel=False))
+    t.append(dreh([(0.2, 0), (0.2, 0.08), (0.16, 0.12), (0.16, 0.2), (0.12, 0.3), (0.085, 0.38)], E, 8, deckel='u'))
+    t.append(dreh([(0.168, 0.13), (0.168, 0.19)], G, 8))
+    t.append(dreh([(0.075, 0.38), (0.062, 2.3)], E, 16, stern=0.16, deckel=False, hart=30))
+    t.append(dreh([(0.062, 2.3), (0.1, 2.35), (0.1, 2.43), (0.06, 2.47)], E, 8, deckel=False))
+    t.append(dreh([(0.104, 2.37), (0.104, 2.41)], G, 8))
     schildplatte(t, Z_UNTEN, quer=True)
-    t.append(r(quader('t', (0.07, 0.07, 0.1), (0, 0, (Z_UNTEN + Z_OBEN) / 2), E), 0.02))
+    t.append(kasten((0.08, 0.08, 0.1), (0, 0, (Z_UNTEN + Z_OBEN) / 2), E, 0.015))
     schildplatte(t, Z_OBEN)
-    t.append(dreh([(0.035, Z_OBEN + 0.12), (0.05, Z_OBEN + 0.15), (0.03, Z_OBEN + 0.18), (0, Z_OBEN + 0.25)], G, 6, deckel='u'))
+    t.append(dreh([(0.04, Z_OBEN + 0.12), (0.06, Z_OBEN + 0.16), (0.035, Z_OBEN + 0.2), (0, Z_OBEN + 0.28)], G, 6, deckel='u'))
     return fuege('strassenschild', t)
 
 
 def schildtext(name):
-    """Nur die Schrift einer Straßenplatte, beidseitig. Ursprung = Plattenmitte; auf die x-Platte bei (0, 0, 2.86)
-    oder um 90° gedreht auf die y-Platte bei (0, 0, 2.56) setzen."""
-    t = schrift(STRASSEN[name], 1.0, (0, -0.023, 0), lack(WEISS), breit=0.8, hoch=0.115, beide=True)
+    """Nur die Schrift einer Straßenplatte, beidseitig. Ursprung = Plattenmitte; auf die x-Platte bei (0, 0, 2.92)
+    oder um 90° gedreht auf die y-Platte bei (0, 0, 2.6) setzen."""
+    t = schrift(STRASSEN[name], 1.0, (0, -0.027, 0), lack(WEISS), breit=0.82, hoch=0.125, beide=True)
     return fuege(name, t)
 
 
 # ---------------------------------------------------------------- Verkehrszeichen
-def pfosten(t, zc, rueck):
-    """Verzinkter Pfosten bis über das Schild, Schellen, graue Rückseite (Umriss rueck [(x, z)])."""
-    M = mat('metall', '9aa3aa')
-    t.append(dreh([(0.07, 0), (0.07, 0.04), (0.038, 0.06)], M, 8, deckel='u'))
-    top = max(z for x, z in rueck) - 0.04
-    t.append(dreh([(0.038, 0.06), (0.038, top), (0.0, top + 0.03)], M, 8, deckel=False))
-    for dz in (-0.12, 0.12):
-        if min(z for x, z in rueck) < zc + dz < top:
-            t.append(quader('t', (0.1, 0.06, 0.04), (0, 0.035, zc + dz), M))
-    t.append(setze(flach(rueck, 0.0, mat('metall', '8a9096')), ROT(PI), T(0, 0.075, 0)))
+Y0 = -0.075                                                       # Vorderseite der Schildplatte
 
 
-def schild_auf(t, umriss, zc, rand, farbe, y0=-0.075):
-    """Schildplatte vor dem Pfosten: weißer Grund (Rand), farbige Fläche davor."""
-    t.append(kanten(W.prisma('t', umriss, y0, y0 + 0.012, lack(WEISS)), 30))
-    t.append(flach(rand, y0 - 0.004, lack(farbe)))
+def pfosten(t, zc, rueck, bolz=(-0.12, 0.12)):
+    """Verzinkter Pfosten Ø 0.1 mit Fußflansch und Kappe, Schellen mit Bolzenköpfen vorn, graue Rückseite (Umriss rueck)."""
+    M, D = mat('metall', '9aa3aa'), mat('metall', '5f666e')
+    t.append(dreh([(0.1, 0), (0.1, 0.05), (0.05, 0.09)], D, 8, deckel='u'))
+    top = max(z for x, z in rueck) - 0.03
+    t.append(dreh([(0.05, 0.09), (0.048, top), (0.056, top + 0.01), (0.045, top + 0.05), (0, top + 0.065)], M, 8, deckel=False))
+    for dz in bolz:
+        t.append(kasten((0.13, 0.12, 0.05), (0, -0.012, zc + dz), D, 0.012))
+        t.append(bolzen((0, Y0 - 0.005, zc + dz), D, 0.017, 0.008))
+    t.append(setze(flach(rueck, 0.0, mat('metall', '8a9096')), ROT(PI), T(0, Y0 + 0.023, 0)))
+
+
+def schild_auf(t, umriss, zc, rand, farbe):
+    """Schildplatte 2 cm, gefast: weißer Grund (Rand), farbige Fläche davor."""
+    t.append(r(W.prisma('t', umriss, Y0, Y0 + 0.02, lack(WEISS)), 0.006))
+    t.append(flach(rand, Y0 - 0.004, lack(farbe)))
 
 
 def stop():
     t = []; zc = 2.2
-    um = eck(8, 0.4, 0, zc, PI / 8)
-    pfosten(t, zc, [(x, z) for x, z in eck(8, 0.39, 0, zc, PI / 8)])
-    schild_auf(t, um, zc, eck(8, 0.36, 0, zc, PI / 8), 'c8302a')
-    t += schrift('STOP', 1.0, (0, -0.086, zc), lack(WEISS), breit=0.52, hoch=0.2)
+    pfosten(t, zc, eck(8, 0.43, 0, zc, PI / 8), (-0.25, 0.25))
+    schild_auf(t, eck(8, 0.45, 0, zc, PI / 8), zc, eck(8, 0.41, 0, zc, PI / 8), 'c8302a')
+    t += schrift('STOP', 1.0, (0, Y0 - 0.011, zc), lack(WEISS), breit=0.58, hoch=0.22)
     return fuege('verkehrsschild_stop', t)
 
 
 def einbahn():
     t = []; zc = 2.25
-    um = rund_rechteck(0.86, 0.32, 0.04, 0, zc)
-    pfosten(t, zc, rund_rechteck(0.84, 0.3, 0.04, 0, zc))
-    schild_auf(t, um, zc, rund_rechteck(0.8, 0.26, 0.03, 0, zc), SCHWARZ)
-    pf = [(-0.34, zc - 0.065), (0.13, zc - 0.065), (0.13, zc - 0.12), (0.36, zc), (0.13, zc + 0.12), (0.13, zc + 0.065), (-0.34, zc + 0.065)]
-    t.append(flach(pf, -0.083, lack(WEISS)))
-    t += schrift('ONE WAY', 1.0, (-0.1, -0.088, zc), lack(SCHWARZ), breit=0.4, hoch=0.075)
+    pfosten(t, zc, rund_rechteck(0.9, 0.32, 0.04, 0, zc), (-0.08, 0.08))
+    schild_auf(t, rund_rechteck(0.92, 0.34, 0.045, 0, zc), zc, rund_rechteck(0.86, 0.28, 0.03, 0, zc), SCHWARZ)
+    pf = [(-0.37, zc - 0.07), (0.14, zc - 0.07), (0.14, zc - 0.125), (0.39, zc), (0.14, zc + 0.125), (0.14, zc + 0.07), (-0.37, zc + 0.07)]
+    t.append(flach(pf, Y0 - 0.008, lack(WEISS)))
+    t += schrift('ONE WAY', 1.0, (-0.11, Y0 - 0.013, zc), lack(SCHWARZ), breit=0.42, hoch=0.08)
     return fuege('verkehrsschild_einbahn', t)
 
 
 def halt_verboten():
     t = []; zc = 2.25; n = fein(16, 40)
-    pfosten(t, zc, eck(n, 0.315, 0, zc))
-    schild_auf(t, eck(n, 0.33, 0, zc), zc, eck(n, 0.31, 0, zc), 'd0302a')
-    t.append(flach(eck(n, 0.245, 0, zc), -0.083, lack('2a5ab8')))
-    o = flach([(-0.25, -0.04), (0.25, -0.04), (0.25, 0.04), (-0.25, 0.04)], -0.087, lack('d0302a'))
+    pfosten(t, zc, eck(n, 0.33, 0, zc), (-0.28, 0.28))
+    schild_auf(t, eck(n, 0.35, 0, zc), zc, eck(n, 0.33, 0, zc), 'd0302a')
+    t.append(flach(eck(n, 0.26, 0, zc), Y0 - 0.008, lack('2a5ab8')))
+    o = flach([(-0.27, -0.045), (0.27, -0.045), (0.27, 0.045), (-0.27, 0.045)], Y0 - 0.012, lack('d0302a'))
     t.append(setze(o, ROT(PI / 4, 'Y'), T(0, 0, zc)))
-    zz = 1.8                                                    # Zusatzschild
-    t.append(quader('t', (0.1, 0.06, 0.04), (0, 0.035, zz), mat('metall', '9aa3aa')))
-    t.append(kanten(W.prisma('t', rund_rechteck(0.5, 0.17, 0.02, 0, zz), -0.075, -0.063, lack(WEISS)), 30))
-    t.append(flach(rund_rechteck(0.5, 0.17, 0.02, 0, zz), 0.0, mat('metall', '8a9096')))
-    t[-1] = setze(t[-1], ROT(PI), T(0, 0.075, 0))
-    t += schrift('TOW AWAY', 1.0, (0, -0.08, zz), lack(SCHWARZ), breit=0.42, hoch=0.08)
+    zz = 1.76                                                       # Zusatzschild
+    D = mat('metall', '5f666e')
+    t.append(kasten((0.13, 0.12, 0.05), (0, -0.012, zz), D, 0.012))
+    t.append(r(W.prisma('t', rund_rechteck(0.52, 0.18, 0.025, 0, zz), Y0, Y0 + 0.02, lack(WEISS)), 0.006))
+    t.append(setze(flach(rund_rechteck(0.5, 0.16, 0.02, 0, zz), 0.0, mat('metall', '8a9096')), ROT(PI), T(0, Y0 + 0.023, 0)))
+    t.append(flach(rund_rechteck(0.48, 0.14, 0.015, 0, zz), Y0 - 0.003, lack(SCHWARZ)))
+    t.append(flach(rund_rechteck(0.45, 0.11, 0.01, 0, zz), Y0 - 0.006, lack(WEISS)))
+    t += schrift('TOW AWAY', 1.0, (0, Y0 - 0.01, zz), lack(SCHWARZ), breit=0.38, hoch=0.07)
     return fuege('verkehrsschild_halt_verboten', t)
 
 
 def fussgaenger():
     t = []; zc = 2.2; S = lack(SCHWARZ)
-    pfosten(t, zc, rund_rechteck(0.6, 0.6, 0.04, 0, zc))
-    schild_auf(t, rund_rechteck(0.62, 0.62, 0.05, 0, zc), zc, rund_rechteck(0.57, 0.57, 0.035, 0, zc), '2a5ab8')
-    t.append(flach([(-0.25, zc - 0.21), (0.25, zc - 0.21), (0, zc + 0.24)], -0.083, lack(WEISS)))
-    figur = [eck(8, 0.034, 0.02, 0.1), [(-0.025, 0.055), (0.03, 0.06), (0.02, -0.045), (-0.035, -0.05)],
-             [(-0.005, -0.04), (0.03, -0.035), (0.08, -0.15), (0.048, -0.162)], [(-0.035, -0.045), (0.0, -0.04), (-0.05, -0.16), (-0.085, -0.148)],
-             [(0.02, 0.05), (0.045, 0.035), (0.08, -0.03), (0.055, -0.04)], [(-0.02, 0.05), (-0.005, 0.03), (-0.07, -0.02), (-0.085, -0.005)]]
+    pfosten(t, zc, rund_rechteck(0.62, 0.62, 0.04, 0, zc), (-0.27, 0.27))
+    schild_auf(t, rund_rechteck(0.66, 0.66, 0.055, 0, zc), zc, rund_rechteck(0.6, 0.6, 0.04, 0, zc), '2a5ab8')
+    t.append(flach([(-0.26, zc - 0.22), (0.26, zc - 0.22), (0, zc + 0.25)], Y0 - 0.008, lack(WEISS)))
+    figur = [eck(8, 0.036, 0.02, 0.1), [(-0.027, 0.057), (0.032, 0.062), (0.022, -0.046), (-0.037, -0.052)],
+             [(-0.005, -0.04), (0.032, -0.035), (0.084, -0.155), (0.05, -0.168)], [(-0.037, -0.046), (0.0, -0.04), (-0.052, -0.165), (-0.09, -0.152)],
+             [(0.02, 0.052), (0.047, 0.036), (0.084, -0.032), (0.057, -0.042)], [(-0.02, 0.052), (-0.004, 0.031), (-0.073, -0.021), (-0.09, -0.005)]]
     for p in figur:
-        t.append(flach([(x, z + zc) for x, z in p], -0.088, S))
+        t.append(flach([(x, z + zc) for x, z in p], Y0 - 0.013, S))
     for k in range(4):
-        x0 = -0.17 + k * 0.095
-        t.append(flach([(x0, zc - 0.2), (x0 + 0.06, zc - 0.2), (x0 + 0.06, zc - 0.178), (x0, zc - 0.178)], -0.087, S))
+        x0 = -0.18 + k * 0.1
+        t.append(flach([(x0, zc - 0.21), (x0 + 0.064, zc - 0.21), (x0 + 0.064, zc - 0.186), (x0, zc - 0.186)], Y0 - 0.012, S))
     return fuege('verkehrsschild_fussgaenger', t)
 
 
@@ -217,7 +224,7 @@ def strahler(t, xs, z, tiefe=0.8):
     D, Lc = lack('2a2d33'), mat('leucht', 'fff1c8')
     for x in xs:
         t.append(rohr([(x, 0.06, z), (x, 0.06, z + 0.3), (x, -tiefe * 0.6, z + 0.42), (x, -tiefe, z + 0.4)], 0.035, D, ecken=4))
-        o = quader('t', (0.42, 0.3, 0.14), (0, 0, 0), D); setze(o, ROT(-0.45, 'X'), T(x, -tiefe - 0.08, z + 0.36)); t.append(o)
+        o = kasten((0.44, 0.32, 0.15), (0, 0, 0), D, 0.025); setze(o, ROT(-0.45, 'X'), T(x, -tiefe - 0.08, z + 0.36)); t.append(o)
         o = quader('t', (0.36, 0.24, 0.02), (0, 0, -0.075), Lc); setze(o, ROT(-0.45, 'X'), T(x, -tiefe - 0.08, z + 0.36)); t.append(o)
 
 
@@ -226,15 +233,15 @@ def plakatwand():
     Plakat: Festival of Lights."""
     St, Gr, D = mat('metall', '4a5058'), lack('2f5a46'), lack('2a2d33'); t = []
     for x in (-1.9, 1.9):
-        t.append(quader('t', (0.28, 0.28, 3.3), (x, 0.2, 1.65), St))
-        t.append(r(quader('t', (0.7, 0.7, 0.3), (x, 0.2, 0.15), mat('stein', 'b8b2a4')), 0.05, 0.06))
-    t.append(r(quader('t', (6.3, 0.14, 3.3), (0, 0.07, 4.8), D), 0.04, 0.05))
+        t.append(kasten((0.3, 0.3, 3.3), (x, 0.2, 1.75), St, 0.03))
+        t.append(quader('t', (0.75, 0.75, 0.3), (x, 0.2, 0.15), mat('stein', 'b8b2a4')))
+    t.append(kasten((6.3, 0.14, 3.3), (0, 0.07, 4.8), D, 0.04))
     t.append(ring_xz([(3.15, 3.15), (-3.15, 3.15), (-3.15, 6.45), (3.15, 6.45)], [(3.0, 3.3), (-3.0, 3.3), (-3.0, 6.3), (3.0, 6.3)], -0.07, 0.0, Gr))
-    t.append(quader('t', (6.2, 0.8, 0.06), (0, -0.45, 3.05), mat('metall', '6a7078')))
+    t.append(quader('t', (6.2, 0.8, 0.07), (0, -0.45, 3.05), mat('metall', '6a7078')))
     for x in (-1.9, 1.9):
         t.append(stab([(x, 0.06, 2.4), (x, -0.8, 3.02)], 0.06, 0.08, St))
     for x in (2.15, 2.5):                                          # Leiter am rechten Bein
-        t.append(quader('t', (0.05, 0.05, 3.0), (x, -0.12, 1.5), St))
+        t.append(quader('t', (0.06, 0.06, 3.0), (x, -0.12, 1.5), St))
     for k in range(5):
         t.append(quader('t', (0.4, 0.04, 0.04), (2.325, -0.12, 0.45 + k * 0.55), St))
     y1, y2, y3 = -0.012, -0.024, -0.036; F = lack
@@ -242,7 +249,7 @@ def plakatwand():
     sky = [(-3, 3.3), (3, 3.3), (3, 3.9), (2.5, 3.9), (2.5, 4.15), (2.0, 4.15), (2.0, 3.8), (1.2, 3.8), (1.2, 4.3), (0.9, 4.45), (0.6, 4.3), (0.6, 3.75),
            (-0.6, 3.75), (-0.6, 4.05), (-1.3, 4.05), (-1.3, 3.85), (-2.2, 3.85), (-2.2, 4.25), (-2.6, 4.25), (-2.6, 3.95), (-3, 3.95)]
     t.append(flach(sky, y2, F('141c3e')))
-    for (x, z, ra, f) in ((-2.05, 5.55, 0.5, 'ffcf3a'), (2.15, 5.6, 0.42, 'ff5a8a'), (1.25, 4.95, 0.26, '4ad8e8'), (-1.2, 6.0, 0.18, '4ad8e8')):
+    for (x, z, ra, f) in ((-2.05, 5.55, 0.5, 'ffcf3a'), (2.15, 5.6, 0.42, 'ff5a8a'), (1.25, 4.95, 0.26, '4ad8e8')):
         t.append(faecher(stern(8, ra, ra * 0.35, x, z), y2, F(f), (x, z)))
     t += schrift('FESTIVAL OF LIGHTS', 1.0, (0, y3, 5.0), F('f4f1e8'), breit=4.3, hoch=0.42)
     t += schrift('SATURDAY 8 PM', 1.0, (0, y3, 4.45), F('ffcf3a'), breit=2.6, hoch=0.24)
@@ -255,16 +262,16 @@ def dachreklame():
     Plakat: The Daily Beacon."""
     St, D, C = mat('metall', '3a3f48'), lack('2a2d33'), lack('e9e4d6'); t = []
     for x in (-3.2, 0.0, 3.2):
-        t.append(quader('t', (0.14, 0.14, 6.1), (x, 0.25, 3.05), St))
+        t.append(quader('t', (0.16, 0.16, 6.1), (x, 0.25, 3.05), St))
         sy = lambda z: 2.2 - 1.95 * z / 4.8                         # Strebe hinten
         t.append(stab([(x, 2.2, 0.0), (x, 0.25, 4.8)], 0.12, 0.12, St))
         for z in (1.2, 2.6):
             t.append(stab([(x, 0.25, z), (x, sy(z), z)], 0.08, 0.08, St, deckel=False))
         for z0, z1 in ((0.05, 1.2), (1.2, 2.6), (2.6, 3.9)):
             t.append(stab([(x, 0.25, z1), (x, sy(z0), z0)], 0.06, 0.06, St, deckel=False))
-        t.append(quader('t', (0.36, 2.4, 0.05), (x, 1.2, 0.025), St))
+        t.append(quader('t', (0.4, 2.4, 0.06), (x, 1.2, 0.03), St))
     t.append(quader('t', (6.6, 0.1, 0.1), (0, 0.25, 1.2), St))
-    t.append(r(quader('t', (8.2, 0.16, 4.2), (0, 0.03, 4.0), D), 0.04, 0.05))
+    t.append(kasten((8.2, 0.16, 4.2), (0, 0.03, 4.0), D, 0.04))
     t.append(ring_xz([(4.1, 1.9), (-4.1, 1.9), (-4.1, 6.1), (4.1, 6.1)], [(3.95, 2.05), (-3.95, 2.05), (-3.95, 5.95), (3.95, 5.95)], -0.12, -0.05, C))
     y1, y2, y3 = -0.062, -0.074, -0.086; F = lack
     t.append(flach([(-3.95, 2.05), (3.95, 2.05), (3.95, 5.95), (-3.95, 5.95)], y1, F('f1e6c8')))

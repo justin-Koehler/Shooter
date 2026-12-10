@@ -16,15 +16,16 @@ import strasse as St
 ZIEL = os.path.normpath(os.path.join(HIER, '..', '..', 'doku', 'entwuerfe'))
 DREH_PROBE = -0.45
 VORSCHAU = {'laterne': '2a5ab8', 'laterne_doppel': 'c8302a', 'telefonzelle': 'c42a22', 'blumenkuebel': '3f6f8a', 'papierkorb': '2f5a46',
-            'hydrant': 'd8342a', 'briefkasten': 'c8302a'}
+            'hydrant': 'd8342a', 'briefkasten': 'c8302a', 'fass': '2f7a4a', 'zeitungsstand': '2f5a46'}
 
 
 def baue(n, ort=(0, 0, 0), dreh=0.0):
     o = St.BAUER[n](); o.name = n
     for i, m in enumerate(o.data.materials):                       # Probefarbe statt Spielfarbe
-        if m and m.name == 'putz_ffffff':
-            k = m.copy(); h = VORSCHAU.get(n, 'b0a89a'); k.name = 'putz_vorschau_' + n
-            k.diffuse_color = (*[(int(h[j:j + 2], 16) / 255) ** 2.2 for j in (0, 2, 4)], 1); o.data.materials[i] = k
+        if m and m.name in ('putz_ffffff', 'putz_9a9a9a'):              # Zweitton: dieselbe Farbe, dunkler
+            k = m.copy(); h = VORSCHAU.get(n, 'b0a89a'); k.name = 'putz_vorschau_%s_%s' % (n, m.name[5:])
+            f = 1.0 if m.name == 'putz_ffffff' else (0x9a / 255) ** 2.2
+            k.diffuse_color = (*[f * (int(h[j:j + 2], 16) / 255) ** 2.2 for j in (0, 2, 4)], 1); o.data.materials[i] = k
     o.location = ort; o.rotation_euler = (0, 0, dreh)
     return o
 
@@ -93,7 +94,7 @@ def reihe(namen, pfad):
     h = max(o.dimensions.z for o in bpy.context.scene.objects)
     strasse_boden(-x, x)
     d = max(x, h * 1.5) * 1.15
-    buehne((x * 0.12, -d, h * 0.55), (0, 0, h * 0.42), 40, pfad)
+    buehne((x * 0.12, -d, h * 0.55 + d * 0.22), (0, 0, h * 0.42), 40, pfad)
 
 
 def vogel(n, ort, dreh=0.0, flug=False):
@@ -135,7 +136,7 @@ def gesamt():
     baue('schild_w42', (-7.4, 0.6, 2.86), 0.35); baue('schild_av5', (-7.4, 0.6, 2.56), 0.35 + PI2)
     vogel('taube', (-0.6, 0.4, 0.06), 0.5); vogel('taube', (0.1, 0.15, 0.06), -0.8); vogel('taube', (-0.1, 0.75, 0.06), 2.0)
     vogel('moewe', (3.6, 0.45, 0.95), -0.6); vogel('moewe', (-1.0, -0.5, 4.2), 0.3, flug=True)
-    buehne((-1.2, -15.5, 3.6), (-1.6, 3.0, 2.2), 25, os.path.join(ZIEL, 'strasse_dinge.png'))
+    buehne((-1.2, -11.0, 4.2), (-1.4, 3.5, 2.4), 22, os.path.join(ZIEL, 'strasse_dinge.png'))
 
 
 def nah():
@@ -150,6 +151,21 @@ def nah():
     buehne((-0.6, -8.6, 1.7), (-0.6, 1.0, 2.0), 30, os.path.join(ZIEL, 'strasse_dinge_nah.png'))
 
 
+def kram():
+    """Kram und Stände: links Baustelle, Mitte Markt mit Café, rechts Hafenfracht."""
+    leeren()
+    strasse_boden(-14, 14, 6.0)
+    for n, x, y, d in (('bauzaun', -5.4, 5.4, 0.0), ('leiter', -3.2, 5.0, 0.5), ('obststand', -1.2, 4.8, 0.0),
+                       ('cafe_tisch', 1.1, 4.6, 0.3), ('blumenstand', 3.4, 4.6, -0.12), ('zeitungsstand', 5.6, 5.1, -0.2),
+                       ('muellsack_haufen', 7.6, 5.4, 0.3), ('gasflaschen', -3.1, 4.2, 0.4), ('rohrstapel', -4.7, 3.3, 0.06),
+                       ('werkzeugkiste', -2.6, 2.6, -0.35), ('fass', -1.7, 2.9, 0.0), ('kiste_holz', 0.3, 2.6, 0.35),
+                       ('palette', 1.8, 2.4, -0.25), ('kiste_stapel', 4.0, 2.8, -0.2), ('fass_gruppe', 6.0, 2.6, 0.25)):
+        baue(n, (x * 0.9, y - (0.8 if y < 4 else 0), 0), d)
+    vogel('taube', (-0.8, 1.3, 0.0), 0.6); vogel('taube', (-1.3, 1.0, 0.0), -0.9)
+    vogel('moewe', (0.27, 1.8, 0.8), -0.4)
+    buehne((0.0, -4.6, 5.4), (0.0, 3.2, 0.7), 22, os.path.join(ZIEL, 'strasse_kram.png'))
+
+
 if __name__ == '__main__':
     os.makedirs(ZIEL, exist_ok=True)
     nur = [a for a in sys.argv[1:] if not a.startswith(('+', '='))]
@@ -157,4 +173,4 @@ if __name__ == '__main__':
     if nur:
         reihe(nur, pfad or os.path.join(ZIEL, '_strasse_probe.png'))
     else:
-        gesamt(); nah()
+        gesamt(); nah(); kram()
