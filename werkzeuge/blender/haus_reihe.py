@@ -9,7 +9,7 @@ dicke klare Formen, runde Kanten, Schmuck gebündelt in einer Achse (Laden-Einga
 ruhige Ziegelwand dazwischen, Steine leicht schief. 0.4 m Wände mit echten Öffnungen: jedes Fenster sitzt in einer Laibung.
 Erdgeschoss 4.8 m (Laden), Obergeschosse 3.6 / 3.4 / 3.2 m. Seitenwände sind Brandwände (dort stehen Nachbarn):
 schlichter Ziegel, nur Eckquader. Blender: z oben, Straße -y, Ursprung Boden-Mitte; alles bleibt in breite x tiefe,
-nur vorn darf bis 1.2 m überstehen (Markise, Erker, Laterne).
+nur vorn darf bis 1.2 m überstehen (Markise, Erker, Laterne), seitlich 0.2 m (Simse, Fallrohr: sie stecken in der Nachbarwand).
 """
 import os, sys, math, random
 
@@ -420,8 +420,28 @@ def baue(name, breite, tiefe, geschosse, saat, stil='backstein', offen=False, er
     buche('Ecken, Gesims, Giebel')
 
     # ================= Seiten (Brandwände) und Rückseite =================
-    for S, (a, c) in ((R, (-T / 2, T / 2 - HINTEN)), (L, (-T / 2 + HINTEN, T / 2))):
+    # The fire walls show wherever a neighbour is lower or missing: no blank slabs (user, 11 Dec). Dark stone plinth,
+    # string courses round from the front, a faded painted advert near the street on one side, a column of small
+    # windows at the back, a downpipe. R runs front (-T/2) to back, L back to front.
+    SOCKEL, GEIST = mat('stein', '7e776c'), mat('matt', rnd.choice(['b04a32', '2f5a6e', '3e6a44', '8a5a2a']))
+    for j, (S, (a, c)) in enumerate(((R, (-T / 2, T / 2 - HINTEN)), (L, (-T / 2 + HINTEN, T / 2)))):
         S.q(a, c, ZP - 0.04, ZP + 0.2, -WAND - 0.05, FUGE, W.STEIN, 0.07)
+        S.q(a, c, 0.0, 0.9, -0.03, FUGE, SOCKEL, 0.0)
+        for k in range(1, n):
+            S.q(a, c, z[k] - 0.1, z[k] + 0.1, -0.03, FUGE, W.STEIN, 0.0)
+        vorn, hinten = (a, c) if j == 0 else (c, a)
+        d = 1 if j == 0 else -1                                                                 # local x from the front inwards
+        for k in range(1, n):
+            S.schlicht(hinten - d * 1.9, z[k] + 0.6, 1.1, min(1.7, z[k + 1] - z[k] - 1.2))
+        S.zyl(hinten - d * 0.5, ZT / 2, 0.12, 0.08, ZT, W.DUNKEL, 'z', 6, fase=0.01)
+        if j == (saat & 1) and n >= 3 and T >= 9:                                               # the painted advert
+            w, z0, z1 = min(5.6, T - 4.2), z[1] + 0.5, z[min(n, 4)] - 0.7
+            x0 = vorn + d * 1.0; x1 = x0 + d * w; xm = (x0 + x1) / 2
+            S.q(min(x0, x1), max(x0, x1), z0, z1, -0.03, 0.045, GEIST)
+            S.q(min(x0, x1) + 0.25, max(x0, x1) - 0.25, z0 + 0.25, z0 + 0.4, -0.03, 0.055, mat('matt', 'e6d8b4'))
+            S.q(min(x0, x1) + 0.25, max(x0, x1) - 0.25, z1 - 0.4, z1 - 0.25, -0.03, 0.055, mat('matt', 'e6d8b4'))
+            wort = rnd.choice(['COCOA', 'SOAP', 'TONIC', 'COFFEE', 'CIGARS', 'HOTEL'])
+            S.schrift(wort, xm, (z0 + z1) / 2 - 0.45, 0.06, min(1.6, (z1 - z0) * 0.36, w / len(wort) * 1.5), mat('matt', 'e6d8b4'), 0.005)
     for k in range(1, n):
         for x in (-B / 4, B / 4)[:2 - (SPAR > 0 and B < 12)]:                                  # SPAR, schmal: eine Achse
             H.schlicht(x, z[k] + 0.6, 1.3, min(2.1, z[k + 1] - z[k] - 1.2))
@@ -457,6 +477,25 @@ def baue(name, breite, tiefe, geschosse, saat, stil='backstein', offen=False, er
             teile.append(runde(zylinder('t', 0.17, 0.62, (x, y + k * 0.6, ZP + 2.94), TOPF, 8 if SPAR else 10, 'z', 0.13), 0.03))
     if not SPAR:                                                                                # Ausstieg (von der Straße unsichtbar)
         teile.append(runde(quader('t', (1.4, 1.4, 0.7), (-B / 4, 1.5, ZT + 1.05), W.DUNKEL), 0.06))
+    # roof clutter for the skyline: a wooden water tank on stilts on the tall houses, else a TV aerial; an AC box
+    zd, E = ZT + 0.72, mat('metall', '2a2d33')
+    if n >= 5:
+        x, y = rnd.uniform(-B / 4, B / 4), rnd.uniform(0.0, T / 2 - HINTEN - 2.6)
+        for dx in (-0.8, 0.8):
+            for dy in (-0.8, 0.8):
+                teile.append(quader('t', (0.16, 0.16, 1.8), (x + dx, y + dy, zd + 0.9), E))
+        teile.append(quader('t', (2.1, 2.1, 0.12), (x, y, zd + 1.86), E))
+        teile.append(runde(zylinder('t', 1.15, 2.2, (x, y, zd + 3.02), mat('matt', '8a6a48'), 12), 0.05))
+        for zz in (2.3, 3.4):
+            teile.append(zylinder('t', 1.18, 0.1, (x, y, zd + zz), E, 12))
+        teile.append(zylinder('t', 1.28, 0.75, (x, y, zd + 4.48), mat('dach', '4a3a2a'), 12, r2=0.08))
+    else:
+        x, y = rnd.uniform(-B / 4, B / 4), rnd.uniform(-T / 4, T / 4)
+        teile.append(quader('t', (0.07, 0.07, 3.2), (x, y, zd + 1.6), E))
+        for h, l in ((2.4, 1.6), (2.9, 1.1), (3.15, 0.7)):
+            teile.append(quader('t', (l, 0.05, 0.05), (x, y, zd + h), E))
+    x, y = rnd.uniform(-B / 2 + 2.0, B / 2 - 2.0), -T / 2 + 1.6
+    teile.append(runde(quader('t', (1.2, 0.8, 0.7), (x, y, zd + 0.35), mat('metall', 'b9bdc2')), 0.05))
     buche('Dach')
 
     if offen:                                                                                   # Ladenraum: Holzboden, Decke, helle Wände
@@ -475,7 +514,7 @@ def baue(name, breite, tiefe, geschosse, saat, stil='backstein', offen=False, er
         buche('Ladenraum')
     o = fuege(name, teile)
     xs, ys, zs = zip(*[v.co[:] for v in o.data.vertices])
-    assert max(map(abs, xs)) <= B / 2 + 0.005 and min(ys) >= -T / 2 - 1.2 and max(ys) <= T / 2 + 0.005 and min(zs) >= -0.005, \
+    assert max(map(abs, xs)) <= B / 2 + 0.21 and min(ys) >= -T / 2 - 1.2 and max(ys) <= T / 2 + 0.005 and min(zs) >= -0.005, \
         ('Grundfläche verlassen', min(xs), max(xs), min(ys), max(ys), min(zs))
     print('%s: %d Dreiecke, %d Materialien, Traufe %.1f m, Brüstung %.1f m' % (name, _dreiecke_o(o), len(o.data.materials), ZT, ZP))
     for k, v in posten.items():

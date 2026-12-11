@@ -30,6 +30,8 @@ function fensterStoff(basis) {
       .replace('#include <common>', `#include <common>
         uniform float uAnteil; uniform float uFenster; varying vec3 vWP; varying vec3 vWN;
         float hf( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * .1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        diffuseColor.rgb *= mix( vec3( 0.72, 0.74, 0.86 ), vec3( 1.06, 1.03, 0.98 ), smoothstep( 0.0, 20.0, vWP.y ) ) * mix( 0.62, 1.0, smoothstep( 0.0, 1.8, vWP.y ) );`)   // same painted gradient as the house models
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         if ( abs( vWN.y ) < 0.4 && uFenster > 0.0 ) {
           float u = abs( vWN.x ) > abs( vWN.z ) ? vWP.z : vWP.x;

@@ -49,6 +49,12 @@ export function gemalt(m, art, { hoehe = 13, lampen = [] } = {}) {
           vec3 c = ${art === 'licht' ? 'vec3( 0.2, 0.36, 0.48 )' : 'diffuseColor.rgb'};
           c *= mix( vec3( 0.72, 0.74, 0.86 ), vec3( 1.08, 1.04, 0.98 ), smoothstep( 0.0, uHoehe, vOP.y ) );
           c *= 0.93 + 0.14 * rz( vec2( u, v ) * 0.35 + 3.0 );
+          ${art === 'licht' ? '' : `// painted contact shade at the foot of the wall, light on the bevels that face the sky (top edges of
+          // cornices, sills, ledges) and a softer one on vertical corners: the chamfers read as hand-painted highlights
+          c *= mix( vec3( 0.6, 0.6, 0.7 ), vec3( 1.0 ), smoothstep( 0.0, 1.8, vOP.y ) );
+          { vec3 nn = normalize( vON ); float oben = smoothstep( 0.3, 0.5, nn.y ) * smoothstep( 0.95, 0.8, nn.y );
+            float ecke = smoothstep( 0.15, 0.35, 1.0 - max( abs( nn.x ), abs( nn.z ) ) ) * step( abs( nn.y ), 0.2 );
+            c = mix( c, c * 1.3 + vec3( 0.07, 0.06, 0.04 ), clamp( oben + ecke * 0.45, 0.0, 1.0 ) ); }`}
           ${art === 'ziegel' ? ZIEGEL : ''}
           diffuseColor.rgb = c; }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>

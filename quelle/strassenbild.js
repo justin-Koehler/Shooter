@@ -222,7 +222,10 @@ function stuecke(P, F_KIT = {}) {
   return L;
 }
 
-const WEIT = { bord_a: 80, bord_b: 80, bord_c: 80, bord_tief: 80, gully: 90, strich: 110, zebra: 130, deckel: 70, klima: 160, sack: 120, karton: 120, palette: 120, fass_gruppe: 130, gasflaschen: 120, werkzeugkiste: 110, rohrstapel: 130, muellsack_haufen: 120, rad: 140, roller: 120, poller: 150, zeitung: 140, hydrant: 150, papierkorb: 150 };
+const WEIT = { bord_a: 80, bord_b: 80, bord_c: 80, bord_tief: 80, gully: 90, strich: 110, zebra: 130, deckel: 70, klima: 160, sack: 120, karton: 120, palette: 120, fass_gruppe: 130, gasflaschen: 120, werkzeugkiste: 110, rohrstapel: 130, muellsack_haufen: 120, rad: 140, roller: 120, poller: 150, zeitung: 140, hydrant: 150, papierkorb: 150,
+  // small clutter fades out sooner (60 fps: these kit pieces cost the most triangles in every pass); tall ones stay longer
+  kiste: 100, tonne: 100, pflanze: 100, kuebel: 100, bank: 110, litfass: 140, cafe: 110, automat: 110, telefon: 120, uhr: 130,
+  laterne: 170, ampel: 170, schild: 120, strassenschild: 130, briefkasten: 100, markise: 140 };
 
 export class Strassenleben {
   // extra: more shapes and pieces (the ground kit: kerb stones, drains – bodenbild.js) and the worn street paint

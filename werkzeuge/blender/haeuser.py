@@ -304,14 +304,22 @@ def speicher(name, B, T, H, rnd):
     V.zyl(0, zt - 0.6, 1.55, 0.22, 0.14, W.DUNKEL, 'x', 16)
     V.q(-0.02, 0.02, 2.0, zt - 0.6, 1.53, 1.57, mat('matt', '9a8a6a'))
     V.q(-0.18, 0.18, 1.9, 2.3, 1.45, 1.65, W.DUNKEL, 0.03)
-    # Seiten: Reihen kleiner Fenster, Lisenen
-    for S, L_ in ((R, T), (L, T)):
-        for z in (1.8, 5.0):
+    # Seiten und Rückseite: Reihen kleiner Fenster mit Stichbogen-Sturz, Lisenen dazwischen, dunkler Sockel,
+    # Zahnfries unter der Traufe (user, 11 Dec: no blank walls)
+    ZD, SOCKEL = mat('ziegel', '7a3324'), mat('stein', '6e675e')
+    for S, L_ in ((R, T), (L, T), (Hs, B)):
+        xs = achsen(L_, rand=1.8, abstand=3.0)
+        for z in (1.8, 5.0, 8.2):
             if z + 1.5 < zt:
-                for x in achsen(L_, rand=1.8, abstand=3.0):
+                for x in xs:
                     fenster_leicht(S, x, z, 1.0, 1.5, rahmen=W.DUNKEL, sims=False)
-        for x in (-L_ / 2 + 0.3, L_ / 2 - 0.3):
-            S.q(x - 0.3, x + 0.3, 0, zt, -0.03, 0.12, mat('ziegel', '8e3c2a'))
+                    S.q(x - 0.62, x + 0.62, z + 1.5, z + 1.78, -0.03, 0.08, ZD, 0.03)
+        for x in [-L_ / 2 + 0.3, L_ / 2 - 0.3] + [(a + c) / 2 for a, c in zip(xs, xs[1:])]:
+            S.q(x - 0.3, x + 0.3, 0, zt, -0.03, 0.14, mat('ziegel', '8e3c2a'))
+        S.q(-L_ / 2, L_ / 2, 0, 0.8, -0.03, 0.18, SOCKEL, 0.03)
+        S.q(-L_ / 2, L_ / 2, zt - 0.55, zt - 0.25, -0.03, 0.2, ZD, 0.03)
+    for a, c in ((-B / 2, -1.7), (1.7, B / 2)):                                                   # Sockel vorn, nicht vor dem Tor
+        V.q(a, c, 0, 0.8, -0.03, 0.18, SOCKEL, 0.03)
     # Satteldach (First parallel zur Straße) mit Giebel vorn
     extra = []
     D = mat('dach', '545b66')
