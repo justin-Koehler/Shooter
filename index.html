@@ -135,6 +135,12 @@
   #punkte { display: none; position: absolute; right: max(14px, env(safe-area-inset-right)); top: max(50px, calc(env(safe-area-inset-top) + 40px)); font: italic 900 clamp(18px, 2.4vw, 28px)/1 var(--schrift); color: var(--papier); text-shadow: 3px 3px 0 var(--tinte); transform: skewX(-8deg); font-variant-numeric: tabular-nums; }
   #punkte.an { display: block; }
   #punkte::before { content: 'SCORE '; font-size: 0.45em; color: var(--gelb); letter-spacing: 0.14em; }
+  #combo { display: none; position: absolute; right: max(14px, env(safe-area-inset-right)); top: max(86px, calc(env(safe-area-inset-top) + 76px)); width: 170px; text-align: right; transform: skewX(-8deg); text-shadow: 2px 2px 0 var(--tinte); }
+  #combo.an { display: block; }
+  #combo-x { font: italic 900 clamp(20px, 2.6vw, 30px)/1 var(--schrift); color: var(--gelb); margin-right: 8px; }
+  #combo-n { font: italic 800 13px/1 var(--schrift); letter-spacing: 0.1em; text-transform: uppercase; color: var(--papier); }
+  #combo i { display: block; margin: 4px 0 0 auto; height: 4px; width: 100%; background: var(--gelb); box-shadow: 2px 2px 0 var(--tinte); transition: width 0.1s linear; }
+  #m-gabe button small { display: block; }
   #funk { display: none; position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(600px, 52vw); background: rgba(10, 13, 20, 0.88); border: 2px solid var(--tinte); outline: 1px solid rgba(255, 255, 255, 0.25); border-left: 6px solid var(--farbe, var(--blau)); padding: 8px 14px 10px; box-sizing: border-box; pointer-events: auto; text-align: left; box-shadow: 5px 5px 0 rgba(8, 10, 16, 0.7); }
   #funk.an { display: block; }
   #funk-wer { display: inline-block; font: italic 900 13px/1 var(--schrift); letter-spacing: 0.1em; text-transform: uppercase; color: var(--tinte); background: var(--farbe, var(--blau)); padding: 3px 9px; transform: skewX(-9deg); margin-bottom: 5px; }
@@ -280,6 +286,7 @@
   #t-super.bereit { border-color: var(--heldfarbe, var(--gelb)); background: var(--heldfarbe, var(--gelb)); color: var(--tinte); animation: superPuls 0.9s ease-in-out infinite; }
   body.handy #munition { font-size: 34px; }
   body.handy #punkte { top: auto; bottom: max(150px, calc(env(safe-area-inset-bottom) + 130px)); right: max(110px, calc(env(safe-area-inset-right) + 96px)); font-size: 17px; }
+  body.handy #combo { top: auto; bottom: max(186px, calc(env(safe-area-inset-bottom) + 166px)); right: max(110px, calc(env(safe-area-inset-right) + 96px)); }
   body.handy #karte { width: 114px; height: 76px; }
   @media (max-width: 900px) { body:not(.handy) #oben-links { max-width: 70vw; } body:not(.handy) #mitte-oben { top: 140px; } }
   body.handy #oben-links { gap: 8px; max-width: 35vw; }
@@ -707,7 +714,7 @@
   <nav class="tafel" id="m-haupt">
     <button class="haupt" data-a="kampagne"><b>Campaign</b><small id="i-kampagne">The story of Funke and the Steel Legion</small></button>
     <button id="b-held" class="nicht-fokus" data-a="helden"><b>Hero: <span id="i-held">Funke</span></b><small id="i-held-klein">Choose from three heroes</small></button>
-    <button data-a="platz"><b>Plaza Waves</b><small>Wave after wave, each one harder</small></button>
+    <button data-a="platz"><b>Plaza Waves</b><small id="i-platz">Wave after wave, each one harder</small></button>
     <button class="nicht-fokus" data-a="zusammen"><b>Play Together</b><small>Two players: Funke hosts, Volta joins with a code</small></button>
     <button class="nicht-fokus" data-a="wellen"><b>Wave Mode</b><small id="i-wellen">Hold the city as long as you can</small></button>
     <button class="nicht-fokus" data-a="frei"><b>Free Roam</b><small>The city without robots</small></button>
@@ -765,9 +772,15 @@
   <nav class="tafel" id="m-ende">
     <h2>Fallen</h2>
     <div class="zahlen"><div><small>Wave</small><b id="z-welle">0</b></div><div><small>Score</small><b id="z-punkte">0</b></div><div><small>Robots</small><b id="z-roboter">0</b></div></div>
+    <div class="zahlen" id="z-mehr"></div>
+    <p id="z-gaben"></p>
     <div id="m-rekord"></div>
-    <button class="haupt" data-a="wellen"><b>Again</b></button>
+    <button class="haupt" id="b-nochmal" data-a="wellen"><b>Again</b></button>
     <button data-a="hauptmenue"><b>Main menu</b></button>
+  </nav>
+  <nav class="tafel" id="m-gabe">
+    <h2 id="gabe-titel">Choose an upgrade</h2>
+    <div id="gabe-liste"></div>
   </nav>
   <nav class="tafel" id="m-sieg">
     <h2>The city is free</h2>
@@ -792,7 +805,7 @@
   <div id="banner"><span id="banner-gross"></span><span id="banner-klein"></span></div>
   <div id="hinweis"></div>
   <div id="leben"><div id="leben-bild"></div><small id="leben-name">FUNKE</small><span id="leben-zahl">100</span><div class="balken"><div id="leben-nach"></div><div id="leben-balken"></div><div id="leben-panzer"></div></div><div class="balken duenn" id="ausdauer"><div id="ausdauer-balken"></div></div></div>
-  <div id="punkte"></div>
+  <div id="punkte"></div><div id="combo"><span id="combo-x"></span><span id="combo-n"></span><i id="combo-balken"></i></div>
   <div id="funk" data-knopf="weiter"><span id="funk-wer"></span><span id="funk-text"></span></div>
   <div id="super"><div id="super-ring"><b id="super-zahl">0</b></div><small id="super-name"></small></div>
   <div id="waffe"><div id="chips"></div><small id="waffe-name">FIRE ROUNDS</small><div id="munition">24</div><div id="waffe-bild"></div><div id="ladeleiste"><div id="ladebalken"></div></div></div>

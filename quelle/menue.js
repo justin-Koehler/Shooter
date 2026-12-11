@@ -66,6 +66,7 @@ export class Menue {
   haupt(d) {
     $('i-kampagne').textContent = d.kampagne;
     $('i-wellen').textContent = d.wellen;
+    if (d.platz) $('i-platz').textContent = d.platz;
   }
 
   // Liste aller Aufträge, nach Kapiteln; stand = so viele sind geschafft
@@ -136,5 +137,21 @@ export class Menue {
   ende(d) {
     $('z-welle').textContent = d.welle; $('z-punkte').textContent = d.punkte.toLocaleString('en-US'); $('z-roboter').textContent = d.roboter;
     $('m-rekord').textContent = d.rekord ? 'New record!' : `Best: wave ${d.bestWelle} · ${d.bestPunkte.toLocaleString('en-US')} points`;
+    // plaza waves: more stats, the upgrades taken, and "Again" starts the same mode
+    const mehr = d.mehr || [], el = $('z-mehr');
+    el.style.display = mehr.length ? '' : 'none';
+    el.replaceChildren(...mehr.map(([k, v]) => { const x = document.createElement('div'), s = document.createElement('small'), b = document.createElement('b'); s.textContent = k; b.textContent = v; x.append(s, b); return x; }));
+    $('z-gaben').textContent = d.gaben && d.gaben.length ? 'Upgrades: ' + d.gaben.join(' · ') : '';
+    $('b-nochmal').dataset.a = d.nochmal || 'wellen'; $('b-nochmal').style.display = d.nochmal === '' ? 'none' : '';   // '': co-op guest, the host starts again
+  }
+
+  // between plaza waves: three upgrades to choose from
+  gaben(liste, welle) {
+    $('gabe-titel').textContent = `Wave ${welle} is coming – choose an upgrade`;
+    $('gabe-liste').replaceChildren(...liste.map((g, i) => {
+      const b = document.createElement('button'), n = document.createElement('b'), t = document.createElement('small');
+      b.dataset.a = 'gabe'; b.dataset.w = g.id; if (!i) b.className = 'haupt';
+      n.textContent = g.name; t.textContent = g.text; b.append(n, t); return b;
+    }));
   }
 }

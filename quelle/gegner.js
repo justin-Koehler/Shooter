@@ -104,7 +104,7 @@ export class Schlacht {
   treffe(g, schaden, kopf, kern, wucht = 1, stoss = null) {
     if (g.leben <= 0) return;
     if (g.offen > 0 && !kopf) kern = true;   // Gegenfeuer: der Kern liegt offen
-    let w = schaden * (kern ? g.a.kern || 1.5 : kopf ? g.a.kopf : 1);
+    let w = schaden * (this.mehr || 1) * (kern ? g.a.kern || 1.5 : kopf ? g.a.kopf : 1);   // mehr: the hero's damage upgrades (plaza waves)
     if (g.frost) w *= KAELTE.bonus;
     if (g.boss) { w = g.boss.treffer(w, kern, wucht); if (w <= 0) { g.getroffen = 0.06; return; } }
     g.ruhe = 0;

@@ -27,7 +27,7 @@ import { Bild } from './bild.js';
 import { Eingabe } from './eingabe.js';
 import { Spieler } from './spieler.js';
 import { STUFEN, startStufe, regle, neuerRegler } from './stufen.js';
-import { platzWelle, verstaerke } from './platzwellen.js';
+import { PlatzLauf, PlatzGast } from './platzlauf.js';
 import { finisherZiel, angeschlagen, finisherSpruch, FINISHER } from './finisher.js';
 import { Axt, AXT, gross, geblockt } from './axt.js';
 import { sterne as sterneVon, sternText } from './sterne.js';
@@ -75,7 +75,7 @@ const url = new URLSearchParams(location.search);
 const fokus = fokusAn(location.search);
 const MISSIONEN = fokus ? fokusMissionen(ALLE_MISSIONEN) : ALLE_MISSIONEN;
 const KAPITEL = fokus ? ALLE_KAPITEL.slice(0, FOKUS.kapitel) : ALLE_KAPITEL;
-const HELDEN_WAEHLBAR = fokus ? [FOKUS.held] : ALLE_WAEHLBAR;
+const HELDEN_WAEHLBAR = fokus ? [FOKUS.held, 'volta'] : ALLE_WAEHLBAR;   // 11 Dec: Volta for the plaza waves and co-op (the focus campaign stays Funke's)
 const HELDEN_BALD = ALLE_WAEHLBAR.filter((id) => !HELDEN_WAEHLBAR.includes(id));   // shown as 3D previews (coming soon)
 const KAMPAGNE_SPEICHER = fokus ? FOKUS.speicher : 'kampagne';
 if (fokus) document.body.classList.add('fokus');
@@ -344,7 +344,7 @@ async function start() {
   const staerke = () => {
     let f = SCHWER[spiel.schwer] * (handy ? 0.8 : 1);
     if (lauf.wellen) f *= 0.7 + 0.04 * Math.max(0, lauf.wellen.welle - 1);
-    else if (lauf.platz && lauf.platz.plan) f *= lauf.platz.plan.schaden;   // plaza waves: every wave hits harder
+    else if (lauf.platz && lauf.platz.plan) f *= lauf.platz.plan.schaden * lauf.platz.s.schutz;   // plaza waves: every wave hits harder, Plating softens it
     else if (lauf.kampagne && lauf.kampagne.aktuell) f *= KAPITEL_STAERKE[lauf.kampagne.aktuell.kapitel - 1] || 1;
     return f;
   };
@@ -555,24 +555,33 @@ async function start() {
   });
   netz.an('aua', (m) => { if (lauf.art === 'mit' && !lauf.tot) gefecht.fernAua.push(m); });
   netz.an('menue', () => { if (netz.rolle === 'gast' && lauf.art !== 'menue') { zumMenue(); koop.status('Funke is back in the menu – waiting'); } });
+  // Plaza waves (platzlauf.js, 11 Dec): the run on the host, PlatzGast plays it on the co-op guest; both talk through 'pl'
+  const platzD = (mehr) => Object.assign({ gefecht, anzeige, klang, held, spieler, merk, handy, get menue() { return menue; }, mitte: GB ? [GB.start.blick.x, GB.start.blick.z] : [0, 0],
+    haltMit: (s) => haltMit(s), vollesMagazin: () => vollesMagazin(), platzAn: (an) => platzAn(an), zeitlupe: (t) => { zeitlupe = Math.max(zeitlupe, t); },
+    skillPunkt: (w) => skillPunkt(platzPunkte(skill, w), `plaza wave ${w}`), marke: (m) => { lauf.marke = m; }, gerettet: () => lauf.gerettet || 0 }, mehr);   // menue is a getter: it is made further down
+  const platz = new PlatzLauf(platzD({ fern: (m) => { if (koop.wirt()) netz.sende('pl', m); } }));
+  const platzGast = new PlatzGast(platzD({ sende: (m) => { if (koop.gast()) netz.sende('pl', m); } }));
+  netz.an('pl', (m) => { if (koop.wirt() && lauf.platz) platz.vomGast(m); else if (lauf.art === 'mit') platzGast.nachricht(m); });
 
   const hauptInfo = () => {
     const st = kampagneStand(), bw = parseInt(merk.hol('bestwelle') || '0', 10) || 0, bp = parseInt(merk.hol('bestpunkte') || '0', 10) || 0;
     menue.haupt({
       kampagne: st === 0 ? `${KAPITEL.length > 1 ? KAPITEL.length + ' chapters' : 'Chapter 1 · ' + KAPITEL[0]}, ${MISSIONEN.length} missions: Funke against the Steel Legion` : st >= MISSIONEN.length ? 'Completed – replay missions' : `Continue with mission ${st + 1}: ${MISSIONEN[st].titel}`,
-      wellen: bw ? `Rekord: Welle ${bw} · ${bp.toLocaleString('de-DE')} Punkte` : 'Hold the city as long as you can',
+      wellen: bw ? `Best: wave ${bw} · ${bp.toLocaleString('en-US')} points` : 'Hold the city as long as you can',
+      platz: (() => { const w = parseInt(merk.hol('platzRekord') || '0', 10) || 0, p = parseInt(merk.hol('platzPunkte') || '0', 10) || 0; return w ? `Best: wave ${w}${p ? ` · ${p.toLocaleString('en-US')} points` : ''}` : 'Wave after wave, each one harder'; })(),
     });
   };
   const einstellInfo = () => menue.einstellungen({ wackeln: spieler.wackeln, stufe: spiel.stufe, schwer: spiel.schwer, empf: eingabe.empf, laut: klang.pegel });
 
   const beginne = (art, opt = {}) => {
-    klang.start(); stimme.lade(); stimme.still();
+    klang.start(); stimme.lade(); stimme.still(); platz.weg(); platzGast.weg();
+    if (fokus && art === 'kampagne' && spiel.heldId !== FOKUS.held) waehleHeld(FOKUS.held);   // the focus chapter is Funke's story
     if (gefecht.fern && art !== 'mit') gefecht.gastEnde();
     gefecht.raeume(); ereignisse.leeren(); held.neu(); brenner.neu(); flaschen.leeren(); gefecht.schlacht.felder = []; klang.flammen(false); glut.neu(); leitung.neu(); vollesMagazin(); klang.musik(0); musik.beginne(); gefecht.bossPlan = null; stelleDinge(); zahlen.leeren(); schlacht.zahlen.length = 0;
     faeuste.neu(); blitzK.neu(); volta.neu(); heldenbild.stab(null); heldenbild.wolke(null); heldenbild.kettenblitz(null); kraefte.neu();
     spiel.schirme = 'an'; if (W.schirme) W.schirme('an');
     Object.assign(lauf, { art, pause: false, tot: 0, marke: null, siegUhr: 0, kampagne: null, wellen: null, platz: null, punkte: 0, roboter: 0, waffen: 'alle' });
-    gefecht.bild.marken.length = 0; leit.aus(); platzAn(art === 'platz');
+    gefecht.bild.marken.length = 0; leit.aus(); platzAn(art === 'platz' || (art === 'mit' && opt.art === 'platz'));
     Object.assign(spieler, { gesperrt: false, auge: 1.66, flug: false, flugErlaubt: art === 'frei', nick: 0.02, beben: 0 });
     verkehr.fuellen();
     if (!url.get('wetter')) { wetter.erzwinge('trocken'); wetter.rest = 50 + Math.random() * 120; }
@@ -590,7 +599,7 @@ async function start() {
     } else if (art === 'platz') {
       // Bibel, Spielgefühl: der Test auf dem leeren Platz – laufen, schießen, ein einzelner Läufer, immer wieder
       if (!startOrt()) spieler.setzeOrt(0, 10, 0);
-      lauf.platz = { welle: 0, pause: 4, laeuft: false, drops: [], dropUhr: 0, rekord: parseInt(merk.hol('platzRekord') || '0', 10) || 0 };
+      lauf.platz = platz.beginne(opt.welle || 0);
       verkehr.raeumen = true;
       setzeZeit(url.get('zeit') || 'abend');
       anzeige.ziel('Plaza waves – use the cover and the high point. Every wave is harder.');
@@ -626,7 +635,8 @@ async function start() {
   const zumMenue = () => {
     klang.musik(0); musik.schnitt(); stimme.still(); sendung.aus(); if (W.sendung) W.sendung(null, false); leiseKraefte();
     if (gefecht.fern) gefecht.gastEnde();
-    Object.assign(lauf, { art: 'menue', pause: false, tot: 0, kampagne: null, wellen: null, marke: null });
+    platz.weg(); platzGast.weg();
+    Object.assign(lauf, { art: 'menue', pause: false, tot: 0, kampagne: null, wellen: null, platz: null, marke: null });
     menue.zeigeHeld(HELDEN, spiel.heldId);   // after a preview the lobby shows the playable hero again
     kraefte.neu(); gefecht.raeume(); ereignisse.leeren(); gefecht.bild.marken.length = 0; leit.aus(); leit.schritt(0, spieler.k, false); platzAn(false);
     klang.flammen(false); gefecht.schlacht.felder = []; flaschen.leeren(); feuerbild.schritt(0, [], []); verkehr.fuellen();   // no fire left behind the menu
@@ -671,6 +681,7 @@ async function start() {
     else if (a === 'vorschau') { klang.sammeln(); menue.zeigeHeld(HELDEN, w, true); setTimeout(() => { if (menue.seite === 'helden') menue.zurueck(); }, 260); }
     else if (a === 'held') { waehleHeld(w); klang.sammeln(); menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId, HELDEN_BALD); setTimeout(() => { if (menue.seite === 'helden') menue.zurueck(); }, 260); }
     else if (a === 'wellen') beginne('wellen');
+    else if (a === 'gabe') { if (lauf.art === 'mit') platzGast.nimm(w); else platz.nimm(w); pause(false); }
     else if (a === 'platz') { if (!lichthafen) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('modus', 'platz'); location.href = u.href; return; } beginne('platz'); }
     else if (a === 'frei') beginne('frei');
     else if (a === 'zusammen') { if (!lichthafen) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('seite', 'zusammen'); location.href = u.href; return; } koop.zeige(); }
@@ -703,8 +714,10 @@ async function start() {
       haltMit('ende');
       return;
     }
+    if (lauf.platz && platz.ende()) return;   // plaza: no extra life left – end screen
     held.neu(); vollesMagazin(); klang.musik(0); musik.beginne(); faeuste.neu(); blitzK.neu(); kraefte.neu(false);
     lauf.tot = 0; spieler.gesperrt = false; spieler.auge = 1.66; anzeige.gefallen(false);
+    if (lauf.platz) { platz.aufgestanden(); return; }   // Second Wind: up where you fell
     if (lauf.art === 'mit') {   // co-op guest: back on your feet next to Funke
       const q = partnerSpur.proben[partnerSpur.proben.length - 1];
       if (q) spieler.setzeOrt(q.p.x + 1.5, q.p.z + 1.5, spieler.gier, q.p.y + 0.5);
@@ -732,7 +745,7 @@ async function start() {
   let munAlt = -1, bildNr = 0, ladAlt = false;
   const waffeFeld = $('waffe');
   spiel.sendung = sendung; spiel.musik = musik; spiel.stimme = stimme; spiel.kraefte = kraefte;
-  spiel.beginne = beginne; spiel.waehleHeld = waehleHeld; spiel.stimme = stimme; spiel.ereignisse = ereignisse; spiel.zumMenue = zumMenue; spiel.pause = pause; spiel.menue = menue;
+  spiel.platz = platz; spiel.beginne = beginne; spiel.waehleHeld = waehleHeld; spiel.stimme = stimme; spiel.ereignisse = ereignisse; spiel.zumMenue = zumMenue; spiel.pause = pause; spiel.menue = menue;
   if (url.get('auto')) {
     beginne(url.get('modus') || 'frei', { mission: parseInt(url.get('mission') || '0', 10) || 0, welle: parseInt(url.get('welle') || '0', 10) || 0 });
     for (const k of ['x', 'y', 'z']) if (url.get(k)) spieler.k[k] = parseFloat(url.get(k));
@@ -742,7 +755,7 @@ async function start() {
   } else {
     zumMenue();
     if (url.get('seite') === 'kampagne') { menue.kampagne(MISSIONEN, KAPITEL, kampagneStand()); menue.zeige('kampagne'); }
-    if (url.get('modus') === 'platz' && lichthafen) beginne('platz');
+    if (url.get('modus') === 'platz' && lichthafen) beginne('platz', { welle: parseInt(url.get('welle') || '0', 10) || 0 });
     if (url.get('seite') === 'zusammen') koop.zeige();
     if (url.get('beitreten')) { if (!lichthafen) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); location.href = u.href; return; } $('z-eingabe').value = url.get('beitreten'); koop.tritt(url.get('beitreten')); }
   }
@@ -1352,6 +1365,7 @@ async function start() {
       schlacht.staerke = staerke(); schlacht.klug = spiel.schwer === 'schwer';
       gefecht.licht = LICHT[spiel.zeit] || 1;
       for (const e of gefecht.schritt(dt)) {
+        if (lauf.platz) platz.ereignis(e);
         if (e.typ === 'gesammelt' && koop.wirt()) netz.sende('sw', { x: e.ding.x, z: e.ding.z });   // co-op: the guest's copy goes too
         if (e.typ === 'bossErwacht') { anzeige.hinweis(e.boss.name.toUpperCase() + ' AWAKENS', 2.4); }
         else if (e.typ === 'bossPhase') { anzeige.hinweis(e.boss.name + ' unleashes its full power', 2.8); }
@@ -1441,35 +1455,8 @@ async function start() {
         anzeige.punkte(lauf.punkte);
       }
       // Kampagne
-      // Plaza in waves (platzwellen.js; Justin, 10 Dec): announced waves, a short break, each wave harder
-      if (lauf.platz && !lauf.tot) {
-        const P = lauf.platz, lebend = gefecht.lebend();
-        if (!P.laeuft) {
-          P.pause -= dt;
-          anzeige.ziel(`Plaza · wave ${P.welle + 1} in ${Math.max(0, Math.ceil(P.pause))} s${P.welle ? ` · best: wave ${P.rekord}` : ''}`);
-          if (P.pause <= 0) {
-            P.welle++; P.plan = platzWelle(P.welle); P.drops = P.plan.drops.slice(); P.dropUhr = 0; P.laeuft = true;
-            anzeige.banner(`Wave ${P.welle}`, P.plan.text, P.plan.neu ? 3.4 : 2.6, P.plan.neu ? 'blau' : ''); klang.fanfare();
-          }
-        } else {
-          P.dropUhr -= dt;
-          if (P.drops.length && P.dropUhr <= 0) {
-            // always in the middle of the plaza (Justin, 10 Dec), around the monument
-            const M0 = GB ? [GB.start.blick.x, GB.start.blick.z] : [0, 0], q = gefecht.plaetze(1, M0, 6, 16)[0] || { x: M0[0] + 9, z: M0[1] };
-            const fr = P.drops.shift(); if (fr[0] === 'koloss') gefecht.setze('koloss', q.x, q.z); else gefecht.landen(q.x, q.z, fr);
-            P.dropUhr = P.plan.abstand;
-          }
-          for (const g of schlacht.gegner) if (!g.welleN) { g.welleN = P.welle; verstaerke(g, P.plan); }   // this wave's life, armour, speed
-          const rest = P.drops.reduce((a, d) => a + d.length, 0) + lebend;
-          anzeige.ziel(`Plaza · wave ${P.welle} – ${rest} robots left`);
-          if (!P.drops.length && lebend === 0 && P.dropUhr < 0.6) {
-            P.laeuft = false; P.pause = P.plan.pause;
-            if (P.welle > P.rekord) { P.rekord = P.welle; merk.setz('platzRekord', String(P.welle)); }
-            held.heile(30); anzeige.hinweis(`Wave ${P.welle} cleared`, 2); klang.geschafft();
-            if (P.welle % 5 === 0) skillPunkt(platzPunkte(skill, P.welle), `plaza wave ${P.welle}`);
-          }
-        }
-      }
+      // Plaza waves (platzlauf.js): themes, beacon, combo, upgrades between waves
+      if (lauf.platz && !lauf.tot) platz.schritt(dt);
       // the music listens to the situation: robots near, shots, boss, ultimate (layer changes wait for the bar)
       musikUhr -= dt;
       if (eingabe.feuer && !lauf.tot && klang.ctx) klang.letzterSchuss = klang.ctx.currentTime;   // every hero's fire counts, not only the gun sound
@@ -1525,7 +1512,7 @@ async function start() {
       }
       anzeige.boss(gefecht.bosse.find((b) => b.zustand !== 'wartet') || null);
       if (lauf.marke) anzeige.weg(winkelZu(spieler, lauf.marke[0], lauf.marke[1]), Math.hypot(lauf.marke[0] - k.x, lauf.marke[1] - k.z));
-      else if (lauf.wellen && nah && schlacht.gegner.length <= 3 && !lauf.wellen.offen.length) anzeige.weg(winkelZu(spieler, nah.k.x, nah.k.z), nd, true);
+      else if (nah && schlacht.gegner.length <= 3 && (lauf.wellen ? !lauf.wellen.offen.length : lauf.platz && lauf.platz.laeuft && !lauf.platz.drops.length)) anzeige.weg(winkelZu(spieler, nah.k.x, nah.k.z), nd, true);
       else anzeige.weg(null);
       // lantern guidance: only on the way, not while robots are close
       leit.schritt(dt, k, lauf.art === 'kampagne' && !!lauf.marke && nd > 30 && spiel.zeit !== 'dunkel' && spiel.zeit !== 'stromlos');   // no lantern guidance while the power is out

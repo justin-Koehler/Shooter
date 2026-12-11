@@ -9,7 +9,7 @@ export class Anzeige {
     this.hud = $('hud');
     this.e = {};
     for (const id of ['rot', 'woher', 'marker', 'auftrag', 'auftrag-text', 'auftrag-weg', 'pfeil', 'meter', 'welle', 'welle-text', 'welle-rest', 'bossleiste', 'boss-name', 'boss-titel', 'boss-zahl', 'boss-balken', 'boss-nach', 'boss-haltung', 'boss-haltung-balken', 'sieg', 'sieg-gross', 'sieg-klein', 'gefallen-klein', 'leben-nach', 'ausdauer', 'ausdauer-balken',
-      'banner', 'banner-gross', 'banner-klein', 'leben', 'leben-balken', 'leben-zahl', 'punkte', 'funk', 'funk-wer', 'funk-text', 'gefallen', 'hinweis', 'karte']) this.e[id] = $(id);
+      'banner', 'banner-gross', 'banner-klein', 'leben', 'leben-balken', 'leben-zahl', 'punkte', 'funk', 'funk-wer', 'funk-text', 'gefallen', 'hinweis', 'karte', 'combo', 'combo-x', 'combo-n', 'combo-balken']) this.e[id] = $(id);
     this.alt = {};
     this.rot = 0; this.woher = 0; this.markerUhr = 0; this.bannerUhr = 0; this.funkUhr = 0; this.funkVoll = ''; this.funkN = 0; this.hinweisUhr = 0;
     this.zeit = 0; this.kartenUhr = 0;
@@ -88,7 +88,7 @@ export class Anzeige {
 
   modus(art) {
     this.hud.className = 'modus-' + art + (this.heldId ? ' held-' + this.heldId : ''); this.alt.zust = null; document.body.classList.remove('zeitlupe');
-    this.ziel(''); this.weg(null); this.boss(null); this.e.sieg.classList.remove('an'); this.welle(null); this.punkte(null); this.gefallen(false);
+    this.ziel(''); this.weg(null); this.boss(null); this.e.sieg.classList.remove('an'); this.welle(null); this.punkte(null); this.combo(0); this.gefallen(false);
     this.funkUhr = 0; this._an('funk', false); this.bannerUhr = 0; this._an('banner', false);
     this.rot = 0; this.woher = 0;
   }
@@ -228,6 +228,14 @@ export class Anzeige {
 
   welle(text, rest = '') { this._an('welle', text !== null); if (text !== null) { this._text('welle-text', text); this._text('welle-rest', rest); } }
   punkte(n) { this._an('punkte', n !== null); if (n !== null) this._text('punkte', n.toLocaleString('de-DE')); }
+  // plaza combo under the score: multiplier, count and a bar that runs down; Overdrive shows in the same place
+  combo(n, mult = 1, rest = 0, kraft = 0) {
+    const an = n >= 2 || kraft > 0; this._an('combo', an); if (!an) return;
+    this._text('combo-x', kraft > 0 ? `OVERDRIVE ${Math.ceil(kraft)}` : mult > 1 ? `×${mult}` : '');
+    this._text('combo-n', n >= 2 ? `${n} combo` : '');
+    const w = Math.round((kraft > 0 ? kraft / 10 : rest) * 100);
+    if (this.alt.cb !== w) { this.alt.cb = w; this.e['combo-balken'].style.width = w + '%'; }
+  }
   gefallen(an, text = '') { if (an) this.e['gefallen-klein'].textContent = text; this._an('gefallen', an); }
 
   schritt(dt) {
