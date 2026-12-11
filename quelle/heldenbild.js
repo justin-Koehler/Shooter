@@ -284,7 +284,8 @@ export class Heldenbild {
     const metall = new THREE.MeshStandardMaterial({ color: 0xb07a50, metalness: 1, roughness: 0.28 });
     const dunkel = new THREE.MeshStandardMaterial({ color: 0x2a2140, metalness: 0.8, roughness: 0.3 });
     const stange = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.04, 1.5, 10), metall); stange.position.y = 0.75; g.add(stange);
-    for (let k = 0; k < 3; k++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.07 - k * 0.012, 0.012, 6, 16), dunkel); r.rotation.x = Math.PI / 2; r.position.y = 0.55 + k * 0.28; g.add(r); }
+    const keramik = new THREE.MeshStandardMaterial({ color: 0xefe6d2, roughness: 0.3 });   // cream insulators, like the rod on her model
+    for (let k = 0; k < 3; k++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.07 - k * 0.012, 0.012, 6, 16), keramik); r.rotation.x = Math.PI / 2; r.position.y = 0.55 + k * 0.28; g.add(r); }
     const fuss = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.2, 10), dunkel); fuss.rotation.x = Math.PI; fuss.position.y = 0.02; g.add(fuss);
     this.stabSpitze = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.3, 3.2), toneMapped: false }));
     this.stabSpitze.position.y = 1.55; g.add(this.stabSpitze);

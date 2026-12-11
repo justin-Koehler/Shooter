@@ -1636,7 +1636,7 @@ async function start() {
     // co-op: send my pose ~20 times a second, draw the partner 100 ms behind
     if (netz.offen) {
       koop.uhr += dt;
-      if (!imMenue && koop.uhr >= 0.05) { koop.uhr = 0; const k = spieler.k; netz.sende('p', { x: +k.x.toFixed(2), y: +k.y.toFixed(2), z: +k.z.toFixed(2), gier: +spieler.gier.toFixed(3), tempo: +spieler.tempo.toFixed(1), held: spiel.heldId, tot: !!held.tot }); }
+      if (!imMenue && koop.uhr >= 0.05) { koop.uhr = 0; const k = spieler.k; netz.sende('p', { x: +k.x.toFixed(2), y: +k.y.toFixed(2), z: +k.z.toFixed(2), gier: +spieler.gier.toFixed(3), tempo: +spieler.tempo.toFixed(1), held: spiel.heldId, tot: !!held.tot, luft: spieler.schwebt || spieler.gleitet ? 1 : 0 }); }
       const jetzt = performance.now() / 1000;
       partnerbild.zeige(!imMenue && jetzt - koop.zuletzt < 1.5 ? partnerSpur.bei(jetzt) : null, dt);
     } else partnerbild.zeige(null, dt);

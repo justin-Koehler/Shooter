@@ -33,7 +33,7 @@ SCHAEDEL = 1.70        # skull top after scaling (the hair and the coil rise abo
 def farben():
     return dict(anzug=mat('matt', '232846'), anzug2=mat('matt', '171a30'), platte=mat('lack', '3c3a86'), dunkel=mat('panzer', '1f2236'),
                 keramik=mat('lack', 'efe6d2'), leder=mat('matt', '7a4a2c'), leder2=mat('matt', '4b2e20'), kupfer=mat('metall', 'd08040'),
-                chrom=mat('chrom', 'cfd3dc'), violett=mat('leucht', 'b48cff'), kern=mat('leucht', 'efe4ff'), gelb=mat('lack', 'f2c230'),
+                chrom=mat('metall', 'c4c8d2'), violett=mat('leucht', 'b48cff'), kern=mat('leucht', 'efe4ff'), gelb=mat('lack', 'f2c230'),
                 hand=mat('gummi', '2b2244'), sohle=mat('gummi', '121216'), haut=mat('matt', 'deaa8c'), auge=mat('matt', '6a4fd0'),
                 weiss=mat('matt', 'f2eeea'), braue=mat('matt', '2a2436'), lippe=mat('matt', 'b25866'), haar=mat('matt', 'e8eaf4'),
                 haar2=mat('matt', '4a4660'))

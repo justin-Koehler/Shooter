@@ -35,6 +35,7 @@ export class Partnerbild {
       fig.rotation.y = Math.PI;   // the models face +z, the player's yaw 0 looks down −z
       const T = fig.teil;
       for (const n of ['bein_l', 'bein_r', 'arm_l', 'arm_r', 'kopf', 'rumpf']) if (T[n]) T[n].userData.ruhe = T[n].rotation.clone();
+      if (held === 'volta' && T.waffe && T.bein_r) { fig.updateMatrixWorld(true); T.bein_r.attach(T.waffe); }   // her rod sits in the thigh holster
       if (T.rumpf) T.rumpf.userData.y0 = T.rumpf.position.y;
       const licht = new THREE.PointLight(f, 6, 9, 2); licht.position.y = 2.3;
       const ring = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.7, 28), new THREE.MeshBasicMaterial({ color: f, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }));
@@ -75,14 +76,14 @@ export class Partnerbild {
       this.arme[0].rotation.x = -w; this.arme[1].rotation.x = w;
       return;
     }
-    // model: legs walk (Volta hovers: legs trail and the body bobs, she does not stride), arms swing a little, breathing
+    // model: legs walk; in the air (p.luft: Volta flying or gliding) the legs trail and the body bobs. The arms keep the
+    // hero's pose (they hold the weapon, a fist on the hip) and only breathe.
     const T = this.figur.teil, ruhe = (n) => T[n] && T[n].userData.ruhe;
-    const steigt = this.yAlt === undefined ? 0 : (p.y - this.yAlt) / Math.max(dt, 1e-3); this.yAlt = p.y;
-    this.schwebe = (this.schwebe || 0) + ((p.held === 'volta' && Math.abs(steigt) > 0.4 ? 1 : 0) - (this.schwebe || 0)) * Math.min(1, dt * 3);
+    this.schwebe = (this.schwebe || 0) + ((p.luft || 0) - (this.schwebe || 0)) * Math.min(1, dt * 4);
     const sw = this.schwebe, schritt = w * (1 - sw), lage = 0.25 * sw;
     for (const [n, s] of [['bein_l', 1], ['bein_r', -1]]) if (ruhe(n)) T[n].rotation.x = ruhe(n).x + s * schritt + lage * (s > 0 ? 1 : 0.6);
-    for (const [n, s] of [['arm_l', -1], ['arm_r', 1]]) if (ruhe(n)) T[n].rotation.x = ruhe(n).x + s * schritt * 0.35 + 0.02 * Math.sin(this.t * 1.7 + s);
-    if (T.rumpf) T.rumpf.position.y = T.rumpf.userData.y0 + 0.008 * Math.sin(this.t * 1.7) + (p.held === 'volta' ? 0.025 * Math.sin(this.t * 2.3) * sw : 0);
+    for (const [n, s] of [['arm_l', -1], ['arm_r', 1]]) if (ruhe(n)) T[n].rotation.x = ruhe(n).x + 0.02 * Math.sin(this.t * 1.7 + s);
+    if (T.rumpf) T.rumpf.position.y = T.rumpf.userData.y0 + 0.008 * Math.sin(this.t * 1.7) + 0.025 * Math.sin(this.t * 2.3) * sw;
     this.ring.visible = sw < 0.5;
   }
 }
