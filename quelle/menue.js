@@ -100,7 +100,7 @@ export class Menue {
     if (!K.childElementCount) {
       for (const id of [...liste, ...vorschau]) {
         const h = HELDEN[id], b = document.createElement('button'), bald = !liste.includes(id);
-        b.className = 'heldkarte' + (bald ? ' bald' : ''); b.dataset.a = bald ? 'vorschau' : 'held'; b.dataset.w = id; b.style.setProperty('--farbe', h.farbe);
+        b.className = 'heldkarte' + (bald ? ' bald' : ''); b.dataset.a = bald ? '' : 'held'; b.disabled = bald; if (bald) b.tabIndex = -1; b.dataset.w = id; b.style.setProperty('--farbe', h.farbe);
         const balken = (n) => Array.from({ length: 5 }, (_, i) => `<u class="${i < n ? 'ja' : ''}"></u>`).join('');
         b.innerHTML = `<span class="rolle">${bald ? 'Coming soon' : h.rolle || ''}</span><span class="gewaehlt">SELECTED</span><div class="bild">${WAPPEN[id] || ''}</div><div class="inhalt">`
           + `<h3>${h.name}</h3><span class="titel">${h.titel}</span><p>${h.text}</p>`
