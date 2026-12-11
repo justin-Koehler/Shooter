@@ -19,7 +19,7 @@ import bau_umspannwerk from '../modelle/_gepackt/bau_umspannwerk.glb';
 import bau_werft from '../modelle/_gepackt/bau_werft.glb';
 import bau_zentralstation from '../modelle/_gepackt/bau_zentralstation.glb';
 import bau_zollhof from '../modelle/_gepackt/bau_zollhof.glb';
-import baustelle from '../modelle/baustelle.glb';
+import baustelle from '../modelle/_gepackt/baustelle.glb';
 import boden from '../modelle/_gepackt/boden.glb';
 import dinge from '../modelle/dinge.glb';
 import fassade from '../modelle/fassade.glb';
