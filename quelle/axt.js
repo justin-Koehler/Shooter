@@ -8,8 +8,8 @@
 //   swings over the shoulder (main.js); let go and it is back in first person.
 export const AXT = {
   ziehen: 0.3,
-  leicht: { dauer: 0.42, treffer: 0.16, schaden: 52, reichweite: 3.0, kegel: 0.85, stoss: 4 },
-  schwer: { dauer: 1.0, treffer: 0.62, schaden: 135, radius: 3.8, stoss: 10 },
+  leicht: { dauer: 0.38, treffer: 0.14, schaden: 115, reichweite: 3.4, kegel: 0.95, stoss: 7 },
+  schwer: { dauer: 0.9, treffer: 0.55, schaden: 320, radius: 4.6, stoss: 16 },
   wechselSchwelle: 0.045,   // mouse flick (radians of look) that changes the stance
   parade: 0.3,              // switching into the right direction this short before the hit parries
   konter: 1.8,              // stagger after a parry; the next strike hits double
