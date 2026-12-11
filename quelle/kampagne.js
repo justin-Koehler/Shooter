@@ -101,7 +101,7 @@ export function pruefe(missionen, sprecher) {
         if (!Array.isArray(s.orte) || s.orte.length < 1 || s.orte.length > 6) f.push(`${w}: ein bis sechs Orte`);
         else s.orte.forEach((o) => ort(o, w));
         if (s.typ === 'zerstoere') { gegner(s.wachen, w, 4, false); if (!['stoersender', 'sendemast', 'kapsel', 'puppe'].includes(s.was)) f.push(`${w}: was muss stoersender, sendemast, kapsel oder puppe sein`); }
-        else if (!['zelle', 'bewohner', 'kater', 'kern', 'axt', 'akte'].includes(s.was)) f.push(`${w}: was muss "zelle", "bewohner", "kater", "kern", "axt" oder "akte" sein`);
+        else if (!['zelle', 'bewohner', 'kater', 'kern', 'axt', 'akte', 'kaffee'].includes(s.was)) f.push(`${w}: was muss "zelle", "bewohner", "kater", "kern", "axt", "akte" oder "kaffee" sein`);
         kampf++;
       }
       if (s.typ === 'funk' && s.zeit && !ZEITEN.includes(s.zeit)) f.push(`${w}: unbekannte Tageszeit`);

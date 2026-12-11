@@ -1009,6 +1009,15 @@ async function start() {
   const figurStoffe = {}, figurStoff = (art) => figurStoffe[art] || (figurStoffe[art] = /^(leucht|licht|glimm)/.test(art) ? new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })
     : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: art === 'metall' ? 0.3 : art === 'lack' ? 0.35 : 0.65, metalness: art === 'metall' ? 0.8 : art === 'gold' ? 0.7 : 0.05 }));
   const axtModell = () => { if (!mAxt || !mAxt.axt) return null; const o = alsObjekt(mAxt.axt, figurStoff); o.traverse((q) => { q.frustumCulled = false; }); return o; };
+  // story pickups as real props: the fire axe from the cabinet, Jonas' coffee mug on the trailer's table
+  const kaffeeTasse = () => {
+    const g = new THREE.Group(), weiss = new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.5 });
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.12, 14), weiss); t.position.y = 0.06; g.add(t);
+    const h = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.012, 6, 12), weiss); h.position.set(0.065, 0.065, 0); g.add(h);
+    const k = new THREE.Mesh(new THREE.CircleGeometry(0.052, 14), new THREE.MeshStandardMaterial({ color: 0x3b2314, roughness: 0.2 })); k.rotation.x = -Math.PI / 2; k.position.y = 0.112; g.add(k);
+    return g;
+  };
+  gefecht.bild.extra = { axt: () => { const o = axtModell(); if (o) o.rotation.z = Math.PI / 2; return o; }, kaffee: kaffeeTasse };
   { const m = axtModell(); if (m) schuss.setzeAxtModell(m); }
   ereignisse.w.bauModelle = mBaustelle; ereignisse.w.figurStoff = figurStoff;
   let selbstFigur = null;
@@ -1388,6 +1397,7 @@ async function start() {
           lauf.roboter++; if (lauf.wellen) { const pk = punkteFuer(e.g.art, lauf.wellen.welle, e.kopf); lauf.punkte += pk; anzeige.hinweis(`+${pk}${e.kopf ? '  Headshot' : ''}`, 0.9); } }
         else if (e.typ === 'schiffAbgeschossen') { if (lauf.wellen) lauf.punkte += 400; anzeige.hinweis('Landing ship down  +400', 1.6); }
         else if (e.typ === 'gesammelt' && e.ding.art === 'herz') anzeige.hinweis('+35 health', 1.2);
+        else if (e.typ === 'gesammelt' && e.ding.art === 'kaffee') { klang.sammeln(); anzeige.hinweis('Coffee. Hot, black, too sweet – Ruiz made it', 2.5); }
         else if (e.typ === 'gesammelt' && e.ding.art === 'axt') { lauf.waffen = 'axt'; waffe = 'axt'; axt.ziehe(); klang.blech(0, false); klang.schwung(true); anzeige.hinweis('The fire axe – left click strike, right click sweep, flick the mouse to change your guard', 4); }
         else if (e.typ === 'gesammelt' && e.ding.art === 'akte') { anzeige.hinweis(e.ding.satz || 'A document', 5); klang.marker(true); }
         else if (e.typ === 'gesammelt' && (e.ding.art === 'bewohner' || e.ding.art === 'kater')) {

@@ -162,8 +162,10 @@ export class Kampfbild {
   // Ein Ding aus dinge.js zeigen: zerstörbares Ziel oder Aufsammler.
   zeige(d) {
     const mod = this.modelle[d.art];
-    const o = d.art === 'bewohner' ? bewohnerFigur(d.nr || d.id, this.leute) : d.art === 'kater' ? katerFigur() : mod ? alsObjekt(mod, (ar) => artMaterial(this.M, ar)) : d.ziel ? ersatzZiel(d.art) : new THREE.Mesh(new THREE.OctahedronGeometry(0.3), new THREE.MeshBasicMaterial({ color: d.art === 'herz' ? 0x3dff8a : d.art === 'kern' ? 0xff6a1a : d.art === 'axt' ? 0xff2a1a : d.art === 'akte' ? 0xf4f0e0 : 0x3fd0ff }));
-    o.position.set(d.x, d.art === 'bewohner' || d.art === 'kater' ? (d.y || 0) : d.ziel ? 0 : 0.9, d.z);
+    const ex = this.extra && this.extra[d.art] && this.extra[d.art]();   // real props for story pickups (the prologue's axe and coffee)
+    const o = ex ? ex : d.art === 'bewohner' ? bewohnerFigur(d.nr || d.id, this.leute) : d.art === 'kater' ? katerFigur() : mod ? alsObjekt(mod, (ar) => artMaterial(this.M, ar)) : d.ziel ? ersatzZiel(d.art) : new THREE.Mesh(new THREE.OctahedronGeometry(0.3), new THREE.MeshBasicMaterial({ color: d.art === 'herz' ? 0x3dff8a : d.art === 'kern' ? 0xff6a1a : d.art === 'axt' ? 0xff2a1a : d.art === 'akte' ? 0xf4f0e0 : 0x3fd0ff }));
+    o.position.set(d.x, d.art === 'bewohner' || d.art === 'kater' || ex ? (d.y || 0) : d.ziel ? 0 : 0.9, d.z);
+    if (ex) { d.still = true; o.rotation.y = d.dreh || 0; }
     o.traverse((x) => { if (x.isMesh) { x.castShadow = !!d.ziel; x.userData.mat = x.material; } });
     this.scene.add(o);
     this.dinge.set(d.id, { o, d, blitz: false });
@@ -337,6 +339,7 @@ export class Kampfbild {
     // Aufsammler drehen sich und schweben
     for (const b of this.dinge.values()) {
       const d = b.d, o = b.o;
+      if (d.still) continue;   // a prop lying where it belongs (axe in the cabinet, mug on the table)
       if (d.art === 'kater') { o.rotation.y = Math.sin(this.zeit * 0.4) * 0.8; continue; }
       if (d.art === 'bewohner') { o.rotation.y = Math.sin(this.zeit * 0.9 + d.x) * 0.5; continue; }   // a resident waits and looks around
       if (!d.ziel) { o.rotation.y += 2 * dt; o.position.y = 0.9 + Math.sin(this.zeit * 2.5 + d.x) * 0.12; continue; }

@@ -65,7 +65,7 @@ export const MISSIONEN = [
         ereignis: [{ was: 'baustelle', ort: [0, 105] }, { was: 'mischer', an: false }], waffen: 'keine' },
       // tutorial (Justin, 11 Dec: it has to make sense): every prompt points at something real on the site
       { typ: 'lerne', was: 'umsehen', text: 'Look around the site – move the mouse' },
-      { typ: 'geh', ort: [-3, 88], radius: 4, text: 'Walk to the site trailer for your coffee – W A S D', dabei: [
+      { typ: 'sammle', was: 'kaffee', orte: [[-3, 88, 0.8]], text: 'Grab your coffee at the site trailer – walk with W A S D', dabei: [
         { wer: 'benno', text: 'Wave 44, good morning Lighthaven! Festival of Lights tonight – Brask Bau is building the stage on Plaza Street as we speak.' },
         { wer: 'ruiz', text: "Stage has to stand by eight. The bots don't sleep, so neither do we." }] },
       { typ: 'geh', ort: [2, 107], radius: 3, text: 'Hurry over to the cement mixer – hold Shift to sprint', ereignis: [{ was: 'starren', nr: 3 }], dabei: [
