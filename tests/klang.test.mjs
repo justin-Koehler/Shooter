@@ -128,3 +128,23 @@ test('voice: radio lines click at start and end, the duck follows the line, a sk
   const vor2 = c.knoten.length; s.sag('funke', 'Hi'); await new Promise((r) => setTimeout(r, 0));
   assert.equal(c.knoten.slice(vor2).filter((n) => n instanceof Quelle).length, 1);
 });
+
+test('game-feel sounds (gefuehlklang.js) all run and reach the speakers; UI ones go to the ui bus', async () => {
+  const { TOENE } = await import('../quelle/gefuehlklang.js');
+  const k = neu(), c = k.ctx, D = c.destination;
+  for (const [m, ...a] of [['sprung'], ['sprint'], ['heil'], ['fund'], ['waffe'], ['gerettet'], ['panzer'], ['serie', 2], ['serie', 7], ['heiss'], ['ziel'], ['klick'], ['ueber']]) {
+    const vor = c.knoten.length; TOENE[m](k, ...a); c.currentTime += 0.3;
+    assert.ok(c.knoten.length > vor, m + ' made no sound');
+  }
+  clearInterval(k.m && k.m.uhr);
+  for (const q of c.knoten.filter((n) => n instanceof Quelle)) { assert.ok(q.an !== undefined); assert.ok(erreicht(q, D), q.art + ' silent'); }
+});
+
+test('layer cap: a pile of blasts in one instant stops at the cap, UI sounds still play, slots free up later', () => {
+  const k = neu(), c = k.ctx;
+  for (let i = 0; i < 200; i++) k._stoss(0.5, 800, 0.1, 'lowpass', 1, { ziel: k.fx });
+  assert.equal(k.stimmen.laufend(c.currentTime), 96);
+  const vor = c.knoten.length; k._stoss(0.5, 800, 0.1); assert.equal(c.knoten.length, vor, 'over the cap: dropped');
+  k.marker(true); assert.ok(c.knoten.length > vor, 'hit marker still plays');
+  c.currentTime += 1; const n = c.knoten.length; k._stoss(0.5, 800, 0.1); assert.ok(c.knoten.length > n, 'free again once they ended');
+});

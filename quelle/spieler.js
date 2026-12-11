@@ -2,10 +2,13 @@ import { kanteFinden } from './kante.js';
 // Der Spieler: Laufen, Rennen, Springen, Kamera. Freiflug zum Umsehen.
 import * as THREE from 'three';
 import { GRENZE } from './plan.js';
+import { Trauma, WUCHT } from './gefuehl.js';
 
 export class Spieler {
   constructor(kamera, raum, eingabe) {
     this.kamera = kamera; this.raum = raum; this.e = eingabe;
+    this.trauma = new Trauma();   // beben (unten) schreibt hinein
+    this.fovKick = 0; this._kickAlt = 0; this.senke = 0; this.senkeZiel = 0; this._warBoden = true; this._fallV = 0;
     this.k = { x: -12, y: 0.16, z: 13.5, vy: 0, r: 0.36, h: 1.8, boden: true };
     this.gier = -0.5; this.nick = 0.06;
     this.vx = 0; this.vz = 0;
@@ -24,6 +27,10 @@ export class Spieler {
     // zug: { x, y, z, tempo } – der Greifhaken zieht dorthin; tempoF: schneller/langsamer; rutscht: wenig Halt (Eisbahn)
     this.zug = null; this.zugSteht = 0; this.tempoF = 1; this.rutscht = false;
   }
+
+  // Bildwackeln nach Trauma (gefuehl.js): alle Aufrufer schreiben weiter spieler.beben = …, der Wert wird gedeckelt
+  get beben() { return this.trauma.wert; }
+  set beben(v) { this.trauma.setze(v); }
 
   setzeOrt(x, z, gier, y = 3) { const k = this.k; k.x = x; k.z = z; k.y = y; k.vy = 0; this.raum.bewege(k, 0, 0, 0.5); this.augeY = k.y + this.auge; if (gier !== undefined) this.gier = gier; this.vx = this.vz = 0; }
 
@@ -97,18 +104,27 @@ export class Spieler {
       if (k.boden && this.tempo > 0.5) { this.schritt_ += this.tempo * dt * 1.9; this.wippe = Math.sin(this.schritt_ * 2) * 0.028 * Math.min(1, this.tempo / 5); } else this.wippe *= 0.85;
     }
     this.rueckstoss *= Math.max(0, 1 - 12 * dt);
+    // Landung: das Auge sackt kurz ein (je tiefer der Fall, desto mehr), ein harter Aufprall rüttelt
+    if (k.boden && !this._warBoden && this._fallV < -4 && !this.flug) { this.senkeZiel = Math.min(0.17, -this._fallV * 0.013); if (this._fallV < -10) this.beben += 0.3; }
+    this._warBoden = k.boden; this._fallV = k.boden ? 0 : Math.min(this._fallV, k.vy);
+    this.senke += (this.senkeZiel - this.senke) * Math.min(1, 30 * dt); this.senkeZiel *= Math.max(0, 1 - 9 * dt);
     const c = this.kamera;
-    c.position.set(k.x, this.augeY + this.wippe, k.z);
+    c.position.set(k.x, this.augeY + this.wippe - this.senke, k.z);
     c.rotation.set(0, 0, 0);
     c.rotation.order = 'YXZ';
     c.rotation.y = this.gier; c.rotation.x = this.nick + this.rueckstoss;
     const sollRoll = this.dash > 0 ? -this.dashSeit * 0.11 : 0;
     this.roll += (sollRoll - this.roll) * Math.min(1, 18 * dt);
     c.rotation.z = this.roll;
-    if (!this.wackeln) this.beben = 0;
-    if (this.beben > 0.002) { const b = this.beben * 0.035; c.rotation.x += (Math.random() - 0.5) * b; c.rotation.y += (Math.random() - 0.5) * b; c.rotation.z += (Math.random() - 0.5) * b; this.beben *= Math.max(0, 1 - 6 * dt); }
+    // Trauma²: glattes Rauschen statt Zufall je Bild (kein Flimmern); aus, wenn Bildwackeln abgeschaltet ist
+    if (this.trauma.schritt(dt, this.wackeln) > 0) { c.rotation.x += this.trauma.x; c.rotation.y += this.trauma.y; c.rotation.z += this.trauma.z; }
     const sollFov = 72 + (e.rennen && this.tempo > 6 && this.fovPlus >= 0 ? 6 : 0) + this.fovPlus;
-    if (Math.abs(c.fov - sollFov) > 0.05) { c.fov += (sollFov - c.fov) * Math.min(1, (this.fovPlus < -10 || c.fov < 60 ? 16 : 8) * dt); c.updateProjectionMatrix(); }
+    // FOV: Grundwert gleitet zum Soll, der Kick (Schuss, Serie) liegt obendrauf und klingt schnell ab
+    let fov = c.fov - this._kickAlt;
+    if (Math.abs(fov - sollFov) > 0.05) fov += (sollFov - fov) * Math.min(1, (this.fovPlus < -10 || fov < 60 ? 16 : 8) * dt);
+    this.fovKick = this.wackeln && Math.abs(this.fovKick) > 0.02 ? this.fovKick * Math.max(0, 1 - WUCHT.kickAbbau * dt) : 0;
+    fov += this.fovKick; this._kickAlt = this.fovKick;
+    if (fov !== c.fov) { c.fov = fov; c.updateProjectionMatrix(); }
     this.ort.set(k.x, k.y, k.z);
     c.getWorldDirection(this.richtung);
   }

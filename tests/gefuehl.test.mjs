@@ -91,3 +91,92 @@ test('neu entdeckt: der erste Schuss geht vorbei, der zweite zielt', () => {
   assert.equal(erstVorbei, 12, `erster Schuss vorbei: ${erstVorbei}/12`);
   assert.ok(zweitNah >= 6, `zweiter Schuss nah: ${zweitNah}/12`);
 });
+
+// --- Wucht: Trauma, Vorrat, Stimmen, Serie
+import { WUCHT, Trauma, rauschen, Vorrat, Stimmen, Serie, serieName, schwank } from '../quelle/gefuehl.js';
+
+test('Trauma: sammelt sich, gedeckelt, fällt linear; Wackeln = Trauma²', () => {
+  const t = new Trauma();
+  t.zu(0.3); t.zu(0.3); assert.equal(t.wert, 0.6);
+  t.zu(10); assert.equal(t.wert, WUCHT.deckel);
+  assert.equal(t.trauma, 1); assert.equal(t.staerke, 1);
+  t.setze(WUCHT.voll / 2); assert.equal(t.staerke, 0.25);   // halbes Trauma = ein Viertel Wackeln
+  t.setze(1); t.schritt(0.25); assert.ok(Math.abs(t.wert - (1 - WUCHT.abbau * 0.25)) < 1e-9);
+  t.schritt(5); assert.equal(t.wert, 0); assert.ok(t.x === 0);
+  t.setze(-3); assert.equal(t.wert, 0);
+});
+
+test('Trauma: eigener Schuss kaum, Treffer mittel, Explosion groß; aus = sofort still', () => {
+  const s = (b) => { const t = new Trauma(); t.setze(b); return t.staerke; };
+  assert.ok(s(0.07) < 0.005, 'Schuss');                                 // main.js: +0.035/0.07 pro Treffer
+  assert.ok(s(0.5) > 0.1 && s(0.5) < 0.3, 'Treffer');                   // getroffen: bis +0.5
+  assert.ok(s(1.5) === 1, 'Koloss/Explosion');
+  const t = new Trauma(); t.setze(1.2); t.schritt(0.016, false); assert.equal(t.wert, 0); assert.equal(t.staerke, 0);
+});
+
+test('Trauma: Ausschlag bleibt in der Grenze und ändert sich glatt (kein Flimmern)', () => {
+  const t = new Trauma(); let max = 0, sprung = 0, alt = null;
+  for (let i = 0; i < 600; i++) {
+    t.setze(WUCHT.deckel); t.schritt(1 / 60);
+    max = Math.max(max, Math.abs(t.x), Math.abs(t.y)); assert.ok(Math.abs(t.z) <= WUCHT.roll + 1e-12);
+    if (alt !== null) sprung = Math.max(sprung, Math.abs(t.x - alt)); alt = t.x;
+  }
+  assert.ok(max <= WUCHT.winkel + 1e-12 && max > WUCHT.winkel * 0.5);
+  assert.ok(sprung < WUCHT.winkel * 0.7, 'Schritt je Bild ' + sprung);
+  for (let x = 0; x < 50; x += 0.37) { const r = rauschen(x, 4); assert.ok(r >= -1 && r <= 1); }
+  assert.equal(rauschen(3, 1), rauschen(3, 1)); assert.notEqual(rauschen(3.5, 1), rauschen(3.5, 2));
+});
+
+test('Spieler: alte Schreiber (beben = min(cap, beben + x)) füllen das Trauma; Bildwackeln aus = kein Wackeln', async () => {
+  const { Spieler } = await import('../quelle/spieler.js');
+  const THREE = await import('three');
+  const kam = new THREE.PerspectiveCamera(72, 1, 0.1, 100);
+  const raum = { bewege() {} }, e = { war: () => false, rennen: false, vor: 0, seit: 0, dx: 0, dz: 0, maus: () => [0, 0] };
+  const sp = new Spieler(kam, raum, e);
+  sp.beben = Math.min(2.4, sp.beben + 0.5); assert.equal(sp.trauma.wert, 0.5);
+  sp.beben = 3; assert.equal(sp.beben, WUCHT.deckel);
+  sp.wackeln = false; sp.trauma.schritt(0.016, sp.wackeln); assert.equal(sp.beben, 0);
+});
+
+test('Vorrat: feste Plätze, frei werdende kommen zurück, voll = reihum überschreiben', () => {
+  const v = new Vorrat(4), a = [v.nimm(), v.nimm(), v.nimm(), v.nimm()];
+  assert.deepEqual([...a].sort(), [0, 1, 2, 3]); assert.equal(v.aktiv, 4);
+  const x = v.nimm(), y = v.nimm(); assert.ok(x >= 0 && x < 4 && y !== x, 'voll: reihum');
+  v.gib(2); v.gib(2); assert.equal(v.aktiv, 3, 'doppelt zurückgeben zählt einmal');
+  assert.equal(v.nimm(), 2);
+  for (let i = 0; i < 4; i++) v.gib(i); assert.equal(v.aktiv, 0);
+  for (let i = 0; i < 1000; i++) v.gib(v.nimm()); assert.equal(v.aktiv, 0);
+});
+
+test('Stimmen: höchstens n Schichten zugleich, frei, sobald eine endet', () => {
+  const s = new Stimmen(3);
+  assert.ok(s.frei(0, 1) && s.frei(0, 2) && s.frei(0, 3)); assert.equal(s.frei(0, 1), false);
+  assert.equal(s.laufend(0.5), 3); assert.ok(s.frei(1.5, 2)); assert.equal(s.laufend(1.5), 3);
+});
+
+test('Serie: Abschüsse kurz nacheinander zählen hoch, nach der Pause von vorn', () => {
+  const s = new Serie(1.6);
+  assert.equal(s.abschuss(10), 1); assert.equal(s.abschuss(11), 2); assert.equal(s.abschuss(12.5), 3);
+  assert.equal(s.abschuss(20), 1);
+  assert.equal(serieName(1), ''); assert.equal(serieName(2), 'DOUBLE KILL'); assert.equal(serieName(9), 'RAMPAGE');
+  for (let i = 0; i < 100; i++) { const w = schwank(100, 0.05); assert.ok(w >= 95 && w <= 105); }
+});
+
+test('Gefuehlbild: Aufheben nutzt festen Vorrat (Teilchen, Ringe), alles erlischt wieder; Partner ohne Puls', async () => {
+  const THREE = await import('three');
+  const { Gefuehlbild, AUFHEBEN } = await import('../quelle/gefuehlbild.js');
+  const scene = new THREE.Scene(), sp = { beben: 0, wackeln: true, fovKick: 0, tempo: 0, k: { boden: true } };
+  const g = new Gefuehlbild({ scene, spieler: sp, klang: null, dokument: null });
+  const kinder = scene.children.length, puffer = g.pos;
+  for (let i = 0; i < 40; i++) g.aufsammeln(i % 2 ? 'herz' : 'unbekannt', { x: i, z: 0 });
+  assert.equal(scene.children.length, kinder, 'keine neuen Objekte'); assert.equal(g.pos, puffer);
+  assert.ok(g.vorrat.aktiv <= g.vorrat.n);
+  assert.ok(sp.beben > 0, 'Aufheben ruckt leicht');
+  for (let i = 0; i < 200; i++) g.schritt(1 / 60);
+  assert.equal(g.vorrat.aktiv, 0); assert.equal(g.punkte.visible, false); assert.ok(g.ringe.every((m) => !m.visible));
+  sp.beben = 0; g.aufsammeln('akte', { x: 0, z: 0 }, true); assert.equal(sp.beben, 0, 'Partner: kein Ruck bei mir');
+  assert.ok(AUFHEBEN.herz.leben && AUFHEBEN._);
+  // Serie und Kick
+  assert.equal(g.abschuss(), 1); g.schritt(0.5); assert.equal(g.abschuss(), 2); assert.ok(sp.fovKick > 0);
+  sp.wackeln = false; sp.fovKick = 0; g.kick(3); assert.equal(sp.fovKick, 0, 'Bildwackeln aus: kein FOV-Kick');
+});

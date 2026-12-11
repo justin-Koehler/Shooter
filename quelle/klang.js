@@ -2,10 +2,11 @@
 //   Schicht → Kanal (Entfernung: leiser, dumpfer, mehr Hall) → fx → sanfter Kompressor → Ducking (unter Stimmen −7,5 dB)
 //   → aus (dazu Musik, Stimmen, Oberfläche) → Lautstärke → Limiter (−1,5 dBFS) → Lautsprecher.
 // Ein gemeinsamer Hall (Straße), dessen Impuls hier im Code entsteht. Rauschpuffer einmal angelegt, dann nur wiederverwendet.
-const DUCK = 0.42;
+import { Stimmen } from './gefuehl.js';
+const DUCK = 0.42, SCHICHTEN = 96;   // at most this many effect layers at once (UI layers always play)
 
 export class Klang {
-  constructor() { this.ctx = null; this.pegel = 0.7; this._zuletzt = {}; }
+  constructor() { this.ctx = null; this.pegel = 0.7; this._zuletzt = {}; this.stimmen = new Stimmen(SCHICHTEN); }
 
   // Lautstärke 0..1
   laut(v) { this.pegel = v; if (this.ctx) this.master.gain.value = v * 0.8; }
@@ -100,8 +101,11 @@ export class Klang {
     p.exponentialRampToValueAtTime(Math.min(0.0008, laut * 0.01), t + Math.max(dauer, an + halt + 0.01));
     return t + Math.max(dauer, an + halt + 0.01) + 0.02;
   }
+  // a free layer until the envelope ends? (UI sounds skip the cap: hit markers must never drop out)
+  _platz(o, t, dauer) { return o.ziel === this.ui || this.stimmen.frei(this.ctx.currentTime, t + Math.max(dauer, (o.an || 0) + (o.halt || 0)) + 0.03); }
   _stoss(dauer, freq, laut, art = 'bandpass', guete = 1, o = {}) {
     const c = this.ctx, t = c.currentTime + (o.bei || 0);
+    if (!this._platz(o, t, dauer)) return;
     const q = c.createBufferSource(); q.buffer = o.puffer || this.rauschen; q.loop = true;
     const f = c.createBiquadFilter(); f.type = art; f.frequency.setValueAtTime(freq, t); f.Q.value = guete;
     if (o.bis) f.frequency.exponentialRampToValueAtTime(o.bis, t + dauer);
@@ -111,6 +115,7 @@ export class Klang {
   }
   _ton(form, f0, f1, dauer, laut, o = {}) {
     const c = this.ctx, t = c.currentTime + (o.bei || 0);
+    if (!this._platz(o, t, dauer)) return;
     const s = c.createOscillator(); s.type = form; s.frequency.setValueAtTime(f0, t); s.frequency.exponentialRampToValueAtTime(f1, t + (o.gleit || dauer));
     const g = c.createGain(), ende = this._huelle(g.gain, t, laut, dauer, o);
     if (o.tp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.tp; s.connect(f); f.connect(g); } else s.connect(g);

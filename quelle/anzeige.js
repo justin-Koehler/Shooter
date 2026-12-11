@@ -122,9 +122,10 @@ export class Anzeige {
     this.e.woher.style.transform = `rotate(${winkel.toFixed(2)}rad)`;
   }
 
-  treffer(kopf, tot) {
+  // panzer: the shot hit armour (less goes through) – short grey-blue ticks
+  treffer(kopf, tot, panzer = false) {
     this.markerUhr = tot ? 0.32 : 0.14;
-    this.e.marker.className = tot ? 'tot an' : kopf ? 'kopf an' : 'an';
+    this.e.marker.className = tot ? 'tot an' : kopf ? 'kopf an' : panzer ? 'panzer an' : 'an';
   }
 
   banner(gross, klein = '', dauer = 2.6, art = '') {
@@ -135,7 +136,7 @@ export class Anzeige {
 
   hinweis(text, dauer = 2) { this._text('hinweis', text); this._an('hinweis', true); this.hinweisUhr = dauer; }
 
-  ziel(text) { this._text('auftrag-text', text); this._an('auftrag', !!text); }
+  ziel(text) { if (text && text !== this.alt['auftrag-text'] && this.beiZiel) this.beiZiel(text); this._text('auftrag-text', text); this._an('auftrag', !!text); }
 
   // Pfeil zum Ziel: winkel zur Blickrichtung, Entfernung in Metern; null = kein Pfeil. feind = roter Pfeil
   weg(winkel, meter, feind = false) {

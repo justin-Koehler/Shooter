@@ -1,0 +1,57 @@
+// Töne der Rückmeldung (Sprung, Sprint, Aufheben, Rüstung, Serie, Überhitzen, Menü, Auftrag) – gebaut aus den
+// Schichten von klang.js (_ton, _stoss, _metall). Jede Wiederholung streut Tonhöhe und Lautstärke ein wenig.
+// UI-Töne gehen trocken auf klang.ui (nie geduckt, nie gekappt); Körpertöne über einen nahen Kanal mit etwas Hall.
+import { schwank } from './gefuehl.js';
+
+const nah = (k) => ({ ziel: k._kanal(0, 1, 0.06) });
+
+export const TOENE = {
+  // Absprung: Stoff und Luft, ein kurzer Tritt
+  sprung(k) {
+    const o = nah(k), v = schwank(1, 0.08);
+    k._stoss(0.16, 800 * v, schwank(0.12, 0.15), 'bandpass', 0.9, { ...o, an: 0.02, bis: 1900 * v });
+    k._ton('sine', 150 * v, 85, 0.07, 0.09, o);
+  },
+  // Sprint-Ansatz: ein Luftzug
+  sprint(k) { k._stoss(0.4, schwank(650), 0.08, 'bandpass', 0.7, { ...nah(k), an: 0.09, bis: 1700 }); },
+  // Aufheben: Leben (warm, steigend), Fund (helles Glockenspiel), Waffe (schwer, Metall), Gerettet (zwei warme Töne)
+  heil(k) {
+    const o = { ziel: k.ui }, v = schwank(1, 0.02);
+    [523, 659, 784].forEach((f, i) => k._ton('sine', f * v, f * v * 1.01, 0.22, 0.09, { ...o, bei: i * 0.055 }));
+    k._stoss(0.35, 5200, 0.05, 'highpass', 0, { ...o, an: 0.05, bei: 0.05 });
+  },
+  fund(k) {
+    const o = { ziel: k.ui }, v = schwank(1, 0.02);
+    k._ton('triangle', 1047 * v, 1052 * v, 0.14, 0.1, o); k._ton('triangle', 1568 * v, 1575 * v, 0.3, 0.08, { ...o, bei: 0.07 });
+    k._metall([3140 * v, 4700 * v], 0.25, 0.025, { ...o, bei: 0.07 });
+  },
+  waffe(k) {
+    const o = nah(k);
+    k._stoss(0.12, 420, 0.3, 'lowpass', 0, o); k._metall([620, 1480, 2390, 3710], 0.5, 0.07, o);
+    TOENE.fund(k);
+  },
+  gerettet(k) { const o = { ziel: k.ui }; k._ton('sine', 440, 442, 0.18, 0.09, o); k._ton('sine', 660, 662, 0.35, 0.09, { ...o, bei: 0.11 }); },
+  // Treffer auf Rüstung: dumpfer, kürzer als Blech – man hört, dass weniger durchgeht
+  panzer(k) {
+    if (!k._frei('panzer', 0.05)) return;
+    const o = { ziel: k.ui }, v = schwank(1, 0.06);
+    k._ton('square', 230 * v, 130, 0.05, 0.035, { ...o, tp: 1400 }); k._stoss(0.04, 900 * v, 0.09, 'lowpass', 0, o);
+  },
+  // Mehrfachabschuss: so viele steigende Töne wie Abschüsse (höchstens 5)
+  serie(k, n) {
+    const o = { ziel: k.ui };
+    for (let i = 0; i < Math.min(n, 5); i++) k._ton('triangle', 880 * 2 ** (i / 4), 900 * 2 ** (i / 4), 0.12, 0.07, { ...o, bei: i * 0.06 });
+    k._stoss(0.25, 4800, 0.05, 'highpass', 0, { ...o, bei: 0.03 });
+  },
+  // Überhitzt: Zischen und zwei Warnpiepser
+  heiss(k) {
+    const o = { ziel: k.ui };
+    k._stoss(0.6, 4300, 0.14, 'highpass', 0, { ...nah(k), an: 0.04 });
+    k._ton('square', 1250, 1240, 0.06, 0.035, { ...o, tp: 3000 }); k._ton('square', 1250, 1240, 0.06, 0.035, { ...o, tp: 3000, bei: 0.12 });
+  },
+  // neues Auftragsziel: zwei leise Töne
+  ziel(k) { const o = { ziel: k.ui }; k._ton('triangle', 784, 786, 0.12, 0.06, o); k._ton('triangle', 1175, 1178, 0.25, 0.06, { ...o, bei: 0.09 }); },
+  // Menü: Klick und (leiser) Überfahren
+  klick(k) { const o = { ziel: k.ui }, v = schwank(1, 0.05); k._stoss(0.012, 3000 * v, 0.07, 'bandpass', 2, o); k._ton('triangle', 1400 * v, 1300 * v, 0.035, 0.05, o); },
+  ueber(k) { if (k._frei('ueber', 0.04)) k._ton('sine', schwank(2200, 0.04), 2150, 0.025, 0.018, { ziel: k.ui }); },
+};

@@ -55,6 +55,7 @@ import { MISSIONEN as ALLE_MISSIONEN, SPRECHER, KAPITEL as ALLE_KAPITEL } from '
 import { FOKUS, fokusAn, fokusMissionen } from './fokus.js';
 import { HELDEN, HELDEN_WAEHLBAR as ALLE_WAEHLBAR, Faeuste, FAUST, Blitz } from './helden.js';
 import { GEFUEHL, schussFaktor, Gnade } from './gefuehl.js';
+import { Gefuehlbild } from './gefuehlbild.js';
 import { Heldenbild2 } from './heldenbild2.js';
 import { baueKraefte } from './kraefte.js';
 import { Heldenbild } from './heldenbild.js';
@@ -220,6 +221,9 @@ async function start() {
   }
   const gefecht = new Gefecht({ scene, raum, modelle: mKampf || {}, leute: mLeute, M, schuss, klang, fuhrpark, spieler, kamera, r: zufall(Date.now() % 1000000), handy });
   gefecht.abreissbar = platzKoll.filter((b) => b.art === 'deckung');
+  // game feel (gefuehlbild.js): shake, FOV kick, hit-stop, pickups, multi-kills, jump/sprint/menu/objective sounds – other modules call spiel.gefuehl
+  const gefuehl = gefecht.gefuehl = new Gefuehlbild({ scene, spieler, klang, anzeige, halt: (s) => { haltBild = Math.max(haltBild, s); } });
+  anzeige.beiZiel = () => gefuehl.ton('ziel');
   // buildings you can enter: cellars and shafts below 0, and the walk graph for robots
   for (const b of W.innen || []) raum.gruben.push(...(b.gruben || []));
   gefecht.schlacht.innen = W.innen || [];
@@ -233,7 +237,7 @@ async function start() {
   // Was gerade läuft: 'menue', 'frei', 'wellen' oder 'kampagne'
   const lauf = { art: 'menue', pause: false, pauseSeit: 0, tot: 0, wellen: null, punkte: 0, roboter: 0, kampagne: null, marke: null, siegUhr: 0 };
   const spiel = { scene, kamera, bild, himmel, wetter, luft, blaster, schuss, klang, spieler, verkehr, fuhrpark, raum, W, M, T, eingabe, gefecht, anzeige, lauf, zeit, stufe, uhr: 0, modelle: { stadt: mStadt, autos: mAutos, kampf: mKampf } };
-  spiel.leit = leit; spiel.lauf = lauf; window.__spiel = spiel;
+  spiel.leit = leit; spiel.lauf = lauf; spiel.gefuehl = gefuehl; window.__spiel = spiel;
   const kraefteC = { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, bild2, schuss, raum, lauf, blaster, faeuste, blitzK, handy };
   const kraefte = baueKraefte(kraefteC);
   const brenner = spiel.brenner = new Brenner(), flaschen = spiel.flaschen = gefecht.flaschen = new Flaschen(), feuerbild = new Feuerbild(scene), qualm = new Flakbild(scene), glut = new Glut(), GLUT_WURF = 24;
@@ -1308,7 +1312,8 @@ async function start() {
       schuss.feuer(schuss.muendungsOrt(kamera, _m), z.punkt, z.normale, z.kasten, z.robot ? (z.tot ? 2 : 1) : 0);
       if (z.robot) {
         const voll = z.robot.kopf || z.robot.kern;
-        anzeige.treffer(voll, z.tot); klang.marker(z.tot, voll);
+        const zl = gefecht.schlacht.zahlen[gefecht.schlacht.zahlen.length - 1], panzer = !!zl && zl.g === z.robot.g && zl.art === 'panzer';
+        anzeige.treffer(voll, z.tot, panzer); klang.marker(z.tot, voll); if (panzer && !z.tot) gefuehl.ton('panzer');
         // weight (Justin, 10 Dec: the hits felt like toys): the metal rings, sparks fly back, the view kicks a little
         klang.blech(z.punkt.distanceTo(kamera.position) / 10, false);
         schuss.funkenWurf(z.punkt, z.normale || { x: 0, y: 1, z: 0 }, voll ? 14 : 7, [1.0, 0.75, 0.35], voll ? 9 : 6);
@@ -1317,7 +1322,7 @@ async function start() {
       }
       else if (z.schiff) { anzeige.treffer(false, z.tot); klang.marker(z.tot); }
       else if (z.ding) { anzeige.treffer(false, false); klang.marker(false); }
-      spieler.rueckstoss += 0.011;
+      spieler.rueckstoss += 0.011; gefuehl.kick(0.45);
       spieler.gier += (Math.random() - 0.5) * 0.004;
       klang.schuss();
     }
@@ -1394,6 +1399,7 @@ async function start() {
         else if (e.typ === 'geblockt') { glut.geblockt(e.schaden); kraefte.superK.ladung = Math.min(100, kraefte.superK.ladung + e.schaden * 0.9); heldenbild.schildTreffer(); spieler.beben = Math.min(1.2, spieler.beben + 0.25); anzeige.schaden(winkelZu(spieler, e.x, e.z), 0.15); }
         else if (e.typ === 'beben') spieler.beben = Math.min(2.2, spieler.beben + e.stark);
         else if (e.typ === 'tot') {
+          gefuehl.abschuss(e.g);   // multi-kill: sound and lettering
           // every kill bangs: a blast at the robot, a fan of sparks, the view shakes with distance, a short freeze
           { const g = e.g, w = Math.hypot(g.k.x - spieler.k.x, g.k.z - spieler.k.z), gross = g.art === 'brecher' ? 1.8 : g.art === 'koloss' ? 3 : g.art === 'krabbler' ? 0.3 : 1;
             _o.set(g.k.x, g.k.y + (g.a.h || 1.5) * 0.6, g.k.z);
@@ -1412,7 +1418,7 @@ async function start() {
           lauf.roboter++; if (lauf.wellen) { const pk = punkteFuer(e.g.art, lauf.wellen.welle, e.kopf); lauf.punkte += pk; anzeige.hinweis(`+${pk}${e.kopf ? '  Headshot' : ''}`, 0.9); } }
         else if (e.typ === 'schiffAbgeschossen') { if (lauf.wellen) lauf.punkte += 400; anzeige.hinweis('Landing ship down  +400', 1.6); }
         else if (e.typ === 'gesammelt' && e.ding.art === 'herz') anzeige.hinweis('+35 health', 1.2);
-        else if (e.typ === 'gesammelt' && e.ding.art === 'kaffee') { klang.sammeln(); anzeige.hinweis('Coffee. Hot, black, too sweet – Ruiz made it', 2.5); }
+        else if (e.typ === 'gesammelt' && e.ding.art === 'kaffee') { anzeige.hinweis('Coffee. Hot, black, too sweet – Ruiz made it', 2.5); }
         else if (e.typ === 'gesammelt' && e.ding.art === 'axt') { lauf.waffen = 'axt'; waffe = 'axt'; axt.ziehe(); klang.blech(0, false); klang.schwung(true); anzeige.hinweis('The fire axe – left click strike, right click sweep, flick the mouse to change your guard', 4); }
         else if (e.typ === 'gesammelt' && e.ding.art === 'akte') { anzeige.hinweis(e.ding.satz || 'A document', 5); klang.marker(true); }
         else if (e.typ === 'gesammelt' && (e.ding.art === 'bewohner' || e.ding.art === 'kater')) {
@@ -1542,7 +1548,7 @@ async function start() {
           _u.set((Math.random() - 0.5) * 0.4, 1, (Math.random() - 0.5) * 0.4).applyQuaternion(kamera.quaternion).normalize();
           schuss.funkenWurf(_o, _u, hh > 0.9 ? 3 : 1, hh > 0.9 ? [1.0, 0.85, 0.5] : FEUER, 2.5);
         }
-        if (brenner.ueberhitzt && !warHeiss && !brenner.weiss) anzeige.hinweis('HOT – right click vents it', 1.0);
+        if (brenner.ueberhitzt && !warHeiss && !brenner.weiss) { anzeige.hinweis('HOT – right click vents it', 1.0); gefuehl.ton('heiss'); }
         warHeiss = brenner.ueberhitzt;
       } else if (H === 'granit' && bildNr % 4 === 0) anzeige.funke(true, glut.wert / 100, glut.weiss ? 'weiss' : 'granit', null, null);
       else if (H !== 'funke' && H !== 'granit') anzeige.funke(false);
@@ -1556,6 +1562,7 @@ async function start() {
       anzeige.schritt(dt);
     }
 
+    gefuehl.schritt(dt, schuss.uF.uHoehe.value);
     schuss.schritt(dt, kamera, spieler, himmel, istFunke ? (blaster.laedt ? 1 - blaster.rest / blaster.ladezeit + 0.001 : 0) : kraefte.laedt(H), blick, raum);
     heldenbild.schritt(dt, kamera, spieler, { block: faeuste.block, ansturm: faeuste.ansturm > 0, sturz: H === 'granit' ? faeuste.sturz : false, feuert: volta.feuert, schwebt: spieler.schwebt, energie: volta.energie / 100, sprung: volta.imSprung });
     bild2.schritt(dt, kamera, spieler, kraefte.Z);

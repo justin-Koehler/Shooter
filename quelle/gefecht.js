@@ -402,15 +402,15 @@ export class Gefecht {
         aus.push({ typ: 'beben', stark: Math.max(0, 1.2 - weit(d.x, d.z) / 30) });
         aus.push(e);
       } else if (e.typ === 'gesammelt') {
-        K.sammeln();
-        this.schuss.funkenWurf(_p.set(d.x, 1, d.z), OBEN, 14, d.art === 'herz' ? [0.3, 1.0, 0.55] : [0.3, 0.8, 1.0], 4);
+        if (this.gefuehl) this.gefuehl.aufsammeln(d.art, d);   // particles, light ring, sound, HUD pulse (gefuehlbild.js)
+        else { K.sammeln(); this.schuss.funkenWurf(_p.set(d.x, 1, d.z), OBEN, 14, d.art === 'herz' ? [0.3, 1.0, 0.55] : [0.3, 0.8, 1.0], 4); }
         if (d.art === 'herz') this.held.heile(35);
         aus.push(e);
       }
     }
     // co-op host: the partner can pick things up too (residents, cases) – no healing for the host from that
     const P = this.schlacht.partner;
-    if (P && !P.tot && !this.fern) for (const e of this.dinge.schritt(P, 0)) { B.entferne(e.ding); if (e.typ === 'gesammelt') { K.sammeln(); e.partner = true; aus.push(e); } }
+    if (P && !P.tot && !this.fern) for (const e of this.dinge.schritt(P, 0)) { B.entferne(e.ding); if (e.typ === 'gesammelt') { if (this.gefuehl) this.gefuehl.aufsammeln(e.ding.art, e.ding, true); else K.sammeln(); e.partner = true; aus.push(e); } }
     this.held.schritt(dt);
     this._schiffe(dt, aus, weit);
     if (this.physik) this._physik(dt, aus, weit);

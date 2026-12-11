@@ -59,3 +59,69 @@ export class Gnade {
   // Am Ende einer Welle: Faktor für die nächste Pause. Danach zählt die neue Welle.
   wellenende() { const f = this.ohneTreffer ? GEFUEHL.druckPause : 1; this.ohneTreffer = true; return f; }
 }
+
+// --- Wucht: Rückmeldung auf jede Aktion (reine Regeln; Bild und Ton in gefuehlbild.js, gefuehlklang.js)
+export const WUCHT = {
+  voll: 1.2,      // so viel spieler.beben ist volles Trauma (1)
+  deckel: 1.5,    // mehr wird nicht gespeichert: auch ein Riesenknall wackelt keine Sekunde
+  abbau: 1.6,     // beben pro Sekunde, linear (Trauma-Modell)
+  winkel: 0.04,   // rad Nicken/Gieren bei vollem Trauma (≈ 2,3°) – Wackeln = Trauma²
+  roll: 0.016,    // rad Rollen bei vollem Trauma: wenig, Rollen macht am ehesten übel
+  takt: 15,       // Hz des glatten Rauschens: zügig, aber kein Flimmern
+  kickAbbau: 14,  // FOV-Kick klingt so schnell ab (1/s)
+  kickMax: 5,     // Grad
+  serie: 1.6,     // Abschüsse mit höchstens so viel Abstand (s) bilden eine Serie
+};
+
+// glattes Wertrauschen −1..1 (Kosinus-Übergang); saat trennt die Achsen
+const _hash = (i, s) => { let h = Math.imul(i, 374761393) + Math.imul(s, 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) & 0xffff) / 32767.5 - 1; };
+export function rauschen(x, saat = 0) {
+  const i = Math.floor(x), u = (1 - Math.cos((x - i) * Math.PI)) * 0.5;
+  return _hash(i, saat) * (1 - u) + _hash(i + 1, saat) * u;
+}
+
+// Trauma: Treffer füllen es (zu), es fällt linear; das Bild wackelt mit Trauma² – kleine Stöße fast nicht, große deutlich.
+// wert in den Einheiten von spieler.beben (alle bisherigen Aufrufer bleiben gültig); x, y, z = Winkel für Nicken, Gieren, Rollen.
+export class Trauma {
+  constructor(w = WUCHT) { this.w = w; this.wert = 0; this.zeit = 0; this.x = 0; this.y = 0; this.z = 0; }
+  setze(v) { this.wert = Math.min(this.w.deckel, Math.max(0, v || 0)); }
+  zu(s) { this.setze(this.wert + s); }
+  get trauma() { return Math.min(1, this.wert / this.w.voll); }
+  get staerke() { const t = this.trauma; return t * t; }
+  schritt(dt, an = true) {
+    this.setze(an ? this.wert - this.w.abbau * dt : 0);
+    this.zeit += dt;
+    const s = this.staerke, p = this.zeit * this.w.takt;
+    this.x = s * this.w.winkel * rauschen(p, 1); this.y = s * this.w.winkel * rauschen(p, 2); this.z = s * this.w.roll * rauschen(p, 3);
+    return s;
+  }
+}
+
+// Fester Vorrat an Plätzen (Teilchen, Ringe): nimm() gibt einen freien, sonst reihum einen belegten. Keine Speicheranlage im Spiel.
+export class Vorrat {
+  constructor(n) { this.n = n; this.frei = new Int32Array(n); this.lebt = new Uint8Array(n); this.nFrei = n; this.zeiger = 0; for (let i = 0; i < n; i++) this.frei[i] = n - 1 - i; }
+  nimm() {
+    if (this.nFrei > 0) { const i = this.frei[--this.nFrei]; this.lebt[i] = 1; return i; }
+    const i = this.zeiger; this.zeiger = (i + 1) % this.n; return i;
+  }
+  gib(i) { if (!this.lebt[i]) return; this.lebt[i] = 0; this.frei[this.nFrei++] = i; }
+  get aktiv() { return this.n - this.nFrei; }
+}
+
+// Höchstzahl gleichzeitiger Klangschichten: frei(jetzt, ende) belegt einen Platz bis ende, sonst false.
+export class Stimmen {
+  constructor(n) { this.ende = new Float64Array(n); }
+  frei(jetzt, ende) { const e = this.ende; for (let i = 0; i < e.length; i++) if (e[i] <= jetzt) { e[i] = ende; return true; } return false; }
+  laufend(jetzt) { let n = 0; for (const t of this.ende) if (t > jetzt) n++; return n; }
+}
+
+// Tonhöhe/Lautstärke leicht streuen, damit Wiederholungen nicht nerven
+export const schwank = (basis, anteil = 0.06, r = Math.random) => basis * (1 + (r() * 2 - 1) * anteil);
+
+// Mehrfachabschuss: abschuss(t) liefert die Länge der laufenden Serie
+export class Serie {
+  constructor(fenster = WUCHT.serie) { this.fenster = fenster; this.n = 0; this.t = -1e9; }
+  abschuss(t) { this.n = t - this.t <= this.fenster ? this.n + 1 : 1; this.t = t; return this.n; }
+}
+const SERIE = ['', '', 'DOUBLE KILL', 'TRIPLE KILL', 'QUAD KILL', 'RAMPAGE'];
+export const serieName = (n) => (n < 2 ? '' : SERIE[Math.min(n, 5)]);
