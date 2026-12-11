@@ -143,7 +143,8 @@ export class Kampfbild {
   // ausSchiff: fällt aus einem Landeschiff (keine Lichtsäule)
   dazu(g, ausSchiff = false) {
     if (g.a.schwarm) { this.schwarm.dazu(g); return; }
-    const o = this._figur(g.art, g.a);
+    const o = g.figur ? g.figur() : this._figur(g.art, g.a);
+    if (g.figur) o.traverse((x) => { if (x.isMesh) x.userData.mat = x.material; });
     this.gruppe.add(o);
     this.bilder.set(g.nr, { o, g, blitz: false, feuer: 0 });
     if (ausSchiff) return;
@@ -259,6 +260,7 @@ export class Kampfbild {
         if (T.rumpf) T.rumpf.rotation.z = (g.art === 'brecher' && g.tempo > 6 ? -0.25 : 0) - stampf * 0.2;
         if (stampf > 0 && T.bein_r) T.bein_r.rotation.z = Math.sin(stampf * Math.PI) * 0.9;
       }
+      if (o.userData.pose) o.userData.pose(g, b, dt);   // a figure's own moves (baustelle.js: the demolition unit's guard)
       if (g.boss) this.boss.pose(g.boss, o, T, dt);
       // schwer beschädigte Roboter rauchen
       if (g.leben < g.max * 0.35 && Math.random() < dt * (g.art === 'koloss' ? 10 : 4)) this.rauch.puff(k.x, k.y + g.a.h * 0.75, k.z, g.a.h * 0.35, 0.8, 'rauch');

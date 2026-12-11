@@ -71,6 +71,8 @@ export class Gefecht {
     if (opt && opt.wache) { g.wacht = true; g.fest = true; }
     if (opt && opt.ruestung) g.ruestung = opt.ruestung;   // an armoured one (the prologue's demolition robot): big enough for the axe duel
     if (opt && opt.y !== undefined) { g.k.y = opt.y; g.ausSchiff = true; g.uhr = g.a.flug ? 0.5 : 1.15; }
+    if (opt && opt.h) { g.a = { ...g.a, h: opt.h }; g.k.h = opt.h; }   // its own size (the prologue's builders)
+    if (opt && opt.figur) g.figur = opt.figur;                         // its own look: () => Object3D (front +x, parts like the legion)
     if (art === 'koloss') this._boss(g);
     this.bild.dazu(g, !!(opt && opt.y !== undefined));
     return g;
