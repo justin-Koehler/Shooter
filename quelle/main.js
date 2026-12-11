@@ -563,7 +563,10 @@ async function start() {
   const platzD = (mehr) => Object.assign({ gefecht, anzeige, klang, held, spieler, merk, handy, get menue() { return menue; }, mitte: GB ? [GB.start.blick.x, GB.start.blick.z] : [0, 0],
     haltMit: (s) => haltMit(s), vollesMagazin: () => vollesMagazin(), platzAn: (an) => platzAn(an), zeitlupe: (t) => { zeitlupe = Math.max(zeitlupe, t); },
     skillPunkt: (w) => skillPunkt(platzPunkte(skill, w), `plaza wave ${w}`), marke: (m) => { lauf.marke = m; }, gerettet: () => lauf.gerettet || 0 }, mehr);   // menue is a getter: it is made further down
-  const platz = new PlatzLauf(platzD({ fern: (m) => { if (koop.wirt()) netz.sende('pl', m); } }));
+  // the wave mode's big moments get the shared game feel (shake, kick, sounds)
+  const platzFx = { welle: [0.35, 'ziel'], geschafft: [0.5, 'ziel'], combo: [0.12, null], kraft: [0.25, null], bake: [0.6, null] };
+  const platz = new PlatzLauf(platzD({ fern: (m) => { if (koop.wirt()) netz.sende('pl', m); },
+    gefuehl: (art) => { const f = platzFx[art]; if (!f) return; gefuehl.beben(f[0]); gefuehl.kick(f[0]); if (f[1]) gefuehl.ton(f[1]); } }));
   const platzGast = new PlatzGast(platzD({ sende: (m) => { if (koop.gast()) netz.sende('pl', m); } }));
   netz.an('pl', (m) => { if (koop.wirt() && lauf.platz) platz.vomGast(m); else if (lauf.art === 'mit') platzGast.nachricht(m); });
 
