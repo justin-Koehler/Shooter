@@ -148,7 +148,7 @@ export class Menue {
   // between plaza waves: three upgrades to choose from
   gaben(liste, welle) {
     $('gabe-titel').textContent = `Wave ${welle} is coming – choose an upgrade`;
-    $('gabe-liste').replaceChildren(...liste.map((g, i) => {
+    $('m-gabe').replaceChildren($('gabe-titel'), ...liste.map((g, i) => {   // buttons straight in the panel: the panel's button style
       const b = document.createElement('button'), n = document.createElement('b'), t = document.createElement('small');
       b.dataset.a = 'gabe'; b.dataset.w = g.id; if (!i) b.className = 'haupt';
       n.textContent = g.name; t.textContent = g.text; b.append(n, t); return b;
