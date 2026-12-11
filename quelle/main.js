@@ -1033,6 +1033,7 @@ async function start() {
   gefecht.bild.extra = { axt: () => { const o = axtModell(); if (o) o.rotation.z = Math.PI / 2; return o; }, kaffee: () => { const t = ereignisse.kaffee && ereignisse.kaffee.teil && ereignisse.kaffee.teil.tasse; if (t) t.visible = false; return kaffeeTasse(); } };   // the pickup replaces the table's own mug
   { const m = axtModell(); if (m) schuss.setzeAxtModell(m); }
   ereignisse.w.bauModelle = mBaustelle; ereignisse.w.figurStoff = figurStoff;
+  partnerbild.nutzeModelle(mHelden, figurStoff);   // the co-op partner as the real hero model (capsules without it)
   let selbstFigur = null;
   if (mHelden && mHelden.held_funke) {
     selbstFigur = alsObjekt(mHelden.held_funke, figurStoff); selbstFigur.visible = false; scene.add(selbstFigur);

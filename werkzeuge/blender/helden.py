@@ -49,7 +49,7 @@ def main():
     for w in wurzeln:
         n, hoehe, zmin = H.bericht(w)
         zahlen[w.name] = n
-        grenze = 35000
+        grenze = 52000 if w.name == 'held_volta' else 35000
         assert n <= grenze, '%s: %d Dreiecke' % (w.name, n)
         assert abs(zmin) < 0.003, '%s steht nicht auf z = 0 (%.4f)' % (w.name, zmin)
     if len(namen) == len(HELDEN) or '+glb' in args:
@@ -59,7 +59,7 @@ def main():
         B.buehne()
         for w in wurzeln:
             name = w.name[5:]
-            hoehe = {'granit': 2.1, 'volta': 1.75}.get(name, 1.85)
+            hoehe = {'granit': 2.1, 'volta': 1.85}.get(name, 1.85)
             blick = (0.41, -0.91, 0.0)                                         # wie in der Lobby (Figur um −0.42 gedreht)
             B.bild(w, os.path.join(H.BILDER, 'held_%s.png' % name), hoehe, blick)
             if '+nah' in args:

@@ -1,6 +1,7 @@
-// The other player, seen from outside: a simple body in the hero's colour, a light so you find each other in the dark,
-// and a name over the head.
+// The other player, seen from outside: the hero's own model from helden.glb (werkzeuge/blender/helden.py) – or, without it,
+// a simple body in the hero's colour – a light so you find each other in the dark, and a name over the head.
 import * as THREE from 'three';
+import { alsObjekt } from './modelle.js';
 
 const FARBE = { funke: 0xff7a1f, volta: 0xb48cff, granit: 0x9aa4b2 };
 const NAME = { funke: 'FUNKE', volta: 'VOLTA', granit: 'GRANIT' };
@@ -20,11 +21,29 @@ function schild(text, farbe) {
 export class Partnerbild {
   constructor(scene) {
     this.scene = scene; this.gruppe = new THREE.Group(); this.gruppe.visible = false; scene.add(this.gruppe);
-    this.held = null; this.schritt = 0;
+    this.held = null; this.schritt = 0; this.t = 0; this.modelle = null; this.stoff = null; this.figur = null;
   }
+  // the hero models (ladeGlb result) and the material per kind; rebuilds the current partner
+  nutzeModelle(modelle, stoff) { this.modelle = modelle || null; this.stoff = stoff; if (this.held) this._baue(this.held); }
   _baue(held) {
     const g = this.gruppe; while (g.children.length) g.remove(g.children[0]);
     const f = FARBE[held] || 0xffffff;
+    const m = this.modelle && this.modelle['held_' + held];
+    this.figur = null;
+    if (m) {
+      const fig = this.figur = alsObjekt(m, this.stoff);
+      fig.rotation.y = Math.PI;   // the models face +z, the player's yaw 0 looks down −z
+      const T = fig.teil;
+      for (const n of ['bein_l', 'bein_r', 'arm_l', 'arm_r', 'kopf', 'rumpf']) if (T[n]) T[n].userData.ruhe = T[n].rotation.clone();
+      if (T.rumpf) T.rumpf.userData.y0 = T.rumpf.position.y;
+      const licht = new THREE.PointLight(f, 6, 9, 2); licht.position.y = 2.3;
+      const ring = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.7, 28), new THREE.MeshBasicMaterial({ color: f, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }));
+      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04;
+      const name = schild(NAME[held] || held.toUpperCase(), f); name.position.y = 2.45;
+      g.add(fig, licht, ring, name);
+      this.ring = ring; this.held = held;
+      return;
+    }
     const anzug = new THREE.MeshStandardMaterial({ color: 0x2a2f3a, roughness: 0.7, metalness: 0.2 });
     const farbe = new THREE.MeshStandardMaterial({ color: f, emissive: f, emissiveIntensity: 0.6, roughness: 0.5 });
     const koerper = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 0.75, 4, 10), anzug); koerper.position.y = 1.05;
@@ -39,7 +58,7 @@ export class Partnerbild {
     const name = schild(NAME[held] || held.toUpperCase(), f); name.position.y = 2.35;
     for (const m of [koerper, brust, kopf, visier]) m.castShadow = true;
     g.add(koerper, brust, kopf, visier, licht, ring, name);
-    this.held = held;
+    this.ring = ring; this.held = held;
   }
   // p: { x, y (feet), z, gier, held, tempo, tot }
   zeige(p, dt) {
@@ -48,9 +67,22 @@ export class Partnerbild {
     const g = this.gruppe; g.visible = true;
     g.position.set(p.x, p.y, p.z); g.rotation.y = p.gier || 0;
     this.schritt += dt * Math.min(12, (p.tempo || 0) * 1.6);
+    this.t += dt;
     const w = Math.sin(this.schritt) * Math.min(0.7, (p.tempo || 0) * 0.1);
-    this.beine[0].rotation.x = w; this.beine[1].rotation.x = -w;
-    this.arme[0].rotation.x = -w; this.arme[1].rotation.x = w;
     g.rotation.z = p.tot ? Math.PI / 2 : 0;
+    if (!this.figur) {
+      this.beine[0].rotation.x = w; this.beine[1].rotation.x = -w;
+      this.arme[0].rotation.x = -w; this.arme[1].rotation.x = w;
+      return;
+    }
+    // model: legs walk (Volta hovers: legs trail and the body bobs, she does not stride), arms swing a little, breathing
+    const T = this.figur.teil, ruhe = (n) => T[n] && T[n].userData.ruhe;
+    const steigt = this.yAlt === undefined ? 0 : (p.y - this.yAlt) / Math.max(dt, 1e-3); this.yAlt = p.y;
+    this.schwebe = (this.schwebe || 0) + ((p.held === 'volta' && Math.abs(steigt) > 0.4 ? 1 : 0) - (this.schwebe || 0)) * Math.min(1, dt * 3);
+    const sw = this.schwebe, schritt = w * (1 - sw), lage = 0.25 * sw;
+    for (const [n, s] of [['bein_l', 1], ['bein_r', -1]]) if (ruhe(n)) T[n].rotation.x = ruhe(n).x + s * schritt + lage * (s > 0 ? 1 : 0.6);
+    for (const [n, s] of [['arm_l', -1], ['arm_r', 1]]) if (ruhe(n)) T[n].rotation.x = ruhe(n).x + s * schritt * 0.35 + 0.02 * Math.sin(this.t * 1.7 + s);
+    if (T.rumpf) T.rumpf.position.y = T.rumpf.userData.y0 + 0.008 * Math.sin(this.t * 1.7) + (p.held === 'volta' ? 0.025 * Math.sin(this.t * 2.3) * sw : 0);
+    this.ring.visible = sw < 0.5;
   }
 }

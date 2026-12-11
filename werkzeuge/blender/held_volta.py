@@ -1,310 +1,316 @@
-"""Volta, "The Storm Wing" (#b48cff): früher Freileitungsmonteurin im Umspannwerk von Lighthaven, heute reitet sie den Sturm.
-Dunkler Sturmanzug (Nachtblau) mit violetten Panzerschalen und elektrisch-gelben Warnkanten, Sturmhandschuhe mit Kupferspulen
-und leuchtendem Kern auf dem Handrücken (der Kettenblitz), Sturmrucken mit vier technischen Leitflossen (Kondensatorplatten,
-keine Federn), der Blitzstab (Wurfstab) im Halfter am linken Oberschenkel. Gesicht frei: hoher Zopf, Pony mit gelber Strähne,
-Funk am Ohr. Haltung: Standbein rechts, rechte Hand in der Hüfte, links eine Blitzkugel in der Hand.
-Aufbau wie Funke: rumpf -> kopf, arm_l, arm_r, waffe (Blitzstab, Kind 'muendung'); bein_l, bein_r. ~1.75 m.
+"""Volta, "The Storm Wing" (#b48cff): once a high-voltage lineworker at the Lighthaven substation, now she rides the storm.
+Shape language: one big asymmetric feature – a storm coil on her back, rising over her LEFT shoulder (ceramic insulator stack,
+copper winding, a toroid crown with a violet core) – balanced by a cream ceramic pauldron on her RIGHT shoulder.
+Palette: dark indigo suit (dark mass), cream ceramic + silver-white hair (light masses), saddle leather + copper (warm mid),
+violet light as the one signature accent (crown, gauntlet coils and cores, goggle lenses, pack jets, rod ball).
+Lineworker story: leather lineman's belt with D-rings and a safety strap, pliers in the pouch, climbing gaffs on the inner
+calves, thick rubber gauntlets with coil rings (they match the first-person hands in heldenbild.js), a 1930s lightning rod
+(copper spike, insulator grip, glass ball) in a holster on the right thigh – the rod she throws.
+Pose: weight on the right leg, right fist on the hip, a ball of lightning in the raised left hand.
+Parts as helden.py: rumpf -> kopf, arm_l, arm_r, waffe (rod, child 'muendung'); bein_l, bein_r. Skull top 1.70 m.
 """
 import math
 from mathutils import Vector, Matrix
 from gemeinsam import mat
-from helden_teile import V, RAD, loft, band, auf_rumpf, riemen, ellbogen, glieder, stab, rohr, kurve, prisma, an
-from helden_form import (glied, klotz, schale, kugelform, blob, fein, huellring, verforme, haltung, drehung, gesicht, hand)
+from helden_teile import V, RAD, loft, band, auf_rumpf, riemen, ellbogen, glieder, stab, prisma, an, backe
+from helden_form import glied, klotz, schale, kugelform, fein, verforme, haltung, drehung, hand
+from held_volta_form import drehteil, torus
+from held_volta_kopf import kopf
 
 ST = [   # (z, cx, cy, rx, ry_vorn, ry_hinten, n)
-    (0.78, 0, 0.012, 0.120, 0.080, 0.096, 2.2), (0.86, 0, 0.012, 0.157, 0.098, 0.122, 2.3), (0.94, 0, 0.008, 0.148, 0.092, 0.108, 2.3),
-    (1.02, 0, 0.002, 0.108, 0.076, 0.080, 2.2), (1.10, 0, -0.004, 0.120, 0.090, 0.084, 2.3), (1.18, 0, -0.012, 0.142, 0.116, 0.092, 2.4),
-    (1.25, 0, -0.010, 0.160, 0.110, 0.096, 2.5), (1.31, 0, -0.004, 0.171, 0.096, 0.096, 2.5), (1.36, 0, 0.000, 0.160, 0.086, 0.090, 2.4),
+    (0.78, 0, 0.012, 0.122, 0.082, 0.098, 2.2), (0.86, 0, 0.012, 0.158, 0.098, 0.122, 2.3), (0.94, 0, 0.008, 0.146, 0.090, 0.106, 2.3),
+    (1.02, 0, 0.002, 0.104, 0.074, 0.078, 2.2), (1.10, 0, -0.004, 0.118, 0.088, 0.084, 2.3), (1.18, 0, -0.012, 0.142, 0.114, 0.092, 2.4),
+    (1.25, 0, -0.010, 0.164, 0.110, 0.096, 2.5), (1.31, 0, -0.004, 0.176, 0.096, 0.096, 2.5), (1.36, 0, 0.000, 0.164, 0.086, 0.090, 2.4),
     (1.40, 0, 0.004, 0.126, 0.072, 0.074, 2.3), (1.435, 0, 0.006, 0.064, 0.054, 0.058, 2.1)]
 MITTE, SCHUB = V(0, 0, 0.96), V(-0.016, 0, 0)
 BECKEN, BRUST = (5.0, -4.0), (-3.0, 10.0)
 AUGE, HALS = V(0, -0.002, 1.588), V(0, 0.008, 1.425)
-S0 = 0.188
+S0 = 0.192
+LIFT = 0.05            # the upper body sits this much higher than the old figure: longer legs, shorter torso after scaling
+SCHAEDEL = 1.70        # skull top after scaling (the hair and the coil rise above it)
 
 
 def farben():
-    return dict(anzug=mat('matt', '1d2242'), anzug2=mat('matt', '141830'), platte=mat('lack', '5b3fc4'), platte2=mat('lack', '2c2f5e'),
-                gelb=mat('lack', 'ffd21a'), violett=mat('leucht', 'c8a6ff'), cyan=mat('leucht', '6fe6ff'), kupfer=mat('chrom', 'c8773a'),
-                dunkel=mat('panzer', '23263a'), gurt=mat('gummi', '17181f'), hand=mat('gummi', '262a48'), sohle=mat('gummi', '111214'),
-                haut=mat('matt', 'd29a7a'), auge=mat('matt', '3f5fc8'), weiss=mat('matt', 'ece6e2'), braue=mat('matt', '231a2e'),
-                lippe=mat('matt', 'b8566a'), haar=mat('matt', '241c36'), glas=mat('glas', '2a5f7a'))
+    return dict(anzug=mat('matt', '232846'), anzug2=mat('matt', '171a30'), platte=mat('lack', '3c3a86'), dunkel=mat('panzer', '1f2236'),
+                keramik=mat('lack', 'efe6d2'), leder=mat('matt', '7a4a2c'), leder2=mat('matt', '4b2e20'), kupfer=mat('metall', 'd08040'),
+                chrom=mat('chrom', 'cfd3dc'), violett=mat('leucht', 'b48cff'), kern=mat('leucht', 'efe4ff'), gelb=mat('lack', 'f2c230'),
+                hand=mat('gummi', '2b2244'), sohle=mat('gummi', '121216'), haut=mat('matt', 'deaa8c'), auge=mat('matt', '6a4fd0'),
+                weiss=mat('matt', 'f2eeea'), braue=mat('matt', '2a2436'), lippe=mat('matt', 'b25866'), haar=mat('matt', 'e8eaf4'),
+                haar2=mat('matt', '4a4660'))
 
 
-def kante(name, pts, F, r=0.0045, m='gelb'):
-    """Schmale Kante (gelb) oder Leuchtnaht durch Punkte."""
-    return glied(name, pts, [r] * len(pts), F[m], (0, 0, 1), 6, 2.0, 'flach', 3)
+def ring_um(name, p, d, r, dicke, breite, m, ecken=18):
+    """Flat band around an axis (coil ring, strap loop)."""
+    return drehteil(name, [(r, -breite / 2), (r + dicke, -breite / 2 + dicke * 0.5), (r + dicke, breite / 2 - dicke * 0.5), (r, breite / 2)], p, d, m, ecken)
 
 
-# ------------------------------------------------------------------------------------------------ Rumpf und Rucken
+# ------------------------------------------------------------------------------------------------ Torso
 
 def rumpf(F):
     sf = fein(ST, 2)
     R = [loft('anzug', sf, F['anzug'], 28, winkel=70)]
-    for q in R[0].data.vertices:                       # Brust
+    for q in R[0].data.vertices:                       # bust
         x, y, z = q.co
         if y < 0:
             q.co.y -= 0.022 * math.exp(-((abs(x) - 0.068) / 0.055) ** 2 - ((z - 1.19) / 0.055) ** 2) * min(1.0, -y / 0.06)
-    # Brustpanzer: violettes Feld des Anzugs mit V-Unterkante (gelbe Kante), gelber Blitz, Leuchtnähte zur Taille
-    unten = lambda x: 1.085 + 0.50 * abs(x)
+    # lacquered chest plate (V lower edge, copper trim); the suit stays dark below
+    unten = lambda x: 1.090 + 0.55 * abs(x)
     R[0].data.materials.append(F['platte'])
     for pg in R[0].data.polygons:
         x, y, z = pg.center
-        if y < -0.03 and unten(x) < z < 1.335 - 0.9 * max(0.0, abs(x) - 0.10) and abs(x) < 0.15:
+        if y < -0.02 and unten(x) < z < 1.345 - 0.9 * max(0.0, abs(x) - 0.11) and abs(x) < 0.16:
             pg.material_index = 1
-    R.append(kante('brustrand', [auf_rumpf(sf, x, unten(x) - 0.002, True, 0.005)[0] for x in (-0.135, -0.09, -0.045, 0.0, 0.045, 0.09, 0.135)], F, 0.0045))
-    p, n = auf_rumpf(sf, 0.0, 1.27, True, 0.040)
-    blitz = [(x * 1.5, z * 1.5) for x, z in [(-0.022, 0.052), (0.016, 0.052), (0.002, 0.012), (0.024, 0.012), (-0.020, -0.058), (-0.005, -0.006), (-0.026, -0.006)]]
-    R.append(an(prisma('blitz', blitz, 0.010, F['gelb'], 0.002), p, V(1, 0, 0), V(0, 0.25, 1)))
+    R.append(glied('brustrand', [auf_rumpf(sf, x, unten(x) - 0.002, True, 0.005)[0] for x in (-0.14, -0.093, -0.047, 0.0, 0.047, 0.093, 0.14)],
+                   [(0.0065, 0.0045)] * 7, F['kupfer'], (0, 0, 1), 6, 2.0, 'flach', 3))
+    # voltmeter on the left breast: chrome bezel, cream dial, violet needle
+    p, n = auf_rumpf(sf, 0.088, 1.305, True, 0.004)
+    R.append(drehteil('messer', [(0.0, 0.0), (0.030, 0.0), (0.033, 0.006), (0.031, 0.013), (0.0, 0.013)], p, n, F['chrom'], 20))
+    R.append(drehteil('skala', [(0.025, 0.0130), (0.0, 0.0145)], p, n, F['keramik'], 20))
+    q = Vector((-0.6, 0, 0.8)); q = (q - n * q.dot(n)).normalized()
+    R.append(glied('zeiger', [p + n * 0.016, p + n * 0.016 + q * 0.021], [(0.0028, 0.0015), (0.0008, 0.001)], F['violett'], n, 4, 2.0, True, 1))
+    # insulator collar: two cream ceramic skirts round the neck
+    pr = [(0.058, 1.392), (0.084, 1.402), (0.088, 1.414), (0.070, 1.424), (0.066, 1.432), (0.080, 1.442), (0.082, 1.454), (0.062, 1.466), (0.054, 1.466), (0.054, 1.392)]
+    R.append(drehteil('kragen', pr, V(0, 0.010, 0), V(0, 0, 1), F['keramik'], 26, zu=True, winkel=40))
+    # lineman's belt: wide leather, copper buckle, chrome D-rings, safety strap looping to the back, pouch with pliers
+    R.append(band('guertel', sf, 0.915, 0.975, 0.016, F['leder'], 28))
+    R.append(band('guertelnaht', sf, 0.940, 0.950, 0.019, F['leder2'], 28))
+    p, n = auf_rumpf(sf, 0.0, 0.945, True, 0.020)
+    R.append(klotz('schnalle', (0.060, 0.014, 0.052), p, (1, 0, 0), (0, 0, 1), F['kupfer'], 0.006))
+    R.append(klotz('schnallenblech', (0.036, 0.008, 0.030), p + V(0, -0.009, 0), (1, 0, 0), (0, 0, 1), F['leder2'], 0.003))
+    dr = {}
     for sx in (-1, 1):
-        R.append(kante('naht', [auf_rumpf(sf, sx * 0.125, z, True, 0.003)[0] for z in (1.12, 1.05, 0.98)] + [auf_rumpf(sf, sx * 0.07, 0.93, True, 0.012)[0]], F, 0.004, 'violett'))
-    R.append(huellring('kragen', [(1.395, 0, 0.008, 0.080, 0.064, 0.072, 2.2, 10), (1.47, 0, 0.010, 0.066, 0.058, 0.064, 2.2, 14)], 0.014, F['anzug2'], 20, 0.004))
-    R.append(huellring('kragenlicht', [(1.462, 0, 0.010, 0.067, 0.059, 0.065, 2.2, 14), (1.474, 0, 0.010, 0.068, 0.060, 0.066, 2.2, 14)], 0.018, F['gelb'], 20, 0))
-    # Gürtel mit Kupferschnalle, Hüftplatten
-    R.append(band('guertel', sf, 0.925, 0.965, 0.014, F['gurt'], 28))
-    p, n = auf_rumpf(sf, 0.0, 0.945, True, 0.018)
-    R.append(klotz('schnalle', (0.052, 0.014, 0.040), p, (1, 0, 0), (0, 0, 1), F['kupfer'], 0.005))
-    R.append(kugelform('schnallenlicht', p + V(0, -0.008, 0), (0.010, 0.004, 0.010), F['violett'], u=10, v=6))
+        p, n = auf_rumpf(sf, sx * 0.138, 0.93, True, 0.012)
+        p = p + V(sx * 0.02, 0.02, 0)
+        dr[sx] = p
+        R.append(torus('dring', p + V(0, 0, -0.016), V(sx * 0.4, -1, 0), 0.020, 0.005, F['chrom'], 16, 6))
+    a = dr[1] + V(0.004, 0.0, -0.036)
+    R.append(riemen('sicherung', [a, a + V(0.03, 0.03, -0.07), a + V(0.035, 0.10, -0.085), V(0.13, 0.15, 0.86), V(0.09, 0.16, 0.92)], 0.030, 0.007, F['leder'], V(0, 0.0, 0.9), 3))
+    t = V(-0.150, 0.030, 0.885)                                                      # pouch on the right hip, behind the rod
+    R.append(klotz('tasche', (0.040, 0.075, 0.090), t, (0, 1, 0), (0, 0, 1), F['leder2'], 0.010))
+    R.append(klotz('taschendeckel', (0.044, 0.079, 0.030), t + V(0, 0, 0.034), (0, 1, 0), (0, 0, 1), F['leder'], 0.008))
+    for k in (-1, 1):
+        g = t + V(-0.004, 0.012 * k, 0.040)
+        R.append(stab('zange', g, g + V(-0.006, 0.008 * k, 0.070), 0.0065, F['gelb'], 8, r2=0.005))
+    # harness from the pack over the shoulders to the chest
     for sx in (-1, 1):
-        R.append(schale('hueftplatte', V(sx * 0.02, 0.008, 0.90), ((sx, -0.3, 0), (0, 1, 0), (0, 0, 1)), (0.142, 0.105, 0.11), (-40, 50), (-45, 25), 0.012, F['platte'], 5, 3))
-    # Gurte vom Rucken über die Schultern zur Brust
-    for sx in (-1, 1):
-        x = sx * 0.095
-        vorn = [auf_rumpf(sf, x, z, True, 0.018)[0] for z in (1.30, 1.38)]
-        hin = [auf_rumpf(sf, x, z, False, 0.004)[0] for z in (1.38, 1.26)]
-        R.append(riemen('gurt', vorn + [V(x * 1.05, 0.002, 1.44)] + hin, 0.040, 0.012, F['gurt'], V(0, 0.0, 1.2), 3))
-    R += rucken(F)
+        x = sx * 0.100
+        vorn = [auf_rumpf(sf, x, z, True, 0.016)[0] for z in (1.24, 1.32, 1.385)]
+        hin = [auf_rumpf(sf, x, z, False, 0.004)[0] for z in (1.39, 1.30)]
+        R.append(riemen('gurt', vorn + [V(x * 1.05, 0.004, 1.445)] + hin, 0.040, 0.010, F['leder'], V(0, 0.0, 1.2), 3))
+        R.append(klotz('gurtschnalle', (0.036, 0.010, 0.030), vorn[0] + V(0, -0.006, 0), (1, 0, 0), (0, 0, 1), F['kupfer'], 0.004))
+    R += rig(F)
     return R, sf
 
 
-def flosse(wurzel, spitze, normal, breite, F):
-    """Leitflosse: flache, gepfeilte Kondensatorplatte, Leuchtkante innen, gelbe Spitze."""
-    a, b = Vector(wurzel), Vector(spitze)
-    d = (b - a); L = d.length; d.normalize()
-    n = Vector(normal); n = (n - d * n.dot(d)).normalized(); q = d.cross(n)
-    pts = [a, a + d * L * 0.35 + q * 0.012, a + d * L * 0.72 + q * 0.010, b]
-    T = [glied('flosse', pts, [(breite * 0.50, 0.0065), (breite * 0.50, 0.006), (breite * 0.38, 0.005), (breite * 0.10, 0.0035)], F['platte2'], n, 12, 4.0, 'flach', 3)]
-    T.append(glied('flossenplatte', [a + d * L * 0.12, a + d * L * 0.5, a + d * L * 0.78], [(breite * 0.36, 0.0095), (breite * 0.34, 0.009), (breite * 0.22, 0.008)],
-                   F['platte'], n, 10, 4.0, 'flach', 2))
-    T.append(kante('flossenlicht', [p - q * (breite * (0.50, 0.50, 0.38, 0.12)[i] - 0.003) for i, p in enumerate(pts)], F, 0.0045, 'violett'))
-    T.append(glied('flossenspitze', [a + d * L * 0.84, b + d * 0.004], [(breite * 0.20, 0.0068), (breite * 0.06, 0.005)], F['gelb'], n, 10, 4.0, 'flach', 1))
-    return T
+# ------------------------------------------------------------------------------------------------ Storm rig (back)
 
-
-def rucken(F):
-    """Sturmrucken: Kern mit Turbinenring, vier Leitflossen (oben lang, unten kurz)."""
-    c = V(0, 0.170, 1.22)
-    T = [glied('rucken', [c + V(0, 0.0, -0.17), c, c + V(0, 0.01, 0.16)], [(0.088, 0.050), (0.095, 0.058), (0.080, 0.048)], F['dunkel'], (0, 1, 0), 18, 2.6, True, 2),
-         glied('turbine', [c + V(0, 0.045, -0.02), c + V(0, 0.075, -0.02)], [0.062, 0.062], F['platte2'], (0, 0, 1), 20, 2.0, 'flach', 1),
-         rohr('turbinenring', c + V(0, 0.072, -0.02), c + V(0, 0.082, -0.02), 0.060, 0.040, F['violett'], 20),
-         stab('turbinennabe', c + V(0, 0.074, -0.02), c + V(0, 0.092, -0.02), 0.022, F['kupfer'], 14, r2=0.012),
-         glied('warnband', [c + V(0, 0.0, 0.10), c + V(0, 0.0, 0.125)], [(0.090, 0.054)] * 2, F['gelb'], (0, 1, 0), 18, 2.6, 'flach', 1)]
+def rig(F):
+    """Capacitor pack with two jets underneath; the storm coil rises from its top left over the left shoulder."""
+    c = V(0, 0.170, 1.20)
+    T = [klotz('pack', (0.260, 0.120, 0.300), c, (1, 0, 0), (0, 0, 1), F['platte'], 0.034, 3, oben=(0.90, 0.88)),
+         klotz('packkante', (0.270, 0.104, 0.032), c + V(0, 0.002, 0.086), (1, 0, 0), (0, 0, 1), F['keramik'], 0.013),
+         klotz('packboden', (0.250, 0.112, 0.044), c + V(0, 0.002, -0.150), (1, 0, 0), (0, 0, 1), F['dunkel'], 0.013)]
     for sx in (-1, 1):
-        o = V(sx * 0.07, 0.205, 1.31); u = V(sx * 0.065, 0.205, 1.16)
-        T.append(stab('scharnier', o - V(sx * 0.02, 0, 0), o + V(sx * 0.03, 0, 0), 0.026, F['kupfer'], 12, fase=0.003))
-        T.append(stab('scharnier', u - V(sx * 0.02, 0, 0), u + V(sx * 0.03, 0, 0), 0.022, F['kupfer'], 12, fase=0.003))
-        T += flosse(o, o + V(sx * 0.31, 0.17, 0.25), (0, 1, -0.25), 0.105, F)
-        T += flosse(u, u + V(sx * 0.25, 0.16, -0.12), (0, 1, 0.2), 0.080, F)
+        for i in range(4):
+            T.append(klotz('rippe', (0.014, 0.090, 0.018), c + V(sx * 0.133, 0.0, -0.085 + 0.040 * i), (1, 0, 0), (0, 0, 1), F['dunkel'], 0.005))
+    # cream enamel warning sign with a violet bolt on the back face
+    s = c + V(0, 0.064, -0.020)
+    T.append(klotz('schild', (0.110, 0.012, 0.110), s, (1, 0, 0), (0, 0, 1), F['keramik'], 0.010))
+    blitz = [(x * 1.3, z * 1.3) for x, z in [(-0.020, 0.040), (0.014, 0.040), (0.002, 0.008), (0.020, 0.008), (-0.018, -0.044), (-0.004, -0.004), (-0.022, -0.004)]]
+    T.append(an(prisma('blitz', blitz, 0.008, F['violett'], 0.0), s + V(0, 0.007, 0), V(-1, 0, 0), V(0, 0, 1)))
+    for sx in (-1, 1):
+        j = c + V(sx * 0.068, 0.010, -0.172)                                          # flight jets
+        T.append(drehteil('duese', [(0.024, 0.0), (0.030, -0.020), (0.040, -0.052), (0.036, -0.056), (0.026, -0.030), (0.020, -0.010)], j, V(0, 0, 1), F['kupfer'], 18))
+        T.append(drehteil('duesenlicht', [(0.026, -0.030), (0.0, -0.022)], j, V(0, 0, 1), F['violett'], 16))
+    # storm coil: copper collar, three insulator skirts, copper winding, violet band, toroid crown with a hot core, spike
+    b = c + V(0.092, 0.020, 0.150)
+    d = V(0.56, 0.22, 1.0).normalized()
+    T.append(drehteil('mastfuss', [(0.0, -0.03), (0.040, -0.03), (0.042, 0.0), (0.030, 0.02), (0.022, 0.040), (0.0, 0.040)], b, d, F['kupfer'], 18))
+    T.append(stab('mastkern', b + d * 0.03, b + d * 0.165, 0.018, F['dunkel'], 12))
+    for i, h in enumerate((0.050, 0.104)):                                            # two big insulator skirts
+        T.append(drehteil('isolator', [(0.018, h - 0.006), (0.056 - 0.004 * i, h + 0.004), (0.064 - 0.004 * i, h + 0.014), (0.050 - 0.004 * i, h + 0.024),
+                                       (0.024, h + 0.040), (0.018, h + 0.050)], b, d, F['keramik'], 24))
+    T.append(drehteil('spulenkern', [(0.0, 0.160), (0.031, 0.160), (0.031, 0.362), (0.0, 0.362)], b, d, F['violett'], 20))
+    for i in range(6):                                                                # copper turns, the violet core glows between them
+        T.append(ring_um('windung', b + d * (0.178 + 0.034 * i), d, 0.030, 0.008, 0.020, F['kupfer'], 20))
+    T.append(drehteil('mastlicht', [(0.030, 0.362), (0.040, 0.366), (0.040, 0.380), (0.030, 0.388)], b, d, F['kupfer'], 18))
+    T.append(drehteil('mastkopf', [(0.0, 0.386), (0.030, 0.386), (0.024, 0.410), (0.012, 0.420), (0.0, 0.420)], b, d, F['dunkel'], 16))
+    k = b + d * 0.440
+    T.append(torus('krone', k, d, 0.078, 0.026, F['chrom'], 30, 12))
+    T.append(torus('kronenlicht', k, d, 0.050, 0.010, F['violett'], 26, 8))
+    T.append(kugelform('kronenkern', k, (0.034, 0.034, 0.034), F['kern'], u=14, v=10))
+    for i in range(3):                                                                # spokes
+        w_ = 2 * math.pi * i / 3 + 0.4
+        q = d.orthogonal().normalized(); r = q * math.cos(w_) + d.cross(q) * math.sin(w_)
+        T.append(stab('speiche', k + r * 0.030, k + r * 0.060, 0.006, F['kupfer'], 6))
+    T.append(drehteil('spitze', [(0.0, 0.0), (0.010, 0.010), (0.007, 0.070), (0.0, 0.110)], k, d, F['kupfer'], 10))
+    q = d.orthogonal().normalized()
+    for i, w_ in enumerate((0.9, 2.9, 4.6)):                                          # sparks jumping off the crown
+        r = q * math.cos(w_) + d.cross(q) * math.sin(w_); sd = d.cross(r)
+        p0 = k + r * 0.100
+        z = [p0, p0 + r * 0.022 + d * 0.016 + sd * 0.010, p0 + r * 0.034 - d * 0.004 - sd * 0.010, p0 + r * 0.052 + d * 0.014 + sd * 0.006, p0 + r * 0.066 + d * 0.004]
+        T.append(glied('funke', z, [0.0045, 0.0042, 0.0036, 0.0028, 0.0014], F['kern'], d, 5, 2.0, True, 1))
     return T
 
 
-# ------------------------------------------------------------------------------------------------ Glieder
+# ------------------------------------------------------------------------------------------------ Arms
 
 def arm(S, Wg, vor, ruecken, seite, pol, F, kr, daumen):
     E = ellbogen(S, Wg, 0.275, 0.26, pol)
     u, f = (E - S).normalized(), (Wg - E).normalized()
     ob = (0, -1, 0)
-    T = [kugelform('schulter', S, (0.058, 0.058, 0.058), F['anzug'], u=14, v=8),
-         glied('oberarm', [S, S.lerp(E, 0.5), E], [(0.056, 0.054), (0.050, 0.047), (0.042, 0.041)], F['anzug'], ob, 14),
-         kugelform('ellbogen', E, (0.042, 0.042, 0.042), F['anzug'], u=12, v=8)]
+    T = [kugelform('schulter', S, (0.060, 0.060, 0.060), F['anzug'], u=14, v=8),
+         glied('oberarm', [S, S.lerp(E, 0.5), E], [(0.058, 0.056), (0.052, 0.049), (0.043, 0.042)], F['anzug'], ob, 14),
+         kugelform('ellbogen', E, (0.043, 0.043, 0.043), F['anzug'], u=12, v=8)]
     X, Y, Z = V(-seite, 0, 0.3), V(0, 1, 0), V(seite * 0.3, 0, 1)
     c = S + V(-seite * 0.006, 0.0, 0.0)
-    T.append(schale('kappe', c, (X, Y, Z), (0.072, 0.084, 0.068), (-78, 78), (-30, 88), 0.014, F['platte'], 6, 3))
-    T.append(schale('kappenrand', c + X.normalized() * 0.006, (X, Y, Z), (0.0815, 0.0935, 0.0775), (-74, 74), (-20, -12), 0.005, F['gelb'], 12, 1, 0))
-    # Sturmhandschuh: weite Stulpe mit drei Kupferspulen und Leuchtfugen
-    a, b = E + f * 0.03, Wg + f * 0.01
-    T.append(glied('stulpe', [a, a.lerp(b, 0.55), b], [(0.050, 0.048), (0.060, 0.057), (0.052, 0.050)], F['platte2'], ob, 16, 2.3))
-    for t in (0.30, 0.50, 0.70):
-        T.append(glied('spule', [a.lerp(b, t), a.lerp(b, t + 0.075)], [(0.066, 0.063)] * 2, F['kupfer'], ob, 16, 2.3, 'flach', 1))
-    for t in (0.405, 0.605):
-        T.append(glied('spulenlicht', [a.lerp(b, t), a.lerp(b, t + 0.03)], [(0.064, 0.061)] * 2, F['violett'], ob, 16, 2.3, 'flach', 1))
-    T.append(glied('stulpenrand', [b - f * 0.012, b + f * 0.004], [(0.056, 0.054)] * 2, F['gelb'], ob, 16, 2.3, 'flach', 1))
-    H, kn = hand(Wg, vor, ruecken, seite, F['hand'], 0.95, kr, 0.25, daumen, 0.0100)
+    if seite == 1:   # right: ceramic pauldron, two insulator skirts and a copper cap
+        Xn, Zn = X.normalized(), Z.normalized()
+        T.append(schale('pauldron', c + Zn * 0.010, (X, Y, Z), (0.088, 0.100, 0.082), (-86, 86), (-26, 90), 0.017, F['keramik'], 6, 3))
+        for i, (h, gr) in enumerate(((-0.004, 1.17), (-0.040, 1.22))):           # two insulator skirts below the cap
+            T.append(schale('pauldronrock', c + Zn * h, (X, Y, Z), (0.088 * gr, 0.100 * gr, 0.050), (-80, 80), (-40, -4), 0.013, F['keramik'], 12, 1))
+            T.append(schale('pauldronfuge', c + Zn * (h - 0.006), (X, Y, Z), (0.088 * gr - 0.006, 0.100 * gr - 0.006, 0.046), (-80, 80), (-40, 10), 0.006, F['dunkel'], 12, 1, 0))
+        T.append(drehteil('pauldronkappe', [(0.0, 0.0), (0.026, 0.0), (0.024, 0.010), (0.0, 0.016)], c + Zn * 0.088 + Xn * 0.012, Zn, F['kupfer'], 14))
+    else:            # left: small leather pad under the harness
+        T.append(schale('polster', c, (X, Y, Z), (0.066, 0.076, 0.062), (-70, 70), (-10, 88), 0.012, F['leder'], 5, 3))
+    # rubber lineman gauntlet: flared cuff with a rolled copper lip, three coil rings with violet light between
+    a, b = E + f * 0.025, Wg + f * 0.012
+    rr = lambda t: 0.076 - 0.026 * t
+    T.append(glied('stulpe', [a, a.lerp(b, 0.5), b], [(rr(0), rr(0) * 0.95), (rr(0.5), rr(0.5) * 0.95), (rr(1), rr(1) * 0.95)], F['hand'], ob, 18, 2.2, 'flach', 3))
+    T.append(torus('stulpenwulst', a + f * 0.004, f, rr(0) - 0.002, 0.008, F['kupfer'], 20, 8))
+    for t in (0.40, 0.58, 0.76):
+        T.append(ring_um('spule', a.lerp(b, t), f, rr(t) - 0.004, 0.009, 0.026, F['kupfer'], 20))
+    for t in (0.49, 0.67):
+        T.append(ring_um('spulenlicht', a.lerp(b, t), f, rr(t) - 0.004, 0.006, 0.016, F['violett'], 20))
+    H, kn = hand(Wg, vor, ruecken, seite, F['hand'], 1.18, kr, 0.25, daumen, 0.0124)
     T += H
-    m = (kn[1] + kn[2]) / 2 * 0.55 + Wg * 0.45                                    # Sturmkern auf dem Handrücken
-    zr = Vector(ruecken); zr = (zr - Vector(vor).normalized() * zr.dot(Vector(vor).normalized())).normalized()
-    T.append(klotz('kernplatte', (0.050, 0.044, 0.012), m + zr * 0.016, Vector(vor), zr, F['platte'], 0.005))
-    T.append(kugelform('kern', m + zr * 0.024, (0.014, 0.014, 0.008), F['violett'], (Vector(vor), zr.cross(Vector(vor)), zr), 10, 6))
+    m = (kn[1] + kn[2]) / 2 * 0.55 + Wg * 0.45                                    # storm core on the back of the hand
+    vo = Vector(vor).normalized()
+    zr = Vector(ruecken); zr = (zr - vo * zr.dot(vo)).normalized()
+    T.append(klotz('kernplatte', (0.060, 0.052, 0.014), m + zr * 0.019, vo, zr, F['kupfer'], 0.006))
+    T.append(kugelform('kern', m + zr * 0.030, (0.020, 0.014, 0.010), F['violett'], (vo, zr.cross(vo), zr), 12, 6))
     return T, E
 
 
+# ------------------------------------------------------------------------------------------------ Legs
+
 def stiefel(A, achse, dreh, F):
+    """Chunky lace-up lineman boot: thick rubber sole, darker toe cap, copper heel jet."""
     R = Matrix.Rotation(RAD(dreh), 3, 'Z')
     fw, B = R @ V(0, -1, 0), V(A.x, A.y, 0)
     pfad = lambda ts: [B + fw * t + V(0, 0, h) for t, h in ts]
-    T = [glied('stiefel', pfad(((-0.06, 0.070), (0.02, 0.072), (0.09, 0.055), (0.15, 0.042))), [(0.050, 0.050), (0.054, 0.052), (0.055, 0.038), (0.044, 0.028)],
-               F['platte2'], (0, 0, 1), 14, 2.5, True, 3),
-         glied('sohle', pfad(((-0.07, 0.016), (0.02, 0.016), (0.10, 0.016), (0.165, 0.016))), [(0.056, 0.016), (0.060, 0.016), (0.060, 0.016), (0.048, 0.016)],
+    T = [glied('stiefel', pfad(((-0.065, 0.080), (0.02, 0.080), (0.095, 0.062), (0.162, 0.048))), [(0.056, 0.056), (0.060, 0.058), (0.062, 0.042), (0.050, 0.032)],
+               F['leder2'], (0, 0, 1), 16, 2.5, True, 3),
+         glied('kappe', pfad(((0.10, 0.056), (0.135, 0.050), (0.170, 0.040))), [(0.0625, 0.034), (0.060, 0.030), (0.048, 0.024)], F['dunkel'], (0, 0, 1), 14, 2.5, True, 2),
+         glied('sohle', pfad(((-0.075, 0.020), (0.02, 0.020), (0.10, 0.020), (0.180, 0.022))), [(0.062, 0.020), (0.066, 0.020), (0.066, 0.020), (0.052, 0.020)],
                F['sohle'], (0, 0, 1), 12, 3.0, True, 2)]
-    top = A - achse * 0.22
-    T.append(glied('schaft', [V(A.x, A.y + 0.01, 0.06), A - achse * 0.10, top], [0.055, 0.050, 0.057], F['platte2'], fw, 16, 2.0, 'flach'))
-    T.append(glied('schaftrand', [top + achse * 0.012, top - achse * 0.006], [0.062, 0.062], F['gelb'], fw, 16, 2.0, 'flach', 1))
-    hz = B - fw * 0.075 + V(0, 0, 0.075)                                           # Fersendüse
-    T.append(stab('duese', hz, hz - fw * 0.035, 0.026, F['dunkel'], 14, r2=0.022, fase=0.003))
-    T.append(stab('duesenlicht', hz - fw * 0.035, hz - fw * 0.039, 0.018, F['violett'], 14))
+    top = A - achse * 0.25
+    T.append(glied('schaft', [V(A.x, A.y + 0.01, 0.07), A - achse * 0.10, top], [0.060, 0.056, 0.062], F['leder2'], fw, 16, 2.0, 'flach'))
+    T.append(glied('schaftrand', [top + achse * 0.014, top - achse * 0.008], [0.068, 0.068], F['leder'], fw, 16, 2.0, 'flach', 1))
+    for t in (0.03, 0.11, 0.19):                                                     # laces
+        p = A - achse * t + fw * 0.056
+        T.append(klotz('schnuerung', (0.034, 0.008, 0.012), p, fw.cross(V(0, 0, 1)), fw, F['leder'], 0.003))
+    hz = B - fw * 0.078 + V(0, 0, 0.085)
+    T.append(drehteil('fersenduese', [(0.020, 0.0), (0.026, 0.020), (0.032, 0.040), (0.028, 0.042), (0.020, 0.026)], hz, -fw, F['kupfer'], 14))
+    T.append(drehteil('fersenlicht', [(0.021, 0.026), (0.0, 0.034)], hz, -fw, F['violett'], 12))
     return T
 
 
 def bein(P, A, pol, dreh, F, holster=False):
-    K = ellbogen(P, A, 0.405, 0.40, pol)
+    K = ellbogen(P, A, 0.432, 0.425, pol)
     s = (A - K).normalized()
-    hi = (V(0, 1, 0) - s * s.dot(V(0, 1, 0))).normalized()           # nach hinten quer zum Bein: Wade
+    hi = (V(0, 1, 0) - s * s.dot(V(0, 1, 0))).normalized()           # behind across the leg: calf
     T = [glied('schenkel', [P + V(0, 0, 0.05), P.lerp(K, 0.22), P.lerp(K, 0.55), P.lerp(K, 0.85), K],
-               [(0.088, 0.086), (0.086, 0.084), (0.072, 0.070), (0.056, 0.055), (0.050, 0.052)], F['anzug'], (0, -1, 0), 16),
-         glied('schienbein', [K, K.lerp(A, 0.22) + hi * 0.010, K.lerp(A, 0.45) + hi * 0.006, K.lerp(A, 0.72)],
-               [(0.050, 0.052), (0.058, 0.062), (0.049, 0.051), (0.040, 0.041)], F['anzug'], (0, -1, 0), 16, 2.0, 'flach')]
+               [(0.090, 0.088), (0.088, 0.086), (0.072, 0.070), (0.056, 0.055), (0.050, 0.052)], F['anzug'], (0, -1, 0), 16),
+         glied('schienbein', [K, K.lerp(A, 0.22) + hi * 0.012, K.lerp(A, 0.45) + hi * 0.008, K.lerp(A, 0.72)],
+               [(0.050, 0.052), (0.060, 0.064), (0.050, 0.052), (0.040, 0.041)], F['anzug'], (0, -1, 0), 16, 2.0, 'flach')]
+    sx = math.copysign(1, P.x)
+    for o in T[:2]:                                                                   # lacquered panel down the outside of the leg
+        o.data.materials.append(F['platte'])
+        for pg in o.data.polygons:
+            if pg.normal.x * sx > 0.55 and pg.center.z > 0.16:
+                pg.material_index = 1
     kv = (V(0, -1, 0) - s * s.dot(V(0, -1, 0))).normalized()
-    T.append(schale('knieschutz', K + kv * 0.020, (kv, s.cross(kv), -s), (0.042, 0.050, 0.070), (-70, 70), (-55, 65), 0.013, F['platte'], 5, 3))
-    T.append(kante('naht', [P + (K - P) * 0.15 + V(math.copysign(0.082, P.x), 0.0, 0), P.lerp(K, 0.55) + V(math.copysign(0.068, P.x), 0, 0), K + V(math.copysign(0.05, P.x), 0.008, 0.04)], F, 0.004, 'violett'))
-    if holster:                                                                       # Halfterriemen für den Blitzstab
-        for t in (0.25, 0.55):
-            q = P.lerp(K, t)
-            T.append(glied('halfter', [q + V(0, 0, 0.012), q - V(0, 0, 0.012)], [(0.086 - 0.012 * t, 0.084 - 0.012 * t)] * 2, F['gurt'], (0, -1, 0), 16, 2.0, 'flach', 1))
+    T.append(schale('knieschutz', K + kv * 0.020, (kv, s.cross(kv), -s), (0.044, 0.052, 0.074), (-70, 70), (-55, 65), 0.015, F['leder'], 5, 3))
+    T.append(kugelform('knieniete', K + kv * 0.066, (0.010, 0.010, 0.010), F['kupfer'], u=10, v=6))
+    # climbing gaff on the inner calf: steel shank, two leather straps, spike by the instep
+    inn = V(-sx, 0, 0); inn = (inn - s * s.dot(inn)).normalized()
+    g0, g1 = K.lerp(A, 0.18) + inn * 0.058, A + inn * 0.050 + s * 0.04
+    T.append(glied('gaff', [g0, g0.lerp(g1, 0.5) + inn * 0.004, g1], [(0.010, 0.004), (0.010, 0.004), (0.011, 0.005)], F['chrom'], inn, 6, 4.0, 'flach', 2))
+    T.append(glied('sporn', [g1 - s * 0.01, g1 + s * 0.035 + kv * 0.030 + inn * 0.008], [(0.008, 0.005), (0.0015, 0.0015)], F['chrom'], inn, 6, 2.0, True, 1))
+    for t in (0.26, 0.55):
+        q = K.lerp(A, t) + hi * (0.010 if t < 0.4 else 0.004)
+        T.append(ring_um('gaffriemen', q, s, (0.064 if t < 0.4 else 0.054), 0.006, 0.022, F['leder'], 18))
+    if holster:                                                                       # holster loops for the lightning rod
+        for t in (0.22, 0.52):
+            q = P.lerp(K, t) + V(0, 0, 0)
+            T.append(ring_um('halfter', q, (K - P).normalized(), 0.090 - 0.022 * t, 0.006, 0.026, F['leder'], 18))
     T += stiefel(A, s, dreh, F)
     return T, K
 
 
 def blitzstab(G, d, F):
-    """Wurfstab im Halfter, Spitze nach unten: gelb-schwarzer Isoliergriff, Kupferspulen, Leuchtkern, drei Zinken."""
+    """1930s lightning rod, tip down: copper pommel, leather grip, two insulator skirts, violet glass ball, copper spike."""
     d = Vector(d).normalized()
     a, b = G - d * 0.10, G + d * 0.50
+    T = [stab('stab', a, b - d * 0.10, 0.011, F['kupfer'], 10),
+         kugelform('knauf', a - d * 0.01, (0.019, 0.019, 0.019), F['kupfer'], u=12, v=8),
+         stab('griff', a + d * 0.015, a + d * 0.130, 0.017, F['leder2'], 12, fase=0.003)]
+    for h in (0.03, 0.06, 0.09, 0.12):
+        T.append(ring_um('wicklung', a + d * h, d, 0.016, 0.003, 0.008, F['leder'], 12))
+    for h in (0.150, 0.192):
+        T.append(drehteil('isolator', [(0.011, -0.004), (0.028, 0.004), (0.032, 0.010), (0.022, 0.016), (0.011, 0.026)], a + d * h, d, F['keramik'], 18))
+    T.append(kugelform('glaskugel', a + d * 0.330, (0.030, 0.030, 0.030), F['violett'], u=16, v=10))
+    T.append(ring_um('kugelfassung', a + d * 0.298, d, 0.012, 0.004, 0.012, F['kupfer'], 12))
+    T.append(ring_um('kugelfassung', a + d * 0.362, d, 0.012, 0.004, 0.012, F['kupfer'], 12))
+    T.append(drehteil('spitze', [(0.0, -0.01), (0.016, 0.0), (0.012, 0.03), (0.0, 0.11)], b - d * 0.10, d, F['kupfer'], 12))
     q = d.orthogonal().normalized()
-    T = [glied('stab', [a, b - d * 0.10], [0.0135, 0.0135], F['dunkel'], q, 10, 2.0, 'flach', 1),
-         glied('knauf', [a - d * 0.02, a + d * 0.02], [0.019, 0.019], F['kupfer'], q, 10, 2.0, True, 1)]
-    for i in range(4):
-        T.append(glied('griff', [a + d * (0.03 + 0.04 * i), a + d * (0.05 + 0.04 * i)], [0.0175, 0.0175], F['gelb' if i % 2 == 0 else 'gurt'], q, 10, 2.0, 'flach', 1))
-    for t in (0.0, 0.035, 0.07):
-        T.append(stab('stabspule', b - d * (0.20 - t), b - d * (0.185 - t), 0.025, F['kupfer'], 12))
-    T.append(stab('stablicht', b - d * 0.20, b - d * 0.11, 0.018, F['violett'], 10))
-    T.append(stab('kopf', b - d * 0.11, b - d * 0.07, 0.023, F['platte'], 12, r2=0.019))
     for k in range(3):
         w = 2 * math.pi * k / 3
         r = q * math.cos(w) + d.cross(q) * math.sin(w)
-        T.append(glied('zinke', [b - d * 0.075 + r * 0.012, b - d * 0.03 + r * 0.022, b + r * 0.03], [0.007, 0.006, 0.003], F['kupfer'], d, 6, 2.0, True, 1))
-    T.append(kugelform('kern', b - d * 0.035, (0.018, 0.018, 0.018), F['violett'], u=10, v=6))
+        T.append(glied('zinke', [b - d * 0.085 + r * 0.012, b - d * 0.06 + r * 0.026, b - d * 0.02 + r * 0.028], [0.0048, 0.004, 0.0015], F['kupfer'], d, 6, 2.0, True, 1))
     return T, b + d * 0.01
 
 
-# ------------------------------------------------------------------------------------------------ Kopf
-
-def haar(bvh, hc, F):
-    """Strähnen auf der Haarkappe (bvh: Kappe vor dem Zurückziehen; Strahl von außen), Pony mit gelber Strähne,
-    hoher Zopf mit gelbem Band, nach links über die Schulter geschwungen."""
-    rich = lambda f, t: V(math.sin(RAD(f)) * math.cos(RAD(t)), -math.cos(RAD(f)) * math.cos(RAD(t)), math.sin(RAD(t)))
-
-    def auf(d, ab):
-        d = d.normalized()
-        hit = bvh.ray_cast(hc + d * 0.3, -d)[0]
-        return (hit if hit else hc + d * 0.09) + d * ab
-
-    def zug(name, knoten, m, n=5):
-        """knoten: (gier°, höhe°, abstand, breite, dicke) -> Strähne, zwischen den Knoten auf der Kugel geführt."""
-        P, R = [], []
-        for i in range(len(knoten) - 1):
-            a, b = knoten[i], knoten[i + 1]
-            da, db = rich(a[0], a[1]), rich(b[0], b[1])
-            for j in range(n if i < len(knoten) - 2 else n + 1):
-                t = j / n
-                P.append(auf(da.slerp(db, t), a[2] + (b[2] - a[2]) * t))
-                R.append((a[3] + (b[3] - a[3]) * t, a[4] + (b[4] - a[4]) * t))
-        return glied(name, P, R, m, (P[0] - hc).normalized(), 8, 2.4, True, 1)
-    T = [zug('pony', [(-40, 64, 0.004, 0.022, 0.009), (-14, 50, 0.010, 0.032, 0.013), (12, 38, 0.012, 0.034, 0.013), (36, 26, 0.011, 0.030, 0.012),
-                      (56, 12, 0.009, 0.022, 0.010), (70, -8, 0.007, 0.016, 0.007), (77, -30, 0.005, 0.010, 0.005), (80, -50, 0.004, 0.003, 0.003)], F['haar']),
-         zug('locke', [(-58, 36, 0.004, 0.012, 0.006), (-74, 14, 0.007, 0.018, 0.008), (-82, -12, 0.006, 0.014, 0.006), (-84, -36, 0.005, 0.010, 0.005),
-                       (-83, -54, 0.004, 0.003, 0.003)], F['haar']),
-         zug('straehne', [(-14, 52, 0.021, 0.007, 0.004), (12, 40, 0.023, 0.009, 0.004), (36, 28, 0.021, 0.008, 0.004), (54, 15, 0.017, 0.004, 0.003)], F['gelb'])]
-    for f0 in (-70, -45, -20, 5, 30, 55):            # Strähnen: Spitze vorn am Ansatz, über den Scheitel zum Zopf
-        T.append(zug('buendel', [(f0, 46 - abs(f0) * 0.25, 0.002, 0.004, 0.003), (f0 * 0.9, 58 - abs(f0) * 0.15, 0.008, 0.022, 0.008),
-                                 (f0 * 0.5, 80, 0.009, 0.026, 0.009), (180 - f0 * 0.4, 62, 0.008, 0.022, 0.008), (178 - f0 * 0.15, 38, 0.004, 0.012, 0.005)], F['haar'], 4))
-    B = auf(rich(176, 34), 0.006)
-    zopf = [B, B + V(0.010, 0.030, 0.016), B + V(0.040, 0.072, -0.006), B + V(0.072, 0.090, -0.070), B + V(0.092, 0.080, -0.150), B + V(0.100, 0.060, -0.215)]
-    d = (zopf[1] - zopf[0]).normalized()
-    T.append(glied('zopfband', [B - d * 0.004, B + d * 0.020], [(0.026, 0.024)] * 2, F['gelb'], (1, 0, 0), 14, 2.0, 'flach', 1))
-    T.append(glied('zopf', zopf, [(0.022, 0.020), (0.032, 0.028), (0.036, 0.030), (0.030, 0.025), (0.020, 0.016), (0.004, 0.004)], F['haar'], (1, 0, 0), 12, 2.2, True, 4))
-    return T
-
-
-def kopf(F):
-    c = AUGE
-    T, st = gesicht(c, F, 0.90, 0.84, 0.30, False, 1.0, 1.0)
-    T.append(glied('hals', [V(0, 0.014, 1.38), V(0, 0.010, 1.45), V(0, 0.006, c.z - 0.07)], [0.039, 0.038, 0.036], F['haut'], (0, -1, 0), 14, 2.0, 'flach'))
-    # Haar: Kappe bis in den Nacken (Gesicht und Ohren frei), Strähnen nach hinten zum hohen Zopf, Pony schräg nach links
-    k = 0.90
-    kap = []
-    for z, cx, cy, rx, yv, yh, n in st:
-        if z > c.z - 0.092:
-            t = max(0.45, min(1.0, (z - (c.z - 0.092)) / 0.06))
-            kap.append((z, cx, cy + 0.003, rx + 0.003 * t + 0.001, yv + 0.004 * t, yh + 0.008 * t, n))
-    kap.append((c.z + 0.118 * k + 0.008, c.x, c.y + 0.012, 0.010, 0.010, 0.012, 2.0))
-    o = loft('haar', kap, F['haar'], 28, winkel=80)
-    m = V(c.x, c.y + 0.010, 0)
-    from mathutils.bvhtree import BVHTree
-    bvh = BVHTree.FromPolygons([v.co.copy() for v in o.data.vertices], [tuple(p.vertices) for p in o.data.polygons])
-
-    def linie(f):                                     # Haaransatz über dem Gier-Winkel (0 vorn, 180 hinten)
-        if f < 55:
-            return c.z + 0.048
-        if f < 100:
-            return c.z + 0.048 - (f - 55) / 45 * 0.058
-        return c.z - 0.010 - min(1.0, (f - 100) / 30) * 0.082
-    for q in o.data.vertices:                         # unter dem Ansatz in den Kopf zurückziehen
-        x, y, z = q.co
-        f = math.degrees(math.atan2(abs(x - m.x), -(y - m.y)))
-        if z < linie(f):
-            q.co.x, q.co.y = m.x + (x - m.x) * 0.80, m.y + (y - m.y) * 0.80
-    T.append(o)
-    T += haar(bvh, c + V(0, 0.012, 0.024), F)
-    # Funk am linken Ohr mit Antenne
-    e = V(0.074, c.y + 0.008, c.z - 0.014)
-    T.append(stab('funk', e, e + V(0.018, 0, 0), 0.020, F['platte'], 14, fase=0.003))
-    T.append(stab('funklicht', e + V(0.018, 0, 0), e + V(0.021, 0, 0), 0.010, F['violett'], 10))
-    T.append(glied('antenne', [e + V(0.012, 0, 0.010), e + V(0.016, 0.02, 0.06), e + V(0.014, 0.05, 0.10)], [0.0035, 0.003, 0.0025], F['dunkel'], (1, 0, 0), 6, 2.0, True, 2))
-    return T
-
-
-# ------------------------------------------------------------------------------------------------ Zusammenbau
+# ------------------------------------------------------------------------------------------------ Assembly
 
 def volta():
     F = farben()
-    f = haltung(MITTE, BECKEN, BRUST, 0.98, 1.25, SCHUB)
+    f0 = haltung(MITTE, BECKEN, BRUST, 0.98, 1.25, SCHUB)
+    f = lambda p: f0(p) + V(0, 0, LIFT)
     Rc = Matrix.Rotation(RAD(BRUST[1]), 3, 'Z') @ Matrix.Rotation(RAD(BRUST[0]), 3, 'Y')
-    brust = lambda p: MITTE + Rc @ (Vector(p) - MITTE) + SCHUB
+    brust = lambda p: MITTE + Rc @ (Vector(p) - MITTE) + SCHUB + V(0, 0, LIFT)
     R, sf = rumpf(F)
     verforme(R, f)
     S_r, S_l = f(V(-S0, 0.0, 1.355)), f(V(S0, 0.0, 1.355))
-    # rechte Hand in der Hüfte (Handballen an der Hüfte, Finger nach vorn unten), linke Hand offen mit Blitzkugel
-    Wr = f(V(-0.185, -0.035, 1.005))
-    arm_r, E_r = arm(S_r, Wr, V(0.15, -0.55, -0.80), V(-1, 0.1, 0.05), 1, V(-1, 0.5, 0.1), F, (0.5, 0.7, 0.5), (0.4, 0.3, 0.2))
-    Wl = brust(V(0.285, -0.225, 1.235))
+    # right fist on the hip, left hand raised and open with a ball of lightning
+    Wr = f(V(-0.190, -0.030, 1.010))
+    arm_r, E_r = arm(S_r, Wr, V(0.15, -0.55, -0.80), V(-1, 0.1, 0.05), 1, V(-1, 0.5, 0.1), F, (1.2, 1.4, 1.0), (0.6, 0.5, 0.3))
+    Wl = brust(V(0.290, -0.225, 1.240))
     vl = Rc @ V(0.15, -0.95, 0.30)
-    arm_l, E_l = arm(S_l, Wl, vl, Rc @ V(0.25, -0.15, -1), -1, V(0.8, 0.5, -0.6), F, (0.35, 0.40, 0.30), (0.3, 0.2, 0.1))
+    arm_l, E_l = arm(S_l, Wl, vl, Rc @ V(0.25, -0.15, -1), -1, V(0.8, 0.5, -0.6), F, (0.35, 0.45, 0.35), (0.3, 0.2, 0.1))
     print('Reichweite rechts %.3f  links %.3f (max 0.535)' % ((Wr - S_r).length, (Wl - S_l).length))
-    ku = Wl + vl.normalized() * 0.065 + V(0, 0, 0.075)
-    arm_l.append(kugelform('blitzkugel', ku, (0.034, 0.034, 0.034), F['violett'], u=16, v=10))
-    arm_l.append(kugelform('blitzhof', ku, (0.022, 0.022, 0.022), F['cyan'], u=12, v=8))
-    for a, b in ((V(-0.05, -0.01, -0.04), V(0.0, 0.02, 0.08)), (V(0.05, 0.02, -0.03), V(-0.02, -0.03, 0.09)), (V(0.0, -0.05, -0.02), V(0.03, 0.04, 0.07))):
-        z = [ku + a * 0.9, ku + a * 0.5 + V(0.012, -0.008, 0.01), ku + a.lerp(b, 0.5) * 0.7 + V(-0.01, 0.01, 0.0), ku + b * 0.6 + V(0.008, 0, -0.01), ku + b * 0.95]
-        arm_l.append(glied('bogen', z, [0.0042, 0.0038, 0.0034, 0.003, 0.0022], F['cyan'], (0, 0, 1), 5, 2.0, True, 1))
-    K = kopf(F)
+    ku = Wl + vl.normalized() * 0.075 + V(0, 0, 0.090)
+    arm_l.append(kugelform('blitzkugel', ku, (0.040, 0.040, 0.040), F['violett'], u=16, v=10))
+    arm_l.append(kugelform('blitzhof', ku, (0.026, 0.026, 0.026), F['kern'], u=12, v=8))
+    for a, b in ((V(-0.06, -0.01, -0.05), V(0.0, 0.02, 0.09)), (V(0.06, 0.02, -0.04), V(-0.02, -0.03, 0.10)), (V(0.0, -0.06, -0.02), V(0.03, 0.05, 0.08)),
+                 (V(-0.03, 0.05, 0.0), V(0.05, -0.03, 0.06))):
+        z = [ku + a * 0.9, ku + a * 0.5 + V(0.014, -0.010, 0.012), ku + a.lerp(b, 0.5) * 0.7 + V(-0.012, 0.012, 0.0), ku + b * 0.6 + V(0.010, 0, -0.012), ku + b * 0.95]
+        arm_l.append(glied('bogen', z, [0.0050, 0.0045, 0.0040, 0.0034, 0.0022], F['kern'], (0, 0, 1), 5, 2.0, True, 1))
+    K, schaedel = kopf(F, AUGE)
     kf = drehung(f(HALS), (8.0, 4.0, 3.0), 'ZYX')
     verforme(K, lambda p: kf(f(p)))
     P_r, P_l = f(V(-0.085, 0.0, 0.87)), f(V(0.085, 0.0, 0.87))
-    bein_r, _ = bein(P_r, V(-0.075, 0.012, 0.088), V(0, -1, 0), -6, F)
-    bein_l, K_l = bein(P_l, V(0.170, -0.115, 0.094), V(0.35, -1, 0), 22, F, holster=True)
-    # Blitzstab im Halfter außen am linken Oberschenkel, Spitze nach unten; Clip am Gürtel
-    G = P_l + (K_l - P_l) * 0.12 + V(0.092, 0.012, 0.0)
-    waffe, mpos = blitzstab(G, (K_l + V(0.072, 0.03, 0.0)) - G, F)
-    R.append(klotz('clip', (0.030, 0.020, 0.060), f(V(0.135, 0.004, 0.935)) + V(0.012, 0, 0), (0, 1, 0), (0, 0, 1), F['gurt'], 0.005))
+    bein_r, K_r = bein(P_r, V(-0.078, 0.012, 0.098), V(0, -1, 0), -6, F, holster=True)
+    bein_l, K_l = bein(P_l, V(0.172, -0.118, 0.104), V(0.35, -1, 0), 22, F)
+    # lightning rod in the holster on the outside of the right thigh, spike down
+    G = P_r + (K_r - P_r) * 0.10 + V(-0.098, 0.014, 0.0)
+    waffe, mpos = blitzstab(G, (K_r + V(-0.080, 0.03, 0.0)) - G, F)
     T = {'rumpf': R, 'kopf': K, 'arm_r': arm_r, 'arm_l': arm_l, 'bein_r': bein_r, 'bein_l': bein_l}
     gel = {'rumpf': f(V(0, 0, 0.95)), 'kopf': f(HALS), 'arm_l': S_l, 'arm_r': S_r, 'bein_l': P_l, 'bein_r': P_r, 'waffe': G}
-    w, o = glieder('volta', T, gel, waffe, mpos, 1.75)
-    return w, o, ST
+    alle = [o for l in list(T.values()) + [waffe] for o in l]
+    backe(alle)
+    oben = max(v.co.z for o in alle for v in o.data.vertices)
+    hoehe = SCHAEDEL * oben / max(v.co.z for v in schaedel.data.vertices)
+    w, o = glieder('volta', T, gel, waffe, mpos, hoehe)
+    return w, o, [(s[0] + LIFT,) + tuple(s[1:]) for s in ST]
