@@ -1,14 +1,14 @@
 // Plaza waves, the run (11 Dec): wires platzwellen.js (what comes) and platzspiel.js (score, upgrades) to the fight.
 // d (from main.js): gefecht, anzeige, klang, held, spieler, merk, menue, mitte [x, z], handy,
 //   haltMit(seite), vollesMagazin(), platzAn(an), zeitlupe(s), skillPunkt(welle), marke([x, z] | null), gerettet(),
-//   fern(m): to the co-op guest (only while hosting)
+//   fern(m): to the co-op guest (only while hosting); gefuehl(art, info): optional game-feel hook (shake, bursts) – art: welle, geschafft, combo, kraft, bake
 // Co-op (11 Dec): the host runs the waves; announcements, sounds, heals, pick-ups, the beacon, the upgrade offer and the end
 // go to the guest as 'pl' messages {t, ...} and PlatzGast plays them there. Upgrades are team upgrades: both players pick one.
 import { platzWelle, verstaerke } from './platzwellen.js';
 import { PlatzSpiel, KRAFT_DAUER, GABEN } from './platzspiel.js';
 
 export const ANZEIGE = ['banner', 'hinweis', 'ziel', 'welle', 'punkte', 'combo'];
-export const KLAENGE = ['fanfare', 'geschafft', 'funk', 'warnung', 'superBereit', 'superkraft'];
+export const KLAENGE = ['fanfare', 'geschafft', 'funk', 'warnung', 'superBereit', 'superkraft', 'marker'];
 const STETIG = ['welle', 'punkte', 'combo'];   // sent only when they change
 
 const GROSS = 12, GROSS_HANDY = 8, SCHWARM = 40;   // robots on the field at once: keeps 60 fps and the plaza readable
@@ -28,6 +28,7 @@ export class PlatzLauf {
     this.Z = (s) => { d.zeitlupe(s); this.fern('z', { s }); };
     this.H = (n) => { d.held.heile(n); this.fern('h', { n }); };
   }
+  _fx(art, info) { if (this.d.gefuehl) this.d.gefuehl(art, info); }
   _sammler(art, x, z, dauer) { this.d.gefecht.sammler(art, x, z, dauer); this.fern('d', { art, x, z, dauer }); }
 
   // start a run; returns the state main.js keeps as lauf.platz
@@ -68,7 +69,7 @@ export class PlatzLauf {
     P.drops = pl.drops.slice(); P.dropUhr = 0; P.laeuft = true; P.bake = null;
     this.A.banner(`Wave ${P.welle}`, `${pl.name} – ${pl.text}`, pl.boss || pl.neu ? 3.6 : 2.8, pl.boss ? 'rot' : pl.neu ? 'blau' : '');
     if (pl.mods.length) this.A.hinweis(pl.mods.map((m) => `${m.name.toUpperCase()}: ${m.text}`).join('   ·   '), 4.5);
-    this.K.fanfare(); if (pl.boss) this.K.warnung(0);
+    this.K.fanfare(); if (pl.boss) this.K.warnung(0); this._fx('welle', { boss: pl.boss });
     this.A.ziel(pl.bake ? 'Destroy the beacon – it keeps calling ships' : '');
     if (pl.bake) {
       const M = d.mitte, q = d.gefecht.plaetze(1, M, 9, 17)[0] || { x: M[0] + 12, z: M[1] };
@@ -106,7 +107,7 @@ export class PlatzLauf {
 
   _bakeWeg() {
     const P = this.P, d = this.d, p = Math.round(500 * Math.max(1, P.welle / 4));
-    P.bake = null; P.s.dazu(p); d.marke(null); this.fern('bw'); this.A.ziel('');
+    this._fx('bake', {}); P.bake = null; P.s.dazu(p); d.marke(null); this.fern('bw'); this.A.ziel('');
     this.A.banner('Beacon down', `+${en(p)} – no more ships`, 2, 'blau'); this.Z(0.6);
   }
 
@@ -114,7 +115,7 @@ export class PlatzLauf {
     const P = this.P, d = this.d, r = P.s.geschafft(P.welle);
     P.laeuft = false; P.wahl = 2.2; P.pause = 4;
     if (P.welle > P.rekord) { P.rekord = P.welle; d.merk.setz('platzRekord', String(P.welle)); }
-    this.H(30); this.Z(1.2); this.K.geschafft();
+    this.H(30); this.Z(1.2); this.K.geschafft(); this._fx('geschafft', { welle: P.welle });
     this.A.banner(`Wave ${P.welle} cleared`, `+${en(r.bonus)}${r.unberuehrt ? '  ·  untouched ×1.5' : ''}`, 2.4, 'blau');
     if (P.welle % 5 === 0) d.skillPunkt(P.welle);
     this.d.platzAn(true); this.fern('c');   // torn-down cover stands again
@@ -143,15 +144,16 @@ export class PlatzLauf {
   ereignis(e) {
     const P = this.P, s = P.s, d = this.d;
     if (e.typ === 'tot') {
-      const G = d.gefecht, g = e.g, pk = s.abschuss(g.art, Math.max(1, P.welle), e.kopf, P.plan || {}, !!g.elite);
+      const G = d.gefecht, g = e.g, m0 = s.mult, pk = s.abschuss(g.art, Math.max(1, P.welle), e.kopf, P.plan || {}, !!g.elite);
       this.A.hinweis(`+${en(pk)}${e.kopf ? '  Headshot' : ''}${s.mult > 1 ? `  ×${s.mult}` : ''}`, 0.9);
+      if (s.mult > m0) { this._fx('combo', { mult: s.mult }); this.K.marker(true); this.A.banner(`×${s.mult}`, `${s.combo} combo – keep it going`, 0.9, ''); }   // a combo step
       if (s.heilung) this.H(s.heilung);
       if (g.elite || Math.random() < s.kraftChance(g.art)) this._sammler('kraft', g.k.x, g.k.z, 15);
       else if (Math.random() < 0.04 * s.hat('beute')) this._sammler('herz', g.k.x, g.k.z, 20);
       if (g.elite) { this.A.banner(`${g.elite} down`, 'It dropped an Overdrive core', 2.4, 'blau'); this.Z(1); }
     } else if (e.typ === 'treffer') s.getroffen();
     else if (e.typ === 'gesammelt' && e.ding.art === 'kraft') {
-      s.kraftUhr = KRAFT_DAUER; d.vollesMagazin(); this.K.superBereit();
+      s.kraftUhr = KRAFT_DAUER; this._fx('kraft', { x: e.ding.x, z: e.ding.z }); d.vollesMagazin(); this.K.superBereit();
       this.A.banner('Overdrive', `double damage for ${KRAFT_DAUER} s`, 1.6, 'rot');
     } else if (e.typ === 'zerstoert' && e.ding.id === P.bake) this._bakeWeg();
   }
