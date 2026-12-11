@@ -679,6 +679,10 @@ export class Ereignisse {
       if (this.kran) this.kran.rotation.y += dt * 0.12;
       if (this.baken) { const an = Math.sin(this.zeit * 5) > 0; for (const b of this.baken) b.traverse((q) => { if (q.isMesh && q.material && q.material.toneMapped === false) q.visible = an; }); }
       if (this.mischer && !this.mischerAus) this.mischer.rotation.y += dt * 1.5;
+      if (this.mischKnopf) {   // the green button pulses while the tutorial waits for E, then stays lit
+        const h = this.mischerAus ? (Math.sin(this.zeit * 7) > 0 ? 0x7dff8a : 0x1c6a2c) : 0x3ad860;
+        this.mischKnopf.traverse((q) => { if (q.isMesh) q.material.color.setHex(h); });
+      }
     }
     // rescue moments: fire and smoke at the car; standing right next to it pulls the person out (about two seconds)
     for (let i = this.rettungen.length - 1; i >= 0; i--) {

@@ -1017,7 +1017,7 @@ async function start() {
     const k = new THREE.Mesh(new THREE.CircleGeometry(0.052, 14), new THREE.MeshStandardMaterial({ color: 0x3b2314, roughness: 0.2 })); k.rotation.x = -Math.PI / 2; k.position.y = 0.112; g.add(k);
     return g;
   };
-  gefecht.bild.extra = { axt: () => { const o = axtModell(); if (o) o.rotation.z = Math.PI / 2; return o; }, kaffee: kaffeeTasse };
+  gefecht.bild.extra = { axt: () => { const o = axtModell(); if (o) o.rotation.z = Math.PI / 2; return o; }, kaffee: () => { const t = ereignisse.kaffee && ereignisse.kaffee.teil && ereignisse.kaffee.teil.tasse; if (t) t.visible = false; return kaffeeTasse(); } };   // the pickup replaces the table's own mug
   { const m = axtModell(); if (m) schuss.setzeAxtModell(m); }
   ereignisse.w.bauModelle = mBaustelle; ereignisse.w.figurStoff = figurStoff;
   let selbstFigur = null;

@@ -65,18 +65,18 @@ export const MISSIONEN = [
         ereignis: [{ was: 'baustelle', ort: [0, 105] }, { was: 'mischer', an: false }], waffen: 'keine' },
       // tutorial (Justin, 11 Dec: it has to make sense): every prompt points at something real on the site
       { typ: 'lerne', was: 'umsehen', text: 'Look around the site – move the mouse' },
-      { typ: 'sammle', was: 'kaffee', orte: [[-3, 88, 0.8]], text: 'Grab your coffee at the site trailer – walk with W A S D', dabei: [
+      { typ: 'sammle', was: 'kaffee', orte: [[-2.08, 88.1, 0.86]], text: 'Grab your coffee at the site trailer – walk with W A S D', dabei: [
         { wer: 'benno', text: 'Wave 44, good morning Lighthaven! Festival of Lights tonight – Brask Bau is building the stage on Plaza Street as we speak.' },
         { wer: 'ruiz', text: "Stage has to stand by eight. The bots don't sleep, so neither do we." }] },
-      { typ: 'geh', ort: [2, 107], radius: 3, text: 'Hurry over to the cement mixer – hold Shift to sprint', ereignis: [{ was: 'starren', nr: 3 }], dabei: [
+      { typ: 'geh', ort: [3.5, 106.6], radius: 3, text: 'Hurry over to the cement mixer – hold Shift to sprint', ereignis: [{ was: 'starren', nr: 3 }], dabei: [
         { wer: 'ruiz', text: "See that one? Stopped dead yesterday and stared at me for a full minute. They've been weird all week." },
         { wer: 'funke', text: 'Maybe it likes you.' }] },
-      { typ: 'lerne', was: 'kraft', ort: [3.5, 109], text: 'Start the mixer – press E at its big green button', sekunden: 15,
+      { typ: 'lerne', was: 'kraft', ort: [3.5, 107.4], text: 'Start the mixer – press E at its big green button', sekunden: 15,
         dabei: [{ wer: 'ruiz', text: 'Mixer is yours today. Big green button. Try not to pour it on my boots.' }] },
       { typ: 'funk', wer: 'brask', text: 'Six years ago this harbour burned. Lighthaven will never build on luck again. Never again two hundred and twelve.', ereignis: [{ was: 'mischer', an: true }] },
       { typ: 'funk', wer: 'teo', text: "Ruiz! It won't let go – it's got my arm! Ruiz!", ereignis: [{ was: 'sirene', an: true }] },
       { typ: 'funk', wer: 'ruiz', text: "That's not in its program! Jonas – the fire cabinet by the trailer, the red one!" },
-      { typ: 'sammle', was: 'axt', orte: [[-3.2, 86.5]], text: 'Break open the fire cabinet – take the axe', dabei: [
+      { typ: 'sammle', was: 'axt', orte: [[-2.6, 87, 1.2]], text: 'Break open the fire cabinet – take the axe', dabei: [
         { wer: 'funke', text: 'Station 9. They still engrave them.' }] },
       { typ: 'kampf', ort: [0, 95], gegner: { laeufer: 1 }, vorhanden: true, text: 'Take the malfunctioning robot apart',
         ereignis: [{ was: 'fehlfunktion', nr: 0 }],
