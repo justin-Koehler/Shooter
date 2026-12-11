@@ -21,7 +21,7 @@
 //   25 armour on top of his health (shown yellow); armour halves the damage.
 export const FUNKE = {
   gewehr: { schaden: 14, takt: 1 / 8, magazin: 24 },
-  ueberhitzen: { jeStufe: 0.06, stufen: 10, jeTreffer: 0.13, kuehlNach: 2.5, kuehl: 1 },   // Justin 10 Dec: heats ~40 % slower   // Justin 9 Dec: white heat must take a while – 48 hits in a row
+  ueberhitzen: { jeStufe: 0.06, stufen: 10, jeTreffer: 0.2, kuehlNach: 2.5, kuehl: 1 },   // 11 Dec: faster but not too fast – white heat after ~50 hits (about two magazines), vent ready after ~13   // Justin 10 Dec: heats ~40 % slower   // Justin 9 Dec: white heat must take a while – 48 hits in a row
   weissglut: { halt: 1, fallAuf: 6, reichweite: 12, kegel: 0.5, dps: 320, brand: 3 },
   ablassen: { ab: 2.5, basis: 300, jeStufe: 180, max: 1200, abklingen: 1, reichweite: 11, kegel: 0.6, stoss: 12 },
   flasche: {

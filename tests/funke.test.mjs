@@ -30,7 +30,7 @@ test('Overheat: a fifth of a level per hit, +5 % a level, at most +50 %, cools s
 test('White heat is the top of the overheat: two magazines of hits in a row, no lock, no key', () => {
   const b = new Brenner();
   let n = 0; while (!b.weiss && n < 200) { b.treffer(); n++; }
-  assert.ok(n >= 70 && n <= 85, `${n} hits to white heat (Justin 10 Dec: heats ~40 % slower – about three magazines)`);
+  assert.ok(n >= 45 && n <= 55, `${n} hits to white heat (11 Dec: faster but not too fast – about two magazines)`);
   assert.ok(b.weiss && b.flammenwerfer, 'the rifle turns into the flamethrower by itself');
   assert.equal(b.gesperrt, undefined, 'the rifle no longer locks');
   assert.equal(b.ulti, undefined, 'no Q');
@@ -140,7 +140,7 @@ test('Hitzering: kalt, glüht, überhitzt (Rechtsklick bereit), weiß, nach dem 
   const { Brenner, hitzeZustand, FUNKE } = await import('../quelle/funke.js');
   const b = new Brenner();
   assert.equal(hitzeZustand(b), '');
-  for (let i = 0; i < 16; i++) b.treffer();
+  for (let i = 0; i < 11; i++) b.treffer();
   assert.equal(hitzeZustand(b), 'glut');
   while (!b.ueberhitzt) b.treffer();
   assert.equal(hitzeZustand(b), 'bereit', 'past half: blinks – the valve is ready');

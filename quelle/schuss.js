@@ -185,6 +185,15 @@ export class Schuss {
         o.material = kopie.get(o.material);
       });
     }
+    // the rest of the rifle glows too (11 Dec: "visibly overheat, glow like it once was"), softer than the hot spots
+    this.koerperStoffe = [];
+    { const frei = new Set(); for (const t of [blaster.teil.glut, blaster.teil.heiss]) if (t) t.traverse((o) => frei.add(o));
+      const kopie = new Map();
+      blaster.traverse((o) => {
+        if (!o.isMesh || frei.has(o) || !o.material || Array.isArray(o.material) || !o.material.emissive || o.material.toneMapped === false) return;
+        if (!kopie.has(o.material)) { const m = o.material.clone(); m.emissive = new THREE.Color(0, 0, 0); kopie.set(o.material, m); this.koerperStoffe.push(m); }
+        o.material = kopie.get(o.material);
+      }); }
     // a small LCD on the rifle (Justin, 10 Dec): the heat bonus in segment digits, SEC when the vent is ready
     const lc = document.createElement('canvas'); lc.width = 128; lc.height = 64;
     this.lcdC = lc; this.lcdTex = new THREE.CanvasTexture(lc); this.lcdTex.colorSpace = THREE.SRGBColorSpace;
@@ -333,6 +342,8 @@ export class Schuss {
     const g = weiss ? 2.2 : (0.15 + h) * h * 2.6;
     _glutMisch.copy(_glutBlech).lerp(_glutGelb, Math.max(0, (h - 0.45) / 0.55));
     for (const m of this.hitzeStoffe || []) { m.emissive.copy(weiss ? _glutBlechW : _glutMisch).multiplyScalar(g * flacker); }
+    const k = weiss ? 0.9 : h * h * h * 1.1;   // the body: dull red late, orange-white at white heat
+    for (const m of this.koerperStoffe || []) { m.emissive.copy(weiss ? _glutBlechW : _glutBlech).multiplyScalar(k * flacker); }
     if (this.hitzeLicht) { this.hitzeLicht.intensity = weiss ? 2.5 : h * h * 1.8; this.hitzeLicht.color.copy(weiss ? _glutBlechW : _glutMisch); }
   }
 
