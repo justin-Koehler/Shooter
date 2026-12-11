@@ -442,13 +442,13 @@ async function start() {
     schirme: (art) => { spiel.schirme = art; if (W.schirme) W.schirme(art); },
     wetter: (was) => { wetter.erzwinge(was); wetter.rest = 1e9; },
     // back to a point: inside a building, onto the nearest floor of it (the mission start: its own start point)
-    versetze: (x, z) => {
+    versetze: (x, z, gier) => {
       for (const b of W.innen || []) {
         // shops you can walk into (laeden.js) have no start point – only the story buildings do (crash: 'y0.start.x', 10 Dec)
         if (b.start && Math.hypot(x - b.start.x, z - b.start.z) < 1) return spieler.setzeOrt(b.start.x, b.start.z, b.start.gier, b.start.y + 0.05);
         if (imBau(b, x, z, 0)) return spieler.setzeOrt(x, z, spieler.gier, 0.05);
       }
-      spieler.setzeOrt(x, z);
+      spieler.setzeOrt(x, z, gier);
     },
     weiter: () => { const w = eingabe.war('weiter'); if (w) stimme.weiter(); return w; },   // a skipped line: its voice stops too
     boss: (an, d) => { gefecht.bossPlan = an && d ? { mitte: d.ort, name: d.name, titel: d.titel, radius: d.radius } : null; },

@@ -122,7 +122,7 @@ export class Kampagne {
     this.M = missionen; this.w = welt;
     this.mission = Math.min(stand && stand.mission || 0, missionen.length);
     this.zustand = this.mission >= missionen.length ? 'ende' : 'frei';
-    this.schrittNr = 0; this.s = null; this.sicherNr = 0; this.sicherOrt = null;
+    this.schrittNr = 0; this.s = null; this.sicherNr = 0; this.sicherOrt = null; this.schnittUhr = null;
     this.funkListe = []; this.funkUhr = 0;
     this.ereignis = [];
     if (this.zustand === 'frei') this._lade();
@@ -143,7 +143,7 @@ export class Kampagne {
       this.ereignis.push({ typ: 'geschafft', mission: m, nr: this.mission });
       this.mission++; w.boss(false); w.marke(null);
       if (this.mission >= this.M.length) { this.zustand = 'ende'; this.ereignis.push({ typ: 'ende' }); w.ziel(this.M.every((x) => x.kapitel === 1) ? 'End of Chapter 1 – to be continued.' : 'The city is free.'); }
-      else { this.zustand = 'frei'; this._lade(); }
+      else { this.zustand = 'frei'; this._lade(); if (this.aktuell.schnitt) this.schnittUhr = 6; }   // schnitt: cut to the next start once banner and stars are read
       this.ereignis.push({ typ: 'speichern', stand: { mission: this.mission } });
       return;
     }
@@ -218,7 +218,7 @@ export class Kampagne {
     if (this.zustand !== 'laeuft') return;
     this.w.raeume(); this.w.boss(false); this.funkListe.length = 0;
     if (this.licht === 'dunkel' || this.licht === 'stromlos') { this.licht = this.aktuell.zeit || 'abend'; this.w.zeit(this.licht); }   // nie im Dunkeln zurücklassen
-    this.zustand = 'frei'; this._lade();
+    this.zustand = 'frei'; this.schnittUhr = null; this._lade();
   }
 
   // Die dunkle Minute endet: das Licht kehrt zurück, und man sieht, wie viele es sind.
@@ -402,7 +402,7 @@ export class Kampagne {
     if (w.landen) {
       const i = s.offen.indexOf('koloss');
       if (i >= 0) { const q = w.plaetze(1, um, min, weit)[0]; if (q) { s.offen.splice(i, 1); w.setze('koloss', q.x, q.z); s.gesetzt++; } return; }
-      if (!landen && s.d.zuFuss) { const p = w.plaetze(1, um, s.d.zuFuss[0], s.d.zuFuss[1])[0]; if (p) { w.setze(s.offen.shift(), p.x, p.z, s.d.ruestung ? { ruestung: s.d.ruestung } : undefined); s.gesetzt++; } return; }   // on foot from close by (the prologue's site robots)
+      if (!landen && s.d.zuFuss) { const p = w.plaetze(1, um, s.d.zuFuss[0], s.d.zuFuss[1])[0]; if (p) { w.setze(s.offen.shift(), p.x, p.z, s.d.ruestung && !s.gesetzt ? { ruestung: s.d.ruestung } : undefined); s.gesetzt++; } return; }   // on foot from close by (the prologue's site robots); ruestung armours the first one only (the big one)
       const n = Math.min(frei, landen ? 5 : 4, s.offen.length), p = w.plaetze(1, um, min, weit);
       if (p.length) { const fr = s.offen.splice(0, n); w.landen(p[0].x, p[0].z, fr); s.gesetzt += fr.length; }
       return;
@@ -428,6 +428,11 @@ export class Kampagne {
     }
     if (this.zustand === 'frei') {
       const m = this.aktuell;
+      if (this.schnittUhr !== null && (this.schnittUhr -= dt) <= 0) {
+        this.schnittUhr = null; const b = m.blick;
+        w.versetze(m.start[0], m.start[1], b ? Math.atan2(m.start[0] - b[0], m.start[1] - b[1]) : undefined);
+        return this.ereignis;
+      }
       if (m.startNah && (this.freiUhr = (this.freiUhr || 0) - dt) > 0) return this.ereignis;   // let "Mission complete" be read first
       if (Math.hypot(hier.x - m.start[0], hier.z - m.start[1]) < (m.startNah || 5)) {   // startNah: begins right where the last one ended
         this.zustand = 'laeuft'; this.sicherNr = 0; this.sicherOrt = null; this.tode = 0;

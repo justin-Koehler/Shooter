@@ -211,3 +211,19 @@ test('schleiche: im Sichtkegel mit freier Sicht gesehen, hinter Deckung oder sei
   assert.equal(gesehen(w, 0, { x: 0, z: SICHT.weit + 2 }), null, 'too far');
   assert.equal(gesehen(w, 0, { x: 0, z: 8 }, () => false), null, 'behind cover');
 });
+
+test('schnitt: after the mission before, the next one starts at its own start (no long walk), never after an abort', () => {
+  const M = [
+    { id: 'a', kapitel: 1, titel: 'A', start: [0, 0], schritte: [{ typ: 'funk', wer: 'mara', text: 'Go.' }] },
+    { id: 'b', kapitel: 1, titel: 'B', start: [400, 0], blick: [400, 100], schnitt: true, schritte: [{ typ: 'funk', wer: 'mara', text: 'Here.' }] },
+  ];
+  const w = spielwelt(), k = new Kampagne(M, w, null);
+  for (let t = 0; t < 30 && k.mission === 0; t += 0.1) { w.markeOrt = null; k.schritt(0.1); }
+  assert.equal(k.zustand, 'frei'); assert.ok(!w.log.includes('versetze'));
+  for (let t = 0; t < 7; t += 0.1) k.schritt(0.1);
+  assert.deepEqual([w.p.x, w.p.z], [400, 0]);
+  k.schritt(0.1); assert.equal(k.zustand, 'laeuft');
+  k.abbrechen(); w.p = { x: 0, z: 0 }; w.log.length = 0;
+  for (let t = 0; t < 10; t += 0.1) k.schritt(0.1);
+  assert.ok(!w.log.includes('versetze'), 'an abort does not pull the player back in');
+});
