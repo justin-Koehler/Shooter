@@ -501,7 +501,14 @@ export class Kampagne {
       // done once the player did it (or after a while, or with "next": the tutorial never blocks)
       s.uhr -= dt;
       const jetzt = w.uebung ? w.uebung(d.was) : null;
+      // nah: the press only counts near the step's place (the mixer's button); wirkung: what happens at once on the press
+      if (d.nah && d.ort && jetzt !== null && s.ab !== null) {
+        const o = w.ort(), weit = Math.hypot(o.x - d.ort[0], o.z - d.ort[1]) > d.nah;
+        if (weit && jetzt > s.ab) { s.ab = jetzt; if (w.hinweis) w.hinweis('Get closer to the button', 1.2); }
+      }
+      if (d.wirkung && !s.gewirkt && jetzt !== null && s.ab !== null && jetzt > s.ab) { s.gewirkt = true; if (w.ereignis) for (const e of d.wirkung) w.ereignis(e); }
       fertig = s.ab === null || jetzt === null || jetzt - s.ab >= (d.menge || UEBUNGEN[d.was]) || s.uhr <= 0 || weiter;
+      if (fertig && d.wirkung && !s.gewirkt) { s.gewirkt = true; if (w.ereignis) for (const e of d.wirkung) w.ereignis(e); }
       if (fertig && (this.funkListe.length || this.funkUhr > 0.3) && s.uhr > -8) fertig = false;   // the radio that explains it is said first
       if (fertig && w.gelernt) w.gelernt(d.was);
     } else if (d.typ === 'warte') {

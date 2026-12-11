@@ -75,9 +75,9 @@ export const MISSIONEN = [
         { wer: 'ruiz', text: "Two carry, two weld at the stage, the little one runs the mixer. Don't look into the arc." }] },
       { typ: 'geh', ort: [3.5, 106.6], radius: 3, text: 'Hurry over to the cement mixer – hold Shift to sprint', ereignis: [{ was: 'starren', nr: 3 }], dabei: [
         { wer: 'ruiz', text: "See that one? Stopped dead yesterday and stared at me for a full minute. They've been weird all week." }] },
-      { typ: 'lerne', was: 'kraft', ort: [3.5, 107.4], text: 'Start the mixer – press E at its big green button', sekunden: 25,
+      { typ: 'lerne', was: 'kraft', ort: [3.5, 107.4], nah: 3.5, wirkung: [{ was: 'mischer', an: true }], text: 'Start the mixer – press E at its big green button', sekunden: 25,
         dabei: [{ wer: 'ruiz', text: 'Mixer is yours today. Big green button. Try not to pour it on my boots.' }] },
-      { typ: 'funk', wer: 'brask', text: 'Six years ago this harbour burned. Lighthaven will never build on luck again. Never again two hundred and twelve.', ereignis: [{ was: 'mischer', an: true }] },
+      { typ: 'funk', wer: 'brask', text: 'Six years ago this harbour burned. Lighthaven will never build on luck again. Never again two hundred and twelve.' },
       { typ: 'funk', wer: 'teo', text: "Ruiz! It won't let go – it's got my arm! Ruiz!", ereignis: [{ was: 'sirene', an: true }] },
       { typ: 'funk', wer: 'ruiz', text: "That's not in its program! Jonas – the fire cabinet by the trailer, the red one!" },
       { typ: 'sammle', was: 'axt', orte: [[-2.6, 87, 1.2]], text: 'Break open the fire cabinet – take the axe', dabei: [

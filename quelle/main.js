@@ -437,6 +437,7 @@ async function start() {
       return null;
     },
     gelernt: () => anzeige.hinweis('Good', 0.9),
+    hinweis: (t, s) => anzeige.hinweis(t, s),
     // which weapons the story allows (prologue: none, then only the axe); 'alle' afterwards
     waffen: (art) => { lauf.waffen = art; if (art === 'axt') { waffe = 'axt'; axt.ziehe(); } if (art === 'keine') waffe = 'gewehr'; },
     // something Mara builds in the story (chapter 1, mission 3: the pressure valve on the right mouse button)

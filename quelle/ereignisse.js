@@ -496,6 +496,12 @@ export class Ereignisse {
       }
     } else if (e.was === 'mischer') {
       this.mischerAus = !e.an;   // the prologue's mixer stands still until Jonas presses its button (tutorial)
+      if (e.an && this.mischer) {   // the press is felt at once: a clunk, a puff of exhaust, sparks at the button
+        if (W.klang && W.klang.blech) W.klang.blech(0, false);
+        const p = this.mischKnopf ? this.mischKnopf.getWorldPosition(_a) : this.mischer.getWorldPosition(_a);
+        if (W.schuss) W.schuss.funkenWurf(p, { x: 0, y: 1, z: 0 }, 14, [0.5, 1.0, 0.6], 4);
+        if (this._rauch) this._rauch.knall(_b.copy(p).setY(p.y + 1.6), 0.5, { blitz: false, n: 2, dauer: 1.8 });
+      }
     } else if (e.was === 'bauschirm') {
       this.bauSchirmText(e.zeilen || ['MALFUNCTION', 'PLEASE STAY CALM']);
     } else if (e.was === 'gruss') {
