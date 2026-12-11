@@ -1266,6 +1266,7 @@ async function start() {
     const mitAxt = istFunke && waffe === 'axt' && lauf.waffen !== 'keine';
     const ohneWaffe = lauf.waffen === 'keine';   // prologue: Jonas starts with empty hands
     $('hud').classList.toggle('axt', mitAxt && !imMenue);
+    $('hud').classList.toggle('leer', lauf.waffen === 'keine');
     if (ohneWaffe) { schuss.axtStellung(false); schuss.gelenk.visible = false; }
     const n = istFunke && !mitAxt && !ohneWaffe ? blaster.schritt(dt, darf && eingabe.feuer && !brenner.flammenwerfer, darf && eingabe.war('nachladen')) : 0;
     if (mitAxt) axtSchritt(dt, darf);
@@ -1661,8 +1662,8 @@ async function start() {
         selbstbild.zeige({ held: 'funke', x: spieler.k.x, y: spieler.k.y, z: spieler.k.z, gier: spieler.gier + Math.PI, tempo: spieler.tempo || 0 }, dt);
         selbstbild.gruppe.traverse((o) => { if (o.isSprite) o.visible = false; });   // no name tag over your own head
       }
-      schuss.halter.visible = s < 0.5;
-    } else { selbstbild.zeige(null, dt); if (selbstFigur) selbstFigur.visible = false; schuss.halter.visible = true; }
+      schuss.halter.visible = s < 0.5 && lauf.art !== 'menue';
+    } else { selbstbild.zeige(null, dt); if (selbstFigur) selbstFigur.visible = false; schuss.halter.visible = lauf.art !== 'menue'; }   // no gun in the main menu
     filmSchritt(dt);
     bild.zeichne(dt);
     // Bildrate messen, bei Ruckeln eine Stufe herunter

@@ -62,21 +62,18 @@ export const MISSIONEN = [
     id: 'tagschicht', kapitel: 1, prolog: true, titel: 'Day Shift', lichthafen: true, start: [0, 70], blick: [0, 130], zeit: 'tag', wetter: 'trocken',
     schritte: [
       { typ: 'funk', wer: 'ruiz', text: "Morning, Jonas. Your excavator's fuelled, coffee's on the trailer, the bots started at six. Walk with me.",
-        ereignis: [{ was: 'baustelle', ort: [0, 105] }], waffen: 'keine' },
-      { typ: 'lerne', was: 'laufen', text: 'Walk onto the site – W A S D' },
-      { typ: 'lerne', was: 'umsehen', text: 'Look around – move the mouse' },
-      { typ: 'geh', ort: [-3, 88], radius: 4, text: 'Get your coffee at the site trailer', dabei: [
+        ereignis: [{ was: 'baustelle', ort: [0, 105] }, { was: 'mischer', an: false }], waffen: 'keine' },
+      // tutorial (Justin, 11 Dec: it has to make sense): every prompt points at something real on the site
+      { typ: 'lerne', was: 'umsehen', text: 'Look around the site – move the mouse' },
+      { typ: 'geh', ort: [-3, 88], radius: 4, text: 'Walk to the site trailer for your coffee – W A S D', dabei: [
         { wer: 'benno', text: 'Wave 44, good morning Lighthaven! Festival of Lights tonight – Brask Bau is building the stage on Plaza Street as we speak.' },
         { wer: 'ruiz', text: "Stage has to stand by eight. The bots don't sleep, so neither do we." }] },
-      { typ: 'lerne', was: 'rennen', text: 'A van is backing in – sprint out of the way (Shift)', sekunden: 10,
-        dabei: [{ wer: 'ruiz', text: 'Van! Move, Jonas, move!' }] },
-      { typ: 'lerne', was: 'springen', text: 'Jump the barrier – Space', sekunden: 10 },
-      { typ: 'geh', ort: [2, 112], radius: 4, text: 'Take the plans to the stage crew', ereignis: [{ was: 'starren', nr: 3 }], dabei: [
+      { typ: 'geh', ort: [2, 107], radius: 3, text: 'Hurry over to the cement mixer – hold Shift to sprint', ereignis: [{ was: 'starren', nr: 3 }], dabei: [
         { wer: 'ruiz', text: "See that one? Stopped dead yesterday and stared at me for a full minute. They've been weird all week." },
-        { wer: 'funke', text: "Maybe it likes you." }] },
-      { typ: 'lerne', was: 'kraft', text: "Start the mixer – press its big green button (E)", sekunden: 12,
+        { wer: 'funke', text: 'Maybe it likes you.' }] },
+      { typ: 'lerne', was: 'kraft', ort: [3.5, 109], text: 'Start the mixer – press E at its big green button', sekunden: 15,
         dabei: [{ wer: 'ruiz', text: 'Mixer is yours today. Big green button. Try not to pour it on my boots.' }] },
-      { typ: 'funk', wer: 'brask', text: 'Six years ago this harbour burned. Lighthaven will never build on luck again. Never again two hundred and twelve.' },
+      { typ: 'funk', wer: 'brask', text: 'Six years ago this harbour burned. Lighthaven will never build on luck again. Never again two hundred and twelve.', ereignis: [{ was: 'mischer', an: true }] },
       { typ: 'funk', wer: 'teo', text: "Ruiz! It won't let go – it's got my arm! Ruiz!", ereignis: [{ was: 'sirene', an: true }] },
       { typ: 'funk', wer: 'ruiz', text: "That's not in its program! Jonas – the fire cabinet by the trailer, the red one!" },
       { typ: 'sammle', was: 'axt', orte: [[-3.2, 86.5]], text: 'Break open the fire cabinet – take the axe', dabei: [

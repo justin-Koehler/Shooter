@@ -26,6 +26,7 @@
 //   baustelle  { ort:[x,z], dreh }             the prologue's building site (Day Shift): fence, girders, crane, mixer, site trailer
 //                                             with the fire cabinet, the Brask Bau screen and construction robots at work
 //   fehlfunktion { nr, art }                  construction robot nr stops, its light turns orange – it becomes a real enemy
+//   mischer    { an }                         the site's cement mixer turns (an) or stands still
 //   starren    { nr }                         a construction robot stops and turns its head to the player (an omen)
 //   kreisen    { n, orte:[[x,z],…] }          transport ships already over the city, circling high over points all across it (mission 2)
 import * as THREE from 'three';
@@ -257,7 +258,7 @@ export class Ereignisse {
     for (const b of this.kaesten) b.aus = true;
     this.netze.length = 0; this.kaesten.length = 0; this.laufend.length = 0; this.figuren.length = 0;
     for (const d of this.drohnen) if (d.netz) this.w.scene.remove(d.netz.o);
-    this.bauRobo = null; this.kran = null; this.baken = null; this.mischer = null; this.bauSchirm = null; this.bauTraeger = null; this.schrank = null;
+    this.bauRobo = null; this.kran = null; this.baken = null; this.mischer = null; this.bauSchirm = null; this.bauTraeger = null; this.schrank = null; this.mischerAus = false;
     this.rettungen.length = 0; this.drohnen.length = 0; this.truemmer.length = 0; this.spuren.length = 0; if (this.gischtBild) this.gischtBild.leeren(); this.leute.length = 0; if (this.flakbild) this.flakbild.leeren(); if (this.kastenListe) this.kastenListe.clear(); this.riese = null; this.tech = null;
     if (this.flotte) this.flotte.zeichne([]);
     if (this.w.klang) { if (this.w.klang.sirene) this.w.klang.sirene(false); if (this.w.klang.polizei) this.w.klang.polizei(false); }
@@ -491,6 +492,8 @@ export class Ereignisse {
           im.instanceMatrix.needsUpdate = true; im.frustumCulled = false;
         }
       }
+    } else if (e.was === 'mischer') {
+      this.mischerAus = !e.an;   // the prologue's mixer stands still until Jonas presses its button (tutorial)
     } else if (e.was === 'bauschirm') {
       this.bauSchirmText(e.zeilen || ['MALFUNCTION', 'PLEASE STAY CALM']);
     } else if (e.was === 'starren') {
@@ -710,7 +713,7 @@ export class Ereignisse {
       else if (this.bauTraeger && this.bauRobo[0] && this.bauRobo[0].weg && this.bauTraeger.position.y > 0.1) { this.bauTraeger.position.y = 0.1; }   // dropped when the carrier malfunctions
       if (this.kran) this.kran.rotation.y += dt * 0.12;
       if (this.baken) { const an = Math.sin(this.zeit * 5) > 0; for (const b of this.baken) b.traverse((q) => { if (q.isMesh && q.material && q.material.toneMapped === false) q.visible = an; }); }
-      if (this.mischer) this.mischer.rotation.y += dt * 1.5;
+      if (this.mischer && !this.mischerAus) this.mischer.rotation.y += dt * 1.5;
     }
     // rescue moments: fire and smoke at the car; standing right next to it pulls the person out (about two seconds)
     for (let i = this.rettungen.length - 1; i >= 0; i--) {
