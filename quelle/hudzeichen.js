@@ -42,7 +42,7 @@ export const WAFFENBILD = {
     <rect x="44" y="27.5" width="30" height="10" rx="5" ${F}/><rect x="56" y="24" width="6" height="5" ${F}/><path d="M88 24l8 0 4 13h-8z" ${F}/><path d="M74 33c8 0 9-5 14-7" ${L} stroke-width="2.4"/>`),
   // Feuerwehraxt: Klinge links, Dorn hinten, langer Stiel mit Griffband
   axt: BILD(`<path d="M15 17L11 3Q23-1 35 3L31 17z" ${F}/><rect x="13" y="16" width="20" height="10" rx="1.5" ${F}/><path d="M17 26l6 13 6-13z" ${F}/>
-    <rect x="33" y="18" width="82" height="6" rx="3" ${F}/><path d="M94 17.5v7M100 17.5v7M106 17.5v7" fill="none" stroke="#10131b" stroke-width="2"/>`)
+    <rect x="33" y="18" width="82" height="6" rx="3" ${F}/><path d="M94 17.5v7M100 17.5v7M106 17.5v7" fill="none" stroke="#10131b" stroke-width="2"/>`),
   // Granits Steinfäuste: Handschuh mit Knöchelplatten
   granit: BILD(`<path d="M24 9h34l6 4v15l-6 5H26l-8-6V15z" ${F}/><path d="M64 13h30l8 2v14l-8 2H64z" ${F}/><rect x="104" y="12" width="9" height="20" rx="2" ${F}/>
     <path d="M30 9v8M39 9v9M48 9v9M26 23h30" fill="none" stroke="#10131b" stroke-width="2.2" stroke-linecap="round"/><path d="M6 14l8 3M4 21h9M6 28l8-3" ${L} stroke-width="2.4"/>`),

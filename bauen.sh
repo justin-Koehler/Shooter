@@ -6,7 +6,7 @@ set -e
 cd "$(dirname "$0")"
 # meshoptimizer (gltfpack): diese Modelle werden für das Bündel gepackt (kleiner, auch nach gzip). Die übrigen würden
 # gepackt nach gzip größer oder ändern ihre Knoten. Quelle bleibt modelle/*.glb, die Tests lesen weiter die Quelle.
-PACKEN="wache9 boden haeuser"
+PACKEN="wache9 boden haeuser baustelle"
 mkdir -p modelle/_gepackt
 {
   echo "// Erzeugt von bauen.sh – nicht von Hand ändern."
