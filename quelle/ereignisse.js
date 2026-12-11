@@ -27,6 +27,7 @@
 //                                             with the fire cabinet, the Brask Bau screen and construction robots at work
 //   fehlfunktion { nr, art }                  construction robot nr stops, its light turns orange – it becomes a real enemy
 //   mischer    { an }                         the site's cement mixer turns (an) or stands still
+//   gruss      { nr }                         a construction robot turns its head to the player and greets him (tutorial)
 //   starren    { nr }                         a construction robot stops and turns its head to the player (an omen)
 //   kreisen    { n, orte:[[x,z],…] }          transport ships already over the city, circling high over points all across it (mission 2)
 import * as THREE from 'three';
@@ -497,6 +498,8 @@ export class Ereignisse {
       this.mischerAus = !e.an;   // the prologue's mixer stands still until Jonas presses its button (tutorial)
     } else if (e.was === 'bauschirm') {
       this.bauSchirmText(e.zeilen || ['MALFUNCTION', 'PLEASE STAY CALM']);
+    } else if (e.was === 'gruss') {
+      const B = this.bauRobo && this.bauRobo[e.nr]; if (B) B.starrt = 2.5;   // a worker robot turns its head to Jonas and greets him (visor stays friendly blue)
     } else if (e.was === 'starren') {
       const B = this.bauRobo && this.bauRobo[e.nr]; if (B) { B.starrt = 3.5; B.netz.userData.visier.material.color.setHex(0xff8a2a); }
     } else if (e.was === 'fehlfunktion') {

@@ -63,6 +63,7 @@ BESETZUNG = {
     'architekt': {'stimme': [('bm_fable', 0.75), ('bm_daniel', 0.25)], 'tempo': 0.88, 'filter': FUNK + ',aecho=0.8:0.6:60:0.18',
                   'st': -1.2, 'ausdruck': 0.3, 'grund': 'kalt', 'doppel': 1},                        # cold, measured, eerie
     'laeufer':   {'stimme': [('bm_daniel', 1.0)], 'tempo': 0.92, 'filter': ROBO, 'ausdruck': 0.5, 'grund': 'hoeflich', 'robo': 1},
+    'bauro':     {'stimme': [('am_puck', 1.0)], 'tempo': 0.98, 'filter': ROBO, 'st': 1.5, 'ausdruck': 0.5, 'grund': 'hoeflich', 'robo': 1},   # Brask Bau worker robots (prologue): chirpy, helpful
     'spaeher':   {'stimme': [('af_kore', 1.0)], 'tempo': 1.12, 'filter': ROBO + ',asetrate=24000*1.12,aresample=24000,atempo=0.893',
                   'ausdruck': 0.5, 'grund': 'hoeflich', 'robo': 1},
 }

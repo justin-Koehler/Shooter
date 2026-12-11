@@ -342,7 +342,7 @@ export class Schuss {
     const g = weiss ? 2.2 : (0.15 + h) * h * 2.6;
     _glutMisch.copy(_glutBlech).lerp(_glutGelb, Math.max(0, (h - 0.45) / 0.55));
     for (const m of this.hitzeStoffe || []) { m.emissive.copy(weiss ? _glutBlechW : _glutMisch).multiplyScalar(g * flacker); }
-    const k = weiss ? 0.9 : h * h * h * 1.1;   // the body: dull red late, orange-white at white heat
+    const k = weiss ? 0.6 : h * h * h * h * 0.75;   // the body: dull red late, orange-white at white heat
     for (const m of this.koerperStoffe || []) { m.emissive.copy(weiss ? _glutBlechW : _glutBlech).multiplyScalar(k * flacker); }
     if (this.hitzeLicht) { this.hitzeLicht.intensity = weiss ? 2.5 : h * h * 1.8; this.hitzeLicht.color.copy(weiss ? _glutBlechW : _glutMisch); }
   }

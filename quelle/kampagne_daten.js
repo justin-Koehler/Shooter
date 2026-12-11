@@ -45,6 +45,7 @@ export const SPRECHER = {
   brask: { name: 'Cornelius Brask', farbe: '#f2b82a', rand: true },   // Brask Bau's founder on the site screens (prologue)
   ruiz: { name: 'Ruiz', farbe: '#f2b84b', rand: true },     // (only in the prologue so far)                  // site foreman, Brask Bau building site (prologue): rough but warm
   teo: { name: 'Teo', farbe: '#9fd3a0', rand: true },       // young worker on the site (prologue)        // grid technician, Lighthaven Power (chapter 1, mission 2)
+  bauro: { name: 'Brask Bau unit', farbe: '#f2b82a', rand: true },   // the site's worker robots (prologue): helpful, polite – before they turn
   laeufer: { name: 'Walker', farbe: '#ff9a4a', rand: true },   // the Legion's clearance crews: polite
   nour: { name: 'Nour Haddad', farbe: '#7fd6ff', rand: true },  // young fitter in the control room – later Volta (first meeting only)
 };
@@ -68,10 +69,13 @@ export const MISSIONEN = [
       { typ: 'sammle', was: 'kaffee', orte: [[-2.08, 88.1, 0.86]], text: 'Grab your coffee at the site trailer – walk with W A S D', dabei: [
         { wer: 'benno', text: 'Wave 44, good morning Lighthaven! Festival of Lights tonight – Brask Bau is building the stage on Plaza Street as we speak.' },
         { wer: 'ruiz', text: "Stage has to stand by eight. The bots don't sleep, so neither do we." }] },
+      // meet the robots before they turn (11 Dec: "in the tutorial you should get to know the robots a bit")
+      { typ: 'geh', ort: [0, 93], radius: 3.5, text: 'Say hello to the crew – the carrier bots by the girders', ereignis: [{ was: 'gruss', nr: 0 }], dabei: [
+        { wer: 'bauro', text: 'Good morning, Jonas! Unit C-4, carrying. Please mind the girder.' },
+        { wer: 'ruiz', text: "Two carry, two weld at the stage, the little one runs the mixer. Don't look into the arc." }] },
       { typ: 'geh', ort: [3.5, 106.6], radius: 3, text: 'Hurry over to the cement mixer – hold Shift to sprint', ereignis: [{ was: 'starren', nr: 3 }], dabei: [
-        { wer: 'ruiz', text: "See that one? Stopped dead yesterday and stared at me for a full minute. They've been weird all week." },
-        { wer: 'funke', text: 'Maybe it likes you.' }] },
-      { typ: 'lerne', was: 'kraft', ort: [3.5, 107.4], text: 'Start the mixer – press E at its big green button', sekunden: 15,
+        { wer: 'ruiz', text: "See that one? Stopped dead yesterday and stared at me for a full minute. They've been weird all week." }] },
+      { typ: 'lerne', was: 'kraft', ort: [3.5, 107.4], text: 'Start the mixer – press E at its big green button', sekunden: 25,
         dabei: [{ wer: 'ruiz', text: 'Mixer is yours today. Big green button. Try not to pour it on my boots.' }] },
       { typ: 'funk', wer: 'brask', text: 'Six years ago this harbour burned. Lighthaven will never build on luck again. Never again two hundred and twelve.', ereignis: [{ was: 'mischer', an: true }] },
       { typ: 'funk', wer: 'teo', text: "Ruiz! It won't let go – it's got my arm! Ruiz!", ereignis: [{ was: 'sirene', an: true }] },
