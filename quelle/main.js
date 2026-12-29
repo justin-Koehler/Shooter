@@ -1093,6 +1093,7 @@ async function start() {
   gefecht.bild.extra = { axt: () => { const o = axtModell(); if (o) o.rotation.z = Math.PI / 2; return o; }, kaffee: () => { const t = ereignisse.kaffee && ereignisse.kaffee.teil && ereignisse.kaffee.teil.tasse; if (t) t.visible = false; return kaffeeTasse(); } };   // the pickup replaces the table's own mug
   { const m = axtModell(); if (m) schuss.setzeAxtModell(m); }
   ereignisse.w.bauModelle = mBaustelle; ereignisse.w.figurStoff = figurStoff;
+  ereignisse.w.helden = mHelden; ereignisse.w.axt = axtModell; ereignisse.w.spiel = spiel; welt.regie = ereignisse.regie;   // chapters 2–6 (ereignisse2.js, schritte2.js)
   partnerbild.nutzeModelle(mHelden, figurStoff);   // the co-op partner as the real hero model (capsules without it)
   let selbstFigur = null;
   if (mHelden && mHelden.held_funke) {
@@ -1384,7 +1385,7 @@ async function start() {
       klang.schuss();
     }
     if (!imMenue && !lauf.tot && (lauf.kampagne || lauf.art === 'frei' || lauf.platz)) {
-      rettUhr -= dt;
+      if (!lauf.ruhig) rettUhr -= dt;
       if (rettUhr <= 0) {
         rettUhr = 70 + Math.random() * 50;
         if (ereignisse.rettungen.filter((r) => !r.fertig).length === 0) { const q = gefecht.plaetze(1, [spieler.k.x, spieler.k.z], 14, 28)[0]; if (q) { ereignisse.starte({ was: 'rettung', ort: [q.x, q.z] }); anzeige.hinweis('Someone is trapped by a burning car – get them out!', 3); } }
@@ -1412,6 +1413,7 @@ async function start() {
         lauf.finisher = (lauf.finisher || 0) + 1;
       }
     }
+    if (lauf.nutzt) eingabe.einmal.delete('kraft');   // E belongs to the thing in front of you (step 'nutze')
     if (!imMenue) { kraefte.schritt(dt, darf, H); if (H === 'granit' || H === 'volta') heldenKraefte(dt, darf, H); if (istFunke) funkeKraefte(dt, darf && lauf.waffen === 'alle'); }
     // V: every hero has a melee blow (Funke's is the Halligan tool, in funkeKraefte)
     nahUhr = Math.max(0, nahUhr - dt);
@@ -1574,7 +1576,7 @@ async function start() {
       for (const g of schlacht.gegner) {
         const d = Math.hypot(g.k.x - k.x, g.k.z - k.z); if (d < nd) { nd = d; nah = g; }
       }
-      anzeige.boss(gefecht.bosse.find((b) => b.zustand !== 'wartet') || null);
+      anzeige.boss(gefecht.bosse.find((b) => b.zustand !== 'wartet') || spiel.endgegner || null);
       if (lauf.marke) anzeige.weg(winkelZu(spieler, lauf.marke[0], lauf.marke[1]), Math.hypot(lauf.marke[0] - k.x, lauf.marke[1] - k.z));
       else if (nah && schlacht.gegner.length <= 3 && (lauf.wellen ? !lauf.wellen.offen.length : lauf.platz && lauf.platz.laeuft && !lauf.platz.drops.length)) anzeige.weg(winkelZu(spieler, nah.k.x, nah.k.z), nd, true);
       else anzeige.weg(null);

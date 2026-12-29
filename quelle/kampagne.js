@@ -7,8 +7,9 @@
 //         boss(aktiv) }
 import { aufStrasse, netzAn } from './pfad.js';
 import { ARTEN } from './gegner.js';
+import { MEHR } from './schritte2.js';   // the kinds of steps chapters 2–6 add
 
-export const SCHRITTE = ['funk', 'geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'setze', 'warte', 'sicher', 'begleite', 'lerne', 'schleiche', 'film'];
+export const SCHRITTE = ['funk', 'geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'setze', 'warte', 'sicher', 'begleite', 'lerne', 'schleiche', 'film', ...Object.keys(MEHR)];
 // sneaking (The Depot): guards sweep their gaze; inside a cone (reach, half angle) with a free line of sight you are seen
 export const SICHT = { weit: 15, winkel: 0.42, schwenk: 0.55 };
 export function wacheBlick(w, t) { return w[2] + Math.sin(t * SICHT.schwenk + (w[4] || 0)) * (w[3] === undefined ? 0.8 : w[3]); }
@@ -88,6 +89,7 @@ export function pruefe(missionen, sprecher) {
         if (u) { if (!(u.alle >= 20) || !(u.start >= 1) || !(u.mehr >= 0) || !Array.isArray(u.gegner) || !u.gegner.length) f.push(`${w}: unterwegs braucht alle (ab 20 m), start, mehr und gegner`); else for (const a of u.gegner) if (!ARTEN[a] || a === 'koloss') f.push(`${w}: unbekannter Roboter "${a}"`); }
         kampf++;
       }
+      if (MEHR[s.typ]) { if (!s.text || s.text.length > 70) f.push(`${w}: Auftragstext fehlt oder ist länger als 70 Zeichen`); MEHR[s.typ].pruefe(s, w, f, ort, funk, gegner); kampf++; }
       if (s.typ === 'schleiche') { ort(s.ort, w); if (!Array.isArray(s.wachen) || !s.wachen.length) f.push(`${w}: schleiche braucht wachen`); kampf++; }
       if (['geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'begleite', 'lerne', 'schleiche'].includes(s.typ) && (!s.text || s.text.length > 70)) f.push(`${w}: Auftragstext fehlt oder ist länger als 70 Zeichen`);
       if (s.typ === 'lerne' && !UEBUNGEN[s.was]) f.push(`${w}: was muss eines von ${Object.keys(UEBUNGEN).join(', ')} sein`);
@@ -198,6 +200,7 @@ export class Kampagne {
     else if (d.typ === 'setze') { if (d.frei && w.frei) for (const f of [].concat(d.frei)) w.frei(f); if (d.zeit) { w.zeit(d.zeit); this.licht = d.zeit; } if (d.wetter) w.wetter(d.wetter); if (d.schirme && w.schirme) w.schirme(d.schirme); }
     else if (d.typ === 'warte') s.uhr = d.sekunden;
     else if (d.typ === 'film') { s.uhr = d.schnitte.reduce((x, q) => x + (q.dauer || 3), 0) + 0.5; if (w.ereignis) w.ereignis({ was: 'film', schnitte: d.schnitte }); }   // cutscene: shots (main.js filmStart)
+    else if (MEHR[d.typ]) MEHR[d.typ].beginne(this, s, d);
     else if (d.typ === 'schleiche') { w.marke(d.ort); s.t = 0; if (w.ereignis) w.ereignis({ was: 'wachen', liste: d.wachen }); }
     else if (d.typ === 'lerne') { s.uhr = d.sekunden || 20; s.ab = w.uebung ? w.uebung(d.was) : null; if (d.ort) w.marke(d.ort); }
     else if (d.typ === 'sicher') { this.sicherNr = nr; this.sicherLicht = this.licht; this.tode = 0; this.sicherOrt = [this.w.ort().x, this.w.ort().z]; this.ereignis.push({ typ: 'gesichert' }); }
@@ -207,7 +210,7 @@ export class Kampagne {
   gescheitert() {
     if (this.zustand !== 'laeuft') return;
     const m = this.aktuell, w = this.w;
-    w.raeume(); w.boss(false);
+    w.raeume(); w.boss(false); if (w.regie) w.regie.schrittEnde();
     this.funkListe.length = 0;
     const o = this.sicherOrt || m.start;
     w.versetze(o[0], o[1]);
@@ -224,6 +227,7 @@ export class Kampagne {
   abbrechen() {
     if (this.zustand !== 'laeuft') return;
     this.w.raeume(); this.w.boss(false); this.funkListe.length = 0;
+    if (this.w.regie) { const m = this.aktuell, drin = !!this.w.regie.buehne; this.w.regie.leeren(); if (drin) this.w.versetze(m.start[0], m.start[1]); }   // never left behind on a set
     if (this.licht === 'dunkel' || this.licht === 'stromlos') { this.licht = this.aktuell.zeit || 'abend'; this.w.zeit(this.licht); }   // nie im Dunkeln zurücklassen
     this.zustand = 'frei'; this.schnittUhr = null; this._lade();
   }
@@ -453,7 +457,8 @@ export class Kampagne {
     }
     const s = this.s, d = s.d;
     let fertig = false;
-    if (d.typ === 'funk') { if (s.gesagt) { s.uhr -= dt; fertig = s.uhr <= 0 || (weiter && !(frisch && frisch.schritt === s)); } }
+    if (MEHR[d.typ]) { fertig = MEHR[d.typ].schritt(this, s, d, hier, dt); if (fertig === 'fehl') { this.gescheitert(); return this.ereignis; } }
+    else if (d.typ === 'funk') { if (s.gesagt) { s.uhr -= dt; fertig = s.uhr <= 0 || (weiter && !(frisch && frisch.schritt === s)); } }
     else if (d.typ === 'geh') fertig = Math.hypot(hier.x - d.ort[0], hier.z - d.ort[1]) < (d.radius || 6);
     else if (d.typ === 'kampf' || d.typ === 'boss') {
       s.spawnUhr -= dt;

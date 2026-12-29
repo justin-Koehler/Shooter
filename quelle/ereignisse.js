@@ -36,6 +36,7 @@ import { Flakbild } from './flakbild.js';
 import { alsObjekt, flach } from './modelle.js';
 import { figurNetz, polizistNetz, technikerNetz } from './leute.js';
 import { baueBaustelle, feindFigur } from './baustelle.js';
+import { Regie } from './ereignisse2.js';   // chapters 2–6
 
 const ORANGE = 0xff6a1a;
 const MAENTEL = [0xb8402e, 0x2f6fb0, 0x3a8a4a, 0xc89020, 0x7a4aa0];   // coats of the crouching civilians
@@ -249,10 +250,12 @@ export class Ereignisse {
   constructor(w) {
     this.w = w; this.netze = []; this.kaesten = []; this.laufend = []; this.figuren = [];
     this.drohnen = []; this.truemmer = []; this.spuren = []; this.leute = []; this.riese = null; this.zeit = 0; this.rettungen = [];
+    this.regie = new Regie(this);
   }
 
   // weich (a mission was completed): people the police are leading away and Oskar stay and walk on – nobody vanishes in view
   leeren(weich = false) {
+    this.regie.leeren();
     const bleibt = weich ? new Set(this.netze.filter((n) => n.userData && n.userData.bleibt && !n.userData.weg)) : new Set();
     const lBleibt = weich ? this.laufend.filter((l) => l.art === 'polizei' && l.geleit) : [];
     const leuteBleibt = this.leute.filter((f) => bleibt.has(f));
@@ -341,6 +344,7 @@ export class Ereignisse {
 
   starte(e) {
     const W = this.w;
+    if (this.regie.starte(e)) return;
     if (e.was === 'einschlag') {
       // falls in two seconds from high over the harbour, slams in, a car alarm goes off
       const k = this._netz(kapselNetz()), [x, z] = e.ort;
@@ -663,6 +667,7 @@ export class Ereignisse {
   schritt(dt) {
     const W = this.w;
     this.zeit += dt;
+    this.regie.schritt(dt);
     // the building site at work: robots carry, weld, feed the mixer; the crane turns, the drum spins
     if (this.bauRobo) {
       for (const B of this.bauRobo) {
