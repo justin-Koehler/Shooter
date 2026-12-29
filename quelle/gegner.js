@@ -143,6 +143,7 @@ export class Schlacht {
     if (g.offen > 0 && !kopf) kern = true;   // Gegenfeuer: der Kern liegt offen
     let w = schaden * (this.mehr || 1) * (kern ? g.a.kern || 1.5 : kopf ? g.a.kopf : 1);   // mehr: the hero's damage upgrades (plaza waves)
     if (g.frost) w *= KAELTE.bonus;
+    if (g.wehr) { w = g.wehr(w); if (w <= 0) { g.getroffen = 0.06; return; } }   // a story boss with a rule of its own (regie2.js)
     if (g.boss) { w = g.boss.treffer(w, kern, wucht); if (w <= 0) { g.getroffen = 0.06; return; } }
     g.ruhe = 0;
     // Schild fängt zuerst

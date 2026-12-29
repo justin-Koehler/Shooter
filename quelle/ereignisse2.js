@@ -20,6 +20,7 @@ import { figur, laeuferFigur, FEINDE } from './figuren2.js';
 import { baueBuehne, Brandbild } from './buehnen.js';
 import { alsObjekt } from './modelle.js';
 import { bauStoff } from './baustelle.js';
+import { REGIE2 } from './regie2.js';
 
 export const EIGENE = ['besetzung', 'gang', 'pose', 'abgang', 'compass', 'buehne', 'versetze', 'held', 'rueckblick', 'auto', 'schlafende', 'brand', 'beben', 'warten', 'ruhig', 'lichter'];
 export const FOLGE = { nah: 2.6, weit: 6, tempo: 9.2, sprung: 40, markiert: 48 };   // Compass: distances in metres
@@ -45,7 +46,9 @@ export class Regie {
   get S() { return this.ev.w.spiel || null; }
   get k() { return this.ev.w.spieler ? this.ev.w.spieler.k : { x: 0, y: 0, z: 0 }; }
 
+  leuchte(farbe, g, o) { return leuchten(farbe, g, o); }
   leeren() {
+    this.schrittEnde();
     for (const id of [...this.akteure.keys()]) this.abgang(id);
     this.abbau(); for (const o of this.zeugs) this.W.scene.remove(o); this.zeugs.length = 0;
     this.braende.length = 0; this.autos.length = 0; this.takte.clear(); this.zittern = 0; this.compassMarkiert = false; this._marken(0);
@@ -226,4 +229,5 @@ export class Regie {
     if (this.zittern > 0) { this.zittern -= dt; S.spieler.beben = Math.max(S.spieler.beben, this.zitterStark); }
   }
 }
+Object.assign(Regie.prototype, REGIE2);
 export { FEINDE, laeuferFigur };
