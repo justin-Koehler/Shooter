@@ -364,6 +364,14 @@ export class Schuss {
     if (!this.axt) return;
     while (this.axt.children.length) this.axt.remove(this.axt.children[0]);
     const w = new THREE.Group(); o.rotation.x = Math.PI / 2; w.rotation.y = Math.PI; w.add(o); this.axt.add(w);   // glTF: handle along −z → up, blade forward
+    // the glowing axe (29 Dec): the head's own materials, so the rifle's heat can make them glow
+    this.axtHeiss = [];
+    o.traverse((q) => { if (q.isMesh && (q.userData.art === 'metall' || q.userData.art === 'lack') && q.material) { q.material = q.material.clone(); q.material.emissive = new THREE.Color(0xff5a10); q.material.emissiveIntensity = 0; this.axtHeiss.push(q.material); } });
+  }
+  // 0 cold … 1 white-hot: the blade glows orange, then yellow
+  axtGlut(f) {
+    if (!this.axtHeiss || this._axtGlut === f) return; this._axtGlut = f;
+    for (const m of this.axtHeiss) { m.emissive.setRGB(1, 0.3 + 0.45 * f, 0.06 + 0.2 * f * f); m.emissiveIntensity = f * 2.6; }
   }
   // axe in the hand: an = shown (rifle hidden); schlag: { art, richtung, f 0..1 } or null; zieh 0..1 (drawing)
   axtStellung(an, richtung, schlag, zieh = 0) {

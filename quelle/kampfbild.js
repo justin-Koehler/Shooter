@@ -12,6 +12,50 @@ import { Schwarmbild } from './schwarmbild.js';
 const _v = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _e = new THREE.Euler();
 const WEISS = new THREE.MeshBasicMaterial({ color: 0xffffff });
 
+// Role kit (29 Dec, enemy roles): each role reads at a glance by its silhouette and one colour – a riot shield (yellow
+// chevrons), a long rifle with a red scope, a green-cross repair pack, a radio mast with an orange beacon, a gold crest.
+const KIT = {
+  stahl: new THREE.MeshStandardMaterial({ color: 0x2c3440, roughness: 0.45, metalness: 0.6 }),
+  gelb: new THREE.MeshStandardMaterial({ color: 0xffc21a, roughness: 0.5, emissive: 0x332200 }),
+  rot: new THREE.MeshBasicMaterial({ color: 0xff2a1a }),
+  gruen: new THREE.MeshBasicMaterial({ color: 0x4dff7a }),
+  orange: new THREE.MeshBasicMaterial({ color: 0xff8a1a }),
+  gold: new THREE.MeshStandardMaterial({ color: 0xf0b93a, roughness: 0.3, metalness: 0.8, emissive: 0x3a2400 }),
+};
+function ausruesten(o, g) {
+  const h = g.a.h, T = o.teil || {};
+  const kasten = (eltern, w, hh, t, x, y, z, m) => { const q = new THREE.Mesh(new THREE.BoxGeometry(w, hh, t), m); q.position.set(x, y, z); q.castShadow = true; q.userData.mat = m; eltern.add(q); return q; };
+  const rohr = (eltern, r, l, x, y, z, m, achse = 'x') => { const q = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, 8), m); if (achse === 'x') q.rotation.z = Math.PI / 2; q.position.set(x, y, z); q.userData.mat = m; eltern.add(q); return q; };
+  // a chest plate in the role's colour, facing forward: readable from the front at any distance
+  const brust = { scharfschuetze: KIT.rot, reparateur: KIT.gruen, rufer: KIT.orange, anfuehrer: KIT.gold }[g.typ];
+  if (brust) { kasten(o, 0.04, h * 0.16, g.a.r * 1.1, g.a.r * 0.95, h * 0.66, 0, brust); kasten(o, 0.04, h * 0.05, g.a.r * 1.5, g.a.r * 0.95, h * 0.56, 0, brust); }
+  if (g.typ === 'schildtraeger') {
+    const s = new THREE.Group(); s.position.set(0.62, h * 0.5, -0.08); o.add(s); o.userData.schild = s;
+    kasten(s, 0.07, h * 0.62, 0.82, 0, 0, 0, KIT.stahl);
+    for (const y of [-0.28, 0.0, 0.28]) kasten(s, 0.02, 0.07, 0.7, 0.045, y * h * 0.5, 0, KIT.gelb);
+    kasten(s, 0.02, 0.1, 0.36, 0.045, h * 0.24, 0, KIT.rot);   // the visor slit glows
+  } else if (g.typ === 'scharfschuetze') {
+    // a long rifle held across the chest, a red scope on top
+    rohr(o, 0.055, 1.9, 0.75, h * 0.6, 0.18, KIT.stahl);
+    rohr(o, 0.075, 0.34, 0.45, h * 0.66, 0.18, KIT.rot);
+    kasten(o, 0.3, 0.2, 0.12, 0.0, h * 0.57, 0.18, KIT.stahl);
+  } else if (g.typ === 'reparateur') {
+    const p = T.rumpf || o, y = T.rumpf ? h * 0.2 : h * 0.7;
+    kasten(p, 0.36, 0.48, 0.5, -0.42, y, 0, KIT.stahl);
+    rohr(o, 0.025, 0.7, 0.55, h * 0.45, -0.3, KIT.gruen);   // the repair torch in its left hand
+    kasten(p, 0.02, 0.3, 0.08, -0.61, y, 0, KIT.gruen); kasten(p, 0.02, 0.08, 0.3, -0.61, y, 0, KIT.gruen);
+  } else if (g.typ === 'rufer') {
+    const p = T.rumpf || o, y = T.rumpf ? h * 0.35 : h * 0.85;
+    rohr(p, 0.03, 1.6, -0.3, y + 0.75, 0.25, KIT.stahl, 'y');
+    o.userData.bake = kasten(p, 0.2, 0.2, 0.2, -0.3, y + 1.6, 0.25, KIT.orange);
+  } else if (g.typ === 'anfuehrer') {
+    const p = T.kopf || o, y = T.kopf ? h * 0.12 : h * 1.02;
+    kasten(p, 0.55, 0.32, 0.07, 0, y + 0.06, 0, KIT.gold);   // a tall crest over the head
+    for (const z of [-1, 1]) kasten(o, 0.4, 0.1, 0.36, 0, h * 0.8, z * g.a.r * 1.25, KIT.gold);   // gold shoulder plates
+    o.scale.setScalar(1.15);
+  }
+}
+
 // Ersatzfigur aus Quadern, solange ein Blender-Modell fehlt. Gleiche Gelenknamen wie die Modelle.
 function ersatz(art, a) {
   const dunkel = new THREE.MeshStandardMaterial({ color: art === 'koloss' ? 0x3a3f46 : 0x24272c, roughness: 0.5, metalness: 0.6 });
@@ -145,6 +189,7 @@ export class Kampfbild {
     if (g.a.schwarm) { this.schwarm.dazu(g); return; }
     const o = g.figur ? g.figur() : this._figur(g.art, g.a);
     if (g.figur) o.traverse((x) => { if (x.isMesh) x.userData.mat = x.material; });
+    if (g.typ) ausruesten(o, g);
     this.gruppe.add(o);
     this.bilder.set(g.nr, { o, g, blitz: false, feuer: 0 });
     if (ausSchiff) return;
@@ -214,6 +259,17 @@ export class Kampfbild {
       if (b) { if (this.wrack) this.wrack(b.o, e.g); this.gruppe.remove(b.o); this.bilder.delete(e.g.nr); }
       const gross = e.g.art === 'koloss' ? 5 : e.g.art === 'brecher' ? 2 : e.g.art === 'spaeher' ? 0.7 : 1;
       this.explosion(e.g.k.x, e.g.k.y + e.g.a.h * 0.5, e.g.k.z, gross);
+    } else if (e.typ === 'ab') {
+      // a part flies off: hide it, throw a piece of scrap and a burst of sparks from the stump
+      const b = this.bilder.get(e.g.nr); if (!b) return;
+      const T = b.o.teil || {}, teil = e.teil === 'bein' ? (T.bein_l || T.schenkel_l) : T[e.teil];
+      const k = e.g.k, hoch = e.teil === 'kopf' ? 0.92 : e.teil === 'bein' ? 0.25 : 0.65;
+      if (teil) teil.visible = false;
+      if (e.teil === 'arm_l' && b.o.userData.schild) b.o.userData.schild.visible = false;
+      this.schuss.funkenWurf(_v.set(k.x, k.y + e.g.a.h * hoch, k.z), { x: 0, y: 1, z: 0 }, 22, [1.0, 0.65, 0.25], 7);
+      this.rauch.puff(k.x, k.y + e.g.a.h * hoch, k.z, 0.4, 0.7, 'rauch');
+      const t = this.tr[this.tNaechster]; this.tNaechster = (this.tNaechster + 1) % this.nT;
+      t.rest = 4; t.p.set(k.x, k.y + e.g.a.h * hoch, k.z); t.v.set((Math.random() - 0.5) * 6, 4 + Math.random() * 3, (Math.random() - 0.5) * 6); t.w.set(Math.random() * 8, Math.random() * 8, Math.random() * 8); t.d.set(0, 0, 0); t.gross = 1.1;
     } else if (e.typ === 'einschlag') this.schuss.funkenWurf(_v.set(e.x, e.y, e.z), { x: 0, y: 0.6, z: 0 }, 6, [1.0, 0.35, 0.15], 4);
     else if (e.typ === 'explosion') this.explosion(e.x, e.y, e.z, 1.6);
     else if (e.typ === 'stampf') { this.schuss.funkenWurf(_v.set(e.x, 0.2, e.z), { x: 0, y: 0.4, z: 0 }, 60, [1.0, 0.7, 0.3], 14); this.schuss.fleck(_v.set(e.x, 0.02, e.z), new THREE.Vector3(0, 1, 0), 9); this.rauch.staub(e.x, e.z, 7); }
@@ -260,6 +316,11 @@ export class Kampfbild {
         if (T.rumpf) T.rumpf.rotation.z = (g.art === 'brecher' && g.tempo > 6 ? -0.25 : 0) - stampf * 0.2;
         if (stampf > 0 && T.bein_r) T.bein_r.rotation.z = Math.sin(stampf * Math.PI) * 0.9;
       }
+      if (g.typ === 'reparateur' && g.heilZiel && g.heilZiel.leben > 0 && Math.random() < dt * 14) {
+        const z = g.heilZiel, f = Math.random();
+        this.schuss.funkenWurf(_v.set(k.x + (z.k.x - k.x) * f, k.y + g.a.h * 0.7 + (z.k.y + z.a.h * 0.6 - k.y - g.a.h * 0.7) * f, k.z + (z.k.z - k.z) * f), { x: 0, y: 0.3, z: 0 }, 1, [0.3, 1.0, 0.5], 0.8);
+      }
+      if (o.userData.bake) o.userData.bake.visible = Math.sin(this.zeit * 8) > 0;
       if (o.userData.pose) o.userData.pose(g, b, dt);   // a figure's own moves (baustelle.js: the demolition unit's guard)
       if (g.boss) this.boss.pose(g.boss, o, T, dt);
       // schwer beschädigte Roboter rauchen
@@ -275,7 +336,7 @@ export class Kampfbild {
       const Mz = this.messung; let m = 0;
       for (const b of this.bilder.values()) {
         const g = b.g;
-        if (g.art !== 'spaeher' || !(g.misst > 0) || m >= Mz.n) continue;
+        if ((g.art !== 'spaeher' && g.typ !== 'scharfschuetze') || !(g.misst > 0) || m >= Mz.n) continue;
         const T = b.o.teil;
         if (T.auge) T.auge.getWorldPosition(_v); else _v.set(g.k.x, g.k.y, g.k.z);
         const flack = 0.55 + 0.25 * Math.sin(performance.now() / 40 + m);
