@@ -197,7 +197,7 @@ export function planeAutos(G, dinge = [], o = {}) {
           if (u + len > l - 2.5) break;
           const m = u + len / 2, hx = tx * sg, hz = tz * sg;
           const R = { cx: A.x + tx * m - tz * off, cz: A.z + tz * m + tx * off, c: hx, s: hz, hw: len / 2, hd: (BREITE[typ] || 1.9) / 2 };
-          if (r.p(belegt) && !wenden.some((w) => Math.hypot(w.x - R.cx, w.z - R.cz) < len / 2 + 4) && frei(S, R, len)) {
+          if (r.p(belegt) && !wenden.some((w) => Math.hypot(w.x - R.cx, w.z - R.cz) < len / 2 + 4.6) && frei(S, R, len)) {
             autos.dazu(R, R.cx - len / 2, R.cz - len / 2, R.cx + len / 2, R.cz + len / 2);
             const f = FARBE[typ] || (typ === 'transporter' ? r.w(LIEFERFARBEN) : r.w(AUTOFARBEN));
             parken.push({ typ, x: R.cx, z: R.cz, ry: Math.atan2(-hz, hx) + r.b(-0.025, 0.025), farbe: linear(f), laengs: Math.abs(hx) > 0.5, strasse: S.name });

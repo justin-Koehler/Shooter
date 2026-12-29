@@ -399,9 +399,14 @@ export class Gefecht {
       const d = e.ding;
       B.entferne(d);
       if (e.typ === 'zerstoert') {
-        B.explosion(d.x, 1.2, d.z, d.art === 'sendemast' ? 3 : 2);
-        K.explosion(weit(d.x, d.z), 1.8);
-        aus.push({ typ: 'beben', stark: Math.max(0, 1.2 - weit(d.x, d.z) / 30) });
+        if (d.art === 'puppe') {   // a training dummy bursts into straw and splinters, no explosion
+          this.schuss.funkenWurf(_p.set(d.x, 1.3, d.z), OBEN, 26, [0.9, 0.78, 0.45], 6);
+          if (K.blech) K.blech(0.5, true);
+        } else {
+          B.explosion(d.x, 1.2, d.z, d.art === 'sendemast' ? 3 : 2);
+          K.explosion(weit(d.x, d.z), 1.8);
+          aus.push({ typ: 'beben', stark: Math.max(0, 1.2 - weit(d.x, d.z) / 30) });
+        }
         aus.push(e);
       } else if (e.typ === 'gesammelt') {
         if (this.gefuehl) this.gefuehl.aufsammeln(d.art, d);   // particles, light ring, sound, HUD pulse (gefuehlbild.js)

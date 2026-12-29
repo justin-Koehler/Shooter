@@ -179,6 +179,8 @@ export function baueBaustelle(E, e) {
   // --- the workers, each its own design; slot 4 is the demolition unit (it turns in the duel, kampagne_daten.js)
   const MODELL = { tragen: 'traegerroboter', schweissen: 'schweissroboter', mischen: 'bauroboter', abriss: 'abrissroboter' };
   const BLICK = { tragen: Q, schweissen: Math.PI, mischen: -Q, abriss: Math.PI };
+  // 29 Dec (Justin: "mach die roboter da erstmal raus"): the tutorial site works without robots
+  if (e.ohneRoboter) { E.bauRobo = []; return; }
   E.bauRobo = [[-1.8, -10, 'tragen'], [1.8, -10, 'tragen'], [-2.5, 12.0, 'schweissen'], [2.3, 4, 'mischen'], [2.4, 11.4, 'abriss']].map(([u, v, art], k) => {
     const modell = Mo[MODELL[art]] || Mo.bauroboter, n = E._netz(new THREE.Group()), o = roboterObjekt(modell, 0x2fe0d0); n.add(o);
     o.rotation.y = -Q;   // model front +x -> the group's +z
