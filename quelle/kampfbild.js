@@ -107,6 +107,17 @@ function ersatzZiel(art) {
   const teil = (geo, mat, y) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; o.add(m); return m; };
   if (art === 'sendemast') { teil(new THREE.BoxGeometry(1.6, 0.6, 1.6), dunkel, 0.3); teil(new THREE.CylinderGeometry(0.12, 0.3, 7.6, 8), dunkel, 4.4); teil(new THREE.SphereGeometry(0.3, 10, 8), rot, 8.3); }
   else if (art === 'kapsel') { teil(new THREE.IcosahedronGeometry(1.3, 1), dunkel, 1.4); teil(new THREE.TorusGeometry(1.32, 0.07, 6, 24), rot, 1.4).rotation.x = Math.PI / 2; }
+  else if (art === 'puppe') {   // a padded training dummy on a post: canvas body, straw-yellow arms, a red-white target on the chest
+    const holz = new THREE.MeshStandardMaterial({ color: 0x7a5636, roughness: 0.85 }), stoff = new THREE.MeshStandardMaterial({ color: 0xc9b48a, roughness: 0.95 });
+    const gurt = new THREE.MeshStandardMaterial({ color: 0x3a2a1e, roughness: 0.8 }), weiss = new THREE.MeshStandardMaterial({ color: 0xf2ece0, roughness: 0.7 }), rotS = new THREE.MeshStandardMaterial({ color: 0xc8261a, roughness: 0.6 });
+    teil(new THREE.CylinderGeometry(0.42, 0.5, 0.16, 12), holz, 0.08);
+    teil(new THREE.CylinderGeometry(0.06, 0.07, 1.0, 8), holz, 0.6);
+    teil(new THREE.CapsuleGeometry(0.3, 0.55, 4, 12), stoff, 1.25);
+    teil(new THREE.SphereGeometry(0.2, 14, 10), stoff, 1.85);
+    for (const y of [1.05, 1.45]) teil(new THREE.TorusGeometry(0.31, 0.025, 6, 20), gurt, y).rotation.x = Math.PI / 2;
+    const arm = teil(new THREE.CylinderGeometry(0.07, 0.07, 1.1, 8), stoff, 1.55); arm.rotation.z = Math.PI / 2;
+    for (const [r, m, z] of [[0.17, weiss, 0.29], [0.11, rotS, 0.3], [0.05, weiss, 0.31]]) { const sch = teil(new THREE.CircleGeometry(r, 18), m, 1.32); sch.position.z = z; }
+  }
   else { teil(new THREE.BoxGeometry(1.2, 2.0, 1.2), dunkel, 1.0); teil(new THREE.BoxGeometry(0.9, 0.16, 0.9), rot, 2.1); teil(new THREE.CylinderGeometry(0.03, 0.03, 0.9, 6), dunkel, 2.6); }
   return o;
 }
