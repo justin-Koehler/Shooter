@@ -6,7 +6,7 @@
 //   compass   { an, ort, markiert }                           the partner: follows the player, marks cores through walls
 //   buehne    { name } | { aus:true }                         builds a set (buehnen.js) or takes it down
 //   versetze  { ort:[x,z,y], blick:[x,z] }                    puts the player there
-//   held      { id }                                          who the player is from now on (Volta's missions)
+//   held      { id }                                          who the player is from now on; a hero not built yet changes nothing
 //   rueckblick { an }                                         the warm, faded look of a memory
 //   auto      { modell, von:[x,z], nach:[x,z], tempo }        a car drives off (Velden)
 //   schlafende { ort:[x,z], nx, nz, dreh }                    people lying in rows (KERN's quiet zones)
@@ -14,15 +14,21 @@
 //   beben     { stark, dauer }                                the ground shakes
 //   warten    { ort:[x,z], n, r }                             robots that stand still with lowered arms (KERN lets go)
 //   ruhig     { an }                                          no random rescue moments (quiet missions)
-//   lichter   { ort:[x,z], n, r }                             warm lights over a quarter that was switched on by hand
+//   ladung    { }                                             lightning strikes the player (Volta gets her power; the mast)
+//   funkgeraet { ort } | { an }                               Mara's old radio on the bench, its display lights up
+//   kraniche  { ort, n } | { auf }                            Aiko's paper cranes: on the steps, then in the air
+//   bienen    { ort, wartet } | { jagt }                      Emil's bees: a cloud on the roof, then after the robots
+//   helm      { an }                                          the rim of Wendt's helmet frames the view (Hall 4)
+//   lichter   { ort:[x,z], n, r } | { ort, aus }                             warm lights over a quarter that was switched on by hand
 import * as THREE from 'three';
 import { figur, laeuferFigur, FEINDE } from './figuren2.js';
 import { baueBuehne, Brandbild } from './buehnen.js';
 import { alsObjekt } from './modelle.js';
 import { bauStoff } from './baustelle.js';
 import { REGIE2 } from './regie2.js';
+import { HELDEN_WAEHLBAR } from './helden.js';
 
-export const EIGENE = ['besetzung', 'gang', 'pose', 'abgang', 'compass', 'buehne', 'versetze', 'held', 'rueckblick', 'auto', 'schlafende', 'brand', 'beben', 'warten', 'ruhig', 'lichter'];
+export const EIGENE = ['besetzung', 'gang', 'pose', 'abgang', 'compass', 'buehne', 'versetze', 'held', 'rueckblick', 'auto', 'schlafende', 'brand', 'beben', 'warten', 'ruhig', 'lichter', 'ladung', 'funkgeraet', 'kraniche', 'bienen', 'helm'];
 export const FOLGE = { nah: 2.6, weit: 6, tempo: 9.2, sprung: 40, markiert: 48 };   // Compass: distances in metres
 const _v = new THREE.Vector3(), _w = new THREE.Vector3();
 const dreh = (von, nach, k) => { let d = nach - von; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return von + d * k; };
@@ -48,9 +54,10 @@ export class Regie {
 
   leuchte(farbe, g, o) { return leuchten(farbe, g, o); }
   leeren() {
-    this.schrittEnde();
+    const drin = this.buehne; this.schrittEnde(); this.kran = this.funkg = this.imme = null; this.gelegt = null; this._helm({ an: false });
     for (const id of [...this.akteure.keys()]) this.abgang(id);
-    this.abbau(); for (const o of this.zeugs) this.W.scene.remove(o); this.zeugs.length = 0;
+    this.abbau(); const K = this.S && this.S.lauf.kampagne, m = K && K.aktuell; if (drin && m) { this.versetze([m.start[0], m.start[1], m.start[2] || 0], m.blick); }   // never left behind out at sea
+    for (const o of this.zeugs) this.W.scene.remove(o); this.zeugs.length = 0;
     this.braende.length = 0; this.autos.length = 0; this.takte.clear(); this.zittern = 0; this.compassMarkiert = false; this._marken(0);
     this.rueckblick(false); const S = this.S; if (!S) return;
     S.lauf.ruhig = false; S.lauf.nutzt = false; S.endgegner = null;
@@ -104,8 +111,14 @@ export class Regie {
     const v = Math.hypot(kk.x - A.x, kk.z - A.z) / Math.max(dt, 1e-3), dx = kk.x - A.x, dz = kk.z - A.z;
     const f = this._feindNah(kk.x, kk.z, 26);
     A.gier = dreh(A.gier, v > 0.5 ? Math.atan2(dx, dz) : f ? Math.atan2(f.k.x - A.x, f.k.z - A.z) : Math.atan2(k.x - A.x, k.z - A.z), Math.min(1, dt * 7));
-    A.x = kk.x; A.z = kk.z; A.y = kk.y;
+    A.x = kk.x; A.z = kk.z; A.y = kk.y; this._lebt(A, v, !!f, dt);
     return Math.min(9, v);
+  }
+  // Compass has a life of his own: when nothing happens he looks at things, picks something up, hums out of tune, waves
+  _lebt(A, v, kampf, dt) {
+    A.ruhe = v > 0.4 || kampf ? 0 : (A.ruhe || 0) + dt; if (!A.ruhe) { if (A.spielt) { A.spielt = null; if (v <= 0.4) this.stell(A.id, 'steh'); } A.naechste = 5; return; }
+    if (A.ruhe < A.naechste) return; A.nr = (A.nr || 0) + 1; const p = ['hock', 'steh', 'zeig', 'gib', 'steh'][A.nr % 5]; A.spielt = p; this.stell(A.id, p); A.naechste = A.ruhe + 3.2 + (A.nr % 3);
+    if (p === 'steh' && this.S && A.nr % 2) [392, 440, 379, 330, 402].forEach((h, i) => setTimeout(() => { if (this.akteure.get('compass') === A && this.S.klang.ctx) this.S.klang._ton('triangle', h, h * 0.99, 0.32, 0.035); }, i * 360));
   }
   _feindNah(x, z, r) { const G = this.W.gegner ? this.W.gegner() : []; let b = null, bw = r; for (const g of G) { if (g.leben <= 0) continue; const d = Math.hypot(g.k.x - x, g.k.z - z); if (d < bw) { bw = d; b = g; } } return b; }
 
@@ -120,15 +133,16 @@ export class Regie {
 
   // ---- places ----
   abbau() {
-    const B = this.buehne; if (!B) return; this.buehne = null;
+    const B = this.buehne; if (!B) return; this.buehne = null; this._weite(0);
     this.W.scene.remove(B.o); B.o.traverse((q) => { if (q.geometry) q.geometry.dispose(); }); for (const b of B.kaesten) b.aus = true;
     const L = this.S && this.S.gefecht.schlacht.innen; if (L) { const i = L.indexOf(B.bau); if (i >= 0) L.splice(i, 1); }
   }
+  _weite(m) { const k = this.S && this.S.kamera; if (!k) return; if (m) { this.fernVorher = this.fernVorher || k.far; k.far = m; } else if (this.fernVorher) { k.far = this.fernVorher; this.fernVorher = 0; } k.updateProjectionMatrix(); }
   aufbau(name) {
     if (this.buehne && this.buehne.name === name) return; this.abbau();
     const B = this.buehne = baueBuehne(name); if (!B) return;
     this.W.scene.add(B.o); for (const b of B.kaesten) this.W.raum.dazu(b);
-    if (this.S) this.S.gefecht.schlacht.innen.push(B.bau);
+    if (this.S) { this.S.gefecht.schlacht.innen.push(B.bau); if (!B.offen) this._weite(95); }   // closed on all sides: the whole city behind the walls need not be drawn (60 frames on a laptop)
   }
   versetze(ort, blick) {
     const sp = this.W.spieler; if (!sp) return;
@@ -152,7 +166,7 @@ export class Regie {
     }
     else if (e.was === 'buehne') { if (e.aus) this.abbau(); else this.aufbau(e.name); }
     else if (e.was === 'versetze') this.versetze(e.ort, e.blick);
-    else if (e.was === 'held') { if (S && S.waehleHeld && S.heldId !== e.id && !S.gefecht.fern) { if (!this.heldVorher) this.heldVorher = S.heldId; if (e.id === this.heldVorher) this.heldVorher = null; S.waehleHeld(e.id); } }
+    else if (e.was === 'held') { if (HELDEN_WAEHLBAR.includes(e.id) && S && S.waehleHeld && S.heldId !== e.id && !S.gefecht.fern) { if (!this.heldVorher) this.heldVorher = S.heldId; if (e.id === this.heldVorher) this.heldVorher = null; S.waehleHeld(e.id); } }
     else if (e.was === 'rueckblick') this.rueckblick(e.an !== false);
     else if (e.was === 'auto') this._auto(e);
     else if (e.was === 'schlafende') this._schlafende(e);
@@ -161,6 +175,7 @@ export class Regie {
     else if (e.was === 'warten') for (let i = 0; i < (e.n || 6); i++) { const a = i / (e.n || 6) * 6.28, r = e.r || 9, x = e.ort[0] + Math.cos(a) * r, z = e.ort[1] + Math.sin(a) * r, A = this.besetzung({ wer: 'laeufer', id: `ruht${e.ort[0]}${i}`, ort: [x, z, e.ort[2] || 0], blick: Math.atan2(e.ort[0] - x, e.ort[1] - z) }); A.o.userData.licht(e.licht || 0xffd9a0); }
     else if (e.was === 'ruhig') { if (S) S.lauf.ruhig = e.an !== false; }
     else if (e.was === 'lichter') this._lichter(e);
+    else this[`_${e.was}`](e);
     return true;
   }
 
@@ -182,8 +197,9 @@ export class Regie {
     }
   }
   _lichter(e) {
+    const name = `licht${Math.round(e.ort[0])}/${Math.round(e.ort[1])}`; if (e.aus) { for (const o of this.zeugs.filter((q) => q.name === name)) this.fort(o); if (this.S) this.S.klang.taumeln(); return; }
     const n = e.n || 40, r = e.r || 45; let i = 0, t = 0;
-    this.takt((dt) => { t += dt; while (i < n && t > i * 0.05) { const a = i * 2.4, d = r * Math.sqrt((i + 1) / n), l = this.dazu(leuchten('rgba(255,196,110,1)', 2.6 + (i % 3), 0.75)); l.position.set(e.ort[0] + Math.cos(a) * d, 4 + (i * 7 % 13), e.ort[1] + Math.sin(a) * d); i++; if (i % 6 === 0 && this.S) this.S.klang.marker(true); } return i >= n; });
+    this.takt((dt) => { t += dt; while (i < n && t > i * 0.05) { const a = i * 2.4, d = r * Math.sqrt((i + 1) / n), l = this.dazu(leuchten('rgba(255,196,110,1)', 2.6 + (i % 3), 0.75)); l.name = name; l.position.set(e.ort[0] + Math.cos(a) * d, 4 + (i * 7 % 13), e.ort[1] + Math.sin(a) * d); i++; if (i % 6 === 0 && this.S) this.S.klang.marker(true); } return i >= n; });
   }
 
   // ---- helpers for the steps (schritte2.js) ----
@@ -214,6 +230,7 @@ export class Regie {
   }
 
   schritt(dt) {
+    this._andenken();
     for (const A of [...this.akteure.values()]) this._akteur(A, dt);
     this._markiere();
     if (this.buehne && this.buehne.brand) this.buehne.brand.schritt(dt);

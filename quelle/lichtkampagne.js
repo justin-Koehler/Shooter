@@ -3,6 +3,8 @@
 // Here each crossing gets its Lighthaven place of the same name; points between crossings are blended between them,
 // and the result is snapped onto a free street point of the greybox so robots, markers and pickups stay reachable.
 import { LICHTHAFEN as L, ort } from './lichthafen.js';
+// sets (buehnen.js) stand out over the sea: no street, no cover needed there
+const imSatz = ([x, z]) => Math.abs(x + 300) < 40 && z > 262;
 
 const AV = [-232, -116, 0, 116, 232];   // old avenues 3 AV … 7 AV (x)
 const ST = [-154, -77, 0, 77, 154];     // old streets W 40 ST … W 44 ST (z)
@@ -48,6 +50,13 @@ export const einrasten = (punkte) => ([x, z]) => {
   return [Math.round(best.x * 10) / 10, Math.round(best.z * 10) / 10];
 };
 
+// The places of the step kinds of chapters 2 to 6 (schritte2.js) and of the director's events: [x, z] snaps, [x, z, y] stays
+function neueFelder(s, um) {
+  for (const p of s.punkte || []) p.ort = um(p.ort);
+  for (const f of ['masten', 'laternen', 'halden', 'retten']) if (Array.isArray(s[f])) s[f] = s[f].map((o) => (Array.isArray(o) ? um(o) : o));
+  if (s.typ === 'streife') for (const w of s.wachen) w.weg = w.weg.map(um);
+}
+
 // Rewrites all places of the missions in place (start, ort, orte). Call once, after the greybox exists.
 export function kampagneNachLichthafen(missionen, punkte) {
   const alt = umrechner(punkte), snap = einrasten(punkte);
@@ -56,9 +65,11 @@ export function kampagneNachLichthafen(missionen, punkte) {
     // points with a height [x, z, y, …] are inside a building (residents, the cat, the stairwell): they stay exactly where they are
     const um = (o) => (Array.isArray(o) && o.length >= 3 ? o : um0(o));
     if (!m.innen) m.start = um(m.start);
+    for (const a of m.andenken || []) a.ort = um(a.ort);
     for (const s of m.schritte) {
       if (s.ort) s.ort = um(s.ort);
       if (s.orte) s.orte = s.orte.map(um);
+      if (m.lichthafen) neueFelder(s, um);
       // police on an old-map mission: their target and entry points move with the map too
       if (!m.lichthafen) for (const e of s.ereignis || []) if (e.was === 'polizei') { e.ziel = um(e.ziel); e.von = (e.von || []).map(um); }
     }
@@ -71,7 +82,7 @@ export function kampagneNachLichthafen(missionen, punkte) {
 export function kampfAnker(missionen) {
   const alt = umrechner(null), out = [];
   for (const m of missionen) for (const s of m.schritte) {
-    if (!['kampf', 'halte', 'boss'].includes(s.typ) || !s.ort) continue;
+    if (!['kampf', 'halte', 'boss', 'endkampf'].includes(s.typ) || !s.ort || s.ort[0] === undefined || imSatz(s.ort)) continue;
     const [x, z] = m.lichthafen ? s.ort : alt(s.ort);
     if (!out.some((o) => Math.hypot(o.x - x, o.z - z) < 25)) out.push({ x, z });
   }

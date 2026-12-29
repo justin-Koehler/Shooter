@@ -227,7 +227,7 @@ export class Kampagne {
   abbrechen() {
     if (this.zustand !== 'laeuft') return;
     this.w.raeume(); this.w.boss(false); this.funkListe.length = 0;
-    if (this.w.regie) { const m = this.aktuell, drin = !!this.w.regie.buehne; this.w.regie.leeren(); if (drin) this.w.versetze(m.start[0], m.start[1]); }   // never left behind on a set
+    if (this.w.regie) this.w.regie.leeren();   // also brings the player back from a set
     if (this.licht === 'dunkel' || this.licht === 'stromlos') { this.licht = this.aktuell.zeit || 'abend'; this.w.zeit(this.licht); }   // nie im Dunkeln zurücklassen
     this.zustand = 'frei'; this.schnittUhr = null; this._lade();
   }
@@ -246,6 +246,9 @@ export class Kampagne {
       else { const p = w.plaetze(q.length, d.ort, 16, 40); q.forEach((art, i) => { if (p[i]) { w.setze(art, p[i].x, p[i].z); s.gesetzt++; } }); }
     }
   }
+
+  // a few robots around a point of a voice route (schritte2.js)
+  _wegposten(p) { const q = liste(p.gegner), o = this.w.plaetze(q.length, p.ort, 3, 14); q.forEach((art, i) => { if (o[i]) this.w.setze(art, o[i].x, o[i].z); }); }
 
   _milde() { return this.w.milde ? this.w.milde() : 1; }
 

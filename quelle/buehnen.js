@@ -121,6 +121,18 @@ const SAETZE = {
     Object.assign(P.orte, { start: [0, 31], empfang: [0, 17.4], gang: [0, 6], buero: [0, -11.5], brask: [2.2, -26.6], lift: [0, -11] });
     return P;
   },
+  // two roofs over the harbour with a gap between them (The Defector: "Jump. I will catch you."; A Quiet Evening: the cinema roof)
+  dach() {
+    const P = new Plan('dach', 26, 46, 30), T = 14; P.offen = true; P.umgebung = [0.62, 0.6, 0.66];
+    const block = (z0, z1, farbe) => { P.kasten(-9, 9, z0, z1, 0, T, farbe); for (const [a, b, c, d] of [[-9, -8.6, z0, z1], [8.6, 9, z0, z1]]) P.kasten(a, b, c, d, T, T + 0.9, F.beton); for (let x = -7.5; x < 8; x += 3) for (let y = 2; y < T - 2; y += 3) for (const z of [z0 - 0.03, z1 + 0.03]) P.kasten(x, x + 1.4, z - 0.03, z + 0.03, y, y + 1.7, (x * 7 + y) % 4 < 2 ? '#ffd890' : '#2c3140', { koll: false, glut: (x * 7 + y) % 4 < 2 ? 0.8 : 0.4 }); };
+    block(4, 22, F.backstein); block(-22, -1.5, '#8d6a5a');
+    P.kasten(-9, 9, 21.6, 22, T, T + 0.9, F.beton); P.kasten(-9, 9, -22, -21.6, T, T + 0.9, F.beton);
+    P.kasten(-6.5, -3.5, 13, 17, T, T + 2.6, '#7a4a3c'); P.kasten(5, 7.4, 8, 10, T, T + 1.2, F.stahl); P.kasten(4.6, 7, -12, -8, T, T + 1.1, F.stahl); P.kasten(-7.6, -4.4, -19, -16.4, T, T + 2.5, '#7a4a3c');
+    P.kasten(-1.5, 1.5, 3.4, 4, T - 0.2, T, F.gelb, { koll: false }); P.kasten(-1.5, 1.5, -1.5, -0.9, T, T + 0.02, F.gelb, { koll: false });
+    for (const x of [5.2, 6.4]) P.kasten(x - 0.4, x + 0.4, -17.4, -16.6, T, T + 0.9, '#e8c060');   // beehives
+    for (const [x, z] of [[-5, 12], [6, 18], [-5, -6], [6, -19]]) P.lampe(x, T + 2.8, z, [1.2, 0.85, 0.5], 11);
+    Object.assign(P.orte, { start: [0, 19], kante: [0, 5], drueben: [0, -5], ausgang: [-6, -14], aussicht: [0, -19.5] }); return P;
+  },
   // KERN's memory of Station 9: too clean, too even, the clock stands at 23:47
   wache() {
     const P = new Plan('wache', 30, 26, 6);
@@ -239,5 +251,5 @@ export function baueBuehne(name) {
   const m4 = { x: URSPRUNG[0], z: URSPRUNG[1], w: P.w + 1, d: P.d + 1, dreh: 0 };
   // for the robots' way finding (gegner.js _innenZiel): one open room
   const bau = { name: 'buehne_' + name, lot: m4, unten: 0, oben: P.h, knoten: { aussen: { id: 'aussen', x: URSPRUNG[0], z: URSPRUNG[1], y: 0, nach: [] } } };
-  return { name, P, o, brand, bau, kaesten: kaestenVon(P), feuer: P.feuer.map((f) => ({ ...f, x: f.x + URSPRUNG[0], z: f.z + URSPRUNG[1] })) };
+  return { name, P, o, offen: !!P.offen, brand, bau, kaesten: kaestenVon(P), feuer: P.feuer.map((f) => ({ ...f, x: f.x + URSPRUNG[0], z: f.z + URSPRUNG[1] })) };
 }

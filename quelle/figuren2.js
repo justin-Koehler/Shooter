@@ -36,6 +36,7 @@ const LEUTE = {
   brask: { i: 5, farbe: 0x3a3f4c, an: () => {} },
   hartmann: { art: 'kommissar', farbe: 0x3d4a63, an: () => {} },
   benno: { i: 0, farbe: 0x7a3fb0, an: (g, h) => { const s = S(0x1c1e24, 0.4, 0.4); teil(g, new THREE.TorusGeometry(0.135, 0.02, 8, 18, Math.PI), s, 0, h - 0.12, 0); for (const x of [-0.135, 0.135]) teil(g, new THREE.CylinderGeometry(0.055, 0.055, 0.05, 14), S(0xff9248, 0.5), x, h - 0.14, 0, 0, 0, Math.PI / 2); } },
+  aiko: { i: 1, farbe: 0xd84a5a, an: () => {} }, oskar: { i: 5, farbe: 0x3a5f8a, an: (g, h) => helm(g, h, 0xf2c21a) },
   frau: { i: 3, farbe: 0x7a4a6a, an: () => {} }, kind: { i: 4, farbe: 0xc84a5a, mass: 0.72, an: () => {} }, mann: { i: 0, farbe: 0x3a5a7a, an: () => {} },
   patient: { i: 3, farbe: 0xc8dce8, an: () => {} },
 };

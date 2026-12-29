@@ -291,6 +291,7 @@ async function start() {
       if (s.titel) anzeige.banner(s.titel[0], s.titel[1] || '', Math.min(4, (s.dauer || 3) - 0.3), 'film');
       if (s.funk) welt.funk(s.funk.wer, s.funk.text, 'jetzt');
       if (s.zeit) setzeZeit(s.zeit);
+      for (const e of s.ereignis || []) ereignisse.starte(e);   // what happens on stage in this shot
       filmBlende(0, film.nr === 0 ? 0.6 : 0.25);
     }
     const s = q[film.nr], d = s.dauer || 3, p = Math.min(1, film.st / d), f = p * p * (3 - 2 * p);
@@ -307,6 +308,7 @@ async function start() {
   };
   const filmEnde = () => {
     if (!film) return;
+    if (film.schnitte) for (const q of film.schnitte.slice(film.nr + 1)) for (const e of q.ereignis || []) ereignisse.starte(e);   // skipped: the stage still ends up right
     filmBlende(0, 0.5); if (skipEl) skipEl.classList.remove('an');
     if (!film.hell) { himmel.setze(spiel.zeit); kernHalo(false); if (W.innenLicht) W.innenLicht(true); if (W.schirme) W.schirme(spiel.schirme || 'an'); }
     film = null; document.body.classList.remove('film'); spieler.gesperrt = !!lauf.tot; schuss.gelenk.visible = true;
@@ -1596,6 +1598,7 @@ async function start() {
           if (e.typ === 'geschafft' && !koop.gast()) { const neben = !lauf.gefallen && !lauf.verloren; skillPunkt(missionGeschafft(skill, e.mission.id, neben), neben ? 'side goal: nobody lost, never fell' : 'mission complete'); }
           if (e.typ === 'start') { verkehr.raeumen = true; anzeige.banner(e.mission.titel, `Chapter ${e.mission.kapitel} · ${KAPITEL[e.mission.kapitel - 1] || ''}`, 3.4); klang.fanfare(); musik.beginne({ summen: e.mission.licht === 'fest' }); }
           else if (e.typ === 'geschafft') {
+            if (e.mission.belohnung && ereignisse.regie.belohne(e.mission.belohnung, merk)) setTimeout(() => { if (HELDEN[e.mission.belohnung]) anzeige.banner(HELDEN[e.mission.belohnung].name, 'New hero unlocked', 3.4, 'film'); }, 3600);
             anzeige.banner('Mission complete', e.mission.titel, 3.4, 'blau'); musik.schnitt(3); klang.geschafft();
             held.heile(100); gefecht.raeume(); verkehr.fuellen(); ereignisse.leeren(true);
             if (!url.get('wetter') && wetter.rest > 1e6) wetter.rest = 30 + Math.random() * 60;

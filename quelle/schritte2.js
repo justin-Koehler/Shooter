@@ -1,5 +1,7 @@
 // More kinds of mission steps for chapters 2 to 6 (kampagne.js asks this list for every kind it does not know itself).
 //   nutze      { ort, sekunden, taste, radius }                hold E at a place (a lever, a hand, Compass' arm)
+//   loslassen  { ort, wirkung }                              hold E as long as you like; letting go ends it
+//   sprung     { kante, ort }                                a jump over a gap; you are caught on the other side
 //   funkweg    { punkte:[{ ort, sag }], sekunden, wer }        a route by voice only: no marker, a clock, "left", "right", "behind you"
 //   raumkampf  { ort, tore:[[x,z],…], gegner, figur }          a fight inside a set: robots come through the doors
 //   streife    { ort, wachen:[{ weg:[[x,z],…], traegt }], fang, alarm }   patrols with light cones; seen = alarm, or caught
@@ -71,10 +73,39 @@ export const MEHR = {
     },
   },
 
+  // hold hands as long as you like; only letting go ends it (Compass' farewell: no clock, no marker, no hurry)
+  loslassen: {
+    aufgabe: true,
+    pruefe(d, w, f, ort) { ort(d.ort, w); },
+    beginne(K, s, d) { K.w.marke(null); s.voll = 0; },
+    schritt(K, s, d, hier, dt) {
+      const w = K.w; if (!w.regie) return (s.voll += dt) > 2;
+      if (!s.da && w.taste) { s.da = true; w.taste([{ k: ['E'], t: 'Hold his hand' }]); }
+      const h = w.regie.haelt(dt, true), an = h > (s.h || 0); s.h = h;
+      if (an) { s.voll += dt; if (w.hinweis && s.voll > 1.2) w.hinweis('Let go when you are ready', 0.25); }
+      if (an || s.voll < 1.2) return false;
+      w.regie.haltUhr = 0; w.regie.haelt(0, false); if (w.taste) w.taste(null, true); for (const e of d.wirkung || []) w.ereignis(e); return true;
+    },
+  },
+
+  // a leap of faith over a gap: whoever jumps is caught on the other side
+  sprung: {
+    aufgabe: true,
+    pruefe(d, w, f, ort) { ort(d.ort, w); ort(d.kante, w); },
+    beginne(K, s, d) { K.w.marke(d.ort); },
+    schritt(K, s, d, hier, dt) {
+      const w = K.w; if (!w.regie) return abst(hier, d.ort) < 3;
+      const y = d.ort[2] || 0, tief = hier.y < y - 0.6, weit = abst(hier, d.kante);
+      if (!s.fang && tief) { if (hier.z < d.kante[1] - 0.4) { s.fang = 0.01; s.von = [hier.x, hier.z, hier.y]; } else return 'fehl'; }
+      if (s.fang) { s.fang += dt * 1.4; const q = Math.min(1, s.fang); w.regie.ziehe(s.von, d.ort, q); if (q >= 1) { w.regie.stell('compass', 'steh'); return true; } return false; }
+      return weit > 3 && abst(hier, d.ort) < 3.4 && hier.y > y - 0.2;
+    },
+  },
+
   funkweg: {
     aufgabe: true,
     pruefe(d, w, f, ort, funk) { orte((d.punkte || []).map((p) => p.ort), w, f, ort); for (const p of d.punkte || []) if (p.sag) funk({ wer: p.wer || d.wer, text: p.sag }, w); if (!(d.sekunden >= 20)) f.push(`${w}: sekunden ab 20`); },
-    beginne(K, s, d) { s.i = 0; s.uhr = d.sekunden; s.ruf = 6; K.w.marke(K.w.regie ? null : d.punkte[0].ort); },
+    beginne(K, s, d) { s.i = 0; s.uhr = d.sekunden; s.ruf = 6; if (d.punkte[0].gegner) K._wegposten(d.punkte[0]); K.w.marke(K.w.regie ? null : d.punkte[0].ort); },
     schritt(K, s, d, hier, dt) {
       const w = K.w, P = d.punkte; s.uhr -= dt; s.ruf -= dt;
       const z = P[s.i];
@@ -82,6 +113,7 @@ export const MEHR = {
         s.i++; s.ruf = 7;
         if (z.sag) { K.funkListe.length = 0; K.funkUhr = Math.min(K.funkUhr, 0.2); K.funkListe.push({ wer: z.wer || d.wer, text: z.sag }); }
         if (s.i >= P.length) return true;
+        if (P[s.i].gegner) K._wegposten(P[s.i]);
         if (!w.regie) w.marke(P[s.i].ort);
       }
       if (!w.regie) return false;
@@ -133,7 +165,7 @@ export const MEHR = {
   bagger: {
     aufgabe: true,
     pruefe(d, w, f, ort, funk, gegner) { ort(d.ort, w); orte(d.halden, w, f, ort); gegner(d.gegner, w, 24, false); },
-    beginne(K, s, d) { s.i = 0; s.offen = liste(d.gegner); s.spawnUhr = 3; K.w.marke(d.halden[0]); if (K.w.regie) K.w.regie.bagger(d); },
+    beginne(K, s, d) { s.i = 0; s.offen = liste(d.gegner); s.spawnUhr = 3; s.luft = d.luft || 0; K.w.marke(d.halden[0]); if (K.w.regie) K.w.regie.bagger(d); },
     schritt(K, s, d, hier, dt) {
       const w = K.w;
       if (!w.regie) { if (abst(hier, d.halden[s.i]) < 7 && (s.uhr = (s.uhr || 0) + dt) > 3) { s.uhr = 0; s.i++; if (s.i < d.halden.length) w.marke(d.halden[s.i]); } return s.i >= d.halden.length; }
@@ -144,7 +176,9 @@ export const MEHR = {
       const n = B.H.findIndex((h) => h.rest > 0);
       if (n < 0) { w.regie.baggerWeg(); w.raeume(); return true; }
       if (n !== s.i) { s.i = n; } w.marke(d.halden[n]);
-      w.ziel(`${d.text} – ${B.H.filter((h) => h.rest <= 0).length}/${B.H.length}`);
+      // the air under the rubble runs out
+      if (d.luft && (s.luft -= dt) <= 0) { w.funk(d.erstickt.wer, d.erstickt.text, 'jetzt'); return 'fehl'; }
+      w.ziel(`${d.text} – ${B.H.filter((h) => h.rest <= 0).length}/${B.H.length}${d.luft ? ` – air ${Math.max(0, Math.ceil(s.luft / d.luft * 100))} %` : ''}`);
       return false;
     },
   },
