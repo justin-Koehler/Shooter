@@ -18,7 +18,8 @@ import { Glut, Freileitung, LEITUNG } from './glutleitung.js';
 import { kampagneNachLichthafen } from './lichtkampagne.js';
 import { vorlagen } from './strasse.js';
 import { ladeGlb, flach, alsObjekt } from './modelle.js';
-import MODELLDATEN from './_modelldaten.js';
+import PAKET from './_paket.js';
+import { ladePaket } from './paket.js';
 import { Raum } from './kollision.js';
 import { Verkehr, ampelPhase } from './verkehr.js';
 import { Fuhrpark } from './autos.js';
@@ -110,6 +111,10 @@ async function start() {
   const S = STUFEN[stufe];
   document.body.classList.toggle('handy', handy);
 
+  // die Modelle kommen als eigene Datei und laden schon, während die Texturen entstehen
+  let geladen = 0, wartet = false;
+  const paket = ladePaket(PAKET, import.meta.url, (a) => { geladen = a; if (wartet) melde('Loading models …', 0.15 + 0.2 * a); });
+  paket.catch(() => {});   // gemeldet wird der Fehler unten beim Warten
   melde('Preparing canvas …', 0.05); await warte();
   const bild = new Bild(canvas);
   const scene = new THREE.Scene();
@@ -121,7 +126,8 @@ async function start() {
   const T = baueTexturen(S.texturHoch, Math.min(S.aniso, bild.r.capabilities.getMaxAnisotropy()));
   const M = baueMaterial(T);
 
-  melde('Loading models …', 0.3); await warte();
+  wartet = true; melde('Loading models …', 0.15 + 0.2 * geladen); await warte();
+  const MODELLDATEN = await paket; wartet = false;
   const lade = (n) => (MODELLDATEN[n] ? ladeGlb(MODELLDATEN[n]) : Promise.resolve(null)).catch((e) => { throw new Error(`Model ${n} is damaged: ${e.message}`); });
   const [mStadt, mAutos, mKampfAlt, mWaffe, mFassade, mNeon, mWache9, mBoden, mLegion, mHaeuser, mDinge, mStrasse] = await Promise.all(['stadt', 'autos', 'kampf', 'waffe', 'fassade', 'neon', 'wache9', 'boden', 'legion', 'haeuser', 'dinge', 'strasse'].map(lade));
   // legion.glb (werkzeuge/blender/legion.py): the designed robots, Skyhook and the Foreman replace the old ones of the same name

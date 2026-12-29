@@ -8,7 +8,7 @@ Ein 3D-Ego-Shooter im Comic-Helden-Stil für den Browser (Rechner und Handy). Al
 
 ## Starten
 
-Die Seite besteht aus `index.html` und `heldenstadt.js` (alles andere ist darin eingebaut). Lokal:
+Die Seite besteht aus `index.html`, `heldenstadt.js` und `modelle.paket` (alle 3D-Modelle, gepackt), dazu Stimmen und Physik. Lokal:
 
 ```
 npm install
