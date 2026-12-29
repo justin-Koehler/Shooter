@@ -8,7 +8,7 @@
 import { aufStrasse, netzAn } from './pfad.js';
 import { ARTEN } from './gegner.js';
 
-export const SCHRITTE = ['funk', 'geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'setze', 'warte', 'sicher', 'begleite', 'lerne', 'schleiche'];
+export const SCHRITTE = ['funk', 'geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'setze', 'warte', 'sicher', 'begleite', 'lerne', 'schleiche', 'film'];
 // sneaking (The Depot): guards sweep their gaze; inside a cone (reach, half angle) with a free line of sight you are seen
 export const SICHT = { weit: 15, winkel: 0.42, schwenk: 0.55 };
 export function wacheBlick(w, t) { return w[2] + Math.sin(t * SICHT.schwenk + (w[4] || 0)) * (w[3] === undefined ? 0.8 : w[3]); }
@@ -108,6 +108,8 @@ export function pruefe(missionen, sprecher) {
       if (s.typ === 'setze') { if (s.zeit && !ZEITEN.includes(s.zeit)) f.push(`${w}: unbekannte Tageszeit`); if (s.wetter && !['regen', 'trocken'].includes(s.wetter)) f.push(`${w}: wetter ist regen oder trocken`); }
       if (s.typ === 'warte' && !(s.sekunden > 0 && s.sekunden <= (s.bis ? 60 : 20))) f.push(`${w}: sekunden zwischen 0 und 20 (mit bis: 60)`);
       if (s.typ === 'warte' && s.bis && s.bis !== 'nah') f.push(`${w}: bis ist 'nah'`);
+      if (s.typ === 'film' && (!Array.isArray(s.schnitte) || !s.schnitte.length || s.schnitte.some((q) => !Array.isArray(q.von) || q.von.length !== 3 || !Array.isArray(q.blick) || q.blick.length !== 3 || !(q.dauer > 0 && q.dauer <= 12)))) f.push(`${w}: film braucht schnitte mit von/blick [x,y,z] und dauer 0–12 s`);
+      if (s.typ === 'film') for (const q of s.schnitte || []) if (q.funk) funk(q.funk, w);
     });
     if (!kampf) f.push(`${wo}: keine Aufgabe (Kampf, Verteidigen, Zerstören, Sammeln oder Endgegner)`);
     const letzter = m.schritte[m.schritte.length - 1];
@@ -147,14 +149,18 @@ export class Kampagne {
       this.ereignis.push({ typ: 'speichern', stand: { mission: this.mission } });
       return;
     }
-    const d = m.schritte[nr], s = this.s = { d, uhr: 0, offen: [], ids: [], gesetzt: 0, spawnUhr: 0 };
+    const d = m.schritte[nr], vorher = this.s && this.s.d;
+    // key prompt (tutorial): shown while its step runs, ticked off when the step is done
+    if (w.taste) { if (d.taste) w.taste(d.taste.k ? [d.taste] : d.taste); else if (vorher && vorher.taste) w.taste(null, true); }
+    const s = this.s = { d, uhr: 0, offen: [], ids: [], gesetzt: 0, spawnUhr: 0 };
+    if (w.lehre) w.lehre(d.lehre || null);
     if (w.schuetzlinge) w.schuetzlinge([]);   // the robots' second target (taktik.js) is set again by the step that has one
     // Funk läuft als eine Schlange: erst die Zeile des Schritts, dann das Gespräch nebenher – nichts überholt etwas.
     if (d.typ === 'funk') this.funkListe.push({ wer: d.wer, text: d.text, schritt: s });
     // a line with "bei" waits on a hold until only that many seconds are left (the talk is spread over the hold)
     for (const l of d.dabei || []) if (l.bei !== undefined && d.typ === 'halte') (s.spaeter || (s.spaeter = [])).push(l); else this.funkListe.push(l);
     if (s.spaeter) s.spaeter.sort((a, b) => b.bei - a.bei);
-    if (d.text && d.typ !== 'funk') w.ziel(d.typ === 'lerne' ? `Tutorial: ${(w.lerneText && w.lerneText(d.was)) || d.text}` : d.text);
+    if (d.text && d.typ !== 'funk') w.ziel(d.typ === 'lerne' && !d.taste ? ((w.lerneText && w.lerneText(d.was)) || d.text) : d.text);
     else if (d.ziel) w.ziel(d.ziel);   // a radio line or a wait may say what to do meanwhile (clear goals, Justin 10 Dec)
     if (w.ereignis) for (const e of d.ereignis || []) w.ereignis(e);   // story events (ereignisse.js)
     if (d.waffen && w.waffen) w.waffen(d.waffen);   // the weapons the story allows from this step on (prologue)
@@ -191,6 +197,7 @@ export class Kampagne {
     } else if (d.typ === 'sammle') { w.marke(d.orte[0]); for (const o of d.orte) s.ids.push(w.sammler(d.was, o[0], o[1], o[2] || 0, o[3], o[4])); }   // o: [x, z, y, name, line]
     else if (d.typ === 'setze') { if (d.frei && w.frei) for (const f of [].concat(d.frei)) w.frei(f); if (d.zeit) { w.zeit(d.zeit); this.licht = d.zeit; } if (d.wetter) w.wetter(d.wetter); if (d.schirme && w.schirme) w.schirme(d.schirme); }
     else if (d.typ === 'warte') s.uhr = d.sekunden;
+    else if (d.typ === 'film') { s.uhr = d.schnitte.reduce((x, q) => x + (q.dauer || 3), 0) + 0.5; if (w.ereignis) w.ereignis({ was: 'film', schnitte: d.schnitte }); }   // cutscene: shots (main.js filmStart)
     else if (d.typ === 'schleiche') { w.marke(d.ort); s.t = 0; if (w.ereignis) w.ereignis({ was: 'wachen', liste: d.wachen }); }
     else if (d.typ === 'lerne') { s.uhr = d.sekunden || 20; s.ab = w.uebung ? w.uebung(d.was) : null; if (d.ort) w.marke(d.ort); }
     else if (d.typ === 'sicher') { this.sicherNr = nr; this.sicherLicht = this.licht; this.tode = 0; this.sicherOrt = [this.w.ort().x, this.w.ort().z]; this.ereignis.push({ typ: 'gesichert' }); }
@@ -454,7 +461,7 @@ export class Kampagne {
       fertig = !s.offen.length && s.gesetzt > 0 && w.lebend() === 0;
       // clear goal: how many are left (Justin, 10 Dec)
       const rest = s.offen.length + w.lebend();
-      if (d.typ === 'kampf' && s.gesetzt > 0 && rest !== s.rest) { s.rest = rest; w.ziel(`${d.text} – ${rest} left`); }
+      if (d.typ === 'kampf' && s.gesetzt > 0 && rest !== s.rest) { s.rest = rest; w.ziel(rest > 0 ? `${d.text} – ${rest} left` : ''); }   // none left: the box goes until the next task (no stale "0 left")
       if (s.dunkel !== undefined) {
         s.dunkel -= dt;
         const weg = s.gesetzt - w.lebend();
@@ -482,11 +489,11 @@ export class Kampagne {
     } else if (d.typ === 'zerstoere') {
       const offen = s.ids.filter((id) => w.objektLebt(id));
       fertig = offen.length === 0;
-      if (!fertig) { const k = s.ids.indexOf(offen[0]); w.marke(d.orte[k]); if (s.rest !== offen.length) { s.rest = offen.length; w.ziel(`${d.text} (${d.orte.length - offen.length}/${d.orte.length})`); } }
+      if (!fertig) { const k = s.ids.indexOf(offen[0]); w.marke(d.orte[k]); if (s.rest !== offen.length) { s.rest = offen.length; w.ziel(d.orte.length > 1 ? `${d.text} (${d.orte.length - offen.length}/${d.orte.length})` : d.text); } }
     } else if (d.typ === 'sammle') {
       const offen = s.ids.filter((id) => !w.gesammelt(id));
       fertig = offen.length === 0;
-      if (!fertig) { const k = s.ids.indexOf(offen[0]); w.marke(d.orte[k]); if (s.rest !== offen.length) { s.rest = offen.length; w.ziel(`${d.text} (${d.orte.length - offen.length}/${d.orte.length})`); } }
+      if (!fertig) { const k = s.ids.indexOf(offen[0]); w.marke(d.orte[k]); if (s.rest !== offen.length) { s.rest = offen.length; w.ziel(d.orte.length > 1 ? `${d.text} (${d.orte.length - offen.length}/${d.orte.length})` : d.text); } }
     } else if (d.typ === 'begleite') {
       if (this._begleite(s, d, hier, dt)) return this.ereignis;
       fertig = Math.hypot(s.tech.x - d.ort[0], s.tech.z - d.ort[1]) <= (d.radius || 3);
@@ -511,6 +518,9 @@ export class Kampagne {
       if (fertig && d.wirkung && !s.gewirkt) { s.gewirkt = true; if (w.ereignis) for (const e of d.wirkung) w.ereignis(e); }
       if (fertig && (this.funkListe.length || this.funkUhr > 0.3) && s.uhr > -8) fertig = false;   // the radio that explains it is said first
       if (fertig && w.gelernt) w.gelernt(d.was);
+    } else if (d.typ === 'film') {
+      s.uhr -= dt; s.t = (s.t || 0) + dt;
+      fertig = s.uhr <= 0 || (s.t > 0.3 && w.filmLaeuft && !w.filmLaeuft());
     } else if (d.typ === 'warte') {
       s.uhr -= dt;
       if (s.zurPause !== undefined) fertig = (s.zurPause -= dt) <= 0;

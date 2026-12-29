@@ -11,7 +11,7 @@ import { STUFEN, pixelVerhaeltnis } from './stufen.js';
 // Letzter Schliff im Bildraum: Farbstimmung (kühle Schatten, warme Lichter), Vignette, feines Korn,
 // Farbsäume am Rand bei Treffern und ein entsättigtes, rot pulsierendes Bild, wenn das Leben knapp ist.
 const SCHLIFF = {
-  uniforms: { tDiffuse: { value: null }, uZeit: { value: 0 }, uTreffer: { value: 0 }, uNot: { value: 0 }, uKorn: { value: 0.035 }, uStimmung: { value: 1 } },
+  uniforms: { tDiffuse: { value: null }, uZeit: { value: 0 }, uTreffer: { value: 0 }, uNot: { value: 0 }, uKorn: { value: 0.012 }, uStimmung: { value: 1 } },
   vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `
     uniform sampler2D tDiffuse; uniform float uZeit, uTreffer, uNot, uKorn, uStimmung; varying vec2 vUv;
@@ -25,8 +25,10 @@ const SCHLIFF = {
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
       vec3 ton = mix(vec3(0.96, 0.97, 1.06), vec3(1.05, 1.0, 0.93), smoothstep(0.15, 0.75, l));   // shadows blue, not green
       vec3 g = c * mix(vec3(1.0), ton, uStimmung);
-      g = mix(g, g * g * (3.0 - 2.0 * g), 0.22 * uStimmung);
-      g = mix(vec3(l), g, 1.0 + 0.1 * uStimmung);
+      g = mix(g, g * g * (3.0 - 2.0 * g), 0.26 * uStimmung);
+      // hero-shooter look (29 Dec): rich, clean colour – more saturation in the mids, a little less in deep shadow
+      float sat = 1.0 + uStimmung * (0.24 * smoothstep(0.05, 0.35, l));
+      g = mix(vec3(dot(g, vec3(0.2126, 0.7152, 0.0722))), g, sat);
       // knappes Leben: Farbe weicht, Rand pulsiert rot
       float puls = 0.65 + 0.35 * sin(uZeit * 6.0);
       g = mix(g, vec3(l) * vec3(1.05, 0.9, 0.88), 0.55 * uNot);
@@ -34,7 +36,7 @@ const SCHLIFF = {
       g = mix(g, vec3(0.55, 0.02, 0.02), rand * uNot * 0.55 * puls);
       g = mix(g, vec3(0.7, 0.05, 0.03), rand * uTreffer * 0.35);
       // Vignette und Korn
-      g *= 1.0 - (0.32 + 0.2 * uNot) * smoothstep(0.12, 0.62, r2);
+      g *= 1.0 - (0.2 + 0.3 * uNot) * smoothstep(0.16, 0.7, r2);
       g += (zufall(vUv * 913.0 + fract(uZeit * 7.13)) - 0.5) * uKorn;
       gl_FragColor = vec4(clamp(g, 0.0, 1.0), 1.0);
     }`,

@@ -187,7 +187,7 @@ test('lerne: done when the action was done, never blocks', async () => {
   const m = { id: 't', kapitel: 1, titel: 'T', start: [0, 0], schritte: [{ typ: 'lerne', was: 'laufen', text: 'Walk' }, { typ: 'lerne', was: 'springen', text: 'Jump', sekunden: 3 }, { typ: 'funk', wer: 'mara', text: 'Done.' }] };
   const k = new Kampagne([m], w, { mission: 0 });
   k.schritt(0.1);
-  assert.equal(k.schrittNr, 0); assert.match(w.t, /^Tutorial: Walk/);
+  assert.equal(k.schrittNr, 0); assert.match(w.t, /^Walk/);   // no 'Tutorial:' label any more (29 Dec): the key cap says it
   for (let i = 0; i < 10; i++) k.schritt(0.1);
   assert.equal(k.schrittNr, 0, 'not done while standing still');
   zahl.laufen = 2; k.schritt(0.1);

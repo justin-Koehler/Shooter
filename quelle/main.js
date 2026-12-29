@@ -272,10 +272,42 @@ async function start() {
   const filmStart = (e) => {
     if (lauf.art !== 'kampagne') return;
     film = { t: 0, dauer: e.dauer || 3.6, hoch: e.hoch || 28, ziel: e.ziel || [0, 0], dunkel: e.dunkel || 0, hell: !e.dunkel };
+    // cutscene (29 Dec): a list of shots – each moves the camera from von to nach while it looks from blick to blick2,
+    // fades through black between shots (hart: a straight cut), may show a title card and a line of radio/subtitle
+    if (e.schnitte && e.schnitte.length) { film.schnitte = e.schnitte; film.nr = -1; film.st = 0; film.dauer = e.schnitte.reduce((a, q) => a + (q.dauer || 3), 0); film.hell = true; filmBlende(1, 0); }
     document.body.classList.add('film'); spieler.gesperrt = true; eingabe.feuer = false;
+  };
+  const blendeEl = document.getElementById('blende'), skipEl = document.getElementById('film-weiter');
+  const filmBlende = (o, dauer = 0.35) => { if (!blendeEl) return; blendeEl.style.transition = `opacity ${dauer}s`; blendeEl.style.opacity = o; };
+  const _fa = new THREE.Vector3(), _fb = new THREE.Vector3();
+  const filmSchnitt = (dt) => {
+    const q = film.schnitte;
+    film.st += dt;
+    if (film.nr < 0 || film.st >= (q[film.nr].dauer || 3)) {
+      if (film.nr >= 0) film.st -= q[film.nr].dauer || 3; else film.st = 0;
+      film.nr++;
+      if (film.nr >= q.length) return false;
+      const s = q[film.nr];
+      if (s.titel) anzeige.banner(s.titel[0], s.titel[1] || '', Math.min(4, (s.dauer || 3) - 0.3), 'film');
+      if (s.funk) welt.funk(s.funk.wer, s.funk.text, 'jetzt');
+      if (s.zeit) setzeZeit(s.zeit);
+      filmBlende(0, film.nr === 0 ? 0.6 : 0.25);
+    }
+    const s = q[film.nr], d = s.dauer || 3, p = Math.min(1, film.st / d), f = p * p * (3 - 2 * p);
+    const ein = s.langsam === false ? p : 0.15 * p + 0.85 * f;   // mostly eased, never fully stopped
+    _fa.fromArray(s.von).lerp(_fb.fromArray(s.nach || s.von), ein);
+    kamera.position.copy(_fa);
+    _fa.fromArray(s.blick).lerp(_fb.fromArray(s.blick2 || s.blick), ein);
+    kamera.lookAt(_fa);
+    // fade to black just before the next shot (not before a hard cut, not after the last one: it hands back softly)
+    const naechste = q[film.nr + 1];
+    if (naechste && !naechste.hart && d - film.st < 0.3) filmBlende(1, 0.25);
+    schuss.gelenk.visible = false;
+    return true;
   };
   const filmEnde = () => {
     if (!film) return;
+    filmBlende(0, 0.5); if (skipEl) skipEl.classList.remove('an');
     if (!film.hell) { himmel.setze(spiel.zeit); kernHalo(false); if (W.innenLicht) W.innenLicht(true); if (W.schirme) W.schirme(spiel.schirme || 'an'); }
     film = null; document.body.classList.remove('film'); spieler.gesperrt = !!lauf.tot; schuss.gelenk.visible = true;
   };
@@ -285,6 +317,7 @@ async function start() {
     film.t += dt;
     if (!film.hell && film.t >= film.dunkel) { film.hell = true; himmel.setze(spiel.zeit); kernHalo(false); if (W.innenLicht) W.innenLicht(true); if (W.schirme) W.schirme(spiel.schirme || 'an'); klang.stromAn(); }
     if (film.t >= film.dauer || eingabe.war('weiter') || lauf.tot || lauf.art !== 'kampagne') { filmEnde(); return; }
+    if (film.schnitte) { if (skipEl && film.t > 1) skipEl.classList.add('an'); if (!filmSchnitt(dt)) filmEnde(); return; }
     const k = spieler.k, [zx, zz] = film.ziel, l = Math.hypot(zx - k.x, zz - k.z) || 1;
     const w = film.t < film.dauer - 0.8 ? Math.min(1, film.t / 1.1) : Math.max(0, (film.dauer - film.t) / 0.8), f = w * w * (3 - 2 * w);
     _fp.set(k.x - (zx - k.x) / l * 10, k.y + film.hoch, k.z - (zz - k.z) / l * 10);
@@ -316,7 +349,7 @@ async function start() {
 
   // Der gewählte Held: Werte, Bewegung, Bild, Anzeige
   const waehleHeld = (id) => {
-    if (!HELDEN[id]) id = 'funke';
+    if (!HELDEN[id] || !ALLE_WAEHLBAR.includes(id)) id = 'funke';   // 29 Dec: only Funke and Volta
     const h = HELDEN[id];
     spiel.heldId = id; if (HELDEN_WAEHLBAR.includes(id)) merk.setz('held', id);
     held.setze(h);
@@ -437,7 +470,15 @@ async function start() {
       if (handy) return { laufen: 'Walk along the Harbor Front – left thumb', umsehen: 'Look around – right thumb', springen: 'Jump – tap UP', rennen: 'Sprint – tap RUN, then walk', feuer: 'Fire a few rounds over the water – hold FIRE' }[was] || null;
       return null;
     },
-    gelernt: () => anzeige.hinweis('Good', 0.9),
+    // key prompt of a tutorial step; on a phone the keys become the on-screen buttons
+    filmLaeuft: () => !!film,   // a cutscene step waits for this (Enter skips)
+    lehre: (art) => { lauf.lehre = art || null; },   // a teaching step (prologue: the slow first duel strikes)
+    taste: (liste, fertig) => {
+      const TOUCH = { W: 'STICK', A: null, S: null, D: null, Shift: 'RUN', E: 'POWER', LMB: 'FIRE', RMB: 'HEAVY', Space: 'JUMP', Maus: 'SWIPE' };
+      if (liste && handy) liste = liste.map((p) => ({ k: [].concat(p.k).map((k) => (k in TOUCH ? TOUCH[k] : k)).filter(Boolean), t: p.t }));
+      anzeige.taste(liste, fertig);
+    },
+    gelernt: () => {},   // the key prompt ticks itself off
     hinweis: (t, s) => anzeige.hinweis(t, s),
     // which weapons the story allows (prologue: none, then only the axe); 'alle' afterwards
     waffen: (art) => { lauf.waffen = art; if (art === 'axt') { waffe = 'axt'; axt.ziehe(); } if (art === 'keine') waffe = 'gewehr'; },
@@ -822,12 +863,22 @@ async function start() {
         g.ausholen.t -= dt;
         if (g.ausholen.t <= 0) {
           const r = d < 4.2 ? axt.abwehr(g.ausholen.richtung) : 'weit';
+          if (g.ausholen.lehre && !g.ausholen.zu) anzeige.taste(null);
+          if (r === 'block' && g.ausholen.lehre && g.lehrN === 3) anzeige.hinweis('Now strike where its red guard is not', 2.4);
           if (r === 'treffer') { if (gefecht.held.schaden(AXT.angriff.schaden * (schlacht.staerke || 1), false)) { klang.aua(); klang.schwerTreffer(1); anzeige.schaden(0, 1); bild.wirkung.treffer = 1; spieler.beben = 1.4; } }
           else if (r === 'block') { klang.geblockt(); _o.set(spieler.k.x - Math.sin(spieler.gier), spieler.k.y + 1.4, spieler.k.z - Math.cos(spieler.gier)); schuss.funkenWurf(_o, { x: 0, y: 1, z: 0 }, 18, [1, 0.9, 0.6], 6); haltBild = 0.06; }
           else if (r === 'parade') { klang.geblockt(); klang.blech(0, true); gefecht.schlacht.betaeube(g, AXT.konter); haltBild = 0.1; zeitlupe = Math.max(zeitlupe, 0.5); anzeige.hinweis('PARRY! Next strike hits double', 1.4); }
           g.ausholen = null; g.angriffUhr = AXT.angriff.alle[0] + Math.random() * (AXT.angriff.alle[1] - AXT.angriff.alle[0]);
         }
-      } else if (d < 5 && (g.angriffUhr -= dt) <= 0) { g.ausholen = { richtung: ['links', 'oben', 'rechts'][Math.floor(Math.random() * 3)], t: AXT.angriff.ausholen }; klang.warnung && klang.warnung(0); }
+      } else if (d < 5 && (g.angriffUhr -= dt) <= 0) {
+        g.ausholen = { richtung: ['links', 'oben', 'rechts'][Math.floor(Math.random() * 3)], t: AXT.angriff.ausholen }; klang.warnung && klang.warnung(0);
+        // teaching duel (prologue): the first strikes come slowly, the game slows down and shows where to turn the guard
+        if (lauf.lehre === 'duell' && (g.lehrN || 0) < 3) {
+          g.ausholen.t = 2.2; g.ausholen.lehre = true; zeitlupe = Math.max(zeitlupe, 1.6);
+          anzeige.taste([{ k: ['Mouse ' + { links: '←', oben: '↑', rechts: '→' }[g.ausholen.richtung]], t: 'Block – turn your guard into its strike' }]);
+        }
+      }
+      if (g.ausholen && g.ausholen.lehre && axt.richtung === g.ausholen.richtung && !g.ausholen.zu) { g.ausholen.zu = true; g.lehrN = (g.lehrN || 0) + 1; anzeige.taste(null, true); }
     }
     // indicator
     for (const el of document.querySelectorAll('#axt i')) {

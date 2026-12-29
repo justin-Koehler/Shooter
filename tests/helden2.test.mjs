@@ -9,7 +9,7 @@ const raum = { bewege(k, dx, dz) { k.x += dx; k.z += dz; }, sicht: () => true, s
 const zufall = () => { let s = 7; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; };
 
 test('sieben Helden, jeder mit Fähigkeiten-Leiste und Superkraft', () => {
-  assert.deepEqual(HELDEN_LISTE, ['funke', 'granit', 'volta', 'haken', 'frost', 'kurbel', 'schatten']);
+  assert.deepEqual(HELDEN_LISTE, ['funke', 'volta']);
   for (const id of HELDEN_LISTE) {
     const h = HELDEN[id];
     for (const f of ['name', 'titel', 'farbe', 'leben', 'ruestung', 'lauf', 'renn', 'waffe', 'text', 'werte', 'tasten', 'chips', 'super']) assert.ok(h[f] !== undefined, `${id}.${f}`);
@@ -20,8 +20,8 @@ test('sieben Helden, jeder mit Fähigkeiten-Leiste und Superkraft', () => {
     assert.ok(h.super.name && h.super.text && h.super.dauer > 0, `${id}: Superkraft`);
     assert.ok(h.tasten.some((t) => t.startsWith('Q')), `${id}: Q in der Tastenliste`);
   }
-  assert.equal(new Set(HELDEN_LISTE.map((id) => HELDEN[id].farbe)).size, 7, 'jede Farbe nur einmal');
-  assert.equal(new Set(HELDEN_LISTE.map((id) => HELDEN[id].super.name)).size, 7, 'jede Superkraft nur einmal');
+  assert.equal(new Set(HELDEN_LISTE.map((id) => HELDEN[id].farbe)).size, HELDEN_LISTE.length, 'jede Farbe nur einmal');
+  assert.equal(new Set(HELDEN_LISTE.map((id) => HELDEN[id].super.name)).size, HELDEN_LISTE.length, 'jede Superkraft nur einmal');
 });
 
 test('Superkraft: lädt durch Schaden und langsam von selbst, zündet nur voll, läuft ab', () => {

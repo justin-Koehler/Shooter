@@ -6,10 +6,10 @@ const richtung = (el, az) => new THREE.Vector3(Math.cos(el * GRAD) * Math.sin(az
 
 export const ZEITEN = {
   tag: {
-    name: 'Tag', el: 52, az: 325, sonne: '#fff1dc', sonneStark: 3.3, hemi: ['#a9c4ee', '#6a6258', 1.0], umgebung: 0.9,
-    dunst: ['#b5c6da', 0.0011], belichtung: 0.78, zenit: '#1650c8', horizont: '#a4cff2', wolken: [0.42, '#ffffff', '#9aa6b8', '#8ea4d8'], maler: 1, bank: 1, sterne: 0, scheibe: 9,
+    name: 'Tag', el: 48, az: 325, sonne: '#ffe8c8', sonneStark: 3.9, hemi: ['#9cc2ff', '#9a8266', 1.05], umgebung: 0.85,
+    dunst: ['#a9c8ec', 0.0010], belichtung: 0.8, zenit: '#1650c8', horizont: '#a4cff2', wolken: [0.42, '#ffffff', '#9aa6b8', '#8ea4d8'], maler: 1, bank: 1, sterne: 0, scheibe: 9,
     fenster: 0, anteil: 0.25, nass: 0.25, lampe: [0.13, 0.13, 0.13], fleck: 0, schild: 0.12, werbung: 0.25, schirm: 0.9, innen: 0.45, leucht: 0.35, glimm: 1.2, vorn: 0.9, hinten: 0.7, ampel: 1.6,
-    regen: [0.78, 0.82, 0.88, 0.16], staub: [1.0, 0.93, 0.78, 0.55], spiegel: 0.12, neon: 1.3, strahlen: 0.55,
+    regen: [0.78, 0.82, 0.88, 0.16], staub: [1.0, 0.95, 0.85, 0.1], spiegel: 0.12, neon: 1.3, strahlen: 0.55,
   },
   abend: {
     name: 'Abend', el: 7, az: 270.5, sonne: '#ff8a3c', sonneStark: 3.4, hemi: ['#7c8cd0', '#5c4838', 0.85], umgebung: 0.85,

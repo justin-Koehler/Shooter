@@ -32,7 +32,7 @@ test('jede Mission: 8 bis 16 Schritte, Funk am Anfang und am Ende, mindestens zw
     const S = m.schritte.filter((x) => x.typ !== 'lerne');   // the tutorial (mission 1) comes before the story and does not count
     const n = S.length;
     assert.ok(n >= 8 && n <= (m.prolog ? 18 : 16), `${name(m)}: ${n} Schritte`);   // the prologue tells more
-    assert.equal(S[0].typ, 'funk', `${name(m)} beginnt mit Funk`);
+    assert.ok(S[0].typ === 'funk' || S[0].typ === 'film' || (S[0].dabei && S[0].dabei.length), `${name(m)} beginnt mit Funk`);   // or with radio while moving (prologue, 29 Dec)
     assert.equal(S[n - 1].typ, 'funk', `${name(m)} endet mit Funk`);
     assert.ok(aufgaben(m).length >= 2, `${name(m)}: nur ${aufgaben(m).length} Aufgabe(n)`);
   }

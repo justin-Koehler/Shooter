@@ -134,6 +134,18 @@ export class Anzeige {
     this.bannerUhr = dauer;
   }
 
+  // key prompt (tutorial): [{ k: ['Shift'], t: 'Sprint' }, …] or null; fertig: tick it green, then fade it out
+  taste(liste, fertig = false) {
+    const el = this._taste || (this._taste = $('taste'));
+    if (!el) return;
+    clearTimeout(this._tasteAus);
+    if (fertig) { if (!el.classList.contains('an')) return; el.classList.add('fertig'); this._tasteAus = setTimeout(() => el.classList.remove('an', 'fertig'), 700); return; }
+    if (!liste || !liste.length) { el.classList.remove('an', 'fertig'); return; }
+    const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    el.innerHTML = liste.map((p) => `<div class="teil">${[].concat(p.k).map((k) => `<kbd>${esc(k)}</kbd>`).join('')}<span>${esc(p.t)}</span></div>`).join('');
+    el.classList.remove('fertig'); el.classList.add('an');
+  }
+
   hinweis(text, dauer = 2) { this._text('hinweis', text); this._an('hinweis', true); this.hinweisUhr = dauer; }
 
   ziel(text) { if (text && text !== this.alt['auftrag-text'] && this.beiZiel) this.beiZiel(text); this._text('auftrag-text', text); this._an('auftrag', !!text); }

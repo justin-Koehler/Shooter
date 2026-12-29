@@ -9,6 +9,7 @@ import { baueGraubox } from './lichtgrau.js';
 import { LICHTHAFEN as L } from './lichthafen.js';
 import { G as GM } from './material.js';
 import { plakate } from './plakate.js';
+import { uvWerbung } from './texturen.js';
 import { wasserStoff } from './wasserbild.js';
 import { Strassenleben } from './strassenbild.js';
 import { bodenStoffe, baueBoden, lichtkarte, PLATZ } from './bodenbild.js';
@@ -260,7 +261,7 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
   const mLampen = lampen.mesh(lampenMat, 'innenlampen');
   welt.add(mBoden, mAsphalt, mWasser, mHaus, mFassade, mSchirm, mWand, mLampen);
   const innenLicht = (an) => { lampenMat.emissiveIntensity = an ? 1.6 : 0.02; };
-  const setzeSchirme = (art) => {
+  let setzeSchirme = (art) => {
     if (art === 'aus') { schirmMat.emissiveIntensity = 0; wandMat.emissiveIntensity = 0; }
     else if (art === 'weiss') { schirmMat.emissive.set('#ffffff'); schirmMat.emissiveIntensity = 2.4; wandMat.emissive.set('#ffffff'); wandMat.emissiveIntensity = 1.2; }
     else { schirmMat.emissive.set(FARBE.bildschirm); schirmMat.emissiveIntensity = SCHIRM_HELL; wandMat.emissive.set('#2f7896'); wandMat.emissiveIntensity = 0.16; }
@@ -273,6 +274,23 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
     si.push(n, n + 1, n + 2, n, n + 2, n + 3);
   }
   sendeGeo.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); sendeGeo.setAttribute('uv', new THREE.Float32BufferAttribute(su, 2)); sendeGeo.setIndex(si);
+  // ads on every screen (29 Dec, "the world should look higher quality": the blank blue panels looked unfinished) –
+  // the city's firms in flat bold graphics, a plane just in front of the glass, under the broadcast picture
+  const werbeGeo = new THREE.BufferGeometry(), wp = [], wu = [], wi = [];
+  let wk = 0;
+  for (const t of [...G.teile.filter((q) => q.art === 'bildschirm'), ...wandSchirme]) {
+    const c = Math.cos(t.dreh), s = Math.sin(t.dreh), hw = t.w / 2 - 0.12, lz = t.d / 2 + 0.03, n = wp.length / 3;
+    const [u0, v0, u1, v1] = uvWerbung((wk++ * 7 + Math.floor(Math.abs(t.cx * 3 + t.cz))) % 16);
+    for (const [lx, y, u, v] of [[-hw, t.y0 + 0.12, u0, v0], [hw, t.y0 + 0.12, u1, v0], [hw, t.y1 - 0.12, u1, v1], [-hw, t.y1 - 0.12, u0, v1]]) { wp.push(t.cx + lx * c - lz * s, y, t.cz + lx * s + lz * c); wu.push(u, v); }
+    wi.push(n, n + 1, n + 2, n, n + 2, n + 3);
+  }
+  werbeGeo.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3)); werbeGeo.setAttribute('uv', new THREE.Float32BufferAttribute(wu, 2)); werbeGeo.setIndex(wi);
+  werbeGeo.computeVertexNormals();
+  const werbeMat = M.schirm ? M.schirm.clone() : new THREE.MeshBasicMaterial({ color: '#ffffff' });
+  if (werbeMat.emissiveIntensity !== undefined) werbeMat.emissiveIntensity = 0.75;
+  const mWerbe = new THREE.Mesh(werbeGeo, werbeMat); mWerbe.name = 'schirmwerbung'; welt.add(mWerbe);
+  const _setze = setzeSchirme;
+  setzeSchirme = (art) => { _setze(art); mWerbe.visible = art !== 'aus' && art !== 'weiss'; };
   sendeGeo.computeVertexNormals();   // the ambient occlusion pass (quality "high") reads normals; without them the picture turned black
   const sendeMat = new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false, toneMapped: false });
   const mSende = new THREE.Mesh(sendeGeo, sendeMat); mSende.name = 'sendung'; mSende.visible = false; welt.add(mSende);

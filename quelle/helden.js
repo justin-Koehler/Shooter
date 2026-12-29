@@ -76,9 +76,11 @@ export const HELDEN = {
     super: { name: 'Slow Motion', dauer: 6, text: 'The world slows down. Robots and their shots crawl, Schatten does not.' },
   },
 };
-export const HELDEN_LISTE = ['funke', 'granit', 'volta', 'haken', 'frost', 'kurbel', 'schatten'];
+// 29 Dec (Justin): only Funke and Volta stay; Origami and Schwarm come next. The others are gone from the game
+// (their rules still sit below until the code is cleaned out – nothing can pick them any more).
+export const HELDEN_LISTE = ['funke', 'volta'];
 // Im Menü wählbar. Haken, Frost, Kurbel und Schatten sind eingebaut, aber noch nicht abgestimmt (zum Ausprobieren: ?held=haken).
-export const HELDEN_WAEHLBAR = ['funke', 'granit', 'volta'];
+export const HELDEN_WAEHLBAR = ['funke', 'volta'];
 
 // --- Granit: Fäuste, Schild, Ansturm, Erdstoß
 export const FAUST = {
