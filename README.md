@@ -48,4 +48,4 @@ Jeder spielt anders:
 
 Alle Figuren, Namen und die Geschichte sind eigene Erfindungen.
 
-Fremde Bausteine: three.js (MIT) für das Bild, Jolt Physics (MIT, © Jorrit Rouwe) für die Physik.
+Fremde Bausteine: three.js (MIT) für das Bild, Jolt Physics (MIT, © Jorrit Rouwe) für die Physik. Musik: eigene Komposition (`werkzeuge/musik.py`), Instrumentenklänge aus dem SoundFont MuseScore General (MIT, © S. Christian Collins, Frank Wen u. a.).

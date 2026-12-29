@@ -1,4 +1,6 @@
-// Adaptive music (bible, tab "Musik"): made in the browser, no files. 150 BPM, one beat = 0.4 s, key of D.
+// Adaptive music (bible, tab "Musik"). 150 BPM, one beat = 0.4 s, key of D.
+// Plays the recorded loops musik/*.mp3 (composed and rendered by werkzeuge/musik.py: the hero theme grows out of Funke's
+// rising fourth). Until a loop is loaded, or without the files, the same layers are made in the browser:
 // Four layers stacked on each other: 0 city (major, warm), 1 danger (minor, pulse, ticking), 2 fight (drums,
 // strings, the song in brass), 3 boss / ultimate (choir, timpani, double-time strings, the song an octave up).
 // The layer only changes at the start of a bar. Hard cuts only for defeat, victory and the blackout.
@@ -28,11 +30,20 @@ export const AKKORDE = {
   moll: [[0, [0, 3, 7]], [-4, [0, 4, 7]], [-7, [0, 3, 7]], [-5, [0, 4, 7]]],   // Dm · Bb · Gm · A
 };
 
+// the recorded pieces: length in steps (0 = plays once). Each loop file carries RAND seconds of the neighbouring pass on
+// both sides, so the loop points never touch the edges of the mp3.
+export const AUFNAHMEN = { titel: 480, stadt: 256, fest: 128, gefahr: 256, kampf: 256, boss: 256, sieg: 0, geschafft: 0 };
+export const RAND = 0.1;
+export const stueckFuer = (stufe, summen) => (stufe === 0 ? (summen ? 'fest' : 'stadt') : ['gefahr', 'kampf', 'boss'][stufe - 1]);
+// where in the file the loop stands at a step (seconds)
+export const stelle = (name, schritt) => RAND + (AUFNAHMEN[name] ? schritt % AUFNAHMEN[name] : 0) * TEMPO.schritt;
+const LAUT = 1.35;   // the recordings against the browser-made layers
+
 // hero motifs (bible): two bars, eighth-note steps [step, semitone, steps]
 export const MOTIVE = {
   funke: [[0, -5, 1], [1, 0, 3], [4, -5, 1], [5, 0, 3], [8, -5, 1], [9, 0, 7]],       // the rising fourth, like a fire engine siren
   granit: [[0, -12, 1], [2, -12, 1], [4, -12, 1], [6, -17, 10]],                       // three heavy hits, then a long tone
-  volta: [[0, 0, 1], [1, 2, 1], [2, 4, 1], [3, 7, 1], [4, 9, 1], [5, 11, 1], [6, 14, 1], [7, 16, 1], [8, 19, 1], [9, 21, 1], [10, 23, 1], [11, 26, 5]],   // upward, never twice the same note
+  volta: [[0, 0, 1], [1, 2, 1], [2, 3, 1], [3, 7, 1], [4, 10, 1], [5, 12, 1], [6, 14, 1], [7, 15, 1], [8, 19, 1], [9, 22, 1], [10, 24, 1], [11, 26, 5]],   // upward, never twice the same note
 };
 
 // which layer the situation wants. lage: { boss, ulti, kampf (s since the last shot), nah (m to the nearest robot) }
@@ -47,16 +58,74 @@ const D = 146.83;   // D3
 const hz = (ton, okt = 0) => D * Math.pow(2, ton / 12 + okt);
 
 export class Musik {
-  constructor(klang) {
+  constructor(klang, url = 'musik/') {
+    this.url = url; this.roh = {}; this.puffer = {}; this.band = null; this.imMenue = false;
     this.k = klang; this.an = false; this.stufe = 0; this.wunsch = 0; this.schritt = 0; this.naechster = 0;
     this.stille = 0; this.summen = false; this.motiv = null;
   }
+
+  // --- the recordings
+  // fetch them (title first: the menu needs it right away); decoded only when a piece is first wanted
+  lade() {
+    if (this.ladend || typeof fetch === 'undefined') return this.ladend;
+    const hol = (n) => fetch(this.url + n + '.mp3').then((r) => (r.ok ? r.arrayBuffer() : null)).then((b) => { if (b) this.roh[n] = b; }).catch(() => {});
+    this.ladend = hol('titel').then(() => { if (this.imMenue) this.menue(); return Promise.all(Object.keys(AUFNAHMEN).filter((n) => n !== 'titel').map(hol)); });
+    return this.ladend;
+  }
+  hat(name) { return !!(this.puffer[name] || this.roh[name]); }
+  _dekodiere(name) {
+    if (this.puffer[name]) return Promise.resolve(this.puffer[name]);
+    const b = this.roh[name];
+    if (!b || !this.k.ctx) return Promise.resolve(null);
+    if (b.dann) return b.dann;
+    const dann = this.k.ctx.decodeAudioData(b.slice(0)).then((p) => (this.puffer[name] = p)).catch(() => { delete this.roh[name]; return null; });
+    b.dann = dann; return dann;
+  }
+  _bandAus(t, blende = 0.05) {
+    const b = this.band; this.band = null;
+    if (!b) return;
+    b.g.gain.cancelScheduledValues(t); b.g.gain.setValueAtTime(1, t); b.g.gain.linearRampToValueAtTime(0, t + blende); b.q.stop(t + blende + 0.05);
+  }
+  // play a loop from step s at time t; the old one fades under it, both stand at the same bar
+  _bandAn(name, s, t) {
+    const c = this.k.ctx, los = Math.max(t, c.currentTime + 0.005), q = c.createBufferSource(), g = c.createGain(), n = AUFNAHMEN[name];
+    const wechsel = !!this.band;
+    this._bandAus(los, 0.3);
+    q.buffer = this.puffer[name]; q.loop = n > 0; q.loopStart = RAND; q.loopEnd = RAND + n * TEMPO.schritt;
+    g.gain.setValueAtTime(wechsel ? 0 : 1, los); if (wechsel) g.gain.linearRampToValueAtTime(1, los + 0.03);
+    q.connect(g); g.connect(this.bandG); q.start(los, stelle(name, s) + los - t);
+    this.band = { name, q, g };
+  }
+  // the title theme behind the menu
+  menue() {
+    this.imMenue = true;
+    if (!this._bau()) return;
+    this._dekodiere('titel').then((p) => {
+      if (!p || !this.imMenue || (this.band && this.band.name === 'titel')) return;
+      const t = this.k.ctx.currentTime + 0.05, b = this.bus.gain;
+      this.an = false; b.cancelScheduledValues(t); b.setValueAtTime(0.42, t); this._bandAn('titel', 0, t);
+    });
+  }
+  // a piece that plays once (boss down, mission done), beside the cut music. false: no recording, the caller has a jingle
+  einmal(name, warte = 0) {
+    if (!this.hat(name) || !this._bau()) return false;
+    const t = this.k.ctx.currentTime + warte;
+    this._dekodiere(name).then((p) => {
+      if (!p || this.imMenue) return;
+      const c = this.k.ctx, q = c.createBufferSource(), g = c.createGain(); g.gain.value = 0.42 * LAUT;
+      q.buffer = p; q.connect(g); g.connect(this.duckG); q.start(Math.max(t, c.currentTime)); this.solo = { q, g };
+      q.onended = () => { if (this.solo && this.solo.q === q) this.solo = null; };
+    });
+    return true;
+  }
+  _soloAus() { if (this.solo) { this.solo.g.gain.setTargetAtTime(0, this.k.ctx.currentTime, 0.15); this.solo.q.stop(this.k.ctx.currentTime + 1); this.solo = null; } }
 
   _bau() {
     const c = this.k.ctx;
     if (!c || this.bus) return !!this.bus;
     this.bus = c.createGain(); this.bus.gain.value = 0.0001;
     this.duckG = c.createGain(); this.duckG.gain.value = 1;
+    this.bandG = c.createGain(); this.bandG.gain.value = LAUT; this.bandG.connect(this.bus);
     this.bus.connect(this.duckG); this.duckG.connect(this.k.aus);
     // a little room: two short echoes
     const hall = c.createGain(); hall.gain.value = 0.22;
@@ -84,19 +153,24 @@ export class Musik {
 
   // start / stop (menu, new mission). summen: the city hums the song (mission 1, the Lights Festival)
   beginne(opt = {}) {
+    this.imMenue = false;
     if (!this._bau()) return;
     const c = this.k.ctx, t = c.currentTime;
+    this._bandAus(t, 0.4); this._soloAus();
+    for (const n of [opt.summen ? 'fest' : 'stadt', 'gefahr', 'kampf', 'boss']) this._dekodiere(n);
     this.an = true; this.summen = !!opt.summen; this.stille = 0; this.motiv = null;
     this.stufe = this.wunsch = 0; this.schritt = 0; this.naechster = t + 0.15;
     this.bus.gain.cancelScheduledValues(t); this.bus.gain.setValueAtTime(0.0001, t); this.bus.gain.exponentialRampToValueAtTime(0.42, t + 2.5);
   }
   // hard cut (defeat, victory, cutscene); pause = seconds of silence before the music may come back (null = stays off)
   schnitt(pause = null) {
+    this.imMenue = false;
     if (!this.bus) return;
     const t = this.k.ctx.currentTime;
     this.bus.gain.cancelScheduledValues(t); this.bus.gain.setValueAtTime(this.bus.gain.value, t); this.bus.gain.linearRampToValueAtTime(0.0001, t + 0.05);
     this.padG.gain.cancelScheduledValues(t); this.padG.gain.setTargetAtTime(0, t, 0.05);
     this.chorG.gain.cancelScheduledValues(t); this.chorG.gain.setTargetAtTime(0, t, 0.05);
+    this._bandAus(t); if (pause === null) this._soloAus();
     this.motiv = null;
     if (pause === null) { this.an = false; return; }
     this.stille = pause; this.stufe = this.wunsch = Math.min(this.wunsch, 1);
@@ -124,7 +198,7 @@ export class Musik {
     if (!this._bau()) return;
     const c = this.k.ctx, t0 = c.currentTime + 0.12, bis = t0 + dauer + 1.2;
     if (!this.an) this.beginne();
-    this.brasks = { bis };
+    this.brasks = { bis }; this._bandAus(t0 - 0.1, 0.4);
     const b = this.bus.gain;
     b.cancelScheduledValues(t0 - 0.1); b.setTargetAtTime(0.5, t0 - 0.1, 0.3);
     this.chorG.gain.setTargetAtTime(0.55, t0, 0.6); this.padG.gain.setTargetAtTime(0.6, t0, 0.6); this.padF.frequency.setTargetAtTime(1500, t0, 0.6);
@@ -163,7 +237,7 @@ export class Musik {
   _schritt(s, t) {
     if (this.brasks) { if (t < this.brasks.bis) return; this.brasks = null; this.chorG.gain.setTargetAtTime(0, t, 0.8); }   // his speech: nothing else plays
     const imTakt = s % 8, takt = Math.floor(s / 8), zyklus = s % 32;
-    if (imTakt === 0) this._taktAnfang(takt, t);
+    if (imTakt === 0) this._taktAnfang(takt, t, s);
     const st = this.stufe, art = st === 0 ? 'dur' : 'moll', akk = AKKORDE[art][takt % 4];
     // hero motif (ultimate): full orchestra, it takes the melody for two bars
     if (this.motiv) {
@@ -175,6 +249,7 @@ export class Musik {
         if (k >= 15) this.motiv = null;
       }
     }
+    if (this.band || this.puffer[stueckFuer(st, this.summen)]) return;   // the recording plays (or comes in at the next bar)
     const melodie = !this.motiv || this.motiv.ab === null;
     if (st === 0) {
       // the city: plucked chords, and every second round the song (whistled, or hummed at the festival)
@@ -201,10 +276,17 @@ export class Musik {
     }
   }
 
-  _taktAnfang(takt, t) {
+  _taktAnfang(takt, t, s = takt * 8) {
     // the layer changes only here
     if (this.stille > 0) this.stille = 0;
     this.stufe = this.wunsch;
+    const name = stueckFuer(this.stufe, this.summen);
+    if (this.puffer[name]) {
+      if (!this.band || this.band.name !== name) this._bandAn(name, s, t);
+      this.padG.gain.setTargetAtTime(0, t, 0.1); this.chorG.gain.setTargetAtTime(0, t, 0.1);
+      return;
+    }
+    this._dekodiere(name); this._bandAus(t, 0.3);
     const st = this.stufe, art = st === 0 ? 'dur' : 'moll', [wurzel, iv] = AKKORDE[art][takt % 4];
     const toene = [wurzel + iv[0], wurzel + iv[1], wurzel + iv[2], wurzel + iv[0] + 12];
     this.pad.forEach((paar, i) => { for (const o of paar) o.frequency.setTargetAtTime(hz(toene[i], st === 0 ? 0 : -1), t, 0.12); });

@@ -192,6 +192,7 @@ async function start() {
   const musik = new Musik(klang), stimme = new Stimme(klang), sendung = new Sendung();
   let belBasis = null;   // exposure before Brask's broadcast: the city's light flickers while he talks
   klang.duck = (t, d) => musik.duck(t, d);
+  musik.lade();
   stimme.lade();   // fetch the voices right away, so the first line of a mission already has one
   const schuss = new Schuss(scene, mWaffe, M);
   bild.vorn = { scene: schuss.szene, kamera: schuss.kamera, groesse: (w, h) => schuss.groesse(w, h) };
@@ -696,6 +697,7 @@ async function start() {
     if (!url.get('zeit')) setzeZeit('abend');
     if (!url.get('wetter') && wetter.rest > 1e6) { wetter.erzwinge('trocken'); wetter.rest = 60; }
     menue.vorher.length = 0; hauptInfo(); menue.zeige('haupt', false);
+    musik.menue();
     if (koop.wirt()) netz.sende('menue');
     if (netz.offen) { menue.zeige('zusammen'); }
   };
@@ -711,6 +713,9 @@ async function start() {
   };
   // Menü über dem angehaltenen Spiel (Ende einer Wellen-Runde, Abspann)
   const haltMit = (seite) => { lauf.pause = true; eingabe.aktiv = false; eingabe.feuer = false; eingabe.freigeben(); menue.vorher.length = 0; menue.zeige(seite, false); };
+
+  // the title theme starts with the first click or key (before that the browser keeps the page silent)
+  for (const art of ['pointerdown', 'keydown']) addEventListener(art, () => { if (lauf.art === 'menue') { klang.start(); if (!musik.band) musik.menue(); } });
 
   let neuSicher = 0;
   const menue = new Menue((a, w) => {
@@ -1469,7 +1474,7 @@ async function start() {
         else if (e.typ === 'bossPhase') { anzeige.hinweis(e.boss.name + ' unleashes its full power', 2.8); }
         else if (e.typ === 'bossTaumelt') anzeige.hinweis('Stance broken – aim for the core!', 2.6);
         else if (e.typ === 'bossTot') {
-          if (!gefecht.bosse.length) { musik.schnitt(2); klang.sieg(); anzeige.sieg(e.boss.name + (e.boss.titel ? ' · ' + e.boss.titel : '')); zeitlupe = 1.8; }
+          if (!gefecht.bosse.length) { const lied = musik.hat('sieg'); musik.schnitt(lied ? 9 : 2); if (lied) { klang.explosion(0, 3); musik.einmal('sieg', 0.6); } else klang.sieg(); anzeige.sieg(e.boss.name + (e.boss.titel ? ' · ' + e.boss.titel : '')); zeitlupe = 1.8; }
           if (lauf.wellen) lauf.punkte += 2000;
         }
         else if (e.typ === 'spricht') sprich('laeufer', 'Please step back.');
@@ -1592,9 +1597,9 @@ async function start() {
           }
           if (e.typ === 'leuteWeg') lauf.verloren = true;
           if (e.typ === 'geschafft' && !koop.gast()) { const neben = !lauf.gefallen && !lauf.verloren; skillPunkt(missionGeschafft(skill, e.mission.id, neben), neben ? 'side goal: nobody lost, never fell' : 'mission complete'); }
-          if (e.typ === 'start') { verkehr.raeumen = true; anzeige.banner(e.mission.titel, `Chapter ${e.mission.kapitel} · ${KAPITEL[e.mission.kapitel - 1] || ''}`, 3.4); klang.fanfare(); musik.beginne({ summen: e.mission.licht === 'fest' }); }
+          if (e.typ === 'start') { verkehr.raeumen = true; anzeige.banner(e.mission.titel, `Chapter ${e.mission.kapitel} · ${KAPITEL[e.mission.kapitel - 1] || ''}`, 3.4); if (!musik.hat('stadt')) klang.fanfare(); musik.beginne({ summen: e.mission.licht === 'fest' }); }
           else if (e.typ === 'geschafft') {
-            anzeige.banner('Mission complete', e.mission.titel, 3.4, 'blau'); musik.schnitt(3); klang.geschafft();
+            anzeige.banner('Mission complete', e.mission.titel, 3.4, 'blau'); musik.schnitt(musik.hat('geschafft') ? 6 : 3); if (!musik.einmal('geschafft')) klang.geschafft();
             held.heile(100); gefecht.raeume(); verkehr.fuellen(); ereignisse.leeren(true);
             if (!url.get('wetter') && wetter.rest > 1e6) wetter.rest = 30 + Math.random() * 60;
           }
