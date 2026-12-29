@@ -832,12 +832,31 @@ async function start() {
       }
       if (duell) { duell.deckung = duell.deckung || 'oben'; duell.deckUhr = 1; duell.angriffUhr = 1.5; duell.ausholen = null; klang.marker(true); anzeige.hinweis('Duel – match their strike to block, switch late to parry', 2); }
     }
-    for (const e of axt.schritt(dt, { leicht, schwer, bx, by })) {
-      const A = AXT[e.art], f = e.doppelt ? 2 : 1;
+    const weich = darf && !!duell && (eingabe.war('ausweichen') || eingabe.war('umschalt'));
+    // guard break (V up close to the duel robot, unless it can be finished): its guard is gone for a moment
+    if (darf && duell && !angeschlagen(duell) && eingabe.einmal.has('nahkampf')) {
+      eingabe.einmal.delete('nahkampf');
+      const g = duell, d = Math.hypot(g.k.x - spieler.k.x, g.k.z - spieler.k.z);
+      if (g.packt) { g.packt = null; gefecht.schlacht.betaeube(g, 0.9); klang.geblockt(); anzeige.taste(null, true); anzeige.hinweis('COUNTERED', 1); haltBild = 0.06; }
+      else if (d < AXT.brechen.weit && !(g.brechAb > 0)) {
+        g.offen = AXT.brechen.offen; g.brechAb = AXT.brechen.abklingen + AXT.brechen.offen; g.ausholen = null; gefecht.schlacht.betaeube(g, AXT.brechen.offen);
+        klang.blech(0, false); haltBild = 0.07; spieler.beben = Math.min(1.4, spieler.beben + 0.4); anzeige.hinweis('GUARD BROKEN – hit it!', 1.2);
+      }
+    }
+    if (weichBahn) { weichBahn.t -= dt; spieler.k.x += weichBahn.x * dt; spieler.k.z += weichBahn.z * dt; if (weichBahn.t <= 0) weichBahn = null; }
+    for (const e of axt.schritt(dt, { leicht, schwer, bx, by, ausweichen: weich })) {
+      if (e.typ === 'ausweichen') {
+        // a side step away from the strike: to the side the mouse leans, else to the right
+        const seite = bx < -0.01 ? -1 : 1, T = AXT.ausweichen.tempo;
+        weichBahn = { t: AXT.ausweichen.dauer, x: Math.cos(spieler.gier) * seite * T, z: -Math.sin(spieler.gier) * seite * T };
+        klang.schwung(false); continue;
+      }
+      const A = AXT[e.art], f = (e.doppelt ? 2 : 1) * (e.mal || 1);
       klang.schwung(e.art === 'schwer');
+      if (e.kette === 2) { anzeige.hinweis('CHAIN FINISHER', 0.7); spieler.beben = Math.min(1.6, spieler.beben + 0.5); haltBild = Math.max(haltBild, 0.07); }
       if (e.art === 'leicht') {
         const schon = new Set();
-        if (duell && geblockt(duell, e.richtung) && Math.hypot(duell.k.x - spieler.k.x, duell.k.z - spieler.k.z) < A.reichweite + 1.5) {
+        if (duell && !(duell.offen > 0) && geblockt(duell, e.richtung) && Math.hypot(duell.k.x - spieler.k.x, duell.k.z - spieler.k.z) < A.reichweite + 1.5) {
           schon.add(duell); klang.geblockt(); _o.set(duell.k.x, duell.k.y + 1.6, duell.k.z); schuss.funkenWurf(_o, { x: 0, y: 1, z: 0 }, 20, [1, 0.9, 0.6], 8); anzeige.hinweis('Blocked – strike where the guard is not', 0.8);
         }
         const t = gefecht.nahkampf(spieler.gier, A.reichweite, A.schaden * f, A.stoss, false, 3, schon);
@@ -857,21 +876,35 @@ async function start() {
     // the big one: its guard moves, it winds up from a direction you can see, then strikes
     if (duell) {
       const g = duell; g.feuerUhr = 9;   // its own melee is replaced by the duel strikes
+      g.offen = Math.max(0, (g.offen || 0) - dt); g.brechAb = Math.max(0, (g.brechAb || 0) - dt);
+      // their guard break: block three times in a row and they grab you – V in the window counters
+      if (g.packt) {
+        g.packt.t -= dt;
+        if (g.packt.t <= 0) { g.packt = null; anzeige.taste(null); if (gefecht.held.schaden(AXT.ihrBrechen.schaden * (schlacht.staerke || 1), false)) { klang.aua(); anzeige.schaden(0, 0.8); bild.wirkung.treffer = 0.8; spieler.beben = 1.2; } axt.blocks = 0; g.angriffUhr = 0.6; }
+      } else if (!g.ausholen && !(g.offen > 0) && axt.blocks >= AXT.ihrBrechen.nachBlocks && Math.hypot(g.k.x - spieler.k.x, g.k.z - spieler.k.z) < 3.5) {
+        g.packt = { t: AXT.ihrBrechen.fenster }; axt.blocks = 0; klang.warnung && klang.warnung(1); anzeige.taste([{ k: ['V'], t: 'They grab you – counter!' }]);
+      }
       g.deckUhr -= dt; if (g.deckUhr <= 0) { g.deckUhr = AXT.deckungWechsel[0] + Math.random() * (AXT.deckungWechsel[1] - AXT.deckungWechsel[0]); g.deckung = ['links', 'oben', 'rechts'][Math.floor(Math.random() * 3)]; }
       const d = Math.hypot(g.k.x - spieler.k.x, g.k.z - spieler.k.z);
       if (g.ausholen) {
         g.ausholen.t -= dt;
+        if (g.ausholen.finte && g.ausholen.t < AXT.angriff.ausholen * (1 - AXT.finte.bei)) { g.ausholen.finte = false; const n = ['links', 'oben', 'rechts'].filter((x) => x !== g.ausholen.richtung); g.ausholen.richtung = n[Math.floor(Math.random() * 2)]; g.ausholen.t += 0.25; }
         if (g.ausholen.t <= 0) {
-          const r = d < 4.2 ? axt.abwehr(g.ausholen.richtung) : 'weit';
+          const r = d < 4.2 ? axt.abwehr(g.ausholen.richtung, g.ausholen.unblockbar) : 'weit';
+          if (r === 'ausgewichen') anzeige.hinweis('DODGED', 0.6);
           if (g.ausholen.lehre && !g.ausholen.zu) anzeige.taste(null);
           if (r === 'block' && g.ausholen.lehre && g.lehrN === 3) anzeige.hinweis('Now strike where its red guard is not', 2.4);
-          if (r === 'treffer') { if (gefecht.held.schaden(AXT.angriff.schaden * (schlacht.staerke || 1), false)) { klang.aua(); klang.schwerTreffer(1); anzeige.schaden(0, 1); bild.wirkung.treffer = 1; spieler.beben = 1.4; } }
+          if (r === 'treffer') { if (gefecht.held.schaden((g.ausholen.unblockbar ? AXT.unblockbar.schaden : AXT.angriff.schaden) * (schlacht.staerke || 1), false)) { klang.aua(); klang.schwerTreffer(1); anzeige.schaden(0, 1); bild.wirkung.treffer = 1; spieler.beben = 1.4; } }
           else if (r === 'block') { klang.geblockt(); _o.set(spieler.k.x - Math.sin(spieler.gier), spieler.k.y + 1.4, spieler.k.z - Math.cos(spieler.gier)); schuss.funkenWurf(_o, { x: 0, y: 1, z: 0 }, 18, [1, 0.9, 0.6], 6); haltBild = 0.06; }
           else if (r === 'parade') { klang.geblockt(); klang.blech(0, true); gefecht.schlacht.betaeube(g, AXT.konter); haltBild = 0.1; zeitlupe = Math.max(zeitlupe, 0.5); anzeige.hinweis('PARRY! Next strike hits double', 1.4); }
           g.ausholen = null; g.angriffUhr = AXT.angriff.alle[0] + Math.random() * (AXT.angriff.alle[1] - AXT.angriff.alle[0]);
         }
       } else if (d < 5 && (g.angriffUhr -= dt) <= 0) {
         g.ausholen = { richtung: ['links', 'oben', 'rechts'][Math.floor(Math.random() * 3)], t: AXT.angriff.ausholen }; klang.warnung && klang.warnung(0);
+        if (!(lauf.lehre === 'duell' && (g.lehrN || 0) < 3)) {
+          if (Math.random() < AXT.unblockbar.anteil) { g.ausholen.unblockbar = true; anzeige.hinweis('UNBLOCKABLE – dodge (C)', 0.9); }
+          else if ((g.art === 'brecher' || g.art === 'koloss') && Math.random() < AXT.finte.anteil) g.ausholen.finte = true;
+        }
         // teaching duel (prologue): the first strikes come slowly, the game slows down and shows where to turn the guard
         if (lauf.lehre === 'duell' && (g.lehrN || 0) < 3) {
           g.ausholen.t = 2.2; g.ausholen.lehre = true; zeitlupe = Math.max(zeitlupe, 1.6);
@@ -883,7 +916,7 @@ async function start() {
     // indicator
     for (const el of document.querySelectorAll('#axt i')) {
       const r = el.dataset.r;
-      el.classList.toggle('mein', r === axt.richtung); el.classList.toggle('deckung', !!duell && duell.deckung === r); el.classList.toggle('kommt', !!duell && !!duell.ausholen && duell.ausholen.richtung === r);
+      el.classList.toggle('mein', r === axt.richtung); el.classList.toggle('deckung', !!duell && duell.deckung === r); el.classList.toggle('kommt', !!duell && !!duell.ausholen && duell.ausholen.richtung === r); el.classList.toggle('orange', !!duell && !!duell.ausholen && !!duell.ausholen.unblockbar && duell.ausholen.richtung === r);
     }
     const s = axt.schlag;
     schuss.axtStellung(true, axt.richtung, s ? { art: s.art, richtung: s.richtung, f: s.t / AXT[s.art].dauer } : null, axt.ziehUhr / AXT.ziehen);
@@ -1101,7 +1134,7 @@ async function start() {
     if (am && hand) { am.position.set(0, -0.7, 0.1); am.rotation.set(Math.PI / 2, 0, 0); hand.add(am); }
   }
   const BAU_SPERRE = [77, 133].flatMap((z) => [-4.5, -1.5, 1.5, 4.5].map((x) => ({ x, z })));
-  let waffe = 'gewehr', hudAxt = false, feuerAlt = false, axtGier = null, axtNick = null, duell = null, schulter = 0;
+  let waffe = 'gewehr', hudAxt = false, feuerAlt = false, axtGier = null, axtNick = null, duell = null, schulter = 0, weichBahn = null;
   // rescue moments (ereignisse.js 'rettung'): now and then a burning car with someone trapped – in fights and in the city
   let rettUhr = 25;
   ereignisse.w.gerettet = () => { lauf.gerettet = (lauf.gerettet || 0) + 1; held.heile(20); klang.sammeln(); anzeige.hinweis('Saved! +20 health', 1.8); stimme.sag('funke', 'Got you. Run – that way, away from the street.', 'leise'); };

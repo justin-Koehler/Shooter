@@ -69,7 +69,7 @@ export const zellKey = (x, z, zelle) => Math.floor(x / zelle) + ',' + Math.floor
 export class Haeuserbild {
   // lose: Grundstücke [{ cx, cz, w, d, dreh, y0, y1, viertel, farbe }]; modelle: { typ: [{ art, geo }] } (flach());
   // kaesten: { zellKey: Mesh } der fernen Kästen; nah: ab hier (m bis Zellmitte) Modelle statt Kästen
-  constructor(welt, lose, modelle, M, { schatten = false, kaesten = {}, zelle = 120, nah = 160 } = {}) {
+  constructor(welt, lose, modelle, M, { schatten = false, kaesten = {}, zelle = 120, nah = 250 } = {}) {
     this.zelle = zelle; this.nah = nah; this.kaesten = kaesten; this.letzte = null;
     const stoff = hausStoffe(M, { hoehe: 16 });
     const r = ((s) => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; })(11);

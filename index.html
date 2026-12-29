@@ -661,6 +661,10 @@
 #axt i.mein { opacity: 1; } #axt i.mein[data-r="links"] { border-right-color: #ffc531; } #axt i.mein[data-r="rechts"] { border-left-color: #ffc531; } #axt i.mein[data-r="oben"] { border-bottom-color: #ffc531; }
 #axt i.deckung[data-r="links"] { border-right-color: #ff4a3a; opacity: .8; } #axt i.deckung[data-r="rechts"] { border-left-color: #ff4a3a; opacity: .8; } #axt i.deckung[data-r="oben"] { border-bottom-color: #ff4a3a; opacity: .8; }
 #axt i.kommt { animation: axtKommt .18s infinite alternate; opacity: 1; } @keyframes axtKommt { to { transform: scale(1.35); } }
+/* For Honor style (29 Dec): a bigger guard reticle; an unblockable wind-up burns orange */
+#axt i { border-width: 20px; } #axt i[data-r="links"] { left: -84px; top: -20px; border-right-width: 32px; } #axt i[data-r="rechts"] { left: 52px; top: -20px; border-left-width: 32px; } #axt i[data-r="oben"] { left: -20px; top: -84px; border-bottom-width: 32px; }
+#axt i.orange[data-r="links"] { border-right-color: #ff9a1a; } #axt i.orange[data-r="rechts"] { border-left-color: #ff9a1a; } #axt i.orange[data-r="oben"] { border-bottom-color: #ff9a1a; }
+#axt i.orange { filter: drop-shadow(0 0 10px #ff7a00); }
 #m-liste .sterne { margin-left: auto; color: #ffc531; letter-spacing: 2px; }
 #hitze { position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; pointer-events: none; display: none; transform: rotate(140deg); }
 #hud.bogen #hitze { display: none; }   /* Justin, 10 Dec: no ring – the rifle itself glows, and sprays sparks when the vent is ready */

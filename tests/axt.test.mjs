@@ -24,3 +24,14 @@ test('Duell: Block in passender Richtung, Parade bei spätem Wechsel gibt Konter
   assert.ok(gross({ art: 'brecher', leben: 1 }) && !gross({ art: 'laeufer', leben: 1, ruestung: 50 }) && gross({ art: 'laeufer', leben: 1, ruestung: 120 }));
   assert.ok(geblockt({ art: 'brecher', leben: 1, deckung: 'oben' }, 'oben') && !geblockt({ art: 'laeufer', leben: 1, deckung: 'oben' }, 'oben'));
 });
+
+test('For Honor (29 Dec): light chain, dodge beats an unblockable, turtling counts blocks', () => {
+  const a = new Axt(); a.ziehe(); lauf(a, 0.4);
+  const ev = []; for (let i = 0; i < 3; i++) { let t = 0; let e = []; while (!e.length && t < 1) { e = a.schritt(0.02, { leicht: true }).filter((x) => x.typ === 'schlag'); t += 0.02; } ev.push(...e); lauf(a, AXT.leicht.dauer); }
+  assert.deepEqual(ev.map((e) => e.kette), [0, 1, 2]); assert.ok(ev[2].mal > ev[0].mal, 'the third strike hits hardest');
+  lauf(a, 1.5); a.richtung = 'oben'; a.wechselUhr = 2;
+  assert.equal(a.abwehr('oben', true), 'treffer', 'an unblockable goes through the guard');
+  const w = a.schritt(0.02, { ausweichen: true }); assert.ok(w.some((e) => e.typ === 'ausweichen'));
+  assert.equal(a.abwehr('oben', true), 'ausgewichen');
+  lauf(a, 1); a.blocks = 0; a.abwehr('oben'); a.abwehr('oben'); assert.equal(a.blocks, 2);
+});
