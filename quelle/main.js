@@ -261,7 +261,7 @@ async function start() {
     if (!GB) for (const d of strassendinge(freiIm(raum, GRENZE), zufall(4711))) P.ding(d.art, d.x, d.y, d.z, d.gier);
     gefecht.pbild.dinge(P.dinge);
   };
-  spiel.ereignisse = ereignisse; spiel.gefecht = gefecht; spiel.welt = W; spiel.spieler = spieler;   // for tests (tests/rauch.mjs TUN)
+  spiel.ereignisse = ereignisse; spiel.THREE = THREE; spiel.kamera = kamera; spiel.szene = scene; spiel.gefecht = gefecht; spiel.welt = W; spiel.spieler = spieler;   // for tests (tests/rauch.mjs TUN)
   // landing ships come out of the fleet, else from far out over the sea; now and then one clamps onto a flat roof
   // near the target and sets its Walkers up there (player, 10 Dec)
   // short camera moments (player, 10 Dec: quick, only where the story needs them; Enter or a click skips). The camera rises
