@@ -6,6 +6,7 @@ export const ZIELE = {
   stoersender: { r: 0.7, h: 2.6 },
   sendemast: { r: 1.0, h: 8.5 },
   kapsel: { r: 1.3, h: 2.8 },
+  puppe: { r: 0.5, h: 1.9 },   // old Station 9 training dummy (prologue tutorial, Station 9 yard)
 };
 const NAH = 1.7;   // so nah muss der Held an einen Aufsammler heran
 

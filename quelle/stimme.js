@@ -12,6 +12,9 @@ export function stimmKey(wer, text) {
 }
 
 
+// bump after every new recording: the server keeps .mp3 for 7 days, and an old mp3 with a new json plays the wrong lines
+export const STIMMEN_V = '2912c';
+
 // who may interrupt whom: radio lines (funk) queue, barks only play when nobody talks
 export class Stimme {
   constructor(klang, url = 'stimmen', zufall = Math.random) {
@@ -22,7 +25,7 @@ export class Stimme {
 
   lade() {
     if (this.ladend || typeof fetch === 'undefined') return;
-    const hol = (end, art) => fetch(this.url + end).then((r) => (r.ok ? r[art]() : null));
+    const hol = (end, art) => fetch(this.url + end + '?v=' + STIMMEN_V).then((r) => (r.ok ? r[art]() : null));
     this.ladend = Promise.all([hol('.json', 'json'), hol('.mp3', 'arrayBuffer')]).then(([liste, b]) => {
       if (!liste || !b) return;
       this.puffer = b; this.kopf = { liste, daten: 0 };
