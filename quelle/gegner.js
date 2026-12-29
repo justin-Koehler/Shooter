@@ -19,6 +19,25 @@ export const ARTEN = {
   koloss: { leben: 3000, ruestung: 1000, schild: 1000, tempo: 2.1, r: 1.9, h: 5.5, reichweite: 70, halte: 9, schaden: 9, takt: 2.6, salve: 5, bolzen: 46, streu: 0.05, punkte: 3000, kopf: 1, kern: 2.5, stampf: 20, rakete: 28 },
 };
 
+// Roles (Justin, 29 Dec: "clear roles – you have to decide whom you take out first"): Walkers with one job each, the same
+// body with their own kit (kampfbild.js). setze('schildtraeger') makes a Walker of that role (g.art stays 'laeufer', g.typ the role).
+//   schildtraeger – a riot shield in front: shots from the front do a sixth; flank it, hit the head, or break its guard with the axe
+//   scharfschuetze – keeps far back, takes aim with a red beam for a second and a half, then one heavy shot
+//   reparateur – never shoots; mends the most damaged robot near it (life and armour) – a green beam
+//   rufer – calls two more Walkers every 14 s while it sees you
+//   anfuehrer – the squad leader: while it stands the others aim better; when it falls they are confused for 5 s
+export const ROLLEN = {
+  schildtraeger: { leben: 240, ruestung: 60, tempo: 3.2, halte: 9, takt: 1.9, salve: 2, punkte: 150, frontSchutz: 0.16 },
+  scharfschuetze: { leben: 110, ruestung: 0, tempo: 3.4, reichweite: 95, halte: 48, schaden: 24, takt: 4.6, salve: 1, bolzen: 140, streu: 0.002, zielen: 1.5, punkte: 180 },
+  reparateur: { leben: 150, ruestung: 30, tempo: 4.0, halte: 24, salve: 0, heilt: 70, heilWeit: 15, punkte: 200 },
+  rufer: { leben: 170, ruestung: 50, punkte: 200, rufTakt: 14, rufN: 2 },
+  anfuehrer: { leben: 320, ruestung: 120, punkte: 300, verwirrt: 5, fuehrtWeit: 32, zielBesser: 0.6 },
+};
+for (const [n, r] of Object.entries(ROLLEN)) ARTEN[n] = { ...ARTEN.laeufer, ...r, basis: 'laeufer', rolle: n };
+// Parts you can shoot off (Justin, 29 Dec): head – it shoots blind; gun arm – no gun, it comes to punch; leg – it crawls;
+// the shield arm of a shield bearer – no shield. Life of each part (it also takes from the body as usual).
+export const TEILE = { kopf: 55, arm_r: 60, arm_l: 60, bein: 70, blindStreu: 6, kriechen: 0.35, faust: { nah: 1.5, schaden: 8 } };
+
 // Schichten wie im Hero-Shooter: erst Schild (lädt nach Ruhe wieder auf), dann Rüstung (schluckt einen Teil), dann Leben.
 export const POOL = { ruestungSchluckt: 0.3, schildRuhe: 3, schildLaden: 60 };
 
@@ -49,6 +68,7 @@ export class Schlacht {
 
   setze(art, x, z) {
     const a = ARTEN[art], r = this.r;
+    const rolle = a.rolle || null; if (a.basis) art = a.basis;
     const g = {
       nr: ++this.nr, art, a, leben: a.leben, max: a.leben, ruestung: a.ruestung || 0, schild: a.schild || 0, ruhe: 0,
       k: { x, y: a.flug || 0.3, z, vy: 0, r: a.r, h: a.h, boden: false },
@@ -56,6 +76,8 @@ export class Schlacht {
       feuerUhr: 1 + r() * 1.5, salve: 0, salveUhr: 0, seit: r() < 0.5 ? 1 : -1, seitUhr: 2 + r() * 2, spur: (r() - 0.5) * 7,
       schlag: 0, stampf: 0, raketeUhr: 4 + r() * 2, getroffen: 0, gang: 0, tempo: 0, phase: art === 'laeufer' || art === 'brecher' ? 0 : r() * 6.28,
     };
+    if (rolle) { g.typ = rolle; if (rolle === 'rufer') g.rufUhr = a.rufTakt * 0.5; }
+    if (art === 'laeufer') g.teile = { kopf: TEILE.kopf, arm_r: TEILE.arm_r, arm_l: TEILE.arm_l, bein: TEILE.bein };
     // player's table – Walkers come in pairs: the first secures the corner, the second goes in
     if (art === 'laeufer') {
       const p = this.gegner.find((o) => o.art === 'laeufer' && !o.partner && o.leben > 0);
@@ -82,7 +104,13 @@ export class Schlacht {
       const rel = (y - k.y) / g.a.h;
       const vorn = dx * -Math.sin(g.gier) + dz * -Math.cos(g.gier) < -0.2;   // Strahl kommt von vorn
       bt = t;
-      best = { g, t, kopf: (g.art === 'laeufer' || g.art === 'brecher') && rel > 0.8, kern: g.art === 'koloss' && rel > 0.55 && rel < 0.78 && vorn };
+      best = { g, t, kopf: (g.art === 'laeufer' || g.art === 'brecher') && rel > 0.8 && !(g.ab && g.ab.kopf), kern: g.art === 'koloss' && rel > 0.55 && rel < 0.78 && vorn };
+      if (g.teile) {
+        // which part: legs low, arms at the sides of the upper body (left/right as the robot sees it)
+        const px2 = ox + dx * t - k.x, pz2 = oz + dz * t - k.z, quer = px2 * Math.cos(g.gier) - pz2 * Math.sin(g.gier);
+        best.teil = rel > 0.8 ? 'kopf' : rel < 0.36 ? 'bein' : rel > 0.45 && Math.abs(quer) > g.a.r * 0.5 ? (quer > 0 ? 'arm_r' : 'arm_l') : null;
+        best.vorn = vorn;
+      }
     }
     return best;
   }
@@ -101,8 +129,17 @@ export class Schlacht {
   }
 
   // wucht: Erschütterung (Haltung des Bosses); stoss: { x, z } Wurf in m/s – der Roboter taumelt kurz zurück
-  treffe(g, schaden, kopf, kern, wucht = 1, stoss = null) {
+  treffe(g, schaden, kopf, kern, wucht = 1, stoss = null, teil = null) {
     if (g.leben <= 0) return;
+    // the shield bearer's riot shield: a hit from the front (toward the hero) does a sixth, unless it is the head
+    if (g.typ === 'schildtraeger' && !(g.ab && g.ab.arm_l) && !kopf && !(g.offen > 0) && this._held) {
+      const hx = this._held.x - g.k.x, hz = this._held.z - g.k.z, hl = Math.hypot(hx, hz) || 1;
+      if ((hx * -Math.sin(g.gier) + hz * -Math.cos(g.gier)) / hl > 0.45) { schaden *= g.a.frontSchutz; this.e.push({ typ: 'schildBlock', g }); }
+    }
+    if (teil && g.teile && !(g.ab && g.ab[teil]) && g.teile[teil] > 0) {
+      g.teile[teil] -= schaden;
+      if (g.teile[teil] <= 0 && g.leben - schaden > 0) this._ab(g, teil);
+    }
     if (g.offen > 0 && !kopf) kern = true;   // Gegenfeuer: der Kern liegt offen
     let w = schaden * (this.mehr || 1) * (kern ? g.a.kern || 1.5 : kopf ? g.a.kopf : 1);   // mehr: the hero's damage upgrades (plaza waves)
     if (g.frost) w *= KAELTE.bonus;
@@ -131,6 +168,15 @@ export class Schlacht {
     if (g.leben <= 0) { g.leben = 0; g.zustand = 'tot'; }
     this.zahlen.push({ g, w: echt, art, tot: g.leben <= 0 });
     if (this.zahlen.length > 400) this.zahlen.splice(0, 200);
+  }
+
+  // a part comes off (TEILE): what the robot can still do changes
+  _ab(g, teil) {
+    (g.ab || (g.ab = {}))[teil] = true;
+    if (teil === 'kopf') g.blindStreu = TEILE.blindStreu;
+    else if (teil === 'arm_r') { g.ohneWaffe = true; g.a = { ...g.a, nah: TEILE.faust.nah, schaden: TEILE.faust.schaden, salve: 0 }; g.salve = 0; }
+    else if (teil === 'bein') { g.tempoF = (g.tempoF || 1) * TEILE.kriechen; }
+    (this.e || []).push({ typ: 'ab', g, teil });
   }
 
   // Funkes Feuer: brennende Roboter verlieren Rüstung und Leben
@@ -208,7 +254,7 @@ export class Schlacht {
     // etwas vorhalten, aber nicht perfekt – wer in Bewegung bleibt, wird seltener getroffen
     const zx = sp.x + (sp.vx || 0) * flug * 0.55, zz = sp.z + (sp.vz || 0) * flug * 0.55, zy = sp.y + sp.h * 0.6;
     let dx = zx - x, dy = zy - y, dz = zz - z;
-    const l = Math.hypot(dx, dy, dz) || 1, s = g.a.streu * l * (this.klug ? 0.65 : 1);
+    const l = Math.hypot(dx, dy, dz) || 1, s = g.a.streu * l * (this.klug ? 0.65 : 1) * (g.blindStreu || 1) * (g.verwirrt > 0 ? 4 : 1) * (this._fuehrt && this._fuehrt.has(g) ? ROLLEN.anfuehrer.zielBesser : 1);
     dx += (r() - 0.5) * 2 * s; dy += (r() - 0.5) * 2 * s; dz += (r() - 0.5) * 2 * s;
     if (g.vorbei && !falsch) {   // Warnschuss: knapp seitlich vorbei
       g.vorbei = false;
@@ -335,12 +381,17 @@ export class Schlacht {
     this._baueGitter();
     if (this.felder) this.felder = this.felder.filter((f) => (f.t -= dt) > 0);
     this.trupp.plane(dt, this, held, e);
+    this._held = held && (held.k || held);
+    // the squad leader's reach: robots near a living leader aim better
+    this._fuehrt = null;
+    for (const f of this.gegner) if (f.typ === 'anfuehrer' && f.leben > 0) for (const n of this.gegner) if (n !== f && Math.hypot(n.k.x - f.k.x, n.k.z - f.k.z) < f.a.fuehrtWeit) (this._fuehrt || (this._fuehrt = new Set())).add(n);
     this.zonen = this.zonen.filter((z) => (z.t -= dt) > 0);
     // --- Roboter
     for (let i = this.gegner.length - 1; i >= 0; i--) {
       const g = this.gegner[i], a = g.a, k = g.k;
       if (g.zustand === 'tot') {
         this.gegner.splice(i, 1); e.push({ typ: 'tot', g });
+        if (g.typ === 'anfuehrer') { let n = 0; for (const o of this.gegner) if (o !== g && Math.hypot(o.k.x - k.x, o.k.z - k.z) < g.a.fuehrtWeit) { o.verwirrt = g.a.verwirrt; n++; } if (n) e.push({ typ: 'verwirrt', g, n }); }
         if (g.offen > 0) for (const n of this.gegner) if (n !== g && Math.hypot(n.k.x - k.x, n.k.z - k.z) < 5) { this.zuende(n, 3); n.offen = Math.max(n.offen || 0, 2); }   // fällt ein Überhitzter, zündet er die Nachbarn an
         continue;
       }
@@ -519,7 +570,7 @@ export class Schlacht {
           else if (weit < halte * 0.55) { vx = -nx * tempo * 0.6; vz = -nz * tempo * 0.6; }
           else { const f = a.flug ? 0.75 : 0.45; vx = -nz * g.seit * tempo * f; vz = nx * g.seit * tempo * f; }
           // Feuer (nicht, solange ein Großangriff läuft)
-          if (g.still) { /* hält das Feuer */ } else if (g.salve > 0) {
+          if (g.still || g.verwirrt > 0 || g.ohneWaffe || g.typ === 'reparateur') { /* hält das Feuer (verwirrt, ohne Waffe, Reparateur) */ } else if (g.salve > 0) {
             g.salveUhr -= dt;
             if (g.salveUhr <= 0) { g.salve--; g.salveUhr = 0.13; this._feuer(g, sp, a.bolzen, a.schaden); }
           } else {
@@ -547,6 +598,22 @@ export class Schlacht {
             if (weit < 6.5 && g.stampfUhr <= 0) { g.stampf = 0.7; e.push({ typ: 'ausholen', g }); }
           }
         }
+      }
+      // roles and lost parts (29 Dec)
+      if (g.verwirrt > 0) { g.verwirrt -= dt; if (g.nr % 3) { vx = Math.sin(g.verwirrt * 2 + g.nr) * tempo * 0.6; vz = Math.cos(g.verwirrt * 1.7 + g.nr) * tempo * 0.6; } }
+      if (g.typ === 'scharfschuetze') g.misst = g.sieht && weit < a.reichweite && !g.still && !(g.verwirrt > 0) && g.salve === 0 && g.feuerUhr < a.zielen ? a.zielen - g.feuerUhr : 0;
+      if (g.typ === 'reparateur' && g.leben > 0) {
+        g.heilUhr = (g.heilUhr || 0) - dt;
+        if (g.heilUhr <= 0) { g.heilUhr = 0.5; let best = null, bq = 0.98; for (const o of this.gegner) { if (o === g || o.leben <= 0 || o.a.schwarm || o.boss) continue; const q = o.leben / (o.max || o.a.leben); if (q < bq && Math.hypot(o.k.x - k.x, o.k.z - k.z) < a.heilWeit) { bq = q; best = o; } } g.heilZiel = best; }
+        const o = g.heilZiel;
+        if (o && o.leben > 0) { o.leben = Math.min(o.max || o.a.leben, o.leben + a.heilt * dt); if ((o.ruestung || 0) < (o.a.ruestung || 0)) o.ruestung = Math.min(o.a.ruestung, o.ruestung + a.heilt * 0.5 * dt); if (Math.hypot(o.k.x - k.x, o.k.z - k.z) > a.heilWeit * 0.6) { const ax = o.k.x - k.x, az = o.k.z - k.z, al = Math.hypot(ax, az) || 1; vx = ax / al * tempo; vz = az / al * tempo; } }
+      }
+      if (g.typ === 'rufer' && g.sieht && !(g.verwirrt > 0)) { g.rufUhr -= dt; if (g.rufUhr <= 0) { g.rufUhr = a.rufTakt; e.push({ typ: 'ruf', g, n: a.rufN, x: k.x, z: k.z }); } }
+      if (g.ohneWaffe && !sp.schutz && !sp.falsch) {
+        // no gun arm: it comes to punch you
+        vx = nx * tempo * 1.1; vz = nz * tempo * 1.1; schaut = Math.atan2(-nx, -nz);
+        g.feuerUhr -= dt;
+        if (weit < a.nah + 0.6 && Math.abs((sp.y || 0) - k.y) < 2) { vx = vz = 0; if (g.feuerUhr <= 0) { g.feuerUhr = 1.1; e.push({ typ: 'spielerTreffer', schaden: a.schaden * this.staerke, art: 'schlag', x: k.x, z: k.z, partner: !!sp.partner }); } }
       }
       // reactions (taktik.js): step out of burning ground, sidestep when aimed at
       if (g.flieht) { vx = g.flieht.x * tempo * 1.3; vz = g.flieht.z * tempo * 1.3; }

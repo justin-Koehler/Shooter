@@ -851,7 +851,7 @@ async function start() {
         weichBahn = { t: AXT.ausweichen.dauer, x: Math.cos(spieler.gier) * seite * T, z: -Math.sin(spieler.gier) * seite * T };
         klang.schwung(false); continue;
       }
-      const A = AXT[e.art], f = (e.doppelt ? 2 : 1) * (e.mal || 1);
+      const A = AXT[e.art], f = (e.doppelt ? 2 : 1) * (e.mal || 1) * (1 + AXT.glut.mehr * axtGlut);
       klang.schwung(e.art === 'schwer');
       if (e.kette === 2) { anzeige.hinweis('CHAIN FINISHER', 0.7); spieler.beben = Math.min(1.6, spieler.beben + 0.5); haltBild = Math.max(haltBild, 0.07); }
       if (e.art === 'leicht') {
@@ -860,6 +860,7 @@ async function start() {
           schon.add(duell); klang.geblockt(); _o.set(duell.k.x, duell.k.y + 1.6, duell.k.z); schuss.funkenWurf(_o, { x: 0, y: 1, z: 0 }, 20, [1, 0.9, 0.6], 8); anzeige.hinweis('Blocked – strike where the guard is not', 0.8);
         }
         const t = gefecht.nahkampf(spieler.gier, A.reichweite, A.schaden * f, A.stoss, false, 3, schon);
+        if (axtGlut > 0.05) for (const x of t) if (x.g) { gefecht.schlacht.zuende(x.g, AXT.glut.brand * axtGlut); _o.set(x.g.k.x, x.g.k.y + 1.2, x.g.k.z); schuss.funkenWurf(_o, { x: 0, y: 1, z: 0 }, 14, [1, 0.5, 0.1], 6); }
         if (t.some((x) => x.g)) { klang.blech(0.2, t.some((x) => x.tot)); haltBild = Math.max(haltBild, 0.05); spieler.beben = Math.min(1.4, spieler.beben + 0.3); meldeTreffer(t); }
       } else {
         // heavy sweep: everything around, knocked back
@@ -918,6 +919,7 @@ async function start() {
       const r = el.dataset.r;
       el.classList.toggle('mein', r === axt.richtung); el.classList.toggle('deckung', !!duell && duell.deckung === r); el.classList.toggle('kommt', !!duell && !!duell.ausholen && duell.ausholen.richtung === r); el.classList.toggle('orange', !!duell && !!duell.ausholen && !!duell.ausholen.unblockbar && duell.ausholen.richtung === r);
     }
+    axtGlut = Math.max(0, axtGlut - dt / AXT.glut.dauer); schuss.axtGlut(Math.round(axtGlut * 40) / 40);
     const s = axt.schlag;
     schuss.axtStellung(true, axt.richtung, s ? { art: s.art, richtung: s.richtung, f: s.t / AXT[s.art].dauer } : null, axt.ziehUhr / AXT.ziehen);
   };
@@ -1134,7 +1136,7 @@ async function start() {
     if (am && hand) { am.position.set(0, -0.7, 0.1); am.rotation.set(Math.PI / 2, 0, 0); hand.add(am); }
   }
   const BAU_SPERRE = [77, 133].flatMap((z) => [-4.5, -1.5, 1.5, 4.5].map((x) => ({ x, z })));
-  let waffe = 'gewehr', hudAxt = false, feuerAlt = false, axtGier = null, axtNick = null, duell = null, schulter = 0, weichBahn = null;
+  let waffe = 'gewehr', hudAxt = false, feuerAlt = false, axtGier = null, axtNick = null, duell = null, schulter = 0, weichBahn = null, axtGlut = 0;
   // rescue moments (ereignisse.js 'rettung'): now and then a burning car with someone trapped – in fights and in the city
   let rettUhr = 25;
   ereignisse.w.gerettet = () => { lauf.gerettet = (lauf.gerettet || 0) + 1; held.heile(20); klang.sammeln(); anzeige.hinweis('Saved! +20 health', 1.8); stimme.sag('funke', 'Got you. Run – that way, away from the street.', 'leise'); };
@@ -1377,7 +1379,7 @@ async function start() {
       const w1 = eingabe.war('waffe1'), w2 = eingabe.war('waffe2'), rad = eingabe.war('waffeRad');
       let neu = w1 ? 'gewehr' : w2 ? 'axt' : rad ? (waffe === 'gewehr' ? 'axt' : 'gewehr') : waffe;
       if (lauf.waffen === 'axt') neu = 'axt'; else if (lauf.waffen === 'keine') neu = 'gewehr';
-      if (neu !== waffe) { waffe = neu; if (waffe === 'axt') axt.ziehe(); klang.schwung(false); anzeige.hinweis(waffe === 'axt' ? 'Fire axe – left click strike, right click sweep, flick the mouse to guard' : 'Rifle', 1.4); }
+      if (neu !== waffe) { waffe = neu; if (waffe === 'axt' && brenner.stufen >= AXT.glut.ab && !brenner.weiss) { axtGlut = Math.max(axtGlut, brenner.stufen / FUNKE.ueberhitzen.stufen); brenner.stufen = 0; anzeige.hinweis('The heat runs into the blade', 1.2); klang.schwung(true); } if (waffe === 'axt') axt.ziehe(); klang.schwung(false); anzeige.hinweis(waffe === 'axt' ? 'Fire axe – left click strike, right click sweep, flick the mouse to guard' : 'Rifle', 1.4); }
     } else waffe = 'gewehr';
     const mitAxt = istFunke && waffe === 'axt' && lauf.waffen !== 'keine';
     const ohneWaffe = lauf.waffen === 'keine';   // prologue: Jonas starts with empty hands
@@ -1483,6 +1485,9 @@ async function start() {
             flaschenKnallt(q.x, q.y, q.z, flaschenKnall(0, true)); anzeige.hinweis('The Breaker grabbed your tank – and blew itself up!', 1.8);
           }
         }
+        else if (e.typ === 'verwirrt') { anzeige.hinweis('LEADER DOWN – they are confused!', 1.8); klang.marker(true); }
+        else if (e.typ === 'ruf') anzeige.hinweis('A caller is bringing more – take it out!', 1.6);
+        else if (e.typ === 'ab') anzeige.hinweis({ kopf: 'HEAD OFF – it shoots blind', arm_r: 'GUN ARM OFF', arm_l: 'ARM OFF', bein: 'LEG OFF – it crawls' }[e.teil] || '', 0.9);
         else if (e.typ === 'gemeldet') { sprich('spaeher', 'Position measured. Crews, to this point.'); klang.marker(false); }
         else if (e.typ === 'anlegen') { const w = Math.hypot(e.g.k.x - spieler.k.x, e.g.k.z - spieler.k.z); if (w < 45) klang.anlegen(w / 10); }
         else if (e.typ === 'treffer') { gnade.getroffen(); if (e.schaden >= 9) klang.schwerTreffer(e.schaden / 22); if (e.art === 'schlag' || e.art === 'stampf') haltBild = 0.08; anzeige.schaden(winkelZu(spieler, e.x, e.z), e.schaden / 25); bild.wirkung.treffer = Math.min(1.2, bild.wirkung.treffer + (0.04 + e.schaden / 45) * (spieler.wackeln ? 1 : 0.3)); spieler.beben = Math.min(1.6, spieler.beben + Math.min(0.5, 0.06 + e.schaden / 40)); }

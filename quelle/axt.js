@@ -23,6 +23,8 @@ export const AXT = {
   ausweichen: { dauer: 0.38, abklingen: 0.7, tempo: 9 },     // Shift (or C) during a duel: a quick side step, untouchable
   finte: { anteil: 0.22, bei: 0.45 },                        // now and then the wind-up switches sides halfway (breaker, colossus)
   ihrBrechen: { nachBlocks: 3, fenster: 0.55, schaden: 30 }, // turtling: after three blocks in a row they grab you – V in time counters
+  // the glowing axe (Justin, 29 Dec): switching to the axe takes the rifle's heat into the blade – more damage, and it sets fire
+  glut: { ab: 3, dauer: 14, mehr: 0.7, brand: 2.5 },
 };
 export const RICHTUNGEN = ['links', 'oben', 'rechts'];
 export const gross = (g) => g && g.leben > 0 && (g.art === 'brecher' || g.art === 'koloss' || (g.art === 'laeufer' && (g.ruestung || 0) >= 100));
