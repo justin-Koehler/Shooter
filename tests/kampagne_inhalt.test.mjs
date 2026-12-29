@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Kampagne, pruefe } from '../quelle/kampagne.js';
 import { MISSIONEN, SPRECHER, KAPITEL } from '../quelle/kampagne_daten.js';
+import { ARTEN } from '../quelle/gegner.js';
 
 const AUFGABEN = ['kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'begleite'];
 const AV = [-232, -116, 0, 116, 232], ST = [-154, -77, 0, 77, 154];
@@ -91,7 +92,7 @@ test('Schwierigkeit steigt: Kapitel 1 klein und ohne Brecher, neue Roboter und Z
       // player's ruling (9 December): mission 1 holds the plaza two minutes until the police arrive
       if (s.typ === 'halte') assert.ok(s.sekunden >= 30 && s.sekunden <= (m.id === 'blech' ? 120 : 90), `${name(m)}: halte ${s.sekunden} s`);
       if (m.kapitel === 1 && (s.typ === 'kampf' || s.typ === 'halte')) {
-        assert.ok(Object.keys(g).every((art) => art === 'laeufer' || art === 'spaeher'), `${name(m)}: nur Läufer und Späher`);
+        assert.ok(Object.keys(g).every((art) => art === 'laeufer' || art === 'spaeher' || (ARTEN[art] && ARTEN[art].basis === 'laeufer')), `${name(m)}: nur Läufer (auch mit Rolle) und Späher`);
         // player's ruling: the survival fight on the plaza (ueberleben) brings many robots
         if (s.ueberleben) assert.ok(summe(g) <= 40 && (g.spaeher || 0) <= 2, `${name(m)}: Überleben mit ${summe(g)} Robotern`);
         // the dark minute in the stairwell of mission 1 starts with one Walker pair (more show up when the lights come back)
@@ -179,7 +180,7 @@ test('eigene Welt: keine Namen aus bekannten Reihen, kein Geschlecht für Funke'
 // Die Zeilen in "dabei" laufen nebenher; sie sollen ausgeredet haben, bevor der nächste Funkspruch (Schritt "funk") einsetzt und bevor
 // die Mission endet – sonst reden Figuren durcheinander oder eine Zeile rutscht in die nächste Mission.
 function zuegigeWelt() {
-  const dauer = { spaeher: 1.5, laeufer: 2.5, brecher: 5, koloss: 40 };
+  const dauer = { spaeher: 1.5, laeufer: 2.5, brecher: 5, koloss: 40, schildtraeger: 4, scharfschuetze: 3, reparateur: 3, rufer: 3, anfuehrer: 4.5 };
   return {
     p: { x: MISSIONEN[0].start[0], z: MISSIONEN[0].start[1] }, feinde: [], dinge: new Map(), nr: 0, markeOrt: null,
     ort() { return this.p; }, lebend() { return this.feinde.length; },

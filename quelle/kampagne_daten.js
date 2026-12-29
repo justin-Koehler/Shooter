@@ -115,7 +115,7 @@ export const MISSIONEN = [
       { typ: 'geh', ort: [54, -53], text: 'Run to Bell Court – a robot is clearing a house', dabei: [
         { wer: 'benno', text: 'Wave 44: little malfunctions all over town today. Brask Bau says: stay calm, stay inside, the units are being updated.' },
         { wer: 'mara', text: "Bell Court, number six. An old lady called it in – a robot knocking on her door. Knocking, Jonas. Politely." }] },
-      { typ: 'kampf', ort: [54, -53], gegner: { laeufer: 3 }, zuFuss: [10, 20], text: 'Stop the robots clearing Bell Court',
+      { typ: 'kampf', ort: [54, -53], gegner: { laeufer: 2, schildtraeger: 1 }, zuFuss: [10, 20], text: 'Stop the robots clearing Bell Court',
         ereignis: [{ was: 'klopfen', ort: [60.5, -47.5, 0], blick: 3.14 }] },
       // the burning car on the way to the Market Hall: placed before the safe point, so a retry never doubles it
       { typ: 'funk', wer: 'funke', text: "Knock, wait three seconds, clear two by two – one covers the corner. Mara, that's how we cleared buildings.",
@@ -127,7 +127,7 @@ export const MISSIONEN = [
         { wer: 'mara', text: 'Stay right beside them, Jonas – pull!' }] },
       { typ: 'geh', ort: [-62, -190], text: 'Run on to the Market Hall – the stallholders', dabei: [
         { wer: 'brask', text: 'Six years ago this harbour burned. Lighthaven will never build on luck again. Never again two hundred and twelve.' }] },
-      { typ: 'kampf', ort: [-62, -190], gegner: { laeufer: 3 }, zuFuss: [10, 22], text: 'Get the robots off the stallholders',
+      { typ: 'kampf', ort: [-62, -190], gegner: { laeufer: 2, reparateur: 1 }, zuFuss: [10, 22], text: 'Get the robots off the stallholders',
         ereignis: [{ was: 'leute', ort: [-61.9, -190.7], n: 5, r: 3.5 }] },
       { typ: 'funk', wer: 'mara', text: "Last one is at the Star Theater. One of them is a demolition unit – armour plates, a shield arm. Careful, Jonas.",
         ereignis: [{ was: 'evakuieren', nach: [-37.7, -189.4] }] },
@@ -164,7 +164,7 @@ export const MISSIONEN = [
       { typ: 'funk', wer: 'hartmann', text: "That is my job, Mr Funke. Not yours. Next time I find you on a scene, I'll arrest you." },
       { typ: 'sicher' },
       { typ: 'setze', zeit: 'nacht' },
-      { typ: 'halte', ort: [-220, 83], sekunden: 45, gegner: { laeufer: 5 }, zuFuss: [18, 30], text: 'Night falls – robots close in on Station 9. Hold the gate',
+      { typ: 'halte', ort: [-220, 83], sekunden: 45, gegner: { laeufer: 3, scharfschuetze: 1, rufer: 1 }, zuFuss: [18, 30], text: 'Night falls – robots close in on Station 9. Hold the gate',
         dabei: [
           { wer: 'mara', text: 'They tracked the core! They want it back!' },
           { wer: 'funke', text: 'Then they can come and get it.' }] },
@@ -188,7 +188,7 @@ export const MISSIONEN = [
       { typ: 'funk', wer: 'mara', text: '...Jonas. We need to go. Now.' },
       { typ: 'funk', wer: 'laeufer', text: 'Intruder. Please remain where you are. You will not be harmed.' },
       { typ: 'sicher' },
-      { typ: 'kampf', ort: [268, 205], gegner: { laeufer: 4, spaeher: 1 }, zuFuss: [10, 22], text: 'Alarm! Fight your way out of the depot' },
+      { typ: 'kampf', ort: [268, 205], gegner: { anfuehrer: 1, laeufer: 3, schildtraeger: 1, spaeher: 1 }, zuFuss: [10, 22], text: 'Alarm! Fight your way out of the depot' },
       { typ: 'geh', ort: [200, 190], text: 'Escape along the quay', dabei: [{ wer: 'mara', text: "Left, along the water! Don't look back!" }] },
       { typ: 'funk', wer: 'mara', text: "We're out. ...The dark minute starts in an hour. Meet me on the pier, Jonas. I don't want to watch it alone tonight." },
     ],

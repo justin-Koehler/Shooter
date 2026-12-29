@@ -1472,7 +1472,14 @@ async function start() {
           if (!gefecht.bosse.length) { musik.schnitt(2); klang.sieg(); anzeige.sieg(e.boss.name + (e.boss.titel ? ' · ' + e.boss.titel : '')); zeitlupe = 1.8; }
           if (lauf.wellen) lauf.punkte += 2000;
         }
-        else if (e.typ === 'spricht') sprich('laeufer', 'Please step back.');
+        else if (e.typ === 'spricht') {
+          sprich('laeufer', 'Please step back.');
+          // the first time a role turns up: one line on what it does and how to beat it
+          const R = { schildtraeger: 'SHIELD BEARER – flank it, hit the head, or break its guard (V)', scharfschuetze: 'SNIPER – the red beam is its aim: break the line or rush it',
+            reparateur: 'REPAIRER – it fixes the others. Take it out first', rufer: 'CALLER – it brings more robots. Silence it fast', anfuehrer: 'LEADER – take it down and the squad falls apart' };
+          const ty = e.g && e.g.typ;
+          if (ty && R[ty] && merk.hol('rolle_' + ty) !== '1') { merk.setz('rolle_' + ty, '1'); anzeige.hinweis(R[ty], 3.2); }
+        }
         else if (e.typ === 'ruft') sprich(e.g.art, e.text);   // squad barks (taktik.js): the robots say what they plan
         else if (e.typ === 'partnerTreffer') netz.sende('aua', { schaden: e.schaden, x: e.x, z: e.z, art: e.art });
         else if (e.typ === 'abriss') {
