@@ -9,11 +9,12 @@ export const KAPITEL6 = [
       { typ: 'film', ereignis: [{ was: 'ruhig' }, { was: 'besetzung', wer: 'brask', ort: [52.1, -140.8, 3.6], blick: 0, pose: 'sitz' }, { was: 'besetzung', wer: 'hartmann', ort: [53.6, -141.4, 3.6], blick: -0.4 }, { was: 'besetzung', wer: 'benno', ort: [50.4, -141.2, 3.6], blick: 0.5 }],
         schnitte: [
           { von: [52.6, 5.3, -137.6], nach: [52.3, 5.1, -138.6], blick: [52.1, 4.8, -140.8], dauer: 7, titel: ['LANTERNS', 'Wave 44, eleven at night'], funk: { wer: 'brask', text: 'My name is Cornelius Brask. Hall 4 had no sprinklers. I took them out.' } },
-          { von: [-60, 26, 60], nach: [-10, 18, 40], blick: [0, 3, 0], dauer: 6, funk: { wer: 'benno', text: "You heard him. All of you. This is Wave 44, and we're not going off the air again." } },
-          { von: [-350, 5, 186], nach: [-346, 4, 184], blick: [-352, 1, 176], blick2: [-300, 1, 176], dauer: 5, ereignis: [{ was: 'auto', modell: 'limo', von: [-356, 177, 0], nach: [-250, 176, 0], tempo: 16 }], funk: { wer: 'velden', text: 'This market is finished. There are other cities, and other fires. Drive.' } }] },
+          { von: [-60, 26, 60], nach: [-10, 18, 40], blick: [0, 3, 0], dauer: 6.5, funk: { wer: 'benno', text: "You heard him. All of you. This is Wave 44, and we're not going off the air again." } },
+          { von: [-350, 5, 186], nach: [-346, 4, 184], blick: [-352, 1, 176], blick2: [-300, 1, 176], dauer: 5.5, ereignis: [{ was: 'auto', modell: 'limo', von: [-356, 177, 0], nach: [-250, 176, 0], tempo: 16 }], funk: { wer: 'velden', text: 'This market is finished. There are other cities, and other fires. Drive.' } }] },
       // the gap he leaves: nobody says it
       { typ: 'funk', wer: 'funke', text: 'Compass, where are they com— ...Right.', ziel: 'No marks on the walls any more' },
       { typ: 'warte', sekunden: 3 },
+      { typ: 'sicher' },
       { typ: 'kampf', ort: [0.8, 60], gegner: { laeufer: 13, schildtraeger: 1, spaeher: 2 }, landen: true, text: 'Fight up Plaza Street',
         dabei: [{ wer: 'mara', text: "People! They are coming back!" }] },
       { typ: 'sicher' },
@@ -41,7 +42,7 @@ export const KAPITEL6 = [
     id: 'halle4', kapitel: 6, titel: 'Hall 4', lichthafen: true, schnitt: true, held: 'funke', start: [-214.7, 88.1], blick: [-220, 60], zeit: 'nacht', wetter: 'trocken',
     schritte: [
       // Wendt's helmet: it has hung there all game long. Jonas has never touched it
-      { typ: 'nutze', ort: [-220, 83], radius: 5, sekunden: 2.5, taste: "Put on Wendt's helmet", text: 'One thing first. Station 9', wirkung: [{ was: 'helm', an: true }] },
+      { typ: 'nutze', ort: [-220, 83], radius: 5, sekunden: 2.5, taste: "Put on Wendt's helmet", text: 'One thing first. Station 9', dabei: [{ wer: 'mara', text: 'Take whatever you need, Jonas. We go when you are ready.' }], wirkung: [{ was: 'helm', an: true }] },
       { typ: 'warte', sekunden: 3 },
       { typ: 'funk', wer: 'mara', text: "Lie down here. When you close your eyes you're in his memory. If you die in there... just don't, okay? I'll hold your hand.", waffen: 'axt', ereignis: [{ was: 'ruhig' }] },
       { typ: 'funk', wer: 'wendt', text: 'You came anyway. Boots on, Funke. Drill starts at 23:47.', ereignis: [{ was: 'buehne', name: 'wache' }, { was: 'versetze', ort: b(0, 9), blick: b(0, 0) }, { was: 'besetzung', wer: 'wendt', ort: b(1, -4), blick: 0 }] },

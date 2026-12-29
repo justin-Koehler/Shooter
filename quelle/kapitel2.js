@@ -44,7 +44,7 @@ export const KAPITEL2 = [
         dabei: [{ wer: 'nour', text: "Main breaker's hot. That's not us. Oskar, somebody else is on this line." }],
         wirkung: [{ was: 'beben', stark: 1.1, dauer: 1.6 }, { was: 'ladung' }] },
       { typ: 'film', waffen: 'alle', schnitte: [
-        { von: [-372, 9, 78], nach: [-376, 4, 72], blick: [-379.9, 1.6, 66.4], dauer: 4.5, titel: ['LIVE WIRE', 'Nour Haddad · grid fitter'], funk: { wer: 'nour', text: "Oskar? I touched it. I touched forty thousand volts and I'm... I'm still standing." } },
+        { von: [-372, 9, 78], nach: [-376, 4, 72], blick: [-379.9, 1.6, 66.4], dauer: 6.5, titel: ['LIVE WIRE', 'Nour Haddad · grid fitter'], funk: { wer: 'nour', text: "Oskar? I touched it. I touched forty thousand volts and I'm... I'm still standing." } },
         { von: [-392, 22, 84], nach: [-350, 34, 120], blick: [-300, 2, 140], dauer: 5, funk: { wer: 'kern', text: 'New conductor detected. Welcome to the grid.' } }] },
       { typ: 'kampf', ort: [-373.3, 63], gegner: { laeufer: 6 }, zuFuss: [14, 26], text: 'It crackles in your hands – let it out',
         tipp: 'Hold the lightning on one of them and it jumps to the rest. Do not stand still.',
@@ -63,6 +63,7 @@ export const KAPITEL2 = [
         dabei: [
           { wer: 'oskar', text: "There's a hand lever. Red. Nobody has touched it in thirty years. It'll fight you." },
           { wer: 'nour', text: 'Then it fights me.' }] },
+      { typ: 'sicher' },
       { typ: 'kampf', ort: [-233.9, 176.2], gegner: { laeufer: 9, spaeher: 2, schildtraeger: 1 }, landen: true, text: 'Defend the lever and the lights' },
       { typ: 'funk', wer: 'oskar', text: 'Look up, kid. Windows. One after the other. You did that. Not him.' },
       { typ: 'warte', sekunden: 3 },

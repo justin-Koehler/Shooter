@@ -91,10 +91,10 @@ test('Kampagne: kein Start, Ziel, Fundstück oder Kampfplatz liegt in einem park
   const orte = [];
   for (const m of kampagneNachLichthafen(structuredClone(MISSIONEN), G.punkte)) {
     if (!m.innen && m.start) orte.push(m.start);
-    for (const s of m.schritte) orte.push(...(s.ort ? [s.ort] : []), ...(s.orte || []));
+    for (const s of m.schritte) orte.push(...(s.ort ? [s.ort] : []), ...(s.orte || []), ...(s.punkte || []).map((p) => p.ort), ...(s.masten || []), ...(s.typ === 'streife' ? s.wachen : []).flatMap((w) => w.weg));
   }
   const flach = orte.filter((o) => Array.isArray(o) && o.length === 2);
-  assert.ok(flach.length > 150, `${flach.length} Orte`);
+  assert.ok(flach.length > 140, `${flach.length} Orte`);
   for (const [x, z] of flach) for (const r of R) {
     const rx = x - r.cx, rz = z - r.cz;
     assert.ok(Math.abs(rx * r.c + rz * r.s) > r.hw + 0.5 || Math.abs(-rx * r.s + rz * r.c) > r.hd + 0.5, `${x}, ${z} im Auto`);

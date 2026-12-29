@@ -13,6 +13,7 @@ export const KAPITEL3 = [
         dabei: [{ wer: 'wendt', text: 'Two by two. One goes in, one holds the corner. You always know where the other one is.' }] },
       { typ: 'geh', ort: b(5.6, -14), radius: 3, text: 'The noise comes from the back', ereignis: [{ was: 'gang', id: 'jonas', nach: b(3, -11), tempo: 3.2 }, { was: 'besetzung', wer: 'mann', id: 'waechter', ort: b(-11, -20), pose: 'hock' }],
         dabei: [{ wer: 'jonas', text: 'There! Behind the shelves – somebody is moving!' }] },
+      { typ: 'sicher' },
       { typ: 'nutze', ort: b(-11, -20), sekunden: 1.6, taste: 'Take his arm', text: 'Get the night watchman', wirkung: [{ was: 'abgang', id: 'waechter' }, { was: 'beben', stark: 0.9, dauer: 1.4 }] },
       { typ: 'funk', wer: 'jonas', text: 'His keys are still back there. I can get them. Ten seconds, Konrad!' },
       { typ: 'einsturz', ort: b(0, 21), radius: 2.6, takt: 1.7, warn: 1.5, schaden: 18, text: 'Everybody out – now', ereignis: [{ was: 'gang', id: 'jonas', nach: b(0, 19), tempo: 3.4 }],
@@ -94,6 +95,7 @@ export const KAPITEL3 = [
     schritte: [
       { typ: 'funk', wer: 'architekt', text: "People of the Fish Market. This is only a demonstration. The Colossus will— what is it doing? I gave no order. Stop. STOP!", ereignis: [{ was: 'compass', markiert: true }, { was: 'beben', stark: 1.2, dauer: 2 }] },
       { typ: 'funk', wer: 'mara', text: "He's lost it, Jonas. The Architect isn't steering that thing any more. Somebody else is." },
+      { typ: 'sicher' },
       { typ: 'kampf', ort: [-45, 191], gegner: { laeufer: 9, schildtraeger: 1, spaeher: 2 }, zuFuss: [14, 30], text: 'Break through to the Fish Market',
         dabei: [{ wer: 'zirkel', text: "People inside. I count five." }] },
       { typ: 'sicher' },

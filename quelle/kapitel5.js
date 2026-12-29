@@ -25,6 +25,7 @@ export const KAPITEL5 = [
       { typ: 'funk', wer: 'hartmann', text: '...Bring him down, Funke. Alive. I want him to say it again, louder.' },
       { typ: 'befehl', ort: b(0, 31), radius: 2.6, text: 'Take the drives and get Brask out of the tower', retten: [[...b(-8.5, -18.5, 0), "Brask's drives", 'All the plans. Every core. Take them.']], waffen: 'axt',
         ereignis: [{ was: 'gang', id: 'brask', nach: b(2, 28), tempo: 2.4 }], alle: [], nicht: [] },
+      { typ: 'sicher' },
       { typ: 'kampf', ort: [226, -178], gegner: { laeufer: 9, spaeher: 2, anfuehrer: 1 }, landen: true, text: 'Out of the tower – bring down the golden leader', ereignis: [{ was: 'buehne', aus: true }, { was: 'versetze', ort: [240.3, -181.2], blick: [200, -181] }],
         tipp: 'The golden one leads. When it falls, the others stand there confused for a moment.' },
       { typ: 'funk', wer: 'hartmann', text: 'Mr Brask, you have the right to remain silent. I would rather you did not.' },
@@ -36,7 +37,9 @@ export const KAPITEL5 = [
     id: 'ruhigerabend', kapitel: 5, titel: 'A Quiet Evening', lichthafen: true, schnitt: true, start: [-214.7, 88.1], blick: [-220, 60], zeit: 'abend', wetter: 'trocken',
     andenken: [{ id: 'paul', ort: [-206, 90], name: 'Paul Hartmann', text: "A blue scarf. Somebody washes it every year." }, { id: 'buch', ort: [-205, -46], name: 'Emi Sato', text: "A paperback. The bookmark is on page 94." }],
     schritte: [
-      { typ: 'geh', ort: [-220, 83], radius: 4, text: 'Knock at Station 9. Wait three seconds', ereignis: [{ was: 'ruhig' }, { was: 'compass', markiert: true }, { was: 'besetzung', wer: 'mara', ort: [-218, 81, 0], blick: 0 }], dabei: [{ wer: 'mara', text: "It's open. It was always open, you idiot. ...There's coffee. It's terrible." }] },
+      { typ: 'funk', wer: 'zirkel', text: 'You have been standing in front of this door for four minutes, Funke. It is a door. It opens.' },
+      { typ: 'geh', ort: [-220, 83], radius: 4, text: 'Knock at Station 9. Wait three seconds', ereignis: [{ was: 'ruhig' }, { was: 'compass', markiert: true }, { was: 'besetzung', wer: 'mara', ort: [-218, 81, 0], blick: 0 }] },
+      { typ: 'funk', wer: 'mara', text: "It's open. It was always open, you idiot. ...There's coffee. It's terrible." },
       { typ: 'funk', wer: 'mara', text: 'I was twenty-six. Brask said: make him calmer, he keeps hesitating. So I cut it out. But I never deleted it. I have it all on tape.' },
       { typ: 'funk', wer: 'funke', text: "I can't forgive you tonight, Mara. But I can hold the flashlight." },
       { typ: 'funk', wer: 'mara', text: 'Then fix it with me. If we play his fear back into the grid, KERN will hesitate. But something has to carry it in. Something with the same core.' },
@@ -71,6 +74,7 @@ export const KAPITEL5 = [
     id: 'schlussstein', kapitel: 5, titel: 'Keystone', lichthafen: true, startNah: 40, belohnung: 'schwarm', start: [-214.7, 88.1], zeit: 'nacht', wetter: 'regen',
     schritte: [
       { typ: 'funk', wer: 'kern', text: 'Station 9. You are storing a fault. Please hand it over. There will be no punishment. There will be no pain.', ereignis: [{ was: 'compass', markiert: true }, { was: 'ruhig' }] },
+      { typ: 'sicher' },
       { typ: 'kampf', ort: [-214.7, 88.1], gegner: { laeufer: 12, schildtraeger: 1, spaeher: 2 }, zuFuss: [18, 34], text: 'First wave – keep them off the gate',
         dabei: [{ wer: 'mara', text: "Three minutes, Jonas! Hold them!" }] },
       { typ: 'sicher' },
