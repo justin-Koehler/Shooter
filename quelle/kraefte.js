@@ -44,7 +44,7 @@ export function baueKraefte(c) {
   const startSuper = (H) => {
     const k = spieler.k, sup = HELDEN[H].super;
     superHeld = H; takt = 0;
-    anzeige.banner(sup.name.toUpperCase(), sup.text, 2.2, 'super'); klang.superkraft(); spieler.beben = Math.min(2, spieler.beben + 0.8);
+    klang.superkraft(); spieler.beben = Math.min(2, spieler.beben + 0.8);
     ringe(k.x, k.z, 7, new THREE.Color(HELDEN[H].farbe).toArray());
     if (H === 'kurbel') {
       const t = gefecht.wucht(k.x, k.y + 0.5, k.z, KURBEL.mech.stampf.radius, KURBEL.mech.stampf.schaden, 12, 3);
