@@ -3,15 +3,17 @@
 // at most KASTEN_MAX boxes at once.
 import * as THREE from 'three';
 
-import { schraegerKasten } from './kollision.js';
+import { bauStoff } from './brooklynstoff.js';
+import { Bahn, Kippwelt, fahre, bruecke, BRUECKE, GLEIS, DACH } from './fracturezug.js';
+import { stueck, Riss, Bruchring } from './fracturestuecke.js';
+import { MASSE } from './infinity_raeume.js';
 
 export const KASTEN_MAX = 48;
-const GLEIS = 7.95, DACH = 11.2, WAGEN = 12.6, LUECKE = 0.7;   // the real train on the elevated railway: rail height, roof, length of a car, gap
 
 export class Kulisse {
   constructor(scene, raum, gefecht) {
     this.raum = raum; this.gefecht = gefecht; this.gruppe = new THREE.Group(); scene.add(this.gruppe); this.liste = [];
-    this.wuerfel = new THREE.BoxGeometry(1, 1, 1); this.stoffe = {}; this.stein = new THREE.DodecahedronGeometry(1, 0); this.zug = null; this.bahn = null; this.gleis = [];
+    this.wuerfel = new THREE.BoxGeometry(1, 1, 1); this.stoffe = {}; this.zug = null; this.gleis = []; this.scene = scene; this.lose = []; this.risse = []; this.zuege = []; this.stehend = []; this.welt = null; this.himmel = null; this.t = 0;
   }
   _stoff(f, glut) { const k = f + (glut ? 'g' : ''); return this.stoffe[k] || (this.stoffe[k] = glut ? new THREE.MeshBasicMaterial({ color: f, toneMapped: false, transparent: true, opacity: 0.85 }) : new THREE.MeshStandardMaterial({ color: f, roughness: 0.75, metalness: 0.1 })); }
   _netz(x0, x1, y0, y1, z0, z1, f, glut) { const n = new THREE.Mesh(this.wuerfel, this._stoff(f, glut)); n.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); n.scale.set(x1 - x0, Math.max(0.01, y1 - y0), z1 - z0); n.castShadow = n.receiveShadow = !glut; this.gruppe.add(n); return n; }
@@ -55,55 +57,41 @@ export class Kulisse {
   }
   zugWeg() { if (!this.zug) return; for (const w of this.zug.wagen) this.gruppe.remove(w.netz); this.zug = null; this.gefecht.mobil = []; }
 
-  // a piece of the street the fracture has torn out: asphalt with a yellow line, brick and earth hanging below. Stands at height y (its top)
-  brocken(x, y, z, w = 3.6, d = 3.6, nr = 0) {
-    const b = this.kasten(x, y - 0.55, z, w, 0.55, d, { farbe: 0x565866, art: 'strasse' }), G = b.zier = new THREE.Group(), t = (g, f, px, py, pz, sx, sy, sz, w1 = 0, glut = false) => { const n = new THREE.Mesh(g, this._stoff(f, glut)); n.position.set(px, py, pz); n.scale.set(sx, sy, sz); n.rotation.set(w1 * 0.7, w1, w1 * 0.4); n.castShadow = !glut; G.add(n); };
-    G.position.set(x, y, z); t(this.wuerfel, 0xf2b233, nr % 2 ? 0 : -0.1, 0.012, 0, nr % 2 ? w * 0.9 : 0.22, 0.03, nr % 2 ? 0.22 : d * 0.9); t(this.wuerfel, 0xd2c0ab, w / 2 - 0.2, 0.03, 0, 0.4, 0.14, d);
-    for (let i = 0; i < 5; i++) { const a = i * 2.4 + nr, f = i ? 0.26 : 0; t(this.stein, [0x9a4a38, 0x6b4636, 0xb85f45][(i + nr) % 3], Math.cos(a) * w * f, -0.75 - (i % 3) * 0.32, Math.sin(a) * d * f, w * (i ? 0.24 : 0.4), 0.55 + (i % 2) * 0.35, d * (i ? 0.24 : 0.4), a); }
-    t(this.stein, 0xa45cff, 0, -1.35, 0, 0.28, 0.5, 0.28, 0.4, true); this.gruppe.add(G); return b;
+  // --- torn out of Brooklyn (fracturestuecke.js): a platform with its top at height y, things that only float, the rift, the golden ring
+  _teil(art) { this.bau = this.bau || bauStoff(); const n = new THREE.Mesh(stueck(art), this.bau); n.castShadow = n.receiveShadow = true; this.gruppe.add(n); return n; }
+  stueck(art, x, y, z) { const [w, d] = MASSE[art], b = this.kasten(x, y - 0.5, z, w, 0.5, d, { art: 'strasse' }); b.netz.visible = false; b.zier = this._teil(art); b.zier.position.set(x, y, z); return b; }
+  treibgut(L) { for (const [art, x, y, z, a, b, c] of L) { const n = this._teil(art); n.position.set(x, y, z); n.rotation.set(a, b, c); this.lose.push({ n, x, y, z, a, b, c, p: x * 1.7 + z }); } }
+  riss(x, y, z, r, w = 0, neig = 0.9) { const R = new Riss(1 + this.risse.length); R.o.position.set(x, y, z); R.o.rotation.set(neig, w, 0, 'YXZ'); R.o.scale.setScalar(r); this.gruppe.add(R.o); this.risse.push(R); return R; }
+  ring(q, w) { if (!q && !this.reif) return; (this.reif = this.reif || new Bruchring(this.scene)).zeige(q, w); }
+  ringBricht() { if (this.reif) this.reif.bricht(); }
+  // once a frame: what floats, turns and glows
+  leben(dt) {
+    this.t += dt; const t = this.t; for (const q of this.lose) { q.n.position.y = q.y + Math.sin(t * 0.5 + q.p) * 0.45; q.n.rotation.set(q.a + Math.sin(t * 0.21 + q.p) * 0.16, q.b + t * 0.05, q.c + Math.cos(t * 0.27 + q.p) * 0.14); }
+    for (const R of this.risse) R.schritt(t); if (this.reif) this.reif.schritt(dt);
   }
 
-  // --- the subway train on the elevated railway (linie: brooklynplan.js bahnlinie()). s: metres along the line of its middle
-  _aufLinie(s) {
-    const L = this.linie; let i = 1; while (i < L.length - 1 && L[i].s < s) i++; const a = L[i - 1], b = L[i], u = (s - a.s) / (b.s - a.s || 1); return { x: a.x + (b.x - a.x) * u, z: a.z + (b.z - a.z) * u };
+  // --- the trains on the elevated railway (fracturezug.js); the first one is the player's
+  bahnAn(linie, s, arten, o = {}) {
+    const b = new Bahn(linie, s, arten, this.gruppe); Object.assign(b, { von: o.von, bis: o.bis, v: o.v || 0 }); b.stelle(0); this.zuege.push(b); this._mobil();
+    if (o.beute) { const n = b.beute = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), this._stoff(0x5fe6ff, true)); n.position.set(0, DACH - GLEIS + 1.1, 0); b.wagen[1].netz.add(n); }
+    return b;
   }
-  _wagenLage(s) { const a = this._aufLinie(s - WAGEN * 0.36), b = this._aufLinie(s + WAGEN * 0.36); return { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, w: Math.atan2(b.z - a.z, b.x - a.x) }; }
-  _wagen(i, n) {
-    const o = new THREE.Group(), t = (f, x, y, z, w, h, d, g) => { const m = new THREE.Mesh(this.wuerfel, this._stoff(f, g)); m.position.set(x, y, z); m.scale.set(w, h, d); m.castShadow = m.receiveShadow = !g; o.add(m); }, L = WAGEN / 2, H = DACH - GLEIS;
-    t(0xc9d3dc, 0, 1.75, 0, WAGEN, H - 0.95, 3.1); t(0xe9eef2, 0, H - 0.12, 0, WAGEN - 0.1, 0.24, 2.86); t(0x8d99a6, 0, H - 0.02, 0, WAGEN - 0.5, 0.06, 1.1); t(0x22304a, 0, 0.42, 0, WAGEN - 1, 0.5, 2.3);
-    for (const s of [-1, 1]) {
-      t(0xd8432f, 0, 1.05, s * 1.56, WAGEN, 0.34, 0.03); t(0xf2b233, 0, 1.27, s * 1.56, WAGEN, 0.07, 0.035);
-      for (let k = 0; k < 7; k++) { const x = -L + 1.1 + k * 1.74, tuer = k % 3 === 1; t(tuer ? 0x9fb0be : 0x1c2b44, x, tuer ? 1.7 : 2.0, s * 1.565, tuer ? 1.25 : 1.2, tuer ? 2.05 : 0.95, 0.03); t(0xffdf9a, x, 2.05, s * 1.585, tuer ? 0.8 : 1.02, tuer ? 0.6 : 0.72, 0.012, true); }
-      for (const x of [-L + 2.2, L - 2.2]) { t(0x1a2233, x, 0.15, s * 0.95, 2.4, 0.42, 0.25); }
-    }
-    for (const s of [-1, 1]) { t(0x2a3852, s * (L + 0.01), 1.9, 0, 0.04, 1.6, 1.0); if ((s > 0 && i === n - 1) || (s < 0 && !i)) for (const z of [-1.05, 1.05]) t(s > 0 ? 0xfff1b8 : 0xff4a3a, s * (L + 0.04), 1.0, z, 0.06, 0.26, 0.34, true); }
-    return o;
+  beuteWeg(b) { if (b.beute) b.beute.parent.remove(b.beute); b.beute = null; }
+  _mobil() { this.gefecht.mobil = this.zuege.flatMap((b) => b.kaesten()); }
+  bahnWeg(b = null) { for (const q of b ? [b] : [...this.zuege]) { q.weg(); this.zuege.splice(this.zuege.indexOf(q), 1); } this._mobil(); }
+  fahre(dt, koerper) { fahre(this.zuege, dt, koerper); for (const b of this.zuege) if (b.beute) { b.beute.rotation.y += dt * 2; b.beute.position.y = DACH - GLEIS + 1.1 + Math.sin(b.t * 3) * 0.12; } }
+  bahnPunkt(linie, s) { const l = Bahn.prototype._lage.call({ linie, _aufLinie: Bahn.prototype._aufLinie }, s); return { x: l.x, y: DACH, z: l.z, w: l.w }; }
+  bruecke(b, s) { const p = this.bahnPunkt(b.linie, s); p.y = DACH + BRUECKE; p.netz = bruecke(this.gruppe, p); this.stehend.push(p.netz); return p; }
+  schienenBruch(linie, s) { this.treibgut([-9, -4, 1, 7].map((q, i) => { const p = this.bahnPunkt(linie, s + q); return ['gleis', p.x + (i % 2 ? 1.5 : -1), p.y - 1.5 + i * 1.4, p.z, 0.4 + i * 0.5, -p.w + i, 0.5 - i * 0.4]; })); }
+  // puts the train on another line; who stands on it stays there. Without a line: a straight one ahead
+  umsetzen(b, linie, s, koerper) {
+    const da = koerper.map((k) => { const i = b.unter(k); return i < 0 ? null : [k, i, b.innen(i, k), k.y]; }); if (!linie) { const l = this.bahnPunkt(b.linie, s = b.s), c = Math.cos(l.w), z = Math.sin(l.w); linie = [-200, 200].map((q) => ({ x: l.x + c * q, z: l.z + z * q, s: s + q, nx: -z, nz: c })); }
+    b.linie = linie; b.s = s; b.stelle(0); for (const d of da) if (d) { const p = b.punkt(d[1], d[2][0], d[2][1]); d[0].x = p.x; d[0].z = p.z; }
   }
-  bahnAn(linie, s, n = 4) {
-    this.bahnWeg(); this.linie = linie; const B = this.bahn = { s, wagen: [], n };
-    for (let i = 0; i < n; i++) {
-      const netz = this._wagen(i, n), kisten = (i % 2 ? [[-3.4, 0.55], [2.6, -0.6]] : [[0.4, -0.55], [4.3, 0.6]]).slice(i ? 0 : 1).map(([u, v]) => { const h = 0.95, k = new THREE.Mesh(this.wuerfel, this._stoff(0x9fb0be)); k.position.set(u, DACH - GLEIS + h / 2, v); k.scale.set(1.9, h, 1.35); k.castShadow = k.receiveShadow = true; const g = new THREE.Mesh(this.wuerfel, this._stoff(0x3d4b63)); g.position.set(u, DACH - GLEIS + h + 0.02, v); g.scale.set(1.5, 0.05, 1.0); netz.add(k, g); return { u, v, h, b: {} }; });
-      this.gruppe.add(netz); B.wagen.push({ netz, b: {}, kisten, lage: null });
-    }
-    this.gefecht.mobil = B.wagen.flatMap((w) => [w.b, ...w.kisten.map((k) => k.b)]); this.bahnSchritt(0, 0, []); return B;
-  }
-  wagenOrt(i, u = 0, v = 0) { const l = this.bahn.wagen[i].lage, c = Math.cos(l.w), s = Math.sin(l.w); return { x: l.x + u * c - v * s, z: l.z + u * s + v * c, y: DACH + 0.02, w: l.w }; }
-  // drives v m/s; whoever stands on the roofs (or jumps over them) rides along. koerper: [{ k, dreh(angle), fest: index of the car a robot stays on }]
-  bahnSchritt(dt, v, koerper) {
-    const B = this.bahn; if (!B) return; B.s += v * dt; const alt = B.wagen.map((w) => w.lage);
-    B.wagen.forEach((w, i) => {
-      const l = w.lage = this._wagenLage(B.s + (i - (B.n - 1) / 2) * (WAGEN + LUECKE)), c = Math.cos(l.w), s = Math.sin(l.w);
-      w.netz.position.set(l.x, GLEIS, l.z); w.netz.rotation.y = -l.w; Object.assign(w.b, schraegerKasten(l.x, l.z, WAGEN + 0.2, 3.1, l.w, GLEIS + 0.4, DACH, { art: 'stahl' }));
-      for (const k of w.kisten) Object.assign(k.b, schraegerKasten(l.x + k.u * c - k.v * s, l.z + k.u * s + k.v * c, 1.9, 1.35, l.w, DACH, DACH + k.h, { art: 'stahl' }));
-    });
-    if (alt[0]) for (const { k, dreh, fest } of koerper) {
-      if (fest === undefined && (k.y < DACH - 0.6 || k.y > DACH + 4)) continue;
-      let i = fest, best = 1e9; if (i === undefined) alt.forEach((l, n) => { const q = Math.hypot(k.x - l.x, k.z - l.z); if (q < best) { best = q; i = n; } }); if (best > WAGEN && fest === undefined) continue;
-      const l = alt[i], n = B.wagen[i].lage, c = Math.cos(l.w), s = Math.sin(l.w), x = k.x - l.x, z = k.z - l.z; let u = x * c + z * s, q = -x * s + z * c;
-      if (fest !== undefined) { u = Math.max(-WAGEN / 2 + 0.5, Math.min(WAGEN / 2 - 0.5, u)); q = Math.max(-1.1, Math.min(1.1, q)); if (k.y < DACH - 0.3) { k.y = DACH + 0.05; k.vy = 0; } }
-      const C = Math.cos(n.w), S = Math.sin(n.w); k.x = n.x + u * C - q * S; k.z = n.z + u * S + q * C; if (dreh) dreh(n.w - l.w);
-    }
-  }
-  bahnWeg() { if (!this.bahn) return; for (const w of this.bahn.wagen) this.gruppe.remove(w.netz); this.bahn = null; this.gefecht.mobil = []; }
-  leeren() { for (const b of [...this.liste]) this.weg(b); this.zugWeg(); this.bahnWeg(); this.gleise('x', 0, 0, false); }
+  // the world tips over around the train b
+  kippAn(b) { this.kippWeg(); const l = this.bahnPunkt(b.linie, b.s); this.welt = new Kippwelt(this.scene, this.himmel, this.gruppe, { x: l.x, y: GLEIS + b.hub, y0: GLEIS, z: l.z, w: l.w }); }
+  kippWeg() { if (this.welt) this.welt.weg(); this.welt = null; }
+  rissVorn(b, weit, R = null) { const l = this.bahnPunkt(b.linie, b.s), x = l.x + Math.cos(l.w) * weit, z = l.z + Math.sin(l.w) * weit, y = DACH + b.hub; if (!R) return this.riss(x, y, z, 11, Math.PI / 2 - l.w, 0); R.o.position.set(x, y, z); return R; }
+  blende(farbe, dauer) { if (typeof document === 'undefined' || !document.body) return; const n = document.createElement('div'); n.style.cssText = `position:fixed;inset:0;z-index:5;pointer-events:none;background:radial-gradient(circle,#fff,${farbe});transition:opacity ${dauer}s ease-out`; document.body.append(n); void n.offsetWidth; n.style.opacity = 0; setTimeout(() => n.remove(), dauer * 1000 + 300); }
+  leeren() { for (const q of this.lose) this.gruppe.remove(q.n); for (const R of this.risse) this.gruppe.remove(R.o); this.lose = []; this.risse = []; this.ring(null); for (const b of [...this.liste]) this.weg(b); this.zugWeg(); this.kippWeg(); this.bahnWeg(); for (const n of this.stehend) this.gruppe.remove(n); this.stehend = []; this.gleise('x', 0, 0, false); }
 }
