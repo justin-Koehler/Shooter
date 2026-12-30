@@ -211,7 +211,7 @@ export function aetherAdern(obj, skala = 13) {
   obj.traverse((o) => {
     if (!o.isMesh) return;
     for (const m of [].concat(o.material)) {
-      if (schon.has(m) || !(m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshToonMaterial)) continue;
+      if (schon.has(m) || m.userData.ohneAdern || !(m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshToonMaterial)) continue;
       schon.add(m);
       const vorher = m.onBeforeCompile, key = m.customProgramCacheKey();
       m.onBeforeCompile = function (sh, r) {

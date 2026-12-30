@@ -37,3 +37,9 @@ for (const n of dateien) test('Paket gleicht der Quelle: ' + n, async () => {
   assert.deepEqual(Object.keys(B).sort(), Object.keys(A).sort());
   for (const w in A) vergleiche(A[w], B[w], n + ':' + w);
 });
+
+test('Figuren (.fig) kommen Byte für Byte aus dem Paket zurück', () => {
+  const fig = fs.readdirSync(new URL('../modelle/', import.meta.url)).filter((f) => f.endsWith('.fig'));
+  assert.ok(fig.length >= 2);
+  for (const f of fig) assert.ok(Buffer.from(P[f.slice(0, -4)]).equals(fs.readFileSync(new URL('../modelle/' + f, import.meta.url))), f);
+});

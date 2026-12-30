@@ -15,6 +15,72 @@ Diese Fassung übernimmt Justins ausführliche Kampagne vom 30.12.2026 (Vorgesch
 
 ---
 
+## 0 · Der rote Faden (Justin, 30.12.2026, 11:21) – gilt vor allem anderen
+
+Justin hat die übergeordnete Handlung festgelegt. Wo dieses Dokument oder ältere Dokumente widersprechen, gilt der rote Faden. Die ersten zehn Minuten stehen als Drehbuch in [drehbuch-erste-zehn-minuten.md](drehbuch-erste-zehn-minuten.md).
+
+**Kurzfassung.** HELIOS baut unter Manhattan eine Maschine, die Energie aus parallelen Realitäten zieht: das Projekt PANTHEON. Offiziell unbegrenzte Energie, in Wahrheit kann sie Realitäten verändern. Bei der ersten Aktivierung verschwindet New York für **sieben Sekunden**. Danach: verschwundene Menschen, schwebende Gebäude, Straßen ins Nichts, lebendig gewordene Gegenstände, Menschen mit Fähigkeiten, und durch die Risse kommen die Hollow. Das Ereignis heißt THE FRACTURE.
+
+| Fraktion | Wer | Was sie wollen |
+|---|---|---|
+| HELIOS | Technologiekonzern | Die Realität kontrollieren, das Experiment fortsetzen |
+| AEGIS | Automatisierte Sicherheitsarmee von HELIOS | Eindämmen und abriegeln |
+| HOLLOW | Wesen aus einer zerfallenden Parallelwelt | In unserer Realität überleben |
+
+Keine Fraktion kennt am Anfang die ganze Wahrheit. Funke ist der Einstieg. Die anderen kommen nach und nach dazu: Ballast (Mia finden), Patch (letzte Anweisung erfüllen, die Stadt reparieren), Chalk (die Kinder seines Viertels schützen), Ori (Schwester bei HELIOS finden), Button (zurück zu Mia), Wick (die Hoffnung der Vermissten bewahren), GL!TCH (seine neue Existenz erhalten). Emotionaler Kern: Mia und die Rettung der Stadt.
+
+**Was der Spieler wann versteht:** 2 Min. Feuerwehrmann in Brooklyn · 5 Min. Katastrophe · 10 Min. AEGIS verhindert die Evakuierung · 30 Min. Menschen sind verschwunden · nach Akt I HELIOS ist verantwortlich · nach Akt II es gibt Parallelwelten · nach Akt III die Hollow sind auch Opfer · vor dem Finale die Rettung hat einen Preis (Button, Wick und GL!TCH könnten verschwinden, wenn die Risse schließen).
+
+### Abgleich mit dem Bestehenden
+
+| Thema | Bisher | Jetzt (gilt) | Folge |
+|---|---|---|---|
+| Dauer der Fracture | elf Sekunden | sieben Sekunden | Radio, Comic #7 und METRO 9 in den Stadtleben-Daten geändert. Das Mysterium der Zahl 11 (elftes Signal, „11 REMAINING“) bleibt, hängt aber nicht mehr an der Dauer. |
+| Uhrzeit | 18:42, Herbstabend | 08:42, Morgen | Daten geändert. Cutscene 01 (gebaut) braucht Morgenlicht. |
+| AEGIS | Menschliche Soldaten, Feuerwehr ihnen unterstellt, Jonas fährt mit | Automatisierte Roboterarmee von HELIOS | Jonas gehört nie zu AEGIS. Der Satz „Einheit Neun, Rückzug“ kommt vom AEGIS-System. **Vorläufig gilt (C, 30.12.):** Voss bleibt der einzige menschliche Kommandant über die Maschinen, damit AEGIS ein Gesicht hat und den Seitenwechsel in Mission 19 trägt. Justin hat das noch nicht bestätigt; wenn er es anders will, fallen nur Voss' Zeilen weg und die Befehle kommen vom AEGIS-System. |
+| HELIOS' Schuld | lange offen, Klarheit in Mission 11 | nach Akt I klar | Der Fernseher am Morgen kündigt den Durchbruch an. Die Spuren in Brooklyn (HELIOS in der Welt) werden in Akt I deutlicher, Auflösung am Ende von Mission 05. |
+| Hollow | verwandelte Menschen aus New York, tragen Erinnerungen | Wesen aus einer zerfallenden Parallelwelt; dass sie einmal Menschen waren, erzählt Mia in Akt III | Funkes Satz „They were people. Some of them.“ fällt weg. Der Collector (Stimme des verschwundenen Mannes) passt weiter, als frühe Ahnung. |
+| Funkes Motivation | Schwester Sophie finden | Die Menschen seiner Stadt retten | **Vorläufig gilt (C, 30.12.):** Sophie fällt bei Funke weg, weil Ori schon eine Schwester bei HELIOS sucht. ONE LAST DELIVERY wird eine Rettung für die Feuerwache (Ruiz' Familie), auf der Pinnwand hängt statt Sophie das Foto seines Vaters. Ältere Stellen weiter unten, die Sophie nennen, gelten bis dahin als überholt und werden erst angepasst, wenn Justin zustimmt. Justin hat das noch nicht bestätigt. |
+| Funkes Erwachen | Stahltür nach verweigertem Befehl | Erster Einsatz: brennendes Taxi, er nimmt die Hitze auf (Vorschlag im Drehbuch, C) | Die Stahltür bleibt in Mission 02 als erster großer Einsatz der Kraft. |
+| Helden | Trio Funke, Ballast, Patch | Acht Helden | Chalk, Ori, Button, Wick und GL!TCH müssen in die Missionen. Button ist Mias Teddy, er gehört an Ballasts und Mias Seite. |
+| Struktur | 3 Akte, 20 Missionen (04:46) | 4 Akte, 20 Missionen: I 1–5, II 6–10, III 11–16, IV 17–20 | Neue Liste unten als Vorschlag. |
+| Infinity | Riss-Räume | Patch findet eine instabile Schleife mit unzähligen anderen Brooklyns; jeder Lauf ist eine mögliche Realität | Erklärung für [infinity-fracture.md](../infinity-fracture.md). |
+| Enden | Restoration, Ascension, Liberation | Preis: Schließen der Risse kann Button, Wick und GL!TCH auslöschen | Passt in die drei Enden: Restoration löscht sie, Liberation rettet sie (C). |
+| Vale, Kairos, Elena, Noah, Throne | ausführlich | nicht erwähnt | Bleiben, solange nichts widerspricht. HELIOS will alle beschädigten Welten zu einer perfekten verschmelzen; Vales Grund ist seine Familie. |
+
+### Die 20 Missionen in vier Akten (Vorschlag, C)
+
+Justins Vorgaben je Akt sind eingehalten; die Reihenfolge innerhalb der Akte ist mein Vorschlag. Mission 05 folgt Justins Beispielkarte „Belagerung des Depots“.
+
+| Nr. | Mission | Ort | Inhalt |
+|---|---|---|---|
+| | **Akt I · The Day the Sky Broke** · Brooklyn | | Überleben |
+| 01 | First Response | Feuerwache, Einkaufsstraße | Drehbuch der ersten zehn Minuten |
+| 02 | Der verweigerte Befehl | Wohnhaus mit Bodega | AEGIS befiehlt Rückzug, Jonas bleibt, Stahltür |
+| 03 | Ersatzteile | Werkstatt im Süden | Patch wird entdeckt |
+| 04 | Der letzte Zug | Subway, Bahndepot | Ballast sucht Mia, erste Hollow |
+| 05 | Belagerung des Depots | Transit Depot | Goliath, der letzte Evakuierungszug. Am Ende: HELIOS-Befehl im Wrack beweist die Schuld, Nachricht aus Manhattan: Mia lebt. |
+| | **Akt II · The Missing** · Brooklyn und Chinatown | | Ermitteln |
+| 06 | Ausnahmezustand | Feuerwache, The Heights | Feuerwache wird Hauptquartier, Chalk schließt sich an |
+| 07 | Button | Mias Kinderzimmer, The Heights | Mias Teddy ist erwacht und sucht sie (C) |
+| 08 | Falsche Lieferungen | Hafen | Geheimer HELIOS-Stützpunkt |
+| 09 | Die andere Seite | Riverside | Ori, erste Parallelwelt, Erklärung der Welten |
+| 10 | Chinatown | Chinatown | Collector, Weg nach Manhattan. Enthüllung: Die Verschwundenen sind in andere Realitäten verschoben. |
+| | **Akt III · The Other Side** · Manhattan | | Wahrheit |
+| 11 | Curtain Call | Broadway | Phantom, Marion |
+| 12 | Das grüne Herz | Central Park | Mother Earth, Viscos |
+| 13 | Humanity Elevated | HELIOS-Forschung | Oris Schwester, Wick (C) |
+| 14 | Die letzte Verbindung | Grand Central | Ballast findet Mia. Sie weiß: Die Hollow waren Menschen, HELIOS hat schon andere Welten zerstört. |
+| 15 | Alle Augen auf uns | Times Square | The Judge, GL!TCH (C) |
+| 16 | Auf Sendung | Metro 9 | Die Wahrheit an die ganze Stadt senden |
+| | **Akt IV · PANTHEON** · The Crown und Ground Zero | | Preis |
+| 17 | Kairos | Verzerrtes Manhattan | Zeitlinien, der Preis wird sichtbar |
+| 18 | The Crown | Skyline | Tausend New Yorks |
+| 19 | Rückkehr nach Hause | Zusammenbrechendes Brooklyn | Feuerwache in Gefahr |
+| 20 | Der Bruch | Ground Zero | PANTHEON stoppen, Deus, Entscheidung |
+
+Wegfallen als eigene Mission: Keine Verbindung (geht in 01 und 02 auf), Stromausfall (Nebenmission WARRANTY VOID für Patch).
+
 ## 1 · Die DNA des Spiels
 
 PANTHEON ist ein emotionales, spektakuläres und teilweise sehr humorvolles Abenteuer. Die Welt soll so interessant sein, dass der Spieler auch außerhalb der Kämpfe stehen bleibt und sich umsieht. Die Geschichte beginnt mit drei ungewöhnlichen Helden, die Menschen in ihrem Viertel retten, und endet mit einer Entscheidung über die Existenz ganzer Universen. Die persönliche Geschichte der drei bleibt immer im Mittelpunkt.
