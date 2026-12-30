@@ -80,7 +80,7 @@ export const ELITE_DENKEN = {
         const treffer = g.stoer > a.abbruch; g.stoer = 0; zu(g, treffer ? 'gestoert' : 'lauern', treffer ? 0.9 : 0); g.feuerUhr = treffer ? 1.2 : 0.6; if (treffer) S.e.push({ typ: 'zielAus', g });
         return m;
       }
-      if (zieleUndFeuere(S, g, dt, sp)) { g.feuerUhr = zufallIn(S.r, a.pause); g.schuesse = (g.schuesse || 0) + 1; if (klug(S, 4) || (klug(S, 3) && g.schuesse % 2 === 0)) { g.stelle = null; g.umzug = true; g.hochUhr = 0; } zu(g, 'wechsel', 0); ton(S, g, 'praezision'); }   // up to HERO it keeps its post
+      if (zieleUndFeuere(S, g, dt, sp)) { g.feuerUhr = zufallIn(S.r, a.pause); g.schuesse = (g.schuesse || 0) + 1; if (klug(S, 4) || (klug(S, 3) && g.schuesse % 2 === 0)) { g.stelle = null; g.umzug = true; g.hochUhr = 0; } zu(g, 'wechsel', 0); ton(S, g, 'praezision'); }   // on STORY it keeps its post
       else if (g.linie) g.linie.scharf = g.linie.f;   // the laser narrows and starts to pulse the closer the shot is
       return m;
     }

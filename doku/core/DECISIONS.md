@@ -47,7 +47,7 @@ Neueste zuerst. Zeiten in Berlin, 30.12.2026. „Lesart“ und „Vorschlag“ s
 - Oris schwebende Formen sind Papier. Funkes Maske bleibt.
 - Mitfahren in Zügen ist erlaubt, Bus und Fähre vorerst nicht, Autos selbst fahren weiterhin nicht.
 - Die Gameplay Sandbox ist das Gebiet um Station 9 auf der großen Karte, keine eigene Testkarte, und schließt die eine Straße vor der Feuerwache ein.
-- Die fünf vorhandenen Schwierigkeitsgrade bleiben vorerst. Der Text von 16:02 nennt vier (Story, Normal, Heroisch, Legendär).
+- Überholt durch Justin, 20:04: drei Grade (STORY, HERO, GODSLAYER). Davor: Die fünf vorhandenen Schwierigkeitsgrade bleiben vorerst. Der Text von 16:02 nennt vier (Story, Normal, Heroisch, Legendär).
 - Daily Pulse ist die Zeitung, Metro 9 (13:44) bleibt der Fernsehsender. Beide berichten über dieselben Ereignisse.
 - Kristalle bei Ori in den Texten von 15:51, 15:58 und 16:02 meinen Papier, wie um 15:09 entschieden.
 - Greybox nur dort, wo umgebaut wird. Fertige Teile der Stadt bleiben.

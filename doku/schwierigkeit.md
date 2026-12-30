@@ -157,11 +157,13 @@ So könnte PANTHEON auch für Anfänger spannend bleiben, während erfahrene Spi
 
 ## Stand der Umsetzung (30.12.2026)
 
-Regeln und Zahlen stehen in `quelle/schwierigkeit.js` (Tabelle `STUFEN`), das Verhalten bei den Gegnern (`g.klug`, 0 bis 4). `?schwer=<id>` legt eine Stufe für Tests fest.
+Regeln und Zahlen stehen in `quelle/schwierigkeit.js` (Tabelle `STUFEN`), das Verhalten bei den Gegnern (`klug(S, n)`, 0 bis 4). `?schwer=<id>` legt eine Stufe für Tests fest.
 
 | Teil | Stand |
 |---|---|
-| Fünf Stufen, Verhalten je Gegner | Gebaut und getestet (`tests/schwierigkeit.test.mjs`). Leben der Gegner ist auf allen Stufen gleich |
+| **Drei Stufen** seit Justin, 30.12., 20:04: „es soll nur drei schwierigkeitsgrade geben“. STORY, HERO, GODSLAYER; der Text oben mit fünf Stufen ist insoweit überholt. RECRUIT und LEGEND sind weg (Auswahl der drei: Lesart). Gespeichertes RECRUIT wird STORY, LEGEND wird HERO. Belohnungen: Sprays gibt es jetzt auf STORY, die Uniform auf GODSLAYER; wer schwerer spielt, bekommt die leichteren mit | Gebaut |
+| Werte an die stärkeren Helden angepasst (eigen) | HERO-Gegner flankieren, wechseln die Stellung und kombinieren jetzt (früher LEGEND), Schaden unverändert. GODSLAYER: kürzere Pausen, mehr Gegner. STORY unverändert |
+| Verhalten je Gegner | Gebaut und getestet (`tests/schwierigkeit.test.mjs`). Leben der Gegner ist auf allen Stufen gleich |
 | Auswahlbildschirm | Gebaut, vor jedem Modus, auch aus Pause und Einstellungen |
 | CUSTOM, eigene Rekorde | Gebaut. Friendly Fire wartet auf den Koop |
 | DIRECTOR | Gebaut (`Schwierigkeitsdirektor`), ändert Werte nur zwischen Begegnungen |
