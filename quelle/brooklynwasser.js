@@ -1,6 +1,7 @@
 // The East River as a moving illustration (doku/artbible.md; Justin, 30 Dec, 13:46, section 8): three painted tones from the shore outwards,
 // brush strokes that drift with the current, white graphic foam along every edge, a broken mirror of the skyline, gold under the sun, violet under
 // the rift. Each part of the shore has its own water. One plane, one draw call; the shape of the shore is a small map made once from the plan.
+import { LICHTNETZ } from './bodenfeld.js';
 import * as THREE from 'three';
 import { G as GM, WIND } from './material.js';
 import { RAUSCH, RISS_DIR, STUFE } from './brooklynstoff.js';
@@ -29,6 +30,7 @@ export function flussStoff(kaesten) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP = ( modelMatrix * vec4( position, 1.0 ) ).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vWP; uniform sampler2D uUfer; uniform float uWind, uStufe, uFenster; uniform vec3 uRissDir;` + RAUSCH + `
+` + LICHTNETZ + `
       // long strokes of a brush along the crest, moving; s: metres of a stroke
       float strich( vec2 p, float s, float t ) { vec2 q = p / s + s * 3.7; q += 0.55 * vec2( rz( q * 0.6 + t * 0.12 ), rz( q * 0.6 + 7.0 - t * 0.1 ) ); return rz( vec2( q.x * 2.1 + t * 0.35, q.y * 0.42 + t * 0.1 ) ) * 0.68 + rz( vec2( q.x * 4.7 - t * 0.5, q.y * 0.9 + 3.0 ) ) * 0.32; }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -41,8 +43,11 @@ export function flussStoff(kaesten) {
         // strokes keep their size on the canvas: two neighbouring scales, faded
         float st = log2( max( l * 0.05, 0.8 ) ), s0 = exp2( floor( st ) ), a = strich( q, s0 * 1.6, tt ), w = mix( a, strich( q, s0 * 3.2, tt ), smoothstep( 0.3, 0.9, fract( st ) ) );
         float tief = d + 5.0 * ( w - 0.5 ) + 3.0 * ( rz( q * 0.09 ) - 0.5 );
-        vec3 flach = mix( mix( vec3( 0.1, 0.5, 0.5 ), vec3( 0.12, 0.58, 0.55 ), fluss ), vec3( 0.07, 0.3, 0.34 ), hafen ), mitte = mix( mix( vec3( 0.035, 0.29, 0.4 ), vec3( 0.04, 0.36, 0.44 ), fluss ), vec3( 0.03, 0.16, 0.24 ), hafen ), grund = mix( mix( vec3( 0.022, 0.16, 0.33 ), vec3( 0.022, 0.2, 0.36 ), fluss ), vec3( 0.02, 0.085, 0.17 ), hafen );
-        vec3 c = mix( flach, mitte, smoothstep( 2.6, 3.0, tief ) ); c = mix( c, grund, smoothstep( 9.0, 9.8, tief ) );
+        // Justin's palette (30 Dec, 14:29, 5.1): deep #174C64, middle #247F91, shallow #46A9AD, sun #FFE5B0, foam #D6F4ED; the harbour darker, the river park a little fresher
+        vec3 flach = mix( mix( vec3( 0.061, 0.397, 0.418 ), vec3( 0.066, 0.45, 0.44 ), fluss ), vec3( 0.045, 0.24, 0.27 ), hafen ), mitte = mix( mix( vec3( 0.018, 0.212, 0.283 ), vec3( 0.02, 0.25, 0.3 ), fluss ), vec3( 0.014, 0.12, 0.18 ), hafen ), grund = mix( mix( vec3( 0.0086, 0.0723, 0.127 ), vec3( 0.009, 0.09, 0.15 ), fluss ), vec3( 0.007, 0.045, 0.09 ), hafen );
+        vec3 c = mix( flach, mitte, smoothstep( 2.6, 3.0, tief ) ); c = mix( c, grund, smoothstep( 9.0, 11.0, tief ) );
+        // caustics: a net of light on the bottom, only where one can see down to it
+        if ( d < 5.0 && l < 50.0 ) c += vec3( 1.0, 0.8, 0.45 ) * lichtnetz( q * 0.9, t ) * smoothstep( 4.5, 1.0, d ) * smoothstep( 50.0, 25.0, l ) * 0.2;
         c *= mix( 0.8, 1.0, smoothstep( 0.36, 0.39, w ) ); c = mix( c, c * 1.35 + vec3( 0.0, 0.03, 0.035 ), smoothstep( 0.6, 0.625, w ) );
         // the mirror, broken by the strokes: sky in clear tones, the towers across the river, gold below the sun, the rift
         vec3 r = normalize( vec3( v.x + 0.1 * ( w - 0.5 ), max( - v.y, 0.0 ) + 0.42 * ( w - 0.5 ) * smoothstep( 0.0, 0.1, - v.y ) + 0.035 * ( rz( q * 0.7 / s0 + tt * 0.2 ) - 0.5 ) * smoothstep( 0.0, 0.15, fract( st ) ) * smoothstep( 1.0, 0.85, fract( st ) ), v.z ) ); float fr = pow( 1.0 - saturate( - v.y ), 3.0 ), h = abs( r.y );
@@ -51,7 +56,7 @@ export function flussStoff(kaesten) {
         vec3 so = normalize( vec3( 0.77, 0.42, -0.48 ) ); float gold = smoothstep( 0.93, 0.998, dot( normalize( r.xz ), normalize( so.xz ) ) ) * ( 1.0 - 0.45 * fluss ) * ( 1.0 - 0.5 * hafen );
         him = mix( him, vec3( 1.6, 0.78, 0.22 ), gold * smoothstep( 0.47, 0.5, w ) * 0.9 );
         float k = ( 0.05 + 0.62 * fr ) * mix( 0.3, 1.0, smoothstep( 0.45, 0.48, w ) ); spiegel = him * k; c *= 1.0 - min( 0.9, k * 1.1 );   // the mirror covers the paint, so both stay clear
-        spiegel += vec3( 1.7, 0.95, 0.32 ) * gold * smoothstep( 0.66, 0.68, w ) * 0.9;   // glints
+        spiegel += vec3( 1.7, 1.2, 0.62 ) * gold * smoothstep( 0.66, 0.68, w ) * 0.9;   // glints
         float ri = smoothstep( 0.86, 0.99, dot( normalize( r.xz ), normalize( uRissDir.xz ) ) ); spiegel = mix( spiegel, vec3( 0.46, 0.16, 1.05 ) * ( 0.25 + 0.6 * fr ), min( 0.85, ri * uStufe * 0.6 * smoothstep( 0.46, 0.49, w ) + zone * 0.55 * smoothstep( 0.5, 0.53, w ) ) );
         if ( zone > 0.0 ) c = mix( c, vec3( 0.1, 0.04, 0.24 ), zone * 0.6 );
         // foam: a torn white rim, two thin lines that run out from it, their shade; small caps in the harbour
@@ -61,7 +66,7 @@ export function flussStoff(kaesten) {
         schaum *= smoothstep( 0.02, 0.12, d );   // under a ship's bow the water is dark, not white
         schaum = max( schaum, smoothstep( 0.74, 0.76, w ) * ( 0.25 + 0.6 * hafen ) * smoothstep( 160.0, 60.0, l ) );
         c *= mix( 0.62, 1.0, smoothstep( 0.2, 2.2, d ) );   // the wall's own shade
-        c = mix( c, vec3( 0.95, 0.93, 0.9 ), schaum * 0.92 ); spiegel *= 1.0 - schaum;
+        c = mix( c, vec3( 0.7, 0.91, 0.86 ), schaum * 0.92 ); spiegel *= 1.0 - schaum;
         // leaves from the park, a few, turning
         if ( hafen < 1.0 && d > 0.7 && l < 45.0 ) { vec2 z = ( q + vec2( - t * 0.05, t * 0.12 ) ) / 1.3, i = floor( z ), k = fract( z ) - 0.5; float hh = hz( i + 5.0 ), wi = hh * 40.0 + t * 0.2; k = vec2( k.x * cos( wi ) + k.y * sin( wi ), k.y * cos( wi ) - k.x * sin( wi ) ) * 1.3;
           if ( hh > 0.9 + 0.09 * smoothstep( 2.0, 14.0, d ) && k.x * k.x / 0.012 + abs( k.y ) / 0.055 < 1.0 ) { c = hz( i ) < 0.5 ? vec3( 0.8, 0.36, 0.06 ) : vec3( 0.62, 0.2, 0.06 ); spiegel = vec3( 0.0 ); } }

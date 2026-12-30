@@ -116,25 +116,27 @@ const STRAHLEN = {
     // 1 / distance: linear across any flat surface on screen, so only true edges bend it
     float kehr(vec2 p) { float d = texture2D(tTiefe, p).r; return 1.0 / uNahFern.x - d * (1.0 / uNahFern.x - 1.0 / uNahFern.y); }
     // ink lines (doku/stil.md): outlines strong and dark blue, bevels and corners thin, both gone in the distance
-    float tinte() {
+    // returns x: ink, y: painted light on a worn edge that stands out (houses and things only, near by)
+    vec2 tinte(float figur) {
       float w = kehr(vUv), z = 1.0 / w;
-      if (z > uNahFern.y * 0.98) return 0.0;
-      vec2 s = uSchritt * mix(1.0, 0.55, smoothstep(12.0, 70.0, z));
+      if (z > uNahFern.y * 0.98) return vec2(0.0);
+      vec2 s = uSchritt * mix(1.0, 0.55, smoothstep(12.0, 70.0, z)) * (1.0 + 0.8 * figur * (1.0 - smoothstep(10.0, 45.0, z)));   // at 1080p: figures about 2 px, architecture below 1
       float a = 2.0 * w - kehr(vUv + vec2(s.x, 0.0)) - kehr(vUv - vec2(s.x, 0.0));
       float b = 2.0 * w - kehr(vUv + vec2(0.0, s.y)) - kehr(vUv - vec2(0.0, s.y));
-      float k = max(a, b) * z;
-      float umriss = smoothstep(0.12, 0.32, k) * (1.0 - 0.85 * smoothstep(25.0, 140.0, z));
-      float kante = smoothstep(1.0, 2.4, k / uWinkel) * (1.0 - smoothstep(6.0, 22.0, z)) * 0.28;
-      return max(umriss, kante);
+      float k = max(a, b) * z, nah = 1.0 - smoothstep(6.0, 22.0, z), stark = mix(0.72, 1.0, figur);
+      float umriss = smoothstep(0.12, 0.32, k) * (1.0 - smoothstep(25.0, mix(110.0, 180.0, figur), z)) * stark;
+      float vor = smoothstep(1.2, 2.6, k / uWinkel) * nah, tief = smoothstep(1.2, 2.8, -min(a, b) * z / uWinkel) * nah * (1.0 - smoothstep(0.03, 0.08, -min(a, b) * z));
+      return vec2(max(umriss, max(vor * 0.28 * figur, tief * 0.34)), vor * (1.0 - figur) * (1.0 - smoothstep(0.1, 0.2, k)));
     }
     void main() {
       vec3 c = texture2D(tDiffuse, vUv).rgb;
-      float t = uLinie > 0.01 ? tinte() : 0.0;
-      if (t > 0.01) {   // never black: the ink takes its colour from the thing it outlines (Justin, 30 Dec)
+      float a0 = texture2D(tDiffuse, vUv).a; vec2 li = uLinie > 0.01 ? tinte(step(0.2, a0) * step(a0, 0.6)) : vec2(0.0); float t = li.x;
+      c *= 1.0 + 0.42 * li.y * uLinie * smoothstep(0.36, 0.9, a0);
+      if (t > 0.01) {   // never black: the ink takes its colour from the thing it outlines (Justin, 30 Dec: #192638, #412E32, #30243D)
         vec4 c4 = texture2D(tDiffuse, vUv); vec3 n = c / max(max(c.r, max(c.g, c.b)), 0.001);
-        vec3 f = mix(vec3(0.012, 0.03, 0.075), vec3(0.085, 0.02, 0.014), smoothstep(0.08, 0.35, n.r - n.b));   // metal dark blue, brick red-brown
+        vec3 f = mix(vec3(0.0097, 0.0194, 0.05), vec3(0.0529, 0.0273, 0.0319) * vec3(1.2, 0.8, 0.8), smoothstep(0.08, 0.35, n.r - n.b));   // metal dark blue, brick red-brown
         f = mix(f, vec3(0.008, 0.05, 0.034), smoothstep(0.02, 0.16, n.g - max(n.r, n.b)));   // plants dark green
-        f = mix(vec3(0.05, 0.014, 0.11), f, smoothstep(0.6, 0.9, c4.a));                      // figures dark violet (define COMIC_FIGUR)
+        f = mix(vec3(0.0296, 0.0126, 0.0567), f, smoothstep(0.6, 0.9, c4.a));                      // figures dark violet (define COMIC_FIGUR)
         t *= smoothstep(0.06, 0.36, c4.a);                                                    // dense clouds lower alpha: no ink through steam (bruchbild.js)
         c = mix(c, f + c * 0.15, t * uLinie * 0.8);
       }
@@ -254,7 +256,9 @@ export class Bild {
       if (s.verdeckung) {
         const ao = new TiefenAO(scene, kamera, w, h, { depthTexture: ziel.depthTexture });
         ao.haupt = haupt; ao.anteil = s.verdeckung;
-        ao.updateGtaoMaterial({ radius: 0.9, distanceExponent: 1.4, thickness: 1.2, scale: 1.15, samples: 8 });   // 12 -> 8: same look after the denoiser, far less work
+        // shade in corners is blue-violet, never grey or black, and a little firmer than measured (Justin, 30 Dec, 14:29, section 2.2)
+        ao.blendMaterial.fragmentShader = 'uniform float intensity; uniform sampler2D tDiffuse; varying vec2 vUv; void main() { float a = texture2D( tDiffuse, vUv ).r; a = mix( 1.0, a, intensity ); a = a * a * ( 1.35 - 0.35 * a ); gl_FragColor = vec4( mix( vec3( 0.3, 0.23, 0.52 ), vec3( 1.0 ), a ), 1.0 ); }';
+        ao.updateGtaoMaterial({ radius: 1.3, distanceExponent: 1.3, thickness: 1.4, scale: 1.2, samples: 8 });   // 12 -> 8: same look after the denoiser, far less work
         ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 8 });
         this.ao = ao;
         c.addPass(ao);
