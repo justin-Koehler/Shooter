@@ -15,7 +15,7 @@ export const DUCKS = {
 };
 // Methode von klang.js → [Gruppe, Priorität 0..100]; was fehlt, läuft als [waffen, 70]
 export const KLANG_KLASSEN = {
-  waffen: [100, 'schuss', 'nachladen', 'leer', 'gewehr'], treffer: [95, 'marker', 'blech'],
+  waffen: [100, 'wumms', 'schuss', 'nachladen', 'leer', 'gewehr'], treffer: [95, 'marker', 'blech'],
   gegner: [100, 'anlegen', 'warnung'], bewegung: [80, 'schritt', 'landung', 'ausweichen'],
   interface: [95, 'funk', 'fanfare', 'geschafft', 'sammeln', 'superBereit', 'gefallen', 'herz', 'sieg'],
   umgebung: [30, 'bahn', 'sirene', 'polizei', 'flak', 'strom', 'stromAn', 'regen', 'einschlag'],

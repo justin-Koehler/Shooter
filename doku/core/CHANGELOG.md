@@ -1,6 +1,10 @@
 # Changelog
 
-Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die noch nicht online sind (zurzeit keine). Einzelheiten: [umsetzung.md](../umsetzung.md) und die Pull Requests.
+Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die noch nicht online sind. Einzelheiten: [umsetzung.md](../umsetzung.md) und die Pull Requests.
+
+## In main, noch nicht online
+
+- Schüsse deutlich wuchtiger (Funke, Ballast, Patch, Chalk, Ori): gemeinsame Schicht `klang.wumms` mit Sättigung
 
 ## Fassung 5 · 30.12.2026 · Commit 7478076 (Build c95675a)
 Online.
