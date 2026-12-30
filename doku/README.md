@@ -8,6 +8,8 @@
 | [vorgaben](vorgaben/README.md) | Justins Texte vom 30.12. im Wortlaut |
 | [references](../references/README.md) | Maßgebliche Bilder, Paletten und Qualitätsstandards |
 
+Kurz, je Bereich: [WEGWEISER](WEGWEISER.md).
+
 ## Aktuell für PANTHEON
 
 | Datei | Zweck |
@@ -28,22 +30,20 @@
 | [Open-World- und Missionskonzept](open-world-konzept.md) | **Gilt für die offene Welt:** Missionsstarts, 20 Missionen, Heldenwechsel, AEGIS ALERT, Vertrauen, Feuerwache |
 | [Offene Welt](offene-welt.md) | Justins Semi-Open-World Brooklyn: fünf Viertel, Feuerwache 9, Ereignisse, Stabilität, vier Modi |
 | [Erzähler](erzaehler.md) | Stimme Nummer 7: wo sie spricht, wie neue Sätze entstehen |
-| [Fahrplan](fahrplan.md) | Reihenfolge, Prüfungen und Fortschrittsfelder |
 | [Zerstörbare Umgebung](zerstoerung.md) | Was vor Station 9 kaputtgeht, Dateien, Kosten, Offenes |
 | [PANTHEON SYNERGY](synergy.md) | Justins Konzept: wie jeder Held die Stadt benutzt, Kombinationen, gemeinsame Ultimates, Feuerwache, Dialoge, Regel für neue Helden |
 | [Weltinteraktion](weltinteraktion.md) | Justins Vorgabe: jeder Held benutzt dieselbe Stadt anders, Objekteigenschaften, Zustände, Steuerung, Prototyp mit Ballast und Funke. **Planung, noch nicht gebaut** |
-| [Technischer Plan](plan.md) | Module, Zustände, Daten und technische Abnahme |
-| [Gestaltung](entwurf.md) | Bildsprache, Stadt und Spielgefühl |
 | [Modelle](modelle.md) | Blender- und GLB-Konventionen |
 
 Zahlen für Fähigkeiten und Balance sind Startwerte. Der Code und die Tests bestimmen, welche Funktionen bereits verfügbar sind. Der Report beschreibt das Ziel.
 
 ## Historische Unterlagen
 
-- [Storyfassung 1](story/story-fassung-1.md) und [Storyfassung 2](story/story-fassung-2.md) dokumentieren frühere Geschichten.
-- [Kampagne 2](kampagne2-entwurf.md) beschreibt eine Fortsetzung von Heldenstadt.
-- [Stadtspieltest](phase3-spieltest.md) enthält Messungen der alten Lichthafen-Graubox.
+- [Storyfassung 1](archiv/story-fassung-1.md) und [Storyfassung 2](story/story-fassung-2.md) dokumentieren frühere Geschichten.
+- [Kampagne 2](archiv/kampagne2-entwurf.md) beschreibt eine Fortsetzung von Heldenstadt.
+- [Stadtspieltest](archiv/phase3-spieltest.md) enthält Messungen der alten Lichthafen-Graubox.
 - [Umzug](umzug.md) dokumentiert die Herkunft aus lindenau und den damaligen Stand der Arbeitszweige.
-- [Archiv](archiv/) bewahrt den bisherigen Stadtentwurf und die früheren Pläne.
+- [Fahrplan](fahrplan.md), [Technischer Plan](archiv/plan-30-12.md) und [Gestaltung](archiv/gestaltung-30-12.md) vom Morgen des 30.12. sind durch ROADMAP, ARCHITECTURE und ART_BIBLE abgelöst.
+- [Archiv](archiv/) bewahrt außerdem die früheren Stadtentwürfe und Pläne.
 
 Bei widersprüchlichen Designangaben gilt Justins neueste Aussage, siehe [DECISIONS](core/DECISIONS.md). Historische Testergebnisse bleiben ihrem ursprünglichen Build zugeordnet.

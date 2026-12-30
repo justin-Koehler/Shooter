@@ -1,0 +1,69 @@
+# Wegweiser
+
+Je Bereich: womit man anfängt und welches Dokument gilt. Code liegt in `quelle/`, Muster: `x.js` Regeln, `xbild.js` Darstellung, `xspiel.js` Verdrahtung.
+Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine neueste Aussage vor allem (`core/DECISIONS.md`).
+
+## Grundgerüst
+| Bereich | Hier anfangen | Gilt |
+|---|---|---|
+| Start, Modi, Hauptschleife | `quelle/main.js` (sehr groß, erst suchen) | `technical/ARCHITECTURE.md` |
+| Bauen, Modellpakete | `bauen.sh`, `werkzeuge/paket.mjs`, `quelle/paket.js`, `quelle/modelle.js` | `technical/ARCHITECTURE.md` |
+| Seite, Aussehen der Oberfläche | `index.html`, `stil.css`, `hud.css`, `offen.css` | `ui/UI_DESIGN_SYSTEM.md` |
+| Eingabe, Gamepad | `quelle/eingabe.js`, `controller.js` | |
+| Leistung, Grafikstufen | `quelle/stufen.js`, `leistung.js`, `leistungsbild.js` | `technical/PERFORMANCE.md` |
+| F10, Training | `quelle/entwickler.js`, `training.js` | |
+| Koop | `quelle/koop.js`, `lobby.js`, `infinitykoop.js` | |
+
+## Helden und Kampf
+| Bereich | Hier anfangen | Gilt |
+|---|---|---|
+| Gemeinsames aller Helden | `quelle/heldenkonfig.js`, `heldenspiel.js`, `heldenwechsel.js` | `characters/CHARACTER_BIBLE.md` |
+| Funke | `quelle/funke.js`, `axt*.js`, `schuss.js` | `characters/funke.md` |
+| Ballast | `quelle/ballast.js`, `ballastspiel.js`, `ballastbild.js` | `characters/ballast.md` |
+| Patch | `quelle/patch.js`, `patchspiel.js`, `patchbild.js` | `characters/patch.md` |
+| Ori | `quelle/ori.js`, `orispiel.js`, `oribild.js` | `characters/ori.md` |
+| Chalk | `quelle/chalk.js`, `chalkspiel.js`, `chalkbild.js` | `characters/chalk.md` |
+| Button | `quelle/button.js`, `buttonspiel.js`, `buttonbild.js` | `characters/button.md` |
+| Gefecht, Waffe | `quelle/gefecht.js`, `schuss.js`, `held.js` | `gameplay/GAMEPLAY.md` |
+| Gegner | `quelle/aegis.js`, `hollow.js`, `gegnerliste.js`, `aegisfigur.js` | `gameplay/GAMEPLAY.md` |
+| Goliath | `quelle/goliath.js`, `szene_goliath.js` | |
+| Zahlen und Balance | siehe Tabelle im Dokument | `gameplay/BALANCING.md` |
+| Schwierigkeit | `quelle/schwierigkeit.js`, `schwierigspiel.js`, `schwierigbild.js` | `schwierigkeit.md` |
+| Physik, Zerstörung | `quelle/physik.js`, `physikbild.js`, `bruch.js`, `bruchspiel.js` | `zerstoerung.md`, `gameplay/INTERACTIONS.md` |
+| FRACTURE (Infinity) | `quelle/infinity.js`, `infinityspiel.js`, `infinity_karten.js` | `infinity-fracture.md` |
+
+## Stadt
+| Bereich | Hier anfangen | Gilt |
+|---|---|---|
+| Ganze Karte | `quelle/stadtplan.js`, `brooklyn.js` | `world/WORLD_BIBLE.md` |
+| Block um Station 9 | `quelle/brooklynplan.js`, `brooklynwache.js`, `brooklynhaus.js` | `world/station-9.md` |
+| Viertel | `quelle/stadt_<viertel>.js` (`heights`, `downtown`, `riverside`, `iron`, `zero`, `kraft`, `depot`, `hafen`) | `world/<viertel>.md` |
+| Grand Avenue, Ufer | `quelle/stadt_grandavenue.js`, `stadt_ga_*.js`, `stadt_ufer*.js` | `vorgaben/grand-avenue.md`, `vorgaben/brooklyn-alive.md` |
+| Bahn, Gleise | `quelle/stadt_bahn.js`, `bahn.js`, `gleisnetz.js` | `technical/GLEISNETZ.md` |
+| Verkehr, Fahrzeuge | `quelle/autos.js`, `fahrzeuge.js` | |
+| Bewohner | `quelle/leute.js` | `world/BEWOHNER.md` |
+| Material, Comic-Shader, Farben | `quelle/comic.js`, `material.js`, `stil.js`, `brooklynstoff.js` | `art/ART_BIBLE.md`, ausführlich `artbible.md` |
+
+## Spielablauf, Story, Oberfläche, Ton
+| Bereich | Hier anfangen | Gilt |
+|---|---|---|
+| Offene Welt, Missionen | `quelle/offenplan.js`, `offenwelt.js`, `offenmissionen.js` | `open-world-konzept.md`, `missions/MISSIONS.md` |
+| Erste 20 Minuten | `quelle/offenmissionen.js`, `mission01.js` | `missions/erste-20-minuten.md` |
+| Alte Kampagne | `quelle/kampagne.js`, `kampagne_daten.js` | |
+| Story | | `story/LORE_BIBLE.md`, `story/heldengeschichten.md` |
+| Zwischensequenzen | `quelle/szene.js`, `szenen.js`, `szenenregie.js` | `zwischensequenzen.md` |
+| Menü, Heldenauswahl | `quelle/menue.js`, `menuebuehne.js`, `menuebild.js` | `ui/BILDSCHIRME.md` |
+| HUD | `quelle/hud*.js`, `hud.css` | `ui/UI_DESIGN_SYSTEM.md`, `hud.md` |
+| Geräusche | `quelle/klang.js`, `*klang.js`, `gegneraudio.js` | `sound-und-musik.md` |
+| Musik | `quelle/musik.js`, `musikdirektor.js`, `musikdaten.js`, `werkzeuge/musik*.py` | `sound-und-musik.md` |
+| Stimmen, Erzähler | `quelle/stimme.js`, `werkzeuge/stimmen.py` | `erzaehler.md` |
+
+## Werkzeuge und Ablage
+| Bereich | Hier anfangen | Gilt |
+|---|---|---|
+| Blender-Modelle | `werkzeuge/blender/`, `werkzeuge/figuren/`, `modellierung/` | `modelle.md` |
+| Tests | `tests/<modul>.test.mjs`, `tests/rauch.mjs` | |
+| Webseite | `werkzeuge/website.sh`, `pantheon_hochladen.sh` | `technical/ARCHITECTURE.md`, „Builds und Versionen“ |
+| Filme | `werkzeuge/szenenfilm.mjs`, `szenenton.mjs`, `drachenfilm.mjs` (Aufruf im Dateikopf) | |
+| Aufgaben, Fehler, Verlauf | `tasks/TASKS.md`, `tasks/KNOWN_BUGS.md` | `core/CHANGELOG.md` |
+| Stand der Umsetzung | `umsetzung.md` (lang, nur den Abschnitt lesen) | |
