@@ -58,7 +58,7 @@ export const STADT = {
     { t: 15.6, d: 4.4, p: [0, 0, 0], b: [0, 0, 1], f: 34 },           // in the cab, see kamera() below
     { t: 20, d: 5, p: [0, 0, 0], b: [0, 0, 1], f: 40 },
     { t: 25, d: 4, p: [40.1, 0.92, 35.0], q: [41.0, 0.98, 36.6], b: [43.6, 1.9, 44], c: [44.2, 1.5, 44], f: 54, g: 50, hand: 0.8 },
-    { t: 29, d: 3.7, p: [-4.2, 1.5, 26.2], q: [-5.4, 1.5, 25.4], b: [-10, 1.75, 22.7], c: [-10, 1.6, 22.8], f: 52, hand: 0.5 },
+    { t: 29, d: 3.7, p: [-5.4, 1.45, 25.5], q: [-6.0, 1.5, 25.0], b: [-10, 1.75, 22.7], c: [-10, 1.6, 22.8], f: 52, hand: 0.5 },
     { t: 32.7, d: 3.7, p: [-5.4, 0.75, 59.4], q: [3.4, 0.8, 59.2], b: [-7.4, 0.85, 55.9], c: [1.5, 0.85, 55.9], f: 42, art: 'linear' },
     { t: 36.4, d: 3.6, p: [-4.2, 2.6, 48.2], q: [-4.7, 3.1, 48.0], b: [-7.4, 3.3, 47.3], c: [-7.4, 3.55, 47.3], f: 44, hand: 0.4 },
     { t: 40, d: 4.6, p: [43.2, 0.5, 41.9], q: [43.5, 1.1, 41.9], b: [44.6, 0.45, 43.6], c: [44.7, 1.05, 43.6], f: 38, hand: 0.4 },
@@ -104,8 +104,8 @@ export const STADT = {
     { t: 59.2, tu: (c) => c.klang.blitzsprung() },
     { t: 62.2, tu: (c) => { c.regie.stadtton = false; } },
     { t: 65.4, tu: (c) => c.klang.klirr(0.6) }, { t: 'platzt', tu: (c) => { c.klang.klirr(1.2); c.klang.schwung(true); } },
-    { t: 'bruch', tu: (c) => { c.klang.donner(true); c.klang.klirr(1.4); c.himmel.setzePhase('risse', 0.7); c.riss.pulse(); } },
-    { t: 70.1, tu: (c) => { c.himmel.setzePhase('invasion', 3.5); c.klang.donner(true); } },
+    { t: 'bruch', tu: (c) => { c.klang.donner(true); c.klang.klirr(1.4); c.himmel.setzePhase('invasion', 1.7); c.riss.pulse(); } },
+    { t: 70.6, tu: (c) => c.klang.donner(true) },
     { t: 'schweben', tu: (c) => { c.klang.erdstoss(true); c.riss.pulse(); } },
     { t: 80.6, tu: (c) => { c.klang.bruellen(20, true); c.riss.pulse(); } },
     { t: 'logo', tu: (c) => { c.klang.erdstoss(true); c.klang.klirr(0.8); c.riss.pulse(); } }, { t: 'stille', tu: (c) => { c.himmel.setzePhase('finale', 1.4); c.klang.klirr(0.3); } }, { t: 'augen', tu: (c) => { c.klang.klirr(0.7); c.klang.schwung(true); } },
@@ -157,7 +157,7 @@ export const STADT = {
       },
       schritt(t, dt) {
         const w = c.bild.wirkung, wt = zeit(t); w.zeichnung = t < 67.1 ? 1 : 1 - zwischen(67.1, 68.9, t); w.weich = 0;
-        c.regie.riss = t < M.bruch ? 0 : weich(zwischen(M.bruch - 0.1, 71.6, t)); c.regie.truemmer = false; c.regie.fuell = t > M.platzt && t < M.visier ? 1.35 : 1; c.regie.adern = weich(zwischen(M.bruch + 1, 80, t)) * 0.9; w.tempo = puls(t, 80.5, 84.9, 1.5, 0.3) * 0.5;
+        c.regie.riss = t < M.bruch ? 0 : weich(zwischen(M.bruch - 0.1, 71.6, t)); c.regie.truemmer = false; c.regie.fuell = t > M.platzt && t < M.visier ? 1.35 : 1; c.regie.adern = weich(zwischen(M.bruch + 1, 80, t)) * 0.9; w.tempo = puls(t, 80.5, 84.9, 1.5, 0.3) * 0.5 + puls(t, 90.9, 92.3, 0.4, 0.5) * 0.6;
         if (t < 11) { zeigeNur(Z.L); Z.stelle(s0 + (t - 11) * 13 + 30); c.regie.boden = null; }
         else if (t < 15.6) { zeigeNur([...Z.L]); Z.stelle(s0 - 46 + (t - 11) * 15); }
         else if (t < 25) {
@@ -166,7 +166,7 @@ export const STADT = {
           hin(B, 0.1, -0.02 + Math.sin(t * 11) * 0.004, 0.32, 0); const q = B.teil; q.kopf.rotation.set(0.02 + Math.sin(t * 0.9) * 0.03, -0.1 + puls(t, 17.4, 19.4, 0.5, 0.5) * -0.65, 0); for (const n of ['arm_l', 'arm_r', 'rad_1', 'rad_2', 'rad_3']) if (q[n]) q[n].visible = false;   // the machine arms come later: today he is only a driver
          
           hin(mia, 1.08, -0.02, -5.0, -PI / 2 + 0.35); { const q = mia.children[0].teil; if (q) { q.bein_l.rotation.x = q.bein_r.rotation.x = 1.45 + Math.sin(t * 3) * 0.05; q.arm_l.rotation.x = 0.85; q.arm_r.rotation.x = 0.95 + Math.sin(t * 13) * 0.05; q.arm_r.rotation.z = Math.sin(t * 9) * 0.06; q.rumpf.rotation.x = -0.12; } } hin(blatt, 0.62, 0.68, -5.0, 0); blatt.rotation.set(-1.15, m.rotation.y - PI / 2 + PI, 0, 'YXZ');
-        } else if (t < 29) { zeigeNur([J.o, T, LA.im, kinder[2], lehrer]); sitzt(t, { trinkt: puls(t, 27, 29.4, 0.7, 0.6), schaut: 0.35 }); LA.stelle((i) => flug(i, wt, [42, 2.4, 40], [12, 4.4, 8], 0.35)); setze(kinder[2], 39.8 + (t - 25) * 0.8, 39.4, PI / 2); lauf(kinder[2], t, 8); setze(lehrer, 38.4 + (t - 25) * 0.8, 38.9, PI / 2); lauf(lehrer, t, 6); }
+        } else if (t < 29) { zeigeNur([J.o, T, LA.im, kinder[2], lehrer]); sitzt(t, { trinkt: puls(t, 27, 29.4, 0.7, 0.6), schaut: 0.35 }); LA.stelle((i) => flug(i, wt, [42, 2.4, 40], [12, 4.4, 8], 0.35)); setze(kinder[2], 39.2 + (t - 25) * 0.62, 39.4, PI / 2); lauf(kinder[2], t, 8); setze(lehrer, 37.5 + (t - 25) * 0.62, 38.9, PI / 2); lauf(lehrer, t, 6); }
         else if (t < 32.7) { const k = weich(zwischen(29.3, 31.2, t)); zeigeNur([wirtin, gast, ...tueren, LA.im]); tueren.forEach((m, s) => { m.rotation.y = CAFE_W + (s ? 1 : -1) * k * -1.85; }); const v = 0.55 * k - 0.35; setze(wirtin, CAFE[0] + Math.sin(CAFE_W) * v, CAFE[1] + Math.cos(CAFE_W) * v, CAFE_W + 0.25 * k); lauf(wirtin, t, k < 1 ? 7 : 0); if (wirtin.children[0].teil) wirtin.children[0].teil.arm_r.rotation.x = -2.6 * weich(zwischen(31, 31.5, t)) + Math.sin(t * 11) * 0.2 * zwischen(31.2, 31.6, t); setze(gast, -7.0, 20.4 + (t - 29) * 0.5, -0.3); lauf(gast, t, 6); LA.stelle((i) => flug(i, wt, [-7, 2.2, 24], [6, 4, 8], 0.35)); }
         else if (t < 36.4) { zeigeNur([...kinder, lehrer, LA.im]); kinder.forEach((o, i) => { const x = -6.8 + (t - 32.7) * (2.5 + i * 0.16) - i * 0.95; setze(o, x, 55.5 + (i % 2) * 1.05 + Math.sin(i * 4) * 0.2, PI / 2 + Math.sin(t * 3 + i) * 0.16); o.position.y += Math.abs(Math.sin(t * 5.5 + i)) * 0.09; lauf(o, t + i * 0.3, 11); }); setze(lehrer, -8.0 + (t - 32.7) * 1.7, 56.8, PI / 2); lauf(lehrer, t, 7); LA.stelle((i) => flug(i, wt, [0, 1.6, 56], [12, 3.2, 8], 0.5)); }
         else if (t < 40 || (t >= 59 && t < 61.8)) {
@@ -195,7 +195,7 @@ export const STADT = {
           [kinder[0], lehrer, gast].forEach((o, i) => { const k = Math.max(0, t1 - 76.4 - i * 0.3); setze(o, [-1.6, -4.6, 1.2][i], [37, 35, 31][i], [0.6, 2.4, 4][i]); o.position.y += 0.16 * k * k; o.rotation.x = 0.1 * k; o.rotation.z = (i - 1) * 0.12 * k; lauf(o, t1, 7); }); LA.stelle((i) => flug(i, M.still + t1 - M.bruch, [2, 4, 32], [18, 9, 26], 0.35, false, 2 + s * 8)); ST.stelle((i) => hebt(i, t1 - 74.6, [3, 0, 20], [16, 34]));
         } else {
           // the three of them. Time crawls until the name locks, then it breathes again; at last he turns to the rift
-          const lang = t < M.logo ? (t - M.stille) * 0.12 : 0.12 + (t - M.logo) * 0.6, um = weich(zwischen(M.augen - 0.1, 90.7, t)), d = wagenL[3]; zeigeNur([...(t < 91.75 ? [J.o] : []), B, P.o, d, LA.im, ST.im]); c.regie.fuell = 1.55; steht(0.15, 49.6, 0.05 + um * PI, 0.4); J.waffe(true); J.dreh('kopf', -0.08 + Math.sin(lang * 2) * 0.01, 0.25 * puls(t, M.augen - 0.4, 90.3, 0.35, 0.5), 0).dreh('rumpf', 0.02 + Math.sin(lang * 2) * 0.012, -0.12, 0); { const bl = blick(t - 84, 6, 0.3); J.gesicht.zeige({ zorn: 0.6, brauen: -0.15, lid: blinzeln(t - 84, 6), x: bl.x, y: bl.y }); }
+          const lang = t < M.logo ? (t - M.stille) * 0.12 : 0.12 + (t - M.logo) * 0.6, um = weich(zwischen(M.augen - 0.1, 90.7, t)), d = wagenL[3]; zeigeNur([...(t < 91 || Math.hypot(c.kamera.position.x - 0.15, c.kamera.position.z - 49.6) > 0.85 ? [J.o] : []), B, P.o, d, LA.im, ST.im]); c.regie.fuell = 1.55; steht(0.15, 49.6, 0.05 + um * PI, 0.4); J.waffe(true); J.dreh('kopf', -0.08 + Math.sin(lang * 2) * 0.01, 0.25 * puls(t, M.augen - 0.4, 90.3, 0.35, 0.5), 0).dreh('rumpf', 0.02 + Math.sin(lang * 2) * 0.012, -0.12, 0); { const bl = blick(t - 84, 6, 0.3); J.gesicht.zeige({ zorn: 0.6, brauen: -0.15, lid: blinzeln(t - 84, 6), x: bl.x, y: bl.y }); }
           setze(B, -2.35, 46.8, 0.2 + um * 2.6); const q = B.teil; q.arm_l.visible = q.arm_r.visible = true; q.kopf.rotation.set(-0.05, 0.1, 0); q.rumpf.rotation.x = Math.sin(lang * 1.6) * 0.012; q.arm_l.rotation.set(0.05, 0, 0.24); q.arm_r.rotation.set(0.05, 0, -0.24); if (q.unterarm_l) q.unterarm_l.rotation.x = q.unterarm_r.rotation.x = -0.75; for (const n of ['rad_1', 'rad_2', 'rad_3']) if (q[n]) { q[n].visible = true; q[n].rotation.z = lang * 6; }
           setze(d, 3.9, 45.7, 1.15); setze(P.o, 3.3, 45.9, -0.3 - um * 2.4, boden(3, 46) + 1.42 + Math.sin(lang * 3) * 0.05); P.teil.kopf.rotation.set(-0.1, 0, 0); if (P.teil.arm_r) P.teil.arm_r.rotation.set(-0.2, 0, 0.1); if (P.teil.arm_l) P.teil.arm_l.rotation.set(-0.2, 0, -0.1); P.d.zeige('fokus', t, dt, 0); LA.stelle((i) => flug(i, M.still + 16 + lang, [0.4, 2.0, 48], [9, 3.6, 7], 0.6, false, 0.6)); ST.stelle((i) => hebt(i, 7 + lang, [2, 0, 24], [18, 24]));
         }

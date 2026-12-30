@@ -7,12 +7,12 @@ Es gilt überall: Funke ist Jonas Keller, Fire Station 9 in Brooklyn. Im Spiel w
 
 | Nr. | Szene | Art | Stand |
 |---|---|---|---|
-| 01 | The City That Broke | Comic, dann 3D | gebaut: `quelle/szene_stadt.js`, 91 s, läuft beim allerersten Start |
-| 02 | Der verweigerte Befehl | 3D mit Übergabe an den Spieler | gebaut: `quelle/szene_befehl.js`, 38 s, Mission Lockdown |
+| 01 | The City That Broke | Comic, dann 3D | gebaut: `quelle/szene_stadt.js`, 93 s, zweite Fassung, läuft beim allerersten Start |
+| 02 | Der verweigerte Befehl | 3D mit Übergabe an den Spieler | gebaut: `quelle/szene_befehl.js`, 38 s, zweite Fassung, Mission 01 und Lockdown |
 | 03 | Der letzte Zug | Comic | offen |
 | 04 | Ein Ersatzteil | 3D | offen |
 | 05 | Die erste Begegnung mit Ballast | 3D | offen |
-| 06 | Goliath | im laufenden Spiel, 3D, gezeichnetes Standbild | gebaut: `quelle/szene_goliath.js`, 17 s, Mission Lockdown |
+| 06 | Goliath | im laufenden Spiel, 3D, gezeichnetes Standbild | gebaut: `quelle/szene_goliath.js`, 14 s, zweite Fassung nach Justins Sekundenplan, Mission Lockdown |
 | 07 | Eine andere Realität | 3D | offen |
 | 08 | Die Feuerwache | 3D | offen |
 | – | Infinity-Kurzszenen (Tabelle in Abschnitt 5) | kurz | offen |
@@ -20,6 +20,16 @@ Es gilt überall: Funke ist Jonas Keller, Fire Station 9 in Brooklyn. Im Spiel w
 
 Musikmarken für 01, von Justin: 0:12 Hochbahn, 0:25 Funke, 0:40 Gesicht, 0:55 erste goldene Risse, 1:09 Himmel zerbricht, 1:16 Autos und Trümmer schweben, 1:25 Stille, 1:26 Logo.
 Danach übernimmt das Menü, die Musik läuft durch.
+
+### Zweite Fassung (30.12.), was aus Justins Urteil geworden ist
+
+- **Comicseite** (`szenencomic.js`): Papier mit Fasern und Falz, Druckraster, Schraffur, gezeichnete Rahmen, gelbe Erzählerkästen, Bewegungslinien, Laub vor der Seite, Tiefe beim Schwenk. Ein Panel mit `raus` schneidet seine Figuren aus dem letzten Bild (`vorne(t)` der Szene nennt sie) und stellt sie über den Rahmen.
+- **Flug ins letzte Panel**: `platzt` an der Seite. Das Papier reißt um das offene Panel weg, das lebende Bild wächst auf den ganzen Schirm, die Zeichnung löst sich in Flocken auf (`bild.js`, `uZeichnung`). Kein Schnitt bis zur Spiegelung in der Schutzbrille.
+- **Goliath**: Stille und zitternde Steine, Fuß neben dem Soldaten, Fahrt nach oben, Visier, rot-schwarzes Standbild, Faustschlag, Spieler.
+- **Rauch** (`szenenteile.js`): vier gemalte Wolkenformen statt Kugeln, vier Schichten; dazu `strahlen`, `beton`, `einschlag`, `voegel`.
+- **Titelmoment**: goldene Splitter setzen den Namen in der Stille zusammen, danach geht die Kamera an Funkes Schulter vorbei in seine Augen.
+- **Gesicht**: `blick`, `blinzeln`, `sprechen` in `szene.js` (Mund folgt dem Text), Ruß nur in der Szene „befehl“. Anatomie, Bart aus Haargruppen, Stofffalten und Gebrauchsspuren brauchen das neue Funke-Modell; daran wird zurzeit nicht gearbeitet (pausiert).
+- Ton als Datei: `node werkzeuge/szenenton.mjs goliath ton.webm`.
 
 ## Eine neue Szene bauen
 

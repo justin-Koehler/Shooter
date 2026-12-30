@@ -56,6 +56,14 @@ export class Comicseite {
       for (let k = 0; k <= m; k++) { const u = k / m * (l + 2 * ue) - ue, spitz = Math.min(1, 0.35 + Math.min(k, m - k) * 0.65), bg = Math.sin(k / m * 3.14) * 0.025 * (i % 2 ? 1 : -1); w += (b * (0.7 + r() * 0.6) - w) * 0.6; const q = w * spitz; O.push([a[0] + ux * u + uy * (q * 0.62 + bg), a[1] + uy * u - ux * (q * 0.62 + bg)]); I.push([a[0] + ux * u - uy * (q * 0.38 - bg), a[1] + uy * u + ux * (q * 0.38 - bg)]); }
       x.beginPath(); O.forEach((q, k) => (k ? x.lineTo(...q) : x.moveTo(...q))); for (const q of I.reverse()) x.lineTo(...q); x.closePath(); x.fill(); }
   }
+  // a panel that is still to come: the artist's blue pencil, corners overshot, a rough horizon and two figures
+  _bleistift(x, P, nr) {
+    const r = rng(nr * 53 + 9), [a, b, w, h] = huelle(P), w0 = () => (r() - 0.5) * 0.07; x.save(); x.strokeStyle = 'rgba(70,120,190,0.36)'; x.lineCap = 'round';
+    for (let k = 0; k < 2; k++) { x.lineWidth = 0.022; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length], u = 0.03 + r() * 0.03; x.beginPath(); x.moveTo(p[0] - (q[0] - p[0]) * u + w0(), p[1] - (q[1] - p[1]) * u + w0()); x.lineTo(q[0] + (q[0] - p[0]) * u + w0(), q[1] + (q[1] - p[1]) * u + w0()); x.stroke(); } }
+    x.beginPath(); this._pfad(x, P); x.clip(); x.lineWidth = 0.018; const hz = b + h * (0.55 + r() * 0.15), fx = a + w * (0.35 + r() * 0.3); for (let k = 0; k < 7; k++) { const e = k / 7 * 6.283 + 0.2; x.beginPath(); x.moveTo(fx, hz); x.lineTo(fx + Math.cos(e) * w, hz + Math.sin(e) * w); x.stroke(); }
+    x.lineWidth = 0.028; for (let k = 0; k < 2; k++) { const m = a + w * (0.34 + k * 0.32 + r() * 0.06), g = h * (0.62 - k * 0.12), o = b + h * 0.24 + k * h * 0.08; for (let j = 0; j < 2; j++) { x.beginPath(); x.ellipse(m + w0() * 0.6, o + g * 0.1, g * 0.085, g * 0.11, 0, 0, 6.3); x.stroke(); x.beginPath(); x.ellipse(m + w0() * 0.6, o + g * 0.42, g * 0.15, g * 0.21, 0.05, 0, 6.3); x.stroke(); for (const s of [-1, 1]) { x.beginPath(); x.moveTo(m + s * g * 0.08, o + g * 0.6); x.quadraticCurveTo(m + s * g * 0.15 + w0(), o + g * 0.8, m + s * g * 0.13, o + g * 1.02); x.stroke(); } } }
+    x.restore();
+  }
   // a line of movement, three dry strokes of the brush. P: points, k 0..1: how far it is drawn, weg 0..1: how far its tail has gone
   static zug(x, P, k, weg = 0, b = 0.06, farbe = TINTE) {
     const n = 26, an = (u) => { const f = klemm(u) * (P.length - 1), i = Math.min(P.length - 2, Math.floor(f)), v = f - i, h = (q) => P[Math.max(0, Math.min(P.length - 1, q))], c = (d) => 0.5 * (2 * h(i)[d] + (h(i + 1)[d] - h(i - 1)[d]) * v + (2 * h(i - 1)[d] - 5 * h(i)[d] + 4 * h(i + 1)[d] - h(i + 2)[d]) * v * v + (3 * h(i)[d] - h(i - 1)[d] - 3 * h(i + 1)[d] + h(i + 2)[d]) * v * v * v); return [c(0), c(1)]; };
@@ -111,7 +119,7 @@ export class Comicseite {
     x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#0d1420'; x.fillRect(0, 0, this.c.width, this.c.height); lage(); x.drawImage(this._bogen(seite), 0, 0, ...SEITE); if (seite.linien) seite.linien(x, t, Comicseite.zug);
     const tiefe = (fx, fw, i) => (fx + fw / 2 - v.x) * 0.014 + Math.sin(t * 0.45 + i * 1.7) * 0.03;   // frozen pictures lie behind their frame, figures in front of it
     for (const [i, f] of seite.felder.entries()) {
-      if (t < f.t) continue;
+      if (t < f.t) { if (!f.mal) this._bleistift(x, f.form, i); continue; }
       const alter = t - f.t, auftritt = weich(klemm(alter / 0.28)), [fx, fy, fw, fh] = huelle(f.form), mx = fx + fw / 2, my = fy + fh / 2, g = f.sofort ? 1 : 0.86 + 0.14 * auftritt, P = f.form.map(([a, b]) => [mx + (a - mx) * g, my + (b - my) * g]), lebt = f === auf;
       x.save(); x.globalAlpha = f.sofort ? 1 : auftritt;
       x.fillStyle = 'rgba(70,34,110,0.34)'; this._pfad(x, P.map(([a, b]) => [a + 0.09, b + 0.11])); x.fill();   // the printer's shadow under the panel
