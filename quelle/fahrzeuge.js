@@ -3,10 +3,11 @@
 import * as THREE from 'three';
 import { FAHRZEUGE } from './fahrzeugplan.js';
 import { ladeBemalt } from './modelle.js';
-import { beimBlick, blickNeu } from './sicht.js';
+import { beimBlick, blickNeu, jedesBild } from './sicht.js';
 import { strassenHoehe } from './gelaende.js';
+import { LACKE, wagenFuer, _z } from './fahrzeugkasten.js';
 import PAKET from './_paket.js';
-export { FAHRZEUGE };
+export { FAHRZEUGE, LACKE, wagenFuer };
 
 // ---- material: paint lies in the vehicle's own space, so nothing swims when it drives
 const KOPF = `
@@ -107,9 +108,9 @@ export const ladeFahrzeuge = () => _fz || (_fz = ladeBemalt(pfad('fahrzeuge')).t
 export const ladeBahn = () => _bahn || (_bahn = ladeBemalt(pfad('bahn_neu')).then(bereite));
 
 // ---- many vehicles at once. wagen: { typ, m: Matrix4 (front +x, on the ground), farbe: Color, bremse, licht, blinker 0..1, blaulicht: running phase or 0, weg: metres driven, lenk: steering angle }
-const _m = new THREE.Matrix4(), _r = new THREE.Matrix4(), _k = new THREE.Vector3(), WEISS = new THREE.Color(1, 1, 1), DREH = new THREE.Matrix4().makeRotationY(Math.PI);
+const _m = new THREE.Matrix4(), _r = new THREE.Matrix4(), WEISS = new THREE.Color(1, 1, 1), DREH = new THREE.Matrix4().makeRotationY(Math.PI);
 export class Wagenpark {
-  constructor(szene, netze, { plaetze = 24, weiten = [24, 62, 400], schatten = true, stoff = fahrzeugStoff() } = {}) { Object.assign(this, { netze, plaetze, weiten, schatten, stoff }); this.g = new THREE.Group(); this.g.name = 'fahrzeuge'; szene.add(this.g); this.b = new Map(); }
+  constructor(szene, netze, { plaetze = 24, weiten = [24, 62, 400], schatten = true, stoff = fahrzeugStoff() } = {}) { Object.assign(this, { netze, plaetze, weiten, schatten, stoff }); this.g = new THREE.Group(); this.g.name = 'fahrzeuge'; szene.add(this.g); this.b = new Map(); this.k = new Map(); this.L = []; this.n = 0; }
   _netz(n, platz) {
     let q = this.b.get(n); if (q && q.instanceMatrix.count >= platz) return q; if (!this.netze[n]) return null; const neu = Math.max(platz, q ? q.instanceMatrix.count * 2 : 0); if (q) { this.g.remove(q); q.dispose(); }
     const g = this.netze[n].clone(); q = new THREE.InstancedMesh(g, this.stoff, neu); g.setAttribute('aLack', new THREE.InstancedBufferAttribute(new Float32Array(neu * 3), 3)); g.setAttribute('aZustand', new THREE.InstancedBufferAttribute(new Float32Array(neu * 4), 4));
@@ -117,35 +118,36 @@ export class Wagenpark {
     q.name = 'fz_' + n; q.frustumCulled = false; q.castShadow = this.schatten; q.receiveShadow = true; q.count = 0; this.g.add(q); this.b.set(n, q); return q;
   }
   _lege(n, m, w, platz) { const q = this._netz(n, platz); if (!q) return; const i = q.count++, f = w.farbe || WEISS, a = q.geometry.attributes; q.setMatrixAt(i, m); a.aLack.setXYZ(i, f.r, f.g, f.b); a.aZustand.setXYZW(i, w.bremse || 0, w.licht || 0, w.blinker || 0, w.blaulicht || 0); }
-  // liste: all vehicles; auge: camera position; sieht(x, y, z, r): optional frustum test. Call when something moved.
-  zeichne(liste, auge, sieht = null) {
-    for (const q of this.b.values()) q.count = 0; const L = [], je = {};
-    for (const w of liste) { const e = w.m.elements, d = Math.hypot(e[12] - auge.x, e[13] - auge.y, e[14] - auge.z); if (d > this.weiten[2]) continue; const p = FAHRZEUGE[w.typ], r = p ? Math.hypot(p.box[3] - p.box[0], p.box[4], p.box[5] - p.box[2]) / 2 : 8; if (sieht && !sieht(e[12], e[13] + 1, e[14], r)) continue; const s = d < this.weiten[0] + r ? 0 : d < this.weiten[1] + r ? 1 : 2; L.push([d, s, w, p]); je[w.typ + '_' + s] = (je[w.typ + '_' + s] || 0) + 1; }
-    L.sort((a, b) => b[0] - a[0]);   // far ones first: glass over glass
-    for (const [, s, w, p] of L) {
-      const n = w.typ + '_' + s, z = je[n]; this._lege(n, w.m, w, Math.max(z, this.plaetze)); if (s > 1 || !p || !p.rad) continue; const a = -(w.weg || 0) / p.r;
-      for (const [x, y, q] of p.rad) { _m.makeTranslation(x, y, q); if (w.lenk && x > 0.3) _m.multiply(_r.makeRotationY(w.lenk)); if (q < 0) _m.multiply(DREH).multiply(_r.makeRotationZ(-a)); else _m.multiply(_r.makeRotationZ(a)); this._lege(w.typ + '_rad_' + s, _m.premultiply(w.m), w, Math.max(z, this.plaetze) * p.rad.length); }
+  _kopf(w) { let k = this.k.get(w.typ); if (!k) { const p = FAHRZEUGE[w.typ]; this.k.set(w.typ, k = { p, r: p ? Math.hypot(p.box[3] - p.box[0], p.box[4], p.box[5] - p.box[2]) / 2 : 8.2, netz: [0, 1, 2].map((s) => w.typ + '_' + s), rad: [0, 1].map((s) => w.typ + '_rad_' + s), n: [0, 0, 0] }); } return k; }
+  _nimm(L, auge, sieht) {
+    for (let i = 0; i < L.length; i++) { const w = L[i], e = w.m.elements, d = Math.hypot(e[12] - auge.x, e[13] - auge.y, e[14] - auge.z); if (d > this.weiten[2]) continue; const k = this._kopf(w); if (sieht && !sieht(e[12], e[13] + 1, e[14], k.r)) continue; w._d = d; w._s = d < this.weiten[0] + k.r ? 0 : d < this.weiten[1] + k.r ? 1 : 2; k.n[w._s]++; this.L[this.n++] = w; }
+  }
+  // liste: all vehicles, mehr: more of them (those that drive); auge: camera position; sieht(x, y, z, r): optional frustum test. Call when
+  // something moved. A vehicle may bring parts of its own: anbau(park, level, this vehicle) → park._lege(...). Allocates nothing.
+  zeichne(liste, auge, sieht = null, mehr = null) {
+    this.b.forEach(NULLE); this.k.forEach(LEERE); this.n = 0; this._nimm(liste, auge, sieht); if (mehr) this._nimm(mehr, auge, sieht); const L = this.L; L.length = this.n; L.sort(FERNE);   // far ones first: glass over glass
+    for (let i = 0; i < L.length; i++) {
+      const w = L[i], s = w._s, k = this._kopf(w), p = k.p, z = Math.max(k.n[s], this.plaetze); this._lege(k.netz[s], w.m, w, z); if (w.anbau) w.anbau(this, s, w); if (s > 1 || !p || !p.rad) continue; const a = -(w.weg || 0) / p.r;
+      for (let j = 0; j < p.rad.length; j++) { const q = p.rad[j]; _m.makeTranslation(q[0], q[1], q[2]); if (w.lenk && q[0] > 0.3) _m.multiply(_r.makeRotationY(w.lenk)); if (q[2] < 0) _m.multiply(DREH).multiply(_r.makeRotationZ(-a)); else _m.multiply(_r.makeRotationZ(a)); this._lege(k.rad[s], _m.premultiply(w.m), w, z * p.rad.length); }
     }
-    for (const q of this.b.values()) { q.visible = q.count > 0; if (!q.count) continue; q.instanceMatrix.needsUpdate = true; q.geometry.attributes.aLack.needsUpdate = q.geometry.attributes.aZustand.needsUpdate = true; } void _k;
+    this.b.forEach(FERTIG);
   }
 }
+const NULLE = (q) => { q.count = 0; }, LEERE = (k) => { k.n[0] = k.n[1] = k.n[2] = 0; }, FERNE = (a, b) => b._d - a._d;
+// only what is drawn goes to the graphics card
+const FERTIG = (q) => { q.visible = q.count > 0; if (!q.count) return; const g = q.geometry.attributes; schicke(q.instanceMatrix, q.count * 16); schicke(g.aLack, q.count * 3); schicke(g.aZustand, q.count * 4); };
+const schicke = (a, n) => { const q = a._bereich || (a._bereich = { start: 0, count: 0 }); q.count = a.updateRanges.length ? Math.max(n, q.count) : n; a.updateRanges[0] = q; a.needsUpdate = true; };
 
 // ---- vehicles that stand at the kerb. orte: [{ typ, x, z, a, farbe? }]; the pictures arrive later than the city, geladen tells when
-export const LACKE = ['#1f7f86', '#b13a2c', '#cdb588', '#3c5a86', '#5f7d45', '#8a3a52', '#d6c8ae', '#c98128', '#474c60', '#6fa39a'];
-const MISCHUNG = {
-  iron: ['lieferwagen', 'lieferwagen', 'lieferwagen', 'kombi', 'limousine', 'lieferwagen', 'kleinwagen'], hafen: ['lieferwagen', 'lieferwagen', 'kombi', 'limousine'], kraft: ['lieferwagen', 'lieferwagen', 'kombi', 'limousine'], depot: ['lieferwagen', 'lieferwagen', 'limousine', 'kombi'],
-  downtown: ['taxi', 'limousine', 'taxi', 'helios', 'limousine', 'polizei', 'kombi', 'taxi'], heights: ['kombi', 'kleinwagen', 'kombi', 'limousine', 'kleinwagen', 'taxi'], andere: ['limousine', 'kleinwagen', 'taxi', 'limousine', 'kombi', 'lieferwagen', 'kleinwagen'],
-};
-const _z = (v) => { const q = Math.sin(v * 12.9898) * 43758.5453; return q - Math.floor(q); };
-export const wagenFuer = (viertel, x, z) => { const L = MISCHUNG[viertel] || MISCHUNG.andere; return { typ: L[Math.floor(_z(x * 0.37 + z) * L.length)], farbe: LACKE[Math.floor(_z(x + z * 0.61 + 3) * LACKE.length)] }; };
-const WEIT = { kartoffel: [8, 22, 60], niedrig: [12, 34, 90], mittel: [18, 48, 150], hoch: [24, 62, 240] };
+const WEIT = { kartoffel: [8, 22, 60], niedrig: [12, 34, 90], mittel: [18, 48, 150], hoch: [20, 56, 240] };
 // on the slope of the street
 export function neige(x, z, a, l = 1.4, m = new THREE.Matrix4()) { const c = Math.cos(a), s = Math.sin(a), v = strassenHoehe(x + c * l, z - s * l), h = strassenHoehe(x - c * l, z + s * l); return m.makeRotationZ(Math.atan2(v - h, 2 * l)).premultiply(_r.makeRotationY(a)).setPosition(x, (v + h) / 2, z); }
 export class Parkplatz {
   constructor(welt, orte) {
     this.liste = orte.map((o) => ({ ...o, farbe: new THREE.Color(o.farbe || LACKE[Math.floor(_z(o.x + o.z) * LACKE.length)]), m: neige(o.x, o.z, o.a), weg: _z(o.x * 3 + o.z) })); this.park = null; this.stufe = 'hoch';
     this.geladen = typeof document === 'undefined' ? Promise.resolve(false) : ladeFahrzeuge().then((n) => { this.park = new Wagenpark(welt, n); blickNeu(); return true; }).catch((e) => { console.warn('fahrzeuge.glb', e); return false; });
-    beimBlick((o, sieht) => { if (!this.park) return; this.park.weiten = WEIT[this.stufe] || WEIT.hoch; this.park.zeichne(this.liste, o, sieht); });
+    this.mobil = []; let ort = null, blick = null, neu = false; beimBlick((o, sieht) => { ort = o; blick = sieht; neu = true; });   // mobil: those that drive (stadtverkehr.js), drawn along with the parked ones
+    jedesBild(() => { if (!this.park || !ort || !(neu || this.mobil.length || this.fuhr)) return; neu = false; this.fuhr = this.mobil.length > 0; this.park.weiten = WEIT[this.stufe] || WEIT.hoch; this.park.zeichne(this.liste, ort, blick, this.mobil); });
   }
   // for the shadow map: everything round its middle, in the middle level
   voll(mitte) { if (!this.park) return; this.park.weiten = [-99, 130, 131]; this.park.zeichne(this.liste, { x: mitte.x, y: 0, z: mitte.z }); }

@@ -129,5 +129,4 @@ export function baueVorplatz({ zelle, bilder, bewegt, dunst }) {
   { const [x, z, a] = V.laden; zelle(x, z).in(x, BORD, z, a, (f) => ladestation(f, bewegt, bilder)); dunst.schein(x - 0.55, BORD + 1.3, z + 0.74, 1.3, '#127a74'); dunst.schein(x - 0.7, BORD + 1.0, z, 0.8, '#0c4a48'); }
   west(50, (f) => bilder.push({ name: 'v_platz', m: f.m.clone().multiply(flach(6.4, 0.014, 1.75)), x: 0, y: 0, z: 0, b: 1.9, h: 0.8 }));
   west(56, (f) => f.in(13, 0, 0, 0, () => korb(f, 4.2, 0.9)));
-  { const f = zelle(28, 53); ball(f, 28.6, BORD + 0.13, 52.6); }
 }

@@ -28,6 +28,8 @@ Die Aktgrenzen richten sich nach der Missionsliste von 13:05.
 ## Der Kern (Justin, 30.12., 11:21)
 Die Geschichte beginnt mit Funke und einem normalen Morgen. Sie handelt von Mia und der Rettung der Stadt. Vier Akte, 20 Missionen, vor jeder Mission eine Comicseite mit drei Fragen.
 
+**Neu seit 30.12., 20:59:** [Heldengeschichten](heldengeschichten.md) geht der folgenden Tabelle vor (unter anderem Ballast = Elias Bennett).
+
 ## Figuren
 | Name | Wer | Was ihn antreibt |
 |---|---|---|

@@ -4,6 +4,11 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- Mission 02: die Tochter sitzt verriegelt auf dem vordersten Wagen und wird mit der Axt befreit; der Helfer-Roboter am Zelt schießt zuerst; das Ende zeigt PANTHEON über Brooklyn. Mission 03 beginnt mit Voss, der sich erklärt. Fehler behoben: das Abkoppeln des Wagens brach im Missions-Zugkampf ab. Neue Heldengeschichten in doku/story/heldengeschichten.md.
+- Mission 02: Kampf auf der fahrenden Hochbahn (aus FRACTURE) nach dem Umschwung, um die Tochter der Frau zu holen (Justin, 18:04)
+- Mission 02: AEGIS kommt zuerst als HELIOS Relief (blaue Augen, Zelt, gemeinsames Tragen), sperrt dann ab und schießt erst nach dem Umschwung (Justin, 18:22)
+- Ton: Kaffee, Bank, Karussell mit Walzer, Bahn, Comicseiten, neue Orte und Rettungen klingen in der offenen Welt (`weltklang.js`).
+- Ton: Die Figuren sprechen jetzt (Funke, Ruiz, Voss und die anderen in Mission 01, Lockdown und der offenen Welt).
 - **Oris Anzeige an der Figur** (Justin): Papierstapel in den Ärmeln = Blätter, Flieger am Handrücken = Shift, rotes Blatt zwischen den Fingern = E, steckende Klingen glimmen bei bereitem Rückruf, faltbare Gegner tragen rote Faltlinien, Sen wird golden, wenn SENBAZURU lädt. Regeln und Werte unverändert (`quelle/orianzeige.js`)
 - Funke: Druckluftflaschen, Tragegestell und Axt am Rücken sitzen gerade; die Körperhaltung hatte sie krumm gebogen (`helden_funke.py`, `helden.glb`)
 - **Chalk als Figur fertig** (Justin, 18:43 und danach): gemalte Spraydose in der Ich-Sicht und an der Figur, Fenster zeigt den Farbvorrat, Finger drückt, HAND als eigenes Modell mit Grinsen; Figur näher am Konzeptbild, mit weniger Dreiecken; acht Ausdrücke und neue Bewegungen in der Heldenauswahl; Heldenkarte und Waffensymbol neu (`chalk_ego.py`, `chalk_hand.py`, `held_chalk.py`, `chalkleben.js`)
