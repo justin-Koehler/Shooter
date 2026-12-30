@@ -2,6 +2,7 @@
 // Returns an object shaped like baueLichtbild()'s, so main.js can use any of the cities. Opens with ?stadt=brooklyn.
 import * as THREE from 'three';
 import { Form, S, F, lcg } from './brooklynform.js';
+import { bilderNetz } from './brooklynbilder.js';   // before the modules whose pictures it collects
 import { baueGeschichten, baueAnomalien, baueSchwebendes } from './brooklyngeschichte.js';
 import { baueFuelle, limousine } from './brooklynplatz.js';
 import { SEDAN, planeBrooklyn, lage, mitte, biege, QUERGASSE, LAEDEN_H, HAEUSER, BAEUME, DINGE_B, AUTOS_B, STRASSE_B, STATION, DEPOT, BORD, LAMPEN, KUGELN } from './brooklynplan.js';
@@ -18,7 +19,6 @@ import { baueStahl } from './brooklynstahl.js';
 import { baueLaden } from './brooklynladen.js';
 import { baueAnomalie } from './brooklynanomalie.js';
 import { bauePlakate } from './brooklynplakate.js';
-import { bilderNetz } from './brooklynbilder.js';
 import { sonnenbaender, festerSchatten, Bodenschatten } from './brooklynlicht.js';
 import { kulisse } from './brooklynkulisse.js';
 import { Ferne } from './brooklynferne.js';
