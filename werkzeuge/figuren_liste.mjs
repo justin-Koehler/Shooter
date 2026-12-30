@@ -5,6 +5,7 @@ import { LOCKDOWN } from '../quelle/lockdown.js';
 import { OFFEN_MISSIONEN } from '../quelle/offenmissionen.js';
 import { SZENEN } from '../quelle/szenen.js';
 import { EINSAETZE, FAHNDUNG, RUIZ, METRO } from '../quelle/offenplan.js';
+import { ENTDECKUNGEN } from '../quelle/entdeckungen.js';
 import { finisherSpruch } from '../quelle/finisher.js';
 import { stimmKey } from '../quelle/stimme.js';
 
@@ -32,6 +33,7 @@ export function figurenZeilen() {
   for (const e of FAHNDUNG) dazu('ruiz', e.text);
   for (const L of Object.values(RUIZ)) for (const t of L) dazu('ruiz', t);
   for (const t of Object.values(METRO)) dazu('reyes', t);
+  for (const e of ENTDECKUNGEN) for (const [wer, t] of Object.entries(e.satz)) dazu(wer, t);
   return [...aus.values()];
 }
 
