@@ -86,12 +86,6 @@ function gedenken(f, d, bilder) {   // plaque on the foot of the hose tower, the
   strauss(u - 0.45, BORD, w + 0.55, 6, ['#fff2dc', '#e86a9a', '#ffc63e']); strauss(u + 0.35, BORD, w + 0.62, 5, ['#e8483a', '#fff2dc']);
   for (const [x, z, h] of [[-0.05, 0.62, 0.2], [0.75, 0.5, 0.15], [0.9, 0.66, 0.22]]) { f.zyl(u + x, w + z, BORD, BORD + h, 0.055, 0.055, 7, F(r() < 0.5 ? CREME : '#d6432e'), S.stoff); f.zyl(u + x, w + z, BORD + h, BORD + h + 0.12, 0.032, 0.004, 5, F('#ffc060'), S.leucht, ''); }
 }
-function schlaeuche(f) {   // a coil at the right gate, its end runs in to the engine
-  const y = BORD, gelb = F('#e8b13a'), P = []; for (let i = 0; i <= 29; i++) { const a = i / 13 * 2 * PI, R = 0.46 - i * 0.002; P.push([22.95 + Math.cos(a) * R, y + 0.06 + i / 29 * 0.25, 0.62 + Math.sin(a) * R]); }
-  schlauch(f, P, 0.066, gelb, S.stoff, 5, 1); schlauch(f, [[23.41, y + 0.06, 0.62], [23.2, y + 0.05, 1.2], [22.3, y + 0.05, 1.5], [21.3, y + 0.05, 1.05], [20.9, y + 0.05, 0.1], [21.3, y + 0.05, -1.2], [21.0, y + 0.05, -3.2]], 0.055, gelb, S.stoff, 5, 2);
-  f.mit(eul(22.72, y + 0.48, 0.7, 0.5, 0, PI / 2 - 0.1), () => { f.zyl(0, 0, -0.26, -0.06, 0.05, 0.07, 7, F(GOLD), S.metall, 'u'); f.zyl(0, 0, -0.06, 0.02, 0.09, 0.09, 7, F(ROT), S.lack, 'ou'); f.zyl(0, 0, 0.02, 0.26, 0.06, 0.04, 7, F(GOLD, 1.2), S.metall); });
-  for (const [u, c, a] of [[16.0, CREME, 0.12], [15.98, ROT, -0.1]]) { const o = c === ROT ? 0.3 : 0; f.mit(eul(u, y + 0.25, 0.3 + o, a, -0.18).multiply(quer(0, 0, 0)), () => { for (const [q, s] of [[0.25, 1], [0.19, 0.78], [0.13, 1]]) f.zyl(0, 0, -0.07, 0.07, q, q, 10, F(c, s), S.stoff); f.zyl(0, 0, -0.085, 0.085, 0.055, 0.055, 6, F(GOLD), S.metall); }); }
-}
 function boden(f, bilder) {   // worn yellow paint and tyre marks before both gates
   const r = lcg(12), y = BORD + 0.012, c = F('#ffbe2a'), T = [[DEPOT.x1 - 52, DEPOT.x1 - 46.5], [DEPOT.x1 - 39.5, DEPOT.x1 - 34]];
   const linie = (a, b, w) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), e = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], p = (t, q) => [a[0] + e[0] * t - e[1] * q, y, a[1] + e[1] * t + e[0] * q]; let t = 0; while (t < l - 0.1) { const n = Math.min(l, t + 0.35 + r() * 0.9), k = () => (r() - 0.5) * 0.16, h = w / 2, o = r() < 0.25 ? h * (0.2 + r() * 0.5) : h; f.quad(p(t + k(), -h), p(n + k(), -h), p(n + k(), o), p(t + k(), o), c, S.putz, [0, 1, 0]); t = n + (r() < 0.45 ? 0.05 + r() * 0.16 : 0.012); } };
@@ -127,7 +121,7 @@ export function baueVorplatz({ zelle, bilder, bewegt, dunst }) {
   vorn(50, (f) => { heim(f, dunst, bilder); ballast(f, bilder);
     // children's drawings, taped behind the panes of the ground floor window
     for (const [n, u, y, s] of [['v_kind2', 1.59, 2.98, 0.04], ['v_kind1', 2.21, 3.06, -0.05], ['v_kind4', 1.59, 4.0, -0.03], ['v_kind3', 2.21, 4.03, 0.03]]) bilder.push({ name: n, m: f.m.clone(), x: u, y, z: -0.305, b: 0.47, h: 0.61, schief: s }); });
-  vorn(41, (f) => { anzeige(f); gedenken(f, dunst, bilder); schlaeuche(f); }); vorn(31, (f) => flagge(f, bewegt));
+  vorn(41, (f) => { anzeige(f); gedenken(f, dunst, bilder); }); vorn(31, (f) => flagge(f, bewegt));
   for (const [u, y, v, g, c] of [[10.62, 4.5, 0.6, 1.0, '#a8622a'], [15.4, 4.5, 0.6, 1.0, '#a8622a'], [24.45, 1.4, 0.8, 1.1, '#6a3a18'], [19.3, 4.05, 0.1, 1.5, '#4a2c0c']]) { const [x, z] = nach(u, v); dunst.schein(x, y, z, g, c); }
   for (const u of [11.48, 11.77]) dunst.dampf(D.x1 - u, BORD + 0.7, D.z0 - 0.3, 0.09, 0.55, 4);
   { const [x, z, a] = V.brush; zelle(x, 39).in(x, BORD, z, a, (f) => { brushtruck(f, bilder); for (const [u, v] of [[-1.35, -1.6]]) { f.k(u - 0.2, u + 0.2, 0, 0.05, v - 0.2, v + 0.2, F(DUNKEL), S.stoff, 'u'); f.zyl(u, v, 0.05, 0.28, 0.15, 0.105, 8, F('#f28a1e'), S.lack, ''); f.zyl(u, v, 0.28, 0.42, 0.105, 0.075, 8, F('#f4ecdc'), S.lack, ''); f.zyl(u, v, 0.42, 0.62, 0.075, 0.03, 8, F('#f28a1e'), S.lack); } }); dunst.dampf(x - 0.2, BORD + 1.35, z - 1.3, 0.35, 1.6, 5); }

@@ -4,6 +4,8 @@
 
 Quellen: [Stadtplanung V3](../vorgaben/stadtplanung-v3.md), Abschnitt 5.8, und [Map Redesign 2.0](../vorgaben/map-redesign-2.md), Abschnitt 5. Bei Unterschieden gilt V3. Code: `stadt_depot.js`. Regeln für alle Viertel: [WORLD_BIBLE](WORLD_BIBLE.md#für-alle-viertel).
 
+**Neu geplant (Vorschlag):** [Gleisplan](gleisplan.md): Central Station, Güterbahnhof, Betriebswerk. Er geht den Angaben zu Gleisen und Straßen unten vor, sobald Justin ihn bestätigt.
+
 ## Geschichte
 
 Ballasts früherer Arbeitsplatz. In der Halle hängen noch seine Jacke und die Zeichnungen seiner Tochter Mia.
