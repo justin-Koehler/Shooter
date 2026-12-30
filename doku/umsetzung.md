@@ -57,10 +57,12 @@ Die Karten bauen auf dem überarbeiteten Funke auf (Abpraller, Powerslide, sechs
 
 ## Ballast (Report.md, Abschnitt 3)
 
-**Umgesetzter Stand · 30.12.2026.** Regeln in `quelle/ballast.js` (alle Zahlen in `BALLAST`, Tests in `tests/ballast.test.mjs`), Einbau `ballastspiel.js`, Bild `ballastbild.js`, Anzug `ballastfigur.js` (ganz im Code gebaut, kein Eintrag in `modelle.paket`).
+**Umgesetzter Stand · 30.12.2026.** Regeln in `quelle/ballast.js` (alle Zahlen in `BALLAST`, Tests in `tests/ballast.test.mjs`), Einbau `ballastspiel.js`, Bild `ballastbild.js`, Anzug `ballastfigur.js` (kein Eintrag in `modelle.paket`).
 
 - Gehen 5,5 m/s, Anlauf ohne Seil bis 17, Entgleisung bis 28. So lässt sich der Antrieb auch auf Karten ohne Hakenpunkte laden.
 - Fäuste 55/55/90, Schienenbrecher 80 bis 150, Ramme ab 10 m/s 60 bis 220, Seil 24 m, Bremse alle 6 s mit 90 Schild aus dem Stand und 16 mehr je m/s.
 - Schwungräder: Antrieb nach 45 m über 10 m/s, Einschlag nach einer Ramme oder einem geladenen Schlag aus dem Lauf, Trägheit nach 45 abgefangenem Schaden hinter einer Bremsung ab 8 m/s.
 - Das Seil greift Hakenösen (`haken` aus `brooklynplan.js`) zuerst, sonst jede feste Fläche über Augenhöhe unter dem Fadenkreuz.
+- **Neugestaltung 30.12.2026** (Justin, 04:30): Figur aus einem Skelett mit höchstens drei Zeichenaufrufen, alles im Code. `ballastbau.js` Werkzeugkasten (Panzerplatten, Kolben, Schläuche) und Lackstoff mit Abplatzern, `ballastfigur.js` Anzug und Arme, `ballastkopf.js` Gesicht mit Fahrermütze, `ballastkleber.js` Kinderzeichnung und Aufkleber, `ballastleben.js` Körpersprache (Lauf, Bremsung, Landung, sieben Gesten). Rund 133.000 Dreiecke im Menü, unter 80.000 als Mitspieler, unter 20.000 je Ego-Arm; Tests in `tests/ballastfigur.test.mjs`.
+- Ausholzeit der Fäuste von 0,11/0,11/0,20 auf 0,07/0,07/0,16 s gekürzt, damit der Schlag sofort auf den Klick folgt.
 - Offen: Der Schild schützt bisher nur Ballast selbst (Verbündete erst mit Koop). Halten oder Umschalten des Seils ist nicht einstellbar. Startwerte, noch nicht von Menschen ausbalanciert.
