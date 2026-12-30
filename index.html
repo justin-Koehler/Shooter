@@ -581,7 +581,7 @@ body.handy #k-fps { display: none; }
       <button class="modus story" data-a="mission01"><span><b>Day One</b><em>The Refused Order</em><small id="i-lockdown">Break the door, drink the fire, get everyone out</small></span></button>
       <button class="modus frei" data-a="frei"><span><b>Sightseeing</b><em>All of Brooklyn</em><small>No missions, no enemies. U: fly over the city</small></span></button>
       <button class="modus infinity" data-a="infinity"><span><b>Infinity</b><em>How far will you go?</em><small id="i-infinity"></small></span></button>
-      <button class="modus koop" disabled aria-disabled="true"><span><b>Co-op</b><em>In development</em><small>Back to back on one street</small></span></button>
+      <button class="modus koop" data-a="zusammen"><span><b>Infinity Online</b><em>Two heroes, one fracture</em><small>Invite a friend with a link. No account needed</small></span></button>
     </div>
     <div id="m-mehr"><button data-a="zurueck"><b>Back</b></button><button data-a="arcade"><b>More fights</b><small>Plaza Waves, AEGIS Trial, AEGIS Patrol</small></button><button id="b-lockdown-neu" data-a="mission01-neu"><b>Restart Day One</b><small>Erases the checkpoint</small></button></div>
   </nav>
@@ -608,11 +608,13 @@ body.handy #k-fps { display: none; }
   </nav>
   <aside id="m-held" data-a="helden"><button id="m-platz" data-a="zusammen" title="Play together"><span class="plus">+</span><b>Invite</b><small>or join a friend</small></button><div class="bild"><div class="wappen"></div></div><div class="text"><span class="rolle"></span><b class="name"></b><span class="mensch"></span><span class="titel"></span><span class="kraefte"></span><span class="wechsel"></span></div></aside>
   <nav class="tafel" id="m-zusammen">
-    <h2>Play together</h2>
-    <button class="haupt" data-a="wirt"><b>Host a game</b><small>You play Funke and lead the mission</small></button>
-    <div id="z-codebox"><span>Your code</span><b id="z-code"></b><small id="z-link"></small></div>
+    <h2>Infinity Online</h2>
+    <p id="z-held"></p>
+    <button class="haupt" id="z-start" data-a="infinity" style="display:none"><b>Start Infinity</b><small>For both of you</small></button>
+    <button class="haupt" id="z-wirt" data-a="wirt"><b>Host a game</b><small>Get a link for a friend</small></button>
+    <div id="z-codebox" title="Click to copy the link"><span>Your code – click to copy the link</span><b id="z-code"></b><small id="z-link"></small></div>
     <div class="reihe"><label for="z-eingabe">Code</label><input id="z-eingabe" maxlength="8" autocomplete="off" spellcheck="false" placeholder="ABCDE"></div>
-    <button data-a="beitreten"><b>Join with code</b><small>You play Volta</small></button>
+    <button data-a="beitreten"><b>Join with code</b><small>Play in a friend’s run</small></button>
     <div id="z-status"></div>
     <button class="klein" data-a="trennen"><b>Leave</b></button>
     <button class="klein" data-a="zurueck"><b>Back</b></button>
