@@ -6,13 +6,13 @@ import { BORD, BRUNNEN, HB, bahnlinie, mitte, ZEICHEN_B } from './brooklynplan.j
 import { wagen } from './brooklyngeschichte.js';
 import { flaechenrisse, rissPuls } from './goldriss.js';
 
-const GOLD = '#e8b040', NAVY = '#283d54', EISEN = '#23262b';
+const GOLD = '#ffb832', NAVY = '#283d54', EISEN = '#23262b';
 const netz = (f, stoff, name, schatten = true) => { const m = new THREE.Mesh(f.geometrie(), stoff); m.name = name; m.castShadow = schatten; m.receiveShadow = true; return m; };
 
 // gold ring round the origin, square in section, with engraved marks: every eleventh one is missing
 function ring(R, b, t) {
-  const f = new Form(), n = 48, p = (w, r, y) => [Math.cos(w) * r, y, Math.sin(w) * r]; for (let i = 0; i < n; i++) { const u = i / n * 6.2832, v = (i + 1) / n * 6.2832, m = (u + v) / 2, o = [Math.cos(m), 0, Math.sin(m)], hell = F(GOLD, 1.3); f.quad(p(u, R + t, -b), p(v, R + t, -b), p(v, R + t, b), p(u, R + t, b), F(GOLD), S.metall, o); f.quad(p(u, R - t, -b), p(v, R - t, -b), p(v, R - t, b), p(u, R - t, b), F(GOLD, 0.8), S.metall, o.map((q) => -q)); for (const s of [-1, 1]) { f.quad(p(u, R - t, s * b), p(v, R - t, s * b), p(v, R + t * 0.7, s * b), p(u, R + t * 0.7, s * b), F(GOLD), S.metall, [0, s, 0]); f.quad(p(u, R + t * 0.7, s * b), p(v, R + t * 0.7, s * b), p(v, R + t, s * b * 0.7), p(u, R + t, s * b * 0.7), hell, S.metall, [o[0], s, o[2]]); } }
-  for (let i = 0; i < 44; i++) { if (i % 11 === 0) continue; const a = i / 44 * 6.2832; f.in(Math.cos(a) * (R + t), 0, Math.sin(a) * (R + t), -a, () => { const h = i % 4 ? b * 0.4 : b * 0.72; f.k(-0.004, 0.012, -h, h, -0.018, 0.018, F('#7a4a1c'), S.metall, 'l'); if (i % 4 === 2) f.k(-0.004, 0.012, -0.02, 0.02, -0.07, 0.07, F('#7a4a1c'), S.metall, 'l'); }); }
+  const f = new Form(), n = 48, p = (w, r, y) => [Math.cos(w) * r, y, Math.sin(w) * r]; for (let i = 0; i < n; i++) { const u = i / n * 6.2832, v = (i + 1) / n * 6.2832, m = (u + v) / 2, o = [Math.cos(m), 0, Math.sin(m)], hell = F(GOLD, 1.3); f.quad(p(u, R + t, -b), p(v, R + t, -b), p(v, R + t, b), p(u, R + t, b), F(GOLD), S.lack, o); f.quad(p(u, R - t, -b), p(v, R - t, -b), p(v, R - t, b), p(u, R - t, b), F(GOLD, 0.8), S.lack, o.map((q) => -q)); for (const s of [-1, 1]) { f.quad(p(u, R - t, s * b), p(v, R - t, s * b), p(v, R + t * 0.7, s * b), p(u, R + t * 0.7, s * b), F(GOLD), S.lack, [0, s, 0]); f.quad(p(u, R + t * 0.7, s * b), p(v, R + t * 0.7, s * b), p(v, R + t, s * b * 0.7), p(u, R + t, s * b * 0.7), hell, S.lack, [o[0], s, o[2]]); } }
+  for (let i = 0; i < 44; i++) { if (i % 11 === 0) continue; const a = i / 44 * 6.2832; f.in(Math.cos(a) * (R + t), 0, Math.sin(a) * (R + t), -a, () => { const h = i % 4 ? b * 0.4 : b * 0.72; f.k(-0.004, 0.012, -h, h, -0.018, 0.018, F('#7a4a1c'), S.lack, 'l'); if (i % 4 === 2) f.k(-0.004, 0.012, -0.02, 0.02, -0.07, 0.07, F('#7a4a1c'), S.lack, 'l'); }); }
   return f;
 }
 export function baueAtlas(zelle, bilder) {   // the parts that stand still
@@ -24,13 +24,13 @@ export function baueAtlas(zelle, bilder) {   // the parts that stand still
   achteck(BORD + 0.1, BORD + 0.42, 1.75, MARMOR, S.stein); achteck(BORD + 0.42, BORD + 0.74, 1.35, HELL, S.stein); achteck(BORD + 0.74, BORD + 1.62, 0.82, MARMOR, S.stein, 0.08); achteck(BORD + 1.62, BORD + 1.74, 0.94, F(GOLD, 0.8), S.metall, 0.04); f.zyl(x, z, BORD + 1.74, BORD + 2.02, 0.4, 0.12, 16, F(GOLD), S.metall);
   // plaque towards the station, gold cracks up the marble
   f.in(x, BORD, z, -2.2, () => { f.k(-0.36, 0.36, 0.95, 1.4, 0.8, 0.85, F(GOLD, 0.9), S.metall, 'h', 0.02); for (let i = 0; i < 4; i++) f.k(-0.28, 0.28 - i * 0.07, 1.28 - i * 0.09, 1.305 - i * 0.09, 0.85, 0.856, F('#5a3a1c'), S.metall, 'h'); });
-  const r = lcg(9); for (let i = 0; i < 7; i++) { let w = i * 0.9 + r() * 0.4, q = [Math.cos(w) * 0.86, BORD + 1.5, Math.sin(w) * 0.86]; for (const [R, y] of [[0.86, 1.15], [0.86, 0.76], [1.38, 0.755], [1.38, 0.44], [1.78, 0.435], [1.78, 0.14]]) { w += (r() - 0.5) * 0.3; const e = [Math.cos(w) * R, BORD + y, Math.sin(w) * R]; f.stab([x + q[0], q[1], z + q[2]], [x + e[0], e[1], z + e[2]], 0.035, F('#ffc63e'), S.leucht); q = e; } }
+  const r = lcg(9); for (let i = 0; i < 7; i++) { let w = i * 0.9 + r() * 0.4, q = [Math.cos(w) * 0.86, BORD + 1.5, Math.sin(w) * 0.86]; for (const [R, y] of [[0.86, 1.15], [0.86, 0.76], [1.38, 0.755], [1.38, 0.44], [1.78, 0.435], [1.78, 0.14]]) { w += (r() - 0.5) * 0.3; const e = [Math.cos(w) * R, BORD + y, Math.sin(w) * R]; f.stab([x + q[0], q[1], z + q[2]], [x + e[0], e[1], z + e[2]], 0.024, F('#ffae2a'), S.leucht); q = e; } }
 }
 
 // The frozen accident: one car still holds the track, the others follow one line up into the rift.
 function bahnkurve() {
   const L = bahnlinie(), i = L.findIndex((q) => q.z < -21), a = L[i], y = HB.deck + 1.45, V = (...q) => new THREE.Vector3(...q);
-  return { a, y, k: new THREE.CatmullRomCurve3([V(a.x, y, a.z), V(a.x + a.dx * 10, y + 1.8, a.z + a.dz * 10), V(a.x + a.dx * 21, y + 9, a.z + a.dz * 20), V(3, 33, -58), V(9, 55, -74), V(18, 82, -92), V(24, 100, -108)], false, 'centripetal') };
+  return { a, y, k: new THREE.CatmullRomCurve3([V(a.x, y, a.z), V(a.x + a.dx * 10, y + 1.8, a.z + a.dz * 10), V(a.x + a.dx * 21, y + 9, a.z + a.dz * 20), V(6, 30, -56), V(15, 48, -74), V(24, 65, -93), V(30, 79, -112)], false, 'centripetal') };
 }
 export function baueUnfall(zelle, stoff) {
   const g = new THREE.Group(), { a, k } = bahnkurve(), r = lcg(8), w = new Form(), t = new THREE.Vector3(), p = new THREE.Vector3(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), l = k.getLength(); g.name = 'b_zug';

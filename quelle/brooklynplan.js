@@ -132,7 +132,7 @@ export const TUETEN_B = mit([[-8.4, 54, 0], [-7.6, 50.4, 0], [8.4, 18, 0], [-10.
 export const KABEL_B = [[[-11, 9.4, 54], [9.6, 7.4, 53]], [[-11 + mitte(20), 9.8, 20], [9.6 + mitte(18), 7.4, 18]], [[-11, 9, -30], [16, 9.4, -51.2]]];
 export const CONTAINER_B = [[52, 34.4, 0], [-36, 28, Math.PI / 2], [36.5, 51, Math.PI / 2]];
 export const AUTOS_B = mit([['taxi', -3.4, 40.6, 1.5], ['limo', -4.6, 33.6, 1.57], ['transporter', 4.7, 34, 1.57], ['limo', 4.7, 12, -1.57], ['transporter', -4.6, 1, -1.57], ['taxi', -30, -35.4, 0.02], ['gelaende', -58, -44.8, 3.13], ['polizei', 24, -36, 0.4], ['transporter', 45.5, -10.2, GASSE_A]]);
-export const SEDAN = { taxi: '#eda60c', limo: '#2f5d78' };       // these are built here, the rest are the city's car models
+export const SEDAN = { taxi: '#eda60c', limo: '#2f5d78', polizei: '#dfe5ee', gelaende: '#4f7a68' };       // these are built here, the rest are the city's car models
 const KIT = { kiste_stapel: [1.3, 1.3, 1.6], obststand: [2.4, 1.2, 1.1], zeitungsstand: [2.2, 1.6, 2.4], fass_gruppe: [1.6, 1.4, 1], rohrstapel: [3, 1.4, 1], kiste_holz: [1, 1, 1], muellsack_haufen: [1.4, 1.2, 0.8], bank: [1.7, 0.6, 0.5], briefkasten: [0.6, 0.6, 1.4], hydrant: [0.4, 0.4, 0.8], blumenkuebel: [1, 1, 0.8], fass: [0.6, 0.6, 0.95], cafe_tisch: [0.8, 0.8, 0.8] };
 
 // scaffold with stairs (raised route C): deck 2.8 m high along the south pavement of the cross street

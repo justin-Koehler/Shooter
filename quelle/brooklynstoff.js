@@ -97,7 +97,7 @@ export function grundStoff() {
             float z = hz( vec2( id.y, 3.0 ) ); f.x = q.x / g.x + z * 3.0; id.x = floor( f.x ); float o0 = 0.5 * hz( id ), o1 = 1.0 + 0.5 * hz( id + vec2( 1.0, 0.0 ) ), x = f.x - id.x; if ( x < o0 ) { id.x -= 1.0; o1 = o0 + 1.0; x += 1.0; o0 = 0.5 * hz( id ); }
             g.x *= o1 - o0; f.x = ( x - o0 ) / ( o1 - o0 ); if ( hz( id + 31.0 ) > 0.72 ) { f.y *= 2.0; id.y += 0.37 * floor( f.y ) + 0.11; f.y = fract( f.y ); g.y *= 0.5; }
           }
-          float d = platte( f, g, stoff == 1 ? 0.07 : 0.02 ), h = hz( id ), fuge = smoothstep( 0.012, 0.03, d );
+          float d = platte( f, g, stoff == 1 ? 0.07 : 0.02 ), h = hz( id ), aa = length( fwidth( q ) ), fuge = mix( 1.0, smoothstep( 0.012 - aa * 0.5, 0.03 + aa * 0.5, d ), clamp( 1.6 - aa * 14.0, 0.25, 1.0 ) );
           c *= ( h > 0.8 ? 1.08 : h < 0.2 ? 0.88 : h < 0.35 ? 0.95 : 1.0 ) * mix( 0.95, 1.05, ton );
           if ( stoff == 1 ) {
             float senk = step( 0.93, hz( id + 17.0 ) ), bruch = step( 0.9, hz( id + 23.0 ) );
@@ -148,13 +148,13 @@ totalEmissiveRadiance += diffuseColor.rgb * vec3( 0.1, 0.11, 0.08 );
 
 // sign atlas: one canvas, one material, every sign a quad on it
 const SCHILDER = {
-  bodega_gross: ['BODEGA', '#c9282d', '#efe2c4', 900], bodega: ['FRUIT · COFFEE · DELI', '#4a2a20', '#f6d58a', 700], buch: ['LINDEN BOOKS', '#1f3f38', '#f0dca8', 700], cafe: ['CORNER COFFEE', '#5a3420', '#f8dca0', 700], musik: ['BLUE NOTE RECORDS', '#22314f', '#f2e2b8', 700],
+  bodega_gross: ['BODEGA', '#c9282d', '#efe2c4', 900], bodega: ['FRUIT · COFFEE · DELI', '#4a2a20', '#f6d58a', 700], buch: ['PANEL COMICS', '#2b2350', '#ffd23a', 900], cafe: ['BRICK & BEAN', '#5a3420', '#f8dca0', 700], musik: ['BLUE NOTE RECORDS', '#22314f', '#f2e2b8', 700],
   friseur: ['TONY’S BARBER SHOP', '#7a2520', '#f4e3c0', 700], pizza: ['PIZZA BY THE SLICE', '#7a2a20', '#ffe08a', 800], wascherei: ['WASH & FOLD', '#1f4a55', '#eaf4e8', 700], lager: ['STORAGE & SUPPLY', '#3f4a44', '#d8d2b8', 700], station: ['STATION 9  ·  SUBWAY', '#14201c', '#ffffff', 700], depot: ['TRANSIT DEPOT', '#1f3a33', '#f4dca4', 800], hof: ['COURTYARD', '#23262b', '#f4dca4', 700],
   taco: ['TACOS · BURGERS', '#b5402a', '#ffe6a8', 900], halle: ['EL MARKET', '#1f4a45', '#ffd98a', 800], blumen: ['FLOWERS', '#6a3558', '#ffe4c8', 800], fisch: ['PIER FISH CO.', '#1f4560', '#f0ead2', 800], rad: ['BIKE REPAIR', '#8a4a1c', '#fff0cc', 800],
 };
 export function schilderNetz(liste) {
   const c = document.createElement('canvas'), n = Object.keys(SCHILDER), zeile = 128; c.width = 1024; c.height = 2560; const x = c.getContext('2d'), lage = {};
-  let y = 0; for (const k of n) { const [t, g, v, dick] = SCHILDER[k], h = k === 'bodega_gross' ? 228 : zeile; x.fillStyle = g; x.fillRect(0, y, 1024, h); x.fillStyle = v; x.textAlign = 'center'; x.textBaseline = 'middle'; let gr = h * 0.72; do { x.font = `${dick} ${gr}px "Arial Narrow", "Liberation Sans Narrow", Arial, sans-serif`; gr -= 2; } while (x.measureText(t).width > 940); x.fillText(t, 512, y + h * 0.53); if (k !== 'bodega_gross') { x.strokeStyle = v; x.globalAlpha = 0.55; x.lineWidth = 4; x.strokeRect(9, y + 9, 1006, h - 18); x.globalAlpha = 1; } lage[k] = [y / 2560, (y + h) / 2560]; y += h + 8; }
+  let y = 0; for (const k of n) { const [t, g, v, dick] = SCHILDER[k], h = k === 'bodega_gross' ? 228 : zeile; x.fillStyle = g; x.fillRect(0, y, 1024, h); x.fillStyle = v; x.textAlign = 'center'; x.textBaseline = 'middle'; let gr = h * 0.82; do { x.font = `${dick} ${gr}px "Barlow Condensed", "Arial Narrow", "Liberation Sans Narrow", Arial, sans-serif`; gr -= 2; } while (x.measureText(t).width > 940); x.fillText(t, 512, y + h * 0.53); if (k !== 'bodega_gross') { x.strokeStyle = v; x.globalAlpha = 0.55; x.lineWidth = 4; x.strokeRect(9, y + 9, 1006, h - 18); x.globalAlpha = 1; } lage[k] = [y / 2560, (y + h) / 2560]; y += h + 8; }
   const p = [], uv = [], nrm = [], ix = [], v = new THREE.Vector3(), q = new THREE.Vector3();
   for (const s of liste) {
     const m = s.m.clone().multiply(new THREE.Matrix4().makeRotationX(-(s.neig ? s.neig : 0)).setPosition(s.x, s.y, s.z)), [a, b] = lage[s.name], i = p.length / 3;

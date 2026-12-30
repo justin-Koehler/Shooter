@@ -2,7 +2,7 @@
 import { markise, waren } from './brooklynhaus.js';
 import { strauch } from './brooklyngruen.js';
 import { F, S, lcg } from './brooklynform.js';
-import { BORD, BEETE, WAGEN_B, HAEUSER, lage, LAEDEN_H, LADEN_H, STEG, anLinie, HB } from './brooklynplan.js';
+import { BORD, DINGE_B, BEETE, WAGEN_B, HAEUSER, lage, LAEDEN_H, LADEN_H, STEG, anLinie, HB } from './brooklynplan.js';
 
 // four-door sedan, front to +x; 5.2 m long. taxi: roof sign and chequered stripe
 export function limousine(f, farbe, taxi = false) {
@@ -101,6 +101,7 @@ function baueUnterbahn(zelle, schilder, r) {
 }
 export function baueFuelle(zelle, schilder, gruen, bilder) {
   const r = lcg(77), W = -46;
+  for (const [n, x, z] of DINGE_B) if (n === 'blumenkuebel') { const f = zelle(x, z); f.zyl(x, z, BORD, BORD + 0.12, 0.34, 0.36, 14, F('#8a4a32'), S.stein, ''); f.zyl(x, z, BORD + 0.12, BORD + 0.56, 0.34, 0.46, 14, F('#b8654a'), S.stein, ''); f.zyl(x, z, BORD + 0.56, BORD + 0.68, 0.52, 0.52, 14, F('#cc7a5a'), S.stein, 'o'); strauch(gruen, x, BORD + 0.66, z, 0.48, 0, r, f); }
   for (const b of BEETE) beet(zelle(b[0], b[1]), b, r, gruen);
   zelle(WAGEN_B[0], WAGEN_B[1]).in(WAGEN_B[0], BORD, WAGEN_B[1], WAGEN_B[2], imbiss);
   const west = (z, fn) => zelle(W, z).in(W, BORD, z, Math.PI / 2, fn), hinten = (id, u, fn) => { const h = HAEUSER.find((q) => q.id === id), l = lage(h), p = l.welt(h.w - u, -h.d); zelle(p.x, p.z).in(p.x, BORD, p.z, l.a + Math.PI, fn); };
