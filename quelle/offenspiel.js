@@ -289,7 +289,7 @@ export class Offenspiel {
   }
   // clean display: beam and cracks instead of compass and minimap
   _fuehrung(k, ort, z) {
-    const frei = globalThis.document?.documentElement.dataset.sicht !== 'voll', ziel = frei && z ? [z.x, z.z] : null;
+    const frei = globalThis.document?.documentElement.dataset.sicht !== 'voll', ziel = frei && z && !(this.zug && !this.zug.aus) ? [z.x, z.z] : null;   // no beam during the fight on the train
     const geht = this.vorOrt ? weg(ort, this.vorOrt) > 0.04 : false; this.vorOrt = ort;
     if (geht) this.still = 0; else this.still = (this.still ?? 9) + 0.033;
     const neu = !!ziel && ('' + ziel) !== this.zielAlt, los = geht && this.stand > 3; this.stand = this.still;
