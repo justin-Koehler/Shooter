@@ -51,8 +51,10 @@ KOPF = ('kopf', 'maske', 'glut_maske')                # eigenes Blatt mit Normal
 KUPPLUNG = A(.176, -.100, 1.500), A(.10, .75, .55)  # Schlauchkupplung am linken Schultergurt: Ort, Laufrichtung nach hinten
 
 
-def funke(P=STAND, gr=2048, strahlen=40, ueber=1.5, nur_kopf=False):
-    mitte = A(0, 0, 1.0); schub = A(*P['schub']); Rb, Rc = _dreh(*P['becken']), _dreh(*P['brust'])
+def haltung(P):
+    """Lage gerade -> Lage in der Haltung: f biegt Kleidung weich zwischen Becken und Brust, brust ist starr, starr trägt das Gestell mit Flaschen und Axt
+    starr und aufrecht am Rücken, trage ist starr am Rücken und geht nach vorn in f über (Schlauch zur Schulter)."""
+    mitte = A(0, 0, 1.0); schub = A(*P['schub']); Rc = _dreh(*P['brust'])
 
     def f(p):                                                       # Haltung: unten Becken, oben Brust, dazwischen weich
         p = np.atleast_2d(p); t = F.stufe(1.0, 1.28, p[:, 2])[:, None]
@@ -61,6 +63,18 @@ def funke(P=STAND, gr=2048, strahlen=40, ueber=1.5, nur_kopf=False):
         c, s = np.cos(r(w[0])), np.sin(r(w[0])); x, z = x * c + z * s, -x * s + z * c; c, s = np.cos(r(w[1])), np.sin(r(w[1])); x, y = x * c - y * s, x * s + y * c
         return np.stack([x, y, z], 1) + mitte + schub
     brust = lambda p: (np.atleast_2d(p) - mitte) @ Rc.T + mitte + schub
+    r = np.array([(x, .20, z) for x in (-.11, 0, .11) for z in np.linspace(1.08, 1.47, 9)]); q = f(r); m, n = r.mean(0), q.mean(0); U, _, Vt = np.linalg.svd((q - n).T @ (r - m)); w = U @ Vt     # beste starre Lage
+    hoch = norm(A(0, w[1, 2], w[2, 2])); hinten = norm(w[:, 1] - hoch * (w[:, 1] @ hoch)); w = np.stack([np.cross(hinten, hoch), hinten, hoch], 1)      # ohne Neigung zur Seite
+    starr = lambda p: (np.atleast_2d(p) - m) @ w.T + n
+    trage = lambda p: (lambda t: f(p) * (1 - t) + starr(p) * t)(F.stufe(.0, .15, np.atleast_2d(p)[:, 1])[:, None])
+    return f, starr, trage, brust
+
+
+TRAGE = ('gestell', 'flasche', 'flasche2', 'ventil', 'handrad', 'manometer', 'schlauch', 'atemschlauch', 'klaue', 'hebel')      # starr am Rücken
+
+
+def funke(P=STAND, gr=2048, strahlen=40, ueber=1.5, nur_kopf=False):
+    Rc = _dreh(*P['brust']); f, starr, trage, brust = haltung(P)
     # ---- Arme in der Ruhelage der Brust
     Sr, Sl = A(-K.SCHULTER, .004, K.SZ), A(K.SCHULTER, .004, K.SZ)
     x = norm(A(*P['lauf'])); z = A(*P['oben']); z = norm(z - x * (z @ x)); y = np.cross(z, x); s_w = 1.10
@@ -99,7 +113,7 @@ def funke(P=STAND, gr=2048, strahlen=40, ueber=1.5, nur_kopf=False):
         for m in netze:
             if g in KOPF:
                 m.bewege(lambda V: V * 1.12 + A(0, -.020, 1.709)); m.bewege(lambda V: (V - hals) @ KR.T + hals if m.name != 'gesicht' else _halsdreh(V, hals, KR))
-            m.bewege(f if g in ('rumpf', 'axt') else brust); m.R0 = Rc
+            m.bewege(starr if g == 'axt' else trage if g == 'rumpf' and m.name in TRAGE else f if g == 'rumpf' else brust); m.R0 = Rc
             if m.name == 'mantel': _ueber_beine(m, huefte)
     # ---- Beine
     for s, n in ((-1, 'r'), (1, 'l')):
@@ -112,7 +126,7 @@ def funke(P=STAND, gr=2048, strahlen=40, ueber=1.5, nur_kopf=False):
                     m.starr(_dreh(0, 0, ki), (0, 0, 0), (0, 0, .112)); m.V = m.V + kn - A(0, 0, .112)
     gel = {'rumpf': f(A(0, 0, .95))[0], 'kopf': brust(hals)[0], 'arm_l': brust(Sl)[0], 'arm_r': brust(Sr)[0], 'bein_l': f(A(P['hueft'], .004, .925))[0], 'bein_r': f(A(-P['hueft'], .004, .925))[0]}
     gel['maske'] = gel['glut_maske'] = gel['kopf']
-    if 'axt' in T: gel['axt'] = f(axtort)[0]
+    if 'axt' in T: gel['axt'] = starr(axtort)[0]
     if 'waffe' in T: gel['waffe'] = brust(A(*P['griff']))[0]
     # ---- ausdünnen, Unsichtbares weg, malen
     zahl = {}

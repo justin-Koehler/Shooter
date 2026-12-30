@@ -34,11 +34,16 @@ def kleid():
 
 def kram():
     import chalk_kram as O; f = figur(); kl = teile('kleid'); X = lade('jacke'); ho = lade('hose'); he = lade('hemd'); jb = O.baum(*X); alle = lambda *t: O.baum(np.concatenate([q[0] for q in t]), np.concatenate([q[1] + sum(len(r[0]) for r in t[:i]) for i, q in enumerate(t)])); bv = alle(X, he, ho); J = f.J
-    ru, c = O.rucksack(f, jb); te = O.kopfhoerer(f) + ru + O.taschen(f, bv, jb, c) + O.sneaker(f); ha = [t for t in O.haende(f) if not (t.name == 'stulpe' and 'handschuh' in t.mat)]
+    ru, c = O.rucksack(f, jb); te = O.kopfhoerer(f) + ru + O.taschen(f, bv, jb, c) + O.sneaker(f) + O.knoechel(f); ha = [t for t in O.haende(f) if not (t.name == 'stulpe' and 'handschuh' in t.mat)]
     for t in ha: t.mat = np.where(t.mat == 'leder', 'leder2', t.mat)
-    # Waffe: Lauf in Richtung der Knöchel, Griff quer in der Handfläche
-    k = [J[a + '_01_r'] for a in ('index', 'middle', 'ring', 'pinky')]; h = J['hand_r']; d = O.norm(np.mean(k, 0) - h); q = O.norm(k[0] - k[3]); q = O.norm(q - d * (q @ d)); r = np.cross(d, q); m = (h + np.mean(k, 0)) / 2; fi = np.mean([J[a + '_03_r'] for a in ('middle', 'ring', 'pinky')], 0); innen = np.sign((fi - m) @ r); ort = m + (np.mean(k, 0) - h) * .42 + r * innen * .030 + q * -.004
-    wa = O.scribbler(ort, np.stack([r, d, q], 1), m=1.18); pickle.dump(dict(rucksack=c - O.A(0, .07, -.05), waffe=ort), open(S + 'kram.pkl', 'wb')); sichere('kram', te + ha + wa)
+    # Handschuhe wie im Konzept: glatt, ohne Wickel und Nieten, gelbes Feld auf dem Handrücken
+    ha = [t for t in ha if t.name != 'binde' and t.knochen[:7] != 'finger_']
+    for s in 'lr':
+        i = J['middle_03_' + s] - J['middle_01_' + s]; po = sorted((t for t in ha if t.name == 'polster' and t.knochen == 'hand_' + s), key=lambda t: (t.P.mean(0) - J['hand_' + s]) @ i); po[0].mat = np.full_like(po[0].mat, 'gelb', dtype='<U12')
+    # Spraydose: steht aufrecht in der rechten Hand, der Zeigefinger liegt auf dem Sprühkopf
+    k = [J[a + '_01_r'] for a in ('index', 'middle', 'ring', 'pinky')]; h = J['hand_r']; d = O.norm((k[1] - h) * A(1, 1, 0)); hand = -np.cross(d, A(0, 0, 1)); hand = hand * np.sign(hand @ (np.mean([J[a + '_03_r'] for a in ('middle', 'ring', 'pinky')], 0) - np.mean(k, 0))); g = .91
+    ort = h + d * .103 * g + hand * .0465 * g; ort[2] = (k[1][2] + k[2][2]) / 2 - .1165; wa, lage = O.spraydose(ort, np.stack([np.cross(d, A(0, 0, 1)), d, A(0, 0, 1)], 1), .96)
+    pickle.dump(dict(rucksack=c - O.A(0, .07, -.05), waffe=lage((0, 0, .10)), stand=lage((0, 0, .0245)), duese=lage((0, .021, .1685))), open(S + 'kram.pkl', 'wb')); sichere('kram', te + ha + wa)
 
 
 def kopf(stufen=2):
@@ -49,9 +54,14 @@ def kopf(stufen=2):
 MAT = ('jacke jacke2 futter hemd hose hose2 bund metall gelb gelb2 pink tuerkis creme creme2 rucksack rucksack2 netz leder leder2 handschuh polster gurtdunkel marine marine2 gummi schwarz papier doodle klar tinte messer waffe waffe2 griff griff2 haut haar haar2 zahn gold auge').split()
 
 
+# Anteil der Dreiecke je Bauteil: die Formen stecken in der Normalenkarte, weich gebogene Flächen kommen mit weniger aus
+SPAR = dict(jacke=.55, hose=.60, hemd=.35, bund=.45, handhaut=.45, handschuh=.60, polster=.5, haar=.70, hoerer=.65, schuhlage=.75, ruck=.70, gurt=.6, kragen=.7, binde=.5, sohle=.8, kreide=.7, stulpe=.7)
+
+
 def backen(n=2048):
     import held_back as B; te = teile('kleid') + teile('kram') + teile('kopf'); h = mass()['o']
     for t in te:
+        t.budget = int(t.budget * SPAR.get(t.name, 1))
         if t.name == 'gesicht': t.naht = lambda a, b: a[1] > h[1] + .03 and b[1] > h[1] + .03 and min(a[0], b[0]) <= h[0] <= max(a[0], b[0])
     o, K, teil, _ = B.backe(te, MAT, n, offen=('bildflaeche',)); sichere('alle', te); np.savez(S + 'karten.npz', teil=teil, **K); bpy.ops.wm.save_as_mainfile(filepath=S + 'figur.blend')
 
@@ -67,12 +77,16 @@ def malen():
     im = lambda a, p: Image.fromarray((np.clip(a[::-1], 0, 1) * 255 + .5).astype('uint8')).save(S + p); im(F, 'farbe.png'); im(O, 'orm.png'); im(N, 'normal.png')
 
 
+# Ausdrücke, die quelle/chalkleben.js zeigt; die übrigen bleiben in chalk_kopf.MIMIK
+AUSDRUCK = ('blinzeln', 'grinsen', 'kampfgrinsen', 'lachen', 'ueberrascht', 'schmerz', 'konzentriert', 'stolz')
+
+
 def bauen():
     t = teile('alle')
     for x in t:   # nur die Ausdrücke, die quelle/chalkleben.js zeigt; der Rest bleibt in chalk_kopf.MIMIK
-        if x.name == 'gesicht': x.formen = {n: x.formen[n] for n in ('blinzeln', 'grinsen', 'kampfgrinsen')}
+        if x.name == 'gesicht': x.formen = {n: x.formen[n] for n in AUSDRUCK}
     import held_skelett as K; m = mass(); kr = pickle.load(open(S + 'kram.pkl', 'rb')); locke = (m['auge'] * A(0, 1, 1) + A(.030, -.01, .100) - m['ko']) @ m['R'].T + m['o']
-    K.baue(S, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../modelle/chalk.glb'), t, m, dict(rucksack=('brust', kr['rucksack']), waffe=('hand_r', kr['waffe']), locke=('kopf', locke), auge_l=('kopf', m['augen']['l'][0]), auge_r=('kopf', m['augen']['r'][0])), .22)
+    K.baue(S, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../modelle/chalk.glb'), t, m, dict(rucksack=('brust', kr['rucksack']), waffe=('hand_r', kr['waffe']), stand=('waffe', kr['stand']), duese=('waffe', kr['duese']), locke=('kopf', locke), auge_l=('kopf', m['augen']['l'][0]), auge_r=('kopf', m['augen']['r'][0])), .16)
 
 
 if __name__ == '__main__':

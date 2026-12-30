@@ -109,7 +109,7 @@ export function bauePatch(c) {
     for (const s of bogen) {
       if (!da.has(s.von.id + '-' + s.bis.id)) { ton('sawtooth', 90, 900, 0.22, 0.12); stoss(0.2, 4200, 0.25, 'bandpass', 1.2); for (const p of [s.a, s.b]) schuss.funkenWurf(_p.set(p.x, p.y, p.z), OBEN, 14, STROM, 5); bild.tut(s.von, 'freude'); bild.tut(s.bis, 'freude'); }
       for (const g of [...S().gegner]) {
-        if (g.leben <= 0 || g.friedlich) continue; const p = imStrahl(g, s); if (!p) continue;
+        if (g.leben <= 0 || g.friedlich) continue; const p = imStrahl(g, s); if (!p || !raum.sicht(p.x, p.y, p.z, g.k.x, Math.min(g.k.y + g.a.h - 0.1, Math.max(g.k.y + 0.2, p.y)), g.k.z, gefecht.extra)) continue;
         S().treffe(g, KS.schaden, false, false, 0.2, { x: 0, z: 0 }); S().betaeube(g, KS.laehmt); bau.fuelle('waffe', KS.schaden / PATCH.bauteile.schaden); schuss.funkenWurf(_p.set(p.x, p.y, p.z), OBEN, 9, STROM, 6);
         if (zeit > bogenTon) { bogenTon = zeit + 0.12; stoss(0.09, 3000 + Math.random() * 2500, 0.3, 'bandpass', 3); ton('square', 120 + Math.random() * 80, 60, 0.08, 0.07); } if (g.leben <= 0) freude = 1.2;
       }

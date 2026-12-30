@@ -97,6 +97,25 @@ export class Offenbild {
   // a pages of a comic, turning slowly
   seite(p) { const t = maltafel(128, 180, (x, w, h) => { x.fillStyle = '#f5e9d3'; x.fillRect(0, 0, w, h); x.fillStyle = '#a3423d'; x.fillRect(8, 8, 112, 40); x.fillStyle = '#f5e9d3'; x.font = 'italic 900 22px sans-serif'; x.fillText('IRON', 14, 26); x.font = 'italic 900 16px sans-serif'; x.fillText('PANTHEON', 14, 43); for (const [a, b, c, d, f] of [[8, 54, 54, 56, '#42dccb'], [66, 54, 54, 56, '#ffbc48'], [8, 116, 112, 56, '#813bdb']]) { x.fillStyle = f; x.fillRect(a, b, c, d); x.fillStyle = '#191724'; x.beginPath(); x.arc(a + c / 2, b + d * 0.42, 9, 0, 7); x.fill(); x.fillRect(a + c / 2 - 12, b + d * 0.55, 24, d * 0.4); } }), o = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.48), new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: 0.9, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.25 })); o.add(m); this.ort(o, p.ort[0], p.ort[1], 0, 1.1); return this._dazu(o, () => { o.rotation.y = this.t * 0.9; m.position.y = Math.sin(this.t * 1.7) * 0.08; }, 'seite' + p.id); }
   ring(x, z, gruppe) { const m = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.09, 8, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 1.4, 2.6) })), i = new THREE.Mesh(new THREE.TorusGeometry(1.86, 0.035, 6, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 1.7, 1.5) })); const o = new THREE.Group(); o.add(m, i); this.ort(o, x, z, 0, 2); const d = this._dazu(o, () => { const p = this.spieler; if (p) o.rotation.y = Math.atan2(p.x - x, p.z - z); }, gruppe); d.eigen = true; return d; }
+  // The way to the goal without a map (Justin 30.12.): a golden beam over it, and golden cracks on the ground that run a few
+  // steps ahead when he sets off or asks (N). von: the hero { x, z }, nach: [x, z] or null, zeig: draw the cracks now
+  fuehrung(von, nach, zeig = false, frei = () => true) {
+    const gold = () => new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 0.72, 0.04), transparent: true, depthWrite: false, fog: false, toneMapped: false });
+    if (!this.strahl) { this.strahl = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 1.1, 90, 10, 1, true).translate(0, 45, 0), gold()); this.strahl.material.opacity = 0.7; this.g.add(this.strahl); this.spur = new THREE.Mesh(new THREE.BufferGeometry(), gold()); this.spur.frustumCulled = false; this.g.add(this.spur); this.spurT = -9; }
+    this.strahl.visible = !!nach; if (!nach) { this.spur.visible = false; return; }
+    this.strahl.position.set(nach[0], this.boden(nach[0], nach[1]), nach[1]); this.strahl.scale.x = this.strahl.scale.z = Math.max(0.3, Math.min(5, Math.hypot(nach[0] - von.x, nach[1] - von.z) / 30));
+    const weit = Math.hypot(nach[0] - von.x, nach[1] - von.z);
+    if (zeig && weit > 8) {
+      const dx = (nach[0] - von.x) / weit, dz = (nach[1] - von.z) / weit, P = [], punkt = (s, q) => [von.x + dx * s - dz * q, 0, von.z + dz * s + dx * q];
+      let vor = punkt(2, 0); for (let s = 3.2, i = 0; s < Math.min(weit, 26); s += 1.2, i++) {
+        const jetzt = punkt(s, (i % 2 ? 0.28 : -0.28) * (1 + (i % 3) * 0.4)), breit = 0.11 * (1 - s / 34), ecke = ([x, , z], k) => [x - dz * k, Math.min(this.boden(x, z), von.y + 0.2) + 0.06, z + dx * k];
+        const a = ecke(vor, -breit), b = ecke(vor, breit), c = ecke(jetzt, breit), e = ecke(jetzt, -breit); if (!frei(vor, jetzt)) break;   // the cracks end at a wall or a container
+        P.push(...a, ...b, ...c, ...a, ...c, ...e); vor = jetzt;
+      }
+      this.spur.geometry.dispose(); this.spur.geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); this.spur.material.side = THREE.DoubleSide; this.spurT = this.t;
+    }
+    const alt = this.t - this.spurT; this.spur.visible = alt < 3.5; this.spur.material.opacity = Math.max(0, Math.min(1, alt * 4, (3.5 - alt)));
+  }
   // children's drawings and thank-you posters on the front of the station; n grows with trust
   dank(n) {
     this.raeume('dank'); const T = ['THANK YOU', 'STATION 9', 'WE ARE STILL HERE', 'OUR HEROES', 'FUNKE!'], F = ['#f06b38', '#42dccb', '#ffbc48', '#e048ac', '#6fae4a'];
