@@ -21,7 +21,7 @@ function sammler() {
     ring: (f, r, d, p, w) => dazu(new THREE.TorusGeometry(r, d, 8, 22), f, p, w),
     kugel: (f, r, p) => dazu(new THREE.SphereGeometry(r, 14, 10), f, p) };
 }
-const stoff = (rau, metall) => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rau, metalness: metall }); m.defines.COMIC_FIGUR = 1; return m; };
+const stoff = (rau, metall) => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rau, metalness: metall }); m.defines.COMIC_FIGUR = 1; m.defines.COMIC_BUEHNE = 0.6; return m; };
 
 export function werkbank() {
   const o = new THREE.Group(); o.name = 'werkbank'; const s = sammler(), r = rng(31), H = PLATTE, leucht = sammler();
@@ -56,7 +56,7 @@ export function werkbank() {
   // the screw that rolls off and comes back
   const m = sammler(); m.rohr(STAHL, 0.012, 0.07, [0, 0, 0], undefined, 0.012, 8); m.rohr(STAHL, 0.026, 0.016, [0, 0.04, 0], undefined, 0.026, 6); const schraube = new THREE.Mesh(mergeGeometries(m.teile), stoff(0.3, 0.7)); o.add(schraube);
   o.userData.schritt = (dt, t) => {
-    const u = (t % 9) / 9 * 9, f = u - 4.2; let X = 0.42, Y = H + 0.02, Z = -0.06, w = 0;   // rests, rolls off, is caught and flies back in an arc
+    const u = t % 9, f = u - 4.2; let X = 0.42, Y = H + 0.02, Z = -0.06, w = 0;   // rests, rolls off, is caught and flies back in an arc
     if (f > 0 && f < 0.7) { const k = f / 0.7; Z = -0.06 + 0.22 * k; Y = H + 0.02 - 0.75 * Math.max(0, k - 0.25) ** 2 * 1.4; w = k * 5; }
     else if (f >= 0.7 && f < 1.6) { const k = ein((f - 0.7) / 0.9), y0 = H + 0.02 - 0.59; Y = y0 + (H + 0.02 - y0) * k + 0.4 * Math.sin(k * Math.PI); Z = 0.16 - 0.22 * k; X = 0.42 - 0.12 * Math.sin(k * Math.PI); w = 5 + k * 7.5; }
     schraube.position.set(X, Y, Z); schraube.rotation.set(Math.PI / 2 + w, 0.4, w * 0.4); glanz.material.color.setRGB(2.4, 1.8, 1).multiplyScalar(0.96 + 0.04 * Math.sin(t * 13) * Math.sin(t * 5));

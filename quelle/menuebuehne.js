@@ -7,7 +7,6 @@ import * as THREE from 'three';
 import { zufall as rng } from './zufall.js';
 import { alsObjekt, ladeGlb } from './modelle.js';
 import { ballastModell } from './ballastfigur.js';
-import { patchStoff } from './patchbild.js';
 import { Display } from './patchgesicht.js';
 import { Figurenschatten } from './figurenschatten.js';
 import { baueDepot } from './depotszene.js';
@@ -20,13 +19,13 @@ const huelle = (t, d, rein = 0.5, raus = 0.6) => ein(klemm(Math.min(t / rein, (d
 // where each hero stands. fuss: his feet; hoch: his height; az: where the camera looks (degrees, 180 = down the street, less =
 // right); riss: where the menu hangs the rift [azimuth, elevation]; dreh: how far he is turned from the camera (degrees)
 export const SZENEN = {
-  funke: { fuss: [35.2, 0.15, 36.0], hoch: 1.98, az: 348, auge: 1.15, fov: 42, riss: [322, 24], dreh: -22, blaetter: true },
+  funke: { fuss: [39.6, 0.15, 34.8], hoch: 1.98, az: 331, auge: 1.15, fov: 52, riss: [301, 24], dreh: -22, blaetter: true },
   ballast: { fuss: [0, 0, 0], hoch: 2.2, az: 180, auge: 1.25, fov: 46, riss: [172, 33], dreh: -12, depot: true },
-  patch: { fuss: [50.6, 0.15, 60.5], hoch: 2.15, az: 28, auge: 1.45, fov: 40, riss: [322, 24], dreh: -16, bank: true },
+  patch: { fuss: [50.6, 0.15, 60.5], hoch: 1.8, az: 28, auge: 1.4, fov: 44, riss: [322, 24], dreh: -16, bank: true },
 };
 // per page: how much of the picture height the hero fills, how far right he stands (-1..1), extra pitch, blur of the background
 const SICHT = {
-  haupt: { fuellt: 0.8, rechts: 0.36, scharf: 0.24 },
+  haupt: { fuellt: 0.8, rechts: 0.26, scharf: 0.2 },
   helden: { fuellt: 0.84, rechts: 0.4, scharf: 0.24 },
   spielen: { fuellt: 0.62, rechts: 0.9, scharf: 0.5 },
   sonst: { fuellt: 0.8, rechts: 0.72, scharf: 0.4 },
@@ -73,7 +72,7 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
 
   _stoff(art) {
     if (this.stoffe[art]) return this.stoffe[art];
-    const w = { lack: [0.32, 0.1], panzer: [0.42, 0.15], metall: [0.3, 0.75], chrom: [0.15, 0.9], glas: [0.08, 0.2], gummi: [0.8, 0], stoff: [0.9, 0], matt: [0.85, 0] }[art.split('_')[0]] || [0.6, 0.05];
+    const w = { scheibe: [0.1, 0.2], lack: [0.32, 0.1], panzer: [0.42, 0.15], metall: [0.3, 0.75], chrom: [0.15, 0.9], glas: [0.08, 0.2], gummi: [0.8, 0], stoff: [0.9, 0], matt: [0.85, 0] }[art.split('_')[0]] || [0.6, 0.05];
     if (/^(leucht|licht|glimm)/.test(art)) return (this.stoffe[art] = new THREE.MeshBasicMaterial({ vertexColors: true }));
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: w[0], metalness: w[1] }); m.defines.COMIC_FIGUR = 1; m.defines.COMIC_BUEHNE = 1; m.defines.COMIC_GLATT = 1;
     return (this.stoffe[art] = m);
@@ -86,7 +85,7 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
     }
     if (!this.modelle || !this.modelle['held_' + id] || this.zeigt === id || this.id !== id) return;
     if (this.figur) this.figur.removeFromParent();
-    const F = this.figur = alsObjekt(this.modelle['held_' + id], id === 'patch' ? (a) => (a === 'display' ? (this.gesicht = this.gesicht || new Display(THREE)).stoff : patchStoff(a)) : (a) => this._stoff(a)); this.zeigt = id; this.geste = null;
+    const F = this.figur = alsObjekt(this.modelle['held_' + id], (a) => (a === 'display' ? (this.gesicht = this.gesicht || new Display(THREE)).stoff : this._stoff(a))); this.zeigt = id; this.geste = null;
     F.traverse((o) => { if (o.isMesh) { o.receiveShadow = true; o.frustumCulled = false; } });
     for (const n in F.teil) { F.teil[n].userData.p0 = F.teil[n].position.clone(); F.teil[n].userData.q0 = F.teil[n].quaternion.clone(); }
     this.S = SZENEN[id] || SZENEN.funke; this.neu = true;
@@ -103,7 +102,7 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
   // Patch's bench with his two helpers: Buddy runs along the floor, Medi hovers over his shoulder
   _bank() {
     const b = this.bank = werkbank(), S = SZENEN.patch, dreh = S.az * G + Math.PI; b.position.set(S.fuss[0], 0.15, S.fuss[2]); b.rotation.y = dreh; this.gruppe.add(b);
-    for (const n of ['buddy', 'medi']) if (this.helfer && this.helfer['patch_' + n]) { const f = alsObjekt(this.helfer['patch_' + n], (a) => patchStoff(a === 'display' ? 'leucht' : a)); b.add(f); b.userData[n] = f; for (const t in f.teil) f.teil[t].userData.q0 = f.teil[t].quaternion.clone(); }
+    for (const n of ['buddy', 'medi']) if (this.helfer && this.helfer['patch_' + n]) { const f = alsObjekt(this.helfer['patch_' + n], (a) => this._stoff(a === 'display' ? 'leucht' : a)); b.add(f); b.userData[n] = f; for (const t in f.teil) f.teil[t].userData.q0 = f.teil[t].quaternion.clone(); }
   }
   // can it be shown right now? In Brooklyn's menu only
   get an() { return this.gruppe.visible; }
