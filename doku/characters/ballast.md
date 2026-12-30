@@ -65,7 +65,7 @@ Ziel 80.000–120.000 Dreiecke. Heute 144.000 im Menü, unter 80.000 als Mitspie
 Kapitänsmütze, Bart, industrielles Exoskelett, riesige Fäuste.
 
 ## Referenzbilder, positiv und negativ
-Positiv: R1 für Mechanik und Masse. Negativ: kleiner, aufgesetzter Kopf auf R1.
+Positiv: R11 (vorn und hinten) und R1 für Mechanik und Masse ([Referenzen](../../references/README.md)). Negativ: kleiner, aufgesetzter Kopf auf R1.
 
 ## Abnahmekriterien
 Gemeinsame Liste in der [CHARACTER_BIBLE](CHARACTER_BIBLE.md#fertig-ist-eine-figur-wenn). Zusätzlich: Ellenbogen, Schulter und Knie im vollen Bewegungsbereich ohne Durchdringung; beide Hände an zwei Griffhöhen.

@@ -65,7 +65,7 @@ Ziel 45.000–80.000 Dreiecke. Fellschalen vervielfachen die gezeichneten Dreiec
 Knopfauge, Kreuzauge, roter Schal, Flicken, weiche Körperform.
 
 ## Referenzbilder, positiv und negativ
-Negativ: Fell auf R1, zu fein und zu realistisch. Positiv auf R1: Umriss, Flicken, Schal.
+Negativ: Fell auf R1, zu fein und zu realistisch. Positiv auf R12: Knopfauge, Kreuzauge, Schal, Nähte, Flicken ([Referenzen](../../references/README.md)).
 
 ## Abnahmekriterien
 Gemeinsame Liste in der [CHARACTER_BIBLE](CHARACTER_BIBLE.md#fertig-ist-eine-figur-wenn). Zusätzlich: Fell aus 5, 15 und 30 m als weiche Fläche lesbar, auch ohne Schalen auf Niedrig und Kartoffel.

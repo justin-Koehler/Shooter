@@ -17,8 +17,13 @@ Urteile stammen von Justin. Wo „noch offen“ steht, ist das Bild ein Stand de
 | R8 | [Chalk, Konzeptbild](../doku/bilder/helden/chalk-konzept.jpg) | Verbindlich für Chalk | | Vorgabe |
 | R9 | [Ori, Konzeptbild](../doku/bilder/helden/ori-konzept.jpg) | Richtung für Ori, der Mantel ist Papier | | Vorgabe |
 | R10 | [Brooklyn, Zielbild](../doku/bilder/pantheon-brooklyn-zielbild.jpg) | Aufbau und Stimmung der Stadt | | Zielbild |
+| R11 | [Ballast, vorn und hinten](characters/ballast-30-12.jpg) | **Maßstab für Mechanik:** Kolben, Turbinen, Platten mit abgeplatzten Kanten | Kopf etwas größer, Kragen, einzelne Finger, breitere Füße | 9/10 im Gruppenbild (15:07) |
+| R12 | [Button](characters/button-30-12.jpg), Stand PR 31, nicht in main | Knopfauge, Kreuzauge, Schal, Nähte, Flicken | Fell in größere Büschel, weniger feine Haare | Idee 10/10, Stiltreue 6/10 (15:07) |
+| R13 | [Rundgang Industrieviertel](environment/industrieviertel-rundgang.jpg): Überblick, Schrottplatz, Halle, Hochofen | Klare Umrisse der Anlagen, Licht in der Halle | Leere Böden, glatte Tanks, Schrottautos zu einfach | noch offen |
 
-**Noch keine Figur ist endgültig abgenommen.** Es fehlen Bilder vom Industrieviertel und je ein Einzelbild von Ballast und Button.
+R11 und R12 sind mit dem Licht des Hauptmenüs vor neutralem Grund aufgenommen, nicht mit dem Stadtlicht. Farben deshalb nur in der Testszene (R6) vergleichen. Die Spalte „Ändern“ bei R13 ist eine Einschätzung des Art Directors.
+
+**Noch keine Figur ist endgültig abgenommen.**
 
 ## Paletten
 Gemeinsame Farben stehen in `quelle/stil.js`. Farben je Held und Viertel: [Art Bible, Abschnitte 8 und 10](../doku/artbible.md). Dort, wo Werte abweichen: [ART_BIBLE](../doku/art/ART_BIBLE.md).
