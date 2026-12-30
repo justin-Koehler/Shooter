@@ -54,7 +54,6 @@ export class Klang {
       const n = c.sampleRate * 2, puffer = this.rauschen = c.createBuffer(1, n, c.sampleRate), d = puffer.getChannelData(0), kn = this.knister = c.createBuffer(1, n, c.sampleRate), dk = kn.getChannelData(0);
       for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
       for (let i = 0; i < n - 32; i++) if (Math.random() < 0.004) { const a = (Math.random() < 0.5 ? -1 : 1) * (0.25 + 0.75 * Math.random() ** 2); for (let j = 0; j < 32; j++) dk[i + j] += a * Math.exp(-j / 4) * (Math.random() * 2 - 1); }
-      this._dauer('regenLaut', 2500, 0.41, 0, false);   // Regen: Rauschen 0,9–7 kHz in Dauerschleife (regen() regelt es)
       if (c.state === 'suspended') c.resume().catch(() => {});
       // ein verdeckter Tab schweigt
       if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { (document.hidden ? c.suspend() : c.resume()).catch(() => {}); });
@@ -182,7 +181,6 @@ export class Klang {
     setTimeout(() => { if (this.ctx) { this._stoss(0.05, 1800, 0.35, 'bandpass', 5); this._ton('sine', 500, 1400, 0.25, 0.07); } }, 900);
   }
   leer() { if (this.ctx) this._stoss(0.03, 2400, 0.2, 'bandpass', 6); }
-  regen(v) { if (this.ctx) this.regenLaut.gain.setTargetAtTime(v * 0.3, this.ctx.currentTime, 0.6); }
   // --- Kampf
   // blast: crack (transient), punch + sub (body), a roar that darkens, crackle and falling debris (tail).
   // gross scales the low end and the tail; from 2 on (pressure tanks, landings) the metal groans as well

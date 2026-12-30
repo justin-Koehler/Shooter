@@ -300,6 +300,7 @@ async function start() {
       for (const t of GB.teile) if (t.art === 'boden') poly(t.umriss, 'rgba(96, 108, 132, 0.55)');
       for (const t of GB.teile) if (t.art === 'park') poly(t.umriss, 'rgba(70, 140, 84, 0.75)');
       for (const t of GB.teile) if (t.art === 'strasse') linie(t.punkte, t.breite, 'rgba(20, 24, 32, 0.9)');
+      for (const t of GB.teile) if (t.art === 'tunnel') poly(t.umriss, 'rgba(255, 196, 92, 0.22)');
       for (const t of GB.teile) if (t.art === 'haus' && t.farbe) { x.fillStyle = t.farbe; x.fillRect(X(t.cx) - 1.5 * anzeige.dpr, Z(t.cz) - 1.5 * anzeige.dpr, 3 * anzeige.dpr, 3 * anzeige.dpr); }
     };
   }
@@ -429,7 +430,7 @@ async function start() {
   if (url.get('physik') !== '0') {
     ladeJolt(() => import(new URL('./heldenphysik.js', import.meta.url).href)).then((J) => {
       const P = new Physik(J, { max: handy ? 36 : 90, koerper: W.koll.length + 1500 });
-      P.welt(bruch ? [...W.koll, ...bruch.feste] : W.koll);
+      P.welt(bruch ? [...W.koll, ...bruch.feste] : W.koll, 1200, raum.gruben);
       gefecht.physikAn(P, new Physikbild(scene, handy));
       stelleDinge();
       spiel.physik = P;
@@ -1255,8 +1256,8 @@ async function start() {
           const o = kamera.position, R = VOLTA.stab.reichweite;
           const w = raum.strahl(o.x, o.y, o.z, _hd.x, _hd.y, _hd.z, R, gefecht.extra);
           let t = w ? w.t : R, n = { x: -_hd.x, y: -_hd.y, z: -_hd.z };
-          if (_hd.y < 0) { const tb = -o.y / _hd.y; if (tb < t) { t = tb; n = { x: 0, y: 1, z: 0 }; } }
-          const px = o.x + _hd.x * t, py = Math.max(0, o.y + _hd.y * t), pz = o.z + _hd.z * t;
+          { const tb = raum.bodenStrahl(o.x, o.y, o.z, _hd.x, _hd.y, _hd.z); if (tb < t) { t = tb; n = { x: 0, y: 1, z: 0 }; } }
+          const px = o.x + _hd.x * t, py = Math.max(raum.grund(o.x + _hd.x * t, o.z + _hd.z * t), o.y + _hd.y * t), pz = o.z + _hd.z * t;
           if (w && t === w.t && w.kasten && w.kasten.x0 !== undefined) {
             const b = w.kasten, f = [[Math.abs(px - b.x0), -1, 0, 0], [Math.abs(px - b.x1), 1, 0, 0], [Math.abs(py - b.y1), 0, 1, 0], [Math.abs(py - b.y0), 0, -1, 0], [Math.abs(pz - b.z0), 0, 0, -1], [Math.abs(pz - b.z1), 0, 0, 1]].sort((a, c) => a[0] - c[0])[0];
             n = { x: f[1], y: f[2], z: f[3] };
@@ -1276,7 +1277,7 @@ async function start() {
         else if (e.typ === 'teleport') {
           // she leaps to the rod as lightning and lands with a thunderclap
           const s = e.stab, von = kamera.position.clone();
-          const x = s.x + s.n.x * 0.9, z = s.z + s.n.z * 0.9, y = s.n.y > 0.5 ? s.y : Math.max(0, s.y - 0.9);
+          const x = s.x + s.n.x * 0.9, z = s.z + s.n.z * 0.9, y = s.n.y > 0.5 ? s.y : Math.max(raum.grund(x, z), s.y - 0.9);
           spieler.setzeOrt(x, z, spieler.gier, y + 0.05); voltaBasis = Math.min(voltaBasis, y);
           held.schutz = Math.max(held.schutz, 0.4);
           const T = VOLTA.stab.teleport;
@@ -1353,7 +1354,7 @@ async function start() {
   const axt = new Axt(), selbstbild = new Partnerbild(scene);
   // the models (vertex colours, like the lobby): the axe in the first-person hand and on Funke's body in the shoulder view
   const figurStoffe = {}, figurStoff = (art) => figurStoffe[art] || (figurStoffe[art] = /^(leucht|licht|glimm)/.test(art) ? new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })
-    : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: art === 'metall' ? 0.3 : art === 'lack' ? 0.35 : 0.65, metalness: art === 'metall' ? 0.8 : art === 'gold' ? 0.7 : 0.05 }));
+    : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: { metall: 0.3, lack: 0.35, stahl: 0.5, leder: 0.55, stoff: 0.9, gummi: 0.85, auge: 0.12 }[art] || 0.65, metalness: { metall: 0.8, gold: 0.7, stahl: 0.5 }[art] ?? 0.05 }));
   const axtModell = () => { if (!mAxt || !mAxt.axt) return null; const o = alsObjekt(mAxt.axt, figurStoff); o.traverse((q) => { q.frustumCulled = false; }); return o; };
   // story pickups as real props: the fire axe from the cabinet, Jonas' coffee mug on the trailer's table
   const kaffeeTasse = () => {
@@ -1371,7 +1372,8 @@ async function start() {
   if (mHelden && mHelden.held_funke) {
     selbstFigur = alsObjekt(mHelden.held_funke, figurStoff); selbstFigur.visible = false; scene.add(selbstFigur);
     const am = axtModell(), hand = selbstFigur.teil.arm_r;
-    if (am && hand) { am.position.set(0, -0.7, 0.1); am.rotation.set(Math.PI / 2, 0, 0); hand.add(am); }
+    const wa = selbstFigur.teil.waffe; if (wa) wa.visible = false;   // both hands are for the axe here
+    if (am && hand) { if (wa) am.position.copy(wa.position).sub(hand.position); else am.position.set(0, -0.7, 0.1); am.rotation.set(Math.PI / 2, 0, 0); hand.add(am); }
   }
   const BAU_SPERRE = [77, 133].flatMap((z) => [-4.5, -1.5, 1.5, 4.5].map((x) => ({ x, z })));
   let waffe = 'gewehr', feuerAlt = false, axtGier = null, axtNick = null, duell = null, schulter = 0, weichBahn = null, axtGlut = 0;
@@ -2303,7 +2305,6 @@ async function start() {
         schuss.zielt = zielt; schuss.zellen(st, brenner.weiss ? 'aktiv' : brenner.bereit ? 'bereit' : 'laden', dt); zeigeAbprall();
       } else anzeige.superkraft(sk.ladung, sk.bereit, sk.aktiv > 0 ? sk.aktiv / sk.dauer : 0, handy ? '!' : 'Q');
     }
-    klang.regen(wetter.regen);
     himmel.schritt(dt, kamera, W.fest ? W.fest.mitte : spieler.ort);
     if (W.fest) {   // Brooklyn: the city's shadow is drawn once, what moves gets a soft spot
       W.rissDa(himmel.riss > 0.6); W.stufe((himmel.stufe ?? 0.5) * 2); W.fest.schritt(himmel, bild.r, scene, kamera, spiel.stufe); W.ferne.schritt(kamera.position, spiel.stufe); W.boden.anfang();

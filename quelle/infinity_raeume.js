@@ -8,11 +8,13 @@ const tor = (q, art, name, text) => ({ ...q, farbe: PORTALE.blau.farbe, zeilen: 
 // late or lost: the run goes on, the reward is plain
 const verpasst = (L, titel) => { L.P.lohn.misslungen = true; L.A.banner(titel, 'Only a plain card this time', 2.6, 'rot'); L._abschalten(); };
 
+// the train takes the left track: on the right one stands the open car of the station (brooklynoben.js); 193 = just north of its gate
+export const spur = (linie, q = -2) => linie.map((p) => ({ ...p, x: p.x + p.nx * q, z: p.z + p.nz * q }));
 export const DUELLE = ['bulwark', 'breacher', 'marksman', 'warden', 'commander'];
-// the way of the parkour through Brooklyn: [x, height, z, …]. Tracks 8.2 m, barber 12.1 m, corner house 18.8 m (brooklynplan.js)
+// the way of the parkour through Brooklyn: [x, height, z, …]. Tracks 7.87 m, barber 11.35 m, corner house 18.8 m (brooklynplan.js)
 export const WEG = {
   brocken: [[12.2, 9.3, 9.5], [6.2, 10.4, 6], [0.2, 11.4, 2.6], [-3.6, 13.2, -7.6], [1.6, 14.3, -12], [2.2, 15.5, -18.4], [-0.6, 16.7, -23.8], [-4.6, 17.8, -19.4]],
-  ringe: [[14.5, 8.2, 42], [16.4, 8.2, 27, 'RUN'], [6.2, 10.4, 6, 'JUMP'], [-13, 12.1, -2, 'ROOF'], [1.6, 14.3, -12, 'UP'], [-15, 18.8, -20, 'TOP'], [-24, 8.2, -40, 'LEAP'], [-50, 8.2, -40, 'FINISH']],
+  ringe: [[14.5, 7.87, 42], [16.4, 7.87, 27, 'RUN'], [6.2, 10.4, 6, 'JUMP'], [-16, 11.35, -3, 'ROOF'], [1.6, 14.3, -12, 'UP'], [-15, 18.8, -20, 'TOP'], [-24, 7.87, -40, 'LEAP'], [-50, 7.87, -40, 'FINISH']],
 };
 export const REGELN = {   // the anomalies
   leicht: { name: 'Low gravity', text: 'You weigh a third – and so do they' },
@@ -84,7 +86,7 @@ export const RAUM = {
   // on the roofs of a subway train that drives over Fulton Avenue and brakes above the crossing (Brooklyn only: d.bahn, its railway line)
   zug: {
     start(L, M) {
-      const d = L.d, K = d.kulisse; M.zurueck = { x: d.spieler.k.x, z: d.spieler.k.z }; M.fern = true; M.halt = 298; K.bahnAn(d.bahn, 181);
+      const d = L.d, K = d.kulisse; M.zurueck = { x: d.spieler.k.x, z: d.spieler.k.z }; M.fern = true; M.halt = 298; K.bahnAn(spur(d.bahn), 193);
       RAUM.zug._hin(L);
       const W = L.P.welle < 6 ? ['trooper', 'laeufer', 'trooper', 'laeufer', 'trooper', 'trooper'] : L.P.welle < 14 ? ['trooper', 'trooper', 'bulwark', 'trooper', 'engineer', 'breacher', 'trooper'] : ['trooper', 'bulwark', 'trooper', 'warden', 'trooper', 'breacher', 'marksman', 'trooper'];
       M.robos = W.map((a, i) => { const w = 1 + Math.floor(i * 3 / W.length), q = K.wagenOrt(w, (i % 3) * 3 - 3, i % 2 ? 0.7 : -0.7), g = L.neu(a, q.x, q.z); g.k.y = q.y; g.zustand = 'jagt'; g.wagen = w; return g; });

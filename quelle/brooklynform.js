@@ -38,7 +38,9 @@ export class Form {
     for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const u = d(G[Math.max(0, i - 1)][j], G[Math.min(n - 1, i + 1)][j]), v = d(G[i][rund && !j ? m - 2 : Math.max(0, j - 1)], G[i][rund && j === m - 1 ? 1 : Math.min(m - 1, j + 1)]), k = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = (Math.hypot(...k) || 1) * aus; this._ecke(G[i][j], k.map((q) => q / l), farbe(i, j), st); }
     for (let i = 0; i + 1 < n; i++) for (let j = 0; j + 1 < m; j++) { const a = i0 + i * m + j, b = a + m; if (aus > 0) this.i.push(a, b, b + 1, a, b + 1, a + 1); else this.i.push(a, b + 1, b, a, a + 1, b + 1); }
   }
-  dreieck(a, b, c, col, st, aus) { this.quad(a, b, c, c, col, st, aus); }
+  dreieck(a, b, c, col, st, aus) {   // the quad's empty second half is dropped again
+    this.quad(a, b, c, c, col, st, aus); const i = this.i.splice(-6), p = (q) => [0, 1, 2].map((k) => this.p[q * 3 + k]).join(), voll = (t) => new Set(t.map(p)).size === 3; this.i.push(...[i.slice(0, 3), i.slice(3)].filter(voll).flat());
+  }
   // box; ohne: string of faces to leave out (l r u o v h = -x +x -y +y +z -z); fase: painted-looking bevel on the upright and top edges
   k(x0, x1, y0, y1, z0, z1, col, st, ohne = '', fase = 0) {
     if (fase) return this._fase(x0, x1, y0, y1, z0, z1, col, st, ohne, fase);

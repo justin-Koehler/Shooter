@@ -4,6 +4,7 @@ import { S, F, lcg } from './brooklynform.js';
 import { dachleben } from './brooklynplakate.js';
 import { scheibe, WARE as WARE_L } from './brooklynzimmer.js';
 import { H0, HS, BODEGA, cafe } from './brooklynplan.js';
+import { DACH } from './brooklynoben.js';
 import { fensterEigen } from './bruchplan.js';
 import { ZUSTAND, ZU, TIEFE, oeffnungen, nische } from './brooklynauslage.js';
 
@@ -168,17 +169,19 @@ function ladenfront(f, h, o, r, glas, schilder) {
 }
 
 function dach(f, h, o, r) {
-  const y = H0 + h.n * HS + 0.6, w = h.w, d = h.d, c = F(o.farbe, 0.9);
+  const y = H0 + h.n * HS + 0.6, w = h.w, d = h.d, c = F(o.farbe, 0.9), D = DACH[h.id] || {}, L = D.luecke || {};   // D: walkable roof, its things stand where the boxes are
+  const mauer = (a, e, luecken, teil) => { let p = a; for (const [q, s] of [...(luecken || []), [e, e]]) { if (q - p > 0.05) teil(p, q); p = Math.max(p, s); } };
   f.quad([0, y - 0.25, 0], [w, y - 0.25, 0], [w, y - 0.25, -d], [0, y - 0.25, -d], F('#5d5a58'), S.dach, [0, 1, 0]);
-  for (const [x0, x1, z0, z1] of [[0, 0.32, -d, 0], [w - 0.32, w, -d, 0], [0, w, -d, -d + 0.32]]) { f.k(x0, x1, y - 0.3, y + 0.55, z0, z1, c, S.ziegel, 'u'); f.k(x0 - 0.05, x1 + 0.05, y + 0.55, y + 0.68, z0 - 0.05, z1 + 0.05, F(STEIN, 0.9), S.stein, 'u', 0.03); }
-  const hx = w * (0.2 + 0.4 * r()); f.k(hx, hx + 2.6, y - 0.25, y + 2.3, -d + 1, -d + 4, F(o.farbe, 0.85), S.ziegel, 'u'); f.k(hx - 0.15, hx + 2.75, y + 2.3, y + 2.45, -d + 0.85, -d + 4.15, F('#4a4a4a'), S.dach); f.k(hx + 0.8, hx + 1.7, y - 0.2, y + 1.8, -d + 4, -d + 4.06, F('#5a6a60'), S.lack);
-  for (let i = 0; i < 3; i++) { const x = 1 + r() * (w - 2), z = -2 - r() * (d - 4); if (i) f.zyl(x, z, y - 0.3, y + 0.9 + r() * 0.5, 0.14, 0.14, 8, F('#8d8f8c'), S.metall); else { f.k(x - 0.5, x + 0.5, y - 0.3, y + 1.7, z - 0.4, z + 0.4, c, S.ziegel, 'u'); f.k(x - 0.6, x + 0.6, y + 1.7, y + 1.88, z - 0.5, z + 0.5, F(STEIN), S.stein); f.zyl(x, z, y + 1.88, y + 2.3, 0.16, 0.13, 8, F('#b5653f'), S.stein); } }
+  const P = []; mauer(-d, 0, L.l, (a, e) => P.push([0, 0.32, a, e])); mauer(-d, 0, L.r, (a, e) => P.push([w - 0.32, w, a, e])); mauer(0, w, L.h, (a, e) => P.push([a, e, -d, -d + 0.32]));
+  for (const [x0, x1, z0, z1] of P) { f.k(x0, x1, y - 0.3, y + 0.55, z0, z1, c, S.ziegel, 'u'); f.k(x0 - 0.05, x1 + 0.05, y + 0.55, y + 0.68, z0 - 0.05, z1 + 0.05, F(STEIN, 0.9), S.stein, 'u', 0.03); }
+  const hw = w * (0.2 + 0.4 * r()), hx = D.haube || hw; f.k(hx, hx + 2.6, y - 0.25, y + 2.3, -d + 1, -d + 4, F(o.farbe, 0.85), S.ziegel, 'u'); f.k(hx - 0.15, hx + 2.75, y + 2.3, y + 2.45, -d + 0.85, -d + 4.15, F('#4a4a4a'), S.dach); f.k(hx + 0.8, hx + 1.7, y - 0.2, y + 1.8, -d + 4, -d + 4.06, F('#5a6a60'), S.lack);
+  for (let i = 0; i < 3; i++) { const rx = 1 + r() * (w - 2), rz = -2 - r() * (d - 4), [x, z] = !D.haube ? [rx, rz] : i ? D.rohr[i - 1] : D.schlot; if (i) f.zyl(x, z, y - 0.3, y + 0.9 + r() * 0.5, 0.14, 0.14, 8, F('#8d8f8c'), S.metall); else { f.k(x - 0.5, x + 0.5, y - 0.3, y + 1.7, z - 0.4, z + 0.4, c, S.ziegel, 'u'); f.k(x - 0.6, x + 0.6, y + 1.7, y + 1.88, z - 0.5, z + 0.5, F(STEIN), S.stein); f.zyl(x, z, y + 1.88, y + 2.3, 0.16, 0.13, 8, F('#b5653f'), S.stein); } }
   if (h.terrasse) {   // roof terrace: deck, parasol, plants, string of lamps
-    f.k(1, w - 1, y - 0.2, y - 0.12, -6.4, -1, F('#a9764a'), S.holz); for (let i = 0; i <= 6; i++) { const x = 1 + i * (w - 2) / 6; f.stab([x, y, -0.9], [x, y + 1.5, -0.9], 0.05, F(EISEN), S.metall); if (i < 6) { f.stab([x, y + 1.35, -0.9], [x + (w - 2) / 6, y + 1.35, -0.9], 0.04, F(EISEN), S.metall); f.kugel(x + (w - 2) / 12, y + 1.75, -0.9, 0.1, 8, F('#ffd890'), S.leucht); } }
+    f.k(1, w - 1, y - 0.2, y - 0.12, -6.4, -1, F('#a9764a'), S.holz); for (let i = 0; i <= 6; i++) { if ((L.lichter || []).includes(i)) continue; const x = 1 + i * (w - 2) / 6; f.stab([x, y, -0.9], [x, y + 1.5, -0.9], 0.05, F(EISEN), S.metall); if (i < 6) { f.stab([x, y + 1.35, -0.9], [x + (w - 2) / 6, y + 1.35, -0.9], 0.04, F(EISEN), S.metall); f.kugel(x + (w - 2) / 12, y + 1.75, -0.9, 0.1, 8, F('#ffd890'), S.leucht); } }
     for (const [x, c1] of [[w * 0.3, '#d9582c'], [w * 0.68, '#2f7f8a']]) { f.zyl(x, -3.2, y - 0.1, y + 2.2, 0.03, 0.03, 6, F('#e6e0d0'), S.metall); f.zyl(x, -3.2, y + 1.95, y + 2.5, 1.5, 0.05, 8, F(c1), S.stoff, 'u'); f.zyl(x, -3.2, y + 0.6, y + 0.66, 0.5, 0.5, 12, F('#c99a62'), S.holz, 'ou'); } for (let i = 0; i < 5; i++) { const x = 1.4 + i * (w - 2.8) / 4; f.k(x - 0.4, x + 0.4, y - 0.1, y + 0.35, -1.6, -1.1, F('#7a4128'), S.holz, 'u', 0.03); f.kugel(x, y + 0.65, -1.35, 0.42, 8, F(i % 2 ? '#5f7d2c' : '#7a8f35'), S.gras); }
-  } else { const x = w * 0.72, z = -d * 0.62; f.k(x - 0.9, x + 0.9, y - 0.25, y + 0.95, z - 0.6, z + 0.6, F('#a9aeb0'), S.metall, 'u', 0.05); f.zyl(x, z, y + 0.95, y + 1.1, 0.48, 0.48, 14, F('#5a6064'), S.metall); f.k(x + 0.9, x + 2.4, y + 0.1, y + 0.5, z - 0.2, z + 0.2, F('#989da0'), S.metall, 'u'); f.stab([w * 0.2, y, -d * 0.8], [w * 0.2, y + 4.2, -d * 0.8], 0.06, F(EISEN), S.metall); for (let i = 0; i < 4; i++) f.stab([w * 0.2 - 0.7 + i * 0.1, y + 3 + i * 0.3, -d * 0.8], [w * 0.2 + 0.7 - i * 0.1, y + 3 + i * 0.3, -d * 0.8], 0.035, F(EISEN), S.metall); }
-  if (!h.kulisse && !h.terrasse) dachleben(f, h, y, r);
-  if (h.tank) wassertank(f, w * 0.5 + (r() - 0.5) * w * 0.3, y - 0.25, -d * 0.42);
+  } else { const x = w * 0.72, z = -d * 0.62; f.k(x - 0.9, x + 0.9, y - 0.25, y + 0.95, z - 0.6, z + 0.6, F('#a9aeb0'), S.metall, 'u', 0.05); f.zyl(x, z, y + 0.95, y + 1.1, 0.48, 0.48, 14, F('#5a6064'), S.metall); f.k(x + 0.9, x + 2.4, y + 0.1, y + 0.5, z - 0.2, z + 0.2, F('#989da0'), S.metall, 'u'); const [ax, az] = D.antenne || [w * 0.2, -d * 0.8]; f.stab([ax, y - 0.2, az], [ax, y + 4.2, az], 0.06, F(EISEN), S.metall); for (let i = 0; i < 4; i++) f.stab([ax - 0.7 + i * 0.1, y + 3 + i * 0.3, az], [ax + 0.7 - i * 0.1, y + 3 + i * 0.3, az], 0.035, F(EISEN), S.metall); }
+  if (!h.kulisse && !h.terrasse) dachleben(f, h, y, r, D);
+  if (h.tank) wassertank(f, D.tank || w * 0.5 + (r() - 0.5) * w * 0.3, y - 0.25, -d * 0.42);
 }
 export const TANKS = [];   // where they stand in the world, for the drops (brooklynanomalie.js)
 export function wassertank(f, x, y, z) {
@@ -212,7 +215,7 @@ export function baueHaus(f, h, glas, schilder) {
   }); else seite(h.w, -h.d, Math.PI, h.w, !h.kulisse || sicht.includes('h'));
   if (sicht.includes('h')) f.in(h.w, 0, -h.d, Math.PI, () => feuertreppe(f, h.w * 0.35, 4.2, o));
   dach(f, h, o, r);
-  if (h.offen) bodegaInnen(f, h, r); if (h.durch) cafeInnen(f, h, r);
+  if (h.offen) bodegaInnen(f, h, r); if (h.durch && h.id !== 'musik') cafeInnen(f, h, r);   // the record shop: brooklynplatten.js
 }
 
 function cafeInnen(f, h, r) {
