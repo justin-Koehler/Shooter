@@ -1,3 +1,5 @@
+import { TRIO_IDS } from './heldenkonfig.js';
+import { wendeHeld, zurueck as heldZurueck } from './infinity_helden.js';
 import { realitaet } from './infinitybau.js';
 // Heldenstadt – Start, die Modi (Menü, Kampagne, Wellen, freies Erkunden) und die Hauptschleife.
 import * as THREE from 'three';
@@ -514,10 +516,12 @@ async function start() {
   const skillTabellen = { funke: FUNKE, faust: FAUST, blitz: BLITZ_WERTE, axt: AXT };
   // permanent skills first, then the cards of the running Infinity run on top (they never reach the save)
   let infBoni = null, infBasis = null;
-  const infWende = () => { if (infBoni) wendeKarten(infBoni, { FUNKE, AXT, blaster, spieler }, infBasis); };
+  let infIch = null;
+  const infWende = () => { heldZurueck(); if (!infBoni) return; wendeKarten(infBoni, { FUNKE, AXT, blaster, spieler }, infBasis); if (spiel.heldId !== 'funke' && infIch) wendeHeld(spiel.heldId, infIch.stufen, infIch.plus, infBoni.tempo); };
   const wendeSkill = (st, T) => { schw.skala.zurueck(); wendeSkillRoh(st, T); infWende(); schw.skaliere(); };
   schw.tabellen = () => { schw.skaliere(); Blaster.endlos = schw.satz.munition; };
-  const infAnwenden = (b) => {
+  const infAnwenden = (b, ich = null) => {
+    infIch = ich;
     if (b && !infBasis) infBasis = merkeBasis({ blaster, spieler });
     if (!b && infBasis) { Object.assign(blaster, infBasis.blaster); Object.assign(spieler, infBasis.spieler); infBasis = null; }
     infBoni = b; wendeSkill(skill, skillTabellen);
@@ -761,7 +765,7 @@ async function start() {
   let wunschSeed = null;   // 'Play this seed' from the comic shelf
   // the photographer of the comic page (comicstudio.js): made when the first run ends
   let studio = null;
-  const comicStudio = () => studio || (studio = new Studio({ renderer: bild.r, scene, himmel: himmel.kuppel, modell: mHelden && mHelden.held_funke, axt: () => axtModell(), raum, extra: () => gefecht.extra, werte: (art) => ARTEN[art],
+  const comicStudio = () => studio || (studio = new Studio({ renderer: bild.r, scene, himmel: himmel.kuppel, modell: () => mHelden && (mHelden['held_' + spiel.heldId] || mHelden.held_funke), wer: () => spiel.heldId, axt: () => (spiel.heldId === 'funke' ? axtModell() : null), raum, extra: () => gefecht.extra, werte: (art) => ARTEN[art],
     gegner: (art) => { const a = ARTEN[art] || ARTEN.trooper; return art === 'krabbler' || art === 'koloss' ? null : a.aegis ? aegisFigur(art) : gefecht.bild._figur(a.basis || art, a); },
     boss: (wer) => (wer === 'schrott' ? bossFigur('schrott', gefecht.bild._figur('brecher', ARTEN.brecher), 1.35) : wer === 'echo' ? echoFigur(mHelden && mHelden.held_funke) : bossFigur(wer, aegisFigur(wer === 'schaffner' ? 'commander' : 'engineer'), 1.7)),
     verstecke: () => [gefecht.bild.gruppe, selbstFigur, ...infBild.alles()], plaetze: (x, z) => gefecht.plaetze(5, [x, z], 3, 26) }));
@@ -774,7 +778,7 @@ async function start() {
     strahl: (x, y, z, g) => infBild.strahl(x, y, z, g.k.x, g.k.y + g.a.h * 0.6, g.k.z),
     figur: (n) => (n === 'putz' ? putzroboter : n === 'echo' ? () => echoFigur(mHelden && mHelden.held_funke) : n === 'schrott' ? null : () => bossFigur(n, aegisFigur({ schaffner: 'commander', architekt: 'engineer', laeufer: 'trooper' }[n]), { schaffner: 1.7, architekt: 1.75 }[n] || 1)),
     studio: () => comicStudio(), kulisse: rissKulisse, raum, bahn: brooklyn && GB ? GB.linie : null, versetze: (x, y, z, gier) => { Object.assign(spieler.k, { x, y, z, vy: 0 }); spieler.vx = spieler.vz = 0; if (spieler.slide) spieler.slideEnde(); if (gier !== undefined) { spieler.gier = gier; spieler.nick = 0; } }, hand: (w) => { waffe = w; }, bossMusik: (an) => { lauf.scheinboss = an; },
-    sag: (t) => { stimme.sag('funke', t, 'leise'); anzeige.hinweis(t, 3); }, gewehrSchaden: () => FUNKE.gewehr.schaden * brenner.faktor,
+    held1: () => spiel.heldId, sag: (t) => { if (spiel.heldId === 'funke') stimme.sag('funke', t, 'leise'); anzeige.hinweis(t, 3); }, gewehrSchaden: () => FUNKE.gewehr.schaden * brenner.faktor,
     mitAxt: () => waffe === 'axt', zeit: (n) => setzeZeit(url.get('zeit') || (n === 'abend' ? ZEIT0 : n)),
     seed: () => { const w = wunschSeed; wunschSeed = null; return w ?? leseSeed(url.get('seed'), Date.now()); }, wahlMenue: (...a) => menue.wahl(...a), fusionZeigen: (f, neu) => fusionsShow(f, neu),
     blitz: (x, y, z, art) => { _o.set(x, y, z); schuss.funkenWurf(_o, { x: 0, y: 1, z: 0 }, art === 'wand' ? 10 : 24, FEUER, 9); klang.blech(Math.hypot(x - spieler.k.x, z - spieler.k.z) / 20, art !== 'wand'); if (art !== 'wand') haltBild = Math.max(haltBild, 0.03); }, knall: (x, y, z, K) => flaschenKnallt(x, y, z, K),
@@ -828,7 +832,7 @@ async function start() {
     if (spiel.entwickler) spiel.entwickler.werte.loesen();
     klang.start(); stimme.lade(); stimme.still(); platz.weg(); platzGast.weg(); aegisLauf.weg(); training.weg();
     platz = art === 'infinity' ? infinity : plaza;
-    if ((art === 'infinity' || lockdown) && spiel.heldId !== 'funke') waehleHeld('funke');   // the cards are Funke's
+    if ((lockdown && spiel.heldId !== 'funke') || (art === 'infinity' && !TRIO_IDS.includes(spiel.heldId))) waehleHeld('funke');
     if (fokus && art === 'kampagne' && spiel.heldId !== FOKUS.held) waehleHeld(FOKUS.held);   // the focus chapter is Funke's story
     if (gefecht.fern && art !== 'mit') gefecht.gastEnde();
     if (bruchspiel) bruchspiel.neu();

@@ -404,3 +404,24 @@ test('portals only stand where the player can walk', () => {
   assert.ok(erreichbar(new Raum([]), k).length > 200);
   const zu = new Raum([wand(-4, 4, -4, -3), wand(-4, 4, 3, 4), wand(-4, -3, -4, 4), wand(3, 4, -4, 4)]); assert.ok(erreichbar(zu, k).length < 12);
 });
+
+import { HELDENKARTEN, TABELLE, wendeHeld, zurueck, heldenAenderung, werteMit } from '../quelle/infinity_helden.js';
+import { kartenFuer, passt } from '../quelle/infinity_karten.js';
+test('Infinity heroes: every card of Ballast, Patch, Ori and Chalk changes his numbers, shows it, and everything is put back', () => {
+  const alles = () => JSON.stringify(TABELLE), vorher = alles();
+  assert.equal(new Set(HELDENKARTEN.map((k) => k.id)).size, HELDENKARTEN.length);
+  for (const k of HELDENKARTEN) {
+    assert.ok(k.name && k.text && zeichen(k.id).includes('<svg') && kunst(k.id).startsWith('<svg'), k.id); assert.equal(karte(k.id), k);
+    let alt = vorher; for (let n = 1; n <= k.max; n++) { wendeHeld(k.held, { [k.id]: n }); assert.notEqual(alles(), alt, `${k.id} level ${n}`); assert.ok(!/null|NaN/.test(alles()) || /null/.test(vorher), k.id); alt = alles(); }
+    zurueck(); assert.equal(alles(), vorher, k.id);
+    const A = heldenAenderung(k, {}); assert.ok(A.length && A.every((a) => a.alt !== a.neu && !/NaN|undefined/.test(a.alt + a.neu)), k.id); assert.ok(heldenAenderung(k, { [k.id]: 1 }, {}, true) !== null);
+  }
+  for (const held of Object.keys(TABELLE)) {
+    const K = kartenFuer(held), voll = Object.fromEntries(K.map((k) => [k.id, k.max])), plus = Object.fromEntries(K.map((k) => [k.id, 1]));
+    assert.ok(K.reduce((n, k) => n + k.max, 0) >= 30 && K.some((k) => k.rang === 4 && k.held)); wendeHeld(held, voll, plus, 0.14);
+    for (const [p, q] of werteMit(held, voll, plus)) for (const x of [q.neu].flat()) assert.ok(x > 0 && Number.isFinite(x), `${held} ${p} ${x}`); zurueck(); assert.equal(alles(), vorher);
+    for (let e = 1; e < 30; e++) { const L = angebot(() => ((e * 7919) % 97) / 97, {}, { held, ebene: e, fluch: 1 }); assert.equal(L.length, 3); for (const k of L) assert.ok(k.vorrat || passt(k, held), `${held} ${k.id}`); }
+    for (const g of gesetzWahl(() => 0.4, {}, 3, held)) assert.ok(passt(g, held)); assert.ok(sternbild(voll, [], held).includes(HELDENKARTEN.find((k) => k.held === held).name));
+    const W = welt(11); W.L.d.held1 = () => held; W.L.beginne(0); W.weiter(30); assert.equal(W.L.P.welle, 30); for (const id of Object.keys(W.L.P.regeln.spieler.get('ich').stufen)) assert.ok(passt(karte(id), held), `${held} got ${id}`); W.L.weg();
+  }
+});

@@ -58,9 +58,10 @@ export class Studio {
 
   // --- staging
   _held() {
-    if (this.J === undefined) {
-      this.J = null;
-      if (this.d.modell) { const J = this.J = new Heldfigur(this.d.modell, heldStoff); J.waffe(false); if (J.rueckenaxt) J.rueckenaxt(false); this.axt = this.d.axt && this.d.axt(); }
+    const wer = this.d.wer ? this.d.wer() : 'funke';
+    if (this.J === undefined || this.wer !== wer) {
+      this.J = null; this.wer = wer; const M = typeof this.d.modell === 'function' ? this.d.modell() : this.d.modell;
+      if (M) { const J = this.J = new Heldfigur(M, heldStoff); J.waffe(false); if (J.rueckenaxt) J.rueckenaxt(false); this.axt = this.d.axt && this.d.axt(); }
     }
     return this.J;
   }

@@ -25,7 +25,7 @@ await s.addInitScript(() => {
   window.requestAnimationFrame = (f) => { if (window.__uhr === null) return echt(f); window.__raf = f; return 1; };
   performance.now = () => (window.__uhr === null ? jetzt() : window.__uhr);
 });
-await s.goto(`http://localhost:${srv.address().port}/?auto=1&stufe=niedrig&stadt=${process.env.STADT || 'lichthafen'}&modus=${process.env.MODUS || 'infinity'}&welle=${AB}&seed=${seed}`);
+await s.goto(`http://localhost:${srv.address().port}/?auto=1&stufe=niedrig&stadt=${process.env.STADT || 'lichthafen'}&modus=${process.env.MODUS || 'infinity'}&welle=${AB}&seed=${seed}${process.env.HELD ? `&held=${process.env.HELD}` : ''}`);
 await s.waitForFunction('window.__bereit === true', null, { timeout: 240000 });
 await s.evaluate(() => { window.__uhr = performance.now(); const B = window.__spiel.bild, Z = B.zeichne; window.__zeichne = () => Z.call(B); B.zeichne = () => {}; });
 await s.waitForFunction('window.__raf !== null', null, { timeout: 60000 });

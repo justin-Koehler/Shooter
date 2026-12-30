@@ -50,6 +50,7 @@ export class InfinityLauf extends PlatzLauf {
     const P = super.beginne(0), d = this.d, R = liesRekord(d.merk.hol(SPEICHER));
     P.s = new InfinityPunkte(d.held.mass, d.held.max); P.alt = R; P.rekord = R.ebene; P.best = R.punkte;
     P.regeln = new InfinityRegeln(d.seed(), [ICH]);
+    P.regeln.held = d.held1 ? d.held1() : 'funke';   // whose cards
     P.regeln.ebene = P.welle = Math.max(0, ab - 1);
     P.raum = null; P.spaeter = []; P.markeUhr = 0; P.dunkel = false; P.t = 0; P.rest = 0; P.tore = null;
     P.schwung = 0; P.sturmUhr = 0; P.glutPlus = 0; P.turmBis = 0; P.alarm = false; P.funde = liesFunde(d.merk.hol(FUNDE_SPEICHER)); P.fus = new Set();
@@ -73,7 +74,7 @@ export class InfinityLauf extends PlatzLauf {
   get faktor() { const B = this.P.s.b, h = this.d.held; return Math.min(DECKEL.faktor, (1 + B.wucht) * (B.atem && h.leben < h.max * 0.3 ? 1 + B.atem : 1)); }
   _boni() {
     const P = this.P, d = this.d;
-    P.s.b = P.regeln.boni(ICH); d.anwenden(P.s.b); P.takt0 = d.blaster.takt; Object.assign(P.wunder, { raub: P.s.b.raub, befehl: P.s.b.befehl, knallF: 1 + P.s.b.knall }); Object.assign(d.held, { nurBlut: !!P.s.b.nurBlut, heilBis: 1 + P.s.b.heilBis });
+    P.s.b = P.regeln.boni(ICH); d.anwenden(P.s.b, this.ich); P.takt0 = d.blaster.takt; Object.assign(P.wunder, { raub: P.s.b.raub, befehl: P.s.b.befehl, knallF: 1 + P.s.b.knall }); Object.assign(d.held, { nurBlut: !!P.s.b.nurBlut, heilBis: 1 + P.s.b.heilBis });
     P.reihe = symbolReihe(this._habe());
     d.held.max = P.max0 + P.s.mehrLeben * P.s.mass; d.held.leben = Math.min(d.held.leben, d.held.max);
     const F = P.regeln.fusionen(ICH);
@@ -102,8 +103,8 @@ export class InfinityLauf extends PlatzLauf {
     const P = this.P, p = this.ich, pl = P.plan, B = buende(p.stufen), li = (L) => L.map((x) => `<li>${x}</li>`).join('');
     const jetzt = [...(P.laeuft && pl && pl.farbe && !pl.ruhig && pl.farbe !== 'blau' ? [`${PORTALE[pl.farbe].name}: ${PORTALE[pl.farbe].lohn}`] : []), ...(P.dunkel ? ['Blackout'] : []), ...(P.laeuft && pl && pl.verdreht ? ['Twisted room: every robot carries a mark'] : []),
       ...[...P.wunder.kennt].map((m) => `${MARKEN[m].name}: ${MARKEN[m].text}`), ...p.opfer.map((id) => `Sacrifice – ${opfer(id).name}: ${opfer(id).text}`), ...P.regeln.flueche(ICH).map((f) => `Curse – ${f.name}: ${f.preis}`), ...(p.leihe ? [`Lent by the Law of Chaos: ${karte(p.leihe).name}`] : []), ...(P.turmBis >= P.welle ? [`The turret stays until level ${P.turmBis}`] : []), ...(P.s.extra ? [`Extra lives: ${P.s.extra}`] : [])];
-    return `<header><h2>Your build</h2><p>Level ${P.welle} · ${realitaet(P.regeln.seed, P.welle)} · Domain: <b>${domaene(p.stufen)}</b></p></header><div class="stern">${sternbild(p.stufen, P.funde)}<p id="inf-tipp">Point at a star to see what it does. “?” is a fusion nobody has found yet.</p></div>
-      <section><h3>Real numbers</h3><dl>${zahlen(p.stufen, p.opfer, P.grund, p.plus).map((x) => `<dt>${x.name}</dt><dd${x.neu ? ' class="neu"' : ''}>${x.wert}</dd>`).join('')}</dl>
+    return `<header><h2>Your build</h2><p>Level ${P.welle} · ${realitaet(P.regeln.seed, P.welle)} · Domain: <b>${domaene(p.stufen, P.regeln.held)}</b></p></header><div class="stern">${sternbild(p.stufen, P.funde, P.regeln.held)}<p id="inf-tipp">Point at a star to see what it does. “?” is a fusion nobody has found yet.</p></div>
+      <section><h3>Real numbers</h3><dl>${zahlen(p.stufen, p.opfer, P.grund, p.plus, P.regeln.held).map((x) => `<dt>${x.name}</dt><dd${x.neu ? ' class="neu"' : ''}>${x.wert}</dd>`).join('')}</dl>
       <h3>Synergies</h3><ul class="bund">${B.length ? li(B.map((x) => `<b>${x.a} + ${x.b}</b> ${x.text}`)) : li(['Cards that fit together are joined by a line.'])}</ul>
       <h3>Modifiers</h3><ul>${jetzt.length ? li(jetzt) : li(['None'])}</ul></section><footer><kbd>Tab</kbd> back to the fight</footer>`;
   }
@@ -469,7 +470,7 @@ gefallen() {
     const E = raus ? null : merkEcho(P.welle, ich.genommen);
     if (E) d.merk.setz(ECHO_SPEICHER, JSON.stringify(E));   // the next run may meet it
     if (!P.panels) { if (d.studio) this._fotos(); else P.panels = this._panels(); }
-    const F = new Set(ich.opfer), A2 = ausgabe({ held: 'funke', ebene: P.welle, punkte: s.punkte, kills: s.roboter, zeit: t, hieb: C.hieb, serie: werte.serie, combo: s.besteCombo, geheim: P.stat.geheim, von: C.von || 'The fracture', chef: !!(C.vonWem && C.vonWem.boss), seed: R.seed, raus, heil, bosse: Array.isArray(R.bosse) ? R.bosse.length : R.bosse, tiefst: C.tiefst, erste: !A.laeufe,
+    const F = new Set(ich.opfer), A2 = ausgabe({ held: R.held, ebene: P.welle, punkte: s.punkte, kills: s.roboter, zeit: t, hieb: C.hieb, serie: werte.serie, combo: s.besteCombo, geheim: P.stat.geheim, von: C.von || 'The fracture', chef: !!(C.vonWem && C.vonWem.boss), seed: R.seed, raus, heil, bosse: Array.isArray(R.bosse) ? R.bosse.length : R.bosse, tiefst: C.tiefst, erste: !A.laeufe,
       fluch: Object.keys(ich.stufen).filter((id) => ich.stufen[id] > 0 && karte(id) && karte(id).fluch).length + F.size, funde: P.stat.neu.length, neu, stufen: ich.stufen, fusionen: [...P.fus], paare: buende(ich.stufen), panels: P.panels, datum: Date.now() });
     d.menue.ende({
       ausgabe: A2,
