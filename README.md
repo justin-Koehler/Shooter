@@ -107,7 +107,7 @@ Die lokale Testinstallation kann die Lockdatei verändern. Vor einem Commit prü
 |---|---|---|
 | Scribbler (Kreidefarbe, ohne Magazin) | Linke Maustaste | FIRE |
 | Zeichnen: halten, malen, loslassen. Linie = WALL, Kreis = BUBBLE, Dreieck = BOUNCE, Stern = POP | Rechte Maustaste | DRAW halten und ziehen |
-| Slide mit Farbspur | Shift | SLIDE |
+| Paint Surf: antippen für einen Schub, halten zum Weiterfahren; kostet Farbe, keine Abklingzeit | Shift | SURF |
 | Radierer: löscht Geschosse und eigene Zeichnungen | E | ERASE |
 | Tag (Nahkampf) | V | MELEE |
 | MASTERPIECE: Doodle rufen, danach Ziel zuweisen | Q | SUPER |
