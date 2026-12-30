@@ -3,5 +3,7 @@
 // plan: collision (no graphics); nah: the detailed picture (Form with the surfaces S of brooklynform.js), drawn near by;
 // fern: the simple picture for far away (surfaces WAND, GLATT, LEUCHT of brooklynferndaecher.js). World coordinates.
 import { DOWNTOWN } from './stadt_downtown.js';
+import { ZENTRUM } from './stadt_zentrum.js';
+import { ZERO } from './stadt_zero.js';
 
-export const TEILE = [...DOWNTOWN];
+export const TEILE = [...DOWNTOWN, ...ZENTRUM, ...ZERO];

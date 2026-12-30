@@ -80,7 +80,7 @@ export function stadtplan() {
     metro9: (b) => zeile(b.nr, b.x1, b.z0, N, b.x1 - b.x0, 't', 4), helios: () => {}, hauptquartier: () => {},
     fabrik: (b) => { zeile(b.nr, b.x0, b.z1, 0, b.x1 - b.x0, 'f', 14); zeile(b.nr, b.x1, b.z0, N, b.x1 - b.x0, 'f', 14); zeile(b.nr, b.x1, b.z1 - 40, O, 72, 'f', 12); },
     schrott: (b) => { zeile(b.nr, b.x1, b.z0, N, b.x1 - b.x0, 'f', 16); }, gueter: (b) => zeile(b.nr, b.x0 + 40, b.z1, 0, b.x1 - b.x0 - 40, 'f', 14), aegis: (b) => zeile(b.nr, b.x0, b.z1, 0, b.x1 - b.x0, 'f', 20),
-    bruch: (b) => { if (b.z1 - b.z0 > 40) rand(b, 'z', 13, 'w', 6); }, kraftwerk: (b) => { if (b.z0 < 200) zeile(b.nr, b.x0, b.z1, 0, b.x1 - b.x0, 'f', 16); },
+    bruch: (b) => { if (b.z1 - b.z0 < 40) return; const n = haeuser.length; rand(b, 'z', 13, 'w', 6); haeuser.splice(n, haeuser.length - n, ...haeuser.slice(n).filter((h) => h.z < -350 || h.z > -243)); }, kraftwerk: (b) => { if (b.z0 < 200) zeile(b.nr, b.x0, b.z1, 0, b.x1 - b.x0, 'f', 16); },
     gleise: () => {}, lager: (b) => zeile(b.nr, b.x0, b.z0, WE, b.z1 - b.z0, 'f', 6), container: () => {},
   };
   for (const b of BLOECKE) FUELLE[b.art](b);
