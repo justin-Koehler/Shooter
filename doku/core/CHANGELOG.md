@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- Ton: Kaffee, Bank, Karussell mit Walzer, Bahn, Comicseiten, neue Orte und Rettungen klingen in der offenen Welt (`weltklang.js`).
 - Ton: Die Figuren sprechen jetzt (Funke, Ruiz, Voss und die anderen in Mission 01, Lockdown und der offenen Welt).
 - **Oris Anzeige an der Figur** (Justin): Papierstapel in den Ärmeln = Blätter, Flieger am Handrücken = Shift, rotes Blatt zwischen den Fingern = E, steckende Klingen glimmen bei bereitem Rückruf, faltbare Gegner tragen rote Faltlinien, Sen wird golden, wenn SENBAZURU lädt. Regeln und Werte unverändert (`quelle/orianzeige.js`)
 - Funke: Druckluftflaschen, Tragegestell und Axt am Rücken sitzen gerade; die Körperhaltung hatte sie krumm gebogen (`helden_funke.py`, `helden.glb`)
