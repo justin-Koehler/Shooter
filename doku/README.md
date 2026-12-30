@@ -8,6 +8,7 @@
 | [Report](../Report.md) | Verbindliche Designrichtung, Bestandsanalyse, Story, Helden und Infinity |
 | [Missionsbuch](story/genesis-missionen.md) | 16 Missionen mit Szenen, Zielen, Wendungen und Checkpoints |
 | [Kampagne mit Funke](story/genesis-kampagne-funke.md) | Justins ausführliche Kampagne vom 30.12.2026 mit Funke statt Ricochet, Designvorschlag |
+| [Spieldesign](spieldesign.md) | Justins Gameplay- und Game-Design im Wortlaut, mit Hinweis auf Funke statt Ricochet |
 | [Fahrplan](fahrplan.md) | Reihenfolge, Prüfungen und Fortschrittsfelder |
 | [Technischer Plan](plan.md) | Module, Zustände, Daten und technische Abnahme |
 | [Gestaltung](entwurf.md) | Bildsprache, Stadt und Spielgefühl |
