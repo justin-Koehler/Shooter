@@ -166,6 +166,7 @@ Die Reihenfolge ist unser Vorschlag.
 | P2 | Geräusche für Händler, Portale und Fusion, Richtungshinweise | geplant |
 | | Zwischensequenzen, zweite Fassung (PR 27) | fertig, wartet auf Justins Urteil |
 | P1 | Zwischensequenzen der ersten 20 Minuten: `einsatz`, `sekunden`, `druckwelle`, `erwachen` (PR 27) | fertig, QA offen, wartet auf Justins Urteil |
+| P1 | Zwischensequenzen: neue Figuren für Captain Ruiz und die Feuerwehr einsetzen (Justin, 30.12., 19:51) | wartet auf die Figuren vom Character Artist |
 | | Zwischensequenzen 03 bis 05, 07, 08 | **pausiert** |
 | | Voss und Sophie | Justin |
 
