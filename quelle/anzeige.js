@@ -10,7 +10,7 @@ export class Anzeige {
     this.hud = $('hud');
     this.e = {};
     for (const id of ['rot', 'woher', 'marker', 'heilung', 'auftrag', 'auftrag-text', 'auftrag-weg', 'pfeil', 'meter', 'welle', 'welle-text', 'welle-rest', 'bossleiste', 'boss-name', 'boss-titel', 'boss-zahl', 'boss-balken', 'boss-nach', 'boss-haltung', 'boss-haltung-balken', 'sieg', 'sieg-gross', 'sieg-klein', 'gefallen-klein', 'leben-nach', 'ausdauer', 'ausdauer-balken',
-      'banner', 'banner-gross', 'banner-klein', 'leben', 'leben-balken', 'leben-zahl', 'punkte', 'funk', 'funk-wer', 'funk-text', 'gefallen', 'hinweis', 'karte', 'combo', 'combo-x', 'combo-n', 'combo-balken']) this.e[id] = $(id);
+      'banner', 'banner-gross', 'banner-klein', 'leben', 'leben-balken', 'leben-zahl', 'punkte', 'funk', 'funk-wer', 'funk-text', 'gefallen', 'hinweis', 'karte', 'combo', 'combo-x', 'combo-n', 'combo-balken', 'inf-lauf', 'inf-zeilen', 'inf-karten']) this.e[id] = $(id);
     this.alt = {};
     this.rot = 0; this.woher = 0; this.markerUhr = 0; this.bannerUhr = 0; this.funkUhr = 0; this.funkVoll = ''; this.funkN = 0; this.hinweisUhr = 0;
     this.zeit = 0; this.kartenUhr = 0;
@@ -104,7 +104,7 @@ export class Anzeige {
 
   modus(art) {
     this.hud.className = 'modus-' + art + (this.heldId ? ' held-' + this.heldId : '') + (this.hud.classList.contains('ulti-eigen') ? ' ulti-eigen' : ''); this.alt.zust = null; document.body.classList.remove('zeitlupe');
-    this.ziel(''); this.weg(null); this.boss(null); this.e.sieg.classList.remove('an'); this.welle(null); this.punkte(null); this.combo(0); this.gefallen(false);
+    this.ziel(''); this.weg(null); this.boss(null); this.e.sieg.classList.remove('an'); this.welle(null); this.lauf(null); this.punkte(null); this.combo(0); this.gefallen(false);
     this.funkUhr = 0; this._an('funk', false); this.bannerUhr = 0; this._an('banner', false);
     this.rot = 0; this.woher = 0;
   }
@@ -269,6 +269,13 @@ export class Anzeige {
     const s = this.e.sieg; s.classList.remove('an'); void s.offsetWidth; s.classList.add('an');
   }
 
+  // Infinity: small panel on the right. zeilen: [[label, value]], habe: signs of the build (HTML of our own) or null
+  lauf(zeilen, habe = '') {
+    this._an('inf-lauf', !!zeilen); if (!zeilen) return;
+    const t = zeilen.map(([a, b]) => `<div><small>${a}</small><b>${b}</b></div>`).join('');
+    if (this.alt.infZ !== t) { this.alt.infZ = t; this.e['inf-zeilen'].innerHTML = t; }
+    if (this.alt.infK !== habe) { this.alt.infK = habe; this.e['inf-karten'].innerHTML = habe; }
+  }
   welle(text, rest = '') { this._an('welle', text !== null); if (text !== null) { this._text('welle-text', text); this._text('welle-rest', rest); } }
   punkte(n) { this._an('punkte', n !== null); if (n !== null) this._text('punkte', n.toLocaleString('de-DE')); }
   // plaza combo under the score: multiplier, count and a bar that runs down; Overdrive shows in the same place

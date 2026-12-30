@@ -12,8 +12,8 @@ const steg = (z) => { const o = anLinie(z), q = (STEG.q0 + STEG.q1) / 2; return 
 export const ROBOTER = [
   { was: 'frei auf der Straße', art: 'trooper', weg: [s(0.6, 45)] },
   { was: 'vor der Backsteinwand, der Schild zeigt immer zu dir: über die Wand treffen', art: 'bulwark', weg: [s(-9.2, 37)] },
-  { was: 'in Deckung hinter dem Transporter', art: 'trooper', weg: [s(4.7, 30)] },
-  { was: 'läuft quer über die Straße', art: 'trooper', tempo: 3, weg: [s(-4.4, 26.5), s(4.4, 26.5)] },
+  { was: 'in Deckung hinter dem Transporter', art: 'trooper', weg: [s(3.2, 24.2)] },
+  { was: 'läuft quer über die Straße', art: 'trooper', tempo: 3, weg: [s(-6.9, 26.5), s(1.1, 26.5)] },
   { was: 'oben auf dem Steg an den Hochbahnträgern', art: 'trooper', weg: [steg(34)] },
 ];
 

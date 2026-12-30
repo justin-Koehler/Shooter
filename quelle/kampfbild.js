@@ -104,7 +104,10 @@ function katerFigur() {
   return g;
 }
 
+// looks of targets other files bring along: { art: () => Object3D } (infinitybild.js)
+export const ZIELBILD = {};
 function ersatzZiel(art) {
+  if (ZIELBILD[art]) return ZIELBILD[art]();
   const dunkel = new THREE.MeshStandardMaterial({ color: 0x2a2d33, roughness: 0.5, metalness: 0.6 });
   const rot = new THREE.MeshBasicMaterial({ color: 0xff3a1a }), o = new THREE.Group();
   const teil = (geo, mat, y) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; o.add(m); return m; };

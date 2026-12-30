@@ -16,11 +16,12 @@
 //                Alle sechs voll: 8 Sekunden ohne Munition. Links Dauerfeuer, anderthalbmal so schnell, drei Abpraller ohne Verlust,
 //                rechts der Flammenstrahl. Funke ist schneller. Währenddessen lädt nichts.
 export const FUNKE = {
-  gewehr: { schaden: 17, krit: 1.75, takt: 0.1, magazin: 36, ladezeit: 1.4, ladezeitHeiss: 0.9, luftLaden: 0.8, prall: { max: 1, f: 1, weit: 60 }, visier: { streu: 0.3, fov: -16.4, tempo: 0.72, blick: 0.72 } },
-  ueberhitzen: { jeStufe: 0.03, stufen: 10, jeSchuss: 0.2, sperre: 0.7, geladen: 2.4, kuehlNach: 2.5, kuehl: 1 },   // ein Magazin = 72 %; geladen: so viel bleibt nach dem Nachladen höchstens
-  weissglut: { dauer: 8, fallAuf: 3, reichweite: 12, kegel: 0.5, dps: 320, brand: 3, feuerrate: 1.5, abpraller: 3, tempo: 1.15, rutschen: 1.2 },
+  gewehr: { schaden: 17, krit: 1.75, takt: 0.1, magazin: 36, ladezeit: 1.4, ladezeitHeiss: 0.9, luftLaden: 0.8, prall: { max: 1, f: 1, weit: 60, je: 1, lenkt: 0, sprung: 0 }, visier: { streu: 0.3, fov: -16.4, tempo: 0.72, blick: 0.72 } },
+  ueberhitzen: { jeStufe: 0.03, stufen: 10, jeSchuss: 0.2, sperre: 0.7, geladen: 2.4, kuehlNach: 2.5, kuehl: 1, schmelz: 0 },   // schmelz: seconds as a flamethrower instead of the lock (Infinity card)
+    // ein Magazin = 72 %; geladen: so viel bleibt nach dem Nachladen höchstens
+  weissglut: { dauer: 8, fallAuf: 3, reichweite: 12, kegel: 0.5, dps: 320, brand: 3, feuerrate: 1.5, abpraller: 3, tempo: 1.15, rutschen: 1.2, aexte: 0 },
   zellen: { anzahl: 6, jeSchaden: 400, pause: 6 },   // pause: dasselbe Kunststück zählt erst nach so vielen Sekunden wieder
-  rutschen: { tempo: 14, max: 15, rempeln: { schaden: 15, stoss: 7, weit: 1.2 }, dauer: 0.45, ladungen: 2, laden: 4, treffer: 3, spur: { abstand: 1.1, r: 0.9, dauer: 2, dps: 25 } },
+  rutschen: { tempo: 14, max: 15, rempeln: { schaden: 15, stoss: 7, weit: 1.2 }, dauer: 0.45, ladungen: 2, laden: 4, treffer: 3, spur: { abstand: 1.1, r: 0.9, dauer: 2, dps: 25, immer: 0 } },
   ablassen: { ab: 2.5, basis: 300, jeStufe: 180, max: 1200, abklingen: 1, reichweite: 11, kegel: 0.6, stoss: 12, rest: 0 },   // rest: heat levels that stay after venting (Infinity card)
   flasche: {
     reserve: 0,   // spare tanks on top of the first (Infinity card)
@@ -30,7 +31,7 @@ export const FUNKE = {
     sprung: { radius: 4.5, hoch: 11.5, weg: 6 },
   },
   // reisst: tears off up to 150 armour a blow; kostet: heat of a quick strike; the melt strike (V held) takes all of it
-  hieb: { schaden: 70, reichweite: 3, kegel: 0.8, abklingen: 0.4, reisst: 150, kostet: 2, mehr: 1.5, mehrAb: 5, welleAb: 7.5, brandAb: 2.5,
+  hieb: { schaden: 70, reichweite: 3, kegel: 0.8, abklingen: 0.4, reisst: 150, wurf: 0, kostet: 2, mehr: 1.5, mehrAb: 5, welleAb: 7.5, brandAb: 2.5,
     // Kombo: quer, zurück, von oben; dazu der Schlag aus dem Sprung (kracht bei der Landung herunter) und der tiefe Schwung im Powerslide
     fenster: 0.7, arten: {
       seite: { mal: 1, ziele: 3, stoss: 5 }, rueck: { mal: 1.15, ziele: 3, stoss: 5, kegel: 0.95 }, oben: { mal: 1.9, ziele: 2, stoss: 9, kegel: 0.55 },
@@ -55,11 +56,11 @@ export class Brenner {
   constructor() { this.neu(); }
   neu() {
     this.weissUhr = 0; this.stufen = 0; this.ruhe = 9; this.ablassUhr = 0; this.flaschenUhr = 0; this.hiebUhr = 0; this.sperre = -1;
-    this.zellen = 0; this.rest = 0; this.tatUhr = {}; this.ladungen = FUNKE.rutschen.ladungen; this.rutschUhr = 0; this.rutschTreffer = 0;
+    this.zellen = 0; this.rest = 0; this.tatUhr = {}; this.ladungen = FUNKE.rutschen.ladungen; this.rutschUhr = 0; this.rutschTreffer = 0; this.schmelzUhr = 0;
     this.reserveWeg = 0; this.reserveUhr = 0;   // used spare tanks (Infinity card)
   }
   // Niederschlag: die Zellen bleiben, alles Laufende endet
-  gefallen() { if (this.weiss) this._ende(); this.stufen = 0; this.sperre = -1; this.ruhe = 9; this.ladungen = FUNKE.rutschen.ladungen; this.rutschUhr = 0; }
+  gefallen() { if (this.weiss) this._ende(); this.schmelzUhr = 0; this.stufen = 0; this.sperre = -1; this.ruhe = 9; this.ladungen = FUNKE.rutschen.ladungen; this.rutschUhr = 0; }
   get weiss() { return this.weissUhr > 0; }
   // whole ember levels 0..10
   get stufe() { return Math.floor(this.stufen + 1e-9); }
@@ -68,9 +69,10 @@ export class Brenner {
   // 0..100 for the glow of the rifle and the HUD
   get hitze() { return this.stufen / FUNKE.ueberhitzen.stufen * 100; }
   // white heat: right click is the flamethrower, left click fires without ammunition
-  get flammenwerfer() { return this.weiss; }
+  get flammenwerfer() { return this.weiss || this.schmilzt; }
+  get schmilzt() { return this.schmelzUhr > 0; }
   // every round heats the rifle; at the top it locks (sperre counts the seconds down until it opens by itself)
-  schuss() { const U = FUNKE.ueberhitzen; if (this.weiss) return; this.stufen = Math.min(U.stufen, Math.round((this.stufen + U.jeSchuss) * 1e4) / 1e4); this.ruhe = 0; if (this.stufen >= U.stufen - 1e-6 && this.sperre < 0) this.sperre = U.sperre; }
+  schuss() { const U = FUNKE.ueberhitzen; if (this.weiss || this.schmilzt) return; this.stufen = Math.min(U.stufen, Math.round((this.stufen + U.jeSchuss) * 1e4) / 1e4); this.ruhe = 0; if (this.stufen >= U.stufen - 1e-6 && this.sperre < 0) { if (U.schmelz) this.schmelzUhr = U.schmelz; else this.sperre = U.sperre; } }
   get gesperrt() { return this.sperre >= 0; }
   // the new magazine is in: what is left of the heat goes quietly; offen: the rifle had opened by itself – all of it
   geladen(offen = false) { this.stufen = offen ? 0 : Math.min(this.stufen, FUNKE.ueberhitzen.geladen); }
@@ -132,6 +134,7 @@ export class Brenner {
       if (this.weissUhr <= 0) { this._ende(); return 'ende'; }
       return null;
     }
+    if (this.schmilzt) { this.ruhe = 0; if ((this.schmelzUhr -= dt) <= 0) { this.schmelzUhr = 0; this.stufen = 3; return 'erstarrt'; } return null; }
     if (this.gesperrt && (this.sperre -= dt) < 0) { this.sperre = 0; return 'offen'; }   // nobody took the heat: it opens by itself
     if (imFeuer) { this.ruhe = 0; return null; }
     this.ruhe += dt;
@@ -141,7 +144,7 @@ export class Brenner {
   // R mit heißem Gewehr: { schaden, reichweite, kegel, stoss, stufe } or null. Empties the ember.
   ablassen() {
     const A = FUNKE.ablassen;
-    if (this.ablassUhr > 0 || !this.ueberhitzt || this.weiss) return null;
+    if (this.ablassUhr > 0 || !this.ueberhitzt || this.flammenwerfer) return null;
     this.ablassUhr = A.abklingen;
     const stufe = this.stufe, heiss = this.stufen;
     this.stufen = Math.min(heiss, A.rest); this.ruhe = A.rest ? 0 : 9;
