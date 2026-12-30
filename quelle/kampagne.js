@@ -8,7 +8,7 @@
 import { aufStrasse, netzAn } from './pfad.js';
 import { ARTEN } from './gegner.js';
 
-export const SCHRITTE = ['funk', 'geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'setze', 'warte', 'sicher', 'begleite', 'lerne', 'schleiche', 'film'];
+export const SCHRITTE = ['funk', 'geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'setze', 'warte', 'sicher', 'begleite', 'lerne', 'schleiche', 'film', 'bruch', 'hitze'];
 // sneaking (The Depot): guards sweep their gaze; inside a cone (reach, half angle) with a free line of sight you are seen
 export const SICHT = { weit: 15, winkel: 0.42, schwenk: 0.55 };
 export function wacheBlick(w, t) { return w[2] + Math.sin(t * SICHT.schwenk + (w[4] || 0)) * (w[3] === undefined ? 0.8 : w[3]); }
@@ -91,7 +91,7 @@ export function pruefe(missionen, sprecher) {
         kampf++;
       }
       if (s.typ === 'schleiche') { ort(s.ort, w); if (!Array.isArray(s.wachen) || !s.wachen.length) f.push(`${w}: schleiche braucht wachen`); kampf++; }
-      if (['geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'begleite', 'lerne', 'schleiche'].includes(s.typ) && (!s.text || s.text.length > 70)) f.push(`${w}: Auftragstext fehlt oder ist länger als 70 Zeichen`);
+      if (['geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'begleite', 'lerne', 'schleiche', 'bruch', 'hitze'].includes(s.typ) && (!s.text || s.text.length > 70)) f.push(`${w}: Auftragstext fehlt oder ist länger als 70 Zeichen`);
       if (s.typ === 'lerne' && !UEBUNGEN[s.was]) f.push(`${w}: was muss eines von ${Object.keys(UEBUNGEN).join(', ')} sein`);
       if (s.ziel !== undefined && (typeof s.ziel !== 'string' || s.ziel.length > 70)) f.push(`${w}: ziel ist ein Text bis 70 Zeichen`);
       if (s.typ === 'kampf' && s.dunkel) { const k = s.dunkel; if (!(k.sekunden > 0 && k.sekunden <= 90)) f.push(`${w}: dunkel.sekunden zwischen 0 und 90`); if (k.zeigt) gegner(k.zeigt, w, 16, true); if (k.danach && !ZEITEN.includes(k.danach)) f.push(`${w}: dunkel.danach unbekannt`); for (const l of k.funk || []) funk(l, w); }
@@ -99,6 +99,8 @@ export function pruefe(missionen, sprecher) {
       if (s.typ === 'halte') for (const p of s.phasen || []) { if (!(p.bei > 0 && p.bei < s.sekunden)) f.push(`${w}: phasen.bei liegt nicht in der Haltezeit`); for (const e of p.ereignis || []) if (!e.was) f.push(`${w}: phasen.ereignis ohne was`); }
       if (s.typ === 'halte') { gegner(s.gegner, w, 40, false); if (!(s.sekunden >= 20 && s.sekunden <= 150)) f.push(`${w}: sekunden zwischen 20 und 150`); kampf++; }
       if (s.typ === 'boss') { gegner(s.begleit, w, 10, false); if (!['koloss', 'goliath'].includes(s.art)) f.push(`${w}: art muss "koloss" oder "goliath" sein`); kampf++; }
+      if (s.typ === 'bruch') { ort(s.ort, w); if (typeof s.art !== 'string') f.push(`${w}: bruch braucht art`); }
+      if (s.typ === 'hitze') { ort(s.ort, w); if (!(s.ab > 0 && s.ab < 10)) f.push(`${w}: hitze braucht ab zwischen 0 und 10`); }
       if (s.typ === 'zerstoere' || s.typ === 'sammle') {
         if (!Array.isArray(s.orte) || s.orte.length < 1 || s.orte.length > 6) f.push(`${w}: ein bis sechs Orte`);
         else s.orte.forEach((o) => ort(o, w));
@@ -171,7 +173,7 @@ export class Kampagne {
     if (w.ereignis) for (const e of d.ereignis || []) w.ereignis(e);   // story events (ereignisse.js)
     if (d.waffen && w.waffen) w.waffen(d.waffen);   // the weapons the story allows from this step on (prologue)
     if (d.typ === 'funk') { s.gesagt = false; if (d.zeit) { w.zeit(d.zeit); this.licht = d.zeit; } }   // a radio line may change the light too
-    else if (d.typ === 'geh') w.marke(d.ort);
+    else if (d.typ === 'geh' || d.typ === 'bruch' || d.typ === 'hitze') w.marke(d.ort);
     else if (d.typ === 'kampf') {
       w.marke(d.ort); s.offen = liste(d.gegner, this._milde());
       for (const a of d.aufstellung || []) { w.setze(a[0], a[1], a[2], { wache: true }); s.gesetzt++; }   // hand-placed ones, they wait for you
@@ -492,6 +494,8 @@ export class Kampagne {
     const s = this.s, d = s.d;
     let fertig = false;
     if (d.typ === 'funk') { if (s.gesagt) { s.uhr -= dt; fertig = s.uhr <= 0 || (weiter && !(frisch && frisch.schritt === s)); } }
+    else if (d.typ === 'bruch') fertig = !w.zerbrochen || w.zerbrochen(d.art, d.ort);   // one breakable thing of the street (bruch.js) is broken
+    else if (d.typ === 'hitze') fertig = !w.hitze || w.hitze() >= d.ab;   // the rifle and the axe have taken in that much heat
     else if (d.typ === 'geh') fertig = Math.hypot(hier.x - d.ort[0], hier.z - d.ort[1]) < (d.radius || 6);
     else if (d.typ === 'kampf' || d.typ === 'boss') {
       s.spawnUhr -= dt;

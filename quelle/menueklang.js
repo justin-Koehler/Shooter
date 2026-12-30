@@ -1,6 +1,6 @@
 // Menü, Heldenauswahl und Infinity-Karten (doku/sound-und-musik.md, Abschnitt 24 P1). Alles über den Regler „interface“.
 // ton(a, w): a = data-a des Knopfs, 'hover' oder 'karten' (Angebot erscheint, w = Anzahl); bei 'inf' ist w die Kartengruppe.
-const START = /^(fortsetzen|mission|platz|infinity|aegis|lockdown|training|neu|nochmal)/;
+const START = /^(fortsetzen|mission|platz|infinity|aegis|lockdown|mission|training|neu|nochmal)/;
 
 export function menueKlang(klang) {
   return (a, w) => {

@@ -92,6 +92,8 @@ import { Wellen, welle as wellenPlan, punkteFuer } from './wellen.js';
 import { Kampagne } from './kampagne.js';
 import { MISSIONEN as ALLE_MISSIONEN, SPRECHER, KAPITEL as ALLE_KAPITEL } from './kampagne_daten.js';
 import { LOCKDOWN, LOCKDOWN_SPRECHER } from './lockdown.js';
+import { MISSION01, MISSION01_SPRECHER } from './mission01.js';
+import { STURZ } from './brooklynstoff.js';
 import { FOKUS, fokusAn, fokusMissionen } from './fokus.js';
 import { gueltigerHeld, KOERPER } from './heldenkonfig.js';
 import { baueHeldenspiel } from './heldenspiel.js';
@@ -480,10 +482,12 @@ async function start() {
     return f;
   };
   const kampagneStand = () => Math.max(0, Math.min(MISSIONEN.length, parseInt(merk.hol(KAMPAGNE_SPEICHER) || '0', 10) || 0));
-  const lockdownStand = () => {
+  // missions of the new story, each on its own (own checkpoint, own ending); lauf.lockdown is the running one
+  const EINZEL = { lockdown: LOCKDOWN, mission01: MISSION01 }, EINZEL_SPRECHER = { ...LOCKDOWN_SPRECHER, ...MISSION01_SPRECHER };
+  const lockdownStand = (m = MISSION01) => {
     const n = parseInt(url.get('schritt') || '', 10);   // for tests: begin right after safe point n
-    if (n > 0) return { schritt: n, ort: (LOCKDOWN.schritte.slice(0, n).reverse().find((d) => d.ort) || {}).ort || LOCKDOWN.start };
-    try { return JSON.parse(merk.hol('lockdown') || '{}') || {}; } catch { return {}; }
+    if (n > 0) return { schritt: n, ort: (m.schritte.slice(0, n).reverse().find((d) => d.ort) || {}).ort || m.start };
+    try { return JSON.parse(merk.hol(m.id) || '{}') || {}; } catch { return {}; }
   };   // { schritt, ort } of the last safe point
   const vollesMagazin = () => Object.assign(blaster, { magazin: blaster.groesse, rest: 0, warte: 0, streuung: 0 });
 
@@ -558,14 +562,17 @@ async function start() {
     // Lockdown: the squad turns, the power awakens, the shop burns
     feindlich: () => gefecht.schlacht.feindlich(),
     erwache: () => { brenner.zellen = FUNKE.zellen.anzahl; eingabe.einmal.add('super'); bild.schlag(); spieler.beben = Math.min(2, spieler.beben + 1); },
-    brand: (x, z, r) => gefecht.schlacht.feuerfeld(x, z, r, 45),
+    brand: (x, z, r, t = 45) => { const da = (gefecht.schlacht.felder || []).find((f) => f.x === x && f.z === z); if (da) da.t = t; else gefecht.schlacht.feuerfeld(x, z, r, t); },
+    // mission 01: a breakable thing of the street, and the heat in rifle and axe
+    zerbrochen: (art, o) => { let best = null, bw = 3; for (const q of bruch ? bruch.liste : []) if (q.art === art) { const w = Math.hypot(q.x - o[0], q.z - o[1]); if (w < bw) { bw = w; best = q; } } return !best || best.stufe === 2; },
+    hitze: () => brenner.stufen,
     objektLebt: (id) => gefecht.dinge.lebt(id),
     sammler: (typ, x, z, y, name, satz) => gefecht.sammler(typ, x, z, 0, y, name, satz),
     ereignis: (e) => ereignisse.starte(e),
     invasionNah: () => ereignisse.invasionNah,
     gesammelt: (id) => gefecht.dinge.gesammelt(id),
     funk: (wer, text, art) => {
-      anzeige.funk((lauf.lockdown && LOCKDOWN_SPRECHER[wer]) || SPRECHER[wer] || { name: wer }, text, wer); klang.funk(); stimme.sag(wer, text, art);
+      anzeige.funk((lauf.lockdown && EINZEL_SPRECHER[wer]) || SPRECHER[wer] || { name: wer }, text, wer); klang.funk(); stimme.sag(wer, text, art);
       // the Architect is on the plaza screens (not in the HUD), the song too slow and too big, the lights flicker
       if (wer === 'architekt') { const d = stimme.dauer(wer, text) || Math.max(2.4, 1.2 + text.length * 0.06); sendung.zeige(d + 0.8, text); musik.brask(d); }
     },
@@ -766,7 +773,7 @@ async function start() {
     const st = kampagneStand(), bw = parseInt(merk.hol('bestwelle') || '0', 10) || 0, bp = parseInt(merk.hol('bestpunkte') || '0', 10) || 0;
     const ld = lockdownStand().schritt;
     menue.haupt({
-      lockdown: ld ? 'Continue from the last checkpoint' : 'Refuse the order, get the families out, face Goliath', gesichert: !!ld,
+      lockdown: ld ? 'Continue from the last checkpoint' : 'Break the door, drink the fire, get everyone out', gesichert: !!ld,
       kampagne: st === 0 ? `${KAPITEL.length > 1 ? KAPITEL.length + ' chapters' : 'Chapter 1 · ' + KAPITEL[0]}, ${MISSIONEN.length} missions: Funke against the Steel Legion` : st >= MISSIONEN.length ? 'Completed – replay missions' : `Continue with mission ${st + 1}: ${MISSIONEN[st].titel}`,
       wellen: bw ? `Best: wave ${bw} · ${bp.toLocaleString('en-US')} points` : 'Hold the city as long as you can',
       infinity: (() => { const r = liesInfinity(merk.hol(INFINITY_SPEICHER)); return r.ebene ? `Best: level ${r.ebene} · ${r.punkte.toLocaleString('en-US')} points` : 'Choose your portals, build something absurd, get out in time'; })(),
@@ -785,7 +792,7 @@ async function start() {
   const gegnerLabor = url.get('debug') === 'gegner' ? new Gegnerlabor() : null;
   const training = new Training({ gefecht, raum, anzeige, spieler, grenze: GRENZE });   // the training street (training.js), only in Brooklyn
   const beginne = (art, opt = {}) => {
-    const lockdown = art === 'lockdown'; if (lockdown) art = 'kampagne';   // its own mission, run by the campaign machine
+    const lockdown = EINZEL[art] || null; if (lockdown) art = 'kampagne'; STURZ.value = 0;   // its own mission, run by the campaign machine
     if (art === 'infinity' && netz.offen) { anzeige.hinweis('Infinity is solo for now – leave co-op first', 3); return; }
     if (spiel.entwickler) spiel.entwickler.werte.loesen();
     klang.start(); stimme.lade(); stimme.still(); platz.weg(); platzGast.weg(); aegisLauf.weg(); training.weg();
@@ -838,7 +845,7 @@ async function start() {
       verkehr.raeumen = opt.art !== 'frei';
       if (opt.zeit) setzeZeit(opt.zeit);
     } else {
-      const K = lauf.kampagne = lockdown ? new Kampagne([LOCKDOWN], welt, opt.neu ? {} : lockdownStand()) : new Kampagne(MISSIONEN, welt, { mission: opt.mission || 0 });
+      const K = lauf.kampagne = lockdown ? new Kampagne([lockdown], welt, opt.neu ? {} : lockdownStand(lockdown)) : new Kampagne(MISSIONEN, welt, { mission: opt.mission || 0 });
       const m = K.aktuell;
       if (m) {
         // ein Stück vor dem Treffpunkt absetzen, Blick zur Marke
@@ -853,7 +860,7 @@ async function start() {
         if (m.wetter && !url.get('wetter')) welt.wetter(m.wetter);
       }
     }
-    regie.raeume(); if (lockdown && brooklyn) { regie.lade(SZENEN.befehl); regie.lade(SZENEN.goliath); regie.requisite('ruine', ruine); }
+    regie.raeume(); if (lockdown && brooklyn) { for (const id of lockdown.szenen) regie.lade(SZENEN[id]); regie.requisite('ruine', ruine); }
     menue.zu(); $('hud').style.display = 'block';
     eingabe.einmal.clear(); eingabe.feuer = false; eingabe.aktiv = true; eingabe.sperren();
     if (koop.wirt()) netz.sende('start', koop.startDaten());
@@ -951,9 +958,10 @@ async function start() {
     else if (a === 'tastenReset') setzeTasten({ ...STANDARD });
     else if (a === 'weiter') pause(false);
     else if (a === 'abbrechen' && lauf.lockdown) zumMenue();
-    else if (a === 'lockdown' || a === 'lockdown-neu') {
-      if (!brooklyn) { const u = new URL(location.href); u.searchParams.set('stadt', 'brooklyn'); u.searchParams.set('modus', 'lockdown'); if (a === 'lockdown-neu') merk.setz('lockdown', ''); location.href = u.href; return; }
-      beginne('lockdown', { neu: a === 'lockdown-neu' });
+    else if (EINZEL[a.replace(/-neu$/, '')]) {
+      const id = a.replace(/-neu$/, ''), neu = id !== a;
+      if (!brooklyn) { const u = new URL(location.href); u.searchParams.set('stadt', 'brooklyn'); u.searchParams.set('modus', id); if (neu) merk.setz(id, ''); location.href = u.href; return; }
+      beginne(id, { neu });
     }
     else if (a === 'abbrechen') { lauf.waffen = 'alle'; if (lauf.kampagne) lauf.kampagne.abbrechen(); verkehr.fuellen(); pause(false); }
     else if (a === 'hauptmenue') zumMenue();
@@ -1584,7 +1592,8 @@ async function start() {
   let schmolz = false;
   const funkeKraefte = (dt, darf) => {
     const k = spieler.k, S = gefecht.schlacht;
-    const b = brenner.schritt(dt, S.imFeuer(k.x, k.z));
+    const imFeuer = S.imFeuer(k.x, k.z), b = brenner.schritt(dt, imFeuer);
+    if (imFeuer && lauf.lockdown && lauf.lockdown.saugt && !brenner.weiss && brenner.stufen < 9) { brenner.stufen = Math.min(9, brenner.stufen + dt * 3.2); if (Math.random() < dt * 20) schuss.funkenWurf(_o.set(k.x + Math.random() - 0.5, k.y + 0.3, k.z + Math.random() - 0.5), { x: 0, y: 1, z: 0 }, 2, FEUER, 5); }   // mission 01: he drinks the fire
     if (b === 'ende' || b === 'erstarrt') { vollesMagazin(); funkeKlang.weissglutAus(); }
     if (brenner.schmilzt && !schmolz) { klang.zuendflamme(); anzeige.hinweis('MELTING POINT – hold fire', 1.2); } schmolz = brenner.schmilzt;
     // the reload has to end before the next one may begin, else a rifle that opened by itself would load for ever
@@ -1731,7 +1740,7 @@ async function start() {
     adern.value = Math.max(0, adern.value - dt * 4);
     himmelBild(dt, true);
   };
-  const regie = new Regie({ scene, kamera, bild, himmel, riss, W, klang, musik, stimme, spieler, eingabe, schuss, gefecht, anzeige, lauf, luft, spiel, modelle: spiel.modelle, figurStoff, welt: filmWelt, nimmAxt: () => { waffe = 'axt'; axt.ziehe(); axtGlut = 1; schuss.axtGlut(1); }, sprecher: { ...SPRECHER, ...LOCKDOWN_SPRECHER } });
+  const regie = new Regie({ scene, kamera, bild, himmel, riss, W, klang, musik, stimme, spieler, eingabe, schuss, gefecht, anzeige, lauf, luft, spiel, modelle: spiel.modelle, figurStoff, welt: filmWelt, nimmAxt: () => { waffe = 'axt'; axt.ziehe(); axtGlut = 1; schuss.axtGlut(1); }, sprecher: { ...SPRECHER, ...EINZEL_SPRECHER } });
   spiel.regie = regie; spiel.SZENEN = SZENEN;
   // plays a scene; what was seen before in this session begins at its short entry
   const gesehen = new Set(), szene = (id, opt = {}) => { const ok = regie.spiele(SZENEN[id], { kurz: gesehen.has(id), ...opt }); if (ok) gesehen.add(id); return ok; };
@@ -1749,7 +1758,7 @@ async function start() {
   const szeneProbe = (s) => { regie.requisite('ruine', ruine); regie.lade(s).then(() => { if (s.id !== 'stadt') { beginne('frei'); spieler.setzeOrt(38.5, 33.5, -2.35, 0.2); } regie.spiele(s, { ende: () => { if (s.id === 'stadt') menue.zeige('haupt'); } }); }); };
   // Goliath waits unseen until its scene can play; without the scene (guest, not loaded) it enters as before
   const goliathAuftritt = () => {
-    const b = gefecht.bosse.find((q) => q.zustand === 'wartet' && q.g.art === 'goliath'); if (!b || netz.offen || !regie.bereit(SZENEN.goliath)) return;
+    const b = gefecht.bosse.find((q) => q.zustand === 'wartet' && q.g.art === 'goliath'); if (!b || b.vorgestellt || netz.offen || !regie.bereit(SZENEN.goliath)) return;
     const f = gefecht.bild.bilder.get(b.g.nr); if (f) f.o.visible = false;
     if (!regie.an && b.arena && b.arena.drin({ x: spieler.k.x, z: spieler.k.z }, -3) && !szene('goliath') && f) f.o.visible = true;
   };
@@ -1773,7 +1782,7 @@ async function start() {
     if (brooklyn && url.get('modus') === 'frei') beginne('frei');
     if (['platz', 'infinity'].includes(url.get('modus')) && platzOrt) beginne(url.get('modus'), { welle: parseInt(url.get('welle') || '0', 10) || 0 });
     if (url.get('modus') === 'training' && brooklyn) beginne('training');
-    if (url.get('modus') === 'lockdown' && brooklyn) beginne('lockdown');
+    if (EINZEL[url.get('modus')] && brooklyn) beginne(url.get('modus'));
     if (['aegis', 'patrouille'].includes(url.get('modus')) && platzOrt) beginne(url.get('modus'), { welle: parseInt(url.get('welle') || '0', 10) || 0 });
     if (url.get('seite') === 'zusammen') koop.zeige();
     if (url.get('beitreten')) { if (!lichthafen) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); location.href = u.href; return; } $('z-eingabe').value = url.get('beitreten'); koop.tritt(url.get('beitreten')); }
@@ -2127,14 +2136,14 @@ async function start() {
             held.heile(100); gefecht.raeume(); verkehr.fuellen(); ereignisse.leeren(true);
             if (!url.get('wetter') && wetter.rest > 1e6) wetter.rest = 30 + Math.random() * 60;
           }
-          else if (e.typ === 'speichern' && lauf.lockdown) merk.setz('lockdown', '');
+          else if (e.typ === 'speichern' && lauf.lockdown) merk.setz(lauf.lockdown.id, '');
           else if (e.typ === 'speichern') { if (e.stand.mission > kampagneStand()) merk.setz(KAMPAGNE_SPEICHER, String(e.stand.mission)); }
-          else if (e.typ === 'gesichert') { anzeige.hinweis(lauf.lockdown ? 'Checkpoint' : 'Secured', 1.6); if (lauf.lockdown) { const K = lauf.kampagne; merk.setz('lockdown', JSON.stringify({ schritt: K.sicherNr, ort: K.sicherOrt })); held.heile(60); } }
+          else if (e.typ === 'gesichert') { anzeige.hinweis(lauf.lockdown ? 'Checkpoint' : 'Secured', 1.6); if (lauf.lockdown) { const K = lauf.kampagne; merk.setz(lauf.lockdown.id, JSON.stringify({ schritt: K.sicherNr, ort: K.sicherOrt })); held.heile(60); } }
           else if (e.typ === 'leuteWeg') anzeige.hinweis(e.rest > 0 ? `They took a civilian – ${e.rest} left. Stop the pairs at the monument!` : 'The civilians are gone', 2.4);
           else if (e.typ === 'leuteFort') anzeige.hinweis('A Walker pair is leading someone away – stop them!', 2.4);
           else if (e.typ === 'ende' && lauf.lockdown) {
             const t = Math.round(lauf.missionUhr || 0);
-            siegText('Lockdown complete', `Time ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} · ${lauf.roboter} enemies down · you fell ${lauf.tode} ${lauf.tode === 1 ? 'time' : 'times'}. The families are safe, and a voice came out of a tunnel that is no longer there.`, 'lockdown-neu', 'Play again');
+            siegText(lauf.lockdown.sieg.titel, `Time ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} · ${lauf.roboter} enemies down · you fell ${lauf.tode} ${lauf.tode === 1 ? 'time' : 'times'}. ${lauf.lockdown.sieg.text}`, lauf.lockdown.id + '-neu', 'Play again');
             lauf.siegUhr = 5;
           }
           else if (e.typ === 'ende') { siegText('The city is free', 'You finished the campaign. Every mission can be replayed from the campaign list.', 'kampagne', 'Missions'); anzeige.banner('The city is free', 'Campaign complete', 6, 'blau'); lauf.siegUhr = 7; }

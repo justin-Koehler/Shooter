@@ -17,7 +17,8 @@ const LEUTE = { was: 'leute', ort: [-18, 54.6], n: 6, r: 1.7 };   // the familie
 
 export const LOCKDOWN = {
   id: 'lockdown', titel: 'Lockdown', unter: 'Brooklyn · three months after the Fracture', kapitel: 2, stadt: 'brooklyn',
-  start: [0, -38], blick: [2, 0], zeit: 'gold', schluss: 'Lockdown complete – to be continued.', tipper: 'funke',
+  start: [0, -38], blick: [2, 0], zeit: 'gold', schluss: 'Lockdown complete – to be continued.', tipper: 'funke', szenen: ['befehl', 'goliath'],
+  sieg: { titel: 'Lockdown complete', text: 'The families are safe, and a voice came out of a tunnel that is no longer there.' },
   schritte: [
     // 1 · End of shift
     { typ: 'setze', zeit: 'gold', bauen: [['tuer', 'stahltuer', ...TUER, 3], ['hinten', 'stahltuer', ...HINTERTUER, 3]],
