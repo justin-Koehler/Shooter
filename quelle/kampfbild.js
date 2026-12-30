@@ -104,7 +104,10 @@ function katerFigur() {
   return g;
 }
 
+// looks of targets other files bring along: { art: () => Object3D } (infinitybild.js)
+export const ZIELBILD = {};
 function ersatzZiel(art) {
+  if (ZIELBILD[art]) return ZIELBILD[art]();
   const dunkel = new THREE.MeshStandardMaterial({ color: 0x2a2d33, roughness: 0.5, metalness: 0.6 });
   const rot = new THREE.MeshBasicMaterial({ color: 0xff3a1a }), o = new THREE.Group();
   const teil = (geo, mat, y) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; o.add(m); return m; };
@@ -291,6 +294,9 @@ export class Kampfbild {
       this.rauch.puff(k.x, k.y + e.g.a.h * hoch, k.z, 0.4, 0.7, 'rauch');
       const t = this.tr[this.tNaechster]; this.tNaechster = (this.tNaechster + 1) % this.nT;
       t.rest = 4; t.p.set(k.x, k.y + e.g.a.h * hoch, k.z); t.v.set((Math.random() - 0.5) * 6, 4 + Math.random() * 3, (Math.random() - 0.5) * 6); t.w.set(Math.random() * 8, Math.random() * 8, Math.random() * 8); t.d.set(0, 0, 0); t.gross = 1.1;
+    } else if (e.typ === 'phase' && e.g && e.g.a && e.g.a.h > 4) {   // Goliath loses armour: big plates off the shoulder and the chest
+      const k = e.g.k, y = k.y + e.g.a.h * 0.78, r = e.g.gier || 0; this.schuss.funkenWurf(_v.set(k.x + Math.cos(r) * 1.4, y, k.z - Math.sin(r) * 1.4), { x: 0, y: 1, z: 0 }, 44, [1.0, 0.7, 0.3], 11); this.rauch.puff(k.x, y, k.z, 1.6, 1.4, 'rauch');
+      for (let i = 0; i < 9; i++) { const t = this.tr[this.tNaechster]; this.tNaechster = (this.tNaechster + 1) % this.nT; t.rest = 5; t.p.set(k.x + Math.cos(r) * 1.4, y, k.z - Math.sin(r) * 1.4); t.v.set((Math.random() - 0.5) * 9, 4 + Math.random() * 5, (Math.random() - 0.5) * 9); t.w.set(Math.random() * 7, Math.random() * 7, Math.random() * 7); t.d.set(0, 0, 0); t.gross = 1.4 + Math.random() * 1.6; }
     } else if (e.typ === 'ruestungAb' || e.typ === 'schildWeg' || e.typ === 'kernAus' || e.typ === 'feldAus') {   // plates, shield panes, a core: pieces fly
       const k = e.g.k, v = e.typ === 'kernAus', kalt = e.typ === 'schildWeg' || e.typ === 'feldAus', y = k.y + e.g.a.h * 0.65;
       this.schuss.funkenWurf(_v.set(k.x, y, k.z), { x: 0, y: 0.8, z: 0 }, 26, v ? [0.8, 0.4, 1.0] : kalt ? [0.5, 0.8, 1.0] : [0.9, 0.95, 1.0], 8);

@@ -55,6 +55,7 @@ export class Gefecht {
     this.lbild = new Landungsbild(o.scene, this.bild.rauch, o.schuss, o.modelle);
     this._schiffWeg = [];
     this.uhr = 0;
+    this.eigenAua = [];           // hits on the player from outside the battle (Infinity: fire, blasts): { schaden, x, z, art }
     this.abreissbar = [];         // plaza cover boxes the Breaker may tear down (main.js fills it)
   }
 
@@ -158,7 +159,7 @@ export class Gefecht {
 
   // Alles vom Feld nehmen (Mission vorbei, Modus gewechselt).
   raeume() {
-    this.schlacht.gegner.length = 0; this.schlacht.geschosse.length = 0;
+    this.schlacht.gegner.length = 0; this.schlacht.geschosse.length = 0; this.eigenAua.length = 0;
     this.bosse.length = 0; this.arena = null; this.schlacht.trupp.wissen = null;   // nobody remembers where you were before
     this.dinge.leeren(); this.armee.leeren(); this.abild.schritt(this.armee);
     this.bild.leeren();
@@ -191,6 +192,7 @@ export class Gefecht {
     for (const k of this.fuhrpark.kaesten) { E.push(k); S.push(k); }
     for (const k of this.dinge.kaesten) { E.push(k); S.push(k); }
     for (const k of this.bauten.kaesten) { E.push(k); S.push(k); }
+    if (this.mobil) for (const k of this.mobil) { E.push(k); S.push(k); }   // Infinity: the train that can be ridden
     // cover the Breaker may tear down (only gathered while a Breaker is on the field)
     const D = this.schlacht.deckung; D.length = 0;
     if (this.schlacht.gegner.some((g) => g.art === 'brecher')) {
@@ -220,10 +222,12 @@ export class Gefecht {
     if (opt && opt.prall) {
       const P = opt.prall, wert = (w, t) => (typeof schaden === 'function' ? schaden(w, t) : schaden);
       let letztes = erg, von = d, weg = erg.weit, f = 1;
-      for (let nr = 0, n = 0; n < P.max + 3; n++) {
-        const w = this.weiter(letztes, von);
-        if (!w || (!w.durch && ++nr > P.max)) break;
-        if (!P.voll) f *= w.durch ? w.f : Math.min(1, w.f * P.f);
+      const da = P.sprung ? new Set() : null;   // robots a jumping round has already met
+      for (let nr = 0, n = 0; n < P.max + 3 + (P.sprung || 0); n++) {
+        const s = da && letztes.robot && da.size < P.sprung ? this._sprung(letztes, da) : null, w = s || this.weiter(letztes, von, P.lenkt);
+        if (!w) break;
+        if (s) nr++; else if (!w.durch && ++nr > P.max) break;
+        if (P.je > 1 && !w.durch) f = Math.min(8, f * P.je); else if (!P.voll && !s) f *= w.durch ? w.f : Math.min(1, w.f * P.f);
         const bis = weg, faktor = f;
         const e = letztes.prall = this.wirke(w.o, w.d, this.abfrage(w.o, w.d, P.weit), (t, r) => wert(bis + t, r) * faktor, opt);
         e.durch = w.durch; e.nr = nr; letztes = e; von = w.d; weg += e.weit;
@@ -245,7 +249,7 @@ export class Gefecht {
   }
 
   // Wie der Schuss hinter einem Kasten weitergeht: { o, d, f, durch } oder null. e: { punkt, normale, kasten } aus abfrage oder feuer
-  weiter(e, d) {
+  weiter(e, d, lenkt = 0) {
     if (!e.normale || !e.kasten) return null;
     const S = STOFFE[stoffVon(e.kasten)];
     if (S.durch) {
@@ -255,8 +259,8 @@ export class Gefecht {
     const r = S.prall ? spiegeln(d, e.normale) : null;
     if (!r) return null;
     const w = { o: e.punkt.clone().addScaledVector(e.normale, 0.02), d: new THREE.Vector3(r.x, r.y, r.z).normalize(), f: S.prall, durch: false };
-    if (S.lenkt) {
-      let best = 40;
+    if (S.lenkt || lenkt) {
+      let best = S.lenkt ? 40 : lenkt;
       for (const g of this.schlacht.gegner) {
         if (g.leben <= 0) continue;
         const x = g.k.x - w.o.x, y = g.k.y + g.a.h * 0.55 - w.o.y, z = g.k.z - w.o.z, l = Math.hypot(x, y, z);
@@ -264,6 +268,20 @@ export class Gefecht {
       }
     }
     return w;
+  }
+
+  // Infinity (fusion): from the robot just hit on to the nearest one that is new and in sight
+  _sprung(e, da) {
+    const g = e.robot.g; da.add(g);
+    let b = null, bw = 18; const y0 = g.k.y + g.a.h * 0.6;
+    for (const o of this.schlacht.gegner) {
+      if (o.leben <= 0 || o.friedlich || da.has(o)) continue;
+      const w = Math.hypot(o.k.x - g.k.x, o.k.z - g.k.z);
+      if (w < bw && this.raum.sicht(g.k.x, y0, g.k.z, o.k.x, o.k.y + o.a.h * 0.6, o.k.z, this.extra)) { bw = w; b = o; }
+    }
+    if (!b) return null;
+    const d = new THREE.Vector3(b.k.x - g.k.x, b.k.y + b.a.h * 0.6 - y0, b.k.z - g.k.z).normalize();
+    return { o: new THREE.Vector3(g.k.x, y0, g.k.z).addScaledVector(d, Math.min(g.a.r + 0.3, bw * 0.5)), d, f: 1, durch: false };
   }
 
   // Die Wirkung einer Abfrage
@@ -290,6 +308,8 @@ export class Gefecht {
     }
     const ding = !!(a.kasten && a.kasten.ding);
     if (ding) this.dinge.treffe(a.kasten.ding, wert(null));
+    else if (this.bruch && a.kasten && a.kasten.bruch !== undefined) this.bruch.schuss(a.kasten.bruch, wert(null), d, punkt);
+    else if (this.bruch && a.kasten) this.bruch.beruehrt(punkt.x, punkt.y, punkt.z);
     return { punkt, normale: a.normale, kasten: a.kasten, robot: null, tot: false, ding, weit: a.t };
   }
 
@@ -360,6 +380,7 @@ export class Gefecht {
       const dx = d.x - k.x, dz = d.z - k.z, l = Math.hypot(dx, dz);
       if (l < reichweite + 1.2 && (dx * fx + dz * fz) / (l || 1) > 0.5) { this.dinge.treffe(d.id, schaden); aus.push({ ding: d }); }
     }
+    if (this.bruch) for (const o of this.bruch.hieb(k.x, k.y, k.z, gier, reichweite, schaden, this.bruch.axtHitze())) aus.push({ ding: o });
     // Fäuste schleudern lose Dinge weg (und zünden Sprengfässer – Vorsicht)
     if (this.physik) this.physik.stoss(k.x + fx * reichweite * 0.6, k.y + 0.7, k.z + fz * reichweite * 0.6, reichweite * 0.75 + 0.8, Math.min(13, 5 + stoss * 0.7), schaden * 0.7);
     return aus;
@@ -379,12 +400,14 @@ export class Gefecht {
       S.treffe(g, schaden * f, false, false, 1, stoss ? { x: dx / lh * stoss * f, z: dz / lh * stoss * f, y: 3 * f } : null);
       aus.push(g);
     }
+    if (this.bruch) this.bruch.kegel(o, d, reichweite, winkel, schaden);
     if (this.physik && stoss) this.physik.stoss(o.x + d.x * reichweite * 0.5, o.y, o.z + d.z * reichweite * 0.5, reichweite * 0.6, Math.min(13, stoss), schaden * 0.4);
     return aus;
   }
 
   wucht(x, y, z, radius, schaden, stoss, wucht = 2, ohnePhysik = false) {
     const S = this.schlacht, aus = [];
+    if (this.bruch) this.bruch.knall(x, y, z, radius, schaden);
     if (this.physik && !ohnePhysik) this.physik.stoss(x, y, z, radius, Math.min(13, 3 + stoss * 0.8), schaden * 0.5);
     for (const g of S.gegner) {
       const dx = g.k.x - x, dz = g.k.z - z, d = Math.hypot(dx, g.k.y + g.a.h / 2 - y, dz), R = radius + g.a.r;
@@ -464,6 +487,7 @@ export class Gefecht {
       }
       const P = this.physik;
       for (const e of alle) {
+        if (this.bruch && (e.typ === 'explosion' || e.typ === 'stampf')) this.bruch.knall(e.x, e.y || 0.5, e.z, e.typ === 'stampf' ? 6 : e.radius || 5, 90, e.typ === 'explosion');
         if (P) {
           if (e.typ === 'explosion') P.stoss(e.x, e.y, e.z, (e.radius || 5) + 1.5, 8, 30);
           else if (e.typ === 'stampf') P.stoss(e.x, 0.3, e.z, 9, 9, 30);
@@ -547,6 +571,7 @@ export class Gefecht {
     if (P && !P.tot && !this.fern) for (const e of this.dinge.schritt(P, 0)) { B.entferne(e.ding); if (e.typ === 'gesammelt') { if (this.gefuehl) this.gefuehl.aufsammeln(e.ding.art, e.ding, true); else K.sammeln(); e.partner = true; aus.push(e); } }
     this.held.schritt(dt);
     this._schiffe(dt, aus, weit);
+    if (this.eigenAua.length) for (const e of this.eigenAua.splice(0)) this._aua(e, aus, k);
     if (this.physik) this._physik(dt, aus, weit);
     this.abild.schritt(this.armee);
     B.schritt(dt, S, this.kamera, this.bosse, this.arena, this.licht === undefined ? 1 : this.licht);

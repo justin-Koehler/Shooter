@@ -11,10 +11,11 @@ mat4 gangKnochen() { int s = int( skinIndex.x ) * 4, z = int( aBild ); return ma
 function biege(mat, tex) {
   const m = mat.clone(); m.defines = { ...(mat.defines || {}) };
   m.onBeforeCompile = (s) => {
+    if (mat.onBeforeCompile) mat.onBeforeCompile(s);
     s.uniforms.uGang = { value: tex };
     s.vertexShader = KOPF + s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = ( gangKnochen() * vec4( position, 1.0 ) ).xyz;').replace('#include <beginnormal_vertex>', 'vec3 objectNormal = mat3( gangKnochen() ) * normal;');
   };
-  m.customProgramCacheKey = () => 'armee';
+  m.customProgramCacheKey = () => 'armee' + (mat === PLATTE);
   return m;
 }
 export class Armeebild {

@@ -9,6 +9,8 @@ const LISTE = [
   ['Holding On', 'shield', (w) => w.sekunden >= 480, (w) => `${Math.floor(w.sekunden / 60)} minutes`],
   ['Scrapyard', 'gear', (w) => w.roboter >= 60, (w) => `${w.roboter} robots`],
 ];
+const WIE = ['Ten headshots in one run', 'A combo of twelve', 'Beat a boss', 'Extract from Infinity', 'Fourteen robots a minute', 'Stand for eight minutes', 'Sixty robots in one run'];
+export const ALLE_ORDEN = LISTE.map(([name, zeichen], i) => ({ name, zeichen, wie: WIE[i] }));
 export function auszeichnungen(w = {}) {
   const v = { roboter: 0, combo: 0, kopf: 0, bosse: 0, sekunden: 0, ...w };
   return LISTE.filter((l) => l[2](v)).slice(0, 3).map(([name, zeichen, , text]) => ({ name, zeichen, text: text(v) }));

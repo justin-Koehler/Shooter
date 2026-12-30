@@ -24,6 +24,7 @@ export const BEFEHLE = {
 export class Absprache {
   constructor(r) { this.r = r; this.uhr = 0; this.rufUhr = {}; this.kontakt = false; }
   sag(S, g, art) {   // a shout, not a choir: each kind at most every 6 s
+    if (g.regel) return;   // the bosses of the Infinity mode do not chatter
     if (S.zeit < (this.rufUhr[art] ?? -1)) return;
     this.rufUhr[art] = S.zeit + 6; const L = RUF[art]; S.e.push({ typ: 'ruft', g, text: L[Math.floor(this.r() * L.length)] });
   }

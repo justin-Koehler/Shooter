@@ -1,9 +1,12 @@
 // Die Menüs: Hauptmenü, Kampagnen-Liste, Einstellungen, Pause, Ende einer Wellen-Runde, Abspann.
 import { AKTIONEN, tastenName } from './eingabe.js';
 import { SYMBOL } from './hudzeichen.js';
-import { rissBild, MODUS, ORDEN } from './menuebild.js';
+import { zerbrich } from './infinityzeichen.js';
+import { ORDEN, SCHATTEN } from './menuebild.js';
+import { logoSvg, zeichenSvg } from './logo.js';
+import { NEUES, CREDITS } from './menuetexte.js';
 import { WAHL } from './anzeigewahl.js';
-import { auszeichnungen } from './auszeichnung.js';
+import { auszeichnungen, ALLE_ORDEN } from './auszeichnung.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -41,12 +44,27 @@ export const WAPPEN = {
     <circle cx="60" cy="56" r="6" fill="#eafff2"/></g></svg>`,
 };
 
+// the cards of the build as a row of small signs. All texts are our own
+export const symbolReihe = (L) => L.map((k) => `<span style="color:${k.farbe}" title="${k.name}">${k.bild}${k.n > 1 ? `<b>${k.n}</b>` : ''}</span>`).join('');
+const ROLLE = { Damage: 'feuer', Tank: 'schild', Support: 'heilung' };
+
 export class Menue {
   // aktion(name, wert): wird bei jedem Knopf gerufen (data-a, data-w)
   constructor(aktion) {
     this.el = $('menue'); this.seite = null; this.vorher = [];
-    $('m-riss').setAttribute('viewBox', '0 0 300 300'); $('m-riss').innerHTML = rissBild(190, 160, 170).svg;   // the rift behind the name
-    for (const [k, svg] of Object.entries(MODUS)) this.el.querySelector(`.modus.${k} i`).innerHTML = svg;
+    $('m-logo').innerHTML = logoSvg('mk');
+    // the mode cards: a picture of the game behind, heroes in front of it, both move a little with the mouse
+    const funke = (n) => `<img src="zeichen/karten/funke-${n}.webp" alt="">`;
+    for (const [k, vorn] of [['story', SCHATTEN.ballast + funke('riss') + SCHATTEN.patch], ['frei', funke('ruhig')], ['infinity', SCHATTEN.inseln], ['koop', SCHATTEN.ballast + funke('ziel')]]) this.el.querySelector(`.modus.${k}`).insertAdjacentHTML('afterbegin', `<i class="hinten" style="background-image:url(zeichen/karten/${k}.webp)"></i><i class="vorn">${vorn}</i>`);
+    $('modi').addEventListener('pointermove', (e) => { const m = e.target.closest('.modus'); if (!m) return; const b = m.getBoundingClientRect(); m.style.setProperty('--px', ((e.clientX - b.left) / b.width - 0.5).toFixed(3)); m.style.setProperty('--py', ((e.clientY - b.top) / b.height - 0.5).toFixed(3)); });
+    // a small mechanical click whenever the choice moves on; quiet when the page itself sets the focus
+    let zuletzt = null; const tick = (e) => { const b = e.target.closest && e.target.closest('button'); if (b && b !== zuletzt && !b.disabled && this.ton && performance.now() > (this.still || 0)) this.ton('hover'); zuletzt = b; };
+    this.el.addEventListener('pointerover', tick); this.el.addEventListener('focusin', tick);
+    const absatz = (L) => L.map(([t, x]) => `<h3>${t}</h3>${Array.isArray(x) ? `<ul>${x.map((z) => `<li>${z}</li>`).join('')}</ul>` : `<p>${x}</p>`}`).join('');
+    $('n-text').innerHTML = absatz(NEUES); $('c-text').innerHTML = `<div class="c-zeichen">${zeichenSvg('cz')}</div>` + absatz(CREDITS);
+    const wahlReihe = ([k, d]) => `<div class="reihe"><label>${d.name}</label><div class="wahl">${Object.entries(d.werte).map(([w, n]) => `<button data-a="opt" data-w="${k}:${w}">${n}</button>`).join('')}</div></div>`;
+    $('u-reihen').innerHTML = '<div class="reihe"><label>Screen shake &amp; flashes</label><div class="wahl u-wackeln"><button data-a="wackeln" data-w="an">On</button><button data-a="wackeln" data-w="aus">Off</button></div></div>' + Object.entries(WAHL).filter(([k]) => ['comic', 'hud', 'feind', 'kreuz', 'kreuzGross', 'kreuzFarbe'].includes(k)).map(wahlReihe).join('')
+      + '<div class="reihe"><label>Aim</label><div class="wahl u-zielart"><button data-a="zielart" data-w="halten">Hold</button><button data-a="zielart" data-w="um">Toggle</button></div></div><div class="reihe"><label>Auto-sprint</label><div class="wahl u-autosprint"><button data-a="autosprint" data-w="an">On</button><button data-a="autosprint" data-w="aus">Off</button></div></div>';
     $('e-anzeige').innerHTML = Object.entries(WAHL).map(([k, d]) => `<div class="reihe"><label>${d.name}</label><div class="wahl">${Object.entries(d.werte).map(([w, n]) => `<button data-a="opt" data-w="${k}:${w}">${n}</button>`).join('')}</div></div>`).join('') + '<div class="reihe" id="e-probe"><label>Preview</label><div><i></i><i></i><i></i><i></i><b></b></div></div>';
     this.tafeln = [...this.el.querySelectorAll('.tafel')];
     this.el.addEventListener('click', (e) => {
@@ -54,11 +72,10 @@ export class Menue {
       if (!b) return;
       const { a, w } = b.dataset, karte = a === 'inf' && this.karten?.find((x) => x.w === w);
       if (a === 'zurueck') { this.zurueck(); this.ton?.(a); return; }
+      if (b.dataset.bruch) zerbrich(b, { goettlich: b.dataset.bruch === '5', farbe: b.style.getPropertyValue('--rang'), name: b.querySelector('b').textContent });
       aktion(a, w);
       this.ton?.(a, karte ? karte.art : w);   // nach der Aktion: der erste Klick startet erst den Ton
     });
-    let zuletzt = null;
-    this.el.addEventListener('pointerover', (e) => { const b = e.target.closest('[data-a]'); if (b && b !== zuletzt) this.ton?.('hover'); zuletzt = b; });
   }
 
   get offen() { return this.seite !== null; }
@@ -68,7 +85,7 @@ export class Menue {
     this.seite = name;
     this.el.style.display = 'flex'; this.el.dataset.seite = name;
     if (this.lobby) this.lobby.an(!document.body.classList.contains('buehne') && ['haupt', 'helden', 'ende', 'sieg'].includes(name));
-    for (const t of this.tafeln) t.classList.toggle('an', t.id === 'm-' + name);
+    for (const t of this.tafeln) t.classList.toggle('an', t.id === 'm-' + name); this.still = performance.now() + 60;
     const erster = this.el.querySelector('.tafel.an button');
     if (erster && !('ontouchstart' in window)) erster.focus({ preventScroll: true });
   }
@@ -131,19 +148,23 @@ export class Menue {
   }
 
   // the hero on the main page: card and 3D model; bald = a preview of a hero that is not playable yet
-  zeigeHeld(HELDEN, id, bald = false) {
-    const h = HELDEN[id], S = $('m-held');
+  // liste: every hero there is; from two on small marks show which one stands there
+  zeigeHeld(HELDEN, id, bald = false, liste = this.heldenListe || []) {
+    const h = HELDEN[id], S = $('m-held'); this.heldenListe = liste;
     if (!S) return;
     S.style.setProperty('--farbe', h.farbe); S.querySelector('.wappen').innerHTML = WAPPEN[id] || h.wappen || ''; if (this.lobby) this.lobby.held(id, h.farbe);
-    S.querySelector('.rolle').textContent = bald ? 'Preview · coming soon' : h.rolle || 'Hero';
+    S.querySelector('.rolle').innerHTML = bald ? 'Preview · coming soon' : (SYMBOL[ROLLE[h.rolle]] || '') + `<span>${h.rolle || 'Hero'}</span>`;
+    S.querySelector('.mensch').textContent = h.mensch || ''; S.querySelector('.kraefte').innerHTML = h.chips.slice(0, 3).map((c) => `<i title="${c.name}">${SYMBOL[c.symbol] || ''}</i>`).join('');
+    S.querySelector('.wechsel').innerHTML = liste.length < 2 ? '' : liste.map((x) => `<i style="--f:${HELDEN[x].farbe}"${x === id ? ' class="an"' : ''}></i>`).join('');
     S.querySelector('.name').textContent = h.name; S.querySelector('.titel').textContent = h.titel;
   }
 
   einstellungen(d) {
-    for (const b of $('e-grafik').children) b.classList.toggle('an', b.dataset.w === d.stufe);
+    for (const b of $('e-grafik').children) b.classList.toggle('an', b.dataset.w === (d.auto ? 'auto' : d.stufe));
     for (const b of $('e-schwer').children) b.classList.toggle('an', b.dataset.w === d.schwer);
     for (const b of $('e-wackeln').children) b.classList.toggle('an', b.dataset.w === (d.wackeln ? 'an' : 'aus'));
-    for (const b of $('e-anzeige').querySelectorAll('[data-w]')) { const [k, w] = b.dataset.w.split(':'); b.classList.toggle('an', d.wahl[k] === w); }
+    for (const b of this.el.querySelectorAll('[data-a="opt"]')) { const [k, w] = b.dataset.w.split(':'); b.classList.toggle('an', d.wahl[k] === w); }
+    for (const [k, w] of [['wackeln', d.wackeln ? 'an' : 'aus'], ['zielart', d.zielart], ['autosprint', d.autosprint ? 'an' : 'aus']]) for (const b of this.el.querySelector('.u-' + k).children) b.classList.toggle('an', b.dataset.w === w);
     $('e-empf').value = d.empf; $('e-laut').value = d.laut;
     for (const [n, v] of Object.entries(d.mix || {})) if ($('e-mix-' + n)) $('e-mix-' + n).value = v;
     $('e-ziel').value = d.empfZiel; $('e-sicht').value = d.sicht; $('e-sicht-wert').textContent = d.sicht + '°';
@@ -158,6 +179,13 @@ export class Menue {
     if (b) { b.classList.add('an'); b.textContent = 'Press a key…'; }
   }
 
+  // Collection: what this player has really done. orden: { name: how often }, werte: [[label, value]]
+  sammlung({ orden = {}, werte = [] }) {
+    $('s-werte').innerHTML = werte.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('');
+    $('s-zahl').textContent = `${ALLE_ORDEN.filter((o) => orden[o.name]).length} of ${ALLE_ORDEN.length}`;
+    $('s-orden').innerHTML = ALLE_ORDEN.map((o) => `<div class="${orden[o.name] ? 'hat' : ''}">${ORDEN[o.zeichen]}<b>${o.name}</b><small>${orden[o.name] ? `Earned ${orden[o.name]} ×` : o.wie}</small></div>`).join('');
+  }
+
   pause(mitAbbrechen) { $('b-abbrechen').style.display = mitAbbrechen ? '' : 'none'; }
 
   // titel, wort: Infinity can end with 'Extracted' and counts levels
@@ -170,26 +198,37 @@ export class Menue {
     const mehr = d.mehr || [], el = $('z-mehr');
     el.style.display = mehr.length ? '' : 'none';
     el.replaceChildren(...mehr.map(([k, v]) => { const x = document.createElement('div'), s = document.createElement('small'), b = document.createElement('b'); s.textContent = k; b.textContent = v; x.append(s, b); return x; }));
-    $('z-orden').innerHTML = auszeichnungen({ roboter: d.roboter, welle: d.welle, rekord: d.rekord, ...d.werte }).map((o) => `<div>${ORDEN[o.zeichen]}<b>${o.name}</b><small>${o.text}</small></div>`).join('');
+    const orden = auszeichnungen({ roboter: d.roboter, welle: d.welle, rekord: d.rekord, ...d.werte }); if (orden.length && this.neueOrden) this.neueOrden(orden.map((o) => o.name));
+    $('z-orden').innerHTML = orden.map((o) => `<div>${ORDEN[o.zeichen]}<b>${o.name}</b><small>${o.text}</small></div>`).join('');
     $('z-gaben').textContent = d.gaben && d.gaben.length ? 'Upgrades: ' + d.gaben.join(' · ') : '';
     $('b-nochmal').dataset.a = d.nochmal || 'wellen'; $('b-nochmal').style.display = d.nochmal === '' ? 'none' : '';   // '': co-op guest, the host starts again
   }
 
-  // Infinity: cards or the way out, in the same panel as the plaza's upgrades. liste: [{ w, name, text, art?, stand?, haupt? }]
-  wahl(titel, text, liste) {
+  // Infinity: cards or the way out, in the same panel as the plaza's upgrades. liste: [{ w, name, text, art?, stand?, haupt?, rang?: { farbe },
+  //   bild?: SVG of our own, werte?: [{ name, alt, neu }], bund?: [{ mit, text }], bruch?: rarity 4 or 5 (the card breaks) }]; habe: [{ bild, farbe, n, name }] the build so far
+  wahl(titel, text, liste, habe = [], breit = false) {
     this.karten = liste; this.ton?.('karten', liste.length);
     const p = document.createElement('p'); p.textContent = text;
     $('gabe-titel').textContent = titel;
+    $('m-gabe').style.setProperty('--spalten', liste.length > 9 ? 5 : liste.length > 6 ? 4 : liste.length > 4 ? 3 : Math.max(2, liste.length)); $('m-gabe').classList.toggle('dicht', liste.length > 6);
     $('m-gabe').replaceChildren($('gabe-titel'), p, ...liste.map((x) => {
-      const b = document.createElement('button'); b.dataset.a = 'inf'; b.dataset.w = x.w; if (x.haupt) b.className = 'haupt';
+      const b = document.createElement('button'); b.dataset.a = 'inf'; if (x.bruch) b.dataset.bruch = x.bruch; b.dataset.w = x.w; if (x.haupt) b.className = 'haupt'; if (x.rang) { b.classList.add('rang'); b.style.setProperty('--rang', x.rang.farbe); if (x.seltenheit) b.classList.add('r-' + x.seltenheit); }
       const teil = (tag, t, kl) => { if (!t) return; const n = document.createElement(tag); n.textContent = t; if (kl) n.className = kl; b.append(n); };
-      teil('small', [x.art, x.stand].filter(Boolean).join(' · '), 'art'); teil('b', x.name); teil('small', x.text);
+      if (x.kunst) { const i = document.createElement('span'); i.className = 'kunst'; i.innerHTML = x.kunst; b.append(i); b.classList.add('mit-kunst'); }
+      if (x.bild) { const i = document.createElement('span'); i.className = 'bild'; i.innerHTML = x.bild; b.append(i); }
+      teil('small', x.art, 'art'); teil('b', x.name); teil('small', x.text); teil('small', x.preis, 'fluchpreis');
+        if (x.fusion) teil('small', `FUSION with ${x.fusion.mit}: ${x.fusion.name}`, 'fusion');
+      for (const w of x.werte || []) { const n = document.createElement('small'), a = document.createElement('i'), e = document.createElement('em'); n.className = 'wert'; a.textContent = `${w.name} ${w.alt} → `; e.textContent = w.neu; n.append(a, e); b.append(n); }
+      for (const w of (x.bund || []).slice(0, 2)) teil('small', `+ ${w.mit}: ${w.text}`, 'bund');
+      teil('small', x.stand, 'stapel');
       return b;
     }));
+    if (habe.length) { const h = document.createElement('div'); h.className = 'habe'; h.innerHTML = symbolReihe(habe); $('m-gabe').append(h); }
   }
 
   // between plaza waves: three upgrades to choose from
   gaben(liste, welle) {
+    $('m-gabe').style.setProperty('--spalten', 3);
     $('gabe-titel').textContent = `Wave ${welle} is coming – choose an upgrade`;
     $('m-gabe').replaceChildren($('gabe-titel'), ...liste.map((g, i) => {   // buttons straight in the panel: the panel's button style
       const b = document.createElement('button'), n = document.createElement('b'), t = document.createElement('small');

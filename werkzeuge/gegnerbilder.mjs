@@ -12,7 +12,7 @@ const nur = process.argv[3] ? process.argv[3].split(',') : GEGNER_LISTE.map((g) 
 fs.mkdirSync(ziel, { recursive: true });
 const js = (await esbuild.build({ entryPoints: [path.join(wurzel, 'werkzeuge/gegnerbilder_seite.js')], bundle: true, format: 'esm', write: false, logLevel: 'error' })).outputFiles[0].text;
 const srv = http.createServer((q, a) => {
-  if (q.url.startsWith('/s.js')) { a.setHeader('content-type', 'text/javascript'); a.end(js); } else if (q.url.startsWith('/schrift')) a.end(fs.readFileSync(path.join(wurzel, 'schrift/barlow-condensed-latin-900-italic.woff2')));
+  if (q.url.startsWith('/s.js')) { a.setHeader('content-type', 'text/javascript'); a.end(js); } else if (q.url.startsWith('/figuren.fig')) a.end(fs.readFileSync(path.join(wurzel, 'modelle/figuren.fig'))); else if (q.url.startsWith('/schrift')) a.end(fs.readFileSync(path.join(wurzel, 'schrift/barlow-condensed-latin-900-italic.woff2')));
   else { a.setHeader('content-type', 'text/html'); a.end(q.url.startsWith('/leer') ? '' : '<body style="margin:0;overflow:hidden"><canvas style="display:block;width:100vw;height:100vh"></canvas><script type="module" src="/s.js"></script>'); }
 }).listen(0);
 const ort = `http://localhost:${srv.address().port}`, b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

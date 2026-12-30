@@ -23,7 +23,7 @@ export const LOCKDOWN = {
     { typ: 'setze', zeit: 'gold', bauen: [['tuer', 'stahltuer', ...TUER, 3], ['hinten', 'stahltuer', ...HINTERTUER, 3]],
       stehen: [['trooper', -7.4, 59.4, OST], ['trooper', -7.4, 50.6, OST], ['trooper', -2.6, 57.6, OST]] },
     { typ: 'film', schnitte: [
-      { von: [-4, 30, -62], nach: [2, 22, -50], blick: [4, 10, 0], blick2: [4, 8, 20], dauer: 5, titel: ['LOCKDOWN', 'Brooklyn · three months after the Fracture'] },
+      { von: [14, 20, -34], nach: [7, 13, -24], blick: [0, 4, 20], blick2: [2, 3, 30], dauer: 5, titel: ['LOCKDOWN', 'Brooklyn · three months after the Fracture'] },
       { von: [6, 2.2, -47], nach: [3.5, 1.9, -44], blick: [-3.9, 1.4, -54.5], blick2: [-3.9, 1.6, -54.5], dauer: 5.5, funk: { wer: 'voss', text: 'Last street of the shift, Keller. Funke, raus da: out of the truck, and stay out of trouble.' } },
       { von: [0, 1.7, -41], nach: [0.4, 1.7, -39], blick: [2, 3, 0], blick2: [2, 2.4, 10], dauer: 4.5, funk: { wer: 'funke', text: 'You taught me that line, Chief. It was about fires.' } },
     ] },
@@ -59,7 +59,7 @@ export const LOCKDOWN = {
     // 4 · Three ways
     { typ: 'geh', ort: [-32, 44], radius: 6, text: 'Go through the bodega into the courtyard', dabei: [{ wer: 'funke', text: 'Front door, back door, courtyard. Always know two ways out.' }] },
     { typ: 'kampf', ort: [-33, 16], text: 'Hounds – never stand still', zugleich: 3, aufstellung: [['hound', -33, 12], ['hound', -29, 8]], gegner: { hound: 1 }, zuFuss: [14, 28], tipp: 'A Hound crouches before it leaps. Slide out of the ring, then hit it while it lands.' },
-    { typ: 'geh', ort: [12.6, 27], radius: 6, text: 'Cut through the coffee house to the plaza' },
+    { typ: 'geh', ort: [12.6, 27], radius: 6, text: 'Cut through the coffee house to the plaza', tipp: 'Doors and shop windows break: axe, bullets or a slide through the glass.' },
     { typ: 'sicher' },
     { typ: 'kampf', ort: [34.5, 25], text: 'A Bulwark holds the plaza – go around its shield', zugleich: 5, aufstellung: [['bulwark', 35, 26.5], ['trooper', 44.5, 16], ['trooper', 46, 34]], gegner: { trooper: 1, hound: 1 }, zuFuss: [16, 30],
       tipp: 'Bullets stop at the shield. Bounce them off a steel column, slide past it, or roll a pressure bottle behind it.',
@@ -76,7 +76,7 @@ export const LOCKDOWN = {
     { typ: 'funk', wer: 'ballast', text: 'Gate is shut, they are safe. There is a way down for you too: the bus depot. South side of the plaza.', ziel: 'Get ready' },
     { typ: 'sicher' },
     // 6 · Goliath: saved right before the boss
-    { typ: 'boss', art: 'goliath', ort: [36.5, 34.4], post: [41, 38.5], radius: 21, name: 'Goliath', titel: 'AEGIS siege mech', rueckzug: [37, 40.4], ausgang: [50, 47.6], gegner: {}, text: 'Goliath blocks the depot',
+    { typ: 'boss', art: 'goliath', ort: [36.5, 34.4], post: [41, 38.5], radius: 21, name: 'Goliath', titel: 'AEGIS Siege Platform 01', rueckzug: [37, 40.4], ausgang: [50, 47.6], gegner: {}, text: 'Goliath blocks the depot',
       tipp: 'Every attack heats it up. When it is hot, its vents open for five seconds: that is your moment.',
       dabei: [{ wer: 'voss', text: 'Last chance, Keller. Goliath has the depot. It does not refuse orders.' }] },
     { typ: 'geh', ort: [43, 58], radius: 5, text: 'Get into the depot', dabei: [{ wer: 'funke', text: 'Chief? Your robot needs a mechanic.' }] },

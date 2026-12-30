@@ -25,7 +25,7 @@ export const GOLIATH = {
     { t: 7.05, tu: (c) => { c.klang.faust(false); c.klang.blech(1, true); c.bild.schlag(0.06); } }, { t: 8.7, tu: (c) => c.klang.erdstoss(1) }, { t: 9.75, tu: (c) => c.klang.erdstoss(1) }, { t: 10.6, tu: (c) => c.klang.erdstoss(1) },
     { t: 11.2, tu: (c) => c.klang.luke(3) }, { t: 11.9, tu: (c) => c.klang.blech(1, true) }, { t: 12.4, tu: (c) => c.klang.zischen(3) }, { t: 13.35, tu: (c) => { c.klang.warnung(4); c.riss.pulse(); } },
     { t: 'bild', tu: (c) => { c.bild.schlag(0.08); c.klang.bruellen(6, true); c.klang.erdstoss(1); } },
-    { t: 'spiel', immer: true, tu: (c) => { const b = c.gefecht.bosse.find((q) => q.halt); if (b) { b.halt = false; b.vorgestellt = true; b.g.k.x = ZIEL[0]; b.g.k.z = ZIEL[1]; if (c.anzeige.bossAuftritt) c.anzeige.bossAuftritt({ name: 'GOLIATH', titel: 'AEGIS SIEGE PLATFORM 01', kurz: true }); } } },
+    { t: 'spiel', immer: true, tu: (c) => { const b = c.gefecht.bosse.find((q) => q.halt); if (b) { b.halt = false; b.vorgestellt = true; b.g.k.x = ZIEL[0]; b.g.k.z = ZIEL[1]; } } },
   ],
 
   async baue(c) {

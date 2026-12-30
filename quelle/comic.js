@@ -92,7 +92,7 @@ ShaderChunk.opaque_fragment = `
 }
 #endif
 ` + ShaderChunk.opaque_fragment + `
-#ifdef COMIC
+#if defined( COMIC ) && ! defined( TONE_MAPPING )   // drawn straight to the screen the page would shine through (grey robots on Low)
 	gl_FragColor.a *= cFigur;
 #endif
 `;

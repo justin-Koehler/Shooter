@@ -2,7 +2,7 @@
 import { S, F, lcg } from './brooklynform.js';
 import { baueStation } from './brooklynstation.js';
 import { baueWache } from './brooklynwache.js';
-import { HB, GERUEST, SPERREN, CONTAINER_B, LAMPEN, BORD, planeBrooklyn, mitte } from './brooklynplan.js';
+import { HB, GERUEST, SPERREN, CONTAINER_B, BORD, planeBrooklyn, mitte } from './brooklynplan.js';
 
 const GRUEN = '#177a80', DUNKEL = '#115a66', HOLZ = '#8a5446', EISEN = '#24282c';
 const niet = (f, x, y, z, ax, s, r = 0.058) => {   // rivet head: small flat pyramid on a face (ax 0: ±x, 2: ±z)
@@ -63,10 +63,6 @@ export function baueHochbahn(zelle) {
   for (const st of P.stuetzen) if (Math.abs(st.q) > H) zelle(st.x, st.z).in(st.x - st.nx * st.q, 0, st.z - st.nz * st.q, -st.a, (f) => { const a = Math.min(0, st.q), b = Math.max(0, st.q); f.k(-0.22, 0.22, U - 0.75, U - 0.05, a - 0.3, b + 0.3, c, S.lack, '', 0.03); f.k(-0.32, 0.32, U - 0.8, U - 0.72, a - 0.3, b + 0.3, F(GRUEN, 1.15), S.lack); });
 }
 
-function laterne(f, x, z, r) {
-  const c = F('#1f3a33'); f.zyl(x, z, BORD, 0.75, 0.2, 0.15, 10, c, S.lack); f.zyl(x, z, 0.75, 4.3, 0.075, 0.055, 8, c, S.lack); f.zyl(x, z, 0.75, 0.86, 0.17, 0.12, 10, F('#c39a3f'), S.metall);
-  f.zyl(x, z, 4.2, 4.42, 0.06, 0.2, 10, c, S.lack); f.kugel(x, 4.68, z, 0.27, 14, F('#ffdba0', 0.9), S.leucht); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; f.stab([x + Math.cos(a) * 0.2, 4.42, z + Math.sin(a) * 0.2], [x + Math.cos(a) * 0.3, 4.7, z + Math.sin(a) * 0.3], 0.03, c, S.lack); f.stab([x + Math.cos(a) * 0.3, 4.7, z + Math.sin(a) * 0.3], [x + Math.cos(a) * 0.12, 4.96, z + Math.sin(a) * 0.12], 0.03, c, S.lack); } f.zyl(x, z, 4.92, 5.12, 0.13, 0.02, 8, c, S.lack);
-}
 function gelaender(f, a, b, y, r) {   // green iron railing with balusters
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]), c = F(GRUEN, 1.05);
   f.in(a[0], y, a[1], -Math.atan2(b[1] - a[1], b[0] - a[0]), () => {
@@ -78,7 +74,7 @@ function gelaender(f, a, b, y, r) {   // green iron railing with balusters
 
 export function baueRest(zelle, schilder, glas, bilder) {
   const r = lcg(12);
-  for (const [x, z] of LAMPEN) laterne(zelle(x, z), x, z, r);
+  // street lamps, hydrants and fruit stands can break: bruchbild.js draws them
   baueStation(zelle, schilder, bilder, glas, gelaender, r);
   baueWache(zelle, schilder, bilder);
   // --- cover: concrete barriers, containers, scaffold

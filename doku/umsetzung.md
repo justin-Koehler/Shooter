@@ -1,27 +1,42 @@
 # Stand der Umsetzung
 
-## Lückenliste zur 15-Minuten-Erfahrung · 30.12.2026, 04:30
+## Lückenliste zur 15-Minuten-Erfahrung · 30.12.2026, 08:50
 
-Ziel und Tabelle stehen in [qualitaetsziel.md](qualitaetsziel.md). Bewertet ist `main` (7229b29). „Fertig“ heißt hier erst: gebaut, geprüft und von Menschen gespielt. Das trifft bisher auf keine Zeile zu.
+Ziel und Tabelle stehen in [qualitaetsziel.md](qualitaetsziel.md). Bewertet ist der zusammengeführte Stand vom 30.12.2026, 08:50 (Branch `claude/project-thread-6wvnrm`). „Fertig“ heißt hier erst: gebaut, geprüft und von Menschen gespielt. Das trifft bisher auf keine Zeile zu.
 
-| Bereich | In `main` | Was fehlt |
+| Bereich | Vorhanden | Was fehlt |
 |---|---|---|
-| Held | Funke mit Gewehr, Hitze, Axt, Powerslide, Druckflasche, Weißglut | Urteil eines Menschen zum Spielgefühl, Trainingsbereich und Live-Regler (PR 9) |
-| Map | Erste Fassung der Fulton Avenue | Neue Fassung mit Licht, Häusern und Skyline (PR 4, Entwurf). Danach alle Orte in Lockdown neu prüfen |
-| Gegner | Fünf Rollen (Trooper, Bulwark, Hound, Engineer, Drifter) und weitere Typen | Fairness und Lesbarkeit im Spieltest |
+| Held | Funke mit Gewehr, Hitze, Axt, Powerslide, Druckflasche, Weißglut, Trainingsbereich und Live-Regler (F10) | Urteil eines Menschen zum Spielgefühl. Ballast und Patch liegen in PR 12 und 17 |
+| Map | Neue Fulton Avenue mit Licht, Häusern, Feuerwache und Skyline | Drei Wege je Bereich, weniger Absperrungen, Transit Depot als Arena |
+| Gegner | Fünf Rollen neu modelliert, Marksman, Breacher, Commander, Warden und vier Hollow | Fairness und Lesbarkeit im Spieltest |
 | Boss | Goliath mit drei Phasen und Abschluss in Lockdown | Wirkung und Schwierigkeit im Spieltest |
 | Bewegung | Slide, Sprünge, Kanten, Coyote Time 120 ms, Sprungpuffer 150 ms | Neue Testwerte sind etwa 100 und 120 ms. Beides mit den Live-Reglern vergleichen |
 | Waffen | Trefferanzeige, Rückstoß, Hitstop 50 ms bei der Axt | Schmelzschlag hält 90 ms an, Ziel sind 30 bis 60 ms. Urteil im Spieltest |
-| Sound | Grundgeräusche | Sounddesign für Funke und Brooklyn (PR 8), noch von niemandem angehört. Lockdown hat keine Stimmen |
-| Musik | Vier Ebenen, die nach Lage wechseln | Neues Hauptthema und Klang sind in Arbeit |
-| Interaktionen | Stahltür, Deckungen und Druckflasche | Zerstörbare Umgebung (PR 10) mit Hydrant, Schaufenster, Türen, Laterne, Stromkasten und mehr. Nach dem Zusammenführen auf mindestens zehn nachzählen |
-| Infinity | 30 Karten, Boss alle fünf Ebenen, Ausstieg nach jedem Boss | Läuft auf dem alten Platz statt in Brooklyn, ohne die neuen Gegner und Goliath. Ein Lauf geht beim Schließen des Browsers verloren |
-| Performance | Lockdown zeichnet auf „hoch“ 240 Aufrufe und 2,09 Mio. Dreiecke | Das Budget für „hoch“ sind 400 Aufrufe und 1 Mio. Dreiecke, also doppelt so viele Dreiecke wie erlaubt. Bildrate auf echter Hardware nie gemessen |
-| Qualität | Automatische Durchläufe ohne Konsolenfehler | Durchgang nur auf Platzhalter hin, Lockdown auf 12 bis 18 Minuten bringen |
+| Sound | Eigene Klänge für Funke, Gegner, Brooklyn, Fracture und Menü | Noch von niemandem angehört. Lockdown hat keine Stimmen |
+| Musik | Neues Hauptthema und Spielmusik in acht Spuren, die nach Lage wechseln | Hochwertigere Fassung, eigene Bossmusik |
+| Interaktionen | Zerstörbare Umgebung in Brooklyn: Schaufenster, Holz- und Metalltüren, Hydrant, Laterne, Stromkasten, Automat, Feuerlöscher, Marktstand und mehr, dazu Stahltür und Druckflasche | Sie in der Mission bewusst einsetzen und erklären |
+| Infinity | FRACTURE mit 39 Karten, Boss alle fünf Ebenen | Läuft noch nicht als Standard in Brooklyn. Ein Lauf geht beim Schließen des Browsers verloren |
+| Performance | Missionsbeginn von Lockdown: „hoch“ 160 Aufrufe und 1,05 Mio. Dreiecke, „mittel“ 173 und 0,89 Mio., „niedrig“ 157 und 0,75 Mio. | „niedrig“ zeichnet dreimal so viele Dreiecke wie das Budget von 250.000. Bildrate auf echter Hardware nie gemessen |
+| Qualität | Lockdown läuft mit dem Automaten in vier Minuten bis zum Sieg über Goliath, ohne Konsolenfehler | Durchgang auf Platzhalter, Mission auf 12 bis 18 Minuten bringen |
 
-**Zeit des Spielers.** Vorhanden sind überspringbare Zwischensequenzen, Neustart am Speicherpunkt und ein gesicherter Stand in Lockdown. Es fehlen frei belegbare Tasten und das Zwischenspeichern von Infinity.
+**Ausschnitt festgelegt (Justin, 30.12.2026, 05:01).** Die vorhandene Brooklyn-Karte wird der erste vollständig spielbare Ausschnitt. Es kommen keine weiteren Viertel dazu. Hinein gehören eine vollständige Storymission, Funke, Ballast und Patch, Goliath, Zwischensequenzen, Musik, interaktive Gegenstände und zehn Infinity-Ebenen. Diese Prüfungen muss er bestehen, alle sind noch offen:
 
-**Reihenfolge.** Erst PR 8, 9, 4 und 10 zusammenführen und Lockdown erneut durchspielen. Dann Dreiecke halbieren, Infinity nach Brooklyn holen und zwischenspeichern, Tasten frei belegbar machen. Danach spielen fünf Menschen ohne Erklärung.
+| Prüfung | Bestanden, wenn |
+|---|---|
+| Orientierung | Die Feuerwache wird ohne Minimap wiedergefunden |
+| Bewegung | Die Karte lässt sich ohne Hängenbleiben durchqueren |
+| Entscheidungsfreiheit | Jedes wichtige Ziel ist über Hauptweg, Flanke und Höhe erreichbar |
+| Helden | Jeder der drei spielt eigene Stärken aus |
+| Erkundung | Mindestens fünf Entdeckungen ohne Missionsmarker |
+| Kampf | Gegner aus mehreren Richtungen bleiben verständlich |
+| Bosskampf | Goliath bleibt im Transit Depot gut lesbar |
+| Infinity | Mehrere Wellen ohne langweilige Laufwege, in Einkaufsstraße, Station-9-Platz und Depot |
+| Performance | Stabile Bildrate auch in großen Kämpfen |
+| Wiederspielwert | Beim zweiten Durchgang gibt es Neues zu entdecken |
+
+**Zeit des Spielers.** Vorhanden sind überspringbare Zwischensequenzen, Neustart am Speicherpunkt und ein gesicherter Stand in Lockdown. Tasten und Controller sind frei belegbar. Es fehlt das Zwischenspeichern von Infinity.
+
+**Reihenfolge.** Mission 01 „Der verweigerte Befehl“ nach [missionen-01-03.md](story/missionen-01-03.md) bauen, dann 02 und 03. Danach Infinity nach Brooklyn holen und zwischenspeichern, Dreiecke auf „niedrig“ senken. Danach spielen fünf Menschen ohne Erklärung.
 
 ## Gegner, Goliath und Infinity
 
@@ -33,52 +48,73 @@ Was zu Gegnern, Goliath, Infinity und Ballast schon gebaut ist. Die Vorgaben ste
 
 ### Umgesetzter Stand · 30.12.2026
 
-Infinity ist im Hauptmenü und über `?modus=infinity` spielbar, vorerst solo mit Funke auf dem Platz. Justin hat Ricochet durch den überarbeiteten Funke ersetzt und Ballast und Patch zurückgestellt. Die 30 Karten sind deshalb für Funke oder allgemein nutzbar. Die ursprünglichen Karten der drei Helden stehen als Vorlage in Report.md.
+Infinity ist im Hauptmenü und über `?modus=infinity` spielbar, vorerst solo mit Funke auf dem Platz. Grundlage ist Justins Gameplay-Design vom 30.12. (Abschnitte 9 bis 17) und sein Konzept zur Oberfläche (Abschnitt 22). Die Ricochet-Karten gelten sinngemäß für Funke, Ballast und Patch sind zurückgestellt.
 
-- **Regeln** in `quelle/infinity.js`, **Karten** in `quelle/infinity_karten.js`, **Verdrahtung** in `quelle/infinityspiel.js` auf Basis von PlatzLauf. Die Platzwellen bleiben unverändert spielbar.
-- **Aufgaben.** Räumen, Funkfeuer zerstören, Zone halten, Kopfgeld, ab Ebene 6 auch Landungsangriff und Schwarm. Zwischen zwei Bossen kommen vier verschiedene Aufgaben. Ebene 5, 15, … bringt den Iron Warden, Ebene 10, 20, … den Koloss. Ab Ebene 6 fällt manchmal der Strom aus.
-- **Auswahl.** Drei Karten aus möglichst verschiedenen Gruppen. Das Spiel wartet ohne Frist. Sind weniger als drei Karten übrig, füllen einmalige Vorräte auf (Heilung, Punkte, Extraleben). Diese zählen nicht zu den 30.
-- **Ausstieg** nach jedem Boss, auch nach dem Miniboss, vor der Kartenwahl. Er bringt 10 % der Punkte je besiegtem Boss, höchstens 100 %. Wer fällt, bekommt keinen Bonus.
-- **Niederschlag.** Jeder Lauf startet mit einem Extraleben, höchstens zwei sind möglich. Karten bleiben beim Aufstehen erhalten.
-- **Seed.** Er steht am Ende des Laufs und lässt sich mit `&seed=123` wiederholen. Aufgaben und Angebote sind dann gleich, die Landeplätze der Gegner nicht.
-- **Rechnung.** Stufen einer Karte werden addiert, danach begrenzt die Tabelle GRENZE die Summe. Feste Fertigkeiten gelten zuerst, Karten darüber. Karten erreichen den Spielstand nie, ein Lauf gibt keine festen Fertigkeitspunkte. Gespeichert werden nur Rekorde (Ebene, Punkte, Bosse, Läufe, Ausstiege).
+- **Rhythmus.** Jede Ebene ist ein Raum. Jede fünfte Ebene bringt einen Miniboss, jede zehnte einen Hauptboss, abwechselnd Goliath und Koloss. Nach dem Hauptboss gibt es eine legendäre Belohnung und danach die Wahl: aussteigen oder weiter. Der Ausstieg bringt 10 % der Punkte je besiegtem Boss, höchstens 100 %. Wer fällt, bekommt keinen Bonus.
+- **Portale.** Nach jeder anderen Ebene öffnen sich zwei oder drei Portale mit Vorschau: Blau Kampf, Rot Elite, Orange auf Zeit, Violett Anomalie, Grün Heilung, Gold Schatz, Weiß Händler, Schwarz Opferkammer. Nie zweimal hintereinander derselbe Raum. Nach zwei Kämpfen ist immer ein ruhiger Weg dabei. Ruhige Räume zählen als Ebene, geben aber keine Karte.
+- **Sechs Kampfräume.** Räumen (auch mit Funkfeuer, Landungsangriff, Schwarm), Überleben, Generator verteidigen, Kopfgeld, wandernde Zone halten, Splitter bergen und zum Ausgang laufen. Ein verlorener Generator beendet den Lauf nicht, er kostet nur die bessere Karte.
+- **Fünf Ereignisse.** Händler, Opferkammer, Jackpot, falscher Boss und Echo. Das Echo trägt die Karten eines eigenen gescheiterten Laufs.
+- **Marken** ab Ebene 6 (alle bei `quelle/infinity_wunder.js`): brennend, gepanzert, flüchtig, gespalten, magnetisch, chronal, verbunden, umgekehrt. Jede ist über dem Gegner zu sehen und wird beim ersten Mal erklärt.
+- **Göttliche Gesetze.** Zehn, höchstens drei je Lauf: Time, Space, Gravity, Evolution, Motion, Control, Making, Identity, Resonance, Stability.
+- **Schwierigkeit.** Tiefere Ebenen bringen neue Kombinationen. Leben und Schaden der Gegner sind auf das 2,4- und 1,9-Fache begrenzt.
+- **Obergrenzen für den Browser.** Zusatzgeschosse höchstens 40 je Sekunde, Druckwellen 4 je Sekunde, 14 Feuerfelder, 4 Helfer (`GRENZEN`). Treffer aus Karten, Marken und Gesetzen lösen keine weiteren aus.
+- **Oberfläche.** Karten mit eigenem Symbol, Seltenheitsfarbe, echter Werteänderung, Stapelzahl und Hinweis auf passende Karten. Legendäre Karten zerbrechen in goldene Stücke, göttliche haben eine eigene Inszenierung. Im Lauf stehen Realität, Zeit, Splitter, nächster Boss, Anomalie und die Karten. Tab zeigt den Build als Sternbild mit echten Zahlen.
+- **Seed.** Er steht am Ende des Laufs und lässt sich mit `&seed=123` wiederholen. Gleicher Seed und gleiche Entscheidungen ergeben gleiche Wege, Räume und Angebote.
+- **Rechnung.** Stufen werden addiert, danach begrenzt `GRENZE` die Summe. Karten erreichen den dauerhaften Spielstand nie.
 
-| Gruppe | Karte | Wirkung je Stufe | Stufen |
-|---|---|---|---|
-| Gewehr | Oiled Bolt | 12 % schneller nachladen (R1) | 2 |
-| Gewehr | Big Magazine | Sechs zusätzliche Patronen (R2) | 2 |
-| Gewehr | Hot Rounds | 12 % mehr Gewehrschaden | 3 |
-| Gewehr | Rapid Cycle | 10 % höhere Feuerrate | 2 |
-| Gewehr | Last Rounds | Die letzten sechs Patronen treffen 40 % härter | 1 |
-| Gewehr | Precision Cell | Drei Präzisionstreffer füllen eine Glutzelle, einmal je Magazin (R9) | 1 |
-| Gewehr | Rebound | Abpraller behalten 75 statt 60 % Schaden (R3) | 1 |
-| Gewehr | Second Angle | Ein zusätzlicher Abpraller (R4) | 1 |
-| Hitze | Ember Core | Treffer erhitzen 20 % schneller | 2 |
-| Hitze | Long Burn | White Heat dauert 2 s länger (R10) | 2 |
-| Hitze | Long Flame | Flamme reicht 2 m weiter, 12 % mehr Schaden | 2 |
-| Hitze | Pressure Valve | Ablassen trifft 25 % härter | 2 |
-| Hitze | Backdraft | Nach dem Ablassen bleiben zwei Hitzestufen | 1 |
-| Flasche | Spare Tank | Eine zusätzliche Druckflasche (statt R6) | 1 |
-| Flasche | Cluster Tank | Drei kleinere Explosionen rundherum (statt R8) | 1 |
-| Flasche | Overpressure | Explosion 15 % weiter | 2 |
-| Flasche | Rocket Valve | Abgeschlagene Flasche trifft unterwegs doppelt | 1 |
-| Axt | Sharp Edge | 15 % mehr Axtschaden | 3 |
-| Axt | Glowing Edge | Axt glüht 6 s länger | 2 |
-| Axt | Quick Swing | Leichte Schläge 12 % schneller | 2 |
-| Axt | Wide Arc | Schwerer Schlag reicht 0,8 m weiter | 2 |
-| Axt | Harvest | Kills mit der Axt heilen 12 | 2 |
-| Slide | Fire Trail | Die Feuerspur eines heißen Slides brennt 2 s länger und 50 % heißer (statt R5) | 1 |
-| Slide | Momentum | Der erste Treffer im Slide bringt die nächste Ladung 1 s früher (R7) | 1 |
-| Held | Plating | 10 % weniger Schaden | 3 |
-| Held | Thick Coat | 45 mehr maximale Gesundheit | 3 |
-| Held | Light Boots | 7 % schneller | 2 |
-| Held | Leech | Jeder Kill heilt 4 | 2 |
-| Held | Chain | Kombo hält 1 s länger | 2 |
-| Held | Scavenger | Mehr Herzen und Power-ups | 2 |
+| Seltenheit | Gruppe | Karte | Wirkung je Stufe | Stufen |
+|---|---|---|---|---|
+| Gewöhnlich | Gewehr | Oiled Bolt | 12 % schneller nachladen | 2 |
+| Gewöhnlich | Gewehr | Big Magazine | Sechs zusätzliche Patronen | 2 |
+| Gewöhnlich | Gewehr | Hot Rounds | 12 % mehr Gewehrschaden | 3 |
+| Gewöhnlich | Axt | Sharp Edge | 15 % mehr Axtschaden | 3 |
+| Gewöhnlich | Held | Plating | 10 % weniger Schaden | 3 |
+| Gewöhnlich | Held | Thick Coat | 45 mehr maximale Gesundheit | 3 |
+| Gewöhnlich | Held | Light Boots | 7 % schneller | 2 |
+| Gewöhnlich | Held | Chain | Kombo hält 1 s länger | 2 |
+| Ungewöhnlich | Gewehr | Rapid Cycle | 10 % höhere Feuerrate | 2 |
+| Ungewöhnlich | Gewehr | Rebound | Abpraller behalten ein Viertel mehr Schaden | 1 |
+| Ungewöhnlich | Hitze | Ember Core | Schüsse erhitzen das Gewehr 20 % schneller | 2 |
+| Ungewöhnlich | Hitze | Long Flame | Flamme reicht 2 m weiter, 12 % mehr Schaden | 2 |
+| Ungewöhnlich | Flasche | Spare Tank | Eine zusätzliche Druckflasche | 1 |
+| Ungewöhnlich | Axt | Quick Swing | Leichte Schläge 12 % schneller | 2 |
+| Ungewöhnlich | Axt | Wide Arc | Schwerer Schlag reicht 0,8 m weiter | 2 |
+| Ungewöhnlich | Held | Scavenger | Mehr Herzen und Power-ups | 2 |
+| Selten | Gewehr | Second Angle | Ein zusätzlicher Abpraller | 1 |
+| Selten | Gewehr | Trick Shot | Treffer nach einem Abpraller füllen die Glutzellen viel schneller | 1 |
+| Selten | Axt | Harvest | Kills mit der Axt heilen 12 | 2 |
+| Selten | Slide | Fire Trail | Feuerspur brennt 2 s länger und 50 % heißer | 1 |
+| Selten | Slide | Momentum | Treffer im Slide bringt den nächsten Slide 1 s näher | 1 |
+| Selten | Held | Leech | Jeder Kill heilt 4 | 2 |
+| Episch | Gewehr | Shatter Rounds | Jeder Abpraller wirft zwei Splitter auf Gegner in der Nähe | 1 |
+| Episch | Hitze | Backdraft | Nach dem Ablassen bleiben zwei Hitzestufen | 1 |
+| Episch | Flasche | Cluster Tank | Drei kleinere Explosionen rundherum | 1 |
+| Episch | Flasche | Rocket Valve | Abgeschlagene Flasche trifft unterwegs doppelt | 1 |
+| Episch | Slide | Kinetic Energy | Nach einem Slide 3 s lang 35 % schneller feuern | 1 |
+| Legendär | Gewehr | Bullet Storm | Präzisionstreffer schießen zwei weitere Kugeln auf andere Gegner | 1 |
+| Legendär | Hitze | Burning Heart | Kills in White Heat verlängern sie um 0,6 s, höchstens 6 s | 1 |
+| Göttlich | Gewehr | Infinite Angle | Drei weitere Abpraller mit weniger Verlust | 1 |
 
-Die Karten bauen auf dem überarbeiteten Funke auf (Abpraller, Powerslide, sechs Glutzellen).
+**Geprüft.** Regeltests in `tests/infinity.test.mjs`. `node tests/infinity_spiel.mjs [Seed] [Ebenen]` spielt das echte Spiel im Browser ohne Bild mit einem Automaten durch. Die Seeds 3 und 7 liefen je 31 Ebenen ohne Fehler und ohne Hänger. Der Automat wird dabei geheilt und zielt perfekt, das prüft den Ablauf und nicht die Schwierigkeit.
 
-**Geprüft.** Regeltests in `tests/infinity.test.mjs`. `node tests/infinity_spiel.mjs [Seed] [Ebenen]` spielt das echte Spiel im Browser ohne Bild mit einem Automaten durch. Die Seeds 7, 11 und 42 liefen je 21 Ebenen mit vier Bossen ohne Fehler und ohne Blockade. Der Automat wurde dabei bei niedriger Gesundheit geheilt, das prüft also den Ablauf und nicht die Schwierigkeit.
+**Offen.** Alle Zahlen sind Startwerte ohne menschlichen Spieltest. Die Bildrate auf einem echten Rechner ist nicht gemessen. Parallelwelten brauchen neue Karten und kommen später, ebenso Brooklyn als Ort, der Gegner-Direktor aus `quelle/direktor.js` und Koop.
+
+## Gegner: Leistung und Fairness (30.12.)
+
+**Umgesetzt.** Drei Stufen der Gegnersimulation: aktive Gruppe mit voller KI, nachrückende Gruppe mit seltenerem Denken (20, 10, 5, 2 Hz nach Entfernung) und geteilten Laufwegen, Hintergrundarmee als gezeichnete Kolonne. Wer ankündigt, angreift oder getroffen wird, denkt immer in jedem Schritt. Figuren sind zusammengefasste Netze mit drei Detailstufen.
+
+| Messung (Rechenzeit in Node, Zeichnen im Browser auf „niedrig“) | vorher | nachher |
+|---|---|---|
+| Regeln je Schritt, 20 / 60 / 100 Gegner | 0,16 / 1,00 / 2,62 ms | 0,14 / 0,71 / 1,44 ms |
+| Zeichenaufrufe je Gegner | 14,9 | 2,5 |
+| Dreiecke je Gegner (20 im Bild) | 18.084 | 6.601 |
+| 96 Soldaten im Hintergrund | – | 8 Aufrufe, 77.000 Dreiecke |
+
+**Fairness, nur Funke, Karte Brooklyn, Automat mit echtem Schaden.** Mit den alten Schadenswerten (für 125 Leben) war es zu leicht. Der Schaden der AEGIS und Hollow richtet sich jetzt nach Leben und Panzer des Helden, die Gruppen der Patrouille sind größer. Danach vier ganze Patrouillen: mittlerer Automat 0 und 1 Niederlage, schwacher 0 und 1; am härtesten ist der Höhepunkt der zweiten Runde. Vor der Änderung an der Patrouille liefen alle 17 Runden ohne Niederlage.
+
+**Behoben.** Wer lange auf eine Wand oder den Kartenrand blickte, bekam keine neuen Gruppen; verirrte letzte Gegner konnten eine Runde festhalten.
+
+**Offen.** Ein Automat ist kein Mensch. Bildrate auf echten Geräten nicht gemessen. Einzelrunden nach der Schadensanpassung nicht noch einmal gemessen. Gäste im Koop sehen die Hintergrundarmee nicht.
 
 **Offen.** Alle Zahlen sind Startwerte ohne menschlichen Spieltest. Es fehlen Goliath und die neuen Gegnerrollen, die Brooklyn-Karte, die übrigen Ereignisse, Göttliche Gesetze, Opfergaben und Koop. Infinity startet nicht, solange eine Koop-Verbindung offen ist.
 
@@ -103,6 +139,24 @@ Grundlage ist das Sound- und Musikkonzept (`doku/sound-und-musik.md`), Abschnitt
 - **Offen.** Urteil eines Menschen zu Klang und Lautstärke, Musik für Ballast und Patch, eigene Bossstücke, Infinity-Eskalation, weitere Fassungen des Hauptthemas (Feuerwache, Fracture, Jazz, Finale).
 
 P1: Fracture-Klang (`quelle/fractureklang.js`: Bett, Glas, Impulse, kurz die normale Stadt direkt über einer Anomalie), Brooklyn-Einzelklänge von ihrer Seite plus Vögel, Fahrradklingel, Feuerleiter, Menü, Heldenwahl und Infinity-Karten (`quelle/menueklang.js`). Offen: Händler, Portale, Kartenfusion und Kartenseltenheiten gibt es im Spiel noch nicht, also auch keine Klänge dafür. Ungehört.
+
+## HUD im Comic-Stil · 30.12.2026
+
+Grundlage ist Justins Konzept in [hud.md](hud.md). Die Spielregeln sind unverändert, neu ist die Anzeige.
+
+| Teil | Stand |
+|---|---|
+| Porträt | Funke gezeichnet, Zustände ruhig, unter 50 %, unter 25 %, geheilt, Ultimate bereit, Weißglut |
+| Ultimate | Glutreaktor mit sechs Kammern. Die Turbinen für Ballast und die Mech-Teile für Patch sind gezeichnet, aber noch nicht mit ihren Helden verbunden |
+| Boss | Eine Platte je Phase, sie zerbricht am Phasenende. Zeichen für Schild, Antrieb und Kühlung. Banner beim Auftritt mit dem Goliath-Modell, beim zweiten Mal kürzer |
+| Waffe | Munition und Hitze in einer Gruppe, die Hitze steigt im Gewehr auf |
+| Ausblenden | Nach fünf Sekunden ohne Gegner und Schüsse. In den Einstellungen abschaltbar |
+
+**Eigene Entscheidungen.** V bleibt die Axt, 2 die Axthaltung. V und 2 stehen klein neben den drei Fähigkeiten. Hinter der Gruppe unten rechts und hinter der Mission liegt ein weicher dunkler Grund, sonst war beides über Gewehr und hellen Ziegeln schlecht zu lesen.
+
+**Geprüft.** Regeln in `tests/hud.test.mjs`. `tests/schnell.mjs` lief mit Automaten fehlerfrei: Goliath bis zum Sieg, Wellen, Infinity und Lockdown je drei Minuten. Bilder bei 1920 × 1080, 2560 × 1080, 1280 × 720 und auf Handygröße.
+
+**Offen.** Von keinem Menschen gespielt, die neuen Töne hat niemand gehört, Bildrate auf echter Grafikkarte ungemessen. Ballast und Patch brauchen noch eigene Porträts.
 
 ## Gegner: Leistung und Fairness (30.12.)
 

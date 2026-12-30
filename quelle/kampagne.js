@@ -134,6 +134,7 @@ export class Kampagne {
   }
 
   get aktuell() { return this.M[this.mission] || null; }
+  get anteil() { return this.zustand === 'laeuft' && this.aktuell ? this.schrittNr / this.aktuell.schritte.length : null; }   // share done, for the HUD
 
   _lade() {
     const m = this.aktuell;

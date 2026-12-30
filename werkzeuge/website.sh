@@ -5,7 +5,9 @@ set -e
 cd "$(dirname "$0")/.."
 ziel="${1:?website folder}/pantheon"
 mkdir -p "$ziel/schrift" "$ziel/musik"
-cp index.html heldenstadt.js heldenphysik.js modelle.paket stimmen.mp3 stimmen.json "$ziel/"
+ENTWICKLUNG=false ZIEL="$(cd "$ziel" && pwd)/heldenstadt.js" sh bauen.sh   # the website gets the build without the developer mode (F10)
+cp index.html stil.css hud.css heldenphysik.js modelle.paket stimmen.mp3 stimmen.json sw.js "$ziel/"
 cp schrift/*.woff2 "$ziel/schrift/"
 cp musik/*.mp3 "$ziel/musik/"
+cp -r zeichen "$ziel/"
 echo "copied to $ziel"
