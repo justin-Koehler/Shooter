@@ -30,7 +30,7 @@ function vergleiche(a, b, wo) {
 
 test('das Paket gehört zum Code und enthält jedes Modell', () => {
   assert.equal(gz.length, INFO.groesse, 'npm run bauen vergessen?');
-  assert.deepEqual(Object.keys(P).sort(), dateien);
+  assert.deepEqual(Object.keys(P).sort(), [...dateien, 'figuren'].sort()); assert.ok(Buffer.from(P.figuren).equals(fs.readFileSync(new URL('../modelle/figuren.fig', import.meta.url))));
 });
 for (const n of dateien) test('Paket gleicht der Quelle: ' + n, async () => {
   const A = await ladeGlb(new Uint8Array(fs.readFileSync(new URL(`../modelle/${n}.glb`, import.meta.url)))), B = await ladeGlb(P[n]);

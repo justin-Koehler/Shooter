@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const wurzel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const typ = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json' };
+const typ = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.json': 'application/json' };
 const srv = http.createServer((q, a) => {
   const p = path.join(wurzel, decodeURIComponent(q.url.split('?')[0].replace(/^\/$/, '/index.html')));
   if (!p.startsWith(wurzel) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { a.statusCode = 404; a.end(); return; }
@@ -19,8 +19,10 @@ const breit = +(process.env.BREIT || 1280), hoch = +(process.env.HOCH || 720);
 const menue = (s) => `(() => { const m = window.__spiel.menue; m.el.querySelector('[data-a="${s}"]').click(); })()`;
 const A = 'const S = window.__spiel, A = S.anzeige;';
 // menu states need a page that starts in the menu, HUD states one that starts in a game
+const geste = (g) => `(() => { const B = window.__spiel.buehne; B.spiele('${g}'); B.geste.t = 1.3; })()`;
 const BILDER = {
-  menue: ['m', ''], helden: ['m', menue('helden')], spielen: ['m', menue('spielen')], einstellungen: ['m', menue('einstellungen')], kampagne: ['m', `window.__spiel.menue.zeige('kampagne')`],
+  helm: ['m', geste('helm')], russ: ['m', geste('russ')], zelle: ['m', geste('zelle')], ventil: ['m', geste('ventil')], riss: ['m', geste('riss')],
+  menue: ['m', ''], helden: ['m', menue('helden')], spielen: ['m', menue('spielen')], sammlung: ['m', menue('sammlung')], credits: ['m', menue('credits')], neues: ['m', menue('neues')], zugang: ['m', menue('zugang')], einstellungen: ['m', menue('einstellungen')], kampagne: ['m', `window.__spiel.menue.zeige('kampagne')`],
   gaben: ['m', `window.__spiel.menue.gaben([{ id: 'a', name: 'Hot Barrel', text: 'Fire rounds hit 15 % harder' }, { id: 'b', name: 'Second Wind', text: 'Heal 10 for every robot' }, { id: 'c', name: 'Long Slide', text: 'Slides go 30 % further' }], 4); window.__spiel.menue.zeige('gabe')`],
   ende: ['m', `window.__spiel.menue.ende({ titel: 'Extracted', wort: 'Level', welle: 12, punkte: 48250, roboter: 164, rekord: true, nochmal: 'infinity', mehr: [['Bosses', 2], ['Best combo', 18], ['Time', '11:42']], werte: { combo: 18, kopf: 70, bosse: 2, sekunden: 702, raus: true }, gaben: ['Hot Barrel', 'Long Slide ×2'] }); window.__spiel.menue.zeige('ende')`],
   hud: ['s', ''],

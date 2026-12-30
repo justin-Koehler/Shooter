@@ -59,7 +59,7 @@ test('the shield soaks from the front until it breaks; closed cooling hardly hur
 });
 
 test('phase 2: the cooling opens after a chain of attacks for five seconds, and again after a missed window', () => {
-  const A = aufbau(), { b, g } = A, sp = held(0, 0); lauf(A, sp, 3); g.leben = g.max * 0.69;
+  const A = aufbau(), { b, g } = A, sp = held(0, 0); lauf(A, sp, 3); g.leben = g.max * 0.64;
   const e = lauf(A, sp, 70), auf = e.filter((x) => x.typ === 'taumelt');
   assert.equal(b.phase, 2); assert.ok(auf.length >= 2, 'windows: ' + auf.length); assert.ok(auf[1].t - auf[0].t < 30);
   let offen = 0; b.haltung = 100; b.angriff = null; b.zustand = 'kampf'; lauf(A, sp, 8, () => { if (b.offen) offen += 1 / 30; });

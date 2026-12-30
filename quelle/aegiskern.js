@@ -22,7 +22,7 @@ export const gerade = (raum, k, x, z, extra) => raum.sicht(k.x, k.y + 0.6, k.z, 
 
 export function treffeSpieler(S, g, sp, schaden, art) {
   if (sp.falsch) return;   // a decoy
-  S.e.push({ typ: 'spielerTreffer', schaden: schaden * S.staerke, art, x: g.k.x, z: g.k.z, partner: !!sp.partner });
+  S.e.push({ typ: 'spielerTreffer', schaden: schaden * S.staerke * S.mass, art, x: g.k.x, z: g.k.z, partner: !!sp.partner });
 }
 
 // stoss is the direction the hit travels: a ricochet from behind counts as from behind, wherever the player stands.
@@ -32,11 +32,27 @@ export function vonVorn(g, stoss, held, grenze) {
   const l = Math.hypot(x, z) || 1;
   return (x * -Math.sin(g.gier) + z * -Math.cos(g.gier)) / l > grenze;
 }
+// --- how often a unit thinks (seconds between two thoughts), by distance. Its body moves every tick, so it glides on smoothly.
+// Whoever announces, attacks, falls, flees or was just hit thinks every tick: warnings and hits stay exact at any range.
+export const TAKT = [[10, 0], [25, 1 / 20], [50, 1 / 10], [100, 1 / 5], [Infinity, 1 / 2]];
+const EILIG = new Set(['salve', 'sturm', 'sprung', 'wankt', 'staunt', 'seil', 'fallen', 'springen']);
+export function denkTakt(g, weit) {
+  if (g.boss || g.warn || g.linie || g.landung || g.seil || g.wand || g.decke || g.riss || g.getroffen > 0 || g.zuck || g.furcht > 0 || EILIG.has(g.az)) return 0;
+  for (const [bis, t] of TAKT) if (weit < bis) return t;
+  return 0;
+}
+// neighbours on the way to the same place share one answer of the street network (2 m cells, half a second)
+export function naechsterWeg(S, von, nach) {
+  if (!S.wege || S.zeit - S.wegeAb > 0.5 || S.zeit < S.wegeAb) { S.wege = new Map(); S.wegeAb = S.zeit; }
+  const key = (Math.round(von.x / 2) + 2048) * 4096 + Math.round(von.z / 2) + 2048 + ((Math.round(nach.x / 4) + 512) * 1024 + Math.round(nach.z / 4) + 512) * 16777216;
+  let z = S.wege.get(key); if (!z) S.wege.set(key, z = naechstesZiel(von, nach)); else S.wegGeteilt = (S.wegGeteilt || 0) + 1;
+  return { x: z.x, z: z.z };
+}
 // --- perceive
 export function wahrnehmen(S, g, dt, sp, weit) {
   g.sichtUhr -= dt;
-  if (g.sichtUhr <= 0) {
-    g.sichtUhr = 0.2 + S.r() * 0.12;
+  if (g.sichtUhr <= 0 && (S.blicke > 0 || g.sichtUhr < -0.25 || !g.gesehen)) {   // a few rays per tick for all of them together, far ones look less often
+    g.sichtUhr = (weit > 50 ? 0.7 : weit > 25 ? 0.35 : 0.2) + S.r() * 0.12; if (weit < g.a.reichweite + 15) S.blicke--;
     const vorher = g.sieht;
     g.sieht = weit < g.a.reichweite + 15 && S.raum.sicht(g.k.x, g.k.y + g.a.h * 0.85, g.k.z, sp.x, sp.y + sp.h * 0.7, sp.z);
     if (g.sieht && !vorher && (!g.gesehen || g.blind >= GEFUEHL.vorbeiPause)) { g.vorbei = true; if (!g.gesehen) S.e.push({ typ: 'spricht', g }); }
@@ -53,7 +69,7 @@ export function wegZiel(S, g, dt, sp) {
   g.wegUhr = 0.35 + S.r() * 0.2;
   const k = g.k, hin = g.sieht || g.gemeldet > 0 || sp.falsch || sp.partner ? sp : S.trupp.suchOrt(g) || sp;
   const drinnen = S._innenZiel(g, k, sp);
-  g.ziel = drinnen || (Math.hypot(hin.x - k.x, hin.z - k.z) < 25 && gerade(S.raum, k, hin.x, hin.z, null) ? { x: hin.x, z: hin.z } : naechstesZiel(k, hin));
+  g.ziel = drinnen || (Math.hypot(hin.x - k.x, hin.z - k.z) < 25 && gerade(S.raum, k, hin.x, hin.z, null) ? { x: hin.x, z: hin.z } : naechsterWeg(S, k, hin));
   return g.ziel;
 }
 export const hinzu = (k, x, z, tempo) => { const dx = x - k.x, dz = z - k.z, l = Math.hypot(dx, dz); return l < 0.05 ? { vx: 0, vz: 0, l } : { vx: dx / l * tempo, vz: dz / l * tempo, l }; };

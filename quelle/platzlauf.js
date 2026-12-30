@@ -88,7 +88,7 @@ export class PlatzLauf {
         P.drops.shift();
         // always around the monument (Justin, 10 Dec); drop-ship assault: spread wide around the plaza
         const [a, b] = pl.thema === 'landung' ? [14, 28] : [6, 16], q = G.plaetze(1, M, a, b)[0] || { x: M[0] + 9, z: M[1] };
-        if (fr[0] === 'koloss') G.setze('koloss', q.x, q.z); else G.landen(q.x, q.z, fr);
+        if (fr[0] === 'koloss' || fr[0] === 'goliath') G.setze(fr[0], q.x, q.z); else G.landen(q.x, q.z, fr);
         P.dropUhr = pl.abstand;
       } else P.dropUhr = 0.5;
     }

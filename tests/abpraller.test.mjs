@@ -130,3 +130,10 @@ test('Der Powerslide geht durch kleine Roboter, große halten ihn auf', () => {
   const s = spieler(), r = (klein) => { const q = spieler(), b = { ...kasten(-0.4, 0, -2.4, 0.4, 1.8, -1.6), robot: true, klein }; for (let i = 0; i < 6; i++) q.schritt(1 / 60, [b]); q.rutsche(FUNKE.rutschen); for (let i = 0; i < 24; i++) q.schritt(1 / 60, [b]); return q.k.z; };
   assert.ok(r(true) < -3.5); assert.ok(r(false) > -2);
 });
+test('Schwung läuft weich aus: nach der Landung nicht abgeschnitten, nach einer halben Sekunde wieder Renntempo', () => {
+  const s = spieler([], { vor: 1 }); s.antritt = TRIO.funke.antritt; s.rennTempo = 9; s.laufTempo = 6.5; lauf(s, 1); s.k.y = 0.8; s.k.boden = false; s.vz = -14;
+  let n = 0; do s.schritt(1 / 60); while (!s.k.boden && n++ < 99); const v = -s.vz; assert.ok(v > 11.5, String(v)); lauf(s, 0.1); assert.ok(-s.vz > v - 2, String(s.vz)); lauf(s, 0.5); assert.ok(-s.vz < 9.2, String(s.vz));
+});
+test('Weiterrutschen nach dem Slide-Sprung gibt kein Tempo dazu', () => {
+  const s = spieler(); lauf(s, 0.1); s.vx = 0; s.vz = -10; s.tempo = 10; s.rutsche({ ...FUNKE.rutschen, weiter: true }); assert.equal(s.slide.v, 10);
+});
