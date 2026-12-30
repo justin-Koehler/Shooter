@@ -28,3 +28,16 @@ test('they turn to a hero close by, and a blocked way is not walked through', ()
   const zu = new Leben(4, () => false), vorher = orte(zu); zu.melde('explosion', { x: 0, z: 0 }); lauf(zu, 3);
   assert.deepEqual(orte(zu), vorher);
 });
+
+test('somebody close answers, turns to you, and says something else when afraid', () => {
+  const L = new Leben(ANZAHL.hoch), v = L.v.find((q) => q.rolle.tut === 'fuettern'), k = { x: v.x + 1.5, z: v.z };
+  assert.equal(L.ansprechbar(k), v);
+  const [name, satz] = L.sprich(v, k); assert.equal(name, 'Pigeon lady'); assert.ok(satz);
+  lauf(L, 1, k); assert.ok(Math.abs(Math.sin(v.w) - 1) < 0.05);
+  L.melde('explosion', { x: v.x + 4, z: v.z }); assert.equal(L.sprich(v, k)[1], 'Not now, get down!');
+});
+
+test('after dark most of them go home', () => {
+  const L = new Leben(ANZAHL.hoch); L.nacht(true); const da = L.v.filter((v) => !v.fort).length;
+  assert.ok(da > 2 && da < L.v.length / 2 + 1); L.nacht(false); assert.ok(L.v.every((v) => !v.fort));
+});

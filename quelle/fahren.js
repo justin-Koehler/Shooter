@@ -52,6 +52,8 @@ export class Fahren {
     neige(c.x, c.z, c.a, 2.2, c.bild.m); c.bild.weg += c.v * dt; c.bild.lenk = -c.lenk * 0.45; c.bild.bremse = this.drin === c && this.eingabe.vor < 0 ? 1 : 0; c.bild.licht = this.drin === c ? 1 : 0;
     if (this.drin !== c) c.fest.stelle(c.x, c.y, c.z, -c.a, 0);
   }
+  // is there a Hound within r of this point (the traffic brakes for it)
+  belegt(x, z, r) { return this.autos.some((c) => { const u = Math.max(-HOUND.achse, Math.min(HOUND.achse, (x - c.x) * c.vx + (z - c.z) * c.vz)); return Math.hypot(x - c.x - c.vx * u, z - c.z - c.vz * u) < r + HOUND.r; }); }
   nah(k) { return this.autos.find((c) => Math.hypot(k.x - c.x, k.z - c.z) < HOUND.ein && Math.abs(k.y - c.y) < 2) || null; }
   einsteigen(c) {
     const s = this.spieler; this.drin = c; s.gesperrt = true; this.cam = null; const i = this.raum.mobil.indexOf(c.fest); if (i >= 0) this.raum.mobil.splice(i, 1);
