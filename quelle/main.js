@@ -134,6 +134,8 @@ import { Lohnbild, Sprays } from './lohnbild.js';
 import { SchwierigBild, HIMMEL_STUFE, lohnListe } from './schwierigbild.js';
 import { ORI } from './ori.js';
 import { CHALK } from './chalk.js';
+import { DOODLE } from './doodle.js';
+import { BUTTON } from './button.js';
 import { PATCH } from './patch.js';
 import { BALLAST } from './ballast.js';
 import { Volta, VOLTA, stabFaengt, stabZiele, stabSchaden, imSprung, wolkenZiel } from './volta.js';
@@ -502,7 +504,7 @@ async function start() {
   // Wie hart die Roboter treffen: Einstellung × Gerät × Fortschritt (frühe Kapitel und Wellen sind milder)
   const KAPITEL_STAERKE = [0.55, 0.7, 0.8, 0.9, 1, 1];
   // difficulty (schwierigspiel.js): the damage factor of a level sits in held.schaden, not here
-  const schw = spiel.schwierig = new SchwierigSpiel({ fest: url.get('schwer'), merk, gefecht, held, spieler, blaster, lauf, T: { FUNKE, ORI, CHALK, PATCH, BALLAST, VOLTA } });
+  const schw = spiel.schwierig = new SchwierigSpiel({ fest: url.get('schwer'), merk, gefecht, held, spieler, blaster, lauf, T: { FUNKE, ORI, CHALK, DOODLE, PATCH, BALLAST, BUTTON, VOLTA } });
   gefecht.hilfe = () => schw.hilfe; gefecht.fracht = (L) => schw.fracht(L);
   const rekordMerk = { hol: (k) => merk.hol(eigenerRekord(k, schw.id, [INFINITY_SPEICHER])), setz: (k, v) => merk.setz(eigenerRekord(k, schw.id, [INFINITY_SPEICHER]), v) };   // CUSTOM keeps records of its own
   const staerke = () => {

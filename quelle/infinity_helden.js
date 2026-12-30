@@ -80,7 +80,7 @@ const L = {
   ],
   chalk: [
     ['farbe', 0, 'Spray', 'Strong Pigment', 'The spray can hits 25% harder', 3, [['T.spray.schaden', '*', 0.25, 'Spray damage']]],
-    ['topf', 0, 'Spray', 'Bigger Can', '+20 paint in every can', 2, [['T.farbe.max', '+', 20, 'Paint']]],
+    ['topf', 0, 'Spray', 'Bigger Can', '+40 paint in every can', 2, [['T.farbe.max', '+', 40, 'Paint']]],
     ['tag', 0, 'Spray', 'Slippery', 'Paint on the ground slows robots 20% more and refills more', 2, [['T.feld.gegner', '*', -0.2, 'Speed on paint'], ['T.feld.zurueck', '*', 0.3, 'Paint back']]],
     ['duese', 1, 'Spray', 'Fat Cap', 'The spray cone is 20% wider and reaches 15% further', 2, [['T.spray.winkel', '*', 0.2], ['T.spray.weit', '*', 0.15, 'Spray reach', ' m']]],
     ['pinsel', 0, 'Drawings', 'Broad Brush', 'All drawings are 15% bigger', 2, [['T.bau.linie.breit', '*', 0.15, 'WALL width', ' m'], ['T.bau.kreis.radius', '*', 0.15, 'BALL size', ' m'], ['T.bau.dreieck.radius', '*', 0.15], ['T.bau.stern.radius', '*', 0.15], ['T.bau.hand.radius', '*', 0.15]]],

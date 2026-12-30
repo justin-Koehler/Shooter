@@ -4,11 +4,11 @@ import { Blaster } from './blaster.js';
 export const CHALK = {
   lauf: 6.2, renn: 8.6, sprung: 7.6,
   // Spraydose (Justin, 30. Dezember, 18:43): markiert, macht den Boden bunt, wenig Schaden. farbe und schaden je takt
-  spray: { farbe: 1.1, takt: 0.1, schaden: 4, weit: 9, winkel: 0.17, voraus: 0.16 },
+  spray: { farbe: 1.1, takt: 0.1, schaden: 6, weit: 16, winkel: 0.12, voraus: 0.16 },
   nass: { treffer: 5, dauer: 4, frist: 3, bonus: 1.15, knall: { radius: 2.5, schaden: 30 } },   // treffer: Takte der Dose bis markiert (eigen)
   // Farbe auf dem Boden: er wird schneller, Gegner langsamer (19:02), sie wirkt etwa 20 s (19:59). rutsch: Markierte rutschen aus (18:29). zurueck: so viel Farbe gibt ein Gegner, der darauf fällt
   feld: { dauer: 20, bleibt: 60, radius: 1.15, abstand: 0.75, max: 240, gegner: 0.6, lauf: 1.3, rutsch: { alle: 3.2, liegt: 0.7 }, zurueck: 14 },
-  farbe: { max: 100, grenze: 30 },   // grenze: nur gegen Überlast, im Spiel nicht zu erreichen
+  farbe: { max: 200, grenze: 30 },   // grenze: nur gegen Überlast, im Spiel nicht zu erreichen
   // Nichts fließt nach: Ist die Dose leer oder drückt er R, wirft er sie weg und holt eine neue volle (20:07). wechsel: Sekunden, davon wurf: so lange fliegt die alte weg (eigen)
   dose: { wechsel: 1.2, wurf: 0.42 },
   malen: { zeit: 0.35, nah: 16, gegner: 0.45 },   // beim Zeichnen läuft alles langsamer; zu zweit nur die Gegner in der Nähe (19:05)
@@ -17,12 +17,12 @@ export const CHALK = {
   radierer: { abklingen: 8, weit: 9, winkel: 0.6, zeit: 0.25, breit: 1.8, hoch: 2.4, dauer: 5, tief: 14, nische: 2.2, frei: 6, boden: { radius: 1.35, fall: 0.45, steckt: 2, schaden: 80 } },
   // Gebaut wird nur durch Zeichnen, fünf Formen (18:59). Alle Werte für Größe 1. weit: bis dahin entsteht sie genau am Zielpunkt; weiter weg gezielt: notweit Meter vor ihm (0 = um ihn herum)
   bau: {
-    linie: { name: 'WALL', kurz: 'Blocks shots', tut: 'blocks shots for 7 seconds', kosten: 30, dauer: 7, leben: 450, breit: 4, hoch: 2.5, dick: 0.34, weit: 8, notweit: 4 },
+    linie: { name: 'WALL', kurz: 'Blocks shots', tut: 'blocks shots for 7 seconds', kosten: 30, dauer: 7, leben: 650, breit: 4, hoch: 2.5, dick: 0.34, weit: 8, notweit: 4 },
     // Der gemalte Kreis wird ein Ball aus Farbe (20:02 und 20:03): rollt los, überrollt Gegner, zieht eine Farbspur, platzt am Ende. gross: Anteil bei großen Gegnern und Bossen, die ihn abprallen lassen. Zahlen eigen
-    kreis: { name: 'BALL', kurz: 'Rolls over', tut: 'rolls off, flattens enemies and leaves paint', kosten: 45, dauer: 4.5, radius: 1, tempo: 11, lenkt: 1.1, schaden: 80, stoss: 8, platt: 0.9, gross: 0.6, wand: 2, knall: { schaden: 70, radius: 3 }, weit: 4, notweit: 2.2 },
+    kreis: { name: 'BALL', kurz: 'Rolls over', tut: 'rolls off, flattens enemies and leaves paint', kosten: 45, dauer: 4.5, radius: 1, tempo: 11, lenkt: 1.1, schaden: 105, stoss: 8, platt: 0.9, gross: 0.6, wand: 2, knall: { schaden: 70, radius: 3 }, weit: 4, notweit: 2.2 },
     dreieck: { name: 'BOUNCE', kurz: 'Jump pad', tut: 'step on it and jump 9 metres', kosten: 20, dauer: 12, hoehe: 9, benutzungen: 3, radius: 0.95, weit: 7, notweit: 3 },
-    stern: { name: 'POP', kurz: 'Paint bomb', tut: 'grins, then blows up', kosten: 35, dauer: 3, zuender: 0.9, radius: 3, schaden: 150, weit: 22, notweit: 9 },
-    hand: { name: 'HAND', kurz: 'Grabs them', tut: 'grabs enemies and squeezes', kosten: 40, dauer: 8, knack: 0.55, radius: 2.6, zahl: 2, halt: 4, haltGross: 1, schaden: 45, hoch: 1.5, weit: 16, notweit: 5,
+    stern: { name: 'POP', kurz: 'Paint bomb', tut: 'grins, then blows up', kosten: 35, dauer: 3, zuender: 0.9, radius: 3.4, schaden: 220, weit: 22, notweit: 9 },
+    hand: { name: 'HAND', kurz: 'Grabs them', tut: 'grabs enemies and squeezes', kosten: 40, dauer: 18, leben: 700, lockt: 14, knack: 0.55, radius: 2.6, zahl: 2, halt: 6, haltGross: 1, schaden: 65, hoch: 1.5, weit: 16, notweit: 5,
       wurf: { weit: 28, tempo: 26, ausholen: 0.35 }, schnipp: { schaden: 90, stoss: 26, hoch: 7, radius: 3.4, zeit: 0.3 } },
   },
   aufbau: 0.22,
@@ -66,7 +66,7 @@ export function masse(art, s = 1) {
   const B = CHALK.bau[art], w = Math.sqrt(s), m = { s, w };
   if (art === 'linie') return { ...m, breit: B.breit * s, hoch: B.hoch * w, leben: B.leben * s };
   if (art === 'dreieck') return { ...m, radius: B.radius * w, hoehe: B.hoehe * w };
-  if (art === 'hand') return { ...m, radius: B.radius * w, schaden: B.schaden * s, zahl: Math.max(1, Math.round(B.zahl * s)), halt: B.halt * w };
+  if (art === 'hand') return { ...m, radius: B.radius * w, schaden: B.schaden * s, zahl: Math.max(1, Math.round(B.zahl * s)), halt: B.halt * w, leben: B.leben * s };
   return { ...m, radius: B.radius * w, schaden: (B.schaden || 0) * s, dauer: B.dauer * (art === 'kreis' ? w : 1) };
 }
 

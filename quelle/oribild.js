@@ -60,7 +60,7 @@ export class Oribild {
   schritt(dt, z) {
     this.zeit += dt; uhr.value = this.zeit; const t = this.zeit, k = z.kamera, luft = z.flug.an || z.gleitet; this.schuss.lcdSichtbar(false);
     this.faltF += ((luft ? 1 : 0) - this.faltF) * (1 - Math.exp(-11 * dt)); this.drachenStart += dt; this.drachenEnde = Math.max(0, this.drachenEnde - dt);
-    this._flieger(dt, z, luft); this._haende(dt, z, luft); this._klingen(z); this._junge(z.junge || []); this._blaetter(dt); this._schwarm(dt, z); this._ziele(dt, z); this.falz.schritt(dt, z, this.ziele); this._hud(z);
+    this._flieger(dt, z, luft); this._haende(dt, z, luft); this._klingen(z); this._junge(z.junge || []); this._sen(z.sen); this._blaetter(dt); this._schwarm(dt, z); this._ziele(dt, z); this.falz.schritt(dt, z, this.ziele); this._hud(z);
   }
   // Kamera rückt beim Flug hinter den Papierflieger (Einstellung „ego": bleibt vorn)
   _flieger(dt, z, luft) {
@@ -76,7 +76,8 @@ export class Oribild {
     const N = this.nah, s = z.spieler; N.visible = this.an && this.schuss.gelenk.visible && this.faltF < 0.5; if (!N.visible) return;
     this.H.schritt(dt, { feuer: z.feuer, laden: z.mag.laedt > 0 ? z.mag.fortschritt : -1, rueck: z.rueckruf > 0 ? z.rueckruf / 0.7 : 0, ulti: z.drache.an, lauf: Math.min(1, s.tempo / 8), schritt: s.schritt_ || 0, weg: this.faltF });
     this.anzeige.schritt(dt, { mag: z.mag.zahl, laden: z.mag.laedt > 0 ? z.mag.fortschritt : -1, shift: 1 - z.flug.kuehl / ORI.flug.abklingen, faltE: z.faltE });
-    this.sen.schritt(dt, z, z.drache.an || this.ulti.sen.visible || this.ulti.endeT < 90);
+    if (z.sen && !z.sen.da) this.sen.raus = 0;   // sie ist weg, nicht nur geduckt
+    this.sen.schritt(dt, z, !!(z.sen && !z.sen.da) || z.drache.an || this.ulti.sen.visible || this.ulti.endeT < 90);
   }
   // wen E jetzt falten würde: dieselbe Regel wie die Fähigkeit (faltZiele), zehnmal je Sekunde
   _ziele(dt, z) {
@@ -104,6 +105,14 @@ export class Oribild {
     for (let i = n; i < (this.warN || 0); i++) M.setMatrixAt(i, NULL); this.warN = n; M.count = Math.max(1, n); if (!n) M.setMatrixAt(0, NULL); M.instanceMatrix.needsUpdate = true; if (M.instanceColor) M.instanceColor.needsUpdate = true;
   }
   // die kleinen Papierdrachen aus Infinity: Kopf und neun Glieder entlang der Spur
+  // Sen im Angriff: der rote Kranich fliegt durch die Welt, wächst dabei und zieht Schnipsel nach
+  _sen(S) {
+    if (!S || S.da) { if (this.senFlug) this.senFlug.visible = false; this.senAlt = null; return; }
+    if (!this.senFlug) { const m = papierStoff({ schlag: 16, schein: 0.45 }); m.color.set(0xff4a36); this.senFlug = new THREE.Mesh(form('kranich'), m); this.senFlug.frustumCulled = false; this.senFlug.castShadow = true; this.scene.add(this.senFlug); }
+    const M = this.senFlug, a = this.senAlt || (this.senAlt = { ...S.von }), dx = S.p.x - a.x, dy = S.p.y - a.y, dz = S.p.z - a.z, l = Math.hypot(dx, dy, dz); M.visible = true; M.position.set(S.p.x, S.p.y, S.p.z);
+    if (l > 0.01) { M.rotation.set(Math.asin(klemm(dy / l, -1, 1)), Math.atan2(-dx, -dz), 0, 'YXZ'); if (l > 0.05) this.blatt(_a.set(S.p.x, S.p.y, S.p.z), _s.set((Math.random() - 0.5) * 1.2, 0.3, (Math.random() - 0.5) * 1.2), 0.45, false, 0.025); } Object.assign(a, S.p);
+    const u = S.getroffen ? 1 - weich(S.t / ORI.sen.her) : weich(S.t / ORI.sen.hin); M.scale.setScalar(0.3 + 0.6 * u);
+  }
   _junge(L) {
     const n = L.length; this.jKopf.visible = this.jGlied.visible = n > 0; if (!n) return; this.jKopf.count = n; this.jGlied.count = n * JUNG;
     L.forEach((D, j) => {

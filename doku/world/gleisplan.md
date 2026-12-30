@@ -5,7 +5,6 @@ Stand 30.12.2026. **Reine Planung, nichts davon ist gebaut.** Auftrag: Justins V
 | Datei | Inhalt |
 |---|---|
 | [`gleisplan.json`](gleisplan.json) | Knoten, Gleise, Drehscheibe, Querungen im Format des Gleisnetzes |
-| `werkzeuge/stadtplanung/` | Quelle des Plans und Prüfung. `ausgabe.mjs` schreibt die JSON-Datei, `matrix.mjs` fährt alle Verbindungen durch, `bild.mjs <ordner>` zeichnet die Bilder |
 
 ![Gesamtplan](../bilder/gleisplan/1-gesamtplan.jpg)
 ![Süden](../bilder/gleisplan/2-sueden.jpg)

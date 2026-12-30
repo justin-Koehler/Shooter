@@ -1,8 +1,7 @@
 // What the camera sees (29 Dec, "no stutter in the browser"): instanced things are drawn only where the camera looks.
 // Before every picture bild.js calls blickSchritt(); once the camera has turned or moved a little, everyone who
 // registered with beimBlick() refills its InstancedMeshes. The frustum is a bit wider than the picture, so nothing
-// pops in at the edge between two refills. Shadows come from things outside the picture too: they go first in the list
-// (setzeReihe), and the shadow map draws just these (schattenZahl).
+// pops in at the edge between two refills.
 import * as THREE from 'three';
 
 const HOERER = [], _k = new THREE.PerspectiveCamera(), _f = new THREE.Frustum(), _m = new THREE.Matrix4(), _s = new THREE.Sphere(), _p = new THREE.Vector3();
