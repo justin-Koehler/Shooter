@@ -466,7 +466,10 @@ body.handy #hud.held-ori #t-wechsel { display: none; }
 /* reference scene (?modus=referenz): only the picture */
 body.referenz > *:not(canvas) { display: none !important; }
 
-/* Chalk: the paint panel belongs to the weapon, bottom right above it */
-body:not(.handy) #hud.held-chalk #chalk { left: auto; right: 118px; bottom: 172px; transform: scale(1.3); transform-origin: 100% 100%; }
-body:not(.handy) #hud.held-chalk .c-karten { transform: none; opacity: 1; justify-content: space-between; }
-body:not(.handy) #hud.held-chalk .c-farbe { height: 26px; }
+/* Chalk has no weapon panel (Justin, 30 Dec: a spray can, the paint shows on it). Until the can is in, a small paint line with the costs stays in the free corner */
+#hud.held-chalk #waffe { visibility: hidden; }
+body:not(.handy) #hud.held-chalk #chalk { left: auto; right: 56px; bottom: 36px; width: 190px; transform: none; }
+body:not(.handy) #hud.held-chalk .c-karten { transform: scale(0.66); opacity: 0.75; justify-content: center; margin: 0 -40px; }
+body:not(.handy) #hud.held-chalk .c-farbe { height: 7px; }
+body:not(.handy) #hud.held-chalk #chalk p { display: none; }
+body:not(.handy) #hud.held-chalk .c-doodle { left: 100%; width: 30px; height: 30px; bottom: 0; }
