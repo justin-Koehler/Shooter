@@ -1,8 +1,9 @@
+import { baueBallast } from './ballastspiel.js';
 // Adapter zwischen Eingabe, Heldenregeln und Darstellung. main.js ruft für den gewählten Helden nur diese Schnittstelle auf;
 // Funke läuft (noch) direkt in main.js. Ein Held trägt sich mit einer Zeile in BAUER ein: ballast: baueBallast
 //
 // baueX(c) → Adapter. c: { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, schuss, raum, lauf, scene, handy, modelle,
-//                          halt(s) Trefferpause, zeitlupe(s) }
+//                          halt(s) Trefferpause, zeitlupe(s), schlagbild() Comic-Standbild bei harten Treffern, haken [{x,y,z}] Seilpunkte der Karte }
 // Pflicht:
 //   neu(ganz)            ganz = true: neuer Lauf oder Heldenwahl, alles auf Anfang. false: Respawn, Fortschritt der Ulti bleibt.
 //   aufraeumen(grund)    'wechsel' | 'tod' | 'menue' | 'pause' – Seil, Haftung, Geräte, Dauertöne weg. 'pause' nur Töne.
@@ -14,6 +15,7 @@
 //   ereignis(e)          jedes Ereignis aus gefecht.schritt (tot, treffer, geblockt …)
 //   nahkampf: false      kein allgemeiner Schlag auf V
 const BAUER = {
+  ballast: baueBallast,
 };
 
 export function baueHeldenspiel(c, bauer = BAUER) {

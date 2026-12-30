@@ -134,6 +134,14 @@ WASD, Maus, R zum Nachladen wo sinnvoll, Esc/P für Pause, Enter für Funk. Bei 
 - **Awakening – Entgleisung.** Antrieb rastet nach einer schnellen Strecke ein, Einschlag nach einer wirksamen Ramme, Trägheit nach einer schwungvollen Schutzbremsung unter Gefahr. Solo zählt abgefangener eigener Schaden. Der frühere reine Kurventrick wird zum Weg, Geschwindigkeit aufzubauen. Drei verschiedene Rotorgeräusche und Anzeigen an den Unterarmen spiegeln den Rücken. Q gibt acht Sekunden extremen Schub und lenkbare Wandabpraller. Die technische Sicherheitsgrenze für Kollision bleibt aktiv. Je Gegner kurze Kontaktsperre, damit ein Eckkontakt keinen Boss sofort besiegt.
 - **Gegenmittel und Test.** Über Distanz angreifbar, enger Tunnel fordert Planung. Eine Testlinie führt um den Pfeiler, über ein Taxi, in den Schildträger, vor den bedrohten Begleiter. Testen, ob neue Spieler die Bremse bewusst nutzen und auf der Straße bleiben.
 
+**Umgesetzter Stand · 30.12.2026.** Regeln in `quelle/ballast.js` (alle Zahlen in `BALLAST`, Tests in `tests/ballast.test.mjs`), Einbau `ballastspiel.js`, Bild `ballastbild.js`, Anzug `ballastfigur.js` (ganz im Code gebaut, kein Eintrag in `modelle.paket`).
+
+- Gehen 5,5 m/s, Anlauf ohne Seil bis 17, Entgleisung bis 28. So lässt sich der Antrieb auch auf Karten ohne Hakenpunkte laden.
+- Fäuste 55/55/90, Schienenbrecher 80 bis 150, Ramme ab 10 m/s 60 bis 220, Seil 24 m, Bremse alle 6 s mit 90 Schild aus dem Stand und 16 mehr je m/s.
+- Schwungräder: Antrieb nach 45 m über 10 m/s, Einschlag nach einer Ramme oder einem geladenen Schlag aus dem Lauf, Trägheit nach 45 abgefangenem Schaden hinter einer Bremsung ab 8 m/s.
+- Das Seil greift Hakenösen (`haken` aus `brooklynplan.js`) zuerst, sonst jede feste Fläche über Augenhöhe unter dem Fadenkreuz.
+- Offen: Der Schild schützt bisher nur Ballast selbst (Verbündete erst mit Koop). Halten oder Umschalten des Seils ist nicht einstellbar. Startwerte, noch nicht von Menschen ausbalanciert.
+
 ### Patch · Der letzte Auftrag
 
 „Keine Sorge. Ich habe dafür vermutlich ein Ersatzteil.“ Kleiner cremeweißer Wartungsroboter mit orangen Paneelen, runden Magnetfüßen, Stickern, Displayaugen und übergroßem Rucksack. Er behandelt Verletzungen und kaputte Straßenlampen mit derselben Ernsthaftigkeit. Die Augen wechseln zwischen Neugier, Konzentration und einem erschrockenen Warnsymbol.

@@ -2,6 +2,7 @@
 // to invite others or join, like in Fortnite"): the chosen hero in 3D on a glowing disc, idling and turning a little;
 // drag to turn him. Its own small renderer, running only while the main page of the menu is open.
 // Models: modelle/helden.glb (werkzeuge/blender/helden.py), roots held_<id> with the pivots rumpf, kopf, arm_l, arm_r.
+import { ballastModell } from './ballastfigur.js';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ladeGlb, alsObjekt } from './modelle.js';
@@ -28,7 +29,7 @@ export class Lobby {
   async _lade() {
     if (this.modelle !== undefined || !this.quelle) return;
     this.modelle = null;
-    try { this.modelle = await ladeGlb(this.quelle); } catch (e) { console.warn('helden.glb', e); }
+    try { this.modelle = await ladeGlb(this.quelle); this.modelle.held_ballast = ballastModell(); } catch (e) { console.warn('helden.glb', e); }
   }
 
   _baueSzene() {
