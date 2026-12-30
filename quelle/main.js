@@ -1385,6 +1385,7 @@ async function start() {
       if (r > 0) schuss.platten(_o, d, 8);
       n++; if (g.leben <= 0) tot++;
     }
+    if (gefecht.axtTraf) gefecht.axtTraf(k, d, h);   // Umgebung: h = { schaden, reichweite, kegel, stufe 0..10 (Hitze), brand, welle, schmelz }
     const dinge = gefecht.dinge.liste.filter((q) => q.kasten && !q.weg && q.leben > 0 && Math.hypot(q.x - k.x, q.z - k.z) < h.reichweite + 0.8 && ((q.x - k.x) * d.x + (q.z - k.z) * d.z) > 0);
     for (const q of dinge) gefecht.dinge.treffe(q.id, h.schaden);
     if (gefecht.physik) gefecht.physik.stoss(k.x + d.x / lh * 1.6, k.y + 0.7, k.z + d.z / lh * 1.6, 2, h.schmelz ? 11 : 6, h.schaden * 0.4);
