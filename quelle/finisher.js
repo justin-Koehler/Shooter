@@ -2,7 +2,7 @@
 // V up close – short slow motion, a big blast. Pure rules, no picture.
 export const FINISHER = { anteil: 0.25, weit: 4.5, kegel: 0.9, zeitlupe: 0.9 };
 const SPRUCH = {
-  funke: ['Halligan. Right through the core.', 'Lights out.', 'Back to scrap.'],
+  funke: ['Axe. Right through the core.', 'Lights out.', 'Back to scrap.'],
   granit: ['Stay down.', 'Rubble.', 'That was a wall once.'],
   volta: ['Grounded.', 'Short circuit.', 'Feel that?'],
 };
