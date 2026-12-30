@@ -1,19 +1,23 @@
 // When the HUD steps back (Justin's HUD design, section 12). Rules only, no page: hud.css fades what is not needed.
-export const RUHE = { nach: 5, nah: 40, mission: 6 };   // seconds without a fight; metres to an enemy that count as one; seconds the mission stays open
+export const RUHE = { nach: 5, erkunden: 1.6, nah: 40, mission: 6 };   // seconds without a fight; the same while exploring; metres to an enemy that count as one; seconds the mission stays open
 
 export class Ruhe {
   constructor() { this.uhr = 0; this.missionUhr = 0; }
   regung() { this.uhr = 0; }                 // damage, a shot, an ability, a weapon change
   neuesZiel() { this.missionUhr = 0; }
   // o: { dt, feind (metres to the nearest enemy), boss, dauernd (setting), leben 0..1, munition 0..1, faehig: all ready, ulti: 0..1, ultiAktiv }
-  // → { leben, faehig, waffe, ulti, mission }: true = quiet
+  // lage: what the open world says is going on ('erkunden' 'innen' 'gespraech' 'interaktion' 'gefahr' 'kampf'), undefined elsewhere
+  // → { leben, faehig, waffe, ulti, mission, kreuz }: true = quiet. this.art: 'kampf' | 'ruhig' | 'gespraech'
   schritt(o) {
-    this.uhr = o.boss || o.feind < RUHE.nah ? 0 : this.uhr + o.dt;
+    const L = o.lage, heiss = o.boss || (L ? L === 'kampf' || L === 'gefahr' : o.feind < RUHE.nah), wort = L === 'gespraech' && !o.boss;
+    this.uhr = heiss ? 0 : this.uhr + o.dt;
     this.missionUhr += o.dt;
-    const still = !o.dauernd && this.uhr >= RUHE.nach;
+    const still = !o.dauernd && this.uhr >= (L ? RUHE.erkunden : RUHE.nach);
+    this.art = wort ? 'gespraech' : still ? 'ruhig' : 'kampf';
+    if (wort) return { leben: true, faehig: true, waffe: true, ulti: true, mission: true, kreuz: true };
     return {
-      leben: still && o.leben >= 0.999, faehig: still && !!o.faehig, waffe: still && o.munition >= 0.999,
-      ulti: still && !o.ultiAktiv, mission: !o.dauernd && this.missionUhr >= RUHE.mission,
+      leben: still && o.leben >= 0.999, faehig: still && !!o.faehig, waffe: still && (!!L || o.munition >= 0.999),
+      ulti: still && !o.ultiAktiv, kreuz: still, mission: !o.dauernd && this.missionUhr >= RUHE.mission,
     };
   }
 }

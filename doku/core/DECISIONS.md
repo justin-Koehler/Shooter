@@ -1,0 +1,64 @@
+# Entscheidungen
+
+Neueste zuerst. Zeiten in Berlin, 30.12.2026. „Lesart“ und „Vorschlag“ sind nicht von Justin bestätigt. Neue Einträge oben anfügen und den überholten Eintrag kennzeichnen.
+
+## Von Justin
+| Zeit | Entscheidung |
+|---|---|
+| 15:35 | Agentenpaket und Handbuch: Rollenprompts, Vorlagen, Regeln, Ordnung ([agents](../../agents/README.md)). Grundlage dieses Systems |
+| 15:30 | Ballast, Patch und Button sind nach dem Upload wieder freigegeben. Reihenfolge nach Chalk, Funke und Ori: Buttons Fell, Ballast, Patch |
+| 15:25 | Agentensystem einrichten, alle Arbeiten übergeben ([Text](../vorgaben/agentensystem.md)) |
+| 15:09 | Oris Mantel ist Papier |
+| 15:07 | [Character Design Bible](../vorgaben/character-design-bible.md): Funke ist Referenz für Menschen, Ballast für Mechanik. Ersetzt „Ori setzt den Standard“ (13:58) |
+| 15:02 | Laufendes abschließen, Spiel hochladen. Alles danach ist Planung |
+| 14:59 | [Weltinteraktion](../weltinteraktion.md): 10 Interaktionen, 3 Fortbewegungen, 5 Rettungsarten je Held |
+| 14:56 | Kein Porträt und kein Ultimate-Symbol im HUD |
+| 14:55 | Funkes Waffe ist Qualitätsreferenz für die Umgebung ([Text](../vorgaben/spielersicht.md)) |
+| 14:50 | [Stadtplanung V3](../vorgaben/stadtplanung-v3.md), Karte bleibt 800 × 800 m |
+| 14:29 | Zuerst ein Stück Stadt in Endqualität ([Text](../vorgaben/umgebung-review.md)) |
+| 13:46 | Meilenstein Brooklyn Alive. Namen Ground Zero und Zone Zero |
+| 13:44 | Keine neuen Viertel, zuerst ein Block an der Grand Avenue |
+| 13:38 | Keine betretbaren Fahrzeuge bis auf Weiteres |
+| 13:35 | [Art Bible](../artbible.md) „Painted Fracture“ |
+| 13:31 | Funkes Maske war die richtige Entscheidung. Neue Waffe BREAKER-9 |
+| 13:05 | [Open World](../open-world-konzept.md): Kampagne und freies Erkunden zusammen, neue Missionsliste |
+| 12:56 | Alle Helden sind auch in FRACTURE spielbar |
+| 12:14 | Chalk ohne Munition und ohne feste Zahl an Zeichnungen |
+| 11:32 | Erzähler Nummer 7 |
+| 11:31 | FRACTURE, Zwischensequenzen und Die Erwachten angehalten. Für Button und für „alle Helden in FRACTURE“ inzwischen aufgehoben |
+| 11:21 | Story mit HELIOS, AEGIS, HOLLOW, vier Akte, 20 Missionen |
+| 11:20 | Fünf [Schwierigkeitsgrade](../schwierigkeit.md) |
+| 10:46 | Keine Linien durch Schriftzüge |
+| 10:35 | Musik Version 2 abgenommen |
+| 10:34 | Fertige, geprüfte Stände ohne Rückfrage nach main |
+| 04:27 | Himmel nicht mehr grundlegend umbauen |
+| 04:03 | [Leistungsziele](../technical/PERFORMANCE.md) |
+
+## Lesarten und Vorschläge
+- Oris schwebende Formen sind Papier. Funkes Maske bleibt.
+- Mitfahren in der Hochbahn ist erlaubt, Bus und Fähre vorerst nicht.
+- Voss ist der einzige Mensch bei AEGIS, Funkes Schwester Sophie ist gestrichen.
+- Kein Stand kommt nach main ohne QA, Sichtbares nicht ohne Art Director.
+- Übergabe einer pausierten Arbeit an eine Rolle hebt die Pause nicht auf.
+
+## Technik und Doku (Architect)
+- Das Gedächtnis folgt Justins Ordnung aus dem Handbuch, Abschnitt 14.
+- Texte von Justin stehen im Wortlaut in `doku/vorgaben/`. Die Fachdateien fassen zusammen und verweisen.
+- `CLAUDE.md` bindet nur `AGENTS.md` ein, damit es eine Quelle der Regeln gibt.
+
+## Abgleich mit Justins Agentenpaket (15:35)
+Hier weicht das Paket von etwas ab, das Justin vorher klar entschieden hat, oder von unserem Projekt.
+
+| Paket oder Handbuch | Was wir eingetragen haben | Status |
+|---|---|---|
+| Ori mit Kristallen: „Kristallstatus“, Kristallplattformen, „beschwört Kristalle“ | Papier, wie um 15:09 entschieden. Sinngemäß übertragen: Papierformen, Plattformen aus Papier | dem Director gemeldet |
+| Funke und Ballast sind Referenz als „Vorschlag“ | Verbindlich, wie in der Character Design Bible (15:07) | geklärt |
+| Mindestens 60 Bilder je Sekunde | Die Ziele je Rechner von 04:03 gelten weiter (alter Laptop 30), das Paket nennt seine Werte selbst vorläufig | geklärt |
+| Chalk als Beispiel für zu einfache Geometrie | Gilt für die alte Figur im Gruppenbild, Chalk V3 wird daran gemessen | geklärt |
+| Sieben Helden, ohne Wick | Wick bleibt als Konzept eingetragen, pausiert | geklärt |
+| Ordner `docs/` | Heißt bei uns weiter `doku/`, mit denselben Unterordnern. So bleiben Verweise und offene Branches heil, und es gibt nur einen Dokuordner | Entscheidung des Architects |
+| Bausteine wie `InteractableObject` | Als Vorschlag auf vorhandene Module abgebildet ([ARCHITECTURE](../technical/ARCHITECTURE.md)) | Vorschlag |
+
+## Offene Fragen an Justin
+- Brooklyn Bridge: ganz begehbar als Ende von Mission 12?
+- Voss und Sophie: so übernehmen?

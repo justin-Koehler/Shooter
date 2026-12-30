@@ -1,0 +1,71 @@
+# Heldenakte · Ori
+
+Stand: Figur in main (PR 43), zweiter Durchgang noch nicht in main. Vorgaben: [Art-Pass](../vorgaben/ori-art-pass.md), [Konzept](../vorgaben/chalk-und-ori.md).
+
+Maßgeblich ist die [Character Design Bible](../vorgaben/character-design-bible.md). „Lesart“ und „Vorschlag“ hat Justin nicht bestätigt. „Heute“ beschreibt den Code vom 30.12.2026.
+
+## Identität und Hintergrund
+Ren Akiyama, Buchbinder und Origami-Künstler aus Kyoto, lebt in New York. Seine Schwester arbeitete für HELIOS. **Offen:** Das Konzept nennt 37 Jahre, der Art-Pass will ihn wie Anfang bis Mitte 20. Für das Aussehen gilt der neuere Art-Pass, das Alter in der Geschichte ist nicht entschieden.
+
+## Persönlichkeit
+Ruhig, höflich, trockener Humor. Seinem Gegner drei Schritte voraus.
+
+## Gameplay-Rolle
+Damage / Flanker. Zahlen: `quelle/ori.js`.
+
+## Körpergröße und Proportionen
+193 cm (älter: 184 cm). Heute 218 cm mit Haarknoten (gemessen). Schultern leicht breiter, Unterarme und Unterschenkel kräftiger, bleibt schlank. Kollision heute 1,80 m, Augen 1,72 m.
+
+## Primäre Formen
+Lange Dreiecke.
+
+## Sekundäre Formen
+Geschwungene Linien.
+
+## Gesicht
+Lider und Augen wie bei Funke, definierte Wangenknochen, etwas mehr Volumen, eine Braue minimal gehoben, ruhiger Blick.
+
+## Haare
+Schwarzer Knoten, unterschiedlich große Strähnen, weiße Strähne in drei bis fünf Teilen.
+
+## Kleidung
+**Der Mantel ist gefaltetes Papier, kein Stoff** (Justin, 15:09, geht vor Abschnitt 5.3). Aus 5.3 übernommen, soweit es zu Papier passt (Lesart): sichtbare Dicke, umgeschlagene Kanten, Lagen, dunkelrote Innenseite, goldene Verschlüsse.
+
+## Materialien
+Rauheit je Material: [Character Design Bible](../vorgaben/character-design-bible.md), Abschnitt 12. Mantel: matte Washi-Struktur. Handschuhe und Stiefel: dunkles Leder.
+
+## Farbpalette
+Werte im Art-Pass, Abschnitt 4: Elfenbein `#E9DFC8`, Zinnober `#B82C32`, Pflaumenschwarz `#211B2C`, Gold `#BD9250`.
+
+## Ausrüstung
+Kranich Sen auf der Schulter, Papiertasche, Notizbuch, Gürtel mit Messingschnalle. Schwebende Formen sind Papier statt Kristall (Lesart, Justin mitgeteilt). Formation, Rotation und innerer Kern aus Abschnitt 5.4 gelten dafür sinngemäß.
+
+## Waffen
+Paper Cut: Papierklingen, Fächer im Nahkampf.
+
+## Fähigkeiten
+Crease, Unfold, Paper Plane, A Thousand Shapes, Fold, SENBAZURU. Texte: `quelle/heldenkonfig.js`.
+
+## Animationen
+Ruhe: Papierformen lenken, Blatt falten. Lauf: fließend. Haltung: aufrecht. Vorhanden: Faltritual (`quelle/orifaltung.js`), Gang, Wind (`quelle/orifigur.js`). Offen: Drache mit Video der ganzen Ultimate.
+
+## Weltinteraktionen
+Sechs Stadt-Interaktionen gebaut, aber nur auf `claude/project-thread-7iuucc`. Ideen: [Synergy](../synergy.md).
+
+## Darstellung in der Ich-Sicht
+Beide Hände mit schwebenden Blättern (`modelle/ori_hand.glb`).
+
+## Skelett und Griffpunkte
+38 Knochen (`modelle/ori.glb`), darunter `hand_*`, `finger_*`, `spitzen_*`, `daumen_*`, `klinge`, `kranich`, `schwinge_*`, vier `schoss_*` für den Mantel. Mimik: blinzeln, lächeln, ernst, sprechen, staunen.
+
+## Technische Budgets
+Ziel 50.000–75.000 Dreiecke. Heute 56.755 nah, 13.614 fern (gemessen, Stand PR 43).
+
+## Unverzichtbare Merkmale
+Weißer Mantel, dunkle Hochsteckfrisur, rote schwebende Formen.
+
+## Referenzbilder, positiv und negativ
+Richtung: R9, Konzeptbild. Negativ: Ori auf R1 überragt Funke zu weit und wirkt zu sehr nach Anime.
+
+## Abnahmekriterien
+Gemeinsame Liste in der [CHARACTER_BIBLE](CHARACTER_BIBLE.md#fertig-ist-eine-figur-wenn). Zusätzlich: Gegenüberstellung mit dem Konzeptbild in gleichen Perspektiven; keine überbelichteten Mantelflächen.

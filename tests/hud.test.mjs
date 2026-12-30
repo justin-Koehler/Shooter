@@ -66,3 +66,11 @@ test('files the page asks for are there, three fonts only', () => {
   assert.ok(fs.existsSync('zeichen/goliath-auftritt.webp'));
   assert.deepEqual([...new Set([...css.matchAll(/@font-face\s*\{[^}]*font-family:\s*['"]?([^'";]+)/g)].map((m) => m[1]))].sort(), ['Barlow Condensed', 'Inter', 'Rajdhani']);
 });
+test('the open world says what is going on: exploring clears the fight away, danger brings all of it back, a talk hides it', () => {
+  const o = { dt: 0.5, feind: 1e9, leben: 1, munition: 0.4, faehig: true, ultiAktiv: false }, r = new Ruhe(); let z;
+  for (let i = 0; i < 5; i++) z = r.schritt({ ...o, lage: 'erkunden' });
+  assert.ok(z.leben && z.faehig && z.waffe && z.kreuz, 'half a magazine does not keep the corner open'); assert.equal(r.art, 'ruhig');
+  assert.ok(!r.schritt({ ...o, lage: 'erkunden', leben: 0.5 }).leben, 'a wound stays in sight');
+  z = r.schritt({ ...o, lage: 'gefahr' }); assert.ok(!z.leben && !z.faehig && !z.waffe && !z.kreuz); assert.equal(r.art, 'kampf');
+  assert.ok(r.schritt({ ...o, lage: 'gespraech', leben: 0.5, dauernd: true }).leben); assert.equal(r.art, 'gespraech');
+});
