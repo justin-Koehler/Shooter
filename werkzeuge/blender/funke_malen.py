@@ -94,7 +94,7 @@ LICHT, GEGEN = norm(np.array([-0.55, -0.62, 0.62])), norm(np.array([0.80, 0.30, 
 KALT, WARM, SCHATTEN = np.array([0.46, 0.36, 0.60]), np.array([1.0, 0.60, 0.24]), hexf('51416B')      # Comic-Schatten
 #        Licht, Kantenlicht, Strichlänge, Strichbreite (m), Lagen, Streuung
 PINSEL = {'haut': (.85, .45, .015, .0068, 5, .026), 'haar': (.7, .7, .010, .0022, 2, .05), 'lack': (1.0, .65, .019, .0060, 5, .060), 'kunst': (1.0, 1.0, .014, .0050, 5, .090), 'metall': (.8, 1.0, .008, .0026, 4, .09), 'stahl': (1.0, 1.1, .010, .0032, 4, .08),
-          'gummi': (.9, .8, .009, .0028, 4, .07), 'leder': (.9, .8, .010, .0032, 4, .08), 'stoff': (1.0, .6, .020, .0060, 5, .07), 'glas': (.4, .8, .010, .0030, 2, .05)}
+          'gummi': (.9, .8, .009, .0028, 4, .07), 'leder': (.9, .8, .010, .0032, 4, .08), 'stoff': (1.0, .42, .020, .0060, 5, .07), 'glas': (.4, .8, .010, .0030, 2, .05)}
 
 
 def punktraster(Q, N, weite):
@@ -116,7 +116,7 @@ def gemalt(T, m):
     zu = 1 - stufe(.12, .72, T.ao); dunkel = np.clip(1 - ton * 1.6, 0, 1) * (.50 if stoff else .68) + zu * .9; dunkel = np.clip(dunkel, 0, 1) * li
     sch = np.array([.80, .50, .60]) if haut else KALT; c = c * (1 - (1 - sch * (.94 if haut else .80)) * (dunkel * (.72 if haut else .80))[:, None])
     c = mix(c, SCHATTEN * (.35 + .65 * c.max(1, keepdims=True)), dunkel * (.16 if haut else .26))                 # Schatten kippen Richtung #51416B statt ins Schwarze
-    auf = li * (.13 * stufe(.62, .74, w) + .15 * stufe(.86, .94, w)) * (1 - zu) * (.6 if haut else 1) * (.45 + .75 * c.max(1)); c = 1 - (1 - c) * (1 - auf[:, None] * (.35 * np.array([1, .78, .62]) + .65 * c / np.maximum(c.max(1, keepdims=True), .05))); c = c * (1 + auf * .6)[:, None]      # Licht warm überlagert, die Farbe bleibt
+    auf = li * (.13 * stufe(.62, .74, w) + .15 * stufe(.86, .94, w)) * (1 - zu) * (.6 if haut else .55 if pi == 'lack' else 1) * (.45 + .75 * c.max(1)); c = 1 - (1 - c) * (1 - auf[:, None] * (.35 * np.array([1, .78, .62]) + .65 * c / np.maximum(c.max(1, keepdims=True), .05))); c = c * (1 + auf * .6)[:, None]      # Licht warm überlagert, die Farbe bleibt
     c = c * (1 - .10 * (1 - ton))[:, None]
     # Pinselstriche: jeder trägt den Ton seiner Mitte
     r = np.random.default_rng(len(c) % 9973 + 5); hoch = np.zeros(n)
@@ -137,7 +137,7 @@ def gemalt(T, m):
     # Feines der Malfunktion nach den Strichen
     if getattr(m, 'nach', None) is not None: aus = m.nach(T, aus)
     # Tusche in Kehlen, wechselnd stark; Glanzkanten, vom Gegenlicht warm
-    un = .55 + .45 * fbm(P, 70, 12, 2); t = stufe(*((-45, -150) if stoff else (-110, -420)), T.K + (45 if stoff else 130) * fbm(P, 30 if stoff else 45, 9, 2)) * np.clip(un + .35, 0, 1); aus = mix(aus, aus * .25 + np.array([.028, .016, .055]), t * (.35 if haut else 0 if m.art == 'haar' else .82))
+    un = .55 + .45 * fbm(P, 70, 12, 2); t = stufe(*((-45, -150) if stoff else (-110, -420)), T.K + (45 if stoff else 130) * fbm(P, 30 if stoff else 45, 9, 2)) * np.clip(un + .35, 0, 1); aus = mix(aus, aus * .25 + np.array([.028, .016, .055]), t * (.45 if haut else 0 if m.art == 'haar' else .92))
     k = stufe(*((40, 130) if stoff else (90, 330)), T.K + (30 if stoff else 90) * fbm(P, 60, 13, 3)) * stufe(.25, .6, T.ao); ge = stufe(.05, .55, N @ GEGEN); hl = stufe(.45, .8, w)
     aus = mix(aus, 1 - (1 - aus) * (1 - np.array([1, .86, .74]) * .42), k * ka * hl * .8 * (.5 if haut else 1)); aus = mix(aus, WARM * (.92 + .1 * un)[:, None], k * ka * ge * (1 - .4 * hl) * (.35 if haut else .78))
     s = np.clip(dunkel * 1.15 - .25, 0, 1); gross = m.flaeche > .12; punkt = stufe(.10, -.10, punktraster(P, N, .0056 if gross else .0032) - np.sqrt(s) * .70) * stufe(.05, .25, s) * stufe(.62, .42, s)

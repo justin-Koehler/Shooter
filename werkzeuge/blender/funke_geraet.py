@@ -69,11 +69,11 @@ def vorne():
     w = kurve([km - Rk[1] * .022, km - Rk[1] * .040 + Rk[0] * -.026 + kn * .012, p + R[0] * -.040 + hoch * .020 + n * .014, p + R[0] * -.026 + hoch * .040], 260); t_, v_, s_ = rahmen_laengs(w, (0, -1, .1)); a = np.linspace(0, 8 * 2 * np.pi, 260)[:, None]
     W = w + (v_ * np.cos(a) + s_ * np.sin(a)) * .0065; T.append(glied(W[::2], lambda t, ph: .0024 + 0 * t, vorn=(.2, .3, 1), nt=190, nu=5, name='kabel', art='gummi', farbe='1f1b26', ziel=330))
     # Namensschild rechts
-    m, nn = auf(-23, 1.200, ab=.014), norm(aussen(-23, 1.200)); T.append(aufnaeher(auf(-20, 1.292, ab=.010), aussen(-20, 1.292), (0, 0, 1), .046, 3.0)); R2 = rahmen(np.cross((0, 0, 1), nn), nn); R2 = np.array([R2[0], np.cross(nn, R2[0]), nn])
+    m, nn = auf(-27, 1.200, ab=.014), norm(aussen(-27, 1.200)); T.append(aufnaeher(auf(-20, 1.292, ab=.010), aussen(-20, 1.292), (0, 0, 1), .046, 3.0)); R2 = rahmen(np.cross((0, 0, 1), nn), nn); R2 = np.array([R2[0], np.cross(nn, R2[0]), nn])
     lies = R2[0]
     def mal_n(T_, c):
         q = (T_.Q - m) @ R2.T; c = np.where((np.maximum(np.abs(q[:, 0]) - .0505, np.abs(q[:, 1]) - .0140) > 0)[:, None], hexf('d9a53e'), c)
-        return mix(c, hexf('ffe9b8') + 0 * c, text('KELLER', q[:, 0], q[:, 1], .0215) * (q[:, 2] > 0))
+        return mix(c, hexf('ffe9b8') + 0 * c, text('KELLER', q[:, 0], q[:, 1], 0.0190) * (q[:, 2] > 0))
     T.append(dose(m, (.110, .037, .009), R2, .0025, 'kunst', '1c2440', .0018, 90, mal_n, 'namensschild', dichte=2.4))
     # Karabiner rechts am Gurt mit Schlaufe
     k = g[-1].C[60] + g[-1].NN[60] * .010; T += karabiner(k, (0, -.10, -1), norm(np.cross(g[-1].NN[60], (0, 0, 1))), 'd9a53e', .070)

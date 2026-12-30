@@ -26,7 +26,7 @@ from gemeinsam import eltern
 
 ST = K.MANTEL                                        # Prüfkörper für helden.py
 HOEHE = 1.85
-SPAR = .68                                           # Dreieckshaushalt: Anteil der Ziele je Teil
+SPAR = .62                                           # Dreieckshaushalt: Anteil der Ziele je Teil
 rot = lambda a, w: np.array({'x': [[1, 0, 0], [0, math.cos(w), -math.sin(w)], [0, math.sin(w), math.cos(w)]],
                              'y': [[math.cos(w), 0, math.sin(w)], [0, 1, 0], [-math.sin(w), 0, math.cos(w)]],
                              'z': [[math.cos(w), -math.sin(w), 0], [math.sin(w), math.cos(w), 0], [0, 0, 1]]}[a])

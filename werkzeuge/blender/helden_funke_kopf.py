@@ -141,7 +141,10 @@ def mal_haut(T, c):
     lip = np.minimum(np.abs(z - _mund(x)) , 1)
     bart = bart * (1 - np.exp(-((z + .078) / .0045) ** 2) * stufe(.022, .012, ax) * .7) * stufe(.0085, .012, np.where(z > _mund(x), lip * 1.5, lip) + stufe(.024, .030, ax) * .02)
     korn = stufe(.10, .55, rausch(Q * [1, 1, .6], 1500, 3)) ; dick = .62 + .30 * fbm(Q, 60, 4, 2)
-    c = mix(c, hexf('6d4a40') + 0 * c, np.clip(bart * dick * .62, 0, 1)); c = mix(c, hexf('4a3440') + 0 * c, bart * korn * .12)
+    c = mix(c, hexf('644a50') + 0 * c, np.clip(bart * dick * .95, 0, .72))
+    s_ = np.abs(((z * .9 + ax * .55 + .0012 * fbm(Q, 90, 5, 2)) / .0052) % 1 - .5); c = mix(c, hexf('3a2a38') + 0 * c, bart * stufe(.20, .11, s_ + .10 * fbm(Q, 120, 6, 2)) * .38)      # Stoppeln als Schraffur
+    fl_ = lambda p, r: stufe(.50, .58, ab(p, r) + .07 * fbm(Q, 60, 7, 2))                                                  # gemalte Schattenflächen: Wangenhöhle, unter Nase, Kiefer
+    c = mix(c, hexf('8f4f4c') + 0 * c, .62 * np.maximum(np.maximum(fl_((.062, -.045, -.052), (.022, .040, .017)), fl_((.0, -.103, -.0440), (.014, .02, .0055)) * .8), fl_((.024, -.085, -.004), (.0065, .02, .017)) * .55))
     return c
 
 
@@ -159,7 +162,7 @@ def nach_haut(T, c):
         w = np.where(dz > 0, .0023 + .0014 * stufe(-.2, .8, u), .0005) * stufe(1.18, .92, np.abs(u))
         c = np.where((nah & (q < w))[:, None], np.where((dz > 0)[:, None], hexf('1f1013'), hexf('8c4a42')), c)
         falte = np.exp(-((q - .0056) / .0011) ** 2) * (dz > .002) * (np.abs(u) < 1.1) * (y < -.07); c = mix(c, hexf('8a4438') + 0 * c, falte * .75)
-        sack = np.exp(-((q - .0062) / .0018) ** 2) * (dz < -.002) * (np.abs(u) < .9) * (y < -.07); c = mix(c, hexf('7a4450') + 0 * c, np.clip(sack * .35 + .26 * stufe(.0120, .0050, q) * (dz < -.001) * (np.abs(u) < 1.05) * (y < -.066), 0, .8))
+        sack = np.exp(-((q - .0062) / .0018) ** 2) * (dz < -.002) * (np.abs(u) < .9) * (y < -.07); c = mix(c, hexf('7a4450') + 0 * c, np.clip(sack * .25 + .16 * stufe(.0120, .0050, q) * (dz < -.001) * (np.abs(u) < 1.05) * (y < -.066), 0, .8))
     # Narbe: heller, wulstiger Strich quer durch die rechte Braue
     p = np.array(NARBE); dn = np.full(len(x), 1.0)
     for a, b in zip(p, p[1:]):
@@ -220,11 +223,11 @@ def straehne(pts, br, dick=.0100, weg=None, farbe='2e1c18', dreh=0.0, saat=0, vo
     V = C[:, None] + B2[:, None] * (x * b[:, None])[..., None] + N2[:, None] * (h * d[:, None])[..., None]; Q = np.stack([np.broadcast_to(x * .5, V.shape[:2]) + saat, np.broadcast_to(u[:, None], V.shape[:2]), 0 * V[..., 0]], -1)
     m = gitter(np.swapaxes(V, 0, 1), True, name='haar', art='haar', farbe=farbe, Q=np.swapaxes(Q, 0, 1), dichte=1.3, ziel=70)
     if (m.N * (m.V - np.tile(C, (k, 1)))).sum() < 0: m.F = m.F[:, ::-1]; m.N = -m.N
-    I = np.arange(k * n).reshape(k, n)[[0, 3, 7, 11, 16, 21, 27]][:, [0, 8, 16, 24, 32, 40, 45, 48]]; a, c = I, np.roll(I, -1, 0); q = np.stack([a[:, :-1], c[:, :-1], c[:, 1:], a[:, 1:]], -1).reshape(-1, 4); G = np.r_[q[:, [0, 1, 2]], q[:, [0, 2, 3]]]
+    I = np.arange(k * n).reshape(k, n)[[0, 3, 7, 11, 16, 21, 27]][:, [0, 12, 24, 33, 42, 48]]; a, c = I, np.roll(I, -1, 0); q = np.stack([a[:, :-1], c[:, :-1], c[:, 1:], a[:, 1:]], -1).reshape(-1, 4); G = np.r_[q[:, [0, 1, 2]], q[:, [0, 2, 3]]]
     X = m.V[G]; o = (np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0]) * m.N[G].sum(1)).sum(); m.grobF = G if o > 0 else G[:, ::-1]
 
     def nach(T, c):                                                         # drei, vier breite Pinselzüge und ein gebrochenes Glanzband
-        x, u = T.Q[:, 0] - saat, T.Q[:, 1]; z = rausch(np.c_[x * 11 + saat * 7, u * 1.1, 0 * u], 1.0, 4); zi = .045 * np.abs((x * 5 + saat * .3) % 1 - .5) * 4; g = stufe(.075, .055, np.abs(u - .40 + zi)) + .6 * stufe(.028, .016, np.abs(u - .60 + zi))
+        x, u = T.Q[:, 0] - saat, T.Q[:, 1]; z = rausch(np.c_[x * 11 + saat * 7, u * 1.1, 0 * u], 1.0, 4); zi = .10 * rausch(np.c_[x * 7 + saat, 0 * u, 0 * u], 1.0, 8); g = stufe(.075, .055, np.abs(u - .40 + zi)) + .6 * stufe(.028, .016, np.abs(u - .60 + zi))
         c = c * (1 + .28 * np.round(z * 2) / 2)[:, None]; return mix(c, hexf('8a5238') + 0 * c, np.clip(g, 0, 1) * .70)
     m.nach = nach; return m
 
@@ -295,7 +298,7 @@ def helm():
     h = .0052 * rip + .0016 * np.exp(-((S - .56) / .012) ** 2) + .0024 * np.exp(-((S - .975) / .014) ** 2)
     delle = .0030 * np.exp(-(((V - A(-.07, -.04, .13)) / .018) ** 2).sum(-1)); h = h - delle
     V = V + n * h[..., None]
-    m = gitter(V, True, name='helm', art='kunst', farbe='b01a22', Q=V.copy(), H=h * .5, ziel=1900, dichte=1.25)
+    m = gitter(V, True, name='helm', art='kunst', farbe='a3161f', Q=V.copy(), H=h * .5, ziel=1900, dichte=1.25)
     I = np.arange(nu * len(s)).reshape(nu, -1)[::8][:, np.searchsorted(s, grob)]; a, b = I, np.roll(I, -1, 0); q = np.stack([a[:, :-1], b[:, :-1], b[:, 1:], a[:, 1:]], -1).reshape(-1, 4); G = np.r_[q[:, [0, 1, 2]], q[:, [0, 2, 3]]]
     if (m.N * (m.V - A(0, HY, HZ - .03))).sum() < 0: m.F = m.F[:, ::-1]; m.N = -m.N
     X = m.V[G]; m.grobF = G if (np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0]) * m.N[G].sum(1)).sum() > 0 else G[:, ::-1]

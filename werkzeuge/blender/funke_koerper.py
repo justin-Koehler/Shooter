@@ -151,7 +151,7 @@ def mantel(ur, ul):
             p0 = S + A(-s * 0.050, a * 0.8, 0.090 - abs(a) * 0.45); p1 = S + u * 0.075 + A(s * 0.094, a * 0.9, 0.0); L.append(([p0, (p0 + p1) / 2 + A(s * 0.022, 0, 0.018), p1], 0.020, ho))
     fern = 1 - stufe(0.02, 0.06, np.abs(huelle(m.V, 0.16, False))); h = h + punktgrate(m.V, L) * fern + 0.0040 * fbm(Q, [6, 6, 9], 21, 1)
     lm = 1 - .75 * stufe(.052, .036, np.abs(x - LEISTE)) * (y < 0); h = h * (0.35 + 0.65 * stufe(0.0, 0.03, _oeffnung(Q))) * lm
-    m.V = m.V + g * h[:, None]; m.H = h; m._neu(); m.mal = mal_mantel; m.ziel = 5000; m.dichte = 1.15
+    m.V = m.V + g * h[:, None]; m.H = h; m._neu(); m.mal = mal_mantel; m.ziel = 4700; m.dichte = 1.35
     return m
 
 
@@ -170,7 +170,7 @@ def kragen():
         r = np.minimum(np.minimum(w, .15 - w), np.minimum(u - math.radians(30) * .13, math.radians(332) * .13 - u)); c = np.where((r < .0120)[:, None] & ~i[:, None], hexf('8f3110'), c); c = naht(c, r - .0150, u + w, 'ffc68a')
         b = np.abs(w - .088) - .011; c = np.where((~i)[:, None], band(c, T.P, np.where(b < .02, w - .088, 1.0), .0125, u), c)
         return russ(c, T.P, .42 + .3 * stufe(.05, .0, w), 4, 12)
-    m.mal = mal; return m
+    m.mal = mal; m.dichte = 1.7; return m
 
 
 def halstuch():
@@ -179,7 +179,7 @@ def halstuch():
 
     def r(t, ph): w = _zwischen(st, t.ravel()).reshape(*t.shape, 2); return np.sqrt((w[..., 0] * np.sin(ph)) ** 2 + (w[..., 1] * np.cos(ph)) ** 2)
     f = lambda t, ph, L: .0085 * np.abs(np.sin((t * 3.1 + .16 * np.sin(ph + .5) + .07 * np.sin(ph * 2 + 1)) * np.pi)) ** .8 - .004
-    m = glied([(0, .020, 1.455), (0, .010, 1.520), (0, -.002, 1.585)], r, nt=121, nu=120, falten=f, name='halstuch', art='stoff', farbe='2a2f4c'); grobgitter(m, 120, 121, 6, 8); m.ziel = 1
+    m = glied([(0, .020, 1.455), (0, .010, 1.520), (0, -.002, 1.585)], r, nt=121, nu=120, falten=f, name='halstuch', art='stoff', farbe='2a2f4c'); grobgitter(m, 120, 121, 8, 8); m.ziel = 1
     m.mal = lambda T, c: russ(mix(c, hexf('454c70') + 0 * c, .5 * stufe(.000, .004, T.H)), T.P, .35 + 0 * T.H, 77, 14); return m
 
 
@@ -267,7 +267,7 @@ def aermel(S, E, W, ende, links):
         b = np.abs((t - tB) * L); h = h * (1 - 0.75 * (b < .030)) + 0.0024 * (1 - stufe(.027, .031, b))
         return h + 0.0070 * bund - 0.004 * np.exp(-((t * L - L + .042) / .004) ** 2)
     tB = tE - .175 if links else tE - .165
-    m = glied(pts, r, vorn=beuge, nt=241, nu=150, falten=falten, name='aermel', art='stoff', farbe=ORANGE); L = m.L; grobgitter(m, 150, 241, 10, 8)
+    m = glied(pts, r, vorn=beuge, nt=241, nu=150, falten=falten, name='aermel', art='stoff', farbe=ORANGE); L = m.L; m.dichte = 1.1; grobgitter(m, 150, 241, 10, 10)
     # Saum nach innen umlegen: Öffnung statt Deckel
     def mal(T, c):
         Q, x, y, s = T.Q, T.Q[:, 0], T.Q[:, 1], -T.Q[:, 2]
@@ -315,7 +315,7 @@ def hosenbein(P, K, Kn, links):
     def falten(t, ph, L):
         Pp = np.stack([np.sin(ph) * .1, np.cos(ph) * .1, -t * L], -1); b = np.abs((t - tB) * L)
         return zug(t, ph, L) * (1 - .8 * (b < .027)) + .0040 * fbm(Pp, [7, 7, 9], 51 + links, 1) + .0024 * (1 - stufe(.024, .028, b))
-    m = glied(pts, r, nt=265, nu=168, falten=falten, name='hosenbein', art='stoff', farbe=HOSE); L = m.L; grobgitter(m, 168, 265, 12, 8)
+    m = glied(pts, r, nt=265, nu=168, falten=falten, name='hosenbein', art='stoff', farbe=HOSE); L = m.L; m.dichte = .85; grobgitter(m, 168, 265, 12, 8)
 
     def mal(T, c):
         Q, x, y, s = T.Q, T.Q[:, 0], T.Q[:, 1], -T.Q[:, 2]; w = np.arctan2(x, -y)
@@ -447,6 +447,6 @@ def aufnaeher(p, n, hoch, gr=.043, bieg=4.0):
     def mal(T, c):
         q = lo(T.Q) / k; x, y = q[:, 0], q[:, 1]; r = polyfeld(q[:, :2], U / k); r = np.where(q[:, 2] + bieg * k * x * x < -.002, -.02, r)
         fl = np.abs(x + .004 * np.sin(y * 170)) - np.interp(y, [-.030, -.016, .004, .018, .030], [.012, .021, .015, .007, 0]); c = np.where(((fl < 0) & (y > -.030))[:, None], hexf('e8541a'), c); c = np.where(((fl < -.006) & (y > -.026) & (y < .018))[:, None], hexf('ffb12e'), c)
-        c = mix(c, hexf('18224a') + 0 * c, text('9', x - .0012, y + .006, .046)); c = mix(c, hexf('fff0c8') + 0 * c, text('9', x, y + .0045, .042)); c = mix(c, hexf('fff0c8') + 0 * c, text('FIRE STATION', x, y - .0385, .0085))
+        c = mix(c, hexf('18224a') + 0 * c, text('9', x - .0012, y + .006, .046)); c = mix(c, hexf('fff0c8') + 0 * c, text('9', x, y + .0045, .042)); c = mix(c, hexf('fff0c8') + 0 * c, text('FIRE STATION', x, y - .0375, .0066))
         return russ(np.where((r > -.0052)[:, None], hexf('d9a53e'), c), T.Q, .25 + 0 * x, 75, 30)
     m.mal = mal; return m
