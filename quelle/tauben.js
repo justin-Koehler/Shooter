@@ -65,14 +65,14 @@ export class Schwarm {
 const wende = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 // front +z; aFluegel: -1 / 1 for the wing tips that beat
-function netz() {
+export function netz() {
   const P = [], C = [], F = [];
   const grau = new THREE.Color('#9aa0b4'), dunkel = new THREE.Color('#4a4a63'), hals = new THREE.Color('#3f9c8f'), schnabel = new THREE.Color('#e2a14a');
   const tri = (a, b, c, f, fl = [0, 0, 0]) => { [a, b, c].forEach((p, i) => { P.push(...p); C.push(f.r, f.g, f.b); F.push(fl[i]); }); };
   const raute = (m, rx, ry, rz, f) => { const [x, y, z] = m, o = [x, y + ry, z], u = [x, y - ry, z], l = [x - rx, y, z], r = [x + rx, y, z], v = [x, y, z + rz], h = [x, y, z - rz]; for (const [a, b] of [[v, r], [r, h], [h, l], [l, v]]) { tri(o, a, b, f); tri(u, b, a, f); } };
   raute([0, 0.13, -0.01], 0.075, 0.075, 0.15, grau);
-  raute([0, 0.21, 0.11], 0.04, 0.045, 0.045, hals);
-  raute([0, 0.255, 0.135], 0.035, 0.035, 0.04, grau);
+  raute([0, 0.19, 0.085], 0.05, 0.085, 0.07, hals);
+  raute([0, 0.25, 0.125], 0.04, 0.045, 0.05, grau);
   tri([-0.01, 0.255, 0.17], [0.01, 0.255, 0.17], [0, 0.245, 0.205], schnabel);
   tri([-0.05, 0.13, -0.12], [0.05, 0.13, -0.12], [0, 0.15, -0.26], dunkel);
   for (const s of [-1, 1]) { tri([s * 0.07, 0.15, 0.06], [s * 0.07, 0.15, -0.1], [s * 0.1, 0.13, -0.16], dunkel, [0, 0, s]); tri([s * 0.015, 0.06, 0], [s * 0.035, 0.06, 0], [s * 0.025, 0, 0.02], schnabel); }
