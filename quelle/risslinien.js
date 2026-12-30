@@ -28,13 +28,13 @@ export function risslinien(seed = 7, { arme = 6, breit = 0.03, streck = 1 } = {}
 // From its rims a few branches of very different length and strength grow and fork like roots; broken pieces hang near it.
 // → { mitte, links, rechts: [[x, y] …] (same length; the rims meet at both ends), linien: as risslinien, scherben: [{ p, tiefe: 0..1 }] }
 export function hauptriss(seed = 5, { von = [-0.62, 0.8], bis = [0.12, -0.6], breit = 0.33 } = {}) {
-  const r = rng(seed), N = 22, mitte = [], links = [], rechts = [], linien = [], scherben = [];
+  const r = rng(seed), N = 17, mitte = [], links = [], rechts = [], linien = [], scherben = [];
   const lx = bis[0] - von[0], ly = bis[1] - von[1], L = Math.hypot(lx, ly), tx = lx / L, ty = ly / L, nx = -ty, ny = tx;
   const bogen = (r() - 0.5) * 0.12, w1 = r() * 6.283;
   for (let i = 0; i <= N; i++) {
     const t = i / N, rand = Math.pow(Math.sin(Math.PI * t), 0.75), ab = rand * (bogen + 0.035 * Math.sin(t * 9 + w1)) + (i % N ? (r() - 0.5) * 0.045 : 0);
-    const x = von[0] + lx * t + nx * ab, y = von[1] + ly * t + ny * ab, k = i % N ? breit * rand * (i % 2 ? 0.62 : 0.42) : 0;
-    const l = k * (0.6 + 0.75 * r()), q = k * (0.6 + 0.75 * r());
+    const x = von[0] + lx * t + nx * ab, y = von[1] + ly * t + ny * ab, k = i % N ? breit * rand * (i % 2 ? 0.66 : 0.4) : 0;
+    const l = k * (0.35 + 1.05 * r()), q = k * (0.35 + 1.05 * r());
     mitte.push([x, y]); links.push([x + nx * l, y + ny * l]); rechts.push([x - nx * q, y - ny * q]);
   }
   const ast = (x, y, a, lang, w, tiefe) => {
@@ -62,7 +62,7 @@ export function hauptriss(seed = 5, { von = [-0.62, 0.8], bis = [0.12, -0.6], br
   } }
   // break the long straight rims: twice a new point between two, pushed aside; then the bright edge in uneven, partly missing strokes
   for (let z = 0; z < 2; z++) for (const [R, stark] of [[mitte, 0], [links, 1], [rechts, 1]]) for (let i = R.length - 1; i > 0; i--) {
-    const a = R[i - 1], b = R[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]) * stark * (0.42 - 0.1 * z) * (r() - 0.5) * 2 * Math.min(1, Math.sin(Math.PI * i / R.length) * 4);
+    const a = R[i - 1], b = R[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]) * stark * (0.2 - 0.04 * z) * (r() - 0.5) * 2 * Math.min(1, Math.sin(Math.PI * i / R.length) * 4);
     R.splice(i, 0, [(a[0] + b[0]) / 2 + nx * d + tx * d * (r() - 0.5), (a[1] + b[1]) / 2 + ny * d + ty * d * (r() - 0.5)]);
   }
   for (const R of [links, rechts]) { let kraft = 1; linien.push({ rand: 1, p: R, w: R.map((_, i) => { kraft = Math.max(0.05, Math.min(1, kraft + (r() - 0.5) * 1.3)); return (0.0006 + 0.0062 * kraft * kraft * kraft) * Math.min(1, Math.sin(Math.PI * i / (R.length - 1)) * 5 + 0.2); }) }); }

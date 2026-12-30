@@ -54,7 +54,7 @@ void main() {
   if ( uPlatten > 0.01 && h > -0.1 ) {   // the sky as broken panes: each one a little off, gold in the joints
     vec2 q = d.xz / ( h + 0.55 ) * 5.0, i = floor( q ), f = fract( q ); float a = 9.0, b = 9.0; vec2 n = i;
     for ( int x = -1; x <= 1; x++ ) for ( int y = -1; y <= 1; y++ ) { vec2 g = vec2( x, y ), o = g + vec2( h2( i + g ), h2( i + g + 57.0 ) ) - f; float e = dot( o, o ); if ( e < a ) { b = a; a = e; n = i + g; } else if ( e < b ) b = e; }
-    platte = ( h2( n + 3.0 ) - 0.5 ) * uPlatten; bruch = smoothstep( 0.05, 0.012, sqrt( b ) - sqrt( a ) ) * step( h2( n + 11.0 ), uPlatten );
+    platte = ( h2( n + 3.0 ) - 0.5 ) * uPlatten; float fein = 0.004 + 0.022 * pow( ra( q * 3.0 ), 2.0 ); bruch = smoothstep( fein, fein * 0.35, sqrt( b ) - sqrt( a ) + 0.02 * ( ra( q * 14.0 ) - 0.5 ) ) * step( h2( n + 11.0 ), uPlatten ) * smoothstep( 0.25, 0.55, ra( q * 1.7 + 5.0 ) );
     h += platte * 0.35;
   }
   // broad strokes of a wide brush: the colours change in slightly uneven, tilted bands
@@ -86,7 +86,7 @@ void main() {
     c = mix( c, uLuft[ 6 ], clamp( uRissK * n * ( 0.6 * exp( -r * 8.0 ) + 0.03 * exp( -r * 2.4 ) ), 0.0, 0.85 ) );
     c += uLuft[ 6 ] * uBlitz * exp( -r * 2.2 ) * 0.8;
   }
-  c *= 1.0 + platte * 0.5; c = mix( c, vec3( 1.9, 1.4, 0.6 ), bruch * 0.8 );
+  c *= 1.0 + platte * 0.5; c = mix( c, vec3( 2.1, 1.25, 0.35 ), bruch * 0.85 );
   gl_FragColor = vec4( mix( c, vec3( dot( c, vec3( 0.33 ) ) ) * vec3( 0.86, 0.9, 1.0 ), uDunst * 0.7 ), 1.0 );
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -211,7 +211,7 @@ const G = Math.PI / 180;
 // [azimuth, height, width in degrees, field, layer]; the street in Brooklyn looks to 172, the sun stands at 122
 const PLATZ = [
   // high strokes
-  [205, 58, 74, 6, 0], [95, 62, 66, 7, 0], [150, 72, 60, 6, 0], [330, 55, 78, 7, 0], [20, 60, 66, 6, 0], [262, 50, 58, 7, 0],
+  [228, 56, 74, 6, 0], [92, 60, 66, 7, 0], [330, 55, 78, 7, 0], [20, 60, 66, 6, 0], [276, 50, 58, 7, 0],
   // middle heaps
   [212, 30, 48, 3, 1], [146, 40, 36, 2, 1], [90, 33, 44, 4, 1], [250, 38, 42, 0, 1], [292, 27, 50, 3, 1], [330, 40, 38, 1, 1], [8, 29, 48, 2, 1], [48, 42, 40, 0, 1], [190, 50, 30, 1, 1], [68, 20, 28, 1, 1], [133, 15, 22, 1, 1],
   // the great banks behind the skyline

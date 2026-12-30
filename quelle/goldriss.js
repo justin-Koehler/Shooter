@@ -71,7 +71,7 @@ vec4 reihe( vec2 a, float breit, float hoch, float saat, vec3 wand, vec3 licht )
   float n = floor( a.x / breit ), u = fract( a.x / breit ), h = hoch * ( 0.4 + 0.8 * h2( vec2( n, saat ) ) );
   h -= ( 0.05 * step( 0.22, abs( u - 0.5 ) ) + 0.05 * step( 0.36, abs( u - 0.5 ) ) ) * step( 0.3, h2( vec2( n, saat + 3.0 ) ) );   // stepped tops
   float spitze = step( abs( u - 0.5 ), 0.03 ) * step( a.y, h + 0.07 );
-  vec2 f = vec2( u * 7.0, a.y * 130.0 ); float an = step( 0.8, h2( floor( f ) + n * 17.0 + saat ) ) * step( 0.3, fract( f.x ) ) * step( 0.45, fract( f.y ) );
+  vec2 f = vec2( u * 7.0, a.y * 130.0 ); float an = step( 0.9, h2( floor( f ) + n * 17.0 + saat ) ) * step( 0.3, fract( f.x ) ) * step( 0.45, fract( f.y ) );
   return vec4( wand * ( u < 0.42 ? 1.5 : 0.8 ) + licht * an, max( step( a.y, h ), spitze ) );
 }
 // a floating island seen from its side: flat top with towers (it hangs upside down as well), ragged root
@@ -85,23 +85,23 @@ void main() {
   float staub = fb( fern * 5.0 + vec2( uZeit * 0.006, 3.0 ) ), faser = pow( 1.0 - abs( 2.0 * fb( fern * vec2( 8.0, 4.0 ) + staub * 2.0 - uZeit * 0.012 ) - 1.0 ), 6.0 );
   vec3 c = vec3( 0.012, 0.008, 0.06 ) + vec3( 0.2, 0.05, 0.5 ) * smoothstep( 0.42, 0.8, staub ) * 0.7 + vec3( 0.5, 0.1, 0.42 ) * faser * 0.3 * smoothstep( 0.3, 0.7, staub );
   for ( int i = 0; i < 3; i++ ) { float k = float( i ); vec2 z = fern * ( 60.0 + 55.0 * k ) + k * 9.0; float s = h2( floor( z ) ); c += step( 0.93 + 0.015 * k, s ) * smoothstep( 0.34 - 0.07 * k, 0.0, length( fract( z ) - 0.5 ) ) * ( 0.6 + 0.4 * sin( uZeit * ( 0.6 + s ) + s * 90.0 ) ) * mix( vec3( 1.0, 0.8, 0.55 ), vec3( 0.75, 0.8, 1.3 ), fract( s * 31.0 ) ) * 1.3; }
-  // the shattered planet: one half whole, the other in pieces that drift apart
-  vec2 m = ( fern - vec2( -0.015, 1.02 ) ) / 0.085; vec3 zp = zelle( m * 1.9 + 4.0 ); float risse = smoothstep( -0.15, 0.75, m.x * 0.8 + m.y * 0.5 );
-  vec2 mm = m - normalize( vec2( 0.8, 0.5 ) ) * risse * ( 0.12 + 0.35 * zp.x + 0.03 * sin( uZeit * 0.3 + zp.z * 20.0 ) ); float ml = length( mm );
-  vec3 pl = mix( vec3( 0.62, 0.3, 0.72 ), vec3( 1.0, 0.62, 0.5 ), smoothstep( 0.4, 0.62, fb( mm * vec2( 1.2, 4.0 ) + 3.0 ) ) ) * mix( 0.16, 1.15, smoothstep( -0.25, 0.35, dot( mm, vec2( -0.75, -0.5 ) ) + 0.18 ) );
-  float fuge = mix( 1.0, smoothstep( 0.02, 0.09, zp.y - 0.12 * risse ), step( 0.02, risse ) );
-  c += vec3( 0.6, 0.25, 0.7 ) * exp( -length( m ) * 1.7 ) * 0.35; c = mix( c, pl, ( 1.0 - smoothstep( 0.97, 1.02, ml ) ) * fuge );
-  c += vec3( 1.6, 0.8, 0.5 ) * ( 1.0 - fuge ) * step( ml, 0.95 ) * smoothstep( 0.9, 0.0, risse ) * 0.8;   // still glowing where it broke
-  // something huge behind it all: shoulders and a head that slowly turn past, only seen because the dust goes dark
-  float gx = 0.16 * sin( uZeit * 0.021 ), gy = 0.62 + 0.05 * sin( uZeit * 0.05 ); vec2 gp = fern - vec2( gx, gy );
-  float riese = max( 1.0 - smoothstep( 0.055, 0.075, length( gp * vec2( 1.25, 1.0 ) ) ), smoothstep( 0.0, 0.03, gp.y - 0.055 - 0.9 * gp.x * gp.x * 4.0 ) * smoothstep( 0.4, 0.25, gp.y ) * smoothstep( 0.2, 0.15, abs( gp.x ) ) );
-  c *= 1.0 - 0.72 * riese * smoothstep( -0.3, 0.4, sin( uZeit * 0.037 + 1.0 ) );
   // the heart: a white seam deep inside; everything nearer is a silhouette before it
   float naht = abs( a.x - b.x * 1.1 + 0.05 * ( ra( vec2( a.y * 11.0, uZeit * 0.1 ) ) - 0.5 ) + 0.02 * ( ra( vec2( a.y * 37.0, 4.0 - uZeit * 0.2 ) ) - 0.5 ) ), offen = smoothstep( 0.25, 0.55, fern.y ) * smoothstep( 1.35, 0.8, fern.y );
   float herz = ( 0.72 + 0.28 * sin( uZeit * 1.3 - a.y * 6.0 ) + leben ) * offen;
   c += ( vec3( 0.42, 0.12, 0.95 ) * exp( -naht * 26.0 ) * 0.8 + vec3( 1.2, 0.75, 1.5 ) * exp( -naht * 90.0 ) + vec3( 4.0, 3.6, 3.9 ) * smoothstep( 0.0025 + 0.011 * ra( vec2( a.y * 9.0, 2.0 + uZeit * 0.15 ) ), 0.001, naht ) ) * herz;
+  // the shattered planet: one half whole, the other in pieces that drift apart
+  vec2 m = ( fern - vec2( -0.015, 1.02 ) ) / 0.085; vec3 zp = zelle( m * 1.6 + 4.0 ); float risse = smoothstep( -0.55, 0.6, m.x * 0.8 + m.y * 0.5 );
+  vec2 mm = m - normalize( vec2( 0.8, 0.5 ) ) * risse * risse * ( 0.1 + 0.75 * zp.x + 0.03 * sin( uZeit * 0.3 + zp.z * 20.0 ) ); float ml = length( mm );
+  vec3 pl = mix( vec3( 0.2, 0.05, 0.36 ), vec3( 0.62, 0.16, 0.42 ), smoothstep( 0.4, 0.62, fb( mm * vec2( 1.2, 4.0 ) + 3.0 ) ) ) * mix( 0.22, 1.2, smoothstep( -0.25, 0.35, dot( mm, vec2( -0.75, -0.5 ) ) + 0.1 ) ) + vec3( 1.0, 0.5, 0.75 ) * smoothstep( 0.86, 1.0, ml ) * smoothstep( 0.0, 0.8, dot( mm, vec2( -0.75, -0.5 ) ) );
+  float fuge = mix( 1.0, smoothstep( 0.02, 0.07, zp.y - 0.03 - 0.22 * risse ), step( 0.02, risse ) );
+  c += vec3( 0.6, 0.25, 0.7 ) * exp( -length( m ) * 1.7 ) * 0.35; c = mix( c, pl, ( 1.0 - smoothstep( 0.97, 1.02, ml ) ) * fuge );
+  c += vec3( 1.6, 0.8, 0.5 ) * ( 1.0 - fuge ) * step( length( m ), 1.0 ) * smoothstep( 1.0, 0.2, risse ) * 0.9;   // still glowing where it broke
+  // something huge behind it all: shoulders and a head that slowly turn past, only seen because the dust goes dark
+  float gx = 0.16 * sin( uZeit * 0.021 ), gy = 0.62 + 0.05 * sin( uZeit * 0.05 ); vec2 gp = fern - vec2( gx, gy );
+  float riese = max( 1.0 - smoothstep( 0.055, 0.075, length( gp * vec2( 1.25, 1.0 ) ) ), smoothstep( 0.0, 0.03, gp.y - 0.055 - 0.9 * gp.x * gp.x * 4.0 ) * smoothstep( 0.4, 0.25, gp.y ) * smoothstep( 0.2, 0.15, abs( gp.x ) ) );
+  c *= 1.0 - 0.72 * riese * smoothstep( -0.3, 0.4, sin( uZeit * 0.037 + 1.0 ) );
   // the hanging city in two rows, a gate no one here would build, islands
-  vec4 t = reihe( halb + 0.3, 0.036, 0.9, 1.0, vec3( 0.3, 0.09, 0.44 ), vec3( 0.9, 0.4, 0.7 ) ); t.rgb += vec3( 0.3, 0.12, 0.5 ) * exp( -naht * 16.0 ) * offen; c = mix( c, t.rgb, t.a * 0.92 );
+  vec4 t = reihe( halb + 0.3, 0.036, 0.9, 1.0, vec3( 0.34, 0.12, 0.52 ), vec3( 0.8, 0.4, 0.6 ) ); t.rgb += vec3( 0.3, 0.12, 0.5 ) * exp( -naht * 16.0 ) * offen; c = mix( c, t.rgb, t.a * 0.92 );
   vec2 tor = halb - vec2( 0.012, 0.86 ); float ring = abs( length( tor * vec2( 1.0, 0.62 ) ) - 0.062 ); c = mix( c, vec3( 0.1, 0.03, 0.24 ) + vec3( 0.9, 0.5, 1.3 ) * smoothstep( 0.0065, 0.0095, ring ) , step( ring, 0.0095 ) );
   t = reihe( nah + vec2( 0.31, 0.03 ), 0.052, 0.62, 5.0, vec3( 0.12, 0.045, 0.27 ), vec3( 1.5, 0.85, 0.35 ) ); c = mix( c, t.rgb, t.a );
   for ( int i = 0; i < 4; i++ ) { float k = float( i ), g = 0.02 + 0.014 * h2( vec2( k, 2.0 ) ); vec2 o = vec2( ( h2( vec2( k, 7.0 ) ) - 0.5 ) * 0.17, 0.5 + 0.23 * k + 0.012 * sin( uZeit * 0.25 + k * 2.0 ) );
@@ -112,11 +112,11 @@ void main() {
     float t = vR.x - seite * b.x * ( 3.6 - 1.0 * k ) - ( 0.6 + 0.115 * k ) + 0.3 * ( z.x - 0.5 );   // the whole plate is there or not: edges break in corners
     c *= 1.0 - 0.45 * smoothstep( -0.16, 0.0, t );
     float schraff = step( 0.62, fract( ( vO.x * ( 0.4 + z.z ) + vO.y ) * 62.0 ) ) * step( 0.55, z.z );
-    vec3 pw = mix( vec3( 0.025, 0.008, 0.085 ), vec3( 0.24, 0.075, 0.5 ), z.z * z.z * ( 0.35 + 0.2 * k ) ) * ( 1.0 - 0.3 * schraff ) + vec3( 0.3, 0.1, 0.62 ) * herz * 0.25 * ( 1.0 - vR.x ) * z.x;
+    vec3 pw = mix( vec3( 0.02, 0.006, 0.075 ), vec3( 0.17, 0.05, 0.42 ), z.z * z.z * ( 0.35 + 0.2 * k ) ) * ( 1.0 - 0.3 * schraff ) + vec3( 0.3, 0.1, 0.62 ) * herz * 0.25 * ( 1.0 - vR.x ) * z.x;
     float licht = smoothstep( 0.075, 0.02, z.y ); pw += mix( vec3( 0.55, 0.2, 1.1 ), uGold * 1.1, step( 2.5, k ) * z.x ) * licht * ( 0.25 + 0.75 * step( 0.6, z.x ) ) * ( 0.5 + 0.6 * leben );
     c = mix( c, pw, step( 0.0, t ) );
   }
-  c += vec3( 1.6, 1.15, 0.5 ) * pow( vR.x, 26.0 ) * ( 0.9 * smoothstep( 0.45, 0.75, ra( vO * 16.0 ) ) + leben );
+  c += vec3( 1.6, 1.15, 0.5 ) * pow( vR.x, 26.0 ) * ( 0.8 * smoothstep( 0.55, 0.85, ra( vO * 13.0 ) ) + leben );
   gl_FragColor = vec4( c, uStark );
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
