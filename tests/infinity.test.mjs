@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Chronik, comicSeite } from '../quelle/infinityende.js';
+import { Chronik, ausgabe, titel } from '../quelle/infinityende.js';
+import { note, spur, gleich } from '../quelle/comicfilter.js';
+import { zuViel, besten } from '../quelle/comicregal.js';
 import { erreichbar } from '../quelle/infinity_raeume.js';
 import { InfinityRegeln, ebene, wege, bossArt, haendler, ausstiegBonus, leseSeed, liesRekord, neuerRekord, leer, liesEcho, merkEcho, AUFGABEN, PORTALE, RAEUME, EREIGNISSE, vorschau, bossName, PREIS } from '../quelle/infinity.js';
 import { karte, KARTEN, VORRAT, GESETZE, GESETZE_MAX, OPFER, opfer, GRENZE, haeufig, rechne, angebot, gesetzWahl, wendeKarten, merkeBasis, FLUECHE, FUSIONEN, fusionen } from '../quelle/infinity_karten.js';
@@ -366,16 +368,29 @@ test('Infinity in Brooklyn: every jump of the parkour can be made, the train sta
   K.leeren(); assert.equal(G.mobil.length, 0);
 });
 
-test('end page: best moments in order, the end last, cause of death, records and safe text', () => {
-  const C = new Chronik((fn) => fn('data:x'));
-  C.merk('start', 'GO!', 'Into the fracture', 1); C.schlag(80, 'Hound', 1); assert.ok(!C.m.has('hieb')); assert.ok(C.schlag(400, 'Hound', 3)); assert.ok(!C.schlag(300, 'Hound', 4));
-  C.serie(3, 2); assert.ok(!C.m.has('serie')); C.serie(7, 6); C.boss('THE SCRAP KING', 5); C.merk('fusion', 'X', 'New', 4);
-  C.aua({ art: 'schlag', x: 1, z: 0 }, [{ typ: 'laeufer', k: { x: 9, z: 0 } }, { typ: 'trooper', k: { x: 1, z: 1 } }], '', 'jagd'); assert.equal(C.von, 'Trooper');
-  C.aua({ art: 'feuer', x: 0, z: 0 }, [], 'THE ARCHITECT', 'boss'); assert.equal(C.von, 'THE ARCHITECT'); C.aua({ art: 'feuer' }, [], '', 'flucht'); assert.match(C.von, /dimension/);
-  C.merk('ende', 'FALLEN', C.von, 8); for (let i = 0; i < 9; i++) C.schritt(0.3);
-  const B = C.bilder(); assert.deepEqual(B.map((b) => b.art), ['hieb', 'fusion', 'boss', 'serie', 'ende']); assert.ok(B.every((b) => b.bild));
-  const h = comicSeite({ titel: 'Fallen', ebene: 8, punkte: 1200, zeit: 125, roboter: 9, hieb: 400, serie: 7, combo: 5, geheim: 1, von: '<b>', seed: 7, raus: false, neu: new Set(['schaden']), namen: [], best: '', bilder: B, karten: '' });
-  assert.match(h, /2:05/); assert.match(h, /&lt;b&gt;/); assert.equal(h.match(/class="neu"/g).length, 1); assert.equal(h.match(/<figure/g).length, 5);
+test('comic issue: panels by their job, title and cover by what happened, records, synergies', () => {
+  const C = new Chronik(() => ({ x: 1, y: 0, z: 2, w: 0, gegner: ['hound'] })); C.schlag(80, 'Hound', 1); assert.ok(!C.m.has('hieb')); assert.ok(C.schlag(400, 'Hound', 3, 'hound')); assert.ok(!C.schlag(300, 'Hound', 4));
+  C.serie(3, 2); assert.ok(!C.m.has('serie')); C.serie(14, 6); C.boss('THE SCRAP KING', 5, 'schrott');
+  C.aua({ art: 'schlag', x: 1, z: 0 }, [{ typ: 'laeufer', k: { x: 9, z: 0 } }, { typ: 'trooper', k: { x: 1, z: 1 } }], '', 'jagd'); assert.equal(C.von, 'Trooper'); assert.equal(C.vonWem, 'trooper');
+  C.aua({ art: 'feuer', x: 0, z: 0 }, [], 'THE ARCHITECT', 'boss', null, 'architekt'); assert.deepEqual(C.vonWem, { boss: 'architekt' }); C.aua({ art: 'feuer' }, [], '', 'flucht'); assert.match(C.von, /dimension/);
+  C.merk('ende', 'FALLEN', C.von, 8); const P = C.panels({ takt: 1, flipper: 1, physik: 1 }, []); assert.deepEqual(P.map((p) => p.art), ['serie', 'boss', 'hieb', 'fund', 'ende']); assert.equal(P[3].id, 'flipper'); assert.deepEqual(P[1].gegner[0], { boss: 'schrott' });
+  const d = { held: 'funke', ebene: 8, punkte: 1200, kills: 149, zeit: 125, hieb: 400, serie: 14, combo: 5, geheim: 1, von: 'Trooper', seed: 7, bosse: 1, tiefst: 0.3, fluch: 0, funde: 0, neu: new Set(['schaden']), stufen: { takt: 1, flipper: 1, physik: 1 }, fusionen: [], paare: [{ ia: 'flipper', ib: 'physik', text: 't' }], panels: P, datum: 5 };
+  const A = ausgabe(d); assert.equal(A.titel, 'THE LAST SPARK'); assert.match(A.satz, /149 machines/); assert.deepEqual(A.klein.filter((k) => k.neu).map((k) => k.name), ['Highest hit']); assert.equal(A.synergien[0].name, 'Pinball + Physics Lesson'); assert.equal(A.synergien.length, 2);
+  assert.deepEqual(['ballast', 'patch', 'chalk', 'ori'].map((held) => ausgabe({ ...d, held }).titel), ['END OF THE LINE', 'BEYOND REPAIR', 'OUT OF INK', 'THE FINAL FOLD']);
+  assert.deepEqual(titel({ held: 'funke', raus: true, tiefst: 0.05, bosse: 1 }), ['AGAINST ALL ODDS', 'wunder']); assert.deepEqual(titel({ held: 'funke', bosse: 3, tiefst: 1 }), ['GODSLAYER', 'gott']); assert.deepEqual(titel({ heil: true }), ['FRACTURE CLOSED', 'gold']);
+  assert.ok(ausgabe({ ...d, von: 'THE ARCHITECT', chef: true }).satz.includes('The Architect had'));
+});
+
+test('comic pictures: bad ones are found, near doubles too', () => {
+  const bild = (f) => { const width = 96, height = 64, data = new Uint8ClampedArray(width * height * 4); for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) { const v = f(x, y); data.set([v[0], v[1], v[2], 255], (y * width + x) * 4); } return { data, width, height }; };
+  const bunt = (a) => (x, y) => { const k = (Math.floor(x / 5 + a) * 7 + Math.floor(y / 6) * 13) % 5; return [30 + k * 50, 40 + k * 38, 70 + k * 30]; };
+  const gut = note(bild(bunt(0))); assert.ok(gut > 70, String(gut)); assert.ok(note(bild(() => [252, 252, 252])) < 20); assert.ok(note(bild(() => [6, 6, 8])) < 20); assert.ok(note(bild((x) => [90 + x / 3, 90, 100])) < 40); assert.ok(note(bild((x, y) => (x < 60 ? [255, 255, 255] : bunt(0)(x, y)))) < 40);
+  const a = spur(bild(bunt(0))); assert.ok(gleich(a, spur(bild((x, y) => bunt(0)(x, y).map((v) => v * 0.9))))); assert.ok(!gleich(a, spur(bild(bunt(2)))));
+});
+
+test('comic shelf: makes room without touching favourites, knows the best of every value', () => {
+  const L = Array.from({ length: 63 }, (_, i) => ({ id: 'a' + i, datum: i, fav: i < 2, ebene: i % 9, punkte: i, kills: i, roh: { hieb: 100 - i, serie: 1, combo: 0 } }));
+  assert.deepEqual(zuViel(L), ['a2', 'a3', 'a4']); assert.deepEqual(zuViel(L.slice(0, 60)), []); const B = besten(L); assert.equal(B.punkte.id, 'a62'); assert.equal(B.hieb.id, 'a0'); assert.equal(B.combo, null);
 });
 
 test('portals only stand where the player can walk', () => {

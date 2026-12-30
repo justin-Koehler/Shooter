@@ -77,7 +77,7 @@ export function sternbild(stufen, funde = []) {
   }).join('');
   return `<svg viewBox="0 0 600 560" role="img" aria-label="Your build">${linie.map(([a, b]) => `<path d="M${P(a)}L${P(b)}" class="bund"/>`).join('')}<g transform="translate(300 250)">${HELD}</g>${S}${X}</svg>`;
 }
-export const buende = (stufen) => PAARE.filter(([a, b]) => stufen[a] > 0 && stufen[b] > 0).map(([a, b, t]) => ({ a: karte(a).name, b: karte(b).name, text: t }));
+export const buende = (stufen) => PAARE.filter(([a, b]) => stufen[a] > 0 && stufen[b] > 0).map(([a, b, t]) => ({ a: karte(a).name, b: karte(b).name, ia: a, ib: b, text: t }));
 // the domain that leads: a law wins, otherwise the group with most levels
 export function domaene(stufen) {
   const G = GESETZE.filter((g) => stufen[g.id]); if (G.length) return G[G.length - 1].name.replace('Law of ', '');

@@ -585,7 +585,7 @@ body.handy #k-fps { display: none; }
   <nav class="tafel seite" id="m-arcade"><h2>Arcade</h2><p>Short fights without a story.</p>
     <button class="halle" data-a="platz" style="--bild: url(zeichen/karten/modus-koop-o.webp)"><b>Plaza Waves</b><small id="i-platz"></small></button><button class="halle" data-a="lockdown" style="--bild: url(zeichen/karten/modus-story-o.webp)"><b>Lockdown</b><small>Three months later: hold the station, face Goliath</small></button><button class="halle" data-a="aegis" style="--bild: url(zeichen/karten/modus-story-o.webp)"><b>AEGIS Trial</b><small>New enemies one by one, then Goliath</small></button><button class="halle" data-a="patrouille" style="--bild: url(zeichen/karten/modus-infinity-o.webp)"><b>AEGIS Patrol</b><small>Three rounds that build up and peak</small></button>
     <button class="klein" data-a="zurueck"><b>Back</b></button></nav>
-  <nav class="tafel seite" id="m-sammlung"><h2>Collection</h2><div class="zahlen" id="s-werte"></div><h3>Awards <span id="s-zahl"></span></h3><div id="s-orden"></div><button class="klein" data-a="zurueck"><b>Back</b></button></nav>
+  <nav class="tafel seite" id="m-sammlung"><h2>Collection</h2><button id="s-regal" data-a="regal"><b>Comic shelf</b><small>Every Infinity run is an issue</small></button><div class="zahlen" id="s-werte"></div><h3>Awards <span id="s-zahl"></span></h3><div id="s-orden"></div><button class="klein" data-a="zurueck"><b>Back</b></button></nav>
   <nav class="tafel seite" id="m-zugang"><h2>Accessibility</h2><p>Everything here takes effect at once. The same switches sit in the settings.</p><div id="u-reihen"></div><button class="klein" data-a="zurueck"><b>Back</b></button></nav>
   <nav class="tafel seite" id="m-credits"><h2>Credits</h2><div id="c-text"></div><button class="klein" data-a="zurueck"><b>Back</b></button></nav>
   <nav class="tafel seite" id="m-neues"><h2>Patch Notes</h2><div id="n-text"></div><button class="klein" data-a="zurueck"><b>Back</b></button></nav>
@@ -654,8 +654,11 @@ body.handy #k-fps { display: none; }
     <div id="m-rekord"></div>
     <div id="z-orden"></div>
     <button class="haupt" id="b-nochmal" data-a="wellen"><b>Again</b><kbd>R</kbd></button>
+    <button id="b-regal" data-a="regal"><b>Collection</b></button>
     <button data-a="hauptmenue"><b>Main menu</b></button>
   </nav>
+  <nav class="tafel seite" id="m-regal"><h2>Your issues</h2><div class="regal-kopf"></div><div class="regal-hefte"></div><button class="klein" data-a="zurueck"><b>Back</b></button></nav>
+  <nav class="tafel seite" id="m-heft"></nav>
   <nav class="tafel" id="m-gabe">
     <h2 id="gabe-titel">Choose an upgrade</h2>
   </nav>
