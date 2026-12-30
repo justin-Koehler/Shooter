@@ -7,6 +7,7 @@ import { baueWelt } from './welt.js';
 import { baueLichtbild } from './lichtbild.js';
 import { baueBrooklyn } from './brooklyn.js';
 import { bruchFuer, Bruchspiel } from './bruchspiel.js';
+import { Umweltspiel } from './umweltspiel.js';
 import { platzAufbau, platzKaesten } from './platzaufbau.js';
 import { nutzeNetz, naechstesZiel } from './pfad.js';
 import { Leitlicht } from './leitlicht.js';
@@ -225,7 +226,7 @@ async function start() {
   const verkehr = new Verkehr(W.spuren, r, { dichte: mAutos ? S.verkehr : 0 });
   const fuhrpark = new Fuhrpark(scene, mAutos || {}, M, mAutos ? W.parken : [], verkehr, r, W, W.koll);
   const bruch = brooklyn && url.get('bruch') !== '0' ? bruchFuer(W.koll) : null;   // breakable things of the street (bruch.js)
-  let bruchspiel = null;
+  let bruchspiel = null, umwelt = null;   // umwelt: what the heroes make out of the city (umweltspiel.js)
   const raum = new Raum(W.koll);
   // empty plaza: cover and a high point, only switched on in that mode
   const platzStuecke = GB && lichthafen ? platzAufbau(GB.start) : [], platzKoll = platzKaesten(platzStuecke);
@@ -451,7 +452,7 @@ async function start() {
     zielAn = false; zielt = false; eingabe.zoomF = 1;
     spieler.koerper(h.koerper || KOERPER);
     heldenbild.setze(id); bild2.setze(id); anzeige.held(h);
-    faeuste.neu(); blitzK.neu(); volta.neu(); heldenbild.stab(null); kraefte.neu(); heldenspiel.waehle(id);
+    faeuste.neu(); blitzK.neu(); volta.neu(); heldenbild.stab(null); kraefte.neu(); if (umwelt) umwelt.ablegen(); heldenspiel.waehle(id);
   };
 
   // resize (full screen fires a burst of them): one rebuild 150 ms after the last
@@ -810,7 +811,7 @@ async function start() {
     if ((art === 'infinity' || lockdown) && spiel.heldId !== 'funke') waehleHeld('funke');   // the cards are Funke's
     if (fokus && art === 'kampagne' && spiel.heldId !== FOKUS.held) waehleHeld(FOKUS.held);   // the focus chapter is Funke's story
     if (gefecht.fern && art !== 'mit') gefecht.gastEnde();
-    if (bruchspiel) bruchspiel.neu();
+    if (bruchspiel) bruchspiel.neu(); if (umwelt) umwelt.neu();
     gefecht.raeume(); ereignisse.leeren(); held.neu(); brenner.neu(); wurf.leeren(); funkeKlang.neu(); flaschen.leeren(); gefecht.schlacht.felder = []; klang.flammen(false); glut.neu(); leitung.neu(); vollesMagazin(); klang.musik(0); musik.beginne(); gefecht.bossPlan = null; stelleDinge(); zahlen.leeren(); schlacht.zahlen.length = 0;
     faeuste.neu(); blitzK.neu(); volta.neu(); heldenbild.stab(null); heldenbild.wolke(null); heldenbild.kettenblitz(null); kraefte.neu(); heldenspiel.neu(true);
     spiel.schirme = 'an'; if (W.schirme) W.schirme('an');
@@ -884,7 +885,7 @@ async function start() {
     regie.ende(true); regie.raeume();
     Object.assign(lauf, { art: 'menue', pause: false, tot: 0, kampagne: null, wellen: null, platz: null, aegis: null, marke: null });
     menue.zeigeHeld(HELDEN, spiel.heldId);   // after a preview the lobby shows the playable hero again
-    kraefte.neu(); heldenspiel.aufraeumen('menue'); gefecht.raeume(); ereignisse.leeren(); gefecht.bild.marken.length = 0; leit.aus(); leit.schritt(0, spieler.k, false); platzAn(false);
+    kraefte.neu(); heldenspiel.aufraeumen('menue'); if (umwelt) umwelt.ablegen(); gefecht.raeume(); ereignisse.leeren(); gefecht.bild.marken.length = 0; leit.aus(); leit.schritt(0, spieler.k, false); platzAn(false);
     klang.flammen(false); gefecht.schlacht.felder = []; flaschen.leeren(); feuerbild.schritt(0, [], []); verkehr.fuellen();   // no fire left behind the menu
     eingabe.aktiv = false; eingabe.feuer = false; eingabe.freigeben();
     spieler.flug = false;
@@ -1375,6 +1376,7 @@ async function start() {
   const BAU_SPERRE = [77, 133].flatMap((z) => [-4.5, -1.5, 1.5, 4.5].map((x) => ({ x, z })));
   let waffe = 'gewehr', feuerAlt = false, axtGier = null, axtNick = null, duell = null, schulter = 0, weichBahn = null, axtGlut = 0;
   bruchspiel = spiel.bruch = bruch ? new Bruchspiel({ scene, bruch, raum, luft, gefecht, klang, schuss, spieler, anzeige, brenner, lauf, schattenNeu: () => { if (W.fest) W.fest.neu(); }, stufe: () => spiel.stufe, held, schlag: () => bild.schlag(), stil: (name) => stilRuf(name), axtHitze: () => (waffe === 'axt' ? axtGlut : 0), axtKuehle: (f) => { axtGlut = Math.max(0, axtGlut - f); } }) : null;
+  umwelt = spiel.umwelt = bruch ? new Umweltspiel({ scene, raum, gefecht, bruch, klang, schuss, spieler, held, anzeige, eingabe, kamera, heldenspiel, heldenbild, lauf, merk, handy, schattenNeu: () => { if (W.fest) W.fest.neu(); }, stil: (name) => stilRuf(name), halt: (s) => { haltBild = Math.max(haltBild, s); }, heldId: () => spiel.heldId, taste: (a) => tastenName(eingabe.belegung[a]) }) : null;
   // rescue moments (ereignisse.js 'rettung'): now and then a burning car with someone trapped – in fights and in the city
   let rettUhr = 25;
   ereignisse.w.gerettet = () => { lauf.gerettet = (lauf.gerettet || 0) + 1; held.heile(20); klang.sammeln(); anzeige.hinweis('Saved! +20 health', 1.8); stimme.sag('funke', 'Got you. Run – that way, away from the street.', 'leise'); };
@@ -2000,7 +2002,7 @@ async function start() {
         lauf.finisher = (lauf.finisher || 0) + 1; if (istFunke) tat('finisher');
       }
     }
-    if (!imMenue) { kraefte.schritt(dt, darf, H); if (H === 'granit' || H === 'volta') heldenKraefte(dt, darf, H); if (istFunke) funkeKraefte(dt, darf && lauf.waffen === 'alle'); if (heldenspiel.aktiv) heldenspiel.aktiv.schritt(dt, darf && lauf.waffen !== 'keine'); }
+    if (!imMenue) { kraefte.schritt(dt, darf, H); if (H === 'granit' || H === 'volta') heldenKraefte(dt, darf, H); if (istFunke) funkeKraefte(dt, darf && lauf.waffen === 'alle'); if (umwelt) umwelt.vorher(dt, darf && lauf.waffen !== 'keine'); if (heldenspiel.aktiv) heldenspiel.aktiv.schritt(dt, darf && lauf.waffen !== 'keine'); if (umwelt) umwelt.nachher(lauf.pause ? 0 : dt); }
     // V: every hero has a melee blow (Funke's is the Halligan tool, in funkeKraefte)
     nahUhr = Math.max(0, nahUhr - dt);
     if (!imMenue && !istFunke && !(heldenspiel.aktiv && heldenspiel.aktiv.nahkampf === false) && eingabe.war('nahkampf')) {
@@ -2114,7 +2116,7 @@ async function start() {
         }
         else kraefte.ereignis(e);
       }
-      if (held.tot && !lauf.tot) { lauf.gefallen = true; lauf.tode++; gnade.tod(spieler.k.x, spieler.k.z); kraefte.neu(false); heldenspiel.aufraeumen('tod'); lauf.tot = 0.0001; if (lauf.platz && platz.gefallen) platz.gefallen(); spieler.gesperrt = true; eingabe.feuer = false; anzeige.gefallen(true, lauf.art === 'kampagne' ? 'Back to the last safe point' : ''); klang.gefallen(); musik.schnitt(); stimme.still(); }
+      if (held.tot && !lauf.tot) { lauf.gefallen = true; lauf.tode++; gnade.tod(spieler.k.x, spieler.k.z); kraefte.neu(false); heldenspiel.aufraeumen('tod'); if (umwelt) umwelt.ablegen(); lauf.tot = 0.0001; if (lauf.platz && platz.gefallen) platz.gefallen(); spieler.gesperrt = true; eingabe.feuer = false; anzeige.gefallen(true, lauf.art === 'kampagne' ? 'Back to the last safe point' : ''); klang.gefallen(); musik.schnitt(); stimme.still(); }
       if (lauf.tot) { lauf.tot += dt; spieler.auge = Math.max(0.5, spieler.augeGrund - lauf.tot * 2); if (lauf.tot > 2.6) nachTod(); }
 
       const k = spieler.k;
@@ -2261,6 +2263,7 @@ async function start() {
     const hA = heldenspiel.aktiv && !imMenue ? heldenspiel.aktiv.anzeige() : null;
     schuss.schritt(dt, kamera, spieler, himmel, istFunke ? blaster.fortschritt : hA ? hA.laedt || 0 : kraefte.laedt(H), blick, raum);
     if (hA && heldenspiel.aktiv.bild) heldenspiel.aktiv.bild(dt);
+    if (umwelt) umwelt.bild(dt);
     heldenbild.schritt(dt, kamera, spieler, { block: faeuste.block, ansturm: faeuste.ansturm > 0, sturz: H === 'granit' ? faeuste.sturz : false, feuert: volta.feuert, schwebt: spieler.schwebt, energie: volta.energie / 100, sprung: volta.imSprung });
     bild2.schritt(dt, kamera, spieler, kraefte.Z);
     const waffeAn = !spieler.flug && !imMenue;

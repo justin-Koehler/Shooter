@@ -201,6 +201,8 @@ export function baueOri(c) {
     if (klein) { flug.an = gleitet = false; spieler.koerper(T.koerper); klein = false; } flug.neu(false); klingen.neu(false); kraniche = []; fuchs = kroete = null; gefecht.lockt = null; if (drache.an) endeDrache(false); drache.neu(false); falten.neu(); flach.clear(); zeigt.clear(); eingabe.zoomF = 1; offen = false; kraftUhr = -1; bild.raeume();
   }
   return {
+    // Anschluss für die Stadt (umweltspiel.js): ein Fuchs, der aus einem Plakat springt
+    stadt: { fuchs: (x, y, z, gier) => { fuchs = { x, y, z, vy: 2.5, r: 0.28, h: 0.6, boden: false, gier, rest: ORI.fuchs.dauer, war: new Set(), ziel: null, vx: 0, vz: 0, falsch: true }; } },
     nahkampf: false, mag, falten, klingen, flug, drache, ansicht: bild, get kraniche() { return kraniche; }, get fuchs() { return fuchs; }, get kroete() { return kroete; }, get form() { return form; }, set form(f) { form = f; }, get gleitet() { return gleitet; }, flach, zeigt,
     neu(ganz) { raeume(); mag.neu(); klingen.neu(true); flug.neu(true); drache.neu(ganz); formKuehl = nahUhr = ruftUhr = 0; summe = S().schadenSumme || 0; warBereit = drache.bereit; held.schirm = schirm; bild.zeige(true); if (ganz) { sprache = -99; sprich('A single sheet is enough.'); } },
     aufraeumen(grund) { eingabe.zoomF = 1; if (grund === 'pause') return; raeume(); if (grund === 'wechsel') { held.schirm = null; bild.zeige(false); } },

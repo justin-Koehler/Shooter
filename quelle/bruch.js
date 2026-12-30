@@ -2,26 +2,29 @@
 // Jedes Ding hat drei Zustände: 0 heil, 1 beschädigt, 2 zerbrochen; Türen zeigen dazwischen mehr Bilder (bilder). Die Bruchstücke sind
 // vorbereitet (bruchformen.js), hier steht nur, was wann bricht und was daraus folgt. Wo etwas steht, sagt bruchplan.js; Bild: bruchbild.js.
 // Kettenreaktionen entstehen aus Eigenschaften, nicht aus einzelnen Fällen (ARTEN):
+// brennbar steht für alle Dinge der Stadt in einer Tabelle (EIGEN in umwelt.js), dort auch leitfähig, faltbar, bemalbar …
 //   brennbar  Hitze zündet es an, Feuer springt auf Brennbares daneben über, Wasser und Löschpulver löschen es
 //   strom     hängt am nächsten Stromkasten; abgerissene Kabel setzen jede Pfütze unter Strom, die sie berührt (auch später)
 //   druck     Hydrant und Feuerlöscher schießen los; Hitze im Wasser wird Dampf, darin sehen Roboter nichts
 //   lose      Tonnen, Kisten, Bruchstücke, umfallende Laternen und geworfene Roboter zerbrechen, was sie treffen
 import { schraegerKasten } from './kollision.js';
+import { hat, amAuto, UMWELT } from './umwelt.js';
 
 // leben; f: wie stark jede Quelle wirkt (fehlt = 1); ab: Rest des Lebens, bei dem man den Schaden sieht; bleibt: der Kasten steht nach dem
 // Bruch noch; bilder: Reste, bei denen das nächste Bild kommt (Türen: 5 Bilder); stoffe: woraus es besteht (Splitter in bruchbild.js)
 export const ARTEN = {
   hydrant: { leben: 70, ab: 0.55, druck: true, stoffe: ['metall'] },
-  marktstand: { leben: 60, ab: 0.6, brennbar: true, stoffe: ['holz', 'stoff'] },
+  marktstand: { leben: 60, ab: 0.6, stoffe: ['holz', 'stoff'] },
   automat: { leben: 110, ab: 0.6, bleibt: true, strom: true, stoffe: ['kunststoff', 'elektro'] },
   loescher: { leben: 26, ab: 0.7, druck: true, stoffe: ['metall'] },
   stromkasten: { leben: 90, ab: 0.6, bleibt: true, strom: true, stoffe: ['metall', 'elektro'] },
   laterne: { leben: 150, ab: 0.6, f: { schuss: 0.6 }, strom: true, stoffe: ['metall', 'glas'] },
-  holztuer: { leben: 130, bilder: [0.86, 0.55, 0.25], f: { schuss: 0.6, axt: 0.75 }, brennbar: true, stoffe: ['holz'] },
+  holztuer: { leben: 130, bilder: [0.86, 0.55, 0.25], f: { schuss: 0.6, axt: 0.75 }, stoffe: ['holz'] },
   schaufenster: { leben: 34, ab: 0.9, stoffe: ['glas'] },
   metalltuer: { schmilzt: 100, bilder: [0.92, 0.6, 0.25], stoffe: ['metall'] },
   lager: { fest: true },
 };
+for (const art in ARTEN) ARTEN[art].brennbar = hat(art, 'brennbar');
 export const BRUCH = {
   // r0 → r: die Pfütze wächst; voll: so lange voller Druck, danach fällt er bis zum Ende auf rest; nass: so lange trocknet sie
   wasser: { r0: 0.8, r: 3.6, waechst: 5, dauer: 25, voll: 7, rest: 0.35, nass: 12, hoch: 0.95, schub: 10.5, max: 4, wurf: 9, schaden: 45 },
@@ -55,7 +58,7 @@ export class Bruch {
   // plan: [{ art, x, y, z, a, w, d, h, licht? }] aus bruchplan.js. a = Drehung um die Hochachse (rotation.y), x/z = Mitte, y = Boden
   // autos: [{ x, z, a }], kugeln: [{ x, y, z }] (Leuchten der Karte, die am Netz hängen)
   constructor(plan, { autos = [], kugeln = [] } = {}) {
-    this.autos = autos.map((q) => ({ ...q, alarm: 0 })); this.kugeln = kugeln.map((q, i) => ({ ...q, i, aus: 0, hin: false }));
+    this.autos = autos.map((q) => ({ ...q, alarm: 0, strom: false })); this.kugeln = kugeln.map((q, i) => ({ ...q, i, aus: 0, hin: false }));
     this.liste = plan.map((p, id) => {
       const A = ARTEN[p.art], o = { ...p, id, A, leben: 0, schmelz: 0, stufe: 0 };
       const box = (dx, dz, w, d, y0, y1, extra) => schraegerKasten(p.x + dx * Math.cos(p.a) + dz * Math.sin(p.a), p.z - dx * Math.sin(p.a) + dz * Math.cos(p.a), w, d, -p.a, y0, y1, { prall: false, ...extra });
@@ -70,7 +73,7 @@ export class Bruch {
   // alles wieder heil (neuer Durchlauf)
   neu() {
     for (const o of this.liste) { o.leben = o.A.leben || 1; o.schmelz = 0; o.warm = 0; o.stufe = 0; o.uhr = 0; o.dunkel = 0; o.bild = 0; o.brand = 0; o.sprung = 0; o.gratis = 0; for (const b of o.kaesten) b.aus = false; }
-    for (const q of this.autos) q.alarm = 0; for (const q of this.kugeln) { q.aus = 0; q.hin = false; }
+    for (const q of this.autos) { q.alarm = 0; q.strom = false; } for (const q of this.kugeln) { q.aus = 0; q.hin = false; }
     this.wasser = []; this.wolken = []; this.masten = []; this.kabel = []; this.fluege = []; this.abgabe = 0; this.schlag = null; this.kette = { t: 0, n: new Set() }; this.takt = 0; this.e = [{ typ: 'neu' }];
   }
   get kaesten() { return this.liste.flatMap((o) => o.kaesten); }
@@ -116,7 +119,7 @@ export class Bruch {
     if (!o.A.bleibt) for (const b of o.kaesten) b.aus = true;
     const B = BRUCH, l = Math.hypot(d.x, d.z) || 1;
     if (o.brand > 0) o.brand = Math.min(o.brand, 4);
-    if (o.art === 'hydrant') { if (this.wasser.length >= B.wasser.max) this.wasser.shift(); this.wasser.push({ x: o.x, y: o.y, z: o.z, r: B.wasser.r0, alter: 0, druck: 1, id: o.id, strom: false }); }
+    if (o.art === 'hydrant') this.pfuetze(o.x, o.y, o.z, o.id, 0);
     else if (o.art === 'loescher') { this.wolke('pulver', o.x + d.x / l * 1.6, o.y + 1, o.z + d.z / l * 1.6); this.fluege.push({ o, x: o.x, y: o.y + 0.7, z: o.z, a: Math.atan2(d.z, d.x) + 0.6, t: B.loescher.flug, uhr: 0.2 }); this.stossweg = { x: o.x, z: o.z }; }
     else if (o.art === 'stromkasten') {
       this.e.push({ typ: 'strom', x: o.x, y: o.y + 0.8, z: o.z, r: B.strom.r });
@@ -124,6 +127,15 @@ export class Bruch {
       for (const q of this.kugeln) { const l = Math.hypot(q.x - o.x, q.z - o.z); if (q.hin || l > B.strom.r) continue; q.aus = B.strom.dauer; q.hin = l < B.kugeln; this.e.push({ typ: 'kugel', q, an: false }); }
       this.schlag = { x: o.x, z: o.z }; this._kabel(o, o.x + Math.sin(o.a) * 0.5, o.z + Math.cos(o.a) * 0.5);
     } else if (o.art === 'laterne') { this.masten.push({ o, t: B.mast.flackert + B.mast.fall, dx: d.x / l, dz: d.z / l }); if (!(o.dunkel > 0)) this._kabel(o, o.x, o.z); this.e.push({ typ: 'licht', o, an: false }); }
+  }
+  // Wasser auf der Straße. alter 0: voller Druck (Hydrant), sonst nur die Lache, die danach trocknet (Chalks Wal)
+  pfuetze(x, y, z, id = -1, alter = BRUCH.wasser.dauer) { const W = BRUCH.wasser; if (this.wasser.length >= W.max) this.wasser.shift(); const w = { x, y, z, r: alter ? W.r : W.r0, alter, druck: alter ? 0 : 1, id, strom: false }; this.wasser.push(w); return w; }
+  // Ori faltet Zerbrochenes wieder zusammen: heil, aber dünn wie Papier. Der Hydrant hört auf zu sprudeln, die Laterne leuchtet
+  flicke(id) {
+    const o = this.liste[id]; if (!o || o.stufe !== 2 || o.A.fest || o.A.schmilzt) return false;
+    const alt = o.bild; o.leben = o.A.leben * 0.5; o.stufe = 0; o.bild = 0; o.brand = 0; o.dunkel = 0; for (const b of o.kaesten) b.aus = false; this.masten = this.masten.filter((m) => m.o !== o); this.kabel = this.kabel.filter((q) => q.o !== o);
+    for (const w of this.wasser) if (w.id === id && w.druck > 0) { w.druck = 0; w.alter = Math.max(w.alter, BRUCH.wasser.dauer); this.e.push({ typ: 'trocken', w }); }
+    this.e.push({ typ: 'bild', o, alt, neu: 0, ganz: false, d: { x: 0, y: 0, z: 0 }, quelle: 'falten' }, { typ: 'bruch', o, alt: 2, neu: 0, d: { x: 0, y: 0, z: 0 }, quelle: 'falten' }); if (o.art === 'laterne') this.e.push({ typ: 'licht', o, an: true }); return true;
   }
   _kabel(o, x, z) { this.kabel.push({ o, x, z, y: o.y + 0.6, t: BRUCH.strom.kabel }); if (this.kabel.length > 6) this.kabel.shift(); }
   wolke(art, x, y, z) { const W = BRUCH[art]; if (this.wolken.length >= BRUCH.wolkenMax) this.wolken.shift(); const w = { art, x, y, z, r: W.r, t: W.dauer, schon: new Set() }; this.wolken.push(w); this.e.push({ typ: 'wolke', w }); return w; }
@@ -173,7 +185,7 @@ export class Bruch {
     return n;
   }
   // Ein Schuss oder ein Schlag trifft etwas Festes: steht dort ein Auto, geht die Alarmanlage an
-  beruehrt(x, y, z, weit = 0) { if (y > 2.2) return 0; let n = 0; for (const q of this.autos) if (!(q.alarm > 0) && Math.hypot(q.x - x, q.z - z) < BRUCH.alarm.nah + weit) { q.alarm = BRUCH.alarm.dauer; n++; this.e.push({ typ: 'alarm', q }); } return n; }
+  beruehrt(x, y, z, weit = 0) { if (y > 2.2) return 0; let n = 0; for (const q of this.autos) if (!q.weg && !(q.alarm > 0) && Math.hypot(q.x - x, q.z - z) < BRUCH.alarm.nah + weit) { q.alarm = BRUCH.alarm.dauer; n++; this.e.push({ typ: 'alarm', q }); } return n; }
   // Druckwelle; heiss: eine Explosion lässt Wasser verdampfen
   knall(x, y, z, radius, schaden, heiss = true) {
     let n = 0;
@@ -265,14 +277,18 @@ export class Bruch {
     // Kabel → Pfütze → Pfütze, die sie berührt
     for (const w of this.wasser) { w.war = w.strom; w.strom = false; const k = this.kabel.find((q) => Math.hypot(q.x - w.x, q.z - w.z) < w.r + S.reicht); if (k) { w.strom = true; unter.push(w); if (!w.war) { this.e.push({ typ: 'unterStrom', w }); this._glied('d' + k.o.id, 'h' + w.id); } } }
     for (let i = 0; i < unter.length; i++) for (const w of this.wasser) if (!w.strom && Math.hypot(w.x - unter[i].x, w.z - unter[i].z) < w.r + unter[i].r) { w.strom = true; unter.push(w); }
+    // Metall leitet: ein Auto in der Strompfütze steht selbst unter Strom, trägt ihn in die nächste Pfütze und trifft, wer daneben steht
+    const leiter = [], L = UMWELT.leitung, an = (q, w) => { for (const u of [-2, -1, 0, 1, 2]) if (Math.hypot(q.x + Math.cos(q.a) * u - w.x, q.z - Math.sin(q.a) * u - w.z) < w.r + 0.6) return true; return false; };
+    for (let neu = unter.length > 0; neu;) { neu = false; for (const q of this.autos) if (!q.weg && !leiter.includes(q) && unter.some((w) => an(q, w))) { leiter.push(q); neu = true; } for (const w of this.wasser) if (!w.strom && leiter.some((q) => an(q, w))) { w.strom = true; unter.push(w); neu = true; } }
+    for (const q of this.autos) { const s = leiter.includes(q); if (s && !q.strom) { this.e.push({ typ: 'leiter', q }); this._glied('a' + this.autos.indexOf(q)); } q.strom = s; }
     // ein Boss (Goliath) in der Strompfütze: seine Systeme überladen sich, er geht auf die Knie und die Kühlung öffnet sich
     if (unter.length) for (const g of G) if (g.leben > 0 && g.boss && g.boss.ueberlade && g.k.y < 1.2 && unter.some((w) => nahe(g, w.x, w.z) < w.r + g.a.r * 0.5) && g.boss.ueberlade()) { this.e.push({ typ: 'ueberladen', g }); this._stil('strom', g); }
     let n = 0;
     if (this.schlag) {
       const Q = this.schlag, nass = this.wasser.filter((w) => Math.hypot(w.x - Q.x, w.z - Q.z) < S.schlag + w.r); this.schlag = null;
-      for (const g of G) { if (g.leben <= 0) continue; const im = nass.some((w) => nahe(g, w.x, w.z) < w.r + g.a.r); if (im || nahe(g, Q.x, Q.z) < S.schlag) { u.betaeube(g, im ? S.nass : S.starr); if (im) n++; } }
+      for (const g of G) { if (g.leben <= 0) continue; const im = nass.some((w) => nahe(g, w.x, w.z) < w.r + g.a.r) || leiter.some((q) => amAuto(q, g.k.x, g.k.z, g.a.r + L.nah)); if (im || nahe(g, Q.x, Q.z) < S.schlag) { u.betaeube(g, im ? S.nass : S.starr); if (im) n++; } }
     } else if (unter.length && (this.takt -= dt) <= 0) {
-      this.takt = S.takt; for (const g of G) if (g.leben > 0 && !g.a.flug && g.k.y < 1.2 && unter.some((w) => nahe(g, w.x, w.z) < w.r + g.a.r * 0.5)) { n++; u.betaeube(g, S.takt + 0.2); this._schade(u, g, S.schaden, { x: 0, z: 0 }, null); }
+      this.takt = S.takt; for (const g of G) if (g.leben > 0 && !g.a.flug && g.k.y < 1.2 && (unter.some((w) => nahe(g, w.x, w.z) < w.r + g.a.r * 0.5) || leiter.some((q) => amAuto(q, g.k.x, g.k.z, g.a.r + L.nah)))) { n++; u.betaeube(g, S.takt + 0.2); this._schade(u, g, S.schaden, { x: 0, z: 0 }, null); }
     }
     if (n) { this.e.push({ typ: 'nassSchlag', n }); this._stil('strom'); }
   }

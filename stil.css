@@ -42,6 +42,10 @@
 #banner-klein { text-shadow: var(--schatten); }
 #hinweis { background: none; clip-path: none; font: italic 700 18px var(--schrift); text-shadow: var(--schatten); }
 #taste .teil { background: none; clip-path: none; } #taste span { text-shadow: var(--schatten); }
+/* what the hero can do with the city right now (umweltspiel.js); on phones one taps it */
+#stadttat { position: absolute; left: 50%; top: 61%; transform: translate(-50%, 6px); display: flex; align-items: center; gap: 10px; padding: 7px 18px 7px 8px; opacity: 0; visibility: hidden; transition: opacity 0.14s, transform 0.14s, visibility 0.14s; pointer-events: none; background: rgba(29, 13, 68, 0.86); clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+#stadttat.an { opacity: 1; visibility: visible; transform: translate(-50%, 0); } #stadttat kbd { min-width: 30px; height: 30px; margin-left: 8px; padding: 0 8px; box-sizing: border-box; display: grid; place-items: center; background: var(--gold); color: #1d0d44; border-radius: 5px; font: 900 17px/1 var(--schrift); } #stadttat span { font: italic 800 19px/1 var(--schrift); letter-spacing: 0.03em; text-transform: uppercase; color: #fff5df; white-space: nowrap; }
+body.handy #stadttat { top: 56%; } body.handy #stadttat.an { pointer-events: auto; } body.film #stadttat { visibility: hidden; }
 #taste kbd { background: #fff; color: var(--nacht); box-shadow: 0 3px 0 #a9a396; } #taste.fertig kbd { background: var(--mint); box-shadow: 0 3px 0 #1f8f68; } #taste.fertig span::after { color: var(--mint); }
 
 /* enemies: red is theirs */
