@@ -43,7 +43,7 @@ Reihenfolge der Helden: Justin, 30.12., 15:58. Die Schritte 1 bis 3 davor sind e
 | 1 | P2, vorgezogen | Heldenvergleich als feste Szene, darin alle Größen messen | nach Upload |
 | 2 | P0 | Gemeinsamer Figurenshader zuerst an Funke (Shader: Art Director) | nach Upload |
 | 3 | P0 | Gemeinsames Skelett mit Griffpunkten und Bodenkontakt (mit Gameplay Engineer) | nach Upload |
-| 4 | P0 | Funke vollständig: Finger, Ellenbogen, Knie, Ich-Sicht, Bewegungen; BREAKER-9 nur, wenn Justin sie wählt | nach Upload |
+| 4 | P0 | Funke vollständig: Finger, Ellenbogen, Knie, Ich-Sicht, Bewegungen; heutiges Gewehr behalten, Manometer, Kupferleitungen, türkise Zellen ergänzen | nach Upload |
 | 5 | P0 | Ballast vollständig: Hände, Kopf, Kragen, Füße, Heben, Werfen, Supersprung, Bodenschlag | nach Upload |
 | 6 | P1 | Patch: Gehäuse, Gelenke, Ausrüstung, Schwebedüsen | geplant |
 | 7 | P1 | Chalk: Abgleich mit Abschnitt 4, Hände in der Ich-Sicht, zwölf Ausdrücke | geplant |

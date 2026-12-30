@@ -41,7 +41,7 @@ Werte in der Vorgabe, Abschnitt 7. Leitfarben: Orange `#D95020`, Marineblau `#17
 Maske mit zwei Seitenfiltern und Schlauch, Druckflaschen, Axt am Rücken, Funkgerät, Karabiner mit Seil, Namensschild.
 
 ## Waffen
-Gewehr und Feuerwehraxt. BREAKER-9 ist ein Entwurf auf `claude/project-thread-kt2akh` (1887bd2), nicht im Spiel. **Offen:** Justin entscheidet, ob sie das heutige Gewehr ersetzt; bis dahin nicht mergen. Vorher muss der erste Download wieder unter 15 MB liegen (dort 15,8). Die heutige Ich-Waffe ist Justins Maßstab für alle Materialien (9/10); was er daran lobt, muss die BREAKER-9 behalten ([Spielersicht](../vorgaben/spielersicht.md), Abschnitt 7).
+Feuerwehraxt und das heutige Gewehr. **Justin hat entschieden (30.12., 16:05): „Heutiges Gewehr behalten“.** Die BREAKER-9 kommt nicht ins Spiel, der Entwurf (`claude/project-thread-kt2akh`, 1887bd2) dient als Vorlage für Einzelteile. Nach dem Upload kommen Manometer, Kupferleitungen und türkise Zellen nach und nach ans heutige Gewehr. Unverändert bleiben weiße Panzerung, Warnzeichen, Munitionsanzeige, Handschuhe und roter Ärmel ([Spielersicht](../vorgaben/spielersicht.md), Abschnitt 7).
 
 ## Fähigkeiten
 Gewehr, Zielen, Powerslide, Druckflasche, Axt und Schmelzschlag, Entlüften, White Heat. Texte: `quelle/heldenkonfig.js`.
@@ -53,7 +53,7 @@ Ruhe: Helm richten, Brille hochschieben, Manometer prüfen, Axt kontrollieren, G
 Hydrant, Dampf, Metalltüren, Rauch und Wärmebild: [Weltinteraktion](../weltinteraktion.md), Abschnitt 2, und [Synergy](../synergy.md). Nichts davon gebaut.
 
 ## Darstellung in der Ich-Sicht
-Handschuhe, Streifen, Armbänder, Verschlüsse, Nummern und Waffe müssen mit der Figur übereinstimmen. Heute trägt die Figur ein anderes, dunkles Gewehr. Waffenhaltung nach Lage: Gameplay Engineer, Zustand aus `spiel.lage`.
+Handschuhe, Streifen, Armbänder, Verschlüsse, Nummern und Waffe müssen mit der Figur übereinstimmen. Heute trägt die Figur ein anderes, dunkles Gewehr; sie bekommt das der Ich-Sicht. **Offen:** Der Ärmel ist in der Ich-Sicht rot, die Jacke der Figur orange. Waffenhaltung nach Lage: Gameplay Engineer, Zustand aus `spiel.lage`.
 
 ## Skelett und Griffpunkte
 Einzelteile ohne Haut: `rumpf`, `kopf`, `maske`, `arm_l/r`, `bein_l/r`, `axt`, `waffe`, `muendung`. Keine einzeln beweglichen Finger, keine Gelenke an Ellenbogen und Knie. **Das begrenzt Mimik und Greifen** und muss vor den P2-Bewegungen geklärt werden (Vorschlag: Skelett wie bei Ori).
