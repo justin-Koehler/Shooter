@@ -1,4 +1,4 @@
-// Buttons Körpersprache von außen (Menü, Kugel, Mitspieler): tapsiger Gang, weiches Nachfedern, Schal im Wind, Gewohnheiten.
+// Buttons Körpersprache von außen (Menü, Mitspieler): tapsiger Gang, weiches Nachfedern, Schal im Wind, Gewohnheiten.
 // Jede Regung beginnt bei der Ruhehaltung. Arme werden über Richtungen gestellt (stell), nicht über Winkel.
 import * as THREE from 'three';
 
@@ -10,7 +10,6 @@ export const HALTUNG = {
   lauf: [[0.6, -0.78, 0.05], [0.42, -0.72, 0.5], [-0.85, -0.3, 0.2]],
   schutz: [[0.92, 0.12, 0.34], [0.8, 0.42, 0.42], [-0.15, 0, 1]],             // Beschützer: weit offen
   umarmung: [[0.7, -0.1, 0.7], [-0.45, 0.02, 0.9], [-0.5, 0, -0.8]],
-  kugel: [[0.3, -0.45, 0.85], [-0.55, -0.45, 0.7], [-0.4, 0.3, -0.85]],
   hoch: [[0.72, 0.68, 0.1], [0.4, 0.9, 0.15], [0, 0, 1]],
   winken: [[0.85, 0.4, 0.2], [0.2, 0.95, 0.2], [0, 0.05, 1]],
   stopp: [[0.55, 0.05, 0.84], [0.12, 0.35, 0.93], [0, -0.3, 1], [0.06, 1, 0.12]],                 // die Tatze aus dem Konzeptbild
@@ -31,7 +30,7 @@ export const GEWOHNHEITEN = Object.keys(GESTEN);
 export class Buttonleben {
   constructor(o, F) {
     this.o = o; this.T = o.teil; this.A = F.arm; this.ruhe = {}; for (const n in this.T) this.ruhe[n] = this.T[n].position.clone();
-    this.t = 0; this.phase = 0; this.geste = null; this.gt = 0; this.pause = 5; this.haltung = { l: this._leer(), r: this._leer() }; this.f = { x: 0, v: 0 }; this.y = null; this.wind = 0.6; this.auge = 1; this.quetsch = 0; this.kugel = 0; this.rolle = 0; this.schritt(0, {});
+    this.t = 0; this.phase = 0; this.geste = null; this.gt = 0; this.pause = 5; this.haltung = { l: this._leer(), r: this._leer() }; this.f = { x: 0, v: 0 }; this.y = null; this.wind = 0.6; this.auge = 1; this.quetsch = 0; this.schritt(0, {});
   }
   _leer() { return [0, 1, 2, 1].map((i) => V(...HALTUNG.ruhe[i])); }
   dreh(n, x, y, z) { const b = this.T[n]; if (b) b.quaternion.multiply(Q.setFromEuler(E.set(x, y, z))); }
@@ -42,7 +41,7 @@ export class Buttonleben {
   }
   spiele(n) { this.geste = GESTEN[n] ? n : null; this.gt = 0; }
 
-  // z: { menue, tempo, y, ulti, haltung (Name), voll 0..1, kugel 0..1, rolle (Winkel), seit, stehtStill }
+  // z: { menue, tempo, y, ulti, haltung (Name), voll 0..1, seit, stehtStill }
   schritt(dt, z = {}) {
     const T = this.T, o = this.o; this.t += dt; const t = this.t, v = z.tempo || 0, voll = z.voll ?? o.voll ?? 1; if (z.voll !== undefined && Math.abs(z.voll - (o.voll ?? -1)) > 0.004) o.fuellung(z.voll);
     for (const n in T) { T[n].position.copy(this.ruhe[n]); T[n].quaternion.identity(); T[n].scale.setScalar(1); }
@@ -61,9 +60,6 @@ export class Buttonleben {
     if (z.tatze) this.arm('r', 'stopp', z.tatze);   // rechte Tatze voraus
     if (this.geste && !v) { const G = GESTEN[this.geste], g = weich(this.gt / 0.55) * weich((G.dauer - this.gt) / 0.6); G.tu(this, this.gt, g); if ((this.gt += dt) > G.dauer) { this.geste = null; this.pause = 6 + 9 * Math.random(); } }
     else if (z.menue && (this.pause -= dt) < 0) { let r = Math.random() * GEWOHNHEITEN.reduce((s, n) => s + GESTEN[n].oft, 0); this.spiele(GEWOHNHEITEN.find((n) => (r -= GESTEN[n].oft) < 0)); }
-    // Kugel: Kopf an die Brust, Beine angezogen, Arme darum
-    const k = (this.kugel += (kl(z.kugel || 0) - this.kugel) * (1 - Math.exp(-14 * dt)));
-    if (k > 0.01) { for (const n of ['l', 'r']) { this.arm(n, 'kugel', k); const s = n === 'l' ? 1 : -1; this.dreh('bein_' + n, -1.9 * k, 0, -0.12 * s * k); this.dreh('fuss_' + n, 0.7 * k, 0, 0); T['bein_' + n].position.y += 0.06 * k; T['bein_' + n].position.z += 0.12 * k; } this.dreh('kopf', 1.15 * k, 0, 0); T.kopf.position.z += 0.16 * k; T.kopf.position.y -= 0.12 * k; this.dreh('rumpf', 0.35 * k, 0, 0); }
     this._stell('l'); this._stell('r');
     // Nachfedern beim Aufsetzen: der ganze Körper staucht sich weich
     const y = z.y ?? 0, dy = this.y === null || !dt ? 0 : kl((y - this.y) / dt, -14, 14); this.y = y; if (this.vy < -3 && dy > -0.5) this.f.v -= Math.min(5, -this.vy * 0.4); this.vy = dy; this.f.v += (-90 * this.f.x - 9 * this.f.v) * Math.min(dt, 0.03); this.f.x = kl(this.f.x + this.f.v * Math.min(dt, 0.03), -0.28, 0.28);

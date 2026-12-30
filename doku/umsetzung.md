@@ -260,7 +260,7 @@ Grundlage ist Justins Konzept in [hud.md](hud.md). Die Spielregeln sind unverän
 | Weiche Füllung | 300 Punkte zusätzlich zu 750 Leben, nehmen 60 % jedes Treffers; nach 4 s Ruhe 42 pro Sekunde zurück |
 | Tatzenhieb | 55 Schaden, abwechselnd links und rechts, 4,1 m weit |
 | Beschützer | halten: alle Schüsse im Umkreis von 3,4 m landen im Bauch, Raketen verpuffen ohne Explosion; halbes Tempo |
-| Kugelrunde Sache | 2,2 s lenkbare Kugel von außen gesehen, 13,5 m/s, Treppen hinunter bis 19 m/s, prallt von Wänden ab |
+| Kugelrunde Sache | gestrichen (Justin, 30.12., 18:39) |
 | Zusammenflicken | 2,2 s: 60 % Füllung und 150 Leben; neben einem Sofa ganz voll |
 | Knuddler | kleine Gegner packen, 70 Schaden drücken, werfen (reißt andere mit) |
 | NIEMAND TUT DIR WEH | 10 s, 4,7 m hoch, 600 Zusatzfüllung, kein Schuss im Umkreis von 8 m kommt durch, Hiebe erschüttern den Boden; lädt durch Schaden, den er macht, einsteckt und abfängt |

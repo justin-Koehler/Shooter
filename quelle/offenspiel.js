@@ -3,7 +3,7 @@
 import { OffeneWelt, liesStand, leererStand, Alarm, Handgriffe, Einsaetze, Rennen, Leine, SEHEN, vertrauenStufe } from './offenwelt.js';
 import { EINSAETZE, FAHNDUNG, RUIZ_WISSEN, RUIZTISCH, LEBEN, HELDENORTE, HALLE, GRUSS, SCHEU, RUIZ, METRO, SICHER, WACHE, SEITEN, VIERTELNAME, VIERTEL_OFFEN } from './offenplan.js';
 import { OFFEN_MISSIONEN } from './offenmissionen.js';
-import { Offenbild } from './offenbild.js';
+import { weich, Offenbild } from './offenbild.js';
 import { Offenkarte } from './offenkarte.js';
 import { Heldenwechsel } from './heldenwechsel.js';
 import { Leben } from './offenleben.js';
@@ -33,7 +33,7 @@ export class Offenspiel {
   beginne({ neu = false } = {}) {
     const d = this.d; if (neu) d.merk.setz(SPEICHER, ''); this.w = new OffeneWelt(neu ? leererStand() : this.stand()); const s = this.w.s; this.an = true;
     Object.assign(this, { alarm: new Alarm(), griffe: new Handgriffe(), ein: new Einsaetze(), leine: new Leine(), rennen: null, marke: null, tempo: 1, uhr: 0, langsam: 0, sag: 6, radio: [], patrouille: 40, sichtUhr: 0, gesehen: false, sicherHier: null, fUhr: 0, spaeter: [], viertel: null, himmel: null, rad: null, warten: null });
-    this.bild.raeume(null); for (const g of ['ruiz', 'halle', 'leute', 'dank', 'mission', 'dauer', 'einsatz', 'heldszene', 'rennen', 'nach']) this.bild.raeume(g); for (const q of [...this.bild.dinge]) this.bild.weg(q);
+    this.bild.raeume(null); for (const g of ['ruiz', 'halle', 'leute', 'dank', 'mission', 'dauer', 'einsatz', 'heldszene', 'rennen', 'nach', 'drinnen']) this.bild.raeume(g); for (const q of [...this.bild.dinge]) this.bild.weg(q);
     document.body.classList.add('offen'); this.karte.zu(); this.karte.alarm(0);
     const held = this.w.offen && d.waehlbar.includes(s.held) ? s.held : 'funke'; if (d.spiel.heldId !== held) d.waehleHeld(held); d.setzeZeit(s.zeit);
     if (s.ort) d.spieler.setzeOrt(s.ort[0], s.ort[1], s.ort[3] || 0, (s.ort[2] || 0) + 0.3); else d.spieler.setzeOrt(43, 55, 0.42, 0.4);
@@ -51,10 +51,10 @@ export class Offenspiel {
 
   // ---------- who and what stands around for good ----------
   _stadt() {
-    const B = this.bild; B.g.visible = true; for (const g of ['ruiz', 'halle', 'leute']) B.raeume(g);
+    const B = this.bild; B.g.visible = true; this.wehr = []; for (const g of ['ruiz', 'halle', 'leute']) B.raeume(g);
     // out in front while he needs you there, otherwise at his table with the operations map (city review V3, 5.3)
     this.ruizDrin = this.w.fertig('ausnahme'); this.ruizOrt = this.ruizDrin ? RUIZTISCH.ort : [40.5, 40.4]; const rg = this.ruizDrin ? RUIZTISCH.gier : Math.PI, r = B.steht(B.mensch(...this.ruizOrt, 2, { gruppe: 'ruiz', farbe: 0x2b3350, gier: rg }), rg); if (this.ruizDrin) { const [x, z] = RUIZTISCH.tisch; B.einsatztisch(x, z, 'ruiz'); if (!this.tischfest) { this.tischfest = true; this.d.raum.dazu({ x0: x - 1.18, x1: x + 1.18, z0: z - 0.68, z1: z + 0.68, y0: 0, y1: 1.5 }); } } B.helm(r.fig, '#f5f1e6'); this.ruiz = r;
-    [[38.6, 40.9, 1, 2.6], [42.5, 41, 4, 3.6]].forEach(([x, z, i, g]) => { const f = B.steht(B.mensch(x, z, i, { gruppe: 'ruiz', farbe: 0x3a3f52, gier: g }), g); B.helm(f.fig, '#e0a92e'); });
+    [[38.6, 40.9, 1, 2.6], [42.5, 41, 4, 3.6]].forEach(([x, z, i, g]) => { const f = B.steht(B.mensch(x, z, i, { gruppe: 'ruiz', farbe: 0x3a3f52, gier: g }), g); B.helm(f.fig, '#e0a92e'); B.axt(f.fig); this.wehr.push({ d: f, posten: [x, z], gier: g, uhr: 0 }); });
     const wer = this.d.spiel.heldId, alle = this.w.offen; this.leben.baue(); for (const [h, x, z, g] of this.leben.halle()) if (h !== wer && (alle || h === 'patch')) { const o = B.held(h); if (o) { B.ort(o, x, z, g); B._dazu(o, null, 'halle'); } }
     if (this.w.fertig('ausnahme')) B.steht(B.mensch(284.4, -245, 6, { gruppe: 'ruiz', farbe: 0xe9eef2, gier: 0 }), 0);   // Dr. Lindgren at the laboratory (Weightless)
     // people dare to come out where they trust you
@@ -63,7 +63,7 @@ export class Offenspiel {
   }
   _frei(leise = false) {   // free again, right where you are
     const d = this.d, L = d.lauf; L.art = 'offen'; L.lockdown = null; L.kampagne = null; L.marke = null; L.siegUhr = 0; L.waffen = this.w.offen ? 'alle' : 'keine';
-    d.anzeige.modus('offen'); d.leitAus(); d.gefecht.bossPlan = null; this.himmel = null; this.leine.neu(); this.karte.leine(null); this.griffe.weg('mission'); this.bild.raeume('mission'); this.ein.pause = Math.max(this.ein.pause, 30); if (!leise) d.verkehr.fuellen(); this.sichere();
+    d.anzeige.modus('offen'); d.leitAus(); d.gefecht.bossPlan = null; this.himmel = null; this.leine.neu(); this.karte.leine(null); this.griffe.weg('mission'); this.bild.raeume('mission'); this.ein.pause = Math.max(this.ein.pause, 30); if (!leise) d.verkehr.fuellen(); this.sichere(); if (!this.w.fertig('first') && d.szenen) d.szenen({ szenen: ['einsatz'] });   // the first mission opens with it at once
   }
   himmelsphase() { return this.himmel || { ruhe: 'prolog', katastrophe: 'eskalation', besatzung: 'fulton' }[this.w.phase]; }
 
@@ -71,7 +71,7 @@ export class Offenspiel {
   starteMission(id) {
     const d = this.d, m = OFFEN_MISSIONEN[id]; if (!m || !(this.w.starte(id) || this.w.fertig(id))) return false; const L = d.lauf, S = this.w.s;
     if (this.w.s.aktiv !== id) this.w.s.aktiv = id;   // a finished one, once more from the wall
-    this.nochmal = this.w.fertig(id); this.spaeter = []; this.leben.auf(true); this.ein.ende(); this.griffe = new Handgriffe(); for (const g of ['einsatz', 'rennen', 'dauer', 'mission']) this.bild.raeume(g); this.rennen = null; this.alarm.neu(); this.karte.alarm(0); d.leere(); this.karte.tafel(null); this.karte.griff(null);
+    this.nochmal = this.w.fertig(id); this.spaeter = []; this.leben.auf(true); this.ein.ende(); this.griffe = new Handgriffe(); for (const g of ['einsatz', 'rennen', 'dauer', 'mission', 'drinnen']) this.bild.raeume(g); this.rennen = null; this.alarm.neu(); this.karte.alarm(0); d.leere(); this.karte.tafel(null); this.karte.griff(null);
     if (d.spiel.heldId !== 'funke') d.waehleHeld('funke');   // these are Funke's
     const K0 = S.sicher ? { schritt: S.sicher.schritt, ort: S.sicher.ort } : {}; this.himmel = m.himmel; d.held.neu();
     Object.assign(L, { art: 'kampagne', lockdown: { ...m, sieg: { titel: m.titel, text: '' } }, missionUhr: 0, roboter: 0, tode: 0, waffen: 'alle', marke: null }); d.schw.beginne(S.sicher ? { tode: S.sicher.tode } : null); d.anzeige.modus('kampagne');
@@ -96,6 +96,27 @@ export class Offenspiel {
     this.leben.auf(true);
     const d = this.d, k = d.spieler.k, L = SICHER.filter((p) => p.id === 'wache' || (this.w.fertig('sekunden') && this.w.s.entdeckt.includes(p.id))).sort((a, b) => weg(a.ort, [k.x, k.z]) - weg(b.ort, [k.x, k.z])), p = L[0]; this.ein.ende(); this._raeumEinsatz(); d.leere(); this.alarm.neu(); d.spieler.setzeOrt(p.ort[0], p.ort[1], undefined, this.boden(...p.ort) + 0.3); d.anzeige.hinweis(`${p.name}. Somebody carried you here.`, 4); this.rennen = null; this.bild.raeume('rennen');
   }
+  // Mission 2: while the station is defended the other firefighters go at the Hollow with their axes (Justin, 30 Dec)
+  _wehr(dt) {
+    const d = this.d, L = d.lauf, K = L.kampagne, kampf = L.art === 'kampagne' && this.w.s.aktiv === 'sekunden' && K && K.s && K.s.d.typ === 'kampf' && !L.tot && !d.film();
+    const vergeben = new Set();
+    for (const w of this.wehr || []) {
+      const f = w.d.fig, p = f.position, arm = f.children[0].teil && f.children[0].teil.arm_r;
+      let ziel = null, l = Infinity; if (kampf) for (const g of d.gefecht.schlacht.gegner) { if (g.leben <= 0 || g.friedlich || weg([g.k.x, g.k.z], [32, 34]) > 24) continue; const a = weg([p.x, p.z], [g.k.x, g.k.z]) + (vergeben.has(g) ? 8 : 0); if (a < l) { l = a; ziel = g; } }
+      if (ziel) vergeben.add(ziel);   // not both at the same one
+      const nach = ziel ? [ziel.k.x, ziel.k.z] : w.posten, ab = weg([p.x, p.z], nach);
+      if (!ziel && !w.weg) continue;
+      if (!w.weg) { w.weg = true; w.steh = w.d.lauf; w.d.lauf = null; }
+      const nah = ziel ? 1.8 : 0.3; let sw = 0;
+      if (ab > nah) { const s = Math.min(ab - nah * 0.8, (ziel ? 3.6 : 2.1) * dt), k = { x: p.x, y: p.y + 0.05, z: p.z, vy: 0, r: 0.35, h: 1.8, boden: true }; d.raum.bewege(k, (nach[0] - p.x) / ab * s, (nach[1] - p.z) / ab * s, dt); p.x = k.x; p.z = k.z; p.y = this.bild.boden(p.x, p.z); w.schritt = (w.schritt || 0) + dt * 9; sw = Math.sin(w.schritt) * 0.55; }
+      f.userData.gehe && f.userData.gehe(sw); if (ab > 0.2) f.rotation.y = Math.atan2(nach[0] - p.x, nach[1] - p.z);
+      if (ziel && ab <= 2.5) {   // lift, strike, lift
+        const vor = w.uhr; w.uhr = (w.uhr + dt) % 1.15; const t = w.uhr; if (arm) arm.rotation.x = t < 0.6 ? 2.7 * weich(t / 0.6) : t < 0.75 ? 2.7 - (t - 0.6) / 0.15 * 2.2 : 0.5 * (1 - (t - 0.75) / 0.4);
+        if (vor < 0.75 && t >= 0.75) d.gefecht.schlacht.treffe(ziel, 16, false, false, 2, { x: (ziel.k.x - p.x) * 2, z: (ziel.k.z - p.z) * 2 });
+      } else { w.uhr = 0; if (arm) arm.rotation.x = ziel ? 1.1 : -sw * 0.3; }
+      if (!ziel && ab <= nah) { w.weg = false; w.d.lauf = w.steh; }
+    }
+  }
   // the campaign machine asks for things to do
   setzeGriffe(orte, nach) { this.griffe.weg('mission'); this.bild.raeume('mission'); this.nach = nach || null; for (const [was, x, z, knopf] of orte) this.bild.handgriff(this.griffe.dazu(was, x, z, { gruppe: 'mission', knopf })); }
   griffeOffen() { return this.griffe.liste.filter((h) => h.gruppe === 'mission' && !h.fertig); }
@@ -105,7 +126,8 @@ export class Offenspiel {
     const d = this.d, B = this.bild;
     if (e.was === 'autobrand') { const [x, z] = e.ort; B.auto(x, z, e.dreh || 0, 'dauer', '#4f7f86'); this.feuer = B.feuer(x - 0.4, z - 0.6, 1.5, 'dauer'); const k = { x0: x - 1.3, x1: x + 1.3, z0: z - 1.9, z1: z + 1.9, y0: 0, y1: 1.4 }; d.raum.dazu(k); this.kasten = k; }
     else if (e.was === 'autoaus') { if (this.feuer) { const f = this.feuer; f.t = 0; const alt = f.lauf; f.lauf = (q, dt) => { q.t += dt; q.stand = Math.min(1, q.t / 1.2); alt(q, dt); if (q.t > 1.6) B.weg(f); }; this.feuer = null; } }
-    else if (e.was === 'sekunden') { this.himmel = 'eskalation'; if (still) return true; this.karte.weiss(); d.bild.schlag(); d.spieler.beben = 2; d.klang.explosion(20, 2); d.klang.taub(5); d.klang.donner(true); d.lauf.waffen = 'keine'; }
+    else if (e.was === 'sekunden') { this.himmel = 'eskalation'; if (still) return true; d.lauf.waffen = 'keine'; if (d.bereit && d.bereit('sekunden')) return true;   // the scene shows it (szene_sekunden.js)
+      this.karte.weiss(); d.bild.schlag(); d.spieler.beben = 2; d.klang.explosion(20, 2); d.klang.taub(5); d.klang.donner(true); }
     else if (e.was === 'truemmerfeld') { for (const [x, z, g] of [[30, 33.5, 1.2], [18.6, 24.6, 0.9], [34, 21.6, 1.1], [12.4, 31, 0.8], [27, 21.4, 0.7]]) B.truemmer(x, z, 'dauer', g); B.feuer(33, 20.4, 0.9, 'dauer'); if (this.kasten) B.auto(2.4, 10, 0.4, 'dauer', '#4f7f86'); }
     else if (e.was === 'ordnung') this.geordnet = true;
     else if (e.was !== 'erwacht') return false; return true;
@@ -229,7 +251,7 @@ export class Offenspiel {
 
   // after everything moved
   schritt(dt) {
-    const d = this.d, k = d.spieler.k, ort = [k.x, k.z], L = d.lauf, W = this.w; this.uhr += dt; this.bild.schritt(dt, k);
+    const d = this.d, k = d.spieler.k, ort = [k.x, k.z], L = d.lauf, W = this.w; this.uhr += dt; this.bild.schritt(dt, k); this._wehr(dt);
     for (const q of [...this.spaeter]) if (this.spaeter.includes(q) && (q.t -= dt) <= 0) { this.spaeter.splice(this.spaeter.indexOf(q), 1); q.tu(); if (!this.an) return; }
     d.spiel.lage = this.lage(dt); if (this.wechsel.an) return; const frei = L.art === 'offen'; this.leben.schritt(dt, ort); this._anomalie(dt, ort); this._melde(dt);
     // signs over heads

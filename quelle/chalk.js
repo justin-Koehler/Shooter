@@ -7,7 +7,7 @@ export const CHALK = {
   nass: { treffer: 4, dauer: 4, frist: 5, bonus: 1.15, knall: { radius: 2.5, schaden: 30 } },   // frist, knall: eigen
   farbe: { max: 100, jeSek: 20, ruhe: 0.8, ruheSchuss: 0.45, grenze: 30 },   // Heldenblatt: 12 je Sekunde; 20, seit auch die Waffe daraus schießt (eigen). grenze: nur gegen Überlast, im Spiel nicht zu erreichen
   tag: { schaden: 45, weit: 2.6, stoss: 9, pause: 0.75 },
-  slide: { weit: 9, dauer: 0.36, ladungen: 2, abklingen: 6, bremse: 0.8, spur: 5, breit: 1.1 },   // spur (s), breit: eigen
+  surf: { tempo: 0, bremse: 0.85, spur: 6, breit: 1.1 },   // Paint Surf, Regeln in chalksurf.js. tempo: Zuschlag durch Karten; bremse: Gegner auf seiner Farbe; spur (s), breit: eigen
   radierer: { abklingen: 8, weit: 7, winkel: 0.75, zeit: 0.25, zurueck: 0.5, schildSchaden: 90, eigenWeit: 25 },   // außer abklingen und zurueck: eigen
   // Gebaut wird nur durch Zeichnen. weit: bis dahin entsteht sie genau am Zielpunkt; weiter weg gezielt: notweit Meter vor ihm (0 = um ihn herum). Beides eigen
   bau: {
@@ -84,15 +84,6 @@ export class Leinwand {
     for (const b of [...this.liste]) { b.alter += dt; b.uhr = Math.max(0, b.uhr - dt); if ((b.rest -= dt) <= 0) this._ende(b, 'zeit'); }
   }
   ereignisse() { const e = this.e; this.e = []; return e; }
-}
-
-// Zwei Aufladungen, jede kommt einzeln zurück
-export class Ladungen {
-  constructor(max, zeit) { this.max = max; this.zeit = zeit; this.neu(); }
-  neu() { this.zahl = this.max; this.uhr = 0; }
-  nimm() { if (this.zahl <= 0) return false; if (this.zahl === this.max) this.uhr = this.zeit; this.zahl--; return true; }
-  schritt(dt) { if (this.zahl < this.max && (this.uhr -= dt) <= 0) { this.zahl++; this.uhr = this.zeit; } }
-  get anteil() { return this.zahl > 0 ? 1 : 1 - this.uhr / this.zeit; }
 }
 
 // Absprung, damit man hoehe Meter steigt (Schwerkraft wie in kollision.js)

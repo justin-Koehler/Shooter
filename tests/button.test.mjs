@@ -14,12 +14,6 @@ test('Beschützer fängt nur mit Füllung und kostet die Hälfte', () => {
   const b = new Button(); assert.ok(!b.fange(40)); b.schritt(0.02, { schutz: true }); assert.ok(b.fange(40)); assert.equal(b.fuell, 280); assert.equal(b.schirm(100), 0); assert.equal(b.fuell, 180);
   b.fuell = 0; const e = lauf(b, 0.2, { schutz: true }); assert.ok(!b.schutz); assert.equal(typen(e).filter((x) => x === 'leer').length, 1);
 });
-test('Kugel: beschleunigt, prallt ab, endet, kühlt ab', () => {
-  const b = new Button(); b.schritt(1 / 60, { kugel: true, gier: 0 }); assert.ok(b.rolle.vz < 0);
-  for (let i = 0; i < 60; i++) b.rollen(1 / 60, { gier: 0, vor: 1 }, 0, (x, z) => [x, z]); assert.ok(Math.abs(b.rolle.vz + BUTTON.kugel.tempo) < 0.1);
-  b.rollen(1 / 60, { gier: 0, vor: 1 }, 0, () => [0, 0]); assert.ok(b.rolle.vz > 0); b.rollen(1 / 60, {}, 0.5, (x, z) => [x, z]); assert.ok(Math.hypot(b.rolle.vx, b.rolle.vz) > BUTTON.kugel.tempo);
-  assert.ok(typen(lauf(b, 2.4)).includes('kugelEnde')); assert.ok(typen(lauf(b, 0.01, { kugel: true })).includes('leer'));
-});
 test('Zusammenflicken: 60 Prozent und 150 Leben, an der Matratze ganz voll', () => {
   const b = new Button(); b.fuell = 0; b.ruhe = -99; const e = lauf(b, 2.5, { flicken: true }); assert.ok(Math.abs(b.fuell - 180) < 1); assert.ok(Math.abs(e.filter((x) => x.typ === 'heilt').reduce((s, x) => s + x.w, 0) - 150) < 1);
   const c = new Button(); c.fuell = 0; c.ruhe = -99; lauf(c, 2.5, { flicken: true, polster: {} }); assert.ok(c.fuell > 299);

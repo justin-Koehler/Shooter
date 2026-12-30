@@ -1,4 +1,4 @@
-// Button sichtbar: Tatzen in der Ego-Sicht mit Mias Armband, die ganze Figur als Kugel und beim Wachsen (Kamera rückt dahinter),
+// Button sichtbar: Tatzen in der Ego-Sicht mit Mias Armband, die ganze Figur beim Wachsen (Kamera rückt dahinter),
 // fliegende Watte, Schutzkreis, ausgesetzte Sofas. Liest nur den Zustand aus button.js, entscheidet nichts.
 import * as THREE from 'three';
 import { buttonForm } from './buttonform.js';
@@ -86,13 +86,12 @@ export class Buttonbild {
     if (!this.F && buttonForm()) this._baue(); if (this.F && this.stufeAlt !== this.stufe()) { this.stufeAlt = this.stufe(); for (const f of this.felle) f.visible = !!SCHALEN[this.stufeAlt]; }   // schwache Stufen: ohne Fellschalen
     this.zeit += dt; const t = this.zeit, s = z.spieler, k = s.k, F = this.figur, T = BUTTON; for (const n of ['hiebT', 'wurfT', 'stampfT', 'zeigBand']) this[n] += dt; this.puls = Math.max(0, this.puls - 4 * dt); this.stauch = Math.max(0, this.stauch - 3 * dt);
     if (F.leben) {
-      // Kugel und Wachsen von außen
-      const wachs = b.aktiv ? 1 - kl((T.ulti.dauer - b.ultiRest - 1.0) / 0.4) : 0, will = b.rolle ? 1 : wachs; this.kamF += (will - this.kamF) * (1 - Math.exp(-(will > this.kamF ? 13 : 9) * dt)); if (this.kamF < 0.02) this.kamF = 0;
+      // Wachsen von außen
+      const wachs = b.aktiv ? 1 - kl((T.ulti.dauer - b.ultiRest - 1.0) / 0.4) : 0; this.kamF += (wachs - this.kamF) * (1 - Math.exp(-(wachs > this.kamF ? 13 : 9) * dt)); if (this.kamF < 0.02) this.kamF = 0;
       F.visible = this.kamF > 0.12 && !z.ego; if (F.visible) {
-        const g = 1 + b.gross * 1.13, v = b.rolle ? Math.hypot(b.rolle.vx, b.rolle.vz) : 0; if (b.rolle) this.gier = Math.atan2(b.rolle.vx, b.rolle.vz); else this.gier = s.gier + Math.PI;
-        F.leben.schritt(dt, { kugel: b.rolle ? 1 : 0, voll: b.voll, haltung: b.aktiv ? 'hoch' : null, ulti: b.aktiv, zorn: 1 }); const r = F.leben.kugel, m = 0.82; F.scale.setScalar(g); F.rotation.set(0, this.gier, 0); F.position.set(k.x, k.y, k.z);
-        if (r > 0.02) { _q.setFromAxisAngle(_a.set(1, 0, 0), b.rolle ? b.rolle.winkel : 0); _q2.setFromAxisAngle(_a.set(0, 1, 0), this.gier); F.quaternion.copy(_q2).multiply(_q); _a.set(0, m * g * r, -0.08 * r).applyQuaternion(F.quaternion); F.position.set(k.x - _a.x, k.y + m * g * r - _a.y, k.z - _a.z); }
-        const weit = (b.rolle ? 4.6 + v * 0.06 : 7.5) * weich(this.kamF), hoch = (b.rolle ? 0.75 : 0.6) * weich(this.kamF); z.kamera.getWorldDirection(_b).negate(); _s.copy(_b).multiplyScalar(weit); _s.y += hoch; const l = _s.length(); if (l > 0.05) { _s.divideScalar(l); const c = z.kamera.position, u = z.raum.strahl(c.x, c.y, c.z, _s.x, _s.y, _s.z, l + 0.3, z.extra); c.addScaledVector(_s, u ? Math.max(0, u.t - 0.3) : l); }
+        const g = 1 + b.gross * 1.13; this.gier = s.gier + Math.PI;
+        F.leben.schritt(dt, { voll: b.voll, haltung: b.aktiv ? 'hoch' : null, ulti: b.aktiv, zorn: 1 }); F.scale.setScalar(g); F.rotation.set(0, this.gier, 0); F.position.set(k.x, k.y, k.z);
+        const weit = 7.5 * weich(this.kamF), hoch = 0.6 * weich(this.kamF); z.kamera.getWorldDirection(_b).negate(); _s.copy(_b).multiplyScalar(weit); _s.y += hoch; const l = _s.length(); if (l > 0.05) { _s.divideScalar(l); const c = z.kamera.position, u = z.raum.strahl(c.x, c.y, c.z, _s.x, _s.y, _s.z, l + 0.3, z.extra); c.addScaledVector(_s, u ? Math.max(0, u.t - 0.3) : l); }
       }
     }
     if (this.K) this._arme(dt, b, z);
@@ -100,7 +99,7 @@ export class Buttonbild {
     const R = b.aktiv ? T.ulti.radius : T.schutz.radius, a = b.aktiv ? weich(b.ultiRest * 2) : b.schutzF; this.kreis.visible = a > 0.01; if (this.kreis.visible) { this.kreis.position.set(k.x, k.y + 0.03, k.z); const q = R * (0.6 + 0.4 * weich(a)); this.kreis.scale.set(q, b.aktiv ? 1.6 : 1.1, q); const U = this.kreis.material.uniforms; U.uAn.value = a * 0.8; U.uZeit.value = t; U.uPuls.value = this.puls; U.uStiche.value = Math.round(R * 11); }
   }
   _arme(dt, b, z) {
-    const t = this.zeit, s = z.spieler, A = this.F.arm, B = this.K.teil, v = Math.hypot(s.vx || 0, s.vz || 0), lauf = kl(v / 6), T = BUTTON; this.arme.visible = !b.rolle && this.kamF < 0.4; this.phase += dt * (s.k.boden ? 2.5 + v * 1.1 : 1);
+    const t = this.zeit, s = z.spieler, A = this.F.arm, B = this.K.teil, v = Math.hypot(s.vx || 0, s.vz || 0), lauf = kl(v / 6), T = BUTTON; this.arme.visible = this.kamF < 0.4; this.phase += dt * (s.k.boden ? 2.5 + v * 1.1 : 1);
     this.still = z.ruhig && v < 0.5 && b.haende && !b.schutz && !b.aktiv && this.hiebT > 2 ? this.still + dt : 0; if (this.still > 9) { this.still = -25; this.zeigBand = 0; } if (this.still === 0) this.zeigBand = Math.max(this.zeigBand, 3.4);
     const band = weich(this.zeigBand / 0.6) * weich((3.6 - this.zeigBand) / 0.6), G = 1 + 0.12 * b.gross, voll = b.voll, U = this.u; U.uRiss.value = 0.1 + 0.9 * kl((1 - voll) * 1.2); U.uGold.value = (b.aktiv ? 0.8 : 0.1) + 0.06 * Math.sin(t * 2.4) + 0.2 * (1 - voll); this.arme.scale.setScalar(0.74 * G * (1 - 0.08 * (1 - voll)));
     for (const [i, n] of [[0, 'l'], [1, 'r']]) {

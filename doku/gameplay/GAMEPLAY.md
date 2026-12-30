@@ -7,7 +7,7 @@
 | Ballast | Schwung wird Kraft, Stahlseil, Notbremsung | `ballast.js` | [Report](../../Report.md) |
 | Patch | Baut Geräte, Magnet, Mech | `patch.js` | [Report](../../Report.md) |
 | Ori | Papierklingen, Formen falten, fliegen | `ori.js` | [Chalk und Ori](../vorgaben/chalk-und-ori.md) |
-| Chalk | Zeichnet Wände, Kuppeln, Sprungfelder und Doodles | `chalk.js`, `doodle.js` | [Chalk und Ori](../vorgaben/chalk-und-ori.md), [Doodle](../doodle.md) |
+| Chalk | Zeichnet Wände, Kuppeln, Sprungfelder und Doodles, surft auf Farbe | `chalk.js`, `chalksurf.js`, `doodle.js` | [Chalk und Ori](../vorgaben/chalk-und-ori.md), [Doodle](../doodle.md) |
 | Button | Beschützer aus Füllung, PR 31 | auf dem Branch | [Die Erwachten](../vorgaben/die-erwachten.md) |
 
 Chalk hat keine Munition und keine feste Zahl an Zeichnungen (Justin, 12:14). Tasten: [README](../../README.md).
@@ -20,6 +20,16 @@ Sie ist mehrfach belegt. Vorrang heute: offene Welt (reden, starten), dann Stadt
 
 ## Gegner (AI Engineer)
 12 AEGIS- und Hollow-Einheiten und Goliath. Höhere Schwierigkeit heißt klügeres Verhalten: flankieren, Stellung wechseln, sich absprechen. Den Spannungsverlauf steuert `direktor.js`. Aufstellen und Bilder: [README](../../README.md). Vorgabe: [Schwierigkeit](../schwierigkeit.md).
+
+## Infinity Online (Koop für zwei)
+Auftrag von Justin, 30.12., 16:48. **Lesart:** Koop für zwei, freie Heldenwahl, eigene Karten, Einladung per Link oder Code, kein Konto, keine Suche nach fremden Mitspielern. Regeln und Nachrichten: `infinitykoop.js`, Verbindung: `netz.js`, Roboter und Schüsse: `koop.js`, `gefecht.js`.
+- Der Einladende rechnet die Welt (Räume, Roboter, Bosse), der Gast sieht sie und rechnet Treffer auf sich selbst. Beide brauchen dieselbe Spielversion (`ONLINE_VERSION` in `main.js` erhöhen, wenn eine Nachricht ihre Bedeutung ändert).
+- Wer fällt, bleibt liegen, bis der andere danebensteht. Liegen beide, ist der Lauf vorbei. Aussteigen nach einem Dimensionsboss nur gemeinsam. Geht der Gast, spielt der andere weiter, der Gast kann mit demselben Link zurück.
+- Werte (Vorschlag): `KOOP` in `infinitykoop.js`. Fünf Räume, die für einen Spieler gebaut sind, kommen zu zweit nicht vor (`KOOP.ohne`).
+- **Grenzen:** Mauern, Kuppeln, Geräte und Ultimates des Partners sieht man nicht, nur ihre Treffer. Die Vermittlung läuft über den freien PeerJS-Server ohne Garantie, strenge Netze können die Verbindung verhindern. Pausiert der Einladende oder liegt sein Tab im Hintergrund, steht die Welt.
+- Test: `node tests/infinity_online_browser.mjs`, Sonderfälle mit `SZENEN=1`.
+
+**Keine Portale** (Justin, 17:13, hebt die Portalplanung von 16:32 auf): Der nächste Raum und seine Farbe werden aus dem Seed gezogen (`naechsterRaum` in `infinity.js`). In „Escape“ läuft man jetzt zu markierten Stellen statt zu Rissen.
 
 ## Weitere Systeme
 - Physik und Zerstörung: `physik.js`, `bruch.js`, [Zerstörbare Umgebung](../zerstoerung.md).

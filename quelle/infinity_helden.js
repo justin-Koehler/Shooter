@@ -109,10 +109,8 @@ const L = {
     ['ruhe', 1, 'Stuffing', 'Quick Recovery', 'Stuffing comes back 1 s sooner after a fight and 25% faster', 2, [['T.fuellung.ruhe', '+', -1, 'Quiet time needed', ' s'], ['T.fuellung.zurueck', '*', 0.25, 'Stuffing', ' /s']]],
     ['bauch', 1, 'Hugs', 'Softer Belly', 'Caught shots cost 25% less stuffing', 2, [['T.schutz.anteil', '*', -0.25, 'Stuffing lost per shot', '%']]],
     ['weit', 1, 'Hugs', 'Wide Embrace', 'Protector catches shots 0.7 m further out', 2, [['T.schutz.radius', '+', 0.7, 'Protector reach', ' m']]],
-    ['kegel', 1, 'Roll', 'Bowling Ball', 'Roll-Up hits 25% harder and throws further', 2, [['T.kugel.schaden', '*', 0.25, 'Roll-Up damage'], ['T.kugel.stoss', '*', 0.2]]],
-    ['weiter', 2, 'Roll', 'Long Way Down', 'Roll 1 s longer, ready 20% sooner', 1, [['T.kugel.dauer', '+', 1, 'Roll-Up lasts', ' s'], ['T.kugel.abklingen', '*', -0.2, 'Roll-Up', ' s']]],
     ['druck', 2, 'Hugs', 'Bear Hug', 'Big Hug squeezes and throws 40% harder', 2, [['T.knuddler.drueckt', '*', 0.4, 'Squeeze damage'], ['T.knuddler.schaden', '*', 0.4, 'Throw damage']]],
-    ['plumps', 2, 'Roll', 'Belly Flop', 'Soft landings hit twice as hard and 40% wider', 1, [['T.landung.schaden', '*', 1, 'Landing damage'], ['T.landung.radius', '*', 0.4, 'Landing radius', ' m']]],
+    ['plumps', 2, 'Stuffing', 'Belly Flop', 'Soft landings hit twice as hard and 40% wider', 1, [['T.landung.schaden', '*', 1, 'Landing damage'], ['T.landung.radius', '*', 0.4, 'Landing radius', ' m']]],
     ['naht', 3, 'Stuffing', 'Double Seam', 'Stuffing takes 15% more of every hit', 1, [['T.fuellung.anteil', '+', 0.15, 'Taken by the stuffing', '%']]],
     ['naehen', 3, 'Stuffing', 'Mia Showed Me', 'Stitch Up fills him completely and heals half as much again', 1, [['T.flicken.fuellung', '+', 0.4, 'Stuffing sewn in', '%'], ['T.flicken.leben', '*', 0.5, 'Health']]],
     ['gross', 3, 'Paws', 'Bedtime Can Wait', 'Nobody Hurts You lasts 3 s longer', 1, [['T.ulti.dauer', '+', 3, 'Nobody Hurts You', ' s']]],
@@ -170,7 +168,6 @@ export const GRUPPENBILD = {
   Paws: '<circle cx="12" cy="15.500" r="5" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M4.500 10v.2M9 5.500v.2M15 5.500v.2M19.500 10v.2" stroke="currentColor" stroke-width="4.200" stroke-linecap="round"/>',
   Stuffing: '<path d="M7 18a4 4 0 0 1-.500-7.900A5 5 0 0 1 16 8.500a4.500 4.500 0 0 1 1 9.500z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/>',
   Hugs: '<path d="M12 20C5 15.500 3 12.500 3 9a4.500 4.500 0 0 1 9-1 4.500 4.500 0 0 1 9 1c0 3.500-2 6.500-9 11z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/>',
-  Roll: '<circle cx="14" cy="13" r="7" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M1.500 9H5M1.500 14H4M2.500 19H6M14 9.500a3.500 3.500 0 1 1-3.500 3.500" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>',
   Doodle: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M7.500 14.500q4.500 4.500 9 0M8.500 8v2M15.500 8v2" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>',
 };
 const FARBE = { ballast: ['#1b2647', '#ffb21f'], patch: ['#123a3a', '#4fe0b0'], ori: ['#3a1220', '#ff6a50'], chalk: ['#152a4a', '#2fd6c8'], button: ['#4a1d12', '#f2a53c'] };

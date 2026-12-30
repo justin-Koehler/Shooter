@@ -100,5 +100,5 @@ export function domaene(stufen, held = 'funke') {
   for (const g of GRUPPEN) { const n = KARTEN.filter((k) => k.gruppe === g).reduce((s, k) => s + (stufen[k.id] || 0) * (1 + k.rang), 0); if (n > bn) { bn = n; b = g; } }
   return b ? DOMAENE[b] : 'none yet';
 }
-// the name of the reality behind the portal: the same for the same seed and level
+// the name of the reality of a level: the same for the same seed and level
 export const realitaet = (seed, ebene) => `NY-${String((seed * 31 + ebene * 197) % 9973).padStart(4, '0')}`;

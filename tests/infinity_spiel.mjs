@@ -59,9 +59,9 @@ for (;;) {
       if (D && G.dinge.lebt(D.id)) { ziel = { x: D.x, y: 1.2, z: D.z }; nd = Math.hypot(D.x - k.x, D.z - k.z); }
       // walks: into the zone, closer to the target, otherwise around it (nobody stands still in a fight)
       M.seite = (i + (M.runden || 0) * 300) % 240 < 120 ? 1 : -1;
-      // where the room wants you: portal, exit, zone, generator, station, nearest shard or crystal
-      const R = P.raum, nah = (l) => l.filter((q) => !q.weg).sort((a, c) => Math.hypot(a.x - k.x, a.z - k.z) - Math.hypot(c.x - k.x, c.z - k.z))[0], tor = P.tore && P.tore[(P.welle * 5) % P.tore.length];
-      const ort = tor || (R && (R.tor || (R.stuecke && nah(R.stuecke)) || (R.kristalle && nah(R.kristalle)) || (R.x !== undefined && R.art !== 'falsch' ? R : null))), eng = !!(ort && ort !== R) || !!(R && (P.plan.ruhig || P.plan.aufgabe === 'flucht' && R.offen));
+      // where the room wants you: exit, zone, generator, station, nearest shard or crystal
+      const R = P.raum, nah = (l) => l.filter((q) => !q.weg).sort((a, c) => Math.hypot(a.x - k.x, a.z - k.z) - Math.hypot(c.x - k.x, c.z - k.z))[0];
+      const ort = (R && (R.tor || (R.stuecke && nah(R.stuecke)) || (R.kristalle && nah(R.kristalle)) || (R.x !== undefined && R.art !== 'falsch' ? R : null))), eng = !!(ort && ort !== R) || !!(R && (P.plan.ruhig || P.plan.aufgabe === 'flucht' && R.offen));
       if (P.welle !== M.w) { M.w = P.welle; if (P.laeuft && P.plan.ruhig) zeilen.push(`${P.welle} ${P.plan.name} [${P.plan.farbe}]`); }
       const NAH = { ballast: 2.6, button: 2.8, ori: 11, chalk: 12, patch: 12 }[S.heldId] || 18;   // how close this hero has to be
       let geh = ort && Math.hypot(ort.x - k.x, ort.z - k.z) > (eng ? 0.5 : 6) ? ort : ziel && nd > NAH ? ziel : null;

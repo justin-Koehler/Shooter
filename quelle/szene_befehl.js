@@ -2,7 +2,7 @@
 // the sector, somebody calls from the broken house, Jonas lets the radio fall, his gloves and his axe catch fire, and the
 // camera goes over his shoulder into his eyes. There the player takes over, axe in hand, in front of the steel door.
 import * as THREE from 'three';
-import { klemm, puls, weich, zwischen } from './szene.js';
+import { blick, blinzeln, klemm, puls, sprechen, weich, zwischen } from './szene.js';
 import { zufall as rng } from './zufall.js';
 import { F, S, Form } from './brooklynform.js';
 import { BORD } from './brooklynplan.js';
@@ -39,14 +39,17 @@ export function ruine(c) {
 export const BEFEHL = {
   id: 'befehl', dauer: 38, marken: M,
   kamera: [
-    { t: 0, d: 5.2, p: [4.4, 0.7, 52.2], q: [0.6, 0.9, 53.2], b: [-9, 5.6, 56.2], c: [-9.4, 6.0, 57.0], f: 60, hand: 0.6 },
+    { t: 0, d: 2.1, p: [0, 0, 0], b: [0, 0, 1], f: 30, hand: 0.3 },   // the radio on his belt, see kamera()
+    { t: 2.1, d: 3.1, p: [3.4, 0.5, 52.4], q: [0.4, 0.75, 53.2], b: [-9, 5.6, 56.2], c: [-9.4, 6.0, 57.0], f: 60, hand: 0.6 },
     { t: 5.2, d: 3.2, p: [-5.4, 3.3, 56.2], q: [-6.0, 3.8, 56.6], b: [-10.6, 8.3, 58.8], f: 40, g: 34, hand: 1.2 },
     { t: 8.4, d: 4, p: [-8.1, 1.72, 56.0], q: [-7.95, 1.74, 55.85], b: [-6.65, 1.66, 54.98], c: [-6.65, 1.7, 54.98], f: 38, g: 33, hand: 0.6 },
-    { t: 12.4, d: 5.6, p: [-8.9, 1.35, 56.9], q: [-8.3, 1.55, 56.5], b: [-6.4, 1.6, 54.6], c: [-6.5, 1.7, 54.75], f: 38, g: 30, art: 'linear', hand: 0.5 },
+    { t: 12.4, d: 2.2, p: [0, 0, 0], b: [0, 0, 1], f: 30, hand: 0.3 },   // the radio again
+    { t: 14.6, d: 3.4, p: [-8.0, 1.42, 56.3], q: [-7.75, 1.6, 55.85], b: [-6.5, 1.72, 54.8], c: [-6.62, 1.76, 54.88], f: 34, g: 27, art: 'linear', hand: 0.5 },
     { t: 18, d: 3, p: [-7.85, 1.1, 55.85], q: [-7.8, 1.35, 55.7], b: [-6.75, 1.06, 54.9], c: [-6.8, 1.58, 54.85], f: 38, hand: 0.4 },
     { t: 21, d: 3.4, p: [-8.0, 1.78, 55.4], q: [-7.75, 1.8, 55.3], b: [-6.66, 1.78, 54.9], c: [-6.66, 1.8, 54.93], f: 34, g: 28, art: 'linear', hand: 0.4 },
     { t: 24.4, d: 2.2, p: [-8.1, 0.36, 54.0], q: [-7.95, 0.32, 54.1], b: [-6.8, 0.8, 54.75], c: [-7.0, 0.3, 54.65], f: 42, art: 'schnapp', hand: 0.3 },
-    { t: 26.6, d: 4.4, p: [-8.7, 0.95, 53.9], q: [-8.4, 1.2, 54.0], b: [-6.75, 1.35, 54.9], c: [-6.75, 1.85, 54.9], f: 44, art: 'linear', hand: 0.5 },
+    { t: 26.6, d: 2.0, p: [0, 0, 0], b: [0, 0, 1], f: 34, hand: 0.3 },   // his hand closes round the handle
+    { t: 28.6, d: 2.4, p: [-8.7, 0.7, 54.0], q: [-8.3, 1.0, 54.1], b: [-6.75, 1.35, 54.9], c: [-6.75, 1.85, 54.9], f: 44, art: 'linear', hand: 0.5 },
     { t: 31, d: 2.8, p: [-10.2, 0.42, 55.8], q: [-9.7, 0.5, 55.6], b: [-6.6, 1.5, 54.8], c: [-6.8, 1.5, 54.8], f: 48, g: 44, hand: 1 },
     { t: 33.8, d: 4.2, p: [-4.4, 2.15, 56.3], q: [-5.6, 1.9, 55.5], b: [-11, 1.7, 54.9], f: 58, hand: 0.6 },
   ],
@@ -74,38 +77,44 @@ export const BEFEHL = {
     A.children.filter((o) => o.isMesh).forEach((m) => { m.geometry.computeBoundingBox(); if (m.geometry.boundingBox.max.z < -0.4) { const h = new THREE.Mesh(m.geometry, glut); h.scale.setScalar(1.03); h.position.z = 0.018; klinge.push(h); } }); A.add(...klinge);
     const SCHEIN = rauch(c, 5, ['#ff8a2a', '#ffb84a', '#ff6a1a'], true), GF = schwarm(c, new THREE.TetrahedronGeometry(0.5, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 1.5, 0.5) }), 70, ['#ffd27a', '#ff8a2a']), st = Array.from({ length: 70 }, () => [r(), r(), r(), r()]);
     const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _k = new THREE.Vector3(), Y = new THREE.Vector3(0, 0, 1), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), e = new THREE.Euler(), q1V = new THREE.Vector3();
+
     return {
+      saetze: BEFEHL.worte.filter((q) => q.wer === 'funke'),
       anfang() { c.regie.requisite('ruine', () => ruine(c)); if (c.himmel.setzePhase && c.himmel.phase === 'prolog') c.himmel.setzePhase('invasion', 0); },
       beben: (t) => puls(t, 5.2, 6.2, 0.1, 0.8) * 0.4 + puls(t, 28.4, 29.4, 0.05, 0.8) * 0.5,
       kamera(t, K) {
+        // close shots that stay with a thing: the radio, his hand
+        if (t < 2.1 || (t >= 12.4 && t < 14.6)) { const u = t < 2.1 ? zwischen(0, 2.1, t) : zwischen(12.4, 14.6, t), p = R.position; K.position.set(p.x - 0.36 - u * 0.04, p.y - 0.05 + u * 0.03, p.z + 0.17 - u * 0.05); K.lookAt(p.x + 0.02, p.y + 0.035 + u * 0.02, p.z - 0.035); return; }
+        if (t >= 26.6 && t < 28.6) { const u = weich(zwischen(26.6, 28.6, t)); J.hand('r', _v); J.hand('l', _w); _k.copy(_v).lerp(_w, 0.35); K.position.set(_k.x - 0.5 + u * 0.06, _k.y - 0.1 - u * 0.06, _k.z + 0.55 - u * 0.1); K.lookAt(_k.x, _k.y + 0.06 + 0.05 * u, _k.z); return; }
         if (t < 33.8) return; const k = weich(zwischen(33.8, 36.9, t)), s = c.spieler, auge = s.augeGrund || 1.62;
         // over the shoulder, round his head, into his eyes
         _v.set(-4.3, 2.3, 56.4).lerp(_w.set(-5.6, 2.12, 55.6), klemm(k * 1.7)); _w.set(-7.2, BORD + auge, 54.9); const u = weich(klemm((k - 0.45) / 0.55)); _v.lerp(_w, u); K.position.copy(_v);
         _k.set(-11, 1.85, 54.9).lerp(_w.set(-11, BORD + auge - 0.09, 54.9), u); K.lookAt(_k); K.fov = 58 + (((s.sicht || 74)) - 58) * u; K.updateProjectionMatrix();
       },
       schritt(t, dt) {
-        const w = c.bild.wirkung; w.weich = 0; c.regie.fuell = t > 8.4 && t < 33.8 ? 1.45 : 1; const g = weich(zwischen(M.glut, M.glut + 1.6, t)), a = weich(zwischen(28.2, 29.6, t)), geht = zwischen(M.geht, 33.6, t), da = t < 36.1; J.o.visible = da;
-        J.neu(); const x = ORT[0] - geht * 0.5 - zwischen(33.6, 35.5, t) * 0.1, schritt = Math.sin(geht * PI * 2.0) * (geht > 0 && geht < 1 ? 1 : 0), atem = Math.sin(t * 1.9) * 0.008; setze(J.o, x, ORT[1], W);
+        const w = c.bild.wirkung; w.weich = 0; c.regie.fuell = t < 2.1 || (t > 8.4 && t < 33.8) ? 1.5 : 1; const g = weich(zwischen(M.glut, M.glut + 1.6, t)), a = weich(zwischen(28.2, 29.6, t)), geht = zwischen(M.geht, 33.6, t), da = t < 36.1; J.o.visible = da;
+        J.maske(false); J.neu(); const x = ORT[0] - geht * 0.5 - zwischen(33.6, 35.5, t) * 0.1, schritt = Math.sin(geht * PI * 2.0) * (geht > 0 && geht < 1 ? 1 : 0), atem = Math.sin(t * 1.9) * 0.008; setze(J.o, x, ORT[1], W);
+        const satz = this.saetze.find((q) => t >= q.t && t < q.t + q.d), re = satz ? sprechen(satz.text, zwischen(satz.t + 0.08, satz.t + Math.min(satz.d - 0.25, satz.text.length / 13), t)) : { mund: 0, breit: 0, nick: 0 }, bl = blick(t, 2, 0.4);
         const auf = puls(t, 5.6, 12, 0.6, 1), blickF = weich(zwischen(18.3, 19.2, t)) * (1 - weich(zwischen(20.4, 21, t)));
-        J.dreh('rumpf', 0.03 + atem + geht * 0.08, 0.1 * Math.sin(t * 0.4), 0).dreh('kopf', -0.36 * auf + 0.34 * blickF - 0.05 + puls(t, 24.4, 26.4, 0.3, 0.4) * 0.1, 0.32 * auf, 0);
+        J.dreh('rumpf', 0.03 + atem + geht * 0.08, 0.1 * Math.sin(t * 0.4), 0).dreh('kopf', -0.36 * auf + 0.34 * blickF - 0.05 + puls(t, 24.4, 26.4, 0.3, 0.4) * 0.1 + re.nick * 0.09, 0.32 * auf + bl.x * 0.05 + re.nick * 0.03, re.nick * 0.03 - 0.06 * puls(t, 13.2, 18, 1, 1));
         const fuss = (s, k) => [s * 0.13, 0.1 + Math.max(0, -Math.cos(geht * PI * 2) * s) * 0.05 * (geht > 0 && geht < 1 ? 1 : 0), k * 0.26 + 0.02]; J.bein('l', fuss(1, schritt), 1).bein('r', fuss(-1, -schritt), 1);
         // right hand: hangs, takes the radio from the belt, lifts it to the mouth, opens. Then both hands on the axe
         const guertel = weich(zwischen(18.1, 18.8, t)), hoch = weich(zwischen(19.4, 21, t)), auf2 = weich(zwischen(24.2, 24.5, t)), axt = weich(zwischen(26.7, 28, t)), L = (p, q, k) => p.map((v, i) => v + (q[i] - v) * k);
-        let H = L([-0.36, -0.22, 0.1], [-0.2, 0.0, 0.27], guertel); H = L(H, [-0.13, 0.42, 0.33], hoch); H = L(H, [-0.38, 0.12, 0.36], auf2); H = L(H, [-0.1, 0.36, 0.42], axt); const w1 = weich(zwischen(30.6, 31.05, t)); H = L(H, [-0.44, 0.08, 0.24], w1);
+        let H = L([-0.36, -0.22, 0.1], [-0.15, 0.27, 0.31], guertel); H = L(H, [-0.13, 0.42, 0.33], hoch); H = L(H, [-0.38, 0.12, 0.36], auf2); H = L(H, [-0.1, 0.36, 0.42], axt); const w1 = weich(zwischen(30.6, 31.05, t)); H = L(H, [-0.44, 0.08, 0.24], w1);
         let G = L([0.36, -0.22, 0.1], [0.24, 0.04, 0.38], axt); G = L(G, [0.4, -0.12, 0.2 - schritt * 0.16], w1);
         J.arm('r', H, 1, [-0.9, -0.3, -0.2]).arm('l', G, 1, [0.9, -0.3, -0.2]);
-        const wut = weich(zwischen(13, 17.5, t)); J.gesicht.zeige({ brauen: 0.5 * auf - 0.4 * wut, zorn: Math.max(0.25, wut), lid: Math.max(puls(t, 21.7, 22.3, 0.2, 0.2), puls(t, 10.9, 11.05, 0.06, 0.08)), y: 0.8 * auf - blickF, mund: t > 9.4 && t < 11.3 ? 0.5 * Math.abs(Math.sin(t * 9.5)) * (Math.sin(t * 3.1) > -0.6 ? 1 : 0.2) : puls(t, 22.62, 23.15, 0.1, 0.25) * 0.75, laecheln: -0.5 * wut });
+        const wut = weich(zwischen(13, 17.5, t)); J.gesicht.zeige({ brauen: 0.5 * auf - 0.4 * wut, zorn: Math.max(0.25, wut), lid: Math.max(puls(t, 21.7, 22.3, 0.2, 0.2), blinzeln(t, 2) * (t > 22.3 ? 0 : 1)), x: bl.x, y: 0.75 * auf - blickF + bl.y * 0.6, mund: re.mund * 0.75, breit: re.breit * 0.7, laecheln: -0.5 * wut });
         J.o.updateMatrixWorld(true); J.hand('r', _v); J.hand('l', _w);
         // the radio: on the belt, in the hand, on the ground
         const f = zwischen(24.42, 24.86, t), h = zwischen(24.86, 25.3, t), huepf = 4 * h * (1 - h) * 0.16; R.visible = da;
-        if (t < 18.75) { R.position.set(x - 0.05, 1.02, ORT[1] + 0.25); R.rotation.set(0, W + 0.9, 0); }
+        if (t < 18.75) { R.position.set(-0.12, 0.3, 0.235).applyMatrix4(J.teil.rumpf.matrixWorld); R.rotation.set(0.06, W, 0.05); }
         else if (t < 24.42) { R.position.copy(_v).add(_k.set(-0.05, 0.045, 0.0)); R.rotation.set(0.15, W + 1.1 - hoch * 0.4, 0.2 * hoch); this.rx = R.position.clone(); }
         else { const s = this.rx || R.position; R.position.set(s.x + (t - 24.42 > 0 ? -0.12 * Math.min(1, (t - 24.42) * 1.6) : 0), s.y + (BORD + 0.03 - s.y) * f * f + huepf, s.z + 0.05 * Math.min(1, (t - 24.42) * 1.6)); R.rotation.set(-1.45 * Math.min(1, f + h * 0.4), W + 1 + h * 1.4, f * 1.4 * (1 - h)); }
         // the axe: from the back into both hands, blade up; local −z is the head, +y the edge
         A.visible = t > 26.75 && da; if (A.visible) { const D = _k.copy(_v).sub(_w); if (axt < 1) D.lerp(_v.clone().sub(_w).add({ x: 0, y: 0.35, z: 0 }), 1 - axt); D.normalize(); if (w1 > 0) D.lerp(q1V.set(-0.42, 0.8, -0.42), w1).normalize(); q0.setFromUnitVectors(_w.set(0, 0, -1), D); e.set(0, 0, PI + 0.25); q1.setFromEuler(e); A.quaternion.copy(q0).multiply(q1); A.position.copy(_v).addScaledVector(D, 0.12 + 0.0 * axt); A.scale.setScalar(0.6 + 0.4 * weich(zwischen(26.75, 27.1, t))); }
         glut.opacity = 0; glut.opacity = a * (0.95 + Math.sin(t * 23) * 0.05); const heiss = 0.6 + a * 2.4; glut.color.setRGB(1.0 * heiss, (0.16 + 0.34 * a) * heiss, 0.05 * heiss + a * 0.12);
         J.hand('l', _w); A.updateMatrixWorld(true); const kl = _k.set(0, 0.06, -0.62).applyMatrix4(A.matrixWorld), fl = 1 + Math.sin(t * 19) * 0.08 + Math.sin(t * 31) * 0.05, z = da ? 1 : 0;
-        SCHEIN.stelle((i) => (i === 0 ? [_v.x, _v.y, _v.z, 0.3 * fl, 0.75 * g * z] : i === 1 ? [_w.x, _w.y, _w.z, 0.3 * fl, 0.75 * g * z] : i === 2 ? [kl.x, kl.y, kl.z, 1.1 * fl, 0.5 * a * z] : [kl.x + Math.sin(t * 5 + i) * 0.03, kl.y + 0.12 * (i - 2), kl.z, (0.62 - i * 0.05) * fl, 0.4 * a * z]));
+        SCHEIN.stelle((i) => (i === 0 ? [_v.x, _v.y, _v.z, 0.3 * fl, (t < 28.6 ? 0.22 : 0.75) * g * z] : i === 1 ? [_w.x, _w.y, _w.z, 0.3 * fl, (t < 28.6 ? 0.22 : 0.75) * g * z] : i === 2 ? [kl.x, kl.y, kl.z, 1.1 * fl, 0.5 * a * z] : [kl.x + Math.sin(t * 5 + i) * 0.03, kl.y + 0.12 * (i - 2), kl.z, (0.62 - i * 0.05) * fl, 0.4 * a * z]));
         GF.im.visible = g > 0 && da; if (GF.im.visible) GF.stelle((i) => { const [p, q, o, n] = st[i], u = (t * (0.5 + p * 0.6) + q) % 1, an = (i % 3 ? a : g) * (1 - u), B = i % 3 ? kl : i % 2 ? _v : _w; return [B.x + (o - 0.5) * (0.2 + u * 0.7), B.y + u * (0.7 + n * 0.8) - 0.05, B.z + (p - 0.5) * (0.24 + u * 0.8), t * 5 * n + i, i, t * 3, 0.026 * an * (0.4 + n)]; });
         w.tempo = puls(t, 33.9, 36.2, 0.8, 0.6) * 0.45;
         // the ones who call

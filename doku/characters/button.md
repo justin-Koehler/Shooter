@@ -11,7 +11,7 @@ Mias Kuscheltier, durch den Riss lebendig. Sucht Mia und trägt ihr Armband.
 Liebevoll, mutig, tollpatschig. „Solange ich da bin, musst du keine Angst haben.“
 
 ## Gameplay-Rolle
-Tank für Einsteiger. Kernmechanik Füllung. Zahlen: `quelle/button.js`, Karten für FRACTURE: `quelle/infinity_helden.js` (**Vorschlag**, 17 Karten in den Gruppen Paws, Stuffing, Hugs, Roll).
+Tank für Einsteiger. Kernmechanik Füllung. Zahlen: `quelle/button.js`, Karten für FRACTURE: `quelle/infinity_helden.js` (**Vorschlag**, 15 Karten in den Gruppen Paws, Stuffing, Hugs).
 
 ## Körpergröße und Proportionen
 225 cm (älter: 235 cm, so ist er gebaut). Bauch vom Brustvolumen absetzen, Arme weiter vom Körper, Pfoten größer, Füße breiter. Kollision 2,20 m, Radius 0,50 m, Augen 1,95 m. Muss durch die Missionszugänge passen.
@@ -48,10 +48,10 @@ Stoffpfoten.
 |---|---|---|
 | Linksklick | Tatzenhieb (Paws) | Breite Hiebe links und rechts im Wechsel. Nach oben gezielt treffen sie auch Drohnen (**Vorschlag**: ohne das blieben Räume hängen, in denen nur noch Flieger leben) |
 | Rechtsklick halten | Beschützer (Protector) | Arme auf, fängt Schüsse um sich herum mit dem Bauch, kostet Füllung |
-| Umschalt | Kugelrunde Sache (Roll-Up) | Rollt als Kugel, kegelt Gegner um, prallt von Wänden ab, nochmal drücken beendet |
 | E | Zusammenflicken (Stitch Up) | Füllt Watte auf und heilt, neben einem alten Sofa ganz voll |
 | V | Knuddler (Big Hug) | Packt einen kleinen Gegner, drückt und wirft ihn |
 | Q | NIEMAND TUT DIR WEH | Zehn Sekunden fünf Meter groß, stampft, kein Schuss kommt in seiner Nähe durch |
+| Umschalt | – | Frei. Das Rollen hat Justin am 30.12. um 18:39 gestrichen |
 | Passiv | Weiche Füllung | Nimmt einen Teil jedes Treffers. Je leerer, desto schneller und schmaler |
 
 ## Animationen
