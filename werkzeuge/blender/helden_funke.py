@@ -1,306 +1,164 @@
-"""Funke, "The Voice of the City": Jonas, früher Wache 9 in Lighthaven, mit dem Glutgewehr (waffe.py).
-Stilisierter Held: breite Schultern, schmale Taille, runde, verjüngte Glieder, Gesicht ganz verhüllt (Haube, Visierschlitz,
-Atemschutzmaske mit Messingfilter, Schlauch zur Flasche), orange Einsatzjacke, blauer Armschutz und cremeweißer Helm wie in der Ich-Sicht,
-Flasche und Halligan auf dem Rücken.
+"""Funke: Jonas Keller, Feuerwehrmann der Wache 9 in Brooklyn – organisch modelliert und bemalt.
+Offene orange Einsatzjacke über dunkelblauem Shirt, roter Lederhelm mit messingner 9, Gewehr lässig an der rechten Schulter, linke
+Hand am Gürtel, große Axt und Druckflaschen auf dem Rücken.
 
-Aufbau wie gehabt (helden.py): held_funke -> rumpf -> kopf, arm_l, arm_r, waffe (-> muendung); bein_l, bein_r.
-Starre Teile ohne Haut: die Haltung (rechts Standbein, links Spielbein, Brust zur Linken gedreht, Kopf zur Kamera) steckt
-in den Netzen. Fugen: Kragen am Hals, Schulterpolster über den Schultern, Jackenrock über den Hüften.
+Dateien: funke_form.py (Formwerkzeug), funke_koerper.py (Kleidung, Stiefel), funke_hand.py, funke_geraet.py (Ausrüstung, Axt),
+helden_funke_kopf.py (Kopf, Helm), funke_malen.py (Texturblatt), funke_schau.py (Schaubilder).
+Aufbau (helden.py): held_funke -> rumpf -> kopf, arm_l, arm_r, waffe (-> muendung); bein_l, bein_r. Starre Teile: die Haltung
+(rechts Standbein, links Spielbein, Brust zur Linken, Kopf zur Kamera) steckt in den Netzen; Rumpf und Arme entstehen gerade.
 """
-import math
+import math, os, tempfile
+import numpy as np
 import bpy
-from mathutils import Vector, Matrix
-from gemeinsam import mat
-import waffe as W
-from helden_teile import V, RAD, ellbogen, gewehr, glieder, riemen, schlauchzug, stab, rohr, auf_rumpf, band, loft, backe, neun
-from helden_form import glied, klotz, schale, kugelform, blob, fein, huellring, verforme, haltung, drehung, gewichtet
-from helden_funke_kopf import kopf, HALS, ANSCHLUSS
+from PIL import Image
+from mathutils import Vector
+import funke_form as F
+import funke_koerper as K
+import funke_hand as HA
+import funke_geraet as G
+import funke_malen as M
+import helden_funke_kopf as KO
+from funke_form import A, norm
+from helden_teile import ellbogen, gewehr, wurzel, leer
+from gemeinsam import eltern
 
-ST = [   # Jacke: (z, cx, cy, rx, ry_vorn, ry_hinten, n)
-    (0.84, 0, 0.010, 0.156, 0.112, 0.118, 2.3), (0.94, 0, 0.006, 0.160, 0.116, 0.120, 2.3), (1.03, 0, 0.004, 0.146, 0.108, 0.108, 2.2),
-    (1.12, 0, -0.002, 0.166, 0.122, 0.112, 2.25), (1.22, 0, -0.010, 0.214, 0.150, 0.122, 2.3), (1.31, 0, -0.016, 0.256, 0.168, 0.132, 2.35),
-    (1.38, 0, -0.012, 0.270, 0.162, 0.136, 2.4), (1.44, 0, -0.004, 0.244, 0.140, 0.130, 2.35), (1.49, 0, 0.004, 0.185, 0.110, 0.108, 2.3),
-    (1.53, 0, 0.010, 0.110, 0.085, 0.085, 2.1), (1.555, 0, 0.012, 0.060, 0.060, 0.060, 2.0)]
-ROCK = [(1.07, 0, 0.004, 0.160, 0.116, 0.114, 2.3, 2), (0.98, 0, 0.006, 0.174, 0.126, 0.126, 2.3, 5), (0.88, 0, 0.010, 0.194, 0.142, 0.144, 2.3, 10),
-        (0.78, 0, 0.014, 0.210, 0.156, 0.158, 2.3, 16), (0.70, 0, 0.016, 0.220, 0.164, 0.166, 2.3, 20)]
-MITTE, SCHUB = V(0, 0, 1.0), V(-0.018, 0, 0)
-BECKEN, BRUST = (4.0, -5.0), (-3.0, 12.0)            # (roll, gier) in Grad
-KOPF_DREH = (9.0, 5.0, -4.0)                         # gier, roll, nicken
-S0 = 0.25                                            # Schultergelenk ±x bei z 1.425
+ST = K.MANTEL                                        # Prüfkörper für helden.py
+HOEHE = 1.85
+SPAR = .80                                           # Dreieckshaushalt: Anteil der Ziele je Teil
+rot = lambda a, w: np.array({'x': [[1, 0, 0], [0, math.cos(w), -math.sin(w)], [0, math.sin(w), math.cos(w)]],
+                             'y': [[math.cos(w), 0, math.sin(w)], [0, 1, 0], [-math.sin(w), 0, math.cos(w)]],
+                             'z': [[math.cos(w), -math.sin(w), 0], [math.sin(w), math.cos(w), 0], [0, 0, 1]]}[a])
+STAND = dict(
+    becken=(6.5, -8.0, 0), brust=(-5.0, 11.0, -1.5), schub=(-.028, 0, 0), kopf=(-6.0, 5.0, -2.0),
+    hand_l=(.286, -.082, 1.000), pol_l=(1, .55, 0), hand_l_d=(-.42, -.30, -.86), hand_l_n=(.62, -.74, .05), finger=(.55, .75, .55),
+    griff=(-.425, -.215, 1.225), lauf=(-.05, .40, .92), oben=(1, .06, .10), pol_r=(-.55, .35, -.8),
+    fuss_r=(-.138, .020, .112, -16), fuss_l=(.232, -.100, .112, 26), knie_r=(-.05, -1, 0), knie_l=(.35, -1, 0), hueft=.112, axt='ruecken')
 
-
-def farben():
-    return dict(
-        mantel=mat('matt', 'e0681c'), mantel2=mat('matt', '23272e'), hose=mat('matt', '2f343c'), band=mat('lack', 'ffc93a'),
-        silber=mat('lack', 'e8edf2'), naht=mat('matt', 'b04c10'), blau=mat('panzer', '2b4a9e'), blau2=mat('panzer', '1b2c5e'), haube=mat('matt', '1a1d22'), haube2=mat('matt', '262a31'),
-        rahmen=mat('panzer', '3a3f48'), cyan=mat('leucht', 'b8fbff'), cyan2=mat('leucht', '26c4ef'), maske2=mat('gummi', '15171b'),
-        messing2=mat('chrom', '9c7428'), helm=mat('lack', 'dccba6'), rot=mat('lack', 'c81e2a'), rot2=mat('panzer', 'b0141f'),
-        messing=mat('chrom', 'c79a3c'), gurt=mat('gummi', '1a1b1e'), leder=mat('gummi', '24262b'), sohle=mat('gummi', '121315'),
-        stiefel=mat('gummi', '1e2024'), dunkel=mat('panzer', '2b2e33'), stahl=mat('metall', '9aa0a8'), flasche=mat('metall', 'c4c9cf'),
-        licht=mat('leucht', 'ffb040'), glut=mat('leucht', 'ff6a14'),
-        schlauch=mat('matt', '2a2422'), joch=mat('panzer', '3c434e'), maske=mat('gummi', '2c3036'))
-
-
-def streifen(name, a, b, r, F, ecken=16):
-    """Reflexstreifen um ein Glied: gelb-orange mit silberner Mitte."""
-    a, b = Vector(a), Vector(b)
-    m, d = (a + b) / 2, (b - a) * 0.17
-    return [glied(name, [a, b], [r + 0.005, r + 0.005], F['band'], (0, -1, 0), ecken, 2.0, 'flach', 1),
-            glied(name, [m - d, m + d], [r + 0.008, r + 0.008], F['silber'], (0, -1, 0), ecken, 2.0, 'flach', 1)]
+LAUF = dict(                                         # nur fürs Schaubild: Sprung nach vorn, Axt in der Rechten
+    becken=(2.0, -16.0, 8.0), brust=(4.0, 20.0, 19.0), schub=(0, 0, -.115), kopf=(-5.0, 4.0, 4.0),
+    hand_l=(.215, -.385, 1.265), pol_l=(.8, .35, -.7), hand_l_d=(-.30, -.55, .78), hand_l_n=(.55, -.80, -.2), finger=(1.30, 1.45, .95),
+    griff=(-.470, -.120, 1.400), lauf=(-.10, -.80, .60), oben=(-.30, .58, .78), pol_r=(-.5, .5, -.8),
+    fuss_r=(-.125, .500, .330, -6, 'luft'), fuss_l=(.135, -.400, .112, 6), knie_r=(-.1, -1, 0), knie_l=(.2, -1, .2), hueft=.112, axt='hand')
 
 
-# ------------------------------------------------------------------------------------------------ Rumpf
-
-def rumpf(F):
-    sf = fein(ST, 3)
-    jacke = loft('jacke', fein(ST, 2), F['mantel'], 32, winkel=70)
-    for q in jacke.data.vertices:                   # Brust unter der Jacke
-        x, y, z = q.co
-        if y < 0:
-            q.co.y -= 0.014 * math.exp(-((abs(x) - 0.105) / 0.065) ** 2 - ((z - 1.32) / 0.07) ** 2) * min(1.0, -y / 0.08)
-    jacke.data.materials.append(F['joch'])            # helleres Schulterjoch über dem Brustband
-    for p in jacke.data.polygons:
-        p.material_index = 1 if p.center.z > 1.236 else 0
-    R = [jacke, huellring('rock', fein(ROCK, 2), 0.016, F['mantel'], 24, 0.005)]
-    rk = fein(ROCK, 2)
-
-    def rockband(z1, z2, d, m):
-        a = [s for s in rk if s[0] >= z1][-1]; b = [s for s in rk if s[0] <= z2][0]
-        return huellring('rockband', [(z2, *b[1:3], b[3] + d, b[4] + d, b[5] + d, b[6], b[7] + 1), (z1, *a[1:3], a[3] + d, a[4] + d, a[5] + d, a[6], a[7] + 1)], 0.010, m, 32, 0)
-    R.append(rockband(0.745, 0.785, 0.010, F['band']))
-    rs = sorted(s[:7] for s in rk)
-    for sx in (-1, 1):                               # Taschen mit Klappe und Reflexkante auf dem Rock
-        for z, gr, m in ((0.835, (0.115, 0.030, 0.120), F['mantel2']), (0.89, (0.125, 0.026, 0.040), F['mantel']), (0.874, (0.126, 0.012, 0.010), F['band'])):
-            p, n = auf_rumpf(rs, sx * 0.150, z, True, 0.010 + gr[1] / 2)
-            R.append(klotz('rocktasche', gr, p, V(0, 0, 1).cross(n), (0, 0, 1), m, 0.006 if gr[2] > 0.02 else 0.003, 1))
-    R.append(rockband(0.759, 0.771, 0.014, F['silber']))
-    R.append(band('brustband', sf, 1.195, 1.235, 0.006, F['band'], 32))
-    R.append(band('brustlinie', sf, 1.209, 1.221, 0.009, F['silber'], 32))
-    R.append(band('guertel', sf, 1.000, 1.062, 0.034, F['gurt'], 32))
-    p, n = auf_rumpf(sf, 0.0, 1.031, True, 0.038)
-    R.append(klotz('schnalle', (0.080, 0.016, 0.052), p, (1, 0, 0), (0, 0, 1), F['messing'], 0.006))
-    R.append(klotz('schnallenfeld', (0.050, 0.010, 0.028), p - V(0, 0.008, 0), (1, 0, 0), (0, 0, 1), F['rot2'], 0.004, 1))
-    for sx in (-1, 1):                               # Taschen am Gürtel
-        p, n = auf_rumpf(sf, sx * 0.140, 1.020, True, 0.048)
-        R.append(klotz('tasche', (0.080, 0.050, 0.090), p, V(0, 0, 1).cross(n), (0, 0, 1), F['mantel2'], 0.012))
-    # Leiste mit Haken vorn
-    leiste = [auf_rumpf(sf, 0.0, z, True, 0.0)[0] for z in (1.07, 1.14, 1.22, 1.30, 1.38, 1.45, 1.51)]
-    R.append(riemen('leiste', leiste, 0.064, 0.013, F['mantel2'], V(0, 0.1, 1.25), 3))
-    for z in (1.43, 1.33, 1.13):
-        p, n = auf_rumpf(sf, -0.022, z, True, 0.014)
-        R.append(klotz('haken', (0.030, 0.010, 0.016), p, (1, 0, 0), (0, 0, 1), F['messing'], 0.004, 1))
-    # Kragen: hoch, vorn offen, gelber Rand, rote Kehllasche
-    kr = [(1.49, 0, 0.014, 0.104, 0.090, 0.098, 2.2, 26), (1.535, 0, 0.018, 0.094, 0.082, 0.094, 2.2, 32), (1.575, 0, 0.024, 0.100, 0.086, 0.098, 2.2, 40)]
-    R.append(huellring('kragen', fein(kr, 2), 0.018, F['mantel'], 20, 0.005))
-    R.append(huellring('kragenrand', [(1.566, 0, 0.024, 0.099, 0.085, 0.097, 2.2, 40), (1.582, 0, 0.024, 0.101, 0.087, 0.099, 2.2, 40)], 0.024, F['band'], 28, 0))
-    # Atemschutz: Schultergurte, Brustgurt, Funkgerät, Rückenplatte, Flasche, Halligan
-    for sx in (-1, 1):
-        x = sx * 0.118
-        vorn = [auf_rumpf(sf, x, z, True, 0.006)[0] for z in (1.04, 1.16, 1.30, 1.42, 1.49)]
-        hin = [auf_rumpf(sf, x, z, False, 0.006)[0] for z in (1.47, 1.36)]
-        R.append(riemen('gurt', vorn + [V(x * 1.05, 0.004, 1.548)] + hin, 0.056, 0.016, F['gurt'], V(0, 0.0, 1.2), 3))
-        p, n = auf_rumpf(sf, x, 1.10, True, 0.030)
-        R.append(klotz('gurtschnalle', (0.070, 0.016, 0.040), p, (1, 0, 0), (0, 0, 1), F['stahl'], 0.005, 1))
-    pa, _ = auf_rumpf(sf, -0.118, 1.30, True, 0.026); pb, _ = auf_rumpf(sf, 0.118, 1.30, True, 0.026)
-    R.append(riemen('brustgurt', [pa, V(0, pa.y - 0.014, 1.30), pb], 0.034, 0.010, F['gurt'], V(0, 0.1, 1.30), 4))
-    R.append(klotz('brustschnalle', (0.044, 0.014, 0.032), V(0, pa.y - 0.026, 1.30), (1, 0, 0), (0, 0, 1), F['dunkel'], 0.005, 1))
-    p, n = auf_rumpf(sf, 0.118, 1.37, True, 0.050)
-    R.append(klotz('funk', (0.060, 0.036, 0.100), p, (1, 0, 0), (0, 0, 1), F['dunkel'], 0.010))
-    R.append(stab('antenne', p + V(0.018, 0, 0.048), p + V(0.024, 0.0, 0.135), 0.0065, F['gurt'], 8))
-    R.append(klotz('funklicht', (0.034, 0.006, 0.008), p + V(0, -0.019, 0.030), (1, 0, 0), (0, 0, 1), F['glut'], 0.002, 1))
-    R += naehte(F, sf)
-    R += ruecken(F)
-    return R, sf
+def _dreh(roll, gier, nick):
+    r = math.radians; return rot('z', r(gier)) @ rot('y', r(roll)) @ rot('x', r(nick))
 
 
-def naehte(F, sf):
-    """Nähte: Seitenteile der Jacke vorn und hinten, Rückennaht, Ziernaht unter dem Joch."""
-    T = []
-    for sx in (-1, 1):
-        for vorn in (True, False):
-            pts = [auf_rumpf(sf, sx * 0.168 * (1.0 if vorn else 0.9), z, vorn, 0.001)[0] for z in (1.075, 1.12, 1.17, 1.20)]
-            T.append(riemen('naht', pts, 0.005, 0.003, F['naht'], V(0, -0.5 if vorn else 0.5, 1.1), 2))
-    T.append(band('jochnaht', sf, 1.2445, 1.2495, 0.0015, F['naht'], 32))
-    return T
+def funke(P=STAND, gr=2048, strahlen=40, ueber=1.5):
+    mitte = A(0, 0, 1.0); schub = A(*P['schub']); Rb, Rc = _dreh(*P['becken']), _dreh(*P['brust'])
 
-
-def ruecken(F):
-    R = [klotz('rueckenplatte', (0.30, 0.040, 0.46), V(0, 0.155, 1.22), (1, 0, 0), (0, 0, 1), F['dunkel'], 0.014)]
-    FL = V(0, 0.268, 0)
-    R.append(glied('flasche', [FL + V(0, 0, 0.93), FL + V(0, 0, 1.2), FL + V(0, 0, 1.47)], [0.090, 0.092, 0.090], F['flasche'], (0, -1, 0), 24, 2.0, True, 2))
-    R.append(glied('flaschenband', [FL + V(0, 0, 1.30), FL + V(0, 0, 1.38)], [0.095, 0.095], F['rot'], (0, -1, 0), 24, 2.0, 'flach', 1))
-    for z in (1.06, 1.42):
-        R.append(glied('flaschengurt', [FL + V(0, 0, z), FL + V(0, 0, z + 0.035)], [0.097, 0.097], F['gurt'], (0, -1, 0), 24, 2.0, 'flach', 1))
-    R.append(stab('ventil', FL + V(0, 0, 0.90), FL + V(0, 0, 0.86), 0.036, F['messing'], 14, fase=0.004))
-    R.append(stab('handrad', FL + V(0, 0, 0.865), FL + V(0, 0, 0.848), 0.05, F['rot'], 14, fase=0.004))
-    mm = FL + V(-0.07, 0.068, 1.44)
-    R.append(stab('manometer', mm, mm + V(-0.03, 0.03, 0.0), 0.034, F['messing'], 16, fase=0.004))
-    R.append(stab('anzeige', mm + V(-0.03, 0.03, 0), mm + V(-0.033, 0.033, 0), 0.026, F['glut'], 16))
-    ha, hb = V(-0.17, 0.40, 0.98), V(0.235, 0.34, 1.62)
-    R += halligan(ha, hb, V(0.25, 1.0, 0.0), F)
-    for t in (0.30, 0.62):
-        q = ha.lerp(hb, t)
-        R.append(riemen('halteriemen', [q + V(-0.03, -0.09, 0.05), q + V(0, 0.028, 0.0), q + V(0.03, -0.09, -0.05)], 0.034, 0.009, F['gurt'], q + V(0, -0.2, 0), 3))
-    return R
-
-
-def halligan(a, b, quer, F):
-    a, b = Vector(a), Vector(b)
-    ax = (b - a).normalized(); q = Vector(quer); q = (q - ax * q.dot(ax)).normalized(); w = ax.cross(q)
-    T = [glied('halligan', [a + ax * 0.05, b - ax * 0.035], [0.017, 0.017], F['stahl'], q, 10, 2.0, 'flach', 1),
-         glied('halligangriff', [b - ax * 0.13, b - ax * 0.06], [0.020, 0.020], F['rot'], q, 10, 2.0, 'flach', 1)]
-    for s in (-1, 1):
-        T.append(klotz('gabel', (0.080, 0.016, 0.024), a + ax * 0.03 + w * s * 0.014 - q * 0.012, ax - q * 0.25, w * s, F['stahl'], 0.004, oben=(1, 0.4)))
-    T.append(klotz('dechsel', (0.105, 0.048, 0.016), b + w * 0.05, w, q, F['stahl'], 0.005, oben=(0.75, 1.0)))
-    T.append(stab('dorn', b - w * 0.005, b - w * 0.10, 0.017, F['stahl'], 10, r2=0.003))
-    return T
-
-
-def schulterpolster(sx, S, F):
-    X, Y, Z = V(sx, 0, 0.25), V(0, 1, 0), V(-sx * 0.25, 0, 1)
-    c = S + V(sx * 0.012, 0.004, -0.004)
-    T = [schale('polster', c, (X, Y, Z), (0.100, 0.122, 0.094), (-80, 80), (-46, 88), 0.016, F['mantel2'], 6, 3),
-         schale('polsterplatte', c + X.normalized() * 0.010, (X, Y, Z), (0.104, 0.116, 0.092), (-68, 68), (-26, 80), 0.014, F['joch'], 6, 3),
-         schale('polsterstreifen', c + X.normalized() * 0.012, (X, Y, Z), (0.1155, 0.1275, 0.1035), (-68, 68), (-2, 10), 0.006, F['band'], 12, 1, 0),
-         schale('polsterlinie', c + X.normalized() * 0.012, (X, Y, Z), (0.1175, 0.1295, 0.1055), (-68, 68), (2, 6), 0.006, F['silber'], 12, 1, 0)]
-    if sx > 0:                                       # Abzeichen der Wache 9 auf der linken Schulter (zur Kamera)
-        n = V(1, -0.40, -0.22).normalized(); m = c + n * 0.110
-        T.append(stab('abzeichen', m - n * 0.004, m + n * 0.006, 0.035, F['messing'], 18, fase=0.003))
-        T.append(stab('abzeichenfeld', m + n * 0.006, m + n * 0.008, 0.028, F['rot2'], 18))
-        T += neun(m + n * 0.008, n, (0, 0, 1), 0.0105, F['messing'])
-    return T
-
-
-# ------------------------------------------------------------------------------------------------ Hände, Arme, Beine
-
-def griffe():
-    """Fingerlagen der Ich-Sicht-Hände (waffe.py) am Gewehr abgreifen: dieselben Gelenkpunkte, eigene runde Handschuhe."""
-    W.farben()
-    fang, alt = {}, W.hand
-    W.hand = lambda name, *a: fang.__setitem__(name, a)
-    try:
-        W.hand_r(); W.hand_l()
-    finally:
-        W.hand = alt
-    return fang['hand_r'], fang['hand_l']
-
-
-def handschuh(cap, M, F):
-    Fp, D, innen, n_hand, vor, Wp, d, teller, wurzel = cap
-    T = []
-    for f in W.FINGER:
-        p = [Vector(x) for x in Fp[f]]
-        r = W.FR[f] * 1.25
-        a = p[0] - (p[1] - p[0]).normalized() * 0.010
-        T.append(glied('finger', [a] + p, [r * 1.08, r * 1.05, r, r * 0.95, r * 0.9], F['leder'], n_hand, 8, 2.0, True, 2))
-    p = [Vector(x) for x in D]
-    T.append(glied('daumen', p, [0.0170, 0.0155, 0.0142, 0.0128], F['leder'], n_hand, 10, 2.0, True, 2))
-    kn = [Vector(Fp[f][0]) for f in W.FINGER]
-    pts = [Vector(t) for t in teller] + [Vector(w) for w in wurzel]
-    for k in kn:
-        pts += [k + n_hand * 0.017, k - n_hand * 0.015]
-    T.append(blob('handteller', pts, F['leder']))
-    T.append(glied('knoechel', [k + n_hand * 0.018 for k in reversed(kn)], [(0.011, 0.0075)] * 4, F['mantel2'], n_hand, 10, 2.4, True, 2))
-    backe(T)
-    for o in T:
-        o.data.transform(M)
-    return T, M @ Vector(Wp)
-
-
-def arm(S, Wg, pol, F, hand):
-    E = ellbogen(S, Wg, 0.31, 0.30, pol)
-    u, f = (E - S).normalized(), (Wg - E).normalized()
-    ob = (0, -1, 0)
-    T = [kugelform('schulter', S, (0.078, 0.078, 0.078), F['mantel'], u=16, v=10),
-         glied('oberarm', [S, S.lerp(E, 0.5), E], [(0.074, 0.072), (0.070, 0.066), (0.060, 0.058)], F['mantel'], ob, 16),
-         kugelform('ellbogen', E, (0.060, 0.060, 0.060), F['mantel'], u=14, v=8),
-         glied('unterarm', [E, E.lerp(Wg, 0.35), Wg - f * 0.03], [(0.060, 0.058), (0.064, 0.061), (0.049, 0.047)], F['mantel'], ob, 16)]
-    T += streifen('reflex', S + u * 0.16, S + u * 0.21, 0.067, F)
-    pd = E - (S + Wg) / 2; pd = (pd - f * pd.dot(f)).normalized()
-    T.append(kugelform('ellbogenschutz', E + pd * 0.035, (0.048, 0.042, 0.03), F['mantel2'], (f, pd.cross(f), pd), 14, 8))
-    # blauer Armschutz wie in der Ich-Sicht, darüber der aufgekrempelte Ärmel
-    T.append(glied('schutz', [Wg + f * 0.006, Wg - f * 0.05, Wg - f * 0.125], [(0.046, 0.044), (0.054, 0.051), (0.062, 0.059)], F['blau2'], ob, 16, 2.0, 'flach'))
-    q = f.cross(Vector(ob)).normalized(); v = q.cross(f)
-    for w in range(6):
-        n = v * math.cos(w * math.pi / 3) + q * math.sin(w * math.pi / 3)
-        T.append(klotz('schutzplatte', (0.095, 0.044, 0.012), Wg - f * 0.060 + n * 0.056, f, n, F['blau'], 0.004, oben=(0.9, 0.8)))
-    T.append(glied('krempe', [Wg - f * 0.112, Wg - f * 0.128, Wg - f * 0.150], [(0.066, 0.063), (0.073, 0.070), (0.068, 0.065)], F['mantel'], ob, 16, 2.0, 'flach'))
-    return T + hand, E
-
-
-def stiefel(A, achse, dreh, F):
-    R = Matrix.Rotation(RAD(dreh), 3, 'Z')
-    fw, B = R @ V(0, -1, 0), V(A.x, A.y, 0)
-    pfad = lambda ts: [B + fw * t + V(0, 0, h) for t, h in ts]
-    T = [glied('stiefel', pfad(((-0.07, 0.085), (0.02, 0.088), (0.10, 0.068), (0.165, 0.056))),
-               [(0.062, 0.058), (0.066, 0.062), (0.068, 0.046), (0.058, 0.036)], F['stiefel'], (0, 0, 1), 16, 2.6, True, 3),
-         glied('sohle', pfad(((-0.085, 0.022), (0.02, 0.022), (0.11, 0.022), (0.185, 0.022))), [(0.068, 0.022), (0.072, 0.022), (0.075, 0.022), (0.064, 0.022)],
-               F['sohle'], (0, 0, 1), 14, 3.0, True, 2),
-         glied('sohlenrand', pfad(((-0.083, 0.040), (0.02, 0.040), (0.11, 0.040), (0.183, 0.040))), [(0.070, 0.006), (0.074, 0.006), (0.077, 0.006), (0.066, 0.006)],
-               F['mantel'], (0, 0, 1), 12, 3.0, True, 2)]
-    top = A - achse * 0.24
-    T.append(glied('schaft', [V(A.x, A.y + 0.012, 0.07), A - achse * 0.10, top], [0.072, 0.070, 0.080], F['stiefel'], fw, 16, 2.0, 'flach'))
-    T += streifen('stiefelband', A - achse * 0.17, A - achse * 0.20, 0.077, F, 16)
-    for s in (-1, 1):
-        q = R @ V(s, 0, 0)
-        T.append(klotz('lasche', (0.012, 0.028, 0.055), top + q * 0.082 + V(0, 0, 0.02), (0, 0, 1), q, F['gurt'], 0.005))
-    return T
-
-
-def bein(P, A, pol, dreh, F):
-    K = ellbogen(P, A, 0.43, 0.43, pol)
-    s = (A - K).normalized()
-    hi = (V(0, 1, 0) - s * s.dot(V(0, 1, 0))).normalized()            # Wade nach hinten
-    T = [glied('schenkel', [P + V(0, 0, 0.06), P.lerp(K, 0.2), P.lerp(K, 0.5), P.lerp(K, 0.82), K],
-               [(0.108, 0.104), (0.110, 0.106), (0.095, 0.091), (0.077, 0.077), (0.071, 0.073)], F['hose'], (0, -1, 0), 16, 2.0, True, 2),
-         glied('schienbein', [K, K.lerp(A, 0.22) + hi * 0.012, K.lerp(A, 0.48) + hi * 0.008, K.lerp(A, 0.70)],
-               [(0.072, 0.074), (0.084, 0.088), (0.073, 0.075), (0.064, 0.066)], F['hose'], (0, -1, 0), 16, 2.0, 'flach', 2)]
-    kv = (V(0, -1, 0) - s * s.dot(V(0, -1, 0))).normalized()
-    T.append(schale('knieschutz', K + kv * 0.028, (kv, s.cross(kv), -s), (0.046, 0.058, 0.074), (-70, 70), (-60, 65), 0.014, F['gurt'], 5, 3))
-    T.append(glied('aufschlag', [A - s * 0.22, A - s * 0.29], [(0.090, 0.088), (0.085, 0.083)], F['hose'], (0, -1, 0), 16, 2.0, 'flach', 1))
-    T += streifen('reflex', A - s * 0.32, A - s * 0.36, 0.084, F, 16)
-    T += stiefel(A, s, dreh, F)
-    return T
-
-
-# ------------------------------------------------------------------------------------------------ Zusammenbau
-
-def funke():
-    F = farben()
-    f = haltung(MITTE, BECKEN, BRUST, 1.0, 1.30, SCHUB)
-    Rc = Matrix.Rotation(RAD(BRUST[1]), 3, 'Z') @ Matrix.Rotation(RAD(BRUST[0]), 3, 'Y')
-    brust = lambda p: MITTE + Rc @ (Vector(p) - MITTE) + SCHUB
-    R, sf = rumpf(F)
-    for sx in (-1, 1):
-        R += schulterpolster(sx, V(sx * S0, 0, 1.425), F)
-    verforme(R, f)
-    S_r, S_l = f(V(-S0, 0, 1.425)), f(V(S0, 0, 1.425))
-    # Feuergewehr tief vor dem Körper (im Rahmen der gedrehten Brust), Mündung nach vorn links unten
-    G = brust(V(-0.100, -0.190, 1.150))
-    waffe, M, mpos = gewehr(G, Rc @ V(0.66, -0.55, -0.40), Rc @ V(0, 0, 1), 1.1, RAD(-20))
-    cr, cl = griffe()
-    hr, Wr = handschuh(cr, M, F)
-    hl, Wl = handschuh(cl, M, F)
-    arm_r, E_r = arm(S_r, Wr, V(-0.6, 0.75, -0.2), F, hr)
-    arm_l, E_l = arm(S_l, Wl, V(0.85, 0.35, -0.3), F, hl)
-    print('Reichweite rechts %.3f  links %.3f (max 0.59)' % ((Wr - S_r).length, (Wl - S_l).length))
-    # Tragegurt vom Schaft über die Brust
-    sg = M @ V(-0.22, 0.0, 0.125)
-    gp = f(auf_rumpf(sf, -0.118, 1.30, True, 0.026)[0])
-    R.append(riemen('trageriemen', [sg, sg.lerp(gp, 0.5) + V(0, -0.02, 0.0), gp], 0.030, 0.008, F['gurt'], V(-0.05, 0.2, 1.2), 4))
-    K = kopf(F)
-    kf = drehung(f(HALS), KOPF_DREH, 'ZYX')
-    verforme(K, lambda p: kf(f(HALS + (p - HALS) * 1.05)))          # Kopf etwas größer (Heldenmaß)
-    kt = lambda p: kf(f(HALS + (p - HALS) * 1.05))
-    a0, a1 = kt(ANSCHLUSS), kt(ANSCHLUSS + (ANSCHLUSS - V(-0.020, -0.104, 1.570)).normalized() * 0.03)
-    lauf = [auf_rumpf(sf, -0.128, z, True, 0.034)[0] for z in (1.505,)] + [V(-0.142, 0.000, 1.588)] + \
-           [auf_rumpf(sf, -0.128, z, False, 0.034)[0] for z in (1.48, 1.42)]          # auf dem rechten Schultergurt über die Schulter
-    R.append(schlauchzug('atemschlauch', [a0, a1] + [f(q) for q in lauf] + [f(V(-0.060, 0.262, 1.50)), f(V(-0.025, 0.268, 1.478))],
-                         0.0135, F['schlauch'], 10, 3))
-    T = {'rumpf': R, 'kopf': K, 'arm_r': arm_r, 'arm_l': arm_l}
-    P_r, P_l = f(V(-0.10, 0.0, 0.92)), f(V(0.10, 0.0, 0.92))
-    T['bein_r'] = bein(P_r, V(-0.100, 0.015, 0.100), V(0, -1, 0), -8, F)
-    T['bein_l'] = bein(P_l, V(0.205, -0.100, 0.105), V(0.3, -1, 0), 18, F)
-    gel = {'rumpf': f(V(0, 0, 0.95)), 'kopf': f(HALS), 'arm_l': S_l, 'arm_r': S_r, 'bein_l': P_l, 'bein_r': P_r, 'waffe': G}
-    w, o = glieder('funke', T, gel, waffe, mpos, 1.85)
+    def f(p):                                                       # Haltung: unten Becken, oben Brust, dazwischen weich
+        p = np.atleast_2d(p); t = F.stufe(1.0, 1.28, p[:, 2])[:, None]
+        w = [b + (c - b) * t[:, 0] for b, c in zip(P['becken'], P['brust'])]; q = p - mitte; r = np.radians
+        x, y, z = q.T; c, s = np.cos(r(w[2])), np.sin(r(w[2])); y, z = y * c - z * s, y * s + z * c
+        c, s = np.cos(r(w[0])), np.sin(r(w[0])); x, z = x * c + z * s, -x * s + z * c; c, s = np.cos(r(w[1])), np.sin(r(w[1])); x, y = x * c - y * s, x * s + y * c
+        return np.stack([x, y, z], 1) + mitte + schub
+    brust = lambda p: (np.atleast_2d(p) - mitte) @ Rc.T + mitte + schub
+    # ---- Arme in der Ruhelage der Brust
+    Sr, Sl = A(-K.SCHULTER, .004, K.SZ), A(K.SCHULTER, .004, K.SZ)
+    x = norm(A(*P['lauf'])); z = A(*P['oben']); z = norm(z - x * (z @ x)); y = np.cross(z, x); s_w = 1.10
+    Mr = np.c_[np.stack([x, y, z], 1) * s_w, A(*P['griff'])]
+    Wr = Mr[:, :3] @ A(*HA.GRIFF['wurzel']) + Mr[:, 3]; Wl = A(*P['hand_l'])
+    El = np.array(ellbogen(Sl, Wl, .295, .265, P['pol_l'])); Er = np.array(ellbogen(Sr, Wr, .295, .265, P['pol_r']))
+    print('  Reichweite rechts %.3f links %.3f (max 0.56)' % (np.linalg.norm(Wr - Sr), np.linalg.norm(Wl - Sl)))
+    ar, mr = K.aermel(Sr, Er, Wr, .52, False); al, ml = K.aermel(Sl, El, Wl, .42, True)
+    dx = norm(A(*P['hand_l_d'])); dz = A(*P['hand_l_n']); dz = norm(dz - dx * (dz @ dx)); dy = -np.cross(dz, dx)       # Daumenseite der Linken
+    Ml = np.c_[np.stack([dx, dy, dz], 1), Wl]
+    fr, fl = norm(Er - Wr), norm(El - Wl)
+    T = {}
+    T['arm_r'] = [ar] + HA.handschuh(HA.GRIFF, Mr, False) + HA.stulpe(Wr, Er, (0, -1, 0), (-.3, -1, .3)) + [HA.unterarm(Wr + fr * .06, mr['Z'], (0, -1, 0), False)]
+    T['arm_l'] = [al] + HA.handschuh(HA.hand_locker(P['finger'], .09), Ml, True) + HA.stulpe(Wl, El, (0, -1, 0), (.2, -1, 0), .060) + [HA.unterarm(Wl + fl * .03, ml['Z'], (0, -1, 0), True)] + HA.armschutz(Wl, El, norm(A(.75, -.75, .1)))
+    # ---- Rumpf
+    ur, ul = norm(Er - Sr), norm(El - Sl)
+    T['rumpf'] = [K.mantel(ur, ul), K.kragen(), K.shirt(), K.hosenbund()] + G.vorne() + G.guertel() + G.ruecken()
+    if P['axt'] == 'ruecken':
+        a, b = A(-.180, .326, .985), A(.250, .326, 1.655); axt, R = G.axt(a, b, q=(.84, 0, -.54), flach=(0, 1, 0)); T['rumpf'] += axt + G.halterung(a, b, R)
+    else:                                                           # in der rechten Hand: Stiel steht im Griffrahmen auf z
+        a, b = Mr[:, 3] - z * .30 - x * .004, Mr[:, 3] + z * .52 - x * .004; axt, R = G.axt(a, b, q=x, flach=y); T['arm_r'] += axt
+        T['rumpf'] += G.halterung(A(-.215, .322, .900), A(.262, .322, 1.640), np.array([(.84, 0, -.54), (.54, 0, .84), (0, 1, 0)]))
+    # ---- Gewehr
+    if P['axt'] == 'ruecken':
+        bm, _, mund = gewehr(tuple(P['griff']), tuple(x), tuple(z), s_w)
+        T['waffe'] = _gewehr(bm); mund = brust(np.array(mund))[0]
+    # ---- Kopf
+    hals = A(0, .012, 1.535); KR = Rc.T @ _dreh(*P['kopf'])        # Kopf blickt unabhängig von der Brust
+    T['kopf'] = KO.kopf()
+    # ---- alles in die Haltung
+    huefte = {}
+    for s, n in ((-1, 'r'), (1, 'l')):
+        h = f(A(s * P['hueft'], .004, .925))[0]; kn = A(*P['fuss_' + n][:3]); huefte[n] = (h, np.array(ellbogen(h, kn, .425, .420, P['knie_' + n])), kn)
+    for g, netze in T.items():
+        for m in netze:
+            if g == 'kopf':
+                m.V = m.V * 1.12 + A(0, -.020, 1.709); m.V = (m.V - hals) @ KR.T * 1.0 + hals if m.name != 'gesicht' else _halsdreh(m.V, hals, KR)
+            m.bewege(f if g == 'rumpf' else brust); m.R0 = Rc
+            if m.name == 'mantel': _ueber_beine(m, huefte)
+    # ---- Beine
+    for s, n in ((-1, 'r'), (1, 'l')):
+        fu = P['fuss_' + n]; h, k, kn = huefte[n]
+        b, me = K.hosenbein(h, k, kn, s > 0); T['bein_' + n] = [b] + K.stiefel(kn if len(fu) < 5 else A(0, 0, 0), fu[3], s > 0, norm(k - kn) if len(fu) < 5 else (0, 0, 1)) + G.beintaschen(me, s > 0)
+        if len(fu) > 4:                                             # Fuß in der Luft: Stiefel um den Knöchel kippen
+            sch = norm(k - kn); ki = math.degrees(math.atan2(-sch[1], sch[2]))
+            for m in T['bein_' + n][1:]:
+                if m.name in ('stiefel', 'sohle', 'stahlkappe', 'riemen', 'schnalle', 'schnuerung'):
+                    m.starr(_dreh(0, 0, ki), (0, 0, 0), (0, 0, .112)); m.V = m.V + kn - A(0, 0, .112)
+    gel = {'rumpf': f(A(0, 0, .95))[0], 'kopf': brust(hals)[0], 'arm_l': brust(Sl)[0], 'arm_r': brust(Sr)[0], 'bein_l': f(A(P['hueft'], .004, .925))[0], 'bein_r': f(A(-P['hueft'], .004, .925))[0]}
+    if 'waffe' in T: gel['waffe'] = brust(A(*P['griff']))[0]
+    # ---- ausdünnen, Unsichtbares weg, malen
+    zahl = {}
+    for g in T:
+        T[g] = [F.ausduennen(m, int(m.ziel * SPAR)) if m.ziel else m for m in T[g]]
+        for m in T[g]:
+            if m.fein is None: m.fein = None
+        T[g] = M.verdecktes_weg(T[g]); zahl[g] = sum(len(m.F) for m in T[g])
+        if os.environ.get('HELD_TEILE'):
+            z_ = {}
+            for m in T[g]: z_[m.name] = z_.get(m.name, 0) + len(m.F)
+            print('  %-7s %5d  ' % (g, zahl[g]) + ' '.join('%s:%d' % kv for kv in sorted(z_.items(), key=lambda kv: -kv[1])[:22]))
+    alle = [m for g in T for m in T[g]]
+    zmin = min(m.V[:, 2].min() for m in alle) if P is STAND else 0.0; k = HOEHE / (max(m.V[:, 2].max() for m in T['kopf']) - zmin) if P is STAND else 1.0
+    for m in alle:
+        m.V = (m.V - A(0, 0, zmin)) * k
+        if m.fein is not None: m.fein = ((m.fein[0] - A(0, 0, zmin)) * k, *m.fein[1:])
+    gel = {g: (p - A(0, 0, zmin)) * k for g, p in gel.items()}
+    print('  Maßstab %.3f' % k)
+    pfad = os.path.join(tempfile.mkdtemp(prefix='funke_'), 'funke.jpg')
+    M.blatt(alle, gr, strahlen, ueber).save(pfad, quality=84, subsampling=1)
+    bild = bpy.data.images.load(pfad); bild.name = 'funke'
+    w = wurzel('held_funke'); w['massstab'] = k
+    o = {g: M.objekt(g, T[g], gel[g], bild) for g in T}
+    bpy.context.view_layer.update()
+    for g in ('rumpf', 'bein_l', 'bein_r'): eltern(o[g], w)
+    for g in ('kopf', 'arm_l', 'arm_r', 'waffe'):
+        if g in o: eltern(o[g], o['rumpf'])
+    if 'waffe' in o:
+        e = leer('muendung', Vector((mund - A(0, 0, zmin)) * k)); bpy.context.view_layer.update(); eltern(e, o['waffe'])
+    bpy.context.view_layer.update()
     return w, o, ST
+
+
+def _ueber_beine(m, huefte):
+    """Der Jackenschoß legt sich über die Oberschenkel statt hindurchzugehen."""
+    for _ in range(2):
+        for h, k, _k in huefte.values():
+            d = k - h; t = np.clip((m.V - h) @ d / (d @ d), 0, 1); q = m.V - h - t[:, None] * d; l = np.linalg.norm(q, axis=1)
+            soll = .112 + .012 * F.stufe(.05, .3, t) + .016 * (m.innen < .5); weg = np.maximum(soll - l, 0) * F.stufe(1.02, .93, m.V[:, 2]); weg = weg * F.stufe(-.02, .05, np.abs(q[:, 0]) + np.maximum(-q[:, 1], 0) - .04)
+            r = q / np.maximum(l, 1e-6)[:, None]; m.V = m.V + r * weg[:, None]
+    m._neu()
+
+
+def _halsdreh(V, c, R):
+    """Kopf dreht ganz, der Hals verwindet sich nach unten bis zum Kragen."""
+    t = F.stufe(-.085, .045, V[:, 2] - c[2])[:, None]; return V + ((V - c) @ R.T + c - V) * t
+
+
+def _gewehr(objekte, grenze=4200):
+    """Gewehr aus waffe.py: gleiche Netze, bemalt; über der Grenze wird ausgedünnt."""
+    N = [F.aus_teil(o) for o in objekte if len(o.data.polygons)]; n = sum(len(m.F) for m in N)
+    for m in N:
+        m.dichte = .8
+        if n > grenze and len(m.F) > 60:
+            F.ausduennen(m, int(len(m.F) * grenze / n)); m.EN = F.hartnormalen(m.V, m.F); m.fein = None
+        m.mal = lambda T, c: K.russ(c, T.Q, .16 + 0 * T.Q[:, 0], 91, 14)
+    return N

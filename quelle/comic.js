@@ -7,16 +7,23 @@ import { ShaderChunk, ShaderLib } from 'three';
 // shared by all materials (a plain object is passed by reference): x look 0..1, y size of a drawing dot in pixels,
 // z halftone, w hatching
 export const COMIC = { x: 1, y: 1, z: 1, w: 1 };
+// the rift's light on the city: direction as the camera sees it, w strength (main.js sets it every frame)
+export const RISSLICHT = { x: 0, y: 0, z: -1, w: 0 };
 // ?comic=0: the plain look without any of this code, for before/after pictures and for measuring
 export const comicAus = () => typeof location !== 'undefined' && new URLSearchParams(location.search).get('comic') === '0';
 
 const KOPF = `
 #define COMIC
-uniform vec4 uComic;
+uniform vec4 uComic, uRissLicht;
 float cFigur = 1.0;
 float cLicht = 0.0;   // how much sun arrives here (after steps and cast shadow)
+float cHasch( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * .1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
+float cRausch( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( cHasch( i ), cHasch( i + vec2( 1, 0 ) ), f.x ), mix( cHasch( i + vec2( 0, 1 ) ), cHasch( i + vec2( 1, 1 ) ), f.x ), f.y ); }
 float cStufen( float x ) {   // three steps and shadow; each edge short and soft, a slight slope inside a step
 	float s = 0.36 * smoothstep( 0.02, 0.1, x ) + 0.32 * smoothstep( 0.3, 0.4, x ) + 0.26 * smoothstep( 0.64, 0.76, x );
+	#ifdef COMIC_HAUT
+	return mix( x, s + 0.06 * x, uComic.x * 0.4 );   // Haut (gesicht.js): Stufen weich, sonst wirkt sie wie Plastik
+	#endif
 	return mix( x, s + 0.06 * x, uComic.x );
 }
 `;
@@ -48,23 +55,45 @@ ShaderChunk.opaque_fragment = `
 	float cBlau = smoothstep( 1.05, 1.9, cEigen.b / max( cGrau, 0.001 ) );
 	cEigen = mix( cEigen, mix( cEigen, vec3( cGrau ), 0.2 + 0.24 * cBlau ) * mix( vec3( 1.04, 1.06, 1.6 ), vec3( 1.14, 1.16, 1.12 ), cBlau ), cSchatten * cAn );
 	// drawn tone: dots at the turn of the light, strokes in the deep. Only near enough to read, never on small screens' scale
-	vec2 cP = gl_FragCoord.xy / uComic.y;
 	float cNah = ( 1.0 - smoothstep( 18.0, 46.0, cWeit ) ) * cAn;
-	#ifndef COMIC_GLATT
-	{
-		vec2 q = mat2( 0.7071, -0.7071, 0.7071, 0.7071 ) * cP / 5.0; float d = length( fract( q ) - 0.5 );
-		float ton = ( 1.0 - smoothstep( 0.14, 0.6, cL ) ) * smoothstep( 0.03, 0.14, cL );
-		float r = 0.52 * sqrt( ton ), punkt = ton > 0.01 ? 1.0 - smoothstep( r - 0.12, r + 0.04, d ) : 0.0;
-		cEigen *= mix( vec3( 1.0 ), vec3( 0.66, 0.62, 0.86 ), punkt * cNah * uComic.z * 0.8 );
-		float tief = cSchatten * smoothstep( 0.1, 0.02, cGrau );
-		float strich = 1.0 - smoothstep( 0.1, 0.22, abs( fract( ( cP.x + cP.y ) / 9.0 ) - 0.5 ) );
-		cEigen *= mix( vec3( 1.0 ), vec3( 0.6, 0.6, 0.8 ), strich * tief * cNah * uComic.w * 0.6 );
+	#if ! defined( COMIC_GLATT ) && ! defined( COMIC_FIGUR )
+	if ( cWeit < 60.0 ) {   // everything here lies on the surface itself (world metres), nothing slides over the screen (Justin, 30 Dec, 04:27)
+		vec3 cO = ( vec4( - vViewPosition, 0.0 ) * viewMatrix ).xyz + cameraPosition, cN = abs( ( vec4( geometryNormal, 0.0 ) * viewMatrix ).xyz );
+		vec2 cP = cN.y > max( cN.x, cN.z ) ? cO.xz : ( cN.x > cN.z ? cO.zy : cO.xy );
+		// a wide dry brush: every wall and street changes its tone a little, warmer here, cooler there
+		vec2 cB = cP * vec2( 0.55, 0.9 ) + 0.35 * cP.yx; float cM = cRausch( cB ) * 0.6 + cRausch( cB * vec2( 2.3, 5.5 ) + 9.0 ) * 0.4 - 0.5;
+		cEigen *= mix( vec3( 1.0 ), vec3( 1.0 + 0.3 * cM, 1.0 + 0.2 * cM, 1.0 + 0.08 * cM ), cAn * ( 1.0 - smoothstep( 30.0, 60.0, cWeit ) ) );
+		// dots at the turn of the light, strokes in the deep; the grid doubles its size with the distance and blends from one to the next
+		float cS = log2( max( cWeit * uComic.y * 0.0052, 0.004 ) / 0.02 ), cK = fract( cS ), cG = 0.02 * exp2( floor( cS ) );
+		float ton = ( 1.0 - smoothstep( 0.14, 0.6, cL ) ) * smoothstep( 0.03, 0.14, cL ), tief = cSchatten * smoothstep( 0.1, 0.02, cGrau );
+		if ( ton > 0.01 ) { vec2 q = mat2( 0.7071, -0.7071, 0.7071, 0.7071 ) * cP / cG; float r = 0.52 * sqrt( ton );
+			float punkt = mix( 1.0 - smoothstep( r - 0.14, r + 0.05, length( fract( q ) - 0.5 ) ), 1.0 - smoothstep( r - 0.14, r + 0.05, length( fract( q * 0.5 ) - 0.5 ) ), cK );
+			cEigen *= mix( vec3( 1.0 ), vec3( 0.66, 0.62, 0.86 ), punkt * cNah * uComic.z * 0.4 ); }
+		if ( tief > 0.01 ) { float q = ( cP.x + cP.y ) / cG * 0.55, strich = mix( 1.0 - smoothstep( 0.1, 0.24, abs( fract( q ) - 0.5 ) ), 1.0 - smoothstep( 0.1, 0.24, abs( fract( q * 0.5 ) - 0.5 ) ), cK );
+			cEigen *= mix( vec3( 1.0 ), vec3( 0.6, 0.6, 0.8 ), strich * tief * cNah * uComic.w * 0.4 ); }
 	}
 	#endif
 	// rim: only on forms that turn away (flat walls and streets seen at a low angle have no rim)
 	float cRund = smoothstep( 0.25, 1.2, length( fwidth( geometryNormal ) ) * 90.0 );
 	float cRand = smoothstep( 0.58, 0.74, 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ) ) * cRund;
+	#ifdef COMIC_HAUT
+	cRand *= 0.35;
+	#endif
 	cEigen += cAn * cRand * ( 0.12 + 0.88 * smoothstep( 0.0, 0.3, cL ) ) * mix( vec3( 0.2, 0.42, 0.85 ), vec3( 1.0, 0.74, 0.4 ), smoothstep( 0.0, 0.25, cL ) ) * ( 0.25 + diffuseColor.rgb ) * 0.75 * min( cSonne, 3.0 ) * 0.4;
+	// violet light of the rift: it fills the shadows on everything that faces it
+	float cR = saturate( dot( geometryNormal, uRissLicht.xyz ) * 0.85 + 0.15 );
+	cEigen += uRissLicht.w * cAn * cR * cR * ( 0.12 + 0.88 * cSchatten ) * vec3( 0.46, 0.16, 1.0 ) * ( 0.12 + diffuseColor.rgb * 0.8 );
+	#ifdef COMIC_BUEHNE   // the hero in the menu: a warm key from the left where the sun stands, sky from above, violet from the rift behind, a golden edge; the value of the define is the strength
+	{
+		vec3 bn = geometryNormal, bf = diffuseColor.rgb; float bk = saturate( dot( bn, normalize( vec3( -0.7, 0.5, 0.52 ) ) ) );
+		cEigen = cEigen * 0.62 + bf * ( vec3( 1.9, 1.32, 0.78 ) * ( 0.5 * smoothstep( 0.06, 0.2, bk ) + 0.5 * smoothstep( 0.42, 0.58, bk ) ) + vec3( 0.3, 0.34, 0.62 ) * ( 0.65 + 0.35 * bn.y ) ) * float( COMIC_BUEHNE );
+		float bg = 1.0 - saturate( dot( bn, geometryViewDir ) );
+		cEigen += smoothstep( 0.52, 0.7, bg ) * ( smoothstep( 0.1, 0.5, bn.x + 0.35 * bn.y ) * vec3( 0.85, 0.32, 1.9 ) + smoothstep( 0.2, 0.6, -bn.x + 0.3 * bn.y ) * vec3( 2.1, 1.35, 0.6 ) ) * ( 0.3 + 0.7 * bf ) * float( COMIC_BUEHNE );
+	}
+	#endif
+	#ifdef COMIC_HAUT
+	cEigen *= mix( vec3( 1.0 ), vec3( 1.16, 0.94, 0.86 ), smoothstep( 0.0, 0.2, cL ) * ( 1.0 - smoothstep( 0.25, 0.6, cL ) ) * cAn );   // warmes Licht unter der Haut
+	#endif
 	outgoingLight = cEigen + totalEmissiveRadiance;
 	#if defined( COMIC_FIGUR ) && defined( OPAQUE )
 		cFigur = 0.4;   // marks figures in the picture's alpha: bild.js inks them dark violet
@@ -72,11 +101,11 @@ ShaderChunk.opaque_fragment = `
 }
 #endif
 ` + ShaderChunk.opaque_fragment + `
-#ifdef COMIC
+#if defined( COMIC ) && ! defined( TONE_MAPPING )   // drawn straight to the screen the page would shine through (grey robots on Low)
 	gl_FragColor.a *= cFigur;
 #endif
 `;
 
 }
 
-for (const n of ['physical', 'standard', 'lambert']) ShaderLib[n].uniforms.uComic = { value: COMIC };
+for (const n of ['physical', 'standard', 'lambert']) Object.assign(ShaderLib[n].uniforms, { uComic: { value: COMIC }, uRissLicht: { value: RISSLICHT } });

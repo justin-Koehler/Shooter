@@ -3,7 +3,9 @@
 // drag to turn him. Its own small renderer, running only while the main page of the menu is open.
 // Models: modelle/helden.glb (werkzeuge/blender/helden.py), roots held_<id> with the pivots rumpf, kopf, arm_l, arm_r.
 import { ballastModell } from './ballastfigur.js';
+import { chalkModell } from './chalkfigur.js';
 import { Display } from './patchgesicht.js';
+import { patchStoff } from './patchbild.js';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ladeGlb, alsObjekt } from './modelle.js';
@@ -31,12 +33,12 @@ export class Lobby {
   async _lade() {
     if (this.modelle !== undefined || !this.quelle) return;
     this.modelle = null;
-    try { this.modelle = await ladeGlb(this.quelle); this.modelle.held_ballast = ballastModell(); if (this.patch) this.modelle.held_patch = (await ladeGlb(this.patch)).held_patch; if (this.ori) this.modelle.held_ori = (await ladeGlb(this.ori)).held_ori; } catch (e) { console.warn('helden.glb', e); }
+    try { this.modelle = await ladeGlb(this.quelle); this.modelle.held_ballast = ballastModell(true); this.modelle.held_chalk = chalkModell(); if (this.patch) this.modelle.held_patch = (await ladeGlb(this.patch)).held_patch; if (this.ori) this.modelle.held_ori = (await ladeGlb(this.ori)).held_ori; } catch (e) { console.warn('helden.glb', e); }
   }
 
   _baueSzene() {
     const r = this.r = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
-    r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    r.setPixelRatio(Math.min(this.pixel || 2, window.devicePixelRatio || 1));
     r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
     r.domElement.className = 'drei';
     this.el.appendChild(r.domElement);
@@ -59,8 +61,9 @@ export class Lobby {
 
   _stoff(art) {
     if (art === 'display') { this.gesicht = this.gesicht || new Display(THREE); return this.gesicht.stoff; }
+    if (this.id === 'patch') return patchStoff(art);
     if (this.stoffe[art]) return this.stoffe[art];
-    const glanz = { lack: [0.32, 0.1], metall: [0.3, 0.75], chrom: [0.15, 0.9], glas: [0.08, 0.2], gummi: [0.85, 0], stoff: [0.9, 0] }[art] || [0.6, 0.05];
+    const glanz = { lack: [0.32, 0.1], metall: [0.3, 0.75], chrom: [0.15, 0.9], glas: [0.08, 0.2], gummi: [0.85, 0], stoff: [0.9, 0], leder: [0.55, 0], stahl: [0.5, 0.5], haut: [0.62, 0], haar: [0.6, 0], kunst: [0.5, 0], auge: [0.12, 0] }[art] || [0.6, 0.05];
     return (this.stoffe[art] = /^(leucht|licht|glimm)/.test(art)
       ? new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })
       : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: glanz[0], metalness: glanz[1], side: art === 'papier' || art === 'haar' ? THREE.DoubleSide : THREE.FrontSide }));
@@ -76,7 +79,7 @@ export class Lobby {
     if (this.figur) this.szene.remove(this.figur);
     this.figur = alsObjekt(this.modelle['held_' + id], (a) => this._stoff(a));
     this.figur.rotation.y = -0.42;
-    const h = new THREE.Box3().setFromObject(this.figur).max.y;   // big heroes (Granit 2.05 m) stay inside the frame
+    const h = this.figur.hoch || new THREE.Box3().setFromObject(this.figur).max.y;   // big heroes (Granit 2.05 m) stay inside the frame
     this.figur.scale.setScalar(h > 1.92 ? 1.92 / h : 1);
     this.szene.add(this.figur);
     this.rand.color.set(farbe); this.boden.material.color.set(farbe);
@@ -109,11 +112,14 @@ export class Lobby {
     // idle: breathing, a look around, the drag eases back to the three-quarter view
     this.zug *= Math.exp(-dt * 1.2);
     const F = this.figur, T = F.teil || {}, t = this.t;
-    if (this.gesicht) this.gesicht.zeige(['normal', 'freude', 'normal', 'sterne', 'fokus'][Math.floor(t / 2.6) % 5], t, dt);
+    if (this.gesicht) this.gesicht.zeige(['normal', 'neugier', 'freude', 'frech', 'fokus', 'normal', 'stolz'][Math.floor(t / 2.6) % 7], t, dt);
     F.rotation.y = -0.42 + 0.1 * Math.sin(t * 0.35) + this.zug;
+    if (F.leben) F.leben.schritt(dt, { menue: true });
+    else {
     if (T.rumpf) { T.rumpf.userData.y0 ??= T.rumpf.position.y; T.rumpf.position.y = T.rumpf.userData.y0 + 0.008 * Math.sin(t * 1.7); }
     if (T.kopf) { T.kopf.userData.ry0 ??= T.kopf.rotation.y; T.kopf.rotation.y = T.kopf.userData.ry0 + 0.22 * Math.sin(t * 0.43) * Math.sin(t * 0.17); }
     for (const [n, s] of [['arm_l', 1], ['arm_r', -1]]) if (T[n]) { T[n].userData.rx0 ??= T[n].rotation.x; T[n].rotation.x = T[n].userData.rx0 + 0.025 * Math.sin(t * 1.7 + s); }
+    }
     this.boden.material.opacity = 0.75 + 0.15 * Math.sin(t * 2.2);
     this.r.render(this.szene, this.kamera);
   }

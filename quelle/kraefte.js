@@ -324,7 +324,7 @@ export function baueKraefte(c) {
       }
       if (schatten.getarnt) tempoF *= G.tarn.tempoF;
       spieler.fovPlus = schatten.zoom ? -41 : 0;
-      eingabe.zoomF = schatten.zoom ? 0.4 : 1;
+      eingabe.zoomF = schatten.zoom ? 0.4 * eingabe.empfZiel : 1;
     }
 
     spieler.tempoF = tempoF;
@@ -365,8 +365,10 @@ export function baueKraefte(c) {
   const chips = (H) => {
     if (H === 'funke') {
       const b = c.brenner; if (!b) return [{ a: 1 }, { a: 1 }, { a: 1 }];
-      return [{ a: b.ueberhitzt ? ab(b.ablassUhr, FUNKE.ablassen.abklingen) : Math.min(0.99, b.stufen / FUNKE.ablassen.ab) }, { a: b.reserveWeg < FUNKE.flasche.reserve ? 1 : ab(b.flaschenUhr, FUNKE.flasche.abklingen), n: FUNKE.flasche.reserve ? (b.flaschenUhr <= 0 ? 1 : 0) + FUNKE.flasche.reserve - b.reserveWeg : undefined },
-        { a: b.ladungen > 0 ? 1 : ab(b.rutschUhr, FUNKE.rutschen.laden), an: !!spieler.slide, n: b.ladungen }];
+      const R = FUNKE.rutschen, F = FUNKE.flasche, tank = b.reserveWeg < F.reserve || b.flaschenUhr <= 0;
+      return [{ a: b.ueberhitzt ? ab(b.ablassUhr, FUNKE.ablassen.abklingen) : Math.min(0.99, b.stufen / FUNKE.ablassen.ab), s: b.ueberhitzt ? b.ablassUhr : 0, ruhig: b.stufen < 0.5 },
+        { a: tank ? 1 : ab(b.flaschenUhr, F.abklingen), s: tank ? 0 : b.flaschenUhr, n: F.reserve ? (b.flaschenUhr <= 0 ? 1 : 0) + F.reserve - b.reserveWeg : undefined, max: F.reserve ? 1 + F.reserve : undefined, t: ab(b.flaschenUhr, F.abklingen) },
+        { a: b.ladungen > 0 ? 1 : ab(b.rutschUhr, R.laden), s: b.ladungen > 0 ? 0 : b.rutschUhr, an: !!spieler.slide, n: b.ladungen, max: R.ladungen, t: ab(b.rutschUhr, R.laden) }];
     }
     if (H === 'granit') return [{ a: held.erschoepft ? 0.2 : 1, an: faeuste.block }, { a: ab(faeuste.ansturmUhr, FAUST.ansturm.abklingen), an: faeuste.ansturm > 0 }, { a: ab(faeuste.erdUhr, FAUST.erdstoss.abklingen) }];
     if (H === 'volta') { const v = c.volta; return v ? [{ a: ab(v.sprungUhr, VOLTA.sprung.abklingen), an: v.imSprung }, { a: v.stab ? 1 : ab(v.stabUhr, VOLTA.stab.abklingen), an: !!v.stab }] : []; }

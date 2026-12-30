@@ -80,6 +80,12 @@ test('Crawler: climbs a wall and leaps from above onto a marked spot', () => {
   lauf(s, held(), 25, () => { for (const g of s.gegner) { if (g.wand) hoch = Math.max(hoch, g.k.y); if (g.az === 'sprung' && g.k.y > 2) sprung = true; } assert.ok(s.gegner.filter((g) => g.az === 'ducken' || g.az === 'sprung').length <= 2); });
   assert.ok(hoch > 2.3 && sprung);
 });
+test('Crawler: runs along the wall, and upside down along a ceiling, before it leaps', () => {
+  const s = neu(3, [{ x0: 3, x1: 12, z0: -20, z1: 4, y0: 0, y1: 8 }]); for (let i = 0; i < 3; i++) da(s, 'crawler', i - 1, -12); let seit = 0; const alt = new Map();
+  lauf(s, held(), 25, () => { for (const g of s.gegner) { if (g.az === 'klettern' && g.quer) { seit = Math.max(seit, Math.abs(g.k.z - (alt.get(g) ?? alt.set(g, g.k.z).get(g)))); assert.ok(g.k.x < 3); } else alt.delete(g); } }); assert.ok(seit > 0.8, 'sideways ' + seit);
+  const d = neu(3, [{ x0: -8, x1: 8, z0: -20, z1: -2, y0: 4.5, y1: 5.5 }]); const g = da(d, 'crawler', 0, -14); let weg = 0, z0 = null, sprung = false;
+  lauf(d, held(), 25, () => { if (g.az === 'anDecke' && g.k.y > 3.5) { z0 ??= g.k.z; weg = Math.max(weg, g.k.z - z0); assert.ok(g.k.y + g.a.h <= 4.51); } if (g.az === 'sprung' && g.k.y > 2) sprung = true; }); assert.ok(weg > 2 && sprung, 'ceiling ' + weg + ' ' + sprung);
+});
 test('Splinter: falls into three, minus the cores you broke first', () => {
   for (const n of [0, 1, 3]) {
     const s = neu(3), g = da(s, 'splinter', 0, -10); lauf(s, held(), 0.1);

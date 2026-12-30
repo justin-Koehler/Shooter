@@ -1,5 +1,6 @@
 // Picture of Funke's fire: burning patches on the ground (flickering glow) and his pressure tank (E).
 import * as THREE from 'three';
+import { PRIO, erlaubt, partikelTopf } from './partikel.js';
 
 const MAX = 32;
 
@@ -31,6 +32,26 @@ const PUFF_F = `
     vec3 c = heiss > 0.88 ? vec3( 1.0, 0.95, 0.72 ) : heiss > 0.64 ? vec3( 1.0, 0.66, 0.14 ) : heiss > 0.38 ? vec3( 0.95, 0.32, 0.06 ) : vec3( 0.46, 0.1, 0.05 );
     c = mix( c, vec3( 0.16, 0.14, 0.13 ), smoothstep( 0.55, 0.88, t ) );
     gl_FragColor = vec4( c * ( 1.25 - 0.85 * t ), 1.0 );
+  }`;
+// painted flames that stand in a burning patch: upright cards turned to the eye, four hard tones, tips that tear off. aOrt: x, z, height, seed
+const ZUNGEN = 150, ZUNGE_V = `
+  attribute vec4 aOrt; varying vec2 vU; varying float vS;
+  void main() {
+    vec3 o = vec3( aOrt.x, 0.03, aOrt.y ), z = cameraPosition - o; vec2 s = normalize( vec2( z.z, -z.x ) + 1e-4 ); float h = aOrt.z;
+    vU = vec2( position.x * 2.0, position.y ); vS = aOrt.w; o.xz += s * position.x * h * 0.78; o.y += position.y * h;
+    gl_Position = projectionMatrix * viewMatrix * vec4( o, 1.0 );
+  }`, ZUNGE_F = `
+  uniform float uZeit; varying vec2 vU; varying float vS;
+  float h( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+  float n( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( h( i ), h( i + vec2( 1.0, 0.0 ) ), f.x ), mix( h( i + vec2( 0.0, 1.0 ) ), h( i + 1.0 ), f.x ), f.y ); }
+  void main() {
+    float y = vU.y, t = uZeit * ( 1.5 + vS * 0.7 ), a = n( vec2( vU.x * 1.7 + vS * 31.0, y * 2.2 - t * 1.6 ) ), b = n( vec2( vU.x * 4.2 - vS * 17.0, y * 5.0 - t * 2.9 ) );
+    float x = vU.x + ( a - 0.5 ) * 1.1 * y + sin( t * 2.0 + vS * 40.0 ) * 0.14 * y;
+    float breit = 0.74 * pow( max( 1.0 - y, 0.0 ), 0.75 ) * ( 0.55 + 0.45 * smoothstep( 0.0, 0.22, y ) );
+    float k = 1.0 - abs( x ) / max( breit, 0.001 ) - ( b * 0.75 + a * 0.35 ) * ( 0.25 + y * 0.95 ) + 0.18;
+    if ( k < 0.0 ) discard;
+    float heiss = k * 1.15 - y * 0.42; vec3 c = heiss > 0.8 ? vec3( 1.0, 0.95, 0.66 ) : heiss > 0.48 ? vec3( 1.0, 0.72, 0.16 ) : heiss > 0.14 ? vec3( 1.0, 0.4, 0.05 ) : vec3( 0.84, 0.15, 0.05 );
+    gl_FragColor = vec4( c * 1.35, 1.0 );
   }`;
 const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3();
 
@@ -66,7 +87,7 @@ export class Feuerbild {
       m.visible = false; scene.add(m);
       this.puffs.push({ m, alter: 9, leben: 0.5, v: new THREE.Vector3() });
     }
-    const n = this.puffs.length;
+    const n = this.puffs.length; this.zahl = 0; partikelTopf(() => this.zahl);
     this.leben = new THREE.InstancedBufferAttribute(new Float32Array(n * 2).fill(-1), 2);
     const kugel = new THREE.IcosahedronGeometry(1, 1); kugel.setAttribute('aLeben', this.leben);
     this.celle = new THREE.InstancedMesh(kugel, new THREE.ShaderMaterial({ vertexShader: PUFF_V, fragmentShader: PUFF_F }), n);
@@ -75,11 +96,29 @@ export class Feuerbild {
     scene.add(this.celle);
     this.puffs.forEach((P, i) => { P.i = i; P.saat = Math.random(); });
     this.naechster = 0; this.zeit = 0;
+    const zg = new THREE.InstancedBufferGeometry(), eb = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0); zg.index = eb.index; zg.setAttribute('position', eb.attributes.position);
+    this.ort = new THREE.InstancedBufferAttribute(new Float32Array(ZUNGEN * 4), 4).setUsage(THREE.DynamicDrawUsage); zg.setAttribute('aOrt', this.ort); zg.instanceCount = 0;
+    this.uZeit = { value: 0 }; this.zungen = new THREE.Mesh(zg, new THREE.ShaderMaterial({ uniforms: { uZeit: this.uZeit }, vertexShader: ZUNGE_V, fragmentShader: ZUNGE_F, side: THREE.DoubleSide }));
+    this.zungen.frustumCulled = false; this.zungen.visible = false; this.zungen.name = 'flammen'; scene.add(this.zungen);
+  }
+
+  // the flames of every patch: small ones at the rim, tall ones in the middle; they shrink when the patch dies
+  _flammen(felder) {
+    let n = 0; const A = this.ort.array;
+    for (const f of felder || []) {
+      const zahl = Math.min(16, Math.max(3, Math.round(f.r * f.r * 2.6 + 2))), an = Math.min(1, f.t * 0.8);
+      for (let i = 0; i < zahl && n < ZUNGEN; i++, n++) {
+        const q = Math.sqrt((i + 0.4) / zahl), a = i * 2.39996 + f.x, saat = Math.abs(Math.sin(i * 12.9898 + f.x * 3.7 + f.z * 1.3) * 43758.5453) % 1;
+        A[n * 4] = f.x + Math.cos(a) * q * f.r * 0.88; A[n * 4 + 1] = f.z + Math.sin(a) * q * f.r * 0.88;
+        A[n * 4 + 2] = an * (0.55 + (1 - q) * 0.95 + saat * 0.45) * Math.min(1.25, 0.6 + f.r * 0.25); A[n * 4 + 3] = saat;
+      }
+    }
+    this.uZeit.value = this.zeit; this.zungen.visible = n > 0; this.zungen.geometry.instanceCount = n; if (n) this.ort.needsUpdate = true;
   }
 
   // o: muzzle, d: direction (unit), dt: frame time. Call every frame while the flamethrower burns.
   flamme(o, d, dt, reichweite = 12) {
-    const n = Math.max(2, Math.round(dt * 160));
+    const n = erlaubt(Math.max(2, Math.round(dt * 160)), PRIO.eigene);
     const tempo = reichweite / 0.45;
     for (let i = 0; i < n; i++) {
       const P = this.puffs[this.naechster]; this.naechster = (this.naechster + 1) % this.puffs.length;
@@ -90,20 +129,12 @@ export class Feuerbild {
     }
   }
 
-  _zunge(f) {
-    const P = this.puffs[this.naechster]; this.naechster = (this.naechster + 1) % this.puffs.length;
-    const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * f.r * 0.85;
-    P.alter = 0; P.leben = 0.55 + Math.random() * 0.35; P.m.visible = true;
-    P.m.position.set(f.x + Math.cos(a) * r, 0.25, f.z + Math.sin(a) * r);
-    P.v.set((Math.random() - 0.5) * 0.6, 2.2 + Math.random() * 1.6, (Math.random() - 0.5) * 0.6);
-  }
-
   _puffs(dt) {
     const L = this.leben.array;
-    let neu = false;
+    let neu = false; this.zahl = 0;
     for (const P of this.puffs) {
       if (!P.m.visible) { if (L[P.i * 2] >= 0) { L[P.i * 2] = -1; _m4.makeScale(0, 0, 0); this.celle.setMatrixAt(P.i, _m4); neu = true; } continue; }
-      P.alter += dt; neu = true;
+      P.alter += dt; neu = true; this.zahl++;
       const t = P.alter / P.leben;
       if (t >= 1) { P.m.visible = false; L[P.i * 2] = -1; _m4.makeScale(0, 0, 0); this.celle.setMatrixAt(P.i, _m4); continue; }
       P.v.multiplyScalar(Math.pow(0.18, dt)); P.v.y += 6 * dt;   // slows down and rises
@@ -117,12 +148,13 @@ export class Feuerbild {
       this.celle.setMatrixAt(P.i, _m4.compose(P.m.position, _q, _s.set(r, r * (0.85 + 0.3 * P.saat), r)));
       L[P.i * 2] = t; L[P.i * 2 + 1] = P.saat;
     }
+    this.celle.count = this.zahl ? this.puffs.length : 0;
     if (neu) { this.celle.instanceMatrix.needsUpdate = true; this.leben.needsUpdate = true; }
   }
 
   // felder: [{ x, z, r, t }], flaschen: [{ p: {x,y,z}, v, zustand, dreh }]
   schritt(dt, felder, flaschen = []) {
-    this.zeit += dt; this._puffs(dt);
+    this.zeit += dt; this._puffs(dt); this._flammen(felder);
     for (let i = 0; i < MAX; i++) {
       const m = this.flecken[i], f = felder && felder[i];
       m.visible = !!f;
@@ -130,8 +162,6 @@ export class Feuerbild {
       const fl = 0.85 + 0.15 * Math.sin(this.zeit * 17 + i * 2.1) * Math.sin(this.zeit * 7.3 + i);
       m.position.set(f.x, 0.07 + i * 0.002, f.z); m.scale.setScalar(f.r * 1.15 * fl);
       m.material.opacity = Math.min(1, f.t * 1.5) * 0.6;
-      // flame tongues rising out of the patch
-      if (Math.random() < dt * 14 * f.r / 3) this._zunge(f);
     }
     const f = flaschen[0], T = this.tank;
     T.visible = !!f;

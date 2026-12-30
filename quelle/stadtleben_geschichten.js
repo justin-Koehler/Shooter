@@ -52,7 +52,7 @@ export const GESCHICHTEN = [
 
 // 30 Radiobeiträge Wave 44. sprecher: benny, maya, orbit, bell, frankie.
 export const RADIO = [
-  { sprecher: 'benny', ab: 0, text: 'Good evening, Brooklyn. Traffic is bad, the sky is gold, and FIZZ! wants you to know reality can wait. Benny Kranich, Wave 44.' },
+  { sprecher: 'benny', ab: 0, text: 'Good evening, Brooklyn. Traffic is bad, the sky is gold, and FIZZY! wants you to know reality can wait. Benny Kranich, Wave 44.' },
   { sprecher: 'frankie', ab: 0, text: 'G train delays near section 14. ORBIT says always connected. ORBIT has not met the G train.' },
   { sprecher: 'bell', ab: 0, text: 'Dr. Simon Bell here. Those golden clouds over Manhattan? Perfectly normal. Probably. I’m eighty percent sure.' },
   { sprecher: 'orbit', ab: 0, text: 'DJ Orbit in the house! Street Festival on the nineteenth, Brooklyn! Bring your feet, I bring the bass!' },
@@ -77,7 +77,7 @@ export const RADIO = [
   { sprecher: 'frankie', ab: 0, text: 'Sports. Brawlers versus Meteors, Midnight Madness, postponed. Indefinitely. Brawlers fans say Meteors are scared.' },
   { sprecher: 'benny', ab: 2, text: 'Missing persons. Daniel Ortega, thirty-four, G train. Maria, wait at Station 9. Lily’s dad, she’s with Aunt Rosa. We read them every night.' },
   { sprecher: 'orbit', ab: 0, text: 'This next one goes out to everyone who was supposed to run the marathon. You still can. Slowly. Around the Hollow.' },
-  { sprecher: 'maya', ab: 3, text: 'FIZZ! belongs to HELIOS. FIZZ! Gold Rush was recalled two days before the Fracture. Why does a soda company need Aether?' },
+  { sprecher: 'maya', ab: 3, text: 'FIZZY! belongs to HELIOS. FIZZY! Gold Rush was recalled two days before the Fracture. Why does a soda company need Aether?' },
   { sprecher: 'benny', ab: 3, text: 'Thanks to whoever fixed the streetlights on Fulton. The little robot, they say. Theo says he’s his best friend. Theo is seven.' },
   { sprecher: 'bell', ab: 4, text: 'Listener asks: are the Correctors gods? No. Gods would have better manners. Next question.' },
   { sprecher: 'rauschen', ab: 0, ebene: 3, text: '[static] ...unit 01 ... eleven remaining ... [static]' },
@@ -93,7 +93,7 @@ export const HELIOS_HINWEISE = [
   { text: 'Conference photo: eleven empty chairs at the HELIOS table', elf: true, ort: 'bodega' },
   { text: 'Phone bill of a HELIOS office: eleven unanswered calls from "A. Vale"', elf: true, ort: 'hochbahn' },
   { text: 'HELIOS letter ordering the Wave 44 meteorologist to stay silent', ort: 'bodega' },
-  { text: 'FIZZ! Gold Rush recall notice, ingredient: "AE-7"', ort: 'bodega' },
+  { text: 'FIZZY! Gold Rush recall notice, ingredient: "AE-7"', ort: 'bodega' },
   { text: 'Aether sensor under the HELIOS playground', ort: 'platz' },
   { text: 'AEGIS order sheet: "Contamination = no extraction"', ort: 'depot', ab: 2 },
   { text: 'HELIOS grid plan: all power lines run to one point under Manhattan', ort: 'hochbahn' },
@@ -108,7 +108,7 @@ export const EASTER_EGGS = [
   'Basketball hoop you can actually score in; Nina keeps the tally on the wall.',
   'Fire hydrant: hit it with the axe and it becomes a fountain. Kids appear.',
   'Arcade machine "Space Janitor III" playable for one round.',
-  'Vending machine drops a FIZZ! Gold Rush can. Patch: "I will hold this. Far away."',
+  'Vending machine drops a FIZZY! Gold Rush can. Patch: "I will hold this. Far away."',
   'Piano in the bodega back room plays the Wave 44 jingle.',
   'Shopping cart rolls downhill on its own if you push it once.',
   'Cat to pet on the depot generator: Mr. Pickles ignores you.',

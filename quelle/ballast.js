@@ -15,7 +15,7 @@ export const BALLAST = {
   landung: { staub: 3, welle: 5, radius: 4.5, schaden: 35, stoss: 8 },
   wand: { verlust: 0.35, knall: 9 },
   seil: { reichweite: 24, kegel: 0.3, min: 3.5, einholen: 4, kuerzer: 0.75, zug: 8, kraft: 150, reisst: 1.35, blind: 0.25, brust: 1.4, abklingen: 0.6, ziehen: { weit: 16, tempo: 15, abklingen: 3 } },
-  faust: { schaden: [55, 55, 90], takt: [0.38, 0.42, 0.8], ausholen: [0.11, 0.11, 0.2], reichweite: [3.3, 3.3, 3.6], stoss: [4, 4, 11], pause: 0.9, welle: 4.5 },
+  faust: { schaden: [55, 55, 90], takt: [0.38, 0.42, 0.8], ausholen: [0.07, 0.07, 0.16], reichweite: [3.3, 3.3, 3.6], stoss: [4, 4, 11], pause: 0.9, welle: 4.5 },
   schiene: { mind: 0.2, voll: 1, schaden: [80, 150], stoss: [9, 24], reichweite: 3.9, pause: 0.55 },
   ramme: { ab: 10, dauer: 0.5, schaden: 60, jeTempo: 9, max: 220, stoss: 14, reichweite: 2.3, behaelt: 0.8, abklingen: 0.8, sperre: 0.8 },
   bremse: { abklingen: 6, mindSchild: 90, jeTempo: 16, dauer: 3, radius: 4.5, radiusJe: 0.22, schaden: 25, schadenJe: 6, stoss: 8, stossJe: 0.7, schutz: 5, sturz: 24, wirksam: 8 },

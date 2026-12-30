@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { alsObjekt } from './modelle.js';
 import { artMaterial } from './material.js';
 import { normaleAn } from './kollision.js';
+import { PRIO, erlaubt, partikelTopf } from './partikel.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const _a = V(0, 0, 0), _b = V(0, 0, 0), _c = V(0, 0, 0), _q = new THREE.Quaternion();
@@ -94,7 +95,8 @@ export function bolzenNetz(n, farbe, breit = 1) {
     netz, n,
     setze(k, ax, ay, az, bx, by, bz, stark) { A.setXYZ(k, ax, ay, az); B.setXYZ(k, bx, by, bz); S.array[k] = stark; },
     aus(k) { S.array[k] = 0; },
-    fertig() { A.needsUpdate = B.needsUpdate = S.needsUpdate = true; },
+    // nothing alight: no draw call and no upload
+    fertig() { let an = false; for (let i = 0; i < n && !an; i++) an = S.array[i] > 0; if (an) A.needsUpdate = B.needsUpdate = S.needsUpdate = true; netz.material.visible = an; },
   };
 }
 
@@ -136,20 +138,21 @@ void main() {
   gl_FragColor = vec4( c, a );
 }`;
 
-const _glutA = new THREE.Color(0.32, 0.1, 0.02), _glutB = new THREE.Color(6.5, 2.4, 0.5), _glutW = new THREE.Color(7, 6.2, 4.5);
-const _glutBlech = new THREE.Color(1.6, 0.42, 0.08), _glutBlechW = new THREE.Color(2.2, 1.6, 0.9);
+const _glutA = new THREE.Color(0.32, 0.1, 0.02), _glutB = new THREE.Color(6.5, 2.4, 0.5), _glutW = new THREE.Color(3.2, 1.35, 0.25);
+const _glutBlech = new THREE.Color(1.6, 0.42, 0.08), _glutBlechW = new THREE.Color(2.6, 0.52, 0.03);
 const _r0 = V(0, 0, 0);
 // Axtlagen vor der Kamera: [x, y, z, drehen x, y, z], je Schwung Ausholen, Treffer, Ausschwingen
-const SCHULTER = [0.5, 0.18, -0.3, 1.1, 0, -0.7], _p = [0, 0, 0, 0, 0, 0];
+const SCHULTER = [0.5, 0.18, -0.3, 1.1, 0, -0.7], _p = [0, 0, 0, 0, 0, 0];   // y dreht die Schneide um den Stiel in Schlagrichtung
 const HIEBE = {
-  seite: [[0.5, -0.28, -0.55, -0.25, 0, -1.05], [0.06, -0.34, -0.72, -1.25, 0, 0.25], [-0.34, -0.42, -0.6, -0.9, 0, 1.5]],
-  rueck: [[-0.3, -0.36, -0.58, -0.5, 0, 1.25], [0.08, -0.34, -0.72, -1.25, 0, -0.1], [0.5, -0.36, -0.6, -0.9, 0, -1.4]],
-  oben: [[0.24, -0.12, -0.55, 0.55, 0, -0.2], [0.1, -0.36, -0.72, -1.15, 0, 0.05], [0.04, -0.66, -0.66, -1.75, 0, 0.12]],
-  sprung: [[0.2, -0.02, -0.52, 0.75, 0, -0.1], [0.08, -0.38, -0.74, -1.25, 0, 0.05], [0.04, -0.7, -0.68, -1.85, 0, 0.1]],
-  rutsch: [[0.54, -0.44, -0.55, -0.7, 0, -1.4], [0, -0.5, -0.74, -1.4, 0, 0.1], [-0.5, -0.46, -0.6, -1.0, 0, 1.6]],
+  seite: [[0.4, -0.3, -0.58, -0.15, 1.2, -0.6], [0.12, -0.3, -0.7, -0.85, 1.3, 0.3], [-0.2, -0.34, -0.6, -0.6, 1.3, 1.0]],
+  rueck: [[-0.18, -0.32, -0.58, -0.25, -1.2, 0.85], [0.12, -0.3, -0.7, -0.85, -1.3, -0.1], [0.4, -0.34, -0.6, -0.6, -1.3, -0.9]],
+  oben: [[0.24, -0.42, -0.66, 0.02, 0.35, -0.12], [0.12, -0.28, -0.7, -0.95, 0.15, 0.05], [0.07, -0.46, -0.66, -1.4, 0.1, 0.1]],
+  sprung: [[0.2, -0.38, -0.66, 0.08, 0.35, -0.08], [0.1, -0.3, -0.72, -1.05, 0.15, 0.05], [0.05, -0.5, -0.68, -1.5, 0.1, 0.1]],
+  rutsch: [[0.42, -0.4, -0.58, -0.5, 1.3, -0.95], [0.08, -0.4, -0.72, -1.1, 1.4, 0.2], [-0.32, -0.4, -0.62, -0.9, 1.4, 1.15]],
 };
+const AXTDREH = { seite: 0.8, rueck: -0.8, oben: 0.45, sprung: 0.45, rutsch: 0.8 };   // um den Stiel: die Schneide führt den Schwung an, das Blatt ist zu sehen
 const _zGlut = new THREE.Color(0xff6a14), _zGold = new THREE.Color(0xffd27a);
-const _glutGelb = new THREE.Color(1.0, 0.78, 0.28), _glutMisch = new THREE.Color();
+const _glutGelb = new THREE.Color(2.0, 0.50, 0.04), _glutMisch = new THREE.Color();
 
 // Glutzelle: leuchtendes Glasrohr, in der Mitte heiß, am Rand dunkler, mit einem Glanzstreifen
 // Gedämpfte Feder: hart = Steifheit, daempf = Dämpfung. Feste kleine Schritte, damit sie bei jeder Bildrate gleich schwingt
@@ -157,9 +160,87 @@ export class Feder {
   constructor(hart, daempf) { this.x = 0; this.v = 0; this.hart = hart; this.daempf = daempf; }
   schritt(dt) { const n = Math.max(1, Math.ceil(dt / 0.006)), h = dt / n; for (let i = 0; i < n; i++) { this.v += (-this.hart * this.x - this.daempf * this.v) * h; this.x += this.v * h; } }
 }
-const zellenStoff = () => new THREE.ShaderMaterial({ uniforms: { uC: { value: new THREE.Color(0x2a1206) } }, toneMapped: false,
-  vertexShader: 'varying vec3 vN; varying vec3 vP; void main() { vN = normalize( normalMatrix * normal ); vec4 p = modelViewMatrix * vec4( position, 1.0 ); vP = p.xyz; gl_Position = projectionMatrix * p; }',
-  fragmentShader: 'uniform vec3 uC; varying vec3 vN; varying vec3 vP; void main() { vec3 n = normalize( vN ); float f = max( 0.0, dot( n, normalize( - vP ) ) ); float hell = max( uC.r, uC.g ); vec3 c = uC * ( 0.3 + 0.95 * f * f ) + vec3( 1.0 ) * smoothstep( 0.86, 1.0, f ) * 0.35 * hell + vec3( 0.16 ) * smoothstep( 0.93, 0.99, dot( n, normalize( vec3( - 0.45, 0.35, 0.82 ) ) ) ); gl_FragColor = vec4( c, 1.0 ); }' });
+// uC: Farbe mal Helligkeit, uF: Füllstand 0..1, uZ: Zeit, uW: Weißglut 0..1
+// Die Zelle ist ein Glaszylinder um den eigenen Ursprung; der Strahl läuft im Shader durch das Glas auf die Flüssigkeit darin.
+const ZELLACHSE = V(0.1736, 0.9727, 0.1564).normalize(), ZELLE = [0.0148, 0.019];   // Achse, Halbmesser, halbe Länge wie in werkzeuge/blender/waffe.py
+const _zM = (() => { const y = ZELLACHSE, x = V(1, 0, 0).addScaledVector(y, -y.x).normalize(), z = x.clone().cross(y); return new THREE.Matrix3().set(x.x, x.y, x.z, y.x, y.y, y.z, z.x, z.y, z.z); })();
+const zellenStoff = (nr) => new THREE.ShaderMaterial({ uniforms: { uC: { value: new THREE.Color(0x2a1206) }, uF: { value: 1 }, uZ: { value: nr * 7.3 }, uW: { value: 0 }, uM: { value: _zM } }, toneMapped: false,
+  vertexShader: `uniform mat3 uM; varying vec3 vP, vA, vN;
+void main() { vP = uM * position; vN = normalize( normalMatrix * normal ); vA = uM * ( inverse( modelMatrix ) * vec4( cameraPosition, 1.0 ) ).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }`,
+  fragmentShader: `uniform vec3 uC; uniform float uF, uZ, uW; varying vec3 vP, vA, vN;
+const float R = ${ZELLE[0]}, H = ${ZELLE[1]};
+float h1( vec2 p ) { return fract( sin( dot( p, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }
+// Bläschen steigen in Spalten auf: heller Ring, Glanzpunkt
+vec2 blasen( vec2 q, float n, float v ) {
+  q *= n; float sp = floor( q.x ); q.y -= uZ * v * ( 0.6 + h1( vec2( sp, 3.0 ) ) ) + h1( vec2( sp, 9.0 ) ) * 7.0;
+  vec2 z = vec2( sp, floor( q.y ) ), f = vec2( fract( q.x ), fract( q.y ) ) - 0.5; float a = h1( z );
+  if ( a < 0.45 ) return vec2( 0.0 );
+  f -= ( vec2( h1( z + 1.7 ), h1( z + 4.1 ) ) - 0.5 ) * 0.5; float r = 0.12 + 0.2 * h1( z + 6.0 ), d = length( f );
+  return vec2( smoothstep( r, r - 0.07, d ) * ( 0.35 + 0.65 * smoothstep( r - 0.16, r - 0.02, d ) ), smoothstep( 0.09, 0.03, length( f - vec2( - r, r ) * 0.4 ) ) );
+}
+void main() {
+  vec3 d = normalize( vP - vA ), n = normalize( vec3( vP.x, 0.0, vP.z ) + 1e-6 );
+  float vorn = clamp( dot( n, - d ), 0.0, 1.0 ), rand = 1.0 - vorn, hell = max( uC.r, max( uC.g, uC.b ) );
+  vec3 rein = uC / max( hell, 1e-3 );
+  float ri = R * 0.86, A = dot( d.xz, d.xz ), B = dot( vP.xz, d.xz ), D = B * B - A * ( dot( vP.xz, vP.xz ) - ri * ri );
+  // leeres Glas: dunkler Hohlraum, warmer Schein vom Boden, Lichtkante an der Rückwand
+  float y = vP.y / H;
+  vec3 c = vec3( 0.03, 0.014, 0.012 ) + rein * 0.24 * smoothstep( 0.3, -1.0, y ) + vec3( 0.10, 0.07, 0.06 ) * smoothstep( 0.5, 0.9, rand );
+  if ( D > 0.0 && uF > 0.01 ) {
+    float q = sqrt( D ), t0 = ( - B - q ) / A, t1 = ( - B + q ) / A;
+    vec3 p0 = vP + d * t0, p1 = vP + d * t1;
+    float st = - H + 2.0 * H * min( uF, 0.96 ), welle = sin( p0.x * 260.0 + uZ * 2.6 ) * 0.0006 * step( uF, 0.97 );
+    float tief = q / ( ri * sqrt( A ) ), quer = dot( normalize( vec2( d.z, - d.x ) ), p0.xz ) / ri;   // Dicke der Flüssigkeit, Lage quer zum Blick
+    if ( p0.y < st + welle ) {
+      float wirbel = 0.5 + 0.5 * sin( quer * 5.0 + p0.y * 210.0 - uZ * 1.7 + 1.6 * sin( p0.y * 330.0 + uZ * 1.1 + quer * 3.0 ) );
+      float an = smoothstep( 0.25, 1.1, hell ), an0 = smoothstep( 0.3, 0.9, hell );
+      // Rand tiefes Glutrot, dann Orange, in der Mitte ein heißer Kern; oben etwas heller als unten
+      vec3 aussen = mix( vec3( 0.42, 0.045, 0.004 ), vec3( 0.80, 0.30, 0.03 ), uW ), mitte = mix( vec3( 1.25, 0.30, 0.02 ), vec3( 1.5, 0.80, 0.18 ), uW ), heiss = mix( vec3( 2.3, 1.15, 0.22 ), vec3( 1.85, 1.36, 0.55 ), uW );
+      float s = tief * ( 0.90 + 0.16 * wirbel ) + 0.06 * y;
+      c = mix( aussen, mitte, smoothstep( 0.25, 0.72, s ) ); c = mix( c, heiss, smoothstep( 0.74, 1.04, s ) * ( 0.45 + 0.55 * an0 ) ) * ( 0.30 + 0.75 * hell );
+      vec2 b = blasen( vec2( quer * 0.9, p0.y / R ), 3.2, 1.1 ) * an + blasen( vec2( quer * 0.9 + 5.0, p0.y / R ), 5.5, 1.9 ) * 0.7 * an;
+      c = c * ( 1.0 - 0.30 * b.x ) + ( rein + vec3( 0.25, 0.22, 0.15 ) ) * b.x * 0.42 * hell + vec3( 1.0, 0.95, 0.8 ) * b.y * 0.55 * hell;
+      c += ( rein + 0.25 ) * smoothstep( 0.0014, 0.0, st + welle - p0.y ) * ( 0.25 + 0.6 * hell ) * step( uF, 0.97 );   // heller Rand am Spiegel
+    } else if ( p1.y < st ) c = mix( c, rein * ( 0.35 + 0.65 * hell ) * ( 0.55 + 0.3 * tief ), 0.85 );   // Blick von oben auf den Spiegel
+  }
+  // Glas: helle Kante, senkrechter Glanzstreifen, Fensterreflex, dunkle Fuge zu den Fassungen
+  vec3 nv = normalize( vN );
+  c = mix( c, c * 0.45 + vec3( 0.05, 0.03, 0.03 ), smoothstep( 0.45, 0.72, rand ) * 0.75 );
+  c += ( vec3( 0.75, 0.72, 0.68 ) * 0.55 + rein * 0.5 * hell ) * smoothstep( 0.68, 0.80, rand ) * smoothstep( 0.99, 0.90, rand );
+  float gl = dot( nv.xy, normalize( vec2( - 0.80, 0.60 ) ) );
+  c += vec3( 0.95, 0.93, 0.88 ) * smoothstep( 0.62, 0.68, gl ) * smoothstep( 0.80, 0.75, gl ) * ( 0.42 + 0.12 * hell ) * smoothstep( 0.90, 0.80, abs( y ) );
+  c *= 1.0 - 0.6 * smoothstep( 0.80, 1.0, abs( y ) );
+  gl_FragColor = vec4( c, 1.0 );
+}` });
+const axtStoff = (m, u) => {
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, u);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vKl;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvKl = uv;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+uniform float uGlut, uZeit; varying vec2 vKl;
+vec2 klH( vec2 p ) { return fract( sin( vec2( dot( p, vec2( 127.1, 311.7 ) ), dot( p, vec2( 269.5, 183.3 ) ) ) ) * 43758.5453 ); }
+float klRiss( vec2 p ) {   // Abstand zur Grenze der nächsten Zelle: 0 im Riss
+  vec2 n = floor( p ), f = p - n; float a = 8.0, b = 8.0;
+  for ( int j = - 1; j <= 1; j ++ ) for ( int i = - 1; i <= 1; i ++ ) { vec2 g = vec2( i, j ), r = g + klH( n + g ) - f; float d = dot( r, r ); if ( d < a ) { b = a; a = d; } else b = min( b, d ); }
+  return sqrt( b ) - sqrt( a );
+}`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+  {
+    float g = vKl.x, f = uGlut, w = 0.19 + 0.53 * f;
+    float glut = smoothstep( 1.0 - w, 1.0, g + 0.04 * sin( vKl.y * 31.0 + g * 9.0 ) * f );
+    vec3 heiss = mix( vec3( 0.75, 0.07, 0.005 ), vec3( 1.9, 0.52, 0.04 ), smoothstep( 0.15, 0.7, glut ) );
+    heiss = mix( heiss, vec3( 2.1, 1.2, 0.26 ), smoothstep( 0.80, 1.0, glut ) * smoothstep( 0.35, 1.0, f ) );
+    totalEmissiveRadiance += heiss * glut * ( 0.55 + 0.35 * f ) * ( 0.7 + 1.2 * min( vColor.g, 0.25 ) );
+    if ( f > 0.4 && g > 0.2 ) {
+      vec2 p = vec2( g * 5.0, vKl.y * 13.0 ); float r = klRiss( p + 0.35 * sin( p.yx * 2.3 ) );
+      float lauf = 0.65 + 0.35 * sin( uZeit * 5.0 + g * 14.0 + vKl.y * 9.0 );
+      totalEmissiveRadiance += vec3( 2.4, 1.45, 0.30 ) * ( smoothstep( 0.07, 0.015, r ) + 0.18 * smoothstep( 0.28, 0.0, r ) ) * smoothstep( 0.25, 0.60, g ) * smoothstep( 0.45, 0.95, f ) * lauf;
+    }
+  }`);
+  };
+  m.customProgramCacheKey = () => 'axt'; return m;
+};
+// Heißes Metall glüht dort am stärksten, wo die Bemalung hell ist: Kanten und Rippen bleiben lesbar
+const glimmStoff = (m) => { m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance *= 0.2 + 7.0 * min( vColor.g, 0.16 );'); }; m.customProgramCacheKey = () => 'glimm'; return m; };
 
 export class Schuss {
   // modell: geladene waffe.glb (oder null), M: Materialien, scene: die Welt
@@ -172,17 +253,20 @@ export class Schuss {
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1);
     this.blitzLicht = new THREE.PointLight(0xffa050, 0, 3, 1.5);
     // Stadtlicht: Neonschein von vorn-oben und eine kühle Kante von hinten, damit die Waffe nachts nicht absäuft
-    this.fuell = new THREE.DirectionalLight(0xffc6e8, 0);
+    this.fuell = new THREE.DirectionalLight(0xffdccb, 0);
     this.kante = new THREE.DirectionalLight(0x7fe0ff, 0);
     this.szene.add(this.sonne, this.sonne.target, this.hemi, this.blitzLicht, this.fuell, this.fuell.target, this.kante, this.kante.target);
     this.halter = new THREE.Group();     // sitzt an der Kamera
     this.gelenk = new THREE.Group();     // bewegt die Waffe (Wippen, Rückstoß, Nachladen)
     this.szene.add(this.halter); this.halter.add(this.gelenk);
-    const mat = (art) => artMaterial(M, art);
+    // Beschriftung (eigene Bildtafel) und Hitzeanzeigen am Armschutz
+    this.aufkleber = new THREE.MeshStandardMaterial({ map: tafelBild(), transparent: true, depthWrite: false, roughness: 0.6, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    this.anzeigeStoff = new THREE.MeshBasicMaterial({ color: 0xff6a14, toneMapped: false });
+    const mat = (art) => (art === 'aufkleber' ? this.aufkleber : artMaterial(M, art)), matHand = (art) => (art === 'lichtglut' ? this.anzeigeStoff : artMaterial(M, art));
     let blaster;
     if (modell && modell.blaster) {
       blaster = alsObjekt(modell.blaster, mat);
-      for (const n of ['hand_r', 'hand_l']) if (modell[n]) { const h = alsObjekt(modell[n], mat); h.traverse((o) => { o.userData.hand = true; }); blaster.add(h); if (n === 'hand_l') this.handL = h; }
+      for (const n of ['hand_r', 'hand_l']) if (modell[n]) { const h = alsObjekt(modell[n], matHand); h.traverse((o) => { o.userData.hand = true; }); blaster.add(h); if (n === 'hand_l') this.handL = h; else this.handR = h; }
     } else blaster = ersatzBlaster(M);
     blaster.traverse((o) => { o.castShadow = false; o.frustumCulled = false; });
     blaster.rotation.y = Math.PI / 2;    // Modell: Lauf nach +x; Kamera blickt nach −z
@@ -194,10 +278,19 @@ export class Schuss {
     this.muendung = blaster.teil.muendung || blaster;
     // Glutzellen (Ulti-Anzeige), Magazin (springt beim Laden heraus), Visierpunkt (Zielen legt ihn in die Bildmitte)
     this.zellenStoffe = []; this.zelleVoll = [0, 0, 0, 0, 0, 0]; this.zelleBlitz = [0, 0, 0, 0, 0, 0];
-    for (let i = 0; i < 6; i++) { const z = blaster.teil['zelle_' + i]; if (!z) continue; const m = zellenStoff(); z.traverse((o) => { if (o.isMesh) o.material = m; }); this.zellenStoffe.push(m); }
+    for (let i = 0; i < 6; i++) { const z = blaster.teil['zelle_' + i]; if (!z) continue; const m = zellenStoff(i); z.traverse((o) => { if (o.isMesh && o.material.isMeshBasicMaterial) o.material = m; }); this.zellenStoffe.push(m); }
     this.zellenTeil = Array.from({ length: 6 }, (_, i) => { const z = blaster.teil['zelle_' + i]; if (z) z.userData.ort = z.position.clone(); return z || null; });
-    // durchsichtige Abdeckung vor den Zellen
-    if (this.zellenTeil[0]) { const a = this.zellenTeil[0].position, e = this.zellenTeil[5].position, d = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, Math.abs(a.x - e.x) + 0.04, 14, 1, true, Math.PI * 0.72, Math.PI * 0.56).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xbfeaff, transparent: true, opacity: 0.16, roughness: 0.12, metalness: 0, depthWrite: false, side: THREE.DoubleSide })); d.position.set((a.x + e.x) / 2, a.y, a.z); d.userData.hand = true; d.renderOrder = 4; blaster.add(d); }
+    this.zellAus = 0;   // 0 = im Gehäuse, 1 = ausgefahren (alle voll: ein Stück, Weißglut: ganz)
+    // Weißglut-Formwechsel: Kühlklappen (Scharnier vorn), Lauf, Dampf aus den Ventilen, Energiekern an der Mündung
+    this.klappen = [['klappe_l1', -0.85], ['klappe_l2', -0.7], ['klappe_r1', 0.6]].filter(([n]) => blaster.teil[n]).map(([n, w]) => ({ t: blaster.teil[n], w }));
+    this.lauf = blaster.teil.lauf || null; this.laufX = this.lauf ? this.lauf.position.x : 0; this.muendungX = this.muendung.position.x;
+    this.ventile = [0, 1, 2].map((i) => blaster.teil['ventil_' + i]).filter(Boolean); this.dampfUhr = 0; this.dampfNr = 0;
+    { const wolke = weichBild(true), glanz = weichBild(false);
+      this.dampf = this.ventile.length ? Array.from({ length: 12 }, () => { const p = new THREE.Sprite(new THREE.SpriteMaterial({ map: wolke, color: 0xc4c0bc, transparent: true, depthWrite: false, opacity: 0 })); p.visible = false; p.frustumCulled = false; p.renderOrder = 4; p.userData = { t: 1, v: V(0, 0, 0), hand: true }; blaster.add(p); return p; }) : [];
+      this.energie = new THREE.Group(); this.energie.visible = false; this.muendung.add(this.energie);
+      const k = new THREE.Mesh(new THREE.IcosahedronGeometry(0.0135, 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.9, 1.05), toneMapped: false }));
+      this.energieSchein = new THREE.Sprite(new THREE.SpriteMaterial({ map: glanz, color: new THREE.Color(1.0, 0.5, 0.14), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+      for (const o of [k, this.energieSchein]) { o.frustumCulled = false; o.userData.hand = true; o.renderOrder = 4; this.energie.add(o); } }
     this.muenze = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.003, 18), new THREE.MeshStandardMaterial({ color: 0xffc24a, metalness: 0.6, roughness: 0.3 })); this.muenze.visible = false; this.muenze.frustumCulled = false; this.halter.add(this.muenze);
     this.magazin = blaster.teil.magazin || null; this.magazinRuhe = this.magazin ? this.magazin.position.clone() : null;
     const vis = blaster.teil.visier ? blaster.teil.visier.position : V(0.05, 0.183, 0);
@@ -211,17 +304,18 @@ export class Schuss {
     // cooling slots (child "heiss") go dull red, orange, near white. Own copies of their materials; the hands never glow.
     this.hitzeStoffe = [];
     this.bremse = blaster.teil.bremse || null; this.bremseX = this.bremse ? this.bremse.position.x : 0;
-    for (const heiss of [blaster.teil.heiss, this.bremse]) if (heiss) {
+    for (const heiss of [blaster.teil.heiss, this.bremse, this.lauf]) if (heiss) {
       const kopie = new Map();
       heiss.traverse((o) => {
         if (!o.isMesh || !o.material || Array.isArray(o.material) || !o.material.emissive) return;
-        if (!kopie.has(o.material)) { const m = o.material.clone(); m.emissive = new THREE.Color(0, 0, 0); kopie.set(o.material, m); this.hitzeStoffe.push(m); }
+        if (!kopie.has(o.material)) { const m = glimmStoff(o.material.clone()); m.emissive = new THREE.Color(0, 0, 0); kopie.set(o.material, m); this.hitzeStoffe.push(m); }
         o.material = kopie.get(o.material);
       });
     }
     // the rest of the rifle glows too (11 Dec: "visibly overheat, glow like it once was"), softer than the hot spots
     this.koerperStoffe = [];
-    { const frei = new Set(); for (const t of [blaster.teil.glut, blaster.teil.heiss, this.bremse]) if (t) t.traverse((o) => frei.add(o));
+    { const frei = new Set(); for (const t of [blaster.teil.glut, blaster.teil.heiss, this.bremse, this.lauf]) if (t) t.traverse((o) => frei.add(o));
+      blaster.traverse((o) => { if (o.isMesh && o.material === (M.lichtglut || M.glimm) && !o.userData.hand && !frei.has(o)) o.material = this.glutStoff; });   // Glutstreifen in Klappen und Magazin
       const kopie = new Map();
       blaster.traverse((o) => {
         if (!o.isMesh || frei.has(o) || o.userData.hand || !o.material || Array.isArray(o.material) || !o.material.emissive || o.material.toneMapped === false) return;
@@ -230,12 +324,14 @@ export class Schuss {
       }); }
     // hands and sleeves share their materials with cars and bins out in the city: own copies, or the gold veins of the ultimate crawl over the street
     { const kopie = new Map(); blaster.traverse((o) => { if (!o.isMesh || !o.userData.hand || !o.material || Array.isArray(o.material)) return; if (!kopie.has(o.material)) kopie.set(o.material, o.material.clone()); o.material = kopie.get(o.material); }); }
+    // die Goldadern der Weißglut laufen nur über Handschuhe und Ärmel; das Gewehr zeigt die Hitze selbst und bleibt lesbar
+    blaster.traverse((o) => { if (o.isMesh && o.material.userData && !(o.userData.hand && ['matt', 'leder'].includes(o.userData.art))) o.material.userData.ohneAdern = true; });
     // a small LCD on the rifle (Justin, 10 Dec): the heat bonus in segment digits, SEC when the vent is ready
     const lc = document.createElement('canvas'); lc.width = 128; lc.height = 64;
     this.lcdC = lc; this.lcdTex = new THREE.CanvasTexture(lc); this.lcdTex.colorSpace = THREE.SRGBColorSpace;
     // flush in the rifle's side (Justin, 10 Dec: subtler, not sticking out): small, dim amber, brighter only for SEC/MAX
     this.lcd = new THREE.Mesh(new THREE.PlaneGeometry(0.04, 0.02), new THREE.MeshBasicMaterial({ map: this.lcdTex, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 }));
-    this.lcd.position.set(-0.047, 0.118, 0.2); this.lcd.rotation.set(-0.15, -1.15, 0); this.lcd.renderOrder = 6;
+    { const n = V(-0.62, 0.66, 0.42).normalize(), x = V(0, 1, 0).cross(n).normalize(); this.lcd.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, n.clone().cross(x), n)); this.lcd.position.set(-0.0440, 0.1330, 0.158).addScaledVector(n, 0.0085); this.lcd.renderOrder = 6; }   // auf dem Anzeigegehäuse (waffe.py: anzeige)
     this.gelenk.add(this.lcd); this.lcdAlt = '';
         // Funke's fire axe (axt.js): red head with a pick, yellow-black handle; shown instead of the rifle
     {
@@ -278,7 +374,7 @@ export class Schuss {
 
     // --- Funken
     const F = 420;
-    this.nF = F; this.fNaechster = 0;
+    this.nF = F; this.fNaechster = 0; this.fZahl = 0; partikelTopf(() => this.fZahl);
     this.fPos = new Float32Array(F * 3); this.fVel = new Float32Array(F * 3); this.fLeben = new Float32Array(F); this.fFarbe = new Float32Array(F * 3); this.fDauer = new Float32Array(F);
     const fg = new THREE.BufferGeometry();
     this.fAttrP = new THREE.BufferAttribute(this.fPos, 3).setUsage(THREE.DynamicDrawUsage);
@@ -367,6 +463,7 @@ export class Schuss {
   }
   // Rüstung bricht: eckige Platten fliegen auseinander
   platten(p, dir, anzahl = 9) {
+    anzahl = erlaubt(anzahl, PRIO.zerstoerung);
     for (let i = 0; i < anzahl; i++) {
       _b.set(Math.random() - 0.5, Math.random() * 0.8, Math.random() - 0.5).multiplyScalar(7).addScaledVector(dir, -1.5);
       const s = 0.05 + Math.random() * 0.09; this.splitter.wirf(p, _b, s, s * (0.6 + Math.random()), 0.018, i % 3 ? PLATTE : PLATTE_BLAU, 1.1);
@@ -374,6 +471,7 @@ export class Schuss {
   }
 
   funkenWurf(p, n, anzahl, farbe, tempo = 7) {
+    anzahl = erlaubt(anzahl, anzahl > 1 ? PRIO.treffer : PRIO.deko);
     for (let k = 0; k < anzahl; k++) {
       const i = this.fNaechster; this.fNaechster = (i + 1) % this.nF;
       this.fPos[i * 3] = p.x; this.fPos[i * 3 + 1] = p.y; this.fPos[i * 3 + 2] = p.z;
@@ -412,9 +510,11 @@ export class Schuss {
     const g = weiss ? 1.1 : (0.15 + h) * h * 2.6;
     _glutMisch.copy(_glutBlech).lerp(_glutGelb, Math.max(0, (h - 0.45) / 0.55));
     for (const m of this.hitzeStoffe || []) { m.emissive.copy(weiss ? _glutBlechW : _glutMisch).multiplyScalar(g * flacker); }
-    const k = weiss ? 0.1 : h * h * h * h * 0.2;   // the body: dull red late, orange-white at white heat
+    const k = weiss ? 0.012 : h * h * h * h * 0.2;   // the body: dull red late, orange-white at white heat
     for (const m of this.koerperStoffe || []) { m.emissive.copy(weiss ? _glutBlechW : _glutBlech).multiplyScalar(k * flacker); }
-    if (this.hitzeLicht) { this.hitzeLicht.intensity = weiss ? 0.9 : h * h * 1.2; this.hitzeLicht.color.copy(weiss ? _glutBlechW : _glutMisch); }
+    // Licht: aus dem Inneren, bei Weißglut vor die linke Seite, damit es auf beide Handschuhe fällt
+    if (this.hitzeLicht) { this.hitzeLicht.intensity = weiss ? 0.15 : h * h * 0.5; this.hitzeLicht.color.copy(weiss ? _glutBlechW : _glutMisch); this.hitzeLicht.position.set(0.05 + 0.12 * this.offen, 0.08, -0.17 * this.offen); }
+    if (this.anzeigeStoff) this.anzeigeStoff.color.setRGB(1, 0.36, 0.06).multiplyScalar(weiss ? 1.7 : (0.55 + 0.9 * h) * flacker);
   }
 
   // Die sechs Glutzellen an der Seite (Kinder zelle_0 … zelle_5): stand 0..6 mit Nachkommastelle.
@@ -427,9 +527,11 @@ export class Schuss {
       const f = Math.max(0, Math.min(1, stand - i));
       if (f >= 1 && !(this.zelleVoll[i] >= 1)) this.zelleBlitz[i] = 1;   // gerade voll geworden: kurz aufblitzen
       this.zelleVoll[i] = f; this.zelleBlitz[i] = Math.max(0, this.zelleBlitz[i] - dt * 2.5);
-      const s = (f >= 1 ? 1.25 * puls : 0.1 + 0.35 * f) + this.zelleBlitz[i] * 2;
-      m.uniforms.uC.value.copy(gold ? _zGold : _zGlut).multiplyScalar(s);
+      const s = (f >= 1 ? 1.25 * puls : 0.28 + 0.3 * f) + this.zelleBlitz[i] * 2;
+      const u = m.uniforms; u.uC.value.copy(gold ? _zGold : _zGlut).multiplyScalar(s);
+      u.uF.value += (f - u.uF.value) * Math.min(1, 9 * dt); u.uZ.value += dt * (gold ? 1.8 : 1); u.uW.value = zustand === 'aktiv' ? 1 : 0;   // der Spiegel steigt und fällt weich
     });
+    this.zellZiel = zustand === 'aktiv' ? 1 : stand >= 6 ? 0.4 : 0;
   }
 
   // text on the rifle's LCD; farbe css colour; blink: flashes (overheat ready)
@@ -447,17 +549,19 @@ export class Schuss {
   // the Blender axe (modelle/axt.glb) replaces the stand-in: handle along the hand, blade forward
   setzeAxtModell(o) {
     if (!this.axt) return;
+    this.axt.rotation.order = 'XZY';
     while (this.axt.children.length) this.axt.remove(this.axt.children[0]);
-    const w = new THREE.Group(); o.rotation.x = Math.PI / 2; w.rotation.y = Math.PI; w.add(o); this.axt.add(w);   // glTF: handle along −z → up, blade forward
-    // the glowing axe (29 Dec): the head's own materials, so the rifle's heat can make them glow
-    this.axtHeiss = [];
-    o.traverse((q) => { if (q.isMesh && (q.userData.art === 'metall' || q.userData.art === 'lack') && q.material) { q.material = q.material.clone(); q.material.emissive = new THREE.Color(0xff5a10); q.material.emissiveIntensity = 0; this.axtHeiss.push(q.material); } });
+    const w = new THREE.Group(); o.rotation.x = Math.PI / 2; w.rotation.y = Math.PI; w.add(o); this.axt.add(w);
+    if (this.handR) { const h = this.handR.clone(); h.visible = true; h.rotation.set(-0.314, Math.PI / 2, 0, 'XYZ'); this.axtHand = new THREE.Group(); this.axtHand.add(h); this.axt.add(this.axtHand); }   // die rechte Hand greift um den Stiel (der Gewehrgriff steht 18° schräg)
+      // glTF: handle along −z → up, blade forward
+    // the glowing axe (29 Dec): own materials; the blade's uv (axt.py: x 1 = cutting edge … 0 = eye, y along the edge) says where it glows
+    this.axtU = { uGlut: { value: 0 }, uZeit: { value: 0 } };
+    o.traverse((q) => { if (q.isMesh && (q.userData.art === 'metall' || q.userData.art === 'lack') && q.material) { q.material = axtStoff(q.material.clone(), this.axtU); } });
   }
-  // 0 cold … 1 white-hot: the blade glows orange, then yellow
-  axtGlut(f) {
-    if (!this.axtHeiss || this._axtGlut === f) return; this._axtGlut = f;
-    for (const m of this.axtHeiss) { m.emissive.setRGB(1, 0.3 + 0.45 * f, 0.06 + 0.2 * f * f); m.emissiveIntensity = f * 2.6; }
-  }
+  // 0 cold … 1 white-hot: the edge glows orange, the glow climbs into the dark steel, golden cracks from about 0.6
+  axtGlut(f) { if (this.axtU) { this.axtU.uGlut.value = f; this.axtU.uZeit.value = this.zeit; } }
+  // die Hand dreht sich so um den Stiel, dass der Unterarm von rechts unten kommt, wie auch immer die Axt gerade steht
+  axtGriff() { if (!this.axtHand) return; const t = _a.set(0.55, -1, 0.35).applyQuaternion(_q.copy(this.axt.quaternion).invert()); this.axtHand.rotation.y = Math.atan2(t.x, t.z) - 0.437; }
   // axe in the hand: an = shown (rifle hidden); schlag: { art, richtung, f 0..1 } or null; zieh 0..1 (drawing)
   axtStellung(an, richtung, schlag, zieh = 0) {
     if (!this.axt) return;
@@ -472,8 +576,9 @@ export class Schuss {
       else { const sg = schlag.richtung === 'links' ? -1 : 1; rz += sg * 1.4 * aus - (f > 0.35 ? sg * 2.2 : 0); x += -sg * 0.2 * (f > 0.35 ? 1 : -aus); }
       if (s) { rx -= 0.4; y -= 0.05; }
     }
-    this.axt.position.set(x, y, z); this.axt.rotation.set(rx, 0, rz);
-    if (zieh < 0) { this.axt.position.y += 0.12 * -zieh; this.axt.rotation.x += 0.75 * -zieh; this.axt.position.x += Math.sin(performance.now() * 0.05) * 0.003 * -zieh; }   // drawn back for the melt strike
+    this.axt.position.set(x, y, z); this.axt.rotation.set(rx, 0, rz); this.axt.children[0].rotation.y = Math.PI + 0.45;
+    if (zieh < 0) { this.axt.position.y += 0.12 * -zieh; this.axt.rotation.x += 0.75 * -zieh; this.axt.position.x += Math.sin(performance.now() * 0.05) * 0.003 * -zieh; }
+    this.axtGriff();   // drawn back for the melt strike
   }
 
   // Schneller Axtschlag aus dem Lauf (V): die rechte Hand greift über die Schulter, die Linke hält das Gewehr tief zur Seite.
@@ -486,9 +591,9 @@ export class Schuss {
     else if (s < 0.08) misch(P[0], P[1], Math.min(1, s / 0.08) ** 2);
     else if (s < 0.2) misch(P[1], P[2], 1 - (1 - (s - 0.08) / 0.12) ** 2);
     else misch(P[2], SCHULTER, weich((s - 0.2) / 0.14));
-    if (!s && f > 0) { const z = Math.sin(this.zeit * 47) * 0.004 * f; L[0] += z; L[1] += 0.05 * f + z; L[3] += 0.25 * f; }
+    if (!s && f > 0) { const z = Math.sin(this.zeit * 47) * 0.004 * f; L[0] += z; L[1] += 0.05 * f + z; L[3] += 0.12 * f; }
     this.axt.visible = this.gelenk.visible = true; this.beiseiteZiel = 1;
-    this.axt.position.set(L[0], L[1], L[2]); this.axt.rotation.set(L[3], L[4], L[5]);
+    this.axt.position.set(L[0], L[1], L[2]); this.axt.rotation.set(L[3], L[4], L[5]); this.axt.children[0].rotation.y = Math.PI + (AXTDREH[art] || 0); this.axtGriff();
   }
 
   // Nachladen, f 0..1: das Magazin fällt heraus, die linke Hand fängt es auf und wirft es an den Gürtel, dann schlägt sie das neue ein.
@@ -515,12 +620,29 @@ export class Schuss {
     this.offen += ((this.weiss && this.hebel < 0.45 ? 1 : 0) - this.offen) * Math.min(1, 9 * dt); if (this.offen < 0.002) this.offen = 0;
     const o = this.offen, w = (n) => Math.sin(this.zeit * 3.1 + n * 1.3) * 0.004 * o, zug = Math.sin(Math.min(1, this.hebel) * Math.PI) * 0.085;
     if (this.schlitten) { this.schlitten.position.x = this.schlittenX - kick * 0.04 - zug - 0.012 * o; this.schlitten.position.y = this.schlittenY + 0.022 * o + w(7); }
-    if (this.bremse) { this.bremse.position.x = this.bremseX - kick * 0.028 + 0.035 * o + w(8); this.bremse.rotation.x = o * this.zeit * 2.4; }
-    if (o > 0 || this._offenAlt) for (let i = 0; i < 6; i++) { const z = this.zellenTeil[i]; if (z) z.position.set(z.userData.ort.x, z.userData.ort.y + w(i) + 0.004 * o, z.userData.ort.z - 0.016 * o + w(i + 3)); }
-    this._offenAlt = o > 0;
+    if (this.bremse) { this.bremse.position.x = this.bremseX - kick * 0.028 + 0.042 * o; this.bremse.rotation.x = o * this.zeit * 1.6; }
+    if (this.lauf) this.lauf.position.x = this.laufX - kick * 0.012 + 0.026 * o;
+    this.muendung.position.x = this.muendungX + 0.042 * o;
+    // Klappen schwingen auf, federn kurz nach und zittern in der Hitze
+    this.klappenF = this.klappenF || new Feder(170, 11); this.klappenF.x -= o - (this._oAlt || 0); this._oAlt = o; this.klappenF.schritt(dt);
+    const auf = Math.max(0, o + this.klappenF.x);
+    this.klappen.forEach((k, i) => { k.t.rotation.y = k.w * auf * (1 + 0.02 * Math.sin(this.zeit * 21 + i * 2)); });
+    this.zellAus += (Math.max(this.zellZiel || 0, o) - this.zellAus) * Math.min(1, 8 * dt); const za = this.zellAus < 0.002 ? 0 : this.zellAus;
+    for (let i = 0; i < 6; i++) { const z = this.zellenTeil[i]; if (z) z.position.set(z.userData.ort.x, z.userData.ort.y + (w(i) * 0.4 + 0.002 * za), z.userData.ort.z - 0.012 * za + w(i + 3) * 0.4); }
+    // Energiekern vor der Mündung
+    this.energie.visible = o > 0.05;
+    if (this.energie.visible) { const p = 1 + 0.12 * Math.sin(this.zeit * 17) + 0.06 * Math.sin(this.zeit * 41); this.energie.position.x = 0.026 * o; this.energie.scale.setScalar(o * p); this.energieSchein.scale.setScalar(0.15); }
+    // Dampf: beim Öffnen ein kräftiger Stoß, danach kleine Stöße
+    if (o > 0.25 && this.dampf.length && (this.dampfUhr -= dt) <= 0) {
+      this.dampfUhr = o < 0.97 ? 0.035 : 0.16 + Math.random() * 0.3;
+      const p = this.dampf[this.dampfNr = (this.dampfNr + 1) % this.dampf.length], n = this.ventile[this.dampfNr % this.ventile.length].position, u = p.userData;
+      p.position.copy(n); u.t = 0; u.v.set(-0.10 - Math.random() * 0.08, 0.20 + Math.random() * 0.12, Math.sign(n.z) * (0.16 + Math.random() * 0.08)); p.material.rotation = Math.random() * 6; p.visible = true;
+    }
+    for (const p of this.dampf) if (p.visible) { const u = p.userData; u.t += dt / 0.6; p.position.addScaledVector(u.v, dt); u.v.multiplyScalar(1 - 2.2 * dt); p.scale.setScalar(0.018 + 0.095 * Math.sqrt(Math.min(1, u.t))); p.material.opacity = 0.5 * Math.max(0, 1 - u.t); p.visible = u.t < 1; }
   }
   sieg() { this.siegUhr = 1; }
   // F: er betrachtet das Gewehr von beiden Seiten; selten sieht er stattdessen ins Magazin, wirft die Münze oder lässt das Gewehr kreisen
+  ruhe() { this.schau = null; }
   inspiziere(nr = Math.random()) { if (!this.schau) this.schau = { t: 0, art: nr < 0.7 ? 'seiten' : nr < 0.8 ? 'magazin' : nr < 0.9 ? 'muenze' : 'kreis' }; }
   // Warten: nach ein paar ruhigen Sekunden prüft er das Magazin oder wirft eine Münze. Jede Eingabe bricht ab
   warten(dt, ruhig) {
@@ -604,11 +726,12 @@ export class Schuss {
       R.z + F.z.x + lp * 0.04 - hb * 0.12);
     this.beiseite += (this.beiseiteZiel - this.beiseite) * Math.min(1, 18 * dt); this.beiseiteZiel = 0; if (this.beiseite < 0.002) this.beiseite = 0;
     const bs = this.beiseite, st = spieler.stuetz || 0, rl = Math.sin((spieler.rolle || 0) * Math.PI);
-    const da = Math.abs(this.dreh); G.position.x -= da * 0.1; G.position.y += da * 0.07; G.position.z -= da * 0.04;
+    const da = Math.abs(this.dreh); G.position.x -= da * 0.1; G.position.y += da * 0.07; G.position.z -= da * 0.1;
     G.position.x -= bs * 0.34; G.position.y -= bs * 0.16 + st * 0.05 + rl * 0.25; G.position.z += bs * 0.06;
     if (st > 0.01 && this.handL && !laedt) this.handL.position.set(-0.2 * st, -0.07 * st, 0.1 * st);   // eine Hand stützt sich ab
-    G.rotation.set(dreher + atem * 0.012 + this.pruef * 0.22 + 0.05 * (1 - zf) + F.nick.x + lp * 0.3 + s.y * 0.6 - this.renn * 0.25 - hb * 0.3 + bs * 0.35 + rl * 0.7, this.DREH * (1 - zf) + s.x * 0.8 + this.renn * 0.3 + hb * 0.6 - lp * 0.12 + F.gier.x - this.pruef * 0.2 + this.dreh * 0.75 + bs * 0.5, F.roll.x + this.dreh * 0.35 + bs * 0.55 + st * 0.3 + S * 0.09 - this.pruef * 0.35 - lp * 0.38 - (spieler.slide ? 0.16 : 0) + Math.sin(ph) * 0.02 * gang * ruhig + hb * 0.9);
+    G.rotation.set(dreher + atem * 0.012 + this.pruef * 0.22 + 0.05 * (1 - zf) + F.nick.x + lp * 0.3 + s.y * 0.6 - this.renn * 0.25 - hb * 0.3 + bs * 0.35 + rl * 0.7, this.DREH * (1 - zf) + s.x * 0.8 + this.renn * 0.3 + hb * 0.6 - lp * 0.12 + F.gier.x - this.pruef * 0.2 + this.dreh * (this.dreh > 0 ? 0.6 : 0.4) + bs * 0.5, F.roll.x + this.dreh * (this.dreh > 0 ? -0.35 : 0.8) + bs * 0.55 + st * 0.3 + S * 0.09 - this.pruef * 0.35 - lp * 0.38 - (spieler.slide ? 0.16 : 0) + Math.sin(ph) * 0.02 * gang * ruhig + hb * 0.9);
     this.oeffnen(dt, kick);
+    if (this.handR) this.handR.visible = !(this.axt.visible && G.visible);   // beim Hieb hält sie die Axt
 
     // Mündungsblitz
     // show first, then fade: even at a slow frame rate every shot gets one frame of flash
@@ -698,10 +821,10 @@ export class Schuss {
     this.splitter.schritt(dt);
 
     // Funken fallen
-    let lebt = false;
+    let lebt = 0;
     for (let i = 0; i < this.nF; i++) {
       if (this.fLeben[i] <= 0) continue;
-      lebt = true;
+      lebt++;
       this.fLeben[i] -= dt / this.fDauer[i];
       if (this.fLeben[i] <= 0) { this.fLeben[i] = 0; continue; }
       this.fVel[i * 3 + 1] -= 16 * dt;
@@ -709,7 +832,7 @@ export class Schuss {
       if (this.fPos[i * 3 + 1] < 0.03) { this.fPos[i * 3 + 1] = 0.03; this.fVel[i * 3 + 1] *= -0.35; }
     }
     if (lebt || this.funkenLief) { this.fAttrP.needsUpdate = true; this.fAttrL.needsUpdate = true; this.fAttrF.needsUpdate = true; }
-    this.funkenLief = lebt;
+    this.funkenLief = lebt > 0; this.funken.material.visible = lebt > 0; this.fZahl = lebt;
   }
 
   groesse(w, h) {
@@ -792,13 +915,55 @@ function sternTextur() {
   return t;
 }
 
+// Weicher Punkt für Dampf (gezeichnete Wolke) und Schein
+function weichBild(wolke) {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  const punkt = (a, b, r, s) => { const g = x.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, `rgba(255,255,255,${s})`); g.addColorStop(wolke ? 0.7 : 0.3, `rgba(255,255,255,${s * (wolke ? 0.8 : 0.3)})`); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); };
+  if (wolke) for (const [a, b, r] of [[32, 36, 20], [20, 32, 13], [44, 30, 14], [32, 22, 13]]) punkt(a, b, r, 0.8); else punkt(32, 32, 32, 1);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+// Beschriftung des Gewehrs auf einer Tafel 512 × 512; die Felder stehen in werkzeuge/blender/waffe.py (aufkleber)
+function tafelBild() {
+  const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d'); x.scale(2, 2);
+  const tinte = '#2b2a33', orange = '#ff6a14', schrift = (t, a, b, g, f = tinte, w = 0) => { x.fillStyle = f; x.font = `800 ${g}px "Barlow Condensed","Arial Narrow",Arial,sans-serif`; x.textBaseline = 'middle'; x.fillText(t, a, b, w || undefined); };
+  // Seriennummer mit Strichcode
+  schrift('GG-09', 6, 23, 34, tinte, 84); x.fillStyle = orange; x.fillRect(96, 8, 5, 29); schrift('SN 2291-F', 108, 15, 17, tinte, 74); schrift('STATION 9', 108, 32, 14, tinte, 74);
+  for (let i = 0, a = 190; a < 250; i++) { const b = 1.5 + (i * 7 % 5) * 0.9; x.fillStyle = tinte; x.fillRect(a, 9, b, 28); a += b + 1.4 + (i * 3 % 4) * 0.8; }
+  // Sicherheitsstreifen
+  x.save(); x.beginPath(); x.rect(2, 50, 188, 24); x.clip(); x.fillStyle = orange; x.fillRect(0, 48, 192, 28); x.fillStyle = tinte; for (let i = -1; i < 9; i++) { x.beginPath(); x.moveTo(i * 24, 76); x.lineTo(i * 24 + 12, 76); x.lineTo(i * 24 + 26, 48); x.lineTo(i * 24 + 14, 48); x.fill(); } x.restore();
+  // Überhitzung: gelbes Dreieck mit Flamme
+  x.lineJoin = 'round'; x.beginPath(); x.moveTo(64, 92); x.lineTo(118, 184); x.lineTo(10, 184); x.closePath(); x.fillStyle = tinte; x.strokeStyle = tinte; x.lineWidth = 14; x.stroke(); x.fill(); x.fillStyle = '#ffc21a'; x.strokeStyle = '#ffc21a'; x.lineWidth = 3; x.beginPath(); x.moveTo(64, 98); x.lineTo(112, 180); x.lineTo(16, 180); x.closePath(); x.stroke(); x.fill();
+  x.fillStyle = tinte; x.beginPath(); x.moveTo(66, 114); x.bezierCurveTo(70, 132, 90, 140, 88, 158); x.bezierCurveTo(87, 172, 76, 177, 64, 177); x.bezierCurveTo(50, 177, 40, 170, 41, 156); x.bezierCurveTo(42, 146, 50, 144, 51, 134); x.bezierCurveTo(56, 138, 58, 142, 58, 146); x.bezierCurveTo(66, 138, 68, 126, 66, 114); x.fill();
+  x.fillStyle = '#ffc21a'; x.beginPath(); x.moveTo(65, 148); x.bezierCurveTo(68, 156, 76, 159, 74, 167); x.bezierCurveTo(72, 175, 58, 175, 56, 167); x.bezierCurveTo(55, 160, 64, 157, 65, 148); x.fill();
+  schrift('HOT VENT', 20, 200, 18, tinte, 88);
+  // Auslass mit Pfeil
+  schrift('VENT', 134, 104, 30, orange, 60); x.fillStyle = orange; x.beginPath(); x.moveTo(204, 104); x.lineTo(222, 90); x.lineTo(222, 99); x.lineTo(250, 99); x.lineTo(250, 109); x.lineTo(222, 109); x.lineTo(222, 118); x.fill();
+  // die 9 der Wache im Ring
+  x.strokeStyle = orange; x.lineWidth = 7; x.beginPath(); x.arc(176, 176, 40, 0, 6.3); x.stroke(); schrift('9', 161, 179, 66, tinte);
+  // Patchs Handschrift: mit dem Lackstift, dazu sein Kreuz-Gesicht. Zweimal, links und rechts
+  for (const [ox, oy, f] of [[256, 0, '#e2571b'], [256, 112, '#1f9d8c']]) {
+    x.save(); x.translate(ox, oy); x.strokeStyle = f; x.lineWidth = 6.5; x.lineCap = 'round'; x.beginPath();
+    const zug = (...p) => { x.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 4) x.quadraticCurveTo(p[i], p[i + 1], p[i + 2], p[i + 3]); };
+    zug(22, 86, 24, 52, 30, 22); zug(16, 30, 58, 4, 58, 32, 54, 54, 27, 56); zug(86, 58, 66, 46, 62, 68, 64, 88, 84, 64, 86, 60, 86, 60, 84, 84, 96, 78); zug(112, 34, 106, 70, 112, 78, 116, 82, 124, 74); zug(98, 52, 110, 50, 124, 48); zug(150, 58, 134, 48, 130, 68, 132, 88, 154, 72); zug(168, 22, 162, 52, 162, 80); zug(163, 66, 178, 44, 182, 60, 180, 74, 186, 80); zug(18, 100, 100, 88, 192, 98);
+    x.stroke(); x.lineWidth = 5; x.strokeRect(206, 30, 40, 34); x.beginPath(); zug(217, 42, 217, 46, 217, 50); zug(235, 42, 235, 46, 235, 50); zug(216, 56, 226, 62, 236, 56); zug(226, 30, 226, 24, 226, 18); x.stroke(); x.restore();
+  }
+  // Kratzer und abgeplatzter Lack
+  let saat = 77; const z = () => (saat = (saat * 16807) % 2147483647) / 2147483647;
+  for (const [ox, oy, b, h, n] of [[0, 256, 256, 128, 26], [256, 256, 256, 128, 24]]) for (let i = 0; i < n; i++) {
+    const a = ox + 8 + z() * (b - 20), e = oy + (z() < 0.6 ? (z() < 0.5 ? 5 + z() * 10 : h - 15 + z() * 9) : 10 + z() * (h - 20));
+    if (z() < 0.45) { x.strokeStyle = `rgba(70,62,66,${0.35 + 0.4 * z()})`; x.lineWidth = 0.8 + z() * 1.4; x.beginPath(); x.moveTo(a, e); x.lineTo(Math.min(ox + b - 3, a + 10 + z() * 34), Math.max(oy + 3, Math.min(oy + h - 3, e - 9 + z() * 12))); x.stroke(); }
+    else { const r = 2 + z() * 5; for (const [q, f] of [[1.35, 'rgba(255,250,238,0.9)'], [1, '#55505a']]) { x.fillStyle = f; x.beginPath(); for (let k = 0; k < 7; k++) x.lineTo(a + Math.cos(k * 0.9) * r * q * (0.7 + 0.6 * ((k * 37 + i * 13) % 10) / 10) * 1.3, e + Math.sin(k * 0.9) * r * q * (0.6 + 0.5 * ((k * 17 + i * 7) % 10) / 10)); x.fill(); } }
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; return t;
+}
+
 // Wohin trifft ein Strahl? Liefert { t, punkt, normale, kasten } – Häuser, Autos, Boden.
 export function ziele(raum, o, d, max, extra) {
   let t = max, kasten = null;
   const tr = raum.strahl(o.x, o.y, o.z, d.x, d.y, d.z, max, extra);
   if (tr) { t = tr.t; kasten = tr.kasten; }
   let boden = false;
-  if (d.y < -1e-6) { const tb = -o.y / d.y; if (tb < t) { t = tb; kasten = null; boden = true; } }
+  { const tb = raum.bodenStrahl(o.x, o.y, o.z, d.x, d.y, d.z); if (tb < t) { t = tb; kasten = null; boden = true; } }
   if (!kasten && !boden) return { t: max, punkt: o.clone().addScaledVector(d, max), normale: null, kasten: null };
   const punkt = o.clone().addScaledVector(d, t), normale = new THREE.Vector3(0, 1, 0);
   if (kasten) {

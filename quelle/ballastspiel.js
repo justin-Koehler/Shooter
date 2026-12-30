@@ -11,7 +11,7 @@ const RADTEXT = { antrieb: 'DRIVE locked in', einschlag: 'IMPACT locked in', tra
 export function baueBallast(c) {
   const { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, schuss, raum, scene, handy } = c, haken = c.haken || [];
   const b = new Ballast(), bild = new Ballastbild({ schuss, scene, haken, handy });
-  let ziel = null, zug = null, rammTakt = 0, weg = 0, funke = 0, versuch = 0, hatDarf = true, geruettelt = 0, rammVon = null;
+  let ziel = null, zug = null, rammTakt = 0, weg = 0, funke = 0, versuch = 0, hatDarf = true, geruettelt = 0, rammVon = null, chefDa = false;
   const k = spieler.k, S = () => gefecht.schlacht;
   const beben = (v, max = 1.6) => { spieler.beben = Math.min(max, spieler.beben + v); };
   const richtung = () => (b.tempo > 1 ? Math.atan2(-b.vx, -b.vz) : spieler.gier);
@@ -60,10 +60,11 @@ export function baueBallast(c) {
     // langsam und ein Roboter im Fadenkreuz: heranziehen; im Lauf geht das Schwingen vor
     if (rob && (!ziel || (b.tempo < 8 && k.boden))) {
       const g = rob.g; b.ziehUhr = Z.abklingen; b.seilUhr = BALLAST.seil.abklingen; bild.werfen(); klang.hakenFest();
-      if (leicht(g) && S().ziehe(g, k.x, k.z, Z.tempo, 2.2 + g.a.r, k.y + 0.6)) { S().betaeube(g, 0.8 + rob.t / Z.tempo); zug = g; zug.bZug = rob.t / Z.tempo + 0.25; } else anzeige.hinweis('Too heavy for the cable', 1.2);
+      if (leicht(g) && S().ziehe(g, k.x, k.z, Z.tempo, 2.2 + g.a.r, k.y + 0.6)) { S().betaeube(g, 0.8 + rob.t / Z.tempo); zug = g; zug.bZug = rob.t / Z.tempo + 0.25; } else { bild.schwer(); zug = g; zug.bZug = 0.7; klang.kette(); anzeige.hinweis('Too heavy for the cable', 1.2); }
+      schuss.funkenWurf(_p.set(g.k.x, g.k.y + g.a.h * 0.6, g.k.z), _n.set(0, 0.6, 0), 16, WARM, 7);
       return true;
     }
-    if (ziel && b.anker(ziel, k)) { bild.werfen(); klang.hakenFest(); beben(0.15); return true; }
+    if (ziel && b.anker(ziel, k)) { bild.werfen(); klang.hakenFest(); beben(0.15); spieler.fovKick = 2; schuss.funkenWurf(_p.set(b.seil.x, b.seil.y, b.seil.z), _n.set(k.x - b.seil.x, 1, k.z - b.seil.z).normalize(), 26, WARM, 8); return true; }
     return false;
   }
 
@@ -94,7 +95,7 @@ export function baueBallast(c) {
     ramme: () => { klang.ansturm(); beben(0.3); spieler.fovKick = 5; },
     sturz: () => klang.schwung(true),
     bremse: (e) => {
-      bild.bremse(); klang.erdstoss(e.bricht); beben(0.35 + e.tempo * 0.045); c.halt(e.bricht ? 0.06 : 0.02); if (e.bricht && c.schlagbild) c.schlagbild();
+      bild.bremse(); if (spieler.wackeln) spieler.rueckstoss -= 0.03 + 0.05 * Math.min(1, e.tempo / 17); klang.erdstoss(e.bricht); beben(0.35 + e.tempo * 0.045); c.halt(e.bricht ? 0.06 : 0.02); if (e.bricht && c.schlagbild) c.schlagbild();
       const t = welle(e.radius, e.schaden, e.stoss, TUERKIS, e.bricht ? 4 : 2); heldenbild.ring(k.x, k.z, e.radius * 0.6, WARM, 0.4, 0.16, k.y);
       if (e.bricht) for (const g of t) S().betaeube(g, 0.8);
       if (t.length) { klang.marker(t.some((g) => g.leben <= 0)); anzeige.treffer(false, t.some((g) => g.leben <= 0)); }
@@ -126,7 +127,7 @@ export function baueBallast(c) {
       motor(false);
       if (grund === 'pause') return;
       b.abbruch(); ziel = zug = null; spieler.fovPlus = 0;
-      if (grund === 'wechsel') { held.schirm = null; bild.zeige(false); }
+      held.schutz = 0; if (grund === 'wechsel') { held.schirm = null; bild.zeige(false); }
     },
     bewege(dt, vor, seit, extra) {
       const g = b.stossend ? extra && extra.filter((x) => !(x.robot && x.klein)) : extra;
@@ -136,7 +137,8 @@ export function baueBallast(c) {
       return true;
     },
     schritt(dt, darf) {
-      const umschalt = eingabe.war('umschalt'), knopf = eingabe.war('ausweichen'), kraft = eingabe.war('kraft'), ulti = eingabe.war('super'), nah = eingabe.war('nahkampf'); eingabe.war('rechts');
+      const umschalt = eingabe.war('umschalt'), knopf = eingabe.war('ausweichen'), kraft = eingabe.war('kraft'), ulti = eingabe.war('super'), schau = eingabe.war('schau'), nah = eingabe.war('nahkampf'); eingabe.war('rechts');
+      if (schau) bild.ansehen();
       if (!darf) { if (hatDarf) { b.ruhe(); los('los'); } hatDarf = false; b.schritt(dt, { boden: k.boden }); }
       else {
         hatDarf = true;
@@ -165,14 +167,16 @@ export function baueBallast(c) {
     },
     bild(dt) {
       if (!b.seil && b.seilUhr <= 0) { kamera.getWorldPosition(_o); kamera.getWorldDirection(_d); ziel = Ballast.ziel(haken, _o, _d, raum); } else ziel = null;
-      bild.schritt(dt, b, kamera, spieler, ziel, zug);
+      const da = gefecht.schlacht.gegner.filter((g) => g.leben > 0), chef = da.some((g) => g.boss); if (chefDa && !chef && !held.tot) bild.nachBoss = 1; chefDa = chef;
+      bild.schritt(dt, b, kamera, spieler, ziel, zug, held.leben / held.max, !da.some((g) => Math.hypot(g.k.x - k.x, g.k.z - k.z) < 30));
     },
     anzeige() {
+      held.schutz = b.schild ? b.schild.punkte : 0;   // turquoise part of the life bar
       const kmh = Math.round(b.tempo * 3.6), B = BALLAST, da = RAEDER.filter((r) => b.rad[r]).length + (b.rad.antrieb ? 0 : b.antrieb * 0.99);
       return {
-        munition: { zahl: kmh, knapp: false, balken: Math.min(1, b.tempo / B.lauf.max) },
-        chips: [{ a: b.laedt ? b.ladung : 1 - b.warte / B.schiene.pause, an: b.laedt }, { a: 1 - b.seilUhr / B.seil.abklingen, an: !!b.seil }, { a: 1 - b.bremsUhr / B.bremse.abklingen, an: !!b.schild }],
-        ulti: { voll: b.phase === 'abklingen' ? 0 : da / 3, bereit: b.bereit, aktiv: b.aktiv ? b.ultiRest / B.ulti.dauer : 0 },
+        munition: { zahl: kmh, einheit: ' KM/H', hitze: Math.min(1, b.tempo / B.lauf.max), marke: B.ramme.ab / B.lauf.max, stufe: b.aktiv ? 'weiss' : b.tempo >= B.ramme.ab ? 'heiss' : b.tempo > B.ramme.ab * 0.6 ? 'warm' : 'kalt' },
+        chips: [{ a: b.laedt ? b.ladung : 1 - b.warte / B.schiene.pause, an: b.laedt }, { a: 1 - b.seilUhr / B.seil.abklingen, an: !!b.seil }, { a: 1 - b.bremsUhr / B.bremse.abklingen, s: b.bremsUhr, an: !!b.schild }],
+        ulti: { teile: RAEDER.map((r, i) => (b.rad[r] ? 1 : i ? 0 : b.antrieb * 0.99)), voll: b.phase === 'abklingen' ? 0 : da / 3, bereit: b.bereit, aktiv: b.aktiv ? b.ultiRest / B.ulti.dauer : 0 },
         spalt: 12 + Math.min(12, b.tempo * 0.6), laedt: 0,
       };
     },

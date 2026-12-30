@@ -14,85 +14,93 @@ def gesicht(K, F, uv, r, bild, ab=0.006, wolbung=0.006, n=3.4, dick=0.006, ecken
 
 
 def medi(F):
-    """Schwebende Reparaturdrohne mit Haube und zwei Flügeln; Ursprung in der Mitte."""
-    K = Kissen((0, 0, 0), (0.122, 0.098, 0.105), 2.9)
-    T = [K.netz('rumpf', F['creme'], 10)]
-    G, D, do = gesicht(K, F, (0, -0.004), (0.090, 0.060), (0.146, 0.088))
+    """Schwebende Reparaturdrohne: große weiche Kugel, Heiltank auf dem Rücken, Stummelflügel, ein Reparaturarm; Ursprung in der Mitte."""
+    K = Kissen((0, 0, 0), (0.168, 0.148, 0.146), 2.35)
+    T = [K.netz('rumpf', F['weiss'], 12)]
+    G, D, do = gesicht(K, F, (0, 0.006), (0.128, 0.088), (0.214, 0.138), 0.006, 0.008, 2.6, 0.007, 36, (10, 7))
     T += G
-    # Haube: cremefarbenes Käppchen mit orangem Band und Plus
-    H_ = Kissen((0, 0.016, 0.118), (0.080, 0.062, 0.040), 3.0, lambda q: (1 + 0.10 * q.z, 1 + 0.05 * q.z))
-    T.append(H_.netz('haube', F['creme'], 8))
-    T.append(drehteil('haubenband', [(0.070, 0), (0.079, 0.003), (0.079, 0.017), (0.070, 0.020)], (0, 0, 0), Z, F['orange'], 28, zu=True))
-    for q in T[-1].data.vertices:
-        q.co = V(q.co.x * 1.06, q.co.y * 0.86 + 0.012, q.co.z + 0.086)
-    T.append(relief('plus', H_, 'v', (0, 0.004), PLUS, 0.0155, F['orange'], 0.005, 0.002, 1, 0.0012))
-    # Flügelgelenke, Heilstrahler unten, Greiferchen
-    for x in (-1, 1):
-        T.append(buchse('gelenk', (x * 0.108, 0.010, 0.016), (x * 0.136, 0.010, 0.016), 0.026, F['dunkel'], 0.005, 16))
-        a = V(x * 0.052, -0.010, -0.090)
-        T.append(glied('beinchen', [a, a + V(x * 0.014, -0.004, -0.030), a + V(x * 0.006, -0.018, -0.055)], [0.0085, 0.0080, 0.0070], F['dunkel'], (0, -1, 0), 8, 2.0, True, 2))
-        T.append(kugelform('fuesschen', a + V(x * 0.006, -0.020, -0.060), (0.013, 0.015, 0.009), F['orange'], u=10, v=6))
-    T.append(drehteil('strahler', [(0, 0.02), (0.034, 0.02), (0.040, 0.0), (0.036, -0.016), (0.026, -0.016), (0.024, -0.010), (0, -0.010)], (0, 0.010, -0.104), Z, F['orange'], 20))
-    T.append(drehteil('strahlerlicht', [(0.025, -0.011), (0.014, -0.020), (0, -0.023)], (0, 0.010, -0.104), Z, F['mint'], 16))
-    T.append(platte('heck', K, 'h', (0, 0), (0.062, 0.050), F['orange'], 0.007, 0.004, 0.003, 3.0, 24, 1))
-    T.append(relief('heckplus', K, 'h', (0, 0), PLUS, 0.019, F['creme'], 0.011, 0.0, 1, 0.0012))
+    T.append(torus('bauchband', (0, 0.006, -0.088), Z, 0.142, 0.010, F['mintlack'], 34, 6))
+    # Heiltank: durchsichtiges Rohr quer auf dem Rücken, mit Kappen und Haltebügeln
+    t0 = V(0, 0.074, 0.166)
+    T += [buchse('tank', t0 - X * 0.100, t0 + X * 0.100, 0.060, F['mint'], 0.012, 26), torus('tankbuegel', t0 - X * 0.034, X, 0.061, 0.0065, F['dunkel'], 24, 5), torus('tankbuegel', t0 + X * 0.034, X, 0.061, 0.0065, F['dunkel'], 24, 5)]
+    for x in (-1, 1): T.append(drehteil('tankkappe', [(0, 0.088), (0.064, 0.088), (0.067, 0.092), (0.064, 0.106), (0.046, 0.114), (0, 0.116)], t0, X * x, F['weiss'], 26)); T.append(drehteil('tankventil', [(0.018, 0.112), (0.018, 0.130), (0.012, 0.134), (0, 0.134)], t0, X * x, F['rosa' if x > 0 else 'messing'], 12))
+    T.append(glied('schlauch', [t0 + V(0.118, -0.004, 0), t0 + V(0.158, -0.050, -0.020), V(0.176, 0.010, -0.060), V(0.140, -0.040, -0.104)], [0.010] * 4, F['gummi'], Z, 8, 2.0, True, 4))
+    # Rotes Plus auf der Stirn, Pflaster, Herz
+    q = K.p('o', 0, -0.066)[0]
+    T.append(platte('plusscheibe', K, 'o', (0, -0.062), (0.040, 0.040), F['rosa'], 0.006, 0.003, 0.002, 2.0, 24, 2)); T.append(relief('plus', K, 'o', (0, -0.062), PLUS, 0.017, F['weiss'], 0.011, 0.0, 1, 0.0014))
+    T += pflaster(K, 'l', (-0.050, 0.070), 0.036, F, 0.5) + pflaster(K, 'h', (0.060, -0.060), 0.034, F, -0.6)
+    T.append(form('herz', K, 'r', (0.040, 0.052), [(0.030 * a, 0.030 * b) for a, b in ((0, -1), (-0.62, -0.38), (-1, 0.22), (-0.78, 0.74), (-0.36, 0.80), (0, 0.42), (0.36, 0.80), (0.78, 0.74), (1, 0.22), (0.62, -0.38))], F['rosa'], 0.2))
+    # Strahler unten
+    T.append(drehteil('strahler', [(0, 0.02), (0.050, 0.02), (0.060, 0.0), (0.054, -0.022), (0.040, -0.022), (0.036, -0.012), (0, -0.012)], (0, 0.006, -0.146), Z, F['mintlack'], 24))
+    T.append(drehteil('strahlerlicht', [(0.037, -0.013), (0.020, -0.026), (0, -0.030)], (0, 0.006, -0.146), Z, F['mint'], 18))
+    # Ein Reparaturarm vorn unten: zwei Glieder, Lötspitze
+    a, e, h = V(-0.104, -0.060, -0.112), V(-0.176, -0.118, -0.150), V(-0.120, -0.206, -0.126)
+    T += [kugelform('armkugel', a, (0.024,) * 3, F['dunkel'], u=14, v=10), buchse('oberarm', a, e, 0.013, F['weiss'], 0.003, 12), kugelform('armkugel', e, (0.018,) * 3, F['mintlack'], u=12, v=8), buchse('unterarm', e, h, 0.0115, F['metall'], 0.003, 12), buchse('loetkolben', h, h + (h - e).normalized() * 0.034, 0.015, F['rosa'], 0.004, 14), stab('loetspitze', h + (h - e).normalized() * 0.03, h + (h - e).normalized() * 0.066, 0.006, F['kupfer'], 10, r2=0.0015)]
 
     def fluegel(s):
-        g = V(s * 0.134, 0.010, 0.016)
-        L = [kugelform('kugel', g + X * s * 0.004, (0.020,) * 3, F['dunkel'], u=12, v=8)]
-        for i, (w, l, f) in enumerate(((38, 0.125, 'orange'), (12, 0.110, 'creme'), (-14, 0.085, 'creme'))):
-            d = V(s * math.cos(RAD(w)), 0.10, math.sin(RAD(w))).normalized()
-            a = g + d * 0.014
-            L.append(glied('feder', [a, a + d * l * 0.35, a + d * l * 0.75, a + d * l], [(0.010, 0.007), (0.020, 0.009), (0.022, 0.008), (0.012, 0.005)], F[f], (0, -1, 0), 10, 2.4, True, 2))
-        d = V(s * math.cos(RAD(38)), 0.10, math.sin(RAD(38))).normalized()
-        L.append(platte('federlicht', Ebene(g + d * 0.088 - Y * 0.0085, d * s, Z), '', (0, 0), (0.018, 0.0055), F['mint'], 0.0015, 0.003, 0.0006, 2.0, 12, 1))
+        g = V(s * 0.166, 0.030, 0.030)
+        d = V(s, 0.10, 0.24).normalized()
+        L = [kugelform('kugel', g, (0.026,) * 3, F['dunkel'], u=14, v=10), glied('fluegel', [g + d * 0.014, g + d * 0.050, g + d * 0.092, g + d * 0.118], [(0.024, 0.010), (0.046, 0.013), (0.042, 0.011), (0.020, 0.006)], F['weiss'], Z, 16, 2.6, True, 3),
+             glied('fluegelkante', [g + d * 0.030 - Y * 0.042, g + d * 0.070 - Y * 0.050, g + d * 0.108 - Y * 0.034], [0.0075, 0.0085, 0.0065], F['mintlack'], Z, 8, 2.0, True, 3), kugelform('fluegellicht', g + d * 0.118, (0.010,) * 3, F['mint'], u=10, v=8)]
         return L, g
     fl, gl = fluegel(1); fr, gr = fluegel(-1)
     return baue('patch_medi', {'teile': T, 'kinder': {'fluegel_l': {'teile': fl, 'ort': gl}, 'fluegel_r': {'teile': fr, 'ort': gr}, 'display': {'teile': D, 'ort': do}}})
 
 
 def buddy(F):
-    """Kleines Geschütz auf zwei Vogelbeinen."""
-    H0 = V(0, 0, 0.345)
-    T = [Kissen((0, 0, 0.290), (0.092, 0.080, 0.050), 3.2).netz('becken', F['dunkel'], 6),
-         drehteil('drehkranz', [(0, 0), (0.070, 0), (0.078, 0.006), (0.078, 0.018), (0, 0.018)], (0, 0, 0.327), Z, F['orange'], 24)]
+    """Kleines freches Geschütz: gepanzerter Kasten, übergroßer Lauf, Munitionskasten, Schulterplatten, zwei Stampfbeine."""
+    H0 = V(0, 0, 0.305)
+    T = [Kissen((0, 0, 0.255), (0.112, 0.096, 0.054), 3.6).netz('becken', F['dunkel'], 8),
+         drehteil('drehkranz', [(0, 0), (0.088, 0), (0.097, 0.006), (0.097, 0.020), (0, 0.020)], (0, 0, 0.291), Z, F['orange'], 26)]
     for x in (-1, 1):
-        T.append(buchse('hueftlager', (x * 0.080, 0, 0.285), (x * 0.104, 0, 0.285), 0.040, F['stahl'], 0.006, 16))
-    K = Kissen((0, 0, 0.480), (0.158, 0.135, 0.118), 3.3, lambda q: (1 - 0.05 * q.z, 1))
-    C = [K.netz('kopf', F['creme'], 10), balg('hals', H0, H0 + Z * 0.040, 0.060, 2, F['gummi'], 18)]
-    G, D, do = gesicht(K, F, (0, -0.012), (0.116, 0.070), (0.190, 0.106))
+        T.append(buchse('hueftlager', (x * 0.098, 0, 0.250), (x * 0.126, 0, 0.250), 0.046, F['stahl'], 0.006, 18))
+    K = Kissen((0, 0, 0.440), (0.176, 0.150, 0.122), 5.0, lambda q: (1 - 0.10 * q.z, 1 - 0.06 * q.z))
+    C = [K.netz('kopf', F['creme'], 12), balg('hals', H0, H0 + Z * 0.034, 0.074, 2, F['gummi'], 20)]
+    G, D, do = gesicht(K, F, (0, -0.016), (0.128, 0.070), (0.212, 0.108), 0.006, 0.004, 5.0, 0.008)
     C += G
-    # Rohr auf dem Kopf mit orangem Sattel
-    a = V(0, 0.02, 0.632)
-    C.append(klotz('sattel', (0.110, 0.150, 0.060), V(0, 0.030, 0.600), X, Z, F['orange'], 0.018, 3))
-    C.append(buchse('rohrmantel', a + Y * 0.075, a - Y * 0.090, 0.046, F['creme'], 0.010, 22))
-    C.append(buchse('rohr', a - Y * 0.085, a - Y * 0.180, 0.028, F['dunkel'], 0.004, 18))
-    C.append(drehteil('mund', [(0, 0), (0.040, 0), (0.046, 0.006), (0.046, 0.040), (0.040, 0.046), (0.024, 0.046), (0.022, 0.020), (0, 0.020)], a - Y * 0.172, -Y, F['orange'], 22))
-    C.append(drehteil('mundlicht', [(0.0225, 0.021), (0, 0.024)], a - Y * 0.172, -Y, F['mint'], 14))
-    C.append(torus('rohrring', a - Y * 0.045, Y, 0.046, 0.006, F['orange'], 22, 6))
-    for x, s in ((1, 'l'), (-1, 'r')):
-        c = V(x * 0.146, 0, 0.476)
-        C.append(drehteil('ohr', [(0, 0), (0.056, 0), (0.060, 0.006), (0.060, 0.022), (0.052, 0.031), (0.030, 0.033), (0.028, 0.029), (0, 0.029)], c, X * x, F['orange'], 22))
-        C.append(drehteil('ohrlicht', [(0.026, 0.026), (0.022, 0.034), (0, 0.037)], c, X * x, F['mint'], 14))
-    C.append(platte('ruecken', K, 'h', (0, 0), (0.090, 0.066), F['orange'], 0.008, 0.005, 0.004, 3.4, 26, 1))
-    C.append(relief('rueckenplus', K, 'h', (0, 0), PLUS, 0.024, F['creme'], 0.012, 0.0, 1, 0.0014))
+    C.append(klotz('stirnpanzer', (0.250, 0.030, 0.040), V(0, -0.142, 0.532), X, V(0, -0.5, 1), F['orange'], 0.010, 3))    # Augenbraue aus Stahl
+    for x in (-0.095, 0.095): C.append(drehteil('mutter', [(0.010, 0), (0.010, 0.007), (0.005, 0.008), (0, 0.008)], V(x, -0.150, 0.550), V(0, -0.5, 1), F['metall'], 6, winkel=30))
+    # Geschützlauf: dick, mit Kühlmantel und Mündungsbremse
+    a = V(0, 0.010, 0.628)
+    C += [klotz('sattel', (0.130, 0.190, 0.070), V(0, 0.022, 0.572), X, Z, F['dunkel'], 0.016, 3), buchse('verschluss', a + Y * 0.125, a - Y * 0.060, 0.066, F['orange'], 0.012, 26), buchse('verschlussende', a + Y * 0.146, a + Y * 0.120, 0.044, F['dunkel'], 0.008, 20), klotz('kammergriff', (0.050, 0.018, 0.018), a + V(-0.082, 0.070, 0.010), X, Z, F['metall'], 0.004, 2)]
+    L = [buchse('rohr', a - Y * 0.050, a - Y * 0.330, 0.034, F['dunkel'], 0.004, 20)]
+    for i in range(5): L.append(buchse('kuehlring', a - Y * (0.076 + 0.030 * i), a - Y * (0.092 + 0.030 * i), 0.048, F['metall' if i % 2 else 'stahl'], 0.003, 20))
+    L.append(drehteil('mund', [(0, 0), (0.044, 0), (0.056, 0.008), (0.056, 0.058), (0.048, 0.066), (0.030, 0.066), (0.027, 0.030), (0, 0.030)], a - Y * 0.290, -Y, F['orange'], 24)); L.append(drehteil('mundlicht', [(0.0275, 0.031), (0, 0.034)], a - Y * 0.290, -Y, F['warn'], 14))
+    for w in (0, 1, 2, 3): L.append(klotz('mundschlitz', (0.012, 0.028, 0.006), a - Y * 0.322 + V(math.cos(w * math.pi / 2 + 0.78), 0, math.sin(w * math.pi / 2 + 0.78)) * 0.0555, V(-math.sin(w * math.pi / 2 + 0.78), 0, math.cos(w * math.pi / 2 + 0.78)), V(math.cos(w * math.pi / 2 + 0.78), 0, math.sin(w * math.pi / 2 + 0.78)), F['fuge'], 0.002, 1))
+    # Munitionskasten rechts mit Gurt, Schulterplatten, Abschussstriche
+    m = V(-0.226, 0.034, 0.446)
+    C += [klotz('munition', (0.082, 0.150, 0.124), m, X, Z, F['gruen'], 0.010, 2), klotz('munitionsdeckel', (0.090, 0.158, 0.026), m + Z * 0.066, X, Z, F['dunkel'], 0.007, 2)]
+    E = Ebene(m - Y * 0.0755, X, Z); C.append(text('AMMO', E, 'v', (0, 0.012), 0.0165, F['gelb'], 0.002)); C.append(klotz('streifen', (0.060, 0.008, 0.003), m + V(0, -0.0755, -0.026), X, -Y, F['gelb'], 0.001, 1))
+    weg = lambda t: (m + V(0.010, -0.010, 0.074)).lerp(a + V(-0.056, 0.030, 0.0), t) + Z * 0.036 * math.sin(math.pi * t)
+    C.append(glied('gurtband', [weg(i / 6) - Z * 0.006 for i in range(7)], [(0.0045, 0.016)] * 7, F['fuge'], Y, 8, 4.0, True, 2))
+    for i in range(9):
+        q = weg(i / 8)
+        C.append(buchse('patrone', q - Y * 0.026, q + Y * 0.020, 0.0095, F['messing'], 0.002, 8)); C.append(stab('patronenspitze', q - Y * 0.026, q - Y * 0.042, 0.008, F['kupfer'], 8, r2=0.002))
+    for x in (-1, 1):
+        S = Kissen((x * 0.196, -0.012, 0.500), (0.050, 0.092, 0.060), 3.2, lambda q: (1 - 0.25 * q.z, 1 - 0.08 * q.z)) if x > 0 else Kissen((-0.182, -0.090, 0.516), (0.038, 0.046, 0.040), 3.2)
+        C.append(S.netz('schulterplatte', F['orange'], 8)); C += schrauben(S, 'l' if x > 0 else 'r', [(-0.045, 0.0), (0.045, 0.0)] if x > 0 else [(0, 0)], 0.009, F['metall'], F['fuge'])
+    for i in range(5):                                                      # vier Striche und der Querstrich
+        u, v, w, l = ((-0.062 + 0.020 * i), -0.050, 0.08 * math.sin(i * 2.1), 0.024) if i < 4 else (-0.032, -0.050, 1.25, 0.044)
+        C.append(platte('abschuss', K, 'l', (u, v), (0.0036, l), F['rot'], 0.0032 + 0.001 * (i == 4), 0.002, 0.0004, 6.0, 10, 1, dreh=w))
+    C.append(platte('ruecken', K, 'h', (0, -0.010), (0.104, 0.070), F['stahl'], 0.009, 0.005, 0.004, 5.0, 28, 1))
+    for i in range(4): C.append(platte('luefter', K, 'h', (0, -0.052 + 0.028 * i), (0.076, 0.007), F['fuge'], 0.0115, 0.0, 0.001, 4.0, 14, 1))
+    C += gemalt(K, 'l', (0.062, -0.052), 0.026, F, 'gelb', 0.002, 0.11)
 
     def bein(x):
-        P = V(x * 0.112, 0, 0.285); k = V(x * 0.124, 0.075, 0.178); A = V(x * 0.128, -0.005, 0.066)
+        P = V(x * 0.134, 0, 0.250); k = V(x * 0.150, 0.066, 0.158); A = V(x * 0.150, -0.006, 0.066)
         u, f = (k - P).normalized(), (A - k).normalized()
-        L = [buchse('hueftscheibe', P - X * x * 0.010, P + X * x * 0.034, 0.044, F['orange'], 0.008, 20),
-             buchse('schenkel', P + u * 0.03 + X * x * 0.006, k, 0.025, F['creme'], 0.006, 14, 0.021),
-             buchse('knie', k - X * 0.026, k + X * 0.026, 0.028, F['dunkel'], 0.005, 16),
-             stab('schienbein', k, A, 0.014, F['metall'], 12),
-             buchse('wade', k + f * 0.024, k + f * 0.070, 0.022, F['stahl'], 0.004, 14),
-             kugelform('knoechel', A, (0.022,) * 3, F['dunkel'], u=12, v=8)]
-        B = V(A.x, A.y - 0.016, 0)
-        L.append(drehteil('sohle', [(0, 0), (0.064, 0), (0.070, 0.005), (0.070, 0.016), (0, 0.016)], B, Z, F['gummi'], 22))
-        L.append(drehteil('fuss', [(0, 0.014), (0.070, 0.014), (0.076, 0.020), (0.076, 0.034), (0.066, 0.045), (0.044, 0.050), (0, 0.052)], B, Z, F['orange'], 22))
+        L = [buchse('hueftscheibe', P - X * x * 0.010, P + X * x * 0.040, 0.052, F['orange'], 0.009, 22),
+             buchse('schenkel', P + u * 0.03 + X * x * 0.006, k, 0.031, F['creme' if x > 0 else 'metall'], 0.006, 16, 0.027),
+             buchse('knie', k - X * 0.032, k + X * 0.032, 0.033, F['dunkel'], 0.005, 18),
+             stab('schienbein', k, A, 0.018, F['metall'], 12),
+             buchse('wade', k + f * 0.022, k + f * 0.074, 0.029, F['stahl'], 0.005, 16),
+             kugelform('knoechel', A, (0.026,) * 3, F['dunkel'], u=12, v=8)]
+        L.append(klotz('fuss', (0.112, 0.176, 0.046), V(A.x, A.y - 0.030, 0.037), X, Z, F['orange'], 0.014, 3, oben=(0.78, 0.72))); L.append(klotz('sohle', (0.120, 0.186, 0.018), V(A.x, A.y - 0.030, 0.009), X, Z, F['gummi'], 0.006, 2))
+        for q in (-1, 0, 1): L.append(klotz('zehe', (0.030, 0.040, 0.026), V(A.x + q * 0.038, A.y - 0.118, 0.018), X, Z, F['metall'], 0.007, 2))
         return L, P
     l, pl = bein(1); r, pr = bein(-1)
     return baue('patch_buddy', {'teile': T, 'kinder': {
-        'kopf': {'teile': C, 'ort': H0, 'kinder': {'muendung': {'punkt': True, 'ort': a - Y * 0.220}, 'display': {'teile': D, 'ort': do}}},
+        'kopf': {'teile': C, 'ort': H0, 'kinder': {'lauf': {'teile': L, 'ort': a}, 'muendung': {'punkt': True, 'ort': a - Y * 0.380}, 'display': {'teile': D, 'ort': do}}},
         'bein_l': {'teile': l, 'ort': pl}, 'bein_r': {'teile': r, 'ort': pr}}})
 
 

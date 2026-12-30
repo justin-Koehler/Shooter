@@ -3,10 +3,13 @@
 // hier leben nur die Dinge, die herumfliegen dürfen: Wrackteile zerstörter Roboter und Dinge auf der Straße.
 // Fehlt Jolt (lädt nicht, Gerät zu schwach), gibt es einfach keine Physik – das Spiel prüft `physik` auf null.
 
+import { ohne } from './kollision.js';
+
 // Dinge auf der Straße. form: 'zyl' (r, h) oder 'kasten' (hx, hy, hz = halbe Kanten); leben: hält so viel Schaden aus (nur Sprengfass)
 export const DINGE = {
   fass: { form: 'zyl', r: 0.3, h: 0.92, masse: 30, leben: 26, reib: 0.6, prall: 0.15 },        // Sprengfass
   tonne: { form: 'zyl', r: 0.3, h: 0.86, masse: 9, reib: 0.5, prall: 0.2 },                    // Mülltonne
+  tonneleer: { form: 'zyl', r: 0.3, h: 0.72, masse: 7, reib: 0.5, prall: 0.25 },                // dieselbe, offen (bruchspiel.js)
   kiste: { form: 'kasten', hx: 0.42, hy: 0.42, hz: 0.42, masse: 16, reib: 0.7, prall: 0.1 },
   karton: { form: 'kasten', hx: 0.3, hy: 0.22, hz: 0.24, masse: 3, reib: 0.7, prall: 0.1 },
   huetchen: { form: 'zyl', r: 0.17, h: 0.5, masse: 1.6, reib: 0.7, prall: 0.25 },
@@ -60,6 +63,7 @@ export class Physik {
     if (!f) { f = new this.J.CylinderShape(h / 2, r, Math.min(0.03, r * 0.4), null); f.AddRef(); this.formen.set(k, f); }
     return f;
   }
+  _kugel(r) { const k = `r${r.toFixed(2)}`; let f = this.formen.get(k); if (!f) { f = new this.J.SphereShape(r, null); f.AddRef(); this.formen.set(k, f); } return f; }
   _koerper(form, x, y, z, q, art, lage, o = {}) {
     const J = this.J;
     this._p.Set(x, y, z); this._q.Set(q ? q.x : 0, q ? q.y : 0, q ? q.z : 0, q ? q.w : 1);
@@ -67,7 +71,7 @@ export class Physik {
     if (o.masse) { cs.mOverrideMassProperties = J.EOverrideMassProperties_CalculateInertia; cs.mMassPropertiesOverride.mMass = o.masse; }
     if (o.reib !== undefined) cs.mFriction = o.reib;
     if (o.prall !== undefined) cs.mRestitution = o.prall;
-    if (art === J.EMotionType_Dynamic) { cs.mLinearDamping = 0.08; cs.mAngularDamping = 0.25; cs.mMaxLinearVelocity = 60; }
+    if (art === J.EMotionType_Dynamic) { cs.mLinearDamping = 0.08; cs.mAngularDamping = o.roll ?? 0.25; cs.mMaxLinearVelocity = 60; cs.mGravityFactor = o.fall ?? 1; }
     const b = this.bi.CreateBody(cs); J.destroy(cs);
     this.bi.AddBody(b.GetID(), o.wach ? J.EActivation_Activate : J.EActivation_DontActivate);
     return b;
@@ -75,14 +79,16 @@ export class Physik {
   _weg(k) { if (!k.body) return; const id = k.body.GetID(); this.bi.RemoveBody(id); this.bi.DestroyBody(id); k.body = null; k.weg = true; }
 
   // Feste Welt: der Boden (Oberkante y = 0) und Kästen { x0, x1, z0, z1, y0, y1 }
-  welt(kaesten, weite = 1200) {
+  welt(kaesten, weite = 1200, gruben = []) {
     const J = this.J;
     for (const b of this.feste) { const id = b.GetID(); this.bi.RemoveBody(id); this.bi.DestroyBody(id); }
     this.feste.length = 0;
-    this.feste.push(this._koerper(this._kasten(weite, 2, weite), 0, -2, 0, null, J.EMotionType_Static, FEST, { reib: 0.8 }));
+    // the ground, open where a pit lies; what stands in pits is marked unter
+    for (const [x0, x1, z0, z1] of ohne([-weite, weite, -weite, weite], gruben.map((g) => [g.x0, g.x1, g.z0, g.z1]))) if (x1 - x0 > 0.1 && z1 - z0 > 0.1) this.feste.push(this._koerper(this._kasten((x1 - x0) / 2, 2, (z1 - z0) / 2), (x0 + x1) / 2, -2, (z0 + z1) / 2, null, J.EMotionType_Static, FEST, { reib: 0.8 }));
+    for (const g of gruben) this.feste.push(this._koerper(this._kasten((g.x1 - g.x0) / 2, 0.5, (g.z1 - g.z0) / 2), (g.x0 + g.x1) / 2, -g.tief - 0.5, (g.z0 + g.z1) / 2, null, J.EMotionType_Static, FEST, { reib: 0.8 }));
     for (const k of kaesten) {
       const hx = (k.x1 - k.x0) / 2, hy = (k.y1 - k.y0) / 2, hz = (k.z1 - k.z0) / 2;
-      if (hx < 0.02 || hy < 0.02 || hz < 0.02 || k.y1 < 0.02) continue;
+      if (hx < 0.02 || hy < 0.02 || hz < 0.02 || (k.y1 < 0.02 && !k.unter)) continue;
       const v = new J.Vec3(hx, hy, hz), f = new J.BoxShape(v, Math.min(0.03, Math.min(hx, hy, hz) * 0.4), null); J.destroy(v);
       if (k.dreh !== undefined) {
         // gedrehter Kasten: echte Maße, um die Hochachse gedreht (Jolt: Drehung um +y ist gegen unsere dreh-Richtung)
@@ -108,16 +114,19 @@ export class Physik {
   }
 
   // Ein Wrackteil: Kasten mit halben Kanten (hx, hy, hz) an (x, y, z), Drehung q, Tempo v, Drall w; lebt 'dauer' Sekunden.
-  teil(hx, hy, hz, x, y, z, q, v, w, masse = 8, dauer = 14) {
+  // o: { reib, prall, roll (Dämpfung des Drehens), fall (Faktor der Schwerkraft) }. rund: 'kugel' (Radius hx) oder 'zyl' (Radius hx, halbe Höhe hy) – rollt
+  teil(hx, hy, hz, x, y, z, q, v, w, masse = 8, dauer = 14, rund = null, o = {}) {
     while (this.teile.length >= this.max) { const alt = this.teile.shift(); this._weg(alt); this.e.push({ typ: 'weg', k: alt }); }
     hx = Math.max(0.05, hx); hy = Math.max(0.05, hy); hz = Math.max(0.05, hz);
     const k = { nr: ++this.nr, ding: false, x, y, z, qx: q ? q.x : 0, qy: q ? q.y : 0, qz: q ? q.z : 0, qw: q ? q.w : 1, hx, hy, hz, masse, rest: dauer, wach: true, weg: false };
-    k.body = this._koerper(this._kasten(hx, hy, hz), x, y, z, q, this.J.EMotionType_Dynamic, LOS, { masse, reib: 0.65, prall: 0.22, wach: true });
+    k.body = this._koerper(rund === 'kugel' ? this._kugel(hx) : rund === 'zyl' ? this._zyl(hx, hy * 2) : this._kasten(hx, hy, hz), x, y, z, q, this.J.EMotionType_Dynamic, LOS, { reib: 0.65, prall: rund ? 0.38 : 0.22, ...o, masse, wach: true });
     if (v || w) { this._v.Set(v ? v.x : 0, v ? v.y : 0, v ? v.z : 0); this._w.Set(w ? w.x : 0, w ? w.y : 0, w ? w.z : 0); this.bi.SetLinearAndAngularVelocity(k.body.GetID(), this._v, this._w); }
     this.teile.push(k);
     return k;
   }
 
+  // Tempo und Drall dazu
+  stupse(k, vx, vy, vz, wx = 0, wy = 0, wz = 0) { if (k.weg) return; this._v.Set(vx, vy, vz); this._w.Set(wx, wy, wz); const id = k.body.GetID(); this.bi.ActivateBody(id); this.bi.AddLinearAndAngularVelocity(id, this._v, this._w); k.wach = true; }
   get lose() { return this.teile.length + this.dinge.length; }
 
   // Alles freigeben (Speicher von Jolt)
@@ -131,7 +140,7 @@ export class Physik {
       let dx = k.x - x, dy = k.y - y + 0.35, dz = k.z - z;
       const d = Math.hypot(dx, dy, dz);
       if (d > radius) continue;
-      const f = kraft * (1 - 0.75 * d / radius) / (d || 1) * Math.min(1, 14 / (k.masse + 6) + 0.45);
+      const f = kraft * (1 - 0.75 * d / radius) / (d || 1) * Math.min(1, 14 / (k.masse + 6) + 0.45) * (0.88 + this._z(k.nr + 3) * 0.24);   // no two fly alike
       dx *= f; dy = Math.max(dy * f, kraft * 0.3); dz *= f;
       this._v.Set(dx, dy, dz); this._w.Set((this._z(k.nr) - 0.5) * 9, (this._z(k.nr + 7) - 0.5) * 9, (this._z(k.nr + 13) - 0.5) * 9);
       const id = k.body.GetID();

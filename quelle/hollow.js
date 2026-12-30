@@ -6,12 +6,12 @@ import { zufallIn, blickZu, zu, ton, frei, gerade, treffeSpieler, wegZiel, hinzu
 const G = 20;
 export const HOLLOW_ARTEN = {
   // climbs a wall, crouches there and leaps at a marked spot. Counter: shoot it on the wall, step out of the ring
-  crawler: { leben: 45, tempo: 7.2, r: 0.42, h: 0.7, reichweite: 40, schaden: 9, punkte: 70, kopf: 1, hollow: true, klettert: true, klettern: 5.5, wandWeit: 7, hoch: [2.4, 4.6], kreis: 5, sprungAb: 2, sprungBis: 7, wandSprung: 13, ducken: 0.6, fest: 0.14, rutschen: 0.9, pause: [1.0, 2.2], zugleich: 2, knall: 0.5 },
+  crawler: { leben: 45, tempo: 7.2, r: 0.42, h: 0.62, reichweite: 40, schaden: 9, punkte: 70, kopf: 1, hollow: true, klettert: true, klettern: 5.5, wandWeit: 7, hoch: [2.4, 4.6], kreis: 5, sprungAb: 2, sprungBis: 7, wandSprung: 13, wandLauf: 4.6, decke: [2.6, 6.5], deckenLauf: 5.4, ducken: 0.6, fest: 0.14, rutschen: 0.9, pause: [1.0, 2.2], zugleich: 2, knall: 0.5 },
   // slow and heavy, three glowing cores: each one still whole when it dies becomes a Shard
-  splinter: { leben: 130, tempo: 2.7, r: 0.7, h: 1.9, reichweite: 40, schaden: 20, punkte: 190, kopf: 1, hollow: true, nah: 2.6, hieb: 0.8, erholung: 1.3, kern: 26, knall: 1.1 },
+  splinter: { leben: 130, tempo: 2.7, r: 0.65, h: 1.5, reichweite: 40, schaden: 20, punkte: 190, kopf: 1, hollow: true, nah: 2.6, hieb: 0.8, erholung: 1.3, kern: 26, knall: 1.1 },
   splitter: { leben: 28, tempo: 6.2, r: 0.32, h: 0.75, reichweite: 40, schaden: 6, punkte: 30, kopf: 1, hollow: true, kreis: 3.5, sprungAb: 1.2, sprungBis: 5, ducken: 0.55, fest: 0.14, rutschen: 0.9, pause: [0.9, 1.8], zugleich: 2, knall: 0.4 },
   // floats, loads a scream. Counter: enough damage while it loads, or a wall between you and it
-  screamer: { leben: 100, flug: 2.3, tempo: 3.4, r: 0.55, h: 1.7, reichweite: 45, halte: 15, schaden: 12, punkte: 210, kopf: 1.5, hollow: true, laden: 1.9, stopp: 24, weit: 17, pause: [3.4, 5], gestoert: 2.2, rufe: 2, ruftN: 2, hoechstens: 10, knall: 0.9 },
+  screamer: { leben: 100, flug: 2.3, tempo: 3.4, r: 0.55, h: 2.05, reichweite: 45, halte: 15, schaden: 12, punkte: 210, kopf: 1.5, hollow: true, laden: 1.9, stopp: 24, weit: 17, pause: [3.4, 5], gestoert: 2.2, rufe: 2, ruftN: 2, hoechstens: 10, knall: 0.9 },
 };
 
 export function hollowTreffer(S, g, schaden, wucht, teil) {
@@ -29,7 +29,7 @@ export function hollowTreffer(S, g, schaden, wucht, teil) {
 }
 // which core lies under this shot (relative height, side as the creature sees it), or null
 export function kernZone(g, rel, quer) {
-  const i = rel > 0.7 ? 0 : rel > 0.32 && rel < 0.68 && Math.abs(quer) > g.a.r * 0.12 ? (quer < 0 ? 1 : 2) : -1;
+  const i = rel > 0.65 ? 0 : rel > 0.2 && rel < 0.63 && Math.abs(quer) > g.a.r * 0.12 ? (quer < 0 ? 1 : 2) : -1;
   return i >= 0 && (!g.kerne || g.kerne[i] > 0) ? 'kern' + i : null;
 }
 export function hollowTod(S, g) {
@@ -57,13 +57,30 @@ function wandSuche(S, g, sp) {
   return best;
 }
 
+// a wall it hangs on: may it go on sideways? (d = +1 or -1 along the wall)
+function seitwaerts(S, g, dt, d) {
+  const k = g.k, w = g.wand, tx = -w.nz * d, tz = w.nx * d, r = g.a.r, y = k.y + 0.3;
+  if (S.raum.strahl(k.x, y, k.z, tx, 0, tz, r + 0.4)) return false;
+  const t = S.raum.strahl(k.x + tx * (r + 0.2), y, k.z + tz * (r + 0.2), -w.nx, 0, -w.nz, r + 0.3); if (!t) return false;   // the wall ends here
+  const v = g.a.wandLauf * dt; w.x += tx * v; w.z += tz * v; g.gang += v; return true;
+}
+// a ceiling above it that it can hang from: height of its underside, or 0
+function deckeUeber(S, g, x, z) {
+  const k = g.k, von = g.decke ? g.decke - 0.5 : k.y + g.a.h + 0.1, t = S.raum.strahl(x, von, z, 0, 1, 0, g.a.decke[1]); if (!t) return 0;
+  const y = von + t.t; return g.decke ? (Math.abs(y - g.decke) < 0.25 ? y : 0) : y - k.y > g.a.decke[0] && y - k.y < g.a.decke[1] ? y : 0;
+}
+
 function springer(S, g, dt, sp, extra, weit) {
   const a = g.a, k = g.k, ziel = () => blickZu(k.x, k.z, sp.x, sp.z);
   if (g.az === 'klettern' || (g.az === 'ducken' && g.wand)) {
     const w = g.wand; k.x = w.x; k.z = w.z; k.vy = 0;
     if (g.az === 'klettern') {
-      k.y = Math.min(w.oben, k.y + a.klettern * dt); g.gang += a.klettern * dt;
-      if (k.y >= w.oben) {
+      if (k.y < w.oben) { k.y = Math.min(w.oben, k.y + a.klettern * dt); g.gang += a.klettern * dt; g.quer = 0; }
+      else {
+        // up there it scuttles along the wall towards you before it leaps
+        if (w.lauf === undefined) { w.lauf = 0.5 + S.r() * 1.1; w.seite = Math.sign((sp.x - k.x) * -w.nz + (sp.z - k.z) * w.nx) || 1; }
+        if ((w.lauf -= dt) > 0 && seitwaerts(S, g, dt, w.seite)) { g.quer = w.seite; g.wandUhr = 2.5; k.x = w.x; k.z = w.z; return { vx: 0, vz: 0, schaut: Math.atan2(w.nx, w.nz), selbst: true }; }
+        w.lauf = 0; g.quer = 0;
         const frei2 = S.gegner.filter((o) => o.a.hollow && o !== g && (o.az === 'ducken' || o.az === 'sprung')).length < a.zugleich;
         if (frei2 && weit < a.wandSprung && !g.still && S.raum.sicht(k.x + w.nx * 0.3, k.y + 0.4, k.z + w.nz * 0.3, sp.x, sp.y + 0.8, sp.z, extra)) { zu(g, 'ducken', a.ducken); g.landung = null; ton(S, g, 'zischen'); }
         else if ((g.wandUhr -= dt) <= 0) { g.wand = null; zu(g, 'laufen', 0); g.wandPause = 5; }
@@ -71,18 +88,28 @@ function springer(S, g, dt, sp, extra, weit) {
       return { vx: 0, vz: 0, schaut: Math.atan2(w.nx, w.nz), selbst: true };
     }
   }
+  if (g.az === 'anDecke') {   // upside down over your head; only a shot or its leap brings it down
+    k.vy = 0; const oben = g.decke - a.h; g.wandUhr -= dt;
+    if (k.y < oben) { k.y = Math.min(oben, k.y + 13 * dt); return { vx: 0, vz: 0, schaut: ziel(), selbst: true }; }
+    const l = Math.max(weit, 0.01), dx = (sp.x - k.x) / l, dz = (sp.z - k.z) / l, v = a.deckenLauf * dt, frei3 = S.gegner.filter((o) => o.a.hollow && o !== g && (o.az === 'ducken' || o.az === 'sprung')).length < a.zugleich;
+    const weiter = weit > 3.2 && !S.raum.strahl(k.x, k.y + 0.3, k.z, dx, 0, dz, a.r + 0.3) && deckeUeber(S, g, k.x + dx * (a.r + 0.2), k.z + dz * (a.r + 0.2));
+    if (weiter) { k.x += dx * v; k.z += dz * v; g.gang += v; }
+    else if (frei3 && !g.still && weit < a.sprungBis + 1 && sp.y < k.y && S.raum.sicht(k.x, k.y, k.z, sp.x, sp.y + 0.8, sp.z, extra)) { zu(g, 'ducken', a.ducken); g.landung = null; ton(S, g, 'zischen'); }
+    else if (g.wandUhr <= 0) { g.decke = null; g.wandPause = 5; zu(g, 'laufen', 0); }
+    return { vx: 0, vz: 0, schaut: ziel(), selbst: true };
+  }
   if (g.az === 'ducken') {
     if (!g.landung || g.at > a.fest) {
-      const x = sp.x + (sp.vx || 0) * 0.2, z = sp.z + (sp.vz || 0) * 0.2, l = Math.hypot(x - k.x, z - k.z) || 1, d = Math.min(l, g.wand ? a.wandSprung : a.sprungBis);
+      const x = sp.x + (sp.vx || 0) * 0.2, z = sp.z + (sp.vz || 0) * 0.2, l = Math.hypot(x - k.x, z - k.z) || 1, d = Math.min(l, g.wand || g.decke ? a.wandSprung : a.sprungBis);
       g.landung = { x: k.x + (x - k.x) / l * d, z: k.z + (z - k.z) / l * d, y: sp.boden === false ? k.y : Math.min(sp.y, k.y) };
     }
     g.warn = { art: 'kreis', x: g.landung.x, z: g.landung.z, y: g.landung.y, r: 1.1, f: 1 - Math.max(0, g.at) / a.ducken };
     if (g.at <= 0) {
       const L = g.landung, d = Math.hypot(L.x - k.x, L.z - k.z), t = 0.42 + d * 0.022; g.landung = null; zu(g, 'sprung', t); g.traf = false;
-      if (g.wand) { k.x += g.wand.nx * 0.05; k.z += g.wand.nz * 0.05; g.wand = null; }
+      if (g.wand) { k.x += g.wand.nx * 0.05; k.z += g.wand.nz * 0.05; g.wand = null; } if (g.decke) { g.decke = null; k.y -= 0.1; }
       g.flug = { vx: (L.x - k.x) / t, vz: (L.z - k.z) / t, x: L.x, y: L.y, z: L.z }; k.vy = (L.y - k.y) / t + G * t / 2; k.boden = false; ton(S, g, 'sprung');
     }
-    return { vx: 0, vz: 0, schaut: ziel(), selbst: !!g.wand };
+    return { vx: 0, vz: 0, schaut: ziel(), selbst: !!(g.wand || g.decke) };
   }
   if (g.az === 'sprung') {
     g.warn = { art: 'kreis', x: g.flug.x, z: g.flug.z, y: g.flug.y, r: 1.1, f: 1 };
@@ -98,7 +125,7 @@ function springer(S, g, dt, sp, extra, weit) {
     return { ...h, schaut: blickZu(0, 0, h.vx, h.vz) };
   }
   if (!g.sieht || weit > 22) { const z = wegZiel(S, g, dt, sp), h = hinzu(k, z.x, z.z, a.tempo); return { ...h, schaut: blickZu(k.x, k.z, z.x, z.z) }; }
-  if (a.klettert && g.wandPause <= 0 && weit < a.wandSprung && k.boden !== false) { g.wandPause = 1.2; const w = wandSuche(S, g, sp); if (w) { g.wand = w; zu(g, 'zurWand', 2); } }
+  if (a.klettert && g.wandPause <= 0 && weit < a.wandSprung && k.boden !== false) { g.wandPause = 1.2; const w = wandSuche(S, g, sp); if (w) { g.wand = w; zu(g, 'zurWand', 2); } else if (weit > 4) { const y = deckeUeber(S, g, k.x, k.z); if (y) { g.decke = y; g.wandUhr = 4.5; zu(g, 'anDecke', 0); ton(S, g, 'sprung'); return { vx: 0, vz: 0, schaut: ziel(), selbst: true }; } } }
   if (g.feuerUhr <= 0 && !g.still && weit > a.sprungAb && weit < a.sprungBis && Math.abs(sp.y - k.y) < 1.4) {
     if (S.gegner.filter((o) => o !== g && o.a.hollow && (o.az === 'ducken' || o.az === 'sprung')).length < a.zugleich && gerade(S.raum, k, sp.x, sp.z, extra)) { zu(g, 'ducken', a.ducken); g.landung = null; ton(S, g, 'zischen'); return { vx: 0, vz: 0, schaut: ziel() }; }
     g.feuerUhr = 0.25;

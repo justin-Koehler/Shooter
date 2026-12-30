@@ -8,10 +8,13 @@ import { Bossbild } from './bossbild.js';
 import { Rauch } from './rauch.js';
 import { Knallbild } from './knallbild.js';
 import { Schwarmbild } from './schwarmbild.js';
-import { aegisFigur } from './aegisfigur.js';
+import { aegisFigur, figurFrei, figurStufe } from './aegisfigur.js';
 import { Warnbild } from './warnbild.js';
 
+const _bl = new THREE.Vector3();
 const _v = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _e = new THREE.Euler();
+const _farbe = new THREE.Color(), _mz = new THREE.Matrix4(), _qz = new THREE.Quaternion(), _ez = new THREE.Euler(), _sz = new THREE.Vector3();
+const ZERFALL = { drifter: [0x8e44ff, 0x1f1036, 0x6437a6, 0xffd871], crawler: [0xff38be, 0x1f1036, 0x6437a6, 0xffb4ea], splinter: [0xff7ad6, 0xfff3fb, 0x6437a6, 0xffd871], splitter: [0xff7ad6, 0x1f1036, 0x6437a6], screamer: [0xb9a4ff, 0xfaf6ff, 0x1f1036, 0xf1eaf6, 0xffd871] };
 const WEISS = new THREE.MeshBasicMaterial({ color: 0xffffff });
 
 // Role kit (29 Dec, enemy roles): each role reads at a glance by its silhouette and one colour – a riot shield (yellow
@@ -103,7 +106,10 @@ function katerFigur() {
   return g;
 }
 
+// looks of targets other files bring along: { art: () => Object3D } (infinitybild.js)
+export const ZIELBILD = {};
 function ersatzZiel(art) {
+  if (ZIELBILD[art]) return ZIELBILD[art]();
   const dunkel = new THREE.MeshStandardMaterial({ color: 0x2a2d33, roughness: 0.5, metalness: 0.6 });
   const rot = new THREE.MeshBasicMaterial({ color: 0xff3a1a }), o = new THREE.Group();
   const teil = (geo, mat, y) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; o.add(m); return m; };
@@ -164,6 +170,8 @@ export class Kampfbild {
     this.knall = new Knallbild(scene);
     // Trümmer
     const N = 70;
+    // splinters of fallen Hollow: made at the start, so that no shader is translated in the middle of a fight
+    { const m = this.scherben = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1, 0).scale(0.32, 1, 0.45), new THREE.MeshBasicMaterial({ color: 0xffffff }), 140); m.frustumCulled = false; m.count = 0; m.userData.L = []; m.setColorAt(0, _farbe.set(0xffffff)); (this.scene || this.gruppe).add(m); }
     this.nT = N; this.tr = []; this.tNaechster = 0;
     const teile = ['truemmer1', 'truemmer2', 'truemmer3'].map((n) => this.modelle[n]).filter(Boolean);
     this.trNetze = (teile.length ? teile.map((m) => flach(m)[0].geo) : [new THREE.BoxGeometry(0.3, 0.12, 0.2), new THREE.BoxGeometry(0.16, 0.16, 0.4)]).map((geo) => {
@@ -218,7 +226,7 @@ export class Kampfbild {
   }
 
   leeren() {
-    for (const b of this.bilder.values()) this.gruppe.remove(b.o);
+    for (const b of this.bilder.values()) { this.gruppe.remove(b.o); figurFrei(b.o); }
     this.bilder.clear();
     this.boss.leeren(); this.schwarm.leeren(); this.warnung.leeren();
     for (const b of this.dinge.values()) this.scene.remove(b.o);
@@ -265,6 +273,22 @@ export class Kampfbild {
     }
   }
 
+  // a Hollow comes apart: splinters of the other dimension that rise, shrink and are gone. One draw call for all of them
+  zerfall(g, o) {
+    const L = this.scherben.userData.L, F = ZERFALL[g.art] || ZERFALL.drifter, orte = o ? Object.values(o.teil) : [], n = g.art === 'crawler' || g.art === 'splitter' ? 16 : 32;
+    if (o) o.updateMatrixWorld(true);
+    for (let i = 0; i < n; i++) {
+      const p = new THREE.Vector3(g.k.x, g.k.y + g.a.h * 0.5, g.k.z); if (orte.length) p.setFromMatrixPosition(orte[i % orte.length].matrixWorld); p.x += (Math.random() - 0.5) * 0.25; p.y += (Math.random() - 0.5) * 0.25; p.z += (Math.random() - 0.5) * 0.25;
+      if (L.length >= 140) L.shift(); L.push({ p, v: new THREE.Vector3(p.x - g.k.x, 0.1, p.z - g.k.z).normalize().multiplyScalar(1 + Math.random() * 3.5), w: Math.random() * 6, d: (Math.random() - 0.5) * 9, t: 0, dauer: 0.7 + Math.random() * 0.9, r: 0.05 + Math.random() * 0.11, f: F[i % F.length] });
+    }
+    this.schuss.funkenWurf(_v.set(g.k.x, g.k.y + g.a.h * 0.5, g.k.z), { x: 0, y: 0.5, z: 0 }, 12, [0.85, 0.45, 1.0], 6);
+  }
+  zerfallSchritt(dt) {
+    const m = this.scherben; if (!m || (!m.userData.L.length && !m.count)) return; const L = m.userData.L = m.userData.L.filter((q) => (q.t += dt) < q.dauer);
+    L.forEach((q, i) => { q.v.multiplyScalar(Math.exp(-3 * dt)); q.v.y += 3.4 * dt; q.p.addScaledVector(q.v, dt); q.w += q.d * dt; const s = q.r * Math.min(1, (1 - q.t / q.dauer) * 1.6); m.setMatrixAt(i, _mz.compose(q.p, _qz.setFromEuler(_ez.set(q.w, q.w * 0.7, q.w * 0.4)), _sz.set(s, s, s))); m.setColorAt(i, _farbe.set(q.f)); });
+    m.count = L.length; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
+  }
+
   // Ereignisse aus Schlacht.schritt; liefert nichts, zeigt nur.
   ereignis(e) {
     if (e.typ === 'schuss') { const b = this.bilder.get(e.g.nr); if (b) b.feuer = 0.12; }
@@ -276,7 +300,8 @@ export class Kampfbild {
       if (Math.random() < 0.35) this.rauch.puff(k.x, k.y + 0.3, k.z, 0.35, 0.5, 'rauch');
     } else if (e.typ === 'tot') {
       const b = this.bilder.get(e.g.nr);
-      if (b) { if (this.wrack) this.wrack(b.o, e.g); this.gruppe.remove(b.o); this.bilder.delete(e.g.nr); }
+      if (e.g.a.hollow) { this.zerfall(e.g, b && b.o); if (b) { this.gruppe.remove(b.o); figurFrei(b.o); this.bilder.delete(e.g.nr); } return; }   // nothing is left of a Hollow
+      if (b) { if (this.wrack) this.wrack(b.o, e.g); this.gruppe.remove(b.o); figurFrei(b.o); this.bilder.delete(e.g.nr); }
       const gross = e.g.a.knall ? e.g.a.knall : e.g.art === 'koloss' ? 5 : e.g.art === 'brecher' ? 2 : e.g.art === 'spaeher' ? 0.7 : 1;
       this.explosion(e.g.k.x, e.g.k.y + e.g.a.h * 0.5, e.g.k.z, gross);
     } else if (e.typ === 'ab') {
@@ -290,6 +315,9 @@ export class Kampfbild {
       this.rauch.puff(k.x, k.y + e.g.a.h * hoch, k.z, 0.4, 0.7, 'rauch');
       const t = this.tr[this.tNaechster]; this.tNaechster = (this.tNaechster + 1) % this.nT;
       t.rest = 4; t.p.set(k.x, k.y + e.g.a.h * hoch, k.z); t.v.set((Math.random() - 0.5) * 6, 4 + Math.random() * 3, (Math.random() - 0.5) * 6); t.w.set(Math.random() * 8, Math.random() * 8, Math.random() * 8); t.d.set(0, 0, 0); t.gross = 1.1;
+    } else if (e.typ === 'phase' && e.g && e.g.a && e.g.a.h > 4) {   // Goliath loses armour: big plates off the shoulder and the chest
+      const k = e.g.k, y = k.y + e.g.a.h * 0.78, r = e.g.gier || 0; this.schuss.funkenWurf(_v.set(k.x + Math.cos(r) * 1.4, y, k.z - Math.sin(r) * 1.4), { x: 0, y: 1, z: 0 }, 44, [1.0, 0.7, 0.3], 11); this.rauch.puff(k.x, y, k.z, 1.6, 1.4, 'rauch');
+      for (let i = 0; i < 9; i++) { const t = this.tr[this.tNaechster]; this.tNaechster = (this.tNaechster + 1) % this.nT; t.rest = 5; t.p.set(k.x + Math.cos(r) * 1.4, y, k.z - Math.sin(r) * 1.4); t.v.set((Math.random() - 0.5) * 9, 4 + Math.random() * 5, (Math.random() - 0.5) * 9); t.w.set(Math.random() * 7, Math.random() * 7, Math.random() * 7); t.d.set(0, 0, 0); t.gross = 1.4 + Math.random() * 1.6; }
     } else if (e.typ === 'ruestungAb' || e.typ === 'schildWeg' || e.typ === 'kernAus' || e.typ === 'feldAus') {   // plates, shield panes, a core: pieces fly
       const k = e.g.k, v = e.typ === 'kernAus', kalt = e.typ === 'schildWeg' || e.typ === 'feldAus', y = k.y + e.g.a.h * 0.65;
       this.schuss.funkenWurf(_v.set(k.x, y, k.z), { x: 0, y: 0.8, z: 0 }, 26, v ? [0.8, 0.4, 1.0] : kalt ? [0.5, 0.8, 1.0] : [0.9, 0.95, 1.0], 8);
@@ -309,12 +337,12 @@ export class Kampfbild {
   weg(g) {
     if (g.a && g.a.schwarm) { this.schwarm.weg(g); return; }
     const b = this.bilder.get(g.nr);
-    if (b) { this.gruppe.remove(b.o); this.bilder.delete(g.nr); }
+    if (b) { this.gruppe.remove(b.o); figurFrei(b.o); this.bilder.delete(g.nr); }
   }
 
   schritt(dt, schlacht, kamera, bosse = [], arena = null, licht = 1) {
-    this.knall.schritt(dt);
-    this.zeit += dt; this.kamPos = kamera.position;
+    this.knall.schritt(dt); this.zerfallSchritt(dt);
+    this.zeit += dt; this.kamPos = kamera.position; kamera.getWorldDirection(_bl); this.posen = 0;
     // Roboter
     for (const b of this.bilder.values()) {
       const g = b.g, o = b.o, k = g.k, T = o.teil;
@@ -360,7 +388,12 @@ export class Kampfbild {
         this.schuss.funkenWurf(_v.set(k.x + (z.k.x - k.x) * f, k.y + g.a.h * 0.7 + (z.k.y + z.a.h * 0.6 - k.y - g.a.h * 0.7) * f, k.z + (z.k.z - k.z) * f), { x: 0, y: 0.3, z: 0 }, 1, [0.3, 1.0, 0.5], 0.8);
       }
       if (o.userData.bake) o.userData.bake.visible = Math.sin(this.zeit * 8) > 0;
-      if (o.userData.pose) o.userData.pose(g, b, dt);   // a figure's own moves (baustelle.js: the demolition unit's guard)
+      if (o.userData.vorrat && !g.boss) {   // far away or behind you: fewer poses per second, no cast shadow; announcements always move at full rate
+        const dx = k.x - kamera.position.x, dz = k.z - kamera.position.z, w = Math.hypot(dx, dz), hinten = dx * _bl.x + dz * _bl.z < -2;
+        const takt = g.warn || g.linie || g.zuck || w < 20 && !hinten ? 0 : hinten ? 0.2 : w < 40 ? 1 / 30 : w < 70 ? 1 / 15 : 1 / 8;
+        b.poseUhr = (b.poseUhr ?? 1) + dt; if (b.poseUhr >= takt - 1e-4) { o.userData.pose(g, b, Math.min(0.25, b.poseUhr)); b.poseUhr = 0; this.posen++; }
+        o.userData.haut.castShadow = w < 45; if ((b.stufeUhr = (b.stufeUhr || 0) - dt) <= 0) { b.stufeUhr = 0.3; o.userData.stufe(figurStufe(w)); }
+      } else if (o.userData.pose) o.userData.pose(g, b, dt);   // a figure's own moves (baustelle.js: the demolition unit's guard)
       if (g.boss && !g.a.aegis) this.boss.pose(g.boss, o, T, dt);
       // schwer beschädigte Roboter rauchen
       if (g.leben < g.max * 0.35 && Math.random() < dt * (g.art === 'koloss' || g.boss ? 10 : 4)) this.rauch.puff(k.x, k.y + g.a.h * 0.75, k.z, g.a.h * 0.35, 0.8, 'rauch');
@@ -438,7 +471,7 @@ export class Kampfbild {
       const sk = t.gross * Math.min(1, t.rest * 2);
       im.setMatrixAt(k, _m.compose(t.p, _q.setFromEuler(_e.set(t.d.x, t.d.y, t.d.z)), _s.set(sk, sk, sk)));
     }
-    for (const im of this.trNetze) if (im.userData.neu) im.instanceMatrix.needsUpdate = true;
+    for (const im of this.trNetze) { im.count = im.userData.neu ? this.nT : 0; if (im.userData.neu) im.instanceMatrix.needsUpdate = true; }
     // Aufsammler drehen sich und schweben
     for (const b of this.dinge.values()) {
       const d = b.d, o = b.o;

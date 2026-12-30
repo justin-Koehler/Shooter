@@ -77,7 +77,7 @@ export class Stimme {
       const t0 = Math.max(start, c.currentTime), vol = art === 'ruf' ? 0.8 : art === 'leise' ? 0.55 : 1;
       const q = c.createBufferSource(); q.buffer = b;
       const g = c.createGain(); g.gain.value = vol;
-      q.connect(g); g.connect(this.klang.aus);
+      q.connect(g); g.connect(this.klang.stimmenBus || this.klang.aus);
       q.start(t0);
       // in-ear radio: the key clicks open inside the file's 70 ms lead-in and lets go in the gap after the line
       const knack = this.kopf.liste[key][3] ? [this._knack(t0, false, vol), this._knack(t0 + dauer - 0.04, true, vol)] : [];
@@ -98,7 +98,7 @@ export class Stimme {
     if (ende) f.frequency.exponentialRampToValueAtTime(1500, t + d);
     const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.003);
     g.gain.setValueAtTime(v * 0.7, t + d * 0.5); g.gain.exponentialRampToValueAtTime(0.0003, t + d);
-    q.connect(f); f.connect(g); g.connect(k.aus); q.start(t, Math.random()); q.stop(t + d + 0.01);
+    q.connect(f); f.connect(g); g.connect(k.stimmenBus || k.aus); q.start(t, Math.random()); q.stop(t + d + 0.01);
     return q;
   }
 

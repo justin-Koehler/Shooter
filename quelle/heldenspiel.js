@@ -1,5 +1,6 @@
 import { baueBallast } from './ballastspiel.js';
 import { bauePatch } from './patchspiel.js';
+import { baueChalk } from './chalkspiel.js';
 import { baueOri } from './orispiel.js';
 // Adapter zwischen Eingabe, Heldenregeln und Darstellung. main.js ruft für den gewählten Helden nur diese Schnittstelle auf;
 // Funke läuft (noch) direkt in main.js. Ein Held trägt sich mit einer Zeile in BAUER ein: ballast: baueBallast
@@ -19,6 +20,7 @@ import { baueOri } from './orispiel.js';
 const BAUER = {
   ballast: baueBallast,
   patch: bauePatch,
+  chalk: baueChalk,
   ori: baueOri,
 };
 

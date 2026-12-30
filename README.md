@@ -12,8 +12,18 @@ Die Gegner sind im Menü unter **AEGIS Trial** einzeln spielbar (17 Runden, `?au
 
 Gegner aufstellen:
 - Entwicklermodus und Tests: `gefecht.stelleAuf('bulwark')`, `gefecht.stelleAuf('hound', { anzahl: 3, weit: 14, ruhig: true })`, `gefecht.stelleAuf(['commander', 'trooper'])`, `gefecht.stelleAuf('goliath')` (mit eigener Arena). Listen für Menüs: `GEGNER_LISTE` und `GEGNER_GRUPPEN` in `quelle/gegnerliste.js`. Leeren: `gefecht.raeume()`.
+- Hintergrundarmee: `gefecht.heer(['trooper', …])` stellt eine Kolonne weit vor den Spieler (`quelle/armee.js`, `armeebild.js`). Sie greift nie an; wer nah kommt, beschossen oder vom Direktor gerufen wird, wird zum echten Gegner. Einfachere Figuren auf schwachen Rechnern: `FIGUR_STUFEN.faktor` in `quelle/aegisfigur.js` unter 1 setzen.
+- Bilder aller Gegner mit Namen: `node werkzeuge/gegnerbilder.mjs <ordner>`.
 - Missionen: `gefecht.setze('trooper', x, z)`. Goliath nimmt vorher `gefecht.bossPlan = { mitte, radius, rueckzug, ausgang }`.
 - Mit Direktor: `new Direktor({ angriff, eskalation, hoehepunkt }, r)` aus `quelle/direktor.js`, Beispiel in `quelle/patrouille.js`. Faire Plätze vor dem Spieler liefert `gefecht.ortFuerGruppe()`, aufgestellt wird mit `gefecht.bringe(arten, ort)`.
+
+**Training** im Menü (direkt: `?stadt=brooklyn&modus=training`) führt auf ein Stück Fulton Avenue mit Straße, Backsteinwand, Hochbahnträgern, Transporter und fünf Robotern, die nie angreifen und zwei Sekunden nach ihrem Fall wieder dastehen. Es gibt keine Punkte und keine Freischaltungen, nur die Anzeige für Schaden je Sekunde. Plätze stehen in `quelle/training.js`.
+
+## Entwicklermodus (F10)
+
+F10 (am Mac meist fn+F10) oder die Taste links neben der 1 öffnet im laufenden Spiel ein Feld mit Messwerten (FPS, Bildzeit, Draw Calls), Gegnern und Bossen zum Aufstellen, Schaltern (unverwundbar, Munition, Fähigkeiten ohne Wartezeit, Kollisionen, Wegenetz), Spieltempo, Tageszeit und Wetter sowie Reglern für alle Werte von Funke, Axt, Bewegung, Treffergefühl und Gegnern. Regler wirken sofort und bleiben im Browser gespeichert, bis „Alle zurück“ gedrückt wird. „Kopieren“ liefert die Änderungen als Text, dauerhaft werden sie erst im Quelltext. Neue Zahlen in den Tabellen erscheinen von selbst.
+
+Der Modus steckt nur im Entwicklungs-Build. `ENTWICKLUNG=false npm run bauen` baut ohne ihn, `werkzeuge/website.sh` und `werkzeuge/pantheon_hochladen.sh` tun das automatisch.
 
 ## Lokal starten
 
@@ -48,7 +58,10 @@ Die lokale Testinstallation kann die Lockdatei verändern. Vor einem Commit prü
 | Schießen / Zielen (Axt: schwerer Schlag) | Linke / rechte Maustaste |
 | Powerslide / springen (Rennen geht von selbst) | Shift / Leertaste |
 | Powerslide, im Axtduell Seitschritt | C |
-| Gewehr / Axt / Halligan | 1 / 2 / V |
+| Gewehr / Axtduell | 1 / 2 |
+| Axtschlag (dreimal: Kombo; im Sprung und im Slide eigene Schläge) / Schmelzschlag | V / V halten |
+| Axt werfen (bringt die Druckflasche zur Explosion) | Zielen + V |
+| Waffe ansehen | F |
 | Nachladen (heiß: Hitze ablassen) / Druckflasche | R / E |
 | White Heat (sechs Zellen voll) / Karte | Q / M |
 | Funk weiter / Pause | Enter / Esc oder P |
@@ -88,6 +101,17 @@ Die lokale Testinstallation kann die Lockdatei verändern. Vor einem Commit prü
 | Notbremsung: Schwung wird Druckwelle und Schild | E | BRAKE |
 | Entgleisung (drei Schwungräder) | Q | SUPER |
 
+**Chalk, Prototyp** (`?held=chalk`, am besten mit `&stadt=brooklyn`)
+
+| Aktion | Tastatur und Maus | Touch |
+|---|---|---|
+| Scribbler (Kreidefarbe) | Linke Maustaste | FIRE |
+| Zeichnen: halten, malen, loslassen. Linie = WALL, Kreis = BUBBLE, Dreieck = BOUNCE, Stern = POP | Rechte Maustaste | DRAW halten und ziehen |
+| Dieselben vier ohne Malen | 1 bis 4 | Symbol antippen |
+| Slide mit Farbspur | Shift | SLIDE |
+| Radierer: löscht Geschosse und eigene Zeichnungen | E | ERASE |
+| Tag (Nahkampf), nachladen | V, R | MELEE, RELOAD |
+
 Die genaue Wirkung hängt im Bestand vom gewählten Helden und der Szene ab. Touch hat eigene Bildschirmtasten. `?held=funke` und `?held=volta` wählen vorhandene Figuren. Die PANTHEON-Belegung wird erst beim Umbau eingeführt.
 
 ## Dokumentation
@@ -104,4 +128,4 @@ Die genaue Wirkung hängt im Bestand vom gewählten Helden und der Szene ab. Tou
 
 `quelle/` enthält den Spielcode. `modelle/` und `werkzeuge/blender/` enthalten GLB-Dateien und Blender-Skripte. `tests/` enthält Regel- und Browsertests. `bauen.sh` bündelt den Code und packt Modelle. Änderungen an erzeugten Dateien über den Build erzeugen.
 
-Three.js und Jolt Physics stehen unter MIT-Lizenzen. Für weitere Abhängigkeiten und Assets die jeweiligen Lizenzdateien prüfen. Eigene Figuren und Geschichten verwenden.
+Three.js und Jolt Physics stehen unter MIT-Lizenzen. Die Musik ist eigene Komposition (`werkzeuge/musik.py`), ihre Instrumentenklänge stammen aus freien Aufnahmen (CC0: VSCO 2 Community Edition und Virtuosity Drums von Versilian Studios, Karoryfer Samples, Kenney, OpenGameArt, FSD50K, SFX Kit von Wyzowl, Sonic Pi) und aus den SoundFonts MuseScore General und FluidR3 (MIT, © S. Christian Collins, Frank Wen u. a.). Für weitere Abhängigkeiten und Assets die jeweiligen Lizenzdateien prüfen. Eigene Figuren und Geschichten verwenden.

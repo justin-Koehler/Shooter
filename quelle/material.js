@@ -210,6 +210,9 @@ export function baueMaterial(T) {
   M.gummi = new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0, vertexColors: true });
   M.chrom = new THREE.MeshStandardMaterial({ roughness: 0.14, metalness: 1, vertexColors: true });
   M.panzer = new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.55, vertexColors: true });
+  M.schale = new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.04, vertexColors: true });   // lackierte Waffenschale
+  M.leder = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0, vertexColors: true });
+  M.gold = M.gold || new THREE.MeshStandardMaterial({ roughness: 0.3, metalness: 0.75, vertexColors: true });
   M.wasser = new THREE.MeshStandardMaterial({ color: 0x35586a, roughness: 0.03, metalness: 0.3 });
   // Leuchtendes: Lampen (Farbe je Tageszeit), Scheinwerfer, Rücklichter, sonstiges Glimmen aus den Modellen
   M.lampe = new THREE.MeshBasicMaterial({ color: 0xffffff });

@@ -1,4 +1,33 @@
 import { GEFUEHL } from './gefuehl.js';
+import { Controller } from './controller.js';
+
+// Tastenbelegung: Aktion, Name im Menü, Standard-Code. Escape ist nie belegbar.
+export const AKTIONEN = [
+  ['vor', 'Move forward', 'KeyW'], ['zurueck', 'Move back', 'KeyS'], ['links', 'Move left', 'KeyA'], ['seitrechts', 'Move right', 'KeyD'],
+  ['sprung', 'Jump', 'Space'], ['umschalt', 'Slide / dash', 'ShiftLeft'], ['rennen', 'Sprint', 'AltLeft'],
+  ['nachladen', 'Reload / vent', 'KeyR'], ['kraft', 'Tank', 'KeyE'], ['nahkampf', 'Axe', 'KeyV'], ['super', 'White Heat', 'KeyQ'],
+  ['schau', 'Inspect', 'KeyF'], ['waffe1', 'Rifle', 'Digit1'], ['waffe2', 'Fire axe', 'Digit2'],
+];
+export const STANDARD = Object.fromEntries(AKTIONEN.map(([a, , c]) => [a, c]));
+// Neue Taste für eine Aktion; war sie schon vergeben, wird getauscht
+export function tausche(belegung, aktion, code) {
+  if (!(aktion in belegung) || !code || code === 'Escape') return belegung;
+  const neu = { ...belegung, [aktion]: code }, andere = Object.keys(belegung).find((a) => a !== aktion && belegung[a] === code);
+  if (andere) neu[andere] = belegung[aktion];
+  return neu;
+}
+// Gespeicherte Belegung (JSON) prüfen; Unbrauchbares fällt auf den Standard zurück
+export function ladeBelegung(json) {
+  let b = { ...STANDARD };
+  try { const g = JSON.parse(json || '{}'); for (const a in STANDARD) if (typeof g[a] === 'string' && g[a]) b = tausche(b, a, g[a]); } catch (e) { /* Standard */ }
+  return b;
+}
+const NAMEN = { ShiftLeft: 'Shift', ShiftRight: 'R-Shift', ControlLeft: 'Ctrl', ControlRight: 'R-Ctrl', AltLeft: 'Alt', AltRight: 'R-Alt', CapsLock: 'Caps', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' };
+export const tastenName = (code) => NAMEN[code] || code.replace(/^(Key|Digit)/, '').replace(/^Numpad/, 'Num ');
+// feste Tasten; eine Belegung aus der Tabelle geht vor
+const FEST = { KeyU: 'flug', KeyT: 'zeit', KeyG: 'wetter', KeyO: 'qualitaet', KeyM: 'karte', Escape: 'pause', KeyP: 'pause', Enter: 'weiter', KeyC: 'ausweichen' };
+const HALTEN = ['vor', 'zurueck', 'links', 'seitrechts', 'rennen'];   // nur gehalten, kein Druck
+
 // Eingabe: Tastatur + Maus am Rechner, zwei Daumen am Handy. Liefert für alle dieselben Werte.
 export class Eingabe {
   constructor(flaeche) {
@@ -14,23 +43,29 @@ export class Eingabe {
     this.gesperrt = false;                // Maus eingefangen?
     this.aktiv = false;                   // Spiel läuft (nicht im Menü)
     this.empf = 1;
+    this.empfZiel = 1;                    // zusätzlich beim Zielen
+    this.belegung = { ...STANDARD };
+    this.fang = null;                     // wartet auf die nächste Taste (Einstellungen)
+    this.schiebtRennen = true;            // Slide-Taste zählt auch als Rennen
+    this.pad = new Controller(); this.padHoch = false; this.padHieb = false;
     this.zoomF = 1;                       // Zielfernrohr: Blick langsamer
     this._ziehen = false;
     this.stick = { id: null, x0: 0, y0: 0, x: 0, y: 0 };
     this.blick = { id: null, x: 0, y: 0 };
     this.feuerId = null;
+    this.strich = null;                   // [{ x, y }] solange Chalk zeichnet: die Maus malt, statt den Blick zu drehen
     this.mx = 0; this.kraftId = null;     // rohe Mausbewegung (Bauauswahl), Finger auf dem Kraft-Knopf
 
     addEventListener('keydown', (e) => {
       if (e.repeat) return;
+      if (this.fang) { e.preventDefault(); const f = this.fang; this.fang = null; f(e.code === 'Escape' ? null : e.code); return; }
       this.tasten.add(e.code);
-      const m = { Space: 'sprung', KeyR: 'nachladen', KeyF: 'schau', KeyU: 'flug', KeyT: 'zeit', KeyG: 'wetter', KeyV: 'nahkampf', KeyO: 'qualitaet', KeyQ: 'super', KeyM: 'karte', Escape: 'pause', KeyP: 'pause', KeyE: 'kraft', Enter: 'weiter', KeyC: 'ausweichen' }[e.code];
+      const a = this._aktionVon(e.code), m = a ? (HALTEN.includes(a) ? null : a) : FEST[e.code];
       if (m) this._druck(m);
-      if (e.code === 'Digit1') this._druck('waffe1'); else if (e.code === 'Digit2') this._druck('waffe2');   // rifle / axe (Funke)
-      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') this._druck('umschalt');
-      if (this.aktiv && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
+      if (this.aktiv && (e.altKey || ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code))) e.preventDefault();
     });
-    addEventListener('keyup', (e) => this.tasten.delete(e.code));
+    addEventListener('keyup', (e) => { this.tasten.delete(e.code); if (this.aktiv && e.code.startsWith('Alt')) e.preventDefault(); });
+    addEventListener('pointerdown', () => { const f = this.fang; this.fang = null; if (f) f(null); }, true);
     addEventListener('blur', () => { this.tasten.clear(); this.feuer = false; this.zweit = false; });
 
     flaeche.addEventListener('mousedown', (e) => {
@@ -42,6 +77,7 @@ export class Eingabe {
     addEventListener('mouseup', (e) => { if (e.button === 0) this.feuer = false; if (e.button === 2) this.zweit = false; this._ziehen = false; });
     addEventListener('mousemove', (e) => {
       if (!this.aktiv) return;
+      if (this.strich && (this.gesperrt || this._ziehen)) { this._male(e.movementX, e.movementY); return; }
       if (this.gesperrt || this._ziehen) { const f = 0.0022 * this.empf * this.zoomF; this.mx += e.movementX; this.bx += e.movementX * f; this.by += e.movementY * f; }
     });
     flaeche.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -58,7 +94,7 @@ export class Eingabe {
           const k = ziel.dataset.knopf;
           if (k === 'feuer') { this.feuer = true; this.feuerId = t.identifier; if (this.blick.id === null) { this.blick.id = t.identifier; this.blick.x = t.clientX; this.blick.y = t.clientY; } }
           else if (k === 'rennen') this.rennen = !this.rennen;
-          else if (k === 'schild') { this.zweit = true; this.zweitId = t.identifier; this._druck('rechts'); }
+          else if (k === 'schild') { this.zweit = true; this.zweitId = t.identifier; this.zweitX = t.clientX; this.zweitY = t.clientY; this._druck('rechts'); }
           else if (k === 'sprung') { this._druck(k); this.hochTouch = true; this.hochId = t.identifier; }
           else { this._druck(k); if (k === 'nahkampf') this.hiebId = t.identifier; if (k === 'kraft') this.kraftId = t.identifier; }
           continue;
@@ -77,6 +113,8 @@ export class Eingabe {
           if (l > R) { dx *= R / l; dy *= R / l; }
           this.seit = dx / R; this.vor = -dy / R;
           this.stickZeigen && this.stickZeigen(true, this.stick.x0, this.stick.y0, dx, dy);
+        } else if (this.strich && t.identifier === this.zweitId) {
+          this._male(t.clientX - this.zweitX, t.clientY - this.zweitY); this.zweitX = t.clientX; this.zweitY = t.clientY;
         } else if (t.identifier === this.blick.id) {
           const f = 0.0052 * this.empf * this.zoomF; this.bx += (t.clientX - this.blick.x) * f; this.by += (t.clientY - this.blick.y) * f;
           this.blick.x = t.clientX; this.blick.y = t.clientY;
@@ -111,22 +149,30 @@ export class Eingabe {
   lesen() {
     const t = this.tasten;
     if (!this.touch || t.size) {
-      const v = (t.has('KeyW') || t.has('ArrowUp') ? 1 : 0) - (t.has('KeyS') || t.has('ArrowDown') ? 1 : 0);
-      const s = (t.has('KeyD') || t.has('ArrowRight') ? 1 : 0) - (t.has('KeyA') || t.has('ArrowLeft') ? 1 : 0);
+      const pfeil = (c) => t.has(c) && !this._aktionVon(c);
+      const v = (this._halt('vor') || pfeil('ArrowUp') ? 1 : 0) - (this._halt('zurueck') || pfeil('ArrowDown') ? 1 : 0);
+      const s = (this._halt('seitrechts') || pfeil('ArrowRight') ? 1 : 0) - (this._halt('links') || pfeil('ArrowLeft') ? 1 : 0);
       if (this.stick.id === null) { this.vor = v; this.seit = s; }
-      if (!this.touch) this.rennen = t.has('ShiftLeft') || t.has('ShiftRight');
+      if (!this.touch) this.rennen = this._halt('rennen') || (this.schiebtRennen && this._halt('umschalt'));
     }
+    this.pad.lesen(this);
     const bx = this.bx, by = this.by;
     this.bx = 0; this.by = 0;
     return { bx, by };
   }
+  _male(dx, dy) { const S = this.strich, p = S[S.length - 1]; if (dx || dy) S.push({ x: p.x + dx, y: p.y + dy }); }
   _druck(name) { this.einmal.add(name); this.zeit.set(name, performance.now()); this.zahl[name] = (this.zahl[name] || 0) + 1; }   // zahl: presses so far (tutorial)
   war(name) { return this.einmal.delete(name); }
   // Vorgemerkte Eingabe (Bibel, Nachsicht): ging die Aktion gerade nicht, bleibt der Druck kurz gemerkt.
   halte(name) { const z = this.zeit.get(name); if (z !== undefined && performance.now() - z <= GEFUEHL.puffer * 1000) this.einmal.add(name); }
+  _aktionVon(code) {
+    const b = this.belegung, a = Object.keys(b).find((k) => b[k] === code);
+    return a || (code === 'ShiftRight' && b.umschalt === 'ShiftLeft' ? 'umschalt' : null);   // rechte Shift-Taste zählt mit
+  }
+  _halt(aktion) { const c = this.belegung[aktion]; return this.tasten.has(c) || (c === 'ShiftLeft' && this.tasten.has('ShiftRight') && !Object.values(this.belegung).includes('ShiftRight')); }
   // gehalten? (Knopf oder Taste einer Aktion)
-  haelt(name) { return this.hiebId != null || (name === 'nahkampf' && this.tasten.has('KeyV')); }
-  haeltKraft() { return this.kraftId != null || this.tasten.has('KeyE'); }
-  hoch() { return this.tasten.has('Space') || this.hochTouch; }
-  runter() { return this.tasten.has('KeyC') || this.tasten.has('ControlLeft'); }
+  haelt(name) { if (name !== 'nahkampf') return this._halt(name); return this.hiebId != null || (name === 'nahkampf' && (this.padHieb || this._halt('nahkampf'))); }
+  hoch() { return this._halt('sprung') || this.hochTouch || this.padHoch; }
+  runter() { return ['KeyC', 'ControlLeft'].some((c) => this.tasten.has(c) && !this._aktionVon(c)); }
+  haeltKraft() { return this.kraftId != null || this._halt('kraft'); }
 }

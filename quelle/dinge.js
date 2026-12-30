@@ -6,6 +6,8 @@ export const ZIELE = {
   stoersender: { r: 0.7, h: 2.6 },
   sendemast: { r: 1.0, h: 8.5 },
   kapsel: { r: 1.3, h: 2.8 },
+  kristall: { r: 0.55, h: 1.7 },    // Infinity: treasure room
+  generator: { r: 1.1, h: 2.6 },    // Infinity: defense room
   stahltuer: { r: 0.95, rx: 0.3, h: 2.8, nur: 'axt' },   // steel door across a shop door that looks east (Lockdown): only the axe opens it, life = strikes
   puppe: { r: 0.5, h: 1.9 },   // old Station 9 training dummy (prologue tutorial, Station 9 yard)
 };
@@ -25,7 +27,7 @@ export class Dinge {
   // art: what hit it ('axt'); things that only one tool opens shrug off the rest
   treffe(id, schaden, art = '') {
     const d = this.alle.get(id), nur = d && (ZIELE[d.art] || {}).nur;
-    if (!d || !d.ziel || d.weg || d.leben <= 0) return;
+    if (!d || !d.ziel || d.weg || d.leben <= 0 || d.eigen) return;   // eigen: the player's own thing, his shots do nothing to it
     if (nur && nur !== art) { d.getroffen = 0.15; if (!(d.haeltUhr > 0)) { d.haeltUhr = 3; this.e.push({ typ: 'haelt', ding: d }); } return; }
     d.leben -= schaden; d.getroffen = 0.15;
     if (d.leben <= 0) { d.leben = 0; this._weg(d); this.e.push({ typ: 'zerstoert', ding: d }); }
