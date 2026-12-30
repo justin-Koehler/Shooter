@@ -98,6 +98,7 @@ Die Reihenfolge ist unser Vorschlag.
 |---|---|---|
 | 1 | Ballasts Schildfehler beheben, dann neu abstimmen ([KNOWN_BUGS](KNOWN_BUGS.md)) | nach Upload, behoben auf `claude/project-thread-7iuucc` |
 | 2 | Infinity nur mit den neuen Gegnern (Justin, 15:43), [PAN-018](backlog/PAN-018-infinity-neue-gegner.md) | nach Upload |
+| 2b | Infinity-Portale „Reality Fractures“, Ablauf und Regeln (Justin, 16:32), [PAN-019](backlog/PAN-019-infinity-portale.md) | nach Upload, nach PAN-018 |
 | 3 | Stadt-Interaktionen von Chalk nach main (`claude/project-thread-7iuucc`). Oris bleiben draußen, seine Fähigkeiten werden nicht geändert (Justin, 16:03) | nach Upload |
 | | Schwerpunkt Spielgefühl (Justin, 15:58 und 16:02): Bewegung, Interaktion, Kampf, Funke und Ballast vollständig. Elf Schritte bis zum Zehn-Minuten-Test und danach in [SPIELGEFUEHL](../doku/gameplay/SPIELGEFUEHL.md), die Punkte 4 bis 6 gehen darin auf | nach Upload |
 | 4 | Funkes Waffenhaltung nach Lage (P0 von Justin) | nach Upload |
