@@ -69,6 +69,13 @@ export const TOENE = {
     k._stoss(0.6, 4300, 0.14, 'highpass', 0, { ...nah(k), an: 0.04 });
     k._ton('square', 1250, 1240, 0.06, 0.035, { ...o, tp: 3000 }); k._ton('square', 1250, 1240, 0.06, 0.035, { ...o, tp: 3000, bei: 0.12 });
   },
+  // --- Anzeige: Ultimate rastet ein (schwer, mechanisch), Fähigkeit wieder bereit (leise), Panzerplatte der Bossleiste bricht
+  einrasten(k) {
+    const o = { ziel: k.ui };
+    k._stoss(0.018, 2600, 0.4, 'bandpass', 3, o); k._ton('sine', 96, 44, 0.2, 0.32, { ...o, bei: 0.07 }); k._stoss(0.05, 900, 0.42, 'bandpass', 1.6, { ...o, bei: 0.07 }); k._metall([410, 1130, 1870, 2960], 0.7, 0.075, { ...o, bei: 0.08 }); k._stoss(0.5, 3800, 0.06, 'highpass', 0, { ...o, an: 0.05, bei: 0.12 });
+  },
+  bereit(k) { if (!k._frei('bereit', 0.12)) return; const o = { ziel: k.ui }, v = schwank(1, 0.02); k._ton('triangle', 1175 * v, 1180 * v, 0.07, 0.04, o); k._stoss(0.012, 4600, 0.05, 'bandpass', 5, o); },
+  platte(k) { const o = { ziel: k.ui }; k._stoss(0.03, 1900, 0.4, 'bandpass', 2, o); k._ton('square', 210, 70, 0.14, 0.07, { ...o, tp: 1500 }); k._metall([520, 1390, 2210, 3480], 0.9, 0.07, { ...o, bei: 0.02 }); for (let i = 0; i < 4; i++) k._metall([2400 + i * 530], 0.12, 0.03, { ...o, bei: 0.18 + i * 0.07 }); },
   // --- Funke: allein an diesen Geräuschen soll man ihn erkennen
   // Glutzelle rastet ein: zwei metallische Klicks, darüber ein Glimmen
   zelle(k, n = 1) {   // n = 1..6: jede Zelle rastet einen Ton höher ein

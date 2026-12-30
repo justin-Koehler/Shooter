@@ -80,3 +80,20 @@ Die Karten bauen auf dem überarbeiteten Funke auf (Abpraller, Powerslide, sechs
 
 **Offen.** Alle Zahlen sind Startwerte ohne menschlichen Spieltest. Es fehlen Goliath und die neuen Gegnerrollen, die Brooklyn-Karte, die übrigen Ereignisse, Göttliche Gesetze, Opfergaben und Koop. Infinity startet nicht, solange eine Koop-Verbindung offen ist.
 
+## HUD im Comic-Stil · 30.12.2026
+
+Grundlage ist Justins Konzept in [hud.md](hud.md). Die Spielregeln sind unverändert, neu ist die Anzeige.
+
+| Teil | Stand |
+|---|---|
+| Porträt | Funke gezeichnet, Zustände ruhig, unter 50 %, unter 25 %, geheilt, Ultimate bereit, Weißglut |
+| Ultimate | Glutreaktor mit sechs Kammern. Die Turbinen für Ballast und die Mech-Teile für Patch sind gezeichnet, aber noch nicht mit ihren Helden verbunden |
+| Boss | Eine Platte je Phase, sie zerbricht am Phasenende. Zeichen für Schild, Antrieb und Kühlung. Banner beim Auftritt mit dem Goliath-Modell, beim zweiten Mal kürzer |
+| Waffe | Munition und Hitze in einer Gruppe, die Hitze steigt im Gewehr auf |
+| Ausblenden | Nach fünf Sekunden ohne Gegner und Schüsse. In den Einstellungen abschaltbar |
+
+**Eigene Entscheidungen.** V bleibt die Axt, 2 die Axthaltung. V und 2 stehen klein neben den drei Fähigkeiten. Hinter der Gruppe unten rechts und hinter der Mission liegt ein weicher dunkler Grund, sonst war beides über Gewehr und hellen Ziegeln schlecht zu lesen.
+
+**Geprüft.** Regeln in `tests/hud.test.mjs`. `tests/schnell.mjs` lief mit Automaten fehlerfrei: Goliath bis zum Sieg, Wellen, Infinity und Lockdown je drei Minuten. Bilder bei 1920 × 1080, 2560 × 1080, 1280 × 720 und auf Handygröße.
+
+**Offen.** Von keinem Menschen gespielt, die neuen Töne hat niemand gehört, Bildrate auf echter Grafikkarte ungemessen. Ballast und Patch brauchen noch eigene Porträts.

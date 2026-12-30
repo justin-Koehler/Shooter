@@ -5,9 +5,21 @@ const SVG = (inhalt) => `<svg viewBox="0 0 24 24" aria-hidden="true">${inhalt}</
 const L = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"';
 const F = 'fill="currentColor"';
 
-export const MAUS_RECHTS = `<svg viewBox="0 0 16 20" aria-label="right mouse button"><rect x="1.2" y="1.2" width="13.6" height="17.6" rx="6.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 1.500h1a5.8 5.8 0 0 1 5.8 5.800V9H8z" fill="currentColor"/></svg>`;
+export const MAUS_RECHTS = `<svg viewBox="0 0 16 20" aria-label="right mouse button"><rect x="1.2" y="1.2" width="13.6" height="17.6" rx="6.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 1.500h1a5.8 5.8 0 0 1 5.8 5.8V9H8z" fill="currentColor"/></svg>`;
 
+// Funke's signs (Justin's HUD design, section 5): white shape, hero colour as accent
+const Z = (i) => `<svg viewBox="0 0 48 48" aria-hidden="true">${i}</svg>`, AKZ = 'fill="var(--akzent, #ff7628)"', DUNKEL = 'fill="#101627"';
 export const SYMBOL = {
+  // vent: a valve wheel on a pipe, the wave of fire bursts out to the right
+  ventil: Z(`<path d="M27 25Q33 12 46 8 40 15 44 19 38 20 40 26 46 26 47 32 39 31 38 36 42 39 41 45 29 41 27 31Z" ${AKZ}/><path d="M30 27Q34 20 39 18 36 23 38 26 34 28 36 33 32 32 30 30Z" fill="#ffe27a"/><path d="M1 24H12V21H22L28 18V38L22 35H12V32H1Z" ${F}/><path d="M14 21V12H19V21Z" ${F}/><path d="M6 8Q16 2 27 8V13Q16 8 6 13Z" ${F}/><path d="M5 27H22" stroke="#101627" stroke-width="2.4"/>`),
+  // pressure tank in flight: leaning bottle, gauge, speed lines
+  gasflasche: Z(`<path d="M2 30L13 26M1 38L11 34M8 20L15 17" stroke="var(--akzent, #ff7628)" stroke-width="3.4" stroke-linecap="round"/><g transform="rotate(32 28 26)"><path d="M19 16Q19 10 25 9H31Q37 10 37 16V40Q37 44 33 44H23Q19 44 19 40Z" ${F}/><path d="M25 3H31V9H25Z" ${F}/><path d="M20 1.5H36V5H20Z" ${F}/><path d="M19 33H37V38H19Z" ${AKZ}/><circle cx="28" cy="22" r="6.5" ${DUNKEL}/><path d="M28 22L31.5 18.5" stroke="#ffe27a" stroke-width="2.6" stroke-linecap="round"/></g>`),
+  // power slide: a firefighter low on one leg, a trail of flames behind
+  powerslide: Z(`<path d="M0 45Q1 36 6 33 6 38 10 38 10 31 16 29 15 35 19 37 22 33 26 34 25 40 34 45Z" ${AKZ}/><path d="M7 45Q9 40 12 41 14 37 18 38 19 42 25 45Z" fill="#ffe27a"/><g transform="rotate(-14 16 11)"><path d="M9 11Q9 3 17 3 24 3 24 10L28 12V15H6V12Z" ${F}/><path d="M11 16H23Q23 21 17 22 11 21 11 16Z" ${F}/></g><path d="M14 23L24 20 31 32 20 36 14 32Z" ${F}/><path d="M22 23L33 25 38 20" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 33L36 36 45 42" fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 34L33 29 34 40" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 28L27 25" stroke="var(--akzent, #ff7628)" stroke-width="2.6"/>`),
+  // V: the axe breaks a plate apart
+  panzerbruch: Z(`<path d="M25 20L45 14 46 26 38 24 40 31 33 29 34 36 25 33Z" ${F} opacity=".6"/><path d="M30 40L38 35 45 42 36 46Z" ${F} opacity=".6"/><path d="M27 30L31 24 36 27M31 34L38 31" stroke="var(--akzent, #ff7628)" stroke-width="2.6" fill="none"/><path d="M3 41L23 14 27 17 7 44Z" ${F}/><path d="M16 5Q28 0 35 8L30 20Q27 13 20 15L14 11Z" ${F}/><path d="M29 3.5Q34 5 36 9L31 21 29 17Q32 11 29 3.5Z" ${AKZ}/>`),
+  // 2: the glowing fire axe
+  glutaxt: Z(`<path d="M7 43L29 12 34 15 12 46Z" ${F}/><path d="M22 6L38 17 34 23 18 12Z" ${F}/><path d="M34 14Q43 12 47 20 45 33 32 36 35 27 29 21Z" ${AKZ}/><path d="M42 16Q46 24 37 32 41 24 38 17Z" fill="#ffe27a"/><path d="M20 8L11 5 17 14Z" ${F}/><path d="M10 38L15 42M13 34L18 38" stroke="#101627" stroke-width="1.8"/>`),
   beil: '<svg viewBox="0 0 32 32" fill="currentColor"><path d="M20 5l3 3L8 29l-4-2z"/><path d="M15 4q8-3 14 3 1 6-3 11l-5-6-6-1 3-4z"/></svg>',
   visier: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="16" cy="16" r="9"/><path d="M16 3v7M16 22v7M3 16h7M22 16h7"/></svg>',
   // shots, jump, the golden crack (ultimate)
@@ -46,10 +58,8 @@ export const SYMBOL = {
 // Waffen-Umrisse: Blick von der Seite, Mündung links, 120 × 40.
 const BILD = (inhalt) => `<svg viewBox="0 0 120 40" aria-hidden="true">${inhalt}</svg>`;
 export const WAFFENBILD = {
-  // Funkes Strahlrohr-Gewehr: Düse, Kühlschlitze, Druckflasche unten, Schlauch zum Kolben
-  funke: BILD(`<path d="M3 8l12 4v10L3 26z" ${F}/><rect x="16.5" y="13" width="3" height="8" ${F}/><rect x="21" y="13" width="3" height="8" ${F}/><rect x="25.5" y="13" width="3" height="8" ${F}/><rect x="30" y="13" width="3" height="8" ${F}/>
-    <path d="M35 11h50l5-4h24v13l-9 3H92l-4 3H35z" ${F}/><rect x="48" y="4.5" width="26" height="4" rx="1" ${F}/><rect x="52" y="8" width="4" height="4" ${F}/><rect x="66" y="8" width="4" height="4" ${F}/>
-    <rect x="44" y="27.5" width="30" height="10" rx="5" ${F}/><rect x="56" y="24" width="6" height="5" ${F}/><path d="M88 24l8 0 4 13h-8z" ${F}/><path d="M74 33c8 0 9-5 14-7" ${L} stroke-width="2.4"/>`),
+  // Funke's Ember Rifle: muzzle brake, vented barrel, open sight, six cells, magazine, stock
+  funke: BILD(`<path d="M2 12H12V10H15V22H12V20H2Z" ${F}/><path d="M16 13H26V11H58L60 9H84L88 12H118V27L106 29 100 22H88L86 25H40L38 21H16Z" ${F}/><path d="M29 14h4l-3 4h-4ZM36 14h4l-3 4h-4ZM43 14h4l-3 4h-4ZM50 14h4l-3 4h-4Z" fill="#101627"/><path d="M58 0H72V9H69V3H61V9H58Z" ${F}/><path d="M42 26.500H84V29H42Z" ${F}/>${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="${43 + i * 7}" y="30" width="5" height="7" rx="1" fill="#42d9e8"/>`).join('')}<path d="M88 24H97L102 39H92Z" ${F}/><path d="M62 13H82V16H62Z" fill="#101627"/>`.replace('26.500', '26.5')),
   // Feuerwehraxt: Klinge links, Dorn hinten, langer Stiel mit Griffband
   axt: BILD(`<path d="M15 17L11 3Q23-1 35 3L31 17z" ${F}/><rect x="13" y="16" width="20" height="10" rx="1.5" ${F}/><path d="M17 26l6 13 6-13z" ${F}/>
     <rect x="33" y="18" width="82" height="6" rx="3" ${F}/><path d="M94 17.5v7M100 17.5v7M106 17.5v7" fill="none" stroke="#10131b" stroke-width="2"/>`),
@@ -64,3 +74,14 @@ export const WAFFENBILD = {
   kurbel: BILD(`<rect x="6" y="13" width="26" height="6" ${F}/><path d="M32 7h46l6 5v14H32z" ${F}/><rect x="40" y="26" width="16" height="12" rx="1.5" ${F}/><path d="M66 26l12 0 5 12H72z" ${F}/><circle cx="96" cy="16" r="9" ${L} stroke-width="3"/><path d="M96 16l10-8" ${L} stroke-width="3"/>`),
   schatten: BILD(`<rect x="2" y="15" width="48" height="3.4" ${F}/><rect x="2" y="13" width="8" height="7.4" ${F}/><path d="M50 12h34l6 3 26 2v10l-20-3H88l-3 11h-8l2-11H50z" ${F}/><rect x="52" y="3.5" width="30" height="6" rx="3" ${F}/><rect x="58" y="9" width="3" height="4" ${F}/><rect x="74" y="9" width="3" height="4" ${F}/>`),
 };
+
+// Mission signs, top left
+const MZ = (i) => `<svg viewBox="0 0 32 32" aria-hidden="true">${i}</svg>`;
+export const MISSIONSZEICHEN = {
+  mission: MZ('<path d="M16 2L27 13 22 14 22 22H10V14L5 13Z" fill="currentColor" transform="rotate(180 16 14)"/><path d="M4 26L16 30 28 26" fill="none" stroke="currentColor" stroke-width="3"/>'),
+  infinity: MZ('<path d="M16 16Q22 7 27 11 31 16 27 21 22 25 16 16 10 7 5 11 1 16 5 21 10 25 16 16Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>'),
+  platz: MZ('<path d="M3 9L16 3 29 9 16 15ZM3 17L16 23 29 17M3 24L16 30 29 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>'),
+  aegis: MZ('<path d="M4 6L16 2 28 6 27 19 16 30 5 19Z" fill="currentColor"/><path d="M9 13H23L21 18H11Z" fill="#101627"/>'),
+  training: MZ('<circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="3.5"/><circle cx="16" cy="16" r="5" fill="currentColor"/>'),
+};
+MISSIONSZEICHEN.patrouille = MISSIONSZEICHEN.aegis; MISSIONSZEICHEN.wellen = MISSIONSZEICHEN.platz;

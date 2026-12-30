@@ -82,17 +82,22 @@ Zum Ansehen hält `?fx=schlag`, `?fx=tempo`, `?fx=hieb` oder `?fx=puls` den Effe
 
 ## Oberfläche
 
-- Farben: Schrift `#f7f9ff`, Grund `#101725` und `#1b263b`, Gold `#ffc857`, aktiv `#42d9ff`, Bestätigung `#48e5ab`, Warnung `#ff614d`, legendär `#ff9d37`, Aether `#a66bff`. Schriften: Barlow Condensed Black Italic (Titel), Rajdhani (Menü), Inter (Text), Chakra Petch (Zahlen).
-- Im Spiel: Ziel oben links, Ereignis oben Mitte, Punkte oben rechts, Porträt mit schrägen Lebenssegmenten unten links, Glutzellen unten Mitte, Fähigkeiten und Munition unten rechts. Das Porträt reagiert auf Schaden, Heilung, wenig Leben und White Heat.
+- Farben: Schrift `#f7f9ff`, Grund `#101725` und `#1b263b`, Gold `#ffc857`, aktiv `#42d9ff`, Bestätigung `#48e5ab`, Warnung `#ff614d`, legendär `#ff9d37`, Aether `#a66bff`. Schriften, nur diese drei: Barlow Condensed ExtraBold Italic (Titel, Namen), Rajdhani Bold (Zahlen, Tasten, Menü), Inter Medium (Text, Untertitel).
+- Im Spiel gilt Justins Konzept in `hud.md`: Mission oben links, Boss oben Mitte, Porträt mit Leben und Rüstung unten links, Funk darüber, Ultimate-Instrument unten Mitte, Fähigkeiten und Waffe mit Hitze unten rechts. HUD-Farben stehen als `--h-…` am Anfang von `hud.css`. Was fünf Sekunden nicht gebraucht wird, blendet aus (`quelle/hudruhe.js`).
+- Größen im HUD sind Pixel bei 1920 × 1080, `#pult` skaliert sie als Ganzes. Keine losen Kästen: Schräge 7 Grad, abgeschnittene Ecke, Tinte `#101627`, eine Akzentfarbe je Held.
 - Menü: steht in Brooklyn, links die Einträge, rechts der Held. Play zeigt Chronicles, Infinity, Training. Intro beim ersten Start 8 Sekunden, danach kurz, jede Taste überspringt es (`?intro=0` aus, `?intro=1` lang).
-- Einstellungen in `quelle/anzeigewahl.js`: HUD-Größe, Fadenkreuz (Form, Größe, Farbe, Deckkraft), Comic-Effekte, Gegnerfarbe.
-- `stil.css` und `schrift/` müssen beim Veröffentlichen mit.
+- Einstellungen in `quelle/anzeigewahl.js`: HUD-Größe, Fadenkreuz (Form, Größe, Farbe, Deckkraft), Comic-Effekte, Gegnerfarbe, HUD immer zeigen, Untertitelgröße und -grund, Abpraller-Vorschau.
+- `stil.css`, `hud.css`, `schrift/` und `zeichen/` müssen beim Veröffentlichen mit.
 
 ## Einbau im Code
 
 - `quelle/goldriss.js`: `Himmelsriss` steht schon in `main.js`. Eine Tageszeit in `himmel.js` zeigt ihn mit `riss: 1` (0 bis 1). Zum Ansehen reicht `?riss=1`. Lage und Größe: `new Himmelsriss(scene, { az, el, gross, seed })`.
 - `flaechenrisse([{ x, y, z, normal, r, seed }])` liefert alle Risse in Wänden und Straße als ein Netz.
 - `aetherAdern(objekt)` legt goldene Adern über Waffe und Arme. Läuft bei aktiver Ultimate von selbst.
-- `anzeige.zellen(stand, zustand)`: sechs Zellen der Ultimate, `stand` 0 bis 6, `zustand` `laden`, `bereit` oder `aktiv`.
-- `stil.css` gehört zur Seite und muss beim Veröffentlichen mitkopiert werden.
+- `anzeige.zellen(stand, zustand)`: Stand der Ultimate, `stand` 0 bis 6, `zustand` `laden`, `bereit` oder `aktiv`. Das Instrument dazu steht je Held in `quelle/hudinstrumente.js` (Funke Glutreaktor, Ballast drei Turbinen, Patch drei Mech-Teile), das Porträt in `quelle/hudportraet.js`.
+- `anzeige.mission(nr, titel, art)`, `ziel(text)`, `fortschritt(0..1)`, `zielmarke(ort, meter, feind, kamera, v)`: Auftrag oben links und Marke in der Welt.
+- `anzeige.funk(sprecher, text, wer)`: Funk mit Porträt (`FUNKBILD`), lange Texte werden zu Seiten. `anzeige.rede(name, text, dauer, farbe)`: Rufe von Gegnern, unten Mitte.
+- `anzeige.waffe({ zahl, max, hitze, stufe, knapp, axt, kombo })`, `anzeige.neben([...])`: Waffe und kleine Zusatztasten.
+- `anzeige.bossAuftritt(boss, kurz)` zeigt das Banner (1,45 s, kurz 0,75 s) und gibt die Dauer zurück. `anzeige.boss(boss)`: eine Platte je Phase nach `boss.grenzen`. Neuer Boss: Bild und Zeichen in `quelle/hudboss.js`.
+- Bilder aller HUD-Zustände: `node werkzeuge/hudbilder.mjs <ordner> [namen]`.
 - Bilder aller Anzeigen und Menüs: `node werkzeuge/designbilder.mjs <ordner> [namen]`.
