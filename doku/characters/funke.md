@@ -1,6 +1,6 @@
 # Heldenakte · Funke
 
-Maßstab für alle menschlichen Helden (Justin, 15:07). Stand: Umbau mit Maske auf `claude/project-thread-kt2akh`, noch nicht in main. Volle Vorgabe: [Funke](../vorgaben/funke-ueberarbeitung.md).
+Maßstab für alle menschlichen Helden (Justin, 15:07). Stand: Umbau mit Maske in main (PR 67). Bekannt: Ohne Maske ist das Gesicht noch nicht vorzeigbar (Mundwinkel, Wange), Helm, Maske und Beine wirken im Menü dunkel, eine Fernstufe fehlt. Volle Vorgabe: [Funke](../vorgaben/funke-ueberarbeitung.md).
 
 Maßgeblich ist die [Character Design Bible](../vorgaben/character-design-bible.md). „Lesart“ und „Vorschlag“ hat Justin nicht bestätigt. „Heute“ beschreibt den Code vom 30.12.2026.
 
@@ -41,7 +41,7 @@ Werte in der Vorgabe, Abschnitt 7. Leitfarben: Orange `#D95020`, Marineblau `#17
 Maske mit zwei Seitenfiltern und Schlauch, Druckflaschen, Axt am Rücken, Funkgerät, Karabiner mit Seil, Namensschild.
 
 ## Waffen
-BREAKER-9 (gebaut, noch nicht im Spiel), Feuerwehraxt. Die heutige Ich-Waffe ist Justins Maßstab für alle Materialien (9/10); was er daran lobt, muss die BREAKER-9 behalten ([Spielersicht](../vorgaben/spielersicht.md), Abschnitt 7).
+Gewehr und Feuerwehraxt. BREAKER-9 ist ein Entwurf auf `claude/project-thread-kt2akh` (1887bd2), nicht im Spiel. **Offen:** Justin entscheidet, ob sie das heutige Gewehr ersetzt; bis dahin nicht mergen. Vorher muss der erste Download wieder unter 15 MB liegen (dort 15,8). Die heutige Ich-Waffe ist Justins Maßstab für alle Materialien (9/10); was er daran lobt, muss die BREAKER-9 behalten ([Spielersicht](../vorgaben/spielersicht.md), Abschnitt 7).
 
 ## Fähigkeiten
 Gewehr, Zielen, Powerslide, Druckflasche, Axt und Schmelzschlag, Entlüften, White Heat. Texte: `quelle/heldenkonfig.js`.
@@ -59,7 +59,7 @@ Handschuhe, Streifen, Armbänder, Verschlüsse, Nummern und Waffe müssen mit de
 Einzelteile ohne Haut: `rumpf`, `kopf`, `maske`, `arm_l/r`, `bein_l/r`, `axt`, `waffe`, `muendung`. Keine einzeln beweglichen Finger, keine Gelenke an Ellenbogen und Knie. **Das begrenzt Mimik und Greifen** und muss vor den P2-Bewegungen geklärt werden (Vorschlag: Skelett wie bei Ori).
 
 ## Technische Budgets
-Ziel 55.000–80.000 Dreiecke. Umbau: rund 38.000 (gemessen, `modelle/helden.glb` auf dem Branch).
+Ziel 55.000–80.000 Dreiecke. Heute rund 38.000 (`modelle/helden.glb`).
 
 ## Unverzichtbare Merkmale
 Helm, orangefarbene Schutzkleidung, Axt, Brille; dazu die Maske (Lesart).

@@ -44,7 +44,7 @@ Die Zahlen sind die vorgeschlagene Reihenfolge.
 | 2 | P0 | Gemeinsamer Figurenshader zuerst an Funke (Shader: Art Director) | nach Upload |
 | 3 | P0 | Gesichter von Funke, Chalk und Ori angleichen | nach Upload |
 | 4 | P0 | Chalk gegen Abschnitt 4 prüfen, Lücken schließen | nach Upload |
-| 5 | P1 | Funke: BREAKER-9 ins Spiel, Figur und Ich-Sicht angleichen | nach Upload |
+| 5 | P1 | Funke: Figur und Ich-Sicht angleichen; BREAKER-9 nur, wenn Justin sie wählt | nach Upload, Entscheidung offen |
 | 6 | P1 | Ori: Größe, Schultern, Unterarme, Gesicht, dickeres Papier | nach Upload |
 | 7 | P0 | Button: Fell, Pfoten, Schal, dann PR 31 mit aktuellem main zusammenführen | nach Upload |
 | 8 | P1 | Ballast: Kopf, Kragen, Hände, Gelenke, Füße | nach Upload |
