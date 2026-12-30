@@ -66,15 +66,16 @@ Zum Ansehen hält `?fx=schlag`, `?fx=tempo`, `?fx=hieb` oder `?fx=puls` den Effe
 ## Himmel
 
 - `quelle/malerhimmel.js` malt die Goldene Stunde (`maler2` in `himmel.js`). Verlauf: `#4266c5` oben, `#528de0`, `#87c4f1`, Horizont `#d6c9ed`, zur Sonne `#ffd2a0` und `#fff2cb`, am Riss `#9162dc`. Die Farben werden rückwärts durch die Tonwertkurve gerechnet (`vorAces`) und kommen so auf dem Bildschirm an.
-- Vier Wolkenebenen in einem Zeichenaufruf: hohe Pinselstriche, bauschige Haufen, Wolkenberge am Horizont, Fetzen im Sog des Risses. Creme oben, goldener Rand, Rosa, Lavendel unten, blauer Schatten. Die Formen werden beim Start einmal gemalt, im Spiel nur noch nachgeschlagen.
-- `PHASEN` hat je Story-Abschnitt Farben, Rissöffnung, Blitze und zerbrochene Himmelsflächen: `prolog, risse, fulton, invasion, eskalation, vorfinale, finale, danach`. Ansehen mit `?himmel=finale`, im Spiel `himmel.setzePhase('finale')`.
+- Vier Wolkenebenen in einem Zeichenaufruf: hohe Pinselstriche, verbundene Formationen sehr verschiedener Größe mit flacher, ausgezogener Unterseite, eine mächtige Formation hinter der Skyline und lange Bänke am Horizont, Fetzen im Sog des Risses. Creme oben, goldener Rand, Rosa, Lavendel unten, blauer Schatten. Die Formen werden beim Start einmal gemalt, im Spiel nur noch nachgeschlagen.
+- `PHASEN` hat je Story-Abschnitt Farben, Rissöffnung, Blitze und zerbrochene Himmelsflächen: `prolog, risse, fulton, invasion, eskalation, vorfinale, finale, danach`. Ansehen mit `?himmel=finale`, im Spiel `himmel.setzePhase('finale', 6)` (Sekunden der Überblendung). Sonne, Himmelslicht und Dunst der Stadt wechseln mit (`stadt`), `himmel.stufe` sagt anderen Teilen, wie weit die Stadt zerrissen ist (0 Prolog, 0,5 normale Mission, 1 Eskalation). Belegung: Menü `finale`, Missionen `invasion`, Infinity `eskalation`, Boss `vorfinale`, Free Roam `fulton`.
 - `quelle/himmelsleben.js`: Vögel, Helikopter, Flugzeuge, Zeitungen. Alles aus der Zeit im Shader, nichts wird einzeln bewegt.
 - Tiefe (`bild.wirkung.ferne`): bis 10 m scharf, bis 40 m unverändert, bis 120 m weniger Kontrast, dahinter blauviolett. Figuren sind weitgehend ausgenommen, damit Gegner lesbar bleiben.
+- Raster, Schraffur und die gemalten Farbschwankungen haften an der Oberfläche (Weltmeter), nichts gleitet über den Bildschirm. Figuren tragen kein Raster.
 - Raster und Schraffur sind im Ruhezustand schwach und steigen im Kampf (`bild.wirkung.kampf`, klingt in etwa fünf Sekunden ab).
 
 ## Goldrisse
 
-- Am Himmel **ein klarer Hauptbruch**, davon wenige, ungleich starke Äste. Von außen nach innen: dünne goldene Glasäste, ungleiche Bruchkante, drehende Splitter, eckige dunkelviolette Wände, Indigo mit Sternenstaub, hängende Stadt und zerbrochener Planet, weißer Kern. Die Ebenen verschieben sich beim Gehen und Umsehen. Energie läuft langsam nach außen, nichts blinkt.
+- Am Himmel **ein klarer Hauptbruch**, davon wenige, ungleich starke Äste. Von außen nach innen: dünne goldene Glasäste, ungleiche Bruchkante, drehende Splitter, eckige dunkelviolette Wände, Indigo mit Sternenstaub, hängende Stadt und zerbrochener Planet, weißer Kern. Die Ebenen verschieben sich beim Gehen und Umsehen. Der Bruch ist sehr ungleich breit: eine große Bruchstelle, zwei kleinere, dazwischen fast geschlossen. Kleine Lichter laufen in jedem Ast zu eigener Zeit nach außen, nichts blinkt.
 - Im Bruch hängt ein anderes New York kopfüber: Türme, zweiter Mond, violette Energie, langsam drehende Rahmen. Die Schichten verschieben sich beim Laufen.
 - Etwa alle drei Minuten läuft ein Energieimpuls durch (`rissPuls` aus `goldriss.js`, 0 bis 1 über 5 Sekunden). Fenster, Blätter und Staub können darauf reagieren.
 - In Wänden und Straße nur an Stellen, die zur Geschichte gehören.
@@ -84,9 +85,10 @@ Zum Ansehen hält `?fx=schlag`, `?fx=tempo`, `?fx=hieb` oder `?fx=puls` den Effe
 
 - Farben: Schrift `#f7f9ff`, Grund `#101725` und `#1b263b`, Gold `#ffc857`, aktiv `#42d9ff`, Bestätigung `#48e5ab`, Warnung `#ff614d`, legendär `#ff9d37`, Aether `#a66bff`. Schriften: Barlow Condensed Black Italic (Titel), Rajdhani (Menü), Inter (Text), Chakra Petch (Zahlen).
 - Im Spiel: Ziel oben links, Ereignis oben Mitte, Punkte oben rechts, Porträt mit schrägen Lebenssegmenten unten links, Glutzellen unten Mitte, Fähigkeiten und Munition unten rechts. Das Porträt reagiert auf Schaden, Heilung, wenig Leben und White Heat.
-- Menü: steht in Brooklyn, links die Einträge, rechts der Held. Play zeigt Chronicles, Infinity, Training. Intro beim ersten Start 8 Sekunden, danach kurz, jede Taste überspringt es (`?intro=0` aus, `?intro=1` lang).
+- Logo: nur `quelle/logo.js` (Schriftzug `logoSvg`, Zeichen `zeichenSvg`), nie als Schrift gesetzt. Nach Änderungen `node werkzeuge/logo.mjs` (Ladebildschirm, Symbol im Tab, Dateien in `zeichen/`).
+- Menü: steht in Brooklyn, links PLAY, HEROES, COLLECTION, TRAINING, darunter klein Settings, Credits, Accessibility, Patch Notes. Rechts steht der Held als Figur in der Stadt (`quelle/menuebuehne.js`) mit Gesten alle 20 bis 40 Sekunden. Auswahl: 10 px nach rechts, goldener Strich, Pinselstrich dahinter, leiser Klick, 150 ms. Play zeigt vier Karten, die Bilder entstehen im Spiel (`werkzeuge/kartenbilder.mjs`, dann `.py`). Intro beim ersten Start 8 Sekunden, danach kurz, jede Taste überspringt es (`?intro=0` aus, `?intro=1` lang).
 - Einstellungen in `quelle/anzeigewahl.js`: HUD-Größe, Fadenkreuz (Form, Größe, Farbe, Deckkraft), Comic-Effekte, Gegnerfarbe.
-- `stil.css` und `schrift/` müssen beim Veröffentlichen mit.
+- `stil.css`, `schrift/` und `zeichen/` müssen beim Veröffentlichen mit.
 
 ## Einbau im Code
 
@@ -94,5 +96,5 @@ Zum Ansehen hält `?fx=schlag`, `?fx=tempo`, `?fx=hieb` oder `?fx=puls` den Effe
 - `flaechenrisse([{ x, y, z, normal, r, seed }])` liefert alle Risse in Wänden und Straße als ein Netz.
 - `aetherAdern(objekt)` legt goldene Adern über Waffe und Arme. Läuft bei aktiver Ultimate von selbst.
 - `anzeige.zellen(stand, zustand)`: sechs Zellen der Ultimate, `stand` 0 bis 6, `zustand` `laden`, `bereit` oder `aktiv`.
-- `stil.css` gehört zur Seite und muss beim Veröffentlichen mitkopiert werden.
+- `stil.css` und `zeichen/` gehören zur Seite und müssen beim Veröffentlichen mitkopiert werden.
 - Bilder aller Anzeigen und Menüs: `node werkzeuge/designbilder.mjs <ordner> [namen]`.

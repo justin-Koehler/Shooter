@@ -27,7 +27,7 @@ export class Menuebuehne {
     Object.assign(this, { quelle, werfe, klang, t: 0, zug: 0, geste: null, naechste: 7, blickAb: 0, ereignis: 6, seite: 'haupt', bereit: false, kipp: 0 });
     this.stoffe = {}; this.cam = { p: new THREE.Vector3(...ORT.auge), gier: 160, nick: 5.5, fov: 48, scharf: 1 }; this.neu = true;
     const g = this.gruppe = new THREE.Group(); g.name = 'menuebuehne'; g.visible = false; scene.add(g);
-    this.platte = this._platte(); g.add(this.platte); this._dampf(); this._drohne(); this._blaetter();
+    this.platte = this._platte(); g.add(this.platte); this._dampf(); this._drohne(); this._stueck(); this._blaetter();
   }
 
   // a slab of street: asphalt with a worn yellow line, layers of earth and pipes below, gold cracks on top, pieces under it
@@ -58,6 +58,12 @@ export class Menuebuehne {
     const k = new THREE.Mesh(new THREE.SphereGeometry(0.42, 14, 10), st(0xe6e8ea)); k.scale.set(1, 0.62, 1.25); d.add(k);
     for (const s of [-1, 1]) { const a = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.08, 0.2), st(0x2a2d33)); a.position.x = s * 0.65; d.add(a); const f = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.06, 6, 18), st(0x2a2d33)); f.rotation.x = Math.PI / 2; f.position.x = s * 1.1; d.add(f); }
     const auge = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 0.5, 0.3) })); auge.position.z = 0.46; d.add(auge); d.visible = false; this.gruppe.add(d);
+  }
+  // a corner of a house front that comes loose and rises towards the rift, turning slowly, small bricks after it
+  _stueck() {
+    const g = this.stueck = new THREE.Group(), r = rng(21), m = [0xb4503e, 0x94403a, 0xcdb79a].map((f) => new THREE.MeshStandardMaterial({ color: f, roughness: 0.9 }));
+    for (let i = 0; i < 12; i++) { const k = new THREE.Mesh(new THREE.BoxGeometry(...(i < 4 ? [0.9 + r(), 0.6 + 0.8 * r(), 0.5 + 0.4 * r()] : [0.24, 0.12, 0.14]).map((x) => x * (0.8 + 0.4 * r()))), m[i === 1 ? 2 : i % 2]); k.position.set((r() - 0.5) * 1.6, i < 4 ? (r() - 0.5) * 1.3 : -1 - 2.4 * r(), (r() - 0.5) * 0.7); k.rotation.set(r() * 0.5, r() * 0.6, r() * 0.7); g.add(k); }
+    g.visible = false; this.gruppe.add(g);
   }
   // autumn leaves that drift through the picture; the shader moves them
   _blaetter() {
@@ -148,7 +154,8 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
     if (this.dampfRest > 0) { this.dampfRest -= dt; const s = this.dampf.find((x) => x.userData.alter > 1.2); if (s && (this._dt = (this._dt || 0) + dt) > 0.07) { this._dt = 0; s.userData.alter = 0; s.position.set(0.16, 1.5, -0.24).applyAxisAngle(HOCH, this.figur.rotation.y).add(this.figur.position); s.userData.v = new THREE.Vector3((Math.random() - 0.5) * 0.4 + 0.5, 0.9 + Math.random() * 0.4, (Math.random() - 0.5) * 0.4); } }
     for (const s of this.dampf) { const u = s.userData; u.alter += dt; s.visible = u.alter < 1.2; if (s.visible) { s.position.addScaledVector(u.v, dt); u.v.multiplyScalar(Math.exp(-dt * 1.6)); s.scale.setScalar(0.1 + 0.42 * u.alter); s.material.opacity = 0.5 * Math.min(1, u.alter * 8) * (1 - u.alter / 1.2); } }
     // events in the background, one at a time
-    if ((this.ereignis -= dt) < 0) { this.ereignis = 11 + Math.random() * 9; const was = ['drohne', 'blitz', 'puls', 'blitz'][(this._e = (this._e ?? -1) + 1) % 4]; if (was === 'drohne') this.flug = 0; else this.werfe(was); }
+    if ((this.ereignis -= dt) < 0) { this.ereignis = 11 + Math.random() * 9; const was = ['drohne', 'blitz', 'stueck', 'puls'][(this._e = (this._e ?? -1) + 1) % 4]; if (was === 'drohne') this.flug = 0; else if (was === 'stueck') this.steig = 0; else this.werfe(was); }
+    if (this.steig !== undefined) { const f = (this.steig += dt / 12), g = this.stueck; g.visible = f < 1; if (f >= 1) this.steig = undefined; else { g.position.set(-9.5 + 11 * f * f, 11 + 17 * f * f, 30 - 22 * f); g.rotation.set(1.6 * f * f, 0.6 + 1.2 * f, 0.9 * f * f); g.scale.setScalar(Math.min(1, (1 - f) * 5)); } }
     const d = this.drohne; if (this.flug !== undefined) { this.flug += dt / 9; const f = this.flug; d.visible = f < 1; if (f >= 1) this.flug = undefined; else { d.position.set(-7 + 15 * f + 1.5 * Math.sin(f * 9), 9 + 3 * Math.sin(f * 5), 22 + 14 * Math.sin(f * 3.1)); d.rotation.set(0.12, 0.6 + Math.sin(f * 6) * 0.9, -0.25 * Math.cos(f * 7)); } }
   }
 }
