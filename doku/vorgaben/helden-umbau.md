@@ -33,3 +33,10 @@ Sonst gilt weiter (16:03): „ori ist immer papier und nie fähigkeiten ändern 
 - 19:14: „keins setze seine fähigkeiten um“ (keine weiteren Kombinationen)
 
 Vorschlag, von Justin nicht beantwortet: Kleine Gegner faltet E sofort, große erst, wenn sie fast besiegt sind, Bosse nie. Lesart: Die goldenen Falten bleiben als reine Anzeige, wie viel Leben ein Gegner verloren hat.
+
+## Patch
+- 16:55: „ok wir müssen auch patch überarbeiten mach den dome weg und turrett und medi jeweils auf eine eigene taste er soll auf jeder oberfläche kleben können und auch überkopf laufen können.“
+- 18:00: „patch soll nur turret und healer haben nicht die naderen beiden e sachen und für beide jweils eine taste er soll auf jeder oberfläche laufen können und drei turrets platzieren können“
+- 18:41: „alles machen bis auf button und chalk“ (bei Patch: Schraubenschlüssel und Zurückholen mit dem Magnet weg, dafür „Kurzschluss“: Laufen zwei Geschütze in Sichtweite, spannt sich ein Stromstrahl dazwischen)
+
+Eigene Wahl: Geschütz auf E, Heildrohne auf Rechtsklick; der Strahl lähmt kurz und reicht nur so weit, wie sich die Geschütze sehen.

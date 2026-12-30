@@ -3,16 +3,14 @@ import { Blaster } from './blaster.js';
 export const PATCH = {
   lauf: 6, renn: 8.5, sprung: 8, antritt: 0.07, kante: 0.15, rueck: 0.9, quer: 1,
   nagel: { groesse: 40, takt: 1 / 8, schaden: 12, heilung: 15, ladezeit: 1.3, kopf: 1.5 },
-  nah: { schaden: 45, weit: 2.6, stoss: 11, pause: 0.75 },
-  bauen: { plaetze: 2, weit: 7, zeit: 0.6, halten: 0.22, magnetWeit: 14, magnetPause: 0.6 },
+  kurzschluss: { weit: 14, schaden: 14, takt: 0.25, r: 0.55, laehmt: 0.3 },   // Strom zwischen zwei Geschützen, die sich sehen (Justin, 18:41). Zahlen eigen
+  bauen: { weit: 7, zeit: 0.6, halten: 0.6 },
   geraete: {
     medi: { name: 'MEDI', kurz: 'Repair drone', leben: 80, dauer: 20, abklingen: 10, heilung: 11, weit: 11, r: 0.45 },
-    buddy: { name: 'BUDDY', kurz: 'Turret', leben: 150, dauer: 22, abklingen: 12, schaden: 11, salve: 3, takt: 0.11, pause: 0.65, weit: 24, r: 0.5 },
-    bumper: { name: 'BUMPER', kurz: 'Spring plate', leben: 160, dauer: 40, abklingen: 6, kraft: 13, vor: 5, sperre: 0.8, r: 0.6 },
-    dome: { name: 'DOME', kurz: 'Shield', leben: 260, dauer: 9, abklingen: 14, radius: 3.5, warnung: 0.3, jeNagel: 0.12, dauerMax: 13, r: 0.45 },
+    buddy: { name: 'BUDDY', kurz: 'Turret', anzahl: 3, leben: 150, dauer: 22, abklingen: 12, schaden: 11, salve: 3, takt: 0.11, pause: 0.65, weit: 24, r: 0.5 },
   },
   // Eigenbau: so viel füllt ein Bauteil ganz
-  bauteile: { wandweg: 90, abstoss: 0.07, sprungfeder: 0.12, laufweg: 900, schaden: 900, reparatur: 420, stelle: 3 },
+  bauteile: { wandweg: 90, abstoss: 0.07, laufweg: 900, schaden: 900, reparatur: 420, stelle: 3 },
   mech: {
     dauer: 12, leben: 400, abklingen: 4,
     beine: { lauf: 6.5, renn: 6.5, sprung: 10.5, stampfer: 60, radius: 5 }, duesen: { lauf: 9.5, renn: 9.5, sprung: 7 },
@@ -20,10 +18,10 @@ export const PATCH = {
     heilung: { jeSek: 26, weit: 8 }, schild: { faktor: 0.5, radius: 4.5 },
   },
 };
-export const ARTEN_G = ['medi', 'buddy', 'bumper', 'dome'];
+export const ARTEN_G = ['medi', 'buddy'];   // Justin, 30. Dezember, 18:00: nur Heiler und Geschütz, je eine Taste, bis zu drei Geschütze
 export const WAHL = { antrieb: ['beine', 'duesen'], waffe: ['minigun', 'raketen'], modul: ['heilung', 'schild'] };
 // Verbesserungen für Infinity (Report, Kapitel 7: P1 bis P10). Alles 0 = ohne Karten
-export const keineBoni = () => ({ mediDauer: 0, heilung: 0, magnetWeit: 0, plaetze: 0, buddyTempo: 0, bauzeit: 0, domeKnall: 0, bumperLadung: 0, reparaturKuehlt: 0, mechModul: 0 });
+export const keineBoni = () => ({ mediDauer: 0, heilung: 0, plaetze: 0, buddyTempo: 0, bauzeit: 0, buddyKnall: 0, reparaturKuehlt: 0, mechModul: 0 });
 export const BONI = keineBoni();   // die eine Tafel des eigenen Patch; FRACTURE trägt die Karten eines Laufs hier ein
 const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 
@@ -50,59 +48,54 @@ export class Nagler {
 export const reparatur = (leben, max, w) => (leben <= 0 ? 0 : klemm(max - leben, 0, w));
 
 let naechsteId = 1;
+// Der Heiler hat einen Platz, die Geschütze drei. Jeder Platz kühlt für sich ab
 export class Geraete {
   constructor(boni = keineBoni()) { this.boni = boni; this.neu(); }
-  neu() { this.liste = []; this.lager = {}; this.kuehl = {}; this.wahl = 'medi'; this.e = []; for (const a of ARTEN_G) this.kuehl[a] = 0; }
-  get plaetze() { return PATCH.bauen.plaetze + this.boni.plaetze; }
+  neu() { this.liste = []; this.platz = { medi: [], buddy: [] }; this.e = []; }
+  anzahl(art) { return art === 'buddy' ? PATCH.geraete.buddy.anzahl + this.boni.plaetze : 1; }
+  // Plätze eines Geräts: { g: steht es? , kuehl: Sekunden, alt: Rest von Leben und Laufzeit eines zurückgeholten }
+  plaetze(art) { const L = this.platz[art]; while (L.length < this.anzahl(art)) L.push({ g: null, kuehl: 0, alt: null }); return L; }
   dauer(art) { return PATCH.geraete[art].dauer * (art === 'medi' ? 1 + this.boni.mediDauer : 1); }
   da(id) { return this.liste.find((g) => g.id === id) || null; }
-  // Bereit: neu gebaut (abgeklungen) oder aus dem Rucksack, dann mit dem Rest von Leben und Laufzeit
-  bereit(art) { return this.kuehl[art] <= 0 || !!this.lager[art]; }
-  // Welches Gerät weicht, wenn jetzt art gebaut wird: dasselbe zuerst, sonst das älteste. null: keins
-  weicht(art) { return this.liste.find((g) => g.art === art) || (this.liste.length >= this.plaetze ? this.liste[0] : null); }
+  _frei(art) { const L = this.plaetze(art); return L.find((p) => !p.g && p.kuehl <= 0) || L.find((p) => !p.g && p.alt) || null; }
+  bereit(art) { return !!this._frei(art); }
+  bereitZahl(art) { return this.plaetze(art).filter((p) => !p.g && (p.kuehl <= 0 || p.alt)).length; }
+  // Sekunden bis zum nächsten freien Platz (0: etwas ist bereit oder alle stehen)
+  wartet(art) { const L = this.plaetze(art).filter((p) => !p.g); return !L.length || this._frei(art) ? 0 : Math.min(...L.map((p) => p.kuehl)); }
+  // Welches Gerät umzieht, wenn jetzt art gebaut wird: das älteste, sobald alle stehen. null: keins
+  weicht(art) { return this.plaetze(art).every((p) => p.g) ? this.liste.find((g) => g.art === art) : null; }
   baue(art, ort, besitzer = 'ich') {
-    const alt = this.weicht(art);
-    if (alt && alt.art === art) { if (this.kuehl[art] > 0 && !this.lager[art]) { /* dasselbe Gerät zieht nur um */ } }
-    else if (!this.bereit(art)) return null;
-    if (alt) this.zurueck(alt.id, true);
-    const l = this.lager[art], W = PATCH.geraete[art]; delete this.lager[art];
+    const alt = this.weicht(art); if (alt) this.zurueck(alt.id, true); const P = this._frei(art); if (!P) return null;
+    const l = P.kuehl > 0 ? P.alt : null, W = PATCH.geraete[art];
     const g = {
       id: naechsteId++, art, besitzer, x: ort.x, y: ort.y, z: ort.z, n: ort.n || { x: 0, y: 1, z: 0 }, gier: ort.gier || 0, traeger: ort.traeger || null,
-      max: W.leben, leben: l ? l.leben : W.leben, rest: l ? l.rest : this.dauer(art), bau: PATCH.bauen.zeit * (1 - 0.5 * this.boni.bauzeit), uhr: 0, salve: 0, ladung: art === 'bumper' ? 1 + this.boni.bumperLadung : 0, gewarnt: false,
+      max: W.leben, leben: l ? l.leben : W.leben, rest: l ? l.rest : this.dauer(art), bau: PATCH.bauen.zeit * (1 - 0.5 * this.boni.bauzeit), salve: 0,
     };
-    this.liste.push(g); this.kuehl[art] = Math.max(this.kuehl[art], 0.01);
-    this.e.push({ typ: 'gebaut', g, alt: alt || null });
+    P.g = g; P.alt = null; P.kuehl = 0; this.liste.push(g); this.e.push({ typ: 'gebaut', g, alt: alt || null });
     return g;
   }
-  // Magnet: das Gerät kommt mit Restleben und Restzeit in den Rucksack; aufgefüllt ist es erst nach der Abklingzeit
+  _leer(g, alt = null) { this.liste.splice(this.liste.indexOf(g), 1); const P = this.plaetze(g.art).find((p) => p.g === g); if (P) { P.g = null; P.alt = alt; P.kuehl = PATCH.geraete[g.art].abklingen; } }
+  // Zurückgeholt: kommt mit Restleben und Restzeit in den Rucksack; aufgefüllt ist es erst nach der Abklingzeit
   zurueck(id, still = false) {
     const g = this.da(id); if (!g) return null;
-    this.liste.splice(this.liste.indexOf(g), 1); g.weg = 'zurueck';
-    if (g.rest > 1) this.lager[g.art] = { leben: g.leben, rest: g.rest };
-    this.kuehl[g.art] = PATCH.geraete[g.art].abklingen;
-    this.e.push({ typ: 'zurueck', g, still });
+    this._leer(g, g.rest > 1 ? { leben: g.leben, rest: g.rest } : null); g.weg = 'zurueck'; this.e.push({ typ: 'zurueck', g, still });
     return g;
   }
-  _ende(g, grund) {
-    const i = this.liste.indexOf(g); if (i < 0) return;
-    this.liste.splice(i, 1); g.weg = grund; this.kuehl[g.art] = PATCH.geraete[g.art].abklingen; this.e.push({ typ: 'weg', g, grund });
-  }
+  _ende(g, grund) { if (!this.liste.includes(g)) return; this._leer(g); g.weg = grund; this.e.push({ typ: 'weg', g, grund }); }
   treffe(id, schaden) { const g = this.da(id); if (!g || schaden <= 0) return 0; const w = Math.min(g.leben, schaden); g.leben -= w; if (g.leben <= 0) this._ende(g, 'kaputt'); return w; }
-  // Reparieren; DOME hält dabei auch länger. Liefert die wirklich reparierten Punkte
+  // Reparieren. Liefert die wirklich reparierten Punkte
   repariere(id, w) {
     const g = this.da(id); if (!g) return 0;
     const r = reparatur(g.leben, g.max, w * (1 + this.boni.heilung)); g.leben += r;
-    if (g.art === 'dome') { const D = PATCH.geraete.dome; g.zugabe = Math.min(D.dauerMax - D.dauer, (g.zugabe || 0) + D.jeNagel); if (g.zugabe < D.dauerMax - D.dauer) g.rest += D.jeNagel; }
-    if (r > 0 && this.boni.reparaturKuehlt) for (const a of ARTEN_G) if (this.kuehl[a] > 0) { this.kuehl[a] = Math.max(0, this.kuehl[a] - Math.min(0.2, r / 400) * PATCH.geraete[a].abklingen * 0.2); break; }
+    if (r > 0 && this.boni.reparaturKuehlt) for (const a of ARTEN_G) { const P = this.plaetze(a).find((p) => !p.g && p.kuehl > 0); if (P) { P.kuehl = Math.max(0, P.kuehl - Math.min(0.2, r / 400) * PATCH.geraete[a].abklingen * 0.2); break; } }
     return r;
   }
-  raeume() { for (const g of this.liste) { g.weg = 'raeumen'; this.e.push({ typ: 'weg', g, grund: 'raeumen' }); } this.liste = []; }
+  raeume() { for (const g of [...this.liste]) { this._leer(g); g.weg = 'raeumen'; this.e.push({ typ: 'weg', g, grund: 'raeumen' }); } for (const a of ARTEN_G) for (const p of this.plaetze(a)) { p.kuehl = 0; p.alt = null; } }
   schritt(dt) {
-    for (const a of ARTEN_G) if (this.kuehl[a] > 0 && !this.liste.some((g) => g.art === a)) { this.kuehl[a] = Math.max(0, this.kuehl[a] - dt); if (this.kuehl[a] === 0 && this.lager[a]) { delete this.lager[a]; } }
+    for (const a of ARTEN_G) for (const p of this.plaetze(a)) if (!p.g && p.kuehl > 0) { p.kuehl = Math.max(0, p.kuehl - dt); if (p.kuehl === 0) p.alt = null; }
     for (const g of [...this.liste]) {
       if (g.bau > 0) { g.bau -= dt; if (g.bau <= 0) this.e.push({ typ: 'fertig', g }); continue; }
-      g.rest -= dt; g.uhr = Math.max(0, g.uhr - dt);
-      if (g.art === 'dome' && !g.gewarnt && (g.rest < 2 || g.leben < g.max * PATCH.geraete.dome.warnung)) { g.gewarnt = true; this.e.push({ typ: 'warnung', g }); }
+      g.rest -= dt;
       if (g.rest <= 0) this._ende(g, 'zeit');
     }
   }
@@ -136,8 +129,20 @@ export function buddyFeuer(g, dt, zielt, tempo = 0) {
   while (g.takt <= 0 && n < 6) { n++; g.salve++; if (g.salve >= B.salve) { g.salve = 0; g.takt += B.pause; } else g.takt += B.takt; }
   return n;
 }
-// Fliegt der Schuss s in dieser Runde (dt) in die Kuppel um d hinein? Schüsse, die drinnen entstehen, gehen durch
-export function trifftKuppel(d, s, dt, radius = PATCH.geraete.dome.radius) {
+// Kurzschluss: alle Paare fertiger Geschütze, die nah genug stehen und sich sehen. p(g): Ort des Kopfs, sicht(a, b): freie Linie
+export function strahlen(liste, p, sicht, weit = PATCH.kurzschluss.weit) {
+  const L = liste.filter((g) => g.art === 'buddy' && g.bau <= 0), aus = [];
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = p(L[i]), b = p(L[j]); if (Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) <= weit && sicht(a, b)) aus.push({ a, b, von: L[i], bis: L[j] }); }
+  return aus;
+}
+// Steht der Gegner g (Säule mit Radius und Höhe) im Strahl? Liefert den Punkt auf dem Strahl oder null
+export function imStrahl(g, { a, b }, r = PATCH.kurzschluss.r) {
+  const x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, l = x * x + z * z; let t = l > 1e-6 ? klemm(((g.k.x - a.x) * x + (g.k.z - a.z) * z) / l) : klemm((g.k.y + g.a.h / 2 - a.y) / (y || 1));
+  const p = { x: a.x + x * t, y: a.y + y * t, z: a.z + z * t };
+  return Math.hypot(g.k.x - p.x, g.k.z - p.z) < g.a.r + r && p.y > g.k.y - r && p.y < g.k.y + g.a.h + r ? p : null;
+}
+// Fliegt der Schuss s in dieser Runde (dt) in die Kugel um d hinein (Mechschild, Chalks Blase)? Schüsse, die drinnen entstehen, gehen durch
+export function trifftKuppel(d, s, dt, radius) {
   const ax = s.x - d.x, ay = s.y - d.y, az = s.z - d.z, R = radius * radius;
   if (ax * ax + ay * ay + az * az < R * 0.8) return false;
   const vx = s.vx * dt, vy = s.vy * dt, vz = s.vz * dt, l = vx * vx + vy * vy + vz * vz, t = l > 0 ? klemm(-(ax * vx + ay * vy + az * vz) / l) : 0;
