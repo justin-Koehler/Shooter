@@ -300,6 +300,8 @@ export class Klang {
   _folge(toene, form = 'triangle', laut = 0.12) { if (!this.ctx) return; for (const [f, ms, d] of toene) this._ton(form, f, f * 0.995, d || 0.22, laut, { ziel: this.ui, bei: ms / 1000 }); }
   fanfare() { this._folge([[392, 0], [523, 130], [659, 260], [784, 420, 0.5]], 'sawtooth', 0.09); }
   geschafft() { this._folge([[523, 0], [659, 110], [784, 220], [1047, 360, 0.6]], 'triangle', 0.14); }
+  // the menu: a small mechanical click
+  tick() { if (!this.ctx) return; this._stoss(0.012, 3400, 0.09, 'bandpass', 2.2); this._ton('square', 210, 150, 0.014, 0.03); }
   sammeln() { this._folge([[880, 0, 0.1], [1320, 70, 0.16]], 'sine', 0.12); }
   gefallen() { this._folge([[330, 0, 0.3], [247, 220, 0.3], [165, 460, 0.8]], 'sawtooth', 0.12); }
   // --- Bosskampf

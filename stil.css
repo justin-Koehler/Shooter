@@ -144,7 +144,7 @@
 #intro small { position: absolute; left: 0; right: 0; bottom: 28px; text-align: center; font: 600 14px/1 var(--text); color: rgba(247, 249, 255, 0.6); }
 #lade { background: #05060c; } #lade h1 { font-weight: 900; color: var(--gold); text-shadow: none; } #lade-text { font: 600 14px/1 var(--text); letter-spacing: 0; text-transform: none; font-style: normal; }
 #menue { background: linear-gradient(95deg, rgba(22, 16, 48, 0.72) 0%, rgba(22, 16, 48, 0.4) 26%, rgba(30, 20, 60, 0.06) 48%, transparent 60%), linear-gradient(0deg, rgba(22, 16, 48, 0.42), transparent 22%); padding-left: clamp(28px, 6vw, 110px); }
-#menue[data-seite="spielen"], #menue[data-seite="einstellungen"] { background: linear-gradient(180deg, rgba(16, 23, 37, 0.86), rgba(27, 38, 59, 0.74)); }
+#menue[data-seite="einstellungen"] { background: linear-gradient(180deg, rgba(20, 13, 46, 0.88), rgba(27, 20, 59, 0.76)); } #menue[data-seite="spielen"] { background: linear-gradient(180deg, rgba(20, 13, 46, 0.7), rgba(40, 20, 70, 0.4) 50%, rgba(20, 13, 46, 0.72)); }
 #menue[data-seite="haupt"] { justify-content: center; } #m-kopf { position: absolute; left: clamp(28px, 6vw, 110px); top: clamp(22px, 6vh, 62px); margin: 0; } #m-kopf p { display: none; }
 #m-kopf h1 { font: italic 900 clamp(44px, 9.4vh, 92px)/0.9 var(--schrift); margin: 0; } #m-kopf h1 span { color: #fff; }
 #m-riss { left: auto; right: -42%; top: 50%; width: clamp(150px, 30vh, 300px); height: clamp(150px, 30vh, 300px); transform: translateY(-46%); }
@@ -167,17 +167,51 @@
 .tafel > button b { font: 700 clamp(20px, 3.4vh, 28px)/1 var(--menue); letter-spacing: 0.03em; } .tafel > button.klein b { font: 700 18px/1 var(--menue); letter-spacing: 0.06em; color: #d5dcea; }
 .reihe label { font: 600 15px/1.2 var(--text); text-transform: none; letter-spacing: 0; } .wahl button { font-family: var(--menue); font-size: 16px; } .wahl button.an { background: var(--tuerkis); color: var(--nacht); }
 
-/* three big cards */
-#m-spielen { width: min(1180px, 90vw); align-self: flex-start; }
-#modi { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(12px, 1.6vw, 24px); margin: 6px 0 10px; }
-.modus { position: relative; height: clamp(230px, 56vh, 520px); padding: 0; border: none; overflow: hidden; cursor: pointer; text-align: left; color: #fff; background: var(--nacht); clip-path: polygon(0 0, calc(100% - 30px) 0, 100% 30px, 100% 100%, 30px 100%, 0 calc(100% - 30px)); transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.modus i { position: absolute; inset: 0; transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); } .modus i svg { width: 100%; height: 100%; display: block; }
-.modus span { position: absolute; left: 0; right: 0; bottom: 0; display: block; padding: 70px 24px 26px 30px; background: linear-gradient(0deg, rgba(16, 23, 37, 0.94) 45%, transparent); }
-.modus b { display: block; font: italic 900 clamp(32px, 5.6vh, 52px)/0.95 var(--schrift); text-transform: uppercase; } .modus em { display: block; font: 700 18px/1.2 var(--menue); color: var(--ton); margin: 3px 0 8px; } .modus small { display: block; font: 400 14px/1.45 var(--text); color: #d5dcea; }
-.modus.chronicles { --ton: var(--gold); } .modus.infinity { --ton: #c9a4ff; } .modus.training { --ton: #7ff0ff; }
-.modus::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--ton); transform: scaleX(0); transform-origin: left; transition: transform 0.25s; }
-.modus:hover, .modus:focus-visible { transform: translateY(-8px); outline: none; } .modus:hover i, .modus:focus-visible i { transform: scale(1.06); } .modus:hover::after, .modus:focus-visible::after { transform: none; }
-#m-spielen > button.klein small { display: inline; margin-left: 12px; } #m-spielen > button.klein b { display: inline; }
+/* the four mode cards: a picture of the game, the heroes in front, both follow the mouse a little (--px, --py: -0.5 … 0.5) */
+#m-spielen { width: min(1360px, 92vw); align-self: flex-start; overflow: visible; }
+#modi { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(10px, 1.3vw, 22px); margin: 6px 0 12px; }
+.modus { position: relative; height: clamp(230px, 60vh, 580px); padding: 0; border: none; overflow: hidden; cursor: pointer; text-align: left; color: #fff; background: var(--nacht); clip-path: polygon(0 0, calc(100% - 30px) 0, 100% 30px, 100% 100%, 30px 100%, 0 calc(100% - 30px)); transition: transform 0.17s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.modus i { position: absolute; pointer-events: none; } .modus .hinten { inset: -5%; background: center / cover; transform: translate(calc(var(--px, 0) * -14px), calc(var(--py, 0) * -10px)); transition: transform 0.18s ease-out; }
+.modus .vorn { inset: 0; transform: translate(calc(var(--px, 0) * 22px), calc(var(--py, 0) * 12px)); transition: transform 0.18s ease-out; } .modus .vorn > * { position: absolute; }
+.modus img { height: 66%; bottom: 15%; left: 50%; transform: translateX(-50%); filter: drop-shadow(0 6px 10px rgba(22, 10, 50, 0.55)); }
+.modus.story img { height: 58%; bottom: 17%; filter: brightness(0.78) drop-shadow(0 0 5px rgba(255, 200, 87, 0.7)); } .modus img.ballast { height: 64%; left: 24%; bottom: 17%; filter: none; } .modus .patch { height: 31%; right: 1%; bottom: 17%; }
+.modus.frei img { left: 62%; height: 60%; bottom: 17%; } .modus .inseln { width: 100%; height: 100%; }
+.modus.koop img { left: 68%; height: 58%; bottom: 16%; } .modus.koop img.ballast { left: 28%; height: 64%; }
+.modus span { position: absolute; left: 0; right: 0; bottom: 0; display: block; padding: 84px 20px 22px 26px; background: linear-gradient(0deg, rgba(20, 12, 44, 0.95) 38%, transparent); }
+.modus b { display: block; font: italic 900 clamp(28px, 5vh, 48px)/0.95 var(--schrift); text-transform: uppercase; transition: transform 0.15s; } .modus em { display: block; font: 700 17px/1.2 var(--menue); color: var(--ton); margin: 3px 0 7px; } .modus small { display: block; min-height: 2.8em; font: 400 14px/1.4 var(--text); color: #dcdff0; }
+.modus.story { --ton: var(--gold); } .modus.infinity { --ton: #d2b0ff; } .modus.frei { --ton: #ffb27a; } .modus.koop { --ton: #cfd4e6; cursor: default; filter: saturate(0.35) brightness(0.72); }
+.modus::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--ton); transform: scaleX(0); transform-origin: left; transition: transform 0.17s; }
+.modus:not(:disabled):hover, .modus:not(:disabled):focus-visible { transform: translateY(-7px); outline: none; } .modus:not(:disabled):hover b, .modus:not(:disabled):focus-visible b { transform: translateX(8px); } .modus:not(:disabled):hover::after, .modus:not(:disabled):focus-visible::after { transform: none; }
+#m-mehr { display: flex; flex-wrap: wrap; gap: 4px 30px; } #m-mehr button { position: relative; padding: 6px 4px; background: none; border: none; color: #fff; text-align: left; cursor: pointer; transition: transform 0.15s; }
+#m-mehr b { display: block; font: 700 19px/1.1 var(--menue); letter-spacing: 0.03em; } #m-mehr small { display: block; font: 400 13px/1.3 var(--text); color: #ccd0e4; } #m-mehr button:hover, #m-mehr button:focus-visible { transform: translateX(6px); outline: none; } #m-mehr button:hover b, #m-mehr button:focus-visible b { color: var(--gold); }
+
+/* main menu: logo, words, the quiet row at the bottom */
+#m-logo { width: clamp(300px, 36vw, 640px); } #m-logo svg { display: block; width: 100%; height: auto; margin-left: -1.6%; filter: drop-shadow(0 8px 22px rgba(20, 8, 50, 0.45)); }
+#lade h1 { width: min(560px, 74vw); } #lade h1 svg { display: block; width: 100%; height: auto; }
+#menue #m-haupt > button { position: relative; padding: 5px 64px 5px 24px; transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1); }
+#menue #m-haupt > button b { position: relative; z-index: 1; color: rgba(255, 253, 246, 0.9); transition: color 0.15s; } #menue #m-haupt > button.haupt b { font-size: clamp(50px, 10vh, 92px); }
+/* behind the chosen word: one dry stroke of a brush */
+#menue #m-haupt > button::after { display: block; content: ''; position: absolute; inset: 6% 0 4% 2px; z-index: 0; border: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 60' preserveAspectRatio='none'%3E%3Cg fill='%238a2cf0'%3E%3Cpath opacity='.5' d='M2 12L40 6 150 9 246 4 288 8 262 13 296 17 250 22 290 28 240 31 284 38 236 41 270 47 180 50 90 55 14 52 6 40z'/%3E%3Cpath opacity='.45' fill='%23ff7a1f' d='M4 38L70 34 170 37 232 34 200 41 244 45 150 48 60 53 12 50z'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat; clip-path: inset(0 100% 0 0); transform: none !important; opacity: 1; width: auto; height: auto; margin: 0; box-shadow: none; transition: clip-path 0.17s ease-out; }
+#menue #m-haupt > button:hover, #menue #m-haupt > button:focus-visible { padding: 5px 64px 5px 24px; transform: translateX(10px) scale(1.03); }
+#menue #m-haupt > button:hover::after, #menue #m-haupt > button:focus-visible::after { clip-path: inset(0); } #menue #m-haupt > button:hover b, #menue #m-haupt > button:focus-visible b { color: #fff3cf; }
+#m-fuss { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-top: clamp(14px, 4.5vh, 46px); padding-left: 24px; }
+#m-fuss button { padding: 6px 0; background: none; border: none; cursor: pointer; font: 600 16px/1.2 var(--menue); letter-spacing: 0.04em; color: rgba(247, 249, 255, 0.86); text-shadow: 0 1px 8px rgba(16, 10, 40, 0.8); transition: transform 0.15s, color 0.15s; } #m-fuss button:hover, #m-fuss button:focus-visible { color: var(--gold); transform: translateX(4px); outline: none; }
+
+/* who stands there: role, name on a short golden stroke, the person, three abilities */
+#menue[data-seite="haupt"] #m-held .text { left: auto; right: 0; bottom: 6vh; width: max-content; text-align: right; }
+#m-held .rolle { display: flex; justify-content: flex-end; align-items: center; gap: 8px; text-shadow: 0 1px 8px rgba(16, 10, 40, 0.9); } #m-held .rolle svg { width: 22px; height: 22px; }
+#menue #m-held .name { position: relative; display: block; margin: 2px 0 6px; font: italic 900 clamp(54px, 11vh, 104px)/0.86 var(--schrift); color: #fffdf4; text-shadow: 3px 4px 0 #1d0d44; }
+#m-held .name::before { content: ''; position: absolute; z-index: -1; right: -30px; bottom: -9%; width: 96%; height: 42%; background: var(--gold); clip-path: polygon(0 62%, 12% 30%, 8% 22%, 55% 12%, 96% 0, 100% 34%, 93% 44%, 98% 62%, 70% 74%, 74% 84%, 30% 90%, 34% 100%, 6% 92%); opacity: 0.9; }
+#m-held .text { z-index: 1; } #m-held .mensch { display: block; font: 700 19px/1.2 var(--menue); color: #fff; text-shadow: 0 1px 8px rgba(16, 10, 40, 0.95); } #m-held .titel { display: block; font: 600 15px/1.3 var(--text); color: #efe9ff; text-shadow: 0 1px 8px rgba(16, 10, 40, 0.95); }
+#m-held .kraefte { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; } #m-held .kraefte i { display: grid; place-items: center; width: 34px; height: 34px; background: rgba(29, 13, 68, 0.72); clip-path: polygon(22% 0, 100% 0, 100% 78%, 78% 100%, 0 100%, 0 22%); color: var(--farbe); } #m-held .kraefte svg { width: 20px; height: 20px; }
+#m-held .wechsel { display: flex; justify-content: flex-end; gap: 6px; margin-top: 9px; } #m-held .wechsel i { width: 20px; height: 4px; background: var(--f); opacity: 0.45; transform: skewX(-24deg); } #m-held .wechsel i.an { opacity: 1; width: 34px; }
+
+/* quiet pages */
+.tafel.seite { width: min(760px, 92vw); max-height: 92vh; } .tafel.seite h3 { margin: 12px 0 2px; font: 700 21px/1.15 var(--menue); color: var(--gold); } .tafel.seite p { max-width: 62ch; font: 400 15px/1.55 var(--text); } .tafel.seite ul { margin: 0; padding: 0 0 0 18px; font: 400 15px/1.55 var(--text); color: #dfe3f1; }
+#menue:is([data-seite="sammlung"], [data-seite="zugang"], [data-seite="credits"], [data-seite="neues"]) { background: linear-gradient(95deg, rgba(20, 13, 46, 0.94) 0%, rgba(20, 13, 46, 0.86) 48%, rgba(30, 20, 60, 0.2) 72%, transparent 84%); }
+#s-werte { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; } #s-orden { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; }
+#s-orden div { padding: 13px 14px; background: rgba(46, 32, 88, 0.62); color: #aeb3cc; } #s-orden div.hat { background: linear-gradient(180deg, rgba(255, 200, 87, 0.26), rgba(46, 32, 88, 0.8)); color: #fff; } #s-orden svg { width: 30px; height: 30px; opacity: 0.5; } #s-orden .hat svg { color: var(--gold); opacity: 1; } #s-orden b { display: block; margin-top: 5px; font: italic 900 22px/1 var(--schrift); text-transform: uppercase; } #s-orden small { font: 400 13px/1.35 var(--text); }
+.c-zeichen svg { width: 108px; }
 
 #m-riss { display: none; }   /* the real rift stands behind the menu now */
 /* hero page, settings, end */
@@ -192,8 +226,8 @@
 #m-rekord { font: 700 20px/1.2 var(--menue); color: var(--gold); } #z-gaben { font: 400 14px/1.5 var(--text); }
 #z-orden { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 4px 0 10px; } #z-orden:empty { display: none; }
 #z-orden div { padding: 14px 14px 16px; background: linear-gradient(180deg, rgba(255, 200, 87, 0.2), rgba(27, 38, 59, 0.8)); border-top: 3px solid var(--gold); } #z-orden svg { width: 34px; height: 34px; color: var(--gold); } #z-orden b { display: block; margin-top: 6px; font: italic 900 24px/1 var(--schrift); text-transform: uppercase; } #z-orden small { font: 400 13px/1.35 var(--text); color: #d5dcea; }
-@media (max-width: 760px), (max-height: 480px) { #menue[data-seite] #m-held { display: none !important; } #m-riss { display: none; } #modi { gap: 8px; } .modus { height: clamp(150px, 50vh, 260px); } .modus span { padding: 30px 12px 14px 16px; } .modus b { font-size: 26px; } .modus small { display: none; } .modus em { font-size: 14px; } }
-@media (max-width: 560px) { #modi { grid-template-columns: 1fr; } .modus { height: 128px; } #z-orden { grid-template-columns: 1fr; } }
+@media (max-width: 760px), (max-height: 480px) { #menue[data-seite] #m-held { display: none !important; } #m-riss { display: none; } #modi { gap: 8px; } .modus { height: clamp(150px, 50vh, 260px); } .modus span { padding: 30px 12px 14px 16px; } .modus b { font-size: 24px; } .modus small { display: none; } #m-mehr small { display: none; } #s-werte { grid-template-columns: repeat(2, 1fr); } .modus em { font-size: 14px; } }
+@media (max-width: 560px) { #modi { grid-template-columns: 1fr 1fr; } .modus { height: 25vh; } #z-orden { grid-template-columns: 1fr; } }
 
 /* ---------- phone ---------- */
     body.handy #punkte { left: auto; bottom: auto; top: max(92px, calc(env(safe-area-inset-top) + 84px)); right: max(16px, env(safe-area-inset-right)); }
