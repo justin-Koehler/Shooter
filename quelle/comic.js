@@ -72,6 +72,19 @@ vec4 cSkizze( vec3 o, vec3 n, vec3 f, float l, float s, float weit ) {
 	farbe = mix( farbe, vec3( 0.3, 0.42, 0.62 ), linie * 0.5 ); farbe = mix( farbe, vec3( 0.075, 0.05, 0.13 ), clamp( max( h * druck, kante * 0.85 ), 0.0, 0.92 ) );
 	return vec4( farbe * hell, 1.0 );
 }
+#ifdef COMIC_MEISTER
+varying vec3 vCOrt, vCNorm;   // place and normal on the figure itself: what is drawn there moves with it
+vec3 cLampen = vec3( 0.0 ); float cWurf = 1.0;   // light of lamps and muzzle flashes; cast shadow of the sun
+float cMeister( float x ) {   // Justin, 30 Dec, 16:16: 0.32, 0.52, 0.79, 1.00 with edges at 0.18, 0.45, 0.78
+	#ifdef COMIC_HAUT
+	float b = 0.075;
+	#else
+	float b = 0.03;
+	#endif
+	b = max( b, fwidth( x ) * 0.7 );   // coarse models and far figures: an edge is never sharper than a pixel
+	return 0.32 + 0.2 * smoothstep( 0.18 - b, 0.18 + b, x ) + 0.27 * smoothstep( 0.45 - b, 0.45 + b, x ) + 0.21 * smoothstep( 0.78 - b, 0.78 + b, x );
+}
+#endif
 float cStufen( float x ) {   // three steps and shadow; each edge short and soft, a slight slope inside a step
 	float s = 0.36 * smoothstep( 0.02, 0.1, x ) + 0.32 * smoothstep( 0.3, 0.4, x ) + 0.26 * smoothstep( 0.64, 0.76, x );
 	#ifdef COMIC_HAUT
@@ -80,6 +93,17 @@ float cStufen( float x ) {   // three steps and shadow; each edge short and soft
 	return mix( x, s + 0.06 * x, uComic.x );
 }
 `;
+// The master shader for a figure's material. Which figures use it: MEISTER in modelle.js. stoff: roughness, metal, relief, rim (Justin's tables, 12 and 13)
+const STOFFE = { haut: [0.52, 0, 0.12, 0.12], stoff: [0.78, 0, 0.22, 0.2], lack: [0.38, 0, 0.2, 0.32], panzer: [0.38, 0, 0.2, 0.32], kunst: [0.37, 0, 0.25, 0.24], metall: [0.32, 1, 0.28, 0.4], stahl: [0.42, 0.6, 0.28, 0.4], leder: [0.55, 0, 0.3, 0.24], gummi: [0.74, 0, 0.18, 0.16], glas: [0.09, 0, 0.03, 0.3], haar: [0.6, 0, 0.2, 0.2], auge: [0.2, 0, 0.03, 0.02], matt: [0.8, 0, 0.2, 0.2] };
+export function meisterStoff(m, art, defines = m.defines) {
+  if (!m.isMeshStandardMaterial || comicAus()) return m;
+  if (!m.userData.meister) {
+    const u = m.userData; m.userData = {}; const n = m.clone(); m.userData = u; const a = art.split('_')[0], w = STOFFE[a] || STOFFE.matt; n.onBeforeCompile = m.onBeforeCompile; n.customProgramCacheKey = m.customProgramCacheKey;
+    n.roughness = w[0]; n.metalness = w[1]; if (n.normalMap) n.normalScale.multiplyScalar(w[2] * 2);
+    n.defines = { ...defines, COMIC_FIGUR: 1, COMIC_GLATT: 1, COMIC_MEISTER: 1, COMIC_RAND: w[3].toFixed(2), ...(a === 'haut' || a === 'auge' ? { COMIC_HAUT: 1 } : {}) }; m.userData.meister = n;
+  }
+  return m.userData.meister;
+}
 const vorher = 'float dotNL = saturate( dot( geometryNormal, directLight.direction ) );';
 function setze(chunk, vor) {
   const t = ShaderChunk[chunk], neu = t.replace(vor, vor.replace('saturate( dot( geometryNormal, directLight.direction ) )', 'cStufen( saturate( dot( geometryNormal, directLight.direction ) ) )') + '\n\tcLicht += dotNL * dot( directLight.color, vec3( 0.3333 ) );');
@@ -93,7 +117,9 @@ setze('lights_lambert_pars_fragment', vorher);
 
 { // the sun also meets the moving shadows and the clouds; the darkest of the three counts, they do not add up
   const t = ShaderChunk.lights_fragment_begin, m = t.match(/directLight\.color \*= (\( directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap\[ i \][^;]*);/); if (!m) throw new Error('comic.js: three changed lights_fragment_begin');
-  ShaderChunk.lights_fragment_begin = t.replace(m[0], `{ float cS = ${m[1]};\n#if defined( COMIC ) && ( UNROLLED_LOOP_INDEX == 0 )\nif ( receiveShadow ) cS = min( cS, cSchattenDazu( vViewPosition ) );\n#endif\ndirectLight.color *= cS; }`);
+  ShaderChunk.lights_fragment_begin = t.replace(m[0], `{ float cS = ${m[1]};\n#if defined( COMIC ) && ( UNROLLED_LOOP_INDEX == 0 )\nif ( receiveShadow ) cS = min( cS, cSchattenDazu( vViewPosition ) );\n#endif\n#ifdef COMIC_MEISTER\nif ( UNROLLED_LOOP_INDEX == 0 ) { cLampen = reflectedLight.directDiffuse; cWurf = receiveShadow ? cS : 1.0; }\n#endif\ndirectLight.color *= cS; }`);
+  // figures with the master shader know where on themselves a pixel lies
+  ShaderChunk.uv_pars_vertex += '\n#ifdef COMIC_MEISTER\nvarying vec3 vCOrt, vCNorm;\n#endif\n'; ShaderChunk.begin_vertex += '\n#ifdef COMIC_MEISTER\nvCOrt = position; vCNorm = normal;\n#endif\n';
 }
 ShaderChunk.opaque_fragment = `
 #ifdef COMIC
@@ -105,12 +131,56 @@ ShaderChunk.opaque_fragment = `
 	float cL = clamp( ( cLicht / cSonne - 0.14 ) / 0.8, 0.0, 1.0 ),   // a cast shadow still lets 14 % through (himmel.js)
 		 cAn = uComic.x, cWeit = length( vViewPosition );
 	vec3 cEigen = outgoingLight - totalEmissiveRadiance;
+	#ifdef COMIC_MEISTER
+	// Character master shader (Justin, 30 Dec, 16:16; doku/art/charaktershader.md): replaces light, shine and rim of the figure altogether.
+	// COMIC_RAND: strength of the rim by material; roughness decides the shine. The sun of the scene stays where it is.
+	{
+		vec3 mN = geometryNormal, mV = geometryViewDir, mF = diffuseColor.rgb, mL = vec3( 0.0, 1.0, 0.0 ), mTon = vec3( 1.0 ); float mW = 1.0, mE, mAo = 1.0;
+		#ifdef USE_AOMAP
+			mAo = ambientOcclusion;
+		#endif
+		#ifdef COMIC_BUEHNE
+			mL = normalize( vec3( -0.8, 0.66, 0.3 ) ); mE = 1.65 * float( COMIC_BUEHNE );   // key light of the menu, 45 degrees from the side
+		#else
+			#if NUM_DIR_LIGHTS > 0
+				mL = directionalLights[ 0 ].direction; mTon = mix( mTon, directionalLights[ 0 ].color / cSonne, 0.35 ); mW = smoothstep( 0.1, 0.7, cWurf );
+			#endif
+			float mU = dot( irradiance + iblIrradiance, vec3( 0.3333 ) ); mW *= smoothstep( 0.2, 1.0, cSonne / max( mU, 0.05 ) );   // rain, night, indoors: without a sun everything counts as shade
+			mE = ( cSonne * mix( 0.6, 1.0, mW ) + mU * mix( 3.0, 1.0, mW ) ) * RECIPROCAL_PI;
+		#endif
+		float mNl = max( dot( mN, mL ), 0.0 ), mX = mNl * mix( 0.42, 1.0, mW ), mStufe = cMeister( mX ), mRau = material.roughness, mMet = material.metalness;   // in the city's shade the form stays readable, two steps lower
+		vec3 mC = mF * mStufe * mix( vec3( 0.72, 0.62, 1.0 ), vec3( 1.12, 0.98, 0.8 ) * mTon, smoothstep( 0.15, 0.85, mX ) * mW ) * mix( 0.6, 1.0, mAo );
+		// a shade is never only the darker paint: violet lies over it (#49335F, deep #211B38), and cool sky (#7188BD) on what faces up
+		float mTief = max( 1.0 - smoothstep( 0.1, 0.5, mX ), 0.85 * ( 1.0 - mW ) ), mHell = dot( mF, vec3( 0.2126, 0.7152, 0.0722 ) );
+		mC = mix( mC, vec3( 0.067, 0.033, 0.114 ) * ( 0.75 + 2.2 * mHell ) * mAo, 0.24 * mTief ) + vec3( 0.165, 0.246, 0.509 ) * mTief * mAo * ( 0.035 + 0.045 * ( vec4( mN, 0.0 ) * viewMatrix ).y ) * ( 0.4 + mHell );
+		#ifdef COMIC_HAUT
+			mC += mF * vec3( 0.2, 0.15, 0.17 ) * mTief;   // face light: eyes and skin stay readable in the shade
+		#endif
+		// shine: one clear patch, wide on cloth and small on metal, none in the shade
+		float mS = pow( max( dot( mN, normalize( mL + mV ) ), 0.0 ), exp2( mix( 7.0, 2.0, mRau ) ) );
+		mC += vec3( 1.0, 0.85, 0.65 ) * smoothstep( 0.45, 0.6, mS ) * ( 0.28 * smoothstep( 0.72, 0.36, mRau ) + 0.16 * mMet ) * mW * step( 0.01, mNl ) * ( 0.35 + 0.65 * mF );
+		// rim: only where a form turns away, warm towards the light, cool in the shade
+		float mR = smoothstep( 0.3, 0.75, pow( 1.0 - saturate( dot( mN, mV ) ), 3.5 ) ) * smoothstep( 0.25, 1.2, length( fwidth( mN ) ) * 90.0 ), mG = mW * smoothstep( -0.35, 0.4, dot( mN, mL ) );
+		mC += mix( vec3( 0.18, 0.24, 0.46 ), vec3( 1.0, 0.48, 0.22 ), mG ) * mR * float( COMIC_RAND ) * ( 0.45 + 0.9 * mG );
+		#ifndef COMIC_SPAR   // dots in the shade, on the figure itself; 7 px apart at 1080 lines, the grid doubles with the distance
+		if ( uComic.z > 0.0 && cWeit < 14.0 ) {
+			vec3 mA = abs( vCNorm ); vec2 mP = mat2( 0.7071, -0.7071, 0.7071, 0.7071 ) * ( mA.y > max( mA.x, mA.z ) ? vCOrt.xz : ( mA.x > mA.z ? vCOrt.zy : vCOrt.xy ) );
+			float mD = log2( max( cWeit * 0.0065, 0.0005 ) / 0.004 ), mK = fract( mD ), mQ = 0.004 * exp2( floor( mD ) );
+			#define PUNKTE( g ) ( 1.0 - smoothstep( 0.17, 0.29, length( fract( mP / ( g ) ) - 0.5 ) ) )
+			mC *= 1.0 - mix( PUNKTE( mQ ), PUNKTE( mQ * 2.0 ), smoothstep( 0.2, 0.8, mK ) ) * ( 1.0 - smoothstep( 0.2, 0.55, mX ) ) * ( 0.07 + 0.23 * uComic.z ) * ( 1.0 - smoothstep( 9.0, 14.0, cWeit ) );
+		}
+		#endif
+		cEigen = mix( cEigen, mC * mE + cLampen + reflectedLight.indirectSpecular * 0.4 * mMet, cAn );
+	}
+	#endif
 	// coloured shadows: the same brightness, but blue-violet
 	float cSchatten = 1.0 - smoothstep( 0.0, 0.42, cL );
 	float cGrau = dot( cEigen, vec3( 0.2126, 0.7152, 0.0722 ) );
 	// what is blue already gets no more blue but calms down (petrol steel and cool asphalt must not turn ultramarine)
 	float cBlau = smoothstep( 1.05, 1.9, cEigen.b / max( cGrau, 0.001 ) );
+	#ifndef COMIC_MEISTER
 	cEigen = mix( cEigen, mix( cEigen, vec3( cGrau ), 0.2 + 0.24 * cBlau ) * mix( vec3( 1.12, 1.02, 1.78 ), vec3( 1.14, 1.16, 1.12 ), cBlau ), cSchatten * cAn );
+	#endif
 	// drawn tone: dots at the turn of the light, strokes in the deep. Only near enough to read, never on small screens' scale
 	float cNah = ( 1.0 - smoothstep( 18.0, 46.0, cWeit ) ) * cAn;
 	#if ! defined( COMIC_GLATT ) && ! defined( COMIC_FIGUR )
@@ -130,6 +200,7 @@ ShaderChunk.opaque_fragment = `
 			cEigen *= mix( vec3( 1.0 ), vec3( 0.6, 0.6, 0.8 ), strich * tief * cNah * uComic.w * 0.4 ); }
 	}
 	#endif
+	#ifndef COMIC_MEISTER
 	// rim: only on forms that turn away (flat walls and streets seen at a low angle have no rim)
 	float cRund = smoothstep( 0.25, 1.2, length( fwidth( geometryNormal ) ) * 90.0 );
 	float cRand = smoothstep( 0.58, 0.74, 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ) ) * cRund;
@@ -137,18 +208,25 @@ ShaderChunk.opaque_fragment = `
 	cRand *= 0.35;
 	#endif
 	cEigen += cAn * cRand * ( 0.12 + 0.88 * smoothstep( 0.0, 0.3, cL ) ) * mix( vec3( 0.2, 0.42, 0.85 ), vec3( 1.0, 0.74, 0.4 ), smoothstep( 0.0, 0.25, cL ) ) * ( 0.25 + diffuseColor.rgb ) * 0.75 * min( cSonne, 3.0 ) * 0.4;
+	#endif
 	// violet light of the rift: it fills the shadows on everything that faces it
 	float cR = saturate( dot( geometryNormal, uRissLicht.xyz ) * 0.85 + 0.15 );
 	cEigen += uRissLicht.w * cAn * cR * cR * ( 0.12 + 0.88 * cSchatten ) * vec3( 0.46, 0.16, 1.0 ) * ( 0.12 + diffuseColor.rgb * 0.8 );
 	#ifdef COMIC_BUEHNE   // the hero in the menu: a warm key from the left where the sun stands, sky from above, violet from the rift behind, a golden edge; the value of the define is the strength
 	{
 		vec3 bn = geometryNormal, bf = diffuseColor.rgb; float bk = saturate( dot( bn, normalize( vec3( -0.7, 0.5, 0.52 ) ) ) );
+		#ifndef COMIC_MEISTER
 		cEigen = cEigen * 0.62 + bf * ( vec3( 1.9, 1.32, 0.78 ) * ( 0.5 * smoothstep( 0.06, 0.2, bk ) + 0.5 * smoothstep( 0.42, 0.58, bk ) ) + vec3( 0.3, 0.34, 0.62 ) * ( 0.65 + 0.35 * bn.y ) ) * float( COMIC_BUEHNE );
+		#endif
 		float bg = 1.0 - saturate( dot( bn, geometryViewDir ) );
-		cEigen += smoothstep( 0.52, 0.7, bg ) * ( smoothstep( 0.1, 0.5, bn.x + 0.35 * bn.y ) * vec3( 0.85, 0.32, 1.9 ) + smoothstep( 0.2, 0.6, -bn.x + 0.3 * bn.y ) * vec3( 2.1, 1.35, 0.6 ) ) * ( 0.3 + 0.7 * bf ) * float( COMIC_BUEHNE );
+		cEigen += smoothstep( 0.52, 0.7, bg ) * ( smoothstep( 0.1, 0.5, bn.x + 0.35 * bn.y ) * vec3( 0.85, 0.32, 1.9 ) + smoothstep( 0.2, 0.6, -bn.x + 0.3 * bn.y ) * vec3( 2.1, 1.35, 0.6 ) ) * ( 0.3 + 0.7 * bf ) * float( COMIC_BUEHNE )
+		#ifdef COMIC_MEISTER
+			* 0.5
+		#endif
+			;
 	}
 	#endif
-	#ifdef COMIC_HAUT
+	#if defined( COMIC_HAUT ) && ! defined( COMIC_MEISTER )
 	cEigen *= mix( vec3( 1.0 ), vec3( 1.16, 0.94, 0.86 ), smoothstep( 0.0, 0.2, cL ) * ( 1.0 - smoothstep( 0.25, 0.6, cL ) ) * cAn );   // warmes Licht unter der Haut
 	#endif
 	#ifdef COMIC_RUECK   // light a surface gets back from its neighbours (bodenfeld.js): cRueck where the sun shines, cSchein always
