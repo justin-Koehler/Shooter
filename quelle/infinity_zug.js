@@ -27,13 +27,18 @@ export const zugRaum = {
     for (const g of alle) if (g.wagen === undefined) g.wagen = 2;   // called in: they land on the train, too
     K.fahre(dt, [{ k, dreh: (w) => { d.spieler.gier -= w; } }, ...alle.filter((g) => g.leben > 0).map((g) => ({ k: g.k, fest: [0, g.wagen], frei: !!g.a.flug }))]);
     for (const g of alle) if (g.bogen && g.leben > 0) { const b = g.bogen, p = Z.punkt(...b.von), q = Z.punkt(...b.nach), u = Math.min(1, (b.t += dt) / b.dauer); g.k.x = p.x + (q.x - p.x) * u; g.k.z = p.z + (q.z - p.z) * u; g.k.y = p.y + (b.tief || 0) * (1 - u) + 4 * u * (1 - u) * b.hoch; g.k.vy = 0; if (u >= 1) g.bogen = null; }
-// off the train: down in the street, on the tracks beside it, or left behind on the loose car
+    // drones keep up with the train, close enough for everybody
+    const nah = d.gefecht.schlacht.gegner.some((g) => g.leben > 0 && !g.a.flug) ? 6.5 : 3.2;
+    for (const g of alle) if (g.leben > 0 && g.a.flug && !g.bogen) { const i = klemm(g.wagen, Z.wagen.findIndex((w) => !w.los), Z.n - 1), [u, v] = Z.innen(i, g.k), p = Z.punkt(i, klemm(u, -5, 5), klemm(v, -nah, nah)), f = Math.min(1, 3 * dt); g.k.x += (p.x - g.k.x) * f; g.k.z += (p.z - g.k.z) * f; const y = p.y + (nah > 4 ? 2.4 : 1.1); g.k.y += (Math.max(y - 0.5, Math.min(y + 1.5, g.k.y)) - g.k.y) * f; }
+    // robots that were knocked off the train are gone
+    for (const g of [...alle]) if (g.leben > 0 && !g.a.flug && !g.bogen) { g.abUhr = g.k.y < 7 + Z.hub || (g.k.y < 10 + Z.hub && Z.unter(g.k) < 0) ? (g.abUhr || 0) + dt : 0; if (g.abUhr > (g.k.y < 7 + Z.hub ? 0.7 : 3)) d.gefecht.schlacht.treffe(g, 1e6); }
+    // off the train: down in the street, on the tracks beside it, or left behind on the loose car
     const drauf = Z.unter(k), daneben = drauf < 0 && k.y < 10 + Z.hub && !(M.gegen.zug && M.gegen.zug.unter(k) >= 0) || drauf === 0 && Z.wagen[0].los < -5; M.unten = daneben ? (M.unten || 0) + dt : 0;
     if (M.unten > (k.y < 7 + Z.hub ? 0.5 : 1.3)) { M.unten = 0; zugRaum._hin(L, M); if (drauf < 0) d.schade(18, k.x, k.z); L.A.hinweis('Stay on the train!', 1.6); }
     if (Z.v || M.phase === 'wand') d.spieler.beben = Math.max(d.spieler.beben || 0, 0.04);
     M.spaeter = M.spaeter.filter(([t, a, w, u, s]) => { if (M.t < t || M.phase !== 'fahrt') return M.phase === 'fahrt'; const g = zugRaum._robo(L, M, a, w, u, s * 1.1); zugRaum._spring(g, [w, u, s * 1.8], [w, u, s * 0.9], 1.3, 0.3); g.bogen.tief = -1.9; return false; });
     // hounds follow from car to car
-    const hier = Z.unter(k); for (const g of alle) if (g.art === 'hound' && g.leben > 0 && !g.bogen && hier >= 0 && hier !== g.wagen && (g.satz = (g.satz ?? 1.5) - dt) <= 0) { const n = g.wagen + Math.sign(hier - g.wagen); g.satz = 2.2; if (Z.wagen[n] && !Z.wagen[n].los) zugRaum._spring(g, [g.wagen, klemm(Z.innen(g.wagen, g.k)[0], -5, 5), 0], [n, n > g.wagen ? -4 : 4, 0], 0.7, 1.8); }
+    const hier = Z.unter(k); for (const g of alle) if (g.art === 'hound' && g.leben > 0 && !g.bogen && !g.abUhr && hier >= 0 && hier !== g.wagen && (g.satz = (g.satz ?? 1.5) - dt) <= 0) { const n = g.wagen + Math.sign(hier - g.wagen); g.satz = 2.2; if (Z.wagen[n] && !Z.wagen[n].los) zugRaum._spring(g, [g.wagen, klemm(Z.innen(g.wagen, g.k)[0], -5, 5), 0], [n, n > g.wagen ? -4 : 4, 0], 0.7, 1.8); }
     if (M.phase === 'fahrt') zugRaum._fahrt(L, M, dt, lebend, hier); else if (M.phase !== 'ende') zugRaum._linie(L, M, dt, lebend);
     if (!lebend && !M.spaeter.length && (!M.linie || M.phase === 'ende')) L._geschafft();
   },

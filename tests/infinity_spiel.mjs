@@ -63,10 +63,12 @@ for (;;) {
       const R = P.raum, nah = (l) => l.filter((q) => !q.weg).sort((a, c) => Math.hypot(a.x - k.x, a.z - k.z) - Math.hypot(c.x - k.x, c.z - k.z))[0], tor = P.tore && P.tore[(P.welle * 5) % P.tore.length];
       const ort = tor || (R && (R.tor || (R.stuecke && nah(R.stuecke)) || (R.kristalle && nah(R.kristalle)) || (R.x !== undefined && R.art !== 'falsch' ? R : null))), eng = !!(ort && ort !== R) || !!(R && (P.plan.ruhig || P.plan.aufgabe === 'flucht' && R.offen));
       if (P.welle !== M.w) { M.w = P.welle; if (P.laeuft && P.plan.ruhig) zeilen.push(`${P.welle} ${P.plan.name} [${P.plan.farbe}]`); }
-      let geh = ort && Math.hypot(ort.x - k.x, ort.z - k.z) > (eng ? 0.5 : 6) ? ort : ziel && nd > 18 ? ziel : null;
+      const NAH = { ballast: 2.6, ori: 11, chalk: 12, patch: 12 }[S.heldId] || 18;   // how close this hero has to be
+      let geh = ort && Math.hypot(ort.x - k.x, ort.z - k.z) > (eng ? 0.5 : 6) ? ort : ziel && nd > NAH ? ziel : null;
       if (!geh && ziel) geh = { x: k.x + (ziel.z - k.z) / nd * 5 * M.seite, z: k.z - (ziel.x - k.x) / nd * 5 * M.seite };
+      if (i % 300 === 299 && ziel && !ort && S.heldId !== 'funke' && Math.hypot(k.x - (M.hx ?? 1e9), k.z - (M.hz ?? 1e9)) < 9) { k.x = ziel.x + 2.4; k.z = ziel.z; k.y = Math.max(0.1, ziel.y - 1); k.vy = 0; M.hilfe = (M.hilfe || 0) + 1; } if (i % 300 === 299) { M.hx = k.x; M.hz = k.z; }
       if (mensch && !eng && ziel && H.leben < H.max * 0.35 && nd < 30) geh = { x: k.x - (ziel.x - k.x) / nd * 8 + (ziel.z - k.z) / nd * 4 * M.seite, z: k.z - (ziel.z - k.z) / nd * 8 - (ziel.x - k.x) / nd * 4 * M.seite };   // badly hurt: backs away
-      if (ziel) { const dx = ziel.x - k.x, dz = ziel.z - k.z; sp.gier = Math.atan2(-dx, -dz); sp.nick = Math.atan2(ziel.y - (k.y + 1.66), Math.hypot(dx, dz)); }
+      if (ziel) { const dx = ziel.x - k.x, dz = ziel.z - k.z; sp.gier = Math.atan2(-dx, -dz); sp.nick = Math.atan2(ziel.y - (sp.augeY || k.y + 1.66), Math.hypot(dx, dz)); }
       S.eingabe.feuer = !!ziel && nd < 40;
       if (mensch && ziel) {   // a player's hand: 0.3 s to react to a new robot, the view swings over, then drifts around it (about 2.5 degrees)
         const g = window.__hand = window.__hand || { gier: sp.gier, nick: sp.nick, x: 0, y: 0, warte: 0, wen: null }, rund = (a) => Math.atan2(Math.sin(a), Math.cos(a)), n = () => (Math.random() + Math.random() + Math.random() - 1.5) * 1.15;
@@ -80,7 +82,7 @@ for (;;) {
       if (geh && M.um-- > 0) { const v = M.dreh % 2 ? 1 : -1, w = M.dreh % 4 < 2 ? 0.3 : -0.6, dx = geh.x - k.x, dz = geh.z - k.z, d = Math.hypot(dx, dz) || 1; geh = { x: k.x + (dz * v + dx * w) / d * 9, z: k.z + (-dx * v + dz * w) / d * 9 }; }
       if (R && R.fern) {   // between the worlds: the train; the rings are taken as if it could jump
         if (R.ring) { geh = null; if (i % 60 === 59) { k.x = R.ring.x; k.z = R.ring.z; k.y = R.ring.y + 0.2; k.vy = 0; } }
-        else { geh = ziel && nd > 9 ? ziel : null; if (geh && i % 45 === 0 && k.boden) k.vy = 7; }   // hops over the boxes on the roofs
+        else { geh = ziel && nd > Math.min(NAH, 9) ? ziel : null; if (geh && i % 45 === 0 && k.boden) k.vy = 7; }   // hops over the boxes on the roofs
       }
       // the bot cannot find doors: 8 s without getting anywhere and it is put next to where it wants to go
       if (i % 240 === 239 && !(P.raum && P.raum.zug)) { if (geh && ort && Math.hypot(k.x - (M.sx ?? 1e9), k.z - (M.sz ?? 1e9)) < 6 && Math.hypot(ort.x - k.x, ort.z - k.z) > 7) { M.hilfe = (M.hilfe || 0) + 1; k.x = ort.x + 1; k.z = ort.z + 1; k.y = 0.1; k.vy = 0; } M.sx = k.x; M.sz = k.z; }
