@@ -1,6 +1,7 @@
 // The big pieces of the Brooklyn block: green riveted elevated railway, subway entrance, depot, walls, fences, scaffold.
 import { S, F, lcg } from './brooklynform.js';
-import { HB, STATION, DEPOT, GERUEST, SPERREN, CONTAINER_B, LAMPEN, KUGELN, BORD, planeBrooklyn, mitte } from './brooklynplan.js';
+import { baueStation } from './brooklynstation.js';
+import { HB, DEPOT, GERUEST, SPERREN, CONTAINER_B, LAMPEN, BORD, planeBrooklyn, mitte } from './brooklynplan.js';
 
 const GRUEN = '#177a80', DUNKEL = '#115a66', HOLZ = '#8a5446', EISEN = '#24282c';
 const niet = (f, x, y, z, ax, s, r = 0.058) => {   // rivet head: small flat pyramid on a face (ax 0: ±x, 2: ±z)
@@ -63,7 +64,7 @@ export function baueHochbahn(zelle) {
 
 function laterne(f, x, z, r) {
   const c = F('#1f3a33'); f.zyl(x, z, BORD, 0.75, 0.2, 0.15, 10, c, S.lack); f.zyl(x, z, 0.75, 4.3, 0.075, 0.055, 8, c, S.lack); f.zyl(x, z, 0.75, 0.86, 0.17, 0.12, 10, F('#c39a3f'), S.metall);
-  f.zyl(x, z, 4.2, 4.42, 0.06, 0.2, 10, c, S.lack); f.kugel(x, 4.68, z, 0.29, 14, F('#ffe2ad'), S.leucht); f.zyl(x, z, 4.92, 5.12, 0.13, 0.02, 8, c, S.lack);
+  f.zyl(x, z, 4.2, 4.42, 0.06, 0.2, 10, c, S.lack); f.kugel(x, 4.68, z, 0.27, 14, F('#ffdba0', 0.9), S.leucht); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; f.stab([x + Math.cos(a) * 0.2, 4.42, z + Math.sin(a) * 0.2], [x + Math.cos(a) * 0.3, 4.7, z + Math.sin(a) * 0.3], 0.03, c, S.lack); f.stab([x + Math.cos(a) * 0.3, 4.7, z + Math.sin(a) * 0.3], [x + Math.cos(a) * 0.12, 4.96, z + Math.sin(a) * 0.12], 0.03, c, S.lack); } f.zyl(x, z, 4.92, 5.12, 0.13, 0.02, 8, c, S.lack);
 }
 function gelaender(f, a, b, y, r) {   // green iron railing with balusters
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]), c = F(GRUEN, 1.05);
@@ -74,20 +75,10 @@ function gelaender(f, a, b, y, r) {   // green iron railing with balusters
   });
 }
 
-export function baueRest(zelle, schilder, glas) {
-  const T = STATION, r = lcg(12);
+export function baueRest(zelle, schilder, glas, bilder) {
+  const r = lcg(12);
   for (const [x, z] of LAMPEN) laterne(zelle(x, z), x, z, r);
-  // --- subway entrance
-  { const f = zelle(T.x0, T.z0), y = BORD;
-    f.k(T.x0 - 0.35, T.x1 + 0.35, 0.05, y + 0.3, T.z0 - 0.35, T.z0, F('#b7b0a2'), S.stein, 'u', 0.04); f.k(T.x0 - 0.35, T.x0, 0.05, y + 0.3, T.z0, T.z1, F('#b7b0a2'), S.stein, 'u', 0.04); f.k(T.x1, T.x1 + 0.35, 0.05, y + 0.3, T.z0, T.z1, F('#b7b0a2'), S.stein, 'u', 0.04);
-    gelaender(f, [T.x0 - 0.17, T.z1], [T.x0 - 0.17, T.z0 - 0.17], y + 0.28, r); gelaender(f, [T.x1 + 0.17, T.z0 - 0.17], [T.x1 + 0.17, T.z1], y + 0.28, r); gelaender(f, [T.x0 - 0.17, T.z0 - 0.17], [T.x1 + 0.17, T.z0 - 0.17], y + 0.28, r); gelaender(f, [T.x0, T.z1], [T.x1, T.z1], y, r);
-    // stairs going down (seen from above through the opening in the ground, bodenbild leaves it out)
-    for (let i = 0; i < 16; i++) { const z1 = T.z1 - 0.3 - i * 0.42; f.k(T.x0, T.x1, -4, y - i * 0.24, z1 - 0.42, z1, F('#8f8a80', 1 - i * 0.045), S.stein, 'ulrh'); }
-    f.quad([T.x0, -5, T.z0], [T.x0, -5, T.z1], [T.x0, y, T.z1], [T.x0, y, T.z0], F('#dcd4bd', 0.6), S.putz, [1, 0, 0]); f.quad([T.x1, -5, T.z0], [T.x1, -5, T.z1], [T.x1, y, T.z1], [T.x1, y, T.z0], F('#dcd4bd', 0.6), S.putz, [-1, 0, 0]); f.quad([T.x0, -5, T.z0], [T.x1, -5, T.z0], [T.x1, y, T.z0], [T.x0, y, T.z0], F('#ffcf8a', 0.7), S.leucht, [0, 0, 1]);
-    for (const [x, z] of KUGELN) { f.zyl(x, z, y, 2.5, 0.09, 0.07, 10, F(GRUEN), S.lack); f.k(x - 0.17, x + 0.17, y, 0.7, z - 0.17, z + 0.17, F(GRUEN, 0.9), S.lack, 'u', 0.03); f.zyl(x, z, 2.45, 2.62, 0.07, 0.19, 10, F(GRUEN), S.lack); f.kugel(x, 2.86, z, 0.29, 14, F('#ffe2ad'), S.leucht); }
-    f.k(T.x0 - 0.2, T.x1 + 0.2, 2.62, 3.3, T.z1 + 0.34, T.z1 + 0.42, F('#1b2320'), S.lack, '', 0.03); for (const x of [T.x0 + 0.1, T.x1 - 0.1]) f.k(x - 0.05, x + 0.05, 0, 3.3, T.z1 + 0.3, T.z1 + 0.36, F(GRUEN), S.lack);
-    schilder.push({ name: 'station', m: f.m.clone(), x: (T.x0 + T.x1) / 2, y: 2.96, z: T.z1 + 0.43, b: 4.1, h: 0.56, neig: 0 });
-  }
+  baueStation(zelle, schilder, bilder, glas, gelaender, r);
   // --- depot: brick hall with gates, pilasters, clerestory, steel columns
   { const D = DEPOT, B = '#8f4a36', st = F('#d2bd98'), f = zelle(40, 50), h = D.h, w = D.x1 - D.x0, t = D.z1 - D.z0;
     const wand = (x, z, a, breit, tore, schild) => f.in(x, 0, z, a, () => {

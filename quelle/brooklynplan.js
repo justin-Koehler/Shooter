@@ -99,12 +99,14 @@ export const hoehe = (h) => H0 + h.n * HS + 1.1;
 
 // The depot (area E): walls with gates; [x0, x1, z0, z1, y0, y1]
 export const DEPOT = { x0: 30, x1: 56, z0: 44, z1: 72, h: 9.5, tore: [[34, 39.5], [46.5, 52]], westtor: [54, 60], torH: 5.2, saeulen: [[39, 53], [47, 53], [39, 63], [47, 63]] };
-export const STATION = { x0: 27, x1: 31, z0: 14, z1: 25 }; // stairs down to the subway, closed with a grille
+export const STATION = { x0: 26.6, x1: 31.8, z0: 14, z1: 25 }; // stairs down to the subway, closed with a grille
 export const BODEGA = { tuer: [6.2, 8.0], hinten: [9.6, 11.2], fenster: [[1.0, 5.6], [8.6, 13.0]] };   // local x on front/back wall
 
 export const BAEUME = mit([[-8.6, 40.5], [-8.6, 26], [-8.6, 9], [-8.6, -7], [-8.6, -22], [39, 1], [52, -1.5], [52, 12], [36.5, 27], [45, 30], [53, 29], [52, 39], [23.5, 46], [24.6, -24.5], [-30, 34], [-38, 12], [-38, -8]]);
 export const LAMPEN = mit([[-7.2, 47], [-7.2, 18], [-7.2, -14], [-24, -46.6], [-52, -46.6], [-44, -33.2], [20, -27.4], [46, -32.6], [33.5, 5.5], [46, 16], [36, 38], [47.5, -4.3]]);
-export const KUGELN = [[26.6, 25.4], [31.4, 25.4], [26.6, 13.6], [31.4, 13.6]];   // globes at the subway entrance
+export const KUGELN = [[25.7, 26.3], [32.7, 26.3], [26.0, 13.2], [32.4, 13.2]];   // globes at the subway entrance
+// round Station 9: furniture and what the survivors brought [kind, x, z, turn, width, depth, height]
+export const STATION_D = [['automat', 25.6, 28.1, 1.2, 1.05, 0.8, 2], ['karte', 33.6, 28.3, -0.75, 2.2, 0.4, 2.4], ['tafel', 24.9, 13.3, 0.5, 2, 0.3, 2], ['schild', 26.1, 30, 0.35, 0.3, 0.3, 1.7], ['generator', 33.3, 23.6, Math.PI / 2, 1.7, 1, 1.1], ['sandsaecke', 30.9, 29.4, 0.2, 2.9, 0.65, 1.0], ['kisten', 33.1, 20.8, Math.PI / 2, 1.1, 0.9, 1], ['koffer', 32.9, 18.4, 1.1, 0.9, 0.7, 0.7]];
 // things from the kits (strasse.glb, dinge.glb): [model, x, z, turn]
 export const DINGE_B = mit([
   ['obststand', -9.6, 60.2, Math.PI / 2], ['kiste_stapel', -9.9, 49.2, 0.3], ['briefkasten', -7.3, 34, Math.PI / 2], ['hydrant', -7.2, 52, 0], ['hydrant', 7.4, -27.5, 0],
@@ -117,7 +119,9 @@ export const DINGE_B = mit([
 // cover for fights (area D): concrete barriers and containers; [x, z, turn]
 export const SPERREN = mit([[-3.4, 22, 0], [3.2, 22, 0], [-2.6, -10, 0.12], [3.4, -13, -0.1], [-20, -40, Math.PI / 2], [-38, -37.6, Math.PI / 2], [36, -40, Math.PI / 2], [38.5, -4.6, 1.24], [35.5, 8, 0.6], [47.6, 8.5, 1.2]], -1);
 export const BEETE = [[41.5, 11.4, 6, 2.2], [49.6, 22.5, 2.2, 6.5], [37, 30.6, 5, 2.2]];   // planters on the plaza [x, z, width, depth]
-export const BRUNNEN = [40, 22, 2.6];                           // fountain [x, z, inner radius]
+export const BRUNNEN = [40, 22, 2.6];                           // Atlas monument [x, z, radius of the round bench]
+// small places where time and weight go wrong (brooklynzeichen.js)
+export const ZEICHEN_B = { tassen: [-12.2 + mitte(24.4), 24.4], rad: [56.3, 5, Math.PI / 2], wolke: [13.6 + mitte(11.8) - 4.2, 11.8], uhr: [22.6, 32.2, -0.5] };
 export const WAGEN_B = [29, 8.6, 0.5];                       // food cart
 // small stories (brooklyngeschichte.js): broken bus, AEGIS road blocks, fallen bicycles, shopping bags, cables, floating things
 export const BUS_B = [3.9, -60.5, 1.42];
@@ -128,7 +132,7 @@ export const TUETEN_B = mit([[-8.4, 54, 0], [-7.6, 50.4, 0], [8.4, 18, 0], [-10.
 export const KABEL_B = [[[-11, 9.4, 54], [9.6, 7.4, 53]], [[-11 + mitte(20), 9.8, 20], [9.6 + mitte(18), 7.4, 18]], [[-11, 9, -30], [16, 9.4, -51.2]]];
 export const CONTAINER_B = [[52, 34.4, 0], [-36, 28, Math.PI / 2], [36.5, 51, Math.PI / 2]];
 export const AUTOS_B = mit([['taxi', -3.4, 40.6, 1.5], ['limo', -4.6, 33.6, 1.57], ['transporter', 4.7, 34, 1.57], ['limo', 4.7, 12, -1.57], ['transporter', -4.6, 1, -1.57], ['taxi', -30, -35.4, 0.02], ['gelaende', -58, -44.8, 3.13], ['polizei', 24, -36, 0.4], ['transporter', 45.5, -10.2, GASSE_A]]);
-export const SEDAN = { taxi: '#eda60c', limo: '#2f5d78' };       // these are built here, the rest are the city's car models
+export const SEDAN = { taxi: '#eda60c', limo: '#2f5d78', polizei: '#dfe5ee', gelaende: '#4f7a68' };       // these are built here, the rest are the city's car models
 const KIT = { kiste_stapel: [1.3, 1.3, 1.6], obststand: [2.4, 1.2, 1.1], zeitungsstand: [2.2, 1.6, 2.4], fass_gruppe: [1.6, 1.4, 1], rohrstapel: [3, 1.4, 1], kiste_holz: [1, 1, 1], muellsack_haufen: [1.4, 1.2, 0.8], bank: [1.7, 0.6, 0.5], briefkasten: [0.6, 0.6, 1.4], hydrant: [0.4, 0.4, 0.8], blumenkuebel: [1, 1, 0.8], fass: [0.6, 0.6, 0.95], cafe_tisch: [0.8, 0.8, 0.8] };
 
 // scaffold with stairs (raised route C): deck 2.8 m high along the south pavement of the cross street
@@ -217,13 +221,15 @@ export function planeBrooklyn() {
     for (let i = 0; i < T.stufen - 1; i++) { const y = BORD + (T.h - BORD) * (i + 1) / T.stufen, o = (T.stufen - 1 - i) * T.tief; teil(T.z0 + o, T.z0 + o - T.tief, y - 0.3, y, {}); teil(T.z1 - o + T.tief, T.z1 - o, y - 0.3, y, {}); } }
   // station stairs: railings all round, the opening closed with a grille
   const T = STATION;
-  k(T.x0, T.x1, T.z0, T.z1, 0, 1.35, { gitter: true });
+  k(T.x0, T.x1, T.z0, T.z1, 0, 1.6, { gitter: true });
+  for (const [, dx, dz, a, w, d, h] of STATION_D) kaesten.push(schraegerKasten(dx, dz, w, d, -a, 0, BORD + h, { ding: true, deckung: h > 0.9 }));
   // cover, containers, steel wall for the first ricochet
   for (const [bx, bz, a] of SPERREN) kaesten.push(schraegerKasten(bx, bz, 3.2, 0.7, a, 0, 1.15, { deckung: true, art: 'beton' }));
   for (const [cx, cz, a] of CONTAINER_B) { const quer = Math.abs(Math.sin(a)) > 0.5, hx = quer ? 1.25 : 3, hz = quer ? 3 : 1.25; k(cx - hx, cx + hx, cz - hz, cz + hz, 0, 2.6, { container: true, art: 'stahl', stahl: true }); spiegel.push({ x: cx + (quer ? hx : 0), y: 1.3, z: cz + (quer ? 0 : hz), n: { x: quer ? 1 : 0, y: 0, z: quer ? 0 : 1 }, b: 6, h: 2.6 }); }
   for (const [bx, bz, w, d] of BEETE) k(bx - w / 2, bx + w / 2, bz - d / 2, bz + d / 2, 0, BORD + 1.05, { deckung: true, art: 'beton' });
   for (let i = 0; i < 4; i++) kaesten.push(schraegerKasten(BRUNNEN[0], BRUNNEN[1], BRUNNEN[2] * 2, BRUNNEN[2] * 0.83, i * Math.PI / 4, 0, BORD + 0.74, { deckung: true, art: 'beton' }));
   k(BRUNNEN[0] - 0.7, BRUNNEN[0] + 0.7, BRUNNEN[1] - 0.7, BRUNNEN[1] + 0.7, 0, 4, { art: 'beton' });
+  k(ZEICHEN_B.uhr[0] - 0.3, ZEICHEN_B.uhr[0] + 0.3, ZEICHEN_B.uhr[1] - 0.3, ZEICHEN_B.uhr[1] + 0.3, 0, 4.5, { laterne: true });
   kaesten.push(schraegerKasten(WAGEN_B[0], WAGEN_B[1], 2, 1.1, -WAGEN_B[2], 0, BORD + 1.3, { deckung: true }));
   kaesten.push(schraegerKasten(BUS_B[0], BUS_B[1], 11, 2.5, -BUS_B[2], 0, 3.1, { deckung: true, art: 'stahl', stahl: true }));
   for (const [bx, bz, a] of AEGIS_B) kaesten.push(schraegerKasten(bx, bz, 3, 0.8, a, 0, BORD + 1.3, { deckung: true, art: 'stahl', stahl: true }));
@@ -245,8 +251,8 @@ export function planeBrooklyn() {
     s: [0, 71], a: [0, 52], b: m(0, 34), b3: m(0, 27.6), k1: kp(4.5), k2: kp(-3), k3: kp(-11), k4: kp(-16.5), b2: m(0, 24), c: m(0, 14), c2: m(0, 5), d: m(0, -6), d6: m(0, -15), e: m(0, -24), x: [0, -40], n: [-0.6, -57], n2: [-0.6, -70],
     p0: [-9, 46], p1: [-26, 46], h1: [-33, 46], h2: [-33, 20], h3: [-34, 0], h4: [-30, -20], g: [-30, -26], w1: [-30, -40], w2: [-50, -40], w3: [-70, -40],
     t0: [-9, 54.9], t1: [-17.5, 54.6], t2: [-22, 51.4], t3: [-27, 51.4],
-    o1: [18, -40], o2: [34, -44], o3: [52, -40], q1: [26, -1.4], q2: [35, -4.5], q3: [41, -6.6], q4: [53.6, -11.2], pl3: [48, 1.5], pl4: [34, 11.5], pl6: [33.6, 22], pl5: [28, 36], pl7: [46, 38], m1: [10, 36], m2: [21, 35], d1: [36.7, 48], d2: [43, 58], d3: [49.2, 48], d4: [27, 57], d5: [10, 60],
-    u1: m(9.4, 23.9), u2: m(13.5, 23.9), u3: [25.6, 22.6], u4: [25.4, 9.5],
+    o1: [18, -40], o2: [34, -44], o3: [52, -40], q1: [26, -1.4], q2: [35, -4.5], q3: [41, -6.6], q4: [53.6, -11.2], pl3: [48, 1.5], pl4: [34, 11.5], pl6: [35.4, 21.5], pl5: [28, 35], pl7: [46, 38], m1: [10, 36], m2: [21, 35], d1: [36.7, 48], d2: [43, 58], d3: [49.2, 48], d4: [27, 57], d5: [10, 60],
+    u1: m(9.4, 23.9), u2: m(13.5, 23.9), u3: [24.4, 21], u4: [24.4, 10.4],
   }, ['b3-k1-k2-k3-k4-h2', 's-a-b-b3-b2-c-c2-d-d6-e-x-n-n2', 'a-p0-p1-h1-h2-h3-h4-g-w1', 'x-w1-w2-w3', 'a-t0-t1-t2-t3-h1', 'x-o1-o2-o3', 'c2-q1-q2-q3-q4-o3', 'q1-pl4-pl6-pl5', 'q3-pl3-pl4', 'pl5-pl7-d3-d2-d1-pl5', 'b-m1-m2-pl5', 'd2-d4-d5-a', 'pl5-d4', 'b2-u1-u2-u3-u4-q1'], 5);
   const inKasten = (p, r = 0.7) => kaesten.some((b) => {
     if (b.tritt || b.rand || b.y0 > 2 || b.y1 < 0.3) return false;

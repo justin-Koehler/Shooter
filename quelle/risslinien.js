@@ -27,7 +27,7 @@ export function risslinien(seed = 7, { arme = 6, breit = 0.03, streck = 1 } = {}
 // The great rift: one main fracture, a long gash with uneven rims, wide in the middle and running out at both ends.
 // From its rims a few branches of very different length and strength grow and fork like roots; broken pieces hang near it.
 // → { mitte, links, rechts: [[x, y] …] (same length; the rims meet at both ends), linien: as risslinien, scherben: [{ p, tiefe: 0..1 }] }
-export function hauptriss(seed = 5, { von = [-0.62, 0.8], bis = [0.12, -0.6], breit = 0.27 } = {}) {
+export function hauptriss(seed = 5, { von = [-0.62, 0.8], bis = [0.12, -0.6], breit = 0.33 } = {}) {
   const r = rng(seed), N = 22, mitte = [], links = [], rechts = [], linien = [], scherben = [];
   const lx = bis[0] - von[0], ly = bis[1] - von[1], L = Math.hypot(lx, ly), tx = lx / L, ty = ly / L, nx = -ty, ny = tx;
   const bogen = (r() - 0.5) * 0.12, w1 = r() * 6.283;
@@ -37,7 +37,6 @@ export function hauptriss(seed = 5, { von = [-0.62, 0.8], bis = [0.12, -0.6], br
     const l = k * (0.6 + 0.75 * r()), q = k * (0.6 + 0.75 * r());
     mitte.push([x, y]); links.push([x + nx * l, y + ny * l]); rechts.push([x - nx * q, y - ny * q]);
   }
-  for (const R of [links, rechts]) linien.push({ p: R, w: R.map((_, i) => 0.005 + 0.014 * Math.sin(Math.PI * i / N) * (0.5 + r())) });
   const ast = (x, y, a, lang, w, tiefe) => {
     const n = Math.max(4, Math.round(lang / 0.045)), p = [[x, y]], ws = [w], kurve = (r() - 0.5) * 0.16; let zack = 0;
     for (let i = 1; i <= n; i++) {
@@ -48,15 +47,28 @@ export function hauptriss(seed = 5, { von = [-0.62, 0.8], bis = [0.12, -0.6], br
     }
     ws[n] = 0; linien.push({ p, w: ws });
   };
+  const enden = [];
   // the two ends run on, and branches leave the rims in uneven steps
   const wt = Math.atan2(ty, tx); ast(...von, wt + Math.PI, 0.5, 0.008, 0); ast(...bis, wt, 0.22, 0.006, 0);
-  for (let i = 2 + Math.floor(r() * 2); i < N - 1; i += 2 + Math.floor(r() * 3)) {
+  for (let i = 2 + Math.floor(r() * 2); i < N - 1; i += 1 + Math.floor(r() * 2.4)) {
     const seite = r() < 0.5 ? 1 : -1, q = (seite > 0 ? links : rechts)[i], stark = Math.pow(r(), 1.5);
-    ast(q[0], q[1], Math.atan2(ny * seite, nx * seite) + (r() - 0.5) * 1.1, 0.18 + 0.75 * stark, 0.0055 + 0.013 * stark, 0);
+    ast(q[0], q[1], Math.atan2(ny * seite, nx * seite) + (r() - 0.5) * 1.1, 0.18 + 0.75 * stark, 0.004 + 0.011 * stark, 0);
+    enden.push({ i, seite, l: linien.at(-1) });
   }
+  // like a cracked pane: thin cross cracks from one branch to the next on the same side
+  for (const s of [-1, 1]) { const E = enden.filter((e) => e.seite === s); for (let k = 1; k < E.length; k++) for (const f of [0.3, 0.62]) {
+    if (r() < 0.35) continue; const a = E[k - 1].l.p, b = E[k].l.p, p = a[Math.floor((a.length - 1) * f)], q = b[Math.floor((b.length - 1) * f * (0.8 + 0.4 * r()))]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.42) continue;
+    const m = [(p[0] + q[0]) / 2 + (r() - 0.5) * 0.06, (p[1] + q[1]) / 2 + (r() - 0.5) * 0.06]; linien.push({ p: [p, m, q], w: [0.003, 0.0018, 0.003] });
+  } }
+  // break the long straight rims: twice a new point between two, pushed aside; then the bright edge in uneven, partly missing strokes
+  for (let z = 0; z < 2; z++) for (const [R, stark] of [[mitte, 0], [links, 1], [rechts, 1]]) for (let i = R.length - 1; i > 0; i--) {
+    const a = R[i - 1], b = R[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]) * stark * (0.42 - 0.1 * z) * (r() - 0.5) * 2 * Math.min(1, Math.sin(Math.PI * i / R.length) * 4);
+    R.splice(i, 0, [(a[0] + b[0]) / 2 + nx * d + tx * d * (r() - 0.5), (a[1] + b[1]) / 2 + ny * d + ty * d * (r() - 0.5)]);
+  }
+  for (const R of [links, rechts]) { let kraft = 1; linien.push({ rand: 1, p: R, w: R.map((_, i) => { kraft = Math.max(0.05, Math.min(1, kraft + (r() - 0.5) * 1.3)); return (0.0006 + 0.0062 * kraft * kraft * kraft) * Math.min(1, Math.sin(Math.PI * i / (R.length - 1)) * 5 + 0.2); }) }); }
   // pieces of sky knocked out beside the rims, the near ones bigger
-  for (let i = 0; i < 26; i++) {
-    const k = 2 + Math.floor(r() * (N - 3)), seite = r() < 0.5 ? 1 : -1, q = (seite > 0 ? links : rechts)[k], tiefe = r(), ab = 0.015 + 0.13 * r() * r(), g = 0.008 + 0.03 * tiefe * tiefe, w0 = r() * 6.283, n = 3 + Math.floor(r() * 2);
+  for (let i = 0; i < 44; i++) {
+    const k = 8 + Math.floor(r() * (N * 4 - 14)), seite = r() < 0.5 ? 1 : -1, q = (seite > 0 ? links : rechts)[k], tiefe = r(), ab = 0.015 + 0.13 * r() * r(), g = 0.008 + 0.03 * tiefe * tiefe, w0 = r() * 6.283, n = 3 + Math.floor(r() * 2);
     const cx = q[0] + nx * seite * ab, cy = q[1] + ny * seite * ab;
     scherben.push({ tiefe, p: Array.from({ length: n }, (_, j) => { const w = w0 + (j + (r() - 0.5) * 0.5) / n * 6.283, l = g * (0.6 + 0.8 * r()); return [cx + Math.cos(w) * l, cy + Math.sin(w) * l * 1.4]; }) });
   }

@@ -1,5 +1,6 @@
 // Himmel, Sonne/Mond, Dunst und alles, was sich mit der Tageszeit ändert.
 import * as THREE from 'three';
+import { Malerhimmel, PHASEN } from './malerhimmel.js';
 
 const GRAD = Math.PI / 180;
 const richtung = (el, az) => new THREE.Vector3(Math.cos(el * GRAD) * Math.sin(az * GRAD), Math.sin(el * GRAD), Math.cos(el * GRAD) * Math.cos(az * GRAD));
@@ -12,9 +13,9 @@ export const ZEITEN = {
     regen: [0.78, 0.82, 0.88, 0.16], staub: [1.0, 0.95, 0.85, 0.1], spiegel: 0.12, neon: 1.3, strahlen: 0.55,
   },
   // late afternoon, the light of the Brooklyn picture (doku/stil.md): low warm sun across the street, long cool shadows
-  gold: { riss: 1,
-    name: 'Goldene Stunde', el: 31, az: 124, sonne: '#ffcf80', sonneStark: 5.8, hemi: ['#8f92ff', '#d88a86', 1.5], umgebung: 0.36, scharf: 1.6,
-    dunst: ['#9fd3ee', 0.0010], belichtung: 0.82, zenit: '#0682ea', horizont: '#a4e6f4', wolken: [0.4, '#fff6e6', '#b9b4e6', '#c0b2ee'], maler: 1, bank: 0.7, sterne: 0, scheibe: 7,
+  gold: { riss: 1, maler2: 1,   // the painted sky of malerhimmel.js; zenit, horizont, wolken, bank and scheibe only serve the old one
+    name: 'Goldene Stunde', el: 25, az: 122, sonne: '#ffb45c', sonneStark: 7.4, hemi: ['#8494ee', '#b8747c', 1.3], umgebung: 0.32, scharf: 1.6,
+    dunst: ['#c3c6ee', 0.0010], belichtung: 0.82, zenit: '#0682ea', horizont: '#a4e6f4', wolken: [0.4, '#fff6e6', '#b9b4e6', '#c0b2ee'], maler: 1, bank: 0.7, sterne: 0, scheibe: 7,
     fenster: 0.35, anteil: 0.35, nass: 0.35, lampe: [1.2, 0.95, 0.6], fleck: 0, schild: 0.3, werbung: 0.4, schirm: 1.0, innen: 0.6, leucht: 0.8, glimm: 1.6, vorn: 0.6, hinten: 0.6, ampel: 2,
     regen: [0.85, 0.78, 0.7, 0.16], staub: [1.0, 0.86, 0.6, 0.35], spiegel: 0.2, neon: 1.6, strahlen: 0.5,
   },
@@ -65,7 +66,7 @@ void main() {
 }`;
 const FRAG = `
 uniform vec3 uZenit, uHorizont, uSonne, uSonneDir, uWolke, uWolkeDunkel, uGlut, uWolkeSchatten;
-uniform float uSterne, uWolken, uZeit, uScheibe, uMond, uMaler, uBank, uRissK, uRissWeit; uniform vec3 uRissDir, uRissQuer, uRissHoch; uniform vec4 uRissLinie;
+uniform float uSterne, uWolken, uZeit, uScheibe, uMond, uMaler, uBank;
 varying vec3 vDir;
 float h2( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * .1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
 float h3( vec3 p ) { p = fract( p * .1031 ); p += dot( p, p.zyx + 31.32 ); return fract( ( p.x + p.y ) * p.z ); }
@@ -100,22 +101,8 @@ void main() {
 
   // --- clouds: a low layer with body (lit from the light's side, dark in the thick middle) and thin high streaks
   float wolke = 0.0, schleier = 0.0; vec3 wc = vec3( 0.0 );
-  // the rift bends the sky: what lies behind it is stretched and turned towards the gash, and wisps of cloud are drawn in
-  vec3 dw = d; float sog = 0.0, faden = 0.0, rL = 9.0; float vorn = dot( d, uRissDir );
-  if ( uRissK > 0.01 && vorn > 0.25 ) {
-    vec2 rp = vec2( dot( d, uRissQuer ), dot( d, uRissHoch ) ) / ( vorn * uRissWeit ), ab = uRissLinie.zw - uRissLinie.xy;
-    vec2 rn = uRissLinie.xy + ab * clamp( dot( rp - uRissLinie.xy, ab ) / dot( ab, ab ), 0.15, 0.85 ), rv = rp - rn; rL = length( rv );
-    sog = exp( -rL * 2.4 ) * uRissK; float w = sog * 2.2, cw = cos( w ), sw = sin( w );
-    rp = rn + mat2( cw, sw, -sw, cw ) * rv * ( 1.0 + 1.6 * sog );
-    dw = normalize( uRissDir + ( uRissQuer * rp.x + uRissHoch * rp.y ) * uRissWeit );
-    if ( rL < 1.5 ) {
-      float lg = log( rL + 0.06 ), wk = atan( rv.y, rv.x ) + lg * 1.3 + 0.35 * sin( lg * 3.0 );
-      float f = fbm3( vec3( cos( wk ) * 2.6, sin( wk ) * 2.6, lg * 1.1 + uZeit * 0.07 ) );
-      faden = smoothstep( 0.5, 0.62, f + 0.05 * sin( wk * 9.0 + lg * 6.0 ) ) * smoothstep( 1.5, 0.7, rL ) * smoothstep( 0.02, 0.2, rL ) * uRissK;
-    }
-  }
   if ( h > 0.0 ) {
-    vec2 uv = dw.xz / ( max( dw.y, 0.0 ) + 0.14 ) * 0.7 + uZeit * 0.006;
+    vec2 uv = d.xz / ( h + 0.14 ) * 0.7 + uZeit * 0.006;
     uv += ( vec2( fbm( uv * 0.55 + 4.0 ), fbm( uv * 0.55 + 9.0 ) ) - 0.5 ) * 0.7 * uMaler;   // domain warp: round, billowing heaps
     float n = fbm( uv ), fein = fbm( uv * 3.3 - uZeit * 0.004 );
     float dichte = n + ( fein - 0.5 ) * 0.24;
@@ -195,11 +182,6 @@ void main() {
     col = mix( col, bc, bank );
   }
   col = mix( col, wc, wolke * mix( 0.92, 0.98, uMaler ) );
-  if ( uRissK > 0.01 ) {
-    vec3 fw = mix( vec3( 0.62, 0.3, 1.0 ), uWolke, smoothstep( 0.1, 0.75, rL ) );
-    col = mix( col, fw, faden * 0.72 * smoothstep( 0.02, 0.15, h ) );
-    col = mix( col, col * vec3( 0.72, 0.6, 0.95 ) + vec3( 0.16, 0.05, 0.36 ), sog * 0.75 );   // its light stains the air around it
-  }
   gl_FragColor = vec4( col, 1.0 );
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -212,9 +194,9 @@ export class Himmel {
       uZenit: { value: new THREE.Color() }, uHorizont: { value: new THREE.Color() }, uSonne: { value: new THREE.Color() }, uSonneDir: { value: new THREE.Vector3(0, 1, 0) },
       uWolke: { value: new THREE.Color() }, uWolkeDunkel: { value: new THREE.Color() }, uGlut: { value: new THREE.Color() }, uMond: { value: 0 }, uSterne: { value: 0 }, uWolken: { value: 0.5 }, uZeit: { value: 0 }, uScheibe: { value: 8 },
       uWolkeSchatten: { value: new THREE.Color() }, uMaler: { value: 0 }, uBank: { value: 0 },
-      uRissK: { value: 0 }, uRissWeit: { value: 1 }, uRissDir: { value: new THREE.Vector3(0, 1, 0) }, uRissQuer: { value: new THREE.Vector3(1, 0, 0) }, uRissHoch: { value: new THREE.Vector3(0, 0, 1) }, uRissLinie: { value: new THREE.Vector4(0, 0, 1, 1) },
     };
     this.mat = new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: VERT, fragmentShader: FRAG, side: THREE.BackSide, depthWrite: false, fog: false });
+    this.phase = 'fulton'; this.maler = null;   // story phase of the painted sky (malerhimmel.js: PHASEN)
     this.kuppel = new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), this.mat);
     this.kuppel.frustumCulled = false;
     this.kuppel.renderOrder = -10;
@@ -228,7 +210,7 @@ export class Himmel {
     scene.fog = new THREE.FogExp2(0xffffff, 0.001);
     this.pmrem = new THREE.PMREMGenerator(renderer);
     this.umgebung = new THREE.Scene();
-    this.umgebung.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), this.mat));
+    this.umgebung.add(this.spiegelKuppel = new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), this.mat));
     this.dir = new THREE.Vector3(0, 1, 0);
     this.weite = 120;
     this.zeit = 'abend';
@@ -262,6 +244,10 @@ export class Himmel {
     if (this.sonne.castShadow) this.sonne.shadow.radius = z.scharf || (this.weite > 100 ? 5 : 3.5);   // golden hour: crisp long shadows
     this.hemi.color.set(z.hemi[0]); this.hemi.groundColor.set(z.hemi[1]); this.hemi.intensity = z.hemi[2];
     this.renderer.toneMappingExposure = z.belichtung;
+    this.licht = [1, 1];
+    if (z.maler2 && !this.maler) { this.maler = new Malerhimmel(this.renderer); this.scene.add(this.maler.wolken); }
+    this.kuppel.material = this.spiegelKuppel.material = z.maler2 ? this.maler.kuppel : this.mat;
+    if (this.maler) { this.maler.wolken.visible = !!z.maler2; if (z.maler2) { this.maler.setze(this.phase, this.dir, z.belichtung); this.licht = this.maler.phase.licht; } }
     G.uFenster.value = z.fenster; G.uAnteil.value = z.anteil; G.uNeon.value = z.neon;
     this.envRegen = -1;
     this.wetter(this.regen || 0, this.nass || 0);
@@ -283,8 +269,9 @@ export class Himmel {
     u.uWolke.value.set(z.wolken[1]).lerp(_g, regen * 0.75);
     u.uZenit.value.set(z.zenit).lerp(_g, regen * 0.6);
     u.uSonne.value.set(z.sonne).multiplyScalar(1 - 0.85 * regen);
-    this.sonne.intensity = z.sonneStark * (1 - 0.8 * regen);
-    this.hemi.intensity = z.hemi[2] * (1 - 0.2 * regen);
+    this.sonne.intensity = z.sonneStark * (1 - 0.8 * regen) * this.licht[0];
+    this.hemi.intensity = z.hemi[2] * (1 - 0.2 * regen) * this.licht[1];
+    if (this.maler) this.maler.u.uDunst.value = regen;
     const nebel = this.scene.fog.color.set(z.dunst[0]);
     const grau = (nebel.r + nebel.g + nebel.b) / 3 * 0.85;
     nebel.lerp(_f.setRGB(grau, grau, grau * 1.06), regen * 0.7);
@@ -302,9 +289,13 @@ export class Himmel {
     }
   }
 
+  // the sky follows the story: name of a phase (malerhimmel.js)
+  setzePhase(name) { if (!PHASEN[name] || name === this.phase) return; this.phase = name; if (ZEITEN[this.zeit].maler2) this.setze(this.zeit); }
+  // how open the rift is right now, 0..1
+  get riss() { const z = ZEITEN[this.zeit]; return z.maler2 ? this.maler.phase.riss : z.riss || 0; }
   // the rift's place in the sky (goldriss.js: Himmelsriss.feld) and how strong it is
-  riss(feld, stark) {
-    const u = this.u; u.uRissK.value = stark; u.uRissWeit.value = feld.weit; u.uRissDir.value.copy(feld.dir); u.uRissQuer.value.copy(feld.quer); u.uRissHoch.value.copy(feld.hoch);
+  setzeRiss(feld, stark) {
+    if (!this.maler) return; const u = this.maler.u; u.uRissK.value = stark; u.uRissWeit.value = feld.weit; u.uRissDir.value.copy(feld.dir); u.uRissQuer.value.copy(feld.quer); u.uRissHoch.value.copy(feld.hoch);
     u.uRissLinie.value.set(...feld.von, ...feld.bis);
   }
 
