@@ -6,33 +6,57 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { COMIC, comicAus } from './comic.js';
 import { blickSchritt } from './sicht.js';
 import { STUFEN, pixelVerhaeltnis } from './stufen.js';
 
 // Letzter Schliff im Bildraum: Farbstimmung (kühle Schatten, warme Lichter), Vignette, feines Korn,
 // Farbsäume am Rand bei Treffern und ein entsättigtes, rot pulsierendes Bild, wenn das Leben knapp ist.
 const SCHLIFF = {
-  uniforms: { tDiffuse: { value: null }, uZeit: { value: 0 }, uTreffer: { value: 0 }, uNot: { value: 0 }, uKorn: { value: 0.012 }, uStimmung: { value: 1 } },
+  uniforms: { tDiffuse: { value: null }, uZeit: { value: 0 }, uTreffer: { value: 0 }, uNot: { value: 0 }, uKorn: { value: 0.004 }, uStimmung: { value: 1 },
+    uSchlag: { value: 0 }, uTempo: { value: 0 }, uHieb: { value: new THREE.Vector3() }, uRiss: { value: new THREE.Vector3(0.5, 0.5, 0) }, uSeite: { value: 1.7 } },
   vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform float uZeit, uTreffer, uNot, uKorn, uStimmung; varying vec2 vUv;
+    uniform sampler2D tDiffuse; uniform float uZeit, uTreffer, uNot, uKorn, uStimmung, uSchlag, uTempo, uSeite; uniform vec3 uHieb, uRiss; varying vec2 vUv;
     float zufall(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
     void main() {
       vec2 m = vUv - 0.5; float r2 = dot(m, m);
-      // Farbsäume: wachsen zum Rand hin und bei Treffern
-      float saum = 0.012 * uTreffer * r2 * 4.0;   // only on hits: at rest the colour split turned every star green (red and blue slid off it)
-      vec3 c = vec3(texture2D(tDiffuse, vUv + m * saum).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - m * saum).b);
-      // Stimmung (doku/stil.md): Schatten blauviolett und offen, Lichter golden, sanfte S-Kurve
+      vec2 q = m * vec2(uSeite, 1.0);   // round on screen
+      // colour split: on hits towards the rim, and around a rift in the sky (Spider-Verse, only there)
+      vec2 zr = (vUv - uRiss.xy) * vec2(uSeite, 1.0);
+      vec2 saum = m * 0.075 * uTreffer * r2 + vec2(0.0024, 0.0008) * uRiss.z * exp(-dot(zr, zr) * 14.0) + m * 0.03 * uSchlag;
+      vec3 c = vec3(texture2D(tDiffuse, vUv + saum).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - saum).b);
+      // Stimmung (doku/stil.md): Schatten blauviolett und offen, Lichter golden, klare satte Farben
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-      vec3 ton = mix(vec3(1.05, 0.98, 1.02), vec3(1.06, 1.005, 0.92), smoothstep(0.12, 0.7, l));
+      vec3 ton = mix(vec3(0.97, 0.98, 1.09), vec3(1.05, 1.01, 0.94), smoothstep(0.1, 0.7, l));
       vec3 g = c * mix(vec3(1.0), ton, uStimmung);
-      g = mix(g, g * g * (3.0 - 2.0 * g), 0.2 * uStimmung);
-      g += vec3(0.016, 0.012, 0.02) * uStimmung * (1.0 - smoothstep(0.0, 0.22, l));   // open shadows
-      // hero-shooter look (29 Dec): rich, clean colour – more saturation in the mids, a little less in deep shadow
-      // blue in the dark mids is held back: asphalt stays a warm grey instead of navy, the sky keeps its colour
-      float blau = clamp((g.b - max(g.r, g.g)) * 5.0, 0.0, 1.0) * (1.0 - smoothstep(0.16, 0.42, l));
-      float sat = 1.0 + uStimmung * (0.2 * smoothstep(0.05, 0.35, l) - 0.5 * blau);
-      g = mix(vec3(dot(g, vec3(0.2126, 0.7152, 0.0722))), g, sat);
+      g += vec3(0.012, 0.014, 0.034) * uStimmung * (1.0 - smoothstep(0.0, 0.25, l));   // open shadows, never black
+      g = mix(vec3(dot(g, vec3(0.2126, 0.7152, 0.0722))), g, 1.0 + 0.2 * uStimmung * smoothstep(0.03, 0.3, l));
+      float winkel = atan(q.y, q.x), weit = length(q);
+      // speed lines: cream strokes from the rim, redrawn twelve times a second like an animation on twos
+      if (uTempo > 0.01) {
+        float takt = floor(uZeit * 12.0), feld = floor(winkel * 28.0), z1 = zufall(vec2(feld, takt)), mitte = abs(fract(winkel * 28.0) - 0.5);
+        float anfang = 0.52 + 0.4 * zufall(vec2(takt, feld));
+        float strich = step(0.62, z1) * smoothstep(anfang, anfang + 0.25, weit) * (1.0 - smoothstep(0.05, 0.05 + 0.34 * clamp(weit - anfang, 0.0, 1.0), mitte));
+        g = mix(g, vec3(1.0, 0.96, 0.86), strich * uTempo * 0.75);
+      }
+      // smear of a melee swing: one inked crescent across the view (uHieb: progress, tilt, strength)
+      if (uHieb.z > 0.01) {
+        float cs = cos(uHieb.y), sn = sin(uHieb.y); vec2 h = mat2(cs, -sn, sn, cs) * q; h.y += 0.3;
+        float bogen = length(h * vec2(0.75, 1.0)) - 0.42, lauf = h.x / 1.5 + 0.5, kopf = uHieb.x * 1.35;
+        float dick = 0.06 * smoothstep(kopf - 0.8, kopf - 0.1, lauf) * sqrt(clamp((kopf - lauf) * 9.0, 0.0, 1.0)) * smoothstep(0.0, 0.2, h.y);
+        float haar = 0.6 + 0.4 * step(0.35, fract(bogen * 34.0 + 0.3 * zufall(vec2(floor(bogen * 34.0), 3.0))));
+        float ink = step(abs(bogen), dick), kern = step(abs(bogen + 0.012), dick * 0.72);
+        g = mix(g, vec3(0.05, 0.07, 0.2), ink * uHieb.z * 0.85); g = mix(g, mix(vec3(1.0, 0.5, 0.12), vec3(1.0, 0.95, 0.75), smoothstep(0.5, 1.0, lauf / max(kopf, 0.01))) , kern * haar * uHieb.z);
+      }
+      // impact frame: for a blink the picture is ink, gold and paper only, with strokes running to the middle
+      if (uSchlag > 0.01) {
+        float tl = dot(c, vec3(0.3, 0.55, 0.15));
+        float strahl = step(0.5, zufall(vec2(floor(winkel * 22.0), 7.0))) * smoothstep(0.34, 0.95, weit) * 0.4;
+        vec3 druck = mix(vec3(0.05, 0.05, 0.2), vec3(1.0, 0.72, 0.2), smoothstep(0.2, 0.23, tl + strahl));
+        druck = mix(druck, vec3(1.0, 0.97, 0.88), smoothstep(0.46, 0.49, tl + strahl));
+        g = mix(g, druck, uSchlag);
+      }
       // knappes Leben: Farbe weicht, Rand pulsiert rot
       float puls = 0.65 + 0.35 * sin(uZeit * 6.0);
       g = mix(g, vec3(l) * vec3(1.05, 0.9, 0.88), 0.55 * uNot);
@@ -40,7 +64,7 @@ const SCHLIFF = {
       g = mix(g, vec3(0.55, 0.02, 0.02), rand * uNot * 0.55 * puls);
       g = mix(g, vec3(0.7, 0.05, 0.03), rand * uTreffer * 0.35);
       // Vignette und Korn
-      g *= 1.0 - (0.2 + 0.3 * uNot) * smoothstep(0.16, 0.7, r2);
+      g *= 1.0 - (0.1 + 0.4 * uNot) * smoothstep(0.16, 0.7, r2);
       g += (zufall(vUv * 913.0 + fract(uZeit * 7.13)) - 0.5) * uKorn;
       gl_FragColor = vec4(clamp(g, 0.0, 1.0), 1.0);
     }`,
@@ -49,10 +73,11 @@ const SCHLIFF = {
 // Lichtstrahlen: helle Bildpunkte rund um die Sonne werden zur Sonne hin verwischt (radiale Unschärfe).
 // So fällt Licht in Bahnen zwischen den Hochhäusern hindurch. Wirkt im HDR-Bild, vor dem Leuchten.
 const STRAHLEN = {
-  uniforms: { tDiffuse: { value: null }, tTiefe: { value: null }, uSonne: { value: new THREE.Vector2(0.5, 0.5) }, uStark: { value: 0 }, uFarbe: { value: new THREE.Color(1, 0.8, 0.6) }, uSeite: { value: 1.7 } },
+  uniforms: { tDiffuse: { value: null }, tTiefe: { value: null }, uSonne: { value: new THREE.Vector2(0.5, 0.5) }, uStark: { value: 0 }, uFarbe: { value: new THREE.Color(1, 0.8, 0.6) }, uSeite: { value: 1.7 },
+    uLinie: { value: 1 }, uSchritt: { value: new THREE.Vector2(1 / 1280, 1 / 720) }, uNahFern: { value: new THREE.Vector2(0.1, 1000) }, uWinkel: { value: 0.001 } },
   vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `
-    uniform sampler2D tDiffuse, tTiefe; uniform vec2 uSonne; uniform float uStark, uSeite; uniform vec3 uFarbe; varying vec2 vUv;
+    uniform sampler2D tDiffuse, tTiefe; uniform vec2 uSonne; uniform float uStark, uSeite; uniform vec3 uFarbe; uniform float uLinie, uWinkel; uniform vec2 uSchritt, uNahFern; varying vec2 vUv;
     float hell(vec2 p) {
       vec3 t = texture2D(tDiffuse, p).rgb;
       float l = dot(t, vec3(0.2126, 0.7152, 0.0722));
@@ -61,8 +86,23 @@ const STRAHLEN = {
       // nur freier Himmel, hell und in der Nähe der Sonne
       return himmel * (0.3 + smoothstep(0.04, 0.9, l)) * exp(-dot(d, d) * 2.5);
     }
+    // 1 / distance: linear across any flat surface on screen, so only true edges bend it
+    float kehr(vec2 p) { float d = texture2D(tTiefe, p).r; return 1.0 / uNahFern.x - d * (1.0 / uNahFern.x - 1.0 / uNahFern.y); }
+    // ink lines (doku/stil.md): outlines strong and dark blue, bevels and corners thin, both gone in the distance
+    float tinte() {
+      float w = kehr(vUv), z = 1.0 / w;
+      if (z > uNahFern.y * 0.98) return 0.0;
+      vec2 s = uSchritt * mix(1.0, 0.55, smoothstep(12.0, 70.0, z));
+      float a = 2.0 * w - kehr(vUv + vec2(s.x, 0.0)) - kehr(vUv - vec2(s.x, 0.0));
+      float b = 2.0 * w - kehr(vUv + vec2(0.0, s.y)) - kehr(vUv - vec2(0.0, s.y));
+      float k = max(a, b) * z;
+      float umriss = smoothstep(0.07, 0.2, k) * (1.0 - 0.8 * smoothstep(30.0, 170.0, z));
+      float kante = smoothstep(1.0, 2.4, k / uWinkel) * (1.0 - smoothstep(8.0, 34.0, z)) * 0.5;
+      return max(umriss, kante);
+    }
     void main() {
       vec3 c = texture2D(tDiffuse, vUv).rgb;
+      if (uLinie > 0.01) c = mix(c, vec3(0.012, 0.02, 0.06) + c * 0.12, tinte() * uLinie * 0.9);
       if (uStark < 0.01) { gl_FragColor = vec4(c, 1.0); return; }
       vec2 schritt = (uSonne - vUv) / 30.0 * 0.92;
       vec2 p = vUv; float summe = 0.0, gew = 1.0;
@@ -106,10 +146,13 @@ export class Bild {
     this.composer = null;
     this.stufe = null;
     this.schliff = null;
-    this.wirkung = { treffer: 0, not: 0, stimmung: 1, sonne: { x: 0.5, y: 0.5, stark: 0 } };   // von außen gesetzt; Treffer klingt von selbst ab
+    if (comicAus(window.location.search)) COMIC.x = 0;
+    this.wirkung = { treffer: 0, not: 0, stimmung: 1, sonne: { x: 0.5, y: 0.5, stark: 0 }, tempo: 0, riss: { x: 0.5, y: 0.5, stark: 0 } };   // von außen gesetzt; Treffer klingt von selbst ab
     this.skala = 1;          // share of the level's resolution (the frame-rate regulator in stufen.js sets it)
     this.schattenTakt = 1;   // 2: the shadow map is drawn every second frame only
     this.bildNr = 0;
+    this.schlagUhr = 0; this.schlagPause = 0; this.hiebUhr = 0; this.hiebNeigung = 0; this.blitze = true;   // blitze: the player allows shake and flashes
+    this.fx = new URLSearchParams(window.location.search).get('fx') || '';   // ?fx=schlag,tempo,hieb holds an effect for a picture
   }
 
   // fewer pixels when the frame rate drops (the composer's targets follow); no rebuild of the passes
@@ -149,8 +192,9 @@ export class Bild {
         p.clear = false; p.clearDepth = true;
         c.addPass(p);
       }
-      this.bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.34, 0.7, 0.95);
+      this.bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.36, 0.5, 1.25);
       // Deckel: sehr helle Stellen (Explosion, Blitz, Sonne) leuchten nur begrenzt über – sonst wird das ganze Bild weiß.
+      this.bloom.highPassUniforms.smoothWidth.value = 0.5;   // only what truly glows
       this.bloom.materialHighPassFilter.fragmentShader = `
         uniform sampler2D tDiffuse; uniform vec3 defaultColor; uniform float defaultOpacity, luminosityThreshold, smoothWidth; varying vec2 vUv;
         void main() {
@@ -183,6 +227,12 @@ export class Bild {
     if (this.vorn && this.vorn.groesse) this.vorn.groesse(w, h);
   }
 
+  // impact frame for a truly strong hit (finisher, big blast): about three frames, never more than one a second (flashes are tiring
+  // and can be dangerous), and none at all when the player turned shake and flashes off
+  schlag(dauer = 0.055) { if (!this.blitze || this.schlagPause > 0 || !COMIC.x) return; this.schlagUhr = dauer; this.schlagPause = 1; }
+  // smear of a melee swing; neigung in radians, sign = side it comes from
+  hieb(neigung = 0.35) { if (COMIC.x) { this.hiebUhr = 1; this.hiebNeigung = neigung; } }
+
   zeichne(dt = 0.016) {
     const w = this.wirkung;
     if (this.kamera) blickSchritt(this.kamera);   // sicht.js: draw only what the camera sees
@@ -192,16 +242,28 @@ export class Bild {
       this.r.shadowMap.autoUpdate = this.schattenTakt <= 1;
       if (this.schattenTakt > 1 && this.bildNr % this.schattenTakt === 0) this.r.shadowMap.needsUpdate = true;
     }
+    COMIC.y = Math.max(0.8, window.innerHeight * this.r.getPixelRatio() / 900);
     w.treffer = Math.max(0, w.treffer - dt * 2.2);
     if (this.schliff) {
       const u = this.schliff.uniforms;
       u.uZeit.value += dt; u.uTreffer.value = Math.min(1, w.treffer); u.uNot.value = w.not; u.uStimmung.value = w.stimmung;
+      const an = COMIC.x, fx = this.fx;
+      this.schlagUhr -= dt; this.schlagPause -= dt; this.hiebUhr = Math.max(0, this.hiebUhr - dt / 0.17);
+      u.uSchlag.value = this.schlagUhr > 0 || fx.includes('schlag') ? 1 : 0;
+      u.uTempo.value += ((fx.includes('tempo') ? 1 : w.tempo * an) - u.uTempo.value) * Math.min(1, dt * 9);
+      const h = fx.includes('hieb') ? 0.45 : this.hiebUhr;
+      u.uHieb.value.set(1 - h, this.hiebNeigung, h > 0 ? Math.min(1, h * 4) : 0);
+      u.uRiss.value.set(w.riss.x, w.riss.y, w.riss.stark * an); u.uSeite.value = this.kamera ? this.kamera.aspect : 1.7;
     }
     if (this.strahlen) {
       const u = this.strahlen.uniforms, so = w.sonne;
-      u.uSonne.value.set(so.x, so.y); u.uStark.value = so.stark; if (so.farbe) u.uFarbe.value.copy(so.farbe);
+      u.uSonne.value.set(so.x, so.y); u.uStark.value = so.stark * (1 - 0.6 * COMIC.x); if (so.farbe) u.uFarbe.value.copy(so.farbe);
       u.uSeite.value = (this.kamera ? this.kamera.aspect : 1.7);
-      this.strahlen.enabled = so.stark > 0.01;
+      // ink lines live in the same pass: it is the only one that may read the depth of the picture just drawn
+      const pr = this.r.getPixelRatio(), hoch = window.innerHeight * pr, dick = Math.max(1, hoch / 800);
+      u.uLinie.value = COMIC.x; u.uSchritt.value.set(dick / (window.innerWidth * pr), dick / hoch);
+      if (this.kamera) { u.uNahFern.value.set(this.kamera.near, this.kamera.far); u.uWinkel.value = 2 * Math.tan(this.kamera.fov * Math.PI / 360) / hoch * dick; }
+      this.strahlen.enabled = so.stark > 0.01 || COMIC.x > 0.01;
     }
     if (this.composer) { this.r.info.autoReset = false; this.r.info.reset(); this.composer.render(); return; }   // info zählt alle Pässe eines Bildes
     this.r.render(this.scene, this.kamera);
