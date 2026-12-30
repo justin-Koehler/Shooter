@@ -13,7 +13,7 @@ import { limousine } from './brooklynplatz.js';
 import { sortiere, FEIN, BODEN } from './brooklynferne.js';
 import { beimBlick, blickNeu } from './sicht.js';
 
-const TEIL = { hoch: 170, mittel: 110, niedrig: 60 }, WEIT = { hoch: 62, mittel: 40, niedrig: 20 }, KLEIN = { hoch: 95, mittel: 65, niedrig: 42 };
+const TEIL = { kartoffel: 45, hoch: 170, mittel: 110, niedrig: 60 }, WEIT = { kartoffel: 15, hoch: 62, mittel: 40, niedrig: 20 }, KLEIN = { kartoffel: 34, hoch: 95, mittel: 65, niedrig: 42 };
 const KASTEN = 270;   // the far city in fields of this size
 
 // ground of the whole city, the hand-made block left out

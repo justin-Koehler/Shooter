@@ -30,7 +30,7 @@ export function bahnlinie(schritt = 1) {
   for (let z = 230; z > 0; z -= schritt * (z > 48 ? 2 : 1)) p.push({ x: 13.5 + mitte(z), z });
   const a = [13.5 + mitte(0), 0], t = Math.tan(drall(0)), l = Math.hypot(t, 1), b = [a[0] - t / l * 24, -24 / l], c = [2, -40], d = [-22, -40], n = Math.round(62 / schritt);
   for (let i = 0; i <= n; i++) { const u = i / n, v = 1 - u, f = (k) => v * v * v * a[k] + 3 * v * v * u * b[k] + 3 * v * u * u * c[k] + u * u * u * d[k]; p.push({ x: f(0), z: f(1) }); }
-  for (let x = d[0] - schritt * 2; x > -260; x -= schritt * 2) p.push({ x, z: -40 });
+  for (let x = d[0] - schritt * 2; x > (KARTE.gross ? -246 : -260); x -= schritt * 2) p.push({ x, z: -40 });
   let s = 0;
   p.forEach((q, i) => {
     const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], l = Math.hypot(b.x - a.x, b.z - a.z);
