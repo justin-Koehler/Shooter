@@ -6440,7 +6440,7 @@ void RE_IndirectSpecular_Spar( const in vec3 radiance, const in vec3 irradiance,
 #define RE_Direct RE_Direct_Spar
 #define RE_IndirectDiffuse RE_IndirectDiffuse_Spar
 #define RE_IndirectSpecular RE_IndirectSpecular_Spar
-`,Qq("lights_fragment_maps","vec3 iblRadiance = getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );","vec3 iblRadiance = vec3( 0.0 );"),Bn.normal_fragment_maps="",i&&e&&Qq("opaque_fragment","#ifndef COMIC_GLATT","#if 0"),Bn.colorspace_fragment+=`
+`,Qq("lights_fragment_maps","vec3 iblRadiance = getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );","vec3 iblRadiance = vec3( 0.0 );"),Bn.normal_fragment_maps="",i&&e&&Qq("opaque_fragment","#if ! defined( COMIC_GLATT ) && ! defined( COMIC_FIGUR )","#if 0"),Bn.colorspace_fragment+=`
 #ifdef TONE_MAPPING
 {
 	vec3 sC = gl_FragColor.rgb; float sL = dot( sC, vec3( 0.2126, 0.7152, 0.0722 ) );

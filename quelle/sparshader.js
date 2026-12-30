@@ -40,7 +40,7 @@ void RE_IndirectSpecular_Spar( const in vec3 radiance, const in vec3 irradiance,
   // keine gespiegelte Umgebung (das Umgebungslicht iblIrradiance bleibt), keine Normal- und Bumpmaps
   tausche('lights_fragment_maps', 'vec3 iblRadiance = getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );', 'vec3 iblRadiance = vec3( 0.0 );');
   ShaderChunk.normal_fragment_maps = '';
-  if (kartoffel && comic) tausche('opaque_fragment', '#ifndef COMIC_GLATT', '#if 0');   // Raster- und Strichmuster: bei halber Auflösung nur Rauschen
+  if (kartoffel && comic) tausche('opaque_fragment', '#if ! defined( COMIC_GLATT ) && ! defined( COMIC_FIGUR )', '#if 0');   // Raster- und Strichmuster: bei halber Auflösung nur Rauschen
   // Farbstimmung wie im letzten Durchgang von bild.js; TONE_MAPPING gibt es nur, wenn direkt auf den Bildschirm gezeichnet wird
   ShaderChunk.colorspace_fragment += `
 #ifdef TONE_MAPPING
