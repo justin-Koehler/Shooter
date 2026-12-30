@@ -190,7 +190,7 @@ async function start() {
   // legion.glb (werkzeuge/blender/legion.py): the designed robots, Skyhook and the Foreman replace the old ones of the same name
   const mHafen = await lade('hafen');   // harbour kit (hafenbild.js)
   const mLeute = await lade('leute');   // people of the story events (leute.js)
-  const mHelden = await lade('helden'), mAxt = await lade('axt'), mBaustelle = await lade('baustelle'), mPatch = await lade('patch'); if (mHelden && mPatch) mHelden.held_patch = mPatch.held_patch; if (mHelden) mHelden.held_ballast = ballastModell();   // + the prologue's site (werkzeuge/blender/baustelle.py)   // Funke's body for the shoulder view, the fire axe (werkzeuge/blender/axt.py)
+  const mHelden = await lade('helden'), mAxt = await lade('axt'), mBaustelle = await lade('baustelle'), mPatch = await lade('patch'), mOri = await lade('ori'), mOriHand = await lade('ori_hand'); if (mHelden && mPatch) mHelden.held_patch = mPatch.held_patch; if (mHelden && mOri) mHelden.held_ori = mOri.held_ori; if (mHelden) mHelden.held_ballast = ballastModell();   // + the prologue's site (werkzeuge/blender/baustelle.py)   // Funke's body for the shoulder view, the fire axe (werkzeuge/blender/axt.py)
   const mKampf = mKampfAlt || mLegion ? { ...(mKampfAlt || {}), ...(mLegion || {}) } : null;
   const V = vorlagen();
   if (mStadt) for (const n in mStadt) V[n] = flach(mStadt[n]);
@@ -336,7 +336,7 @@ async function start() {
   const leitung = new Freileitung((W.lichter || []).filter((p) => p.y < 9).map((p) => ({ x: p.x, z: p.z })));
   Object.assign(spiel, { heldenbild, faeuste, blitzK, bild2, kraefte, volta });
   kraefteC.volta = volta;
-  const heldenspiel = spiel.heldenspiel = baueHeldenspiel({ eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, schuss, raum, lauf, scene, handy, modelle: { helden: () => mHelden, patch: () => mPatch },
+  const heldenspiel = spiel.heldenspiel = baueHeldenspiel({ eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, schuss, raum, lauf, scene, handy, modelle: { helden: () => mHelden, patch: () => mPatch, ori: () => ({ ...mOri, ...mOriHand }) }, wahl: (n) => merk.hol(n), viele: () => ({ hoch: 1, mittel: 0.55 }[spiel.stufe || stufe] || 0.2),
     halt: (s) => { haltBild = Math.max(haltBild, s); }, zeitlupe: (s) => { zeitlupe = Math.max(zeitlupe, s); }, schlagbild: () => bild.schlag(), haken: (GB && GB.haken) || [] });
 
   // Physik (Jolt) lädt im Hintergrund nach: Wrackteile und lose Dinge auf der Straße. Ohne sie läuft das Spiel wie bisher.
@@ -793,7 +793,7 @@ async function start() {
   let wahl = liesWahl(merk.hol('anzeige'));
   const nimmWahl = (w) => { wahl = w; wende(w, document.documentElement); anzeige.masse(WAHLMASS[w.hud]); anzeige.dauernd(w.hudArt === 'immer'); [bild.raster, bild.effekte] = comicKraft(w); };
   nimmWahl(wahl);
-  const einstellInfo = () => menue.einstellungen({ auto: leistung.auto, wahl, wackeln: spieler.wackeln, stufe: spiel.stufe, schwer: spiel.schwer, empf: eingabe.empf, laut: klang.pegel, mix: klang.mix.pegel,
+  const einstellInfo = () => menue.einstellungen({ auto: leistung.auto, wahl, flugsicht: merk.hol('flugsicht') || 'hinten', wackeln: spieler.wackeln, stufe: spiel.stufe, schwer: spiel.schwer, empf: eingabe.empf, laut: klang.pegel, mix: klang.mix.pegel,
     empfZiel: eingabe.empfZiel, sicht: spieler.sicht, dynsicht: spieler.sichtDynamisch, autosprint: autoSprint, autolade: Blaster.selbst, zielart: zielUm ? 'um' : 'halten', tasten: eingabe.belegung });
   const setzeTasten = (b) => { eingabe.belegung = b; merk.setz('tasten', JSON.stringify(b)); anzeige.tasten(b, tastenName); einstellInfo(); };
 
@@ -964,6 +964,7 @@ async function start() {
       if (STUFEN[spiel.stufe].spar !== S.spar || STUFEN[spiel.stufe].texturHoch !== S.texturHoch) anzeige.hinweis('Fully applied after reloading the page', 3);
     }
     else if (a === 'wackeln') { spieler.wackeln = w === 'an'; merk.setz('wackeln', w); einstellInfo(); }
+    else if (a === 'flugsicht') { merk.setz('flugsicht', w); einstellInfo(); }
     else if (a === 'schwer') { if (SCHWER[w]) { spiel.schwer = w; merk.setz('schwer', w); } einstellInfo(); }
     else if (a === 'dynsicht') { spieler.sichtDynamisch = w === 'an'; merk.setz('dynsicht', w); einstellInfo(); }
     else if (a === 'autosprint') { autoSprint = w === 'an'; merk.setz('autosprint', w); setzeRennen(HELDEN[spiel.heldId]); einstellInfo(); }
@@ -1018,9 +1019,9 @@ async function start() {
   waehleHeld(url.get('held') ? gueltigerHeld(url.get('held'), HELDEN_ERLAUBT) : gueltigerHeld(merk.hol('held')));   // alte Speicherwerte (volta …) fallen auf Funke zurück
   menue.ton = () => klang.tick(); menue.heldenListe = [...HELDEN_WAEHLBAR, ...HELDEN_BALD];
   menue.neueOrden = (L) => { const o = liesOrden(); for (const n of L) o[n] = (o[n] || 0) + 1; merk.setz('orden', JSON.stringify(o)); };
-  menue.lobby = spiel.lobby = new Lobby($('m-held').querySelector('.bild'), MODELLDATEN.helden || null, MODELLDATEN.patch || null);
+  menue.lobby = spiel.lobby = new Lobby($('m-held').querySelector('.bild'), MODELLDATEN.helden || null, MODELLDATEN.patch || null, MODELLDATEN.ori || null);
   // in Brooklyn the hero stands in the city itself; the lobby's own little picture is only for the other maps and the end screens
-  const buehne = brooklyn ? new Menuebuehne(scene, MODELLDATEN.helden || null, { patch: MODELLDATEN.patch || null, sonne: himmel.dir, werfe: (was) => { if (was === 'puls') riss.pulse(); else if (himmel.maler) himmel.maler.blitzUhr = 0; } }) : null; spiel.buehne = buehne;
+  const buehne = brooklyn ? new Menuebuehne(scene, MODELLDATEN.helden || null, { patch: MODELLDATEN.patch || null, ori: MODELLDATEN.ori || null, sonne: himmel.dir, werfe: (was) => { if (was === 'puls') riss.pulse(); else if (himmel.maler) himmel.maler.blitzUhr = 0; } }) : null; spiel.buehne = buehne;
   const buehneAn = () => !!(buehne && buehne.bereit && lauf.art === 'menue' && menue.offen);
   if (buehne) { buehne.held(spiel.heldId); let x0 = null, weit = 0; const el = $('m-held');
     el.addEventListener('pointerdown', (e) => { x0 = e.clientX; weit = 0; }); addEventListener('pointermove', (e) => { if (x0 === null) return; weit += Math.abs(e.clientX - x0); buehne.zieh(e.clientX - x0); x0 = e.clientX; }); addEventListener('pointerup', () => { x0 = null; });

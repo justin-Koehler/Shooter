@@ -167,6 +167,7 @@ export class Menue {
     for (const b of $('e-grafik').children) b.classList.toggle('an', b.dataset.w === (d.auto ? 'auto' : d.stufe));
     for (const b of $('e-schwer').children) b.classList.toggle('an', b.dataset.w === d.schwer);
     for (const b of $('e-wackeln').children) b.classList.toggle('an', b.dataset.w === (d.wackeln ? 'an' : 'aus'));
+    for (const b of $('e-flugsicht').children) b.classList.toggle('an', b.dataset.w === d.flugsicht);
     for (const b of this.el.querySelectorAll('[data-a="opt"]')) { const [k, w] = b.dataset.w.split(':'); b.classList.toggle('an', d.wahl[k] === w); }
     for (const [k, w] of [['wackeln', d.wackeln ? 'an' : 'aus'], ['zielart', d.zielart], ['autosprint', d.autosprint ? 'an' : 'aus']]) for (const b of this.el.querySelector('.u-' + k).children) b.classList.toggle('an', b.dataset.w === w);
     $('e-empf').value = d.empf; $('e-laut').value = d.laut;
