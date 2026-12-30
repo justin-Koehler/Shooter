@@ -7,6 +7,7 @@ import { ARTEN, STRASSEN, BLOECKE, GRENZE_S, KERN, LAND, BORD_S, DIAGONALEN, sta
 import { GEH, BORDSTEIN, HUEGEL, BRUCH_X, BRUCH_Z, strassenHoehe, seiten, versetzt, stuecke, ohneStueck } from './gelaende.js';
 import { eigenNah, eigenFern, mauernNah, mauernFern } from './stadt_eigen.js';
 import { baueNah, baueFern } from './stadthaus.js';
+import { plakate } from './stadt_plakate.js';
 import { waende, wandNah, wandFern } from './stadtwaende.js';
 import { fernStoff } from './brooklynferndaecher.js';
 import { GLATT } from './stadtfern.js';
@@ -97,6 +98,7 @@ export class Stadt {
     for (const e of P.eigen) { const k = Math.floor(e.P[0][0] / KASTEN) + ',' + Math.floor(e.P[0][1] / KASTEN), g = fern.get(k) || fern.set(k, { f: new Form(), b: [] }).get(k); eigenFern(g.f, e); while (g.b.length < g.f.s.length) g.b.push(e.block); }
     for (const h of umland()) { const hy = h.x < -430 ? strassenHoehe(-430, h.z) : 0; const A = ARTEN[h.art], k = 'um' + Math.floor(h.x / 400) + ',' + Math.floor(h.z / 400), g = fern.get(k) || fern.set(k, { f: new Form(), b: [] }).get(k); g.f.mit(M(h.x, hy, h.z, h.a), () => baueFern(g.f, A, h.art)); while (g.b.length < g.f.s.length) g.b.push(191); }
     // painted and furnished side walls: far off only the big painted fields, near one mesh for each block
+    this.plakate = plakate(P.haeuser, P.eigen, viertelBei);
     const W = waende(P.haeuser, P.eigen, viertelBei);
     for (const q of W) { const k = Math.floor(q.x / KASTEN) + ',' + Math.floor(q.z / KASTEN), g = fern.get(k) || fern.set(k, { f: new Form(), b: [] }).get(k); wandFern(g.f, q); while (g.b.length < g.f.s.length) g.b.push(q.block); }
     for (const g of fern.values()) { const geo = g.f.geometrie(); geo.setAttribute('aBlock', new THREE.Float32BufferAttribute(g.b, 1)); const me = new THREE.Mesh(geo, fs); me.name = 'st_fern'; me.matrixAutoUpdate = false; welt.add(me); }

@@ -6,19 +6,20 @@ import { scheibe } from './brooklynzimmer.js';
 import { ARTEN } from './stadtplan.js';
 import { GLATT } from './stadtfern.js';
 
-const VIERTEL = new Set(['heights']), HS = 3.35, EISEN = F('#23262b'), STEIN = F('#ecd0b4'), HELL = F('#f4ead2');
+export const VIERTEL = new Set(['heights', 'station', 'depot']);
+const HS = 3.35, EISEN = F('#23262b'), STEIN = F('#ecd0b4'), HELL = F('#f4ead2');
 const ARTEN_W = ['technik', 'wohnen', 'werbung', 'kunst'];
 const ABC = { A: '062046 1333', B: '0600 003041423303 0333 34454606', C: '41301001051636 3645', D: '00062644422000', E: '400006 46 0333 0646', F: '400006 0333', H: '0006 4046 0343', I: '2026 1030 1636', K: '0006 4003 1346', L: '000646', N: '06004640', O: '103041453616050110', P: '06003041423303', R: '06003041423303 2346', S: '413010010213334445361605', T: '0040 2026', U: '000516364540', V: '002640', W: '0016233640', Y: '002340 2326', Z: '00400646', '!': '2024 2526' };
 const ANZEIGEN = [['FIZZ!', 'EISKALT', '#2f8f8a'], ['ORBIT', 'RADIOS', '#3d4f8a'], ['RUSH', 'SNEAKERS', '#b0453c'], ['BRICK', 'BEAN', '#6a4a3a'], ['WAVE 44', 'ON AIR', '#7a3f6a']];
 
 // which side walls of the quarters' houses can be seen: nothing built within a few metres of them
-export function waende(haeuser, eigen, viertelBei) {
+export function waende(haeuser, eigen, viertelBei, nur = VIERTEL) {   // nur: null = all quarters
   const belegt = (x, z, h) => haeuser.some((g) => g !== h && x > g.box.x0 && x < g.box.x1 && z > g.box.z0 && z < g.box.z1) || eigen.some((e) => e.P.reduce((in_, [x1, z1], i) => { const [x2, z2] = e.P[(i + 1) % e.P.length]; return z1 > z !== z2 > z && x < x1 + (z - z1) / (z2 - z1) * (x2 - x1) ? !in_ : in_; }, false));
   const L = [];
   for (const h of haeuser) {
     const A = ARTEN[h.art]; if (A.art !== 'braun' && A.art !== 'ziegel') continue;
     const c = Math.cos(h.a), s = Math.sin(h.a), w = A.w * h.s, welt = (lx, lz) => [h.x + c * lx + s * lz, h.z - s * lx + c * lz];
-    if (!VIERTEL.has(viertelBei(...welt(w / 2, 2)))) continue;
+    if (nur && !nur.has(viertelBei(...welt(w / 2, 2)))) continue;
     for (const rechts of [1, 0]) {
       if (![-1.5, -A.d / 2, 1.5 - A.d].every((lz) => !belegt(...welt(rechts ? w + 3 : -3, lz), h))) continue;
       const m = new THREE.Matrix4().makeRotationY(h.a).setPosition(h.x, h.y, h.z).multiply(new THREE.Matrix4().makeRotationY(rechts ? Math.PI / 2 : -Math.PI / 2).setPosition(rechts ? w + 0.02 : -0.02, 0, rechts ? 0 : -A.d));
@@ -27,7 +28,7 @@ export function waende(haeuser, eigen, viertelBei) {
     }
   }
   // the mural and the best advert on the two walls one sees first coming up from the plaza
-  const nach = L.filter((q) => q.nx > 0.9).sort((p, q) => Math.hypot(p.x + 280, p.z - 18) - Math.hypot(q.x + 280, q.z - 18));
+  const hier = L.filter((q) => viertelBei(q.x + q.nx, q.z) === 'heights'), nach = hier.filter((q) => q.nx > 0.9).sort((p, q) => Math.hypot(p.x + 280, p.z - 18) - Math.hypot(q.x + 280, q.z - 18));
   L.forEach((q) => { q.art = ARTEN_W[(q.saat * 2654435761 >>> 9) % ARTEN_W.length]; });
   if (nach[0]) nach[0].art = 'mural'; if (nach[1]) { nach[1].art = 'werbung'; nach[1].saat = 0; }
   return L;
