@@ -2,9 +2,6 @@
 
 Comic-Hero-Shooter im Browser (three.js, JavaScript, Jolt). Diese Datei zuerst lesen, danach nur die Dateien, die zur Aufgabe gehören. Der eigene Rollenprompt liegt in [`agents/`](agents/README.md), dort steht auch, welche Rolle was liest.
 
-## Gesperrt bis zum Webseiten-Upload vom 30.12.2026
-Am Spiel wird nichts umgebaut, bis die neue Fassung online ist. Alles, was Justin seit 15:02 Uhr geschrieben hat, ist bis dahin Planung. Ausnahme: Dokumentation und das, was der Upload selbst braucht. Den Stand der Sperre führt [TASKS.md](tasks/TASKS.md). Der Architect entfernt diesen Abschnitt nach dem Upload.
-
 ## Wer entscheidet
 Justin ist Creative Director. **Seine neueste Aussage gilt**, auch gegen ältere Texte von ihm und gegen jede Datei hier. Was nicht von ihm stammt, heißt „Vorschlag“ oder „Lesart“ und bleibt so gekennzeichnet, bis er es bestätigt.
 
@@ -64,6 +61,7 @@ Einstieg in die Stadt: `http://localhost:8080/?stadt=brooklyn&karte=gross`. Weit
 | `references/` | Maßgebliche Bilder für Figuren, Umgebung und Oberfläche |
 | `reports/` | Prüfberichte in `qa/`, `performance/`, `screenshots/` (entsteht mit dem ersten Bericht) |
 | `doku/core`, `art`, `characters`, `world`, `gameplay`, `ui`, `story`, `missions`, `technical` | Was heute gilt, nach Fach |
+| `modellierung/` | Anleitungen und Modelldateien, auch die von Justin gelieferten. Modelle und Design machen die Rollen (Justin, 30.12., 16:27) |
 | `doku/vorgaben/` und `doku/*.md` | Justins Texte im Wortlaut und Technik im Einzelnen |
 
 ## Das gemeinsame Gedächtnis

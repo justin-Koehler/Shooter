@@ -1,4 +1,4 @@
-# PAN-019 · Eisenbahnnetz · Konzept, Umsetzung nach dem Upload
+# PAN-019 · Eisenbahnnetz · freigegeben
 
 **Priorität:** P0, Teil von Phase 0 der [Roadmap](../../doku/core/ROADMAP.md). **Leitung:** Director. **Quelle:** [Justin, 30.12.2026, 15:51](../../doku/vorgaben/eisenbahnnetz.md), Karten: [Gesamtnetz](../../references/environment/bahnnetz-01.jpg), [südliches Gleisfeld](../../references/environment/bahnnetz-02-sueden.jpg).
 

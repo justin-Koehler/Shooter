@@ -1,4 +1,4 @@
-# PAN-020 · Gameplay Sandbox um Station 9 · Konzept, Umsetzung nach dem Upload
+# PAN-020 · Gameplay Sandbox um Station 9 · freigegeben
 
 **Priorität:** P0. **Leitung:** Director, Spielgefühl Gameplay Engineer. **Quelle:** [Justin, 30.12.2026, 16:02](../../doku/vorgaben/spielgefuehl.md), Abschnitt 20.
 

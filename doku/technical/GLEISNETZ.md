@@ -1,6 +1,6 @@
 # Gleisnetz: technischer Entwurf
 
-Pflege: Architect. Grundlage: [Justins Vorgabe](../vorgaben/eisenbahnnetz.md), Abschnitte 12 und 13. Alles hier ist ein **Vorschlag** und noch nicht gebaut. Gebaut wird erst nach dem Upload und nach dem Gleisplan des World Designers. Auftrag und Reihenfolge: [PAN-019](../../tasks/backlog/PAN-019-eisenbahnnetz.md).
+Pflege: Architect. Grundlage: [Justins Vorgabe](../vorgaben/eisenbahnnetz.md), Abschnitte 12 und 13. Alles hier ist ein **Vorschlag** und noch nicht gebaut. Gebaut wird nach dem Gleisplan des World Designers. Auftrag und Reihenfolge: [PAN-019](../../tasks/backlog/PAN-019-eisenbahnnetz.md).
 
 ## Idee in vier Sätzen
 Der Plan ist eine reine Datendatei: Knoten und Gleise. Daraus entstehen Fahrweg, Bild, Kollision, Karte im Spiel und Prüfung, nichts davon wird ein zweites Mal von Hand gesetzt. Belegung, Weichen und Signale gehören dem Stellwerk, die Züge fragen dort an. Was die Prüfung nicht besteht, wird nicht gebaut.
