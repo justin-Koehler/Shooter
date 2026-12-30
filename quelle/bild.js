@@ -21,13 +21,16 @@ const SCHLIFF = {
       // Farbsäume: wachsen zum Rand hin und bei Treffern
       float saum = 0.012 * uTreffer * r2 * 4.0;   // only on hits: at rest the colour split turned every star green (red and blue slid off it)
       vec3 c = vec3(texture2D(tDiffuse, vUv + m * saum).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - m * saum).b);
-      // Stimmung: Schatten leicht blaugrün, Lichter leicht warm, sanfte S-Kurve, etwas mehr Sättigung
+      // Stimmung (doku/stil.md): Schatten blauviolett und offen, Lichter golden, sanfte S-Kurve
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-      vec3 ton = mix(vec3(0.96, 0.97, 1.06), vec3(1.05, 1.0, 0.93), smoothstep(0.15, 0.75, l));   // shadows blue, not green
+      vec3 ton = mix(vec3(1.05, 0.98, 1.02), vec3(1.06, 1.005, 0.92), smoothstep(0.12, 0.7, l));
       vec3 g = c * mix(vec3(1.0), ton, uStimmung);
-      g = mix(g, g * g * (3.0 - 2.0 * g), 0.26 * uStimmung);
+      g = mix(g, g * g * (3.0 - 2.0 * g), 0.2 * uStimmung);
+      g += vec3(0.016, 0.012, 0.02) * uStimmung * (1.0 - smoothstep(0.0, 0.22, l));   // open shadows
       // hero-shooter look (29 Dec): rich, clean colour – more saturation in the mids, a little less in deep shadow
-      float sat = 1.0 + uStimmung * (0.24 * smoothstep(0.05, 0.35, l));
+      // blue in the dark mids is held back: asphalt stays a warm grey instead of navy, the sky keeps its colour
+      float blau = clamp((g.b - max(g.r, g.g)) * 5.0, 0.0, 1.0) * (1.0 - smoothstep(0.16, 0.42, l));
+      float sat = 1.0 + uStimmung * (0.2 * smoothstep(0.05, 0.35, l) - 0.5 * blau);
       g = mix(vec3(dot(g, vec3(0.2126, 0.7152, 0.0722))), g, sat);
       // knappes Leben: Farbe weicht, Rand pulsiert rot
       float puls = 0.65 + 0.35 * sin(uZeit * 6.0);

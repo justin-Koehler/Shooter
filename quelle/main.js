@@ -25,6 +25,7 @@ import { Verkehr, ampelPhase } from './verkehr.js';
 import { Fuhrpark } from './autos.js';
 import { planeAutos } from './autoplan.js';
 import { Himmel, ZEITEN } from './himmel.js';
+import { Himmelsriss, aetherAdern } from './goldriss.js';
 import { Bild } from './bild.js';
 import { Eingabe } from './eingabe.js';
 import { Spieler } from './spieler.js';
@@ -185,6 +186,7 @@ async function start() {
 
   melde('Lighting …', 0.88); await warte();
   const himmel = new Himmel(scene, bild.r, M, G);
+  const riss = new Himmelsriss(scene), rissFest = parseFloat(url.get('riss'));   // golden crack: a time of day shows it with riss: 0..1 (himmel.js); ?riss=1 for a look
   himmel.sichtweite = S.sichtweite;
   himmel.schatten(S.schatten);
   let zeit = url.get('zeit') || 'abend';
@@ -248,6 +250,7 @@ async function start() {
   // Was gerade läuft: 'menue', 'frei', 'wellen' oder 'kampagne'
   const lauf = { art: 'menue', pause: false, pauseSeit: 0, tot: 0, wellen: null, punkte: 0, roboter: 0, kampagne: null, marke: null, siegUhr: 0 };
   const spiel = { scene, kamera, bild, himmel, wetter, luft, blaster, schuss, klang, spieler, verkehr, fuhrpark, raum, W, M, T, eingabe, gefecht, anzeige, lauf, zeit, stufe, uhr: 0, modelle: { stadt: mStadt, autos: mAutos, kampf: mKampf } };
+  const adern = aetherAdern(schuss.halter);
   spiel.leit = leit; spiel.lauf = lauf; spiel.gefuehl = gefuehl; window.__spiel = spiel;
   const kraefteC = { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, bild2, schuss, raum, lauf, blaster, faeuste, blitzK, handy };
   const kraefte = baueKraefte(kraefteC);
@@ -1897,6 +1900,8 @@ async function start() {
     } else { selbstbild.zeige(null, dt); if (selbstFigur) selbstFigur.visible = false; schuss.halter.visible = lauf.art !== 'menue'; }   // no gun in the main menu
     filmSchritt(dt);
     himmel.kuppel.position.copy(kamera.position);   // the sky follows the film camera too (else the dome is seen from outside)
+    riss.stark = rissFest >= 0 ? rissFest : ZEITEN[himmel.zeit].riss || 0; riss.schritt(dt, kamera);
+    { const z = (spiel.adernTest || (!imMenue && grossAn())) ? 1 : 0; if (z || adern.value > 0) adern.value = Math.abs(z - adern.value) < 0.01 ? z : adern.value + (z - adern.value) * Math.min(1, dt * 4); }   // ultimate: gold veins over weapon and arms
     bild.zeichne(dt);
     // Bildrate messen, bei Ruckeln eine Stufe herunter
     // Bildrate messen (echte Zeit, nicht die Spielzeit mit Zeitlupe) und regeln: erst weniger Pixel, dann Schatten seltener,

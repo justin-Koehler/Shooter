@@ -1,6 +1,6 @@
 // Die Anzeige im Spiel: Lebensenergie, Trefferzeichen, Auftrag, Funk, Wellen, Endgegner, Karte.
 import { GRENZE, PARK, blockRect } from './plan.js';
-import { SYMBOL, WAFFENBILD } from './hudzeichen.js';
+import { SYMBOL, WAFFENBILD, MAUS_RECHTS } from './hudzeichen.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -42,7 +42,7 @@ export class Anzeige {
     this.chipEl = h.chips.map((c) => {
       const d = document.createElement('div'); d.className = 'chip';
       const i = document.createElement('i'), b = document.createElement('b'), u = document.createElement('u');
-      i.textContent = c.taste === 'RMB' ? 'RM' : c.taste;
+      if (c.taste === 'RMB') i.innerHTML = MAUS_RECHTS; else i.textContent = c.taste;
       // tile shows the symbol; the name stays as a tooltip and for screen readers
       const zeichen = SYMBOL[c.symbol] || (/^<svg/.test(c.symbol || '') && c.symbol); if (zeichen) b.innerHTML = zeichen; else b.textContent = c.name;
       d.title = c.name; d.setAttribute('aria-label', c.name);
@@ -51,8 +51,10 @@ export class Anzeige {
       if (knopf) { knopf.textContent = c.touch; knopf.classList.add('chipk', 'da'); }
       return { d, u, knopf, name: c.touch, alt: '' };
     });
-    $('super-name').textContent = h.super.name;
-    $('t-super').style.display = h.super.ohneTaste ? 'none' : '';
+    // the ultimate: six energy cells in a tile, as on the rifle
+    $('super').title = h.super.name; $('super').setAttribute('aria-label', h.super.name); $('super').classList.toggle('ohne', !!h.super.ohneTaste);
+    this.zellenEl = Array.from({ length: 6 }, () => document.createElement('s')); $('super-ring').replaceChildren(...this.zellenEl); this.zellenFremd = false; this.alt.zellen = null;
+    $('t-super').style.display = h.super.ohneTaste ? 'none' : '';   // Funke: no Q, his flamethrower is the white heat
     this.alt.super = null; this.alt.munition = null; this.alt.zust = null;
   }
   // Stand der Fähigkeiten: je Feld { a: 0..1 (1 = bereit), an: läuft gerade, n: Stückzahl }
@@ -69,15 +71,23 @@ export class Anzeige {
       if (c.knopf) { c.knopf.style.setProperty('--fuell', w + '%'); c.knopf.classList.toggle('aktiv', !!s.an); if (s.n !== undefined) c.knopf.textContent = c.name + ' ' + s.n; }
     });
   }
+  // six cells: stand 0..6 with fraction, zustand 'laden' | 'bereit' | 'aktiv'
+  zellen(stand, zustand, eigen = false) {
+    if (!eigen) { if (!this.zellenFremd) $('super').classList.remove('ohne'); this.zellenFremd = true; }
+    const w = Math.round(Math.max(0, Math.min(6, stand)) * 10), key = zustand + w;
+    if (!this.zellenEl || this.alt.zellen === key) return;
+    this.alt.zellen = key;
+    $('super').className = (zustand === 'laden' ? '' : zustand) + ($('super').classList.contains('ohne') ? ' ohne' : '');
+    this.zellenEl.forEach((z, i) => { const f = Math.max(0, Math.min(10, w - i * 10)); z.style.setProperty('--f', f * 10 + '%'); z.classList.toggle('ganz', f === 10); });
+  }
   // Superkraft: ladung 0..100; aktiv = verbleibender Anteil 0..1, solange sie läuft
   superkraft(ladung, bereit, aktiv, taste) {
     const w = aktiv > 0 ? Math.round(aktiv * 50) * 2 : Math.floor(ladung), key = (aktiv > 0 ? 'a' : bereit ? 'b' : '') + w;
     if (this.alt.super === key) return;
     this.alt.super = key;
-    const el = $('super'), t = $('t-super');
-    el.className = aktiv > 0 ? 'aktiv' : bereit ? 'bereit' : '';
-    el.style.setProperty('--fuell', w + '%'); t.style.setProperty('--fuell', w + '%');
-    $('super-zahl').textContent = aktiv > 0 ? '' : bereit ? taste : w;
+    const t = $('t-super');
+    if (!this.zellenFremd) this.zellen(w * 0.06, aktiv > 0 ? 'aktiv' : bereit ? 'bereit' : 'laden', true);
+    t.style.setProperty('--fuell', w + '%');
     t.classList.toggle('bereit', bereit && !(aktiv > 0));
   }
   // Schleier über dem Bild: Zielfernrohr, Tarnung, Zeitlupe, Schneesturm, Kampfanzug
@@ -112,7 +122,7 @@ export class Anzeige {
     const lp = this._lp || (this._lp = document.getElementById('leben-panzer'));
     if (lp) { lp.style.left = gl.toFixed(1) + '%'; lp.style.width = (p / voll * 100).toFixed(1) + '%'; }
     this.e['leben-zahl'].textContent = z;
-    if (this.alt.max !== voll) { this.alt.max = voll; this.e['leben-zahl'].dataset.max = Math.round(voll); this.e.leben.style.setProperty('--zellen', Math.max(4, Math.min(30, Math.round(voll / 10)))); }
+    if (this.alt.max !== voll) { this.alt.max = voll; this.e['leben-zahl'].dataset.max = Math.round(voll); this.e.leben.style.setProperty('--zellen', Math.max(4, Math.min(14, Math.round(voll / 35)))); }
     this.e.leben.classList.toggle('knapp', a < 0.3);
   }
 

@@ -15,7 +15,8 @@
 //   koerper { h, r, auge }            Kollisionshöhe, Radius, Augenhöhe in m
 //   autoRennen                        true: rennt von selbst los, Shift bleibt frei für eine Fähigkeit
 //   ausdauer                          false: keine Ausdauer (das ganze Trio)
-//   waffe, kraft, text, werte, tasten Texte der Heldenwahl (englisch wie die Oberfläche)
+//   waffe, kraft, text, werte         Texte der Heldenwahl (englisch wie die Oberfläche)
+//   tasten                            'Taste: Name – Wirkung' je Zeile (menue.js liest das Format)
 //   chips                             2–3 Fähigkeiten: { taste, name, touch, symbol, knopf (eigener Handyknopf) } – symbol aus hudzeichen.js oder eigenes <svg>
 //   super                             { name, dauer, ansage, text }; ladung: 'eigen' = Anzeige am Modell, keine Prozentzahl
 //   wappen, waffenbild                optional eigenes <svg> für Menü (120 × 120) und Anzeige (120 × 40)
@@ -30,8 +31,8 @@ export const TRIO = {
     waffe: 'EMBER RIFLE', kraft: 'POWER SLIDE',
     text: 'A firefighter who was ordered to leave people behind, and went back in. His rifle gets hotter with every hit: keep the heat for more damage, or let it all out at once.',
     werte: { leben: 3, tempo: 4, reichweite: 4, wucht: 4 },
-    tasten: ['Hold left click: ember rifle – every hit heats it, up to +60 % damage. Rounds bounce once off walls, cars and steel', 'Hold right click: aim – shows where the round will bounce', 'R: reload – with a hot rifle all the heat goes out as a blast of fire', 'Shift: power slide, two charges – shoot while sliding, jump to keep the speed; a hot rifle leaves a trail of fire', 'E: pressure tank – throw it, shoot it; the blast at your own feet throws you up', '2: fire axe – three strike directions, right click a heavy sweep', 'V: Halligan tool – rips off armour, finishes damaged robots', 'Q: White Heat – when all six ember cells on the rifle glow'],
-    chips: [{ taste: 'R', name: 'Vent Heat', touch: 'RELOAD', uhr: 'ablassen', symbol: 'druck' }, { taste: 'E', name: 'Pressure Tank', touch: 'TANK', knopf: 't-kraft', uhr: 'flasche', symbol: 'flasche' }, { taste: 'Shift', name: 'Power Slide', touch: 'SLIDE', uhr: 'rutschen', symbol: 'sprint' }],
+    tasten: ['Left click: Ember Rifle – every hit heats it, up to +60 % damage; rounds bounce once off walls, cars and steel', 'Right click: Aim – shows where the round will bounce', 'R: Vent Heat – reloading a hot rifle throws all its heat at them as a blast of fire', 'Shift: Power Slide – two charges; shoot while sliding, jump to keep the speed, a hot rifle leaves a trail of fire', 'E: Pressure Tank – throw it, shoot it; a blast at your own feet throws you up', '2: Fire Axe – three strike directions, right click for a heavy sweep', 'V: Halligan – rips off armour, finishes damaged robots', 'Q: White Heat – when all six ember cells on the rifle glow'],
+    chips: [{ taste: 'R', name: 'Vent Heat', touch: 'RELOAD', uhr: 'ablassen', symbol: 'druck' }, { taste: 'E', name: 'Pressure Tank', touch: 'TANK', knopf: 't-kraft', uhr: 'flasche', symbol: 'flasche' }, { taste: 'Shift', name: 'Power Slide', touch: 'SLIDE', uhr: 'rutschen', symbol: 'slide' }],
     super: { name: 'White Heat', dauer: 8, ladung: 'eigen', ansage: 'Backfire.', text: 'Six ember cells on the rifle. Damage fills them, and so does style: a bounced hit, three hits in a slide, a blast into a group, a finisher. All six lit: eight seconds of pure fire.' },
   },
 
