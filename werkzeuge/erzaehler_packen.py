@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Puts the narrator's finished clips (werkzeuge/erzaehler/*.mp3, see doku/erzaehler.md) into stimmen.mp3 + stimmen.json.
+"""Puts the finished Qwen clips (narrator: werkzeuge/erzaehler/, doku/erzaehler.md; characters: werkzeuge/figurenstimmen/,
+werkzeuge/figuren_stimmen.py) into stimmen.mp3 + stimmen.json.
 
   python3 werkzeuge/erzaehler_packen.py      (needs ffprobe; run again after a clip was added, changed or removed)
 
-Every other voice stays byte for byte as it is. A clip is named like its key in the game: erzaehler_<hash>.mp3 (stimmKey in
+Every other (Kokoro) voice stays byte for byte as it is. A clip is named like its key in the game: erzaehler_<hash>.mp3 (stimmKey in
 quelle/stimme.js). Afterwards raise STIMMEN_V there, or browsers keep the old file.
 """
 import glob, json, os, subprocess
@@ -19,18 +20,20 @@ def packe():
 
     def dazu(stueck):
         o = len(daten); daten.extend(stueck); return o
-    clips = sorted(f for f in glob.glob(os.path.join(HIER, 'erzaehler', '*_*.mp3')))   # reyes_*: the news on the television, same way
-    da = {os.path.basename(f)[:-4].replace('_', ':') for f in clips}
+    # narrator folder (erzaehler_*, reyes_*) first, then the characters: for a line in both, the character clip wins
+    clips = sorted(glob.glob(os.path.join(HIER, 'erzaehler', '*_*.mp3'))) + sorted(
+        f for f in glob.glob(os.path.join(HIER, 'figurenstimmen', '*.mp3')) if not os.path.basename(f).startswith('vorlage_'))
+    neu = {os.path.basename(f)[:-4].replace('_', ':'): f for f in clips}
     for key, e in alt.items():
-        if key.startswith('erzaehler:') or key in da: continue
+        if key.startswith('erzaehler:') or key in neu: continue
         n = [dazu(quelle[e[0]:e[0] + e[1]])] + e[1:]
         if len(n) > 4: n[4] = [[dazu(quelle[t[0]:t[0] + t[1]])] + t[1:] for t in n[4]]
         liste[key] = n
-    for f in clips:
+    for key, f in neu.items():
         s = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]))
-        b = open(f, 'rb').read(); liste[os.path.basename(f)[:-4].replace('_', ':')] = [dazu(b), len(b), round(s, 2)]
+        b = open(f, 'rb').read(); liste[key] = [dazu(b), len(b), round(s, 2)]
     open(m, 'wb').write(daten); open(j, 'w').write(json.dumps(liste, separators=(',', ':')))
-    print(len(clips), 'narrator clips,', len(liste), 'lines,', round(len(daten) / 1e6, 2), 'MB')
+    print(len(neu), 'Qwen clips,', len(liste), 'lines,', round(len(daten) / 1e6, 2), 'MB')
 
 
 if __name__ == '__main__':

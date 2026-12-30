@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Voices for today's game with Qwen3-TTS (Apache 2.0), like the narrator (doku/erzaehler.md).
+
+  pip install qwen-tts soundfile      (needs node and ffmpeg; CPU works)
+  python3 werkzeuge/figuren_stimmen.py vorlagen [who …]   design one reference voice per character from the description
+  python3 werkzeuge/figuren_stimmen.py zeilen [who …]     speak every line that has no clip yet, with that voice
+  python3 werkzeuge/erzaehler_packen.py                   put all clips into stimmen.mp3, then raise STIMMEN_V
+
+The voices are invented from a text description, none copies a real person. Clips: werkzeuge/figurenstimmen/<who>_<hash>.mp3.
+Every line is checked with Whisper; a wrong word means another take (the closest of three stays).
+"""
+import difflib, glob, json, os, re, subprocess, sys
+
+import soundfile as sf
+import torch
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+WURZEL = os.path.dirname(HIER)
+ORT = os.path.join(HIER, 'figurenstimmen')
+sys.path.insert(0, HIER)
+from stimmen import FUNK, NAH, ROBO, ZIEL, fertig  # noqa: E402  (same loudness and radio colour as the old voices)
+
+# who: (description for the voice design, sound filter)
+ROLLEN = {
+    'funke':    ('A 31 year old American man from Brooklyn, a firefighter. Warm low baritone, slightly rough, calm and dry humour, speaks naturally and quietly confident.', NAH),
+    'ruiz':     ('A 55 year old Latino American fire captain from Brooklyn. Deep, gravelly, fatherly but commanding voice, short clipped sentences.', NAH),
+    'voss':     ('A cold military commander, woman in her forties, American accent. Low, precise, emotionless, quietly threatening.', FUNK),
+    'ballast':  ('A very big Latino American subway driver, forty years old. Very deep, booming, warm chest voice, out of breath from effort.', NAH),
+    'patch':    ('A small friendly repair robot with a young, light, gender neutral voice. Precise, polite, cheerful, evenly paced.', NAH + ',aecho=0.8:0.6:9:0.3'),
+    'mia':      ('A nine year old girl, American. Small, sleepy, gentle, curious voice.', FUNK + ',aecho=0.8:0.5:60:0.3'),
+    'frau':     ('A frightened American mother in her thirties calling from behind a door. Urgent, breathless, loud.', NAH),
+    'gast':     ('A scared older man stuck inside a coffee house, American, nervous and loud.', NAH),
+    'fahrer':   ('A middle aged New York taxi driver who just escaped a burning car. Hoarse, shaken, coughing, grateful.', NAH),
+    'trooper':  ('A robot police officer. Flat, hard, loud male voice giving orders, no emotion.', ROBO),
+    'aegis':    ('A calm synthetic public announcement voice, female, slow, perfectly polite and unsettling.', ROBO),
+    'zentrale': ('A female fire department radio dispatcher from New York. Fast, clear, professional, focused.', FUNK),
+    'reyes':    ('A female American television news anchor. Bright, polished, confident broadcast delivery.', FUNK),
+    'okafor':   ('A Nigerian American school teacher in her fifties. Warm, firm, motherly voice, relieved and worried at once.', NAH),
+    'junge':    ('A seven year old American boy. High, honest, brave voice.', NAH),
+    'sal':      ('A seventy year old Italian American man from Brooklyn, a street musician. Raspy, slow, warm, amused.', NAH),
+    'lindgren': ('A Swedish scientist, a woman in her sixties, speaking English with a light Swedish accent. Curious, dry, delighted.', NAH),
+}
+PROBE = 'Listen to me. The street is not safe any more, so we go now, together, and nobody stays behind.'
+
+
+def modell(name):
+    from qwen_tts import Qwen3TTSModel
+    torch.manual_seed(9)
+    return Qwen3TTSModel.from_pretrained(name, device_map='cpu', dtype=torch.float32)
+
+
+def worte(t):
+    return re.findall(r"[a-z']+|\d+", t.lower().replace('’', "'"))
+
+
+def vorlagen(wer):
+    m = modell('Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign')
+    for w in wer:
+        a, sr = m.generate_voice_design(text=PROBE, language='English', instruct=ROLLEN[w][0])
+        sf.write(os.path.join(ORT, f'vorlage_{w}.wav'), a[0], sr)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', os.path.join(ORT, f'vorlage_{w}.wav'), '-b:a', '64k', os.path.join(ORT, f'vorlage_{w}.mp3')], check=True)
+        os.remove(os.path.join(ORT, f'vorlage_{w}.wav'))
+        print('vorlage', w, flush=True)
+
+
+def zeilen(wer):
+    from transformers import pipeline
+    alle = json.loads(subprocess.check_output(['node', os.path.join(HIER, 'figuren_liste.mjs')], cwd=WURZEL))
+    datei = lambda z: os.path.join(ORT, z['key'].replace(':', '_') + '.mp3')
+    offen = [z for z in alle if z['wer'] in wer and not os.path.exists(datei(z))]
+    if not offen:
+        return print('nothing to do')
+    m = modell('Qwen/Qwen3-TTS-12Hz-1.7B-Base')
+    hoer = pipeline('automatic-speech-recognition', model='openai/whisper-base.en', device='cpu')
+    for w in wer:
+        meine = [z for z in offen if z['wer'] == w]
+        if not meine:
+            continue
+        stimme = m.create_voice_clone_prompt(ref_audio=os.path.join(ORT, f'vorlage_{w}.mp3'), ref_text=PROBE)
+        for z in meine:
+            text = z['text'].replace('AEGIS', 'Aegis').replace('HELIOS', 'Helios').replace('raus da', 'rouse dah').replace('*', '')
+            best = None
+            for versuch in range(3):
+                torch.manual_seed(9 + versuch)
+                a, sr = m.generate_voice_clone(text=text, language='English', voice_clone_prompt=stimme,
+                                               max_new_tokens=min(600, 60 + len(text) * 2))
+                sf.write('/tmp/figur.wav', a[0], sr)
+                subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', '/tmp/figur.wav', '-ar', '16000', '/tmp/figur16.wav'], check=True)
+                gehoert = hoer('/tmp/figur16.wav')['text']
+                g = difflib.SequenceMatcher(None, worte(text), worte(gehoert)).ratio()
+                if best is None or g > best[0]:
+                    best = (g, a[0], sr, gehoert)
+                if g > 0.93:
+                    break
+            sf.write('/tmp/figur.wav', best[1], best[2])
+            fertig('/tmp/figur.wav', ROLLEN[w][1], datei(z), ZIEL)
+            print(f'{best[0]:.2f}', w, len(best[1]) / best[2], 's |', text[:60], '' if best[0] > 0.93 else '| heard: ' + best[3], flush=True)
+
+
+if __name__ == '__main__':
+    os.makedirs(ORT, exist_ok=True)
+    was, wer = sys.argv[1], sys.argv[2:] or list(ROLLEN)
+    {'vorlagen': vorlagen, 'zeilen': zeilen}[was](wer)
