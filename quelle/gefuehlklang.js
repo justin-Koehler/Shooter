@@ -71,8 +71,8 @@ export const TOENE = {
   },
   // --- Funke: allein an diesen Geräuschen soll man ihn erkennen
   // Glutzelle rastet ein: zwei metallische Klicks, darüber ein Glimmen
-  zelle(k) {
-    const o = { ziel: k.ui }, v = schwank(1, 0.03);
+  zelle(k, n = 1) {   // n = 1..6: jede Zelle rastet einen Ton höher ein
+    const o = { ziel: k.ui }, v = schwank(1, 0.02) * 2 ** ((n - 1) / 8);
     k._stoss(0.012, 4200 * v, 0.2, 'bandpass', 5, o); k._stoss(0.02, 2300 * v, 0.24, 'bandpass', 4, { ...o, bei: 0.055 }); k._metall([1240 * v, 1980 * v], 0.3, 0.05, { ...o, bei: 0.055 }); k._stoss(0.35, 5200, 0.04, 'highpass', 0, { ...o, an: 0.06, bei: 0.07 });
   },
   // Griff über die Schulter: Leder, dann Stahl aus der Halterung
@@ -84,7 +84,11 @@ export const TOENE = {
   // heißer Schlag trifft: dumpfer Stahl, dann Zischen
   schmelz(k) { const o = nah(k); k._stoss(0.12, 240, 0.6, 'lowpass', 0, o); k._ton('sine', 95, 38, 0.3, 0.3, o); k._metall([520, 830, 1290], 0.3, 0.08, o); k._stoss(0.8, 4800, 0.16, 'highpass', 0, { ...o, an: 0.03, bei: 0.04 }); },
   // Entlüften: Ventil auf, der Druck fährt aus
-  druck(k) { const o = nah(k); k._stoss(0.02, 1900, 0.4, 'bandpass', 3, o); k._stoss(0.9, 5200, 0.3, 'highpass', 0, { ...o, an: 0.01, bis: 1800 }); k._ton('sine', 130, 55, 0.35, 0.2, o); },
+  druck(k) {
+    const o = nah(k);
+    k._stoss(0.02, 1900, 0.4, 'bandpass', 3, o); k._stoss(0.9, 5200, 0.3, 'highpass', 0, { ...o, an: 0.01, bis: 1800 }); k._ton('sine', 130, 55, 0.35, 0.2, o);
+    k._stoss(0.5, 700, 0.3, 'lowpass', 0, { ...o, bis: 200 }); k._stoss(0.6, 2600, 0.12, 'highpass', 0, { ...o, puffer: k.knister, bei: 0.08 }); k._metall([310, 495, 790], 0.5, 0.045, { ...o, bei: 0.1 });
+  },
   // Rennen: Druckflaschen und Karabiner klappern leise mit
   ausruestung(k) { const o = nah(k), v = schwank(1, 0.12); k._stoss(0.07, 900 * v, 0.025, 'bandpass', 0.8, o); if (Math.random() < 0.6) k._metall([2100 * v, 3350 * v], 0.06, 0.009, { ...o, bei: 0.03 }); },
   // neues Auftragsziel: zwei leise Töne
