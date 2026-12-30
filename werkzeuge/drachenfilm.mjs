@@ -13,10 +13,10 @@ await s.evaluate(() => { window.__uhr = performance.now(); const S = __spiel, B 
 await s.waitForFunction('window.__raf !== null', null, { timeout: 60000 });
 // Drehbuch: vier Gegner auf der Straße, Blick schwenkt über sie, am Ende nach oben zum Schwarm und zurück
 await s.evaluate(() => { const S = __spiel, k = S.spieler.k; laufe(0.6); const g0 = window.__g0 = S.spieler.gier, L = window.__L = S.gefecht.stelleAuf(['trooper', 'bulwark', 'trooper', 'trooper'], { weit: 15, ruhig: true }); for (const g of L) g.leben = 900; laufe(3); window.__m = L.map((g) => [g.k.x, g.k.y, g.k.z]); S.heldenspiel.aktiv.drache.voll = 1; S.eingabe.einmal.add('super'); window.__t = 0;
-  // Ziel: Gegner i (bis Sekunde t), am Ende Himmel (nick) und wieder die Straße
-  const zu = (i) => { const g = L[i], h = g.k.y + g.a.h * 0.6 - S.spieler.augeY; return [Math.atan2(k.x - g.k.x, k.z - g.k.z), Math.atan2(h, Math.hypot(g.k.x - k.x, g.k.z - k.z))]; };
-  const P = [[1.2, 0], [2.4, 2], [3.6, 1], [4.8, 3], [6, 0], [8, null, 0.42], [30, null, 0.06]]; let gi = g0, ni = 0.08;
-  window.__blick = () => { __t += 1 / 60; const p = P.find((q) => q[0] > __t), z = p[1] === null ? [g0, p[2]] : zu(p[1]), f = 0.055; gi += Math.atan2(Math.sin(z[0] - gi), Math.cos(z[0] - gi)) * f; ni += (z[1] + (__t < 1.4 ? 0.07 : 0) - ni) * f; S.spieler.gier = gi; S.spieler.nick = ni; }; });
+  // Ziel: Platz des Gegners i (bis Sekunde t), am Ende dem Drachen und seinem Schwarm nach, dann wieder die Straße
+  const nach = (x, y, z) => [Math.atan2(k.x - x, k.z - z), Math.atan2(y - S.spieler.augeY, Math.hypot(x - k.x, z - k.z))], U = S.heldenspiel.aktiv.ansicht.ulti;
+  const P = [[1.4, 0], [2.6, 2], [3.8, 1], [4.9, 2], [6, 0], [7.9, 'drache'], [9.2, 'schwarm'], [30, 'straße']]; let gi = g0, ni = 0.08;
+  window.__blick = () => { __t += 1 / 60; const w = P.find((q) => q[0] > __t)[1], F = U && U.flucht.length ? U.flucht[U.flucht.length >> 1].p : null, z = w === 'straße' ? [g0, 0.06] : w === 'schwarm' ? (F ? nach(F.x, Math.min(F.y, k.y + 16), F.z) : [g0, 0.35]) : w === 'drache' ? (U ? nach(U.p.x, U.p.y + 1.5, U.p.z) : [g0, 0.2]) : nach(__m[w][0], __m[w][1] + 1.2, __m[w][2]), f = 0.055; gi += Math.atan2(Math.sin(z[0] - gi), Math.cos(z[0] - gi)) * f; ni += (z[1] + (__t < 1.4 ? 0.08 : 0) - ni) * f; S.spieler.gier = gi; S.spieler.nick = ni; }; });
 const sicht = Z.SICHT ? [Z.SICHT] : ['ego', 'aussen'], anf = Date.now();
 for (let i = 0; i < +bis; i++) {
   const an = i >= +von && (i - +von) % +jedes === 0;
