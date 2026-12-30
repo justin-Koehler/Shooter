@@ -4,7 +4,7 @@
 import { lcg } from './zufallsfolge.js';
 import { schraegerKasten } from './kollision.js';
 import { TEILE } from './stadtteile.js';
-import { GAENGE_GA, STRASSE_GA } from './stadt_grandavenue.js';
+import { GAENGE_GA, STRASSE_GA, ECKE_RUND } from './stadt_grandavenue.js';
 import { UFER_BAEUME, uferX, UZ0, UZ1 } from './stadt_ufer.js';
 import { GEH, BORDSTEIN, HUEGEL, strassenHoehe, schneide, seiten, ohneStueck, versetzt, drin, flaeche } from './gelaende.js';
 import { legeBahn, bahnFrei } from './stadt_bahn.js';
@@ -54,7 +54,7 @@ reihe('kraft', [[-430, -279]], [[124, 191], [209, 281], [299, 380]], 'kraftwerk'
 reihe('hafen', [[19, 57]], [[137, 191]], 'lager'); reihe('hafen', [[19, 57]], [[209, 281], [299, 380]], 'container');
 // blocks cut by the diagonals; hang: not on level ground or not a rectangle (drawn and walked on through hoeheBei), hof: height of the terrace inside
 const TERRASSE = { schule: 4.5, garten: 3.3, spielplatz: BORDSTEIN };
-export const BLOECKE = B.flatMap((b) => { let L = [[[b.x0, b.z1], [b.x1, b.z1], [b.x1, b.z0], [b.x0, b.z0]]]; for (const D of STREIFEN_D) L = L.flatMap((P) => ohneStueck(P, D)); const ganz = L.length === 1 && flaeche(L[0]) > (b.x1 - b.x0) * (b.z1 - b.z0) - 1;
+export const BLOECKE = B.flatMap((b) => { let L = [[[b.x0, b.z1], [b.x1, b.z1], [b.x1, b.z0], [b.x0, b.z0]]]; for (const D of STREIFEN_D) L = L.flatMap((P) => ohneStueck(P, D)); if (b.art === 'muster') L = L.map((P) => P.flatMap((p) => (Math.hypot(p[0] + 161.22, p[1] - 27) < 0.1 ? ECKE_RUND : [p]))); const ganz = L.length === 1 && flaeche(L[0]) > (b.x1 - b.x0) * (b.z1 - b.z0) - 1;
   return L.filter((P) => flaeche(P) > 90).map((P) => { const X = P.map((p) => p[0]), Z = P.map((p) => p[1]), q = { ...b, P, x0: Math.min(...X), x1: Math.max(...X), z0: Math.min(...Z), z1: Math.max(...Z), schnitt: !ganz }; q.hang = !ganz || (b.x1 <= HUEGEL.x1 && b.z0 < HUEGEL.z1 && (b.z1 > HUEGEL.z0 || (b.z1 === HUEGEL.z0 && b.x0 < -279))); q.hof = TERRASSE[b.art] ?? BORDSTEIN; return q; }); }).map((b, i) => ({ ...b, nr: i }));
 const HANG = BLOECKE.filter((b) => b.hang), MUSTER = BLOECKE.find((b) => b.art === 'muster').nr, AM_MUSTER = HANG.filter((b) => b.art === 'muster').map((b) => versetzt(b.P, () => GEH + 0.2));
 // height one stands on: carriageway, pavement, ramp of a passage or terrace. Outside the hill and the cut blocks: 0 (the pavements there are boxes)
@@ -161,7 +161,7 @@ export function stadtplan() {
   for (const [, halb, L] of DIAGONALEN) for (let i = 0; i + 1 < L.length; i++) { const a = L[i], b = L[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l; let n = 0;
     for (let t = 14; t < l - 12; t += 9.5, n++) for (const sd of [-1, 1]) { const P = (e) => [a[0] + dx * t - dz * sd * e, a[1] + dz * t + dx * sd * e], [x, z] = P(halb + 1); if (STRASSEN.some(([ax, p, h, v, w]) => { const [q, u] = ax === 'x' ? [x, z] : [z, x]; return Math.abs(q - p) < h + 1.5 && u > v && u < w; })) continue; const w = Math.atan2(-dz, dx); if (n % 3 === 0) ding('lampe', x, z, w + (sd > 0 ? Math.PI : 0)); else if (r() < 0.8) ding('baum', x, z, r() * 6); if (r() < 0.4) { const [cx, cz] = P(halb - 1.3); if (STRASSEN.every(([ax, p, h, v, w2]) => { const [q, u] = ax === 'x' ? [cx, cz] : [cz, cx]; return Math.abs(q - p) > h + 4 || u < v || u > w2; })) ding('auto' + (r() * 4 | 0), cx, cz, w + (sd > 0 ? 0 : Math.PI), 0); } } }
   dinge.splice(0, dinge.length, ...dinge.filter((d) => d.art.startsWith('auto') || !AM_MUSTER.some((P) => drin(P, d.x, d.z)))); for (const [x, z] of STRASSE_GA.baeume) ding('baum', x, z, x); for (const [x, z, a] of STRASSE_GA.lampen) ding('lampe', x, z, a + Math.PI * 0);
-  dinge.splice(0, dinge.length, ...dinge.filter((d) => !(d.art.startsWith('auto') && AM_AVE(d.x, d.z)))); for (const [x, z, a, n] of STRASSE_GA.autos) ding('auto' + n, x, z, a, 0);
+  dinge.splice(0, dinge.length, ...dinge.filter((d) => !(d.art.startsWith('auto') && AM_AVE(d.x, d.z)) && !(d.art === 'lampe' && d.x > -168 && d.x < -159 && d.z > 26 && d.z < 32))); for (const [x, z, a, n] of STRASSE_GA.autos) ding('auto' + n, x, z, a, 0);
   for (const d of dinge) if (HANG.some((b) => d.x > b.x0 - 14 && d.x < b.x1 + 14 && d.z > b.z0 - 14 && d.z < b.z1 + 14) && !(d.x > 57)) d.y = hoeheBei(d.x, d.z) || d.y;
   legeBahn(STRASSEN, haeuser.map((h) => h.box)); dinge.splice(0, dinge.length, ...dinge.filter((d) => bahnFrei(d.x, d.z, d.art)));
   for (const d of dinge) { const Y = d.y > 0.2 ? d.y - (d.art.startsWith('auto') ? 0 : BORDSTEIN) : 0; if (d.art === 'baum') kaesten.push({ x0: d.x - 0.28, x1: d.x + 0.28, z0: d.z - 0.28, z1: d.z + 0.28, y0: Y, y1: Y + 4, baum: true }); else if (d.art === 'lampe') kaesten.push({ x0: d.x - 0.14, x1: d.x + 0.14, z0: d.z - 0.14, z1: d.z + 0.14, y0: Y, y1: Y + 4.6, laterne: true }); else if (d.art.startsWith('auto')) { if (Math.abs(Math.sin(d.a * 2)) > 0.01 || Y) { kaesten.push(schraegerKasten(d.x, d.z, 4.8, 1.9, -d.a, Y - 0.3, Y + 1.35, { deckung: true, art: 'stahl', stahl: true })); continue; } const l = Math.abs(Math.sin(d.a)) > 0.5, w = l ? 0.95 : 2.4, t = l ? 2.4 : 0.95; kaesten.push({ x0: d.x - w, x1: d.x + w, z0: d.z - t, z1: d.z + t, y0: 0, y1: 1.35, deckung: true, art: 'stahl', stahl: true }); } }

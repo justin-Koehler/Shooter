@@ -14,6 +14,7 @@ const zeile = (a, b, t) => [ave(a), ave(b), ave(b, t), ave(a, t)], ost = (a, b, 
 const ECKE = [-161.22, 27], bogen = (n, r) => {   // n pieces of a circle that touches both building lines
   const q = Math.acos(-D[0]) / 2, L = r / Math.tan(q), p = [ECKE[0] - D[0] * L, ECKE[1] - D[1] * L], m = [p[0] + I[0] * r, p[1] + I[1] * r], a0 = Math.atan2(p[1] - m[1], p[0] - m[0]); let e = Math.PI / 2 - a0; while (e > Math.PI) e -= 2 * Math.PI; while (e < -Math.PI) e += 2 * Math.PI;
   return Array.from({ length: n + 1 }, (_, i) => [m[0] + Math.cos(a0 + e * i / n) * r, m[1] + Math.sin(a0 + e * i / n) * r]); };
+export const ECKE_RUND = bogen(5, 3.4);                                             // stadtplan.js: the block's corner is round too, the pavement follows it
 const lad = 'laden', wa = 'wand', hof = 'hof';
 
 export const HAEUSER_GA = [
@@ -22,7 +23,7 @@ export const HAEUSER_GA = [
   { id: 'friseur', P: zeile(19.5, 25.5, 12), y: rund(auf(22.5)), n: 2, seiten: [lad, wa, hof, wa], tuer: { 0: [3.9, 5.2] }, farbe: '#7f93a8', sims: '#7a2520', familie: 3, sturz: 0 },
   { id: 'kino', P: zeile(28.6, 41, 15), y: rund(auf(34.8)), n: 2, seiten: [lad, wa, hof, wa], tuer: { 0: [3.4, 9] }, offen: true, farbe: '#f0d6ae', sims: '#b8862c', familie: 0, sturz: 0, flach: true },
   { id: 'platten', P: zeile(41, 50.5, 13), y: rund(auf(45)), n: 2, seiten: [lad, wa, hof, wa], tuer: { 0: [3.6, 5.4] }, offen: true, farbe: '#a8443a', sims: '#22314f', familie: 1, sturz: 1 },
-  { id: 'lokal', P: [ave(50.5), ...bogen(5, 3.4), [-143.2, 27], ave(50.5, 13)], y: 4.1, n: 2, seiten: [lad, lad, lad, lad, lad, lad, lad, wa, wa], tuer: { 3: [0.02, 1.4] }, offen: true, farbe: '#d06a48', sims: '#2a5a5a', familie: 0, sturz: 2 },
+  { id: 'lokal', P: [ave(50.5), ...ECKE_RUND, [-143.2, 27], ave(50.5, 13)], y: 4.1, n: 2, seiten: [lad, lad, lad, lad, lad, lad, lad, wa, wa], tuer: { 3: [0.02, 1.4] }, offen: true, farbe: '#d06a48', sims: '#2a5a5a', familie: 0, sturz: 2 },
   { id: 'blumen', P: sued(-139.4, -131), y: 2.45, n: 2, seiten: [lad, wa, hof, wa], tuer: { 0: [3.3, 4.8] }, farbe: '#e8c9a4', sims: '#2f6a58', familie: 3, sturz: 2, laden: 'cafe' },
   { id: 'baecker', P: sued(-131, -121.5), y: 1.85, n: 3, seiten: [lad, wa, hof, wa], tuer: { 0: [3.9, 5.5] }, farbe: '#c8745a', sims: '#1f5a78', familie: 2, sturz: 0, laden: 'cafe', erker: 1 },
   { id: 'spielzeug', P: sued(-121.5, -112), y: 1.15, n: 2, seiten: [lad, wa, hof, wa], tuer: { 0: [3.9, 5.5] }, farbe: '#8fa8a0', sims: '#8a3a5a', familie: 0, sturz: 3, laden: 'buch' },
@@ -30,10 +31,10 @@ export const HAEUSER_GA = [
   { id: 'waschsalon', P: ost(13, 22), y: 0.3, n: 2, seiten: [lad, wa, hof, wa], tuer: { 0: [3.7, 5.3] }, farbe: '#c9ae8a', sims: '#1f4a55', familie: 0, sturz: 2, laden: 'wascherei' },
   { id: 'rad', P: ost(22, 30), y: 0.3, n: 1, seiten: [lad, wa, hof, wa], tuer: { 0: [3.2, 4.8] }, farbe: '#93402f', sims: '#8a4a1c', familie: 3, sturz: 1, laden: 'rad' },
   { id: 'apotheke', P: ost(33.4, 42), y: 0.3, n: 3, seiten: [lad, wa, hof, wa], tuer: { 0: [3.5, 5.1] }, farbe: '#d9a878', sims: '#14574a', familie: 2, sturz: 3, laden: 'apotheke' },
-  { id: 'eule', P: [[-99, -15], [-99, -29], [-113, -29], [-113, -15]], y: 0.3, n: 2, seiten: [lad, lad, wa, hof], tuer: { 0: [1.2, 3], 1: [5.4, 7.4], 3: [9.6, 11.2] }, offen: true, farbe: '#6a5a9a', sims: '#33246a', familie: 1, sturz: 0 },
+  { id: 'eule', P: [[-99, -15], [-99, -29], [-113, -29], [-113, -15]], y: 0.3, n: 2, seiten: [lad, lad, wa, hof], tuer: { 0: [1.2, 3], 1: [5.4, 7.4] }, offen: true, farbe: '#6a5a9a', sims: '#33246a', familie: 1, sturz: 0 },
   { id: 'comics', P: nord(14, 21.9, 12), y: 0.3, n: 2, seiten: [lad, wa, hof, wa], tuer: { 0: [3.1, 4.7] }, farbe: '#e0a04a', sims: '#2b2350', familie: 2, sturz: 2, laden: 'buch' },
   // the old newspaper on its own little island between Willow Street and the avenue
-  { id: 'zeitung', P: [[-159.2, -25.4], [-162.4, -29], [-171, -29], [-171, -7.6], [-169.6, -7.2]], y: 1.0, n: 4, seiten: [lad, lad, lad, lad, lad], tuer: { 0: [1.5, 3.3] }, farbe: '#b8604a', sims: '#1f4a4c', familie: 1, sturz: 0 },
+  { id: 'zeitung', P: [[-159.2, -25.4], [-162.4, -29], [-171, -29], [-171, -4.75]], y: 1.0, n: 4, seiten: [lad, lad, lad, lad], tuer: { 0: [1.5, 3.3] }, farbe: '#b8604a', sims: '#1f4a4c', familie: 1, sturz: 0 },
 ];
 for (const h of HAEUSER_GA) { h.S = seiten(h.P); h.dach = h.y + H0 + h.n * HS + 0.35; }
 export const HAUS_GA = Object.fromEntries(HAEUSER_GA.map((h) => [h.id, h]));
@@ -55,12 +56,12 @@ export const MOEBEL = {
 export const TREPPE = { u: 14.2, t: 15.6, l: 4.4, b: 1.25, st: 11 };                      // iron stair in the yard behind Crown and the barber: middle, flight, width, steps
 export const SITZE = [], STRASSE_GA = { ampeln: [], schilder: [], hydranten: [], uhren: [], buegel: [], kaesten: [], post: [], muell: [], baeume: [], lampen: [], autos: [], baenke: [], tonnen: [], kegel: [], poller: [] };
 const P_ = (u, e) => ave(u, -e), T = STRASSE_GA;                                          // e: metres in front of the building line (kerb: 4)
-T.baeume.push(P_(3.5, 3), P_(16.5, 3), P_(31, 3), P_(43.5, 3), [-134, 30.1], [-117.5, 30.1], [-96, 8], [-96, -20]); T.lampen.push([...P_(10, 3.2), W_AVE], [...P_(24, 3.2), W_AVE], [...P_(37.5, 3.2), W_AVE], [...P_(50, 3.2), W_AVE], [-126, 30.2, 0], [-108, 30.2, 0], [-95.8, 17, Math.PI / 2], [-95.8, -8, Math.PI / 2], [-106, -32.2, Math.PI], [-118, -32.2, Math.PI]);
-T.hydranten.push(P_(27, 3.2), [-122, 30.2], [-95.8, -14]); T.uhren.push(...[6, 12.6, 18.9, 28.8, 34.4, 40.8, 46.6].map((u) => [...P_(u, 3.45), W_AVE])); T.buegel.push([...P_(21, 2.9), W_AVE], [-95.9, 1.6, Math.PI / 2]); T.kaesten.push([...P_(1.2, 3), W_AVE], [-103, -32, Math.PI]); T.post.push([...P_(8, 3), W_AVE], [-129.6, 30, 0]);
-T.muell.push(P_(14, 3.1), P_(40, 3.1), [-114.5, 30], [-95.9, -24]); T.baenke.push([...P_(33, 2.8), W_AVE], [...P_(45.4, 2.8), W_AVE]); T.tonnen.push([...ave(27, 9.4)], [-140.4, 13.6], [-114.6, -4.2], [-114.6, -9]);
-T.ampeln.push([...P_(-1.8, 3), W_AVE, 0], [-164.8, 30.4, 0, 1], [-157.6, -33, Math.PI, 0], [-95.6, 30.6, 0, 1]);
+T.baeume.push(P_(17.6, 3), P_(26.6, 3), P_(41, 3), [-134, 30.1], [-117.5, 30.1], [-96, 8], [-96, -20]); T.lampen.push([...P_(10, 3.2), W_AVE], [...P_(24, 3.2), W_AVE], [...P_(37.5, 3.2), W_AVE], [...P_(50, 3.2), W_AVE], [-126, 30.2, 0], [-108, 30.2, 0], [-95.8, 17, Math.PI / 2], [-95.8, -8, Math.PI / 2], [-106, -32.2, Math.PI], [-118, -32.2, Math.PI]);
+T.hydranten.push(P_(29.6, 3.2), [-122, 30.2], [-95.8, -14]); T.uhren.push(...[6, 12.6, 18.9, 28.8, 34.4, 40.8, 46.6].map((u) => [...P_(u, 3.45), W_AVE])); T.buegel.push([...P_(21, 2.9), W_AVE], [-95.9, 1.6, Math.PI / 2]); T.kaesten.push([...P_(1.2, 3), W_AVE], [-103, -32, Math.PI]); T.post.push([...P_(8, 3), W_AVE], [-129.6, 30, 0]);
+T.muell.push(P_(14, 3.1), P_(43, 3.1), [-114.5, 30], [-95.9, -24]); T.baenke.push([...P_(33, 2.8), W_AVE], [...P_(45.4, 2.8), W_AVE]); T.tonnen.push([-129.6, 15.4], [-127.4, 15.4], [-113.9, 3.4], [-114.1, -9]);
+T.ampeln.push([...P_(-1.8, 3), W_AVE, 0], [-161.2, 27.4, 0, 1], [-157.6, -33, Math.PI, 0], [-96.2, 29.8, 0, 1]);
 
-T.autos.push(...[[17.6, 5.3, 2], [30.6, 5.2, 0], [45.6, 5.3, 1]].map(([u, e, k]) => [...P_(u, e), W_AVE, k]), ...[[8, 18.8, 1], [19, 18.8, 3], [38, 18.7, 0], [51, 18.8, 2]].map(([u, e, k]) => [...P_(u, e), W_AVE + Math.PI, k]));   // parked at the kerbs
+T.autos.push(...[[17.6, 5.3, 2], [30.6, 5.2, 0], [45.6, 5.3, 1]].map(([u, e, k]) => [...P_(u, e), W_AVE, k]), ...[[21.6, 18.8, 3], [33.6, 18.7, 0]].map(([u, e, k]) => [...P_(u, e), W_AVE + Math.PI, k]));   // parked at the kerbs
 export const KIOSK = [-173.4, 0.4, 0.33];
 const lokal = (s, x, z) => [s.a[0] + s.dx * x - s.nx * -z, s.a[1] + s.dz * x - s.nz * -z];   // from the frame of a side into the world
 function plan({ k, schraeg, prisma, haken, knoten, kanten, hoehe }) {
@@ -93,7 +94,7 @@ function plan({ k, schraeg, prisma, haken, knoten, kanten, hoehe }) {
   schraeg(KIOSK[0], KIOSK[1], 3.4, 1.9, KIOSK[2], -0.5, hoehe(KIOSK[0], KIOSK[1]) + 2.7, { deckung: true, art: 'holz' });
   // ways for people and bots
   const v = (id, x, z) => lokal(HAUS_GA[id].S[0], x, z);
-  Object.assign(knoten, { ga_1: ave(-2, -2.2), ga_2: ave(7.5, -1.8), ga_3: ave(14.8, -1.8), ga_4: ave(27, -1.8), ga_5: ave(45.5, -1.6), ga_6: ave(59, -1.8), ga_7: [-164, 28.6], ga_8: [-141.3, 28.6], ga_9: [-110, 28.8], ga_a: [-97.4, 28.6], ga_b: [-97.2, -4.7], ga_c: [-97.4, -31], ga_h1: [-115, -4.7], ga_h2: [-119, 6], ga_h3: [-139.8, 13.8], ga_h4: ave(27, 15.6), ga_p: v('pizza', 7.4, -3), ga_cr: v('crown', 4.8, -1.4), ga_e: v('eule', 2.4, -2) });
+  Object.assign(knoten, { ga_1: ave(-2, -2.2), ga_2: ave(7.5, -1.8), ga_3: ave(14.8, -1.8), ga_4: ave(27, -1.8), ga_5: ave(45.5, -1.6), ga_6: ave(59, -1.8), ga_7: [-160.2, 26.4], ga_8: [-141.3, 28.6], ga_9: [-110, 28.8], ga_a: [-97.4, 28.6], ga_b: [-97.2, -4.7], ga_c: [-97.4, -31], ga_h1: [-115, -4.7], ga_h2: [-119, 6], ga_h3: [-138.6, 14.2], ga_h4: ave(27, 15.6), ga_p: v('pizza', 7.4, -3), ga_cr: v('crown', 4.8, -1.4), ga_e: v('eule', 2.4, -2) });
   kanten.push('ga_1-ga_2-ga_3-ga_4-ga_5-ga_6-ga_7-ga_8-ga_9-ga_a-ga_b-ga_c-ga_1', 'ga_b-ga_h1-ga_h2-ga_h3-ga_8', 'ga_4-ga_h4-ga_h2', 'ga_2-ga_p', 'ga_3-ga_cr', 'ga_b-ga_e');
   haken.push({ x: ave(35)[0], y: HAUS_GA.kino.dach + 1, z: ave(35)[1] }, { x: ave(15)[0], y: HAUS_GA.crown.dach + 1, z: ave(15)[1] }, { x: -161, y: HAUS_GA.zeitung.dach + 1, z: -26 });
 }

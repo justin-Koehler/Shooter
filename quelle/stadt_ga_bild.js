@@ -113,7 +113,7 @@ const EIGEN = {
       for (let i = 0; i < 4; i++) f.k(m - 1.6 - i * 0.12, m + 1.6 + i * 0.12, -1.2, -0.02 - i * 0.2, 0.3 + i * 0.32, 0.62 + i * 0.32, F(STEIN, 0.92), S.stein, 'hu', 0.02);
     });
     f.in((h.P[0][0] + h.P[1][0]) / 2, h.dach, (h.P[0][1] + h.P[1][1]) / 2, s.w, () => { f.zyl(0, -2.6, 0, 1.6, 1.1, 0.8, 10, F(STEIN), S.stein); f.kugel(0, 3.1, -2.6, 1.5, 14, F('#2f8f9a'), S.lack); for (const q of [0, 0.7]) for (let i = 0; i < 18; i++) { const R = 1.62 * Math.cos(q), P = (k) => [Math.cos(k / 9 * PI) * R, 3.1 + Math.sin(q) * 1.62, -2.6 + Math.sin(k / 9 * PI) * R]; f.stab(P(i), P(i + 1), 0.08, F(GOLD), S.metall); } });
-    lokalAuf(f, h.S[4], h.dach, () => { schrift(f, 'DAILY PULSE', 13, 1.7, -1.2, 0.3, F('#ffe9b0'), S.leucht, 0.12); for (let x = 5; x < 21; x += 2.6) { f.stab([x, 0, -1.45], [x, 3.7, -1.45], 0.1, F(EISEN), S.metall); f.stab([x, 0, -3], [x, 3, -1.5], 0.08, F(EISEN), S.metall); } for (const y of [1.5, 3.6]) f.stab([4.6, y, -1.42], [21, y, -1.42], 0.08, F(EISEN), S.metall); });
+    lokalAuf(f, h.S[3], h.dach, () => { schrift(f, 'DAILY PULSE', 13, 1.7, -1.2, 0.3, F('#ffe9b0'), S.leucht, 0.12); for (let x = 5; x < 21; x += 2.6) { f.stab([x, 0, -1.45], [x, 3.7, -1.45], 0.1, F(EISEN), S.metall); f.stab([x, 0, -3], [x, 3, -1.5], 0.08, F(EISEN), S.metall); } for (const y of [1.5, 3.6]) f.stab([4.6, y, -1.42], [21, y, -1.42], 0.08, F(EISEN), S.metall); });
   },
 };
 export function schuh(f, x, y, z, s) {   // a high sneaker, side view, toe to +x
