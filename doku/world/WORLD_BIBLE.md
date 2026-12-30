@@ -1,0 +1,44 @@
+# World Bible: Brooklyn
+
+Neueste Vorgabe zuerst: [Spielersicht](../vorgaben/spielersicht.md) (14:55, Boden und Uferpark), [Stadtplanung V3](../vorgaben/stadtplanung-v3.md) (14:50), [Umgebung](../vorgaben/umgebung-review.md) (14:29), [Brooklyn Alive](../vorgaben/brooklyn-alive.md) (13:46), [Grand Avenue](../vorgaben/grand-avenue.md) (13:44), [Map Redesign 2.0](../vorgaben/map-redesign-2.md) (13:38). Stand und Technik der Karte: [brooklyn8.md](../brooklyn8.md). Älter und nur noch als Hintergrund: [stadtlayout.md](../stadtlayout.md), [weltplan.md](../weltplan.md), [brooklyn-rueckmeldung.md](../brooklyn-rueckmeldung.md).
+
+## Was gilt
+- Die Karte bleibt 800 × 800 m und behält ihre Viertel. Die Stadt wird organischer, höher und interaktiver.
+- Zuerst ein Stück in Endqualität: Häuserblock an der Grand Avenue plus ein Abschnitt der Uferpromenade. Danach wird der Maßstab auf die Stadt übertragen.
+- Zuerst bei V3 (P0): Straßenhierarchie und Blöcke (20 bis 30 % des Rasters brechen), Übergänge, Höhen, Kartenränder, Hochbahn verbinden.
+- Himmel, Farbgebung und das Türkis bleiben.
+
+## Viertel
+| Viertel | Ziel (Justin, 15:35) |
+|---|---|
+| Downtown | Macht und Hochtechnologie |
+| The Heights | Heimat und Nachbarschaft |
+| Station 9 | Sicherheit und Gemeinschaft |
+| Riverside | Erholung und Freizeit |
+| Iron District | Schwerindustrie |
+| Ground Zero | Dimensionsanomalien |
+| Kraftwerk | Energieversorgung |
+| Bahndepot | Transport und Logistik |
+| Hafen | Handel und Kriminalität |
+
+Je Viertel entsteht eine eigene Datei nach der [Vorlage](../../templates/viertel.md). Höhen und Einzelheiten: [Stadtplanung V3, Abschnitte 5 und 7](../vorgaben/stadtplanung-v3.md).
+
+**Namen:** Das Viertel heißt Ground Zero, die AEGIS-Sperrzone darin Zone Zero. „Fracture Zone“ ist überholt. Marken: [Grand Avenue](../vorgaben/grand-avenue.md), [Stadtleben](../stadtleben.md).
+
+## Eigene Entscheidungen (von Justin nicht beurteilt)
+- Fulton Avenue bleibt eben und ist Höhe 0, weil Mission 01 dort spielt.
+- Grand Avenue ist die Diagonale vom Bahndepot zum HELIOS Tower. Musterblock zwischen Orange Street und Water Street.
+- The Heights reicht heute bis 15 m. V3 nennt 20 bis 32 m, das ist noch zu bauen.
+
+## Stand
+Musterblock in main (PR 46), Uferpark, Promenade, neues Karussell und Rasen in main. Brooklyn Bridge: Treppenturm und erstes Stück bei Riverside begehbar, der Rest ist Kulisse. Was mit ihr geschieht, ist eine offene Frage an Justin.
+
+## Bewohner, Verkehr, Züge (AI Engineer)
+Bewohner und Verkehr bewegen sich von selbst, niemand steuert sie. Schnittstellen: `verkehrsnetz()` in `quelle/stadtplan.js`, `spiel.volk` für Bewohner. Weitere Bewohnertypen und fahrende Fahrzeuge auf der großen Karte wurden für den Upload zurückgestellt.
+
+## Für Änderungen an der Karte
+- Dateien: `gelaende.js` (Höhen), `stadtplan.js` (Daten, Kollision), `stadtteile.js` (Liste), `stadt_*.js` (Viertel), `stadtbild.js` und `stadthaus.js` (Zeichnen).
+- `stadt_*.js` dürfen `brooklynhaus.js` und `brooklynplatz.js` nicht einbinden. Der Kreis bricht erst im fertigen Bündel.
+- Höchstens 190 Blöcke und Wahrzeichen (Grenze `uNah`). Tabellen je Grafikstufe immer mit `kartoffel`.
+- Nach jeder Änderung `tests/offenwelt.test.mjs` und `node werkzeuge/kartenlauf.mjs` laufen lassen. Bekannte Hänger des Kartenlaufs (x/z): -372/312, -24/-12, -240/324, -384/312.
+- Jede sichtbare Änderung auch mit `STUFE=kartoffel` in `werkzeuge/ansichten.mjs` ansehen.

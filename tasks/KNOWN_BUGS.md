@@ -1,0 +1,38 @@
+# Bekannte Fehler
+
+Pflege: QA Engineer. Neue Fehler mit Fundort und Weg zum Nachstellen eintragen. Behobenes löschen, der Verlauf steht in Git.
+
+| Schweregrad | Bedeutung (Justin, 15:35) |
+|---|---|
+| P0 | Spiel startet nicht oder Fortschritt unmöglich |
+| P1 | Zentrale Spielmechanik defekt |
+| P2 | Deutliche Einschränkung |
+| P3 | Kleiner funktionaler Fehler |
+| P4 | Sieht falsch aus |
+
+Der Schweregrad ist nicht der Vorrang in [TASKS](TASKS.md). Ausführliche Berichte: [Vorlage](../templates/fehlerbericht.md).
+
+| Schwere | Fehler | Wer | Zustand |
+|---|---|---|---|
+| P1 | **Ballast ist unverwundbar, solange sein Bremsschild steht.** `anzeige()` in `ballastspiel.js` schreibt die Schildpunkte in `held.schutz`, `held.schaden()` bricht bei `schutz > 0` vor `held.schirm` ab. Der Schild leert sich nie, das dritte Schwungrad und die Ultimate laden kaum | Gameplay Engineer | im Code bestätigt, zuerst nach dem Upload |
+| P2 | Budgets für Dreiecke und Aufrufe weit überschritten ([PERFORMANCE](../doku/technical/PERFORMANCE.md)) | World Designer, Architect | offen |
+| P3 | Taste F ist dreifach belegt ([GAMEPLAY](../doku/gameplay/GAMEPLAY.md)) | Gameplay Engineer, UI/UX | Vorrang geregelt, Bedienung unklar |
+| P4 | Button: Flicken an der Achsel verzieht sich | Character Artist | nur PR 31 |
+| P4 | 3D-Grasbüschel zu dunkel auf dem neuen Rasen | Art Director | offen |
+| P4 | Gepunktete Linien auf der Fahrbahn der Grand Avenue, vermutlich Netznähte | World Designer, Art Director | offen |
+| P3 | Ballast hat im Menü 144.000 Dreiecke statt höchstens 120.000 | Character Artist | offen |
+| P3 | Zwei bis drei Shader laden auf Niedrig erst im Spiel, kurzer Ruckler | Art Director | offen |
+| P3 | Karussellpferde im Uferpark haben keine Kollision | World Designer | offen |
+| P3 | Zerrissener Platz am Ground Zero ist schon am ruhigen Morgen zu sehen | World Designer, Story Designer | offen |
+| P3 | Startfilm erzählt noch die alte Uhrzeit 15:47 statt 08:42 | Story Designer | offen |
+| P2 | Ein FRACTURE-Lauf geht verloren, wenn man den Browser schließt | Gameplay Engineer | offen |
+| P4 | Menüfigur von Funke trägt eine ältere Waffe | Character Artist | offen |
+| P3 | Kartenlauf bleibt an vier Stellen hängen (x/z -372/312, -24/-12, -240/324, -384/312) | World Designer | offen |
+
+## Nie geprüft
+- Bildrate und Bild auf echter Grafikkarte, auch die Korrektur der schwarzen Kuppel von Patch.
+- Spielen durch einen Menschen: Stadt-Interaktionen, Schwierigkeitsgrade, FRACTURE mit den neuen Helden, HUD, offene Welt.
+- Koop und Service Worker. Wie Töne im Spiel klingen.
+
+## Lücke in den Tests
+Die Regeltests merken fehlende Bilder nicht. Bei PR 51 verschwand die nahe Stadt und alle Tests blieben grün. Deshalb nach jeder sichtbaren Änderung alle vier Grafikstufen ansehen.
