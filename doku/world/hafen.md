@@ -4,6 +4,8 @@
 
 Quellen: [Stadtplanung V3](../vorgaben/stadtplanung-v3.md), Abschnitt 5.9, und [Map Redesign 2.0](../vorgaben/map-redesign-2.md), Abschnitt 5. Bei Unterschieden gilt V3. Code: `stadt_hafen.js`. Regeln für alle Viertel: [WORLD_BIBLE](WORLD_BIBLE.md#für-alle-viertel).
 
+**Neu geplant (Vorschlag):** [Gleisplan](gleisplan.md): Hafenbahn, drei Ladegleise, Kaigleis. Er geht den Angaben zu Gleisen und Straßen unten vor, sobald Justin ihn bestätigt.
+
 ## Geschichte
 
 Hier kam die geheime HELIOS-Lieferung an, die in einem Hof mitten im Containerlabyrinth steht.

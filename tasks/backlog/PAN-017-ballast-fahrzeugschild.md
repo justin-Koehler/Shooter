@@ -2,7 +2,7 @@
 
 Entwurfsbeispiel für einen ersten spielbaren Test. Die Bezeichner sind vorgeschlagen. Es wurden keine Spieltests durchgeführt.
 
-**Zustand:** nach dem Upload, Teil des Prototyps Weltinteraktion ([TASKS](../TASKS.md)). Verantwortlich: Gameplay Engineer. Quelle: Justins Agentenpaket vom 30.12.2026.
+**Zustand:** bereit, Teil des Prototyps Weltinteraktion ([TASKS](../TASKS.md)). Verantwortlich: Gameplay Engineer. Quelle: Justins Agentenpaket vom 30.12.2026.
 
 **An unserem Projekt abgeglichen:**
 - Justins Handbuch nennt dazu Testwerte: Reichweite 3 m, höchstens 2.500 kg, Hebedauer 0,8 s, Integrität 300, Tempo 60 %. Es nennt auch das Werfen, dieser erste Test lässt es bewusst weg.

@@ -9,10 +9,22 @@
 
 Zusätzlich vorgeschlagen (Justins Handbuch, 15:35): bei 60er-Zielen sollen die langsamsten 1 % der Bilder mindestens 45 je Sekunde erreichen, kein dauerhaft wachsender Speicher, kein Stocken durch späte Shader.
 
-**Nichts davon wurde je auf einer echten Grafikkarte gemessen.** Alle Werte stammen aus einem Software-Renderer. F4 im Spiel startet den Stresstest auf dem eigenen Rechner.
+**Keiner dieser drei Rechner wurde bisher gemessen.** F4 im Spiel startet den Stresstest auf dem eigenen Rechner.
+
+## Erste Messung auf echter Grafikkarte (30.12.2026, main 2812332)
+Apple M3 Pro, Chrome, 1920 × 1080, feste Qualität, Akkubetrieb, je 10 bis 12 Sekunden. In Klammern die langsamsten 1 %.
+
+| Stufe | Uferpark | Grand Avenue | Mission 01 | FRACTURE, etwa 40 Gegner |
+|---|---|---|---|---|
+| Hoch | 53 (28) | 56 (30) | 44 (14) | 43 (12) |
+| Mittel | 105 (43) | 114 (52) | 84 (37) | 87 (25) |
+| Niedrig | 120 (106) | 120 (84) | 120 (100) | 120 (100) |
+| Kartoffel | 119 (75) | 121 (79) | 120 (100) | 120 (100) |
+
+Mehr als 120 zeigt der Bildschirm nicht. Folge: Macs starten auf Mittel statt Hoch (`quelle/stufen.js`). Ein M1 ist nicht gemessen, geschätzt sind auf Mittel 30 bis 55, sein Ziel von 60 ist also offen. Die Funde stehen in [KNOWN_BUGS](../../tasks/KNOWN_BUGS.md).
 
 ## Budgets und letzter Stresstest
-Budgets stehen in `quelle/stufen.js`. Die Messwerte sind aus [leistung-technik.md](../leistung-technik.md) und älter als die große Karte.
+Budgets stehen in `quelle/stufen.js`. Die Messwerte stammen aus einem Software-Renderer, aus [leistung-technik.md](../leistung-technik.md) und älter als die große Karte.
 
 | Stufe | Budget: Aufrufe / Dreiecke | Gemessen |
 |---|---|---|

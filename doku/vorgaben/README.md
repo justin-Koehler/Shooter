@@ -4,6 +4,11 @@ Alle vom 30.12.2026, Zeiten in Berlin, neueste zuerst. Der Text ist unverändert
 
 | Zeit | Text | Gilt für |
 |---|---|---|
+| 16:16 | [Character Art Direction 3.0](character-art-direction-3.md) | Gilt für das Aussehen der Figuren, zuerst Funke. Umbau erst nach dem Upload. |
+| 16:02 | [Spielgefühl und Gameplay Sandbox](spielgefuehl.md) | Gilt für Bewegung, Kampf, Bewohner, Ereignisse und die Sandbox um Station 9. Bei Ori Papier statt Kristall (Justin, 15:09). Lesart: Die fünf Schwierigkeitsgrade bleiben vorerst. |
+| 15:58 | [Reihenfolge der Systeme, First Playable Alpha](reihenfolge-systeme.md) | Gilt für die Reihenfolge der Arbeit und den Umfang der Alpha. Bei Ori Papier statt Kristall (Justin, 15:09). |
+| 15:54 | [Entwicklungsreihenfolge der Stadtviertel](reihenfolge-stadtviertel.md) | Gilt für die Reihenfolge und die Abnahme der Viertel. Ersetzt unseren Vorschlag in der Roadmap. |
+| 15:51 | [Eisenbahnnetz und Bahnanlagen](eisenbahnnetz.md) | Gilt für alle Bahnanlagen, den Süden der Karte und den Iron District. Bei Ori Papier statt Kristall (Justin, 15:09). |
 | 15:13 | [Virtuelles Entwicklerstudio aus KI-Agenten](agentensystem.md) | Freigegeben von Justin um 15:25 Uhr. Umsetzung: AGENTS.md im Hauptordner. |
 | 15:07 | [Character Design Bible](character-design-bible.md) | Gilt für alle Figuren. Später geändert: Oris Mantel bleibt gefaltetes Papier (Justin, 15:09), das geht vor Abschnitt 5.3. Lesart, von Justin nicht bestätigt: Auch Oris schwebende Formen sind Papier statt Kristall, und Funkes Atemschutzmaske bleibt. Umbau erst nach dem Webseiten-Upload vom 30.12. |
 | 14:55 | [First-Person Gameplay und Environment Review](spielersicht.md) | Gilt für Spielersicht, Boden und Uferpark. Später geändert: Heldenporträt und Ultimate-Symbol kommen nicht ins HUD (Justin, 14:56), das geht vor Abschnitt 8. |
