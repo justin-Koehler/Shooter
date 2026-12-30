@@ -209,7 +209,7 @@ async function start() {
   const mHafen = await lade('hafen');   // harbour kit (hafenbild.js)
   const mLeute = await lade('leute');   // people of the story events (leute.js)
   let mOri = null, heldenDatei = null; const spaeter = (n) => (heldenDatei ||= ladePaket(HELDENPAKET, import.meta.url).catch((e) => { heldenDatei = null; console.warn('helden.paket', e); return {}; })).then((p) => p[n] || null);   // figures with painted sheets come when they are needed
-  const mHelden = await lade('helden'), mAxt = await lade('axt'), mBaustelle = await lade('baustelle'), mPatch = await lade('patch'), mOriHand = await lade('ori_hand'); if (mHelden && mPatch) mHelden.held_patch = mPatch.held_patch; if (mHelden) { mHelden.held_ballast = ballastModell(); mHelden.held_chalk = chalkModell(); }   // + the prologue's site (werkzeuge/blender/baustelle.py)   // Funke's body for the shoulder view, the fire axe (werkzeuge/blender/axt.py)
+  const mHelden = await lade('helden'), mAxt = await lade('axt'), mBaustelle = await lade('baustelle'), mPatch = await lade('patch'); if (mHelden && mPatch) mHelden.held_patch = mPatch.held_patch; if (mHelden) { mHelden.held_ballast = ballastModell(); mHelden.held_chalk = chalkModell(); }   // + the prologue's site (werkzeuge/blender/baustelle.py)   // Funke's body for the shoulder view, the fire axe (werkzeuge/blender/axt.py)
   const mKampf = mKampfAlt || mLegion ? { ...(mKampfAlt || {}), ...(mLegion || {}) } : null;
   const V = vorlagen();
   if (mStadt) for (const n in mStadt) V[n] = flach(mStadt[n]);
@@ -357,7 +357,7 @@ async function start() {
   spiel.buttonDa = buttonDa; const leitung = new Freileitung((W.lichter || []).filter((p) => p.y < 9).map((p) => ({ x: p.x, z: p.z })));
   Object.assign(spiel, { heldenbild, faeuste, blitzK, bild2, kraefte, volta });
   kraefteC.volta = volta;
-  const heldenspiel = spiel.heldenspiel = baueHeldenspiel({ eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, schuss, raum, lauf, scene, handy, stufe: () => spiel.stufe || stufe, brooklyn, modelle: { button: () => ladeButton(spaeter), helden: () => mHelden, patch: () => mPatch, ori: () => ({ ...mOri, ...mOriHand }), bemalt: (n) => ladeBemalt(new URL(`bemalt/${n}.glb?v=${PAKET.bemalt[n]}`, import.meta.url).href) }, wahl: (n) => merk.hol(n), viele: () => ({ hoch: 1, mittel: 0.55 }[spiel.stufe || stufe] || 0.2),
+  const heldenspiel = spiel.heldenspiel = baueHeldenspiel({ eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, schuss, raum, lauf, scene, handy, stufe: () => spiel.stufe || stufe, brooklyn, modelle: { button: () => ladeButton(spaeter), helden: () => mHelden, patch: () => mPatch, ori: () => mOri || {}, oriHand: () => spaeter('ori_hand').then((d) => d && ladeGlb(d)), bemalt: (n) => ladeBemalt(new URL(`bemalt/${n}.glb?v=${PAKET.bemalt[n]}`, import.meta.url).href) }, wahl: (n) => merk.hol(n), viele: () => ({ hoch: 1, mittel: 0.55 }[spiel.stufe || stufe] || 0.2),
     halt: (s) => { haltBild = Math.max(haltBild, s); }, zeitlupe: (s) => { zeitlupe = Math.max(zeitlupe, s); }, schlagbild: () => bild.schlag(), haken: (GB && GB.haken) || [] });
 
   // Physik (Jolt) lädt im Hintergrund nach: Wrackteile und lose Dinge auf der Straße. Ohne sie läuft das Spiel wie bisher.

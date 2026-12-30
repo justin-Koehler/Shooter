@@ -28,11 +28,7 @@ export class Oribild {
     const fein = papierStoff({ schein: 0.2 }), P = this.papier = papierStoff({ schein: 0.16 }), K = this.kranichStoff = papierStoff({ schlag: 13, schein: 0.2 });
     // ---- vor der Kamera
     const N = this.nah = new THREE.Group(); N.visible = false; schuss.halter.add(N); this.hand = {};
-    for (const s of ['r', 'l']) {
-      const g = this.hand[s] = new THREE.Group(), w = s === 'r' ? 1 : -1; g.userData.w = w; N.add(g); if (!modelle.ori_hand) continue;
-      const o = alsObjekt(modelle.ori_hand, oriStoff); o.rotation.y = Math.PI; const fremd = o.teil && o.teil['nur_' + (s === 'r' ? 'l' : 'r')]; if (fremd) fremd.visible = false; const sp = new THREE.Group(); sp.scale.x = w; sp.add(o); g.add(sp); g.formen = []; g.werte = [0, 0, 0, 0];
-      o.traverse((x) => { if (x.isMesh && x.geometry.morphAttributes.position) { x.updateMorphTargets(); g.formen.push(x); } });
-    }
+    for (const s of ['r', 'l']) { const g = this.hand[s] = new THREE.Group(); g.userData.w = s === 'r' ? 1 : -1; N.add(g); } this.haende(modelle.ori_hand);
     this.faecher = new THREE.InstancedMesh(form('klinge'), fein, ORI.klinge.groesse); this.faecher.instanceMatrix.setUsage(THREE.DynamicDrawUsage); N.add(this.faecher);
     this.bogen = new THREE.Mesh(form('blatt'), new THREE.MeshStandardMaterial({ color: WEISS, side: THREE.DoubleSide, roughness: 0.85, emissive: WEISS, emissiveIntensity: 0.12 })); this.bogen.visible = false; N.add(this.bogen);
     this.stab = new THREE.Group(); for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(form('klinge'), fein); m.scale.set(0.7, 1, 1.15); m.position.set(0, i * 0.012, -0.12); m.rotation.y = (i - 1.5) * 0.05; this.stab.add(m); } this.stab.visible = false; this.hand.r.add(this.stab);
@@ -46,6 +42,14 @@ export class Oribild {
     this.jKopf = inst(form('drachenkopf'), P, ORI.jung.hoechstens); this.jGlied = inst(form('glied'), P, ORI.jung.hoechstens * JUNG);
     this.fuchs = this._fuchs(); this.kroete = this._kroete(0.5); this.flieger = new THREE.Mesh(form('flieger'), papierStoff({ schein: 0.22 })); for (const o of [this.fuchs, this.kroete, this.flieger]) { o.visible = false; w.add(o); o.traverse((x) => { x.castShadow = true; x.frustumCulled = false; }); }
     this.ulti = new Oriulti({ welt: w, nah: N, viele, blatt: (...a) => this.blatt(...a) }); this.hud = document.getElementById('hud'); this._baueHud();
+  }
+  // Handmodell, auch nachträglich aus helden.paket
+  haende(teile) {
+    if (!teile || this.hand.r.formen) return;
+    for (const s of ['r', 'l']) {
+      const g = this.hand[s], o = alsObjekt(teile, oriStoff); o.rotation.y = Math.PI; const fremd = o.teil && o.teil['nur_' + (s === 'r' ? 'l' : 'r')]; if (fremd) fremd.visible = false; const sp = new THREE.Group(); sp.scale.x = g.userData.w; sp.add(o); g.add(sp); g.formen = []; g.werte = [0, 0, 0, 0];
+      o.traverse((x) => { x.frustumCulled = false; x.castShadow = false; if (x.isMesh && x.geometry.morphAttributes.position) { x.updateMorphTargets(); g.formen.push(x); } });
+    }
   }
   _fuchs() {
     const g = new THREE.Group(), t = g.teil = {}, S = this.papier, neu = (n, f, x, y, z) => { const m = t[n] = new THREE.Mesh(form(f), S); m.position.set(x, y, z); g.add(m); }; neu('leib', 'fuchsleib', 0, 0, 0); neu('kopf', 'fuchskopf', 0, 0.62, -0.36); neu('schwanz', 'fuchsschwanz', 0, 0.48, 0.28); for (const [i, x, z] of [[0, 0.08, -0.2], [1, -0.08, -0.2], [2, 0.08, 0.24], [3, -0.08, 0.24]]) neu('bein' + i, 'fuchsbein', x, 0.4, z); g.scale.setScalar(1.15); return g;

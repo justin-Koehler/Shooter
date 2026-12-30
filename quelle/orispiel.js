@@ -17,6 +17,7 @@ export function baueOri(c) {
   const { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, schuss, raum, scene, handy } = c, k = spieler.k, T = TRIO.ori;
   const mag = new Magazin(), falten = new Falten(), klingen = new Klingen(), flug = new Flieger(), drache = new Drache();
   const bild = new Oribild({ schuss, scene, modelle: c.modelle.ori ? c.modelle.ori() : {}, handy, viele: c.viele || (() => 0.55) });
+  if (c.modelle.oriHand) c.modelle.oriHand().then((m) => bild.haende(m && (m.ori_hand || Object.values(m)[0]))).catch((e) => console.warn('ori_hand', e));
   const S = () => gefecht.schlacht;
   let form = 'kranich', formKuehl = 0, nahUhr = 0, kraftUhr = -1, offen = false, tasten = '', klick = null, zeit = 0, gleitet = false, klein = false, kraniche = [], fuchs = null, kroete = null, ruftUhr = 0, bissUhr = 0, summe = 0, warBereit = false, rufVoll = 0;
   let sprache = -99; const flach = new Map(), zeigt = new Map();
