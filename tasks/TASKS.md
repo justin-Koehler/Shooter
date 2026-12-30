@@ -82,7 +82,7 @@ Die Zahlen sind unsere ältere Reihenfolge. **Neuer (Justin, 15:58):** Funke und
 ## Art Director
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
-| P0 | Character Master Shader: vier Lichtstufen, Schattenfarben, Lichtkante, Rauheit je Material ([Festlegung](../doku/art/charaktershader.md)) | bereit |
+| P0 | Character Master Shader: vier Lichtstufen, Schattenfarben, Lichtkante, Rauheit je Material ([Festlegung](../doku/art/charaktershader.md)) | Funke gebaut (PR 80), Prüfung offen |
 | P0 | Haut- und Gesichtsstil (Form: Character Artist) | bereit |
 | P0 | Shader in Referenzszene und Heldenvergleich zeigen | bereit |
 | P1 | Häuser, Möbel und Fahrzeuge auf das Niveau von Funkes Waffe (Form: World Designer) | bereit |
