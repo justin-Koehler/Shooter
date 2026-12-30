@@ -1554,13 +1554,13 @@ async function start() {
       _o.set(tank.p.x, tank.p.y, tank.p.z); schuss.funkenWurf(_o, { x: 0, y: 1, z: 0 }, 20, [0.95, 0.97, 1.0], 9);
       anzeige.hinweis('Valve off!', 0.7); haltBild = 0.05; spieler.beben = Math.min(1.4, spieler.beben + 0.3);
     }
-    let n = 0, tot = 0, weg = 0, bruch = false;
+    let n = 0, tot = 0, weg = 0, platteAb = false;
     for (const g of S.gegner) {
       if (g.leben <= 0 || g.friedlich || Math.abs(g.k.y - k.y) > 3) continue;
       const dx = g.k.x - k.x, dz = g.k.z - k.z, l = Math.hypot(dx, dz) - g.a.r;
       if (l > h.reichweite || (l > 0.3 && (dx * d.x + dz * d.z) / ((l + g.a.r) * lh) < Math.cos(h.kegel))) continue;
       if (n >= h.ziele) break;
-      const r = Math.min(g.ruestung || 0, H.reisst); if (r > 0) { g.ruestung -= r; weg += r; bruch = bruch || g.ruestung <= 0; }
+      const r = Math.min(g.ruestung || 0, H.reisst); if (r > 0) { g.ruestung -= r; weg += r; platteAb = platteAb || g.ruestung <= 0; }
       S.treffe(g, h.schaden, false, false, h.schmelz ? 5 : 2, { x: d.x / lh * h.stoss, z: d.z / lh * h.stoss, y: h.schmelz || L.art === 'rutsch' ? 4 : L.art === 'sprung' ? 5 : 2 });
       if (h.brand) S.zuende(g, h.brand);
       _o.set(g.k.x - d.x / lh * g.a.r * 0.7, g.k.y + g.a.h * 0.6, g.k.z - d.z / lh * g.a.r * 0.7);
@@ -1577,7 +1577,7 @@ async function start() {
     }
     if (bruch) bruch.hieb(k.x, k.y, k.z, spieler.gier, h.reichweite, h.schaden, h.schmelz ? L.glut / 10 : h.brand ? 0.3 : 0);   // doors, glass, hydrants; only a hot blade melts metal
     if (gefecht.physik) gefecht.physik.stoss(k.x + d.x / lh * 1.6, k.y + 0.7, k.z + d.z / lh * 1.6, 2, h.schmelz ? 11 : 6, h.schaden * 0.4);
-    if (n) { funkeKlang.axtTreffer({ heiss: h.brand > 0, schwer: h.schmelz || L.art === 'oben', bruch }); if (h.schmelz || h.brand) gefuehl.ton('schmelz'); anzeige.treffer(false, tot > 0, bruch ? 'bruch' : ''); if (bruch) gefuehl.ton('bruch'); haltBild = Math.max(haltBild, h.schmelz ? 0.09 : 0.05); }
+    if (n) { funkeKlang.axtTreffer({ heiss: h.brand > 0, schwer: h.schmelz || L.art === 'oben', bruch: platteAb }); if (h.schmelz || h.brand) gefuehl.ton('schmelz'); anzeige.treffer(false, tot > 0, platteAb ? 'bruch' : ''); if (platteAb) gefuehl.ton('bruch'); haltBild = Math.max(haltBild, h.schmelz ? 0.09 : 0.05); }
     else if (dinge.length) { klang.geblockt(); haltBild = Math.max(haltBild, 0.04); }
     spieler.beben = Math.min(1.6, spieler.beben + (h.schmelz ? 0.55 : n ? 0.3 : 0.06));
     // Feuerwelle: läuft vor ihm her

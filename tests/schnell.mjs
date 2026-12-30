@@ -63,7 +63,8 @@ while (t < minuten * 60 && !fehler.length) {
       S.eingabe.feuer = !!ziel && !ziel.tuer && nd < 40;
       // the way along the walk net of the map, else straight on; blocked for a second: sideways for a while
       if (geh && !(ziel && nd < 16) && S.weg) { const p = S.weg(k.x, k.z, geh.x, geh.z); if (p) geh = p; }
-      if (i % 30 === 0) { if (geh && Math.hypot(k.x - (M.ax ?? 1e9), k.z - (M.az ?? 1e9)) < 1.2) { M.um = 45; M.dreh = (M.dreh || 0) + 1; } M.ax = k.x; M.az = k.z; }
+      if (i % 30 === 0) { if (geh && Math.hypot(k.x - (M.ax ?? 1e9), k.z - (M.az ?? 1e9)) < 1.2) { M.um = 45; M.dreh = (M.dreh || 0) + 1; if (!ziel) M.tuer = { x: geh.x, z: geh.z, n: 40 }; } M.ax = k.x; M.az = k.z; }
+      if (M.tuer && !ziel && M.tuer.n-- > 0) { sp.gier = Math.atan2(k.x - M.tuer.x, k.z - M.tuer.z); if (M.tuer.n % 20 === 10) S.eingabe.einmal.add('nahkampf'); geh = M.tuer; M.um = 0; }   // a closed wooden door: the axe opens it
       if (geh && M.um-- > 0) { const v = M.dreh % 2 ? 1 : -1, w = M.dreh % 4 < 2 ? 0.3 : -0.6, dx = geh.x - k.x, dz = geh.z - k.z, d = Math.hypot(dx, dz) || 1; geh = { x: k.x + (dz * v + dx * w) / d * 9, z: k.z + (-dx * v + dz * w) / d * 9 }; }
       if (geh && !sp.gesperrt && !S.lauf.tot) { const dx = geh.x - k.x, dz = geh.z - k.z, d = Math.hypot(dx, dz); if (d > 0.6) { sp.bewegt = 1; k.vx = dx / d * 6; k.vz = dz / d * 6; k.x += dx / d * 0.16; k.z += dz / d * 0.16; } }
       if (i % 90 === 0) S.eingabe.einmal.add('kraft');
@@ -78,7 +79,7 @@ while (t < minuten * 60 && !fehler.length) {
   if (z.ende) break;
 }
 if (process.env.BILD) { await s.evaluate(() => { const S = window.__spiel; S.bild.zeichne = window.__malen; window.__uhr += 33; const f = window.__raf; window.__raf = null; f(window.__uhr); }); await s.screenshot({ path: path.join(wurzel, 'tests/bilder', process.env.BILD + '.png') }); }
-console.log(`${z ? z.ende || 'time is up' : ''} after ${(t / 60).toFixed(1)} min of play, down ${z ? z.M.tode : '?'} times`);
+console.log(`${z ? z.ende || 'time is up' : ''}${z && z.ich ? ' at ' + z.ich : ''} after ${(t / 60).toFixed(1)} min of play, down ${z ? z.M.tode : '?'} times`);
 for (const f of fehler) console.log('  !!', f);
 await b.close(); srv.close();
 if (fehler.length) process.exit(1);
