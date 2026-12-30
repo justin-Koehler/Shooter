@@ -95,6 +95,7 @@ export async function ladeGlb(quelle) {
 
 // Bewegliches Modell als Object3D-Baum; mat(art) liefert das Material.
 export function alsObjekt(modell, mat) {
+  if (modell.baue) return modell.baue();   // Figur aus Code mit eigenem Skelett (ballastfigur.js)
   const o = new THREE.Group();
   o.name = modell.name;
   for (const t of modell.teile) { const me = new THREE.Mesh(t.geo, mat(t.art)); me.castShadow = true; o.add(me); }

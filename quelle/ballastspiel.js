@@ -60,10 +60,11 @@ export function baueBallast(c) {
     // langsam und ein Roboter im Fadenkreuz: heranziehen; im Lauf geht das Schwingen vor
     if (rob && (!ziel || (b.tempo < 8 && k.boden))) {
       const g = rob.g; b.ziehUhr = Z.abklingen; b.seilUhr = BALLAST.seil.abklingen; bild.werfen(); klang.hakenFest();
-      if (leicht(g) && S().ziehe(g, k.x, k.z, Z.tempo, 2.2 + g.a.r, k.y + 0.6)) { S().betaeube(g, 0.8 + rob.t / Z.tempo); zug = g; zug.bZug = rob.t / Z.tempo + 0.25; } else anzeige.hinweis('Too heavy for the cable', 1.2);
+      if (leicht(g) && S().ziehe(g, k.x, k.z, Z.tempo, 2.2 + g.a.r, k.y + 0.6)) { S().betaeube(g, 0.8 + rob.t / Z.tempo); zug = g; zug.bZug = rob.t / Z.tempo + 0.25; } else { bild.schwer(); zug = g; zug.bZug = 0.7; klang.kette(); anzeige.hinweis('Too heavy for the cable', 1.2); }
+      schuss.funkenWurf(_p.set(g.k.x, g.k.y + g.a.h * 0.6, g.k.z), _n.set(0, 0.6, 0), 16, WARM, 7);
       return true;
     }
-    if (ziel && b.anker(ziel, k)) { bild.werfen(); klang.hakenFest(); beben(0.15); return true; }
+    if (ziel && b.anker(ziel, k)) { bild.werfen(); klang.hakenFest(); beben(0.15); spieler.fovKick = 2; schuss.funkenWurf(_p.set(b.seil.x, b.seil.y, b.seil.z), _n.set(k.x - b.seil.x, 1, k.z - b.seil.z).normalize(), 26, WARM, 8); return true; }
     return false;
   }
 
@@ -94,7 +95,7 @@ export function baueBallast(c) {
     ramme: () => { klang.ansturm(); beben(0.3); spieler.fovKick = 5; },
     sturz: () => klang.schwung(true),
     bremse: (e) => {
-      bild.bremse(); klang.erdstoss(e.bricht); beben(0.35 + e.tempo * 0.045); c.halt(e.bricht ? 0.06 : 0.02); if (e.bricht && c.schlagbild) c.schlagbild();
+      bild.bremse(); if (spieler.wackeln) spieler.rueckstoss -= 0.03 + 0.05 * Math.min(1, e.tempo / 17); klang.erdstoss(e.bricht); beben(0.35 + e.tempo * 0.045); c.halt(e.bricht ? 0.06 : 0.02); if (e.bricht && c.schlagbild) c.schlagbild();
       const t = welle(e.radius, e.schaden, e.stoss, TUERKIS, e.bricht ? 4 : 2); heldenbild.ring(k.x, k.z, e.radius * 0.6, WARM, 0.4, 0.16, k.y);
       if (e.bricht) for (const g of t) S().betaeube(g, 0.8);
       if (t.length) { klang.marker(t.some((g) => g.leben <= 0)); anzeige.treffer(false, t.some((g) => g.leben <= 0)); }
