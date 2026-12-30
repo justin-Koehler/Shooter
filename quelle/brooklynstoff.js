@@ -1,5 +1,6 @@
 // Materials of the Brooklyn block: one painted material for everything built (number per corner, brooklynform.js S),
 // one for the ground, leaves with their own light, and the sign atlas.
+import { BODENFELD, LICHTNETZ, WIESE, bodenfeldAn } from './bodenfeld.js';
 import * as THREE from 'three';
 import { G as GM, WIND } from './material.js';
 import { HAEUSER } from './brooklynplan.js';
@@ -18,8 +19,8 @@ const MALLICHT = `uniform vec3 uRissDir; uniform float uStufe; vec3 malLicht( ve
     float m = p.z > 44.0 || p.z < -29.0 ? 0.0 : 3.75 * ( 1.0 - cos( ( 44.0 - p.z ) / 73.0 * 6.2831853 ) ), d = p.x - m + 11.0, wand = smoothstep( -0.4, 0.3, d ) * exp( -max( d, 0.0 ) / 5.5 ) * smoothstep( -34.0, -26.0, p.z ) * smoothstep( 82.0, 72.0, p.z );
     return vec3( 1.15, 0.36, 0.2 ) * wand * exp( -max( p.y, 0.0 ) / 7.0 ) * ( 0.2 + 0.8 * saturate( 0.65 * n.y - 0.75 * n.x + 0.1 ) ) * 0.42 + vec3( 0.42, 0.1, 1.0 ) * pow( saturate( dot( n, uRissDir ) * 0.9 + 0.1 ), 3.0 ) * 0.26 * uStufe
       + vec3( 0.2, 0.42, 0.95 ) * smoothstep( -0.2, -0.9, n.y ) * smoothstep( 2.5, 6.0, p.y ) * 0.55; }`;   // cool light from the street under everything that looks down
-const WELT_V = (s) => s.replace('#include <common>', '#include <common>\nattribute float aStoff; flat varying float vStoff; varying vec3 vWP; varying vec3 vWN;')
-  .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStoff = aStoff; vec4 ortP = vec4( position, 1.0 ); vec3 ortN = objectNormal;\n#ifdef USE_INSTANCING\nortP = instanceMatrix * ortP; ortN = mat3( instanceMatrix ) * ortN;\n#endif\nvWP = ( modelMatrix * ortP ).xyz; vWN = normalize( mat3( modelMatrix ) * ortN );');
+const WELT_V = (s) => s.replace('#include <common>', '#include <common>\nattribute float aStoff; flat varying float vStoff; varying vec3 vWP; varying vec3 vWN; varying vec3 vOP; varying vec3 vON;')
+  .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStoff = aStoff; vOP = position; vON = objectNormal; vec4 ortP = vec4( position, 1.0 ); vec3 ortN = objectNormal;\n#ifdef USE_INSTANCING\nortP = instanceMatrix * ortP; ortN = mat3( instanceMatrix ) * ortN;\n#endif\nvWP = ( modelMatrix * ortP ).xyz; vWN = normalize( mat3( modelMatrix ) * ortN );');
 
 // The house above the bodega falls (mission 01, szene_haus.js): 0 stands, 1 lies. Every piece sinks in lumps, from the street side first
 export const STURZ = { value: 0 };
@@ -48,13 +49,13 @@ export function mitSturz(m) {
 export function bauStoff() {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1 }); m.defines.COMIC_NAHT = 1;
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uStufe = STUFE; sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uFenster = GM.uFenster; sh.uniforms.uAnteil = GM.uAnteil; sh.uniforms.uWind = WIND; sh.uniforms.uInnen = INNEN;
+    bodenfeldAn(sh); sh.uniforms.uStufe = STUFE; sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uFenster = GM.uFenster; sh.uniforms.uAnteil = GM.uAnteil; sh.uniforms.uWind = WIND; sh.uniforms.uInnen = INNEN;
     // cloth of the awnings breathes in the wind
     sh.vertexShader = 'uniform float uWind;\n' + WELT_V(sh.vertexShader).replace('vStoff = aStoff;', 'vStoff = aStoff; if ( aStoff > 11.5 && aStoff < 12.5 ) transformed.y += ( sin( uWind * 1.7 + position.x * 1.1 + position.z * 1.7 ) + 0.5 * sin( uWind * 3.9 + position.z * 4.0 ) ) * ( 0.022 + 0.018 * sin( uWind * 0.37 + position.z * 0.1 ) );');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      flat varying float vStoff; varying vec3 vWP; varying vec3 vWN; uniform float uFenster, uAnteil;
-      const float RAUH[ 14 ] = float[ 14 ]( 0.92, 0.78, 0.8, 0.5, 0.52, 0.1, 1.0, 0.95, 0.85, 0.9, 1.0, 0.95, 0.9, 0.88 ); const float METALL[ 14 ] = float[ 14 ]( 0.0, 0.0, 0.0, 0.12, 0.35, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 );
-      float rauhPlus = 0.0; ` + RAUMLICHT + MALLICHT + ` vec3 innenLicht = vec3( 0.0 );` + RAUSCH + `
+      flat varying float vStoff; varying vec3 vWP; varying vec3 vWN; varying vec3 vOP; varying vec3 vON; uniform float uFenster, uAnteil;
+      const float RAUH[ 16 ] = float[ 16 ]( 0.86, 0.78, 0.68, 0.42, 0.28, 0.1, 1.0, 0.92, 0.85, 0.82, 1.0, 0.92, 0.9, 0.82, 0.46, 0.3 ); const float METALL[ 16 ] = float[ 16 ]( 0.0, 0.0, 0.0, 0.12, 0.35, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.45 );
+      float rauhPlus = 0.0; ` + RAUMLICHT + MALLICHT + BODENFELD + ` vec3 innenLicht = vec3( 0.0 );` + RAUSCH + LICHTNETZ + WIESE + `
       // painted bricks (doku/artbible.md, 7 and 10; Justin, 30 Dec, 13:44, section 12.1): several reds, a hand-painted light edge, uneven joints, faded areas,
       // repairs with newer stones, water marks, single broken bricks. Far away only the big tones stay
       vec3 ziegelwand( vec3 c, vec2 q ) {
@@ -88,7 +89,7 @@ export function bauStoff() {
       float lauf( float y, float oben, float l ) { return step( y, oben ) * smoothstep( oben - l, oben, y ); }
       float pinsel( vec2 q ) { return smoothstep( 0.42, 0.58, rz( q * vec2( 0.5, 0.17 ) + 0.35 * rz( q * 1.3 ) ) ); }   // broad brush strokes, two tones`).replace('#include <lights_physical_pars_fragment>', '#include <lights_physical_pars_fragment>' + ZIMMER)   // after the lights: the rooms ask for the sun
       .replace('#include <color_fragment>', `#include <color_fragment>
-      int stoff = int( vStoff + 0.5 ), raum = stoff - 13; if ( raum > 0 ) stoff = 5; vec3 eigen = diffuseColor.rgb;
+      int stoff = int( vStoff + 0.5 ), raum = stoff - 13; if ( raum > 2 ) { stoff -= 2; raum = 0; } if ( raum > 0 ) stoff = 5; vec3 eigen = diffuseColor.rgb;
       { vec3 nn = normalize( vWN ), an = abs( nn ); float u = an.y > 0.6 ? vWP.x : an.x > an.z ? vWP.z : vWP.x, v = an.y > 0.6 ? vWP.z : vWP.y; vec2 q = vec2( u, v );
         vec3 c = eigen;
         if ( stoff == 5 ) {
@@ -111,18 +112,45 @@ export function bauStoff() {
           else if ( stoff == 3 || stoff == 4 ) {   // enamel: two calm tones; the petrol steel chips in a few clear flakes
             c *= mix( 0.9, 1.08, strichP ) * ( 0.95 + 0.1 * smoothstep( 0.42, 0.58, rz( q * vec2( 2.0, 9.0 ) ) ) );
             innenLicht += ( eigen * 0.7 + 0.12 ) * mix( vec3( 0.5, 0.62, 1.0 ), vec3( 1.0, 0.8, 0.55 ), step( 0.0, dot( nn, vec3( 0.77, 0.42, -0.48 ) ) ) ) * bandglanz( normalize( vWP - cameraPosition ), nn, q ) * ( stoff == 3 ? 0.3 : 0.2 );
-            if ( eigen.g > eigen.r * 1.8 && abs( eigen.g - eigen.b ) < eigen.g * 0.4 && eigen.g > 0.05 ) {   // rust only where water runs: below plates, flanges and at the foot
-              float band = max( max( lauf( v, 0.95, 0.5 ), lauf( v, 4.3, 1.3 ) ), max( lauf( v, 7.6, 0.75 ), lauf( v, 6.3, 0.4 ) ) ), s = an.y > 0.6 ? 0.0 : rz( vec2( u * 6.5, 3.0 + floor( v / 3.4 ) * 7.0 ) ) * 0.72 + rz( vec2( u * 15.0, v * 1.3 ) ) * 0.28, a = s * ( 0.55 + 0.62 * band ), k = smoothstep( 0.7, 0.72, a ), rand = smoothstep( 0.64, 0.66, a ) - k;
-              c = mix( mix( c, c * vec3( 1.25, 1.0, 0.85 ), rand ), vec3( 0.42, 0.2, 0.12 ), k * 0.85 ); }
+            if ( eigen.g > eigen.r * 1.8 && abs( eigen.g - eigen.b ) < eigen.g * 0.4 && eigen.g > 0.05 ) {   // railway and bridges: every girder has its own past
+              float bodenY = bodenBei( vWP.xz ), hv = v - ( an.y > 0.6 ? 0.0 : bodenY ), teil = hz( floor( vWP.xz / 5.0 ) + 3.0 ), nahK = clamp( 1.5 - fwidth( u + v ) * 14.0, 0.0, 1.0 ); bool fase = eigen.g > 0.245 || abs( eigen.g - 0.158 ) < 0.01;
+              c *= mix( vec3( 0.9, 0.96, 1.05 ), vec3( 1.08, 1.03, 0.94 ), teil ); c = mix( c, mix( vec3( dot( c, vec3( 0.33 ) ) ), c, 0.7 ) * 1.14, 0.8 * smoothstep( 0.56, 0.6, rz( q * vec2( 0.35, 0.5 ) + teil * 40.0 ) ) );   // where the sun has eaten the paint
+              c *= 1.0 + 0.16 * step( 0.63, rz( q * vec2( 1.1, 7.0 ) + 30.0 ) ) * nahK;   // single light strokes of the brush
+              // rust: only where water stands and runs, below plates, flanges and at the foot; a dark core, an orange rim, thin tears below
+              float band = an.y > 0.6 ? 0.25 : max( max( lauf( hv, 0.8, 0.6 ), lauf( hv, 4.3, 1.5 ) ), max( lauf( hv, 7.6, 1.0 ), lauf( hv, 6.3, 0.6 ) ) );
+              float s = 0.5 * rz( vec2( u * 7.0, 3.0 + floor( hv / 3.4 ) * 7.0 + v * 0.5 ) ) + 0.3 * rz( vec2( u * 19.0, v * 1.6 ) ) + 0.2 * rz( q * 9.0 ), r = ( s * ( 0.4 + 0.72 * band ) + 0.12 * ( teil - 0.5 ) ) * ( 0.7 + 0.34 * smoothstep( 0.4, 0.62, rz( vec2( u * 0.8, floor( hv / 3.4 ) * 5.0 + teil * 9.0 ) ) ) );
+              float kern = smoothstep( 0.6, 0.62, r ), saum = smoothstep( 0.53, 0.545, r ) - kern; c = mix( c, mix( c, vec3( 0.5, 0.19, 0.04 ), 0.7 ), saum ); c = mix( c, mix( vec3( 0.17, 0.06, 0.02 ), vec3( 0.3, 0.11, 0.025 ), step( 0.5, rz( q * 12.0 ) ) ), kern );
+              rauhPlus += 0.28 * ( kern + saum );
+              // worn edges: bright where hands and weather polish, then the paint is off down to the red primer and the bare metal
+              if ( fase ) { float ab = rz( vec2( ( u + v ) * 3.1, u * 1.3 + teil * 20.0 ) ) * 0.65 + rz( q * 17.0 ) * 0.35; c *= 1.12; c = mix( c, vec3( 0.26, 0.1, 0.04 ), smoothstep( 0.62, 0.635, ab ) * nahK ); c = mix( c, vec3( 0.42, 0.42, 0.44 ), smoothstep( 0.71, 0.725, ab ) * nahK ); }
+              else { float fl = rz( q * 5.5 + teil * 30.0 ) * 0.7 + rz( q * 15.0 ) * 0.3; c = mix( c, c * 1.3, ( smoothstep( 0.745, 0.755, fl ) ) * nahK ); c = mix( c, vec3( 0.24, 0.09, 0.04 ), smoothstep( 0.765, 0.775, fl ) * nahK ); }   // a few flakes on the faces
+              if ( fase ) innenLicht *= 0.7;
+            }
           }
           else if ( stoff == 2 ) { float br = an.y > 0.6 ? floor( u / 0.26 ) : floor( v / 0.24 ), fu = an.y > 0.6 ? fract( u / 0.26 ) : 0.5; c *= 0.88 + 0.24 * hz( vec2( br, floor( ( an.y > 0.6 ? v : u ) / 2.3 + hz( vec2( br, 1.0 ) ) ) ) ); c *= mix( 0.62, 1.0, smoothstep( 0.0, 0.05, fu ) ); }
           else if ( stoff == 11 ) { float fu = u * 7.0 + 1.5 * rz( vec2( u * 3.0, v * 1.1 ) ), h = hz( vec2( floor( fu ), floor( v * 1.3 + hz( vec2( floor( fu ), 3.0 ) ) ) ) ); c *= mix( 0.86, 1.14, h ) * mix( 0.7, 1.0, smoothstep( 0.0, 0.16, fract( fu ) ) ); }   // bark in long painted plates
+          else if ( stoff == 10 && nn.y > 0.8 && vWP.y - bodenBei( vWP.xz ) < 0.6 ) { float fe; c = wiese( q, eigen, fe ); rauhPlus -= 0.2 * fe; }
+          else if ( stoff == 14 || stoff == 15 ) {   // 14 old painted wood, 15 brass (S.lackholz, S.messing). They live in the object's own metres, so a turning carousel keeps its paint
+            vec3 on = abs( normalize( vON ) ); vec2 p = on.y > 0.6 ? vOP.xz : ( on.x > on.z ? vOP.zy : vOP.xy ); float nahL = clamp( 1.4 - length( fwidth( p ) ) * 26.0, 0.0, 1.0 );
+            float rund = smoothstep( 5.0, 22.0, length( fwidth( vON ) ) / max( length( fwidth( vOP ) ), 1e-4 ) ), n1 = rz( p * 6.0 + vOP.y * 3.0 ), n2 = rz( p * 23.0 );   // how tightly the form bends here
+            if ( stoff == 14 ) {
+              c *= 0.9 + 0.2 * smoothstep( 0.4, 0.6, rz( p * vec2( 1.6, 7.0 ) + 2.0 * n1 ) ); c *= 1.0 - 0.14 * nahL * step( 0.62, rz( vec2( p.x * 3.0 + 0.6 * n1, p.y * 42.0 ) ) );   // brush, then the grain that shows through
+              c = mix( c, c * 1.28 + 0.02, rund * smoothstep( 0.42, 0.5, n1 ) * 0.7 ); c = mix( c, c * vec3( 0.66, 0.58, 0.72 ), smoothstep( 0.62, 0.8, rz( p * vec2( 2.3, 0.8 ) + 31.0 ) ) * 0.5 );
+              float ab = 0.62 * n1 + 0.38 * n2 + 0.13 * rund; vec3 holz = mix( vec3( 0.136, 0.044, 0.031 ), vec3( 0.26, 0.11, 0.055 ), step( 0.5, rz( vec2( p.x * 5.0, p.y * 38.0 ) ) ) );   // dark wood #673B31
+              c = mix( c, vec3( 0.8, 0.72, 0.58 ), smoothstep( 0.742, 0.752, ab ) * nahL ); c = mix( c, holz, smoothstep( 0.765, 0.775, ab ) * nahL ); rauhPlus += 0.35 * smoothstep( 0.745, 0.765, ab );
+              innenLicht += ( c * 0.6 + 0.08 ) * bandglanz( normalize( vWP - cameraPosition ), nn, p ) * 0.16;
+            } else {
+              c *= 0.86 + 0.26 * smoothstep( 0.42, 0.58, rz( p * vec2( 2.0, 11.0 ) ) ); c = mix( c, c * vec3( 0.42, 0.4, 0.36 ), 0.75 * smoothstep( 0.6, 0.78, rz( p * 3.1 + 12.0 ) + 0.2 * ( n2 - 0.5 ) - 0.2 * rund ) );   // dark patina where no hand polishes
+              c = mix( c, c * 1.5 + vec3( 0.06, 0.04, 0.0 ), rund * step( 0.4, n1 ) * 0.8 ); innenLicht += ( c * 1.1 + vec3( 0.1, 0.06, 0.015 ) ) * vec3( 1.0, 0.85, 0.55 ) * bandglanz( normalize( vWP - cameraPosition ), nn, p ) * 0.75;
+            } }
           else if ( stoff == 10 ) c *= mix( 0.86, 1.12, smoothstep( 0.45, 0.55, rz( q * 2.2 ) ) );
           else if ( stoff == 1 || stoff == 9 || stoff == 13 || stoff == 7 ) c = putzwand( c, q, stoff == 1 ? 0.55 : 1.0 );
           else c *= mix( 0.92, 1.07, strichP );
           // painted light: warm at the top, blue-violet at the foot
-          if ( nn.y < -0.5 ) c *= vec3( 0.66, 0.64, 0.8 );   // undersides stay in shade
-          if ( stoff != 8 && stoff != 12 ) { c *= mix( vec3( 0.9, 0.87, 1.02 ), vec3( 1.07, 1.03, 0.97 ), smoothstep( 0.5, 15.0, vWP.y ) ); c *= mix( vec3( 0.56, 0.5, 0.76 ), vec3( 1.0 ), smoothstep( 0.0, 1.1, vWP.y ) ); }
+          float fuss = vWP.y - bodenBei( vWP.xz );
+          if ( vWP.x > 56.0 && vWP.y < 1.2 && fuss < 0.1 && abs( nn.y ) < 0.6 || vWP.x > 56.0 && vWP.y < 0.2 && nn.y < -0.5 ) cSchein += ( c + 0.05 ) * vec3( 1.0, 0.85, 0.55 ) * lichtnetz( vec2( u, v * 0.6 ) * 0.8, uWind ) * smoothstep( 1.0, -1.4, vWP.y ) * 0.3;   // the river throws moving light on its walls and under the piers
+          if ( nn.y < -0.5 ) { c *= vec3( 0.66, 0.64, 0.8 ); cSchein += c * vec3( 0.3, 0.2, 0.12 ) * smoothstep( 14.0, 3.0, fuss ); }   // undersides stay in shade, only the bright street shines up to them
+          if ( stoff != 8 && stoff != 12 ) { c *= mix( vec3( 0.9, 0.87, 1.02 ), vec3( 1.07, 1.03, 0.97 ), smoothstep( 0.5, 15.0, fuss ) ); c *= mix( vec3( 0.5, 0.44, 0.72 ), vec3( 1.0 ), smoothstep( -0.1, 1.2, fuss ) ); cRueck += c * vec3( 0.34, 0.2, 0.12 ) * smoothstep( 4.5, 0.0, fuss ); }
         }
         diffuseColor.rgb = stoff == 6 ? vec3( 0.0 ) : c; }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = min( 1.0, RAUH[ stoff ] + rauhPlus );').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = METALL[ stoff ];')
@@ -136,8 +164,8 @@ export function bauStoff() {
 export function grundStoff() {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, polygonOffset: false }); m.defines.COMIC_NAHT = 1;
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uStufe = STUFE; sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uNass = GM.uNass; sh.vertexShader = WELT_V(sh.vertexShader);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nflat varying float vStoff; varying vec3 vWP; varying vec3 vWN; uniform float uNass;' + RAUMLICHT + MALLICHT + RAUSCH + `
+    bodenfeldAn(sh); sh.uniforms.uStufe = STUFE; sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uNass = GM.uNass; sh.vertexShader = WELT_V(sh.vertexShader);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nflat varying float vStoff; varying vec3 vWP; varying vec3 vWN; uniform float uNass;' + RAUMLICHT + MALLICHT + RAUSCH + BODENFELD + WIESE + `
       // distance to the rim of a slab with round corners, in metres
       // a puddle: the painted sky upside down in three clear tones, a cloud, dark fronts, the rift's violet; slightly wavy
       vec3 pfuetze( vec3 v, vec3 p ) { float w = 0.03 * sin( p.z * 7.0 + p.x * 3.0 ); vec3 r = vec3( v.x + w, -v.y, v.z ); float fr = 0.34 + 0.66 * pow( 1.0 + v.y, 2.0 ), rd = dot( r, uRissDir ), hoehe = r.y / length( r.xz );
@@ -234,8 +262,9 @@ export function grundStoff() {
           stein = beton( stein, q, h, hz( id + 37.0 ), hz( id + 17.0 ), mittel, nah );
           cNaht = ( 1.0 - smoothstep( 0.014, 0.036, d ) ) * ( 1.0 - fern ); c = mix( mix( c * vec3( 0.55, 0.5, 0.66 ), stein, smoothstep( 0.014, 0.036, d ) ), stein * 0.96, fern ) * mix( 0.95, 1.05, ton );
           nassen = smoothstep( 0.72, 0.74, gross ) * uNass;
-        } else if ( stoff != 14 ) c *= mix( 0.85, 1.12, ton );
-        diffuseColor.rgb = c * mix( vec3( 1.0 ), vec3( 0.62 ), nassen ); }`)
+        } else if ( stoff == 7 && c.g > c.r * 0.98 ) { float fe; c = wiese( q, c, fe ); glatt = 0.2 * fe; }
+        else if ( stoff != 14 ) c *= mix( 0.85, 1.12, ton );
+        c = bodenlicht( c, q ); diffuseColor.rgb = c * mix( vec3( 1.0 ), vec3( 0.62 ), nassen ); }`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += risslicht + diffuseColor.rgb * ( raumlicht( vWP ) + malLicht( vWP, vec3( 0.0, 1.0, 0.0 ) ) ); if ( nassen > 0.0 ) totalEmissiveRadiance += pfuetze( normalize( vWP - cameraPosition ), vWP ) * nassen + vec3( 0.5, 0.42, 0.62 ) * ufer * 0.3;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix( stoff == 0 ? 0.88 : 0.8, 0.12, nassen ) - glatt;');
   };
   m.customProgramCacheKey = () => 'brooklyn_grund';

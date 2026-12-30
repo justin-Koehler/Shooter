@@ -118,3 +118,22 @@ Zum Ansehen hält `?fx=schlag`, `?fx=tempo`, `?fx=hieb` oder `?fx=puls` den Effe
 - `anzeige.bossAuftritt(boss, kurz)` zeigt das Banner (1,45 s, kurz 0,75 s) und gibt die Dauer zurück. `anzeige.boss(boss)`: eine Platte je Phase nach `boss.grenzen`. Neuer Boss: Bild und Zeichen in `quelle/hudboss.js`.
 - Bilder aller HUD-Zustände: `node werkzeuge/hudbilder.mjs <ordner> [namen]`.
 - Bilder aller Anzeigen und Menüs: `node werkzeuge/designbilder.mjs <ordner> [namen]`.
+
+## Licht, Schatten und Material der Umgebung (Environment Review, 30.12. 14:29)
+- Stadtschatten: `brooklynlicht.js` zeichnet eine feste Karte um die Kamera und neu, sobald sie sich weit genug entfernt. Nach jedem Versetzen der Sonne deren Matrizen von Hand auffrischen, die Szene tut es nicht mehr selbst.
+- Bewegtes (`wanderschatten.js`): zweite kleine Karte um den Spieler, Stufen mittel und hoch. Jedes Kind der Szene außer der Stadt wirft dort Schatten (mit `castShadow`). Bewegliches innerhalb der Stadt bekommt `userData.wandert = true`.
+- Wolkenschatten: `WOLKENSCHATTEN` in `comic.js`. Es zählt immer der dunkelste der drei Schatten, sie addieren sich nicht.
+- Boden (`bodenfeld.js`): Abstand zum nächsten Haus, Stahl darüber und Geländehöhe für die ganze Karte. Daraus kommen dunkle Hausfüße, warmes Licht vor besonnten Wänden, Türkis unter der Hochbahn. `kontakt()` legt weiche violette Flecken um alles Kleine, ein Zeichenaufruf.
+- `cRueck` und `cSchein` (nur mit `COMIC_RUECK`): Licht von Nachbarflächen, das erste nur in der Sonne, das zweite immer.
+- Verdeckung ist blauviolett, nie grau. Konturen (`tinte()`): Figuren rund 2 px, Architektur unter 1, Ferne keine; vorstehende Kanten von Dingen werden heller statt dunkler.
+- Stahl: Fasenfarben (hellere Petroltöne) blättern an Kanten ab, Rost nur wo Wasser läuft, jeder Träger etwas anders.
+- Rasen (`WIESE` in `bodenfeld.js`): Justins Palette vom 30.12. 14:55, heller aufgetragen, weil das goldene Licht Grün schluckt. Moos, Erde und Laub entstehen um Bäume, kahle Stellen um Bänke und Laternen, beides aus den Kästen des Plans. Gilt für `S.gras` auf ebenen Flächen und Boden 7.
+- `S.lackholz` und `S.messing`: bemaltes altes Holz und Messing, rechnen in Objektkoordinaten (drehen sich mit). Zuerst am Karussell.
+
+### Offen (Stand 30.12. 15:10, Arbeit auf Justins Wunsch vor dem Upload beendet)
+- Bildrate auf echter Grafikkarte nie gemessen. Ohne Grafikkarte kostet ein Bild auf Hoch mit den neuen Schatten rund 15 % mehr, der neue Rasen ist darin nicht enthalten.
+- Karusselllicht (Review 6.1): Lampenfassungen, kleine Lichtkegel, warme Flächen auf Plattform und Boden.
+- Wind als gemeinsames Richtungsfeld für Bäume, Gras und Laub (Review 5).
+- Funkes Waffe als Maßstab für Gebäude, Möbel und Fahrzeuge: bisher nur Stahl, Rasen und Karussell nachgezogen.
+- Feine gepunktete Linien auf der Fahrbahn der Grand Avenue (vermutlich Nähte im Bodennetz, war schon vorher da).
+- Gemeinsamer Charaktershader aus dem Funke-Thread noch nicht in der Referenzszene.
