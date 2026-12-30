@@ -11,7 +11,7 @@ export const ELITE_ARTEN = {
     anlegen: 0.75, zwischen: 0.45, anlauf: 0.85, sturm: 12.5, sturmZeit: 0.95, rammSchaden: 22, lueften: 2.6, lueftBonus: 1.6, pause: [0.9, 1.5], knall: 1.6 },
   // counter: take it out first – the squad loses its formation; damage stops the call for reinforcements
   commander: { leben: 350, ruestung: 60, tempo: 4.1, r: 0.46, h: 2.0, geduckt: 1.3, reichweite: 40, halte: 22, schaden: 8, salve: 3, takt: 0.17, bolzen: 50, streu: 0.012, punkte: 420, kopf: 1.8,
-    zielen: 0.8, fest: 0.2, pause: [1.8, 2.8], befehl: 0.9, rufen: 2.0, rufStopp: 45, rufe: 2, befehlPause: [6, 8.5], weit: 28, markiert: 6, verwirrt: 5 },
+    zielen: 0.8, fest: 0.2, pause: [1.8, 2.8], befehl: 0.9, rufen: 2.0, rufStopp: 45, rufe: 2, befehlPause: [6, 8.5], weit: 42, markiert: 6, verwirrt: 5 },
   // counter: its field only halves blasts and powers from outside; shoot the generator on its back or walk in
   warden: { leben: 250, ruestung: 60, tempo: 3.0, r: 0.5, h: 2.1, reichweite: 32, halte: 14, schaden: 7, salve: 3, takt: 0.15, bolzen: 44, streu: 0.016, punkte: 450, kopf: 1.6,
     drehen: 1.9, zielen: 0.85, fest: 0.2, pause: [1.8, 2.8], feld: 8, dampf: 0.5, generator: 90 },
@@ -153,8 +153,7 @@ export const ELITE_DENKEN = {
     const trupp = S.gegner.filter((o) => o !== g && o.leben > 0 && o.a.aegis && !o.a.hollow && !o.boss && o.art !== 'turm' && Math.hypot(o.k.x - k.x, o.k.z - k.z) < a.weit);
     if (g.az === 'befehl') {
       if (g.at <= 0) {
-        if (g.sieht && g.befehlNr++ % 2) { S.markiert = a.markiert; S.e.push({ typ: 'markiert', g, t: a.markiert }); }
-        else { let i = 0; for (const o of trupp) { o.umgeht = 5; o.umUhr2 = 6; o.stelle = null; o.stelleUhr = i * 0.25; if (o.art === 'hound' || o.art === 'trooper') { o.seit = i % 2 ? 1 : -1; } i++; } S.e.push({ typ: 'ruft', g, text: 'Flank them. Move.' }); }
+        S.absprache.befehl(S, g, trupp, sp);   // absprache.js: he reads what you do
         g.befehlUhr = zufallIn(S.r, a.befehlPause); zu(g, 'fuehren', 0);
       }
       return m;
@@ -167,7 +166,8 @@ export const ELITE_DENKEN = {
     }
     if (g.az === 'gestoert') { if (g.at <= 0) zu(g, 'fuehren', 0); return m; }
     if (zieltGerade(g)) { if (zieleUndFeuere(S, g, dt, sp)) { g.feuerUhr = zufallIn(S.r, a.pause); g.stelle = null; zu(g, 'fuehren', 0); } return m; }
-    g.befehlUhr = (g.befehlUhr ?? 2.5) - dt; g.feuerUhr -= dt; g.befehlNr = g.befehlNr || 0;
+    g.befehlUhr = (g.befehlUhr ?? 2.5) - dt; g.feuerUhr -= dt;
+    if (g.befehlUhr > 0 && g.gesehen && S.absprache.eilt(S, g, trupp, sp)) g.befehlUhr = 0;
     if (g.befehlUhr <= 0 && !g.still && g.gesehen) {
       if (trupp.length < 2 && g.rufe > 0) { zu(g, 'rufen', a.rufen); g.schreck = 0; ton(S, g, 'funkruf'); return m; }
       if (trupp.length) { zu(g, 'befehl', a.befehl); ton(S, g, 'befehl'); return m; }

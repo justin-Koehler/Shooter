@@ -4,6 +4,7 @@ import { imBau, wegDurch } from './innen.js';
 import { GRENZE } from './plan.js';
 import { FUNKE } from './funke.js';
 import { GEFUEHL, feuernde } from './gefuehl.js';
+import { Absprache } from './absprache.js';
 import { Trupp, TAKTIK } from './taktik.js';
 import { AEGIS_ARTEN, aegisSchritt, aegisTreffer, aegisTod } from './aegis.js';
 import { kernZone } from './hollow.js';
@@ -64,6 +65,7 @@ export class Schlacht {
     this.zahlen = [];        // jeder Treffer { g, w, art, tot } – für die Schadenszahlen; das Spiel leert die Liste
     this.partner = null;     // co-op: the second player { x, y, z, r, h, vx, vz, boden, tot, partner: true }
     this.neuGeschosse = null;   // co-op host: robot shots of this round, sent to the guest
+    this.absprache = new Absprache(r); this.heldGlut = false;   // AEGIS squads (absprache.js); heldGlut: the player burns white-hot (main.js)
     this.trupp = new Trupp(r);   // the squad brain (taktik.js): flanking, protected people, last known spot, falling back
     this.schuetzlinge = [];      // people the player protects: [{ wer, x, y, z, r, h, schutz: true }] (set by the campaign)
     this.zeit = 0; this.markiert = 0;   // seconds of fighting; how long the Commander's mark on the player still holds
@@ -409,7 +411,7 @@ export class Schlacht {
     this.wracks = this.wracks.filter((w) => (w.t -= dt) > 0);
     this.lager = held && Math.hypot(held.vx || 0, held.vz || 0) < 1 ? this.lager + dt : 0;
     if (this.felder) this.felder = this.felder.filter((f) => (f.t -= dt) > 0);
-    this.trupp.plane(dt, this, held, e);
+    this.trupp.plane(dt, this, held, e); this.absprache.plane(dt, this);
     this._held = held && (held.k || held);
     // the squad leader's reach: robots near a living leader aim better
     this._fuehrt = null;
