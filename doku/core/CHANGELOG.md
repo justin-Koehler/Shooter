@@ -4,6 +4,9 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- Chalk: Shift ist jetzt Paint Surf, ohne Ladungen und Abklingzeit, kostet Farbe; Wandfahrt und Absprung, Brett im Bild (`chalksurf.js`)
+- Doodle viel stärker, landet mit einem Stampfer (`doodle.js`)
+- Infinity: Scrap King schwächer (`SCHROTT` in `infinity_bosse.js`)
 - Schüsse deutlich wuchtiger (Funke, Ballast, Patch, Chalk, Ori): gemeinsame Schicht `klang.wumms` mit Sättigung
 
 ## Fassung 5 · 30.12.2026 · Commit 7478076 (Build c95675a)

@@ -231,6 +231,7 @@ export class Pinselspur {
         float tr=smoothstep(.3,1.,al); float lo=.25+cF(vec2(l*3.,q*5.))*.55+bo*.3; a*=1.-smoothstep(lo-.14,lo+.02,tr*1.12); c=mix(c,c*.72+.06,smoothstep(0.,.5,al)); diffuseColor=vec4(c,a*.96); if(a<.02) discard;`, fe: 'totalEmissiveRadiance+=diffuseColor.rgb*.10*(1.-smoothstep(0.,.4,vS.z));' })];
     this.o = new THREE.Mesh(g, this.m); this.o.frustumCulled = false; this.o.receiveShadow = true; this.o.renderOrder = 1;
   }
+  get voll() { return this.P.length >= PUNKTE; }
   punkt(x, y, z) { const L = this.P[this.P.length - 1]; if (L) { const d = Math.hypot(x - L.x, z - L.z); if (d < 0.16 || this.P.length >= PUNKTE) return; this.lang += d; } this.P.push({ x, y: y + 0.025, z, l: this.lang, t: 0 }); this.neu = true; }
   schritt(dt) {
     const P = this.P, n = P.length; this.U.uEnde.value = this.lang; let lebt = false; for (const p of P) { p.t += dt; if (p.t < this.dauer) lebt = true; } if (n < 2) return lebt || !n;

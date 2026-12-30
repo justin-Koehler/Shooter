@@ -7,11 +7,13 @@
 import { karte } from './infinity_karten.js';
 
 export const BOSS = {
-  schrott: { name: 'THE SCRAP KING', titel: 'Wears whatever does not run away', art: 'brecher', leben: 3600, ruestung: 600, gross: 1.35, tipp: 'Shoot the magnets' },
+  schrott: { name: 'THE SCRAP KING', titel: 'Wears whatever does not run away', art: 'brecher', leben: 2400, ruestung: 300, gross: 1.35, tipp: 'Shoot the magnets' },
   schaffner: { name: 'THE CONDUCTOR', titel: 'Next stop: nowhere', art: 'commander', leben: 8000, ruestung: 400, gross: 1.7, tipp: 'Fight him from a train roof' },
   architekt: { name: 'THE ARCHITECT', titel: 'This street was a draft', art: 'engineer', leben: 13500, ruestung: 600, gross: 1.75, tipp: 'Watch the ground' },
   echo: { name: 'THE ECHO', titel: 'You, if you had never stopped', art: 'trooper', leben: 19000, ruestung: 800, gross: 1.06, tipp: 'It has your own cards' },
 };
+// Scrap King, am 30. Dezember abgeschwächt („der scrap king ist zu stark“): Werte eigen. nimmt: Schaden durch den Schrott; flickt: Rüstung je Magnet und Sekunde
+const SCHROTT = { hieb: 0.85, nimmt: 0.6, magnet: 55, zieht: 9, flickt: 22, voll: 1, wurf: 17, regen: 16, pause: [4.6, 3.8] };
 const ROT = [1.5, 0.3, 0.15], GOLD = [1.5, 1.1, 0.3], VIOLETT = [0.9, 0.4, 1.5], ZONEN_MAX = 40, FARBE = new Map([[ROT, 0xff3b20], [GOLD, 0xffb020], [VIOLETT, 0xa45cff]]);
 const hyp = Math.hypot;
 
@@ -30,7 +32,7 @@ export class Kampf {
   constructor(L, wer, n) {
     this.L = L; this.wer = wer; const d = L.d, B = this.B = BOSS[wer], q = L._ort(12, 20), f = L.P.plan.leben * (n > 30 ? 1.4 : 1);
     const g = this.g = d.gefecht.setze(B.art, q.x, q.z, { figur: d.figur(wer) });
-    g.a = { ...g.a, r: g.a.r * Math.min(1.4, B.gross), h: g.a.h * B.gross, ruestung: 0, schaden: g.a.schaden * (wer === 'echo' ? 0.8 : 1.3), tempo: g.a.tempo * (wer === 'echo' ? 1.5 : 1.1) }; g.k.r = g.a.r; g.k.h = g.a.h;
+    g.a = { ...g.a, r: g.a.r * Math.min(1.4, B.gross), h: g.a.h * B.gross, ruestung: 0, schaden: g.a.schaden * (wer === 'echo' ? 0.8 : wer === 'schrott' ? SCHROTT.hieb : 1.3), tempo: g.a.tempo * (wer === 'echo' ? 1.5 : 1.1) }; g.k.r = g.a.r; g.k.h = g.a.h;
     Object.assign(g, { welleN: n, geprueft: true, elite: B.name, zurueckGewesen: true, teile: null, gewarnt: true, leben: Math.round(B.leben * f), ruestung: Math.round(B.ruestung * f) }); g.max = g.leben; this.voll = g.ruestung;
     g.regel = () => this._regel();
     this.t = 0; this.uhr = 4; this.nr = 0; this.zonen = []; this.zuletzt = 0; this.alt = g.leben + g.ruestung; this.phase = 1; this.magnete = []; this.bau = []; this.zug = null; this.spaet = [];
@@ -40,7 +42,7 @@ export class Kampf {
   }
   _regel() {
     const k = this.L.d.spieler.k, g = this.g;
-    if (this.wer === 'schrott') return this.magnete.length ? 0.35 : this.offen > 0 ? 1.8 : 1;
+    if (this.wer === 'schrott') return this.magnete.length ? SCHROTT.nimmt : this.offen > 0 ? 1.8 : 1;
     if (this.wer === 'schaffner') return k.y > g.k.y + 1.2 ? 2 : 0.8;
     if (this.wer === 'architekt') return this.offen > 0 ? 1.7 : 1;
     return this.offen > 0 ? 1.5 : 1;
@@ -72,17 +74,17 @@ export class Kampf {
     const L = this.L, d = L.d, g = this.g, G = d.gefecht, k = d.spieler.k;
     if (this.magnete.length) {
       this.magnete = this.magnete.filter((m) => G.dinge.lebt(m.id)); g.starr = Math.max(g.starr || 0, 0.2);
-      g.ruestung = Math.min(this.voll * 2, g.ruestung + 70 * this.magnete.length * dt); d.bild.baender(this.magnete, g);
+      g.ruestung = Math.min(this.voll * SCHROTT.voll, g.ruestung + SCHROTT.flickt * this.magnete.length * dt); d.bild.baender(this.magnete, g);
       if (!this.magnete.length) { d.bild.baender([], g); this.offen = 6; g.ruestung = 0; g.starr = 3.5; L.K.superkraft(); L.Z(0.5); L.A.banner('ARMOUR GONE', 'Hit him now', 1.8, 'blau'); this.uhr = 6; d.knallBild(g.k.x, g.k.z, 5); }
-      else if (dran) { d.bild.baender([], g); for (const m of this.magnete) { L._dingWeg(m.id); } this.magnete = []; for (let i = 0; i < 6; i++) this.zone(k.x + Math.cos(i) * (i ? 5 : 0), k.z + Math.sin(i) * (i ? 5 : 0), 3, 1.2 + i * 0.12, 26); this.uhr = 5; }
+      else if (dran) { d.bild.baender([], g); for (const m of this.magnete) { L._dingWeg(m.id); } this.magnete = []; for (let i = 0; i < 6; i++) this.zone(k.x + Math.cos(i) * (i ? 5 : 0), k.z + Math.sin(i) * (i ? 5 : 0), 3, 1.4 + i * 0.15, SCHROTT.wurf); this.uhr = 5; }
       return;
     }
     d.bild.schrott(g, Math.min(1, g.ruestung / this.voll));
     if (!dran) return;
     if (this.nr % 3 === 1) {   // pulls scrap in
-      const n = this.phase + 2; for (let i = 0; i < n; i++) { const w = i / n * 6.283 + this.t, r = 6, x = g.k.x + Math.cos(w) * r, z = g.k.z + Math.sin(w) * r; this.magnete.push({ id: G.objekt('magnet', x, z, Math.round(90 * L.P.plan.leben)), x, z }); }
-      L.A.hinweis('He pulls scrap in – shoot the magnets!', 2.4); L.K.warnung(0); this.uhr = 9;
-    } else { for (let i = 0; i < 2 + this.phase; i++) this.zone(k.x + (Math.random() - 0.5) * i * 7, k.z + (Math.random() - 0.5) * i * 7, 3, 1.1 + i * 0.25, 24); this.uhr = this.phase === 2 ? 3 : 4; }
+      const n = this.phase + 1; for (let i = 0; i < n; i++) { const w = i / n * 6.283 + this.t, r = 6, x = g.k.x + Math.cos(w) * r, z = g.k.z + Math.sin(w) * r; this.magnete.push({ id: G.objekt('magnet', x, z, Math.round(SCHROTT.magnet * L.P.plan.leben)), x, z }); }
+      L.A.hinweis('He pulls scrap in – shoot the magnets!', 2.4); L.K.warnung(0); this.uhr = SCHROTT.zieht;
+    } else { for (let i = 0; i < 2 + this.phase; i++) this.zone(k.x + (Math.random() - 0.5) * i * 7, k.z + (Math.random() - 0.5) * i * 7, 3, 1.3 + i * 0.25, SCHROTT.regen); this.uhr = SCHROTT.pause[this.phase - 1]; }
   }
 
   // --- the Conductor

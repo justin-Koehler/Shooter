@@ -36,6 +36,7 @@ export class Controller {
       else if (i === 6) e.zweit = neu;
       else if (i === 0) e.padHoch = neu;
       else if (i === 3) e.padHieb = neu;
+      if (DRUCK[i] === 'umschalt' || DRUCK[i] === 'ausweichen') e.padWeg = neu;
     }
     if (!p) return;
     if (an(10)) e.rennen = true;   // linker Stick gedrückt: rennen
