@@ -28,7 +28,7 @@ def haut(P, N, ao, ge, mass, F=None):
     # Farbzonen
     F = mische(F, hexf('D18A4E'), .45 * vorn * weich(.030, .050, z)); F = mische(F, hexf('C4583A'), vorn * (.30 * g_(.046, -.030, .018, .013) + .34 * g_(0, -.030, .013, .010))); ohr = ge * weich(mass['ohr'][0] - .014, mass['ohr'][0] - .003, ax) * (z > -.08) * (z < .05); F = mische(F, hexf('C2553A'), .45 * ohr); F = mische(F, hexf('7E3A2C'), .55 * ohr * weich(.75, .35, ao))
     # gemaltes Licht in drei Tönen, Kante leicht pinselig: Licht, Halbton rotbraun, Schatten violettbraun
-    L = np.array([-.42, -.62, .66]); L = L / np.linalg.norm(L); d = N @ L + .07 * pin; F = mische(F, F * hexf('D08C80'), .80 * LICHT_AN * weich(.50, .46, d)); F = mische(F, F * hexf('B07880'), .85 * LICHT_AN * weich(.17, .13, d)); F = mische(F, hexf('F0AE6C'), .60 * LICHT_AN * weich(.87, .90, d)); F = mische(F, F * hexf('75506E'), .55 * weich(.55, .22, ao))
+    L = np.array([-.42, -.62, .66]); L = L / np.linalg.norm(L); d = N @ L + .07 * pin; lz = np.exp(-(ax / .036) ** 4 - ((z - mass['mund'] + .002) / .013) ** 4) * vorn; d = d + (np.maximum(d, .40) - d) * lz; F = mische(F, F * hexf('D08C80'), .80 * LICHT_AN * weich(.50, .46, d)); F = mische(F, F * hexf('B07880'), .85 * LICHT_AN * weich(.17, .13, d)); F = mische(F, hexf('F0AE6C'), .60 * LICHT_AN * weich(.87, .90, d)); F = mische(F, F * hexf('75506E'), .55 * weich(.55, .22, ao))
     # Nase: ein Licht auf dem Rücken, eine Schattenfläche auf der Seite, schlichte Nasenlöcher
     m = flaeche(Us, [(-.0030, .006), (.0010, .006), (.0022, -.020), (.0030, -.027), (-.0045, -.027), (-.0036, -.018)]); F = mische(F, hexf('ECA868'), .55 * vorn * weich(-.0008, .0006, m)); m = flaeche(Us, [(.0050, .010), (.0100, .004), (.0110, -.018), (.0170, -.032), (.0150, -.038), (.0070, -.033), (.0050, -.020)]); F = mische(F, F * hexf('B87C78'), .60 * vorn * weich(-.0010, .0008, m))
     F = mische(F, hexf('5A2A28'), .60 * vorn * (Nk[:, 2] < -.15) * g_(.0080, -.0395, .0042, .0032))
@@ -39,7 +39,7 @@ def haut(P, N, ao, ge, mass, F=None):
     if 'lid' in mass: dl = abstand(P, [mass['lid'][[i, i]] for i in range(len(mass['lid']))], .012); F = mische(F, F * hexf('A8646A'), .45 * ge * weich(.0060, .0030, dl) * (z > .002)); F = mische(F, SCHWARZ, .97 * ge * np.where(z > -.0065, weich(.0040, .0030, dl), .30 * weich(.0016, .0008, dl)))
     # Brauen: dicke, kantige Formen; rechts mit rasierter Lücke
     for s, form in ((1, BRAUE_L), (-1, BRAUE_R)):
-        m = flaeche(U, form) + .0022; de = weich(-.0004, .0005, m + .0003 * pin) * (x * s > 0) * (y < .04) * ge
+        m = flaeche(U, form) + .0032; de = weich(-.0004, .0005, m + .0003 * pin) * (x * s > 0) * (y < .04) * ge
         if s < 0: de = de * weich(.0009, .0014, np.abs((ax - .0455) - .45 * (z - .024)))
         F = mische(F, hexf('1B1119'), .98 * de); F = mische(F, hexf('3A2829'), .45 * de * weich(.0030, .0036, m) * weich(.40, .55, d)); H += 1.2 * de
     # Lippen: fast hautfarben, nur ein Hauch dunkler
@@ -70,6 +70,6 @@ def augen(P, mass):
 def haar(P, N, ao, u, v, k, farbig, hat):
     """Haar: große matte Flächen. Tiefe #100E1B, Grund #211B2C, Licht #403243, dazu wenige gemalte Striche; farbig: Türkis, zur Spitze hin heller."""
     k = np.broadcast_to(np.asarray(k, float), u.shape); q = np.stack([v * 7 + k * 3.1, u * 1.3 + k * 1.7, k * .37], 1); zug = rausch(q, 3.0, 2) * .65 + rausch(P, 95, 4) * .35; L = np.array([-.52, -.42, .74]); L = L / np.linalg.norm(L); d = N @ L + .05 * (zug - .5)
-    q2 = N @ np.array([-.72, -.30, .62]) + .03 * (zug - .5); F = np.tile(hexf('231D2B'), (len(P), 1)); F = mische(F, hexf('17121F'), weich(.24, .18, d)); F = mische(F, hexf('4B3E4A'), weich(.52, .55, d)); F = mische(F, hexf('352B45'), .8 * weich(-.45, -.52, q2)); F = mische(F, hexf('9A6A54'), .8 * LICHT_AN * weich(.90, .92, q2) * weich(.35, .5, u))
+    q2 = N @ np.array([-.72, -.30, .62]) + .03 * (zug - .5); F = np.tile(hexf('231D2B'), (len(P), 1)); F = mische(F, hexf('17121F'), weich(.24, .18, d)); F = mische(F, hexf('4B3E4A'), weich(.52, .55, d)); F = mische(F, hexf('352B45'), .8 * weich(-.45, -.52, q2)); F = mische(F, hexf('8E604E'), .7 * LICHT_AN * weich(.94, .955, q2) * weich(.35, .5, u))
     fs = weich(.26, .52, u + .30 * (zug - .5)) * farbig; T = np.tile(hexf('2BB3AC'), (len(P), 1)); T = mische(T, hexf('117F86'), weich(.30, .16, d)); T = mische(T, hexf('0E5168'), .8 * weich(-.05, -.25, d)); T = mische(T, hexf('5FD3C6'), weich(.66, .70, d)); T = mische(T, hexf('A5EDDD'), .4 * weich(.90, .95, d)); F = mische(F, T, fs)
     F = mische(F, mische(np.tile(hexf('100E1B'), (len(P), 1)), hexf('0C4A58'), .7 * fs), .92 * weich(.62, .22, ao)); return F, np.full(len(P), .92), 1.2 * zug * hat

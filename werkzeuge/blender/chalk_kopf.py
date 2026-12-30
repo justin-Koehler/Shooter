@@ -48,16 +48,16 @@ def bausch(c, R, achse, saat, mat='haar', fein=4, streck=1.05, flach=1.0, kn='ko
 def haare(S):
     L = []; g = np.random.default_rng(11); k = 0
     def setz(a, h, R, mat='haar', heb=.42, **z):
-        heb = heb - .34 * float(np.clip((abs(a) - 60) / 60, 0, 1)) - .10; L.append(bausch(S.p(a, h, R * (heb + .28 + .50 * (g.random() - .5))), R * (.86 + .30 * g.random()), norm(S.ri(a, h) + A(0, 0, .15)), len(L) + 3, mat, **z))
+        R = R * (1.10 if h > 32 else .95); heb = heb - .40 * float(np.clip((h - 48) / 25, 0, 1)) - .34 * float(np.clip((abs(a) - 60) / 60, 0, 1)) - .10; L.append(bausch(S.p(a, h, R * (heb + .28 + .50 * (g.random() - .5))), R * (.86 + .30 * g.random()), norm(S.ri(a, h) + A(0, 0, .15)), len(L) + 3, mat, **z))
     # Kranz vorn und seitlich: kippt über Stirn und Fade; er ist absichtlich ungleich
     for a, h, R, m in ((-62, 37, .0225, 'haar'), (-37, 39, .0255, 'haar'), (-10, 39, .0235, 'haar'), (14, 39, .0270, 'haar'), (45, 39, .0265, 'haar2'), (68, 37, .0235, 'haar'), (91, 34, .0240, 'haar'), (-88, 33, .0245, 'haar'), (-113, 30, .0235, 'haar'), (115, 29, .0240, 'haar'), (-137, 24, .0250, 'haar'), (139, 24, .0235, 'haar'), (-162, 19, .0240, 'haar'), (163, 19, .0250, 'haar')): setz(a, h, R, m)
     # zweite Reihe und Oberkopf: nach oben höher, vorn links am höchsten
     for a, h, R, m, he in ((-50, 55, .0290, 'haar', .75), (-20, 56, .0275, 'haar', .85), (10, 57, .0300, 'haar', .90), (42, 56, .0290, 'haar2', .95), (72, 53, .0280, 'haar', .70), (102, 49, .0275, 'haar', .60), (-82, 50, .0275, 'haar', .65), (-113, 46, .0280, 'haar', .55), (132, 43, .0285, 'haar', .55), (-143, 41, .0285, 'haar', .55), (163, 37, .0290, 'haar', .55), (-170, 38, .0265, 'haar', .55),
-                          (-45, 74, .0300, 'haar', 1.0), (0, 74, .0305, 'haar', 1.1), (45, 73, .0310, 'haar', 1.15), (90, 69, .0290, 'haar', .95), (-88, 67, .0285, 'haar', .85), (165, 57, .0300, 'haar', .75), (170, 78, .0300, 'haar', 1.0), (-110, 82, .0290, 'haar', 1.05)): setz(a, h, R, m, he)
+                          (-45, 74, .0300, 'haar', 1.0), (0, 74, .0305, 'haar', 1.1), (45, 73, .0310, 'haar', 1.15), (90, 69, .0290, 'haar', .95), (165, 57, .0300, 'haar', .75), (170, 78, .0300, 'haar', 1.0), (-110, 82, .0290, 'haar', 1.05)): setz(a, h, R, m, he)
     # kleine Knubbel an der Kontur und in den Lücken
-    for a, h, R, m in ((-33, 29, .0135, 'haar'), (78, 28, .0125, 'haar'), (-99, 23, .0125, 'haar'), (99, 24, .0130, 'haar'), (-121, 19, .0125, 'haar'), (121, 19, .0125, 'haar'), (143, 14, .0125, 'haar'), (-142, 14, .0130, 'haar'), (165, 11, .0125, 'haar'), (-166, 12, .0130, 'haar'), (-12, 46, .0150, 'haar'), (47, 47, .0150, 'haar2'), (-70, 45, .0145, 'haar'), (100, 42, .0150, 'haar'), (-126, 37, .0145, 'haar'), (156, 31, .0150, 'haar')): setz(a, h, R, m, .5, fein=3)
+    for a, h, R, m in ((-33, 29, .0135, 'haar'), (78, 28, .0125, 'haar'), (-99, 23, .0125, 'haar'), (99, 24, .0130, 'haar'), (-121, 19, .0125, 'haar'), (121, 19, .0125, 'haar'), (143, 14, .0125, 'haar'), (-142, 14, .0130, 'haar'), (165, 11, .0125, 'haar'), (-166, 12, .0130, 'haar'), (100, 42, .0150, 'haar'), (-126, 37, .0145, 'haar'), (156, 31, .0150, 'haar')): setz(a, h, R, m, .5, fein=3)
     # türkise Partie: drei Gruppen, die über seine linke Stirnseite nach vorn fallen; je eine dunkle Locke rechts der Mitte
-    for a, h, R, m, auf in ((32, 41, .0240, 'haar2', .046), (45, 32, .0205, 'haar2', .036), (34, 25, .0160, 'haar2', .030), (-9, 28, .0165, 'haar', .014), (-14, 21, .0115, 'haar', .011)): L.append(bausch(S.p(a, h, auf), R, norm(S.ri(a, h + 10) + A(0, 0, -.25)), len(L) + 3, m, kn='locke', ab=.35))
+    for a, h, R, m, auf in ((32, 41, .0240, 'haar2', .058), (44, 32, .0215, 'haar2', .052), (33, 25, .0175, 'haar2', .044), (-9, 28, .0165, 'haar', .014), (-14, 21, .0115, 'haar', .011)): L.append(bausch(S.p(a, h, auf), R, norm(S.ri(a, h + 10) + A(0, 0, -.25)), len(L) + 3, m, kn='locke', ab=.35))
     return L
 
 

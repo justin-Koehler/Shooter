@@ -82,12 +82,13 @@ def schnitze(k):
     # Mundlinie: ein sauberer Bogen, links höher; Lippen schmal
     lm = k.maske_fein('mpfb_lips.jpg', stufen=0); nn = len(lm); li = np.zeros(len(V)); li[:nn] = lm; li *= (np.abs(x) < .045) * (y < .03) * (z < -.03)
     xx = np.linspace(-.034, .034, 11); zi = np.array([np.average(z[g_], weights=li[g_]) if (g_ := (li > .4) & (np.abs(x - q) < .0055)).any() else np.nan for q in xx]); zi = ip(xx, xx[~np.isnan(zi)], zi[~np.isnan(zi)]); mitte = ip(x, xx, zi); soll = MUND + 5.0 * np.minimum(ax, .040) ** 2 + .10 * np.clip(x, -.04, .04) - .0012
-    V = V + np.stack([0 * z, 0 * z, (soll - mitte) * np.exp(-((z - mitte) / .018) ** 2) * np.exp(-(np.maximum(ax - .036, 0) / .014) ** 2) * (y < .04)], 1); z = V[:, 2] - e[2]; V = V - np.stack([0 * z, 0 * z, .30 * (z - soll) * li], 1)
+    V = V + np.stack([0 * z, 0 * z, (soll - mitte) * np.exp(-((z - mitte) / .018) ** 2) * np.exp(-(np.maximum(ax - .036, 0) / .014) ** 2) * (y < .04)], 1); z = V[:, 2] - e[2]; V = V - np.stack([0 * z, 0 * z, .50 * (z - soll) * li], 1)
     # Wangen und Lachfalten beruhigen; Lippen, Nase und Lider bleiben scharf
-    m = w(.021, .029, ax + .35 * np.maximum(MUND + .012 - z, 0)) * w(-.022, -.030, z) * w(MUND - .034, MUND - .016, z) * w(.06, .03, y); m *= 1 - np.exp(-(((ax - .024) / .013) ** 2 + ((z - MUND) / .008) ** 2) ** 2); m = .8 * np.maximum(m, 1.2 * np.exp(-((((ax - .038) / .026) ** 2) ** 2 + ((z + .0225) / .0085) ** 4)) * (y < .04)) * (zahl > 0)
+    m = w(.021, .029, ax + .35 * np.maximum(MUND + .012 - z, 0)) * w(-.022, -.030, z) * w(MUND - .034, MUND - .016, z) * w(.06, .03, y); m *= 1 - np.exp(-(((ax - .024) / .013) ** 2 + ((z - MUND) / .008) ** 2) ** 2); m = .8 * np.maximum(m, 1.2 * np.exp(-((((ax - .038) / .026) ** 2) ** 2 + ((z + .0210) / .0105) ** 4)) * (y < .04)) * (zahl > 0)
     m = np.maximum(m, .6 * w(-.062, -.078, z) * w(-.155, -.13, z) * w(.022, .034, ax) * w(.10, .06, y) * (zahl > 0))
-    m = np.maximum(m, .25 * li * w(.0015, .0060, np.abs(z - soll)) * (y < .02) * (zahl > 0))
+    m = np.maximum(m, .45 * li * w(.0015, .0060, np.abs(z - soll)) * (y < .02) * (zahl > 0))
     for _ in range(16): V = V + (np.stack([np.bincount(a[:, 0], V[a[:, 1], j], len(V)) for j in range(3)], 1) / n[:, None] - V) * m[:, None]
+    x, y, z = V[:, 0], V[:, 1] - e[1], V[:, 2] - e[2]; V = V + np.stack([0 * z, ip(z - soll, [-.004, .002], [.0008, .0036]) * li - .020 * w(-.02, -.085, z) * w(-.27, -.15, z) * w(.055, .125, y) * koerper_, 0 * z], 1)
     V = vor_auge(k, V)
     k.V = V; k.V = V + laecheln(k, *LAECHELN)
 
