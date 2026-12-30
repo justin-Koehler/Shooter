@@ -49,7 +49,7 @@ const figuren = async (liste) => { if (!liste.length) return; const s = await se
   for (const [n, o] of liste) {
     const B = await s.evaluate(async (o) => {
       const p = window.__spiel, B = p.buehne, r = p.bild.r, S = p.bild.scene; let F;
-      if (o.gegner) F = p.gegnerfigur(o.gegner); else { await B.held(o.id); F = B.figur; if (F.leben) { F.leben.schritt(0.001, {}); if (o.geste) { F.leben.spiele(o.geste[0]); for (let t = 0; t < o.geste[1]; t += 0.05) F.leben.schritt(0.05, { menue: true }); } } else for (const j in F.teil) { F.teil[j].position.copy(F.teil[j].userData.p0); F.teil[j].quaternion.copy(F.teil[j].userData.q0); } if (o.gesicht) B.gesicht.zeige(o.gesicht, 0.5, 9); }
+      if (o.gegner) F = p.gegnerfigur(o.gegner); else { await B.held(o.id); F = B.figur; if (F.leben) { F.leben.geste = null; F.leben.pause = 99; F.leben.t = 0; F.leben.schritt(0.001, {}); if (o.geste) { F.leben.spiele(o.geste[0]); for (let t = 0; t < o.geste[1]; t += 0.05) F.leben.schritt(0.05, { menue: true }); } } else for (const j in F.teil) { F.teil[j].position.copy(F.teil[j].userData.p0); F.teil[j].quaternion.copy(F.teil[j].userData.q0); } if (o.gesicht) B.gesicht.zeige(o.gesicht, 0.5, 9); }
       for (const [j, w] of Object.entries(o.pose || {})) if (F.teil[j]) { const e = F.rotation.clone().set(...w), q = F.quaternion.clone().setFromEuler(e); F.teil[j].quaternion.multiply(q); }
       const eltern = F.parent, alt = new Map(); for (const x of S.children) if (!x.isLight) { alt.set(x, x.visible); x.visible = false; } S.add(F); F.visible = true;
       const Y = 60; F.position.set(0, Y, 0); F.rotation.set((o.kipp || [0])[0], o.dreh + Math.PI + 331 * Math.PI / 180, (o.kipp || [0, 0])[1], 'YXZ'); F.updateMatrixWorld(true);

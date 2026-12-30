@@ -11,9 +11,10 @@ const $ = (id) => document.getElementById(id);
 
 // Wappen der Helden (eigene Zeichnungen)
 export const WAPPEN = {
-  funke: `<svg viewBox="0 0 120 120"><g stroke="#0a0c12" stroke-width="4" stroke-linejoin="round">
-    <path d="M60 6 L70 46 L112 40 L76 62 L96 104 L60 78 L24 104 L44 62 L8 40 L50 46 Z" fill="#fff7c2"/>
-    <circle cx="60" cy="58" r="16" fill="#3fd0ff"/><circle cx="60" cy="58" r="6" fill="#fff"/></g></svg>`,
+  funke: `<svg viewBox="0 0 120 120"><g stroke="#1d0d44" stroke-width="4" stroke-linejoin="round">
+    <path d="M62 4 C68 20 90 24 92 46 C98 42 99 34 98 28 C112 46 114 72 100 92 C90 108 76 114 60 114 C44 114 30 108 20 92 C8 72 14 52 28 38 C28 48 32 54 38 56 C36 34 54 26 62 4 Z" fill="#ff7a1f"/>
+    <path d="M60 42 L88 54 V78 Q86 98 60 107 Q34 98 32 78 V54 Z" fill="#ffc857"/></g>
+    <text x="60" y="94" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="900" font-style="italic" font-size="50" fill="#1d0d44">9</text></svg>`,
   granit: `<svg viewBox="0 0 120 120"><g stroke="#0a0c12" stroke-width="4" stroke-linejoin="round">
     <path d="M60 6 L106 32 L106 84 L60 112 L14 84 L14 32 Z" fill="#3b3632"/>
     <path d="M34 50 h52 v30 q0 14 -14 14 h-24 q-14 0 -14 -14 Z" fill="#5a524b"/>

@@ -78,6 +78,6 @@ def infinity():   # the city in the portal, in it the next city with the next po
 def koop():
     o = verlauf(druck(ort('koop', G), 0.3, 0.4), (120, 40, 60), 0.4, True, 0.7).convert('RGBA'); o = Image.alpha_composite(o, strahlen(G, (360, 520), GOLD, 54, 0.3, 190, 4)); o = Image.alpha_composite(o, knall(G, (360, 500), 330, 210, 15, (255, 122, 31))); o = Image.alpha_composite(o, knall(G, (360, 500), 285, 180, 15, (255, 214, 107), 2)); sichern(o.convert('RGB'), 'modus-koop-o', 82)
     W = Image.new('RGBA', G)
-    for n, h, x, y in [('patch_sprung', 330, 250, 60), ('ballast_kampf', 560, -40, 300), ('funke_kampf', 500, 360, 350)]: setz(W, rand(schein(druck(gross(figur(n), h=h), 0.22, 0.4)), 5, 4), x, y)
+    for n, h, x, y in [('patch_sprung', 300, 262, 40), ('ballast_kampf', 540, 40, 275), ('funke_kampf', 450, 340, 365)]: setz(W, rand(schein(druck(gross(figur(n), h=h), 0.22, 0.4)), 5, 4), x, y)
     sichern(W, 'modus-koop')
 for n in (sys.argv[2].split(',') if len(sys.argv) > 2 else ['tafeln', 'story', 'frei', 'infinity', 'koop']): globals()[n]()
