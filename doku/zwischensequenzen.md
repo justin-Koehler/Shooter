@@ -33,6 +33,88 @@ Regeln: `frei` = bis dahin behält der Spieler die Kontrolle. `kurz` = Einstieg 
 Überspringen: Leertaste halten. Wer im System reduzierte Bewegung eingestellt hat, bekommt den Film beim Start nicht.
 Ist eine Szene noch nicht geladen, spielt die einfache Fassung aus `schnitte`; Goliath tritt dann auf wie zuvor. Im Koop spielt die Goliath-Szene nicht.
 
+## Justins Urteil zur ersten Fassung (30.12.2026, 10:34, im Wortlaut)
+
+Die Richtung der Cutscenes gefällt mir deutlich besser als die der Abschlussseite. Besonders die Kombination aus Comic-Panels und echten 3D-Ingame-Sequenzen passt zu PANTHEON. Daraus könnte eine eigene visuelle Handschrift entstehen.
+
+Anhand der Einzelbilder sehe ich allerdings noch einiges an Verbesserungspotenzial.
+
+**1. Das Intro – eine lebendige Comicseite.** Die beigefarbenen Seiten mit den einzelnen Bildern sind eine gute Grundlage, wirken aber noch etwas leer. Ich würde ergänzen:
+
+* Leicht strukturierte, cremeweiße Papieroberfläche.
+* Unregelmäßige, schwarze Panel-Rahmen.
+* Dezente Druckraster und Schraffuren.
+* Handgezeichnete Bewegungslinien.
+* Gelbe Erzählerkästen mit kräftiger Typografie.
+* Figuren, die teilweise über die Panelgrenzen hinausragen.
+* Parallaxenbewegungen zwischen Vorder- und Hintergrund.
+
+Der wichtigste Übergang: Die Kamera fährt in das letzte Comic-Panel hinein. Die Konturen lösen sich auf und das Bild geht nahtlos in die dreidimensionale Spielwelt über.
+
+**2. Funke – hier fällt das Charaktermodell auf.** Gerade bei den Nahaufnahmen wird sichtbar, dass die Umgebung hochwertiger wirkt als das Gesicht von Funke. Ich würde verbessern:
+
+* Anatomisch ausgearbeitete Gesichtszüge.
+* Bewegliche Augenbrauen und Augenlider.
+* Natürlichere Blickrichtungen.
+* Modellierten Vollbart mit einzelnen Haargruppen.
+* Sichtbare Lippenbewegungen bei Dialogen.
+* Kleine Kopfbewegungen beim Sprechen.
+* Stofffalten an der Feuerwehruniform.
+* Gebrauchsspuren am Helm.
+* Dezente Rußspuren im Gesicht.
+
+Die Nahaufnahmen müssen qualitativ überzeugen, weil der Spieler dort besonders auf die Figur achtet.
+
+**3. Kameraführung.** Viele Einstellungen wirken auf dem Sammelbild sehr frontal. Ich würde mehr mit filmischer Bildkomposition arbeiten.
+
+| Situation | Kameraperspektive |
+|---|---|
+| Brooklyn vor der Katastrophe | Langsame Kamerafahrt über die Dächer |
+| Feuerwache | Perspektive auf Augenhöhe eines Kindes |
+| Funke erhält den Notruf | Nahaufnahme des Funkgeräts |
+| Dimensionsriss öffnet sich | Spiegelung im Helmvisier oder Schaufenster |
+| Funke greift zur Axt | Detailaufnahme seiner Hand |
+| Helden stellen sich auf | Langsame Fahrt aus niedriger Perspektive |
+| Goliath erscheint | Kamera knapp über dem Asphalt |
+| Kampf beginnt | Nahtloser Übergang in die Ego-Perspektive |
+
+**4. Goliaths Auftritt – der stärkste Teil.** Die letzten Bilder gefallen mir am besten. Der Größenunterschied, die Feuerwache und das Boss-Artwork funktionieren bereits gut. Ich würde seinen Auftritt noch bedrohlicher inszenieren.
+
+* Sekunde 0–2: Die Musik verstummt. Kleine Steine auf dem Asphalt beginnen zu zittern.
+* Sekunde 2–4: Ein gewaltiger Fuß schlägt neben einem AEGIS-Soldaten auf. Eine Druckwelle schleudert Staub zur Seite.
+* Sekunde 4–6: Die Kamera fährt langsam an Goliaths Körper nach oben. Hydraulikzylinder bewegen sich. Die Kühlung öffnet sich.
+* Sekunde 6–8: Sein rotes Visier aktiviert sich. Er dreht seinen Kopf direkt zum Spieler.
+* Sekunde 8–10: Das Bild friert für einen kurzen Moment ein. Der Hintergrund verwandelt sich in eine rot-schwarze Comicgrafik. GOLIATH / AEGIS SIEGE PLATFORM 01 / „Civilian protection protocol revoked.“
+
+Danach schlägt Goliath seine Faust in den Boden und der Spieler übernimmt unmittelbar die Kontrolle.
+
+**5. Rauch und Zerstörung.** Die Rauchwolke vor der Feuerwache wirkt momentan sehr kompakt und kugelförmig.
+
+* Unterschiedlich große Rauchschichten.
+* Bodennaher Staub.
+* Einzelne Betonfragmente.
+* Durchscheinende Sonnenstrahlen.
+* Langsam herabfallende Trümmer.
+* Sichtbare Einschlagstelle.
+* Kurzzeitig vibrierende Fensterscheiben.
+* Aufgescheuchte Tauben.
+
+**6. Das PANTHEON-Logo.** Die Einstellung mit den drei Helden und dem Logo ist eine sehr gute Idee für das Ende des Intros. Ich würde daraus einen echten Titelmoment machen:
+
+* Funke steht vorne in der Mitte.
+* Ballast leicht versetzt hinter ihm.
+* Patch schwebt oder steht seitlich auf einem Fahrzeug.
+* Der Dimensionsriss öffnet sich vollständig.
+* Die Umgebung wird kurz langsamer.
+* Goldene Fragmente setzen das PANTHEON-Logo zusammen.
+* Das Hauptmotiv des Soundtracks setzt ein.
+
+Anschließend geht die Kamera direkt hinter Funke und in die Ego-Perspektive über.
+
+**7. Bewertung anhand des Sammelbildes.** Storytelling-Konzept 9, Comic-Intro 7, Brooklyn 9, Kameraeinstellungen 7, Gesicht von Funke 5, Goliath-Modell 9, Bossinszenierung 8, Titelmoment 8 (je von 10).
+
+Animationen, Timing und Sound kann ich anhand der Einzelbilder noch nicht bewerten. Ich würde jetzt vor allem in Charakteranimationen, Gesichter, Kameraführung und Beleuchtung investieren. Die grundlegende Inszenierung steht bereits. Besonders die Verbindung zwischen Comicseiten und der spielbaren 3D-Welt könnte zu einem Markenzeichen von PANTHEON werden.
+
 ## Justins Konzept im Wortlaut
 
 Ja, unbedingt. Aber PANTHEON braucht kurze, außergewöhnlich inszenierte Cutscenes, die zu unserem Comic-Look passen. Gerade unsere Story mit Funke, Ballast, Patch und der Fracture bietet dafür enormes Potenzial.

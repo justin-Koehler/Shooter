@@ -48,13 +48,16 @@ class Gesicht {
       const c = m.geometry.attributes.color, p = m.geometry.attributes.position, treffer = [];
       for (let i = 0; i < c.count; i++) { const n = FARBE[_f.setRGB(c.getX(i), c.getY(i), c.getZ(i)).getHexString()]; if (n && p.getZ(i) > 0.02) treffer.push([n, i]); }
       if (!treffer.length) continue;
-      m.geometry = m.geometry.clone(); const t = { p: m.geometry.attributes.position, ruhe: m.geometry.attributes.position.array.slice(), n: {} }; this.teile.push(t);
+      m.geometry = m.geometry.clone(); const t = { c: m.geometry.attributes.color, farbe: m.geometry.attributes.color.array.slice(), p: m.geometry.attributes.position, ruhe: m.geometry.attributes.position.array.slice(), n: {} }; this.teile.push(t);
       for (const [n, i] of treffer) (t.n[n] || (t.n[n] = [])).push(i);
     }
     const mitte = (n, wenn = () => true) => { let k = 0; const s = V(); for (const t of this.teile) for (const i of t.n[n] || []) { _a.fromArray(t.ruhe, i * 3); if (wenn(_a)) { s.add(_a); k++; } } return k ? s.divideScalar(k) : null; };
     const auge = mitte('iris'); this.da = !!(auge && mitte('lippen'));
     if (!this.da) return;
     this.x0 = auge.x; this.mundY = mitte('lippen').y; this.brauY = [-1, 1].map((s) => mitte('brauen', (v) => (v.x - auge.x) * s > 0) || auge);
+    // the pupils have the colour of the brows: what lies on an eye belongs to the eye
+    for (const t of this.teile) { const B = t.n.brauen || [], auf = B.filter((i) => t.ruhe[i * 3 + 1] < auge.y + 0.0105); if (auf.length) { t.n.brauen = B.filter((i) => t.ruhe[i * 3 + 1] >= auge.y + 0.0105); t.n.iris = [...(t.n.iris || []), ...auf]; } }
+    this.brauY = [-1, 1].map((s) => mitte('brauen', (v) => (v.x - auge.x) * s > 0) || auge);
     this.augen = [-1, 1].map((s) => mitte('iris', (v) => (v.x - auge.x) * s > 0));
     // lids: a cap over each eye that turns down; mouth: a dark hollow behind the lips
     const st = new THREE.MeshStandardMaterial({ color: new THREE.Color(haut).multiplyScalar(0.9), roughness: 0.7 }); st.defines.COMIC_GLATT = 1; st.defines.COMIC_FIGUR = 1;
@@ -62,8 +65,12 @@ class Gesicht {
     this.hoehle = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshBasicMaterial({ color: 0x2a0d10 })); const l = mitte('lippen'); this.hoehle.position.set(l.x, l.y - 0.004, l.z - 0.012); kopf.add(this.hoehle);
     this.zeige({});
   }
+  // soot on brow, cheeks and nose, k 0..1: painted into the colours of this scene's own copy of the head
+  russ(k) {
+    if (!this.da) return; for (const t of this.teile) { const C = t.c; if (!C) continue; const A = C.array, R = t.farbe, P = t.ruhe; for (let i = 0; i < C.count; i++) { const j = i * 3; _f.setRGB(R[j], R[j + 1], R[j + 2]); let d = 0; if (_f.getHexString() === 'd99a72') { const x = P[j] - this.x0, y = P[j + 1] - this.mundY, n = Math.sin(x * 160 + 1) * Math.sin(y * 210 + x * 90) * 0.5 + 0.5, fleck = (a, b, r) => klemm(1.25 - Math.hypot(x - a, (y - b) * 1.25) / r); d = klemm(Math.max(fleck(0.048, 0.03, 0.026), fleck(-0.04, 0.062, 0.024) * 0.9, fleck(0.012, 0.085, 0.022) * 0.8, fleck(-0.052, 0.022, 0.017) * 0.8)) * (0.45 + 0.55 * n) * 0.72 * k; } A[j] = R[j] * (1 - d) + 0.035 * d; A[j + 1] = R[j + 1] * (1 - d) + 0.03 * d; A[j + 2] = R[j + 2] * (1 - d) + 0.035 * d; } C.needsUpdate = true; }
+  }
   // brauen −1 (down, stern) … 1 (up, surprised); zorn 0..1; lid 0 open … 1 shut; mund 0..1 open; laecheln −1..1; x, y: where the eyes look, −1..1
-  zeige({ brauen = 0, zorn = 0, lid = 0, mund = 0, laecheln = 0, x = 0, y = 0 }) {
+  zeige({ brauen = 0, zorn = 0, lid = 0, mund = 0, laecheln = 0, breit = 0, x = 0, y = 0 }) {
     if (!this.da) return;
     for (const t of this.teile) {
       const A = t.p.array, R = t.ruhe;
@@ -71,12 +78,12 @@ class Gesicht {
       for (const i of t.n.iris || []) { const j = i * 3; A[j] = R[j] + x * 0.0055; A[j + 1] = R[j + 1] + y * 0.0045; }
       for (const n of ['lippen', 'bart']) for (const i of t.n[n] || []) {
         const j = i * 3, u = klemm((this.mundY + 0.002 - R[j + 1]) / 0.012), seite = klemm(Math.abs(R[j] - this.x0) / 0.03), vorn = n === 'lippen' ? 1 : klemm((R[j + 2] - 0.02) / 0.05) * klemm((0.16 - R[j + 1]) / 0.03);
-        A[j + 1] = R[j + 1] - mund * 0.017 * u * vorn * (1 - 0.55 * seite * (n === 'lippen' ? 1 : 0)) + laecheln * 0.006 * (seite * seite - 0.25) * vorn * (n === 'lippen' ? 1 : 0.6); A[j + 2] = R[j + 2] - mund * 0.003 * u * vorn;
+        A[j + 1] = R[j + 1] - mund * 0.017 * u * vorn * (1 - 0.55 * seite * (n === 'lippen' ? 1 : 0)) + laecheln * 0.006 * (seite * seite - 0.25) * vorn * (n === 'lippen' ? 1 : 0.6); A[j + 2] = R[j + 2] - mund * 0.003 * u * vorn + Math.max(0, -breit) * 0.004 * vorn * (n === 'lippen' ? 1 : 0.3); A[j] = R[j] + (R[j] - this.x0) * breit * 0.16 * vorn * (n === 'lippen' ? 1 : 0.35);
       }
       t.p.needsUpdate = true;
     }
     const zu = klemm(0.16 + 0.84 * lid + 0.1 * zorn - 0.08 * Math.max(0, brauen)); for (const [i, l] of this.lider.entries()) l.rotation.set(-0.55 + zu * 1.75, 0, (i ? 1 : -1) * 0.22 * zorn);
-    this.hoehle.scale.set(0.016 + 0.002 * mund, 0.001 + 0.0095 * mund, 0.008); this.hoehle.visible = mund > 0.04;
+    this.hoehle.scale.set((0.016 + 0.002 * mund) * (1 + breit * 0.2), 0.001 + 0.0095 * mund, 0.008); this.hoehle.visible = mund > 0.04;
   }
 }
 
