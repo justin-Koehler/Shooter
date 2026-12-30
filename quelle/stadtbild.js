@@ -39,7 +39,17 @@ function boden() {
   // quay walls down to the water
   for (const [x0, x1, z, n] of [[57.4, 250, -80, 1], [57.4, 150, 128, -1], [250, 330, -205, 1]]) f.quad([x0, -3, z], [x1, -3, z], [x1, BORD_S, z], [x0, BORD_S, z], F('#8d8578'), 5, [0, 0, n]);
   for (const [x, z0, z1] of [[57.4, -80, 128], [250, -205, -80], [150, 128, 380]]) f.quad([x, -3, z0], [x, -3, z1], [x, BORD_S, z1], [x, BORD_S, z0], F('#8d8578'), 5, [1, 0, 0]);
+  for (const [x0, x1, z0, z1] of [[-1100, -430, -420, 1100], [-430, 57.4, 380, 1100], [57.4, 150, 380, 520]]) f.quad([x0, 0.02, z1], [x1, 0.02, z1], [x1, 0.02, z0], [x0, 0.02, z0], F('#a89a94'), 1, [0, 1, 0]);
   const me = new THREE.Mesh(f.geometrie(), grundStoff()); me.name = 'st_grund'; me.receiveShadow = true; return me;
+}
+
+// Brooklyn goes on behind the edge of the map, to the west and south: rows of simple houses that nobody reaches
+function umland() {
+  const L = [], r = lcg(88), z0 = Object.keys(ARTEN).filter((k) => 'zb'.includes(k[0]));
+  const zeile = (x, z, a, len) => { let u = 0; while (u < len - 7) { const k = r() < 0.03 ? 't2' : z0[r() * z0.length | 0], w = ARTEN[k].w; if (u + w > len + 2) { u += 3; continue; } L.push({ art: k, x: x + Math.cos(a) * u, z: z - Math.sin(a) * u, a }); u += w; } };
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 11; j++) { const x = -448 - i * 74, z = -410 + j * 86; zeile(x, z + 68, Math.PI / 2, 68); if (i < 3) zeile(x - 42, z, -Math.PI / 2, 68); }
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 6; j++) { const x = -430 + j * 90, z = 398 + i * 74; zeile(x + 72, z, Math.PI, 72); if (i < 2) zeile(x, z + 42, 0, 72); }
+  return L;
 }
 
 const lampe = (f) => { const c = F('#1f4a4c'); f.zyl(0, 0, 0, 0.5, 0.2, 0.13, 8, c, S.metall); f.zyl(0, 0, 0.5, 4.5, 0.075, 0.055, 7, c, S.metall, ''); f.stab([0, 4.4, 0], [0, 4.75, 0.9], 0.07, c, S.metall); f.k(-0.17, 0.17, 4.5, 4.78, 0.75, 1.2, c, S.metall, 'u', 0.04); f.k(-0.13, 0.13, 4.46, 4.5, 0.8, 1.15, F('#ffdf9f'), S.leucht); };
@@ -61,6 +71,7 @@ export class Stadt {
     // landmarks: one mesh each near by, in the far mesh of their field otherwise
     this.teile = TEILE.map((T, i) => { const nr = P.anzahl + i, f = new Form(), g = new Form(), k = 'teil' + Math.floor(T.x0 / KASTEN) + ',' + Math.floor(T.z0 / KASTEN), w = fern.get(k) || fern.set(k, { f: new Form(), b: [] }).get(k); T.nah(f, { schilder, glas: g }); T.fern(w.f); while (w.b.length < w.f.s.length) w.b.push(nr);
       const geo = f.geometrie(), h = sortiere(geo), me = new THREE.Mesh(geo, stoff); me.name = 'st_teil_' + T.id; me.castShadow = me.receiveShadow = true; me.matrixAutoUpdate = false; me.visible = false; welt.add(me); return { T, nr, me, h }; });
+    for (const h of umland()) { const A = ARTEN[h.art], k = 'um' + Math.floor(h.x / 400) + ',' + Math.floor(h.z / 400), g = fern.get(k) || fern.set(k, { f: new Form(), b: [] }).get(k); g.f.mit(M(h.x, 0, h.z, h.a), () => baueFern(g.f, A, h.art)); while (g.b.length < g.f.s.length) g.b.push(127); }
     for (const g of fern.values()) { const geo = g.f.geometrie(); geo.setAttribute('aBlock', new THREE.Float32BufferAttribute(g.b, 1)); const me = new THREE.Mesh(geo, fs); me.name = 'st_fern'; me.matrixAutoUpdate = false; welt.add(me); }
     this.felder = Array.from({ length: P.anzahl }, () => ({ x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity })); for (const h of P.haeuser) { const q = this.felder[h.block]; q.x0 = Math.min(q.x0, h.box.x0); q.x1 = Math.max(q.x1, h.box.x1); q.z0 = Math.min(q.z0, h.box.z0); q.z1 = Math.max(q.z1, h.box.z1); }
     // small things
