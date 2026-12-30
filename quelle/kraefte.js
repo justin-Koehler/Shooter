@@ -9,7 +9,6 @@ import { Superkraft, SUPER, Haken, HAKEN, Frost, FROST, Kurbel, KURBEL, Schatten
 import { ziele } from './schuss.js';
 
 const V = () => new THREE.Vector3();
-const AUGE = 1.66;
 const GELB = [1.0, 0.78, 0.3], EIS = [0.55, 0.9, 1.0], ROT = [1.0, 0.55, 0.22], GRUEN = [0.45, 1.0, 0.68];
 
 // c: { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, bild2, schuss, raum, lauf, blaster, faeuste, blitzK, handy }
@@ -63,7 +62,7 @@ export function baueKraefte(c) {
   };
   const endeSuper = () => {
     const H = superHeld; superHeld = null;
-    held.faktor = 1; gefecht.zeitF = 1; blaster.takt = 0.105; spieler.auge = AUGE;
+    held.faktor = 1; gefecht.zeitF = 1; spieler.auge = spieler.augeGrund;
     if (H === 'schatten') klang.zeitlupe(false);
     if (H) klang.superEnde();
   };
@@ -73,8 +72,8 @@ export function baueKraefte(c) {
     if (ganz) { superK.neu(); warBereit = false; } else { superK.aktiv = 0; }
     haken.neu(); frost.neu(); kurbel.neu(); schatten.neu();
     schadenAlt = S.schadenSumme; anker = null; zugRob = null; zoomAn = false; takt = 0;
-    spieler.zug = null; spieler.tempoF = 1; spieler.rutscht = false; spieler.fovPlus = 0; spieler.auge = AUGE; eingabe.zoomF = 1;
-    held.faktor = 1; gefecht.zeitF = 1; gefecht.blind = null; blaster.takt = 0.105;
+    spieler.zug = null; spieler.tempoF = 1; spieler.rutscht = false; spieler.fovPlus = 0; spieler.auge = spieler.augeGrund; eingabe.zoomF = 1;
+    held.faktor = 1; gefecht.zeitF = 1; gefecht.blind = null;
     B.leeren(); bild2.leise(); klang.froststrahl(false); klang.zeitlupe(false);
     Object.assign(Z, { anker: null, zugRob: null, wirbel: false, sturm: false, mech: false, zeitlupe: false, gewitter: false, bergzorn: false, ueberladung: false });
     anzeige.zustand({});
@@ -85,7 +84,8 @@ export function baueKraefte(c) {
   // --- je Runde
   const schritt = (dt, darf, H) => {
     const k = spieler.k, frei = lauf.art === 'frei';
-    const neuH = H !== 'funke' && H !== 'granit' && H !== 'volta', q = eingabe.war('super');
+    if (HELDEN[H].mass) { schadenAlt = S.schadenSumme; superK.ladung = 0; spieler.tempoF = 1; if (!superHeld) held.faktor = 1; if (H !== 'funke') return; }   // das Trio lädt selbst (heldenspiel.js, funke.js)
+    const neuH = H !== 'funke' && H !== 'granit' && H !== 'volta', q = H !== 'funke' && eingabe.war('super');   // Funkes Q: main.js
     // die alten drei lesen Rechtsklick, C und R selbst (main.js); bei den neuen hier
     const rechts = neuH ? eingabe.war('rechts') : false, cT = neuH ? eingabe.war('ausweichen') : false, rT = neuH ? eingabe.war('nachladen') : false;
 
@@ -349,7 +349,7 @@ export function baueKraefte(c) {
 
   // --- Zuschläge für die alten drei Helden (main.js fragt hier nach)
   // Impulsblaster: voller Schaden bis 22 m, dann Abfall bis 55 % bei 50 m
-  const funkeSchaden = () => { const b = FUNKE.gewehr.schaden * (c.brenner ? c.brenner.faktor : 1); return (w) => b * (w <= 22 ? 1 : w >= 50 ? 0.55 : 1 - 0.45 * (w - 22) / 28); };   // overheat: +5 % per hit in a row
+  const funkeSchaden = () => { const b = FUNKE.gewehr.schaden * (c.brenner ? c.brenner.faktor : 1); return (w) => b * (w <= 22 ? 1 : w >= 50 ? 0.55 : 1 - 0.45 * (w - 22) / 28); };   // Hitze: bis +60 %
   // Granit im Bergzorn: jeder Schlag schickt eine Druckwelle hinterher
   const granitSchlag = (e) => {
     return;   // Bergzorn gibt es nach der Bibel nicht mehr (Überkraft ist jetzt die Kontrollierte Sprengung)
@@ -363,7 +363,11 @@ export function baueKraefte(c) {
   const ab = (uhr, voll) => 1 - Math.min(1, Math.max(0, uhr / voll));
   // je Fähigkeit: { a: 0..1 (1 = bereit), an: läuft gerade, n: Stückzahl }
   const chips = (H) => {
-    if (H === 'funke') { const b = c.brenner; return [{ a: !b ? 1 : b.ueberhitzt ? ab(b.ablassUhr, FUNKE.ablassen.abklingen) : Math.min(0.99, b.stufen / FUNKE.ablassen.ab), n: b && b.stufe ? b.stufe : undefined }, { a: b ? ab(b.flaschenUhr, FUNKE.flasche.abklingen) : 1 }, { a: 1, an: spieler.tempo > 7 && spieler.k.boden }]; }
+    if (H === 'funke') {
+      const b = c.brenner; if (!b) return [{ a: 1 }, { a: 1 }, { a: 1 }];
+      return [{ a: b.ueberhitzt ? ab(b.ablassUhr, FUNKE.ablassen.abklingen) : Math.min(0.99, b.stufen / FUNKE.ablassen.ab) }, { a: b.reserveWeg < FUNKE.flasche.reserve ? 1 : ab(b.flaschenUhr, FUNKE.flasche.abklingen), n: FUNKE.flasche.reserve ? (b.flaschenUhr <= 0 ? 1 : 0) + FUNKE.flasche.reserve - b.reserveWeg : undefined },
+        { a: b.ladungen > 0 ? 1 : ab(b.rutschUhr, FUNKE.rutschen.laden), an: !!spieler.slide, n: b.ladungen }];
+    }
     if (H === 'granit') return [{ a: held.erschoepft ? 0.2 : 1, an: faeuste.block }, { a: ab(faeuste.ansturmUhr, FAUST.ansturm.abklingen), an: faeuste.ansturm > 0 }, { a: ab(faeuste.erdUhr, FAUST.erdstoss.abklingen) }];
     if (H === 'volta') { const v = c.volta; return v ? [{ a: ab(v.sprungUhr, VOLTA.sprung.abklingen), an: v.imSprung }, { a: v.stab ? 1 : ab(v.stabUhr, VOLTA.stab.abklingen), an: !!v.stab }] : []; }
     if (H === 'haken') return [{ a: ab(haken.greifUhr, HAKEN.greif.abklingen), an: haken.zieht > 0 }, { a: ab(haken.zugUhr, HAKEN.zug.abklingen) }];

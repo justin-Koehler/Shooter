@@ -1,6 +1,7 @@
 // Die Anzeige im Spiel: Lebensenergie, Trefferzeichen, Auftrag, Funk, Wellen, Endgegner, Karte.
 import { GRENZE, PARK, blockRect } from './plan.js';
-import { SYMBOL, WAFFENBILD } from './hudzeichen.js';
+import { SYMBOL, WAFFENBILD, MAUS_RECHTS } from './hudzeichen.js';
+import { PORTRAET } from './menuebild.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -8,7 +9,7 @@ export class Anzeige {
   constructor() {
     this.hud = $('hud');
     this.e = {};
-    for (const id of ['rot', 'woher', 'marker', 'auftrag', 'auftrag-text', 'auftrag-weg', 'pfeil', 'meter', 'welle', 'welle-text', 'welle-rest', 'bossleiste', 'boss-name', 'boss-titel', 'boss-zahl', 'boss-balken', 'boss-nach', 'boss-haltung', 'boss-haltung-balken', 'sieg', 'sieg-gross', 'sieg-klein', 'gefallen-klein', 'leben-nach', 'ausdauer', 'ausdauer-balken',
+    for (const id of ['rot', 'woher', 'marker', 'heilung', 'auftrag', 'auftrag-text', 'auftrag-weg', 'pfeil', 'meter', 'welle', 'welle-text', 'welle-rest', 'bossleiste', 'boss-name', 'boss-titel', 'boss-zahl', 'boss-balken', 'boss-nach', 'boss-haltung', 'boss-haltung-balken', 'sieg', 'sieg-gross', 'sieg-klein', 'gefallen-klein', 'leben-nach', 'ausdauer', 'ausdauer-balken',
       'banner', 'banner-gross', 'banner-klein', 'leben', 'leben-balken', 'leben-zahl', 'punkte', 'funk', 'funk-wer', 'funk-text', 'gefallen', 'hinweis', 'karte', 'combo', 'combo-x', 'combo-n', 'combo-balken']) this.e[id] = $(id);
     this.alt = {};
     this.rot = 0; this.woher = 0; this.markerUhr = 0; this.bannerUhr = 0; this.funkUhr = 0; this.funkVoll = ''; this.funkN = 0; this.hinweisUhr = 0;
@@ -25,29 +26,35 @@ export class Anzeige {
   held(h) {
     this.heldId = h.id;
     this.hud.className = (this.hud.className.replace(/\s*held-\w+/g, '') + ' held-' + h.id).trim();
+    this.hud.classList.toggle('ulti-eigen', h.super.ladung === 'eigen');
     this.hud.style.setProperty('--heldfarbe', h.farbe);
-    $('leben-name').textContent = h.name.toUpperCase();
-    $('ausdauer').style.display = h.id === 'funke' ? 'none' : '';   // bible v2: Funke has no stamina
+    $('leben-name').textContent = h.name.toUpperCase(); $('leben-bild').innerHTML = h.id === 'funke' ? PORTRAET : ''; $('super-name').textContent = h.super.name;
+    $('ausdauer').style.display = h.ausdauer === false ? 'none' : '';   // bible v2: Funke has no stamina
     $('waffe-name').textContent = h.waffe;
-    $('waffe-bild').innerHTML = WAFFENBILD[h.id] || WAFFENBILD.funke; $('waffe-bild').title = h.waffe;
+    $('waffe-bild').innerHTML = h.waffenbild || WAFFENBILD[h.id] || WAFFENBILD.funke; $('waffe-bild').title = h.waffe;
     // Fähigkeiten-Leiste: ein Feld je Fähigkeit; am Handy tragen die Knöpfe Name und Füllstand
     const C = $('chips'), KNOPF = { RMB: 't-schild', C: 't-weg', V: 't-weg', R: 't-laden', E: 't-laden', Shift: 't-weg' };
     C.textContent = '';
-    for (const id of Object.values(KNOPF)) { const k = $(id); k.classList.remove('chipk', 'aktiv', 'da'); k.style.removeProperty('--fuell'); }
+    for (const id of [...Object.values(KNOPF), 't-kraft']) { const k = $(id); k.classList.remove('chipk', 'aktiv', 'da'); k.style.removeProperty('--fuell'); }
     $('t-laden').textContent = 'RELOAD';
+    // Funke rennt von selbst: der Laufknopf wird zum Nahkampf, der Schildknopf zum Zielen
+    $('t-rennen').textContent = h.autoRennen ? 'MELEE' : 'RUN'; $('t-rennen').dataset.knopf = h.autoRennen ? 'nahkampf' : 'rennen';
+    if (h.autoRennen) { $('t-schild').textContent = 'AIM'; $('t-schild').classList.add('da'); }
     this.chipEl = h.chips.map((c) => {
       const d = document.createElement('div'); d.className = 'chip';
       const i = document.createElement('i'), b = document.createElement('b'), u = document.createElement('u');
-      i.textContent = c.taste === 'RMB' ? 'RM' : c.taste;
+      if (c.taste === 'RMB') i.innerHTML = MAUS_RECHTS; else i.textContent = c.taste;
       // tile shows the symbol; the name stays as a tooltip and for screen readers
-      if (SYMBOL[c.symbol]) b.innerHTML = SYMBOL[c.symbol]; else b.textContent = c.name;
+      const zeichen = SYMBOL[c.symbol] || (/^<svg/.test(c.symbol || '') && c.symbol); if (zeichen) b.innerHTML = zeichen; else b.textContent = c.name;
       d.title = c.name; d.setAttribute('aria-label', c.name);
       d.append(i, b, u); C.append(d);
-      const knopf = c.touch ? $(KNOPF[c.taste]) : null;
+      const knopf = c.touch ? $(c.knopf || KNOPF[c.taste]) : null;
       if (knopf) { knopf.textContent = c.touch; knopf.classList.add('chipk', 'da'); }
       return { d, u, knopf, name: c.touch, alt: '' };
     });
-    $('super-name').textContent = h.super.name;
+    // the ultimate: six energy cells in a tile, as on the rifle
+    $('super').title = h.super.name; $('super').setAttribute('aria-label', h.super.name); $('super').classList.toggle('ohne', !!h.super.ohneTaste);
+    this.zellenEl = Array.from({ length: 6 }, () => document.createElement('s')); $('super-ring').replaceChildren(...this.zellenEl); this.zellenFremd = false; this.alt.zellen = null;
     $('t-super').style.display = h.super.ohneTaste ? 'none' : '';   // Funke: no Q, his flamethrower is the white heat
     this.alt.super = null; this.alt.munition = null; this.alt.zust = null;
   }
@@ -65,15 +72,24 @@ export class Anzeige {
       if (c.knopf) { c.knopf.style.setProperty('--fuell', w + '%'); c.knopf.classList.toggle('aktiv', !!s.an); if (s.n !== undefined) c.knopf.textContent = c.name + ' ' + s.n; }
     });
   }
+  // six cells: stand 0..6 with fraction, zustand 'laden' | 'bereit' | 'aktiv'
+  zellen(stand, zustand, eigen = false) {
+    if (!eigen) { if (!this.zellenFremd) $('super').classList.remove('ohne'); this.zellenFremd = true; }
+    const w = Math.round(Math.max(0, Math.min(6, stand)) * 10), key = zustand + w;
+    if (!this.zellenEl || this.alt.zellen === key) return;
+    this.alt.zellen = key;
+    $('super').className = (zustand === 'laden' ? '' : zustand) + ($('super').classList.contains('ohne') ? ' ohne' : '');
+    $('leben-bild').classList.toggle('ulti', zustand === 'aktiv');
+    this.zellenEl.forEach((z, i) => { const f = Math.max(0, Math.min(10, w - i * 10)); z.style.setProperty('--f', f * 10 + '%'); z.classList.toggle('ganz', f === 10); });
+  }
   // Superkraft: ladung 0..100; aktiv = verbleibender Anteil 0..1, solange sie läuft
   superkraft(ladung, bereit, aktiv, taste) {
     const w = aktiv > 0 ? Math.round(aktiv * 50) * 2 : Math.floor(ladung), key = (aktiv > 0 ? 'a' : bereit ? 'b' : '') + w;
     if (this.alt.super === key) return;
     this.alt.super = key;
-    const el = $('super'), t = $('t-super');
-    el.className = aktiv > 0 ? 'aktiv' : bereit ? 'bereit' : '';
-    el.style.setProperty('--fuell', w + '%'); t.style.setProperty('--fuell', w + '%');
-    $('super-zahl').textContent = aktiv > 0 ? '' : bereit ? taste : w;
+    const t = $('t-super');
+    if (!this.zellenFremd) this.zellen(w * 0.06, aktiv > 0 ? 'aktiv' : bereit ? 'bereit' : 'laden', true);
+    t.style.setProperty('--fuell', w + '%');
     t.classList.toggle('bereit', bereit && !(aktiv > 0));
   }
   // Schleier über dem Bild: Zielfernrohr, Tarnung, Zeitlupe, Schneesturm, Kampfanzug
@@ -87,13 +103,16 @@ export class Anzeige {
   }
 
   modus(art) {
-    this.hud.className = 'modus-' + art + (this.heldId ? ' held-' + this.heldId : ''); this.alt.zust = null; document.body.classList.remove('zeitlupe');
+    this.hud.className = 'modus-' + art + (this.heldId ? ' held-' + this.heldId : '') + (this.hud.classList.contains('ulti-eigen') ? ' ulti-eigen' : ''); this.alt.zust = null; document.body.classList.remove('zeitlupe');
     this.ziel(''); this.weg(null); this.boss(null); this.e.sieg.classList.remove('an'); this.welle(null); this.punkte(null); this.combo(0); this.gefallen(false);
     this.funkUhr = 0; this._an('funk', false); this.bannerUhr = 0; this._an('banner', false);
     this.rot = 0; this.woher = 0;
   }
 
   leben(held) {
+    const alles = held.leben + held.panzer;
+    if (this.alt.alles > 0 && alles - this.alt.alles > (held.max + held.panzerMax) * 0.04 && !this.alt.war0) { this.geheilt(this.alt.alles / (held.max + held.panzerMax), alles / (held.max + held.panzerMax)); if (this.beiHeil) this.beiHeil(); }
+    this.alt.war0 = held.tot; this.alt.alles = alles;
     const au = Math.round(held.ausdauer / held.ausdauerMax * 100);
     if (this.alt.ausdauer !== au) { this.alt.ausdauer = au; this.e['ausdauer-balken'].style.width = au + '%'; }
     if (this.alt.leer !== held.erschoepft) { this.alt.leer = held.erschoepft; this.e.ausdauer.classList.toggle('leer', held.erschoepft); }
@@ -108,25 +127,36 @@ export class Anzeige {
     const lp = this._lp || (this._lp = document.getElementById('leben-panzer'));
     if (lp) { lp.style.left = gl.toFixed(1) + '%'; lp.style.width = (p / voll * 100).toFixed(1) + '%'; }
     this.e['leben-zahl'].textContent = z;
-    if (this.alt.max !== voll) { this.alt.max = voll; this.e['leben-zahl'].dataset.max = Math.round(voll); this.e.leben.style.setProperty('--zellen', Math.max(4, Math.min(30, Math.round(voll / 10)))); }
-    this.e.leben.classList.toggle('knapp', a < 0.3);
+    if (this.alt.max !== voll) { this.alt.max = voll; this.e['leben-zahl'].dataset.max = Math.round(voll); this.e.leben.style.setProperty('--zellen', Math.max(4, Math.min(14, Math.round(voll / 35)))); }
+    this.e.leben.classList.toggle('knapp', a < 0.3 && !held.tot); this.e.leben.classList.toggle('tot', !!held.tot);
   }
 
   // Der Held wurde getroffen. winkel: Richtung des Angreifers zur Blickrichtung (0 = vorn, + = rechts), stark 0..1
   schaden(winkel, stark) {
     // Justin (9 Dec): the red must match the hit – a scratch barely shows, a heavy blow fills the edge
     const k = Math.max(0, Math.min(1, stark));
-    this.rot = Math.min(0.85, this.rot + k * 0.5);
+    this.rot = Math.min(0.85, this.rot + k * 0.5); this.miene('aua', 380);
     this.woherK = Math.max(this.woher > 0 ? this.woherK || 0 : 0, 0.3 + 0.7 * k);
     this.woher = 0.6 + 0.6 * k;
     this.e.woher.style.transform = `rotate(${winkel.toFixed(2)}rad)`;
   }
 
-  // panzer: the shot hit armour (less goes through) – short grey-blue ticks
-  treffer(kopf, tot, panzer = false) {
-    this.markerUhr = tot ? 0.32 : 0.14;
-    this.e.marker.className = tot ? 'tot an' : kopf ? 'kopf an' : panzer ? 'panzer an' : 'an';
+  // art: '' | 'panzer' (blue, short) | 'schild' (cyan) | 'bruch' (blue, bursts); prall: the round had bounced – a turquoise angle beside it
+  treffer(kopf, tot, art = '', prall = false) {
+    if (!tot && this.markerUhr > 0 && this.markerTot) return;   // a kill is not wiped by the next round
+    this.markerTot = tot; this.markerUhr = tot ? 0.32 : art === 'bruch' ? 0.24 : 0.14;
+    const n = (tot ? 'tot' : art === 'bruch' ? 'bruch' : kopf ? 'kopf' : art) + (prall ? ' prall' : '') + ' an';
+    this.e.marker.className = n;
+    if ((tot || art === 'bruch') && this.e.marker.animate) this.e.marker.animate([{ transform: 'scale(1.9)' }, { transform: 'scale(1)' }], { duration: 130, easing: 'ease-out' });
   }
+  // a real portion of health came back (not the slow regeneration)
+  // the portrait reacts for a moment: 'aua' or 'heil'
+  miene(art, ms) { const b = $('leben-bild'); clearTimeout(this._miene); b.classList.remove('aua', 'heil'); b.classList.add(art); this._miene = setTimeout(() => b.classList.remove(art), ms); }
+  geheilt(von = 0, bis = 0) {
+    this.miene('heil', 900);
+    const s = $('leben-heil'); s.style.left = (von * 100).toFixed(1) + '%'; s.style.width = (Math.max(0, bis - von) * 100).toFixed(1) + '%';   // the part that came back, in mint
+    if (s.animate) s.animate([{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], { duration: 900, easing: 'ease-out' });
+    const h = this.e.heilung; if (h && h.animate) h.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 0 }], { duration: 650, easing: 'ease-out' }); }
 
   banner(gross, klein = '', dauer = 2.6, art = '') {
     this.e.banner.className = art + ' an'; this.alt['banner.an'] = true;
@@ -231,7 +261,7 @@ export class Anzeige {
     if (this.alt.bossH !== h) { this.alt.bossH = h; this.e['boss-haltung-balken'].style.width = h + '%'; }
     const bruch = b.zustand === 'taumelt';
     if (this.alt.bossVoll !== bruch) { this.alt.bossVoll = bruch; this.e['boss-haltung'].classList.toggle('gebrochen', bruch); }
-    if (this.alt.bossP2 !== b.phase) { this.alt.bossP2 = b.phase; this.e.bossleiste.classList.toggle('p2', b.phase === 2); }
+    if (this.alt.bossP2 !== b.phase) { this.alt.bossP2 = b.phase; this.e.bossleiste.classList.toggle('p2', b.phase >= 2); }
   }
 
   sieg(name) {

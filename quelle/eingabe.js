@@ -23,7 +23,7 @@ export class Eingabe {
     addEventListener('keydown', (e) => {
       if (e.repeat) return;
       this.tasten.add(e.code);
-      const m = { Space: 'sprung', KeyR: 'nachladen', KeyF: 'flug', KeyT: 'zeit', KeyG: 'wetter', KeyV: 'nahkampf', KeyO: 'qualitaet', KeyQ: 'super', KeyM: 'karte', Escape: 'pause', KeyP: 'pause', KeyE: 'kraft', Enter: 'weiter', KeyC: 'ausweichen' }[e.code];
+      const m = { Space: 'sprung', KeyR: 'nachladen', KeyF: 'schau', KeyU: 'flug', KeyT: 'zeit', KeyG: 'wetter', KeyV: 'nahkampf', KeyO: 'qualitaet', KeyQ: 'super', KeyM: 'karte', Escape: 'pause', KeyP: 'pause', KeyE: 'kraft', Enter: 'weiter', KeyC: 'ausweichen' }[e.code];
       if (m) this._druck(m);
       if (e.code === 'Digit1') this._druck('waffe1'); else if (e.code === 'Digit2') this._druck('waffe2');   // rifle / axe (Funke)
       if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') this._druck('umschalt');
@@ -59,7 +59,7 @@ export class Eingabe {
           else if (k === 'rennen') this.rennen = !this.rennen;
           else if (k === 'schild') { this.zweit = true; this.zweitId = t.identifier; this._druck('rechts'); }
           else if (k === 'sprung') { this._druck(k); this.hochTouch = true; this.hochId = t.identifier; }
-          else this._druck(k);
+          else { this._druck(k); if (k === 'nahkampf') this.hiebId = t.identifier; }
           continue;
         }
         if (t.clientX < innerWidth * 0.42 && this.stick.id === null) {
@@ -88,6 +88,7 @@ export class Eingabe {
         if (t.identifier === this.stick.id) { this.stick.id = null; this.vor = this.seit = 0; this.stickZeigen && this.stickZeigen(false); }
         if (t.identifier === this.blick.id) this.blick.id = null;
         if (t.identifier === this.feuerId) { this.feuerId = null; this.feuer = false; }
+        if (t.identifier === this.hiebId) this.hiebId = null;
         if (t.identifier === this.zweitId) { this.zweitId = null; this.zweit = false; }
         if (t.identifier === this.hochId) { this.hochId = null; this.hochTouch = false; }
       }
@@ -121,6 +122,8 @@ export class Eingabe {
   war(name) { return this.einmal.delete(name); }
   // Vorgemerkte Eingabe (Bibel, Nachsicht): ging die Aktion gerade nicht, bleibt der Druck kurz gemerkt.
   halte(name) { const z = this.zeit.get(name); if (z !== undefined && performance.now() - z <= GEFUEHL.puffer * 1000) this.einmal.add(name); }
+  // gehalten? (Knopf oder Taste einer Aktion)
+  haelt(name) { return this.hiebId != null || (name === 'nahkampf' && this.tasten.has('KeyV')); }
   hoch() { return this.tasten.has('Space') || this.hochTouch; }
   runter() { return this.tasten.has('KeyC') || this.tasten.has('ControlLeft'); }
 }

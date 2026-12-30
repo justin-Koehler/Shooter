@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const wurzel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const typ = { '.html': 'text/html', '.js': 'text/javascript', '.glb': 'model/gltf-binary', '.png': 'image/png', '.json': 'application/json' };
+const typ = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.glb': 'model/gltf-binary', '.png': 'image/png', '.json': 'application/json' };
 const srv = http.createServer((q, a) => {
   const p = path.join(wurzel, decodeURIComponent(q.url.split('?')[0].replace(/^\/$/, '/index.html')));
   if (!p.startsWith(wurzel) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { a.statusCode = 404; a.end('fehlt'); return; }
@@ -29,7 +29,7 @@ for (const a of ansichten) {
   s.on('pageerror', (e) => fehler.push('Seitenfehler: ' + e.message));
   s.on('console', (m) => { if (m.type() === 'error' && !/404|Failed to load resource/.test(m.text())) fehler.push('Konsole: ' + m.text()); });
   const t0 = Date.now();
-  await s.goto(`http://localhost:${port}/?${process.env.MENUE ? "" : "auto=1&"}stufe=${process.env.STUFE || 'hoch'}&${par}`);
+  await s.goto(`http://localhost:${port}/?${process.env.MENUE ? "intro=0&" : "auto=1&"}stufe=${process.env.STUFE || 'hoch'}&${par}`);
   await s.waitForFunction('window.__bereit === true', null, { timeout: parseInt(process.env.LADEZEIT || '240000') });
   const warten = parseInt(process.env.WARTEN || '1500');
   await s.waitForTimeout(warten);

@@ -16,7 +16,7 @@ const en = (n) => n.toLocaleString('en-US');
 
 export class PlatzLauf {
   constructor(d) {
-    this.d = d; this.P = null; this._alt = {};
+    this.d = d; this.P = null; this._alt = {}; this.wort = 'Wave'; this.titel = 'Plaza Waves';
     this.fern = (t, m = {}) => { if (d.fern) d.fern({ t, ...m }); };
     this.A = {}; this.K = {};
     for (const f of ANZEIGE) this.A[f] = (...a) => {
@@ -51,7 +51,7 @@ export class PlatzLauf {
     const P = this.P, d = this.d, s = P.s;
     s.schritt(dt);
     d.gefecht.schlacht.mehr = s.schaden;
-    d.held.max = P.max0 + s.mehrLeben;
+    d.held.max = P.max0 + s.mehrLeben * (d.held.mass || 1);
     const g = d.gerettet();
     if (g > P.gerettet) { P.gerettet = g; s.dazu(300); this.A.hinweis('Saved!  +20 health  +300', 1.8); }
     const lebend = d.gefecht.lebend(), schwarm = d.gefecht.schwarmLebend();
@@ -64,10 +64,11 @@ export class PlatzLauf {
     this._hud(lebend);
   }
 
+  _plan(n) { return platzWelle(n); }   // Infinity (infinityspiel.js) brings its own
   _start() {
-    const P = this.P, d = this.d, pl = P.plan = platzWelle(++P.welle);
+    const P = this.P, d = this.d, pl = P.plan = this._plan(++P.welle);
     P.drops = pl.drops.slice(); P.dropUhr = 0; P.laeuft = true; P.bake = null;
-    this.A.banner(`Wave ${P.welle}`, `${pl.name} – ${pl.text}`, pl.boss || pl.neu ? 3.6 : 2.8, pl.boss ? 'rot' : pl.neu ? 'blau' : '');
+    this.A.banner(`${this.wort} ${P.welle}`, `${pl.name} – ${pl.text}`, pl.boss || pl.neu ? 3.6 : 2.8, pl.boss ? 'rot' : pl.neu ? 'blau' : '');
     if (pl.mods.length) this.A.hinweis(pl.mods.map((m) => `${m.name.toUpperCase()}: ${m.text}`).join('   ·   '), 4.5);
     this.K.fanfare(); if (pl.boss) this.K.warnung(0); this._fx('welle', { boss: pl.boss });
     this.A.ziel(pl.bake ? 'Destroy the beacon – it keeps calling ships' : '');
@@ -130,7 +131,7 @@ export class PlatzLauf {
   nimm(id, gast = false) {
     const P = this.P, d = this.d, g = P && P.s.nimm(id);
     if (!g) return;
-    if (id === 'flicken') { d.held.max = P.max0 + P.s.mehrLeben; this.fern('m', { n: P.s.mehrLeben }); this.H(999); }
+    if (id === 'flicken') { d.held.max = P.max0 + P.s.mehrLeben * (d.held.mass || 1); this.fern('m', { n: P.s.mehrLeben }); this.H(999); }
     this.K.superBereit(); this.A.hinweis(`${gast ? 'Partner: ' : ''}${g.name} – ${g.text}`, 2.5);
   }
   // co-op host: the guest's upgrade choice and its hits on the beacon
@@ -168,7 +169,7 @@ export class PlatzLauf {
     const e = {
       welle: P.welle, punkte: s.punkte, roboter: s.roboter, rekord, bestWelle: Math.max(P.rekord, P.welle), bestPunkte: Math.max(P.best, s.punkte), nochmal: 'platz',
       mehr: [['Best combo', s.besteCombo], ['Headshots', s.kopf], ['Time', `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`]],
-      gaben: s.genommen,
+      gaben: s.genommen, werte: { combo: s.besteCombo, kopf: s.kopf, sekunden: t },
     };
     d.menue.ende(e); this.fern('e', { e: { ...e, rekord: false } });
     d.haltMit('ende');
@@ -186,8 +187,8 @@ export class PlatzLauf {
     const P = this.P, s = P.s, A = this.A;
     if (P.laeuft) {
       const rest = P.drops.reduce((a, x) => a + x.length, 0) + lebend;
-      A.welle(`Wave ${P.welle} · ${P.plan.name}`, P.bake ? 'Destroy the beacon!' : rest === 1 ? '1 robot left' : `${rest} robots left`);
-    } else A.welle(P.welle ? `Wave ${P.welle} cleared` : 'Plaza Waves', `Wave ${P.welle + 1} in ${Math.max(1, Math.ceil(P.pause))} s${P.rekord ? ` · best: wave ${P.rekord}` : ''}`);
+      A.welle(`${this.wort} ${P.welle} · ${P.plan.name}`, P.bake ? 'Destroy the beacon!' : rest === 1 ? '1 robot left' : `${rest} robots left`);
+    } else A.welle(P.welle ? `${this.wort} ${P.welle} cleared` : this.titel, `${this.wort} ${P.welle + 1} in ${Math.max(1, Math.ceil(P.pause))} s${P.rekord ? ` · best: ${this.wort.toLowerCase()} ${P.rekord}` : ''}`);
     A.punkte(s.punkte);
     A.combo(s.combo, s.mult, s.combo ? Math.round(s.comboUhr / s.fenster * 20) / 20 : 0, Math.ceil(s.kraftUhr));
   }
@@ -199,7 +200,7 @@ export class PlatzGast {
   constructor(d) {
     this.d = d; this.max0 = null; this.bake = null;
     const D = d.gefecht.dinge, treffe = D.treffe.bind(D);
-    D.treffe = (id, s) => { if (this.bake !== null && id === this.bake) d.sende({ t: 'bt', s }); return treffe(id, s); };
+    D.treffe = (id, s, ...r) => { if (this.bake !== null && id === this.bake) d.sende({ t: 'bt', s }); return treffe(id, s, ...r); };
   }
   nachricht(m) {
     const d = this.d;

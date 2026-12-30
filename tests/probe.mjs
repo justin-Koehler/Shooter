@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const wurzel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const typ = { '.html': 'text/html', '.js': 'text/javascript' };
+const typ = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
 const srv = http.createServer((q, a) => {
   const p = path.join(wurzel, decodeURIComponent(q.url.split('?')[0].replace(/^\/$/, '/index.html')));
   if (!p.startsWith(wurzel) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { a.statusCode = 404; a.end('fehlt'); return; }
@@ -29,7 +29,7 @@ await s.evaluate(`(() => {
   const S = window.__spiel, sp = S.spieler;
   const unsterblich = ${process.env.STERBLICH ? 'false' : 'true'};
   window.__auto = setInterval(() => {
-    if (S.lauf.pause) return;
+    if (S.lauf.pause) { if (S.menue.seite === 'gabe') { const b = document.querySelector('#m-gabe button'); if (b) b.click(); } return; }   // card menus: take the first one
     if (unsterblich && S.gefecht.held.leben < 40) S.gefecht.held.leben = 100;
     const k = sp.k, G = S.gefecht.schlacht.gegner;
     let ziel = null, nd = 1e9;
@@ -52,7 +52,7 @@ while (Date.now() - t0 < sekunden * 1000) {
   await s.waitForTimeout(5000);
   const z = await s.evaluate(`(() => { const S = window.__spiel, L = S.lauf, G = S.gefecht; const a = {}; for (const g of G.schlacht.gegner) a[g.art] = (a[g.art] || 0) + 1;
     return { uhr: +S.uhr.toFixed(1), fps: S.fps && +S.fps.toFixed(1), leben: Math.round(G.held.leben), gegner: a, geschosse: G.schlacht.geschosse.length, roboter: L.roboter, punkte: L.punkte,
-      welle: L.wellen && L.wellen.welle, mission: L.kampagne && (L.kampagne.mission + 1) + '/' + (L.kampagne.schrittNr + 1) + ' ' + L.kampagne.zustand, ziel: document.getElementById('auftrag-text').textContent, pause: L.pause, seite: S.menue.seite, fehler: window.__fehler || null }; })()`);
+      welle: L.wellen ? L.wellen.welle : L.platz && L.platz.welle, mission: L.kampagne && (L.kampagne.mission + 1) + '/' + (L.kampagne.schrittNr + 1) + ' ' + L.kampagne.zustand, ziel: document.getElementById('auftrag-text').textContent, pause: L.pause, seite: S.menue.seite, fehler: window.__fehler || null }; })()`);
   console.log(JSON.stringify(z));
   if (process.env.BILDER && (++bild % parseInt(process.env.BILDER) === 0)) await s.screenshot({ path: path.join(wurzel, 'tests/bilder', `${name}${bild}.png`) });
 }

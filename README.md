@@ -8,6 +8,13 @@ Ein stilisierter 3D-Browser-Hero-Shooter in New York. Drei Helden verändern Bew
 
 Der aktuelle Build enthält unter anderem eine prozedurale Stadt, Funke und Volta als auswählbare Figuren, Granits Nahkampfregeln, Kampagne, Wellen, Platzmodus und einen auf zwei Personen zugeschnittenen PeerJS-Koop. Der Fokus blendet Teile des Bestands aus. Mit `?fokus=aus` lassen sich weitere vorhandene Modi anzeigen. Die alten Namen und Spielstände bleiben während der Migration erhalten.
 
+Die Gegner sind im Menü unter **AEGIS Trial** einzeln spielbar (17 Runden, `?auto=1&modus=aegis&welle=17` startet bei Goliath). **AEGIS Patrol** (`&modus=patrouille`, `&welle=1` bis `3`) sind drei Runden mit Spannungsverlauf: Ruhe, Ankündigung, Angriff, Eskalation, Höhepunkt, Erholung. `&debug=gegner` zeigt Zustand, Weg, Sicht und Warnzeit.
+
+Gegner aufstellen:
+- Entwicklermodus und Tests: `gefecht.stelleAuf('bulwark')`, `gefecht.stelleAuf('hound', { anzahl: 3, weit: 14, ruhig: true })`, `gefecht.stelleAuf(['commander', 'trooper'])`, `gefecht.stelleAuf('goliath')` (mit eigener Arena). Listen für Menüs: `GEGNER_LISTE` und `GEGNER_GRUPPEN` in `quelle/gegnerliste.js`. Leeren: `gefecht.raeume()`.
+- Missionen: `gefecht.setze('trooper', x, z)`. Goliath nimmt vorher `gefecht.bossPlan = { mitte, radius, rueckzug, ausgang }`.
+- Mit Direktor: `new Direktor({ angriff, eskalation, hoehepunkt }, r)` aus `quelle/direktor.js`, Beispiel in `quelle/patrouille.js`. Faire Plätze vor dem Spieler liefert `gefecht.ortFuerGruppe()`, aufgestellt wird mit `gefecht.bringe(arten, ort)`.
+
 ## Lokal starten
 
 Voraussetzungen sind Node.js mit npm und ein Browser mit WebGL. Im Repo-Ordner ausführen
@@ -28,6 +35,7 @@ npm install --no-save playwright
 npx playwright install chromium
 npm run rauch
 node tests/probe.mjs "modus=wellen" 60
+node tests/infinity_spiel.mjs 11 21      # Automat spielt Infinity im Zeitraffer (Seed, Ebenen)
 ```
 
 Die lokale Testinstallation kann die Lockdatei verändern. Vor einem Commit prüfen.
@@ -37,11 +45,12 @@ Die lokale Testinstallation kann die Lockdatei verändern. Vor einem Commit prü
 | Aktion | Tastatur und Maus |
 |---|---|
 | Bewegen / umsehen | WASD oder Pfeile / Maus |
-| Schießen / zweite Aktion | Linke / rechte Maustaste |
-| Rennen / springen | Shift / Leertaste |
-| Ausweichen | C |
-| Nachladen / Kraft | R / E |
-| Spezial / Karte | Q / M |
+| Schießen / Zielen (Axt: schwerer Schlag) | Linke / rechte Maustaste |
+| Powerslide / springen (Rennen geht von selbst) | Shift / Leertaste |
+| Powerslide, im Axtduell Seitschritt | C |
+| Gewehr / Axt / Halligan | 1 / 2 / V |
+| Nachladen (heiß: Hitze ablassen) / Druckflasche | R / E |
+| White Heat (sechs Zellen voll) / Karte | Q / M |
 | Funk weiter / Pause | Enter / Esc oder P |
 
 Die genaue Wirkung hängt im Bestand vom gewählten Helden und der Szene ab. Touch hat eigene Bildschirmtasten. `?held=funke` und `?held=volta` wählen vorhandene Figuren. Die PANTHEON-Belegung wird erst beim Umbau eingeführt.

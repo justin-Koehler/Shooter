@@ -4,17 +4,9 @@
 //   Volta  – Luft und Blitz: Kettenblitz aus Energie, Schweben, Blitzsprung, Donnerschlag aus der Höhe
 // chips: die Fähigkeiten-Leiste (taste: Beschriftung am Rechner, touch: Knopf am Handy, uhr: Name der Abklinguhr im Spiel)
 // super: die Superkraft auf Q – lädt sich im Kampf auf
+import { TRIO, spielbare } from './heldenkonfig.js';
 export const HELDEN = {
-  funke: {
-    id: 'funke', name: 'Funke', titel: 'The Voice of the City', farbe: '#3fd0ff', rolle: 'Ranged',
-    leben: 100, panzer: 25, ruestung: 1, lauf: 5.0, renn: 8.6,
-    waffe: 'FIRE ROUNDS', kraft: 'PRESSURE TANK',
-    text: 'A firefighter with a fire rifle. Every hit in a row makes it glow hotter – at white heat the rifle itself turns into a flamethrower.',
-    werte: { leben: 2, tempo: 3, reichweite: 4, wucht: 3 },
-    tasten: ['Left click: fire rounds (hits heat the rifle, up to +50 % damage)', 'White heat: at full ember every shot is a jet of fire – it holds as long as you keep hitting, one second without a hit and it falls back', 'Right click: vent pressure – from half heat, the hotter the rifle the harder it hits (up to 400)', 'E: pressure tank – throw it far; shoot it (the hotter the rifle, the bigger the blast), hit it with the Halligan (a rocket through their line), or let a Breaker grab it', 'V: melee – Halligan tool, rips off armour', 'Space: jump, pulls up on ledges'],
-    chips: [{ taste: 'RMB', name: 'Vent Pressure', touch: 'VENT', uhr: 'ablassen', symbol: 'druck' }, { taste: 'E', name: 'Pressure Tank', touch: 'TANK', uhr: 'flasche', symbol: 'flasche' }, { taste: 'Shift', name: 'Sprint', symbol: 'sprint' }],
-    super: { name: 'White Heat', dauer: 0, ohneTaste: true, ansage: 'Backfire.', text: 'No key: hit again and again until the rifle glows white – then every shot is a jet of fire, for as long as you keep hitting.' },
-  },
+  ...TRIO,   // Funke, Ballast, Patch: heldenkonfig.js
   granit: {
     id: 'granit', name: 'Granit', titel: 'The Bulwark', farbe: '#ff8a2a', rolle: 'Brawler',
     leben: 190, ruestung: 0.8, lauf: 4.4, renn: 7.4,
@@ -76,11 +68,11 @@ export const HELDEN = {
     super: { name: 'Slow Motion', dauer: 6, text: 'The world slows down. Robots and their shots crawl, Schatten does not.' },
   },
 };
-// 29 Dec (Justin): only Funke and Volta stay; Origami and Schwarm come next. The others are gone from the game
-// (their rules still sit below until the code is cleaned out – nothing can pick them any more).
-export const HELDEN_LISTE = ['funke', 'volta'];
-// Im Menü wählbar. Haken, Frost, Kurbel und Schatten sind eingebaut, aber noch nicht abgestimmt (zum Ausprobieren: ?held=haken).
-export const HELDEN_WAEHLBAR = ['funke', 'volta'];
+// 30 Dec (Justin): das Trio Funke, Ballast, Patch. Volta bleibt nur als Koop-Gast, bis die Rollen frei sind (Schritt 7);
+// die übrigen Regeln stehen als Altbestand hier.
+export const HELDEN_LISTE = spielbare();
+export const HELDEN_WAEHLBAR = spielbare();
+export const HELDEN_ERLAUBT = [...Object.keys(TRIO), 'volta'];   // ?held= und Koop
 
 // --- Granit: Fäuste, Schild, Ansturm, Erdstoß
 export const FAUST = {

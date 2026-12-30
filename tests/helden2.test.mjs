@@ -8,15 +8,13 @@ const lauf = (obj, sek, e, dt = 1 / 60) => { const alle = []; for (let t = 0; t 
 const raum = { bewege(k, dx, dz) { k.x += dx; k.z += dz; }, sicht: () => true, strahl: () => null };
 const zufall = () => { let s = 7; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; };
 
-test('sieben Helden, jeder mit Fähigkeiten-Leiste und Superkraft', () => {
-  assert.deepEqual(HELDEN_LISTE, ['funke', 'volta']);
+test('jeder wählbare Held mit Fähigkeiten-Leiste und Superkraft', () => {
+  assert.deepEqual(HELDEN_LISTE, ['funke']);
   for (const id of HELDEN_LISTE) {
     const h = HELDEN[id];
     for (const f of ['name', 'titel', 'farbe', 'leben', 'ruestung', 'lauf', 'renn', 'waffe', 'text', 'werte', 'tasten', 'chips', 'super']) assert.ok(h[f] !== undefined, `${id}.${f}`);
     assert.ok(h.chips.length >= 2 && h.chips.length <= 3, `${id}: 2–3 Fähigkeiten in der Leiste`);
     for (const c of h.chips) assert.ok(c.taste && c.name && (c.touch || c.name === 'Sprint'), `${id}: Chip mit Taste, Name, Handy-Knopf (Sprint hat schon einen)`);
-    // Funke has no Q (Justin, 9 Dec): his big moment is the white heat of the rifle, earned by hits
-    if (h.super.ohneTaste) { assert.equal(id, 'funke'); assert.ok(h.super.name && h.super.text && !h.tasten.some((t) => t.startsWith('Q'))); continue; }
     assert.ok(h.super.name && h.super.text && h.super.dauer > 0, `${id}: Superkraft`);
     assert.ok(h.tasten.some((t) => t.startsWith('Q')), `${id}: Q in der Tastenliste`);
   }

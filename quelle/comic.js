@@ -1,0 +1,82 @@
+// The comic look for every lit material at once (Justin, 30 Dec: Overwatch 55 %, Spider-Verse 30 %, Valorant 15 %):
+// light in soft-edged steps, blue-violet shadows, warm rims on curved forms, halftone dots where light turns to shadow,
+// hatching in deep shadow. It patches three's shader chunks, so it must be imported before the first material compiles
+// and costs no extra draw calls. Outlines and screen effects sit in bild.js. Rules: doku/stil.md.
+import { ShaderChunk, ShaderLib } from 'three';
+
+// shared by all materials (a plain object is passed by reference): x look 0..1, y size of a drawing dot in pixels,
+// z halftone, w hatching
+export const COMIC = { x: 1, y: 1, z: 1, w: 1 };
+// ?comic=0: the plain look without any of this code, for before/after pictures and for measuring
+export const comicAus = () => typeof location !== 'undefined' && new URLSearchParams(location.search).get('comic') === '0';
+
+const KOPF = `
+#define COMIC
+uniform vec4 uComic;
+float cFigur = 1.0;
+float cLicht = 0.0;   // how much sun arrives here (after steps and cast shadow)
+float cStufen( float x ) {   // three steps and shadow; each edge short and soft, a slight slope inside a step
+	float s = 0.36 * smoothstep( 0.02, 0.1, x ) + 0.32 * smoothstep( 0.3, 0.4, x ) + 0.26 * smoothstep( 0.64, 0.76, x );
+	return mix( x, s + 0.06 * x, uComic.x );
+}
+`;
+const vorher = 'float dotNL = saturate( dot( geometryNormal, directLight.direction ) );';
+function setze(chunk, vor) {
+  const t = ShaderChunk[chunk], neu = t.replace(vor, vor.replace('saturate( dot( geometryNormal, directLight.direction ) )', 'cStufen( saturate( dot( geometryNormal, directLight.direction ) ) )') + '\n\tcLicht += dotNL * dot( directLight.color, vec3( 0.3333 ) );');
+  if (neu === t) throw new Error('comic.js: three changed ' + chunk);
+  // the steps must be known before the first use: put the head in front of the RE functions
+  ShaderChunk[chunk] = KOPF + neu;
+}
+if (!comicAus()) {
+setze('lights_physical_pars_fragment', vorher);
+setze('lights_lambert_pars_fragment', vorher);
+
+ShaderChunk.opaque_fragment = `
+#ifdef COMIC
+{
+	float cSonne = 1.0;
+	#if NUM_DIR_LIGHTS > 0
+		cSonne = max( dot( directionalLights[ 0 ].color, vec3( 0.3333 ) ), 0.05 );
+	#endif
+	float cL = clamp( ( cLicht / cSonne - 0.14 ) / 0.8, 0.0, 1.0 ),   // a cast shadow still lets 14 % through (himmel.js)
+		 cAn = uComic.x, cWeit = length( vViewPosition );
+	vec3 cEigen = outgoingLight - totalEmissiveRadiance;
+	// coloured shadows: the same brightness, but blue-violet
+	float cSchatten = 1.0 - smoothstep( 0.0, 0.42, cL );
+	float cGrau = dot( cEigen, vec3( 0.2126, 0.7152, 0.0722 ) );
+	// what is blue already gets no more blue but calms down (petrol steel and cool asphalt must not turn ultramarine)
+	float cBlau = smoothstep( 1.05, 1.9, cEigen.b / max( cGrau, 0.001 ) );
+	cEigen = mix( cEigen, mix( cEigen, vec3( cGrau ), 0.2 + 0.24 * cBlau ) * mix( vec3( 1.04, 1.06, 1.6 ), vec3( 1.14, 1.16, 1.12 ), cBlau ), cSchatten * cAn );
+	// drawn tone: dots at the turn of the light, strokes in the deep. Only near enough to read, never on small screens' scale
+	vec2 cP = gl_FragCoord.xy / uComic.y;
+	float cNah = ( 1.0 - smoothstep( 18.0, 46.0, cWeit ) ) * cAn;
+	#ifndef COMIC_GLATT
+	{
+		vec2 q = mat2( 0.7071, -0.7071, 0.7071, 0.7071 ) * cP / 5.0; float d = length( fract( q ) - 0.5 );
+		float ton = ( 1.0 - smoothstep( 0.14, 0.6, cL ) ) * smoothstep( 0.03, 0.14, cL );
+		float r = 0.52 * sqrt( ton ), punkt = ton > 0.01 ? 1.0 - smoothstep( r - 0.12, r + 0.04, d ) : 0.0;
+		cEigen *= mix( vec3( 1.0 ), vec3( 0.66, 0.62, 0.86 ), punkt * cNah * uComic.z * 0.8 );
+		float tief = cSchatten * smoothstep( 0.1, 0.02, cGrau );
+		float strich = 1.0 - smoothstep( 0.1, 0.22, abs( fract( ( cP.x + cP.y ) / 9.0 ) - 0.5 ) );
+		cEigen *= mix( vec3( 1.0 ), vec3( 0.6, 0.6, 0.8 ), strich * tief * cNah * uComic.w * 0.6 );
+	}
+	#endif
+	// rim: only on forms that turn away (flat walls and streets seen at a low angle have no rim)
+	float cRund = smoothstep( 0.25, 1.2, length( fwidth( geometryNormal ) ) * 90.0 );
+	float cRand = smoothstep( 0.58, 0.74, 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ) ) * cRund;
+	cEigen += cAn * cRand * ( 0.12 + 0.88 * smoothstep( 0.0, 0.3, cL ) ) * mix( vec3( 0.2, 0.42, 0.85 ), vec3( 1.0, 0.74, 0.4 ), smoothstep( 0.0, 0.25, cL ) ) * ( 0.25 + diffuseColor.rgb ) * 0.75 * min( cSonne, 3.0 ) * 0.4;
+	outgoingLight = cEigen + totalEmissiveRadiance;
+	#if defined( COMIC_FIGUR ) && defined( OPAQUE )
+		cFigur = 0.4;   // marks figures in the picture's alpha: bild.js inks them dark violet
+	#endif
+}
+#endif
+` + ShaderChunk.opaque_fragment + `
+#ifdef COMIC
+	gl_FragColor.a *= cFigur;
+#endif
+`;
+
+}
+
+for (const n of ['physical', 'standard', 'lambert']) ShaderLib[n].uniforms.uComic = { value: COMIC };

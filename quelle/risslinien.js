@@ -1,0 +1,71 @@
+// The golden crack as lines: a few main arms from one bright centre that fork and run out thin. No three.js here:
+// the sky and wall cracks (goldriss.js) and the menu's logo (menue.js) draw the same shape.
+import { zufall as rng } from './zufall.js';
+
+// → [{ p: [[x, y], …], w: [width per point] }], centre at 0|0, reach about 1
+export function risslinien(seed = 7, { arme = 6, breit = 0.03, streck = 1 } = {}) {
+  const r = rng(seed), aus = [];
+  const ast = (x, y, wi, lang, w, tiefe) => {
+    const n = Math.max(4, Math.round(lang / 0.055)), p = [[x, y]], ws = [w];
+    let a = wi, zack = 0;
+    for (let i = 1; i <= n; i++) {
+      zack = (r() - 0.5) * 1.5 - zack * 0.45;                      // zigzag that keeps its heading
+      const s = lang / n * (0.7 + 0.6 * r());
+      x += Math.cos(a + zack) * s * streck; y += Math.sin(a + zack) * s;
+      const k = 1 - i / n;
+      p.push([x, y]); ws.push(w * Math.pow(k, 0.8));
+      if (tiefe < 3 && i > 1 && i < n - 1 && r() < (tiefe ? 0.2 : 0.36)) ast(x, y, a + (r() < 0.5 ? -1 : 1) * (0.45 + 0.7 * r()), lang * k * (0.45 + 0.4 * r()), w * k * 0.62, tiefe + 1);
+      a += (r() - 0.5) * 0.24;
+    }
+    aus.push({ p, w: ws });
+  };
+  const dreh = r() * 6.283;
+  for (let i = 0; i < arme; i++) ast(0, 0, dreh + (i + (r() - 0.5) * 0.55) / arme * 6.283, 0.62 + 0.4 * r(), breit * (0.7 + 0.5 * r()), 0);
+  return aus;
+}
+
+// The great rift: one main fracture, a long gash with uneven rims, wide in the middle and running out at both ends.
+// From its rims a few branches of very different length and strength grow and fork like roots; broken pieces hang near it.
+// → { mitte, links, rechts: [[x, y] …] (same length; the rims meet at both ends), linien: as risslinien, scherben: [{ p, tiefe: 0..1 }] }
+export function hauptriss(seed = 5, { von = [-0.62, 0.8], bis = [0.12, -0.6], breit = 0.27 } = {}) {
+  const r = rng(seed), N = 22, mitte = [], links = [], rechts = [], linien = [], scherben = [];
+  const lx = bis[0] - von[0], ly = bis[1] - von[1], L = Math.hypot(lx, ly), tx = lx / L, ty = ly / L, nx = -ty, ny = tx;
+  const bogen = (r() - 0.5) * 0.12, w1 = r() * 6.283;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, rand = Math.pow(Math.sin(Math.PI * t), 0.75), ab = rand * (bogen + 0.035 * Math.sin(t * 9 + w1)) + (i % N ? (r() - 0.5) * 0.045 : 0);
+    const x = von[0] + lx * t + nx * ab, y = von[1] + ly * t + ny * ab, k = i % N ? breit * rand * (i % 2 ? 0.62 : 0.42) : 0;
+    const l = k * (0.6 + 0.75 * r()), q = k * (0.6 + 0.75 * r());
+    mitte.push([x, y]); links.push([x + nx * l, y + ny * l]); rechts.push([x - nx * q, y - ny * q]);
+  }
+  for (const R of [links, rechts]) linien.push({ p: R, w: R.map((_, i) => 0.005 + 0.014 * Math.sin(Math.PI * i / N) * (0.5 + r())) });
+  const ast = (x, y, a, lang, w, tiefe) => {
+    const n = Math.max(4, Math.round(lang / 0.045)), p = [[x, y]], ws = [w], kurve = (r() - 0.5) * 0.16; let zack = 0;
+    for (let i = 1; i <= n; i++) {
+      zack = (r() - 0.5) * 1.1 - zack * 0.4; a += kurve + (r() - 0.5) * 0.12;
+      const s = lang / n * (0.6 + 0.8 * r()), k = 1 - i / n;
+      x += Math.cos(a + zack) * s; y += Math.sin(a + zack) * s; p.push([x, y]); ws.push(w * Math.pow(k, 0.9) * (0.7 + 0.6 * r()));
+      if (tiefe < 2 && i > 1 && i < n - 1 && r() < 0.2) ast(x, y, a + (r() < 0.5 ? -1 : 1) * (0.5 + 0.5 * r()), lang * k * (0.35 + 0.45 * r()), w * k * 0.6, tiefe + 1);
+    }
+    ws[n] = 0; linien.push({ p, w: ws });
+  };
+  // the two ends run on, and branches leave the rims in uneven steps
+  const wt = Math.atan2(ty, tx); ast(...von, wt + Math.PI, 0.5, 0.008, 0); ast(...bis, wt, 0.22, 0.006, 0);
+  for (let i = 2 + Math.floor(r() * 2); i < N - 1; i += 2 + Math.floor(r() * 3)) {
+    const seite = r() < 0.5 ? 1 : -1, q = (seite > 0 ? links : rechts)[i], stark = Math.pow(r(), 1.5);
+    ast(q[0], q[1], Math.atan2(ny * seite, nx * seite) + (r() - 0.5) * 1.1, 0.18 + 0.75 * stark, 0.0055 + 0.013 * stark, 0);
+  }
+  // pieces of sky knocked out beside the rims, the near ones bigger
+  for (let i = 0; i < 26; i++) {
+    const k = 2 + Math.floor(r() * (N - 3)), seite = r() < 0.5 ? 1 : -1, q = (seite > 0 ? links : rechts)[k], tiefe = r(), ab = 0.015 + 0.13 * r() * r(), g = 0.008 + 0.03 * tiefe * tiefe, w0 = r() * 6.283, n = 3 + Math.floor(r() * 2);
+    const cx = q[0] + nx * seite * ab, cy = q[1] + ny * seite * ab;
+    scherben.push({ tiefe, p: Array.from({ length: n }, (_, j) => { const w = w0 + (j + (r() - 0.5) * 0.5) / n * 6.283, l = g * (0.6 + 0.8 * r()); return [cx + Math.cos(w) * l, cy + Math.sin(w) * l * 1.4]; }) });
+  }
+  return { mitte, links, rechts, linien, scherben };
+}
+
+// the same lines as SVG paths (one per arm, so each keeps its own width)
+export function rissSvg(seed, b, h, wahl) {
+  const s = Math.min(b, h) / 2, L = risslinien(seed, { ...wahl, streck: b / h });
+  const d = (l) => 'M' + l.p.map(([x, y]) => `${(b / 2 + x * s).toFixed(1)} ${(h / 2 + y * s).toFixed(1)}`).join('L');
+  return ['hof', 'kern'].map((k) => L.map((l) => `<path class="${k}" d="${d(l)}" stroke-width="${Math.max(k === 'hof' ? 3 : 0.7, l.w[0] * s * (k === 'hof' ? 2.6 : 0.7)).toFixed(1)}"/>`).join('')).join('');
+}
