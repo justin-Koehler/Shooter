@@ -5,6 +5,7 @@ import { S, F } from './brooklynform.js';
 import { WAND, GLATT, LEUCHT } from './stadtfern.js';
 import { graffito } from './zugdach.js';
 import { B, P, U, TK, TKH, STEIN, WARM, DUNKEL, HOLZ, BACK, WEISS, GELB, KORALLE, VIOL, wiese, bueschel, laub, weg, platten, mauer, gelaender, lampe, bank, busch, hecke, beet, bogen, rumpf, schrift, rad, markise, traverse } from './stadt_riverside_bild.js';
+import { eingang, EINGANG_KAESTEN } from './stadt_riverside_eingang.js';
 
 const T = 2.99, PX0 = 72, PX1 = 184, PZ0 = -179.5, PZ1 = -97, PI = Math.PI;
 const REIHEN = [[-190, -186.5, 2.51], [-186.5, -183, 2.03], [-183, -179.5, 1.55]];   // green steps between terrace and park
@@ -45,6 +46,7 @@ function planPark({ k, schraeg, haken, knoten, kanten }) {
   for (const [x0, x1, z0, z1, y] of HECKEN) k(x0, x1, z0, z1, 0, y + 1.25, { deckung: true }); for (const [x0, x1, z0, z1, y] of BEETE) k(x0, x1, z0, z1, 0, y + 0.42, { tritt: true });
   for (const [x, z, y, a] of BAENKE) schraeg(x, z, 2.2, 0.6, a, 0, y + 0.5, { ding: true, tritt: true }); for (const [x, z, y] of LAMPEN) k(x - 0.14, x + 0.14, z - 0.14, z + 0.14, 0, y + 4.3, { laterne: true });
   // railing at the water
+  for (const [x0, x1, z0, z1, h] of EINGANG_KAESTEN) k(x0, x1, z0, z1, 0, B + h, { ding: true, tritt: h < 0.5 });
   k(90, 250, -80.4, -80.2, 0, B + 1.15, { ding: true }); k(57.4, 61, -80.4, -80.2, 0, B + 1.15, { ding: true }); k(249.7, 249.9, -205, -80.2, 0, B + 1.15, { ding: true });
   // fountain, kiosk, playground
   for (let i = 0; i < 4; i++) schraeg(PLATZ[0], PLATZ[1], 7.6, 3.15, i * PI / 4, 0, P + 0.6, { ...D, tritt: true }); k(PLATZ[0] - 0.9, PLATZ[0] + 0.9, PLATZ[1] - 0.9, PLATZ[1] + 0.9, 0, P + 3.4, D);
@@ -178,6 +180,7 @@ const WEGE_K = WEGE.map(([L, w]) => { const K = []; for (let i = 0; i + 1 < L.le
 const wild = (f, x0, x1, z0, z1, y, n) => { for (let i = 0; i < n; i++) { const a = Math.sin(i * 78.233 + x0) * 43758.5, b = Math.sin(i * 39.425 + z0) * 24634.6, x = x0 + (a - Math.floor(a)) * (x1 - x0), z = z0 + (b - Math.floor(b)) * (z1 - z0); if (y === P ? !frei(x, z) : Math.abs(x - 226) < 2.3 || Math.abs(z + 155) < 2.2 || (x < 72 && Math.abs(x - 66.4) < 3) || (x > 180 && x < 214 && z < -97 && z > -111)) continue; if (i % 9 === 0) for (let j = 0; j < 4; j++) bueschel(f, x + Math.sin(j * 2.1) * 0.4, z + Math.cos(j * 2.1) * 0.4, y, 1.3); else bueschel(f, x, z, y, 0.9 + (i % 5) * 0.12); } };
 
 function parkNah(f, { schilder }) {
+  eingang(f);
   // west entrance at the end of Myrtle Avenue; kerbs towards the streets
   f.k(56.96, 57.44, 0, B + 0.012, -205.04, -80, U('#cdb9ac', B), S.stein, 'u'); f.k(57, 250, 0, B + 0.012, -205.05, -204.7, U('#cdb9ac', B), S.stein, 'u');
   platten(f, 57.4, 72, -134, -103, B); wiese(f, 57.4, 72, -200, -134, B); platten(f, 57.4, 128, -205, -200, B); wild(f, 58, 71.6, -199, -135, B, 70); weg(f, [[66, -134], [65.4, -150], [67.4, -168], [65, -186], [67, -200]], 2.8, B + 0.03);
