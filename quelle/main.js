@@ -23,6 +23,7 @@ import { Ereignisse } from './ereignisse.js';
 import { Glut, Freileitung, LEITUNG } from './glutleitung.js';
 import { kampagneNachLichthafen } from './lichtkampagne.js';
 import { vorlagen } from './strasse.js';
+import { weisseFlotte } from './flotte.js';
 import { Funkeanzeige } from './funkeanzeige.js';
 import { ladeGlb, ladeBemalt, flach, alsObjekt, leichteFiguren } from './modelle.js';
 import PAKET, { HELDEN as HELDENPAKET } from './_paket.js';
@@ -207,6 +208,7 @@ async function start() {
   if (MODELLDATEN.figuren) setzeFiguren(MODELLDATEN.figuren);   // the enemies (werkzeuge/figuren)
   const lade = (n) => (MODELLDATEN[n] ? ladeGlb(MODELLDATEN[n]) : Promise.resolve(null)).catch((e) => { throw new Error(`Model ${n} is damaged: ${e.message}`); });
   const [mStadt, mAutos, mKampfAlt, mWaffe, mFassade, mNeon, mWache9, mBoden, mLegion, mHaeuser, mDinge, mStrasse] = await Promise.all(['stadt', 'autos', 'kampf', 'waffe', 'fassade', 'neon', 'wache9', 'boden', 'legion', 'haeuser', 'dinge', 'strasse'].map(lade));
+  weisseFlotte(mLegion);   // carriers and their drones in HELIOS white (flotte.js)
   // legion.glb (werkzeuge/blender/legion.py): the designed robots, Skyhook and the Foreman replace the old ones of the same name
   const mHafen = await lade('hafen');   // harbour kit (hafenbild.js)
   const mLeute = await lade('leute');   // people of the story events (leute.js)
