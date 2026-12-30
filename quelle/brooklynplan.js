@@ -46,17 +46,17 @@ export const HAEUSER = [
   { id: 'friseur', vorn: 'o', x: -11, z: 2, w: 14, d: 14, n: 2, farbe: '#e39a68', sims: '#176a70', laden: 'friseur', treppe: 1, terrasse: true },
   { id: 'eckhaus', vorn: 'o', x: -11, z: -12, w: 17, d: 16, n: 4, farbe: '#b8443c', sims: '#3a3558', laden: 'pizza', treppe: 2, tank: true, seite: 'r', eingang: true },
   // cross street, south side (fronts look north), west of a gap that opens the courtyard
-  { id: 'q1', vorn: 'n', x: -33, z: -29, w: 14, d: 13, n: 3, farbe: '#d98a62', sims: '#6a3f52', laden: 'lager', treppe: 1, seite: 'l' },
+  { id: 'q1', vorn: 'n', x: -33, z: -29, w: 14, d: 13, n: 3, farbe: '#d98a62', sims: '#6a3f52', laden: 'apotheke', treppe: 1, seite: 'l' },
   { id: 'q2', vorn: 'n', x: -47, z: -29, w: 15, d: 13, n: 4, farbe: '#93402f', sims: '#1f5a78', laden: 'cafe', treppe: 1, tank: true },
   { id: 'q3', vorn: 'n', x: -62, z: -29, w: 15, d: 13, n: 3, farbe: '#ad4a32', sims: '#3a3558', laden: 'buch', treppe: 0 },
   // cross street, north side (fronts look south)
-  { id: 'n1', vorn: 's', x: -27, z: -51, w: 16, d: 14, n: 5, farbe: '#d9946c', sims: '#6a3f52', laden: 'cafe', treppe: 1, tank: true, seite: 'r', erker: 1 },
+  { id: 'n1', vorn: 's', x: -27, z: -51, w: 16, d: 14, n: 5, farbe: '#d9946c', sims: '#6a3f52', laden: 'eule', treppe: 1, tank: true, seite: 'r', erker: 1 },
   { id: 'n2', vorn: 's', x: -41, z: -51, w: 14, d: 14, n: 3, farbe: '#d8644c', sims: '#176a70', laden: 'musik', treppe: 1, terrasse: true },
   { id: 'n3', vorn: 's', x: -58, z: -51, w: 17, d: 14, n: 4, farbe: '#8a5068', sims: '#3a3558', laden: 'wascherei', treppe: 2, tank: true },
   { id: 'n4', vorn: 's', x: -74, z: -51, w: 16, d: 14, n: 3, farbe: '#b5522f', sims: '#1f5a78', laden: 'lager', treppe: 1 },
   { id: 'o1', vorn: 's', x: 11, z: -51, w: 15, d: 14, n: 3, farbe: '#a84a4c', sims: '#3a3558', laden: 'friseur', treppe: 1, tank: true, seite: 'l', erker: 2, eingang: true },
   { id: 'o2', vorn: 's', x: 26, z: -51, w: 15, d: 14, n: 2, farbe: '#dd9a68', sims: '#176a70', laden: 'cafe', treppe: 0, terrasse: true },
-  { id: 'o3', vorn: 's', x: 41, z: -51, w: 14, d: 14, n: 1, farbe: '#9a4230', sims: '#6a3f52', laden: 'lager', treppe: 0, seite: 'r' },
+  { id: 'o3', vorn: 's', x: 41, z: -51, w: 14, d: 14, n: 1, farbe: '#9a4230', sims: '#6a3f52', laden: 'helios', treppe: 0, seite: 'r' },
   // behind the edges: only scenery, but the same houses, so no view ends in a grey box
   { id: 'k1', vorn: 'o', x: -11, z: -65, w: 16, d: 14, n: 4, farbe: '#a8472f', sims: '#3a3558', laden: 'buch', treppe: 1, tank: true, kulisse: true },
   { id: 'k2', vorn: 'o', x: -11, z: -81, w: 15, d: 14, n: 3, farbe: '#bc6242', sims: '#176a70', laden: 'cafe', treppe: 1, kulisse: true },
@@ -137,6 +137,8 @@ export const CONTAINER_B = [[52, 34.4, 0], [-36, 28, Math.PI / 2], [36.5, 51, Ma
 export const WACHE_AUTO = [36.5, 51.7];                      // its middle; 7.4 m long, nose to the north gate
 export const AUTOS_B = mit([['taxi', -3.4, 40.6, 1.5], ['limo', -4.6, 33.6, 1.57], ['transporter', 4.7, 34, 1.57], ['limo', 4.7, 12, -1.57], ['transporter', -4.6, 1, -1.57], ['taxi', -30, -35.4, 0.02], ['gelaende', -58, -44.8, 3.13], ['polizei', -3.6, 14.6, 1.15], ['transporter', 45.5, -10.2, GASSE_A]]);
 export const SEDAN = { taxi: '#eda60c', limo: '#2f5d78', polizei: '#dfe5ee', gelaende: '#4f7a68' };       // these are built here, the rest are the city's car models
+// what the shops put on the pavement, and HELIOS (brooklynladen.js): [kind, house, x and z in the space of its front, turn, width, depth, height]
+export const LADEN_D = [['roller', 'eckhaus', 3.1, 1.15, 0.12, 1.8, 0.7, 1.15], ['tafel', 'schmal', 4.5, 0.75, 0.25, 0.7, 0.6, 1.05], ['kuehl', 'bodega', 12.4, -12.2, 0, 1.9, 0.75, 2.2], ['generator', 'o3', -0.1, 0.85, 0, 2, 1, 1.4], ['plan', 'eck', 11.5, 4.2, -0.5, 1, 0.35, 2.2], ['behaelter', 'q1', 10.4, -15.2, 3.4, 2.3, 1.3, 1.3]];
 const KIT = { kiste_stapel: [1.3, 1.3, 1.6], obststand: [2.4, 1.2, 1.1], zeitungsstand: [2.2, 1.6, 2.4], fass_gruppe: [1.6, 1.4, 1], rohrstapel: [3, 1.4, 1], kiste_holz: [1, 1, 1], muellsack_haufen: [1.4, 1.2, 0.8], bank: [1.7, 0.6, 0.5], briefkasten: [0.6, 0.6, 1.4], hydrant: [0.4, 0.4, 0.8], blumenkuebel: [1, 1, 0.8], fass: [0.6, 0.6, 0.95], cafe_tisch: [0.8, 0.8, 0.8] };
 
 // scaffold with stairs (raised route C): deck 2.8 m high along the south pavement of the cross street
@@ -228,6 +230,7 @@ export function planeBrooklyn() {
   const T = STATION;
   k(T.x0, T.x1, T.z0, T.z1, 0, 1.6, { gitter: true });
   for (const [, dx, dz, a, w, d, h] of STATION_D) kaesten.push(schraegerKasten(dx, dz, w, d, -a, 0, BORD + h, { ding: true, deckung: h > 0.9 }));
+  for (const [, id, lx, lz, a, w, d, h] of LADEN_D) { const l = lage(HAEUSER.find((q) => q.id === id)), m = l.welt(lx, lz); kaesten.push(schraegerKasten(m.x, m.z, w, d, -(l.a + a), 0, BORD + h, { ding: true, deckung: h > 0.9 })); }
   // cover, containers, steel wall for the first ricochet
   for (const [bx, bz, a] of SPERREN) kaesten.push(schraegerKasten(bx, bz, 3.2, 0.7, a, 0, 1.15, { deckung: true, art: 'beton' }));
   for (const [cx, cz, a] of CONTAINER_B) { const quer = Math.abs(Math.sin(a)) > 0.5, hx = quer ? 1.25 : 3, hz = quer ? 3 : 1.25; k(cx - hx, cx + hx, cz - hz, cz + hz, 0, 2.6, { container: true, art: 'stahl', stahl: true }); spiegel.push({ x: cx + (quer ? hx : 0), y: 1.3, z: cz + (quer ? 0 : hz), n: { x: quer ? 1 : 0, y: 0, z: quer ? 0 : 1 }, b: 6, h: 2.6 }); }
