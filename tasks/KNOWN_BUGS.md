@@ -30,6 +30,7 @@ Der Schweregrad ist nicht der Vorrang in [TASKS](TASKS.md). Ausführliche Berich
 | P2 | Ein FRACTURE-Lauf geht verloren, wenn man den Browser schließt | Gameplay Engineer | offen |
 | P4 | Menüfigur von Funke trägt eine ältere Waffe | Character Artist | offen |
 | P3 | Kartenlauf bleibt an vier Stellen hängen (x/z -372/312, -24/-12, -240/324, -384/312) | World Designer | offen |
+| P2 | Große Karte: Häuserreihen fallen bei jedem Start etwas anders aus (323 bis 327 Häuser; auch auf main). Folge: Orte auf Dächern verschieben sich, im Koop sieht jeder vermutlich andere Häuser. Ursache offen | World Designer | offen, pausiert |
 
 ## Nie geprüft
 - Bildrate auf M1, Intel UHD 620 und altem Laptop. Die Korrektur der schwarzen Kuppel von Patch auf echter Grafikkarte.

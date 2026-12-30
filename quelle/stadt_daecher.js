@@ -8,13 +8,13 @@ const HOLZ = F('#a9764a'), STAHL = F('#3a4258'), HELLG = F('#c9d3dc'), KABEL = F
 const BUNT = ['#e0563c', '#f4efe6', '#3f9dff', '#ffc63e', '#7fae3f', '#ff8fb0'].map((c) => F(c));
 // story roofs: [id, what, where it should be]; the nearest free house takes it
 const GESCHICHTEN = [['dach_kraniche', 'kraniche', -150, 60], ['dach_korb', 'korb', -40, 130], ['dach_party', 'party', -300, -60], ['dach_fernrohr', 'fernrohr', -340, 60], ['dach_tauben', 'tauben', -200, 90],
-  ['dach_baumhaus', 'baumhaus', -330, -110], ['dach_gewaechs', 'gewaechs', 110, 70], ['dach_kreide', 'kreide', -260, -40], ['dach_absturz', 'absturz', -250, -230]];
+  ['dach_baumhaus', 'baumhaus', -330, -110], ['dach_gewaechs', 'gewaechs', 110, 70], ['dach_kreide', 'kreide', -260, -40], ['dach_absturz', 'absturz', -250, -230], ['dach_krone', 'krone', -220, -90]];
 const NACH_VIERTEL = { heights: ['wohnen', 'wohnen', 'kunst', 'garten', 'wohnen'], station: ['wohnen', 'geschaeft', 'kunst', 'wohnen'], iron: ['industrie', 'leer', 'industrie', 'kunst'], depot: ['industrie', 'leer', 'industrie'], riverside: ['luxus', 'garten', 'wohnen'], downtown: ['geschaeft', 'helios', 'geschaeft'], zero: ['riss', 'leer'], hafen: ['industrie', 'leer'], kraft: ['industrie'] };
 
 export function daecher(haeuser, viertelBei) {
   const L = [];
   for (const h of haeuser) {
-    const A = ARTEN[h.art]; if (A.art !== 'braun' && A.art !== 'ziegel') continue;
+    const A = ARTEN[h.art]; if ((A.art !== 'braun' && A.art !== 'ziegel') || A.terrasse) continue;   // terraces are furnished already
     const c = Math.cos(h.a), s = Math.sin(h.a), w = A.w * h.s, y = A.art === 'braun' ? A.h - 0.65 : A.h;
     const x = h.x + c * w / 2 - s * 3, z = h.z - s * w / 2 - c * 3, saat = Math.abs(Math.round(x * 11 + z * 17)), T = NACH_VIERTEL[viertelBei(x, z)] || NACH_VIERTEL.station;
     L.push({ m: new THREE.Matrix4().makeRotationY(h.a).setPosition(h.x, h.y, h.z), x, z, h: h.y + y, y, w, d: A.d, tank: !!A.tank, block: h.block, saat, typ: T[saat % T.length] });
@@ -112,6 +112,10 @@ export function dachNah(f, q) {
       linie([[-2.4, 1.4], [-2.4, 0], [-1.7, -0.7], [-1, 0], [-1, 1.4], [-2.4, 1.4]], WEISS); linie([[0.3, -0.2], [0.8, -1.2], [1.3, -0.4], [2, -1.4], [2.3, 0], [0.3, -0.2]], GELB); linie([[0.4, 1.2], [0.9, 0.7], [1.4, 1.1], [1.9, 0.7], [2.4, 1.2], [1.4, 2], [0.4, 1.2]], F('#ff8fb0'));
       linie(Array.from({ length: 13 }, (_, i) => [-0.4 + Math.cos(i / 12 * 6.283) * 0.45, 0.6 + Math.sin(i / 12 * 6.283) * 0.45]), F('#3fd0e0'));
       for (let i = 0; i < 6; i++) stange(f, [m - 0.4 + r(), Y + 0.04, -1 - r() * 0.3], [m - 0.3 + r(), Y + 0.04, -1 - r() * 0.3], 0.07, BUNT[i]);
+    } else if (typ === 'krone') {   // a big crown painted on the roof, spray cans left beside it
+      const linie = (pts, c, d) => { for (let i = 1; i < pts.length; i++) stange(f, [m + pts[i - 1][0], Y + 0.03, -2.6 + pts[i - 1][1]], [m + pts[i][0], Y + 0.03, -2.6 + pts[i][1]], d, c); };
+      linie([[-2, 1.2], [-2.2, -1.2], [-1, 0], [0, -1.6], [1, 0], [2.2, -1.2], [2, 1.2], [-2, 1.2]], GELB, 0.3); linie([[-2, 0.8], [2, 0.8]], ROT, 0.18);
+      for (let i = 0; i < 5; i++) f.zyl(m + 2.3 + r() * 0.5, -1 - r(), Y, Y + 0.32, 0.09, 0.09, 8, BUNT[i], S.lack, 'u');
     } else if (typ === 'absturz') {   // a HELIOS craft that came down here
       f.in(m, Y + 0.45, -2.6, 0.7, () => { f.zyl(0, 0, -0.35, 0.25, 0.7, 1.7, 14, HELLG, S.metall); f.zyl(0, 0, 0.25, 0.75, 1.7, 0.6, 14, F('#e8edf2'), S.lack); f.kugel(0, 0.75, 0, 0.55, 10, F('#ffd060'), S.glas, 0.7); stange(f, [1.4, 0.2, 0], [2.6, -0.3, 0.6], 0.22, HELLG); stange(f, [-1.3, 0.2, 0.3], [-2, 0.9, 0.9], 0.16, HELLG); f.zyl(0, 0, 0.18, 0.28, 1.72, 1.72, 18, GELB, S.lack, ''); });
       for (let i = 0; i < 12; i++) kasten(f, x0 + r() * (w - 2.4), Y, -0.8 - r() * 3.6, 0.15 + r() * 0.45, 0.06 + r() * 0.15, 0.15 + r() * 0.45, i % 2 ? STAHL : HELLG, S.metall);

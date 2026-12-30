@@ -4,7 +4,7 @@ import { S, F, lcg } from './brooklynform.js';
 import { B, TK, STEIN, HOLZ, DUNKEL, GELB, WEISS, beet, busch, bluete, schrift, rad, markise } from './stadt_riverside_bild.js';
 
 // what stands in the way: [x0, x1, z0, z1, height above the path]
-export const EINGANG_KAESTEN = [[59.6, 61.4, -110.9, -108.9, 1.2], [59.4, 61.8, -132.4, -129.6, 1.1], [67, 67.5, -131.8, -130, 1.9], [70.2, 71.8, -113, -106, 0.45], [66.4, 68.6, -139.4, -135.6, 0.45]];
+export const EINGANG_KAESTEN = [[59.6, 61.4, -110.9, -108.9, 1.2], [59.4, 61.8, -132.4, -129.6, 1.1], [67, 67.5, -131.8, -130, 1.9], [70.2, 71.8, -113, -106, 0.45], [66.4, 68.6, -139.4, -135.6, 0.45], [63.6, 64.4, -115, -113, 0.5]];
 const WEST = -Math.PI / 2;
 
 export function eingang(f) {
@@ -21,6 +21,8 @@ export function eingang(f) {
   // the park map
   f.in(67.2, B, -130.9, WEST, () => { for (const x of [-0.85, 0.85]) f.k(x - 0.07, x + 0.07, 0, 1.9, -0.07, 0.07, F(TK), S.lack, 'u'); f.k(-0.95, 0.95, 0.75, 1.85, -0.04, 0.04, F(TK), S.lack); const feld = (x0, x1, y0, y1, c, z = 0.05) => f.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], F(c), S.stein, [0, 0, 1]);
     feld(-0.85, 0.85, 0.82, 1.6, '#f4ead2'); feld(-0.75, 0.45, 0.9, 1.5, '#9cc86a', 0.056); feld(0.5, 0.75, 0.86, 1.55, '#5fb4d8', 0.062); feld(-0.75, 0.45, 1.16, 1.22, '#e3c79f', 0.068); feld(-0.25, -0.19, 0.9, 1.5, '#e3c79f', 0.074); feld(-0.3, -0.14, 1.11, 1.27, '#5fb4d8', 0.08); f.kugel(-0.62, 1.34, 0.08, 0.04, 6, F('#e0563c'), S.lack, 1); schrift(f, 'PARK MAP', 0, 1.66, 0.06, 0.022, '#fff0d8', S.lack, 1.3); });
+  // the bench with two names carved into it
+  f.in(64, B, -114, WEST, () => { for (const x of [-0.8, 0.8]) f.k(x - 0.05, x + 0.05, 0, 0.45, -0.3, 0.3, EISEN, S.metall, 'u'); for (const z of [-0.18, 0.02, 0.22]) f.k(-1, 1, 0.45, 0.52, z - 0.09, z + 0.08, F(HOLZ), S.holz); f.k(-1, 1, 0.62, 1.12, -0.34, -0.27, F(HOLZ), S.holz); schrift(f, 'MIA + DAD', 0, 0.76, -0.262, 0.03, '#ffe9bd', S.lack, 1.3); });
   // Cloud Nine ice cream
   f.in(60.5, B, -109.9, WEST, () => { f.k(-0.8, 0.8, 0.4, 1.15, -0.45, 0.45, F(WEISS), S.lack, '', 0.12); f.k(-0.82, 0.82, 0.62, 0.78, -0.47, 0.47, F('#7fd8e8'), S.lack); for (const x of [-0.5, 0.5]) for (const z of [-0.46, 0.46]) rad1(f, x, 0.26, z); f.stab([0.8, 0.9, 0], [1.25, 1.05, 0], 0.035, EISEN, S.metall);
     f.stab([0, 1.15, -0.2], [0, 2.3, -0.2], 0.03, EISEN, S.metall); for (let i = 0; i < 10; i++) { const a = i * 0.628, b = a + 0.628; f.dreieck([0, 2.65, -0.2], [Math.cos(a) * 1.15, 2.22, -0.2 + Math.sin(a) * 1.15], [Math.cos(b) * 1.15, 2.22, -0.2 + Math.sin(b) * 1.15], F(i % 2 ? '#f4ead2' : '#ff8ab0'), S.stoff, [0, 1, 0]); }

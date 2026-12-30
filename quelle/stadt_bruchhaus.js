@@ -63,6 +63,8 @@ export function wohnrest(f, l, b, i) {
   f.in(-0.1, 1.75, -0.4, 0.35, () => { f.k(-0.36, 0.36, -0.28, 0.28, -0.03, 0.02, GELB, S.lack); q(-0.3, 0.3, -0.22, 0.22, 0.025, F('#bfe0f0')); for (const [x, y, s] of [[-0.14, 0, 0.09], [0.14, 0.02, 0.09], [0.01, -0.08, 0.065]]) { f.kugel(x, y, 0.035, s * 0.7, 8, F('#e8b48a'), S.stoff, 1); q(x - s, x + s, -0.22, y - s * 0.6, 0.03 + s * 0.05, F(x < 0 ? '#c4543c' : '#2f5d78')); } });
   // the clock that runs backwards: a violet arrow round it
   f.in(1.35, 1.95, -b + 0.19, 0, () => { f.mit(new f.m.constructor().makeRotationX(Math.PI / 2), () => { kreis(f, 0, 0.02, 0, 0, 0.3, 20, WEISS, S.lack); kreis(f, 0, 0.015, 0, 0.3, 0.37, 20, KABEL, S.lack); kreis(f, 0, 0.012, 0, 0.45, 0.5, 14, F('#a344ff'), S.leucht, 0.4, 5.2); }); f.stab([0, 0, 0.05], [-0.14, 0.12, 0.05], 0.035, KABEL, S.lack); f.stab([0, 0, 0.05], [0.02, 0.25, 0.05], 0.025, KABEL, S.lack); });
+  // the calendar stopped, one day ringed
+  { const z = -b + 0.185; q(0.95, 1.45, 0.95, 1.5, z, WEISS); q(0.95, 1.45, 1.38, 1.5, z + 0.004, F('#d9452f')); for (let k = 0; k < 20; k++) q(1 + (k % 5) * 0.085, 1.05 + (k % 5) * 0.085, 1.27 - (k / 5 | 0) * 0.085, 1.31 - (k / 5 | 0) * 0.085, z + 0.006, KABEL); f.in(1.19, 1.12, z + 0.01, 0, () => f.mit(new f.m.constructor().makeRotationX(Math.PI / 2), () => kreis(f, 0, 0, 0, 0.05, 0.068, 12, F('#d9452f'), S.lack))); }
   // the echo of somebody who stood here
   { const c = F('#2a1458'), z = -b + 0.175; q(-1.45, -1.05, 0, 1.25, z, c, S.stoff); f.in(-1.25, 1.45, z, 0, () => f.mit(new f.m.constructor().makeRotationX(Math.PI / 2), () => kreis(f, 0, 0.001, 0, 0, 0.19, 14, c, S.stoff))); f.stab([-1.08, 1.1, z], [-0.8, 1.5, z], 0.09, c, S.stoff, 0.02); }
   // a note for the family, on the fridge side of the table
