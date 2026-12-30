@@ -1,7 +1,7 @@
 // Spielgefühl nach der Bibel (Tab Spielgefühl): Nachsicht und versteckte Kniffe – reine Regeln, ohne Grafik.
 // Die Werte stehen hier an einer Stelle, damit man sie beim Spielen schnell stellen kann.
 export const GEFUEHL = {
-  puffer: 0.15,          // vorgemerkte Eingabe: so lange (s) wird ein zu früh gedrückter Knopf gemerkt
+  puffer: 0.12,          // vorgemerkte Eingabe: so lange (s) wird ein zu früh gedrückter Knopf gemerkt
   rest: 0.15,            // die letzten 15 % des Lebens …
   restFaktor: 0.5,       // … halten doppelt so viel aus
   letzterSchuss: 2,      // der letzte Schuss im Magazin macht doppelten Schaden

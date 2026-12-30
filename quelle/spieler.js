@@ -69,7 +69,7 @@ export class Spieler {
     if (Math.hypot(vor, seit) < 0.2) { vor = 1; seit = 0; }
     const l = Math.hypot(vor, seit), sg = Math.sin(this.gier), cg = Math.cos(this.gier);
     vor /= l; seit /= l;
-    this.slide = { t: R.dauer, dauer: R.dauer, max: R.max || 19, v: Math.min(R.max || 19, Math.max(R.tempo, this.tempo + 3)), dx: -sg * vor + cg * seit, dz: -cg * vor - sg * seit, y: this.k.y, seit };
+    this.slide = { t: R.dauer, dauer: R.dauer, max: R.max || 19, v: Math.min(R.max || 19, R.weiter ? Math.hypot(this.vx, this.vz) : Math.max(R.tempo, this.tempo + 3)), dx: -sg * vor + cg * seit, dz: -cg * vor - sg * seit, y: this.k.y, seit };
     this.k.h = SLIDE_H;
   }
   // Slide zu Ende: aufstehen, sobald über dem Kopf Platz ist
@@ -134,17 +134,19 @@ export class Spieler {
       const richt = l > 0.01 ? Math.hypot(vor * (vor < 0 ? 0.85 : 1), seit * 0.95) / Math.hypot(vor, seit) : 1;   // rückwärts 85 %, seitwärts 95 %
       const ziel = richt * (this.geduckt ? 2.6 : this.rennt ? this.rennTempo : this.laufTempo) * this.tempoF;
       const zx = (-sg * vor + cg * seit) * ziel, zz = (-cg * vor - sg * seit) * ziel;
-      const zug = k.boden ? (this.rutscht ? 3.2 : 14) : this.schwungUhr > 0 ? 0.6 : this.luftZug, f = Math.min(1, zug * dt);
+      const eilt = l > 0.05 && Math.hypot(this.vx, this.vz) > ziel + 0.4;   // schneller als Rennen (Slide-Sprung, Druckflasche): der Schwung läuft weich aus
+      this.landUhr = k.boden ? Math.max(0, (this.landUhr || 0) - dt) : 0.2;
+      const zug = k.boden ? (this.rutscht ? 3.2 : 14) : this.schwungUhr > 0 ? 0.6 : eilt ? 1 : this.luftZug, f = Math.min(1, zug * dt);
       if (this.antritt && k.boden && !this.rutscht) {   // gerader Antritt: in 90 ms am Lauftempo, Bremsen setzt sich weich
-        const dx = zx - this.vx, dz = zz - this.vz, d = Math.hypot(dx, dz), s = this.laufTempo / (l > 0.05 ? this.antritt : this.antritt * 1.4) * dt;
+        const dx = zx - this.vx, dz = zz - this.vz, d = Math.hypot(dx, dz), s = (eilt && this.landUhr > 0 ? 14 : this.laufTempo / (l > 0.05 ? this.antritt : this.antritt * 1.4)) * dt;
         if (d <= s) { this.vx = zx; this.vz = zz; } else { this.vx += dx / d * s; this.vz += dz / d * s; }
       } else { this.vx += (zx - this.vx) * f; this.vz += (zz - this.vz) * f; }
       // Bibel: Springen geht noch kurz nach der Kante, ein zu früh gedrückter Sprung wird gemerkt
-      this.kante = k.boden ? 0.12 : Math.max(0, (this.kante || 0) - dt);
-      this.merkSprung = e.war('sprung') ? 0.15 : Math.max(0, (this.merkSprung || 0) - dt);
+      this.kante = k.boden ? 0.1 : Math.max(0, (this.kante || 0) - dt);
+      this.merkSprung = e.war('sprung') ? 0.12 : Math.max(0, (this.merkSprung || 0) - dt);
       this.schwungUhr = Math.max(0, this.schwungUhr - dt);
       if (!this.gesperrt && !this.geduckt && this.merkSprung > 0 && this.kante > 0 && k.vy <= 0.5) {
-        if (this.slide) { const v = this.slide.v * 0.95; this.vx = this.slide.dx * v; this.vz = this.slide.dz * v; this.schwungUhr = 0.7; this.slideEnde(extra); }   // der Sprung nimmt den Schwung mit
+        if (this.slide) { const v = this.slide.v * 0.95; this.vx = this.slide.dx * v; this.vz = this.slide.dz * v; this.schwungUhr = 0.7; this.slideEnde(extra); this.slideSprung = true; }   // der Sprung nimmt den Schwung mit
         k.vy = this.sprungKraft; k.boden = false; this.gesprungen = true; this.kante = 0; this.merkSprung = 0; }
       // pull up on a ledge: in the air, pushing forward against a wall whose top the hands can reach
       this.hochzieh = Math.max(0, (this.hochzieh || 0) - dt);
