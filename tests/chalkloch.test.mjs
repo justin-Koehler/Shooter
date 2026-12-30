@@ -32,3 +32,11 @@ test('Loch: ein zugebauter Winkel dahinter zählt nicht als andere Seite', () =>
   const w = [{ x0: 0, x1: 2, z0: -10, z1: 10 }, { x0: 3.6, x1: 5, z0: -10, z1: 10 }, { x0: 2, x1: 3.6, z0: -10, z1: -1 }, { x0: 2, x1: 3.6, z0: 1, z1: 10 }].map((b) => ({ ...b, y0: 0, y1: 12 })), p = { x: 0, y: 1.5, z: 0 }, n = { x: -1, y: 0, z: 0 };
   const L = bohre(new Raum(w), p, n); assert.ok(!L.zu && L.l > 4.8, String(L.l)); w[1].x1 = 40; assert.ok(bohre(new Raum(w), p, n).zu);
 });
+test('Loch: auch eine dünne Trennwand schließt einen Raum ab', () => {
+  const kasten = (d) => [{ x0: 0, x1: 2, z0: -10, z1: 10 }, { x0: 4.63 - d, x1: 4.63, z0: -10, z1: 10 }, { x0: 2, x1: 4.63, z0: -1.6 - d, z1: -1.6 }, { x0: 2, x1: 4.63, z0: 1.6, z1: 1.6 + d }].map((b) => ({ ...b, y0: 0, y1: 12 })), p = { x: 0, y: 1.5, z: 0 }, n = { x: -1, y: 0, z: 0 };
+  for (const d of [0.1, 0.12, 0.2]) { const w = kasten(d), L = bohre(new Raum(w), p, n); assert.ok(L.zu || L.l > 4.5, d + ' ' + L.l); w.length = 1; assert.ok(!bohre(new Raum(w), p, n).zu); }
+});
+test('Loch führt nie durch eine Randmauer der Karte', () => {
+  const rand = { x0: 1.2, x1: 2.2, z0: -10, z1: 10, y0: 0, y1: 12, rand: true }, R = new Raum([{ x0: 0, x1: 1.4, z0: -10, z1: 10, y0: 0, y1: 12 }, rand]), p = { x: 0, y: 1.5, z: 0 }, n = { x: -1, y: 0, z: 0 };
+  assert.ok(bohre(R, p, n).zu); R.raus(rand); assert.ok(!bohre(R, p, n).zu);
+});

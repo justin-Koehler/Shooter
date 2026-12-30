@@ -1,11 +1,12 @@
 // The other player, seen from outside: the hero's own model from helden.glb (werkzeuge/blender/helden.py) – or, without it,
 // a simple body in the hero's colour – a light so you find each other in the dark, and a name over the head.
 import * as THREE from 'three';
+import { gefahr } from './orisen.js';
 import { alsObjekt } from './modelle.js';
 import { bolzenNetz } from './schuss.js';
 
-const FARBE = { funke: 0xff7a1f, volta: 0xb48cff, granit: 0x9aa4b2, ballast: 0xffb21f, patch: 0x4fe0b0, chalk: 0x2fd6c8, ori: 0xe8483a };
-const NAME = { funke: 'FUNKE', volta: 'VOLTA', granit: 'GRANIT', ballast: 'BALLAST', patch: 'PATCH', chalk: 'CHALK', ori: 'ORI' };
+const FARBE = { funke: 0xff7a1f, volta: 0xb48cff, granit: 0x9aa4b2, ballast: 0xffb21f, patch: 0x4fe0b0, chalk: 0x2fd6c8, ori: 0xe8483a, button: 0xf2a53c };
+const NAME = { funke: 'FUNKE', volta: 'VOLTA', granit: 'GRANIT', ballast: 'BALLAST', patch: 'PATCH', chalk: 'CHALK', ori: 'ORI', button: 'BUTTON' };
 
 function schild(text, farbe) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 64;
@@ -43,7 +44,7 @@ export class Partnerbild {
       const licht = new THREE.PointLight(f, 6, 9, 2); licht.position.y = 2.3;
       const ring = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.7, 28), new THREE.MeshBasicMaterial({ color: f, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }));
       ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04;
-      const name = schild(NAME[held] || held.toUpperCase(), f); name.position.y = 2.45;
+      const name = schild(NAME[held] || held.toUpperCase(), f); name.position.y = held === 'button' ? 2.75 : 2.45;
       g.add(fig, licht); z.add(ring, name);
       this.ring = ring; this.name = name; this.held = held;
       return;
@@ -99,7 +100,7 @@ export class Partnerbild {
     }
     // model: legs walk; in the air (p.luft: Volta flying or gliding) the legs trail and the body bobs. The arms keep the
     // hero's pose (they hold the weapon, a fist on the hip) and only breathe.
-    if (this.figur.leben) { this.figur.leben.schritt(dt, { tempo: p.tot ? 0 : p.tempo || 0, y: p.y }); return; }
+    if (this.figur.leben) { const L = this.figur.leben; if (L.schreck && p.leben < this.lebenWar - 0.01) L.schreck(); this.lebenWar = p.leben; L.schritt(dt, { tempo: p.tot ? 0 : p.tempo || 0, y: p.y, feuer: p.feuer && !p.tot, leben: p.leben, los: p.drache, gefahr: p.held === 'ori' && this.gegner ? gefahr(this.gegner(), p, p.gier || 0) : null }); return; }
     const T = this.figur.teil, ruhe = (n) => T[n] && T[n].userData.ruhe;
     this.schwebe = (this.schwebe || 0) + ((p.luft || 0) - (this.schwebe || 0)) * Math.min(1, dt * 4);
     const sw = this.schwebe, schritt = w * (1 - sw), lage = 0.25 * sw;

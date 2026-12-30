@@ -58,5 +58,9 @@ pruef('Axthaltung mit Taste 2: V antippen trifft', r < vor && q.axt && !q.gewehr
 vor = await stell('alle', 900); h = await V(1, 'taste2'); r = await rest(); pruef('Axthaltung mit Taste 2: V halten', vor - r >= 130 && h.axt && !h.gewehr, `${vor} -> ${r} ${JSON.stringify(h)}`);
 vor = await stell('alle', 900); await s.keyboard.press('Digit1'); await lauf(0.6); h = await V(0.05, 'gewehr'); r = await rest(); q = await hand();
 pruef('Gewehr: V schlägt wie bisher, danach Gewehr in der Hand', r < vor && h.axt && h.gewehr && q.gewehr && !q.axt, `${vor} -> ${r} ${JSON.stringify([h, q])}`);
+// Justin, 30.12., 18:23: „einmal hatte er zwei äxte“
+await stell('alle', 900); await s.keyboard.press('Digit1'); await lauf(1); await E(() => { __spiel.eingabe.zweit = true; laufe(0.3); }); await s.keyboard.down('KeyV'); await lauf(0.05); await s.keyboard.up('KeyV');
+r = await E(() => { let flog = 0, doppelt = 0; for (let i = 0; i < 60; i++) { laufe(1 / 60); const w = __spiel.axtwurf(); if (w) { flog++; if (__spiel.schuss.axt.visible) doppelt++; } } __spiel.eingabe.zweit = false; return { flog, doppelt }; }); pruef('Fliegt die Axt, ist die Hand leer', r.flog > 0 && r.doppelt === 0, JSON.stringify(r));
+await lauf(1.5); r = await E(() => { const f = __spiel.selbstfigur(); return { ruecken: f.fig.teil.axt.visible, hand: f.axt.visible }; }); pruef('Schulterblick: eine Axt, in der Hand', !r.ruecken && r.hand, JSON.stringify(r));
 pruef('Keine Fehlermeldung', !fehler.length, fehler.slice(0, 3).join(' | '));
 await b.close(); srv.close(); process.exit(schlecht ? 1 : 0);
