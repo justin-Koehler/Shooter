@@ -113,6 +113,12 @@ function mitBild(m, bild) {
   return alle.get(bild);
 }
 
+// Modell mit gemalten Texturen: die Teile bleiben, wie sie in der Datei stehen, samt Material { name: Mesh }.
+export async function ladeBemalt(adresse) {
+  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(adresse);
+  return Object.fromEntries([...gltf.scene.children].map((o) => [o.name, o]));
+}
+
 // Bewegliches Modell als Object3D-Baum; mat(art) liefert das Material.
 export function alsObjekt(modell, mat) {
   if (modell.baue) return modell.baue();   // Figur aus Code mit eigenem Skelett (ballastfigur.js)

@@ -18,15 +18,6 @@ export function tuerme(seed, b, grund, hoch, farbe, licht, kopf = false) {
   }
   return s;
 }
-// Before the light of the Fracture the other two are dark shapes with a golden and a violet edge: Ballast (a picture made by
-// werkzeuge/kartenbilder.py) and Patch, a small repair robot. INSELN: pieces of the city that float before the portal.
-const RAND = (d) => `<g stroke-linejoin="round"><path d="${d}" fill="#a344ff" stroke="#a344ff" stroke-width="5" transform="translate(-3 0)"/><path d="${d}" fill="#ffc857" stroke="#ffc857" stroke-width="4" transform="translate(3 -1)"/><path d="${d}" fill="#22103f"/></g>`;
-const PATCH = 'M58 26L56 6h4l3 20h20q14 0 15 14v18q-1 12-13 13l2 6 17 5 9 24-6 24-9-2 1-20-7-10-2 30 6 34h9v8H72l-3-34h-6l-3 34H34v-8h9l6-34-2-30-7 10 1 20-9 2-6-24 9-24 17-5 2-6q-13-1-14-13V40q1-14 15-14z';
-export const SCHATTEN = {
-  ballast: '<img class="ballast" src="zeichen/karten/ballast.webp" alt="">',
-  patch: `<svg class="patch" viewBox="0 0 130 186">${RAND(PATCH)}<g fill="none" stroke="#6d3fc0" stroke-width="3"><path d="M46 88h42v28H46z"/><path d="M67 94v16M59 102h16" stroke="#48e5ab"/></g><circle cx="58" cy="6" r="5" fill="#48e5ab"/><path d="M40 28q25-8 50 0v18q-25 8-50 0z" fill="#140828"/></svg>`,
-  inseln: `<svg class="inseln" viewBox="0 0 320 420">${[[60, 300, 1.5], [262, 330, 1.05], [280, 120, 0.7], [44, 110, 0.55], [168, 372, 0.8]].map(([x, y, s], i) => `<g transform="translate(${x} ${y}) rotate(${i * 23 - 30}) scale(${s})"><path d="M-30 6L-20 28 -4 24 4 38 22 22 32 6z" fill="#2b1552"/><path d="M-30 6L-20 28 -4 24 4 38 8 6z" fill="#46227e"/><path d="M-26-24h20V6h-20zM16-14h12V6H16z" fill="#a8483f"/><path d="M-4-40h18V6H-4z" fill="#c9604a"/><path d="M-26-24h7V6h-7zM-4-40h6V6h-6z" fill="#6d2f58"/><path d="M-32 5h66v4h-66z" fill="#6a6f92"/><path d="M-15-18h4v6h-4zM-15-7h4v6h-4zM5-34h4v6H5zM5-23h4v6H5zM5-12h4v6H5zM20-8h4v6h-4z" fill="#ffd98a"/></g>`).join('')}</svg>`,
-};
 // Funke in the HUD: helmet, visor whose light is his look, breathing mask. States are classes on the box (stil.css).
 export const PORTRAET = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 100q2-26 24-30h36q22 4 24 30z" fill="#ff7a1f"/><path d="M34 70h32l-8 30H42z" fill="#2a2d33"/><path d="M26 42h48v22q0 18-24 20-24-2-24-20z" fill="#2a2d33"/>
 <path d="M18 42Q18 12 50 12t32 30l8 6v5H10v-5z" fill="#f4ead6"/><path d="M50 12q32 0 32 30l8 6v5H62q6-26-12-41z" fill="#cbbda2"/><path d="M42 16h16l3 20-11 6-11-6z" fill="#ff7a1f"/><path d="M50 21l4 8-4 7-4-7z" fill="#ffc857"/>

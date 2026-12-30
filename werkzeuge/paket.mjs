@@ -40,6 +40,8 @@ for (const n of namen) daten[n].copy(alles, 8 + kopf.length + verzeichnis[n][0])
 const fertig = zlib.gzipSync(alles, { level: 9 });
 fs.writeFileSync(path.join(wurzel, 'modelle.paket'), fertig);
 const stand = crypto.createHash('sha256').update(fertig).digest('hex').slice(0, 10);
+// bemalt/*.glb: Modelle mit Texturen für einzelne Helden, liegen neben dem Spiel und laden erst, wenn der Held gewählt wird
+const bemalt = Object.fromEntries(fs.readdirSync(path.join(wurzel, 'bemalt')).filter((f) => f.endsWith('.glb')).sort().map((f) => [f.slice(0, -4), crypto.createHash('sha256').update(fs.readFileSync(path.join(wurzel, 'bemalt', f))).digest('hex').slice(0, 10)]));
 fs.writeFileSync(path.join(wurzel, 'quelle/_paket.js'),
-  `// Erzeugt von werkzeuge/paket.mjs – nicht von Hand ändern. v: Prüfsumme (umgeht alte Zwischenspeicher), groesse: Bytes.\nexport default { datei: 'modelle.paket', v: '${stand}', groesse: ${fertig.length} };\n`);
+  `// Erzeugt von werkzeuge/paket.mjs – nicht von Hand ändern. v: Prüfsumme (umgeht alte Zwischenspeicher), groesse: Bytes.\nexport default { datei: 'modelle.paket', v: '${stand}', groesse: ${fertig.length}, bemalt: ${JSON.stringify(bemalt)} };\n`);
 console.log(`modelle.paket: ${namen.length} Modelle, ${(fertig.length / 1e6).toFixed(2)} MB`);

@@ -2,7 +2,7 @@
 import { AKTIONEN, tastenName } from './eingabe.js';
 import { SYMBOL } from './hudzeichen.js';
 import { zerbrich } from './infinityzeichen.js';
-import { ORDEN, SCHATTEN } from './menuebild.js';
+import { ORDEN } from './menuebild.js';
 import { logoSvg, zeichenSvg } from './logo.js';
 import { NEUES, CREDITS } from './menuetexte.js';
 import { WAHL } from './anzeigewahl.js';
