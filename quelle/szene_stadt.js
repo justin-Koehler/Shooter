@@ -143,6 +143,7 @@ export const STADT = {
 
     // Jonas on the bench: hips on the seat, both boots on the ground; trinkt 0..1 lifts the cup
     const sitzt = (t, { trinkt = 0, schaut = 0, hoch = 0, tasseDa = true }) => {
+      trinkt *= 0.45;   // he wears the mask (Justin, 30 Dec, 19:51): the cup warms his hands, it does not go to his mouth
       J.neu(); setze(J.o, BANK[0], BANK[1] - 0.12, PI, -0.13); const atem = Math.sin(t * 1.7) * 0.008;
       J.dreh('rumpf', 0.06 - hoch * 0.16 + atem, 0, 0).dreh('kopf', -0.04 - trinkt * 0.16 - hoch * 0.42 + (1 - trinkt) * 0.05, schaut * 0.5, schaut * 0.05);
       J.bein('l', [0.17, 0.35, 0.46], 1, [0.3, 1.6, 3]).bein('r', [-0.2, 0.35, 0.36], 1, [-0.34, 1.6, 3]);
@@ -225,7 +226,7 @@ export const STADT = {
           setze(B, -2.35, 46.8, 0.2 + um * 2.6); const q = B.teil; q.arm_l.visible = q.arm_r.visible = true; q.kopf.rotation.set(-0.05, 0.1, 0); q.rumpf.rotation.x = Math.sin(lang * 1.6) * 0.012; q.arm_l.rotation.set(0.05, 0, 0.24); q.arm_r.rotation.set(0.05, 0, -0.24); if (q.unterarm_l) q.unterarm_l.rotation.x = q.unterarm_r.rotation.x = -0.75; for (const n of ['rad_1', 'rad_2', 'rad_3']) if (q[n]) { q[n].visible = true; q[n].rotation.z = lang * 6; }
           d.rotation.set(0, 0, 0); setze(d, 3.9, 45.7, 1.15); setze(P.o, 3.3, 45.9, -0.3 - um * 2.4, boden(3, 46) + 1.42 + Math.sin(lang * 3) * 0.05); P.teil.kopf.rotation.set(-0.1, 0, 0); if (P.teil.arm_r) P.teil.arm_r.rotation.set(-0.2, 0, 0.1); if (P.teil.arm_l) P.teil.arm_l.rotation.set(-0.2, 0, -0.1); P.d.zeige('fokus', t, dt, 0); LA.stelle((i) => flug(i, M.still + 16 + lang, [0.4, 2.0, 48], [9, 3.6, 7], 0.6, false, 0.6)); ST.stelle((i) => hebt(i, 7 + lang, [2, 0, 24], [18, 24]));
         }
-        if (t < M.platzt || t >= M.visier) visier.visible = false; c.riss.netz.visible = c.regie.riss > 0; J.maske(t >= M.stille); J.rueckenaxt(t >= M.stille); if (t < M.stille) J.waffe(false); for (const o of spaeter) o.visible = t > M.schweben; schattenVon(t);
+        if (t < M.platzt || t >= M.visier) visier.visible = false; c.riss.netz.visible = c.regie.riss > 0; J.maske(true); J.rueckenaxt(t >= M.stille); if (t < M.stille) J.waffe(false); for (const o of spaeter) o.visible = t > M.schweben; schattenVon(t);
       },
       male(t, comic) {
         const x = comic.x, W = comic.c.width, H = comic.c.height;
