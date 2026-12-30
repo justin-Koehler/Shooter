@@ -1,6 +1,7 @@
 # Painted Infinity cards from the game figures:  node werkzeuge/kartenbilder.mjs <figures> funke_
 # then  python3 werkzeuge/infinitykarten.py <figures>   -> zeichen/karten/infinity/<card id>.webp (600x340)
 import sys, os, math, random
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageEnhance
 B, H = 600, 340
 quelle = sys.argv[1]; ziel = os.path.join(os.path.dirname(__file__), '..', 'zeichen', 'karten', 'infinity'); os.makedirs(ziel, exist_ok=True)
@@ -143,3 +144,19 @@ for i in range(4): bahn(im, schleife[i * 12:i * 12 + 13], gold, 10 if i % 2 == 0
 f = figur('funke_zielsprung'); setze(im, f, 300, 165, 22)
 knall(im, 34, 190, 30, gold, 14); knall(im, 556, 190, 34, gold, 15)
 fertig(im, 'unendlich')
+
+import json, subprocess, zlib
+from infinitykarten2 import bau
+R, FARBE = bau(dict(globals()))
+W = os.path.dirname(os.path.abspath(__file__))
+L = json.loads(subprocess.check_output(['node', '--input-type=module', '-e',
+    "import * as K from '%s/../quelle/infinity_karten.js'; console.log(JSON.stringify([...K.KARTEN.map(k=>[k.id,k.gruppe]),...K.FLUECHE.map(k=>[k.id,'Curse']),...K.FUSIONEN.map(k=>[k.id,'Fusion']),...K.GESETZE.map(k=>[k.id,'Law'])]))" % W]))
+alle = ['patronen', 'winkel', 'unendlich']
+for kid, gruppe in L:
+    if kid in alle or gruppe not in FARBE: continue
+    saat = zlib.crc32(kid.encode()) % 900
+    tief, mitte, licht = FARBE[gruppe]
+    c = grund(tief, mitte, licht, 300 + saat % 160 - 80, 130 + saat % 90, saat)
+    if R(c, kid): fertig(c, kid); alle.append(kid)
+    else: print('ohne Motiv:', kid)
+print(len(alle), "cards: put these ids into GEMALT in quelle/infinitykunst.js:", sorted(alle))
