@@ -139,10 +139,10 @@
 #m-haupt > button > *, #m-haupt > button.haupt > * { transform: none; }
 #m-haupt > button b, #m-haupt > button.haupt b, #m-haupt > button:not(.haupt) b { font: 700 clamp(30px, 6vh, 52px)/1 var(--menue); letter-spacing: 0.02em; color: rgba(247, 249, 255, 0.82); text-shadow: 0 2px 12px rgba(16, 23, 37, 0.7); }
 #m-haupt > button.haupt b { font-size: clamp(44px, 9vh, 80px); color: #fff; }
-#m-haupt > button::before, #m-haupt > button.haupt::before { display: block; content: ''; left: 0; top: 12%; bottom: 16%; width: 6px; background: var(--gold); box-shadow: 0 0 14px rgba(255, 200, 87, 0.7); transform: skewX(-12deg) scaleY(0); transition: transform 0.16s; }
+#m-haupt > button::before, #m-haupt > button.haupt::before { display: none; }
 #m-haupt > button::after, #m-haupt > button.haupt::after { display: none; }
 #m-haupt > button:hover, #m-haupt > button:focus-visible, #m-haupt > button.haupt:hover, #m-haupt > button.haupt:focus-visible { background: none; box-shadow: none; padding: 4px 20px 4px 24px; transform: translateX(8px) scale(1.05); transform-origin: left; outline: none; }
-#m-haupt > button:hover::before, #m-haupt > button:focus-visible::before { transform: skewX(-12deg); } #m-haupt > button:hover b, #m-haupt > button:focus-visible b, #m-haupt > button.haupt:hover b, #m-haupt > button.haupt:focus-visible b { color: var(--gold); }
+#m-haupt > button:hover b, #m-haupt > button:focus-visible b, #m-haupt > button.haupt:hover b, #m-haupt > button.haupt:focus-visible b { color: var(--gold); }
 #menue[data-seite="haupt"] #m-held, #menue[data-seite="ende"] #m-held, #menue[data-seite="sieg"] #m-held { display: block; right: clamp(10px, 5vw, 110px); bottom: 2vh; width: 46vw; text-align: right; }
 #menue:is([data-seite="haupt"], [data-seite="ende"], [data-seite="sieg"]) #m-held .bild.mit-modell { width: 46vw; height: 92vh; aspect-ratio: auto; margin: 0; }
 #menue:is([data-seite="ende"], [data-seite="sieg"]) #m-held .text { display: none; }
@@ -174,9 +174,8 @@
 #menue #m-haupt > button { position: relative; width: max-content; padding: 2px 30px 8px 0; transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1); }
 #menue #m-haupt > button b { position: relative; z-index: 1; font: italic 900 clamp(34px, 6.4vh, 58px)/1.02 var(--schrift); letter-spacing: 0.005em; text-transform: uppercase; color: #fff5df; text-shadow: 3px 4px 0 #2a1458; transition: color 0.12s; } #menue #m-haupt > button.haupt b { font-size: clamp(60px, 12.5vh, 116px); line-height: 0.92; }
 /* the chosen word: the golden crack of the logo runs under it */
-#menue #m-haupt > button::after { display: block; content: ''; position: absolute; left: -4px; right: 0; bottom: -3px; height: 15px; z-index: 2; border: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 15' preserveAspectRatio='none'%3E%3Cpath fill='%232a1458' d='M0 6L34 3 62 9 98 2 131 8 170 3 205 9 246 4 300 6 246 10 205 15 170 10 131 15 98 9 62 15 34 10z'/%3E%3Cpath fill='%23ffbe3d' d='M3 6L34 4.5 62 10 98 3.5 131 9.5 170 4.5 205 10.5 246 5.5 294 6 246 8 205 13 170 8 131 13 98 7 62 13 34 8z'/%3E%3C/svg%3E") left center / 100% 100% no-repeat; clip-path: inset(0 100% 0 0); transform: none !important; opacity: 1; width: auto; margin: 0; box-shadow: none; transition: clip-path 0.22s ease-out; }
 #menue #m-haupt > button:hover, #menue #m-haupt > button:focus-visible { padding: 2px 30px 8px 0; transform: translateX(14px); outline: none; background: none; }
-#menue #m-haupt > button:hover::after, #menue #m-haupt > button:focus-visible::after { clip-path: inset(0); } #menue #m-haupt > button:hover b, #menue #m-haupt > button:focus-visible b { color: #ffd36b; }
+#menue #m-haupt > button:hover b, #menue #m-haupt > button:focus-visible b { color: #ffd36b; }
 #m-fuss { position: absolute; left: clamp(28px, 6vw, 110px); bottom: 4vh; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 34px; }
 #m-fuss button { padding: 6px 0; background: none; border: none; cursor: pointer; font: 700 clamp(18px, 2.9vh, 26px)/1.2 var(--menue); letter-spacing: 0.02em; color: #fff; text-shadow: 0 1px 2px #1d0d44, 0 2px 10px rgba(16, 10, 40, 0.9); transition: transform 0.15s, color 0.15s; } #m-fuss button:hover, #m-fuss button:focus-visible { color: var(--gold); transform: translateX(4px); outline: none; } #m-fuss .leise { font-size: clamp(16px, 2.3vh, 20px); font-weight: 600; opacity: 0.85; }
 
@@ -223,7 +222,10 @@
 #h-text { min-height: 15vh; margin-top: 1.8vh; } #h-text b { font: italic 800 clamp(22px, 3.6vh, 32px)/1 var(--schrift); text-transform: uppercase; color: var(--farbe); } #h-text p { margin: 6px 0 0; max-width: 34em; font: 400 clamp(15px, 2.1vh, 18px)/1.45 var(--text); color: #f0ebff; }
 #h-knoepfe { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; } #menue #h-knoepfe button { width: auto; padding: 13px 28px 12px; border: none; cursor: pointer; transform: none; background: rgba(29, 13, 68, 0.86); color: #fff5df; clip-path: polygon(13px 0, 100% 0, calc(100% - 13px) 100%, 0 100%); transition: background 0.14s, color 0.14s; } #menue #h-knoepfe button::before, #menue #h-knoepfe button::after { content: none; } #menue #h-knoepfe b { font: italic 800 clamp(19px, 2.9vh, 26px)/1 var(--schrift); text-transform: uppercase; color: inherit; } #h-knoepfe small { margin-left: 9px; font: 500 13px/1 var(--text); }
 #menue #h-knoepfe .haupt { background: var(--gold); color: #1d0d44; padding: 17px 42px 15px; } #menue #h-knoepfe .haupt b { font-size: clamp(24px, 4vh, 36px); } #menue #h-knoepfe button:not(:disabled):hover, #menue #h-knoepfe button:focus-visible { background: #fff5df; color: #1d0d44; outline: none; } #menue #h-knoepfe button:disabled { opacity: 0.5; cursor: default; }
-@media (max-width: 760px) and (orientation: portrait) { #h-tafeln { flex-direction: column; margin: 0; } .ht { margin: -1.4vh 0; clip-path: polygon(0 3vh, 100% 0, 100% calc(100% - 3vh), 0 100%); } .ht img { left: 72%; height: 128%; bottom: -34%; } .ht span { padding: 8vh 6vw 4.5vh; } .ht .motiv { display: none; } #h-blatt { width: 88vw; } }
+/* four and more panels: narrower names, facts on their own line */
+#h-tafeln:has(.ht:nth-child(4)) { --s: 4.4vw; } #h-tafeln:has(.ht:nth-child(4)) .ht b { font-size: min(13.5vh, 5.1vw); } #h-tafeln:has(.ht:nth-child(4)) .ht small { display: block; margin-top: 8px; } #h-tafeln:has(.ht:nth-child(4)) .ht u { position: static; display: block; margin-top: 6px; } #h-tafeln:has(.ht:nth-child(4)) .ht span { padding-right: calc(var(--s) * 0.4); }
+@media (max-width: 760px) and (orientation: portrait) { #h-tafeln { flex-direction: column; margin: 0; } .ht { margin: -1.4vh 0; clip-path: polygon(0 3vh, 100% 0, 100% calc(100% - 3vh), 0 100%); } .ht img { left: 72%; height: 128%; bottom: -34%; } .ht span { padding: 8vh 6vw 4.5vh; } .ht .motiv { display: none; } #h-blatt { width: 88vw; }
+  #h-tafeln:has(.ht:nth-child(4)) { padding-bottom: 9vh; box-sizing: border-box; } #h-tafeln:has(.ht:nth-child(4)) .ht b { font-size: 8vh; } #h-tafeln:has(.ht:nth-child(4)) .ht span { padding: 5vh 6vw 3.6vh; background: linear-gradient(90deg, rgba(29, 13, 68, 0.92) 30%, transparent 72%); } #h-tafeln:has(.ht:nth-child(4)) .ht img { height: 190%; bottom: -96%; } #h-tafeln:has(.ht:nth-child(4)) .ht small { margin-top: 4px; } #h-tafeln:has(.ht:nth-child(4)) .ht u { position: absolute; right: 6vw; bottom: 4vh; } }
 @media (max-height: 480px) { .ht span { padding-bottom: 15vh; } .ht u { display: none; } #h-blatt .spruch { margin: 0.8vh 0; font-size: 13px; max-width: none; } #h-text { min-height: 0; } #h-text p { font-size: 13px; line-height: 1.3; } #h-blatt h2 { font-size: 42px; } #menue #m-heldblatt { padding: 3vh 0 2vh; } #m-heldblatt .werte small { font-size: 11px; } #menue #h-knoepfe small { display: none; } #menue #h-knoepfe button { padding: 8px 16px; } #menue #h-knoepfe .haupt { padding: 10px 24px; } .wer { margin-top: 6px; } #h-blatt .werte { margin-bottom: 6px; } }
 
 /* arcade: three short fights */
@@ -374,3 +376,45 @@ body.szene:not(.szene-frei) #hud { visibility: hidden; } body.szene:not(.szene-f
 #szene-start img { width: min(560px, 62vw); } #szene-start.weg { opacity: 0; pointer-events: none; }
 #szene-start.da span { animation: szenestart 1.8s ease-in-out infinite alternate; } @keyframes szenestart { from { opacity: 0.45; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #szene *, #szene-start * { transition: none !important; animation: none !important; } }
+/* ---------- Chalk: Zeichenfläche, Farbvorrat, Schnellauswahl (chalkbild.js) ---------- */
+#hud.held-chalk #super { display: none; }   /* Masterpiece kommt nach dem Prototyp */
+#chalk { position: absolute; left: 45.5%; bottom: 18px; transform: translateX(-50%); width: 300px; color: #fff; pointer-events: none; font-family: var(--schrift); }
+#chalk[hidden], #hud:not(.held-chalk) #chalk, body.film #chalk, #chalk-malen[hidden], #hud:not(.held-chalk) #chalk-malen, body.film #chalk-malen { display: none; }
+.c-karten { display: flex; gap: 8px; justify-content: center; }
+#chalk button { position: relative; flex: 1; padding: 5px 0 4px; border: 0; background: none; color: #fff; font-family: inherit; text-align: center; transition: opacity 0.15s, transform 0.1s; }
+#chalk button svg { width: 30px; height: 30px; fill: none; stroke: var(--c); stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px rgba(10, 8, 20, 0.8)); }
+#chalk button b { display: block; font: italic 800 14px/1 var(--schrift); letter-spacing: 0.06em; text-shadow: 0 1px 3px #000; } #chalk button small { font: 700 12px/1.3 var(--schrift); opacity: 0.8; text-shadow: 0 1px 3px #000; }
+#chalk button i { position: absolute; left: 9px; top: 2px; font: 800 11px/15px var(--schrift); font-style: normal; min-width: 15px; border-radius: 3px; background: #fff; color: #141022; }
+#chalk button.arm { opacity: 0.42; } #chalk button.an { transform: translateY(-5px) scale(1.14); } #chalk button.leer { animation: c-leer 0.3s; }
+@keyframes c-leer { 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-4px); } }
+.c-farbe { position: relative; height: 13px; margin-top: 4px; background: rgba(13, 16, 32, 0.6); transform: skewX(-18deg); }
+.c-farbe u { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #2fd6c8 0 45%, #ff5fa8 45% 75%, #ffc931 75%); background-size: 300px 100%; }
+.c-farbe b { position: absolute; left: -34px; top: -4px; transform: skewX(18deg); font: italic 800 19px/1 var(--schrift); text-shadow: 0 1px 3px #000; }
+.c-farbe span { position: absolute; left: calc(100% + 12px); top: -8px; display: flex; gap: 5px; transform: skewX(18deg); }
+.c-farbe span i { width: 26px; height: 26px; border-radius: 50%; padding: 3px; box-sizing: border-box; background: conic-gradient(var(--c, transparent) var(--r, 0%), rgba(13, 16, 32, 0.6) 0); } .c-farbe span svg { display: block; width: 20px; height: 20px; border-radius: 50%; background: #171329; fill: none; stroke: var(--c); stroke-width: 4; }
+#chalk p { margin: 5px 0 0; height: 13px; text-align: center; font: 600 11px/13px var(--schrift); letter-spacing: 0.08em; opacity: 0.75; text-shadow: 0 1px 3px #000; }
+#chalk-malen { position: absolute; left: 50%; top: 50%; width: 440px; height: 440px; margin: -220px 0 0 -220px; pointer-events: none; }
+#chalk-malen canvas { width: 100%; height: 100%; } #chalk-malen.malt { background: radial-gradient(closest-side, rgba(20, 16, 34, 0.3), rgba(20, 16, 34, 0.16) 70%, transparent); border-radius: 50%; }
+#chalk-malen b { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; font: italic 900 30px/1 var(--schrift); letter-spacing: 0.04em; text-shadow: 0 2px 0 #141022, 0 0 8px #141022; } #chalk-malen b.arm { opacity: 0.45; text-decoration: line-through; }
+#chalk-malen.fertig { animation: c-fertig 0.28s ease-in forwards; } #chalk-malen.daneben { animation: c-daneben 0.28s forwards; }
+@keyframes c-fertig { to { transform: scale(0.25); opacity: 0; } } @keyframes c-daneben { 30% { transform: translateX(-10px); } 60% { transform: translateX(8px); } to { transform: translateY(26px); opacity: 0; } }
+#hud.held-chalk:has(#chalk-malen.malt:not([hidden])) #kreuz i { opacity: 0; }
+body.handy #chalk { width: 250px; bottom: max(4px, env(safe-area-inset-bottom)); } body.handy #chalk button { pointer-events: auto; } body.handy #chalk p { display: none; }
+/* Handy: Chalk hat weder Axt noch Ultimate; das Farbfeld macht dem DRAW-Knopf Platz */
+body.handy #hud.held-chalk #t-wechsel, body.handy:has(#hud.held-chalk) #t-wechsel, body.handy #hud.held-chalk #t-super, body.handy:has(#hud.held-chalk) #t-super { display: none !important; }
+body.handy #chalk { left: 43.5%; transform: translateX(-50%) scale(0.8); transform-origin: 50% 100%; }
+body.handy #chalk button i { display: none; }
+/* ---------- Ori: chosen shape, shape choice, crease marks at the crosshair (oribild.js) ---------- */
+#ori { position: absolute; right: 15%; bottom: 104px; pointer-events: none; }
+#ori[hidden], #hud:not(.held-ori) #ori, body.film #ori, #ori-wahl[hidden], #hud:not(.held-ori) #ori-wahl, body.film #ori-wahl { display: none; }
+.o-form svg { width: 44px; height: 44px; display: block; filter: drop-shadow(0 1px 3px rgba(5, 10, 20, 0.85)); } .o-form.zu { opacity: 0.4; }
+#ori-wahl { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); display: flex; gap: 12px; font-family: var(--schrift); }
+#ori-wahl button { position: relative; width: 132px; padding: 12px 8px 10px; border: 0; color: #2a1a1e; cursor: pointer; font-family: inherit; background: linear-gradient(135deg, #efe3cd 0 50%, #dccdb4 50%); clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); opacity: 0.86; }
+#ori-wahl button.an { opacity: 1; transform: translateY(-8px); background: linear-gradient(135deg, #fffaf0 0 50%, #f1e2c4 50%); box-shadow: inset 0 -5px 0 #e8483a; }
+#ori-wahl svg { width: 52px; height: 52px; display: block; margin: 0 auto 4px; filter: drop-shadow(0 1px 1px rgba(60, 30, 20, 0.6)); } #ori-wahl b { display: block; font: italic 900 19px/1.1 var(--schrift); } #ori-wahl small { font-size: 12px; } #ori-wahl i { position: absolute; left: 7px; top: 7px; font: 700 12px/17px var(--schrift); min-width: 17px; color: #fff; background: #b3262b; }
+.o-falz { display: none; } #hud.held-ori .o-falz { display: block; position: absolute; left: 0; top: 0; }
+.o-falz u { position: absolute; left: -1.5px; top: -9px; width: 3px; height: 18px; background: #ffc95e; opacity: 0; box-shadow: 0 0 3px rgba(20, 10, 5, 0.8); }
+.o-falz u:nth-child(1) { transform: rotate(-55deg) translateY(-30px); } .o-falz u:nth-child(2) { transform: rotate(0deg) translateY(-30px); } .o-falz u:nth-child(3) { transform: rotate(55deg) translateY(-30px); }
+.o-falz.n1 u:nth-child(1), .o-falz.n2 u:nth-child(-n + 2), .o-falz.n3 u { opacity: 1; } .o-falz.n3 u { background: #ff5a44; height: 22px; }
+body.handy #ori { display: none; } body.handy #ori-wahl { top: 30%; } body.handy #ori-wahl button { width: 96px; padding: 7px 4px; } body.handy #ori-wahl svg { width: 34px; height: 34px; } body.handy #ori-wahl small, body.handy #ori-wahl i { display: none; }
+body.handy #hud.held-ori #t-wechsel { display: none; }

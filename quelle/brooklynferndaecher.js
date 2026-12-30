@@ -35,13 +35,13 @@ export function fernStoff(stadt = false) {
           c *= 0.72 + 0.28 * smoothstep( 0.0, 9.0, vP.y ); }
         if ( s == 2 ) c = vC * 1.5;
         // haze lies in the streets and thickens with the distance: every row stands a little lighter behind the one before
-        float d = smoothstep( 60.0, 430.0, weit ); c = mix( c, mix( vec3( 0.86, 0.62, 0.74 ), vec3( 0.66, 0.6, 0.86 ), smoothstep( 0.0, 40.0, vP.y ) ), s == 2 ? d * 0.15 : clamp( d * 0.8 + ( 0.12 + d * 0.5 ) * exp( -max( vP.y - 3.0, 0.0 ) / 7.0 ), 0.0, 0.9 ) );
+        float hoehe = 1.0 - 0.85 * smoothstep( 60.0, 260.0, cameraPosition.y ), d = smoothstep( 60.0, 430.0, weit ) * hoehe; c = mix( c, mix( vec3( 0.86, 0.62, 0.74 ), vec3( 0.66, 0.6, 0.86 ), smoothstep( 0.0, 40.0, vP.y ) ), s == 2 ? d * 0.15 : clamp( d * 0.8 + ( 0.12 + d * 0.5 ) * hoehe * exp( -max( vP.y - 3.0, 0.0 ) / 7.0 ), 0.0, 0.9 ) );
         gl_FragColor = vec4( c * uLicht, 1.0 );
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }` });
   stoff.customProgramCacheKey = () => 'brooklyn_ferndaecher';
-  if (stadt) { stoff.uniforms.uNah = { value: Array.from({ length: 16 }, () => new THREE.Vector4()) }; stoff.vertexShader = stoff.vertexShader.replace('attribute float aStoff;', 'attribute float aStoff, aBlock; uniform vec4 uNah[ 16 ];').replace(/ }$/, ' int b = int( aBlock + 0.5 ); if ( b < 64 && uNah[ b / 4 ][ b % 4 ] > 0.5 ) gl_Position = vec4( 0.0, 0.0, -2.0, 1.0 ); }'); stoff.customProgramCacheKey = () => 'stadt_fern'; }
+  if (stadt) { stoff.uniforms.uNah = { value: Array.from({ length: 32 }, () => new THREE.Vector4()) }; stoff.vertexShader = stoff.vertexShader.replace('attribute float aStoff;', 'attribute float aStoff, aBlock; uniform vec4 uNah[ 32 ];').replace(/ }$/, ' int b = int( aBlock + 0.5 ); if ( b < 128 && uNah[ b / 4 ][ b % 4 ] > 0.5 ) gl_Position = vec4( 0.0, 0.0, -2.0, 1.0 ); }'); stoff.customProgramCacheKey = () => 'stadt_fern'; }
   return stoff;
 }
 export { tank, schuessel, kran, schrift, rohbau, WAND, GLATT, LEUCHT };

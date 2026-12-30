@@ -22,26 +22,29 @@ function vorbereiten(mesh, m4) {
   const art = k > 0 ? name.slice(0, k) : name, hex = k > 0 ? name.slice(k + 1, k + 7) : 'ffffff';
   _c.set('#' + (/^[0-9a-f]{6}$/i.test(hex) ? hex : 'ffffff'));
   const n = g.attributes.position.count, col = new Float32Array(n * 3);
-  // Bemalte Modelle (held_patch_form.py, bemale): Eckfarbe = eingebackene Schatten, Alpha = Kante
-  const F = g.attributes.color && g.attributes.color.itemSize === 4 ? g.attributes.color : null, kante = F ? new Float32Array(n) : null;
-  for (let i = 0; i < n; i++) { col[i * 3] = _c.r * (F ? F.getX(i) : 1); col[i * 3 + 1] = _c.g * (F ? F.getY(i) : 1); col[i * 3 + 2] = _c.b * (F ? F.getZ(i) : 1); if (F) kante[i] = F.getW(i); }
+  // Bemalte Modelle: Eckfarbe = eingebackene Schatten; bei Patch (held_patch_form.py) ist Alpha die Kante, bei Gewehr und Axt (waffe_form.py) ist es überall 1
+  const F = g.attributes.color, kante = F && F.itemSize === 4 ? new Float32Array(n) : null;
+  for (let i = 0; i < n; i++) { col[i * 3] = _c.r * (F ? F.getX(i) : 1); col[i * 3 + 1] = _c.g * (F ? F.getY(i) : 1); col[i * 3 + 2] = _c.b * (F ? F.getZ(i) : 1); if (kante) kante[i] = F.getW(i); }
   const out = new THREE.BufferGeometry();
   out.setAttribute('position', g.attributes.position);
   out.setAttribute('normal', g.attributes.normal);
   out.setAttribute('uv', g.attributes.uv || new THREE.BufferAttribute(new Float32Array(n * 2), 2));
   out.setAttribute('color', new THREE.BufferAttribute(col, 3));
   if (kante) out.setAttribute('aKante', new THREE.BufferAttribute(kante, 1));
+  // Formen (Shape Keys, z. B. Oris Hand): als Abweichung von der Grundform
+  const mo = g.morphAttributes; if (mo.position) { out.morphTargetsRelative = true; for (const k of ['position', 'normal']) if (mo[k]) out.morphAttributes[k] = mo[k].map((a) => { const f = alsFloat(a); if (m4 && k === 'position') f.applyMatrix4(new THREE.Matrix4().extractRotation(m4).scale(new THREE.Vector3().setFromMatrixScale(m4))); return f; }); }
   out.setIndex(g.index);
-  return { art, geo: out };
+  return { art, geo: out, bild: (mesh.material && mesh.material.map) || null };   // bild: painted sheet (Funke), else null
 }
 
 function legeZusammen(liste) {
-  const nachArt = {};
+  const nachArt = {}, bilder = {};
+  for (const t of liste) if (t.bild) bilder[t.art] = t.bild;
   for (const t of liste) (nachArt[t.art] || (nachArt[t.art] = [])).push(t.geo.index ? t.geo.toNonIndexed() : t.geo);
   return Object.keys(nachArt).map((art) => {
     const geo = nachArt[art].length > 1 ? mergeGeometries(nachArt[art]) : nachArt[art][0];
     geo.computeBoundingBox(); geo.computeBoundingSphere();
-    return { art, geo };
+    return { art, geo, bild: bilder[art] || null };
   });
 }
 
@@ -74,7 +77,7 @@ function wandle(node, assoc, wurzel) {
 export function flach(modell) {
   const liste = [];
   const geh = (m, m4) => {
-    for (const t of m.teile) { const g = t.geo.clone(); if (m4) g.applyMatrix4(m4); liste.push({ art: t.art, geo: g }); }
+    for (const t of m.teile) { const g = t.geo.clone(); if (m4) g.applyMatrix4(m4); liste.push({ art: t.art, geo: g, bild: t.bild }); }
     for (const n in m.kinder) {
       const k = m.kinder[n], km = new THREE.Matrix4().compose(k.pos, k.quat, new THREE.Vector3(1, 1, 1));
       geh(k, m4 ? new THREE.Matrix4().multiplyMatrices(m4, km) : km);
@@ -87,6 +90,7 @@ export function flach(modell) {
 // quelle: Adresse einer GLB-Datei oder ihre Bytes (Uint8Array).
 export async function ladeGlb(quelle) {
   const lader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);   // gepackte Modelle (bauen.sh)
+  if (typeof document === 'undefined') lader.register(() => ({ name: 'OHNE_BILD', loadTexture: () => Promise.resolve(null) }));   // Tests in Node: ohne Bilder
   const gltf = typeof quelle === 'string' ? await lader.loadAsync(quelle)
     : await lader.parseAsync(quelle.buffer.slice(quelle.byteOffset, quelle.byteOffset + quelle.byteLength), '');
   const out = {};
@@ -96,12 +100,25 @@ export async function ladeGlb(quelle) {
   return out;
 }
 
+// Bemalte Teile: das Material der Art, dazu das Texturblatt (je Material und Bild nur einmal).
+function mitBild(m, bild) {
+  if (!bild) return m;
+  const alle = m.userData.bemalt || (m.userData.bemalt = new Map());
+  if (!alle.has(bild)) {
+    const n = new m.constructor();   // ohne clone(): userData enthält die Karte selbst
+    const u = m.userData; m.userData = {}; n.copy(m); m.userData = u;
+    n.onBeforeCompile = m.onBeforeCompile; n.customProgramCacheKey = m.customProgramCacheKey;
+    bild.anisotropy = 4; n.map = bild; alle.set(bild, n);
+  }
+  return alle.get(bild);
+}
+
 // Bewegliches Modell als Object3D-Baum; mat(art) liefert das Material.
 export function alsObjekt(modell, mat) {
   if (modell.baue) return modell.baue();   // Figur aus Code mit eigenem Skelett (ballastfigur.js)
   const o = new THREE.Group();
   o.name = modell.name;
-  for (const t of modell.teile) { const me = new THREE.Mesh(t.geo, mat(t.art)); me.castShadow = true; o.add(me); }
+  for (const t of modell.teile) { const me = new THREE.Mesh(t.geo, mitBild(mat(t.art), t.bild)); me.castShadow = true; me.userData.art = t.art; o.add(me); }
   o.teil = {};
   for (const n in modell.kinder) {
     const k = alsObjekt(modell.kinder[n], mat);

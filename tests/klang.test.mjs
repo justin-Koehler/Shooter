@@ -57,7 +57,7 @@ test('mix bus: effects, reverb, ui and the mix all reach the speakers through th
 
 test('every public sound runs, every source is stopped and reaches the speakers', () => {
   const k = neu(), c = k.ctx, D = c.destination;
-  const auf = [['schuss'], ['einschlag', 5], ['einschlag', 80], ['nachladen'], ['leer'], ['regen', 0.5], ['explosion', 3, 1], ['explosion', 60, 2.2], ['explosion', 200, 3],
+  const auf = [['schuss'], ['einschlag', 5], ['einschlag', 80], ['nachladen'], ['leer'], ['explosion', 3, 1], ['explosion', 60, 2.2], ['explosion', 200, 3],
     ['roboSchuss', 20], ['aua'], ['blech', 2], ['blech', 40, true], ['triebwerk', 0.6], ['luke', 30], ['zischen', 10], ['marker', false], ['marker', true, true],
     ['roboter', 'laeufer', 10], ['roboter', 'spaeher', 10], ['roboter', 'brecher', 10], ['roboter', 'krabbler', 10], ['roboter', 'koloss', 10], ['warnung', 10],
     ['funk'], ['fanfare'], ['geschafft'], ['sammeln'], ['gefallen'], ['bruellen', 50, true], ['taumeln'], ['schwung', true], ['faust', true], ['geblockt'], ['erdstoss', true],

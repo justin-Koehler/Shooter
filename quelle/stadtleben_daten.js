@@ -28,7 +28,7 @@ export const MARKEN = [
   { id: 'wave44', name: 'WAVE 44', branche: 'Radiosender', slogan: 'The sound of New York.', farben: ['#7b2ff7', '#ffcc00'],
     produkte: ['Wave 44 cap', 'Wave 44 mug'], geschichte: 'Still broadcasting from an emergency generator.' },
   { id: 'metro9', name: 'METRO 9', branche: 'Nachrichtensender', logo: 'Rote Neun', slogan: 'Your city. Your news.', farben: ['#e10600', '#ffffff'],
-    produkte: ['Metro 9 Morning', 'Metro 9 Live'], geschichte: 'Broadcast the Fracture live for eleven seconds of static.' },
+    produkte: ['Metro 9 Morning', 'Metro 9 Live'], geschichte: 'Broadcast the Fracture live: seven seconds of static.' },
   { id: 'pulse', name: 'THE DAILY PULSE', branche: 'Zeitung', slogan: 'What the city knows.', farben: ['#000000', '#d7262e'],
     produkte: ['Morning edition', 'Evening edition'], geschichte: 'Last regular edition: October 17, 2034.' },
   { id: 'helios', name: 'HELIOS', branche: 'Forschung und Technologie', slogan: 'Humanity. Elevated.', farben: ['#ffffff', '#111111', '#d4a72c'],
@@ -73,7 +73,7 @@ export const PLAKATE = [
   { marke: 'bunnys', text: 'Our meat is 100% from this dimension.', ort: 'platz' },
   { marke: 'bunnys', text: 'Big Hopper Tuesday. Two for one.', ort: 'station' },
   { marke: 'nimbus', text: 'Introducing Nimbus 16. Now available in a slightly different blue.', ort: 'hochbahn' },
-  { marke: 'nimbus', text: 'NIMBUS. Closer than ever.', nach: 'No signal since 18:42', ort: 'station' },
+  { marke: 'nimbus', text: 'NIMBUS. Closer than ever.', nach: 'No signal since 08:42', ort: 'station' },
   { marke: 'brickbean', text: 'BRICK & BEAN. Built for mornings.', ort: 'bodega' },
   { marke: 'brickbean', text: 'First responders drink free. Thank you, Station 9.', ort: 'platz' },
   { marke: 'rush', text: 'RUSH. Yesterday would be better.', ort: 'hochbahn' },
@@ -101,7 +101,7 @@ export const PLAKATE = [
   { marke: 'bolt', text: 'BOLT. No sleep. No limits.', nach: 'No kidding.', ort: 'gleise' },
   { marke: 'nightowl', text: 'NIGHT OWL. Open when you need us.', nach: 'Still open. Somehow.', ort: 'hochbahn' },
   { marke: 'nightowl', text: 'NIGHT OWL hot dogs. Two for three dollars.', nach: 'Price: one battery.', ort: 'bodega', ab: 2 },
-  { marke: 'metro9', text: 'METRO 9 LIVE. Your city. Your news.', nach: 'Off air since 18:42.', ort: 'platz' },
+  { marke: 'metro9', text: 'METRO 9 LIVE. Your city. Your news.', nach: 'Off air since 08:42.', ort: 'platz' },
   { marke: 'bolt', text: 'BOLT Night Shift. For the ones who keep going.', ort: 'station', ab: 2 },
   { marke: 'brickbean', text: 'BRICK & BEAN. Built for mornings.', nach: 'Coffee for heroes.', ort: 'platz', ab: 2 },
   { marke: 'fizz', text: 'FIZZY! Mango. Taste the sunset.', ort: 'hochbahn' },
@@ -120,7 +120,7 @@ export const PLAKATE_SPAETER = [
   { marke: 'cloudnine', text: 'CLOUD NINE. Above everything.', nach: 'Literally.', ort: 'hochbahn' },
 ];
 
-// 15 Veranstaltungsplakate. Die Fracture war am 17.10.2034, 18:42 Uhr. "nachgeholt" = kann später stattfinden.
+// 15 Veranstaltungsplakate. Die Fracture war am 17.10.2034, 08:42 Uhr. "nachgeholt" = kann später stattfinden.
 export const VERANSTALTUNGEN = [
   { titel: 'Brooklyn Street Festival', datum: '2034-10-19', ort: 'Brooklyn', plakat: 'Music. Food. Neighbors. Oct 19, all day.', nachgeholt: true },
   { titel: 'Brooklyn Street Festival', datum: '2034-10-19', ort: 'Brooklyn', plakat: 'Line-up: The Rattlers, DJ Orbit, Station 9 Brass Band.' },
@@ -190,7 +190,7 @@ export const COMICS = [
   { nr: 4, titel: 'IRON PANTHEON #4: A Thousand Cranes', held: 'Origami' },
   { nr: 5, titel: 'IRON PANTHEON #5: The Hive', held: 'Schwarm' },
   { nr: 6, titel: 'IRON PANTHEON #6: Same Core', held: 'KERN' },
-  { nr: 7, titel: 'IRON PANTHEON #7: Eleven Seconds', held: 'alle', ebene: 3, hinweis: 'Printed 2031. Shows a city vanishing for eleven seconds.' },
+  { nr: 7, titel: 'IRON PANTHEON #7: Seven Seconds', held: 'alle', ebene: 3, hinweis: 'Printed 2031. Shows a city vanishing for seven seconds.' },
   { nr: 8, titel: 'IRON PANTHEON #8: The Fireman Opens the Door', held: 'Funke', ebene: 3, hinweis: 'Printed 2032. Shows a bodega and a soldier refusing an order.' },
   { nr: 9, titel: 'IRON PANTHEON Annual: Lanterns', held: 'alle' },
   { nr: 10, titel: 'IRON PANTHEON #0: Origins (rare)', held: 'KERN', ebene: 3 },
@@ -214,7 +214,7 @@ export const HELIOS_PRAESENZ = [
 export const HELIOS_SPUREN = [
   { art: 'ueberklebt', text: 'Sticker "SAFE ZONE" over an older sign: "AETHER TEST AREA – DO NOT ENTER"', harmlos: 'A routine test area.', belastend: 'They tested here before Oct 17.', ort: 'gleise', ab: 2 },
   { art: 'behaelter', text: 'Cracked HELIOS transport case, label "AE-7 – KEEP COLD", empty', harmlos: 'Lab samples, lost in the chaos.', belastend: 'Same code as the FIZZ! Gold Rush recall.', ort: 'depot', ab: 3 },
-  { art: 'ausweis', text: 'HELIOS badge, Logistics: "Oct 17 shift: 06:00–18:41"', harmlos: 'A worker who went home early.', belastend: 'His shift ended one minute before the Fracture.', ort: 'bodega', ab: 2 },
+  { art: 'ausweis', text: 'HELIOS badge, Logistics: "Oct 17 shift: 06:00–08:41"', harmlos: 'A worker who went home early.', belastend: 'His shift ended one minute before the Fracture.', ort: 'bodega', ab: 2 },
   { art: 'lieferpapiere', text: 'Delivery note: 40 containment units to "AEGIS Field Command, Brooklyn", dated Oct 10', harmlos: 'Standard emergency stock.', belastend: 'Ordered a week before anything happened.', ort: 'depot', ab: 4 },
   { art: 'graffiti', text: 'THEY KNEW', harmlos: 'Angry survivors.', belastend: 'Painted over a HELIOS billboard on Oct 16.', ort: 'hochbahn', ab: 2 },
   { art: 'aegis_bauteil', text: 'Inside a wrecked AEGIS Hound: a gold-lined core, stamped "HELIOS Defense Division"', harmlos: 'HELIOS supplies AEGIS. Everyone knows.', belastend: 'The core runs on Aether.', ort: 'depot', ab: 3 },
