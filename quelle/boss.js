@@ -70,12 +70,14 @@ export class Boss {
     (this.imSchritt ? this.e : this.vorab).push(e);
   }
 
+  _ruhe() { return this.s && this.s.schwer ? this.s.schwer.boss : 1; }   // difficulty: longer or shorter breaks
   _ende(A) {
-    this.angriff = { art: this.angriff.art, schritt: 'erholung', t: A.erholung, A };
+    this.angriff = { art: this.angriff.art, schritt: 'erholung', t: A.erholung * this._ruhe(), A };
   }
 
   _waehle(sp) {
-    const k = this.g.k, d = Math.hypot(sp.x - k.x, sp.z - k.z), p2 = this.phase === 2, L = [];
+    const k = this.g.k, d = Math.hypot(sp.x - k.x, sp.z - k.z), p2 = this.phase === 2 || (this.s && this.s.schwer && this.s.schwer.geist >= 4), L = [];   // GODSLAYER: the attacks of phase 2 from the start
+    
     if (d < 9.5) L.push('stampf', 'stampf');
     if (d > 9 && d < 46) L.push('sprung');
     if (p2 && d < 30) L.push('welle');
@@ -135,7 +137,7 @@ export class Boss {
           this.naechster -= dt;
           if (this.naechster <= 0) {
             const w = this._waehle(sp);
-            if (w) { this.letzte = w; this.angreife(w); this.naechster = this.phase === 2 ? 2.8 + this.r() * 1.6 : 4.5 + this.r() * 2; }
+            if (w) { this.letzte = w; this.angreife(w); this.naechster = (this.phase === 2 ? 2.8 + this.r() * 1.6 : 4.5 + this.r() * 2) * this._ruhe(); }
             else this.naechster = 0.8;
           }
         }

@@ -139,7 +139,7 @@ export class Menue {
     const h = HELDEN[id], KURZ = { 'Left click': 'LMB', 'Right click': 'RMB' }, gross = (t) => t.replace(/^./, (c) => c.toUpperCase());
     const L = h.tasten.map((t) => /^([^:]{1,14}): (.*)$/.exec(t)).filter((t) => t && t[1] !== 'Q' && t[1].toLowerCase() !== h.super.name.toLowerCase()).map(([, k, rest]) => {
       const taste = KURZ[k] || k, chip = h.chips.find((c) => c.taste === taste), [, name, mehr = ''] = /^(.*?)(?: – | (?=\()|$)(.*)$/.exec(rest);
-      return { taste, name: gross(chip ? chip.name : name), text: gross(mehr.replace(/^\((.*)\)$/, '$1')), zeichen: SYMBOL[chip ? chip.symbol : taste === 'V' ? 'halligan' : taste === 'RMB' ? 'visier' : taste === '2' ? 'beil' : taste === 'Space' ? 'sprung' : 'feuer'] };
+      return { taste, name: gross(chip ? chip.name : name), text: gross(mehr.replace(/^\((.*)\)$/, '$1')), zeichen: (chip && /^<svg/.test(chip.symbol) && chip.symbol) || SYMBOL[chip ? chip.symbol : taste === 'V' ? 'halligan' : taste === 'RMB' ? 'visier' : taste === '2' ? 'beil' : taste === 'Space' ? 'sprung' : 'feuer'] };
       }).map((x, i) => [i === 0 ? 0 : h.chips.some((c) => c.taste === x.taste) ? 1 : 2, i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 5).map((x) => x[2]);   // attack first, then the three on the display
     L.push({ taste: 'Q', name: h.super.name, text: h.super.text, zeichen: SYMBOL.riss, ulti: true }); this.kraefte = L; this.blatt = id;
     const B = $('h-blatt'); B.style.setProperty('--farbe', h.farbe);
@@ -158,16 +158,17 @@ export class Menue {
     if (!S) return;
     S.style.setProperty('--farbe', h.farbe); S.querySelector('.wappen').innerHTML = WAPPEN[id] || h.wappen || ''; if (this.lobby) this.lobby.held(id, h.farbe);
     S.querySelector('.rolle').innerHTML = bald ? 'Preview · coming soon' : (SYMBOL[ROLLE[h.rolle]] || '') + `<span>${h.rolle || 'Hero'}</span>`;
-    S.querySelector('.mensch').textContent = h.mensch || ''; S.querySelector('.kraefte').innerHTML = h.chips.slice(0, 3).map((c) => `<i title="${c.name}">${SYMBOL[c.symbol] || ''}</i>`).join('');
+    S.querySelector('.mensch').textContent = h.mensch || ''; S.querySelector('.kraefte').innerHTML = h.chips.slice(0, 3).map((c) => `<i title="${c.name}">${SYMBOL[c.symbol] || (/^<svg/.test(c.symbol) ? c.symbol : '')}</i>`).join('');
     S.querySelector('.wechsel').innerHTML = liste.length < 2 ? '' : liste.map((x) => `<button data-a="heldtausch" data-w="${x}" style="--f:${HELDEN[x].farbe}"${x === id ? ' class="an" aria-pressed="true"' : ''}>${HELDEN[x].name}</button>`).join('');
     S.querySelector('.name').textContent = h.name; S.querySelector('.titel').textContent = h.titel;
   }
 
   einstellungen(d) {
     for (const b of $('e-grafik').children) b.classList.toggle('an', b.dataset.w === (d.auto ? 'auto' : d.stufe));
-    for (const b of $('e-schwer').children) b.classList.toggle('an', b.dataset.w === d.schwer);
+    $('e-schwer').firstElementChild.textContent = d.schwer; for (const b of $('e-hilfe').children) b.classList.toggle('an', b.dataset.w === (d.hilfe ? 'an' : 'aus'));
     for (const b of $('e-wackeln').children) b.classList.toggle('an', b.dataset.w === (d.wackeln ? 'an' : 'aus'));
     for (const b of this.el.querySelectorAll('[data-a="opt"]')) { const [k, w] = b.dataset.w.split(':'); b.classList.toggle('an', d.wahl[k] === w); }
+    for (const b of $('e-flugsicht').children) b.classList.toggle('an', b.dataset.w === d.flugsicht);
     for (const [k, w] of [['wackeln', d.wackeln ? 'an' : 'aus'], ['zielart', d.zielart], ['autosprint', d.autosprint ? 'an' : 'aus']]) for (const b of this.el.querySelector('.u-' + k).children) b.classList.toggle('an', b.dataset.w === w);
     $('e-empf').value = d.empf; $('e-laut').value = d.laut;
     for (const [n, v] of Object.entries(d.mix || {})) if ($('e-mix-' + n)) $('e-mix-' + n).value = v;
@@ -184,13 +185,13 @@ export class Menue {
   }
 
   // Collection: what this player has really done. orden: { name: how often }, werte: [[label, value]]
-  sammlung({ orden = {}, werte = [] }) {
-    $('s-werte').innerHTML = werte.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('');
+  sammlung({ orden = {}, werte = [], eigen = [], lohn = '' }) {
+    const zahlen = (L) => L.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join(''); $('s-werte').innerHTML = zahlen(werte); $('s-eigen').innerHTML = zahlen(eigen); $('s-eigen').hidden = $('s-eigen-titel').hidden = !eigen.length; $('s-lohn').innerHTML = lohn;
     $('s-zahl').textContent = `${ALLE_ORDEN.filter((o) => orden[o.name]).length} of ${ALLE_ORDEN.length}`;
     $('s-orden').innerHTML = ALLE_ORDEN.map((o) => `<div class="${orden[o.name] ? 'hat' : ''}">${ORDEN[o.zeichen]}<b>${o.name}</b><small>${orden[o.name] ? `Earned ${orden[o.name]} ×` : o.wie}</small></div>`).join('');
   }
 
-  pause(mitAbbrechen) { $('b-abbrechen').style.display = mitAbbrechen ? '' : 'none'; }
+  pause(mitAbbrechen, stufe = '') { $('p-schwer').textContent = stufe; $('b-abbrechen').style.display = mitAbbrechen ? '' : 'none'; }
 
   // titel, wort: Infinity can end with 'Extracted' and counts levels
   ende(d) {

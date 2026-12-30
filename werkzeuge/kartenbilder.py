@@ -45,7 +45,8 @@ def sichern(b, n, q=84): b.save(f'{Z}/{n}.webp', quality=q, method=6); print(n, 
 
 G = (720, 980)
 def tafeln():
-    for n, farbe, h in [('funke', (255, 122, 31), 905), ('ballast', (255, 178, 31), 900), ('patch', (79, 224, 176), 800)]:
+    for n, farbe, h in [('funke', (255, 122, 31), 905), ('ballast', (255, 178, 31), 900), ('patch', (79, 224, 176), 800), ('chalk', (0, 212, 212), 880), ('ori', (232, 72, 58), 890)]:
+        if not os.path.exists(f'{Q}/o_{n}.png'): continue   # renew only the ones that were taken
         o = verlauf(druck(ort(n, (720, 948)).crop((0, 0, 720, 948)).resize(G, Image.LANCZOS), 0.3, 0.35), NACHT, 0.75, True, 0.5); o = Image.alpha_composite(o.convert('RGBA'), strahlen(G, (360, 420), farbe, 40, 0.36, 120)).convert('RGB'); sichern(o, f'tafel-{n}-o', 80)
         f = rand(schein(druck(gross(figur(f'{n}_tafel'), h=h), 0.22, 0.4)), 5, 4); sichern(f, f'tafel-{n}')
 def story():
@@ -80,4 +81,67 @@ def koop():
     W = Image.new('RGBA', G)
     for n, h, x, y in [('patch_sprung', 300, 262, 40), ('ballast_kampf', 540, 40, 275), ('funke_kampf', 450, 340, 365)]: setz(W, rand(schein(druck(gross(figur(n), h=h), 0.22, 0.4)), 5, 4), x, y)
     sichern(W, 'modus-koop')
-for n in (sys.argv[2].split(',') if len(sys.argv) > 2 else ['tafeln', 'story', 'frei', 'infinity', 'koop']): globals()[n]()
+# --- the five difficulty cards (doku/schwierigkeit.md)
+def flammen(g, saat, hoehe, n=26, unten=None):   # painted fire along the lower edge: three flat tones, tongues of random height
+    r = random.Random(saat); S = 2; W = Image.new('RGBA', g); u = unten or g[1]
+    for farbe, f in [((214, 48, 28), 1.0), ((255, 122, 31), 0.72), ((255, 206, 84), 0.42)]:
+        L = Image.new('L', (g[0] * S, g[1] * S)); d = ImageDraw.Draw(L)
+        for i in range(n):
+            x = (i + r.random()) / n * g[0]; h = hoehe * f * (0.45 + 0.75 * r.random()); b = 34 * f * (0.7 + 0.7 * r.random()); z = (r.random() - 0.5) * 46
+            k = 7; Lr = [(x + z * (j / k) ** 1.6 + 13 * f * math.sin(j * 1.15 + i * 2.1) * (j / k) - q * b * 1.5 * math.sin(math.pi * min(1, 0.22 + 0.78 * j / k)) ** 0.8, u + 20 - (h + 20) * j / k) for q in (1, -1) for j in range(k + 1)]; P = Lr[:k + 1] + Lr[:k:-1]   # a tongue that sways, wide below the middle
+            d.polygon([(a * S, c * S) for a, c in P], fill=255)
+        t = Image.new('RGBA', g, farbe + (0,)); t.putalpha(L.filter(ImageFilter.GaussianBlur(1.5)).resize(g, Image.LANCZOS)); W = Image.alpha_composite(W, t)
+    return W
+def glut(g, saat, n, farbe, r0=2, r1=7):   # embers: small tilted diamonds
+    r = random.Random(saat); W = Image.new('RGBA', g); d = ImageDraw.Draw(W)
+    for _ in range(n):
+        x, y, s = r.random() * g[0], r.random() ** 0.8 * g[1], r0 + (r1 - r0) * r.random() ** 2; d.polygon([(x, y - s * 1.5), (x + s, y), (x - s * 0.3, y + s * 1.6), (x - s, y + s * 0.2)], fill=farbe + (int(150 + 105 * r.random()),))
+    return W
+def licht(g, box, farbe, staerke, weich=70): m = Image.new('L', g); ImageDraw.Draw(m).ellipse(box, fill=staerke); W = Image.new('RGBA', g, farbe + (0,)); W.putalpha(m.filter(ImageFilter.GaussianBlur(weich))); return W
+def ton(b, t): return Image.fromarray(np.clip(np.asarray(b.convert('RGB')).astype(float) * np.array(t), 0, 255).astype('uint8'))
+def boden(W, x, y, b): return Image.alpha_composite(W, licht(W.size, [x - b, y - 16, x + b, y + 16], NACHT, 170, 9))   # a soft patch of shadow under the feet
+def ruiniert(b, saat):   # a fighter after the fight: darker, soot in patches, glowing tears
+    r = random.Random(saat); w, h = b.size; A = np.asarray(b).astype(float); m = Image.new('L', b.size); d = ImageDraw.Draw(m)
+    for _ in range(26): x, y, s = r.random() * w, r.random() * h, (0.04 + 0.09 * r.random()) * w; d.ellipse([x - s, y - s * 0.7, x + s, y + s * 0.7], fill=int(110 + 110 * r.random()))
+    k = 0.86 - 0.5 * np.asarray(m.filter(ImageFilter.GaussianBlur(w * 0.018))).astype(float) / 255; A[..., :3] *= k[..., None]; b2 = Image.fromarray(A.astype('uint8'), 'RGBA'); a = b.getchannel('A')
+    L = Image.new('RGBA', b.size); d = ImageDraw.Draw(L)
+    for _ in range(9):
+        x, y = w * (0.25 + 0.5 * r.random()), h * (0.15 + 0.6 * r.random()); P = [(x, y)]
+        for _ in range(4): x += (r.random() - 0.35) * w * 0.06; y += (0.3 + r.random()) * h * 0.018; P.append((x, y))
+        d.line(P, fill=(60, 14, 30, 255), width=max(3, w // 70)); d.line(P, fill=(255, 140, 50, 255), width=max(1, w // 190))
+    b2 = Image.alpha_composite(b2, L); b2.putalpha(a); return b2
+def sg_story():
+    o = Image.alpha_composite(druck(ton(ort('sg_story', (745, 980)).crop((12, 0, 732, 980)), (1.08, 0.98, 0.86)), 0.3, 0.3).convert('RGBA'), licht(G, [330, -160, 980, 420], (255, 214, 130), 190, 110)); o = Image.alpha_composite(o, strahlen(G, (640, 90), (255, 236, 180), 30, 0.2, 105, 6))
+    sichern(o.convert('RGB'), 'sg-story-o', 82); W = boden(Image.new('RGBA', G), 380, 905, 170); f = rand(schein(druck(gross(figur('funke_morgen'), h=690), 0.2, 0.35), GOLD, 6, -4, 1), 5, 4); setz(W, f, 380 - f.width // 2, 225); sichern(W, 'sg-story')
+def sg_recruit():
+    o = druck(ort('sg_recruit', G), 0.3, 0.35).convert('RGBA'); o = Image.alpha_composite(o, licht(G, [-100, 380, 820, 1080], (80, 190, 255), 90, 90))
+    for n, h, x, y in [('trooper_feind', 330, 30, 420), ('hound_feind', 210, 505, 560)]:   # targets of light, no real enemies
+        t = gross(figur(n), h=h); A = np.asarray(t).astype(float); L = A[..., :3].mean(2) / 255; z = (np.arange(t.height)[:, None] % 6 < 4); B = np.dstack([90 + 120 * L, 205 + 50 * L, 255 * np.ones_like(L), A[..., 3] * (0.35 + 0.65 * np.clip(L * 1.6, 0, 1)) * (0.45 + 0.55 * z)]); t = Image.fromarray(np.clip(B, 0, 255).astype('uint8'), 'RGBA')
+        o = Image.alpha_composite(o, licht(G, [x - 10, y + h - 24, x + t.width + 10, y + h + 14], (90, 220, 255), 200, 9)); setz(o, rand(t, 2, 0), x, y)
+    o = Image.alpha_composite(o, strahlen(G, (380, 470), CREME, 34, 0.42, 120, 9)); sichern(o.convert('RGB'), 'sg-recruit-o', 82)
+    W = boden(Image.new('RGBA', G), 350, 900, 210); f = rand(schein(druck(gross(figur('funke_axt'), h=775), 0.2, 0.35), (120, 214, 255), 5, -3, 0.8), 5, 4); setz(W, f, 372 - f.width // 2, 140); sichern(W, 'sg-recruit')
+def sg_hero():
+    o = verlauf(druck(ort('sg_hero', G), 0.3, 0.4), (150, 60, 60), 0.35, True, 0.7).convert('RGBA'); o = Image.alpha_composite(o, strahlen(G, (360, 470), GOLD, 54, 0.28, 190, 4)); o = Image.alpha_composite(o, knall(G, (360, 430), 330, 215, 15, (255, 122, 31))); o = Image.alpha_composite(o, knall(G, (360, 430), 230, 150, 13, (255, 214, 96), 4))
+    for n, h, x, y, dreh in [('trooper_feind', 250, 15, 250, 24), ('hound_feind', 175, 505, 215, -28)]: t = rand(gross(figur(n), h=h).rotate(dreh, Image.BICUBIC, expand=True), 4, 3); setz(o, t, x, y)
+    sichern(o.convert('RGB'), 'sg-hero-o', 82); W = boden(boden(Image.new('RGBA', G), 180, 895, 170), 520, 895, 160)
+    for n, h, x, y in [('patch_sprung', 330, 210, 60), ('ballast_kampf', 640, -20, 260), ('funke_kampf', 545, 330, 360)]: setz(W, rand(schein(druck(gross(figur(n), h=h), 0.22, 0.4), GOLD, 5, -3, 0.8), 5, 4), x, y)
+    sichern(W, 'sg-hero')
+def sg_legend():
+    o = verlauf(druck(ton(ort('sg_legend', G), (1.15, 0.72, 0.66)), 0.34, 0.45), (120, 22, 20), 0.55, True, 0.85).convert('RGBA')
+    for box, k in [([-120, 330, 420, 860], 190), ([360, 260, 900, 820], 210)]: o = Image.alpha_composite(o, licht(G, box, (255, 104, 30), k, 80))
+    o = Image.alpha_composite(o, flammen(G, 5, 300, 15, 690)); o = Image.alpha_composite(o, licht(G, [-60, 560, 780, 1000], (70, 14, 30), 210, 60)); o = Image.alpha_composite(o, glut(G, 3, 90, (255, 170, 70))); sichern(o.convert('RGB'), 'sg-legend-o', 82)
+    W = boden(boden(Image.new('RGBA', G), 200, 900, 190), 520, 900, 150)
+    for i, (n, h, x, y) in enumerate([('ballast_wund', 660, 5, 235), ('patch_wund', 320, 485, 565), ('funke_wund', 575, 255, 335)]): setz(W, rand(schein(ruiniert(druck(gross(figur(n), h=h), 0.25, 0.4), i + 2), (255, 120, 40), 6, -4, 1), 5, 3, (255, 214, 160)), x, y)
+    W = Image.alpha_composite(W, glut(G, 11, 26, (255, 196, 90), 3, 9)); sichern(W, 'sg-legend')
+def sg_godslayer():
+    o = verlauf(druck(ton(ort('sg_godslayer', G), (0.72, 0.5, 0.95)), 0.36, 0.45), (20, 6, 50), 0.6, True, 0.6).convert('RGBA'); r = random.Random(4); c = (372, 370)
+    def ring(R): return [(c[0] + math.cos(i / 40 * 2 * math.pi) * R * 1.02 * (0.84 + 0.3 * r.random()), c[1] + math.sin(i / 40 * 2 * math.pi) * R * (0.84 + 0.3 * r.random())) for i in range(40)]
+    o = Image.alpha_composite(o, licht(G, [-60, -110, 800, 780], (170, 60, 255), 190, 90)); o = Image.alpha_composite(o, strahlen(G, c, (208, 130, 255), 52, 0.36, 200, 12)); P = ring(352); d = ImageDraw.Draw(o)   # the sky is torn open around it
+    for q, f in [(1.08, GOLD), (1.03, RISS), (0.985, (16, 5, 40))]: d.polygon([(c[0] + (x - c[0]) * q, c[1] + (y - c[1]) * q) for x, y in P], fill=f + (255,))
+    o = Image.alpha_composite(o, glut(G, 9, 70, (214, 150, 255), 2, 6)); w = gross(figur('wesen'), h=850); w = Image.merge('RGBA', (*ton(w, (1.3, 1.22, 1.4)).split(), w.getchannel('A'))); w = schein(schein(druck(w, 0.18, 0.3), RISS, 7, 5, 1), GOLD, -5, -4, 0.8); x, y = c[0] - w.width // 2 - 2, 52; setz(o, rand(w, 5, 0), x, y)
+    for ex, ey, b in [(0.355, 0.075, 26), (0.61, 0.08, 26)]: mx, my = x + w.width * ex, y + w.height * ey; o = Image.alpha_composite(o, licht(G, [mx - b, my - b * 0.6, mx + b, my + b * 0.6], (255, 70, 200), 200, 9))
+    o = Image.alpha_composite(o, licht(G, [-80, 700, 800, 1010], (44, 12, 84), 235, 55)); sichern(o.convert('RGB'), 'sg-godslayer-o', 82)
+    W = boden(Image.new('RGBA', G), 470, 868, 90); f = rand(schein(schein(druck(gross(figur('funke_ruecken'), h=315), 0.25, 0.4), RISS, 5, -4, 1), RISS, -5, -4, 1), 4, 3, GOLD); setz(W, f, 470 - f.width // 2, 562); W = Image.alpha_composite(W, glut(G, 21, 16, GOLD, 3, 8)); sichern(W, 'sg-godslayer')
+def sg():
+    for f in (sg_story, sg_recruit, sg_hero, sg_legend, sg_godslayer): f()
+for n in (sys.argv[2].split(',') if len(sys.argv) > 2 else ['tafeln', 'story', 'frei', 'infinity', 'koop', 'sg']): globals()[n]()

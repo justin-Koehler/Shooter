@@ -6,6 +6,7 @@ import { FUNKE } from './funke.js';
 import { GEFUEHL, feuernde } from './gefuehl.js';
 import { Absprache } from './absprache.js';
 import { Trupp, TAKTIK } from './taktik.js';
+import { NORMAL, merkmal } from './schwierigkeit.js';
 import { AEGIS_ARTEN, aegisSchritt, aegisTreffer, aegisTod } from './aegis.js';
 import { kernZone } from './hollow.js';
 
@@ -60,7 +61,8 @@ export class Schlacht {
     this.nr = 0;
     this.mass = 1;        // the player's life and armour against the 125 the AEGIS damage numbers are written for (gefecht.js)
     this.staerke = 1;     // Schaden der Roboter (Kapitel, Welle)
-    this.klug = false;    // Schwierigkeit „schwer“ (Bibel): klüger und schneller, nicht zäher
+    this.schwer = NORMAL; // the numbers of the chosen level (schwierigkeit.js): smarter, never tougher
+    this.sturmUhr = 0;    // a joint attack is on (absprache.js)
     this.schadenSumme = 0;   // ausgeteilter Schaden (lädt die Superkraft)
     this.deckung = [];       // cover the Breaker may tear down: [{ x, z, r, weg }]
     this.zahlen = [];        // jeder Treffer { g, w, art, tot } – für die Schadenszahlen; das Spiel leert die Liste
@@ -93,9 +95,10 @@ export class Schlacht {
       const p = this.gegner.find((o) => o.art === 'laeufer' && !o.partner && o.leben > 0);
       if (p) { p.partner = g; g.partner = p; p.rolle = 'sichert'; g.rolle = 'geht'; }
     }
-    this.gegner.push(g);
+    this.gegner.push(g); merkmal(this, g);
     return g;
   }
+  get klug() { return this.schwer.geist >= 3; }   // the old robots know two ways to fight
 
   // Trifft der Strahl einen Roboter? Liefert { g, t, kopf, kern } des nächsten oder null.
   strahl(ox, oy, oz, dx, dy, dz, max) {
@@ -285,7 +288,7 @@ export class Schlacht {
     // etwas vorhalten, aber nicht perfekt – wer in Bewegung bleibt, wird seltener getroffen
     const zx = sp.x + (sp.vx || 0) * flug * 0.55, zz = sp.z + (sp.vz || 0) * flug * 0.55, zy = sp.y + sp.h * 0.6;
     let dx = zx - x, dy = zy - y, dz = zz - z;
-    const l = Math.hypot(dx, dy, dz) || 1, s = g.a.streu * l * (this.klug ? 0.65 : 1) * (g.blindStreu || 1) * (g.verwirrt > 0 ? 4 : 1) * (this._fuehrt && this._fuehrt.has(g) ? ROLLEN.anfuehrer.zielBesser : 1);
+    const l = Math.hypot(dx, dy, dz) || 1, s = g.a.streu * l * this.schwer.streu * (g.blindStreu || 1) * (g.verwirrt > 0 ? 4 : 1) * (this._fuehrt && this._fuehrt.has(g) ? ROLLEN.anfuehrer.zielBesser : 1);
     dx += (r() - 0.5) * 2 * s; dy += (r() - 0.5) * 2 * s; dz += (r() - 0.5) * 2 * s;
     if (g.vorbei && !falsch) {   // Warnschuss: knapp seitlich vorbei
       g.vorbei = false;
@@ -417,7 +420,7 @@ export class Schlacht {
     const e = this.e = [], r = this.r, raum = this.raum;
     const schein = opt && (opt.koeder || opt.blind) || null;
     this._baueGitter();
-    this.tick++; this.blicke = 6; this._extra = extra; this.zeit += dt; this.markiert = Math.max(0, this.markiert - dt);
+    this.tick++; this.blicke = 6; this._extra = extra; this.zeit += dt; this.markiert = Math.max(0, this.markiert - dt); this.sturmUhr = Math.max(0, this.sturmUhr - dt);
     this.wracks = this.wracks.filter((w) => (w.t -= dt) > 0);
     this.lager = held && Math.hypot(held.vx || 0, held.vz || 0) < 1 ? this.lager + dt : 0;
     if (this.felder) this.felder = this.felder.filter((f) => (f.t -= dt) > 0);
@@ -493,7 +496,7 @@ export class Schlacht {
         continue;
       }
       if (g.eis > 0) g.eis = Math.max(0, g.eis - KAELTE.tau * dt);
-      const sp = schein && !g.boss ? schein : g.auftrag || this._jagd(g, held);
+      const sp = schein && !g.boss ? schein : g.lockt || g.auftrag || this._jagd(g, held);
       if (a.schwarm) { this._krabbeln(g, dt, sp, extra); continue; }
       const dx = sp.x - k.x, dz = sp.z - k.z, weit = Math.hypot(dx, dz) || 0.001;
       if (g.zustand === 'landet') {
@@ -622,8 +625,8 @@ export class Schlacht {
             g.feuerUhr -= dt;
             // a warning before the burst (Justin, 10 Dec: panic): the robot takes aim – a whine the player can react to
             if (!g.angelegt && g.feuerUhr > 0 && g.feuerUhr < 0.4 && !sp.falsch) { g.angelegt = true; e.push({ typ: 'anlegen', g }); }
-            if (g.feuerUhr <= 0 && !g.boss && g.art !== 'koloss' && this._feuernd >= GEFUEHL.schuetzen) g.feuerUhr = 0.3 + r() * 0.4;   // Bibel: höchstens drei schießen zugleich
-            else if (g.feuerUhr <= 0) { g.angelegt = false; g.salve = a.salve; this._feuernd++; g.salveUhr = 0; g.feuerUhr = (a.takt + r() * 0.9) * (g.taktF || 1) * (this.klug ? 0.8 : 1); }
+            if (g.feuerUhr <= 0 && !g.boss && g.art !== 'koloss' && this._feuernd >= this.schwer.schuetzen) g.feuerUhr = 0.3 + r() * 0.4;   // Bibel: höchstens drei schießen zugleich
+            else if (g.feuerUhr <= 0) { g.angelegt = false; g.salve = a.salve; this._feuernd++; g.salveUhr = 0; g.feuerUhr = (a.takt + r() * 0.9) * (g.taktF || 1) * this.schwer.pause; }
           }
         } else { vx = zx * tempo; vz = zz * tempo; g.salve = 0; }
         if (g.art === 'koloss') {
@@ -715,7 +718,7 @@ export class Schlacht {
       const wand = raum.strahl(s.x, s.y, s.z, dx, dy, dz, weg, extra);
       let t = wand ? wand.t : weg;
       { const tb = raum.bodenStrahl(s.x, s.y - 0.02, s.z, dx, dy, dz); if (tb < t) { t = Math.max(0, tb); ende = true; } }
-      if (wand) ende = true;
+      if (wand) { ende = true; if (wand.kasten.fangt) wand.kasten.fangt(s); }   // fangt: a wall with its own life (Chalk)
       // Spieler: Abstand der Flugstrecke zur Körperachse
       let wen = null;
       for (const sp of ziele) {

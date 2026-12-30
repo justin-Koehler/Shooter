@@ -1,6 +1,7 @@
 // Holt die Modelle (modelle.paket, gebaut von werkzeuge/paket.mjs): gzip, darin 'PAK1', Länge des Verzeichnisses (u32),
 // Verzeichnis als JSON { name: [ort, länge] } und die GLB-Dateien hintereinander.
 import { gunzipSync } from 'three/addons/libs/fflate.module.js';
+import { figurfilter } from './figurfilter.js';
 
 export function lesePaket(bytes) {
   const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -8,6 +9,7 @@ export function lesePaket(bytes) {
   const l = v.getUint32(4, true), verzeichnis = JSON.parse(new TextDecoder().decode(bytes.subarray(8, 8 + l)));
   const out = {};
   for (const n in verzeichnis) { const [ort, laenge] = verzeichnis[n]; out[n] = bytes.subarray(8 + l + ort, 8 + l + ort + laenge); }
+  if (out.figuren) out.figuren = figurfilter(out.figuren, false);
   return out;
 }
 

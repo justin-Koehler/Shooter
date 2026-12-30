@@ -6,7 +6,7 @@ export const AKTIONEN = [
   ['vor', 'Move forward', 'KeyW'], ['zurueck', 'Move back', 'KeyS'], ['links', 'Move left', 'KeyA'], ['seitrechts', 'Move right', 'KeyD'],
   ['sprung', 'Jump', 'Space'], ['umschalt', 'Slide / dash', 'ShiftLeft'], ['rennen', 'Sprint', 'AltLeft'],
   ['nachladen', 'Reload / vent', 'KeyR'], ['kraft', 'Tank', 'KeyE'], ['nahkampf', 'Axe', 'KeyV'], ['super', 'White Heat', 'KeyQ'],
-  ['schau', 'Inspect', 'KeyF'], ['waffe1', 'Rifle', 'Digit1'], ['waffe2', 'Fire axe', 'Digit2'],
+  ['schau', 'Inspect', 'KeyF'], ['waffe1', 'Rifle', 'Digit1'], ['waffe2', 'Fire axe', 'Digit2'], ['spray', 'Spray (reward)', 'KeyB'],
 ];
 export const STANDARD = Object.fromEntries(AKTIONEN.map(([a, , c]) => [a, c]));
 // Neue Taste für eine Aktion; war sie schon vergeben, wird getauscht
@@ -53,6 +53,7 @@ export class Eingabe {
     this.stick = { id: null, x0: 0, y0: 0, x: 0, y: 0 };
     this.blick = { id: null, x: 0, y: 0 };
     this.feuerId = null;
+    this.strich = null;                   // [{ x, y }] solange Chalk zeichnet: die Maus malt, statt den Blick zu drehen
     this.mx = 0; this.kraftId = null;     // rohe Mausbewegung (Bauauswahl), Finger auf dem Kraft-Knopf
 
     addEventListener('keydown', (e) => {
@@ -76,6 +77,7 @@ export class Eingabe {
     addEventListener('mouseup', (e) => { if (e.button === 0) this.feuer = false; if (e.button === 2) this.zweit = false; this._ziehen = false; });
     addEventListener('mousemove', (e) => {
       if (!this.aktiv) return;
+      if (this.strich && (this.gesperrt || this._ziehen)) { this._male(e.movementX, e.movementY); return; }
       if (this.gesperrt || this._ziehen) { const f = 0.0022 * this.empf * this.zoomF; this.mx += e.movementX; this.bx += e.movementX * f; this.by += e.movementY * f; }
     });
     flaeche.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -92,7 +94,7 @@ export class Eingabe {
           const k = ziel.dataset.knopf;
           if (k === 'feuer') { this.feuer = true; this.feuerId = t.identifier; if (this.blick.id === null) { this.blick.id = t.identifier; this.blick.x = t.clientX; this.blick.y = t.clientY; } }
           else if (k === 'rennen') this.rennen = !this.rennen;
-          else if (k === 'schild') { this.zweit = true; this.zweitId = t.identifier; this._druck('rechts'); }
+          else if (k === 'schild') { this.zweit = true; this.zweitId = t.identifier; this.zweitX = t.clientX; this.zweitY = t.clientY; this._druck('rechts'); }
           else if (k === 'sprung') { this._druck(k); this.hochTouch = true; this.hochId = t.identifier; }
           else { this._druck(k); if (k === 'nahkampf') this.hiebId = t.identifier; if (k === 'kraft') this.kraftId = t.identifier; }
           continue;
@@ -111,6 +113,8 @@ export class Eingabe {
           if (l > R) { dx *= R / l; dy *= R / l; }
           this.seit = dx / R; this.vor = -dy / R;
           this.stickZeigen && this.stickZeigen(true, this.stick.x0, this.stick.y0, dx, dy);
+        } else if (this.strich && t.identifier === this.zweitId) {
+          this._male(t.clientX - this.zweitX, t.clientY - this.zweitY); this.zweitX = t.clientX; this.zweitY = t.clientY;
         } else if (t.identifier === this.blick.id) {
           const f = 0.0052 * this.empf * this.zoomF; this.bx += (t.clientX - this.blick.x) * f; this.by += (t.clientY - this.blick.y) * f;
           this.blick.x = t.clientX; this.blick.y = t.clientY;
@@ -156,6 +160,7 @@ export class Eingabe {
     this.bx = 0; this.by = 0;
     return { bx, by };
   }
+  _male(dx, dy) { const S = this.strich, p = S[S.length - 1]; if (dx || dy) S.push({ x: p.x + dx, y: p.y + dy }); }
   _druck(name) { this.einmal.add(name); this.zeit.set(name, performance.now()); this.zahl[name] = (this.zahl[name] || 0) + 1; }   // zahl: presses so far (tutorial)
   war(name) { return this.einmal.delete(name); }
   // Vorgemerkte Eingabe (Bibel, Nachsicht): ging die Aktion gerade nicht, bleibt der Druck kurz gemerkt.
