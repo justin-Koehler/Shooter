@@ -3,6 +3,7 @@
 // Traced in map pixels, stored in metres: x east, z south, the Plaza of Lights is the origin.
 // Phase 2 (greybox) builds the 3D city from these lines; parzellen() already lays out the building lots.
 
+import { lcg } from './zufallsfolge.js';
 export const MASSSTAB = 0.7;                     // metres per map pixel (the playable city is about 950 × 600 m)
 const MITTE = [745, 425];
 const P = ([px, py]) => ({ x: Math.round((px - MITTE[0]) * MASSSTAB * 10) / 10, z: Math.round((py - MITTE[1]) * MASSSTAB * 10) / 10 });
@@ -165,7 +166,6 @@ export function imSee(p) {
 }
 
 // ---- building lots along the streets (Phase 2 builds houses on them) ---------------------------
-function lcg(saat) { let s = saat >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
 // Do two convex outlines overlap (separating axis test), with a gap of luft metres?
 function ueberlappt(A, B, luft = 0) {

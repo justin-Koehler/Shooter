@@ -8,6 +8,7 @@ import { lichtnetz } from './lichtnetz.js';
 import { MISSIONEN } from './kampagne_daten.js';
 import { kampfAnker } from './lichtkampagne.js';
 import { INNEN } from './innen_bauten.js';
+import { lcg } from './zufallsfolge.js';
 
 // Bright greybox colours for the places the story needs (bible: "Wichtiges in kräftigen Farben").
 export const ORTFARBE = {
@@ -16,8 +17,6 @@ export const ORTFARBE = {
   brask: '#9fb4d8', umspannwerk: '#e0d040', fischhalle: '#4aa0a0', zollhof: '#708090', werft: '#8a6a4a',
   technikmuseum: '#2a9a8a', kai3: '#23385c',
 };
-
-function lcg(saat) { let s = saat >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
 let _g = null;
 export function baueGraubox() {

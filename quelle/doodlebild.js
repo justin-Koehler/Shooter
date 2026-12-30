@@ -4,8 +4,9 @@
 import * as THREE from 'three';
 import { KUNST } from './chalkkunst.js';
 import { Zeichnung, fluegel, schattenBild, zeichenBild } from './doodlekunst.js';
+import { klemm } from './mathe.js';
 
-const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), weich = (a, b, x) => { x = klemm((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mische = (a, b, t) => a + (b - a) * t, _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _w = new THREE.Vector3(), _g = new THREE.Vector2();
+const weich = (a, b, x) => { x = klemm((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mische = (a, b, t) => a + (b - a) * t, _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _w = new THREE.Vector3(), _g = new THREE.Vector2();
 const RAUSCH = 'float h3(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); } float r3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y), mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }';
 // Gesichter: Oberlid, Schräge des Lids, Unterlid, Pupille, Brauenhöhe, Brauenschräge, Kiefer | Auge groß links, rechts, Höhe der Augen, verdreht, Mundwinkel
 const LAUNE = {

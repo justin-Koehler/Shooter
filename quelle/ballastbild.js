@@ -4,8 +4,9 @@ import * as THREE from 'three';
 import { ballastArm, ballastKlaue, finger, risse } from './ballastfigur.js';
 import { GLUT } from './ballastbau.js';
 import { BALLAST, RAEDER } from './ballast.js';
+import { klemm } from './mathe.js';
 
-const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), weich = (t) => t * t * (3 - 2 * t);
+const weich = (t) => t * t * (3 - 2 * t);
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3(), _hoch = new THREE.Vector3(0, 1, 0), _unten = new THREE.Vector3(0, -1, 0), _m = new THREE.Matrix4();
 const TUERKIS = new THREE.Color('#3fe0d0'), RINGE = 18, SEITEN = 8, MASS = 0.76;
 

@@ -2,8 +2,9 @@
 // rotes Blatt zwischen den Fingern links = E. Zeigt nur Werte an, die Regeln stehen in ori.js.
 import * as THREE from 'three';
 import { form, papierStoff, WEISS, CREME, ROT, GOLD } from './oripapier.js';
+import { klemm, weich } from './mathe.js';
 
-const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), weich = (x) => { x = klemm(x); return x * x * (3 - 2 * x); }, ab = (x, a, b) => weich((x - a) / (b - a));
+const ab = (x, a, b) => weich((x - a) / (b - a));
 const _a = new THREE.Vector3(), _s = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4(), _c = new THREE.Color(), _w = new THREE.Color(WEISS), _r = new THREE.Color(0xe01808);
 
 // jedes Dreieck in n² kleine teilen: mehr Knicke zum Zerknüllen, mehr Federn zum Vergolden

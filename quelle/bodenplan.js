@@ -4,6 +4,7 @@
 // Sidewalks follow their street (the slabs run along the kerb), so where two sidewalks meet, one is cut away:
 // nothing lies twice in the same plane, nothing flickers.
 import { abstandZuLinie } from './lichthafen.js';
+import { lcg } from './zufallsfolge.js';
 
 export const GEHWEG = 4.5;      // width of the sidewalk beside every carriageway
 export const STEIN = 0.34;      // depth of a kerb stone (werkzeuge/blender/boden.py)
@@ -11,8 +12,6 @@ export const STEIN = 0.34;      // depth of a kerb stone (werkzeuge/blender/bode
 // forecourts of modelled buildings in the frame of the lot (front = +z): concrete from the front wall to the kerb,
 // the kerb before it is dropped. tore = centres of the gates (tyre tracks).
 export const VORPLATZ = { wache9: { x0: -6.4, x1: 8.6, z0: 5.5, tore: [-3.7, 1.0, 5.7] } };
-
-function lcg(saat) { let s = saat >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
 // ---- convex polygons as [[x, z], ...] --------------------------------------------------------------
 const kreuz = (a, b, p) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);

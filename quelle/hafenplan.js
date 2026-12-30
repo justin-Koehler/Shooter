@@ -3,6 +3,7 @@
 // Game coordinates: x east, z south (seaward), y up. A model's front (Blender -y) is +z; gier turns it about y.
 import { LICHTHAFEN as L, imKern } from './lichthafen.js';
 import { MISSIONEN } from './kampagne_daten.js';
+import { lcg } from './zufallsfolge.js';
 
 export const STEG = { halb: 4, deck: 0.4, feld: 5 };
 export const KLEIN = ['poller', 'poller_rot', 'klampe', 'seilrolle', 'rettungsring', 'fischkisten', 'kisten', 'netzhaufen', 'reusen', 'laterne_hafen', 'hafenmeister'];
@@ -18,7 +19,6 @@ export function frei(x, z) {
   return FLAK.every(([fx, fz]) => Math.hypot(x - fx, z - fz) > 6.5);
 }
 
-function lcg(saat) { let s = saat >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 const PI = Math.PI;
 export const gruppeVon = (x) => (x < -20 ? 0 : 1);   // west and east half of the harbour
 

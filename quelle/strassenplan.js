@@ -6,8 +6,7 @@
 import { laternen } from './leitweg.js';
 import { LICHTHAFEN, abstandZuLinie, imPolygon } from './lichthafen.js';
 import { pierSieben } from './haeuserbild.js';
-
-function lcg(saat) { let s = saat >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+import { lcg } from './zufallsfolge.js';
 
 // rotation around y as three.js has it: local +z points to (sin g, cos g)
 export const blickZu = (dx, dz) => Math.atan2(dx, dz);

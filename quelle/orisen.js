@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import { form, papierStoff, GOLD } from './oripapier.js';
 import { feiner } from './orianzeige.js';
-const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), weich = (x) => { x = klemm(x); return x * x * (3 - 2 * x); }, dreh = (a) => Math.atan2(Math.sin(a), Math.cos(a)), WEIT = 28, _c = new THREE.Color();
+import { klemm, weich } from './mathe.js';
+const dreh = (a) => Math.atan2(Math.sin(a), Math.cos(a)), WEIT = 28, _c = new THREE.Color();
 
 // nächste Gefahr als Winkel links (+) oder rechts (−) vom Blick, null: niemand da
 export function gefahr(gegner, k, gier, weit = WEIT) {

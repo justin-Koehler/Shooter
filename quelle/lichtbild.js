@@ -17,6 +17,7 @@ import { fahrbahnen } from './bodenplan.js';
 import { Tauben } from './tauben.js';
 import { stelleBau, BAUTEN } from './hausstoff.js';
 import { Hafenbild } from './hafenbild.js';
+import { lcg } from './zufallsfolge.js';
 
 // Lit windows on the greybox facades: a window grid in world space (3 m × 3.4 m), each window on or off by a hash,
 // brightness and share follow the time of day (uFenster, uAnteil: festival night bright, power cut dark).
@@ -124,8 +125,6 @@ class Sammler {
     return m;
   }
 }
-
-function lcg(saat) { let s = saat >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
 const col = (hex, f = 1) => { const c = new THREE.Color(hex); c.r *= f; c.g *= f; c.b *= f; return c; };
 
