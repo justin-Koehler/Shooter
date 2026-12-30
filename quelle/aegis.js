@@ -21,7 +21,7 @@ export const AEGIS_ARTEN = {
   // four-legged robot: circles in from the side, crouches, leaps at a marked spot, then has to catch itself
   hound: { leben: 80, versatz: 0.45, huepfen: 7.6, tempo: 8.2, r: 0.5, h: 1.05, reichweite: 40, schaden: 14, punkte: 130, kopf: 1, kreis: 6.5, sprungAb: 3, sprungBis: 10.5, ducken: 0.7, fest: 0.14, flug: 0.55, rutschen: 1.0, pause: [1.4, 2.6], zugleich: 2 },
   // technician: repairs damaged units along a visible beam, puts up one turret at a time, carries no gun
-  engineer: { leben: 175, wecken: 2.4, weckPause: 14, weckWeit: 12, ruestung: 20, tempo: 4.0, r: 0.45, h: 1.9, geduckt: 1.25, reichweite: 40, halte: 21, schaden: 0, punkte: 200, kopf: 2, heilt: 45, heilWeit: 14, ansetzen: 0.5, schreck: 28, gestoert: 1.6, aufstellen: 1.6, geraetPause: 14 },
+  engineer: { leben: 175, wecken: 2.4, weckPause: 14, weckWeit: 12, ruestung: 20, tempo: 4.0, r: 0.45, h: 1.75, geduckt: 1.25, reichweite: 40, halte: 21, schaden: 0, punkte: 200, kopf: 2, heilt: 45, heilWeit: 14, ansetzen: 0.5, schreck: 28, gestoert: 1.6, aufstellen: 1.6, geraetPause: 14 },
   // the engineer's device: slow, short-lived, falls apart soon after its owner
   turm: { leben: 80, tempo: 0, r: 0.4, h: 1.15, reichweite: 26, schaden: 4, salve: 3, takt: 0.14, bolzen: 40, streu: 0.02, punkte: 60, kopf: 1, zielen: 0.8, fest: 0.2, pause: [1.4, 2.0], dauer: 18, waise: 3, knall: 0.6 },
   // Hollow: steps through a visible rift next to you, pauses on arrival, then strikes

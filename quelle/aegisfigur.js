@@ -353,6 +353,7 @@ function baueFigur(art) {
   o.userData.pose = (g, b, dt) => {
     for (const [j, x, y, z] of zus) { j.rotation.x -= x; j.rotation.y -= y; j.rotation.z -= z; } zus.length = 0;
     POSE[art](o, T, g, dt, Math.min(1, 12 * dt), b);
+    if (T.extra0) for (let i = 0; i < 3; i++) { const n = g.nr || 0; T['var' + i + '_brust'].visible = T['var' + i + '_l'].visible = n % 3 === i; T['extra' + i].visible = (n * 5 + 1) % 4 === i || (n % 5 === 0 && i === 2); }   // number, aerial, lamp, bag
     if (T.pl_l) { const da = !(g.a.ruestung && !(g.ruestung > 0) && g.nackt); T.pl_brust.visible = da; T.pl_l.visible = da; }
     if (g.az === 'wankt') { const q = Math.min(1, g.at * 3), z = performance.now() / 95; dazu('rumpf', Math.sin(z) * 0.28 * q, 0, 0.18 * q); dazu('arm_l', -0.9 * q, 0, Math.cos(z) * 0.6 * q); dazu('arm_r', 0.7 * q, 0, -Math.cos(z) * 0.5 * q); dazu('bein_l', 0, 0, Math.sin(z) * 0.35 * q); o.position.y -= 0.06 * q; }
     if (g.staunt > 0) { const q = Math.min(1, g.staunt * 4); dazu('rumpf', 0, 0, 0.28 * q); dazu('kopf', 0, 0, 0.12 * q); dazu('arm_l', -0.9 * q, 0, 0.9 * q); dazu('arm_r', 0.7 * q, 0, 0.5 * q); }   // recoils, arms fly up
@@ -433,7 +434,7 @@ function lauf(T, n, x, y) {
 // Goliath's three states: intact; shoulder plate and the shield's outer side gone; reactor bare, eye half blind, pistons red hot
 function schaeden(T, B) {
   const p = B ? B.phase : 1, z = performance.now() / 1000, zu = B ? B.teile.schild : 1;
-  T.sch_r.visible = p < 2; T.riss_rumpf.visible = p > 1; T.schild_a.visible = p < 2 && zu > 300;
+  T.sch_r.visible = T.flanke.visible = p < 2; T.riss_rumpf.visible = p > 1; T.schild_a.visible = p < 2 && zu > 300;
   T.pl_brust.visible = p < 3; T.glut_rumpf.visible = p > 2; T.kopf_licht.visible = p < 3 || Math.sin(z * 13) + Math.sin(z * 31) > 0.9;
   for (const n of ['glut_bl', 'glut_br', 'glut_kl', 'glut_kr']) if (T[n]) T[n].visible = p > 2;
 }
@@ -458,10 +459,11 @@ function maul(o, T, g, dt, k) {
   dreh(o, T, 'arm_l', -0.25 - 0.9 * f, 0, 0.2, k); dreh(o, T, 'arm_r', 0.25 + 0.9 * f, 0, 0.2, k); dreh(o, T, 'fetzen', Math.sin(z * 1.6) * 0.15, z * 0.3 % 6.283, 0, 1);
 }
 function rennhund(o, T, g, dt, k, duck, luft) {
-  const st = g.starr > 0 || luft ? 0 : Math.min(1, g.tempo / 4), ph = g.gang * 1.9, z = performance.now() / 1000 + g.nr, atem = (1 - st) * Math.sin(z * 2.6) * 0.006, sp = gleit(o, 'luft', luft ? 1 : 0, k), a = Math.min(1, st * 1.4), tief = duck * 0.17 + (g.starr > 0 ? 0.2 : 0) + st * 0.04;
+  const st = g.starr > 0 || luft ? 0 : Math.min(1, g.tempo / 4), ph = g.gang * 1.9, z = performance.now() / 1000 + g.nr, atem = (1 - st) * Math.sin(z * 2.6) * 0.006, sp = gleit(o, 'luft', luft ? 1 : 0, k), a = Math.min(1, st * 1.4), tief = duck * 0.215 + (g.starr > 0 ? 0.2 : 0) + st * 0.04;
   o.position.y += Math.abs(Math.sin(ph)) * 0.05 * st - tief + atem;
   dreh(o, T, 'rumpf', 0, 0, luft ? Math.max(-0.5, Math.min(0.5, g.k.vy * 0.07)) : -duck * 0.1 + Math.sin(ph * 2) * 0.07 * st, k); const nr = T.rumpf.rotation.z;
-  dreh(o, T, 'kopf', 0, duck || st > 0.3 ? 0 : Math.sin(z * 0.8) * 0.4, duck * 0.22 + (luft ? 0.1 : 0) - nr * 0.6 - st * 0.1, k); dreh(o, T, 'kiefer', 0, 0, luft ? -0.7 : -0.12 - duck * 0.32 + Math.sin(z * 9) * 0.03 * duck, k); dreh(o, T, 'schwanz', 0, Math.sin(z * (3 + st * 9)) * (0.25 + 0.2 * st), duck * 0.7 - sp * 0.4, k);
+  dreh(o, T, 'kopf', 0, duck || st > 0.3 ? 0 : Math.sin(z * 0.8) * 0.4, duck * 0.26 + (luft ? 0.1 : 0) - nr * 0.6 - st * 0.1, k); if (duck > 0.4) { T.kopf.rotation.y += Math.round(Math.sin(z * 5) * 2) * 0.02; T.kopf.rotation.x = Math.sin(z * 31) * 0.02; }   // locks on: tiny mechanical corrections
+  dreh(o, T, 'kiefer', 0, 0, luft ? -0.7 : -0.12 - duck * 0.32 + Math.sin(z * 9) * 0.03 * duck, k); dreh(o, T, 'schwanz', 0, Math.sin(z * (3 + st * 9)) * (0.25 + 0.2 * st), duck * 0.7 - sp * 0.4, k);
   T.panzer.position.y = gleit(o, 'panzer', Math.max(st * 0.6, duck) * 0.03, k);   // the back plates lift: pistons at work
   for (const [n, p] of [['vl', 0], ['vr', 0.7], ['hl', Math.PI], ['hr', Math.PI + 0.7]]) {
     const [u, f] = BEINE[n], v = n[0] === 'v', x = u[0] + f[0], y = u[1] + f[1], q = ph + p, hy = (v ? 0.27 : -0.345) * nr;   // hy: the hip moves up and down as the body pitches
@@ -469,12 +471,72 @@ function rennhund(o, T, g, dt, k, duck, luft) {
   }
 }
 
+// --- the modelled units: each has its own way to stand
+const uhr = () => performance.now() / 1000;
+function gang(o, T, g, k, schritt, duck, tief = 1) { standAb(o, T); o.position.y += gehen(o, T, g, k, schritt, duck) - duck * 0.42; stand(o, T, g, k, tief); }
+const umschau = (g, v = 0.35) => Math.sin(uhr() * 0.43 + g.nr * 2) * v * (1 - Math.min(1, g.tempo / 2));
+const _h = new THREE.Vector3(), AUSSEN = { r: new THREE.Vector3(-0.5, -1, 1.1), l: new THREE.Vector3(-0.2, -1, -1.1) };
+const EINHEIT = {
+  bulwark(o, T, g, dt, k, b) {
+    const zielt = g.az === 'zielen' || g.az === 'salve', bruch = g.az === 'gebrochen', offen = g.az === 'offen' || bruch, stoss = g.az === 'stossen', atem = Math.sin(uhr() * 1.1 + g.nr) * 0.01;
+    gang(o, T, g, k, 2.1, bruch ? 0.35 : 0.08); for (const [n, s] of [['l', -1], ['r', 1]]) T['bein_' + n].rotation.x += (-s * 0.1 - T['bein_' + n].rotation.x) * k;
+    dreh(o, T, 'rumpf', 0, stoss ? 0.5 : zielt ? -0.25 : 0.1, bruch ? 0.22 + Math.sin(uhr() * 11) * 0.04 : stoss ? 0.1 : -0.14, k); dreh(o, T, 'kopf', 0, -T.rumpf.rotation.y * 0.8, bruch ? 0.4 : 0.08, k);
+    const S = T.schild, soll = stoss ? [0.26, 0.04, -0.14] : g.az === 'offen' ? [0.6, -0.08, -0.36] : bruch ? [0.32, -0.3, -0.62] : zielt ? [0.32, 0.02, -0.46] : [0.42, 0.0, -0.04];
+    S.position.x += (soll[0] - S.position.x) * k; S.position.y += (soll[1] + atem - S.position.y) * k; S.position.z += (soll[2] - S.position.z) * k;
+    dreh(o, T, 'schild', 0, (zielt ? 0.75 : offen ? 0.7 : 0) - T.rumpf.rotation.y * 0.5, bruch ? -0.5 : -T.rumpf.rotation.z, k); S.visible = g.schirm !== 0;
+    { const u = o.userData.energie.uniforms; u.uZeit.value = uhr() % 100; u.uSchlag.value = g.schildBlitz > 0.11 && u.uSchlag.value > 0.08 ? 0 : u.uSchlag.value + dt; const r = (g.schirm ?? g.a.schirm) / g.a.schirm; u.uRest.value = r * (bruch ? 0.3 : 1); T.energie.visible = r > 0.35 || Math.sin(uhr() * 23) + Math.sin(uhr() * 9) > 0.7; } if (g.schildBlitz > 0) S.position.x -= 0.05;   // the wings fail first
+    lage(T, k, zielt ? [0.4 - (b.feuer > 0 ? 0.04 : 0), 0.4, 0.4] : [0.22, 0.12, 0.5], zielt ? [0, 0.25, nick(g) - T.rumpf.rotation.z] : [0, 0.1, -0.7]); haende(o, T, [-0.045, -0.1, 0], null, AUSSEN.r);
+    S.updateMatrix(); if (S.visible) greif(T, 'l', _h.set(-0.1, 0.12, 0).applyMatrix4(S.matrix), AUSSEN.l); else { T.arm_l.quaternion.slerp(_eins, k); T.unterarm_l.rotation.z += (0.7 - T.unterarm_l.rotation.z) * k; }
+  },
+  engineer(o, T, g, dt, k) {
+    const duck = gleit(o, 'duck', g.duckt || g.az === 'aufstellen' ? 1 : 0, k), rep = g.az === 'reparieren' || g.az === 'wecken', stoer = g.az === 'gestoert', bau = g.az === 'aufstellen', z = uhr() + g.nr;
+    gang(o, T, g, k, 2.4, duck); dreh(o, T, 'rumpf', 0, rep ? -0.2 : 0, stoer ? 0.2 : bau ? -0.5 : -0.24, k); dreh(o, T, 'kopf', Math.sin(z * 0.9) * 0.12, stoer ? Math.sin(z * 14) * 0.3 : umschau(g, 0.5), 0.22, k);
+    lage(T, k, rep ? [0.34, 0.3, 0.12] : [0.24, 0.08, 0.14], [0, rep ? 0.2 : 0.5, rep ? 0.2 : -0.35]); haende(o, T, [-0.02, -0.08, 0], stoer ? null : [0.1, -0.03, -0.02]); if (stoer) { T.arm_l.quaternion.slerp(_eins, k); T.unterarm_l.rotation.z += (1.4 - T.unterarm_l.rotation.z) * k; }
+    // the two arms on the pack work on their own
+    const a = rep || bau ? 1 : 0; dreh(o, T, 'kran_r', 0, -0.2, a ? -0.75 + Math.sin(z * 5) * 0.1 : 0.15 + Math.sin(z * 0.8) * 0.08, k); dreh(o, T, 'greif_r', 0, a ? 0.25 + Math.sin(z * 7) * 0.15 : 0.1, a ? -0.35 + Math.sin(z * 6) * 0.2 : 0.1 + Math.sin(z) * 0.1, k);
+    dreh(o, T, 'kran_l', 0, 0.2, a ? -0.65 + Math.sin(z * 4 + 1) * 0.1 : 0.05 + Math.sin(z * 0.7 + 2) * 0.08, k); dreh(o, T, 'greif_l', 0, a ? -0.25 : Math.sin(z * 0.5) * 0.4, a ? -0.4 + Math.sin(z * 5 + 2) * 0.2 : -0.25 + Math.sin(z * 1.3) * 0.12, k);
+  },
+  marksman(o, T, g, dt, k, b) {
+    const seil = g.az === 'seil', zielt = g.az === 'zielen' || g.az === 'salve', duck = gleit(o, 'duck', g.duckt ? 1 : 0, k), z = gleit(o, 'zielt', zielt ? 1 : 0, k), w = zielt ? nick(g) : 0, atem = Math.sin(uhr() * 0.9 + g.nr) * 0.008 * (1 - z), r = b.feuer > 0 ? 0.07 : 0;
+    gang(o, T, g, k, 2.4, duck, 1.1); dreh(o, T, 'rumpf', 0, -0.42 * z - 0.12, w * z - 0.05 - 0.1 * z - duck * 0.1 + (r ? 0.05 : 0) + atem, k); dreh(o, T, 'kopf', -0.16 * z, 0.42 * z + 0.12 + (zielt ? 0 : umschau(g)), zielt ? 0.08 : 0.05, k);   // the eye docks to the scope
+    lage(T, k, zielt ? [0.32 - r, 0.485, 0.075] : [0.18, 0.2 + atem * 2, 0.12], zielt ? [0, 0.42, 0.14] : [0.2, 0.7, 0.62]); haende(o, T, [-0.05, -0.085, 0], seil ? null : [0.3, -0.02, 0]);
+    dreh(o, T, 'umhang', Math.sin(uhr() * 1.3 + g.nr) * 0.03, 0, -0.04 - Math.min(0.5, g.tempo * 0.07) - (seil ? 0.7 : 0) + Math.sin(uhr() * 2.5 + g.nr) * 0.03, k);
+    if (seil) { greif(T, 'l', _h.set(0.12, 1.1, -0.2), AUSSEN.l); dreh(o, T, 'bein_l', 0, 0, 0.7, k); dreh(o, T, 'schenkel_l', 0, 0, -1.1, k); }
+  },
+  breacher(o, T, g, dt, k, b) {
+    const f = fort(g), an = g.az === 'anlauf', st = g.az === 'sturm', leg = g.az === 'anlegen', luft = g.az === 'lueften', z = uhr() + g.nr;
+    gang(o, T, g, k, st ? 1.5 : 1.9, an ? 0.35 * f : luft ? 0.2 : 0.05); dreh(o, T, 'rumpf', 0, an || st ? -0.6 : leg ? -0.2 : 0, an ? -0.5 * f : st ? -0.6 : luft ? -0.32 + Math.sin(z * 5) * 0.05 : leg ? -0.1 : -0.2 + Math.sin(z) * 0.012, k); dreh(o, T, 'kopf', 0, an || st ? 0.5 : leg ? 0.2 : umschau(g, 0.25), an || st ? 0.35 : luft ? -0.3 : 0.16, k);
+    const rk = b.feuer > 0 ? 0.35 : 0; T.arm_r.rotation.x = T.unterarm_r.rotation.x = T.unterarm_r.rotation.y = 0; dreh(o, T, 'arm_r', 0.16, leg ? 0.2 : 0, (leg ? -0.15 : luft ? 0.35 : an || st ? -0.9 : -0.12) - rk * 0.5, k); dreh(o, T, 'unterarm_r', 0, 0, (leg ? 1.72 + nick(g) * 0.8 - T.rumpf.rotation.z : luft ? 1.9 : an || st ? 1.2 : 0.75) + rk, k);
+    dreh(o, T, 'arm_l', -0.22 - (st ? 0.2 : 0), 0, st ? 0.9 : leg ? 0.5 : 0.12 - Math.sin(g.gang * 1.9) * 0.3 * Math.min(1, g.tempo / 2.5), k); dreh(o, T, 'unterarm_l', 0, 0, st ? 1.3 : leg ? 1.1 : 0.55, k);
+    const auf = gleit(o, 'deckel', leg || an || luft ? 1 : 0, k * 0.8); T.deckel_l.rotation.x = auf * 0.75; T.deckel_r.rotation.x = -auf * 0.75;   // the shoulders open: attack ahead
+    const h = luft ? 2.4 : 0.25 + 0.4 * (g.schuesse || 0); o.userData.rippen.color.setRGB(h, h * 0.42, h * 0.12); T.rippen.position.x = 0.125 + (luft ? 0.05 : 0);
+  },
+  commander(o, T, g, dt, k, b) {
+    const bef = g.az === 'befehl', ruf = g.az === 'rufen', zielt = g.az === 'zielen' || g.az === 'salve', duck = gleit(o, 'duck', g.duckt ? 1 : 0, k), z = uhr() + g.nr;
+    gang(o, T, g, k, 2.3, duck, zielt ? 0.9 : 0.25); dreh(o, T, 'rumpf', 0, bef ? -0.3 : zielt ? 0.35 : 0, zielt ? nick(g) : 0.04 + Math.sin(z * 0.9) * 0.01, k); dreh(o, T, 'kopf', 0, zielt ? -0.35 : bef ? 0.2 : umschau(g), ruf ? -0.35 : -0.02, k);
+    dreh(o, T, 'umhang', Math.sin(z * 1.1) * 0.02, 0, -0.03 - Math.min(0.4, g.tempo * 0.07) - duck * 0.7, k);
+    lage(T, k, zielt ? [0.5 - (b.feuer > 0 ? 0.05 : 0), 0.52, 0.12] : bef ? [0.45, 0.62, 0.3] : [0.06, -0.06, 0.31], zielt ? [0, -0.35, 0] : bef ? [0, -0.1, 0.35] : [0, 0, -1.35]); haende(o, T, [-0.03, -0.055, 0], null, AUSSEN.r);
+    dreh(o, T, 'arm_l', ruf || bef ? -0.35 : -0.08, 0, ruf || bef ? 0.65 : -0.1 + Math.sin(g.gang * 2.3) * 0.25 * Math.min(1, g.tempo / 2.5), k); dreh(o, T, 'unterarm_l', 0, ruf || bef ? 0.3 : 0, ruf || bef ? 1.45 : 0.3, k);
+    T.holo.visible = ruf || bef; if (T.holo.visible) T.holo.scale.setScalar(Math.min(1, fort(g) * 5) * (0.95 + Math.random() * 0.08));
+    T.drohne.position.set(-0.1 + Math.sin(z * 0.7) * 0.08, 0.86 + Math.sin(z * 1.9) * 0.04, -0.44 + Math.cos(z * 0.5) * 0.06); T.drohne.rotation.y = Math.sin(z * 0.8) * 0.7;
+  },
+  warden(o, T, g, dt, k, b) {
+    const zielt = g.az === 'zielen' || g.az === 'salve', an = !(g.generator <= 0) && !(g.starr > 0), z = uhr() + g.nr, r = b.feuer > 0 ? 0.06 : 0;
+    gang(o, T, g, k, 2.0, 0.04, 0.6); dreh(o, T, 'rumpf', Math.sin(g.gang * 2) * 0.05 * Math.min(1, g.tempo / 2), zielt ? 0.25 : 0, zielt ? nick(g) - 0.04 : -0.08 + Math.sin(z * 0.8) * 0.012, k); dreh(o, T, 'kopf', 0, zielt ? -0.25 : umschau(g, 0.6), 0.08, k);
+    lage(T, k, zielt ? [0.62 - r, 0.5, 0.42] : [0.42, 0.12, 0.66], zielt ? [0, -0.25, 0] : [0, 0.15, -0.5]); haende(o, T, [-0.05, -0.17, 0], null, AUSSEN.r); dreh(o, T, 'arm_l', -0.22, 0, 0.1 - Math.sin(g.gang * 2) * 0.25 * Math.min(1, g.tempo / 2.5), k); dreh(o, T, 'unterarm_l', 0, 0, 0.6, k);
+    T.generator.scale.setScalar(an ? 1 + Math.sin(z * 6) * 0.06 : 0.45); T.generator.visible = an || Math.random() < 0.15;
+    const auf = gleit(o, 'fluegel', an && g.zustand === 'jagt' ? 1 : 0, k * 0.5);   // the projectors: folded on the back, a cross when the field is up, limp when it is dead
+    for (let i = 0; i < 4; i++) { const sz = i % 2 ? 1 : -1, oben = i < 2; T['fluegel' + i].rotation.x = sz * (oben ? 0.1 + 0.72 * auf : 3.05 - 0.75 * auf) + (an ? Math.sin(z * 2 + i) * 0.03 * auf : 0); T['fluegel' + i].rotation.z = -0.12 * auf + (an ? 0 : 0.35); }
+  },
+};
 const POSE = {
   marksman(o, T, g, dt, k, b) {
+    if (T.schulter_r) return EINHEIT.marksman(o, T, g, dt, k, b);
     const seil = g.az === 'seil'; gewehr(o, T, g, k, b, 0.44); dreh(o, T, 'umhang', 0, 0, -0.08 - Math.min(0.5, g.tempo * 0.07) - (seil ? 0.7 : 0) + Math.sin(performance.now() / 400 + g.nr) * 0.04, k);
     if (seil) { dreh(o, T, 'arm_l', 0, 0, 2.7, k); dreh(o, T, 'unterarm_l', 0, 0, 0.1, k); dreh(o, T, 'bein_l', 0, 0, 0.7, k); dreh(o, T, 'schenkel_l', 0, 0, -1.1, k); }
   },
   breacher(o, T, g, dt, k, b) {
+    if (T.schulter_r) return EINHEIT.breacher(o, T, g, dt, k, b);
     const f = fort(g), an = g.az === 'anlauf', st = g.az === 'sturm', leg = g.az === 'anlegen', luft = g.az === 'lueften';
     o.position.y += gehen(o, T, g, k, st ? 1.5 : 1.9, an ? 0.35 * f : luft ? 0.2 : 0.05) - (an ? 0.12 * f : luft ? 0.06 : 0);
     dreh(o, T, 'rumpf', 0, an || st ? -0.6 : 0, an ? -0.45 * f : st ? -0.6 : luft ? -0.3 + Math.sin(performance.now() / 200) * 0.05 : leg ? 0.05 : -0.1, k); dreh(o, T, 'kopf', 0, an || st ? 0.5 : 0, an || st ? 0.35 : luft ? -0.3 : 0, k);
@@ -483,13 +545,14 @@ const POSE = {
     const h = luft ? 2.4 : 0.25 + 0.4 * (g.schuesse || 0); o.userData.rippen.color.setRGB(h, h * 0.75, h * 0.6); if (T.rippen) T.rippen.position.y = 0.13 + (luft ? 0.06 : 0);
   },
   commander(o, T, g, dt, k, b) {
+    if (T.schulter_r) return EINHEIT.commander(o, T, g, dt, k, b);
     const bef = g.az === 'befehl', ruf = g.az === 'rufen', zielt = g.az === 'zielen' || g.az === 'salve', duck = gleit(o, 'duck', g.duckt ? 1 : 0, k);
     o.position.y += gehen(o, T, g, k, 2.3, duck) - duck * 0.42; dreh(o, T, 'rumpf', 0, bef ? -0.3 : 0, zielt ? nick(g) : 0.03, k); dreh(o, T, 'kopf', 0, 0, ruf ? -0.35 : 0, k); dreh(o, T, 'umhang', 0, 0, -0.05 - Math.min(0.5, g.tempo * 0.08), k);
     T.waffe.position.y += ((zielt ? 0.46 : 0.02) - T.waffe.position.y) * k; dreh(o, T, 'waffe', 0, 0, zielt ? 0 : -1.2, k);
     dreh(o, T, 'arm_r', 0, 0, zielt ? 1.45 : bef ? 1.9 : 0.05, k); dreh(o, T, 'unterarm_r', 0, 0, zielt || bef ? 0.1 : 0.35, k);   // points where they should go
     dreh(o, T, 'arm_l', ruf || bef ? -0.3 : 0, 0, ruf || bef ? 0.7 : 0.1, k); dreh(o, T, 'unterarm_l', 0, 0, ruf || bef ? 1.4 : 0.3, k); T.holo.visible = ruf || bef; if (T.holo.visible) T.holo.scale.setScalar(Math.min(1, fort(g) * 5) * (0.95 + Math.random() * 0.08));
   },
-  warden(o, T, g, dt, k, b) { gewehr(o, T, g, k, b, 0.42); const an = !(g.generator <= 0) && !(g.starr > 0); T.generator.scale.setScalar(an ? 1 + Math.sin(performance.now() / 160) * 0.06 : 0.45); T.generator.visible = an || Math.random() < 0.15; },
+  warden(o, T, g, dt, k, b) { if (T.schulter_r) return EINHEIT.warden(o, T, g, dt, k, b); gewehr(o, T, g, k, b, 0.42); const an = !(g.generator <= 0) && !(g.starr > 0); T.generator.scale.setScalar(an ? 1 + Math.sin(performance.now() / 160) * 0.06 : 0.45); T.generator.visible = an || Math.random() < 0.15; },
   crawler(o, T, g, dt, k) { glieder(o, T, g, k, 6); },
   splitter(o, T, g, dt, k) { glieder(o, T, g, k, 3); },
   splinter(o, T, g, dt, k) {
@@ -513,7 +576,7 @@ const POSE = {
     if (T.schulter_r) {   // the modelled one: rifle at the shoulder, torso turned in, head down to the sight; otherwise low ready
       const z = gleit(o, 'zielt', zielt ? 1 : 0, k), st = Math.min(1, g.tempo / 2), atem = Math.sin(performance.now() / 900 + g.nr) * 0.012, r = b.feuer > 0 ? 0.03 : 0;
       stand(o, T, g, k); dreh(o, T, 'rumpf', 0, -0.36 * z - 0.12, w * z - 0.1 - 0.06 * st - duck * 0.1 + atem, k); dreh(o, T, 'kopf', -0.1 * z, 0.36 * z + 0.12 + (zielt ? 0 : Math.sin(performance.now() / 2300 + g.nr * 2) * 0.35 * (1 - st)), zielt ? -0.02 : 0.08, k);
-      lage(T, k, zielt ? [0.3 - r, 0.5 + atem, 0.085] : [0.2, 0.235 + atem * 2, 0.1], zielt ? [0, 0.36, 0.1] : [0.25, 0.72, -0.42]); haende(o, T, [-0.045, -0.085, 0], [0.25, -0.045, 0]); return;
+      lage(T, k, zielt ? [0.3 - r, 0.5 + atem, 0.085] : [0.2, 0.235 + atem * 2, 0.1], zielt ? [0, 0.36, 0.1] : [0.25, 0.72, -0.42]); haende(o, T, [-0.05, -0.098, 0], [0.275, -0.052, 0]); return;
     }
     dreh(o, T, 'rumpf', 0, zielt ? 0 : 0.15, (zielt ? w : -0.08 * Math.min(1, g.tempo / 3)) - duck * 0.1 + (b.feuer > 0 ? 0.05 : 0), k);
     dreh(o, T, 'kopf', 0, 0, zielt ? 0 : -0.02, k);
@@ -523,6 +586,7 @@ const POSE = {
     dreh(o, T, 'arm_l', -0.5, 0, zielt ? 1.15 : 0.7, k); dreh(o, T, 'unterarm_l', -0.5, 0, zielt ? 0.45 : 0.6, k);
   },
   bulwark(o, T, g, dt, k, b) {
+    if (T.schulter_r) return EINHEIT.bulwark(o, T, g, dt, k, b);
     const zielt = g.az === 'zielen' || g.az === 'salve', bruch = g.az === 'gebrochen', offen = g.az === 'offen' || bruch, stoss = g.az === 'stossen';
     o.position.y += gehen(o, T, g, k, 2.1, bruch ? 0.35 : 0.08) - (bruch ? 0.12 : 0.03);
     dreh(o, T, 'rumpf', 0, stoss ? 0.5 : zielt ? -0.25 : 0, bruch ? 0.22 + Math.sin(performance.now() / 90) * 0.04 : stoss ? 0.1 : -0.08, k); dreh(o, T, 'kopf', 0, 0, bruch ? 0.4 : 0, k);
@@ -534,7 +598,8 @@ const POSE = {
     dreh(o, T, 'arm_l', -0.2, 0, bruch ? 0.2 : 0.45, k); dreh(o, T, 'unterarm_l', -0.3, 0, 0.7, k);
     dreh(o, T, 'arm_r', 0, 0, zielt ? 1.1 : 0.05, k); dreh(o, T, 'unterarm_r', 0, 0, zielt ? 0.45 : 0.8, k); dreh(o, T, 'waffe', 0, 0, zielt ? nick(g) : -1.1, k); T.waffe.position.y += ((zielt ? 0.4 : 0.2) - T.waffe.position.y) * k;
   },
-  engineer(o, T, g, dt, k) {
+  engineer(o, T, g, dt, k, b) {
+    if (T.schulter_r) return EINHEIT.engineer(o, T, g, dt, k, b);
     const duck = gleit(o, 'duck', g.duckt || g.az === 'aufstellen' ? 1 : 0, k), rep = g.az === 'reparieren' || g.az === 'wecken', stoer = g.az === 'gestoert';
     o.position.y += gehen(o, T, g, k, 2.4, duck) - duck * 0.42;
     dreh(o, T, 'rumpf', 0, 0, stoer ? 0.25 : g.az === 'aufstellen' ? -0.45 : -0.06, k); dreh(o, T, 'kopf', 0, stoer ? Math.sin(performance.now() / 70) * 0.3 : 0, 0, k);
@@ -556,7 +621,7 @@ const POSE = {
     o.position.y += 0.12 + Math.sin(z * 2.2) * 0.05;
     // the body is never quite in one place
     T.rumpf.position.z = Math.random() < 0.06 ? (Math.random() - 0.5) * 0.14 : T.rumpf.position.z * 0.8; T.scherben.rotation.y = Math.sin(z) * 0.4; T.scherben.position.y = 0.3 + Math.sin(z * 1.7) * 0.06;
-    dreh(o, T, 'rumpf', 0, hieb ? -0.7 : erh ? 0.6 : 0, erh ? -0.45 : -0.12 - Math.min(0.2, g.tempo * 0.03), k); dreh(o, T, 'kopf', Math.sin(z * 0.9) * 0.15, 0, 0.1, k);
+    dreh(o, T, 'rumpf', 0, hieb ? -0.7 : erh ? 0.6 : 0, erh ? -0.45 : -0.12 - Math.min(0.2, g.tempo * 0.03), k); dreh(o, T, 'kopf', Math.sin(z * (T.fetzen ? 0.35 : 0.9)) * (T.fetzen ? 0.3 : 0.15), T.fetzen ? Math.sin(z * 0.27) * 0.35 : 0, 0.1, T.fetzen ? k * 0.25 : k);
     dreh(o, T, 'arm_r', hieb ? -0.7 : 0.15, 0, hieb ? 2.4 * Math.min(1, f * 2) : erh ? -0.5 : 0.35, hieb ? k : k * 1.3); dreh(o, T, 'unterarm_r', 0, 0, hieb ? 0.9 : 0.5, k);
     dreh(o, T, 'arm_l', riss ? -0.2 : -0.15, 0, riss ? 1.6 : 0.3, k); dreh(o, T, 'unterarm_l', 0, 0, 0.5, k);
     dreh(o, T, 'bein_l', 0, 0, -0.2 - Math.min(0.5, g.tempo * 0.1), k); dreh(o, T, 'bein_r', 0, 0, 0.1 - Math.min(0.4, g.tempo * 0.1), k); dreh(o, T, 'schenkel_l', 0, 0, -0.5, k); dreh(o, T, 'schenkel_r', 0, 0, -0.35, k);

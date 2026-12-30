@@ -1,5 +1,6 @@
 """AEGIS: parts every unit shares (joints, pistons, feet, hands, name plates) and the units themselves."""
 from teile import *
+VISIER = 'FF2038'
 
 
 def spiegelnd(fn):
@@ -45,6 +46,16 @@ def fuss(f, j, s, y, g=1.0, breit=1.0, farbe=WEISS):
     f.t(j, prisma(X([(0.03, 0.075), (0.092, 0.062), (0.088, 0.088), (0.045, 0.118), (0.012, 0.135), (0.0, 0.11)]), b * 1.02, 0.01 * g, eck=0.008), farbe)
     f.t(j, prisma(X([(-0.118, 0.022), (-0.05, 0.022), (-0.055, 0.066), (-0.082, 0.112), (-0.114, 0.1), (-0.124, 0.06)]), b * 1.04, 0.012 * g, eck=0.008), NAVY)
     f.klebe(j, [strich(-0.03, 0, 0.03, 0, 0.009)], (0.14 * g, y + 0.2, 0), (0, 1, 0), ORANGE, hoch=(1, 0, 0), bis=0)
+
+
+def varianten(f):
+    """no two of them are the same: three numbers and small extras, each in a joint of its own that aegisfigur.js shows or hides"""
+    for i, nr in enumerate(('07', '12', '38')):
+        a, b = 'var%d_brust' % i, 'var%d_l' % i; f.gelenk(a, 'pl_brust', (0, 0, 0)).gelenk(b, 'pl_l', (0, 0, 0)); f.klebe(a, schrift('T-' + nr, 0.019), (0.1, 0.335, 0.105), (1, 0, 0.6), GRAPHIT, fein=0.02, auf=('pl_brust',)); f.klebe(b, schrift(nr, 0.046), (0, 0.008, -0.02), (0, 0.25, -1), NAVY, auf=('pl_l',), bis=1)
+    f.gelenk('extra0', 'kopf', (0, 0, 0)).gelenk('extra1', 'kopf', (0, 0, 0)).gelenk('extra2', 'rumpf', (0, 0, 0))
+    f.t('extra0', prisma([(-0.05, 0.13), (-0.02, 0.13), (-0.038, 0.262), (-0.05, 0.262)], 0.012, 0.004, 'xy').ort(0, 0, -0.106), STAHL, 'metall', bis=1)          # an aerial
+    f.t('extra1', quader(0.05, 0.034, 0.03, 0.007).ort(0.055, 0.225, 0.04), NAVY); f.t('extra1', zylinder(0.011, 0.01, 'x', n=(8, 6, 5)).ort(0.082, 0.226, 0.04), KERN, licht=True, bis=1)          # a lamp on the helmet
+    f.t('extra2', prisma([(-0.05, 0.0), (0.05, 0.0), (0.056, 0.11), (-0.056, 0.11)], 0.05, 0.01, 'zy', 0.008).ort(-0.12, -0.12, 0.11), ORANGE, bis=1)          # a bag at the hip
 
 
 # ------------------------------------------------------------------------------------------------ Trooper, 1.85 m
@@ -94,8 +105,8 @@ def trooper(f):
         u0, u1 = a(98, 166); f.t('pl_brust', schale(b, u0, u1, [0.30, 0.25, 0.22][::s], [0.485, 0.52, 0.535][::s], 0.018, 0.008), WEISS)
     f.t('pl_brust', schale(b, [-9, -14, -21], [9, 14, 21], [0.275, 0.245, 0.275], [0.508, 0.482, 0.508], 0.034, 0.012, nu=4), WEISS, wert=1.04)
     f.t('pl_brust', schale(b, -7, 7, 0.40, 0.455, 0.045, 0.004), GRAPHIT, 'glas', bis=1); f.t('pl_brust', schale(b, -5, 5, 0.418, 0.436, 0.046, 0.002), ROT, licht=True, bis=1)
-    kr = Huelle((0.5, 0.098, 0.142, 0.105), (0.56, 0.1, 0.12, 0.112, -0.004), (0.605, 0.105, 0.118, 0.122, -0.012)); f.t('pl_brust', schale(kr, 48, 312, [0.515, 0.505, 0.505, 0.515], [0.53, 0.585, 0.606, 0.585, 0.53], 0.014, 0.007), WEISS)
-    f.klebe('pl_brust', schrift('AEGIS', 0.021), (0.1, 0.476, -0.088), (1, 0.12, -0.5), NAVY, fein=0.02); f.klebe('pl_brust', schrift('T-07', 0.014), (0.1, 0.342, 0.118), (1, 0, 0.75), GRAPHIT, fein=0.02); f.klebe('pl_brust', streifen(0.06, 0.016), (0.1, 0.445, 0.10), (1, 0, 0.62), ORANGE, fein=0.02)
+    kr = Huelle((0.5, 0.098, 0.142, 0.105), (0.56, 0.1, 0.12, 0.112, -0.004), (0.605, 0.105, 0.118, 0.122, -0.012)); f.t('pl_brust', beidseitig(schale(kr, 48, 312, [0.515, 0.505, 0.505, 0.515], [0.53, 0.585, 0.606, 0.585, 0.53], 0.014, 0.007)), WEISS)
+    f.klebe('pl_brust', schrift('AEGIS', 0.021), (0.1, 0.476, -0.088), (1, 0.12, -0.5), NAVY, fein=0.02); f.klebe('pl_brust', streifen(0.095, 0.024, 5), (0.1, 0.45, 0.10), (1, 0, 0.62), ORANGE, fein=0.02, bis=1)
     for z, y in ((-0.05, 0.322), (-0.15, 0.36), (0.05, 0.322), (0.158, 0.36), (0.05, 0.51), (-0.05, 0.51)): f.klebe('pl_brust', vieleck(0.0062), (0.1, y, z), (1, 0, z * 5), GRAPHIT, stoff='metall')
     for z, y in ((0.0, 0.27),): f.klebe('pl_brust', vieleck(0.007), (0.1, y, z), (1, 0, 0), GRAPHIT, stoff='metall')
     f.klebe('pl_brust', [strich(-0.045, 0, 0.03, 0, 0.0035), strich(0.03, 0, 0.045, 0.02, 0.0035)], (0.1, 0.4, -0.12), (1, 0, -0.75), 'A9AEB2', fein=0.02)
@@ -108,15 +119,14 @@ def trooper(f):
     # --- head: small, angular, the brow leans forward, narrow below; the visor runs round to the sensor modules
     k = Huelle((-0.012, 0.052, 0.046, 0.052, 0.014, 0, 3), (0.035, 0.078, 0.062, 0.076, 0.012, 0, 3.4), (0.085, 0.096, 0.076, 0.092, 0.006, 0, 3.4), (0.135, 0.108, 0.082, 0.098, 0.006, 0, 3.6), (0.178, 0.094, 0.074, 0.096, -0.002, 0, 3.2), (0.212, 0.052, 0.05, 0.07, -0.012, 0, 2.8))
     f.t('kopf', koerper(k, (14, 8, 5), (8, 5, 4)), GRAPHIT, 'kunst'); f.t('kopf', koerper(Huelle((-0.07, 0.044, 0.05), (0.02, 0.05, 0.055))), GUMMI, 'gummi', bis=1)
-    f.t('kopf', schale(k, -128, 128, [0.133, 0.142, 0.128, 0.142, 0.133], [0.208, 0.2, 0.208], 0.012, 0.006, nu=12), WEISS); f.t('kopf', schale(k, -40, 40, [0.128, 0.122, 0.128], 0.15, 0.024, 0.009, nu=4), WEISS)                # brow
+    f.t('kopf', schale(k, -128, 128, [0.133, 0.142, 0.128, 0.142, 0.133], [0.208, 0.2, 0.208], 0.012, 0.006, nu=12), WEISS); f.t('kopf', schale(k, -44, 44, [0.132, 0.117, 0.132], [0.158, 0.148, 0.158], 0.031, 0.010, nu=4), WEISS)                # brow
     f.t('kopf', schale(k, 134, 226, 0.02, 0.2, 0.013, 0.006), WEISS, bis=1)
-    f.t('kopf', schale(k, -104, 104, 0.082, 0.128, 0.006, 0.004, nu=12), GUMMI, 'glas'); f.t('kopf', schale(k, -98, 98, [0.097, 0.091, 0.097], [0.112, 0.12, 0.112], 0.009, 0.003, nu=12), 'E0203A', licht=True); f.t('kopf', schale(k, -40, 40, [0.104, 0.101, 0.104], [0.106, 0.11, 0.106], 0.0105, 0.001, nu=8), 'FFB0A8', licht=True, bis=1)
+    f.t('kopf', schale(k, -104, 104, 0.082, 0.128, 0.006, 0.004, nu=12), GUMMI, 'glas'); f.t('kopf', schale(k, -98, 98, [0.093, 0.086, 0.093], [0.114, 0.123, 0.114], 0.0095, 0.003, nu=12), VISIER, licht=True); f.t('kopf', schale(k, -40, 40, [0.104, 0.101, 0.104], [0.106, 0.11, 0.106], 0.0105, 0.001, nu=8), 'FFB0A8', licht=True, bis=1)
     f.t('kopf', schale(k, -62, 62, [0.03, -0.004, 0.03], [0.074, 0.066, 0.066, 0.074], 0.013, 0.006), WEISS); 
     for z in (-0.022, 0, 0.022): f.t('kopf', quader(0.012, 0.028, 0.009, 0.002).ort(0.097, 0.034, z), GRAPHIT, 'metall', bis=0)
     f.t('kopf', schale(k, -66, -96, 0.012, 0.075, 0.012, 0.005), NAVY, bis=1); f.t('kopf', schale(k, 66, 96, 0.012, 0.075, 0.012, 0.005), NAVY, bis=1)
     for s in (-1, 1):
         f.t('kopf', prisma([(-0.04, 0.07), (0.022, 0.078), (0.03, 0.105), (0.018, 0.138), (-0.035, 0.142), (-0.052, 0.11)], 0.024, 0.007, 'xy', 0.006).ort(0, 0, s * 0.09), NAVY); f.t('kopf', zylinder(0.017, 0.012, 'z', 0.003, (12, 8, 5)).ort(-0.012, 0.108, s * 0.105), HELLGRAU, 'metall', bis=1)
-    f.t('kopf', prisma([(-0.05, 0.13), (-0.02, 0.13), (-0.038, 0.262), (-0.05, 0.262)], 0.012, 0.004, 'xy').ort(0, 0, -0.106), STAHL, 'metall', bis=1); f.t('kopf', quader(0.013, 0.014, 0.013, 0.003).ort(-0.0445, 0.268, -0.106), ORANGE, bis=0)      # aerial, left only
     if STUFE[0] == 0:
         for y in (0.06, 0.085, 0.11, 0.135): f.t('kopf', quader(0.012, 0.01, 0.07, 0.003).ort(-0.112 + (0.135 - y) * 0.14, y, 0), GRAPHIT, 'metall')
     f.klebe('kopf', [strich(-0.02, 0, 0.02, 0, 0.012)], (0.02, 0.3, 0), (0, 1, 0), ORANGE, hoch=(1, 0, 0), bis=1); f.klebe('kopf', schrift('07', 0.017), (-0.03, 0.172, 0), (0, 0.25, 1), NAVY)
@@ -132,7 +142,7 @@ def trooper(f):
         u0, u1 = w(-28, 208); f.t(j, schale(h, u0, u1, [-0.03 * g, -0.072 * g, -0.09 * g, -0.072 * g, -0.03 * g], 0.083 * g, 0.017, 0.009, nu=9, nv=4), WEISS)
         f.t(j, koerper(Huelle((-0.1 * g, 0.03, 0.03, None, 0, 0), (-0.03 * g, 0.074 * g, 0.066 * g), (0.07 * g, 0.045 * g, 0.04 * g, None, 0, -s * 0.012)), (10, 6, 4), (4, 3, 2)), GRAPHIT, 'gummi', bis=1)
         u0, u1 = w(8, 172); f.t(j, schale(h, u0, u1, [-0.1 * g, -0.126 * g, -0.1 * g], [-0.045 * g, -0.08 * g, -0.045 * g], 0.009, 0.005, nu=7), NAVY)
-        if sp: f.klebe(j, [strich(-0.05, 0, 0.05, 0, 0.02)], (0.0, -0.045, -0.02), (0, 0.1, -1), ORANGE, bis=1); f.klebe(j, schrift('07', 0.034), (0, 0.005, -0.02), (0, 0.25, -1), NAVY)
+        if sp: f.klebe(j, [strich(-0.05, 0, 0.05, 0, 0.02)], (0.0, -0.045, -0.02), (0, 0.1, -1), ORANGE, bis=1)
         else: f.klebe(j, streifen(0.075, 0.018), (0, -0.045, 0.02), (0, 0.1, 1), ORANGE, bis=1); u0, u1 = w(42, 138); f.t(j, schale(h, u0, u1, -0.018, 0.052, 0.025, 0.007), WEISS, bis=1)
         for x in (-0.055, 0.055): f.klebe(j, vieleck(0.0065), (x * g, 0.0, s * 0.02), (x * 6, 0.1, s), GRAPHIT, stoff='metall')
         # forearm: swells below the elbow, narrow wrist; outer shell, inner shell, cuff
@@ -159,8 +169,10 @@ def trooper(f):
         f.t(K, schale(c, 112, 248, [-0.2, -0.285, -0.2], [-0.075, -0.055, -0.075], 0.014, 0.007), WEISS); kolben(f, K, (-0.056, -0.27, 0), (-0.058, -0.405, 0), 0.012)
         for z in (-1, 1): f.t(K, zylinder(0.026, 0.016, 'z', 0.004, (10, 6, 5)).ort(0, -0.39, z * 0.036), NAVY, 'metall', bis=1)
         f.klebe(K, streifen(0.05, 0.016, 3), (0, -0.25, 0), (1, 0, s * 0.5), ORANGE, bis=1); f.klebe(K, [strich(-0.012, 0.01, 0.014, -0.004, 0.003), strich(-0.02, -0.004, 0.0, -0.014, 0.0025)], (0, -0.18, 0), (1, 0, -s * 0.4), STAHL, stoff='metall')
-        f.gelenk('fuss_' + n, K, (0, -0.395, 0)); fuss(f, 'fuss_' + n, s, -0.115)
-    spiegelnd(bein)
+        f.gelenk('fuss_' + n, K, (0, -0.395, 0)); fuss(f, 'fuss_' + n, s, -0.115, 1.0, 1.14)
+    spiegelnd(bein); varianten(f)
+    for q in f.teile:
+        if q['j'] == 'waffe': q['n'].v = q['n'].v * [1.1, 1.16, 1.2]          # a heavier rifle
     f.gelenk('waffe', 'rumpf', (0.2, 0.26, 0.12)); trooper_gewehr(f)
 
 
@@ -185,7 +197,7 @@ def hound(f):
     f.t('rumpf', laengs(schale(au, -30, 30, [0.14, 0.11, 0.14], [0.38, 0.43, 0.38], 0.016, 0.007)), NAVY, bis=1)
     # the energy unit along the spine under four plates that lift when it runs
     f.t('rumpf', laengs(schale(au, 170, 190, -0.36, 0.38, 0.008, 0.003, nu=2, nv=8)), GRAPHIT, 'glas', bis=1)
-    for i in range(9): f.t('rumpf', laengs(schale(au, 172.5, 187.5, -0.345 + i * 0.081, -0.345 + i * 0.081 + 0.06, 0.013, 0.002, nu=1, nv=1)), KERN, licht=True, bis=1)
+    for i in range(9): f.t('rumpf', laengs(schale(au, 169, 191, -0.345 + i * 0.081, -0.345 + i * 0.081 + 0.064, 0.02, 0.002, nu=1, nv=1)), KERN, licht=True, bis=1)
     if STUFE[0] == 2: f.t('rumpf', laengs(schale(au, 172, 188, -0.34, 0.36, 0.014, 0.002)), KERN, licht=True)
     for x, l, b in ((0.30, 0.15, 32), (0.13, 0.14, 30), (-0.19, 0.13, 30), (-0.345, 0.14, 32)):
         for s in (-1, 1): u0, u1 = (180 - b, 175) if s > 0 else (185, 180 + b); f.t('panzer', laengs(schale(au, u0, u1, [x - l / 2 - 0.012, x - l / 2 + 0.012][::s], [x + l / 2 - 0.018, x + l / 2 + 0.01][::s], 0.026, 0.008, nu=2, nv=2)), WEISS)
@@ -196,7 +208,7 @@ def hound(f):
     f.t('kopf', laengs(koerper(k, (12, 7, 5), (9, 5, 4))), GRAPHIT, 'kunst')
     f.t('kopf', laengs(schale(k, 122, 238, [-0.03, -0.05, -0.05, -0.03], [0.20, 0.235, 0.235, 0.20], 0.014, 0.007, nu=5, nv=4)), WEISS); f.t('kopf', laengs(schale(k, 158, 202, [0.0, -0.025, 0.0], [0.15, 0.185, 0.15], 0.026, 0.007)), WEISS, bis=1); f.t('kopf', laengs(schale(k, 118, 242, 0.245, 0.318, 0.012, 0.006, nu=4)), NAVY)
     for s in (-1, 1):
-        w = lambda a, b: (a, b) if s > 0 else (-b, -a); u0, u1 = w(88, 120); f.t('kopf', laengs(schale(k, u0, u1, -0.02, 0.245, 0.006, 0.003, nv=5)), GUMMI, 'glas', bis=1); u0, u1 = w(97, 113); f.t('kopf', laengs(schale(k, u0, u1, [0.05, 0.02][::s], [0.235, 0.2][::s], 0.011, 0.003, nu=1, nv=4)), 'E0203A', licht=True)
+        w = lambda a, b: (a, b) if s > 0 else (-b, -a); u0, u1 = w(88, 120); f.t('kopf', laengs(schale(k, u0, u1, -0.02, 0.245, 0.006, 0.003, nv=5)), GUMMI, 'glas', bis=1); u0, u1 = w(97, 113); f.t('kopf', laengs(schale(k, u0, u1, [0.05, 0.02][::s], [0.235, 0.2][::s], 0.011, 0.003, nu=1, nv=4)), VISIER, licht=True)
         f.t('kopf', prisma([(-0.05, -0.028), (0.045, -0.035), (0.06, 0.0), (0.0, 0.035), (-0.055, 0.02)], 0.022, 0.006, 'xy', 0.006).ort(0.0, -0.002, s * 0.078), NAVY, bis=1); f.t('kopf', zylinder(0.015, 0.012, 'z').ort(0.0, -0.002, s * 0.092), HELLGRAU, 'metall', bis=0)
         f.t('kopf', prisma([(0.02, 0.0), (0.028, 0.03), (-0.05, 0.075), (-0.155, 0.115), (-0.09, 0.05), (-0.04, 0.0)], 0.014, 0.005, 'xy', 0.005).dreh(rx=s * -14).ort(-0.005, 0.055, s * 0.052), WEISS); f.t('kopf', prisma([(0.0, 0.018), (-0.04, 0.055), (-0.115, 0.09), (-0.07, 0.045)], 0.017, 0.003, 'xy').dreh(rx=s * -14).ort(-0.005, 0.055, s * 0.053), ORANGE, bis=1)
     f.t('kopf', quader(0.02, 0.014, 0.03, 0.004).ort(0.315, -0.032, 0), GRAPHIT, 'metall', bis=0)
@@ -210,7 +222,7 @@ def hound(f):
 
     def pfote(j, x, y, s, g):
         f.t(j, prisma([(-0.05, 0.012), (0.03, 0.006), (0.075, 0.014), (0.07, 0.038), (0.02, 0.066), (-0.04, 0.056)], 0.085 * g, 0.011, 'xy', 0.008).mass(g, g, 1).ort(x, y, 0), WEISS); f.t(j, quader(0.115 * g, 0.016, 0.078 * g, 0.005, ebene='xy').ort(x + 0.008, y + 0.008, 0), GUMMI, 'gummi', bis=1)
-        for z in (-0.028, 0, 0.028): f.t(j, prisma([(0.05, 0.012), (0.085, 0.036), (0.112, 0.026), (0.138, -0.0), (0.095, 0.012)], 0.016, 0.004, 'xy').mass(g, g, 1).ort(x + (0.008 if z == 0 else 0), y, z * g), STAHL, 'metall', bis=1)
+        for z in (-0.03, 0, 0.03): f.t(j, prisma([(0.045, 0.012), (0.085, 0.05), (0.125, 0.04), (0.172, -0.004), (0.118, 0.012)] if g > 1.1 else [(0.05, 0.012), (0.085, 0.04), (0.115, 0.03), (0.148, -0.002), (0.098, 0.012)], 0.021, 0.004, 'xy').mass(g, g, 1).ort(x + (0.008 if z == 0 else 0), y, z * g), STAHL, 'metall', bis=1)
     for n, s in (('vl', -1), ('vr', 1)):
         B, K = 'bein_' + n, 'fuss_' + n; f.gelenk(B, 'rumpf', (0.27, -0.015, s * 0.142)).gelenk(K, B, (-0.13, -0.225, 0))
         f.t(B, zylinder(0.05, 0.05, 'z', 0.008), NAVY, 'metall'); f.t(B, zylinder(0.022, 0.066, 'z', 0.004).ort(0, 0, s * 0.004), HELLGRAU, 'metall', bis=0)
@@ -224,7 +236,7 @@ def hound(f):
         f.t(B, zylinder(0.062, 0.05, 'z', 0.009), NAVY, 'metall'); f.t(B, zylinder(0.028, 0.068, 'z', 0.005).ort(0, 0, s * 0.004), HELLGRAU, 'metall', bis=0)
         o = Huelle((-0.25, 0.03, 0.026), (-0.17, 0.052, 0.036), (-0.07, 0.082, 0.046), (0.03, 0.066, 0.036)); f.t(B, koerper(o, (10, 6, 4), (6, 4, 3)).dreh(rz=24), GRAPHIT, 'gummi'); u0, u1 = (-30, 210) if s > 0 else (150, 390)
         f.t(B, schale(Huelle((-0.25, 0.04, 0.034), (-0.16, 0.064, 0.046), (-0.06, 0.096, 0.056), (0.06, 0.074, 0.044)), u0, u1, [-0.155, -0.2, -0.155], [0.02, 0.06, 0.02], 0.016, 0.008, nu=6).dreh(rz=24), WEISS); f.klebe(B, schrift('07', 0.042), (0.03, -0.06, 0), (0, 0, s), NAVY)
-        kolben(f, B, (-0.075, -0.01, s * 0.012), (0.055, -0.225, s * 0.012), 0.0185)                                                      # the jump piston
+        kolben(f, B, (-0.085, 0.0, s * 0.034), (0.05, -0.235, s * 0.03), 0.026, farbe=ORANGE)                                                      # the jump piston
         achse(f, K, 0, 0, 0, 0.034, 0.07); a, h, p = np.array([0.0, 0.0, 0]), np.array([-0.205, -0.165, 0]), np.array([-0.165, -0.345, 0])
         f.t(K, zwischen(koerper(Huelle((-0.13, 0.024, 0.022), (0.02, 0.034, 0.028), (0.13, 0.04, 0.03)), (10, 6, 4), (5, 3, 2)), h, a), GRAPHIT, 'gummi'); f.t(K, zwischen(schale(Huelle((-0.13, 0.032, 0.028), (0.0, 0.044, 0.035), (0.13, 0.05, 0.038)), 80, 280, [-0.1, -0.115, -0.1], [0.07, 0.095, 0.07], 0.011, 0.005), h, a), WEISS)
         kolben(f, K, (-0.02, 0.03, 0), (-0.225, -0.115, 0), 0.0135); f.t(K, zylinder(0.028, 0.06, 'z', 0.005).ort(*h), NAVY, 'metall'); f.t(K, zwischen(quader(0.044, 0.19, 0.036, 0.009), p + [0.0, 0.02, 0], h), WEISS); kolben(f, K, (-0.24, -0.18, 0), (-0.19, -0.335, 0), 0.008)

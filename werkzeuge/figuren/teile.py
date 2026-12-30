@@ -22,7 +22,7 @@ STUFE = [0]                                   # level being built: 0 near, 1 mid
 WEISS, GRAPHIT, NAVY, ORANGE, ROT, KERN = 'E1E3DF', '252B35', '263950', 'FF6A26', 'FF3548', 'FFB52E'
 STAHL, HELLGRAU, GUMMI = '6C7683', 'B4BAC0', '1B2029'
 # surface: roughness, metalness
-STOFF = dict(lack=(0.42, 0.0), metall=(0.3, 0.75), gummi=(0.92, 0.0), kunst=(0.55, 0.0), glas=(0.12, 0.1), kristall=(0.22, 0.25), stein=(0.7, 0.05), stoff=(0.95, 0.0))
+STOFF = dict(lack=(0.42, 0.0), metall=(0.3, 0.75), gummi=(0.92, 0.0), kunst=(0.55, 0.0), glas=(0.12, 0.1), kristall=(0.22, 0.25), riss=(4 / 255, 0.0), stein=(0.7, 0.05), stoff=(0.95, 0.0))
 
 
 def lin(h):
@@ -134,6 +134,12 @@ def schale(H, u0, u1, v0, v1, dick=0.02, fase=0.008, nu=None, nv=None, ab=0.0):
     return N
 
 
+def beidseitig(N):
+    """a thin plate one also sees from inside (collars, coats)"""
+    if STUFE[0] < 2: N.f = list(N.f) + [q[::-1] for q in N.f]
+    return N
+
+
 def rund(pts, r, n=2):
     """rounds the corners of an outline"""
     if STUFE[0] or r <= 0: return [tuple(p) for p in pts]
@@ -232,7 +238,8 @@ BUCH = {'A': [(0, 0, 0, 5), (0, 5, 1, 6), (1, 6, 3, 6), (3, 6, 4, 5), (4, 5, 4, 
         'I': [(2, 0, 2, 6)], 'S': [(4, 6, 0, 6), (0, 6, 0, 3), (0, 3, 4, 3), (4, 3, 4, 0), (4, 0, 0, 0)], 'T': [(0, 6, 4, 6), (2, 6, 2, 0)], 'H': [(0, 0, 0, 6), (4, 0, 4, 6), (0, 3, 4, 3)], 'K': [(0, 0, 0, 6), (0, 3, 4, 6), (0, 3, 4, 0)],
         'B': [(0, 0, 0, 6), (0, 6, 3, 6), (3, 6, 3, 3), (0, 3, 4, 3), (4, 3, 4, 0), (4, 0, 0, 0)], '-': [(1, 3, 3, 3)], '0': [(0, 0, 0, 6), (0, 6, 4, 6), (4, 6, 4, 0), (4, 0, 0, 0)], '1': [(1, 5, 2, 6), (2, 6, 2, 0)], '2': [(0, 6, 4, 6), (4, 6, 4, 3), (4, 3, 0, 3), (0, 3, 0, 0), (0, 0, 4, 0)],
         '4': [(0, 6, 0, 3), (0, 3, 4, 3), (4, 6, 4, 0)], '7': [(0, 6, 4, 6), (4, 6, 2, 0)], '9': [(4, 3, 0, 3), (0, 3, 0, 6), (0, 6, 4, 6), (4, 6, 4, 0), (4, 0, 0, 0)], '3': [(0, 6, 4, 6), (4, 6, 4, 0), (4, 0, 0, 0), (1, 3, 4, 3)], '/': [(0, 0, 4, 6)],
-        'R': [(0, 0, 0, 6), (0, 6, 4, 6), (4, 6, 4, 3), (4, 3, 0, 3), (2, 3, 4, 0)], 'M': [(0, 0, 0, 6), (0, 6, 2, 3), (2, 3, 4, 6), (4, 6, 4, 0)]}
+        'R': [(0, 0, 0, 6), (0, 6, 4, 6), (4, 6, 4, 3), (4, 3, 0, 3), (2, 3, 4, 0)], 'C': [(4, 6, 0, 6), (0, 6, 0, 0), (0, 0, 4, 0)], 'W': [(0, 6, 0.8, 0), (0.8, 0, 2, 3.5), (2, 3.5, 3.2, 0), (3.2, 0, 4, 6)], '5': [(4, 6, 0, 6), (0, 6, 0, 3), (0, 3, 4, 3), (4, 3, 4, 0), (4, 0, 0, 0)], '6': [(4, 6, 0, 6), (0, 6, 0, 0), (0, 0, 4, 0), (4, 0, 4, 3), (4, 3, 0, 3)], '8': [(0, 0, 0, 6), (0, 6, 4, 6), (4, 6, 4, 0), (4, 0, 0, 0), (0, 3, 4, 3)],
+        'M': [(0, 0, 0, 6), (0, 6, 2, 3), (2, 3, 4, 6), (4, 6, 4, 0)]}
 
 
 def strich(x0, y0, x1, y1, d):
@@ -263,7 +270,7 @@ class Figur:
 
     def t(s, j, netz, farbe, stoff='lack', licht=False, bis=2, ao=1.0, wert=1.0, verlauf=None):
         """bis: last level that still has this part; verlauf: second colour towards the lower end"""
-        if STUFE[0] <= bis and (licht or np.linalg.norm(np.ptp(netz.v, 0)) > (0, 0.035, 0.1)[STUFE[0]] * s.gross): s.teile.append(dict(j=j, n=netz, c=lin(farbe) * wert * (1 + (s.z.rand() - 0.5) * 0.05), s=STOFF[stoff], licht=licht, ao=ao, hart=22 if stoff == 'kristall' else None, v2=None if verlauf is None else lin(verlauf)))
+        if STUFE[0] <= bis and (licht or np.linalg.norm(np.ptp(netz.v, 0)) > (0, 0.035, 0.1)[STUFE[0]] * s.gross): s.teile.append(dict(j=j, n=netz, c=lin(farbe) * wert * (1 + (s.z.rand() - 0.5) * 0.05), s=STOFF[stoff], licht=licht, ao=ao, hart=22 if stoff in ('kristall', 'riss') else None, v2=None if verlauf is None else lin(verlauf)))
         return s
 
     def klebe(s, j, formen, ort, richtung, farbe, hoch=(0, 1, 0), stoff='lack', bis=0, ab=0.0012, licht=False, fein=0.03, auf=None):

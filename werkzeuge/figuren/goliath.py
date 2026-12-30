@@ -10,7 +10,7 @@ def bolzen(f, j, orte, richtung, r=0.007, **k):
 
 def goliath(f):
     f.massstab = 3.0
-    f.gelenk('becken', 'wurzel', (0, 0.73, 0)).gelenk('rumpf', 'becken', (0, 0.09, 0)).gelenk('kopf', 'rumpf', (0.265, 0.615, 0)).gelenk('kopf_licht', 'kopf', (0, 0, 0)).gelenk('pl_brust', 'rumpf', (0, 0, 0)).gelenk('riss_rumpf', 'rumpf', (0, 0, 0)).gelenk('glut_rumpf', 'rumpf', (0, 0, 0))
+    f.gelenk('becken', 'wurzel', (0, 0.73, 0)).gelenk('rumpf', 'becken', (0, 0.09, 0)).gelenk('kopf', 'rumpf', (0.265, 0.615, 0)).gelenk('kopf_licht', 'kopf', (0, 0, 0)).gelenk('pl_brust', 'rumpf', (0, 0, 0)).gelenk('riss_rumpf', 'rumpf', (0, 0, 0)).gelenk('glut_rumpf', 'rumpf', (0, 0, 0)).gelenk('flanke', 'rumpf', (0, 0, 0))
     # --- pelvis: a turning ring, a heavy apron, hip pistons
     f.t('becken', zylinder(0.15, 0.11, 'y', 0.012).ort(0, 0.055, 0), GRAPHIT, 'metall'); f.t('becken', ring(0.165, 0.03, 0.03, 'y', (22, 10, 6)).ort(0, 0.075, 0), HELLGRAU, 'metall', bis=1)
     b = Huelle((-0.13, 0.09, 0.1, None, 0, 0, 3), (-0.04, 0.15, 0.19, None, 0, 0, 3), (0.03, 0.145, 0.185, None, 0, 0, 3)); f.t('becken', koerper(b, (14, 8, 6), (4, 3, 2)), GRAPHIT, 'gummi')
@@ -25,7 +25,7 @@ def goliath(f):
         w = lambda a, c: (a, c) if s > 0 else (-c, -a); L = lambda q: q[::s]
         # five plates make the V: two shoulders of the chest, two flanks, one keel
         u0, u1 = w(24, 86); f.t('rumpf', schale(H, u0, u1, L([0.42, 0.40, 0.385, 0.40]), L([0.615, 0.628, 0.60, 0.57]), 0.042, 0.016, nu=5, nv=3), WEISS)
-        u0, u1 = w(30, 88); f.t('rumpf', schale(H, u0, u1, L([0.17, 0.215, 0.27]), L([0.385, 0.37, 0.36]), 0.03, 0.014, nu=5, nv=3), WEISS, wert=0.96)
+        u0, u1 = w(30, 88); f.t('flanke' if s > 0 else 'rumpf', schale(H, u0, u1, L([0.17, 0.215, 0.27]), L([0.385, 0.37, 0.36]), 0.03, 0.014, nu=5, nv=3), WEISS, wert=0.96)
         u0, u1 = w(50, 76); f.t('rumpf', schale(H, u0, u1, L([0.255, 0.275]), L([0.345, 0.335]), 0.042, 0.007), NAVY, bis=1)
         for i in range(4): u0, u1 = w(54, 72); f.t('rumpf', schale(H, u0, u1, 0.272 + i * 0.017, 0.281 + i * 0.017, 0.047, 0.003, nu=1, nv=1), GRAPHIT, 'metall', bis=0)
         u0, u1 = w(93, 128); f.t('rumpf', schale(H, u0, u1, L([0.18, 0.14]), L([0.40, 0.42]), 0.028, 0.012, nu=2, nv=3), NAVY)
@@ -118,7 +118,7 @@ def goliath(f):
     f.klebe(S, [strich(-0.04, 0.05, 0.05, -0.03, 0.007), strich(-0.05, 0.02, 0.0, -0.03, 0.005), strich(0.0, 0.06, 0.04, 0.03, 0.004)], (0.05, 0.02, 0.13), (1, 0, 0), STAHL, stoff='metall'); f.klebe(S, [strich(-0.05, -0.04, 0.04, 0.02, 0.006), strich(-0.02, -0.05, 0.05, -0.01, 0.004)], (0.05, -0.18, -0.125), (1, 0, 0), STAHL, stoff='metall'); bolzen(f, S, [(0.05, y, z) for z in (-0.17, 0.17) for y in (-0.26, 0.0, 0.29)], (1, 0, 0), 0.011)
     for z in (-0.13, 0.13): f.t(S, quader(0.07, 0.2, 0.05, 0.01).ort(-0.045, -0.36, z), GRAPHIT, 'metall', bis=1); f.t(S, prisma([(-0.028, -0.4), (0.028, -0.4), (0.0, -0.56)], 0.05, 0.01, 'zy').ort(-0.045, 0, z), HELLGRAU, 'metall')
     for n, s in (('schild_a', -1), ('schild_b', 1)):
-        f.gelenk(n, S, (0, 0, s * 0.225)); Q = [(0.0, -0.35), (0.10 * s, -0.33), (0.16 * s, -0.22), (0.16 * s, 0.2), (0.09 * s, 0.33), (0.0, 0.37)]; D = lambda N: N.dreh(ry=s * 26)
+        f.gelenk(n, S, (0, 0, s * 0.225)); Q = [(0.0, -0.35), (0.10 * s, -0.33), (0.16 * s, -0.22), (0.16 * s, 0.2), (0.09 * s, 0.33), (0.0, 0.37)]; D = lambda N: N.dreh(ry=-s * 26)
         f.t(n, D(prisma(Q, 0.06, 0.016, 'zy', 0.014)), STAHL, 'metall'); f.t(n, D(prisma([(0.02 * s, -0.31), (0.09 * s, -0.29), (0.138 * s, -0.2), (0.138 * s, 0.18), (0.08 * s, 0.285), (0.02 * s, 0.315)], 0.045, 0.016, 'zy', 0.012).ort(0.035, 0, 0)), WEISS)
         for y in (-0.2, 0.2): f.t(n, zylinder(0.024, 0.1, 'y', 0.005, (10, 6, 4)).ort(-0.03, y, 0), ORANGE, bis=1)
         f.klebe(n, streifen(0.09, 0.04, 3), (0.03, -0.24, s * 0.07), (1, 0, s * 0.45), ORANGE, bis=1); f.klebe(n, [strich(-0.03, 0.04, 0.03, -0.02, 0.006), strich(-0.02, -0.02, 0.03, -0.05, 0.004)], (0.0, 0.08, s * 0.07), (1, 0, s * 0.45), STAHL, stoff='metall')
@@ -140,12 +140,26 @@ def goliath(f):
         for z in (-1, 1): f.t(F, prisma([(0.19, y), (0.35, y), (0.385, y + 0.02), (0.36, y + 0.065), (0.26, y + 0.1), (0.19, y + 0.1)], 0.145, 0.02, 'xy', 0.014).dreh(ry=-z * 8).ort(-0.015, 0, z * 0.092), WEISS); f.t(F, prisma([(0.35, y), (0.425, y), (0.38, y + 0.045), (0.34, y + 0.05)], 0.095, 0.012, 'xy').dreh(ry=-z * 8).ort(-0.015, 0, z * 0.092), STAHL, 'metall', bis=1); f.t(F, prisma([(-0.12, y + 0.01), (0.13, y + 0.01), (0.1, y + 0.075), (-0.09, y + 0.085)], 0.03, 0.01, 'xy', 0.008).ort(0, 0, z * 0.142), NAVY); f.klebe(F, [strich(-0.045, 0, 0.045, 0, 0.018)], (0.28, y + 0.1, z * 0.1), (0.3, 1, 0), ORANGE, hoch=(1, 0, 0), bis=1)
         f.t(F, prisma([(-0.27, y), (-0.15, y), (-0.14, y + 0.1), (-0.2, y + 0.085), (-0.285, y + 0.02)], 0.17, 0.018, 'xy', 0.012), WEISS); f.t(F, quader(0.5, 0.014, 0.3, 0.004, ebene='xy').ort(0.02, y + 0.006, 0), GUMMI, 'gummi', bis=0)
         # phase 3: the pistons glow
-        f.gelenk('glut_b' + n, B, (0, 0, 0)).gelenk('glut_k' + n, K, (0, 0, 0)); f.t('glut_b' + n, zwischen(zylinder(0.019, 0.13, 'y', 0, (8, 6, 4)), (-0.112, -0.18, s * 0.03), (-0.087, -0.30, s * 0.03)), ORANGE, licht=True)
-        for z in (-0.075, 0.075): f.t('glut_k' + n, zwischen(zylinder(0.0155, 0.14, 'y', 0, (8, 6, 4)), (-0.149, -0.16, z), (-0.164, -0.285, z)), ORANGE, licht=True)
+        f.gelenk('glut_b' + n, B, (0, 0, 0)).gelenk('glut_k' + n, K, (0, 0, 0)); f.t('glut_b' + n, zwischen(zylinder(0.024, 0.15, 'y', 0, (8, 6, 4)), (-0.112, -0.18, s * 0.03), (-0.087, -0.30, s * 0.03)), ORANGE, licht=True)
+        for z in (-0.075, 0.075): f.t('glut_k' + n, zwischen(zylinder(0.021, 0.15, 'y', 0, (8, 6, 4)), (-0.149, -0.16, z), (-0.164, -0.285, z)), ORANGE, licht=True)
         for i in range(3): f.t('glut_k' + n, schale(c, -40 + i * 28, -36 + i * 28, -0.105 + i * 0.004, -0.086, 0.03, 0.002, nu=1, nv=1), KERN, licht=True, bis=1)
     spiegelnd(bein)
     # phase 2: glowing cracks where the shoulder plate was, torn cables
     j = 'riss_rumpf'
     for P in ([(0.10, 0.56, 0.42), (0.13, 0.62, 0.45), (0.16, 0.60, 0.50), (0.17, 0.52, 0.54)], [(-0.05, 0.60, 0.43), (-0.08, 0.68, 0.47), (-0.05, 0.72, 0.52)], [(0.02, 0.62, 0.45), (0.03, 0.70, 0.50), (0.06, 0.71, 0.55), (0.07, 0.66, 0.58)]): f.t(j, kabel(P, 0.011), GUMMI, 'gummi', bis=1); f.t(j, splitter(0.05, 0.014, 3).ort(*P[-1]), KERN, licht=True)
     f.t(j, zylinder(0.07, 0.12, 'z', 0.008).ort(0, 0.52, 0.55), GRAPHIT, 'metall', bis=1); f.t(j, ring(0.078, 0.012, 0.012, 'z').ort(0, 0.52, 0.60), KERN, licht=True)
+    # scorched plates and bare, glowing mechanics where the right flank was: this must be seen from across the street
+    for i, (u0, u1, y0, y1) in enumerate((([46, 38, 54], [87, 88, 87], [0.45, 0.42, 0.40], [0.585, 0.56]), ([70, 78], [88, 88], 0.40, [0.61, 0.60]))): f.t(j, schale(H, u0, u1, y0, y1, 0.0455 + i * 0.001, 0.003, nu=4, nv=3), ('3A3238', '17141A')[i], 'gummi')
+    for i in range(5): Z = np.random.RandomState(i + 2); u = 34 + i * 12; P = [H.p(u + (Z.rand() - 0.5) * 9, y) + H.n(u, y) * 0.008 for y in (0.19, 0.24, 0.29, 0.34)]; f.t(j, kabel(P, 0.008 if i % 2 else 0.013, (5, 4, 3), (2, 1, 1)), KERN if i % 2 else STAHL, 'metall', licht=bool(i % 2), bis=2 if i % 2 else 1)
+    for P in ([(0.24, 0.22, 0.2), (0.27, 0.12, 0.22), (0.25, 0.04, 0.24)], [(0.2, 0.24, 0.26), (0.24, 0.13, 0.29), (0.2, 0.08, 0.32)]): f.t(j, kabel(P, 0.013), GUMMI, 'gummi', bis=1); f.t(j, splitter(0.045, 0.013, 5).ort(*P[-1]), KERN, licht=True)
+    # phase 3: cables hang out of the body, the heat runs through the armour
+    j = 'glut_rumpf'
+    for i, (a, b, c) in enumerate((((0.22, 0.24, -0.16), (0.3, 0.08, -0.2), (0.27, -0.12, -0.18)), ((0.24, 0.2, 0.04), (0.31, 0.02, 0.06), (0.27, -0.16, 0.05)), ((-0.02, 0.5, 0.56), (0.06, 0.3, 0.6), (0.04, 0.12, 0.58)), ((-0.36, 0.2, 0.18), (-0.42, 0.0, 0.2), (-0.38, -0.2, 0.18)), ((0.26, 0.16, 0.14), (0.33, 0.03, 0.17), (0.3, -0.08, 0.16)))): f.t(j, kabel([a, b, c], 0.015 - i * 0.0012), GUMMI if i % 2 == 0 else ORANGE, 'gummi', bis=1); f.t(j, splitter(0.055, 0.016, i + 5).ort(*c), KERN, licht=True)
+    for i, u in enumerate((-34, -26, 25, 33)):
+        Z = np.random.RandomState(i + 12); P = [H.p(u * (1 + q * 0.42) + (Z.rand() - 0.5) * 7, 0.38 + (q * 0.05 + (Z.rand() - 0.5) * 0.05) * (1 if i % 2 else -1)) for q in range(4)]; P = [p + H.n(u * (1 + q * 0.42), 0.4) * (0.045 if i % 2 else 0.036) for q, p in enumerate(P)]; f.t(j, kabel(P, lambda t: 0.009 * (1.1 - t), (4, 3, 3), (1, 1, 1)), 'FF5A18', licht=True)
+    f.t(j, ring(0.099, 0.02, 0.012, 'x', (20, 10, 7)).ort(0.33, 0.365, 0), 'FF7A20', licht=True)
+    # heavier legs, wider feet (Justin's review)
+    for q in f.teile:
+        if q['j'][:-1] in ('bein_', 'schenkel_', 'glut_b', 'glut_k'): q['n'].v = q['n'].v * [1.12, 1, 1.12]
+        elif q['j'][:-1] == 'fuss_': q['n'].v = q['n'].v * [1.08, 1, 1.12]
     f.klebe('rumpf', [strich(-0.04, 0.03, 0.0, 0.0, 0.006), strich(0.0, 0.0, 0.05, 0.012, 0.005)], (0.2, 0.40, 0.27), (1, 0, 0.8), GRAPHIT, stoff='metall')
