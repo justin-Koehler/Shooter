@@ -10,12 +10,36 @@ bein = lambda f, X, s: np.where(X[:, 2] > f.J['calf_' + s][2], f.achse(X, 'thigh
 def ohnearme(f): return 1 - f.w(*f.armteile('l'), *f.armteile('r'), 'upperarm_l', 'upperarm_r', 'clavicle_l', 'clavicle_r')
 
 
+def zellfalten(X, F, mass, tiefe, saat, wo=1.):
+    """Große Stofffalten: gewölbte Felder mit scharfen Tälern dazwischen, quer zum Lauf gestreckt (Zellmuster)."""
+    from mathutils.kdtree import KDTree
+    g = np.random.default_rng(saat); N = norm(glaette(normalen(X, F), F, 12)); q = X + .22 * np.array(mass)[2] * np.sin(X[:, [1, 2, 0]] * 23 + saat); q = q @ np.array([[1, 0, .35], [0, 1, -.2], [-.35, .2, 1]]).T / np.array(mass); lo, hi = np.floor(q.min(0)) - 1, np.ceil(q.max(0)) + 1; G = np.stack(np.meshgrid(*[np.arange(a, b) for a, b in zip(lo, hi)], indexing='ij'), -1).reshape(-1, 3); G = G + g.random(G.shape) * .85; kd = KDTree(len(G)); [kd.insert(Vector(p), i) for i, p in enumerate(G)]; kd.balance()
+    d = np.array([[r[2] for r in kd.find_n(Vector(p), 2)] for p in q]); h = np.clip((d[:, 1] - d[:, 0]) / .55, 0, 1); hub = tiefe * (h ** .7 - .45); return X + N * (hub * wo)[:, None]
+
+
+def facette(X, F, ziel, weichheit=2, st=1.):
+    """Stoff in klare, ebene Flächen legen: stark vereinfachtes Netz bilden und die feinen Punkte darauf ziehen; Kanten bleiben leicht gebrochen."""
+    from held_koerper import netz
+    o = netz('facette', X, F, []); m = o.modifiers.new('d', 'DECIMATE'); m.ratio = ziel / len(F); bpy.context.view_layer.objects.active = o; dg = bpy.context.evaluated_depsgraph_get(); e = o.evaluated_get(dg).to_mesh(); e.calc_loop_triangles(); Y = np.array([v.co[:] for v in e.vertices]); G = np.array([t.vertices[:] for t in e.loop_triangles]); bpy.data.objects.remove(o); b = baum(Y, G); r = np.zeros(len(X), bool); r[np.unique(kanten_rand(F)[1])] = 1
+    Z = np.array([b.find_nearest(Vector(p))[0][:] for p in X]); Z[r] = X[r]
+    for l in randzuege(F):                                     # Säume ruhig führen
+        l = np.asarray(l); q = Z[l]
+        if len(l) < 30: continue
+        for _ in range(60): q = (np.roll(q, 1, 0) + 2 * q + np.roll(q, -1, 0)) / 4
+        ecke = np.linalg.norm(q - Z[l], axis=1) > .022; Z[l] = np.where(ecke[:, None], Z[l], q)
+    return glaette(X + (Z - X) * st, F, weichheit, .5)
+
+
 def hose(f):
     """Weite Cargohose: viel Luft an Oberschenkel und Wade, über dem Bündchen aufgebauscht."""
     P, T, J = f.P, f.T, f.J; z = P[:, 2]; ab = ip(z, [.10, .17, .22, .30, .42, .58, .72, .90, 1.02, 1.12, 1.18], [.004, .012, .046, .072, .066, .050, .062, .058, .034, .014, .008]) * ohnearme(f); H, F = huelle(P, T, ab, .010)
     enden = lambda X: np.min([np.where((X[:, 0] > J['pelvis'][0]) == (s == 'l'), .82 - f.achse(X, 'calf_' + s, 'foot_' + s), 9) for s in 'lr'], 0)
     H, F = schneide(H, F, enden, lambda X: 1.145 - X[:, 2], handweg(f)); H, F = groesstes(H, F); H, F = gleichmaessig(H, F, .0135); z = H[:, 2]; h = np.maximum(np.clip((z - 1.09) / .03, 0, 1), np.clip((.06 - enden(H)) / .04, 0, 1))
-    X = tuch(H, F, [(P, T)], h, 45, wachs=ip(z, [.16, .30, .55, .70, .85, 1.08], [.24, .24, .18, .10, .09, .03]), steif=22, biegung=5, masse=.4, abstand=.004, quali=5); return kantig(X, F, .38, 14, 14), F
+    X = tuch(H, F, [(P, T)], h, 45, wachs=ip(z, [.16, .30, .55, .70, .85, 1.08], [.24, .24, .18, .10, .09, .03]), steif=22, biegung=5, masse=.4, abstand=.004, quali=5); z = X[:, 2]; return zellfalten(X, F, (.26, .26, .17), .042, 5, ip(z, [.16, .22, .45, .62, .95, 1.08], [.3, 1.2, 1.1, .8, .6, 0]) * ohnerand(X, F)), F
+
+
+def ohnerand(X, F, n=14):
+    m = np.ones(len(X)); m[np.unique(kanten_rand(F)[1])] = 0; return glaette(np.repeat(m[:, None], 3, 1), F, n, .5)[:, 0] ** 2
 
 
 def hemd(f, ho):
@@ -41,7 +65,7 @@ def jacke_grund(f, unter):
     H, F = schneide(H, F, arm, lambda X: np.hypot(X[:, 0] - nk[0], X[:, 1] - nk[1] - .012) - .082 + 9 * np.maximum(0, nk[2] - .16 - X[:, 2]), lambda X: nk[2] + .035 - X[:, 2], vo, lambda X: X[:, 2] - 1.125 + .10 * (X[:, 1] - .02)); H, F = groesstes(H, F); H, F = gleichmaessig(H, F, .0125)
     r = np.zeros(len(H)); r[np.unique(kanten_rand(F)[1])] = 1; seite = np.abs(H[:, 0] - sx) > .20; h = np.maximum(r * np.where(H[:, 2] > 1.52, .9, np.where(seite, 1, .5)), .6 * weich(1.60, 1.64, H[:, 2]))
     lauf = np.max([np.where((H[:, 0] - sx) * g > .20, armlauf(f, H, s), 0) for s, g in LR], 0); wa = np.where(lauf > 0, ip(lauf, [0, .3, .8, 1.2, 1.5], [.05, .10, .20, .24, .22]), .075)
-    X = tuch(H, F, [(P, T), unter], h, 34, wachs=wa, steif=22, biegung=5, masse=.4, abstand=.006, quali=5, druck=.25); return kantig(X, F, .38, 14, 14), F
+    X = tuch(H, F, [(P, T), unter], h, 34, wachs=wa, steif=22, biegung=5, masse=.4, abstand=.006, quali=5, druck=.25); return zellfalten(X, F, (.23, .23, .15), .036, 9, np.where(lauf > .1, 1.15, .45) * ohnerand(X, F)), F
 
 
 # ------------------------------------------------------------------------------------------------ Lagen
@@ -92,7 +116,7 @@ def beinlage(f, s, g):
 
 
 def hosenteile(f, ho):
-    J = f.J; te = []; X, F = verfeinere(*ho); X = kantig(X, F, .34, 14, 10); te.append(Teil('hose', *dick(X, F, .004, 'hose', 'hose'), budget=5200)); hx = J['pelvis'][0]
+    J = f.J; te = []; X, F = verfeinere(*ho); X = facette(X, F, 520, 3); te.append(Teil('hose', *dick(X, F, .004, 'hose', 'hose'), budget=5200)); hx = J['pelvis'][0]
     for s, g in LR:
         k = beinlage(f, s, g); halb = lambda X: (X[:, 0] - hx) * g - .01
         # große Seitentasche mit Falte und Klappe, sitzt außen, leicht nach vorn gedreht
@@ -113,7 +137,7 @@ def hosenteile(f, ho):
 
 
 def jackenteile(f, ja, he):
-    J = f.J; te = []; X, F = verfeinere(*ja); X = kantig(X, F, .34, 14, 10); nk, sx = J['neck_01'], J['spine_03'][0]; mi = lambda X: X[:, 0] - sx
+    J = f.J; te = []; X, F = verfeinere(*ja); X = facette(X, F, 560, 3); nk, sx = J['neck_01'], J['spine_03'][0]; mi = lambda X: X[:, 0] - sx
     te.append(Teil('jacke', *dick(X, F, .012, 'jacke', 'futter', rund=.5), budget=8200, dichte=1.15)); jb = baum(X, F)
     for s, g in LR:
         a, d = J['lowerarm_' + s], J['hand_' + s] - J['lowerarm_' + s]; L = np.linalg.norm(d); te.append(bund(a, d, [(L * (ARM - .06), .020), (L * (ARM - .02), .017), (L * (ARM + .06), .015), (L * (ARM + .14), .013), (L * (ARM + .17), .006)], 'bund', 'unterarm_' + s, 'bund', 22, grund=baum(f.P, f.T)))

@@ -28,6 +28,7 @@ def verdeckt(o, bvh, strahlen=40, weit=.05):
                 if r @ n > .08 and bvh.ray_cast(c, Vector(r), weit)[0] is None: frei = True; break
             if frei: break
         if not frei: raus.append(p.index)
+    if len(raus) == len(me.polygons): raus = raus[1:]                       # ganz verdeckt: eine Fläche bleibt, sonst bricht das Abwickeln ab
     if raus:
         bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.faces[i] for i in raus], context='FACES'); bm.to_mesh(me); bm.free()
     return len(raus)

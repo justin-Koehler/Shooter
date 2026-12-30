@@ -42,10 +42,32 @@ def kram():
 
 
 def kopf(stufen=2):
-    import chalk_leib as L, chalk_kopf as O; k = L.koerper(); te, _, au = O.kopf(k, stufen); sichere('kopf', te); pickle.dump(dict(augen=au, auge=k.punkt('joint-l-eye'), R=k.R['head'], ko=k.kopf['head'], o=k.ort['head'], ohr=k.ohr), open(S + 'kopfmass.pkl', 'wb'))
+    import chalk_leib as L, chalk_kopf as O; k = L.koerper(); te, _, au = O.kopf(k, stufen); sichere('kopf', te); pickle.dump(dict(augen=au, auge=k.punkt('joint-l-eye'), R=k.R['head'], ko=k.kopf['head'], o=k.ort['head'], ohr=k.ohr, mund=-.0565), open(S + 'kopfmass.pkl', 'wb'))
+    P = k.fein('body', 2)[0]; g = P[:, 2] > 1.4; np.savez(S + 'lippen.npz', P=P[g], w=k.maske_fein('mpfb_lips.jpg', stufen=2)[g], lid=np.concatenate([k.fein(n, 1)[0] for n in sorted(k.F) if 'eyelashes-2' in n]))
+
+
+MAT = ('jacke jacke2 futter hemd hose hose2 bund metall gelb gelb2 pink tuerkis creme creme2 rucksack rucksack2 netz leder leder2 handschuh polster gurtdunkel marine marine2 gummi schwarz papier doodle klar tinte messer waffe waffe2 griff griff2 haut haar haar2 zahn gold auge').split()
+
+
+def backen(n=2048):
+    import held_back as B; te = teile('kleid') + teile('kram') + teile('kopf'); h = mass()['o']
+    for t in te:
+        if t.name == 'gesicht': t.naht = lambda a, b: a[1] > h[1] + .03 and b[1] > h[1] + .03 and min(a[0], b[0]) <= h[0] <= max(a[0], b[0])
+    o, K, teil, _ = B.backe(te, MAT, n); sichere('alle', te); np.savez(S + 'karten.npz', teil=teil, **K); bpy.ops.wm.save_as_mainfile(filepath=S + 'figur.blend')
+
+
+def malen():
+    import chalk_malen as M; from ori_malen import normal_dazu; from PIL import Image; from mathutils import Vector; from mathutils.kdtree import KDTree
+    D = np.load(S + 'karten.npz'); n = D['normal'].shape[0]; ms = mass(); Li = np.load(S + 'lippen.npz'); kd = KDTree(len(Li['P'])); [kd.insert(Vector(p), i) for i, p in enumerate(Li['P'])]; kd.balance(); w = Li['w']
+    def lippen(X):
+        o = np.zeros(len(X)); z = (X - ms['o']) @ ms['R'] + ms['ko']; e = ms['auge']
+        for i in np.nonzero((z[:, 2] < e[2] - .04) & (z[:, 2] > e[2] - .09) & (np.abs(z[:, 0]) < .05) & (z[:, 1] < e[1] + .03))[0]: q = kd.find_n(Vector(X[i]), 3); a = np.array([1 / (x[2] + 1e-5) for x in q]); o[i] = (a * w[[x[1] for x in q]]).sum() / a.sum()
+        return o
+    ms['lippen'] = lippen; ms['lid'] = Li['lid']; F, O, H, da = M.male(D, teile('alle'), {m: i + 1 for i, m in enumerate(MAT)}, ms, n, figur()); N = normal_dazu(D['normal'], H, None, .16 * n / 2048); N[~da] = (.5, .5, 1)
+    im = lambda a, p: Image.fromarray((np.clip(a[::-1], 0, 1) * 255 + .5).astype('uint8')).save(S + p); im(F, 'farbe.png'); im(O, 'orm.png'); im(N, 'normal.png')
 
 
 if __name__ == '__main__':
     a = sys.argv[1]; t0 = time.time()
     if a != 'bauen': leeren()
-    {'koerper': koerper, 'kleid': kleid, 'kopf': kopf, 'kram': kram}.get(a, lambda: stoff(a))(); print(a, '%.0f s' % (time.time() - t0))
+    {'koerper': koerper, 'kleid': kleid, 'kopf': kopf, 'kram': kram, 'malen': malen, 'backen': lambda: backen(int(sys.argv[2]) if len(sys.argv) > 2 else 2048)}.get(a, lambda: stoff(a))(); print(a, '%.0f s' % (time.time() - t0))
