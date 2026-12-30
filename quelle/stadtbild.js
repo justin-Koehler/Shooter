@@ -10,6 +10,7 @@ import { baueNah, baueFern } from './stadthaus.js';
 import { fernStoff } from './brooklynferndaecher.js';
 import { GLATT } from './stadtfern.js';
 import { TEILE } from './stadtteile.js';
+import './stadt_ga_bild.js';
 import { grundStoff } from './brooklynstoff.js';
 import { limousine } from './brooklynplatz.js';
 import { sortiere, FEIN, BODEN } from './brooklynferne.js';
@@ -87,8 +88,8 @@ export class Stadt {
       for (const h of L) { const k = Math.floor(h.x / KASTEN) + ',' + Math.floor(h.z / KASTEN), g = fern.get(k) || fern.set(k, { f: new Form(), b: [] }).get(k); g.f.mit(M(h.x, h.y, h.z, h.a, h.s), () => baueFern(g.f, A, id)); while (g.b.length < g.f.s.length) g.b.push(h.block); }
     }
     // landmarks: one mesh each near by, in the far mesh of their field otherwise
-    this.teile = TEILE.map((T, i) => { const nr = P.anzahl + i, f = new Form(), g = new Form(), k = 'teil' + Math.floor(T.x0 / KASTEN) + ',' + Math.floor(T.z0 / KASTEN), w = fern.get(k) || fern.set(k, { f: new Form(), b: [] }).get(k); const ty = teilHoehe(T), auf = (q, fn) => q.in(0, ty, 0, 0, fn); auf(f, () => auf(g, () => T.nah(f, { schilder, glas: g }))); auf(w.f, () => T.fern(w.f)); while (w.b.length < w.f.s.length) w.b.push(nr);
-      const geo = f.geometrie(), h = sortiere(geo), me = new THREE.Mesh(geo, stoff); me.name = 'st_teil_' + T.id; me.castShadow = me.receiveShadow = true; me.matrixAutoUpdate = false; me.visible = false; welt.add(me); return { T, nr, me, h }; });
+    this.teile = TEILE.map((T, i) => { const nr = P.anzahl + i, f = new Form(), g = new Form(), k = 'teil' + Math.floor(T.x0 / KASTEN) + ',' + Math.floor(T.z0 / KASTEN), w = fern.get(k) || fern.set(k, { f: new Form(), b: [] }).get(k); const ty = teilHoehe(T), auf = (q, fn) => q.in(0, ty, 0, 0, fn); const dazu = []; auf(f, () => auf(g, () => dazu.push(...(T.nah(f, { schilder, glas: g }) || [])))); auf(w.f, () => T.fern(w.f)); while (w.b.length < w.f.s.length) w.b.push(nr);
+      const geo = f.geometrie(), h = sortiere(geo), me = new THREE.Mesh(geo, stoff); me.name = 'st_teil_' + T.id; if (T.glas) { const s = new THREE.Mesh(g.geometrie(), new THREE.MeshStandardMaterial({ color: '#bcd6dc', roughness: 0.05, metalness: 0.6, transparent: true, opacity: 0.16, depthWrite: false })); s.name = 'st_glas'; dazu.push(s); } if (dazu.length) me.add(...dazu); me.castShadow = me.receiveShadow = true; me.matrixAutoUpdate = false; me.visible = false; welt.add(me); return { T, nr, me, h }; });
     for (const e of P.eigen) { const k = Math.floor(e.P[0][0] / KASTEN) + ',' + Math.floor(e.P[0][1] / KASTEN), g = fern.get(k) || fern.set(k, { f: new Form(), b: [] }).get(k); eigenFern(g.f, e); while (g.b.length < g.f.s.length) g.b.push(e.block); }
     for (const h of umland()) { const hy = h.x < -430 ? strassenHoehe(-430, h.z) : 0; const A = ARTEN[h.art], k = 'um' + Math.floor(h.x / 400) + ',' + Math.floor(h.z / 400), g = fern.get(k) || fern.set(k, { f: new Form(), b: [] }).get(k); g.f.mit(M(h.x, hy, h.z, h.a), () => baueFern(g.f, A, h.art)); while (g.b.length < g.f.s.length) g.b.push(191); }
     for (const g of fern.values()) { const geo = g.f.geometrie(); geo.setAttribute('aBlock', new THREE.Float32BufferAttribute(g.b, 1)); const me = new THREE.Mesh(geo, fs); me.name = 'st_fern'; me.matrixAutoUpdate = false; welt.add(me); }
