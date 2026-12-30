@@ -145,7 +145,7 @@ def gemalt(T, m):
     aus = aus * (1 - (1 - np.array([.62, .54, .84])) * ((.50 * punkt + .55 * strich) * (1 - .7 * zu))[:, None])
     if pi in ('lack', 'kunst', 'metall', 'leder'):                               # gemaltes Glanzlicht: harte, gebrochene Form statt Spiegelung
         gl = N @ norm(LICHT + np.array([0, -.55, .35])); g = stufe(.972, .980, gl + .020 * fbm(P, 38, 17, 2) + .012 * np.sin(weg * 5)) * (1 - zu); aus = mix(aus, np.clip(aus * 1.15 + .30 * np.array([1, .72, .55]), 0, 1), g * {'lack': .75, 'metall': .8, 'kunst': .30, 'leder': .30}[pi])
-    return np.clip(aus, .012, 1), hoch
+    return np.clip(aus, .012, 1) ** .84, hoch                                    # etwas heller: das Spiel legt seinen Comic-Schatten noch darüber
 
 
 def blatt(netze, gr=2048, strahlen=40, ueber=1.0, oel=False, ohne=()):

@@ -144,7 +144,7 @@ def mal_haut(T, c):
     c = mix(c, hexf('644a50') + 0 * c, np.clip(bart * dick * .95, 0, .72))
     s_ = np.abs(((z * .9 + ax * .55 + .0012 * fbm(Q, 90, 5, 2)) / .0052) % 1 - .5); c = mix(c, hexf('3a2a38') + 0 * c, bart * stufe(.20, .11, s_ + .10 * fbm(Q, 120, 6, 2) + .12 * fbm(Q, 35, 9, 2)) * .15)      # Stoppeln als Schraffur
     fl_ = lambda p, r: stufe(.50, .58, ab(p, r) + .07 * fbm(Q, 60, 7, 2))                                                  # gemalte Schattenflächen: Wangenhöhle, unter Nase, Kiefer
-    c = mix(c, hexf('8f4f4c') + 0 * c, .62 * np.maximum(np.maximum(fl_((.062, -.045, -.052), (.022, .040, .017)), fl_((.0, -.103, -.0440), (.014, .02, .0055)) * .8), fl_((.024, -.085, -.004), (.0065, .02, .017)) * .55))
+    c = mix(c, hexf('8f4f4c') + 0 * c, .62 * np.maximum(fl_((.0, -.103, -.0440), (.014, .02, .0055)) * .8, fl_((.024, -.085, -.004), (.0065, .02, .017)) * .55))
     return c
 
 
