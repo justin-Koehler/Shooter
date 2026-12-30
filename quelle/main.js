@@ -33,7 +33,15 @@ import { lies as liesWahl, schreib as schreibWahl, setze as setzeWahl, wende, co
 import { intro } from './intro.js';
 import { Eingabe } from './eingabe.js';
 import { Spieler } from './spieler.js';
-import { STUFEN, startStufe, regle, neuerRegler } from './stufen.js';
+import { STUFEN, startStufe } from './stufen.js';
+import { Leistung } from './leistungsbild.js';
+import { leistungstest } from './leistungstest.js';
+import { Lichtvorrat } from './lichtvorrat.js';
+import { Kontaktschatten } from './kontaktschatten.js';
+import { Gliederstapel } from './gliederstapel.js';
+import { aegisFigur } from './aegisfigur.js';
+import { entmische } from './stoffzwilling.js';
+import { sparshader } from './sparshader.js';
 import { AegisLauf } from './aegislauf.js';
 import { Gegnerlabor } from './warnbild.js';
 import { PlatzLauf, PlatzGast } from './platzlauf.js';
@@ -117,9 +125,15 @@ async function start() {
   const probe = document.createElement('canvas').getContext('webgl2');
   if (!probe) throw new Error('This browser does not support WebGL 2. Please use a current browser.');
   const handy = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches);
-  let stufe = url.get('stufe') || merk.hol('stufe') || startStufe({ handy, kerne: navigator.hardwareConcurrency, speicher: navigator.deviceMemory });
-  if (!STUFEN[stufe]) stufe = 'mittel';
+  // Grafik: Adresse, dann die Wahl im Menü ('grafik'), sonst automatisch: das zuletzt gefundene Profil, beim ersten Start ein kurzer Leistungstest
+  const wahlGrafik = url.get('stufe') || merk.hol('grafik') || 'auto', grafikAuto = !STUFEN[wahlGrafik];
+  let probe2 = null, stufe = wahlGrafik;
+  if (grafikAuto) {
+    stufe = merk.hol('profil');
+    if (!STUFEN[stufe]) { probe2 = leistungstest(probe); stufe = startStufe({ handy, kerne: navigator.hardwareConcurrency, speicher: navigator.deviceMemory, ...probe2 }); merk.setz('profil', stufe); }
+  }
   const S = STUFEN[stufe];
+  if (S.spar) sparshader({ kartoffel: stufe === 'kartoffel' });
   document.body.classList.toggle('handy', handy);
 
   // die Modelle kommen als eigene Datei und laden schon, während die Texturen entstehen
@@ -127,8 +141,8 @@ async function start() {
   const paket = ladePaket(PAKET, import.meta.url, (a) => { geladen = a; if (wartet) melde('Loading models …', 0.15 + 0.2 * a); });
   paket.catch(() => {});   // gemeldet wird der Fehler unten beim Warten
   melde('Preparing canvas …', 0.05); await warte();
-  const bild = new Bild(canvas);
-  const scene = new THREE.Scene();
+  const bild = new Bild(canvas, { glatt: !S.nachbearbeitung });
+  const scene = new THREE.Scene(), lichtvorrat = new Lichtvorrat(scene, S.lichter);
   const kamera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.12, 3200);
   const _bv = new THREE.Vector3();
   scene.add(kamera);
@@ -220,7 +234,7 @@ async function start() {
   bild.setze(stufe, scene, kamera);
   const wetter = new Wetter(zufall(Date.now() % 100000));
   if (url.get('wetter')) { wetter.erzwinge(url.get('wetter')); if (url.get('wetter') === 'regen') { wetter.regen = wetter.ziel; wetter.nass = 1; } wetter.rest = 1e9; }
-  const luft = new Luft(scene, W.lichter, { viele: stufe === 'hoch' ? 1 : stufe === 'mittel' ? 0.6 : 0.3 });
+  const luft = new Luft(scene, W.lichter, { viele: S.luft, staub: S.partikel * 0.5 });
   const leit = new Leitlicht(scene, W.lichter || [], naechstesZiel);   // lantern guidance to the next target
 
   const eingabe = new Eingabe(canvas);
@@ -391,14 +405,18 @@ async function start() {
   addEventListener('resize', () => { clearTimeout(groesseUhr); groesseUhr = setTimeout(() => bild.groesse(), 150); });
   // a lost WebGL context (too little GPU memory, a driver reset) no longer kills the game: pause, wait, rebuild the passes
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); bild.verloren = true; if (lauf.art !== 'menue' && !lauf.pause) pause(true); anzeige.hinweis('Graphics reset – one moment', 3); });
-  canvas.addEventListener('webglcontextrestored', () => { bild.verloren = false; bild.skala = Math.min(bild.skala, 0.85); setzeStufe(spiel.stufe); });
+  canvas.addEventListener('webglcontextrestored', () => { bild.verloren = false; setzeStufe(spiel.stufe); });
 
   const setzeZeit = (n) => { if (!ZEITEN[n] || n === spiel.zeit) return; spiel.zeit = n; himmel.setze(n); if (W.innenLicht) W.innenLicht(n !== 'dunkel' && n !== 'stromlos'); $('k-zeit').textContent = ZEITEN[n].name; };
   const naechsteZeit = () => { const n = Object.keys(ZEITEN); setzeZeit(n[(n.indexOf(spiel.zeit) + 1) % n.length]); };
   $('k-zeit').textContent = ZEITEN[zeit].name;
   $('k-zeit').onclick = naechsteZeit;
-  const setzeStufe = (n) => { if (!STUFEN[n]) return; spiel.stufe = n; himmel.schatten(STUFEN[n].schatten); bild.setze(n, scene, kamera); $('k-stufe').textContent = 'Grafik: ' + n; merk.setz('stufe', n); };
-  const naechsteStufeVon = () => { const n = Object.keys(STUFEN); bild.skala = 1; regler = neuerRegler(); setzeStufe(n[(n.indexOf(spiel.stufe) + 1) % n.length]); };
+  const setzeStufe = (n) => { if (!STUFEN[n]) return; spiel.stufe = n; himmel.schatten(STUFEN[n].schatten); bild.setze(n, scene, kamera); $('k-stufe').textContent = 'Grafik: ' + n; lichtvorrat.setze(STUFEN[n].lichter); leistung.neueStufe(n); };
+  const naechsteStufeVon = () => { const n = Object.keys(STUFEN); setzeStufe(n[(n.indexOf(spiel.stufe) + 1) % n.length]); };
+  // measures, regulates and shows (F3), stress test (F4): leistungsbild.js
+  const kontakt = new Kontaktschatten(scene);
+  const leistung = spiel.leistung = new Leistung({ spiel, probe: probe2, darfStufe: grafikAuto, fest: url.get('skala') === 'fest', beginne: (...a) => beginne(...a),
+    setzeStufe: (n) => { merk.setz('profil', n); setzeStufe(n); } });
   $('k-stufe').textContent = 'Grafik: ' + stufe;
   $('k-stufe').onclick = naechsteStufeVon;
 
@@ -679,7 +697,7 @@ async function start() {
   let wahl = liesWahl(merk.hol('anzeige'));
   const nimmWahl = (w) => { wahl = w; wende(w, document.documentElement); [COMIC.z, bild.effekte] = comicKraft(w); COMIC.w = COMIC.z; };
   nimmWahl(wahl);
-  const einstellInfo = () => menue.einstellungen({ wahl, wackeln: spieler.wackeln, stufe: spiel.stufe, schwer: spiel.schwer, empf: eingabe.empf, laut: klang.pegel });
+  const einstellInfo = () => menue.einstellungen({ auto: leistung.auto, wahl, wackeln: spieler.wackeln, stufe: spiel.stufe, schwer: spiel.schwer, empf: eingabe.empf, laut: klang.pegel });
 
   const aegisLauf = new AegisLauf({ gefecht, anzeige, klang, held, spieler, fertig: () => zumMenue() });
   const gegnerLabor = url.get('debug') === 'gegner' ? new Gegnerlabor() : null;
@@ -816,7 +834,10 @@ async function start() {
     else if (a === 'opt') { nimmWahl(setzeWahl(wahl, w)); merk.setz('anzeige', schreibWahl(wahl)); einstellInfo(); }
     else if (a === 'spielen') { hauptInfo(); menue.zeige('spielen'); }
     else if (a === 'training') { if (!brooklyn) { const u = new URL(location.href); u.search = ''; u.searchParams.set('stadt', 'brooklyn'); u.searchParams.set('modus', 'frei'); location.href = u.href; return; } beginne('frei'); }
-    else if (a === 'grafik') { bild.skala = 1; regler = neuerRegler(); setzeStufe(w); einstellInfo(); }
+    else if (a === 'grafik') {
+      merk.setz('grafik', w); leistung.auto = w === 'auto'; setzeStufe(w === 'auto' ? merk.hol('profil') || spiel.stufe : w); einstellInfo();
+      if (STUFEN[spiel.stufe].spar !== S.spar || STUFEN[spiel.stufe].texturHoch !== S.texturHoch) anzeige.hinweis('Fully applied after reloading the page', 3);
+    }
     else if (a === 'wackeln') { spieler.wackeln = w === 'an'; merk.setz('wackeln', w); einstellInfo(); }
     else if (a === 'schwer') { if (SCHWER[w]) { spiel.schwer = w; merk.setz('schwer', w); } einstellInfo(); }
     else if (a === 'weiter') pause(false);
@@ -826,7 +847,7 @@ async function start() {
   $('e-empf').oninput = (e) => { eingabe.empf = parseFloat(e.target.value) || 1; merk.setz('empf', String(eingabe.empf)); };
   $('e-laut').oninput = (e) => { klang.start(); klang.laut(parseFloat(e.target.value) || 0); merk.setz('laut', String(klang.pegel)); klang.marker(false); };
   $('k-pause').onclick = () => pause(true);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); if (klang.ctx && !netz.offen) klang.ctx[document.hidden ? 'suspend' : 'resume'](); });   // a hidden tab is silent and costs nothing (co-op runs on)
 
   // Der Held ist gefallen und die Zeitlupe vorbei.
   const nachTod = () => {
@@ -1195,7 +1216,7 @@ async function start() {
   };
 
   // Hauptschleife
-  let zuletzt = performance.now(), fpsZeit = 0, fpsBilder = 0, zeitlupe = 0, regler = neuerRegler(), finUhr = 0, finAlt = null, finZahl = 0;
+  let zuletzt = performance.now(), pauseBild = 0, zeitlupe = 0, finUhr = 0, finAlt = null, finZahl = 0;
   // Funke's axe (axt.js): weapon, stance, duel with a big robot, shoulder camera while locked on
   const axt = new Axt(), selbstbild = new Partnerbild(scene);
   // the models (vertex colours, like the lobby): the axe in the first-person hand and on Funke's body in the shoulder view
@@ -1496,6 +1517,7 @@ async function start() {
   };
   const runde = (jetzt) => {
     requestAnimationFrame(runde);
+    leistung.an();
     let dt = (jetzt - zuletzt) / 1000;
     zuletzt = jetzt;
     if (dt > 0.1) dt = 0.1;      // Tab war im Hintergrund: nicht nachholen
@@ -1511,7 +1533,7 @@ async function start() {
       if (!lauf.pause && (p || e) && !lauf.tot) pause(true);
       else if (lauf.pause && p && menue.seite === 'pause' && jetzt - lauf.pauseSeit > 500) pause(false);
     }
-    if (lauf.pause) { bild.zeichne(); return; }
+    if (lauf.pause) { leistung.pause(); if (jetzt - pauseBild > 100 || jetzt < pauseBild) { pauseBild = jetzt; bild.zeichne(); } return; }   // nothing moves behind the menu: ten pictures a second are enough
     spiel.uhr += dt; bildNr++; WIND.value += dt;
     if (lauf.art === 'frei') {
       if (eingabe.war('zeit')) naechsteZeit();
@@ -1527,7 +1549,7 @@ async function start() {
     fuhrpark.sperre = ereignisse.bauRobo ? (x, z) => Math.abs(x) < 9 && z > 76 && z < 134 : null;   // and no car inside the site   // the building site closes Plaza Street (prologue): traffic stops at the fence
     verkehr.schritt(dt, phase, spieler.flug || imMenue ? null : spiel.hindernisse);
     fuhrpark.schritt(kamera, imMenue ? null : spieler.k, dt);
-    W.detailSchritt(kamera.position, STUFEN[spiel.stufe].fassade);
+    W.detailSchritt(kamera.position, STUFEN[spiel.stufe].fassade * leistung.w.fern);
     gefecht.vorbereiten();
     const blick = { bx: eingabe.bx, by: eingabe.by };
     if (imMenue) {
@@ -1929,12 +1951,13 @@ async function start() {
     klang.regen(wetter.regen);
     himmel.schritt(dt, kamera, spieler.ort);
     // street life: only what is near is drawn; pigeons walk, peck and fly off from the player and from shots
-    if (W.leben) W.leben.schritt(dt, kamera.position);
+    const dtFern = leistung.hinter(dt);   // decoration runs less often under load (0: not in this picture)
+    if (W.leben && dtFern) W.leben.schritt(dtFern, kamera.position);
     if (W.haeuser) W.haeuser.schritt(kamera.position);
     if (W.bahn) W.bahn.schritt(dt, kamera.position);
     if (W.schritt) W.schritt(dt, spiel.uhr);
     if (W.hafen) W.hafen.schritt(kamera.position);
-    if (W.tauben) { if (eingabe.feuer && !lauf.tot) W.tauben.schreck(spieler.k.x, spieler.k.z); W.tauben.schritt(dt, spieler.k, kamera.position); }
+    if (W.tauben) { if (eingabe.feuer && !lauf.tot) W.tauben.schreck(spieler.k.x, spieler.k.z); if (dtFern) W.tauben.schritt(dtFern, spieler.k, kamera.position); }
     luft.schritt(dt, kamera, ZEITEN[spiel.zeit], wetter.regen, wetter.nass, himmel.dir, G.uNass.value);
     bild.wirkung.not = imMenue || lauf.art === 'frei' ? 0 : Math.max(0, Math.min(1, (40 - held.leben / held.mass) / 32));
     if (bild.wirkung.not > 0.05 && !lauf.tot && !lauf.pause) klang.herz(bild.wirkung.not);   // low health: the heart pounds
@@ -2010,28 +2033,25 @@ async function start() {
     if (bild.fx.includes('puls')) rissPuls.value = 0.35;
     { const z = (spiel.adernTest || (!imMenue && grossAn())) ? 1 : 0; if (z || adern.value > 0) adern.value = Math.abs(z - adern.value) < 0.01 ? z : adern.value + (z - adern.value) * Math.min(1, dt * 4); }   // ultimate: gold veins over weapon and arms
     if (gegnerLabor) gegnerLabor.schritt(schlacht, kamera);
+    lichtvorrat.schritt(kamera); kontakt.schritt(STUFEN[spiel.stufe].kontakt ? schlacht.gegner : null, kamera);
+    anzeige.randNot = bild.composer ? 0 : bild.wirkung.not * 0.4;
     bild.zeichne(dt);
-    // Bildrate messen, bei Ruckeln eine Stufe herunter
-    // Bildrate messen (echte Zeit, nicht die Spielzeit mit Zeitlupe) und regeln: erst weniger Pixel, dann Schatten seltener,
-    // zuletzt eine Stufe hinunter (stufen.js, regle). ?skala=fest schaltet den Regler ab.
-    { const jetzt = performance.now(); fpsZeit += Math.min(0.25, (jetzt - (spiel.fpsUhr || jetzt)) / 1000); spiel.fpsUhr = jetzt; } fpsBilder++;
-    if (fpsZeit >= 1) {
-      const fps = fpsBilder / fpsZeit;
-      spiel.fps = fps; fpsZeit = 0; fpsBilder = 0;
-      $('k-fps').textContent = Math.round(fps) + ' B/s';
-      if (eingabe.aktiv && !lauf.pause && url.get('skala') !== 'fest') {
-        const r = regle(regler, fps, { stufe: spiel.stufe, darfStufe: !url.get('stufe') });
-        if (r.stufe !== spiel.stufe) { bild.skala = r.skala; setzeStufe(r.stufe); }
-        else bild.setzeSkala(r.skala);
-        bild.schattenTakt = r.schattenTakt;
-        regler = r;
-      }
-    }
+    leistung.aus(imMenue);
     if (!window.__bereit) { spiel.bilder = (spiel.bilder || 0) + 1; if (spiel.bilder > 2) window.__bereit = true; }
   };
+  entmische(scene, schuss.szene);
+  bild.stapel = [new Gliederstapel(scene, gefecht.bild.gruppe)];
+  // every shader the scene can need, before the first fight (bild.js, warm)
+  if (url.get('warm') !== '0') { melde('Preparing shaders …', 0.97); lichtvorrat.schritt(kamera);
+    const probe3 = ['trooper', 'hound', 'drifter'].map((a) => aegisFigur(a)); for (const o of probe3) { o.position.set(0, -50, 0); gefecht.bild.gruppe.add(o); }   // the robots' shaders too, single and stacked
+    scene.updateMatrixWorld(); for (const x of bild.stapel) x.schritt(kamera, true);
+    await bild.warm(); for (const o of probe3) gefecht.bild.gruppe.remove(o); }
+  zuletzt = performance.now();
   requestAnimationFrame(runde);
 }
 
 start().catch(fehler);
+// keeps the model file in the browser for the next start (sw.js); not while testing on this machine
+if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 addEventListener('error', (e) => fehler(e.error || e.message));
 addEventListener('unhandledrejection', (e) => fehler(e.reason));

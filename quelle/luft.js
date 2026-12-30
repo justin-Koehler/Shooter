@@ -177,7 +177,7 @@ export class Luft {
 
     // Staub
     const sg = new THREE.BufferGeometry();
-    const nS = Math.round(2600 * viele);
+    const nS = Math.round(Math.min(2600 * viele, opt.staub ?? 2600));
     sg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nS * 3), 3));
     sg.setAttribute('aSaat', new THREE.BufferAttribute(saat(nS, 11), 4));
     this.uS = {
