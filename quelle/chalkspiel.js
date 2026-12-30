@@ -30,7 +30,7 @@ export function baueChalk(c) {
   function schiesse() {
     blick(); gefecht.zielhilfe(_o, _d); const s = 0.003 + Math.min(0.01, spieler.tempo * 0.001); _d.x += (Math.random() - 0.5) * s; _d.y += (Math.random() - 0.5) * s; _d.z += (Math.random() - 0.5) * s; _d.normalize();
     farbNr = (farbNr + 1) % 3; const F = { p: _o.clone(), d: _d.clone(), t: 0, farbe: farbNr, ab: V() }; bild.muendung(kamera, F.ab).sub(_o); schuesse.push(F); if (schuesse.length > 24) schuesse.shift();
-    bild.kick = 1; schuss.stoss(0.5); if (klang.ctx) klang.wumms(0.6, 1.15); stoss(0.07, 2300 + farbNr * 350, 0.28, 'bandpass', 1.1); ton('sine', 420 + farbNr * 60, 170, 0.07, 0.14);
+    bild.kick = 1; schuss.stoss(0.5); stoss(0.07, 2300 + farbNr * 350, 0.28, 'bandpass', 1.1); ton('sine', 420 + farbNr * 60, 170, 0.07, 0.14);
   }
   const schaden = (w, r) => CHALK.scribbler.schaden * (r && (r.kopf || r.kern) ? CHALK.scribbler.kopf / (r.kopf && r.g.a.kopf > 0 ? r.g.a.kopf : 1) : 1);
   function fliege(dt) {
