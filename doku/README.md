@@ -1,5 +1,13 @@
 # Dokumentationsübersicht
 
+**Einstieg für alle, die am Spiel arbeiten: [AGENTS.md](../AGENTS.md).** Bei Widerspruch gilt Justins neueste Aussage.
+
+| Ordner | Inhalt |
+|---|---|
+| core, art, characters, world, gameplay, ui, story, missions, technical | Was heute gilt, nach Fach: [Vision](core/PROJECT_VISION.md), [Entscheidungen](core/DECISIONS.md), [Aufgaben](../tasks/TASKS.md). Die ganze Liste steht in AGENTS.md |
+| [vorgaben](vorgaben/README.md) | Justins Texte vom 30.12. im Wortlaut |
+| [references](../references/README.md) | Maßgebliche Bilder, Paletten und Qualitätsstandards |
+
 ## Aktuell für PANTHEON
 
 | Datei | Zweck |
@@ -27,7 +35,7 @@
 | [Gestaltung](entwurf.md) | Bildsprache, Stadt und Spielgefühl |
 | [Modelle](modelle.md) | Blender- und GLB-Konventionen |
 
-Das Spiel befindet sich vor dem vollständigen PANTHEON-Umbau. Zahlen für Fähigkeiten und Balance sind Startwerte. Der Code und die Tests bestimmen, welche Funktionen bereits verfügbar sind. Der Report beschreibt das Ziel.
+Zahlen für Fähigkeiten und Balance sind Startwerte. Der Code und die Tests bestimmen, welche Funktionen bereits verfügbar sind. Der Report beschreibt das Ziel.
 
 ## Historische Unterlagen
 
@@ -37,4 +45,4 @@ Das Spiel befindet sich vor dem vollständigen PANTHEON-Umbau. Zahlen für Fähi
 - [Umzug](umzug.md) dokumentiert die Herkunft aus lindenau und den damaligen Stand der Arbeitszweige.
 - [Archiv](archiv/) bewahrt den bisherigen Stadtentwurf und die früheren Pläne.
 
-Bei widersprüchlichen Designangaben gelten Report und Anweisungen. Historische Testergebnisse bleiben ihrem ursprünglichen Build zugeordnet.
+Bei widersprüchlichen Designangaben gilt Justins neueste Aussage, siehe [DECISIONS](core/DECISIONS.md). Historische Testergebnisse bleiben ihrem ursprünglichen Build zugeordnet.
