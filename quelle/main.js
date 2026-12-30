@@ -793,7 +793,7 @@ async function start() {
   let studio = null;
   const comicStudio = () => studio || (studio = new Studio({ renderer: bild.r, scene, himmel: himmel.kuppel, modell: () => mHelden && (mHelden['held_' + spiel.heldId] || mHelden.held_funke), wer: () => spiel.heldId, axt: () => (spiel.heldId === 'funke' ? axtModell() : null), raum, extra: () => gefecht.extra, werte: (art) => ARTEN[art],
     gegner: (art) => { const a = ARTEN[art] || ARTEN.trooper; return art === 'krabbler' || art === 'koloss' ? null : a.aegis ? aegisFigur(art) : gefecht.bild._figur(a.basis || art, a); },
-    boss: (wer) => (wer === 'schrott' ? bossFigur('schrott', gefecht.bild._figur('brecher', ARTEN.brecher), 1.35) : wer === 'echo' ? echoFigur(mHelden && mHelden.held_funke) : bossFigur(wer, aegisFigur(wer === 'schaffner' ? 'commander' : 'engineer'), 1.7)),
+    boss: (wer) => (wer === 'schrott' ? bossFigur('schrott', aegisFigur('breacher'), 1.5) : wer === 'echo' ? echoFigur(mHelden && mHelden.held_funke) : bossFigur(wer, aegisFigur(wer === 'schaffner' ? 'commander' : 'engineer'), 1.7)),
     verstecke: () => [gefecht.bild.gruppe, selbstFigur, ...infBild.alles()], plaetze: (x, z) => gefecht.plaetze(5, [x, z], 3, 26) }));
   const rissKulisse = new RissKulisse(scene, raum, gefecht); rissKulisse.himmel = himmel.kuppel;
   const infinity = new InfinityLauf(platzD({ gefuehl: plaza.d.gefuehl, brenner, blaster, anwenden: infAnwenden, bild: infBild,
@@ -802,7 +802,7 @@ async function start() {
     schade: (w, x, z) => gefecht.eigenAua.push({ typ: 'spielerTreffer', schaden: w * schlacht.staerke, x, z, art: 'feuer' }),
     knallBild: (x, z, r) => { gefecht.bild.explosion(x, 0.8, z, r / 4); gefecht.bild.knall.zeige(x, 1, z, r * 0.3, 1); klang.explosion(Math.hypot(x - spieler.k.x, z - spieler.k.z) / 25, 1); },
     strahl: (x, y, z, g) => infBild.strahl(x, y, z, g.k.x, g.k.y + g.a.h * 0.6, g.k.z),
-    figur: (n) => (n === 'putz' ? putzroboter : n === 'echo' ? () => echoFigur(mHelden && mHelden.held_funke) : n === 'schrott' ? null : () => bossFigur(n, aegisFigur({ schaffner: 'commander', architekt: 'engineer', laeufer: 'trooper' }[n]), { schaffner: 1.7, architekt: 1.75 }[n] || 1)),
+    figur: (n) => (n === 'putz' ? putzroboter : n === 'echo' ? () => echoFigur(mHelden && mHelden.held_funke) : () => bossFigur(n, aegisFigur({ schaffner: 'commander', architekt: 'engineer', laeufer: 'trooper', schrott: 'breacher' }[n]), { schaffner: 1.7, architekt: 1.75, schrott: 1.5 }[n] || 1)),
     studio: () => comicStudio(), kulisse: rissKulisse, raum, bahn: brooklyn && GB ? GB.linie : null, versetze: (x, y, z, gier) => { Object.assign(spieler.k, { x, y, z, vy: 0 }); spieler.vx = spieler.vz = 0; if (spieler.slide) spieler.slideEnde(); if (gier !== undefined) { spieler.gier = gier; spieler.nick = 0; } }, hand: (w) => { waffe = w; }, bossMusik: (an) => { lauf.scheinboss = an; },
     held1: () => spiel.heldId, sag: (t) => { if (spiel.heldId === 'funke') stimme.sag('funke', t, 'leise'); anzeige.hinweis(t, 3); }, gewehrSchaden: () => FUNKE.gewehr.schaden * brenner.faktor,
     mitAxt: () => waffe === 'axt', zeit: (n) => setzeZeit(url.get('zeit') || (n === 'abend' ? ZEIT0 : n)),
@@ -861,7 +861,7 @@ async function start() {
     leere: () => { gefecht.raeume(); ereignisse.leeren(); gefecht.schlacht.felder = []; flaschen.leeren(); brenner.neu(); gefecht.bossPlan = null; },
     entferneGegner: (g) => { const L = gefecht.schlacht.gegner, i = L.indexOf(g); if (i >= 0) { L.splice(i, 1); gefecht.bild.weg(g); } },
     funken: (x, y, z) => schuss.funkenWurf(new THREE.Vector3(x, y, z), new THREE.Vector3(0, 1, 0), 3, [1.0, 0.7, 0.3], 4), glut: () => { brenner.stufen = FUNKE.ueberhitzen.stufen; axtGlut = 1; schuss.axtGlut(1); },
-    szenen: (m) => { for (const id of m.szenen || []) regie.lade(SZENEN[id]); if ((m.szenen || []).length) regie.requisite('ruine', ruine); }, fracture: () => beginne('infinity'), leuteNah: ([x, z]) => !!(spiel.volk && spiel.volk.nah && spiel.volk.nah(x, z, 7)),
+    szenen: (m) => { for (const id of m.szenen || []) regie.lade(SZENEN[id]); if ((m.szenen || []).includes('befehl')) regie.requisite('ruine', ruine); }, bereit: (id) => regie.bereit(SZENEN[id]), fracture: () => beginne('infinity'), leuteNah: ([x, z]) => !!(spiel.volk && spiel.volk.nah && spiel.volk.nah(x, z, 7)),
   }) : null;
   if (offen) { const B = gefecht.bild, knall = B.explosion.bind(B); B.explosion = (x, y, z, g) => { offen.knall(x, y, z, g); return knall(x, y, z, g); }; }   // the residents hear it
   const beginne = (art, opt = {}) => {
@@ -1044,6 +1044,7 @@ async function start() {
     else if (a === 'einstellungen') { einstellInfo(); menue.zeige('einstellungen'); }
     else if (a === 'zugang') { einstellInfo(); menue.zeige('zugang'); }
     else if (a === 'credits' || a === 'neues') menue.zeige(a);
+    else if (a === 'film') zeigFilm();
     else if (a === 'regal') { comicende.schliesse(); regal.oeffne().then(() => menue.zeige('regal')); }
     else if (a === 'sammlung') { const n = (k) => parseInt(merk.hol(k) || '0', 10) || 0, I = liesInfinity(merk.hol(INFINITY_SPEICHER)); const E = (k) => parseInt(merk.hol(k + '.custom') || '0', 10) || 0, EI = liesInfinity(merk.hol(INFINITY_SPEICHER + '.custom')), eigen = [['Plaza, best wave', E('platzRekord')], ['Infinity, deepest level', EI.ebene || 0], ['Best score', Math.max(E('platzPunkte'), EI.punkte || 0).toLocaleString('en-US')]]; menue.sammlung({ lohn: lohnListe(schw), eigen: eigen.some((x) => x[1] !== 0 && x[1] !== '0') ? eigen : [], orden: liesOrden(), werte: [['Plaza, best wave', n('platzRekord')], ['Infinity, deepest level', I.ebene || 0], ['Infinity, ways out', I.ausstiege || 0], ['Best score', Math.max(n('platzPunkte'), I.punkte || 0).toLocaleString('en-US')]] }); menue.zeige('sammlung'); }
     else if (a === 'werkstatt') werkstatt();
@@ -1922,19 +1923,15 @@ async function start() {
     adern.value = Math.max(0, adern.value - dt * 4);
     himmelBild(dt, true);
   };
-  const regie = new Regie({ scene, kamera, bild, himmel, riss, W, klang, musik, stimme, spieler, eingabe, schuss, gefecht, anzeige, lauf, luft, spiel, modelle: spiel.modelle, figurStoff, welt: filmWelt, nimmAxt: () => { waffe = 'axt'; axt.ziehe(); axtGlut = 1; schuss.axtGlut(1); }, sprecher: { ...SPRECHER, ...EINZEL_SPRECHER } });
+  const regie = new Regie({ scene, kamera, bild, himmel, riss, W, klang, musik, stimme, spieler, eingabe, schuss, gefecht, anzeige, lauf, luft, spiel, modelle: spiel.modelle, figurStoff, hole: (n) => partnerbild.hole(n), welt: filmWelt, nimmAxt: () => { waffe = 'axt'; axt.ziehe(); axtGlut = 1; schuss.axtGlut(1); }, sprecher: { ...SPRECHER, ...EINZEL_SPRECHER } });
   spiel.regie = regie; spiel.SZENEN = SZENEN;
   // plays a scene; what was seen before in this session begins at its short entry
   const gesehen = new Set(), szene = (id, opt = {}) => { const ok = regie.spiele(SZENEN[id], { kurz: gesehen.has(id), ...opt }); if (ok) gesehen.add(id); return ok; };
-  // first start: a still page until the film is loaded and a key allows the sound, then the film, then the menu with the music running on
-  const startfilm = () => {
-    const el = document.createElement('div'); el.id = 'szene-start'; el.innerHTML = `<img alt="PANTHEON" src="${alsUrl(logoSvg('st'))}"><span>Loading</span>`; document.body.append(el);
-    const fertig = () => { merk.setz('film', '1'); merk.setz('intro', '1'); himmelArt = null; menue.zeige('haupt'); };
-    regie.lade(SZENEN.stadt).then(() => {
-      el.classList.add('da'); el.lastChild.textContent = 'Press any key';
-      const los = (e) => { e.preventDefault(); e.stopPropagation(); removeEventListener('keydown', los, true); el.removeEventListener('pointerdown', los); if (document.activeElement) document.activeElement.blur(); klang.start(); musik.vonVorn(); if (!szene('stadt', { ende: fertig })) fertig(); el.classList.add('weg'); setTimeout(() => el.remove(), 900); };
-      addEventListener('keydown', los, true); el.addEventListener('pointerdown', los);
-    }, () => { el.remove(); fertig(); });
+  // the long film "The City That Broke" runs only when asked for (menu, "Intro film"); the first start has the short opening (Justin, 30 Dec)
+  const zeigFilm = () => {
+    const fertig = () => { himmelArt = null; menue.zeige('haupt'); };
+    menue.zu(); klang.start(); musik.vonVorn();
+    regie.lade(SZENEN.stadt).then(() => { if (!szene('stadt', { kurz: false, ende: fertig })) fertig(); }, fertig);
   };
   // ?szene=stadt|befehl|goliath: one scene alone, for looking at it
   const szeneProbe = (s) => { regie.requisite('ruine', ruine); regie.lade(s).then(() => { if (s.id !== 'stadt') { beginne('frei'); spieler.setzeOrt(38.5, 33.5, -2.35, 0.2); } regie.spiele(s, { ende: () => { if (s.id === 'stadt') menue.zeige('haupt'); } }); }); };
@@ -1956,9 +1953,8 @@ async function start() {
     const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches, will = url.get('intro'), nr = SZENEN[url.get('szene')];
     if (nr) szeneProbe(nr);
     else if (will !== '0' && (nurMenue || will) && !ruhig && !referenz) {
-      // the very first start: the film "The City That Broke"; every later one: the short opening
-      if (brooklyn && !will && !merk.hol('film')) startfilm();
-      else { const lang = will === '1' || !merk.hol('intro'); merk.setz('intro', '1'); document.fonts.load('italic 900 80px "Barlow Condensed"').catch(() => {}).then(() => { spiel.intro = intro({ kurz: !lang, knacks: () => klang.donner(false) }); }); }
+      // the opening: in full (eight seconds) the very first time, under three seconds afterwards
+      const lang = will === '1' || !merk.hol('intro'); merk.setz('intro', '1'); document.fonts.load('italic 900 80px "Barlow Condensed"').catch(() => {}).then(() => { spiel.intro = intro({ kurz: !lang, knacks: () => klang.donner(false) }); });
     }
     if (url.get('seite') === 'kampagne') { menue.kampagne(MISSIONEN, KAPITEL, kampagneStand()); menue.zeige('kampagne'); }
     if (brooklyn && url.get('modus') === 'frei') beginne('frei');

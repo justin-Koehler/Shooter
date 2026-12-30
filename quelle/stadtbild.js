@@ -13,6 +13,7 @@ import { TEILE } from './stadtteile.js';
 import './stadt_ga_bild.js';
 import './stadt_ufer_bild.js';
 import { Gras } from './gras.js';
+import { LEBEN, markise } from './stadt_leben.js';
 import { rasen, UX0, UZ0, UZ1 } from './stadt_ufer.js';
 import { grundStoff } from './brooklynstoff.js';
 import { sortiere, FEIN, BODEN } from './brooklynferne.js';
@@ -102,6 +103,11 @@ export class Stadt {
     // small things
     const klein = {}; for (const d of P.dinge) (klein[d.art] || (klein[d.art] = [])).push(d);
     for (const [id, L] of Object.entries(klein)) { if (id === 'baum' || id.startsWith('auto')) continue; const f = new Form(); KLEINTEILE[id](f); this._gruppe(id, f, L.map((d) => ({ m: M(d.x, d.y, d.z, d.a), x: d.x, y: d.y + 1.5, z: d.z, r: 3, block: -1 })), 1, id !== 'lampe'); }
+    // street life: things by distance like the lamps, awnings with them
+    { const nach = {}; for (const d of P.leben.dinge) (nach[d.art] || (nach[d.art] = [])).push(d);
+      for (const [id, L] of Object.entries(nach)) { const f = new Form(); LEBEN[id](f); this._gruppe('leben_' + id, f, L.map((d) => ({ m: M(d.x, d.y, d.z, d.a), x: d.x, y: d.y + 0.6, z: d.z, r: 2, block: -1 })), 1, false); }
+      const mk = {}; for (const m of P.leben.markisen) { const k = m.farbe + '_' + Math.round(m.b); (mk[k] || (mk[k] = [])).push(m); }
+      for (const [k, L] of Object.entries(mk)) { const [farbe, b] = k.split('_').map(Number), f = new Form(); markise(f, b, farbe); this._gruppe('markise_' + k, f, L.map((m) => ({ m: M(m.x, m.y, m.z, m.a), x: m.x, y: m.y + 3, z: m.z, r: 5, block: -1 })), 1, true); } }
     // trees: near with leaves, far as a few coloured clumps in one mesh
     const wald = klein.baum || []; baeume.forEach(({ nah, fern: weit }, i) => { const L = wald.filter((_, n) => n % baeume.length === i).map((d) => ({ m: M(d.x, d.y, d.z, d.a).scale(new THREE.Vector3(d.g || 1, (d.g || 1) * (0.9 + n2(d.x) * 0.3), d.g || 1)), x: d.x, y: d.y + 4, z: d.z, r: 4.5, block: -1 })); nah.forEach((g, k) => this._gruppe('baum' + i + k, null, L, 2, true, g, k ? laub : stoff)); weit.forEach((g, k) => this._gruppe('baumw' + i + k, null, L, 3, true, g, k ? laub : stoff)); });
     { const f = new Form(), ort = []; for (const d of klein.baum || []) { const c = F(['#d98a2f', '#e8a838', '#c9622f', '#8fa03f'][Math.floor(n2(d.x + d.z) * 4)]); f.k(d.x - 0.15, d.x + 0.15, d.y - 0.14, d.y + 3, d.z - 0.15, d.z + 0.15, F('#6a4632'), GLATT, 'uo'); const e = d.g || 1; for (const [u, y, v, q] of [[0, 4.3, 0, 1.9], [0.9, 5.3, 0.5, 1.3], [-0.8, 5.5, -0.4, 1.35]]) f.kugel(d.x + u * e, d.y + y * e, d.z + v * e, q * e, 5, c, GLATT, 0.85); while (ort.length < f.s.length * 2) ort.push(d.x, d.z); }

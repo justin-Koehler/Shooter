@@ -155,14 +155,17 @@ Die Reihenfolge ist unser Vorschlag.
 ## Story Designer
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
-| P1 | Startfilm und Erzähler auf den Morgen um 08:42 umstellen | geplant |
+| P0 | [Erste 20 Minuten](../doku/missions/erste-20-minuten.md): AEGIS zuerst als Helfer, Kampf auf der fahrenden Hochbahn (Justin, 30.12.) | läuft |
+| P1 | Startfilm und Erzähler auf den Morgen um 08:42 umstellen (PR 27) | fertig, wartet auf Justins Urteil |
 | P1 | Missionen 04 bis 12, danach 13 bis 20 | geplant |
 | P2 | Missionen, die Helden freischalten | geplant |
 | P2 | Fehlende Ereignisse: Verfolgungsjagd, entgleister Zug, Brückeneinsturz, Angriff auf das AEGIS-HQ, Stromausfall ganzer Viertel | geplant |
 | P2 | Stadtkarte unter der Erde und in Schrägansicht | geplant |
 | P2 | Bossmusik, Musik für Ballast und Patch, Steigerung in FRACTURE | geplant |
 | P2 | Geräusche für Händler, Portale und Fusion, Richtungshinweise | geplant |
-| | Zwischensequenzen, zweite Fassung (PR 27), und die Szenen 03 bis 05, 07, 08 | **pausiert** |
+| | Zwischensequenzen, zweite Fassung (PR 27) | fertig, wartet auf Justins Urteil |
+| P1 | Zwischensequenzen der ersten 20 Minuten: `einsatz`, `sekunden`, `druckwelle`, `erwachen` (PR 27) | fertig, QA offen, wartet auf Justins Urteil |
+| | Zwischensequenzen 03 bis 05, 07, 08 | **pausiert** |
 | | Voss und Sophie | Justin |
 
 ## QA Engineer

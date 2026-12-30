@@ -132,11 +132,12 @@ export class InfinityLauf extends PlatzLauf {
     else if (pl.neuText) this.A.hinweis(pl.neuText, 3);
     if (pl.blackout) { P.dunkel = true; d.zeit('stromlos'); this.A.hinweis('BLACKOUT – the power is out', 3.5); this.K.warnung(0); }
     if (!pl.bake) this.A.ziel(pl.boss ? '' : pl.text); if (this.kp) this.kp.zielText = pl.boss ? '' : pl.text;
-    const M = P.raum = { art: pl.aufgabe, offen: false, vorrat: pl.drops.filter((f) => !f.includes('brecher')).map((f) => f.slice()), nr: 0 };
-    if (!M.vorrat.length) M.vorrat.push(['laeufer', 'laeufer']);
+    const M = P.raum = { art: pl.aufgabe, offen: false, vorrat: pl.drops.map((f) => f.slice()), nr: 0 };
+    if (!M.vorrat.length) M.vorrat.push(['trooper', 'trooper']);
     if (this.kp) { this.kp.teile(() => this._raum(M, pl)); return; }
     this._raum(M, pl);
   }
+  get ruftTrupp() { return this.P.welle < 6 ? ['trooper', 'trooper'] : ['trooper', 'hound', 'trooper']; }
   // what this level puts into the world
   _raum(M, pl) {
     const P = this.P, d = this.d, G = d.gefecht;
