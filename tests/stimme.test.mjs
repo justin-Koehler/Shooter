@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { stimmKey, Stimme } from '../quelle/stimme.js';
 import { SZENEN } from '../quelle/szenen.js';
 import { zeilen } from '../werkzeuge/stimmen_liste.mjs';
+import { figurenZeilen } from '../werkzeuge/figuren_liste.mjs';
 
 test('voice key: speaker + text hash, stable', () => {
   assert.equal(stimmKey('mara', 'Hello'), stimmKey('mara', 'Hello'));
@@ -43,4 +44,9 @@ test('the narrator: every line he speaks in a cutscene has a recording that fits
   const L = SZENEN.stadt.worte.filter((w) => w.wer === 'erzaehler'); assert.equal(L.length, 6);
   for (const w of L) { const e = liste[stimmKey(w.wer, w.text)]; assert.ok(e, 'no recording: ' + w.text); assert.ok(e[2] <= w.d + 0.1, `${w.text}: ${e[2]} s of voice in ${w.d} s`); }
   for (const t of ['Brooklyn. A Thursday in October.', 'Nothing special. The best kind of day.']) assert.ok(liste[stimmKey('erzaehler', t)], t);   // the box on the page
+});
+
+test('every line of mission 01, lockdown and the open world has a recording (werkzeuge/figuren_stimmen.py)', () => {
+  const liste = JSON.parse(readFileSync(new URL('../stimmen.json', import.meta.url), 'utf8'));
+  assert.deepEqual(figurenZeilen().filter((z) => !liste[z.key]).map((z) => `${z.wer}: ${z.text}`), []);
 });
