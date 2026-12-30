@@ -23,6 +23,9 @@ Justin ist Creative Director. **Seine neueste Aussage gilt**, auch gegen ältere
 
 Rollen arbeiten nur, wenn es etwas für sie gibt. Neue Arbeit geht an die zuständige Rolle.
 
+## Design und Modelle macht Justin selbst
+Seit dem 30.12., 16:18: Alle Design- und Modellierarbeit macht Justin. Die zuständige Rolle schreibt ihm dafür eine **detaillierte Anweisung** (Ziel, Maße, Farben, Referenzbilder, Dateiformat, Budgets, Benennung, Abnahme) und baut sein Ergebnis ein. Programmieren, Shader, Licht im Code, Einbau und Prüfung bleiben bei den Rollen (Lesart). Keine eigenen Modelle, Texturen oder Bildentwürfe erzeugen.
+
 ## Regeln
 1. **Vor der Arbeit** TASKS lesen und den eigenen Eintrag auf „läuft“ setzen. Pausiertes bleibt pausiert, bis Justin es freigibt.
 2. **Erst nachsehen, dann bauen.** Vorhandene Systeme und Modelle zuerst prüfen, bestehende Funktionen erhalten, die Änderung auf den Auftrag begrenzen. Dateien anderer Rollen nur nach Absprache ändern.

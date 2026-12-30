@@ -68,6 +68,8 @@ Nach der [Roadmap](../doku/core/ROADMAP.md) (Justin, 15:54 und 15:58). Die Liste
 | P2 | Alte Branches und überholte Doku aufräumen | geplant |
 
 ## Character Artist
+**Geändert (Justin, 16:18):** Modellier- und Designaufgaben dieser und der anderen Listen sind jetzt **Anweisungen an Justin** plus Einbau seines Ergebnisses.
+
 **Neu (Justin, 16:16):** [Character Art Direction 3.0](../doku/vorgaben/character-art-direction-3.md), mit dem Art Director: Figurenshader und Proportionen zuerst an Funke. Nach dem Upload.
 
 Die Zahlen sind unsere ältere Reihenfolge. **Neuer (Justin, 15:58):** Funke und Ballast zuerst, danach Patch, Chalk, Ori, Button, GL!TCH. Der Character Artist ordnet die Liste danach um.
