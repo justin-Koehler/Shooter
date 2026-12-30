@@ -46,6 +46,7 @@ Nach der [Roadmap](../doku/core/ROADMAP.md) (Justin, 15:54 und 15:58). Die Liste
 ## Technik
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
+| P0 | PR 100, 102, 105, 106, 109, 111, 112, 113 und 119 nach main zusammengeführt (#118, #120, #121): 1015 Tests und Rauchtest grün, ohne Sichtprüfung auf echter Grafikkarte; offen: 101, 107, 108, 110 | fertig |
 | P0 | Webseiten-Fassungen bauen ([Ablauf](../doku/technical/ARCHITECTURE.md#builds-und-versionen)), ab Fassung 6 | bereit |
 | P1 | Granit (nicht wählbar) und Volta (nur Koop-Gast) liegen mit rund 1,5 MB im ersten Download (Meldung aus der Figurenarbeit, ungeprüft) | bereit |
 | P0 | [Gleisnetz](../doku/technical/GLEISNETZ.md): Entwurf und Prüfliste geschrieben, Abgleich mit dem Gleisplan | läuft (nur Planung) |
