@@ -200,7 +200,7 @@ body.handy #punkte { top: 210px; right: 20px; } body.handy #combo { top: 258px; 
 
 /* Displays on the model (Justin 30.12.: Chalk's spray can, Funke's rifle and sleeve). Switch per hero: anFigur: true in heldenkonfig.js,
    set only once the model shows the values. Then nothing bottom right; life is a narrow bar, only when hurt. */
-:root[data-sicht="frei"] #hud.an-figur :is(#chalk, #ori, #faehig, #neben, #waffe, #laden, #ulti, #held-name, #leben-zahl), :root[data-sicht="frei"] #hud.an-figur :is(#figur, #rechts)::before, :root[data-sicht="frei"] #hud.an-figur #figur.voll #lebensbalken { display: none; }
+:root[data-sicht="frei"] #hud.an-figur :is(#chalk, #ori, #faehig, #neben, #waffe, #laden, #ulti, #held-name, #leben-zahl), :root[data-sicht="frei"] #hud.an-figur :is(#figur, #rechts)::before, :root[data-sicht="frei"] #hud.an-figur #figur.unverletzt #lebensbalken { display: none; }
 :root[data-sicht="frei"] #hud.an-figur #lebensbalken { height: 10px; width: 240px; }
 
 /* Clean display (Justin 30.12.): no minimap, no compass; the task shows a moment and N brings it back. No switch back. */
@@ -209,5 +209,5 @@ body.handy #punkte { top: 210px; right: 20px; } body.handy #combo { top: 258px; 
 :root[data-sicht="frei"] body.offen:not(.handy) #mission { transition: opacity 0.6s; } :root[data-sicht="frei"] body.offen:not(.handy) #mission.gesehen { opacity: 0; }
 
 /* Clean display, every hero (confirmed 30.12.): life is only a narrow bar, only when hurt. Ballast keeps his numbers until his plates show the armour. */
-:root[data-sicht="frei"] #hud:not(.held-ballast) :is(#held-name, #leben-zahl), :root[data-sicht="frei"] #hud:not(.held-ballast) #figur::before, :root[data-sicht="frei"] #hud:not(.held-ballast) #figur.voll #lebensbalken { display: none; }
+:root[data-sicht="frei"] #hud:not(.held-ballast) :is(#held-name, #leben-zahl), :root[data-sicht="frei"] #hud:not(.held-ballast) #figur::before, :root[data-sicht="frei"] #hud:not(.held-ballast) #figur.unverletzt #lebensbalken { display: none; }
 :root[data-sicht="frei"] #hud:not(.held-ballast) #lebensbalken { height: 10px; width: 240px; }

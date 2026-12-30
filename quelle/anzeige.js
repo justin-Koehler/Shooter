@@ -178,7 +178,7 @@ export class Anzeige {
     const sl = Math.min(L + p / voll, 1 - S); this.e['l-schild'].style.left = f(sl); this.e['l-schild'].style.width = f(S);
     this.e['leben-zahl'].firstChild.textContent = Math.ceil(held.leben); this._extra(Math.ceil(p), Math.ceil(sch));
     if (this.alt.max !== voll) { this.alt.max = voll; $('leben-max').textContent = '/' + Math.round(held.max); this.e.figur.style.setProperty('--teile', Math.round(voll / (voll > 300 ? 50 : 25))); }
-    this.e.figur.classList.toggle('knapp', held.leben / held.max < 0.25 && !held.tot); this.e.figur.classList.toggle('tot', !!held.tot); this.e.figur.classList.toggle('voll', held.leben >= held.max);
+    this.e.figur.classList.toggle('knapp', held.leben / held.max < 0.25 && !held.tot); this.e.figur.classList.toggle('tot', !!held.tot); this.e.figur.classList.toggle('unverletzt', held.leben >= held.max);
   }
   // armour (orange) and shield (turquoise) as numbers of their own beside the health
   _extra(p, s) { for (const [id, n] of [['z-panzer', p], ['z-schild', s]]) if (this.alt[id] !== n) { this.alt[id] = n; const e = $(id); e.hidden = !n; e.lastChild.textContent = n; } }
