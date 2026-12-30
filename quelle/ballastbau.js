@@ -44,11 +44,16 @@ export class Knoten {
   ring(art, f, r, d, pos, rot, o = {}) { return this.dazu(art, f, new THREE.TorusGeometry(r, d, fein(o.k || (d < 0.012 ? 5 : 6), 4), fein(o.n || 22, 8), o.bogen || 6.2832), pos, rot, o); }
   kugel(art, f, r, pos, mass, rot, o) { return this.dazu(art, f, new THREE.SphereGeometry(r, fein(r > 0.05 ? 20 : 10, 6), fein(r > 0.05 ? 14 : 7, 4)), pos, rot, { mass, ...o }); }
   dreh(art, f, punkte, pos, rot, o = {}) { return this.dazu(art, f, new THREE.LatheGeometry(punkte.map(([x, y]) => new THREE.Vector2(x, y)), fein(o.n || 26, 10)), pos, rot, o); }
-  schlauch(art, f, r, punkte, o = {}) { return this.dazu(art, f, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(punkte.map((p) => V(...p))), fein(o.n || 12, 5), r, fein(o.k || 7, 4)), undefined, undefined, o); }
+  schlauch(art, f, r, punkte, o = {}) { if (art === 'gummi' && r > 0.015 && FEIN.f > 0.6) for (const [a, b] of [[punkte[0], punkte[1]], [punkte[punkte.length - 1], punkte[punkte.length - 2]]]) this.tuelle(a, b, r); return this.dazu(art, f, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(punkte.map((p) => V(...p))), fein(o.n || 12, 5), r, fein(o.k || 7, 4)), undefined, undefined, o); }
+  // Schlauchanschluss: Sechskant und Pressbund, vom Ende a in Richtung b
+  tuelle(a, b, r) { const A = V(...a), d = V(...b).sub(A).normalize(), q = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d)), rot = [q.x, q.y, q.z], bei = (l) => A.clone().addScaledVector(d, l).toArray(); this.rohr('stahl', F.stahl, r * 1.5, r * 1.5, r * 1.1, bei(r * 0.7), rot, { n: 6 }); this.rohr('gold', '#a8792c', r * 1.25, r * 1.18, r * 1.5, bei(r * 2), rot, { n: 10 }); return this; }
+  // Schweißnaht: unruhige Raupe aus dicht gesetzten Schuppen
+  naht(punkte, r = 0.0075) { const k = new THREE.CatmullRomCurve3(punkte.map((p) => V(...p))), n = fein(k.getLength() / (r * 0.62), 6); for (let i = 0; i <= n; i++) { const p = k.getPoint(i / n); this.dazu('stahl', i % 9 ? '#8f979f' : '#7d6a5c', new THREE.IcosahedronGeometry(r, 0), [p.x, p.y, p.z], [i, i * 2, 0], { mass: [1.15, 1.15, 0.8] }); } return this; }
   // Kolben: Zylinder und blanke Stange zwischen zwei Punkten; mit = Anteil der Hülse
   kolben(a, b, r, mit = 0.55) {
     const A = V(...a), B = V(...b), d = B.clone().sub(A), l = d.length(), q = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize())), rot = [q.x, q.y, q.z], bei = (t) => A.clone().addScaledVector(d, l * t).toArray();
-    this.rohr('metall', F.dunkel, r, r, l * mit, bei(mit / 2), rot); this.rohr('stahl', F.stahl, r * 1.18, r * 1.18, r * 0.7, bei(mit), rot); this.rohr('stahl', '#d5dde4', r * 0.58, r * 0.58, l * (1 - mit), bei((1 + mit) / 2), rot);
+    this.rohr('metall', F.dunkel, r, r, l * mit, bei(mit / 2), rot); this.rohr('stahl', F.stahl, r * 1.18, r * 1.18, r * 0.7, bei(mit), rot); if (r > 0.022) { this.rohr('gummi', '#0f0c0b', r * 0.78, r * 0.64, r * 0.9, bei(mit + 0.35 * r / l + 0.04), rot); this.rohr('auge', '#1a120c', r * 1.03, r * 1.03, r * 0.9, bei(Math.max(0.1, mit - 1.6 * r / l)), rot); }   // Dichtung und Ölfilm
+    this.rohr('stahl', '#d5dde4', r * 0.58, r * 0.58, l * (1 - mit), bei((1 + mit) / 2), rot);
     this.kugel('metall', F.stahl, r * 1.15, a); this.kugel('metall', F.stahl, r * 0.95, b); return this;
   }
   schrauben(punkte, rot = [Math.PI / 2, 0, 0], r = 0.0145) { punkte.forEach((p, i) => { this.rohr('stahl', i % 3 === 1 ? F.rost : F.stahl, r, r * 1.1, 0.012, p, rot, { n: 6 }); }); return this; }
@@ -119,7 +124,7 @@ export function rumpelStoff(glatt, uGlut, tusche) {
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = bRau;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = bMet;')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += bLicht * 1.6;');
   };
-  m.customProgramCacheKey = () => 'rumpel' + glatt + !!tusche;
+  m.customProgramCacheKey = () => 'rumpel' + glatt + !!tusche + !!m.defines.COMIC_HAUT;
   return m;
 }
 

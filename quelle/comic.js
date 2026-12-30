@@ -17,6 +17,9 @@ float cFigur = 1.0;
 float cLicht = 0.0;   // how much sun arrives here (after steps and cast shadow)
 float cStufen( float x ) {   // three steps and shadow; each edge short and soft, a slight slope inside a step
 	float s = 0.36 * smoothstep( 0.02, 0.1, x ) + 0.32 * smoothstep( 0.3, 0.4, x ) + 0.26 * smoothstep( 0.64, 0.76, x );
+	#ifdef COMIC_HAUT
+	return mix( x, s + 0.06 * x, uComic.x * 0.4 );   // Haut (gesicht.js): Stufen weich, sonst wirkt sie wie Plastik
+	#endif
 	return mix( x, s + 0.06 * x, uComic.x );
 }
 `;
@@ -64,7 +67,13 @@ ShaderChunk.opaque_fragment = `
 	// rim: only on forms that turn away (flat walls and streets seen at a low angle have no rim)
 	float cRund = smoothstep( 0.25, 1.2, length( fwidth( geometryNormal ) ) * 90.0 );
 	float cRand = smoothstep( 0.58, 0.74, 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ) ) * cRund;
+	#ifdef COMIC_HAUT
+	cRand *= 0.35;
+	#endif
 	cEigen += cAn * cRand * ( 0.12 + 0.88 * smoothstep( 0.0, 0.3, cL ) ) * mix( vec3( 0.2, 0.42, 0.85 ), vec3( 1.0, 0.74, 0.4 ), smoothstep( 0.0, 0.25, cL ) ) * ( 0.25 + diffuseColor.rgb ) * 0.75 * min( cSonne, 3.0 ) * 0.4;
+	#ifdef COMIC_HAUT
+	cEigen *= mix( vec3( 1.0 ), vec3( 1.16, 0.94, 0.86 ), smoothstep( 0.0, 0.2, cL ) * ( 1.0 - smoothstep( 0.25, 0.6, cL ) ) * cAn );   // warmes Licht unter der Haut
+	#endif
 	outgoingLight = cEigen + totalEmissiveRadiance;
 	#if defined( COMIC_FIGUR ) && defined( OPAQUE )
 		cFigur = 0.4;   // marks figures in the picture's alpha: bild.js inks them dark violet

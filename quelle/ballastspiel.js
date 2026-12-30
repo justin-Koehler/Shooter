@@ -11,7 +11,7 @@ const RADTEXT = { antrieb: 'DRIVE locked in', einschlag: 'IMPACT locked in', tra
 export function baueBallast(c) {
   const { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, schuss, raum, scene, handy } = c, haken = c.haken || [];
   const b = new Ballast(), bild = new Ballastbild({ schuss, scene, haken, handy });
-  let ziel = null, zug = null, rammTakt = 0, weg = 0, funke = 0, versuch = 0, hatDarf = true, geruettelt = 0, rammVon = null;
+  let ziel = null, zug = null, rammTakt = 0, weg = 0, funke = 0, versuch = 0, hatDarf = true, geruettelt = 0, rammVon = null, chefDa = false;
   const k = spieler.k, S = () => gefecht.schlacht;
   const beben = (v, max = 1.6) => { spieler.beben = Math.min(max, spieler.beben + v); };
   const richtung = () => (b.tempo > 1 ? Math.atan2(-b.vx, -b.vz) : spieler.gier);
@@ -137,7 +137,8 @@ export function baueBallast(c) {
       return true;
     },
     schritt(dt, darf) {
-      const umschalt = eingabe.war('umschalt'), knopf = eingabe.war('ausweichen'), kraft = eingabe.war('kraft'), ulti = eingabe.war('super'), nah = eingabe.war('nahkampf'); eingabe.war('rechts');
+      const umschalt = eingabe.war('umschalt'), knopf = eingabe.war('ausweichen'), kraft = eingabe.war('kraft'), ulti = eingabe.war('super'), schau = eingabe.war('schau'), nah = eingabe.war('nahkampf'); eingabe.war('rechts');
+      if (schau) bild.ansehen();
       if (!darf) { if (hatDarf) { b.ruhe(); los('los'); } hatDarf = false; b.schritt(dt, { boden: k.boden }); }
       else {
         hatDarf = true;
@@ -166,7 +167,8 @@ export function baueBallast(c) {
     },
     bild(dt) {
       if (!b.seil && b.seilUhr <= 0) { kamera.getWorldPosition(_o); kamera.getWorldDirection(_d); ziel = Ballast.ziel(haken, _o, _d, raum); } else ziel = null;
-      bild.schritt(dt, b, kamera, spieler, ziel, zug);
+      const da = gefecht.schlacht.gegner.filter((g) => g.leben > 0), chef = da.some((g) => g.boss); if (chefDa && !chef && !held.tot) bild.nachBoss = 1; chefDa = chef;
+      bild.schritt(dt, b, kamera, spieler, ziel, zug, held.leben / held.max, !da.some((g) => Math.hypot(g.k.x - k.x, g.k.z - k.z) < 30));
     },
     anzeige() {
       const kmh = Math.round(b.tempo * 3.6), B = BALLAST, da = RAEDER.filter((r) => b.rad[r]).length + (b.rad.antrieb ? 0 : b.antrieb * 0.99);
