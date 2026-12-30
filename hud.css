@@ -202,6 +202,8 @@ body.handy #punkte { top: 210px; right: 20px; } body.handy #combo { top: 258px; 
    set only once the model shows the values. Then nothing bottom right; life is a narrow bar, only when hurt. */
 :root[data-sicht="frei"] #hud.an-figur :is(#chalk, #ori, #faehig, #neben, #waffe, #laden, #ulti, #held-name, #leben-zahl), :root[data-sicht="frei"] #hud.an-figur :is(#figur, #rechts)::before, :root[data-sicht="frei"] #hud.an-figur #figur.unverletzt #lebensbalken { display: none; }
 :root[data-sicht="frei"] #hud.an-figur #lebensbalken { height: 10px; width: 240px; }
+/* Patch: his cards live on forearm and nailer; speech moves above the forearm */
+:root[data-sicht="frei"] #hud.an-figur #geraete { display: none; } :root[data-sicht="frei"] body:not(.handy):not(.film) #hud.held-patch #funk { bottom: 330px; }
 
 /* Clean display (Justin 30.12.): no minimap, no compass; the task shows a moment and N brings it back. No switch back. */
 :root[data-sicht="frei"] :is(#of-karte, #of-kompass) { display: none; }

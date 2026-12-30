@@ -53,7 +53,7 @@ export const TRIO = {
 
   // Regeln in patch.js und patchhaft.js, Verbindung zum Spiel in patchspiel.js, Bild in patchbild.js und patchgesicht.js, Modelle: modelle/patch.glb
   patch: {
-    id: 'patch', name: 'Patch', titel: 'The Last Job', mensch: 'Unit PT-CH-0009', schwierig: 'Hard', spruch: 'Nothing here is broken. It is only waiting for me.', farbe: '#4fe0b0', rolle: 'Support', spielbar: true,
+    id: 'patch', name: 'Patch', anFigur: true, titel: 'The Last Job', mensch: 'Unit PT-CH-0009', schwierig: 'Hard', spruch: 'Nothing here is broken. It is only waiting for me.', farbe: '#4fe0b0', rolle: 'Support', spielbar: true,
     leben: 225, panzer: 0, mass: MASS, ruestung: 1, lauf: 6, renn: 8.5, sprungKraft: 8, luftZug: 3.5, antritt: 0.07, koerper: { h: 1.2, r: 0.32, auge: 1.05 }, ausdauer: false, autoRennen: true,
     waffe: 'FIX-IT 9000', kraft: 'WORKSHOP',
     wappen: '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 8v14" stroke="#ff7a1f" stroke-width="6"/><circle cx="60" cy="9" r="6" fill="#ff7a1f"/><path d="M26 24h68q12 0 12 12v44q0 12-12 12H26q-12 0-12-12V36q0-12 12-12z" fill="#e9dfc9"/><path d="M30 34h60q6 0 6 6v34q0 6-6 6H30q-6 0-6-6V40q0-6 6-6z" fill="#0b1420"/><path d="M36 62q8-14 16 0M68 62q8-14 16 0" fill="none" stroke="#42f5be" stroke-width="6" stroke-linecap="round"/><path d="M36 100h48l6 12H30z" fill="#ff7a1f"/></svg>',
