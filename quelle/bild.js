@@ -12,13 +12,14 @@ import { STUFEN, pixelVerhaeltnis } from './stufen.js';
 
 // Letzter Schliff im Bildraum: Farbstimmung (kühle Schatten, warme Lichter), Vignette, feines Korn,
 // Farbsäume am Rand bei Treffern und ein entsättigtes, rot pulsierendes Bild, wenn das Leben knapp ist.
+const _schrei = new THREE.Vector3();
 const SCHLIFF = {
   uniforms: { tDiffuse: { value: null }, uZeit: { value: 0 }, uTreffer: { value: 0 }, uNot: { value: 0 }, uKorn: { value: 0.004 }, uStimmung: { value: 1 },
-    uSchlag: { value: 0 }, uTempo: { value: 0 }, uHieb: { value: new THREE.Vector3() }, uRiss: { value: new THREE.Vector3(0.5, 0.5, 0) }, uSeite: { value: 1.7 }, uScharf: { value: 0 }, uZeichnung: { value: 0 }, uStrich: { value: new THREE.Vector2(1 / 1280, 1 / 720) }, uPunkt: { value: new THREE.Vector2(1 / 1280, 1 / 720) } },
+    uSchlag: { value: 0 }, uTempo: { value: 0 }, uHieb: { value: new THREE.Vector3() }, uRiss: { value: new THREE.Vector3(0.5, 0.5, 0) }, uSchrei: { value: new THREE.Vector4(0.5, 0.5, 0, 0) }, uSeite: { value: 1.7 }, uScharf: { value: 0 }, uZeichnung: { value: 0 }, uStrich: { value: new THREE.Vector2(1 / 1280, 1 / 720) }, uPunkt: { value: new THREE.Vector2(1 / 1280, 1 / 720) } },
   vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `
     uniform float uScharf; uniform vec2 uPunkt, uStrich;
-    uniform sampler2D tDiffuse; uniform float uZeit, uTreffer, uNot, uKorn, uStimmung, uSchlag, uTempo, uSeite, uZeichnung; uniform vec3 uHieb, uRiss; varying vec2 vUv;
+    uniform sampler2D tDiffuse; uniform float uZeit, uTreffer, uNot, uKorn, uStimmung, uSchlag, uTempo, uSeite, uZeichnung; uniform vec3 uHieb, uRiss; uniform vec4 uSchrei; varying vec2 vUv;
     float hell(vec2 p) { return dot(texture2D(tDiffuse, p).rgb, vec3(0.3, 0.55, 0.15)); }
     float zufall(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
     void main() {
@@ -27,10 +28,13 @@ const SCHLIFF = {
       // colour split: on hits towards the rim, and around a rift in the sky (Spider-Verse, only there)
       vec2 zr = (vUv - uRiss.xy) * vec2(uSeite, 1.0);
       vec2 saum = m * 0.075 * uTreffer * r2 + vec2(0.0024, 0.0008) * uRiss.z * exp(-dot(zr, zr) * 14.0) + m * 0.03 * uSchlag + m * 0.022 * uTempo * r2;
-      vec3 c = vec3(texture2D(tDiffuse, vUv + saum).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - saum).b);
+      // the Screamer's voice: three rings run outwards from its mouth and bend the picture
+      vec2 zs = (vUv - uSchrei.xy) * vec2(uSeite, 1.0), orte = vUv;
+      if (uSchrei.w > 0.001) { float ds = length(zs) + 1e-4, w = 0.0; for (int i = 0; i < 3; i++) { float x = (ds - uSchrei.z + float(i) * 0.13) / 0.045; w += x * exp(-x * x); } vec2 ab = zs / ds * w * uSchrei.w / vec2(uSeite, 1.0); orte += ab * 0.05; saum += ab * 0.012; }
+      vec3 c = vec3(texture2D(tDiffuse, orte + saum).r, texture2D(tDiffuse, orte).g, texture2D(tDiffuse, orte - saum).b);
       // reduced resolution: sharpen a little before the browser scales the picture up, never beyond the neighbours (no halos)
       if (uScharf > 0.01) {
-        vec3 n1 = texture2D(tDiffuse, vUv + vec2(uPunkt.x, 0.0)).rgb, n2 = texture2D(tDiffuse, vUv - vec2(uPunkt.x, 0.0)).rgb, n3 = texture2D(tDiffuse, vUv + vec2(0.0, uPunkt.y)).rgb, n4 = texture2D(tDiffuse, vUv - vec2(0.0, uPunkt.y)).rgb;
+        vec3 n1 = texture2D(tDiffuse, orte + vec2(uPunkt.x, 0.0)).rgb, n2 = texture2D(tDiffuse, orte - vec2(uPunkt.x, 0.0)).rgb, n3 = texture2D(tDiffuse, orte + vec2(0.0, uPunkt.y)).rgb, n4 = texture2D(tDiffuse, orte - vec2(0.0, uPunkt.y)).rgb;
         c = clamp(c + (c * 4.0 - n1 - n2 - n3 - n4) * uScharf * 0.5, min(c, min(min(n1, n2), min(n3, n4))), max(c, max(max(n1, n2), max(n3, n4))));
       }
       // Stimmung (doku/stil.md): Schatten blauviolett und offen, Lichter golden, klare satte Farben
@@ -211,7 +215,7 @@ export class Bild {
     this.stufe = null;
     this.schliff = null;
     if (comicAus()) COMIC.x = 0;
-    this.wirkung = { treffer: 0, not: 0, stimmung: 1, sonne: { x: 0.5, y: 0.5, stark: 0 }, tag: 0, tempo: 0, ferne: 0, kampf: 0, weich: 0, schaerfe: 3, riss: { x: 0.5, y: 0.5, stark: 0 }, zeichnung: 0 };   // von außen gesetzt; Treffer klingt von selbst ab
+    this.wirkung = { treffer: 0, not: 0, stimmung: 1, sonne: { x: 0.5, y: 0.5, stark: 0 }, tag: 0, tempo: 0, schrei: null, ferne: 0, kampf: 0, weich: 0, schaerfe: 3, riss: { x: 0.5, y: 0.5, stark: 0 }, zeichnung: 0 };   // von außen gesetzt; Treffer klingt von selbst ab
     this.skala = 1;          // share of the screen's resolution (the performance director in leistung.js sets it)
     this.nach = 0;           // post-processing taken back: 1 no ambient occlusion and sun shafts, 2 also no bloom
     this.uhr = null;         // GPU timer (gpuUhr below), if the browser has one
@@ -368,6 +372,8 @@ export class Bild {
       u.uHieb.value.set(1 - h, this.hiebNeigung, h > 0 ? Math.min(1, h * 4) * this.effekte : 0);
       const pr = this.r.getPixelRatio(), voll = Math.min(window.devicePixelRatio || 1, this.s.pixel);
       u.uScharf.value = Math.max(0, Math.min(0.5, (1 - pr / voll) * 1.2)); u.uPunkt.value.set(1 / (window.innerWidth * pr), 1 / (window.innerHeight * pr));
+      const sr = w.schrei;   // { ort: Vector3, t, stark }
+      if (sr) { sr.t += dt; const p = _schrei.copy(sr.ort).project(this.kamera), da = p.z < 1 && Math.abs(p.x) < 1.6 && Math.abs(p.y) < 1.6, f = sr.t / 0.9; u.uSchrei.value.set(p.x * 0.5 + 0.5, p.y * 0.5 + 0.5, sr.t * 1.5, da && f < 1 ? (1 - f) * sr.stark * this.effekte : 0); if (f >= 1) w.schrei = null; }
       u.uRiss.value.set(w.riss.x, w.riss.y, w.riss.stark * an * this.effekte); u.uSeite.value = this.kamera ? this.kamera.aspect : 1.7;
     }
     if (this.strahlen) {

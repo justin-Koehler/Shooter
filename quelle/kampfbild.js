@@ -13,6 +13,8 @@ import { Warnbild } from './warnbild.js';
 
 const _bl = new THREE.Vector3();
 const _v = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _e = new THREE.Euler();
+const _farbe = new THREE.Color(), _mz = new THREE.Matrix4(), _qz = new THREE.Quaternion(), _ez = new THREE.Euler(), _sz = new THREE.Vector3();
+const ZERFALL = { drifter: [0x8e44ff, 0x1f1036, 0x6437a6, 0xffd871], crawler: [0xff38be, 0x1f1036, 0x6437a6, 0xffb4ea], splinter: [0xff7ad6, 0xfff3fb, 0x6437a6, 0xffd871], splitter: [0xff7ad6, 0x1f1036, 0x6437a6], screamer: [0xb9a4ff, 0xfaf6ff, 0x1f1036, 0xf1eaf6, 0xffd871] };
 const WEISS = new THREE.MeshBasicMaterial({ color: 0xffffff });
 
 // Role kit (29 Dec, enemy roles): each role reads at a glance by its silhouette and one colour – a riot shield (yellow
@@ -168,6 +170,8 @@ export class Kampfbild {
     this.knall = new Knallbild(scene);
     // Trümmer
     const N = 70;
+    // splinters of fallen Hollow: made at the start, so that no shader is translated in the middle of a fight
+    { const m = this.scherben = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1, 0).scale(0.32, 1, 0.45), new THREE.MeshBasicMaterial({ color: 0xffffff }), 140); m.frustumCulled = false; m.count = 0; m.userData.L = []; m.setColorAt(0, _farbe.set(0xffffff)); (this.scene || this.gruppe).add(m); }
     this.nT = N; this.tr = []; this.tNaechster = 0;
     const teile = ['truemmer1', 'truemmer2', 'truemmer3'].map((n) => this.modelle[n]).filter(Boolean);
     this.trNetze = (teile.length ? teile.map((m) => flach(m)[0].geo) : [new THREE.BoxGeometry(0.3, 0.12, 0.2), new THREE.BoxGeometry(0.16, 0.16, 0.4)]).map((geo) => {
@@ -269,6 +273,22 @@ export class Kampfbild {
     }
   }
 
+  // a Hollow comes apart: splinters of the other dimension that rise, shrink and are gone. One draw call for all of them
+  zerfall(g, o) {
+    const L = this.scherben.userData.L, F = ZERFALL[g.art] || ZERFALL.drifter, orte = o ? Object.values(o.teil) : [], n = g.art === 'crawler' || g.art === 'splitter' ? 16 : 32;
+    if (o) o.updateMatrixWorld(true);
+    for (let i = 0; i < n; i++) {
+      const p = new THREE.Vector3(g.k.x, g.k.y + g.a.h * 0.5, g.k.z); if (orte.length) p.setFromMatrixPosition(orte[i % orte.length].matrixWorld); p.x += (Math.random() - 0.5) * 0.25; p.y += (Math.random() - 0.5) * 0.25; p.z += (Math.random() - 0.5) * 0.25;
+      if (L.length >= 140) L.shift(); L.push({ p, v: new THREE.Vector3(p.x - g.k.x, 0.1, p.z - g.k.z).normalize().multiplyScalar(1 + Math.random() * 3.5), w: Math.random() * 6, d: (Math.random() - 0.5) * 9, t: 0, dauer: 0.7 + Math.random() * 0.9, r: 0.05 + Math.random() * 0.11, f: F[i % F.length] });
+    }
+    this.schuss.funkenWurf(_v.set(g.k.x, g.k.y + g.a.h * 0.5, g.k.z), { x: 0, y: 0.5, z: 0 }, 12, [0.85, 0.45, 1.0], 6);
+  }
+  zerfallSchritt(dt) {
+    const m = this.scherben; if (!m || (!m.userData.L.length && !m.count)) return; const L = m.userData.L = m.userData.L.filter((q) => (q.t += dt) < q.dauer);
+    L.forEach((q, i) => { q.v.multiplyScalar(Math.exp(-3 * dt)); q.v.y += 3.4 * dt; q.p.addScaledVector(q.v, dt); q.w += q.d * dt; const s = q.r * Math.min(1, (1 - q.t / q.dauer) * 1.6); m.setMatrixAt(i, _mz.compose(q.p, _qz.setFromEuler(_ez.set(q.w, q.w * 0.7, q.w * 0.4)), _sz.set(s, s, s))); m.setColorAt(i, _farbe.set(q.f)); });
+    m.count = L.length; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
+  }
+
   // Ereignisse aus Schlacht.schritt; liefert nichts, zeigt nur.
   ereignis(e) {
     if (e.typ === 'schuss') { const b = this.bilder.get(e.g.nr); if (b) b.feuer = 0.12; }
@@ -280,6 +300,7 @@ export class Kampfbild {
       if (Math.random() < 0.35) this.rauch.puff(k.x, k.y + 0.3, k.z, 0.35, 0.5, 'rauch');
     } else if (e.typ === 'tot') {
       const b = this.bilder.get(e.g.nr);
+      if (e.g.a.hollow) { this.zerfall(e.g, b && b.o); if (b) { this.gruppe.remove(b.o); figurFrei(b.o); this.bilder.delete(e.g.nr); } return; }   // nothing is left of a Hollow
       if (b) { if (this.wrack) this.wrack(b.o, e.g); this.gruppe.remove(b.o); figurFrei(b.o); this.bilder.delete(e.g.nr); }
       const gross = e.g.a.knall ? e.g.a.knall : e.g.art === 'koloss' ? 5 : e.g.art === 'brecher' ? 2 : e.g.art === 'spaeher' ? 0.7 : 1;
       this.explosion(e.g.k.x, e.g.k.y + e.g.a.h * 0.5, e.g.k.z, gross);
@@ -320,7 +341,7 @@ export class Kampfbild {
   }
 
   schritt(dt, schlacht, kamera, bosse = [], arena = null, licht = 1) {
-    this.knall.schritt(dt);
+    this.knall.schritt(dt); this.zerfallSchritt(dt);
     this.zeit += dt; this.kamPos = kamera.position; kamera.getWorldDirection(_bl); this.posen = 0;
     // Roboter
     for (const b of this.bilder.values()) {
