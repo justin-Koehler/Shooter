@@ -644,7 +644,7 @@ export class Schuss {
   sieg() { this.siegUhr = 1; }
   // F: er betrachtet das Gewehr von beiden Seiten; selten sieht er stattdessen ins Magazin, wirft die Münze oder lässt das Gewehr kreisen
   ruhe() { this.schau = null; }
-  inspiziere(nr = Math.random()) { if (!this.schau) this.schau = { t: 0, art: nr < 0.7 ? 'seiten' : nr < 0.8 ? 'magazin' : nr < 0.9 ? 'muenze' : 'kreis' }; }
+  inspiziere(nr = this.nurSeiten ? 0 : Math.random()) { if (!this.schau) this.schau = { t: 0, art: nr < 0.7 ? 'seiten' : nr < 0.8 ? 'magazin' : nr < 0.9 ? 'muenze' : 'kreis' }; }
   // Warten: nach ein paar ruhigen Sekunden prüft er das Magazin oder wirft eine Münze. Jede Eingabe bricht ab
   warten(dt, ruhig) {
     this.ruheUhr = ruhig ? (this.ruheUhr || 0) + dt : 0;
