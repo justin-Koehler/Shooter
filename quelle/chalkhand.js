@@ -51,6 +51,6 @@ export class Hand {
     const schnell = P === 'geworfen' || (P === 'schnipp' && sn > 0.8) || zu ? Math.min(1, dt * 34) : e; this.kipp = (this.kipp || 0) + (kipp - (this.kipp || 0)) * schnell; this.roll = (this.roll || 0) + (roll - (this.roll || 0)) * e; if (!this.T) { this._koerper(); if (!this.T) return; } this.T.teller.rotation.set(this.kipp, dreh, this.roll);
     this.finger.forEach((L, i) => { L.w = (L.w || 0) + (K[i] - (L.w || 0)) * schnell; const w = L.w; L[0].rotation.set(w * 1.3, 0, SPREIZ[i] * 1.6 * (1 - w)); L[1].rotation.x = w * 1.5; L[2].rotation.x = w * 1.1; });
     this.dw = (this.dw || 0) + (dau - (this.dw || 0)) * schnell; this.T.d0.rotation.set(this.dw * 0.7, -this.dw * 0.7, this.dw * 0.35); this.T.d1.rotation.set(this.dw * 0.35, -this.dw * 0.5, this.dw * 0.75);
-    this.U.uHell.value = zu ? 0.5 : P === 'griff' ? 0.12 + 0.1 * Math.sin(t * 16) : 0;
+    this.U.uHell.value = zu ? 0.5 : P === 'griff' ? 0.12 + 0.1 * Math.sin(t * 16) : 0; if (b.weh > 0) { this.U.uHell.value += 1.1 * b.weh / 0.16; this.T.teller.rotation.z += 0.12 * Math.sin(t * 70); }
   }
 }
