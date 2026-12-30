@@ -214,6 +214,8 @@ export class Schuss {
         if (!kopie.has(o.material)) { const m = o.material.clone(); m.emissive = new THREE.Color(0, 0, 0); kopie.set(o.material, m); this.koerperStoffe.push(m); }
         o.material = kopie.get(o.material);
       }); }
+    // hands and sleeves share their materials with cars and bins out in the city: own copies, or the gold veins of the ultimate crawl over the street
+    { const kopie = new Map(); blaster.traverse((o) => { if (!o.isMesh || !o.userData.hand || !o.material || Array.isArray(o.material)) return; if (!kopie.has(o.material)) kopie.set(o.material, o.material.clone()); o.material = kopie.get(o.material); }); }
     // a small LCD on the rifle (Justin, 10 Dec): the heat bonus in segment digits, SEC when the vent is ready
     const lc = document.createElement('canvas'); lc.width = 128; lc.height = 64;
     this.lcdC = lc; this.lcdTex = new THREE.CanvasTexture(lc); this.lcdTex.colorSpace = THREE.SRGBColorSpace;
@@ -393,12 +395,12 @@ export class Schuss {
     else c.copy(_glutA).lerp(_glutB, h * h).multiplyScalar(flacker);
     // the hot spots of the metal glow clearly (Justin, 10 Dec: the heat is shown by the rifle, not by a number):
     // dull red at the start, orange, then yellow, white at white heat; a soft light from the barrel lights the hand
-    const g = weiss ? 2.2 : (0.15 + h) * h * 2.6;
+    const g = weiss ? 1.1 : (0.15 + h) * h * 2.6;
     _glutMisch.copy(_glutBlech).lerp(_glutGelb, Math.max(0, (h - 0.45) / 0.55));
     for (const m of this.hitzeStoffe || []) { m.emissive.copy(weiss ? _glutBlechW : _glutMisch).multiplyScalar(g * flacker); }
-    const k = weiss ? 0.4 : h * h * h * h * 0.3;   // the body: dull red late, orange-white at white heat
+    const k = weiss ? 0.1 : h * h * h * h * 0.2;   // the body: dull red late, orange-white at white heat
     for (const m of this.koerperStoffe || []) { m.emissive.copy(weiss ? _glutBlechW : _glutBlech).multiplyScalar(k * flacker); }
-    if (this.hitzeLicht) { this.hitzeLicht.intensity = weiss ? 2.5 : h * h * 1.8; this.hitzeLicht.color.copy(weiss ? _glutBlechW : _glutMisch); }
+    if (this.hitzeLicht) { this.hitzeLicht.intensity = weiss ? 0.9 : h * h * 1.2; this.hitzeLicht.color.copy(weiss ? _glutBlechW : _glutMisch); }
   }
 
   // Die sechs Glutzellen an der Seite (Kinder zelle_0 … zelle_5): stand 0..6 mit Nachkommastelle.
