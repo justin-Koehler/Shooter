@@ -3,7 +3,7 @@
 // bar. Hits, White Heat and the end of a fight answer at once (on the next eighth note).
 // The old story missions keep their own music (musik.js: the hummed Lichterlied, Brask); it also steps in if the files are missing.
 import { Musik } from './musik.js';
-import { AKZENTE, EBENEN, FACH, LAENGE, RAND, RUN, SPUREN, STAND, TAKT, THEMA, akkord } from './musikdaten.js';
+import { ABSCHNITT, AKZENTE, EBENEN, FACH, LAENGE, MENUE, RAND, RATE, RUN, SPUREN, STAND, TAKT, THEMA, akkord } from './musikdaten.js';
 
 // --- style (section 10): variety counts, repeating the same trick does not. Rank 0 = D … 6 = PANTHEON
 export const RAENGE = ['D', 'C', 'B', 'A', 'S', 'SS', 'PANTHEON'];
@@ -35,27 +35,31 @@ export function mischung({ stufe = 0, rang = 0, ulti = false, boss = false }) {
   const m = Object.fromEntries(EBENEN.map((e) => [e, 0]));
   if (boss) stufe = Math.max(stufe, 2);
   if (ulti) stufe = 3;
-  m.flaeche = stufe >= 2 ? 0.6 : 1;
+  m.flaeche = stufe >= 2 ? 0.6 : 1.5;                      // alone it may be louder than inside the band
   if (stufe >= 1) { m.perkussion = stufe === 1 ? 0.7 : 0.85; m.bass = stufe === 1 ? 0.6 : 1; }
   if (stufe >= 2) {
     m.schlagzeug = 1;
     if (rang >= 1) m.perkussion = 1;                       // C more percussion
-    if (rang >= 2) m.synth = 0.45;                         // B short accents
-    if (stufe >= 3 || rang >= 5) m.synth = 1;              // a big group, SS
+    if (rang >= 2) m.gitarre = 0.6;                        // B guitars and short impulses
+    if (stufe >= 3 || rang >= 5) m.gitarre = 1;            // a big group, SS
     if (rang >= 3) m.held = 1;                             // A the hero's instruments
     if (rang >= 4) m.orchester = rang >= 6 ? 1 : 0.8;      // S the signature
   }
-  if (ulti) m.held = m.orchester = 1;
+  if (ulti) { m.held = 0.7; m.orchester = m.glut = 1; m.gitarre = 0.7; m.flaeche = 0; }   // White Heat has its own track on top; the calm layer makes room
   if (boss) { m.boss = 1; m.orchester = Math.max(m.orchester, 0.5); }
   return m;
 }
+
+// which take (0 or 1) of a stem plays in section nr. Counting the ones of a number gives a row that never repeats itself and never has
+// the same three times; every stem reads it from another place, so the band keeps meeting in new combinations
+export function fassung(datei, nr) { let n = nr + [...datei].reduce((a, c) => a + c.charCodeAt(0), 0) % 32, e = 0; while (n) { e += n & 1; n >>= 1; } return e % 2; }
 
 // layers → files: a merged file is as loud as its loudest layer; the boss file takes the place of the last one if the budget is full
 export function dateiPegel(m, plan) {
   const aus = {};
   for (const [d, ebenen] of Object.entries(plan.dateien)) aus[d] = ebenen.length > 1 && ebenen[0] === 'flaeche' ? 0.55 + 0.45 * m.bass : Math.max(...ebenen.map((e) => m[e]));   // the merged ground: quieter while it is calm
   const an = Object.keys(aus).filter((d) => aus[d] > 0);
-  if (an.length > plan.max) { const weg = an.filter((d) => d !== 'boss' && d !== 'schlagzeug').pop(); aus[weg] = 0; }
+  for (let zuviel = an.length - plan.max; zuviel > 0; zuviel--) { const i = Math.max(0, an.includes('flaeche') ? an.indexOf('flaeche') : an.findLastIndex((d) => d !== 'boss' && d !== 'schlagzeug')); aus[an[i]] = 0; an.splice(i, 1); }   // the calm layer goes first
   return aus;
 }
 
@@ -76,11 +80,13 @@ export class Musikdirektor extends Musik {
   lade() {
     if (this.ladend || typeof fetch === 'undefined') return this.ladend || Promise.resolve(false);
     const hol = (d) => fetch(`${this.url}run_${d}.mp3?v=${STAND}`).then((r) => { if (!r.ok) throw new Error(d); return r.arrayBuffer(); }).then((b) => { this.roh[d] = b; });
-    this.ladend = Promise.all([...Object.keys(this.spuren.dateien), 'akzente'].map(hol)).then(() => true).catch(() => { this.fehlt = true; return false; });
+    this.ladend = Promise.all([...Object.keys(this.spuren.dateien), ...this.spuren.zwei.map((d) => d + '_b'), 'akzente', 'schluss'].map(hol)).then(() => true).catch(() => { this.fehlt = true; return false; });
     return this.ladend;
   }
+  // decoded at RATE, whatever the sound card runs at
+  _decodiere(b) { const O = typeof OfflineAudioContext !== 'undefined' ? OfflineAudioContext : null; return (O ? new O(2, 1, RATE) : this.k.ctx).decodeAudioData(b); }
   _puffer() {
-    return this.decodiert || (this.decodiert = this.lade().then((ok) => ok && Promise.all(Object.keys(this.roh).map((d) => this.k.ctx.decodeAudioData(this.roh[d]).then((p) => { this.roh[d] = p; }))).then(() => true)).catch(() => { this.fehlt = true; return false; }));
+    return this.decodiert || (this.decodiert = this.lade().then((ok) => ok && Promise.all(Object.keys(this.roh).map((d) => this._decodiere(this.roh[d]).then((p) => { this.roh[d] = p; }))).then(() => true)).catch(() => { this.fehlt = true; return false; }));
   }
 
   _knoten() {
@@ -93,23 +99,42 @@ export class Musikdirektor extends Musik {
     return true;
   }
 
-  // --- the menu: the main theme, streamed (2:20 would be 54 MB decoded)
-  menue() {
-    this.imMenue = true; this._stemsAus(0.3);
-    this.lade();
+  // --- the menu: the main theme once (streamed: 2:20 would be 36 MB decoded), then its quiet version as an exact loop.
+  // vorspann: true plays the theme from the start again (the intro film), false goes straight to the loop
+  menue({ vorspann = !this.gehoert } = {}) {
+    if (this.imMenue && !(vorspann && this.gehoert)) { if (this.thema && this.thema.paused && !this.schleife && this.themaLaeuft) this.thema.play().catch(() => {}); return; }
+    this._stemsAus(0.3); this.lade();
     if (!this._knoten() || this.fehlt) return;
+    const c = this.k.ctx, t = c.currentTime; this.imMenue = true;
+    if (!this.themaG) { this.themaG = c.createGain(); this.themaG.gain.value = 0; this.themaG.connect(this.haupt); }
+    this.themaG.gain.cancelScheduledValues(t); this.themaG.gain.setTargetAtTime(1, t, 0.4);
+    this._ladeSchleife();
+    if (!vorspann) { this._schleifeAn(0.8); return; }
+    this._schleifeAus(0.2); this.gehoert = true; this.themaLaeuft = true;
     if (!this.thema) {
-      const a = this.thema = new Audio(`${this.url}${THEMA}.mp3?v=${STAND}`); a.loop = true; a.preload = 'auto';
-      this.themaG = this.k.ctx.createGain(); this.themaG.gain.value = 0; this.k.ctx.createMediaElementSource(a).connect(this.themaG); this.themaG.connect(this.haupt);
+      const a = this.thema = new Audio(`${this.url}${THEMA}.mp3?v=${STAND}`); a.preload = 'auto'; c.createMediaElementSource(a).connect(this.themaG);
+      a.addEventListener('timeupdate', () => { if (this.imMenue && this.themaLaeuft && a.currentTime > a.duration - 4) { this.themaLaeuft = false; this._schleifeAn(3); } });   // the city of the ending becomes the city of the loop
     }
-    const t = this.k.ctx.currentTime; this.themaG.gain.cancelScheduledValues(t); this.themaG.gain.setTargetAtTime(1, t, 0.4);
-    if (this.thema.paused) { this.thema.currentTime = 0; this.thema.play().catch(() => {}); }
+    this.thema.currentTime = 0; this.thema.play().catch(() => {});
   }
+  // seconds into the main theme while it plays, for pictures that follow it (doku/umsetzung.md); null: it does not play
+  themaZeit() { return this.imMenue && this.themaLaeuft && this.thema && !this.thema.paused ? this.thema.currentTime : null; }
+  _ladeSchleife() {
+    return this.menueLadend || (this.menueLadend = fetch(`${this.url}${MENUE.datei}.mp3?v=${STAND}`).then((r) => { if (!r.ok) throw new Error('menu'); return r.arrayBuffer(); }).then((b) => { this.menueRoh = b; }).catch(() => { this.menueLadend = null; }));
+  }
+  _schleifeAn(einblenden) {
+    this._ladeSchleife().then(() => this.menueRoh && this._decodiere(this.menueRoh.slice(0))).then((p) => {
+      if (!p || !this.imMenue || this.schleife || this.themaLaeuft) return;
+      const c = this.k.ctx, q = c.createBufferSource(), g = c.createGain(), t = c.currentTime; q.buffer = p; q.loop = true; q.loopStart = RAND; q.loopEnd = RAND + MENUE.laenge;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + einblenden); q.connect(g); g.connect(this.themaG); q.start(t, RAND); this.schleife = { q, g };
+    }).catch(() => {});
+  }
+  _schleifeAus(zeit) { const s = this.schleife; this.schleife = null; if (s) { const t = this.k.ctx.currentTime; s.g.gain.cancelScheduledValues(t); s.g.gain.setTargetAtTime(0, t, zeit / 4); s.q.stop(t + zeit * 1.5); } }
   _themaAus() {
-    this.imMenue = false;
-    if (!this.thema || this.thema.paused) return;
-    const t = this.k.ctx.currentTime; this.themaG.gain.cancelScheduledValues(t); this.themaG.gain.setTargetAtTime(0, t, 0.25);
-    setTimeout(() => { if (!this.imMenue) this.thema.pause(); }, 1200);
+    if (!this.imMenue) return;
+    this.imMenue = this.themaLaeuft = false;
+    const t = this.k.ctx.currentTime; this.themaG.gain.cancelScheduledValues(t); this.themaG.gain.setTargetAtTime(0, t, 0.25); this._schleifeAus(1.2);
+    if (this.thema) setTimeout(() => { if (!this.imMenue) this.thema.pause(); }, 1200);
   }
 
   // --- start and stop. summen: the old mission 1, the city hums (musik.js)
@@ -129,16 +154,27 @@ export class Musikdirektor extends Musik {
     const c = this.k.ctx; this._stemsAus(0.05); this.t0 = t0; this.quellen = {}; this.pegel = {}; this.runter = 0; this.warKampf = false; this.stufe = 0;
     this.senke.gain.cancelScheduledValues(0); this.senke.gain.setValueAtTime(1, c.currentTime);
     for (const d of Object.keys(this.spuren.dateien)) {
-      const q = c.createBufferSource(), g = c.createGain(); q.buffer = this.roh[d]; q.loop = true; q.loopStart = RAND; q.loopEnd = RAND + LAENGE;
-      g.gain.value = 0; q.connect(g); g.connect(this.senke); q.start(t0, RAND); this.quellen[d] = { q, g }; this.pegel[d] = 0;
+      const g = c.createGain(); g.gain.value = 0; g.connect(this.senke); this.pegel[d] = 0;
+      const fassungen = (this.spuren.zwei.includes(d) ? [d, d + '_b'] : [d]).map((n, i) => {
+        const q = c.createBufferSource(), w = c.createGain(); q.buffer = this.roh[n]; q.loop = true; q.loopStart = RAND; q.loopEnd = RAND + LAENGE;
+        w.gain.value = this.spuren.zwei.includes(d) && i !== fassung(d, 0) ? 0 : 1; q.connect(w); w.connect(g); q.start(t0, RAND); return { q, w };
+      });
+      this.quellen[d] = { g, fassungen };
     }
-    this._stelle(mischung({}), t0, einblenden / 3);
+    this.nr = 0; this._stelle(mischung({}), t0, einblenden / 3);
+  }
+  // every eight bars the stems with two takes choose again: the same fight does not sound the same for long
+  _wechsle() {
+    const nr = Math.floor((this.k.ctx.currentTime + 1 - this.t0) / ABSCHNITT);
+    if (nr <= this.nr) return;
+    this.nr = nr; const t = this.t0 + nr * ABSCHNITT;
+    for (const [d, { fassungen: f }] of Object.entries(this.quellen)) if (f.length > 1) { const b = fassung(d, nr); f.forEach((x, i) => { x.w.gain.cancelScheduledValues(t - 0.02); x.w.gain.setTargetAtTime(i === b ? 1 : 0, t - 0.012, 0.004); }); }
   }
   _stemsAus(zeit) {
-    const Q = this.quellen; this.quellen = null;
+    const Q = this.quellen; this.quellen = null; this._schlussAus();
     if (!Q) return;
     const t = this.k.ctx.currentTime;
-    for (const { q, g } of Object.values(Q)) { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, zeit / 4); q.stop(t + zeit * 1.5); }
+    for (const { g, fassungen } of Object.values(Q)) { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, zeit / 4); for (const { q } of fassungen) q.stop(t + zeit * 1.5); }
   }
   // bring every file to its level from time ab on (tc: how fast)
   _stelle(m, ab, tc, nurRunter = false) {
@@ -174,6 +210,8 @@ export class Musikdirektor extends Musik {
     const c = this.k.ctx, jetzt = c.currentTime, S = this.stil, stufe = this.zwang != null ? this.zwang : gefahr(l), rang = S.rang;
     if (l.bereit && !this.warBereit) this._akzent('bereit', raster(jetzt, this.t0, 1), 0.55);
     this.warBereit = !!l.bereit;
+    this._wechsle();
+    if (jetzt < (this.endeBis || 0)) { if (!(stufe >= 2 || l.boss || l.ulti)) return; this._schlussAus(); }   // the end of a mission plays out, unless a new fight begins
     const kampf = stufe >= 2 || l.boss, m = mischung({ stufe, rang, ulti: l.ulti, boss: l.boss });
     if (kampf && rang > this.letzte.rang && !l.ulti) this._akzent('rang', raster(jetzt, this.t0, 1), 0.5, [1, 1, 1.189, 1.335, 1.498, 1.782, 2][rang]);
     // the last robot is down: a closing hit, the drums stop with it, bass and tools fade over the next bars
@@ -185,7 +223,7 @@ export class Musikdirektor extends Musik {
     if (kampf) this.warKampf = true;
     // up: on the next half bar. Down: only when it stays calmer for a while, on the next bar
     const neu = dateiPegel(m, this.spuren), hoch = Object.keys(neu).some((d) => neu[d] > this.pegel[d] + 0.01), tief = Object.keys(neu).some((d) => neu[d] < this.pegel[d] - 0.01);
-    if (hoch) { this._stelle(this._mindestens(m), raster(jetzt, this.t0, 4), 0.02); }
+    if (hoch) { this._stelle(l.ulti ? m : this._mindestens(m), raster(jetzt, this.t0, 4), 0.02); }
     if (!tief) this.runter = 0;
     else if ((this.runter += l.dt || 0.25) >= HALTEN) { this._stelle(m, raster(jetzt, this.t0, 8), 0.35); this.runter = 0; }
     this.stufe = stufe; this.letzte = { stufe, rang };
@@ -204,6 +242,7 @@ export class Musikdirektor extends Musik {
   ulti(held) {
     if (this.alt) { super.ulti(held); return; }
     if (!this.quellen) return;
+    this._schlussAus();
     const t = this.k.ctx.currentTime, los = raster(t, this.t0, 1, 0.36), g = this.senke.gain;
     g.cancelScheduledValues(t); g.setTargetAtTime(0.06, t, 0.03); g.setValueAtTime(1, los);
     this._akzent('glut' + this._akkord(los), los, 1); this._stelle(mischung({ ulti: true, rang: 6 }), los, 0.01); this.runter = 0; this.warKampf = true;
@@ -212,9 +251,18 @@ export class Musikdirektor extends Musik {
   finale(gross = true) {
     if (this.alt || !this.quellen || this.k.ctx.currentTime < this.t0) return false;
     const t = raster(this.k.ctx.currentTime, this.t0, 1);
-    this._akzent((gross ? 'glut' : 'ende') + this._akkord(t), t, 1); this._stelle(mischung({}), t, 0.05);
+    if (gross) this._akzent('glut' + this._akkord(t), t, 1);
+    // six bars: the last hit rings, a warm bass stays, the piano has the motif, Brooklyn comes back
+    const p = this.roh.schluss;
+    if (p && p.duration) {
+      const c = this.k.ctx, q = c.createBufferSource(), g = c.createGain(); this._schlussAus(); q.buffer = p; g.gain.value = 1.3; q.connect(g); g.connect(this.haupt); q.start(gross ? t + 2 * RUN.schritt : t); this.ende = { q, g };
+      this.endeBis = t + 5 * TAKT;
+      for (const [d, { g: { gain } }] of Object.entries(this.quellen)) { gain.cancelScheduledValues(t); gain.setTargetAtTime(0, t, 0.05); this.pegel[d] = 0; }
+      const d = this.quellen.flaeche ? 'flaeche' : 'grund'; this.pegel[d] = dateiPegel(mischung({}), this.spuren)[d]; this.quellen[d].g.gain.setTargetAtTime(this.pegel[d], this.endeBis, 1);
+    } else this._stelle(mischung({}), t, 0.05);
     this.warKampf = false; this.runter = 0; this.letzte = { stufe: 0, rang: this.stil.rang }; return true;
   }
+  _schlussAus() { const e = this.ende; this.ende = null; this.endeBis = 0; if (e) { const t = this.k.ctx.currentTime; e.g.gain.cancelScheduledValues(t); e.g.gain.setTargetAtTime(0, t, 0.2); e.q.stop(t + 1.2); } }
   // what the player did: 'abschuss' | 'kopf' | 'trick' | 'finisher' | 'elite' (name: which trick)
   tat(art, name) { this.stil.tat(art, name); }
   getroffen(schaden) { this.stil.getroffen(schaden); }
