@@ -1,6 +1,6 @@
 # Gemeinsamer Charaktershader: Festlegung vor dem Bau
 
-**Stand 30.12.2026, 16:30:** geplant, noch kein Code. Neuere Werte von Justin stehen unten im Abgleich mit Character Art Direction 3.0 und gehen vor. Gebaut wird nach dem Webseiten-Upload. Grundlage: [Character Design Bible](../vorgaben/character-design-bible.md), Abschnitte 11 bis 13. Alles, was dort nicht steht, ist **Vorschlag des Art Directors**.
+**Stand 30.12.2026, 17:20:** gebaut, zuerst für Funke (`COMIC_MEISTER` in `quelle/comic.js`, wer ihn nutzt: `MEISTER` in `quelle/modelle.js`, Werte je Material: `STOFFE`). Die Prüfung durch die QA steht aus. Neuere Werte von Justin stehen unten im Abgleich mit Character Art Direction 3.0 und gehen vor. Grundlage: [Character Design Bible](../vorgaben/character-design-bible.md), Abschnitte 11 bis 13. Alles, was dort nicht steht, ist **Vorschlag des Art Directors**.
 
 ## Ziel
 Alle Helden stehen im selben Licht: vier Helligkeitsstufen, gleiche Schattenfarben, gleiche Lichtkanten. Gesichter treffen die weiche, gemalte Schattierung von Oris Gesicht. Eine Figur, die sich dreht, behält ihr Licht aus der Szene.
@@ -41,6 +41,13 @@ Alle Helden stehen im selben Licht: vier Helligkeitsstufen, gleiche Schattenfarb
 3. alle vier Grafikstufen angesehen wurden und der Rauchtest ohne Meldung läuft,
 4. die Gegner erkennbar bleiben und Himmel, Sonne und Stadt unverändert aussehen,
 5. die QA die Bildzeit vorher und nachher gemessen hat.
+
+# So ist er gebaut
+- **Nur für Figuren in `MEISTER`.** Gegner, Bewohner und die übrigen Helden behalten ihren Shader, bis ihre Texturen ohne gemaltes Licht da sind. Neu für alle Figuren sind nur Breite und Farbe der Konturen (`bild.js`).
+- **Schatten:** Im Schatten der Stadt bleibt die Form lesbar, höchstens die zweite Stufe. Darüber liegt Violett, von oben kühles Himmelslicht. Haut und Augen bekommen etwas Gesichtslicht. Ohne Sonne (Regen, Nacht, Innenraum) gilt alles als Schatten.
+- **Raster:** haftet an der Figur, erst ab Mittel, bis 14 m, im Gefecht kräftiger.
+- **Menü:** Hauptlicht von links, violettes Gegenlicht halb so stark wie bisher.
+- **Noch offen:** Funkes Texturen enthalten weiter gemaltes Licht (Character Artist). Bildzeit auf echter Grafikkarte ungemessen. Raster in Bewegung ungeprüft. Die Waffe in der Ich-Sicht ist unverändert.
 
 # Abgleich mit Character Art Direction 3.0
 Justin, 30.12., 16:16. Seine Werte gelten, wo sie neuer sind. Begonnen wird nach dem Upload, zuerst an Funke. Formen, Skelett und Texturen baut der Character Artist, Shader, Licht und Einbau der Art Director.
