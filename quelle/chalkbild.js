@@ -11,6 +11,7 @@ import { Wandbild } from './doodlekunst.js';
 import { KUNST, Wurf, Knall, vorladen } from './chalkkunst.js';
 import { Hand } from './chalkhand.js';
 import { LochBild } from './chalklochbild.js';
+import { farbLagen } from './chalkfarbe.js';
 
 KUNST.hand = Hand;
 
@@ -87,7 +88,7 @@ export class Chalkbild {
     for (const g of [G, this.linksG]) g.traverse((o) => { o.frustumCulled = false; o.castShadow = false; });
     // ---- Welt
     const W = this.welt = new THREE.Group(); W.visible = false; scene.add(W);
-    this.klecksM = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ map: kreideBild('wolke', 128, 128, 1), transparent: true, alphaTest: 0.35, roughness: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), KLECKS_N);
+    this.farbZeit = { value: 0 }; this.lagen = farbLagen(KLECKS_N, this.farbZeit); this.klecksM = this.lagen.farbe; this.lagen.tusche.frustumCulled = false; W.add(this.lagen.tusche);
     this.kugelM = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.055, 1).scale(1, 1, 3.4), new THREE.MeshBasicMaterial({ toneMapped: false }), KUGEL_N);
     for (const m of [this.klecksM, this.kugelM]) { m.frustumCulled = false; for (let i = 0; i < m.count; i++) { m.setMatrixAt(i, _m.makeScale(0, 0, 0)); m.setColorAt(i, _f.set('#fff')); } W.add(m); }
     this.kleckse = Array.from({ length: KLECKS_N }, () => ({ rest: 0 })); this.klecksNr = 0;
@@ -105,7 +106,7 @@ export class Chalkbild {
   }
 
   // ---------- Farbe in der Welt
-  klecks(p, n, farbe, gross = 0.4, dauer = 14, wirkt = 0) { const i = this.klecksNr = (this.klecksNr + 1) % KLECKS_N, k = this.kleckse[i]; k.rest = dauer; k.gross = gross; k.wirkt = wirkt; k.farbe = farbe; k.p = _a.copy(p).addScaledVector(n, 0.012 + (i % 9) * 0.0016).clone(); k.q = new THREE.Quaternion().setFromUnitVectors(VORN, _b.copy(n).normalize()).multiply(_q.setFromAxisAngle(VORN, Math.random() * 6.283)); k.t = 0; this.klecksM.setColorAt(i, _f.set(HEX[farbe])); this.klecksM.instanceColor.needsUpdate = true; }
+  klecks(p, n, farbe, gross = 0.4, dauer = 14, wirkt = 0) { const i = this.klecksNr = (this.klecksNr + 1) % KLECKS_N, k = this.kleckse[i]; k.rest = dauer; k.gross = gross; k.wirkt = wirkt; k.farbe = farbe; k.p = _a.copy(p).addScaledVector(n, 0.012 + (i % 9) * 0.0016).clone(); const wand = Math.abs(n.y) < 0.5; k.q = wand ? new THREE.Quaternion().setFromAxisAngle(OBEN, Math.atan2(n.x, n.z)) : new THREE.Quaternion().setFromUnitVectors(VORN, _b.copy(n).normalize()); k.q.multiply(_q.setFromAxisAngle(VORN, wand ? (Math.random() - 0.5) * 0.3 : Math.random() * 6.283)); k.t = 0; k.form = wand ? 3 : i % 3; this.lagen.setze(i, k.form, 0); this.klecksM.setColorAt(i, _f.set(HEX[farbe])); this.klecksM.instanceColor.needsUpdate = true; }
   // ein Stoß aus der Dose: Farbnebel, der sich öffnet und an der getroffenen Stelle endet
   sprueh(p, d, farbe, weit) { for (let i = 0; i < 2; i++) { const q = this.nebel[this.nebelNr = (this.nebelNr + 1) % NEBEL_N]; q.t = -i * 0.03; q.weit = weit; q.material.color.set(HEX[(farbe + (i && Math.random() < 0.3 ? 1 : 0)) % 3]); q.material.rotation = Math.random() * 6; q.ab = (q.ab || V()).copy(p); q.v.set((Math.random() - 0.5) * 0.22, (Math.random() - 0.5) * 0.22, (Math.random() - 0.5) * 0.22).add(d).normalize(); q.visible = false; } }
   loch(L) { const l = new LochBild(L); L.bild = l; this.loecher.push(l); this.scene.add(l.o); }
@@ -188,7 +189,8 @@ export class Chalkbild {
     // Farbkugeln: starten an der Mündung und schwenken auf die Schusslinie
     for (let i = 0; i < KUGEL_N; i++) { const s = z.schuesse[i]; if (!s) { this.kugelM.setMatrixAt(i, _m.makeScale(0, 0, 0)); continue; } const w = Math.max(0, 1 - s.t * CHALK.auge.tempo / 14); this.kugelM.setMatrixAt(i, _m.compose(_a.copy(s.p).addScaledVector(s.ab, w), _q.setFromUnitVectors(VORN, s.d), _s.setScalar(1 + 0.25 * Math.sin(t * 40 + i)))); this.kugelM.setColorAt(i, _f.set(HEX[s.farbe])); }
     this.kugelM.instanceMatrix.needsUpdate = this.kugelM.instanceColor.needsUpdate = true;
-    for (let i = 0; i < KLECKS_N; i++) { const k = this.kleckse[i]; if (k.rest <= 0) { if (k.da) { k.da = false; this.klecksM.setMatrixAt(i, _m.makeScale(0, 0, 0)); this.neuK = true; } continue; } k.rest -= dt; k.t += dt; if (k.wirkt && k.t > k.wirkt) { k.wirkt = 0; this.klecksM.setColorAt(i, _f.set(HEX[k.farbe]).lerp(_matt, 0.55)); this.klecksM.instanceColor.needsUpdate = true; }   // getrocknet: nur noch Graffiti
+    this.farbZeit.value += dt;
+    for (let i = 0; i < KLECKS_N; i++) { const k = this.kleckse[i]; if (k.rest <= 0) { if (k.da) { k.da = false; this.klecksM.setMatrixAt(i, _m.makeScale(0, 0, 0)); this.neuK = true; } continue; } k.rest -= dt; k.t += dt; if (k.wirkt && k.t > k.wirkt) { k.wirkt = 0; this.lagen.setze(i, k.form, 1); this.klecksM.setColorAt(i, _f.set(HEX[k.farbe]).lerp(_matt, 0.55)); this.klecksM.instanceColor.needsUpdate = true; }   // getrocknet: nur noch Graffiti
       const g = k.gross * 2 * Math.min(1, 0.3 + k.t * 9) * Math.min(1, k.rest); if (k.g !== g) { k.g = g; k.da = true; this.klecksM.setMatrixAt(i, _m.compose(k.p, k.q, _s.setScalar(g))); this.neuK = true; } }
     if (this.neuK) { this.neuK = false; this.klecksM.instanceMatrix.needsUpdate = true; }
     for (const g of this.knaelle) { if (!g.visible) continue; g.t += dt; const q = g.t / 0.5; if (q > 1) { g.visible = false; continue; } const a = 1 - (1 - q) ** 3; g.children.forEach((s) => { s.position.set(s.w[0] * g.r * 0.45 * a, s.w[1] * g.r * 0.6 * a, s.w[2] * g.r * 0.45 * a); s.scale.setScalar(g.r * (0.35 + 1.15 * a)); s.material.opacity = 1 - q * q; }); }
