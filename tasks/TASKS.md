@@ -155,6 +155,7 @@ Die Reihenfolge ist unser Vorschlag.
 ## Story Designer
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
+| P0 | [Erste 20 Minuten](../doku/missions/erste-20-minuten.md): AEGIS zuerst als Helfer, Kampf auf der fahrenden Hochbahn (Justin, 30.12.) | läuft |
 | P1 | Startfilm und Erzähler auf den Morgen um 08:42 umstellen (PR 27) | fertig, wartet auf Justins Urteil |
 | P1 | Missionen 04 bis 12, danach 13 bis 20 | geplant |
 | P2 | Missionen, die Helden freischalten | geplant |
