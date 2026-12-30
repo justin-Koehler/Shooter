@@ -28,7 +28,7 @@ export class Anzeige {
     this.hud.className = (this.hud.className.replace(/\s*held-\w+/g, '') + ' held-' + h.id).trim();
     this.hud.classList.toggle('ulti-eigen', h.super.ladung === 'eigen');
     this.hud.style.setProperty('--heldfarbe', h.farbe);
-    $('leben-name').textContent = h.name.toUpperCase(); $('leben-bild').innerHTML = h.id === 'funke' ? PORTRAET : ''; $('super-name').textContent = h.super.name;
+    $('leben-name').textContent = h.name.toUpperCase(); $('leben-bild').innerHTML = h.id === 'funke' ? PORTRAET : h.portraet || ''; $('super-name').textContent = h.super.name;
     $('ausdauer').style.display = h.ausdauer === false ? 'none' : '';   // bible v2: Funke has no stamina
     $('waffe-name').textContent = h.waffe;
     $('waffe-bild').innerHTML = h.waffenbild || WAFFENBILD[h.id] || WAFFENBILD.funke; $('waffe-bild').title = h.waffe;

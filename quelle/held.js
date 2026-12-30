@@ -16,6 +16,8 @@ export class Held {
       if (this.ausdauer >= kosten) { this.ausdauer -= kosten; this.atem = 0.9; this.geblockt = true; w *= 0.1; }
       else { this.ausdauer = 0; this.erschoepft = true; this.atem = 1.2; this.block = false; w *= 0.6; }
     }
+    // schirm(w): Schild des Helden (Ballasts Notbremsung), liefert den Rest
+    if (this.schirm && w > 0) { const r = this.schirm(w); if (r <= 0) { this.geblockt = true; return true; } w = r; }
     // armour (yellow, Funke 25): halves the damage while it lasts; what it can't hold goes to health in full
     if (this.panzer > 0 && w > 0) {
       const halb = w / 2;

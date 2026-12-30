@@ -355,3 +355,25 @@ body.handy #combo { bottom: auto; top: max(114px, calc(env(safe-area-inset-top) 
 
 /* ---- the hero stands in the city (menuebuehne.js): the box on the right only catches the mouse and carries the name */
 body.buehne #m-held .bild { visibility: hidden; }
+/* ---------- Ballast: flywheels, speed and brake at the bottom, bracket crosshair (ballastbild.js) ---------- */
+#hud.held-ballast #munition, #hud.held-ballast #ladeleiste, #hud.held-ballast #super { display: none; }   /* the flywheels are his ultimate cells */
+#ballast { position: absolute; left: 50%; bottom: 20px; width: 190px; margin-left: -95px; text-align: center; color: #fff; pointer-events: none; }
+#ballast[hidden], #hud:not(.held-ballast) #ballast, body.film #ballast { display: none; }
+#ballast svg { display: block; width: 100%; overflow: visible; }
+#ballast path { fill: none; } #ballast .grund { stroke: rgba(10, 15, 28, 0.6); stroke-width: 11; }
+#ballast .tempo { stroke: #fff; stroke-width: 6; stroke-dasharray: 0 200; } #ballast.heiss .tempo { stroke: #ff7a1f; filter: drop-shadow(0 0 5px #ff7a1f); }
+#ballast .kraft { stroke: var(--tuerkis, #3fe0d0); stroke-width: 2; stroke-dasharray: 0 200; transform: translate(0, -9px); } #ballast.schild .kraft { stroke-width: 4; }
+#ballast .kette { stroke: rgba(255, 255, 255, 0.4); stroke-width: 2; }
+#ballast .rand { fill: rgba(10, 15, 28, 0.78); stroke: rgba(255, 255, 255, 0.65); stroke-width: 2; } #ballast .lauf path { fill: rgba(255, 255, 255, 0.45); }
+#ballast .an .rand { stroke: #ff7a1f; } #ballast .an .lauf path { fill: #ff9a3f; }
+#ballast.bereit .rand, #ballast.ulti .rand { stroke: var(--gold, #ffc93c); } #ballast.bereit .lauf path, #ballast.ulti .lauf path { fill: var(--gold, #ffc93c); }
+#ballast b { display: inline-block; margin-top: -24px; font: italic 900 34px/1 var(--schrift); font-variant-numeric: tabular-nums; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7); }
+#ballast small { margin-left: 5px; font: italic 700 12px/1 var(--schrift); opacity: 0.8; text-shadow: 0 1px 4px #000; }
+#ballast em { display: block; height: 16px; font: italic 800 14px/16px var(--schrift); letter-spacing: 0.05em; text-shadow: 0 1px 4px #000; } #ballast.schild em { color: var(--tuerkis, #3fe0d0); } #ballast.heiss em { color: #ff9a3f; } #ballast.bereit em, #ballast.ulti em { color: var(--gold, #ffc93c); }
+.b-klammer { display: none; } #hud.held-ballast #kreuz i { display: none; } #hud.held-ballast #kreuz b { width: 4px; height: 4px; left: -2px; top: -2px; border-radius: 50%; }
+#hud.held-ballast .b-klammer { display: block; } .b-klammer::before, .b-klammer::after { content: ''; position: absolute; box-sizing: border-box; width: 8px; height: 26px; top: -13px; border: 2.5px solid #fff; filter: drop-shadow(0 0 1.5px rgba(8, 12, 22, 0.95)); transition: transform 0.09s, border-color 0.09s; }
+.b-klammer::before { border-right: none; left: calc(-8px - var(--spalt)); } .b-klammer::after { border-left: none; left: var(--spalt); }
+#kreuz.b-ziel .b-klammer::before { border-color: var(--tuerkis, #3fe0d0); transform: translateX(4px); } #kreuz.b-ziel .b-klammer::after { border-color: var(--tuerkis, #3fe0d0); transform: translateX(-4px); }
+#kreuz.b-dran .b-klammer::before { border-color: #ffb21f; transform: translateX(8px); } #kreuz.b-dran .b-klammer::after { border-color: #ffb21f; transform: translateX(-8px); }
+body.handy #ballast { width: 128px; margin-left: -64px; bottom: max(6px, env(safe-area-inset-bottom)); } body.handy #ballast b { font-size: 24px; margin-top: -18px; }
+body.handy #hud.held-ballast #t-laden, body.handy #hud.held-ballast #t-wechsel, body.handy:has(#hud.held-ballast) #t-laden, body.handy:has(#hud.held-ballast) #t-wechsel { display: none; }   /* no magazine, no axe */
