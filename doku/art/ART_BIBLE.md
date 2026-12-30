@@ -1,6 +1,6 @@
 # Art Bible: was heute gilt
 
-Der Stil heißt „Painted Fracture“: eine gemalt wirkende 3D-Comicwelt. Diese Datei ist die Kurzfassung mit den geklärten Widersprüchen. Ausführlich: [Art Bible](../artbible.md) (13:35), [Umgebung](../vorgaben/umgebung-review.md) (14:29), [Spielersicht](../vorgaben/spielersicht.md) (14:55), [Character Design Bible](../vorgaben/character-design-bible.md) (15:07). Technik: [stil.md](../stil.md).
+Der Stil heißt „Painted Fracture“: eine gemalt wirkende 3D-Comicwelt. Diese Datei ist die Kurzfassung mit den geklärten Widersprüchen. Ausführlich: [Art Bible](../artbible.md) (13:35), [Umgebung](../vorgaben/umgebung-review.md) (14:29), [Spielersicht](../vorgaben/spielersicht.md) (14:55), [Character Design Bible](../vorgaben/character-design-bible.md) (15:07). Technik: [stil.md](../stil.md). Geplant: [gemeinsamer Charaktershader](charaktershader.md).
 
 ## Maßstab
 | Bereich | Referenz |

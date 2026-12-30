@@ -45,7 +45,8 @@ def baue(S, ziel, teile, mass, extra=None, ferne=.24):
         i = np.nonzero(vt == ti)[0]
         if not len(i): continue
         kn = t.knochen if t.name != 'klinge' else 'klinge'
-        if kn[:6] == 'schoss': w = weich(zh - .02, zh - .20, V[i, 2]); G[i, idx[kn]] = w; G[i, idx['rumpf']] = 1 - w
+        if kn[:6] == 'schoss':   # Bahnen, die bis über die Brust reichen, folgen oben der Wirbelsäule
+            w = weich(zh - .02, zh - .20, V[i, 2]); hz = V[i, 2]; G[i, idx[kn]] = w; b1 = weich(zh, zh + .10, hz); b2 = weich(zh + .10, zh + .26, hz); G[i, idx['rumpf']] = (1 - w) * (1 - b1); G[i, idx['bauch']] = (1 - w) * b1 * (1 - b2); G[i, idx['brust']] = (1 - w) * b1 * b2
         elif kn == 'gurt':                                         # Schultergurt: folgt nur dem Rumpf
             h1, h2 = J['spine_01'][2], J['spine_02'][2]; w = np.clip((V[i, 2] - J['pelvis'][2]) / (h1 - J['pelvis'][2]), 0, 1); u = np.clip((V[i, 2] - h1) / (h2 + .08 - h1), 0, 1); G[i, idx['rumpf']] = 1 - w; G[i, idx['bauch']] = w * (1 - u); G[i, idx['brust']] = w * u
         elif kn in ('koerper', 'tuch'):

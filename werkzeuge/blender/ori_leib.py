@@ -11,16 +11,16 @@ def ziele():
          MA + 'asian-male-young': .58, MA + 'asian-male-old': .06, MA + 'caucasian-male-young': .36,
          'torso/torso-vshape-incr': .55, 'torso/measure-shoulder-dist-incr': .35, 'torso/measure-waist-circ-decr': .70, 'torso/torso-muscle-pectoral-incr': .25, 'torso/torso-muscle-dorsi-incr': .3, 'hip/hip-scale-horiz-decr': .35,
          # Kopf: schmal und lang, harter Kiefer, hohe Wangenknochen, gerade schmale Nase
-         'head/head-rectangular': .35, 'head/head-fat-decr': .80, 'head/head-scale-horiz-decr': .12, 'head/head-scale-vert-incr': .0, 'head/head-angle-out': .15,
-         'chin/chin-width-decr': .45, 'chin/chin-prominent-incr': .60, 'chin/chin-bones-incr': .75, 'chin/chin-height-incr': .0, 'chin/chin-cleft-incr': .15,
-         'nose/nose-scale-horiz-decr': .55, 'nose/nose-hump-incr': .08, 'nose/nose-scale-depth-incr': .30, 'nose/nose-scale-vert-decr': .15, 'nose/nose-width1-decr': .45, 'nose/nose-greek-incr': .45,
+         'head/head-rectangular': .20, 'head/head-square': .10, 'head/head-fat-decr': .78, 'head/head-age-decr': .20, 'head/head-scale-horiz-decr': .12, 'head/head-scale-vert-incr': .0, 'head/head-angle-out': .15,
+         'chin/chin-width-decr': .12, 'chin/chin-prominent-incr': .80, 'chin/chin-prognathism-incr': .12, 'chin/chin-bones-incr': .80, 'chin/chin-height-decr': .12, 'chin/chin-cleft-decr': .0, 'chin/chin-cleft-incr': .15,
+         'nose/nose-scale-horiz-decr': .55, 'nose/nose-hump-decr': .10, 'nose/nose-scale-depth-incr': .30, 'nose/nose-scale-vert-decr': .15, 'nose/nose-width1-decr': .45, 'nose/nose-greek-incr': .30, 'nose/nose-point-up': .12,
          'neck/neck-scale-horiz-incr': .25, 'neck/neck-scale-depth-incr': .2, 'neck/measure-neck-height-incr': .15,
          'mouth/mouth-upperlip-volume-decr': .15, 'mouth/mouth-lowerlip-volume-decr': .0, 'mouth/mouth-trans-up': .25, 'mouth/mouth-scale-horiz-incr': .0, 'mouth/mouth-cupidsbow-incr': .75, 'mouth/mouth-philtrum-volume-incr': .3, 'mouth/mouth-scale-vert-incr': .25,
-         'forehead/forehead-temple-decr': .35, 'forehead/forehead-scale-vert-decr': .5, 'eyebrows/eyebrows-trans-down': .55, 'eyebrows/eyebrows-trans-forward': .65, 'eyebrows/eyebrows-angle-up': .35,
-         'browDownLeft': .80, 'browDownRight': .95, 'eyeSquintLeft': .24, 'eyeSquintRight': .34, 'mouthFrownLeft': .22, 'mouthFrownRight': .08}
+         'forehead/forehead-temple-decr': .35, 'forehead/forehead-scale-vert-decr': .5, 'eyebrows/eyebrows-trans-down': .55, 'eyebrows/eyebrows-trans-forward': .65, 'eyebrows/eyebrows-angle-up': .75,
+         'browDownLeft': .30, 'browDownRight': .52, 'browOuterUpLeft': .34, 'eyeSquintLeft': .16, 'eyeSquintRight': .24, 'mouthSmileLeft': .10, 'mouthSmileRight': .27, 'mouthDimpleRight': .15}
     for s in 'lr':
-        z.update({'cheek/%s-cheek-bones-incr' % s: .70, 'cheek/%s-cheek-volume-decr' % s: .30, 'cheek/%s-cheek-inner-decr' % s: .0, 'eyes/%s-eye-scale-incr' % s: .85, 'eyes/%s-eye-corner2-up' % s: .75, 'eyes/%s-eye-height2-decr' % s: .30, 'eyes/%s-eye-height3-decr' % s: .20,
-                  'hands/%s-hand-scale-incr' % s: .40, 'feet/%s-foot-scale-incr' % s: .15, 'arms/%s-lowerarm-muscle-incr' % s: .45, 'arms/%s-upperarm-shoulder-muscle-incr' % s: .30, 'ears/%s-ear-lobe-decr' % s: .3})
+        z.update({'cheek/%s-cheek-bones-incr' % s: .85, 'cheek/%s-cheek-volume-decr' % s: .34, 'cheek/%s-cheek-inner-decr' % s: .0, 'eyes/%s-eye-scale-incr' % s: .85, 'eyes/%s-eye-corner2-up' % s: .75, 'eyes/%s-eye-height2-decr' % s: .30, 'eyes/%s-eye-height3-decr' % s: .20,
+                  'hands/%s-hand-scale-incr' % s: .40, 'feet/%s-foot-scale-incr' % s: .15, 'legs/%s-upperleg-muscle-incr' % s: .55, 'legs/%s-upperleg-scale-horiz-incr' % s: .25, 'legs/%s-lowerleg-muscle-incr' % s: .35, 'arms/%s-lowerarm-muscle-incr' % s: .45, 'arms/%s-upperarm-shoulder-muscle-incr' % s: .30, 'ears/%s-ear-lobe-decr' % s: .3})
     z['ears/l-ear-wing-decr'] = .25; z['ears/r-ear-wing-decr'] = .15; z['nose/nose-trans-in'] = .06; z['mouth/mouth-trans-out'] = .05      # kleine Ungleichheiten
     return z
 
@@ -29,10 +29,10 @@ def schnitze(k):
     """Gesicht über die Netzziele hinaus formen (Ruhelage, Meter um die Augenmitte): harte Ebenen an Wange, Kiefer, Braue."""
     V = k.V; e = k.punkt('joint-l-eye'); x, y, z = V[:, 0], V[:, 1] - e[1], V[:, 2] - e[2]; ax = np.abs(x); s = np.sign(x); D = np.zeros_like(V)
     g = lambda cx, cy, cz, r: np.exp(-((ax - cx) ** 2 + (y - cy) ** 2 + (z - cz) ** 2) / r ** 2); w = lambda a, b, t: (lambda u: u * u * (3 - 2 * u))(np.clip((t - a) / (b - a), 0, 1)); kopf = w(-.17, -.13, z) * w(.12, .08, y)
-    D[:, 0] += -x * .055 * kopf * w(.07, .02, z)                                              # schmaler
-    D[:, 0] += s * (.0050 * g(.058, .045, -.078, .024) + .0030 * g(.056, .012, -.022, .018) - .0020 * g(.050, .008, -.056, .021))   # Kieferwinkel, Jochbein, Wangenhöhle
-    D[:, 1] += -.0030 * g(.030, -.015, .020, .016) - .0025 * g(.036, -.004, -.024, .014) + .0014 * g(.040, -.004, -.052, .016) - .0030 * np.exp(-((x / .016) ** 2 + ((z + .118) / .014) ** 2)) * (y < .03)   # Braue, Wange, Kinn
-    D[:, 2] += -.0020 * g(.0, -.005, -.125, .022)
+    D[:, 0] += -x * .042 * kopf * w(.07, .02, z)                                              # schmaler
+    D[:, 0] += s * (.0064 * g(.056, .040, -.082, .022) + .0030 * g(.056, .012, -.022, .018) - .0020 * g(.050, .008, -.056, .021))   # Kieferwinkel, Jochbein, Wangenhöhle
+    D[:, 1] += -.0030 * g(.030, -.015, .020, .016) - .0025 * g(.036, -.004, -.024, .014) + .0008 * g(.040, -.004, -.052, .016) - .0030 * np.exp(-((x / .016) ** 2 + ((z + .118) / .014) ** 2)) * (y < .03)   # Braue, Wange, Kinn
+    D[:, 2] += +.0012 * w(-.050, -.125, z) * w(.05, .02, y) * kopf
     k.V = V + D
 
 
