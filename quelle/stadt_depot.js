@@ -350,6 +350,9 @@ const rundFern = (f) => { f.in(DX, 0, DZ, Math.PI, () => { for (const w of WINKE
   f.k(SX - 3.2, SX + 3.2, 0, 7.3, SZ - 3.2, SZ + 3.2, F(KORALLE), WAND, 'uo'); f.k(SX - 3.6, SX + 3.4, 7.3, 10.3, SZ - 3.4, SZ + 3.4, F('#4a6a88'), GLATT, 'uo'); f.k(SX - 4.6, SX + 4.4, 10.3, 10.7, SZ - 4.4, SZ + 4.4, F('#d6402e'), GLATT); f.zyl(SX, SZ, 10.7, 12, 4, 1.2, 4, F(PETROL), GLATT); wagenFern(f, -248, 275.5, 0, 7); mastFern(f, -194, 219.5, 15); turmFern(f, -224, 266, 9); };
 const wegeRund = ({ knoten: K, kanten: E }) => { Object.assign(K, { dr1: [-198.6, 247], dr2: [-199.8, 254.5], dr3: [-214, 252], dr4: [-222.7, 244], drb: [-225.6, 238.5], drc: [-225.6, 231.5], dr5: [-222.7, 226], dr6: [-214, 219], dr7: [-202.6, 222], dr8: [-206, 268], dr9: [-232, 268.2], dra: [-187.4, 247] }); E.push('s320q745-dra-dr1-dr2-dr3-dr4-drb-drc-dr5-dr6-dr7', 'dr3-dr8-dr9'); };
 
-const teil = (id, x0, x1, z0, z1, h, fn, fern, wege) => ({ id, x0, x1, z0, z1, h, plan: (P) => { fn(new Bau(P, null, null)); if (wege) wege(P); }, nah: (f, { schilder }) => fn(new Bau(null, f, schilder)), fern });
+// dz: the part stands that much further south than it was drawn (rail plan: turntable and works hall move 82 m)
+const teil = (id, x0, x1, z0, z1, h, fn, fern, wege, dz = 0) => ({ id, x0, x1, z0: z0 + dz, z1: z1 + dz, h,
+  plan: (P) => { const B = new Bau(P, null, null); B.o = [0, dz, 0, 0]; fn(B); if (wege) wege({ ...P, knoten: dz ? new Proxy(P.knoten, { set: (o, n, v) => { o[n] = [v[0], v[1] + dz]; return true; } }) : P.knoten }); },
+  nah: (f, { schilder }) => { const B = new Bau(null, f, schilder); B.o = [0, dz, 0, 0]; f.in(0, 0, dz, 0, () => fn(B)); }, fern: (f) => f.in(0, 0, dz, 0, () => fern(f)) });
 export { teil, fleck, busch };
-export const DEPOT_S = [teil('rundschuppen', -261, -189, 209, 281, 16, RUND, rundFern, wegeRund), teil('wartung', -171, -99, 209, 281, 15, WARTUNG, wartungFern, wegeWartung), teil('abstellhof', -81, -11, 209, 380, 17, HOF, hofFern, wegeHof), teil('gleisfeld', -261, -99, 299, 380, 20, FELD, feldFern, wegeFeld)];
+export const DEPOT_S = [teil('rundschuppen', -261, -189, 209, 281, 16, RUND, rundFern, wegeRund, 82), teil('wartung', -171, -99, 209, 281, 15, WARTUNG, wartungFern, wegeWartung, 82), teil('abstellhof', -81, -11, 209, 380, 17, HOF, hofFern, wegeHof)];
