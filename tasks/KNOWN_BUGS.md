@@ -31,6 +31,7 @@ Der Schweregrad ist nicht der Vorrang in [TASKS](TASKS.md). Ausführliche Berich
 | P2 | Ein FRACTURE-Lauf geht verloren, wenn man den Browser schließt | Gameplay Engineer | offen |
 | P4 | Menüfigur von Funke trägt eine ältere Waffe | Character Artist | offen |
 | P3 | Kartenlauf bleibt an vier Stellen hängen (x/z -372/312, -24/-12, -240/324, -384/312) | World Designer | offen |
+| P4 | Koop: Die Basketbälle werden nicht synchronisiert, jeder sieht seine eigenen | Gameplay Engineer | offen |
 
 ## Nie geprüft
 - Bildrate auf M1, Intel UHD 620 und altem Laptop. Die Korrektur der schwarzen Kuppel von Patch auf echter Grafikkarte.
