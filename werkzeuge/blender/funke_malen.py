@@ -113,7 +113,7 @@ def gemalt(T, m):
     pi = getattr(m, 'pinsel', m.art); li, ka, L, B, lagen, streu = PINSEL.get(pi, PINSEL['kunst']); P, N = T.P, T.NF; haut = pi == 'haut'; stoff = pi == 'stoff'; roh = c.astype(np.float32)
     # gemaltes Licht: drei Töne mit weichem Bruch, die Grenze wandert leicht
     w = .5 + .5 * (N @ LICHT) + .07 * fbm(P, 55, 4, 2); ton = .45 * stufe(.30, .44, w) + .35 * stufe(.62, .74, w) + .20 * stufe(.86, .94, w)
-    zu = 1 - stufe(.12, .72, T.ao); dunkel = np.clip(1 - ton * 1.6, 0, 1) * .75 + zu * .9; dunkel = np.clip(dunkel, 0, 1) * li
+    zu = 1 - stufe(.12, .72, T.ao); dunkel = np.clip(1 - ton * 1.6, 0, 1) * (.50 if stoff else .68) + zu * .9; dunkel = np.clip(dunkel, 0, 1) * li
     sch = np.array([.80, .50, .60]) if haut else KALT; c = c * (1 - (1 - sch * (.94 if haut else .80)) * (dunkel * (.72 if haut else .80))[:, None])
     c = mix(c, SCHATTEN * (.35 + .65 * c.max(1, keepdims=True)), dunkel * (.16 if haut else .26))                 # Schatten kippen Richtung #51416B statt ins Schwarze
     auf = li * (.13 * stufe(.62, .74, w) + .15 * stufe(.86, .94, w)) * (1 - zu) * (.6 if haut else 1) * (.45 + .75 * c.max(1)); c = 1 - (1 - c) * (1 - auf[:, None] * (.35 * np.array([1, .78, .62]) + .65 * c / np.maximum(c.max(1, keepdims=True), .05))); c = c * (1 + auf * .6)[:, None]      # Licht warm überlagert, die Farbe bleibt
@@ -144,7 +144,7 @@ def gemalt(T, m):
     weg = (P @ np.array([.52, .36, .78]) + .0016 * fbm(P, 40, 15, 2)) / (.0092 if gross else .0050); strich = stufe(.30, .22, np.abs(weg % 1 - .5) + .16 * (fbm(P, 28, 16, 2) + .25)) * stufe(.42, .70, s)      # Schraffur im tiefen Schatten
     aus = aus * (1 - (1 - np.array([.62, .54, .84])) * ((.50 * punkt + .55 * strich) * (1 - .7 * zu))[:, None])
     if pi in ('lack', 'kunst', 'metall', 'leder'):                               # gemaltes Glanzlicht: harte, gebrochene Form statt Spiegelung
-        gl = N @ norm(LICHT + np.array([0, -.55, .35])); g = stufe(.955, .965, gl + .020 * fbm(P, 38, 17, 2) + .012 * np.sin(weg * 5)) * (1 - zu); aus = mix(aus, 1 - (1 - aus) * .45 * np.array([.8, 1, 1.05]), g * {'lack': .80, 'metall': .8, 'kunst': .30, 'leder': .30}[pi])
+        gl = N @ norm(LICHT + np.array([0, -.55, .35])); g = stufe(.972, .980, gl + .020 * fbm(P, 38, 17, 2) + .012 * np.sin(weg * 5)) * (1 - zu); aus = mix(aus, np.clip(aus * 1.15 + .30 * np.array([1, .72, .55]), 0, 1), g * {'lack': .75, 'metall': .8, 'kunst': .30, 'leder': .30}[pi])
     return np.clip(aus, .012, 1), hoch
 
 

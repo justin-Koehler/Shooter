@@ -54,7 +54,7 @@ def handschuh(J, M, links):
         h = smin(h, kapsel(P, W, W + (W - np.mean(kn, 0)) * .2, .0275 * k_, .029 * k_), .014)
         return smin(h, finger(P), .0045)
     pts = np.array([p for g in F.values() for p in g] + [W]); lo, hi = pts.min(0) - .045, pts.max(0) + .045
-    m = feld(hand, lo, hi, .0021, name='handschuh', art='leder', farbe=KOHLE, dichte=1.25, ziel=1500)
+    m = feld(hand, lo, hi, .0021, name='handschuh', art='leder', farbe=KOHLE, dichte=1.25, ziel=1300)
     versatz(m, .0009 * fbm(m.V, 70, 81, 2)); m.N0 = 1
     seg = []                                                                # (Anfang, Ende, Streckseite) je Fingerglied
     for f in FR:

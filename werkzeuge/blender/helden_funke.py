@@ -26,7 +26,7 @@ from gemeinsam import eltern
 
 ST = K.MANTEL                                        # Prüfkörper für helden.py
 HOEHE = 1.85
-SPAR = .80                                           # Dreieckshaushalt: Anteil der Ziele je Teil
+SPAR = .68                                           # Dreieckshaushalt: Anteil der Ziele je Teil
 rot = lambda a, w: np.array({'x': [[1, 0, 0], [0, math.cos(w), -math.sin(w)], [0, math.sin(w), math.cos(w)]],
                              'y': [[math.cos(w), 0, math.sin(w)], [0, 1, 0], [-math.sin(w), 0, math.cos(w)]],
                              'z': [[math.cos(w), -math.sin(w), 0], [math.sin(w), math.cos(w), 0], [0, 0, 1]]}[a])
@@ -78,7 +78,7 @@ def funke(P=STAND, gr=2048, strahlen=40, ueber=1.5, nur_kopf=False):
     v = norm(A(.62, -.78, .12) - ul_ * (A(.62, -.78, .12) @ ul_)); T['arm_l'].append(K.aufnaeher(Sl + ul_ * .135 + v * .106, v, -ul_, .050, 3.4))
     # ---- Rumpf
     ur, ul = norm(Er - Sr), norm(El - Sl)
-    T['rumpf'] = [K.mantel(ur, ul), K.kragen(), K.shirt(), K.hosenbund()] + G.vorne() + G.guertel() + G.ruecken()
+    T['rumpf'] = [K.mantel(ur, ul), K.kragen(), K.halstuch(), K.shirt(), K.hosenbund()] + G.vorne() + G.guertel() + G.ruecken()
     if P['axt'] == 'ruecken':
         a, b = A(-.190, .345, .950), A(.300, .345, 1.690); axt, R = G.axt(a, b, q=(.84, 0, -.56), flach=(0, 1, 0)); T['axt'] = axt; axtort = (a + b) / 2; T['rumpf'] += G.halterung(a, b, R)
     else:                                                           # in der rechten Hand: Stiel steht im Griffrahmen auf z
@@ -117,7 +117,7 @@ def funke(P=STAND, gr=2048, strahlen=40, ueber=1.5, nur_kopf=False):
     # ---- ausdünnen, Unsichtbares weg, malen
     zahl = {}
     for g in T:
-        T[g] = [F.ausduennen(m, int(m.ziel * (1 if g in KOPF else SPAR))) if m.ziel else m for m in T[g]]
+        T[g] = [F.ausduennen(m, int(m.ziel * (1 if g in KOPF else .80 if m.name in ('mantel', 'kragen') else SPAR))) if m.ziel else m for m in T[g]]
         for m in T[g]:
             if m.fein is None: m.fein = None
         T[g] = M.verdecktes_weg(T[g]); zahl[g] = sum(len(m.F) for m in T[g])

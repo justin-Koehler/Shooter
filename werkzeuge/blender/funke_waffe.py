@@ -11,7 +11,7 @@ ART = {'schale': 'kunst', 'panzer': 'stahl', 'gold': 'metall', 'aufkleber': 'kun
 TUERKIS = '35e0d0'
 
 
-def gewehr(M, budget=4300):
+def gewehr(M, budget=3400):
     """M: 3x4 (Gewehr -> Körper; x Lauf, y links, z oben, Griff im Ursprung). -> (Netze, Mündung)"""
     vor = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=GLB); neu = [o for o in bpy.data.objects if o not in vor]; bpy.context.view_layer.update()
     wurz = next(o for o in neu if o.name.split('.')[0] == 'blaster'); W = wurz.matrix_world.inverted(); gr, mund = {}, None
@@ -27,7 +27,7 @@ def gewehr(M, budget=4300):
         art, farbe = k.rsplit('_', 1); le = art.startswith(('licht', 'leucht', 'glimm')); art = ART.get(art, art)
         if g == 'zelle' and le: farbe = TUERKIS
         V, i = np.unique(np.round(D.reshape(-1, 3), 5), axis=0, return_inverse=True); F = i.reshape(-1, 3); F = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]
-        ziel = max(12, int(len(F) * q))
+        ziel = max(12, int(len(F) * (min(1, q * 2.2) if g == 'zelle' and le else q)))
         if len(F) > ziel and len(F) > 24:
             o = zu_bpy(V, F); m = o.modifiers.new('d', 'DECIMATE'); m.ratio = ziel / len(F); m.use_collapse_triangulate = True; bpy.context.view_layer.update(); V, F = von_bpy(o)
         a = V[F]; F = F[np.linalg.norm(np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]), axis=1) > 1e-12]

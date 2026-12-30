@@ -32,7 +32,7 @@ def lider(P, s):
 FLAECHEN = [((.0000, -.0850, .0560), (0, -1, .32), .024, .0020), ((.0420, -.0760, .0560), (.55, -1, .32), .020, .0030), ((.0660, -.0480, .0340), (1, -.55, .15), .020, .0030),
             ((.0560, -.0640, -.0180), (.62, -1, .35), .015, .0030), ((.0660, -.0420, -.0420), (1, -.62, -.28), .022, .0030), ((.0440, -.0700, -.0500), (.75, -1, -.10), .016, .0020),
             ((.0600, -.0200, -.0820), (1, -.35, -.35), .022, .0030), ((.0230, -.0800, -.1050), (.70, -1, -.25), .013, .0025), ((.0000, -.0950, -.1080), (0, -1, -.15), .010, .0020),
-            ((.0330, -.0880, .0230), (.12, -1, .55), .015, .0018), ((.0110, -.1000, -.0140), (1, -.75, .10), .011, .0016), ((.0000, -.1080, -.0120), (0, -1, .55), .008, .0010)]
+            ((.0330, -.0880, .0230), (.12, -1, .55), .015, .0018)]
 
 
 def _flaechen(ax, d):
@@ -141,7 +141,7 @@ def mal_haut(T, c):
     lip = np.minimum(np.abs(z - _mund(x)) , 1)
     bart = bart * (1 - np.exp(-((z + .078) / .0045) ** 2) * stufe(.022, .012, ax) * .7) * stufe(.0085, .012, np.where(z > _mund(x), lip * 1.5, lip) + stufe(.024, .030, ax) * .02)
     korn = stufe(.10, .55, rausch(Q * [1, 1, .6], 1500, 3)) ; dick = .62 + .30 * fbm(Q, 60, 4, 2)
-    c = mix(c, hexf('6d4a40') + 0 * c, np.clip(bart * dick * .70, 0, 1)); c = mix(c, hexf('2c1a18') + 0 * c, bart * korn * .42)
+    c = mix(c, hexf('6d4a40') + 0 * c, np.clip(bart * dick * .62, 0, 1)); c = mix(c, hexf('4a3440') + 0 * c, bart * korn * .12)
     return c
 
 
@@ -159,7 +159,7 @@ def nach_haut(T, c):
         w = np.where(dz > 0, .0023 + .0014 * stufe(-.2, .8, u), .0005) * stufe(1.18, .92, np.abs(u))
         c = np.where((nah & (q < w))[:, None], np.where((dz > 0)[:, None], hexf('1f1013'), hexf('8c4a42')), c)
         falte = np.exp(-((q - .0056) / .0011) ** 2) * (dz > .002) * (np.abs(u) < 1.1) * (y < -.07); c = mix(c, hexf('8a4438') + 0 * c, falte * .75)
-        sack = np.exp(-((q - .0062) / .0018) ** 2) * (dz < -.002) * (np.abs(u) < .9) * (y < -.07); c = mix(c, hexf('7a4450') + 0 * c, np.clip(sack * .55 + .50 * stufe(.0135, .0050, q) * (dz < -.001) * (np.abs(u) < 1.05) * (y < -.066), 0, .8))
+        sack = np.exp(-((q - .0062) / .0018) ** 2) * (dz < -.002) * (np.abs(u) < .9) * (y < -.07); c = mix(c, hexf('7a4450') + 0 * c, np.clip(sack * .35 + .26 * stufe(.0120, .0050, q) * (dz < -.001) * (np.abs(u) < 1.05) * (y < -.066), 0, .8))
     # Narbe: heller, wulstiger Strich quer durch die rechte Braue
     p = np.array(NARBE); dn = np.full(len(x), 1.0)
     for a, b in zip(p, p[1:]):
@@ -224,8 +224,8 @@ def straehne(pts, br, dick=.0100, weg=None, farbe='2e1c18', dreh=0.0, saat=0, vo
     X = m.V[G]; o = (np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0]) * m.N[G].sum(1)).sum(); m.grobF = G if o > 0 else G[:, ::-1]
 
     def nach(T, c):                                                         # drei, vier breite Pinselzüge und ein gebrochenes Glanzband
-        x, u = T.Q[:, 0] - saat, T.Q[:, 1]; z = rausch(np.c_[x * 11 + saat * 7, u * 1.1, 0 * u], 1.0, 4); g = stufe(.11, .07, np.abs(u - .40 - .10 * z)) + .7 * stufe(.05, .03, np.abs(u - .70 + .06 * z))
-        c = c * (1 + .28 * np.round(z * 2) / 2)[:, None]; return mix(c, hexf('b5714a') + 0 * c, np.clip(g * stufe(-.05, .12, z), 0, 1) * .75)
+        x, u = T.Q[:, 0] - saat, T.Q[:, 1]; z = rausch(np.c_[x * 11 + saat * 7, u * 1.1, 0 * u], 1.0, 4); zi = .045 * np.abs((x * 5 + saat * .3) % 1 - .5) * 4; g = stufe(.075, .055, np.abs(u - .40 + zi)) + .6 * stufe(.028, .016, np.abs(u - .60 + zi))
+        c = c * (1 + .28 * np.round(z * 2) / 2)[:, None]; return mix(c, hexf('8a5238') + 0 * c, np.clip(g, 0, 1) * .70)
     m.nach = nach; return m
 
 
@@ -412,7 +412,7 @@ def klappen():
 
 
 def kopf():
-    g = feld(gesichtsfeld, (-.115, -.135, -.21), (.115, .135, .14), .0017, True, name='gesicht', art='haut', farbe='cf9068', dichte=2.0, ziel=2500, mal=mal_haut); g.nach = nach_haut
+    g = feld(gesichtsfeld, (-.115, -.135, -.21), (.115, .135, .14), .0017, True, name='gesicht', art='haut', farbe='cf9068', dichte=2.0, ziel=2100, mal=mal_haut); g.nach = nach_haut
     T = [g]
     for s, b in ((-1, (-.16, -1, -.02)), (1, (-.06, -1, -.02))): T += [auge(s, b), braue(s)]
     return T + haare() + helm()

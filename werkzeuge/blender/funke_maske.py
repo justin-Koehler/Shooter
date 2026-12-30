@@ -118,13 +118,13 @@ def gurt(pts, br=.0165, ab=.0105, name='maskengurt', n=46, **kw):
 
 def schnalle(c, n, q, gr=(.0230, .0200, .0060)):
     R = np.array([np.cross(q, n), q, n]); f = lambda P: np.maximum(quaderf(P, c + n * .0030, gr, .0022, R), -quaderf(P, c + n * .003, (gr[0] * .42, gr[1] * .62, .03), .001, R))
-    m = feld(f, c - .02, c + .02, .0012, True, name='schnalle', art='metall', farbe='8f8b99', ziel=90); m.mal = lambda T, k: _lack(T, k, 5, 'c9c5d0'); return m
+    m = feld(f, c - .02, c + .02, .0012, True, name='schnalle', art='metall', farbe='8f8b99', ziel=52); m.mal = lambda T, k: _lack(T, k, 5, 'c9c5d0'); return m
 
 
 def maske(ziel=None, richtung=(0, .2, -1)):
     """-> (Teile der Maske, Glutstreifen). ziel: Kupplung an der Schulter im Rahmen des Kopfes."""
     lo, hi = (-.112, -.180, -.165), (.112, .020, .014); T = []
-    m = feld(lambda P: smax(schale(P), -innenraum(P), .001), lo, hi, .00125, True, name='maske', art='kunst', farbe=PLATTE, dichte=1.9, ziel=1500, mal=mal_schale); m.nach = nach_schale; T.append(m)
+    m = feld(lambda P: smax(schale(P), -innenraum(P), .001), lo, hi, .00125, True, name='maske', art='kunst', farbe=PLATTE, dichte=1.9, ziel=1250, mal=mal_schale); m.nach = nach_schale; T.append(m)
     def dicht(P): p = spiegel(P); return smax(smax(KO.gesichtsfeld(P) - .0062, -(KO.gesichtsfeld(P) - .0004), .001), polyeder(p, SCHALE, .008, .0065), .003)
     aug = lambda P: polyeder(spiegel(P), [(.012, -.20, .018), (.022, -.20, -.0105), (.040, -.20, -.0205), (.056, -.20, -.0145), (.070, -.20, .018), (.016, -.05, .018), (.024, -.05, -.0080), (.040, -.05, -.0155), (.056, -.05, -.0105), (.070, -.05, .018)], .004)
     d = feld(lambda P: smax(dicht(P), -aug(P), .003), lo, (.112, .030, .014), .0016, True, name='dichtung', art='gummi', farbe='15131d', ziel=260); T.append(d)

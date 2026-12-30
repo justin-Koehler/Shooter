@@ -95,7 +95,7 @@ def mantelband(Q):
 def mal_mantel(T, c):
     Q, x, y, z = T.Q, T.Q[:, 0], T.Q[:, 1], T.Q[:, 2]
     w = np.arctan2(x, -y); e = _oeffnung(Q); aussenseite = T.innen < 0.5; vorn = (y < 0) & aussenseite
-    c = mix(c, hexf('f0782a') + 0 * c, stufe(1.10, 1.45, z) * 0.45); c = mix(c, hexf('a83a10') + 0 * c, (1 - stufe(0.80, 1.02, z)) * 0.65)
+    c = mix(c, hexf('f0782a') + 0 * c, stufe(1.10, 1.45, z) * 0.45); c = mix(c, hexf('a83a10') + 0 * c, (1 - stufe(0.80, 1.02, z)) * np.where(y > 0, .35, .60))
     koller = z - (1.345 + 0.018 * np.cos(2 * w)); c = mix(c, hexf('b8420f') + 0 * c, stufe(0.0, 0.002, koller) * 0.70)      # Koller
     c = naht(c, koller + 0.007, w * 0.2, 'ffc68a'); c = np.where((np.abs(koller) < 0.0018)[:, None], hexf('5e2008'), c)
     b1, b2 = mantelband(Q)
@@ -110,7 +110,7 @@ def mal_mantel(T, c):
     p, q = x + 0.168, z - 0.945; g = (np.abs(p + 0.15 * q) < 0.030) & (np.abs(q) < 0.030) & vorn; c = np.where(g[:, None], hexf('8f3110'), c)        # Flicken
     rand = np.maximum(np.abs(p + 0.15 * q) - 0.030, np.abs(q) - 0.030); kreuz = (np.abs(rand) < 0.0045) & ((np.where(np.abs(q) > 0.027, p, q) / 0.0105) % 1 < 0.34) & vorn; c = np.where(kreuz[:, None], hexf('f6e3b8'), c)
     for ph, zz, r in ((40, 0.945, 0.0058), (46, 0.965, 0.0032), (58, 1.215, 0.0050), (-30, 0.825, 0.0068), (-46, 0.84, 0.0040), (150, 1.08, 0.005), (62, 0.83, 0.0070)): c = brandloch(c, Q, auf(ph, zz), r)
-    u = (1 - stufe(0.80, 0.96, z)) * 0.85 + 0.55 * np.exp(-((z - 1.06) / .05) ** 2) + 0.30 * stufe(0.0, 0.6, fbm(Q, 6, 3, 2)) + 0.45 * stufe(0.9, 1.5, np.abs(w)) * (z > 1.15)
+    u = (1 - stufe(0.80, 0.96, z)) * np.where(y > 0, .30, .80) + 0.55 * np.exp(-((z - 1.06) / .05) ** 2) + 0.30 * stufe(0.0, 0.6, fbm(Q, 6, 3, 2)) + 0.45 * stufe(0.9, 1.5, np.abs(w)) * (z > 1.15)
     return russ(c, Q, u * 0.85, 1, 7)
 
 
@@ -151,26 +151,36 @@ def mantel(ur, ul):
             p0 = S + A(-s * 0.050, a * 0.8, 0.090 - abs(a) * 0.45); p1 = S + u * 0.075 + A(s * 0.094, a * 0.9, 0.0); L.append(([p0, (p0 + p1) / 2 + A(s * 0.022, 0, 0.018), p1], 0.020, ho))
     fern = 1 - stufe(0.02, 0.06, np.abs(huelle(m.V, 0.16, False))); h = h + punktgrate(m.V, L) * fern + 0.0040 * fbm(Q, [6, 6, 9], 21, 1)
     lm = 1 - .75 * stufe(.052, .036, np.abs(x - LEISTE)) * (y < 0); h = h * (0.35 + 0.65 * stufe(0.0, 0.03, _oeffnung(Q))) * lm
-    m.V = m.V + g * h[:, None]; m.H = h; m._neu(); m.mal = mal_mantel; m.ziel = 5200; m.dichte = 1.15
+    m.V = m.V + g * h[:, None]; m.H = h; m._neu(); m.mal = mal_mantel; m.ziel = 5000; m.dichte = 1.15
     return m
 
 
 def kragen():
     """Riesiger hochgestellter Kragen, dick gesteppt: reicht bis an die Maske, rechts höher, links nach außen geklappt."""
-    nu, nv = 150, 40; ph = np.radians(np.linspace(38, 326, nu)); v = np.linspace(0, 1, nv); PH, W = np.meshgrid(ph, v, indexing='ij'); g = np.degrees(PH)      # 0 vorn, 90 links, 270 rechts
+    nu, nv = 150, 40; ph = np.radians(np.linspace(30, 332, nu)); v = np.linspace(0, 1, nv); PH, W = np.meshgrid(ph, v, indexing='ij'); g = np.degrees(PH)      # 0 vorn, 90 links, 270 rechts
     links, rechts = np.exp(-((g - 70) / 50) ** 2), np.exp(-((g - 292) / 46) ** 2); ende = np.minimum(PH - ph[0], ph[-1] - PH)
-    hoch = .152 + .020 * rechts - .016 * links - .050 * (1 - stufe(0, .55, ende)) + .010 * np.cos(PH + np.pi)
+    hoch = .152 + .020 * rechts - .016 * links - .046 * (1 - stufe(0, .70, ende)) + .010 * np.cos(PH + np.pi)
     kipp = .018 * W + .014 * W ** 2 + links * .040 * W ** 2.2 + .010 * rechts * W ** 2; wel = .0060 * np.sin(PH * 4 + W * 1.5 + .6) * W
     x = np.sin(PH) * (.124 + kipp + wel); y = .020 - np.cos(PH) * (.100 + kipp + wel); z = 1.450 + hoch * W - .030 * np.maximum(np.cos(PH), 0) * (1 - W) - links * .018 * W ** 3
     m = bahn(np.stack([x, y, z], -1)[:, ::-1], .024, Q=np.stack([PH * .13, W * .15, 0 * W], -1)[:, ::-1], H=wel[:, ::-1], name='kragen', art='stoff', farbe=ORANGE2, ziel=900)
 
     def mal(T, c):
-        u, w = T.Q[:, 0], T.Q[:, 1]; i = T.innen > .5
+        u, w = T.Q[:, 0], T.Q[:, 1]; i = T.innen < .5
         c = np.where(i[:, None], hexf('2c3358') * (.86 + .22 * (np.abs((u / .026 + w / .075) % 1 - .5) > .07) * (np.abs((u / .026 - w / .075) % 1 - .5) > .07))[:, None], mix(c, hexf('ee7426') + 0 * c, stufe(.02, .15, w) * .55))
-        r = np.minimum(np.minimum(w, .15 - w), np.minimum(u - math.radians(38) * .13, math.radians(326) * .13 - u)); c = np.where((r < .0120)[:, None] & ~i[:, None], hexf('8f3110'), c); c = naht(c, r - .0150, u + w, 'ffc68a')
+        r = np.minimum(np.minimum(w, .15 - w), np.minimum(u - math.radians(30) * .13, math.radians(332) * .13 - u)); c = np.where((r < .0120)[:, None] & ~i[:, None], hexf('8f3110'), c); c = naht(c, r - .0150, u + w, 'ffc68a')
         b = np.abs(w - .088) - .011; c = np.where((~i)[:, None], band(c, T.P, np.where(b < .02, w - .088, 1.0), .0125, u), c)
         return russ(c, T.P, .42 + .3 * stufe(.05, .0, w), 4, 12)
     m.mal = mal; return m
+
+
+def halstuch():
+    """Dunkle Flammschutzhaube, als schwere Falten um den Hals geschoben: kein nackter Hals zwischen Jacke und Maske."""
+    st = [(0, .120, .100), (.30, .112, .098), (.62, .100, .094), (.86, .090, .088), (1, .078, .076)]
+
+    def r(t, ph): w = _zwischen(st, t.ravel()).reshape(*t.shape, 2); return np.sqrt((w[..., 0] * np.sin(ph)) ** 2 + (w[..., 1] * np.cos(ph)) ** 2)
+    f = lambda t, ph, L: .0085 * np.abs(np.sin((t * 3.1 + .16 * np.sin(ph + .5) + .07 * np.sin(ph * 2 + 1)) * np.pi)) ** .8 - .004
+    m = glied([(0, .020, 1.455), (0, .010, 1.520), (0, -.002, 1.585)], r, nt=121, nu=120, falten=f, name='halstuch', art='stoff', farbe='2a2f4c'); grobgitter(m, 120, 121, 6, 8); m.ziel = 1
+    m.mal = lambda T, c: russ(mix(c, hexf('454c70') + 0 * c, .5 * stufe(.000, .004, T.H)), T.P, .35 + 0 * T.H, 77, 14); return m
 
 
 def shirt():
@@ -215,7 +225,7 @@ def hosenbund():
         c = np.where((lat & (np.abs(x + 0.022) < 0.0022) & (z > 0.875))[:, None], hexf('1a2036'), c)
         c = naht(c, x + 0.018, z, '6f7896', (z > 0.875) & (T.Q[:, 1] < 0))
         return c
-    m.mal = mal; m.ziel = 480
+    m.mal = mal; m.ziel = 300
     return m
 
 
@@ -257,7 +267,7 @@ def aermel(S, E, W, ende, links):
         b = np.abs((t - tB) * L); h = h * (1 - 0.75 * (b < .030)) + 0.0024 * (1 - stufe(.027, .031, b))
         return h + 0.0070 * bund - 0.004 * np.exp(-((t * L - L + .042) / .004) ** 2)
     tB = tE - .175 if links else tE - .165
-    m = glied(pts, r, vorn=beuge, nt=241, nu=150, falten=falten, name='aermel', art='stoff', farbe=ORANGE); L = m.L; grobgitter(m, 150, 241, 10, 10)
+    m = glied(pts, r, vorn=beuge, nt=241, nu=150, falten=falten, name='aermel', art='stoff', farbe=ORANGE); L = m.L; grobgitter(m, 150, 241, 10, 8)
     # Saum nach innen umlegen: Öffnung statt Deckel
     def mal(T, c):
         Q, x, y, s = T.Q, T.Q[:, 0], T.Q[:, 1], -T.Q[:, 2]
@@ -291,7 +301,7 @@ def hosenbein(P, K, Kn, links):
     pts = [P + A(0, 0, .035), P + (K - P) * .30 + A(0, -.012, 0), P + (K - P) * .72 + A(0, -.006, 0), K, K + s * .10 + A(0, .012, 0), K + s * .16 + A(0, .012, 0), unten]
     pts = [pts[i] for i in (0, 1, 2, 3, 5, 6)]
     la = np.linalg.norm(P + A(0, 0, .035) - K); lb = np.linalg.norm(unten - K); tK = la / (la + lb); au = 1 if links else -1
-    st = [(0, .098, .108, .100), (tK * .25, .104, .112, .104), (tK * .55, .097, .098, .096), (tK * .85, .086, .084, .086), (tK, .083, .080, .083), (tK + (1 - tK) * .32, .084, .099, .089), (tK + (1 - tK) * .60, .092, .106, .097), (tK + (1 - tK) * .86, .1035, .112, .107), (1, .090, .094, .092)]
+    st = [(0, 0.1039, 0.1145, 0.1060), (tK * .25, 0.1102, 0.1187, 0.1102), (tK * .55, 0.1028, 0.1039, 0.1018), (tK * .85, 0.0912, 0.0890, 0.0912), (tK, 0.0880, 0.0848, 0.0880), (tK + (1 - tK) * .32, 0.0890, 0.1049, 0.0943), (tK + (1 - tK) * .60, 0.0975, 0.1124, 0.1028), (tK + (1 - tK) * .86, 0.1097, 0.1187, 0.1134), (1, 0.0954, 0.0996, 0.0975)]
 
     def r(t, ph):
         w = _zwischen(st, t.ravel()).reshape(*t.shape, 3); c, si = np.cos(ph), np.sin(ph)
@@ -305,7 +315,7 @@ def hosenbein(P, K, Kn, links):
     def falten(t, ph, L):
         Pp = np.stack([np.sin(ph) * .1, np.cos(ph) * .1, -t * L], -1); b = np.abs((t - tB) * L)
         return zug(t, ph, L) * (1 - .8 * (b < .027)) + .0040 * fbm(Pp, [7, 7, 9], 51 + links, 1) + .0024 * (1 - stufe(.024, .028, b))
-    m = glied(pts, r, nt=261, nu=170, falten=falten, name='hosenbein', art='stoff', farbe=HOSE); L = m.L; grobgitter(m, 170, 261, 10, 10)
+    m = glied(pts, r, nt=265, nu=168, falten=falten, name='hosenbein', art='stoff', farbe=HOSE); L = m.L; grobgitter(m, 168, 265, 12, 8)
 
     def mal(T, c):
         Q, x, y, s = T.Q, T.Q[:, 0], T.Q[:, 1], -T.Q[:, 2]; w = np.arctan2(x, -y)

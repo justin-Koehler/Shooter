@@ -67,7 +67,7 @@ def vorne():
     k = g[1].C[34]; kn = g[1].NN[34]; ko = norm(-g[1].TT[34]); Rk = np.array([np.cross(ko, kn), ko, kn]); km = k + kn * .016
     T.append(dose(km, (.040, .046, .024), Rk, .009, 'kunst', '39343f', .0026, 150, lambda T_, c: np.where(((np.linalg.norm(((T_.Q - km) @ Rk.T)[:, :2], axis=1) < .013) & (((T_.Q - km) @ Rk.T)[:, 0] / .005 % 1 < .5))[:, None], hexf('0e0c14'), c), 'muschel'))
     w = kurve([km - Rk[1] * .022, km - Rk[1] * .040 + Rk[0] * -.026 + kn * .012, p + R[0] * -.040 + hoch * .020 + n * .014, p + R[0] * -.026 + hoch * .040], 260); t_, v_, s_ = rahmen_laengs(w, (0, -1, .1)); a = np.linspace(0, 8 * 2 * np.pi, 260)[:, None]
-    W = w + (v_ * np.cos(a) + s_ * np.sin(a)) * .0065; T.append(glied(W[::2], lambda t, ph: .0024 + 0 * t, vorn=(.2, .3, 1), nt=190, nu=5, name='kabel', art='gummi', farbe='1f1b26', ziel=560))
+    W = w + (v_ * np.cos(a) + s_ * np.sin(a)) * .0065; T.append(glied(W[::2], lambda t, ph: .0024 + 0 * t, vorn=(.2, .3, 1), nt=190, nu=5, name='kabel', art='gummi', farbe='1f1b26', ziel=330))
     # Namensschild rechts
     m, nn = auf(-23, 1.200, ab=.014), norm(aussen(-23, 1.200)); T.append(aufnaeher(auf(-20, 1.292, ab=.010), aussen(-20, 1.292), (0, 0, 1), .046, 3.0)); R2 = rahmen(np.cross((0, 0, 1), nn), nn); R2 = np.array([R2[0], np.cross(nn, R2[0]), nn])
     lies = R2[0]
@@ -194,7 +194,7 @@ def ruecken():
         q = P - A(0, Y, 1.245); d = smax(polyfeld(q[:, [0, 2]], [(-.085, .175), (.085, .175), (.125, .120), (.118, -.10), (.085, -.170), (-.085, -.170), (-.118, -.10), (-.125, .120)]) - .008, np.abs(q[:, 1] + .9 * q[:, 0] ** 2) - .017, .008)
         for s in (-1, 1): d = smax(d, -quaderf(np.c_[np.abs(q[:, 0]), q[:, 1:]], (.088, 0, s * .055), (.030, .2, .066), .010), .004)
         return d
-    m = feld(platte, (-.15, .13, 1.05), (.15, .23, 1.45), .0044, name='gestell', art='kunst', farbe='3c3846', ziel=340)
+    m = feld(platte, (-.15, .13, 1.05), (.15, .23, 1.45), .0044, name='gestell', art='kunst', farbe='3c3846', ziel=280)
     m.mal = lambda T_, c: russ(np.where((np.abs(T_.Q[:, 2] - 1.245) < .004)[:, None], hexf('ea6a1e'), c), T_.Q, .3 + 0 * T_.Q[:, 0], 61, 14); T.append(m)
     # Hauptflasche: Kompositflasche mit Netz, Band, Aufkleber und Kinderzeichnung
     def r(t, ph): return .0660 * np.minimum(1, np.maximum(1 - np.clip(.13 - t, 0, 1) ** 2 / .13 ** 2 * .62, .0) ** .5) * np.maximum(1 - np.clip(t - .80, 0, 1) ** 2 / .20 ** 2 * .90, .02) ** .5
@@ -228,7 +228,7 @@ def ruecken():
     g.mal = mal_m; T.append(g)
     # Schläuche: Hauptschlauch über die linke Schulter zur Maske, Hochdruck unten herum
     import funke_maske as MA                                     # derselbe Rippenschlauch wie an der Maske, endet in der Kupplung auf der Schulter
-    o, ax = A(.176, -.100, 1.500), norm(A(.10, .75, .55)); s = MA.schlauch(kurve([(fx + .012, fy, 1.476), (.100, .235, 1.512), (.160, .130, 1.545), (.184, .020, 1.545), (.182, -.056, 1.524), tuple(o + ax * .012)], 130), .0126, .0135, 460); T.append(s)
+    o, ax = A(.176, -.100, 1.500), norm(A(.10, .75, .55)); s = MA.schlauch(kurve([(fx + .012, fy, 1.476), (.100, .235, 1.512), (.160, .130, 1.545), (.184, .020, 1.545), (.182, -.056, 1.524), tuple(o + ax * .012)], 130), .0126, .0200, 460); T.append(s)
     kh = lambda P: (P - o) @ ax; kr = lambda P: np.linalg.norm(np.cross(P - o, ax), axis=1)
     ku = feld(lambda P: np.minimum(smax(kr(P) - .0190, np.abs(kh(P)) - .0120, .003), smax(kr(P) - .0225, np.abs(np.abs(kh(P)) - .0105) - .0035, .002)), o - .035, o + .035, .0018, True, name='kupplung', art='metall', farbe='e0711f', ziel=230)
     ku.mal = lambda T_, c: russ(np.where((np.abs(kh(T_.Q)) < .0065)[:, None], hexf('3c3846'), c), T_.Q, .4 + 0 * T_.Q[:, 0], 64, 30); T.append(ku)
@@ -263,7 +263,7 @@ def axt(a, b, q=None, flach=(0, 1, 0)):
         for c, r in scharten: d = smax(d, -(np.linalg.norm(p[:, :2] - c, axis=1) - r), .0012)
         d = smin(d, quaderf(p, (0, 0, 0), (.058, .128, .050), .010), .006); return d - dick
     FENSTER = [(.036, .034), (.085, .038), (.126, .072), (.140, .060), (.140, -.050), (.122, -.064), (.085, -.040), (.036, -.036)]
-    e = .25; k = feld(kopf, b - A(e, .24 if abs(w[1]) > .8 else e, e), b + A(e, .24 if abs(w[1]) > .8 else e, e), .0030, name='axtkopf', art='lack', farbe='cf2620', ziel=1000, dichte=1.15) if abs(w[1]) < .8 else feld(kopf, b - A(e, .035, e), b + A(e, .035, e), .0027, name='axtkopf', art='lack', farbe='cf2620', ziel=1000, dichte=1.15)
+    e = .25; k = feld(kopf, b - A(e, .24 if abs(w[1]) > .8 else e, e), b + A(e, .24 if abs(w[1]) > .8 else e, e), .0030, name='axtkopf', art='lack', farbe='cf2620', ziel=900, dichte=1.15) if abs(w[1]) < .8 else feld(kopf, b - A(e, .035, e), b + A(e, .035, e), .0027, name='axtkopf', art='lack', farbe='cf2620', ziel=1000, dichte=1.15)
 
     def mal(T, c):
         p = lok(T.Q); ke = tr.query(p[:, :2])[0]; fe = polyfeld(p[:, :2], FENSTER); bl = p[:, 0] > .02; c = mix(c, hexf('e8412c') + 0 * c, .5 * stufe(0, .15, p[:, 1])); c = mix(c, hexf('8a1420') + 0 * c, .5 * stufe(0, -.12, p[:, 1]))
