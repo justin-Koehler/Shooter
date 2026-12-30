@@ -119,7 +119,9 @@ export const DINGE_B = mit([
 // cover for fights (area D): concrete barriers and containers; [x, z, turn]
 export const SPERREN = mit([[-3.4, 22, 0], [3.2, 22, 0], [-2.6, -10, 0.12], [3.4, -13, -0.1], [-20, -40, Math.PI / 2], [-38, -37.6, Math.PI / 2], [36, -40, Math.PI / 2], [38.5, -4.6, 1.24], [35.5, 8, 0.6], [47.6, 8.5, 1.2]], -1);
 export const BEETE = [[41.5, 11.4, 6, 2.2], [49.6, 22.5, 2.2, 6.5], [37, 30.6, 5, 2.2]];   // planters on the plaza [x, z, width, depth]
-export const BRUNNEN = [40, 22, 2.6];                           // fountain [x, z, inner radius]
+export const BRUNNEN = [40, 22, 2.6];                           // Atlas monument [x, z, radius of the round bench]
+// small places where time and weight go wrong (brooklynzeichen.js)
+export const ZEICHEN_B = { tassen: [-12.2 + mitte(24.4), 24.4], rad: [56.3, 5, Math.PI / 2], wolke: [13.6 + mitte(11.8) - 4.2, 11.8], uhr: [22.6, 32.2, -0.5] };
 export const WAGEN_B = [29, 8.6, 0.5];                       // food cart
 // small stories (brooklyngeschichte.js): broken bus, AEGIS road blocks, fallen bicycles, shopping bags, cables, floating things
 export const BUS_B = [3.9, -60.5, 1.42];
@@ -227,6 +229,7 @@ export function planeBrooklyn() {
   for (const [bx, bz, w, d] of BEETE) k(bx - w / 2, bx + w / 2, bz - d / 2, bz + d / 2, 0, BORD + 1.05, { deckung: true, art: 'beton' });
   for (let i = 0; i < 4; i++) kaesten.push(schraegerKasten(BRUNNEN[0], BRUNNEN[1], BRUNNEN[2] * 2, BRUNNEN[2] * 0.83, i * Math.PI / 4, 0, BORD + 0.74, { deckung: true, art: 'beton' }));
   k(BRUNNEN[0] - 0.7, BRUNNEN[0] + 0.7, BRUNNEN[1] - 0.7, BRUNNEN[1] + 0.7, 0, 4, { art: 'beton' });
+  k(ZEICHEN_B.uhr[0] - 0.3, ZEICHEN_B.uhr[0] + 0.3, ZEICHEN_B.uhr[1] - 0.3, ZEICHEN_B.uhr[1] + 0.3, 0, 4.5, { laterne: true });
   kaesten.push(schraegerKasten(WAGEN_B[0], WAGEN_B[1], 2, 1.1, -WAGEN_B[2], 0, BORD + 1.3, { deckung: true }));
   kaesten.push(schraegerKasten(BUS_B[0], BUS_B[1], 11, 2.5, -BUS_B[2], 0, 3.1, { deckung: true, art: 'stahl', stahl: true }));
   for (const [bx, bz, a] of AEGIS_B) kaesten.push(schraegerKasten(bx, bz, 3, 0.8, a, 0, BORD + 1.3, { deckung: true, art: 'stahl', stahl: true }));

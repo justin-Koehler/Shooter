@@ -59,7 +59,7 @@ export function baueAnomalien(stoff) {
 }
 
 // one car of the train; bruch: torn off at the rear, floor and seats hang out
-function wagen(w, kopf, bruch) {
+export function wagen(w, kopf, bruch) {
   const SILBER = F('#d3d6d8'), D = F(DUNKEL), ROT = F('#c9382a'), L = 9.2, h = bruch ? -L + 5.2 : -L;
   w.k(-1.5, 1.5, 0, 2.9, h, L, SILBER, S.putz, bruch ? 'h' : '', bruch ? 0 : 0.12); w.k(-1.3, 1.3, 2.9, 3.25, h + 0.1, L - 0.1, F('#bcc0c3'), S.putz, 'u', 0.2); w.k(-1.2, 1.2, -0.7, 0, h + 0.4, L - 1, F('#3a3d42'), S.putz);
   if (bruch) { const r = lcg(5); w.k(-1.42, 1.42, 0.08, 2.82, h, h + 0.4, F('#2a2622'), S.putz, 'h'); w.k(-1.35, 1.35, 0.05, 0.16, h - 1.6, h, F('#6f6a60'), S.putz); for (let i = 0; i < 26; i++) { const e = i / 26 * 6.2832, x = Math.max(-1.5, Math.min(1.5, Math.cos(e) * 2.2)), y = 1.45 + Math.max(-1.45, Math.min(1.45, Math.sin(e) * 2.2)), t = 0.3 + r() * 1.5; w.dreieck([x * 0.98, y, h], [x * 0.98 + (Math.abs(x) < 1.45 ? 0.5 : 0), y + (Math.abs(x) < 1.45 ? 0 : 0.5), h], [x * (0.9 + r() * 0.25), y + (r() - 0.5) * 0.5, h - t], SILBER, S.putz); } for (let i = 0; i < 5; i++) w.stab([-1 + i * 0.5, 0.3 + r() * 2, h], [-1 + i * 0.5 + r() * 0.6, 0.1 + r() * 2, h - 1.4 - r()], 0.06, F(EISEN), S.metall); for (const s of [-1, 1]) w.k(s > 0 ? 0.7 : -1.3, s > 0 ? 1.3 : -0.7, 0.5, 1.1, h - 1.1, h, F('#d98a2a'), S.stoff, '', 0.04); }
@@ -82,14 +82,9 @@ function hausteil(f, r, w, n, farbe) {
 }
 // Everything lies along the direction of the rift (goldriss.js: az 172, el 33) but in the world, so it shifts when you walk.
 export function baueSchwebendes(stoff) {
-  const g = new THREE.Group(), r = lcg(8); g.name = 'b_zug';
-  const w = new Form();
-  for (const [kopf, bruch, x, y, z, a, k, q] of [[1, 0, 44, 74, -84, 2.0, 0.02, 0.14], [0, 0, 25, 72.5, -92, 1.78, 0.14, 0.08], [0, 1, 7, 66, -98, 1.6, 0.42, -0.1], [0, 1, -20, 50, -112, -1.9, -0.35, 0.4]]) w.mit(dreh(x, y, z, a, k, q), () => wagen(w, kopf, bruch));
-  // couplings and torn rails trailing behind
-  for (const [a, b] of [[[1, 64, -99], [-9, 57, -104]], [[0, 65, -97.5], [-7, 55, -102]]]) { let v = null; for (let i = 0; i <= 8; i++) { const u = i / 8, p = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u + Math.sin(u * 5) * 1.2, a[2] + (b[2] - a[2]) * u]; if (v) w.stab(v, p, 0.16, F('#8a6f5c'), S.metall); v = p; } }
-  const m = new THREE.Mesh(w.geometrie(), stoff); m.name = 'b_wagen'; g.add(m);
+  const g = new THREE.Group(), r = lcg(8); g.name = 'b_schweben';
   const f = new Form(), farben = ['#a8452f', '#b86a48', '#8f3f30', '#c79a6c'];
-  [[-34, 62, -96, 8, 3, 0.5, 0.3, 0.35], [-14, 84, -120, 9, 3, 2.6, -0.4, 0.2], [62, 58, -104, 7, 2, -0.6, 0.5, -0.5], [20, 50, -118, 6, 2, 1, 0.9, 0.4], [-50, 78, -130, 10, 4, 0.2, 0.2, -0.4], [78, 84, -130, 9, 3, -0.9, -0.3, 0.5], [2, 96, -110, 6, 2, 0.8, 2.6, 0.3]].forEach(([x, y, z, b, n, a, k, q], i) => f.mit(dreh(x, y, z, a, k, q), () => hausteil(f, r, b, n, farben[i % 4])));
+  [[-34, 62, -96, 8, 3, 0.5, 0.3, 0.35], [-44, 92, -130, 9, 3, 2.6, -0.4, 0.2], [62, 58, -104, 7, 2, -0.6, 0.5, -0.5], [44, 44, -118, 6, 2, 1, 0.9, 0.4], [-50, 78, -130, 10, 4, 0.2, 0.2, -0.4], [78, 84, -130, 9, 3, -0.9, -0.3, 0.5], [52, 92, -124, 6, 2, 0.8, 2.6, 0.3]].forEach(([x, y, z, b, n, a, k, q], i) => f.mit(dreh(x, y, z, a, k, q), () => hausteil(f, r, b, n, farben[i % 4])));
   f.mit(dreh(38, 47, -110, 0.4, 0.5, 0.7), () => { for (let i = 0; i < 14; i++) { const a = i / 14 * 6.2832; f.in(Math.cos(a) * 1.7, 0, Math.sin(a) * 1.7, -a, () => f.k(-0.06, 0.06, 0, 3, -0.38, 0.38, F('#9a6a42', 0.8 + (i % 4) * 0.1), S.holz)); } f.zyl(0, 0, 3, 4.3, 2, 0.1, 14, F('#6f5138'), S.dach, 'u'); });
   for (let i = 0; i < 90; i++) { const u = r(), s = 0.25 + r() * r() * 1.7; f.mit(dreh(-50 + u * 120 + (r() - 0.5) * 14, 44 + r() * 48, -92 - r() * 34, r() * 6, r() * 6), () => f.k(-s, s, -s * 0.6, s * 0.6, -s * 0.8, s * 0.8, F(i % 3 ? '#8a8078' : '#a8503a', 0.7 + r() * 0.5), S.putz)); }
   const t = new THREE.Mesh(f.geometrie(), stoff); t.name = 'b_truemmer'; g.add(t);
