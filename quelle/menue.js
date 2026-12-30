@@ -130,7 +130,7 @@ export class Menue {
   helden(HELDEN, liste, aktiv, vorschau = []) {
     $('h-tafeln').replaceChildren(...[...liste, ...vorschau].map((id) => {
       const h = HELDEN[id], b = document.createElement('button'); b.dataset.a = 'heldzeige'; b.dataset.w = id; b.disabled = !liste.includes(id); b.className = 'ht' + (id === aktiv ? ' an' : ''); b.style.setProperty('--farbe', h.farbe);
-      b.innerHTML = `<i class="o" style="background-image:url(zeichen/karten/tafel-${id}-o.webp)"></i><i class="motiv">${WAPPEN[id] || h.wappen || ''}</i><i class="funken">${'<s></s>'.repeat(9)}</i><img src="zeichen/karten/tafel-${id}.webp" alt=""><span><b>${h.name}</b><em>${h.rolle}</em><small>${h.schwierig || ''} · ${h.leben + h.panzer} life</small>${id === aktiv ? '<u>Selected</u>' : ''}</span>`;
+      b.innerHTML = `<i class="o" style="background-image:url(zeichen/karten/tafel-${id}-o.webp)"></i><i class="motiv">${WAPPEN[id] || h.wappen || ''}</i><i class="funken">${'<s></s>'.repeat(9)}</i><img src="zeichen/karten/tafel-${id}.webp" alt=""><span><b>${h.name}</b><em>${h.rolle}</em><small>${h.schwierig || ''} · ${h.leben + h.panzer} life</small>${id === aktiv ? '<u>Selected</u>' : ''}${b.disabled ? '<u>Locked for now</u>' : ''}</span>`;
       return b; }));
     if (aktiv) this.heldBlatt(HELDEN, aktiv); this.zeigeHeld(HELDEN, aktiv);
   }
