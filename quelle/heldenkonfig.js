@@ -36,16 +36,17 @@ export const TRIO = {
     super: { name: 'White Heat', dauer: 8, ladung: 'eigen', ansage: "Now it gets hot!", text: 'Six ember cells on the rifle. Damage fills them, and so does style: a bounced hit, three hits in a slide, a blast into a group, a melt strike, a finisher, precise shots. All six lit: eight seconds of endless rounds, three bounces each, and a flamethrower on the right button.' },
   },
 
-  // Schritt 3 (Thread Ballast): Regeln in ballast.js, Bild in ballastbild.js, Adapter in heldenspiel.js eintragen
+  // Regeln in ballast.js, Verbindung zum Spiel in ballastspiel.js, Bild in ballastbild.js und ballastfigur.js
   ballast: {
-    id: 'ballast', name: 'Ballast', titel: 'The Last Train', farbe: '#ffb21f', rolle: 'Tank', spielbar: false,
-    leben: 450, panzer: 200, mass: MASS, ruestung: 1, lauf: 5.4, renn: 5.4, sprungKraft: 6.6, luftZug: 2.5, koerper: { h: 1.9, r: 0.45, auge: 1.75 }, ausdauer: false,
+    id: 'ballast', name: 'Ballast', titel: 'The Last Train', farbe: '#ffb21f', rolle: 'Tank', spielbar: true,
+    leben: 450, panzer: 200, mass: MASS, ruestung: 1, lauf: 5.5, renn: 5.5, sprungKraft: 6.93, luftZug: 2.5, koerper: { h: 2.2, r: 0.45, auge: 2.1 }, ausdauer: false, autoRennen: true,
+    portraet: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 64V50q2-9 14-10h28q12 1 14 10v14z" fill="#2b3f66"/><path d="M2 60q0-16 14-17l4 12-3 9H2zM62 60q0-16-14-17l-4 12 3 9h15z" fill="#f7b51d"/><path d="M19 44q13 8 26 0l2 5q-15 9-30 0z" fill="#8d97a3"/><path d="M19 18q0-9 13-9t13 9v16q0 11-13 13-13-2-13-13z" fill="#b97a55"/><path d="M17 24q-2-17 15-18 17 1 15 18l-3-1q0-7-4-9-8 3-16 0-4 2-4 9z" fill="#1c1715"/><path d="M17 23h3v8h-3zM44 23h3v8h-3z" fill="#6d6864"/><path d="M19 30l4 5q9-4 18 0l4-5q2 19-13 20-15-1-13-20z" fill="#1c1715"/><path d="M27 39q5-2 10 0-1 3-5 3t-5-3z" fill="#e9b89c"/><path d="M22 23l8 1.5M42 23l-8 1.5" stroke="#1c1715" stroke-width="2.6" stroke-linecap="round"/><g class="augen" fill="#fff"><path class="a-ruhig" d="M23 27h6v3h-6zM35 27h6v3h-6z"/><path class="a-zu" d="M22 28l7 1.4v1.4l-7-1zM42 28l-7 1.4v1.4l7-1z"/><path class="a-froh" d="M23 30q3-5 6 0l-1 .6q-2-2.600-4 0zM35 30q3-5 6 0l-1 .6q-2-2.600-4 0z"/><path class="a-wut" d="M22 26l7 2.500v2.500h-6zM42 26l-7 2.500v2.500h6z"/><path class="a-sorge" d="M23 28.500l6-2v4h-6zM41 28.500l-6-2v4h6z"/></g></svg>',
     waffe: 'PISTON FISTS', kraft: 'STEEL CABLE',
-    text: 'A subway driver in a salvaged suit. Once he is moving, nothing holds him.',
-    werte: { leben: 5, tempo: 4, reichweite: 1, wucht: 5 },
-    tasten: ['Left click: piston punches', 'Hold right click: rail breaker', 'Shift: steel cable', 'E: emergency brake', 'Q: Derailment'],
-    chips: [{ taste: 'RMB', name: 'Rail Breaker', touch: 'PUNCH', symbol: 'ansturm' }, { taste: 'Shift', name: 'Steel Cable', touch: 'CABLE', symbol: 'greif' }, { taste: 'E', name: 'Emergency Brake', touch: 'BRAKE', symbol: 'schild' }],
-    super: { name: 'Derailment', dauer: 8, ladung: 'eigen', ansage: 'End of the line.', text: 'Eight seconds without a speed limit.' },
+    text: 'Gabe Moreno drove the train that vanished with his daughter on board. The salvage suit holds the momentum that was left in him. Once he is moving, nothing stops him.',
+    werte: { leben: 5, tempo: 5, reichweite: 1, wucht: 5 },
+    tasten: ['Left click: Piston Fists – left, right, then both with a shock wave; from 10 m/s it becomes a shoulder ram', 'Right click: Rail Breaker – hold to charge, let go to launch them down the street', 'Shift: Steel Cable – hold to swing around pillars, walls and lamps, let go to keep the speed; aimed at a robot it pulls it in', 'Space: Hydraulic Jump – the faster you are, the farther it goes', 'E: Emergency Brake – turns your speed into a shock wave and a shield; from the air it slams down', 'Q: Derailment – when all three flywheels have locked in'],
+    chips: [{ taste: 'RMB', name: 'Rail Breaker', touch: 'CHARGE', symbol: 'ansturm' }, { taste: 'Shift', name: 'Steel Cable', touch: 'CABLE', symbol: 'greif' }, { taste: 'E', name: 'Emergency Brake', touch: 'BRAKE', knopf: 't-kraft', symbol: 'schild' }],
+    super: { name: 'Derailment', dauer: 8, ladung: 'eigen', ansage: 'Last stop!', text: 'Three flywheels on his back. Drive: a long stretch at high speed. Impact: a hit at full tilt. Inertia: a braking shield that really stops damage. All three locked in: eight seconds as a battering ram that bounces off walls.' },
   },
 
   // Schritt 4 (Thread Patch): Regeln in patch.js, Bild in patchbild.js, Adapter in heldenspiel.js eintragen
