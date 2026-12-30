@@ -57,7 +57,7 @@ Die Zahlen sind die vorgeschlagene Reihenfolge.
 ## Art Director
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
-| P0 | Character Master Shader: vier Lichtstufen, Schattenfarben, Lichtkante, Rauheit je Material | nach Upload |
+| P0 | Character Master Shader: vier Lichtstufen, Schattenfarben, Lichtkante, Rauheit je Material ([Festlegung](../doku/art/charaktershader.md)) | nach Upload |
 | P0 | Haut- und Gesichtsstil (Form: Character Artist) | nach Upload |
 | P0 | Shader in Referenzszene und Heldenvergleich zeigen | nach Upload |
 | P1 | Häuser, Möbel und Fahrzeuge auf das Niveau von Funkes Waffe (Form: World Designer) | nach Upload |
