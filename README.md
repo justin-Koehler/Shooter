@@ -83,11 +83,11 @@ Die lokale Testinstallation kann die Lockdatei verändern. Vor einem Commit prü
 
 | Taste | Wirkung |
 | --- | --- |
-| Linke Maustaste | Paper Cut: Papierklingen, bleiben stecken; drei Treffer falten ein Ziel (goldene Linien) |
+| Linke Maustaste | Paper Cut: Papierklingen, bleiben stecken; goldene Falten zeigen, wie viel Leben ein Ziel verloren hat |
 | Rechte Maustaste | Unfold: alle Klingen fliegen zurück und schneiden, was im Weg steht |
 | Shift | Paper Plane: fliegt dem Blick nach, noch einmal Shift landet, Shift halten gleitet danach weiter |
-| E tippen / halten | gewählte Form falten / wählen (Maus seitlich, Mausrad oder 1 bis 3): Kranich, Fuchs, Schildkröte |
-| V, R | Fächerschlag (gefaltete Ziele werden flach), neuen Fächer falten |
+| E | Falten: Gegner werden zu Kranichen, die auf andere fliegen; danach ist der Papierflieger sofort bereit |
+| R | neuen Fächer falten |
 | Q | Senbazuru: Papierdrache folgt sechs Sekunden dem Blick |
 
 **Ballast** (`?held=ballast`, am besten mit `&stadt=brooklyn`)
@@ -105,11 +105,10 @@ Die lokale Testinstallation kann die Lockdatei verändern. Vor einem Commit prü
 
 | Aktion | Tastatur und Maus | Touch |
 |---|---|---|
-| Scribbler (Kreidefarbe, ohne Magazin) | Linke Maustaste | FIRE |
-| Zeichnen: halten, malen, loslassen. Linie = WALL, Kreis = BUBBLE, Dreieck = BOUNCE, Stern = POP | Rechte Maustaste | DRAW halten und ziehen |
-| Slide mit Farbspur | Shift | SLIDE |
-| Radierer: löscht Geschosse und eigene Zeichnungen | E | ERASE |
-| Tag (Nahkampf) | V | MELEE |
+| Spraydose: markiert, färbt den Boden (er schneller, Gegner langsamer), wenig Schaden | Linke Maustaste | FIRE |
+| Zeichnen: halten, malen, loslassen. Linie = WALL, Kreis = SLOW, Dreieck = BOUNCE, Stern = POP, Zacken wie ein M = HAND. Größer gemalt ist stärker und kostet mehr | Rechte Maustaste | DRAW halten und ziehen |
+| Stern an die Hand: sie wirft die Bombe. Dreieck an die Hand: sie schnippt Gegner weg | Rechte Maustaste | DRAW |
+| Radierer: Loch in Wand, Auto oder Boden, zeichnet sich wieder zu; löscht Geschosse vor ihm | E | ERASE |
 | MASTERPIECE: Doodle rufen, danach Ziel zuweisen | Q | SUPER |
 
 Die genaue Wirkung hängt im Bestand vom gewählten Helden und der Szene ab. Touch hat eigene Bildschirmtasten. In der offenen Welt wechselt TAB den Helden, F spricht mit Bewohnern und startet Missionen.

@@ -4,7 +4,29 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Ori** (Justin, 18:32 und 19:13): E faltet Gegner zu Kranichen, die auf andere fliegen; danach ist der Papierflieger sofort bereit; beim Werfen in der Luft sinkt er langsam; Hände falten bei E, Shift und Ultimate sichtbar mit; Fuchs, Schildkröte, Knick und Fächerschlag sind weg (`ori.js`, `orispiel.js`)
+- **Chalk neu** (Justin, 18:43 bis 19:05): Spraydose, genau fünf Zeichnungen (Wand, Zeitlupe, Sprungfeld, Bombe, Hand), Hand wirft die Bombe oder schnippt weg, größer gemalt ist stärker und teurer, beim Malen läuft alles langsamer, Radierer macht Löcher in Wand, Auto und Boden, kein Shift, kein Tag (`chalk.js`, `chalkloch.js`, `chalkhand.js`)
+- Mission 02: die Feuerwehrleute kämpfen mit Äxten mit, Gerettete gehen in die Wache; erster Start mit kurzem Vorspann, der lange Film läuft über „Intro film“ im Menü
+- **Infinity nur mit neuen Gegnern** (Justin, 15:43): AEGIS und Hollow statt der alten Roboter (`neueGegner` in `infinity.js`), Scrap King mit dem Körper des Breachers. Arcade-Wellen behalten die alten
+- Ballast stärker (Justin, 18:36): Fäuste, Schienenbrecher, Ramme, Bremse, Landung, schneller auf Tempo, steckt mehr ein (`ballast.js`, `heldenkonfig.js`)
+- Startfilm neu: gewöhnlicher Morgen um 08:42, sieben Sekunden Schwarz, Druckwelle, entgleiste Hochbahn; Zwischensequenzen in zweiter Fassung, Funkes Gesicht bewegt sich (PR 27)
+- Missionen 01 und 02 mit eigenen Zwischensequenzen: Einsatz (Anfang 01), Stillstand um 08:42 mit sieben Sekunden Schwarz (Ende 01), Druckwelle (Anfang 02), Jonas nimmt das Feuer auf (Mitte 02)
+
+## Fassung 7 · 30.12.2026 · Commit 1d84122 (Build 33c93ac)
+Online. Auf Justins Wunsch ohne QA-Prüfung.
+
+- Chalk: Shift ist jetzt Paint Surf, ohne Ladungen und Abklingzeit, kostet Farbe; Wandfahrt und Absprung, Brett im Bild (`chalksurf.js`)
+- Doodle viel stärker, landet mit einem Stampfer (`doodle.js`)
+- Infinity: Scrap King schwächer (`SCHROTT` in `infinity_bosse.js`)
+
+## Fassung 6 · 30.12.2026 · Commit 0da66ad (Build e1dd3ea)
+Online. Auf Justins Wunsch ohne QA-Prüfung.
+
+- **Infinity Online:** zwei Spieler in einem Lauf, jeder mit freiem Helden und eigenen Karten. Einladung per Link oder Code, ohne Konto
+- Infinity ohne Portale (Justin, 17:13): nach der Karte kommt der nächste Raum von selbst
 - Schüsse deutlich wuchtiger (Funke, Ballast, Patch, Chalk, Ori): gemeinsame Schicht `klang.wumms` mit Sättigung
+- Charaktershader zuerst an Funke (PR 80)
+- Platz vor Station 9 ausgedünnt (PR 79)
 
 ## Fassung 5 · 30.12.2026 · Commit 7478076 (Build c95675a)
 Online.

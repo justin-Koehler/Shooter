@@ -25,6 +25,8 @@ import { WURF } from './autos.js';
 import { Landungen } from './landung.js';
 import { Landungsbild } from './landungsbild.js';
 
+const FERN = ['treffe', 'zuende', 'kuehle', 'betaeube', 'ziehe', 'feuerfeld'];   // what a partner may do to the host's battle
+
 const SCHADEN = 14;                 // ein Bolzen des Impulsblasters
 const HERZ = { spaeher: 0.07, laeufer: 0.11, brecher: 0.4, koloss: 1, trooper: 0.12, bulwark: 0.35, hound: 0.12, engineer: 0.25, drifter: 0.2, turm: 0, marksman: 0.25, breacher: 0.45, commander: 0.5, warden: 0.5, crawler: 0.06, splinter: 0.3, splitter: 0.02, screamer: 0.25, goliath: 1 };
 // news of the new enemies that main.js turns into hints
@@ -470,13 +472,7 @@ export class Gefecht {
       const zt = dt * this.zeitF, B2 = this.bauten;
       if (this.armee.zahl) for (const m of this.armee.schritt(zt, sp, ARMEE.echt - S.gegner.length)) this._herauf(m);
       const alle = S.schritt(zt, sp, this.extra, B2.koeder || this.lockt || this.blind ? { koeder: B2.koeder || this.lockt, blind: this.blind } : null);
-      // Bauten der Helden: Geschütz feuert, Minen zünden, Eiswände schmelzen, der Köder platzt
-      for (const e of B2.schritt(dt, S.gegner, (ax, ay, az, bx, by, bz) => this.raum.sicht(ax, ay, az, bx, by, bz, this.fuhrpark.kaesten))) {
-        if (e.typ === 'gSchuss') { S.treffe(e.g, e.schaden, false, false, 0.5); e.tot = e.g.leben <= 0; }
-        else if (e.typ === 'koederBumm') this.koederPlatzt(e);
-        else if (e.typ === 'mineBumm') { e.getroffen = this.wucht(e.x, e.y + 0.6, e.z, e.radius, e.schaden, 9, 2); B.explosion(e.x, e.y + 0.6, e.z, 1.3); K.explosion(weit(e.x, e.z), 1.5); aus.push({ typ: 'beben', stark: Math.max(0, 1 - weit(e.x, e.z) / 22) }); }
-        aus.push(e);
-      }
+      this._bauten(dt, aus, weit);
       for (const b of this.bosse) for (const e of b.schritt(zt, sp)) {
         if (e.typ === 'erwacht') { K.bruellen(weit(e.g.k.x, e.g.k.z)); aus.push({ typ: 'bossErwacht', boss: b }, { typ: 'beben', stark: 1.2 }); }
         else if (e.typ === 'phase') { K.bruellen(weit(e.g.k.x, e.g.k.z), true); aus.push({ typ: 'bossPhase', boss: b }, { typ: 'beben', stark: 1.6 }); }
@@ -495,7 +491,7 @@ export class Gefecht {
         if (P) {
           if (e.typ === 'explosion') P.stoss(e.x, e.y, e.z, (e.radius || 5) + 1.5, 8, 30);
           else if (e.typ === 'stampf') P.stoss(e.x, 0.3, e.z, 9, 9, 30);
-          else if (e.typ === 'tot') P.stoss(e.g.k.x, e.g.k.y + e.g.a.h * 0.4, e.g.k.z, e.g.art === 'koloss' ? 9 : e.g.art === 'brecher' ? 5 : 3.2, e.g.art === 'koloss' ? 10 : 5, 0);
+          else if (e.typ === 'tot' && !e.g.leise) P.stoss(e.g.k.x, e.g.k.y + e.g.a.h * 0.4, e.g.k.z, e.g.art === 'koloss' ? 9 : e.g.art === 'brecher' ? 5 : 3.2, e.g.art === 'koloss' ? 10 : 5, 0);
         }
         B.ereignis(e);
         if (e.typ === 'schuss') K.roboSchuss(weit(e.x, e.z));
@@ -523,7 +519,7 @@ export class Gefecht {
         else if (e.typ === 'spielerTreffer') this._aua(e, aus, k);
         else if (e.typ === 'tot') {
           const g = e.g, gross = g.boss ? 3 : g.art === 'brecher' || g.art === 'bulwark' ? 1.6 : 1;
-          K.explosion(weit(g.k.x, g.k.z), gross);
+          if (!g.leise) K.explosion(weit(g.k.x, g.k.z), gross);   // folded by Ori, fell into a hole: no bang
           if (g.art === 'koloss') aus.push({ typ: 'beben', stark: 1.5 });
           // manchmal bleibt ein Energiekern liegen, der heilt – öfter, wenn es eng wird
           const p = HERZ[g.art] * (this.held.leben < this.held.max * 0.5 ? 2 : 1) * S.schwer.heilung;
@@ -583,6 +579,17 @@ export class Gefecht {
     return aus;
   }
 
+  // Bauten der Helden: Geschütz feuert, Minen zünden, Eiswände schmelzen, der Köder platzt
+  _bauten(dt, aus, weit) {
+    const S = this.schlacht, B = this.bild, K = this.klang;
+    for (const e of this.bauten.schritt(dt, S.gegner, (ax, ay, az, bx, by, bz) => this.raum.sicht(ax, ay, az, bx, by, bz, this.fuhrpark.kaesten))) {
+      if (e.typ === 'gSchuss') { S.treffe(e.g, e.schaden, false, false, 0.5); e.tot = e.g.leben <= 0; }
+      else if (e.typ === 'koederBumm') this.koederPlatzt(e);
+      else if (e.typ === 'mineBumm') { e.getroffen = this.wucht(e.x, e.y + 0.6, e.z, e.radius, e.schaden, 9, 2); B.explosion(e.x, e.y + 0.6, e.z, 1.3); K.explosion(weit(e.x, e.z), 1.5); aus.push({ typ: 'beben', stark: Math.max(0, 1 - weit(e.x, e.z) / 22) }); }
+      aus.push(e);
+    }
+  }
+
   // a robot hit the player (here, or on the co-op guest: the host sends it)
   _aua(e, aus, k) {
     if (this.held.tot) return;
@@ -598,29 +605,40 @@ export class Gefecht {
 
   // --- Co-op guest: the robots belong to the host. Here they are pictures that follow its snapshots;
   // every hit the guest lands goes to the host as well (and counts here at once, so it feels direct).
-  gastWerden(sende) {
-    const S = this.schlacht;
+  // online (Infinity): { figur(name), partner() } – the guest works out the shots that fly at it itself (shields, walls), its cards count in its hits
+  gastWerden(sende, online = null) {
+    const S = this.schlacht; this.online = online;
     this.raeume(); this.fern = true; this.spiegel = this.spiegel || new Spiegel(); this.spiegel.leeren(); this.fernSchiffe = []; this.fernEreignisse = []; this.fernAua = [];
     for (const m of ['treffe', 'zuende', 'kuehle', 'betaeube', 'ziehe']) {
       const orig = Object.getPrototypeOf(S)[m].bind(S);
       S[m] = (g, ...a) => { if (g && g.fern !== undefined && g.leben > 0) sende(m, g.fern, a); return orig(g, ...a); };
     }
+    if (online) this._gastOnline(sende);
+  }
+  _gastOnline(sende) {
+    const S = this.schlacht, treffe = Object.getPrototypeOf(S).treffe.bind(S), feld = Object.getPrototypeOf(S).feuerfeld.bind(S);
+    S.treffe = (g, w, ...a) => {
+      const fern = g && g.fern !== undefined && g.leben > 0; S.fernF = S.mehr || 1; treffe(g, w, ...a);
+      if (fern && w > 0) sende('treffe', g.fern, [w * S.fernF, ...a]);
+      if (fern && g.zaeh && g.leben <= 0) { g.leben = 1; g.zustand = 'jagt'; }   // a boss falls when the host says so
+    };
+    S.feuerfeld = (x, z, r, t, dps, feind) => { if (!feind) sende('feuerfeld', -1, [x, z, r, t, dps || 0]); return feld(x, z, r, t, dps, feind); };
   }
   gastEnde() {
-    const S = this.schlacht;
+    const S = this.schlacht; delete S.feuerfeld; this.online = null;
     this.fern = false; for (const m of ['treffe', 'zuende', 'kuehle', 'betaeube', 'ziehe']) delete S[m];
     this.raeume();
   }
   // guest: the host's snapshot
   spiegelBild(b) {
-    const fort = this.spiegel.wende(this.schlacht, b, performance.now() / 1000, (art, x, z) => this.setze(art, x, z));
+    const fort = this.spiegel.wende(this.schlacht, b, performance.now() / 1000, (art, x, z, m) => this.setze(art, x, z, this.online && m && m.z ? { figur: this.online.figur(m.z) } : undefined));
     for (const g of fort) this.fernEreignisse.push({ typ: 'tot', g });
   }
   // guest: the host's robots fired these shots
   spiegelSchuesse(l) {
     const S = this.schlacht;
-    for (const [nr, art, x, y, z, vx, vy, vz, rest] of l) {
-      S.geschosse.push({ x, y, z, vx, vy, vz, rest, art, schaden: 0, ziel: null });
+    for (const [nr, art, x, y, z, vx, vy, vz, rest, schaden, mir] of l) {
+      S.geschosse.push({ x, y, z, vx, vy, vz, rest, art, schaden: this.online ? schaden * this.online.schutz() : 0, ziel: this.online && !mir ? this.online.partner() : null });
       const g = S.gegner.find((o) => o.fern === nr);
       this.fernEreignisse.push({ typ: 'schuss', g: g || { nr: -1 }, x, y, z, art });
     }
@@ -632,13 +650,22 @@ export class Gefecht {
   }
   // host: a hit from the guest
   fernTreffer(m, nr, a) {
-    const S = this.schlacht, g = S.gegner.find((o) => o.nr === nr);
-    if (g && g.leben > 0 && typeof S[m] === 'function') S[m](g, ...a);
+    const S = this.schlacht, R = this.fernRegel;
+    if (!FERN.includes(m) || !Array.isArray(a)) return;
+    if (m === 'feuerfeld') { if (R && a.every(Number.isFinite)) S.feuerfeld(a[0], a[1], Math.min(8, a[2]), Math.min(20, a[3]), a[4]); return; }
+    const g = S.gegner.find((o) => o.nr === nr); if (!g || g.leben <= 0) return;
+    if (!R || m !== 'treffe') { S[m](g, ...a); return; }
+    // online: the partner's own cards are already in the number; none of the host's cards, charge or damage numbers come from it
+    if (!Number.isFinite(a[0])) return;
+    const { mehr, wandle, schadenSumme } = S, n = S.zahlen ? S.zahlen.length : 0;
+    S.mehr = 1; S.wandle = R; try { S.treffe(g, ...a); } finally { S.mehr = mehr; S.wandle = wandle; S.schadenSumme = schadenSumme; if (S.zahlen) S.zahlen.length = Math.min(S.zahlen.length, n); }
+    if (g.leben <= 0) g.fernTot = true;
   }
   _fern(dt, aus, weit) {
     const S = this.schlacht, B = this.bild, K = this.klang, jetzt = performance.now() / 1000;
     this.fernSchiffe = this.spiegel.schritt(S, jetzt, dt);
-    S.e = []; S.fliegen(dt * this.zeitF, [], this.extra);
+    S.e = []; S.fliegen(dt * this.zeitF, this.online && !this.held.tot ? [this.sp] : [], this.extra);
+    if (this.online) { if (S.felder) S.felder = S.felder.filter((f) => (f.t -= dt) > 0); S.zonen = S.zonen.filter((z) => (z.t -= dt) > 0); this._bauten(dt, aus, weit); }
     // robots the guest itself brought down: gone at once (the host will agree)
     for (let i = S.gegner.length - 1; i >= 0; i--) {
       const g = S.gegner[i];
@@ -650,7 +677,8 @@ export class Gefecht {
     this.fernAua.length = 0;
     for (const e of [...S.e, ...this.fernEreignisse]) {
       if (e.typ !== 'schuss' || e.g.nr >= 0) B.ereignis(e);
-      if (e.typ === 'schuss') K.roboSchuss(weit(e.x, e.z));
+      if (e.typ === 'spielerTreffer') this._aua(e, aus, this.spieler.k);
+      else if (e.typ === 'schuss') K.roboSchuss(weit(e.x, e.z));
       else if (e.typ === 'explosion') { K.explosion(weit(e.x, e.z), 1.2); aus.push({ typ: 'beben', stark: Math.max(0, 1 - weit(e.x, e.z) / 25) }); }
       else if (e.typ === 'tot') {
         const g = e.g; K.explosion(weit(g.k.x, g.k.z), g.art === 'koloss' ? 3 : g.art === 'brecher' ? 1.6 : 1);

@@ -100,20 +100,20 @@ test('Hakenziel: Öse vor Wand, nichts hinter Mauern, nichts am Boden', () => {
   assert.equal(Ballast.ziel([], o, vorn, leer()), null);
 });
 
-test('Faustfolge aus dem Stand: 55, 55, 90 mit Druckwelle', () => {
+test('Faustfolge aus dem Stand: 80, 80, 140 mit Druckwelle', () => {
   const b = new Ballast(), s = kampf(b, 1.4, { feuer: true }).filter((e) => e.typ === 'schlag');
-  assert.deepEqual(s.map((e) => Math.round(e.schaden)), [55, 55, 90]); assert.deepEqual(s.map((e) => e.welle > 0), [false, false, true]);
+  assert.deepEqual(s.map((e) => Math.round(e.schaden)), [80, 80, 140]); assert.deepEqual(s.map((e) => e.welle > 0), [false, false, true]);
 });
-test('Schienenbrecher: 80 bis 150 je nach Ladung, Abbruch löst nichts aus', () => {
+test('Schienenbrecher: 120 bis 260 je nach Ladung, Abbruch löst nichts aus', () => {
   const b = new Ballast(), los = (sek) => { kampf(b, sek, { laden: true }); const s = kampf(b, 0.05).find((e) => e.typ === 'schiene'); kampf(b, 1); return s.schaden; };
-  assert.equal(Math.round(los(0.1)), 80); assert.equal(Math.round(los(1.5)), 150); const m = los(0.6); assert.ok(m > 95 && m < 135);
+  assert.equal(Math.round(los(0.1)), 120); assert.equal(Math.round(los(1.5)), 260); const m = los(0.6); assert.ok(m > 150 && m < 225);
   kampf(b, 1, { laden: true }); b.ruhe(); assert.equal(kampf(b, 0.5).length, 0);
 });
 test('Ramme nur mit Tempo und Schlag; jeder Gegner einmal, dann gesperrt', () => {
   const b = new Ballast(), g = {};
   b.vz = -8; assert.ok(!kampf(b, 0.1, { feuer: true }).some((e) => e.typ === 'ramme'));
   b.neu(); b.vz = -14; assert.equal(kampf(b, 0.5).length, 0, 'ohne Eingabe keine Ramme');
-  assert.ok(kampf(b, 1 / 60, { feuer: true }).some((e) => e.typ === 'ramme')); assert.equal(Math.round(b.rammSchaden()), 96);
+  assert.ok(kampf(b, 1 / 60, { feuer: true }).some((e) => e.typ === 'ramme')); assert.equal(Math.round(b.rammSchaden()), 152);
   b.gerammt([g]); assert.ok(b.gesperrte().has(g)); assert.ok(b.rad.einschlag); assert.ok(b.tempo < 14 && b.tempo > 10);
   kampf(b, 0.9); assert.ok(!b.gesperrte().has(g));
 });
@@ -131,7 +131,7 @@ test('Notbremsung in der Luft schlägt erst am Boden ein, mit Fallhöhe', () => 
 });
 test('Schild fängt Schaden vor Rüstung und Leben, Rest geht durch', () => {
   const b = new Ballast(), h = new Held(); h.setze(TRIO.ballast); h.schirm = (w) => b.schirm(w); kampf(b, 1 / 60, { bremse: true });
-  assert.ok(h.schaden(20)); assert.ok(h.geblockt); assert.equal(h.panzer, 200); assert.equal(h.leben, 450); assert.equal(b.schild.punkte, 45);
+  assert.ok(h.schaden(20)); assert.ok(h.geblockt); assert.equal(h.panzer, 200); assert.equal(h.leben, 450); assert.equal(Math.round(b.schild.punkte * 10), 585);
   h.schaden(40); assert.equal(b.schild, null); assert.ok(h.panzer < 200 && h.panzer > 170, String(h.panzer));
 });
 

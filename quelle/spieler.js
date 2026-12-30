@@ -219,7 +219,7 @@ export class Spieler {
     c.rotation.set(0, 0, 0);
     c.rotation.order = 'YXZ';
     c.rotation.y = this.gier; c.rotation.x = this.nick + this.rueckstoss - W * (this.lehne * 0.012 + rl * 0.42 + this.stuetz * 0.05 + this.beugung);
-    const sollRoll = this.dash > 0 ? -this.dashSeit * 0.11 : this.slide ? 0.045 - this.slide.seit * 0.06 : W * (-seit * 0.011 * Math.min(1, this.tempo / 5) + this.stuetz * 0.03);
+    const sollRoll = this.dash > 0 ? -this.dashSeit * 0.11 : this.slide ? 0.045 - this.slide.seit * 0.06 : W * (-seit * 0.011 * Math.min(1, this.tempo / 5) + this.stuetz * 0.03) + (this.kipp || 0);   // kipp: Kurvenlage auf dem Brett (chalkspiel.js)
     this.roll += (sollRoll - this.roll) * Math.min(1, 18 * dt);
     c.rotation.z = this.roll + W * (rl * 0.16 + this.neigung);
     // Trauma²: glattes Rauschen statt Zufall je Bild (kein Flimmern); aus, wenn Bildwackeln abgeschaltet ist

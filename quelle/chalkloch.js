@@ -1,0 +1,20 @@
+// Chalks Radierer: ein Loch in die Welt (Justin, 30. Dezember, 18:46). In einer Wand oder einem Auto ein Gang, durch den man schießt und läuft; im Boden ein Schacht,
+// in den Gegner fallen. Nach ein paar Sekunden zeichnet es sich wieder zu. Reine Regeln ohne Grafik; die Kollision rechnet damit in kollision.js (loecher).
+import { CHALK } from './chalk.js';
+
+// Loch in der Fläche mit der Normale n am Punkt p. grenze: der Gang endet nie außerhalb der Karte
+export function bohre(raum, p, n, extra = null, grenze = null) {
+  const R = CHALK.radierer, l = Math.hypot(n.x, n.z) || 1, nx = n.x / l, nz = n.z / l, unten = raum.strahl(p.x + nx * 0.4, p.y, p.z + nz * 0.4, 0, -1, 0, 6, extra), fuss = unten ? p.y - unten.t : raum.grund(p.x + nx * 0.4, p.z + nz * 0.4);
+  const y0 = p.y - R.hoch / 2 < fuss + 0.6 ? fuss : p.y - R.hoch / 2, L = { x: p.x, z: p.z, y0, y1: y0 + R.hoch, nx, nz, w: R.breit / 2, l: R.nische, zu: true, rest: R.dauer, t: 0 };
+  // niedriges Ding (Auto, Kiste): das gemalte Loch ist nur so hoch wie es selbst
+  L.hoch = R.hoch; for (let h = p.y - y0 + 0.05; h < R.hoch; h += 0.1) if (!raum.innen(p.x - nx * 0.15, y0 + h, p.z - nz * 0.15, extra)) { L.hoch = Math.max(0.6, h); break; }
+  // bis dahin, wo es auf der anderen Seite frei ist
+  const tx = -nz, tz = nx, voll = (a) => [-0.7, 0, 0.7].some((q) => [0.5, 1.2, 1.9].some((h) => raum.innen(p.x - nx * a + tx * q, y0 + h, p.z - nz * a + tz * q, extra)));
+  for (let a = 0.1; a <= R.tief; a += 0.2) { if (voll(a) || voll(a + 0.45)) continue; const x = p.x - nx * (a + 1), z = p.z - nz * (a + 1); if (!grenze || (x > grenze.x0 + 1 && x < grenze.x1 - 1 && z > grenze.z0 + 1 && z < grenze.z1 - 1)) { L.l = a; L.zu = false; } break; }
+  return L;
+}
+export const schacht = (p) => ({ boden: true, x: p.x, y: p.y, z: p.z, r: CHALK.radierer.boden.radius, rest: CHALK.radierer.dauer, t: 0 });
+// Steckt der Körper k gerade im Gang?
+export function drin(L, k) { const x = k.x - L.x, z = k.z - L.z, a = -(x * L.nx + z * L.nz), q = -x * L.nz + z * L.nx; return a > -k.r * 0.5 && a < L.l + k.r * 0.5 && Math.abs(q) < L.w + 0.3 && k.y < L.y1 && k.y + k.h > L.y0; }
+// aus dem Gang hinaus, zur näheren Öffnung
+export function hinaus(L, k) { const a = -((k.x - L.x) * L.nx + (k.z - L.z) * L.nz), b = L.zu || a < L.l / 2 ? -k.r - 0.15 : L.l + k.r + 0.15; k.x = L.x - L.nx * b; k.z = L.z - L.nz * b; }

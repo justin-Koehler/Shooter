@@ -2,17 +2,22 @@
 // Alles Gezeichnete kommt aus vorbereiteten Kreidebildern (Canvas, je drei Fassungen, die reihum wechseln: die Linien „kochen“).
 // Liest nur Zustände aus chalk.js und chalkspiel.js, entscheidet nichts.
 import * as THREE from 'three';
-import { CHALK, ARTEN_C, aufbau } from './chalk.js';
+import { CHALK, ARTEN_C, aufbau, kostet, strichGroesse } from './chalk.js';
 import { ChalkEgo, Maennchen } from './chalkego.js';
 import { DoodleBild } from './doodlebild.js';
 import { Wandbild } from './doodlekunst.js';
-import { KUNST, Pinselspur, Wurf, Knall, vorladen } from './chalkkunst.js';
+import { KUNST, Wurf, Knall, vorladen } from './chalkkunst.js';
+import { Hand } from './chalkhand.js';
+import { LochBild } from './chalklochbild.js';
+
+KUNST.hand = Hand;
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), _a = V(), _b = V(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _s = V(), _f = new THREE.Color(), OBEN = V(0, 1, 0), VORN = V(0, 0, 1);
 const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), HEX = ['#2fd6c8', '#ff5fa8', '#ffc931'], PAPIER = '#f4efe0', B = CHALK.bau;
 export const ZEICHEN_C = {
   linie: '<svg viewBox="0 0 32 32"><path d="M4 22c6-1 9-5 13-6s7-3 11-7"/></svg>', kreis: '<svg viewBox="0 0 32 32"><path d="M20 5C11 2 4 9 5 17s9 12 16 9 9-12 4-17c-2-3-5-4-9-4"/></svg>',
   dreieck: '<svg viewBox="0 0 32 32"><path d="M17 4C13 12 8 19 4 27c8-2 16-1 25-1C24 19 20 12 15 5"/></svg>', stern: '<svg viewBox="0 0 32 32"><path d="M8 28C10 20 13 12 16 4c3 8 5 15 9 24C18 22 11 18 4 12c8 1 16 1 25 0-7 5-14 10-20 15"/></svg>',
+  hand: '<svg viewBox="0 0 32 32"><path d="M4 26C5 19 6 13 8 7c2 5 3 10 4 14 1-6 2-11 4-16 2 5 3 11 4 16 1-5 3-9 5-12 1 6 2 11 3 17"/></svg>',
 };
 // Doodles gekröntes Gesicht: füllt sich mit der Ladung von MASTERPIECE
 const DOODLE_S = '<svg viewBox="0 0 64 64"><g class="kr"><path d="M18 21L12 5l11 8 8-11 7 11 12-7-5 15z"/></g><g class="ge"><path d="M10 27l17 9M55 25L38 36"/><circle cx="22" cy="39" r="2.6"/><circle cx="44" cy="38" r="1.8"/><path d="M7 43c8 5 38 5 50-2-2 24-46 27-50 2zM18 46l1 10M28 47v13M38 47v12M48 45l-2 10"/></g></svg>';
@@ -23,7 +28,7 @@ function augen() {
     for (const z of [-1, 1]) for (const x of [-1, 1]) for (const [m, g, t] of [[s, 0.425, 0], [w, 0.385, 0.035], [r, 0.2, 0.235], [s, 0.115, 0.325]]) { const o = new THREE.Mesh(K, m); o.position.set(x * 0.6, 1.5 - t * 0.1, z * (0.12 + t)); o.scale.set(g * (x > 0 ? 1.12 : 0.9), g * (x > 0 ? 1.12 : 0.9), g * 0.62); AUGEN.add(o); } }
   return AUGEN.clone();
 }
-export const FARBE_C = { linie: HEX[0], kreis: '#7fe9ff', dreieck: HEX[2], stern: HEX[1] };
+export const FARBE_C = { linie: HEX[0], kreis: '#7fe9ff', dreieck: HEX[2], stern: HEX[1], hand: '#5fe08a' };
 
 // ---------- Kreide
 let saat = 7; const zf = () => { saat = (saat * 16807) % 2147483647; return saat / 2147483647; };
@@ -61,7 +66,7 @@ function kreideBild(art, w, h = w, n = 3) {
   if (!TEX[art]) { const c = document.createElement('canvas'); c.width = w * n; c.height = h; const x = c.getContext('2d'); for (let i = 0; i < n; i++) { const e = document.createElement('canvas'); e.width = w; e.height = h; saat = 7 + i * 131; BILDER[art](e.getContext('2d'), w, h, i); x.drawImage(e, i * w, 0); } const t = TEX[art] = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.repeat.set(1 / n, 1); t.userData.n = n; }
   return TEX[art];
 }
-const KLECKS_N = 110, KUGEL_N = 24, MARKE_N = 10, KNALL_N = 5;
+const NEBEL_N = 26, KLECKS_N = 190, KUGEL_N = 24, MARKE_N = 10, KNALL_N = 5;
 
 export class Chalkbild {
   constructor({ schuss, scene, handy }) {
@@ -82,10 +87,10 @@ export class Chalkbild {
     const T = kreideBild('gesicht', 160, 160, 1); this.marken = Array.from({ length: MARKE_N }, (_, i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: T, color: HEX[i % 3], transparent: true, depthTest: false, depthWrite: false, toneMapped: false, fog: false })); s.renderOrder = 8; s.visible = false; W.add(s); return s; });
     this.knaelle = Array.from({ length: KNALL_N }, () => { const g = new THREE.Group(); for (let i = 0; i < 3; i++) g.add(new THREE.Sprite(new THREE.SpriteMaterial({ map: kreideBild('wolke', 128, 128, 1), color: HEX[i], transparent: true, depthWrite: false, toneMapped: false }))); g.visible = false; g.t = 9; W.add(g); return g; });
     this.doodleBild = new DoodleBild(); W.add(this.doodleBild.o); this.dosen = []; this.flieger = []; this.waende = []; this.lachen = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: kreideBild('gesicht', 160, 160, 1), color: HEX[1], transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 })); this.lachen.visible = false; W.add(this.lachen);
-    this.wurf = new Wurf(); this.comic = new Knall(W); this.spuren = []; vorladen(); this.hud = document.getElementById('hud'); this._baueHud();
+    this.wurf = new Wurf(); this.comic = new Knall(W); this.loecher = []; this.nebelNr = 0; this.nebel = Array.from({ length: NEBEL_N }, () => { const q = new THREE.Sprite(new THREE.SpriteMaterial({ map: kreideBild('wolke', 128, 128, 1), transparent: true, depthWrite: false, toneMapped: false })); q.visible = false; q.t = 9; q.v = V(); q.renderOrder = 6; W.add(q); return q; }); vorladen(); this.hud = document.getElementById('hud'); this._baueHud();
   }
   zeige(an) { this.an = an; this.nah.visible = an; this.welt.visible = an; this.P.hidden = !an; if (!an) { this.linksG.visible = this.gummi.visible = this.maennchen.o.visible = false; this.maennchen.phase = null; this.maennchen.ruhe = 0; this.feld.hidden = true; } }
-  leeren() { if (this.kleinBild) this.kleinBild.o.visible = false; this.doodleBild.o.visible = this.lachen.visible = false; for (const w of this.waende) w.o.visible = false; for (const o of this.dosen) o.visible = false; for (const f of this.flieger) f.o.visible = false; for (const id of [...this.figuren.keys()]) this._entferne(id); for (const r of this.reste) this.welt.remove(r.o); this.reste = []; for (const k of this.kleckse) k.rest = 0; this.kleben.clear(); for (const g of this.knaelle) { g.t = 9; g.visible = false; } this.wurf.leeren(); this.comic.leeren(); for (const p of this.spuren) this._spurWeg(p); this.spuren = []; }
+  leeren() { if (this.kleinBild) this.kleinBild.o.visible = false; this.doodleBild.o.visible = this.lachen.visible = false; for (const o of this.dosen) o.visible = false; for (const f of this.flieger) f.o.visible = false; for (const id of [...this.figuren.keys()]) this._entferne(id); for (const r of this.reste) this.welt.remove(r.o); this.reste = []; for (const k of this.kleckse) k.rest = 0; this.kleben.clear(); for (const g of this.knaelle) { g.t = 9; g.visible = false; } this.wurf.leeren(); this.comic.leeren(); for (const q of this.nebel) { q.t = 9; q.visible = false; } }
   muendung(kamera, ziel) {
     const S = this.schuss, E = this.ego; E.g.updateMatrix(); this.nah.updateMatrix(); S.gelenk.updateMatrix(); ziel.copy(E.muendung).applyMatrix4(E.g.matrix).applyMatrix4(this.nah.matrix).applyMatrix4(S.gelenk.matrix);
     const f = Math.tan(kamera.fov * Math.PI / 360) / Math.tan(S.kamera.fov * Math.PI / 360); ziel.x *= f; ziel.y *= f; return ziel.applyQuaternion(kamera.quaternion).add(kamera.position);
@@ -93,13 +98,21 @@ export class Chalkbild {
 
   // ---------- Farbe in der Welt
   klecks(p, n, farbe, gross = 0.4, dauer = 14) { const i = this.klecksNr = (this.klecksNr + 1) % KLECKS_N, k = this.kleckse[i]; k.rest = dauer; k.gross = gross; k.p = _a.copy(p).addScaledVector(n, 0.012 + (i % 9) * 0.0016).clone(); k.q = new THREE.Quaternion().setFromUnitVectors(VORN, _b.copy(n).normalize()).multiply(_q.setFromAxisAngle(VORN, Math.random() * 6.283)); k.t = 0; this.klecksM.setColorAt(i, _f.set(HEX[farbe])); this.klecksM.instanceColor.needsUpdate = true; }
+  // ein Stoß aus der Dose: Farbnebel, der sich öffnet und an der getroffenen Stelle endet
+  sprueh(p, d, farbe, weit) { for (let i = 0; i < 2; i++) { const q = this.nebel[this.nebelNr = (this.nebelNr + 1) % NEBEL_N]; q.t = -i * 0.03; q.weit = weit; q.material.color.set(HEX[(farbe + (i && Math.random() < 0.3 ? 1 : 0)) % 3]); q.material.rotation = Math.random() * 6; q.ab = (q.ab || V()).copy(p); q.v.set((Math.random() - 0.5) * 0.22, (Math.random() - 0.5) * 0.22, (Math.random() - 0.5) * 0.22).add(d).normalize(); q.visible = false; } }
+  loch(L) { const l = new LochBild(L); L.bild = l; this.loecher.push(l); this.scene.add(l.o); }
+  lochZu(L, sofort = false) { if (L.bild) L.bild.weg = sofort ? 9 : 0; }
   klecksAn(g, farbe) { this.kleben.set(g, { farbe, t: 0 }); }
   knall(x, y, z, r, pop) { if (pop) this.comic.los('POP', x, y + 0.9, z, 2.3); const g = this.knaelle.reduce((a, b) => (b.t > a.t ? b : a)); g.t = 0; g.r = r; g.visible = true; g.position.set(x, y, z); g.children.forEach((s, i) => { s.material.rotation = Math.random() * 6; s.w = [Math.cos(i * 2.1 + x), 0.35 + 0.3 * i, Math.sin(i * 2.1 + x)]; }); }
 
   // ---------- Die Zeichnungen
-  neu(b) { const F = new KUNST[b.art](b), o = F.o; F.warte = 0; if (b.art === 'dreieck' || b.art === 'stern') { const d = new THREE.Group(); d.quaternion.setFromUnitVectors(OBEN, _a.set(b.n.x, b.n.y, b.n.z)); d.add(o); F.wurzel = d; } else F.wurzel = o; F.wurzel.position.set(b.x, b.y, b.z); if (b.art === 'linie') o.rotation.y = -b.dreh; if (b.art === 'dreieck') { o.rotation.y = b.gier; o.scale.setScalar(B.dreieck.radius / 0.95); } if (b.art === 'linie' && CHALK.karte.lebendig) o.add(augen()); F.lauf = 0; this.welt.add(F.wurzel); this.figuren.set(b.id, F); }
+  neu(b) {
+    const F = new KUNST[b.art](b), o = F.o, w = F.wurzel = new THREE.Group(); F.warte = 0; if (b.art === 'dreieck' || b.art === 'stern') w.quaternion.setFromUnitVectors(OBEN, _a.set(b.n.x, b.n.y, b.n.z)); w.add(o); w.position.set(b.x, b.y, b.z);
+    if (b.art === 'linie') { w.rotation.y = -b.dreh; w.scale.set(b.s, b.w, Math.sqrt(b.w)); } else w.scale.setScalar(b.w * (b.art === 'dreieck' ? B.dreieck.radius / 0.95 : 1)); if (b.art === 'dreieck') o.rotation.y = b.gier; if (b.art === 'linie' && CHALK.karte.lebendig) o.add(augen());
+    F.lauf = 0; this.welt.add(w); this.figuren.set(b.id, F);
+  }
   weg(b, grund) {
-    const F = this.figuren.get(b.id); if (!F) return; const y = b.y + (b.art === 'linie' ? 1.4 : b.art === 'kreis' ? 2 : 0.8);
+    const F = this.figuren.get(b.id); if (!F) return; const y = b.y + (b.art === 'linie' ? 1.4 : b.art === 'kreis' ? 2 : 0.8) * b.w;
     if (grund === 'raeumen' || grund === 'knall') { this._entferne(b.id); return; } this.figuren.delete(b.id); F.t = 0; F.grund = grund; this.reste.push(F); if (grund === 'kaputt') this.comic.los(b.art === 'kreis' ? 'BLOP' : 'CRACK', b.x, y, b.z, b.art === 'kreis' ? 2.6 : 2);
     if (grund === 'zeit' || grund === 'kaputt') this.klecks(_b.set(b.x, b.y + 0.02, b.z), b.art === 'stern' ? _s.set(b.n.x, b.n.y, b.n.z).clone() : OBEN, ARTEN_C.indexOf(b.art) % 3, 0.7, 5);
   }
@@ -109,9 +122,11 @@ export class Chalkbild {
   feder(b) { const F = this.figuren.get(b.id); if (F && F.ab) F.ab(); }
   _figuren(dt, z) {
     const t = this.zeit, p = z.spieler.k;
-    for (const F of [...this.figuren.values(), ...this.reste]) { const b = F.b, lang = b.art === 'linie' ? 0.75 : 0.3, ende = F.t !== undefined ? klemm((F.t += dt) / lang) : 0; F.lauf += dt; const auf = klemm((F.lauf - F.warte) / (b.art === 'linie' ? 0.42 : 0.3)); F.schritt(dt, t, { auf, ende, knapp: b.rest < 1.4 && !ende ? 0.7 + 0.3 * Math.sin(t * 20) : 1, naehe: b.naehe || 0, zuender: b.lunte !== undefined ? klemm(b.lunte / B.stern.zuender) : 0, schau: b.schau || p, fest: b.lunte !== undefined }); }
+    for (const F of [...this.figuren.values(), ...this.reste]) { const b = F.b, lang = b.art === 'linie' ? 0.75 : 0.3, ende = F.t !== undefined ? klemm((F.t += dt) / lang) : 0; F.lauf += dt; const auf = klemm((F.lauf - F.warte) / (b.art === 'linie' ? 0.42 : 0.3)); F.schritt(dt, t, { auf, ende, knapp: b.rest < 1.4 && !ende ? 0.7 + 0.3 * Math.sin(t * 20) : 1, naehe: b.naehe || 0, zuender: b.lunte !== undefined ? klemm(b.lunte / (B.stern.zuender * 0.35)) : 0, schau: b.schau || p, fest: b.lunte !== undefined }); }
     for (let i = this.reste.length - 1; i >= 0; i--) if (this.reste[i].t > (this.reste[i].b.art === 'linie' ? 0.75 : 0.3)) { this._frei(this.reste[i]); this.reste.splice(i, 1); }
-    this.wurf.schritt(dt, (o) => { if (Math.random() < 0.8) this.schuss.funkenWurf(o, OBEN, 2, [0.95, 0.93, 0.86], 1.2); }); this.comic.schritt(dt); for (let i = this.spuren.length - 1; i >= 0; i--) if (!this.spuren[i].schritt(dt)) { this._spurWeg(this.spuren[i]); this.spuren.splice(i, 1); }
+    this.wurf.schritt(dt, (o) => { if (Math.random() < 0.8) this.schuss.funkenWurf(o, OBEN, 2, [0.95, 0.93, 0.86], 1.2); }); this.comic.schritt(dt);
+    for (let i = this.loecher.length - 1; i >= 0; i--) if (!this.loecher[i].schritt(dt, z.kamera.position)) { this.scene.remove(this.loecher[i].o); this.loecher[i].frei(); this.loecher.splice(i, 1); }
+    for (const q of this.nebel) { if (q.t > 1) { q.visible = false; continue; } q.t += dt; if (q.t < 0) continue; const l = Math.min(q.weit, 0.15 + q.t * 34), e = klemm(q.t / 0.34); q.visible = e < 1; q.position.copy(q.ab).addScaledVector(q.v, l); q.scale.setScalar(0.1 + l * 0.17); q.material.opacity = 0.85 * (1 - e) * klemm(l / 0.8); if (e >= 1) q.t = 9; }
   }
   // ---------- Doodle: Bild, Spraydosen beim Auftritt, geschlagene Sterne, das Lächeln, das bleibt
   laecheln(x, y, z, gier) { const l = this.lachen; l.position.set(x, y, z); l.rotation.y = gier + Math.PI; l.t = 0; l.visible = true; }
@@ -129,27 +144,23 @@ export class Chalkbild {
     for (let i = sterne.length; i < this.flieger.length; i++) this.flieger[i].o.visible = false;
     const l = this.lachen; if (l.visible) { l.t += dt; l.scale.setScalar(2.4 * Math.min(1, l.t * 4)); l.material.opacity = klemm((9 - l.t) / 2); if (l.t > 9) l.visible = false; }
   }
-  spurNeu() { this.pinsel = null; }
-  spur(x, y, z, dauer) { if (!this.pinsel) { if (this.spuren.length > 5) this._spurWeg(this.spuren.shift()); this.pinsel = new Pinselspur(dauer); this.spuren.push(this.pinsel); this.welt.add(this.pinsel.o); } this.pinsel.punkt(x, y, z); }
-  _spurWeg(p) { if (this.pinsel === p) this.pinsel = null; this.welt.remove(p.o); p.frei(); }
-
   // ---------- Hände
-  radiere() { this.wisch = 1; } schlag() { this.hieb = 1; } gleite() { this.schub = 1; }
+  radiere() { this.wisch = 1; }
 
   // z: { kamera, spieler, waffe, blatt, nass, schuesse, malt, strich, gegner, probe, boden }
   schritt(dt, z) {
     this.zeit += dt; const t = this.zeit, S = this.schuss, kam = z.kamera; S.lcdSichtbar(false); this.nah.visible = this.an;
-    this.kick = Math.max(0, this.kick - dt * 13); this.hieb = Math.max(0, this.hieb - dt * 3.4); this.wisch = Math.max(0, this.wisch - dt * 3.2); this.malF += ((z.malt ? 1 : 0) - this.malF) * Math.min(1, dt * (z.malt ? 16 : 7));
-    this.nah.position.set(-0.05 + 0.03 * this.malF - this.hieb * 0.1, 0.075 - 0.14 * this.malF + 0.05 * Math.sin(this.hieb * 3.1), -0.05 + 0.035 * this.kick + 0.05 * this.malF - 0.22 * Math.sin(this.hieb * 3.14)); this.nah.rotation.set(0.06 * this.kick - 0.12 * this.malF, 0.12 * this.malF, 0.5 * Math.sin(this.hieb * 3.14));
+    this.kick += ((z.waffe.an ? 0.45 + 0.2 * Math.sin(t * 47) : 0) - this.kick) * Math.min(1, dt * 18); if (this.kick < 0.01) this.kick = 0; this.hieb = Math.max(0, this.hieb - dt * 3.4); this.wisch = Math.max(0, this.wisch - dt * 3.2); this.malF += ((z.malt ? 1 : 0) - this.malF) * Math.min(1, dt * (z.malt ? 16 : 7));
+    this.nah.position.set(-0.1 + 0.08 * this.malF - this.hieb * 0.1, 0.115 - 0.14 * this.malF + 0.05 * Math.sin(this.hieb * 3.1), -0.05 + 0.035 * this.kick + 0.05 * this.malF - 0.22 * Math.sin(this.hieb * 3.14)); this.nah.rotation.set(0.06 * this.kick - 0.12 * this.malF, 0.12 * this.malF, 0.5 * Math.sin(this.hieb * 3.14));
     this.ego.schritt(dt, z.blatt.farbe / CHALK.farbe.max, kam, this.nah, this.kick);
     // linke Hand mit der Kreide folgt dem Strich
-    const p = z.spieler.k, ort = p.x + p.z * 1.7 + p.y * 0.3 + z.spieler.gier * 9 + z.spieler.nick * 7, still = this.an && !z.malt && !this.kick && !this.hieb && !this.wisch && S.gelenk.visible && !z.schuesse.length && !z.doodle && !z.gegner.some((g) => g.leben > 0 && !g.friedlich) && Math.abs(ort - this.ort) < 1e-3; this.ort = ort;
+    const p = z.spieler.k, ort = p.x + p.z * 1.7 + p.y * 0.3 + z.spieler.gier * 9 + z.spieler.nick * 7, still = this.an && !z.malt && !this.kick && !this.hieb && !this.wisch && S.gelenk.visible && !z.waffe.an && !z.schuesse.length && !z.doodle && !z.gegner.some((g) => g.leben > 0 && !g.friedlich) && Math.abs(ort - this.ort) < 1e-3; this.ort = ort;
     const M = this.maennchen, luft = M.schritt(dt, still); this.luftF = (this.luftF || 0) + ((luft ? 1 : 0) - (this.luftF || 0)) * Math.min(1, dt * 7); M.lege(-0.2, 0.03, -0.62, 0.26);
     const hoch = Math.max(this.malF, this.luftF); this.linksG.visible = this.an && S.gelenk.visible && hoch > 0.03;
     if (this.linksG.visible) { const w = 0.6, q = 2 * w * Math.tan(S.kamera.fov * Math.PI / 360) / innerHeight, e = Math.min(1, dt * 40), P = z.malt && this.spitze; let x = this.lx || 0, y = this.ly || 0; if (P) { x = P.x * q; y = -P.y * q; } else if (luft) { x = -0.2 + (luft[0] - 0.5) * 0.26; y = 0.03 + (0.5 - luft[1]) * 0.26; } this.lx = (this.lx || 0) + (x - (this.lx || 0)) * e; this.ly = (this.ly || 0) + (y - (this.ly || 0)) * e; this.linksG.position.set(this.lx, this.ly - 0.5 * (1 - hoch), -w); this.linksG.rotation.set(0, 0, -this.lx * 0.4); }
     this.gummi.visible = this.an && this.wisch > 0; if (this.gummi.visible) { const w = 1 - this.wisch; this.gummi.position.set(-0.62 + 1.24 * w, -0.12 + 0.18 * Math.sin(w * Math.PI), -0.72); this.gummi.rotation.set(0.25, 0.3, 0.9 - 1.8 * w); }
     // Farbkugeln: starten an der Mündung und schwenken auf die Schusslinie
-    for (let i = 0; i < KUGEL_N; i++) { const s = z.schuesse[i]; if (!s) { this.kugelM.setMatrixAt(i, _m.makeScale(0, 0, 0)); continue; } const w = Math.max(0, 1 - s.t * CHALK.scribbler.tempo / 14); this.kugelM.setMatrixAt(i, _m.compose(_a.copy(s.p).addScaledVector(s.ab, w), _q.setFromUnitVectors(VORN, s.d), _s.setScalar(1 + 0.25 * Math.sin(t * 40 + i)))); this.kugelM.setColorAt(i, _f.set(HEX[s.farbe])); }
+    for (let i = 0; i < KUGEL_N; i++) { const s = z.schuesse[i]; if (!s) { this.kugelM.setMatrixAt(i, _m.makeScale(0, 0, 0)); continue; } const w = Math.max(0, 1 - s.t * CHALK.auge.tempo / 14); this.kugelM.setMatrixAt(i, _m.compose(_a.copy(s.p).addScaledVector(s.ab, w), _q.setFromUnitVectors(VORN, s.d), _s.setScalar(1 + 0.25 * Math.sin(t * 40 + i)))); this.kugelM.setColorAt(i, _f.set(HEX[s.farbe])); }
     this.kugelM.instanceMatrix.needsUpdate = this.kugelM.instanceColor.needsUpdate = true;
     for (let i = 0; i < KLECKS_N; i++) { const k = this.kleckse[i]; if (k.rest <= 0) { if (k.da) { k.da = false; this.klecksM.setMatrixAt(i, _m.makeScale(0, 0, 0)); this.neuK = true; } continue; } k.rest -= dt; k.t += dt; const g = k.gross * 2 * Math.min(1, 0.3 + k.t * 9) * Math.min(1, k.rest); if (k.g !== g) { k.g = g; k.da = true; this.klecksM.setMatrixAt(i, _m.compose(k.p, k.q, _s.setScalar(g))); this.neuK = true; } }
     if (this.neuK) { this.neuK = false; this.klecksM.instanceMatrix.needsUpdate = true; }
@@ -161,7 +172,7 @@ export class Chalkbild {
     for (const g of z.gegner) {
       if (g.leben <= 0 || i >= MARKE_N) continue; const an = z.nass.an(g), k = this.kleben.get(g); if (!an && !k) continue; const s = this.marken[i++], x = z.nass.m.get(g), h = g.a.h;
       s.visible = true; const p = an ? 1 : 0.35 + 0.12 * ((x && x.n) || 0), pop = k && k.t < 0.16 ? 1.35 - k.t * 2.2 : 1; s.position.set(g.k.x, g.k.y + h * 0.62, g.k.z); s.scale.setScalar(Math.max(klemm(h * 0.55, 0.7, 2.6), an ? s.position.distanceTo(z.kamera.position) * 0.08 : 0) * p * pop); s.material.color.set(HEX[k ? k.farbe : g.nr % 3 || 0]); s.material.opacity = an ? 0.5 + 0.45 * klemm(x.rest) : 0.8 * klemm((0.9 - k.t) * 3);
-      if (an && !g.a.flug) { const u = this.tritte || (this.tritte = new WeakMap()), o = u.get(g); if (!o || Math.hypot(o.x - g.k.x, o.z - g.k.z) > 0.8) { u.set(g, { x: g.k.x, z: g.k.z, s: o ? -o.s : 1 }); const q = Math.cos(g.gier) * 0.16 * (o ? o.s : 1), r = -Math.sin(g.gier) * 0.16 * (o ? o.s : 1); if (o) this.klecks(_b.set(g.k.x + q, z.boden(g.k.x, g.k.y + 0.4, g.k.z) + 0.02, g.k.z + r), OBEN, k ? k.farbe : 1, 0.17, 5); } }
+      if (an && !(g.a.flug > 1)) { const u = this.tritte || (this.tritte = new WeakMap()), o = u.get(g); if (!o || Math.hypot(o.x - g.k.x, o.z - g.k.z) > 0.8) { u.set(g, { x: g.k.x, z: g.k.z, s: o ? -o.s : 1 }); const q = Math.cos(g.gier) * 0.16 * (o ? o.s : 1), r = -Math.sin(g.gier) * 0.16 * (o ? o.s : 1); if (o) this.klecks(_b.set(g.k.x + q, z.boden(g.k.x, g.k.y + 0.4, g.k.z) + 0.02, g.k.z + r), OBEN, k ? k.farbe : 1, 0.17, 5); } }
     }
     for (; i < MARKE_N; i++) this.marken[i].visible = false;
   }
@@ -180,7 +191,7 @@ export class Chalkbild {
   strichWeg(name, p = null, b = null) {
     this.nachUhr = p && !b ? 0.28 : 0; this.feld.className = p ? 'daneben' : ''; if (p) this._male(p, name); if (!this.nachUhr) this.feld.hidden = true; this.funken = []; this.war = null; if (!b || !this.kamera) return;
     const k = this.kamera, F = this.figuren.get(b.id), h = 2 * Math.tan(k.fov * Math.PI / 360) * 1.1 * 440 / innerHeight; k.getWorldPosition(_a); k.getWorldDirection(_b); if (F) { F.warte = 0.15; F.schritt(0, this.zeit, { auf: 0, ende: 0, knapp: 1 }); }
-    this.wurf.start(this.welt, this.mal.canvas, k, _a.clone().addScaledVector(_b, 1.1), _s.set(b.x, b.y + (b.art === 'linie' ? 1.2 : b.art === 'kreis' ? 1.6 : 0.4), b.z), h, b.art === 'linie' ? 3.6 : b.art === 'kreis' ? 4 : 1.8, b.art === 'dreieck');
+    this.wurf.start(this.welt, this.mal.canvas, k, _a.clone().addScaledVector(_b, 1.1), _s.set(b.x, b.y + (b.art === 'linie' ? 1.2 : b.art === 'kreis' ? 1.6 : b.art === 'hand' ? 1.3 : 0.4), b.z), h, (b.art === 'linie' ? 3.6 : b.art === 'kreis' ? 4 : b.art === 'hand' ? 2.6 : 1.8) * b.w, b.art === 'dreieck');
   }
   _male(p, name) {
     const x = this.mal, farbe = name ? FARBE_C[name] : PAPIER; let x0 = 0, x1 = 0, y0 = 0, y1 = 0; for (const q of p) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }
@@ -192,17 +203,17 @@ export class Chalkbild {
       zieh(0.5, 1.25, 7, '#141022'); x.globalCompositeOperation = 'lighter'; zieh(0.1, 2.2, 14); zieh(0.12, 1.5, 6); x.globalCompositeOperation = 'source-over'; zieh(0.95, 1); x.globalAlpha = 0.85; x.fillStyle = farbe; for (let i = 1; i < n; i++) for (let j = 0; j < 5; j++) { const t = zf(), r = W[i] * (0.4 + zf() * 0.45) * (zf() < 0.5 ? 1 : -1), dx = P[i][0] - P[i - 1][0], dy = P[i][1] - P[i - 1][1], l = Math.hypot(dx, dy) || 1, k = 1 + zf() * 2.4; x.fillRect(P[i - 1][0] + dx * t - dy / l * r, P[i - 1][1] + dy * t + dx / l * r, k, k); }
       x.globalCompositeOperation = 'destination-out'; x.globalAlpha = 0.75; for (let i = 1; i < n; i++) for (let j = 0; j < 3; j++) { const t = zf(); x.fillRect(P[i - 1][0] + (P[i][0] - P[i - 1][0]) * t + (zf() - 0.5) * W[i], P[i - 1][1] + (P[i][1] - P[i - 1][1]) * t + (zf() - 0.5) * W[i], 1.8, 1.8); } x.globalCompositeOperation = 'lighter'; x.strokeStyle = '#fff'; for (let i = 1; i < n; i++) { const q = (i / 9 - this.zeit * 5) % 3; const a = 0.2 + 0.75 * Math.max(0, 1 - Math.abs(((q + 3) % 3) - 1.5) * 1.4); x.globalAlpha = a; x.lineWidth = W[i] * (0.16 + 0.16 * a); x.beginPath(); x.moveTo(...P[i - 1]); x.lineTo(...P[i]); x.stroke(); } x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
     }
-    const T = name ? `${B[name].name}<small>${B[name].tut}</small>` : ''; if (this.malT !== T) { this.malT = T; this.malText.innerHTML = T; } this.malText.style.color = farbe; return { P, e };
+    const G = name ? strichGroesse(p) : 1, T = name ? `${B[name].name} <i>${kostet(name, G)}</i><small>${G > 1.5 ? 'HUGE' : G > 1.15 ? 'BIG' : G < 0.75 ? 'SMALL' : ''} ${B[name].tut}</small>` : ''; if (this.malT !== T) { this.malT = T; this.malText.innerHTML = T; } this.malText.style.color = farbe; return { P, e };
   }
   // Kreidestaub rieselt von der Spitze, beim Schließen einer Form sprühen Funken
   _staub(dt, r, name) {
     const x = this.mal, L = this.funken || (this.funken = []), { P, e } = r, f = name ? FARBE_C[name] : PAPIER, zu = P.length > 10 && Math.hypot(P[0][0] - e[0], P[0][1] - e[1]) < 46; const weg = this.alteSpitze ? Math.hypot(e[0] - this.alteSpitze[0], e[1] - this.alteSpitze[1]) : 0; this.alteSpitze = e;
-    for (let i = 0; i < Math.min(5, weg / 5); i++) L.push({ x: e[0] + (Math.random() - 0.5) * 14, y: e[1] + 4, vx: (Math.random() - 0.5) * 50, vy: 20 + Math.random() * 60, t: 0, d: 0.5 + Math.random() * 0.5, g: 1.5 + Math.random() * 3, f }); const key = name && (zu || name === 'linie') ? name : null;
+    for (let i = 0; i < Math.min(5, weg / 5); i++) L.push({ x: e[0] + (Math.random() - 0.5) * 14, y: e[1] + 4, vx: (Math.random() - 0.5) * 50, vy: 20 + Math.random() * 60, t: 0, d: 0.5 + Math.random() * 0.5, g: 1.5 + Math.random() * 3, f }); const key = name && (zu || name === 'linie' || name === 'hand') ? name : null;
     if (key && this.war !== key) { for (let i = 0; i < 26; i++) { const w = Math.random() * 6.283, v = 120 + Math.random() * 300; L.push({ x: e[0], y: e[1], vx: Math.cos(w) * v, vy: Math.sin(w) * v, t: 0, d: 0.25 + Math.random() * 0.25, g: 3, f: i % 3 ? f : '#fff', s: true }); } } this.war = key; if (L.length > 160) L.splice(0, L.length - 160);
     for (let i = L.length - 1; i >= 0; i--) { const q = L[i]; if ((q.t += dt) > q.d) { L.splice(i, 1); continue; } if (!q.s) q.vy += 420 * dt; q.x += q.vx * dt; q.y += q.vy * dt; x.globalAlpha = 1 - q.t / q.d; x.fillStyle = x.strokeStyle = q.f; if (q.s) { x.lineWidth = q.g; x.beginPath(); x.moveTo(q.x, q.y); x.lineTo(q.x - q.vx * 0.06, q.y - q.vy * 0.06); x.stroke(); } else x.fillRect(q.x, q.y, q.g, q.g); } x.globalAlpha = 1;
   }
   _hud(dt, z) {
-    const M = z.malt, F = this.feld, A = this.alt, B_ = z.blatt; this.kamera = z.kamera; if (A.m !== !!M) { A.m = !!M; this.P.classList.toggle('malt', !!M); this.alteSpitze = null; } if (M && z.strich) { F.className = 'malt'; F.hidden = false; this.nachUhr = 0; this._staub(dt, this._male(z.strich, M.name), M.name); this.malText.classList.toggle('arm', !!M.name && !B_.reicht(M.name)); } else if (this.nachUhr > 0) { F.hidden = false; if ((this.nachUhr -= dt) <= 0) F.hidden = true; }
+    const M = z.malt, F = this.feld, A = this.alt, B_ = z.blatt; this.kamera = z.kamera; if (A.m !== !!M) { A.m = !!M; this.P.classList.toggle('malt', !!M); this.alteSpitze = null; } if (M && z.strich) { F.className = 'malt'; F.hidden = false; this.nachUhr = 0; this._staub(dt, this._male(z.strich, M.name), M.name); this.malText.classList.toggle('arm', !!M.name && B_.farbe < kostet(M.name, strichGroesse(z.strich))); } else if (this.nachUhr > 0) { F.hidden = false; if ((this.nachUhr -= dt) <= 0) F.hidden = true; }
     const w = Math.round(B_.farbe); if (A.w !== w) { A.w = w; this.balken.style.setProperty('--w', w + '%'); this.balken.parentNode.classList.toggle('knapp', w < 15); }
     const u = z.ulti, q = Math.round((u.aktiv > 0 ? u.aktiv : u.voll) * 50) * 2, qk = q + (u.bereit ? 'b' : '') + (u.aktiv > 0 ? 'a' : ''); if (A.q !== qk) { A.q = qk; this.ulti.style.setProperty('--q', q + '%'); this.ulti.classList.toggle('bereit', u.bereit); this.ulti.classList.toggle('da', u.aktiv > 0); }
     const sek = u.aktiv > 0 ? Math.ceil(u.sek) : 0, lk = sek + u.laune; if (A.lk !== lk) { A.lk = lk; this.lebt.hidden = !sek; this.ulti.hidden = !!sek; this.lebtZahl.textContent = sek || ''; this.lebt.className = 'c-lebt ' + u.laune + (sek < 4 ? ' knapp' : ''); } if (sek) { const f = Math.round(u.aktiv * 100); if (A.lf !== f) { A.lf = f; this.lebtRing.setAttribute('stroke-dasharray', f + ' 100'); } }

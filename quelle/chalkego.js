@@ -8,7 +8,7 @@ const DOSE = [0, -0.139, 0.04], HOCH = 0.064, _u = new THREE.Vector3(), _q = new
 
 export class ChalkEgo {
   constructor() {
-    this.g = new THREE.Group(); this.g.rotation.y = Math.PI; this.links = new THREE.Group(); this.links.rotation.y = Math.PI; this.muendung = new THREE.Vector3(0, 0.026, 0.183);
+    this.g = new THREE.Group(); this.g.rotation.y = Math.PI; this.links = new THREE.Group(); this.links.rotation.y = Math.PI; this.muendung = new THREE.Vector3(0, 0.1, 0.1);
     this.kipp = [0, 0]; this.tempo = [0, 0]; this.fertig = false; this.g.visible = false; this.dose = new THREE.Group(); this.g.add(this.dose);
     const U = this.U = { hoehe: { value: 1 }, kipp: { value: new THREE.Vector2() }, zeit: { value: 0 } };
     const f = this.farbe = new THREE.MeshStandardMaterial({ roughness: 0.25, metalness: 0 }); f.customProgramCacheKey = () => 'chalk-farbe'; f.onBeforeCompile = (s) => {
@@ -27,7 +27,7 @@ export class ChalkEgo {
   // Teile der GLB-Datei einsetzen
   setze(teile) {
     for (const o of Object.values(teile)) o.traverse((m) => { if (!m.isMesh) return; const M = m.material; M.side = THREE.FrontSide; M.aoMap = M.metalnessMap; M.aoMapIntensity = 0.8; M.metalness = 0.85; M.defines = { ...M.defines, COMIC_FIGUR: 1 }; for (const t of [M.map, M.normalMap]) t.anisotropy = 4; });
-    this.g.add(teile.waffe, teile.arm_r); this.vorlage = teile.dose; this.dose.add(teile.dose); this.links.add(teile.arm_l); this.g.traverse((o) => { o.frustumCulled = false; }); this.links.traverse((o) => { o.frustumCulled = false; }); this.g.visible = this.fertig = true;
+    this.g.add(teile.arm_r); this.vorlage = teile.dose; this.dose.add(teile.dose); this.links.add(teile.arm_l); this.g.traverse((o) => { o.frustumCulled = false; }); this.links.traverse((o) => { o.frustumCulled = false; }); this.g.visible = this.fertig = true;
   }
   // voll: Farbvorrat 0..1, so hoch steht die Farbe in der Dose; kam/nah: Lage der Kamera und der Hände
   schritt(dt, voll, kam, nah, kick) {

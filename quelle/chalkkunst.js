@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { CHALK, aufbau } from './chalk.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), _q = new THREE.Quaternion(), _a = V(), _b = V(), _m = new THREE.Matrix4(), _s = V(), OBEN = V(0, 1, 0);
-const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), feder = (f) => (f >= 1 ? 1 : 1 + 2.3 * (f - 1) ** 3 + 1.3 * (f - 1) ** 2);
+export const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), feder = (f) => (f >= 1 ? 1 : 1 + 2.3 * (f - 1) ** 3 + 1.3 * (f - 1) ** 2);
 export const F = { tuerkis: '#2fd6c8', pink: '#ff5fa8', gelb: '#ffc931', creme: '#f6efdd', tinte: '#17132c', navy: '#232048', gold: '#ffb52e' };
 const B = CHALK.bau; let saat = 5; const zf = () => { saat = (saat * 16807) % 2147483647; return saat / 2147483647; }, zz = (a) => (zf() - 0.5) * 2 * a;
 
@@ -62,7 +62,7 @@ const graffiti = () => tex('graffiti', () => {
 });
 
 // ---------- Shader-Bausteine
-const RAUSCH = /* glsl */`
+export const RAUSCH = /* glsl */`
 float cH(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float cN(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(cH(i),cH(i+vec2(1,0)),f.x),mix(cH(i+vec2(0,1)),cH(i+vec2(1,1)),f.x),f.y); }
 float cF(vec2 p){ return cN(p)*.55+cN(p*2.1+7.)*.3+cN(p*4.3+3.)*.15; }
@@ -70,12 +70,12 @@ float cRiss(vec2 p){ vec2 i=floor(p),f=fract(p); float a=8.,b=8.; for(int y=-1;y
 mat3 cR(vec3 a,float w){ float c=cos(w),s=sin(w); vec3 t=(1.-c)*a; return mat3(t.x*a.x+c,t.x*a.y+s*a.z,t.x*a.z-s*a.y,t.x*a.y-s*a.z,t.y*a.y+c,t.y*a.z+s*a.x,t.x*a.z+s*a.y,t.y*a.z-s*a.x,t.z*a.z+c); }
 `;
 // Standardmaterial mit eigenen Zeilen: v = Kopf, vn = Normale, vp = Punkt, fk = Kopf, fc = Farbe, fe = Leuchten
-function stoff(name, U, { v = '', vn = '', vp = '', fk = '', fc = '', fe = '', ...o }) {
+export function stoff(name, U, { v = '', vn = '', vp = '', fk = '', fc = '', fe = '', ...o }) {
   const m = new THREE.MeshStandardMaterial({ roughness: 0.82, metalness: 0, ...o }); m.userData.U = U; m.defines = { ...m.defines, COMIC_FIGUR: 1 };
   m.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + RAUSCH + v).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + vn).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + vp); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + RAUSCH + fk).replace('#include <color_fragment>', '#include <color_fragment>\n' + fc).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + fe); };
   m.customProgramCacheKey = () => 'chalk-' + name; return m;
 }
-const u = (w) => ({ value: w }), farbe = (h) => new THREE.Color(h), KONTUR = (d = 0.02) => stoff('kontur', { uD: u(d) }, { v: 'uniform float uD;', vp: 'transformed+=objectNormal*uD;', fe: 'totalEmissiveRadiance+=vec3(0.);', color: F.tinte, side: THREE.BackSide, roughness: 1 });
+export const u = (w) => ({ value: w }), KONTUR = (d = 0.02) => stoff('kontur', { uD: u(d) }, { v: 'uniform float uD;', vp: 'transformed+=objectNormal*uD;', fe: 'totalEmissiveRadiance+=vec3(0.);', color: F.tinte, side: THREE.BackSide, roughness: 1 });
 
 // ---------- WALL: wächst Stein für Stein aus dem Boden, das Gesicht reagiert auf den Zustand
 function mauerNetz() {
@@ -209,10 +209,10 @@ export class Monster {
   treffer() {}
   // k: + naehe 0..1 (Gegner kommt), zuender 0..1 (bläht sich auf), schau {x,y,z}
   schritt(dt, t, k) {
-    const b = this.b, U = this.U, scharf = b.alter > B.stern.scharf; this.angst += ((k.naehe || 0) - this.angst) * Math.min(1, dt * 8); this.dicke += ((k.zuender || 0) - this.dicke) * Math.min(1, dt * 24); U.uZeit.value += dt * (1 + this.angst * 5); U.uAn.value = this.dicke; U.uMund.value = this.angst > 0.35 || this.dicke > 0.1 ? 1 : 0; U.uW.value = this.dicke * (0.35 + 0.35 * Math.sin(t * 60));
+    const b = this.b, U = this.U, scharf = b.alter > 0.25; this.angst += ((k.naehe || 0) - this.angst) * Math.min(1, dt * 8); this.dicke += ((k.zuender || 0) - this.dicke) * Math.min(1, dt * 24); U.uZeit.value += dt * (1 + this.angst * 5); U.uAn.value = this.dicke; U.uMund.value = this.angst > 0.35 || this.dicke > 0.1 ? 1 : 0; U.uW.value = this.dicke * (0.35 + 0.35 * Math.sin(t * 60));
     const q = (t * 1.5 + b.id * 0.37) % 1, hoch = scharf ? Math.max(0, Math.sin(q * 6.283)) : 0, platt = scharf ? Math.max(0, -Math.sin(q * 6.283)) * 0.12 : 0.18, z = this.angst * 0.035 + this.dicke * 0.03, s = Math.max(0.02, feder(k.auf)) * (1 - k.ende) * (scharf ? 1 : 0.82);
     this.g.position.set((Math.random() - 0.5) * z, 0.56 + hoch * 0.22 * (1 - this.angst) - platt * 0.5, (Math.random() - 0.5) * z); this.g.scale.set(s * (1 + platt), s * (1 - platt + hoch * 0.08), s * (1 + platt)); if (k.schau) { _a.set(k.schau.x, 0, k.schau.z); this.o.getWorldQuaternion(_q); _b.set(b.x, 0, b.z); const w = Math.atan2(_a.x - _b.x, _a.z - _b.z); this.o.rotation.y = k.fest ? this.o.rotation.y : w; } this.g.rotation.z = 0.08 * Math.sin(t * 3 + b.id);
-    this.kreis.material.opacity = scharf && !k.ende ? 0.45 + 0.45 * this.angst * (0.5 + 0.5 * Math.sin(t * 18)) : 0; this.kreis.scale.setScalar(scharf ? 1 - 0.5 * Math.exp(-(b.alter - B.stern.scharf) * 7) : 0.5);
+    this.kreis.material.opacity = scharf && !k.ende ? 0.45 + 0.45 * this.angst * (0.5 + 0.5 * Math.sin(t * 18)) : 0; this.kreis.scale.setScalar(scharf ? 1 - 0.5 * Math.exp(-(b.alter - 0.25) * 9) : 0.5);
     const lid = (t * 0.31 + b.id * 0.2) % 1 > 0.96 ? 0.12 : 1; for (const a of this.augen) { const w = 1 + 0.35 * this.angst + 0.25 * this.dicke; a.scale.set(w, w * lid, w); const p = 1 - 0.45 * this.angst; a.p.scale.setScalar(a.r * 0.48 * p); a.p.position.z = a.r * (1.1 - 0.48 * p); a.p.position.x = a.l.position.x = Math.sin(t * (1.1 + this.angst * 14)) * a.r * 0.28; a.p.position.y = Math.cos(t * 0.8) * a.r * 0.15; a.l.position.y = a.p.position.y + a.r * 0.2; a.position.z = 0.2 + this.dicke * 0.2; }
   }
 }
@@ -231,6 +231,7 @@ export class Pinselspur {
         float tr=smoothstep(.3,1.,al); float lo=.25+cF(vec2(l*3.,q*5.))*.55+bo*.3; a*=1.-smoothstep(lo-.14,lo+.02,tr*1.12); c=mix(c,c*.72+.06,smoothstep(0.,.5,al)); diffuseColor=vec4(c,a*.96); if(a<.02) discard;`, fe: 'totalEmissiveRadiance+=diffuseColor.rgb*.10*(1.-smoothstep(0.,.4,vS.z));' })];
     this.o = new THREE.Mesh(g, this.m); this.o.frustumCulled = false; this.o.receiveShadow = true; this.o.renderOrder = 1;
   }
+  get voll() { return this.P.length >= PUNKTE; }
   punkt(x, y, z) { const L = this.P[this.P.length - 1]; if (L) { const d = Math.hypot(x - L.x, z - L.z); if (d < 0.16 || this.P.length >= PUNKTE) return; this.lang += d; } this.P.push({ x, y: y + 0.025, z, l: this.lang, t: 0 }); this.neu = true; }
   schritt(dt) {
     const P = this.P, n = P.length; this.U.uEnde.value = this.lang; let lebt = false; for (const p of P) { p.t += dt; if (p.t < this.dauer) lebt = true; } if (n < 2) return lebt || !n;
@@ -251,7 +252,7 @@ export class Wurf {
 }
 
 // ---------- Comic-Knall mit Schriftzug
-const KN = { POP: ['POP!', F.pink, F.gelb], BLOP: ['BLOP!', F.tuerkis, F.creme], CRACK: ['CRACK!', F.gelb, F.creme], POW: ['POW!', F.tuerkis, F.gelb], BAM: ['BAM!', F.gelb, F.pink], SLURP: ['SLURP!', F.tuerkis, F.gelb], SMASH: ['SMASH!', F.pink, F.creme] };
+const KN = { POP: ['POP!', F.pink, F.gelb], BLOP: ['BLOP!', F.tuerkis, F.creme], CRACK: ['CRACK!', F.gelb, F.creme], POW: ['POW!', F.tuerkis, F.gelb], BAM: ['BAM!', F.gelb, F.pink], SLURP: ['SLURP!', F.tuerkis, F.gelb], SMASH: ['SMASH!', F.pink, F.creme], CRUNCH: ['CRUNCH!', F.tuerkis, F.pink], FLICK: ['FLICK!', F.gelb, F.creme] };
 const knallBild = (art) => tex('knall' + art, () => {
   const [c, x] = leinwand(640, 512), [text, f1, f2] = KN[art]; saat = 61; const Z = (r, n, v) => Array.from({ length: n * 2 }, (_, i) => { const a = i / n * Math.PI + 0.2, q = (i % 2 ? r * 0.66 : r * (0.92 + v * zf())); return [320 + Math.cos(a) * q * 1.22, 256 + Math.sin(a) * q]; }), A = Z(232, 13, 0.14); x.lineJoin = 'round'; x.strokeStyle = F.tinte; x.lineWidth = 22; x.beginPath(); A.forEach((p) => x.lineTo(...p)); x.closePath(); x.stroke(); flaeche(x, A, f1);
   x.save(); x.beginPath(); A.forEach((p) => x.lineTo(...p)); x.clip(); x.fillStyle = F.tinte; x.globalAlpha = 0.28; for (let i = 0; i < 40; i++) for (let j = 0; j < 32; j++) { const a = i * 17 + (j % 2) * 8, b = j * 17, r = klemm((Math.hypot((a - 320) / 1.2, b - 256) - 110) / 26, 0, 6); if (r > 0.4) { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); } } x.restore(); flaeche(x, Z(168, 13, 0.1), f2);
@@ -265,4 +266,4 @@ export class Knall {
 }
 export const KUNST = { linie: Wand, kreis: Blase, dreieck: Trampolin, stern: Monster };
 export function vorladen() { graffiti(); gesichter(); tuchBild(); grins(); for (const k in KN) knallBild(k); }
-void OBEN; void farbe; void aufbau;
+void OBEN; void aufbau;
