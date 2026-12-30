@@ -1,6 +1,6 @@
 # Aufgaben
 
-Stand 30.12.2026, 15:50 (Berlin). Pflege: jede Rolle ihren Teil, der Architect räumt auf. Fertiges löschen, der Verlauf steht in Git und [CHANGELOG](../doku/core/CHANGELOG.md).
+Stand 30.12.2026, 16:10 (Berlin). Pflege: jede Rolle ihren Teil, der Architect räumt auf. Fertiges löschen, der Verlauf steht in Git und [CHANGELOG](../doku/core/CHANGELOG.md).
 
 **Zustände:** `läuft` · `nach Upload` (freigegeben, wartet auf den Upload) · `bereit` (kann beginnen) · `geplant` (eingeordnet, später) · `pausiert` (nur Justin gibt frei) · `Justin` (wartet auf ihn)
 
@@ -13,6 +13,18 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 | Webseiten-Fassung 5 bauen, frühestens ab Commit 4b391cc | Story Designer (Sound) | läuft |
 | Fassung 5 unabhängig prüfen | QA Engineer | läuft |
 | Fassung hochladen | Director | wartet auf die Fassung |
+
+## Reihenfolge nach dem Upload
+Nach der [Roadmap](../doku/core/ROADMAP.md) (Justin, 15:54 und 15:58). Die Listen je Rolle unten ordnen sich hier ein, bei Widerspruch gilt diese Tabelle.
+
+| Schritt | Aufgabe | Rollen | Zustand |
+|---|---|---|---|
+| 1 Absichern | Ballasts Schild, Stadt-Interaktionen, Verkehr und Hochbahn nach main; Tests bei jedem Pull Request | Gameplay, AI, Architect, QA | nach Upload |
+| 2 Grundgerüst | [PAN-019 Eisenbahnnetz](backlog/PAN-019-eisenbahnnetz.md): Gleisplan und Entwurf | World Designer, Architect | läuft (nur Planung) |
+| 2 Grundgerüst | Danach Straßen, Höhen, Ufer, Brücken, Untergrund, Streaming | World Designer, Architect | geplant |
+| 2 parallel | Bewegung und Kamera auf dem Trainingsplatz: Bestand gegen Justins Liste prüfen. Hochziehen und Rutschen gibt es, Schleichen und Schwimmen nicht | Gameplay | nach Upload |
+| 3 Eine Straße | Straße vor der Feuerwache: Bank, Autos, Passanten, [PAN-017 Fahrzeugschild](backlog/PAN-017-ballast-fahrzeugschild.md), Funkes Wasser | alle, Leitung Director | geplant |
+| 4 bis 6 | Station 9, The Heights, Riverside, dann First Playable Alpha | alle | geplant |
 
 ## Akten und Vorlagen (Dokumentation, darf vor dem Upload beginnen)
 | Aufgabe | Rolle | Zustand |
@@ -29,6 +41,10 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
 | P0 | Builds und Versionen übernehmen | nach Upload |
+| P0 | [Gleisnetz](../doku/technical/GLEISNETZ.md): Entwurf und Prüfliste geschrieben, Abgleich mit dem Gleisplan | läuft (nur Planung) |
+| P0 | Netz und automatische Gleisprüfung bauen | nach Upload |
+| P0 | Streaming der Stadt entwerfen, zusammen mit Straßen- und Gleisplan | geplant |
+| P1 | [Mitlaufende Technik](../doku/technical/ARCHITECTURE.md#mitlaufende-technik): Ruckler im Kampf, Fehlerprotokoll, Sicherungskopie des Spielstands | nach Upload |
 | P0 | Zustand und Besitz von Weltobjekten festlegen, für [PAN-017](backlog/PAN-017-ballast-fahrzeugschild.md) | nach Upload |
 | P1 | Automatische Prüfung (Tests und Build) bei jedem Pull Request | nach Upload |
 | P1 | Kreise beim Einbinden auflösen, zuerst `brooklynarena/hof/oben/plan` | nach Upload |
@@ -37,7 +53,7 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 | P2 | Alte Branches und überholte Doku aufräumen | geplant |
 
 ## Character Artist
-Die Zahlen sind die vorgeschlagene Reihenfolge.
+Die Zahlen sind unsere ältere Reihenfolge. **Neuer (Justin, 15:58):** Funke und Ballast zuerst, danach Patch, Chalk, Ori, Button, GL!TCH. Der Character Artist ordnet die Liste danach um.
 | Nr. | Vorrang | Aufgabe | Zustand |
 |---|---|---|---|
 | 1 | P2, vorgezogen | Heldenvergleich als feste Szene, darin alle Größen messen | nach Upload |
@@ -70,6 +86,7 @@ Die Zahlen sind die vorgeschlagene Reihenfolge.
 ## World Designer
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
+| P0 | [PAN-019](backlog/PAN-019-eisenbahnnetz.md): reiner Gleisplan, Westtrasse und Süden, vor allem anderen an der Karte | läuft (nur Planung) |
 | P0 | V3: Straßenhierarchie, 20 bis 30 % des Rasters brechen | nach Upload |
 | P0 | V3: Übergänge, Höhen, Kartenränder | nach Upload |
 | P0 | V3: Hochbahn mit The Heights und Iron District verbinden (Zugbetrieb: AI Engineer) | nach Upload |
@@ -138,7 +155,8 @@ Die Reihenfolge ist unser Vorschlag.
 ## QA Engineer
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
-| P0 | Bildrate auf echter Grafikkarte, mit F4 (braucht einen echten Rechner) | nach Upload |
+| P0 | [Gleisverbindungen und Fahrwege](../doku/technical/GLEISNETZ.md#automatische-prüfung) abnehmen | geplant |
+| P1 | Bildrate auf M1, Intel UHD 620 und altem Laptop. M3 Pro ist gemessen ([PERFORMANCE](../doku/technical/PERFORMANCE.md)) | nach Upload |
 | P1 | Stresstest auf der großen Karte, neuer Vergleichsstand | nach Upload |
 | P1 | Prüfen, ob ein Bildvergleich je Grafikstufe fehlende Stadtteile findet | nach Upload |
 | P2 | Koop und Service Worker testen | geplant |

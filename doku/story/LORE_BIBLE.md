@@ -40,7 +40,7 @@ Die Geschichte beginnt mit Funke und einem normalen Morgen. Sie handelt von Mia 
 | Wick | Kerze der Gedenkstätte vor Station 9, erwacht (Figur pausiert) | Die Hoffnung der Vermissten bewahren |
 | GL!TCH | Spielfehler aus einem alten Arcade-Automaten in einem Waschsalon, lebendig seit der Fracture (Figur pausiert) | Seine neue Existenz erhalten |
 | Mia | Ballasts Tochter, liest Comics, malte die Zeichnung auf seinem Anzug | |
-| Captain Ruiz | Leitet Station 9, vergibt Missionen am Einsatztisch | |
+| Captain Ruiz | Leitet die Polizei in Station 9 und bekommt dort ein eigenes Präsidium (Justin, 15:54). Heute im Spiel noch am Einsatztisch der Feuerwache | |
 
 Biografien: [Helden](../helden.md), [Chalk und Ori](../vorgaben/chalk-und-ori.md), [Die Erwachten](../vorgaben/die-erwachten.md).
 
@@ -52,7 +52,6 @@ Biografien: [Helden](../helden.md), [Chalk und Ori](../vorgaben/chalk-und-ori.md
 - Voss ist der einzige Mensch über AEGIS.
 - Funkes Schwester Sophie ist gestrichen. Justins Biografie (03:48) nennt sie noch als seinen Antrieb. Im roten Faden von 11:21 sucht Ori eine Schwester bei HELIOS. Bis zur Entscheidung kommt Sophie in keinem Dialog vor.
 - Jonas hat nie für AEGIS gearbeitet. Die Biografie lässt ihn AEGIS helfen, seit 11:21 ist AEGIS eine Roboterarmee.
-- Captain Ruiz steht in der Feuerwache 9 und hat keine eigene Polizeiwache.
 - Offen: Was geschieht mit den Erwachten, wenn der Riss geschlossen wird?
 
 ## Quellen
