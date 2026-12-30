@@ -30,15 +30,15 @@ function aegis(f) {   // AEGIS road block: white shield plates on a dark frame, 
 }
 function fahrrad(f, farbe) {   // lies on its side, wheel in the air
   const c = F(farbe), G = F('#1c1e20'), P = { h: [-0.52, 0.34, 0], v: [0.55, 0.34, 0], t: [-0.05, 0.3, 0], s: [-0.2, 0.86, 0], l: [0.4, 0.84, 0] };
-  for (const [a, b] of [['h', 't'], ['t', 's'], ['h', 's'], ['s', 'l'], ['t', 'l'], ['l', 'v']]) f.stab(P[a], P[b], 0.045, c, S.lack); f.stab(P.l, [0.36, 1, 0], 0.04, G, S.metall); f.stab([0.36, 1, -0.25], [0.36, 1, 0.25], 0.035, G, S.metall); f.k(-0.36, -0.08, 0.92, 0.97, -0.08, 0.08, G, S.stoff, '', 0.02); f.stab(P.s, [-0.22, 0.93, 0], 0.035, G, S.metall);
-  for (const m of [P.h, P.v]) for (let i = 0; i < 14; i++) { const a = i / 14 * 6.2832, b = (i + 1) / 14 * 6.2832, p = (w) => [m[0] + Math.cos(w) * 0.33, m[1] + Math.sin(w) * 0.33, 0]; f.stab(p(a), p(b), 0.045, G, S.stoff); if (i % 2) f.stab(m, p(a), 0.012, F('#a9afb2'), S.metall); }
+  for (const [a, b] of [['h', 't'], ['t', 's'], ['h', 's'], ['s', 'l'], ['t', 'l'], ['l', 'v']]) f.stab(P[a], P[b], 0.065, c, S.lack); f.stab(P.l, [0.36, 1, 0], 0.04, G, S.metall); f.stab([0.36, 1, -0.25], [0.36, 1, 0.25], 0.035, G, S.metall); f.k(-0.36, -0.08, 0.92, 1.0, -0.1, 0.1, F('#7a4128'), S.stoff, '', 0.03); f.k(0.42, 0.72, 0.72, 0.98, -0.17, 0.17, F('#d9a55e'), S.holz, '', 0.02); f.k(-0.75, -0.7, 0.55, 0.62, -0.04, 0.04, F('#ff4a35'), S.leucht); f.stab(P.s, [-0.22, 0.93, 0], 0.035, G, S.metall);
+  for (const m of [P.h, P.v]) for (let i = 0; i < 14; i++) { const a = i / 14 * 6.2832, b = (i + 1) / 14 * 6.2832, p = (w) => [m[0] + Math.cos(w) * 0.33, m[1] + Math.sin(w) * 0.33, 0]; f.stab(p(a), p(b), 0.075, G, S.stoff); if (i % 2) f.stab(m, p(a), 0.02, F('#a9afb2'), S.metall); }
 }
 function tuete(f, r) { const c = F(['#d8b98a', '#e6e0d0', '#5f9a72'][r() * 3 | 0]); f.k(-0.17, 0.17, 0, 0.42, -0.11, 0.11, c, S.stoff, 'o'); for (const s of [1, -1]) f.stab([-0.07, 0.42, s * 0.1], [0.07, 0.52, s * 0.1], 0.02, F('#7a5a3a'), S.stoff); f.kugel(0.05, 0.42, 0, 0.09, 7, F('#5f8a3a'), S.stoff); for (let i = 0; i < 3; i++) f.kugel(0.3 + r() * 0.5, 0.055, (r() - 0.5) * 0.7, 0.055, 7, F(['#e4572e', '#f0a21c', '#7aa03a'][i]), S.stoff); }
 
 export function baueGeschichten(zelle) {
   const r = lcg(41); zelle(BUS_B[0], BUS_B[1]).mit(dreh(BUS_B[0], 0.02, BUS_B[1], BUS_B[2], 0.025, 0.012), bus);
   for (const [x, z, a] of AEGIS_B) zelle(x, z).in(x, Math.abs(x - mitte(z)) < 6 || (z < -34 && z > -46) ? 0 : BORD, z, -a, aegis);
-  RAEDER_B.forEach(([x, z, a], i) => zelle(x, z).mit(dreh(x, BORD + 0.06, z, a, Math.PI / 2 - 0.12), (f) => fahrrad(f, ['#c8452c', '#2f7f8a', '#d9a21f'][i % 3])));
+  RAEDER_B.forEach(([x, z, a], i) => zelle(x, z).mit(dreh(x, BORD + 0.06, z, a, Math.PI / 2 - 0.12), (f) => fahrrad(f, ['#c8452c', '#22a8a0', '#d9a21f'][i % 3])));
   for (const [x, z] of TUETEN_B) zelle(x, z).in(x, BORD, z, r() * 6, (f) => tuete(f, r));
   // emergency power cables across the street, orange, with a lamp in the middle
   for (const [a, b] of KABEL_B) { const f = zelle(a[0], a[2]); let v = null; for (let i = 0; i <= 16; i++) { const u = i / 16, p = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - Math.sin(u * Math.PI) * 1.3, a[2] + (b[2] - a[2]) * u]; if (v) for (const d of [0, 0.09]) f.stab([v[0], v[1] - d * Math.sin(i * 1.7), v[2] + d], [p[0], p[1] - d * Math.sin(i * 1.7 + 1.7), p[2] + d], 0.045, F(d ? '#d9641e' : EISEN), S.stoff); v = p; if (i === 8) { f.k(p[0] - 0.1, p[0] + 0.1, p[1] - 0.5, p[1] - 0.05, p[2] - 0.1, p[2] + 0.1, F(EISEN), S.lack); f.kugel(p[0], p[1] - 0.58, p[2], 0.13, 10, F('#ffd890'), S.leucht); } } }
