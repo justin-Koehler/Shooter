@@ -38,7 +38,7 @@ export function baueChalk(c) {
     for (const g of L) { S().treffe(g, N.schaden, false, false, 0.2); bild.klecksAn(g, farbNr); if (g.leben <= 0) { tot = true; continue; } if (nass.treffer(g)) markiert(g); if (!(g.a.flug > 1)) male(g.k.x, g.k.y, g.k.z); }
     if (L.length) { anzeige.treffer(false, tot); if (tot) klang.marker(true); }
     const a = gefecht.abfrage(_o, _d, N.weit), weit = a.art === 'welt' || a.art === 'robot' ? a.t : N.weit; bild.muendung(kamera, _p); bild.sprueh(_p, _d, farbNr, weit);
-    if (a.art === 'welt' && a.t < N.weit - 1e-3 && a.normale && !(a.kasten && (a.kasten.fangt || a.kasten.robot))) { const n = a.normale, w = Math.random() * 6.283, l = 0.35 * Math.random(); if (n.y > 0.7) male(a.punkt.x, a.punkt.y, a.punkt.z); else bild.klecks(_q.copy(a.punkt).add(_n.set(Math.cos(w) * l * (1 - Math.abs(n.x)), Math.sin(w) * l, Math.cos(w) * l * (1 - Math.abs(n.z)))), n, farbNr, 0.4 + Math.random() * 0.25, CHALK.feld.dauer); }
+    if (a.art === 'welt' && a.t < N.weit - 1e-3 && a.normale && !(a.kasten && (a.kasten.fangt || a.kasten.robot || a.kasten.rand))) { const n = a.normale, w = Math.random() * 6.283, l = 0.35 * Math.random(); if (n.y > 0.7) male(a.punkt.x, a.punkt.y, a.punkt.z); else bild.klecks(_q.copy(a.punkt).add(_n.set(Math.cos(w) * l * (1 - Math.abs(n.x)), Math.sin(w) * l, Math.cos(w) * l * (1 - Math.abs(n.z)))), n, farbNr, 0.4 + Math.random() * 0.25, CHALK.feld.dauer); }
   }
   // bunter Boden: wirkt eine Weile, danach bleibt ein mattes Graffiti
   function male(x, y, z, r = CHALK.feld.radius) { if (!felder.dazu(x, y, z, r) && Math.random() > 0.12) return; farbNr = (farbNr + 1) % 3; bild.klecks(_q.set(x, y + 0.02, z), OBEN, farbNr, r * 1.05, CHALK.feld.bleibt, CHALK.feld.dauer); bild.klecks(_q.set(x + (Math.random() - 0.5) * r * 1.6, y + 0.02, z + (Math.random() - 0.5) * r * 1.6), OBEN, (farbNr + 1) % 3, r * 0.45, CHALK.feld.dauer); }
@@ -121,7 +121,7 @@ export function baueChalk(c) {
       } else if (b.art === 'kreis') { los(b); heldenbild.ring(b.x, b.z, b.radius * 1.4, FARBEN[0], 0.4, 0.12, b.y); ton('sine', 160, 420, 0.4, 0.24); } else if (b.art === 'hand') { b.greift = []; b.frei = new Set(); }
     },
     weg: ({ b, grund }) => {
-      if (b.greift) for (const h of b.greift) lass(h.g); bild.weg(b, grund); const i = gefecht.heldKaesten.indexOf(b.kasten); if (i >= 0) { b.kasten.aus = true; gefecht.heldKaesten.splice(i, 1); } if (grund === 'raeumen' || grund === 'knall') return;
+      if (b.greift) { for (const h of b.greift) lass(h.g); handLos(); } bild.weg(b, grund); const i = gefecht.heldKaesten.indexOf(b.kasten); if (i >= 0) { b.kasten.aus = true; gefecht.heldKaesten.splice(i, 1); } if (grund === 'raeumen' || grund === 'knall') return;
       if (CHALK.karte.meister && b.art === 'linie' && (grund === 'zeit' || grund === 'kaputt')) platze(b.x, b.y + 1, b.z);
       _p.set(b.x, b.y + (b.art === 'linie' ? 1.2 : 0.3), b.z); schuss.funkenWurf(_p, OBEN, grund === 'kaputt' ? 40 : 16, WEISS, grund === 'kaputt' ? 7 : 3); if (b.art === 'linie') gefecht.bild.rauch.puff(b.x, b.y + 0.8, b.z, 0.9, 1.1);
       if (grund === 'kaputt') { stoss(0.3, 900, 0.35, 'lowpass', 0.6); ton('triangle', 330, 120, 0.25, 0.14); beben(0.15); } else { stoss(0.2, 2600, 0.1, 'highpass', 0.6); ton('sine', 520, 260, 0.2, 0.05); }
@@ -183,7 +183,21 @@ export function baueChalk(c) {
   // ---------- Die Hand: knackt mit den Knöcheln, packt zu, quetscht. Stirbt jemand in ihr, zerdrückt sie ihn. Große hält sie nur kurz und zerdrückt sie nie
   const lass = (g) => { if (g.inHand) { g.inHand = null; g.k.vy = 0; } };
   const greifbar = (b, r) => S().gegner.filter((g) => g.leben > 0 && !g.friedlich && !g.inHand && !(b.frei && b.frei.has(g)) && Math.abs(g.k.y - b.y) < 3.2 && Math.hypot(g.k.x - b.x, g.k.z - b.z) < r + g.a.r).sort((p, q) => Math.hypot(p.k.x - b.x, p.k.z - b.z) - Math.hypot(q.k.x - b.x, q.k.z - b.z));
+  // Die Roboter gehen auch auf die Hand los (Justin, 22:37): wer näher an ihr steht als an Chalk, greift sie an; Schüsse und Schläge beschädigen sie
+  const handOrt = { h: 2.6, r: 0.7, vx: 0, vz: 0, boden: true, falsch: true };
+  function handGefahr(b, dt) {
+    const Q = S().geschosse, r = 0.6 * b.w, h = 2.9 * b.w; let wehe = 0;
+    for (let i = Q.length - 1; i >= 0; i--) { const q = Q[i]; if (q.freund || q.y < b.y || q.y > b.y + h) continue; const n = 1.5 * dt, x0 = q.x - q.vx * n - b.x, z0 = q.z - q.vz * n - b.z, dx = q.vx * n, dz = q.vz * n, l = dx * dx + dz * dz, t = l > 0 ? klemm(-(x0 * dx + z0 * dz) / l) : 0; if (Math.hypot(x0 + dx * t, z0 + dz * t) > r) continue; Q.splice(i, 1); wehe += q.schaden * (q.art === 'rakete' ? 2 : 1); schuss.funkenWurf(_p.set(q.x, q.y, q.z), _n.set(-q.vx, -q.vy, -q.vz).normalize(), 6, FARBEN[1], 4); }
+    Object.assign(handOrt, { x: b.x, y: b.y, z: b.z, h: 2.6 * b.w });
+    for (const g of S().gegner) {
+      if (g.lockt === handOrt) g.lockt = null; if (g.lockt || g.leben <= 0 || g.friedlich || g.boss || g.inHand) continue; const l = Math.hypot(g.k.x - b.x, g.k.z - b.z);
+      if (l < B.hand.lockt && l < Math.hypot(g.k.x - k.x, g.k.z - k.z) + 2) { g.lockt = handOrt; if (!(g.a.flug > 1) && l < r + g.a.r + 1.1) wehe += 26 * S().staerke * (g.a.schwer ? 4 : 1) * dt; }
+    }
+    if (wehe > 0) { b.weh = 0.16; blatt.treffe(b, wehe); }
+  }
+  const handLos = () => { for (const g of S().gegner) if (g.lockt === handOrt) g.lockt = null; };
   function handSchritt(b, dt) {
+    handGefahr(b, dt); b.weh = Math.max(0, (b.weh || 0) - dt); if (b.weg) return;
     const H = B.hand; b.phase = 'offen'; b.schau = b.schau || k;
     if (b.alter < H.knack) { b.phase = 'knack'; const n = Math.floor(b.alter / H.knack * 4); if (n > (b.knackt || 0)) { b.knackt = n; stoss(0.05, 1500 + n * 300, 0.4, 'bandpass', 3); ton('square', 240 + n * 40, 90, 0.04, 0.1); } return; }
     if (b.wurf) {   // Stern in der Hand
