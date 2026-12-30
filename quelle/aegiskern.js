@@ -10,7 +10,7 @@ export const zufallIn = (r, [a, b]) => a + r() * (b - a);
 export const norm = (w) => { while (w > Math.PI) w -= 2 * Math.PI; while (w < -Math.PI) w += 2 * Math.PI; return w; };
 export const blickZu = (x, z, zx, zz) => Math.atan2(-(zx - x), -(zz - z));   // forward = (−sin, −cos)
 // announcements that a softer level stretches (g.warnF, set in aegis.js)
-const ANSAGE = new Set(['zielen', 'stossen', 'ducken', 'anlauf', 'anlegen', 'hieb', 'laden', 'riss']);
+const ANSAGE = new Set(['zielen', 'stossen', 'ducken', 'anlauf', 'anlegen', 'hieb', 'laden', 'riss', 'granate']);
 export const zu = (g, az, t) => { if (g.warnF && ANSAGE.has(az)) t *= g.warnF; g.az = az; g.at = t; g.atVoll = t; g.warn = null; g.linie = null; };
 export const ton = (S, g, art) => S.e.push({ typ: 'ton', art, g });
 export const zieltGerade = (g) => g.az === 'zielen' || g.az === 'salve';

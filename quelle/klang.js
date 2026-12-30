@@ -540,6 +540,14 @@ export class Klang {
     if (!this.ctx || !this._frei('bahn', 0.2)) return; const k = this._kanal(weit, 130, 0.3); if (!k) return;
     this._stoss(0.03, 1100, 0.2 * t, 'bandpass', 4, { ziel: k }); this._ton('triangle', 70, 45, 0.09, 0.14 * t, { ziel: k, bei: 0.09 }); this._stoss(0.6, 160, 0.3 * t, 'lowpass', 1, { ziel: k, an: 0.12 });
   }
+  // cars and trains of the big city (stadtverkehr.js, hochbahn.js)
+  hupe(weit, art = 'hell') {
+    if (!this.ctx || !this._frei('hupe', 0.35)) return; const k = this._kanal(weit, 80, 0.25); if (!k) return; const f = art === 'tief' ? 185 : 390 + Math.random() * 60;
+    for (const [v, l] of [[1, 0.09], [1.26, 0.08]]) { this._ton('sawtooth', f * v, f * v * 0.995, 0.16, l, { ziel: k, tp: 1700 }); this._ton('sawtooth', f * v, f * v * 0.99, 0.42, l, { ziel: k, tp: 1700, bei: 0.24 }); }
+  }
+  zugHorn(weit) { if (!this.ctx || !this._frei('zughorn', 1)) return; const k = this._kanal(weit, 180, 0.45); if (k) for (const f of [311, 370, 466]) this._ton('sawtooth', f, f * 0.985, 1.1, 0.075, { ziel: k, tp: 1500, an: 0.05 }); }
+  tuerAuf(weit) { if (!this.ctx || !this._frei('tuerauf', 0.3)) return; const k = this._kanal(weit, 45, 0.25); if (k) { this._stoss(0.5, 2600, 0.1, 'bandpass', 0.8, { ziel: k, bis: 900 }); this._stoss(0.08, 240, 0.25, 'lowpass', 1, { ziel: k, bei: 0.95 }); } }
+  tuerGong(weit) { if (!this.ctx || !this._frei('tuergong', 0.3)) return; const k = this._kanal(weit, 50, 0.3); if (k) { this._ton('sine', 784, 780, 0.5, 0.13, { ziel: k }); this._ton('sine', 622, 619, 0.8, 0.13, { ziel: k, bei: 0.38 }); } }
   // the power fails: a heavy clunk, sparks, the city's hum sinks away
   strom() {
     if (!this.ctx) return;
