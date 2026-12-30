@@ -6,13 +6,15 @@ Vorgabe: [open-world-konzept.md](open-world-konzept.md). Öffnen: Hauptmenü, �
 
 | Bereich | Gebaut | Fehlt |
 |---|---|---|
-| Missionen | 01 First Response, 02 Seven Seconds, 03 Lockdown, zwei Nebenmissionen, Start bei der Person mit [F], Checkpoints, Abbruch, Wiederholen an der Ermittlungswand | 04 bis 20 stehen auf der Karte als „Not open yet“. Persönliche Heldenmissionen, Freischalten der Helden durch Missionen (bisher sind alle fünf da, sobald die Stadt offen ist) |
+| Missionen | 01 First Response, 02 Seven Seconds, 03 Lockdown, drei Nebenmissionen, Start bei der Person mit [F], Checkpoints, Abbruch, Wiederholen an der Ermittlungswand | 04 bis 20 stehen auf der Karte als „Not open yet“. Persönliche Heldenmissionen, Freischalten der Helden durch Missionen (bisher sind alle fünf da, sobald die Stadt offen ist) |
 | Heldenwechsel | TAB-Rad, Kameraflug, kleine Szene je Held, Wechsel über Funk an sicheren Orten | Button, Wick, GL!TCH |
 | Zwischen den Missionen | 13 Einsätze, drei Rennen, neun Comicseiten, AEGIS ALERT 0 bis 5, Vertrauen in drei Vierteln | Basketball, Bowling und die übrigen Freizeitideen, Weltbosse |
 | Brooklyn Alive | Kaffeewagen, Metro 9 auf Säulen und im Funk, Bänke am Wasser mit Besuch, Karussell (reparieren, mitfahren), Fahrt mit der Hochbahn von Station 9 bis Riverside, Helden draußen je nach Tageszeit | Mehr Gespräche mit Passanten, begehbare Läden, Grand Avenue als belebter Teil |
+| Anomalie über Ground Zero (Environment Review, Abschnitt 11) | Drehende Hausteile als Landmarke, aufsteigende Trümmer, pulsierende Risse, Lichtkuppel, Schwerkraft 42 % im Umkreis von 47 m für alle Figuren, eigener Ton, drei Zustände je nach Story, Nebenmission „Weightless“ ab Lockdown. Labor, Absperrung und hängende Autos stammen aus `stadt_zero.js` | Am ruhigen Morgen vor der Katastrophe steht der zerrissene Platz schon da. Ton nur vom Rechner erzeugt, nicht angehört |
+| Reaktionen der Bewohner (Abschnitt 12) | Landung, Flug, Kampf, Explosion und besiegte Gegner werden an `spiel.volk` gemeldet | Die Bewohner selbst entstehen im Arbeitsstrang für Figuren |
 | Stadt im Wandel | Himmel und Verkehr je Abschnitt der Geschichte (ruhig, Katastrophe, Besatzung) | Sichtbare Schäden und Wiederaufbau |
 
-Dateien: `offenplan.js` (alle Daten), `offenwelt.js` (Regeln), `offenmissionen.js`, `offenspiel.js` (Ablauf), `offenleben.js` (Alltag), `offenbild.js`, `offenkarte.js`, `heldenwechsel.js`, `karussell.js`, `fahrt.js`, `offen.css`; Tests `tests/offenwelt.test.mjs`. Geprüft mit einem Automaten und Bildern im Browser, nie von einem Menschen gespielt. Lockdown wurde in der offenen Welt bis Schritt 8 und ab dem letzten Schritt geprüft, nicht am Stück. Bildrate auf echter Hardware nicht gemessen.
+Dateien: `offenplan.js` (alle Daten), `offenwelt.js` (Regeln), `offenmissionen.js`, `offenspiel.js` (Ablauf), `offenleben.js` (Alltag), `anomalie.js`, `offenbild.js`, `offenkarte.js`, `heldenwechsel.js`, `karussell.js`, `fahrt.js`, `offen.css`; Tests `tests/offenwelt.test.mjs`. Geprüft mit einem Automaten und Bildern im Browser, nie von einem Menschen gespielt. Lockdown wurde in der offenen Welt bis Schritt 8 und ab dem letzten Schritt geprüft, nicht am Stück. Bildrate auf echter Hardware nicht gemessen.
 
 ## Lückenliste zur 15-Minuten-Erfahrung · 30.12.2026, 10:20
 
