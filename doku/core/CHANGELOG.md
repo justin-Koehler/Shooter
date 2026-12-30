@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Patchs Anzeige an der Figur** (Justin): durchsichtiges Nagelmagazin und Klappgeschütze am Nagler, auf dem linken Unterarm drei Steckplätze, goldener Mech-Knopf unter der Klappe, Heilerstation und Gesicht, am Handschuh der Magnet; im Mech zeigen die Akkus die Restzeit und das Rundinstrument die Panzerung (`patchanzeige.js`)
 - **Patch neu** (Justin, 16:55, 18:00 und 18:41): nur noch Geschütz (E, bis zu drei) und Heildrohne (Rechtsklick), beide haften bzw. fliegen überall, Kurzschluss-Strahl zwischen zwei Geschützen, läuft auf jeder Wand und Decke; Kuppel, Sprungfeld, Schraubenschlüssel und Zurückholen sind weg (`patch.js`, `patchspiel.js`, `patchhaft.js`)
 - Mission 02: die Tochter sitzt verriegelt auf dem vordersten Wagen und wird mit der Axt befreit; der Helfer-Roboter am Zelt schießt zuerst; das Ende zeigt PANTHEON über Brooklyn. Mission 03 beginnt mit Voss, der sich erklärt. Fehler behoben: das Abkoppeln des Wagens brach im Missions-Zugkampf ab. Neue Heldengeschichten in doku/story/heldengeschichten.md.
 - Mission 02: Kampf auf der fahrenden Hochbahn (aus FRACTURE) nach dem Umschwung, um die Tochter der Frau zu holen (Justin, 18:04)
