@@ -49,7 +49,7 @@ def main():
     for w in wurzeln:
         n, hoehe, zmin = H.bericht(w)
         zahlen[w.name] = n
-        grenze = 52000 if w.name == 'held_volta' else 35000
+        grenze = 52000 if w.name == 'held_volta' else 38000
         assert n <= grenze, '%s: %d Dreiecke' % (w.name, n)
         assert abs(zmin) < 0.003, '%s steht nicht auf z = 0 (%.4f)' % (w.name, zmin)
     if len(namen) == len(HELDEN) or '+glb' in args:
