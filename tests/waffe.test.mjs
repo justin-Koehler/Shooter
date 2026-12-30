@@ -101,7 +101,7 @@ test('kern leuchtet: nur Materialien lichtkern_…', () => {
 test('alle Materialnamen haben die Form <art>_<rrggbb>', () => {
   for (const m of g.materials) assert.match(m.name, /^[a-z]+_[0-9a-f]{6}$/);
   const alle = new Set(g.materials.map((m) => m.name));
-  for (const n of ['panzer_5b616e', 'schale_eddcb8', 'lichtkern_ff6a14', 'lichtglut_ff7a1a', 'matt_e4560f', 'leucht_e8d23a', 'leder_9c6230', 'aufkleber_ffffff']) assert.ok(alle.has(n), n + ' fehlt');   // dunkler Rahmen, cremeweiß, Glutzellen, oranger Ärmel mit Leuchtstreifen, Lederhandschuh, Beschriftung
+  for (const n of ['gemalt_fffffe', 'blech_fffffe', 'gummi_fffffe', 'lichtkern_ff6a14', 'lichtglut_ff7a1a', 'matt_fffffe', 'leder_fffffe']) assert.ok(alle.has(n), n + ' fehlt');   // Keramik und Lack, Metall, Gummi, Glutzellen, Glut, Ärmel, Lederhandschuh
 });
 
 test('Dreiecksgrenzen', () => {
@@ -112,17 +112,19 @@ test('Dreiecksgrenzen', () => {
   assert.ok(zahl.hand_l <= 3500, 'hand_l: ' + zahl.hand_l);
 });
 
-test('Gewehr: Lauf nach +x, Ursprung im Griff, Schaft hinten', () => {
+test('Gewehr: Lauf nach +x, Ursprung im Griff, Haltebügel hinten', () => {
   const b = grenzen(knoten('blaster'));
-  assert.ok(b.min[0] >= -0.55 && b.min[0] < -0.3, 'hinten (Schlauch): ' + b.min[0]);
+  assert.ok(b.min[0] >= -0.55 && b.min[0] < -0.3, 'hinten (Haltebügel): ' + b.min[0]);
   assert.ok(b.max[0] <= 0.7 && b.max[0] > 0.6, 'vorn: ' + b.max[0]);
   assert.ok(b.max[0] - b.min[0] > 0.9 && b.max[0] - b.min[0] < 1.25, 'Länge');
-  assert.ok(b.min[1] < -0.04 && b.max[1] > 0.1 && b.max[1] - b.min[1] < 0.45, 'Höhe: Griff und Schlauch unter, Lauf über dem Ursprung');
+  assert.ok(b.min[1] < -0.04 && b.max[1] > 0.1 && b.max[1] - b.min[1] < 0.45, 'Höhe: Griff und Kartusche unter, Lauf über dem Ursprung');
   assert.ok(b.min[2] > -0.075 && b.max[2] < 0.075 && b.max[2] - b.min[2] > 0.1, 'breit, aber nicht klobig: ' + b.min[2] + ' ' + b.max[2]);
 });
 
-test('Gewehr trägt gemalte Eckfarben', () => {
-  for (const n of ['blaster', 'hand_l', 'hand_r']) for (const p of g.meshes[knoten(n).mesh].primitives) assert.ok(p.attributes.COLOR_0 !== undefined, n);
+test('Gewehr und Hände tragen ein gemeinsames gemaltes Blatt, nur Leuchtendes bleibt ohne Bild', () => {
+  assert.equal(g.images.length, 1);
+  for (const m of g.materials) assert.equal(!m.pbrMetallicRoughness.baseColorTexture, m.name.startsWith('licht'), m.name);
+  for (const n of ['blaster', 'hand_l', 'hand_r']) for (const p of g.meshes[knoten(n).mesh].primitives) assert.ok(p.attributes.TEXCOORD_0 !== undefined, n);
 });
 
 test('Schlitten: Block oben hinten, etwa 10 cm, Ursprung in der Mitte', () => {
