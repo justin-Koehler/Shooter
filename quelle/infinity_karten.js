@@ -4,6 +4,7 @@
 //   b: { value: amount per level }. Order of the maths, the same for every value: amounts of all levels are added up,
 //   then the sum is limited to GRENZE. Values are read by the adapter (wendeKarten) or by infinityspiel.js; a card never
 //   touches the permanent skill tree (fertigkeiten.js).
+import { HELDENKARTEN } from './infinity_helden.js';
 export const KARTEN = [
   // rifle
   { id: 'verschluss', rang: 0, gruppe: 'Rifle', name: 'Oiled Bolt', text: 'Reload 12% faster', max: 2, b: { laden: -0.12 } },
@@ -92,6 +93,8 @@ export const OPFER = [
   { id: 'o_leben', name: 'Blood', text: 'Lose 40% of your max health. Damage you deal heals you.', b: { lebenF: -0.4, raub: 0.03 } },
   { id: 'o_ulti', name: 'The great fire', text: 'White Heat is gone. The rifle never cools below 3 heat levels and hits 25% harder.', b: { ohneUlti: 1, glutMin: 3, gewehr: 0.25 } },
   { id: 'o_flasche', name: 'The tank', text: 'Pressure tanks take twice as long to refill. Rounds bounce one more time.', b: { flascheLang: 1, winkel: 1 } },
+  { id: 'o_haut', name: 'The skin', text: 'Take 25% more damage. Move 15% faster.', b: { schutz: 0.25, tempo: 0.15 } },
+  { id: 'o_heil', name: 'The doctor', text: 'You cannot heal above 70%. Everything hits 25% harder.', b: { heilBis: -0.3, wucht: 0.25 } },
   { id: 'o_panzer', name: 'The coat', text: 'Take 25% more damage. Move 15% faster, one more slide.', b: { schutz: 0.25, tempo: 0.15, ladung: 1 } },
 ];
 export const opfer = (id) => OPFER.find((o) => o.id === id) || null;
@@ -102,7 +105,11 @@ export const VORRAT = [
   { id: 'v_punkte', gruppe: 'Supply', name: 'Salvage', text: 'Points now – more on deeper levels', vorrat: true },
   { id: 'v_leben', gruppe: 'Supply', name: 'Second Wind', text: 'One extra life, up to 2', vorrat: true },
 ];
-const ALLE = new Map([...KARTEN, ...FLUECHE, ...FUSIONEN, ...GESETZE, ...VORRAT].map((k) => [k.id, k]));
+// which cards, curses, laws and sacrifices make sense for a hero. Funke: everything; the others: the general ones and their own list
+export const kartenFuer = (held = 'funke') => (held === 'funke' ? KARTEN : [...KARTEN.filter((k) => k.gruppe === 'Hero'), ...HELDENKARTEN.filter((k) => k.held === held)]);
+const NUR_FUNKE = ['f_adrenalin', 'f_kamikaze', 'g_raum', 'g_ewig', 'o_ulti', 'o_flasche', 'o_panzer'], OHNE_FUNKE = ['o_haut', 'o_heil'];
+export const passt = (k, held = 'funke') => (held === 'funke' ? !k.held && !OHNE_FUNKE.includes(k.id) : k.held ? k.held === held : k.gruppe === 'Hero' || (!KARTEN.includes(k) && !NUR_FUNKE.includes(k.id) && !(k.id === 'g_zeit' && held === 'ballast')));
+const ALLE = new Map([...HELDENKARTEN, ...KARTEN, ...FLUECHE, ...FUSIONEN, ...GESETZE, ...VORRAT].map((k) => [k.id, k]));
 export const karte = (id) => ALLE.get(id) || null;
 
 // lower and upper limit of every value, whatever the cards add up to
@@ -140,8 +147,8 @@ export const haeufig = (rang, ebene) => { const f = Math.max(0, Math.min(1, (ebe
 // different choices for one player. r: seeded random numbers. The rarity is drawn first, then a card of it; first from
 // different groups, then whatever is left, then supplies.
 //   o: { n: how many, ebene, mindest: the first card has at least this rarity, alle: all of them, fluch: how many curses at the end }
-export function angebot(r, stufen, { n = 3, ebene = 1, mindest = 0, alle = false, fluch = 0 } = {}) {
-  const hat = (k) => stufen[k.id] || 0, frei = KARTEN.filter((k) => hat(k) < k.max && !k.einzig), aus = [];
+export function angebot(r, stufen, { held = 'funke', n = 3, ebene = 1, mindest = 0, alle = false, fluch = 0 } = {}) {
+  const hat = (k) => stufen[k.id] || 0, frei = kartenFuer(held).filter((k) => hat(k) < k.max && !k.einzig), aus = [];
   const zieh = (L) => {
     let s = 0; const g = L.map((k) => haeufig(k.rang, ebene) + 0.01), je = {};
     for (const k of L) je[k.rang] = (je[k.rang] || 0) + 1;
@@ -149,7 +156,7 @@ export function angebot(r, stufen, { n = 3, ebene = 1, mindest = 0, alle = false
     let x = r() * s; for (let i = 0; i < L.length; i++) if ((x -= g[i]) <= 0) return L[i];
     return L[L.length - 1];
   };
-  const F = FLUECHE.filter((k) => !hat(k)), flueche = [];
+  const F = FLUECHE.filter((k) => !hat(k) && passt(k, held)), flueche = [];
   while (flueche.length < Math.min(fluch, n) && F.length) flueche.push(F.splice(Math.floor(r() * F.length), 1)[0]);
   while (aus.length < n - flueche.length) {
     const L = frei.filter((k) => !aus.includes(k)), min = alle || !aus.length ? mindest : 0;
@@ -165,10 +172,10 @@ export function angebot(r, stufen, { n = 3, ebene = 1, mindest = 0, alle = false
 }
 
 // the reward of a dimension boss: three laws this run does not have yet, then divine and legendary cards
-export function gesetzWahl(r, stufen, n = 3) {
-  const L = GESETZE.filter((g) => !stufen[g.id]), aus = [];
-  if (GESETZE.length - L.length < GESETZE_MAX) while (aus.length < n && L.length) aus.push(L.splice(Math.floor(r() * L.length), 1)[0]);
-  if (aus.length < n) aus.push(...angebot(r, stufen, { n: n - aus.length, ebene: 30, mindest: 4, alle: true }));
+export function gesetzWahl(r, stufen, n = 3, held = 'funke') {
+  const L = GESETZE.filter((g) => !stufen[g.id] && passt(g, held)), aus = [];
+  if (GESETZE.filter((g) => stufen[g.id]).length < GESETZE_MAX) while (aus.length < n && L.length) aus.push(L.splice(Math.floor(r() * L.length), 1)[0]);
+  if (aus.length < n) aus.push(...angebot(r, stufen, { n: n - aus.length, ebene: 30, mindest: 4, alle: true, held }));
   return aus;
 }
 

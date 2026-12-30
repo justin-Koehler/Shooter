@@ -24,6 +24,7 @@ export const ARTEN_G = ['medi', 'buddy', 'bumper', 'dome'];
 export const WAHL = { antrieb: ['beine', 'duesen'], waffe: ['minigun', 'raketen'], modul: ['heilung', 'schild'] };
 // Verbesserungen für Infinity (Report, Kapitel 7: P1 bis P10). Alles 0 = ohne Karten
 export const keineBoni = () => ({ mediDauer: 0, heilung: 0, magnetWeit: 0, plaetze: 0, buddyTempo: 0, bauzeit: 0, domeKnall: 0, bumperLadung: 0, reparaturKuehlt: 0, mechModul: 0 });
+export const BONI = keineBoni();   // die eine Tafel des eigenen Patch; FRACTURE trägt die Karten eines Laufs hier ein
 const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 
 export class Nagler {
