@@ -1,6 +1,7 @@
 // Ori sichtbar: Hände, Fächer aus schwebenden Klingen, Papierflug, Kraniche, Faltlinien, Drache und Anzeige. Liest nur Zustände aus ori.js/orispiel.js.
 import * as THREE from 'three';
-import { ORI } from './ori.js';
+import { ORI, faltZiele } from './ori.js';
+import { Orianzeige } from './orianzeige.js';
 import { Orisen } from './orisen.js';
 import { Orihand } from './orihand.js';
 import { Oriulti } from './oriulti.js';
@@ -23,11 +24,13 @@ export class Oribild {
     this.blaetter = []; this.schwarm = [];
     const P = this.papier = papierStoff({ schein: 0.16 }), K = this.kranichStoff = papierStoff({ schlag: 13, schein: 0.2 });
     // ---- vor der Kamera
-    const N = this.nah = new THREE.Group(); N.visible = false; schuss.halter.add(N); this.H = new Orihand(N, ORI.klinge.groesse); this.haende(modelle.ori_hand); this.sen = new Orisen(N);
+    const N = this.nah = new THREE.Group(); N.visible = false; schuss.halter.add(N); this.H = new Orihand(N, ORI.klinge.groesse); this.haende(modelle.ori_hand); this.sen = new Orisen(N); this.anzeige = new Orianzeige(this.H.hand, ORI.klinge.groesse);
     N.traverse((o) => { o.frustumCulled = false; o.castShadow = false; });
     // ---- Welt
     const w = this.welt = new THREE.Group(); scene.add(w); const inst = (geo, stoff, n, farbig) => { const m = new THREE.InstancedMesh(geo, stoff, n); m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); for (let i = 0; i < n; i++) { m.setMatrixAt(i, NULL); if (farbig) m.setColorAt(i, _c.set(0xffffff)); } w.add(m); return m; };
     this.klingen = inst(form('klinge'), P, FLUG_N); this.streifen = inst(new THREE.PlaneGeometry(0.022, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.5), new THREE.MeshBasicMaterial({ color: 0xffe9bf, transparent: true, opacity: 0.4, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }), FLUG_N);
+    // roter Rand um steckende Klingen, solange der Rückruf bereit ist
+    this.glut = inst(form('klinge'), new THREE.MeshBasicMaterial({ color: 0xff1e0a, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 }), FLUG_N); this.glut.renderOrder = 3; this.ziele = []; this.zielUhr = 0;
     this.blatt_ = inst(form('blatt'), papierStoff({ schein: 0.2 }), BLATT_N, true); this.blattNr = 0; for (let i = 0; i < BLATT_N; i++) this.blaetter.push({ t: 9, l: 1, p: V(), v: V(), d: V(), w: V(), g: 0 });
     this.kraniche = inst(form('kranich'), K, KRANICH_N, true);
     this.jKopf = inst(form('drachenkopf'), P, ORI.jung.hoechstens); this.jGlied = inst(form('glied'), P, ORI.jung.hoechstens * JUNG);
@@ -57,7 +60,7 @@ export class Oribild {
   schritt(dt, z) {
     this.zeit += dt; uhr.value = this.zeit; const t = this.zeit, k = z.kamera, luft = z.flug.an || z.gleitet; this.schuss.lcdSichtbar(false);
     this.faltF += ((luft ? 1 : 0) - this.faltF) * (1 - Math.exp(-11 * dt)); this.drachenStart += dt; this.drachenEnde = Math.max(0, this.drachenEnde - dt);
-    this._flieger(dt, z, luft); this._haende(dt, z, luft); this._klingen(z); this._junge(z.junge || []); this._blaetter(dt); this._schwarm(dt, z); this.falz.schritt(dt, z); this._hud(z);
+    this._flieger(dt, z, luft); this._haende(dt, z, luft); this._klingen(z); this._junge(z.junge || []); this._blaetter(dt); this._schwarm(dt, z); this._ziele(dt, z); this.falz.schritt(dt, z, this.ziele); this._hud(z);
   }
   // Kamera rückt beim Flug hinter den Papierflieger (Einstellung „ego": bleibt vorn)
   _flieger(dt, z, luft) {
@@ -72,19 +75,25 @@ export class Oribild {
   _haende(dt, z) {
     const N = this.nah, s = z.spieler; N.visible = this.an && this.schuss.gelenk.visible && this.faltF < 0.5; if (!N.visible) return;
     this.H.schritt(dt, { feuer: z.feuer, laden: z.mag.laedt > 0 ? z.mag.fortschritt : -1, rueck: z.rueckruf > 0 ? z.rueckruf / 0.7 : 0, ulti: z.drache.an, lauf: Math.min(1, s.tempo / 8), schritt: s.schritt_ || 0, weg: this.faltF });
+    this.anzeige.schritt(dt, { mag: z.mag.zahl, laden: z.mag.laedt > 0 ? z.mag.fortschritt : -1, shift: 1 - z.flug.kuehl / ORI.flug.abklingen, faltE: z.faltE });
     this.sen.schritt(dt, z, z.drache.an || this.ulti.sen.visible || this.ulti.endeT < 90);
+  }
+  // wen E jetzt falten würde: dieselbe Regel wie die Fähigkeit (faltZiele), zehnmal je Sekunde
+  _ziele(dt, z) {
+    if (z.faltE < 1 || z.drache.an) { this.ziele = []; return; } if ((this.zielUhr -= dt) > 0) return; this.zielUhr = 0.1; const o = z.kamera.getWorldPosition(_a), d = z.kamera.getWorldDirection(_b);
+    this.ziele = faltZiele(o, d, z.gegner.filter((g) => g.leben > 0 && !g.friedlich && !z.imFalten.has(g)), (g) => z.raum.sicht(o.x, o.y, o.z, g.k.x, g.k.y + g.a.h * 0.6, g.k.z, z.extra)).ziele;
   }
   // Klingen: fliegen aus der Hand auf die Schusslinie, stecken, kommen im Bogen zurück
   _klingen(z) {
-    const L = z.klingen.liste, k = z.kamera;
+    const L = z.klingen.liste, k = z.kamera, bereit = z.klingen.kuehl <= 0; this.glut.visible = bereit; this.glut.material.opacity = 0.8 + 0.2 * Math.sin(this.zeit * 5);
     for (let i = 0; i < FLUG_N; i++) {
-      const q = L[i]; if (!q) { this.klingen.setMatrixAt(i, NULL); this.streifen.setMatrixAt(i, NULL); continue; }
+      const q = L[i]; if (!q) { this.klingen.setMatrixAt(i, NULL); this.streifen.setMatrixAt(i, NULL); this.glut.setMatrixAt(i, NULL); continue; }
       if (q.neu) { _a.set(0.16 * q.neu, -0.15, -0.6); q.neu = 0; _a.applyQuaternion(k.quaternion); q.ox = _a.x; q.oy = _a.y; q.oz = _a.z; } const v = q.zustand === 'fliegt' ? Math.exp(-q.weg / 7) : 0; _a.set(q.x + (q.ox || 0) * v, q.y + (q.oy || 0) * v, q.z + (q.oz || 0) * v);
       if (q.zustand === 'zurueck' && q.uhr > 0) { const s = Math.sin(Math.min(1, q.uhr * 2.4) * Math.PI) * 0.5 * (q.id % 2 ? 1 : -1); _a.x += -q.dz * s; _a.z += q.dx * s; _a.y += Math.abs(s) * 0.5; }
       _q.setFromUnitVectors(VORN, _b.set(q.dx, q.dy, q.dz)); if (q.zustand !== 'steckt') _q.multiply(_dreh.setFromAxisAngle(VORN, this.zeit * 22 + q.id)); else _q.multiply(_dreh.setFromAxisAngle(VORN, q.id * 1.3));
-      const g = q.zustand === 'steckt' ? klemm(q.rest * 2) * 1.15 : q.zustand === 'fliegt' ? 0.35 + 0.9 * klemm(q.weg / 5) : 1.25; this.klingen.setMatrixAt(i, _m.compose(_a, _q, _s.set(g, g, g))); const lang = q.zustand === 'fliegt' ? Math.min(3.2, q.weg) : q.zustand === 'zurueck' && q.uhr > 0 ? 2 : 0; if (lang) this.streifen.setMatrixAt(i, _m.compose(_a, _q, _s.set(1, 1, lang))); else this.streifen.setMatrixAt(i, NULL);
+      const g = q.zustand === 'steckt' ? klemm(q.rest * 2) * 1.15 : q.zustand === 'fliegt' ? 0.35 + 0.9 * klemm(q.weg / 5) : 1.25; this.klingen.setMatrixAt(i, _m.compose(_a, _q, _s.set(g, g, g))); if (bereit && q.zustand === 'steckt') { const r = g * (1.45 + 0.07 * _a.distanceTo(k.position)); this.glut.setMatrixAt(i, _m.compose(_a, _q, _s.set(r * 1.25, r, r))); } else this.glut.setMatrixAt(i, NULL); const lang = q.zustand === 'fliegt' ? Math.min(3.2, q.weg) : q.zustand === 'zurueck' && q.uhr > 0 ? 2 : 0; if (lang) this.streifen.setMatrixAt(i, _m.compose(_a, _q, _s.set(1, 1, lang))); else this.streifen.setMatrixAt(i, NULL);
     }
-    this.klingen.instanceMatrix.needsUpdate = this.streifen.instanceMatrix.needsUpdate = true;
+    this.klingen.instanceMatrix.needsUpdate = this.glut.instanceMatrix.needsUpdate = this.streifen.instanceMatrix.needsUpdate = true;
   }
   // alle Kraniche in einem Aufruf: die aus Gegnern gefalteten, der Schwarm des Drachen (oriulti.js), Verwandelte
   _schwarm(dt, z) {

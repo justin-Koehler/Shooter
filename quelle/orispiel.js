@@ -192,7 +192,7 @@ export function baueOri(c) {
     schritt(dt, darf) {
       zeit += dt; ruftUhr -= dt; faltKuehl = Math.max(0, faltKuehl - dt);
       const um = eingabe.war('umschalt') | eingabe.war('ausweichen'), rechts = eingabe.war('rechts'), kraft = eingabe.war('kraft'), sup = eingabe.war('super'), lade = eingabe.war('nachladen'), luft = flug.an || gleitet;
-      const s = S().schadenSumme || 0; if (s > summe) drache.lade(s - summe); summe = s; if (drache.bereit && !warBereit) { klang.superBereit(); anzeige.hinweis(handy ? 'SENBAZURU – ready' : 'Q: SENBAZURU', 2.4); } warBereit = drache.bereit;
+      const s = S().schadenSumme || 0; if (s > summe) drache.lade(s - summe); summe = s; if (drache.bereit && !warBereit) { klang.superBereit(); flattern(0.24); anzeige.hinweis(handy ? 'SENBAZURU – ready' : 'Q: SENBAZURU', 2.4); } warBereit = drache.bereit;
       eingabe.war('nahkampf'); eingabe.war('waffe1'); eingabe.war('waffe2'); eingabe.war('waffeRad');
       if (darf) {
         if (sup && !drache.an) ulti();
@@ -211,7 +211,7 @@ export function baueOri(c) {
     },
     bild(dt) {
       blick(); const a = gefecht.anvisiert(_o, _d, 90, 0.03);
-      bild.schritt(dt, { kamera, spieler, raum, extra: gefecht.extra, mag, falten, klingen, flug, gleitet, drache, junge, kraniche, imFalten, bilder: gefecht.bild.bilder, gegner: S().gegner, rueckruf: ruftUhr, feuer: wirft, blickG: a && a.g, ego: c.wahl && c.wahl('flugsicht') === 'ego', wasser, baeume: drache.an ? alleBaeume() : null });
+      bild.schritt(dt, { kamera, spieler, raum, extra: gefecht.extra, mag, falten, klingen, flug, faltE: 1 - faltKuehl / ORI.falten.abklingen, gleitet, drache, junge, kraniche, imFalten, bilder: gefecht.bild.bilder, gegner: S().gegner, rueckruf: ruftUhr, feuer: wirft, blickG: a && a.g, ego: c.wahl && c.wahl('flugsicht') === 'ego', wasser, baeume: drache.an ? alleBaeume() : null });
       if (bild.ulti.sturm > 0) WIND.value += dt * 3.5 * bild.ulti.sturm;   // Markisen und Laub flattern im Fahrtwind
     },
     anzeige() {

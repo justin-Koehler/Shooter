@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Oris Anzeige an der Figur** (Justin): Papierstapel in den Ärmeln = Blätter, Flieger am Handrücken = Shift, rotes Blatt zwischen den Fingern = E, steckende Klingen glimmen bei bereitem Rückruf, faltbare Gegner tragen rote Faltlinien, Sen wird golden, wenn SENBAZURU lädt. Regeln und Werte unverändert (`quelle/orianzeige.js`)
 - **Ori faltet jeden Wurf** (Justin): eine Hand zieht ein Blatt aus dem Ärmel und faltet es, während die andere wirft; Stapel und Fächer beim Nachladen; Faltgesten bei E, Shift und Ultimate; Sen lebt auf der Schulter; Knicke auf Gegnern werden mit jedem Treffer tiefer, Besiegte falten sich zusammen (`orihand.js`, `orisen.js`, `orifalz.js`). Schaden, Takt und Ladezeit unverändert
 - **Ori** (Justin, 18:32 und 19:13): E faltet Gegner zu Kranichen, die auf andere fliegen; danach ist der Papierflieger sofort bereit; beim Werfen in der Luft sinkt er langsam; Hände falten bei E, Shift und Ultimate sichtbar mit; Fuchs, Schildkröte, Knick und Fächerschlag sind weg (`ori.js`, `orispiel.js`)
 - Funke (Justin, 18:23): nur noch eine Axt (im Schulterblick hing eine zweite am Rücken, beim Werfen blieb eine in der Hand); eigene Faust um den Axtstiel statt der Hand vom Gewehrgriff; linker Ärmel endet beim Betrachten des Gewehrs nicht mehr im Bild

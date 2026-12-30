@@ -82,7 +82,7 @@ export const TRIO = {
 
   // Regeln in ori.js, Verbindung zum Spiel in orispiel.js, Bild in oribild.js und oripapier.js, Modelle: modelle/ori.glb, ori_hand.glb
   ori: {
-    id: 'ori', name: 'Ori', titel: 'A Thousand Wishes', mensch: 'Ren Akiyama', schwierig: 'Hard', spruch: 'My sister sent me one sheet of paper. I am still unfolding it.', farbe: '#e8483a', rolle: 'Damage', spielbar: true,
+    id: 'ori', name: 'Ori', anFigur: true, titel: 'A Thousand Wishes', mensch: 'Ren Akiyama', schwierig: 'Hard', spruch: 'My sister sent me one sheet of paper. I am still unfolding it.', farbe: '#e8483a', rolle: 'Damage', spielbar: true,
     leben: 225, panzer: 0, mass: MASS, ruestung: 1, lauf: 6.6, renn: 9.2, sprungKraft: 7.8, luftZug: 5, antritt: 0.08, koerper: { ...KOERPER, auge: 1.72 }, ausdauer: false, autoRennen: true,
     waffe: 'PAPER CUT', kraft: 'FOLD',
     waffenbild: '<svg viewBox="0 0 120 40" aria-hidden="true"><path d="M8 30 66 10 40 32z" fill="#f4ecd8"/><path d="M66 10 40 32l-6-8z" fill="#d9c8a8"/><path d="M34 32 92 12 66 34z" fill="#f4ecd8"/><path d="M92 12 66 34l-6-8z" fill="#d9c8a8"/><path d="M60 34 118 14 92 36z" fill="#f4ecd8"/><path d="M118 14 92 36l-6-8z" fill="#e2b04a"/></svg>',

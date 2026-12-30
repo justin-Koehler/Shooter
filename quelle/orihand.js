@@ -126,9 +126,10 @@ _gross(n, p, m, dreh, neig = 0.55) { this.stapel.forEach((b, i) => { b.visible =
   }
   _gesten(q) {
     const K = GESTEN[this.geste.art] || GESTEN.kranich, art = this.geste.art, [e1, e2, e3, e4] = K.ecken, da = ab(q, ...K.blatt), los = ab(q, K.los, 1), D = this.ding.netz, wird = q >= K.ding; for (const s of ['r', 'l']) spur(K[s], q, this.hand[s]);
-    const aus = art === 'flieger' ? 0 : 1 - da; _a.set(-0.24 * aus, -0.125 - 0.06 * aus + 0.02 * los, -0.53 + 0.09 * aus - 0.5 * los * (art === 'flieger')); this.gross.falte(ab(q, e1, e2), ab(q, e3, e4), ab(q, ...K.flanken), ab(q, ...K.flanken), ab(q, K.flanken[1] - 0.06, K.flanken[1] + 0.02), 1 - ab(q, e1, e2)); this._gross(wird ? 0 : 1, _a, K.mass * (0.5 + 0.5 * da) * (1 - 0.25 * ab(q, K.flanken[1], K.flanken[1] + 0.05)), 1.1 * aus, 0.6 - 0.45 * los);
-    D.visible = wird; if (!wird) return; const u = klemm((q - K.ding) / (K.los - K.ding)), hoch = art === 'drache' ? 0.2 : 0.1; this.ding.zeige('bogen', art, 0.6 + 0.4 * u, Math.sin(this.t * 17) * 0.28 * ab(q, K.los - 0.12, K.los)); this.ding.linie.material.opacity = 0.8 * Math.sin(Math.PI * u);
-    D.position.set(0, -0.115 + 0.02 * u + hoch * los, -0.52 - 0.55 * los); D.rotation.set(0.6 - 0.45 * u, art === 'kranich' ? 0.5 * (1 - u) + Math.PI : 0.4 * (1 - u), 0); D.scale.setScalar((0.55 + 0.3 * u + (art === 'drache' ? 0.7 * los : 0)) * (1 - ab(q, K.los + (1 - K.los) * 0.55, 1)) + 0.001);
+    const aus = art === 'flieger' ? 0 : 1 - da; _a.set(-0.24 * aus, -0.125 - 0.06 * aus + 0.02 * los, -0.53 + 0.09 * aus - 0.5 * los * (art === 'flieger')); const weg = ab(q, K.ding - 0.03, K.ding + 0.03);   // Blatt dreht sich klein, der Kranich dreht sich groß
+    this.gross.falte(ab(q, e1, e2), ab(q, e3, e4), ab(q, ...K.flanken), ab(q, ...K.flanken), ab(q, K.flanken[1] - 0.06, K.flanken[1] + 0.02), 1 - ab(q, e1, e2)); this._gross(weg >= 1 ? 0 : 1, _a, K.mass * (0.5 + 0.5 * da) * (1 - 0.25 * ab(q, K.flanken[1], K.flanken[1] + 0.05)) * (1 - 0.9 * weg), 1.1 * aus + 3 * weg, 0.6 - 0.45 * los);
+    D.visible = wird; if (!wird) return; const u = klemm((q - K.ding) / (K.los - K.ding)), hoch = art === 'drache' ? 0.2 : 0.1; const kommt = ab(u, 0, 0.45); this.ding.zeige('bogen', art, 0.82 + 0.18 * u, Math.sin(this.t * 17) * 0.28 * ab(q, K.los - 0.12, K.los)); this.ding.linie.material.opacity = 0.8 * Math.sin(Math.PI * u);
+    D.position.set(0, -0.115 + 0.02 * u + hoch * los, -0.52 - 0.55 * los); D.rotation.set(0.6 - 0.45 * u, (art === 'kranich' ? Math.PI : 0) - 3 * (1 - kommt), 0); D.scale.setScalar((0.05 + 0.5 * kommt + 0.3 * u + (art === 'drache' ? 0.7 * los : 0)) * (1 - ab(q, K.los + (1 - K.los) * 0.55, 1)) + 0.001);
   }
   // der Fächer springt beim Nachladen auf und gleitet in die Ärmel zurück
   _faecher(z, lad) {
