@@ -62,7 +62,7 @@ export function bauStoff() {
         }
         diffuseColor.rgb = stoff == 6 ? vec3( 0.0 ) : c; }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = min( 1.0, RAUH[ stoff ] + rauhPlus );').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = METALL[ stoff ];')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif ( stoff == 6 ) totalEmissiveRadiance += eigen * ( 1.05 + uFenster ); totalEmissiveRadiance += innenLicht + diffuseColor.rgb * raumlicht( vWP );');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif ( stoff == 6 ) totalEmissiveRadiance += eigen * ( 0.95 + uFenster ); totalEmissiveRadiance += innenLicht + diffuseColor.rgb * raumlicht( vWP );');
   };
   m.customProgramCacheKey = () => 'brooklyn_bau';
   return m;
@@ -153,8 +153,8 @@ const SCHILDER = {
   taco: ['TACOS · BURGERS', '#b5402a', '#ffe6a8', 900], halle: ['EL MARKET', '#1f4a45', '#ffd98a', 800], blumen: ['FLOWERS', '#6a3558', '#ffe4c8', 800], fisch: ['PIER FISH CO.', '#1f4560', '#f0ead2', 800], rad: ['BIKE REPAIR', '#8a4a1c', '#fff0cc', 800],
 };
 export function schilderNetz(liste) {
-  const c = document.createElement('canvas'), n = Object.keys(SCHILDER), zeile = 128; c.width = 1024; c.height = 2048; const x = c.getContext('2d'), lage = {};
-  let y = 0; for (const k of n) { const [t, g, v, dick] = SCHILDER[k], h = k === 'bodega_gross' ? 228 : zeile; x.fillStyle = g; x.fillRect(0, y, 1024, h); x.fillStyle = v; x.textAlign = 'center'; x.textBaseline = 'middle'; let gr = h * 0.72; do { x.font = `${dick} ${gr}px "Arial Narrow", "Liberation Sans Narrow", Arial, sans-serif`; gr -= 2; } while (x.measureText(t).width > 940); x.fillText(t, 512, y + h * 0.53); if (k !== 'bodega_gross') { x.strokeStyle = v; x.globalAlpha = 0.55; x.lineWidth = 4; x.strokeRect(9, y + 9, 1006, h - 18); x.globalAlpha = 1; } lage[k] = [y / 2048, (y + h) / 2048]; y += h + 8; }
+  const c = document.createElement('canvas'), n = Object.keys(SCHILDER), zeile = 128; c.width = 1024; c.height = 2560; const x = c.getContext('2d'), lage = {};
+  let y = 0; for (const k of n) { const [t, g, v, dick] = SCHILDER[k], h = k === 'bodega_gross' ? 228 : zeile; x.fillStyle = g; x.fillRect(0, y, 1024, h); x.fillStyle = v; x.textAlign = 'center'; x.textBaseline = 'middle'; let gr = h * 0.72; do { x.font = `${dick} ${gr}px "Arial Narrow", "Liberation Sans Narrow", Arial, sans-serif`; gr -= 2; } while (x.measureText(t).width > 940); x.fillText(t, 512, y + h * 0.53); if (k !== 'bodega_gross') { x.strokeStyle = v; x.globalAlpha = 0.55; x.lineWidth = 4; x.strokeRect(9, y + 9, 1006, h - 18); x.globalAlpha = 1; } lage[k] = [y / 2560, (y + h) / 2560]; y += h + 8; }
   const p = [], uv = [], nrm = [], ix = [], v = new THREE.Vector3(), q = new THREE.Vector3();
   for (const s of liste) {
     const m = s.m.clone().multiply(new THREE.Matrix4().makeRotationX(-(s.neig ? s.neig : 0)).setPosition(s.x, s.y, s.z)), [a, b] = lage[s.name], i = p.length / 3;

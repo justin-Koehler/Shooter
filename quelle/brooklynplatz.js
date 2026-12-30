@@ -78,7 +78,7 @@ function garage(f, w, h, farbe) {   // roller gate with frame, lamp above
 }
 // shops under the railway and the catwalk; local x along the line (north), local z = right of it (east)
 function baueUnterbahn(zelle, schilder, r) {
-  const V = LADEN_H, l = V.lang / 2, HOLZ = F('#8a5a38'), GRUEN = '#0f8078', STAHL = F('#7d868a');
+  const V = LADEN_H, l = V.lang / 2, HOLZ = F('#8a5a38'), GRUEN = '#177a80', STAHL = F('#7d868a');
   const FARBE = { taco: ['#b5402a', ['#d8432c', '#f6e6c4']], halle: ['#1f5a50', ['#2f7f6a', '#f2e8cf']], blumen: ['#6a3558', ['#d9738f', '#f8ead8']] };
   for (const L of LAEDEN_H) {
     const o = anLinie(L.z), [lk, mk] = FARBE[L.art], c = F(lk), offen = L.art === 'halle';
@@ -112,7 +112,7 @@ function baueUnterbahn(zelle, schilder, r) {
   }
   for (const [z, s] of [[T.z0, 1], [T.z1, -1]]) { const o = (T.stufen - 1) * T.tief, f = zelle(anLinie(z).x, z); for (let i = 0; i < T.stufen - 1; i++) { const y = BORD + (T.h - BORD) * (i + 1) / T.stufen, d = (T.stufen - 1 - i) * T.tief; platte(z + s * d, z + s * (d - T.tief), y, f); } for (const q of [T.q0, T.q1]) { f.stab(P(z + s * o, q, BORD), P(z, q, T.h - 0.1), 0.06, F(GRUEN), S.lack, 0.26); f.stab(P(z + s * o, q, BORD + 1), P(z, q, T.h + 1.05), 0.05, c, S.lack); f.stab(P(z + s * o, q, BORD), P(z + s * o, q, BORD + 1), 0.06, c, S.lack); } }
 }
-export function baueFuelle(zelle, schilder, gruen) {
+export function baueFuelle(zelle, schilder, gruen, bilder) {
   const r = lcg(77), W = -46;
   for (const b of BEETE) beet(zelle(b[0], b[1]), b, r, gruen);
   brunnen(zelle(BRUNNEN[0], BRUNNEN[1])); zelle(WAGEN_B[0], WAGEN_B[1]).in(WAGEN_B[0], BORD, WAGEN_B[1], WAGEN_B[2], imbiss);
