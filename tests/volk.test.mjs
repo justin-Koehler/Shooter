@@ -34,7 +34,7 @@ test('somebody close answers, turns to you, and says something else when afraid'
   assert.equal(L.ansprechbar(k), v);
   const [name, satz] = L.sprich(v, k); assert.equal(name, 'Pigeon lady'); assert.ok(satz);
   lauf(L, 1, k); assert.ok(Math.abs(Math.sin(v.w) - 1) < 0.05);
-  L.melde('explosion', { x: v.x + 4, z: v.z }); assert.equal(L.sprich(v, k)[1], 'Not now, get down!');
+  L.melde('explosion', { x: v.x + 4, z: v.z }); assert.equal(L.sprich(v, k)[1], 'Please, not the robots again.');
 });
 
 test('after dark most of them go home', () => {

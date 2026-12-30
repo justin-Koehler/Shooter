@@ -251,6 +251,28 @@ Grundlage ist Justins Konzept in [hud.md](hud.md). Die Spielregeln sind unverän
 - Offen: Verbündete heilen und Geräte auf Ballast (erst mit Koop), wählbare leichte Kameraneigung an der Wand, wachsende Bauteile auf dem Rucksack im Bild anderer Spieler, eigene Stimme (bisher zwei Textzeilen zum Mech), Bildrate auf echter Grafikkarte.
 
 
+## Button (die-erwachten.md, Abschnitt 1)
+
+**Umgesetzter Stand · 30.12.2026.** Allein spielbar in jedem Modus: `?stadt=brooklyn&held=button`. Regeln und alle Zahlen in `quelle/button.js` (`BUTTON`), Tests in `tests/button.test.mjs`. Einbau `buttonspiel.js`, Tatzen, Kugel und Watte `buttonbild.js`, Figur `buttonfigur.js`, Körpersprache `buttonleben.js`, Fell und Stoffe `buttonstoff.js`. Die Form ist modelliert, nicht zusammengesetzt: `python3 werkzeuge/figuren/button.py` schreibt `modelle/button.fig` (30 s, braucht numpy, scipy, scikit-image, fast-simplification; `--grob` zum Probieren), danach `npm run bauen`. Browserprobe: `node tests/button_browser.mjs`, mit `BILDER=1` samt Bildern.
+
+| Konzept | Gebaut |
+|---|---|
+| Weiche Füllung | 300 Punkte zusätzlich zu 750 Leben, nehmen 60 % jedes Treffers; nach 4 s Ruhe 42 pro Sekunde zurück |
+| Tatzenhieb | 55 Schaden, abwechselnd links und rechts, 4,1 m weit |
+| Beschützer | halten: alle Schüsse im Umkreis von 3,4 m landen im Bauch, Raketen verpuffen ohne Explosion; halbes Tempo |
+| Kugelrunde Sache | gestrichen (Justin, 30.12., 18:39) |
+| Zusammenflicken | 2,2 s: 60 % Füllung und 150 Leben; neben einem Sofa ganz voll |
+| Knuddler | kleine Gegner packen, 70 Schaden drücken, werfen (reißt andere mit) |
+| NIEMAND TUT DIR WEH | 10 s, 4,7 m hoch, 600 Zusatzfüllung, kein Schuss im Umkreis von 8 m kommt durch, Hiebe erschüttern den Boden; lädt durch Schaden, den er macht, einsteckt und abfängt |
+| Stufen 75/50/25/0 % | Nähte öffnen sich und glühen, Ohr und linker Arm hängen, Rumpf sackt ein, Watte quillt heraus; unter 50 % schneller (bis +30 %) |
+| Hauptmenü | Button und Ballast stehen zusammen im Depot; alle 24 bis 40 s richtet Ballast den Schal |
+
+Umgebung: fünf Sofas als Wattevorrat (eins vor Station 9), leer passt er durch schmale Spalten, Landungen federn und werfen Gegner um, Treppen beschleunigen die Kugel, Hydrantenwasser macht ihn zäher und schwerer.
+
+**Eigene Entscheidungen, Justin hat sie noch nicht beurteilt:** alle Zahlen; Füllung kommt zu den 750 Leben dazu; die englischen Sätze; Wasser wirkt als 25 % weniger Schaden; keine Explosion mehr bei gefangenen Raketen.
+
+**Offen:** mit erhobenen Armen zieht sich der karierte Flicken an der Achsel in die Länge; die drei Wechselwirkungen mit anderen Helden (brauchen Helden-Echos oder Koop); Baumwolle aus kaputten Polstern, Zivilisten umarmen, Verbündete auffangen; sein Platz in der Feuerwache; Infinity-Karte „Button’s Protection“; Stimme; eigenes Gesicht im Funkfenster. Von keinem Menschen gespielt, Klang nicht angehört, Bildrate auf echtem Rechner nicht gemessen, Handy und Controller ungeprüft.
+
 ## Gegner: Figuren (30.12.)
 
 **Vorgabe:** [figurendesign.md](figurendesign.md).

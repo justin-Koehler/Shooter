@@ -30,17 +30,19 @@ export function rollen() {
 
 // what somebody does who has no place of their own in treffpunkte.js
 const EIGEN = { fuettern: { x: 31.6, z: 31.4, w: -2.3, art: 'fuettern' }, musik: { x: 23.5, z: 33.5, w: 1.6, art: 'musik' }, telefon: { x: 34, z: 36.5, w: -1.2, art: 'telefon' }, kaffee: { x: 26, z: 38.5, w: 2.4, art: 'kaffee' } };
-// what they say when you talk to them (nobody here knows anything about the story that the city does not)
+// what they say when you talk to them (Story Designer, 30 Dec)
 export const SAETZE = {
-  verkaufen: [['Vendor', 'Coffee is still hot. Heroes pay like everybody else.'], ['Vendor', 'Sold out of pretzels twice since that sky cracked.']],
-  warten: [['Commuter', 'Line A is running. Mostly.'], ['Commuter', 'If it floats, I am not getting on it.']],
-  reden: [['Neighbor', 'We were just saying: the pigeons knew first.'], ['Neighbor', 'White suits asked about you. We forgot your face.']],
-  spielen: [['Kid', 'Can you do the fire thing? Just a small one!'], ['Kid', 'Watch this. Watch. Okay, do not watch that one.']],
-  sitzen: [['Old timer', 'Sit a minute. The city will still be broken after.'], ['Old timer', 'I drove that line for thirty years. She sounds tired.']],
-  fuettern: [['Pigeon lady', 'Shh. You will scare my regulars.'], ['Pigeon lady', 'When they all go up at once, you go inside. Trust me.']],
-  musik: [['Busker', 'Requests are one dollar. Silence is two.']], telefon: [['Caller', 'No, Ma, I am fine. It is a normal Tuesday rift.']],
-  kaffee: [['Local', 'Station 9 makes the worst coffee. Do not tell Ruiz.']], bummeln: [['Passer-by', 'Nice morning, if you do not look up.']], pendeln: [['Commuter', 'Cannot talk, train.']],
-  angst: [['Neighbor', 'Not now, get down!']], bekannt: [['Neighbor', 'There is our hero. Door is open if you need it.']],
+  verkaufen: [['Vendor', 'Coffee is free today. Nobody has change anyway.'], ['Vendor', 'Eat something, firefighter.']],
+  warten: [['Commuter', 'The Nine is not stopping. Not for me.'], ['Commuter', 'My train had six cars this morning.']],
+  reden: [['Neighbor', 'Did you see the sky?'], ['Neighbor', 'Her lights are on. She is not home.']],
+  spielen: [['Kid', 'My ball went up and never came down.'], ['Kid', 'Are you a real hero?']],
+  sitzen: [['Old timer', 'I have sat here forty years. I am not moving.'], ['Old timer', 'Sit a minute.']],
+  fuettern: [['Pigeon lady', 'The pigeons knew before we did.']],
+  musik: [['Busker', 'Same song. It sounds different now.']], telefon: [['Caller', 'Mom? Can you hear me? Mom?']],
+  kaffee: [['Local', 'Cold. I keep forgetting to drink it.']],
+  bummeln: [['Passer-by', 'They say HELIOS will fix it.'], ['Passer-by', 'Those white trucks give me a bad feeling.'], ['Passer-by', 'Keep walking. Stay together.']],
+  pendeln: [['Commuter', 'My train had six cars this morning.']],
+  angst: [['Neighbor', 'Please, not the robots again.']], bekannt: [['Neighbor', 'Station 9 came for us. We remember that.']],
 };
 
 export class Leben {

@@ -67,7 +67,7 @@ export class DoodleBild {
     const T = schattenBild().clone(); T.repeat.set(0.5, 1); this.schatten = new THREE.Mesh(new THREE.PlaneGeometry(5, 4.2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: T, transparent: true, depthWrite: false, opacity: 0.5, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); this.schatten.position.y = 0.03; this.o.add(this.schatten);
     this.zeichen = Array.from({ length: 7 }, (_, i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: zeichenBild([0, 1, 0, 3, 1, 0, 2][i]), transparent: true, alphaTest: 0.1 })); this.o.add(s); return s; });
     this.schild = new KUNST.linie(this.sb = { leben: 450, max: 450 }); this._an(this.schild.o, 'leib', 1.5, 0.8, 1.95); this.schild.o.scale.setScalar(0.62); this.schild.o.rotation.set(-0.08, 0.18, 0.06); this.schild.o.visible = false; this.schildF = 0;
-    this.helm = new KUNST.kreis({ leben: 500, max: 500, x: 0, y: 0, z: 0 }); this._an(this.helm.o, 'kopf', 0.05, 2.0, 0); this.helm.o.scale.setScalar(0.62); this.helm.o.visible = false; this.helmF = 0; for (const h of [this.schild, this.helm]) h.o.traverse((o) => { o.frustumCulled = false; });
+    for (const h of [this.schild]) h.o.traverse((o) => { o.frustumCulled = false; });
   }
   _augen() {
     this.augen = [];
@@ -89,9 +89,9 @@ export class DoodleBild {
     }
     for (const e of this.augen) for (const m of [e.a, e.br]) { m.frustumCulled = false; }
   }
-  // d: Zustand aus doodle.js { x, y, z, gier, tempo, phase, t, rest, leben, max, panzer, helm, ziel, siege, heldWeit, treffer }
+  // d: Zustand aus doodle.js { x, y, z, gier, tempo, phase, t, rest, leben, max, panzer, ziel, siege, heldWeit, treffer }
   schritt(dt, d) {
-    if (!this.fertig || !d) { this.o.visible = false; if (!d) { this.siege = 0; this.zielAlt = null; this.schildF = this.helmF = 0; this.launeUhr = 0; } return; } this.o.visible = true; this.zeit += dt; const t = this.zeit, U = this.U, K = this.k, H = (n, x, y, z) => { const w = this.neu[n] || (this.neu[n] = [0, 0, 0]); w[0] += x; w[1] += y; w[2] += z; }; this.neu = {};
+    if (!this.fertig || !d) { this.o.visible = false; if (!d) { this.siege = 0; this.zielAlt = null; this.schildF = 0; this.launeUhr = 0; } return; } this.o.visible = true; this.zeit += dt; const t = this.zeit, U = this.U, K = this.k, H = (n, x, y, z) => { const w = this.neu[n] || (this.neu[n] = [0, 0, 0]); w[0] += x; w[1] += y; w[2] += z; }; this.neu = {};
     const p = d.phase, u = d.t, B = this.koerper, SEITEN = [['l', 1], ['r', -1]], ti = Math.min(dt, 0.03); U.zeit.value = t; U.treffer.value = Math.max(0, U.treffer.value - dt * 6); this.trefferPause -= dt; this.launeUhr -= dt; const setzeLaune = (l, s) => { this.launeZeit = l; this.launeUhr = s; };
     if (d.treffer) { if (U.treffer.value < 0.05) U.treffer.value = 1; if (this.trefferPause < 0) { this.trefferPause = 2.4; setzeLaune('treffer', 0.5); } d.treffer = 0; } if ((d.siege || 0) > this.siege) { this.siege = d.siege; setzeLaune('sieg', 1.3); } if (d.ziel && d.ziel !== this.zielAlt && this.launeUhr <= 0) setzeLaune('spaeht', 0.8); this.zielAlt = d.ziel;
     this.o.position.set(d.x, d.y, d.z); this.o.scale.setScalar(d.klein ? 0.5 : 1); this.o.rotation.y = d.gier + Math.PI;
@@ -121,7 +121,7 @@ export class DoodleBild {
     // ---- Stern werfen wie ein Baseball: ausholen mit erhobenem Knie, dann peitscht der rechte Arm
     if (p === 'schwung') { const a = weich(0.08, 0.34, u) * (1 - weich(0.42, 0.52, u)), h = weich(0.42, 0.52, u) * (1 - weich(0.72, 1, u)); H('leib', 0.35 * h - 0.18 * a, -0.95 * a + 0.8 * h, 0); H('kopf', -0.1 * h, 0.75 * a - 0.5 * h, 0); H('ober_r', 0.2 * a - 1.2 * h, -0.9 * a + 0.5 * h, -1.45 * a - 0.5 * h); H('unter_r', 0, 0, -1.0 * a); H('finger_r', 0, 0, 0.7 * a); H('ober_l', -0.5 * a, -0.5 * a, 0.6 * a); H('bein_l', -1.1 * a, 0, 0); H('fuss_l', 0.5 * a, 0, 0); streck[1] += 0.65 * h; gross[1] += 0.35 * h; stauch += 0.08 * a - 0.06 * h; laune = u < 0.42 ? 'spaeht' : 'schrei'; }
     // ---- Mauer herausreißen, Kuppel aufsetzen
-    if (p === 'reisst' || p === 'helm') { const a = weich(0, 0.22, u) * (1 - weich(0.34, 0.46, u)), h = weich(0.34, 0.48, u) * (1 - weich(0.72, 1.0, u)); H('leib', 0.55 * a - 0.15 * h, 0, 0); H('kopf', 0.1 * a - 0.2 * h, 0, 0); for (const [n, w] of SEITEN) { H('ober_' + n, -0.75 * a - 0.2 * h, -w * 0.8 * a, w * (0.1 * a + 1.55 * h)); H('unter_' + n, -0.5 * a, 0, w * 0.4 * h); H('finger_' + n, 0, 0, -w * 0.6 * (a + h)); } streck[0] += 0.3 * a; streck[1] += 0.45 * a; stauch += -0.16 * a + 0.14 * h; laune = u < 0.34 ? 'spaeht' : p === 'helm' ? 'neugierig' : 'schrei'; }
+    if (p === 'reisst' || p === 'tritt') { const a = weich(0, 0.22, u) * (1 - weich(0.34, 0.46, u)), h = weich(0.34, 0.48, u) * (1 - weich(0.72, 1.0, u)); H('leib', 0.55 * a - 0.15 * h, 0, 0); H('kopf', 0.1 * a - 0.2 * h, 0, 0); for (const [n, w] of SEITEN) { H('ober_' + n, -0.75 * a - 0.2 * h, -w * 0.8 * a, w * (0.1 * a + 1.55 * h)); H('unter_' + n, -0.5 * a, 0, w * 0.4 * h); H('finger_' + n, 0, 0, -w * 0.6 * (a + h)); } streck[0] += 0.3 * a; streck[1] += 0.45 * a; stauch += -0.16 * a + 0.14 * h; laune = u < 0.34 ? 'spaeht' : 'schrei'; }
     // ---- Sog: Bauch raus, Arme weit auf, die Spirale rast
     if (p === 'sog') { const a = weich(0, 0.3, u); kern = a; H('leib', -0.32 * a, 0.05 * Math.sin(t * 31), 0); H('kopf', -0.12 * a, 0, 0.05 * Math.sin(t * 27)); for (const [n, w] of SEITEN) { H('ober_' + n, 0, w * 0.35 * a, w * (0.95 + 0.1 * Math.sin(t * 23)) * a); H('finger_' + n, 0, 0, w * 0.25 * a); } streck[0] += 0.2 * a; streck[1] += 0.35 * a; stauch += 0.07 * Math.sin(t * 29) * a; laune = 'schrei'; }
     if (p === 'auf') {   // Hände zuerst, dann der Körper; Krone auf, Grinsen, Gebrüll
@@ -131,7 +131,6 @@ export class DoodleBild {
     else if (this.launeUhr > 0 && (p === 'steht' || this.launeZeit === 'treffer') && laune !== 'schrei') laune = this.launeZeit;
     // ---- Schild und Helm
     const S = this.schild, schildAn = d.panzer > 0 && !(p === 'reisst' && u < 0.42); this.schildF = klemm(this.schildF + (schildAn ? dt * 5 : -dt * 1.8)); S.o.visible = this.schildF > 0; if (S.o.visible) { this.sb.max = d.panzerVoll; this.sb.leben = Math.max(1, d.panzer); S.schritt(dt, t, { auf: 1, ende: schildAn ? 0 : 1 - this.schildF, knapp: 1 }); if (p === 'steht' || p === 'schlag') { H('ober_l', -0.5, -0.75, 0.15); H('unter_l', -0.4, 0, 0); H('finger_l', 0, 0, -0.8); } }
-    this.helmF = klemm(this.helmF + (d.helm > 0 ? dt * 4 : -dt * 4)); this.helm.o.visible = this.helmF > 0; if (this.helm.o.visible) this.helm.schritt(dt, t, { auf: this.helmF, ende: 0, knapp: d.helm > 1.5 ? 1 : 0.6 + 0.4 * Math.sin(t * 14) });
     // ---- Knochen weich nachführen; Arme, Beine und Hände dehnen sich wie Gummi
     const schnell = p === 'schlag' || p === 'schwung' || p === 'auf' || p === 'sprung' || p === 'stampf', e = 1 - Math.exp(-dt * (schnell ? 38 : 20)); for (const n in K) { if (n === 'krone') continue; const z = this.neu[n] || [0, 0, 0], w = this.haltung[n] || (this.haltung[n] = [0, 0, 0]); for (let i = 0; i < 3; i++) w[i] += (z[i] - w[i]) * e; K[n].rotation.set(w[0], w[1], w[2]); }
     SEITEN.forEach(([n], i) => {

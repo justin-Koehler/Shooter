@@ -8,9 +8,11 @@ export class Raum {
     this.z = zelle;
     this.gitter = new Map();
     this.marke = 0;
+    this.loecher = [];   // holes for a while (Chalk's eraser, chalkloch.js): { x, z, y0, y1, nx, nz, w, l, zu }: from the face of a wall inwards along -n
     this.gruben = [];   // areas where the ground is lower than 0 (cellars, shafts): { x0, x1, z0, z1, tief }
     this.mobil = [];    // things that move (cars, trains): { x0, x1, z0, z1, y0, y1, teile: [boxes] }, mitfahrt.js; their owners move the boxes
     this.nurMobil = false;   // inside a moving train the city outside does not touch (mitfahrt.js)
+    this.rand = [];   // Randmauern der Karte: durch sie führt nie ein Loch
     for (const b of kaesten) this.dazu(b);
   }
 
@@ -34,6 +36,7 @@ export class Raum {
   }
 
   dazu(b) {
+    if (b.rand) this.rand.push(b);
     b._m = 0;
     const z = this.z;
     for (let ix = Math.floor(b.x0 / z); ix <= Math.floor(b.x1 / z); ix++) {
@@ -48,6 +51,7 @@ export class Raum {
 
   // takes a box out again (scenery that only stands for a while)
   raus(b) {
+    if (b.rand) this.rand = this.rand.filter((q) => q !== b);
     const z = this.z;
     for (let ix = Math.floor(b.x0 / z); ix <= Math.floor(b.x1 / z); ix++) for (let iz = Math.floor(b.z0 / z); iz <= Math.floor(b.z1 / z); iz++) { const a = this.gitter.get(ix * 4096 + iz), i = a ? a.indexOf(b) : -1; if (i >= 0) a.splice(i, 1); }
   }
@@ -66,15 +70,17 @@ export class Raum {
       k.vy -= G * h * (k.schwere === undefined ? 1 : k.schwere);   // schwere: lighter near the anomaly (anomalie.js)
       k.y += k.vy * h;
       let boden = this.gruben.length || this.gelaende ? this.grund(k.x, k.z) : 0, auf = null;
-      for (let lauf = 0; lauf < 2; lauf++) {
+      if (k.faellt) boden = -60;   // falls through the ground (a hole under a robot)
+      for (let lauf = 0; lauf < 2 && !k.faellt; lauf++) {
+        const L = this.loecher.length ? this._imLoch(k) : null; if (L) boden = Math.max(boden, L.y0);
         const z = this.z, m = ++this.marke;
         const ix0 = Math.floor((k.x - k.r) / z), ix1 = Math.floor((k.x + k.r) / z), iz0 = Math.floor((k.z - k.r) / z), iz1 = Math.floor((k.z + k.r) / z);
         if (!this.nurMobil) for (let ix = ix0; ix <= ix1; ix++) for (let iz = iz0; iz <= iz1; iz++) {
           const a = this.gitter.get(ix * 4096 + iz);
           if (!a) continue;
-          for (let i = 0; i < a.length; i++) { const b = a[i]; if (b._m === m) continue; b._m = m; if (b.aus) continue; boden = Math.max(boden, this._stoss(k, b)); }
+          for (let i = 0; i < a.length; i++) { const b = a[i]; if (b._m === m) continue; b._m = m; if (b.aus || (L && !b.robot && b.y1 > L.y0 + 0.1)) continue; boden = Math.max(boden, this._stoss(k, b)); }
         }
-        if (extra) for (let i = 0; i < extra.length; i++) boden = Math.max(boden, this._stoss(k, extra[i]));
+        if (extra) for (let i = 0; i < extra.length; i++) if (!L || extra[i].robot || extra[i].y1 <= L.y0 + 0.1) boden = Math.max(boden, this._stoss(k, extra[i]));
         for (let i = 0; i < this.mobil.length; i++) {
           const g = this.mobil[i]; if (k.x + k.r < g.x0 || k.x - k.r > g.x1 || k.z + k.r < g.z0 || k.z - k.r > g.z1 || k.y > g.y1 + 0.1 || k.y + k.h < g.y0) continue;
           for (let j = 0; j < g.teile.length; j++) { if (g.teile[j].aus) continue; const h = this._stoss(k, g.teile[j]); if (h > boden) { boden = h; auf = g; } }
@@ -86,6 +92,33 @@ export class Raum {
       if (k.x < grenze.x0) k.x = grenze.x0; else if (k.x > grenze.x1) k.x = grenze.x1;
       if (k.z < grenze.z0) k.z = grenze.z0; else if (k.z > grenze.z1) k.z = grenze.z1;
     }
+  }
+
+  // Is the body in one of the holes? Keeps it between the sides of the tunnel
+  _imLoch(k) {
+    for (const L of this.loecher) {
+      const x = k.x - L.x, z = k.z - L.z, a = -(x * L.nx + z * L.nz), q = -x * L.nz + z * L.nx; if (a < -k.r || a > L.l + (L.zu ? 0.2 : k.r) || k.y < L.y0 - 0.5 || k.y + 1 > L.y1) continue;
+      const tief = a > 0.15 && a < L.l - 0.15, frei = Math.max(0.1, L.w - k.r * 0.6); if (Math.abs(q) > (tief ? L.w + 0.25 : frei)) continue;
+      const q1 = tief ? Math.max(-frei, Math.min(frei, q)) : q, a1 = L.zu ? Math.min(a, L.l - k.r) : a; if (q1 !== q || a1 !== a) { k.x = L.x - L.nx * a1 - L.nz * q1; k.z = L.z - L.nz * a1 + L.nx * q1; }
+      if (a > -k.r * 0.5 && a < L.l + k.r * 0.5) { const decke = Math.max(L.y0, L.y1 - k.h); if (k.y > decke) { k.y = decke; if (k.vy > 0) k.vy = 0; } }   // a jump ends at the top of the hole
+      return L;
+    }
+    return null;
+  }
+  // A ray meets the box b after t: does it go on through a hole? Returns where it ends up (Infinity: out on the other side)
+  _durchLoch(b, ox, oy, oz, dx, dy, dz, t) {
+    const p = { x: ox + dx * (t + 1e-3), y: oy + dy * (t + 1e-3), z: oz + dz * (t + 1e-3) };
+    for (const L of this.loecher) {
+      const x = p.x - L.x, z = p.z - L.z, a = -(x * L.nx + z * L.nz), q = -x * L.nz + z * L.nx, l = L.l + (L.zu ? 0 : 0.4); if (a < -0.2 || a > l || Math.abs(q) > L.w || p.y < L.y0 || p.y > L.y1) continue;
+      const da = -(dx * L.nx + dz * L.nz), dq = -dx * L.nz + dz * L.nx; let s = Infinity; for (const [o, r, lo, hi] of [[a, da, -1, l], [q, dq, -L.w, L.w], [p.y, dy, L.y0, L.y1]]) if (Math.abs(r) > 1e-9) s = Math.min(s, ((r > 0 ? hi : lo) - o) / r);
+      return s >= dicke(b, p, { x: dx, y: dy, z: dz }) - 0.01 ? Infinity : t + s;
+    }
+    return t;
+  }
+  // The box around a point, or null
+  innen(x, y, z, extra = null) {
+    const da = (b) => !b.aus && y > b.y0 && y < b.y1 && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1 && (b.dreh === undefined || (Math.abs((x - b.cx) * b.c + (z - b.cz) * b.s) < b.hw && Math.abs(-(x - b.cx) * b.s + (z - b.cz) * b.c) < b.hd));
+    return (this.gitter.get(Math.floor(x / this.z) * 4096 + Math.floor(z / this.z)) || []).find(da) || (extra && extra.find(da)) || null;
   }
 
   // Ein Kasten gegen den Körper. Liefert die Höhe, auf der der Körper stehen kann (0 = keine).
@@ -129,14 +162,15 @@ export class Raum {
 
   // Strahl ab (ox, oy, oz) in Richtung (dx, dy, dz) (Länge 1). Liefert { t, kasten } des nächsten Treffers oder null.
   strahl(ox, oy, oz, dx, dy, dz, max, extra = null) {
-    let best = max, treffer = null;
+    let best = max, treffer = null; const loecher = this.loecher.length > 0;
     const pruef = (b) => {
       if (b.aus || b.gitter) return;   // railings and grilles hold a body, shots and looks pass
-      if (b.dreh !== undefined) { const t = strahlSchraeg(b, ox, oy, oz, dx, dy, dz, best); if (t !== null) { best = t; treffer = b; } return; }
+      if (b.dreh !== undefined) { let t = strahlSchraeg(b, ox, oy, oz, dx, dy, dz, best); if (t !== null && loecher && !b.robot) t = this._durchLoch(b, ox, oy, oz, dx, dy, dz, t); if (t !== null && t < best) { best = t; treffer = b; } return; }
       let t0 = 0, t1 = best;
       if (Math.abs(dx) < 1e-9) { if (ox < b.x0 || ox > b.x1) return; } else { let a = (b.x0 - ox) / dx, c = (b.x1 - ox) / dx; if (a > c) { const q = a; a = c; c = q; } if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) return; }
       if (Math.abs(dy) < 1e-9) { if (oy < b.y0 || oy > b.y1) return; } else { let a = (b.y0 - oy) / dy, c = (b.y1 - oy) / dy; if (a > c) { const q = a; a = c; c = q; } if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) return; }
       if (Math.abs(dz) < 1e-9) { if (oz < b.z0 || oz > b.z1) return; } else { let a = (b.z0 - oz) / dz, c = (b.z1 - oz) / dz; if (a > c) { const q = a; a = c; c = q; } if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) return; }
+      if (t0 < best && loecher && !b.robot) t0 = this._durchLoch(b, ox, oy, oz, dx, dy, dz, t0);
       if (t0 < best) { best = t0; treffer = b; }
     };
     if (extra) for (let i = 0; i < extra.length; i++) pruef(extra[i]);

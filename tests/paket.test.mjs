@@ -37,10 +37,16 @@ function vergleiche(a, b, wo) {
 
 test('das Paket gehört zum Code und enthält jedes Modell', () => {
   assert.equal(gz.length, INFO.groesse, 'npm run bauen vergessen?'); assert.equal(gz2.length, HELDEN.groesse, 'npm run bauen vergessen?');
-  assert.deepEqual(Object.keys(P).sort(), [...dateien, 'figuren'].sort()); assert.ok(Buffer.from(P.figuren).equals(fs.readFileSync(new URL('../modelle/figuren.fig', import.meta.url))));
+  assert.deepEqual(Object.keys(P).sort(), [...dateien, 'figuren', 'button'].sort()); assert.ok(Buffer.from(P.figuren).equals(fs.readFileSync(new URL('../modelle/figuren.fig', import.meta.url))));
 });
 for (const n of dateien) test('Paket gleicht der Quelle: ' + n, async () => {
   const A = await ladeGlb(new Uint8Array(fs.readFileSync(new URL(`../modelle/${n}.glb`, import.meta.url)))), B = await ladeGlb(P[n]);
   assert.deepEqual(Object.keys(B).sort(), Object.keys(A).sort());
   for (const w in A) vergleiche(A[w], B[w], n + ':' + w);
+});
+
+test('Figuren (.fig) kommen Byte für Byte aus dem Paket zurück', () => {
+  const fig = fs.readdirSync(new URL('../modelle/', import.meta.url)).filter((f) => f.endsWith('.fig'));
+  assert.ok(fig.length >= 2);
+  for (const f of fig) assert.ok(Buffer.from(P[f.slice(0, -4)]).equals(fs.readFileSync(new URL('../modelle/' + f, import.meta.url))), f);
 });
