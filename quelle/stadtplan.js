@@ -4,6 +4,7 @@
 import { lcg } from './zufallsfolge.js';
 import { schraegerKasten } from './kollision.js';
 import { TEILE } from './stadtteile.js';
+import { GAENGE_GA, STRASSE_GA } from './stadt_grandavenue.js';
 import { UFER_BAEUME, uferX, UZ0, UZ1 } from './stadt_ufer.js';
 import { GEH, BORDSTEIN, HUEGEL, strassenHoehe, schneide, seiten, ohneStueck, versetzt, drin, flaeche } from './gelaende.js';
 import { legeBahn, bahnFrei } from './stadt_bahn.js';
@@ -42,7 +43,7 @@ for (let i = 0; i < 4; i++) ARTEN['f' + i] = { art: 'fabrik', w: [36, 28, 44, 24
 const B = [];
 const reihe = (v, X, Zz, fuellung) => { for (const [x0, x1] of X) for (const [z0, z1] of Zz) B.push({ v, x0, x1, z0, z1, art: typeof fuellung === 'function' ? fuellung(x0, z0) : fuellung }); };
 reihe('heights', [[-430, -279], [-261, -231], [-226, -189], [-171, -99]], [[-116, -51]], 'wohnen'); reihe('heights', [[-430, -393], [-375, -279]], [[-29, 27]], 'wohnen'); reihe('heights', [[-261, -189], [-171, -99]], [[-29, 27]],
-  (x) => (x === -261 ? 'schule' : 'wohnen')); reihe('heights', [[-430, -369], [-351, -279], [-261, -189], [-171, -99]], [[45, 106]], (x) => (x === -171 ? 'spielplatz' : x === -351 ? 'garten' : 'wohnen'));
+  (x) => (x === -261 ? 'schule' : 'muster')); reihe('heights', [[-430, -369], [-351, -279], [-261, -189], [-171, -99]], [[45, 106]], (x) => (x === -171 ? 'spielplatz' : x === -351 ? 'garten' : 'wohnen'));
 reihe('iron', [[-430, -279], [-261, -99]], [[-286, -134], [-420, -304]], (x, z) => (x === -430 ? (z === -286 ? 'schrott' : 'gueter') : z === -286 ? 'fabrik' : 'aegis'));
 reihe('station', [[-81, -11]], [[-201, -134]], 'laeden'); reihe('station', [[11, 57]], [[-201, -134]], 'laeden');
 reihe('downtown', [[-81, -11]], [[-286, -219]], 'metro9'); reihe('downtown', [[-81, -11]], [[-371, -304], [-420, -389]], 'tuerme'); reihe('downtown', [[11, 91]], [[-286, -219]], 'helios'); reihe('downtown', [[11, 91]], [[-371, -304], [-420, -389]], 'tuerme');
@@ -55,7 +56,7 @@ reihe('hafen', [[19, 57]], [[137, 191]], 'lager'); reihe('hafen', [[19, 57]], [[
 const TERRASSE = { schule: 4.5, garten: 3.3, spielplatz: BORDSTEIN };
 export const BLOECKE = B.flatMap((b) => { let L = [[[b.x0, b.z1], [b.x1, b.z1], [b.x1, b.z0], [b.x0, b.z0]]]; for (const D of STREIFEN_D) L = L.flatMap((P) => ohneStueck(P, D)); const ganz = L.length === 1 && flaeche(L[0]) > (b.x1 - b.x0) * (b.z1 - b.z0) - 1;
   return L.filter((P) => flaeche(P) > 90).map((P) => { const X = P.map((p) => p[0]), Z = P.map((p) => p[1]), q = { ...b, P, x0: Math.min(...X), x1: Math.max(...X), z0: Math.min(...Z), z1: Math.max(...Z), schnitt: !ganz }; q.hang = !ganz || (b.x1 <= HUEGEL.x1 && b.z0 < HUEGEL.z1 && (b.z1 > HUEGEL.z0 || (b.z1 === HUEGEL.z0 && b.x0 < -279))); q.hof = TERRASSE[b.art] ?? BORDSTEIN; return q; }); }).map((b, i) => ({ ...b, nr: i }));
-const HANG = BLOECKE.filter((b) => b.hang);
+const HANG = BLOECKE.filter((b) => b.hang), MUSTER = BLOECKE.find((b) => b.art === 'muster').nr, AM_MUSTER = HANG.filter((b) => b.art === 'muster').map((b) => versetzt(b.P, () => GEH + 0.2));
 // height one stands on: carriageway, pavement, ramp of a passage or terrace. Outside the hill and the cut blocks: 0 (the pavements there are boxes)
 export function hoeheBei(x, z) {
   for (const b of HANG) { if (x < b.x0 - GEH || x > b.x1 + GEH || z < b.z0 - GEH || z > b.z1 + GEH) continue; let d = -Infinity; for (const s of b.S || (b.S = seiten(b.P))) d = Math.max(d, (x - s.a[0]) * s.nx + (z - s.a[1]) * s.nz); if (d > GEH) continue; if (d > 0) return strassenHoehe(x, z) + BORDSTEIN;
@@ -74,6 +75,7 @@ const stumpf = (P) => { const S = seiten(P); return S.flatMap((s, i) => { const 
 // how much higher than level ground a landmark stands: the terrace of its block
 export const teilHoehe = (T) => { const x = (T.x0 + T.x1) / 2, z = (T.z0 + T.z1) / 2, b = HANG.find((q) => q.hof > 0.2 && x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1); return b ? b.hof - BORDSTEIN : 0; };
 
+const AM_AVE = (x, z) => { const u = (x + 129.9) * -0.4878 + (z + 29) * 0.873, e = -((x + 129.9) * 0.873 + (z + 29) * 0.4878); return u > -14 && u < 78 && e > 3 && e < 21; };   // carriageway of Grand Avenue beside the model block
 let _s = null;
 // everything that stands in the city: { art, x, z, a, block, s } with x/z the left end of the front (houses) or the middle (things)
 export function stadtplan() {
@@ -117,6 +119,8 @@ export function stadtplan() {
     wohnen: (b) => { if (b.hang || b.x1 - b.x0 < 50) { umrand(b, 'b', b.x1 - b.x0 > 90 ? 3 : 2, (s) => (s.nx < -0.9 && b.x0 <= -430) || (b.x1 - b.x0 < 45 && b.z1 < -50 && (b.x0 === -226 ? s.nx < -0.9 : s.nx > 0.9))); return; } rand(b, 'b', 12, b.x1 - b.x0 < 65 ? 'nso' : 'nsow'); baeume(b.x0 + 18, b.x1 - 18, b.z0 + 16, b.z1 - 16, 5, 7); },
     laeden: (b) => { if (b.hang) { umrand(b, 'z', 1); return; } rand(b, 'z', 13, b.x0 > 0 ? 'nsw' : 'nsow'); baeume(b.x0 + 18, b.x1 - 18, b.z0 + 17, b.z1 - 17, 3, 7); },
     // The Heights: the rows are drawn as before and taken back where a place stands, so that the dice for all other blocks fall the same; trees by hand
+    // the model block: the rows are drawn and taken back (same dice for the rest); its houses are stadt_grandavenue.js
+    muster: (b) => { const L = [haeuser, dinge, eigen], n = L.map((q) => q.length); umrand(b, 'b', 2); L.forEach((q, i) => { q.length = n[i]; }); b.hof = BORDSTEIN; b.gaenge = b.nr === MUSTER ? GAENGE_GA : []; },
     schule: (b) => { const h = haeuser.length, d = dinge.length; zeile(b.nr, b.x0, b.z0 + 24, 0, b.x1 - b.x0, 'z', 0); baeume(b.x0 + 4, b.x1 - 4, b.z1 - 6, b.z1 - 3, 6, 8); haeuser.length = h; dinge.length = d; for (const [x, z] of [[-198.6, 19.4], [-196.4, -5.6], [-258.6, 22.6]]) ding('baum', x, z, x); },
     spielplatz: (b) => { zeile(b.nr, b.x0, b.z1, 0, b.x1 - b.x0, 'b'); const d = dinge.length; baeume(b.x0 + 3, b.x1 - 3, b.z0 + 3, b.z0 + 9, 7, 7); dinge.length = d; for (const [x, z] of [[-103.6, 50.6], [-102.6, 84], [-105, 89.4], [-135.6, 71], [-168.6, 91.4], [-140.4, 91.6], [-122, 90.4], [-120.6, 53.6], /* lane by the garages */ [-66.4, -9], [-66, 33.4], [-62.6, 57.4], [-78.6, 73]]) ding('baum', x, z, x); },
     garten: (b) => { zeile(b.nr, b.x1, b.z0, N, b.x1 - b.x0, 'b'); const d = dinge.length; baeume(b.x0 + 4, b.x1 - 4, b.z0 + 22, b.z1 - 4, 16, 7); dinge.length = d; for (const [x, z] of [[-328.6, 101.6], [-321, 102.6], [-333.4, 92.6], [-296.6, 94], [-292, 89], [-291.6, 98.6], [-283.6, 91.4], [-346, 92.8]]) ding('baum', x, z, x); },
@@ -156,12 +160,14 @@ export function stadtplan() {
   dinge.splice(0, dinge.length, ...dinge.filter((d) => !aufDiagonale(d.x, d.z, d.art.startsWith('auto') ? 5 : 1.2)));
   for (const [, halb, L] of DIAGONALEN) for (let i = 0; i + 1 < L.length; i++) { const a = L[i], b = L[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l; let n = 0;
     for (let t = 14; t < l - 12; t += 9.5, n++) for (const sd of [-1, 1]) { const P = (e) => [a[0] + dx * t - dz * sd * e, a[1] + dz * t + dx * sd * e], [x, z] = P(halb + 1); if (STRASSEN.some(([ax, p, h, v, w]) => { const [q, u] = ax === 'x' ? [x, z] : [z, x]; return Math.abs(q - p) < h + 1.5 && u > v && u < w; })) continue; const w = Math.atan2(-dz, dx); if (n % 3 === 0) ding('lampe', x, z, w + (sd > 0 ? Math.PI : 0)); else if (r() < 0.8) ding('baum', x, z, r() * 6); if (r() < 0.4) { const [cx, cz] = P(halb - 1.3); if (STRASSEN.every(([ax, p, h, v, w2]) => { const [q, u] = ax === 'x' ? [cx, cz] : [cz, cx]; return Math.abs(q - p) > h + 4 || u < v || u > w2; })) ding('auto' + (r() * 4 | 0), cx, cz, w + (sd > 0 ? 0 : Math.PI), 0); } } }
+  dinge.splice(0, dinge.length, ...dinge.filter((d) => d.art.startsWith('auto') || !AM_MUSTER.some((P) => drin(P, d.x, d.z)))); for (const [x, z] of STRASSE_GA.baeume) ding('baum', x, z, x); for (const [x, z, a] of STRASSE_GA.lampen) ding('lampe', x, z, a + Math.PI * 0);
+  dinge.splice(0, dinge.length, ...dinge.filter((d) => !(d.art.startsWith('auto') && AM_AVE(d.x, d.z)))); for (const [x, z, a, n] of STRASSE_GA.autos) ding('auto' + n, x, z, a, 0);
   for (const d of dinge) if (HANG.some((b) => d.x > b.x0 - 14 && d.x < b.x1 + 14 && d.z > b.z0 - 14 && d.z < b.z1 + 14) && !(d.x > 57)) d.y = hoeheBei(d.x, d.z) || d.y;
   legeBahn(STRASSEN, haeuser.map((h) => h.box)); dinge.splice(0, dinge.length, ...dinge.filter((d) => bahnFrei(d.x, d.z, d.art)));
   for (const d of dinge) { const Y = d.y > 0.2 ? d.y - (d.art.startsWith('auto') ? 0 : BORDSTEIN) : 0; if (d.art === 'baum') kaesten.push({ x0: d.x - 0.28, x1: d.x + 0.28, z0: d.z - 0.28, z1: d.z + 0.28, y0: Y, y1: Y + 4, baum: true }); else if (d.art === 'lampe') kaesten.push({ x0: d.x - 0.14, x1: d.x + 0.14, z0: d.z - 0.14, z1: d.z + 0.14, y0: Y, y1: Y + 4.6, laterne: true }); else if (d.art.startsWith('auto')) { if (Math.abs(Math.sin(d.a * 2)) > 0.01 || Y) { kaesten.push(schraegerKasten(d.x, d.z, 4.8, 1.9, -d.a, Y - 0.3, Y + 1.35, { deckung: true, art: 'stahl', stahl: true })); continue; } const l = Math.abs(Math.sin(d.a)) > 0.5, w = l ? 0.95 : 2.4, t = l ? 2.4 : 0.95; kaesten.push({ x0: d.x - w, x1: d.x + w, z0: d.z - t, z1: d.z + t, y0: 0, y1: 1.35, deckung: true, art: 'stahl', stahl: true }); } }
   for (const e of eigen) { e.y1 = e.y + (e.h || H0 + e.n * HS + 0.6); prisma(e.P, (x, z, w, t, a) => kaesten.push(schraegerKasten(x, z, w, t, a, e.y - 9, e.y1, { haus: true, art: 'ziegel' }))); }
   // walls where a terrace and its street are not on one height; at the gates a stair on the lower side
-  for (const b of HANG) for (const s of seiten(b.P)) {
+  for (const b of HANG) for (const s of b.art === 'muster' ? [] : seiten(b.P)) {
     const n = Math.max(1, Math.round(s.l / 2)); for (let i = 0; i < n; i++) {
       const u = (i + 0.5) * s.l / n, x = s.a[0] + s.dx * u, z = s.a[1] + s.dz * u, y = strassenHoehe(x + s.nx * 0.4, z + s.nz * 0.4) + BORDSTEIN, h = Math.abs(y - b.hof), gang = (b.gaenge || []).some((g) => { const v = (x - g.x) * g.dx + (z - g.z) * g.dz; return Math.abs((x - g.x) * g.nx + (z - g.z) * g.nz) < 0.1 && v > -0.2 && v < g.b + 0.2; });
       const T = TORE.find((q) => q[0] === b.art && Math.hypot(q[1] - x, q[2] - z) < 1.6), zu = [0.7, 2.6].some((e) => { const p = x - s.nx * e, q = z - s.nz * e; return haeuser.some((g) => g.block === b.nr && innen(g.box, p, q)) || eigen.some((g) => g.block === b.nr && drin(g.P, p, q)); });
@@ -175,7 +181,7 @@ export function stadtplan() {
   const G = GRENZE_S, w = (x0, x1, z0, z1) => kaesten.push({ x0, x1, z0, z1, y0: -2, y1: 26, rand: true });
   w(G.x0 - 1, G.x0, G.z0, G.z1); w(G.x0, G.x1, G.z0 - 1, G.z0); w(G.x0, 150, G.z1, G.z1 + 1); w(G.x1, G.x1 + 1, G.z0, -205); w(250, 330, -205, -204); w(250, 251, -205, -80); w(91, 195.6, -80, -79); w(204.4, 250, -80, -79); w(94, 125.6, 127, 128); w(134.4, 150, 127, 128); for (const [a, b, c] of [[195.6, 204.4, -80], [125.6, 134.4, 127]]) kaesten.push({ x0: a, x1: b, z0: c, z1: c + 1, y0: -2, y1: 6.2, rand: true }); for (const [a, b] of [[127, 276], [278.2, 295], [297.2, 333], [335.2, 380]]) w(150, 151, a, b);
   const haken = [], knoten = {}, kanten = [], k = (x0, x1, z0, z1, y0, y1, extra = {}) => { kaesten.push({ x0, x1, z0, z1, y0, y1, ...extra }); }, schraeg = (x, z, w, t, a, y0, y1, extra = {}) => { kaesten.push(schraegerKasten(x, z, w, t, -a, y0, y1, extra)); };   // a: rotation.y
-  for (const T of TEILE) if (T.plan) { const y = teilHoehe(T); if (!y) { T.plan({ k, schraeg, haken, knoten, kanten }); continue; } const hk = []; T.plan({ k: (x0, x1, z0, z1, y0, y1, e) => k(x0, x1, z0, z1, y0 + y - (y0 < 0.2 ? 1 : 0), y1 + y, e), schraeg: (x, z, w, t, a, y0, y1, e) => schraeg(x, z, w, t, a, y0 + y - (y0 < 0.2 ? 1 : 0), y1 + y, e), haken: hk, knoten, kanten }); haken.push(...hk.map((q) => ({ ...q, y: q.y + y }))); }
+  for (const T of TEILE) if (T.plan) { const y = teilHoehe(T); if (!y) { T.plan({ k, schraeg, haken, knoten, kanten, prisma, hoehe: hoeheBei }); continue; } const hk = []; T.plan({ k: (x0, x1, z0, z1, y0, y1, e) => k(x0, x1, z0, z1, y0 + y - (y0 < 0.2 ? 1 : 0), y1 + y, e), schraeg: (x, z, w, t, a, y0, y1, e) => schraeg(x, z, w, t, a, y0 + y - (y0 < 0.2 ? 1 : 0), y1 + y, e), haken: hk, knoten, kanten }); haken.push(...hk.map((q) => ({ ...q, y: q.y + y }))); }
   return (_s = { eigen, mauern, treppen, haeuser, dinge, kaesten, haken, knoten, kanten, bloecke: BLOECKE, anzahl: kern + 3 });
 }
 // the network for traffic and people: middle lines with heights every 8 m, crossings, and the pavements as rings round the blocks
