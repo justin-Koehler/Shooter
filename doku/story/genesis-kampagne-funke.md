@@ -62,7 +62,7 @@ Justins Biografie vom 30.12. gilt (siehe [helden.md](../helden.md)). Für die Ka
 | Eigenheiten | Sarkastisch, Basketballfan, FIZZ! Mango, kocht gut, Witze in Gefahr, kann schlecht um Hilfe bitten, Beschützerinstinkt, prüft beim Betreten jedes Gebäudes die Notausgänge. |
 | Voss war sein Vorgesetzter | Voss leitet den AEGIS-Einsatz, dem Jonas' Einheit unterstellt ist. Vorschlag (C): Voss war früher Bataillonschef und hat mit Jonas' Vater gedient. Von ihm stammt der Satz „Funke, raus da!“. Ab der Befehlsverweigerung nennt er ihn nur noch „Keller“. |
 
-**⚠ Zwei „Station 9“.** Justin nennt Jonas' Einheit „Fire Station 9“. Die Zuflucht der Underground ist laut Report die verlassene U-Bahn-Station 9 von ORBIT. Vorschlag (C): Beides liegt an derselben Kreuzung, der Keller der Feuerwache hat einen Durchgang zur Station. So kommt Jonas in Mission 02 nach Hause, und die Nummer 9 auf seinem Helm passt zum Hauptquartier. Muss Justin bestätigen.
+**⚠ Zwei „Station 9“.** Justin nennt Jonas' Einheit „Fire Station 9“. Die Zuflucht der Underground ist laut Report die verlassene U-Bahn-Station 9 von ORBIT. Arbeitsstand (C, von Justin noch nicht bestätigt): Beides liegt an derselben Kreuzung, der Keller der Feuerwache hat einen Durchgang zur Station. So kommt Jonas in Mission 02 nach Hause, und die Nummer 9 auf seinem Helm passt zum Hauptquartier.
 
 **Ein Satz, der sich wandelt (C).** „Funke, raus da!“ ist im Transporter ein Witz von Voss, an der Stahltür eine Frage, die Jonas sich selbst stellt, in Mission 08 eine Entschuldigung und im Finale ein Abschied.
 
