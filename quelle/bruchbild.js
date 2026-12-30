@@ -218,6 +218,7 @@ export class Bruchbild {
         if (t.glas && ++glas > this.G.scherben) continue;
         const ort = _p.copy(t.c).applyMatrix4(D.m), leicht = 1 / (1 + t.masse * 0.03), k = hart * leicht * (0.6 + Math.random() * 0.7), blatt = o.art === 'metalltuer' && t.masse > 25;
         const v = new THREE.Vector3(e.d.x * k + Z() * 2.2 * leicht, Math.max(0, e.d.y * k) + (1 + Math.random() * 2.4) * leicht * (blatt ? 0.2 : 1), e.d.z * k + Z() * 2.2 * leicht);
+        if (t.glas && o.art === 'schaufenster' && Math.random() < 0.45) { v.x = -e.d.x * k * 0.55 + Z() * 1.5; v.z = -e.d.z * k * 0.55 + Z() * 1.5; }   // part of the pane drops back onto the pavement
         if (o.art === 'hydrant') { v.y += 5 + Math.random() * 4; if (t.n === 'kappe') { v.y = 17; v.x = Z() * 5; v.z = Z() * 5; } }   // the cap shoots sky-high
         const w = new THREE.Vector3(Z(), Z(), Z()).multiplyScalar(blatt ? 0.6 : 11 * leicht), koerper = nah && t.masse >= 1 && n < 16; if (koerper) n++;
         const s = this._stueck(t, ort, _r, v, w, this._boden(ort.x, ort.z), koerper ? c.physik : null);
@@ -228,7 +229,7 @@ export class Bruchbild {
     this._stoffe(o, e.d, hart * 0.6, viel, c, o.art === 'laterne' ? ['metall'] : null);   // its glass breaks when it lands
     if (!e.ganz) return;
     const y = o.y + o.h * 0.6;
-    if (o.art === 'schaufenster') { this.splitter.wirf('ware', o.x - Math.sin(o.a) * 0.6, o.y + 0.5, o.z - Math.cos(o.a) * 0.6, o.w * 0.42, 0.25, 0.2, o.a, e.d, hart * 0.3, 1, b + 0.4); if (hart > 3) this.wort.zeige('CRASH', o.x, y + 0.6, o.z, 1.2); }
+    if (o.art === 'schaufenster') { this.splitter.wirf('ware', o.x - Math.sin(o.a) * 0.6, o.y + 0.5, o.z - Math.cos(o.a) * 0.6, o.w * 0.42, 0.25, 0.2, o.a, e.d, hart * 0.3, 1, b + 0.4); this.splitter.wirf('glas', o.x, o.y + o.h * 0.6, o.z, o.w * 0.45, o.h * 0.3, 0.05, o.a, { x: -e.d.x, y: 0.1, z: -e.d.z }, hart * 0.35, 0.7, b, this.G.splitter / 1500); if (hart > 3) this.wort.zeige('CRASH', o.x, y + 0.6, o.z, 1.2); }
     else if (o.art === 'marktstand') this._obst(o, e, hart, c, D);
     else if (o.art === 'automat') { const n = this.G.koerper > 30 ? 6 : 4; for (let i = 0; i < n; i++) this._dose(o, this._sorte(), c, i); for (let i = 0; i < 9; i++) this._puff(o.x + Math.sin(o.a) * 0.4, o.y + 0.6 + Math.random(), o.z + Math.cos(o.a) * 0.4, Math.sin(o.a) * 3 + Z() * 2, 1 + Math.random() * 2, Math.cos(o.a) * 3 + Z() * 2, 0.07, 0.05, 0.7, TROPFEN, [1, 0.86, 0.95], 0.9, 11); if (hart > 4) this.wort.zeige('CLANK', o.x, y + 0.7, o.z); }
     else if (o.art === 'metalltuer') this.wort.zeige('CLANK', o.x, y + 0.6, o.z);
@@ -273,7 +274,7 @@ export class Bruchbild {
     los(this.klein.deckel, 3, 5, 14); los(this.klein.sack, 2, 2, 14, 'kugel'); los(this.klein.zeitung, 0.6, 3, 14); for (let i = 0; i < 3; i++) los(this.klein.leer, 0.6, 2.5, 12, 'zyl');
     this.splitter.wirf('papier', x, y + 0.2, z, 0.2, 0.1, 0.2, 0, { x: oben.x * 2, y: 0.6, z: oben.z * 2 }, 3, 1, b, this.G.splitter > 300 ? 1 : 0.4);
     if (fund === 'pizza') { const s = los(this.klein.pizza, 1.5, 3, 60); if (s) { s.bleibt = true; if (s.k) s.k.pizza = true; } }
-    if (fund === 'katze') { const s = this._stueck(this.klein.katze, _p.set(x, y + 0.2, z), _q.identity(), _v.set(0, 0, 0), _e, b, null, 60); if (s) { s.fremd = s.bleibt = true; const l = Math.hypot(x - c.held.x, z - c.held.z) || 1; this.katzen.push({ s, x, y, z, a: Math.atan2((x - c.held.x) / l, (z - c.held.z) / l) + Z() * 0.8, t: 0, vy: 4.6, b }); } }
+    if (fund === 'katze') { const s = this._stueck(this.klein.katze, _p.set(x, y + 0.2, z), _q.identity(), _v.set(0, 0, 0), _e, b, null, 60); if (s) { s.fremd = s.bleibt = true; const l = Math.hypot(x - c.held.x, z - c.held.z) || 1; this.katzen.push({ s, x, y, z, a: Math.atan2((x - c.held.x) / l, (z - c.held.z) / l) + (Math.random() < 0.5 ? -1 : 1) * (0.9 + Math.random() * 0.6), t: 0, vy: 4.6, b }); } }
   }
   _wolkeAn(w) {
     const G = this.G; this.sicht = (this.sicht || []).filter((q) => q.t > 0); if (this.sicht.length >= G.wolken) return; this.sicht.push(w);
