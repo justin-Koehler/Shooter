@@ -38,11 +38,12 @@ Die lokale Testinstallation kann die Lockdatei verändern. Vor einem Commit prü
 | Aktion | Tastatur und Maus |
 |---|---|
 | Bewegen / umsehen | WASD oder Pfeile / Maus |
-| Schießen / zweite Aktion | Linke / rechte Maustaste |
-| Rennen / springen | Shift / Leertaste |
-| Ausweichen | C |
-| Nachladen / Kraft | R / E |
-| Spezial / Karte | Q / M |
+| Schießen / Zielen (Axt: schwerer Schlag) | Linke / rechte Maustaste |
+| Powerslide / springen (Rennen geht von selbst) | Shift / Leertaste |
+| Powerslide, im Axtduell Seitschritt | C |
+| Gewehr / Axt / Halligan | 1 / 2 / V |
+| Nachladen (heiß: Hitze ablassen) / Druckflasche | R / E |
+| White Heat (sechs Zellen voll) / Karte | Q / M |
 | Funk weiter / Pause | Enter / Esc oder P |
 
 Die genaue Wirkung hängt im Bestand vom gewählten Helden und der Szene ab. Touch hat eigene Bildschirmtasten. `?held=funke` und `?held=volta` wählen vorhandene Figuren. Die PANTHEON-Belegung wird erst beim Umbau eingeführt.
