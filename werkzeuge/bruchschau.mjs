@@ -14,6 +14,17 @@ const SZENEN = {
   strom: { k: [28.4, 1.8, 30.4, 27.8, 1, 27.2], tu: [['stromkasten', 27.6, 27, 'axt']], t: [0.3, 1.5] },
   laterne: { k: [36, 1.8, 46, 37, 1.6, 38], tu: [['laterne', 36, 38, 'knall', { x: 1, y: 0, z: 0 }]], t: [0.45, 1.4] },
   lager: { k: [32, 1.8, 34.5, 25.5, 1.3, 33.4], tu: [['metalltuer', 26, 33, 'hitze']], t: [0.2, 2.5] },
+  // Nahaufnahmen je Ding: vorher und nachher
+  nah_hydrant: { k: [31.4, 1.7, 34.2, 28.8, 1.5, 31.4], tu: [['hydrant', 28.8, 31.4, 'schuss']], t: [0, 2] },
+  nah_fenster: { k: [-6.6, 1.8, 51.6, -11, 1.7, 51.4], tu: [['schaufenster', -11, 51, 'schuss']], t: [0, 0.3] },
+  nah_holztuer: { k: [-6.8, 1.7, 55.4, -11, 1.5, 55], tu: [['holztuer', -11, 55, 'axt']], t: [0, 0.3] },
+  nah_metalltuer: { k: [30, 1.7, 34.6, 26, 1.3, 33.4], tu: [['metalltuer', 26, 33, 'hitze']], t: [0, 2.5] },
+  nah_marktstand: { k: [-5, 1.8, 62.2, -9.6, 1.2, 60], tu: [['marktstand', -9.6, 60, 'knall']], t: [0, 0.35] },
+  nah_automat: { k: [36, 1.7, 18.6, 32.2, 1.1, 17.5], tu: [['automat', 32, 17, 'axt']], t: [0, 1.5] },
+  nah_loescher: { k: [41.8, 1.7, 39.6, 43, 1, 43.4], tu: [['loescher', 43, 43.4, 'schuss']], t: [0, 0.9] },
+  nah_stromkasten: { k: [28.6, 1.7, 30.4, 27.8, 1, 27.2], tu: [['stromkasten', 27.6, 27, 'axt']], t: [0, 1.6] },
+  nah_laterne: { k: [36, 1.8, 46, 37, 2, 38], tu: [['laterne', 36, 38, 'knall', { x: 1, y: 0, z: 0 }]], t: [0, 0.6] },
+  nah_tonnen: { k: [35, 1.7, 34.6, 31.8, 0.9, 32], tu: [], stoss: [31.9, 0.2, 32.9, 3, 9], t: [0, 0.45] },
   halb: { k: [31.6, 1.8, 35.5, 26.6, 1.2, 30.6], halb: [['metalltuer', 26, 33], ['stromkasten', 27.6, 27], ['hydrant', 28.8, 31.4]], t: [0.4] },
 };
 const typ = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
@@ -34,12 +45,12 @@ for (const [n, z] of Object.entries(SZENEN)) {
     const finde = ([art, x, y]) => B.liste.filter((o) => o.art === art).sort((a, b) => Math.hypot(a.x - x, a.z - y) - Math.hypot(b.x - x, b.z - y))[0];
     for (const t of z.tu || []) { const o = finde(t), l = Math.hypot(o.x - z.k[0], o.z - z.k[2]); B.treffe(o.id, 9999, t[3], t[4] || { x: (o.x - z.k[0]) / l, y: 0.2, z: (o.z - z.k[2]) / l }, 999); }
     for (const t of z.halb || []) { const o = finde(t); B.treffe(o.id, (o.A.leben || 0) * 0.5, 'axt', null, 60); }
-    window.__t = 0;
+    window.__t = 0; window.__stoss = z.stoss;
   }, z);
   for (const [i, t] of z.t.entries()) {
     const info = await s.evaluate(([t, z]) => {
       const S = window.__spiel, h = 1 / 60; let max = 0, sum = 0, n = 0;
-      while (window.__t < t) { window.__t += h; if (z.dampf && Math.abs(window.__t - z.dampf) < h / 2) S.bruch.d.bruch.knall(28.8, 0.5, 31.4, 3, 0); S.gefecht.physik.schritt(h); const a = performance.now(); S.bruch.schritt(h); const d = performance.now() - a; max = Math.max(max, d); sum += d; n++; }
+      while (window.__t < t) { window.__t += h; if (window.__stoss) { S.gefecht.physik.stoss(...window.__stoss, 0); window.__stoss = null; } if (z.dampf && Math.abs(window.__t - z.dampf) < h / 2) S.bruch.d.bruch.knall(28.8, 0.5, 31.4, 3, 0); S.gefecht.physik.schritt(h); S.gefecht.pbild.schritt(S.gefecht.physik, h); const a = performance.now(); S.bruch.schritt(h); const d = performance.now() - a; max = Math.max(max, d); sum += d; n++; }
       const v = S.kamera.position.clone(); S.himmel.schritt(0.016, S.kamera, v); S.bild.wirkung.sonne.stark = 0; S.bild.wirkung.treffer = 0; S.bild.wirkung.not = 0;
       const R = S.bild.r.info.render, L = S.bruch.bild, zaehl = (an) => { for (const m of [L.fest, L.glas]) m.visible = an; S.bild.zeichne(0.016); return [R.calls, R.triangles]; };
       const ohne = zaehl(false), mit = zaehl(true); S.bild.zeichne(0.001);
