@@ -767,10 +767,13 @@
       <button class="modus story" data-a="lockdown"><span><b>Story</b><em>Lockdown · Brooklyn</em><small id="i-lockdown">Refuse the order, get the families out, face Goliath</small></span></button>
       <button class="modus frei" data-a="frei"><span><b>Free Roam</b><em>Brooklyn at sunset</em><small>No timer, no orders. Slide, climb and look around</small></span></button>
       <button class="modus infinity" data-a="infinity"><span><b>Infinity</b><em>How far will you go?</em><small id="i-infinity"></small></span></button>
-      <button class="modus koop" disabled aria-disabled="true"><span><b>Co-op</b><em>In development</em><small>Two heroes, one street. Funke comes first</small></span></button>
+      <button class="modus koop" disabled aria-disabled="true"><span><b>Co-op</b><em>In development</em><small>Back to back on one street</small></span></button>
     </div>
-    <div id="m-mehr"><button data-a="zurueck"><b>Back</b></button><button data-a="platz"><b>Plaza Waves</b><small id="i-platz"></small></button><button data-a="aegis"><b>AEGIS Trial</b><small>New enemies one by one, then Goliath</small></button><button data-a="patrouille"><b>AEGIS Patrol</b><small>Three rounds that build up and peak</small></button><button id="b-lockdown-neu" data-a="lockdown-neu"><b>Restart story</b><small>Erases the checkpoint</small></button></div>
+    <div id="m-mehr"><button data-a="zurueck"><b>Back</b></button><button data-a="arcade"><b>Arcade</b><small>Plaza Waves, AEGIS Trial, AEGIS Patrol</small></button><button id="b-lockdown-neu" data-a="lockdown-neu"><b>Restart story</b><small>Erases the checkpoint</small></button></div>
   </nav>
+  <nav class="tafel seite" id="m-arcade"><h2>Arcade</h2><p>Short fights without a story.</p>
+    <button class="halle" data-a="platz" style="--bild: url(zeichen/karten/modus-koop-o.webp)"><b>Plaza Waves</b><small id="i-platz"></small></button><button class="halle" data-a="aegis" style="--bild: url(zeichen/karten/modus-story-o.webp)"><b>AEGIS Trial</b><small>New enemies one by one, then Goliath</small></button><button class="halle" data-a="patrouille" style="--bild: url(zeichen/karten/modus-infinity-o.webp)"><b>AEGIS Patrol</b><small>Three rounds that build up and peak</small></button>
+    <button class="klein" data-a="zurueck"><b>Back</b></button></nav>
   <nav class="tafel seite" id="m-sammlung"><h2>Collection</h2><div class="zahlen" id="s-werte"></div><h3>Awards <span id="s-zahl"></span></h3><div id="s-orden"></div><button class="klein" data-a="zurueck"><b>Back</b></button></nav>
   <nav class="tafel seite" id="m-zugang"><h2>Accessibility</h2><p>Everything here takes effect at once. The same switches sit in the settings.</p><div id="u-reihen"></div><button class="klein" data-a="zurueck"><b>Back</b></button></nav>
   <nav class="tafel seite" id="m-credits"><h2>Credits</h2><div id="c-text"></div><button class="klein" data-a="zurueck"><b>Back</b></button></nav>
@@ -792,11 +795,8 @@
     <button class="klein" data-a="trennen"><b>Leave</b></button>
     <button class="klein" data-a="zurueck"><b>Back</b></button>
   </nav>
-  <nav class="tafel" id="m-helden">
-    <div id="h-reiter"></div>
-    <div id="h-blatt"></div>
-    <button class="klein" data-a="zurueck"><b>Back</b></button>
-  </nav>
+  <nav class="tafel" id="m-helden"><div id="h-tafeln"></div><button class="klein" data-a="zurueck"><b>Back</b></button></nav>
+  <nav class="tafel" id="m-heldblatt"><div id="h-blatt"></div><div id="h-knoepfe"><button class="haupt" data-a="held"><b>Select hero</b></button><button data-a="heldprobe"><b>Try hero</b></button><button data-a="heldstory"><b>Story</b></button><button disabled title="No other outfits yet"><b>Customize</b><small>In development</small></button><button data-a="zurueck"><b>Back</b></button></div></nav>
   <nav class="tafel" id="m-kampagne">
     <h2>Campaign</h2>
     <button class="haupt" data-a="fortsetzen"><b id="i-fort">Continue</b><small id="i-fort-klein"></small></button>

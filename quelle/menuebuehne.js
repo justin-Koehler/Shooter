@@ -26,7 +26,8 @@ export const SZENEN = {
 // per page: how much of the picture height the hero fills, how far right he stands (-1..1), extra pitch, blur of the background
 const SICHT = {
   haupt: { fuellt: 0.8, rechts: 0.26, scharf: 0.2 },
-  helden: { fuellt: 0.84, rechts: 0.4, scharf: 0.24 },
+  helden: { fuellt: 0.7, rechts: 0.3, scharf: 0.5 },
+  heldblatt: { fuellt: 0.84, rechts: 0.4, scharf: 0.3 },
   spielen: { fuellt: 0.62, rechts: 0.9, scharf: 0.5 },
   sonst: { fuellt: 0.8, rechts: 0.72, scharf: 0.4 },
   tafel: { fuellt: 0.82, rechts: 0, scharf: 0.12 },   // only for the artworks (werkzeuge/kartenbilder.mjs)
@@ -86,7 +87,7 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
     }
     if (!this.modelle || !this.modelle['held_' + id] || this.zeigt === id || this.id !== id) return;
     if (this.figur) this.figur.removeFromParent();
-    const F = this.figur = alsObjekt(this.modelle['held_' + id], (a) => (a === 'display' ? (this.gesicht = this.gesicht || new Display(THREE)).stoff : this._stoff(a))); this.zeigt = id; this.geste = null;
+    const F = this.figur = alsObjekt(this.modelle['held_' + id], (a) => (a === 'display' ? (this.gesicht = this.gesicht || new Display(THREE)).stoff : this._stoff(a))); this.zeigt = id; this.geste = this.vor2 = null; this.nah = 0; if (this.mech) this.mech.visible = false;
     F.traverse((o) => { if (o.isMesh) { o.receiveShadow = true; o.frustumCulled = false; } });
     for (const n in F.teil) { F.teil[n].userData.p0 = F.teil[n].position.clone(); F.teil[n].userData.q0 = F.teil[n].quaternion.clone(); }
     this.S = SZENEN[id] || SZENEN.funke; this.neu = true;
@@ -109,12 +110,46 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
   get an() { return this.gruppe.visible; }
   zeige(an, seite) { this.gruppe.visible = !!(an && this.bereit); if (seite && seite !== this.seite) this.seite = seite; if (!an) this.neu = true; }
   zieh(dx) { this.zug += dx * 0.009; }
+  naeher(k) { this.nah = Math.max(0, Math.min(1, (this.nah || 0) + k)); }   // wheel on the hero page: down to the weapon
+  // the hero page asks him to show an ability (key as in heldenkonfig.js)
+  kraft(taste) { taste = taste.split(' ')[0]; this.vor2 = { taste, t: 0, d: taste === 'Q' ? 3.4 : 1.7 }; this.geste = null; if (this.zeigt === 'funke' && (taste === 'R' || taste === 'E')) this.dampfRest = 0.8; }
+  _kraft(dt) {
+    const w = this.vor2, F = this.figur, T = F.teil; F.scale.setScalar(1); if (this.mech) this.mech.visible = false; F.visible = true;
+    if (!w) { if (this.stoffe.leucht && this.zeigt !== 'patch') this.glut = 0; return; }
+    w.t += dt; if (w.t > w.d) { this.vor2 = null; this.glut = 0; return; }
+    const a = huelle(w.t, w.d, 0.22, 0.4), s = w.taste, stoss = Math.max(0, Math.sin(w.t * 12)) * a, dreh = (n, x = 0, y = 0, z = 0) => { if (T[n]) T[n].quaternion.multiply(_q.setFromEuler(_e.set(x, y, z))); }, fern = _v2.set(Math.sin(F.rotation.y), 0, Math.cos(F.rotation.y));
+    this.glut = s === 'Q' ? 3 * a : 0;
+    if (this.zeigt === 'funke') {
+      if (s === 'LMB') { T.waffe.position.z -= 0.05 * stoss; dreh('rumpf', -0.03 * stoss); }
+      else if (s === 'Shift') { F.position.y -= 0.34 * a; F.position.addScaledVector(fern, 0.5 * a); dreh('rumpf', -0.42 * a); dreh('bein_l', -1.25 * a); dreh('bein_r', -0.75 * a, 0, -0.2 * a); dreh('kopf', 0.3 * a); }
+      else if (s === 'V') { dreh('arm_l', -2.3 * Math.sin(Math.min(1, w.t / 0.8) * Math.PI), 0, 0.3 * a); dreh('rumpf', 0.2 * a, -0.5 * Math.sin(w.t * 3.7) * a); }
+      else if (s === 'E') { dreh('arm_l', -2.4 * huelle(w.t, 0.9, 0.35, 0.3), 0, 0.2 * a); dreh('rumpf', 0, 0.3 * a); }
+      else if (s === 'RMB') { for (const n of ['arm_l', 'arm_r', 'waffe']) T[n].position.y += 0.13 * a; dreh('kopf', 0.12 * a, -0.2 * a, 0.12 * a); dreh('bein_l', -0.2 * a); dreh('bein_r', 0.2 * a); }
+      else { dreh('rumpf', -0.1 * a, 0.1 * Math.sin(w.t * 30) * 0.1); dreh('kopf', -0.15 * a); if (s === 'Q') F.position.y += 0.02 * Math.sin(w.t * 40) * a; }
+    } else if (this.zeigt === 'ballast') {
+      if (s === 'LMB') for (const [n, v] of [['l', 0], ['r', Math.PI]]) { const k = a * Math.max(0, Math.sin(w.t * 7.4 + v)); dreh('arm_' + n, -1.35 * k); dreh('unterarm_' + n, 0.5 * k); }
+      else if (s === 'RMB') { const k = w.t < 0.9 ? w.t / 0.9 : Math.max(0, 1 - (w.t - 0.9) * 6), v = w.t > 0.9 ? a : 0; dreh('arm_r', 0.7 * k - 1.5 * v); dreh('unterarm_r', -0.5 * k + 0.55 * v); dreh('rumpf', 0.16 * v, 0.4 * k - 0.35 * v); if (T.ramme) T.ramme.position.y -= 0.16 * v; }
+      else if (s === 'Shift') { dreh('arm_l', -2.2 * a, 0, 0.25 * a); dreh('unterarm_l', 0.55 * a); dreh('kopf', -0.25 * a, 0.2 * a); }
+      else if (s === 'Space') { F.position.y += 0.7 * Math.max(0, Math.sin(Math.min(1, w.t / 0.9) * Math.PI)); dreh('bein_l', -0.5 * a); dreh('unterschenkel_l', 0.8 * a); dreh('bein_r', -0.3 * a); dreh('unterschenkel_r', 0.6 * a); }
+      else if (s === 'E') { for (const [n, q] of [['l', 1], ['r', -1]]) { dreh('arm_' + n, -1.15 * a, 0, -0.35 * q * a); dreh('unterarm_' + n, -0.5 * a); } dreh('rumpf', 0.22 * a); }
+      else { for (const [n, q] of [['l', 1], ['r', -1]]) dreh('arm_' + n, -0.3 * a, 0, 0.85 * q * a); dreh('kopf', -0.25 * a); F.position.y += 0.015 * Math.sin(w.t * 45) * a; F.leben.schwung = a; }
+    } else if (this.zeigt === 'patch') {
+      if (s === 'LMB') { dreh('arm_r', -1.1 * a + 0.12 * stoss); }
+      else if (s === 'RMB') { dreh('arm_l', -1.5 * a, 0, 0.2 * a); }
+      else if (s === 'Shift') { F.position.y += 0.5 * a; dreh('rumpf', 0, 6.283 * ein(klemm(w.t / 1.5))); }
+      else if (s === 'V') dreh('arm_r', -2.2 * Math.sin(Math.min(1, w.t / 0.8) * Math.PI));
+      else if (s === 'E') { dreh('arm_l', -1.6 * a); dreh('arm_r', -1.5 * a); const b = this.bank && this.bank.userData.buddy; if (b) b.scale.setScalar(Math.max(0.01, 1.7 * ein(klemm(w.t / 0.5)) * (1 + 0.25 * Math.sin(w.t * 14) * Math.exp(-w.t * 4)))); }
+      else if (s === 'Q' && this.helfer && this.helfer.patch_mech) {   // the whole transformation: he sits in the cabin
+        if (!this.mech) { this.mech = alsObjekt(this.helfer.patch_mech, (q) => this._stoff(q === 'display' ? 'leucht' : q)); this.gruppe.add(this.mech); }
+        const m = this.mech, k = ein(klemm(w.t / 0.5)) * ein(klemm((w.d - w.t) / 0.35)); m.visible = k > 0.02; F.visible = !m.visible; m.position.set(...this.S.fuss).addScaledVector(this.vor, -0.45); m.rotation.y = F.rotation.y; m.scale.setScalar(Math.max(0.02, 0.4 * k * (1 + 0.12 * Math.sin(w.t * 11) * Math.exp(-w.t * 3)))); }
+    }
+  }
 
   // ---- the hero
   _pose(dt) {
     const T = this.figur.teil, t = this.t, F = this.figur;
     for (const n in T) { T[n].position.copy(T[n].userData.p0); T[n].quaternion.copy(T[n].userData.q0); }
-    if (F.leben) { F.leben.schritt(dt, { menue: true }); return this._stell(); }
+    if (F.leben) { F.position.set(...this.S.fuss); F.leben.schritt(dt, { menue: true }); this._stell(); return this._kraft(dt); }
     if (this.zeigt === 'patch') return this._posePatch(dt);
     // weight on one leg, changing over every ten seconds or so; breath in chest, shoulders and weapon
     const last = Math.tanh(3 * Math.sin(t * 0.31)) * 0.5 + 0.5, dx = -0.045 + 0.05 * last, atem = Math.sin(t * 1.75), roll = 0.05 - 0.06 * last;
@@ -135,9 +170,9 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
       if (w.art === 'helm') { dreh('arm_l', -1.2 * a, 0.12 * a, -0.25 * a + 0.03 * a * s * (w.t > 0.8 && w.t < 1.5)); dreh('kopf', 0.16 * a, 0.1 * a, -0.05 * a + 0.02 * a * s); }
       else if (w.art === 'russ') { dreh('arm_l', (-0.5 - 0.28 * Math.max(0, Math.sin(w.t * 5.5))) * a, -0.35 * a, 0.15 * a); dreh('kopf', 0.34 * a, 0.12 * a, 0); }
     } else griff(locker, quer, 0, 0.01);
-    if (this.stoffe.leucht) this.stoffe.leucht.color.setScalar(1 + 1.6 * (this.zellGlut || 0));
-    if (!w && (this.naechste -= dt) < 0) this.spiele(['riss', 'helm', 'zelle', 'ventil', 'russ'].filter((x) => x !== this.letzte)[Math.floor(Math.random() * 4)]);
-    this._stell();
+    if (this.stoffe.leucht) this.stoffe.leucht.color.setScalar(1 + 1.6 * (this.zellGlut || 0) + (this.glut || 0));
+    if (!w && !this.vor2 && (this.naechste -= dt) < 0) this.spiele(['riss', 'helm', 'zelle', 'ventil', 'russ'].filter((x) => x !== this.letzte)[Math.floor(Math.random() * 4)]);
+    F.position.set(...this.S.fuss); this._stell(); this._kraft(dt);
   }
   // Patch works at his bench: looks from his hands to the picture and back, the antenna rocks, his face changes
   _posePatch(dt) {
@@ -146,23 +181,24 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
     dreh('arm_l', -0.55 - 0.12 * Math.sin(t * 7) * arbeit, 0, 0.1); dreh('arm_r', -0.35 - 0.05 * Math.sin(t * 1.4), 0, -0.05); dreh('antenne', 0, 0, 0.14 * Math.sin(t * 2.3));
     if (this.gesicht) this.gesicht.zeige(blick > 0.5 ? ['freude', 'normal', 'sterne'][Math.floor(t / 9) % 3] : 'fokus', t, dt);
     dreh('bein_l', -1.42, 0.12, 0); dreh('bein_r', -1.35 + 0.12 * Math.sin(t * 1.9), -0.12, 0);   // sits on the edge, one leg swings
-    this._stell(); this.figur.position.y = this.S.fuss[1] + PLATTE - 0.27; const b = this.bank; if (!b) return; const u = b.userData; u.schritt(dt, t);
+    this._stell(); this.figur.position.set(...this.S.fuss); this.figur.position.y += PLATTE - 0.27; const b = this.bank; if (!b) return; const u = b.userData; u.schritt(dt, t);
     if (u.medi) { u.medi.position.set(0.62 + 0.12 * Math.sin(t * 0.7), PLATTE + 1.02 + 0.05 * Math.sin(t * 1.9), -0.35 + 0.1 * Math.cos(t * 0.5)); u.medi.rotation.set(0.1, -0.5 + 0.3 * Math.sin(t * 0.4), 0.08 * Math.sin(t * 0.7)); const T2 = u.medi.teil; for (const [n, s] of [['fluegel_l', 1], ['fluegel_r', -1]]) if (T2[n]) T2[n].quaternion.copy(T2[n].userData.q0).multiply(_q.setFromEuler(_e.set(0, 0, s * 0.35 * Math.sin(t * 22)))); }
-    if (u.buddy) { const w = t * 0.55, x = 1.9 * Math.sin(w), T2 = u.buddy.teil; u.buddy.position.set(x, 0.02 * Math.abs(Math.sin(t * 9)), 0.75 + 0.25 * Math.sin(w * 2)); u.buddy.rotation.y = Math.atan2(1.9 * Math.cos(w), 0.5 * Math.cos(w * 2)); for (const [n, s] of [['bein_l', 1], ['bein_r', -1]]) if (T2[n]) T2[n].quaternion.copy(T2[n].userData.q0).multiply(_q.setFromEuler(_e.set(s * 0.7 * Math.sin(t * 9), 0, 0))); }
+    if (u.buddy) { const w = t * 0.55, x = 1.9 * Math.sin(w), T2 = u.buddy.teil; u.buddy.position.set(x, 0.02 * Math.abs(Math.sin(t * 9)), 0.75 + 0.25 * Math.sin(w * 2)); u.buddy.rotation.y = Math.atan2(1.9 * Math.cos(w), 0.5 * Math.cos(w * 2)); for (const [n, s] of [['bein_l', 1], ['bein_r', -1]]) if (T2[n]) T2[n].quaternion.copy(T2[n].userData.q0).multiply(_q.setFromEuler(_e.set(s * 0.7 * Math.sin(t * 9), 0, 0))); u.buddy.scale.setScalar(1); }
+    this._kraft(dt);
   }
   // he stands turned a little towards the middle of the picture; dragging turns him, he comes back
-  _stell() { const F = this.figur; this.zug *= Math.exp(-this._dtF * 1.1); F.rotation.y = this.blick + 0.02 * Math.sin(this.t * 0.21) + this.zug; }
+  _stell() { const F = this.figur; if (this.seite !== 'heldblatt') this.zug *= Math.exp(-this._dtF * 1.1); F.rotation.y = this.blick + 0.02 * Math.sin(this.t * 0.21) + this.zug; }
   spiele(art) { this.letzte = art; this.geste = { art, t: 0, d: { riss: 4.6, helm: 2.6, zelle: 3.6, ventil: 2.8, russ: 2.9 }[art], rein: art === 'riss' ? 1 : 0.6, raus: art === 'riss' ? 1.2 : 0.7 }; this.naechste = 20 + Math.random() * 20; }
 
   // ---- the camera: far enough that he fills the asked part of the picture; keeps his place in any picture shape
   kamera(kamera, dt, seite) {
     const P = SICHT[seite] || SICHT.sonst, S = this.S, c = this.cam, k = this.neu ? 1 : 1 - Math.exp(-dt * 3.2), t = this.t, b = kamera.aspect, th = Math.tan(S.fov * G / 2);
-    const d = S.hoch / (2 * th * P.fuellt) * (b < 1.2 ? 1.25 : 1), az = S.az * G, seitlich = P.rechts * th * b * d * (b < 1.2 ? 0.2 : 1);
+    const nah = seite === 'heldblatt' ? this.nah || 0 : 0, d = S.hoch / (2 * th * P.fuellt) * (b < 1.2 ? 1.25 : 1) * (1 - 0.55 * nah), az = S.az * G, seitlich = P.rechts * th * b * d * (b < 1.2 ? 0.2 : 1);
     this.vor.set(Math.sin(az), 0, Math.cos(az)); this.quer.set(-this.vor.z, 0, this.vor.x);
     _v.set(...S.fuss).addScaledVector(this.vor, -d).addScaledVector(this.quer, -seitlich); _v.y = S.fuss[1] + S.auge;
     // pitch so that his feet stay just inside the lower edge
     const nick = S.fov / 2 * (1 - (1 - P.fuellt) * 0.8) - Math.atan(S.auge / d) / G;
-    c.p.lerp(_v, k); c.nick += (nick - c.nick) * k; c.fov += (S.fov - c.fov) * k; c.scharf += (P.scharf - c.scharf) * k; c.az = S.az; this.neu = false;
+    c.p.lerp(_v, k); c.nick += (nick * (1 - nah) + 1 * nah - c.nick) * k; c.fov += (S.fov - c.fov) * k; c.scharf += (P.scharf - c.scharf) * k; c.az = S.az; this.neu = false;
     kamera.position.copy(c.p).addScaledVector(this.quer, 0.03 * Math.sin(t * 0.23)); kamera.position.y += 0.018 * Math.sin(t * 0.31);
     const g = (c.az + 0.3 * Math.sin(t * 0.17)) * G, n = (c.nick + 0.2 * Math.sin(t * 0.13)) * G;
     kamera.rotation.set(0, 0, 0); kamera.lookAt(kamera.position.x + Math.sin(g) * Math.cos(n), kamera.position.y + Math.sin(n), kamera.position.z + Math.cos(g) * Math.cos(n));
@@ -185,4 +221,4 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
     const d = this.drohne; if (this.flug !== undefined) { this.flug += dt / 9; const f = this.flug; d.visible = f < 1; if (f >= 1) this.flug = undefined; else { this._fern(d, 24 + 6 * Math.sin(f * 3.1), 14 - 12 * f + 1.5 * Math.sin(f * 9), 11 + 2.4 * Math.sin(f * 5)); d.rotation.set(0.12, 0.6 + Math.sin(f * 6) * 0.9, -0.25 * Math.cos(f * 7)); } }
   }
 }
-const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), HOCH = new THREE.Vector3(0, 1, 0), BRUST = new THREE.Vector3(-0.02, 0.44, 0);
+const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), HOCH = new THREE.Vector3(0, 1, 0), BRUST = new THREE.Vector3(-0.02, 0.44, 0);

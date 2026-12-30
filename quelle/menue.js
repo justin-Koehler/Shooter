@@ -1,7 +1,7 @@
 // Die Menüs: Hauptmenü, Kampagnen-Liste, Einstellungen, Pause, Ende einer Wellen-Runde, Abspann.
 import { AKTIONEN, tastenName } from './eingabe.js';
 import { SYMBOL } from './hudzeichen.js';
-import { ORDEN, SCHATTEN } from './menuebild.js';
+import { ORDEN } from './menuebild.js';
 import { logoSvg, zeichenSvg } from './logo.js';
 import { NEUES, CREDITS } from './menuetexte.js';
 import { WAHL } from './anzeigewahl.js';
@@ -48,11 +48,10 @@ const ROLLE = { Damage: 'feuer', Tank: 'schild', Support: 'heilung' };
 export class Menue {
   // aktion(name, wert): wird bei jedem Knopf gerufen (data-a, data-w)
   constructor(aktion) {
-    this.el = $('menue'); this.seite = null; this.vorher = [];
+    this.tu = aktion; this.el = $('menue'); this.seite = null; this.vorher = [];
     $('m-logo').innerHTML = logoSvg('mk');
     // the mode cards: a picture of the game behind, heroes in front of it, both move a little with the mouse
-    const funke = (n) => `<img src="zeichen/karten/funke-${n}.webp" alt="">`;
-    for (const [k, vorn] of [['story', SCHATTEN.ballast + funke('riss') + SCHATTEN.patch], ['frei', funke('ruhig')], ['infinity', SCHATTEN.inseln], ['koop', SCHATTEN.ballast + funke('ziel')]]) this.el.querySelector(`.modus.${k}`).insertAdjacentHTML('afterbegin', `<i class="hinten" style="background-image:url(zeichen/karten/${k}.webp)"></i><i class="vorn">${vorn}</i>`);
+    for (const k of ['story', 'frei', 'infinity', 'koop']) this.el.querySelector(`.modus.${k}`).insertAdjacentHTML('afterbegin', `<i class="hinten" style="background-image:url(zeichen/karten/modus-${k}-o.webp)"></i><i class="vorn" style="background-image:url(zeichen/karten/modus-${k}.webp)"></i>`);
     $('modi').addEventListener('pointermove', (e) => { const m = e.target.closest('.modus'); if (!m) return; const b = m.getBoundingClientRect(); m.style.setProperty('--px', ((e.clientX - b.left) / b.width - 0.5).toFixed(3)); m.style.setProperty('--py', ((e.clientY - b.top) / b.height - 0.5).toFixed(3)); });
     // a small mechanical click whenever the choice moves on; quiet when the page itself sets the focus
     let zuletzt = null; const tick = (e) => { const b = e.target.closest && e.target.closest('button'); if (b && b !== zuletzt && !b.disabled && this.ton && performance.now() > (this.still || 0)) this.ton('hover'); zuletzt = b; };
@@ -78,7 +77,7 @@ export class Menue {
     if (merken && this.seite && this.seite !== name) this.vorher.push(this.seite);
     this.seite = name;
     this.el.style.display = 'flex'; this.el.dataset.seite = name;
-    if (this.lobby) this.lobby.an(!document.body.classList.contains('buehne') && ['haupt', 'helden', 'ende', 'sieg'].includes(name));
+    if (this.lobby) this.lobby.an(!document.body.classList.contains('buehne') && ['haupt', 'heldblatt', 'ende', 'sieg'].includes(name));
     for (const t of this.tafeln) t.classList.toggle('an', t.id === 'm-' + name); this.still = performance.now() + 60;
     const erster = this.el.querySelector('.tafel.an button');
     if (erster && !('ontouchstart' in window)) erster.focus({ preventScroll: true });
@@ -119,27 +118,31 @@ export class Menue {
     });
   }
 
-  // Heldenwahl: eine Karte je Held; aktiv = gewählter Held
-  // vorschau: heroes that are not playable yet; their card shows the 3D model in the lobby (coming soon)
+  // Hero choice, first view: three slanted comic panels side by side. aktiv: the chosen hero; vorschau: not playable yet
   helden(HELDEN, liste, aktiv, vorschau = []) {
-    // tabs only when there is a choice
-    const h = HELDEN[aktiv], alle = [...liste, ...vorschau];
-    $('h-reiter').replaceChildren(...(alle.length < 2 ? [] : alle.map((id) => {
-      const b = document.createElement('button'); b.textContent = HELDEN[id].name; b.style.setProperty('--farbe', HELDEN[id].farbe);
-      b.dataset.a = 'held'; b.dataset.w = id; b.disabled = !liste.includes(id); b.className = id === aktiv ? 'an' : ''; return b;
-    })));
-    // one row per ability: sign, name, text, key. The texts come from tasten ("Key: name – what it does")
-    const KURZ = { 'Left click': 'LMB', 'Right click': 'RMB' };
-    const zeile = (z, name, text, taste, ulti) => `<div class="kraft${ulti ? ' ulti' : ''}"><div class="z">${z || ''}</div><div><b>${name}</b><small>${text}</small></div>${taste ? `<kbd>${taste}</kbd>` : '<span></span>'}</div>`;
-    const gross = (t) => t.replace(/^./, (c) => c.toUpperCase());
-    const reihen = h.tasten.map((t) => /^([^:]{1,14}): (.*)$/.exec(t)).filter((t) => t && t[1] !== 'Q' && t[1].toLowerCase() !== h.super.name.toLowerCase()).map(([, k, rest]) => {
-      const taste = KURZ[k] || k, chip = h.chips.find((c) => c.taste === taste), [, name, mehr = ''] = /^(.*?)(?: – | (?=\()|$)(.*)$/.exec(rest);
-      return zeile(SYMBOL[chip ? chip.symbol : taste === 'V' ? 'halligan' : taste === 'RMB' ? 'visier' : taste === '2' ? 'beil' : taste === 'Space' ? 'sprung' : 'feuer'], gross(chip ? chip.name : name), gross(mehr.replace(/^\((.*)\)$/, '$1')), taste);
-    });
-    $('h-blatt').style.setProperty('--farbe', h.farbe);
-    $('h-blatt').innerHTML = `<span class="rolle">${h.rolle || ''}</span><h2>${h.name}</h2><span class="titel">${h.titel}</span><p>${h.text}</p>${reihen.join('')}${zeile(SYMBOL.riss, h.super.name, h.super.text, h.super.ohneTaste ? '' : 'Q', true)}`;
-    this.zeigeHeld(HELDEN, aktiv);
+    $('h-tafeln').replaceChildren(...[...liste, ...vorschau].map((id) => {
+      const h = HELDEN[id], b = document.createElement('button'); b.dataset.a = 'heldzeige'; b.dataset.w = id; b.disabled = !liste.includes(id); b.className = 'ht' + (id === aktiv ? ' an' : ''); b.style.setProperty('--farbe', h.farbe);
+      b.innerHTML = `<i class="o" style="background-image:url(zeichen/karten/tafel-${id}-o.webp)"></i><i class="motiv">${WAPPEN[id] || h.wappen || ''}</i><i class="funken">${'<s></s>'.repeat(9)}</i><img src="zeichen/karten/tafel-${id}.webp" alt=""><span><b>${h.name}</b><em>${h.rolle}</em><small>${h.schwierig || ''} · ${h.leben + h.panzer} life</small>${id === aktiv ? '<u>Selected</u>' : ''}</span>`;
+      return b; }));
+    if (aktiv) this.heldBlatt(HELDEN, aktiv); this.zeigeHeld(HELDEN, aktiv);
   }
+
+  // second view: one hero. Large signs for the abilities; a sign shows its short text and the model performs it (zeigKraft)
+  heldBlatt(HELDEN, id) {
+    const h = HELDEN[id], KURZ = { 'Left click': 'LMB', 'Right click': 'RMB' }, gross = (t) => t.replace(/^./, (c) => c.toUpperCase());
+    const L = h.tasten.map((t) => /^([^:]{1,14}): (.*)$/.exec(t)).filter((t) => t && t[1] !== 'Q' && t[1].toLowerCase() !== h.super.name.toLowerCase()).map(([, k, rest]) => {
+      const taste = KURZ[k] || k, chip = h.chips.find((c) => c.taste === taste), [, name, mehr = ''] = /^(.*?)(?: – | (?=\()|$)(.*)$/.exec(rest);
+      return { taste, name: gross(chip ? chip.name : name), text: gross(mehr.replace(/^\((.*)\)$/, '$1')), zeichen: SYMBOL[chip ? chip.symbol : taste === 'V' ? 'halligan' : taste === 'RMB' ? 'visier' : taste === '2' ? 'beil' : taste === 'Space' ? 'sprung' : 'feuer'] };
+      }).map((x, i) => [i === 0 ? 0 : h.chips.some((c) => c.taste === x.taste) ? 1 : 2, i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 5).map((x) => x[2]);   // attack first, then the three on the display
+    L.push({ taste: 'Q', name: h.super.name, text: h.super.text, zeichen: SYMBOL.riss, ulti: true }); this.kraefte = L; this.blatt = id;
+    const B = $('h-blatt'); B.style.setProperty('--farbe', h.farbe);
+    B.innerHTML = `<h2>${h.name}</h2><div class="wer"><b>${h.rolle}</b><span>${h.schwierig || ''}</span><span>${h.mensch || h.titel}</span></div><p class="spruch">“${h.spruch || h.titel}”</p>
+<div class="werte"><div><b>${h.leben}</b><small>Health</small></div>${h.panzer ? `<div><b>${h.panzer}</b><small>Armour</small></div>` : ''}<div><b>${String(h.lauf).replace(/\.0$/, '')}</b><small>Metres per second</small></div></div>
+<div id="h-zeichen">${L.map((x, i) => `<button data-a="kraftzeig" data-w="${i}" class="${x.ulti ? 'ulti' : ''}" aria-label="${x.name}"><i>${x.zeichen || ''}</i><kbd>${x.taste}</kbd></button>`).join('')}</div><div id="h-text"></div>`;
+    this.el.querySelector('#h-knoepfe [data-a="held"]').dataset.w = this.el.querySelector('[data-a="heldprobe"]').dataset.w = id; this.zeigKraft(0); this.story = false; this._HELDEN = HELDEN;
+  }
+  zeigKraft(i) { const x = this.kraefte[i]; this.story = false; [...$('h-zeichen').children].forEach((b, j) => b.classList.toggle('an', j === +i)); $('h-text').innerHTML = `<b>${x.name}</b><p>${x.text}</p>`; return x.taste; }
+  heldStory() { this.story = !this.story; if (!this.story) return this.zeigKraft(0); const h = this._HELDEN[this.blatt]; for (const b of $('h-zeichen').children) b.classList.remove('an'); $('h-text').innerHTML = `<b>${h.titel}</b><p>${h.text}</p>`; }
 
   // the hero on the main page: card and 3D model; bald = a preview of a hero that is not playable yet
   // liste: every hero there is; from two on small marks show which one stands there

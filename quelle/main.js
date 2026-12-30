@@ -844,7 +844,11 @@ async function start() {
     else if (a === 'helden') { menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId, HELDEN_BALD); menue.zeige('helden'); }
     else if (a === 'heldtausch') { if (w !== spiel.heldId) { waehleHeld(w); klang.sammeln(); menue.zeigeHeld(HELDEN, w); if (spiel.buehne) spiel.buehne.held(w); } }   // the switch under the hero's name
     else if (a === 'vorschau') { klang.sammeln(); menue.zeigeHeld(HELDEN, w, true); setTimeout(() => { if (menue.seite === 'helden') menue.zurueck(); }, 260); }
-    else if (a === 'held') { waehleHeld(w); klang.sammeln(); menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId, HELDEN_BALD); setTimeout(() => { if (menue.seite === 'helden') menue.zurueck(); }, 260); }
+    else if (a === 'heldzeige') { klang.sammeln(); menue.heldBlatt(HELDEN, w); menue.zeigeHeld(HELDEN, w); if (spiel.buehne) spiel.buehne.held(w); menue.zeige('heldblatt'); }   // look at one, not chosen yet
+    else if (a === 'kraftzeig') { const t = menue.zeigKraft(w); if (spiel.buehne) spiel.buehne.kraft(t); }
+    else if (a === 'heldstory') menue.heldStory();
+    else if (a === 'held' || a === 'heldprobe') { waehleHeld(w); klang.sammeln(); menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId, HELDEN_BALD); if (a === 'heldprobe') menue.tu('training'); else { menue.vorher.length = 0; menue.zeige('haupt', false); } }
+    else if (a === 'arcade') { hauptInfo(); menue.zeige('arcade'); }
     else if (a === 'wellen') beginne('wellen');
     else if (a === 'gabe') { if (lauf.art === 'mit') platzGast.nimm(w); else platz.nimm(w); pause(false); }
     else if (a === 'platz') { if (!platzOrt) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('modus', 'platz'); location.href = u.href; return; } beginne('platz'); }
@@ -925,7 +929,8 @@ async function start() {
   const buehneAn = () => !!(buehne && buehne.bereit && lauf.art === 'menue' && menue.offen);
   if (buehne) { buehne.held(spiel.heldId); let x0 = null, weit = 0; const el = $('m-held');
     el.addEventListener('pointerdown', (e) => { x0 = e.clientX; weit = 0; }); addEventListener('pointermove', (e) => { if (x0 === null) return; weit += Math.abs(e.clientX - x0); buehne.zieh(e.clientX - x0); x0 = e.clientX; }); addEventListener('pointerup', () => { x0 = null; });
-    el.addEventListener('click', (e) => { if (weit > 5) { e.stopPropagation(); e.preventDefault(); } }, true); }
+    addEventListener('wheel', (e) => { if (menue.seite === 'heldblatt') buehne.naeher(-e.deltaY * 0.0012); }, { passive: true });
+    el.addEventListener('click', (e) => { if (weit > 5 || menue.seite === 'heldblatt') { e.stopPropagation(); e.preventDefault(); } }, true); }
   menue.lobby.an(menue.seite === 'haupt');
   menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId, HELDEN_BALD);
   $('lade').style.display = 'none';
@@ -2226,7 +2231,7 @@ async function start() {
     himmel.setzeRiss(riss.feld, rissKraft); if (himmel.maler && himmel.maler.wolken.visible) { himmel.maler.schritt(dt, bild.blitze); riss.blitz = himmel.maler.u.uBlitz.value; }
     if (brooklyn) { if (himmel.maler && !himmelsleben) himmelsleben = new Himmelsleben(scene, { luft: himmel.maler.u.uLuft.value[3], riss: riss.dir }); if (himmelsleben) himmelsleben.schritt(dt, himmel.maler.wolken.visible, rissKraft); } bild.wirkung.ferne = rissKraft > 0 ? 1 : 0;
     { const v = _blick.copy(riss.dir).transformDirection(kamera.matrixWorldInverse); RISSLICHT.x = v.x; RISSLICHT.y = v.y; RISSLICHT.z = v.z; RISSLICHT.w = rissKraft * (0.16 + 0.9 * Math.sin(rissPuls.value * Math.PI)); }
-    if (buehne) { const an = buehneAn(); if (an !== buehne.an) { document.body.classList.toggle('buehne', an); menue.lobby.an(!an && ['haupt', 'helden', 'ende', 'sieg'].includes(menue.seite)); } buehne.zeige(an, menue.seite); buehne.schritt(dt); bild.wirkung.weich = an ? buehne.cam.scharf : 0; bild.wirkung.schaerfe = buehne.weit || 3; const [az, el] = an ? buehne.S.riss : [172, 33]; riss.neige(el, az); bild.andere = buehne.szene; if (an && !bild.andere) buehne.schatten.schritt(bild.r, buehne.figur, buehne.S.fuss[1], himmel.dir); if (bild.andere) { bild.wirkung.sonne.stark = 0; bild.wirkung.ferne = 0; } }
+    if (buehne) { const an = buehneAn(); if (an !== buehne.an) { document.body.classList.toggle('buehne', an); menue.lobby.an(!an && ['haupt', 'heldblatt', 'ende', 'sieg'].includes(menue.seite)); } buehne.zeige(an, menue.seite); buehne.schritt(dt); bild.wirkung.weich = an ? buehne.cam.scharf : 0; bild.wirkung.schaerfe = buehne.weit || 3; const [az, el] = an ? buehne.S.riss : [172, 33]; riss.neige(el, az); bild.andere = buehne.szene; if (an && !bild.andere) buehne.schatten.schritt(bild.r, buehne.figur, buehne.S.fuss[1], himmel.dir); if (bild.andere) { bild.wirkung.sonne.stark = 0; bild.wirkung.ferne = 0; } }
     riss.stark = rissKraft; if (riss.schritt(dt, kamera) && !imMenue && !lauf.pause) klang.donner(false);   // a surge: a deep rumble
     if (bild.fx.includes('puls')) rissPuls.value = 0.35;
     { const z = (spiel.adernTest || (!imMenue && grossAn())) ? 1 : 0; if (z || adern.value > 0) adern.value = Math.abs(z - adern.value) < 0.01 ? z : adern.value + (z - adern.value) * Math.min(1, dt * 4); }   // ultimate: gold veins over weapon and arms

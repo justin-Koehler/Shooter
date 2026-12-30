@@ -54,7 +54,7 @@ const figuren = async (liste) => { if (!liste.length) return; const s = await se
       const eltern = F.parent, alt = new Map(); for (const x of S.children) if (!x.isLight) { alt.set(x, x.visible); x.visible = false; } S.add(F); F.visible = true;
       const Y = 60; F.position.set(0, Y, 0); F.rotation.set((o.kipp || [0])[0], o.dreh + Math.PI + 331 * Math.PI / 180, (o.kipp || [0, 0])[1], 'YXZ'); F.updateMatrixWorld(true);
       const c = p.bild.kamera.clone(), g = 331 * Math.PI / 180; c.fov = o.fov; c.aspect = 0.8; c.near = 0.05; c.position.set(-Math.sin(g) * o.weit, Y + o.hoch, -Math.cos(g) * o.weit); c.lookAt(0, Y + o.blick, 0); c.updateProjectionMatrix(); c.updateMatrixWorld(true);
-      const nebel = S.fog, hg = S.background; S.fog = null; S.background = null; const be = r.toneMappingExposure; r.toneMappingExposure = be * (o.id === 'ballast' ? 0.62 : o.gegner ? 0.3 : o.id === 'patch' ? 0.3 : 0.29); r.setPixelRatio(1); r.setSize(960, 1200, false); const A = [];
+      const nebel = S.fog, hg = S.background; S.fog = null; S.background = null; const be = r.toneMappingExposure; r.toneMappingExposure = be * (o.id === 'ballast' ? 0.95 : o.gegner ? 0.3 : o.id === 'patch' ? 0.3 : 0.29); r.setPixelRatio(1); r.setSize(960, 1200, false); const A = [];
       for (const f of [0x000000, 0xffffff]) { r.setClearColor(f, 1); r.setRenderTarget(null); r.autoClear = true; r.render(S, c); A.push(r.domElement.toDataURL('image/png')); }
       S.fog = nebel; S.background = hg; r.toneMappingExposure = be; for (const [x, v] of alt) x.visible = v; S.remove(F); if (eltern) eltern.add(F); return A; }, o);
     B.forEach((u, i) => fs.writeFileSync(`${aus}/f_${n}_${i}.png`, Buffer.from(u.split(',')[1], 'base64'))); console.log('figur', n); } };
