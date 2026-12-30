@@ -8,6 +8,7 @@ import { BILDER_STAHL } from './brooklynstahl.js';
 import { BILDER_LADEN } from './brooklynladen.js';
 import { BILDER_ANOMALIE } from './brooklynanomalie.js';
 import { BILDER_OBEN } from './brooklynobenbild.js';
+import { BILDER_ARENA } from './brooklynarenabild.js';
 
 const G = 2048, HOCH = 3072;
 export const SCHMAL = '"Barlow Condensed", "Arial Narrow", "Liberation Sans Narrow", Arial, sans-serif', HAND = '"Comic Sans MS", "Chalkboard SE", "Barlow Condensed", sans-serif';
@@ -62,7 +63,7 @@ export const BILDER = {
   tafel_bean: [1024, 1536, 1024, 512, (x, w, h) => { mauer(x, w, h, 34); x.fillStyle = '#3a2018'; x.fillRect(0, 404, w, 108); tassenbild(x, 800, 236, 2.1); text(x, 'BRICK', 300, 110, 190, '#fff1d6', { max: 540 }); text(x, '& BEAN', 300, 280, 190, '#ffd28a', { max: 540 }); text(x, 'BUILT FOR MORNINGS.', 512, 462, 84, '#fff1d6', { max: 940 }); }],
 };
 
-Object.assign(BILDER, BILDER_VORPLATZ, BILDER_GEHWEG, BILDER_STAHL, BILDER_LADEN, BILDER_ANOMALIE, BILDER_OBEN);
+Object.assign(BILDER, BILDER_VORPLATZ, BILDER_GEHWEG, BILDER_STAHL, BILDER_LADEN, BILDER_ANOMALIE, BILDER_OBEN, BILDER_ARENA);
 
 export function bilderNetz(liste) {
   const c = document.createElement('canvas'); c.width = G; c.height = HOCH; const x = c.getContext('2d');

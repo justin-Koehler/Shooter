@@ -24,7 +24,7 @@ import { baueUnten } from './brooklynunten.js';
 import { loch } from './brooklynuntenplan.js';
 import { ohne } from './kollision.js';
 import { baueHof } from './brooklynhofbild.js';
-import { baueArena } from './brooklynarena.js';
+import { baueArena } from './brooklynarenabild.js';
 import { bauePlakate } from './brooklynplakate.js';
 import { sonnenbaender, festerSchatten, Bodenschatten } from './brooklynlicht.js';
 import { kulisse } from './brooklynkulisse.js';
@@ -54,7 +54,7 @@ function grund() {
   eben(6.3, 57.2, B.querSued + 0.3, B.gehSued, BORD, GEH, 1); eben(6, 57.2, B.querSued, B.querSued + 0.3, BORD, KANTE, 5); f.quad([6, 0, B.querSued], [57.2, 0, B.querSued], [57.2, BORD, B.querSued], [6, BORD, B.querSued], KANTE, 5, [0, 0, -1]);
   eben(6, 6.3, B.querSued + 0.3, 260, BORD, KANTE, 5); kante(6, B.querSued, 260, -1);
   eben(6.3, 18, B.gehSued, 260, BORD, GEH, 1); for (const [a, b, c, d] of [[18, T.x0, B.gehSued, 75], [T.x1, 57.2, B.gehSued, 44], [T.x0, T.x1, B.gehSued, T.z0], [T.x0, T.x1, T.z1, 75], [T.x1, D.x0, 44, 75]]) eben(a, b, c, d, BORD, PLATTE, 2);
-  eben(D.x0, D.x1, D.z0, D.z1, BORD, F('#9a958a'), 6); eben(18, 57.2, 72, 260, BORD, F('#8f8a7c'), 6);
+  eben(D.x0, D.x1, D.z0, D.z1, BORD, F('#9a958a'), 6); eben(18, D.x0, 75, 260, BORD, F('#8f8a7c'), 6); eben(D.x0, 57.2, D.z1, 260, BORD, F('#8f8a7c'), 6);
   for (const q of ohne([-46, -11, B.gehSued + 0.5, 75], loch)) eben(...q, BORD - 0.01, F('#9c9284'), 2); eben(-60, -11, 75, 200, 0.05, F('#7f7a6c'), 7); eben(-300, -46, -29, 200, 0.02, F('#7f7a6c'), 7); eben(-300, -11, -260, B.gehNord - 0.4, 0.02, F('#7f7a6c'), 7); eben(11, 57.2, -260, B.gehNord - 0.4, 0.02, F('#7f7a6c'), 7);
   // paint
   const Y = 0.012, zebra = (x0, x1, z0, z1, quer) => { if (quer) for (let x = x0 + 0.35; x < x1 - 0.5; x += 1.15) eben(x, x + 0.62, z0, z1, Y, WEISS, 3); else for (let z = z0 + 0.35; z < z1 - 0.5; z += 1.15) eben(x0, x1, z, z + 0.62, Y, WEISS, 3); };
@@ -74,7 +74,7 @@ function kontakt(kaesten) {
   const p = [], c = [], ix = [], hoch = (x, z) => (Math.abs(x - mitte(z)) < 6 || (z < STRASSE_B.querSued && z > STRASSE_B.querNord) ? 0.014 : BORD + 0.016);
   for (const b of kaesten) {
     if (b.tritt || b.rand || b.gitter || b.viadukt || b.y0 > 0.3 || b.y1 < 0.3) continue; const frei = b.dreh !== undefined, mx = frei ? b.cx : (b.x0 + b.x1) / 2, mz = frei ? b.cz : (b.z0 + b.z1) / 2, hw = frei ? b.hw : (b.x1 - b.x0) / 2, hd = frei ? b.hd : (b.z1 - b.z0) / 2, C = frei ? b.c : 1, Si = frei ? b.s : 0;
-    if (Math.abs(mx) > 90 || Math.abs(mz) > 90) continue; const w = b.haus ? 1.5 : Math.min(0.85, 0.3 + b.y1 * 0.22), a = b.haus ? 0.5 : b.baum || b.laterne ? 0.5 : 0.62, i0 = p.length / 3;
+    if (Math.abs(mx) > 90 || mz < -90 || mz > 126) continue; const w = b.haus ? 1.5 : Math.min(0.85, 0.3 + b.y1 * 0.22), a = b.haus ? 0.5 : b.baum || b.laterne ? 0.5 : 0.62, i0 = p.length / 3;
     const R = [[-hw + Math.min(hw, 0.1), -hd + Math.min(hd, 0.1), a], [-hw - w * 0.3, -hd - w * 0.3, a * 0.42], [-hw - w, -hd - w, 0]];
     for (const [u, v, al] of R) for (const [su, sv] of [[1, 0.55], [0.55, 1], [-0.55, 1], [-1, 0.55], [-1, -0.55], [-0.55, -1], [0.55, -1], [1, -0.55]]) { const e = al === a ? 1 : 0, k = w * 0.45 * (1 - e), U = Math.abs(u), V = Math.abs(v), x = Math.sign(su) * (Math.abs(su) < 1 ? Math.max(0, U - k) : U), z = Math.sign(sv) * (Math.abs(sv) < 1 ? Math.max(0, V - k) : V), X = mx + x * C - z * Si, Z = mz + x * Si + z * C; p.push(X, hoch(X, Z), Z); c.push(1, 1, 1, al); }
     for (let i = 1; i < 7; i++) ix.push(i0, i0 + i + 1, i0 + i); for (const o of [0, 8]) for (let i = 0; i < 8; i++) { const q = (i + 1) % 8; ix.push(i0 + o + i, i0 + o + q, i0 + o + 8 + i, i0 + o + q, i0 + o + 8 + q, i0 + o + 8 + i); }
@@ -105,7 +105,7 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
   const baender = sonnenbaender(); welt.add(baender);
   // trees
   { const g = new THREE.Mesh(gruen.geometrie(), ls); g.name = 'b_buesche'; g.castShadow = g.receiveShadow = true; welt.add(g); }
-  { const r = lcg(3), sorten = [baum(1), baum(2), baum(3)], orte = [...BAEUME, [18.6, 84], [-8.6, 82], [52, 80], [-20, -80], [30, -74], [48, -78]];
+  { const r = lcg(3), sorten = [baum(1), baum(2), baum(3)], orte = [...BAEUME, [-8.6, 82], [-20, -80], [30, -74], [48, -78]];
     sorten.forEach((nah, i) => { const M4 = orte.filter((_, n) => n % 3 === i).map(([x, z]) => { const s = 0.98 + ((x * 7 + z * 13) % 5 + 5) % 5 * 0.05; return new THREE.Matrix4().compose(new THREE.Vector3(x, BORD, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.round(x * 3 + z) * Math.PI / 2), new THREE.Vector3(s, s, s)); });
       const macht = (g, weit) => g.map((q, k) => { const im = new THREE.InstancedMesh(q, k ? ls : stoff, M4.length); im.name = 'b_baum_' + (k ? 'laub' : 'stamm') + i + weit; M4.forEach((m, j) => im.setMatrixAt(j, m)); im.computeBoundingSphere(); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; welt.add(im); return im; }); ferne.baeume(M4, macht(nah, ''), macht(baum(i + 1, true), '_fern')); });
     // fallen leaves: thin at the trees, thicker along the kerb

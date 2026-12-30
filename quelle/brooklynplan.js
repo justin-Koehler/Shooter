@@ -7,7 +7,7 @@ import { Wegnetz } from './wegnetz.js';
 import { planOben, DACH, dachHoehe } from './brooklynoben.js';
 import { planUnten, STATION, loch } from './brooklynuntenplan.js';
 import { planHof, platten } from './brooklynhof.js';
-import { planArena } from './brooklynarena.js';
+import { planArena, SUEDTOR } from './brooklynarena.js';
 
 export const GRENZE_B = { x0: -74, x1: 56.4, z0: -73, z1: 75 };
 export const STRASSE_B = { halb: 6, geh: 11, querNord: -46, querSued: -34, gehNord: -51, gehSued: -29 };
@@ -69,7 +69,7 @@ export const HAEUSER = [
   { id: 'k5', vorn: 'w', x: 11, z: -97, w: 16, d: 14, n: 3, farbe: '#9c4431', sims: '#3a3558', laden: 'buch', treppe: 1, kulisse: true },
   { id: 'k6', vorn: 'o', x: -11, z: 105, w: 15, d: 13, n: 4, farbe: '#9a4230', sims: '#1f5a78', laden: 'cafe', treppe: 1, tank: true, kulisse: true },
   { id: 'k7', vorn: 'o', x: -11, z: 90, w: 15, d: 13, n: 3, farbe: '#bd6040', sims: '#6a3f52', laden: 'buch', treppe: 1, kulisse: true },
-  { id: 'k8', vorn: 'n', x: 26, z: 104, w: 18, d: 14, n: 4, farbe: '#a8472f', sims: '#176a70', laden: 'lager', treppe: 1, tank: true, kulisse: true },
+  { id: 'k8', vorn: 'n', x: 26, z: 142, w: 18, d: 14, n: 4, farbe: '#a8472f', sims: '#176a70', laden: 'lager', treppe: 1, tank: true, kulisse: true },
   { id: 'k9', vorn: 'o', x: -88, z: -51, w: 26, d: 14, n: 4, farbe: '#a24330', sims: '#6a3f52', laden: 'lager', treppe: 1, tank: true, kulisse: true },
   // the corner between Water Street and the cross street
   { id: 'e1', vorn: 's', x: 26, z: -7.6, w: 14, d: 12, n: 3, farbe: '#dc7050', sims: '#176a70', laden: 'fisch', treppe: 1, tank: true, seite: 'lrh', a: GASSE_A, erker: 3, eingang: true },
@@ -118,7 +118,7 @@ export const DINGE_B = mit([
   ['zeitungsstand', 23.9, 50.4, Math.PI / 2], ['cafe_tisch', -12, 21, 0], ['cafe_tisch', -12.2, 24.4, 0.7], ['cafe_tisch', -10, 27.4, 0.3], ['blumenkuebel', -10, 29.4, 0], ['blumenkuebel', -10, 18.8, 0], ['fahrradstaender', -11.2, -5, Math.PI / 2],
   ['muellsack_haufen', -7.6, 5, 0.6], ['muellsack_haufen', -27, 41, 1.6], ['kiste_stapel', -28, 24, 0.2], ['fass_gruppe', -43.6, 20, 0], ['palette', -42, -2, 0.4], ['rohrstapel', -41, 44, 0.1], ['kiste_holz', -26.6, 14, 0.2],
   ['briefkasten', -20, -51 + 1.4, 0], ['papierkorb', -40.2, -47.6, 0], ['hydrant', -48, -47.4, 0], ['blumenkuebel', 16, -49.8, 0], ['cafe_tisch', 31, -49, 0.4], ['muellsack_haufen', -60, -31, 0],
-  ['fass', 32, 70, 0], ['kiste_stapel', 53, 69, 0], ['kiste_holz', 52.6, 65, 0.5], ['palette', 33, 63, 0], ['werkzeugkiste', 44, 70.6, Math.PI], ['bauzaun', -3, 73.6, 0], ['bauzaun', 1, 73.6, 0], ['bauzaun', 5, 73.6, 0],
+  ['fass', 32, 70, 0], ['kiste_stapel', 53, 69, 0], ['kiste_holz', 52.6, 65, 0.5], ['palette', 33, 63, 0], ['werkzeugkiste', 47, 70.6, Math.PI], ['bauzaun', -3, 73.6, 0], ['bauzaun', 1, 73.6, 0], ['bauzaun', 5, 73.6, 0],
 ]);
 // cover for fights (area D): the last three concrete barriers, far apart; everything else is in brooklynhof.js (hindernisse); [x, z, turn]
 export const SPERREN = [[-38, -37.6, Math.PI / 2], [36, -40, Math.PI / 2], [38.5, -4.6, 1.24]];
@@ -198,7 +198,7 @@ export function planeBrooklyn() {
   const D = DEPOT, dk = (x0, x1, z0, z1, y0 = 0, y1 = D.h) => k(x0, x1, z0, z1, y0, y1, { haus: true, art: 'ziegel' });
   let x = D.x0; for (const [a, b] of D.tore) { dk(x, a, D.z0, D.z0 + 0.5); dk(a, b, D.z0, D.z0 + 0.5, D.torH); x = b; } dk(x, D.x1, D.z0, D.z0 + 0.5);
   dk(D.x0, D.x0 + 0.5, D.z0, D.westtor[0]); dk(D.x0, D.x0 + 0.5, D.westtor[1], D.z1); dk(D.x0, D.x0 + 0.5, D.westtor[0], D.westtor[1], D.torH);
-  dk(D.x0, D.x1, D.z1 - 0.5, D.z1); dk(D.x1 - 0.5, D.x1, D.z0, D.z1); dk(D.x0, D.x1, D.z0, D.z1, D.h - 0.4, D.h + 0.6);
+  dk(D.x0, SUEDTOR[0], D.z1 - 0.5, D.z1); dk(SUEDTOR[1], D.x1, D.z1 - 0.5, D.z1); dk(SUEDTOR[0], SUEDTOR[1], D.z1 - 0.5, D.z1, SUEDTOR[3]); dk(D.x1 - 0.5, D.x1, D.z0, D.z1); dk(D.x0, D.x1, D.z0, D.z1, D.h - 0.4, D.h + 0.6);
   const spiegel = [], haken = [], magnet = [];
   for (const [sx, sz] of D.saeulen) k(sx - 0.35, sx + 0.35, sz - 0.35, sz + 0.35, 0, D.h, { art: 'stahl', stahl: true });
   k(WACHE_AUTO[0] - 1.25, WACHE_AUTO[0] + 1.25, 54, WACHE_AUTO[1] + 3.7, 0, 2.6, { art: 'stahl', stahl: true });   // tail of the fire engine; the rest of it is the third CONTAINER_B box
@@ -268,8 +268,9 @@ export function planeBrooklyn() {
   haken.push({ x: 43, y: 7.4, z: 44.2, r: 9 }, { x: 37, y: 8.4, z: 58, r: 9 }, { x: 49, y: 8.4, z: 58, r: 9 });
   for (const [z, sd] of WARTUNG) { const o = anLinie(z), q = sd * (HB.halb + 1.4); haken.push({ x: o.x + o.nx * q, y: 4.95, z: o.z + o.nz * q, r: 9 }); }
   const mehr = [planOben, planUnten, planHof, planArena].map((f) => f({ k, kaesten, haken, spiegel, magnet }));   // each part of the level brings its own boxes and paths
-  // edges
-  k(B.x0 - 1, B.x0, -60, -20, -2, 12, { rand: true }); k(B.x0, 60, B.z1, B.z1 + 1, -2, 12, { rand: true }); k(B.x1, B.x1 + 1, -60, 80, -2, 12, { rand: true }); k(-12, 12, B.z0 - 1, B.z0, -2, 12, { rand: true });
+  // edges; the field reaches further south only between the railway and the river (brooklynarena.js)
+  const grenze = Object.assign({ ...B }, ...mehr.map((q) => q.grenze));
+  k(B.x0 - 1, B.x0, -60, -20, -2, 12, { rand: true }); k(B.x0, 17.95, B.z1, B.z1 + 1, -2, 12, { rand: true }); k(B.x1, B.x1 + 1, -60, grenze.z1 + 1, -2, 12, { rand: true }); k(-12, 12, B.z0 - 1, B.z0, -2, 12, { rand: true });
 
   const m = (x, z) => [biege(x, z), z], K = HAEUSER.find((h) => h.durch), kl = lage(K), kt = K.w * 0.44 + 0.85, kp = (z) => { const p = kl.welt(kt, z); return [p.x, p.z]; };
   const netz = new Wegnetz({
@@ -286,10 +287,10 @@ export function planeBrooklyn() {
     const rx = p.x - b.cx, rz = p.z - b.cz; return Math.abs(rx * b.c + rz * b.s) < b.hw + r && Math.abs(-rx * b.s + rz * b.c) < b.hd + r;
   });
   const autos = AUTOS_B.map(([, ax, az, a]) => ({ x: ax, z: az, a }));
-  const punkte = netz.punkte(5).filter((p) => p.x > B.x0 + 3 && p.x < B.x1 - 2 && p.z > B.z0 + 3 && p.z < B.z1 - 3 && !inKasten(p) && autos.every((a) => Math.hypot(a.x - p.x, a.z - p.z) > 3.4) && Math.hypot(p.x - 1.5, p.z - 68) > 12);
+  const punkte = netz.punkte(5).filter((p) => p.x > B.x0 + 3 && p.x < B.x1 - 2 && p.z > B.z0 + 3 && p.z < grenze.z1 - 3 && !inKasten(p) && autos.every((a) => Math.hypot(a.x - p.x, a.z - p.z) > 3.4) && Math.hypot(p.x - 1.5, p.z - 68) > 12);
   // parts for the minimap (same words as lichtgrau.js)
-  const teile = [{ art: 'boden', umriss: [{ x: B.x0, z: B.z0 }, { x: 57, z: B.z0 }, { x: 57, z: B.z1 }, { x: B.x0, z: B.z1 }] }, { art: 'strasse', punkte: [B.z1, 44, 34, 24, 14, 4, -6, -16, -29, B.z0].map((z) => ({ x: mitte(z), z })), breite: 12 }, { art: 'strasse', punkte: [QUERGASSE.a, QUERGASSE.b].map(([x, z]) => ({ x, z })), breite: 6.4 }, { art: 'strasse', punkte: [{ x: B.x0, z: -40 }, { x: 57, z: -40 }], breite: 12 }, ...mehr.flatMap((q) => q.teile || [])];
+  const teile = [{ art: 'boden', umriss: [{ x: B.x0, z: B.z0 }, { x: 57, z: B.z0 }, { x: 57, z: B.z1 }, { x: B.x0, z: B.z1 }] }, ...mehr.filter((q) => q.boden).map((q) => ({ art: 'boden', umriss: q.boden })), { art: 'strasse', punkte: [B.z1, 44, 34, 24, 14, 4, -6, -16, -29, B.z0].map((z) => ({ x: mitte(z), z })), breite: 12 }, { art: 'strasse', punkte: [QUERGASSE.a, QUERGASSE.b].map(([x, z]) => ({ x, z })), breite: 6.4 }, { art: 'strasse', punkte: [{ x: B.x0, z: -40 }, { x: 57, z: -40 }], breite: 12 }, ...mehr.flatMap((q) => q.teile || [])];
   const ziele = { station: { x: 33, z: 20 }, bodega: { x: -17.5, z: 54.6 }, kurve: { x: mitte(-24), z: -24 }, platz: { x: 34, z: 12 }, gasse: { x: 45, z: -4.5 }, cafe: { x: kp(-7)[0], z: kp(-7)[1] }, unterbahn: { x: 13.5 + mitte(24), z: 24 }, depot: { x: 43, z: 58 }, gleise: { x: 0, z: -68 }, hof: { x: -33, z: 20 }, ...Object.assign({}, ...mehr.map((q) => q.ziele)) };
-  _p = { teile, kaesten, netz, punkte, inKasten, grenze: { ...B }, start: { x: 1.5, z: 68, blick: { x: -0.5, z: 0 } }, stuetzen, linie, haken, spiegel, magnet, ziele, innen: mehr.flatMap((q) => q.innen || []) };
+  _p = { teile, kaesten, netz, punkte, inKasten, grenze, start: { x: 1.5, z: 68, blick: { x: -0.5, z: 0 } }, stuetzen, linie, haken, spiegel, magnet, ziele, innen: mehr.flatMap((q) => q.innen || []) };
   return _p;
 }

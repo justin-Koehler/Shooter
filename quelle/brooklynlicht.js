@@ -37,7 +37,7 @@ export function sonnenbaender() {
 // The sun stands still, so the city's shadows are drawn once and kept: one map over the whole section instead of a new
 // one around the player in every picture. Only what stands in the city counts; everything that moves gets a soft spot
 // (Bodenschatten). fest.neu() draws the map again, for example after something big has been destroyed.
-const MITTE = new THREE.Vector3(12, 0, 10), WEITE = 88;
+const MITTE = new THREE.Vector3(12, 0, 10), WEITE = 88, SUED = 126;   // SUED: the map reaches further along the river, down to the Transit Depot
 export function festerSchatten(welt, ferne) {
   let karte = null, faellig = true; const klein = new THREE.WebGLRenderTarget(1, 1), dir = new THREE.Vector3();
   return {
@@ -47,7 +47,7 @@ export function festerSchatten(welt, ferne) {
       if (!faellig && karte && karte === sh.map && s.castShadow && sh.mapSize.x === groesse && dir.dot(himmel.dir) > 0.99999) return false;
       if (sh.map && sh.mapSize.x !== groesse) { sh.map.dispose(); sh.map = null; }
       s.castShadow = true; sh.mapSize.set(groesse, groesse); himmel.weite = WEITE; himmel.texel = 2 * WEITE / groesse;
-      const c = sh.camera; c.left = c.bottom = -WEITE; c.right = c.top = WEITE; c.near = 500; c.far = 900; c.updateProjectionMatrix();
+      const c = sh.camera; c.left = -SUED; c.bottom = -WEITE; c.right = c.top = WEITE; c.near = 500; c.far = 900; c.updateProjectionMatrix();
       sh.radius = groesse === 4096 ? 2.2 : 1.4; sh.bias = -0.0008; himmel.schritt(0, kamera, MITTE); dir.copy(himmel.dir);
       if (ferne) ferne.voll();
       const aus = scene.children.filter((o) => o.visible && o !== welt && !o.isLight && !o.userData.stehtFest); for (const o of aus) o.visible = false;
