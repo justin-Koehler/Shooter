@@ -30,7 +30,7 @@ export function baueChalk(c) {
   // ---------- Spraydose: ein kurzer Kegel Farbe. Trifft sie Gegner, werden sie nass; trifft sie den Boden, wird er bunt
   const gross = (g) => g.boss || g.a.schwer || g.art === 'koloss' || g.art === 'goliath' || g.a.r > 1;
   function spruehe() {
-    const N = CHALK.spray; blick(); farbNr = (farbNr + (Math.random() < 0.3 ? 1 : 0)) % 3; const L = gefecht.kegel(_o, _d, N.weit, N.winkel); let tot = false;
+    const N = CHALK.spray; blick(); gefecht.zielhilfe(_o, _d); farbNr = (farbNr + (Math.random() < 0.3 ? 1 : 0)) % 3; const L = gefecht.kegel(_o, _d, N.weit, N.winkel); let tot = false;
     for (const g of L) { S().treffe(g, N.schaden, false, false, 0.2); bild.klecksAn(g, farbNr); if (g.leben <= 0) { tot = true; continue; } if (nass.treffer(g)) markiert(g); if (!(g.a.flug > 1)) male(g.k.x, g.k.y, g.k.z); }
     if (L.length) { anzeige.treffer(false, tot); if (tot) klang.marker(true); }
     const a = gefecht.abfrage(_o, _d, N.weit), weit = a.art === 'welt' || a.art === 'robot' ? a.t : N.weit; bild.muendung(kamera, _p); bild.sprueh(_p, _d, farbNr, weit);
