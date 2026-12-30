@@ -7,7 +7,8 @@ import { ShaderChunk, ShaderLib } from 'three';
 // shared by all materials (a plain object is passed by reference): x look 0..1, y size of a drawing dot in pixels,
 // z halftone, w hatching
 export const COMIC = { x: 1, y: 1, z: 1, w: 1 };
-export const comicAus = (suche) => new URLSearchParams(suche || '').get('comic') === '0';
+// ?comic=0: the plain look without any of this code, for before/after pictures and for measuring
+export const comicAus = () => typeof location !== 'undefined' && new URLSearchParams(location.search).get('comic') === '0';
 
 const KOPF = `
 #define COMIC
@@ -25,6 +26,7 @@ function setze(chunk, vor) {
   // the steps must be known before the first use: put the head in front of the RE functions
   ShaderChunk[chunk] = KOPF + neu;
 }
+if (!comicAus()) {
 setze('lights_physical_pars_fragment', vorher);
 setze('lights_lambert_pars_fragment', vorher);
 
@@ -35,19 +37,22 @@ ShaderChunk.opaque_fragment = `
 	#if NUM_DIR_LIGHTS > 0
 		cSonne = max( dot( directionalLights[ 0 ].color, vec3( 0.3333 ) ), 0.05 );
 	#endif
-	float cL = clamp( cLicht / cSonne, 0.0, 1.0 ), cAn = uComic.x, cWeit = length( vViewPosition );
+	float cL = clamp( ( cLicht / cSonne - 0.14 ) / 0.8, 0.0, 1.0 ),   // a cast shadow still lets 14 % through (himmel.js)
+		 cAn = uComic.x, cWeit = length( vViewPosition );
 	vec3 cEigen = outgoingLight - totalEmissiveRadiance;
 	// coloured shadows: the same brightness, but blue-violet
 	float cSchatten = 1.0 - smoothstep( 0.0, 0.42, cL );
 	float cGrau = dot( cEigen, vec3( 0.2126, 0.7152, 0.0722 ) );
-	cEigen = mix( cEigen, mix( cEigen, vec3( cGrau ), 0.22 ) * vec3( 1.02, 1.08, 1.72 ), cSchatten * cAn );
+	// what is blue already gets no more blue but calms down (petrol steel and cool asphalt must not turn ultramarine)
+	float cBlau = smoothstep( 1.05, 1.9, cEigen.b / max( cGrau, 0.001 ) );
+	cEigen = mix( cEigen, mix( cEigen, vec3( cGrau ), 0.2 + 0.24 * cBlau ) * mix( vec3( 1.04, 1.06, 1.6 ), vec3( 1.14, 1.16, 1.12 ), cBlau ), cSchatten * cAn );
 	// drawn tone: dots at the turn of the light, strokes in the deep. Only near enough to read, never on small screens' scale
 	vec2 cP = gl_FragCoord.xy / uComic.y;
 	float cNah = ( 1.0 - smoothstep( 18.0, 46.0, cWeit ) ) * cAn;
 	#ifndef COMIC_GLATT
 	{
 		vec2 q = mat2( 0.7071, -0.7071, 0.7071, 0.7071 ) * cP / 5.0; float d = length( fract( q ) - 0.5 );
-		float ton = ( 1.0 - smoothstep( 0.14, 0.6, cL ) ) * smoothstep( 0.12, 0.24, cL );
+		float ton = ( 1.0 - smoothstep( 0.14, 0.6, cL ) ) * smoothstep( 0.03, 0.14, cL );
 		float r = 0.52 * sqrt( ton ), punkt = ton > 0.01 ? 1.0 - smoothstep( r - 0.12, r + 0.04, d ) : 0.0;
 		cEigen *= mix( vec3( 1.0 ), vec3( 0.66, 0.62, 0.86 ), punkt * cNah * uComic.z * 0.8 );
 		float tief = cSchatten * smoothstep( 0.1, 0.02, cGrau );
@@ -63,5 +68,7 @@ ShaderChunk.opaque_fragment = `
 }
 #endif
 ` + ShaderChunk.opaque_fragment;
+
+}
 
 for (const n of ['physical', 'standard', 'lambert']) ShaderLib[n].uniforms.uComic = { value: COMIC };

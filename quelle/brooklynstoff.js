@@ -2,12 +2,13 @@
 // one for the ground, leaves with their own light, and the sign atlas.
 import * as THREE from 'three';
 import { G as GM, WIND } from './material.js';
+import { HAEUSER } from './brooklynplan.js';
 
 const RAUSCH = `
   float hz( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * .1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
   float rz( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( hz( i ), hz( i + vec2( 1, 0 ) ), f.x ), mix( hz( i + vec2( 0, 1 ) ), hz( i + vec2( 1, 1 ) ), f.x ), f.y ); }`;
 // rooms have their own soft light (bodega, depot): no real lamps needed
-const RAUMLICHT = 'vec3 raumlicht( vec3 p ) { if ( p.x > -23.7 && p.x < -11.25 && p.z > 48.3 && p.z < 61.7 && p.y < 3.96 ) return vec3( 0.85, 0.66, 0.42 ) * ( 0.5 + 0.12 * p.y ); if ( p.x > 30.4 && p.x < 55.6 && p.z > 44.4 && p.z < 71.6 && p.y < 9.2 ) return vec3( 0.5, 0.43, 0.34 ) * ( 0.45 + 0.05 * p.y ); return vec3( 0.0 ); }\n';
+const RAUMLICHT = 'vec3 raumlicht( vec3 p ) { if ( p.x > -23.7 && p.x < -11.25 && p.z > 48.3 && p.z < 61.7 && p.y < 3.96 ) return vec3( 0.85, 0.66, 0.42 ) * ( 0.5 + 0.12 * p.y ); if ( p.x > 30.4 && p.x < 55.6 && p.z > 44.4 && p.z < 71.6 && p.y < 9.2 ) return vec3( 0.5, 0.43, 0.34 ) * ( 0.45 + 0.05 * p.y ); CAFE return vec3( 0.0 ); }\n'.replace('CAFE', () => { const h = HAEUSER.find((q) => q.durch), z = (v) => v.toFixed(4); return `{ vec2 k = p.xz - vec2( ${z(h.x)}, ${z(h.z)} ); vec2 q = vec2( k.x * ${z(Math.cos(h.a))} - k.y * ${z(Math.sin(h.a))}, k.x * ${z(Math.sin(h.a))} + k.y * ${z(Math.cos(h.a))} ); if ( q.x > 0.3 && q.x < ${z(h.w - 0.3)} && q.y < -0.25 && q.y > ${z(-h.d + 0.3)} && p.y < 3.96 ) return vec3( 0.8, 0.58, 0.34 ) * ( 0.5 + 0.12 * p.y ); }`; });
 const WELT_V = (s) => s.replace('#include <common>', '#include <common>\nattribute float aStoff; flat varying float vStoff; varying vec3 vWP; varying vec3 vWN;')
   .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStoff = aStoff; vWP = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vWN = normalize( mat3( modelMatrix ) * objectNormal );');
 
@@ -20,42 +21,38 @@ export function bauStoff() {
       flat varying float vStoff; varying vec3 vWP; varying vec3 vWN; uniform float uFenster, uAnteil;
       const float RAUH[ 11 ] = float[ 11 ]( 0.92, 0.78, 0.8, 0.5, 0.52, 0.1, 1.0, 0.95, 0.85, 0.9, 1.0 ); const float METALL[ 11 ] = float[ 11 ]( 0.0, 0.0, 0.0, 0.12, 0.35, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0 );
       float rauhPlus = 0.0; ` + RAUMLICHT + ` vec3 innenLicht = vec3( 0.0 );` + RAUSCH + `
+      // painted bricks: calm colour, single bricks and small groups stand out in three clear tones
       vec3 ziegelwand( vec3 c, vec2 q ) {
-        vec2 st = vec2( q.x / 0.33, q.y / 0.115 ); float reihe = floor( st.y ); st.x += mod( reihe, 2.0 ) * 0.5; vec2 id = floor( st ), f = fract( st );
-        float fein = clamp( 1.25 - fwidth( st.y ) * 1.5, 0.0, 1.0 ), h = hz( id );
-        float kante = smoothstep( 0.0, 0.07, f.x ) * smoothstep( 1.0, 0.95, f.x ) * smoothstep( 0.0, 0.16, f.y ) * smoothstep( 1.0, 0.88, f.y );
-        vec3 stein = c * ( 0.76 + 0.44 * h ) * mix( vec3( 1.0 ), vec3( 1.14, 0.98, 0.84 ), step( 0.78, hz( id + 7.0 ) ) ) * mix( vec3( 1.0 ), vec3( 0.68, 0.6, 0.66 ), step( 0.93, hz( id + 3.0 ) ) ) * mix( 0.9, 1.16, f.y );
-        return mix( c * 0.97, mix( c * 0.52 + vec3( 0.045, 0.034, 0.028 ), stein, kante ), fein );
-      }`)
+        vec2 st = vec2( q.x / 0.52, q.y / 0.19 ); float reihe = floor( st.y ); st.x += mod( reihe, 2.0 ) * 0.5; vec2 id = floor( st ), f = fract( st );
+        float fein = clamp( 1.3 - fwidth( st.y ) * 1.6, 0.0, 1.0 ), h = hz( id ), feld = smoothstep( 0.5, 0.56, rz( q * vec2( 0.36, 0.5 ) + 11.0 ) + 0.16 * ( h - 0.5 ) );
+        float kante = smoothstep( 0.0, 0.035, f.x ) * smoothstep( 1.0, 0.965, f.x ) * smoothstep( 0.0, 0.1, f.y ) * smoothstep( 1.0, 0.9, f.y );
+        vec3 stein = c * ( h > 0.86 ? 1.2 : h < 0.16 ? 0.8 : 1.0 ) * ( 1.0 + 0.1 * smoothstep( 0.72, 0.8, f.y ) );
+        return mix( c, mix( mix( c, c * vec3( 0.7, 0.62, 0.72 ), 0.35 + 0.55 * feld ), mix( c, stein, 0.3 + 0.7 * feld ), kante ), fein );
+      }
+      float pinsel( vec2 q ) { return smoothstep( 0.42, 0.58, rz( q * vec2( 0.5, 0.17 ) + 0.35 * rz( q * 1.3 ) ) ); }   // broad brush strokes, two tones`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       int stoff = int( vStoff + 0.5 ); vec3 eigen = diffuseColor.rgb;
       { vec3 nn = normalize( vWN ), an = abs( nn ); float u = an.y > 0.6 ? vWP.x : an.x > an.z ? vWP.z : vWP.x, v = an.y > 0.6 ? vWP.z : vWP.y; vec2 q = vec2( u, v );
-        vec3 c = eigen; float wolke = rz( q * 0.24 + 3.0 ), strich = rz( vec2( u + v * 0.35, v - u * 0.2 ) * vec2( 0.8, 2.4 ) );
+        vec3 c = eigen;
         if ( stoff == 5 ) {
           vec3 w = floor( vWP / vec3( 1.55, 3.35, 1.55 ) ); float hh = hz( w.xz + w.y * 5.1 ), y = fract( ( vWP.y - 5.25 ) / 3.35 ), s = u * 0.8 + v * 0.62 + hh * 3.0;
           c = mix( vec3( 0.035, 0.07, 0.1 ), vec3( 0.13, 0.25, 0.33 ), smoothstep( 0.0, 0.7, y ) );
           float a1 = fract( s * 0.55 ); c = mix( c, vec3( 0.42, 0.6, 0.68 ), 0.5 * smoothstep( 0.6, 0.62, a1 ) * smoothstep( 0.76, 0.74, a1 ) + 0.3 * smoothstep( 0.82, 0.83, a1 ) * smoothstep( 0.88, 0.87, a1 ) );
-          if ( hh > 0.45 ) c = mix( c, vec3( 0.62, 0.55, 0.42 ) * ( 0.8 + 0.2 * sin( u * 26.0 ) ), step( 0.32 + 0.3 * hz( w.xz + 2.0 ), y ) * 0.85 );   // blinds
+          if ( hh > 0.45 ) c = mix( c, ( hz( w.zx + w.y * 2.3 ) > 0.6 ? vec3( 0.55, 0.2, 0.13 ) : hz( w.xz * 2.1 + w.y ) > 0.55 ? vec3( 0.25, 0.4, 0.42 ) : vec3( 0.62, 0.55, 0.42 ) ) * ( 0.8 + 0.2 * sin( u * 26.0 ) ), step( 0.32 + 0.3 * hz( w.xz + 2.0 ), y ) * 0.85 );   // blinds
           if ( hz( w.xz * 1.7 + w.y ) > 0.8 ) innenLicht = vec3( 1.0, 0.6, 0.27 ) * ( 0.16 + 0.3 * uFenster ) * ( 0.5 + 0.6 * y );
           if ( uFenster > 0.0 ) innenLicht += vec3( 1.0, 0.68, 0.36 ) * step( 1.0 - uAnteil, hz( w.xz + w.y * 7.1 ) ) * uFenster * 0.5;
         } else if ( stoff != 6 ) {
-          if ( stoff == 0 ) {
-            c = mix( vec3( dot( c, vec3( 0.4, 0.45, 0.15 ) ) ), c, 0.6 ) * vec3( 0.95, 0.97, 0.96 );
-            c = ziegelwand( c * ( 0.9 + 0.2 * wolke ), q );
-            c = mix( c, c * vec3( 0.66, 0.6, 0.64 ), smoothstep( 0.58, 0.82, rz( q * vec2( 0.45, 0.12 ) + 31.0 ) ) * 0.55 );       // soot runs
-            c = mix( c, c * 1.12 + vec3( 0.075, 0.06, 0.045 ), smoothstep( 0.72, 0.86, rz( q * 0.33 + 57.0 ) + 0.12 * rz( q * 3.0 ) ) * 0.6 );   // washed-out patches
+          float strichP = pinsel( vec2( u + v * 0.3, v - u * 0.15 ) );
+          if ( stoff == 0 ) { c = pow( c, vec3( 0.9 ) ) * vec3( 1.12, 1.0, 1.02 ); c = ziegelwand( c * mix( 0.95, 1.05, strichP ), q ); }
+          else if ( stoff == 3 || stoff == 4 ) {   // enamel: two calm tones; the petrol steel chips in a few clear flakes
+            c *= mix( 0.92, 1.07, strichP );
+            if ( eigen.g > eigen.r * 1.8 && abs( eigen.g - eigen.b ) < eigen.g * 0.4 && eigen.g > 0.05 ) { float a = rz( q * 0.9 + 5.0 ) * 0.7 + rz( q * 3.1 ) * 0.3, k = smoothstep( 0.745, 0.75, a ), rand = smoothstep( 0.728, 0.733, a ) - k; c = mix( mix( c, c * 1.7, rand ), vec3( 0.5, 0.2, 0.09 ), k ); }
           }
-          if ( stoff == 3 || stoff == 4 ) {   // paint on steel: rust eats in from noise, more near the ground
-            float rost = rz( q * 1.1 + 5.0 ) * 0.55 + rz( q * 4.3 ) * 0.32 + rz( q * 13.0 ) * 0.13, gr = stoff == 3 && eigen.g > eigen.r * 1.5 && eigen.g > eigen.b * 1.2 ? 0.655 - 0.07 * smoothstep( 1.5, 0.0, vWP.y ) : 0.8;
-            float r1 = smoothstep( gr, gr + 0.02, rost ); c = mix( c * mix( 1.0, 1.25, smoothstep( gr - 0.05, gr, rost ) * ( 1.0 - r1 ) ), mix( vec3( 0.32, 0.12, 0.05 ), vec3( 0.55, 0.25, 0.1 ), rz( q * 9.0 ) ), r1 ); rauhPlus = r1 * 0.4;
-            c *= 0.88 + 0.24 * strich;
-          }
-          if ( stoff == 2 ) c *= 0.82 + 0.36 * ( an.y > 0.6 ? 0.25 + 0.6 * hz( vec2( floor( u / 0.19 ), floor( v / 1.9 + hz( vec2( floor( u / 0.19 ), 1.0 ) ) ) ) ) - 0.35 * step( fract( u / 0.19 ), 0.07 ) : rz( vec2( u * 22.0, v * 1.6 ) ) );
-          if ( stoff == 9 || stoff == 1 ) { c *= 0.9 + 0.2 * strich; c = mix( c, c * vec3( 0.72, 0.68, 0.66 ), smoothstep( 0.6, 0.85, rz( q * vec2( 1.6, 0.5 ) + 9.0 ) ) * 0.4 ); }
-          if ( stoff == 7 ) c *= 0.85 + 0.3 * rz( q * 1.7 );
-          c *= mix( vec3( 0.93, 0.92, 0.99 ), vec3( 1.06, 1.03, 0.97 ), wolke );
-          c *= mix( vec3( 0.86, 0.84, 0.9 ), vec3( 1.05, 1.02, 0.97 ), smoothstep( 0.0, 14.0, vWP.y ) );
-          if ( stoff != 8 ) c *= mix( vec3( 0.66, 0.63, 0.66 ), vec3( 1.0 ), smoothstep( 0.0, 1.1, vWP.y + 0.4 * ( strich - 0.5 ) ) );
+          else if ( stoff == 2 ) { float br = an.y > 0.6 ? floor( u / 0.26 ) : floor( v / 0.24 ), fu = an.y > 0.6 ? fract( u / 0.26 ) : 0.5; c *= 0.88 + 0.24 * hz( vec2( br, floor( ( an.y > 0.6 ? v : u ) / 2.3 + hz( vec2( br, 1.0 ) ) ) ) ); c *= mix( 0.62, 1.0, smoothstep( 0.0, 0.05, fu ) ); }
+          else if ( stoff == 10 ) c *= mix( 0.86, 1.12, smoothstep( 0.45, 0.55, rz( q * 2.2 ) ) );
+          else c *= mix( 0.95, 1.05, strichP );
+          // painted light: warm at the top, blue-violet at the foot
+          if ( stoff != 8 ) { c *= mix( vec3( 0.9, 0.87, 1.02 ), vec3( 1.07, 1.03, 0.97 ), smoothstep( 0.5, 15.0, vWP.y ) ); c *= mix( vec3( 0.7, 0.64, 0.86 ), vec3( 1.0 ), smoothstep( 0.0, 1.5, vWP.y ) ); }
         }
         diffuseColor.rgb = stoff == 6 ? vec3( 0.0 ) : c; }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = min( 1.0, RAUH[ stoff ] + rauhPlus );').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = METALL[ stoff ];')
@@ -74,25 +71,25 @@ export function grundStoff() {
       float riss( vec2 p ) { p += ( vec2( rz( p * 0.9 ), rz( p * 0.9 + 9.0 ) ) - 0.5 ) * 1.6; float a = abs( rz( p * 0.23 + 4.0 ) - 0.5 ); return smoothstep( 0.0045, 0.0, a ) * step( 0.52, rz( p * 0.11 + 20.0 ) ); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       int stoff = int( vStoff + 0.5 ); float nassen = 0.0;
-      { vec2 q = vWP.xz; vec3 c = diffuseColor.rgb; float gross = rz( q * 0.13 ), mittel = rz( q * 0.7 + 7.0 ), fein = rz( q * 9.0 ), korn = rz( q * 38.0 ), nah = clamp( 1.0 - fwidth( q.x ) * 14.0, 0.0, 1.0 );
-        if ( stoff == 0 || stoff == 3 || stoff == 4 ) {
-          vec3 a = vec3( 0.235, 0.205, 0.175 ) * ( 0.82 + 0.42 * gross ) * ( 0.9 + 0.2 * mittel );
-          vec2 fl = floor( q / vec2( 5.3, 7.1 ) + 0.3 ), fi = fract( q / vec2( 5.3, 7.1 ) + 0.3 ); if ( hz( fl ) > 0.78 ) a *= mix( 1.0, 0.7, step( 0.12, fi.x ) * step( fi.x, 0.62 ) * step( 0.2, fi.y ) * step( fi.y, 0.7 ) );   // repaired patches
+      { vec2 q = vWP.xz; vec3 c = diffuseColor.rgb; float gross = rz( q * 0.13 ), mittel = rz( q * 0.7 + 7.0 ), fein = rz( q * 9.0 ), nah = clamp( 1.0 - fwidth( q.x ) * 14.0, 0.0, 1.0 );
+        float ton = smoothstep( 0.44, 0.56, gross + 0.12 * ( mittel - 0.5 ) );
+        if ( stoff == 0 || stoff == 3 || stoff == 4 ) {   // cool blue-grey road, two painted tones, a few clear patches and cracks
+          vec3 a = vec3( 0.118, 0.142, 0.196 ) * mix( 0.9, 1.1, ton );
+          vec2 fl = floor( q / vec2( 5.3, 7.1 ) + 0.3 ), fi = fract( q / vec2( 5.3, 7.1 ) + 0.3 ); if ( hz( fl ) > 0.84 ) a *= mix( 1.0, 0.8, step( 0.12, fi.x ) * step( fi.x, 0.62 ) * step( 0.2, fi.y ) * step( fi.y, 0.7 ) );
           float mitte = q.y > 44.0 || q.y < -29.0 ? 0.0 : 3.75 * ( 1.0 - cos( ( 44.0 - q.y ) / 73.0 * 6.2831853 ) );
-          float spur = smoothstep( 0.9, 0.0, abs( abs( abs( q.x - mitte ) - 3.0 ) - 0.8 ) ) * step( abs( q.x - mitte ), 6.0 ); a *= 1.0 + 0.1 * spur;
-          a *= mix( 1.0, 0.8 + 0.45 * korn, nah ); a = mix( a, vec3( 0.035 ), riss( q ) * 0.75 );
-          float ab = smoothstep( 0.44, 0.6, rz( q * 3.1 + 2.0 ) * 0.55 + fein * 0.3 + korn * 0.15 );
-          c = stoff == 0 ? a : mix( c * ( 0.86 + 0.2 * mittel ), a * 1.5, ab * 0.8 );
-          nassen = smoothstep( 0.62, 0.72, gross * 0.7 + mittel * 0.3 ) * uNass;
+          float spur = smoothstep( 0.75, 0.45, abs( abs( abs( q.x - mitte ) - 3.0 ) - 0.8 ) ) * step( abs( q.x - mitte ), 6.0 ); a *= 1.0 + 0.1 * spur;
+          a *= mix( 1.0, 0.93 + 0.14 * step( 0.5, rz( q * 14.0 ) ), nah ); a = mix( a, vec3( 0.03, 0.035, 0.06 ), riss( q ) * 0.8 );
+          float ab = smoothstep( 0.6, 0.62, rz( q * 2.6 + 2.0 ) * 0.7 + fein * 0.3 );
+          c = stoff == 0 ? a : mix( c, a * 1.4, ab );
+          nassen = smoothstep( 0.66, 0.68, gross * 0.7 + mittel * 0.3 ) * uNass;
         } else if ( stoff == 1 || stoff == 5 || stoff == 6 ) {
-          vec2 g = stoff == 5 ? vec2( 2.0 ) : vec2( stoff == 6 ? 3.5 : 1.62 ), id = floor( q / g ), f = fract( q / g ); vec2 k = min( f, 1.0 - f ) * g; float fuge = smoothstep( 0.0, 0.035, min( k.x, k.y ) );
-          c *= ( 0.84 + 0.26 * hz( id ) ) * ( 0.88 + 0.24 * mittel ) * mix( 1.0, 0.92 + 0.16 * korn, nah ); c = mix( c * 0.42, c * ( 1.0 + 0.16 * smoothstep( 0.12, 0.03, min( k.x, k.y ) ) ), stoff == 5 ? max( fuge, 0.6 ) : fuge );
-          c = mix( c, c * 0.62, smoothstep( 0.7, 0.8, rz( q * 1.3 + 40.0 ) ) * 0.5 ); c = mix( c, c * 0.5, step( 0.9955, hz( floor( q * 9.0 ) ) ) * nah );   // stains, old gum
-        } else if ( stoff == 2 ) {
-          vec2 st = q / vec2( 0.34, 0.2 ); st.x += mod( floor( st.y ), 2.0 ) * 0.5; vec2 id = floor( st ), f = fract( st ) - 0.5; float r2 = pow( abs( f.x * 2.0 ), 4.0 ) + pow( abs( f.y * 2.0 ), 4.0 );
-          float fern = clamp( fwidth( st.y ) * 1.4, 0.0, 1.0 ); c *= mix( mix( 0.55, ( 0.8 + 0.34 * hz( id ) ) * ( 1.08 - 0.25 * r2 ), smoothstep( 1.0, 0.7, r2 ) ), 0.86, fern ); c = mix( c, vec3( 0.13, 0.19, 0.06 ), smoothstep( 0.62, 0.8, mittel ) * smoothstep( 0.6, 1.0, r2 ) * 0.7 * ( 1.0 - fern ) );
-          nassen = smoothstep( 0.68, 0.76, gross ) * uNass;
-        } else { c *= ( 0.7 + 0.6 * mittel ) * ( 0.8 + 0.4 * fein ); }
+          vec2 g = stoff == 5 ? vec2( 2.4 ) : vec2( stoff == 6 ? 4.5 : 2.1 ), id = floor( q / g ), f = fract( q / g ); vec2 k = min( f, 1.0 - f ) * g; float d = min( k.x, k.y ), h = hz( id ), fuge = smoothstep( 0.015, 0.04, d );
+          c *= ( h > 0.8 ? 1.09 : h < 0.2 ? 0.9 : 1.0 ) * mix( 0.96, 1.04, ton ); c = mix( c * vec3( 0.5, 0.46, 0.62 ), c * ( 1.0 + 0.12 * smoothstep( 0.13, 0.09, d ) ), stoff == 5 ? max( fuge, 0.6 ) : fuge );
+        } else if ( stoff == 2 ) {   // big rounded paving stones in three tones
+          vec2 st = q / vec2( 0.62, 0.4 ); st.x += mod( floor( st.y ), 2.0 ) * 0.5; vec2 id = floor( st ), f = fract( st ) - 0.5; float r2 = pow( abs( f.x * 2.0 ), 5.0 ) + pow( abs( f.y * 2.0 ), 5.0 ), h = hz( id );
+          float fern = clamp( fwidth( st.y ) * 1.4, 0.0, 1.0 ); vec3 stein = c * ( h > 0.8 ? 1.1 : h < 0.22 ? 0.88 : 1.0 ) * ( 1.0 + 0.08 * step( 0.2, f.y ) ); c = mix( mix( c * vec3( 0.6, 0.55, 0.7 ), stein, smoothstep( 1.0, 0.8, r2 ) ), c * 0.95, fern ) * mix( 0.96, 1.05, ton );
+          nassen = smoothstep( 0.72, 0.74, gross ) * uNass;
+        } else c *= mix( 0.85, 1.12, ton );
         diffuseColor.rgb = c * mix( vec3( 1.0 ), vec3( 0.62 ), nassen ); }`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * raumlicht( vWP );').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix( stoff == 0 ? 0.88 : 0.8, 0.12, nassen );');
   };
@@ -103,7 +100,7 @@ export function grundStoff() {
 // leaves: soft cluster cards, lit as one round crown, light shining through from behind
 export function laubBild() {
   const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 26; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * 42, h = 200 + r() * 55 | 0; x.save(); x.translate(64 + Math.cos(a) * d, 64 + Math.sin(a) * d); x.rotate(r() * 6.28); x.fillStyle = `rgb(${h},${h},${h})`; x.beginPath(); x.moveTo(-17, 0); x.quadraticCurveTo(-2, -13, 17, 0); x.quadraticCurveTo(-2, 13, -17, 0); x.fill(); x.restore(); }
+  x.fillStyle = '#fff'; x.fillRect(0, 0, 10, 10); for (let i = 0; i < 13; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * 34, h = 216 + (r() * 3 | 0) * 19; x.save(); x.translate(64 + Math.cos(a) * d, 64 + Math.sin(a) * d); x.rotate(r() * 6.28); x.fillStyle = `rgb(${h},${h},${h})`; x.beginPath(); x.moveTo(-27, 0); x.quadraticCurveTo(-4, -23, 27, 0); x.quadraticCurveTo(-4, 23, -27, 0); x.fill(); x.restore(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 export function laubStoff(bild) {

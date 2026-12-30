@@ -8,21 +8,19 @@ export function limousine(f, farbe, taxi = false) {
   const c = F(farbe), hell = F(farbe, 1.12), SCHWARZ = F('#17191c'), CHROM = F('#b9bfc2'), GLAS = F('#1d2f3a');
   // body: rings along the car, each from sill to belt line [x, bottom, belt, half width]
   const R = [[-2.6, 0.42, 0.74, 0.8], [-2.52, 0.3, 0.92, 0.88], [-1.9, 0.26, 0.98, 0.94], [-1.2, 0.24, 0.96, 0.95], [0.9, 0.24, 0.93, 0.95], [1.3, 0.26, 0.92, 0.94], [2.2, 0.28, 0.82, 0.9], [2.52, 0.32, 0.72, 0.82], [2.6, 0.42, 0.64, 0.76]];
-  const ring = ([x, u, o, h]) => { const m = u + (o - u) * 0.62; return [[h * 0.93, u], [h, u + 0.12], [h * 1.005, m], [h * 0.95, o - 0.05], [h * 0.86, o]].map(([z, y]) => [x, y, z]); };
-  for (let i = 0; i + 1 < R.length; i++) {
-    const a = ring(R[i]), b = ring(R[i + 1]);
-    for (const s of [1, -1]) for (let j = 0; j + 1 < a.length; j++) { const q = (p) => [p[0], p[1], p[2] * s]; f.quad(q(a[j]), q(b[j]), q(b[j + 1]), q(a[j + 1]), j > 1 ? hell : c, S.lack, [0, j > 2 ? 1 : 0, s]); }
-    const o = a[4], p = b[4]; f.quad([o[0], o[1], o[2]], [p[0], p[1], p[2]], [p[0], p[1], -p[2]], [o[0], o[1], -o[2]], hell, S.lack, [0, 1, 0]);
-  }
-  for (const [r, s] of [[R[0], -1], [R.at(-1), 1]]) { const g = ring(r); f.quad([g[0][0], g[0][1], -g[0][2]], [g[0][0], g[0][1], g[0][2]], [g[4][0], g[4][1], g[4][2]], [g[4][0], g[4][1], -g[4][2]], c, S.lack, [s, 0, 0]); }
+  // one smooth skin from sill over the bonnet to the other sill; rows between the rings by a soft curve
+  const Z = [[-1, 0], [-1.03, 0.2], [-1.05, 0.42], [-1.05, 0.62], [-1.01, 0.82], [-0.93, 0.95], [-0.78, 1], [-0.4, 1.02], [0, 1.03], [0.4, 1.02], [0.78, 1], [0.93, 0.95], [1.01, 0.82], [1.05, 0.62], [1.05, 0.42], [1.03, 0.2], [1, 0]], X = [];
+  for (let i = 0; i + 1 < R.length; i++) for (let k = 0; k < 4; k++) { const u = k / 4, a = R[Math.max(0, i - 1)], b = R[i], q = R[i + 1], e = R[Math.min(R.length - 1, i + 2)]; X.push(b.map((_, n) => { const m0 = (q[n] - a[n]) / 2, m1 = (e[n] - b[n]) / 2, w = u * u, v = w * u; return n ? (2 * v - 3 * w + 1) * b[n] + (v - 2 * w + u) * m0 + (3 * w - 2 * v) * q[n] + (v - w) * m1 : b[0] + (q[0] - b[0]) * u; })); } X.push(R.at(-1));
+  const G = X.map(([x, u, o, h]) => Z.map(([z, y]) => [x, u + (o - u) * y, z * h * 0.96])); f.haut(G, (i, j) => (j > 3 && j < 13 ? hell : c), S.lack, -1);
+  for (const [g, s] of [[G[0], -1], [G.at(-1), 1]]) for (let j = 0; j < 8; j++) f.quad(g[j], g[j + 1], g[15 - j], g[16 - j], j > 3 ? hell : c, S.lack, [s, 0, 0]);
   f.k(-2.4, 2.4, 0.16, 0.3, -0.8, 0.8, SCHWARZ, S.metall, 'o');
   // cabin: body-coloured frame, dark panes a little proud of it
   const y0 = 0.92, y1 = 1.42, B = [-1.62, 1.16, 0.83], D = [-1.02, 0.36, 0.67];
   const e = (x, y, z) => [x, y, z], mix = (a, b, t) => a.map((q, i) => q + (b[i] - q) * t);
-  const flaeche = (a, b, cc, d, aus, teile) => { f.quad(a, b, cc, d, c, S.lack, aus); for (const [u0, u1] of teile) { const P = (u, v) => mix(mix(a, b, u), mix(d, cc, u), v).map((q, i) => q + aus[i] * 0.012); f.quad(P(u0, 0.08), P(u1, 0.08), P(u1, 0.88), P(u0, 0.88), GLAS, S.glas, aus); } };
+  const flaeche = (a, b, cc, d, aus, teile) => { f.quad(a, b, cc, d, c, S.lack, aus); for (const [u0, u1] of teile) { const P = (u, v) => mix(mix(a, b, u), mix(d, cc, u), v).map((q, i) => q + aus[i] * 0.012); f.quad(P(u0, 0.1), P(u1, 0.1), P(u1, 0.84), P(u0, 0.84), GLAS, S.glas, aus); } };
   for (const s of [1, -1]) flaeche(e(B[0], y0, B[2] * s), e(B[1], y0, B[2] * s), e(D[1], y1, D[2] * s), e(D[0], y1, D[2] * s), [0, 0.2, s], [[0.12, 0.46], [0.5, 0.88]]);
   flaeche(e(B[1], y0 - 0.02, B[2]), e(B[1], y0 - 0.02, -B[2]), e(D[1], y1, -D[2]), e(D[1], y1, D[2]), [1, 0.6, 0], [[0.06, 0.94]]); flaeche(e(B[0], y0, B[2]), e(B[0], y0, -B[2]), e(D[0], y1, -D[2]), e(D[0], y1, D[2]), [-1, 0.6, 0], [[0.08, 0.92]]);
-  f.k(D[0] - 0.04, D[1] + 0.04, y1 - 0.02, y1 + 0.05, -D[2] - 0.02, D[2] + 0.02, hell, S.lack, 'u', 0.045);
+  f.k(D[0] - 0.04, D[1] + 0.04, y1 - 0.05, y1 + 0.09, -D[2] - 0.04, D[2] + 0.04, hell, S.lack, 'u', 0.09);
   // wheels in dark arches
   for (const x of [-1.62, 1.6]) for (const s of [1, -1]) f.mit(new f.m.constructor().makeRotationX(Math.PI / 2 * s).setPosition(x, 0.35, 0.72 * s), () => { f.zyl(0, 0, 0, 0.225, 0.44, 0.44, 18, SCHWARZ, S.stoff); f.zyl(0, 0, 0.1, 0.26, 0.35, 0.34, 18, F('#202225'), S.stoff); f.zyl(0, 0, 0.2, 0.275, 0.22, 0.2, 14, CHROM, S.metall); f.zyl(0, 0, 0.2, 0.29, 0.07, 0.06, 8, F('#6d7478'), S.metall); });
   // bumpers, grille, lamps, plates, mirrors, door lines and handles
@@ -35,7 +33,7 @@ export function limousine(f, farbe, taxi = false) {
     for (const x of [-0.42, 0.6]) f.k(x - 0.1, x + 0.1, 0.76, 0.8, s * 0.96 - 0.015, s * 0.96 + 0.015, CHROM, S.metall);
     if (taxi) for (let i = 0; i < 17; i++) f.k(-0.98 + i * 0.108, -0.98 + (i + 1) * 0.108, i % 2 ? 0.6 : 0.65, i % 2 ? 0.65 : 0.7, s * 0.962 - 0.004, s * 0.962 + 0.004, SCHWARZ, S.putz);
   }
-  if (taxi) { f.k(-0.62, -0.02, y1 + 0.05, y1 + 0.08, -0.4, 0.4, SCHWARZ, S.metall); f.k(-0.42, -0.22, y1 + 0.08, y1 + 0.25, -0.36, 0.36, F('#ffce57'), S.leucht, '', 0.02); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const z = -0.24 + i * 0.16, x = s > 0 ? -0.22 : -0.424; f.k(x, x + 0.004, y1 + 0.12, y1 + 0.21, z - 0.045, z + 0.045, SCHWARZ, S.putz); } }
+  if (taxi) { f.k(-0.62, -0.02, y1 + 0.08, y1 + 0.12, -0.4, 0.4, SCHWARZ, S.metall); f.k(-0.42, -0.22, y1 + 0.12, y1 + 0.36, -0.36, 0.36, F('#ffce57'), S.leucht, '', 0.02); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const z = -0.24 + i * 0.16, x = s > 0 ? -0.22 : -0.424; f.k(x, x + 0.004, y1 + 0.17, y1 + 0.31, z - 0.045, z + 0.045, SCHWARZ, S.putz); } }
 }
 
 function beet(f, [x, z, w, d], r) {   // stone planter with a hedge: chest-high cover
@@ -43,7 +41,7 @@ function beet(f, [x, z, w, d], r) {   // stone planter with a hedge: chest-high 
   f.k(x0, x1, BORD, BORD + 0.5, z0, z1, st, S.stein, 'uo'); for (const [a, b, c, e] of [[x0 - 0.06, x1 + 0.06, z0 - 0.06, z0 + 0.3], [x0 - 0.06, x1 + 0.06, z1 - 0.3, z1 + 0.06], [x0 - 0.06, x0 + 0.3, z0 + 0.3, z1 - 0.3], [x1 - 0.3, x1 + 0.06, z0 + 0.3, z1 - 0.3]]) f.k(a, b, BORD + 0.5, BORD + 0.64, c, e, F('#cdbd9f'), S.stein, '', 0.03);
   f.quad([x0, BORD + 0.55, z0], [x1, BORD + 0.55, z0], [x1, BORD + 0.55, z1], [x0, BORD + 0.55, z1], F('#4a3524'), S.gras, [0, 1, 0]);
   const lang = Math.max(w, d), n = Math.round(lang / 0.55), quer = d > w;
-  for (let i = 0; i < n; i++) for (const s of [-1, 1]) { const u = -lang / 2 + 0.5 + i * (lang - 1) / (n - 1), v = s * (Math.min(w, d) / 2 - 0.62), R = 0.4 + r() * 0.12; f.kugel(quer ? x + v : x + u, BORD + 0.82 + r() * 0.08, quer ? z + u : z + v, R, 7, F(['#5f7d2c', '#6f8a30', '#4f6f2b'][r() * 3 | 0]), S.gras, 0.95); if (r() < 0.7) for (let j = 0; j < 4; j++) { const a = r() * 6.3, q = R * 0.8; f.kugel((quer ? x + v : x + u) + Math.cos(a) * q, BORD + 1.05 + r() * 0.16, (quer ? z + u : z + v) + Math.sin(a) * q, 0.06 + r() * 0.03, 5, F(['#f0a21c', '#e4572e', '#f5d04a'][r() * 3 | 0]), S.stoff); } }
+  for (let i = 0; i < n; i++) for (const s of [-1, 1]) { const u = -lang / 2 + 0.5 + i * (lang - 1) / (n - 1), v = s * (Math.min(w, d) / 2 - 0.62), R = 0.4 + r() * 0.12; f.kugel(quer ? x + v : x + u, BORD + 0.82 + r() * 0.08, quer ? z + u : z + v, R * 1.08, 12, F(['#6fae34', '#86bf3a', '#4f9a3a'][r() * 3 | 0]), S.gras, 0.9); if (r() < 0.7) for (let j = 0; j < 4; j++) { const a = r() * 6.3, q = R * 0.8; f.kugel((quer ? x + v : x + u) + Math.cos(a) * q, BORD + 1.05 + r() * 0.16, (quer ? z + u : z + v) + Math.sin(a) * q, 0.09 + r() * 0.04, 7, F(['#f0a21c', '#e4572e', '#f5d04a'][r() * 3 | 0]), S.stoff); } }
 }
 function achteck(f, x, z, y0, y1, a, c, st, innen = 0) {   // eight-sided ring or slab, apothem a
   const R = (q) => q / Math.cos(Math.PI / 8), p = (i, q, y) => { const w = (i + 0.5) * Math.PI / 4; return [x + Math.cos(w) * R(q), y, z + Math.sin(w) * R(q)]; };
@@ -78,7 +76,7 @@ function garage(f, w, h, farbe) {   // roller gate with frame, lamp above
 }
 // shops under the railway and the catwalk; local x along the line (north), local z = right of it (east)
 function baueUnterbahn(zelle, schilder, r) {
-  const V = LADEN_H, l = V.lang / 2, HOLZ = F('#8a5a38'), GRUEN = '#2f6b55', STAHL = F('#7d868a');
+  const V = LADEN_H, l = V.lang / 2, HOLZ = F('#8a5a38'), GRUEN = '#12727c', STAHL = F('#7d868a');
   const FARBE = { taco: ['#b5402a', ['#d8432c', '#f6e6c4']], halle: ['#1f5a50', ['#2f7f6a', '#f2e8cf']], blumen: ['#6a3558', ['#d9738f', '#f8ead8']] };
   for (const L of LAEDEN_H) {
     const o = anLinie(L.z), [lk, mk] = FARBE[L.art], c = F(lk), offen = L.art === 'halle';

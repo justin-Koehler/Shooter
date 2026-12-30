@@ -32,6 +32,12 @@ export class Form {
     const n = [nx, ny, nz], i = this._ecke(a, n, col, st); this._ecke(b, n, col, st); this._ecke(c, n, col, st); this._ecke(d, n, col, st);
     this.i.push(i, i + 1, i + 2, i, i + 2, i + 3);
   }
+  // smooth skin over a grid of points [row][column]; aus: +1 or -1 turns it to face outward; farbe(row, column)
+  haut(G, farbe, st, aus = 1) {
+    const i0 = this.s.length, n = G.length, m = G[0].length, d = (a, b) => [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const u = d(G[Math.max(0, i - 1)][j], G[Math.min(n - 1, i + 1)][j]), v = d(G[i][Math.max(0, j - 1)], G[i][Math.min(m - 1, j + 1)]), k = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = (Math.hypot(...k) || 1) * aus; this._ecke(G[i][j], k.map((q) => q / l), farbe(i, j), st); }
+    for (let i = 0; i + 1 < n; i++) for (let j = 0; j + 1 < m; j++) { const a = i0 + i * m + j, b = a + m; if (aus > 0) this.i.push(a, b, b + 1, a, b + 1, a + 1); else this.i.push(a, b + 1, b, a, a + 1, b + 1); }
+  }
   dreieck(a, b, c, col, st, aus) { this.quad(a, b, c, c, col, st, aus); }
   // box; ohne: string of faces to leave out (l r u o v h = -x +x -y +y +z -z); fase: painted-looking bevel on the upright and top edges
   k(x0, x1, y0, y1, z0, z1, col, st, ohne = '', fase = 0) {

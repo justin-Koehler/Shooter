@@ -48,18 +48,18 @@ export function glasriss(seed = 11, { arme = 11, streck = 1.5, dreh = -0.2, offe
     rand.push(a.p[0], mitte);
     // arm: thick at the rim, out to nothing
     const p = [a.p[0]]; for (let k = 1; k < a.p.length; k++) p.push(...zack(a.p[k - 1], a.p[k], 3, 0.24).slice(1));
-    const n = p.length - 1; linien.push({ p: p.map(um), w: p.map((_, j) => 0.0135 * Math.pow(1 - j / n, 0.85)) });
+    const n = p.length - 1; linien.push({ p: p.map(um), w: p.map((_, j) => 0.019 * Math.pow(1 - j / n, 0.85)) });
     // chords, thinner and rarer outwards; the shards between them
     for (let k = 1; k < 5; k++) {
-      if (r() < [0, 1, 0.75, 0.4, 0.2][k]) dazu(zack(a.p[k], b.p[k], 3, 0.16), 0.0042 - 0.0007 * k, 0.0034 - 0.0007 * k);
+      if (r() < [0, 1, 0.6, 0.15, 0][k]) dazu(zack(a.p[k], b.p[k], 3, 0.16), 0.0042 - 0.0007 * k, 0.0034 - 0.0007 * k);
       const innen = k === 1 ? [a.p[0], mitte, b.p[0]] : [a.p[k - 1], b.p[k - 1]];
       if (k < 3 || r() < 0.5) scherben.push({ p: [...innen, b.p[k], a.p[k]].map(um), ring: (k - 1) / 4 });
     }
     // fine forks
-    for (let k = 2; k < 6; k++) for (let f = 0; f < 2; f++) if (r() < 0.75) {
+    for (let k = 2; k < 6; k++) if (r() < 0.62) {
       const o = a.p[k - 1], z = a.p[k], t = r(), s = [o[0] + (z[0] - o[0]) * t, o[1] + (z[1] - o[1]) * t], wi = a.w + (r() < 0.5 ? -1 : 1) * (0.5 + 0.6 * r()), l = 0.07 + 0.15 * r();
-      const e = [s[0] + Math.cos(wi) * l, s[1] + Math.sin(wi) * l]; dazu(zack(s, e, 4, 0.3), 0.0045, 0);
-      if (r() < 0.6) { const w2 = wi + (r() - 0.5) * 1.6; dazu(zack(e, [e[0] + Math.cos(w2) * l * 0.6, e[1] + Math.sin(w2) * l * 0.6], 3, 0.3), 0.0018, 0); }
+      const e = [s[0] + Math.cos(wi) * l, s[1] + Math.sin(wi) * l]; dazu(zack(s, e, 4, 0.3), 0.0062, 0);
+      if (r() < 0.35) { const w2 = wi + (r() - 0.5) * 1.6; dazu(zack(e, [e[0] + Math.cos(w2) * l * 0.6, e[1] + Math.sin(w2) * l * 0.6], 3, 0.3), 0.0018, 0); }
     }
   });
   const R = rand.map(um);

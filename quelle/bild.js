@@ -28,10 +28,11 @@ const SCHLIFF = {
       vec3 c = vec3(texture2D(tDiffuse, vUv + saum).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - saum).b);
       // Stimmung (doku/stil.md): Schatten blauviolett und offen, Lichter golden, klare satte Farben
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-      vec3 ton = mix(vec3(0.97, 0.98, 1.09), vec3(1.05, 1.01, 0.94), smoothstep(0.1, 0.7, l));
+      vec3 ton = mix(vec3(0.99, 0.99, 1.04), vec3(1.05, 1.01, 0.94), smoothstep(0.1, 0.7, l));
       vec3 g = c * mix(vec3(1.0), ton, uStimmung);
       g += vec3(0.012, 0.014, 0.034) * uStimmung * (1.0 - smoothstep(0.0, 0.25, l));   // open shadows, never black
-      g = mix(vec3(dot(g, vec3(0.2126, 0.7152, 0.0722))), g, 1.0 + 0.2 * uStimmung * smoothstep(0.03, 0.3, l));
+      float satt = max(g.r, max(g.g, g.b)); satt = (satt - min(g.r, min(g.g, g.b))) / max(satt, 0.001);
+      g = mix(vec3(dot(g, vec3(0.2126, 0.7152, 0.0722))), g, 1.0 + uStimmung * smoothstep(0.03, 0.3, l) * (0.26 - 0.4 * satt));   // vibrance: pale colours gain, a red that is already red does not
       float winkel = atan(q.y, q.x), weit = length(q);
       // speed lines: cream strokes from the rim, redrawn twelve times a second like an animation on twos
       if (uTempo > 0.01) {
@@ -146,7 +147,7 @@ export class Bild {
     this.composer = null;
     this.stufe = null;
     this.schliff = null;
-    if (comicAus(window.location.search)) COMIC.x = 0;
+    if (comicAus()) COMIC.x = 0;
     this.wirkung = { treffer: 0, not: 0, stimmung: 1, sonne: { x: 0.5, y: 0.5, stark: 0 }, tempo: 0, riss: { x: 0.5, y: 0.5, stark: 0 } };   // von außen gesetzt; Treffer klingt von selbst ab
     this.skala = 1;          // share of the level's resolution (the frame-rate regulator in stufen.js sets it)
     this.schattenTakt = 1;   // 2: the shadow map is drawn every second frame only
