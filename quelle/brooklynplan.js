@@ -217,6 +217,7 @@ export function planeBrooklyn() {
       const aufFahrbahn = (px, pz) => (Math.abs(px - mitte(pz)) < S.halb + 0.7) || inGasse(px, pz, 0.6) || (pz < S.querSued + 0.7 && pz > S.querNord - 0.7);
       if (KARTE.gross || (Math.abs(cx) < 80 && Math.abs(cz) < 80)) for (let e = 0; e < 14 && aufFahrbahn(st.x, st.z); e += 0.5) { st.q = sd * (HB.stuetze + e); st.x = q.x + q.nx * st.q; st.z = q.z + q.nz * st.q; }
       if (aufFahrbahn(st.x, st.z) && Math.abs(st.x) < 80) continue;
+      if (KARTE.gross && DIAGONALEN[0][2].some((a, i, L) => { const b = L[i + 1]; if (!b) return false; const u = b[0] - a[0], v = b[1] - a[1], l = Math.hypot(u, v), t = ((st.x - a[0]) * u + (st.z - a[1]) * v) / l; return t > 0 && t < l && Math.abs((st.x - a[0]) * v - (st.z - a[1]) * u) / l < 8; })) continue;   // nor in Grand Avenue
       if (KARTE.gross || (st.z < 90 && st.x > -90)) {
         // keep them out of houses: no column inside a wall
         if (HAEUSER.some((h) => lage(h).drin(st.x, st.z, 0.5))) continue;

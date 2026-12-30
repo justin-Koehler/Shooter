@@ -78,6 +78,7 @@ for (const [n, p] of Object.entries(PUNKTE)) {
   const info = await s.evaluate(async ([p, nah, wert, uhr]) => {
     const S = window.__spiel, T = S.THREE, k = S.kamera;
     k.position.set(p[0], p[1], p[2]); k.lookAt(p[3], p[4], p[5]); k.updateMatrixWorld();
+    if (S.unterwegs) { for (let i = 0; i < 500; i++) S.unterwegs.vor(0.05, k, true, S.zeit); S.unterwegs.bild(1); }   // traffic and trains of the big map: 25 seconds on
     if (S.W.haeuser) { S.W.haeuser.letzte = null; S.W.haeuser.schritt(k.position); }
     if (S.W.leben) { S.W.leben.uhr = 0; S.W.leben.schritt(0.6, k.position); }
     const v = new T.Vector3(p[3] - p[0], 0, p[5] - p[2]).normalize().multiplyScalar(55).add(k.position); v.y = 0;
