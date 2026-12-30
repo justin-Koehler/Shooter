@@ -216,7 +216,7 @@ export class Kampagne {
     else if (d.typ === 'schleiche') { w.marke(d.ort); s.t = 0; if (w.ereignis) w.ereignis({ was: 'wachen', liste: d.wachen }); }
     else if (d.typ === 'lerne') { s.uhr = d.sekunden || 20; s.ab = w.uebung ? w.uebung(d.was) : null; if (d.ort) w.marke(d.ort); }
     else if (d.typ === 'sicher') this._sichere(nr);
-    else if (d.typ === 'zug' && w.ereignis) w.ereignis({ was: 'zugkampf' });
+    else if (d.typ === 'zug') { w.marke(null); if (w.ereignis) w.ereignis({ was: 'zugkampf' }); }
   }
 
   // The stage a step sets: things (bauen: [name, kind, x, z, life]) and own people who stand there in peace (stehen: [kind, x, z, look])
