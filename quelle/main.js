@@ -145,7 +145,7 @@ const url = new URLSearchParams(location.search);
 const fokus = fokusAn(location.search);
 const MISSIONEN = fokus ? fokusMissionen(ALLE_MISSIONEN) : ALLE_MISSIONEN;
 const KAPITEL = fokus ? ALLE_KAPITEL.slice(0, FOKUS.kapitel) : ALLE_KAPITEL;
-const HELDEN_BALD = [], ONLINE_VERSION = 1;   // two players only meet with the same number: raise it when a message of the online mode changes its meaning
+const HELDEN_BALD = ['button'], ONLINE_VERSION = 1;   // two players only meet with the same number: raise it when a message of the online mode changes its meaning
 const KAMPAGNE_SPEICHER = fokus ? FOKUS.speicher : 'kampagne';
 if (fokus) document.body.classList.add('fokus');
 import { Regie } from './szenenregie.js';
@@ -1134,7 +1134,7 @@ async function start() {
   };
 
   waehleHeld(url.get('held') ? gueltigerHeld(url.get('held'), HELDEN_ERLAUBT) : gueltigerHeld(merk.hol('held')));   // alte Speicherwerte (volta …) fallen auf Funke zurück
-  menue.ton = () => klang.tick(); menue.heldenListe = [...HELDEN_WAEHLBAR, ...HELDEN_BALD];
+  menue.ton = () => klang.tick(); menue.heldenListe = HELDEN_WAEHLBAR;   // the switch under the name offers no locked hero
   const schwBild = new SchwierigBild({ spiel: schw, menue, starte: () => { const z = schwBild.ziel; if (!z) { einstellInfo(); if (menue.vorher.length) menue.zurueck(); menue.pause(!!lauf.kampagne && lauf.kampagne.zustand === 'laeuft', schw.name); return; } gewaehlt = true; try { menue.tu(z.a, z.w); } finally { gewaehlt = false; } } });
   const zeigeAlt = menue.zeige.bind(menue); menue.zeige = (...a) => { zeigeAlt(...a); stufenton(); };
   menue.neueOrden = (L) => { const o = liesOrden(); for (const n of L) o[n] = (o[n] || 0) + 1; merk.setz('orden', JSON.stringify(o)); };
@@ -2375,7 +2375,7 @@ async function start() {
       leit.schritt(dt, k, lauf.art === 'kampagne' && !!lauf.marke && nd > 30 && spiel.zeit !== 'dunkel' && spiel.zeit !== 'stromlos');   // no lantern guidance while the power is out
       // missions on the small map: the same beam and golden cracks as in the open world (N shows the cracks again)
       if (lauf.art !== 'offen') {
-        weg.t += dt; const frei = document.documentElement.dataset.sicht !== 'voll', z = frei && lauf.art === 'kampagne' && !film && !regie.an ? lauf.marke : null, neu = '' + z !== weg.ziel, los = Math.hypot(spieler.vx, spieler.vz) > 1;
+        weg.t += dt; const frei = document.documentElement.dataset.sicht !== 'voll', z = frei && !film && !regie.an ? lauf.marke : null, neu = '' + z !== weg.ziel, los = Math.hypot(spieler.vx, spieler.vz) > 1;
         weg.still = los ? 0 : weg.still + dt; if (neu || eingabe.war('wo') || (los && weg.stand > 3)) weg.zeig = true; weg.stand = weg.still; weg.ziel = '' + z;
         Offenbild.prototype.fuehrung.call(weg, k, z, weg.zeig, (a, b) => raum.sicht(a[0], k.y + 0.5, a[2], b[0], k.y + 0.5, b[2])); weg.zeig = false;
       } else weg.g.visible = false;
