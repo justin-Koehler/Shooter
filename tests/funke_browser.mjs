@@ -57,7 +57,7 @@ r = await s.evaluate(() => { neu(); druck('waffe2'); laufe(0.3); const a = docum
 pruef('keine Axthaltung mehr auf 2 und Mausrad, Q zündet nichts', !r.a && !r.b && !r.weiss, JSON.stringify(r));
 // 5 Zündfunke
 r = await s.evaluate(() => { neu([['trooper', 2, 0], ['trooper', 3.5, 1.5], ['trooper', 9, 0]]); halte(); const G = X().gegner, v = G.map((g) => g.leben + (g.ruestung || 0)); X().zuende(G[0], 4); druck('nahkampf'); laufe(0.22, { je: halte }); window.__v = v; return { schaden: G.map((g, i) => Math.round(v[i] - g.leben - (g.ruestung || 0))), brand: G.map((g) => g.brand > 0) }; });
-pruef('Zündfunke: der Brennende explodiert, der Nachbar brennt, der Ferne nicht', r.schaden[0] > 150 && r.schaden[1] > 50 && r.brand[1] && r.schaden[2] < 5, JSON.stringify(r)); await bild('zuendfunke');
+pruef('Zündfunke: der Brennende explodiert, der Nachbar brennt, der Ferne nicht', r.schaden[0] > 150 && r.schaden[1] > 50 && r.brand[1] && r.schaden[2] < 5, JSON.stringify(r)); await bild('zuendfunke'); await s.evaluate(() => laufe(0.7)); await bild('zuendfunke2');
 r = await s.evaluate(() => { neu([['trooper', 3, 0]]); const h = []; __spiel.eingabe.tasten.add('KeyV'); druck('nahkampf'); laufe(1.2, { tasten: ['KeyV'], je: () => { halte(); h.push(X().gegner[0].leben + (X().gegner[0].ruestung || 0)); } }); return { erst: h.findIndex((q) => q < h[0]) }; });
 pruef('Axt gehalten schlägt sofort, kein Schmelzschlag', r.erst > 0 && r.erst < 25, JSON.stringify(r));
 // 6 Ablassen
@@ -77,7 +77,7 @@ r = await s.evaluate(() => {
     if (R.innen(x, 0.6, z) || R.innen(x, 1.5, z) || R.strahl(x, 1, z, 0, 1, 0, 12) || Math.abs(R.grund(x, z)) > 0.3) continue;
     for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, dx = -Math.sin(a), dz = -Math.cos(a), t = R.strahl(x, 1.3, z, dx, 0, dz, 5); if (t && t.t > 3 && t.kasten.y1 > 3 && t.kasten.dreh === undefined && !t.kasten.robot) spots.push([x, z, a, t.t]); }
   }
-  let n = 0; for (const [x, z, a] of spots) { if (++n > 160) break; S.breach.leeren(); B.neu(); S.spieler.setzeOrt(x, z, a); S.spieler.nick = 0; laufe(0.05); druck('umschalt'); laufe(0.35); if (S.breach.loecher.length) { window.__wand = [x, z, a]; const L = S.breach.loecher[0]; laufe(1.2); const weg = (k.x - L.x) * -L.nx + (k.z - L.z) * -L.nz; return { n, ort: [k.x, k.y, k.z].map((v) => +v.toFixed(1)), n_: [L.nx, L.nz], boden: k.boden, l: L.l, weg, ok: weg > L.l, frei: !R.innen(k.x, k.y + 1, k.z) }; } }
+  let n = 0; for (const [x, z, a] of spots) { if (++n > 160) break; S.breach.leeren(); B.neu(); S.spieler.setzeOrt(x, z, a); S.spieler.nick = 0; laufe(0.05); druck('umschalt'); laufe(0.35); if (S.breach.loecher.length) { window.__wand = [x, z, a]; const L = S.breach.loecher[0]; laufe(1.2); const weg = (k.x - L.x) * -L.nx + (k.z - L.z) * -L.nz; return { n, von: window.__wand.map((v) => +v.toFixed(2)), ort: [k.x, k.y, k.z].map((v) => +v.toFixed(1)), n_: [L.nx, L.nz], boden: k.boden, l: L.l, weg, ok: weg > L.l, frei: !R.innen(k.x, k.y + 1, k.z) }; } }
   return { n, spots: spots.length };
 });
 pruef('Breach bricht durch eine Hauswand und kommt dahinter frei heraus', r.ok && r.frei, JSON.stringify(r));

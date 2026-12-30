@@ -408,6 +408,7 @@ export class InfinityLauf extends PlatzLauf {
   schussEnde(traf, nr, p) { const P = this.P; if (nr > P.stat.kette) P.stat.kette = nr; if (!traf) P.wunder.daneben(p.x, p.y, p.z, this.d.gewehrSchaden() * this.faktor); }
   // Valkyrie
   wirfAxt(h, o, d) { const B = this.P.s.b; this.P.effekte.wirf(o, d, { schaden: h.schaden, brand: Math.max(2, h.brand), bumerang: !!B.bumerang, je: 1 + B.flipper }); }
+  get axtWeg() { return !!this.P.effekte.wurf; }   // die geworfene Axt ist noch unterwegs
   axtRuf() { const E = this.P.effekte; if (!E.wurf) return false; E.ruf(); return true; }
   // a round bounced off a wall at (x, y, z)
   abprall(x, y, z) { const P = this.P, n = P.s.b.scherben; if (n) P.wunder.streu(x, y, z, n, this.d.gewehrSchaden() * this.faktor * 0.35, 12); }

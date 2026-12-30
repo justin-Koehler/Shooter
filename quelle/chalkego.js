@@ -1,43 +1,57 @@
-// Chalks Hände und SCRIBBLER aus Blender (werkzeuge/blender/chalk_ego.py → modelle/chalk_ego.glb), mit gemalten Texturen.
-// Dazu: Farbe, die in der Dose schwappt und den Farbvorrat zeigt, und die Männchen, die er beim Warten in die Luft malt.
+// Chalks Hände und Spraydose aus Blender (werkzeuge/blender/chalk_ego.py → modelle/chalk_ego.glb), mit gemalten Texturen.
+// Teile: arm_r (Ausdruck „druck“: Zeigefinger drückt), dose, knopf (Sprühkopf), stand (Farbsäule, ihre Höhe ist der Farbvorrat), duese (hier tritt die Farbe aus), arm_l.
+// Dazu: Farbe, die in der Dose schwappt, der Dosenwechsel und die Männchen, die er beim Warten in die Luft malt.
 // Raum: +z zeigt nach vorn, +x nach links (Chalkbild dreht die Gruppe um 180 Grad). Die Kreidespitze der linken Hand ist der Ursprung.
 import * as THREE from 'three';
+import { DosenKram, radiergummi, glasMantel } from './chalkdose.js';
 
-const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-const DOSE = [0, -0.139, 0.04], HOCH = 0.064, _u = new THREE.Vector3(), _q = new THREE.Quaternion();
+const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ein = (x) => { x = klemm(x); return x * x * (3 - 2 * x); };
+const HOCH = 0.114, WEG = 0.0032, _u = new THREE.Vector3(), _q = new THREE.Quaternion();
 
 export class ChalkEgo {
-  constructor() {
+  constructor(arten, kosten) {
+    this.kram = new DosenKram(arten, kosten); this.gummi = radiergummi(); this.wechsel = 0; this.wurf = 0.35; this.stoss = [0, 0]; this.werte = { ulti: 0, bereit: false, gummi: 1, farbe: 100 };
     this.g = new THREE.Group(); this.g.rotation.y = Math.PI; this.links = new THREE.Group(); this.links.rotation.y = Math.PI; this.muendung = new THREE.Vector3(0, 0.1, 0.1);
-    this.kipp = [0, 0]; this.tempo = [0, 0]; this.fertig = false; this.g.visible = false; this.dose = new THREE.Group(); this.g.add(this.dose);
+    this.kipp = [0, 0]; this.tempo = [0, 0]; this.fertig = false; this.g.visible = false; this.dose = new THREE.Group(); this.g.add(this.dose); this.druck = 0; this.lage = [0.02, 0.06, 0, 0, 0.1];
     const U = this.U = { hoehe: { value: 1 }, kipp: { value: new THREE.Vector2() }, zeit: { value: 0 } };
-    const f = this.farbe = new THREE.MeshStandardMaterial({ roughness: 0.25, metalness: 0 }); f.customProgramCacheKey = () => 'chalk-farbe'; f.onBeforeCompile = (s) => {
+    const f = this.farbe = new THREE.MeshStandardMaterial({ roughness: 0.7, metalness: 0 }); f.customProgramCacheKey = () => 'chalk-farbe'; f.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, { uHoehe: U.hoehe, uKipp: U.kipp, uZeit: U.zeit });
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uHoehe, uZeit; uniform vec2 uKipp; varying vec3 vO; varying float vRand;')
         .replace('#include <begin_vertex>', `vec3 transformed = position; float oben = step(.5, position.y); vRand = oben;
           transformed.y = oben * clamp(uHoehe * ${HOCH} + dot(uKipp, position.xz) + sin(uZeit * 5. + position.x * 120.) * .0006, .0015, ${HOCH}); vO = transformed;`);
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uZeit; varying vec3 vO; varying float vRand;')
         .replace('#include <color_fragment>', `float a = atan(vO.z, vO.x), w = vO.y * 85. + sin(a * 2. + uZeit * .5) * .55 + sin(a * 3. - uZeit * .8 + vO.y * 160.) * .35; float s1 = smoothstep(-.12, .12, sin(w)), s2 = smoothstep(.55, .7, sin(w * .5 + 1.2));
-          diffuseColor.rgb = mix(mix(vec3(.02, .52, .47), vec3(.86, .06, .33), s1), vec3(.95, .47, .02), s2); diffuseColor.rgb += .25 * smoothstep(.93, 1., vRand);`)
-        .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * .28;');
+          diffuseColor.rgb = mix(mix(vec3(.0, .34, .31), vec3(.70, .015, .18), s1), vec3(.85, .30, .0), s2); diffuseColor.rgb += .12 * smoothstep(.93, 1., vRand);`)
+        .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * .10;');
     };
-    const z = new THREE.CylinderGeometry(0.0238, 0.0238, 1, 28, 1).translate(0, 0.5, 0), k = this.fluessig = new THREE.Mesh(z, f); k.position.set(...DOSE); k.position.y += 0.005; this.dose.add(k);
-    const glas = new THREE.Mesh(new THREE.CylinderGeometry(0.0262, 0.0262, 0.072, 28, 1, true), new THREE.MeshStandardMaterial({ color: 0xdff6ff, roughness: 0.06, metalness: 0.1, transparent: true, opacity: 0.2, depthWrite: false })); glas.position.set(DOSE[0], DOSE[1] + 0.037, DOSE[2]); this.dose.add(glas);
   }
   // Teile der GLB-Datei einsetzen
   setze(teile) {
-    for (const o of Object.values(teile)) o.traverse((m) => { if (!m.isMesh) return; const M = m.material; M.side = THREE.FrontSide; M.aoMap = M.metalnessMap; M.aoMapIntensity = 0.8; M.metalness = 0.85; M.defines = { ...M.defines, COMIC_FIGUR: 1 }; for (const t of [M.map, M.normalMap]) t.anisotropy = 4; });
-    this.g.add(teile.arm_r); this.vorlage = teile.dose; this.dose.add(teile.dose); this.links.add(teile.arm_l); this.g.traverse((o) => { o.frustumCulled = false; }); this.links.traverse((o) => { o.frustumCulled = false; }); this.g.visible = this.fertig = true;
+    for (const o of Object.values(teile)) o.traverse((m) => { if (!m.isMesh) return; const M = m.material; M.side = THREE.FrontSide; M.aoMap = M.metalnessMap; M.aoMapIntensity = 0.8; M.metalness = 0.85; M.defines = { ...M.defines, COMIC_FIGUR: 1 }; for (const t of [M.map, M.normalMap]) if (t) t.anisotropy = 4; });
+    const { dose, knopf, stand, duese } = teile; this.hand = teile.arm_r; this.g.add(teile.arm_r); this.dose.add(dose, knopf, stand);
+    this.knopf = knopf; this.ruhe = knopf.position.clone(); this.hoch = new THREE.Vector3(0, 1, 0).applyQuaternion(knopf.quaternion); this.muendung.copy(duese.position); this.saeule = stand; stand.scale.y = 1; stand.traverse((m) => { if (m.isMesh) m.material = this.farbe; });
+    // Glas, Skizzen, Krone und Radiergummi stehen auf der Dose; ein zweiter Radiergummi liegt in der linken Hand über der Kreide
+    this.kram.o.position.copy(dose.position); this.kram.o.quaternion.copy(dose.quaternion); this.g.add(this.kram.o); this.gummi.scale.setScalar(1.7); this.gummi.position.set(0, 0.014, 0.004); this.gummi.visible = false; this.links.add(this.gummi);
+    // Doodles Auftritt wirft eine ganze Dose: aufrecht, Boden im Ursprung
+    const v = this.vorlage = new THREE.Group(); for (const o of [dose, knopf]) { const m = o.clone(); m.position.set(0, 0, 0); m.quaternion.identity(); v.add(m); } v.add(glasMantel());
+     this.links.add(teile.arm_l); this.g.traverse((o) => { o.frustumCulled = false; }); this.links.traverse((o) => { o.frustumCulled = false; }); this.g.visible = this.fertig = true;
   }
   // voll: Farbvorrat 0..1, so hoch steht die Farbe in der Dose; kam/nah: Lage der Kamera und der Hände
-  schritt(dt, voll, kam, nah, kick) {
+  // sprueht: der Zeigefinger drückt den Sprühkopf. wechsel (0..1, bis wurf fliegt die alte Dose weg): ausholen, werfen, nach unten greifen, neue schütteln
+  schritt(dt, voll, kam, nah, kick, sprueht = false, rubbelt = false) {
+    this.druck += ((sprueht ? 1 : 0) - this.druck) * Math.min(1, dt * 26); if (this.fertig) { this.knopf.position.copy(this.ruhe).addScaledVector(this.hoch, -WEG * this.druck); this.hand.traverse((m) => { if (m.morphTargetInfluences) m.morphTargetInfluences[0] = this.druck; }); }
+    const W = this.wechsel; let [x, y, z, rx, rz] = this.lage, da = true;
+    if (W > 0 && W < this.wurf) { const v = W / this.wurf, aus = ein(v / 0.3) * ein((0.52 - v) / 0.2), ab = ein((v - 0.3) / 0.2); y += 0.075 * aus + 0.03 * ab * (1 - v) - 0.34 * ein((v - 0.55) / 0.45); z += -0.09 * aus + 0.12 * ab; x -= 0.05 * ab; rx += -0.5 * aus + 0.55 * ab; rz -= 0.35 * aus; da = v < 0.38; }
+    else if (W >= this.wurf && W < 1) { const v = (W - this.wurf) / (1 - this.wurf), hoch = ein((v - 0.08) / 0.24), s = ein((v - 0.34) / 0.1) * ein((1 - v) / 0.14), w = Math.sin(v * 46); y += -0.31 * (1 - hoch) + s * (0.022 + 0.026 * w); rx += 0.5 * (1 - hoch) + 0.2 * w * s; rz += 0.2 * s; kick += 1.7 * w * s; this.stoss[0] += w * s; }
+    this.dose.visible = da; for (const o of this.kram.o.children) if (o !== this.kram.haken) o.visible = da; this.g.position.set(x, y, z); this.g.rotation.set(rx, Math.PI, rz); this.gummi.visible = rubbelt;
     const h = this.U.hoehe; h.value += (voll - h.value) * Math.min(1, dt * 14);
     // die Farbe bleibt waagerecht und schwappt nach, wenn sich die Dose bewegt
-    this.U.zeit.value += dt; _q.copy(kam.quaternion).multiply(nah.quaternion).multiply(this.g.quaternion).invert(); _u.set(0, 1, 0).applyQuaternion(_q); const o = Math.max(0.5, _u.y), L = this.kamQ || (this.kamQ = kam.quaternion.clone()), P = this.kamP || (this.kamP = kam.position.clone());
+    this.U.zeit.value += dt; _q.copy(kam.quaternion).multiply(nah.quaternion).multiply(this.g.quaternion); if (this.saeule) _q.multiply(this.saeule.quaternion); _q.invert(); _u.set(0, 1, 0).applyQuaternion(_q); const o = Math.max(0.5, _u.y), L = this.kamQ || (this.kamQ = kam.quaternion.clone()), P = this.kamP || (this.kamP = kam.position.clone());
     const drehung = 2 * (L.y * kam.quaternion.w - L.w * kam.quaternion.y), sx = klemm(drehung, -0.2, 0.2), sz = klemm(kam.position.distanceTo(P), 0, 0.3); L.copy(kam.quaternion); P.copy(kam.position);
     const Z = [-_u.x / o, -_u.z / o], stoss = [sx * 26, sz * 5 * Math.sin(this.U.zeit.value * 9) + kick * 0.9], n = Math.min(4, Math.ceil(dt / 0.01)), d = Math.min(dt, 0.05) / Math.max(1, n);
     for (let j = 0; j < n; j++) for (let i = 0; i < 2; i++) { this.tempo[i] += ((Z[i] - this.kipp[i]) * 170 - this.tempo[i] * 5.5 + stoss[i] * 8) * d; this.kipp[i] = klemm(this.kipp[i] + this.tempo[i] * d, -1.1, 1.1); }
-    this.U.kipp.value.set(this.kipp[0], this.kipp[1]);
+    this.U.kipp.value.set(this.kipp[0] * 0.8, this.kipp[1] * 0.8);
+    this.kram.schritt(dt, { ...this.werte, rubbelt, oben: _u, stoss: [stoss[1] * 0.05 + this.stoss[0], -stoss[0] * 0.12] }); this.stoss[0] = 0;
   }
 }
 

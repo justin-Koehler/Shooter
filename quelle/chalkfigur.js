@@ -1,4 +1,4 @@
-// Chalk (Mateo Rivera) nach Justins Konzeptbild, ganz im Code gebaut: Figur, SCRIBBLER, Ego-Arm, Kreidehand.
+// Chalk (Mateo Rivera) nach Justins Konzeptbild, ganz im Code gebaut: Figur, Spraydose, Ego-Arm, Kreidehand.
 // Kleidung und Haut sind „Lofts“: Querschnitte entlang einer Achse, flach schattiert, damit der Stoff große kantige Falten wirft wie im Bild.
 // Gleiche Form wie Ballast (ballastfigur.js): { teile, kinder, pos, quat }, Eckpunktfarben, Blick nach +z. Linke Seite = +x.
 import * as THREE from 'three';
@@ -119,25 +119,15 @@ function bein(s) {
   return b;
 }
 
-// ---------- SCRIBBLER: Lauf nach +z, Griff im Ursprung. Kreidestift, Druckluftpistole und Spraydose, mit Klebeband geflickt
-function scribbler() {
-  const b = new Bau(), oct = (art, f, r0, r1, h, z, y = 0.062, n = 8) => b.dazu(art, f, new THREE.CylinderGeometry(r1, r0, h, n).rotateX(Math.PI / 2), [0, y, z]);
-  b.kasten('gummi', F.dunkel, 0.036, 0.112, 0.05, 0.012, [0, -0.025, -0.012], [0.28, 0, 0]); for (const y of [-0.045, -0.022, 0.0]) b.kasten('gummi', '#34303f', 0.04, 0.007, 0.05, 0.003, [0, y, -0.012 + y * 0.28], [0.28, 0, 0]); b.dazu('metall', F.metall, new THREE.TorusGeometry(0.024, 0.0045, 6, 14, Math.PI).rotateY(Math.PI / 2).rotateX(Math.PI), [0, 0.022, 0.04]); b.kasten('metall', F.gelb, 0.008, 0.026, 0.008, 0.003, [0, 0.012, 0.034], [-0.3, 0, 0]);
-  b.kasten('lack', '#3b3747', 0.056, 0.064, 0.2, 0.014, [0, 0.062, 0.04]); b.kasten('lack', '#4b465a', 0.04, 0.022, 0.15, 0.008, [0, 0.099, 0.03]); b.kasten('lack', F.pinkD, 0.0585, 0.02, 0.085, 0.005, [0, 0.07, -0.005]); b.kasten('gummi', F.dunkel, 0.03, 0.05, 0.034, 0.01, [0, 0.066, -0.068]); oct('metall', F.metall, 0.018, 0.018, 0.03, -0.092);
-  oct('metall', F.metall, 0.031, 0.031, 0.07, 0.17, 0.062, 12); oct('stoff', F.band, 0.0345, 0.0345, 0.03, 0.152, 0.062, 10); b.kasten('stoff', F.band, 0.061, 0.068, 0.024, 0.006, [0, 0.062, 0.098], [0, 0, 0.05]); b.kasten('stoff', '#c4b28e', 0.062, 0.069, 0.01, 0.004, [0, 0.062, 0.113], [0, 0.06, 0.02]); oct('gummi', F.dunkel, 0.036, 0.036, 0.02, 0.21, 0.062, 12);
-  // Kompressor oben, Schlauch, Aufkleber
-  b.rohr('metall', F.metall, 0.0125, 0.0125, 0.09, [0.022, 0.112, 0.06], [Math.PI / 2, 0, 0], 12); b.rohr('lack', F.gelb, 0.0135, 0.0135, 0.02, [0.022, 0.112, 0.08], [Math.PI / 2, 0, 0], 12); b.schlauch('gummi', F.hell, 0.0055, [[0.022, 0.112, 0.105], [0.036, 0.112, 0.14], [0.034, 0.088, 0.165], [0.028, 0.07, 0.17]]);
-  for (const s of [-1, 1]) { const kr = new Bau(); strich(kr, s > 0 ? F.gelb : F.kreide, krone(0, 0, 0.03), 0.0045, () => 0); b.dazu('stoff', s > 0 ? F.gelb : F.kreide, kr.arten.stoff[0], [s * 0.0288, 0.07, 0.055], [0, s * Math.PI / 2, 0]); b.dazu('stoff', F.hell, new THREE.CircleGeometry(0.0115, 7), [s * 0.0288, 0.047, 0.012], [0, s * Math.PI / 2, 0]); b.dazu('stoff', F.gelb, new THREE.CircleGeometry(0.0085, 6), [s * 0.0288, 0.081, 0.08], [0, s * Math.PI / 2, 0.4]); b.dazu('stoff', F.pink, new THREE.CircleGeometry(0.01, 5), [s * 0.0293, 0.082, -0.04], [0, s * Math.PI / 2, 0.8]); }
-  // Farbkammer: hängt vorn schräg darunter
-  const K = [0, -0.005, 0.105]; b.rohr('metall', F.metall, 0.027, 0.031, 0.018, [K[0], K[1] + 0.04, K[2]], [0, 0, 0], 16); b.rohr('gummi', F.dunkel, 0.032, 0.029, 0.014, [K[0], K[1] - 0.052, K[2]], [0, 0, 0], 16); b.rohr('glas', '#ffd9ea', 0.0295, 0.0295, 0.082, K, [0, 0, 0], 18); b.kasten('stoff', F.creme, 0.004, 0.03, 0.03, 0.001, [0.0295, K[1] + 0.012, K[2]]); b.kasten('stoff', F.creme, 0.004, 0.03, 0.03, 0.001, [-0.0295, K[1] + 0.012, K[2]]);
-  const farbe = new Bau(); farbe.rohr('lack', F.pink, 0.026, 0.026, 0.076, [0, 0.038, 0], [0, 0, 0], 16);
-  const d = new Bau(), D = (f, r0, r1, h, z, n = 12) => d.dazu('lack', f, new THREE.CylinderGeometry(r1, r0, h, n).rotateX(Math.PI / 2), [0, 0, z]); D(F.gelb, 0.034, 0.034, 0.022, 0); D(F.gelbD, 0.034, 0.024, 0.02, 0.02); D(F.gelb, 0.024, 0.02, 0.024, 0.041); D(F.kreide, 0.0155, 0.01, 0.02, 0.06); d.kugel('lack', F.pink, 0.007, [0.02, -0.026, 0.004]); d.kugel('lack', F.hell, 0.006, [-0.026, 0.018, 0.006]);
-  return { b, kinder: { farbe: farbe.fertig('farbe', [K[0], K[1] - 0.045, K[2]]), duese: d.fertig('duese', [0, 0.062, 0.226]), muendung: new Bau().fertig('muendung', [0, 0.062, 0.3]) } };
+// ---------- Spraydose des Platzhalters: steht aufrecht, Griff im Ursprung. Die gute steckt in modelle/chalk.glb und bemalt/chalk_ego.glb
+function spraydose() {
+  const b = new Bau(), d = (art, f, r0, r1, h, y) => b.rohr(art, f, r0, r1, h, [0, y, 0], [0, 0, 0], 16); d('gummi', F.dunkel, 0.031, 0.031, 0.024, -0.1); d('lack', F.gelb, 0.0325, 0.0325, 0.008, -0.098); d('lack', F.pink, 0.027, 0.027, 0.07, -0.053); d('lack', F.tuerkis, 0.031, 0.031, 0.05, 0.007); d('stoff', F.band, 0.0325, 0.0325, 0.01, -0.012); d('metall', F.metall, 0.031, 0.016, 0.016, 0.04); d('lack', F.gelb, 0.011, 0.011, 0.018, 0.057);
+  return { b, kinder: { muendung: new Bau().fertig('muendung', [0, 0.06, 0.02]) } };
 }
-let _waffe = null; export function chalkWaffe() { if (!_waffe) { const { b, kinder } = scribbler(); _waffe = b.fertig('chalk_waffe', [0, 0, 0], kinder); } return _waffe; }
+let _waffe = null; export function chalkWaffe() { if (!_waffe) { const { b, kinder } = spraydose(); _waffe = b.fertig('chalk_waffe', [0, 0, 0], kinder); } return _waffe; }
 let _modell = null;
 export function chalkModell() {
   if (_modell) return _modell; const w = chalkWaffe(), kinder = { kopf: kopf().fertig('kopf', [0, 0.55, 0.004], {}, [0.02, 0, 0]) }, H = 0.93;
-  for (const [n, s] of [['l', 1], ['r', -1]]) { const k = {}; if (s < 0) k.chalk_waffe = { ...w, pos: new THREE.Vector3(0.024, -0.385, 0.012), quat: new THREE.Quaternion().setFromEuler(new THREE.Euler(1.2, 0, 0)) }; kinder['arm_' + n] = oberarm(s).fertig('arm_' + n, [s * 0.208, 0.385, -0.01], { ['unterarm_' + n]: unterarm(s).fertig('unterarm_' + n, [s * 0.005, -0.255, 0], k, [-0.24, 0, s * -0.06]) }, [0.08, 0, s * 0.13]); }
+  for (const [n, s] of [['l', 1], ['r', -1]]) { const k = {}; if (s < 0) k.chalk_waffe = { ...w, pos: new THREE.Vector3(0.024, -0.385, 0.012), quat: new THREE.Quaternion().setFromEuler(new THREE.Euler(0.3, 0, 0)) }; kinder['arm_' + n] = oberarm(s).fertig('arm_' + n, [s * 0.208, 0.385, -0.01], { ['unterarm_' + n]: unterarm(s).fertig('unterarm_' + n, [s * 0.005, -0.255, 0], k, [-0.24, 0, s * -0.06]) }, [0.08, 0, s * 0.13]); }
   return (_modell = { name: 'held_chalk', teile: [], pos: new THREE.Vector3(), quat: new THREE.Quaternion(), kinder: { rumpf: rumpf().fertig('rumpf', [0, H, 0], kinder), bein_l: bein(1).fertig('bein_l', [0.092, H, 0], {}, [0, 0.16, 0.025]), bein_r: bein(-1).fertig('bein_r', [-0.092, H, 0], {}, [0, -0.16, -0.025]) } });
 }

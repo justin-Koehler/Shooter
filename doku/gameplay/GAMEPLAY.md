@@ -3,7 +3,7 @@
 ## Helden
 | Held | Rolle im Spiel | Regeln | Vorgabe |
 |---|---|---|---|
-| Funke | Gewehr und Feuerwehraxt, Hitze, White Heat | `funke.js`, `axt.js` | [Helden](../helden.md) |
+| Funke | Gewehr und Feuerwehraxt; Hitze lädt den Flammenwerfer, der bei 100 % von selbst zündet; Breach durch Gegner und Wände; Brennende explodieren beim Axtschlag | `funke.js`, `funkebreach.js`, `axt.js` | [Helden](../helden.md) |
 | Ballast | Schwung wird Kraft, Stahlseil, Notbremsung | `ballast.js` | [Report](../../Report.md) |
 | Patch | Bis zu drei Geschütze mit Kurzschluss-Strahl, Heildrohne, läuft auf jeder Fläche, Mech | `patch.js`, `patchhaft.js` | [Umbau der Helden](../vorgaben/helden-umbau.md), [Report](../../Report.md) |
 | Ori | Papierklingen, faltet Gegner zu Kranichen, fliegt als Papierflieger | `ori.js` | [Umbau der Helden](../vorgaben/helden-umbau.md), [Chalk und Ori](../vorgaben/chalk-und-ori.md) |

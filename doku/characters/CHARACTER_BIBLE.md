@@ -19,12 +19,12 @@ Weitere Detailstufen: 55–65 %, 25–35 %, 10–15 % und 3–6 % der Geometrie.
 ## Stand
 | Figur | Wo | Fertig | Wichtigste Lücke |
 |---|---|---|---|
-| Funke | Umbau auf `claude/project-thread-kt2akh`, nicht in main | Maske, schwere Uniform, gemalte Texturen | BREAKER-9 einbauen, Figur und Ich-Sicht angleichen |
+| Funke | main (PR 67) | Maske, schwere Uniform, gemalte Texturen | Heutiges Gewehr ergänzen und an der Figur zeigen, BREAKER-9 entfällt; Gesicht ohne Maske, Fernstufe, Figur und Ich-Sicht angleichen |
 | Chalk | V3 auf `claude/project-thread-6irvs8`, nicht in main | Neue Figur, Skelett, 3 Gesichtsausdrücke | Abgleich mit Abschnitt 4, 12 weitere Ausdrücke |
-| Ori | main (PR 43), zweiter Durchgang nicht in main | Mantel, Haare, Gesicht, Hände, Posen | 218 cm mit Haarknoten, Schultern, Unterarme, Gesicht wie Funke, Drache |
+| Ori | main (PR 68), Justins Urteil steht aus | Mantel, Haare, Gesicht, Hände, Posen | Faltenmenge und Rücken des Mantels, 218 cm mit Haarknoten, Schultern, Unterarme, Gesicht wie Funke, Drache |
 | Ballast | main | Figur V4, Gesicht, sieben Gesten, Seilwinde | Größerer Kopf, Kragen, einzelne Finger, breitere Füße, 144.000 Dreiecke im Menü |
 | Patch | main | Figur, 15 Display-Gesichter, Buddy, Medi, Mech | Feineres Gehäuse, Gelenke, Ausrüstung |
-| Button | PR 31, nicht in main | Spielbar mit allen Fähigkeiten | Fell in größere Büschel, Pfoten, Flicken an der Achsel |
+| Button | PR 31 eingearbeitet, Prüfung offen | Spielbar mit allen Fähigkeiten, Fell in gemalten Büscheln | Pfoten, Schal |
 | Wick, GL!TCH | nur Konzept | | **Pausiert** |
 | Gegner | main | 12 Einheiten und Goliath | Justins neues Urteil |
 

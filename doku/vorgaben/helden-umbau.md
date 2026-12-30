@@ -40,3 +40,9 @@ Vorschlag, von Justin nicht beantwortet: Kleine Gegner faltet E sofort, große e
 - 18:41: „alles machen bis auf button und chalk“ (bei Patch: Schraubenschlüssel und Zurückholen mit dem Magnet weg, dafür „Kurzschluss“: Laufen zwei Geschütze in Sichtweite, spannt sich ein Stromstrahl dazwischen)
 
 Eigene Wahl: Geschütz auf E, Heildrohne auf Rechtsklick; der Strahl lähmt kurz und reicht nur so weit, wie sich die Geschütze sehen.
+
+## Funke: wie es gebaut ist (Gameplay Engineer, keine Vorgabe)
+
+Bestätigt: Flammenwerfer als Ultimate von selbst bei voller Hitze, Breach kurz, gerade und durch Wände, Zündfunke, keine Axthaltung, kein Axtwurf, kein Schmelzschlag.
+
+Eigene Entscheidungen: alle Zahlen (`FUNKE` in `funke.js`); Entlüften kostet eine Hitzestufe statt aller; die Mauer bleibt sechs Sekunden offen; durch volle Häuser, Niedriges und den Kartenrand geht der Breach nicht; Missionen mit reiner Axt behalten die Axthaltung.

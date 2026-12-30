@@ -224,6 +224,7 @@
 #menue #h-knoepfe .haupt { background: var(--gold); color: #1d0d44; padding: 17px 42px 15px; } #menue #h-knoepfe .haupt b { font-size: clamp(24px, 4vh, 36px); } #menue #h-knoepfe button:not(:disabled):hover, #menue #h-knoepfe button:focus-visible { background: #fff5df; color: #1d0d44; outline: none; } #menue #h-knoepfe button:disabled { opacity: 0.5; cursor: default; }
 /* four and more panels: narrower names, facts on their own line */
 #h-tafeln:has(.ht:nth-child(4)) { --s: 4.4vw; } #h-tafeln:has(.ht:nth-child(4)) .ht b { font-size: min(13.5vh, 5.1vw); } #h-tafeln:has(.ht:nth-child(4)) .ht small { display: block; margin-top: 8px; } #h-tafeln:has(.ht:nth-child(4)) .ht u { position: static; display: block; margin-top: 6px; } #h-tafeln:has(.ht:nth-child(4)) .ht span { padding-right: calc(var(--s) * 0.4); }
+#h-tafeln:has(.ht:nth-child(6)) { --s: 3.6vw; margin: 0 -0.4vw 0 -4vw; } #h-tafeln:has(.ht:nth-child(6)) .ht b { font-size: min(12vh, 3.8vw); } #h-tafeln:has(.ht:nth-child(6)) .ht:first-child span { padding-left: 7vw; } #h-tafeln:has(.ht:nth-child(6)) .ht:last-child img { left: 42%; }
 @media (max-width: 760px) and (orientation: portrait) { #h-tafeln { flex-direction: column; margin: 0; } .ht { margin: -1.4vh 0; clip-path: polygon(0 3vh, 100% 0, 100% calc(100% - 3vh), 0 100%); } .ht img { left: 72%; height: 128%; bottom: -34%; } .ht span { padding: 8vh 6vw 4.5vh; } .ht .motiv { display: none; } #h-blatt { width: 88vw; }
   #h-tafeln:has(.ht:nth-child(4)) { padding-bottom: 9vh; box-sizing: border-box; } #h-tafeln:has(.ht:nth-child(4)) .ht b { font-size: 8vh; } #h-tafeln:has(.ht:nth-child(4)) .ht span { padding: 5vh 6vw 3.6vh; background: linear-gradient(90deg, rgba(29, 13, 68, 0.92) 30%, transparent 72%); } #h-tafeln:has(.ht:nth-child(4)) .ht img { height: 190%; bottom: -96%; } #h-tafeln:has(.ht:nth-child(4)) .ht small { margin-top: 4px; } #h-tafeln:has(.ht:nth-child(4)) .ht u { position: absolute; right: 6vw; bottom: 4vh; } }
 @media (max-height: 480px) { .ht span { padding-bottom: 15vh; } .ht u { display: none; } #h-blatt .spruch { margin: 0.8vh 0; font-size: 13px; max-width: none; } #h-text { min-height: 0; } #h-text p { font-size: 13px; line-height: 1.3; } #h-blatt h2 { font-size: 42px; } #menue #m-heldblatt { padding: 3vh 0 2vh; } #m-heldblatt .werte small { font-size: 11px; } #menue #h-knoepfe small { display: none; } #menue #h-knoepfe button { padding: 8px 16px; } #menue #h-knoepfe .haupt { padding: 10px 24px; } .wer { margin-top: 6px; } #h-blatt .werte { margin-bottom: 6px; } }
@@ -372,7 +373,7 @@ body.szene #menue { visibility: hidden; }
 body.szene:not(.szene-frei) #hud { visibility: hidden; } body.szene:not(.szene-frei) #hud * { visibility: hidden !important; }
 @media (prefers-reduced-motion: reduce) { #szene * { transition: none !important; animation: none !important; } }
 /* ---------- Chalk: Zeichenfläche, Farbvorrat, Schnellauswahl (chalkbild.js) ---------- */
-#hud.held-chalk #super, #hud.held-chalk #munition { display: none; }   /* dafür Doodles Gesicht neben dem Farbbalken */
+#hud.held-chalk #super { display: none; }   /* dafür Doodles Gesicht neben dem Farbbalken */
 .c-doodle { position: absolute; left: 100%; bottom: -8px; width: 46px; height: 46px; margin-left: 8px; } .c-doodle div { position: absolute; inset: 0; opacity: 0.4; } .c-doodle .c-voll { opacity: 1; clip-path: inset(calc(100% - var(--q, 0%)) -6px -6px -6px); }
 .c-doodle svg { width: 100%; height: 100%; overflow: visible; fill: none; stroke: #fff; stroke-width: 4.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px rgba(10, 8, 20, 0.9)); } .c-doodle .c-voll .kr { stroke: #ffc931; } .c-doodle .c-voll .ge { stroke: #ff5fa8; }
 .c-doodle small { position: absolute; right: -9px; bottom: -4px; padding: 0 4px; border-radius: 3px; background: #ffc931; color: #17132c; font: 800 11px/14px var(--schrift); opacity: 0; } .c-doodle.bereit small { opacity: 1; } .c-doodle.bereit { animation: c-doodle 0.9s ease-in-out infinite; } .c-doodle.da { transform: scale(1.18) rotate(-4deg); }
@@ -454,3 +455,11 @@ body.handy #hud.held-ori #t-wechsel { display: none; }
 
 /* reference scene (?modus=referenz): only the picture */
 body.referenz > *:not(canvas) { display: none !important; }
+
+/* Chalk has no weapon panel (Justin, 30 Dec: a spray can, the paint shows on it). Until the can is in, a small paint line with the costs stays in the free corner */
+#hud.held-chalk #waffe { visibility: hidden; }
+body:not(.handy) #hud.held-chalk #chalk { left: auto; right: 56px; bottom: 36px; width: 190px; transform: none; }
+body:not(.handy) #hud.held-chalk .c-karten { transform: scale(0.66); opacity: 0.75; justify-content: center; margin: 0 -40px; }
+body:not(.handy) #hud.held-chalk .c-farbe { height: 7px; }
+body:not(.handy) #hud.held-chalk #chalk p { display: none; }
+body:not(.handy) #hud.held-chalk .c-doodle { left: 100%; width: 30px; height: 30px; bottom: 0; }
