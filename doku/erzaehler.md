@@ -8,9 +8,13 @@ Die Stimme ist künstlich und keiner echten Person nachgebildet. Sie wurde mit Q
 
 - Sprecher-Kennung `erzaehler`. Die fertigen Aufnahmen liegen in `werkzeuge/erzaehler/` und stecken im gemeinsamen Paket `stimmen.mp3` / `stimmen.json`. `stimme.sag('erzaehler', text)` spielt sie ab, Musik und Geräusche treten dabei zurück.
 - Der Schlüssel ist der **genaue Bildschirmtext**. Wer ein Wort oder Satzzeichen ändert, braucht eine neue Aufnahme, sonst bleibt der Erzähler an dieser Stelle still.
-- Szene *The City That Broke* (`quelle/szene_stadt.js`): Alle neun Sätze stehen in `LIEST` mit ihrer Zeit und als gelber Kasten auf der Seite, deshalb gibt es keine Untertitel. Die Nachrichten im Fernseher spricht eine zweite künstliche Stimme (Kennung `reyes`, Kokoro `af_bella`).
+- Szene *The City That Broke* (`quelle/szene_stadt.js`): Alle neun Sätze stehen in `LIEST` mit ihrer Zeit und als gelber Kasten auf der Seite, deshalb gibt es keine Untertitel. Die Nachrichten spricht eine zweite künstliche Stimme (Kennung `reyes`, siehe Figurenstimmen).
 
 - Missionskarten 01 und 02: `passiert`, `warum`, `erreicht`, `erfahren` und `weiter` aus dem [Drehbuch](story/drehbuch-erste-zehn-minuten.md) sind aufgenommen und im Paket, aber noch **nicht angeschlossen**, weil es die Karten im Spiel noch nicht gibt. Wer sie baut, spielt die Sätze nacheinander mit `stimme.sag('erzaehler', text)`, den nächsten erst nach `stimme.dauer('erzaehler', text)` Sekunden (Sätze, die mehr als 4 s warten müssten, lässt `sag` weg).
+
+## Figurenstimmen
+
+Funke, Captain Ruiz, Voss und die übrigen Figuren aus Mission 01, Lockdown und der offenen Welt haben eigene Qwen-Stimmen, je nur aus einer Beschreibung entworfen. Besetzung und Ablauf stehen in `werkzeuge/figuren_stimmen.py`, die Satzliste in `werkzeuge/figuren_liste.mjs`, die Aufnahmen in `werkzeuge/figurenstimmen/`. Neuer oder geänderter Satz: `figuren_stimmen.py zeilen` ausführen, dann `erzaehler_packen.py`. Für eine Zeile, die in beiden Ordnern liegt, gilt die Figurenaufnahme.
 
 ## Neue Sätze aufnehmen
 

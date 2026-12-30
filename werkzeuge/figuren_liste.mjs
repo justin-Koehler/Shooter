@@ -1,0 +1,38 @@
+// The lines of today's game (mission 01, lockdown, open world, the new cutscenes) that get a Qwen voice (werkzeuge/figuren_stimmen.py).
+// node werkzeuge/figuren_liste.mjs → JSON [{ wer, text, key }]
+import { MISSION01 } from '../quelle/mission01.js';
+import { LOCKDOWN } from '../quelle/lockdown.js';
+import { OFFEN_MISSIONEN } from '../quelle/offenmissionen.js';
+import { SZENEN } from '../quelle/szenen.js';
+import { EINSAETZE, FAHNDUNG, RUIZ, METRO } from '../quelle/offenplan.js';
+import { finisherSpruch } from '../quelle/finisher.js';
+import { stimmKey } from '../quelle/stimme.js';
+
+// lines the code says itself (offenspiel.js, offenleben.js, main.js) – keep in step with the code
+export const FEST = [
+  ['ruiz', 'Keller, coffee is ready and the truck is not. Come outside when you are awake.'],
+  ['zentrale', 'All units: something just opened over Downtown. Stay where you are. Watch it.'],
+  ['aegis', 'Unregistered activity. A unit has been sent to verify.'],
+  ['aegis', 'Extermination protocol. All units. No more questions.'],
+  ['funke', 'Got you. Run – that way, away from the street.'],
+  ...[0, 1, 2].map((n) => ['funke', finisherSpruch('funke', n)]),
+];
+
+export function figurenZeilen() {
+  const aus = new Map(), gesehen = new Set();
+  const dazu = (wer, text) => { if (wer === 'erzaehler' || !text) return; const t = text.replace(/\|/g, ' '), key = stimmKey(wer, t); aus.set(key, { wer, text: t, key }); };
+  const geh = (o) => {
+    if (!o || typeof o !== 'object' || gesehen.has(o)) return; gesehen.add(o);
+    if (typeof o.wer === 'string' && typeof o.text === 'string') dazu(o.wer, o.text);
+    for (const v of Object.values(o)) geh(v);
+  };
+  geh([MISSION01, LOCKDOWN, OFFEN_MISSIONEN, SZENEN]);
+  for (const [wer, text] of FEST) dazu(wer, text);
+  for (const e of EINSAETZE) dazu('zentrale', e.text);
+  for (const e of FAHNDUNG) dazu('ruiz', e.text);
+  for (const L of Object.values(RUIZ)) for (const t of L) dazu('ruiz', t);
+  for (const t of Object.values(METRO)) dazu('reyes', t);
+  return [...aus.values()];
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) process.stdout.write(JSON.stringify(figurenZeilen(), null, 1));
