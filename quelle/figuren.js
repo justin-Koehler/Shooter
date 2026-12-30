@@ -45,6 +45,7 @@ export const FIGUR_ZEIT = { value: 0 };
 
 // Surface of the plates: roughness and metal per part, hand-painted unevenness, chipped edges. Works on the figure's own rest position,
 // so the paint stays on the plate when it moves. Close by only: beyond 14 m the picture stays calm.
+// The Hollow's violet plates carry a magenta light that creeps round every shard, so the figure reads against dark ground.
 // Roughness 4/255 (material 'riss') marks a window: behind it lie three layers at different depths that slide against each other.
 export function plattenShader(s) {
   s.uniforms.tAndere = { value: andere() }; s.uniforms.uFigurZeit = FIGUR_ZEIT;
@@ -67,7 +68,12 @@ float fgRausch( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.
  if ( fgNah > 0.0 ) {
   float pinsel = fgRausch( vRuhe * vec3( 34.0, 9.0, 34.0 ) ) * 0.6 + fgRausch( vRuhe * 11.0 + 7.0 ) * 0.4;
   diffuseColor.rgb *= 1.0 + ( pinsel - 0.5 ) * 0.15 * fgNah;
+  // painted plates (doku/artbible.md): two tones laid with a broad brush, cooler towards the feet, a light edge drawn by hand and not everywhere
+  float breit = smoothstep( 0.46, 0.54, fgRausch( vRuhe * vec3( 5.0, 2.2, 5.0 ) + 0.5 * fgRausch( vRuhe * 13.0 ) ) ); diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 0.83, 0.82, 0.93 ), vec3( 1.05, 1.03, 0.99 ), breit ), fgNah );
+  diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 0.72, 0.68, 0.84 ), vec3( 1.0 ), smoothstep( 0.0, 0.75, vRuhe.y ) ), 0.7 * fgNah );
+  float schmutz = smoothstep( 0.6, 0.66, fgRausch( vec3( vRuhe.x * 17.0, vRuhe.y * 3.0, vRuhe.z * 17.0 ) + 9.0 ) ); diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.7, 0.62, 0.6 ), schmutz * 0.45 * fgNah );
+  diffuseColor.rgb *= 1.0 + 0.3 * fgNah * smoothstep( 0.55, 0.7, vStoff.z ) * step( 0.42, fgRausch( vRuhe * 9.0 + 30.0 ) );
   float hell = dot( diffuseColor.rgb, vec3( 0.33 ) ), ab = smoothstep( 0.72, 0.98, vStoff.z ) * smoothstep( 0.7, 0.76, fgRausch( vRuhe * 95.0 ) * 0.55 + fgRausch( vRuhe * 21.0 + 3.0 ) * 0.5 );
   diffuseColor.rgb = mix( diffuseColor.rgb, hell > 0.25 ? vec3( 0.11, 0.12, 0.16 ) : vec3( 0.42, 0.45, 0.5 ), ab * 0.8 * fgNah );
- }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n if ( vStoff.x > 0.001 ) roughnessFactor = fgRiss ? 1.0 : vStoff.x;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n if ( fgRiss ) totalEmissiveRadiance += fgAndere( fgFarbe, normal, vViewPosition );').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n if ( vStoff.x > 0.001 ) metalnessFactor = vStoff.y;');
+ }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n if ( vStoff.x > 0.001 ) roughnessFactor = fgRiss ? 1.0 : vStoff.x;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n { float fgK = 1.0 - abs( dot( normal, normalize( vViewPosition ) ) ); if ( ! fgRiss && fgFarbe.b > fgFarbe.g * 2.2 && fgFarbe.r > fgFarbe.g * 1.4 ) totalEmissiveRadiance += vec3( 1.0, 0.1, 0.6 ) * smoothstep( 0.56, 0.62, fgK ) * 0.75 + vec3( 0.3, 0.05, 0.6 ) * smoothstep( 0.36, 0.42, fgK ) * 0.16; }\n if ( fgRiss ) totalEmissiveRadiance += fgAndere( fgFarbe, normal, vViewPosition );').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n if ( vStoff.x > 0.001 ) metalnessFactor = vStoff.y;');
 }

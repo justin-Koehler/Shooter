@@ -51,6 +51,7 @@ export function festerSchatten(welt, ferne) {
       s.castShadow = true; sh.mapSize.set(groesse, groesse); himmel.weite = WEITE; himmel.texel = 2 * WEITE / groesse;
       const c = sh.camera; c.left = -sued; c.bottom = -WEITE; c.right = c.top = WEITE; c.near = 500; c.far = 900; c.updateProjectionMatrix();
       sh.radius = groesse === 4096 ? 2.2 : 1.4; sh.bias = -0.0008; himmel.schritt(0, kamera, MITTE); dir.copy(himmel.dir);
+      s.updateMatrixWorld(true); s.target.updateMatrixWorld(true);   // the scene no longer does this on its own (bild.js); without it the map lands where the sun stood before
       if (ferne) ferne.voll(stufe === 'hoch' ? 0.04 : stufe === 'mittel' ? 0.07 : 0.12, MITTE);   // thinner than about a shadow texel: not worth a triangle
       const aus = scene.children.filter((o) => o.visible && o !== welt && !o.isLight && !o.userData.stehtFest); for (const o of aus) o.visible = false;
       const auto = r.shadowMap.autoUpdate, ziel = r.getRenderTarget(); r.shadowMap.needsUpdate = true; sh.autoUpdate = true;
