@@ -17,6 +17,14 @@ Gegner aufstellen:
 - Missionen: `gefecht.setze('trooper', x, z)`. Goliath nimmt vorher `gefecht.bossPlan = { mitte, radius, rueckzug, ausgang }`.
 - Mit Direktor: `new Direktor({ angriff, eskalation, hoehepunkt }, r)` aus `quelle/direktor.js`, Beispiel in `quelle/patrouille.js`. Faire Plätze vor dem Spieler liefert `gefecht.ortFuerGruppe()`, aufgestellt wird mit `gefecht.bringe(arten, ort)`.
 
+**Training** im Menü (direkt: `?stadt=brooklyn&modus=training`) führt auf ein Stück Fulton Avenue mit Straße, Backsteinwand, Hochbahnträgern, Transporter und fünf Robotern, die nie angreifen und zwei Sekunden nach ihrem Fall wieder dastehen. Es gibt keine Punkte und keine Freischaltungen, nur die Anzeige für Schaden je Sekunde. Plätze stehen in `quelle/training.js`.
+
+## Entwicklermodus (F10)
+
+F10 (am Mac meist fn+F10) oder die Taste links neben der 1 öffnet im laufenden Spiel ein Feld mit Messwerten (FPS, Bildzeit, Draw Calls), Gegnern und Bossen zum Aufstellen, Schaltern (unverwundbar, Munition, Fähigkeiten ohne Wartezeit, Kollisionen, Wegenetz), Spieltempo, Tageszeit und Wetter sowie Reglern für alle Werte von Funke, Axt, Bewegung, Treffergefühl und Gegnern. Regler wirken sofort und bleiben im Browser gespeichert, bis „Alle zurück“ gedrückt wird. „Kopieren“ liefert die Änderungen als Text, dauerhaft werden sie erst im Quelltext. Neue Zahlen in den Tabellen erscheinen von selbst.
+
+Der Modus steckt nur im Entwicklungs-Build. `ENTWICKLUNG=false npm run bauen` baut ohne ihn, `werkzeuge/website.sh` und `werkzeuge/pantheon_hochladen.sh` tun das automatisch.
+
 ## Lokal starten
 
 Voraussetzungen sind Node.js mit npm und ein Browser mit WebGL. Im Repo-Ordner ausführen

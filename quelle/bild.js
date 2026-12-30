@@ -177,7 +177,7 @@ export class Bild {
     this.r.toneMapping = THREE.ACESFilmicToneMapping;
     this.r.shadowMap.enabled = true;
     this.r.shadowMap.type = THREE.PCFShadowMap;   // r187: PCF with shadow.radius (Vogel disk) is the soft one; PCFSoft was removed
-    this.r.info.autoReset = true;
+    this.r.info.autoReset = false;
     this.composer = null;
     this.stufe = null;
     this.schliff = null;
