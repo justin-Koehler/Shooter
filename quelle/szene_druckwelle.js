@@ -2,6 +2,7 @@
 // scream of steel. Jonas gets up. At the station Captain Ruiz shouts for everybody who can walk.
 import { blick, blinzeln, klemm, puls, weich, zwischen } from './szene.js';
 import { zufall as rng } from './zufall.js';
+import { Offenbild } from './offenbild.js';
 import { HB } from './brooklynplan.js';
 import { auto, aufLinie, boden, funke, mensch, ohneCrew, rauch, setze, STAUBFARBEN, steine, titel, zug } from './szenenteile.js';
 
@@ -19,11 +20,13 @@ export const DRUCKWELLE = {
   async baue(c) {
     const J = funke(c), Z = zug(c, 3), A = [auto(c, '#c9462f'), auto(c, '#4f9a78')], ruiz = mensch(c, 2, 0x2b3350), L = [mensch(c, 1, 0x3f8fd0), mensch(c, 4, 0xc97a4a), mensch(c, 5, 0x4fae6a, 0.66)], DU = rauch(c, 30, STAUBFARBEN, false, true), FU = rauch(c, 14, ['#ffd27a', '#fff2c0'], true), ST = steine(c, 70), r = rng(8), z = Array.from({ length: 70 }, () => [r(), r(), r(), r()]);
     const s0 = (() => { const q = {}; let s = 40; while (s < 400 && aufLinie(s, q).z > 66) s += 1; return s; })();
+    Offenbild.prototype.helm(ruiz, '#f5f1e6');
     return {
-      anfang() { ohneCrew(c); if (c.himmel.phase === 'prolog') c.himmel.setzePhase('invasion', 0); c.regie.riss = 1; c.regie.stadtton = false; },
+      anfang() { if (c.himmel.phase === 'prolog') c.himmel.setzePhase('invasion', 0); c.regie.riss = 1; c.regie.stadtton = false; },
       beben: (t) => puls(t, 0, 2, 0.1, 1.6) * 0.5 + puls(t, 4.9, 6.6, 0.06, 1.4) * 1.2,
       kamera(t, K) { if (t < 3.6) K.rotateZ(0.42 * (1 - weich(zwischen(1, 3.4, t))) + 0.06); },
       schritt(t) {
+        ohneCrew(c);
         const w = c.bild.wirkung; w.weich = t < 3.6 ? 1 - weich(zwischen(1.2, 3, t)) : 0; c.regie.riss = 1; c.regie.adern = 0.8; const weit = t < 9.8;
         // the train: it hangs, then the coupling goes and it drops another storey
         Z.L.forEach((m) => { m.visible = weit; }); if (weit) { const bruch = zwischen(4.8, 5.25, t) ** 2, nach = puls(t, 5.2, 6.6, 0.05, 1.2) * Math.sin(t * 17) * 0.02; Z.stelle(s0 + 61); Z.L.forEach((m, i) => { const k = [1, 0.32, 0.05][i], n = i ? 0 : bruch; m.rotation.order = 'YXZ'; m.position.x -= 6.4 * k; m.position.y -= 0.6 * k + 1.7 * n; m.position.z += 3 * k; m.rotation.y += 0.95 * k; m.rotation.x += 0.3 * k + 0.2 * n + nach + 0.01 * Math.sin(t * 2) * k; m.rotation.z += 0.42 * k + 0.12 * n; }); }

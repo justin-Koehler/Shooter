@@ -19,10 +19,11 @@ export const EINSATZ = {
   taten: [{ t: 0.1, tu: (c) => c.klang.funk() }, { t: 0.5, tu: (c) => c.klang._folge([[880, 0, 0.12], [660, 180, 0.12], [880, 360, 0.12], [660, 540, 0.12], [880, 720, 0.12], [660, 900, 0.12]], 'square', 0.035) }, { t: 8.7, tu: (c) => c.klang.schwung(false) }, { t: 10.6, tu: (c) => c.klang.zuendflamme() }, { t: 11.7, tu: (c) => c.klang.blech(8, false) }, { t: 12.4, tu: (c) => c.klang.blech(8, false) }],
   async baue(c) {
     const J = funke(c), T = tasse(c), ruiz = mensch(c, 2, 0x2b3350), leute = [mensch(c, 1, 0x3a3f52), mensch(c, 4, 0x3a3f52)], hand = mensch(c, 3, 0x7a5a9a), RA = rauch(c, 26, ['#3a3048', '#574866', '#2b2438', '#6f5a6a'], false, true), _v = new THREE.Vector3();
-    leute.forEach((o) => Offenbild.prototype.helm(o, '#e0a92e'));
+    Offenbild.prototype.helm(ruiz, '#f5f1e6'); leute.forEach((o) => Offenbild.prototype.helm(o, '#e0a92e'));
     return {
-      anfang() { c.regie.stadtton = true; ohneCrew(c); },
+      anfang() { c.regie.stadtton = true; },
       schritt(t) {
+        ohneCrew(c);
         c.bild.wirkung.weich = 0; const an = (o, k) => { o.visible = k; }, lauf = t >= 8.8 && t < 10.5; an(J.o, t >= 6.6 && t < 10.5); an(T, t >= 6.6 && t < 8.8); an(ruiz, t < 8.8); leute.forEach((o) => an(o, t < 6.6)); an(hand, t >= 10.5);
         setze(ruiz, ...RUIZ, PI + (t < 2.4 ? -0.75 : 0.32 * (1 - weich(zwischen(2.4, 3.1, t))))); const q = ruiz.children[0].teil; if (q) { q.arm_r.rotation.x = -1.5 * puls(t, 4.6, 6.6, 0.3, 0.4) - 0.2; q.rumpf.rotation.x = Math.sin(t * 5) * 0.02; }
         leute.forEach((o, i) => { setze(o, [38.4, 42.8][i], [41.6, 41.9][i], [2.6, 3.6][i]); const w = o.children[0].teil; if (w) w.arm_l.rotation.x = -0.4 - 0.3 * Math.sin(t * 3 + i); });
