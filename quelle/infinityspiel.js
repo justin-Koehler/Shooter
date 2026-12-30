@@ -53,7 +53,7 @@ export class InfinityLauf extends PlatzLauf {
     P.stat = { kette: 0, serie: 0, serieUhr: 0, geheim: 0, neu: [] }; P.echo = liesEcho(d.merk.hol(ECHO_SPEICHER));
     P.wunder = new Wunder({ gefecht: d.gefecht, spieler: d.spieler, held: d.held, mitAxt: d.mitAxt, schade: d.schade, strahl: d.strahl, knallBild: d.knallBild, zone: (...a) => d.zone(...a), hinweis: (t) => this.A.hinweis(t, 3) });
     P.effekte = P.wunder.effekte = new Effekte({ gefecht: d.gefecht, spieler: d.spieler, wunder: P.wunder, blitz: (x, y, z, art) => d.blitz(x, y, z, art) });
-    P.wunder.faktor = () => this.faktor; P.regeln.was.grab = !!P.echo; P.grab = P.echo;
+    P.wunder.faktor = () => this.faktor; P.regeln.was.grab = !!P.echo; P.regeln.was.ohne = d.bahn ? [] : ['zug', 'parkour']; P.grab = P.echo;
     P.grund = d.grund(); P.reihe = '';
     P.wunder.hat = (id) => P.regeln.hat(ICH, id);
     this._boni();

@@ -683,7 +683,7 @@ async function start() {
     knallBild: (x, z, r) => { gefecht.bild.explosion(x, 0.8, z, r / 4); gefecht.bild.knall.zeige(x, 1, z, r * 0.3, 1); klang.explosion(Math.hypot(x - spieler.k.x, z - spieler.k.z) / 25, 1); },
     strahl: (x, y, z, g) => infBild.strahl(x, y, z, g.k.x, g.k.y + g.a.h * 0.6, g.k.z),
     figur: (n) => (n === 'putz' ? putzroboter : n === 'echo' ? () => echoFigur(mHelden && mHelden.held_funke) : n === 'schrott' ? null : () => bossFigur(n, aegisFigur({ schaffner: 'commander', architekt: 'engineer', laeufer: 'trooper' }[n]), { schaffner: 1.7, architekt: 1.75 }[n] || 1)),
-    kulisse, raum, versetze: (x, y, z, gier) => { Object.assign(spieler.k, { x, y, z, vy: 0 }); spieler.vx = spieler.vz = 0; if (spieler.slide) spieler.slideEnde(); if (gier !== undefined) { spieler.gier = gier; spieler.nick = 0; } }, hand: (w) => { waffe = w; }, bossMusik: (an) => { lauf.scheinboss = an; },
+    kulisse, raum, bahn: brooklyn && GB ? GB.linie : null, versetze: (x, y, z, gier) => { Object.assign(spieler.k, { x, y, z, vy: 0 }); spieler.vx = spieler.vz = 0; if (spieler.slide) spieler.slideEnde(); if (gier !== undefined) { spieler.gier = gier; spieler.nick = 0; } }, hand: (w) => { waffe = w; }, bossMusik: (an) => { lauf.scheinboss = an; },
     sag: (t) => { stimme.sag('funke', t, 'leise'); anzeige.hinweis(t, 3); }, gewehrSchaden: () => FUNKE.gewehr.schaden * brenner.faktor,
     mitAxt: () => waffe === 'axt', zeit: (n) => setzeZeit(url.get('zeit') || (n === 'abend' ? ZEIT0 : n)),
     seed: () => leseSeed(url.get('seed'), Date.now()), wahlMenue: (...a) => menue.wahl(...a), fusionZeigen: (f, neu) => fusionsShow(f, neu),
@@ -844,7 +844,7 @@ async function start() {
     else if (a === 'wellen') beginne('wellen');
     else if (a === 'gabe') { if (lauf.art === 'mit') platzGast.nimm(w); else platz.nimm(w); pause(false); }
     else if (a === 'platz') { if (!platzOrt) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('modus', 'platz'); location.href = u.href; return; } beginne('platz'); }
-    else if (a === 'infinity') { if (!platzOrt) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('modus', 'infinity'); location.href = u.href; return; } beginne('infinity'); }
+    else if (a === 'infinity') { if (!brooklyn) { const u = new URL(location.href); u.searchParams.set('stadt', 'brooklyn'); u.searchParams.set('modus', 'infinity'); location.href = u.href; return; } beginne('infinity'); }
     else if (a === 'inf') { if (!infinity.antwort(w)) pause(false); }
     else if (a === 'aegis' || a === 'patrouille') { if (!platzOrt) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('modus', a); location.href = u.href; return; } beginne(a); }
     else if (a === 'frei') beginne('frei');
@@ -1745,7 +1745,7 @@ async function start() {
       rettUhr -= dt;
       if (rettUhr <= 0) {
         rettUhr = 70 + Math.random() * 50;
-        if (ereignisse.rettungen.filter((r) => !r.fertig).length === 0) { const q = gefecht.plaetze(1, [spieler.k.x, spieler.k.z], 14, 28)[0]; if (q) { ereignisse.starte({ was: 'rettung', ort: [q.x, q.z] }); anzeige.hinweis('Someone is trapped by a burning car – get them out!', 3); } }
+        if (!(lauf.platz && platz === infinity && infinity.P.raum && infinity.P.raum.fern) && ereignisse.rettungen.filter((r) => !r.fertig).length === 0) { const q = gefecht.plaetze(1, [spieler.k.x, spieler.k.z], 14, 28)[0]; if (q) { ereignisse.starte({ was: 'rettung', ort: [q.x, q.z] }); anzeige.hinweis('Someone is trapped by a burning car – get them out!', 3); } }
       }
     }
     // Finisher (finisher.js): a badly damaged robot sparks; up close and in front, V takes it apart in slow motion
@@ -1918,7 +1918,7 @@ async function start() {
       // Kampagne
       // Plaza waves (platzlauf.js): themes, beacon, combo, upgrades between waves
       if (lauf.platz && !lauf.tot) platz.schritt(dt);
-      if (lauf.platz && platz === infinity) kulisse.schritt(dt), infBild.schritt(dt, infinity.P.wunder, schlacht.gegner, spieler.k, infinity.P, kamera);
+      if (lauf.platz && platz === infinity) infBild.schritt(dt, infinity.P.wunder, schlacht.gegner, spieler.k, infinity.P, kamera);
       if (lauf.aegis && !lauf.tot) aegisLauf.schritt(dt);
       // the music listens to the situation: robots near, shots, boss, ultimate (layer changes wait for the bar)
       musikUhr -= dt;

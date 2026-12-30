@@ -77,9 +77,9 @@ for (;;) {
       // blocked by a wall for a second: walk sideways for a while
       if (i % 30 === 0) { if (geh && Math.hypot(k.x - (M.ax ?? 1e9), k.z - (M.az ?? 1e9)) < 1.2) { M.um = 60; M.dreh = (M.dreh || 0) + 1; } M.ax = k.x; M.az = k.z; }
       if (geh && M.um-- > 0) { const v = M.dreh % 2 ? 1 : -1, w = M.dreh % 4 < 2 ? 0.3 : -0.6, dx = geh.x - k.x, dz = geh.z - k.z, d = Math.hypot(dx, dz) || 1; geh = { x: k.x + (dz * v + dx * w) / d * 9, z: k.z + (-dx * v + dz * w) / d * 9 }; }
-      if (R && R.fern) {   // between the worlds: the wagons run along x; the rings are taken as if it could jump
+      if (R && R.fern) {   // between the worlds: the train; the rings are taken as if it could jump
         if (R.ring) { geh = null; if (i % 60 === 59) { k.x = R.ring.x; k.z = R.ring.z; k.y = R.ring.y + 0.2; k.vy = 0; } }
-        else if (geh) geh = ziel && nd > 9 ? { x: ziel.x, z: R.z0 } : null;
+        else geh = ziel && nd > 9 ? ziel : null;
       }
       if (geh) { const dx = geh.x - k.x, dz = geh.z - k.z, d = Math.hypot(dx, dz); if (d > 1) { sp.bewegt = 1; k.vx = dx / d * 6; k.vz = dz / d * 6; k.x += dx / d * 0.16; k.z += dz / d * 0.16; } }
       if (R && R.regel === 'axt' && nd < 5 && i % 24 === 0) for (const g of G.schlacht.gegner) if (Math.hypot(g.k.x - k.x, g.k.z - k.z) < 5) { G.schlacht.treffe(g, 115); break; }   // no rounds: stands for an axe blow

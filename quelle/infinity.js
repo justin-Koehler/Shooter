@@ -75,12 +75,12 @@ export const BOSSE = ['schaffner', 'architekt', 'echo'];
 export const bossName = (n) => (n % 10 ? 'schrott' : BOSSE[(n / 10 - 1) % 3]);
 const aus = (r, L) => L[Math.floor(r() * L.length)];
 
-// the ways to level n. was: { letzte: last room, vor: the one before, laut: fights in a row, ereignis: level of the last event, da: events of this run, grab: is there a grave }
+// the ways to level n. was: { letzte: last room, vor: the one before, laut: fights in a row, ereignis: level of the last event, da: events of this run, grab: is there a grave, ohne: rooms this map can not hold }
 export function wege(seed, n, was = {}) {
   if (bossArt(n) || n <= 1) return [];
   const r = zufall(mische(seed, 5, n)), da = new Set([was.letzte]), D = was.da || [];
   // never the same kind of room twice in a row, never two equal ones side by side
-  const raum = () => { const F = RAEUME.filter((x) => !da.has(x) && n >= (AUFGABEN[x].ab || 1)), a = aus(r, F); da.add(a); return a; };
+  const raum = () => { const F = RAEUME.filter((x) => !da.has(x) && n >= (AUFGABEN[x].ab || 1) && !(was.ohne && was.ohne.includes(x))), a = aus(r, F); da.add(a); return a; };
   const E = EREIGNISSE.filter((e) => !D.includes(e) && !(e === 'grabstein' && !was.grab) && !(n < 6 && (e === 'opfer' || e === 'ultimativ' || e === 'falsch')));
   const event = () => ({ farbe: 'weiss', raum: E.length ? aus(r, E) : 'opfer' });
   const L = [{ farbe: 'blau', raum: raum() }];
