@@ -48,7 +48,7 @@ function verlaengert(n, F, um) {
 
 export class Buttonbild {
   constructor({ schuss, scene, stufe = () => 'mittel', sofas = [] }) {
-    this.stufe = stufe; this.sofaOrte = sofas; this.schuss = schuss; this.zeit = 0; this.an = false; this.nr = 0; this.hiebT = 9; this.stauch = 0; this.kamF = 0; this.puls = 0; this.sofaAn = null; this.wurfT = 9; this.stampfT = 9; this.zeigBand = 9; this.still = 0; this.phase = 0;
+    this.stufe = stufe; this.sofaOrte = sofas; this.schuss = schuss; this.zeit = 0; this.an = false; this.nr = 0; this.hiebT = 9; this.stauch = 0; this.kamF = 0; this.puls = 0; this.wurfT = 9; this.stampfT = 9; this.zeigBand = 9; this.still = 0; this.phase = 0;
     this.nah = new THREE.Group(); schuss.halter.add(this.nah); this.u = uniformen(); this.u.uSchlaff.value = 0; this.sofas = [];
     const w = this.welt = new THREE.Group(); scene.add(w); this.figur = new THREE.Group();
     // Watte: weiche Flocken, die langsam sinken

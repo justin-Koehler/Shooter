@@ -17,7 +17,7 @@ const LAUNE = {
 
 export class DoodleBild {
   constructor() {
-    this.o = new THREE.Group(); this.o.visible = false; this.koerper = new THREE.Group(); this.o.add(this.koerper); this.zeit = 0; this.fertig = false; this.gang = 0; this.laune = [...LAUNE.frech]; this.blick = new THREE.Vector3(0, 0, 1); this.feder = { y: 1, v: 0 }; this.haltung = {}; this.blinzel = 2; this.krone = [0, 0, 0, 0]; this.rauf = 0;
+    this.o = new THREE.Group(); this.o.visible = false; this.koerper = new THREE.Group(); this.o.add(this.koerper); this.zeit = 0; this.fertig = false; this.gang = 0; this.laune = [...LAUNE.frech]; this.blick = new THREE.Vector3(0, 0, 1); this.feder = { y: 1, v: 0 }; this.haltung = {}; this.blinzel = 2; this.krone = [0, 0, 0, 0];
     this.U = { zeit: { value: 0 }, auf: { value: 1 }, ende: { value: 0 }, treffer: { value: 0 }, ras: { value: 8 }, schub: { value: new THREE.Vector2() }, kern: { value: 0 } }; this.gross = [1, 1]; this.streck = [1, 1]; this.platt = [1, 1]; this.platF = [0, 0]; this.launeUhr = 0; this.trefferPause = 0; this.siege = 0; this.kr = { p: new THREE.Vector3(), v: new THREE.Vector3(), ort: null };
   }
   setze(teile) {

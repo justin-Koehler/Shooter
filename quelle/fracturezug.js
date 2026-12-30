@@ -115,7 +115,7 @@ export class Kippwelt {
     scene.add(this.o); this.o.matrixAutoUpdate = false; this.lokal = new THREE.Group(); this.lokal.position.set(p.x, p.y, p.z); this.lokal.rotation.y = -p.w; gruppe.add(this.lokal); this.gruppe = gruppe;
     const st = Bahn.stoff = Bahn.stoff || bauStoff(); this.front = Array.from({ length: 9 }, () => { const n = new THREE.Mesh(turm(), st); n.receiveShadow = true; n.frustumCulled = true; this.lokal.add(n); return n; });
     this.flug = Array.from({ length: 12 }, (_, i) => { const n = new THREE.Mesh(i % 4 === 3 ? stueck('taxi') : i % 4 === 2 ? stueck('gleis') : form(i % 4, 4, i % 3 ? 'zu' : 'geist'), st), r = lcg(i * 91 + 3); this.lokal.add(n); return { n, u: -120 + i * 24, v: (i % 2 ? 1 : -1) * (19 + r() * 22), y: 5 + r() * 26, a: r() * 6, b: r() * 6, g: 4 + r() * 9 }; });
-    this.weg0 = 0; this.stelle(0, 0, 0, 0);
+    this.stelle(0, 0, 0, 0);
   }
   // kipp: angle the world has turned (PI/2: up the wall, PI: head down); hoch: metres climbed; weg: metres driven; turm 1..0: the wall ends
   stelle(kipp, hoch, weg, t, turmda = 1) {

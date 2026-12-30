@@ -100,7 +100,7 @@ export const RAUM = {
   // a fort: walls with three gaps, turrets, a generator in the middle
   belagerung: {
     start(L, M, pl) {
-      const d = L.d, G = d.gefecht, q = L._ort(8, 18); M.x = q.x; M.z = q.z; M.nichtNah = true;
+      const d = L.d, G = d.gefecht, q = L._ort(8, 18); M.x = q.x; M.z = q.z;
       for (let i = 0; i < 9; i++) { if (i % 3 === 0) continue; const w = i / 9 * 6.283; L.kasten(q.x + Math.cos(w) * 7, 0, q.z + Math.sin(w) * 7, Math.abs(Math.sin(w)) > 0.7 ? 3.6 : 1.2, 1.9, Math.abs(Math.sin(w)) > 0.7 ? 1.2 : 3.6, { farbe: 0x3b4a6b, rand: 0xff3b30 }); }
       M.max = Math.round(1700 * pl.leben); M.id = G.objekt('generator', q.x, q.z, M.max); d.marke([q.x, q.z]);
       for (const a of L.P.welle < 9 ? ['bulwark', 'trooper', 'trooper', 'engineer'] : ['bulwark', 'marksman', 'trooper', 'trooper', 'engineer', 'warden']) L.neu(a, q.x + (Math.random() - 0.5) * 8, q.z + (Math.random() - 0.5) * 8);

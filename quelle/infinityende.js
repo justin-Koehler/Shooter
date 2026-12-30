@@ -16,7 +16,7 @@ const TOENE = { hieb: ['KRAKOOM', 'WHAM', 'KRUNCH', 'THWACK'], boss: ['CRASH', '
 
 export class Chronik {
   // lage(): where the hero stands and who is near: { x, y, z, w, gegner: [kind], fern }
-  constructor(lage = null) { this.lage = lage; this.m = new Map(); this.hieb = 0; this.womit = ''; this.von = ''; this.vonWem = null; this.tiefst = 1; }
+  constructor(lage = null) { this.lage = lage; this.m = new Map(); this.hieb = 0; this.von = ''; this.vonWem = null; this.tiefst = 1; }
   // a moment worth a panel; the same kind again replaces the older one
   merk(art, titel, text, ebene, mehr = {}) { const L = this.lage ? this.lage() : { x: 0, y: 0, z: 0, w: 0, gegner: [] }; this.m.set(art, { ...L, art, titel, text, ebene, ...mehr, gegner: [...(mehr.gegner || []), ...L.gegner].slice(0, 6) }); }
   leben(teil) { if (teil < this.tiefst) this.tiefst = teil; }

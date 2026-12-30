@@ -38,7 +38,7 @@ export class InfinityKoop {
   // L: InfinityLauf. d: { gast, sende(m), partner() }
   constructor(L, d) {
     this.L = L; this.d = d; this.gast = !!d.gast; this.roh = L.d; this.teilen = false; this.dinge = new Map(); this.dabei = this.gast;
-    this.bereit = -1; this.partnerBereit = -1; this.ruhig = false; this.partnerRuhig = -1; this.erlaubt = -1; this.wahl = null; this.partnerWahl = null; this.offeneTore = null;
+    this.bereit = -1; this.partnerBereit = -1; this.ruhig = false; this.partnerRuhig = -1; this.erlaubt = -1; this.wahl = null; this.partnerWahl = null;
     this.liegt = false; this.hoch = false; this.hilfeUhr = 0; this.uhr = 0; this.bossUhr = 0; this.hd = {}; this.vorher = null; this.zeigt = '';
     if (this.gast) this._gast(); else this._wirt();
   }

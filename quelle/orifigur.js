@@ -14,7 +14,7 @@ const WEICH = { locke: [0.09, 0.05, 70], knoten: [0.03, 0.025, 120], tuch: [0.05
 
 export class OriFigur {
   constructor(fig) {
-    this.fig = fig; const T = this.T = fig.teil; this.t = 0; this.gang = 0; this.schwebe = 0; this.blinz = 2.4; this.lid = 0; this.wuchs = 1; this.dreh = null; this.letzte = new THREE.Vector3();
+    this.fig = fig; const T = this.T = fig.teil; this.t = 0; this.gang = 0; this.schwebe = 0; this.blinz = 2.4; this.lid = 0; this.dreh = null; this.letzte = new THREE.Vector3();
     this.ruhe = {}; fig.updateMatrixWorld(true); _i.copy(fig.matrixWorld).invert(); this.lage = {};
     for (const n in T) { this.ruhe[n] = [T[n].position.clone(), T[n].quaternion.clone()]; this.lage[n] = new THREE.Vector3().setFromMatrixPosition(T[n].matrixWorld).applyMatrix4(_i); }
     this.feder = {}; for (const n of WIND) this.feder[n] = [0, 0, 0, 0];

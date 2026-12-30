@@ -86,7 +86,7 @@ export class Ballastbild {
 
   // ---------- Ereignisse
   ausholen(nr) { this.nr = nr; this.sitz = 0; }
-  schiene(f) { this.nr = 3; this.sitz = 0; this.wuchtig = f; this._puste(1, 5, 1.3); this._puste(0, 1, 0.8); }
+  schiene(f) { this.nr = 3; this.sitz = 0; this._puste(1, 5, 1.3); this._puste(0, 1, 0.8); }
   bremse() { this.stauch = 1; this._puste(0, 3, 1.3); this._puste(1, 3, 1.3); }
   werfen() { this.wurf = 0; this.ruck = 1; }
   ansehen() { if (this.sehen > 3.6) this.sehen = 0; }   // Blick auf Mias Zeichnung
