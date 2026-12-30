@@ -558,6 +558,7 @@ body.handy #k-fps { display: none; }
 </style>
 <link rel="stylesheet" href="stil.css">
 <link rel="stylesheet" href="hud.css">
+<link rel="stylesheet" href="offen.css">
 </head>
 <body>
 <canvas id="bild"></canvas>
@@ -566,21 +567,23 @@ body.handy #k-fps { display: none; }
 <div id="menue">
   <div id="m-kopf"><svg id="m-riss" viewBox="0 0 900 300" aria-hidden="true"></svg><h1 id="m-logo"></h1><p>The Steel Legion is coming. The city needs a spark.<span id="quer">Tip: turn your phone sideways.</span></p></div>
   <nav class="tafel" id="m-haupt">
-    <button class="haupt" data-a="spielen"><b>Play</b></button>
+    <button class="haupt" id="b-offen" data-a="offen"><b>Continue</b><small id="i-offen"></small></button>
+    <button id="b-offen-neu" data-a="offen-neu"><b>New Game</b></button>
+    <button data-a="infinity"><b>FRACTURE</b></button>
     <button data-a="helden"><b>Heroes</b></button>
     <button data-a="sammlung"><b>Collection</b></button>
     <button data-a="training"><b>Training</b></button>
-    <div id="m-fuss"><button data-a="einstellungen">Settings</button><button data-a="zugang">Accessibility</button><button data-a="credits">Credits</button><button class="leise" data-a="neues">Patch Notes</button></div>
+    <div id="m-fuss"><button data-a="einstellungen">Settings</button><button data-a="spielen">Arcade</button><button data-a="zugang">Accessibility</button><button data-a="credits">Credits</button><button class="leise" data-a="neues">Patch Notes</button></div>
   </nav>
   <nav class="tafel" id="m-spielen">
-    <h2>Play</h2>
+    <h2>Arcade</h2>
     <div id="modi">
-      <button class="modus story" data-a="mission01"><span><b>Story</b><em>01 · The Refused Order</em><small id="i-lockdown">Break the door, drink the fire, get everyone out</small></span></button>
-      <button class="modus frei" data-a="frei"><span><b>Free Roam</b><em>All of Brooklyn</em><small>Six quarters and the elevated railway. No timer, no orders</small></span></button>
+      <button class="modus story" data-a="mission01"><span><b>Day One</b><em>The Refused Order</em><small id="i-lockdown">Break the door, drink the fire, get everyone out</small></span></button>
+      <button class="modus frei" data-a="frei"><span><b>Sightseeing</b><em>All of Brooklyn</em><small>No missions, no enemies. U: fly over the city</small></span></button>
       <button class="modus infinity" data-a="infinity"><span><b>Infinity</b><em>How far will you go?</em><small id="i-infinity"></small></span></button>
       <button class="modus koop" disabled aria-disabled="true"><span><b>Co-op</b><em>In development</em><small>Back to back on one street</small></span></button>
     </div>
-    <div id="m-mehr"><button data-a="zurueck"><b>Back</b></button><button data-a="arcade"><b>Arcade</b><small>Plaza Waves, AEGIS Trial, AEGIS Patrol</small></button><button id="b-lockdown-neu" data-a="mission01-neu"><b>Restart story</b><small>Erases the checkpoint</small></button></div>
+    <div id="m-mehr"><button data-a="zurueck"><b>Back</b></button><button data-a="arcade"><b>More fights</b><small>Plaza Waves, AEGIS Trial, AEGIS Patrol</small></button><button id="b-lockdown-neu" data-a="mission01-neu"><b>Restart Day One</b><small>Erases the checkpoint</small></button></div>
   </nav>
   <nav class="tafel" id="m-schwierig">
     <header><h2 id="sg-titel">Choose your difficulty</h2><p id="sg-wofuer"></p></header>
