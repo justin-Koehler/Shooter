@@ -856,7 +856,7 @@ async function start() {
   const gegnerLabor = url.get('debug') === 'gegner' ? new Gegnerlabor() : null;
   const training = new Training({ gefecht, raum, anzeige, spieler, grenze: GRENZE });   // the training street (training.js), only in Brooklyn
   // cars, trains and traffic lights of the big map (unterwegs.js)
-  const unterwegs = spiel.unterwegs = brooklyn && url.get('karte') === 'gross' && url.get('verkehr') !== '0' ? new Unterwegs({ W, raum, scene, spieler, klang, gefecht, leute: mLeute, hinweis: (t, s) => { if (lauf.art !== 'menue') anzeige.hinweis(t, s); }, stufe: spiel.stufe }) : null; if (unterwegs) spiel.volk = unterwegs.volk;
+  const unterwegs = spiel.unterwegs = brooklyn && url.get('karte') === 'gross' && url.get('verkehr') !== '0' ? new Unterwegs({ W, raum, scene, spieler, klang, gefecht, leute: mLeute, eingabe, gestohlen: () => { if (offen && offen.an) offen.entwendet(); }, hinweis: (t, s) => { if (lauf.art !== 'menue') anzeige.hinweis(t, s); }, stufe: spiel.stufe }) : null; if (unterwegs) spiel.volk = unterwegs.volk;
   // the open world (offenspiel.js): only on the big map
   const offen = spiel.offen = brooklyn && url.get('karte') === 'gross' ? new Offenspiel({
     GB, scene, kamera, raum, spieler, eingabe, anzeige, klang, musik, gefecht, held, lauf, spiel, welt, merk, verkehr, schw, bild, handy, leute: mLeute, helden: mHelden, figurStoff: (a) => figurStoff(a), hole: (n) => partnerbild.hole(n), waehlbar: HELDEN_WAEHLBAR, waehleHeld, setzeZeit,
@@ -2527,7 +2527,7 @@ async function start() {
       }
       schuss.halter.visible = s < 0.5 && lauf.art !== 'menue';
     } else { selbstbild.zeige(null, dt); if (selbstFigur) selbstFigur.visible = false; schuss.halter.visible = lauf.art !== 'menue' && !(offen && offen.an && offen.ohneHaende); }   // no gun in the main menu
-    filmSchritt(dt); if (offen && offen.an) offen.kamera(dt); if (regie.an && held.tot) regie.ende(true); if (regie.an) regie.begleite(dt);
+    filmSchritt(dt); if (offen && offen.an) offen.kamera(dt); if (unterwegs && !imMenue && unterwegs.kamera(kamera, dt)) schuss.halter.visible = false; if (regie.an && held.tot) regie.ende(true); if (regie.an) regie.begleite(dt);
     himmelBild(dt, imMenue);
     if (bild.fx.includes('puls')) rissPuls.value = 0.35;
     { const z = (spiel.adernTest || (!imMenue && grossAn())) ? 1 : 0; if (z || adern.value > 0) adern.value = Math.abs(z - adern.value) < 0.01 ? z : adern.value + (z - adern.value) * Math.min(1, dt * 4); }   // ultimate: gold veins over weapon and arms
