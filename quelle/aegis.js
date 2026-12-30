@@ -5,6 +5,7 @@
 import { GRENZE } from './plan.js';
 import { SCHUETZEN, zufallIn, norm, blickZu, zu, ton, zieltGerade, frei, gerade, treffeSpieler, vonVorn, wahrnehmen, wegZiel, hinzu, deckungsPlatz, schuetzen, zieleAn, zieleUndFeuere } from './aegiskern.js';
 import { ELITE_ARTEN, ELITE_DENKEN, eliteTreffer, gedaempft } from './elite.js';
+import { angst, ueberrascht, gefuehl, ABSPRACHE } from './absprache.js';
 import { HOLLOW_ARTEN, HOLLOW_DENKEN, hollowTreffer, hollowTod } from './hollow.js';
 export { gedaempft, SCHUETZEN, blickZu, frei, gerade, vonVorn, deckungsPlatz };
 
@@ -34,6 +35,7 @@ for (const a of Object.values(AEGIS_ARTEN)) a.aegis = true;
 export function schildZu(g) { return g.art === 'bulwark' && g.schirm !== 0 && g.az !== 'gebrochen' && g.az !== 'offen' && g.az !== 'zielen' && g.az !== 'salve' && !(g.offen > 0) && !(g.starr > 0); }
 export function aegisTreffer(S, g, schaden, wucht, stoss, teil) {
   if (g.a.schwer) return { schaden, stoss: null };
+  ueberrascht(S, g);
   // a Warden's field: blasts and powers from outside arrive at half strength (rifle rounds and close blows do not care)
   if (wucht >= 2 && S._held && Math.hypot(S._held.x - g.k.x, S._held.z - g.k.z) > 4) { const d = gedaempft(S, g.k.x, g.k.z); if (d < 1) { schaden *= d; if (stoss) stoss = { x: stoss.x * d, z: stoss.z * d, y: (stoss.y || 0) * d }; S.e.push({ typ: 'gedaempft', g }); } }
   if (schildZu(g) && vonVorn(g, stoss, S._held, g.a.schildWinkel)) {
@@ -66,9 +68,10 @@ export function aegisTod(S, g) {
   let n = 0;
   for (const o of S.gegner) {
     if (o === g || o.leben <= 0 || !o.a.aegis || o.a.hollow || o.boss || Math.hypot(o.k.x - g.k.x, o.k.z - g.k.z) > (g.a.weit || 12)) continue;
-    if (g.art === 'commander') { o.verwirrt = g.a.verwirrt; o.umgeht = 0; o.stelle = null; n++; }
+    if (g.art === 'commander') { o.verwirrt = g.a.verwirrt; o.umgeht = 0; o.umUhr2 = 0; o.befehl = null; o.stelle = null; n++; }   // the order dies with him
     else if (o.art === 'trooper' && o.az !== 'zielen' && o.az !== 'salve') { o.schock = 0.9 + S.r() * 0.5; o.stelle = null; }   // a comrade falls: head down, then a new place
   }
+  if (!g.boss) { let ruf = null; for (const o of S.gegner) if (o !== g && o.leben > 0 && o.a.aegis && !o.a.hollow && Math.hypot(o.k.x - g.k.x, o.k.z - g.k.z) < 14) { angst(S, o, ABSPRACHE.tod); if (o.art === 'trooper') ruf = o; } if (ruf) S.absprache.sag(S, ruf, 'gefallen'); }
   if (g.art === 'commander') { S.markiert = 0; if (n) S.e.push({ typ: 'verwirrt', g, n }); }
 }
 
@@ -120,13 +123,13 @@ const DENKEN = {
     if (zieltGerade(g)) { if (zieleUndFeuere(S, g, dt, sp)) { zu(g, 'schirm', 0); g.feuerUhr = zufallIn(S.r, a.pause); } return m; }
     // walk: between the player and the squad it covers; alone it closes in, step by step
     g.feuerUhr -= dt;
-    let n = 0, mx = 0, mz = 0;
+    let n = 0, mx = 0, mz = 0; const reihe = S.gegner.filter((o) => o.art === 'bulwark' && o.leben > 0 && Math.hypot(o.k.x - k.x, o.k.z - k.z) < 14), q = (reihe.indexOf(g) - (reihe.length - 1) / 2) * 1.9;   // several of them stand shield to shield
     for (const o of S.gegner) if (o !== g && o.leben > 0 && (o.art === 'trooper' || o.art === 'engineer') && Math.hypot(o.k.x - k.x, o.k.z - k.z) < 16) { n++; mx += o.k.x; mz += o.k.z; }
     if (!g.sieht) { const z = wegZiel(S, g, dt, sp), h = hinzu(k, z.x, z.z, a.tempo); return { ...h, schaut: blickZu(k.x, k.z, z.x, z.z) }; }
     if (n) {
       mx /= n; mz /= n;
-      const l = Math.hypot(sp.x - mx, sp.z - mz) || 1, vor = Math.min(3.5, l * 0.45), h = hinzu(k, mx + (sp.x - mx) / l * vor, mz + (sp.z - mz) / l * vor, a.tempo);
-      if (h.l > 0.8) { m.vx = h.vx; m.vz = h.vz; }
+      const l = Math.hypot(sp.x - mx, sp.z - mz) || 1, vor = Math.min(3.5, l * 0.45), h = hinzu(k, mx + (sp.x - mx) / l * vor - (sp.z - mz) / l * q, mz + (sp.z - mz) / l * vor + (sp.x - mx) / l * q, a.tempo);
+      if (h.l > (reihe.length > 1 ? 0.4 : 0.8)) { m.vx = h.vx; m.vz = h.vz; }
     } else if (weit > a.halte) { const h = hinzu(k, sp.x, sp.z, a.tempo * 0.8); m.vx = h.vx; m.vz = h.vz; }
     if (g.feuerUhr <= 0 && !g.still && Math.abs(norm(m.schaut - g.gier)) < 0.3) {
       if (weit < a.stossWeit) { zu(g, 'stossen', a.stossen); ton(S, g, 'ausholen'); }
@@ -318,7 +321,8 @@ export function aegisSchritt(S, g, dt, sp, extra) {
   // badly hit for the first time: it stumbles and has to find its balance – whatever it was about to do is off
   if (!g.wankte && !a.hollow && g.art !== 'turm' && g.leben < g.max * 0.4) { g.wankte = true; if (g.az !== 'sturm' && g.az !== 'sprung' && g.az !== 'seil') { zu(g, 'wankt', 0.75); g.salve = 0; g.strahl = g.riss = g.landung = null; ton(S, g, 'wanken'); } }
   if (g.az === 'wankt' && g.at <= 0) { zu(g, 'erholt', 0); g.feuerUhr = Math.max(g.feuerUhr, 0.4); }
-  const m = g.az === 'wankt' ? { vx: Math.cos(g.nr + g.at * 9) * 1.2, vz: Math.sin(g.nr + g.at * 9) * 1.2, schaut: g.gier } : DENKEN[g.art](S, g, dt, sp, extra, weit);
+  const ge = g.az === 'wankt' || a.hollow ? null : gefuehl(S, g, dt, sp, extra, weit);
+  const m = ge || (g.az === 'wankt' ? { vx: Math.cos(g.nr + g.at * 9) * 1.2, vz: Math.sin(g.nr + g.at * 9) * 1.2, schaut: g.gier } : DENKEN[g.art](S, g, dt, sp, extra, weit));
   if (!zieltGerade(g)) g.salve = 0;
   g.hoch = g.duckt ? a.geduckt : 0;
   // --- move

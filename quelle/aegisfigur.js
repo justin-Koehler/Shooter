@@ -310,6 +310,8 @@ export function aegisFigur(art) {
     POSE[art](o, T, g, dt, Math.min(1, 12 * dt), b);
     if (T.pl_brust) { const da = !(g.a.ruestung && !(g.ruestung > 0) && g.nackt); T.pl_brust.visible = da; T.pl_l.visible = da; }
     if (g.az === 'wankt') { const q = Math.min(1, g.at * 3), z = performance.now() / 95; dazu('rumpf', Math.sin(z) * 0.28 * q, 0, 0.18 * q); dazu('arm_l', -0.9 * q, 0, Math.cos(z) * 0.6 * q); dazu('arm_r', 0.7 * q, 0, -Math.cos(z) * 0.5 * q); dazu('bein_l', 0, 0, Math.sin(z) * 0.35 * q); o.position.y -= 0.06 * q; }
+    if (g.staunt > 0) { const q = Math.min(1, g.staunt * 4); dazu('rumpf', 0, 0, 0.28 * q); dazu('kopf', 0, 0, 0.12 * q); dazu('arm_l', -0.9 * q, 0, 0.9 * q); dazu('arm_r', 0.7 * q, 0, 0.5 * q); }   // recoils, arms fly up
+    if (g.furcht > 0) { const z = performance.now() / 1000; if (g.duckt) { dazu('kopf', 0, Math.sin(z * 7) * 0.4, -0.35); dazu('rumpf', Math.sin(z * 38) * 0.02, 0, -0.12); } else { dazu('rumpf', 0, 0, -0.3); dazu('arm_l', Math.sin(z * 16) * 0.3 - 0.4, 0, 1.3); dazu('kopf', 0, Math.sin(z * 9) * 0.5, 0.1); } }   // runs with an arm over its head; in cover it trembles and looks around
     if (g.zuck) { const q = g.zuck, f = q.f * Math.max(0, q.t / 0.22); if (q.teil === 'arm_l' || q.teil === 'arm_r') { dazu(q.teil, 0, 0, -1.1 * f); dazu('rumpf', 0, (q.teil === 'arm_r' ? -0.5 : 0.5) * f, 0.1 * f); } else if (q.teil === 'kopf') { dazu('kopf', 0, 0, 0.7 * f); dazu('rumpf', 0, 0, 0.2 * f); } else if (q.teil === 'bein') { dazu('bein_l', 0, 0, -0.5 * f); dazu('rumpf', 0, 0, -0.25 * f); } else dazu('rumpf', 0, q.s * 0.2 * f, 0.35 * f); }
   };
   return o;

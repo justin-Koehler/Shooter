@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 
 // material numbers (brooklynstoff.js draws them)
-export const S = { ziegel: 0, stein: 1, holz: 2, lack: 3, metall: 4, glas: 5, leucht: 6, dach: 7, stoff: 8, putz: 9, gras: 10 };
+export const S = { ziegel: 0, stein: 1, holz: 2, lack: 3, metall: 4, glas: 5, leucht: 6, dach: 7, stoff: 8, putz: 9, gras: 10, rinde: 11, tuch: 12, beton: 13 };
 const _farben = new Map(), _v = new THREE.Vector3();
 export function F(hex, k = 1) {
   const key = hex + k; let c = _farben.get(key);
@@ -33,9 +33,9 @@ export class Form {
     this.i.push(i, i + 1, i + 2, i, i + 2, i + 3);
   }
   // smooth skin over a grid of points [row][column]; aus: +1 or -1 turns it to face outward; farbe(row, column)
-  haut(G, farbe, st, aus = 1) {
+  haut(G, farbe, st, aus = 1, rund = false) {
     const i0 = this.s.length, n = G.length, m = G[0].length, d = (a, b) => [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const u = d(G[Math.max(0, i - 1)][j], G[Math.min(n - 1, i + 1)][j]), v = d(G[i][Math.max(0, j - 1)], G[i][Math.min(m - 1, j + 1)]), k = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = (Math.hypot(...k) || 1) * aus; this._ecke(G[i][j], k.map((q) => q / l), farbe(i, j), st); }
+    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const u = d(G[Math.max(0, i - 1)][j], G[Math.min(n - 1, i + 1)][j]), v = d(G[i][rund && !j ? m - 2 : Math.max(0, j - 1)], G[i][rund && j === m - 1 ? 1 : Math.min(m - 1, j + 1)]), k = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = (Math.hypot(...k) || 1) * aus; this._ecke(G[i][j], k.map((q) => q / l), farbe(i, j), st); }
     for (let i = 0; i + 1 < n; i++) for (let j = 0; j + 1 < m; j++) { const a = i0 + i * m + j, b = a + m; if (aus > 0) this.i.push(a, b, b + 1, a, b + 1, a + 1); else this.i.push(a, b + 1, b, a, a + 1, b + 1); }
   }
   dreieck(a, b, c, col, st, aus) { this.quad(a, b, c, c, col, st, aus); }
@@ -57,13 +57,15 @@ export class Form {
     if (da('l')) this.quad([x0, Y0, Z0], [x0, Y0, Z1], [x0, Y1, Z1], [x0, Y1, Z0], col, st);
     if (da('o')) this.quad([X0, y1, Z1], [X1, y1, Z1], [X1, y1, Z0], [X0, y1, Z0], col, st);
     if (da('u')) this.quad([X0, y0, Z0], [X1, y0, Z0], [X1, y0, Z1], [X0, y0, Z1], col, st);
-    for (const [Y, y, o] of [[Y1, y1, 1], [Y0, y0, -1]]) {
-      if (da('v')) this.quad([X0, Y, z1], [X1, Y, z1], [X1, y, Z1], [X0, y, Z1], hell, st, [0, o, 1]); if (da('h')) this.quad([X0, Y, z0], [X1, Y, z0], [X1, y, Z0], [X0, y, Z0], hell, st, [0, o, -1]);
-      if (da('r')) this.quad([x1, Y, Z0], [x1, Y, Z1], [X1, y, Z1], [X1, y, Z0], hell, st, [1, o, 0]); if (da('l')) this.quad([x0, Y, Z0], [x0, Y, Z1], [X0, y, Z1], [X0, y, Z0], hell, st, [-1, o, 0]);
+    // the bevel's corners carry the normals of the faces they touch, so the edge is lit as a round one
+    const Q = (p, n) => { const [a, b, c] = p, ux = c[0] - a[0], uy = c[1] - a[1], uz = c[2] - a[2], q = p[3], vx = q[0] - b[0], vy = q[1] - b[1], vz = q[2] - b[2], m = n[0].map((e, i) => e + n[2][i]), um = (uy * vz - uz * vy) * m[0] + (uz * vx - ux * vz) * m[1] + (ux * vy - uy * vx) * m[2] < 0, o = um ? [0, 3, 2, 1] : [0, 1, 2, 3], i = this._ecke(p[o[0]], n[o[0]], hell, st); for (let k = 1; k < 4; k++) this._ecke(p[o[k]], n[o[k]], hell, st); this.i.push(i, i + 1, i + 2, i, i + 2, i + 3); };
+    for (const [Y, y, o] of [[Y1, y1, 1], [Y0, y0, -1]]) { const n = [0, o, 0]; if (!da(o > 0 ? 'o' : 'u')) continue;
+      for (const [q, z, Z, u] of [['v', z1, Z1, 1], ['h', z0, Z0, -1]]) if (da(q)) { const m = [0, 0, u]; Q([[X0, Y, z], [X1, Y, z], [X1, y, Z], [X0, y, Z]], [m, m, n, n]); }
+      for (const [q, x, X, u] of [['r', x1, X1, 1], ['l', x0, X0, -1]]) if (da(q)) { const m = [u, 0, 0]; Q([[x, Y, Z0], [x, Y, Z1], [X, y, Z1], [X, y, Z0]], [m, m, n, n]); }
     }
     for (const [X, x, o] of [[X1, x1, 1], [X0, x0, -1]]) for (const [Z, z, u] of [[Z1, z1, 1], [Z0, z0, -1]]) {
-      this.quad([X, Y0, z], [x, Y0, Z], [x, Y1, Z], [X, Y1, z], hell, st, [o, 0, u]);
-      this.quad([X, Y1, z], [x, Y1, Z], [X, y1, Z], [X, y1, Z], hell, st, [o, 1, u]);
+      if (!da(o > 0 ? 'r' : 'l') && !da(u > 0 ? 'v' : 'h')) continue; const m = [0, 0, u], n = [o, 0, 0];
+      Q([[X, Y0, z], [x, Y0, Z], [x, Y1, Z], [X, Y1, z]], [m, n, n, m]); if (da('o')) Q([[X, Y1, z], [x, Y1, Z], [X, y1, Z], [X, y1, Z]], [m, n, [0, 1, 0], [0, 1, 0]]);
     }
   }
   // bar with a square section between two points
