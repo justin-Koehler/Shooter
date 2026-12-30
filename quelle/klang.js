@@ -90,12 +90,14 @@ export class Klang {
   // distance model, one for all: weit (m) against the method's range R → level (1 − x)^1.3, a low-pass that closes
   // with distance (16 kHz → 1 kHz) and more reverb the further away. _kanal: the node one sound's layers plug into.
   _nah(weit, R) { return Math.pow(1 - Math.min(1, Math.max(0, weit / R)), 1.3); }
-  _kanal(weit = 0, R = 1, hall = 0.12) {
+  // seite: −1 links … 1 rechts
+  _kanal(weit = 0, R = 1, hall = 0.12, seite = 0) {
     const c = this.ctx, x = Math.min(1, Math.max(0, weit / R)), l = this._nah(weit, R);
     if (l < 0.03) return null;
     const g = c.createGain(); g.gain.value = l;
     let aus = g;
     if (x > 0.02) { aus = c.createBiquadFilter(); aus.type = 'lowpass'; aus.frequency.value = 16000 * Math.pow(0.065, x); aus.Q.value = -3; g.connect(aus); }
+    if (seite && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, seite)); aus.connect(p); aus = p; }
     aus.connect(this.fx);
     if (hall > 0) { const s = c.createGain(); s.gain.value = hall * (0.6 + 1.6 * x); aus.connect(s); s.connect(this.hallIn); }
     return g;

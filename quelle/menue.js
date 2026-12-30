@@ -51,9 +51,13 @@ export class Menue {
     this.el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-a]');
       if (!b) return;
-      if (b.dataset.a === 'zurueck') { this.zurueck(); return; }
-      aktion(b.dataset.a, b.dataset.w);
+      const { a, w } = b.dataset, karte = a === 'inf' && this.karten?.find((x) => x.w === w);
+      if (a === 'zurueck') { this.zurueck(); this.ton?.(a); return; }
+      aktion(a, w);
+      this.ton?.(a, karte ? karte.art : w);   // nach der Aktion: der erste Klick startet erst den Ton
     });
+    let zuletzt = null;
+    this.el.addEventListener('pointerover', (e) => { const b = e.target.closest('[data-a]'); if (b && b !== zuletzt) this.ton?.('hover'); zuletzt = b; });
   }
 
   get offen() { return this.seite !== null; }
@@ -162,6 +166,7 @@ export class Menue {
 
   // Infinity: cards or the way out, in the same panel as the plaza's upgrades. liste: [{ w, name, text, art?, stand?, haupt? }]
   wahl(titel, text, liste) {
+    this.karten = liste; this.ton?.('karten', liste.length);
     const p = document.createElement('p'); p.textContent = text;
     $('gabe-titel').textContent = titel;
     $('m-gabe').replaceChildren($('gabe-titel'), p, ...liste.map((x) => {
