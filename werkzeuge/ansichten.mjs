@@ -104,7 +104,7 @@ for (const [n, p] of Object.entries(PUNKTE)) {
     S.bild.zeichne(0.016); const I = S.bild.r.info; I.autoReset = false; I.reset(); S.bild.zeichne(0.016); I.autoReset = true;   // all passes of one picture
     const i = I.render; return { aufrufe: i.calls, dreiecke: i.triangles };
   }, [p, !!process.env.NAH, process.env.STUFENWERT, process.env.UHR, process.env.ECHO]);
-  const url = await s.evaluate(() => { const S = window.__spiel; S.bild.zeichne(0.001); return document.getElementById('bild').toDataURL('image/jpeg', 0.92); });
+  const url = await s.evaluate(() => { const S = window.__spiel; S.bild.zeichne(0.001); const b = document.getElementById('bild'), f = b.style.filter; if (!f) return b.toDataURL('image/jpeg', 0.92); const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = b.width; c.height = b.height; x.filter = f; x.drawImage(b, 0, 0); return c.toDataURL('image/jpeg', 0.92); });   // low levels grade with a CSS filter, which toDataURL leaves out
   fs.writeFileSync(path.join(ziel, `${n}_${zeit}.jpg`), Buffer.from(url.split(',')[1], 'base64'));
   console.log(n, JSON.stringify(info), Date.now() - t0, 'ms');
 }
