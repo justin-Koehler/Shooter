@@ -53,7 +53,7 @@ Ruhe: Hydraulik entlasten. Lauf: schwer. Haltung: breiter Stand. Vorhanden: Gest
 Autos heben, als Schild halten, werfen; Laternen, Trümmer, Rettungen: [Weltinteraktion](../weltinteraktion.md), Abschnitt 1. Erster Auftrag: [PAN-017](../../tasks/backlog/PAN-017-ballast-fahrzeugschild.md). Nichts davon gebaut.
 
 ## Darstellung in der Ich-Sicht
-Zwei Unterarme mit Fäusten, unter 20.000 Dreiecke je Arm.
+Zwei Unterarme mit Fäusten, unter 20.000 Dreiecke je Arm. Anzeigen an der Figur (`quelle/ballastanzeige.js`, Prüfung `tests/ballastanzeige_browser.mjs`): Tachometer links = Geschwindigkeit (gelb ab Rammtempo, rot schraffiert = volle Aufprallkraft), Stahlplatten = Rüstung in vier Zuständen, Bremsscheibe mit Zange rechts = E, Bahnsignal = Ultimate (rot, ab halber Ladung gelb, grün = bereit; Lesart). Regeln liest nur `werte()`, mit Rückfall für den Umbau. F öffnet die Klappe über Mias Zeichnung, innen klebt ein Familienfoto.
 
 ## Skelett und Griffpunkte
 Skelett im Code (`quelle/ballastfigur.js`): `rumpf`, `kopf`, `schulter_*`, `arm_*`, `unterarm_*`, `hand_*`, `kralle_*`, `bein_*`, `unterschenkel_*`, `fuss_*`. Zwei-Knochen-Rechnung für Arme: `greif()` in `ballastleben.js`. **Für PAN-017 fehlen:** Griffpunkte an den Fahrzeugen, zwei Griffhöhen, Abbruch in jeder Phase, Daumengelenk.
