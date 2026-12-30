@@ -629,8 +629,6 @@
   /* Justin (9 Dec): no GUI top right while playing – time and graphics live in the menu (keys T / O), the phone keeps its pause button */
   #k-fps, #k-zeit, #k-stufe, #lagebild, #hud.lage #lagebild { display: none; }
   body:not(.handy) #leiste { display: none; }
-  /* Funke has no Q: his big moment is the white heat of the rifle (heat arc around the crosshair) */
-  #hud.held-funke #super { display: none; }
   body.handy #waffe-bild { display: none; } body.handy #waffe #waffe-name { display: block; }
 /* Balken über getroffenen Gegnern: Leben weiß, Rüstung gelb, Schild hell gestreift */
 #gegner-balken { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
@@ -733,13 +731,14 @@
   #m-platz.besetzt .plus { background: var(--partner, #b48cff); font-size: 0; } #m-platz.besetzt .plus::after { content: '✓'; font-size: 28px; }
   @media (max-width: 760px), (max-height: 480px) { #m-held { display: none !important; } }
 </style>
+<link rel="stylesheet" href="stil.css">
 </head>
 <body>
 <canvas id="bild"></canvas>
 <div id="lade" class="voll"><h1>PANTHEON</h1><div id="lade-rahmen"><div id="lade-balken"></div></div><div id="lade-text">Loading …</div></div>
 
 <div id="menue">
-  <div id="m-kopf"><div class="stempel">Station 9 · Lighthaven</div><h1><span>PANTHEON</span></h1><p>The Steel Legion is coming. The city needs a spark.<span id="quer">Tip: turn your phone sideways.</span></p></div>
+  <div id="m-kopf"><svg id="m-riss" viewBox="0 0 900 300" aria-hidden="true"></svg><h1><span>PANTHEON</span></h1><p>The Steel Legion is coming. The city needs a spark.<span id="quer">Tip: turn your phone sideways.</span></p></div>
   <nav class="tafel" id="m-haupt">
     <button class="haupt" data-a="kampagne"><b>Campaign</b><small id="i-kampagne">The story of Funke and the Steel Legion</small></button>
     <button id="b-held" class="nicht-fokus" data-a="helden"><b>Hero: <span id="i-held">Funke</span></b><small id="i-held-klein">Funke or Volta</small></button>
@@ -767,8 +766,8 @@
     <button class="klein" data-a="zurueck"><b>Back</b></button>
   </nav>
   <nav class="tafel" id="m-helden">
-    <h2>Choose your hero</h2>
-    <div id="karten"></div>
+    <div id="h-reiter"></div>
+    <div id="h-blatt"></div>
     <button class="klein" data-a="zurueck"><b>Back</b></button>
   </nav>
   <nav class="tafel" id="m-kampagne">
@@ -835,8 +834,7 @@
   <div id="leben"><div id="leben-bild"></div><small id="leben-name">FUNKE</small><span id="leben-zahl">100</span><div class="balken"><div id="leben-nach"></div><div id="leben-balken"></div><div id="leben-panzer"></div></div><div class="balken duenn" id="ausdauer"><div id="ausdauer-balken"></div></div></div>
   <div id="punkte"></div><div id="combo"><span id="combo-x"></span><span id="combo-n"></span><i id="combo-balken"></i></div>
   <div id="funk" data-knopf="weiter"><span id="funk-wer"></span><span id="funk-text"></span></div>
-  <div id="super"><div id="super-ring"><b id="super-zahl">0</b></div><small id="super-name"></small></div>
-  <div id="waffe"><div id="chips"></div><small id="waffe-name">FIRE ROUNDS</small><div id="munition">24</div><div id="waffe-bild"></div><div id="ladeleiste"><div id="ladebalken"></div></div></div>
+  <div id="waffe"><div id="super"><div id="super-ring"></div><small>Q</small></div><div id="chips"></div><small id="waffe-name">FIRE ROUNDS</small><div id="munition">24</div><div id="waffe-bild"></div><div id="ladeleiste"><div id="ladebalken"></div></div></div>
   <div class="daumen"><div id="stick"><div id="knauf"></div></div>
   <div class="knopf" id="t-feuer" data-knopf="feuer">FIRE</div><div class="knopf" id="t-sprung" data-knopf="sprung">JUMP</div><div class="knopf" id="t-laden" data-knopf="nachladen">RELOAD</div><div class="knopf" id="t-rennen" data-knopf="rennen">RUN</div><div class="knopf" id="t-weg" data-knopf="ausweichen">ROLL</div><div class="knopf" id="t-schild" data-knopf="schild">SHIELD</div><div class="knopf" id="t-super" data-knopf="super">SUPER</div><div class="knopf" id="t-wechsel" data-knopf="waffeRad">AXE</div></div>
   <div id="leiste"><span id="k-fps"></span><button id="k-zeit" data-knopf="zeit"></button><button id="k-stufe" data-knopf="qualitaet"></button><button id="k-pause" data-knopf="pause">II</button></div>

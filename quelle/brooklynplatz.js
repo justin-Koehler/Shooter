@@ -86,6 +86,7 @@ function baueUnterbahn(zelle, schilder, r) {
       const schild = (z, a) => f.in(0, 0, z, a, () => { f.k(-2.6, 2.6, V.h - 0.1, V.h + 0.75, -0.08, 0.08, F(lk, 0.8), S.lack, '', 0.03); schilder.push({ name: L.art, m: f.m.clone(), x: 0, y: V.h + 0.33, z: 0.09, b: 4.9, h: 0.62, neig: 0 }); });
       f.k(-l - 0.25, l + 0.25, V.h - 0.22, V.h, V.q0 - 0.25, V.q1 + 0.25, F('#5c5f5e'), S.dach, '', 0.04); for (let u = -l; u < l; u += 0.7) f.k(u, u + 0.08, V.h, V.h + 0.05, V.q0 - 0.2, V.q1 + 0.2, STAHL, S.metall, 'u');
       for (const u of [-l, l - 0.3]) { f.k(u, u + 0.3, 0, V.h - 0.2, V.q0, V.q1, F('#9c4a34'), S.ziegel, 'u'); }
+      for (const s of [-1, 1]) f.in(s * l, 0, (V.q0 + V.q1) / 2, s * Math.PI / 2, () => f.in(-2.1, 0.25, 0, 0, () => wandbild(f, 4.2, 2.5, L.art === 'taco' ? ['#e2a63a', '#d9682f', '#f3d98a', '#f7ecc8', '#7a2a20'] : L.art === 'halle' ? ['#3f8f92', '#69b3a8', '#f0b23c', '#f6df9a', '#1f4a45'] : ['#d98aa6', '#e9aebf', '#f5d04a', '#fbeecb', '#5a3558'], 3 + L.z)));
       f.quad([-l, 0.02, V.q0], [l, 0.02, V.q0], [l, 0.02, V.q1], [-l, 0.02, V.q1], F('#a08a70'), S.holz, [0, 1, 0]); f.k(-l, l, V.h - 0.28, V.h - 0.22, V.q0, V.q1, F('#eadfc6'), S.putz, 'o');
       for (const u of [-2.6, 0, 2.6]) f.k(u - 0.7, u + 0.7, V.h - 0.36, V.h - 0.3, -0.4, -0.2, F('#ffe2a8'), S.leucht);
       // open side to the road (and to the plaza for the hall): counter, posts, awning, sign

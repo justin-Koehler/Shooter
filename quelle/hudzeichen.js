@@ -5,7 +5,15 @@ const SVG = (inhalt) => `<svg viewBox="0 0 24 24" aria-hidden="true">${inhalt}</
 const L = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"';
 const F = 'fill="currentColor"';
 
+export const MAUS_RECHTS = `<svg viewBox="0 0 16 20" aria-label="right mouse button"><rect x="1.2" y="1.2" width="13.6" height="17.6" rx="6.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 1.500h1a5.8 5.8 0 0 1 5.8 5.800V9H8z" fill="currentColor"/></svg>`;
+
 export const SYMBOL = {
+  // shots, jump, the golden crack (ultimate)
+  feuer: SVG(`<path d="M2 12h9M2 7.5h5M2 16.5h5" ${L} stroke-width="2.2"/><path d="M12 8h5l5 4-5 4h-5z" ${F}/>`),
+  sprung: SVG(`<path d="M12 17V5M6 10l6-6 6 6" ${L} stroke-width="3"/><path d="M5 21h14" ${L} stroke-width="2.4"/>`),
+  riss: SVG(`<path d="M12 12l-3-4 1-6M12 12l5-3 2-5M12 12l6 3 4-1M12 12l-1 5 3 5M12 12l-5 1-5-2M7 13l-3 5M17 9l5 0" ${L} stroke-width="2"/>`),
+  // power slide: a low figure, legs first, dust behind
+  slide: SVG(`<circle cx="8.5" cy="6.5" r="2.7" ${F}/><path d="M7.5 11l3 5 5 .5 6 2.5" ${L} stroke-width="3.4"/><path d="M8.5 11.500l5.5.5 2-2.5" ${L} stroke-width="2.2"/><path d="M2 21.500h14M1.5 17.500h4.5" ${L} stroke-width="1.8"/>`),
   // Funke
   flasche: SVG(`<rect x="8" y="7" width="8" height="14" rx="3" ${F}/><rect x="10.5" y="3" width="3" height="4" ${F}/><path d="M8.5 2.5h7" ${L} stroke-width="2"/>`),
   druck: SVG(`<path d="M2.5 12h5" ${L} stroke-width="3"/><path d="M10 12l11-7v14z" ${F}/><path d="M8.5 6.5l2 2M8.5 17.5l2-2" ${L} stroke-width="2"/>`),

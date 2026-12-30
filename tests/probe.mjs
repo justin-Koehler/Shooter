@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const wurzel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const typ = { '.html': 'text/html', '.js': 'text/javascript' };
+const typ = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
 const srv = http.createServer((q, a) => {
   const p = path.join(wurzel, decodeURIComponent(q.url.split('?')[0].replace(/^\/$/, '/index.html')));
   if (!p.startsWith(wurzel) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { a.statusCode = 404; a.end('fehlt'); return; }

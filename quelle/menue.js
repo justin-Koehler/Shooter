@@ -1,4 +1,7 @@
 // Die Menüs: Hauptmenü, Kampagnen-Liste, Einstellungen, Pause, Ende einer Wellen-Runde, Abspann.
+import { SYMBOL } from './hudzeichen.js';
+import { rissSvg } from './risslinien.js';
+
 const $ = (id) => document.getElementById(id);
 
 // Wappen der Helden (eigene Zeichnungen)
@@ -39,6 +42,7 @@ export class Menue {
   // aktion(name, wert): wird bei jedem Knopf gerufen (data-a, data-w)
   constructor(aktion) {
     this.el = $('menue'); this.seite = null; this.vorher = [];
+    $('m-riss').innerHTML = rissSvg(5, 900, 300, { arme: 6, breit: 0.022 });   // the golden crack behind the name
     this.tafeln = [...this.el.querySelectorAll('.tafel')];
     this.el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-a]');
@@ -54,7 +58,7 @@ export class Menue {
     if (merken && this.seite && this.seite !== name) this.vorher.push(this.seite);
     this.seite = name;
     this.el.style.display = 'flex'; this.el.dataset.seite = name;
-    if (this.lobby) this.lobby.an(name === 'haupt');
+    if (this.lobby) this.lobby.an(name === 'haupt' || name === 'helden');
     for (const t of this.tafeln) t.classList.toggle('an', t.id === 'm-' + name);
     const erster = this.el.querySelector('.tafel.an button');
     if (erster && !('ontouchstart' in window)) erster.focus({ preventScroll: true });
@@ -96,23 +100,23 @@ export class Menue {
   // Heldenwahl: eine Karte je Held; aktiv = gewählter Held
   // vorschau: heroes that are not playable yet; their card shows the 3D model in the lobby (coming soon)
   helden(HELDEN, liste, aktiv, vorschau = []) {
-    const K = $('karten');
-    if (!K.childElementCount) {
-      for (const id of [...liste, ...vorschau]) {
-        const h = HELDEN[id], b = document.createElement('button'), bald = !liste.includes(id);
-        b.className = 'heldkarte' + (bald ? ' bald' : ''); b.dataset.a = bald ? '' : 'held'; b.disabled = bald; if (bald) b.tabIndex = -1; b.dataset.w = id; b.style.setProperty('--farbe', h.farbe);
-        const balken = (n) => Array.from({ length: 5 }, (_, i) => `<u class="${i < n ? 'ja' : ''}"></u>`).join('');
-        b.innerHTML = `<span class="rolle">${bald ? 'Coming soon' : h.rolle || ''}</span><span class="gewaehlt">SELECTED</span><div class="bild">${WAPPEN[id] || ''}</div><div class="inhalt">`
-          + `<h3>${h.name}</h3><span class="titel">${h.titel}</span><p>${h.text}</p>`
-          + `<div class="werte"><span>Health</span><i>${balken(h.werte.leben)}</i><span>Speed</span><i>${balken(h.werte.tempo)}</i><span>Range</span><i>${balken(h.werte.reichweite)}</i><span>Power</span><i>${balken(h.werte.wucht)}</i></div>`
-          + `<ul>${h.tasten.filter((t) => !t.startsWith('Q')).map((t) => `<li>${t}</li>`).join('')}</ul>`
-          + `<div class="superzeile"><b>${h.super.ohneTaste ? '' : 'Q · '}${h.super.name}</b><br>${h.super.text}</div></div>`;
-        K.appendChild(b);
-      }
-    }
-    for (const b of K.children) b.classList.toggle('an', b.dataset.w === aktiv);
+    // tabs only when there is a choice
+    const h = HELDEN[aktiv], alle = [...liste, ...vorschau];
+    $('h-reiter').replaceChildren(...(alle.length < 2 ? [] : alle.map((id) => {
+      const b = document.createElement('button'); b.textContent = HELDEN[id].name; b.style.setProperty('--farbe', HELDEN[id].farbe);
+      b.dataset.a = 'held'; b.dataset.w = id; b.disabled = !liste.includes(id); b.className = id === aktiv ? 'an' : ''; return b;
+    })));
+    // one row per ability: sign, name, text, key. The texts come from tasten ("Key: name – what it does")
+    const KURZ = { 'Left click': 'LMB', 'Right click': 'RMB' };
+    const zeile = (z, name, text, taste, ulti) => `<div class="kraft${ulti ? ' ulti' : ''}"><div class="z">${z || ''}</div><div><b>${name}</b><small>${text}</small></div>${taste ? `<kbd>${taste}</kbd>` : '<span></span>'}</div>`;
+    const gross = (t) => t.replace(/^./, (c) => c.toUpperCase());
+    const reihen = h.tasten.map((t) => /^([^:]{1,14}): (.*)$/.exec(t)).filter((t) => t && t[1] !== 'Q' && t[1].toLowerCase() !== h.super.name.toLowerCase()).map(([, k, rest]) => {
+      const taste = KURZ[k] || k, chip = h.chips.find((c) => c.taste === taste), [, name, mehr = ''] = /^(.*?)(?: – | (?=\()|$)(.*)$/.exec(rest);
+      return zeile(SYMBOL[chip ? chip.symbol : taste === 'V' ? 'halligan' : taste === 'Space' ? 'sprung' : 'feuer'], gross(chip ? chip.name : name), gross(mehr.replace(/^\((.*)\)$/, '$1')), taste);
+    });
+    $('h-blatt').style.setProperty('--farbe', h.farbe);
+    $('h-blatt').innerHTML = `<span class="rolle">${h.rolle || ''}</span><h2>${h.name}</h2><span class="titel">${h.titel}</span><p>${h.text}</p>${reihen.join('')}${zeile(SYMBOL.riss, h.super.name, h.super.text, h.super.ohneTaste ? '' : 'Q', true)}`;
     this.zeigeHeld(HELDEN, aktiv);
-    const h = HELDEN[aktiv];
     $('i-held').textContent = h.name; $('i-held-klein').textContent = `${h.titel} – ${h.waffe.toLowerCase().replace(/^./, (c) => c.toUpperCase())}`;
   }
 

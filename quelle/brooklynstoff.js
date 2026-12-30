@@ -46,7 +46,7 @@ export function bauStoff() {
             c = mix( c, c * 1.12 + vec3( 0.075, 0.06, 0.045 ), smoothstep( 0.72, 0.86, rz( q * 0.33 + 57.0 ) + 0.12 * rz( q * 3.0 ) ) * 0.6 );   // washed-out patches
           }
           if ( stoff == 3 || stoff == 4 ) {   // paint on steel: rust eats in from noise, more near the ground
-            float rost = rz( q * 1.1 + 5.0 ) * 0.55 + rz( q * 4.3 ) * 0.32 + rz( q * 13.0 ) * 0.13, gr = stoff == 3 && eigen.g > eigen.r * 1.5 ? 0.655 - 0.07 * smoothstep( 1.5, 0.0, vWP.y ) : 0.8;
+            float rost = rz( q * 1.1 + 5.0 ) * 0.55 + rz( q * 4.3 ) * 0.32 + rz( q * 13.0 ) * 0.13, gr = stoff == 3 && eigen.g > eigen.r * 1.5 && eigen.g > eigen.b * 1.2 ? 0.655 - 0.07 * smoothstep( 1.5, 0.0, vWP.y ) : 0.8;
             float r1 = smoothstep( gr, gr + 0.02, rost ); c = mix( c * mix( 1.0, 1.25, smoothstep( gr - 0.05, gr, rost ) * ( 1.0 - r1 ) ), mix( vec3( 0.32, 0.12, 0.05 ), vec3( 0.55, 0.25, 0.1 ), rz( q * 9.0 ) ), r1 ); rauhPlus = r1 * 0.4;
             c *= 0.88 + 0.24 * strich;
           }
