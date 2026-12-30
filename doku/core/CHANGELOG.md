@@ -2,7 +2,9 @@
 
 Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die noch nicht online sind. Einzelheiten: [umsetzung.md](../umsetzung.md) und die Pull Requests.
 
-## Fassung 5 · in Vorbereitung
+## Fassung 5 · in Vorbereitung · Stand 4678051
+- Macs starten auf Grafikstufe Mittel (PR 71)
+- Chalk: neue Figur (PR 62), Ori: Figur überarbeitet (PR 68)
 Änderungen seit Fassung 4 (Auswahl, was davon in der Fassung steckt, steht beim Upload fest):
 - Funkes Axt: V schlägt und lädt den Melt Strike auch dann auf, wenn er nur die Axt hat (erster Kampf in Mission 02) oder sie mit Taste 2 in der Hand hält
 - HUD überarbeitet, ruhig beim Erkunden, vollständig im Kampf (PR 56)

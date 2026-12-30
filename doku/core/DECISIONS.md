@@ -5,6 +5,7 @@ Neueste zuerst. Zeiten in Berlin, 30.12.2026. „Lesart“ und „Vorschlag“ s
 ## Von Justin
 | Zeit | Entscheidung |
 |---|---|
+| 16:03 | **Feste Regel:** Ori ist immer Papier, seine Fähigkeiten werden nie geändert, auch wenn ein späterer Text etwas anderes nennt. Lesart: Das Verbot für Fähigkeiten gilt nur für Ori |
 | 16:02 | [Spielgefühl](../vorgaben/spielgefuehl.md): fünf Säulen, Bewegung je Held, zehn Alleinstellungsmerkmale mit Rang. Zuerst eine Gameplay Sandbox von 150 × 150 m um Station 9 mit Ballast und Funke |
 | 15:58 | [Reihenfolge der Systeme](../vorgaben/reihenfolge-systeme.md): nach dem Grundgerüst der Karte rund 70 % Gameplay, 30 % Grafik. Meilenstein „First Playable Alpha“. Helden: Funke und Ballast zuerst, dann Patch, Chalk, Ori, Button, GL!TCH |
 | 15:54 | [Reihenfolge der Stadtviertel](../vorgaben/reihenfolge-stadtviertel.md): Phase 0 für die ganze Karte, dann von Station 9 nach außen, Versionen 0.1 bis 1.0, eine Abnahmeliste für alle Viertel |

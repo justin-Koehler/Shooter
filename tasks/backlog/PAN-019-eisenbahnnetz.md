@@ -11,7 +11,7 @@ Environment Artist gibt es bei uns nicht, die Arbeit teilen sich World Designer 
 
 | Schritt | Aufgabe | Rolle | Braucht | Zustand |
 |---|---|---|---|---|
-| 1 | Reiner Gleisplan ohne Gebäude: Westtrasse und Süden | World Designer | – | läuft (Planung) |
+| 1 | Reiner Gleisplan ohne Gebäude: Westtrasse und Süden | World Designer | – | Entwurf 1 in PR 70, Prüfung durch den Architect offen |
 | 2 | [Entwurf Gleisnetz](../../doku/technical/GLEISNETZ.md) mit Datenformat und Prüfliste | Architect | – | geschrieben, Abgleich mit 1 offen |
 | 3 | Netz und automatische Prüfung bauen | Architect | 1, 2 | nach Upload |
 | 4 | Gleisverbindungen und Fahrwege abnehmen | QA Engineer | 3 | geplant |

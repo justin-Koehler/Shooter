@@ -100,7 +100,7 @@ Die Zahlen sind unsere ältere Reihenfolge. **Neuer (Justin, 15:58):** Funke und
 ## World Designer
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
-| P0 | [PAN-019](backlog/PAN-019-eisenbahnnetz.md): reiner Gleisplan, Westtrasse und Süden, vor allem anderen an der Karte | läuft (nur Planung) |
+| P0 | [PAN-019](backlog/PAN-019-eisenbahnnetz.md): reiner Gleisplan, Westtrasse und Süden, vor allem anderen an der Karte. Entwurf 1 liegt in PR 70 (zusammenführen erst nach dem Upload) | Prüfung offen, Justins Urteil offen |
 | P0 | V3: Straßenhierarchie, 20 bis 30 % des Rasters brechen | nach Upload |
 | P0 | V3: Übergänge, Höhen, Kartenränder | nach Upload |
 | P0 | V3: Hochbahn mit The Heights und Iron District verbinden (Zugbetrieb: AI Engineer) | nach Upload |

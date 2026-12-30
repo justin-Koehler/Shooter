@@ -30,9 +30,10 @@ Rollen arbeiten nur, wenn es etwas für sie gibt. Neue Arbeit geht an die zustä
 4. **Zahlen stehen an einer Stelle**, im Code. Die Doku verweist darauf, statt sie zu kopieren.
 5. **Das Repo ist öffentlich.** Keine privaten Angaben, Zugangsdaten, internen Links oder Namen von Geräten.
 6. **Nicht weiterentwickeln:** Volta, Origami, Schwarm und die alten Kapitel 2 bis 6.
-7. **Nichts erfinden.** Bestätigte Vorgabe, beobachteter Stand, Vorschlag und offene Frage unterscheiden. Was nicht ausgeführt wurde, heißt „ungetestet“. Bei Widersprüchen Quelle und Auswirkung in DECISIONS festhalten und den Director informieren.
-8. **Das Spiel kennt den Zustand, die Oberfläche zeigt ihn.** Animation und Bewohner reagieren auf vereinbarte Ereignisse.
-9. **Erzeugte Dateien nie von Hand ändern:** `heldenstadt.js`, `heldenphysik.js`, `modelle.paket` und `helden.paket` entstehen nur durch `npm run bauen`.
+7. **Ori ist immer Papier, und seine heutigen Fähigkeiten bleiben unverändert** (Justin, 30.12., 16:03: „egal was ich sag“). Nennt ein Text bei Ori Kristall oder andere Fähigkeiten, gilt trotzdem diese Regel. Das ist die eine Ausnahme von „die neueste Aussage gilt“.
+8. **Nichts erfinden.** Bestätigte Vorgabe, beobachteter Stand, Vorschlag und offene Frage unterscheiden. Was nicht ausgeführt wurde, heißt „ungetestet“. Bei Widersprüchen Quelle und Auswirkung in DECISIONS festhalten und den Director informieren.
+9. **Das Spiel kennt den Zustand, die Oberfläche zeigt ihn.** Animation und Bewohner reagieren auf vereinbarte Ereignisse.
+10. **Erzeugte Dateien nie von Hand ändern:** `heldenstadt.js`, `heldenphysik.js`, `modelle.paket` und `helden.paket` entstehen nur durch `npm run bauen`.
 
 ## Fertig heißt
 1. `npm test` ist grün und `node tests/rauch.mjs` läuft ohne Fehlermeldung.

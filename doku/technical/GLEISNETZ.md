@@ -80,6 +80,8 @@ Die Zahlen sind ein Beispiel für die Schreibweise, kein Gleisplan.
 | Steigung | höchstens 3 %, an Bahnsteig, Lade- und Abstellgleis 0 % | am Bahnhof nahe 0 % |
 | Tempo in Kurven | √(1,6 · Radius), das sind 11,7 m/s bei 85 m | – |
 
+Einzelne Gleise dürfen die Grenzen verletzen, wenn sie ein Feld `ausnahme` mit Begründung tragen. Die Prüfung meldet sie dann nur als Hinweis. Entwurf 1 des Gleisplans braucht das für Radien von 50 bis 80 m an Umfahrungen, Kai, Drehscheibenzufahrt und Bahnsteigweichen und für 4,3 % auf der Lok-Verbindung zur Güterbahn.
+
 Diese Zahlen stehen später nur im Code.
 
 ## Drei Befunde zum Plan
