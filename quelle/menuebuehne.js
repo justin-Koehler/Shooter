@@ -80,7 +80,7 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
     const w = { scheibe: [0.1, 0.2], lack: [0.32, 0.1], panzer: [0.42, 0.15], metall: [0.3, 0.75], chrom: [0.15, 0.9], glas: [0.08, 0.2], gummi: [0.8, 0], stoff: [0.9, 0], matt: [0.85, 0] }[art.split('_')[0]] || [0.6, 0.05];
     if (/^(leucht|licht|glimm)/.test(art)) return (this.stoffe[art] = new THREE.MeshBasicMaterial({ vertexColors: true }));
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: w[0], metalness: w[1] }); m.defines.COMIC_FIGUR = 1; m.defines.COMIC_BUEHNE = 1; m.defines.COMIC_GLATT = 1;
-    if (art === 'bild') { m.color.setRGB(1.12, 1.0, 0.8); m.defines.COMIC_BUEHNE = 0.8; }   // painted figures: ivory paper stays warm under the violet sky
+    if (art === 'bild') { m.color.setRGB(1.0, 0.95, 0.86); m.defines.COMIC_BUEHNE = 0.74; }   // painted figures: ivory paper stays warm under the violet sky
     return (this.stoffe[art] = m);
   }
   async held(id) {

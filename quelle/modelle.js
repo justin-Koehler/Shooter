@@ -135,7 +135,8 @@ function skelettModell(gltf) {
 const mitKarten = (m, q) => {   // das Material der Art mit den Bildern der Figur; einfache Stoffe (schwache PCs) nehmen nur die Farbe
   const alle = m.userData.karten || (m.userData.karten = new Map());
   if (!alle.has(q)) {
-    const n = new m.constructor(), u = m.userData; m.userData = {}; n.copy(m); m.userData = u; n.onBeforeCompile = m.onBeforeCompile; n.customProgramCacheKey = m.customProgramCacheKey;
+    const n = new m.constructor(), u = m.userData; m.userData = {}; n.copy(m); m.userData = u; n.onBeforeCompile = m.onBeforeCompile; n.customProgramCacheKey = m.customProgramCacheKey; if (m.defines) n.defines = { ...m.defines };   // copy() wirft die Comic-Schalter weg
+   
     n.vertexColors = false; n.side = THREE.DoubleSide; n.shadowSide = THREE.FrontSide; n.map = q.map; if (q.map) q.map.anisotropy = 4;
     if (n.isMeshStandardMaterial) { n.normalMap = q.normalMap; n.roughnessMap = n.metalnessMap = q.roughnessMap; n.aoMap = q.aoMap; n.roughness = n.metalness = 1; }
     alle.set(q, n);
