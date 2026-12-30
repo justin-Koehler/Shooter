@@ -42,7 +42,7 @@ export class OriFigur {
     lage('arm_' + s, um(qa, eltern)); lage('unterarm_' + s, um(qb2, qa)); lage('hand_' + s, um(qh, qb2));
     const oeffne = _c.set(0, 0.53 * v, 0.85 * v); for (const [k, x] of [['finger_', 0.3], ['spitzen_', 0.55]]) if (T[k + s]) T[k + s].quaternion.multiply(_q.setFromAxisAngle(oeffne, x * w * (this.offen ?? 1)));   // Finger strecken
   }
-  // o: { menue, tempo (m/s), luft (0..1), blick }
+  // o: { menue, tempo (m/s), luft (0..1), gefahr: { winkel, nah } für Sen, los: der Drache fliegt }
   schritt(dt, o = {}) {
     dt = Math.min(dt, 0.06); const t = (this.t += dt), T = this.T, F = this.fig, menue = !!o.menue;
     for (const n in this.ruhe) { T[n].position.copy(this.ruhe[n][0]); T[n].quaternion.copy(this.ruhe[n][1]); }
@@ -100,20 +100,23 @@ export class OriFigur {
       const kn = Math.sqrt(k) * 0.9; f[1] += ((Math.max(-0.7, Math.min(0.9, zx)) - f[0]) * k - f[1] * kn) * dt; f[0] += f[1] * dt; f[3] += ((Math.max(-0.6, Math.min(0.6, zz)) - f[2]) * k - f[3] * kn) * dt; f[2] += f[3] * dt;
       const h2 = kampf * (n[7] === 'h' ? 0.3 : n[7] === 'v' ? -0.25 : 0) + h * (n === 'schoss_vl' ? -0.34 : n === 'schoss_vr' ? -0.06 : 0) + (aus[n] || 0); this._dreh(n, (n[7] === 'v' ? Math.min(f[0], 0.1 + f[0] * (1 - g)) : f[0]) + h2, 0, f[2] + (n === 'schoss_vl' ? 0.1 * h : 0) + kampf * (n[7] ? (n[8] === 'l' ? 0.42 : -0.45) : 0));
     }
-    this._sen(dt, R, tempo, sw);
+    this._sen(dt, R, tempo, sw, o.gefahr, o.los);
   }
   // Sen, der Kranich: sitzt auf der Schulter, neigt neugierig den Kopf, legt die Flügel an, fliegt bei schneller Bewegung neben ihm her und
-  // versteckt sich hinter dem Kragen, wenn etwas kracht (schreck(1)).
+  // versteckt sich hinter dem Kragen, wenn etwas kracht (schreck(1)). Bei Gefahr schaut sie hin, beim Drachen fliegt sie als Erste los.
   schreck(w = 1) { this.angst = Math.max(this.angst || 0, w); }
-  _sen(dt, R, tempo, sw) {
+  _sen(dt, R, tempo, sw, gefahr, los) {
     const T = this.T, k = T.kranich, t = this.t; if (!k) return; this.angst = Math.max(0, (this.angst || 0) - dt * 0.45); this.flug = (this.flug || 0) + (Math.max(ein((tempo - 6) / 2.5), ein(sw * 1.4)) - (this.flug || 0)) * Math.min(1, dt * 3);
     k.scale.setScalar(1); let S = R && R.sen; const sitzt = !S || S.w < 1, neu = Math.sin(t * 0.43) * Math.sin(t * 0.19);
     if (sitzt) {   // auf der Schulter
       const s = Math.max(0, Math.sin(t * 0.9 + 1) - 0.86) * 7 * Math.sin(t * 22), an = ein(this.angst * 2);
-      this._dreh('kranich', 0.16 * ein(Math.abs(neu) * 3) * Math.sign(neu) * (1 - an), 0.5 * neu, 0.1 * ein(neu * 4) + 0.2 * an); k.position.x -= 0.05 * an; k.position.y -= 0.075 * an; k.position.z -= 0.09 * an;
+      this.wacht = (this.wacht || 0) + ((gefahr ? 1 : 0) - (this.wacht || 0)) * Math.min(1, dt * 4); if (gefahr) this.spaeh = (this.spaeh || 0) + (Math.max(-0.7, Math.min(3, 1.57 + gefahr.winkel)) - (this.spaeh || 0)) * Math.min(1, dt * 6);
+      this._dreh('kranich', 0, (this.spaeh || 0) * this.wacht * (1 - an), 0); this._dreh('kranich', 0.16 * ein(Math.abs(neu) * 3) * Math.sign(neu) * (1 - an), 0.5 * neu * (1 - this.wacht), 0.1 * ein(neu * 4) + 0.2 * an); k.position.x -= 0.05 * an; k.position.y -= 0.075 * an; k.position.z -= 0.09 * an;
       const f = 0.35 * s * (1 - an) + 0.05 * Math.sin(t * 1.65) + 0.5 * an * (0.9 + 0.1 * Math.sin(t * 40)); this._dreh('schwinge_l', 0, 0, f); this._dreh('schwinge_r', 0, 0, -f);
     }
-    if (!S && this.flug > 0.01) { S = this._S ||= { p: new THREE.Vector3(), gier: 0, nick: 0, roll: 0, schlag: 0, w: 0, gross: 1 }; S.w = this.flug; S.p.set(0.42 + 0.05 * Math.sin(t * 1.7), 1.78 + 0.06 * Math.sin(t * 2.6), -0.2 + 0.08 * Math.sin(t * 1.1)); S.gier = Math.PI / 2; S.schlag = 0.7 * Math.sin(t * 19); S.roll = 0.1 * Math.sin(t * 1.7); }
+    this.fort = (this.fort || 0) + ((los ? 1 : 0) - (this.fort || 0)) * Math.min(1, dt * (los ? 1.6 : 2.5));
+    if (!S && this.fort > 0.01) { S = this._S ||= { p: new THREE.Vector3() }; const f = this.fort; Object.assign(S, { w: ein(f * 4), gier: Math.PI / 2, nick: 0, roll: 0.15 * Math.sin(t * 5), schlag: 0.8 * Math.sin(t * 21), gross: 1 }); S.p.set(0.2 + 0.25 * Math.sin(t * 2), 1.75 + 2.6 * ein(f), -0.1 + 2.8 * ein(f)); }
+    else if (!S && this.flug > 0.01) { S = this._S ||= { p: new THREE.Vector3(), gier: 0, nick: 0, roll: 0, schlag: 0, w: 0, gross: 1 }; S.w = this.flug; S.p.set(0.42 + 0.05 * Math.sin(t * 1.7), 1.78 + 0.06 * Math.sin(t * 2.6), -0.2 + 0.08 * Math.sin(t * 1.1)); S.gier = Math.PI / 2; S.schlag = 0.7 * Math.sin(t * 19); S.roll = 0.1 * Math.sin(t * 1.7); }
     if (!S) return; k.scale.setScalar(Math.max(0.001, S.gross)); if (S.schlag) { this._dreh('schwinge_l', 0, 0, S.schlag); this._dreh('schwinge_r', 0, 0, -S.schlag); }
     if (S.w <= 0) return;
     this.fig.updateMatrixWorld(true); _m.multiplyMatrices(_i.copy(this.fig.matrixWorld).invert(), k.parent.matrixWorld).invert(); _a.copy(S.p).applyMatrix4(_m); _q2.setFromRotationMatrix(_m2.extractRotation(_m)).multiply(_q.setFromEuler(_e.set(S.roll, S.gier, S.nick, 'YXZ'))); _e.order = 'XYZ';

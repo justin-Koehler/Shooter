@@ -184,9 +184,7 @@ def spraydose(ort, R, m=1.):
     def k(PF, mat, bud, o=(0, 0, 0), Q=None, name='waffe', de=2., kn='waffe'): P, F = PF; P = P @ (np.eye(3) if Q is None else np.asarray(Q)).T + np.array(o, float); te.append(Teil(name, O(P), F, mat, kn, bud, dichte=de))
     dreht = lambda ax, w: np.array(Matrix.Rotation(w, 3, ax)); vorn = np.array([[-1, 0, 0], [0, 0, 1], [0, 1, 0]], float)
     k(drehteil(rund([(0, 0), (r, 0), (r, .020), (r - .002, .024), (0, .024)], .002), 28), 'waffe', 170); k(drehteil([(r - .001, .010), (r + .0016, .011), (r + .0016, .018), (r - .001, .019)], 28), 'gelb', 110)
-    k(drehteil([(0, .022), (.012, .022), (.012, .096), (0, .096)], 12), 'waffe', 60); k(drehteil([(0, 0), (r - .0045, 0), (r - .0045, .068), (0, .068)], 28), 'tinte', 150, (0, 0, .0245), name='stand', kn='stand')
-    for w in (.55, 2.65, 4.72): k(kasten((.0066, .0040, .072), .001, 3), 'waffe', 40, dreht('Z', w) @ A(0, r - .0018, .059), dreht('Z', w))
-    k(drehteil(rund([(0, .093), (r, .093), (r, .140), (0, .141)], .0015), 28), 'tuerkis', 190); k(drehteil([(r - .001, .092), (r + .0014, .0925), (r + .0014, .0985), (r - .001, .099)], 28), 'metall', 110); k(drehteil([(r - .001, .1035), (r + .0012, .104), (r + .0012, .112), (r - .001, .1125)], 28), 'creme', 110, Q=dreht('X', .05))
+    k(drehteil([(0, .022), (.012, .022), (.012, .141), (0, .141)], 12), 'waffe', 60); k(drehteil([(0, 0), (r - .0012, 0), (r - .0012, .116), (0, .116)], 28), 'tinte', 200, (0, 0, .0242), name='stand', kn='stand')   # durchsichtige Dose: die Farbe füllt den ganzen Mantel
     k(drehteil([(r - .002, .138), (r + .0012, .139), (r + .0012, .143), (.0262, .1465), (.0190, .1510), (.0150, .1535), (.0150, .1570), (.0070, .1585), (.0060, .160), (0, .160)], 28), 'metall', 230)
     k(drehteil(rund([(0, .160), (.0112, .160), (.0112, .173), (.0085, .1755), (0, .1745)], .0015), 20), 'gelb', 150, name='knopf', de=2.5); k(drehteil([(0, 0), (.0062, 0), (.0062, .017), (.0035, .018), (0, .017)], 14), 'gelb', 70, (0, 0, .1685), vorn, 'knopf', 2.5)
     return te, O

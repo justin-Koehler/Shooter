@@ -31,7 +31,7 @@ export const ERWACHEN = {
       beben: (t) => puls(t, 2.8, 5.4, 0.6, 0.4) * 0.25 + puls(t, 8.5, 9.6, 0.05, 0.9) * 0.9,
       schritt(t) {
         c.bild.wirkung.weich = 0; const hin = weich(zwischen(0.3, 1.5, t)), sog = weich(zwischen(2.8, 5.2, t)), zurueck = weich(zwischen(4.7, 5.5, t)), axt = weich(zwischen(7.5, 8.4, t)), an = weich(zwischen(8.3, 9, t)), rest = 1 - weich(zwischen(3, 5.3, t)), fl = 1 + Math.sin(t * 19) * 0.08 + Math.sin(t * 31) * 0.05, mix = (p, q, k) => p.map((v, i) => v + (q[i] - v) * k);
-        J.waffe(false); J.maske(false); J.rueckenaxt(axt < 0.05); J.neu(); setze(J.o, ...ICH, GIER); const wucht = puls(t, 2.9, 5, 0.2, 0.8);
+        J.waffe(false); J.maske(true); J.rueckenaxt(axt < 0.05); J.neu(); setze(J.o, ...ICH, GIER); const wucht = puls(t, 2.9, 5, 0.2, 0.8);
         J.dreh('rumpf', 0.08 * hin - 0.16 * wucht + Math.sin(t * 1.9) * 0.008, -0.12 * hin * (1 - axt), 0).dreh('kopf', 0.12 * hin - 0.3 * wucht + 0.12 * puls(t, 5.2, 6.1, 0.3, 0.5) - 0.06 * an, 0, 0); J.bein('l', [0.17, 0.1, 0.24], 1).bein('r', [-0.19, 0.1, -0.2], 1);
         let H = mix([-0.36, -0.2, 0.12], [-0.12, 0.2, 0.56], hin); H = mix(H, [-0.26, 0.05, 0.36], zurueck); H = mix(H, [-0.12, 0.32, 0.4], axt); let G = mix([0.36, -0.2, 0.1], [0.32, -0.02, 0.3], hin); G = mix(G, [0.22, 0.02, 0.38], axt); J.arm('r', H, 1, [-0.9, -0.3, -0.2]).arm('l', G, 1, [0.9, -0.3, -0.2]);
         const auge = weich(zwischen(5.9, 6.5, t)); J.gesicht.zeige({ brauen: 0.5 * hin * (1 - auge) - 0.2 * auge, zorn: 0.25 * hin + 0.6 * auge, lid: Math.max(puls(t, 1.2, 2.2, 0.2, 0.3) * 0.7, puls(t, 4.6, 6.2, 0.4, 0.35)), mund: 0.35 * wucht, y: 0.1 });

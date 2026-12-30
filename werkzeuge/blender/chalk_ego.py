@@ -16,18 +16,15 @@ hier = os.path.dirname(os.path.abspath(__file__)); ZIEL = os.path.join(hier, '..
 
 
 # ---------------------------------------------------------------- Spraydose (steht im Ursprung auf dem Boden, Achse z, sprüht nach −y)
-FENSTER = (.024, .070); KOPF = .160; OEFFNUNG = (0, -.0205, KOPF + .0085); RADIUS = .0300   # Sichtfenster (Unterkante, Höhe), Auflage des Sprühkopfs, Austritt der Farbe
+FENSTER = (.0215, .1175); KOPF = .160; OEFFNUNG = (0, -.0205, KOPF + .0085); RADIUS = .0300   # Sichtfenster (Unterkante, Höhe), Auflage des Sprühkopfs, Austritt der Farbe
 
 
 def dose():
-    """Handbemalte Dose: Fuß mit Goldring, Sichtfenster ringsum mit drei Stegen, türkiser Mantel mit Klebeband, Schulter, Ventil. Farbe, Glas und Sprühkopf sind eigene Teile."""
+    """Durchsichtige Dose: hier nur Fuß mit Goldring, Schulter und Ventil. Glas, Skizzen, Krone und Radiergummi setzt das Spiel dazu (quelle/chalkego.js)."""
     L = []; f = lambda o, *a: L.append(farbe(o, *a)); Z = (0, 0, 1); O = (0, 0, 0); r = RADIUS; u, h = FENSTER; o_ = u + h; d = lambda n, P, *a: f(dreh(n, P, O, Z), *a)
     d('fuss', [(0, r - .004), (.003, r), (.017, r), (.020, r - .0015), (u, r - .0015)], DUNKEL, .5, .2, 1); d('fussring', [(.011, r + .0014), (.018, r + .0014)], G, .4, 0, 6)
-    for w in (.55, 2.65, 4.72): f(lege(profil('steg', [(-.0032, 0), (-.0032, h), (.0032, h), (.0032, 0)], .0036, .001), Matrix.Rotation(w, 4, 'Z') @ Matrix.Translation((r - .0010, 0, u))), DUNKEL, .5, .2, 1)
-    d('mantel', [(o_ - .001, r - .002), (o_ + .001, r), (.138, r), (.140, r - .0008)], T, .42, 0, 16); d('rand', [(o_ - .003, r + .0012), (o_ + .004, r + .0012)], STAHL, .32, .85, 5)
-    for z0, k, q in ((.1005, .0009, CREME), (.1065, .0013, CREME)): o = dreh('band', [(z0, r + k), (z0 + .0078, r + k)], O, Z); lege(o, Matrix.Rotation(.035 if k > .001 else -.05, 4, 'X')); f(o, q, .85, 0, 2)
+    d('rand', [(o_ - .002, r + .0008), (o_ + .003, r + .0008)], STAHL, .32, .85, 5)
     d('falz', [(.1385, r + .0010), (.1425, r + .0010)], STAHL, .30, .85, 5); d('schulter', [(.1420, r - .0012), (.1455, .0262), (.1490, .0215), (.1520, .0168), (.1535, .0150)], STAHL, .34, .80, 5); d('teller', [(.1530, .0152), (.1565, .0152), (.1580, .0125), (.1580, .0070), (KOPF, .0060)], GRAU, .40, .5, 3)
-    f(lege(profil('schild', [(-.0105, -.0085), (-.0105, .0085), (.0105, .0085), (.0105, -.0085)], .0016, .0005), Matrix.Rotation(1.35, 4, 'Z') @ Matrix.Translation((r + .0004, 0, .125))), CREME, .7, 0, 2)
     return verbinde('dose', L)
 
 
@@ -124,7 +121,7 @@ def male(K, Pf, saat, achse=None, kreide_hand=False):
     P, N, ao, ka, c = Pf, K['normale'], K['ao'][..., 0], K['kante'][..., 0], K['grund'].copy(); rauh, met, nr = K['stoff'][..., 0].copy(), K['stoff'][..., 1].copy(), np.rint(K['stoff'][..., 2] * 32).astype(int); ist = lambda *z: np.isin(nr, z)
     n1, n2, n3 = rauschen(P, 22, saat), rauschen(P, 90, saat + 1), rauschen(P, 420, saat + 2, 2); h = np.zeros_like(rauh); f = lambda x: lin(x)[None, None]; krone, doodle = aufkleber()
     c *= (.86 + .28 * n1)[..., None]
-    lack = ist(1, 2, 3, 4, 6, 7, 16); kratz = stufe(.60, .68, ka + .10 * (n2 - .5)) * lack; c = misch(c, c * .35 + .34, kratz * .75); rauh = rauh + (n1 - .5) * .22 + kratz * .1; met = np.where(lack, met + kratz * .25, met)
+    lack = ist(1, 2, 3, 4, 6, 7); kratz = stufe(.60, .68, ka + .10 * (n2 - .5)) * lack; c = misch(c, c * .35 + .34, kratz * .75); rauh = rauh + (n1 - .5) * .22 + kratz * .1; met = np.where(lack, met + kratz * .25, met)
     m = stufe(.62, .66, n2) * stufe(.52, .6, n1) * lack; c = misch(c, c * .72, m * .6); rauh += m * .15                              # Schrammen und Schmutz
     # Materialtiefe: feiner Orangenhaut-Lack, gebürstete Kanten bis aufs Metall, eingetrocknete Farbe mit dickem Rand, Läufer, Fingerspuren
     h += lack * (rauschen(P, 700, saat + 7, 2) * .7 + rauschen(P * A(1, .12, 1), 500, saat + 8, 2) * .5); blank = stufe(.66, .74, ka + .16 * (rauschen(P, 160, saat + 9, 2) - .5)) * lack; c = misch(c, f('#a9a3b8') * (.7 + .5 * n3[..., None]), blank * .85); met = np.maximum(met, blank * .75); rauh = np.where(blank > .5, .34, rauh); h -= blank * 1.2
@@ -136,9 +133,6 @@ def male(K, Pf, saat, achse=None, kreide_hand=False):
         for s in (-1, 1):
             se = ist(2) & (N[..., 0] * s > .5); c = misch(c, f('#1d9b92'), stempel(doodle, P[..., 1] * -s, P[..., 2], .020 * -s * -1 * -1 if False else -.026 * -s, .028, .046, .06) * se * .95)
             c = misch(c, f(P_), stempel(krone, P[..., 1] * -s, P[..., 2], -.026 * -s, .047, .020, -.1) * se * .95)
-    if ist(16).any():                                                        # Dosenmantel: Doodle, Krone und Doodle rundherum
-        w = np.arctan2(P[..., 0], P[..., 1])
-        for bild, wo, hx, g in ((doodle, -.75, CREME, .034), (krone, .95, G, .030), (doodle, 2.9, P_, .034)): x = (w - wo + math.pi) % (2 * math.pi) - math.pi; c = misch(c, f(hx), stempel(bild, -x * RADIUS, P[..., 2], 0, .124, g, .08) * ist(16) * .95)
     if ist(6).any(): kl = stufe(.56, .60, n2 * .6 + n1 * .5) * ist(6, 2) * (P[..., 1] < -.10); c = misch(c, np.where((n1 > .52)[..., None], f(P_), f(T)), kl * .9)
     haut = ist(10)
     if haut.any():
@@ -193,7 +187,7 @@ GRIFF = (-.103, -.0465, .1215)   # Mitte des Griffs in der Hand (entlang der Fin
 def baue(was):
     """Ein Teil fertig in seiner Endlage."""
     E = Matrix.Identity(4)
-    if was == 'dose': return [stelle(fertig('dose', dose(), 1900, 512, E, 2)), stelle(fertig('knopf', knopf(), 420, 128, E, 5)), stelle(fertig('stand', stand(), 200, 32, E, 6), FENSTER[0], FENSTER[1])]
+    if was == 'dose': return [stelle(fertig('dose', dose(), 1300, 512, E, 2)), stelle(fertig('knopf', knopf(), 420, 128, E, 5)), stelle(fertig('stand', stand(), 200, 32, E, 6), FENSTER[0], FENSTER[1])]
     if was == 'arm_r':
         # Ausdruck „druck“: Verschiebung der Haut zwischen beiden Haltungen, jeder Punkt folgt der nächsten Hautstelle
         o, _, _ = arm_r(True); P = lambda o: np.array(o['P']).reshape(-1, 3); zu = P(o); bpy.data.objects.remove(o); o, d, M = arm_r(); auf = P(o); R = np.array(M); weg = (zu - auf) @ R[:3, :3].T; auf = auf @ R[:3, :3].T + R[:3, 3]; del o['P']

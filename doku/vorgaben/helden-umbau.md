@@ -13,5 +13,23 @@ Justins Aussagen im Wortlaut. Der Zusatz in Klammern nennt nur, worauf er geantw
 - 19:02: „ok“ (Gegner stirbt auf seiner Farbe: Klecks füllt die Dose; Graffiti bleibt nach dem Kampf an der Wand; eine Hand gleichzeitig, Bosse und Große nur kurz gehalten und nie zerdrückt, Farbe wirkt etwa 10 Sekunden)
 - 19:04: „und umso grösser gezeichnet umso mächtiger und umso mehr farbe“
 - 19:05: „1. Die Zeit wird zäh beim Malen: Während du zeichnest, läuft alles etwas langsamer. Dann ist Zeichnen im Kampf ein cooler Moment und kein Stress. Seine Zeichnungen haben Charakter: Die Hand knackt mit den Knöcheln, bevor sie zupackt, der Stern grinst, kurz bevor er platzt.“
+- 19:57: „Ich mag diese Markierungen also diese Smileys an den Gegner bei Treffern nickt“ (Lesart: nicht; Treffer hinterlassen nur Farbkleckse)
+- 19:57: „Würde es Sinn machen das er Smileys sprayen kann die dann kleine lakaien werden und Gegner angreifen ?“
+- 19:59: „Dann muss die Farbe aber länger bleiben oder ?“, danach „Ok“ (Stirbt ein Gegner auf seiner Farbe, wird der Klecks von selbst zu einem kleinen Smiley, der den nächsten Gegner anspringt und als Farbe platzt; höchstens drei, wenig Schaden, nach ein paar Sekunden weg; mit Doodle laufen sie ihm nach; Farbe wirkt etwa 20 Sekunden, danach nur noch Graffiti)
+- 20:02: „Die Zeitlupe hat dich garnichts mit Farbe zu tun“ (die Zeitlupen-Blase fällt weg)
+- 20:03: „nein kein smiley sondern ein kreis der zu einem ball wird“ (er rollt los, überrollt Gegner, zieht eine Farbspur und platzt)
+- 20:05: „es soll auch möglich sein mit der sprühdose nach unten und dann ist er schneller weil er darauf läuft“
+- 20:07: „ok ich will das seine spraydose durchsichtig ist und man da sieht wie viel farbe er noch hat und wenn die aufgebraucht ist wirft er die weg und holt ne neue und auf der dose soll als skizze die formen die er zeichnen kann sein“ (Lesart: Farbe fließt nicht mehr nach; R wechselt früher; für die kleinste Zeichnung reicht immer der Rest)
 
 Eigene Wahl: Die Hand malt man als Zacken (M oder W), das sind die Finger. Mit einem Mitspieler werden beim Malen nur Gegner in Chalks Nähe langsamer.
+
+## Ori
+Sonst gilt weiter (16:03): „ori ist immer papier und nie fähigkeiten ändern egal was ich sag“. Das hier sind seine ausdrücklichen Ausnahmen.
+- 18:32: „e soll werden statt die figuren das er die gegner zu kranichen faltet er soll auch die handbewegungen immer machen wenn er etwas faltet auch bei seiner ulti“
+- 18:33: „nein kein frosch“
+- 19:13: „ok knick weg dafür rückenwind“ (faltet er einen Gegner, ist der Papierflieger sofort wieder bereit)
+- 19:13: „und auch federleicht“ (in der Luft fällt er langsamer, solange er wirft)
+- 19:13: „das machen wir weg V, Plattfalten: Er schlägt mit dem Fächer und faltet fast besiegte Gegner platt.“
+- 19:14: „keins setze seine fähigkeiten um“ (keine weiteren Kombinationen)
+
+Vorschlag, von Justin nicht beantwortet: Kleine Gegner faltet E sofort, große erst, wenn sie fast besiegt sind, Bosse nie. Lesart: Die goldenen Falten bleiben als reine Anzeige, wie viel Leben ein Gegner verloren hat.

@@ -61,23 +61,21 @@ Nach der [Roadmap](../doku/core/ROADMAP.md) (Justin, 15:54 und 15:58). Die Liste
 
 ## Character Artist
 **Neu (Justin, 16:16):** [Character Art Direction 3.0](../doku/vorgaben/character-art-direction-3.md), mit dem Art Director: Figurenshader und Proportionen zuerst an Funke.
-
-Die Zahlen sind unsere ältere Reihenfolge. **Neuer (Justin, 15:58):** Funke und Ballast zuerst, danach Patch, Chalk, Ori, Button, GL!TCH. Der Character Artist ordnet die Liste danach um.
+Reihenfolge der Helden: Justin, 30.12., 15:58. Die Schritte 1 bis 3 davor sind ein Vorschlag.
 | Nr. | Vorrang | Aufgabe | Zustand |
 |---|---|---|---|
 | 1 | P2, vorgezogen | Heldenvergleich als feste Szene, darin alle Größen messen | bereit |
 | 2 | P0 | Gemeinsamer Figurenshader zuerst an Funke (Shader: Art Director) | bereit |
-| 3 | P0 | Gesichter von Funke, Chalk und Ori angleichen | bereit |
-| 4 | P0 | Chalk gegen Abschnitt 4 prüfen, Lücken schließen | in Prüfung (Art Director, QA) |
-| 5 | P1 | Funke: heutiges Gewehr behalten (Justin, 16:05), BREAKER-9 ist nur Vorlage für Details | bereit |
-| 6 | P1 | Ori: Größe, Schultern, Unterarme, Gesicht, dickeres Papier | bereit |
-| 7 | P0 | Button: Fell, Pfoten, Schal, dann PR 31 mit aktuellem main zusammenführen | bereit |
-| 8 | P1 | Ballast: Kopf, Kragen, Hände, Gelenke, Füße | bereit |
-| 9 | P1 | Patch: Gehäuse, Gelenke, Ausrüstung | bereit |
-| 10 | | Oris Drache mit Video der ganzen Ultimate | geplant |
-| 11 | P2 | Eigene Haltung und Bewegung je Held, Chalks 12 weitere Ausdrücke | geplant |
-| 12 | P2 | Detailstufen und Budgets | geplant |
-| 13 | | Wick, danach GL!TCH | **pausiert** |
+| 3 | P0 | Gemeinsames Skelett mit Griffpunkten und Bodenkontakt (mit Gameplay Engineer) | bereit |
+| 4 | P0 | Funke vollständig: Finger, Ellenbogen, Knie, Ich-Sicht, Bewegungen; heutiges Gewehr behalten, Manometer, Kupferleitungen, türkise Zellen ergänzen | läuft (Formtest liegt Justin vor, Skelett im Bau) |
+| 5 | P0 | Ballast vollständig: Hände, Kopf, Kragen, Füße, Heben, Werfen, Supersprung, Bodenschlag | bereit |
+| 6 | P1 | Patch: Gehäuse, Gelenke, Ausrüstung, Schwebedüsen | geplant |
+| 7 | P1 | Chalk: Abgleich mit Abschnitt 4, Hände in der Ich-Sicht, Ausdrücke, durchsichtige Dose | in Prüfung (Art Director, QA) |
+| 8 | P1 | Ori: Blatt aus dem Ärmel, Falten und Werfen, Sen, Falten zeigen das Leben der Gegner (Justin, 30.12., 19:06 bis 19:13) | gebaut, Prüfung und Justins Urteil offen |
+| 8a | P1 | Oris Drache mit Video | gebaut, Prüfung offen |
+| 9 | P1 | Button: PR 31 mit main zusammengeführt, ohne Rollen (Justin, 18:39), gemaltes Fell | gebaut, Prüfung offen |
+| 10 | P1 | GL!TCH | zuletzt, bis dahin **pausiert** (Lesart) |
+| | | Wick | **pausiert** |
 
 ## Art Director
 | Vorrang | Aufgabe | Zustand |
@@ -130,6 +128,7 @@ Die Reihenfolge ist unser Vorschlag.
 | P0 | Funke umbauen (Justin, 17:18) | bereit |
 | P1 | Patch: Kuppel weg, Geschütz und Medi je eine Taste, haftet und läuft überall (Justin, 16:55) | bereit |
 | 1 | Ballasts Schildfehler: behoben auf `claude/project-thread-7iuucc`, nach QA in main, dann neu abstimmen ([KNOWN_BUGS](KNOWN_BUGS.md)) | bereit |
+| P0 | Ori umbauen ([Justin, 18:32 und 19:13](../doku/vorgaben/helden-umbau.md)) | in Prüfung |
 | 2 | Stadt-Interaktionen von Ori und Chalk nach main (`claude/project-thread-7iuucc`) | bereit |
 | 3 | Funkes Waffenhaltung nach Lage (P0 von Justin) | bereit |
 | 4 | Prototyp Weltinteraktion mit Ballast und Funke, erster Auftrag [PAN-017](backlog/PAN-017-ballast-fahrzeugschild.md) | bereit |
@@ -165,6 +164,7 @@ Die Reihenfolge ist unser Vorschlag.
 | P2 | Geräusche für Händler, Portale und Fusion, Richtungshinweise | geplant |
 | | Zwischensequenzen, zweite Fassung (PR 27) | fertig, wartet auf Justins Urteil |
 | P1 | Zwischensequenzen der ersten 20 Minuten: `einsatz`, `sekunden`, `druckwelle`, `erwachen` (PR 27) | fertig, QA offen, wartet auf Justins Urteil |
+| P1 | Zwischensequenzen: neue Figuren für Captain Ruiz und die Feuerwehr einsetzen (Justin, 30.12., 19:51) | wartet auf die Figuren vom Character Artist |
 | | Zwischensequenzen 03 bis 05, 07, 08 | **pausiert** |
 | | Voss und Sophie | Justin |
 
