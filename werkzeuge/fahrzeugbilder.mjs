@@ -1,0 +1,12 @@
+// Pictures of the vehicles for judging them by eye: node werkzeuge/fahrzeugbilder.mjs <plan.json|-> <folder> [file.glb]
+// plan: { wide, high, scale, page: {...}, pictures: { name: { wagen: [[kind, x, z, turn, colour, state]], netze: [[mesh, x, y, z, turn]], von, nach, fov } } }
+import { createRequire } from 'node:module'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const require = createRequire(import.meta.url), { chromium } = require('playwright'), esbuild = require('esbuild'), wurzel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const [plan = '-', ziel = '/tmp/fahrzeugbilder', glb = '/tmp/fahrzeuge_test.glb'] = process.argv.slice(2), A = JSON.parse(fs.readFileSync(plan === '-' ? 0 : plan, 'utf8'));
+const js = (await esbuild.build({ entryPoints: [path.join(wurzel, 'werkzeuge/fahrzeugbilder_seite.js')], bundle: true, format: 'esm', write: false })).outputFiles[0].text, dat = glb.replace(/\.glb$/, '.json');
+const srv = http.createServer((q, a) => { const u = q.url.split('?')[0]; if (u === '/s.js') { a.setHeader('content-type', 'text/javascript'); a.end(js); } else if (u === '/m.glb') a.end(fs.readFileSync(glb)); else if (u === '/m.json') a.end(fs.existsSync(dat) ? fs.readFileSync(dat) : '{}'); else { a.setHeader('content-type', 'text/html'); a.end('<body style="margin:0;overflow:hidden"><canvas id="bild"></canvas><script type="module" src="/s.js"></script>'); } }).listen(0);
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), s = await b.newPage({ viewport: { width: A.wide || 1500, height: A.high || 850 }, deviceScaleFactor: A.scale || 1 });
+s.on('pageerror', (e) => console.log('!!', e.message)); s.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) console.log('!!', m.text().slice(0, 900)); });
+await s.goto(`http://localhost:${srv.address().port}/`); await s.waitForFunction('window.__los'); await s.evaluate((p) => window.__los(p), A.page || {}); fs.mkdirSync(ziel, { recursive: true });
+for (const [n, B] of Object.entries(A.pictures)) { const u = await s.evaluate((B) => window.__bild(B), B); fs.writeFileSync(path.join(ziel, n + '.jpg'), Buffer.from(u.split(',')[1], 'base64')); }
+if (process.env.INFO) console.log(JSON.stringify(await s.evaluate('window.__info'))); await b.close(); srv.close();

@@ -25,3 +25,10 @@ test('große Karte: jede Treppe führt von der Straße auf den Bahnsteig', () =>
 test('große Karte: keine Stütze der Rundstrecke steht auf einer Fahrbahn', () => {
   for (const k of P.kaesten) if (k.stuetze && (k.cx < -262 || k.cz < -120 || k.cx > 60)) for (const [ax, pos, halb, von, bis] of STRASSEN) { const [q, t] = ax === 'x' ? [k.cx, k.cz] : [k.cz, k.cx]; assert.ok(Math.abs(q - pos) > halb || t < von || t > bis, `${k.cx}, ${k.cz}`); }
 });
+
+test('Verkehrsnetz: Diagonale, Höhen, Kreuzungen; nichts steht auf der Grand Avenue', async () => {
+  const { verkehrsnetz, stadtplan, DIAGONALEN } = await import('../quelle/stadtplan.js'), N = verkehrsnetz();
+  const g = N.strassen.find((s) => s.name === 'Grand Avenue'); assert.ok(g.punkte.some((p) => p[1] > 3), 'steigt');
+  assert.ok(N.kreuzungen.length > 30 && N.gehwege.length > 40); for (const s of N.strassen) for (const p of s.punkte) assert.ok(p.every(Number.isFinite));
+  const [, h, L] = DIAGONALEN[0]; for (const d of stadtplan().dinge) if (d.art === 'lampe' || d.art === 'baum') for (let i = 0; i + 1 < L.length; i++) { const [a, b] = [L[i], L[i + 1]], u = b[0] - a[0], v = b[1] - a[1], t = ((d.x - a[0]) * u + (d.z - a[1]) * v) / (u * u + v * v); if (t > 0 && t < 1) assert.ok(Math.hypot(a[0] + u * t - d.x, a[1] + v * t - d.z) > h, d.art + ' ' + d.x + ' ' + d.z); }
+});

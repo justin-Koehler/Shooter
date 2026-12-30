@@ -1,5 +1,29 @@
 # Stand der Umsetzung
 
+## Offene Welt, erster Prototyp · 30.12.2026
+
+Vorgabe: [open-world-konzept.md](open-world-konzept.md). Öffnen: Hauptmenü, „Continue“ oder „New Game“; direkt mit `?stadt=brooklyn&karte=gross&modus=offen&auto=1`.
+
+| Bereich | Gebaut | Fehlt |
+|---|---|---|
+| Missionen | 01 First Response, 02 Seven Seconds, 03 Lockdown, drei Nebenmissionen, Start bei der Person mit [F], Checkpoints, Abbruch, Wiederholen an der Ermittlungswand | 04 bis 20 stehen auf der Karte als „Not open yet“. Persönliche Heldenmissionen, Freischalten der Helden durch Missionen (bisher sind alle fünf da, sobald die Stadt offen ist) |
+| Heldenwechsel | TAB-Rad, Kameraflug, kleine Szene je Held, Wechsel über Funk an sicheren Orten | Button, Wick, GL!TCH |
+| Zwischen den Missionen | 13 Einsätze, drei Rennen, neun Comicseiten, AEGIS ALERT 0 bis 5, Vertrauen in drei Vierteln | Basketball, Bowling und die übrigen Freizeitideen, Weltbosse |
+| Brooklyn Alive | Kaffeewagen, Metro 9 auf Säulen und im Funk, Bänke am Wasser mit Besuch, Karussell (reparieren, mitfahren), Fahrt mit der Hochbahn von Station 9 bis Riverside, Helden draußen je nach Tageszeit | Mehr Gespräche mit Passanten, begehbare Läden, Grand Avenue als belebter Teil |
+| Anomalie über Ground Zero (Environment Review, Abschnitt 11) | Drehende Hausteile als Landmarke, aufsteigende Trümmer, pulsierende Risse, Lichtkuppel, Schwerkraft 42 % im Umkreis von 47 m für alle Figuren, eigener Ton, drei Zustände je nach Story, Nebenmission „Weightless“ ab Lockdown. Labor, Absperrung und hängende Autos stammen aus `stadt_zero.js` | Am ruhigen Morgen vor der Katastrophe steht der zerrissene Platz schon da. Ton nur vom Rechner erzeugt, nicht angehört |
+| Reaktionen der Bewohner (Abschnitt 12) | Landung, Flug, Kampf, Explosion und besiegte Gegner werden an `spiel.volk` gemeldet | Die Bewohner selbst entstehen im Arbeitsstrang für Figuren |
+| Stadt im Wandel | Himmel und Verkehr je Abschnitt der Geschichte (ruhig, Katastrophe, Besatzung) | Sichtbare Schäden und Wiederaufbau |
+
+Dateien: `offenplan.js` (alle Daten), `offenwelt.js` (Regeln), `offenmissionen.js`, `offenspiel.js` (Ablauf), `offenleben.js` (Alltag), `anomalie.js`, `offenbild.js`, `offenkarte.js`, `heldenwechsel.js`, `karussell.js`, `fahrt.js`, `offen.css`; Tests `tests/offenwelt.test.mjs`. Geprüft mit einem Automaten und Bildern im Browser, nie von einem Menschen gespielt. Lockdown wurde in der offenen Welt bis Schritt 8 und ab dem letzten Schritt geprüft, nicht am Stück. Bildrate auf echter Hardware nicht gemessen.
+
+### Zweite Lieferung (Review V3 und Spielersicht)
+- **Stadtkarte** (`offenkarte.js`, `offenweg.js`): Farben aus Abschnitt 13, drei Zoomstufen, Filter, GPS-Route über das Straßennetz. Es fehlen die Ebene unter der Erde und die Schrägansicht.
+- **Captain Ruiz** steht nach Mission 02 am Einsatztisch in Feuerwache 9: Missionen, drei Gesuchte (`FAHNDUNG`), Fragen (`RUIZ_WISSEN`), Stand der Ermittlung. Eine eigene Polizeiwache ist nicht gebaut.
+- **Ereignisse**: fünf neue; `Einsaetze.wahl` richtet sich nach Ort, Tageszeit, Story, Häufigkeit und Größe. Es fehlen Verfolgungsjagd, entgleister Zug, Brückeneinsturz, Angriff auf AEGIS und der Stromausfall ganzer Viertel.
+- **Karussell**: Stromausfall, Rettung, Sperrung mit Reparaturtrupp für vier Minuten, danach läuft es wieder und METRO 9 berichtet.
+- **`spiel.lage`**: 'erkunden', 'innen', 'gespraech', 'interaktion', 'gefahr' oder 'kampf'; außerhalb der offenen Welt undefined.
+- **Offen, nur geplant** (Justin, 30.12. 15:02: erst alles abschließen, dann hochladen): Missionen 04 bis 20, Stromausfall ganzer Viertel, die fehlenden Ereignisse oben, die Ebene unter der Erde und die Schrägansicht der Karte, eigene Freischalt-Missionen der Helden, Bildrate auf echten Rechnern, Töne der neuen Ereignisse, Durchspielen durch einen Menschen.
+
 ## Lückenliste zur 15-Minuten-Erfahrung · 30.12.2026, 10:20
 
 Ziel und Tabelle stehen in [qualitaetsziel.md](qualitaetsziel.md). Bewertet ist der zusammengeführte Stand vom 30.12.2026, 10:20 (Branch `claude/project-thread-6wvnrm`). „Fertig“ heißt hier erst: gebaut, geprüft und von Menschen gespielt. Das trifft bisher auf keine Zeile zu.
@@ -17,7 +41,7 @@ Ziel und Tabelle stehen in [qualitaetsziel.md](qualitaetsziel.md). Bewertet ist 
 | Mission 01 | „The Refused Order“ (`quelle/mission01.js`): Ausrücken, Hydrant löscht den Platz, Tür zum Coffee House, erste Hollow, verweigerter Befehl, Feuer lädt die Axt, Schmelzschlag durch die Stahltür, Familien schützen, Hinterhof, Bulwark, das Haus stürzt ein, Captain Ruiz deckt Jonas. Start über „Story“ im Menü, Test mit `?stadt=brooklyn&modus=mission01` (`&schritt=N`), Schluss allein mit `?szene=haus` | Stimmen, eigene Musik zum Schluss, Länge und Schwierigkeit im Spieltest |
 | Schwierigkeit | STORY bis GODSLAYER, CUSTOM, DIRECTOR und Belohnungen, siehe [schwierigkeit.md](schwierigkeit.md) | Spieltest auf jeder Stufe. Instabilitätsstufen für FRACTURE |
 | Interaktionen | Zerstörbare Umgebung in Brooklyn: Schaufenster, Holz- und Metalltüren, Hydrant, Laterne, Stromkasten, Automat, Feuerlöscher, Marktstand und mehr, dazu Stahltür und Druckflasche | Mission 01 erklärt Hydrant, Holztür und Stahltür. Die übrigen Gegenstände noch einführen |
-| Infinity | FRACTURE mit 39 Karten, Boss alle fünf Ebenen | Startet seit 30.12. in Brooklyn, ein Automat kam über zwölf Ebenen. Ein Lauf geht beim Schließen des Browsers verloren |
+| Infinity | FRACTURE mit allen Helden: 39 Karten für Funke, 81 für Ballast, Patch, Ori und Chalk, Boss alle fünf Ebenen | Startet seit 30.12. in Brooklyn, ein Automat kam über zwölf Ebenen. Ein Lauf geht beim Schließen des Browsers verloren |
 | Performance | Missionsbeginn von Lockdown: „hoch“ 160 Aufrufe und 1,05 Mio. Dreiecke, „mittel“ 173 und 0,89 Mio., „niedrig“ 157 und 0,75 Mio. | „niedrig“ zeichnet dreimal so viele Dreiecke wie das Budget von 250.000. Bildrate auf echter Hardware nie gemessen |
 | Qualität | Mission 01 läuft mit dem Automaten vom Start bis zum Sieg, Lockdown bis zum Sieg über Goliath, beide ohne Konsolenfehler | Der Automat wird geheilt und spielt schneller als ein Mensch. Durchgang auf Platzhalter, Spielzeit von 12 bis 18 Minuten messen |
 
@@ -48,12 +72,17 @@ Was zu Gegnern, Goliath, Infinity, Ballast und Patch schon gebaut ist. Die Vorga
 
 ### Umgesetzter Stand · 30.12.2026
 
-Der Endlosmodus PANTHEON – FRACTURE steht im Hauptmenü unter Infinity und startet in Brooklyn (`?stadt=brooklyn&modus=infinity`), solo mit Funke. Vorgabe ist [infinity-fracture.md](infinity-fracture.md).
+Der Endlosmodus PANTHEON – FRACTURE steht im Hauptmenü unter Infinity und startet in Brooklyn (`?stadt=brooklyn&modus=infinity`), allein, mit jedem spielbaren Helden (`&held=ori`). Vorgabe ist [infinity-fracture.md](infinity-fracture.md).
 
 - **Rhythmus.** Jede Ebene ist ein Raum. Bosse: Schrottkönig (5, 25), Schaffner (10), Architekt (20), Echo (30), auf Ebene 15 ein Elitetrupp. Nach einem Hauptboss gibt es ein göttliches Gesetz und die Wahl, auszusteigen oder weiterzugehen. Der Ausstieg bringt 10 % der Punkte je Boss.
 - **Räume.** 13 Arten, nie dieselbe zweimal hintereinander. Der Parkour führt über Hochbahn, schwebende Straßenstücke und Dächer, der Zugüberfall spielt auf der fahrenden Hochbahn. Beide gibt es nur in Brooklyn. Nach zwei Kämpfen ist immer ein ruhiger Weg dabei.
 - **Portale.** Neun Farben, mit bewegter Vorschau und Gefahrenzeichen. Sie stehen nur dort, wo der Spieler zu Fuß hinkommt (`erreichbar` in `quelle/infinity_raeume.js`).
-- **Abschlussseite.** `quelle/infinityende.js` sammelt die besten Momente mit Bild (höchster Treffer, längste Kette, Boss, Entdeckung, Ende) und baut daraus eine Comicseite mit Zeit, Kills, Rekorden, Todesursache und Seed. R startet sofort den nächsten Lauf.
+- **Abschlussseite.** Jeder Lauf wird eine Comic-Ausgabe. `infinityende.js` merkt sich die Momente und schreibt Titel und Satz, `comicstudio.js` stellt sie nach dem Tod mit Figuren nach und fotografiert sie von außen, `comicfilter.js` zeichnet um und sortiert schlechte und doppelte Bilder aus, `comicblatt.js` malt Seite und Cover (fünf Heldenstile, sieben Coverarten). Aufbau in vier Sekunden, jede Taste überspringt, R startet sofort neu.
+- **Comicregal.** `comicregal.js`, Collection → Comic shelf. Bis zu 60 Ausgaben im Browser (IndexedDB), Favoriten werden nie gelöscht. Rekordvergleich, Build, gleicher Seed, Bild speichern oder teilen.
+- **Karten je Held.** `quelle/infinity_helden.js`. Darin stehen Justins Karten: B1 bis B10 und P1 bis P10 (Report, Kapitel 7) sowie je acht für Ori und Chalk (Heldenblatt, Abschnitt 12), dazu eigene. Karten ändern die Wertetafel des Helden (`BALLAST`, `BONI`, `ORI`, `CHALK`) für die Dauer des Laufs, danach wird alles zurückgestellt. Neue Fähigkeiten hängen an Schaltern (`karte`), die ohne Karte 0 sind. Ein neuer Held in `TRIO` kann sofort starten und bekommt die allgemeinen Karten.
+- **Abweichung.** „Straßenkunst“ gab eine zusätzliche Zeichnung. Seit es keine Obergrenze mehr gibt, halten Zeichnungen damit 50 % länger.
+- **Parkour, Zug, HUD.** Schwebende Stadtteile und goldene Dimensionsringe (`fracturestuecke.js`), neuer Zug mit Gegenzügen, Abkoppeln und Fahrt durch den Riss, ab Ebene 6 The Impossible Line (`fracturezug.js`, `infinity_zug.js`). Vom Zug gefallene Roboter scheiden aus, Drohnen halten mit.
+- **Offen.** Helden-Echos und Instabilitätsstufen 0 bis 10 (von Justin angehalten), Button (noch nicht im Hauptstand), Balance der Heldenkarten: bisher spielten nur Automaten, langsamere Helden brauchen für den ersten Boss deutlich länger. Rückmeldung von Justin: [fracture-rueckmeldung.md](fracture-rueckmeldung.md).
 - **Obergrenzen.** Karten addieren sich, `GRENZE` und `GRENZEN` begrenzen die Summe. Der dauerhafte Spielstand bekommt nie mehr Schaden, nur Rekorde und Entdeckungen.
 - **Schwierigkeit.** Leben der Gegner höchstens das 2,4-Fache, Schaden 0,55 auf Ebene 1 bis höchstens 1,7. Tiefer kommen mehr Gegner statt zäherer.
 
@@ -163,6 +192,16 @@ P1: Fracture-Klang (`quelle/fractureklang.js`: Bett, Glas, Impulse, kurz die nor
 
 ## HUD im Comic-Stil · 30.12.2026
 
+### Überarbeitung nach der Spielersicht (Abschnitt 8 und 9)
+
+Justin am 30.12.: „Nein umti Symbol und Portrait rauslassen“. Beides fehlt deshalb weiter, auch als Emblem.
+
+**Fertig.** Leben als große Zahl, Höchstwert klein, Rüstung (orange, schraffiert) und Schild (türkis) mit eigener Zahl, heller Rahmen, verzögerte Schadensspur. Fähigkeiten rund 28 % größer, Abklingzeit läuft wie eine Uhr um das Feld. Munition größer, gelb unter einem Drittel, rot bei knapp, mit Nachladehinweis. Fadenkreuz mit dunklem Rand, eigene Zeichen für kritische Treffer, Klammern bei der Axt, auf Wunsch je Held eigene Einstellung. Kompass größer mit dunklem Band und Entfernung neben dem Ziel. Die Anzeige folgt `spiel.lage`: beim Erkunden nur Karte, Kompass, Ziel und Punkt, bei Gefahr und Kampf alles, im Gespräch nichts davon.
+
+**Geplant, nicht begonnen.** Minimap: Höhenpfeile, Gefahrenbereiche, Hochbahnhalte mit Namen. Einheitliche Umrisse der Fähigkeitszeichen (Ori und Chalk stammen aus eigener Hand). Temporäre Lebenspunkte in Gold, sobald es sie im Spiel gibt. Fadenkreuz je Waffentyp einstellbar.
+
+Bilder: `node werkzeuge/hudwelt.mjs <Ordner> <Held> [erkunden bereit kampf not]`.
+
 Grundlage ist Justins Konzept in [hud.md](hud.md). Die Spielregeln sind unverändert, neu ist die Anzeige.
 
 | Teil | Stand |
@@ -205,7 +244,7 @@ Grundlage ist Justins Konzept in [hud.md](hud.md). Die Spielregeln sind unverän
 - Magnetisch ist jeder feste Kasten aus Stahl (Hochbahn, Stützen, Container). `magnet: true` oder `false` am Kasten geht vor. Die Kamera bleibt waagerecht.
 - Zurückgeholte Geräte behalten Restleben und Restzeit. Erst nach der Abklingzeit sind sie wieder voll.
 - Eigene Startwerte, noch nicht von Menschen ausbalanciert: Medi 20 s mit 11 Leben/s, Buddy 22 s, Bumper 40 s, Dome 9 s (mit Nägeln bis 13 s) und 260 Schild, Mech 12 s mit 400 Panzerung.
-- Für Infinity liegen die Werte der Karten P1 bis P10 als `boni` bereit (`keineBoni()` in `patch.js`). Die Karten selbst gibt es noch nicht, Infinity und Lockdown starten weiter mit Funke.
+- Für Infinity liegen die Werte der Karten P1 bis P10 als `boni` bereit (`keineBoni()` in `patch.js`). Die Karten stehen in `infinity_helden.js`.
 - Neu gestaltet nach Justins Stil-Urteil: Figur mit großem Werkzeugrucksack, Stickern und mattem, bemaltem Lack (54.000 Dreiecke), 15 Gesichter, Buddy (13.000), Medi (9.000), Schrott-Mech mit Taxianzeige und sichtbaren Modulen (69.000), Cockpit mit Monitor und drei Akkus als Restzeit (21.000), Kuppel innen fast durchsichtig.
 - Schwarzes Kuppelbild: Der alte Shader konnte eine negative Basis potenzieren, ein ungültiger Bildpunkt macht über das Leuchten das ganze Bild schwarz. Beides ist abgesichert. Das Bild selbst ließ sich im Software-Renderer nicht nachstellen, also auf echter Grafikkarte prüfen.
 - **Pausiert seit 30.12.2026** (Justin, zuerst Ori und Chalk). Nach dem Umbau liefen alle Tests und die Browserprobe in Brooklyn, noch nicht Lichthafen und das automatische Spiel.
@@ -237,6 +276,16 @@ Grundlage ist Justins Konzept in [hud.md](hud.md). Die Spielregeln sind unverän
 - Offen: Stimmen für die Sätze der neuen Szenen, der letzte Bossangriff auf der persönlichen Comicseite, Szenen 03 bis 05, 07, 08 und die Infinity-Kurzszenen. Bildrate auf echten Geräten nicht gemessen, noch von keinem Menschen angesehen.
 ## Chalk (Prototyp mit vier Zeichnungen)
 
+**Figur V3 · 30.12.2026.** `modelle/chalk.glb` (nah 60.150, fern 13.232 Dreiecke, 30 Knochen), Bewegung `quelle/chalkleben.js`, lädt aus `helden.paket`, wenn Chalk gebraucht wird; bis dahin steht die alte Figur `chalkfigur.js`. Bauweg: `werkzeuge/blender/held_chalk.py` (Schritte im Kopf der Datei). Im Spiel: Nicken zur Musik, Rucksack federt, Blinzeln, breites Grinsen und Scribbler-Wirbel in der Heldenauswahl, Kampfgrinsen.
+
+Offen an der Figur:
+- Zwölf Gesichtsausdrücke sind geformt (`chalk_kopf.MIMIK`), aber nicht in der Datei: Auswahl in `bauen()` erweitern und in `chalkleben.js` ansteuern.
+- Ego-Sicht zeigt noch die alten Hände und den alten Scribbler; Druckmesser und Düse reagieren nicht.
+- Weitere Bewegungen, Shirt-Gesicht und Rucksack reagieren auf Doodle.
+- Dreiecke über dem Budget der Art Bible (Ziel nah 24.000 bis 32.000, fern 3.000 bis 6.000), mehr Detailstufen.
+- Gemeinsamer Charaktershader, HUD-Porträt, Feinheiten an Locken, Lippen, Lidern.
+- Justins Urteil zum Gesicht (Vergleichsbild 3) steht aus. Bildrate auf echter Grafikkarte nie gemessen.
+
 **Stand · 30.12.2026.** Zweck: herausfinden, ob Zeichnen unter Gefechtsstress Spaß macht. Allein spielbar. Zeichenerkennung `quelle/chalkzeichen.js`, Regeln und alle Zahlen `quelle/chalk.js` (`CHALK`), Einbau `chalkspiel.js`, Bild und Anzeige `chalkbild.js`, Figur `chalkfigur.js` (noch ganz im Code; wird neu gebaut, sobald der Standard an Ori steht). Tests: `tests/chalk.test.mjs`, im Browser `node tests/chalk_browser.mjs` (`BILDER=1` legt Bilder ab), Figurenbild `node werkzeuge/chalkbilder.mjs <ziel.png>`.
 
 - Vier Zeichnungen, je eine Aufgabe: Linie = WALL (Deckung), Kreis = BUBBLE (Schutz), Dreieck = BOUNCE (Bewegung), Stern = POP (Falle). Beliebig viele, solange Farbe da ist (Justin, 30.12.); Tasten dafür gibt es nicht mehr, nur Zeichnen. Beim Malen und bei den ersten zwei Malen steht da, was die Zeichnung bewirkt; ein Kreidekreis zeigt die Reichweite der Falle.
@@ -250,14 +299,24 @@ Grundlage ist Justins Konzept in [hud.md](hud.md). Die Spielregeln sind unverän
 - Testzeile (nur mit `?probe=1`) unter dem Farbbalken: gemalt, erkannt, Zeit je Zeichnung. Verlangsamung beim Zeichnen gibt es absichtlich nicht.
 - Erkennung mit künstlich verwackelten Strichen, 500 je Form: bei stärkster Verzerrung Linie, Kreis, Stern 500, Dreieck 466. Mit echten Händen nicht gemessen. Wildes Gekritzel wird meist als Stern gelesen.
 - Eigene Startwerte (nicht aus der Vorgabe) sind in `CHALK` mit „eigen“ markiert, vor allem Reichweiten, Schaden beim Tod Markierter und Schaden des Radierers an Schilden.
-- Offen: Pfeil, Kreuz, Spirale, Rechteck, Infinity-Karten, Mission „Out of Line“, Heldenkombinationen, Slide an Wänden, Ton anhören, Balance, Bildrate auf echter Grafikkarte, Malen auf einem echten Handy.
+- Offen: Pfeil, Kreuz, Spirale, Rechteck, Mission „Out of Line“, Heldenkombinationen, Slide an Wänden, Ton anhören, Balance, Bildrate auf echter Grafikkarte, Malen auf einem echten Handy.
 ## Ori (Justins Konzept vom 30.12.2026, Bild `doku/bilder/helden/ori-konzept.jpg`)
+
+**Zweiter Art-Pass (Justin, 30.12., 13:58 Ortszeit), Stand:** Mantel aus einzeln gesetzten Falzen, Gesicht, Haare, Gürtel, Handschuhe, Hose, Stiefel, Ego-Hände, Stand- und Kampfpose, Kranich Sen, Menüszene.
+- Bauweg für andere Figuren (`werkzeuge/blender/`): 1. `ori_leib.py` formt den CC0-Körper über Zielpunkte (Kiefer, Kinn, Brauen, kleine Asymmetrien). 2. `ori_mantel.py`: Klasse `Papier`; jedes Stoffstück ist eine Liste von Eckpunkten und Dreiecken, daraus entstehen ein feines Netz mit weichen Knicken und mit `duenn()` ein leichtes Spielnetz derselben Falze (nie dünne Schalen automatisch ausdünnen, sie zerreißen). 3. `held_back.py` backt fein auf leicht. 4. `ori_malen.py` malt Licht und Material in die Farbtextur; `felder()` kennt je Bildpunkt Faltfeld, Berg- und Talfalte, dadurch bekommen Kanten Licht und Täler Lavendel. 5. `held_skelett.py` setzt Knochen und Gewichte.
+- `held_ori_hand.py`: Ego-Hände mit fünf Haltungen; Platten, Nieten, Riemen (rechts) und Stoffbinden (links) sind eigene Teile, Farbe liegt in den Ecken. Ohne eigene Normalen je Haltung, sonst reißt der erste Download das Budget von 15 MB (jetzt 14,9 MB).
+- `quelle/orifigur.js`: Standpose, `kampf` (0..1) für die Kampfpose, Füße stehen über die Knöchelhöhe auf dem Boden, `_sen` (sitzt, neigt den Kopf, fliegt bei Tempo neben ihm her, `schreck()` versteckt ihn hinter dem Kragen). `quelle/orifaltung.js`: Ablauf im Menü (Hand, Blatt, Kranich, Runde, Schulter; jeder zweite Durchgang ein anderes Tier).
+- Offen: Mantel hat noch mehr kleine Falten als das Konzept, Rücken: ein roter Zacken sticht durch eine helle Bahn und der Übergang an der Taille steht ab, Schritt der Hose wirkt in der Kampfpose wie ein Rock, Hände am Ärmelsaum aus nächster Nähe, Landen/Nachladen/wenig Leben an der Figur, Verwandlung zur Ultimate, `schreck()` wird bisher nur vom Blitz im Menü ausgelöst, Bildrate auf echtem Rechner und Handy ungeprüft, Drache und übrige Fähigkeiten (nur Planung).
 
 **Umgesetzter Stand · 30.12.2026.** Allein spielbar mit allen Fähigkeiten (`?stadt=brooklyn&held=ori` oder Heldenwahl). Regeln und alle Zahlen in `quelle/ori.js` (`ORI`), Einbau `orispiel.js`, Bild `oribild.js`, gefaltete Formen und Stoffe `oripapier.js`. Tests: `tests/ori.test.mjs`, im Browser `node tests/ori_browser.mjs` (`BILDER=1` legt Bilder ab). Figur und Hände: `werkzeuge/blender/held_ori.py`, `held_ori_hand.py`; Körper aus MakeHuman-Daten (CC0), Pfad über `KOERPER_DATEN`.
 
 - Nach Vorgabe: 225 Leben; Klinge 38 Schaden, 4/s, 18 Stück, 1,25 s Nachladen, 110 m/s, Kopf × 1,75; drei Treffer falten vier Sekunden (+15 %); Unfold 20 je Klinge, höchstens 5 Treffer je Ziel, 5 s; Flieger 2,5 s, 16 m/s, 9 s, 25 % Schutz, 65 an gefalteten Zielen; Formen teilen sich 10 s; Kranich 3 × 25 und 4 s Enthüllung, Fuchs 5 s und 80, Schildkröte 400 Schild und 4 s; Fächer 40 oder 70; Drache 6 s, 110/s, 4 m breit, höchstens 550 je Ziel, Schluss 100. Unfold trifft Schildträger von hinten.
 - Eigene Startwerte, noch nicht von Menschen ausbalanciert: Klingen stecken 14 s (höchstens 36), angefangene Faltlinien verfallen nach 6 s, Unfold auf gefaltete Ziele +12 und 0,35 s Halt, Schildkrötensplitter 70, Fächer auf Bosse +30, Senbazuru braucht 1.900 Schaden. Rückkehrende Klingen gehen durch Wände. Beim Drachen sind die Hände belegt, laufen geht.
+- **Figur neu nach dem Konzeptbild (30.12.2026, Justin 12:00 und Art Bible).** Aus `werkzeuge/blender/held_ori.py`, Schritte `koerper`, `hose`/`hemd`/`mantelgrund`, `mantel`, `kram`, `kopf`, `backen 2048`, `malen`, `bauen` (zusammen rund vier Minuten). 56.000 Dreiecke nah, 13.500 fern, ein Material, 38 Knochen, fünf Mimikformen. Licht, Raster, Schraffur und violette Schatten sind in die Textur gemalt (`ori_malen.py`).
+- Bewegung aus dem Code: `orifigur.js` (Atem, Gang, Arme, Blinzeln, Wind in Haar und Mantel), Faltritual der Heldenwahl `orifaltung.js`. Die Figur liegt in `helden.paket` und lädt erst, wenn Ori gewählt wird oder mitspielt.
+- An der Figur offen: weitere Gesichtsausdrücke der Art Bible (bisher fünf Formen), Lederspuren an Tasche und Bändern, Bildrate auf echten Rechnern, Handy.
+- Formwahl mit Mausrad oder Trackpad: höchstens eine Form je 0,6 s (`ORI.formen.rad`; Justin 30.12.: „viel langsamer“).
 - Kamera beim Flug hinter dem Papierflieger, in den Einstellungen auf Ego umstellbar. In engen Lücken bleibt Ori geduckt, bis über ihm Platz ist.
 - Zierkraniche um den Drachen: 24 (niedrig) bis 120 (hoch). Treffer und Drache sind auf jeder Stufe gleich.
 - `modelle.js` übernimmt jetzt Shape Keys (Handhaltungen). `gefecht.lockt` ist ein allgemeines, bewegliches Scheinziel.
-- Offen: Mission „A Thousand Wishes“ mit THE UNFOLDED, acht Infinity-Karten, Kombinationen mit anderen Helden und Dialoge, Mantel löst sich bei Tempo auf (nur von außen sichtbar), Kampfpose im Menü, eigene Stimme (bisher Textzeilen), Bildrate auf echter Grafikkarte, Balance und Klang.
+- Offen: Mission „A Thousand Wishes“ mit THE UNFOLDED, Kombinationen mit anderen Helden und Dialoge, Mantel löst sich bei Tempo auf (nur von außen sichtbar), Kampfpose im Menü, eigene Stimme (bisher Textzeilen), Bildrate auf echter Grafikkarte, Balance und Klang.

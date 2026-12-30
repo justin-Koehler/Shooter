@@ -85,6 +85,7 @@ export function baueBallast(c) {
       getroffen(gefecht.nahkampf(spieler.gier, e.reichweite, e.schaden, e.stoss, false, e.nr === 2 ? 4 : 2), e.nr === 2);
       if (e.welle) { klang.erdstoss(false); beben(0.45); welle(e.welle, 25, 7, ORANGE); }
     },
+    nachwelle: (e) => { klang.erdstoss(false); beben(0.25); welle(e.radius, 15, 5, WARM); },
     schiene: (e) => {
       bild.schiene(e.f); klang.schwung(true); beben(0.2 + 0.5 * e.f); spieler.fovKick = 3 + 5 * e.f;
       const t = getroffen(gefecht.nahkampf(spieler.gier, e.reichweite, e.schaden, e.stoss, false, 3 + 3 * e.f), e.f > 0.6);
@@ -155,8 +156,8 @@ export function baueBallast(c) {
       // Schulterramme und Entgleisung
       rammTakt -= dt; if (!b.stossend) rammVon = null;
       if (b.stossend && rammTakt <= 0 && b.tempo > 5) {
-        rammTakt = 0.05; const g = getroffen(durchrammt(), true).map((x) => x.g);
-        if (g.length) { klang.erdstoss(false); b.gerammt(g); for (const e of b.ereignisse()) if (TU[e.typ]) TU[e.typ](e); }
+        rammTakt = 0.05; const erst = b.ramme && !b.ramme.getroffen, w = b.rammSchaden(), g = getroffen(durchrammt(), true).map((x) => x.g);
+        if (g.length) { klang.erdstoss(false); if (erst && BALLAST.karte.abriss) welle(4, w * BALLAST.karte.abriss, 12, WARM); b.gerammt(g); for (const e of b.ereignisse()) if (TU[e.typ]) TU[e.typ](e); }
       }
       // schwere Schritte, Funken unter den Sohlen bei hohem Tempo
       const v = b.tempo;

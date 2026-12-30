@@ -18,20 +18,22 @@ import funke_hand as HA
 import funke_geraet as G
 import funke_malen as M
 import helden_funke_kopf as KO
+import funke_maske as MA
 from funke_form import A, norm
-from helden_teile import ellbogen, gewehr, wurzel, leer
+from funke_waffe import gewehr
+from helden_teile import ellbogen, wurzel, leer
 from gemeinsam import eltern
 
 ST = K.MANTEL                                        # Prüfkörper für helden.py
 HOEHE = 1.85
-SPAR = .80                                           # Dreieckshaushalt: Anteil der Ziele je Teil
+SPAR = .62                                           # Dreieckshaushalt: Anteil der Ziele je Teil
 rot = lambda a, w: np.array({'x': [[1, 0, 0], [0, math.cos(w), -math.sin(w)], [0, math.sin(w), math.cos(w)]],
                              'y': [[math.cos(w), 0, math.sin(w)], [0, 1, 0], [-math.sin(w), 0, math.cos(w)]],
                              'z': [[math.cos(w), -math.sin(w), 0], [math.sin(w), math.cos(w), 0], [0, 0, 1]]}[a])
 STAND = dict(
     becken=(6.5, -8.0, 0), brust=(-5.0, 11.0, -1.5), schub=(-.028, 0, 0), kopf=(-6.0, 5.0, -2.0),
-    hand_l=(.286, -.082, 1.000), pol_l=(1, .55, 0), hand_l_d=(-.42, -.30, -.86), hand_l_n=(.62, -.74, .05), finger=(.55, .75, .55),
-    griff=(-.425, -.215, 1.225), lauf=(-.05, .40, .92), oben=(1, .06, .10), pol_r=(-.55, .35, -.8),
+    hand_l=(.300, -.100, 1.000), pol_l=(1, .55, 0), hand_l_d=(-.42, -.30, -.86), hand_l_n=(.62, -.74, .05), finger=(.55, .75, .55),
+    griff=(-.455, -.225, 1.130), lauf=(-.40, .22, .89), oben=(.90, .10, .42), pol_r=(-.6, .45, -.7),
     fuss_r=(-.138, .020, .112, -16), fuss_l=(.232, -.100, .112, 26), knie_r=(-.05, -1, 0), knie_l=(.35, -1, 0), hueft=.112, axt='ruecken')
 
 LAUF = dict(                                         # nur fürs Schaubild: Sprung nach vorn, Axt in der Rechten
@@ -45,7 +47,11 @@ def _dreh(roll, gier, nick):
     r = math.radians; return rot('z', r(gier)) @ rot('y', r(roll)) @ rot('x', r(nick))
 
 
-def funke(P=STAND, gr=2048, strahlen=40, ueber=1.5):
+KOPF = ('kopf', 'maske', 'glut_maske')                # eigenes Blatt mit Normal Map; die Maske lässt sich ausblenden, das Gesicht darunter ist ganz
+KUPPLUNG = A(.176, -.100, 1.500), A(.10, .75, .55)  # Schlauchkupplung am linken Schultergurt: Ort, Laufrichtung nach hinten
+
+
+def funke(P=STAND, gr=2048, strahlen=40, ueber=1.5, nur_kopf=False):
     mitte = A(0, 0, 1.0); schub = A(*P['schub']); Rb, Rc = _dreh(*P['becken']), _dreh(*P['brust'])
 
     def f(p):                                                       # Haltung: unten Becken, oben Brust, dazwischen weich
@@ -62,37 +68,38 @@ def funke(P=STAND, gr=2048, strahlen=40, ueber=1.5):
     Wr = Mr[:, :3] @ A(*HA.GRIFF['wurzel']) + Mr[:, 3]; Wl = A(*P['hand_l'])
     El = np.array(ellbogen(Sl, Wl, .295, .265, P['pol_l'])); Er = np.array(ellbogen(Sr, Wr, .295, .265, P['pol_r']))
     print('  Reichweite rechts %.3f links %.3f (max 0.56)' % (np.linalg.norm(Wr - Sr), np.linalg.norm(Wl - Sl)))
-    ar, mr = K.aermel(Sr, Er, Wr, .52, False); al, ml = K.aermel(Sl, El, Wl, .42, True)
+    ar, mr = K.aermel(Sr, Er, Wr, .72, False); al, ml = K.aermel(Sl, El, Wl, .50, True)
     dx = norm(A(*P['hand_l_d'])); dz = A(*P['hand_l_n']); dz = norm(dz - dx * (dz @ dx)); dy = -np.cross(dz, dx)       # Daumenseite der Linken
-    Ml = np.c_[np.stack([dx, dy, dz], 1), Wl]
-    fr, fl = norm(Er - Wr), norm(El - Wl)
+    Ml = np.c_[np.stack([dx, dy, dz], 1) * 1.08, Wl]
+    fr, fl = norm(Er - Wr), norm(El - Wl); ul_ = norm(El - Sl)
     T = {}
     T['arm_r'] = [ar] + HA.handschuh(HA.GRIFF, Mr, False) + HA.stulpe(Wr, Er, (0, -1, 0), (-.3, -1, .3)) + [HA.unterarm(Wr + fr * .06, mr['Z'], (0, -1, 0), False)]
     T['arm_l'] = [al] + HA.handschuh(HA.hand_locker(P['finger'], .09), Ml, True) + HA.stulpe(Wl, El, (0, -1, 0), (.2, -1, 0), .060) + [HA.unterarm(Wl + fl * .03, ml['Z'], (0, -1, 0), True)] + HA.armschutz(Wl, El, norm(A(.75, -.75, .1)))
+    v = norm(A(.62, -.78, .12) - ul_ * (A(.62, -.78, .12) @ ul_)); T['arm_l'].append(K.aufnaeher(Sl + ul_ * .135 + v * .106, v, -ul_, .050, 3.4))
     # ---- Rumpf
     ur, ul = norm(Er - Sr), norm(El - Sl)
-    T['rumpf'] = [K.mantel(ur, ul), K.kragen(), K.shirt(), K.hosenbund()] + G.vorne() + G.guertel() + G.ruecken()
+    T['rumpf'] = [K.mantel(ur, ul), K.kragen(), K.halstuch(), K.shirt(), K.hosenbund()] + G.vorne() + G.guertel() + G.ruecken()
     if P['axt'] == 'ruecken':
-        a, b = A(-.180, .326, .985), A(.250, .326, 1.655); axt, R = G.axt(a, b, q=(.84, 0, -.54), flach=(0, 1, 0)); T['rumpf'] += axt + G.halterung(a, b, R)
+        a, b = A(-.190, .345, .950), A(.300, .345, 1.690); axt, R = G.axt(a, b, q=(.84, 0, -.56), flach=(0, 1, 0)); T['axt'] = axt; axtort = (a + b) / 2; T['rumpf'] += G.halterung(a, b, R)
     else:                                                           # in der rechten Hand: Stiel steht im Griffrahmen auf z
         a, b = Mr[:, 3] - z * .30 - x * .004, Mr[:, 3] + z * .52 - x * .004; axt, R = G.axt(a, b, q=x, flach=y); T['arm_r'] += axt
         T['rumpf'] += G.halterung(A(-.215, .322, .900), A(.262, .322, 1.640), np.array([(.84, 0, -.54), (.54, 0, .84), (0, 1, 0)]))
     # ---- Gewehr
     if P['axt'] == 'ruecken':
-        bm, _, mund = gewehr(tuple(P['griff']), tuple(x), tuple(z), s_w)
-        T['waffe'] = _gewehr(bm); mund = brust(np.array(mund))[0]
+        T['waffe'], mund = gewehr(Mr); mund = brust(mund)[0]
     # ---- Kopf
     hals = A(0, .012, 1.535); KR = Rc.T @ _dreh(*P['kopf'])        # Kopf blickt unabhängig von der Brust
-    T['kopf'] = KO.kopf()
+    T['kopf'] = KO.kopf(); ziel = ((KUPPLUNG[0] - hals) @ KR + hals - A(0, -.020, 1.709)) / 1.12
+    T['maske'], T['glut_maske'] = MA.maske(ziel, KUPPLUNG[1] @ KR)
     # ---- alles in die Haltung
     huefte = {}
     for s, n in ((-1, 'r'), (1, 'l')):
         h = f(A(s * P['hueft'], .004, .925))[0]; kn = A(*P['fuss_' + n][:3]); huefte[n] = (h, np.array(ellbogen(h, kn, .425, .420, P['knie_' + n])), kn)
     for g, netze in T.items():
         for m in netze:
-            if g == 'kopf':
-                m.V = m.V * 1.12 + A(0, -.020, 1.709); m.V = (m.V - hals) @ KR.T * 1.0 + hals if m.name != 'gesicht' else _halsdreh(m.V, hals, KR)
-            m.bewege(f if g == 'rumpf' else brust); m.R0 = Rc
+            if g in KOPF:
+                m.bewege(lambda V: V * 1.12 + A(0, -.020, 1.709)); m.bewege(lambda V: (V - hals) @ KR.T + hals if m.name != 'gesicht' else _halsdreh(V, hals, KR))
+            m.bewege(f if g in ('rumpf', 'axt') else brust); m.R0 = Rc
             if m.name == 'mantel': _ueber_beine(m, huefte)
     # ---- Beine
     for s, n in ((-1, 'r'), (1, 'l')):
@@ -104,11 +111,13 @@ def funke(P=STAND, gr=2048, strahlen=40, ueber=1.5):
                 if m.name in ('stiefel', 'sohle', 'stahlkappe', 'riemen', 'schnalle', 'schnuerung'):
                     m.starr(_dreh(0, 0, ki), (0, 0, 0), (0, 0, .112)); m.V = m.V + kn - A(0, 0, .112)
     gel = {'rumpf': f(A(0, 0, .95))[0], 'kopf': brust(hals)[0], 'arm_l': brust(Sl)[0], 'arm_r': brust(Sr)[0], 'bein_l': f(A(P['hueft'], .004, .925))[0], 'bein_r': f(A(-P['hueft'], .004, .925))[0]}
+    gel['maske'] = gel['glut_maske'] = gel['kopf']
+    if 'axt' in T: gel['axt'] = f(axtort)[0]
     if 'waffe' in T: gel['waffe'] = brust(A(*P['griff']))[0]
     # ---- ausdünnen, Unsichtbares weg, malen
     zahl = {}
     for g in T:
-        T[g] = [F.ausduennen(m, int(m.ziel * SPAR)) if m.ziel else m for m in T[g]]
+        T[g] = [F.ausduennen(m, int(m.ziel * (1 if g in KOPF else .80 if m.name in ('mantel', 'kragen') else SPAR))) if m.ziel else m for m in T[g]]
         for m in T[g]:
             if m.fein is None: m.fein = None
         T[g] = M.verdecktes_weg(T[g]); zahl[g] = sum(len(m.F) for m in T[g])
@@ -123,15 +132,18 @@ def funke(P=STAND, gr=2048, strahlen=40, ueber=1.5):
         if m.fein is not None: m.fein = ((m.fein[0] - A(0, 0, zmin)) * k, *m.fein[1:])
     gel = {g: (p - A(0, 0, zmin)) * k for g, p in gel.items()}
     print('  Maßstab %.3f' % k)
-    pfad = os.path.join(tempfile.mkdtemp(prefix='funke_'), 'funke.jpg')
-    M.blatt(alle, gr, strahlen, ueber).save(pfad, quality=84, subsampling=1)
-    bild = bpy.data.images.load(pfad); bild.name = 'funke'
-    w = wurzel('held_funke'); w['massstab'] = k
-    o = {g: M.objekt(g, T[g], gel[g], bild) for g in T}
+    ordner = tempfile.mkdtemp(prefix='funke_'); lade = lambda b, n: (b.save(os.path.join(ordner, n + '.jpg'), quality=86, subsampling=1), bpy.data.images.load(os.path.join(ordner, n + '.jpg')))[1]
+    o = {}
+    if not nur_kopf:
+        b, n = M.blatt([m for g in T if g not in KOPF for m in T[g]], gr, strahlen, ueber, True); b, n = lade(b, 'funke'), lade(n, 'funke_n'); o = {g: M.objekt(g, T[g], gel[g], b, n) for g in T if g not in KOPF}
+    b, n = M.blatt([m for g in KOPF for m in T[g]], gr, strahlen, ueber, True, T['maske'] + T['glut_maske']); b, n = lade(b, 'funke_kopf'), lade(n, 'funke_kopf_n')
+    o.update({g: M.objekt(g, T[g], gel[g], b, n) for g in KOPF}); w = wurzel('held_funke'); w['massstab'] = k
+    if nur_kopf: return w, o, ST
     bpy.context.view_layer.update()
     for g in ('rumpf', 'bein_l', 'bein_r'): eltern(o[g], w)
-    for g in ('kopf', 'arm_l', 'arm_r', 'waffe'):
+    for g in ('kopf', 'arm_l', 'arm_r', 'waffe', 'axt'):
         if g in o: eltern(o[g], o['rumpf'])
+    bpy.context.view_layer.update(); eltern(o['maske'], o['kopf']); bpy.context.view_layer.update(); eltern(o['glut_maske'], o['maske'])
     if 'waffe' in o:
         e = leer('muendung', Vector((mund - A(0, 0, zmin)) * k)); bpy.context.view_layer.update(); eltern(e, o['waffe'])
     bpy.context.view_layer.update()
@@ -151,14 +163,3 @@ def _ueber_beine(m, huefte):
 def _halsdreh(V, c, R):
     """Kopf dreht ganz, der Hals verwindet sich nach unten bis zum Kragen."""
     t = F.stufe(-.085, .045, V[:, 2] - c[2])[:, None]; return V + ((V - c) @ R.T + c - V) * t
-
-
-def _gewehr(objekte, grenze=4200):
-    """Gewehr aus waffe.py: gleiche Netze, bemalt; über der Grenze wird ausgedünnt."""
-    N = [F.aus_teil(o) for o in objekte if len(o.data.polygons)]; n = sum(len(m.F) for m in N)
-    for m in N:
-        m.dichte = .8
-        if n > grenze and len(m.F) > 60:
-            F.ausduennen(m, int(len(m.F) * grenze / n)); m.EN = F.hartnormalen(m.V, m.F); m.fein = None
-        m.mal = lambda T, c: K.russ(c, T.Q, .16 + 0 * T.Q[:, 0], 91, 14)
-    return N

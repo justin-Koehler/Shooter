@@ -1,7 +1,7 @@
 // FRACTURE: the menus of the quiet rooms – the Collector (buy, sell, upgrade, fuse, lift curses, reroll, reserve, artefacts, hints),
 // the workshop of the rest stop, the altar and the events. menue(L) → [title, text, list] for menue.js wahl(); tu(L, answer) → what
 // happens: 'fort' (room done) or anything else (the menu stays open). L: InfinityLauf. All rules: infinity.js.
-import { karte, RAENGE, FUSIONEN, angebot } from './infinity_karten.js';
+import { passt, karte, RAENGE, FUSIONEN, angebot } from './infinity_karten.js';
 import { zeichen } from './infinityzeichen.js';
 import { sammlerSpruch, wuerfelPreis, mische, KARTEN_AUS_GRAB, REINIGEN, VERBESSERN, WINK, ARTEFAKT, VERSCHMELZEN, LEBEN_MAX } from './infinity.js';
 import { zufall } from './zufall.js';
@@ -38,14 +38,14 @@ const EVENT = {
   funke2: (L) => ['The other Funke', '“I followed the order. Do not ask me how many. Take it – maybe you use it better.”', [...(L.ich.stufen.befehl ? [] : [kbild(L, karte('befehl'), { id: 'schenk-befehl', art: 'Only here' })]), { ...fort, name: 'Refuse again', text: `He nods. ${S_} 40 for the road` }]],
   automat: (L) => ['The vending machine', 'COLD DRINKS · 50 SHARDS · NO REFUNDS', [{ id: 'zahle', name: 'Pay', text: 'A can of something. Your life full, +1 rare card', art: `${S_} ${AUTOMAT}${L.ich.scherben < AUTOMAT ? ' · too dear' : ''}`, bild: zeichen('h_heil') }, { id: 'aufbrechen', name: 'Break it open', text: 'With the axe. It may hold shards – or an alarm', bild: zeichen('walkuere') }, { ...fort, name: 'Walk on', text: 'You are not thirsty' }]],
   geschuetz: () => ['The lost turret', 'It follows you with its lens. One leg is missing.', [{ id: 'reparieren', name: 'Repair it', text: 'It fights at your side for the next five levels', bild: zeichen('h_turm'), haupt: true }, { id: 'ausschlachten', name: 'Take it apart', text: `${S_} 45`, bild: zeichen('v_punkte') }]],
-  grabstein: (L) => { const G = L.P.grab; return ['Your own grave', `HERE LIES FUNKE · LEVEL ${G.ebene} · “ONE MORE RUN”`, [...grabWahl(L).map((k) => kbild(L, k, { id: 'schenk-' + k.id, art: 'From your last run' })), { ...fort, name: 'Let it rest', text: 'Some things stay buried' }]]; },
+  grabstein: (L) => { const G = L.P.grab; return ['Your own grave', `HERE LIES ${(L.P.regeln.held).toUpperCase()} · LEVEL ${G.ebene} · “ONE MORE RUN”`, [...grabWahl(L).map((k) => kbild(L, k, { id: 'schenk-' + k.id, art: 'From your last run' })), { ...fort, name: 'Let it rest', text: 'Some things stay buried' }]]; },
   ultimativ: (L) => {
     const s = L.P.stand; if (!s.seite) return ['The ultimate sacrifice', 'Choose a legend. It will ask for a memory.', [...legenden(L).map((k) => kbild(L, k, { id: 'legende-' + k.id })), { ...fort, name: 'Keep your memories' }]];
     return ['What do you give?', 'This card is gone for the rest of the run.', [...L.P.regeln.verkaeuflich(ICH).slice(0, 11).map((v) => kbild(L, v.karte, { id: 'gib-' + v.karte.id, art: 'Give', werte: null, bund: [] })), { id: 'zurueck', name: 'Back', text: 'Another legend', haupt: true }]];
   },
 };
-const grabWahl = (L) => { const r = zufall(mische(L.P.regeln.seed, 59, L.P.welle)), F = L.P.grab.karten.map(karte).filter((k) => (L.ich.stufen[k.id] || 0) < k.max), aus = []; while (aus.length < KARTEN_AUS_GRAB && F.length) aus.push(F.splice(Math.floor(r() * F.length), 1)[0]); return aus; };
-const legenden = (L) => angebot(zufall(mische(L.P.regeln.seed, 61, L.P.welle)), L.ich.stufen, { n: 3, ebene: 30, mindest: 4, alle: true }).filter((k) => !k.vorrat);
+const grabWahl = (L) => { const r = zufall(mische(L.P.regeln.seed, 59, L.P.welle)), F = L.P.grab.karten.map(karte).filter((k) => passt(k, L.P.regeln.held) && (L.ich.stufen[k.id] || 0) < k.max), aus = []; while (aus.length < KARTEN_AUS_GRAB && F.length) aus.push(F.splice(Math.floor(r() * F.length), 1)[0]); return aus; };
+const legenden = (L) => angebot(zufall(mische(L.P.regeln.seed, 61, L.P.welle)), L.ich.stufen, { held: L.P.regeln.held, n: 3, ebene: 30, mindest: 4, alle: true }).filter((k) => !k.vorrat);
 
 export function oeffne(L, art) { L.P.stand = { art, seite: null, spruch: sammlerSpruch(L.P.regeln.seed, L.P.welle, L.P.echo) }; }
 export const menue = (L) => (EVENT[L.P.stand.art] || haendler)(L);
@@ -69,7 +69,7 @@ export function tu(L, was) {
   }
   if (was === 'wink') { if (L.ich.scherben < WINK) return ''; const F = FUSIONEN.filter((f) => !P.funde.includes(f.id)), f = F[Math.floor(zufall(mische(R.seed, 67, P.welle, L.ich.scherben))() * F.length)]; L.ich.scherben -= WINK; s.spruch = `${f.wink} Look for ${karte(f.aus[0]).name}. And for a friend of it.`; return ''; }
   if (a === 'schenk') { const k = R.schenke(ICH, b); if (k) nimm(k); return 'fort'; }
-  if (was === 'zahle') { if (L.ich.scherben < AUTOMAT) return ''; L.ich.scherben -= AUTOMAT; L.H(999); const k = angebot(zufall(mische(R.seed, 71, P.welle)), L.ich.stufen, { n: 1, ebene: 10, mindest: 2 })[0]; if (!k.vorrat) { R.schenke(ICH, k.id); nimm(k); } return 'fort'; }
+  if (was === 'zahle') { if (L.ich.scherben < AUTOMAT) return ''; L.ich.scherben -= AUTOMAT; L.H(999); const k = angebot(zufall(mische(R.seed, 71, P.welle)), L.ich.stufen, { held: L.P.regeln.held, n: 1, ebene: 10, mindest: 2 })[0]; if (!k.vorrat) { R.schenke(ICH, k.id); nimm(k); } return 'fort'; }
   if (was === 'aufbrechen') { if (zufall(mische(R.seed, 73, P.welle))() < 0.5) { L._scherben(70); sag(`${S_} 70 fall out of it`); gut(); return 'fort'; } P.alarm = true; return 'fort'; }
   if (was === 'reparieren') { P.turmBis = P.welle + 5; gut(); sag('It blinks twice. That means yes'); return 'fort'; }
   if (was === 'ausschlachten') { L._scherben(45); K.marker(true); return 'fort'; }

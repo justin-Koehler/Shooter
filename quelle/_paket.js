@@ -1,2 +1,3 @@
-// Erzeugt von werkzeuge/paket.mjs – nicht von Hand ändern. v: Prüfsumme (umgeht alte Zwischenspeicher), groesse: Bytes.
-export default { datei: 'modelle.paket', v: '0920f2fedd', groesse: 10976534, bemalt: {"chalk_doodle":"51c2259be1","chalk_ego":"b3c0d84b3d"} };
+// Erzeugt von werkzeuge/paket.mjs – nicht von Hand ändern. v: Prüfsumme (umgeht alte Zwischenspeicher), groesse: Bytes. HELDEN: lädt erst bei Bedarf.
+export default { ...{ datei: 'modelle.paket', v: '95bbd878b6', groesse: 10670865 }, bemalt: {"bahn_neu":"e99aa1d6b6","chalk_doodle":"51c2259be1","chalk_ego":"b3c0d84b3d","fahrzeuge":"8a0462e3a8"} };
+export const HELDEN = { datei: 'helden.paket', v: 'f479a3d3d5', groesse: 5741021 };

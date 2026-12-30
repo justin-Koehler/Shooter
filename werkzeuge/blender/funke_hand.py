@@ -30,7 +30,7 @@ def hand_locker(kr=(.35, .55, .40), spreiz=.10, daumen=None):
 
 def handschuh(J, M, links):
     """J: Fingerlagen, M: 3x4 (Rahmen -> Körper). Finger aus gepolsterten Gliedern, Knöchelschutz, Lederinnenseite."""
-    M = np.asarray(M, float); wo = lambda p: M[:, :3] @ A(*p) + M[:, 3]; k_ = abs(np.linalg.det(M[:, :3])) ** (1 / 3)
+    M = np.asarray(M, float); wo = lambda p: M[:, :3] @ A(*p) + M[:, 3]; k_ = abs(np.linalg.det(M[:, :3])) ** (1 / 3) * 1.20      # dicke Einsatzhandschuhe
     n = norm(M[:, :3] @ A(*J['n'])); W = wo(J['wurzel']); FR = dict(zeige=.0144, mittel=.0149, ring=.0143, klein=.0130, daumen=.0162)
     F = {f: [wo(p) for p in J[f]] for f in FR}; kn = [F[f][0] for f in ('zeige', 'mittel', 'ring', 'klein')]
 
@@ -54,7 +54,7 @@ def handschuh(J, M, links):
         h = smin(h, kapsel(P, W, W + (W - np.mean(kn, 0)) * .2, .0275 * k_, .029 * k_), .014)
         return smin(h, finger(P), .0045)
     pts = np.array([p for g in F.values() for p in g] + [W]); lo, hi = pts.min(0) - .045, pts.max(0) + .045
-    m = feld(hand, lo, hi, .0021, name='handschuh', art='leder', farbe=KOHLE, dichte=1.25, ziel=1500)
+    m = feld(hand, lo, hi, .0021, name='handschuh', art='leder', farbe=KOHLE, dichte=1.25, ziel=1300)
     versatz(m, .0009 * fbm(m.V, 70, 81, 2)); m.N0 = 1
     seg = []                                                                # (Anfang, Ende, Streckseite) je Fingerglied
     for f in FR:
@@ -87,9 +87,9 @@ def handschuh(J, M, links):
     def knoechel(P):
         d = None
         for i, q in enumerate(b):
-            s = quaderf(P, q, ((.0225, .0225, .0235, .0225)[i] * k_, .029 * k_, .0125 * k_), .0052, R0); s = smin(s, ellipsoid(P, q + n * .004, (.0090, .0115, .0085)), .003); d = s if d is None else smin(d, s, .0016)
+            s = quaderf(P, q, ((.0225, .0225, .0235, .0225)[i] * k_, .034 * k_, .0165 * k_), .0050, R0); s = smin(s, ellipsoid(P, q + n * .004, (.0090, .0115, .0085)), .003); d = s if d is None else smin(d, s, .0016)
         return d
-    c = np.mean(b, 0); kp = feld(knoechel, c - .062, c + .062, .0019, name='knoechel', art='gummi', farbe='2c2735', ziel=330)
+    c = np.mean(b, 0); kp = feld(knoechel, c - .062, c + .062, .0019, name='knoechel', art='stahl', farbe='4a4656', ziel=330)
     kp.mal = lambda T_, c_: np.where((np.abs((T_.Q - c) @ u + .0085) < .0019)[:, None], hexf('ea6a1e'), c_); T.append(kp)
     return T
 
@@ -97,12 +97,12 @@ def handschuh(J, M, links):
 def stulpe(W, E, vorn, schnallenseite, lang=.105):
     """Weite Stulpe über dem Handgelenk mit Riemen und Schnalle."""
     W, E = A(*W), A(*E); f = norm(E - W)
-    st = [(0, .0360, .0320), (.18, .0385, .0345), (.42, .0440, .0410), (.80, .0535, .0515), (1, .0570, .0550)]
+    st = [(0, .0430, .0390), (.18, .0460, .0420), (.42, .0530, .0500), (.80, .0650, .0630), (1, .0700, .0680)]
 
     def r(t, ph):
         w = _zwischen(st, t.ravel()).reshape(*t.shape, 2); return np.sqrt((w[..., 0] * np.sin(ph)) ** 2 + (w[..., 1] * np.cos(ph)) ** 2)
     fal = lambda t, ph, L: .0032 * np.exp(-((t - .36) / .05) ** 2) * np.sin(ph * 5 + 1) - .0040 * np.exp(-((t - .30) / .045) ** 2) + .0024 * stufe(.90, .93, t) + .0014 * fbm(np.stack([np.sin(ph), np.cos(ph), t * 2], -1), 3, 9, 2)
-    m = glied([W - f * .012, W + f * .035, W + f * lang], r, vorn=vorn, nt=90, nu=96, falten=fal, name='stulpe', art='leder', farbe=KOHLE, ziel=320); L = m.L
+    m = glied([W - f * .012, W + f * .035, W + f * lang], r, vorn=vorn, nt=90, nu=96, falten=fal, name='stulpe', art='leder', farbe=KOHLE, ziel=420); L = m.L
 
     def mal(T, c):
         s = -T.Q[:, 2]; w = np.arctan2(T.Q[:, 0], -T.Q[:, 1]); c = np.where((s > L * .905)[:, None], hexf(BRAUN), c); c = naht(c, s - L * .885, w * .05, 'e0b27a')

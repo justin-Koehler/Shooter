@@ -48,7 +48,7 @@ def riss(f, j, punkte, d=0.006, farbe=BRUCH, kern=True):
     f.t(j, kabel(punkte, lambda t: d * (0.25 + 0.9 * math.sin(math.pi * min(0.98, max(0.02, t)))), (4, 3, 3), (1, 1, 1)), farbe, licht=True)
 
 
-@farben('8E44FF', 'CDB2FF', 'EFE4FF')
+@farben('8E44FF', 'FF8FE0', 'FFE0F8')
 def drifter(f):
     f.massstab = 1.1
     f.gelenk('rumpf', 'wurzel', (0, 1.32, 0)).gelenk('kopf', 'rumpf', (0.13, 0.60, 0.01)).gelenk('scherben', 'rumpf', (0, 0.22, 0))

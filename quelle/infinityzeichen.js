@@ -1,3 +1,4 @@
+import { heldenZeichen } from './infinity_helden.js';
 // Infinity: one drawn sign per card, law and sacrifice (24 × 24, one colour), and the show when a legendary or divine card is taken.
 const L = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"', F = 'fill="currentColor"';
 const l = (d, w = 2) => `<path d="${d}" ${L} stroke-width="${w}"/>`, f = (d) => `<path d="${d}" ${F}/>`, c = (x, y, r, voll = true, w = 2) => `<circle cx="${x}" cy="${y}" r="${r}" ${voll ? F : `${L} stroke-width="${w}"`}/>`;
@@ -59,8 +60,9 @@ T.raus = f('M13 3h8v18h-8v-3h5V6h-5z') + l('M16 12H4M9 6l-6 6 6 6', 2.800); T.ti
 T.v_ration = T.h_heil; T.v_leben = T.h_leben; T.v_punkte = f('M12 2l8 10-8 10-8-10z');
 const RING = '<path d="M12 1.500a10.500 10.500 0 0 1 9 5M22.300 10a10.500 10.500 0 0 1-5 11M13.500 22.400A10.500 10.500 0 0 1 1.700 14M1.500 11A10.500 10.500 0 0 1 8 2.300" fill="none" stroke="currentColor" stroke-width="1.300"/>';
 // the inside of the drawing (for the constellation), and the whole picture
-export const innen = (id) => (T[id] || '') + (id.startsWith('g_') ? RING : '');
-export const zeichen = (id) => (T[id] ? `<svg viewBox="0 0 24 24" aria-hidden="true">${innen(id)}</svg>` : '');
+T.o_haut = T.o_panzer; T.o_heil = T.v_ration;
+export const innen = (id) => (T[id] || heldenZeichen(id)) + (id.startsWith('g_') ? RING : '');
+export const zeichen = (id) => (T[id] || heldenZeichen(id) ? `<svg viewBox="0 0 24 24" aria-hidden="true">${innen(id)}</svg>` : '');
 
 // The card breaks into golden pieces that fly into the hero (chapter 22). Divine ones: the whole screen cracks open for a moment.
 // Only transform and opacity move, everything is gone after a second; the game does not wait for it.

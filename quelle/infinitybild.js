@@ -61,8 +61,9 @@ export function putzroboter() {
 // a boss body: an AEGIS body made big, with something of its own on top (front +x)
 const AUFSATZ = {
   schrott(o) { const g = stoff(0xd9a63a, { metalness: 0.5 }); for (let i = 0; i < 6; i++) { const w = i / 6 * 6.283, z = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.5, 4), g); z.position.set(Math.cos(w) * 0.34, 2.95, Math.sin(w) * 0.34); o.add(z); } const r = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.38, 0.22, 10), g); r.position.y = 2.68; o.add(r); },
-  schaffner(o) { const b = stoff(0x1d2a52), g = stoff(0xffc53d, { metalness: 0.4 }), m = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.24, 0.2, 16), b), s = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.06, 16), g), v = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.04, 0.34), b); m.position.y = 2.12; s.position.y = 2.02; v.position.set(0.28, 2.0, 0); o.add(m, s, v); const l = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), glut(0x3ddc84)); l.position.set(0.35, 1.0, -0.5); o.add(l); },
-  architekt(o) { const w = glut(0xb8a0ff); for (let i = 0; i < 3; i++) { const q = new THREE.Mesh(new THREE.TorusGeometry(0.55 + i * 0.16, 0.022, 4, 4), w); q.position.y = 2.3 + i * 0.12; q.rotation.set(Math.PI / 2, 0, i * 0.5); o.add(q); } const s = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.8, 0.5), stoff(0xf4ecdc)); s.position.set(-0.32, 1.4, 0); o.add(s); },
+  schaffner(o) { const K = o.teil && o.teil.kopf, y = K ? 0 : 1.72, b = stoff(0x2a3f7a), g = stoff(0xffc53d, { metalness: 0.4 }), m = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.23, 0.16, 16), b), s = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.245, 0.06, 16), g), v = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.035, 0.34), b); m.position.y = y + 0.31; s.position.y = y + 0.22; v.position.set(0.24, y + 0.2, 0); (K || o).add(m, s, v);
+    const l = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), glut(0x3ddc84)), H = o.teil && o.teil.unterarm_l; if (H) l.position.set(0.12, -0.34, 0); else l.position.set(0.35, 1.0, -0.5); (H || o).add(l); },   // the signal lamp in his hand
+  architekt(o) { const w = glut(0xb8a0ff), K = o.teil && o.teil.kopf, y = K ? 0.5 : 2.2; for (let i = 0; i < 3; i++) { const q = new THREE.Mesh(new THREE.TorusGeometry(0.3 + i * 0.13, 0.018, 4, 4), w); q.position.y = y + i * 0.1; q.rotation.set(Math.PI / 2, 0, i * 0.5); (K || o).add(q); } const s = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.8, 0.5), stoff(0xf4ecdc)); s.position.set(-0.32, 1.1, 0); o.add(s); },
   laeufer(o) { const g = glut(0xffc53d), k = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.36, 0.42), g); k.position.set(-0.4, 1.35, 0); o.add(k); },
 };
 export function bossFigur(wer, koerper, gross) {
@@ -128,6 +129,8 @@ export class Infinitybild {
     this.aexte = []; this.faden = []; this.kreisel = null; this.fs = null; this.wrack = M(new THREE.BoxGeometry(0.7, 0.45, 0.5)); this.zierde = new THREE.Group(); this.zierden = {}; this.fus = [];
     this._m = new THREE.Matrix4(); this._f = new THREE.Color(); this._q = new THREE.Quaternion(); this._p = new THREE.Vector3(); this._s = new THREE.Vector3();
   }
+  // everything that is only there for the fight (the comic pictures leave it out)
+  alles() { return [...this.tore.map((T) => T.o), this.raute, this.fuss, this.band.netz, this.helfer, this.schuesse.netz, this.sonne, this.huelle, this.ring2, this.kleine, this.scheibe, this.wrack, ...this.aexte]; }
   // L: [{ x, z, farbe, zeilen: [colour name, room, reward] }]; empty: closed
   portale(L) {
     this.tore.forEach((T, i) => {

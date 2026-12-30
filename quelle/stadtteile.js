@@ -11,6 +11,8 @@ import { KRAFT } from './stadt_kraft.js';
 import { IRON } from './stadt_iron.js';
 import { DEPOT_S } from './stadt_depot.js';
 import { HAFEN } from './stadt_hafen.js';
+import { UFER } from './stadt_ufer.js';
+import { GRANDAVENUE } from './stadt_grandavenue.js';
 import { RIVERSIDE } from './stadt_riverside.js';
 
-export const TEILE = [...DOWNTOWN, ...HEIGHTS, ...ZENTRUM, ...ZERO, ...KRAFT, ...IRON, ...DEPOT_S, ...HAFEN, ...RIVERSIDE, ...BAHN];
+export const TEILE = [...DOWNTOWN, ...HEIGHTS, ...ZENTRUM, ...ZERO, ...KRAFT, ...IRON, ...DEPOT_S, ...HAFEN, ...RIVERSIDE, ...UFER, GRANDAVENUE, ...BAHN];

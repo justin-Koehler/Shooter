@@ -1,12 +1,12 @@
 # PANTHEON
 
-Ein stilisierter 3D-Browser-Hero-Shooter in New York. Drei Helden verändern Bewegung, Treffer und Unterstützung auf unterschiedliche Weise. Die Kampagne Genesis und der Endlosmodus Infinity führen durch die Folgen der Fracture.
+Ein stilisierter 3D-Hero-Shooter im Browser. Sieben Sekunden haben Brooklyn zerrissen. Fünf Helden kämpfen in einer offenen Stadt, jeder auf seine Art. Dazu kommt der Endlosmodus FRACTURE.
 
 ## Entwicklungsstand
 
-**PANTHEON ist das Umbauziel.** Auf main läuft derzeit der frühere Shooter Heldenstadt mit Three.js, JavaScript und Jolt. Ricochet, Ballast, Patch und die neue Brooklyn-Mission sind geplant. Sie sind im vorhandenen Build noch nicht als vollständiges Trio umgesetzt.
+Auf main laufen die große Brooklyn-Karte (800 × 800 m), die offene Welt mit den Missionen 01 bis 03, FRACTURE, Training und die Arcade-Modi. Spielbar sind Funke, Ballast, Patch, Ori und Chalk. Direkt in die Stadt: `?stadt=brooklyn&karte=gross`.
 
-Der aktuelle Build enthält unter anderem eine prozedurale Stadt, Funke und Volta als auswählbare Figuren, Granits Nahkampfregeln, Kampagne, Wellen, Platzmodus und einen auf zwei Personen zugeschnittenen PeerJS-Koop. Der Fokus blendet Teile des Bestands aus. Mit `?fokus=aus` lassen sich weitere vorhandene Modi anzeigen. Die alten Namen und Spielstände bleiben während der Migration erhalten.
+Wer mitarbeitet, beginnt mit [AGENTS.md](AGENTS.md). Aufgaben und bekannte Fehler: [TASKS](tasks/TASKS.md), [KNOWN_BUGS](tasks/KNOWN_BUGS.md).
 
 Die Gegner sind im Menü unter **AEGIS Trial** einzeln spielbar (17 Runden, `?auto=1&modus=aegis&welle=17` startet bei Goliath). **AEGIS Patrol** (`&modus=patrouille`, `&welle=1` bis `3`) sind drei Runden mit Spannungsverlauf: Ruhe, Ankündigung, Angriff, Eskalation, Höhepunkt, Erholung. `&debug=gegner` zeigt Zustand, Weg, Sicht und Warnzeit.
 
@@ -101,21 +101,22 @@ Die lokale Testinstallation kann die Lockdatei verändern. Vor einem Commit prü
 | Notbremsung: Schwung wird Druckwelle und Schild | E | BRAKE |
 | Entgleisung (drei Schwungräder) | Q | SUPER |
 
-**Chalk, Prototyp** (`?held=chalk`, am besten mit `&stadt=brooklyn`)
+**Chalk** (`?held=chalk`, am besten mit `&stadt=brooklyn`)
 
 | Aktion | Tastatur und Maus | Touch |
 |---|---|---|
-| Scribbler (Kreidefarbe) | Linke Maustaste | FIRE |
+| Scribbler (Kreidefarbe, ohne Magazin) | Linke Maustaste | FIRE |
 | Zeichnen: halten, malen, loslassen. Linie = WALL, Kreis = BUBBLE, Dreieck = BOUNCE, Stern = POP | Rechte Maustaste | DRAW halten und ziehen |
-| Dieselben vier ohne Malen | 1 bis 4 | Symbol antippen |
 | Slide mit Farbspur | Shift | SLIDE |
 | Radierer: löscht Geschosse und eigene Zeichnungen | E | ERASE |
-| Tag (Nahkampf), nachladen | V, R | MELEE, RELOAD |
+| Tag (Nahkampf) | V | MELEE |
+| MASTERPIECE: Doodle rufen, danach Ziel zuweisen | Q | SUPER |
 
-Die genaue Wirkung hängt im Bestand vom gewählten Helden und der Szene ab. Touch hat eigene Bildschirmtasten. `?held=funke` und `?held=volta` wählen vorhandene Figuren. Die PANTHEON-Belegung wird erst beim Umbau eingeführt.
+Die genaue Wirkung hängt im Bestand vom gewählten Helden und der Szene ab. Touch hat eigene Bildschirmtasten. In der offenen Welt wechselt TAB den Helden, F spricht mit Bewohnern und startet Missionen.
 
 ## Dokumentation
 
+- [AGENTS.md](AGENTS.md) enthält die Regeln für die Zusammenarbeit und führt zu allen Fachdateien.
 - [Anweisungen.md](Anweisungen.md) enthält den Auftrag für die Umsetzung.
 - [Report.md](Report.md) enthält Spieldesign, Geschichte, Helden, Gegner, Infinity und die Bestandsanalyse.
 - [Missionsbuch](doku/story/genesis-missionen.md) beschreibt die 16 Story-Missionen.
