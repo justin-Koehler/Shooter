@@ -1,11 +1,11 @@
 # Gleisplan Brooklyn, Entwurf 1
 
-Pflege: World Designer. Stand 30.12.2026. **Reine Planung, nichts davon ist gebaut.** Auftrag: Justins Vorgabe zur Eisenbahn vom 30.12., 15:51 Uhr. Alles hier ist ein **Vorschlag**, bis Justin ihn bestätigt.
+Pflege: World Designer. Stand 30.12.2026. **Reine Planung, nichts davon ist gebaut.** Auftrag: Justins Vorgabe zur Eisenbahn vom 30.12., 15:51 Uhr. Alles hier ist ein **Vorschlag**, bis Justin ihn bestätigt. **Die Aufteilung hat Justin am 30.12., 16:05 Uhr, bestätigt.** Darauf aufbauend: [Straßenplan](strassenplan.md).
 
 | Datei | Inhalt |
 |---|---|
 | [`gleisplan.json`](gleisplan.json) | Knoten, Gleise, Drehscheibe, Querungen im Format des Gleisnetzes (Architect) |
-| `werkzeuge/gleisplan/` | Quelle des Plans und Prüfung. `ausgabe.mjs` schreibt die JSON-Datei, `matrix.mjs` fährt alle Verbindungen durch, `bild.mjs <ordner>` zeichnet die Bilder |
+| `werkzeuge/stadtplanung/` | Quelle des Plans und Prüfung. `ausgabe.mjs` schreibt die JSON-Datei, `matrix.mjs` fährt alle Verbindungen durch, `bild.mjs <ordner>` zeichnet die Bilder |
 
 ![Gesamtplan](../bilder/gleisplan/1-gesamtplan.jpg)
 ![Süden](../bilder/gleisplan/2-sueden.jpg)
@@ -66,6 +66,5 @@ Pflege: World Designer. Stand 30.12.2026. **Reine Planung, nichts davon ist geba
 **Missionsorte aus der Planung:** 06 (The Last Train) liegt mitten im neuen Güterbahnhof und passt. 05 (Heavy Metal) liegt im östlichen Weichenfeld, 10 (Power Failure) auf der Harbor Road. Beide müssen mit dem Story Designer verlegt werden.
 
 ## Nächste Schritte
-1. Justins Urteil zum Plan.
-2. Architect: Gleisnetz gegen `gleisplan.json` prüfen.
-3. Nach dem Upload: Straßen, Höhen und Brücken aus der [Stadtplanung V3](../vorgaben/stadtplanung-v3.md) auf diesen Plan setzen, danach Gebäude als einfache Klötze.
+1. Architect: Gleisnetz gegen `gleisplan.json` prüfen.
+2. Nach dem Upload: Straßen, Höhen und Brücken aus der [Stadtplanung V3](../vorgaben/stadtplanung-v3.md) auf diesen Plan setzen, danach Gebäude als einfache Klötze.

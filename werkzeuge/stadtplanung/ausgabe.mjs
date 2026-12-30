@@ -1,4 +1,4 @@
-// Knoten und Gleise im Format des Gleisnetzes; schreibt doku/world/gleisplan.json: node werkzeuge/gleisplan/ausgabe.mjs
+// Knoten und Gleise im Format des Gleisnetzes; schreibt doku/world/gleisplan.json: node werkzeuge/stadtplanung/ausgabe.mjs
 import {SCHEIBE,TIEF,STR} from './plan.mjs';import {kanten,knoten,daten} from './netz.mjs';import fs from 'fs';
 const {hoehe}=daten,G=Math.PI/180,rd=v=>Math.round(v*1000)/1000,mod=a=>((a%360)+360)%360;
 // Stuecke an Bogengrenzen teilen

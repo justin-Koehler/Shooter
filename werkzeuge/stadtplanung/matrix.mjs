@@ -1,4 +1,4 @@
-// Faehrt jede Verbindung zwischen allen Zielen durch: node werkzeuge/gleisplan/matrix.mjs
+// Faehrt jede Verbindung zwischen allen Zielen durch: node werkzeuge/stadtplanung/matrix.mjs
 import {wege} from './plan.mjs';import {suche,daten,knoten} from './netz.mjs';
 const {hoehe,kn}=daten,e=(id,w='bis')=>{const g=wege[id],p=g[w];return{k:kn(p,hoehe(g,w==='von'?0:g.L)).i,h:p.h+(w==='von'?0:180)};};
 const Z={'Umland Nord (Güter)':['G2','von'],Stahlwerk:['Anschluss'],Schrottplatz:['Schrott'],Eisenwerk:['Eisen'],Kraftwerk:['Kraft2'],'Containerkai 1':['H0'],'Containerkai 2':['G1'],'Containerkai 3':['H2'],Kaigleis:['H3']};

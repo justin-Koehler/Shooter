@@ -1,4 +1,4 @@
-// Zeichnet den Gleisplan als Bilder: node werkzeuge/gleisplan/bild.mjs <ordner>
+// Zeichnet den Gleisplan als Bilder: node werkzeuge/stadtplanung/bild.mjs <ordner>
 import {createRequire} from 'module';import {K,N,plan} from './ausgabe.mjs';import {SCHEIBE,STR} from './plan.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const P='../../quelle/';const bp=await import(P+'brooklynplan.js');bp.setzeGross?.(true);const S=await import(P+'stadtplan.js'),T=await import(P+'stadtteile.js');S.KARTE.gross=true;
