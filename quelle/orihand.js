@@ -73,10 +73,11 @@ export class Orihand {
     for (const s of ['r', 'l']) {
       const g = this.hand[s] = new THREE.Group(); nah.add(g); Object.assign(g, { w: s === 'r' ? 1 : -1, p: 1, u: 9, art: 'daumen', vorrat: false, z: [...WURF[5].slice(1, 7)], pose: 'wurf', werte: [0, 0, 0, 0], formen: null, da: false });
       g.blatt = [0, 1].map(() => { const m = new Faltblatt().netz(S); g.add(m); return m; });
+      g.blatt[0].add(g.naht = new THREE.Mesh(new THREE.PlaneGeometry(0.0035, 1).rotateX(-Math.PI / 2).translate(0, 0, -0.5), new THREE.MeshBasicMaterial({ color: 0xffd98a, side: THREE.DoubleSide, toneMapped: false })));
     }
     // Fächer aus Klingen, Stapel beim Nachladen, das große Blatt und das Ding, das aus ihm wird
     this.faecher = new THREE.InstancedMesh(form('klinge'), papierStoff({ schein: 0.2 }), zahl); this.faecher.instanceMatrix.setUsage(THREE.DynamicDrawUsage); nah.add(this.faecher);
-    this.gross = new Faltblatt(); this.stapel = [0, 1, 2, 3, 4].map((i) => { const m = this.gross.netz(S, i === 0); nah.add(m); return m; });
+    this.gross = new Faltblatt(); const SG = this.stoffG = papierStoff({ schein: 0.2 }); SG.side = THREE.FrontSide; this.stapel = [0, 1, 2, 3, 4].map((i) => { const m = this.gross.netz(SG, i === 0); nah.add(m); return m; });
     this.ding = new Faltding(true); this.ding.netz.visible = false; nah.add(this.ding.netz);
   }
   lade(teile, stoff) {
@@ -88,7 +89,7 @@ export class Orihand {
   }
   // ein Wurf: Hände im Wechsel; war sie noch nicht fertig, ist sie es jetzt. Liefert die Seite (1 rechts, −1 links)
   wirf() { const g = this.hand[this.naechste]; this.naechste = this.naechste === 'r' ? 'l' : 'r'; g.p = g.u = 0; if (g.vorrat) { g.vorrat = false; g.art = 'vorrat'; } else { g.art = FOLGE[(this.nr++ >> 1) % FOLGE.length]; g.vorrat = g.art === 'zwei'; } return g.w; }
-  falte(art, sek) { this.geste = { art, sek, t: 0 }; }
+  falte(art, sek) { this.stoffG.color.set(art === 'kranich' ? 0xc23a30 : 0xffffff); this.geste = { art, sek, t: 0 }; }
   raeume() { this.geste = null; for (const s of ['r', 'l']) Object.assign(this.hand[s], { p: 1, u: 9, vorrat: false }); }
 
   // z: { feuer, laden: −1 | 0..1, rueck: 0..1, ulti, lauf: 0..1, schritt, weg: 0..1 (Papierflieger), zahl }
@@ -97,8 +98,10 @@ export class Orihand {
     for (const s of ['r', 'l']) { const g = H[s]; g.u += dt; g.p = Math.min(1, g.p + dt / (z.feuer ? FEUER : RUHIG)); if (!wirft && g.p < 1) g.p = Math.min(1, g.p + dt * 3); spur(g.art === 'dreher' ? DREHER : WURF, g.p, g); }
     if (z.rueck > 0 && wirft) { const f = Math.sin(klemm(z.rueck) * Math.PI), g = H.r; g.z = [0.21, -0.185 + 0.07 * f, -0.47 - 0.08 * f, 0.42 + 0.6 * f, 0.15, -1.1 + 0.8 * f]; g.pose = z.rueck > 0.5 ? 'offen' : 'griff'; }
     if (z.ulti && !this.geste) { const w = Math.sin(t * 2.2) * 0.02; for (const s of ['r', 'l']) { H[s].z = [0.27, -0.2 + w * H[s].w, -0.5, 0.85, 0.05, -0.35]; H[s].pose = 'offen'; } }
+    // links ein Stück weiter ins Bild: Manschette und Stapel bleiben lesbar; „Inspect“: der rechte Zeigefinger wird zum Landeplatz
+    if (lad < 0 && !this.geste && !z.ulti) { H.l.z[1] += 0.03; H.l.z[2] -= 0.05; if (z.schau) { H.r.z = [0.13, -0.17, -0.5, 0.5, 0.5, -0.35]; H.r.pose = 'wurf'; } }
     if (lad >= 0) this._laden(lad); else if (this.geste) this._gesten(q); else { this.ding.netz.visible = false; for (const m of this.stapel) m.visible = false; }
-    this._stelle(dt, z, this.geste || lad >= 0 ? 26 : 32); this._blaetter(wirft && !(z.rueck > 0)); this._faecher(z, lad);
+    this._stelle(dt, z, this.geste || lad >= 0 ? 26 : 32); this._blaetter(wirft && !(z.rueck > 0)); if (z.schau) for (const m of H.r.blatt) m.visible = false; this._faecher(z, lad);
   }
   _stelle(dt, z, schnell) {
     const t = this.t;
@@ -114,12 +117,12 @@ export class Orihand {
       const g = this.hand[s], p = g.p, [m, n] = g.blatt, reserve = g.art === 'vorrat', zu = reserve ? 1 : 0, zieh = reserve ? 1 : ab(p, 0.16, 0.46), w = g.w; m.visible = an && p > 0.12; n.visible = m.visible && g.vorrat; if (!m.visible) continue;
       const e1 = Math.max(zu, ab(p, 0.44, 0.58)), e2 = Math.max(zu, ab(p, 0.5, 0.64)), f = Math.max(zu, ab(p, 0.62, 0.78)), mi = Math.max(zu, ab(p, 0.76, 0.9)), sitz = ab(p, 0.84, 1); m.falt.falte(e1, e2, f, f, mi, (1 - e1) * (0.5 + 0.5 * zieh)); if (n.visible) n.falt.falte(e1, e2, f, f, mi, 1 - e1);
       // Ärmel → Finger → zwischen Zeige- und Mittelfinger, Spitze voraus
-      m.position.set((-0.01 - 0.012 * zieh + 0.004 * sitz) * w, -0.045 - 0.06 * Math.sin(zieh * 1.57) + 0.052 * sitz, 0.23 - 0.36 * zieh - 0.07 * sitz); m.rotation.set(0.12 * zieh * (1 - sitz) - 0.02, 0, Math.PI + 0.1 * w * (1 - sitz), 'YXZ'); m.scale.setScalar(1); m.scale.x = w;
+      m.position.set((-0.01 - 0.012 * zieh + 0.004 * sitz) * w, -0.045 - 0.06 * Math.sin(zieh * 1.57) + 0.052 * sitz, 0.23 - 0.36 * zieh - 0.07 * sitz); m.rotation.set(0.12 * zieh * (1 - sitz) - 0.02, 0, Math.PI + 0.1 * w * (1 - sitz), 'YXZ'); m.scale.setScalar(1); m.scale.x = w; const nt = ab(p, 0.78, 0.9) * (1 - ab(p, 0.94, 1)); g.naht.visible = nt > 0.02; g.naht.position.set(0, 0.0035, 0.065); g.naht.scale.set(1, 1, 0.13 * nt);   // Gold zieht die letzte Falz nach
       if (n.visible) { n.position.copy(m.position); n.position.y += 0.006; n.position.z += 0.012; n.rotation.copy(m.rotation); n.rotation.y += -0.32 * w * zieh; n.scale.copy(m.scale); }
     }
   }
 _gross(n, p, m, dreh, neig = 0.55) { this.stapel.forEach((b, i) => { b.visible = i < n; b.position.set(p.x + i * 0.0015, p.y - i * 0.0035, p.z + i * 0.002); b.rotation.set(neig, dreh + (i - n / 2) * 0.035 * (n > 1), 0, 'YXZ'); b.scale.setScalar(m); }); }
-  _laden(u) {
+  _laden(u) { this.stoffG.color.set(0xffffff);
     for (const s of ['r', 'l']) spur(LADEN[s], u, this.hand[s]); this.ding.netz.visible = false; const R = this.hand.r, zieh = ab(u, 0.12, 0.36), mitte = ab(u, 0.34, 0.46);
     // erst in der rechten Hand, dann zwischen beiden
     _a.set(-0.025, -0.1, -0.13).applyQuaternion(R.quaternion).add(R.position); _s.set(0, -0.1, -0.5); _a.lerp(_s, mitte); this.gross.falte(ab(u, 0.42, 0.5), ab(u, 0.44, 0.52), ab(u, 0.52, 0.6), ab(u, 0.52, 0.6), ab(u, 0.59, 0.66), 0.6 * (1 - mitte)); this._gross(u > 0.1 && u < 0.67 ? 5 : 0, _a, 1.15 + 0.35 * zieh, 1.1 * (1 - mitte));

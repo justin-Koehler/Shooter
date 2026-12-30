@@ -20,7 +20,7 @@ export function baueOri(c) {
   if (c.modelle.oriHand) c.modelle.oriHand().then((m) => bild.haende(m && (m.ori_hand || Object.values(m)[0]))).catch((e) => console.warn('ori_hand', e));
   gefecht.bild.falte = (g, o) => bild.an && bild.falz.besiegt(g, o);   // wen Ori besiegt, der faltet sich zusammen
   const S = () => gefecht.schlacht;
-  let faltKuehl = 0, planUhr = 0, zeit = 0, gleitet = false, klein = false, kraniche = [], ruftUhr = 0, bissUhr = 0, summe = 0, warBereit = false, rufVoll = 0;
+  let faltKuehl = 0, planUhr = 0, zeit = 0, gleitet = false, klein = false, kraniche = [], ruftUhr = 0, bissUhr = 0, summe = 0, warBereit = false, rufVoll = 0, flogVoll = false;
   let sprache = -99, wirft = false; const imFalten = new Map();   // Gegner → Sekunden, seit er gefaltet wird
   const beben = (v, max = 1.2) => { spieler.beben = Math.min(max, spieler.beben + v); };
   const ton = (...a) => { if (klang.ctx) klang._ton(...a); }, stoss = (...a) => { if (klang.ctx) klang._stoss(...a); }, folge = (...a) => { if (klang.ctx) klang._folge(...a); };
@@ -189,7 +189,8 @@ export function baueOri(c) {
       if (g.typ === 'goliath' || g.art === 'goliath') { sprache = -99; sprich('Even steel has its weak points.'); }
     },
     schritt(dt, darf) {
-      zeit += dt; ruftUhr -= dt; faltKuehl = Math.max(0, faltKuehl - dt);
+      zeit += dt; if (flogVoll && flug.kuehl <= 0) papier.wahl(); flogVoll = flug.kuehl > 0;   // the plane on the back of the hand is folded: one soft crease
+      ruftUhr -= dt; faltKuehl = Math.max(0, faltKuehl - dt);
       const um = eingabe.war('umschalt') | eingabe.war('ausweichen'), rechts = eingabe.war('rechts'), kraft = eingabe.war('kraft'), sup = eingabe.war('super'), lade = eingabe.war('nachladen'), luft = flug.an || gleitet;
       const s = S().schadenSumme || 0; if (s > summe) drache.lade(s - summe); summe = s; if (drache.bereit && !warBereit) { klang.superBereit(); papier.blaetter(10, 0.5, 0.2); anzeige.hinweis(handy ? 'SENBAZURU – ready' : 'Q: SENBAZURU', 2.4); } warBereit = drache.bereit;
       eingabe.war('nahkampf'); eingabe.war('waffe1'); eingabe.war('waffe2'); eingabe.war('waffeRad');

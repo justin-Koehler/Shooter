@@ -83,7 +83,7 @@ Beide Hände falten und werfen im Wechsel (`modelle/ori_hand.glb`, `quelle/oriha
 Ziel 50.000–75.000 Dreiecke. Heute 62.388 nah, 14.960 fern (gemessen, `modelle/ori.glb`).
 
 ## Unverzichtbare Merkmale
-Anzeige an der Figur statt im HUD (Justin, Ich-Sicht): Stapel im Ärmel, Flieger am Handrücken, rotes Blatt in der linken Hand, glimmende Klingen, Faltlinien auf faltbaren Gegnern, Sens goldene Federn; Code in `quelle/orianzeige.js`, `orisen.js`, `orifalz.js`, `oribild.js`.
+Anzeige an der Figur statt im HUD (Justin, Ich-Sicht): Blattstapel unter der Manschette links = Munition, Flieger am rechten Handrücken = Shift, Wunschpapier links = E, Sens Blattgold = Ultimate, goldene Mittellinie auf steckenden Klingen = Rückruf, Faltanleitung auf Gegnern, die E jetzt falten würde. Bereit ist ein kurzer Impuls, im Kampf sitzt Sen still. Code in `quelle/orianzeige.js`, `orikunst.js`, `orisen.js`, `orifalz.js`.
 Weißer Mantel, dunkle Hochsteckfrisur, rote schwebende Formen.
 
 ## Referenzbilder, positiv und negativ
