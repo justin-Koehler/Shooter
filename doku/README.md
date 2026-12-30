@@ -12,11 +12,13 @@
 | [Spieldesign](spieldesign.md) | Justins Gameplay- und Game-Design im Wortlaut, mit Hinweis auf Funke statt Ricochet |
 | [Stadtleben](stadtleben.md) | Justins Entwurf zu Marken, Medien und versteckten Geschichten im Wortlaut; Brooklyn-Daten in quelle/stadtleben_*.js |
 | [Helden](helden.md) | Justins Heldenbiografien im Wortlaut (Funke = Jonas Keller ersetzt Ricochet, Ricochet als Archiv) |
+| [Die Erwachten](die-erwachten.md) | Justins Konzept für Button, Wick und GL!TCH im Wortlaut, mit Bildern |
 | [Spielgefühl und Oberfläche](spielgefuehl-und-oberflaeche.md) | Justins Konzept zu Movement, Treffergefühl, Sound, Menü, HUD im Wortlaut |
 | [Prioritäten](prioritaeten.md) | Justins Spielspaß-Systeme, Entwicklermodus und Prioritäten im Wortlaut |
 | [Offene Welt](offene-welt.md) | Justins Semi-Open-World Brooklyn: fünf Viertel, Feuerwache 9, Ereignisse, Stabilität, vier Modi |
 | [Fahrplan](fahrplan.md) | Reihenfolge, Prüfungen und Fortschrittsfelder |
 | [Zerstörbare Umgebung](zerstoerung.md) | Was vor Station 9 kaputtgeht, Dateien, Kosten, Offenes |
+| [PANTHEON SYNERGY](synergy.md) | Justins Konzept: wie jeder Held die Stadt benutzt, Kombinationen, gemeinsame Ultimates, Feuerwache, Dialoge, Regel für neue Helden |
 | [Technischer Plan](plan.md) | Module, Zustände, Daten und technische Abnahme |
 | [Gestaltung](entwurf.md) | Bildsprache, Stadt und Spielgefühl |
 | [Modelle](modelle.md) | Blender- und GLB-Konventionen |

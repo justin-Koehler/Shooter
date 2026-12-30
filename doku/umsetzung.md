@@ -210,6 +210,28 @@ Grundlage ist Justins Konzept in [hud.md](hud.md). Die Spielregeln sind unverän
 - Offen: Verbündete heilen und Geräte auf Ballast (erst mit Koop), wählbare leichte Kameraneigung an der Wand, wachsende Bauteile auf dem Rucksack im Bild anderer Spieler, eigene Stimme (bisher zwei Textzeilen zum Mech), Bildrate auf echter Grafikkarte.
 
 
+## Button (die-erwachten.md, Abschnitt 1)
+
+**Umgesetzter Stand · 30.12.2026.** Allein spielbar in jedem Modus: `?stadt=brooklyn&held=button`. Regeln und alle Zahlen in `quelle/button.js` (`BUTTON`), Tests in `tests/button.test.mjs`. Einbau `buttonspiel.js`, Tatzen, Kugel und Watte `buttonbild.js`, Figur `buttonfigur.js`, Körpersprache `buttonleben.js`, Fell und Stoffe `buttonstoff.js`. Die Form ist modelliert, nicht zusammengesetzt: `python3 werkzeuge/figuren/button.py` schreibt `modelle/button.fig` (30 s, braucht numpy, scipy, scikit-image, fast-simplification; `--grob` zum Probieren), danach `npm run bauen`. Browserprobe: `node tests/button_browser.mjs`, mit `BILDER=1` samt Bildern.
+
+| Konzept | Gebaut |
+|---|---|
+| Weiche Füllung | 300 Punkte zusätzlich zu 750 Leben, nehmen 60 % jedes Treffers; nach 4 s Ruhe 42 pro Sekunde zurück |
+| Tatzenhieb | 55 Schaden, abwechselnd links und rechts, 4,1 m weit |
+| Beschützer | halten: alle Schüsse im Umkreis von 3,4 m landen im Bauch, Raketen verpuffen ohne Explosion; halbes Tempo |
+| Kugelrunde Sache | 2,2 s lenkbare Kugel von außen gesehen, 13,5 m/s, Treppen hinunter bis 19 m/s, prallt von Wänden ab |
+| Zusammenflicken | 2,2 s: 60 % Füllung und 150 Leben; neben einem Sofa ganz voll |
+| Knuddler | kleine Gegner packen, 70 Schaden drücken, werfen (reißt andere mit) |
+| NIEMAND TUT DIR WEH | 10 s, 4,7 m hoch, 600 Zusatzfüllung, kein Schuss im Umkreis von 8 m kommt durch, Hiebe erschüttern den Boden; lädt durch Schaden, den er macht, einsteckt und abfängt |
+| Stufen 75/50/25/0 % | Nähte öffnen sich und glühen, Ohr und linker Arm hängen, Rumpf sackt ein, Watte quillt heraus; unter 50 % schneller (bis +30 %) |
+| Hauptmenü | Button und Ballast stehen zusammen im Depot; alle 24 bis 40 s richtet Ballast den Schal |
+
+Umgebung: fünf Sofas als Wattevorrat (eins vor Station 9), leer passt er durch schmale Spalten, Landungen federn und werfen Gegner um, Treppen beschleunigen die Kugel, Hydrantenwasser macht ihn zäher und schwerer.
+
+**Eigene Entscheidungen, Justin hat sie noch nicht beurteilt:** alle Zahlen; Füllung kommt zu den 750 Leben dazu; die englischen Sätze; Wasser wirkt als 25 % weniger Schaden; keine Explosion mehr bei gefangenen Raketen.
+
+**Offen:** mit erhobenen Armen zieht sich der karierte Flicken an der Achsel in die Länge; die drei Wechselwirkungen mit anderen Helden (brauchen Helden-Echos oder Koop); Baumwolle aus kaputten Polstern, Zivilisten umarmen, Verbündete auffangen; sein Platz in der Feuerwache; Infinity-Karte „Button’s Protection“; Stimme; eigenes Gesicht im Funkfenster. Von keinem Menschen gespielt, Klang nicht angehört, Bildrate auf echtem Rechner nicht gemessen, Handy und Controller ungeprüft.
+
 ## Gegner: Figuren (30.12.)
 
 **Vorgabe:** [figurendesign.md](figurendesign.md).
@@ -233,3 +255,23 @@ Grundlage ist Justins Konzept in [hud.md](hud.md). Die Spielregeln sind unverän
 - Goliath (17 s): startet in Lockdown, sobald der Spieler die Arena betritt; die ersten 4,6 s behält er die Kontrolle. Nach einer Niederlage nur die letzten 4 s.
 - Der gezeichnete Look (`bild.wirkung.zeichnung`) braucht die Nachbearbeitung. Auf der niedrigsten Stufe bleiben Comicrahmen und Schrift, die Konturen und Raster fehlen.
 - Offen: Stimmen für die Sätze der neuen Szenen, der letzte Bossangriff auf der persönlichen Comicseite, Szenen 03 bis 05, 07, 08 und die Infinity-Kurzszenen. Bildrate auf echten Geräten nicht gemessen, noch von keinem Menschen angesehen.
+## Chalk (Prototyp mit vier Zeichnungen)
+
+**Stand · 30.12.2026.** Zweck: herausfinden, ob Zeichnen unter Gefechtsstress Spaß macht. Allein spielbar. Zeichenerkennung `quelle/chalkzeichen.js`, Regeln und alle Zahlen `quelle/chalk.js` (`CHALK`), Einbau `chalkspiel.js`, Bild und Anzeige `chalkbild.js`, Figur `chalkfigur.js` (ganz im Code). Tests: `tests/chalk.test.mjs`, im Browser `node tests/chalk_browser.mjs` (`BILDER=1` legt Bilder ab), Figurenbild `node werkzeuge/chalkbilder.mjs <ziel.png> [arme]`.
+
+- Vier Zeichnungen, je eine Aufgabe: Linie = WALL (Deckung), Kreis = BUBBLE (Schutz), Dreieck = BOUNCE (Bewegung), Stern = POP (Falle). Höchstens drei stehen, die älteste verblasst. Tasten 1 bis 4 bauen dasselbe ohne Malen, als Vergleich.
+- Außerdem: Scribbler mit nasser Farbe und Markierung, Farbvorrat, Slide, Radierer, Tag.
+- Testzeile unter dem Farbbalken: gemalt, erkannt, Zeit je Zeichnung, wie oft stattdessen Tasten. Verlangsamung beim Zeichnen gibt es absichtlich nicht.
+- Erkennung mit künstlich verwackelten Strichen, 500 je Form: bei stärkster Verzerrung Linie, Kreis, Stern 500, Dreieck 466. Mit echten Händen nicht gemessen. Wildes Gekritzel wird meist als Stern gelesen.
+- Eigene Startwerte (nicht aus der Vorgabe) sind in `CHALK` mit „eigen“ markiert, vor allem Reichweiten, Schaden beim Tod Markierter und Schaden des Radierers an Schilden.
+- Offen: Pfeil, Kreuz, Spirale, Rechteck, Ultimate (Doodle), Infinity-Karten, Mission „Out of Line“, Heldenkombinationen, Slide an Wänden, Ton anhören, Balance, Bildrate auf echter Grafikkarte, Malen auf einem echten Handy.
+## Ori (Justins Konzept vom 30.12.2026, Bild `doku/bilder/helden/ori-konzept.jpg`)
+
+**Umgesetzter Stand · 30.12.2026.** Allein spielbar mit allen Fähigkeiten (`?stadt=brooklyn&held=ori` oder Heldenwahl). Regeln und alle Zahlen in `quelle/ori.js` (`ORI`), Einbau `orispiel.js`, Bild `oribild.js`, gefaltete Formen und Stoffe `oripapier.js`. Tests: `tests/ori.test.mjs`, im Browser `node tests/ori_browser.mjs` (`BILDER=1` legt Bilder ab). Figur und Hände: `werkzeuge/blender/held_ori.py`, `held_ori_hand.py`; Körper aus MakeHuman-Daten (CC0), Pfad über `KOERPER_DATEN`.
+
+- Nach Vorgabe: 225 Leben; Klinge 38 Schaden, 4/s, 18 Stück, 1,25 s Nachladen, 110 m/s, Kopf × 1,75; drei Treffer falten vier Sekunden (+15 %); Unfold 20 je Klinge, höchstens 5 Treffer je Ziel, 5 s; Flieger 2,5 s, 16 m/s, 9 s, 25 % Schutz, 65 an gefalteten Zielen; Formen teilen sich 10 s; Kranich 3 × 25 und 4 s Enthüllung, Fuchs 5 s und 80, Schildkröte 400 Schild und 4 s; Fächer 40 oder 70; Drache 6 s, 110/s, 4 m breit, höchstens 550 je Ziel, Schluss 100. Unfold trifft Schildträger von hinten.
+- Eigene Startwerte, noch nicht von Menschen ausbalanciert: Klingen stecken 14 s (höchstens 36), angefangene Faltlinien verfallen nach 6 s, Unfold auf gefaltete Ziele +12 und 0,35 s Halt, Schildkrötensplitter 70, Fächer auf Bosse +30, Senbazuru braucht 1.900 Schaden. Rückkehrende Klingen gehen durch Wände. Beim Drachen sind die Hände belegt, laufen geht.
+- Kamera beim Flug hinter dem Papierflieger, in den Einstellungen auf Ego umstellbar. In engen Lücken bleibt Ori geduckt, bis über ihm Platz ist.
+- Zierkraniche um den Drachen: 24 (niedrig) bis 120 (hoch). Treffer und Drache sind auf jeder Stufe gleich.
+- `modelle.js` übernimmt jetzt Shape Keys (Handhaltungen). `gefecht.lockt` ist ein allgemeines, bewegliches Scheinziel.
+- Offen: Mission „A Thousand Wishes“ mit THE UNFOLDED, acht Infinity-Karten, Kombinationen mit anderen Helden und Dialoge, Mantel löst sich bei Tempo auf (nur von außen sichtbar), Kampfpose im Menü, eigene Stimme (bisher Textzeilen), Bildrate auf echter Grafikkarte, Balance und Klang.
