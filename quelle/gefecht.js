@@ -10,6 +10,7 @@ import { Boss, Arena } from './boss.js';
 // Namen für Kolosse ohne eigenen Namen (Wellen-Modus)
 const NAMEN = ['Battering Ram', 'Blast Furnace', 'Girder', 'Anvil', 'Rolling Mill', 'Pillar', 'Crane Hook', 'Forge Hammer'];
 import { ziele } from './schuss.js';
+import { STOFFE, dicke, spiegeln, stoffVon } from './kollision.js';
 import { imSchlag, kette, BLITZ } from './helden.js';
 import { Bauten, SCHATTEN } from './helden2.js';
 import { SPRENG } from './physik.js';
@@ -144,7 +145,7 @@ export class Gefecht {
       if (g.a.flug || g.zustand !== 'jagt') continue;
       const k = g.k, r = g.a.r * 0.7;
       const b = g.kasten || (g.kasten = { y0: 0, robot: true });
-      b.x0 = k.x - r; b.x1 = k.x + r; b.z0 = k.z - r; b.z1 = k.z + r; b.y0 = k.y; b.y1 = k.y + g.a.h;
+      b.x0 = k.x - r; b.x1 = k.x + r; b.z0 = k.z - r; b.z1 = k.z + r; b.y0 = k.y; b.y1 = k.y + g.a.h; b.klein = g.a.r < 0.7;   // klein: der Powerslide geht mitten hindurch
       S.push(b);
     }
   }
@@ -152,39 +153,86 @@ export class Gefecht {
   // Ein Schuss des Helden ab o in Richtung d (Länge 1; wird am Handy zum Roboter hin korrigiert).
   // Liefert { punkt, normale, kasten, robot: { g, kopf, kern } | null, tot }.
   // schaden: Zahl oder Funktion (Entfernung, Treffer) → Zahl. opt: { ohneHilfe, stoss (m/s zurück), farbe (Funken), wucht }
+  // opt.prall: { max, f, weit, voll } – prallt von festen Flächen ab und schlägt durch Glas und dünnes Holz (STOFFE). f vervielfacht
+  // den Anteil des Stoffs, voll: kein Verlust. Das Ergebnis trägt dann prall: das Ergebnis des nächsten Stücks, darin
+  // durch: true nach einem Durchschlag und nr: wie oft der Schuss bis dahin abgeprallt ist
   feuer(o, d, schaden = SCHADEN, opt = null) {
-    const S = this.schlacht;
     if (!(opt && opt.ohneHilfe)) this.zielhilfe(o, d);
-    const z = ziele(this.raum, o, d, 320, this.extra);
-    let t = S.strahl(o.x, o.y, o.z, d.x, d.y, d.z, z.t);
-    // Landeschiffe abschießen (ihre Fracht ist dann verloren)
-    const schiff = this.landungen.schiffe.length ? this.landungen.strahl(o.x, o.y, o.z, d.x, d.y, d.z, t ? t.t : z.t) : null;
-    if (schiff) {
-      const w = typeof schaden === 'function' ? schaden(schiff.t, null) : schaden, punkt = o.clone().addScaledVector(d, schiff.t);
-      const e = this.landungen.treffe(schiff.s, w);
+    const erg = this.wirke(o, d, this.abfrage(o, d), schaden, opt);
+    if (opt && opt.prall) {
+      const P = opt.prall, wert = (w, t) => (typeof schaden === 'function' ? schaden(w, t) : schaden);
+      let letztes = erg, von = d, weg = erg.weit, f = 1;
+      for (let nr = 0, n = 0; n < P.max + 3; n++) {
+        const w = this.weiter(letztes, von);
+        if (!w || (!w.durch && ++nr > P.max)) break;
+        if (!P.voll) f *= w.durch ? w.f : Math.min(1, w.f * P.f);
+        const bis = weg, faktor = f;
+        const e = letztes.prall = this.wirke(w.o, w.d, this.abfrage(w.o, w.d, P.weit), (t, r) => wert(bis + t, r) * faktor, opt);
+        e.durch = w.durch; e.nr = nr; letztes = e; von = w.d; weg += e.weit;
+      }
+    }
+    return erg;
+  }
+
+  // Wohin ginge ein Schuss? Ohne jede Wirkung. art: 'schiff' | 'lose' | 'robot' | 'welt', t = Entfernung
+  abfrage(o, d, weit = 320) {
+    const z = ziele(this.raum, o, d, weit, this.extra), t = this.schlacht.strahl(o.x, o.y, o.z, d.x, d.y, d.z, z.t), bis = t ? t.t : z.t;
+    const schiff = this.landungen.schiffe.length ? this.landungen.strahl(o.x, o.y, o.z, d.x, d.y, d.z, bis) : null;
+    if (schiff) return { art: 'schiff', t: schiff.t, schiff: schiff.s };
+    // lose Dinge (Fässer, Kisten, Wrackteile) fangen den Schuss ab, wenn sie näher sind
+    const lose = this.physik && this.physik.strahl(o.x, o.y, o.z, d.x, d.y, d.z, bis);
+    if (lose) return { art: 'lose', t: lose.t, lose };
+    if (t) return { art: 'robot', t: t.t, robot: t };
+    return { art: 'welt', t: z.t, punkt: z.punkt, normale: z.normale, kasten: z.kasten };
+  }
+
+  // Wie der Schuss hinter einem Kasten weitergeht: { o, d, f, durch } oder null. e: { punkt, normale, kasten } aus abfrage oder feuer
+  weiter(e, d) {
+    if (!e.normale || !e.kasten) return null;
+    const S = STOFFE[stoffVon(e.kasten)];
+    if (S.durch) {
+      const l = dicke(e.kasten, e.punkt, d);
+      return l > S.dick ? null : { o: e.punkt.clone().addScaledVector(d, l + 0.02), d: d.clone(), f: S.durch, durch: true };
+    }
+    const r = S.prall ? spiegeln(d, e.normale) : null;
+    if (!r) return null;
+    const w = { o: e.punkt.clone().addScaledVector(e.normale, 0.02), d: new THREE.Vector3(r.x, r.y, r.z).normalize(), f: S.prall, durch: false };
+    if (S.lenkt) {
+      let best = 40;
+      for (const g of this.schlacht.gegner) {
+        if (g.leben <= 0) continue;
+        const x = g.k.x - w.o.x, y = g.k.y + g.a.h * 0.55 - w.o.y, z = g.k.z - w.o.z, l = Math.hypot(x, y, z);
+        if (l < best && x * e.normale.x + y * e.normale.y + z * e.normale.z > 0 && this.raum.sicht(w.o.x, w.o.y, w.o.z, g.k.x, g.k.y + g.a.h * 0.55, g.k.z, this.extra)) { best = l; w.d.set(x / l, y / l, z / l); }
+      }
+    }
+    return w;
+  }
+
+  // Die Wirkung einer Abfrage
+  wirke(o, d, a, schaden, opt) {
+    const wert = (t) => (typeof schaden === 'function' ? schaden(a.t, t) : schaden), punkt = a.punkt || o.clone().addScaledVector(d, a.t);
+    if (a.art === 'schiff') {   // Landeschiffe abschießen (ihre Fracht ist dann verloren)
+      const e = this.landungen.treffe(a.schiff, wert(null));
       if (e) this._schiffWeg.push(e);
       this.schuss.funkenWurf(punkt, _n.copy(d).multiplyScalar(-1), 8, [1.0, 0.7, 0.3], 5);
-      return { punkt, normale: null, kasten: null, robot: null, tot: !!e, ding: true, weit: schiff.t, schiff: schiff.s };
+      return { punkt, normale: null, kasten: null, robot: null, tot: !!e, ding: true, weit: a.t, schiff: a.schiff };
     }
-    // lose Dinge (Fässer, Kisten, Wrackteile) fangen den Schuss ab, wenn sie näher sind
-    const lose = this.physik && this.physik.strahl(o.x, o.y, o.z, d.x, d.y, d.z, t ? t.t : z.t);
-    if (lose) {
-      this.physik.treffe(lose.k, typeof schaden === 'function' ? schaden(lose.t, null) : schaden, d.x, d.y, d.z, lose.x, lose.y, lose.z, (opt && opt.wucht) || 1);
-      const punkt = o.clone().addScaledVector(d, lose.t);
-      this.schuss.funkenWurf(punkt, _n.copy(d).multiplyScalar(-1), 7, lose.k.art === 'fass' ? [1.0, 0.7, 0.3] : [0.9, 0.8, 0.6], 4);
-      return { punkt, normale: null, kasten: null, robot: null, tot: false, weit: lose.t, lose: lose.k };
+    if (a.art === 'lose') {
+      const l = a.lose;
+      this.physik.treffe(l.k, wert(null), d.x, d.y, d.z, l.x, l.y, l.z, (opt && opt.wucht) || 1);
+      this.schuss.funkenWurf(punkt, _n.copy(d).multiplyScalar(-1), 7, l.k.art === 'fass' ? [1.0, 0.7, 0.3] : [0.9, 0.8, 0.6], 4);
+      return { punkt, normale: null, kasten: null, robot: null, tot: false, weit: a.t, lose: l.k };
     }
-    if (t) {
-      const punkt = o.clone().addScaledVector(d, t.t);
-      const w = typeof schaden === 'function' ? schaden(t.t, t) : schaden, st = opt && opt.stoss !== undefined ? opt.stoss : 1.2;   // Bibel: jeder Treffer bewegt das Ziel
-      S.treffe(t.g, w, t.kopf, t.kern, (opt && opt.wucht) || 1, st ? { x: d.x * st, z: d.z * st } : null, t.teil);
+    if (a.art === 'robot') {
+      const t = a.robot, st = opt && opt.stoss !== undefined ? opt.stoss : 1.2;   // Bibel: jeder Treffer bewegt das Ziel
+      this.schlacht.treffe(t.g, wert(t), t.kopf, t.kern, (opt && opt.wucht) || 1, st ? { x: d.x * st, z: d.z * st } : null, t.teil, { x: d.x, z: d.z });
       t.g.kopfZuletzt = t.kopf || t.kern;
-      _n.copy(d).multiplyScalar(-1);
-      this.schuss.funkenWurf(punkt, _n, t.kopf || t.kern ? 16 : 9, t.kern ? [1.0, 0.6, 0.2] : (opt && opt.farbe) || [0.5, 0.85, 1.0], 6);
-      return { punkt, normale: null, kasten: null, robot: t, tot: t.g.leben <= 0, weit: t.t };
+      this.schuss.funkenWurf(punkt, _n.copy(d).multiplyScalar(-1), t.kopf || t.kern ? 16 : 9, t.kern ? [1.0, 0.6, 0.2] : (opt && opt.farbe) || [0.5, 0.85, 1.0], 6);
+      return { punkt, normale: null, kasten: null, robot: t, tot: t.g.leben <= 0, weit: a.t };
     }
-    if (z.kasten && z.kasten.ding) this.dinge.treffe(z.kasten.ding, typeof schaden === 'function' ? schaden(z.t, null) : schaden);
-    return { punkt: z.punkt, normale: z.normale, kasten: z.kasten, robot: null, tot: false, ding: !!(z.kasten && z.kasten.ding), weit: z.t };
+    const ding = !!(a.kasten && a.kasten.ding);
+    if (ding) this.dinge.treffe(a.kasten.ding, wert(null));
+    return { punkt, normale: a.normale, kasten: a.kasten, robot: null, tot: false, ding, weit: a.t };
   }
 
   // Zielhilfe am Handy: dreht d zum Roboter, der dem Fadenkreuz am nächsten ist
@@ -317,7 +365,7 @@ export class Gefecht {
   schritt(dt) {
     const S = this.schlacht, B = this.bild, K = this.klang, k = this.spieler.k, aus = [];
     const sp = this.sp;
-    sp.x = k.x; sp.y = k.y; sp.z = k.z; sp.vx = this.spieler.vx; sp.vz = this.spieler.vz; sp.boden = k.boden; sp.tot = this.held.tot;
+    sp.x = k.x; sp.y = k.y; sp.z = k.z; sp.vx = this.spieler.vx; sp.vz = this.spieler.vz; sp.boden = k.boden; sp.h = k.h; sp.r = k.r; sp.tot = this.held.tot;
     if (this.spieler.richtung) { sp.dx = this.spieler.richtung.x; sp.dz = this.spieler.richtung.z; }   // where the player aims (robots sidestep)
     const weit = (x, z) => Math.hypot(x - k.x, z - k.z);
     if (this.fern) this._fern(dt, aus, weit);
@@ -372,7 +420,7 @@ export class Gefecht {
           K.explosion(weit(g.k.x, g.k.z), gross);
           if (g.art === 'koloss') aus.push({ typ: 'beben', stark: 1.5 });
           // manchmal bleibt ein Energiekern liegen, der heilt – öfter, wenn es eng wird
-          const p = HERZ[g.art] * (this.held.leben < 50 ? 2 : 1);
+          const p = HERZ[g.art] * (this.held.leben < this.held.max * 0.5 ? 2 : 1);
           if (this.r() < p) this.sammler('herz', g.k.x, g.k.z, 30);
           aus.push({ typ: 'tot', g, kopf: !!g.kopfZuletzt });
           if (this.toteNr) this.toteNr.push(g.nr);   // co-op host: tell the guest
@@ -434,7 +482,7 @@ export class Gefecht {
     const l0 = this.held.leben;
     if (this.held.schaden(e.schaden, vonVorn)) {
       if (this.held.geblockt) { K.geblockt(); aus.push({ typ: 'geblockt', schaden: e.schaden, x: e.x, z: e.z }); }
-      else { K.aua(); aus.push({ typ: 'treffer', schaden: l0 - this.held.leben, x: e.x, z: e.z, art: e.art }); }
+      else { K.aua(); aus.push({ typ: 'treffer', schaden: (l0 - this.held.leben) / this.held.mass, x: e.x, z: e.z, art: e.art }); }
     }
     else aus.push({ typ: 'ausgewichen' });
   }
@@ -554,7 +602,7 @@ export class Gefecht {
         const d = Math.hypot(e.x - k.x, e.y - (k.y + 0.9), e.z - k.z), R = SPRENG.radius * 0.75;
         if (d < R && !this.held.tot) {
           const l0 = this.held.leben;
-          if (this.held.schaden(SPRENG.held * (1 - 0.7 * d / R), false) && !this.held.geblockt) { this.klang.aua(); aus.push({ typ: 'treffer', schaden: l0 - this.held.leben, x: e.x, z: e.z, art: 'fass' }); }
+          if (this.held.schaden(SPRENG.held * (1 - 0.7 * d / R), false) && !this.held.geblockt) { this.klang.aua(); aus.push({ typ: 'treffer', schaden: (l0 - this.held.leben) / this.held.mass, x: e.x, z: e.z, art: 'fass' }); }
         }
         aus.push(e);
       }

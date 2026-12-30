@@ -1,16 +1,16 @@
 import { nachsicht } from './gefuehl.js';
 // Lebensenergie und Ausdauer des Helden (ohne Grafik).
 export class Held {
-  constructor() { this.max = 100; this.ausdauerMax = 100; this.ruestung = 1; this.panzerMax = 0; this.neu(); }
+  constructor() { this.max = 100; this.ausdauerMax = 100; this.ruestung = 1; this.panzerMax = 0; this.mass = 1; this.neu(); }
   // Werte des gewählten Helden übernehmen (siehe helden.js)
-  setze(def) { this.max = def.leben; this.ruestung = def.ruestung; this.panzerMax = def.panzer || 0; this.neu(); }
+  setze(def) { this.max = def.leben; this.ruestung = def.ruestung; this.panzerMax = def.panzer || 0; this.mass = def.mass || 1; this.neu(); }
   neu() { this.leben = this.max; this.panzer = this.panzerMax; this.ruhe = 0; this.tot = false; this.ausdauer = this.ausdauerMax; this.schutz = 0; this.atem = 0; this.erschoepft = false; this.block = false; this.geblockt = false; this.faktor = 1; }
   // Liefert, ob der Treffer zählt (im Ausweichen nicht). vonVorn: kommt der Treffer aus Blickrichtung?
   // Mit erhobenem Schild (block) schluckt ein Treffer von vorn Ausdauer statt Leben – bis die Ausdauer bricht.
   schaden(w, vonVorn = false) {
     this.geblockt = false;
     if (this.tot || this.schutz > 0) return false;
-    w *= this.ruestung * this.faktor;   // faktor: Superkraft (Bergzorn, Kettenwirbel, Kampfanzug)
+    w *= this.ruestung * this.faktor * this.mass;   // faktor: Superkraft (Bergzorn, Kettenwirbel, Kampfanzug)
     if (this.block && vonVorn) {
       const kosten = w * 1.1;
       if (this.ausdauer >= kosten) { this.ausdauer -= kosten; this.atem = 0.9; this.geblockt = true; w *= 0.1; }
@@ -28,7 +28,8 @@ export class Held {
     if (this.leben <= 0) { this.leben = 0; this.tot = true; }
     return true;
   }
-  heile(w) { if (this.tot) return; const l = Math.min(this.max - this.leben, w); this.leben += l; this.panzer = Math.min(this.panzerMax, this.panzer + w - l); }
+  // w in Werten eines Helden mit 100 Leben (mass, heldenkonfig.js)
+  heile(w) { if (this.tot) return; w *= this.mass; const l = Math.min(this.max - this.leben, w); this.leben += l; this.panzer = Math.min(this.panzerMax, this.panzer + w - l); }
   // Ausweichrolle: kostet Ausdauer, schützt kurz vor jedem Treffer.
   ausweichen() {
     if (this.tot || this.ausdauer < 22) return false;

@@ -91,7 +91,10 @@
   #marker i { position: absolute; width: 11px; height: 2.5px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6); left: -5.5px; top: -1.25px; }
   #marker i:nth-child(1) { transform: rotate(45deg) translateX(13px); } #marker i:nth-child(2) { transform: rotate(135deg) translateX(13px); }
   #marker i:nth-child(3) { transform: rotate(225deg) translateX(13px); } #marker i:nth-child(4) { transform: rotate(315deg) translateX(13px); }
-  #marker.panzer i { background: #9fc3e8; width: 7px; } #marker.kopf i { background: var(--gelb); } #marker.tot i { background: var(--rot); width: 15px; }
+  #marker.panzer i { background: #9fc3e8; width: 7px; } #marker.kopf i { background: var(--gelb); } #marker.schild i { background: #58d8ff; height: 4px; width: 7px; } #marker.bruch i { background: #7fc4ff; width: 14px; height: 4px; }
+  #marker.prall::after { content: ''; position: absolute; left: 20px; top: -7px; width: 11px; height: 11px; border: solid #2fe6d0; border-width: 3px 3px 0 0; transform: rotate(45deg); filter: drop-shadow(0 0 1px #063); }
+  #heilung { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(110, 245, 190, 0.42) 100%); }
+  #marker.tot i { background: var(--rot); width: 15px; }
   #oben-links { position: absolute; left: max(10px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); display: flex; gap: 12px; align-items: flex-start; max-width: min(62vw, calc(50vw - 128px)); }
   #karte { width: 168px; height: 112px; flex: none; border: 2px solid rgba(255, 255, 255, 0.5); box-shadow: 4px 4px 0 rgba(8, 10, 16, 0.7); transform: skewX(-3deg); }
   #auftrag { display: none; transform: skewX(-8deg); }
@@ -226,7 +229,8 @@
   #hud.held-volta #ladeleiste { width: 160px; height: 7px; }
   #hud.held-granit #kreuz b { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255, 160, 80, 0.8); background: none; left: -9px; top: -9px; box-shadow: none; }
   #t-schild { display: none; width: 66px; height: 66px; right: max(232px, calc(env(safe-area-inset-right) + 206px)); bottom: max(40px, calc(env(safe-area-inset-bottom) + 28px)); border-color: #ff8a2a; font-size: 12px; }
-  body.handy #t-schild.da { display: flex; }
+  body.handy #t-schild.da, body.handy #t-kraft.da { display: flex; }
+  #t-kraft { display: none; width: 56px; height: 56px; right: max(232px, calc(env(safe-area-inset-right) + 206px)); bottom: max(122px, calc(env(safe-area-inset-bottom) + 108px)); border-color: #ff8a2a; font-size: 12px; }
   /* Heldenwahl */
   #m-helden { width: min(1180px, 96vw); }
   #z-codebox { display: none; margin: 6px 0 10px; } #m-zusammen.verbunden #z-codebox:has(#z-code:not(:empty)) { display: block; }
@@ -379,6 +383,7 @@
   .tafel > button.klein b { font: italic 700 clamp(14px, 2.4vh, 17px)/1 var(--schrift); letter-spacing: 0.14em; text-transform: uppercase; }
   .tafel > button.klein:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
   .tafel > button.klein:hover::before { background: var(--gelb); }
+  .tafel > button small.art, .tafel > button:hover small.art, .tafel > button:focus-visible small.art { color: var(--gelb); font-weight: 700; margin: 0 0 2px; }
   .tafel.an > button { animation: rein 0.22s ease-out both; }
   .tafel.an > button:nth-of-type(2) { animation-delay: 0.03s; } .tafel.an > button:nth-of-type(3) { animation-delay: 0.06s; }
   .tafel.an > button:nth-of-type(4) { animation-delay: 0.09s; } .tafel.an > button:nth-of-type(5) { animation-delay: 0.12s; } .tafel.an > button:nth-of-type(6) { animation-delay: 0.15s; }
@@ -743,6 +748,7 @@
     <button class="haupt" data-a="kampagne"><b>Campaign</b><small id="i-kampagne">The story of Funke and the Steel Legion</small></button>
     <button id="b-held" class="nicht-fokus" data-a="helden"><b>Hero: <span id="i-held">Funke</span></b><small id="i-held-klein">Funke or Volta</small></button>
     <button data-a="platz"><b>Plaza Waves</b><small id="i-platz">Wave after wave, each one harder</small></button>
+    <button data-a="infinity"><b>Infinity</b><small id="i-infinity">30 cards, a boss every fifth level, get out in time</small></button>
     <button class="nicht-fokus" data-a="zusammen"><b>Play Together</b><small>Two players: Funke hosts, Volta joins with a code</small></button>
     <button class="nicht-fokus" data-a="wellen"><b>Wave Mode</b><small id="i-wellen">Hold the city as long as you can</small></button>
     <button class="nicht-fokus" data-a="frei"><b>Free Roam</b><small>The city without robots</small></button>
@@ -784,7 +790,7 @@
     <div class="reihe"><label>Screen shake &amp; flashes</label><div class="wahl" id="e-wackeln"><button data-a="wackeln" data-w="an">On</button><button data-a="wackeln" data-w="aus">Off</button></div></div>
     <div class="reihe"><label for="e-empf">Look speed</label><input type="range" id="e-empf" min="0.4" max="2.5" step="0.1"></div>
     <div class="reihe"><label for="e-laut">Volume</label><input type="range" id="e-laut" min="0" max="1" step="0.05"></div>
-    <p>Computer: WASD move · mouse look · Shift sprint · Space jump · Enter next radio line · P pause. V melee (every hero). Funke: left click fire rounds (hits heat the rifle), right click vent pressure (from half heat, hotter hits harder), E pressure tank (shoot it: the hotter the rifle, the bigger the blast; V on it: a rocket), V Halligan tool, Space jump (pulls up on ledges), Q flamethrower, R reload. O quality. Volta: hold left click chain lightning, hold Space hover, C/right click blink, R thunderclap.</p>
+    <p>Computer: WASD move · mouse look · Space jump · Enter next radio line · P pause. V melee (every hero). Funke: hold left click ember rifle (hits heat it, rounds bounce once off walls and steel), hold right click aim, R reload (hot rifle: vents all the heat as fire), Shift power slide, E pressure tank (shoot it, or V on it: a rocket), 1 / 2 rifle / fire axe, V Halligan tool, Q White Heat when the six cells on the rifle glow. O quality. Volta: hold left click chain lightning, hold Space hover, C/right click blink, R thunderclap.</p>
     <p>Phone: left thumb move · right thumb look · buttons on the right (ROLL to dodge) · aim assist helps when shooting</p>
     <button class="klein" data-a="zurueck"><b>Back</b></button>
   </nav>
@@ -796,8 +802,8 @@
     <button data-a="hauptmenue"><b>Main menu</b></button>
   </nav>
   <nav class="tafel" id="m-ende">
-    <h2>Fallen</h2>
-    <div class="zahlen"><div><small>Wave</small><b id="z-welle">0</b></div><div><small>Score</small><b id="z-punkte">0</b></div><div><small>Robots</small><b id="z-roboter">0</b></div></div>
+    <h2 id="ende-titel">Fallen</h2>
+    <div class="zahlen"><div><small id="z-wort">Wave</small><b id="z-welle">0</b></div><div><small>Score</small><b id="z-punkte">0</b></div><div><small>Robots</small><b id="z-roboter">0</b></div></div>
     <div class="zahlen" id="z-mehr"></div>
     <p id="z-gaben"></p>
     <div id="m-rekord"></div>
@@ -821,6 +827,7 @@
   <div id="woher"><i></i></div>
   <div id="kreuz"><i></i><i></i><i></i><i></i><b></b></div>
   <div id="axt"><i data-r="links"></i><i data-r="oben"></i><i data-r="rechts"></i></div><div id="hitze"><svg viewBox="0 0 100 100"><circle class="spur" cx="50" cy="50" r="44" pathLength="100"/><circle class="marke" cx="50" cy="50" r="44" pathLength="100"/><circle class="wert" cx="50" cy="50" r="44" pathLength="100"/></svg></div><b id="hitze-bonus"></b><div id="lagebild"></div>
+  <div id="heilung"></div>
   <div id="marker"><i></i><i></i><i></i><i></i></div>
   <div id="oben-links"><canvas id="karte"></canvas><div id="auftrag"><small>MISSION</small><div id="auftrag-text"></div><div id="auftrag-weg"><i id="pfeil"></i><span id="meter"></span></div></div></div>
   <div id="mitte-oben"><div id="welle"><span id="welle-text"></span><span id="welle-rest"></span></div></div>
@@ -836,7 +843,7 @@
   <div id="funk" data-knopf="weiter"><span id="funk-wer"></span><span id="funk-text"></span></div>
   <div id="waffe"><div id="super"><div id="super-ring"></div><small>Q</small></div><div id="chips"></div><small id="waffe-name">FIRE ROUNDS</small><div id="munition">24</div><div id="waffe-bild"></div><div id="ladeleiste"><div id="ladebalken"></div></div></div>
   <div class="daumen"><div id="stick"><div id="knauf"></div></div>
-  <div class="knopf" id="t-feuer" data-knopf="feuer">FIRE</div><div class="knopf" id="t-sprung" data-knopf="sprung">JUMP</div><div class="knopf" id="t-laden" data-knopf="nachladen">RELOAD</div><div class="knopf" id="t-rennen" data-knopf="rennen">RUN</div><div class="knopf" id="t-weg" data-knopf="ausweichen">ROLL</div><div class="knopf" id="t-schild" data-knopf="schild">SHIELD</div><div class="knopf" id="t-super" data-knopf="super">SUPER</div><div class="knopf" id="t-wechsel" data-knopf="waffeRad">AXE</div></div>
+  <div class="knopf" id="t-feuer" data-knopf="feuer">FIRE</div><div class="knopf" id="t-sprung" data-knopf="sprung">JUMP</div><div class="knopf" id="t-laden" data-knopf="nachladen">RELOAD</div><div class="knopf" id="t-rennen" data-knopf="rennen">RUN</div><div class="knopf" id="t-weg" data-knopf="ausweichen">ROLL</div><div class="knopf" id="t-schild" data-knopf="schild">SHIELD</div><div class="knopf" id="t-super" data-knopf="super">SUPER</div><div class="knopf" id="t-kraft" data-knopf="kraft">TANK</div><div class="knopf" id="t-wechsel" data-knopf="waffeRad">AXE</div></div>
   <div id="leiste"><span id="k-fps"></span><button id="k-zeit" data-knopf="zeit"></button><button id="k-stufe" data-knopf="qualitaet"></button><button id="k-pause" data-knopf="pause">II</button></div>
   <div id="gefallen"><div><b>FALLEN</b><span id="gefallen-klein"></span></div></div>
 </div>

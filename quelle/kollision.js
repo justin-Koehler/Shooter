@@ -132,6 +132,13 @@ export class Raum {
     return treffer ? { t: best, kasten: treffer } : null;
   }
 
+  // Ist über dem Körper Platz bis zur Höhe h?
+  kopffrei(k, h, extra = null) {
+    const r = k.r * 0.7, y = k.y + 0.55;
+    for (const [x, z] of [[0, 0], [r, r], [r, -r], [-r, r], [-r, -r]]) if (this.strahl(k.x + x, y, k.z + z, 0, 1, 0, h - 0.55, extra)) return false;
+    return true;
+  }
+
   // Freie Sicht zwischen zwei Punkten?
   sicht(ax, ay, az, bx, by, bz, extra = null) {
     const dx = bx - ax, dy = by - ay, dz = bz - az, l = Math.hypot(dx, dy, dz);
@@ -161,6 +168,38 @@ function strahlSchraeg(b, ox, oy, oz, dx, dy, dz, max) {
     if (t0 > t1) return null;
   }
   return t0 < max ? t0 : null;
+}
+
+// Woraus ein Kasten ist, entscheidet, was ein Glutschuss dort tut (Justins Gameplay-Design, 30. Dezember):
+//   prall: Anteil des Schadens nach dem Abprallen (0 = prallt nicht), durch: Anteil nach dem Durchschlag, dick: höchstens so dick (m)
+export const STOFFE = {
+  stahl: { prall: 0.75 }, beton: { prall: 0.5 }, glas: { durch: 0.9, dick: 0.6 }, holz: { durch: 0.5, dick: 0.5 },
+  aether: { prall: 1, lenkt: true },   // lenkt: der Schuss biegt zum nächsten Roboter ab
+  weich: {},
+};
+const DING_STOFF = { pflanze: 'weich', litfass: 'weich', kisten: 'holz', container: 'stahl' };
+const ART_STOFF = { ziegel: 'beton', strasse: 'beton', stein: 'beton', putz: 'beton', blech: 'stahl', eisen: 'stahl' };
+// Karten setzen art (oder stoff) am Kasten, dazu geht prall: true | false vor. Roboter und Missionsziele (ding = Nummer) fangen den Schuss.
+export function stoffVon(b) {
+  if (!b || b.aus || b.robot || typeof b.ding === 'number') return 'weich';
+  if (b.prall === false) return 'weich';
+  const s = b.stoff || b.art, a = STOFFE[s] ? s : ART_STOFF[s];
+  if (b.prall === true) return a && STOFFE[a].prall ? a : 'stahl';
+  return a || (b.glas ? 'glas' : b.auto || b.stahl ? 'stahl' : DING_STOFF[b.ding] || 'beton');
+}
+export const prallt = (b) => STOFFE[stoffVon(b)].prall > 0;
+// Strecke, die ein Strahl ab p (auf der Oberfläche) in Richtung d (Länge 1) im Kasten zurücklegt
+export function dicke(b, p, d) {
+  const s = b.dreh !== undefined, rx = p.x - b.cx, rz = p.z - b.cz;
+  const A = s ? [[rx * b.c + rz * b.s, d.x * b.c + d.z * b.s, -b.hw, b.hw], [-rx * b.s + rz * b.c, -d.x * b.s + d.z * b.c, -b.hd, b.hd]] : [[p.x, d.x, b.x0, b.x1], [p.z, d.z, b.z0, b.z1]];
+  let t = Infinity;
+  for (const [o, r, lo, hi] of [...A, [p.y, d.y, b.y0, b.y1]]) if (Math.abs(r) > 1e-9) t = Math.min(t, ((r > 0 ? hi : lo) - o) / r);
+  return Math.max(0, t);
+}
+// Einfallsrichtung d (Länge 1) an der Fläche mit Normale n (Länge 1) gespiegelt; null, wenn d nicht auf die Fläche zeigt
+export function spiegeln(d, n) {
+  const s = d.x * n.x + d.y * n.y + d.z * n.z;
+  return s >= -1e-6 ? null : { x: d.x - 2 * s * n.x, y: d.y - 2 * s * n.y, z: d.z - 2 * s * n.z };
 }
 
 // Nach außen zeigende Normale der Kastenfläche, die dem Punkt p am nächsten liegt (achsparallel oder gedreht).
