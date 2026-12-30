@@ -135,6 +135,8 @@ export const SZENEN_B = { telefon: [-9.0, 43.1, Math.PI / 2], baustelle: { x: bi
 export const KABEL_B = [[[-11, 9.4, 54], [9.6, 7.4, 53]], [[-11 + mitte(20), 9.8, 20], [9.6 + mitte(18), 7.4, 18]], [[-11, 9, -30], [16, 9.4, -51.2]]];
 export const CONTAINER_B = [[52, 34.4, 0], [-36, 28, Math.PI / 2], [36.5, 51, Math.PI / 2]];   // the third one is the fire engine of Station 9
 export const WACHE_AUTO = [36.5, 51.7];                      // its middle; 7.4 m long, nose to the north gate
+// forecourt of Station 9 (brooklynvorplatz.js): brush truck on its jack, Funke's motorbike, Patch's charging station [x, z, turn]
+export const VORPLATZ_B = { brush: [54.0, 41.35, Math.PI / 2 + 0.1], motorrad: [29.05, 50.4, Math.PI / 2 + 0.1], laden: [29.95, 62.55, -Math.PI / 2] };
 export const AUTOS_B = mit([['taxi', -3.4, 40.6, 1.5], ['limo', -4.6, 33.6, 1.57], ['transporter', 4.7, 34, 1.57], ['limo', 4.7, 12, -1.57], ['transporter', -4.6, 1, -1.57], ['taxi', -30, -35.4, 0.02], ['gelaende', -58, -44.8, 3.13], ['polizei', -3.6, 14.6, 1.15], ['transporter', 45.5, -10.2, GASSE_A]]);
 export const SEDAN = { taxi: '#eda60c', limo: '#2f5d78', polizei: '#dfe5ee', gelaende: '#4f7a68' };       // these are built here, the rest are the city's car models
 const KIT = { kiste_stapel: [1.3, 1.3, 1.6], obststand: [2.4, 1.2, 1.1], zeitungsstand: [2.2, 1.6, 2.4], fass_gruppe: [1.6, 1.4, 1], rohrstapel: [3, 1.4, 1], kiste_holz: [1, 1, 1], muellsack_haufen: [1.4, 1.2, 0.8], bank: [1.7, 0.6, 0.5], briefkasten: [0.6, 0.6, 1.4], hydrant: [0.4, 0.4, 0.8], blumenkuebel: [1, 1, 0.8], fass: [0.6, 0.6, 0.95], cafe_tisch: [0.8, 0.8, 0.8] };
@@ -244,6 +246,7 @@ export function planeBrooklyn() {
   for (const [bx, bz] of BAEUME) k(bx - 0.28, bx + 0.28, bz - 0.28, bz + 0.28, 0, 4, { baum: true });
   for (const [lx, lz] of [...LAMPEN, ...RISS_B.lampen, RISS_B.ampel]) k(lx - 0.14, lx + 0.14, lz - 0.14, lz + 0.14, 0, 4.6, { laterne: true });
   for (const [n, dx, dz, a] of DINGE_B) { const g = KIT[n]; if (g) kaesten.push(schraegerKasten(dx, dz, g[0], g[1], -a, 0, BORD + g[2], { ding: true, deckung: g[2] > 0.9 })); }
+  { const { brush: [bx, bz, a], motorrad: [mx, mz, ma], laden: [lx, lz] } = VORPLATZ_B; kaesten.push(schraegerKasten(bx, bz, 4.3, 1.9, -a, 0, BORD + 1.35, { deckung: true, art: 'stahl', stahl: true }), schraegerKasten(bx, bz, 1.4, 1.6, -a, 1.4, BORD + 2.1, { art: 'stahl', stahl: true }), schraegerKasten(mx, mz, 2.2, 0.6, -ma, 0, BORD + 1.1, { ding: true, deckung: true })); k(lx - 0.95, lx, lz - 1.05, lz + 1.05, 0, BORD + 1.7, { ding: true, deckung: true }); }
   // scaffold: steps up at both ends
   const G = GERUEST, tr = 0.6;
   k(G.x0, G.x1, G.z0, G.z1, G.h - 0.25, G.h, { tritt: true, hochpunkt: true });
