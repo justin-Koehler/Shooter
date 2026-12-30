@@ -58,4 +58,4 @@ Zuerst: Captain Ruiz, Geschäftsfrau, jugendliche Person, Verkäufer, Kind mit E
 ## Offen
 - Der gemeinsame Figurenshader kommt vom Character Artist und Art Director. Bewohner bekommen keinen eigenen.
 - Budget je Bewohner nach Art Bible, Anzahl je Grafikstufe erst nach einer Messung festlegen.
-- Ort von Ruiz: Die [LORE_BIBLE](../story/LORE_BIBLE.md) sagt Feuerwache 9, ohne eigene Polizeiwache. Justins V3 (Abschnitt 5.3) nennt ein Büro in der Polizeistation. Wir folgen der LORE_BIBLE, die der Story Designer pflegt.
+- Ort von Ruiz: Justins V3 (Abschnitt 5.3, neuer) nennt ein Büro in der Polizeistation. Die [LORE_BIBLE](../story/LORE_BIBLE.md) führt die Feuerwache 9 als unbestätigt. Klärt der Story Designer, bevor Ruiz einen festen Platz bekommt.
