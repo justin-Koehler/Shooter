@@ -6,6 +6,7 @@ import { HAEUSER } from './brooklynplan.js';
 import { INNEN, ZIMMER } from './brooklynzimmer.js';
 
 const RAUSCH = `
+  float cNaht = 0.0;   // where a joint runs: comic.js draws it with the pencil when the paint is gone
   float hz( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * .1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
   float rz( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( hz( i ), hz( i + vec2( 1, 0 ) ), f.x ), mix( hz( i + vec2( 0, 1 ) ), hz( i + vec2( 1, 1 ) ), f.x ), f.y ); }`;
 // rooms have their own soft light (bodega, depot): no real lamps needed
@@ -45,7 +46,7 @@ export function mitSturz(m) {
 }
 
 export function bauStoff() {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1 });
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1 }); m.defines.COMIC_NAHT = 1;
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uStufe = STUFE; sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uFenster = GM.uFenster; sh.uniforms.uAnteil = GM.uAnteil; sh.uniforms.uWind = WIND; sh.uniforms.uInnen = INNEN;
     // cloth of the awnings breathes in the wind
@@ -54,14 +55,35 @@ export function bauStoff() {
       flat varying float vStoff; varying vec3 vWP; varying vec3 vWN; uniform float uFenster, uAnteil;
       const float RAUH[ 14 ] = float[ 14 ]( 0.92, 0.78, 0.8, 0.5, 0.52, 0.1, 1.0, 0.95, 0.85, 0.9, 1.0, 0.95, 0.9, 0.88 ); const float METALL[ 14 ] = float[ 14 ]( 0.0, 0.0, 0.0, 0.12, 0.35, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 );
       float rauhPlus = 0.0; ` + RAUMLICHT + MALLICHT + ` vec3 innenLicht = vec3( 0.0 );` + RAUSCH + `
-      // painted bricks: calm colour, single bricks and small groups stand out in three clear tones
+      // painted bricks (doku/artbible.md, 7 and 10; Justin, 30 Dec, 13:44, section 12.1): several reds, a hand-painted light edge, uneven joints, faded areas,
+      // repairs with newer stones, water marks, single broken bricks. Far away only the big tones stay
       vec3 ziegelwand( vec3 c, vec2 q ) {
-        vec2 st = vec2( q.x / 0.52, q.y / 0.19 ); float reihe = floor( st.y ); st.x += mod( reihe, 2.0 ) * 0.5; vec2 id = floor( st ), f = fract( st );
-        float fein = clamp( 1.3 - fwidth( st.y ) * 1.6, 0.0, 1.0 ), h = hz( id ), feld = smoothstep( 0.5, 0.56, rz( q * vec2( 0.36, 0.5 ) + 11.0 ) + 0.16 * ( h - 0.5 ) );
-        float kante = smoothstep( 0.0, 0.035, f.x ) * smoothstep( 1.0, 0.965, f.x ) * smoothstep( 0.0, 0.1, f.y ) * smoothstep( 1.0, 0.9, f.y );
-        vec3 stein = c * ( h > 0.86 ? 1.2 : h < 0.16 ? 0.8 : 1.0 ) * ( 1.0 + 0.1 * smoothstep( 0.72, 0.8, f.y ) );
-        return mix( c, mix( mix( c, c * vec3( 0.7, 0.62, 0.72 ), 0.35 + 0.55 * feld ), mix( c, stein, 0.3 + 0.7 * feld ), kante ), fein );
+        vec2 s0 = vec2( q.x / 0.52, q.y / 0.19 ); s0 += ( vec2( rz( q * 5.0 ), rz( q * 6.0 + 9.0 ) ) - 0.5 ) * vec2( 0.07, 0.17 );   // the hand is not a ruler
+        vec2 st = s0; float reihe = floor( st.y ); st.x += mod( reihe, 2.0 ) * 0.5 + 0.12 * hz( vec2( reihe, 4.0 ) ); vec2 id = floor( st ), f = fract( st );
+        float fein = clamp( 1.3 - fwidth( q.y / 0.19 ) * 1.6, 0.0, 1.0 ), h = hz( id ), h2 = hz( id + 71.0 ), feld = smoothstep( 0.44, 0.58, rz( q * vec2( 0.36, 0.5 ) + 11.0 ) + 0.16 * ( h - 0.5 ) );
+        float blass = smoothstep( 0.52, 0.7, rz( q * vec2( 0.16, 0.24 ) + 31.0 ) + 0.1 * ( h - 0.5 ) ), hell = dot( c, vec3( 0.3, 0.59, 0.11 ) );
+        c = mix( c, mix( vec3( hell ), c, 0.72 ) * vec3( 1.24, 1.2, 1.12 ), blass * 0.7 );   // the sun has taken the colour
+        vec2 g = floor( q / vec2( 5.3, 4.1 ) ), gq = fract( q / vec2( 5.3, 4.1 ) ) - 0.2 - 0.3 * vec2( hz( g + 2.0 ), hz( g + 3.0 ) ); float neu = step( 0.74, hz( g + 8.0 ) ) * step( 0.0, gq.x + 0.03 * h ) * step( gq.x + 0.03 * h2, 0.16 + 0.2 * hz( g + 5.0 ) ) * step( 0.0, gq.y ) * step( gq.y, 0.14 + 0.16 * hz( g + 6.0 ) );
+        c = mix( c, c * vec3( 1.02, 1.3, 1.35 ), neu * 0.75 );   // somebody mended this
+        float nass = smoothstep( 0.6, 0.78, rz( vec2( q.x * 1.25, 5.0 + floor( q.y / 3.35 ) * 3.0 ) ) ) * smoothstep( 0.0, 0.9, fract( q.y / 3.35 + 0.18 ) ) * ( 0.7 + 0.5 * rz( q * vec2( 7.0, 0.6 ) ) ); c *= mix( vec3( 1.0 ), vec3( 0.7, 0.68, 0.84 ), 0.55 * clamp( nass, 0.0, 1.0 ) );   // water runs from the sills
+        float kante = smoothstep( 0.0, 0.045, f.x ) * smoothstep( 1.0, 0.955, f.x ) * smoothstep( 0.0, 0.12, f.y ) * smoothstep( 1.0, 0.88, f.y );
+        vec3 ton = h > 0.9 ? vec3( 1.34, 1.24, 1.08 ) : h > 0.76 ? vec3( 1.15, 1.04, 0.96 ) : h < 0.1 ? vec3( 0.62, 0.6, 0.86 ) : h < 0.24 ? vec3( 0.82, 0.8, 0.92 ) : vec3( 1.0 );
+        vec3 stein = c * ton * ( 0.9 + 0.2 * smoothstep( 0.35, 0.65, rz( q * vec2( 3.0, 26.0 ) + h * 40.0 ) ) );   // strokes along the stone
+        stein *= 1.0 + 0.34 * step( 0.3, rz( vec2( q.x * 7.0, reihe * 3.0 ) ) ) * smoothstep( 0.7, 0.8, f.y ) * step( 0.35, h2 );   // light edge, not on every one
+        stein = mix( stein, c * vec3( 0.42, 0.36, 0.55 ), step( 0.965, h2 ) * smoothstep( 0.42, 0.5, rz( q * 14.0 ) ) );   // broken
+        vec3 fuge = mix( c * vec3( 0.62, 0.56, 0.72 ), c * 0.75 + vec3( 0.13, 0.11, 0.1 ), step( 0.55, rz( q * 0.7 + 50.0 ) ) );
+        cNaht = ( 1.0 - kante ) * fein; return mix( c, mix( mix( c, fuge, 0.4 + 0.6 * feld ), mix( c, stein, 0.42 + 0.58 * feld ), kante ), fein );
       }
+      // stone, plaster, concrete: broad strokes in three tones, mended places, stains that run down, a few drawn cracks with a light lip
+      vec3 putzwand( vec3 c, vec2 q, float viel ) {
+        float a = rz( q * vec2( 0.8, 2.6 ) + 0.8 * rz( q * 1.1 ) ), b = rz( q * vec2( 3.4, 11.0 ) + 20.0 ); c *= mix( vec3( 0.88, 0.87, 0.96 ), vec3( 1.07, 1.05, 1.0 ), smoothstep( 0.38, 0.6, a ) ); c *= 0.94 + 0.12 * smoothstep( 0.42, 0.58, b );
+        float fl = rz( q * 0.5 + 60.0 ) + 0.12 * rz( q * 4.0 ); c = mix( c, c * vec3( 0.86, 0.9, 0.95 ) + 0.015, viel * smoothstep( 0.72, 0.735, fl ) );
+        c *= mix( vec3( 1.0 ), vec3( 0.76, 0.72, 0.82 ), viel * 0.6 * smoothstep( 0.62, 0.8, rz( vec2( q.x * 2.3, 9.0 + q.y * 0.12 ) ) ) );
+        float k = rz( q * 0.45 + 4.0 + 0.5 * vec2( rz( q * 2.2 ), rz( q * 2.2 + 7.0 ) ) ) - 0.5, da = viel * step( 0.6, rz( q * 0.23 + 15.0 ) ) * clamp( 1.4 - fwidth( q.y ) * 30.0, 0.0, 1.0 );
+        c *= 1.0 - 0.6 * da * smoothstep( 0.007, 0.002, abs( k ) ); return c * ( 1.0 + 0.25 * da * smoothstep( 0.006, 0.002, abs( k - 0.012 ) ) );
+      }
+      // painted metal answers the sky in hard, drawn bands instead of a soft shine
+      float bandglanz( vec3 v, vec3 n, vec2 q ) { vec3 r = reflect( v, n ); float h = r.y + 0.05 * ( rz( q * vec2( 1.5, 5.0 ) ) - 0.5 ); return smoothstep( 0.3, 0.32, h ) * smoothstep( 0.52, 0.5, h ) + 0.6 * smoothstep( 0.58, 0.59, h ) * smoothstep( 0.64, 0.63, h ); }
       vec3 lampe( float h ) { return h < 0.45 ? vec3( 1.0, 0.56, 0.22 ) : h < 0.7 ? vec3( 1.0, 0.74, 0.42 ) : h < 0.84 ? vec3( 0.95, 0.9, 0.78 ) : h < 0.94 ? vec3( 0.35, 0.62, 1.0 ) : vec3( 0.85, 0.35, 0.8 ); }   // bulbs, neutral tubes, a TV, a coloured lamp
       float lauf( float y, float oben, float l ) { return step( y, oben ) * smoothstep( oben - l, oben, y ); }
       float pinsel( vec2 q ) { return smoothstep( 0.42, 0.58, rz( q * vec2( 0.5, 0.17 ) + 0.35 * rz( q * 1.3 ) ) ); }   // broad brush strokes, two tones`).replace('#include <lights_physical_pars_fragment>', '#include <lights_physical_pars_fragment>' + ZIMMER)   // after the lights: the rooms ask for the sun
@@ -85,9 +107,10 @@ export function bauStoff() {
             if ( eigen.g > eigen.r * 2.2 && eigen.g > 0.05 && abs( eigen.g - eigen.b ) < eigen.g * 0.4 ) { innenLicht += eigen * vec3( 0.6, 0.62, 0.95 ) * 0.34 * smoothstep( 1.5, 5.0, vWP.y ); if ( eigen.g > 0.245 || abs( eigen.g - 0.158 ) < 0.01 ) innenLicht += vec3( 0.05, 0.36, 0.36 ) * 0.55; }
           }
           if ( vWP.y > 9.0 && stoff != 4 && nn.y > 0.28 && nn.y < 0.93 ) innenLicht += vec3( 1.0, 0.62, 0.2 ) * 0.5 * uStufe * smoothstep( -0.2, 0.5, dot( nn, uRissDir ) );
-          if ( stoff == 0 ) { c = pow( c, vec3( 0.9 ) ) * vec3( 1.12, 1.0, 1.02 ); c = ziegelwand( c * mix( 0.95, 1.05, strichP ), q ); }
+          if ( stoff == 0 ) { c = pow( c, vec3( 0.9 ) ) * vec3( 0.98, 1.06, 1.12 ); c = ziegelwand( c * mix( 0.95, 1.05, strichP ), q ); }
           else if ( stoff == 3 || stoff == 4 ) {   // enamel: two calm tones; the petrol steel chips in a few clear flakes
-            c *= mix( 0.92, 1.07, strichP );
+            c *= mix( 0.9, 1.08, strichP ) * ( 0.95 + 0.1 * smoothstep( 0.42, 0.58, rz( q * vec2( 2.0, 9.0 ) ) ) );
+            innenLicht += ( eigen * 0.7 + 0.12 ) * mix( vec3( 0.5, 0.62, 1.0 ), vec3( 1.0, 0.8, 0.55 ), step( 0.0, dot( nn, vec3( 0.77, 0.42, -0.48 ) ) ) ) * bandglanz( normalize( vWP - cameraPosition ), nn, q ) * ( stoff == 3 ? 0.3 : 0.2 );
             if ( eigen.g > eigen.r * 1.8 && abs( eigen.g - eigen.b ) < eigen.g * 0.4 && eigen.g > 0.05 ) {   // rust only where water runs: below plates, flanges and at the foot
               float band = max( max( lauf( v, 0.95, 0.5 ), lauf( v, 4.3, 1.3 ) ), max( lauf( v, 7.6, 0.75 ), lauf( v, 6.3, 0.4 ) ) ), s = an.y > 0.6 ? 0.0 : rz( vec2( u * 6.5, 3.0 + floor( v / 3.4 ) * 7.0 ) ) * 0.72 + rz( vec2( u * 15.0, v * 1.3 ) ) * 0.28, a = s * ( 0.55 + 0.62 * band ), k = smoothstep( 0.7, 0.72, a ), rand = smoothstep( 0.64, 0.66, a ) - k;
               c = mix( mix( c, c * vec3( 1.25, 1.0, 0.85 ), rand ), vec3( 0.42, 0.2, 0.12 ), k * 0.85 ); }
@@ -95,7 +118,8 @@ export function bauStoff() {
           else if ( stoff == 2 ) { float br = an.y > 0.6 ? floor( u / 0.26 ) : floor( v / 0.24 ), fu = an.y > 0.6 ? fract( u / 0.26 ) : 0.5; c *= 0.88 + 0.24 * hz( vec2( br, floor( ( an.y > 0.6 ? v : u ) / 2.3 + hz( vec2( br, 1.0 ) ) ) ) ); c *= mix( 0.62, 1.0, smoothstep( 0.0, 0.05, fu ) ); }
           else if ( stoff == 11 ) { float fu = u * 7.0 + 1.5 * rz( vec2( u * 3.0, v * 1.1 ) ), h = hz( vec2( floor( fu ), floor( v * 1.3 + hz( vec2( floor( fu ), 3.0 ) ) ) ) ); c *= mix( 0.86, 1.14, h ) * mix( 0.7, 1.0, smoothstep( 0.0, 0.16, fract( fu ) ) ); }   // bark in long painted plates
           else if ( stoff == 10 ) c *= mix( 0.86, 1.12, smoothstep( 0.45, 0.55, rz( q * 2.2 ) ) );
-          else c *= mix( 0.95, 1.05, strichP );
+          else if ( stoff == 1 || stoff == 9 || stoff == 13 || stoff == 7 ) c = putzwand( c, q, stoff == 1 ? 0.55 : 1.0 );
+          else c *= mix( 0.92, 1.07, strichP );
           // painted light: warm at the top, blue-violet at the foot
           if ( nn.y < -0.5 ) c *= vec3( 0.66, 0.64, 0.8 );   // undersides stay in shade
           if ( stoff != 8 && stoff != 12 ) { c *= mix( vec3( 0.9, 0.87, 1.02 ), vec3( 1.07, 1.03, 0.97 ), smoothstep( 0.5, 15.0, vWP.y ) ); c *= mix( vec3( 0.56, 0.5, 0.76 ), vec3( 1.0 ), smoothstep( 0.0, 1.1, vWP.y ) ); }
@@ -110,7 +134,7 @@ export function bauStoff() {
 
 // ground: 0 asphalt, 1 pavement slabs, 2 cobbles, 3 white paint, 4 yellow paint, 5 kerb, 6 hall floor, 7 earth and grass
 export function grundStoff() {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, polygonOffset: false });
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, polygonOffset: false }); m.defines.COMIC_NAHT = 1;
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uStufe = STUFE; sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uNass = GM.uNass; sh.vertexShader = WELT_V(sh.vertexShader);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nflat varying float vStoff; varying vec3 vWP; varying vec3 vWN; uniform float uNass;' + RAUMLICHT + MALLICHT + RAUSCH + `
@@ -174,14 +198,14 @@ export function grundStoff() {
             c = mix( c, c * vec3( 0.55, 0.5, 0.62 ), bruch * smoothstep( 0.03, 0.0, abs( f.x * g.x + f.y * g.y * 0.8 - 0.55 - 0.16 * rz( q * 5.0 ) ) ) );   // broken corner
             c *= 1.0 - 0.45 * fleck( q, 1.1, 0.032, 0.0 ) * nah; c *= 1.0 - 0.1 * smoothstep( 0.6, 0.63, rz( q * 0.9 + 40.0 ) * 0.75 + fein * 0.25 );   // gum, stains
                       }
-          c = mix( c * vec3( 0.5, 0.46, 0.62 ), c * ( 1.0 + 0.13 * smoothstep( 0.1, 0.05, d ) ), stoff == 5 ? max( fuge, 0.6 ) : fuge );
+          cNaht = 1.0 - fuge; c = mix( c * vec3( 0.5, 0.46, 0.62 ), c * ( 1.0 + 0.13 * smoothstep( 0.1, 0.05, d ) ), stoff == 5 ? max( fuge, 0.6 ) : fuge );
         } else if ( stoff == 2 ) {   // plaza: cells laid with one to four stones each, round corners
           vec2 z = vec2( 1.7, 1.26 ), st = q / z; st.x += 0.5 * mod( floor( st.y ), 2.0 ) + 0.2 * hz( vec2( floor( st.y ), 9.0 ) ); vec2 id = floor( st ), f = fract( st ); float w = hz( id + 5.0 );
           vec2 t = w < 0.2 ? vec2( 1.0 ) : w < 0.45 ? vec2( 2.0, 1.0 ) : w < 0.62 ? vec2( 1.0, 2.0 ) : w < 0.86 ? vec2( 2.0 ) : vec2( 3.0, 2.0 ); f *= t; id += floor( f ) * 0.31; f = fract( f ); vec2 g = z / t; float d = platte( f, g, 0.09 ), h = hz( id );
           float fern = clamp( fwidth( q.x ) * 5.0, 0.0, 1.0 ); vec3 stein = c * ( h > 0.84 ? 1.1 : h < 0.16 ? 0.84 : h < 0.4 ? 0.94 : 1.0 ) * mix( vec3( 1.0 ), vec3( 0.96, 0.98, 1.06 ), step( 0.7, hz( id + 3.0 ) ) );
           stein *= 1.0 + 0.12 * smoothstep( 0.075, 0.045, d ) * step( 0.4, f.y ) - 0.1 * smoothstep( 0.075, 0.045, d ) * step( f.y, 0.4 ); stein *= 1.0 - 0.3 * fleck( q, 1.1, 0.03, 4.0 ) * nah - 0.09 * smoothstep( 0.6, 0.63, rz( q * 0.8 + 60.0 ) * 0.75 + fein * 0.25 );
           stein = mix( stein, stein * 0.6, riss( q * 1.4 + 13.0 ) * 0.7 );
-          c = mix( mix( c * vec3( 0.55, 0.5, 0.66 ), stein, smoothstep( 0.014, 0.036, d ) ), stein * 0.96, fern ) * mix( 0.95, 1.05, ton );
+          cNaht = ( 1.0 - smoothstep( 0.014, 0.036, d ) ) * ( 1.0 - fern ); c = mix( mix( c * vec3( 0.55, 0.5, 0.66 ), stein, smoothstep( 0.014, 0.036, d ) ), stein * 0.96, fern ) * mix( 0.95, 1.05, ton );
           nassen = smoothstep( 0.72, 0.74, gross ) * uNass;
         } else if ( stoff != 14 ) c *= mix( 0.85, 1.12, ton );
         diffuseColor.rgb = c * mix( vec3( 1.0 ), vec3( 0.62 ), nassen ); }`)
