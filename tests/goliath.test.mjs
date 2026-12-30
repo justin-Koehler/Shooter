@@ -52,7 +52,7 @@ test('the shield soaks from the front until it breaks; closed cooling hardly hur
   const A = aufbau(), { b, g, s } = A; lauf(A, held(0, 2), 3); b.angriff = null;
   assert.equal(b.zone(0.6, true), 'schild'); assert.equal(b.zone(0.6, false), 'rumpf'); assert.equal(b.zone(0.9, true), 'kuehlung'); assert.equal(b.zone(0.1, true), 'antrieb');
   const miss = (teil) => { const l = g.leben; s.treffe(g, 100, false, false, 1, null, teil); return l - g.leben; };
-  assert.ok(miss('schild') < 20); assert.ok(miss('kuehlung') < 35); assert.equal(b.meldung, 'zu'); assert.ok(miss('rumpf') > 60);
+  assert.ok(miss('schild') < 20); assert.ok(miss('kuehlung') < 35); assert.equal(b.meldung, 'zu'); assert.ok(b.vorab.some((e) => e.typ === 'kuehlungZu'), 'closed cooling says so'); assert.ok(miss('rumpf') > 60);
   for (let i = 0; i < 6; i++) miss('schild'); assert.equal(b.zone(0.6, true), 'rumpf', 'a broken shield is gone');
   b.zustand = 'taumelt'; b.t = 5; assert.ok(miss('kuehlung') > 200); assert.equal(b.meldung, 'offen');
   assert.ok(miss(null) > 200, 'fists and axe reach the open cooling');

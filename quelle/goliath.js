@@ -11,7 +11,7 @@ export const GOLIATH = {
   phase2: 0.7, phase3: 0.32, fenster: 5, schild: 600, antrieb: 420, kuehlung: 1500,
   hitze: { 1: 22, 2: 36, 3: 100 },          // per attack; at 100 the cooling opens
   schaden: { zu: 0.3, offen: 2.2, schild: 0.15, rumpf: 0.65, antrieb: 0.65 },
-  hocke: 3.3,                               // height while kneeling: fists and axe reach the cooling
+  hocke: 4.2,                               // height while kneeling
   koop: 0.6,                                // more life per extra player
   umgangen: 2.5,                            // that close to the side exit counts as slipped past
 };
@@ -58,7 +58,7 @@ export class Goliath {
     const S = GOLIATH.schaden, T = this.teile;
     teil = teil || (this.offen ? 'kuehlung' : 'rumpf');
     this.meldung = this.trifft(teil);
-    if (teil === 'kuehlung') { if (this.offen) { this._teil('kuehlung', w); w *= S.offen; } else w *= S.zu; }
+    if (teil === 'kuehlung') { if (this.offen) { this._teil('kuehlung', w); w *= S.offen; } else { w *= S.zu; if (!(this.zuUhr > this.zeit)) { this.zuUhr = (this.zeit || 0) + 5; this.vorab.push({ typ: 'kuehlungZu', g: this.g }); } } }
     else if (teil === 'schild') { this._teil('schild', w * wucht); w *= S.schild; }
     else if (teil === 'antrieb') { this._teil('antrieb', w); w *= S.antrieb; }
     else w *= S.rumpf;

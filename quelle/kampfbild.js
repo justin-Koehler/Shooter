@@ -8,6 +8,8 @@ import { Bossbild } from './bossbild.js';
 import { Rauch } from './rauch.js';
 import { Knallbild } from './knallbild.js';
 import { Schwarmbild } from './schwarmbild.js';
+import { aegisFigur } from './aegisfigur.js';
+import { Warnbild } from './warnbild.js';
 
 const _v = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _e = new THREE.Euler();
 const WEISS = new THREE.MeshBasicMaterial({ color: 0xffffff });
@@ -171,6 +173,7 @@ export class Kampfbild {
     this.zeit = 0;
     this.rauch = new Rauch(scene, modelle && modelle.viele !== undefined ? modelle.viele : 1);
     this.boss = new Bossbild(scene, schuss); this.boss.rauch = this.rauch;
+    this.warnung = new Warnbild(scene, schuss, this.rauch);   // announced attacks of AEGIS, Hollow and Goliath
     this.schwarm = new Schwarmbild(scene, 170, !(modelle && modelle.viele < 1), modelle && modelle.krabbler);
   }
 
@@ -198,7 +201,7 @@ export class Kampfbild {
   // ausSchiff: fällt aus einem Landeschiff (keine Lichtsäule)
   dazu(g, ausSchiff = false) {
     if (g.a.schwarm) { this.schwarm.dazu(g); return; }
-    const o = g.figur ? g.figur() : this._figur(g.art, g.a);
+    const o = g.figur ? g.figur() : g.a.aegis ? aegisFigur(g.art) : this._figur(g.art, g.a);
     if (g.figur) o.traverse((x) => { if (x.isMesh) x.userData.mat = x.material; });
     if (g.typ) ausruesten(o, g);
     this.gruppe.add(o);
@@ -211,7 +214,7 @@ export class Kampfbild {
   leeren() {
     for (const b of this.bilder.values()) this.gruppe.remove(b.o);
     this.bilder.clear();
-    this.boss.leeren(); this.schwarm.leeren();
+    this.boss.leeren(); this.schwarm.leeren(); this.warnung.leeren();
     for (const b of this.dinge.values()) this.scene.remove(b.o);
     this.dinge.clear(); this.saeulen.length = 0;
   }
@@ -268,7 +271,7 @@ export class Kampfbild {
     } else if (e.typ === 'tot') {
       const b = this.bilder.get(e.g.nr);
       if (b) { if (this.wrack) this.wrack(b.o, e.g); this.gruppe.remove(b.o); this.bilder.delete(e.g.nr); }
-      const gross = e.g.art === 'koloss' ? 5 : e.g.art === 'brecher' ? 2 : e.g.art === 'spaeher' ? 0.7 : 1;
+      const gross = e.g.a.knall ? e.g.a.knall : e.g.art === 'koloss' ? 5 : e.g.art === 'brecher' ? 2 : e.g.art === 'spaeher' ? 0.7 : 1;
       this.explosion(e.g.k.x, e.g.k.y + e.g.a.h * 0.5, e.g.k.z, gross);
     } else if (e.typ === 'ab') {
       // a part flies off: hide it, throw a piece of scrap and a burst of sparks from the stump
@@ -281,6 +284,8 @@ export class Kampfbild {
       this.rauch.puff(k.x, k.y + e.g.a.h * hoch, k.z, 0.4, 0.7, 'rauch');
       const t = this.tr[this.tNaechster]; this.tNaechster = (this.tNaechster + 1) % this.nT;
       t.rest = 4; t.p.set(k.x, k.y + e.g.a.h * hoch, k.z); t.v.set((Math.random() - 0.5) * 6, 4 + Math.random() * 3, (Math.random() - 0.5) * 6); t.w.set(Math.random() * 8, Math.random() * 8, Math.random() * 8); t.d.set(0, 0, 0); t.gross = 1.1;
+    } else if (e.typ === 'abgelaufen') {
+      this.schuss.funkenWurf(_v.set(e.g.k.x, e.g.k.y + 0.6, e.g.k.z), { x: 0, y: 1, z: 0 }, 14, [1.0, 0.5, 0.2], 4); this.rauch.puff(e.g.k.x, e.g.k.y + 0.6, e.g.k.z, 0.6, 0.8, 'rauch'); this.weg(e.g);
     } else if (e.typ === 'einschlag') this.schuss.funkenWurf(_v.set(e.x, e.y, e.z), { x: 0, y: 0.6, z: 0 }, 6, [1.0, 0.35, 0.15], 4);
     else if (e.typ === 'explosion') this.explosion(e.x, e.y, e.z, 1.6);
     else if (e.typ === 'stampf') { this.schuss.funkenWurf(_v.set(e.x, 0.2, e.z), { x: 0, y: 0.4, z: 0 }, 60, [1.0, 0.7, 0.3], 14); this.schuss.fleck(_v.set(e.x, 0.02, e.z), new THREE.Vector3(0, 1, 0), 9); this.rauch.staub(e.x, e.z, 7); }
@@ -311,7 +316,7 @@ export class Kampfbild {
         if (T.rotor_r) T.rotor_r.rotation.y -= dreh;
         if (T.rotor_h) T.rotor_h.rotation.y += dreh * 1.1;
         o.rotation.z = -Math.min(0.35, g.tempo * 0.04);
-      } else {
+      } else if (!o.userData.eigen) {
         const f = g.art === 'koloss' ? 0.75 : g.art === 'brecher' ? 1.5 : 2.6, ph = (g.art === 'laeufer' || g.art === 'brecher' ? performance.now() / 1000 * g.a.tempo : g.gang) * f, st = g.starr > 0 ? 0 : Math.min(1, g.tempo / 2);
         const sw = Math.sin(ph) * 0.62 * st;
         if (T.bein_l) T.bein_l.rotation.z = sw;
@@ -333,9 +338,9 @@ export class Kampfbild {
       }
       if (o.userData.bake) o.userData.bake.visible = Math.sin(this.zeit * 8) > 0;
       if (o.userData.pose) o.userData.pose(g, b, dt);   // a figure's own moves (baustelle.js: the demolition unit's guard)
-      if (g.boss) this.boss.pose(g.boss, o, T, dt);
+      if (g.boss && !g.a.aegis) this.boss.pose(g.boss, o, T, dt);
       // schwer beschädigte Roboter rauchen
-      if (g.leben < g.max * 0.35 && Math.random() < dt * (g.art === 'koloss' ? 10 : 4)) this.rauch.puff(k.x, k.y + g.a.h * 0.75, k.z, g.a.h * 0.35, 0.8, 'rauch');
+      if (g.leben < g.max * 0.35 && Math.random() < dt * (g.art === 'koloss' || g.boss ? 10 : 4)) this.rauch.puff(k.x, k.y + g.a.h * 0.75, k.z, g.a.h * 0.35, 0.8, 'rauch');
       // kurz weiß aufblitzen, wenn getroffen
       // 1 = getroffen (weiß), 2 = eingefroren (Eis), 3 = unterkühlt (bläulich bereift)
       const blitz = g.getroffen > 0.1 ? 1 : g.frost ? 2 : g.eis > 0.35 ? 3 : 0;
@@ -391,6 +396,7 @@ export class Kampfbild {
     for (; n < Mk.n; n++) Mk.aus(n);
     Mk.fertig();
     this.boss.schritt(dt, bosse, arena, kamera);
+    this.warnung.schritt(dt, schlacht, kamera, this.bilder);
     this.schwarm.schritt(dt);
     this.rauch.schritt(dt, licht);
     // Licht der Explosion klingt ab
