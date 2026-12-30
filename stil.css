@@ -349,6 +349,7 @@ body.handy #hud.held-ballast #t-laden, body.handy #hud.held-ballast #t-wechsel, 
 #kreuz.p-heil .p-visier { border-color: #42f5be; } #hud.held-patch #kreuz.p-heil b { background: #42f5be; width: 14px; height: 4px; left: -7px; border-radius: 1px; box-shadow: none; } #hud.held-patch #kreuz.p-heil b::after { content: ''; position: absolute; left: 5px; top: -5px; width: 4px; height: 14px; background: #42f5be; }
 #kreuz.p-mechkreuz .p-visier { border-color: #ff7a1f; border-radius: 4px; }
 body.handy #hud.held-patch #t-wechsel, body.handy:has(#hud.held-patch) #t-wechsel { display: none; }
+body.handy #hud.held-button #t-wechsel, body.handy:has(#hud.held-button) #t-wechsel { display: none; }
 
 /* ---- cutscenes (quelle/szenenregie.js) */
 #szene { position: fixed; inset: 0; z-index: 25; pointer-events: none; overflow: hidden; }
