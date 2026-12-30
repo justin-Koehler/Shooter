@@ -18,7 +18,7 @@ const MALLICHT = `uniform vec3 uRissDir; uniform float uStufe; vec3 malLicht( ve
     return vec3( 1.15, 0.36, 0.2 ) * wand * exp( -max( p.y, 0.0 ) / 7.0 ) * ( 0.2 + 0.8 * saturate( 0.65 * n.y - 0.75 * n.x + 0.1 ) ) * 0.42 + vec3( 0.42, 0.1, 1.0 ) * pow( saturate( dot( n, uRissDir ) * 0.9 + 0.1 ), 3.0 ) * 0.26 * uStufe
       + vec3( 0.2, 0.42, 0.95 ) * smoothstep( -0.2, -0.9, n.y ) * smoothstep( 2.5, 6.0, p.y ) * 0.55; }`;   // cool light from the street under everything that looks down
 const WELT_V = (s) => s.replace('#include <common>', '#include <common>\nattribute float aStoff; flat varying float vStoff; varying vec3 vWP; varying vec3 vWN;')
-  .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStoff = aStoff; vWP = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vWN = normalize( mat3( modelMatrix ) * objectNormal );');
+  .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStoff = aStoff; vec4 ortP = vec4( position, 1.0 ); vec3 ortN = objectNormal;\n#ifdef USE_INSTANCING\nortP = instanceMatrix * ortP; ortN = mat3( instanceMatrix ) * ortN;\n#endif\nvWP = ( modelMatrix * ortP ).xyz; vWN = normalize( mat3( modelMatrix ) * ortN );');
 
 // The house above the bodega falls (mission 01, szene_haus.js): 0 stands, 1 lies. Every piece sinks in lumps, from the street side first
 export const STURZ = { value: 0 };
