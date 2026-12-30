@@ -302,7 +302,7 @@ export class Offenspiel {
     const frei = globalThis.document?.documentElement.dataset.sicht !== 'voll', ziel = frei && z && !(this.zug && !this.zug.aus) ? [z.x, z.z] : null;   // no beam during the fight on the train
     const geht = this.vorOrt ? weg(ort, this.vorOrt) > 0.04 : false; this.vorOrt = ort;
     if (geht) this.still = 0; else this.still = (this.still ?? 9) + 0.033;
-    const neu = !!ziel && ('' + ziel) !== this.zielAlt, los = geht && this.stand > 3; this.stand = this.still;
+    const neu = !!ziel && ('' + ziel) !== this.zielAlt, los = geht && this.stillVor > 3; this.stillVor = this.still;
     this.zielAlt = '' + ziel; const R = this.d.raum, y = k.y + 0.5; this.bild.fuehrung(k, ziel, neu || los || !!this.woFrage, (a, b) => R.sicht(a[0], y, a[2], b[0], y, b[2])); this.woFrage = false;
   }
   // events
