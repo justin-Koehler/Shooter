@@ -86,7 +86,7 @@ Zum Ansehen hält `?fx=schlag`, `?fx=tempo`, `?fx=hieb` oder `?fx=puls` den Effe
 ## Oberfläche
 
 - Farben: Schrift `#f7f9ff`, Grund `#101725` und `#1b263b`, Gold `#ffc857`, aktiv `#42d9ff`, Bestätigung `#48e5ab`, Warnung `#ff614d`, legendär `#ff9d37`, Aether `#a66bff`. Schriften, nur diese drei: Barlow Condensed ExtraBold Italic (Titel, Namen), Rajdhani Bold (Zahlen, Tasten, Menü), Inter Medium (Text, Untertitel).
-- Im Spiel gilt Justins Konzept in `hud.md`: Mission oben links, Boss oben Mitte, Leben und Rüstung unten links, direkt darunter die Ultimate-Ladung als schmale Linie, Funk darüber, Fähigkeiten und Waffe mit Hitze unten rechts. HUD-Farben stehen als `--h-…` am Anfang von `hud.css`. Was fünf Sekunden nicht gebraucht wird, blendet aus (`quelle/hudruhe.js`).
+- Im Spiel gilt Justins Konzept in `hud.md`: Mission oben links, Boss oben Mitte, Leben und Rüstung unten links, direkt darunter die Ultimate-Ladung als schmale Linie, Funk darüber, Fähigkeiten und Waffe mit Hitze unten rechts. HUD-Farben stehen als `--h-…` am Anfang von `hud.css`. Was fünf Sekunden nicht gebraucht wird, blendet aus (`quelle/hudruhe.js`). In der offenen Welt entscheidet `spiel.lage` (erkunden, innen, gespraech, interaktion, gefahr, kampf); `body[data-hud]` nennt den Zustand für Teile außerhalb von `#pult`.
 - Größen im HUD sind Pixel bei 1920 × 1080, `#pult` skaliert sie als Ganzes. Keine losen Kästen: Schräge 7 Grad, abgeschnittene Ecke, Tinte `#101627`, eine Akzentfarbe je Held.
 - Logo: nur `quelle/logo.js` (Schriftzug `logoSvg`, Zeichen `zeichenSvg`), nie als Schrift gesetzt. Nach Änderungen `node werkzeuge/logo.mjs` (Ladebildschirm, Symbol im Tab, Dateien in `zeichen/`).
 - Logo, Regeln: flach, cremeweiß, versetzter dunkelvioletter Schatten, kein Glühen. Der goldene Riss bleibt im A, dem Dimensionszeichen. Keine Linie läuft durch Schriftzüge, auch nicht bei der Auswahl im Hauptmenü (Justin, 30.12.). Einfarbig: `logoEinfarbig`.
@@ -95,7 +95,7 @@ Zum Ansehen hält `?fx=schlag`, `?fx=tempo`, `?fx=hieb` oder `?fx=puls` den Effe
 - Play: vier Modusbilder (Story, Free Roam, Infinity, Co-op), kleine Modi unter Arcade.
 - Modus- und Heldenbilder entstehen aus den Spielmodellen. Nach jeder Änderung an einem Modell: `node werkzeuge/kartenbilder.mjs <ordner>`, dann `python3 werkzeuge/kartenbilder.py <ordner>`. Beide nehmen Namen an, um nur einzelne Bilder zu erneuern.
 - Intro beim ersten Start 8 Sekunden, danach kurz, jede Taste überspringt es (`?intro=0` aus, `?intro=1` lang).
-- Einstellungen in `quelle/anzeigewahl.js`: HUD-Größe, Fadenkreuz (Form, Größe, Farbe, Deckkraft), Comic-Effekte, Gegnerfarbe, HUD immer zeigen, Untertitelgröße und -grund, Abpraller-Vorschau.
+- Einstellungen in `quelle/anzeigewahl.js`: HUD-Größe, Fadenkreuz (Form, Größe, Farbe, Rand, Deckkraft, auch je Held), Comic-Effekte, Gegnerfarbe, HUD immer zeigen, Untertitelgröße und -grund, Abpraller-Vorschau.
 - `stil.css`, `hud.css`, `schrift/` und `zeichen/` müssen beim Veröffentlichen mit.
 
 ## Referenzszene und Materialien
