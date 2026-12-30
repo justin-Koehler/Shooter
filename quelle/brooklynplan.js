@@ -96,9 +96,13 @@ export const DINGE_B = [
   ['fass', 32, 70, 0], ['kiste_stapel', 53, 69, 0], ['kiste_holz', 52.6, 65, 0.5], ['palette', 33, 63, 0], ['werkzeugkiste', 44, 70.6, Math.PI], ['bauzaun', -3, 73.6, 0], ['bauzaun', 1, 73.6, 0], ['bauzaun', 5, 73.6, 0],
 ];
 // cover for fights (area D): concrete barriers and containers; [x, z, turn]
-export const SPERREN = [[-3.4, 22, 0], [3.2, 22, 0], [-2.6, -10, 0.12], [3.4, -13, -0.1], [-20, -40, Math.PI / 2], [-38, -37.6, Math.PI / 2], [36, -40, Math.PI / 2], [30, -4, 0.5], [40, 18, -0.4], [24, -9, 0]];
+export const SPERREN = [[-3.4, 22, 0], [3.2, 22, 0], [-2.6, -10, 0.12], [3.4, -13, -0.1], [-20, -40, Math.PI / 2], [-38, -37.6, Math.PI / 2], [36, -40, Math.PI / 2], [30, -4, 0.5], [47.6, 10.5, 1.2], [24, -9, 0]];
+export const BEETE = [[25, 1, 2.2, 8], [36, -1.6, 7, 2.2], [49.6, 22.5, 2.2, 6.5], [36, 30, 5, 2.2]];   // planters on the plaza [x, z, width, depth]
+export const BRUNNEN = [40, 22, 2.6];                           // fountain [x, z, inner radius]
+export const WAGEN_B = [28.4, 10.6, 0.5];                       // food cart
 export const CONTAINER_B = [[45.5, -4.5, 0], [-36, 28, Math.PI / 2], [36.5, 51, Math.PI / 2]];
-export const AUTOS_B = [['taxi', 2.9, 45, 1.66], ['limo', -4.6, 30, -1.56], ['transporter', -4.5, 2, -1.57], ['limo', 4.7, -2, 1.57], ['taxi', -30, -35.4, 0.02], ['gelaende', -58, -44.8, 3.13], ['polizei', 24, -36, 0.4]];
+export const AUTOS_B = [['taxi', -3.5, 42, 1.5], ['limo', -4.7, 31, 1.57], ['transporter', -4.5, 2, -1.57], ['limo', 4.7, -2, 1.57], ['taxi', -30, -35.4, 0.02], ['gelaende', -58, -44.8, 3.13], ['polizei', 24, -36, 0.4]];
+export const SEDAN = { taxi: '#eda60c', limo: '#2f5d78' };       // these are built here, the rest are the city's car models
 const KIT = { kiste_stapel: [1.3, 1.3, 1.6], obststand: [2.4, 1.2, 1.1], zeitungsstand: [2.2, 1.6, 2.4], fass_gruppe: [1.6, 1.4, 1], rohrstapel: [3, 1.4, 1], kiste_holz: [1, 1, 1], muellsack_haufen: [1.4, 1.2, 0.8], bank: [1.7, 0.6, 0.5], briefkasten: [0.6, 0.6, 1.4], hydrant: [0.4, 0.4, 0.8], blumenkuebel: [1, 1, 0.8], fass: [0.6, 0.6, 0.95], cafe_tisch: [0.8, 0.8, 0.8] };
 
 // scaffold with stairs (raised route C): deck 2.8 m high along the south pavement of the cross street
@@ -165,6 +169,11 @@ export function planeBrooklyn() {
   // cover, containers, steel wall for the first ricochet
   for (const [bx, bz, a] of SPERREN) kaesten.push(schraegerKasten(bx, bz, 3.2, 0.7, a, 0, 1.15, { deckung: true, art: 'beton' }));
   for (const [cx, cz, a] of CONTAINER_B) { const quer = Math.abs(Math.sin(a)) > 0.5, hx = quer ? 1.25 : 3, hz = quer ? 3 : 1.25; k(cx - hx, cx + hx, cz - hz, cz + hz, 0, 2.6, { container: true, art: 'stahl', stahl: true }); spiegel.push({ x: cx + (quer ? hx : 0), y: 1.3, z: cz + (quer ? 0 : hz), n: { x: quer ? 1 : 0, y: 0, z: quer ? 0 : 1 }, b: 6, h: 2.6 }); }
+  for (const [bx, bz, w, d] of BEETE) k(bx - w / 2, bx + w / 2, bz - d / 2, bz + d / 2, 0, BORD + 1.05, { deckung: true, art: 'beton' });
+  for (let i = 0; i < 4; i++) kaesten.push(schraegerKasten(BRUNNEN[0], BRUNNEN[1], BRUNNEN[2] * 2, BRUNNEN[2] * 0.83, i * Math.PI / 4, 0, BORD + 0.74, { deckung: true, art: 'beton' }));
+  k(BRUNNEN[0] - 0.7, BRUNNEN[0] + 0.7, BRUNNEN[1] - 0.7, BRUNNEN[1] + 0.7, 0, 4, { art: 'beton' });
+  kaesten.push(schraegerKasten(WAGEN_B[0], WAGEN_B[1], 2, 1.1, -WAGEN_B[2], 0, BORD + 1.3, { deckung: true }));
+  for (const [typ, cx, cz, a] of AUTOS_B) if (SEDAN[typ]) kaesten.push(schraegerKasten(cx, cz, 5.2, 1.9, -a, 0, 1, { deckung: true, art: 'stahl', stahl: true }), schraegerKasten(cx - 0.33 * Math.cos(a), cz + 0.33 * Math.sin(a), 2.1, 1.5, -a, 1, 1.46, { art: 'stahl', stahl: true }));
   for (const [bx, bz] of BAEUME) k(bx - 0.28, bx + 0.28, bz - 0.28, bz + 0.28, 0, 4, { baum: true });
   for (const [lx, lz] of LAMPEN) k(lx - 0.14, lx + 0.14, lz - 0.14, lz + 0.14, 0, 4.6, { laterne: true });
   for (const [n, dx, dz, a] of DINGE_B) { const g = KIT[n]; if (g) kaesten.push(schraegerKasten(dx, dz, g[0], g[1], -a, 0, BORD + g[2], { ding: true, deckung: g[2] > 0.9 })); }

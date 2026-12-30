@@ -2,7 +2,8 @@
 // Returns an object shaped like baueLichtbild()'s, so main.js can use any of the cities. Opens with ?stadt=brooklyn.
 import * as THREE from 'three';
 import { Form, S, F, lcg } from './brooklynform.js';
-import { planeBrooklyn, HAEUSER, BAEUME, DINGE_B, AUTOS_B, STRASSE_B, STATION, DEPOT, BORD, LAMPEN, KUGELN } from './brooklynplan.js';
+import { baueFuelle, limousine } from './brooklynplatz.js';
+import { SEDAN, planeBrooklyn, HAEUSER, BAEUME, DINGE_B, AUTOS_B, STRASSE_B, STATION, DEPOT, BORD, LAMPEN, KUGELN } from './brooklynplan.js';
 import { baueHaus } from './brooklynhaus.js';
 import { baueHochbahn, baueRest } from './brooklynbau.js';
 import { bauStoff, grundStoff, laubBild, laubStoff, schilderNetz } from './brooklynstoff.js';
@@ -91,7 +92,8 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
     const a = { s: 0, o: Math.PI / 2, n: Math.PI, w: -Math.PI / 2 }[h.vorn], f = zelle(h.x, h.z);
     f.in(h.x, 0, h.z, a, () => { glas.stapel.push(glas.m); glas.m = f.m; baueHaus(f, h, glas, schilder); glas.m = glas.stapel.pop(); });
   }
-  baueHochbahn(zelle); baueRest(zelle, schilder, glas);
+  baueHochbahn(zelle); baueRest(zelle, schilder, glas); baueFuelle(zelle);
+  for (const [typ, x, z, a] of AUTOS_B) if (SEDAN[typ]) zelle(x, z).in(x, 0, z, a, (f) => limousine(f, x > 0 && typ === 'limo' ? '#a8352b' : SEDAN[typ], typ === 'taxi'));
   const stoff = bauStoff();
   for (const [k, f] of zellen) { if (!f.i.length) continue; const me = new THREE.Mesh(f.geometrie(), stoff); me.name = 'b_bau_' + k; me.castShadow = me.receiveShadow = true; me.matrixAutoUpdate = false; welt.add(me); }
   welt.add(grund(), schilderNetz(schilder), kulisse());
@@ -125,10 +127,11 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
     });
     { const me = new THREE.Mesh(w.geometrie(), stoff); me.name = 'b_wagen'; zug.add(me); }
     const f = new Form(); for (let i = 0; i < 46; i++) { const u = r(), s = 0.25 + r() * r() * 1.6; f.in(-22 + u * 60 + (r() - 0.5) * 12, 54 + u * 26 + (r() - 0.5) * 16, -180 + u * 40 + (r() - 0.5) * 16, r() * 6, () => f.k(-s, s, -s * 0.6, s * 0.6, -s * 0.8, s * 0.8, F('#8a8078', 0.7 + r() * 0.5), S.putz)); } const t = new THREE.Mesh(f.geometrie(), stoff); t.name = 'b_truemmer'; zug.add(t); welt.add(zug);
+    for (const me of zug.children) me.geometry.translate(-18, -75, 145).scale(1.55, 1.55, 1.55).translate(14, 78, -145);
   }
   const lichter = [...LAMPEN.map(([x, z]) => ({ x, y: 4.68, z, farbe: [1, 0.72, 0.4], breite: 1 })), ...KUGELN.map(([x, z]) => ({ x, y: 2.86, z, farbe: [1, 0.72, 0.4], breite: 1 }))];
   const linear = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; }, lack = { taxi: '#f5b31c', polizei: '#ffffff', transporter: '#e9e2d0', gelaende: '#3f6a5a', limo: '#8f2f2a' };
-  const parken = AUTOS_B.map(([typ, x, z, ry]) => ({ typ, x, z, ry, farbe: linear(lack[typ]), laengs: Math.abs(Math.cos(ry)) > 0.5 }));
+  const parken = AUTOS_B.filter(([typ]) => !SEDAN[typ]).map(([typ, x, z, ry]) => ({ typ, x, z, ry, farbe: linear(lack[typ]), laengs: Math.abs(Math.cos(ry)) > 0.5 }));
   return { welt, koll: P.kaesten, spuren: [], parken, dampf: [], karte: null, lichter, detail: { bloecke: [], anzahl: 0 }, detailSchritt: () => {}, AUTOFARBEN: ['#8f2f2a'], LIEFERFARBEN: ['#e9e2d0'], graubox: P, innen: [], zug,
     schritt(dt, t) { if (zug) zug.position.y = Math.sin(t * 0.25) * 1.2; } };
 }

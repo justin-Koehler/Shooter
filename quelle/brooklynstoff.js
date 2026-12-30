@@ -40,7 +40,7 @@ export function bauStoff() {
           if ( uFenster > 0.0 ) innenLicht += vec3( 1.0, 0.68, 0.36 ) * step( 1.0 - uAnteil, hz( w.xz + w.y * 7.1 ) ) * uFenster * 0.5;
         } else if ( stoff != 6 ) {
           if ( stoff == 0 ) {
-            c = mix( vec3( dot( c, vec3( 0.4, 0.45, 0.15 ) ) ), c, 0.74 );
+            c = mix( vec3( dot( c, vec3( 0.4, 0.45, 0.15 ) ) ), c, 0.6 ) * vec3( 0.95, 0.97, 0.96 );
             c = ziegelwand( c * ( 0.9 + 0.2 * wolke ), q );
             c = mix( c, c * vec3( 0.66, 0.6, 0.64 ), smoothstep( 0.58, 0.82, rz( q * vec2( 0.45, 0.12 ) + 31.0 ) ) * 0.55 );       // soot runs
             c = mix( c, c * 1.12 + vec3( 0.075, 0.06, 0.045 ), smoothstep( 0.72, 0.86, rz( q * 0.33 + 57.0 ) + 0.12 * rz( q * 3.0 ) ) * 0.6 );   // washed-out patches
