@@ -111,7 +111,8 @@ export class Schwarmbild {
 
   _fertig() {
     if (!this._neu) return;
-    for (const im of [this.koerper, this.a, this.b, this.auge]) im.instanceMatrix.needsUpdate = true;
+    let n = 0; for (const b of this.belegt.values()) if (b.i >= n) n = b.i + 1;   // only the places in use are drawn
+    for (const im of [this.koerper, this.a, this.b, this.auge]) { im.count = n; im.instanceMatrix.needsUpdate = true; }
     this._neu = false;
   }
 }

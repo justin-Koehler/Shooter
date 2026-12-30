@@ -26,6 +26,7 @@ import { loch } from './brooklynuntenplan.js';
 import { ohne } from './kollision.js';
 import { baueHof } from './brooklynhofbild.js';
 import { baueArena } from './brooklynarenabild.js';
+import { ferndaecher } from './brooklynferndaecher.js';
 import { bauePlakate } from './brooklynplakate.js';
 import { sonnenbaender, festerSchatten, Bodenschatten } from './brooklynlicht.js';
 import { kulisse } from './brooklynkulisse.js';
@@ -100,7 +101,7 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
   for (const [k, f] of zellen) { if (!f.i.length) continue; const me = new THREE.Mesh(f.geometrie(), stoff); me.name = 'b_bau_' + k; me.castShadow = me.receiveShadow = true; me.matrixAutoUpdate = false; welt.add(ferne.nimm(me)); }
   for (const [f, weit] of nah) { const me = new THREE.Mesh(f.geometrie(), stoff); me.name = 'b_nah'; me.receiveShadow = true; me.matrixAutoUpdate = false; welt.add(ferne.nimm(me, weit)); }
   welt.add(bewegt.netz(), dunst.netz());
-  welt.add(grund(), kontakt(P.kaesten), schilderNetz(schilder), bilderNetz(bilder), kulisse());
+  welt.add(grund(), kontakt(P.kaesten), schilderNetz(schilder), bilderNetz(bilder), kulisse(), ...ferndaecher().map((m) => ferne.nimm(m)));
   { const g = new THREE.Mesh(glas.geometrie(), new THREE.MeshStandardMaterial({ color: '#bcd6dc', roughness: 0.05, metalness: 0.6, transparent: true, opacity: 0.2, depthWrite: false })); g.name = 'b_glas'; welt.add(g); }
   { const w = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400).rotateX(-Math.PI / 2).translate(1257.4, -2.6, -300), new THREE.MeshStandardMaterial({ color: '#1f8fb0', roughness: 0.16, metalness: 0.1 })), n = new THREE.Mesh(new THREE.PlaneGeometry(1600, 900).rotateX(-Math.PI / 2).translate(-300, -2.65, -720), w.material); w.name = 'b_wasser'; n.name = 'b_wasser2'; welt.add(w, n); const q = new THREE.Mesh(new THREE.PlaneGeometry(520, 3).translate(0, -1.4, 0).rotateY(Math.PI / 2).translate(57.4, 0, 0), new THREE.MeshStandardMaterial({ color: '#8f887a', roughness: 0.9 })); q.name = 'b_kai'; welt.add(q); }
   const baender = sonnenbaender(); welt.add(baender);

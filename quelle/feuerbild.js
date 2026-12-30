@@ -148,6 +148,7 @@ export class Feuerbild {
       this.celle.setMatrixAt(P.i, _m4.compose(P.m.position, _q, _s.set(r, r * (0.85 + 0.3 * P.saat), r)));
       L[P.i * 2] = t; L[P.i * 2 + 1] = P.saat;
     }
+    this.celle.count = this.zahl ? this.puffs.length : 0;
     if (neu) { this.celle.instanceMatrix.needsUpdate = true; this.leben.needsUpdate = true; }
   }
 

@@ -24,7 +24,7 @@ export class Ferne {
     this.x = Infinity; this.z = 0; this.stufe = ''; beimBlick((o, s) => this.waldSchritt(o, s)); }
   nimm(mesh, reichweite = 0) { this.liste.push({ mesh, reichweite, h: sortiere(mesh.geometry), box: mesh.geometry.boundingBox.clone() }); return mesh; }   // reichweite: small things in a room, not drawn at all from further away than this (half of it on low)
   baeume(orte, nah, fern) { this.wald.push({ orte, nah, fern }); }   // every tree is in the near or in the far mesh
-  voll() { for (const w of this.wald) { w.orte.forEach((m, i) => { for (const im of w.nah) im.setMatrixAt(i, m); }); for (const im of w.nah) { im.count = w.orte.length; im.instanceMatrix.needsUpdate = true; } for (const im of w.nah) im.visible = true; for (const im of w.fern) im.count = 0; } for (const q of this.liste) q.mesh.geometry.setDrawRange(0, Infinity); this.x = Infinity; blickNeu(); }   // for the shadow map
+  voll(grenze = 0) { for (const w of this.wald) { w.orte.forEach((m, i) => { for (const im of w.nah) im.setMatrixAt(i, m); }); for (const im of w.nah) { im.count = w.orte.length; im.instanceMatrix.needsUpdate = true; } for (const im of w.nah) im.visible = true; for (const im of w.fern) im.count = 0; } for (const q of this.liste) { let n = q.h.length; if (grenze) { let a = 0; while (a < n) { const m = (a + n) >> 1; if (q.h[m] >= grenze) a = m + 1; else n = m; } } q.mesh.geometry.setDrawRange(0, n * 3); } this.x = Infinity; blickNeu(); }   // for the shadow map
   // near and far trees; whatever the camera does not see is left out (its shadow is in the city's map already)
   waldSchritt(ort, sieht) {
     const weit = { hoch: 34, mittel: 24, niedrig: 14 }[this.stufe] || 34;

@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { S, F, lcg } from './brooklynform.js';
 import { HB, HAEUSER, BORD, bahnlinie, lage } from './brooklynplan.js';
+import { zugdach } from './zugdach.js';
 import { teile, versetzt, gleis, amBau, dachHoehe, STEIG, PLATTFORM, WAGEN_O, GLEIS, DACH } from './brooklynoben.js';
 import { text, kreis, eck, HAND } from './brooklynbilder.js';
 
@@ -62,7 +63,7 @@ export const ART = {
     const y = STEIG, n = Math.max(1, Math.round((t.u1 - t.u0) / 0.6)), b = (t.u1 - t.u0) / n, k = t.seite, w = k > 0 ? [t.v1 - 0.09, t.v1] : [t.v0, t.v0 + 0.09]; f.k(t.u0, t.u1, y + 0.08, y + 0.43, t.v0, t.v1, F('#7a3f3a'), S.lack, k < 0 ? 'uh' : 'uv');
     for (let i = 0; i < n; i++) { const c = F(i % 3 === 1 ? '#f4b83a' : '#f0792a'), a = t.u0 + i * b + 0.02, e = t.u0 + (i + 1) * b - 0.02; oben(f, a, e, t.v0 + 0.02, t.v1 - 0.02, y + 0.45, c, S.lack); f.k(a, e, y + 0.5, y + 0.92, ...w, c, S.lack, k < 0 ? 'ulrh' : 'ulrv'); }
   },
-  beet(f, t) { const y = t.y0, r = lcg(Math.round(t.u0 * 90)), lang = t.u1 - t.u0 > t.v1 - t.v0; f.k(t.u0, t.u1, y, y + 0.42, t.v0, t.v1, F('#a9693f'), S.holz, 'uo'); oben(f, t.u0 + 0.03, t.u1 - 0.03, t.v0 + 0.03, t.v1 - 0.03, y + 0.38, F('#5a3a2a'), S.stoff); const l = lang ? t.u1 - t.u0 : t.v1 - t.v0; for (let i = 0; i < l / 0.72 - 0.4; i++) { const e = 0.35 + i * 0.72, u = lang ? t.u0 + e : (t.u0 + t.u1) / 2, v = lang ? (t.v0 + t.v1) / 2 : t.v0 + e, h = 0.5 + r() * 0.5; f.stab([u, y + 0.3, v], [u, y + 0.5 + h, v], 0.03, F('#c99a62'), S.holz); f.kugel(u, y + 0.42 + h * 0.45, v, 0.36, 5, F(i % 2 ? '#5f9a3a' : '#7fae3f'), S.gras, 1.3); for (let k = 0; k < 3; k++) { const q = y + 0.45 + r() * h * 0.7; f.zyl(u + (r() - 0.5) * 0.42, v + (r() < 0.5 ? -1 : 1) * 0.25, q - 0.06, q + 0.06, 0.07, 0.04, 5, F(i % 3 ? '#e0402c' : '#ffb52a'), S.lack, ''); } } },
+  beet(f, t) { const y = t.y0, r = lcg(Math.round(t.u0 * 90)), lang = t.u1 - t.u0 > t.v1 - t.v0; f.k(t.u0, t.u1, y, y + 0.42, t.v0, t.v1, F('#a9693f'), S.holz, 'uo'); oben(f, t.u0 + 0.03, t.u1 - 0.03, t.v0 + 0.03, t.v1 - 0.03, y + 0.38, F('#5a3a2a'), S.stoff); const l = lang ? t.u1 - t.u0 : t.v1 - t.v0; for (let i = 0; i < l / 0.72 - 0.4; i++) { const e = 0.35 + i * 0.72, u = lang ? t.u0 + e : (t.u0 + t.u1) / 2, v = lang ? (t.v0 + t.v1) / 2 : t.v0 + e, h = 0.5 + r() * 0.5; f.stab([u, y + 0.3, v], [u, y + 0.5 + h, v], 0.03, F('#c99a62'), S.holz); for (const [a, b, q, g] of [[-0.14, 0.05, 0.3, 0.26], [0.13, -0.08, 0.55, 0.25], [-0.02, 0.02, 0.85, 0.2]]) f.kugel(u + a, y + 0.42 + h * q, v + b, g, 8, F(i % 2 ? '#5f9a3a' : '#7fae3f', 0.85 + q * 0.3), S.gras, 0.9); for (let k = 0; k < 3; k++) { const q = y + 0.45 + r() * h * 0.7; f.zyl(u + (r() - 0.5) * 0.42, v + (r() < 0.5 ? -1 : 1) * 0.25, q - 0.06, q + 0.06, 0.07, 0.04, 5, F(i % 3 ? '#e0402c' : '#ffb52a'), S.lack, ''); } } },
   schatz(f, t) { const y = t.y0; f.k(t.u0, t.u1, y, y + 0.58, t.v0, t.v1, F('#24406e'), S.lack, 'u', 0.05); f.k(t.u0 - 0.03, t.u1 + 0.03, y + 0.5, t.y1, t.v0 - 0.03, t.v1 + 0.03, F(GOLD), S.lack, '', 0.04); for (const u of [t.u0 + 0.14, t.u1 - 0.22]) f.k(u, u + 0.08, y, y + 0.5, t.v0 - 0.015, t.v1 + 0.015, F(GOLD), S.metall); const m = (t.u0 + t.u1) / 2; for (const v of [t.v0 - 0.05, t.v1 + 0.03]) f.k(m - 0.09, m + 0.09, y + 0.3, y + 0.48, v, v + 0.02, F('#42e8da'), S.leucht); },
   matratze(f, t) { const y = t.y0; f.k(t.u0, t.u1, y, y + 0.2, t.v0, t.v1, F('#e8dcc6'), S.stoff, 'u', 0.05); f.k(t.u0 + 0.7, t.u1 + 0.03, y + 0.17, y + 0.25, t.v0 - 0.03, t.v1 + 0.03, F('#7a5ae0'), S.stoff, 'u', 0.03); f.k(t.u0 + 0.08, t.u0 + 0.5, y + 0.2, y + 0.33, t.v0 + 0.15, t.v1 - 0.15, F('#ffb84e'), S.stoff, 'u', 0.05); },
 };
@@ -70,7 +71,7 @@ export const ART = {
 function wagen(f, o, glas) {   // the open car, silver with a red band, doors pushed back, still warm inside
   const { l, b, rechts, links } = WAGEN_O, y = STEIG, D = y + 2.35, H = F(SILBER), I = F('#f1e3c4'), M = F('#c3cad0');
   f.k(-l, l, HB.geh - 0.02, y, -b, b, F('#3a3d52'), S.lack, 'o'); oben(f, -l, l, -b, b, y + 0.004, F('#8a4a3e'), S.stoff);
-  f.quad([-l, D, -b], [l, D, -b], [l, D, b], [-l, D, b], F('#fbf0d8'), S.lack, [0, -1, 0]); f.k(-l, l, D, y + 2.62, -b, b, H, S.lack, 'u'); f.k(-l + 0.1, l - 0.1, y + 2.62, y + 2.78, -b + 0.35, b - 0.35, F('#bcc0c3'), S.lack, 'u'); for (const u of [-5, 0.4, 5]) f.k(u - 0.9, u + 0.9, y + 2.78, y + 3.0, -0.6, 0.6, F('#9aa1a8'), S.metall, 'u');
+  f.quad([-l, D, -b], [l, D, -b], [l, D, b], [-l, D, b], F('#fbf0d8'), S.lack, [0, -1, 0]); f.k(-l, l, D, y + 2.62, -b, b, H, S.lack, 'u'); zugdach(f, l, b, y + 2.62, { nr: '9001', art: 1, loch: true });
   for (const [T, s] of [[rechts, 1], [links, -1]]) {
     let p = -l; const st = [...T].sort((m, n) => m[0] - n[0]), v = (a, c) => (s > 0 ? [b - c, b - a] : [-b + a, -b + c]);
     for (const [a, e] of [...st, [l, l]]) {
