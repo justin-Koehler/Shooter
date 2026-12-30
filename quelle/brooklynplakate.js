@@ -44,8 +44,6 @@ export function bauePlakate(zelle, bilder) {
   { const D = DEPOT, f = zelle(D.x0, D.z0); f.in(D.x0, BORD, D.z0, -Math.PI / 2, () => { plakate(bilder, f.m, 3.9, 8.6, 1.75, 0.03, ['helios', 'fizz', 'rush', 'mann', 'basket'], 9, 0.95); plakate(bilder, f.m, 17.4, 22.2, 1.75, 0.03, ['festival', 'taube', 'iron', 'basket'], 10, 1.0); bilder.push({ name: 'brawlers', m: f.m.clone(), x: 25.1, y: 1.85, z: 0.03, b: 3.9, h: 1.95 }, { name: 'auge', m: f.m.clone(), x: 1.7, y: 1.5, z: 0.23, b: 1.3, h: 1.3 }); }); }
   // Mr. Pickles is looked for on every second lamp
   LAMPEN.forEach(([x, z], i) => { if (i % 2) return; const f = zelle(x, z); f.in(x, BORD, z, i * 1.1 + 1.57, () => { bilder.push({ name: i % 4 ? 'frau' : 'pickles', m: f.m.clone(), x: 0, y: 1.62, z: 0.095, b: 0.36, h: 0.54, schief: (i % 3 - 1) * 0.06 }); f.k(-0.17, 0.17, 1.36, 1.88, 0.05, 0.09, F('#d8cdb4'), S.putz); }); });
-  // the police car: light bar, blue stripe
-  for (const [typ, x, z, a] of AUTOS_B) if (typ === 'polizei') zelle(x, z).in(x, 0, z, a, (f) => { f.k(-0.42, -0.2, 1.5, 1.64, -0.55, 0.55, F('#1d2430'), S.lack, '', 0.04); for (const s of [-1, 1]) { f.k(-0.4, -0.22, 1.56, 1.7, s > 0 ? 0.1 : -0.52, s > 0 ? 0.52 : -0.1, F(s > 0 ? '#e0322a' : '#2f6fe0'), S.leucht, '', 0.03); f.k(-1.9, 1.6, 0.52, 0.64, s * 0.965 - 0.006, s * 0.965 + 0.006, F('#2f5fb0'), S.lack); } });
   // delivery vans carry their firm
   AUTOS_B.forEach(([typ, x, z, a], i) => { if (typ !== 'transporter') return; const f = zelle(x, z); for (const s of [0, Math.PI]) f.in(x, 0, z, a + s, () => bilder.push({ name: i % 2 ? 'tafel_bean' : 'tafel_helios', m: f.m.clone(), x: s ? 0.75 : -0.75, y: 1.62, z: 1.06, b: 2.6, h: 1.3 })); });
 }

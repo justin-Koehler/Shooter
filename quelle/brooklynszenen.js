@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { S, F, lcg } from './brooklynform.js';
 import { B, EISEN, eul, scholle } from './brooklynriss.js';
-import { BORD, H0, HS, HAEUSER, AUTOS_B, SEDAN, SZENEN_B, WAGEN_B, lage } from './brooklynplan.js';
+import { BORD, H0, HS, HAEUSER, AUTOS_B, SZENEN_B, WAGEN_B, lage } from './brooklynplan.js';
 
 const ORANGE = '#f28a1e', WEISS = '#f4ecdc', PETROL = '#176064', ROT = '#d9432c', STAHL = '#b9bfc2', DUNKEL = '#1a1626';
 const haus = (id) => { const h = HAEUSER.find((q) => q.id === id); return { h, m: eul(h.x, 0, h.z, lage(h).a) }; };
@@ -13,12 +13,6 @@ const zeichen = (f, t, x, y, z, h, d, farbe, st) => { for (const p of ZUG[t]) fo
 const rad = (f, x, y, z, r, b, farbe = '#202225') => f.mit(eul(x, y, z, 0, Math.PI / 2), () => { f.zyl(0, 0, -b, b, r, r, 14, F(farbe), S.stoff, 'ou'); f.zyl(0, 0, -b - 0.02, b + 0.02, r * 0.55, r * 0.55, 10, F(STAHL), S.metall, 'ou'); });
 const kegel = (f, x, z) => { f.k(x - 0.2, x + 0.2, 0, 0.05, z - 0.2, z + 0.2, F(EISEN), S.stoff, 'u'); f.zyl(x, z, 0.05, 0.28, 0.15, 0.105, 12, F(ORANGE), S.lack, ''); f.zyl(x, z, 0.28, 0.42, 0.105, 0.075, 12, F(WEISS), S.lack, ''); f.zyl(x, z, 0.42, 0.62, 0.075, 0.03, 12, F(ORANGE), S.lack); };
 
-// open car door in the space of limousine(): s side, x0..x1 opening, hinged at x1
-function tuer(f, s, x0, x1, farbe, w) {
-  const z = s * 0.968, a = (y0, y1, c, u0 = x0, u1 = x1, o = 0) => f.k(u0, u1, y0, y1, Math.min(z, z + s * (0.012 + o)), Math.max(z, z + s * (0.012 + o)), F(c), S.stoff);
-  a(0.36, 0.92, DUNKEL); a(0.44, 0.62, '#7a3a3a', x0 + 0.05, x1 - 0.16, 0.01); a(0.62, 0.92, '#8f4a40', x0 + 0.05, x0 + 0.3, 0.01);
-  f.mit(eul(x1, 0, z, s * (Math.PI + w)), () => { const l = x1 - x0, i = s; f.k(0, l, 0.32, 0.93, -0.04, 0.04, F(farbe), S.lack, '', 0.03); f.k(0.08, l - 0.06, 0.4, 0.86, i > 0 ? 0.04 : -0.06, i > 0 ? 0.06 : -0.04, F('#4a3444'), S.stoff); f.stab([0.04, 0.93, 0], [0.26, 1.38, 0], 0.045, F(farbe), S.lack); f.stab([0.26, 1.38, 0], [l - 0.06, 1.38, 0], 0.045, F(farbe), S.lack); f.stab([l - 0.06, 1.38, 0], [l - 0.02, 0.93, 0], 0.045, F(farbe), S.lack); f.quad([0.08, 0.94, 0], [l - 0.06, 0.94, 0], [l - 0.09, 1.36, 0], [0.27, 1.36, 0], F('#8fc0d0'), S.glas, [0, 0, 1]); f.quad([0.08, 0.94, 0], [l - 0.06, 0.94, 0], [l - 0.09, 1.36, 0], [0.27, 1.36, 0], F('#8fc0d0'), S.glas, [0, 0, -1]); });
-}
 function koffer(f, c, offen) {
   if (!offen) { f.k(-0.36, 0.36, 0.05, 0.6, -0.13, 0.13, F(c), S.lack, '', 0.05); for (const x of [-0.2, 0.2]) f.k(x - 0.035, x + 0.035, 0.045, 0.605, -0.14, 0.14, F('#f0c060'), S.stoff); f.stab([-0.1, 0.6, 0], [-0.1, 0.72, 0], 0.03, F(EISEN), S.metall); f.stab([0.1, 0.6, 0], [0.1, 0.72, 0], 0.03, F(EISEN), S.metall); f.stab([-0.115, 0.72, 0], [0.115, 0.72, 0], 0.035, F(EISEN), S.metall); return; }
   f.k(-0.42, 0.42, 0, 0.16, -0.3, 0.3, F(c), S.lack, '', 0.03); f.k(-0.37, 0.37, 0.16, 0.17, -0.25, 0.25, F('#5a3a4a'), S.stoff); f.mit(eul(0, 0.14, -0.31, 0, -1.9), () => f.k(-0.42, 0.42, 0, 0.12, 0, 0.58, F(c), S.lack, '', 0.03));
@@ -26,9 +20,9 @@ function koffer(f, c, offen) {
 }
 function autos(zelle, b, d) {
   for (const [typ, x, z, a] of AUTOS_B) {
-    if (typ === 'taxi' && z > 30) zelle(x, z).in(x, 0, z, a, (f) => { for (const s of [1, -1]) tuer(f, s, -1.02, -0.18, SEDAN.taxi, 1.1); f.in(-1.15, 0, 1.75, 0.5, () => koffer(f, '#2f7f8a')); f.in(-2.5, 0, 1.75, -0.5, () => koffer(f, ROT, true)); });
+    if (typ === 'taxi' && z > 30) zelle(x, z).in(x, 0, z, a, (f) => { f.in(-1.15, 0, 1.75, 0.5, () => koffer(f, '#2f7f8a')); f.in(-2.5, 0, 1.75, -0.5, () => koffer(f, ROT, true)); });
     if (typ !== 'polizei') continue;
-    zelle(x, z).in(x, 0, z, a, (f) => { for (const s of [1, -1]) tuer(f, s, -0.16, 0.84, SEDAN.polizei, 1.15); kegel(f, -3.3, 0.6); kegel(f, -3.4, -0.7); f.in(0.7, 0, 1.9, 0.6, () => { f.zyl(0, 0, 0, 0.05, 0.17, 0.16, 12, F('#22304e'), S.stoff); f.zyl(0, 0, 0.05, 0.13, 0.13, 0.15, 12, F('#22304e'), S.stoff); f.k(-0.04, 0.04, 0.07, 0.12, 0.13, 0.16, F('#f0c060'), S.metall); }); });   // a cap left on the road
+    zelle(x, z).in(x, 0, z, a, (f) => { kegel(f, -3.3, 0.6); kegel(f, -3.4, -0.7); f.in(0.7, 0, 1.9, 0.6, () => { f.zyl(0, 0, 0, 0.05, 0.17, 0.16, 12, F('#22304e'), S.stoff); f.zyl(0, 0, 0.05, 0.13, 0.13, 0.15, 12, F('#22304e'), S.stoff); f.k(-0.04, 0.04, 0.07, 0.12, 0.13, 0.16, F('#f0c060'), S.metall); }); });   // a cap left on the road
     b.in(x, 0, z, a, () => { for (const s of [-1, 1]) { b.weg(B.blinken, s > 0 ? 0 : 0.5, 1.1, 0, [0, 0, 0], () => b.k(-0.43, -0.19, 1.55, 1.74, s > 0 ? 0.08 : -0.54, s > 0 ? 0.54 : -0.08, F(s > 0 ? '#ff3326' : '#3b86ff'), S.leucht, 'u', 0.03)); } });
     const c = Math.cos(a), s = Math.sin(a); for (const e of [-1, 1]) d.schein(x - 0.31 * c + e * 0.31 * s, 1.66, z + 0.31 * s + e * 0.31 * c, 1.5, e > 0 ? '#ff3a2a' : '#3f7dff', 1.1, e > 0 ? 0 : 0.5);
   }
