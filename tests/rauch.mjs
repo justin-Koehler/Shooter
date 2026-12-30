@@ -18,7 +18,7 @@ const srv = http.createServer((q, a) => {
 const port = srv.address().port;
 const ziel = path.join(wurzel, 'tests/bilder');
 fs.mkdirSync(ziel, { recursive: true });
-const ansichten = process.argv.slice(2).length ? process.argv.slice(2) : ['start=zeit=abend'];
+const ansichten = process.argv.slice(2).length ? process.argv.slice(2) : ['start=zeit=abend', ...['niedrig', 'mittel', 'hoch'].map((q) => `offen_${q}=stadt=brooklyn&karte=gross&modus=offen&intro=0&stufe=${q}`)];   // the graphics card's own complaints count too: a missing texture lets whole streets vanish without any other error
 const breit = parseInt(process.env.BREIT || '1280'), hoch = parseInt(process.env.HOCH || '720');
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let schlecht = 0;
@@ -27,9 +27,9 @@ for (const a of ansichten) {
   const s = await b.newPage({ viewport: { width: breit, height: hoch }, hasTouch: !!process.env.TOUCH, isMobile: !!process.env.TOUCH });
   const fehler = [];
   s.on('pageerror', (e) => fehler.push('Seitenfehler: ' + e.message));
-  s.on('console', (m) => { if (m.type() === 'error' && !/404|Failed to load resource/.test(m.text())) fehler.push('Konsole: ' + m.text()); });
+  s.on('console', (m) => { if ((m.type() === 'error' && !/404|Failed to load resource/.test(m.text())) || /GL_INVALID|INVALID_OPERATION/.test(m.text())) fehler.push('Konsole: ' + m.text()); });
   const t0 = Date.now();
-  await s.goto(`http://localhost:${port}/?${process.env.MENUE ? "intro=0&" : "auto=1&"}stufe=${process.env.STUFE || 'hoch'}&${par}`);
+  await s.goto(`http://localhost:${port}/?${process.env.MENUE ? "intro=0&" : "auto=1&"}${par}&stufe=${process.env.STUFE || 'hoch'}`);
   await s.waitForFunction('window.__bereit === true', null, { timeout: parseInt(process.env.LADEZEIT || '240000') });
   const warten = parseInt(process.env.WARTEN || '1500');
   await s.waitForTimeout(warten);
@@ -39,7 +39,7 @@ for (const a of ansichten) {
   await s.screenshot({ path: path.join(ziel, name + '.png'), timeout: 180000 });   // langsam, wenn Blender nebenher rechnet
   console.log(name, JSON.stringify(info), `${Date.now() - t0} ms`);
   if (info.fehler) fehler.push(info.fehler);
-  for (const f of fehler) console.log('  !!', f);
+  for (const f of new Set(fehler)) console.log('  !!', f);
   schlecht += fehler.length;
   await s.close();
 }
