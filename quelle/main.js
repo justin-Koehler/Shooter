@@ -2465,7 +2465,7 @@ async function start() {
         selbstbild.gruppe.traverse((o) => { if (o.isSprite) o.visible = false; });   // no name tag over your own head
       }
       schuss.halter.visible = s < 0.5 && lauf.art !== 'menue';
-    } else { selbstbild.zeige(null, dt); if (selbstFigur) selbstFigur.visible = false; schuss.halter.visible = lauf.art !== 'menue'; }   // no gun in the main menu
+    } else { selbstbild.zeige(null, dt); if (selbstFigur) selbstFigur.visible = false; schuss.halter.visible = lauf.art !== 'menue' && !(offen && offen.an && offen.ohneHaende); }   // no gun in the main menu
     filmSchritt(dt); if (offen && offen.an) offen.kamera(dt); if (regie.an && held.tot) regie.ende(true); if (regie.an) regie.begleite(dt);
     himmelBild(dt, imMenue);
     if (bild.fx.includes('puls')) rissPuls.value = 0.35;
