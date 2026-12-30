@@ -36,6 +36,7 @@ import { PlatzLauf, PlatzGast } from './platzlauf.js';
 import { InfinityLauf, SPEICHER as INFINITY_SPEICHER } from './infinityspiel.js';
 import { leseSeed, liesRekord as liesInfinity } from './infinity.js';
 import { merkeBasis, wendeKarten } from './infinity_karten.js';
+import { Infinitybild, putzroboter, echoFigur } from './infinitybild.js';
 import { finisherZiel, angeschlagen, finisherSpruch, FINISHER } from './finisher.js';
 import { Axt, AXT, gross, geblockt } from './axt.js';
 import { sterne as sterneVon, sternText } from './sterne.js';
@@ -649,12 +650,18 @@ async function start() {
   const plaza = new PlatzLauf(platzD({ fern: (m) => { if (koop.wirt()) netz.sende('pl', m); },
     gefuehl: (art) => { const f = platzFx[art]; if (!f) return; gefuehl.beben(f[0]); gefuehl.kick(f[0]); if (f[1]) gefuehl.ton(f[1]); } }));
   // Infinity (infinityspiel.js): one player, Funke
-  const infinity = new InfinityLauf(platzD({ gefuehl: plaza.d.gefuehl, brenner, anwenden: infAnwenden,
+  const infBild = new Infinitybild(scene);
+  const infinity = new InfinityLauf(platzD({ gefuehl: plaza.d.gefuehl, brenner, blaster, anwenden: infAnwenden, bild: infBild,
     marke: (m) => { lauf.marke = m; const L = gefecht.bild.marken; L.length = 0; if (m) L.push({ x: m[0], z: m[1] }); },   // with the light column
-    zone: (x, z, r, drin) => heldenbild.ring(x, z, r, drin ? [0.3, 1, 0.55] : [1, 0.75, 0.2], 1.1, 0.1),
+    zone: (x, z, r, farbe, dauer = 0.7) => heldenbild.ring(x, z, r, farbe, dauer, 0.1),
+    schade: (w, x, z) => gefecht.eigenAua.push({ typ: 'spielerTreffer', schaden: w * schlacht.staerke, x, z, art: 'feuer' }),
+    knallBild: (x, z, r) => { gefecht.bild.explosion(x, 0.8, z, r / 4); gefecht.bild.knall.zeige(x, 1, z, r * 0.3, 1); klang.explosion(Math.hypot(x - spieler.k.x, z - spieler.k.z) / 25, 1); },
+    strahl: (x, y, z, g) => infBild.strahl(x, y, z, g.k.x, g.k.y + g.a.h * 0.6, g.k.z),
+    figur: (n) => (n === 'putz' ? putzroboter : () => echoFigur(mHelden && mHelden.held_funke)), bossMusik: (an) => { lauf.scheinboss = an; },
+    sag: (t) => { stimme.sag('funke', t, 'leise'); anzeige.hinweis(t, 3); }, gewehrSchaden: () => FUNKE.gewehr.schaden * brenner.faktor,
     mitAxt: () => waffe === 'axt', zeit: (n) => setzeZeit(url.get('zeit') || n),
     seed: () => leseSeed(url.get('seed'), Date.now()), wahlMenue: (...a) => menue.wahl(...a), knall: (x, y, z, K) => flaschenKnallt(x, y, z, K),
-    tat: (art) => tat(art), imSlide: () => slideUhr > 0 }));
+    imSlide: () => slideUhr > 0 }));
   let platz = plaza;   // the run that is on: plaza waves or Infinity
   const platzGast = new PlatzGast(platzD({ sende: (m) => { if (koop.gast()) netz.sende('pl', m); } }));
   netz.an('pl', (m) => { if (koop.wirt() && lauf.platz) platz.vomGast(m); else if (lauf.art === 'mit') platzGast.nachricht(m); });
@@ -664,7 +671,7 @@ async function start() {
     menue.haupt({
       kampagne: st === 0 ? `${KAPITEL.length > 1 ? KAPITEL.length + ' chapters' : 'Chapter 1 · ' + KAPITEL[0]}, ${MISSIONEN.length} missions: Funke against the Steel Legion` : st >= MISSIONEN.length ? 'Completed – replay missions' : `Continue with mission ${st + 1}: ${MISSIONEN[st].titel}`,
       wellen: bw ? `Best: wave ${bw} · ${bp.toLocaleString('en-US')} points` : 'Hold the city as long as you can',
-      infinity: (() => { const r = liesInfinity(merk.hol(INFINITY_SPEICHER)); return r.ebene ? `Best: level ${r.ebene} · ${r.punkte.toLocaleString('en-US')} points` : '30 cards, a boss every fifth level, get out in time'; })(),
+      infinity: (() => { const r = liesInfinity(merk.hol(INFINITY_SPEICHER)); return r.ebene ? `Best: level ${r.ebene} · ${r.punkte.toLocaleString('en-US')} points` : 'Choose your portals, build something absurd, get out in time'; })(),
       platz: (() => { const w = parseInt(merk.hol('platzRekord') || '0', 10) || 0, p = parseInt(merk.hol('platzPunkte') || '0', 10) || 0; return w ? `Best: wave ${w}${p ? ` · ${p.toLocaleString('en-US')} points` : ''}` : 'Wave after wave, each one harder'; })(),
     });
   };
@@ -704,7 +711,7 @@ async function start() {
       lauf.platz = platz.beginne(opt.welle || 0);
       verkehr.raeumen = true;
       setzeZeit(url.get('zeit') || 'abend');
-      anzeige.ziel(art === 'infinity' ? 'One task per level, one card after it. A boss every fifth level opens the way out.' : 'Plaza waves – use the cover and the high point. Every wave is harder.');
+      anzeige.ziel(art === 'infinity' ? 'Win the room, take a card, choose a portal. The way out opens after every tenth level.' : 'Plaza waves – use the cover and the high point. Every wave is harder.');
     } else if (art === 'aegis') {
       // the new enemies one after another, on the plaza with its cover
       if (!startOrt()) spieler.setzeOrt(0, 10, 0);
@@ -1301,7 +1308,7 @@ async function start() {
       brenner.treffer();   // jeder Treffer heizt das Gewehr
       if (prall) tat('abpraller');
       if (slideUhr > 0 && brenner.trefferImSlide()) tat('rutschen');
-      if (lauf.platz && platz.gewehrTreffer) platz.gewehrTreffer(voll, blaster.magazin);
+      if (lauf.platz && platz.gewehrTreffer) platz.gewehrTreffer(voll, z.robot.g, prall);
     } else if (z.schiff) { anzeige.treffer(false, z.tot); klang.marker(z.tot); }
     else if (z.ding) { anzeige.treffer(false, false); klang.marker(false); }
   };
@@ -1528,7 +1535,7 @@ async function start() {
       _r.set(1, 0, 0).applyQuaternion(kamera.quaternion); _u.set(0, 1, 0).applyQuaternion(kamera.quaternion);
       const w = Math.random() * 6.283, a = Math.sqrt(Math.random()) * blaster.streuung * (zielt ? FUNKE.gewehr.visier.streu : 1);
       _d.addScaledVector(_r, Math.cos(w) * a).addScaledVector(_u, Math.sin(w) * a).normalize();
-      const fall = kraefte.funkeSchaden(), sf = schussFaktor(blaster.magazin + n - k) * (lauf.platz && platz.schussF ? platz.schussF(blaster.magazin + n - k) : 1);   // Bibel: der letzte Schuss trifft härter
+      const fall = kraefte.funkeSchaden(), sf = schussFaktor(blaster.magazin + n - k);   // Bibel: der letzte Schuss trifft härter
       const fl = flaschen.liste.length ? flaschen.strahl(kamera.position, _d) : null;
       const vorS = gefecht.schlacht.schadenSumme;
       const z = gefecht.feuer(_o.copy(kamera.position), _d, (w, t) => fall(w, t) * sf, FUNKE.gewehr);
@@ -1538,6 +1545,7 @@ async function start() {
       gewehrTrifft(z, false);
       if (z.prall) {
         const p = z.prall;
+        if (lauf.platz && platz.abprall) platz.abprall(z.punkt.x, z.punkt.y, z.punkt.z);
         schuss.feuer(z.punkt, p.punkt, p.normale, p.kasten, p.robot ? (p.tot ? 2 : 1) : 0, true); schuss.funkenWurf(z.punkt, z.normale, 5, FEUER, 5);
         const w = flaschen.liste.length ? flaschen.strahl(z.punkt, _u.copy(p.punkt).sub(z.punkt).normalize()) : null;
         if (w && w.t < p.weit + 0.3) { const q = flaschen.platzt(w.f); flaschenKnallt(q.x, q.y, q.z, brenner.knall()); }
@@ -1709,6 +1717,7 @@ async function start() {
       // Kampagne
       // Plaza waves (platzlauf.js): themes, beacon, combo, upgrades between waves
       if (lauf.platz && !lauf.tot) platz.schritt(dt);
+      if (lauf.platz && platz === infinity) infBild.schritt(dt, infinity.P.wunder, schlacht.gegner, spieler.k);
       if (lauf.aegis && !lauf.tot) aegisLauf.schritt(dt);
       // the music listens to the situation: robots near, shots, boss, ultimate (layer changes wait for the bar)
       musikUhr -= dt;
@@ -1716,7 +1725,7 @@ async function start() {
       if (musikUhr <= 0) {
         musikUhr = 0.25; let nah = Infinity;
         for (const g of gefecht.schlacht.gegner) if (g.leben > 0 && g.zustand !== 'tot') nah = Math.min(nah, Math.hypot(g.k.x - spieler.k.x, g.k.z - spieler.k.z));
-        musik.lage({ boss: gefecht.bosse.length > 0, ulti: grossAn(), kampf: klang.ctx && klang.letzterSchuss ? klang.ctx.currentTime - klang.letzterSchuss : Infinity, nah });
+        musik.lage({ boss: gefecht.bosse.length > 0 || !!lauf.scheinboss, ulti: grossAn(), kampf: klang.ctx && klang.letzterSchuss ? klang.ctx.currentTime - klang.letzterSchuss : Infinity, nah });
       }
       if (grossAn() !== warUlti) {
         warUlti = !warUlti;

@@ -46,6 +46,7 @@ export class Gefecht {
     this.lbild = new Landungsbild(o.scene, this.bild.rauch, o.schuss, o.modelle);
     this._schiffWeg = [];
     this.uhr = 0;
+    this.eigenAua = [];           // hits on the player from outside the battle (Infinity: fire, blasts): { schaden, x, z, art }
     this.abreissbar = [];         // plaza cover boxes the Breaker may tear down (main.js fills it)
   }
 
@@ -111,7 +112,7 @@ export class Gefecht {
 
   // Alles vom Feld nehmen (Mission vorbei, Modus gewechselt).
   raeume() {
-    this.schlacht.gegner.length = 0; this.schlacht.geschosse.length = 0;
+    this.schlacht.gegner.length = 0; this.schlacht.geschosse.length = 0; this.eigenAua.length = 0;
     this.bosse.length = 0; this.arena = null; this.schlacht.trupp.wissen = null;   // nobody remembers where you were before
     this.dinge.leeren();
     this.bild.leeren();
@@ -467,6 +468,7 @@ export class Gefecht {
     if (P && !P.tot && !this.fern) for (const e of this.dinge.schritt(P, 0)) { B.entferne(e.ding); if (e.typ === 'gesammelt') { if (this.gefuehl) this.gefuehl.aufsammeln(e.ding.art, e.ding, true); else K.sammeln(); e.partner = true; aus.push(e); } }
     this.held.schritt(dt);
     this._schiffe(dt, aus, weit);
+    if (this.eigenAua.length) for (const e of this.eigenAua.splice(0)) this._aua(e, aus, k);
     if (this.physik) this._physik(dt, aus, weit);
     B.schritt(dt, S, this.kamera, this.bosse, this.arena, this.licht === undefined ? 1 : this.licht);
     if (this.arena && !this.arena.zu && B.boss.hoch < 0.02 && !this.bosse.length) this.arena = null;

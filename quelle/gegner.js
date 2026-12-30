@@ -154,6 +154,7 @@ export class Schlacht {
     if (g.offen > 0 && !kopf && !g.boss) kern = true;   // Gegenfeuer: der Kern liegt offen
     let w = schaden * (this.mehr || 1) * (kern ? g.a.kern || 1.5 : kopf ? g.a.kopf : 1);   // mehr: the hero's damage upgrades (plaza waves)
     if (g.frost) w *= KAELTE.bonus;
+    if (this.wandle) w = this.wandle(g, w, kopf || kern);   // Infinity: marks and laws (infinity_wunder.js)
     if (g.boss) { w = g.boss.treffer(w, kern, wucht, teil); if (w <= 0) { g.getroffen = 0.06; return; } }
     g.ruhe = 0;
     // Schild fängt zuerst
@@ -195,6 +196,7 @@ export class Schlacht {
   // Gegenfeuer: Wand durch (x, z) mit Normale (nx, nz), Breite b, Dauer t
   // burning ground (Funke's grenade, flamethrower): round patches; robots inside catch fire
   feuerfeld(x, z, r, t, dps = 0) { const f = { x, z, r, t, dps }; (this.felder || (this.felder = [])).push(f); return f; }
+  // feind: fire a robot left behind – it burns the player, not the robots
   imFeuer(x, z) { return !!this.felder && this.felder.some((f) => Math.hypot(x - f.x, z - f.z) < f.r); }
   // pressure blast: drive a patch forward along (nx, nz) by 'weit' metres
   schiebeFeuer(f, nx, nz, weit) { f.x += nx * weit; f.z += nz * weit; f.t = Math.max(f.t, 2); }
@@ -275,6 +277,7 @@ export class Schlacht {
     const n = Math.hypot(dx, dy, dz) || 1;
     const ku = { x, y, z, vx: dx / n * tempo, vy: dy / n * tempo, vz: dz / n * tempo, schaden: schaden * this.staerke, rest: art === 'rakete' ? 6 : 3, art: art || 'bolzen', ziel: falsch || (sp.partner ? sp : null) };
     this.geschosse.push(ku);
+    if (g.marken && this.nachSchuss) this.nachSchuss(g, ku);
     if (this.neuGeschosse) this.neuGeschosse.push({ s: ku, nr: g.nr });
     this.e.push({ typ: 'schuss', g, x, y, z, art: art || 'bolzen' });
   }
@@ -411,7 +414,7 @@ export class Schlacht {
       if (g.zustand === 'weg') { this.gegner.splice(i, 1); e.push({ typ: 'abgelaufen', g }); continue; }   // gone without a fight (the Engineer's turret, a Goliath you slipped past)
       g.imFeld = false;
       if (this.felder && this.felder.length) for (const f of this.felder) {
-        if (Math.hypot(k.x - f.x, k.z - f.z) >= f.r) continue;
+        if (f.feind || Math.hypot(k.x - f.x, k.z - f.z) >= f.r) continue;
         this.zuende(g, 3);
         if (f.dps > 0 && g.leben > 0 && !g.imFeld) {
           // the grenade's patch burns with its own damage (the 3 s afterburn starts when the robot leaves)

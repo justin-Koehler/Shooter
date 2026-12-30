@@ -164,13 +164,16 @@ body:not(.handy) #hud.axt #waffe-bild { display: block; width: 120px; height: 48
 
 /* upgrades between waves: three cards side by side */
 #m-gabe { width: min(980px, 92vw); align-self: center; }
-#m-gabe.an { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-#m-gabe h2 { grid-column: 1 / -1; text-align: center; margin-bottom: 14px; } #m-gabe h2::after { margin: 8px auto 0; background: linear-gradient(90deg, transparent, var(--gold), transparent); width: 260px; }
+#m-gabe.an { display: grid; grid-template-columns: repeat(var(--spalten, 3), 1fr); gap: 16px; }
+#m-gabe > p { grid-column: 1 / -1; text-align: center; margin: -8px 0 4px; } #m-gabe h2 { grid-column: 1 / -1; text-align: center; margin-bottom: 14px; } #m-gabe h2::after { margin: 8px auto 0; background: linear-gradient(90deg, transparent, var(--gold), transparent); width: 260px; }
 #m-gabe > button, #m-gabe > button.haupt { transform: none; min-height: clamp(150px, 26vh, 230px); display: flex; flex-direction: column; justify-content: flex-end; padding: 20px; color: #fff; background: linear-gradient(0deg, rgba(13, 18, 32, 0.95), rgba(30, 36, 56, 0.82)); border: 2px solid rgba(255, 255, 255, 0.28); border-radius: 10px; }
 #m-gabe > button > *, #m-gabe > button.haupt > * { transform: none; } #m-gabe > button b, #m-gabe > button.haupt b, #m-gabe > button.haupt:hover b { color: #fff; } #m-gabe > button small, #m-gabe > button.haupt small, #m-gabe > button.haupt:hover small, #m-gabe > button.haupt:focus-visible small { color: #d8d0c2; font-size: 15px; }
 #m-gabe > button::before, #m-gabe > button::after { display: none; }
 #m-gabe > button:hover, #m-gabe > button:focus-visible, #m-gabe > button.haupt:hover, #m-gabe > button.haupt:focus-visible { transform: translateY(-6px); padding: 20px; border: 2px solid var(--gold); background: linear-gradient(0deg, rgba(30, 28, 38, 0.96), rgba(70, 56, 44, 0.86)); box-shadow: 0 0 28px rgba(255, 211, 106, 0.3); }
 #m-gabe > button:focus-visible b, #m-gabe > button.haupt:focus-visible b { color: #fff; }
+/* Infinity: the rarity of a card colours its edge and its first line */
+#m-gabe > button.rang { border-color: var(--rang); border-top-width: 8px; } #m-gabe > button.rang small.art, #m-gabe > button.rang:hover small.art, #m-gabe > button.rang:focus-visible small.art { color: var(--rang); }
+#m-gabe > button.rang:hover, #m-gabe > button.rang:focus-visible { border-color: var(--rang); border-top-width: 8px; }
 @media (max-width: 700px) { #m-gabe.an { grid-template-columns: 1fr; } #m-gabe > button { min-height: 0; } }
 
 /* hero: large figure on the right, warm rim light */

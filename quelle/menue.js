@@ -153,12 +153,13 @@ export class Menue {
     $('b-nochmal').dataset.a = d.nochmal || 'wellen'; $('b-nochmal').style.display = d.nochmal === '' ? 'none' : '';   // '': co-op guest, the host starts again
   }
 
-  // Infinity: cards or the way out, in the same panel as the plaza's upgrades. liste: [{ w, name, text, art?, stand?, haupt? }]
+  // Infinity: cards or the way out, in the same panel as the plaza's upgrades. liste: [{ w, name, text, art?, stand?, haupt?, rang?: { farbe } }]
   wahl(titel, text, liste) {
     const p = document.createElement('p'); p.textContent = text;
     $('gabe-titel').textContent = titel;
+    $('m-gabe').style.setProperty('--spalten', liste.length > 4 ? 3 : Math.max(2, liste.length));
     $('m-gabe').replaceChildren($('gabe-titel'), p, ...liste.map((x) => {
-      const b = document.createElement('button'); b.dataset.a = 'inf'; b.dataset.w = x.w; if (x.haupt) b.className = 'haupt';
+      const b = document.createElement('button'); b.dataset.a = 'inf'; b.dataset.w = x.w; if (x.haupt) b.className = 'haupt'; if (x.rang) { b.classList.add('rang'); b.style.setProperty('--rang', x.rang.farbe); }
       const teil = (tag, t, kl) => { if (!t) return; const n = document.createElement(tag); n.textContent = t; if (kl) n.className = kl; b.append(n); };
       teil('small', [x.art, x.stand].filter(Boolean).join(' · '), 'art'); teil('b', x.name); teil('small', x.text);
       return b;
@@ -167,6 +168,7 @@ export class Menue {
 
   // between plaza waves: three upgrades to choose from
   gaben(liste, welle) {
+    $('m-gabe').style.setProperty('--spalten', 3);
     $('gabe-titel').textContent = `Wave ${welle} is coming – choose an upgrade`;
     $('m-gabe').replaceChildren($('gabe-titel'), ...liste.map((g, i) => {   // buttons straight in the panel: the panel's button style
       const b = document.createElement('button'), n = document.createElement('b'), t = document.createElement('small');
