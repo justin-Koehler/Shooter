@@ -96,15 +96,16 @@ Die Zahlen sind die vorgeschlagene Reihenfolge.
 Die Reihenfolge ist unser Vorschlag.
 | Nr. | Aufgabe | Zustand |
 |---|---|---|
-| 1 | Ballasts Schildfehler beheben, dann neu abstimmen ([KNOWN_BUGS](KNOWN_BUGS.md)) | nach Upload |
-| 2 | Stadt-Interaktionen von Ori und Chalk nach main (`claude/project-thread-7iuucc`) | nach Upload |
-| 3 | Funkes Waffenhaltung nach Lage (P0 von Justin) | nach Upload |
-| 4 | Prototyp Weltinteraktion mit Ballast und Funke, erster Auftrag [PAN-017](backlog/PAN-017-ballast-fahrzeugschild.md) | nach Upload |
-| 5 | Zerstörung: Aktionen für Ballast und Patch, Speichern beim Verlassen des Viertels | geplant |
-| 6 | Schwierigkeit: Spieltest je Stufe | geplant |
-| 7 | Training und F10: Heldenwechsel, Missionssprung, Regler für alle Helden | geplant |
-| 8 | SYNERGY: Dialoge, Feuerwache, Kombinationen, Wiederbelebungen, gemeinsame Ultimates | geplant |
-| | FRACTURE: Helden-Echos, Instabilität 0 bis 10 | **pausiert** |
+| 1 | Ballasts Schildfehler beheben, dann neu abstimmen ([KNOWN_BUGS](KNOWN_BUGS.md)) | nach Upload, behoben auf `claude/project-thread-7iuucc` |
+| 2 | Infinity nur mit den neuen Gegnern (Justin, 15:43), [PAN-018](backlog/PAN-018-infinity-neue-gegner.md) | nach Upload |
+| 3 | Stadt-Interaktionen von Ori und Chalk nach main (`claude/project-thread-7iuucc`) | nach Upload |
+| 4 | Funkes Waffenhaltung nach Lage (P0 von Justin) | nach Upload |
+| 5 | Prototyp Weltinteraktion mit Ballast und Funke, erster Auftrag [PAN-017](backlog/PAN-017-ballast-fahrzeugschild.md) | nach Upload |
+| 6 | Zerstörung: Aktionen für Ballast und Patch, Speichern beim Verlassen des Viertels | geplant |
+| 7 | Schwierigkeit: Spieltest je Stufe | geplant |
+| 8 | Training und F10: Heldenwechsel, Missionssprung, Regler für alle Helden | geplant |
+| 9 | SYNERGY: Dialoge, Feuerwache, Kombinationen, Wiederbelebungen, gemeinsame Ultimates | geplant |
+| | FRACTURE übriges: Helden-Echos, Instabilität 0 bis 10 | **pausiert** |
 
 ## AI Engineer
 | Vorrang | Aufgabe | Zustand |
