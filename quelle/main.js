@@ -12,6 +12,7 @@ import { baueWelt } from './welt.js';
 import { baueLichtbild } from './lichtbild.js';
 import { baueBrooklyn } from './brooklyn.js';
 import { bruchFuer, Bruchspiel } from './bruchspiel.js';
+import { Baelle, korbKaesten } from './baelle.js';
 import { platzAufbau, platzKaesten } from './platzaufbau.js';
 import { nutzeNetz, naechstesZiel } from './pfad.js';
 import { Leitlicht } from './leitlicht.js';
@@ -246,7 +247,7 @@ async function start() {
   const verkehr = new Verkehr(W.spuren, r, { dichte: mAutos ? S.verkehr : 0 });
   const fuhrpark = new Fuhrpark(scene, mAutos || {}, M, mAutos ? W.parken : [], verkehr, r, W, W.koll);
   const bruch = brooklyn && url.get('bruch') !== '0' ? bruchFuer(W.koll) : null;   // breakable things of the street (bruch.js)
-  let bruchspiel = null;
+  let bruchspiel = null, baelle = null;
   const raum = new Raum(W.koll);
   // empty plaza: cover and a high point, only switched on in that mode
   const platzStuecke = GB && lichthafen ? platzAufbau(GB.start) : [], platzKoll = platzKaesten(platzStuecke);
@@ -367,7 +368,7 @@ async function start() {
   const stelleDinge = () => {
     const P = gefecht.physik;
     if (!P) return;
-    if (bruchspiel) { bruchspiel.stelleLose(); return; }
+    if (bruchspiel) { bruchspiel.stelleLose(); if (baelle) baelle.aufstellen(P); return; }
     P.leeren('dinge');
     if (!GB) for (const d of strassendinge(freiIm(raum, GRENZE), zufall(4711))) P.ding(d.art, d.x, d.y, d.z, d.gier);
     gefecht.pbild.dinge(P.dinge);
@@ -452,7 +453,7 @@ async function start() {
   if (url.get('physik') !== '0') {
     ladeJolt(() => import(new URL('./heldenphysik.js', import.meta.url).href)).then((J) => {
       const P = new Physik(J, { max: handy ? 36 : 90, koerper: W.koll.length + 1500 });
-      P.welt(bruch ? [...W.koll, ...bruch.feste] : W.koll, 1200, raum.gruben);
+      P.welt([...W.koll, ...(bruch ? bruch.feste : []), ...(baelle ? korbKaesten() : [])], 1200, raum.gruben);
       gefecht.physikAn(P, new Physikbild(scene, handy));
       stelleDinge();
       spiel.physik = P;
@@ -1509,6 +1510,7 @@ async function start() {
   const BAU_SPERRE = [77, 133].flatMap((z) => [-4.5, -1.5, 1.5, 4.5].map((x) => ({ x, z })));
   let waffe = 'gewehr', feuerAlt = false, axtGier = null, axtNick = null, duell = null, schulter = 0, weichBahn = null, axtGlut = 0;
   bruchspiel = spiel.bruch = bruch ? new Bruchspiel({ scene, bruch, raum, luft, gefecht, klang, schuss, spieler, anzeige, brenner, lauf, schattenNeu: () => { if (W.fest) W.fest.neu(); }, stufe: () => spiel.stufe, held, schlag: () => bild.schlag(), stil: (name) => stilRuf(name), axtHitze: () => (waffe === 'axt' ? axtGlut : 0), axtKuehle: (f) => { axtGlut = Math.max(0, axtGlut - f); } }) : null;
+  baelle = spiel.baelle = brooklyn ? new Baelle({ klang, schuss, anzeige, gefecht }) : null;   // the basketballs (baelle.js)
   // rescue moments (ereignisse.js 'rettung'): now and then a burning car with someone trapped – in fights and in the city
   let rettUhr = 25;
   ereignisse.w.gerettet = () => { lauf.gerettet = (lauf.gerettet || 0) + 1; held.heile(20); klang.sammeln(); anzeige.hinweis('Saved! +20 health', 1.8); stimme.sag('funke', 'Got you. Run – that way, away from the street.', 'leise'); };
@@ -2155,6 +2157,7 @@ async function start() {
     }
 
     if (bruchspiel) bruchspiel.schritt(lauf.pause ? 0 : dt);
+    if (baelle) baelle.schritt(lauf.pause ? 0 : dt, gefecht.physik, spieler.flug || held.tot ? null : spieler.k);
     if (!imMenue) {
       // Gefecht: Roboter, Geschosse, Aufsammler
       if (eingabe.war('spray') && eingabe.aktiv && !spieler.gesperrt && !held.tot && schw.hat('recruit')) { kamera.getWorldDirection(_hd); if (sprays.spruehe(spiel.heldId, kamera.position, _hd, spieler.gier)) klang.zischen(0); }

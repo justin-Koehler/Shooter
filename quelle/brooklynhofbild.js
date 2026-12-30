@@ -1,7 +1,7 @@
 // Brooklyn: the vacant lot with the street court, its mural, and the back alley behind n3 (numbers: brooklynhof.js).
 import { S, F, lcg } from './brooklynform.js';
 import { BORD } from './brooklynplan.js';
-import { LOT, ZAUN, KORB, TRIBUENE, MASTEN, BALL, TONNEN, HINTEN, STAHLTOR } from './brooklynhof.js';
+import { LOT, ZAUN, KORB, TRIBUENE, MASTEN, TONNEN, HINTEN, STAHLTOR } from './brooklynhof.js';
 import { eul } from './brooklynriss.js';
 import { plakate } from './brooklynbilder.js';
 import { scheibe } from './brooklynzimmer.js';
@@ -127,7 +127,6 @@ export function baueHof(ort) {
   const { zelle, schilder, bilder, dunst } = ort, r = lcg(5), f = zelle(-34, -60), g = zelle(-52, -69);
   boden(f, g); korb(f, dunst); tribuene(f, bilder); for (const m of MASTEN) mast(f, m, dunst);
   for (const [i, [a, b]] of ZAUN.teile.entries()) f.in(a, BORD, ZAUN.front, 0, () => zaun(f, b - a, ZAUN.h, r, [i > 0, i < 2])); for (const [i, [a, b]] of ZAUN.seite.entries()) f.in(LOT.x0, BORD, a, Math.PI / 2, () => zaun(f, a - b, ZAUN.h, r, [i === 1, i === 0]));
-  { const [x, z] = BALL, R = 0.125, y = BORD + 0.03 + R; f.mit(eul(x, y, z, 0.5, 0.4, 0.3), () => { f.kugel(0, 0, 0, R, 12, F(ORANGE), S.stoff); for (const m of [eul(0, 0, 0), eul(0, 0, 0, 0, Math.PI / 2), eul(0, 0, 0, 0, 0, Math.PI / 2)]) f.mit(m, () => f.zyl(0, 0, -0.006, 0.006, R + 0.002, R + 0.002, 14, F(DUNKEL), S.stoff, '')); }); }
   f.in(LOT.x0, 0, LOT.z1, Math.PI / 2, () => f.in(0.45, 1.35, 0, 0, () => wandbild(f, 13.1, 15.2, schilder, bilder)));
   f.in(LOT.x1, 0, LOT.hinten, -Math.PI / 2, () => { bilder.push({ name: 'tag_moth', m: f.m.clone(), x: 5.4, y: 3.1, z: 0.02, b: 4.2, h: 2.0, schief: 0.05 }); });
   rueckwand(g, f, r, schilder, bilder);
