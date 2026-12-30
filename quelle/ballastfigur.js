@@ -9,7 +9,7 @@ const F = { blau: '#2b3f66', blauD: '#1b2742', gelb: '#f7b51d', gelbD: '#c98a12'
   haut: '#b97a55', bart: '#1c1715', grau: '#5a5552', papier: '#f6f0df', rosa: '#ff7fb4', rot: '#ff3b30', creme: '#e9dfc9', weiss: '#ffffff' };
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color();
 
-class Bau {
+export class Bau {
   constructor() { this.arten = {}; }
   // geo in die Sammlung der Art: an pos, gedreht um rot (XYZ), unten etwas dunkler
   dazu(art, farbe, geo, pos = [0, 0, 0], rot = [0, 0, 0], mass = [1, 1, 1]) {

@@ -75,3 +75,14 @@ Die Karten bauen auf dem überarbeiteten Funke auf (Abpraller, Powerslide, sechs
 - Eigene Startwerte, noch nicht von Menschen ausbalanciert: Medi 20 s mit 11 Leben/s, Buddy 22 s, Bumper 40 s, Dome 9 s (mit Nägeln bis 13 s) und 260 Schild, Mech 12 s mit 400 Panzerung.
 - Für Infinity liegen die Werte der Karten P1 bis P10 als `boni` bereit (`keineBoni()` in `patch.js`). Die Karten selbst gibt es noch nicht, Infinity und Lockdown starten weiter mit Funke.
 - Offen: Verbündete heilen und Geräte auf Ballast (erst mit Koop), wählbare leichte Kameraneigung an der Wand, wachsende Bauteile auf dem Rucksack im Bild anderer Spieler, eigene Stimme (bisher zwei Textzeilen zum Mech), Bildrate auf echter Grafikkarte.
+
+## Chalk (Prototyp mit vier Zeichnungen)
+
+**Stand · 30.12.2026.** Zweck: herausfinden, ob Zeichnen unter Gefechtsstress Spaß macht. Allein spielbar. Zeichenerkennung `quelle/chalkzeichen.js`, Regeln und alle Zahlen `quelle/chalk.js` (`CHALK`), Einbau `chalkspiel.js`, Bild und Anzeige `chalkbild.js`, Figur `chalkfigur.js` (ganz im Code). Tests: `tests/chalk.test.mjs`, im Browser `node tests/chalk_browser.mjs` (`BILDER=1` legt Bilder ab), Figurenbild `node werkzeuge/chalkbilder.mjs <ziel.png> [arme]`.
+
+- Vier Zeichnungen, je eine Aufgabe: Linie = WALL (Deckung), Kreis = BUBBLE (Schutz), Dreieck = BOUNCE (Bewegung), Stern = POP (Falle). Höchstens drei stehen, die älteste verblasst. Tasten 1 bis 4 bauen dasselbe ohne Malen, als Vergleich.
+- Außerdem: Scribbler mit nasser Farbe und Markierung, Farbvorrat, Slide, Radierer, Tag.
+- Testzeile unter dem Farbbalken: gemalt, erkannt, Zeit je Zeichnung, wie oft stattdessen Tasten. Verlangsamung beim Zeichnen gibt es absichtlich nicht.
+- Erkennung mit künstlich verwackelten Strichen, 500 je Form: bei stärkster Verzerrung Linie, Kreis, Stern 500, Dreieck 466. Mit echten Händen nicht gemessen. Wildes Gekritzel wird meist als Stern gelesen.
+- Eigene Startwerte (nicht aus der Vorgabe) sind in `CHALK` mit „eigen“ markiert, vor allem Reichweiten, Schaden beim Tod Markierter und Schaden des Radierers an Schilden.
+- Offen: Pfeil, Kreuz, Spirale, Rechteck, Ultimate (Doodle), Infinity-Karten, Mission „Out of Line“, Heldenkombinationen, Slide an Wänden, Ton anhören, Balance, Bildrate auf echter Grafikkarte, Malen auf einem echten Handy.
