@@ -44,7 +44,7 @@ Kranich Sen auf der Schulter, Papiertasche, Notizbuch, Gürtel mit Messingschnal
 Paper Cut: Papierklingen, Fächer im Nahkampf.
 
 ## Fähigkeiten
-Crease, Unfold, Paper Plane, A Thousand Shapes, Fold, SENBAZURU. Texte: `quelle/heldenkonfig.js`.
+Paper Cut, Unfold, Paper Plane, Fold, SENBAZURU. Texte: `quelle/heldenkonfig.js`.
 
 ## Animationen
 Ruhe: Papierformen lenken, Blatt falten. Lauf: fließend. Haltung: aufrecht. Vorhanden: Faltritual (`quelle/orifaltung.js`), Gang, Wind (`quelle/orifigur.js`). Offen: Drache mit Video der ganzen Ultimate.

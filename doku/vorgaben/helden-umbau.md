@@ -15,3 +15,14 @@ Justins Aussagen im Wortlaut. Der Zusatz in Klammern nennt nur, worauf er geantw
 - 19:05: „1. Die Zeit wird zäh beim Malen: Während du zeichnest, läuft alles etwas langsamer. Dann ist Zeichnen im Kampf ein cooler Moment und kein Stress. Seine Zeichnungen haben Charakter: Die Hand knackt mit den Knöcheln, bevor sie zupackt, der Stern grinst, kurz bevor er platzt.“
 
 Eigene Wahl: Die Hand malt man als Zacken (M oder W), das sind die Finger. Mit einem Mitspieler werden beim Malen nur Gegner in Chalks Nähe langsamer.
+
+## Ori
+Sonst gilt weiter (16:03): „ori ist immer papier und nie fähigkeiten ändern egal was ich sag“. Das hier sind seine ausdrücklichen Ausnahmen.
+- 18:32: „e soll werden statt die figuren das er die gegner zu kranichen faltet er soll auch die handbewegungen immer machen wenn er etwas faltet auch bei seiner ulti“
+- 18:33: „nein kein frosch“
+- 19:13: „ok knick weg dafür rückenwind“ (faltet er einen Gegner, ist der Papierflieger sofort wieder bereit)
+- 19:13: „und auch federleicht“ (in der Luft fällt er langsamer, solange er wirft)
+- 19:13: „das machen wir weg V, Plattfalten: Er schlägt mit dem Fächer und faltet fast besiegte Gegner platt.“
+- 19:14: „keins setze seine fähigkeiten um“ (keine weiteren Kombinationen)
+
+Vorschlag, von Justin nicht beantwortet: Kleine Gegner faltet E sofort, große erst, wenn sie fast besiegt sind, Bosse nie. Lesart: Die goldenen Falten bleiben als reine Anzeige, wie viel Leben ein Gegner verloren hat.

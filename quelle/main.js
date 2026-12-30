@@ -2215,7 +2215,7 @@ async function start() {
           musik.tat(e.g.a.knall >= 1.8 || e.g.art === 'brecher' || e.g.art === 'koloss' ? 'elite' : e.kopf ? 'kopf' : 'abschuss');
           gefuehl.abschuss(e.g);   // multi-kill: sound and lettering
           // every kill bangs: a blast at the robot, a fan of sparks, the view shakes with distance, a short freeze
-          { const g = e.g, w = Math.hypot(g.k.x - spieler.k.x, g.k.z - spieler.k.z), gross = g.a.knall ? Math.min(3, g.a.knall) : g.art === 'brecher' ? 1.8 : g.art === 'koloss' ? 3 : g.art === 'krabbler' ? 0.3 : 1;
+          if (!e.g.leise) { const g = e.g, w = Math.hypot(g.k.x - spieler.k.x, g.k.z - spieler.k.z), gross = g.a.knall ? Math.min(3, g.a.knall) : g.art === 'brecher' ? 1.8 : g.art === 'koloss' ? 3 : g.art === 'krabbler' ? 0.3 : 1;
             _o.set(g.k.x, g.k.y + (g.a.h || 1.5) * 0.6, g.k.z);
             schuss.funkenWurf(_o, { x: 0, y: 1, z: 0 }, Math.round((g.a.hollow ? 12 : 30) * gross), g.a.hollow ? [0.8, 0.35, 1.0] : [1.0, 0.55, 0.15], 12 + 4 * gross);   // a Hollow falls to splinters (kampfbild.zerfall), no fire
             if (gross >= 1 && !g.a.hollow) { gefecht.bild.knall.zeige(_o.x, _o.y, _o.z, 0.75 * gross, 0.8 + 0.15 * gross); qualm.knall(_o, 0.5 * gross); }   // fireball, light flash, smoke

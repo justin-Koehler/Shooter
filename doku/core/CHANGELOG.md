@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Ori** (Justin, 18:32 und 19:13): E faltet Gegner zu Kranichen, die auf andere fliegen; danach ist der Papierflieger sofort bereit; beim Werfen in der Luft sinkt er langsam; Hände falten bei E, Shift und Ultimate sichtbar mit; Fuchs, Schildkröte, Knick und Fächerschlag sind weg (`ori.js`, `orispiel.js`)
 - **Chalk neu** (Justin, 18:43 bis 19:05): Spraydose, genau fünf Zeichnungen (Wand, Zeitlupe, Sprungfeld, Bombe, Hand), Hand wirft die Bombe oder schnippt weg, größer gemalt ist stärker und teurer, beim Malen läuft alles langsamer, Radierer macht Löcher in Wand, Auto und Boden, kein Shift, kein Tag (`chalk.js`, `chalkloch.js`, `chalkhand.js`)
 - Mission 02: die Feuerwehrleute kämpfen mit Äxten mit, Gerettete gehen in die Wache; erster Start mit kurzem Vorspann, der lange Film läuft über „Intro film“ im Menü
 - **Infinity nur mit neuen Gegnern** (Justin, 15:43): AEGIS und Hollow statt der alten Roboter (`neueGegner` in `infinity.js`), Scrap King mit dem Körper des Breachers. Arcade-Wellen behalten die alten

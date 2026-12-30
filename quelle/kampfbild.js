@@ -292,6 +292,7 @@ export class Kampfbild {
   // Ereignisse aus Schlacht.schritt; liefert nichts, zeigt nur.
   ereignis(e) {
     if (e.typ === 'schuss') { const b = this.bilder.get(e.g.nr); if (b) b.feuer = 0.12; }
+    else if (e.typ === 'tot' && e.g.leise) { if (e.g.a.schwarm) this.schwarm.weg(e.g); else this.weg(e.g); }   // folded into a crane (Ori) or gone down a hole (Chalk)
     else if (e.typ === 'tot' && e.g.a.schwarm) {
       // Krabbler: kurzes Zerplatzen statt großer Explosion (es sind viele)
       this.schwarm.weg(e.g);
