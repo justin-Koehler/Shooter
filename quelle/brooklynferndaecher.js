@@ -41,7 +41,7 @@ export function fernStoff(stadt = false) {
         #include <colorspace_fragment>
       }` });
   stoff.customProgramCacheKey = () => 'brooklyn_ferndaecher';
-  if (stadt) { stoff.uniforms.uNah = { value: Array.from({ length: 32 }, () => new THREE.Vector4()) }; stoff.vertexShader = stoff.vertexShader.replace('attribute float aStoff;', 'attribute float aStoff, aBlock; uniform vec4 uNah[ 32 ];').replace(/ }$/, ' int b = int( aBlock + 0.5 ); if ( b < 128 && uNah[ b / 4 ][ b % 4 ] > 0.5 ) gl_Position = vec4( 0.0, 0.0, -2.0, 1.0 ); }'); stoff.customProgramCacheKey = () => 'stadt_fern'; }
+  if (stadt) { stoff.uniforms.uNah = { value: Array.from({ length: 48 }, () => new THREE.Vector4()) }; stoff.vertexShader = stoff.vertexShader.replace('attribute float aStoff;', 'attribute float aStoff, aBlock; uniform vec4 uNah[ 48 ];').replace(/ }$/, ' int b = int( aBlock + 0.5 ); if ( b < 192 && uNah[ b / 4 ][ b % 4 ] > 0.5 ) gl_Position = vec4( 0.0, 0.0, -2.0, 1.0 ); }'); stoff.customProgramCacheKey = () => 'stadt_fern'; }
   return stoff;
 }
 export { tank, schuessel, kran, schrift, rohbau, WAND, GLATT, LEUCHT };
