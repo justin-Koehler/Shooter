@@ -2,8 +2,9 @@
 // water tank. Local space: front in the plane z = 0 looking to +z, x along the front, y up, the house reaches back to -d.
 import { S, F, lcg } from './brooklynform.js';
 import { dachleben } from './brooklynplakate.js';
-import { scheibe } from './brooklynzimmer.js';
+import { scheibe, WARE as WARE_L } from './brooklynzimmer.js';
 import { H0, HS, BODEGA, cafe } from './brooklynplan.js';
+import { ZUSTAND, ZU, TIEFE, oeffnungen, nische } from './brooklynauslage.js';
 
 const STEIN = '#ecd0b4', EISEN = '#23262b';
 const RAHMEN = ['#1f3f5a', '#f4e4cc', '#14606a', '#7a2f3a'], WARE = ['#e0452f', '#f2b134', '#3f9d58', '#2f7fc0', '#f3e6c8', '#e07a2c', '#8f3fa0', '#d8d23c'];
@@ -12,6 +13,7 @@ export const LADEN = {   // awning colours (null: none), paint of the shop front
   musik: { markise: ['#2f5f9a', '#e9e4d8'], lack: '#22314f', schild: 'musik' }, friseur: { markise: null, lack: '#7a2520', schild: 'friseur' }, pizza: { markise: ['#2f8a4a', '#f4ead6'], lack: '#7a2a20', schild: 'pizza' },
   fisch: { markise: ['#2a5f8a', '#efe8d6'], lack: '#1f4560', schild: 'fisch' }, rad: { markise: ['#c96a24', '#f2e6cc'], lack: '#8a4a1c', schild: 'rad' },
   wascherei: { markise: ['#2f8f9a', '#eef0e4'], lack: '#1f4a55', schild: 'wascherei' }, lager: { markise: null, lack: '#3f4a44', schild: 'lager' },
+  apotheke: { markise: null, lack: '#14574a', schild: 'apotheke' }, eule: { markise: ['#6a3fb5', '#f0dc5a'], lack: '#33246a', schild: 'eule' }, helios: { markise: null, lack: '#2a3a78', schild: 'helios' },
 };
 
 function fenster(f, l, o, r) {
@@ -109,7 +111,7 @@ export function markise(f, x0, x1, y, farben, t = 1.75, h = 1.05, glatt = false)
   const p = (u, q, d = 0) => { const s = Math.sin(u * Math.PI); return [y - h * u - s * sag - q * 0.035 * (0.3 + u) * (glatt ? 0.3 : 1) - d, 0.04 + (t - 0.04) * u]; };
   for (let i = 0; i < n; i++) {
     const c = F(farben[i % 2]), u2 = F(farben[i % 2], 0.6), a = x0 + i * b, G = [], D = [];
-    for (let k = 0; k <= K; k++) { G.push([0, 0.5, 1].map((q) => { const [py, pz] = p(k / K, q === 0.5 ? 1 : 0); return [a + q * b, py, pz]; })); D.push(G[k].map(([gx, gy, gz]) => [gx, gy - 0.03, gz])); }
+    for (let k = 0; k <= K; k++) { G.push([0, 0.5, 1].map((q) => { const [py, pz] = p(k / K, q === 0.5 ? 1 : 0); return [a + q * b, py, pz]; })); D.push([G[k][0], G[k][2]].map(([gx, gy, gz]) => [gx, gy - 0.06, gz])); }   // the underside is flat across a stripe
     f.haut(G, (k, q) => (q === 1 ? c : F(farben[i % 2], 0.9)), S.tuch, 1); f.haut(D, () => u2, S.tuch, -1);
     const l = glatt ? 0.3 : 0.24 + r() * 0.14, Z = [[], []]; for (let q = 0; q <= 6; q++) { const v = q / 6, tief = 0.12 + (l - 0.12) * Math.sqrt(Math.max(0, 1 - Math.pow(v * 2 - 1, 2))); Z[0].push([a + v * b, p(1, 1 - Math.abs(v * 2 - 1))[0], t]); Z[1].push([a + v * b, y - h - tief, t + 0.03 * Math.sin(v * Math.PI) + 0.02]); }
     f.haut(Z, (k) => (k ? c : F(farben[i % 2], 0.85)), S.tuch, -1); f.haut(Z, () => u2, S.tuch, 1);
@@ -129,11 +131,11 @@ export function waren(f, x0, x1, y0, y1, z, r, tief = 0.3) {   // shelves full o
 
 function ladenfront(f, h, o, r, glas, schilder) {
   const L = LADEN[h.laden], w = h.w, lack = F(L.lack), lager = h.laden === 'lager';
-  const E = h.eingang, B = h.offen ? BODEGA : { tuer: [w * 0.44, w * 0.44 + 1.7], fenster: [[0.9, w * 0.44 - 0.7], [w * 0.44 + 2.4, E ? w - 3.2 : w - 0.9]] }, lade = lager ? 0 : h.id.length % 4;
+  const E = h.eingang, B = h.offen ? BODEGA : oeffnungen(h), zustand = ZUSTAND[h.id] || 'offen', zust = ZU[zustand] || 0, echt = !h.kulisse, auf = zustand === 'evakuiert';
   const lo = [[...B.tuer, 0, 2.8], ...B.fenster.map((q) => [...q, 0.65, 3.05])]; if (E) { lo.push([w - 2.35, w - 0.85, 0.3, 3.0]); eingang(f, w - 2.35, o, r); }
   f.wand(w, 0, H0, lo, F(o.farbe, lager ? 1 : 0.92), S.ziegel);
   lo.forEach((l, i) => {
-    f.laibung(l, 0.4, lack, S.lack);
+    f.laibung(l, !lager && echt && !h.offen && !h.durch && (i === 1 || i === 2) ? 0.22 : 0.4, lack, S.lack);
     const [x0, x1, y0, y1] = l, b = 0.11;
     for (const [p, q, u, v] of [[x0, x0 + b, y0, y1], [x1 - b, x1, y0, y1], [x0, x1, y1 - b, y1], [x0, x1, y0, y0 + b]]) if (i || v - u > 0.2 || u > 1) f.k(p, q, u, v, -0.3, 0.05, lack, S.lack, 'h', 0.02);
     if (lager) { for (let y = y0 + 0.1; y < y1 - 0.1; y += 0.16) f.k(x0 + b, x1 - b, y, y + 0.13, -0.24, -0.16, F('#8f9a94'), S.lack, 'hlr'); return; }
@@ -142,10 +144,17 @@ function ladenfront(f, h, o, r, glas, schilder) {
       f.k(x0, x1, y1 - 0.62, y1 - 0.54, -0.24, -0.02, lack, S.lack, 'hlr');
       f.k(x0 - 0.12, x1 + 0.12, 0.05, y0, 0, 0.12, F(L.lack, 1.15), S.lack, 'h', 0.03); for (let q = 0; q < n * 2; q++) { const u = x0 + (q + 0.12) * (x1 - x0) / n / 2, v = x0 + (q + 0.88) * (x1 - x0) / n / 2; f.k(u, v, 0.17, y0 - 0.12, 0.12, 0.15, F(L.lack, 1.5), S.lack, 'h', 0.02); }
       if (h.offen || h.durch || i === 3) glas.quad([x0, y0, -0.12], [x1, y0, -0.12], [x1, y1, -0.12], [x0, y1, -0.12], F('#cfe6ea'), 0);
-      else scheibe(f, [x0, y0, -0.2], [x1, y0, -0.2], [x1, y1, -0.2], [x0, y1, -0.2], x1 - x0, { laden: h.laden });
+      else if (echt) {   // the painted room begins behind a real window board (goods: brooklynauslage.js), glass in front of it
+        if (zustand === 'geschlossen') return; nische(f, l, h.laden, zust); scheibe(f, [x0, y0, -TIEFE], [x1, y0, -TIEFE], [x1, y1, -TIEFE], [x0, y1, -TIEFE], x1 - x0, { laden: h.laden, zust, echt });
+        glas.quad([x0, y0, -0.13], [x1, y0, -0.13], [x1, y1, -0.13], [x0, y1, -0.13], F('#cfe6ea'), 0); for (const [u, b] of [[0.3, 0.34], [0.74, 0.09]]) { const a = x0 + 0.1 + (x1 - x0 - 1.7) * u, k = 1.5, e = Math.min(x1, a + k + b); if (a > x0) glas.quad([a, y0, -0.125], [a + b, y0, -0.125], [e, y1, -0.125], [Math.min(e - 0.01, a + k), y1, -0.125], F('#cfe6ea'), 0); }   // two painted glints
+      } else scheibe(f, [x0, y0, -0.2], [x1, y0, -0.2], [x1, y1, -0.2], [x0, y1, -0.2], x1 - x0, { laden: h.laden, zust });
       if (!h.offen && !h.durch) waren({ k() {} }, x0 + 0.15, x1 - 0.15, y0 + 0.05, y1 - 0.5, 0, h.kulisse ? null : r);   // the shelves are painted now; counting them keeps the dice of the floors above
+    } else if (auf && !h.offen && !h.durch) {   // left in a hurry: the leaf stands open, one looks right in
+      const t = 1.25, I = F('#6a4a38'); f.quad([x0, 0.16, -t], [x1, 0.16, -t], [x1, 0.16, 0], [x0, 0.16, 0], F('#8a5c3a'), S.holz, [0, 1, 0]); for (const [x, n] of [[x0, 1], [x1, -1]]) f.quad([x, 0, -t], [x, 0, -0.38], [x, y1, -0.38], [x, y1, -t], I, WARE_L, [n, 0, 0]); f.quad([x0, y1, -t], [x1, y1, -t], [x1, y1, -0.38], [x0, y1, -0.38], I, WARE_L, [0, -1, 0]);
+      scheibe(f, [x0, 0.16, -t], [x1, 0.16, -t], [x1, y1, -t], [x0, y1, -t], 1.7, { v0: 0.16, laden: h.laden, zust, offen: true, tuer: true });
+      f.in(x0 + 0.12, 0, -0.32, 1.32, () => { const c = F(L.lack, 1.3), b2 = 1.45; f.k(0, b2, 0.18, 0.95, -0.03, 0.03, c, S.lack, 'u', 0.02); f.k(0, 0.2, 0.95, 2.55, -0.03, 0.03, c, S.lack, 'u'); f.k(b2 - 0.2, b2, 0.95, 2.55, -0.03, 0.03, c, S.lack, 'u'); f.k(0, b2, 2.45, 2.68, -0.03, 0.03, c, S.lack); f.k(b2 - 0.14, b2 - 0.08, 0.95, 1.4, 0.03, 0.12, F('#d8a83c'), S.metall); });
     } else if (!h.offen && !h.durch) {
-      f.quad([x0, 0, -0.4], [x1, 0, -0.4], [x1, y1, -0.4], [x0, y1, -0.4], F(L.lack, 1.3), S.lack); scheibe(f, [x0 + 0.25, 1, -0.36], [x1 - 0.25, 1, -0.36], [x1 - 0.25, y1 - 0.35, -0.36], [x0 + 0.25, y1 - 0.35, -0.36], x1 - x0, { u0: 0.25, v0: 0.35, laden: h.laden }); f.k(x0 + 0.25, x1 - 0.25, 0.25, 0.8, -0.4, -0.35, lack, S.lack, 'h', 0.02); f.k(x1 - 0.3, x1 - 0.24, 0.95, 1.4, -0.35, -0.25, F('#d8a83c'), S.metall);
+      f.quad([x0, 0, -0.4], [x1, 0, -0.4], [x1, y1, -0.4], [x0, y1, -0.4], F(L.lack, 1.3), S.lack); scheibe(f, [x0 + 0.25, 1, -0.36], [x1 - 0.25, 1, -0.36], [x1 - 0.25, y1 - 0.35, -0.36], [x0 + 0.25, y1 - 0.35, -0.36], x1 - x0, { u0: 0.25, v0: 1, laden: h.laden, zust, tuer: true }); f.k(x0 + 0.25, x1 - 0.25, 0.25, 0.8, -0.4, -0.35, lack, S.lack, 'h', 0.02); f.k(x1 - 0.3, x1 - 0.24, 0.95, 1.4, -0.35, -0.25, F('#d8a83c'), S.metall);
     }
   });
   // pilasters, sign board, moulding
