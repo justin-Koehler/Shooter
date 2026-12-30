@@ -22,3 +22,13 @@ test('Loch: auch durch einen schrägen Kasten', () => {
   const b = schraegerKasten(0, 0, 8, 1.8, 0.6, 0, 3), R = new Raum([b]), n = { x: -Math.sin(0.6), y: 0, z: Math.cos(0.6) }, p = { x: n.x * 0.9, y: 1.4, z: n.z * 0.9 }, L = bohre(R, p, n); assert.ok(!L.zu); R.loecher.push(L); const k = koerper(n.x * 3, n.z * 3); lauf(R, k, -n.x, -n.z, 1.5); assert.ok(k.x * n.x + k.z * n.z < -1.5); assert.equal(R.strahl(n.x * 3, 1.4, n.z * 3, -n.x, 0, -n.z, 20), null);
 });
 test('Loch in etwas Niedrigem ist nur so hoch wie es selbst', () => { const r = new Raum([{ x0: 2, x1: 4, z0: -4, z1: 4, y0: 0, y1: 1.4 }]); const L = bohre(r, { x: 2, y: 0.8, z: 0 }, { x: -1, y: 0, z: 0 }); assert.ok(L.hoch > 1.2 && L.hoch < 1.6, String(L.hoch)); });
+test('Loch: ein Sprung im Gang endet an der Decke und wirft niemanden zur Seite, bei jeder Bildrate', () => {
+  for (const hz of [30, 60, 90, 144]) for (const ab of [-0.6, 0.2, 1, 3, 5.6]) for (const schraeg of [0, 0.4]) {
+    const R = new Raum([{ x0: 0, x1: 6, z0: -10, z1: 10, y0: 0, y1: 12 }]); R.loecher.push(bohre(R, { x: 0, y: 1.5, z: 0 }, { x: -1, y: 0, z: 0 })); const k = koerper(ab, 0); k.vy = 7.6;
+    for (let i = 0; i < 2 * hz; i++) { R.bewege(k, 5 / hz, schraeg * 5 / hz, 1 / hz); if (k.x < 6) assert.ok(Math.abs(k.z) < 0.95 && k.y < 1.2, `${hz} Hz ab ${ab}: ${k.x} ${k.y} ${k.z}`); if (k.boden && k.x < 5) k.vy = 7.6; } assert.ok(k.x > 6.3, `${hz} Hz ab ${ab}: ${k.x}`);
+  }
+});
+test('Loch: ein zugebauter Winkel dahinter zählt nicht als andere Seite', () => {
+  const w = [{ x0: 0, x1: 2, z0: -10, z1: 10 }, { x0: 3.6, x1: 5, z0: -10, z1: 10 }, { x0: 2, x1: 3.6, z0: -10, z1: -1 }, { x0: 2, x1: 3.6, z0: 1, z1: 10 }].map((b) => ({ ...b, y0: 0, y1: 12 })), p = { x: 0, y: 1.5, z: 0 }, n = { x: -1, y: 0, z: 0 };
+  const L = bohre(new Raum(w), p, n); assert.ok(!L.zu && L.l > 4.8, String(L.l)); w[1].x1 = 40; assert.ok(bohre(new Raum(w), p, n).zu);
+});

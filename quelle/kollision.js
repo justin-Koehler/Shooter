@@ -90,7 +90,9 @@ export class Raum {
     for (const L of this.loecher) {
       const x = k.x - L.x, z = k.z - L.z, a = -(x * L.nx + z * L.nz), q = -x * L.nz + z * L.nx; if (a < -k.r || a > L.l + (L.zu ? 0.2 : k.r) || k.y < L.y0 - 0.5 || k.y + 1 > L.y1) continue;
       const tief = a > 0.15 && a < L.l - 0.15, frei = Math.max(0.1, L.w - k.r * 0.6); if (Math.abs(q) > (tief ? L.w + 0.25 : frei)) continue;
-      const q1 = tief ? Math.max(-frei, Math.min(frei, q)) : q, a1 = L.zu ? Math.min(a, L.l - k.r) : a; if (q1 !== q || a1 !== a) { k.x = L.x - L.nx * a1 - L.nz * q1; k.z = L.z - L.nz * a1 + L.nx * q1; } return L;
+      const q1 = tief ? Math.max(-frei, Math.min(frei, q)) : q, a1 = L.zu ? Math.min(a, L.l - k.r) : a; if (q1 !== q || a1 !== a) { k.x = L.x - L.nx * a1 - L.nz * q1; k.z = L.z - L.nz * a1 + L.nx * q1; }
+      if (a > -k.r * 0.5 && a < L.l + k.r * 0.5) { const decke = Math.max(L.y0, L.y1 - k.h); if (k.y > decke) { k.y = decke; if (k.vy > 0) k.vy = 0; } }   // a jump ends at the top of the hole
+      return L;
     }
     return null;
   }
