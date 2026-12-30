@@ -4,7 +4,7 @@ import numpy as np
 import bpy
 from mathutils import Vector
 
-WERTE = {'stoff': (.88, 0), 'leder': (.52, 0), 'gummi': (.85, 0), 'metall': (.34, .75), 'stahl': (.50, .55), 'lack': (.32, .10), 'haut': (.64, 0), 'haar': (.60, 0), 'kunst': (.45, 0), 'glas': (.08, .2), 'auge': (.10, 0), 'matt': (.6, .05), 'chrom': (.15, .9), 'panzer': (.6, .05)}
+WERTE = {'stoff': (.88, 0), 'leder': (.52, 0), 'gummi': (.85, 0), 'metall': (.34, .75), 'stahl': (.50, .55), 'lack': (.42, .06), 'haut': (.64, 0), 'haar': (.60, 0), 'kunst': (.60, .05), 'glas': (.08, .2), 'auge': (.10, 0), 'matt': (.6, .05), 'chrom': (.15, .9), 'panzer': (.6, .05)}
 
 
 def stoffe():
@@ -14,7 +14,7 @@ def stoffe():
         b = m.node_tree.nodes['Principled BSDF']
         r, me = WERTE.get(art, (.6, 0)); b.inputs['Roughness'].default_value = r; b.inputs['Metallic'].default_value = me
         for t in m.node_tree.nodes:
-            if t.type == 'TEX_IMAGE' and art == 'auge':                     # Augen leben: etwas Eigenlicht
+            if t.type == 'TEX_IMAGE' and art == 'auge' and t.image.colorspace_settings.name != 'Non-Color':                     # Augen leben: etwas Eigenlicht
                 m.node_tree.links.new(t.outputs['Color'], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = .15
         if art.startswith(('leucht', 'licht')):
             b.inputs['Emission Color'].default_value = m.diffuse_color; b.inputs['Emission Strength'].default_value = 1.6
