@@ -821,6 +821,7 @@ async function start() {
   const haltMit = (seite) => { lauf.pause = true; eingabe.aktiv = false; eingabe.feuer = false; eingabe.freigeben(); menue.vorher.length = 0; menue.zeige(seite, false); };
 
   let neuSicher = 0;
+  const liesOrden = () => { try { return JSON.parse(merk.hol('orden') || '{}') || {}; } catch (e) { return {}; } };
   const menue = new Menue((a, w) => {
     klang.start(); stimme.lade();
     // the campaign plays in Lighthaven: from the old city, switch over first
@@ -850,6 +851,9 @@ async function start() {
     else if (a === 'beitreten') koop.tritt($('z-eingabe').value);
     else if (a === 'trennen') { netz.zu(); koop.zeige(); }
     else if (a === 'einstellungen') { einstellInfo(); menue.zeige('einstellungen'); }
+    else if (a === 'zugang') { einstellInfo(); menue.zeige('zugang'); }
+    else if (a === 'credits' || a === 'neues') menue.zeige(a);
+    else if (a === 'sammlung') { const n = (k) => parseInt(merk.hol(k) || '0', 10) || 0, I = liesInfinity(merk.hol(INFINITY_SPEICHER)); menue.sammlung({ orden: liesOrden(), werte: [['Plaza, best wave', n('platzRekord')], ['Infinity, deepest level', I.ebene || 0], ['Infinity, ways out', I.ausstiege || 0], ['Best score', Math.max(n('platzPunkte'), I.punkte || 0).toLocaleString('en-US')]] }); menue.zeige('sammlung'); }
     else if (a === 'werkstatt') werkstatt();
     else if (a === 'skill') { const r = kaufeSkill(skill, w, skillFrei()); if (r.ok) { skill = r.st; merk.setz('fertigkeiten', JSON.stringify(skill)); wendeSkill(skill, skillTabellen); klang.sammeln(); } menue.zeige('werkstatt', false); werkstatt(); }
     else if (a === 'opt') { nimmWahl(setzeWahl(wahl, w)); merk.setz('anzeige', schreibWahl(wahl)); einstellInfo(); }
@@ -907,6 +911,8 @@ async function start() {
   };
 
   waehleHeld(url.get('held') ? gueltigerHeld(url.get('held'), HELDEN_ERLAUBT) : gueltigerHeld(merk.hol('held')));   // alte Speicherwerte (volta …) fallen auf Funke zurück
+  menue.ton = () => klang.tick(); menue.heldenListe = [...HELDEN_WAEHLBAR, ...HELDEN_BALD];
+  menue.neueOrden = (L) => { const o = liesOrden(); for (const n of L) o[n] = (o[n] || 0) + 1; merk.setz('orden', JSON.stringify(o)); };
   menue.lobby = spiel.lobby = new Lobby($('m-held').querySelector('.bild'), MODELLDATEN.helden || null);
   // in Brooklyn the hero stands in the city itself; the lobby's own little picture is only for the other maps and the end screens
   const buehne = brooklyn ? new Menuebuehne(scene, MODELLDATEN.helden || null, { werfe: (was) => { if (was === 'puls') riss.pulse(); else if (himmel.maler) himmel.maler.blitzUhr = 0; } }) : null; spiel.buehne = buehne;

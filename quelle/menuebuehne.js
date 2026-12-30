@@ -15,10 +15,10 @@ export const ORT = { fuss: new THREE.Vector3(3.62, 0.72, 59.75), auge: [2.2, 1.5
 // where the camera stands per page: position, compass direction (degrees, 180 = down the street, less = right), pitch, lens,
 // and how far right the hero stands in the picture (-1..1; null: the direction alone counts)
 const SICHT = {
-  haupt: { p: ORT.auge, nick: 4.9, fov: 50, rechts: 0.42, scharf: 1 },
+  haupt: { p: ORT.auge, nick: 4.3, fov: 51.5, rechts: 0.34, scharf: 1 },
   helden: { p: [2.35, 1.6, 61.75], nick: 4, fov: 46, rechts: 0.46, scharf: 1 },
   spielen: { p: [1.5, 1.75, 58.6], nick: 9, fov: 54, gier: 172, scharf: 0 },   // past him, on to the street
-  sonst: { p: [2.0, 1.7, 61.2], nick: 8, fov: 50, gier: 176, scharf: 0.6 },
+  sonst: { p: ORT.auge, nick: 4.3, fov: 51.5, rechts: 0.68, scharf: 1 },
 };
 
 export class Menuebuehne {

@@ -753,33 +753,35 @@
 <div id="lade" class="voll"><h1><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 134" role="img" aria-label="PANTHEON"><defs><linearGradient id="laf" x2="0" y2="1"><stop stop-color="#fffdf4"/><stop offset=".55" stop-color="#ffeec6"/><stop offset="1" stop-color="#ffcf85"/></linearGradient><linearGradient id="lar" x2="0" y2="1"><stop stop-color="#2a0f63"/><stop offset=".6" stop-color="#8a2cf0"/><stop offset="1" stop-color="#d070ff"/></linearGradient><linearGradient id="lav" x2="0" y2="1"><stop offset=".35" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><pattern id="lap" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><circle cx="2.5" cy="2.5" r="1.45" fill="#ff8a2a"/></pattern><g id="lab" fill-rule="evenodd"><path transform="translate(0)" d="M0 9L9 0H60L73 13V51L60 65H26V88L14 100H0ZM26 21V44H43L48 39V26L43 21Z"/><path transform="translate(81)" d="M0 100L29 6 35 0H56L61 6 90 100Z"/><path transform="translate(172)" d="M0 9L9 0H24L51 46V0H77V91L68 100H52L26 54V100H0Z"/><path transform="translate(257)" d="M5 0H75L69 23H50V92L41 100H25V23H0Z"/><path transform="translate(340)" d="M0 9L9 0H26V37H49V0H75V91L66 100H49V61H26V100H0Z"/><path transform="translate(423)" d="M0 9L9 0H63L57 23H26V38H54L48 60H26V77H63L57 100H0Z"/><path transform="translate(494)" d="M0 15L15 0H62L77 15V85L62 100H15L0 85ZM26 28V77H46L51 72V23H31Z"/><path transform="translate(579)" d="M0 9L9 0H24L51 46V0H77V91L68 100H52L26 54V100H0Z"/></g><mask id="lam" maskUnits="userSpaceOnUse" x="-10" y="-20" width="696" height="150"><rect x="-10" y="-20" width="696" height="150" fill="#fff"/><g fill="none" stroke="#000"><path d="M-4 74L32 62M250 58L292 46M560 77L602 65M441 79L474 70M600 34L636 24" stroke-width="3"/><path transform="translate(340)" d="M72 -11L58 12 67 24 54 45 64 58 55 76 62 88 48 111" stroke-width="7"/></g></mask><mask id="lad" maskUnits="userSpaceOnUse" x="-10" y="-20" width="696" height="150"><rect x="-10" y="0" width="696" height="100" fill="url(#lav)"/></mask></defs><g transform="translate(23 14) skewX(-9)"><g transform="translate(7 8)" fill="#1d0d44" stroke="#1d0d44" stroke-width="5" stroke-linejoin="round"><use href="#lab"/></g><g transform="translate(3 3.4)" fill="#6a2cc4"><use href="#lab"/></g><g mask="url(#lam)"><use href="#lab" fill="url(#laf)"/><g mask="url(#lad)"><use href="#lab" fill="url(#lap)" opacity=".55"/></g></g><g transform="translate(81)"><path d="M45 7L37 33 42 43 30 65 36 77 25 104H62L52 82 58 70 48 50 54 38Z" fill="url(#lar)" stroke="#ffc857" stroke-width="2.6" stroke-linejoin="round"/><path d="M45 22L42 37 46 46 39 66 45 78 42 100M45 78L50 90" fill="none" stroke="#fff6da" stroke-width="2.2" stroke-linejoin="round"/></g><g transform="translate(340)" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M72 -11L58 12 67 24 54 45 64 58 55 76 62 88 48 111" stroke="#ffb52e" stroke-width="4.4"/><path d="M54 45L38 50 27 44M64 58L74 66M67 24L77 20" stroke="#ffb52e" stroke-width="2"/><path d="M72 -11L58 12 67 24 54 45 64 58 55 76 62 88 48 111" stroke="#fff6da" stroke-width="1.4"/></g><path d="M4 -7H62M429 110H487M609 -7H656" stroke="#ff7a1f" stroke-width="2.6" fill="none"/></g></svg></h1><div id="lade-rahmen"><div id="lade-balken"></div></div><div id="lade-text">Loading …</div></div>
 
 <div id="menue">
-  <div id="m-kopf"><svg id="m-riss" viewBox="0 0 900 300" aria-hidden="true"></svg><h1><span>PANTHEON</span></h1><p>The Steel Legion is coming. The city needs a spark.<span id="quer">Tip: turn your phone sideways.</span></p></div>
+  <div id="m-kopf"><svg id="m-riss" viewBox="0 0 900 300" aria-hidden="true"></svg><h1 id="m-logo"></h1><p>The Steel Legion is coming. The city needs a spark.<span id="quer">Tip: turn your phone sideways.</span></p></div>
   <nav class="tafel" id="m-haupt">
     <button class="haupt" data-a="spielen"><b>Play</b></button>
     <button data-a="helden"><b>Heroes</b></button>
+    <button data-a="sammlung"><b>Collection</b></button>
     <button data-a="training"><b>Training</b></button>
-    <button data-a="einstellungen"><b>Settings</b></button>
+    <div id="m-fuss"><button data-a="einstellungen">Settings</button><button data-a="credits">Credits</button><button data-a="zugang">Accessibility</button><button data-a="neues">Patch Notes</button></div>
   </nav>
   <nav class="tafel" id="m-spielen">
     <h2>Play</h2>
     <div id="modi">
-      <button class="modus chronicles" data-a="lockdown"><i></i><span><b>Chronicles</b><em>Lockdown · Brooklyn</em><small id="i-lockdown">Refuse the order, get the families out, face Goliath</small></span></button>
-      <button class="modus infinity" data-a="infinity"><i></i><span><b>Infinity</b><em>How far will you go?</em><small id="i-infinity"></small></span></button>
-      <button class="modus training" data-a="training"><i></i><span><b>Training</b><em>Master your abilities</em><small>Free run through Brooklyn: slide, climb, shoot</small></span></button>
+      <button class="modus story" data-a="lockdown"><span><b>Story</b><em>Lockdown · Brooklyn</em><small id="i-lockdown">Refuse the order, get the families out, face Goliath</small></span></button>
+      <button class="modus frei" data-a="frei"><span><b>Free Roam</b><em>Brooklyn at sunset</em><small>No timer, no orders. Slide, climb and look around</small></span></button>
+      <button class="modus infinity" data-a="infinity"><span><b>Infinity</b><em>How far will you go?</em><small id="i-infinity"></small></span></button>
+      <button class="modus koop" disabled aria-disabled="true"><span><b>Co-op</b><em>In development</em><small>Two heroes, one street. Funke comes first</small></span></button>
     </div>
-    <button class="klein" data-a="platz"><b>Plaza Waves</b><small id="i-platz"></small></button>
-    <button class="klein" data-a="aegis"><b>AEGIS Trial</b><small>Meet the new enemies one by one, then Goliath</small></button>
-    <button class="klein" data-a="patrouille"><b>AEGIS Patrol</b><small>Three rounds that build up, peak and let you breathe</small></button>
-    <button class="klein" id="b-lockdown-neu" data-a="lockdown-neu"><b>Lockdown from the start</b><small>Erases the checkpoint</small></button>
-    <button class="klein" data-a="zurueck"><b>Back</b></button>
+    <div id="m-mehr"><button data-a="zurueck"><b>Back</b></button><button data-a="platz"><b>Plaza Waves</b><small id="i-platz"></small></button><button data-a="aegis"><b>AEGIS Trial</b><small>New enemies one by one, then Goliath</small></button><button data-a="patrouille"><b>AEGIS Patrol</b><small>Three rounds that build up and peak</small></button><button id="b-lockdown-neu" data-a="lockdown-neu"><b>Restart story</b><small>Erases the checkpoint</small></button></div>
   </nav>
+  <nav class="tafel seite" id="m-sammlung"><h2>Collection</h2><div class="zahlen" id="s-werte"></div><h3>Awards <span id="s-zahl"></span></h3><div id="s-orden"></div><button class="klein" data-a="zurueck"><b>Back</b></button></nav>
+  <nav class="tafel seite" id="m-zugang"><h2>Accessibility</h2><p>Everything here takes effect at once. The same switches sit in the settings.</p><div id="u-reihen"></div><button class="klein" data-a="zurueck"><b>Back</b></button></nav>
+  <nav class="tafel seite" id="m-credits"><h2>Credits</h2><div id="c-text"></div><button class="klein" data-a="zurueck"><b>Back</b></button></nav>
+  <nav class="tafel seite" id="m-neues"><h2>Patch Notes</h2><div id="n-text"></div><button class="klein" data-a="zurueck"><b>Back</b></button></nav>
   <nav class="tafel" id="m-werkstatt">
     <h2>Station 9 Workshop</h2>
     <p>Skill points: <b id="w-punkte">0</b> · one point per mission, one more for its side goal, one for every fifth plaza wave.</p>
     <div id="w-liste"></div>
     <button class="klein" data-a="zurueck"><b>Back</b></button>
   </nav>
-  <aside id="m-held" data-a="helden"><button id="m-platz" data-a="zusammen" title="Play together"><span class="plus">+</span><b>Invite</b><small>or join a friend</small></button><div class="bild"><div class="wappen"></div></div><div class="text"><span class="rolle"></span><b class="name"></b><span class="titel"></span></div></aside>
+  <aside id="m-held" data-a="helden"><button id="m-platz" data-a="zusammen" title="Play together"><span class="plus">+</span><b>Invite</b><small>or join a friend</small></button><div class="bild"><div class="wappen"></div></div><div class="text"><span class="rolle"></span><b class="name"></b><span class="mensch"></span><span class="titel"></span><span class="kraefte"></span><span class="wechsel"></span></div></aside>
   <nav class="tafel" id="m-zusammen">
     <h2>Play together</h2>
     <button class="haupt" data-a="wirt"><b>Host a game</b><small>You play Funke and lead the mission</small></button>

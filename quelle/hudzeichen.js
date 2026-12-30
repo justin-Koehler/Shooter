@@ -14,6 +14,7 @@ export const SYMBOL = {
   feuer: SVG(`<path d="M2 12h9M2 7.5h5M2 16.5h5" ${L} stroke-width="2.2"/><path d="M12 8h5l5 4-5 4h-5z" ${F}/>`),
   sprung: SVG(`<path d="M12 17V5M6 10l6-6 6 6" ${L} stroke-width="3"/><path d="M5 21h14" ${L} stroke-width="2.4"/>`),
   riss: SVG(`<path d="M12 12l-3-4 1-6M12 12l5-3 2-5M12 12l6 3 4-1M12 12l-1 5 3 5M12 12l-5 1-5-2M7 13l-3 5M17 9l5 0" ${L} stroke-width="2"/>`),
+  heilung: SVG(`<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" ${F}/>`),
   // power slide: a low figure, legs first, dust behind
   slide: SVG(`<circle cx="8.5" cy="6.5" r="2.7" ${F}/><path d="M7.5 11l3 5 5 .5 6 2.5" ${L} stroke-width="3.4"/><path d="M8.5 11.500l5.5.5 2-2.5" ${L} stroke-width="2.2"/><path d="M2 21.500h14M1.5 17.500h4.5" ${L} stroke-width="1.8"/>`),
   // Funke

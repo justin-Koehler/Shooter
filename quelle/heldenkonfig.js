@@ -5,7 +5,7 @@
 // Nicht spielbare Helden lassen sich mit ?held=<id> trotzdem ausprobieren.
 //
 // Felder
-//   id, name, titel, farbe, rolle     rolle: Damage | Tank | Support
+//   id, name, titel, mensch (the person behind it), farbe, rolle     rolle: Damage | Tank | Support
 //   spielbar                          steht in der Heldenwahl
 //   leben, panzer                     Vorrat und gelbe Rüstung (halbiert Schaden, solange sie hält)
 //   mass                              Schaden der Gegner und Heilung × mass. Beim Trio immer MASS: die Gegnerwerte stammen aus
@@ -26,7 +26,7 @@ export const KONFIG_VERSION = 2;   // gespeicherte Heldenwahl: 1 = funke|volta, 
 
 export const TRIO = {
   funke: {
-    id: 'funke', name: 'Funke', titel: 'The Voice of the City', farbe: '#ff7a1f', rolle: 'Damage', spielbar: true,
+    id: 'funke', name: 'Funke', titel: 'The Voice of the City', mensch: 'Jonas Keller', farbe: '#ff7a1f', rolle: 'Damage', spielbar: true,
     leben: 225, panzer: 50, mass: MASS, ruestung: 1, lauf: 6.5, renn: 9, sprungKraft: 7.6, luftZug: 4.5, koerper: { ...KOERPER, auge: 1.72 }, antritt: 0.09, rollt: true, ausdauer: false, autoRennen: true,
     waffe: 'EMBER RIFLE', kraft: 'POWER SLIDE',
     text: 'A firefighter who was ordered to leave people behind, and went back in. His rifle gets hotter with every round: drive the heat into his axe, or let it all out at once.',
