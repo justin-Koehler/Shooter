@@ -42,7 +42,7 @@ export function bauePlakate(zelle, bilder) {
   seite('n1', 1, (f) => plakate(bilder, f.m, 1.5, 12, 1.8, 0.03, ['fizz', 'helios2', 'basket', 'taube', 'mann'], 7, 1.05)); seite('o1', -1, (f) => plakate(bilder, f.m, 2, 12, 1.8, 0.03, ['bunny', 'festival', 'nimbus', 'rush'], 8, 1.05));
   { const D = DEPOT, f = zelle(D.x0, D.z0); f.in(D.x0, BORD, D.z0, -Math.PI / 2, () => { plakate(bilder, f.m, 3.9, 8.6, 1.75, 0.03, ['helios', 'fizz', 'rush', 'mann', 'basket'], 9, 0.95); plakate(bilder, f.m, 17.4, 22.2, 1.75, 0.03, ['festival', 'taube', 'iron', 'basket'], 10, 1.0); bilder.push({ name: 'brawlers', m: f.m.clone(), x: 25.1, y: 1.85, z: 0.03, b: 3.9, h: 1.95 }, { name: 'auge', m: f.m.clone(), x: 1.7, y: 1.5, z: 0.23, b: 1.3, h: 1.3 }); }); }
   // hints at the next heroes (brooklynteaser.js): where the first missions lead past
-  seite('e1', -1, (f) => bilder.push({ name: 't_wick', m: f.m.clone(), x: 2.6, y: 2.2, z: 0.04, b: 3, h: 4 }));
+  seite('e1', -1, (f) => bilder.push({ name: 't_wick', m: f.m.clone(), x: 2.6, y: 2.5, z: 0.04, b: 3, h: 4 }));
   seite('eckhaus', 1, (f) => bilder.push({ name: 't_glitch', m: f.m.clone(), x: 14.4, y: 2.2, z: 0.04, b: 3, h: 4 }));
   { const f = zelle(37, 13); f.in(37, BORD + 0.014, 13, Math.PI, () => bilder.push({ name: 't_button', m: f.m.clone().multiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2)), x: 0, y: 0, z: 0, b: 3.6, h: 4.8 })); }   // chalked on the plaza
   // Mr. Pickles is looked for on every second lamp

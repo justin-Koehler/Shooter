@@ -26,7 +26,7 @@ export const gerade = (raum, k, x, z, extra) => raum.sicht(k.x, k.y + 0.6, k.z, 
 
 export function treffeSpieler(S, g, sp, schaden, art) {
   if (sp.falsch) return;   // a decoy
-  S.e.push({ typ: 'spielerTreffer', schaden: schaden * S.staerke * S.mass, art, x: g.k.x, z: g.k.z, partner: !!sp.partner });
+  S.e.push({ typ: 'spielerTreffer', schaden: schaden * S.staerke * (sp.partner && sp.mass || S.mass), art, x: g.k.x, z: g.k.z, partner: !!sp.partner });
 }
 
 // stoss is the direction the hit travels: a ricochet from behind counts as from behind, wherever the player stands.

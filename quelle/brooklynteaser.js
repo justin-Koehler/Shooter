@@ -30,17 +30,17 @@ export const BILDER_TEASER = {
     stueck(x, (c) => c.ellipse(192, 270, 130, 104, 0, 0, 7), '#ff9a2e', r);
     stueck(x, (c) => c.arc(192, 272, 62, 0, 7), '#ffd27a', r);
     x.strokeStyle = DUNKEL; x.lineWidth = 17; x.beginPath(); x.moveTo(166, 246); x.lineTo(218, 298); x.moveTo(218, 248); x.lineTo(166, 296); x.stroke();
-    tropfen(x, '#ff9a2e', [[118, 362, 26], [250, 368, 44]]); schrift(x, 'STAY', 192, 418, 52, HELL, r); schrift(x, 'CLOSE', 192, 486, 50, '#ffd27a', r); }),
+    tropfen(x, '#ff9a2e', [[118, 362, 26], [250, 368, 44]]); schrift(x, 'STAY', 192, 402, 52, HELL, r); schrift(x, 'CLOSE', 192, 462, 50, '#ffd27a', r); }),
   // a candle that keeps burning
   t_wick: bild(1, (x, r) => { nebel(x, 192, 190, 140, 185, '#ffc22e', r);
     stueck(x, (c) => { c.moveTo(130, 385); c.lineTo(134, 200); kurve(c, 150, 178, 172, 190, 176, 220); kurve(c, 190, 188, 220, 186, 254, 204); c.lineTo(250, 385); c.closePath(); }, '#ff6a3a', r);
     stueck(x, (c) => { c.moveTo(200, 26); kurve(c, 290, 110, 262, 180, 192, 180); kurve(c, 116, 180, 114, 106, 200, 26); }, '#ffc22e', r);
     x.fillStyle = HELL; x.beginPath(); x.moveTo(194, 90); kurve(x, 232, 130, 222, 160, 192, 160); kurve(x, 162, 160, 160, 128, 194, 90); x.fill();
-    tropfen(x, '#ffc22e', [[156, 386, 22]]); tropfen(x, '#ff6a3a', [[232, 386, 34]]); schrift(x, 'STILL', 192, 424, 44, HELL, r); schrift(x, 'BURNING', 192, 488, 42, '#ffc22e', r); }),
+    tropfen(x, '#ffc22e', [[156, 386, 22]]); tropfen(x, '#ff6a3a', [[232, 386, 34]]); schrift(x, 'STILL', 192, 416, 44, HELL, r); schrift(x, 'BURNING', 192, 472, 42, '#ffc22e', r); }),
   // a little pixel figure of its own, torn in the middle
   t_glitch: bild(2, (x, r) => { nebel(x, 192, 195, 170, 165, '#35e0d8', r);
     const raster = ['......XX', '.....X..', '.XXXXX..', 'XXXXXXX.', 'XX..XXXX', 'XX..XXX.', '.XXXXXX.', '.X....XX'];
     const bloecke = (rand, f, dx) => { x.fillStyle = f; raster.forEach((z, j) => [...z].forEach((c, i) => { if (c === 'X') x.fillRect(38 + i * 37 + dx + (j === 3 || j === 4 ? 22 : 0) - rand, 40 + j * 39 - rand, 37 + 2 * rand, 39 + 2 * rand); })); };
     bloecke(20, HELL, 0); bloecke(11, DUNKEL, 0); bloecke(0, '#ff3d8f', -9); bloecke(0, '#35e0d8', 4);
-    tropfen(x, '#35e0d8', [[90, 348, 30], [300, 348, 18]]); schrift(x, 'NOT GAME', 192, 418, 40, HELL, r); schrift(x, 'OVER', 192, 486, 46, '#35e0d8', r); }),
+    tropfen(x, '#35e0d8', [[90, 348, 30], [300, 348, 18]]); schrift(x, 'NOT GAME', 192, 402, 40, HELL, r); schrift(x, 'OVER', 192, 466, 46, '#35e0d8', r); }),
 };
