@@ -27,7 +27,7 @@ test('Infinity cards: written into the hero they work and leave nothing behind',
   for (const k of KARTEN) { setze({ [k.id]: 1 }); assert.equal(bild() !== alt, !regeln.includes(k.id), k.id); }
   // twice the same state: written again it does not grow
   setze({ patronen: 2, magazin: 2, verschluss: 2 }); const a = bild(); setze({ patronen: 2, magazin: 2, verschluss: 2 }); assert.equal(bild(), a);
-  assert.equal(blaster.groesse, 48); assert.ok(Math.abs(blaster.ladezeit - 1.4 * 0.76) < 1e-9); assert.ok(Math.abs(FUNKE.gewehr.schaden - 14 * 1.24) < 1e-9);
+  assert.equal(blaster.groesse, 48); assert.ok(Math.abs(blaster.ladezeit - 1.4 * 0.76) < 1e-9); assert.ok(Math.abs(FUNKE.gewehr.schaden - 17 * 1.24) < 1e-9);
   // spare tank: two throws in a row, not three; without the card only one
   setze({ reserve: 1 }); const b = new Brenner();
   assert.ok(b.flasche() && b.flasche()); assert.equal(b.flasche(), null);
