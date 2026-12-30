@@ -34,7 +34,7 @@ def kleid():
 
 def kram():
     import chalk_kram as O; f = figur(); kl = teile('kleid'); X = lade('jacke'); ho = lade('hose'); he = lade('hemd'); jb = O.baum(*X); alle = lambda *t: O.baum(np.concatenate([q[0] for q in t]), np.concatenate([q[1] + sum(len(r[0]) for r in t[:i]) for i, q in enumerate(t)])); bv = alle(X, he, ho); J = f.J
-    ru, c = O.rucksack(f, jb); te = O.kopfhoerer(f) + ru + O.taschen(f, bv, jb, c) + O.sneaker(f); ha = [t for t in O.haende(f) if not (t.name == 'stulpe' and 'handschuh' in t.mat)]
+    ru, c = O.rucksack(f, jb); te = O.kopfhoerer(f) + ru + O.taschen(f, bv, jb, c) + O.sneaker(f) + O.knoechel(f); ha = [t for t in O.haende(f) if not (t.name == 'stulpe' and 'handschuh' in t.mat)]
     for t in ha: t.mat = np.where(t.mat == 'leder', 'leder2', t.mat)
     # Waffe: Lauf in Richtung der Knöchel, Griff quer in der Handfläche
     k = [J[a + '_01_r'] for a in ('index', 'middle', 'ring', 'pinky')]; h = J['hand_r']; d = O.norm(np.mean(k, 0) - h); q = O.norm(k[0] - k[3]); q = O.norm(q - d * (q @ d)); r = np.cross(d, q); m = (h + np.mean(k, 0)) / 2; fi = np.mean([J[a + '_03_r'] for a in ('middle', 'ring', 'pinky')], 0); innen = np.sign((fi - m) @ r); ort = m + (np.mean(k, 0) - h) * .42 + r * innen * .030 + q * -.004

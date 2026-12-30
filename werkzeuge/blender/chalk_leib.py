@@ -3,7 +3,7 @@ import numpy as np
 from held_koerper import Koerper, A, norm, drehmatrix
 
 MA = 'macrodetails/'
-GRINS = {'mouthUpperUpLeft': .62, 'mouthUpperUpRight': .22, 'mouthLowerDownLeft': .50, 'mouthLowerDownRight': .12, 'mouthSmileLeft': .25, 'mouthSmileRight': .15}
+GRINS = {'mouthUpperUpLeft': .60, 'mouthUpperUpRight': .34, 'mouthLowerDownLeft': .85, 'mouthLowerDownRight': .62, 'mouthSmileLeft': .25, 'mouthSmileRight': .15}
 LAECHELN = (.70, .45)
 
 
@@ -88,7 +88,18 @@ def schnitze(k):
     m = np.maximum(m, .6 * w(-.062, -.078, z) * w(-.155, -.13, z) * w(.022, .034, ax) * w(.10, .06, y) * (zahl > 0))
     m = np.maximum(m, .45 * li * w(.0015, .0060, np.abs(z - soll)) * (y < .02) * (zahl > 0))
     for _ in range(16): V = V + (np.stack([np.bincount(a[:, 0], V[a[:, 1], j], len(V)) for j in range(3)], 1) / n[:, None] - V) * m[:, None]
-    x, y, z = V[:, 0], V[:, 1] - e[1], V[:, 2] - e[2]; V = V + np.stack([0 * z, ip(z - soll, [-.004, .002], [.0008, .0036]) * li - .020 * w(-.02, -.085, z) * w(-.27, -.15, z) * w(.055, .125, y) * koerper_, 0 * z], 1)
+    x, y, z = V[:, 0], V[:, 1] - e[1], V[:, 2] - e[2]; V = V + np.stack([0 * z, -.020 * w(-.02, -.085, z) * w(-.27, -.15, z) * w(.055, .125, y) * koerper_, 0 * z], 1)
+    # Lippen in die Rundung des Gesichts legen: im Konzeptbild ist der Mund eine klare Linie, kein Wulst. ring: Abstand vom Lippenrand nach innen
+    x, y, z = V[:, 0], V[:, 1] - e[1], V[:, 2] - e[2]; ring = np.full(len(V), 99); ring[np.argmin(np.where(koerper_, y, 9))] = 0; frei = koerper_ & (li < .40)
+    while True:                                                # Haut außerhalb der Lippen, von der Nasenspitze aus erreichbar
+        q = a[(ring[a[:, 0]] == 0) & frei[a[:, 1]] & (ring[a[:, 1]] > 0), 1]
+        if not len(q): break
+        ring[q] = 0
+    for r in range(1, 8): ring[a[(ring[a[:, 0]] == r - 1) & (ring[a[:, 1]] > r), 1]] = r
+    r_ = (ring == 0) & (np.abs(x) < .046) & (y < .02) & (np.abs(z - soll) > .006) & (np.abs(z - soll) < .020); B = lambda g: np.stack([np.ones(g.sum()), x[g], x[g] ** 2, x[g] ** 4 * 400, z[g] - MUND, (z[g] - MUND) ** 2], 1); co = np.linalg.lstsq(B(r_), y[r_], rcond=None)[0]
+    g = (ring > 0) & (ring < 8) & (np.abs(x) < .060); V[g, 1] += (B(g) @ co + ip(ring[g], [1, 2, 3, 4, 5, 6, 7], [.0004, .0002, .0004, .0012, .0026, .0050, .0080]) - y[g]); k.ring = ring
+    r0 = (ring == 0) & (np.abs(x) < .055) & (y < .02) & (np.abs(z - soll) < .020); g = r0 | ((ring > 0) & (ring < 3)); m = np.where(r0, np.clip(1.4 - np.abs(z - soll) / .018, 0, 1), .6) * g
+    for _ in range(14): V[:, 1] += (np.bincount(a[:, 0], np.where(ring[a[:, 1]] < 3, V[a[:, 1], 1], V[a[:, 0], 1]), len(V)) / n - V[:, 1]) * m * .8
     V = vor_auge(k, V)
     k.V = V; k.V = V + laecheln(k, *LAECHELN)
 
