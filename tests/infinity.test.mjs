@@ -21,6 +21,8 @@ import { RAUM } from '../quelle/infinity_raeume.js';
 import { BOSS, echoKoennen } from '../quelle/infinity_bosse.js';
 import { kunst } from '../quelle/infinitykunst.js';
 import { Raum } from '../quelle/kollision.js';
+import { bahnlinie } from '../quelle/brooklynplan.js';
+const LINIE = bahnlinie();
 
 
 const regel = ['trick', 'scherben', 'gewitter', 'glutherz', 'bewegung', 'moment', 'splitter', 'ernte', 'panzer', 'leben', 'blut', 'kette', 'beute', 'patrone', 'hoellenhund', 'befehl'];   // these act in infinityspiel.js
@@ -206,13 +208,13 @@ function welt(seed = 11) {
     objekt: (art, x, z, leben) => { alle.set(++nr, { id: nr, art, x, z, leben }); return nr; }, sammler: (art, x, z) => { alle.set(++nr, { id: nr, art, x, z, leben: 1 }); return nr; }, wucht: () => {},
     dinge: { alle, lebt: (id) => alle.get(id).leben > 0, _weg: (o) => { o.weg = true; }, treffe: (id) => { const d = alle.get(id); if (!d.weg) { d.weg = true; W.L.ereignis({ typ: 'zerstoert', ding: d }); } } },
   };
-  W.kulisse = { stueck() {}, treibgut() {}, riss() {}, ring() {}, ringBricht() {}, leben() {}, kasten: () => ({ x: 0, z: 0, x0: 0, x1: 0, y0: 0, y1: 0, z0: 0, z1: 0 }), hebe() {}, weg() {}, gleise() {}, zugAn: (achse, quer, mitte, richtung) => (W.kulisse.zuege = (W.kulisse.zuege || 0) + 1, W.kulisse.zug = { achse, quer, s: 0, mitte, richtung, wagen: [] }), zugSchritt() { W.kulisse.zug.s += 9; return false; }, zugWeg() { W.kulisse.zug = null; }, brocken() {}, bahn: { s: 0 }, bahnAn() {}, bahnSchritt(dt, v) { this.bahn.s += v * dt; }, wagenOrt: () => ({ x: 0, y: 11, z: 0, w: 0 }), leeren() { W.kulisse.zug = null; }, zug: null };
+  W.kulisse = { stueck() {}, treibgut() {}, riss() {}, ring() {}, ringBricht() {}, leben() {}, kasten: () => ({ x: 0, z: 0, x0: 0, x1: 0, y0: 0, y1: 0, z0: 0, z1: 0 }), hebe() {}, weg() {}, gleise() {}, zugAn: (achse, quer, mitte, richtung) => (W.kulisse.zuege = (W.kulisse.zuege || 0) + 1, W.kulisse.zug = { achse, quer, s: 0, mitte, richtung, wagen: [] }), zugSchritt() { W.kulisse.zug.s += 9; return false; }, zugWeg() { W.kulisse.zug = null; }, brocken() {}, bahnAn(linie, s0, arten) { const b = new Bahn(linie, s0, arten, { add() {}, remove() {} }); (W.zuege ||= []).push(b); return b; }, bahnWeg(b) { W.zuege = b ? W.zuege.filter((q) => q !== b) : []; }, fahre(dt, koerper) { for (const b of W.zuege || []) { b.s += b.v * dt; b.stelle(dt); } W.koerper = koerper; }, bahnPunkt: () => ({ x: 0, y: 11.2, z: 0, w: 0 }), bruecke: (b, s0) => ({ x: 0, y: 12.5, z: 0, w: 0, s: s0 }), beuteWeg() {}, schienenBruch() {}, blende() {}, kippAn() { W.kipp = true; }, umsetzen(b, l, s0) { if (l) b.s = s0; }, kippWeg() { W.kipp = false; }, rissVorn: () => ({}), welt: { stelle(...a) { W.kippe = a; } }, leeren() { W.kulisse.zug = null; W.zuege = []; }, zug: null };
   const rec = (n) => new Proxy({}, { get: (_, f) => (...a) => log.push([n, f, ...a]) });
   const held = { max: 225, leben: 225, mass: 2.25, panzer: 0, panzerMax: 50, heile(n, blut) { if (this.nurBlut && !blut) return; this.leben = Math.max(this.leben, Math.min(this.max * (this.heilBis || 1), this.leben + n * this.mass)); } };
   W.L = new InfinityLauf({
     gefecht, anzeige: rec('anzeige'), klang: rec('klang'), menue: rec('menue'), held, spieler: { k: { x: 30, y: 0, z: 40 } }, mitte: [0, 0], handy: false, blaster: { takt: 0.1, magazin: 20, groesse: 36, rest: 0 },
     merk: { hol: (k) => speicher[k], setz: (k, v) => { speicher[k] = v; } }, haltMit: (s) => { W.halt = s; }, vollesMagazin: () => {}, platzAn: () => {}, zeitlupe: () => {},
-    bahn: seed === 5 ? null : [], skillPunkt: () => assert.fail('Infinity gives no permanent points'), marke: () => {}, gerettet: () => 0, anwenden: (b) => W.boni.push(b), mitAxt: () => W.axt, zeit: (z) => { W.zeit = z; },
+    bahn: seed === 5 ? null : LINIE, skillPunkt: () => assert.fail('Infinity gives no permanent points'), marke: () => {}, gerettet: () => 0, anwenden: (b) => W.boni.push(b), mitAxt: () => W.axt, zeit: (z) => { W.zeit = z; },
     wahlMenue: (t, x, l) => { W.liste = l; }, seed: () => seed, knall: (...a) => W.knalle.push(a), zone: () => {}, imSlide: () => W.slide, brenner: W.brenner, blitz: () => {}, fusionZeigen: (...a) => log.push(['fusion', ...a]), kulisse: W.kulisse, raum: { bewege() {} }, versetze: (x, y, z) => { W.L.d.spieler.k.x = x; W.L.d.spieler.k.y = y; W.L.d.spieler.k.z = z; }, hand: () => {}, gewehrSchaden: () => 14, sag: () => {}, bau: () => {}, grund: () => GRUND, bossMusik: () => {}, figur: () => null,
     schade: (w) => { W.wund += w; }, knallBild: () => {}, strahl: () => {}, bild: new Proxy({ portale: (l) => { W.tore = l; }, station: (a) => { W.station = a; } }, { get: (o, f) => o[f] || (() => {}) }),
   });
@@ -357,14 +359,18 @@ test('Infinity thrown axe: out, through everybody, back; as a boomerang from rob
   assert.ok(a.leben <= 900 && b.leben <= 900, 'out and back'); W.S.gegner.length = 0; const L = Array.from({ length: 12 }, (_, i) => W.g(4 + i * 3)); E.wirf({ x: 0, y: 1, z: 0 }, { x: 1, y: 0, z: 0 }, { schaden: 10, bumerang: true, je: 1.3 }); assert.ok(flug() < 400);
   assert.ok(L.some((g) => g.leben < 980), 'stronger every time');
 });
+import { Bahn, DACH } from '../quelle/fracturezug.js';
 test('Infinity in Brooklyn: every jump of the parkour can be made, the train stays on its line and carries who stands on it', async () => {
   const { WEG, MASSE, spur } = await import('../quelle/infinity_raeume.js'), { Kulisse } = await import('../quelle/infinity_kulisse.js'), { planeBrooklyn } = await import('../quelle/brooklynplan.js'), P = planeBrooklyn(), R = new Raum(P.kaesten.map((b) => ({ ...b })));
   const steht = (x, y, z) => { const k = { x, y: y + 0.4, z, vy: 0, r: 0.4, h: 1.8, boden: false }; R.bewege(k, 0, 0, 0.5); return k; };
   for (const [x, y, z, art] of WEG.brocken) { const [w, d] = MASSE[art]; R.dazu({ x0: x - w / 2, x1: x + w / 2, y0: y - 0.5, y1: y, z0: z - d / 2, z1: z + d / 2 }); }
   for (const [x, y, z] of [...WEG.ringe, ...WEG.brocken]) { const k = steht(x, y, z); assert.ok(Math.abs(k.y - y) < 0.3 && Math.hypot(k.x - x, k.z - z) < 0.1, `${x} ${y} ${z}: ${k.y}`); }
   const B = WEG.brocken, rand = (a, b) => Math.max(Math.abs(a[0] - b[0]) - 3.8, Math.abs(a[2] - b[2]) - 3.8, 0); for (let i = 1; i < B.length; i++) if (i !== 3) { assert.ok(B[i][1] - B[i - 1][1] <= 1.3, `height ${i}`); assert.ok(rand(B[i], B[i - 1]) <= 4.2, `gap ${i} ${rand(B[i], B[i - 1])}`); }
-  const G = {}, K = new Kulisse({ add() {} }, R, G); K.bahnAn(spur(P.linie), 193); const q = K.wagenOrt(0, -3), k = { x: q.x, y: q.y, z: q.z, vy: 0, r: 0.4, h: 1.8 }; let gier = 0;
-  for (let i = 0; i < 780; i++) { K.bahnSchritt(1 / 30, 4, [{ k, dreh: (w) => { gier += w; } }]); R.bewege(k, 0, 0, 1 / 30, G.mobil); } const z = K.wagenOrt(0, -3); assert.ok(Math.hypot(k.x - z.x, k.z - z.z) < 0.3 && Math.abs(k.y - z.y) < 0.1, 'still on the roof'); assert.ok(Math.abs(gier) > 0.8, 'turned with the bend');
+  const G = {}, K = new Kulisse({ add() {}, remove() {} }, R, G), Z = K.bahnAn(spur(P.linie), 193, ['zu', 'zu', 'offen', 'zu']), q = Z.punkt(0, -3, 0), k = { x: q.x, y: q.y, z: q.z, vy: 0, r: 0.4, h: 1.8 }; let gier = 0; Z.v = 4;
+  for (let i = 0; i < 780; i++) { K.fahre(1 / 30, [{ k, dreh: (w) => { gier += w; } }]); R.bewege(k, 0, 0, 1 / 30, G.mobil); } const z = Z.punkt(0, -3, 0); assert.ok(Math.hypot(k.x - z.x, k.z - z.z) < 0.3 && Math.abs(k.y - z.y) < 0.1, 'still on the roof'); assert.ok(Math.abs(gier) > 0.8, 'turned with the bend');
+  // a low bridge: standing is too high, sliding fits; the torn roof lets you down into the car
+  const br = K.bruecke(Z, 285); assert.ok(br.y > DACH + 1.05 && br.y < DACH + 1.7);
+  const l = Z.punkt(2, 2.4, 0); Object.assign(k, { x: l.x, y: l.y + 0.3, z: l.z, vy: 0 }); Z.v = 0; for (let i = 0; i < 60; i++) R.bewege(k, 0, 0, 1 / 30, G.mobil); assert.ok(k.y < DACH - 1.5 && k.y > DACH - 3, `inside the car ${k.y}`);
   K.leeren(); assert.equal(G.mobil.length, 0);
 });
 

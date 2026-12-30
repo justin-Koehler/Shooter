@@ -1,5 +1,6 @@
 // FRACTURE: the rooms that bring their own rules (infinityspiel.js runs the simple ones). Each: start(L, M, pl), schritt(L, M, pl, dt,
 // alive), text(M, pl, alive) for the HUD, optional weg(L, M). L: InfinityLauf, M: the room's state. A room ends with L._geschafft().
+import { zugRaum } from './infinity_zug.js';
 import { PORTALE } from './infinity.js';
 
 const ROT = [1.4, 0.3, 0.15], GELB = [1, 0.75, 0.2], TUERKIS = [0.2, 1, 0.9], s = (x) => Math.max(0, Math.ceil(x));
@@ -88,27 +89,7 @@ export const RAUM = {
     },
     text: (M) => `Targets ${3 - M.ziele.filter((g) => g.leben > 0).length} / 3`,
   },
-  // on the roofs of a subway train that drives over Fulton Avenue and brakes above the crossing (Brooklyn only: d.bahn, its railway line)
-  zug: {
-    start(L, M) {
-      const d = L.d, K = d.kulisse; M.zurueck = { x: d.spieler.k.x, z: d.spieler.k.z }; M.fern = true; M.halt = 298; K.bahnAn(spur(d.bahn), 193);
-      RAUM.zug._hin(L);
-      const W = L.P.welle < 6 ? ['trooper', 'laeufer', 'trooper', 'laeufer', 'trooper', 'trooper'] : L.P.welle < 14 ? ['trooper', 'trooper', 'bulwark', 'trooper', 'engineer', 'breacher', 'trooper'] : ['trooper', 'bulwark', 'trooper', 'warden', 'trooper', 'breacher', 'marksman', 'trooper'];
-      M.robos = W.map((a, i) => { const w = 1 + Math.floor(i * 3 / W.length), q = K.wagenOrt(w, (i % 3) * 3 - 3, i % 2 ? 0.7 : -0.7), g = L.neu(a, q.x, q.z); g.k.y = q.y; g.zustand = 'jagt'; g.wagen = w; return g; });
-      L.A.banner('ALL ABOARD', 'Clear the roofs. Do not fall off', 2.6, 'blau');
-    },
-    _hin(L) { const q = L.d.kulisse.wagenOrt(0, -3.5); L.d.versetze(q.x, q.y + 0.1, q.z, -Math.PI / 2 - q.w); },
-    schritt(L, M, pl, dt, lebend) {
-      const d = L.d, k = d.spieler.k, K = d.kulisse, rest = M.halt - K.bahn.s, v = rest <= 0 ? 0 : Math.min(4.4, 0.4 + rest * 0.5);
-      for (const g of d.gefecht.schlacht.gegner) if (g.wagen === undefined) g.wagen = 2;   // called in: they land on the train, too
-      K.bahnSchritt(dt, v, [{ k, dreh: (w) => { d.spieler.gier -= w; } }, ...d.gefecht.schlacht.gegner.filter((g) => g.leben > 0 && !g.a.flug).map((g) => ({ k: g.k, fest: g.wagen }))]);
-      if (k.y < 7 && (M.unten = (M.unten || 0) + dt) > 0.7) { M.unten = 0; RAUM.zug._hin(L); d.schade(18, k.x, k.z); L.A.hinweis('Stay on the train!', 1.6); }
-      if (v) d.spieler.beben = Math.max(d.spieler.beben || 0, 0.04);
-      if (!lebend) L._geschafft();
-    },
-    weg(L, M) { L.d.versetze(M.zurueck.x, 0.2, M.zurueck.z); },
-    text: (M, pl, n) => `${n} robots on the train`,
-  },
+  zug: zugRaum,   // the roofs of a subway train, and the Impossible Line (Brooklyn only: d.bahn, its railway line)
   duell: {
     start(L, M, pl) {
       const art = DUELLE[Math.min(DUELLE.length - 1, Math.floor(L.P.welle / 5))], q = L._ort(12, 20), g = M.g = L.neu(art, q.x, q.z);
