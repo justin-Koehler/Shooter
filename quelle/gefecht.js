@@ -28,7 +28,7 @@ import { Landungsbild } from './landungsbild.js';
 const SCHADEN = 14;                 // ein Bolzen des Impulsblasters
 const HERZ = { spaeher: 0.07, laeufer: 0.11, brecher: 0.4, koloss: 1, trooper: 0.12, bulwark: 0.35, hound: 0.12, engineer: 0.25, drifter: 0.2, turm: 0, marksman: 0.25, breacher: 0.45, commander: 0.5, warden: 0.5, crawler: 0.06, splinter: 0.3, splitter: 0.02, screamer: 0.25, goliath: 1 };
 // news of the new enemies that main.js turns into hints
-const MELDET = new Set(['heilungAus', 'schildBruch', 'anlegen', 'schildWeg', 'zielAus', 'lueftet', 'markiert', 'rufAus', 'feldAus', 'gedaempft', 'kernAus', 'schreiAus', 'schrei', 'ruestungAb']);
+const MELDET = new Set(['heilungAus', 'schildBruch', 'anlegen', 'schildWeg', 'zielAus', 'lueftet', 'markiert', 'rufAus', 'feldAus', 'abgefangen', 'rissBruch', 'gedaempft', 'kernAus', 'schreiAus', 'schrei', 'ruestungAb']);
 const _p = new THREE.Vector3(), _n = new THREE.Vector3();
 const OBEN = { x: 0, y: 1, z: 0 };
 

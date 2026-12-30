@@ -11,6 +11,8 @@ import { klug, kombi, ELITEN } from './schwierigkeit.js';
 export { gedaempft, SCHUETZEN, blickZu, frei, gerade, vonVorn, deckungsPlatz };
 
 const G = 20;   // gravity of kollision.js
+// lager: seconds you stand still before a Trooper throws · flug: warning time · pause: between two grenades of the whole squad
+export const GRANATE = { lager: 4, flug: 1.5, r: 3, schaden: 18, pause: 9 };
 // Test values (Report: "Zahlen für Spieltests"): all in one place, times in seconds, distances in metres.
 export const AEGIS_ARTEN = {
   // standard rifleman: aims (red line), short burst, then changes cover
@@ -51,6 +53,9 @@ export function aegisTreffer(S, g, schaden, wucht, stoss, teil) {
   }
   const e = eliteTreffer(S, g, schaden, wucht, stoss, teil) || hollowTreffer(S, g, schaden, wucht, teil), kern = !!(e && e.kern);
   if (e) schaden = e.schaden;
+  // counter moves: hit a leaper in the air and it drops; put enough into an open rift and it collapses
+  if (schaden > 0 && g.az === 'sprung' && (g.art === 'hound' || g.art === 'crawler' || g.art === 'splitter')) kontern(S, g, 1.2, 'abgefangen');
+  else if (g.az === 'riss' && g.art === 'drifter' && (g.rissSchaden = (g.rissSchaden || 0) + schaden) >= 25) { kontern(S, g, 1.6, 'rissBruch'); g.rissUhr = 5; }
   // it flinches where it was hit (picture: aegisfigur.js)
   if (schaden > 3) { const s = stoss ? Math.sign(stoss.x * Math.cos(g.gier) - stoss.z * Math.sin(g.gier)) || 1 : 1; g.zuck = { t: 0.22, teil, s, f: Math.min(1, schaden / 45) }; }
   if (g.art === 'engineer') g.schreck = (g.schreck || 0) + schaden;
@@ -59,6 +64,11 @@ export function aegisTreffer(S, g, schaden, wucht, stoss, teil) {
   // a light hit only nudges it; it must not switch the whole robot off (a hard one throws it, see Schlacht)
   if (stoss && Math.hypot(stoss.x, stoss.z) < 4) { g.schub = { x: stoss.x, z: stoss.z, t: 0.2 }; stoss = null; }
   return { schaden, stoss, kern };
+}
+
+function kontern(S, g, t, typ) {
+  zu(g, 'wankt', t); g.offen = t; g.flug = g.landung = g.riss = g.schritt = null; g.feuerUhr = t + 0.6;
+  S.e.push({ typ, g }); ton(S, g, 'wanken');
 }
 
 // one of them fell (called by Schlacht): what that does to the others
@@ -90,13 +100,25 @@ const DENKEN = {
     if (zieltGerade(g)) {
       if (zieleUndFeuere(S, g, dt, sp)) {
         g.feuerUhr = zufallIn(S.r, a.pause) * (nackt ? a.vorsicht : 1);
-        if (nackt || (g.salvenZahl = (g.salvenZahl || 0) + 1) >= a.salven) { g.salvenZahl = 0; if (!paar || laeuft) g.stelle = null; } else g.feuerUhr *= 0.6;
+        if (nackt || (g.salvenZahl = (g.salvenZahl || 0) + 1) >= a.salven) { g.salvenZahl = 0; g.gewechselt = true; if (!paar || laeuft) g.stelle = null; } else g.feuerUhr *= 0.6;
         if (paar && !laeuft) g.feuerUhr *= 0.6;   // covering fire while the others move   // two bursts, then a new place
         zu(g, 'wechsel', 0);
       }
       return m;
     }
+    if (g.az === 'granate') {   // thrown at the spot where you have been standing: get out of the ring
+      const Z = g.wurf; g.warn = { art: 'kreis', x: Z.x, z: Z.z, y: Z.y, r: GRANATE.r, f: 1 - Math.max(0, g.at) / g.atVoll };
+      if (g.at <= 0) {
+        S.e.push({ typ: 'explosion', x: Z.x, y: Z.y + 0.4, z: Z.z, radius: GRANATE.r });
+        if (Math.hypot(sp.x - Z.x, sp.z - Z.z) < GRANATE.r && Math.abs(sp.y - Z.y) < 2 && S.raum.sicht(Z.x, Z.y + 0.4, Z.z, sp.x, sp.y + sp.h * 0.6, sp.z, extra)) treffeSpieler(S, g, sp, GRANATE.schaden, 'explosion');
+        g.wurf = null; g.feuerUhr = 1; zu(g, 'wechsel', 0);
+      }
+      return m;
+    }
     if (g.schock > 0) { g.schock -= dt; g.duckt = true; return m; }
+    if (klug(S, 1) && S.lager > GRANATE.lager && weit > 7 && weit < 26 && g.sieht && g.gewechselt && g.stelle && g.dort > 1.2 && !g.still && S.zeit - (S.granatZeit ?? -99) > GRANATE.pause) {
+      S.granatZeit = S.zeit; g.wurf = { x: sp.x, y: sp.y, z: sp.z }; zu(g, 'granate', GRANATE.flug); ton(S, g, 'laden'); return m;
+    }
     g.feuerUhr -= dt; g.stelleUhr = (g.stelleUhr || 0) - dt;
     if (!g.sieht && !(g.stelle && g.blind < 3)) { g.stelle = null; const z = wegZiel(S, g, dt, sp), h = hinzu(k, z.x, z.z, a.tempo); return { ...h, schaut: blickZu(k.x, k.z, z.x, z.z) }; }
     if (!g.stelle && g.stelleUhr <= 0) { g.stelle = deckungsPlatz(S, g, sp, extra); g.stelleUhr = 0.6; g.dort = 0; g.wegAlt = 4; }
@@ -296,7 +318,7 @@ const DENKEN = {
     if (weit < a.nah && g.sieht && Math.abs(sp.y - k.y) < 1.7 && !g.still) { zu(g, 'hieb', a.hieb); ton(S, g, 'ausholen'); return m; }
     if (g.rissUhr <= 0 && g.sieht && weit > a.rissAb && weit < a.rissBis && !g.still) {
       const o = rissOrt(S, g, sp, extra);
-      if (o) { g.riss = { x0: k.x, z0: k.z, x: o.x, z: o.z, f: 0 }; zu(g, 'riss', a.riss); ton(S, g, 'riss'); return m; }
+      if (o) { g.riss = { x0: k.x, z0: k.z, x: o.x, z: o.z, f: 0 }; zu(g, 'riss', a.riss); g.rissSchaden = 0; ton(S, g, 'riss'); return m; }
       g.rissUhr = 0.6;
     }
     const z = g.sieht ? sp : wegZiel(S, g, dt, sp), h = hinzu(k, z.x, z.z, a.tempo);

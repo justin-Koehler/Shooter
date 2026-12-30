@@ -2133,6 +2133,8 @@ async function start() {
         else if (e.typ === 'rufAus') { anzeige.hinweis('Call for help cut off', 1); klang.marker(true); }
         else if (e.typ === 'feldAus') { anzeige.hinweis('FIELD DOWN – full power', 1.2); klang.marker(true); }
         else if (e.typ === 'gedaempft') { if (spiel.uhr - (lauf.dampfUhr || -9) > 6) { lauf.dampfUhr = spiel.uhr; anzeige.hinweis('Dampened by the Warden’s field', 1.2); } }
+        else if (e.typ === 'abgefangen') { anzeige.hinweis('INTERCEPTED', 0.8); klang.marker(true); }
+        else if (e.typ === 'rissBruch') { anzeige.hinweis('RIFT BROKEN', 0.9); klang.marker(true); }
         else if (e.typ === 'kernAus') { anzeige.hinweis('CORE BROKEN', 0.7); klang.marker(true); }
         else if (e.typ === 'schreiAus') { anzeige.hinweis('Scream cut off', 0.9); klang.marker(true); }
         else if (e.typ === 'schrei') { const d = Math.hypot(e.x - spieler.k.x, e.z - spieler.k.z); if (d < 40) bild.wirkung.schrei = { ort: new THREE.Vector3(e.x, e.g.k.y + 1.1, e.z), t: 0, stark: Math.min(1, 14 / Math.max(d, 1)) }; if (e.hoert) { klang.taub(3); spieler.beben = Math.min(1.6, spieler.beben + 0.7); } }
