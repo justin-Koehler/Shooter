@@ -365,7 +365,7 @@ export function baueKraefte(c) {
   const chips = (H) => {
     if (H === 'funke') {
       const b = c.brenner; if (!b) return [{ a: 1 }, { a: 1 }, { a: 1 }];
-      return [{ a: b.ueberhitzt ? ab(b.ablassUhr, FUNKE.ablassen.abklingen) : Math.min(0.99, b.stufen / FUNKE.ablassen.ab) }, { a: ab(b.flaschenUhr, FUNKE.flasche.abklingen) },
+      return [{ a: b.ueberhitzt ? ab(b.ablassUhr, FUNKE.ablassen.abklingen) : Math.min(0.99, b.stufen / FUNKE.ablassen.ab) }, { a: b.reserveWeg < FUNKE.flasche.reserve ? 1 : ab(b.flaschenUhr, FUNKE.flasche.abklingen), n: FUNKE.flasche.reserve ? (b.flaschenUhr <= 0 ? 1 : 0) + FUNKE.flasche.reserve - b.reserveWeg : undefined },
         { a: b.ladungen > 0 ? 1 : ab(b.rutschUhr, FUNKE.rutschen.laden), an: !!spieler.slide, n: b.ladungen }];
     }
     if (H === 'granit') return [{ a: held.erschoepft ? 0.2 : 1, an: faeuste.block }, { a: ab(faeuste.ansturmUhr, FAUST.ansturm.abklingen), an: faeuste.ansturm > 0 }, { a: ab(faeuste.erdUhr, FAUST.erdstoss.abklingen) }];

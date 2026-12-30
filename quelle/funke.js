@@ -16,8 +16,9 @@ export const FUNKE = {
   weissglut: { dauer: 8, fallAuf: 3, reichweite: 12, kegel: 0.5, dps: 320, brand: 3 },
   zellen: { anzahl: 6, jeSchaden: 400, pause: 6 },   // pause: dasselbe Kunststück zählt erst nach so vielen Sekunden wieder
   rutschen: { tempo: 14, dauer: 0.45, ladungen: 2, laden: 4, treffer: 3, spur: { abstand: 1.1, r: 0.9, dauer: 2, dps: 25 } },
-  ablassen: { ab: 2.5, basis: 300, jeStufe: 180, max: 1200, abklingen: 1, reichweite: 11, kegel: 0.6, stoss: 12 },
+  ablassen: { ab: 2.5, basis: 300, jeStufe: 180, max: 1200, abklingen: 1, reichweite: 11, kegel: 0.6, stoss: 12, rest: 0 },   // rest: heat levels that stay after venting (Infinity card)
   flasche: {
+    reserve: 0,   // spare tanks on top of the first (Infinity card)
     abklingen: 8, wurf: 30, hoch: 5, schwere: 14, r: 0.55, liegt: 40,
     knall: { radius: [4.5, 12], schaden: [240, 850], stoss: [8, 18] },   // Nutzer 10 Dec: mehr Schaden
     rakete: { tempo: 36, weite: 55, schaden: 160, breite: 1.7 },
@@ -36,13 +37,14 @@ export function flaschenKnall(stufen, voll = false) {
 }
 
 // Kunststücke, die eine Glutzelle füllen (jedes mit eigener Sperrzeit)
-export const TATEN = { abpraller: 'RICOCHET', rutschen: 'SLIDE FIRE', flasche: 'DOUBLE BLAST', ablassen: 'BACKDRAFT', finisher: 'FINISHER' };
+export const TATEN = { abpraller: 'RICOCHET', rutschen: 'SLIDE FIRE', flasche: 'DOUBLE BLAST', ablassen: 'BACKDRAFT', finisher: 'FINISHER', praezision: 'PRECISION' };
 
 export class Brenner {
   constructor() { this.neu(); }
   neu() {
     this.weissUhr = 0; this.stufen = 0; this.ruhe = 9; this.ablassUhr = 0; this.flaschenUhr = 0; this.halliganUhr = 0;
     this.zellen = 0; this.rest = 0; this.tatUhr = {}; this.ladungen = FUNKE.rutschen.ladungen; this.rutschUhr = 0; this.rutschTreffer = 0;
+    this.reserveWeg = 0; this.reserveUhr = 0;   // used spare tanks (Infinity card)
   }
   // Niederschlag: die Zellen bleiben, alles Laufende endet
   gefallen() { if (this.weiss) this._ende(); this.stufen = 0; this.ruhe = 9; this.ladungen = FUNKE.rutschen.ladungen; this.rutschUhr = 0; }
@@ -102,6 +104,8 @@ export class Brenner {
     const U = FUNKE.ueberhitzen, R = FUNKE.rutschen;
     this.ablassUhr = Math.max(0, this.ablassUhr - dt); this.flaschenUhr = Math.max(0, this.flaschenUhr - dt);
     this.halliganUhr = Math.max(0, this.halliganUhr - dt);
+    // a used spare tank refills after the first one is back
+    if (this.reserveWeg > 0 && this.flaschenUhr <= 0 && (this.reserveUhr -= dt) <= 0) { this.reserveWeg--; this.reserveUhr = FUNKE.flasche.abklingen; }
     for (const k in this.tatUhr) this.tatUhr[k] = Math.max(0, this.tatUhr[k] - dt);
     if (this.ladungen < R.ladungen && (this.rutschUhr -= dt) <= 0) { this.ladungen++; this.rutschUhr += R.laden; }
     if (this.weiss) {
@@ -120,14 +124,16 @@ export class Brenner {
     if (this.ablassUhr > 0 || !this.ueberhitzt || this.weiss) return null;
     this.ablassUhr = A.abklingen;
     const stufe = this.stufe, heiss = this.stufen;
-    this.stufen = 0; this.ruhe = 9;
+    this.stufen = Math.min(heiss, A.rest); this.ruhe = A.rest ? 0 : 9;
     return { schaden: Math.min(A.max, A.basis + A.jeStufe * Math.max(0, heiss - A.ab)), reichweite: A.reichweite, kegel: A.kegel, stoss: A.stoss, stufe };
   }
   // E: throw a pressure tank – { wurf, hoch, schwere } or null while it reloads
   flasche() {
-    if (this.flaschenUhr > 0) return null;
     const F = FUNKE.flasche;
-    this.flaschenUhr = F.abklingen;
+    if (this.flaschenUhr > 0) {
+      if (this.reserveWeg >= F.reserve) return null;
+      this.reserveWeg++; this.reserveUhr = F.abklingen;
+    } else this.flaschenUhr = F.abklingen;
     return { wurf: F.wurf, hoch: F.hoch, schwere: F.schwere };
   }
   // the blast of a tank at the rifle's present heat
