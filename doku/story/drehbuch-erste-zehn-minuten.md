@@ -133,3 +133,58 @@ Titel: **PANTHEON**, in den Riss gezeichnet. Danach Fortschrittsübersicht (Just
 - **Cutscene 01 *The City That Broke*** (gebaut, 91 s, Herbstnachmittag): wird Szene 1 und 2. Morgen statt Nachmittag, sieben statt elf Sekunden, Chalk statt Patch an der Laterne, Patch am Fahrkartenautomaten, Ballast verabschiedet Mia am Bahnsteig statt mit ihr zu fahren.
 - **Cutscene 02 *Der verweigerte Befehl*** (gebaut, 38 s): passt nicht mehr in die ersten zehn Minuten, weil AEGIS jetzt eine Roboterarmee ist und Funke nicht mehr zu ihr gehört. Vorschlag (C): wird Mission 02 und spielt am selben Tag; das AEGIS-System befiehlt einem Feuerwehrtrupp über Funk den Rückzug aus einem Sektor, Ruiz' Trupp gehorcht, Jonas nicht. Die Stahltür aus Justins Biografie bleibt dort.
 - **Mission 01 „Der verweigerte Befehl“** aus missionen-01-03.md wird damit Mission 02. Die Missionen 02 und 03 dort rücken nach (siehe Abgleich in der Kampagne).
+
+---
+
+## Texte für Missionskarte, Aufträge und Übersicht (für die Missionsdateien)
+
+Form nach dem Thread „Ziele im Spiel klar erkennbar machen“: `brief`, `bericht`, je Schritt `text` (beginnt mit einem Verb) und `tipp` (erscheint nach 20 Sekunden ohne Fortschritt). Diese Texte ersetzen die vorläufigen.
+
+### Mission 01 · First Response
+
+```js
+brief: {
+  passiert: 'At 08:42 the sky over Manhattan broke. Seven seconds later, Brooklyn was on fire.',
+  warum: 'Fire Station 9 is the closest help. Nobody else is coming yet.',
+  aufgaben: ['Get out of the fire station', 'Rescue the people on your street', 'Reach the elevated line'],
+},
+schritte: [
+  { text: 'Start your shift: take your axe from the wall', tipp: 'The axe hangs next to the lockers. Look at it and press E.' },
+  { text: 'Leave the fire station through the bent garage door', tipp: 'The door is half open. Sprint and press Shift to slide under it.' },
+  { text: 'Pull the driver out of the burning taxi', tipp: 'Walk right up to the taxi door and press E. The fire will not hurt you.' },
+  { text: 'Break open the laundromat door with your axe', tipp: 'Swing the axe with V. Wooden doors take three hits.' },
+  { text: 'Melt the steel beam off the trapped car', tipp: 'Hold V to charge a melt strike. It uses the heat you took from the taxi.' },
+  { text: 'Jump to the fire escape and reach the family on the balcony', tipp: 'Press E to throw a pressure bottle at your feet. The blast carries you up.' },
+  { text: 'Climb to the elevated line and pull the passengers out of the hanging car', tipp: 'Use the fire escape to the roof, then a pressure bottle to reach the maintenance platform.' },
+  { text: 'Carry the injured driver to the AEGIS transport', tipp: 'Take the stairs down to the plaza. The white trucks stand by the subway entrance.' },
+  { text: 'Break through the AEGIS cordon', tipp: 'Shoot with the left mouse button. When the heat bar is full, press R to vent.' },
+],
+bericht: {
+  erreicht: 'Fourteen people rescued. The injured driver made it out.',
+  erfahren: 'AEGIS has sealed Brooklyn. Their trucks carry the HELIOS logo.',
+  weiter: 'Find a way to get the injured out of the zone.',
+},
+```
+
+### Mission 02 · Der verweigerte Befehl (heute im Spiel: Lockdown)
+
+```js
+brief: {
+  passiert: 'AEGIS has turned Brooklyn into a quarantine zone. Nobody gets in or out.',
+  warum: 'People are trapped in a burning building above the bodega.',
+  aufgaben: ['Reach the bodega', 'Get the families out', 'Escape across Station 9 Plaza'],
+},
+schritte: [
+  { text: 'Follow the avenue south to the bodega', tipp: 'Stay on the main street. The smoke above the bodega shows the way.' },
+  { text: 'Clear the Hollow from the avenue using the cars as cover', tipp: 'Crouch behind a car while you reload. Hollow are slow but hit hard up close.' },
+  { text: 'Break the steel door with a melt strike', tipp: 'Stand right in front of the door and hold V. Bullets do nothing to it.' },
+  { text: 'Hold the doorway until the families are out', tipp: 'Slide out of the robots’ aiming lines, then strike. Your heat fills faster near fire.' },
+  { text: 'Lead the families through the courtyard', tipp: 'The back door of the bodega opens onto the courtyard. Stay ahead of them.' },
+  { text: 'Get past the Bulwark on the plaza', tipp: 'Bounce bullets off the golden sculpture, or roll a pressure bottle behind its shield.' },
+],
+bericht: {
+  erreicht: 'The families are out. The building came down behind you.',
+  erfahren: 'AEGIS will leave people behind if the protocol says so. You will not.',
+  weiter: 'The Underground needs power. Find spare parts in the workshop to the south.',
+},
+```
