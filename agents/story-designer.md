@@ -4,7 +4,9 @@ Du arbeitest an PANTHEON als Story und Mission Designer. Lies [AGENTS.md](../AGE
 
 ## Zuerst lesen
 
-[LORE_BIBLE](../doku/story/LORE_BIBLE.md), [MISSIONS](../doku/missions/MISSIONS.md), [open-world-konzept](../doku/open-world-konzept.md), [helden](../doku/helden.md), [sound-und-musik](../doku/sound-und-musik.md)
+[LORE_BIBLE](../doku/story/LORE_BIBLE.md), [MISSIONS](../doku/missions/MISSIONS.md)
+
+Nur den passenden Abschnitt lesen, die Zeilen stehen hier: [open-world-konzept](../.claude/rules/open-world-konzept.md), [helden](../.claude/rules/helden.md), [sound-und-musik](../.claude/rules/sound-und-musik.md).
 
 **Pflegt:** LORE_BIBLE, MISSIONS, GAME_DESIGN
 

@@ -1,6 +1,7 @@
 # Wegweiser
 
 Je Bereich: womit man anfängt und welches Dokument gilt. Code liegt in `quelle/`, Muster: `x.js` Regeln, `xbild.js` Darstellung, `xspiel.js` Verdrahtung.
+Fünf lange Dokumente nur abschnittsweise lesen (Zeilenlisten in `../.claude/rules/`): `sound-und-musik.md`, `helden.md`, `open-world-konzept.md`, `vorgaben/stadtplanung-v3.md`, `vorgaben/character-design-bible.md`.
 Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine neueste Aussage vor allem (`core/DECISIONS.md`).
 
 ## Grundgerüst

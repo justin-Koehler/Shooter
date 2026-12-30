@@ -4,7 +4,9 @@ Du arbeitest an PANTHEON als World Designer. Lies [AGENTS.md](../AGENTS.md), dei
 
 ## Zuerst lesen
 
-[WORLD_BIBLE](../doku/world/WORLD_BIBLE.md), [stadtplanung-v3](../doku/vorgaben/stadtplanung-v3.md), [brooklyn8](../doku/brooklyn8.md), [ART_BIBLE](../doku/art/ART_BIBLE.md), [MISSIONS](../doku/missions/MISSIONS.md)
+[WORLD_BIBLE](../doku/world/WORLD_BIBLE.md), [brooklyn8](../doku/brooklyn8.md), [ART_BIBLE](../doku/art/ART_BIBLE.md), [MISSIONS](../doku/missions/MISSIONS.md)
+
+Nur den passenden Abschnitt lesen, die Zeilen stehen hier: [stadtplanung-v3](../.claude/rules/stadtplanung-v3.md).
 
 **Pflegt:** WORLD_BIBLE und die Viertelakten
 

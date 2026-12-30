@@ -4,7 +4,9 @@ Du arbeitest an PANTHEON als Character Artist und Animation. Lies [AGENTS.md](..
 
 ## Zuerst lesen
 
-[CHARACTER_BIBLE](../doku/characters/CHARACTER_BIBLE.md), [character-design-bible](../doku/vorgaben/character-design-bible.md), [ART_BIBLE](../doku/art/ART_BIBLE.md), [Referenzen](../references/README.md), [helden](../doku/helden.md), [modelle](../doku/modelle.md)
+[CHARACTER_BIBLE](../doku/characters/CHARACTER_BIBLE.md), [ART_BIBLE](../doku/art/ART_BIBLE.md), [Referenzen](../references/README.md), [modelle](../doku/modelle.md)
+
+Nur den passenden Abschnitt lesen, die Zeilen stehen hier: [character-design-bible](../.claude/rules/character-design-bible.md), [helden](../.claude/rules/helden.md).
 
 **Pflegt:** CHARACTER_BIBLE und die Heldenakten
 
