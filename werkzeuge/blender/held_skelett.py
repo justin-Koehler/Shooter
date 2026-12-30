@@ -44,6 +44,19 @@ def baue(S, ziel, teile, mass):
                 for s in 'lr':
                     for n in ('hand_', 'finger_', 'spitzen_', 'daumen_'): G[i, idx['unterarm_' + s]] += G[i, idx[n + s]]; G[i, idx[n + s]] = 0
                     G[i, idx['rumpf']] += G[i, idx['bein_' + s]]; G[i, idx['bein_' + s]] = 0
+            if t.name in ('jacke', 'revers', 'ruecken', 'kranichfeld', 'hemd', 'wickel', 'kante') or kn == 'tuch':   # der herabhängende Arm zieht den Rumpfstoff nicht mit, der Rumpf nicht den Ärmel
+                ia = [idx[k + s] for k in ('arm_', 'unterarm_') for s in 'lr']; ir = [idx['rumpf'], idx['bauch'], idx['brust']]; a = G[i][:, ia].sum(1); q = np.abs(V[i, 0] - J['spine_03'][0]); hz = V[i, 2]
+                f = weich(.215, .250, q) if kn != 'tuch' else np.minimum(a, .8); m = weich(1.47, 1.40, hz); so = a * (1 - m) + f * m; g = V[i, 0] > J['spine_03'][0]
+                B = np.zeros((len(i), len(b))); u = weich(1.32, 1.24, hz)
+                for s, w in (('l', g), ('r', ~g)): B[w, idx['unterarm_' + s]] = u[w]; B[w, idx['arm_' + s]] = 1 - u[w]
+                AR = np.zeros_like(B); AR[:, ia] = G[i][:, ia]; sa = AR.sum(1); AR = np.where((sa > .05)[:, None], AR / np.maximum(sa, 1e-6)[:, None], B)
+                RU = np.zeros_like(B); RU[:, ir] = G[i][:, ir]; sr = RU.sum(1); r2 = np.zeros_like(B); v2 = weich(1.12, 1.24, hz); r2[:, idx['brust']] = v2; r2[:, idx['bauch']] = 1 - v2; RU = np.where((sr > .05)[:, None], RU / np.maximum(sr, 1e-6)[:, None], r2)
+                rest = G[i].copy(); rest[:, ia + ir] = 0; k = rest.sum(1) * (1 - m); rest = rest / np.maximum(rest.sum(1), 1e-6)[:, None] * k[:, None]
+                G[i] = rest + (1 - k)[:, None] * (AR * so[:, None] + RU * (1 - so)[:, None])
+            if t.name == 'riemen': G[i] = 0; G[i, idx['rumpf']] = 1
+            if t.name == 'hose':
+                for s in 'lr':
+                    for n in ('arm_', 'unterarm_', 'hand_', 'finger_', 'spitzen_', 'daumen_'): G[i, idx['rumpf']] += G[i, idx[n + s]]; G[i, idx[n + s]] = 0
             if t.name == 'kragen': G[i] = 0; G[i, idx['brust']] = 1
             if kn == 'tuch': w = weich(z['tuch'][2] + .02, z['tuch'][2] - .22, V[i, 2]) * .75; G[i] *= (1 - w)[:, None]; G[i, idx['tuch']] += w
         elif kn == 'locke': w = weich(z['locke'][2] + .01, z['locke'][2] - .10, V[i, 2]); G[i, idx['locke']] = w; G[i, idx['kopf']] = 1 - w
@@ -62,7 +75,7 @@ def baue(S, ziel, teile, mass):
     gi = next(i for i, t in enumerate(teile) if t.name == 'gesicht'); ge = teile[gi]; L = ge.leicht[0]; k2 = KDTree(len(L)); [k2.insert(Vector(p), i) for i, p in enumerate(L)]; k2.balance(); vi = np.nonzero(vt == gi)[0]; zu = np.array([k2.find(Vector(V[v] + A(0, 0, boden)))[1] for v in vi]); o.shape_key_add(name='Basis')
     wi = [i for i, t in enumerate(teile) if t.name == 'wimper']; wv = np.nonzero(np.isin(vt, wi))[0]; wz = np.array([k2.find(Vector(V[v] + A(0, 0, boden)))[1] for v in wv])
     for n, d in ge.formen.items():
-        X = V.copy(); X[vi] += d[zu]; X[wv] += d[wz]; s = o.shape_key_add(name=n); s.data.foreach_set('co', X.reshape(-1))
+        X = V.copy(); X[vi] += d[zu]; X[wv] += d[wz]; s = o.shape_key_add(name=n); s.value = 0; s.data.foreach_set('co', X.reshape(-1))
     # Material
     m = bpy.data.materials.new('bild_ffffff'); m.use_nodes = True; nt = m.node_tree; bs = nt.nodes['Principled BSDF']
     def tex(p, cs): t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(S + p); t.image.colorspace_settings.name = cs; return t

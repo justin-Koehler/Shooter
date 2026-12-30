@@ -109,7 +109,7 @@ def auflage(poly, blick, grund, laenge=.012, ab=.006):
     q = np.array(poly, float); bm = bmesh.new(); f = bm.faces.new([bm.verts.new((x, y, 0)) for x, y in q]); bmesh.ops.triangulate(bm, faces=[f]); bm.verts.index_update(); P = np.array([v.co[:] for v in bm.verts]); T = np.array([[v.index for v in f.verts] for f in bm.faces]); bm.free(); P, T = gleichmaessig(P, T, laenge, 5)
     r = {'v': A(0, 1, 0), 'h': A(0, -1, 0), 'l': A(-1, 0, 0)}[blick]; e = {'v': A(1, 0, 0), 'h': A(1, 0, 0), 'l': A(0, 1, 0)}[blick]; X = np.zeros_like(P); fehlt = []
     for i, (u, v, _) in enumerate(P):
-        o = e * u + A(0, 0, v) - r * .6; h = grund.ray_cast(Vector(o), Vector(r)); a = ab(u, v) if callable(ab) else ab
+        o = e * u + A(0, 0, v) - r * .6; h = min((g.ray_cast(Vector(o), Vector(r)) for g in (grund if isinstance(grund, tuple) else (grund,))), key=lambda h: 9 if h[0] is None else h[3]); a = ab(u, v) if callable(ab) else ab
         if h[0] is None or h[3] > .95: fehlt.append(i); X[i] = np.nan
         else: X[i] = np.array(h[0]) - r * a
     if fehlt:
@@ -143,7 +143,9 @@ def rohr(pts, r, m=8, quer=None, zu=True):
 def mantel(f, grund, hemd_, hose_):
     J = f.J; hb = baum(*hemd_); M, G = gefaltet(*grund, 60, 1, .28, .25, heb=.008, unter=hb, luft=.012); M = raus(M, G, baum(f.P, f.T), .012); teile = []; jb = baum(M, G); nk, sl, sr = J['neck_01'], J['upperarm_l'], J['upperarm_r']; sx = J['spine_03'][0]
     offen = lambda p: p[1] < J['spine_03'][1] - .02 and abs(p[0] - sx) < .13 and p[2] < nk[2] + .02
-    teile.append(Teil('jacke', *dick(M, G, .007, 'papier', 'papier'), budget=4200, gold=[]))
+    vk = lambda z: ip(z, [1.05, 1.12, 1.27, 1.45, 1.55, 1.63], [.105, .100, .105, .098, .078, .058]); mx = lambda z: ip(z, [1.05, 1.62], [J['spine_01'][0], nk[0]])
+    M, G = groesstes(*schneide(M, G, lambda X: np.where(X[:, 1] < J['spine_03'][1] - .02, np.abs(X[:, 0] - mx(X[:, 2])) - vk(X[:, 2]) - .010, 1)))   # vordere Kante sauber unter dem Revers abschneiden
+    teile.append(Teil('jacke', *dick(M, G, .011, 'papier', 'papier'), budget=4200, gold=[]))
     # Schultertuch links: drei übereinanderliegende, nach unten abstehende Faltlagen
     c0 = A(sl[0] - .055, sl[1] + .012, 0); lagen = [(-.205, .020, .040, 9, 0, .085), (-.085, .040, .046, 8, 1, .070)]
     for i, (tief, ab, auf, m, ph, zk) in enumerate(lagen):
@@ -162,9 +164,12 @@ def mantel(f, grund, hemd_, hose_):
         if np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])[(n - 3) * (m - 1) * 2 + m] @ A(1, 0, 0) < 0: T = T[:, ::-1]
         hem = np.concatenate([a_ + (b_ - a_) * np.linspace(0, 1, 14)[:, None] for a_, b_ in zip(g[-1], g[-1][1:])]); P, T = teile_linear(P, T, 3); P = glaette(P, T, 3, .15); X, F, mm = dick(P, T, .007); mm[(mm == 'futter') & (X[F].mean(1)[:, 2] > sl[2] + tief + .07)] = 'papier'; teile.append(Teil('tuch%d' % i, X, F, mm, 'tuch', 900, gold=[hem]))
     # Revers und Stehkragen: scharf geschnitten
-    vk = lambda z: float(ip(z, [1.05, 1.12, 1.27, 1.45, 1.55, 1.63], [.105, .100, .105, .098, .078, .058])); mx = lambda z: float(ip(z, [1.05, 1.62], [J['spine_01'][0], nk[0]]))
+    vk_, mx_ = vk, mx; vk = lambda z: float(vk_(z)); mx = lambda z: float(mx_(z))
     for g, pol in ((-1, [(0, 1.625), (.062, 1.600), (.098, 1.515), (.074, 1.490), (.128, 1.440), (.070, 1.290), (.016, 1.130), (0, 1.13)]), (1, [(0, 1.625), (.030, 1.600), (.040, 1.500), (.046, 1.400), (.050, 1.330), (.044, 1.240), (.014, 1.120), (0, 1.12)])):
-        q = [(mx(z) + g * (vk(z) - .010 + x), z) for x, z in pol]; q = q[:-1] + [(mx(z) + g * (vk(z) - .010), z) for z in (1.13, 1.27, 1.45, 1.55)]; P, T = auflage(q, 'v', jb, .012, lambda u, v: .016 + .05 * max(0, abs(u - mx(v)) - vk(v)) * 1.2); P = glaette(P, T, 6, .1)
+        q = [(mx(z) + g * (vk(z) - .010 + x), z) for x, z in pol]; q = q[:-1] + [(mx(z) + g * (vk(z) - .010), z) for z in (1.13, 1.27, 1.45, 1.55)]; P, T = auflage(q, 'v', (jb, hb), .012, lambda u, v: .016 + .05 * max(0, abs(u - mx(v)) - vk(v)) * 1.2); P = glaette(P, T, 16, .1)
+        for _ in range(3):                                         # nirgends unter die Jacke tauchen
+            for i, p in enumerate(P): h = jb.ray_cast(Vector((p[0], p[1] - .5, p[2])), Vector((0, 1, 0))); P[i, 1] = min(p[1], p[1] - .5 + h[3] - .019) if h[0] is not None else p[1]
+            P = glaette(P, T, 2, .15)
         X, F, m = dick(P, T, .008, 'papier', 'papier', rund=.5); teile.append(Teil('revers', X, F, m, budget=420, gold=linie(P, T, lambda p: abs(p[0] - mx(p[2])) > vk(p[2]) + .008)))
     K = []; n = 29
     for i in range(n):                                                 # Kragen: hinten hoch, vorn in lange scharfe Spitzen auslaufend, oben nach außen gelegt
@@ -206,7 +211,7 @@ def schoss(f, hose_):
         def dicht(l): return np.concatenate([a + (b - a) * np.linspace(0, 1, 24)[:, None] for a, b in zip(l, l[1:])])
         P, T = teile_linear(P, T, 3); P = glaette(P, T, 3, .15); X, F, mm = dick(P, T, dk, mat, inn); teile.append(Teil('bahn', X, F, mm, kn, bud, gold=[dicht(l) for l in gl]))
     rot = dict(mat='rot', inn='rot', dk=.005, bud=300)
-    bahn('schoss_vr', [(-60, .52, .36), (-86, .27, .43), (-112, .54, .40)], -.004, **rot); bahn('schoss_vl', [(66, .50, .38), (90, .25, .45), (114, .52, .41)], -.004, **rot); bahn('schoss_hl', [(136, .48, .38), (158, .24, .43), (178, .46, .37)], -.004, **rot); bahn('schoss_hr', [(-178, .46, .37), (-156, .27, .42), (-134, .5, .38)], -.004, **rot)
+    bahn('schoss_vr', [(-60, .52, .36), (-86, .27, .43), (-112, .54, .40)], -.024, **rot); bahn('schoss_vl', [(66, .50, .38), (90, .25, .45), (114, .52, .41)], -.024, **rot); bahn('schoss_hl', [(136, .48, .38), (158, .24, .43), (178, .46, .37)], -.024, **rot); bahn('schoss_hr', [(-178, .46, .37), (-156, .27, .42), (-134, .5, .38)], -.024, **rot)
     bahn('schoss_vr', [(-24, .55, .27), (-40, .40, .33), (-60, .60, .35), (-80, .36, .42)], .012, gold='au'); bahn('schoss_vl', [(20, .70, .25), (38, .41, .33), (58, .60, .35), (78, .74, .36)], .012, gold='au')
     bahn('schoss_hr', [(-74, .66, .36), (-98, .42, .42), (-122, .62, .40), (-146, .35, .45), (-171, .64, .37)], .004, gold='u'); bahn('schoss_hl', [(70, .74, .36), (92, .44, .43), (116, .60, .41), (142, .33, .46), (168, .52, .41), (196, .78, .36)], .020, gold='eu')
     return teile

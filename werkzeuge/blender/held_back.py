@@ -17,7 +17,7 @@ def dreiecke(o): return sum(len(p.vertices) - 2 for p in o.data.polygons)
 def aus(o): bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
 
 
-def verdeckt(o, bvh, strahlen=40, weit=.6):
+def verdeckt(o, bvh, strahlen=40, weit=.05):
     """Flächen entfernen, die von keiner Seite zu sehen sind."""
     g = np.random.default_rng(1); d = g.normal(size=(strahlen, 3)); d /= np.linalg.norm(d, axis=1)[:, None]; me = o.data; raus = []
     for p in me.polygons:
@@ -83,7 +83,9 @@ def backe(teile, matnamen, n=2048, sicht=True, ao_n=1024):
     """-> (leichtes Objekt, Karten, Teilnummer je Fläche). Karten: normal, ort, art, par, rund, ao, objn"""
     t0 = time.time(); matnr = {m: i + 1 for i, m in enumerate(matnamen)}; sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = 1; sc.cycles.use_denoising = False
     P, T, k = [], [], 0
-    for t in teile: P.append(t.P); T.append(t.T + k); k += len(t.P)
+    for t in teile:                                                            # Arme und Klinge bewegen sich: sie verdecken nichts auf Dauer
+        if t.knochen[:5] in ('hand_', 'unter', 'finge') or t.name in ('handschuh', 'polster', 'stulpe', 'klinge', 'tasche'): continue
+        P.append(t.P); T.append(t.T + k); k += len(t.P)
     bvh = BVHTree.FromPolygons(np.concatenate(P).tolist(), np.concatenate(T).tolist()) if sicht else None; L = []
     for i, t in enumerate(teile): L.append(leicht(t, i, bvh if t.knochen[:6] != 'schoss' and t.name not in ('handhaut',) else None))
     print('leicht: %d Dreiecke, %.0f s' % (sum(dreiecke(o) for o in L), time.time() - t0), flush=True)
@@ -92,7 +94,8 @@ def backe(teile, matnamen, n=2048, sicht=True, ao_n=1024):
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(rotate=True, scale=True, margin_method='FRACTION', margin=.0022, shape_method='CONCAVE'); bpy.ops.object.mode_set(mode='OBJECT'); print('gepackt %.0f s' % (time.time() - t0), flush=True)
     me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); teil = np.zeros(len(me.polygons), np.int32); me.attributes['teil'].data.foreach_get('value', teil); ma = bpy.data.materials.new('ziel'); ma.use_nodes = True; nt = ma.node_tree; ziel = nt.nodes.new('ShaderNodeTexImage'); nt.nodes.active = ziel; me.materials.clear(); me.materials.append(ma); K = {}
     # Verdeckung in der echten Anordnung
-    sc.render.bake.use_selected_to_active = False; sc.render.bake.margin = 6; sc.world = sc.world or bpy.data.worlds.new('w'); sc.cycles.samples = 48; b = bild('ao', ao_n); ziel.image = b; aus(o); sc.world.light_settings.distance = .22; bpy.ops.object.bake(type='AO'); K['ao'] = hole(b)[..., 0]; print('ao %.0f s' % (time.time() - t0), flush=True)
+    sc.render.bake.use_selected_to_active = False; sc.render.bake.margin = 6; sc.world = sc.world or bpy.data.worlds.new('w'); sc.cycles.samples = 48; b = bild('ao', ao_n); ziel.image = b; aus(o); sc.world.light_settings.distance = .22; arme = np.array([t.knochen[:5] in ('hand_', 'unter', 'finge') or t.name in ('handhaut', 'handschuh', 'polster', 'stulpe', 'klinge') for t in teile]); lv = np.zeros(len(me.loops), int); me.loops.foreach_get('vertex_index', lv); vt = np.zeros(len(me.vertices), int); vt[lv] = np.repeat(teil, 3); V0 = np.zeros(len(vt) * 3); me.vertices.foreach_get('co', V0); V = V0.copy().reshape(-1, 3); V[arme[vt], 0] += 3 * np.sign(V[arme[vt], 0]); [V.__setitem__((vt == i, 0), V[vt == i, 0] + 8 + 2 * i) for i, t in enumerate(teile) if t.name == 'bahn'];   # bewegliche Bahnen werfen keine festen Schatten
+    me.vertices.foreach_set('co', V.reshape(-1)); me.update(); bpy.ops.object.bake(type='AO'); me.vertices.foreach_set('co', V0); me.update(); K['ao'] = hole(b)[..., 0]; print('ao %.0f s' % (time.time() - t0), flush=True)
     # auseinanderziehen und vom feinen Netz backen
     vt = np.zeros(len(me.vertices), int); lv = np.zeros(len(me.loops), int); me.loops.foreach_get('vertex_index', lv); vt[lv] = np.repeat(teil, 3); V = np.zeros(len(me.vertices) * 3); me.vertices.foreach_get('co', V); V0 = V.copy(); wo = np.array([versatz(i) for i in range(len(teile))]); me.vertices.foreach_set('co', (V.reshape(-1, 3) + wo[vt]).reshape(-1)); me.update()
     H = [fein(t, i, matnr, wo[i]) for i, t in enumerate(teile)]; S = stoffe(['ort', 'art', 'par', 'rund']); bpy.ops.object.select_all(action='DESELECT'); [h.select_set(True) for h in H]; bpy.context.view_layer.objects.active = H[0]; bpy.ops.object.join(); H = [bpy.context.active_object]; H[0].data.materials.append(S['ort']); sc.cycles.samples = 1; bk = sc.render.bake; bk.use_selected_to_active = True; bk.cage_extrusion = .007; bk.max_ray_distance = .02
