@@ -23,7 +23,7 @@ BRAUE_R = [(.0085, .0100), (.0080, .0250), (.0150, .0280), (.0350, .0330), (.047
 def haut(P, N, ao, ge, mass, F=None):
     """ge: gehört zum Gesicht (sonst Hände, Knöchel). Koordinaten um die Augenmitte (x = seine linke Seite, z hoch, Meter); alle Maße am Konzeptbild abgenommen.
     Wenige klare Töne mit Pinselkante statt weicher Verläufe."""
-    n = len(P); R = np.full(n, .72); Q = (P - mass['o']) @ mass['R'] + mass['ko']; e = mass['auge']; x, y, z = Q[:, 0], Q[:, 1] - e[1], Q[:, 2] - e[2]; ex = abs(e[0]); ax = np.abs(x); U = np.stack([ax, z], 1); Us = np.stack([x, z], 1); vorn = weich(.055, .02, y) * ge; Nk = N @ mass['R']; F = np.tile(HAUT * [.90, .87, .90], (n, 1))
+    n = len(P); R = np.full(n, .72); Q = (P - mass['o']) @ mass['R'] + mass['ko']; e = mass['auge']; x, y, z = Q[:, 0], Q[:, 1] - e[1], Q[:, 2] - e[2]; ex = abs(e[0]); ax = np.abs(x); U = np.stack([ax, z], 1); Us = np.stack([x, z], 1); vorn = weich(.055, .02, y) * ge; Nk = N @ mass['R']; F = np.tile(HAUT * [.87, .87, 1.02], (n, 1))
     g_ = lambda cx, cz, rx, rz, X=ax: np.exp(-(((X - cx) / rx) ** 2 + ((z - cz) / rz) ** 2)); pin = rausch(P * np.array([1, .8, .35]) @ np.array([[.9, 0, .4], [0, 1, 0], [-.4, 0, .9]]), 75, 52) * .6 + rausch(P, 40, 53) * .4 - .5; H = .06 * wolke(P, 300, 2, 3); F = F * (1 + .05 * pin)[:, None]
     # Farbzonen
     F = mische(F, hexf('D18A4E'), .45 * vorn * weich(.030, .050, z)); F = mische(F, hexf('C4583A'), vorn * (.30 * g_(.046, -.030, .018, .013) + .34 * g_(0, -.030, .013, .010))); ohr = ge * weich(mass['ohr'][0] - .014, mass['ohr'][0] - .003, ax) * (z > -.08) * (z < .05); F = mische(F, hexf('C2553A'), .45 * ohr); F = mische(F, hexf('7E3A2C'), .55 * ohr * weich(.75, .35, ao))
@@ -93,15 +93,15 @@ def linien(U, zuege):
 
 def kreide(U, zuege, dick, korn, rand=.35):
     """Kreide- oder Sprühstrich 0..1: körnig, mit brüchigem Rand. korn: Rauschen 0..1 je Punkt."""
-    q = linien(U, zuege) / dick; return weich(1.05, .85, q + rand * (korn - .5)) * weich(.12, .30, korn + .35 * (1 - q))
+    q = linien(U, zuege) / dick; return weich(1.10, .80, q + rand * (korn - .5)) * weich(.12, .30, korn + .35 * (1 - q))
 
 
 def wischer(U, a, b, breit, korn, saat=0):
     """Breiter trockener Pinselzug von a nach b mit ausgefransten Enden; korn: Rauschen entlang des Zugs."""
-    a, b = np.array(a, float), np.array(b, float); d = b - a; L = np.linalg.norm(d); d = d / L; u = (U - a) @ d; v = (U - a) @ np.array([-d[1], d[0]]); bo = rausch(np.stack([v * 9 / breit, u * .8 / L + saat, 0 * u], 1), 1., 61 + saat); q = np.minimum(np.minimum(u, L - u) / (.30 * L) + .9 * (bo - .45), (breit - np.abs(v)) / (.35 * breit) + .5 * (korn - .5)); return weich(.0, .10, q) * weich(.10, .24, bo + .5 * weich(.1, .6, q))
+    a, b = np.array(a, float), np.array(b, float); d = b - a; L = np.linalg.norm(d); d = d / L; u = (U - a) @ d; v = (U - a) @ np.array([-d[1], d[0]]); bo = .6 * rausch(np.stack([v * 7 / breit, u * .7 / L + saat, 0 * u], 1), 1., 61 + saat) + .4 * rausch(np.stack([v * 17 / breit, u * 1.6 / L + saat, 0 * u], 1), 1., 81 + saat); q = np.minimum(np.minimum(u, L - u) / (.42 * L) + 1.5 * (bo - .50), (breit - np.abs(v)) / (.35 * breit) + .5 * (korn - .5)); return weich(.0, .10, q) * weich(.30, .38, bo + .30 * weich(.0, 1.2, q))
 
 
-GRUND = dict(jacke=('1F8F92', .82), jacke2=('17696F', .82), futter=('1D1F3C', .86), hemd=('24202C', .92), hose=('37304F', .90), hose2=('413959', .90), bund=('262440', .92), metall=('C9BFB4', .42), gelb=('FFBE33', .55), gelb2=('D98F1C', .60), pink=('DB3A7C', .74), tuerkis=('28B8AF', .70), creme=('F0E2CC', .78),
+GRUND = dict(jacke=('1C8389', .82), jacke2=('16626B', .82), futter=('1D1F3C', .86), hemd=('24202C', .92), hose=('37304F', .90), hose2=('413959', .90), bund=('262440', .92), metall=('C9BFB4', .42), gelb=('FFBE33', .55), gelb2=('D98F1C', .60), pink=('DB3A7C', .74), tuerkis=('28B8AF', .70), creme=('F0E2CC', .78),
              creme2=('E6D6C1', .80), rucksack=('30284A', .84), rucksack2=('372E54', .84), netz=('3A3450', .80), leder=('2A2531', .66), leder2=('3D3644', .66), handschuh=('26222E', .78), polster=('29242F', .80), gurtdunkel=('2B2545', .80), marine=('24264A', .80), marine2=('30335C', .80), gummi=('3A333C', .85), schwarz=('1B1822', .62),
              papier=('E9DCC2', .90), doodle=('F34486', .60), klar=('F0559A', .22), tinte=('F34486', .30), messer=('F4E9D7', .50), waffe=('39364A', .50), waffe2=('4B475C', .52), griff=('2B2732', .80), griff2=('46404E', .82), haut=('C97A45', .72), haar=('231D2B', .9), haar2=('2BB3AC', .85), zahn=('F1E7DA', .45), gold=('FFC95A', .35), auge=('E9DFD6', .12))
 METALL = dict(metall=.8, gold=.7)
@@ -113,11 +113,11 @@ def male(K, teile, matnr, mass, n, f):
     g_ = K['ao'].shape[0]; y, x = np.nonzero(da); ao = np.clip(K['ao'][y * g_ // n, x * g_ // n], 0, 1); M = len(P); F = np.zeros((M, 3)); R = np.full(M, .8); E = np.zeros(M); H = np.zeros(M, np.float32); ist = lambda *a: np.isin(art, [matnr[q] for q in a]); J = f.J; no = lambda v: v / np.linalg.norm(v)
     name = np.array([t.name for t in teile] + ['']); heisst = lambda *a: np.isin(name[np.minimum(nr, len(teile))], a)
     for m, i in matnr.items(): q = art == i; F[q] = hexf(GRUND[m][0]); R[q] = GRUND[m][1]; E[q] = METALL.get(m, 0)
-    kante = weich(.505, .56, ru); tief = weich(.495, .44, ru); pin = rausch(P * np.array([1, 1, .30]) @ np.array([[.85, 0, .5], [0, 1, 0], [-.5, 0, .85]]), 55, 41) * .6 + rausch(P * np.array([1, 1, .25]), 160, 42) * .4 - .5; korn = rausch(P, 620, 43) * .55 + rausch(P, 260, 44) * .45
+    kante = weich(.505, .56, ru); tief = weich(.495, .44, ru); pin = rausch(P * np.array([1, 1, .30]) @ np.array([[.85, 0, .5], [0, 1, 0], [-.5, 0, .85]]), 55, 41) * .6 + rausch(P * np.array([1, 1, .25]), 160, 42) * .4 - .5; korn = rausch(P, 330, 43) * .55 + rausch(P, 150, 44) * .45; ao = np.where(heisst('hoerer'), np.maximum(ao, .8), np.where(heisst('gesicht'), np.maximum(ao, .45), ao))
     ja = ist('jacke'); st = ist('jacke', 'jacke2', 'hemd', 'hose', 'hose2', 'rucksack', 'rucksack2', 'bund'); H[st] = (.6 * np.sin((P[:, 0] + P[:, 1]) * 1500) * np.sin(P[:, 2] * 1500) + .6 * wolke(P, 70, 2, 4))[st]; g = ist('leder', 'leder2', 'handschuh', 'polster'); H[g] = .5 * wolke(P[g], 380, 2, 6)
     vorn = lambda c, X=P: X[:, 1] < c                          # Vorderseite
     # ---- Shirt: Krone und Grinsen als Kreidezeichnung
-    g = ist('hemd'); q = P[g]; m0 = J['spine_03'] * .5 + J['spine_02'] * .5; re = no((J['clavicle_l'] - J['clavicle_r']) * np.array([1, 1, 0])); sc = .088; U = np.stack([(q - m0) @ re, q[:, 2] - (J['spine_03'][2] + .015)], 1) / sc; mass['shirt'] = (m0, re, sc); z_ = kreide(U, KRONE + MAUL + AUGEN, .066, korn[g]) * (N[g][:, 1] < -.1) * vorn(m0[1] - .02, q); F[g] = mische(F[g], hexf('F1E8DC'), .94 * z_)
+    g = ist('hemd'); q = P[g]; m0 = J['spine_03'] * .5 + J['spine_02'] * .5; re = no((J['clavicle_l'] - J['clavicle_r']) * np.array([1, 1, 0])); sc = .078; U = np.stack([(q - m0) @ re, q[:, 2] - (J['spine_03'][2] + .030)], 1) / sc; mass['shirt'] = (m0, re, sc); z_ = kreide(U, KRONE + MAUL + AUGEN, .066, korn[g]) * (N[g][:, 1] < -.1) * vorn(m0[1] - .02, q); F[g] = mische(F[g], hexf('F1E8DC'), .94 * z_)
     # ---- Rucksack: großes Grinsen mit schiefer Krone, Farbzüge an den Ecken
     bi = next(t for t in teile if t.name == 'bildflaeche'); c = (bi.P.max(0) + bi.P.min(0)) / 2; ng = np.cross(bi.P[bi.T[:, 1]] - bi.P[bi.T[:, 0]], bi.P[bi.T[:, 2]] - bi.P[bi.T[:, 0]]); hi = no((ng * (ng[:, 1] > 0)[:, None]).sum(0) * np.array([1, 1, 0])); rr = np.cross(hi, [0, 0, 1.]) * -1; g = ist('rucksack', 'rucksack2') & (N @ hi > .35); q = P[g]; breit = np.abs((bi.P - c) @ rr).max(); hoch = (bi.P.max(0) - bi.P.min(0))[2] / 2; mass['rucksack'] = (c, rr, hi, breit, hoch)
     X, Z = (q - c) @ rr, q[:, 2] - c[2]; UV = np.stack([X, Z], 1); k = korn[g]
@@ -145,7 +145,9 @@ def male(K, teile, matnr, mass, n, f):
     # ---- Abnutzung: helle Kanten an Sohle, Waffe, Rucksack; Farbkleckse an Schuhen, Handschuhen und Waffe
     g = ist('creme2', 'gummi', 'waffe', 'waffe2', 'metall', 'gelb', 'gelb2'); F[g] = mische(F[g], F[g] * .62, .55 * weich(.52, .72, wolke(P[g], 38, 3, 21)) * (1 - kante[g]) * .7)
     fl = rausch(P, 95, 31); g = ist('handschuh', 'leder2', 'waffe', 'waffe2', 'griff2', 'creme2', 'marine', 'marine2', 'leder', 'netz')
-    for sa, fa in ((31, 'E23F86'), (32, '28B8AF'), (33, 'FFBE33')): F[g] = mische(F[g], hexf(fa), .9 * weich(.905, .925, rausch(P[g], 105, sa)))
+    for sa, fa in ((31, 'E23F86'), (32, '28B8AF'), (33, 'FFBE33')): F[g] = mische(F[g], hexf(fa), .85 * weich(.955, .975, rausch(P[g], 80, sa)))
+    for s in 'lr':
+        h, k_ = J['hand_' + s], J['middle_01_' + s]; g = heisst('polster') & (np.linalg.norm(P - h, axis=1) < .2); t = (P[g] - h) @ (k_ - h) / ((k_ - h) @ (k_ - h)); F[g] = mische(F[g], hexf('FFBE33'), weich(.52, .54, t) * weich(.86, .84, t))
     # ---- Schriftzug auf der Waffe
     # ---- Haut, Augen, Haare
     ha, au, haa = ist('haut'), ist('auge'), ist('haar', 'haar2'); ge = heisst('gesicht').astype(float); F[ha], R[ha], H[ha] = haut(P[ha], N[ha], ao[ha], ge[ha], mass); F[au], R[au] = augen(P[au], mass); F[haa], R[haa], H[haa] = haar(P[haa], N[haa], np.where(heisst('kappe')[haa], .1, np.clip(.1 + 1.5 * par[haa, 0], 0, 1) * (.55 + .45 * ao[haa])), par[haa, 0], par[haa, 1], nr[haa].astype(float), ist('haar2')[haa].astype(float), 1.)

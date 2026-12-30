@@ -164,5 +164,4 @@ def jackenteile(f, ja, he):
             for _ in range(4): p[1:-1] = (p[:-2] + 2 * p[1:-1] + p[2:]) / 4
             te.append(Teil('reissband', *rohr(p + A(-gg * .004, -.003, 0), .0075, 6), 'futter', 'koerper', 240)); te.append(Teil('reiss', *rohr(p + A(-gg * .011, -.006, 0), .0042 + .0012 * (np.arange(46) % 2), 6), 'metall', 'koerper', 360, dichte=1.6))
             if gg < 0: a = p[1] + A(.010, -.012, .01); te.append(Teil('zipper', *rohr([a, a + A(.002, -.004, -.020), a + A(.001, -.002, -.052)], [.004, .008, .009], 6), 'gelb', 'bauch', 90, dichte=1.5))
-    t, _ = flicken(X, F, lambda X: np.where(np.abs(mi(X)) < .20, .016 - np.abs(X[:, 2] - 1.142 + .10 * (X[:, 1] - .02)), -1), .003, .005, 'jacke2', 'saum', 'koerper', 520, 1); te.append(t)
     return te, (X, F)

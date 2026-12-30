@@ -81,7 +81,7 @@ def haarlinie(X, e):
 def kopf(k, stufen=2):
     P, Q, T = k.fein('body', stufen); Po = P.copy(); S = Schaedel(k, Q, T); e = S.e; hz = k.kopf['neck_01']
     tief_ = lambda Q: np.where(np.abs(Q[:, 0]) < .098 + .5 * np.clip(Q[:, 2] - hz[2] + .03, 0, 1), Q[:, 2] - (hz[2] - .050 - .090 * np.clip((hz[1] + .01 - Q[:, 1]) / .03, 0, 1)), -1)
-    X, Y, F = schnitt(P, Q, T, tief_(Q)); teile = [Teil('gesicht', X, F, 'haut', 'koerper', 9000, dichte=3.2)]; teile[0].ruhe = Y
+    X, Y, F = schnitt(P, Q, T, tief_(Q)); teile = [Teil('gesicht', X, F, 'haut', 'koerper', 9000, dichte=4.2)]; teile[0].ruhe = Y
     _, _, T0 = k.fein('body', 0); n0 = T0.max() + 1; P0, Q0 = P[:n0], Q[:n0]; g0 = tief_(Q0); teile[0].leicht = (lambda r: (r[0], r[2]))(schnitt(P0, Q0, T0, g0)); V0 = k.V.copy(); form = {}
     for n, z in MIMIK.items(): k.V = V0 + mimik(k, z); P1 = k.fein('body', stufen)[0][:n0]; k.V = V0; form[n] = schnitt(P1 - Po[:n0] + P0, Q0, T0, g0)[0] - teile[0].leicht[0]
     teile[0].formen = form; print('Gesicht', len(F), len(teile[0].leicht[1])); augen = {}
