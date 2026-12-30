@@ -439,3 +439,13 @@ test('Infinity heroes: the cards from the report (B4, B6, B7, B9, B10) work in B
   assert.ok(Math.abs(lauf('ballast_rest').rest - 15 * 0.35) < 1e-9); assert.equal(lauf('ballast_kern').schild, 4.5);
   assert.equal(lauf('ballast_doppel').nach, 1); assert.equal(lauf('ballast_wild').ulti, 5); assert.equal(BALLAST.karte.abriss, 0);
 });
+import { Leinwand, CHALK } from '../quelle/chalk.js';
+import { Klingen, Jungdrache, ORI } from '../quelle/ori.js';
+test('Infinity heroes: free drawings, longer drawings, circling blades and the small dragon', () => {
+  wendeHeld('chalk', { chalk_fantasie: 1, chalk_strasse: 1 }); const L = new Leinwand(), farbe = [];
+  for (let i = 0; i < 8; i++) { L.farbe = 100; L.zeichne('linie', { x: 0, y: 0, z: 0 }); farbe.push(100 - L.farbe); } assert.deepEqual(farbe, [30, 30, 30, 0, 30, 30, 30, 0]); assert.equal(L.liste[0].rest, CHALK.bau.linie.dauer * 1.5);
+  L.zeichne('linie', { x: 0, y: 0, z: 0 }); L.zeichne('linie', { x: 0, y: 0, z: 0 }); L.farbe = 100; L.zeichne('linie', { x: 0, y: 0, z: 0 }); L.farbe = 5; assert.ok(L.zeichne('kreis', { x: 0, y: 0, z: 0 })); assert.equal(L.farbe, 5); assert.equal(L.zeichne('kreis', { x: 0, y: 0, z: 0 }), null);
+  zurueck(); const M = new Leinwand(); for (let i = 0; i < 4; i++) { M.farbe = 100; M.zeichne('linie', { x: 0, y: 0, z: 0 }); assert.equal(M.farbe, 70); }
+  const K = new Klingen(), q = K.wirf({ x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: -1 }); q.zustand = 'kreist'; assert.equal(K.draussen, 0); assert.equal(K.rufe(), 0);
+  const D = new Jungdrache({ x: 0, y: 1, z: 0 }), z = { x: 20, y: 1.5, z: 5 }; let nah = 99, aus = false; for (let i = 0; i < 60 * 6 && !aus; i++) { aus = D.schritt(1 / 60, z, 0.7); nah = Math.min(nah, Math.hypot(D.p.x - z.x, D.p.z - z.z)); assert.ok(D.p.y >= 0.7); } assert.ok(aus && nah < 1, String(nah)); assert.ok(D.spur.length <= 18 && ORI.karte.endlos === 0);
+});
