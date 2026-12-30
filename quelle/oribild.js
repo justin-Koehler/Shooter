@@ -1,5 +1,6 @@
 // Ori sichtbar: Hände, Fächer aus schwebenden Klingen, Papierflug, Kraniche, Faltlinien, Drache und Anzeige. Liest nur Zustände aus ori.js/orispiel.js.
 import * as THREE from 'three';
+import { RISSE } from './figuren.js';
 import { ORI, faltZiele } from './ori.js';
 import { Orianzeige } from './orianzeige.js';
 import { Orisen } from './orisen.js';
@@ -40,7 +41,8 @@ export class Oribild {
   }
   // Handmodell, auch nachträglich aus helden.paket
   haende(teile) { this.H.lade(teile, oriStoff); }
-  zeige(an) { this.an = an; this.schuss.nurSeiten = an;   // „Inspect“ gehört bei Ori immer Sen
+  zeige(an) { this.an = an; RISSE.value = an ? 0.35 : 1;   // Oris Knicke zeigen den Schaden, die Risse treten zurück
+    this.schuss.nurSeiten = an;   // „Inspect“ gehört bei Ori immer Sen
     this.nah.visible = an; this.welt.visible = an; if (!an) this.raeume(); }
   raeume() { this.falz.raeume(); for (const b of this.blaetter) b.t = 9; this.schwarm.length = 0; this.ulti.raeume(); this.flieger.visible = false; this.H.raeume(); this.drachenEnde = 0; this.faltF = 0; }
 
