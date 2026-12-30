@@ -1,10 +1,11 @@
 # Roadmap
 
-Zusammengeführt aus Justins zwei Texten vom 30.12.2026: [Reihenfolge der Stadtviertel](../vorgaben/reihenfolge-stadtviertel.md) (15:54) und [Reihenfolge der Systeme mit First Playable Alpha](../vorgaben/reihenfolge-systeme.md) (15:58). Was darin nicht steht, ist mit **V** (Vorschlag) gekennzeichnet. Einzelne Aufgaben: [TASKS](../../tasks/TASKS.md).
+Zusammengeführt aus Justins Texten vom 30.12.2026: [Reihenfolge der Stadtviertel](../vorgaben/reihenfolge-stadtviertel.md) (15:54) und [Reihenfolge der Systeme mit First Playable Alpha](../vorgaben/reihenfolge-systeme.md) (15:58) und [Spielgefühl](../vorgaben/spielgefuehl.md) (16:02). Was darin nicht steht, ist mit **V** (Vorschlag) gekennzeichnet. Einzelne Aufgaben: [TASKS](../../tasks/TASKS.md).
 
 ## Leitlinien
 - Erst das Grundgerüst der ganzen Karte. Danach etwa **70 % der Arbeit in Gameplay, 30 % in Grafik**.
 - Zuerst muss es Spaß machen, als Superheld durch die Stadt zu laufen und mit ihr zu spielen.
+- Fünf Säulen: Freiheit, spürbare Stärke, lebendige Welt, ungeplante Situationen, Können. Jede aktive Fähigkeit taugt für Kampf, Fortbewegung **und** Welt.
 - Von Station 9 nach außen. Jedes Viertel führt neue Systeme ein und benutzt die der vorigen.
 - **Erster Maßstab ist eine einzige Straße vor der Feuerwache**, auf der alles funktioniert: zerstörbare Bank, fahrende Autos, Passanten, die reagieren, Ballasts Fahrzeugschild, Funkes Wasser. Ersetzt den Block an der Grand Avenue als ersten Maßstab.
 - Zuerst werden Funke und Ballast vollständig, dann Patch, Chalk, Ori, Button, GL!TCH.
@@ -15,8 +16,8 @@ Zusammengeführt aus Justins zwei Texten vom 30.12.2026: [Reihenfolge der Stadtv
 |---|---|---|---|
 | **0 Upload** | keine Änderung | Fassung 5 auf die Webseite | |
 | **1 Absichern** (V) | keine Änderung | Ballasts Schildfehler, fertige Branches nach main, Ruckler und Bildrate | |
-| **2 Grundgerüst** | Straßen, Grundstücke, Höhen, [Eisenbahnnetz](../../tasks/backlog/PAN-019-eisenbahnnetz.md) zuerst, Hochbahn, Ufer, Brücken, Untergrund | Streaming, Licht und Tageszeiten, Wege für Menschen und Autos. V: Bewegung und Kamera parallel auf dem Trainingsplatz, das hängt nicht an der Karte | |
-| **3 Die eine Straße** | Fulton Avenue vor Engine 9 | Bewegung, Physik, Interaktion, Zerstörung, Kampfgefühl, Funke und Ballast vollständig, erste Bewohner und Autos | |
+| **2 Grundgerüst** | Straßen, Grundstücke, Höhen, [Eisenbahnnetz](../../tasks/backlog/PAN-019-eisenbahnnetz.md) zuerst, Hochbahn, Ufer, Brücken, Untergrund | Streaming, Licht und Tageszeiten, Wege für Menschen und Autos. Schritt 3 beginnt parallel, er hängt nicht am Umbau | |
+| **3 Gameplay Sandbox** | [150 × 150 m um Station 9](../../tasks/backlog/PAN-020-gameplay-sandbox.md), darin zuerst die eine Straße vor Engine 9. Läuft neben dem Gleisplan, der Bahnumbau berührt das Gebiet nicht | Bewegung, Physik, Interaktion, Zerstörung, Kampfgefühl, Funke und Ballast vollständig, erste Bewohner und Autos | |
 | **4 Station 9** (P0) | Feuerwache, eigenes Polizeipräsidium für Captain Ruiz, Krankenhaus, Stationsplatz | Heldenwechsel, Gespräche, Missionsannahme, Türen, Tutorial, Speicherpunkte, Gegnerverhalten | 0.1 |
 | **5 The Heights** (P0) | Wohnviertel, Geschäfte, Höfe, Dächer | Tagesabläufe, Geschäfte, Innenräume, Klettern, Verkehr, kleine Verbrechen, öffentliches Ansehen | 0.2 |
 | **6 Riverside** (P0) | Park und Promenade | Wasser, Schwimmen, Wind, Pflanzen, Menschenmengen, Wetter | 0.3 |
@@ -75,5 +76,23 @@ Schnittstellen, Budgets und Spielbarkeit werden schon in den ersten Schritten ge
 
 **Fertig** ist ein Viertel, wenn sein „Fertig, wenn“-Satz erfüllt ist und Justins [Abnahmeliste](../vorgaben/reihenfolge-stadtviertel.md#12-wann-gilt-ein-viertel-als-fertig) abgehakt ist. Der ausgefüllte Bogen liegt unter `reports/qa/`.
 
-## Nicht im Plan der beiden Texte
+## Die zehn Alleinstellungsmerkmale
+Rang und Vorrang von Justin (Abschnitt 19), der Einstieg ist V.
+
+| Rang | Merkmal | Vorrang | Beginnt in | Führt |
+|---|---|---|---|---|
+| 1 | Jeder Held benutzt die Welt anders | extrem hoch | Schritt 3 | Gameplay |
+| 2 | Fast alle Gegenstände reagieren physikalisch | extrem hoch | Schritt 3 | Gameplay |
+| 3 | Eigene Bewegung je Held | extrem hoch | Schritt 3, Ballast und Funke | Gameplay |
+| 4 | Kombinationen zwischen Superkräften | extrem hoch | Schritt 4, mit dem ersten Begleiter | Gameplay |
+| 5 | Dynamische Rettungen, Regie nach Lage und Ruhephasen | sehr hoch | Schritt 4 | Story, AI |
+| 6 | Feuerwache als Zuhause | sehr hoch | Schritt 4 | World, Story |
+| 7 | Bewohner mit Erinnerungen, 25 bis 40 feste Figuren | sehr hoch | Schritt 5, zuerst Lucky Slice und The Lamplight | AI, Story |
+| 8 | Bleibende Zerstörung und Wiederaufbau | sehr hoch | Speichern in Schritt 4, Wiederaufbau in Schritt 5 | Gameplay, Architect |
+| 9 | Daily Pulse berichtet über eigene Taten | hoch | Schritt 5 | Story, UI/UX |
+| 10 | Comicseiten aus eigenen Momenten | hoch | Prototyp nach Schritt 4. Ein Fotograf und eine Comicseite für Läufe sind im Code schon da (`comicstudio.js`) | UI/UX, Art Director |
+
+Merkmale 7, 9, 10 und der Ruf brauchen dasselbe: **eine** Liste bemerkenswerter Ereignisse (was, wer, wo, wann, wen betraf es). Sie wird einmal gebaut (Architect, V) und von Bewohnern, Zeitung, Ruf und Comic gelesen.
+
+## Nicht im Plan der Texte
 FRACTURE, Koop und Manhattan (Missionen 13 bis 20) kommen dort nicht vor. V: FRACTURE bekommt nur die schon freigegebenen neuen Gegner, Koop und Manhattan folgen nach Brooklyn.

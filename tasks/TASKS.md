@@ -22,9 +22,23 @@ Nach der [Roadmap](../doku/core/ROADMAP.md) (Justin, 15:54 und 15:58). Die Liste
 | 1 Absichern | Ballasts Schild, Stadt-Interaktionen, Verkehr und Hochbahn nach main; Tests bei jedem Pull Request | Gameplay, AI, Architect, QA | nach Upload |
 | 2 Grundgerüst | [PAN-019 Eisenbahnnetz](backlog/PAN-019-eisenbahnnetz.md): Gleisplan und Entwurf | World Designer, Architect | läuft (nur Planung) |
 | 2 Grundgerüst | Danach Straßen, Höhen, Ufer, Brücken, Untergrund, Streaming | World Designer, Architect | geplant |
-| 2 parallel | Bewegung und Kamera auf dem Trainingsplatz: Bestand gegen Justins Liste prüfen. Hochziehen und Rutschen gibt es, Schleichen und Schwimmen nicht | Gameplay | nach Upload |
-| 3 Eine Straße | Straße vor der Feuerwache: Bank, Autos, Passanten, [PAN-017 Fahrzeugschild](backlog/PAN-017-ballast-fahrzeugschild.md), Funkes Wasser | alle, Leitung Director | geplant |
+| 3 parallel zu 2 | [PAN-020 Gameplay Sandbox](backlog/PAN-020-gameplay-sandbox.md), erster Schritt Bewegung und Kamera: Bestand gegen Justins Liste prüfen. Hochziehen und Rutschen gibt es, Schleichen und Schwimmen nicht | Gameplay | nach Upload |
+| 3 Sandbox | Darin zuerst die Straße vor der Feuerwache: Bank, Autos, Passanten, [PAN-017 Fahrzeugschild](backlog/PAN-017-ballast-fahrzeugschild.md), Funkes Wasser | alle, Leitung Director | geplant |
 | 4 bis 6 | Station 9, The Heights, Riverside, dann First Playable Alpha | alle | geplant |
+
+**Aus dem [Spielgefühl](../doku/vorgaben/spielgefuehl.md) (16:02), je Rolle, alles nach dem Upload:**
+
+| Rolle | Neu dazu | Abschnitt |
+|---|---|---|
+| Gameplay Engineer | Bewegung je Held, Trefferreaktion, Dinge benutzen, Kombinationen und Begleiter, Freischaltungen (P2) | 1 bis 5, 9, 15 |
+| AI Engineer | Gedächtnis der Bewohner, Reaktion je Held, Begleiter als Figur, Gegner mit eigener Aufgabe | 6, 7, 9, 16 |
+| Story Designer | 25 bis 40 feste Figuren, Ereignisse mit Regie und Ruhephasen, Leben in der Feuerwache, Texte für Daily Pulse, Geräusche | 6, 8, 10, 12, 17 |
+| World Designer | Sandbox füllen, Feuerwache als Zuhause, kleine Entdeckungen | 8, 14, 20 |
+| UI/UX Designer | Daily Pulse, Comicseite, wenige Marker, Ruf anzeigen | 11 bis 13, 18 |
+| Art Director | Comic-Momente je Held, abschaltbar | 13 |
+| Character Artist | Hände an Gegenständen, Waffe vor Wänden senken, Trefferhaltungen | 2, 17 |
+| Architect | Liste bemerkenswerter Ereignisse, Schäden speichern | 6, 11, 12 |
+| QA Engineer | Die neun Tests der Sandbox, der Zehn-Minuten-Test mit neuen Spielern | 20 |
 
 ## Akten und Vorlagen (Dokumentation, darf vor dem Upload beginnen)
 | Aufgabe | Rolle | Zustand |

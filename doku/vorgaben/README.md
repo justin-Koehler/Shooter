@@ -4,6 +4,7 @@ Alle vom 30.12.2026, Zeiten in Berlin, neueste zuerst. Der Text ist unverändert
 
 | Zeit | Text | Gilt für |
 |---|---|---|
+| 16:02 | [Spielgefühl und Gameplay Sandbox](spielgefuehl.md) | Gilt für Bewegung, Kampf, Bewohner, Ereignisse und die Sandbox um Station 9. Bei Ori Papier statt Kristall (Justin, 15:09). Lesart: Die fünf Schwierigkeitsgrade bleiben vorerst. |
 | 15:58 | [Reihenfolge der Systeme, First Playable Alpha](reihenfolge-systeme.md) | Gilt für die Reihenfolge der Arbeit und den Umfang der Alpha. Bei Ori Papier statt Kristall (Justin, 15:09). |
 | 15:54 | [Entwicklungsreihenfolge der Stadtviertel](reihenfolge-stadtviertel.md) | Gilt für die Reihenfolge und die Abnahme der Viertel. Ersetzt unseren Vorschlag in der Roadmap. |
 | 15:51 | [Eisenbahnnetz und Bahnanlagen](eisenbahnnetz.md) | Gilt für alle Bahnanlagen, den Süden der Karte und den Iron District. Bei Ori Papier statt Kristall (Justin, 15:09). |
