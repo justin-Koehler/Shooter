@@ -185,7 +185,7 @@ def male(T, m):
         c = c * (1 + 0.15 * st + 0.06 * b)[:, None] * (1 + st[:, None] * np.array([0.05, 0.0, -0.09]))
         # Deckstriche: einzelne satte Züge mit harter Kante, hell und warm oder dunkel und kühl
         e = fbm((s + v * 1.6) * [30, 190, 190], 1, 13, 2) + 0.10 * b
-        c = mix(c, c * [1.20, 1.12, 0.98], stufe(0.20, 0.25, e) * 0.75); c = mix(c, c * [0.74, 0.66, 0.84], stufe(-0.22, -0.27, e) * 0.70)
+        c = mix(c, c * [1.20, 1.12, 0.98], stufe(0.20, 0.25, e) * (0.45 if weichstoff else 0.75)); c = mix(c, c * [0.74, 0.66, 0.84], stufe(-0.22, -0.27, e) * (0.40 if weichstoff else 0.70))
     if m.dekor: c = dekor(T, m, c)
     # Licht in Flächen: Himmel oben links, drei Töne mit gemaltem Rand
     L = norm(np.array([-0.35, 0.50, 0.80])); li = T.N @ L * 0.5 + 0.5 + 0.055 * st + 0.10 * np.clip(T.H, -1, 1)

@@ -1,7 +1,7 @@
 """Waffenmodell für die Ich-Sicht: Funkes Glutgewehr und seine beiden Hände -> modelle/waffe.glb
 
-Breites, rundes cremeweißes Gewehr auf dunklem Rahmen, links sechs große Glutzellen (die Anzeige der Ultimate), Kühlklappen,
-schwere Mündungsbremse; dazu gepolsterte Feuerwehrhandschuhe und der orange Mantelärmel mit Leuchtstreifen, links ein Hitzeschild.
+Das Gewehr baut waffe_gewehr.py (Löschgerät mit Druckflaschen, Manometer, Glutzellen), gemalt wird alles in waffe_malen.py.
+Hier stehen die Helfer, die Hände (große Feuerwehrhandschuhe, orange Mantelärmel, links ein Hitzeschild) und die Ausgabe.
 
 Aufruf (ohne Argumente):  <python-mit-bpy> werkzeuge/blender/waffe.py
 
@@ -9,12 +9,12 @@ Achsen wie in doku/modelle.md (z oben, Lauf nach +x, links +y). Abweichend von d
 aller drei Modelle in der Mitte des Pistolengriffs – das Spiel setzt Blaster und Hände an dieselbe Stelle.
 
   blaster   Kinder: schlitten und bremse (fahren beim Schuss zurück), lauf, klappe_l1/_l2/_r1 (Kühlklappen, Scharnier vorn),
-            kern (Leuchtpunkt im Visier), glut (Hitze, orange), heiss (Kühlrippen), magazin (springt beim Laden heraus),
+            kern (Leuchtpunkt im Peilring), glut (Hitze, orange), heiss (Kühlrippen), magazin (Löschkartusche, springt beim Laden heraus),
             zelle_0 … zelle_5 (Glutzellen, 0 = vorn), muendung, visier und ventil_0 … _2 (Punkte)
   hand_r    rechte Hand am Griff, Unterarm nach hinten-unten-rechts
-  hand_l    linke Hand am Handschutz, Unterarm nach hinten-unten zum Betrachter
+  hand_l    linke Hand unter der vorderen Druckkammer, Unterarm nach hinten-unten zum Betrachter
 
-Formen und Bemalung (Eckfarben, Umgebungsverdeckung) stehen in waffe_form.py, die Schrift malt schuss.js (tafelBild).
+Braucht für das Malen: numpy scipy scikit-image embreex xatlas pillow (siehe funke_form.py). Dauer etwa 2 Minuten.
 Umgebungsvariablen zum Prüfen:  WAFFE_TEILE=1 (Dreiecke je Teil),  WAFFE_PRUEF=1 (wie tief stecken die Hände im Blaster).
 """
 import os, sys, math, json, re, struct, tempfile

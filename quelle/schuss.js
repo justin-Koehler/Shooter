@@ -293,7 +293,7 @@ export class Schuss {
     this.muenze = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.003, 18), new THREE.MeshStandardMaterial({ color: 0xffc24a, metalness: 0.6, roughness: 0.3 })); this.muenze.visible = false; this.muenze.frustumCulled = false; this.halter.add(this.muenze);
     this.magazin = blaster.teil.magazin || null; this.magazinRuhe = this.magazin ? this.magazin.position.clone() : null;
     const vis = blaster.teil.visier ? blaster.teil.visier.position : V(0.05, 0.183, 0);
-    this.ZIEL = V(0, -vis.y, -0.49); this.zielt = false; this.zielF = 0;
+    this.ZIEL = V(0, -vis.y, -0.51); this.zielt = false; this.zielF = 0;
     this.RUHE = V(0.285, -0.225, -0.55);   // wie auf dem Konzeptbild: groß rechts unten, nach links gedreht (DREH), damit die Zellen zu sehen sind
     this.DREH = 0.3;
     // heat (bible: the hotter the burner, the brighter hose, cell and muzzle glow): own material for the 'glut' parts
