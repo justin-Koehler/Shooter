@@ -1,5 +1,6 @@
 // Picture of Funke's fire: burning patches on the ground (flickering glow) and his pressure tank (E).
 import * as THREE from 'three';
+import { PRIO, erlaubt, partikelTopf } from './partikel.js';
 
 const MAX = 32;
 
@@ -66,7 +67,7 @@ export class Feuerbild {
       m.visible = false; scene.add(m);
       this.puffs.push({ m, alter: 9, leben: 0.5, v: new THREE.Vector3() });
     }
-    const n = this.puffs.length;
+    const n = this.puffs.length; this.zahl = 0; partikelTopf(() => this.zahl);
     this.leben = new THREE.InstancedBufferAttribute(new Float32Array(n * 2).fill(-1), 2);
     const kugel = new THREE.IcosahedronGeometry(1, 1); kugel.setAttribute('aLeben', this.leben);
     this.celle = new THREE.InstancedMesh(kugel, new THREE.ShaderMaterial({ vertexShader: PUFF_V, fragmentShader: PUFF_F }), n);
@@ -79,7 +80,7 @@ export class Feuerbild {
 
   // o: muzzle, d: direction (unit), dt: frame time. Call every frame while the flamethrower burns.
   flamme(o, d, dt, reichweite = 12) {
-    const n = Math.max(2, Math.round(dt * 160));
+    const n = erlaubt(Math.max(2, Math.round(dt * 160)), PRIO.eigene);
     const tempo = reichweite / 0.45;
     for (let i = 0; i < n; i++) {
       const P = this.puffs[this.naechster]; this.naechster = (this.naechster + 1) % this.puffs.length;
@@ -91,6 +92,7 @@ export class Feuerbild {
   }
 
   _zunge(f) {
+    if (!erlaubt(1, PRIO.warnung)) return;   // burning ground hurts: it must stay readable
     const P = this.puffs[this.naechster]; this.naechster = (this.naechster + 1) % this.puffs.length;
     const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * f.r * 0.85;
     P.alter = 0; P.leben = 0.55 + Math.random() * 0.35; P.m.visible = true;
@@ -100,10 +102,10 @@ export class Feuerbild {
 
   _puffs(dt) {
     const L = this.leben.array;
-    let neu = false;
+    let neu = false; this.zahl = 0;
     for (const P of this.puffs) {
       if (!P.m.visible) { if (L[P.i * 2] >= 0) { L[P.i * 2] = -1; _m4.makeScale(0, 0, 0); this.celle.setMatrixAt(P.i, _m4); neu = true; } continue; }
-      P.alter += dt; neu = true;
+      P.alter += dt; neu = true; this.zahl++;
       const t = P.alter / P.leben;
       if (t >= 1) { P.m.visible = false; L[P.i * 2] = -1; _m4.makeScale(0, 0, 0); this.celle.setMatrixAt(P.i, _m4); continue; }
       P.v.multiplyScalar(Math.pow(0.18, dt)); P.v.y += 6 * dt;   // slows down and rises

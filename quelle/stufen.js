@@ -1,56 +1,62 @@
-// Qualitätsstufen (ohne Grafik, damit die Regel getestet werden kann).
-// fassade: bis zu dieser Entfernung (Meter) haben Häuser modellierte Fassadenfelder, dahinter flache Wände.
+// Qualitätsstufen, Budgets und Startprofil (ohne Grafik, damit die Regeln getestet werden können).
+// Grundlage: Justins Leistungskonzept, doku/leistung.md (Tabellen in Abschnitt 1, 5, 8, 10 und 12).
+// skala: Anteil der Bildschirmauflösung [kleinste, Start, größte]; hoehe: so viele Bildzeilen gelten höchstens als 100 %
+// spar: einfache Beleuchtung ohne Umgebungsspiegelung (sparshader.js); lichter: gleichzeitige Punktlichter (lichtvorrat.js)
+// kontakt: weicher dunkler Fleck unter Figuren; fassade: bis hier modellierte Fassadenfelder (alte Stadt)
 export const STUFEN = {
-  niedrig: { pixel: 1, schatten: 0, nachbearbeitung: false, verdeckung: false, texturHoch: false, fassade: 0, verkehr: 0.35, fern: 5, aniso: 2, sichtweite: 0.75 },
-  mittel: { pixel: 1.5, schatten: 2048, nachbearbeitung: true, verdeckung: false, texturHoch: false, fassade: 140, verkehr: 0.6, fern: 7, aniso: 4, sichtweite: 1 },
-  hoch: { pixel: 1.5, schatten: 4096, nachbearbeitung: true, verdeckung: true, texturHoch: true, fassade: 280, verkehr: 1, fern: 9, aniso: 8, sichtweite: 1 },
+  kartoffel: { zielFps: 30, skala: [0.5, 0.55, 0.65], hoehe: 1080, pixel: 1, schatten: 0, schattenTakt: 1, lichter: 0, partikel: 100, spar: true, kontakt: true,
+    nachbearbeitung: false, verdeckung: 0, bloom: 0, msaa: 0, texturHoch: false, fassade: 0, verkehr: 0.2, fern: 4, aniso: 1, sichtweite: 0.7, luft: 0.03 },
+  niedrig: { zielFps: 60, skala: [0.65, 0.67, 0.8], hoehe: 1080, pixel: 1, schatten: 1024, schattenTakt: 2, lichter: 1, partikel: 300, spar: true, kontakt: true,
+    nachbearbeitung: false, verdeckung: 0, bloom: 0, msaa: 0, texturHoch: false, fassade: 0, verkehr: 0.35, fern: 5, aniso: 2, sichtweite: 0.75, luft: 0.1 },
+  mittel: { zielFps: 60, skala: [0.7, 0.85, 1], hoehe: 1080, pixel: 1.5, schatten: 1024, schattenTakt: 1, lichter: 2, partikel: 750, spar: false, kontakt: false,
+    nachbearbeitung: true, verdeckung: 0.5, bloom: 0.5, msaa: 2, texturHoch: false, fassade: 140, verkehr: 0.6, fern: 7, aniso: 4, sichtweite: 1, luft: 0.3 },
+  hoch: { zielFps: 60, skala: [0.7, 1, 1], hoehe: 1440, pixel: 1.5, schatten: 2048, schattenTakt: 1, lichter: 4, partikel: 1500, spar: false, kontakt: false,
+    nachbearbeitung: true, verdeckung: 1, bloom: 1, msaa: 4, texturHoch: true, fassade: 280, verkehr: 1, fern: 9, aniso: 8, sichtweite: 1, luft: 1 },
 };
-const REIHE = ['niedrig', 'mittel', 'hoch'];
+export const REIHE = Object.keys(STUFEN);
+export const stufeDarunter = (n) => REIHE[Math.max(0, REIHE.indexOf(n) - 1)];
 
-// Unter 26 Bildern pro Sekunde geht es eine Stufe hinunter; hinauf geht es nie von selbst (das würde pendeln).
-export function naechsteStufe(stufe, fps) {
-  const k = REIHE.indexOf(stufe);
-  if (k > 0 && fps < 26) return REIHE[k - 1];
-  return stufe;
+// Höchstwerte je Bild (Abschnitt 12). Mittel steht nicht in Justins Tabelle und liegt zwischen Niedrig und Hoch.
+export const BUDGET = {
+  kartoffel: { aufrufe: 80, dreiecke: 100e3, texturMB: 128, lichter: 0, bildMs: 33.3, ladenMB: 15, partikel: 100 },
+  niedrig: { aufrufe: 150, dreiecke: 250e3, texturMB: 256, lichter: 1, bildMs: 16.7, ladenMB: 30, partikel: 300 },
+  mittel: { aufrufe: 275, dreiecke: 600e3, texturMB: 512, lichter: 2, bildMs: 16.7, ladenMB: 45, partikel: 750 },
+  hoch: { aufrufe: 400, dreiecke: 1e6, texturMB: 768, lichter: 4, bildMs: 16.7, ladenMB: 60, partikel: 1500 },
+};
+// Was liegt über dem Budget? werte: { aufrufe, dreiecke, ... }; fehlende Werte werden übergangen.
+export function ueberBudget(stufe, werte) {
+  const b = BUDGET[stufe];
+  return Object.keys(b).filter((k) => werte[k] > b[k]);
 }
 
-// Startstufe nach Gerät: Handy mittel, sonst hoch; sehr kleine oder schwache Geräte niedrig.
-export function startStufe(g) {
-  if (g.handy) return (g.kerne && g.kerne <= 4) || (g.speicher && g.speicher <= 3) ? 'niedrig' : 'mittel';
-  return 'hoch';
+// Startprofil. Der Name der Grafikkarte entscheidet; kennt ihn die Liste nicht, zählt der kurze Leistungstest
+// (probeMs, leistungstest.js), sonst das Gerät. Die Zuordnung ist geschätzt und auf echter Hardware zu prüfen;
+// Fehler gleicht der Performance Director (leistung.js) im Spiel aus.
+const KARTEN = [
+  [/swiftshader|llvmpipe|softpipe|basic render|software/i, 'kartoffel'],
+  [/iris.{0,6}xe|\barc\b/i, 'mittel'],
+  [/intel.*uhd|iris|hd graphics [56]\d\d\b/i, 'niedrig'],
+  [/intel/i, 'kartoffel'],                                    // HD 2000 bis 5500 und "HD Graphics" ohne Nummer
+  [/geforce (gt |mx ?|[4-9]\d\dm)/i, 'niedrig'],
+  [/geforce|nvidia|quadro|rtx|radeon.{0,8}(rx|pro)|apple/i, 'hoch'],
+  [/radeon.*(vega|graphics)/i, 'mittel'],
+];
+export function startStufe({ handy = false, kerne = 0, speicher = 0, karte = '', probeMs = 0 } = {}) {
+  if (handy) return (kerne && kerne <= 4) || (speicher && speicher <= 3) ? 'kartoffel' : 'niedrig';
+  const treffer = KARTEN.find(([muster]) => muster.test(karte));
+  if (treffer) return treffer[1];
+  if (probeMs > 0) return probeMs > 60 ? 'kartoffel' : probeMs > 25 ? 'niedrig' : probeMs > 10 ? 'mittel' : 'hoch';
+  return (kerne && kerne <= 2) || (speicher && speicher <= 4) ? 'niedrig' : 'mittel';
 }
 
-// 60 fps (Justin, 10 Dec): the picture keeps its rate by itself. Every second the frame rate is measured:
-//   too slow  -> render fewer pixels (skala down to 0.6) and the shadows every second frame;
-//   still too slow at the smallest size for three seconds in a row -> one quality level down (only if allowed);
-//   long enough at 60 -> a little more resolution again. Each time it had to go back down after going up, it waits
-//   twice as long before trying again (no pendulum).
-export const ZIEL_FPS = 60;
-export function neuerRegler(skala = 1) { return { skala, unten: 0, oben: 0, geduld: 5, warHoch: false, schattenTakt: 1 }; }
-export function regle(r, fps, { stufe, darfStufe = true, min = 0.6 } = {}) {
-  const neu = { ...r, stufe };
-  if (fps < ZIEL_FPS - 3) {
-    neu.oben = 0;
-    if (r.warHoch) { neu.geduld = Math.min(80, r.geduld * 2); neu.warHoch = false; }
-    if (r.skala > min + 1e-6) neu.skala = Math.round(Math.max(min, r.skala - (fps < 40 ? 0.15 : fps < 50 ? 0.08 : 0.04)) * 100) / 100;
-    else if (darfStufe && (neu.unten = r.unten + 1) >= 3) { neu.stufe = naechsteStufe(stufe, 0); neu.unten = 0; if (neu.stufe !== stufe) neu.skala = 0.85; }
-    neu.schattenTakt = neu.skala < 0.9 ? 2 : 1;
-  } else {
-    neu.unten = 0;
-    if (fps >= ZIEL_FPS - 1 && r.skala < 1) {
-      neu.oben = r.oben + 1;
-      if (neu.oben >= r.geduld) { neu.skala = Math.round(Math.min(1, r.skala + 0.04) * 100) / 100; neu.oben = 0; neu.warHoch = true; }
-    } else neu.oben = 0;
-    neu.schattenTakt = neu.skala < 0.9 ? 2 : 1;
-  }
-  return neu;
-}
-
-// Vollbild (Justin, 10 Dec: "manchmal stürzt das ab, wenn ich in den Vollbildschirm gehe"): on a big Retina screen in full
-// screen the canvas and the post-processing targets (half float, 4× MSAA, AO, bloom) grew past what the GPU gives one
-// tab – the WebGL context was lost. The pixel ratio is capped so the canvas never draws more than MAX_PIXEL pixels.
+// Vollbild (Justin, 10 Dec: "manchmal stürzt das ab, wenn ich in den Vollbildschirm gehe"): on a big Retina screen the canvas
+// and the post-processing targets grew past what the GPU gives one tab and the WebGL context was lost. Hence MAX_PIXEL.
 export const MAX_PIXEL = 3.7e6;   // about 2560 × 1440
-export function pixelVerhaeltnis(dpr, pixel, skala, breit, hoch, max = MAX_PIXEL) {
-  const pr = Math.min(dpr || 1, pixel) * skala;
-  return Math.max(0.5, Math.min(pr, Math.sqrt(max / Math.max(1, breit * hoch))));
+export const MIN_ZEILEN = 540;    // darunter sind Gegner in der Ferne nicht mehr zu erkennen
+// Bildpunkte je CSS-Pixel: 100 % = der Bildschirm, höchstens s.hoehe Zeilen; davon der Anteil skala.
+export function pixelVerhaeltnis(dpr, s, skala, breit, hoch, max = MAX_PIXEL) {
+  hoch = Math.max(1, hoch);
+  const ganz = Math.min(dpr || 1, s.pixel, s.hoehe / hoch);
+  const pr = Math.max(ganz * skala, Math.min(ganz, MIN_ZEILEN / hoch));
+  return Math.min(pr, Math.sqrt(max / Math.max(1, breit * hoch)));
 }

@@ -33,7 +33,7 @@ export class Lobby {
 
   _baueSzene() {
     const r = this.r = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
-    r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    r.setPixelRatio(Math.min(this.pixel || 2, window.devicePixelRatio || 1));
     r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
     r.domElement.className = 'drei';
     this.el.appendChild(r.domElement);

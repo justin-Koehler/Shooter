@@ -283,9 +283,9 @@ export class Anzeige {
 
   schritt(dt) {
     this.zeit += dt;
-    if (this.rot > 0 || this.alt.rotAn) {
+    if (this.rot > 0 || this.alt.rotAn || this.randNot > 0) {
       this.rot = Math.max(0, this.rot - dt * 0.9);
-      this.e.rot.style.opacity = this.rot.toFixed(2); this.alt.rotAn = this.rot > 0;
+      this.e.rot.style.opacity = Math.max(this.rot, this.randNot || 0).toFixed(2); this.alt.rotAn = this.rot > 0 || this.randNot > 0;   // randNot: low health on levels without post-processing
     }
     if (this.woher > 0 || this.alt.woherAn) {
       this.woher = Math.max(0, this.woher - dt);

@@ -14,9 +14,10 @@ import { STUFEN, pixelVerhaeltnis } from './stufen.js';
 // Farbsäume am Rand bei Treffern und ein entsättigtes, rot pulsierendes Bild, wenn das Leben knapp ist.
 const SCHLIFF = {
   uniforms: { tDiffuse: { value: null }, uZeit: { value: 0 }, uTreffer: { value: 0 }, uNot: { value: 0 }, uKorn: { value: 0.004 }, uStimmung: { value: 1 },
-    uSchlag: { value: 0 }, uTempo: { value: 0 }, uHieb: { value: new THREE.Vector3() }, uRiss: { value: new THREE.Vector3(0.5, 0.5, 0) }, uSeite: { value: 1.7 } },
+    uSchlag: { value: 0 }, uTempo: { value: 0 }, uHieb: { value: new THREE.Vector3() }, uRiss: { value: new THREE.Vector3(0.5, 0.5, 0) }, uSeite: { value: 1.7 }, uScharf: { value: 0 }, uPunkt: { value: new THREE.Vector2(1 / 1280, 1 / 720) } },
   vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `
+    uniform float uScharf; uniform vec2 uPunkt;
     uniform sampler2D tDiffuse; uniform float uZeit, uTreffer, uNot, uKorn, uStimmung, uSchlag, uTempo, uSeite; uniform vec3 uHieb, uRiss; varying vec2 vUv;
     float zufall(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
     void main() {
@@ -26,6 +27,11 @@ const SCHLIFF = {
       vec2 zr = (vUv - uRiss.xy) * vec2(uSeite, 1.0);
       vec2 saum = m * 0.075 * uTreffer * r2 + vec2(0.0024, 0.0008) * uRiss.z * exp(-dot(zr, zr) * 14.0) + m * 0.03 * uSchlag + m * 0.022 * uTempo * r2;
       vec3 c = vec3(texture2D(tDiffuse, vUv + saum).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - saum).b);
+      // reduced resolution: sharpen a little before the browser scales the picture up, never beyond the neighbours (no halos)
+      if (uScharf > 0.01) {
+        vec3 n1 = texture2D(tDiffuse, vUv + vec2(uPunkt.x, 0.0)).rgb, n2 = texture2D(tDiffuse, vUv - vec2(uPunkt.x, 0.0)).rgb, n3 = texture2D(tDiffuse, vUv + vec2(0.0, uPunkt.y)).rgb, n4 = texture2D(tDiffuse, vUv - vec2(0.0, uPunkt.y)).rgb;
+        c = clamp(c + (c * 4.0 - n1 - n2 - n3 - n4) * uScharf * 0.5, min(c, min(min(n1, n2), min(n3, n4))), max(c, max(max(n1, n2), max(n3, n4))));
+      }
       // Stimmung (doku/stil.md): Schatten blauviolett und offen, Lichter golden, klare satte Farben
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
       vec3 ton = mix(vec3(0.99, 0.99, 1.04), vec3(1.05, 1.01, 0.94), smoothstep(0.1, 0.7, l));
@@ -151,6 +157,7 @@ class HauptPass extends RenderPass {
   render(r, schreib, lies, dt, maske) { super.render(r, schreib, lies, dt, maske); this.tiefe = lies.depthTexture; }
 }
 class TiefenAO extends GTAOPass {
+  setSize(w, h) { const k = this.anteil || 1; super.setSize(Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))); }
   render(r, schreib, lies, dt, maske) {
     const t = this.haupt.tiefe;
     this.gtaoMaterial.uniforms.tDepth.value = t; this.pdMaterial.uniforms.tDepth.value = t;
@@ -158,9 +165,15 @@ class TiefenAO extends GTAOPass {
   }
 }
 
+// Leuchten in kleinerer Auflösung (Mittel: halbiert)
+class KleinBloom extends UnrealBloomPass {
+  setSize(w, h) { const k = this.anteil || 1; super.setSize(Math.max(2, Math.round(w * k)), Math.max(2, Math.round(h * k))); }
+}
+
 export class Bild {
-  constructor(canvas) {
-    this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false });
+  // glatt: Kantenglättung der Zeichenfläche selbst; mit Nachbearbeitung glätten deren Zielbilder, dann wäre das doppelt bezahlt
+  constructor(canvas, { glatt = true } = {}) {
+    this.r = new THREE.WebGLRenderer({ canvas, antialias: glatt, powerPreference: 'high-performance', stencil: false });
     this.r.toneMapping = THREE.ACESFilmicToneMapping;
     this.r.shadowMap.enabled = true;
     this.r.shadowMap.type = THREE.PCFShadowMap;   // r187: PCF with shadow.radius (Vogel disk) is the soft one; PCFSoft was removed
@@ -170,16 +183,20 @@ export class Bild {
     this.schliff = null;
     if (comicAus()) COMIC.x = 0;
     this.wirkung = { treffer: 0, not: 0, stimmung: 1, sonne: { x: 0.5, y: 0.5, stark: 0 }, tag: 0, tempo: 0, ferne: 0, kampf: 0, riss: { x: 0.5, y: 0.5, stark: 0 } };   // von außen gesetzt; Treffer klingt von selbst ab
-    this.skala = 1;          // share of the level's resolution (the frame-rate regulator in stufen.js sets it)
+    this.skala = 1;          // share of the screen's resolution (the performance director in leistung.js sets it)
+    this.nach = 0;           // post-processing taken back: 1 no ambient occlusion and sun shafts, 2 also no bloom
+    this.uhr = null;         // GPU timer (gpuUhr below), if the browser has one
+    this.gpuMs = null;       // called with every measured GPU time
     this.schattenTakt = 1;   // 2: the shadow map is drawn every second frame only
     this.bildNr = 0;
     this.schlagUhr = 0; this.schlagPause = 0; this.hiebUhr = 0; this.hiebNeigung = 0; this.blitze = true; this.effekte = 1; this.raster = 1;   // blitze: the player allows shake and flashes
+    this.uhr = gpuUhr(this.r.getContext());
     this.fx = new URLSearchParams(window.location.search).get('fx') || '';   // ?fx=schlag,tempo,hieb holds an effect for a picture
   }
 
   // fewer pixels when the frame rate drops (the composer's targets follow); no rebuild of the passes
   setzeSkala(k) {
-    k = Math.max(0.5, Math.min(1, k));
+    k = Math.max(0.4, Math.min(1, k));
     if (Math.abs(k - this.skala) < 1e-3 || !this.s) return;
     this.skala = k;
     this.groesse();
@@ -189,12 +206,13 @@ export class Bild {
     const s = STUFEN[name];
     this.stufe = name; this.s = s; this.scene = scene; this.kamera = kamera;
     this.r.setPixelRatio(this._pr());
-    if (this.composer) { this.composer.dispose(); this.composer = null; }
+    if (this.composer) { for (const p of this.composer.passes) if (p.dispose) p.dispose(); this.composer.dispose(); this.composer = null; }
+    this.ao = this.bloom = this.strahlen = this.schliff = null;
     const w = window.innerWidth, h = window.innerHeight;
     this.r.setSize(w, h, false);
     if (s.nachbearbeitung) {
       const pr = this.r.getPixelRatio();
-      const ziel = new THREE.WebGLRenderTarget(w * pr, h * pr, { type: THREE.HalfFloatType, samples: 4 });
+      const ziel = new THREE.WebGLRenderTarget(w * pr, h * pr, { type: THREE.HalfFloatType, samples: s.msaa });
       if (s.strahlen !== false || s.verdeckung) ziel.depthTexture = new THREE.DepthTexture(w * pr, h * pr);
       const c = new EffectComposer(this.r, ziel);
       const haupt = new HauptPass(scene, kamera);
@@ -202,7 +220,7 @@ export class Bild {
       if (s.strahlen !== false) { this.strahlen = new TiefenPass(STRAHLEN); c.addPass(this.strahlen); } else this.strahlen = null;
       if (s.verdeckung) {
         const ao = new TiefenAO(scene, kamera, w, h, { depthTexture: ziel.depthTexture });
-        ao.haupt = haupt;
+        ao.haupt = haupt; ao.anteil = s.verdeckung;
         ao.updateGtaoMaterial({ radius: 0.9, distanceExponent: 1.4, thickness: 1.2, scale: 1.15, samples: 8 });   // 12 -> 8: same look after the denoiser, far less work
         ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 8 });
         this.ao = ao;
@@ -214,7 +232,8 @@ export class Bild {
         p.clear = false; p.clearDepth = true;
         c.addPass(p);
       }
-      this.bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.36, 0.5, 1.25);
+      this.bloom = new KleinBloom(new THREE.Vector2(w, h), 0.36, 0.5, 1.25);
+      this.bloom.anteil = s.bloom;
       // Deckel: sehr helle Stellen (Explosion, Blitz, Sonne) leuchten nur begrenzt über – sonst wird das ganze Bild weiß.
       this.bloom.highPassUniforms.smoothWidth.value = 0.5;   // only what truly glows
       this.bloom.materialHighPassFilter.fragmentShader = `
@@ -233,10 +252,18 @@ export class Bild {
       c.addPass(this.schliff);
       this.composer = c;
     }
-    this.groesse();
+    this.groesse(); this.setzeNach(this.nach);
   }
 
-  _pr() { return pixelVerhaeltnis(window.devicePixelRatio, this.s ? this.s.pixel : 1, this.skala, window.innerWidth, window.innerHeight); }
+  // Nachbearbeitung zurücknehmen, ohne etwas neu zu übersetzen
+  setzeNach(n) {
+    this.nach = n;
+    if (!this.composer) return;
+    if (this.ao) this.ao.enabled = n < 1;
+    if (this.bloom) this.bloom.enabled = n < 2;
+  }
+
+  _pr() { return pixelVerhaeltnis(window.devicePixelRatio, this.s || STUFEN.mittel, this.skala, window.innerWidth, window.innerHeight); }
 
   groesse() {
     const w = window.innerWidth, h = window.innerHeight;
@@ -255,8 +282,38 @@ export class Bild {
   // smear of a melee swing; neigung in radians, sign = side it comes from
   hieb(neigung = 0.35) { if (COMIC.x) { this.hiebUhr = 1; this.hiebNeigung = neigung; } }
 
+  // Shader übersetzen, bevor der erste Kampf beginnt. Das Ziel muss dasselbe sein wie im Spiel (Zielbild oder Bildschirm),
+  // sonst entstehen andere Shader, und es ruckelt doch.
+  async warm() {
+    const t = performance.now(), r = this.r;
+    r.setRenderTarget(this.composer ? this.composer.readBuffer : null);
+    try { const a = r.compileAsync(this.scene, this.kamera), b = this.vorn ? r.compileAsync(this.vorn.scene, this.vorn.kamera) : null; await Promise.race([Promise.all([a, b]), new Promise((f) => setTimeout(f, 8000))]); }
+    finally { r.setRenderTarget(null); }
+    this.warmMs = performance.now() - t; this.warmShader = r.info.programs.length;
+  }
+
+  // Kosten je Durchlauf in ms (Stresstest): nach jedem wird auf die Grafikkarte gewartet, deshalb nie im laufenden Spiel
+  durchlaeufe(n = 4) {
+    const gl = this.r.getContext(), p = new Uint8Array(4), warte = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p), aus = [], summe = new Map();
+    const passe = this.composer ? this.composer.passes : [];
+    const huelle = (name, o, f) => { const alt = o[f]; o[f] = function (...a) { const t = performance.now(); alt.apply(this, a); gl.finish(); warte(); summe.set(name, (summe.get(name) || 0) + performance.now() - t); }; aus.push(() => { delete o[f]; if (o[f] !== alt) o[f] = alt; }); };
+    passe.forEach((q, i) => { if (q.enabled) huelle(i + ' ' + (q === this.ao ? 'Umgebungsverdeckung' : q === this.bloom ? 'Leuchten' : q === this.strahlen ? 'Konturen und Strahlen' : q === this.schliff ? 'Schliff' : i === 0 ? 'Welt mit Schatten' : q.scene ? 'Waffe' : 'Farbausgabe'), q, 'render'); });
+    huelle('davon Schattenkarte', this.r.shadowMap, 'render');
+    if (!passe.length) huelle('Welt und Waffe', this.r, 'render');
+    try { for (let i = 0; i < n; i++) this.zeichne(0.001); } finally { for (const f of aus) f(); }
+    return [...summe].map(([name, ms]) => ({ name, ms: +(ms / n).toFixed(2) })).sort((a, b) => b.ms - a.ms);
+  }
+
   zeichne(dt = 0.016) {
+    if (this.uhr) { const ms = this.uhr.an(); if (ms != null && this.gpuMs) this.gpuMs(ms); }
+    this._zeichne(dt);
+    if (this.uhr) this.uhr.aus();
+  }
+
+  _zeichne(dt) {
     const w = this.wirkung;
+    // world positions once per picture, then everything that builds on them (stapel: gliederstapel.js)
+    if (this.scene) { this.scene.matrixWorldAutoUpdate = false; this.scene.updateMatrixWorld(); if (this.kamera && this.stapel) for (const s of this.stapel) s.schritt(this.kamera); }
     if (this.kamera) blickSchritt(this.kamera);   // sicht.js: draw only what the camera sees
     // shadows every second frame under load (they lag one frame behind; the shadow matrix stays with its map)
     this.bildNr++;
@@ -279,19 +336,22 @@ export class Bild {
       u.uTempo.value += ((fx.includes('tempo') ? 1 : w.tempo * an * this.effekte) - u.uTempo.value) * Math.min(1, dt * 9);
       const h = fx.includes('hieb') ? 0.45 : this.hiebUhr;
       u.uHieb.value.set(1 - h, this.hiebNeigung, h > 0 ? Math.min(1, h * 4) * this.effekte : 0);
+      const pr = this.r.getPixelRatio(), voll = Math.min(window.devicePixelRatio || 1, this.s.pixel);
+      u.uScharf.value = Math.max(0, Math.min(0.5, (1 - pr / voll) * 1.2)); u.uPunkt.value.set(1 / (window.innerWidth * pr), 1 / (window.innerHeight * pr));
       u.uRiss.value.set(w.riss.x, w.riss.y, w.riss.stark * an * this.effekte); u.uSeite.value = this.kamera ? this.kamera.aspect : 1.7;
     }
     if (this.strahlen) {
       const u = this.strahlen.uniforms, so = w.sonne;
-      u.uSonne.value.set(so.x, so.y); u.uStark.value = so.stark * (1 - 0.6 * COMIC.x); if (so.farbe) u.uFarbe.value.copy(so.farbe);
+      u.uSonne.value.set(so.x, so.y); u.uStark.value = this.nach ? 0 : so.stark * (1 - 0.6 * COMIC.x); if (so.farbe) u.uFarbe.value.copy(so.farbe);
       u.uSeite.value = (this.kamera ? this.kamera.aspect : 1.7);
       // ink lines live in the same pass: it is the only one that may read the depth of the picture just drawn
       const pr = this.r.getPixelRatio(), hoch = window.innerHeight * pr, dick = Math.max(1, hoch / 800);
       u.uLinie.value = COMIC.x; u.uFerne.value = w.ferne * COMIC.x; u.uSchritt.value.set(dick / (window.innerWidth * pr), dick / hoch);
       if (this.kamera) { u.uNahFern.value.set(this.kamera.near, this.kamera.far); u.uWinkel.value = 2 * Math.tan(this.kamera.fov * Math.PI / 360) / hoch * dick; }
-      this.strahlen.enabled = so.stark > 0.01 || COMIC.x > 0.01;
+      this.strahlen.enabled = (so.stark > 0.01 && !this.nach) || COMIC.x > 0.01;
     }
     if (this.composer) { this.r.info.autoReset = false; this.r.info.reset(); this.composer.render(); return; }   // info zählt alle Pässe eines Bildes
+    this.r.info.autoReset = false; this.r.info.reset();
     this.r.render(this.scene, this.kamera);
     if (this.vorn && this.vorn.sichtbar !== false) {
       this.r.autoClear = false; this.r.clearDepth();
@@ -299,4 +359,22 @@ export class Bild {
       this.r.autoClear = true;
     }
   }
+}
+
+// Zeit der Grafikkarte je Bild (EXT_disjoint_timer_query_webgl2: Chrome und Edge; Safari und Firefox kennen es nicht).
+// Ergebnisse kommen einige Bilder später; an() liefert das älteste fertige oder null.
+function gpuUhr(gl) {
+  const x = gl.getExtension('EXT_disjoint_timer_query_webgl2'); if (!x) return null;
+  const frei = Array.from({ length: 6 }, () => gl.createQuery()), offen = []; let laeuft = null;
+  return {
+    an() {
+      let ms = null;
+      if (offen.length && gl.getQueryParameter(offen[0], gl.QUERY_RESULT_AVAILABLE)) {
+        const q = offen.shift(); if (!gl.getParameter(x.GPU_DISJOINT_EXT)) ms = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; frei.push(q);
+      }
+      if (frei.length && !laeuft) { laeuft = frei.pop(); gl.beginQuery(x.TIME_ELAPSED_EXT, laeuft); }
+      return ms;
+    },
+    aus() { if (laeuft) { gl.endQuery(x.TIME_ELAPSED_EXT); offen.push(laeuft); laeuft = null; } },
+  };
 }

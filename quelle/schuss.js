@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { alsObjekt } from './modelle.js';
 import { artMaterial } from './material.js';
 import { normaleAn } from './kollision.js';
+import { PRIO, erlaubt, partikelTopf } from './partikel.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const _a = V(0, 0, 0), _b = V(0, 0, 0), _c = V(0, 0, 0), _q = new THREE.Quaternion();
@@ -94,7 +95,8 @@ export function bolzenNetz(n, farbe, breit = 1) {
     netz, n,
     setze(k, ax, ay, az, bx, by, bz, stark) { A.setXYZ(k, ax, ay, az); B.setXYZ(k, bx, by, bz); S.array[k] = stark; },
     aus(k) { S.array[k] = 0; },
-    fertig() { A.needsUpdate = B.needsUpdate = S.needsUpdate = true; },
+    // nothing alight: no draw call and no upload
+    fertig() { let an = false; for (let i = 0; i < n && !an; i++) an = S.array[i] > 0; if (an) A.needsUpdate = B.needsUpdate = S.needsUpdate = true; netz.material.visible = an; },
   };
 }
 
@@ -278,7 +280,7 @@ export class Schuss {
 
     // --- Funken
     const F = 420;
-    this.nF = F; this.fNaechster = 0;
+    this.nF = F; this.fNaechster = 0; this.fZahl = 0; partikelTopf(() => this.fZahl);
     this.fPos = new Float32Array(F * 3); this.fVel = new Float32Array(F * 3); this.fLeben = new Float32Array(F); this.fFarbe = new Float32Array(F * 3); this.fDauer = new Float32Array(F);
     const fg = new THREE.BufferGeometry();
     this.fAttrP = new THREE.BufferAttribute(this.fPos, 3).setUsage(THREE.DynamicDrawUsage);
@@ -367,6 +369,7 @@ export class Schuss {
   }
   // Rüstung bricht: eckige Platten fliegen auseinander
   platten(p, dir, anzahl = 9) {
+    anzahl = erlaubt(anzahl, PRIO.zerstoerung);
     for (let i = 0; i < anzahl; i++) {
       _b.set(Math.random() - 0.5, Math.random() * 0.8, Math.random() - 0.5).multiplyScalar(7).addScaledVector(dir, -1.5);
       const s = 0.05 + Math.random() * 0.09; this.splitter.wirf(p, _b, s, s * (0.6 + Math.random()), 0.018, i % 3 ? PLATTE : PLATTE_BLAU, 1.1);
@@ -374,6 +377,7 @@ export class Schuss {
   }
 
   funkenWurf(p, n, anzahl, farbe, tempo = 7) {
+    anzahl = erlaubt(anzahl, anzahl > 1 ? PRIO.treffer : PRIO.deko);
     for (let k = 0; k < anzahl; k++) {
       const i = this.fNaechster; this.fNaechster = (i + 1) % this.nF;
       this.fPos[i * 3] = p.x; this.fPos[i * 3 + 1] = p.y; this.fPos[i * 3 + 2] = p.z;
@@ -698,10 +702,10 @@ export class Schuss {
     this.splitter.schritt(dt);
 
     // Funken fallen
-    let lebt = false;
+    let lebt = 0;
     for (let i = 0; i < this.nF; i++) {
       if (this.fLeben[i] <= 0) continue;
-      lebt = true;
+      lebt++;
       this.fLeben[i] -= dt / this.fDauer[i];
       if (this.fLeben[i] <= 0) { this.fLeben[i] = 0; continue; }
       this.fVel[i * 3 + 1] -= 16 * dt;
@@ -709,7 +713,7 @@ export class Schuss {
       if (this.fPos[i * 3 + 1] < 0.03) { this.fPos[i * 3 + 1] = 0.03; this.fVel[i * 3 + 1] *= -0.35; }
     }
     if (lebt || this.funkenLief) { this.fAttrP.needsUpdate = true; this.fAttrL.needsUpdate = true; this.fAttrF.needsUpdate = true; }
-    this.funkenLief = lebt;
+    this.funkenLief = lebt > 0; this.funken.material.visible = lebt > 0; this.fZahl = lebt;
   }
 
   groesse(w, h) {
