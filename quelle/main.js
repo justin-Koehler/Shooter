@@ -265,6 +265,7 @@ async function start() {
   const musik = new Musikdirektor(klang, { stufe }), stimme = new Stimme(klang), sendung = new Sendung();
   let belBasis = null;   // exposure before Brask's broadcast: the city's light flickers while he talks
   klang.duck = (t, d) => musik.duck(t, d);
+  klang.herzTakt = (schnell) => musik.puls(schnell);
   stimme.lade();   // fetch the voices right away, so the first line of a mission already has one
   const schuss = new Schuss(scene, mWaffe, M);
   bild.vorn = { scene: schuss.szene, kamera: schuss.kamera, groesse: (w, h) => schuss.groesse(w, h) };
@@ -2162,7 +2163,7 @@ async function start() {
       if (musikUhr <= 0) {
         musikUhr = 0.25; let nah = Infinity, viele = 0;
         for (const g of gefecht.schlacht.gegner) if (g.leben > 0 && g.zustand !== 'tot') { const w = Math.hypot(g.k.x - spieler.k.x, g.k.z - spieler.k.z); nah = Math.min(nah, w); if (w < 45) viele++; }
-        musik.lage({ viele, bereit: spiel.heldId === 'funke' && brenner.bereit, boss: gefecht.bosse.length > 0 || !!lauf.scheinboss, ulti: grossAn(), kampf: klang.ctx && klang.letzterSchuss ? klang.ctx.currentTime - klang.letzterSchuss : Infinity, nah });
+        musik.lage({ viele, bereit: spiel.heldId === 'funke' && brenner.bereit, boss: gefecht.bosse.length > 0 || !!lauf.scheinboss, ulti: grossAn(), leben: lauf.art === 'frei' ? 1 : held.leben / held.max, kampf: klang.ctx && klang.letzterSchuss ? klang.ctx.currentTime - klang.letzterSchuss : Infinity, nah });
       }
       if (grossAn() !== warUlti) {
         warUlti = !warUlti;
