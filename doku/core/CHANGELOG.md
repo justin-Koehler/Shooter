@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- Mission 02: die Feuerwehrleute kämpfen mit Äxten mit, Gerettete gehen in die Wache; erster Start mit kurzem Vorspann, der lange Film läuft über „Intro film“ im Menü
 - **Infinity nur mit neuen Gegnern** (Justin, 15:43): AEGIS und Hollow statt der alten Roboter (`neueGegner` in `infinity.js`), Scrap King mit dem Körper des Breachers. Arcade-Wellen behalten die alten
 - Ballast stärker (Justin, 18:36): Fäuste, Schienenbrecher, Ramme, Bremse, Landung, schneller auf Tempo, steckt mehr ein (`ballast.js`, `heldenkonfig.js`)
 - Startfilm neu: gewöhnlicher Morgen um 08:42, sieben Sekunden Schwarz, Druckwelle, entgleiste Hochbahn; Zwischensequenzen in zweiter Fassung, Funkes Gesicht bewegt sich (PR 27)

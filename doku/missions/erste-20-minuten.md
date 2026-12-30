@@ -1,0 +1,32 @@
+# Die ersten 20 Minuten
+
+**Stand 30.12.2026. Ziel von Justin (17:39): „die ersten 20 min richtig genial“.** Ablauf von der Story-Rolle. Die Zeiten sind Zielzeiten, nicht gemessen. **Heute** beschreibt den Hauptstand samt Mission 02 mit Äxten und Wache, gelesen aus den Missionsdaten. **V** = Vorschlag.
+
+## Faden
+Ein normaler Morgen. Sieben Sekunden. Jonas merkt, dass er Feuer trägt. Er hält seine Wache. Dann merkt er, dass AEGIS niemanden rauslässt. Nach 20 Minuten will der Spieler wissen, was HELIOS getan hat.
+
+## Ablauf
+| Min | Man sieht | Man tut | Man lernt | Haken |
+|---|---|---|---|---|
+| 0–2 | Vorspann, Menü, New Game | zusehen, überspringbar | Brooklyn, Station 9 | |
+| 2–3 | 01: Ruiz am Einsatz, brennendes Auto | zur Fulton Avenue rennen | Laufen, Umsehen, **Rutschen** | „Driver is still inside.“ |
+| 3–6 | Flammen, verklemmte Tür, Fahrer | löschen, Tür mit der Axt, Fahrer tragen | **Benutzen**, **Axt** | erster geretteter Mensch |
+| 6–7 | Reporterin im Funk, Himmel reißt um 08:42 | nur schauen | die Fracture | Stille, Schwarz |
+| 7–9 | 02: verwüsteter Platz | Trümmer räumen, Menschen in die Wache schicken | Wache = Zuhause | Haltestelle brennt |
+| 9–11 | Feuer geht in Jonas, Axt glüht | ins Feuer greifen | **sein Erwachen** | „That should have hurt.“ |
+| 11–14 | Crawler, Kollegen mit Äxten an seiner Seite | erst Axt, dann Gewehr | **Ausweichen**, **Schmelzschlag**, **Schießen, Hitze** | „What were you?“ |
+| 14–15 | AEGIS-Durchsage, weiße Transporter, Sperre | zuhören | AEGIS sperrt ein | „Then we get people out ourselves.“ |
+| 15–17 | freie Stadt, Ruiz am Tisch, Sperre auf der Fulton Avenue | Karte öffnen, Sperre brechen, Verletzte durchbringen | Karte, Nebenziele, Vertrauen | jemand ruft über Funk |
+| 17–20 | 03 Lockdown: Voss befiehlt, Menschen zurückzulassen | die Bodega halten | Druckflasche, Weißglut | **der verweigerte Befehl** |
+
+## Was dem heute im Weg steht
+| Nr. | Lücke | V: Lösung | Wer |
+|---|---|---|---|
+| 1 | Der lange Startfilm spielt an einem Donnerstag mit anderer Zeit und Dauer als die Missionen (Drehbuch, „Was wegfällt“). Zwischensequenzen sind gestoppt | Beim ersten Start nur den kurzen Vorspann zeigen, Film bleibt aufrufbar | Justin entscheidet |
+| 2 | AEGIS kommt am Ende von 02 nur als Ton vor | Transporter fahren sichtbar auf den Platz, ein Zaun fährt aus, spielbar statt Film | Story, AI |
+| 3 | Nach 02 gibt es nur ein Banner und einen Tastenhinweis | Ein klares Ziel: die Sperre auf der Fulton Avenue, mit Funkruf von Ruiz und Markierung | Story |
+| 4 | Kein Missionsschritt erklärt Druckflasche oder Weißglut | je ein Moment, der sie braucht (Sperre, Bodega) | Story, Gameplay |
+| 5 | 02 endet mit drei Funksätzen zum Zuhören | mit Nr. 2 zusammenlegen, Spieler bleibt beweglich | Story |
+| 6 | In „Hold the forecourt“ laufen Gegner in den U-Bahn-Schacht (QA) | Weg sperren oder Gegner zurücksetzen | Gameplay |
+
+Nr. 2, 3 und 5 baut die Story-Rolle als Nächstes. Fehler aus dem Durchspielen listet die QA getrennt.
