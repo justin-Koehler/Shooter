@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { stimmKey, Stimme } from '../quelle/stimme.js';
 import { SZENEN } from '../quelle/szenen.js';
 import { zeilen } from '../werkzeuge/stimmen_liste.mjs';
+import { figurenZeilen } from '../werkzeuge/figuren_liste.mjs';
 
 test('voice key: speaker + text hash, stable', () => {
   assert.equal(stimmKey('mara', 'Hello'), stimmKey('mara', 'Hello'));
@@ -44,4 +45,9 @@ test('the narrator: every line he speaks in a cutscene has a recording that fits
   assert.equal(SZENEN.stadt.worte.length, 0);
   L.forEach(([t, text], i) => { const e = liste[stimmKey('erzaehler', text)], bis = L[i + 1] ? L[i + 1][0] : t + 6; assert.ok(e, 'no recording: ' + text); assert.ok(t + e[2] <= bis + 0.3, `${text}: ${e[2]} s of voice, the next line starts after ${bis - t} s`); });
   assert.ok(liste[stimmKey('reyes', SZENEN.stadt.tv)], 'the news on the television');
+});
+
+test('every line of mission 01, lockdown and the open world has a recording (werkzeuge/figuren_stimmen.py)', () => {
+  const liste = JSON.parse(readFileSync(new URL('../stimmen.json', import.meta.url), 'utf8'));
+  assert.deepEqual(figurenZeilen().filter((z) => !liste[z.key]).map((z) => `${z.wer}: ${z.text}`), []);
 });
