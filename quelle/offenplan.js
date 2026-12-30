@@ -3,14 +3,14 @@
 
 // Signs on the map, on the compass and, near by, in the world.
 export const SYMBOLE = {
-  haupt: { zeichen: '◆', farbe: '#ffbc48', name: 'Main mission' },
-  neben: { zeichen: '!', farbe: '#42dccb', name: 'Side mission' },
+  haupt: { zeichen: '◆', farbe: '#ffc857', name: 'Main mission' },
+  neben: { zeichen: '!', farbe: '#68ccff', name: 'Side mission' },
   unbekannt: { zeichen: '?', farbe: '#f5e9d3', name: 'Unknown encounter' },
-  anomalie: { zeichen: '⚡', farbe: '#a565f5', name: 'Dimensional anomaly' },
+  anomalie: { zeichen: '⚡', farbe: '#bb78ff', name: 'Dimensional anomaly' },
   rettung: { zeichen: '✚', farbe: '#4ee07a', name: 'Rescue' },
-  elite: { zeichen: '☠', farbe: '#f1434f', name: 'Elite enemy' },
+  elite: { zeichen: '☠', farbe: '#ff565f', name: 'Elite enemy' },
   held: { zeichen: '★', farbe: '#f06b38', name: 'Hero story' },
-  sport: { zeichen: '◉', farbe: '#3f9bff', name: 'Challenge' },
+  sport: { zeichen: '◉', farbe: '#43d6d0', name: 'Challenge' },
   fund: { zeichen: '◇', farbe: '#cfd6e4', name: 'Collectible' },
   sicher: { zeichen: '⌂', farbe: '#8fd8ff', name: 'Safe place' },
 };
@@ -64,12 +64,32 @@ export const EINSAETZE = [
   E('einsturz', 'rettung', 'Collapsed Building', 'riverside', [140, -88], 'Part of the promenade came down. Somebody is knocking under the stones.', { eilig: 110, aufgaben: [['truemmer', 138, -87], ['truemmer', 142, -86.5], ['mensch', 140, -84.8]] }),
   E('wurst', 'rettung', 'The Great Sausage Fire', 'station', [66, -18], 'Somebody lit a grill in the shore park. Now the grill is winning.', { eilig: 80, lohn: 6, aufgaben: [['feuer', 67, -19], ['feuer', 64.6, -21], ['mensch', 63.4, -17]] }),
   E('picknick', 'rettung', 'Floating Picnic', 'station', [67, 38], 'A picnic by the water has lost touch with the ground. They say the view is great. They would still like to come down.', { lohn: 6, aufgaben: [['schweber', 66.4, 37], ['schweber', 69, 39.4], ['schweber', 66, 41]] }),
+  E('arzt', 'rettung', 'Medical Emergency', 'heights', [-180, 80], 'A man collapsed on Willow Street. The ambulance is stuck at a checkpoint.', { groesse: 1, eilig: 80, lohn: 6, aufgaben: [['mensch', -181, 82]] }),
+  E('geruest', 'rettung', 'Falling Scaffold', 'station', [-44, -40], 'A scaffold came down on Water Street in the middle of the day.', { groesse: 2, eilig: 110, zeiten: ['gold', 'tag'], aufgaben: [['truemmer', -46, -39], ['truemmer', -42, -41], ['mensch', -44, -42.6], ['mensch', -48, -41]] }),
+  E('evakuierung', 'rettung', 'Evacuate the Block', 'heights', [-100, 115], 'Hollow on Depot Road. Hold them off and get the neighbors out.', { groesse: 3, nach: 'ausnahme', lohn: 16, wacht: [['crawler', -96, 112], ['crawler', -104, 118], ['crawler', -90, 116], ['drifter', -100, 122]], aufgaben: [['mensch', -108, 113], ['mensch', -110, 116], ['kind', -112, 114], ['mensch', -88, 113]] }),
+  E('sturm', 'anomalie', 'Rift Storm', 'riverside', [126, -112], 'Three rifts at once in Riverside Park. All of them are growing.', { groesse: 3, nach: 'ausnahme', zeiten: ['abend', 'nacht'], lohn: 18, wacht: [['crawler', 122, -112], ['crawler', 130, -112], ['drifter', 126, -118], ['crawler', 134, -108], ['drifter', 118, -108]], aufgaben: [['riss', 120, -112], ['riss', 132, -112], ['riss', 126, -106]] }),
+  // the carousel (Justin, first-person review, section 10): only after somebody has repaired it. danach: closed for a while, then it opens again
+  E('karussell_aus', 'rettung', 'The Carousel Stopped', 'station', [74, 76], 'The power failed in the shore park. The carousel stopped with a jolt, and two riders hang in the air like the ring over Ground Zero.', { groesse: 2, wenn: 'karussell', lohn: 12, aufgaben: [['kasten', 75.4, 75, 'Cut the power'], ['schweber', 74.4, 80], ['schweber', 76, 70], ['kind', 74, 84]], danach: 'karussell' }),
   E('posten_f', 'elite', 'AEGIS Checkpoint', 'station', [0, 70], 'A checkpoint blocks Fulton Avenue. People are held behind it.', { nach: 'sekunden', wacht: [['trooper', 0, 72], ['trooper', -3.6, 74], ['bulwark', 2.4, 76]], aufgaben: [['mensch', -7.6, 78], ['mensch', -8.4, 80]], lohn: 12 }),
   E('posten_h', 'elite', 'AEGIS Checkpoint', 'heights', [-182, 8], 'AEGIS checks everyone on Willow Street.', { wacht: [['trooper', -180, 10], ['trooper', -183, 4], ['hound', -178, 2]], aufgaben: [['mensch', -186, 0], ['mensch', -186.4, 3]], lohn: 12 }),
   E('posten_r', 'elite', 'AEGIS Commander', 'riverside', [205, -108], 'An AEGIS squad searches the ferry pier. Their Marksman never misses twice.', { wacht: [['bulwark', 205, -104], ['marksman', 212, -90], ['engineer', 208, -98]], aufgaben: [['mensch', 214, -100]], lohn: 15 }),
   E('nest', 'anomalie', 'Hollow Nest', 'heights', [-150, -30], 'Something came through and stayed.', { wacht: [['crawler', -150, -36], ['crawler', -146, -34], ['crawler', -154, -34], ['drifter', -150, -40]], aufgaben: [['riss', -150, -38]], lohn: 10 }),
   E('riss_park', 'anomalie', 'The Other Park', 'riverside', [156, -128], 'For a second there was another park here, with a red sky.', { wacht: [['crawler', 158, -132], ['crawler', 152, -130], ['drifter', 156, -134]], aufgaben: [['riss', 156, -131]], lohn: 10 }),
 ];
+// Wanted: ordered from Captain Ruiz, never by chance. Three AEGIS officers with their guard.
+export const FAHNDUNG = [
+  E('gesucht_1', 'elite', 'Warden Kessler', 'heights', [-182, 8], 'He seals houses with people still inside.', { nach: 'ausnahme', gesucht: true, lohn: 14, wacht: [['warden', -180, 10], ['trooper', -183, 4], ['trooper', -178, 2]], aufgaben: [['nimm', -182, 6, 'Take his key card']] }),
+  E('gesucht_2', 'elite', 'Commander Rourke', 'riverside', [205, -108], 'She runs the lists at the ferry. Nobody on a list came back.', { nach: 'ausnahme', gesucht: true, lohn: 16, wacht: [['commander', 205, -104], ['trooper', 212, -90], ['trooper', 208, -98], ['marksman', 214, -100]], aufgaben: [['nimm', 206, -102, 'Take the lists']] }),
+  E('gesucht_3', 'elite', 'Breacher Unit Nine', 'station', [0, 70], 'They kick in doors for a living. Tonight somebody should kick back.', { nach: 'ausnahme', gesucht: true, lohn: 16, wacht: [['breacher', 0, 72], ['breacher', -3.6, 76], ['hound', 2.4, 76]], aufgaben: [['nimm', -1, 71, 'Take the door plans']] }),
+];
+// What Captain Ruiz knows, by the last thing that happened (first match counts) and as an extra question. Not a mission, just him.
+export const RUIZ_WISSEN = [
+  { nach: 'schwerelos', frage: 'The ring over Ground Zero', antwort: 'I have seen houses fall. I have never seen houses wait.' },
+  { nach: 'ausnahme', frage: 'Goliath', antwort: 'That machine had a serial number. Number four. I keep thinking about one to three.' },
+  { nach: 'sekunden', frage: 'The seven seconds', antwort: 'My watch lost them. Every clock in this house did. The coffee was cold afterwards.' },
+  { nach: null, frage: 'Your first fire', antwort: 'A bakery on Orange Street. We saved the oven. The old man baked for us every Sunday until he died.' },
+];
+export const RUIZTISCH = { tisch: [43.6, 63.2], ort: [43.6, 64.5], gier: Math.PI };
 // Races: through the rings in time.
 export const LAEUFE = [
   { id: 'lauf_f', art: 'sport', titel: 'Hydrant Run', v: 'station', ort: [8.6, 52], text: 'Four hundred metres of Fulton Avenue', zeit: 52, punkte: [[4, 34], [-3, 14], [4, -8], [0, -30], [-14, -40], [-44, -40], [-66, -40]] },
@@ -147,6 +167,9 @@ export const METRO = {
   ausnahme: 'AEGIS calls the fight at Station 9 an accident. We counted eleven accidents.', schule: 'All four children from Public School 9 are home. AEGIS has no comment on the dogs.', lichter: 'The lights in Riverside Park are on again. Nobody gave permission. Good.',
   schwerelos: 'People all over the city look up tonight. The houses above Ground Zero have formed a circle.',
   wohnung: 'An apartment fire on Heights Avenue is out. No engine was sent. Somebody came anyway.', unfall: 'Both drivers from the Station Street accident are alive.', kind: 'The missing boy from Riverside is home. He says he was winning at hide and seek.', stromweg: 'Willow Street has power again. AEGIS says it never lost it.',
+  arzt: 'A man on Willow Street is alive because somebody ran faster than an ambulance.', geruest: 'The scaffold on Water Street is down. Everybody who stood under it is not.', evakuierung: 'Depot Road was empty when the Hollow came. That was not luck.', sturm: 'Three rifts opened over Riverside Park tonight. Three rifts closed.',
+  karussell_aus: 'Everybody is off the carousel in the shore park. One boy asked to go again. It is closed for repairs.', karussell_auf: 'The carousel in the shore park turns again. The first ride today was free.',
+  gesucht_1: 'Warden Kessler lost his keys today. Eleven doors are open again.', gesucht_2: 'The lists from the ferry pier are on our desk. We will read every name.', gesucht_3: 'Breacher Unit Nine will not be needing doors for a while.',
   wurst: 'A grill in the shore park set itself, a hedge and one hat on fire. The sausages did not make it.', picknick: 'A family finished their picnic four metres above the shore park. They gave the view nine out of ten.',
   schweben: 'Three people fell up on Fulton Avenue today. All three came down slowly.', einsturz: 'A survivor was pulled from the promenade in Riverside.', posten_f: 'The checkpoint on Fulton Avenue is gone. So are the people it was holding. Home, that is.', posten_h: 'Willow Street is open again.', posten_r: 'An AEGIS commander left the ferry pier. Not on foot.',
   nest: 'The thing on Pine Street is closed.', riss_park: 'If you saw a second park today: it is gone now. You were not imagining it.',
@@ -181,4 +204,11 @@ export const BANK_ANTWORT = { funke: 'Stay as long as you like.', ballast: 'Good
 export const KARUSSELL = {
   ballast: 'Admit one child. The fourteenth of September. ...She kept hers. This one is mine.', funke: 'Fuse was gone. Not the first thing I bring back today.', patch: 'Twelve horses. No engine in any of them. Outrageous.', chalk: 'Who painted these? I want to shake that hand.', ori: 'Round and round, and nobody is in a hurry.',
 };
+// The city map (Justin, city review V3, section 13): colours, what is written where, and from which zoom on. stufe 0: whole city, 1: quarter, 2: street
+export const KARTENFARBE = { grund: '#111a29', haus: '#29384a', hoch: '#40536a', neben: '#596b7d', haupt: '#a4b5c4', wasser: '#163b50', gruen: '#315c50', bahn: '#43d6d0', gefahr: '#ff565f', anomalie: '#bb78ff' };
+export const KARTENSTUFE = { haupt: 0, sicher: 0, neben: 1, rettung: 1, anomalie: 1, elite: 1, held: 1, sport: 1, unbekannt: 1, fund: 2 };
+export const ORTSNAMEN = [
+  ['Fire Station 9', 43, 58, 1], ['HELIOS Tower', 60, -330, 1], ['Subway', 30, 28, 2], ['Bandstand', 107, -146, 2], ['Carousel', 84, 78, 2], ['Shore park', 70, 30, 1], ['Public School 9', -204, 4, 1], ["Saint Anne's Church", -250, 14, 1],
+  ['Ferry pier', 210, -100, 1], ['Basketball court', -136, 74, 2], ['Field laboratory', 283, -249, 2], ['Zone Zero', 281, -295, 1], ['Power plant', -330, 215, 1], ['Train yard', -150, 250, 1], ['Freighter HOPE', 136, 262, 1], ['BRICK & BEAN', 66.5, 17, 2], ['Old toy store', -176, -36, 2],
+];
 export const NACHRICHT0 = 'Good morning, Brooklyn. Sunny, a light wind from the bay, trains nearly on time.';
