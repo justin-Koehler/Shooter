@@ -178,7 +178,7 @@ vec3 dreh( vec3 v, vec3 k, float w ) { return v * cos( w ) + cross( k, v ) * sin
   // 0 none, up to 0.5 only the fine golden cracks, then the hole opens
   set stark(k) { const o = Math.max(0, Math.min(1, (k - 0.5) * 2)); this.netz.children.forEach((m, i) => { m.material.uniforms.uStark.value = i === 1 ? Math.min(1, k * 2) : o; m.visible = i === 1 || o > 0; }); this.netz.visible = k > 0.001; }
   _richte(el) { const g = Math.PI / 180, G = this.netz; this.el = el; this.dir.set(Math.cos(el * g) * Math.sin(this.az * g), Math.sin(el * g), Math.cos(el * g) * Math.cos(this.az * g)); G.position.set(0, 0, 0); G.lookAt(_b.copy(this.dir).negate()); G.updateMatrix(); this.quer.setFromMatrixColumn(G.matrix, 0); this.hoch.setFromMatrixColumn(G.matrix, 1); }
-  neige(el) { if (Math.abs(el - this.el) > 0.01) this._richte(el); }   // the menu hangs it lower so that all of it is in the picture
+  neige(el, az = this.az) { if (Math.abs(el - this.el) > 0.01 || az !== this.az) { this.az = az; this._richte(el); } }   // the menu hangs it where the picture needs it
   pulse() { if (this.uhr > PULS.dauer) this.uhr = PULS.takt; }           // a surge now
   set blitz(b) { uBlitz.value = b; }
   // true in the frame a surge begins

@@ -917,7 +917,7 @@ async function start() {
   menue.neueOrden = (L) => { const o = liesOrden(); for (const n of L) o[n] = (o[n] || 0) + 1; merk.setz('orden', JSON.stringify(o)); };
   menue.lobby = spiel.lobby = new Lobby($('m-held').querySelector('.bild'), MODELLDATEN.helden || null, MODELLDATEN.patch || null);
   // in Brooklyn the hero stands in the city itself; the lobby's own little picture is only for the other maps and the end screens
-  const buehne = brooklyn ? new Menuebuehne(scene, MODELLDATEN.helden || null, { werfe: (was) => { if (was === 'puls') riss.pulse(); else if (himmel.maler) himmel.maler.blitzUhr = 0; } }) : null; spiel.buehne = buehne;
+  const buehne = brooklyn ? new Menuebuehne(scene, MODELLDATEN.helden || null, { patch: MODELLDATEN.patch || null, sonne: himmel.dir, werfe: (was) => { if (was === 'puls') riss.pulse(); else if (himmel.maler) himmel.maler.blitzUhr = 0; } }) : null; spiel.buehne = buehne;
   const buehneAn = () => !!(buehne && buehne.bereit && lauf.art === 'menue' && menue.offen);
   if (buehne) { buehne.held(spiel.heldId); let x0 = null, weit = 0; const el = $('m-held');
     el.addEventListener('pointerdown', (e) => { x0 = e.clientX; weit = 0; }); addEventListener('pointermove', (e) => { if (x0 === null) return; weit += Math.abs(e.clientX - x0); buehne.zieh(e.clientX - x0); x0 = e.clientX; }); addEventListener('pointerup', () => { x0 = null; });
@@ -2222,7 +2222,7 @@ async function start() {
     himmel.setzeRiss(riss.feld, rissKraft); if (himmel.maler && himmel.maler.wolken.visible) { himmel.maler.schritt(dt, bild.blitze); riss.blitz = himmel.maler.u.uBlitz.value; }
     if (brooklyn) { if (himmel.maler && !himmelsleben) himmelsleben = new Himmelsleben(scene, { luft: himmel.maler.u.uLuft.value[3], riss: riss.dir }); if (himmelsleben) himmelsleben.schritt(dt, himmel.maler.wolken.visible, rissKraft); } bild.wirkung.ferne = rissKraft > 0 ? 1 : 0;
     { const v = _blick.copy(riss.dir).transformDirection(kamera.matrixWorldInverse); RISSLICHT.x = v.x; RISSLICHT.y = v.y; RISSLICHT.z = v.z; RISSLICHT.w = rissKraft * (0.16 + 0.9 * Math.sin(rissPuls.value * Math.PI)); }
-    if (buehne) { const an = buehneAn(); if (an !== buehne.an) { document.body.classList.toggle('buehne', an); menue.lobby.an(!an && ['haupt', 'helden', 'ende', 'sieg'].includes(menue.seite)); } buehne.zeige(an, menue.seite); buehne.schritt(dt); bild.wirkung.weich = an ? buehne.cam.scharf : 0; bild.wirkung.schaerfe = buehne.weit || 3; riss.neige(an ? 25 : 33, dt); }
+    if (buehne) { const an = buehneAn(); if (an !== buehne.an) { document.body.classList.toggle('buehne', an); menue.lobby.an(!an && ['haupt', 'helden', 'ende', 'sieg'].includes(menue.seite)); } buehne.zeige(an, menue.seite); buehne.schritt(dt); bild.wirkung.weich = an ? buehne.cam.scharf : 0; bild.wirkung.schaerfe = buehne.weit || 3; const [az, el] = an ? buehne.S.riss : [172, 33]; riss.neige(el, az); if (an) buehne.schatten.schritt(bild.r, buehne.figur, buehne.S.fuss[1], himmel.dir); }
     riss.stark = rissKraft; if (riss.schritt(dt, kamera) && !imMenue && !lauf.pause) klang.donner(false);   // a surge: a deep rumble
     if (bild.fx.includes('puls')) rissPuls.value = 0.35;
     { const z = (spiel.adernTest || (!imMenue && grossAn())) ? 1 : 0; if (z || adern.value > 0) adern.value = Math.abs(z - adern.value) < 0.01 ? z : adern.value + (z - adern.value) * Math.min(1, dt * 4); }   // ultimate: gold veins over weapon and arms

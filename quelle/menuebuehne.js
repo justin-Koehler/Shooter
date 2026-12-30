@@ -1,52 +1,45 @@
-// The hero in the main menu stands in the city itself (Justin, 30 Dec, 04:27): on a torn-out piece of street that floats a
-// little, lit by the same sun, with a violet edge from the rift, a real shadow and the street behind him slightly out of
-// focus. He breathes, shifts his weight and does something of his own every 20 to 40 seconds. Small events run behind him.
-// Pivots used: bein_l, bein_r, rumpf, arm_l, arm_r, kopf, waffe (werkzeuge/blender/helden.py). Other cities keep lobby.js.
+// The hero in the main menu stands in the city itself, each in a place of his own (Justin, 30 Dec, 04:57): Funke before the
+// open gate of Fire Station 9 with the engine behind him, Patch at his workbench inside, Ballast in the train depot. No
+// pedestal: real ground, a real shadow along the sun, the same light as the street. He breathes, shifts his weight and does
+// something of his own every 20 to 40 seconds. Small events run behind him. Other cities keep lobby.js.
+// Pivots of Funke: bein_l, bein_r, rumpf, arm_l, arm_r, kopf, waffe. Patch: rumpf, kopf, arm_l, arm_r, antenne. Ballast moves himself (figur.leben).
 import * as THREE from 'three';
 import { zufall as rng } from './zufall.js';
 import { alsObjekt, ladeGlb } from './modelle.js';
-import { flaechenrisse } from './goldriss.js';
+import { ballastModell } from './ballastfigur.js';
+import { patchStoff } from './patchbild.js';
+import { Display } from './patchgesicht.js';
+import { Figurenschatten } from './figurenschatten.js';
+import { PLATTE, werkbank } from './werkbank.js';
 
 const G = Math.PI / 180, ein = (x) => x * x * (3 - 2 * x), klemm = (x) => Math.max(0, Math.min(1, x));
 // up, hold, down: 0..1 over the time of a gesture
 const huelle = (t, d, rein = 0.5, raus = 0.6) => ein(klemm(Math.min(t / rein, (d - t) / raus)));
-export const ORT = { fuss: new THREE.Vector3(3.62, 0.72, 59.75), auge: [2.2, 1.55, 62] };
 
-// where the camera stands per page: position, compass direction (degrees, 180 = down the street, less = right), pitch, lens,
-// and how far right the hero stands in the picture (-1..1; null: the direction alone counts)
+// where each hero stands. fuss: his feet; hoch: his height; az: where the camera looks (degrees, 180 = down the street, less =
+// right); riss: where the menu hangs the rift [azimuth, elevation]; dreh: how far he is turned from the camera (degrees)
+export const SZENEN = {
+  funke: { fuss: [35.9, 0.15, 37.2], hoch: 1.95, az: 350, auge: 1.25, nick: 5.5, fov: 42, riss: [322, 24], dreh: -22, blaetter: true },
+  ballast: { fuss: [40.2, 0.15, 30.5], hoch: 2.3, az: 95, auge: 1.2, nick: 6, fov: 42, riss: [70, 26], dreh: -14, blaetter: true },
+  patch: { fuss: [50.6, 0.15, 60.5], hoch: 2.15, az: 28, auge: 1.55, nick: 3, fov: 40, riss: [322, 24], dreh: -16, bank: true },
+};
+// per page: how much of the picture height the hero fills, how far right he stands (-1..1), extra pitch, blur of the background
 const SICHT = {
-  haupt: { p: ORT.auge, nick: 4.3, fov: 51.5, rechts: 0.34, scharf: 1 },
-  helden: { p: [2.35, 1.6, 61.75], nick: 4, fov: 46, rechts: 0.46, scharf: 1 },
-  spielen: { p: [1.5, 1.75, 58.6], nick: 9, fov: 54, gier: 172, scharf: 0 },   // past him, on to the street
-  sonst: { p: ORT.auge, nick: 4.3, fov: 51.5, rechts: 0.68, scharf: 1 },
+  haupt: { fuellt: 0.8, rechts: 0.36, scharf: 0.24 },
+  helden: { fuellt: 0.84, rechts: 0.4, scharf: 0.24 },
+  spielen: { fuellt: 0.62, rechts: 0.9, scharf: 0.5 },
+  sonst: { fuellt: 0.8, rechts: 0.72, scharf: 0.4 },
 };
 
 export class Menuebuehne {
   // werfe: called with the name of an event that needs others ('blitz', 'puls'); klang(name) for small sounds
-  constructor(scene, quelle, { werfe = () => {}, klang = () => {} } = {}) {
-    Object.assign(this, { quelle, werfe, klang, t: 0, zug: 0, geste: null, naechste: 7, blickAb: 0, ereignis: 6, seite: 'haupt', bereit: false, kipp: 0 });
-    this.stoffe = {}; this.cam = { p: new THREE.Vector3(...ORT.auge), gier: 160, nick: 5.5, fov: 48, scharf: 1 }; this.neu = true;
+  constructor(scene, quelle, { patch = null, sonne = null, werfe = () => {}, klang = () => {} } = {}) {
+    Object.assign(this, { quelle, patch, werfe, klang, t: 0, zug: 0, geste: null, naechste: 7, ereignis: 6, seite: 'haupt', bereit: false });
+    this.stoffe = {}; this.cam = { p: new THREE.Vector3(), az: 350, nick: 5, fov: 42, scharf: 0.24, d: 3 }; this.neu = true; this.S = SZENEN.funke; this.vor = new THREE.Vector3(0, 0, 1); this.quer = new THREE.Vector3(-1, 0, 0);
     const g = this.gruppe = new THREE.Group(); g.name = 'menuebuehne'; g.visible = false; scene.add(g);
-    this.platte = this._platte(); g.add(this.platte); this._dampf(); this._drohne(); this._stueck(); this._blaetter();
+    this.schatten = new Figurenschatten(g, sonne); this._dampf(); this._drohne(); this._stueck(); this._blaetter();
   }
 
-  // a slab of street: asphalt with a worn yellow line, layers of earth and pipes below, gold cracks on top, pieces under it
-  _platte() {
-    const o = new THREE.Group(), r = rng(12), form = new THREE.Shape(), n = 15, rand = [];
-    for (let i = 0; i < n; i++) { const a = i / n * 6.2832, l = (0.78 + 0.2 * r()) * (1 + 0.28 * Math.abs(Math.cos(a))); rand.push([Math.cos(a) * l, Math.sin(a) * l]); }
-    rand.forEach(([x, y], i) => (i ? form.lineTo(x, y) : form.moveTo(x, y))); form.closePath();
-    const netz = (geo, farbe, y, rau = 0.92, metall = 0) => { const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: farbe, roughness: rau, metalness: metall })); m.position.y = y; m.castShadow = m.receiveShadow = true; o.add(m); return m; };
-    const schicht = (hoch, eng, farbe, y, fase) => { const s = new THREE.Shape(rand.map(([x, z]) => { const k = eng * (0.94 + 0.12 * r()); return new THREE.Vector2(x * k, z * k); })), q = new THREE.ExtrudeGeometry(s, { depth: hoch, bevelEnabled: true, bevelSize: fase, bevelThickness: fase, bevelSegments: 2, steps: 1 }); q.rotateX(Math.PI / 2); return netz(q, farbe, y); };
-    schicht(0.1, 0.97, 0x4b4f66, -0.022, 0.022); schicht(0.13, 0.9, 0x8d7f78, -0.15, 0.03); schicht(0.16, 0.74, 0x6a4a40, -0.3, 0.04); schicht(0.14, 0.46, 0x4c3634, -0.48, 0.05);
-    const linie = new THREE.PlaneGeometry(0.09, 1.25, 1, 10); linie.rotateX(-Math.PI / 2); for (const x of [-0.42, -0.26]) { const l = netz(linie, 0xe0a52e, 0.004, 0.8); l.position.x = x; l.rotation.y = 0.32; l.castShadow = false; }
-    for (const [x, z, l, a] of [[0.5, 0.35, 0.9, 0.5], [-0.35, 0.5, 0.7, -0.6]]) { const rohr = netz(new THREE.CylinderGeometry(0.045, 0.045, l, 10), 0x2c6d70, -0.25, 0.45, 0.5); rohr.rotation.set(Math.PI / 2, 0, a); rohr.position.x = x; rohr.position.z = z; }
-    const risse = flaechenrisse([{ x: 0.45, y: 0.004, z: 0.3, normal: [0, 1, 0], r: 0.6, seed: 4 }, { x: -0.55, y: 0.004, z: -0.2, normal: [0, 1, 0], r: 0.4, seed: 9 }]); risse.position.y = -0.012; o.add(risse);
-    // the soft dark where the boots touch
-    const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), v = x.createRadialGradient(32, 32, 2, 32, 32, 32); v.addColorStop(0, 'rgba(16,12,40,0.85)'); v.addColorStop(0.5, 'rgba(16,12,40,0.4)'); v.addColorStop(1, 'rgba(16,12,40,0)'); x.fillStyle = v; x.fillRect(0, 0, 64, 64);
-    const bild = new THREE.CanvasTexture(c); this.fleck = []; for (const [w, h] of [[0.42, 0.62], [0.42, 0.62], [1.25, 1.0]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: bild, transparent: true, depthWrite: false, opacity: w > 1 ? 0.5 : 0.9, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.rotation.x = -Math.PI / 2; m.position.y = 0.01; m.renderOrder = 4; o.add(m); this.fleck.push(m); }
-    this.brocken = Array.from({ length: 11 }, (_, i) => { const q = new THREE.IcosahedronGeometry(0.05 + 0.1 * r() * r(), 0), a = r() * 6.28, m = netz(q, [0x5b5f76, 0x7c5a4c, 0x8d7f78][i % 3], 0); m.userData = { x: Math.cos(a) * (0.5 + 0.8 * r()), z: Math.sin(a) * (0.5 + 0.8 * r()), y: -0.35 - 0.4 * r(), v: 0.2 + 0.5 * r() }; return m; });
-    return o;
-  }
   // steam from the valve: a few soft puffs
   _dampf() {
     const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), v = x.createRadialGradient(32, 32, 2, 32, 32, 31); v.addColorStop(0, 'rgba(255,255,255,0.8)'); v.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = v; x.fillRect(0, 0, 64, 64);
@@ -70,11 +63,11 @@ export class Menuebuehne {
     const n = 34, r = rng(5), g = new THREE.InstancedBufferGeometry(), a = [], b = []; g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -0.5, 0.32, 0.06, 0, 0, 0, 0.5, -0.32, 0.06, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
     for (let i = 0; i < n; i++) { a.push(r(), r(), r(), r()); b.push(...[[0.96, 0.68, 0.22], [0.9, 0.42, 0.16], [0.78, 0.24, 0.16]][i % 3]); }
     g.setAttribute('aA', new THREE.InstancedBufferAttribute(new Float32Array(a), 4)); g.setAttribute('aF', new THREE.InstancedBufferAttribute(new Float32Array(b), 3)); g.instanceCount = n;
-    this.uB = { value: 0 }; const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uZeit: this.uB }, vertexShader: `attribute vec4 aA; attribute vec3 aF; uniform float uZeit; varying vec3 vF;
+    this.uB = { value: 0 }; const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uZeit: this.uB, uOrt: { value: this.blattOrt = new THREE.Vector3() }, uVor: { value: this.vor }, uQuer: { value: this.quer } }, vertexShader: `attribute vec4 aA; attribute vec3 aF; uniform float uZeit; uniform vec3 uOrt, uVor, uQuer; varying vec3 vF;
 void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZeit * ( 1.2 + 2.0 * aA.w ) + aA.z * 40.0, c = cos( w ), s = sin( w );
   vec3 p = position * ( 0.07 + 0.05 * aA.y ); p.yz = mat2( c, s, -s, c ) * p.yz; p.xy = mat2( cos( w * 0.6 ), sin( w * 0.6 ), -sin( w * 0.6 ), cos( w * 0.6 ) ) * p.xy;
-  vec3 o = vec3( mix( 9.0, -5.0, t ), 0.4 + 3.4 * aA.z + 0.5 * sin( t * 9.0 + aA.w * 6.0 ), 60.4 - 9.0 * aA.w * aA.w ); vF = aF * ( 0.75 + 0.6 * abs( s ) ); gl_Position = projectionMatrix * viewMatrix * vec4( o + p, 1.0 ); }`,
-      fragmentShader: 'varying vec3 vF; void main() { gl_FragColor = vec4( vF, 1.0 );\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' })); m.frustumCulled = false; this.gruppe.add(m);
+  vec3 o = uOrt + uQuer * mix( 7.0, -7.0, t ) + uVor * ( 1.4 + 9.0 * aA.w * aA.w ) + vec3( 0.0, 0.3 + 3.4 * aA.z + 0.5 * sin( t * 9.0 + aA.w * 6.0 ), 0.0 ); vF = aF * ( 0.75 + 0.6 * abs( s ) ); gl_Position = projectionMatrix * viewMatrix * vec4( o + p, 1.0 ); }`,
+      fragmentShader: 'varying vec3 vF; void main() { gl_FragColor = vec4( vF, 1.0 );\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' })); m.frustumCulled = false; this.gruppe.add(this.laub = m);
   }
 
   _stoff(art) {
@@ -86,14 +79,24 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
   }
   async held(id) {
     this.id = id; if (!this.quelle) return;
-    if (this.modelle === undefined) { this.modelle = null; try { this.modelle = await ladeGlb(this.quelle); } catch (e) { console.warn('helden.glb', e); } }
-    if (!this.modelle || !this.modelle['held_' + id] || this.zeigt === id) return;
+    if (this.modelle === undefined) {
+      this.modelle = null;
+      try { const m = await ladeGlb(this.quelle); m.held_ballast = ballastModell(true); if (this.patch) { this.helfer = await ladeGlb(this.patch); m.held_patch = this.helfer.held_patch; } this.modelle = m; } catch (e) { console.warn('helden.glb', e); }
+    }
+    if (!this.modelle || !this.modelle['held_' + id] || this.zeigt === id || this.id !== id) return;
     if (this.figur) this.gruppe.remove(this.figur);
-    const F = this.figur = alsObjekt(this.modelle['held_' + id], (a) => this._stoff(a)); this.zeigt = id;
-    F.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
-    for (const n in F.teil) F.teil[n].userData.p0 = F.teil[n].position.clone();
-    for (const n in F.teil) F.teil[n].userData.q0 = F.teil[n].quaternion.clone();
-    this.gruppe.add(F); this.bereit = true;
+    const F = this.figur = alsObjekt(this.modelle['held_' + id], id === 'patch' ? (a) => (a === 'display' ? (this.gesicht = this.gesicht || new Display(THREE)).stoff : patchStoff(a)) : (a) => this._stoff(a)); this.zeigt = id; this.geste = null;
+    F.traverse((o) => { if (o.isMesh) { o.receiveShadow = true; o.frustumCulled = false; } });
+    for (const n in F.teil) { F.teil[n].userData.p0 = F.teil[n].position.clone(); F.teil[n].userData.q0 = F.teil[n].quaternion.clone(); }
+    this.S = SZENEN[id] || SZENEN.funke; this.neu = true;
+    if (this.S.bank && !this.bank) this._bank();
+    if (this.bank) this.bank.visible = !!this.S.bank;
+    this.laub.visible = !!this.S.blaetter; this.gruppe.add(F); F.position.set(...this.S.fuss); this.bereit = true;
+  }
+  // Patch's bench with his two helpers: Buddy runs along the floor, Medi hovers over his shoulder
+  _bank() {
+    const b = this.bank = werkbank(), S = SZENEN.patch, dreh = S.az * G + Math.PI; b.position.set(S.fuss[0], 0.15, S.fuss[2]); b.rotation.y = dreh; this.gruppe.add(b);
+    for (const n of ['buddy', 'medi']) if (this.helfer && this.helfer['patch_' + n]) { const f = alsObjekt(this.helfer['patch_' + n], (a) => patchStoff(a === 'display' ? 'leucht' : a)); b.add(f); b.userData[n] = f; for (const t in f.teil) f.teil[t].userData.q0 = f.teil[t].quaternion.clone(); }
   }
   // can it be shown right now? In Brooklyn's menu only
   get an() { return this.gruppe.visible; }
@@ -104,6 +107,8 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
   _pose(dt) {
     const T = this.figur.teil, t = this.t, F = this.figur;
     for (const n in T) { T[n].position.copy(T[n].userData.p0); T[n].quaternion.copy(T[n].userData.q0); }
+    if (F.leben) { F.leben.schritt(dt, { menue: true }); return this._stell(); }
+    if (this.zeigt === 'patch') return this._posePatch(dt);
     // weight on one leg, changing over every ten seconds or so; breath in chest, shoulders and weapon
     const last = Math.tanh(3 * Math.sin(t * 0.31)) * 0.5 + 0.5, dx = -0.045 + 0.05 * last, atem = Math.sin(t * 1.75), roll = 0.05 - 0.06 * last;
     const dreh = (n, x = 0, y = 0, z = 0) => { if (T[n]) T[n].quaternion.multiply(_q.setFromEuler(_e.set(x, y, z))); };
@@ -125,38 +130,51 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
     } else griff(locker, quer, 0, 0.01);
     if (this.stoffe.leucht) this.stoffe.leucht.color.setScalar(1 + 1.6 * (this.zellGlut || 0));
     if (!w && (this.naechste -= dt) < 0) this.spiele(['riss', 'helm', 'zelle', 'ventil', 'russ'].filter((x) => x !== this.letzte)[Math.floor(Math.random() * 4)]);
-    // feet on the slab, turned about 20 degrees towards the middle of the picture; dragging turns him, he comes back
-    this.zug *= Math.exp(-dt * 1.1); F.position.copy(this.platte.position); F.position.y += 0.012;
-    F.rotation.y = this.blick + 0.03 * Math.sin(t * 0.21) + this.zug;
-    for (const [i, n] of [[0, 'bein_l'], [1, 'bein_r']]) { _v.set(T[n].position.x + (i ? -0.02 : 0.1), 0, 0.08).applyAxisAngle(HOCH, F.rotation.y); this.fleck[i].position.set(_v.x, 0.01, _v.z); this.fleck[i].rotation.z = F.rotation.y; }
+    this._stell();
   }
+  // Patch works at his bench: looks from his hands to the picture and back, the antenna rocks, his face changes
+  _posePatch(dt) {
+    const T = this.figur.teil, t = this.t, dreh = (n, x = 0, y = 0, z = 0) => { if (T[n]) T[n].quaternion.multiply(_q.setFromEuler(_e.set(x, y, z))); }, blick = klemm(Math.sin(t * 0.35) * 4 + 0.6), arbeit = 1 - blick;
+    dreh('rumpf', 0.1 * arbeit + 0.02 * Math.sin(t * 2), 0.06 * Math.sin(t * 0.5), 0.03 * Math.sin(t * 0.7)); dreh('kopf', 0.28 * arbeit - 0.06 * blick, 0.12 * Math.sin(t * 0.6), 0.08 * blick);
+    dreh('arm_l', -0.55 - 0.12 * Math.sin(t * 7) * arbeit, 0, 0.1); dreh('arm_r', -0.35 - 0.05 * Math.sin(t * 1.4), 0, -0.05); dreh('antenne', 0, 0, 0.14 * Math.sin(t * 2.3));
+    if (this.gesicht) this.gesicht.zeige(blick > 0.5 ? ['freude', 'normal', 'sterne'][Math.floor(t / 9) % 3] : 'fokus', t, dt);
+    dreh('bein_l', -1.42, 0.12, 0); dreh('bein_r', -1.35 + 0.12 * Math.sin(t * 1.9), -0.12, 0);   // sits on the edge, one leg swings
+    this._stell(); this.figur.position.y = this.S.fuss[1] + PLATTE - 0.27; const b = this.bank; if (!b) return; const u = b.userData; u.schritt(dt, t);
+    if (u.medi) { u.medi.position.set(0.62 + 0.12 * Math.sin(t * 0.7), PLATTE + 1.02 + 0.05 * Math.sin(t * 1.9), -0.35 + 0.1 * Math.cos(t * 0.5)); u.medi.rotation.set(0.1, -0.5 + 0.3 * Math.sin(t * 0.4), 0.08 * Math.sin(t * 0.7)); const T2 = u.medi.teil; for (const [n, s] of [['fluegel_l', 1], ['fluegel_r', -1]]) if (T2[n]) T2[n].quaternion.copy(T2[n].userData.q0).multiply(_q.setFromEuler(_e.set(0, 0, s * 0.35 * Math.sin(t * 22)))); }
+    if (u.buddy) { const w = t * 0.55, x = 1.9 * Math.sin(w), T2 = u.buddy.teil; u.buddy.position.set(x, 0.02 * Math.abs(Math.sin(t * 9)), 0.75 + 0.25 * Math.sin(w * 2)); u.buddy.rotation.y = Math.atan2(1.9 * Math.cos(w), 0.5 * Math.cos(w * 2)); for (const [n, s] of [['bein_l', 1], ['bein_r', -1]]) if (T2[n]) T2[n].quaternion.copy(T2[n].userData.q0).multiply(_q.setFromEuler(_e.set(s * 0.7 * Math.sin(t * 9), 0, 0))); }
+  }
+  // he stands turned a little towards the middle of the picture; dragging turns him, he comes back
+  _stell() { const F = this.figur; this.zug *= Math.exp(-this._dtF * 1.1); F.rotation.y = this.blick + 0.02 * Math.sin(this.t * 0.21) + this.zug; }
   spiele(art) { this.letzte = art; this.geste = { art, t: 0, d: { riss: 4.6, helm: 2.6, zelle: 3.6, ventil: 2.8, russ: 2.9 }[art], rein: art === 'riss' ? 1 : 0.6, raus: art === 'riss' ? 1.2 : 0.7 }; this.naechste = 20 + Math.random() * 20; }
 
-  // ---- the camera: eases between the pages, breathes a little; the hero keeps his place in any picture shape
+  // ---- the camera: far enough that he fills the asked part of the picture; keeps his place in any picture shape
   kamera(kamera, dt, seite) {
-    const S = SICHT[seite] || SICHT.sonst, c = this.cam, k = this.neu ? 1 : 1 - Math.exp(-dt * 3.2), t = this.t, b = kamera.aspect;
-    _v.set(...S.p); let gier = S.gier;
-    if (S.rechts != null) { const winkel = Math.atan2(ORT.fuss.x - S.p[0], ORT.fuss.z - S.p[2]) / G; gier = (winkel + 360) % 360 + Math.atan(S.rechts * Math.tan(S.fov * G / 2) * b) / G; if (b < 1.2) gier -= (1.2 - b) * 12; }
-    c.p.lerp(_v, k); c.gier += (gier - c.gier) * k; c.nick += (S.nick - c.nick) * k; c.fov += (S.fov - c.fov) * k; c.scharf += (S.scharf - c.scharf) * k; this.neu = false;
-    kamera.position.copy(c.p); kamera.position.x += 0.035 * Math.sin(t * 0.23); kamera.position.y += 0.022 * Math.sin(t * 0.31);
-    const g = (c.gier + 0.35 * Math.sin(t * 0.17)) * G, n = (c.nick + 0.25 * Math.sin(t * 0.13)) * G;
+    const P = SICHT[seite] || SICHT.sonst, S = this.S, c = this.cam, k = this.neu ? 1 : 1 - Math.exp(-dt * 3.2), t = this.t, b = kamera.aspect, th = Math.tan(S.fov * G / 2);
+    const d = S.hoch / (2 * th * P.fuellt) * (b < 1.2 ? 1.25 : 1), az = S.az * G, seitlich = P.rechts * th * b * d * (b < 1.2 ? 0.2 : 1);
+    this.vor.set(Math.sin(az), 0, Math.cos(az)); this.quer.set(-this.vor.z, 0, this.vor.x);
+    _v.set(...S.fuss).addScaledVector(this.vor, -d).addScaledVector(this.quer, -seitlich); _v.y = S.fuss[1] + S.auge;
+    // pitch so that his feet stay just inside the lower edge
+    const nick = Math.atan(th * (1 - (1 - P.fuellt) * 0.7)) / G - Math.atan(S.auge / d) / G;
+    c.p.lerp(_v, k); c.nick += (nick - c.nick) * k; c.fov += (S.fov - c.fov) * k; c.scharf += (P.scharf - c.scharf) * k; c.az = S.az; this.neu = false;
+    kamera.position.copy(c.p).addScaledVector(this.quer, 0.03 * Math.sin(t * 0.23)); kamera.position.y += 0.018 * Math.sin(t * 0.31);
+    const g = (c.az + 0.3 * Math.sin(t * 0.17)) * G, n = (c.nick + 0.2 * Math.sin(t * 0.13)) * G;
     kamera.rotation.set(0, 0, 0); kamera.lookAt(kamera.position.x + Math.sin(g) * Math.cos(n), kamera.position.y + Math.sin(n), kamera.position.z + Math.cos(g) * Math.cos(n));
     if (Math.abs(kamera.fov - c.fov) > 0.01) { kamera.fov = c.fov; kamera.updateProjectionMatrix(); }
-    this.weit = kamera.position.distanceTo(ORT.fuss); this.blick = Math.atan2(kamera.position.x - ORT.fuss.x, kamera.position.z - ORT.fuss.z) - 20 * G;
+    this.weit = d; this.blick = Math.atan2(kamera.position.x - S.fuss[0], kamera.position.z - S.fuss[2]) + S.dreh * G; this.blattOrt.copy(kamera.position).setY(S.fuss[1]);
   }
 
+  // a place seen from the camera: so far ahead, so far right, so high
+  _fern(o, vor, rechts, hoch) { o.position.copy(this.cam.p).addScaledVector(this.vor, vor).addScaledVector(this.quer, rechts); o.position.y = hoch; }
   schritt(dt) {
-    if (!this.an) return; const t = (this.t += dt), P = this.platte; this.uB.value = t;
-    P.position.copy(ORT.fuss); P.position.y += 0.018 * Math.sin(t * 0.7); P.rotation.set(0.01 * Math.sin(t * 0.5), 0, 0.012 * Math.sin(t * 0.43));
-    for (const m of this.brocken) { const u = m.userData; m.position.set(u.x, u.y + 0.05 * Math.sin(t * u.v + u.x * 9), u.z); m.rotation.set(t * u.v * 0.4 + u.x * 5, t * u.v * 0.3, u.z * 5); }
+    if (!this.an) return; const t = (this.t += dt); this._dtF = dt; this.uB.value = t; this.blick ??= 0;
     this._pose(dt);
     // steam out of the left bottle
     if (this.dampfRest > 0) { this.dampfRest -= dt; const s = this.dampf.find((x) => x.userData.alter > 1.2); if (s && (this._dt = (this._dt || 0) + dt) > 0.07) { this._dt = 0; s.userData.alter = 0; s.position.set(0.16, 1.5, -0.24).applyAxisAngle(HOCH, this.figur.rotation.y).add(this.figur.position); s.userData.v = new THREE.Vector3((Math.random() - 0.5) * 0.4 + 0.5, 0.9 + Math.random() * 0.4, (Math.random() - 0.5) * 0.4); } }
     for (const s of this.dampf) { const u = s.userData; u.alter += dt; s.visible = u.alter < 1.2; if (s.visible) { s.position.addScaledVector(u.v, dt); u.v.multiplyScalar(Math.exp(-dt * 1.6)); s.scale.setScalar(0.1 + 0.42 * u.alter); s.material.opacity = 0.5 * Math.min(1, u.alter * 8) * (1 - u.alter / 1.2); } }
     // events in the background, one at a time
     if ((this.ereignis -= dt) < 0) { this.ereignis = 11 + Math.random() * 9; const was = ['drohne', 'blitz', 'stueck', 'puls'][(this._e = (this._e ?? -1) + 1) % 4]; if (was === 'drohne') this.flug = 0; else if (was === 'stueck') this.steig = 0; else this.werfe(was); }
-    if (this.steig !== undefined) { const f = (this.steig += dt / 12), g = this.stueck; g.visible = f < 1; if (f >= 1) this.steig = undefined; else { g.position.set(-9.5 + 11 * f * f, 11 + 17 * f * f, 30 - 22 * f); g.rotation.set(1.6 * f * f, 0.6 + 1.2 * f, 0.9 * f * f); g.scale.setScalar(Math.min(1, (1 - f) * 5)); } }
-    const d = this.drohne; if (this.flug !== undefined) { this.flug += dt / 9; const f = this.flug; d.visible = f < 1; if (f >= 1) this.flug = undefined; else { d.position.set(-7 + 15 * f + 1.5 * Math.sin(f * 9), 9 + 3 * Math.sin(f * 5), 22 + 14 * Math.sin(f * 3.1)); d.rotation.set(0.12, 0.6 + Math.sin(f * 6) * 0.9, -0.25 * Math.cos(f * 7)); } }
+    if (this.steig !== undefined) { const f = (this.steig += dt / 12), g = this.stueck; g.visible = f < 1; if (f >= 1) this.steig = undefined; else { this._fern(g, 30, 4 + 9 * f * f, 9 + 15 * f * f); g.rotation.set(1.6 * f * f, 0.6 + 1.2 * f, 0.9 * f * f); g.scale.setScalar(Math.min(1, (1 - f) * 5)); } }
+    const d = this.drohne; if (this.flug !== undefined) { this.flug += dt / 9; const f = this.flug; d.visible = f < 1; if (f >= 1) this.flug = undefined; else { this._fern(d, 24 + 6 * Math.sin(f * 3.1), 14 - 12 * f + 1.5 * Math.sin(f * 9), 11 + 2.4 * Math.sin(f * 5)); d.rotation.set(0.12, 0.6 + Math.sin(f * 6) * 0.9, -0.25 * Math.cos(f * 7)); } }
   }
 }
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), HOCH = new THREE.Vector3(0, 1, 0), BRUST = new THREE.Vector3(-0.02, 0.44, 0);
