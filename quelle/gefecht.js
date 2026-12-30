@@ -491,7 +491,7 @@ export class Gefecht {
         if (P) {
           if (e.typ === 'explosion') P.stoss(e.x, e.y, e.z, (e.radius || 5) + 1.5, 8, 30);
           else if (e.typ === 'stampf') P.stoss(e.x, 0.3, e.z, 9, 9, 30);
-          else if (e.typ === 'tot') P.stoss(e.g.k.x, e.g.k.y + e.g.a.h * 0.4, e.g.k.z, e.g.art === 'koloss' ? 9 : e.g.art === 'brecher' ? 5 : 3.2, e.g.art === 'koloss' ? 10 : 5, 0);
+          else if (e.typ === 'tot' && !e.g.leise) P.stoss(e.g.k.x, e.g.k.y + e.g.a.h * 0.4, e.g.k.z, e.g.art === 'koloss' ? 9 : e.g.art === 'brecher' ? 5 : 3.2, e.g.art === 'koloss' ? 10 : 5, 0);
         }
         B.ereignis(e);
         if (e.typ === 'schuss') K.roboSchuss(weit(e.x, e.z));
@@ -519,7 +519,7 @@ export class Gefecht {
         else if (e.typ === 'spielerTreffer') this._aua(e, aus, k);
         else if (e.typ === 'tot') {
           const g = e.g, gross = g.boss ? 3 : g.art === 'brecher' || g.art === 'bulwark' ? 1.6 : 1;
-          K.explosion(weit(g.k.x, g.k.z), gross);
+          if (!g.leise) K.explosion(weit(g.k.x, g.k.z), gross);   // folded by Ori, fell into a hole: no bang
           if (g.art === 'koloss') aus.push({ typ: 'beben', stark: 1.5 });
           // manchmal bleibt ein Energiekern liegen, der heilt – öfter, wenn es eng wird
           const p = HERZ[g.art] * (this.held.leben < this.held.max * 0.5 ? 2 : 1) * S.schwer.heilung;

@@ -2,7 +2,7 @@
 // Weg: Strich gleichmäßig abtasten, auf eine Einheitsgröße bringen, mit Vorlagen vergleichen (Punktwolken, Verfahren „$P“). Startpunkt und
 // Richtung sind damit egal. Großzügig: offene Kreise, runde Ecken, schiefe und gestauchte Formen zählen.
 const N = 32;
-export const ZEICHEN_NAMEN = ['linie', 'kreis', 'dreieck', 'stern'];
+export const ZEICHEN_NAMEN = ['linie', 'kreis', 'dreieck', 'stern', 'hand'];
 export const ERKENNUNG = { mindestWeg: 36, geradeAb: 0.86, schmal: 0.2, grenze: 0.16, sternDreh: 7.2 };
 
 export function weglaenge(p) { let l = 0; for (let i = 1; i < p.length; i++) l += Math.hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y); return l; }
@@ -48,12 +48,20 @@ function flach(p) {
   const m = (a + b) / 2, d = Math.hypot((a - b) / 2, c); return { f: Math.sqrt(Math.max(0, m - d) / (m + d || 1)), winkel: 0.5 * Math.atan2(2 * c, a - b) };
 }
 
+// Hand: die Finger als Zacken in einem Zug, auf und ab wie ein M oder W. Mindestens vier Züge, die dabei zur Seite wandern; ein Stern kehrt dagegen zum Anfang zurück
+function zacken(p) {
+  let n = 0, hoch = 0; let y0 = 1e9, y1 = -1e9, x0 = 1e9, x1 = -1e9; for (const q of p) { y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); }
+  const g = (y1 - y0) * 0.3; let ext = p[0].y; for (const q of p) { if (hoch > 0 && q.y > ext) ext = q.y; else if (hoch < 0 && q.y < ext) ext = q.y; if (hoch >= 0 && ext - q.y > g) { n++; hoch = -1; ext = q.y; } else if (hoch <= 0 && q.y - ext > g) { n++; hoch = 1; ext = q.y; } }
+  return n >= 4 && Math.hypot(p[p.length - 1].x - p[0].x, p[p.length - 1].y - p[0].y) > (x1 - x0) * 0.6;
+}
+
 // p: [{ x, y }] in Bildpunkten, y nach unten. Liefert { name | null, guete 0..1, winkel } – winkel: Lage einer Linie auf dem Bild (0 = waagerecht)
 export function erkenne(p, erlaubt = ZEICHEN_NAMEN) {
   const nichts = { name: null, guete: 0, winkel: 0 }; if (!p || p.length < 2) return nichts;
   const l = weglaenge(p); if (l < ERKENNUNG.mindestWeg) return nichts;
   const q = abtasten(p), A = p[0], B = p[p.length - 1], F = flach(q), gerade = Math.hypot(B.x - A.x, B.y - A.y) / l;
   if (erlaubt.includes('linie') && (gerade > ERKENNUNG.geradeAb || F.f < ERKENNUNG.schmal)) return { name: 'linie', guete: Math.min(1, Math.max(gerade, 1 - F.f)), winkel: F.winkel };
+  if (erlaubt.includes('hand') && zacken(q)) return { name: 'hand', guete: 1, winkel: 0 };
   const e = einheit(q), D = drehung(q), best = {};
   for (const v of VORLAGEN) { if (!erlaubt.includes(v.name)) continue; let d = abstand(e, v.p); if (v.name === 'stern' ? D < ERKENNUNG.sternDreh : D > ERKENNUNG.sternDreh + 2.5) d *= 1.35; if (!(best[v.name] <= d)) best[v.name] = d; }
   let name = null, m = ERKENNUNG.grenze; for (const n in best) if (best[n] < m) { m = best[n]; name = n; }

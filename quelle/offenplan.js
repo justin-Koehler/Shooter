@@ -191,6 +191,7 @@ export const ALLTAG = [
 export const KAFFEE = {
   funke: 'Black, two sugars. Put your money away, Keller.', ballast: 'The big cup. No, the really big cup.', patch: 'I warmed up a drop of oil for you. Do not tell the inspector.',
   chalk: 'You drew on my cups again. I sold every one of them.', ori: 'Green tea. And I kept the paper from the sugar for you.',
+  button: 'No coffee for bears. Warm milk with honey, then.',
 };
 // On the bench: somebody sits down next to you. Three sentences, then the one you answer with.
 export const BANK = {
@@ -200,9 +201,9 @@ export const BANK = {
   chalk: [['Everybody paints the skyline. Nobody paints the gap.', 'I tried. It keeps coming out the wrong purple.', 'Maybe it is the right purple.']],
   ori: [['A thousand cranes and you get one wish.', 'I am at nine hundred and something. I slow down on purpose.', 'What would I do afterwards?']],
 };
-export const BANK_ANTWORT = { funke: 'Stay as long as you like.', ballast: 'Good question. Really good question.', patch: 'I have saved this conversation twice.', chalk: 'I am so going to draw this.', ori: '...Thank you for not filling the silence.' };
+export const BANK_ANTWORT = { funke: 'Stay as long as you like.', ballast: 'Good question. Really good question.', patch: 'I have saved this conversation twice.', chalk: 'I am so going to draw this.', ori: '...Thank you for not filling the silence.', button: 'I am a good listener. It is most of what I did.' };
 export const KARUSSELL = {
-  ballast: 'Admit one child. The fourteenth of September. ...She kept hers. This one is mine.', funke: 'Fuse was gone. Not the first thing I bring back today.', patch: 'Twelve horses. No engine in any of them. Outrageous.', chalk: 'Who painted these? I want to shake that hand.', ori: 'Round and round, and nobody is in a hurry.',
+  ballast: 'Admit one child. The fourteenth of September. ...She kept hers. This one is mine.', funke: 'Fuse was gone. Not the first thing I bring back today.', patch: 'Twelve horses. No engine in any of them. Outrageous.', chalk: 'Who painted these? I want to shake that hand.', ori: 'Round and round, and nobody is in a hurry.', button: 'Mia would want the one at the front.',
 };
 // The city map (Justin, city review V3, section 13): colours, what is written where, and from which zoom on. stufe 0: whole city, 1: quarter, 2: street
 export const KARTENFARBE = { grund: '#111a29', haus: '#29384a', hoch: '#40536a', neben: '#596b7d', haupt: '#a4b5c4', wasser: '#163b50', gruen: '#315c50', bahn: '#43d6d0', gefahr: '#ff565f', anomalie: '#bb78ff' };

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert';
 import { Physik, ladeJolt } from '../quelle/physik.js';
-import { KOERBE, korbKaesten, imKorb } from '../quelle/baelle.js';
+import { Baelle, KOERBE, korbKaesten, imKorb } from '../quelle/baelle.js';
 
 const J = await ladeJolt(() => import('jolt-physics/wasm-compat'));
 // dropped from above: a thing sleeps until something wakes it
@@ -29,5 +29,12 @@ test('melee and a shot move a ball, setze brings it back', () => {
   P.stoss(-1, 0.5, 0, 3, 8); lauf(P, b, 0.5); assert.ok(b.x > 1, `after melee at ${b.x}`);
   P.setze(b, 0, 0.15, 0); lauf(P, b, 0.5); assert.ok(Math.abs(b.x) < 0.05);
   P.treffe(b, 14, 0, 0, -1, b.x, b.y, b.z); lauf(P, b, 0.3); assert.ok(b.z < -0.6, `after the shot at ${b.z}`);
+  P.ende();
+});
+test('a sprinting hero kicks a ball ahead', () => {
+  const P = new Physik(J); P.welt([]);
+  const b = P.ding('ball', 0, 0, 0), bs = new Baelle({}); bs.liste = [b];
+  for (let i = 0; i < 40; i++) { bs.tritt(1 / 60, P, { x: -2 + i * 8 / 60, y: 0, z: 0 }); P.schritt(1 / 60); }
+  assert.ok(b.x > 3, `ball at ${b.x}`);
   P.ende();
 });
