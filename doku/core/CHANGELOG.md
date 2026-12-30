@@ -2,14 +2,17 @@
 
 Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die noch nicht online sind. Einzelheiten: [umsetzung.md](../umsetzung.md) und die Pull Requests.
 
+## In main, noch nicht online
+
+- **Infinity nur mit neuen Gegnern** (Justin, 15:43): AEGIS und Hollow statt der alten Roboter (`neueGegner` in `infinity.js`), Scrap King mit dem Körper des Breachers. Arcade-Wellen behalten die alten
+- Ballast stärker (Justin, 18:36): Fäuste, Schienenbrecher, Ramme, Bremse, Landung, schneller auf Tempo, steckt mehr ein (`ballast.js`, `heldenkonfig.js`)
+
 ## Fassung 7 · 30.12.2026 · Commit 1d84122 (Build 33c93ac)
 Online. Auf Justins Wunsch ohne QA-Prüfung.
 
 
 - Chalk: Shift ist jetzt Paint Surf, ohne Ladungen und Abklingzeit, kostet Farbe; Wandfahrt und Absprung, Brett im Bild (`chalksurf.js`)
 - Doodle viel stärker, landet mit einem Stampfer (`doodle.js`)
-- **Infinity nur mit neuen Gegnern** (Justin, 15:43): AEGIS und Hollow statt der alten Roboter (`neueGegner` in `infinity.js`), Scrap King mit dem Körper des Breachers. Arcade-Wellen behalten die alten
-- Ballast stärker (Justin, 18:36): Fäuste, Schienenbrecher, Ramme, Bremse, Landung, schneller auf Tempo, steckt mehr ein (`ballast.js`, `heldenkonfig.js`)
 - Infinity: Scrap King schwächer (`SCHROTT` in `infinity_bosse.js`)
 
 ## Fassung 6 · 30.12.2026 · Commit 0da66ad (Build e1dd3ea)
