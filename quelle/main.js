@@ -1724,7 +1724,12 @@ async function start() {
       anzeige.superkraft(sk.ladung, sk.bereit, sk.aktiv > 0 ? sk.aktiv / sk.dauer : 0, handy ? '!' : 'Q');
     }
     klang.regen(wetter.regen);
-    himmel.schritt(dt, kamera, spieler.ort);
+    himmel.schritt(dt, kamera, W.fest ? W.fest.mitte : spieler.ort);
+    if (W.fest) {   // Brooklyn: the city's shadow is drawn once, what moves gets a soft spot
+      W.fest.schritt(himmel, bild.r, scene, kamera, spiel.stufe); W.boden.anfang();
+      for (const g of gefecht.schlacht.gegner) if (g.k && g.zustand !== 'landet') { const h = W.graubox.boden ? W.graubox.boden(g.k.x, g.k.z) : 0; W.boden.setze(g.k.x, g.k.boden ? g.k.y : h, g.k.z, (g.a.r || 0.45) * 1.5, g.k.boden ? 0 : Math.max(0, g.k.y - h)); }
+      W.boden.ende();
+    }
     // street life: only what is near is drawn; pigeons walk, peck and fly off from the player and from shots
     if (W.leben) W.leben.schritt(dt, kamera.position);
     if (W.haeuser) W.haeuser.schritt(kamera.position);

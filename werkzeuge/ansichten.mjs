@@ -7,7 +7,7 @@ const wurzel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const [ziel = '/tmp/ansichten', zeit = 'tag', nur = ''] = process.argv.slice(2);
 // [x, Augenhöhe, z, Blickpunkt x, y, z]
 export const PUNKTE = /brooklyn/.test(process.env.PAR || '') ? {
-  start: [2.6, 1.7, 66, -0.6, 5.2, 30], strasse: [0.6, 1.7, 37, 6, 5, -10], kurve: [6, 1.7, 3, -2, 4.5, -45], bodega: [2, 1.7, 47, -12, 3.4, 56], laden: [-13, 1.75, 55, -20, 1.6, 50], hof: [-28, 1.7, 48, -36, 5, 10], platz: [52, 1.7, 6, 24, 4, 20], gasse: [50, 1.7, -8, 12, 3.5, 6], unten: [10.5, 1.7, 33, 21, 2.6, 10], steg: [23.6, 5, 38, 25, 3.5, 5], station: [34.6, 1.7, 36.5, 28.6, 3, 20], atlas: [35.2, 1.7, 26.5, 40, 3.2, 22], zug: [-1, 1.7, -14, 9, 17, -60], schau: [9, 1.7, 6, -10, 5, 22], comic: [2, 1.7, 30, -11, 4.5, 37], stationnah: [29.6, 1.7, 29.4, 29.2, 1.2, 15], depot: [26, 1.7, 36, 42, 4, 50], halle: [33, 1.7, 48, 50, 3, 66], quer: [20, 1.7, -40, -30, 5, -40], zurueck: [0, 1.7, -30, 6, 5, 30], hoch: [40, 42, 78, -5, 2, 0], cafe: [-8, 1.7, 26, -22, 1.6, 23], cafein: [-13.2, 1.8, 24.2, -24, 1.4, 21], nord: [1, 1.7, -36, 1.5, 4, -70], himmel: [2, 1.7, 12, -12, 42, -60],
+  ufer: [52, 1.7, 14, 44, 9, -60], start: [2.6, 1.7, 66, -0.6, 5.2, 30], strasse: [0.6, 1.7, 37, 6, 5, -10], kurve: [6, 1.7, 3, -2, 4.5, -45], bodega: [2, 1.7, 47, -12, 3.4, 56], laden: [-13, 1.75, 55, -20, 1.6, 50], hof: [-28, 1.7, 48, -36, 5, 10], platz: [52, 1.7, 6, 24, 4, 20], gasse: [50, 1.7, -8, 12, 3.5, 6], unten: [10.5, 1.7, 33, 21, 2.6, 10], steg: [23.6, 5, 38, 25, 3.5, 5], station: [34.6, 1.7, 36.5, 28.6, 3, 20], atlas: [35.2, 1.7, 26.5, 40, 3.2, 22], zug: [-1, 1.7, -14, 9, 17, -60], schau: [9, 1.7, 6, -10, 5, 22], comic: [2, 1.7, 30, -11, 4.5, 37], stationnah: [29.6, 1.7, 29.4, 29.2, 1.2, 15], depot: [26, 1.7, 36, 42, 4, 50], halle: [33, 1.7, 48, 50, 3, 66], quer: [20, 1.7, -40, -30, 5, -40], zurueck: [0, 1.7, -30, 6, 5, 30], hoch: [40, 42, 78, -5, 2, 0], cafe: [-8, 1.7, 26, -22, 1.6, 23], cafein: [-13.2, 1.8, 24.2, -24, 1.4, 21], nord: [1, 1.7, -36, 1.5, 4, -70], himmel: [2, 1.7, 12, -12, 42, -60],
 } : {
   platz: [0, 1.7, 62, 0, 9, -20], platzstr: [-3, 1.7, 130, 2, 7, 40], av5: [-112, 1.7, 40, -108, 8, -60], w43: [-200, 1.7, 20, -110, 7, 45],
   florian: [-250, 1.7, 62, -150, 6, 85], wache9: [-235, 1.7, 100, -205, 6, 62], w42: [120, 1.7, 16, 30, 8, 2], muenz: [96, 1.7, -150, 190, 25, -165],
@@ -35,6 +35,7 @@ for (const [n, p] of Object.entries(PUNKTE)) {
     if (S.W.leben) { S.W.leben.uhr = 0; S.W.leben.schritt(0.6, k.position); }
     const v = new T.Vector3(p[3] - p[0], 0, p[5] - p[2]).normalize().multiplyScalar(55).add(k.position); v.y = 0;
     S.himmel.schritt(0.016, k, v); S.schuss.halter.visible = !!nah;
+    if (S.W.fest) S.W.fest.schritt(S.himmel, S.bild.r, S.scene, k, S.stufe);
     const d = S.himmel.dir.clone().multiplyScalar(2000).add(k.position).project(k), bl = k.getWorldDirection(new T.Vector3()).dot(S.himmel.dir);
     S.bild.wirkung.sonne.stark = 0; S.bild.wirkung.treffer = 0; S.bild.wirkung.not = 0;
     S.bild.zeichne(0.016); S.bild.zeichne(0.016);
