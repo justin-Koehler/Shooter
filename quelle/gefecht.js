@@ -10,7 +10,7 @@ import { Boss, Arena } from './boss.js';
 // Namen für Kolosse ohne eigenen Namen (Wellen-Modus)
 const NAMEN = ['Battering Ram', 'Blast Furnace', 'Girder', 'Anvil', 'Rolling Mill', 'Pillar', 'Crane Hook', 'Forge Hammer'];
 import { ziele } from './schuss.js';
-import { prallt, spiegeln } from './kollision.js';
+import { STOFFE, dicke, spiegeln, stoffVon } from './kollision.js';
 import { imSchlag, kette, BLITZ } from './helden.js';
 import { Bauten, SCHATTEN } from './helden2.js';
 import { SPRENG } from './physik.js';
@@ -145,7 +145,7 @@ export class Gefecht {
       if (g.a.flug || g.zustand !== 'jagt') continue;
       const k = g.k, r = g.a.r * 0.7;
       const b = g.kasten || (g.kasten = { y0: 0, robot: true });
-      b.x0 = k.x - r; b.x1 = k.x + r; b.z0 = k.z - r; b.z1 = k.z + r; b.y0 = k.y; b.y1 = k.y + g.a.h;
+      b.x0 = k.x - r; b.x1 = k.x + r; b.z0 = k.z - r; b.z1 = k.z + r; b.y0 = k.y; b.y1 = k.y + g.a.h; b.klein = g.a.r < 0.7;   // klein: der Powerslide geht mitten hindurch
       S.push(b);
     }
   }
@@ -153,19 +153,22 @@ export class Gefecht {
   // Ein Schuss des Helden ab o in Richtung d (Länge 1; wird am Handy zum Roboter hin korrigiert).
   // Liefert { punkt, normale, kasten, robot: { g, kopf, kern } | null, tot }.
   // schaden: Zahl oder Funktion (Entfernung, Treffer) → Zahl. opt: { ohneHilfe, stoss (m/s zurück), farbe (Funken), wucht }
-  // opt.prall: { max, f, weit } – prallt von festen Flächen ab; das Ergebnis trägt dann prall: das Ergebnis des nächsten Stücks
+  // opt.prall: { max, f, weit, voll } – prallt von festen Flächen ab und schlägt durch Glas und dünnes Holz (STOFFE). f vervielfacht
+  // den Anteil des Stoffs, voll: kein Verlust. Das Ergebnis trägt dann prall: das Ergebnis des nächsten Stücks, darin
+  // durch: true nach einem Durchschlag und nr: wie oft der Schuss bis dahin abgeprallt ist
   feuer(o, d, schaden = SCHADEN, opt = null) {
     if (!(opt && opt.ohneHilfe)) this.zielhilfe(o, d);
     const erg = this.wirke(o, d, this.abfrage(o, d), schaden, opt);
     if (opt && opt.prall) {
       const P = opt.prall, wert = (w, t) => (typeof schaden === 'function' ? schaden(w, t) : schaden);
       let letztes = erg, von = d, weg = erg.weit, f = 1;
-      for (let i = 0; i < P.max; i++) {
-        const w = this.abprall(letztes, von);
-        if (!w) break;
-        f *= P.f; const bis = weg, faktor = f;
-        letztes.prall = this.wirke(w.o, w.d, this.abfrage(w.o, w.d, P.weit), (t, r) => wert(bis + t, r) * faktor, opt);
-        letztes = letztes.prall; von = w.d; weg += letztes.weit;
+      for (let nr = 0, n = 0; n < P.max + 3; n++) {
+        const w = this.weiter(letztes, von);
+        if (!w || (!w.durch && ++nr > P.max)) break;
+        if (!P.voll) f *= w.durch ? w.f : Math.min(1, w.f * P.f);
+        const bis = weg, faktor = f;
+        const e = letztes.prall = this.wirke(w.o, w.d, this.abfrage(w.o, w.d, P.weit), (t, r) => wert(bis + t, r) * faktor, opt);
+        e.durch = w.durch; e.nr = nr; letztes = e; von = w.d; weg += e.weit;
       }
     }
     return erg;
@@ -183,11 +186,26 @@ export class Gefecht {
     return { art: 'welt', t: z.t, punkt: z.punkt, normale: z.normale, kasten: z.kasten };
   }
 
-  // Ab hier abgeprallt: { o, d } oder null. e: { punkt, normale, kasten } aus abfrage oder feuer
-  abprall(e, d) {
-    if (!e.normale || !prallt(e.kasten)) return null;
-    const r = spiegeln(d, e.normale);
-    return r && { o: e.punkt.clone().addScaledVector(e.normale, 0.02), d: new THREE.Vector3(r.x, r.y, r.z).normalize() };
+  // Wie der Schuss hinter einem Kasten weitergeht: { o, d, f, durch } oder null. e: { punkt, normale, kasten } aus abfrage oder feuer
+  weiter(e, d) {
+    if (!e.normale || !e.kasten) return null;
+    const S = STOFFE[stoffVon(e.kasten)];
+    if (S.durch) {
+      const l = dicke(e.kasten, e.punkt, d);
+      return l > S.dick ? null : { o: e.punkt.clone().addScaledVector(d, l + 0.02), d: d.clone(), f: S.durch, durch: true };
+    }
+    const r = S.prall ? spiegeln(d, e.normale) : null;
+    if (!r) return null;
+    const w = { o: e.punkt.clone().addScaledVector(e.normale, 0.02), d: new THREE.Vector3(r.x, r.y, r.z).normalize(), f: S.prall, durch: false };
+    if (S.lenkt) {
+      let best = 40;
+      for (const g of this.schlacht.gegner) {
+        if (g.leben <= 0) continue;
+        const x = g.k.x - w.o.x, y = g.k.y + g.a.h * 0.55 - w.o.y, z = g.k.z - w.o.z, l = Math.hypot(x, y, z);
+        if (l < best && x * e.normale.x + y * e.normale.y + z * e.normale.z > 0 && this.raum.sicht(w.o.x, w.o.y, w.o.z, g.k.x, g.k.y + g.a.h * 0.55, g.k.z, this.extra)) { best = l; w.d.set(x / l, y / l, z / l); }
+      }
+    }
+    return w;
   }
 
   // Die Wirkung einer Abfrage

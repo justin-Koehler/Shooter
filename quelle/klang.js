@@ -6,7 +6,7 @@ import { Stimmen } from './gefuehl.js';
 const DUCK = 0.42, SCHICHTEN = 96;   // at most this many effect layers at once (UI layers always play)
 
 export class Klang {
-  constructor() { this.ctx = null; this.pegel = 0.7; this._zuletzt = {}; this.stimmen = new Stimmen(SCHICHTEN); }
+  constructor() { this.ctx = null; this.pegel = 0.7; this._zuletzt = {}; this.ort = { dach: 0, eng: 0.4, weit: 12 }; this.stimmen = new Stimmen(SCHICHTEN); }
 
   // Lautstärke 0..1
   laut(v) { this.pegel = v; if (this.ctx) this.master.gain.value = v * 0.8; }
@@ -129,7 +129,10 @@ export class Klang {
   schuss() {
     if (!this.ctx) return;
     this.letzterSchuss = this.ctx.currentTime;   // the music hears the fight
-    const v = 0.94 + Math.random() * 0.12, k = this._kanal(0, 1, 0.2), o = { ziel: k };
+    const v = 0.94 + Math.random() * 0.12, R = this.ort, k = this._kanal(0, 1, 0.12 + 0.5 * R.dach + 0.12 * R.eng), o = { ziel: k };
+    // where the shot is fired: indoors it booms, in a street canyon it slaps back from the walls, in the open it stays dry
+    if (R.dach > 0.5) this._stoss(0.16, 260, 0.2, 'lowpass', 0, o);
+    else if (R.eng > 0.3) this._stoss(0.1, 1500 * v, 0.1 * R.eng, 'bandpass', 1, { ziel: k, bei: Math.min(0.22, 0.03 + R.weit / 170) });
     this._stoss(0.012, 3600 * v, 0.4, 'highpass', 0, o); this._ton('sine', 170 * v, 48, 0.12, 0.36, o); this._stoss(0.07, 650 * v, 0.34, 'lowpass', 0, o);
     this._stoss(0.26, 5600 * v, 0.12, 'bandpass', 0.8, { ziel: k, an: 0.006, bis: 2300 });
     this._stoss(0.16, 2800, 0.2, 'highpass', 0, { ziel: k, puffer: this.knister, bei: 0.012 });

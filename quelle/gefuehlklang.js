@@ -37,6 +37,25 @@ export const TOENE = {
     const o = { ziel: k.ui }, v = schwank(1, 0.06);
     k._ton('square', 230 * v, 130, 0.05, 0.035, { ...o, tp: 1400 }); k._stoss(0.04, 900 * v, 0.09, 'lowpass', 0, o);
   },
+  // Rüstung oder Schild bricht: markantes Knacken, Splitter fallen
+  bruch(k) {
+    if (!k._frei('bruch', 0.08)) return;
+    const o = { ziel: k.ui }, v = schwank(1, 0.05);
+    k._stoss(0.012, 5200, 0.34, 'highpass', 0, o); k._stoss(0.07, 1500 * v, 0.34, 'bandpass', 2.5, o); k._ton('square', 420 * v, 90, 0.09, 0.09, { ...o, tp: 2200 });
+    k._stoss(0.03, 3600 * v, 0.2, 'bandpass', 4, { ...o, bei: 0.05 }); k._metall([1870 * v, 2960 * v, 4210 * v], 0.22, 0.05, { ...o, bei: 0.06 });
+  },
+  // Treffer auf einen Schild: elektrisches Summen
+  schild(k) {
+    if (!k._frei('schild', 0.06)) return;
+    const o = { ziel: k.ui }, v = schwank(1, 0.05);
+    k._ton('sawtooth', 118 * v, 96, 0.13, 0.09, { ...o, tp: 1500 }); k._ton('square', 236 * v, 210, 0.1, 0.035, { ...o, tp: 2600 }); k._stoss(0.09, 3100 * v, 0.06, 'bandpass', 5, o);
+  },
+  // Querschläger: heller Ping, der wegzieht
+  ping(k) {
+    if (!k._frei('ping', 0.05)) return;
+    const o = { ziel: k.ui }, v = schwank(1, 0.06);
+    k._ton('sine', 2750 * v, 3300 * v, 0.2, 0.09, o); k._ton('triangle', 1830 * v, 2450 * v, 0.09, 0.05, o);
+  },
   // Mehrfachabschuss: so viele steigende Töne wie Abschüsse (höchstens 5)
   serie(k, n) {
     const o = { ziel: k.ui };
