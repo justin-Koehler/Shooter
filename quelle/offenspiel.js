@@ -1,5 +1,6 @@
 // The open world in the game: puts missions, events, alert, trust, safe places and the change of hero together. The rules are in
 // offenwelt.js, the data in offenplan.js, the pictures in offenbild.js / offenkarte.js. main.js calls: beginne, zeit, vor, schritt, kamera.
+import { Zugkampf } from './offenzug.js';
 import { OffeneWelt, liesStand, leererStand, Alarm, Handgriffe, Einsaetze, Rennen, Leine, SEHEN, vertrauenStufe } from './offenwelt.js';
 import { EINSAETZE, FAHNDUNG, RUIZ_WISSEN, RUIZTISCH, LEBEN, HELDENORTE, HALLE, GRUSS, SCHEU, RUIZ, METRO, SICHER, WACHE, SEITEN, VIERTELNAME, VIERTEL_OFFEN } from './offenplan.js';
 import { OFFEN_MISSIONEN } from './offenmissionen.js';
@@ -134,6 +135,7 @@ export class Offenspiel {
     else if (e.was === 'zaun') { B.zaun(10, 27, 43); (this.relief || []).slice(0, 2).forEach((r, i) => { const z = [13, [32.5, 37.5][i]]; if (still) r.o.position.set(z[0], r.hoch, z[1]); else r.ziel = z; }); this.frau = B.mensch(11.3, 35, 2, { gruppe: 'relief', gier: Math.PI / 2, farbe: '#b0564a' }); if (!still) d.klang.schwung(true); }
     else if (e.was === 'umschwung') { for (const r of this.relief || []) B.scharf(r, 11.3, 35); if (!still) { d.klang.marker(true); d.bild.schlag(); } }
     else if (e.was === 'schuss') { if (this.frau) { const f = this.frau.fig; f.userData.hocke && f.userData.hocke(true); d.funken(f.position.x + 0.6, f.position.y + 0.2, f.position.z); } if (!still) { d.klang.schuss(); d.klang.explosion(8, 0.6); d.spieler.beben = 0.5; } }
+    else if (e.was === 'zugkampf') { this.zug?.ende(); if (d.bahn) this.zug = new Zugkampf(d); }
     else if (e.was === 'angriff') { for (const r of this.relief || []) B.weg(r); this.relief = []; }
     else if (e.was !== 'erwacht') return false; return true;
   }
@@ -257,6 +259,7 @@ export class Offenspiel {
   // after everything moved
   schritt(dt) {
     const d = this.d, k = d.spieler.k, ort = [k.x, k.z], L = d.lauf, W = this.w; this.uhr += dt; this.bild.schritt(dt, k); this._wehr(dt);
+    if (this.zug) { if (L.art !== 'kampagne' || L.kampagne?.s?.d.typ !== 'zug') this.zug.ende(); else this.zug.schritt(dt); if (this.zug.aus) this.zug = null; }
     for (const q of [...this.spaeter]) if (this.spaeter.includes(q) && (q.t -= dt) <= 0) { this.spaeter.splice(this.spaeter.indexOf(q), 1); q.tu(); if (!this.an) return; }
     d.spiel.lage = this.lage(dt); if (this.wechsel.an) return; const frei = L.art === 'offen'; this.leben.schritt(dt, ort); this._anomalie(dt, ort); this._melde(dt);
     // signs over heads

@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- Mission 02: Kampf auf der fahrenden Hochbahn (aus FRACTURE) nach dem Umschwung, um die Tochter der Frau zu holen (Justin, 18:04)
 - Mission 02: AEGIS kommt zuerst als HELIOS Relief (blaue Augen, Zelt, gemeinsames Tragen), sperrt dann ab und schießt erst nach dem Umschwung (Justin, 18:22)
 - Mission 02: die Feuerwehrleute kämpfen mit Äxten mit, Gerettete gehen in die Wache; erster Start mit kurzem Vorspann, der lange Film läuft über „Intro film“ im Menü
 - **Infinity nur mit neuen Gegnern** (Justin, 15:43): AEGIS und Hollow statt der alten Roboter (`neueGegner` in `infinity.js`), Scrap King mit dem Körper des Breachers. Arcade-Wellen behalten die alten

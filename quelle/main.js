@@ -573,7 +573,7 @@ async function start() {
     landen: (x, z, fracht) => gefecht.landen(x, z, fracht),
     nahe: (x, z, r) => gefecht.schlacht.gegner.filter((g) => g.leben > 0 && !g.a.flug && Math.hypot(g.k.x - x, g.k.z - z) < r).length,
     plaetze: (n, um, min, max) => gefecht.plaetze(n, um, min, max),
-    griffe: (L, nach) => offen.setzeGriffe(L, nach), griffeOffen: () => offen.griffeOffen(),   // things to do with [F] held (open world)
+    griffe: (L, nach) => offen.setzeGriffe(L, nach), griffeOffen: () => offen.griffeOffen(), zugLaeuft: () => !!(offen && offen.zug && !offen.zug.aus),   // things to do with [F] held (open world)
     raeume: () => { if (offen && offen.an) offen.raeumeMission(); gefecht.raeume(); ereignisse.begleiter(null); gefecht.schlacht.schuetzlinge = []; },
     weg: (von, nach) => naechstesZiel(von, nach),
     begleiter: (o) => ereignisse.begleiter(o),
@@ -856,7 +856,8 @@ async function start() {
   const training = new Training({ gefecht, raum, anzeige, spieler, grenze: GRENZE });   // the training street (training.js), only in Brooklyn
   // the open world (offenspiel.js): only on the big map
   const offen = spiel.offen = brooklyn && url.get('karte') === 'gross' ? new Offenspiel({
-    GB, scene, kamera, raum, spieler, eingabe, anzeige, klang, musik, gefecht, held, lauf, spiel, welt, merk, verkehr, schw, bild, handy, leute: mLeute, helden: mHelden, figurStoff: (a) => figurStoff(a), hole: (n) => partnerbild.hole(n), waehlbar: HELDEN_WAEHLBAR, waehleHeld, setzeZeit,
+    GB, scene, kamera, raum, spieler, eingabe, anzeige, klang, musik, gefecht, held, lauf, spiel, welt, merk, verkehr, schw, bild, handy, kulisse: rissKulisse, bahn: GB ? GB.linie : null,
+    schade: (w, x, z) => gefecht.eigenAua.push({ typ: 'spielerTreffer', schaden: w * gefecht.schlacht.staerke, x, z, art: 'feuer' }), versetze: (x, y, z, gier) => { Object.assign(spieler.k, { x, y, z, vy: 0 }); spieler.vx = spieler.vz = 0; if (spieler.slide) spieler.slideEnde(); if (gier !== undefined) { spieler.gier = gier; spieler.nick = 0; } }, leute: mLeute, helden: mHelden, figurStoff: (a) => figurStoff(a), hole: (n) => partnerbild.hole(n), waehlbar: HELDEN_WAEHLBAR, waehleHeld, setzeZeit,
     taste: (a) => tastenName(eingabe.belegung[a]), name: (h) => HELDEN[h].name, netz: () => netz.offen, film: () => !!film || regie.an, blende: (o, t) => filmBlende(o, t), leitAus: () => leit.aus(), leise: () => leiseKraefte(),
     leere: () => { gefecht.raeume(); ereignisse.leeren(); gefecht.schlacht.felder = []; flaschen.leeren(); brenner.neu(); gefecht.bossPlan = null; },
     entferneGegner: (g) => { const L = gefecht.schlacht.gegner, i = L.indexOf(g); if (i >= 0) { L.splice(i, 1); gefecht.bild.weg(g); } },
