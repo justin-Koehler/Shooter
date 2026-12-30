@@ -16,6 +16,7 @@
 | [Spielgefühl und Oberfläche](spielgefuehl-und-oberflaeche.md) | Justins Konzept zu Movement, Treffergefühl, Sound, Menü, HUD im Wortlaut |
 | [Prioritäten](prioritaeten.md) | Justins Spielspaß-Systeme, Entwicklermodus und Prioritäten im Wortlaut |
 | [Offene Welt](offene-welt.md) | Justins Semi-Open-World Brooklyn: fünf Viertel, Feuerwache 9, Ereignisse, Stabilität, vier Modi |
+| [Erzähler](erzaehler.md) | Stimme Nummer 7: wo sie spricht, wie neue Sätze entstehen |
 | [Fahrplan](fahrplan.md) | Reihenfolge, Prüfungen und Fortschrittsfelder |
 | [Zerstörbare Umgebung](zerstoerung.md) | Was vor Station 9 kaputtgeht, Dateien, Kosten, Offenes |
 | [PANTHEON SYNERGY](synergy.md) | Justins Konzept: wie jeder Held die Stadt benutzt, Kombinationen, gemeinsame Ultimates, Feuerwache, Dialoge, Regel für neue Helden |

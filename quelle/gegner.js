@@ -496,7 +496,7 @@ export class Schlacht {
         continue;
       }
       if (g.eis > 0) g.eis = Math.max(0, g.eis - KAELTE.tau * dt);
-      const sp = schein && !g.boss ? schein : g.auftrag || this._jagd(g, held);
+      const sp = schein && !g.boss ? schein : g.lockt || g.auftrag || this._jagd(g, held);
       if (a.schwarm) { this._krabbeln(g, dt, sp, extra); continue; }
       const dx = sp.x - k.x, dz = sp.z - k.z, weit = Math.hypot(dx, dz) || 0.001;
       if (g.zustand === 'landet') {

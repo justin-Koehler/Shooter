@@ -135,23 +135,6 @@ function scribbler() {
   return { b, kinder: { farbe: farbe.fertig('farbe', [K[0], K[1] - 0.045, K[2]]), duese: d.fertig('duese', [0, 0.062, 0.226]), muendung: new Bau().fertig('muendung', [0, 0.062, 0.3]) } };
 }
 let _waffe = null; export function chalkWaffe() { if (!_waffe) { const { b, kinder } = scribbler(); _waffe = b.fertig('chalk_waffe', [0, 0, 0], kinder); } return _waffe; }
-// Ego-Sicht: rechter Unterarm im bemalten Ärmel, Hand um den Griff der Waffe (Waffe: Lauf nach +z, Griff im Ursprung)
-export function chalkArm() {
-  const b = new Bau(), h = new Bau(); hand(h, -1, 0.96, [0, 0, 0]); loft(h, 'haut', F.haut, [[0.12, 0.04, 0.043], [0.05, 0.03, 0.033]], { n: 14, glatt: true });
-  loft(h, 'stoff', F.dunkel, [[0.155, 0.058, 0.058], [0.12, 0.056, 0.056], [0.11, 0.043, 0.043]], { n: 16, glatt: true }); loft(h, 'stoff', (x, y, z) => bemalt(x, -y - 0.02, z), [[0.42, 0.105, 0.105], [0.3, 0.105, 0.105], [0.22, 0.1, 0.1], [0.165, 0.085, 0.085], [0.145, 0.054, 0.054]], { n: 12, falte: 0.06, seed: 21 });
-  // Hand liegt am Griff: Finger zeigen nach vorn um ihn herum, der Unterarm geht nach hinten unten
-  const m = new THREE.Matrix4().compose(new THREE.Vector3(-0.026, -0.002, -0.066), new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.05, 0, 0.0)), new THREE.Vector3(1, 1, 1));
-  for (const art in h.arten) for (const g of h.arten[art]) { g.applyMatrix4(m); (b.arten[art] || (b.arten[art] = [])).push(g); } return b.fertig('chalk_arm');
-}
-// linke Hand mit Kreide, beim Zeichnen vor der Kamera. Kreidespitze im Ursprung, Blickrichtung -z
-export function chalkHandLinks() {
-  const h = new Bau(), b = new Bau(); hand(h, 1, 0.72); loft(h, 'haut', F.haut, [[0.12, 0.04, 0.043], [0.05, 0.03, 0.033]], { n: 14, glatt: true }); loft(h, 'stoff', F.dunkel, [[0.155, 0.058, 0.058], [0.12, 0.056, 0.056], [0.11, 0.043, 0.043]], { n: 16, glatt: true }); loft(h, 'stoff', F.tuerkis, [[0.42, 0.088, 0.088], [0.3, 0.09, 0.09], [0.22, 0.086, 0.086], [0.165, 0.074, 0.074], [0.145, 0.054, 0.054]], { n: 12, falte: 0.06, seed: 31 });
-  // Kreide steckt in der Faust, oben am Daumen heraus; danach dreht die Matrix sie nach oben vorn und legt ihre Spitze in den Ursprung
-  h.rohr('lack', F.hell, 0.0105, 0.0115, 0.12, [-0.034, -0.108, 0.055], [Math.PI / 2, 0, 0], 12); h.rohr('stoff', F.weiss, 0.006, 0.0105, 0.018, [-0.034, -0.108, 0.124], [Math.PI / 2, 0, 0], 10);
-  const vz = new THREE.Vector3(0.55, 0.75, 0.35).normalize(), vx = new THREE.Vector3(-0.3, -0.3, 0.9).cross(vz).normalize(), vy = vz.clone().cross(vx), m = new THREE.Matrix4().makeBasis(vx, vy, vz), t = new THREE.Vector3(-0.034, -0.108, 0.133).applyMatrix4(m); m.setPosition(-t.x, -t.y, -t.z);
-  for (const art in h.arten) for (const g of h.arten[art]) { g.applyMatrix4(m); (b.arten[art] || (b.arten[art] = [])).push(g); } return b.fertig('chalk_links');
-}
-
 let _modell = null;
 export function chalkModell() {
   if (_modell) return _modell; const w = chalkWaffe(), kinder = { kopf: kopf().fertig('kopf', [0, 0.55, 0.004], {}, [0.02, 0, 0]) }, H = 0.93;
