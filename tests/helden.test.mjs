@@ -5,7 +5,7 @@ import { Held } from '../quelle/held.js';
 import { Schlacht } from '../quelle/gegner.js';
 
 const lauf = (obj, sek, e, dt = 1 / 60) => { const alle = []; for (let t = 0; t < sek; t += dt) alle.push(...obj.schritt(dt, typeof e === 'function' ? e(t) : e)); return alle; };
-const raum = { bewege(k, dx, dz) { k.x += dx; k.z += dz; }, sicht: () => true, strahl: () => null };
+const raum = { bewege(k, dx, dz) { k.x += dx; k.z += dz; }, sicht: () => true, strahl: () => null, bodenStrahl: () => Infinity };
 
 test('die Helden mit eigenen Werten, alle Pflichtfelder da', () => {
   assert.deepEqual(HELDEN_LISTE, ['funke']);   // 30. Dez: vom Trio ist nur Funke spielbar

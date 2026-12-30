@@ -123,7 +123,7 @@ export class Spieler {
       const v = (e.rennen ? 90 : 26) * dt, cp = Math.cos(this.nick), sp = Math.sin(this.nick);
       k.x += (-sg * cp * vor + cg * seit) * v; k.z += (-cg * cp * vor - sg * seit) * v;
       k.y += (sp * vor + (e.hoch() ? 1 : 0) - (e.runter() ? 1 : 0)) * v;
-      if (k.y < 0.2) k.y = 0.2;
+      k.y = Math.max(k.y, this.raum.grund(k.x, k.z) + 0.2);
       this.augeY = k.y + this.auge;
       this.tempo = 0;
     } else if (this.regel && this._regel(dt, vor, seit, extra)) {

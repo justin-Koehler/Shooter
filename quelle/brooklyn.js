@@ -21,6 +21,8 @@ import { baueLaden } from './brooklynladen.js';
 import { baueAnomalie, taxiSteht } from './brooklynanomalie.js';
 import { baueOben } from './brooklynoben.js';
 import { baueUnten } from './brooklynunten.js';
+import { loch } from './brooklynuntenplan.js';
+import { ohne } from './kollision.js';
 import { baueHof } from './brooklynhof.js';
 import { baueArena } from './brooklynarena.js';
 import { bauePlakate } from './brooklynplakate.js';
@@ -53,7 +55,7 @@ function grund() {
   eben(6, 6.3, B.querSued + 0.3, 260, BORD, KANTE, 5); kante(6, B.querSued, 260, -1);
   eben(6.3, 18, B.gehSued, 260, BORD, GEH, 1); for (const [a, b, c, d] of [[18, T.x0, B.gehSued, 75], [T.x1, 57.2, B.gehSued, 44], [T.x0, T.x1, B.gehSued, T.z0], [T.x0, T.x1, T.z1, 75], [T.x1, D.x0, 44, 75]]) eben(a, b, c, d, BORD, PLATTE, 2);
   eben(D.x0, D.x1, D.z0, D.z1, BORD, F('#9a958a'), 6); eben(18, 57.2, 72, 260, BORD, F('#8f8a7c'), 6);
-  eben(-46, -11, B.gehSued + 0.5, 75, BORD - 0.01, F('#9c9284'), 2); eben(-60, -11, 75, 200, 0.05, F('#7f7a6c'), 7); eben(-300, -46, -29, 200, 0.02, F('#7f7a6c'), 7); eben(-300, -11, -260, B.gehNord - 0.4, 0.02, F('#7f7a6c'), 7); eben(11, 57.2, -260, B.gehNord - 0.4, 0.02, F('#7f7a6c'), 7);
+  for (const q of ohne([-46, -11, B.gehSued + 0.5, 75], loch)) eben(...q, BORD - 0.01, F('#9c9284'), 2); eben(-60, -11, 75, 200, 0.05, F('#7f7a6c'), 7); eben(-300, -46, -29, 200, 0.02, F('#7f7a6c'), 7); eben(-300, -11, -260, B.gehNord - 0.4, 0.02, F('#7f7a6c'), 7); eben(11, 57.2, -260, B.gehNord - 0.4, 0.02, F('#7f7a6c'), 7);
   // paint
   const Y = 0.012, zebra = (x0, x1, z0, z1, quer) => { if (quer) for (let x = x0 + 0.35; x < x1 - 0.5; x += 1.15) eben(x, x + 0.62, z0, z1, Y, WEISS, 3); else for (let z = z0 + 0.35; z < z1 - 0.5; z += 1.15) eben(x0, x1, z, z + 0.62, Y, WEISS, 3); };
   zebra(-6, 6, 54.5, 58, true); zebra(-6, 6, -33.4, -30, true); zebra(-6, 6, -50, -46.6, true); zebra(-10.4, -7, -46, -34, false); zebra(7, 10.4, -46, -34, false);
@@ -128,7 +130,7 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
   const lichter = [...LAMPEN.map(([x, z]) => ({ x, y: 4.68, z, farbe: [1, 0.72, 0.4], breite: 1 })), ...KUGELN.map(([x, z]) => ({ x, y: 2.86, z, farbe: [1, 0.72, 0.4], breite: 1 }))];
   const linear = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; }, lack = { taxi: '#f5b31c', polizei: '#ffffff', transporter: '#8f9a8c', gelaende: '#3f6a5a', limo: '#8f2f2a' };
   const parken = AUTOS_B.filter(([typ]) => !SEDAN[typ]).map(([typ, x, z, ry]) => ({ typ, x, z, ry, farbe: linear(lack[typ]), laengs: Math.abs(Math.cos(ry)) > 0.5 }));
-  return { welt, koll: P.kaesten, spuren: [], parken, dampf: [], karte: null, lichter, detail: { bloecke: [], anzahl: 0 }, detailSchritt: () => {}, AUTOFARBEN: ['#8f2f2a'], LIEFERFARBEN: ['#e9e2d0'], graubox: P, innen: [], zug, stufe(v) {   // the rift's grip on the city; the lamps begin to falter
+  return { welt, koll: P.kaesten, spuren: [], parken, dampf: [], karte: null, lichter, detail: { bloecke: [], anzahl: 0 }, detailSchritt: () => {}, AUTOFARBEN: ['#8f2f2a'], LIEFERFARBEN: ['#e9e2d0'], graubox: P, innen: P.innen, zug, stufe(v) {   // the rift's grip on the city; the lamps begin to falter
       STUFE.value = v; const L = M.lampe.color; if (this._l === undefined || Math.abs(L.r - this._l) > 1e-6) this._f = L.clone(); const t = this._t || 0, w = Math.max(0, v - 0.6) * 0.5, n = Math.sin(t * 1.7) * Math.sin(t * 5.3 + 1) * Math.sin(t * 13.1);
       L.copy(this._f).multiplyScalar(n > 0.45 - w * 0.4 ? 1 - Math.min(0.85, w * 2) : 1); this._l = L.r; }, rissDa(da) { if (zug.visible !== da) for (const o of [zug, schwebt, anomalien]) o.visible = da; }, fest: festerSchatten(welt, ferne), ferne, boden: new Bodenschatten(scene),
     schritt(dt, t) { this._t = t; baender.userData.schritt(t); schwebt.position.y = Math.sin(t * 0.25) * 1.2; zug.position.y = Math.sin(t * 0.21) * 0.25; zug.userData.licht.visible = Math.sin(t * 1.3) + Math.sin(t * 7.1) * 0.6 > -0.5; zeichen.userData.schritt(dt, t); anomalien.children.forEach((m, i) => { if (m.name === 'b_anomalie') { m.position.y = m.userData.y ??= m.position.y; m.position.y += 0.12 + Math.sin(t * 0.7 + i * 2) * 0.12; m.rotation.y = Math.sin(t * 0.31 + i) * 0.05; } }); taxiSteht(anomalien.children[0], STUFE.value); } };
