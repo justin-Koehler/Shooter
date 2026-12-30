@@ -71,8 +71,9 @@ Reihenfolge der Helden: Justin, 30.12., 15:58. Die Schritte 1 bis 3 davor sind e
 | 5 | P0 | Ballast vollständig: Hände, Kopf, Kragen, Füße, Heben, Werfen, Supersprung, Bodenschlag | bereit |
 | 6 | P1 | Patch: Gehäuse, Gelenke, Ausrüstung, Schwebedüsen | geplant |
 | 7 | P1 | Chalk: Abgleich mit Abschnitt 4, Hände in der Ich-Sicht, zwölf Ausdrücke | geplant |
-| 8 | P1 | Ori: Mantel, Größe, Schultern, Gesicht, danach Drache mit Video | geplant |
-| 9 | P1 | Button: Fell, Pfoten, dann PR 31 mit aktuellem main zusammenführen | geplant |
+| 8 | P1 | Ori: Blatt aus dem Ärmel, Falten und Werfen, Sen, Falten zeigen das Leben der Gegner (Justin, 30.12., 19:06 bis 19:13) | läuft |
+| 8a | P1 | Oris Drache mit Video | gebaut, Prüfung offen |
+| 9 | P1 | Button: PR 31 mit main zusammengeführt, ohne Rollen (Justin, 18:39), gemaltes Fell | gebaut, Prüfung offen |
 | 10 | P1 | GL!TCH | zuletzt, bis dahin **pausiert** (Lesart) |
 | | | Wick | **pausiert** |
 
@@ -122,6 +123,10 @@ Reihenfolge der Helden: Justin, 30.12., 15:58. Die Schritte 1 bis 3 davor sind e
 Die Reihenfolge ist unser Vorschlag.
 | Nr. | Aufgabe | Zustand |
 |---|---|---|
+| P0 | [Infinity Online](../doku/gameplay/GAMEPLAY.md#infinity-online-koop-für-zwei) und Portale weg (Justin, 16:48 und 17:13) | bei der QA |
+| P0 | Chalk umbauen (Justin, 17:18 bis 17:21), freies Zeichnen bleibt | bereit |
+| P0 | Funke umbauen (Justin, 17:18) | bereit |
+| P1 | Patch: Kuppel weg, Geschütz und Medi je eine Taste, haftet und läuft überall (Justin, 16:55) | bereit |
 | 1 | Ballasts Schildfehler: behoben auf `claude/project-thread-7iuucc`, nach QA in main, dann neu abstimmen ([KNOWN_BUGS](KNOWN_BUGS.md)) | bereit |
 | 2 | Stadt-Interaktionen von Ori und Chalk nach main (`claude/project-thread-7iuucc`) | bereit |
 | 3 | Funkes Waffenhaltung nach Lage (P0 von Justin) | bereit |
@@ -148,14 +153,17 @@ Die Reihenfolge ist unser Vorschlag.
 ## Story Designer
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
-| P1 | Startfilm und Erzähler auf den Morgen um 08:42 umstellen | geplant |
+| P0 | [Erste 20 Minuten](../doku/missions/erste-20-minuten.md): AEGIS zuerst als Helfer, Kampf auf der fahrenden Hochbahn (Justin, 30.12.) | läuft |
+| P1 | Startfilm und Erzähler auf den Morgen um 08:42 umstellen (PR 27) | fertig, wartet auf Justins Urteil |
 | P1 | Missionen 04 bis 12, danach 13 bis 20 | geplant |
 | P2 | Missionen, die Helden freischalten | geplant |
 | P2 | Fehlende Ereignisse: Verfolgungsjagd, entgleister Zug, Brückeneinsturz, Angriff auf das AEGIS-HQ, Stromausfall ganzer Viertel | geplant |
 | P2 | Stadtkarte unter der Erde und in Schrägansicht | geplant |
 | P2 | Bossmusik, Musik für Ballast und Patch, Steigerung in FRACTURE | geplant |
 | P2 | Geräusche für Händler, Portale und Fusion, Richtungshinweise | geplant |
-| | Zwischensequenzen, zweite Fassung (PR 27), und die Szenen 03 bis 05, 07, 08 | **pausiert** |
+| | Zwischensequenzen, zweite Fassung (PR 27) | fertig, wartet auf Justins Urteil |
+| P1 | Zwischensequenzen der ersten 20 Minuten: `einsatz`, `sekunden`, `druckwelle`, `erwachen` (PR 27) | fertig, QA offen, wartet auf Justins Urteil |
+| | Zwischensequenzen 03 bis 05, 07, 08 | **pausiert** |
 | | Voss und Sophie | Justin |
 
 ## QA Engineer

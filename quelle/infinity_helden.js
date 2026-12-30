@@ -6,8 +6,9 @@ import { PATCH, BONI } from './patch.js';
 import { ORI } from './ori.js';
 import { CHALK } from './chalk.js';
 import { DOODLE } from './doodle.js';
+import { BUTTON } from './button.js';
 
-export const TABELLE = { ballast: { T: BALLAST }, patch: { T: PATCH, B: BONI }, ori: { T: ORI }, chalk: { T: CHALK, D: DOODLE } };
+export const TABELLE = { ballast: { T: BALLAST }, patch: { T: PATCH, B: BONI }, ori: { T: ORI }, chalk: { T: CHALK, D: DOODLE }, button: { T: BUTTON } };
 const alleGeraete = ['medi', 'buddy', 'bumper', 'dome'], alleBauten = ['linie', 'kreis', 'dreieck', 'stern'];
 const L = {
   ballast: [
@@ -99,6 +100,23 @@ const L = {
     ['faust', 3, 'Doodle', 'Growing Up', 'Doodle hits 50% harder', 1, [['D.schlag.schaden', '*', 0.5, 'Doodle punch'], ['D.stampf.schaden', '*', 0.5, 'Doodle stomp'], ['D.stern.schaden', '*', 0.5]]],
     ['freund', 4, 'Doodle', 'Best Friends', 'Doodle stays 8 s longer and comes 30% sooner', 1, [['D.dauer', '+', 8, 'Doodle stays', ' s'], ['D.ladung', '*', -0.3]]],
   ],
+  button: [
+    ['tatze', 0, 'Paws', 'Heavier Paws', 'Paws hit 15% harder', 3, [['T.tatze.schaden', '*', 0.15, 'Paw damage']]],
+    ['fuelle', 0, 'Stuffing', 'Extra Cotton', '+45 stuffing', 3, [['T.fuellung.max', '+', 45, 'Stuffing']]],
+    ['arme', 0, 'Paws', 'Longer Arms', 'Paws reach 0.5 m further', 2, [['T.tatze.weite', '+', 0.5, 'Reach', ' m']]],
+    ['faden', 0, 'Stuffing', 'Good Thread', 'Stitch Up is ready 20% sooner', 2, [['T.flicken.abklingen', '*', -0.2, 'Stitch Up', ' s']]],
+    ['takt', 1, 'Paws', 'Left, Right', 'Swing 10% faster', 2, [['T.tatze.pause', '/', 0.1, 'Seconds per swing', ' s']]],
+    ['ruhe', 1, 'Stuffing', 'Quick Recovery', 'Stuffing comes back 1 s sooner after a fight and 25% faster', 2, [['T.fuellung.ruhe', '+', -1, 'Quiet time needed', ' s'], ['T.fuellung.zurueck', '*', 0.25, 'Stuffing', ' /s']]],
+    ['bauch', 1, 'Hugs', 'Softer Belly', 'Caught shots cost 25% less stuffing', 2, [['T.schutz.anteil', '*', -0.25, 'Stuffing lost per shot', '%']]],
+    ['weit', 1, 'Hugs', 'Wide Embrace', 'Protector catches shots 0.7 m further out', 2, [['T.schutz.radius', '+', 0.7, 'Protector reach', ' m']]],
+    ['druck', 2, 'Hugs', 'Bear Hug', 'Big Hug squeezes and throws 40% harder', 2, [['T.knuddler.drueckt', '*', 0.4, 'Squeeze damage'], ['T.knuddler.schaden', '*', 0.4, 'Throw damage']]],
+    ['plumps', 2, 'Stuffing', 'Belly Flop', 'Soft landings hit twice as hard and 40% wider', 1, [['T.landung.schaden', '*', 1, 'Landing damage'], ['T.landung.radius', '*', 0.4, 'Landing radius', ' m']]],
+    ['naht', 3, 'Stuffing', 'Double Seam', 'Stuffing takes 15% more of every hit', 1, [['T.fuellung.anteil', '+', 0.15, 'Taken by the stuffing', '%']]],
+    ['naehen', 3, 'Stuffing', 'Mia Showed Me', 'Stitch Up fills him completely and heals half as much again', 1, [['T.flicken.fuellung', '+', 0.4, 'Stuffing sewn in', '%'], ['T.flicken.leben', '*', 0.5, 'Health']]],
+    ['gross', 3, 'Paws', 'Bedtime Can Wait', 'Nobody Hurts You lasts 3 s longer', 1, [['T.ulti.dauer', '+', 3, 'Nobody Hurts You', ' s']]],
+    ['stampf', 4, 'Paws', 'The Street Shakes', 'As a giant his paws hit 60% harder and 30% wider', 1, [['T.ulti.stampfSchaden', '*', 0.6, 'Giant paw damage'], ['T.ulti.stampfRadius', '*', 0.3, 'Giant paw radius', ' m']]],
+    ['niemand', 4, 'Hugs', 'Nobody Means Nobody', 'Protector reaches half as far again and caught shots cost half', 1, [['T.schutz.radius', '*', 0.5, 'Protector reach', ' m'], ['T.schutz.anteil', '*', -0.5, 'Stuffing lost per shot', '%']]],
+  ],
 };
 export const HELDENKARTEN = Object.entries(L).flatMap(([held, K]) => K.map(([id, rang, gruppe, name, text, max, w]) => ({ id: `${held}_${id}`, held, rang, gruppe, name, text, max, b: {}, w })));
 
@@ -120,7 +138,7 @@ export function werteMit(held, stufen, plus = {}) {
 export function wendeHeld(held, stufen, plus = {}, tempo = 0) {
   zurueck(); if (!TABELLE[held]) return;
   for (const [pfad, q] of werteMit(held, stufen, plus)) { const [o, z] = teile(held, pfad); alt.push([o, z, o[z]]); o[z] = q.neu; }
-  if (tempo) for (const pfad of { ballast: ['T.gehen.tempo', 'T.lauf.max'], patch: ['T.lauf', 'T.renn'], chalk: ['T.lauf', 'T.renn'] }[held] || []) { const [o, z] = teile(held, pfad); alt.push([o, z, o[z]]); o[z] *= 1 + tempo; }
+  if (tempo) for (const pfad of { ballast: ['T.gehen.tempo', 'T.lauf.max'], patch: ['T.lauf', 'T.renn'], chalk: ['T.lauf', 'T.renn'], button: ['T.renn'] }[held] || []) { const [o, z] = teile(held, pfad); alt.push([o, z, o[z]]); o[z] *= 1 + tempo; }
 }
 const schreib = (v, e) => {
   if (e === '?') return v ? 'yes' : 'no';
@@ -147,9 +165,12 @@ export const GRUPPENBILD = {
   Shapes: '<path d="M2 8l9 5 6-10 1 9 4 1-5 3-5 5-3-6z" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linejoin="round"/><path d="M11 13l7-1" stroke="currentColor" stroke-width="1.800"/>',
   Spray: '<path d="M7 9h8v12H7zM9 9V6h4v3" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/><path d="M16 5l1-.5M17 7.500h1.500M20 3l1.200-.8M20.500 7.500H22M20 11l1.200.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   Drawings: '<path d="M4 20l1-5L16.500 3.500l4 4L9 19z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/><path d="M13 21h8" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>',
+  Paws: '<circle cx="12" cy="15.500" r="5" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M4.500 10v.2M9 5.500v.2M15 5.500v.2M19.500 10v.2" stroke="currentColor" stroke-width="4.200" stroke-linecap="round"/>',
+  Stuffing: '<path d="M7 18a4 4 0 0 1-.500-7.900A5 5 0 0 1 16 8.500a4.500 4.500 0 0 1 1 9.500z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/>',
+  Hugs: '<path d="M12 20C5 15.500 3 12.500 3 9a4.500 4.500 0 0 1 9-1 4.500 4.500 0 0 1 9 1c0 3.500-2 6.500-9 11z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/>',
   Doodle: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M7.500 14.500q4.500 4.500 9 0M8.500 8v2M15.500 8v2" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>',
 };
-const FARBE = { ballast: ['#1b2647', '#ffb21f'], patch: ['#123a3a', '#4fe0b0'], ori: ['#3a1220', '#ff6a50'], chalk: ['#152a4a', '#2fd6c8'] };
+const FARBE = { ballast: ['#1b2647', '#ffb21f'], patch: ['#123a3a', '#4fe0b0'], ori: ['#3a1220', '#ff6a50'], chalk: ['#152a4a', '#2fd6c8'], button: ['#4a1d12', '#f2a53c'] };
 const NACH = new Map(HELDENKARTEN.map((k, i) => [k.id, [k, i]]));
 export const heldenZeichen = (id) => (NACH.has(id) ? GRUPPENBILD[NACH.get(id)[0].gruppe] : '');
 // the picture on the card: the hero's own poster behind a burst in his colour, the sign of the group large on top

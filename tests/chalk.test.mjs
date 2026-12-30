@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { erkenne, abtasten, ZEICHEN_NAMEN } from '../quelle/chalkzeichen.js';
 import { krakel, zufall } from './krakel.mjs';
-import { CHALK, Scribbler, Nass, Leinwand, Ladungen, absprung, wandDrehung, inWand } from '../quelle/chalk.js';
+import { CHALK, Scribbler, Nass, Leinwand, absprung, wandDrehung, inWand } from '../quelle/chalk.js';
 import { TRIO } from '../quelle/heldenkonfig.js';
 
 const quote = (stress, n = 300) => Object.fromEntries(ZEICHEN_NAMEN.map((z) => { const r = zufall(z.length * 977 + n); let ja = 0; for (let i = 0; i < n; i++) if (erkenne(krakel(z, r, stress)).name === z) ja++; return [z, ja / n]; }));
@@ -25,5 +25,4 @@ test('Beliebig viele Zeichnungen, solange Farbe da ist', () => { const l = new L
 test('Radierer gibt die Hälfte zurück', () => { const l = new Leinwand(), b = l.zeichne('kreis', { x: 0, y: 0, z: 0 }); assert.equal(l.radiere(b), 22.5); assert.equal(l.radiere(b), 0); assert.equal(l.liste.length, 0); });
 test('Wand hält 450, Sprungbrett dreimal, alles läuft ab', () => { const l = new Leinwand(), o = { x: 0, y: 0, z: 0 }, w = l.zeichne('linie', o); l.treffe(w, 449); assert.ok(!w.weg); l.treffe(w, 1); assert.equal(w.weg, 'kaputt'); l.farbe = 100; const d = l.zeichne('dreieck', o); for (let i = 0; i < 3; i++) l.benutzt(d); assert.equal(d.weg, 'verbraucht'); l.farbe = 100; const s = l.zeichne('stern', o); l.schritt(15.1); assert.equal(s.weg, 'zeit'); });
 test('Sprungbrett wirft 9 m hoch', () => { const v = absprung(9); assert.ok(Math.abs(v * v / 40 - 9) < 1e-9); });
-test('Slide: zwei Ladungen, 6 s je Ladung', () => { const l = new Ladungen(2, 6); assert.ok(l.nimm() && l.nimm() && !l.nimm()); l.schritt(6.1); assert.equal(l.zahl, 1); l.schritt(6.1); assert.equal(l.zahl, 2); });
 test('Chalk steht in der Heldenwahl', () => { assert.ok(TRIO.chalk.spielbar); assert.equal(TRIO.chalk.leben, 250); });

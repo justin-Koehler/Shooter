@@ -1,9 +1,12 @@
 // Chalk im Spiel: verbindet die Regeln (chalk.js, chalkzeichen.js) mit Eingabe, Gefecht, Ton und Bild. Schnittstelle: heldenspiel.js
 import * as THREE from 'three';
 import { clone as klone } from 'three/addons/utils/SkeletonUtils.js';
-import { CHALK, ARTEN_C, Scribbler, Nass, Leinwand, Ladungen, Probe, absprung, wandDrehung, inWand, aufbau } from './chalk.js';
+import { CHALK, ARTEN_C, Scribbler, Nass, Leinwand, Probe, absprung, wandDrehung, inWand, aufbau } from './chalk.js';
 import { erkenne, weglaenge, ERKENNUNG } from './chalkzeichen.js';
+import { Surf } from './chalksurf.js';
+import { seite } from './patchhaft.js';
 import { trifftKuppel } from './patch.js';
+import { GRENZE } from './plan.js';
 import { schraegerKasten } from './kollision.js';
 import { Chalkbild } from './chalkbild.js';
 import { Doodle, DOODLE } from './doodle.js';
@@ -14,7 +17,7 @@ const WEISS = [0.95, 0.93, 0.86], klemm = (x, a = 0, b = 1) => Math.max(a, Math.
 
 export function baueChalk(c) {
   const { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, schuss, raum, scene, handy } = c, k = spieler.k;
-  const blatt = new Leinwand(), waffe = new Scribbler(blatt), nass = new Nass(), gleiten = new Ladungen(CHALK.slide.ladungen, CHALK.slide.abklingen), probe = new Probe();
+  const blatt = new Leinwand(), waffe = new Scribbler(blatt), nass = new Nass(), surf = new Surf(), probe = new Probe();
   const bild = new Chalkbild({ schuss, scene, handy });
   let geholt = false; const hole = () => { if (geholt) return; geholt = true; for (const [n, tu] of [['chalk_ego', (t) => bild.ego.setze(t)], ['chalk_doodle', (t) => { const w = Object.values(t)[0], rein = klone(w); rein.traverse((o) => { if (o.isMesh) o.material = o.material.clone(); }); bild.kleinTeile = () => ({ w: rein }); bild.doodleBild.setze(t); }]]) c.modelle.bemalt(n).then(tu).catch((e) => { geholt = false; console.warn(n, e); }); };   // die gemalten Modelle laden erst, wenn jemand Chalk spielt
   const S = () => gefecht.schlacht;
@@ -30,7 +33,7 @@ export function baueChalk(c) {
   function schiesse() {
     blick(); gefecht.zielhilfe(_o, _d); const s = 0.003 + Math.min(0.01, spieler.tempo * 0.001); _d.x += (Math.random() - 0.5) * s; _d.y += (Math.random() - 0.5) * s; _d.z += (Math.random() - 0.5) * s; _d.normalize();
     farbNr = (farbNr + 1) % 3; const F = { p: _o.clone(), d: _d.clone(), t: 0, farbe: farbNr, ab: V() }; bild.muendung(kamera, F.ab).sub(_o); schuesse.push(F); if (schuesse.length > 24) schuesse.shift();
-    bild.kick = 1; schuss.stoss(0.5); if (klang.ctx) klang.wumms(0.6, 1.15); stoss(0.07, 2300 + farbNr * 350, 0.28, 'bandpass', 1.1); ton('sine', 420 + farbNr * 60, 170, 0.07, 0.14);
+    bild.kick = 1; schuss.stoss(0.5); stoss(0.07, 2300 + farbNr * 350, 0.28, 'bandpass', 1.1); ton('sine', 420 + farbNr * 60, 170, 0.07, 0.14);
   }
   const schaden = (w, r) => CHALK.scribbler.schaden * (r && (r.kopf || r.kern) ? CHALK.scribbler.kopf / (r.kopf && r.g.a.kopf > 0 ? r.g.a.kopf : 1) : 1);
   function fliege(dt) {
@@ -190,18 +193,42 @@ export function baueChalk(c) {
   }
   function farbspritzer(x, y, z, r) { for (let i = 0; i < 12; i++) { const w = i * 0.524 + Math.random() * 0.4, l = r * (0.35 + 0.65 * Math.random()), a = x + Math.cos(w) * l, e = z + Math.sin(w) * l; bild.klecks(_q.set(a, boden(a, y + 0.6, e) + 0.022, e), OBEN, i % 3, 0.35 + Math.random() * 0.6); } }
 
-  // ---------- Slide, Radierer, Schlag
-  function slide() {
-    if (!gleiten.nimm()) { klang.leer(); return; } const G = CHALK.slide; spieler.ausweichen(G.weit / G.dauer, G.dauer, true); spurOrt = null; bild.spurNeu(); spieler.fovKick = 5; stoss(0.3, 1500, 0.3, 'bandpass', 0.7); ton('sine', 300, 620, 0.2, 0.1); bild.gleite();
+  // ---------- Paint Surf, Radierer, Schlag
+  const wohin = (vor, seit) => (Math.hypot(vor, seit) < 0.2 ? spieler.gier : spieler.gier + Math.atan2(-seit, vor));
+  function surfen() {
+    if (surf.an) return; if (!surf.start(blatt, wohin(eingabe.vor, eingabe.seit), Math.hypot(spieler.vx, spieler.vz))) { klang.leer(); bild.zuWenig(null); anzeige.hinweis('Out of paint', 0.9); return; }
+    spurOrt = null; bild.spurNeu(); spieler.fovKick = 6; stoss(0.3, 1500, 0.3, 'bandpass', 0.7); ton('sine', 300, 620, 0.2, 0.1); bild.gleite();
   }
+  function surfWeg() { spieler.kipp = 0; bild.brett(null); if (!surf.an && !surfTon) return; surf.ende(); surfKlang(false); }
+  let surfTon = false; const surfKlang = (an, v = 0) => { surfTon = an; if (klang.ctx) { klang._dauer('chalkBrett', 420, 0.9, an ? 0.05 + 0.012 * v : 0, an && v > 1, 'bandpass', 0.05); klang._dauer('chalkSpray', 5200, 0.7, an ? 0.035 : 0, an, 'highpass', 0.05); } };
+  // eigene Bewegung, solange er fährt (heldenspiel.js: bewege)
+  function fahre(dt, vor, seit, extra) {
+    if (!surf.an) return false; if (spieler.gesperrt || spieler.zug || spieler.flug) { surfWeg(); return false; }
+    const m = { y: k.y + 0.9 }, wand = (x, z) => { const a = raum.strahl(k.x, m.y, k.z, x, 0, z, k.r + 0.75, extra); if (!a || a.kasten.robot) return null; const n = seite(a.kasten, { x: k.x + x * a.t, y: m.y, z: k.z + z * a.t }); return Math.abs(n.y) < 0.3 ? { t: a.t, n } : null; };
+    const bemalt = spur.some((s) => s.rest < CHALK.surf.spur - 0.8 && Math.hypot(s.x - k.x, s.z - k.z) < CHALK.surf.breit && Math.abs(s.y - k.y) < 1.2);
+    const r = surf.schritt(dt, { haelt: eingabe.haelt('umschalt'), sprung: eingabe.war('sprung'), ziel: wohin(vor, seit), nick: spieler.nick }, k, blatt, { wand, bemalt });
+    for (const w of r.was) SURFT[w](); if (!surf.an) { spieler.kipp = 0; bild.brett(null); return false; }
+    const an = surf.wand && surf.wand.n; spieler.kipp = an ? 0.24 * Math.sign(an.x * Math.cos(spieler.gier) - an.z * Math.sin(spieler.gier) || 1) * -1 : surf.lehnt * 0.13; bild.brett({ x: k.x, y: k.y, z: k.z, gier: surf.richtung, lehnt: surf.lehnt, n: an });
+    if (r.vy !== undefined) { k.vy = r.vy + 20 * dt; if (r.vy > 0) k.boden = false; }
+    const x0 = k.x, z0 = k.z; spieler.vx = r.vx; spieler.vz = r.vz; raum.bewege(k, r.vx * dt, r.vz * dt, dt, extra, GRENZE);
+    const v = Math.hypot(k.x - x0, k.z - z0) / Math.max(dt, 1e-4); if (!surf.wand && surf.t > 0.1 && v < surf.v * 0.4) surf.v = Math.max(3, surf.v * 0.8);   // gegen eine Wand: das Brett verliert Fahrt
+    spieler.fovKick = Math.max(spieler.fovKick, 4); surfKlang(k.boden || !!surf.wand, v);
+    if (surf.wand) { const n = surf.wand.n; if (!spurOrt || Math.hypot(k.x - spurOrt.x, k.y - spurOrt.y, k.z - spurOrt.z) > 0.45) { spurOrt = { x: k.x, y: k.y, z: k.z }; farbNr = (farbNr + 1) % 3; bild.klecks(_q.set(k.x - n.x * k.r, k.y + 0.35, k.z - n.z * k.r), _n.set(n.x, 0, n.z), farbNr, 0.45 + Math.random() * 0.25, CHALK.surf.spur); } }
+    return true;
+  }
+  const SURFT = {
+    ende: () => { surfKlang(false); spieler.schwungUhr = 0.35; }, leer: () => { surfKlang(false); klang.leer(); bild.zuWenig(null); anzeige.hinweis('Out of paint', 0.9); },
+    sprung: () => { ton('triangle', 260, 620, 0.14, 0.14); stoss(0.08, 900, 0.25, 'lowpass', 0.8); }, wand: () => { spurOrt = null; stoss(0.16, 700, 0.3, 'bandpass', 0.8); beben(0.12); }, wandende: () => { bild.spurNeu(); spurOrt = null; },
+    abstoss: () => { spurOrt = null; bild.spurNeu(); beben(0.15); spieler.fovKick = 6; ton('triangle', 300, 900, 0.18, 0.16); schuss.funkenWurf(_p.set(k.x, k.y + 0.4, k.z), OBEN, 18, FARBEN[farbNr], 6); },
+  };
   function spurSchritt(dt) {
-    if (spieler.dash > 0 && k.boden) { bild.spur(k.x, k.y, k.z, CHALK.slide.spur); if (!spurOrt || Math.hypot(k.x - spurOrt.x, k.z - spurOrt.z) > 0.7) { spurOrt = { x: k.x, z: k.z }; spur.push({ x: k.x, y: k.y, z: k.z, rest: CHALK.slide.spur }); for (const s of [-1, 1]) if (Math.random() < 0.7) { const w = spieler.gier + s * 1.57 + (Math.random() - 0.5), l = 0.95 + Math.random() * 0.8, a = k.x - Math.sin(w) * l, e = k.z - Math.cos(w) * l; bild.klecks(_q.set(a, boden(a, k.y + 0.4, e) + 0.02, e), OBEN, s > 0 ? 0 : 1, 0.07 + Math.random() * 0.13, CHALK.slide.spur * 0.8); } } }
+    if (surf.an && k.boden) { bild.spur(k.x, k.y, k.z, CHALK.surf.spur); if (!spurOrt || Math.hypot(k.x - spurOrt.x, k.z - spurOrt.z) > 0.7) { spurOrt = { x: k.x, z: k.z }; spur.push({ x: k.x, y: k.y, z: k.z, rest: CHALK.surf.spur }); for (const s of [-1, 1]) if (Math.random() < 0.7) { const w = spieler.gier + s * 1.57 + (Math.random() - 0.5), l = 0.95 + Math.random() * 0.8, a = k.x - Math.sin(w) * l, e = k.z - Math.cos(w) * l; bild.klecks(_q.set(a, boden(a, k.y + 0.4, e) + 0.02, e), OBEN, s > 0 ? 0 : 1, 0.07 + Math.random() * 0.13, CHALK.surf.spur * 0.8); } } }
     for (let i = spur.length - 1; i >= 0; i--) if ((spur[i].rest -= dt) <= 0) spur.splice(i, 1);
     if (!spur.length && !klebt.size) return;
-    for (const g of S().gegner) { const da = g.leben > 0 && !g.a.flug && spur.some((s) => Math.hypot(s.x - g.k.x, s.z - g.k.z) < CHALK.slide.breit + g.a.r * 0.5 && Math.abs(s.y - g.k.y) < 1); if (da && !klebt.has(g)) { klebt.add(g); g.tempoF = (g.tempoF || 1) * CHALK.slide.bremse; } else if (!da && klebt.has(g)) loese(g); }
+    for (const g of S().gegner) { const da = g.leben > 0 && !g.a.flug && spur.some((s) => Math.hypot(s.x - g.k.x, s.z - g.k.z) < CHALK.surf.breit + g.a.r * 0.5 && Math.abs(s.y - g.k.y) < 1); if (da && !klebt.has(g)) { klebt.add(g); g.tempoF = (g.tempoF || 1) * CHALK.surf.bremse; } else if (!da && klebt.has(g)) loese(g); }
     for (const g of klebt) if (g.leben <= 0) klebt.delete(g);
   }
-  function loese(g) { klebt.delete(g); g.tempoF = (g.tempoF || 1) / CHALK.slide.bremse; }
+  function loese(g) { klebt.delete(g); g.tempoF = (g.tempoF || 1) / CHALK.surf.bremse; }
   function radiere() {
     if (radUhr > 0) { klang.leer(); return; } const R = CHALK.radierer; radUhr = R.abklingen; wischt = R.zeit; bild.radiere(); klang.schwung(true); stoss(0.28, 1100, 0.3, 'bandpass', 0.5); blick();
     let best = null, wert = 0.965; for (const b of blatt.liste) { const y = b.y + (b.art === 'linie' ? 1.2 : b.art === 'kreis' ? 1.5 : 0.2), x = b.x - _o.x, h = y - _o.y, z = b.z - _o.z, l = Math.hypot(x, h, z) || 1, a = b.kasten ? raum.strahl(_o.x, _o.y, _o.z, _d.x, _d.y, _d.z, R.eigenWeit, [b.kasten]) : null, w = a && a.kasten === b.kasten ? 2 : l > R.eigenWeit ? 0 : (x * _d.x + h * _d.y + z * _d.z) / l; if (w > wert) { wert = w; best = b; } }
@@ -217,18 +244,20 @@ export function baueChalk(c) {
     klang.faust(false); c.halt(0.045); beben(0.25); anzeige.treffer(false, L.some((x) => x.tot)); for (const x of L) { schuss.funkenWurf(x.punkt, OBEN, 16, FARBEN[1], 7); bild.klecksAn(x.g, 1); if (x.g.leben > 0 && nass.treffer(x.g, true)) markiert(x.g); }
   }
 
-  function raeume() { if (malt) beende(false); eingabe.strich = null; blatt.raeume(); melde(); gefecht.heldKaesten.length = 0; schuesse = []; spur = []; for (const g of [...klebt]) loese(g); nass.neu(); lockeAus(); doodle = klein = null; sterne = []; bild.leeren(); kratzen(false); wischt = 0; }
+  function raeume() { surfWeg(); if (malt) beende(false); eingabe.strich = null; blatt.raeume(); melde(); gefecht.heldKaesten.length = 0; schuesse = []; spur = []; for (const g of [...klebt]) loese(g); nass.neu(); lockeAus(); doodle = klein = null; sterne = []; bild.leeren(); kratzen(false); wischt = 0; }
   const melde = () => { for (const e of blatt.ereignisse()) TU[e.typ](e); };
 
   return {
-    waffe, blatt, nass, gleiten, probe, ansicht: bild, nahkampf: false, baue, platz, get malt() { return malt; }, get schuesse() { return schuesse; }, get doodle() { return doodle; }, get klein() { return klein; }, laden(x = 1) { voll = x; },
-    neu(ganz) { raeume(); waffe.neu(); blatt.neu(); gleiten.neu(); if (ganz) { probe.neu(); voll = 0; } summe = S().schadenSumme; nahUhr = radUhr = 0; held.schirm = null; schuss.tritt = 0; hole(); bild.zeige(true); },
-    aufraeumen(grund) { if (grund === 'pause') { kratzen(false); if (malt) beende(false); return; } raeume(); if (grund === 'wechsel') bild.zeige(false); },
+    waffe, blatt, nass, surf, probe, ansicht: bild, nahkampf: false, baue, platz, get malt() { return malt; }, get schuesse() { return schuesse; }, get doodle() { return doodle; }, get klein() { return klein; }, laden(x = 1) { voll = x; },
+    neu(ganz) { raeume(); waffe.neu(); blatt.neu(); if (ganz) { probe.neu(); voll = 0; } summe = S().schadenSumme; nahUhr = radUhr = 0; held.schirm = null; schuss.tritt = 0; hole(); bild.zeige(true); },
+    aufraeumen(grund) { if (grund === 'pause') { kratzen(false); surfWeg(); if (malt) beende(false); return; } raeume(); if (grund === 'wechsel') bild.zeige(false); },
+    bewege: fahre,
     schritt(dt, darf) {
-      nahUhr -= dt; radUhr = Math.max(0, radUhr - dt); spruch -= dt; gleiten.schritt(dt);
+      if (!darf) surfWeg();
+      nahUhr -= dt; radUhr = Math.max(0, radUhr - dt); spruch -= dt;
       eingabe.war('nachladen'); const um = eingabe.war('umschalt') | eingabe.war('ausweichen'), kraft = eingabe.war('kraft'), nah = eingabe.war('nahkampf'), ulti = eingabe.war('super');
       zeichnen(dt, darf); for (const t of ['waffe1', 'waffe2', 'waffeRad']) eingabe.war(t);
-      if (darf) { if (um) slide(); if (kraft) radiere(); if (nah && nahUhr <= 0) schlag(); }
+      if (darf) { if (um) surfen(); if (kraft) radiere(); if (nah && nahUhr <= 0) schlag(); }
       spieler.ruhig = !!(darf && !malt && eingabe.feuer);
       for (const e of waffe.schritt(dt, { feuer: darf && eingabe.feuer && !malt && nahUhr < CHALK.tag.pause - 0.35 })) { if (e === 'schuss') schiesse(); else { klang.leer(); bild.zuWenig(null); anzeige.hinweis('Out of paint', 0.9); } }
       meisterwerk(dt, darf && ulti); fliege(dt); blatt.schritt(dt); melde(); arbeite(dt); wische(dt); spurSchritt(dt); melde();
@@ -238,7 +267,7 @@ export function baueChalk(c) {
     anzeige() {
       return {
         munition: { zahl: '', max: 0, knapp: blatt.farbe < 15, balken: 0 },
-        chips: [{ a: klemm(blatt.farbe / B.dreieck.kosten), an: !!malt }, { a: gleiten.anteil, an: spieler.dash > 0, n: gleiten.zahl }, { a: 1 - radUhr / CHALK.radierer.abklingen, an: wischt > 0 }],
+        chips: [{ a: klemm(blatt.farbe / B.dreieck.kosten), an: !!malt }, { a: klemm(blatt.farbe / 15), an: surf.an }, { a: 1 - radUhr / CHALK.radierer.abklingen, an: wischt > 0 }],
         ulti: ultiStand(), spalt: malt ? 30 : 10 + Math.min(6, spieler.tempo * 0.5), laedt: 0,
       };
     },

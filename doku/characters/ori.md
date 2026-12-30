@@ -49,7 +49,16 @@ Paper Cut: Papierklingen, Fächer im Nahkampf.
 Crease, Unfold, Paper Plane, A Thousand Shapes, Fold, SENBAZURU. Texte: `quelle/heldenkonfig.js`. Diese Fähigkeiten bleiben unverändert, es kommen keine neuen dazu. Bild und Bewegung dazu dürfen besser werden (Lesart).
 
 ## Animationen
-Ruhe: Papierformen lenken, Blatt falten. Lauf: fließend. Haltung: aufrecht. Vorhanden: Faltritual (`quelle/orifaltung.js`), Gang, Wind (`quelle/orifigur.js`). Dazu Stand- und Kampfpose, Sen als Begleiter. Offen: Landen, Nachladen, wenig Leben, Verwandlung zur Ultimate, Drache mit Video der ganzen Ultimate (nur Entwurf, nie gezeichnet).
+Ruhe: Papierformen lenken, Blatt falten. Lauf: fließend. Haltung: aufrecht. Vorhanden: Faltritual (`quelle/orifaltung.js`), Gang, Wind (`quelle/orifigur.js`). Gebaut, Justins Urteil offen: neuer Drache SENBAZURU mit Video der ganzen Ultimate (Abschnitt unten). Dazu Stand- und Kampfpose, Sen als Begleiter. Offen: Landen, Nachladen, wenig Leben, Verwandlung zur Ultimate.
+
+## Drache SENBAZURU
+Vorgabe: Justin, 30.12., 10:54 (alter Drache: 5 von 10). Nur Aussehen, Bewegung, Klang und Umgebung sind neu. Schaden, Dauer, Breite, Tempo, Ladung und Steuerung in `quelle/ori.js` sind unverändert, auf jeder Grafikstufe (`tests/oridrache.test.mjs`).
+
+- **Figur** (`quelle/oridrache.js`): alles aus gefalteten Flächen im Code, kein Modell im Download. Kopf 20 % größer als vorher, Goldhörner, dreilagige Ohren, Schnurrhaare, beweglicher Kiefer mit Zahnreihen, Goldglut im Rachen, leuchtender Kranich auf der Stirn. Mähne außen elfenbein, innen dunkelrot. Schuppen, roter Rückenkamm, Bauchplatten, vier Beine, Schwanzbänder, keine Flügel. Zwei Netze, der Leib biegt sich auf der Grafikkarte. „Rote Kristallfaltungen“ am Rücken sind wegen der festen Regel als Papierfalten gebaut.
+- **Ablauf** (`quelle/oriulti.js`): Beschwörung nach Justins Zeitplan (Zahlen: `ABLAUF`), Leib entsteht aus dem Schwarm, Ende als Schwarm in den Himmel, ein roter Kranich setzt sich auf die linke Schulter. Mengen je Stufe: `MENGE`.
+- **Umgebung**: Zeitungen, Laub, Markisen und Bäume im Fahrtwind, Tonnen kippen, Schaufenster reißen, Spritzer über Wasser, Papierstreifen um getroffene Gegner, goldene Faltlinien am Boden.
+- **Lesarten**: Während der Beschwörung fliegt der Kopf schon, weil der Drache nach den Regeln sofort startet; er blickt dabei zu Ori zurück. Nahe an der Kamera fehlen einzelne Papierflächen, damit Ziele sichtbar bleiben. Beim Erscheinen ist der Kopf kurz bis zu 35 % größer, die Trefferbreite bleibt.
+- **Prüfen**: `node werkzeuge/drachenschau.mjs` (Figur allein), `node werkzeuge/drachenfilm.mjs` (ganze Ultimate Bild für Bild im Spiel).
 
 ## Weltinteraktionen
 Sechs Stadt-Interaktionen gebaut, aber nur auf `claude/project-thread-7iuucc`. Ideen: [Synergy](../synergy.md).

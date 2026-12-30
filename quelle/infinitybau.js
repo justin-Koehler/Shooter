@@ -66,7 +66,7 @@ const ORT = {};
   for (let k = 0; k < 40; k++) for (const f of FUSIONEN) for (const g of FUSIONEN) if (f !== g) { const p = ORT[f.id], q = ORT[g.id], d = Math.hypot(p[0] - q[0], p[1] - q[1]) || 1; if (d < 74) { p[0] += (p[0] - q[0]) / d * 4 + 0.5; p[1] += (p[1] - q[1]) / d * 4; } }
 }
 const HELD = '<path d="M-19 5a19 19 0 0 1 38 0zM-26 5h52v5h-52z" fill="#d8352a"/><path d="M-6-17h12v15H-6z" fill="#ffc53d"/><text y="-5" text-anchor="middle" style="font-size:13px;fill:#101725;stroke:none">9</text><path d="M-14 10h28v6q0 11-14 13-14-2-14-13z" fill="#1c2a4a"/><path d="M-11 13h22" stroke="#ff9a3d" stroke-width="4"/>';
-const KOPF = { ballast: ['#ffb21f', 'B'], patch: ['#4fe0b0', 'P'], ori: ['#ff6a50', 'O'], chalk: ['#2fd6c8', 'C'] };
+const KOPF = { ballast: ['#ffb21f', 'B'], patch: ['#4fe0b0', 'P'], ori: ['#ff6a50', 'O'], chalk: ['#2fd6c8', 'C'], button: ['#f2a53c', 'B'] };
 // the other heroes: their own cards on two rings, the general ones among them
 function heldenStern(stufen, held) {
   const K = kartenFuer(held).filter((k) => !k.einzig), [farbe, wort] = KOPF[held] || ['#ffffff', '?'], hat = (k) => stufen[k.id] > 0; let l = '', t = '';
@@ -100,5 +100,5 @@ export function domaene(stufen, held = 'funke') {
   for (const g of GRUPPEN) { const n = KARTEN.filter((k) => k.gruppe === g).reduce((s, k) => s + (stufen[k.id] || 0) * (1 + k.rang), 0); if (n > bn) { bn = n; b = g; } }
   return b ? DOMAENE[b] : 'none yet';
 }
-// the name of the reality behind the portal: the same for the same seed and level
+// the name of the reality of a level: the same for the same seed and level
 export const realitaet = (seed, ebene) => `NY-${String((seed * 31 + ebene * 197) % 9973).padStart(4, '0')}`;

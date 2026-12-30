@@ -7,6 +7,7 @@ import { alsObjekt } from './modelle.js';
 import { auto } from './szenenteile.js';
 import { zeichne } from './offenzeichen.js';
 
+const DRINNEN = [[45, 49.5], [50.8, 49.6], [43, 52.5], [50.5, 53.6], [45, 56], [52.4, 57], [41.6, 49.8], [48.8, 56.6]];   // clear of the truck in the left bay and of the columns
 export const klemm = (x) => Math.max(0, Math.min(1, x)), weich = (x) => x * x * (3 - 2 * x);
 const MANTEL = [0x8a5a3a, 0x3f6f86, 0x7a3a4a, 0x4f7a52, 0x6a5a8a, 0xb07a3a, 0x3a4a6a];
 const ZUNGE_V = `attribute vec4 aOrt; uniform vec3 uFuss; uniform float uGross; varying vec2 vU; varying float vS;
@@ -68,9 +69,20 @@ export class Offenbild {
     if (d) this.zu.set(h.id, d); return d;
   }
   stand(h) { const d = this.zu.get(h.id); if (d) d.stand = h.stand; }
+  // the rescued go through the free right-hand gate into the station and stay there (mission 2)
+  inDieWache(d, tempo = 2.1) {
+    const n = this.drin = ((this.drin ?? -1) + 1) % DRINNEN.length, weg = [[49.2, 42.4], [49.2, 47], DRINNEN[n]]; let i = 0; d.gruppe = 'drinnen';
+    const weiter = () => { if (i < weg.length) this.geht(d, weg[i++], tempo, weiter); else { d.fig.userData.gehe && d.fig.userData.gehe(0); this.steht(d); } }; weiter();
+  }
+  // an axe in the right hand
+  axt(f) {
+    const arm = f.children[0].teil && f.children[0].teil.arm_r; if (!arm) return; const o = new THREE.Group(), stiel = kiste(0.05, 0.05, 0.72, stoff('#7a5030', 0.7)), kopf = kiste(0.07, 0.26, 0.14, stoff('#c8382c', 0.35, 0.5)), schneide = kiste(0.04, 0.08, 0.15, stoff('#e4e8ee', 0.25, 0.8));
+    stiel.position.z = -0.26; kopf.position.set(0, -0.07, -0.56); schneide.position.set(0, -0.23, -0.56); o.add(stiel, kopf, schneide); o.position.set(0, -0.6, 0); o.name = 'axt'; arm.add(o);
+  }
   fertig(h, nach = null) {
     const d = this.zu.get(h.id); if (!d) return; this.zu.delete(h.id); d.gruppe = 'nach';
-    if (d.fig) { if (h.was === 'schweber') { d.fig.rotation.set(0, d.fig.rotation.y, 0); this.ort(d.fig, h.x, h.z, d.fig.rotation.y); } this.geht(d, nach || [h.x + 14 * Math.sin(h.id), h.z + 14 * Math.cos(h.id)], h.was === 'kind' ? 2.8 : 2.1); }
+    if (d.fig && nach === 'wache') { this.inDieWache(d, h.was === 'kind' ? 2.8 : 2.1); }
+    else if (d.fig) { if (h.was === 'schweber') { d.fig.rotation.set(0, d.fig.rotation.y, 0); this.ort(d.fig, h.x, h.z, d.fig.rotation.y); } this.geht(d, nach || [h.x + 14 * Math.sin(h.id), h.z + 14 * Math.cos(h.id)], h.was === 'kind' ? 2.8 : 2.1); }
     else if (d.lampe) { d.lampe.material.color.setRGB(0.4, 3, 0.9); d.gruppe = h.gruppe; }
     else if (h.was === 'truemmer') { const o = d.o, y0 = o.position.y; d.t = 0; d.lauf = (q, dt) => { q.t += dt; o.position.y = y0 - weich(klemm(q.t / 0.7)) * 1.4; if (q.t > 0.7) this.weg(d); }; }
     else { const u = d.o; d.t = 0; const alt = d.lauf; d.lauf = (q, dt) => { q.t += dt; q.stand = 1; if (alt) alt(q, dt); if (q.t > 0.6) this.weg(d); }; u.visible = true; }

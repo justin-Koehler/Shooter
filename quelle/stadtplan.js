@@ -8,6 +8,7 @@ import { GAENGE_GA, STRASSE_GA, ECKE_RUND } from './stadt_grandavenue.js';
 import { UFER_BAEUME, uferX, UZ0, UZ1 } from './stadt_ufer.js';
 import { GEH, BORDSTEIN, HUEGEL, strassenHoehe, schneide, seiten, ohneStueck, versetzt, drin, flaeche } from './gelaende.js';
 import { legeBahn, bahnFrei } from './stadt_bahn.js';
+import { stadtleben, MASS } from './stadt_lebenplan.js';
 
 export const KARTE = { gross: false };                                                // set before anything is built (setzeGross in brooklynplan.js)
 export const GRENZE_S = { x0: -430, x1: 330, z0: -420, z1: 380 };
@@ -180,9 +181,14 @@ export function stadtplan() {
   // the edge of the map and the water: nobody falls in
   const G = GRENZE_S, w = (x0, x1, z0, z1) => kaesten.push({ x0, x1, z0, z1, y0: -2, y1: 26, rand: true });
   w(G.x0 - 1, G.x0, G.z0, G.z1); w(G.x0, G.x1, G.z0 - 1, G.z0); w(G.x0, 150, G.z1, G.z1 + 1); w(G.x1, G.x1 + 1, G.z0, -205); w(250, 330, -205, -204); w(250, 251, -205, -80); w(91, 195.6, -80, -79); w(204.4, 250, -80, -79); w(94, 125.6, 127, 128); w(134.4, 150, 127, 128); for (const [a, b, c] of [[195.6, 204.4, -80], [125.6, 134.4, 127]]) kaesten.push({ x0: a, x1: b, z0: c, z1: c + 1, y0: -2, y1: 6.2, rand: true }); for (const [a, b] of [[127, 276], [278.2, 295], [297.2, 333], [335.2, 380]]) w(150, 151, a, b);
+  // street life before the houses: not on a lamp or tree, not on a carriageway, not on the elevated line's pillars
+  const leben = stadtleben(haeuser, (h) => ARTEN[h.art].w * h.s, viertelBei,
+    (x, z) => bahnFrei(x, z, 'baum') && !aufDiagonale(x, z, 1.5) && !dinge.some((d) => Math.abs(d.x - x) < 1.2 && Math.abs(d.z - z) < 1.2) && !STRASSEN.some(([ax, p, h, v, w]) => { const [q, u] = ax === 'x' ? [x, z] : [z, x]; return Math.abs(q - p) < h + 1.5 && u > v && u < w; }),
+    (x, z) => hoeheBei(x, z) || BORD_S);
+  for (const d of leben.dinge) { const [w, t, h] = MASS[d.art]; kaesten.push(schraegerKasten(d.x, d.z, w, t, -d.a, d.y - 0.3, d.y + h, { ding: true, deckung: h > 0.9 })); }
   const haken = [], knoten = {}, kanten = [], k = (x0, x1, z0, z1, y0, y1, extra = {}) => { kaesten.push({ x0, x1, z0, z1, y0, y1, ...extra }); }, schraeg = (x, z, w, t, a, y0, y1, extra = {}) => { kaesten.push(schraegerKasten(x, z, w, t, -a, y0, y1, extra)); };   // a: rotation.y
   for (const T of TEILE) if (T.plan) { const y = teilHoehe(T); if (!y) { T.plan({ k, schraeg, haken, knoten, kanten, prisma, hoehe: hoeheBei }); continue; } const hk = []; T.plan({ k: (x0, x1, z0, z1, y0, y1, e) => k(x0, x1, z0, z1, y0 + y - (y0 < 0.2 ? 1 : 0), y1 + y, e), schraeg: (x, z, w, t, a, y0, y1, e) => schraeg(x, z, w, t, a, y0 + y - (y0 < 0.2 ? 1 : 0), y1 + y, e), haken: hk, knoten, kanten }); haken.push(...hk.map((q) => ({ ...q, y: q.y + y }))); }
-  return (_s = { eigen, mauern, treppen, haeuser, dinge, kaesten, haken, knoten, kanten, bloecke: BLOECKE, anzahl: kern + 3 });
+  return (_s = { leben, eigen, mauern, treppen, haeuser, dinge, kaesten, haken, knoten, kanten, bloecke: BLOECKE, anzahl: kern + 3 });
 }
 // the network for traffic and people: middle lines with heights every 8 m, crossings, and the pavements as rings round the blocks
 export function verkehrsnetz() {

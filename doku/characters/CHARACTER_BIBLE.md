@@ -24,7 +24,7 @@ Weitere Detailstufen: 55–65 %, 25–35 %, 10–15 % und 3–6 % der Geometrie.
 | Ori | main (PR 68), Justins Urteil steht aus | Mantel, Haare, Gesicht, Hände, Posen | Faltenmenge und Rücken des Mantels, 218 cm mit Haarknoten, Schultern, Unterarme, Gesicht wie Funke, Drache |
 | Ballast | main | Figur V4, Gesicht, sieben Gesten, Seilwinde | Größerer Kopf, Kragen, einzelne Finger, breitere Füße, 144.000 Dreiecke im Menü |
 | Patch | main | Figur, 15 Display-Gesichter, Buddy, Medi, Mech | Feineres Gehäuse, Gelenke, Ausrüstung |
-| Button | PR 31, nicht in main | Spielbar mit allen Fähigkeiten | Fell in größere Büschel, Pfoten, Flicken an der Achsel |
+| Button | PR 31 eingearbeitet, Prüfung offen | Spielbar mit allen Fähigkeiten, Fell in gemalten Büscheln | Pfoten, Schal |
 | Wick, GL!TCH | nur Konzept | | **Pausiert** |
 | Gegner | main | 12 Einheiten und Goliath | Justins neues Urteil |
 
