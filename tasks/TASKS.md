@@ -99,7 +99,7 @@ Die Reihenfolge ist unser Vorschlag.
 | 1 | Ballasts Schildfehler beheben, dann neu abstimmen ([KNOWN_BUGS](KNOWN_BUGS.md)) | nach Upload, behoben auf `claude/project-thread-7iuucc` |
 | 2 | Infinity nur mit den neuen Gegnern (Justin, 15:43), [PAN-018](backlog/PAN-018-infinity-neue-gegner.md) | nach Upload |
 | 3 | Stadt-Interaktionen von Ori und Chalk nach main (`claude/project-thread-7iuucc`) | nach Upload |
-| | Schwerpunkt Spielgefühl (Justin, 15:58): Bewegung, Interaktion, Kampf, Funke und Ballast vollständig. Zehn Schritte in [SPIELGEFUEHL](../doku/gameplay/SPIELGEFUEHL.md), die Punkte 4 bis 6 gehen darin auf | nach Upload |
+| | Schwerpunkt Spielgefühl (Justin, 15:58 und 16:02): Bewegung, Interaktion, Kampf, Funke und Ballast vollständig. Elf Schritte bis zum Zehn-Minuten-Test und danach in [SPIELGEFUEHL](../doku/gameplay/SPIELGEFUEHL.md), die Punkte 4 bis 6 gehen darin auf | nach Upload |
 | 4 | Funkes Waffenhaltung nach Lage (P0 von Justin) | nach Upload |
 | 5 | Prototyp Weltinteraktion mit Ballast und Funke, erster Auftrag [PAN-017](backlog/PAN-017-ballast-fahrzeugschild.md) | nach Upload |
 | 6 | Zerstörung: Aktionen für Ballast und Patch, Speichern beim Verlassen des Viertels | geplant |
