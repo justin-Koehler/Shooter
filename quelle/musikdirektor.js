@@ -53,7 +53,7 @@ export function mischung({ stufe = 0, rang = 0, ulti = false, boss = false }) {
 // layers → files: a merged file is as loud as its loudest layer; the boss file takes the place of the last one if the budget is full
 export function dateiPegel(m, plan) {
   const aus = {};
-  for (const [d, ebenen] of Object.entries(plan.dateien)) aus[d] = Math.max(...ebenen.map((e) => m[e]));
+  for (const [d, ebenen] of Object.entries(plan.dateien)) aus[d] = ebenen.length > 1 && ebenen[0] === 'flaeche' ? 0.55 + 0.45 * m.bass : Math.max(...ebenen.map((e) => m[e]));   // the merged ground: quieter while it is calm
   const an = Object.keys(aus).filter((d) => aus[d] > 0);
   if (an.length > plan.max) { const weg = an.filter((d) => d !== 'boss' && d !== 'schlagzeug').pop(); aus[weg] = 0; }
   return aus;
