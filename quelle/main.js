@@ -39,6 +39,8 @@ import { Wolkendampf } from './wolkendampf.js';
 import { KARTE } from './stadtplan.js';
 import { VIERTELAN, nullTiefe } from './viertelton.js';
 import { Nullstaub } from './nullstaub.js';
+import { Dimensionsriss } from './dimensionsriss.js';
+import { FERN } from './material.js';
 import { Tagesuhr, Stadtwetter, WETTERLAGEN } from './tageszeit.js';
 import { Windlaub } from './windlaub.js';
 import { Laternenlicht } from './laternenlicht.js';
@@ -283,6 +285,11 @@ async function start() {
     himmel.blitz = Math.max(0, himmel.blitz - dt * 3.2);
   };
   W.stadtZeit = (dt) => { if (!stadtTag()) return false; tag.schritt(dt); const l = tag.lage(); himmel.setzeTag(l.von, l.nach, l.k); return true; };
+  // the tear into the other Brooklyn on Fulton Avenue: free city after mission 2 (Story Designer); ?echo=1 opens it for pictures and tests
+  let echoRiss = null; const echoFest = url.get('echo') === '1'; W.risse = (dt = 0, vor = 0) => {
+    const da = brooklyn && !lauf.pause && lauf.art !== 'menue' && (echoFest || !!(offen && offen.stadtFrei)); if (!echoRiss) { if (!da) return null; echoRiss = new Dimensionsriss(scene); }
+    if (vor) echoRiss.vor(vor, kamera); echoRiss.schritt(dt, bild.r, kamera, spiel.stufe, da, { licht: FERN.licht.value, blitze: bild.blitze }); return echoRiss;
+  };
   W.umgebung = (dt = 0) => {
     if (himmel.maler && !dampf) dampf = new Wolkendampf(scene, himmel.maler.u); if (dampf) { const w = lage.jetzt.wind; dampf.schritt(spiel.stufe, w); if (!laub) laub = new Windlaub(scene); laub.schritt(dt, warFrei ? w : 0, dampf.boe.value, himmel.hemi.color, spiel.stufe); }
     if (!laternen && W.ferne && W.ferne.stadt) laternen = new Laternenlicht(scene, [...W.ferne.stadt.plan.dinge.filter((d) => d.art === 'lampe'), ...W.lichter.map((l) => ({ x: l.x, y: 0.15, z: l.z - 1.2, a: 0 }))]); if (laternen) laternen.schritt();
@@ -2551,8 +2558,9 @@ async function start() {
     if (bild.fx.includes('puls')) rissPuls.value = 0.35;
     { const z = (spiel.adernTest || (!imMenue && grossAn())) ? 1 : 0; if (z || adern.value > 0) adern.value = Math.abs(z - adern.value) < 0.01 ? z : adern.value + (z - adern.value) * Math.min(1, dt * 4); }   // ultimate: gold veins over weapon and arms
     if (gegnerLabor) gegnerLabor.schritt(schlacht, kamera);
-    lichtvorrat.schritt(kamera); kontakt.schritt(STUFEN[spiel.stufe].kontakt ? schlacht.gegner : null, kamera);
+    if (echoRiss && !lauf.pause) echoRiss.halte(spieler.k); lichtvorrat.schritt(kamera); kontakt.schritt(STUFEN[spiel.stufe].kontakt ? schlacht.gegner : null, kamera);
     anzeige.randNot = bild.composer ? 0 : bild.wirkung.not * 0.4;
+    W.risse(dt);
     if (studio && studio.offen && lauf.tot) studio.schritt();   // the comic page's pictures, one a frame
     bild.zeichne(dt);
     if (dev) dev.nach();

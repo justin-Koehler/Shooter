@@ -49,6 +49,9 @@ Bilder dazu: [Referenzordner](../../references/README.md).
 | Fassaden | Jede Wand hat eigenen Farbton, Ruß am Fuß, Regenspuren, Moos nur auf der Schattenseite | `viertelton.js`, `gebraucht` |
 | Iron District | Halb entsättigt, Stahl blaugrau, Rost dunkel | `viertelton.js`, `eisenton` |
 | Ground Zero | Entsättigt, violette Schatten, Goldadern laufen vom Kern nach außen, wandernde Flächen aus drei Druckfarben, ein Haus halb Bleistift | `viertelton.js`, `nullstaub.js` |
+| Das zweite Brooklyn | Dieselbe Straße, aber Nacht in kaltem Türkis, Regen, zerbrochener Mond, abgerissene Dächer, Efeu. Warmes Gold tragen nur Laternen und Menschen. Nie Violett, das gehört dem Riss | `echo.js` |
+| Risskante | Von innen nach außen: weißgoldener Kern, dunkle Fuge, weiße Papierfasern, umgebogene Fetzen, violette Rasterpunkte. Im Boden stehen Asphaltplatten hoch, die gelbe Linie ist versetzt | `dimensionsriss.js` |
+| Wetter und Tageszeit | Nur zwischen den Missionen. Nachts blauviolett mit goldenem Laternenlicht, Regen macht die Straße dunkel und spiegelnd | `tageszeit.js`, `himmel.js` |
 
 ## Zehn Prüffragen für jedes Bild (Justin, 15:35)
 | Kategorie | Frage |

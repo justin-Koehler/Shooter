@@ -4,6 +4,8 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Der Dimensionsriss** in der Fulton Avenue (Justin, 21:37): Die Straße reißt auf wie eine Comicseite, dahinter das zweite Brooklyn bei Nacht und Regen, die Sicht folgt dem Spieler. Ein Mädchen schreibt mit Kreide „CAN YOU SEE ME?“. Erscheint in der freien Stadt nach Mission 02 (`dimensionsriss.js`, `echo.js`)
+- **Brooklyn Alive, zweites Paket**: Wetter und Tageszeiten auf der großen Karte zwischen den Missionen (`tageszeit.js`), Nacht mit Laternen und Fenstern, Nebel, Pfützen, Herbstlaub
 - **Brooklyn Alive, erstes Paket**: gemalter, windabhängiger Dampf am Kraftwerk statt Kugeln (`wolkendampf.js`), Dunst mit klarem Vordergrund und kühler Skyline, Ruß, Regenspuren und Moos an allen Fassaden, Ground Zero mit Goldadern, leuchtenden Fenstern und gezeichneten Flächen (`viertelton.js`, `nullstaub.js`)
 - Ton: Ori hat für jede Faltung ein eigenes Papiergeräusch, der Drache raschelt wie tausend Blätter.
 - Mission 02: die Feuerwehrleute kämpfen mit Äxten mit, Gerettete gehen in die Wache; erster Start mit kurzem Vorspann, der lange Film läuft über „Intro film“ im Menü

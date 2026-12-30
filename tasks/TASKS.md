@@ -83,7 +83,9 @@ Die Zahlen sind unsere ältere Reihenfolge. **Neuer (Justin, 15:58):** Funke und
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
 | P0 | Brooklyn Alive (Justin, 20:53 und 20:59), erstes Paket: Kraftwerksdampf, Dunst in der Ferne, Gebrauchsspuren an Fassaden, Ground Zero | gebaut, bei QA |
-| P1 | Brooklyn Alive, zweites Paket: Wetter und Tageszeiten | läuft |
+| P1 | Brooklyn Alive, zweites Paket: Wetter und Tageszeiten | gebaut, bei QA |
+| P0 | Ein perfekter Dimensionsriss mit zweitem Brooklyn (Justin, 21:37) | gebaut, bei QA; offen: Ton, Urteil von Justin |
+| P1 | Dampf in vier Ebenen mit schärferen Formen, großer Riss in Ground Zero, Reality Pulse (Justin, 21:37) | offen |
 | P0 | Character Master Shader: vier Lichtstufen, Schattenfarben, Lichtkante, Rauheit je Material ([Festlegung](../doku/art/charaktershader.md)) | Funke fertig (PR 80), übrige Helden offen |
 | P0 | Haut- und Gesichtsstil (Form: Character Artist) | bereit |
 | P0 | Shader in Referenzszene und Heldenvergleich zeigen | bereit |
