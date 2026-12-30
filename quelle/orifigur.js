@@ -7,6 +7,7 @@ import { Faltritual } from './orifaltung.js';
 
 const klemm = (x) => Math.max(0, Math.min(1, x)), ein = (x) => { x = klemm(x); return x * x * (3 - 2 * x); };
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _e = new THREE.Euler(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _i = new THREE.Matrix4();
+const _z1 = new THREE.Vector3(), _z2 = new THREE.Vector3(), _z3 = new THREE.Vector3();
 const WIND = ['locke', 'knoten', 'tuch', 'schoss_vl', 'schoss_vr', 'schoss_hl', 'schoss_hr'];
 // wie weich ein Stück hängt: [Ausschlag durch Wind, durch Drehen und Laufen, Federhärte]
 const WEICH = { locke: [0.09, 0.05, 70], knoten: [0.03, 0.025, 120], tuch: [0.05, 0.04, 60], schoss_vl: [0.06, 0.05, 42], schoss_vr: [0.06, 0.05, 40], schoss_hl: [0.09, 0.07, 34], schoss_hr: [0.09, 0.07, 36] };
@@ -51,7 +52,21 @@ export class OriFigur {
     T.rumpf.position.x += 0.012 * last * ruhig; T.rumpf.position.y += 0.003 * atem * ruhig;
     for (const s of ['l', 'r']) { this._dreh('bein_' + s, 0, 0, -0.013 * last * ruhig); this._dreh('schulter_' + s, 0, 0, (s === 'l' ? 1 : -1) * 0.012 * atem); }
     this._dreh('rumpf', 0, 0, 0.012 * last * ruhig); this._dreh('bauch', 0.006 * atem, 0.02 * Math.sin(t * 0.27)); this._dreh('brust', -0.014 * atem, 0.02 * Math.sin(t * 0.27), -0.02 * last * ruhig);
-    let ky = 0.13 * Math.sin(t * 0.37) * Math.sin(t * 0.13), kx = -0.03 + 0.012 * atem, kz = 0.02 * last;
+    // ---- Haltung in Ruhe: Gewicht auf dem hinteren (rechten) Bein, linker Fuß vor, Oberkörper gedreht, Kopf leicht gesenkt
+    const kampf = this.kampf = klemm(o.kampf || 0), h = (menue ? 1 : 0) * (1 - kampf); if (h) {
+      T.rumpf.position.x -= 0.035 * h; T.rumpf.position.y -= 0.012 * h; this._dreh('rumpf', -0.02 * h, -0.16 * h, -0.045 * h); this._dreh('bauch', 0.02 * h, 0.05 * h, 0.03 * h); this._dreh('brust', -0.03 * h, 0.17 * h, 0.075 * h); this._dreh('schulter_r', 0, 0, -0.04 * h);
+      this._dreh('bein_l', -0.27 * h, 0.3 * h, 0.1 * h); this._dreh('schenkel_l', 0.2 * h); this._dreh('fuss_l', 0.08 * h); this._dreh('bein_r', 0.07 * h, -0.22 * h, 0); this._dreh('schenkel_r', 0.05 * h); this._dreh('fuss_r', -0.1 * h);
+    }
+    // Kampfpose des Konzeptbilds: tiefer weiter Ausfallschritt, Oberkörper gedreht, rechte Hand wirft über die Brust, linke hält offen dagegen
+    if (kampf) { const k = kampf;
+      T.rumpf.position.y -= 0.2 * k; T.rumpf.position.x += 0.05 * k; this._dreh('rumpf', 0.12 * k, 0.1 * k, 0.06 * k); this._dreh('bauch', 0.1 * k, 0.16 * k, 0.03 * k); this._dreh('brust', 0.1 * k, 0.26 * k, 0.05 * k);
+      this._dreh('bein_r', -0.5 * k, -0.3 * k, -0.5 * k); this._dreh('schenkel_r', 0.5 * k); this._dreh('fuss_r', -0.05 * k, 0, 0.38 * k); this._dreh('bein_l', -0.3 * k, 0.5 * k, 0.52 * k); this._dreh('schenkel_l', 0.62 * k); this._dreh('fuss_l', -0.32 * k, 0, -0.42 * k);
+    }
+    if (h > 0 || kampf > 0) {   // der tiefere Knöchel steht auf dem Boden, das andere Knie gleicht aus
+      F.updateMatrixWorld(true); _i.copy(F.matrixWorld).invert(); const y = (s) => _a.setFromMatrixPosition(T['fuss_' + s].matrixWorld).applyMatrix4(_i).y - this.lage['fuss_' + s].y, l = y('l'), re = y('r'), tief = Math.min(l, re); T.rumpf.position.y -= tief;
+      const s = l > re ? 'l' : 'r', w = Math.min(1.1, Math.sqrt(Math.abs(l - re)) * 2); if (Math.abs(l - re) > 0.004) { const n = 10; for (let i = 0; i < n; i++) { this._dreh('schenkel_' + s, -w / n); this._dreh('fuss_' + s, w / n); F.updateMatrixWorld(true); if (y(s) < 0.004) break; } }
+    }
+    let ky = -0.04 * h + 0.13 * Math.sin(t * 0.37) * Math.sin(t * 0.13), kx = -0.03 + 0.012 * atem + 0.1 * h, kz = 0.02 * last;
     // ---- Schritte: Hüfte, Knie, Fuß, Gegenarme
     this.gang += dt * tempo * 1.55; const g = klemm(tempo / 5) * (1 - this.schwebe), sw = this.schwebe;
     if (g > 0.01 || sw > 0.01) {
@@ -67,11 +82,12 @@ export class OriFigur {
     let R = null;
     if (menue) { F.updateMatrixWorld(true); this.ritual ||= new Faltritual(this); R = this.ritual.schritt(dt); ky += R.ky; kx += R.kx; }
     else if (this.ritual) { this.ritual.weg(); this.ritual = null; }
+    if (kampf) { F.updateMatrixWorld(true); this.greif('r', _z1.set(0.36, 1.36, 0.6), _z2.set(0.75, 0.2, 0.65), _z3.set(-0.5, -0.8, 0.2), kampf); this.greif('l', _z1.set(0.52, 0.98, 0.3), _z2.set(0.5, 0.45, 0.75), _z3.set(-0.35, 0.9, 0.1), kampf); kx = kx * (1 - kampf) - 0.12 * kampf; ky = ky * (1 - kampf) - 0.42 * kampf; }
     this._dreh('hals', kx * 0.4, ky * 0.4, kz * 0.4); this._dreh('kopf', kx * 0.6, ky * 0.6, kz * 0.6);
     // ---- Augen und Lider
     this.blinz -= dt; if (this.blinz < 0) { this.blinz = 1.8 + 3.6 * Math.random(); this.lid = 1; if (Math.random() < 0.2) this.blinz = 0.25; } this.lid = Math.max(0, this.lid - dt / 0.17);
     this.mimik('blinzeln', Math.sin(Math.PI * this.lid)); this.mimik('laecheln', 0.05 + 0.04 * Math.sin(t * 0.21) + (R ? R.froh : 0)); this.mimik('staunen', R ? R.staunt : 0);
-    const ax = R ? R.ax : 0, ay = (R ? R.ay : 0) + 0.06 * Math.sign(Math.sin(t * 0.71) * Math.sin(t * 0.43)); for (const s of ['l', 'r']) this._dreh('auge_' + s, ax, ay);
+    const ax = (R ? R.ax : 0) - 0.09 * h, ay = (R ? R.ay : 0) + 0.06 * Math.sign(Math.sin(t * 0.71) * Math.sin(t * 0.43)); for (const s of ['l', 'r']) this._dreh('auge_' + s, ax, ay);
     // ---- Wind und Trägheit: jede Bahn eine gedämpfte Feder, die hinter der Bewegung zurückbleibt
     F.getWorldQuaternion(_q2); _a.set(0, 0, 1).applyQuaternion(_q2); const yaw = Math.atan2(_a.x, _a.z), P = _b.setFromMatrixPosition(F.matrixWorld); let wy = 0, vor = tempo, seit = 0;
     if (this.dreh !== null && dt > 0) { let d = yaw - this.dreh; d -= Math.round(d / 6.28319) * 6.28319; wy = Math.max(-9, Math.min(9, d / dt)); if (!o.tempo) { const vx = (P.x - this.letzte.x) / dt, vz = (P.z - this.letzte.z) / dt; if (Math.hypot(vx, vz) < 20) { vor = vx * _a.x + vz * _a.z; seit = vx * _a.z - vz * _a.x; } } }
@@ -80,12 +96,28 @@ export class OriFigur {
     this.dreh = yaw; this.letzte.copy(P); let i = 0;
     for (const n of WIND) {
       const [wi, tr, k] = WEICH[n], f = this.feder[n], q = i++ * 1.7, boe = 0.5 + 0.5 * Math.sin(t * 0.42 + 0.4) * Math.sin(t * 0.17), hinten = n[7] === 'h' ? 1 : n[7] === 'v' ? -0.4 : 0.6;
-      const zx = wi * (0.35 + boe) * (Math.sin(t * 1.9 + q) * 0.55 + Math.sin(t * 3.1 + q * 2) * 0.25 + 0.5 * hinten) + tr * Math.min(9, Math.abs(vor)) * (hinten > 0 ? 1 : 0.5) * 0.9 + 0.5 * sw * hinten, zz = wi * (0.35 + boe) * (Math.sin(t * 1.5 + q * 1.3) * 0.6 + 0.4) - tr * (wy * 0.55 + seit * 0.5);
+      const zx = wi * (menue ? 1.7 : 1) * (0.35 + boe) * (Math.sin(t * 1.9 + q) * 0.55 + Math.sin(t * 3.1 + q * 2) * 0.25 + 0.5 * hinten) + tr * Math.min(9, Math.abs(vor)) * (hinten > 0 ? 1 : 0.5) * 0.9 + 0.5 * sw * hinten, zz = wi * (menue ? 1.6 : 1) * (0.35 + boe) * (Math.sin(t * 1.5 + q * 1.3) * 0.6 + 0.4) - tr * (wy * 0.55 + seit * 0.5);
       const kn = Math.sqrt(k) * 0.9; f[1] += ((Math.max(-0.7, Math.min(0.9, zx)) - f[0]) * k - f[1] * kn) * dt; f[0] += f[1] * dt; f[3] += ((Math.max(-0.6, Math.min(0.6, zz)) - f[2]) * k - f[3] * kn) * dt; f[2] += f[3] * dt;
-      const h = aus[n] || 0; this._dreh(n, (n[7] === 'v' ? Math.min(f[0], 0.1 + f[0] * (1 - g)) : f[0]) + h, 0, f[2]);
+      const h2 = kampf * (n[7] === 'h' ? 0.3 : n[7] === 'v' ? -0.25 : 0) + h * (n === 'schoss_vl' ? -0.34 : n === 'schoss_vr' ? -0.06 : 0) + (aus[n] || 0); this._dreh(n, (n[7] === 'v' ? Math.min(f[0], 0.1 + f[0] * (1 - g)) : f[0]) + h2, 0, f[2] + (n === 'schoss_vl' ? 0.1 * h : 0) + kampf * (n[7] ? (n[8] === 'l' ? 0.42 : -0.45) : 0));
     }
-    // der Kranich auf der Schulter: kippt den Kopf, schlägt manchmal mit den Flügeln
-    if (!R || !R.fort) { const s = Math.max(0, Math.sin(t * 0.9 + 1) - 0.86) * 7 * Math.sin(t * 22); this._dreh('schwinge_l', 0, 0, 0.35 * s + 0.05 * atem); this._dreh('schwinge_r', 0, 0, -0.35 * s - 0.05 * atem); this._dreh('kranich', 0.05 * Math.sin(t * 1.1), 0.3 * Math.sin(t * 0.5)); }
+    this._sen(dt, R, tempo, sw);
+  }
+  // Sen, der Kranich: sitzt auf der Schulter, neigt neugierig den Kopf, legt die Flügel an, fliegt bei schneller Bewegung neben ihm her und
+  // versteckt sich hinter dem Kragen, wenn etwas kracht (schreck(1)).
+  schreck(w = 1) { this.angst = Math.max(this.angst || 0, w); }
+  _sen(dt, R, tempo, sw) {
+    const T = this.T, k = T.kranich, t = this.t; if (!k) return; this.angst = Math.max(0, (this.angst || 0) - dt * 0.45); this.flug = (this.flug || 0) + (Math.max(ein((tempo - 6) / 2.5), ein(sw * 1.4)) - (this.flug || 0)) * Math.min(1, dt * 3);
+    k.scale.setScalar(1); let S = R && R.sen; const sitzt = !S || S.w < 1, neu = Math.sin(t * 0.43) * Math.sin(t * 0.19);
+    if (sitzt) {   // auf der Schulter
+      const s = Math.max(0, Math.sin(t * 0.9 + 1) - 0.86) * 7 * Math.sin(t * 22), an = ein(this.angst * 2);
+      this._dreh('kranich', 0.16 * ein(Math.abs(neu) * 3) * Math.sign(neu) * (1 - an), 0.5 * neu, 0.1 * ein(neu * 4) + 0.2 * an); k.position.x -= 0.05 * an; k.position.y -= 0.075 * an; k.position.z -= 0.09 * an;
+      const f = 0.35 * s * (1 - an) + 0.05 * Math.sin(t * 1.65) + 0.5 * an * (0.9 + 0.1 * Math.sin(t * 40)); this._dreh('schwinge_l', 0, 0, f); this._dreh('schwinge_r', 0, 0, -f);
+    }
+    if (!S && this.flug > 0.01) { S = this._S ||= { p: new THREE.Vector3(), gier: 0, nick: 0, roll: 0, schlag: 0, w: 0, gross: 1 }; S.w = this.flug; S.p.set(0.42 + 0.05 * Math.sin(t * 1.7), 1.78 + 0.06 * Math.sin(t * 2.6), -0.2 + 0.08 * Math.sin(t * 1.1)); S.gier = Math.PI / 2; S.schlag = 0.7 * Math.sin(t * 19); S.roll = 0.1 * Math.sin(t * 1.7); }
+    if (!S) return; k.scale.setScalar(Math.max(0.001, S.gross)); if (S.schlag) { this._dreh('schwinge_l', 0, 0, S.schlag); this._dreh('schwinge_r', 0, 0, -S.schlag); }
+    if (S.w <= 0) return;
+    this.fig.updateMatrixWorld(true); _m.multiplyMatrices(_i.copy(this.fig.matrixWorld).invert(), k.parent.matrixWorld).invert(); _a.copy(S.p).applyMatrix4(_m); _q2.setFromRotationMatrix(_m2.extractRotation(_m)).multiply(_q.setFromEuler(_e.set(S.roll, S.gier, S.nick, 'YXZ'))); _e.order = 'XYZ';
+    k.position.lerp(_a, S.w); k.quaternion.slerp(_q2, S.w);
   }
 }
 export { klemm, ein };

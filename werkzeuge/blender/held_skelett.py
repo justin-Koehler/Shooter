@@ -36,7 +36,8 @@ def baue(S, ziel, teile, mass):
         i = np.nonzero(vt == ti)[0]
         if not len(i): continue
         kn = t.knochen if t.name != 'klinge' else 'klinge'
-        if kn[:6] == 'schoss': w = weich(zh - .02, zh - .20, V[i, 2]); G[i, idx[kn]] = w; G[i, idx['rumpf']] = 1 - w
+        if kn[:6] == 'schoss':   # Bahnen, die bis über die Brust reichen, folgen oben der Wirbelsäule
+            w = weich(zh - .02, zh - .20, V[i, 2]); hz = V[i, 2]; G[i, idx[kn]] = w; b1 = weich(zh, zh + .10, hz); b2 = weich(zh + .10, zh + .26, hz); G[i, idx['rumpf']] = (1 - w) * (1 - b1); G[i, idx['bauch']] = (1 - w) * b1 * (1 - b2); G[i, idx['brust']] = (1 - w) * b1 * b2
         elif kn in ('koerper', 'tuch'):
             G[i] = [koerper(j) for j in i]
             if t.name in ('gesicht',): hoch = weich(J['head'][2] - .05, J['head'][2] + .01, V[i, 2] - .35 * (V[i, 1] - J['head'][1])); G[i] *= (1 - hoch)[:, None]; G[i, idx['kopf']] += hoch
