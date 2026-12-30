@@ -61,8 +61,8 @@ void main() {
   float w = 2.4 * exp( -l * 5.0 ) + t; vec2 p = mat2( cos( w ), -sin( w ), sin( w ), cos( w ) ) * vO * 17.0;   // a slow whirl towards the middle
   vec2 q = vec2( fb( p + t ), fb( p + 5.2 - t ) );
   float n = fb( p + 3.4 * q ), falte = 1.0 - abs( 2.0 * fb( p * 1.3 + 2.6 * q.yx ) - 1.0 );
-  vec3 c = mix( vec3( 0.045, 0.02, 0.16 ), vec3( 0.26, 0.08, 0.42 ), smoothstep( 0.3, 0.7, n ) );
-  c = mix( c, vec3( 1.0, 0.52, 0.16 ), smoothstep( 0.52, 0.8, q.x + 0.12 * vR.x ) * 0.6 );
+  vec3 c = mix( vec3( 0.02, 0.008, 0.09 ), vec3( 0.17, 0.04, 0.32 ), smoothstep( 0.3, 0.7, n ) );
+  c = mix( c, vec3( 0.8, 0.27, 0.04 ), smoothstep( 0.52, 0.8, q.x + 0.12 * vR.x ) * 0.6 );
   c += vec3( 1.0, 0.78, 0.4 ) * pow( falte, 14.0 ) * 0.8;
   vec2 z = floor( vO * 150.0 ); c += vec3( 1.0, 0.92, 0.75 ) * step( 0.985, h2( z ) ) * smoothstep( 0.45, 0.0, length( fract( vO * 150.0 ) - 0.5 ) ) * 1.4;
   c += uGold * pow( vR.x, 9.0 ) * 0.8;
@@ -77,7 +77,7 @@ void main() {
   float a = vR.x * 6.283, z = dot( vO, vec2( cos( a ), sin( a ) ) ) * 9.0 + vR.x * 20.0 + uZeit * 0.13;
   float glanz = pow( 0.5 + 0.5 * sin( z ), 6.0 ), hell = fract( vR.x * 7.31 );
   vec3 c = mix( vec3( 0.1, 0.22, 0.62 ), mix( vec3( 0.62, 0.84, 1.0 ), vec3( 1.0, 0.86, 0.6 ), fract( vR.x * 3.7 ) ), step( 0.45, hell ) );
-  float alpha = ( 0.16 + 0.2 * hell + 0.34 * glanz ) * pow( 1.0 - vR.y, 1.4 );
+  float alpha = ( 0.1 + 0.18 * hell + 0.34 * glanz ) * pow( 1.0 - vR.y, 1.4 );
   gl_FragColor = vec4( mix( c, vec3( 1.0, 0.95, 0.82 ), glanz * 0.7 ), alpha * uStark );
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
