@@ -98,7 +98,7 @@ export const TRIO = {
 
   // Regeln in button.js, Verbindung zum Spiel in buttonspiel.js, Bild in buttonbild.js, Figur in buttonfigur.js (modelle/button.fig)
   button: {
-    id: 'button', name: 'Button', titel: 'The Awakened', mensch: 'Mia’s teddy bear', schwierig: 'Easy', spruch: 'As long as I am here, you do not have to be afraid.', farbe: '#f2a53c', rolle: 'Tank', spielbar: true,
+    id: 'button', name: 'Button', titel: 'The Awakened', mensch: 'Mia’s teddy bear', schwierig: 'Easy', spruch: 'As long as I am here, you do not have to be afraid.', farbe: '#f2a53c', rolle: 'Tank', spielbar: false,
     leben: 750, panzer: 0, mass: MASS, ruestung: 1, lauf: 5.6, renn: 5.6, sprungKraft: 6.2, luftZug: 3, koerper: { h: 2.2, r: 0.5, auge: 1.95 }, ausdauer: false, autoRennen: true,
     zeichen: { LMB: 'tatze', Passive: 'stopfwatte' },
     waffe: 'PAWS', kraft: 'STITCH UP',

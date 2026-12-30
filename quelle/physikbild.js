@@ -35,6 +35,9 @@ function formen() {
       farbig(K(0.1, 0.86, 0.87), '#7c5428', 0.33, 0, 0), farbig(K(0.1, 0.86, 0.87), '#7c5428', -0.33, 0, 0),
     ]),
     karton: mergeGeometries([farbig(K(0.6, 0.44, 0.48), '#ba9662'), farbig(K(0.61, 0.445, 0.09), '#8c6c3e'), farbig(K(0.2, 0.12, 0.485), '#f0e8d8', 0.12, 0.04, 0)]),
+    ball: mergeGeometries([
+      farbig(new THREE.SphereGeometry(0.13, 18, 12), '#ee7626'), ...[[0, 0], [Math.PI / 2, 0], [0, Math.PI / 2]].map(([a, b]) => farbig(new THREE.TorusGeometry(0.129, 0.0065, 4, 24).rotateX(a).rotateY(b), '#3a2030')),
+    ]),
     huetchen: mergeGeometries([
       farbig(new THREE.ConeGeometry(0.14, 0.45, 10), '#ff6a14', 0, 0.025, 0), farbig(Z(0.082, 0.108, 0.1, 10), '#f6f6f6', 0, 0.03, 0), farbig(K(0.34, 0.045, 0.34), '#e85a0c', 0, -0.228, 0),
     ]),

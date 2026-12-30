@@ -14,6 +14,7 @@ export const DINGE = {
   karton: { form: 'kasten', hx: 0.3, hy: 0.22, hz: 0.24, masse: 3, reib: 0.7, prall: 0.1 },
   huetchen: { form: 'zyl', r: 0.17, h: 0.5, masse: 1.6, reib: 0.7, prall: 0.25 },
   palette: { form: 'kasten', hx: 0.6, hy: 0.07, hz: 0.5, masse: 11, reib: 0.8, prall: 0.05 },
+  ball: { form: 'kugel', r: 0.13, masse: 0.6, reib: 0.6, prall: 0.78, ccd: true },       // basketball (baelle.js)
 };
 // Sprengfass: Zündschnur (s), Umkreis (m), Schaden an Robotern in der Mitte, am Helden, Wucht auf lose Körper (m/s)
 export const SPRENG = { lunte: 0.16, radius: 7.5, schaden: 110, held: 34, wucht: 11 };
@@ -72,6 +73,7 @@ export class Physik {
     if (o.reib !== undefined) cs.mFriction = o.reib;
     if (o.prall !== undefined) cs.mRestitution = o.prall;
     if (art === J.EMotionType_Dynamic) { cs.mLinearDamping = 0.08; cs.mAngularDamping = o.roll ?? 0.25; cs.mMaxLinearVelocity = 60; cs.mGravityFactor = o.fall ?? 1; }
+    if (o.ccd) cs.mMotionQuality = J.EMotionQuality_LinearCast;   // small and fast: not through a rim or a wall
     const b = this.bi.CreateBody(cs); J.destroy(cs);
     this.bi.AddBody(b.GetID(), o.wach ? J.EActivation_Activate : J.EActivation_DontActivate);
     return b;
@@ -106,9 +108,9 @@ export class Physik {
   ding(art, x, y, z, gier = 0) {
     const d = DINGE[art];
     if (!d) throw new Error(`Physik: unbekanntes Ding "${art}"`);
-    const hy = d.form === 'zyl' ? d.h / 2 : d.hy, q = { x: 0, y: Math.sin(gier / 2), z: 0, w: Math.cos(gier / 2) };
-    const k = { nr: ++this.nr, ding: true, art, x, y: y + hy, z, qx: 0, qy: q.y, qz: 0, qw: q.w, hx: d.form === 'zyl' ? d.r : d.hx, hy, hz: d.form === 'zyl' ? d.r : d.hz, masse: d.masse, leben: d.leben || 0, lunte: -1, wach: false, weg: false };
-    k.body = this._koerper(d.form === 'zyl' ? this._zyl(d.r, d.h) : this._kasten(d.hx, d.hy, d.hz), x, k.y, z, q, this.J.EMotionType_Dynamic, LOS, { masse: d.masse, reib: d.reib, prall: d.prall });
+    const hy = d.form === 'zyl' ? d.h / 2 : d.form === 'kugel' ? d.r : d.hy, rund = d.form !== 'kasten', q = { x: 0, y: Math.sin(gier / 2), z: 0, w: Math.cos(gier / 2) };
+    const k = { nr: ++this.nr, ding: true, art, x, y: y + hy, z, qx: 0, qy: q.y, qz: 0, qw: q.w, hx: rund ? d.r : d.hx, hy, hz: rund ? d.r : d.hz, masse: d.masse, leben: d.leben || 0, lunte: -1, wach: false, weg: false };
+    k.body = this._koerper(d.form === 'zyl' ? this._zyl(d.r, d.h) : d.form === 'kugel' ? this._kugel(d.r) : this._kasten(d.hx, d.hy, d.hz), x, k.y, z, q, this.J.EMotionType_Dynamic, LOS, { masse: d.masse, reib: d.reib, prall: d.prall, ccd: d.ccd });
     this.dinge.push(k);
     return k;
   }
@@ -125,6 +127,8 @@ export class Physik {
     return k;
   }
 
+  // puts a body back somewhere, at rest
+  setze(k, x, y, z) { if (k.weg) return; const id = k.body.GetID(); this._p.Set(x, y, z); this._q.Set(0, 0, 0, 1); this.bi.SetPositionAndRotation(id, this._p, this._q, this.J.EActivation_Activate); this._v.Set(0, 0, 0); this._w.Set(0, 0, 0); this.bi.SetLinearAndAngularVelocity(id, this._v, this._w); Object.assign(k, { x, y, z, qx: 0, qy: 0, qz: 0, qw: 1, wach: true }); }
   // Tempo und Drall dazu
   stupse(k, vx, vy, vz, wx = 0, wy = 0, wz = 0) { if (k.weg) return; this._v.Set(vx, vy, vz); this._w.Set(wx, wy, wz); const id = k.body.GetID(); this.bi.ActivateBody(id); this.bi.AddLinearAndAngularVelocity(id, this._v, this._w); k.wach = true; }
   get lose() { return this.teile.length + this.dinge.length; }

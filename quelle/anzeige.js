@@ -236,6 +236,7 @@ export class Anzeige {
   ziel(text) {
     if (text !== this.alt['auftrag-text']) { if (text && this.beiZiel) this.beiZiel(text); this.ruhe.neuesZiel(); if (text) { this._neu(this.e.mission, 'neu', 500); if (!this.alt['auftrag-text'] || text.split(' – ')[0] !== this.alt['auftrag-text'].split(' – ')[0]) this.zeigeZiel(); } }
     this._text('auftrag-text', text); this._an('mission', !!text);
+    this.e.mission.classList.toggle('dringend', /\d(\.\d)? s\b|\d m\b|civilian|taking someone|back into|get rid of/i.test(text || ''));   // countdowns and warnings stay on screen (top middle)
   }
   zeigeZiel() { this.aufgabeUhr = 6; this.e.mission.classList.remove('gesehen'); }
   // share of the mission that is done, 0..1, or null

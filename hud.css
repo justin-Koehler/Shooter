@@ -218,3 +218,8 @@ body.handy #punkte { top: 210px; right: 20px; } body.handy #combo { top: 258px; 
 #menue[style*="flex"][data-seite="pause"] ~ #hud #mission-kopf { height: auto; opacity: 1; }
 /* the pause menu's shade leaves the upper corners clear, so those values can be read there */
 body:not(.handy) #menue[data-seite="pause"] { -webkit-mask-image: linear-gradient(transparent 9vh, #000 22vh); mask-image: linear-gradient(transparent 9vh, #000 22vh); }
+/* …but a countdown, a distance to keep or a warning stays readable while playing, in the middle under the top edge, not in a corner */
+#hud #mission.dringend { visibility: visible; opacity: 1 !important; left: 50%; top: 110px; transform: translateX(-50%); white-space: nowrap; }
+#hud #mission.dringend :is(#mission-zeichen, #mission-kopf, #mission-weg) { display: none; }
+#menue[style*="flex"][data-seite="pause"] ~ #hud #mission.dringend { left: calc(var(--rand) + var(--seite, 0px)); top: 40px; transform: none; }
+@media (max-height: 420px) { #taste { top: 56%; } }   /* on very low screens the key hint stays clear of the ability bar */
