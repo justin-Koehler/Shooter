@@ -1,7 +1,7 @@
 """Doodle, das Monster aus Chalks Kindheit (Ultimate MASTERPIECE): Körper als weich verschmolzene Formen (Abstandsfeld -> Netz),
 Skelett, gebackene Schatten, gemalte Wachsmalkreide. Augen und Brauen setzt das Spiel ein (Mimik).
 
-  KOERPER... wird nicht gebraucht.  python3 chalk_doodle.py          -> modelle/chalk_doodle.glb
+  KOERPER... wird nicht gebraucht.  python3 chalk_doodle.py          -> bemalt/chalk_doodle.glb
                                     python3 chalk_doodle.py +schau   -> dazu Bilder nach $TMP_CHALK (sonst /tmp/chalk)
 Maße in Metern, z oben, vorn ist -y.
 """
@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from skulptur import *
 from chalk_ego import aufkleber, stempel, leeren
 
-TMP = os.environ.get('TMP_CHALK', '/tmp/chalk'); ZIEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../modelle/chalk_doodle.glb')
+TMP = os.environ.get('TMP_CHALK', '/tmp/chalk'); ZIEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../bemalt/chalk_doodle.glb')
 A = lambda *z: np.array(z, 'f')
 FARBEN = ['#ff4f9e', '#20c4b6', '#2b2350', '#ffc42c', '#fbf1d8', '#8c1546', '#22123a', '#ff8fc0']   # 0 Körper, 1 Hände, 2 Füße, 3 Krone, 4 Zähne/Krallen, 5 Zunge, 6 Rachen, 7 Bauch
 

@@ -9,5 +9,5 @@ ENTWICKLUNG=false ZIEL="$(cd "$ziel" && pwd)/heldenstadt.js" sh bauen.sh   # the
 cp index.html stil.css hud.css heldenphysik.js modelle.paket stimmen.mp3 stimmen.json sw.js "$ziel/"
 cp schrift/*.woff2 "$ziel/schrift/"
 cp musik/*.mp3 "$ziel/musik/"
-cp -r zeichen "$ziel/"
+cp -r zeichen bemalt "$ziel/"
 echo "copied to $ziel"

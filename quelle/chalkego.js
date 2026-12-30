@@ -13,7 +13,7 @@ export const TAUSCH = { ab: 0.2, neu: 0.44, drin: 0.72 };
 export class ChalkEgo {
   constructor() {
     this.g = new THREE.Group(); this.g.rotation.y = Math.PI; this.links = new THREE.Group(); this.links.rotation.y = Math.PI; this.muendung = new THREE.Vector3(0, 0.026, 0.183);
-    this.kipp = [0, 0]; this.tempo = [0, 0]; this.fertig = false; this.dose = new THREE.Group(); this.g.add(this.dose);
+    this.kipp = [0, 0]; this.tempo = [0, 0]; this.fertig = false; this.g.visible = false; this.dose = new THREE.Group(); this.g.add(this.dose);
     const U = this.U = { hoehe: { value: 1 }, kipp: { value: new THREE.Vector2() }, zeit: { value: 0 } };
     const f = this.farbe = new THREE.MeshStandardMaterial({ roughness: 0.25, metalness: 0 }); f.customProgramCacheKey = () => 'chalk-farbe'; f.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, { uHoehe: U.hoehe, uKipp: U.kipp, uZeit: U.zeit });
@@ -31,7 +31,7 @@ export class ChalkEgo {
   // Teile der GLB-Datei einsetzen
   setze(teile) {
     for (const o of Object.values(teile)) o.traverse((m) => { if (!m.isMesh) return; const M = m.material; M.side = THREE.FrontSide; M.aoMap = M.metalnessMap; M.aoMapIntensity = 0.8; M.metalness = 0.85; M.defines = { ...M.defines, COMIC_FIGUR: 1 }; for (const t of [M.map, M.normalMap]) t.anisotropy = 4; });
-    this.hand = teile.arm_ld; this.hand.visible = false; this.g.add(teile.waffe, teile.arm_r, this.hand); this.vorlage = teile.dose; this.dose.add(teile.dose); this.links.add(teile.arm_l); this.g.traverse((o) => { o.frustumCulled = false; }); this.links.traverse((o) => { o.frustumCulled = false; }); this.fertig = true;
+    this.hand = teile.arm_ld; this.hand.visible = false; this.g.add(teile.waffe, teile.arm_r, this.hand); this.vorlage = teile.dose; this.dose.add(teile.dose); this.links.add(teile.arm_l); this.g.traverse((o) => { o.frustumCulled = false; }); this.links.traverse((o) => { o.frustumCulled = false; }); this.g.visible = this.fertig = true;
   }
   // f: Fortschritt beim Nachladen (0 = lädt nicht), voll: Füllstand des Magazins, kam/nah: Lage der Kamera und der Hände
   schritt(dt, f, voll, kam, nah, kick) {

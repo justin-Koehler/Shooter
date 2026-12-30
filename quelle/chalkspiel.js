@@ -14,7 +14,8 @@ const WEISS = [0.95, 0.93, 0.86], klemm = (x, a = 0, b = 1) => Math.max(a, Math.
 export function baueChalk(c) {
   const { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, schuss, raum, scene, handy } = c, k = spieler.k;
   const waffe = new Scribbler(), nass = new Nass(), blatt = new Leinwand(), gleiten = new Ladungen(CHALK.slide.ladungen, CHALK.slide.abklingen), probe = new Probe();
-  const bild = new Chalkbild({ schuss, scene, handy }); c.modelle.chalkEgo().then((t) => bild.ego.setze(t)).catch((e) => console.warn('chalk_ego', e)); c.modelle.chalkDoodle().then((t) => bild.doodleBild.setze(t)).catch((e) => console.warn('chalk_doodle', e));
+  const bild = new Chalkbild({ schuss, scene, handy });
+  let geholt = false; const hole = () => { if (geholt) return; geholt = true; for (const [n, tu] of [['chalk_ego', (t) => bild.ego.setze(t)], ['chalk_doodle', (t) => bild.doodleBild.setze(t)]]) c.modelle.bemalt(n).then(tu).catch((e) => { geholt = false; console.warn(n, e); }); };   // die gemalten Modelle laden erst, wenn jemand Chalk spielt
   const S = () => gefecht.schlacht;
   let schuesse = [], farbNr = 0, malt = null, nahUhr = 0, radUhr = 0, wischt = 0, spur = [], spurOrt = null, tasten = '', klick = null, spruch = 0, klebt = new Set();
   const beben = (v, max = 1.2) => { spieler.beben = Math.min(max, spieler.beben + v); };
@@ -202,7 +203,7 @@ export function baueChalk(c) {
 
   return {
     waffe, blatt, nass, gleiten, probe, ansicht: bild, nahkampf: false, baue, platz, get malt() { return malt; }, get schuesse() { return schuesse; }, get doodle() { return doodle; }, laden(x = 1) { voll = x; },
-    neu(ganz) { raeume(); waffe.neu(); blatt.neu(); gleiten.neu(); if (ganz) { probe.neu(); voll = 0; } summe = S().schadenSumme; nahUhr = radUhr = 0; held.schirm = null; schuss.tritt = 0; bild.zeige(true); },
+    neu(ganz) { raeume(); waffe.neu(); blatt.neu(); gleiten.neu(); if (ganz) { probe.neu(); voll = 0; } summe = S().schadenSumme; nahUhr = radUhr = 0; held.schirm = null; schuss.tritt = 0; hole(); bild.zeige(true); },
     aufraeumen(grund) { if (grund === 'pause') { kratzen(false); if (malt) beende(false); return; } raeume(); if (grund === 'wechsel') bild.zeige(false); },
     schritt(dt, darf) {
       nahUhr -= dt; radUhr = Math.max(0, radUhr - dt); spruch -= dt; gleiten.schritt(dt);

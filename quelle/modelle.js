@@ -99,8 +99,8 @@ export async function ladeGlb(quelle) {
 }
 
 // Modell mit gemalten Texturen: die Teile bleiben, wie sie in der Datei stehen, samt Material { name: Mesh }.
-export async function ladeBemalt(bytes) {
-  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '');
+export async function ladeBemalt(adresse) {
+  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(adresse);
   return Object.fromEntries([...gltf.scene.children].map((o) => [o.name, o]));
 }
 

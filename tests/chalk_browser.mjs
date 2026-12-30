@@ -1,5 +1,5 @@
 // Chalk im echten Spiel, mit eigener Uhr und echten Mausereignissen beim Zeichnen.
-//   node tests/chalk_browser.mjs [teil]   teil: zeichnen | bauten | kampf (ohne: alle nebeneinander)   BILDER=1 legt Bilder in tests/bilder/chalk_*.png ab
+//   node tests/chalk_browser.mjs [teil]   teil: zeichnen | bauten | kampf | doodle (ohne: alle nebeneinander)   BILDER=1 legt Bilder in tests/bilder/chalk_*.png ab
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import http from 'node:http';
@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const teil = process.argv[2], ich = fileURLToPath(import.meta.url);
-if (!teil) { const E = await Promise.all(['zeichnen', 'bauten', 'kampf'].map((t) => new Promise((ok) => { const p = spawn(process.execPath, [ich, t], { stdio: ['ignore', 'pipe', 'inherit'] }); let a = ''; p.stdout.on('data', (d) => { a += d; }); p.on('close', (c) => { console.log('== ' + t + '\n' + a.trim()); ok(c); }); }))); process.exit(E.some(Boolean) ? 1 : 0); }
+if (!teil) { const E = await Promise.all(['zeichnen', 'bauten', 'kampf', 'doodle'].map((t) => new Promise((ok) => { const p = spawn(process.execPath, [ich, t], { stdio: ['ignore', 'pipe', 'inherit'] }); let a = ''; p.stdout.on('data', (d) => { a += d; }); p.on('close', (c) => { console.log('== ' + t + '\n' + a.trim()); ok(c); }); }))); process.exit(E.some(Boolean) ? 1 : 0); }
 const { chromium } = createRequire(import.meta.url)('playwright');
 const wurzel = path.resolve(path.dirname(ich), '..'), typ = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 const srv = http.createServer((q, a) => {
@@ -88,6 +88,14 @@ if (teil === 'bauten') {
   r = await s.evaluate(() => { neu(); const S = __spiel, L = S.gefecht.stelleAuf('trooper', { weit: 9, ruhig: true }); laufe(0.4); const g = L[0]; window.__g = g; schau(g.k.x, 0.4, g.k.z); laufe(1 / 60); const l0 = g.leben + (g.ruestung || 0); C().baue('stern'); laufe(0.55); const v = g.leben + (g.ruestung || 0); laufe(0.5); return { l0, v, n: Math.max(0, g.leben) + (g.ruestung || 0) }; }); pruef('Falle: erst nach 0,7 s scharf, dann Schaden', r.v >= r.l0 - 1 && r.n < r.l0 - 60, r);
   await s.evaluate(() => { neu(); const S = __spiel; ziel(vor(5).x, 0, vor(5).z); C().baue('stern'); laufe(1.1); schau(C().blatt.liste[0].x, 0.6, C().blatt.liste[0].z); }); await bild('06_falle');
   r = await s.evaluate(() => { neu(); ziel(vor(5).x, 0.1, vor(5).z); C().baue('linie'); laufe(0.5); const w = C().blatt.liste[0]; ziel(w.x, 1.2, w.z); C().blatt.farbe = 40; C().blatt.ruhe = 9; druck('kraft'); laufe(0.05); const n = C().blatt.liste.length, f = C().blatt.farbe; const S = __spiel, p = vor(4), Q = S.gefecht.schlacht.geschosse; laufe(8.1); druck('kraft'); Q.push({ x: p.x, y: 1.5, z: p.z, vx: 0, vy: 0.01, vz: 0, schaden: 10, rest: 3, art: 'bolzen', ziel: null }); laufe(0.1); return { n, f, offen: Q.length }; }); pruef('Radierer: eigene Wand weg, halbe Farbe zurück, Schuss gelöscht', r.n === 0 && Math.abs(r.f - 55) < 0.5 && r.offen === 0, r);
+}
+if (teil === 'doodle') {
+  await s.waitForFunction('C().ansicht.doodleBild.fertig && C().ansicht.ego.fertig', null, { timeout: 60000, polling: 200 });
+  r = await s.evaluate(() => { neu(); druck('super'); laufe(0.1); const zuFrueh = !!C().doodle; C().laden(0.999); __spiel.gefecht.schlacht.schadenSumme += 100; laufe(0.05); const voll = C().anzeige().ulti.bereit; druck('super'); laufe(0.1); return { zuFrueh, voll, phase: C().doodle && C().doodle.phase, sichtbar: C().ansicht.doodleBild.o.visible }; }); pruef('Q ruft Doodle erst, wenn die Ladung voll ist', !r.zuFrueh && r.voll && r.phase === 'auf' && r.sichtbar, r);
+  r = await s.evaluate(() => { const S = __spiel, L = S.gefecht.stelleAuf(['trooper', 'trooper', 'bulwark'], { weit: 14 }), w0 = L.reduce((a, g) => a + g.leben + g.ruestung, 0); let lockt = false, schlag = false, nan = false; for (let t = 0; t < 11; t += 0.1) { laufe(0.1); const D = C().doodle; if (!D) break; lockt ||= L.some((g) => g.lockt); schlag ||= D.phase === 'schlag' || D.phase === 'stampf'; nan ||= !Number.isFinite(D.x + D.y + D.z); S.gefecht.held.leben = 250; } return { lockt, schlag, nan, weg: w0 - L.reduce((a, g) => a + Math.max(0, g.leben) + g.ruestung, 0) }; }); pruef('Doodle lockt Gegner an und schlägt zu', r.lockt && r.schlag && !r.nan && r.weg > 100, r);
+  r = await s.evaluate(() => { for (let t = 0; t < 8 && C().doodle; t += 0.1) laufe(0.1); laufe(0.2); const S = __spiel; return { da: !!C().doodle, lockt: S.gefecht.schlacht.gegner.some((g) => g.lockt), bild: C().ansicht.doodleBild.o.visible, lachen: C().ansicht.lachen.visible }; }); pruef('nach 14 s zerfällt er und lässt ein Gesicht zurück', !r.da && !r.lockt && !r.bild && r.lachen, r);
+  r = await s.evaluate(() => { neu(); C().laden(); druck('super'); laufe(2.4); const D = C().doodle; C().blatt.farbe = 100; ziel(vor(5).x, 0, vor(5).z); C().baue('linie'); let p = 0; for (let t = 0; t < 5; t += 0.1) { laufe(0.1); p = Math.max(p, D.panzer); } return { p, n: C().blatt.liste.length }; }); pruef('frisst die Mauer und bekommt Panzerung', r.p === 450 && r.n === 0, r);
+  r = await s.evaluate(() => { C().aufraeumen('wechsel'); return { da: !!C().doodle, bild: C().ansicht.doodleBild.o.visible }; }); pruef('Wechsel räumt ihn weg', !r.da && !r.bild, r);
 }
 if (teil === 'kampf') {
   r = await s.evaluate(() => { neu(); const S = __spiel, L = S.gefecht.stelleAuf('trooper', { weit: 10, ruhig: true }); laufe(0.4); const g = window.__g = L[0], w0 = g.leben + g.ruestung; g.leben = 900; g.a = { ...g.a }; S.gefecht.schlacht.betaeube(g, 3);   /* stands still: the machines dodge since the new enemy AI */  const auf = () => schau(g.k.x, g.k.y + g.a.h * 0.5, g.k.z); auf(); laufe(1.4, { feuer: true, je: auf }); return { w0, verlust: 900 - g.leben, zahl: C().waffe.zahl, nass: C().nass.an(g) }; }); pruef('Scribbler trifft und markiert nach vier Treffern', r.verlust > 60 && r.zahl < 18 && r.nass, r); await bild('07_markiert');

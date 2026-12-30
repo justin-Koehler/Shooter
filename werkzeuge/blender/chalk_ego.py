@@ -1,4 +1,4 @@
-"""Chalks Hände, Ärmel und SCRIBBLER für die Ich-Sicht -> modelle/chalk_ego.glb (mit gemalten Texturen).
+"""Chalks Hände, Ärmel und SCRIBBLER für die Ich-Sicht -> bemalt/chalk_ego.glb (mit gemalten Texturen).
 
 Aufruf: KOERPER_DATEN=<anny/data/mpfb2> python3 chalk_ego.py [waffe] [rechts] [kreide] [dose] [+backen] [+bild]
 Achsen: Waffe zeigt nach −y, oben z. Hand: Handgelenk im Ursprung, Finger −y, Handrücken +z, Daumen +x (rechte Hand).
@@ -12,7 +12,7 @@ from skulptur import *
 from held_koerper import Koerper, norm, normalen
 
 T, P_, G, DUNKEL, GRAU, HELL, CREME, HAUT, STAHL = '1f8f88', 'd9447f', 'e9ad2a', '26233a', '4a4763', '8b8798', 'e4dbc6', '9a5a35', '8d93a3'
-hier = os.path.dirname(os.path.abspath(__file__)); ZIEL = os.path.join(hier, '..', '..', 'modelle', 'chalk_ego.glb'); TMP = os.environ.get('SCHMIER', '/tmp/chalk'); os.makedirs(TMP, exist_ok=True)
+hier = os.path.dirname(os.path.abspath(__file__)); ZIEL = os.path.join(hier, '..', '..', 'bemalt', 'chalk_ego.glb'); TMP = os.environ.get('SCHMIER', '/tmp/chalk'); os.makedirs(TMP, exist_ok=True)
 
 
 # ---------------------------------------------------------------- SCRIBBLER
