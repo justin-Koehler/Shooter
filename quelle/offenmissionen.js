@@ -78,6 +78,8 @@ export const SEKUNDEN = {
     { typ: 'funk', wer: 'ruiz', text: 'Keller, they are loading people onto the Nine train. Her daughter is on it.', ziel: 'Get on the train' },
     { typ: 'zug', waffen: 'alle', text: 'Fight your way along the train', tipp: 'Slide under the low bridges. Stay on the roofs.', dabei: [{ wer: 'funke', text: 'Stay down, kid. I am coming.' }] },
     { typ: 'funk', wer: 'frau', text: 'She is here. You brought her back. Thank you. Thank you.', ziel: 'Listen' },
+    { typ: 'funk', wer: 'funke', text: 'At 08:42 I had another girl by the wrist. Mia. By the carousel.', ziel: 'Remember' },   // the flashback (Justin, 30 Dec: the seven seconds stay at 08:42)
+    { typ: 'funk', wer: 'funke', text: 'Then white. When I could see again I was holding half a bracelet.', ziel: 'Remember' },
     { typ: 'funk', wer: 'ruiz', text: 'Big white trucks on the bridge. They are not here to save us. They are here to keep us in.', ziel: 'Listen' },
     { typ: 'funk', wer: 'funke', text: 'Then we get people out ourselves.', ziel: 'Listen' },
     { typ: 'funk', wer: 'ruiz', text: 'Your hand is still smoking. What the hell are you now?', ziel: 'Listen' },

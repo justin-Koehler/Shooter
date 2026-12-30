@@ -22,8 +22,8 @@ Wer ist Funke (ein Feuerwehrmann), was geschah (sieben Sekunden), wer lügt (HEL
 | Widerspruch | Stand |
 |---|---|
 | Armband bei Funke und bei Button | Es zerreißt: Funke hat eine Hälfte, Button die andere (Justins Vorschlag) |
-| Sieben Sekunden um 18:09 (neu) oder 08:42 (im Spiel) | offen, Justin gefragt |
-| Jonas erlebt sie im brennenden Haus (neu) oder an der Station (Mission 01/02) | offen, zusammen mit der Uhrzeit |
+| Sieben Sekunden um 18:09 (neu) oder 08:42 (im Spiel) | entschieden (Justin, 21:11): 08:42 bleibt |
+| Jonas erlebt sie im brennenden Haus (neu) oder an der Station (Mission 01/02) | entschieden: an der Station wie gebaut; Mia kommt als kurze Rückblende am Ende von Mission 02 (Ort am Karussell ist Lesart) |
 | Techniker von Patch hieß Arthur Bennett, Ballast heißt jetzt Elias Bennett | neue Patch-Geschichte hat keinen Techniker, Arthur entfällt (Lesart) |
 | Captain Elena Ruiz: Feuerwehr oder Polizei; Vales Frau hieß ebenfalls Elena | offen, für die ersten 20 Minuten ohne Folge |
 | Warum HELIOS vertuscht, warum manche verschwinden und andere Kräfte bekommen | offen, gehört in Akt II |
