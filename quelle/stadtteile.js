@@ -6,5 +6,7 @@ import { DOWNTOWN } from './stadt_downtown.js';
 import { HEIGHTS } from './stadt_heights.js';
 import { ZENTRUM } from './stadt_zentrum.js';
 import { ZERO } from './stadt_zero.js';
+import { KRAFT } from './stadt_kraft.js';
+import { IRON } from './stadt_iron.js';
 
-export const TEILE = [...DOWNTOWN, ...HEIGHTS, ...ZENTRUM, ...ZERO];
+export const TEILE = [...DOWNTOWN, ...HEIGHTS, ...ZENTRUM, ...ZERO, ...KRAFT, ...IRON];
