@@ -9,7 +9,7 @@ const ART = { feuer: 'An explosion', rakete: 'A rocket', welle: 'A shock wave' }
 const RAUM_TOD = { flucht: 'The collapsing dimension', zug: 'The fall off the train' };
 const HELDEN = {
   funke: { tod: 'THE LAST SPARK', wer: 'One firefighter', heil: 'OUT OF THE FIRE' }, ballast: { tod: 'END OF THE LINE', wer: 'One conductor', heil: 'STILL ON TRACK' }, patch: { tod: 'BEYOND REPAIR', wer: 'One small robot', heil: 'GOOD AS NEW' },
-  chalk: { tod: 'OUT OF INK', wer: 'One artist', heil: 'SIGNED AND GONE' }, ori: { tod: 'THE FINAL FOLD', wer: 'One bookbinder', heil: 'A THOUSAND CRANES' },
+  chalk: { tod: 'OUT OF INK', wer: 'One artist', heil: 'SIGNED AND GONE' }, ori: { tod: 'THE FINAL FOLD', wer: 'One bookbinder', heil: 'A THOUSAND CRANES' }, button: { tod: 'OUT OF STUFFING', wer: 'One teddy bear', heil: 'STILL HOLDING ON' },
 };
 const ZAHLWORT = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 const TOENE = { hieb: ['KRAKOOM', 'WHAM', 'KRUNCH', 'THWACK'], boss: ['CRASH', 'BA-DOOM', 'KLANG'], serie: ['BOOM', 'KA-BLAM', 'ZWOOSH'], ende: ['KRRSH', 'THUD', 'SLAM'] };

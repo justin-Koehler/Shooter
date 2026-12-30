@@ -11,6 +11,7 @@ Alle vom 30.12.2026, Zeiten in Berlin, neueste zuerst. Der Text ist unverändert
 | 20:55 | [3D-Kulissen für die Heldenauswahl](heldenkulissen.md) | Konzept für die Heldenauswahl. Funke und Ballast so lassen, wenn ihm deren Hintergründe gefallen. |
 | 20:53 | [Brooklyn Alive und Art Direction](brooklyn-alive-art-direction.md) | Konzept für elf Bereiche der Karte und die HELIOS-Basis. |
 | 20:50 | [Ori und Chalk verändern ihre Umgebung](ori-chalk-weltveraenderung.md) | Konzept für Ori und Chalk. Oris heutige Fähigkeiten bleiben unverändert (feste Regel), er bleibt Papier. |
+| 18:32 bis 19:14 | [Umbau der Helden](helden-umbau.md) | Gilt für Fähigkeiten und Tasten, geht vor allen älteren Texten zu den Helden. |
 | 16:16 | [Character Art Direction 3.0](character-art-direction-3.md) | Gilt für das Aussehen der Figuren, zuerst Funke. Umbau erst nach dem Upload. |
 | 16:02 | [Spielgefühl und Gameplay Sandbox](spielgefuehl.md) | Gilt für Bewegung, Kampf, Bewohner, Ereignisse und die Sandbox um Station 9. Bei Ori Papier statt Kristall (Justin, 15:09). Lesart: Die fünf Schwierigkeitsgrade bleiben vorerst. |
 | 15:58 | [Reihenfolge der Systeme, First Playable Alpha](reihenfolge-systeme.md) | Gilt für die Reihenfolge der Arbeit und den Umfang der Alpha. Bei Ori Papier statt Kristall (Justin, 15:09). |

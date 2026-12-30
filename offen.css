@@ -65,4 +65,3 @@ body.handy #of-karte { left: 14px; top: 62px; bottom: auto; width: 86px; } body.
 .modus-offen.leer #rechts { opacity: 0; }
 /* the train: a window, rounded, with a bar across; the city moves past behind it */
 body.of-zug::after { content: ''; position: fixed; inset: 0; z-index: 3; pointer-events: none; border: solid #17232f; border-width: 5vh 6vw 13vh; border-image: none; box-shadow: inset 0 0 0 1vh #a3423d, inset 0 0 9vh rgba(17, 21, 37, 0.7); }
-body.offen:not(.handy) #chalk { left: 49.5%; }   /* clear of the life group */

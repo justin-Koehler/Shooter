@@ -3,7 +3,7 @@ import numpy as np
 from held_koerper import Koerper, A, norm, drehmatrix
 
 MA = 'macrodetails/'
-GRINS = {'mouthUpperUpLeft': .62, 'mouthUpperUpRight': .22, 'mouthLowerDownLeft': .50, 'mouthLowerDownRight': .12, 'mouthSmileLeft': .25, 'mouthSmileRight': .15}
+GRINS = {'mouthUpperUpLeft': .60, 'mouthUpperUpRight': .34, 'mouthLowerDownLeft': .85, 'mouthLowerDownRight': .62, 'mouthSmileLeft': .25, 'mouthSmileRight': .15}
 LAECHELN = (.70, .45)
 
 
@@ -88,7 +88,18 @@ def schnitze(k):
     m = np.maximum(m, .6 * w(-.062, -.078, z) * w(-.155, -.13, z) * w(.022, .034, ax) * w(.10, .06, y) * (zahl > 0))
     m = np.maximum(m, .45 * li * w(.0015, .0060, np.abs(z - soll)) * (y < .02) * (zahl > 0))
     for _ in range(16): V = V + (np.stack([np.bincount(a[:, 0], V[a[:, 1], j], len(V)) for j in range(3)], 1) / n[:, None] - V) * m[:, None]
-    x, y, z = V[:, 0], V[:, 1] - e[1], V[:, 2] - e[2]; V = V + np.stack([0 * z, ip(z - soll, [-.004, .002], [.0008, .0036]) * li - .020 * w(-.02, -.085, z) * w(-.27, -.15, z) * w(.055, .125, y) * koerper_, 0 * z], 1)
+    x, y, z = V[:, 0], V[:, 1] - e[1], V[:, 2] - e[2]; V = V + np.stack([0 * z, -.020 * w(-.02, -.085, z) * w(-.27, -.15, z) * w(.055, .125, y) * koerper_, 0 * z], 1)
+    # Lippen in die Rundung des Gesichts legen: im Konzeptbild ist der Mund eine klare Linie, kein Wulst. ring: Abstand vom Lippenrand nach innen
+    x, y, z = V[:, 0], V[:, 1] - e[1], V[:, 2] - e[2]; ring = np.full(len(V), 99); ring[np.argmin(np.where(koerper_, y, 9))] = 0; frei = koerper_ & (li < .40)
+    while True:                                                # Haut außerhalb der Lippen, von der Nasenspitze aus erreichbar
+        q = a[(ring[a[:, 0]] == 0) & frei[a[:, 1]] & (ring[a[:, 1]] > 0), 1]
+        if not len(q): break
+        ring[q] = 0
+    for r in range(1, 8): ring[a[(ring[a[:, 0]] == r - 1) & (ring[a[:, 1]] > r), 1]] = r
+    r_ = (ring == 0) & (np.abs(x) < .046) & (y < .02) & (np.abs(z - soll) > .006) & (np.abs(z - soll) < .020); B = lambda g: np.stack([np.ones(g.sum()), x[g], x[g] ** 2, x[g] ** 4 * 400, z[g] - MUND, (z[g] - MUND) ** 2], 1); co = np.linalg.lstsq(B(r_), y[r_], rcond=None)[0]
+    g = (ring > 0) & (ring < 8) & (np.abs(x) < .060); V[g, 1] += (B(g) @ co + ip(ring[g], [1, 2, 3, 4, 5, 6, 7], [.0004, .0002, .0004, .0012, .0026, .0050, .0080]) - y[g]); k.ring = ring
+    r0 = (ring == 0) & (np.abs(x) < .055) & (y < .02) & (np.abs(z - soll) < .020); g = r0 | ((ring > 0) & (ring < 3)); m = np.where(r0, np.clip(1.4 - np.abs(z - soll) / .018, 0, 1), .6) * g
+    for _ in range(14): V[:, 1] += (np.bincount(a[:, 0], np.where(ring[a[:, 1]] < 3, V[a[:, 1], 1], V[a[:, 0], 1]), len(V)) / n - V[:, 1]) * m * .8
     V = vor_auge(k, V)
     k.V = V; k.V = V + laecheln(k, *LAECHELN)
 
@@ -100,7 +111,10 @@ def koerper(haltung=True):
     k.versatz = A(-.022, .020, -.012); k.dreh('pelvis', 0, -3.5, -8); k.dreh('spine_01', -2, 2.5, 3); k.dreh('spine_02', 0, 2.5, 5); k.dreh('spine_03', 3, 1.5, 6); k.dreh('clavicle_l', 0, 2, 2); k.dreh('clavicle_r', 0, 3, -2); k.dreh('neck_01', 4, -2, -2); k.dreh('head', -4, -6, -4)
     f = k.kopf['foot_l']; ez = f[2]
     c = k.ort['upperarm_l']; k.greif('upperarm_l', 'lowerarm_l', 'hand_l', c + A(.150, -.150, -.430), (.8, 1, -.1)); k.hand('l', (-.10, -.75, -.60), (.80, -.35, .45), [(30, 48, 30), (46, 60, 34), (52, 66, 36), (54, 66, 36)], (22, 26, 24), 3)
-    c = k.ort['upperarm_r']; k.greif('upperarm_r', 'lowerarm_r', 'hand_r', c + A(-.160, -.050, -.500), (-.8, 1, .1)); k.hand('r', (-.05, -.42, -1), (-1, -.15, .10), [(22, 30, 16), (58, 72, 40), (62, 76, 40), (64, 76, 40)], (18, 26, 26), 1)
+    c = k.ort['upperarm_r']; k.greif('upperarm_r', 'lowerarm_r', 'hand_r', c + A(-.110, -.250, -.360), (-.8, 1, .1)); k.hand('r', (-.22, -1, -.05), (-1, .22, 0), [(84, 30, 6), (33, 62, 34), (36, 64, 36), (40, 66, 38)], (34, 34, 24), 2)
+    r = k.kopf['middle_01_r'] - k.kopf['hand_r']; r /= np.linalg.norm(r)                              # Zeigefinger liegt auf dem Sprühkopf (dieselbe Haltung wie in chalk_ego.py)
+    for x, w in (('index_01_r', 39), ('index_02_r', -37), ('index_03_r', -24)): k.eigen[x] = drehmatrix(r, np.radians(w)) @ k.eigen[x]
+    k.rechne()
     k.greif('thigh_l', 'calf_l', 'foot_l', A(.185, f[1] - .150, ez), (.45, -1, 0)); k.fuss('l', 0, 28, 0)
     k.greif('thigh_r', 'calf_r', 'foot_r', A(-.125, f[1] + .070, ez), (-.30, -1, 0)); k.fuss('r', 0, -26, 0)
     return k
