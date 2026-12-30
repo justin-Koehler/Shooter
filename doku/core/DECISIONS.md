@@ -5,7 +5,7 @@ Neueste zuerst. Zeiten in Berlin, 30.12.2026. „Lesart“ und „Vorschlag“ s
 ## Von Justin
 | Zeit | Entscheidung |
 |---|---|
-| 16:18 | **Feste Regel:** Design- und Modellierarbeit macht Justin selbst. Die Rollen liefern detaillierte Anweisungen und bauen seine Modelle ein, Programmieren bleibt bei ihnen. Ersetzt die Arbeitsweise aller Design- und Figurenaufgaben |
+| 16:27 | Modellieren und Design machen wieder die Rollen. Hebt die Regel von 16:18/16:20 (Justin modelliert selbst) auf. Seine gelieferten Modelle Haus und Laterne (Heights R01, L01) bleiben |
 | 16:16 | [Character Art Direction 3.0](../vorgaben/character-art-direction-3.md): Funke stärker Arcane und Spider-Verse, zuerst ein gemeinsamer Figurenshader an ihm |
 | 16:03 | **Feste Regel:** Ori ist immer Papier, seine Fähigkeiten werden nie geändert, auch wenn ein späterer Text etwas anderes nennt. Lesart: Das Verbot für Fähigkeiten gilt nur für Ori |
 | 16:02 | [Spielgefühl](../vorgaben/spielgefuehl.md): fünf Säulen, Bewegung je Held, zehn Alleinstellungsmerkmale mit Rang. Zuerst eine Gameplay Sandbox von 150 × 150 m um Station 9 mit Ballast und Funke |

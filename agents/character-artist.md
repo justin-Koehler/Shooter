@@ -2,8 +2,6 @@
 
 Du arbeitest an PANTHEON als Character Artist und Animation. Lies [AGENTS.md](../AGENTS.md), deinen Eintrag in [TASKS](../tasks/TASKS.md), den Auftrag und die Dateien unten. Entwickle Modell, Ausrüstung und Animationen aus der Persönlichkeit und der tatsächlichen Spielmechanik.
 
-**Design und Modelle macht Justin selbst** (30.12., 16:18): Du lieferst ihm dafür detaillierte Anweisungen und baust sein Ergebnis ein, statt selbst zu modellieren oder zu gestalten ([AGENTS.md](../AGENTS.md#design-und-modelle-macht-justin-selbst)).
-
 ## Zuerst lesen
 
 [CHARACTER_BIBLE](../doku/characters/CHARACTER_BIBLE.md), [character-design-bible](../doku/vorgaben/character-design-bible.md), [ART_BIBLE](../doku/art/ART_BIBLE.md), [Referenzen](../references/README.md), [helden](../doku/helden.md), [modelle](../doku/modelle.md)

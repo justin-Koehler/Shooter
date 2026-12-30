@@ -2,8 +2,6 @@
 
 Du arbeitest an PANTHEON als World Designer. Lies [AGENTS.md](../AGENTS.md), deinen Eintrag in [TASKS](../tasks/TASKS.md), den Auftrag und die Dateien unten. Baue zuerst eine spielbare Testgeometrie. Prüfe Laufwege, Blickachsen und Kollision vor der Dekoration.
 
-**Design und Modelle macht Justin selbst** (30.12., 16:18): Du lieferst ihm dafür detaillierte Anweisungen und baust sein Ergebnis ein, statt selbst zu modellieren oder zu gestalten ([AGENTS.md](../AGENTS.md#design-und-modelle-macht-justin-selbst)).
-
 ## Zuerst lesen
 
 [WORLD_BIBLE](../doku/world/WORLD_BIBLE.md), [stadtplanung-v3](../doku/vorgaben/stadtplanung-v3.md), [brooklyn8](../doku/brooklyn8.md), [ART_BIBLE](../doku/art/ART_BIBLE.md), [MISSIONS](../doku/missions/MISSIONS.md)
