@@ -480,10 +480,10 @@ export class Schuss {
     if (this.anzeigeStoff) this.anzeigeStoff.color.setRGB(1, 0.36, 0.06).multiplyScalar(weiss ? 1.7 : 0.55 + 0.9 * h);
   }
 
-  // Die sechs Zellen an der Seite (Kinder zelle_0 … zelle_5) = White Heat. stand 0..6 mit Nachkommastelle: eine nach der anderen wird von
-  // dunkel über Rot und Orange fast weiß. Voll: ein Impuls; alle voll: der Impuls läuft einmal durch. Aktiv laufen sie von vorn leer
+  // Die sechs Zellen an der Seite (Kinder zelle_0 … zelle_5) = Hitze bis zum Flammenwerfer. stand 0..6 mit Nachkommastelle: eine nach der anderen wird von
+  // dunkel über Rot und Orange fast weiß. Voll: ein Impuls; geht der Flammenwerfer an (aktiv), läuft er einmal durch, und alle bleiben weiß
   zellen(stand, zustand, dt) {
-    if (zustand === 'bereit' && this._zArt === 'laden') for (let i = 0; i < 6; i++) this.zelleBlitz[i] = 1 + i * 0.22;
+    if (zustand === 'aktiv' && this._zArt === 'laden') for (let i = 0; i < 6; i++) this.zelleBlitz[i] = 1 + i * 0.22;
     this._zArt = zustand;
     this.zellenStoffe.forEach((m, i) => {
       const f = Math.max(0, Math.min(1, stand - i)), u = m.uniforms;
@@ -491,7 +491,7 @@ export class Schuss {
       this.zelleVoll[i] = f; this.zelleBlitz[i] = Math.max(0, this.zelleBlitz[i] - dt * 2.5);
       u.uT.value += ((f >= 1 ? 1 : 0.72 * f) - u.uT.value) * Math.min(1, 7 * dt); u.uB.value = this.zelleBlitz[i] > 1 ? 0 : this.zelleBlitz[i];
     });
-    this.zellZiel = zustand === 'aktiv' ? 1 : stand >= 6 ? 0.4 : 0;
+    this.zellZiel = zustand === 'aktiv' ? 1 : 0;
   }
 
   lcdSichtbar(an) { if (this.lcd) this.lcd.visible = an; }
@@ -559,7 +559,7 @@ export class Schuss {
       T = f < 0.11 ? 0.5 * (f / 0.11) ** 2 : H;
       dreh = f < 0.4 ? 0.5 * Math.min(1, f / 0.11) * (1 - g(0.13, 0.2)) - 1.1 * weg : -0.5 * weg;
     } else if (pruef > 0) { h = Math.min(1, pruef * 1.6); T = H = Math.max(0, pruef - 0.4) * 0.6; }
-    m.visible = T < 2.3; m.position.set(this.magazinRuhe.x - 0.1 * T, this.magazinRuhe.y - 0.3 * T - 0.035 * this.offen, this.magazinRuhe.z); m.rotation.z = dreh;
+    m.visible = T < 2.3; m.position.set(this.magazinRuhe.x - 0.1 * T, this.magazinRuhe.y - 0.3 * T - 0.006 * this.offen, this.magazinRuhe.z); m.rotation.z = dreh;
     const kn = this.klopfen || 0, ks = this.schlagK || 0;
     if (this.handL) this.handL.position.set(-0.215 * h - 0.1 * H - 0.075 * kn, -0.135 * h - 0.3 * H - 0.045 * kn + 0.014 * ks, -0.055 * kn + 0.022 * ks);
   }
@@ -569,7 +569,7 @@ export class Schuss {
     this.hebel = Math.max(0, (this.hebel || 0) - dt * 2.6);
     this.offen += ((this.weiss && this.hebel < 0.45 ? 1 : 0) - this.offen) * Math.min(1, 9 * dt); if (this.offen < 0.002) this.offen = 0;
     const o = this.offen, w = (n) => Math.sin(this.zeit * 3.1 + n * 1.3) * 0.004 * o, zug = Math.sin(Math.min(1, this.hebel) * Math.PI) * 0.085;
-    if (this.schlitten) { this.schlitten.position.x = this.schlittenX - kick * 0.04 - zug - 0.012 * o; this.schlitten.position.y = this.schlittenY + 0.022 * o + w(7); }
+    if (this.schlitten) { this.schlitten.position.x = this.schlittenX - kick * 0.04 - zug - 0.012 * o; this.schlitten.position.y = this.schlittenY + 0.004 * o; }
     if (this.bremse) { this.bremse.position.x = this.bremseX - kick * 0.028 + 0.042 * o; this.bremse.rotation.x = o * this.zeit * 1.6; }
     if (this.lauf) this.lauf.position.x = this.laufX - kick * 0.012 + 0.026 * o;
     this.muendung.position.x = this.muendungX + 0.042 * o;

@@ -1,5 +1,5 @@
 // Funkes Anzeige am Gewehr und am Ärmel statt im HUD (Ich-Sicht). Zeigt nur Werte, die Regeln stehen in funke.js.
-//   Display = Munition · Metall = Hitze · Klappen = R, Hitze ablassen · Zellen = White Heat · Flasche mit Druckmesser = E · gelbe Streifen am linken Ärmel = Shift
+//   Display = Munition · Metall = Hitze · Klappen = R, Hitze ablassen · Zellen = Hitze bis zum Flammenwerfer · Flasche mit Druckmesser = E · gelbe Streifen am linken Ärmel = Breach (Shift)
 // „Die Bildschirmmitte gehört dem Gegner“ (Justin): alles steht still und ist so lesbar. Wird etwas bereit, kommt ein Impuls, einmal.
 import * as THREE from 'three';
 import { FUNKE } from './funke.js';
@@ -11,9 +11,9 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z), KNAPP = 8;
 export function funkeStand(b, w) {
   const F = FUNKE.flasche, R = FUNKE.rutschen, frei = (b.flaschenUhr <= 0 ? 1 : 0) + F.reserve - b.reserveWeg;
   return {
-    text: b.weiss ? '∞' : w.laedt ? '--' : String(w.magazin).padStart(2, '0'), knapp: !b.weiss && !w.laedt && w.magazin <= KNAPP, balken: b.weiss ? 1 : w.laedt ? w.fortschritt : w.magazin / w.groesse,
-    hitze: b.hitze / 100, weiss: b.weiss, klappen: b.weiss || b.stufen < FUNKE.ablassen.ab ? 0 : 0.3 + 0.7 * klemm((b.stufen - FUNKE.ablassen.ab) / (FUNKE.ueberhitzen.stufen - FUNKE.ablassen.ab)),
-    zellen: b.zellenStand, zellenArt: b.weiss ? 'aktiv' : b.bereit ? 'bereit' : 'laden',
+    text: b.weiss ? '∞' : w.laedt ? '--' : String(w.magazin).padStart(2, '0'), knapp: !b.weiss && !w.laedt && w.magazin <= KNAPP, balken: b.weiss ? b.weissUhr / FUNKE.weissglut.dauer : w.laedt ? w.fortschritt : w.magazin / w.groesse,
+    hitze: b.hitze / 100, weiss: b.weiss, klappen: b.weiss || b.ablassUhr > 0 || b.stufen < FUNKE.ablassen.ab ? 0 : 0.3 + 0.7 * klemm((b.stufen - FUNKE.ablassen.ab) / (FUNKE.ueberhitzen.stufen - FUNKE.ablassen.ab)),
+    zellen: b.weiss ? 6 : b.glutStand, zellenArt: b.weiss ? 'aktiv' : 'laden',   // läuft die Flamme, sind alle weiß; den Rest zeigt der Balken im Display
     flaschen: Math.max(0, frei), druck: 1 - klemm(b.flaschenUhr / F.abklingen), rest: b.flaschenUhr,
     rutscher: b.ladungen, rutscherMax: R.ladungen, rutscherLaedt: b.ladungen < R.ladungen ? 1 - klemm(b.rutschUhr / R.laden) : 0,
   };
