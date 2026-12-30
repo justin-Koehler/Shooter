@@ -6,6 +6,8 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 - Chalk: Shift ist jetzt Paint Surf, ohne Ladungen und Abklingzeit, kostet Farbe; Wandfahrt und Absprung, Brett im Bild (`chalksurf.js`)
 - Doodle viel stärker, landet mit einem Stampfer (`doodle.js`)
+- **Infinity nur mit neuen Gegnern** (Justin, 15:43): AEGIS und Hollow statt der alten Roboter (`neueGegner` in `infinity.js`), Scrap King mit dem Körper des Breachers. Arcade-Wellen behalten die alten
+- Ballast stärker (Justin, 18:36): Fäuste, Schienenbrecher, Ramme, Bremse, Landung, schneller auf Tempo, steckt mehr ein (`ballast.js`, `heldenkonfig.js`)
 - Infinity: Scrap King schwächer (`SCHROTT` in `infinity_bosse.js`)
 - **Infinity Online:** zwei Spieler in einem Lauf, jeder mit freiem Helden und eigenen Karten. Einladung per Link oder Code, ohne Konto
 - Infinity ohne Portale (Justin, 17:13): nach der Karte kommt der nächste Raum von selbst

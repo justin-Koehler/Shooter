@@ -121,7 +121,7 @@ export class Wunder {
     this.zeit.delete(g);
     if (g.band && g.band.band === g) g.band.band = null;
     if (m.includes('fluechtig')) this.bombe(k.x, k.z, KNALL.warn);
-    if (m.includes('gespalten')) for (const s of [-1, 1]) if (G.schwarmLebend() < 40) { const n = G.setze('krabbler', k.x + s * 0.8, k.z); if (n) n.marken = null; }
+    if (m.includes('gespalten')) for (const s of [-1, 1]) if (G.schlacht.gegner.length < 24) { const n = G.setze('splitter', k.x + s * 0.8, k.z); if (n) n.marken = null; }
     if (nur === 'marken') return;
     if (this.hat('g_leere') && !g.a.schwarm && this.effekte) { this.effekte.feld(k.x, k.z); d.zone(k.x, k.z, 5, [0.6, 0.3, 1.2]); }
     if (this.befehl && !g.a.schwarm && ++this.tote % 8 === 0) this.helfe('geist', k.x, k.z, 12);
