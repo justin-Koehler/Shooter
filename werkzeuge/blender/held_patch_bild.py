@@ -24,6 +24,11 @@ for m in bpy.data.materials:
 B.stoffe_fuer_bild()
 for m in bpy.data.materials:
     if m.name.startswith('scheibe'): m.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = 0.25; m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.05
+for m in bpy.data.materials:                      # bemalt: Eckfarben auf die Grundfarbe
+    nt = m.node_tree; b = nt.nodes.get('Principled BSDF')
+    if not b or m.name.split('_')[0] in ('leucht', 'display', 'taxi', 'scheibe'): continue
+    c, x = nt.nodes.new('ShaderNodeVertexColor'), nt.nodes.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.blend_type = 'MULTIPLY'; x.inputs[0].default_value = 1
+    x.inputs[6].default_value = b.inputs['Base Color'].default_value; nt.links.new(c.outputs[0], x.inputs[7]); nt.links.new(x.outputs[2], b.inputs['Base Color']); b.inputs['Roughness'].default_value = max(0.62, b.inputs['Roughness'].default_value)
 for m in bpy.data.materials:                      # Prüfgesicht: u färbt rot, v grün? nein – freundliche Augen als Knoten
     if m.name.startswith('display'):
         nt = m.node_tree; b = nt.nodes['Principled BSDF']
@@ -80,7 +85,12 @@ lo = Vector([min(p[i] for p in pk) for i in range(3)]); hi = Vector([max(p[i] fo
 m = (lo + hi) / 2; gr = max(hi - lo)
 bo = next(o for o in sc.objects if o.name.startswith('Circle'))
 cam = bpy.data.cameras.new('cam'); c = bpy.data.objects.new('cam', cam); sc.collection.objects.link(c); sc.camera = c
-if blick == 'ich':
+if blick == 'cockpit':
+    bo.hide_render = True
+    c.matrix_world = Matrix.Rotation(math.pi, 4, 'Z') @ Matrix.Rotation(math.pi / 2, 4, 'X')
+    cam.sensor_fit = 'VERTICAL'; cam.angle = math.radians(52); cam.clip_start = 0.03
+    sc.render.resolution_x, sc.render.resolution_y = 1280, 720
+elif blick == 'ich':
     bo.hide_render = True
     # three: Kamera im Ursprung, blickt −z; Waffe: gelenk(RUHE, Drehung 0.05/0.3/0) * blaster.rotation.y = 90°
     zuB = Matrix.Rotation(math.pi / 2, 4, 'X')                 # three (y oben) -> Blender (z oben)

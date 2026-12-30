@@ -2,6 +2,7 @@
 import math
 from held_patch_form import *
 from held_patch_form import _netz
+from held_patch_figur import klebering
 
 X, Y, Z = V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)
 C, R = V(0, 0, 2.86), 0.94               # Mitte und Halbmesser der runden Kabine
@@ -46,7 +47,7 @@ def rumpf(F):
     for i in range(12):
         w = 2 * math.pi * (i + 0.5) / 12
         q = f + (X * math.cos(w) + Z * math.sin(w)) * 0.765 - Y * 0.066
-        T.append(drehteil('bolzen', [(0.030, -0.01), (0.030, 0.012), (0.020, 0.022), (0, 0.022)], q, -Y, F['metall'], 8))
+        g = (1.0, 1.35, 0.8)[i % 3]; T.append(drehteil('bolzen', [(0.030 * g, -0.01), (0.030 * g, 0.012 * g), (0.020 * g, 0.022 * g), (0, 0.022 * g)], q, -Y, F[('metall', 'messing', 'kupfer', 'metall')[i % 4]], (8, 6, 10)[i % 3], winkel=30))
     for x in (-1, 1):                                                           # Lichtleisten an den Seiten, damit man Patch sieht
         pts = [C + V(x * 0.775 * math.cos(w), -0.20, 0.775 * math.sin(w)) * 0.985 + C * 0.015 for w in (-0.6, -0.2, 0.2, 0.6)]
         T.append(glied('lichtleiste', pts, [0.022] * 4, F['mint'], Y, 8, 2.0, True, 2))
@@ -59,21 +60,40 @@ def rumpf(F):
         a = C + V(x * 0.34, -0.40, -0.50)
         T.append(stab('hebel', a, a + V(-x * 0.02, 0.03, 0.20), 0.014, F['metall'], 8))
         T.append(kugelform('hebelknauf', a + V(-x * 0.02, 0.03, 0.22), (0.040,) * 3, F['orange'], u=12, v=8))
-    # Verkleidung aus Fundstücken: links U-Bahn, rechts orange Haube, hinten Verkehrsschild, unten Stahl
+    # Verkleidung aus Fundstücken: links U-Bahn, rechts Taxitür, dazwischen Flicken, alles verschweißt
     T += blech(K, 'l', (0.10, -0.12), (0.46, 0.34), F, 6)
+    T.append(rahmennaht(K, 'l', (0.10, -0.12), (0.475, 0.355), 0.020, F, 0, 5.0, 24))
     T.append(platte('linienkreis', K, 'l', (-0.10, -0.12), (0.150, 0.150), F['orange'], 0.030, 0.0, 0.008, 2.0, 32, 2, ab=0.020))
     T.append(text('P', K, 'l', (-0.105, -0.12), 0.190, F['creme'], 0.058))
-    T.append(platte('haube', K, 'r', (-0.10, -0.12), (0.46, 0.34), F['orange'], 0.026, 0.02, 0.012, 4.0, 40, 3))
-    T.append(platte('haubenfeld', K, 'r', (-0.10, -0.12), (0.34, 0.22), F['creme'], 0.016, 0.0, 0.008, 4.0, 36, 3, ab=0.022))
-    T.append(relief('plus', K, 'r', (-0.10, -0.12), PLUS, 0.105, F['orange'], 0.058, 0.0, 2, 0.010))
-    T += schrauben(K, 'r', [(-0.10 + a * 0.38, -0.12 + b * 0.27) for a in (-1, 1) for b in (-1, 1)], 0.030, F['metall'])
-    # Stirnplatten oben, Taxischild auf dem Dach
+    T.append(platte('taxituer', K, 'r', (-0.12, -0.12), (0.47, 0.35), F['gelb'], 0.026, 0.02, 0.012, 4.0, 40, 3, dreh=0.07))
+    T.append(rahmennaht(K, 'r', (-0.12, -0.12), (0.48, 0.36), 0.021, F, 0.07, 4.0, 24))
+    for i in range(9):
+        for j in range(2):
+            if (i + j) % 2: T.append(platte('karo', K, 'r', (-0.44 + 0.08 * i, -0.085 + 0.068 * j + 0.006 * i), (0.040, 0.034), F['fuge'], 0.0295, 0.0, 0.002, 14.0, 12, 1, dreh=0.07))
+    T.append(text('TAXI', K, 'r', (-0.16, -0.27), 0.150, F['fuge'], 0.030, 0.07))
+    T.append(klotz('tuergriff', (0.05, 0.20, 0.05), K.p('r', 0.12, 0.09, 0.050)[0], K.p('r', 0.12, 0.09)[1], Z, F['metall'], 0.016, 2))
+    T += flicken(K, 'o', (0.42, 0.34), (0.20, 0.17), F, 'gruen', 0.5, 4, 0.020) + flicken(K, 'o', (-0.40, 0.42), (0.22, 0.15), F, 'rot', -0.35, 3, 0.020) + flicken(K, 'h', (-0.52, 0.44), (0.17, 0.13), F, 'metall', 0.3, 4, 0.018)
+    T += flicken(K, 'v', (-0.52, 0.60), (0.14, 0.09), F, 'stahl', 0.55, 4, 0.016)
+    T.append(naht(K, 'o', [(0.62, -0.20), (0.50, -0.05), (0.54, 0.10)], 0.024, F)); T.append(naht(K, 'h', [(0.55, 0.52), (0.44, 0.40), (0.50, 0.24), (0.40, 0.10)], 0.024, F))
+    T.append(klebeband(K, 'v', (0.60, 0.50), (0.15, 0.045), F, -0.75)); T.append(klebeband(K, 'v', (0.62, 0.47), (0.14, 0.042), F, -0.25, 0.004))
+    T += katze(K, 'h', (0.62, -0.10), 0.095, F, 0.2) + pflaster(K, 'v', (0.62, -0.47), 0.13, F, 0.8)
+    T += stationsschild(K, 'h', (-0.50, -0.30), 0.21, F, 'STATION 9', -0.10)
+    # Stirnplatten oben, das gestohlene Taxischild auf dem Dach: schief, mit Draht und Klebeband
     T.append(platte('stirn', K, 'o', (0, 0.10), (0.36, 0.34), F['stahl'], 0.022, 0.02, 0.010, 4.0, 36, 3))
-    T.append(klotz('dachfuss', (0.46, 0.20, 0.06), C + V(0, -0.02, 0.965), X, Z, F['dunkel'], 0.02, 2))
-    dz = 3.999 - C.z - 0.0825
-    T.append(klotz('taxischild', (0.52, 0.15, 0.165), C + V(0, -0.02, dz), X, Z, F['gelb'], 0.035, 3, oben=(0.86, 0.75)))
-    E = Ebene(C + V(0, -0.088, dz - 0.004), X, V(0, 0.115, 1))
-    T.append(text('PATCH', E, 'v', (0, 0), 0.082, F['fuge'], 0.006))
+    T.append(rahmennaht(K, 'o', (0, 0.10), (0.375, 0.355), 0.018, F, 0, 4.0, 20))
+    for x, h in ((-0.21, 0.10), (0.21, 0.075)): T.append(buchse('dachstrebe', C + V(x, 0.0, 0.90), C + V(x, 0.0, 0.93 + h), 0.026, F['metall'], 0.004, 12))
+    T.append(klotz('dachfuss', (0.60, 0.20, 0.035), C + V(0, 0.0, 1.012), V(1, 0, 0.03), Z, F['dunkel'], 0.012, 2))
+    T.append(glied('schildkabel', [C + V(0.24, 0.08, 1.02), C + V(0.38, 0.14, 1.00), C + V(0.44, 0.20, 0.86), C + V(0.40, 0.36, 0.78)], [0.016] * 4, F['rot'], Y, 8, 2.0, True, 4))
+    # Lüfter, Kühlkörper, freie Kabel, Notfallkoffer: ungleich verteilt
+    p, nn = K.p('o', -0.44, -0.06); T += luefter(p + nn * 0.04, nn, 0.150, F)
+    p, nn = K.p('h', 0.10, 0.66); T += luefter(p + nn * 0.03, nn, 0.115, F)
+    for i in range(7): T.append(klotz('kuehlrippe', (0.30, 0.10, 0.014), C + V(0.42, 0.72, -0.44 + 0.050 * i), V(1, -0.62, 0), Z, F['metall' if i % 3 else 'kupfer'], 0.003, 1))
+    for i, (f, r_, v) in enumerate((('rot', 0.024, 0.0), ('blau', 0.019, 0.07), ('gelb', 0.015, -0.06), ('mint', 0.013, 0.12))):
+        T.append(glied('energiekabel', [C + V(0.80, 0.34, 0.34 + v * 0.5), C + V(1.00 + 0.03 * i, 0.38 + v, 0.05), C + V(0.92 + v, 0.40 - v, -0.40), C + V(0.52, 0.42 + v, -0.86)], [r_] * 4, F[f], Y, 8, 2.0, True, 5))
+    for z in (0.02, -0.36): T.append(klotz('kabelschelle', (0.05, 0.22, 0.05), C + V(0.94 if z > 0 else 0.86, 0.40, z), X, Z, F['band'], 0.012, 2))
+    q = C + V(-0.74, 0.50, -0.56); xa = V(0.62, 0.78, 0.06)
+    nq = V(-0.78, 0.62, 0.0)
+    T += [klotz('notkoffer', (0.36, 0.26, 0.17), q, xa, nq.cross(xa), F['rot'], 0.03, 3), klotz('koffergriff', (0.13, 0.03, 0.05), q + Z * 0.155, xa, Z, F['dunkel'], 0.012, 2), relief('kofferkreuz', Ebene(q + nq * 0.128, xa, Z), '', (0, 0), PLUS, 0.042, F['weiss'], 0.012, 0.004, 1, 0.003)]
     # Rücken: großes gelbes Rautenschild, Rohre, Auspuff
     E = Ebene(C + Y * (R + 0.075), V(-1, 0, 0), Z)
     T.append(klotz('schildhalter', (0.50, 0.16, 0.50), C + Y * (R - 0.02), X, Z, F['dunkel'], 0.03, 2))
@@ -86,8 +106,8 @@ def rumpf(F):
     T.append(text('!', E, '', (0, 0.0), 0.50, F['fuge'], 0.036))
     for x in (-1, 1):
         a = C + V(x * 0.46, R * 0.80, -0.10)
-        T.append(glied('auspuff', [a + V(0, -0.10, -0.20), a + V(x * 0.04, 0.10, 0.0), a + V(x * 0.05, 0.12, 0.36), a + V(x * 0.05, 0.12, 0.62)], [0.062, 0.066, 0.066, 0.066], F['dunkel'], Y, 14, 2.0, 'flach', 3))
-        T.append(rohrende(a + V(x * 0.05, 0.12, 0.60), F))
+        T.append(glied('auspuff', [a + V(0, -0.10, -0.20), a + V(x * 0.04, 0.10, 0.0), a + V(x * 0.05, 0.12, 0.36), a + V(x * 0.05, 0.12, 0.62 if x > 0 else 0.88)], [0.062, 0.066, 0.066, 0.066], F['dunkel' if x > 0 else 'kupfer'], Y, 14, 2.0, 'flach', 3))
+        T.append(rohrende(a + V(x * 0.05, 0.12, 0.60 if x > 0 else 0.86), F))
     # Hals zum Becken
     T.append(drehteil('drehkranz', [(0, 0), (0.44, 0), (0.48, 0.03), (0.48, 0.10), (0.42, 0.14), (0, 0.14)], (0, 0, 1.900), Z, F['orange'], 36))
     T.append(balg('bauchbalg', (0, 0, 1.86), (0, 0, 1.92), 0.40, 1, F['gummi'], 28))
@@ -105,6 +125,16 @@ def rumpf(F):
         W_ = V(x * abs(WAFFE.x), WAFFE.y, WAFFE.z)
         T.append(glied('ausleger', [C + V(x * 0.66, 0.12, 0.62), C + V(x * 0.80, 0.12, 0.60), W_ - Z * 0.19], [(0.10, 0.08), (0.095, 0.075), (0.085, 0.070)], F['stahl'], Z, 14, 3.0, True, 3))
         T.append(buchse('aufnahme', W_ - Z * 0.22, W_ - Z * 0.13, 0.115, F['orange'], 0.015, 24))
+    return T
+
+
+def luefter(p, n, r, F):
+    """Kleiner Ventilator in einem Ring: Nabe und vier Blätter."""
+    n = Vector(n).normalized(); a = n.orthogonal().normalized(); b = n.cross(a)
+    T = [drehteil('luefterring', [(r * 0.86, -r * 0.35), (r, -r * 0.35), (r * 1.04, 0), (r, r * 0.22), (r * 0.86, r * 0.22)], p, n, F['dunkel'], 24, zu=True), drehteil('luefterboden', [(r * 0.88, -r * 0.25), (0, -r * 0.25)], p, n, F['fuge'], 20), buchse('luefternabe', p - n * r * 0.2, p + n * r * 0.18, r * 0.24, F['orange'], r * 0.05, 14)]
+    for i in range(5):
+        w = 2 * math.pi * i / 5; d = a * math.cos(w) + b * math.sin(w); q = n.cross(d)
+        T.append(klotz('luefterblatt', (r * 0.62, r * 0.34, r * 0.05), p + d * r * 0.52, d, n + q * 0.6, F['metall'], r * 0.015, 1))
     return T
 
 
@@ -187,9 +217,16 @@ def arm(x, F):
     else:
         for i in range(2):
             T.append(torus('ring', a + f * (0.20 + 0.10 * i), f, 0.180, 0.014, F['dunkel'], 26, 6))
+    T += [klebering(a + f * 0.10, f, 0.190 if x > 0 else 0.170, F)] if x < 0 else []
+    for v, q in ((0.10, 0.030), (-0.10, 0.022)):                                # freiliegende Leitungen vom Oberarm zum Unterarm
+        T.append(glied('armkabel', [S + u * 0.20 + V(x * 0.12, v, 0), E + V(x * 0.27, v * 1.3, 0.06), E + V(x * 0.25, v, -0.10), a + f * 0.18 + V(x * 0.18, v * 0.4, 0)], [q] * 4, F['rot' if v > 0 else 'fuge'], Y, 8, 2.0, True, 4))
+    # Außenliegender Kolben: links lang, rechts kurz
+    b0, b1 = S + V(x * 0.06, 0.22, -0.08), E + V(x * 0.02, 0.19, -0.02 if x > 0 else 0.10)
+    T += [buchse('armzylinder', b0, b0.lerp(b1, 0.55), 0.052 if x > 0 else 0.066, F['gelb' if x > 0 else 'gruen'], 0.012, 16), stab('armkolben', b0.lerp(b1, 0.5), b1, 0.030, F['metall'], 12)]
     T.append(stab('handgelenk', W - f * 0.16, W + f * 0.03, 0.10, F['gummi'], 20))
     n = V(x * 0.85, -0.15, 0.35)
-    T += hand3(W, f + V(0, 0.25, -0.35), n, -x, F, 6.0, (0.45, 0.65), (0.45, 0.6), 0.30)
+    T += hand3(W, f + V(0, 0.25, -0.35), n, -x, F, 6.0 if x > 0 else 6.9, (0.45, 0.65), (0.45, 0.6), 0.30)
+    groesser(T, S, 1.10 if x > 0 else 1.17)
     return T, S
 
 
@@ -198,7 +235,7 @@ def bein(x, F):
     u, f = (K_ - P).normalized(), (A - K_).normalized()
     T = [buchse('hueftscheibe', P - X * x * 0.13, P + X * x * 0.15, 0.225, F['orange'], 0.035, 30),
          buchse('hueftkappe', P + X * x * 0.14, P + X * x * 0.185, 0.115, F['creme'], 0.015, 24),
-         buchse('schenkel', P + u * 0.10 + X * x * 0.02, P + u * 0.52 + X * x * 0.01, 0.180, F['creme'], 0.03, 26, 0.205),
+         buchse('schenkel', P + u * 0.10 + X * x * 0.02, P + u * 0.52 + X * x * 0.01, 0.180, F['creme' if x > 0 else 'gruen'], 0.03, 26, 0.205),
          stab('schenkelkern', P, K_, 0.095, F['dunkel'], 18),
          buchse('knie', K_ - X * 0.17, K_ + X * 0.17, 0.150, F['dunkel'], 0.03, 26),
          buchse('knieknopf', K_ + X * x * 0.16, K_ + X * x * 0.205, 0.095, F['orange'], 0.015, 22),
@@ -229,6 +266,9 @@ def bein(x, F):
     for i in range(8):
         w = math.pi / 8 + math.pi / 4 * i
         T.append(drehteil('bolzen', [(0.024, 0), (0.024, 0.012), (0.016, 0.020), (0, 0.020)], B + V(math.cos(w) * 0.312, math.sin(w) * 0.312, 0.220), Z, F['metall'], 8))
+    if x < 0: T += [klebering(P + u * 0.34, u, 0.200, F), klebering(P + u * 0.30 , u, 0.203, F)]
+    T.append(glied('beinkabel', [P + V(x * 0.10, 0.20, -0.10), K_ + V(x * 0.22, 0.20, 0.12), K_ + V(x * 0.23, 0.16, -0.16), A + V(x * 0.16, 0.16, 0.10)], [0.022] * 4, F['blau' if x > 0 else 'rot'], Y, 8, 2.0, True, 4))
+    groesser(T, V(A.x, 0.0, 0), (1.17, 1.15, 1.0))
     return T, P
 
 
@@ -293,39 +333,61 @@ def raketen(F):
 
 
 def heilung(F):
+    """Medi-Modul: zwei große Heiltanks im Käfig und ein Pflegearm mit Tupfer."""
     c = RUECKEN
-    T = [klotz('sattel', (0.30, 0.30, 0.12), c + V(0, 0, -0.09), X, Z, F['dunkel'], 0.04, 3),
-         drehteil('tankfuss', [(0, -0.05), (0.19, -0.05), (0.21, -0.03), (0.21, 0.03), (0.18, 0.06), (0, 0.06)], c, Z, F['creme'], 32),
-         buchse('tank', c + Z * 0.05, c + Z * 0.27, 0.145, F['mint'], 0.03, 28),
-         drehteil('tankdeckel', [(0, 0.26), (0.18, 0.26), (0.20, 0.28), (0.19, 0.325), (0.14, 0.35), (0, 0.355)], c, Z, F['creme'], 32),
-         torus('tankring', c + Z * 0.06, Z, 0.180, 0.018, F['orange'], 32, 6)]
-    for i in range(4):
-        w = math.pi / 4 + math.pi / 2 * i
-        r = V(math.cos(w), math.sin(w), 0) * 0.172
-        T.append(stab('kaefig', c + r + Z * 0.04, c + r + Z * 0.28, 0.018, F['dunkel'], 10))
-    q = c + V(0, -0.190, 0.155)                                                 # Kreuzschild vorn
-    T.append(drehteil('kreuzscheibe', [(0, -0.04), (0.115, -0.04), (0.120, 0.0), (0.105, 0.018), (0, 0.020)], q, -Y, F['creme'], 28))
-    T.append(relief('kreuz', Ebene(q - Y * 0.018, X, Z), '', (0, 0), PLUS, 0.050, F['orange'], 0.016, 0.002, 1, 0.005))
+    T = [klotz('sattel', (0.44, 0.34, 0.12), c + V(0, 0, -0.09), X, Z, F['dunkel'], 0.04, 3)]
+    for x, h, r in ((-0.125, 0.40, 0.125), (0.135, 0.30, 0.110)):
+        q = c + X * x
+        T += [drehteil('tankfuss', [(0, -0.05), (r * 1.15, -0.05), (r * 1.25, -0.03), (r * 1.25, 0.02), (r * 1.05, 0.05), (0, 0.05)], q, Z, F['weiss'], 26), buchse('tank', q + Z * 0.04, q + Z * h, r, F['mint'], 0.03, 26),
+              drehteil('tankdeckel', [(0, h - 0.01), (r * 1.12, h - 0.01), (r * 1.22, h + 0.01), (r * 1.15, h + 0.05), (r * 0.7, h + 0.08), (0, h + 0.085)], q, Z, F['weiss'], 26), torus('tankring', q + Z * h * 0.55, Z, r * 1.04, 0.014, F['dunkel'], 26, 5), buchse('ventil', q + Z * (h + 0.07), q + Z * (h + 0.12), 0.03, F['rosa'], 0.006, 12)]
+    q = c + V(-0.125, -0.150, 0.19)
+    T.append(drehteil('kreuzscheibe', [(0, -0.05), (0.095, -0.05), (0.100, 0.0), (0.090, 0.014), (0, 0.016)], q, -Y, F['weiss'], 24)); T.append(relief('kreuz', Ebene(q - Y * 0.014, X, Z), '', (0, 0), PLUS, 0.042, F['rosa'], 0.014, 0.002, 1, 0.004))
+    a, e, h = c + V(0.22, -0.10, -0.02), c + V(0.46, -0.34, 0.16), c + V(0.34, -0.66, 0.02)
+    T += [kugelform('pflegegelenk', a, (0.07,) * 3, F['dunkel'], u=16, v=10), buchse('pflegearm', a, e, 0.040, F['weiss'], 0.008, 16), kugelform('pflegegelenk', e, (0.058,) * 3, F['mintlack'], u=16, v=10), buchse('pflegearm', e, h, 0.034, F['metall'], 0.008, 14), buchse('tupfer', h, h + (h - e).normalized() * 0.10, 0.058, F['weiss'], 0.022, 16), glied('pflegeschlauch', [c + V(0.135, -0.09, 0.02), a + V(0.10, -0.02, 0.10), e + V(0.02, 0.02, 0.09), h + V(0.02, 0.05, 0.06)], [0.016] * 4, F['mint'], Z, 8, 2.0, True, 4)]
     return {'teile': T, 'ort': c}
 
 
 def schild(F):
+    """Dome-Modul: großer Projektor, davor schwebende Energieringe, ein zweiter kleiner auf der anderen Seite des Dachs."""
     c = RUECKEN
-    m = c + V(0, -0.06, 0.12)
-    d = V(0, -1, 0)
-    T = [klotz('sattel', (0.30, 0.30, 0.12), c + V(0, 0, -0.09), X, Z, F['dunkel'], 0.04, 3),
-         klotz('gehaeuse', (0.30, 0.30, 0.30), c + V(0, 0.09, 0.10), X, Z, F['stahl'], 0.06, 3),
-         klotz('gehaeuseband', (0.315, 0.09, 0.315), c + V(0, 0.13, 0.10), X, Z, F['orange'], 0.055, 3),
-         drehteil('schuessel', [(0, -0.02), (0.13, -0.02), (0.22, 0.05), (0.245, 0.11), (0.235, 0.125), (0.215, 0.120), (0.150, 0.060), (0, 0.030)], m, d, F['creme'], 36),
-         torus('schuesselrand', m + d * 0.118, d, 0.232, 0.018, F['orange'], 36, 6),
-         drehteil('kern', [(0.085, 0.030), (0.085, 0.055), (0.060, 0.095), (0, 0.112)], m, d, F['mint'], 24),
-         torus('kernring', m + d * 0.050, d, 0.105, 0.016, F['dunkel'], 28, 6)]
-    for i in range(3):
-        w = math.pi / 2 + 2 * math.pi * i / 3
-        r = X * math.cos(w) + Z * math.sin(w)
-        T.append(glied('zinke', [m + r * 0.10 + d * 0.05, m + r * 0.16 + d * 0.13, m + r * 0.13 + d * 0.21], [0.018, 0.016, 0.010], F['dunkel'], X, 8, 2.0, True, 2))
-        T.append(kugelform('zinkenlicht', m + r * 0.13 + d * 0.215, (0.020,) * 3, F['mint'], u=10, v=6))
+    T = [klotz('sattel', (0.36, 0.32, 0.12), c + V(0, 0, -0.09), X, Z, F['dunkel'], 0.04, 3), klotz('gehaeuse', (0.32, 0.32, 0.32), c + V(0, 0.11, 0.12), X, Z, F['stahl'], 0.06, 3), klotz('gehaeuseband', (0.335, 0.09, 0.335), c + V(0, 0.15, 0.12), X, Z, F['orange'], 0.055, 3)]
+    for m, g in ((c + V(0, -0.06, 0.16), 1.25), (C + V(-0.60, -0.20, 0.72), 0.62)):
+        d = V(0, -1, 0.05 if g > 1 else 0.35).normalized(); q = X; w_ = d.cross(q)
+        T += [drehteil('schuessel', [(0, -0.02 * g), (0.13 * g, -0.02 * g), (0.22 * g, 0.05 * g), (0.245 * g, 0.11 * g), (0.235 * g, 0.125 * g), (0.215 * g, 0.120 * g), (0.150 * g, 0.060 * g), (0, 0.030 * g)], m, d, F['creme'], 32), torus('schuesselrand', m + d * 0.118 * g, d, 0.232 * g, 0.018 * g, F['orange'], 32, 6),
+              drehteil('kern', [(0.085 * g, 0.030 * g), (0.085 * g, 0.055 * g), (0.060 * g, 0.095 * g), (0, 0.112 * g)], m, d, F['mint'], 22), torus('energiering', m + d * 0.20 * g, d, 0.185 * g, 0.012 * g, F['mint'], 32, 5), torus('energiering', m + d * 0.28 * g, d, 0.125 * g, 0.010 * g, F['mint'], 28, 5)]
+        for i in range(3):
+            w = math.pi / 2 + 2 * math.pi * i / 3; r = q * math.cos(w) + w_ * math.sin(w)
+            T.append(glied('zinke', [m + r * 0.20 * g + d * 0.08 * g, m + r * 0.225 * g + d * 0.20 * g, m + r * 0.15 * g + d * 0.31 * g], [0.020 * g, 0.017 * g, 0.011 * g], F['dunkel'], X, 8, 2.0, True, 2))
     return {'teile': T, 'ort': c}
+
+
+def zubehoer_buddy(F):
+    """War BUDDY dabei: zwei kleine Geschütze auf den Schultern, die sich selbst drehen."""
+    K_ = {}
+    for n, x, y, z, g in (('l', 0.62, -0.30, 3.62, 1.0), ('r', -0.56, -0.34, 3.66, 0.85)):
+        p = V(x, y, z); T = [buchse('fuss', p - Z * 0.16, p, 0.075 * g, F['dunkel'], 0.012, 16), klotz('kasten', (0.24 * g, 0.24 * g, 0.18 * g), p + Z * 0.08 * g, X, Z, F['orange'], 0.030 * g, 3), klotz('blende', (0.18 * g, 0.02, 0.09 * g), p + V(0, -0.122 * g, 0.09 * g), X, Z, F['fuge'], 0.008, 2)]
+        for q in (-1, 1): T.append(klotz('auge', (0.045 * g, 0.006, 0.030 * g), p + V(q * 0.042 * g, -0.134 * g, 0.09 * g), V(1, 0, 0.35 * q), Z, F['mint'], 0.003, 1)); T.append(buchse('lauf', p + V(q * 0.15 * g, 0.05, 0.10 * g), p + V(q * 0.15 * g, -0.34 * g, 0.10 * g), 0.034 * g, F['stahl'], 0.006, 14)); T.append(buchse('mund', p + V(q * 0.15 * g, -0.31 * g, 0.10 * g), p + V(q * 0.15 * g, -0.39 * g, 0.10 * g), 0.046 * g, F['metall'], 0.006, 14))
+        K_['turm_' + n] = {'teile': T, 'ort': p}
+    return {'punkt': True, 'ort': C, 'kinder': K_}
+
+
+def zubehoer_bumper(F):
+    """War BUMPER dabei: Rammbügel aus Rohr vor dem Bauch, dicke Stahlfedern daran."""
+    m = V(0, -0.62, 1.80); T = []
+    for z, b in ((0.10, 0.66), (-0.12, 0.60)): T.append(glied('rammbuegel', [m + V(x * b, 0.26 * abs(x) ** 2.2, z) for x in (-1, -0.8, -0.4, 0, 0.4, 0.8, 1)], [0.050] * 7, F['metall' if z > 0 else 'gelb'], Z, 12, 2.0, True, 3))
+    for x in (-0.42, 0, 0.42): T.append(buchse('rammstrebe', m + V(x, 0.045 if x else 0, -0.18), m + V(x, 0.045 if x else 0, 0.17), 0.042, F['fuge'], 0.008, 12))
+    for x in (-0.30, 0.30): T += [feder('stossfeder', m + V(x, 0.06, 0), m + V(x, 0.36, 0), 0.085, 0.022, 4, F['orange'], 12, 6), stab('stosskolben', m + V(x, 0.04, 0), m + V(x, 0.42, 0), 0.036, F['metall'], 12)]
+    for x in (-1, 1): T.append(platte('rammgummi', Ebene(m + V(x * 0.22, -0.045, 0.10), X, Z), '', (0, 0), (0.10, 0.045), F['gummi'], 0.03, 0.03, 0.01, 4.0, 20, 1))
+    return {'teile': T, 'ort': m}
+
+
+def taxischild(F):
+    """Dachleuchte eines New Yorker Taxis; die Vorderseite ist ein eigenes Bild (Art taxi) und zeigt Wörter."""
+    m = C + V(0, 0.0, 1.030 + 0.115); xa = V(1, 0, 0.055).normalized(); za = V(-0.055, 0, 1).normalized()
+    T = [klotz('taxileuchte', (0.70, 0.20, 0.225), m, xa, za, F['weiss'], 0.045, 3, oben=(0.90, 0.62)), klotz('taxisockel', (0.72, 0.215, 0.045), m - za * 0.105, xa, za, F['gelb'], 0.012, 2)]
+    for x in (-0.24, 0.20): T.append(klotz('taxiband', (0.055, 0.215, 0.235), m + xa * x * 1.32, xa, za, F['band'], 0.03, 2, oben=(1, 0.66)))
+    E = Ebene(m - Y * 0.0905 + za * 0.006, xa, V(-0.055, 0.165, 1))
+    return {'teile': T, 'ort': m, 'kinder': {'taxibild': {'teile': [display(E, 'v', (0, 0), (0.50, 0.158), F['taxi'], 0.006, 0, None, 4, 2, 'taxibild')], 'ort': E.m}}}
 
 
 def mech(F):
@@ -335,5 +397,6 @@ def mech(F):
     return baue('patch_mech', {'kinder': {
         'rumpf': {'teile': rumpf(F), 'ort': (0, 0, 1.90), 'kinder': {
             'kabine': {'teile': k, 'ort': g}, 'arm_l': {'teile': al, 'ort': sl}, 'arm_r': {'teile': ar, 'ort': sr},
-            'minigun': minigun(F), 'raketen': raketen(F), 'heilung': heilung(F), 'schild': schild(F)}},
+            'minigun': minigun(F), 'raketen': raketen(F), 'heilung': heilung(F), 'schild': schild(F),
+            'taxi': taxischild(F), 'm_buddy': zubehoer_buddy(F), 'm_bumper': zubehoer_bumper(F)}},
         'bein_l': {'teile': bl, 'ort': pl}, 'bein_r': {'teile': br, 'ort': pr}, 'duesen': {'teile': duesen(F), 'ort': (0, 0, HUEFTE.z)}}})

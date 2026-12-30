@@ -269,6 +269,7 @@ export class Bild {
         uniform sampler2D tDiffuse; uniform vec3 defaultColor; uniform float defaultOpacity, luminosityThreshold, smoothWidth; varying vec2 vUv;
         void main() {
           vec4 t = texture2D(tDiffuse, vUv);
+          if (!(t.r + t.g + t.b < 1e6)) t = vec4(0.0, 0.0, 0.0, 1.0);   // ein ungültiger Bildpunkt (NaN) darf sich nicht über das ganze Bild verteilen
           float m = max(t.r, max(t.g, t.b));
           if (m > 2.6) t.rgb *= 2.6 / m;
           float v = dot(t.rgb, vec3(0.2126, 0.7152, 0.0722));
