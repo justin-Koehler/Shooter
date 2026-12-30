@@ -2,6 +2,7 @@
 // Chalk's one big mural. A wall is drawn in its own space: x 0..b along it, y from the house's ground, facing +z.
 import * as THREE from 'three';
 import { S, F, lcg } from './brooklynform.js';
+import { scheibe } from './brooklynzimmer.js';
 import { ARTEN } from './stadtplan.js';
 import { GLATT } from './stadtfern.js';
 
@@ -36,16 +37,15 @@ export function waende(haeuser, eigen, viertelBei) {
 // (brick would get the far windows drawn over it) and stand a little further out.
 let MAL = S.ziegel, DICK = 0.03;
 const feld = (f, x0, x1, y0, y1, c, ebene = 1, s = MAL) => f.quad([x0, y0, ebene * DICK], [x1, y0, ebene * DICK], [x1, y1, ebene * DICK], [x0, y1, ebene * DICK], c, s, [0, 0, 1]);
-function scheibe(f, x, y, rx, ry, c, ebene, n = 16) { for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = (i + 1) / n * 6.2832, z = ebene * DICK; f.dreieck([x, y, z], [x + Math.cos(a) * rx, y + Math.sin(a) * ry, z], [x + Math.cos(b) * rx, y + Math.sin(b) * ry, z], c, MAL, [0, 0, 1]); } }
+function fleck(f, x, y, rx, ry, c, ebene, n = 16) { for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = (i + 1) / n * 6.2832, z = ebene * DICK; f.dreieck([x, y, z], [x + Math.cos(a) * rx, y + Math.sin(a) * ry, z], [x + Math.cos(b) * rx, y + Math.sin(b) * ry, z], c, MAL, [0, 0, 1]); } }
 function strich(f, a, b, dick, c, ebene) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = (b[0] - a[0]) / l * dick / 2, v = (b[1] - a[1]) / l * dick / 2, z = ebene * DICK; f.quad([a[0] - u + v, a[1] - v - u, z], [b[0] + u + v, b[1] + v - u, z], [b[0] + u - v, b[1] + v + u, z], [a[0] - u - v, a[1] - v + u, z], c, MAL, [0, 0, 1]); }
-function schrift(f, wort, mx, oben, hoch, breite, c, ebene, dick = 1.3) {
+function schrift(f, wort, mx, oben, hoch, breite, c, ebene, dick = 1.3, schief = 0) {
   const e = Math.min(hoch / 6, breite / (wort.length * 5.9)), x0 = mx - (wort.length * 5.9 - 1.9) * e / 2;
-  [...wort].forEach((z, i) => { for (const s of (ABC[z] || '').split(' ')) { const p = (s.match(/../g) || []).map(([a, b]) => [x0 + (i * 5.9 + +a) * e, oben - b * e]); for (let k = 1; k < p.length; k++) strich(f, p[k - 1], p[k], e * dick, c, ebene); } });
+  [...wort].forEach((z, i) => { for (const s of (ABC[z] || '').split(' ')) { const p = (s.match(/../g) || []).map(([a, b]) => [x0 + (i * 5.9 + +a + schief * (6 - b)) * e, oben - b * e + schief * (i * 5.9 + +a) * e * 0.35]); for (let k = 1; k < p.length; k++) strich(f, p[k - 1], p[k], e * dick * (schief && k % 2 ? 1.7 : 1), c, ebene); } });
 }
 function fenster(f, u, y, r, kasten) {
-  const hell = r() < 0.25;
   f.k(u - 0.62, u + 0.62, y - 0.1, y + 1.7, 0, 0.07, STEIN, S.stein, 'hulr');
-  feld(f, u - 0.5, u + 0.5, y, y + 1.55, hell ? F('#ffd394') : F('#40597c'), 3, hell ? S.leucht : S.glas);
+  scheibe(f, [u - 0.5, y, 0.085], [u + 0.5, y, 0.085], [u + 0.5, y + 1.55, 0.085], [u - 0.5, y + 1.55, 0.085], 1);   // a room behind the pane, like the front windows
   if (r() < 0.5) feld(f, u - 0.5, u + 0.5, y + 1.55 - 0.3 - r() * 0.7, y + 1.55, F(['#e8ddc4', '#c96a5a', '#7fa7a0'][r() * 3 | 0]), 4, S.lack);
   f.k(u - 0.03, u + 0.03, y, y + 1.55, 0.09, 0.13, HELL, S.lack, 'h'); f.k(u - 0.5, u + 0.5, y + 0.76, y + 0.82, 0.09, 0.13, HELL, S.lack, 'h');
   f.k(u - 0.75, u + 0.75, y - 0.22, y - 0.08, 0, 0.22, STEIN, S.stein, 'h', 0.03);
@@ -95,36 +95,39 @@ const MOTIVE = {
   },
   kunst(f, { b, top }, farbe, r) {
     const E = stockwerkeVon(top), bunt = ['#e8557a', '#2fb3b0', '#f2b33a', '#7a5ad0', '#8fce4a', '#f4ead2'];
-    flicken(f, b, top, farbe, r, 5); feld(f, 0.3, b - 0.3, 0, 2.9, F('#9a8692'), 1);                        // the coat painted over old pieces
+    flicken(f, b, top, farbe, r, 5); feld(f, 0.3, b - 0.3, 0, 2.5, F('#9a8692'), 1); for (let u = 0.3; u < b - 0.35; u += 0.42) feld(f, u, Math.min(b - 0.3, u + 0.42), 2.5, 2.62 + r() * 0.5, F('#9a8692'), 1);                        // the coat painted over old pieces
     // two big pieces in fat letters, dark rim, light drops; small tags scrawled around them
     const d = F('#33164f'), WORTE = ['BK', 'WOW!', 'HOPE', 'SOUL', 'YES!', 'CROWN'], n = r() * 6 | 0;
     [[b * 0.3, 2.35], [b * 0.72, 1.75]].forEach(([u, oben], i) => { const wort = WORTE[(n + i * 3) % 6], breit = b * 0.38, c = F(bunt[r() * 5 | 0]);
-      for (let k = 0; k < 7; k++) scheibe(f, u + (r() - 0.5) * breit, oben - 0.65 + (r() - 0.5) * 0.9, 0.35 + r() * 0.5, 0.25 + r() * 0.35, F(bunt[(k + i) % 5], 0.8), 2, 9);
+      for (let k = 0; k < 7; k++) fleck(f, u + (r() - 0.5) * breit, oben - 0.65 + (r() - 0.5) * 0.9, 0.35 + r() * 0.5, 0.25 + r() * 0.35, F(bunt[(k + i) % 5], 0.8), 2, 9);
       schrift(f, wort, u + 0.07, oben - 0.07, 1.35, breit, d, 3, 2.5); schrift(f, wort, u, oben, 1.35, breit, d, 4, 2.3); schrift(f, wort, u, oben, 1.35, breit, c, 5, 1.35); schrift(f, wort, u - 0.04, oben + 0.04, 1.35, breit, HELL, 6, 0.3);
       for (let k = 0; k < 3; k++) { const v = u + (r() - 0.5) * breit * 0.8; feld(f, v, v + 0.06, oben - 1.9 - r() * 0.4, oben - 1.25, c, 5); } });
-    ['ZAZ', 'PIP', 'DOT', 'KIKI'].forEach((w, i) => schrift(f, w, b * (0.14 + i * 0.24), 0.55 + r() * 0.2, 0.3, 1.3, F(i % 2 ? '#f4ead2' : '#23262b'), 7, 0.9));
-    for (let i = 0; i < 6; i++) { const u = 0.8 + i * 0.78, y = 3.15 + (i % 2) * 0.08; if (u > b - 1.5) break; const c = F(bunt[(i + (r() * 3 | 0)) % 6]); feld(f, u, u + 0.68, y, y + 0.95, HELL, 2); feld(f, u + 0.08, u + 0.6, y + 0.3, y + 0.86, c, 3); for (const v of [0.1, 0.2]) feld(f, u + 0.1, u + 0.55, y + v, y + v + 0.05, F('#33164f'), 3); }
+    ['ZAZ', 'PIP', 'DOT', 'KIKI'].forEach((w, i) => schrift(f, w, b * (0.14 + i * 0.24), 0.5 + r() * 0.4, 0.24 + r() * 0.3, 1.5, F(i % 2 ? '#f4ead2' : '#23262b'), 7, 0.6 + r(), (r() - 0.35) * 0.7));
+    for (let i = 0; i < 6; i++) { const u = 0.8 + i * 0.78, y = 3.15 + (i % 2) * 0.08; if (u > b - 1.5) break; const c = F(bunt[(i + (r() * 3 | 0)) % 6]), d = F('#33164f'), ab = i === 1 || i === 4; feld(f, u, u + 0.68, y + (ab ? 0.4 : 0), y + 0.95, HELL, 2); feld(f, u + 0.07, u + 0.61, y + (ab ? 0.45 : 0.3), y + 0.88, c, 3);
+      if (ab) { for (let k = 0; k < 4; k++) f.dreieck([u + k * 0.17, y + 0.41, 0.06], [u + (k + 1) * 0.17, y + 0.41, 0.06], [u + (k + 0.3 + r() * 0.4) * 0.17, y + 0.1 + r() * 0.25, 0.06], HELL, S.ziegel, [0, 0, 1]); continue; }
+      if (i % 3 === 0) { fleck(f, u + 0.34, y + 0.6, 0.2, 0.22, d, 4, 10); fleck(f, u + 0.34, y + 0.56, 0.11, 0.1, HELL, 5, 8); } else if (i % 3 === 2) { strich(f, [u + 0.14, y + 0.6], [u + 0.46, y + 0.6], 0.14, d, 4); f.dreieck([u + 0.4, y + 0.42, 0.12], [u + 0.58, y + 0.6, 0.12], [u + 0.4, y + 0.78, 0.12], d, S.ziegel, [0, 0, 1]); } else schrift(f, 'NOW', u + 0.34, y + 0.75, 0.3, 0.5, d, 4, 2);
+      schrift(f, ['LIVE', 'PARTY', 'SHOW', 'FLOH'][(i + (r() * 4 | 0)) % 4], u + 0.34, y + 0.23, 0.14, 0.56, d, 3, 1.4); }
     for (const y of E) { fenster(f, b * 0.72, y, r, r() < 0.3); if (r() < 0.4) klima(f, b * 0.32, y); }
   },
   // Chalk's wall: evening sky over Brooklyn, the elevated train, Doodle with a golden crown, and a small gold crack
   mural(f, { b, top }, farbe, r, fern) {
     const x0 = 0.6, x1 = b - 0.6, y0 = 0.9, y1 = top - 0.2, h = y1 - y0, m = b / 2, d = F('#33164f'), gold = F('#ffc63e');
     feld(f, x0, x1, y0, y1, F('#4fb4e0'), 1); feld(f, x0, x1, y0, y0 + h * 0.42, F('#ffb08a'), 2);
-    scheibe(f, x1 - 2, y1 - 2, 1.4, 1.4, F('#ffe27a'), 3);
+    fleck(f, x1 - 2, y1 - 2, 1.4, 1.4, F('#ffe27a'), 3);
     for (let i = 0, u = x0; u < x1 - 0.3; i++) { const l = Math.min(x1 - u, 0.8 + r() * 0.9), y = y0 + h * (0.2 + r() * 0.24); feld(f, u, u + l, y0, y, F(['#5a4a8a', '#7a5590', '#44467a'][i % 3]), 3); if (!fern) for (let v = y0 + 0.5; v < y - 0.4; v += 0.6) for (let p = u + 0.18; p < u + l - 0.3; p += 0.42) if (r() < 0.45) feld(f, p, p + 0.18, v, v + 0.26, F('#ffd98a'), 4); u += l + 0.08; }
     const dy = y0 + h * 0.67, gross = Math.min(2.7, h * 0.22);   // Doodle
-    scheibe(f, m, dy, gross * 1.28, gross * 1.1, d, 5); scheibe(f, m, dy, gross * 1.15, gross * 0.97, F('#ff6fa8'), 6);
-    for (const s of [-1, 1]) { scheibe(f, m + s * gross * 0.42, dy + gross * 0.2, gross * 0.3, gross * 0.36, HELL, 7); scheibe(f, m + s * gross * 0.36, dy + gross * 0.14, gross * 0.13, gross * 0.17, d, 8); }
+    fleck(f, m, dy, gross * 1.28, gross * 1.1, d, 5); fleck(f, m, dy, gross * 1.15, gross * 0.97, F('#ff6fa8'), 6);
+    for (const s of [-1, 1]) { fleck(f, m + s * gross * 0.42, dy + gross * 0.2, gross * 0.3, gross * 0.36, HELL, 7); fleck(f, m + s * gross * 0.36, dy + gross * 0.14, gross * 0.13, gross * 0.17, d, 8); }
     for (let i = 0; i < 8; i++) { const a = i / 8, c = (i + 1) / 8, p = (t) => [m - gross * 0.55 + t * gross * 1.1, dy - gross * 0.3 - Math.sin(t * Math.PI) * gross * 0.3]; strich(f, p(a), p(c), gross * 0.11, d, 7); }
     const k = dy + gross * 0.98, q = gross * 0.55; feld(f, m - q, m + q, k, k + q * 0.45, gold, 8); for (let i = 0; i < 3; i++) f.dreieck([m - q + i * q * 0.67, k + q * 0.45, 0.24], [m - q + (i + 1) * q * 0.67, k + q * 0.45, 0.24], [m - q + (i + 0.5) * q * 0.67, k + q * 1.15, 0.24], gold, S.ziegel, [0, 0, 1]);
     const zy = y0 + h * 0.36;   // the elevated train on its posts
     feld(f, x0, x1, zy - 0.18, zy, d, 6); for (let u = x0 + 0.5; u < x1; u += 1.9) { strich(f, [u, y0 + h * 0.12], [u, zy - 0.1], 0.16, d, 6); strich(f, [u, zy - 1], [u + 0.95, zy - 0.15], 0.09, d, 6); }
     for (let i = 0; i < 3; i++) { const u = x0 + 0.5 + i * 3.2; if (u + 3 > x1) break; feld(f, u, u + 3, zy, zy + 1.15, d, 7); feld(f, u + 0.1, u + 2.9, zy + 0.1, zy + 1.05, F('#e0563c'), 8); if (!fern) for (let p = u + 0.3; p < u + 2.6; p += 0.65) feld(f, p, p + 0.42, zy + 0.5, zy + 0.9, F('#bfeaf4'), 9); }
     if (fern) return;
-    for (const [u, v, g, c] of [[x0 + 1.4, y1 - 1.6, 0.6, '#8fce4a'], [x0 + 3, y1 - 3.3, 0.42, '#f2b33a'], [x1 - 1.6, dy - 0.6, 0.55, '#7a5ad0']]) { scheibe(f, u, v, g * 1.2, g * 1.2, d, 6, 10); scheibe(f, u, v, g, g, F(c), 7, 10); for (const s of [-1, 1]) { scheibe(f, u + s * g * 0.35, v + g * 0.15, g * 0.22, g * 0.22, HELL, 8, 8); scheibe(f, u + s * g * 0.32, v + g * 0.12, g * 0.1, g * 0.1, d, 9, 8); strich(f, [u + s * g * 0.4, v - g], [u + s * g * 0.55, v - g * 1.7], 0.09, d, 6); } }
+    for (const [u, v, g, c] of [[x0 + 1.4, y1 - 1.6, 0.6, '#8fce4a'], [x0 + 3, y1 - 3.3, 0.42, '#f2b33a'], [x1 - 1.6, dy - 0.6, 0.55, '#7a5ad0']]) { fleck(f, u, v, g * 1.2, g * 1.2, d, 6, 10); fleck(f, u, v, g, g, F(c), 7, 10); for (const s of [-1, 1]) { fleck(f, u + s * g * 0.35, v + g * 0.15, g * 0.22, g * 0.22, HELL, 8, 8); fleck(f, u + s * g * 0.32, v + g * 0.12, g * 0.1, g * 0.1, d, 9, 8); strich(f, [u + s * g * 0.4, v - g], [u + s * g * 0.55, v - g * 1.7], 0.09, d, 6); } }
     schrift(f, 'BROOKLYN', m, y0 + h * 0.115, h * 0.09, b - 2.4, HELL, 7);
     const s = [[x1 - 1.5, y0 + h * 0.34], [x1 - 1.1, y0 + h * 0.29], [x1 - 1.35, y0 + h * 0.25], [x1 - 0.9, y0 + h * 0.19]]; for (let i = 1; i < s.length; i++) strich(f, s[i - 1], s[i], 0.09, gold, 7);
-    for (const [u, v] of [[x0, y0], [x0, y1], [x1, y1], [x1, y0]]) scheibe(f, u + (u < m ? 0.1 : -0.1), v, 0.35, 0.3, F(farbe), 10, 7);
+    for (const [u, v] of [[x0, y0], [x0, y1], [x1, y1], [x1, y0]]) fleck(f, u + (u < m ? 0.1 : -0.1), v, 0.35, 0.3, F(farbe), 10, 7);
   },
 };
 // fern: only the big painted fields, for the view from afar
