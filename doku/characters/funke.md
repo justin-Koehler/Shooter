@@ -32,7 +32,7 @@ Dunkelbraun mit Kastanienton, größere modellierte Strähnen, einzelne auf der 
 Schwere orange Einsatzjacke mit hohem Kragen, verstärkten Ellenbogen, Druckknöpfen und Schriftzug KELLER; dunkelblaue Hose; kantige Feuerwehrstiefel; roter Helm mit der 9.
 
 ## Materialien
-Rauheit je Material: [Character Design Bible](../vorgaben/character-design-bible.md), Abschnitt 12. Schutzstoff und Reflexstreifen müssen sich deutlich unterscheiden.
+Rauheit je Material: [Character Design Bible](../vorgaben/character-design-bible.md), Abschnitt 12. Schutzstoff und Reflexstreifen müssen sich deutlich unterscheiden. **Farbtexturen nicht ändern**, bis der Charaktershader steht (Bitte des Art Directors, PR 69). Danach entfallen darin gemaltes Licht, Lichtkanten, Raster und Schraffur; Pinselstriche, Ruß und Abrieb bleiben.
 
 ## Farbpalette
 Werte in der Vorgabe, Abschnitt 7. Leitfarben: Orange `#D95020`, Marineblau `#172238`, Helmrot `#B72930`, Glutgold `#FFD574`.
