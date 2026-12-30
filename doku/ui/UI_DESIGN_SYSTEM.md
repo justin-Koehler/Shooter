@@ -44,6 +44,6 @@ Jede Änderung ansehen: alle fünf Helden, 16:9, 3440 × 1440, 2560 × 1080, Han
 Stand: Die HUD-Überarbeitung ist fertig in main (PR 56). Justins Urteil steht aus.
 
 ## Anzeige in der Welt (Justin, 30.12.)
-- Voreinstellung „Clean“: keine Minikarte, kein Kompass, die Aufgabe erscheint nur kurz (Taste N holt sie zurück), goldener Lichtstrahl über dem Ziel und goldene Spur am Boden. „Full display“ in den Optionen zeigt alles.
+- Kein zweites, volles HUD zum Umschalten (Justin, 30.12.: „nein kein normales hud“): keine Minikarte, kein Kompass, die Aufgabe erscheint nur kurz (Taste N holt sie zurück), goldener Lichtstrahl über dem Ziel und goldene Spur am Boden.
 - Je Held (`anFigur` in `heldenkonfig.js`): Figur oder Waffe zeigt die Werte, unten rechts bleibt nichts, Leben ist ein schmaler Balken nur bei Verletzung.
 - Funksprüche behalten ihren Kasten. Verdacht und Gegner-Leben bleiben, bis die Welt sie zeigt; Bosse behalten den Balken.

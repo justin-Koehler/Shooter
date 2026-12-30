@@ -198,11 +198,11 @@ body.handy #punkte { top: 210px; right: 20px; } body.handy #combo { top: 258px; 
 @media (prefers-reduced-motion: reduce) { .wellen i, #funk.aegis #funk-bild svg { animation: none !important; } .stueck { animation-name: weg; } @keyframes weg { 80% { opacity: 1; } 100% { opacity: 0; } } }
 
 /* Displays on the model (Justin 30.12.: Chalk's spray can, Funke's rifle and sleeve). Switch per hero: anFigur: true in heldenkonfig.js,
-   set only once the model shows the values. Then (clean display; "Full display" keeps the usual HUD) nothing bottom right; life is a narrow bar, only when hurt. */
+   set only once the model shows the values. Then nothing bottom right; life is a narrow bar, only when hurt. */
 :root[data-sicht="frei"] #hud.an-figur :is(#chalk, #ori, #faehig, #neben, #waffe, #laden, #ulti, #held-name, #leben-zahl), :root[data-sicht="frei"] #hud.an-figur #figur::before, :root[data-sicht="frei"] #hud.an-figur #figur.voll #lebensbalken { display: none; }
 :root[data-sicht="frei"] #hud.an-figur #lebensbalken { height: 10px; width: 240px; }
 
-/* Clean display (Justin 30.12.): no minimap, no compass; the task shows a moment and N brings it back. "Full display" in the options. */
+/* Clean display (Justin 30.12.): no minimap, no compass; the task shows a moment and N brings it back. No switch back. */
 :root[data-sicht="frei"] :is(#of-karte, #of-kompass) { display: none; }
 /* only where N and the beam exist (open world) and there is a keyboard; missions on the small map and phones keep the task */
 :root[data-sicht="frei"] body.offen:not(.handy) #mission { transition: opacity 0.6s; } :root[data-sicht="frei"] body.offen:not(.handy) #mission.gesehen { opacity: 0; }
