@@ -19,9 +19,9 @@ test('drei Zustände: heil, beschädigt, zerbrochen; danach ist der Weg frei', (
   assert.equal(b.treffe(0, 50), false, 'Zerbrochenes bricht nicht noch einmal');
   b.neu(); assert.equal(o.stufe, 0); assert.equal(o.kaesten[0].aus, false);
 });
-test('die Axt bricht die Holztür mit einem Hieb, das Gewehr braucht ein halbes Magazin', () => {
+test('die Axt bricht die Holztür mit drei Hieben und zeigt dabei die Stufen, das Gewehr braucht ein halbes Magazin', () => {
   const b = new Bruch([ding('holztuer', 0, -1.2)]); let n = 0; while (b.liste[0].stufe < 2) { b.treffe(0, 14); n++; } assert.ok(n >= 12 && n <= 20, String(n));
-  b.neu(); assert.equal(b.hieb(0, 0, 0, 0, 2.2, 60).length, 1); assert.equal(b.liste[0].stufe, 2);
+  b.neu(); const stufen = [1, 2, 3].map(() => { assert.equal(b.hieb(0, 0, 0, 0, 2.2, 70).length, 1); return b.liste[0].stufe; }); assert.deepEqual(stufen, [1, 1, 2]);
   b.neu(); assert.equal(b.hieb(0, 0, 0, Math.PI, 2.2, 60).length, 0, 'hinter dem Rücken trifft nichts');
 });
 test('die Metalltür gibt nur der Hitze nach und kühlt wieder aus', () => {

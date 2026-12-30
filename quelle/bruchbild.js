@@ -186,7 +186,7 @@ export class Bruchbild {
     // a lock under heat drips and smokes
     for (const D of this.schloss || (this.schloss = this.dinge.filter((q) => q.o.A.schmilzt))) { const o = D.o; if (o.stufe === 2 || !(o.schmelz > 25)) continue; const k = o.schmelz / 100, x = o.x + Math.sin(o.a) * 0.12, z = o.z + Math.cos(o.a) * 0.12; if (Math.random() < dt * 22 * k) this._puff(x + Z() * 0.16, o.y + 1.12, z + Z() * 0.16, Math.sin(o.a) * 0.5 + Z() * 0.5, Math.random() * 0.8, Math.cos(o.a) * 0.5 + Z() * 0.5, 0.034, 0.02, 0.55, TROPFEN, [2, 0.8, 0.15], 1, 10); if (Math.random() < dt * 7 * k) this._puff(x, o.y + 1.3, z, 0, 0.8, 0, 0.08, 0.5, 1.7, WOLKE, [0.24, 0.22, 0.26], 0.42); }
     // parked cars with the alarm on: all four indicators
-    for (const q of this.d.bruch.autos) if (q.alarm > 0 && Math.floor(q.alarm * 2.6 + 0.02) !== Math.floor((q.alarm + dt) * 2.6 + 0.02)) for (const u of [-2.62, 2.62]) for (const v of [-0.62, 0.62]) this._puff(q.x + u * Math.cos(q.a) + v * Math.sin(q.a), 0.68, q.z - u * Math.sin(q.a) + v * Math.cos(q.a), 0, 0, 0, 0.17, 0.2, 0.2, SCHAUM, [2.4, 1.15, 0.2], 0.95);
+    for (const q of this.d.bruch.autos) if (q.alarm > 0 && Math.floor(q.alarm * 2.6 + 0.02) !== Math.floor((q.alarm + dt) * 2.6 + 0.02)) for (const u of [-2.62, 2.62]) for (const v of [-0.62, 0.62]) this._puff(q.x + u * Math.cos(q.a) + v * Math.sin(q.a), 0.68, q.z - u * Math.sin(q.a) + v * Math.cos(q.a), 0, 0, 0, 0.1, 0.2, 0.2, SCHAUM, [2.4, 1.15, 0.2], 0.95);
     // newspapers: lie, are picked up by a gust, tumble on
     for (let i = 0; i < this.zeitungen.length; i++) {
       const z = this.zeitungen[i], an = i < this.G.zeitungen && !(H.x === 0 && H.z === 0); if (z.an !== an) { z.an = an; this.fest.setVisibleAt(z.id, an); } if (!an) continue;

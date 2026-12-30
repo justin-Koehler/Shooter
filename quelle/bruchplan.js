@@ -35,7 +35,7 @@ export function bruchPlan() {
 // Lose Dinge für die Physik: [art, x, z, Höhe über dem Boden, Drehung]
 export const LOSE_B = [
   ['tonne', 31.6, 31.8], ['tonne', 32.4, 32, 0, 0.7], ['karton', 32, 32.8, 0, 0.4], ['tonne', 24.2, 36.6], ['kiste', 27.6, 36.2, 0, 0.2], ['kiste', 28.55, 36.3, 0, -0.1], ['karton', 28, 36.2, 0.86, 0.5],
-  ['tonne', biege(-9.6, 41), 41], ['tonne', biege(-9.6, 40.1), 40.1, 0, 0.5], ['karton', biege(-9.6, 39.2), 39.2, 0, 1.2], ['tonne', biege(-9.6, 6.4), 6.4], ['kiste', 40, 34.6, 0, 0.3], ['karton', 40, 34.6, 0.86, 0.9], ['tonne', -10, 65.4],
+  ['tonne', biege(-9.6, 39.2), 39.2], ['tonne', biege(-9.6, 38.3), 38.3, 0, 0.5], ['karton', biege(-9.6, 37.4), 37.4, 0, 1.2], ['tonne', biege(-9.6, 6.4), 6.4], ['kiste', 40, 34.6, 0, 0.3], ['karton', 40, 34.6, 0.86, 0.9], ['tonne', -10, 65.4],
   ['huetchen', 22, 25.2], ['huetchen', 21.8, 26.6], ['huetchen', 22.2, 27.8],
 ];
 

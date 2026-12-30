@@ -9,8 +9,8 @@ export const ORTE = ['station', 'bodega', 'hochbahn', 'platz', 'depot', 'gleise'
 
 export const MARKEN = [
   // Brooklyn: genau zwölf Marken (Auswahl 30.12.2026, von Justin freigegeben). BOLT, NIGHT OWL, METRO 9: Slogan und Geschichte sind Vorschläge.
-  { id: 'fizz', name: 'FIZZ!', branche: 'Softdrinks', slogan: 'Reality can wait.', farben: ['#19d3c5', '#ff4fa3'], gehoert: 'helios',
-    produkte: ['FIZZ! Classic', 'FIZZ! Zero', 'FIZZ! Gold Rush'], geschichte: 'Owned by HELIOS. Flavor "Gold Rush" was recalled on October 15, 2034.' },
+  { id: 'fizz', name: 'FIZZY!', branche: 'Softdrinks', slogan: 'Reality can wait.', farben: ['#19d3c5', '#ff4fa3'], gehoert: 'helios',
+    produkte: ['FIZZY! Classic', 'FIZZY! Zero', 'FIZZY! Gold Rush'], geschichte: 'Owned by HELIOS. Flavor "Gold Rush" was recalled on October 15, 2034.' },
   { id: 'bolt', name: 'BOLT', branche: 'Energydrinks', logo: 'Blauer Blitz', slogan: 'No sleep. No limits.', farben: ['#1e6bff', '#c8f0ff'],
     produkte: ['BOLT Original', 'BOLT Night Shift'], geschichte: 'Night Shift edition was handed out free to rescue crews in the first week.' },
   { id: 'bunnys', name: "BUNNY'S", branche: 'Fast Food', slogan: 'Hop in. Pig out.', farben: ['#ffd23f', '#e8432e'],
@@ -53,7 +53,7 @@ export const MARKEN_SPAETER = [
 
 // 30 Verpackungen für Regale, Mülleimer und Fensterbänke.
 export const VERPACKUNGEN = [
-  ['fizz', 'FIZZ! Classic can'], ['fizz', 'FIZZ! Zero can'], ['fizz', 'FIZZ! Gold Rush can (RECALLED)'], ['fizz', 'FIZZ! six-pack'],
+  ['fizz', 'FIZZY! Classic can'], ['fizz', 'FIZZY! Zero can'], ['fizz', 'FIZZY! Gold Rush can (RECALLED)'], ['fizz', 'FIZZY! six-pack'],
   ['bunnys', 'Big Hopper box'], ['bunnys', 'Carrot Fries bag'], ['bunnys', 'Bunny Box kids meal'], ['bunnys', 'Bunny’s soda cup'],
   ['brickbean', 'Foreman Roast bag'], ['brickbean', 'Brick Latte cup'], ['brickbean', 'Punch card, 9 of 10 stamps'],
   ['rush', 'RUSH parcel, small'], ['rush', 'RUSH parcel, large'], ['rush', 'RUSH food bag'],
@@ -66,9 +66,9 @@ export const VERPACKUNGEN = [
 
 // 40 Werbeplakate. "nach" = Zusatz, der nach der Fracture darübergesprüht oder -geklebt ist.
 export const PLAKATE = [
-  { marke: 'fizz', text: 'FIZZ! Reality can wait.', nach: 'Apparently not.', ort: 'bodega' },
-  { marke: 'fizz', text: 'New! FIZZ! Gold Rush. Taste the future.', nach: 'RECALLED – DO NOT DRINK', ort: 'platz', ebene: 2 },
-  { marke: 'fizz', text: 'FIZZ! Summer Never Ends. Coney Island, Oct 26.', ort: 'hochbahn' },
+  { marke: 'fizz', text: 'FIZZY! Reality can wait.', nach: 'Apparently not.', ort: 'bodega' },
+  { marke: 'fizz', text: 'New! FIZZY! Gold Rush. Taste the future.', nach: 'RECALLED – DO NOT DRINK', ort: 'platz', ebene: 2 },
+  { marke: 'fizz', text: 'FIZZY! Summer Never Ends. Coney Island, Oct 26.', ort: 'hochbahn' },
   { marke: 'bunnys', text: "BUNNY'S. Hop in. Pig out.", ort: 'bodega' },
   { marke: 'bunnys', text: 'Our meat is 100% from this dimension.', ort: 'platz' },
   { marke: 'bunnys', text: 'Big Hopper Tuesday. Two for one.', ort: 'station' },
@@ -104,7 +104,7 @@ export const PLAKATE = [
   { marke: 'metro9', text: 'METRO 9 LIVE. Your city. Your news.', nach: 'Off air since 18:42.', ort: 'platz' },
   { marke: 'bolt', text: 'BOLT Night Shift. For the ones who keep going.', ort: 'station', ab: 2 },
   { marke: 'brickbean', text: 'BRICK & BEAN. Built for mornings.', nach: 'Coffee for heroes.', ort: 'platz', ab: 2 },
-  { marke: 'fizz', text: 'FIZZ! Mango. Taste the sunset.', ort: 'hochbahn' },
+  { marke: 'fizz', text: 'FIZZY! Mango. Taste the sunset.', ort: 'hochbahn' },
   { marke: 'wave44', text: 'WAVE 44 Night Talk. We are still here.', ort: 'depot', ab: 2 },
 ];
 
@@ -128,7 +128,7 @@ export const VERANSTALTUNGEN = [
   { titel: 'HELIOS Tomorrow Expo', datum: '2034-10-18', ort: 'Manhattan', plakat: 'See what comes next. Free entry.' },
   { titel: 'Midnight Madness Basketball', datum: '2034-10-22', ort: 'Brooklyn', plakat: 'Brawlers vs Meteors. Tip-off midnight.' },
   { titel: 'Autumn Lights Festival', datum: '2034-10-25', ort: 'Central Park', plakat: '10,000 lanterns. One night.' },
-  { titel: 'FIZZ! Summer Never Ends', datum: '2034-10-26', ort: 'Coney Island', plakat: 'Summer never ends. Sponsored by FIZZ!' },
+  { titel: 'FIZZY! Summer Never Ends', datum: '2034-10-26', ort: 'Coney Island', plakat: 'Summer never ends. Sponsored by FIZZY!' },
   { titel: 'New York Marathon', datum: '2034-11-05', ort: 'Stadtweit', plakat: '26.2 miles. Five boroughs. One city.' },
   { titel: 'Wave 44 Halloween Special', datum: '2034-10-31', ort: 'Radiostation', plakat: 'Benny reads ghost stories. Live.' },
   { titel: 'Future Robotics Convention', datum: '2034-11-12', ort: 'Roosevelt Island', plakat: 'Meet the robots of tomorrow. HELIOS booth 11.' },
