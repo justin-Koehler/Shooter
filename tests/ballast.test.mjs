@@ -68,6 +68,17 @@ test('Seil ohne Eingabe verliert kaum Schwung', () => {
   const b = new Ballast(), k = koerper(8, 0); b.vz = -12; b.anker({ x: 0, y: 5, z: 0 }, k);
   lauf(b, k, leer(), 1.5); assert.ok(b.tempo > 10.5 && b.tempo <= 12.01, String(b.tempo));
 });
+test('Seil aus dem Stand: die Winde zieht ihn zum Haken, auch hoch und ohne Eingabe, und lässt am Ende los', () => {
+  for (const hz of [20, 60, 144]) for (const p of [{ x: 0, y: 5.2, z: -18 }, { x: 8, y: 13, z: -8 }, { x: 0, y: 1.8, z: -15, oese: false }]) {
+    const b = new Ballast(), k = koerper(); assert.ok(b.anker(p, k)); let nah = 99, t = 0;
+    while (b.seil && t < 3) { b.bewege(1 / hz, EIN, k, leer()); nah = Math.min(nah, Math.hypot(k.x - p.x, k.y + 1.4 - p.y, k.z - p.z)); t += 1 / hz; }
+    assert.ok(!b.seil && nah < 3.2 && t < 2.2, JSON.stringify([hz, p, nah, t])); assert.ok(k.vy > 5, 'Wurf nach oben');
+  }
+});
+test('Winde: loslassen behält den Schwung, an der Wand bleibt er nicht hängen', () => {
+  const b = new Ballast(), k = koerper(); b.anker({ x: 0, y: 6, z: -20 }, k); lauf(b, k, leer(), 0.6); const v = b.tempo; b.loslassen(); assert.ok(v > 11, String(v)); lauf(b, k, leer(), 0.1); assert.ok(b.tempo > v - 1);
+  const c = new Ballast(), l = koerper(), r = new Raum([kasten(-3, 3, -8, -7, 2.6), kasten(-9, 9, -14, -13, 9)]); c.anker({ x: 0, y: 2.2, z: -12.9, oese: false }, l); lauf(c, l, r, 3); assert.equal(c.seil, null);
+});
 test('Seil reißt: verdeckt, versetzt, zu weit; danach zieht nichts mehr', () => {
   const p = { x: 0, y: 5, z: -10 };
   const r = new Raum([]), b = new Ballast(), k = koerper(); assert.ok(b.anker(p, k)); r.dazu(kasten(-3, 3, -5, -4.5, 9)); lauf(b, k, r, 0.5);
@@ -84,7 +95,8 @@ test('Hakenziel: Öse vor Wand, nichts hinter Mauern, nichts am Boden', () => {
   const wand = new Raum([kasten(-9, 9, -13, -12, 12)]);
   assert.equal(Ballast.ziel([{ x: 1, y: 4, z: -10 }], o, vorn, wand).oese, true);
   assert.equal(Ballast.ziel([{ x: 0, y: 4, z: -16 }], o, d(0.3), wand).oese, false);
-  assert.equal(Ballast.ziel([], o, vorn, wand), null);
+  assert.equal(Ballast.ziel([], o, vorn, wand).oese, false);   // Augenhöhe: die Winde zieht ihn hin
+  assert.equal(Ballast.ziel([], o, d(-0.1), wand), null);
   assert.equal(Ballast.ziel([], o, vorn, leer()), null);
 });
 
