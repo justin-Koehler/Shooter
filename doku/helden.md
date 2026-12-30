@@ -68,7 +68,7 @@ Funke wird geboren.
 * Massive Einsatzstiefel.
 * Zwei kleine Druckflaschen am Rücken.
 * Diagonal befestigte glühende Feuerwehraxt.
-* Cremeweißes Sturmgewehr mit sechs orangefarbenen Glutzellen.
+* Glutgewehr GG-09 als Löschgerät: Druckflaschen, Manometer, cremefarbene Keramikplatten, Kupferleitungen, sechs Glutzellen (kalt türkis, heiß orange bis weißgold).
 * Karabinerhaken und persönliche Ausrüstungsgegenstände am Gürtel.
 
 Seine Silhouette soll auch ohne Farben sofort als Feuerwehrmann erkennbar sein.
