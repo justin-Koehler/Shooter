@@ -57,7 +57,7 @@ export class Musik {
     if (!c || this.bus) return !!this.bus;
     this.bus = c.createGain(); this.bus.gain.value = 0.0001;
     this.duckG = c.createGain(); this.duckG.gain.value = 1;
-    this.bus.connect(this.duckG); this.duckG.connect(this.k.aus);
+    this.bus.connect(this.duckG); this.duckG.connect(this.k.musikBus || this.k.aus);
     // a little room: two short echoes
     const hall = c.createGain(); hall.gain.value = 0.22;
     const e1 = c.createDelay(); e1.delayTime.value = 0.13; const e2 = c.createDelay(); e2.delayTime.value = 0.29;
