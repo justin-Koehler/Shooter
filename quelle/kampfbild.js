@@ -471,7 +471,7 @@ export class Kampfbild {
       const sk = t.gross * Math.min(1, t.rest * 2);
       im.setMatrixAt(k, _m.compose(t.p, _q.setFromEuler(_e.set(t.d.x, t.d.y, t.d.z)), _s.set(sk, sk, sk)));
     }
-    for (const im of this.trNetze) if (im.userData.neu) im.instanceMatrix.needsUpdate = true;
+    for (const im of this.trNetze) { im.count = im.userData.neu ? this.nT : 0; if (im.userData.neu) im.instanceMatrix.needsUpdate = true; }
     // Aufsammler drehen sich und schweben
     for (const b of this.dinge.values()) {
       const d = b.d, o = b.o;

@@ -67,8 +67,8 @@ test('Obergrenzen: nie mehr als die erlaubten Fontänen und Wolken', () => {
 });
 
 const P = planeBrooklyn(), schnitte = vorbereite(P.kaesten), plan = bruchPlan();
-test('Brooklyn: vier Schaufenster führen als Durchgang ins Haus', () => {
-  assert.equal(schnitte, 4); const b = new Bruch(plan), raum = new Raum(P.kaesten); for (const k of b.kaesten) raum.dazu(k);
+test('Brooklyn: sechs Schaufenster führen als Durchgang ins Haus', () => {
+  assert.equal(schnitte, 6); const b = new Bruch(plan), raum = new Raum(P.kaesten); for (const k of b.kaesten) raum.dazu(k);
   for (const o of b.liste.filter((q) => q.art === 'schaufenster')) {
     const n = { x: Math.sin(o.a), z: Math.cos(o.a) }, geh = () => { const k = { x: o.x + n.x * 1.2, y: 0.14, z: o.z + n.z * 1.2, vy: 0, r: 0.36, h: 1.8, boden: true }; for (let i = 0; i < 60; i++) raum.bewege(k, -n.x * 0.05, -n.z * 0.05, 1 / 60); return (k.x - o.x) * n.x + (k.z - o.z) * n.z; };
     assert.ok(geh() > 0.2, 'heil: die Scheibe hält auf'); b.treffe(o.id, 999); assert.ok(geh() < -0.8, 'zerbrochen: hindurch, ohne zu springen');

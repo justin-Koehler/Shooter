@@ -1,5 +1,6 @@
 // Klangkulisse des Brooklyn-Blocks, über das Mischpult aus klang.js (keine Dateien). Alles leise: es liegt unter dem Gefecht.
-//   Dauerschichten: Stadtrauschen + Wind, Klimaanlage an der nächsten Wand, Generator an der Station (zusammen 4 Oszillatoren).
+//   Dauerschichten: Brummen der Klimaanlage an der nächsten Wand, Generator an der Station (zusammen 3 Oszillatoren).
+//   Kein Dauerrauschen (Stadt, Wind, Lüfter): das klang wie Regen.
 //   Einzelklänge: nach ZEITEN, an den Orten aus QUELLEN; leiser mit der Entfernung, im Kampf seltener und leiser.
 import { HAEUSER, LAEDEN_H, BAEUME, LAMPEN, STATION, WAGEN_B, anLinie, lage } from './brooklynplan.js';
 
@@ -47,7 +48,6 @@ export class Kulisse {
     const t = this.klang.ctx.currentTime, nah = (liste, R) => this.klang._nah(Math.min(...liste.map(([x, z]) => Math.hypot(x - ort.x, z - ort.z))), R);
     this.dauer.klima.setTargetAtTime(0.018 * nah(QUELLEN.klima, 14) * this.klang.mix.faktor('umgebung', t), t, 0.3);
     this.dauer.generator.setTargetAtTime(0.05 * nah(QUELLEN.generator, 30) * this.klang.mix.faktor('umgebung', t), t, 0.3);
-    this.dauer.bett.setTargetAtTime(0.022 * this.klang.mix.faktor('umgebung', t), t, 1);
     for (const n in ZEITEN) {
       if ((this.rest[n] -= kampf ? dt * 0.4 : dt) > 0) continue;
       const [a, b] = ZEITEN[n]; this.rest[n] = a + this.zufall() * (b - a);
@@ -70,7 +70,7 @@ export class Kulisse {
     const d = this.dauer; if (!d) return;
     this.dauer = null;
     const t = this.klang.ctx.currentTime;
-    for (const g of [d.bett, d.klima, d.generator]) { g.cancelScheduledValues(t); g.setTargetAtTime(0, t, 0.15); }
+    for (const g of [d.klima, d.generator]) { g.cancelScheduledValues(t); g.setTargetAtTime(0, t, 0.15); }
     for (const q of d.quellen) q.stop(t + 1);
   }
 
@@ -79,18 +79,11 @@ export class Kulisse {
     const gain = (v, ziel) => { const g = c.createGain(); g.gain.value = v; g.connect(ziel); return g; };
     const filter = (art, f, q, ziel) => { const x = c.createBiquadFilter(); x.type = art; x.frequency.value = f; x.Q.value = q; x.connect(ziel); return x; };
     const osc = (form, f, ziel) => { const o = c.createOscillator(); o.type = form; o.frequency.value = f; o.connect(ziel); o.start(); quellen.push(o); };
-    const rauschen = (ziel) => { const q = c.createBufferSource(); q.buffer = K.rauschen; q.loop = true; q.connect(ziel); q.start(); quellen.push(q); };
-    const bett = gain(0, K.fx), klima = gain(0, K.fx), generator = gain(0, K.fx);
-    // Stadt (tiefes Rauschen) und Wind (schwillt langsam an und ab)
-    rauschen(filter('lowpass', 220, 0, gain(0.7, bett)));
-    const boe = gain(0.3, bett), wind = filter('bandpass', 520, 0.8, boe), hub = c.createGain();
-    hub.gain.value = 0.18; hub.connect(boe.gain); osc('sine', 0.07, hub); rauschen(wind);
-    osc('triangle', 119, klima);                                        // Brummen; das Rauschen ist der Lüfter
-    rauschen(filter('bandpass', 900, 1.5, gain(0.6, klima)));
+    const klima = gain(0, K.fx), generator = gain(0, K.fx);
+    osc('triangle', 119, klima);
     const tuckern = gain(0.6, generator), takt = c.createGain();        // Generator: tiefer Sägezahn, der stottert
     takt.gain.value = 0.4; takt.connect(tuckern.gain); osc('square', 13, takt); osc('sawtooth', 52, filter('lowpass', 260, 0, tuckern));
-    bett.gain.setTargetAtTime(0.022, c.currentTime, 1.5);
-    this.dauer = { bett: bett.gain, klima: klima.gain, generator: generator.gain, quellen };
+    this.dauer = { klima: klima.gain, generator: generator.gain, quellen };
   }
   // Filter vor dem Kanal (kleiner Lautsprecher, Mundraum)
   _band(f, q, ziel) { const x = this.klang.ctx.createBiquadFilter(); x.type = 'bandpass'; x.frequency.value = f; x.Q.value = q; x.connect(ziel); return x; }
