@@ -21,6 +21,16 @@ Sie ist mehrfach belegt. Vorrang heute: offene Welt (reden, starten), dann Stadt
 ## Gegner (AI Engineer)
 12 AEGIS- und Hollow-Einheiten und Goliath. Höhere Schwierigkeit heißt klügeres Verhalten: flankieren, Stellung wechseln, sich absprechen. Den Spannungsverlauf steuert `direktor.js`. Aufstellen und Bilder: [README](../../README.md). Vorgabe: [Schwierigkeit](../schwierigkeit.md).
 
+## Infinity Online (Koop für zwei)
+Auftrag von Justin, 30.12., 16:48. **Lesart:** Koop für zwei, freie Heldenwahl, eigene Karten, Einladung per Link oder Code, kein Konto, keine Suche nach fremden Mitspielern. Regeln und Nachrichten: `infinitykoop.js`, Verbindung: `netz.js`, Roboter und Schüsse: `koop.js`, `gefecht.js`.
+- Der Einladende rechnet die Welt (Räume, Roboter, Bosse), der Gast sieht sie und rechnet Treffer auf sich selbst. Beide brauchen dieselbe Spielversion (`ONLINE_VERSION` in `main.js` erhöhen, wenn eine Nachricht ihre Bedeutung ändert).
+- Wer fällt, bleibt liegen, bis der andere danebensteht. Liegen beide, ist der Lauf vorbei. Aussteigen nach einem Dimensionsboss nur gemeinsam. Geht der Gast, spielt der andere weiter, der Gast kann mit demselben Link zurück.
+- Werte (Vorschlag): `KOOP` in `infinitykoop.js`. Fünf Räume, die für einen Spieler gebaut sind, kommen zu zweit nicht vor (`KOOP.ohne`).
+- **Grenzen:** Mauern, Kuppeln, Geräte und Ultimates des Partners sieht man nicht, nur ihre Treffer. Die Vermittlung läuft über den freien PeerJS-Server ohne Garantie, strenge Netze können die Verbindung verhindern. Pausiert der Einladende oder liegt sein Tab im Hintergrund, steht die Welt.
+- Test: `node tests/infinity_online_browser.mjs`, Sonderfälle mit `SZENEN=1`.
+
+**Keine Portale** (Justin, 17:13, hebt die Portalplanung von 16:32 auf): Der nächste Raum und seine Farbe werden aus dem Seed gezogen (`naechsterRaum` in `infinity.js`). In „Escape“ läuft man jetzt zu markierten Stellen statt zu Rissen.
+
 ## Weitere Systeme
 - Physik und Zerstörung: `physik.js`, `bruch.js`, [Zerstörbare Umgebung](../zerstoerung.md).
 - FRACTURE: [Konzept](../infinity-fracture.md). Alle fünf Helden sind spielbar. Helden-Echos und Instabilität 0 bis 10 sind **gestoppt**.

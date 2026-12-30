@@ -125,6 +125,10 @@ Die Zahlen sind unsere ältere Reihenfolge. **Neuer (Justin, 15:58):** Funke und
 Die Reihenfolge ist unser Vorschlag.
 | Nr. | Aufgabe | Zustand |
 |---|---|---|
+| P0 | [Infinity Online](../doku/gameplay/GAMEPLAY.md#infinity-online-koop-für-zwei) und Portale weg (Justin, 16:48 und 17:13) | bei der QA |
+| P0 | Chalk umbauen (Justin, 17:18 bis 17:21), freies Zeichnen bleibt | bereit |
+| P0 | Funke umbauen (Justin, 17:18) | bereit |
+| P1 | Patch: Kuppel weg, Geschütz und Medi je eine Taste, haftet und läuft überall (Justin, 16:55) | bereit |
 | 1 | Ballasts Schildfehler: behoben auf `claude/project-thread-7iuucc`, nach QA in main, dann neu abstimmen ([KNOWN_BUGS](KNOWN_BUGS.md)) | bereit |
 | 2 | Stadt-Interaktionen von Ori und Chalk nach main (`claude/project-thread-7iuucc`) | bereit |
 | 3 | Funkes Waffenhaltung nach Lage (P0 von Justin) | bereit |
