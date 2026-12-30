@@ -50,8 +50,8 @@ export class Regie {
     const v = this.v = this.vorrat.get(szene.id), s = this.s = v.s, d = this.d, M = this.M = new Merker(), K = d.kamera, w = d.bild.wirkung;
     this.uhr = new Uhr(s.dauer); this.frei = s.frei === undefined ? -1 : zeit(s.frei, s.marken); if (kurz && s.kurz !== undefined) this.uhr.t = zeit(s.kurz, s.marken);
     this.taten = new Taten(s.taten); while (this.taten.i < s.taten.length && s.taten[this.taten.i].t < this.uhr.t && !s.taten[this.taten.i].immer) this.taten.i++;
-    this.nachher = ende; this.gesagt = -1; this.feld = null; this.seite = null; this.bruch = null; this.halt = 0; this.taste = false; this.hinweis = 2.5; this.warHalt = false; this.an = true;
-    this._frei(); M.bei(() => this._frei());
+    this.nachher = ende; this.gesagt = -1; this.feld = null; this.seite = null; this.halt = 0; this.taste = false; this.hinweis = 2.5; this.warHalt = false; this.an = true;
+    this._frei(); M.bei(() => this._frei()); this.warDunkel = new Set((s.schwarz || []).filter((e) => e.t < this.uhr.t)); this.nacht = null; M.bei(() => this._hell());
     // what is changed is remembered here and nowhere else
     const lage = [K.position.clone(), K.quaternion.clone(), K.fov]; M.bei(() => { if (!this.uebergabe) { K.position.copy(lage[0]); K.quaternion.copy(lage[1]); } K.fov = lage[2]; K.updateProjectionMatrix(); }); this.uebergabe = false;
     for (const k of ['zeichnung', 'weich', 'schaerfe', 'tempo', 'not', 'treffer', 'kampf']) if (k in w) M.setze(w, k, w[k]);
@@ -74,12 +74,12 @@ export class Regie {
   begleite(dt) { try { this._schritt(dt, false); } catch (e) { this._fehler(e); } }
 
   _schritt(dt, haelt) {
+    if (haelt && this._dunkel(dt)) return;
     const { d, s, v } = this, K = d.kamera; let t = this.uhr.schritt(dt, this._musik());
     // a panel is never left without keeping its last picture, however slow the machine is
     const alt = this.feld; if (alt && !this.comic.fertig.has(alt) && t >= alt.bis) t = this.uhr.t = Math.max(alt.t, alt.bis - 0.02);
     this.taten.bis(t, v.c); if (!this.an) return;
     const seite = this.comic ? s.seiten.find((q) => t >= q.t && t < q.bis) || null : null;
-    if (this.comic && this.seite && this.seite.bruch && !seite && this.bruch === null) this.bruch = this.seite.bis;
     if (v.bau.schritt) v.bau.schritt(t, dt);   // first the actors, then the camera that looks at them
     const E = einstellung(s.kamera, t);
     if (haelt) {
@@ -93,9 +93,9 @@ export class Regie {
     if (haelt) { d.welt(dt); d.bild.zeichne(dt); }
     // the page
     if (this.comic) {
-      const auf = Comicseite.offen(seite, t); this.feld = auf; if (auf && haelt && t >= auf.bis - Math.max(0.1, dt * 1.6)) this.comic.halte(auf);
-      if (this.seite && this.seite !== seite && this.bruch === null) this.comic.fertig.clear();
-      if (this.bruch !== null && t >= this.bruch) { if (!this.gebrochen) { this.gebrochen = true; this.comic.x.setTransform(1, 0, 0, 1, 0, 0); this.comic.brich(); } if (!this.comic.splitter(t - this.bruch)) { this.bruch = null; this.comic.fertig.clear(); } } else { this.gebrochen = false; this.comic.zeichne(seite, t); }
+      const auf = Comicseite.offen(seite, t); this.feld = auf; if (auf && haelt && t >= auf.bis - Math.max(0.1, dt * 1.6)) { this.comic.halte(auf); if (auf.raus && !this.comic.schnitt.has(auf) && v.bau.vorne) this._schneide(auf, v.bau.vorne(t)); }
+      if (this.seite && this.seite !== seite) this.comic.leer();
+      this.comic.zeichne(seite, t);
       document.body.classList.toggle('szene-comic', !!seite); if (v.bau.male) v.bau.male(t, this.comic);
       const bl = wort(s.worte, t, true); if (bl) this.comic.blase(bl, t - bl.t);
       this.seite = seite;
@@ -103,6 +103,29 @@ export class Regie {
     document.body.classList.toggle('szene-frei', !haelt);
     this._worte(t); this._weiter(dt);
     if (this.an && this.uhr.aus) this.ende(false);
+  }
+
+  // szene.schwarz: [{ t, d }]: at t the film holds its breath for d seconds, black and without a sound, and then goes on where it was. The
+  // scene's own clock and its music wait, so nothing behind it moves. Skipping works as always.
+  _dunkel(dt) {
+    let q = this.nacht; const a = this.s.musik && this.d.musik.thema, k = this.d.klang;
+    if (!q) { const n = (this.s.schwarz || []).find((e) => !this.warDunkel.has(e) && this.uhr.t >= e.t); if (!n) return false; this.warDunkel.add(n); q = this.nacht = { rest: n.d, laeuft: !!a && !a.paused }; if (a) a.pause(); if (k.ctx) k.master.gain.value = 0; if (this.d.stimme.still) this.d.stimme.still(); this.box.classList.add('dunkel'); }
+    this.schwarz(1); q.rest -= dt; this._weiter(dt); if (this.an && q.rest > 0) return true;
+    if (this.an) this._hell(); return false;
+  }
+  _hell() { const q = this.nacht; if (!q) return; this.nacht = null; this.box.classList.remove('dunkel'); this.schwarz(0); if (this.d.klang.ctx) this.d.klang.laut(this.d.klang.pegel); if (q.laeuft) this.d.musik.thema.play().catch(() => {}); }
+
+  // the figures of a panel alone, white on nothing: once, when its picture is kept. The page cuts them out with it (szenencomic.js)
+  _schneide(feld, L) {
+    try {
+      const { scene, kamera: K, bild } = this.d, r = bild.r, w = 960, h = Math.round(w / K.aspect); if (!this.mz) { this.mz = new THREE.WebGLRenderTarget(w, h, { samples: 4 }); this.ms = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, fog: false, toneMapped: false }); } if (this.mz.height !== h) this.mz.setSize(w, h);
+      const alt = [scene.overrideMaterial, scene.background, scene.environment, K.layers.mask, r.getRenderTarget(), r.shadowMap.autoUpdate, r.autoClear], farbe = r.getClearColor(new THREE.Color()), alpha = r.getClearAlpha(), M = [];
+      for (const o of L) if (o && o.visible) o.traverseVisible((m) => { if (m.isMesh && !(m.material.blending === THREE.AdditiveBlending)) { M.push([m, m.layers.mask]); m.layers.set(9); } });
+      scene.overrideMaterial = this.ms; scene.background = null; K.layers.set(9); r.shadowMap.autoUpdate = false; r.autoClear = true; r.setRenderTarget(this.mz); r.setClearColor(0, 0); r.clear(); r.render(scene, K);
+      const P = new Uint8Array(w * h * 4); r.readRenderTargetPixels(this.mz, 0, 0, w, h, P); for (const [m, k] of M) m.layers.mask = k;
+      [scene.overrideMaterial, scene.background, scene.environment] = alt; K.layers.mask = alt[3]; r.setRenderTarget(alt[4]); r.shadowMap.autoUpdate = alt[5]; r.autoClear = alt[6]; r.setClearColor(farbe, alpha);
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), I = x.createImageData(w, h); for (let j = 0; j < h; j++) for (let i = 0, a = (h - 1 - j) * w * 4, b = j * w * 4; i < w; i++, a += 4, b += 4) { I.data[b] = I.data[b + 1] = I.data[b + 2] = 255; I.data[b + 3] = P[a]; } x.putImageData(I, 0, 0); this.comic.schneide(feld, c);
+    } catch (e) { console.warn('scene cut-out', e); }
   }
 
   _worte(t) {
@@ -125,7 +148,7 @@ export class Regie {
     if (uebersprungen) { try { this.taten.rest(v.c); } catch (e) { console.error('scene ' + s.id, e); } if (this.d.stimme.still) this.d.stimme.still(); }
     if (v.bau.ende) this.M.bei(() => v.bau.ende(uebersprungen));
     for (const e of this.M.zurueck()) console.error('scene ' + s.id, e);
-    this.seite = this.feld = null; this.bruch = null; this.gebrochen = false; const f = this.nachher; this.nachher = null; if (f) f({ uebersprungen });
+    this.seite = this.feld = null; const f = this.nachher; this.nachher = null; if (f) f({ uebersprungen });
   }
 }
 export { weich };
