@@ -5,7 +5,7 @@ PANTHEON ist ein Open-World-Hero-Shooter im Browser. Sieben Sekunden haben Brook
 ## Kern
 - **Offene Stadt und Kampagne sind eins** (Justin, 30.12., 13:05). Missionen beginnen an Orten in Brooklyn, dazwischen liegen Einsätze, Bewohner und Geheimnisse.
 - **Meilenstein „Brooklyn Alive“:** Feuerwache, Grand Avenue und Uferpark sollen zehn Minuten lang auch ohne Hauptmission Spaß machen.
-- **Etappenziel:** 15 Minuten vollständig spielbar, hochwertig und ohne Platzhalter. Danach spielen fünf Leute ohne Erklärung.
+- **Nächster Meilenstein:** [First Playable Alpha](ROADMAP.md#first-playable-alpha), 20 bis 30 Minuten vollständig spielbar. Danach spielen fünf Leute ohne Erklärung.
 - **FRACTURE** (früher Infinity) bleibt ein eigener Endlosmodus.
 
 ## Systeme
@@ -20,7 +20,7 @@ PANTHEON ist ein Open-World-Hero-Shooter im Browser. Sieben Sekunden haben Brook
 | FRACTURE | Endlosläufe, der Spieler darf übermächtig werden. Dauerhafte Verbesserungen erhöhen keinen Schaden | [Konzept](../infinity-fracture.md) |
 
 ## Grenzen
-- Keine Fahrzeuge zum Einsteigen oder Steuern, bis auf Weiteres (Justin, 13:38). Lesart: In der Hochbahn mitfahren ist erlaubt.
+- Keine Fahrzeuge zum Einsteigen oder Steuern, bis auf Weiteres (Justin, 13:38). Züge sind die Ausnahme: Man soll sie betreten und auf ihnen kämpfen (15:51).
 - Keine neuen Viertel, die Karte bleibt 800 × 800 m.
 - Koop kommt später.
 

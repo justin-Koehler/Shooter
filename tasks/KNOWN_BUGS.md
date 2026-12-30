@@ -16,6 +16,8 @@ Der Schweregrad ist nicht der Vorrang in [TASKS](TASKS.md). Ausführliche Berich
 |---|---|---|---|
 | P1 | **Ballast ist unverwundbar, solange sein Bremsschild steht.** `anzeige()` in `ballastspiel.js` schreibt die Schildpunkte in `held.schutz`, `held.schaden()` bricht bei `schutz > 0` vor `held.schirm` ab. Der Schild leert sich nie, das dritte Schwungrad und die Ultimate laden kaum | Gameplay Engineer | behoben auf `claude/project-thread-7iuucc` (41e146c, mit Test), wartet auf Upload und QA |
 | P2 | Budgets für Dreiecke und Aufrufe weit überschritten ([PERFORMANCE](../doku/technical/PERFORMANCE.md)) | World Designer, Architect | offen |
+| P2 | Ruckler im Kampf auf Hoch und Mittel, gemessen auf einem M3 Pro (längstes Bild 135 ms). Teils neue Shader, Ursache sonst offen ([PERFORMANCE](../doku/technical/PERFORMANCE.md)) | Architect, Art Director | offen |
+| P2 | Zurückgenommene Bildqualität kommt auf dem M3 Pro praktisch nicht wieder: Die Uhr für die Grafikkarte zeigt das Zwei- bis Dreifache der echten Zeit | Architect | offen |
 | P3 | Taste F ist dreifach belegt ([GAMEPLAY](../doku/gameplay/GAMEPLAY.md)) | Gameplay Engineer, UI/UX | Vorrang geregelt, Bedienung unklar |
 | P4 | Button: Flicken an der Achsel verzieht sich | Character Artist | nur PR 31 |
 | P4 | 3D-Grasbüschel zu dunkel auf dem neuen Rasen | Art Director | offen |
@@ -30,7 +32,7 @@ Der Schweregrad ist nicht der Vorrang in [TASKS](TASKS.md). Ausführliche Berich
 | P3 | Kartenlauf bleibt an vier Stellen hängen (x/z -372/312, -24/-12, -240/324, -384/312) | World Designer | offen |
 
 ## Nie geprüft
-- Bildrate und Bild auf echter Grafikkarte, auch die Korrektur der schwarzen Kuppel von Patch.
+- Bildrate auf M1, Intel UHD 620 und altem Laptop. Die Korrektur der schwarzen Kuppel von Patch auf echter Grafikkarte.
 - Spielen durch einen Menschen: Stadt-Interaktionen, Schwierigkeitsgrade, FRACTURE mit den neuen Helden, HUD, offene Welt.
 - Koop und Service Worker. Wie Töne im Spiel klingen.
 

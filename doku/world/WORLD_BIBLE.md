@@ -1,10 +1,11 @@
 # World Bible: Brooklyn
 
-Neueste Vorgabe zuerst: [Spielersicht](../vorgaben/spielersicht.md) (14:55, Boden und Uferpark), [Stadtplanung V3](../vorgaben/stadtplanung-v3.md) (14:50), [Umgebung](../vorgaben/umgebung-review.md) (14:29), [Brooklyn Alive](../vorgaben/brooklyn-alive.md) (13:46), [Grand Avenue](../vorgaben/grand-avenue.md) (13:44), [Map Redesign 2.0](../vorgaben/map-redesign-2.md) (13:38). Stand und Technik der Karte: [brooklyn8.md](../brooklyn8.md). Älter und nur noch als Hintergrund: [stadtlayout.md](../stadtlayout.md), [weltplan.md](../weltplan.md), [brooklyn-rueckmeldung.md](../brooklyn-rueckmeldung.md).
+Neueste Vorgabe zuerst: [Reihenfolge der Viertel](../vorgaben/reihenfolge-stadtviertel.md) (15:54), [Eisenbahnnetz](../vorgaben/eisenbahnnetz.md) (15:51), [Spielersicht](../vorgaben/spielersicht.md) (14:55, Boden und Uferpark), [Stadtplanung V3](../vorgaben/stadtplanung-v3.md) (14:50), [Umgebung](../vorgaben/umgebung-review.md) (14:29), [Brooklyn Alive](../vorgaben/brooklyn-alive.md) (13:46), [Grand Avenue](../vorgaben/grand-avenue.md) (13:44), [Map Redesign 2.0](../vorgaben/map-redesign-2.md) (13:38). Stand und Technik der Karte: [brooklyn8.md](../brooklyn8.md). Älter und nur noch als Hintergrund: [stadtlayout.md](../stadtlayout.md), [weltplan.md](../weltplan.md), [brooklyn-rueckmeldung.md](../brooklyn-rueckmeldung.md).
 
 ## Was gilt
 - Die Karte bleibt 800 × 800 m und behält ihre Viertel. Die Stadt wird organischer, höher und interaktiver.
-- Zuerst ein Stück in Endqualität: Häuserblock an der Grand Avenue plus ein Abschnitt der Uferpromenade. Danach wird der Maßstab auf die Stadt übertragen.
+- Erster Maßstab ist eine Straße vor der Feuerwache, auf der alles funktioniert (Justin, 15:54). Danach Viertel für Viertel: [Roadmap](../core/ROADMAP.md). Der Block an der Grand Avenue bleibt als gebautes Vorbild.
+- Zuerst kommt das Grundgerüst der ganzen Karte, darin zuerst das [Eisenbahnnetz](../vorgaben/eisenbahnnetz.md).
 - Zuerst bei V3 (P0): Straßenhierarchie und Blöcke (20 bis 30 % des Rasters brechen), Übergänge, Höhen, Kartenränder, Hochbahn verbinden.
 - Himmel, Farbgebung und das Türkis bleiben.
 

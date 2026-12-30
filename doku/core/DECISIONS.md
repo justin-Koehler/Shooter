@@ -5,8 +5,17 @@ Neueste zuerst. Zeiten in Berlin, 30.12.2026. „Lesart“ und „Vorschlag“ s
 ## Von Justin
 | Zeit | Entscheidung |
 |---|---|
+| 16:27 | Modellieren und Design machen wieder die Rollen. Hebt die Regel von 16:18/16:20 (Justin modelliert selbst) auf. Seine gelieferten Modelle Haus und Laterne (Heights R01, L01) bleiben |
+| 16:16 | [Character Art Direction 3.0](../vorgaben/character-art-direction-3.md): Funke stärker Arcane und Spider-Verse, zuerst ein gemeinsamer Figurenshader an ihm |
+| 16:03 | **Feste Regel:** Ori ist immer Papier, seine Fähigkeiten werden nie geändert, auch wenn ein späterer Text etwas anderes nennt. Lesart: Das Verbot für Fähigkeiten gilt nur für Ori |
+| 16:02 | [Spielgefühl](../vorgaben/spielgefuehl.md): fünf Säulen, Bewegung je Held, zehn Alleinstellungsmerkmale mit Rang. Zuerst eine Gameplay Sandbox von 150 × 150 m um Station 9 mit Ballast und Funke |
+| 15:58 | [Reihenfolge der Systeme](../vorgaben/reihenfolge-systeme.md): nach dem Grundgerüst der Karte rund 70 % Gameplay, 30 % Grafik. Meilenstein „First Playable Alpha“. Helden: Funke und Ballast zuerst, dann Patch, Chalk, Ori, Button, GL!TCH |
+| 15:54 | [Reihenfolge der Stadtviertel](../vorgaben/reihenfolge-stadtviertel.md): Phase 0 für die ganze Karte, dann von Station 9 nach außen, Versionen 0.1 bis 1.0, eine Abnahmeliste für alle Viertel |
+| 15:54 | Erster Qualitätsmaßstab ist **eine Straße vor der Feuerwache**. Ersetzt den Block an der Grand Avenue (13:44, 14:29) als ersten Maßstab |
+| 15:54 | Captain Ruiz bekommt ein **eigenes Polizeipräsidium** in Station 9. Bisher steht er in der Feuerwache 9 |
+| 15:51 | [Eisenbahnnetz](../vorgaben/eisenbahnnetz.md): Hochbahn, Regionalbahn mit Central Station und Güterbahn. Oberer Güterbahnhof weg, Süden wird Bahngelände. Zuerst der reine Gleisplan |
 | 15:35 | Agentenpaket und Handbuch: Rollenprompts, Vorlagen, Regeln, Ordnung ([agents](../../agents/README.md)). Grundlage dieses Systems |
-| 15:30 | Ballast, Patch und Button sind nach dem Upload wieder freigegeben. Reihenfolge nach Chalk, Funke und Ori: Buttons Fell, Ballast, Patch |
+| 15:30 | Ballast, Patch und Button sind nach dem Upload wieder freigegeben. Reihenfolge nach Chalk, Funke und Ori: Buttons Fell, Ballast, Patch (Reihenfolge überholt durch 15:58) |
 | 15:25 | Agentensystem einrichten, alle Arbeiten übergeben ([Text](../vorgaben/agentensystem.md)) |
 | 15:09 | Oris Mantel ist Papier |
 | 15:07 | [Character Design Bible](../vorgaben/character-design-bible.md): Funke ist Referenz für Menschen, Ballast für Mechanik. Ersetzt „Ori setzt den Standard“ (13:58) |
@@ -18,7 +27,7 @@ Neueste zuerst. Zeiten in Berlin, 30.12.2026. „Lesart“ und „Vorschlag“ s
 | 14:29 | Zuerst ein Stück Stadt in Endqualität ([Text](../vorgaben/umgebung-review.md)) |
 | 13:46 | Meilenstein Brooklyn Alive. Namen Ground Zero und Zone Zero |
 | 13:44 | Keine neuen Viertel, zuerst ein Block an der Grand Avenue |
-| 13:38 | Keine betretbaren Fahrzeuge bis auf Weiteres |
+| 13:38 | Keine betretbaren Fahrzeuge bis auf Weiteres. Für Züge neuer: begehbare fahrende Züge (15:51, 15:54) |
 | 13:35 | [Art Bible](../artbible.md) „Painted Fracture“ |
 | 13:31 | Funkes Maske war die richtige Entscheidung. Neue Waffe BREAKER-9 |
 | 13:05 | [Open World](../open-world-konzept.md): Kampagne und freies Erkunden zusammen, neue Missionsliste |
@@ -36,7 +45,14 @@ Neueste zuerst. Zeiten in Berlin, 30.12.2026. „Lesart“ und „Vorschlag“ s
 
 ## Lesarten und Vorschläge
 - Oris schwebende Formen sind Papier. Funkes Maske bleibt.
-- Mitfahren in der Hochbahn ist erlaubt, Bus und Fähre vorerst nicht.
+- Mitfahren in Zügen ist erlaubt, Bus und Fähre vorerst nicht, Autos selbst fahren weiterhin nicht.
+- Die Gameplay Sandbox ist das Gebiet um Station 9 auf der großen Karte, keine eigene Testkarte, und schließt die eine Straße vor der Feuerwache ein.
+- Die fünf vorhandenen Schwierigkeitsgrade bleiben vorerst. Der Text von 16:02 nennt vier (Story, Normal, Heroisch, Legendär).
+- Daily Pulse ist die Zeitung, Metro 9 (13:44) bleibt der Fernsehsender. Beide berichten über dieselben Ereignisse.
+- Kristalle bei Ori in den Texten von 15:51, 15:58 und 16:02 meinen Papier, wie um 15:09 entschieden.
+- Greybox nur dort, wo umgebaut wird. Fertige Teile der Stadt bleiben.
+- Die Heldenreihenfolge von 15:58 gilt für das Spielen und für die Figuren. GL!TCH bleibt pausiert, bis er an der Reihe ist und Justin ihn freigibt.
+- „First Playable Alpha“ nimmt „15 Minuten ohne Platzhalter“ und „Brooklyn Alive“ auf.
 - Voss ist der einzige Mensch bei AEGIS, Funkes Schwester Sophie ist gestrichen.
 - Kein Stand kommt nach main ohne QA, Sichtbares nicht ohne Art Director.
 - Übergabe einer pausierten Arbeit an eine Rolle hebt die Pause nicht auf.
@@ -58,6 +74,9 @@ Hier weicht das Paket von etwas ab, das Justin vorher klar entschieden hat, oder
 | Sieben Helden, ohne Wick | Wick bleibt als Konzept eingetragen, pausiert | geklärt |
 | Ordner `docs/` | Heißt bei uns weiter `doku/`, mit denselben Unterordnern. So bleiben Verweise und offene Branches heil, und es gibt nur einen Dokuordner | Entscheidung des Architects |
 | Bausteine wie `InteractableObject` | Als Vorschlag auf vorhandene Module abgebildet ([ARCHITECTURE](../technical/ARCHITECTURE.md)) | Vorschlag |
+
+## Eisenbahn: Befunde am Plan
+Mindestradius, tiefe Regionalbahn und Kreuzungen im Iron District: [Gleisnetz](../technical/GLEISNETZ.md#drei-befunde-zum-plan). Noch nicht entschieden, zuerst mit dem World Designer abgleichen.
 
 ## Offene Fragen an Justin
 - Brooklyn Bridge: ganz begehbar als Ende von Mission 12?
