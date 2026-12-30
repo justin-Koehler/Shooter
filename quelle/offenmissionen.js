@@ -5,7 +5,7 @@ import { LOCKDOWN, LOCKDOWN_SPRECHER } from './lockdown.js';
 
 export const OFFEN_SPRECHER = {
   ...LOCKDOWN_SPRECHER,
-  ruiz: { name: 'Captain Ruiz', farbe: '#ff9a5a' }, fahrer: { name: 'Driver', farbe: '#e8dcc0' }, aegis: { name: 'AEGIS broadcast', farbe: '#ff5a4a' },
+  ruiz: { name: 'Captain Ruiz', farbe: '#ff9a5a' }, fahrer: { name: 'Driver', farbe: '#e8dcc0' }, aegis: { name: 'AEGIS broadcast', farbe: '#ff5a4a' }, relief: { name: 'HELIOS Relief', farbe: '#8fd8ff' }, frau: { name: 'Woman', farbe: '#e8dcc0' },
   zentrale: { name: 'Dispatch', farbe: '#8fd8ff' }, okafor: { name: 'Ms. Okafor', farbe: '#ffd27a' }, junge: { name: 'Leo', farbe: '#9fe8b0' }, sal: { name: 'Old Sal', farbe: '#d8c0a0' }, lindgren: { name: 'Dr. Lindgren', farbe: '#c9a8ff' },
   reyes: { name: 'METRO 9', farbe: '#9fc8ff' },
 };
@@ -61,9 +61,30 @@ export const SEKUNDEN = {
     { typ: 'sicher' },
     { typ: 'kampf', waffen: 'alle', ort: [30, 30], text: 'Hold the forecourt', zugleich: 4, aufstellung: [['drifter', 18, 22]], gegner: { crawler: 4 }, zuFuss: [14, 28], taste: { k: ['LMB'], t: 'Rifle – R lets the heat out' },
       tipp: 'The Drifter steps through its own rift. Watch the far end, not the near one.' },
-    { typ: 'funk', wer: 'aegis', text: 'Attention. Brooklyn has been declared a contamination zone. Leaving the perimeter is prohibited.', ziel: 'Listen' },
+    { typ: 'funk', wer: 'ruiz', text: 'HELIOS relief units. About time somebody came. Give them a hand, Keller.', ziel: 'Meet the relief team', ort: [29, 41], ereignis: [{ was: 'hilfe' }] },
+    { typ: 'funk', wer: 'relief', text: 'We are here to help. Please let us carry your injured.', ziel: 'Meet the relief team' },
+    { typ: 'tue', orte: [['mensch', 34, 33.5]], nach: [28.4, 40.6], text: 'Work with them: get the injured man to the tent', dabei: [{ wer: 'relief', text: 'Thank you, firefighter. We will take good care of him.' }] },
+    { typ: 'sicher' },
+    { typ: 'funk', wer: 'relief', text: 'Please remain inside the perimeter. For your own safety.', ziel: 'Look at the avenue', ort: [13, 35], ereignis: [{ was: 'zaun' }] },
+    { typ: 'geh', ort: [13, 35], radius: 4, text: 'Somebody is arguing at the new fence', dabei: [{ wer: 'frau', text: 'My daughter is two streets down. Let me through.' }, { wer: 'relief', text: 'Movement is not authorized.' }] },
+    { typ: 'funk', wer: 'funke', text: 'She is going to get her kid. Step aside.', ziel: 'Stand by her' },
+    { typ: 'funk', wer: 'relief', text: 'Thank you for your help, firefighter. Step back.', ziel: 'Stand by her', ereignis: [{ was: 'helfer' }] },
+    { typ: 'funk', wer: 'aegis', text: 'Attention. Brooklyn is now a contamination zone. Return to your position or we will fire.', ziel: 'Stand by her', ereignis: [{ was: 'umschwung' }] },
+    { typ: 'funk', wer: 'funke', text: 'You came here to help. Put the gun down.', ziel: 'Stand by her' },
+    { typ: 'kampf', waffen: 'alle', ort: [14, 35], text: 'AEGIS opened fire: protect the people', zugleich: 3, aufstellung: [['trooper', 13, 32.5], ['trooper', 13, 37.5], ['trooper', 15.4, 36.4]], gegner: { trooper: 1 }, zuFuss: [10, 22], ereignis: [{ was: 'angriff' }, { was: 'schuss' }],
+      tipp: 'A red line shows where a trooper aims. Step out of it.', dabei: [{ wer: 'ruiz', text: 'They are shooting at people! Keller, take them down!' }] },
+    { typ: 'sicher' },
+    { typ: 'sicher' },
+    { typ: 'funk', wer: 'ruiz', text: 'Keller, they are loading people onto the Nine train. Her daughter is on it.', ziel: 'Get on the train' },
+    { typ: 'zug', waffen: 'alle', text: 'Fight your way along the train', tipp: 'Slide under the low bridges. Stay on the roofs.', dabei: [{ wer: 'funke', text: 'Stay down, kid. I am coming.' }] },
+    { typ: 'funk', wer: 'frau', text: 'She is here. You brought her back. Thank you. Thank you.', ziel: 'Listen' },
+    { typ: 'funk', wer: 'funke', text: 'At 08:42 I had another girl by the wrist. Mia. By the carousel.', ziel: 'Remember' },   // the flashback (Justin, 30 Dec: the seven seconds stay at 08:42)
+    { typ: 'funk', wer: 'funke', text: 'Then white. When I could see again I was holding half a bracelet.', ziel: 'Remember' },
     { typ: 'funk', wer: 'ruiz', text: 'Big white trucks on the bridge. They are not here to save us. They are here to keep us in.', ziel: 'Listen' },
-    { typ: 'funk', wer: 'funke', text: 'Then we get people out ourselves.' },
+    { typ: 'funk', wer: 'funke', text: 'Then we get people out ourselves.', ziel: 'Listen' },
+    { typ: 'funk', wer: 'ruiz', text: 'Your hand is still smoking. What the hell are you now?', ziel: 'Listen' },
+    { typ: 'film', waffen: 'keine', schnitte: [{ von: [22, 4, 40], nach: [24, 38, 62], blick: [20, 6, 0], blick2: [10, 30, -120], dauer: 7, titel: ['PANTHEON', 'Brooklyn is yours'], funk: { wer: 'funke', text: 'Still a firefighter.' } }] },
+    { typ: 'funk', wer: 'ruiz', text: 'Good. Then the station door is open. Go where you are needed.' },
   ],
 };
 
@@ -71,7 +92,9 @@ export const SEKUNDEN = {
 const LS = LOCKDOWN.schritte, ab = LS.findIndex((d) => d.typ === 'kampf' && d.aufstellung && d.aufstellung.some((a) => a[0] === 'drifter'));
 export const AUSNAHME = {
   ...LOCKDOWN, id: 'ausnahme', nummer: 3, unter: 'Brooklyn · sealed off', start: [22, 33], blick: [6, 34], himmel: 'invasion', schluss: 'Lockdown complete',
-  schritte: [LS[0], { typ: 'funk', wer: 'voss', text: 'Your squad holds a bodega on Fulton Avenue, Keller. Clear the avenue first. Hollow only.', ziel: 'Report to Fulton Avenue' }, { typ: 'sicher' }, ...LS.slice(ab)],
+  schritte: [LS[0], { typ: 'funk', wer: 'voss', text: 'Keller. Voss. Those units at your station broke protocol. I pulled them back.', ziel: 'Answer the radio' },
+    { typ: 'funk', wer: 'funke', text: 'They were herding people onto a train, Chief.', ziel: 'Answer the radio' },
+    { typ: 'funk', wer: 'voss', text: 'You still call me Chief. Your squad holds a bodega on Fulton. Hollow only. Do that and your people stay safe.', ziel: 'Report to Fulton Avenue' }, { typ: 'sicher' }, ...LS.slice(ab)],
 };
 
 export const SCHULE = {
