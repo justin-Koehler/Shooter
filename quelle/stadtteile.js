@@ -4,5 +4,7 @@
 // fern: the simple picture for far away (surfaces WAND, GLATT, LEUCHT of brooklynferndaecher.js). World coordinates.
 import { DOWNTOWN } from './stadt_downtown.js';
 import { HEIGHTS } from './stadt_heights.js';
+import { ZENTRUM } from './stadt_zentrum.js';
+import { ZERO } from './stadt_zero.js';
 
-export const TEILE = [...DOWNTOWN, ...HEIGHTS];
+export const TEILE = [...DOWNTOWN, ...HEIGHTS, ...ZENTRUM, ...ZERO];
