@@ -1,6 +1,7 @@
 // Manhattan across the river in three depths: near and dark with single lit windows, middle blue with warm reflections,
 // far as lavender shapes. The tower under the rift leads; pieces of broken high-rises hang above it. One mesh, one draw call.
 import * as THREE from 'three';
+import { FERN } from './material.js';
 import { Form, F, lcg } from './brooklynform.js';
 
 // surface number: 0 near, 1 plain (bridge, masts), 2 middle, 3 far, 4 the tower, 5 floating pieces
@@ -48,26 +49,28 @@ export function kulisse(gross = false) {
     const seil = (x0, y0, x1, y1, tief) => { let v = null; for (let i = 0; i <= 20; i++) { const u = i / 20, p = [x0 + (x1 - x0) * u, y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * tief]; for (const z of [-7, 7]) { if (v) f.stab([v[0], v[1], z], [p[0], p[1], z], 0.9, br, 1); f.k(p[0] - 0.22, p[0] + 0.22, 28, p[1], z - 0.2, z + 0.2, br, 1, 'uo'); } v = p; } };
     seil(90, 84, L - 90, 84, 50); seil(-130, 32, 90, 84, 14); seil(L - 90, 84, L + 130, 32, 14);
   });
-  const m = new THREE.ShaderMaterial({ vertexColors: true, uniforms: { uLicht: { value: new THREE.Color(1, 1, 1) } },
+  const m = new THREE.ShaderMaterial({ vertexColors: true, uniforms: { uLicht: FERN.licht, uNacht: FERN.nacht, uNebelF: FERN.nebel },
     vertexShader: 'attribute float aStoff; flat varying float vS; varying vec3 vP, vN, vC; void main() { vS = aStoff; vP = position; vN = normal; vC = color; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
-    fragmentShader: `uniform vec3 uLicht; flat varying float vS; varying vec3 vP, vN, vC; float hz( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * .1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
+    fragmentShader: `uniform vec3 uLicht; uniform float uNacht; uniform vec4 uNebelF; flat varying float vS; varying vec3 vP, vN, vC; float hz( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * .1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
       void main() { vec3 n = normalize( vN ); int s = int( vS + 0.5 ); float l = smoothstep( 0.3, 0.5, dot( n, normalize( vec3( 0.9, 0.42, 0.2 ) ) ) ), fern = smoothstep( 420.0, 1300.0, length( vP.xz ) ), u = abs( n.x ) > abs( n.z ) ? vP.z : vP.x, wand = step( abs( n.y ), 0.5 );
         // shade and sunlit side per depth: dark blue, blue, lavender
         vec3 sch = s == 0 ? vec3( 0.075, 0.095, 0.24 ) : s == 3 ? vec3( 0.44, 0.4, 0.76 ) : s == 4 ? vec3( 0.12, 0.26, 0.56 ) : s == 1 ? mix( vec3( 0.13, 0.13, 0.3 ), vec3( 0.42, 0.42, 0.78 ), fern ) : vec3( 0.17, 0.25, 0.56 ),
              li = s == 0 ? vec3( 0.86, 0.36, 0.17 ) : s == 3 ? vec3( 0.86, 0.6, 0.66 ) : s == 4 ? vec3( 0.95, 0.72, 0.5 ) : s == 1 ? vec3( 0.9, 0.55, 0.36 ) : vec3( 0.95, 0.56, 0.36 );
-        vec3 c = mix( sch, li, l ) * vC; c *= mix( 0.86, 1.12, smoothstep( 0.0, 160.0, vP.y ) );
+        float glut = 0.0; vec3 c = mix( sch, li, l ) * vC; c *= mix( 0.86, 1.12, smoothstep( 0.0, 160.0, vP.y ) );
         if ( wand > 0.5 && s != 1 && s != 3 ) {
           vec2 g = s == 0 ? vec2( 3.1, 4.2 ) : s == 4 ? vec2( 5.6, 8.0 ) : vec2( 5.2, 7.2 ), q = vec2( u, vP.y ) / g, f = fract( q ); float h = hz( floor( q ) ), fe = step( 0.28, f.x ) * step( 0.3, f.y );
           if ( s == 4 ) c = mix( c * 0.8, c * ( 0.94 + 0.2 * h ), step( 0.1, f.y ) ) + vec3( 0.36, 0.2, 0.1 ) * smoothstep( 0.35, 0.5, sin( u * 0.09 + vP.y * 0.03 ) * 0.5 + 0.1 ) * l;
           else c = mix( c * 1.06, c * ( 0.6 + 0.34 * h ), fe );
-          if ( h > ( s == 0 ? 0.9 : 0.94 ) ) c = mix( c, vec3( 1.1, 0.66, 0.28 ), fe * ( s == 0 ? 0.9 : 0.55 ) );                 // lit rooms
+          if ( h > ( s == 0 ? 0.9 : 0.94 ) - 0.3 * uNacht ) { glut = fe * 0.75 * uNacht; c = mix( c, vec3( 1.1, 0.66, 0.28 ), fe * ( s == 0 ? 0.9 : 0.55 ) ); }                 // lit rooms
           if ( l > 0.5 && hz( floor( q * vec2( 0.34, 0.12 ) ) + 5.0 ) > 0.78 ) c = mix( c, vec3( 1.25, 0.86, 0.45 ), fe * 0.6 );   // the sun in the glass
         } else if ( s == 3 ) c *= 0.97 + 0.06 * step( 0.5, fract( vP.y / 26.0 ) );
         // haze: violet-pink over the water, thicker with distance
         c = mix( c, vec3( 0.72, 0.58, 0.82 ), ( 0.04 + 0.42 * fern ) * ( 0.34 + 0.66 * exp( -max( vP.y, 0.0 ) / 60.0 ) ) );
-        gl_FragColor = vec4( c * uLicht, 1.0 );
+        c = c * mix( uLicht, vec3( 1.0 ), glut );
+        gl_FragColor = vec4( c, 1.0 );
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
+        { float nd = distance( vP, cameraPosition ) * 0.013; gl_FragColor.rgb = mix( gl_FragColor.rgb, uNebelF.rgb, uNebelF.a * ( 1.0 - exp( - nd * nd ) ) ); }   // the same curve as scene.fog, already in screen colours
       }` });
   m.customProgramCacheKey = () => 'brooklyn_kulisse';
   const me = new THREE.Mesh(f.geometrie(), m); me.name = 'b_kulisse'; return me;

@@ -3,7 +3,7 @@
 import { BODENFELD, LICHTNETZ, WIESE, bodenfeldAn } from './bodenfeld.js';
 import * as THREE from 'three';
 import { VIERTELTON, vierteltonAn } from './viertelton.js';
-import { G as GM, WIND } from './material.js';
+import { G as GM, WIND, FERN } from './material.js';
 import { HAEUSER } from './brooklynplan.js';
 import { INNEN, ZIMMER } from './brooklynzimmer.js';
 
@@ -170,8 +170,8 @@ export function bauStoff() {
 export function grundStoff() {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, polygonOffset: false }); m.defines.COMIC_NAHT = 1;
   m.onBeforeCompile = (sh) => {
-    bodenfeldAn(sh); vierteltonAn(sh); sh.uniforms.uStufe = STUFE; sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uNass = GM.uNass; sh.vertexShader = WELT_V(sh.vertexShader);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nflat varying float vStoff; varying vec3 vWP; varying vec3 vWN; uniform float uNass;' + RAUMLICHT + MALLICHT + RAUSCH + VIERTELTON + BODENFELD + WIESE + `
+    bodenfeldAn(sh); vierteltonAn(sh); sh.uniforms.uStufe = STUFE; sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uNass = GM.uNass; sh.uniforms.uLicht = FERN.licht; sh.vertexShader = WELT_V(sh.vertexShader);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nflat varying float vStoff; varying vec3 vWP; varying vec3 vWN; uniform float uNass; uniform vec3 uLicht;' + RAUMLICHT + MALLICHT + RAUSCH + VIERTELTON + BODENFELD + WIESE + `
       // distance to the rim of a slab with round corners, in metres
       // a puddle: the painted sky upside down in three clear tones, a cloud, dark fronts, the rift's violet; slightly wavy
       vec3 pfuetze( vec3 v, vec3 p ) { float w = 0.03 * sin( p.z * 7.0 + p.x * 3.0 ); vec3 r = vec3( v.x + w, -v.y, v.z ); float fr = 0.34 + 0.66 * pow( 1.0 + v.y, 2.0 ), rd = dot( r, uRissDir ), hoehe = r.y / length( r.xz );
@@ -271,8 +271,10 @@ export function grundStoff() {
         } else if ( stoff == 7 && c.g > c.r * 0.98 ) { float fe; c = wiese( q, c, fe ); glatt = 0.2 * fe; }
         else if ( stoff != 14 ) c *= mix( 0.85, 1.12, ton );
         if ( uViertel > 0.5 ) { float ez = eisenTiefe( q ), nz = nullTiefe( q ); if ( ez > 0.0 ) c = eisenton( c, ez * 0.7 ); if ( nz > 0.01 ) grundnull( c, risslicht, vWP, vec3( 0.0, 1.0, 0.0 ), q, nz ); }
+        // rain: the street turns dark and shiny, water stands in the hollows and holds the sky
+        float regnass = smoothstep( 0.5, 0.95, uNass ); if ( regnass > 0.0 && stoff != 7 && stoff != 6 ) { c *= mix( vec3( 1.0 ), vec3( 0.66, 0.68, 0.8 ), regnass ); float senke = rz( q * vec2( 0.3, 0.42 ) + 21.0 ) + 0.22 * ( mittel - 0.5 ) + 0.05 * ( fein - 0.5 ), lache = smoothstep( 0.73, 0.745, senke + 0.1 * regnass ) * regnass; ufer = max( ufer, 0.5 * lache * smoothstep( 0.765, 0.745, senke + 0.1 * regnass ) ); nassen = max( nassen, lache ); glatt = max( glatt, 0.42 * regnass ); }
         c = bodenlicht( c, q ); diffuseColor.rgb = c * mix( vec3( 1.0 ), vec3( 0.62 ), nassen ); }`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += risslicht + diffuseColor.rgb * ( raumlicht( vWP ) + malLicht( vWP, vec3( 0.0, 1.0, 0.0 ) ) ); if ( nassen > 0.0 ) totalEmissiveRadiance += pfuetze( normalize( vWP - cameraPosition ), vWP ) * nassen + vec3( 0.5, 0.42, 0.62 ) * ufer * 0.3;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix( stoff == 0 ? 0.88 : 0.8, 0.12, nassen ) - glatt;');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += risslicht + diffuseColor.rgb * ( raumlicht( vWP ) + malLicht( vWP, vec3( 0.0, 1.0, 0.0 ) ) ); if ( nassen > 0.0 ) totalEmissiveRadiance += pfuetze( normalize( vWP - cameraPosition ), vWP ) * nassen * mix( uLicht, uLicht * vec3( 0.62, 0.66, 0.8 ), smoothstep( 0.5, 0.95, uNass ) ) + vec3( 0.5, 0.42, 0.62 ) * uLicht * ufer * 0.3;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix( stoff == 0 ? 0.88 : 0.8, 0.12, nassen ) - glatt;');
   };
   m.customProgramCacheKey = () => 'brooklyn_grund';
   return m;

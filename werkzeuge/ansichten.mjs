@@ -92,7 +92,7 @@ for (const [n, p] of Object.entries(PUNKTE)) {
     if (wert) S.himmel.stufe = wert / 2;
     if (uhr && S.W.fest) S.scene.traverse((o) => { if (o.name === 'b_dunst') o.material.uniforms.uWind.value = +uhr; });
     if (S.W.fest) S.W.stufe((S.himmel.stufe ?? 0.5) * 2), S.W.fest.schritt(S.himmel, S.bild.r, S.scene, k, S.stufe), S.W.ferne.schritt(k.position, S.stufe), S.W.schritt(0, +uhr || S.uhr);
-    if (S.W.umgebung && /karte=gross/.test(location.search)) S.W.umgebung();
+    if (S.W.umgebung && /karte=gross/.test(location.search)) { if (S.W.stadtZeit) { S.W.stadtWetter(0.016); S.himmel.wetter(S.wetter.regen, S.wetter.nass); S.W.stadtZeit(0.016); if (S.luft) S.luft.schritt(0.4, k, S.himmel.zeitwerte, S.wetter.regen, S.wetter.nass, S.himmel.dir, 0.3); } S.W.umgebung(0.5); }
     const d = S.himmel.dir.clone().multiplyScalar(2000).add(k.position).project(k), bl = k.getWorldDirection(new T.Vector3()).dot(S.himmel.dir);
     S.bild.wirkung.sonne.stark = 0; S.bild.wirkung.treffer = 0; S.bild.wirkung.not = 0;
     for (const o of S.scene.children) if (o.isInstancedMesh && !o.name && o.count > 60) o.count = 0;   // pools of the fight are only sized once the game runs

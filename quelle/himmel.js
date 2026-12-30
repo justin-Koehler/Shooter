@@ -1,6 +1,7 @@
 // Himmel, Sonne/Mond, Dunst und alles, was sich mit der Tageszeit ändert.
 import * as THREE from 'three';
 import { Malerhimmel, PHASEN } from './malerhimmel.js';
+import { FERN } from './material.js';
 
 const GRAD = Math.PI / 180;
 const richtung = (el, az) => new THREE.Vector3(Math.cos(el * GRAD) * Math.sin(az * GRAD), Math.sin(el * GRAD), Math.cos(el * GRAD) * Math.cos(az * GRAD));
@@ -214,7 +215,7 @@ export class Himmel {
     this.dir = new THREE.Vector3(0, 1, 0);
     this.weite = 120;
     this.zeit = 'abend';
-    this.sichtweite = 1;
+    this.sichtweite = 1; this.trueb = this.nebel = this.blitz = 0; this.nebelImStoff = false;
   }
 
   schatten(groesse) {
@@ -248,38 +249,47 @@ export class Himmel {
     if (z.maler2 && !this.maler) { this.maler = new Malerhimmel(this.renderer); this.scene.add(this.maler.wolken); }
     this.kuppel.material = this.spiegelKuppel.material = z.maler2 ? this.maler.kuppel : this.mat;
     if (this.maler) { this.maler.wolken.visible = !!z.maler2; if (z.maler2) { this._mal(); } }
-    G.uFenster.value = z.fenster; G.uAnteil.value = z.anteil; G.uNeon.value = z.neon;
+    if (!z.maler2 || !this.maler) this._lampen(z);
     this.envRegen = -1;
     this.wetter(this.regen || 0, this.nass || 0);
+    this.ampelStark = z.ampel;
+  }
+
+  // lamps, windows, signs and screens of the city
+  _lampen(z) {
+    const M = this.M, G = this.G; G.uFenster.value = z.fenster; G.uAnteil.value = z.anteil; G.uNeon.value = z.neon; this.strahlen = z.strahlen;
     M.lampe.color.setRGB(z.lampe[0], z.lampe[1], z.lampe[2]);
     M.lichtfleck.opacity = z.fleck; M.lichtfleck.visible = z.fleck > 0;
     M.schild.emissiveIntensity = z.schild; M.strasse.emissiveIntensity = z.schild * 0.5; M.werbung.emissiveIntensity = z.werbung;
     M.schirm.emissiveIntensity = z.schirm; M.innen.emissiveIntensity = z.innen;
     M.leucht.color.setScalar(z.leucht); M.schein.color.setScalar(z.neon * 0.15); M.glimm.color.setScalar(z.glimm);
     M.lichtvorn.color.setScalar(z.vorn); M.lichthinten.color.setScalar(z.hinten);
-    this.ampelStark = z.ampel;
   }
 
+  get zeitwerte() { return ZEITEN[this.zeit]; }
   // Regen trübt den Himmel ein: dichte Wolken, schwache Sonne, mehr Dunst, nasse Straße.
+  // trueb: clouds without rain, nebel: fog, blitz: a flash over the city right now (all 0..1, set by main.js for the big map)
   wetter(regen, nass) {
-    const z = ZEITEN[this.zeit], u = this.u, G = this.G;
-    this.regen = regen; this.nass = nass;
+    const z = ZEITEN[this.zeit], u = this.u, G = this.G, echt = regen;
+    this.regen = regen; this.nass = nass; regen = Math.max(regen, 0.75 * this.trueb, 0.8 * this.nebel);
     u.uWolken.value = z.wolken[0] + (1.08 - z.wolken[0]) * regen;
     _g.set(z.wolken[2]);
     u.uWolke.value.set(z.wolken[1]).lerp(_g, regen * 0.75);
     u.uZenit.value.set(z.zenit).lerp(_g, regen * 0.6);
     u.uSonne.value.set(z.sonne).multiplyScalar(1 - 0.85 * regen);
-    this.sonne.intensity = z.sonneStark * (1 - 0.8 * regen) * this.licht[0];
-    this.hemi.intensity = z.hemi[2] * (1 - 0.2 * regen) * this.licht[1];
+    this.sonne.intensity = z.sonneStark * (1 - 0.8 * regen) * this.licht[0] * (1 + 0.5 * this.blitz);
+    this.hemi.intensity = z.hemi[2] * (1 - 0.2 * regen) * this.licht[1] * (1 + 2.2 * this.blitz);
     if (this.maler) this.maler.u.uDunst.value = regen;
     const nebel = this.scene.fog.color.set(z.dunst[0]); if (z.maler2 && this.dunst) nebel.copy(this.dunst);
     const grau = (nebel.r + nebel.g + nebel.b) / 3 * 0.85;
     nebel.lerp(_f.setRGB(grau, grau, grau * 1.06), regen * 0.7);
-    this.scene.fog.density = z.dunst[1] / this.sichtweite * (1 + 1.8 * regen);
+    this.scene.fog.density = z.dunst[1] / this.sichtweite * (1 + 1.8 * regen) + (this.nebelImStoff ? 0.0105 * this.nebel : 0);
+    if (this.fernlicht) { const d = 1 - 0.3 * regen + 0.8 * this.blitz; FERN.licht.value.setRGB(this.fernlicht[0] * d, this.fernlicht[1] * d, this.fernlicht[2] * (d + 0.08 * regen)); }
+    { _g.copy(nebel).convertLinearToSRGB(); FERN.nebel.value.set(_g.r, _g.g, _g.b, this.nebelImStoff ? this.nebel : 0); }
     u.uHorizont.value.set(z.horizont).lerp(nebel, regen * 0.7);
     this.scene.environmentIntensity = z.umgebung * (1 - 0.25 * regen);
     G.uNass.value = z.nass * 0.7 + (1 - z.nass * 0.7) * nass;
-    G.uRegen.value = regen;
+    G.uRegen.value = echt;
     // Das Spiegelbild des Himmels nur neu berechnen, wenn sich das Wetter deutlich geändert hat.
     if (Math.abs(regen - this.envRegen) > 0.3 || (regen === 0 && this.envRegen !== 0)) {
       this.envRegen = regen;
@@ -295,10 +305,19 @@ export class Himmel {
     this.maler.setze(this.phase, this.dir, z.belichtung, this.vonPhase, k);
     this.licht = [m(a.licht[0], b.licht[0]), m(a.licht[1], b.licht[1])]; this.stufe = m(a.stufe, b.stufe);
     const [so, ob, un, du] = [0, 1, 2, 3].map((i) => new THREE.Color((a.stadt || std)[i]).lerp(_g.set((b.stadt || std)[i]), k)); this.sonne.color.copy(so); this.hemi.color.copy(ob); this.hemi.groundColor.copy(un); this.dunst = du;
+    // lamps between the two phases
+    const L = { ...z }, A = a.lampen || {}, B = b.lampen || {}; for (const q of new Set([...Object.keys(A), ...Object.keys(B)])) { const p = A[q] ?? z[q], n = B[q] ?? z[q]; L[q] = Array.isArray(p) ? p.map((v, i) => m(v, n[i])) : m(p, n); }
+    this._lampen(L); FERN.nacht.value = m(a.nacht || 0, b.nacht || 0); this.fernlicht = [0, 1, 2].map((i) => m((a.fern || EINS)[i], (b.fern || EINS)[i]));
   }
   // the sky follows the story: name of a phase (malerhimmel.js); dauer: seconds the change takes. himmel.stufe tells how far
   // the city is torn (0 … 1): rubble, cracks and lights may follow it
+  // the hour of the day (tageszeit.js): somewhere between two phases, in small steps
+  setzeTag(von, nach, k) {
+    if (!this.maler || !ZEITEN[this.zeit].maler2) return; const alt = this.tagK ?? -1, neu = this.vonPhase !== von || this.phase !== nach; if (!neu && Math.abs(k - alt) < 0.004 && !(k === 1 && alt !== 1)) return;
+    this.vonPhase = von; this.phase = nach; this.phaseK = k; this.phaseZeit = 1; this.tagK = k; this.tagUhr = true; if (Math.abs(k - (this.envK ?? -1)) > 0.2 || neu) { this.envK = k; this.envRegen = -1; } this._mal(); this.wetter(this.regen, this.nass);
+  }
   setzePhase(name, dauer = 0) {
+    if (this.tagUhr) { this.tagUhr = false; this.tagK = -1; if (name === this.phase && this.phaseK < 1) { this.vonPhase = this.phaseK > 0.5 ? name : this.vonPhase; this.setze(this.zeit); } }
     if (!PHASEN[name] || name === this.phase) return; this.vonPhase = dauer ? this.phase : name; this.phase = name; this.phaseZeit = dauer; this.phaseK = dauer ? 0 : 1;
     this.stufe = PHASEN[name].stufe; if (ZEITEN[this.zeit].maler2 && !dauer) this.setze(this.zeit);
   }
@@ -328,7 +347,7 @@ export class Himmel {
   // Jede Runde: Himmel folgt der Kamera, der Schatten dem Spieler (auf Texel gerastet, damit er nicht flimmert).
   schritt(dt, kamera, ziel) {
     this.u.uZeit.value += dt;
-    this.G.uZeit.value += dt; this._uebergang(dt);
+    this.G.uZeit.value += dt; if (!this.tagUhr) this._uebergang(dt);
     this.kuppel.position.copy(kamera.position);
     const s = this.sonne;
     if (s.castShadow) {
@@ -342,5 +361,6 @@ export class Himmel {
     }
   }
 }
+const EINS = [1, 1, 1];
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3();
 const _f = new THREE.Color(), _g = new THREE.Color();

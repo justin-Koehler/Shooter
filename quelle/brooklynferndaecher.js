@@ -2,6 +2,7 @@
 // everything that stands on roofs (tanks, stair huts, terraces, dishes, billboards, building sites with cranes) and haze in
 // the streets between them. Never reached, never in the city's shadow map; three meshes, so that at most two are in view.
 import * as THREE from 'three';
+import { FERN } from './material.js';
 import { Form, F, lcg } from './brooklynform.js';
 import { WAND, GLATT, LEUCHT } from './stadtfern.js';
 
@@ -22,27 +23,29 @@ const rohbau = (f, w, d, n, r) => { const c = F('#c9bdb4'); for (let i = 0; i < 
 
 // uniforms.uNah: blocks drawn in detail right now (stadtbild.js) take no part here
 export function fernStoff(stadt = false) {
-  const stoff = new THREE.ShaderMaterial({ vertexColors: true, uniforms: { uLicht: { value: new THREE.Color(1, 1, 1) } },
+  const stoff = new THREE.ShaderMaterial({ vertexColors: true, uniforms: { uLicht: FERN.licht, uNacht: FERN.nacht, uNebelF: FERN.nebel },
     vertexShader: 'attribute float aStoff; flat varying float vS; varying vec3 vP, vN, vC; void main() { vS = aStoff; vec4 w = modelMatrix * vec4( position, 1.0 ); vP = w.xyz; vN = normal; vC = color; gl_Position = projectionMatrix * viewMatrix * w; }',
-    fragmentShader: `uniform vec3 uLicht; flat varying float vS; varying vec3 vP, vN, vC; float hz( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * .1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
+    fragmentShader: `uniform vec3 uLicht; uniform float uNacht; uniform vec4 uNebelF; flat varying float vS; varying vec3 vP, vN, vC; float hz( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * .1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
       void main() { vec3 n = normalize( vN ); int s = int( vS + 0.5 ); float l = smoothstep( 0.18, 0.42, dot( n, normalize( vec3( 0.86, 0.42, 0.28 ) ) ) ), weit = distance( vP.xz, cameraPosition.xz );
-        vec3 c = vC * mix( vec3( 0.5, 0.42, 0.78 ), vec3( 1.22, 1.0, 0.82 ), l );
+        float glut = s == 2 ? 1.0 : 0.0; vec3 c = vC * mix( vec3( 0.5, 0.42, 0.78 ), vec3( 1.22, 1.0, 0.82 ), l );
         if ( s == 0 ) {   // windows with a light sill, some lit, some full of sky; the joints of the brick only as calm patches
           float u = abs( n.x ) > abs( n.z ) ? vP.z : vP.x; vec2 q = vec2( u / 2.6, ( vP.y - 0.6 ) / 3.4 ), g = floor( q ), f = fract( q ); float h = hz( g + floor( vC.rg * 90.0 ) ), an = step( 0.0, q.y );
           float fe = step( 0.27, f.x ) * step( f.x, 0.73 ) * step( 0.26, f.y ) * step( f.y, 0.8 ) * an, rahm = step( 0.21, f.x ) * step( f.x, 0.79 ) * step( 0.18, f.y ) * step( f.y, 0.87 ) * an;
           c *= 0.95 + 0.1 * hz( floor( vec2( u * 0.7, vP.y * 1.6 ) ) ); c = mix( c, vec3( 0.86, 0.7, 0.6 ) * mix( vec3( 0.62, 0.55, 0.85 ), vec3( 1.1, 1.0, 0.85 ), l ), ( rahm - fe ) * 0.85 );
-          c = mix( c, h > 0.84 ? vec3( 1.15, 0.72, 0.3 ) : mix( vec3( 0.14, 0.15, 0.32 ), vec3( 0.5, 0.56, 0.78 ), smoothstep( 0.2, 1.0, f.y ) * ( 0.35 + 0.65 * h ) ), fe );
+          float licht = 0.84 - 0.34 * uNacht; if ( h > licht ) glut = fe * 0.8 * uNacht; c = mix( c, h > licht ? vec3( 1.15, 0.72, 0.3 ) : mix( vec3( 0.14, 0.15, 0.32 ), vec3( 0.5, 0.56, 0.78 ), smoothstep( 0.2, 1.0, f.y ) * ( 0.35 + 0.65 * h ) ), fe );
           c *= 0.72 + 0.28 * smoothstep( 0.0, 9.0, vP.y ); }
         if ( s == 2 ) c = vC * 1.5;
         // haze lies in the streets and thickens with the distance: every row stands a little lighter behind the one before
         float hoehe = 1.0 - 0.85 * smoothstep( 60.0, 260.0, cameraPosition.y ), d = smoothstep( 60.0, 430.0, weit ) * hoehe; c = mix( c, mix( vec3( 0.86, 0.62, 0.74 ), vec3( 0.66, 0.6, 0.86 ), smoothstep( 0.0, 40.0, vP.y ) ), s == 2 ? d * 0.15 : clamp( d * 0.8 + ( 0.12 + d * 0.5 ) * hoehe * exp( -max( vP.y - 3.0, 0.0 ) / 7.0 ), 0.0, 0.9 ) );
-        gl_FragColor = vec4( c * uLicht, 1.0 );
+        c = c * mix( uLicht, vec3( 1.0 ), glut );
+        gl_FragColor = vec4( c, 1.0 );
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
+        { float nd = distance( vP, cameraPosition ) * 0.013; gl_FragColor.rgb = mix( gl_FragColor.rgb, uNebelF.rgb, uNebelF.a * ( 1.0 - exp( - nd * nd ) ) ); }   // the same curve as scene.fog, already in screen colours
       }` });
   stoff.customProgramCacheKey = () => 'brooklyn_ferndaecher';
   // the big map: rows close by keep their colour, the middle turns rose, far ones cool and blue – darker than the sky, so that they stay silhouettes
-  if (stadt) { const i = stoff.fragmentShader.indexOf('float hoehe'), j = stoff.fragmentShader.indexOf('gl_FragColor'); stoff.fragmentShader = stoff.fragmentShader.slice(0, i) + `float hoehe = 1.0 - 0.6 * smoothstep( 60.0, 260.0, cameraPosition.y ), d = smoothstep( 70.0, 260.0, weit ), e = smoothstep( 200.0, 640.0, weit );
+  if (stadt) { const i = stoff.fragmentShader.indexOf('float hoehe'), j = stoff.fragmentShader.indexOf('c = c * mix( uLicht'); stoff.fragmentShader = stoff.fragmentShader.slice(0, i) + `float hoehe = 1.0 - 0.6 * smoothstep( 60.0, 260.0, cameraPosition.y ), d = smoothstep( 70.0, 260.0, weit ), e = smoothstep( 200.0, 640.0, weit );
         float dichte = ( 0.14 * d + 0.4 * e ) * mix( 1.0, 0.8, smoothstep( 10.0, 90.0, vP.y ) ) + ( 0.05 + 0.16 * d ) * hoehe * exp( -max( vP.y - 2.0, 0.0 ) / 6.0 );
         float grau = dot( c, vec3( 0.3, 0.55, 0.15 ) ); c = mix( c, grau * vec3( 0.9, 0.84, 1.16 ), 0.62 * smoothstep( 135.0, 50.0, distance( vP.xz, vec2( 280.0, -296.0 ) ) ) ); c = mix( c, grau * vec3( 1.02, 0.96, 1.0 ), 0.4 * smoothstep( -84.0, -104.0, vP.x ) * smoothstep( -124.0, -144.0, vP.z ) );   // as viertelton.js near by
         c = mix( c, mix( vec3( 0.78, 0.5, 0.6 ), vec3( 0.34, 0.4, 0.78 ), e ), s == 2 ? dichte * 0.3 : dichte );
