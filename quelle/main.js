@@ -171,11 +171,12 @@ async function start() {
   if (!probe) throw new Error('This browser does not support WebGL 2. Please use a current browser.');
   const handy = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches);
   // Grafik: Adresse, dann die Wahl im Menü ('grafik'), sonst automatisch: das zuletzt gefundene Profil, beim ersten Start ein kurzer Leistungstest
+  // ('profil2': die Zuordnung in stufen.js hat sich geändert, ältere Profile werden einmal neu bestimmt)
   const wahlGrafik = url.get('stufe') || merk.hol('grafik') || 'auto', grafikAuto = !STUFEN[wahlGrafik];
   let probe2 = null, stufe = wahlGrafik;
   if (grafikAuto) {
-    stufe = merk.hol('profil');
-    if (!STUFEN[stufe]) { probe2 = leistungstest(probe); stufe = startStufe({ handy, kerne: navigator.hardwareConcurrency, speicher: navigator.deviceMemory, ...probe2 }); merk.setz('profil', stufe); }
+    stufe = merk.hol('profil2');
+    if (!STUFEN[stufe]) { probe2 = leistungstest(probe); stufe = startStufe({ handy, kerne: navigator.hardwareConcurrency, speicher: navigator.deviceMemory, ...probe2 }); merk.setz('profil2', stufe); }
   }
   const S = STUFEN[stufe];
   leichteFiguren(stufe === 'kartoffel'); if (S.spar) sparshader({ kartoffel: stufe === 'kartoffel' });
@@ -487,7 +488,7 @@ async function start() {
   // measures, regulates and shows (F3), stress test (F4): leistungsbild.js
   const kontakt = new Kontaktschatten(scene);
   const leistung = spiel.leistung = new Leistung({ spiel, probe: probe2, darfStufe: grafikAuto, fest: url.get('skala') === 'fest', beginne: (...a) => beginne(...a),
-    setzeStufe: (n) => { merk.setz('profil', n); setzeStufe(n); } });
+    setzeStufe: (n) => { merk.setz('profil2', n); setzeStufe(n); } });
   $('k-stufe').textContent = 'Grafik: ' + stufe;
   $('k-stufe').onclick = naechsteStufeVon;
 
@@ -1015,7 +1016,7 @@ async function start() {
     else if (a === 'opt') { nimmWahl(setzeWahl(wahl, w, spiel.heldId)); merk.setz('anzeige', schreibWahl(wahl)); einstellInfo(); }
     else if (a === 'spielen') { hauptInfo(); menue.zeige('spielen'); }
     else if (a === 'grafik') {
-      merk.setz('grafik', w); leistung.auto = w === 'auto'; setzeStufe(w === 'auto' ? merk.hol('profil') || spiel.stufe : w); einstellInfo();
+      merk.setz('grafik', w); leistung.auto = w === 'auto'; setzeStufe(w === 'auto' ? merk.hol('profil2') || spiel.stufe : w); einstellInfo();
       if (STUFEN[spiel.stufe].spar !== S.spar || STUFEN[spiel.stufe].texturHoch !== S.texturHoch) anzeige.hinweis('Fully applied after reloading the page', 3);
     }
     else if (a === 'wackeln') { spieler.wackeln = w === 'an'; merk.setz('wackeln', w); einstellInfo(); }
