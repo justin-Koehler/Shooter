@@ -6,6 +6,7 @@ import { Kampfbild } from './kampfbild.js';
 import { Dinge, plaetze } from './dinge.js';
 import { Held } from './held.js';
 import { Boss, Arena } from './boss.js';
+import { Goliath } from './goliath.js';
 
 // Namen für Kolosse ohne eigenen Namen (Wellen-Modus)
 const NAMEN = ['Battering Ram', 'Blast Furnace', 'Girder', 'Anvil', 'Rolling Mill', 'Pillar', 'Crane Hook', 'Forge Hammer'];
@@ -19,7 +20,9 @@ import { Landungen } from './landung.js';
 import { Landungsbild } from './landungsbild.js';
 
 const SCHADEN = 14;                 // ein Bolzen des Impulsblasters
-const HERZ = { spaeher: 0.07, laeufer: 0.11, brecher: 0.4, koloss: 1 };
+const HERZ = { spaeher: 0.07, laeufer: 0.11, brecher: 0.4, koloss: 1, trooper: 0.12, bulwark: 0.35, hound: 0.12, engineer: 0.25, drifter: 0.2, turm: 0, marksman: 0.25, breacher: 0.45, commander: 0.5, warden: 0.5, crawler: 0.06, splinter: 0.3, splitter: 0.02, screamer: 0.25, goliath: 1 };
+// news of the new enemies that main.js turns into hints
+const MELDET = new Set(['heilungAus', 'schildBruch', 'anlegen', 'schildWeg', 'zielAus', 'lueftet', 'markiert', 'rufAus', 'feldAus', 'gedaempft', 'kernAus', 'schreiAus', 'schrei', 'ruestungAb']);
 const _p = new THREE.Vector3(), _n = new THREE.Vector3();
 const OBEN = { x: 0, y: 1, z: 0 };
 
@@ -74,7 +77,7 @@ export class Gefecht {
     if (opt && opt.y !== undefined) { g.k.y = opt.y; g.ausSchiff = true; g.uhr = g.a.flug ? 0.5 : 1.15; }
     if (opt && opt.h) { g.a = { ...g.a, h: opt.h }; g.k.h = opt.h; }   // its own size (the prologue's builders)
     if (opt && opt.figur) g.figur = opt.figur;                         // its own look: () => Object3D (front +x, parts like the legion)
-    if (art === 'koloss') this._boss(g);
+    if (art === 'koloss') this._boss(g); else if (art === 'goliath') this._goliath(g);
     this.bild.dazu(g, !!(opt && opt.y !== undefined));
     return g;
   }
@@ -94,6 +97,15 @@ export class Gefecht {
     return b;
   }
 
+  // Goliath (goliath.js). Plan (mission): { mitte, radius, name, titel, rueckzug: [x, z], ausgang: [x, z] }; without one the arena lies around its post.
+  _goliath(g) {
+    const p = this.bossPlan || {}, m = p.mitte || [(g.k.x + this.spieler.k.x) / 2, (g.k.z + this.spieler.k.z) / 2];
+    this.arena = new Arena(m[0], m[1], p.radius || 30);
+    const b = new Goliath(g, this.schlacht, { ...p, arena: this.arena, wartet: !!p.mitte, r: this.r, spieler: 1 + (this.schlacht.partner ? 1 : 0) });
+    this.bosse.push(b);
+    return b;
+  }
+
   plaetze(n, um, min, max) { return plaetze(this.r, n, um, min, max, this.spieler.k); }
 
   objekt(art, x, z, leben) { const id = this.dinge.objekt(art, x, z, leben); this.bild.zeige(this.dinge.alle.get(id)); return id; }
@@ -102,7 +114,7 @@ export class Gefecht {
   // Alles vom Feld nehmen (Mission vorbei, Modus gewechselt).
   raeume() {
     this.schlacht.gegner.length = 0; this.schlacht.geschosse.length = 0;
-    this.bosse.length = 0; this.arena = null;
+    this.bosse.length = 0; this.arena = null; this.schlacht.trupp.wissen = null;   // nobody remembers where you were before
     this.dinge.leeren();
     this.bild.leeren();
     this.bauten.leeren(); this.blind = null; this.zeitF = 1;
@@ -382,6 +394,9 @@ export class Gefecht {
       for (const b of this.bosse) for (const e of b.schritt(zt, sp)) {
         if (e.typ === 'erwacht') { K.bruellen(weit(e.g.k.x, e.g.k.z)); aus.push({ typ: 'bossErwacht', boss: b }, { typ: 'beben', stark: 1.2 }); }
         else if (e.typ === 'phase') { K.bruellen(weit(e.g.k.x, e.g.k.z), true); aus.push({ typ: 'bossPhase', boss: b }, { typ: 'beben', stark: 1.6 }); }
+        else if (e.typ === 'teilAb' || e.typ === 'seitenroute' || e.typ === 'kuehlungZu') aus.push({ ...e, boss: b });
+        else if (e.typ === 'einschuss') { this.schuss.funkenWurf(_p.set(e.x, 0.15, e.z), OBEN, 9, [1.0, 0.5, 0.2], 7); this.bild.rauch.staub(e.x, e.z, 1.2); K.roboSchuss(weit(e.x, e.z)); }
+        else if (e.typ === 'umgangen') { const i = this.bosse.indexOf(b); if (i >= 0) this.bosse.splice(i, 1); aus.push({ typ: 'bossUmgangen', boss: b }); }
         else if (e.typ === 'taumelt') { K.taumeln(); aus.push({ typ: 'bossTaumelt', boss: b }); }
         else if (e.typ === 'warnung') { K.warnung(weit(e.g.k.x, e.g.k.z)); }
         else if (e.typ === 'landung') { K.explosion(weit(e.x, e.z), 2.2); this.bild.explosion(e.x, 0.6, e.z, 1.4); if (this.physik) this.physik.stoss(e.x, 0.3, e.z, 9, 9, 30); }
@@ -400,10 +415,14 @@ export class Gefecht {
         else if (e.typ === 'beben') aus.push(e);
         else if (e.typ === 'explosion') { K.explosion(weit(e.x, e.z), 1.2); aus.push({ typ: 'beben', stark: Math.max(0, 1 - weit(e.x, e.z) / 25) }); }
         else if (e.typ === 'stampf') { K.explosion(weit(e.x, e.z), 2); aus.push({ typ: 'beben', stark: Math.max(0.2, 1.6 - weit(e.x, e.z) / 20) }); }
+        else if (e.typ === 'ton') { K.aegis(e.art, weit(e.g.k.x, e.g.k.z)); if (e.art === 'bruch') B.licht.intensity = Math.max(B.licht.intensity, 40); }
+        else if (e.typ === 'aufgestellt') { const q = e.g; q.stehtUhr = 0; q.altX = q.k.x; q.altZ = q.k.z; B.dazu(q, true); }
+        else if (e.typ === 'rissAustritt') this.schuss.funkenWurf(_p.set(e.x, e.g.k.y + 1, e.z), OBEN, 18, [0.7, 0.35, 1.0], 5);
+        else if (MELDET.has(e.typ)) aus.push(e);
         else if (e.typ === 'ausholen') K.warnung(weit(e.g.k.x, e.g.k.z));
         else if (e.typ === 'spricht' || e.typ === 'gemeldet' || e.typ === 'ruft' || e.typ === 'schutzTreffer' || e.typ === 'verwirrt' || e.typ === 'ab') aus.push(e);
-        else if (e.typ === 'ruf') { aus.push(e); const q = this.plaetze ? this.plaetze(1, [e.x, e.z], 6, 14)[0] : null; this.landen(q ? q.x : e.x, q ? q.z : e.z, Array(e.n).fill('laeufer')); }   // the caller's reinforcements come in a Skyhook
-        else if (e.typ === 'schildBlock') { if (Math.random() < 0.3) this.schuss.funkenWurf(new THREE.Vector3(e.g.k.x - Math.sin(e.g.gier) * 0.7, e.g.k.y + 1.2, e.g.k.z - Math.cos(e.g.gier) * 0.7), { x: 0, y: 0.5, z: 0 }, 5, [0.8, 0.9, 1.0], 3); }
+        else if (e.typ === 'ruf') { aus.push(e); const q = this.plaetze ? this.plaetze(1, [e.x, e.z], 6, 14)[0] : null; this.landen(q ? q.x : e.x, q ? q.z : e.z, Array(e.n).fill(e.art || 'laeufer')); }   // the caller's reinforcements come in a Skyhook
+        else if (e.typ === 'schildBlock') { K.blech(weit(e.g.k.x, e.g.k.z), false); if (Math.random() < 0.3) this.schuss.funkenWurf(new THREE.Vector3(e.g.k.x - Math.sin(e.g.gier) * 0.7, e.g.k.y + 1.2, e.g.k.z - Math.cos(e.g.gier) * 0.7), { x: 0, y: 0.5, z: 0 }, 5, [0.8, 0.9, 1.0], 3); }
         else if (e.typ === 'abriss') {
           const d = e.d, w = weit(e.x, e.z);
           K.explosion(w, 0.9); aus.push({ typ: 'beben', stark: Math.max(0.15, 1 - w / 20) });
@@ -416,7 +435,7 @@ export class Gefecht {
         else if (e.typ === 'spielerTreffer' && e.partner) aus.push({ typ: 'partnerTreffer', schaden: e.schaden, x: e.x, z: e.z, art: e.art });
         else if (e.typ === 'spielerTreffer') this._aua(e, aus, k);
         else if (e.typ === 'tot') {
-          const g = e.g, gross = g.art === 'koloss' ? 3 : g.art === 'brecher' ? 1.6 : 1;
+          const g = e.g, gross = g.boss ? 3 : g.art === 'brecher' || g.art === 'bulwark' ? 1.6 : 1;
           K.explosion(weit(g.k.x, g.k.z), gross);
           if (g.art === 'koloss') aus.push({ typ: 'beben', stark: 1.5 });
           // manchmal bleibt ein Energiekern liegen, der heilt – öfter, wenn es eng wird

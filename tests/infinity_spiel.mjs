@@ -1,5 +1,5 @@
 // Infinity in the real game, faster than real time: own clock, nothing drawn, a simple automaton aims and shoots.
-//   node tests/infinity_spiel.mjs [seed] [levels] [sterblich]      MODUS=platz plays the plaza waves (to compare); prints one line per level; exit 1 on errors or when it gets stuck
+//   node tests/infinity_spiel.mjs [seed] [levels] [sterblich]      MODUS=platz plays the plaza waves (to compare), STADT=brooklyn the new map; prints one line per level; exit 1 on errors or when it gets stuck
 import { createRequire } from 'node:module';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -25,7 +25,7 @@ await s.addInitScript(() => {
   window.requestAnimationFrame = (f) => { if (window.__uhr === null) return echt(f); window.__raf = f; return 1; };
   performance.now = () => (window.__uhr === null ? jetzt() : window.__uhr);
 });
-await s.goto(`http://localhost:${srv.address().port}/?auto=1&stufe=niedrig&stadt=lichthafen&modus=${process.env.MODUS || 'infinity'}&welle=${AB}&seed=${seed}`);
+await s.goto(`http://localhost:${srv.address().port}/?auto=1&stufe=niedrig&stadt=${process.env.STADT || 'lichthafen'}&modus=${process.env.MODUS || 'infinity'}&welle=${AB}&seed=${seed}`);
 await s.waitForFunction('window.__bereit === true', null, { timeout: 240000 });
 await s.evaluate(() => { window.__uhr = performance.now(); window.__spiel.bild.zeichne = () => {}; });
 await s.waitForFunction('window.__raf !== null', null, { timeout: 60000 });

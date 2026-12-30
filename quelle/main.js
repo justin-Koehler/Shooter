@@ -34,6 +34,8 @@ import { intro } from './intro.js';
 import { Eingabe } from './eingabe.js';
 import { Spieler } from './spieler.js';
 import { STUFEN, startStufe, regle, neuerRegler } from './stufen.js';
+import { AegisLauf } from './aegislauf.js';
+import { Gegnerlabor } from './warnbild.js';
 import { PlatzLauf, PlatzGast } from './platzlauf.js';
 import { InfinityLauf, SPEICHER as INFINITY_SPEICHER } from './infinityspiel.js';
 import { leseSeed, liesRekord as liesInfinity } from './infinity.js';
@@ -154,6 +156,7 @@ async function start() {
   // Lighthaven is the city of the game (player's choice, 9 December). The old grid city only opens with ?stadt=alt.
   const nurMenue = !['stadt', 'auto', 'modus', 'seite', 'beitreten'].some((k) => url.get(k));   // plain start: the menu stands in Brooklyn, a mode of the other city loads it
   const brooklyn = url.get('stadt') === 'brooklyn' || nurMenue, lichthafen = !brooklyn && url.get('stadt') !== 'alt';   // Brooklyn: the new hand-made block (Report.md, section 4)
+  const platzOrt = lichthafen || brooklyn;   // a map with a start and an open space: plaza waves, Infinity and the AEGIS trial run there
   // Story-Gebäude: wache9.glb und jede modelle/bau_<ort>.glb (Wurzelobjekt heißt wie der Ort in lichtgrau.js)
   const bauten = mWache9 && mWache9.wache9 ? { wache9: flach(mWache9.wache9) } : {};
   for (const [n, m] of await Promise.all(Object.keys(MODELLDATEN).filter((n) => n.startsWith('bau_')).map(async (n) => [n.slice(4), await lade(n)]))) {
@@ -657,7 +660,7 @@ async function start() {
   const infinity = new InfinityLauf(platzD({ gefuehl: plaza.d.gefuehl, brenner, anwenden: infAnwenden,
     marke: (m) => { lauf.marke = m; const L = gefecht.bild.marken; L.length = 0; if (m) L.push({ x: m[0], z: m[1] }); },   // with the light column
     zone: (x, z, r, drin) => heldenbild.ring(x, z, r, drin ? [0.3, 1, 0.55] : [1, 0.75, 0.2], 1.1, 0.1),
-    mitAxt: () => waffe === 'axt', zeit: (n) => setzeZeit(url.get('zeit') || n),
+    mitAxt: () => waffe === 'axt', zeit: (n) => setzeZeit(url.get('zeit') || (n === 'abend' ? ZEIT0 : n)),
     seed: () => leseSeed(url.get('seed'), Date.now()), wahlMenue: (...a) => menue.wahl(...a), knall: (x, y, z, K) => flaschenKnallt(x, y, z, K),
     tat: (art) => tat(art), imSlide: () => slideUhr > 0 }));
   let platz = plaza;   // the run that is on: plaza waves or Infinity
@@ -678,9 +681,11 @@ async function start() {
   nimmWahl(wahl);
   const einstellInfo = () => menue.einstellungen({ wahl, wackeln: spieler.wackeln, stufe: spiel.stufe, schwer: spiel.schwer, empf: eingabe.empf, laut: klang.pegel });
 
+  const aegisLauf = new AegisLauf({ gefecht, anzeige, klang, held, spieler, fertig: () => zumMenue() });
+  const gegnerLabor = url.get('debug') === 'gegner' ? new Gegnerlabor() : null;
   const beginne = (art, opt = {}) => {
     if (art === 'infinity' && netz.offen) { anzeige.hinweis('Infinity is solo for now – leave co-op first', 3); return; }
-    klang.start(); stimme.lade(); stimme.still(); platz.weg(); platzGast.weg();
+    klang.start(); stimme.lade(); stimme.still(); platz.weg(); platzGast.weg(); aegisLauf.weg();
     platz = art === 'infinity' ? infinity : plaza;
     if (art === 'infinity' && spiel.heldId !== 'funke') waehleHeld('funke');   // the cards are Funke's
     if (fokus && art === 'kampagne' && spiel.heldId !== FOKUS.held) waehleHeld(FOKUS.held);   // the focus chapter is Funke's story
@@ -688,7 +693,7 @@ async function start() {
     gefecht.raeume(); ereignisse.leeren(); held.neu(); brenner.neu(); flaschen.leeren(); gefecht.schlacht.felder = []; klang.flammen(false); glut.neu(); leitung.neu(); vollesMagazin(); klang.musik(0); musik.beginne(); gefecht.bossPlan = null; stelleDinge(); zahlen.leeren(); schlacht.zahlen.length = 0;
     faeuste.neu(); blitzK.neu(); volta.neu(); heldenbild.stab(null); heldenbild.wolke(null); heldenbild.kettenblitz(null); kraefte.neu(); heldenspiel.neu(true);
     spiel.schirme = 'an'; if (W.schirme) W.schirme('an');
-    Object.assign(lauf, { art, pause: false, tot: 0, marke: null, siegUhr: 0, kampagne: null, wellen: null, platz: null, punkte: 0, roboter: 0, waffen: 'alle' });
+    Object.assign(lauf, { art, pause: false, tot: 0, marke: null, siegUhr: 0, kampagne: null, wellen: null, platz: null, aegis: null, punkte: 0, roboter: 0, waffen: 'alle' });
     gefecht.bild.marken.length = 0; leit.aus(); platzAn(art === 'platz' || art === 'infinity' || (art === 'mit' && opt.art === 'platz'));
     Object.assign(spieler, { gesperrt: false, auge: spieler.augeGrund, flug: false, flugErlaubt: art === 'frei', nick: 0.02, beben: 0 });
     verkehr.fuellen();
@@ -711,6 +716,12 @@ async function start() {
       verkehr.raeumen = true;
       setzeZeit(url.get('zeit') || ZEIT0);
       anzeige.ziel(art === 'infinity' ? 'One task per level, one card after it. A boss every fifth level opens the way out.' : 'Plaza waves – use the cover and the high point. Every wave is harder.');
+    } else if (art === 'aegis') {
+      // the new enemies one after another, on the plaza with its cover
+      if (!startOrt()) spieler.setzeOrt(0, 10, 0);
+      lauf.aegis = aegisLauf.beginne(opt.welle || 0); platzAn(true);
+      verkehr.raeumen = true;
+      setzeZeit(url.get('zeit') || (brooklyn ? 'gold' : 'tag'));
     } else if (art === 'mit') {
       // co-op guest: the host runs the world; start next to Funke
       if (spiel.heldId !== 'volta') waehleHeld('volta');
@@ -744,7 +755,7 @@ async function start() {
     klang.musik(0); musik.schnitt(); stimme.still(); sendung.aus(); if (W.sendung) W.sendung(null, false); leiseKraefte();
     if (gefecht.fern) gefecht.gastEnde();
     platz.weg(); platzGast.weg();
-    Object.assign(lauf, { art: 'menue', pause: false, tot: 0, kampagne: null, wellen: null, platz: null, marke: null });
+    Object.assign(lauf, { art: 'menue', pause: false, tot: 0, kampagne: null, wellen: null, platz: null, aegis: null, marke: null });
     menue.zeigeHeld(HELDEN, spiel.heldId);   // after a preview the lobby shows the playable hero again
     kraefte.neu(); heldenspiel.aufraeumen('menue'); gefecht.raeume(); ereignisse.leeren(); gefecht.bild.marken.length = 0; leit.aus(); leit.schritt(0, spieler.k, false); platzAn(false);
     klang.flammen(false); gefecht.schlacht.felder = []; flaschen.leeren(); feuerbild.schritt(0, [], []); verkehr.fuellen();   // no fire left behind the menu
@@ -790,9 +801,10 @@ async function start() {
     else if (a === 'held') { waehleHeld(w); klang.sammeln(); menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId, HELDEN_BALD); setTimeout(() => { if (menue.seite === 'helden') menue.zurueck(); }, 260); }
     else if (a === 'wellen') beginne('wellen');
     else if (a === 'gabe') { if (lauf.art === 'mit') platzGast.nimm(w); else platz.nimm(w); pause(false); }
-    else if (a === 'platz') { if (!lichthafen) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('modus', 'platz'); location.href = u.href; return; } beginne('platz'); }
-    else if (a === 'infinity') { if (!lichthafen) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('modus', 'infinity'); location.href = u.href; return; } beginne('infinity'); }
+    else if (a === 'platz') { if (!platzOrt) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('modus', 'platz'); location.href = u.href; return; } beginne('platz'); }
+    else if (a === 'infinity') { if (!platzOrt) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('modus', 'infinity'); location.href = u.href; return; } beginne('infinity'); }
     else if (a === 'inf') { if (!infinity.antwort(w)) pause(false); }
+    else if (a === 'aegis') { if (!platzOrt) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('modus', 'aegis'); location.href = u.href; return; } beginne('aegis'); }
     else if (a === 'frei') beginne('frei');
     else if (a === 'zusammen') { if (!lichthafen) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('seite', 'zusammen'); location.href = u.href; return; } koop.zeige(); }
     else if (a === 'wirt') koop.oeffne();
@@ -830,6 +842,7 @@ async function start() {
     if (lauf.platz && platz.ende()) return;   // plaza: no extra life left – end screen
     held.neu(); brenner.gefallen(); vollesMagazin(); klang.musik(0); musik.beginne(); faeuste.neu(); blitzK.neu(); kraefte.neu(false); heldenspiel.neu(false);
     lauf.tot = 0; spieler.gesperrt = false; spieler.auge = spieler.augeGrund; anzeige.gefallen(false);
+    if (lauf.aegis) { aegisLauf.nochmal(); anzeige.hinweis('Once more', 2); return; }
     if (lauf.platz) { platz.aufgestanden(); return; }   // Second Wind: up where you fell
     if (lauf.art === 'mit') {   // co-op guest: back on your feet next to Funke
       const q = partnerSpur.proben[partnerSpur.proben.length - 1];
@@ -874,7 +887,8 @@ async function start() {
     }
     if (url.get('seite') === 'kampagne') { menue.kampagne(MISSIONEN, KAPITEL, kampagneStand()); menue.zeige('kampagne'); }
     if (brooklyn && url.get('modus') === 'frei') beginne('frei');
-    if (['platz', 'infinity'].includes(url.get('modus')) && lichthafen) beginne(url.get('modus'), { welle: parseInt(url.get('welle') || '0', 10) || 0 });
+    if (['platz', 'infinity'].includes(url.get('modus')) && platzOrt) beginne(url.get('modus'), { welle: parseInt(url.get('welle') || '0', 10) || 0 });
+    if (url.get('modus') === 'aegis' && platzOrt) beginne('aegis', { welle: parseInt(url.get('welle') || '0', 10) || 0 });
     if (url.get('seite') === 'zusammen') koop.zeige();
     if (url.get('beitreten')) { if (!lichthafen) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); location.href = u.href; return; } $('z-eingabe').value = url.get('beitreten'); koop.tritt(url.get('beitreten')); }
   }
@@ -1643,13 +1657,38 @@ async function start() {
         if (heldenspiel.aktiv && heldenspiel.aktiv.ereignis) heldenspiel.aktiv.ereignis(e);
         if (e.typ === 'gesammelt' && koop.wirt()) netz.sende('sw', { x: e.ding.x, z: e.ding.z });   // co-op: the guest's copy goes too
         if (e.typ === 'bossErwacht') { anzeige.hinweis(e.boss.name.toUpperCase() + ' AWAKENS', 2.4); }
-        else if (e.typ === 'bossPhase') { anzeige.hinweis(e.boss.name + ' unleashes its full power', 2.8); }
-        else if (e.typ === 'bossTaumelt') anzeige.hinweis('Stance broken – aim for the core!', 2.6);
+        else if (e.typ === 'bossPhase') { anzeige.hinweis((e.boss.sprueche && e.boss.sprueche.phase[e.boss.phase]) || e.boss.name + ' unleashes its full power', 2.8); }
+        else if (e.typ === 'bossTaumelt') anzeige.hinweis((e.boss.sprueche && e.boss.sprueche.taumelt) || 'Stance broken – aim for the core!', 2.6);
+        else if (e.typ === 'kuehlungZu') { anzeige.hinweis('COOLING CLOSED – it opens when Goliath overheats', 2); klang.geblockt(); }
+        else if (e.typ === 'teilAb') { anzeige.hinweis({ schild: 'SHIELD DESTROYED', antrieb: 'DRIVE DAMAGED – it limps', kuehlung: 'COOLING DESTROYED' }[e.teil], 1.8); klang.marker(true); if (e.teil !== 'schild') gefecht.bild.explosion(e.g.k.x, e.g.k.y + (e.teil === 'antrieb' ? 1 : 3.8), e.g.k.z, 1.5); }
+        else if (e.typ === 'seitenroute') { lauf.marke = [e.x, e.z]; anzeige.hinweis('A side route is open – finish it or slip past', 3.2); }
+        else if (e.typ === 'bossUmgangen') { lauf.marke = null; musik.schnitt(2); klang.sieg(); anzeige.sieg('Slipped past ' + e.boss.name); }
+        else if (e.typ === 'schildBruch') { anzeige.hinweis('STANCE BROKEN', 1); klang.marker(true); }
+        else if (e.typ === 'heilungAus') anzeige.hinweis('Repair interrupted', 0.9);
+        else if (e.typ === 'schildWeg') { anzeige.hinweis('SHIELD SHATTERED', 1); klang.marker(true); }
+        else if (e.typ === 'zielAus') { anzeige.hinweis('Shot interrupted', 0.8); klang.marker(true); }
+        else if (e.typ === 'lueftet') { if (Math.hypot(e.g.k.x - spieler.k.x, e.g.k.z - spieler.k.z) < 30) anzeige.hinweis('It vents – strike now', 1.2); }
+        else if (e.typ === 'markiert') anzeige.hinweis(e.t ? 'MARKED – break the Commander’s line of sight' : 'Mark lost', e.t ? 2 : 0.9);
+        else if (e.typ === 'rufAus') { anzeige.hinweis('Call for help cut off', 1); klang.marker(true); }
+        else if (e.typ === 'feldAus') { anzeige.hinweis('FIELD DOWN – full power', 1.2); klang.marker(true); }
+        else if (e.typ === 'gedaempft') { if (spiel.uhr - (lauf.dampfUhr || -9) > 6) { lauf.dampfUhr = spiel.uhr; anzeige.hinweis('Dampened by the Warden’s field', 1.2); } }
+        else if (e.typ === 'kernAus') { anzeige.hinweis('CORE BROKEN', 0.7); klang.marker(true); }
+        else if (e.typ === 'schreiAus') { anzeige.hinweis('Scream cut off', 0.9); klang.marker(true); }
+        else if (e.typ === 'schrei') { if (e.hoert) { klang.taub(3); spieler.beben = Math.min(1.6, spieler.beben + 0.7); } }
+        else if (e.typ === 'ruestungAb') klang.blech(Math.hypot(e.g.k.x - spieler.k.x, e.g.k.z - spieler.k.z) / 10, true);
         else if (e.typ === 'bossTot') {
+          if (e.boss.ausgang) lauf.marke = null;
           if (!gefecht.bosse.length) { musik.schnitt(2); klang.sieg(); anzeige.sieg(e.boss.name + (e.boss.titel ? ' · ' + e.boss.titel : '')); zeitlupe = 1.8; }
           if (lauf.wellen) lauf.punkte += 2000;
         }
         else if (e.typ === 'spricht') {
+          if (e.g && e.g.a.aegis) {   // first time you meet a kind: one line on how to beat it
+            const R = { trooper: 'TROOPER – leave its red aim line', bulwark: 'BULWARK – flank the shield or break its stance', hound: 'HOUND – it crouches before it leaps', engineer: 'ENGINEER – cut the repair beam or take it out first', drifter: 'DRIFTER – watch where the rift opens',
+              marksman: 'MARKSMAN – break the laser: cover, or hit it while it aims', breacher: 'BREACHER – leave the marked lane, strike while its gun vents', commander: 'COMMANDER – take him down and the squad falls apart', warden: 'WARDEN – its field halves your blasts. Shoot the generator on its back',
+              crawler: 'CRAWLERS – they leap from the walls', splinter: 'SPLINTER – break the glowing cores first', screamer: 'SCREAMER – hurt it while it loads, or take cover' }[e.g.art];
+            if (R && !lauf.aegis && merk.hol('aegis_' + e.g.art) !== '1') { merk.setz('aegis_' + e.g.art, '1'); anzeige.hinweis(R, 3.2); }
+            continue;
+          }
           sprich('laeufer', 'Please step back.');
           // the first time a role turns up: one line on what it does and how to beat it
           const R = { schildtraeger: 'SHIELD BEARER – flank it, hit the head, or break its guard (V)', scharfschuetze: 'SNIPER – the red beam is its aim: break the line or rush it',
@@ -1670,7 +1709,7 @@ async function start() {
           }
         }
         else if (e.typ === 'verwirrt') { anzeige.hinweis('LEADER DOWN – they are confused!', 1.8); klang.marker(true); }
-        else if (e.typ === 'ruf') anzeige.hinweis('A caller is bringing more – take it out!', 1.6);
+        else if (e.typ === 'ruf') anzeige.hinweis(e.art ? 'The Commander called for more' : 'A caller is bringing more – take it out!', 1.6);
         else if (e.typ === 'ab') anzeige.hinweis({ kopf: 'HEAD OFF – it shoots blind', arm_r: 'GUN ARM OFF', arm_l: 'ARM OFF', bein: 'LEG OFF – it crawls' }[e.teil] || '', 0.9);
         else if (e.typ === 'gemeldet') { sprich('spaeher', 'Position measured. Crews, to this point.'); klang.marker(false); }
         else if (e.typ === 'anlegen') { const w = Math.hypot(e.g.k.x - spieler.k.x, e.g.k.z - spieler.k.z); if (w < 45) klang.anlegen(w / 10); }
@@ -1680,7 +1719,7 @@ async function start() {
         else if (e.typ === 'tot') {
           gefuehl.abschuss(e.g);   // multi-kill: sound and lettering
           // every kill bangs: a blast at the robot, a fan of sparks, the view shakes with distance, a short freeze
-          { const g = e.g, w = Math.hypot(g.k.x - spieler.k.x, g.k.z - spieler.k.z), gross = g.art === 'brecher' ? 1.8 : g.art === 'koloss' ? 3 : g.art === 'krabbler' ? 0.3 : 1;
+          { const g = e.g, w = Math.hypot(g.k.x - spieler.k.x, g.k.z - spieler.k.z), gross = g.a.knall ? Math.min(3, g.a.knall) : g.art === 'brecher' ? 1.8 : g.art === 'koloss' ? 3 : g.art === 'krabbler' ? 0.3 : 1;
             _o.set(g.k.x, g.k.y + (g.a.h || 1.5) * 0.6, g.k.z);
             schuss.funkenWurf(_o, { x: 0, y: 1, z: 0 }, Math.round(30 * gross), [1.0, 0.55, 0.15], 12 + 4 * gross);
             if (gross >= 1) { gefecht.bild.knall.zeige(_o.x, _o.y, _o.z, 0.75 * gross, 0.8 + 0.15 * gross); qualm.knall(_o, 0.5 * gross); }   // fireball, light flash, smoke
@@ -1743,6 +1782,7 @@ async function start() {
       // Kampagne
       // Plaza waves (platzlauf.js): themes, beacon, combo, upgrades between waves
       if (lauf.platz && !lauf.tot) platz.schritt(dt);
+      if (lauf.aegis && !lauf.tot) aegisLauf.schritt(dt);
       // the music listens to the situation: robots near, shots, boss, ultimate (layer changes wait for the bar)
       musikUhr -= dt;
       if (eingabe.feuer && !lauf.tot && klang.ctx) klang.letzterSchuss = klang.ctx.currentTime;   // every hero's fire counts, not only the gun sound
@@ -1969,6 +2009,7 @@ async function start() {
     riss.stark = rissFest >= 0 ? rissFest : ZEITEN[himmel.zeit].riss || 0; if (riss.schritt(dt, kamera) && !imMenue && !lauf.pause) klang.donner(false);   // a surge: a deep rumble
     if (bild.fx.includes('puls')) rissPuls.value = 0.35;
     { const z = (spiel.adernTest || (!imMenue && grossAn())) ? 1 : 0; if (z || adern.value > 0) adern.value = Math.abs(z - adern.value) < 0.01 ? z : adern.value + (z - adern.value) * Math.min(1, dt * 4); }   // ultimate: gold veins over weapon and arms
+    if (gegnerLabor) gegnerLabor.schritt(schlacht, kamera);
     bild.zeichne(dt);
     // Bildrate messen, bei Ruckeln eine Stufe herunter
     // Bildrate messen (echte Zeit, nicht die Spielzeit mit Zeitlupe) und regeln: erst weniger Pixel, dann Schatten seltener,

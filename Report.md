@@ -276,6 +276,8 @@ Gegner haben lesbare Silhouetten, Signale und klare Rollen. Jeder neue Typ ersch
 
 Trooper, Bulwark und Hound sind die erste Testgruppe. Engineer und Drifter kommen nach bestandenen Grundtests hinzu. Für den Auftakt genügt eine Variante pro Rolle mit unterschiedlichen sichtbaren Ausstattungen. Die alten Stahllegions-Roboter bleiben als Platzhalter und Vergleich erhalten. Ein neuer Name allein ersetzt keine lesbare Silhouette.
 
+**Stand der Umsetzung.** Alle fünf Rollen und Goliath sind im Spiel und im Menüpunkt „AEGIS Trial“ nacheinander spielbar (Regeln in `quelle/aegis.js` und `quelle/goliath.js`, Figuren in `quelle/aegisfigur.js`, Warnungen in `quelle/warnbild.js`). Geprüft mit Regeltests und einem automatischen Durchlauf im Browser über alle neun Runden bis zum Ende von Goliath, dazu Neustart nach einer Niederlage und das Passieren über die Seitenroute. Offen: Spielgefühl und Schwierigkeit durch Menschen, Bildrate auf echten Geräten, die Brooklyn-Karte, der Einbau in Lockdown samt Speicherpunkt und die Anzeige für Koop-Gäste. Alle Zahlenwerte sind Startwerte zum Testen.
+
 ### Goliath · Drei Phasen für den ersten Boss
 
 1. **Sperre.** Der Mech bewacht das Depot. Ein breites Bodensignal kündigt den Stoß an, eine rote Linie markiert die Schussrichtung. Zwei Säulen geben Deckung. Die erste Phase lehrt das Timing.

@@ -8,6 +8,8 @@ Ein stilisierter 3D-Browser-Hero-Shooter in New York. Drei Helden verändern Bew
 
 Der aktuelle Build enthält unter anderem eine prozedurale Stadt, Funke und Volta als auswählbare Figuren, Granits Nahkampfregeln, Kampagne, Wellen, Platzmodus und einen auf zwei Personen zugeschnittenen PeerJS-Koop. Der Fokus blendet Teile des Bestands aus. Mit `?fokus=aus` lassen sich weitere vorhandene Modi anzeigen. Die alten Namen und Spielstände bleiben während der Migration erhalten.
 
+Die AEGIS-Gegner Trooper, Bulwark, Hound, Engineer und Drifter sowie der Boss Goliath sind im Menü unter **AEGIS Trial** spielbar, neun Runden auf der alten Karte. `?auto=1&modus=aegis&welle=9` startet direkt bei Goliath, `&debug=gegner` zeigt Zustand, Weg, Sicht und Warnzeit. In einer Mission stellt `gefecht.setze('trooper', x, z)` einen Gegner auf. Goliath nimmt zusätzlich einen Plan mit `mitte`, `radius`, `rueckzug` und `ausgang` (siehe `quelle/goliath.js`).
+
 ## Lokal starten
 
 Voraussetzungen sind Node.js mit npm und ein Browser mit WebGL. Im Repo-Ordner ausführen
