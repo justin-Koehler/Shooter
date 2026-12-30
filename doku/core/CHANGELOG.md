@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Funkes Anzeige an Gewehr und Ärmel** (Justin): große Zahlen im Gewehrdisplay = Munition, glühendes Metall = Hitze, Klappen = R, sechs Keramikzellen = White Heat, Reserveflasche mit Druckmesser = E, zwei gelbe Ärmelstreifen = Shift; das HUD unten rechts entfällt, Dauerfunken, Flackern und Dampf außerhalb des Ablassens sind weg (`funkeanzeige.js`)
 - **Oris Anzeige an der Figur** (Justin): Papierstapel in den Ärmeln = Blätter, Flieger am Handrücken = Shift, rotes Blatt zwischen den Fingern = E, steckende Klingen glimmen bei bereitem Rückruf, faltbare Gegner tragen rote Faltlinien, Sen wird golden, wenn SENBAZURU lädt. Regeln und Werte unverändert (`quelle/orianzeige.js`)
 - Funke: Druckluftflaschen, Tragegestell und Axt am Rücken sitzen gerade; die Körperhaltung hatte sie krumm gebogen (`helden_funke.py`, `helden.glb`)
 - **Chalk als Figur fertig** (Justin, 18:43 und danach): gemalte Spraydose in der Ich-Sicht und an der Figur, Fenster zeigt den Farbvorrat, Finger drückt, HAND als eigenes Modell mit Grinsen; Figur näher am Konzeptbild, mit weniger Dreiecken; acht Ausdrücke und neue Bewegungen in der Heldenauswahl; Heldenkarte und Waffensymbol neu (`chalk_ego.py`, `chalk_hand.py`, `held_chalk.py`, `chalkleben.js`)

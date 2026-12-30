@@ -55,6 +55,8 @@ Ruhe: Helm richten, Brille hochschieben, Manometer prüfen, Axt kontrollieren, G
 Hydrant, Dampf, Metalltüren, Rauch und Wärmebild: [Weltinteraktion](../weltinteraktion.md), Abschnitt 2, und [Synergy](../synergy.md). Nichts davon gebaut.
 
 ## Darstellung in der Ich-Sicht
+Anzeigen an der Figur (`quelle/funkeanzeige.js`, Prüfung `tests/funkeanzeige_browser.mjs`): Display = Munition, Metall = Hitze, Klappen = R, Zellen = White Heat (eigene Ladung, darum getrennt von der Hitze), Flasche mit Druckmesser = E, gelbe Streifen am linken Ärmel = Shift. Alles steht still; wird etwas bereit, kommt ein Impuls, einmal.
+
 Handschuhe, Streifen, Armbänder, Verschlüsse, Nummern und Waffe müssen mit der Figur übereinstimmen. Heute trägt die Figur ein anderes, dunkles Gewehr; sie bekommt das der Ich-Sicht. **Offen:** Der Ärmel ist in der Ich-Sicht rot, die Jacke der Figur orange. Waffenhaltung nach Lage: Gameplay Engineer, Zustand aus `spiel.lage`.
 
 ## Skelett und Griffpunkte
