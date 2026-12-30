@@ -16,6 +16,7 @@
 | [Helden](helden.md) | Justins Heldenbiografien im Wortlaut (Funke = Jonas Keller ersetzt Ricochet, Ricochet als Archiv) |
 | [Spielgefühl und Oberfläche](spielgefuehl-und-oberflaeche.md) | Justins Konzept zu Movement, Treffergefühl, Sound, Menü, HUD im Wortlaut |
 | [Prioritäten](prioritaeten.md) | Justins Spielspaß-Systeme, Entwicklermodus und Prioritäten im Wortlaut |
+| [Open-World- und Missionskonzept](open-world-konzept.md) | **Gilt für die offene Welt:** Missionsstarts, 20 Missionen, Heldenwechsel, AEGIS ALERT, Vertrauen, Feuerwache |
 | [Offene Welt](offene-welt.md) | Justins Semi-Open-World Brooklyn: fünf Viertel, Feuerwache 9, Ereignisse, Stabilität, vier Modi |
 | [Erzähler](erzaehler.md) | Stimme Nummer 7: wo sie spricht, wie neue Sätze entstehen |
 | [Fahrplan](fahrplan.md) | Reihenfolge, Prüfungen und Fortschrittsfelder |

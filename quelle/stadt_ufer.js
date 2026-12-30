@@ -11,7 +11,7 @@ export function uferX(z) {
   let i = 0; while (i < PKT.length - 2 && z > PKT[i + 1][0]) i++; const [za, a] = PKT[i], [zb, b] = PKT[i + 1], h = zb - za, t = Math.min(1, Math.max(0, (z - za) / h)), s = (k) => { const p = PKT[Math.max(0, k - 1)], q = PKT[Math.min(PKT.length - 1, k + 1)]; return (q[1] - p[1]) / (q[0] - p[0]); };
   const t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * a + (t3 - 2 * t2 + t) * h * s(i) + (3 * t2 - 2 * t3) * b + (t3 - t2) * h * s(i + 1);
 }
-const PROM = 5.2, KAR = [84, 78], PIER = { z: 14, b: 3.2, x1: 116, kopf: 8 };   // promenade width; carousel; pier: middle, half width, end, half size of its head
+export const PROM = 5.2, KAR = [84, 78], PIER = { z: 14, b: 3.2, x1: 116, kopf: 8 };   // promenade width; carousel; pier: middle, half width, end, half size of its head
 const RAND = [];   // the edge as a line, every 4 m
 for (let z = UZ0; z <= UZ1 + 0.01; z += 4) RAND.push([uferX(z), z]);
 export const UFER_LINIE = [[UX0, UZ0], ...RAND, [UX0, UZ1]];
@@ -22,6 +22,7 @@ const nahWeg = (x, z, r) => WEGE.some(([L]) => L.some((p, i) => { const q = L[i 
 export const UFER_BAEUME = [[62, -70], [76, -64], [80, -72], [66, -46.5], [59.8, 24], [69, -24], [60, -48], [67, 26], [60, 47], [66, 52], [70, 62], [62, 70], [72, 78], [64, 86], [71, 94], [90, 96], [62, 102], [90, 62], [66, 119], [84, 113], [60.5, 112], [92, 106]].filter(([x, z]) => x < uferX(z) - PROM - 1 && !nahWeg(x, z, 2) && Math.hypot(x - KAR[0], z - KAR[1]) > 9);
 const LAMPEN = [], BAENKE = [];
 for (let z = -74; z < 126; z += 13) if (!imPier(z)) { LAMPEN.push([uferX(z) - PROM + 0.4, z]); if (Math.abs(z - PIER.z) > 8) BAENKE.push([uferX(z + 5) - PROM + 0.7, z + 5]); }
+export const PIERBAENKE = [[112, 8, PI], [112, 20, 0]], UFERBAENKE = [...BAENKE.map(([x, z]) => [x, z, PI / 2]), ...PIERBAENKE];   // all benches [x, z, looks toward]: they face the water; one can sit there (offenleben.js)
 const STREIFEN = []; for (let z = UZ0; z < UZ1; z += 2) STREIFEN.push([z, z + 2]);
 const pierRand = () => { const { z, b, x1, kopf: k } = PIER, a = x1 - k * 2; return [[pierX + 0.2, z - b], [a, z - b], [a, z - k], [x1, z - k], [x1, z + k], [a, z + k], [a, z + b], [pierX + 0.2, z + b]]; };
 
@@ -54,9 +55,12 @@ function karussell(f, nah) {
     f.zyl(0, 0, 0, B + 0.35, R, R, n, F('#8a5a3c'), nah ? S.holz : st); for (let i = 0; i < n; i++) { const c = F(i % 2 ? ROT : CREME), a = P(i, R + 0.5, 4.5), b = P(i + 1, R + 0.5, 4.5), m = [0, 7, 0]; f.dreieck(b, a, m, c, nah ? S.tuch : st, [a[0] + b[0], 6, a[2] + b[2]]); f.dreieck(a, b, [0, 4.4, 0], F('#6b4a5c'), st, [0, -1, 0]);
       const d = P(i, R + 0.5, 3.9), e = P(i + 1, R + 0.5, 3.9), aus = [a[0] + b[0], 0, a[2] + b[2]]; f.quad(e, d, a, b, F(i % 2 ? TK : GELB), st, aus); if (nah) { f.kugel((d[0] + e[0]) / 2, 3.9, (d[2] + e[2]) / 2, 0.13, 6, F('#ffe2a0'), S.leucht); f.stab(a, m, 0.05, F(GELB), st); } }
     f.zyl(0, 0, 7, 7.9, 0.12, 0.04, 6, F(GELB), st); f.kugel(0, 7.1, 0, 0.35, 6, F(GELB), st); f.zyl(0, 0, 0.5, 4.4, 1.1, 1.1, 8, F('#f4d9a8'), nah ? S.leucht : LEUCHT); for (const y of [0.55, 4]) f.zyl(0, 0, y, y + 0.35, 1.25, 1.25, 8, F(ROT), st);
-    for (let i = 0; i < 12; i++) { const r = i % 2 ? 4.9 : 3.2, w = i / 12 * 2 * PI, x = Math.cos(w) * r, z = Math.sin(w) * r, y = 0.95 + (i * 7 % 5) * 0.14; f.zyl(x, z, 0.5, 4.45, 0.04, 0.04, 5, F('#e8b85a'), nah ? S.metall : st, ''); if (!nah) continue;
-      f.in(x, y, z, -w - PI / 2, () => { const c = F(['#fff4e4', '#f2b8a0', '#8fc7d8', '#e8c36a'][i % 4]), s = F([ROT, TK, '#7a4fa8'][i % 3]); f.k(-0.62, 0.55, 0.3, 0.78, -0.2, 0.2, c, S.lack, '', 0.14); f.stab([0.45, 0.6, 0], [0.82, 1.2, 0], 0.26, c, S.lack, 0.18); f.k(0.7, 1.18, 1.06, 1.32, -0.1, 0.1, c, S.lack, '', 0.07); f.stab([-0.6, 0.65, 0], [-0.9, 0.2, 0], 0.13, F('#5a3a3a'), S.lack, 0.03); f.k(-0.25, 0.2, 0.74, 0.86, -0.22, 0.22, s, S.lack, '', 0.05); f.stab([0.42, 0.85, 0], [0.74, 1.4, 0], 0.09, F('#5a3a3a'), S.lack); for (const [u, v, a] of [[0.42, 0.12, 0.3], [0.42, -0.12, 0.1], [-0.48, 0.12, -0.28], [-0.48, -0.12, -0.05]]) f.stab([u, 0.36, v], [u + a, -0.28, v], 0.13, c, S.lack, 0.08); }); }
   });
+}
+// the twelve horses on their poles: a mesh of its own, because it turns (karussell.js)
+export function pferde(f) {
+    for (let i = 0; i < 12; i++) { const r = i % 2 ? 4.9 : 3.2, w = i / 12 * 2 * PI, x = Math.cos(w) * r, z = Math.sin(w) * r, y = 0.95 + (i * 7 % 5) * 0.14; f.zyl(x, z, 0.5, 4.45, 0.04, 0.04, 5, F('#e8b85a'), S.metall, '');
+      f.in(x, y, z, -w - PI / 2, () => { const c = F(['#fff4e4', '#f2b8a0', '#8fc7d8', '#e8c36a'][i % 4]), s = F([ROT, TK, '#7a4fa8'][i % 3]); f.k(-0.62, 0.55, 0.3, 0.78, -0.2, 0.2, c, S.lack, '', 0.14); f.stab([0.45, 0.6, 0], [0.82, 1.2, 0], 0.26, c, S.lack, 0.18); f.k(0.7, 1.18, 1.06, 1.32, -0.1, 0.1, c, S.lack, '', 0.07); f.stab([-0.6, 0.65, 0], [-0.9, 0.2, 0], 0.13, F('#5a3a3a'), S.lack, 0.03); f.k(-0.25, 0.2, 0.74, 0.86, -0.22, 0.22, s, S.lack, '', 0.05); f.stab([0.42, 0.85, 0], [0.74, 1.4, 0], 0.09, F('#5a3a3a'), S.lack); for (const [u, v, a] of [[0.42, 0.12, 0.3], [0.42, -0.12, 0.1], [-0.48, 0.12, -0.28], [-0.48, -0.12, -0.05]]) f.stab([u, 0.36, v], [u + a, -0.28, v], 0.13, c, S.lack, 0.08); }); }
 }
 function nah(f, { schilder }) {
   const g = ['#7d9a3c', '#8aa544', '#74923a'];
@@ -68,7 +72,7 @@ function nah(f, { schilder }) {
   for (const [x, z] of LAMPEN) lampe(f, x, z, B, 0); for (const [x, z] of BAENKE) bank(f, x, z, B, PI / 2);
   karussell(f, true);
   { const { x1, z } = PIER, x = x1 - 8.5; f.k(x - 2.1, x + 2.1, B, 2.9, z - 1.6, z + 1.6, F('#3f8f9a'), S.holz, 'u', 0.04); f.k(x - 0.9, x + 0.9, 1.1, 2.2, z + 1.6, z + 1.7, F('#ffd890'), S.leucht); f.k(x - 1.1, x + 1.1, 0.95, 1.1, z + 1.5, z + 2, F(CREME), S.lack); for (const s of [-1, 1]) f.quad([x - 2.5, 2.7, z + s * 2.1], [x + 2.5, 2.7, z + s * 2.1], [x + 2.5, 3.7, z], [x - 2.5, 3.7, z], F(KORALLE), S.lack, [0, 1, s]); for (const s of [-1, 1]) f.dreieck([x + s * 2.1, 2.9, z - 1.6], [x + s * 2.1, 2.9, z + 1.6], [x + s * 2.1, 3.65, z], F('#3f8f9a'), S.holz, [s, 0, 0]);
-    for (const [u, v] of [[-13, 6.6], [-5, 7.2], [-1, -4], [-1, 4]]) { f.stab([x1 + u, B, z + v], [x1 + u + (u > -2 ? 1.6 : 0.2), 2.6, z + v + (u > -2 ? 0 : 1.2)], 0.05, F(HOLZ), S.holz, 0.02); f.zyl(x1 + u - 0.6, z + v - 0.6, B, B + 0.4, 0.2, 0.24, 8, F(TK), S.lack); } for (const v of [-6, 6]) bank(f, x1 - 4, z + v, B, v > 0 ? PI : 0); }
+    for (const [u, v] of [[-13, 6.6], [-5, 7.2], [-1, -4], [-1, 4]]) { f.stab([x1 + u, B, z + v], [x1 + u + (u > -2 ? 1.6 : 0.2), 2.6, z + v + (u > -2 ? 0 : 1.2)], 0.05, F(HOLZ), S.holz, 0.02); f.zyl(x1 + u - 0.6, z + v - 0.6, B, B + 0.4, 0.2, 0.24, 8, F(TK), S.lack); } for (const [x, z, g] of PIERBAENKE) bank(f, x, z, B, g); }
   // green: shrubs along the houses, tufts and flowers, leaves
   for (let z = 48, i = 0; z < 124; z += 1.5, i++) busch(f, 58.5 + (i % 3) * 0.35, B, z, 0.75 + (i * 7 % 5) * 0.07, i);
   for (let i = 0; i < 420; i++) { const z = UZ0 + 1 + (i * 37.7) % 206, w = uferX(z) - PROM - UX0 - 1.5, x = UX0 + 1 + ((i * 0.618) % 1) * w; if (nahWeg(x, z, 1.9) || Math.hypot(x - KAR[0], z - KAR[1]) < 7) continue; if (i % 5) bueschel(f, x, z, B, 1.1); else bluete(f, x, B, z, 0.1, [GELB, KORALLE, WEISS, TKH][i % 4]); }
