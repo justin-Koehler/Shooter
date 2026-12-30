@@ -2375,7 +2375,7 @@ async function start() {
       leit.schritt(dt, k, lauf.art === 'kampagne' && !!lauf.marke && nd > 30 && spiel.zeit !== 'dunkel' && spiel.zeit !== 'stromlos');   // no lantern guidance while the power is out
       // missions on the small map: the same beam and golden cracks as in the open world (N shows the cracks again)
       if (lauf.art !== 'offen') {
-        weg.t += dt; const frei = document.documentElement.dataset.sicht !== 'voll', z = frei && lauf.art === 'kampagne' && !film && !regie.an ? lauf.marke : null, neu = '' + z !== weg.ziel, los = Math.hypot(spieler.vx, spieler.vz) > 1;
+        weg.t += dt; const frei = document.documentElement.dataset.sicht !== 'voll', z = frei && !film && !regie.an ? lauf.marke : null, neu = '' + z !== weg.ziel, los = Math.hypot(spieler.vx, spieler.vz) > 1;
         weg.still = los ? 0 : weg.still + dt; if (neu || eingabe.war('wo') || (los && weg.stand > 3)) weg.zeig = true; weg.stand = weg.still; weg.ziel = '' + z;
         Offenbild.prototype.fuehrung.call(weg, k, z, weg.zeig, (a, b) => raum.sicht(a[0], k.y + 0.5, a[2], b[0], k.y + 0.5, b[2])); weg.zeig = false;
       } else weg.g.visible = false;

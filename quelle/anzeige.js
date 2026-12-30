@@ -371,7 +371,7 @@ export class Anzeige {
     if (this.alt.infK !== habe) { this.alt.infK = habe; this.e['inf-karten'].innerHTML = habe; }
     if (q.uhr != null) { const n = Math.ceil(q.uhr), u = `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; this._text('inf-uhr', u); this.e['inf-uhr'].classList.toggle('knapp', n <= 10); }
   }
-  welle(text, rest = '') { this._an('welle', text !== null); if (text !== null) { this._text('welle-text', text); this._text('welle-rest', rest); } }
+  welle(text, rest = '') { this._an('welle', text !== null); if (text !== null) { if (text !== this.alt['welle-text']) this._neu(this.e.welle, 'frisch', 3500); this._text('welle-text', text); this._text('welle-rest', rest); } }
   punkte(n) { this._an('punkte', n !== null); if (n !== null) this._text('punkte', n.toLocaleString('de-DE')); }
   // plaza combo under the score: multiplier, count and a bar that runs down; Overdrive shows in the same place
   combo(n, mult = 1, rest = 0, kraft = 0) {

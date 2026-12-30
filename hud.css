@@ -224,3 +224,8 @@ body:not(.handy) #menue[data-seite="pause"] { -webkit-mask-image: linear-gradien
 #menue[style*="flex"][data-seite="pause"] ~ #hud #mission.dringend { left: calc(var(--rand) + var(--seite, 0px)); top: 40px; transform: none; }
 @media (max-height: 420px) { #taste { top: 56%; } }   /* on very low screens the key hint stays clear of the ability bar */
 .ht:disabled > * { filter: grayscale(1) brightness(0.55); } .ht:disabled span { filter: grayscale(1) brightness(0.8); } .ht:disabled { cursor: default; }   /* a locked hero */
+
+/* Justin 30.12.: the HUD goes in every mode. The room or wave shows only as it starts (and in the pause); the goal diamond gives way to the beam. */
+#hud #welle:not(.frisch) { visibility: hidden; }
+#menue[style*="flex"][data-seite="pause"] ~ #hud #welle { visibility: visible; }
+#hud #zielmarke:not(.feind) { display: none; }
