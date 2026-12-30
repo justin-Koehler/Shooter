@@ -45,7 +45,8 @@ def sichern(b, n, q=84): b.save(f'{Z}/{n}.webp', quality=q, method=6); print(n, 
 
 G = (720, 980)
 def tafeln():
-    for n, farbe, h in [('funke', (255, 122, 31), 905), ('ballast', (255, 178, 31), 900), ('patch', (79, 224, 176), 800)]:
+    for n, farbe, h in [('funke', (255, 122, 31), 905), ('ballast', (255, 178, 31), 900), ('patch', (79, 224, 176), 800), ('chalk', (0, 212, 212), 880), ('ori', (232, 72, 58), 890)]:
+        if not os.path.exists(f'{Q}/o_{n}.png'): continue   # renew only the ones that were taken
         o = verlauf(druck(ort(n, (720, 948)).crop((0, 0, 720, 948)).resize(G, Image.LANCZOS), 0.3, 0.35), NACHT, 0.75, True, 0.5); o = Image.alpha_composite(o.convert('RGBA'), strahlen(G, (360, 420), farbe, 40, 0.36, 120)).convert('RGB'); sichern(o, f'tafel-{n}-o', 80)
         f = rand(schein(druck(gross(figur(f'{n}_tafel'), h=h), 0.22, 0.4)), 5, 4); sichern(f, f'tafel-{n}')
 def story():
