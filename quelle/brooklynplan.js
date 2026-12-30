@@ -110,15 +110,15 @@ export const DEPOT = { x0: 30, x1: 56, z0: 44, z1: 72, h: 9.5, tore: [[34, 39.5]
 export { STATION };                                        // stairs down to the subway
 export const BODEGA = { tuer: [6.2, 8.0], hinten: [9.6, 11.2], fenster: [[1.0, 5.6], [8.6, 13.0]] };   // local x on front/back wall
 
-export const BAEUME = mit([[-8.6, 40.5], [-8.6, 26], [-8.6, 9], [-8.6, -7], [-8.6, -22], [39, 1], [52, -1.5], [52, 12], [36.5, 27], [45, 30], [53, 29], [52, 39], [23.5, 46], [24.6, -24.5], [-30, 34], [-38, 12], [-38, -8]]);
+export const BAEUME = mit([[-8.6, 40.5], [-8.6, 26], [-8.6, 9], [-8.6, -7], [-8.6, -22], [39, 1], [52, -1.5], [52, 12], [53, 29], [23.5, 46], [24.6, -24.5], [-30, 34], [-38, 12], [-38, -8]]);
 export const LAMPEN = mit([[-7.2, 47], [-7.2, 18], [-7.2, -14], [-24, -46.6], [-52, -46.6], [-44, -33.2], [20, -27.4], [46, -32.6], [33.5, 5.5], [46, 16], [36, 38], [47.5, -4.3]]);
 export const KUGELN = [[25.7, 26.3], [32.7, 26.3], [26.0, 13.2], [32.4, 13.2]];   // globes at the subway entrance
 // round Station 9: furniture and what the survivors brought [kind, x, z, turn, width, depth, height]
-export const STATION_D = [['automat', 25.6, 28.1, 1.2, 1.05, 0.8, 2], ['karte', 33.6, 28.3, -0.75, 2.2, 0.4, 2.4], ['tafel', 24.2, 13.3, 1.45, 2, 0.3, 2], ['schild', 26.1, 30, 0.35, 0.3, 0.3, 1.7], ['generator', 33.3, 23.6, Math.PI / 2, 1.7, 1, 1.1], ['sandsaecke', 26.3, 32.6, 0.2, 2.9, 0.65, 1.0], ['kisten', 33.1, 20.8, Math.PI / 2, 1.1, 0.9, 1], ['koffer', 32.9, 18.4, 1.1, 0.9, 0.7, 0.7]];
+export const STATION_D = [['automat', 25.6, 28.1, 1.2, 1.05, 0.8, 2], ['karte', 33.6, 28.3, -0.75, 2.2, 0.4, 2.4], ['schild', 26.1, 30, 0.35, 0.3, 0.3, 1.7], ['generator', 33.3, 23.6, Math.PI / 2, 1.7, 1, 1.1]];
 // things from the kits (strasse.glb, dinge.glb): [model, x, z, turn]
 export const DINGE_B = mit([
   ['obststand', -9.6, 60.2, Math.PI / 2], ['kiste_stapel', -9.9, 49.2, 0.3], ['briefkasten', -7.3, 34, Math.PI / 2], ['hydrant', -7.2, 52, 0], ['hydrant', 7.4, -27.5, 0],
-  ['papierkorb', -7.4, 29, 0], ['papierkorb', 34.2, 25.5, 0], ['bank', 41, 28, 0], ['bank', 37, 33.4, Math.PI], ['bank', 44, 13, 0], ['bank', 54.6, -4, -Math.PI / 2], ['bank', 54.6, 18, -Math.PI / 2],
+  ['papierkorb', -7.4, 29, 0], ['bank', 54.6, -4, -Math.PI / 2], ['bank', 54.6, 18, -Math.PI / 2],
   ['zeitungsstand', 23.9, 50.4, Math.PI / 2], ['cafe_tisch', -12, 21, 0], ['cafe_tisch', -12.2, 24.4, 0.7], ['cafe_tisch', -10, 27.4, 0.3], ['blumenkuebel', -10, 29.4, 0], ['blumenkuebel', -10, 18.8, 0], ['fahrradstaender', -11.2, -5, Math.PI / 2],
   ['muellsack_haufen', -7.6, 5, 0.6], ['muellsack_haufen', -27, 41, 1.6], ['kiste_stapel', -28, 24, 0.2], ['fass_gruppe', -43.6, 20, 0], ['palette', -42, -2, 0.4], ['rohrstapel', -41, 44, 0.1], ['kiste_holz', -26.6, 14, 0.2],
   ['briefkasten', -20, -51 + 1.4, 0], ['papierkorb', -40.2, -47.6, 0], ['hydrant', -48, -47.4, 0], ['blumenkuebel', 16, -49.8, 0], ['cafe_tisch', 31, -49, 0.4], ['muellsack_haufen', -60, -31, 0],
@@ -126,7 +126,7 @@ export const DINGE_B = mit([
 ]);
 // cover for fights (area D): the last three concrete barriers, far apart; everything else is in brooklynhof.js (hindernisse); [x, z, turn]
 export const SPERREN = [[-38, -37.6, Math.PI / 2], [36, -40, Math.PI / 2], [38.5, -4.6, 1.24]];
-export const BEETE = [[41.5, 11.4, 6, 2.2], [49.6, 22.5, 2.2, 6.5], [37, 30.6, 5, 2.2]];   // planters on the plaza [x, z, width, depth]
+export const BEETE = [[49.6, 22.5, 2.2, 6.5]];   // planters on the plaza [x, z, width, depth]
 export const BRUNNEN = [40, 22, 2.6];                           // Atlas monument [x, z, radius of the round bench]
 // small places where time and weight go wrong (brooklynzeichen.js)
 export const ZEICHEN_B = { tassen: [-12.2 + mitte(24.4), 24.4], rad: [56.3, 5, Math.PI / 2], wolke: [13.6 + mitte(11.8) - 4.2, 11.8], uhr: [22.6, 32.2, -0.5] };
@@ -135,13 +135,13 @@ export const WAGEN_B = [29, 8.6, 0.5];                       // food cart
 export const BUS_B = [3.9, -60.5, 1.42];
 export const AEGIS_B = [[-3.9, -54.5, 0.12], [2.8, -51.2, -0.15], [51.5, 17.2, 0.1], [55, 14.6, 1.5], [18.6, -36.2, 1.3]];
 export const ANOMALIEN = [{ x: 3.6, y: 0, z: 47, taxi: true, a: 1.75 }, { x: 45.4, y: BORD, z: 5.4 }, { x: -40, y: BORD, z: 1 }];
-export const RAEDER_B = mit([[-10, 10, 0.7], [-7.9, 22.4, 2.0], [8.4, 40.6, 0.3], [35, 28.2, 1.2]], 0);
-export const TUETEN_B = mit([[-8.4, 54, 0], [8.4, 18, 0], [-10.2, -3, 0], [33, 26, 0]], 0);
+export const RAEDER_B = mit([[-10, 10, 0.7], [-7.9, 22.4, 2.0], [8.4, 40.6, 0.3], [55, 2, 1.2]], 0);
+export const TUETEN_B = mit([[-8.4, 54, 0], [8.4, 18, 0], [-10.2, -3, 0], [55, 26, 0]], 0);
 // what the rift does to the street (brooklynriss.js) and the scenes (brooklynszenen.js)
 export const RISS_B = { streifen: [4.5, 60.9], ampel: [6.75, 53.1], lampen: mit([[-6.9, -4.6], [7.1, 8.2]]) };
-export const SZENEN_B = { telefon: [-9.0, 43.1, Math.PI / 2], baustelle: { x: biege(4.3, 28), z: 28, a: drall(28), w: 2.7, l: 5 }, tuete: [-7.6, 50.6], kinderwagen: [42.9, 28.3, 0.5], becher: [-8.6 + mitte(20.8), 20.8], deckel: [[-2.4, 48.5, 1], [biege(1.6, 9), 9, 1.2], [biege(-2.2, -11.5), -11.5, 1.2]] };
+export const SZENEN_B = { telefon: [-9.0, 43.1, Math.PI / 2], baustelle: { x: biege(4.3, 28), z: 28, a: drall(28), w: 2.7, l: 5 }, tuete: [-7.6, 50.6], kinderwagen: [55, 30, 0.5], becher: [-8.6 + mitte(20.8), 20.8], deckel: [[-2.4, 48.5, 1], [biege(1.6, 9), 9, 1.2], [biege(-2.2, -11.5), -11.5, 1.2]] };
 export const KABEL_B = [[[-11, 9.4, 54], [9.6, 7.4, 53]], [[-11 + mitte(20), 9.8, 20], [9.6 + mitte(18), 7.4, 18]], [[-11, 9, -30], [16, 9.4, -51.2]]];
-export const CONTAINER_B = [[52, 34.4, 0], [-36, 28, Math.PI / 2], [36.5, 51, Math.PI / 2]];   // the third one is the fire engine of Station 9
+export const CONTAINER_B = [[-36, 28, Math.PI / 2], [36.5, 51, Math.PI / 2]];   // the second one is the fire engine of Station 9
 export const WACHE_AUTO = [36.5, 51.7];                      // its middle; 7.4 m long, nose to the north gate
 // forecourt of Station 9 (brooklynvorplatz.js): brush truck on its jack, Funke's motorbike, Patch's charging station [x, z, turn]
 export const VORPLATZ_B = { brush: [54.0, 41.35, Math.PI / 2 + 0.1], motorrad: [29.05, 50.4, Math.PI / 2 + 0.1], laden: [29.95, 62.55, -Math.PI / 2] };

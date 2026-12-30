@@ -4,6 +4,8 @@
 
 Quellen: [Stadtplanung V3](../vorgaben/stadtplanung-v3.md), Abschnitt 5.5, und [Map Redesign 2.0](../vorgaben/map-redesign-2.md), Abschnitt 5. Bei Unterschieden gilt V3. Code: `stadt_iron.js`, Baukasten in `stadt_kraft.js`. Regeln für alle Viertel: [WORLD_BIBLE](WORLD_BIBLE.md#für-alle-viertel).
 
+**Neu geplant (Vorschlag):** [Gleisplan](gleisplan.md): Stahlwerk statt oberem Güterbahnhof, Gleise zu Schrottplatz und Eisenwerk. Er geht den Angaben zu Gleisen und Straßen unten vor, sobald Justin ihn bestätigt.
+
 ## Geschichte
 
 Alte Schwerindustrie, Arbeiterkultur und organisierte Kriminalität. AEGIS baut hier seine Roboter.
