@@ -107,7 +107,7 @@ export function bauStoff() {
             if ( eigen.g > eigen.r * 2.2 && eigen.g > 0.05 && abs( eigen.g - eigen.b ) < eigen.g * 0.4 ) { innenLicht += eigen * vec3( 0.6, 0.62, 0.95 ) * 0.34 * smoothstep( 1.5, 5.0, vWP.y ); if ( eigen.g > 0.245 || abs( eigen.g - 0.158 ) < 0.01 ) innenLicht += vec3( 0.05, 0.36, 0.36 ) * 0.55; }
           }
           if ( vWP.y > 9.0 && stoff != 4 && nn.y > 0.28 && nn.y < 0.93 ) innenLicht += vec3( 1.0, 0.62, 0.2 ) * 0.5 * uStufe * smoothstep( -0.2, 0.5, dot( nn, uRissDir ) );
-          if ( stoff == 0 ) { c = pow( c, vec3( 0.9 ) ) * vec3( 0.98, 1.06, 1.12 ); c = ziegelwand( c * mix( 0.95, 1.05, strichP ), q ); }
+          if ( stoff == 0 ) { c = pow( c, vec3( 0.95 ) ); c = mix( vec3( dot( c, vec3( 0.3, 0.59, 0.11 ) ) ), c, 0.8 ) * vec3( 0.9, 0.95, 1.05 ); c = ziegelwand( c * mix( 0.95, 1.05, strichP ), q ); }
           else if ( stoff == 3 || stoff == 4 ) {   // enamel: two calm tones; the petrol steel chips in a few clear flakes
             c *= mix( 0.9, 1.08, strichP ) * ( 0.95 + 0.1 * smoothstep( 0.42, 0.58, rz( q * vec2( 2.0, 9.0 ) ) ) );
             innenLicht += ( eigen * 0.7 + 0.12 ) * mix( vec3( 0.5, 0.62, 1.0 ), vec3( 1.0, 0.8, 0.55 ), step( 0.0, dot( nn, vec3( 0.77, 0.42, -0.48 ) ) ) ) * bandglanz( normalize( vWP - cameraPosition ), nn, q ) * ( stoff == 3 ? 0.3 : 0.2 );
@@ -149,6 +149,23 @@ export function grundStoff() {
       // fallen leaves, one per cell: pointed ellipse with a dark rib
       vec3 laub( vec2 q, vec3 c, float dichte ) { vec2 z = q / 0.21, i = floor( z ); float h = hz( i + 41.0 ); if ( h > dichte ) return c; vec2 f = ( fract( z ) - 0.5 - 0.45 * vec2( hz( i + 13.0 ) - 0.5, hz( i + 23.0 ) - 0.5 ) ) * 0.21; float w = hz( i + 9.0 ) * 6.28; f = vec2( f.x * cos( w ) + f.y * sin( w ), f.y * cos( w ) - f.x * sin( w ) );
         float l = abs( f.x ) / 0.068, k = l * l + abs( f.y ) / 0.034; h = hz( i + 3.0 ); return k > 1.0 ? c : ( h < 0.4 ? vec3( 0.72, 0.3, 0.05 ) : h < 0.7 ? vec3( 0.84, 0.46, 0.08 ) : vec3( 0.45, 0.14, 0.05 ) ) * ( abs( f.y ) < 0.005 ? 0.6 : 1.0 ); }
+      // painted asphalt for every street (doku/artbible.md 7; section 12.1): three greys, mended places with a bitumen seam, oil, streaks of tyres, coarse grain.
+      // Works in world metres without knowing the street, so it holds on every road and slope
+      vec3 asphalt( vec3 a, vec2 q, float aa, inout float glatt ) {
+        float g = rz( q * 0.07 + 90.0 ) + 0.2 * rz( q * 0.9 + 3.0 ); a *= g > 0.72 ? vec3( 1.22, 1.17, 1.1 ) : g < 0.46 ? vec3( 0.84, 0.86, 0.95 ) : vec3( 1.0 );
+        float nah = clamp( 1.3 - aa * 22.0, 0.0, 1.0 ); a *= 1.0 + nah * ( 0.16 * step( 0.72, rz( q * 16.0 ) ) - 0.13 * step( 0.74, rz( q * 14.0 + 30.0 ) ) );
+        a *= 0.95 + 0.1 * smoothstep( 0.4, 0.6, rz( q * vec2( 0.5, 2.2 ) + rz( q * 0.8 ) ) );   // the brush
+        vec2 z = vec2( 8.3, 9.7 ), i = floor( q / z ), f = fract( q / z ) * z; float h = hz( i + 51.0 );
+        if ( h > 0.62 ) {   // a mended place, never cut by its cell
+          vec2 halb = vec2( 0.6 + 1.3 * hz( i + 52.0 ), 0.5 + 2.0 * hz( i + 53.0 ) ), m = halb + 0.3 + ( z - 2.0 * halb - 0.6 ) * vec2( hz( i + 54.0 ), hz( i + 55.0 ) ), d2 = halb - abs( f - m + 0.05 * ( vec2( rz( q * 2.0 ), rz( q * 2.0 + 8.0 ) ) - 0.5 ) ); float d = min( d2.x, d2.y );
+          a = mix( a, a * ( hz( i + 56.0 ) > 0.45 ? vec3( 0.66, 0.68, 0.8 ) : vec3( 1.32, 1.26, 1.16 ) ), smoothstep( 0.0, aa + 0.01, d ) ); a *= 1.0 - 0.5 * smoothstep( 0.05 + aa, 0.03, abs( d ) ) * step( 0.3, rz( q * 1.7 ) ); a *= 1.0 + 0.2 * smoothstep( 0.03, 0.0, abs( d - 0.09 ) ) * nah;
+        } else if ( h < 0.16 ) {   // oil where cars stand
+          vec2 m = z * ( 0.3 + 0.4 * vec2( hz( i + 57.0 ), hz( i + 58.0 ) ) ); float d = 0.3 + 0.5 * hz( i + 59.0 ) - length( ( f - m ) * vec2( 1.0, 0.7 ) ) + 0.5 * ( rz( q * 2.4 ) - 0.5 ) + 0.12 * ( rz( q * 9.0 ) - 0.5 ), k = smoothstep( 0.0, 0.02 + aa, d ); a *= 1.0 - 0.52 * k - 0.12 * smoothstep( -0.14, -0.12, d ); glatt = max( glatt, 0.45 * k ); }
+        vec2 zs = vec2( 13.0, 19.0 ); i = floor( q / zs + 0.37 ); f = ( fract( q / zs + 0.37 ) - 0.5 ) * zs; h = hz( i + 61.0 );
+        if ( h > 0.66 ) { float w = 0.22 * ( hz( i + 62.0 ) - 0.5 ); f.x += f.y * w + 0.02 * f.y * f.y * ( hz( i + 63.0 ) - 0.5 ); float l = 3.0 + 5.0 * hz( i + 64.0 ), sp = abs( abs( f.x ) - 0.78 );   // both wheels of one hard stop
+          a *= 1.0 - 0.42 * smoothstep( 0.13 + aa, 0.1, sp ) * ( 1.0 - 0.6 * smoothstep( 0.03, 0.015, sp ) ) * smoothstep( l, l - 2.0, abs( f.y ) ) * smoothstep( 0.3, 0.5, rz( vec2( f.x * 9.0, q.y * 0.9 ) ) ); }
+        return a;
+      }
       float riss( vec2 p ) { p += ( vec2( hz( floor( p * 3.1 ) ), hz( floor( p * 3.1 ) + 5.0 ) ) - 0.5 ) * 0.09 + ( vec2( rz( p * 4.0 ), rz( p * 4.0 + 3.0 ) ) - 0.5 ) * 0.3; p += ( vec2( rz( p * 0.9 ), rz( p * 0.9 + 9.0 ) ) - 0.5 ) * 1.6; float a = abs( rz( p * 0.23 + 4.0 ) - 0.5 ); return smoothstep( 0.0045, 0.0, a ) * step( 0.52, rz( p * 0.11 + 20.0 ) ); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       int stoff = int( vStoff + 0.5 ); float nassen = 0.0, ufer = 0.0, glatt = 0.0; vec3 risslicht = vec3( 0.0 );
@@ -166,6 +183,7 @@ export function grundStoff() {
             float s = rand + 0.75 * ( mittel - 0.5 ) + 0.14 * ( fein - 0.5 ); a = mix( a, vec3( 0.25, 0.19, 0.17 ), 0.34 * smoothstep( 0.86 + aa, 0.82, s ) + 0.34 * smoothstep( 0.36 + aa, 0.32, s ) );
             a = laub( q, a, smoothstep( 1.0, 0.1, s ) * 0.5 * nah * smoothstep( 0.3, 0.6, gross + 0.2 ) );
           }
+          a = asphalt( a, q, aa, glatt );
           { float rs = riss( q ); a = mix( a, vec3( 0.03, 0.035, 0.06 ), rs * 0.8 );   // some cracks glow gold, with a violet breath beside them
             float gl = smoothstep( 0.5, 0.62, rz( q * 0.06 + 31.0 ) + 0.25 * max( uStufe - 1.0, 0.0 ) ) * uStufe * smoothstep( 0.55, 0.9, uStufe ); risslicht = vec3( 1.5, 0.75, 0.16 ) * rs * gl * smoothstep( 0.4, 0.62, mittel ); }
           if ( stoff == 0 ) c = a;
@@ -197,7 +215,13 @@ export function grundStoff() {
             c *= 1.0 + dot( f - 0.5, vec2( hs, h ) - 0.5 ) * ( hs > 0.7 ? 0.62 : 0.26 );   // every slab lies a little tilted: painted light runs across it
             c = mix( c, c * vec3( 0.55, 0.5, 0.62 ), bruch * smoothstep( 0.03, 0.0, abs( f.x * g.x + f.y * g.y * 0.8 - 0.55 - 0.16 * rz( q * 5.0 ) ) ) );   // broken corner
             c *= 1.0 - 0.45 * fleck( q, 1.1, 0.032, 0.0 ) * nah; c *= 1.0 - 0.1 * smoothstep( 0.6, 0.63, rz( q * 0.9 + 40.0 ) * 0.75 + fein * 0.25 );   // gum, stains
-                      }
+            // concrete under the brush: strokes along the slab, slabs cast later in another grey, rain marks, cracks with a light lip, dirt and moss along the joints
+            float st = rz( vec2( q.x * 1.3, q.y * 7.0 ) + h * 30.0 ); c *= 0.93 + 0.13 * smoothstep( 0.4, 0.58, st ); float neu = step( 0.86, hz( id + 37.0 ) ); c = mix( c, c * vec3( 0.8, 0.85, 0.95 ), neu );
+            float fl = rz( q * 0.42 + 70.0 ) + 0.16 * mittel; c = mix( c, c * vec3( 0.76, 0.74, 0.86 ), 0.8 * smoothstep( 0.66, 0.675, fl ) ); c = mix( c, c * vec3( 1.1, 1.07, 1.0 ), smoothstep( 0.35, 0.34, fl ) );
+            float rs = riss( q * 1.6 + 5.0 ) * step( 0.45, hs ); c *= 1.0 - 0.5 * rs; c *= 1.0 + 0.22 * riss( q * 1.6 + 5.015 ) * step( 0.45, hs ) * ( 1.0 - rs ) * nah;
+            float rd = smoothstep( 0.17, 0.05, d + 0.22 * ( rz( q * 3.1 + 15.0 ) - 0.3 ) ); c = mix( c, c * mix( vec3( 0.72, 0.66, 0.74 ), vec3( 0.62, 0.74, 0.5 ), step( 0.66, rz( q * 0.31 + 44.0 ) ) ), 0.75 * rd * nah );
+            c *= 1.0 + 0.2 * nah * smoothstep( 0.075, 0.05, d ) * ( step( f.x * g.x, 0.09 ) + step( f.y * g.y, 0.09 ) ) * step( 0.35, rz( q * 2.7 + 8.0 ) );   // painted light on the rims that look at the sun
+          }
           cNaht = 1.0 - fuge; c = mix( c * vec3( 0.5, 0.46, 0.62 ), c * ( 1.0 + 0.13 * smoothstep( 0.1, 0.05, d ) ), stoff == 5 ? max( fuge, 0.6 ) : fuge );
         } else if ( stoff == 2 ) {   // plaza: cells laid with one to four stones each, round corners
           vec2 z = vec2( 1.7, 1.26 ), st = q / z; st.x += 0.5 * mod( floor( st.y ), 2.0 ) + 0.2 * hz( vec2( floor( st.y ), 9.0 ) ); vec2 id = floor( st ), f = fract( st ); float w = hz( id + 5.0 );
