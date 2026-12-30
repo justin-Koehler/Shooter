@@ -169,7 +169,7 @@ export class PlatzLauf {
     const e = {
       welle: P.welle, punkte: s.punkte, roboter: s.roboter, rekord, bestWelle: Math.max(P.rekord, P.welle), bestPunkte: Math.max(P.best, s.punkte), nochmal: 'platz',
       mehr: [['Best combo', s.besteCombo], ['Headshots', s.kopf], ['Time', `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`]],
-      gaben: s.genommen,
+      gaben: s.genommen, werte: { combo: s.besteCombo, kopf: s.kopf, sekunden: t },
     };
     d.menue.ende(e); this.fern('e', { e: { ...e, rekord: false } });
     d.haltMit('ende');
