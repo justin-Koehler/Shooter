@@ -19,6 +19,21 @@ Ziel und Tabelle stehen in [qualitaetsziel.md](qualitaetsziel.md). Bewertet ist 
 | Performance | Lockdown zeichnet auf „hoch“ 240 Aufrufe und 2,09 Mio. Dreiecke | Das Budget für „hoch“ sind 400 Aufrufe und 1 Mio. Dreiecke, also doppelt so viele Dreiecke wie erlaubt. Bildrate auf echter Hardware nie gemessen |
 | Qualität | Automatische Durchläufe ohne Konsolenfehler | Durchgang nur auf Platzhalter hin, Lockdown auf 12 bis 18 Minuten bringen |
 
+**Ausschnitt festgelegt (Justin, 30.12.2026, 05:01).** Die vorhandene Brooklyn-Karte wird der erste vollständig spielbare Ausschnitt. Es kommen keine weiteren Viertel dazu. Hinein gehören eine vollständige Storymission, Funke, Ballast und Patch, Goliath, Zwischensequenzen, Musik, interaktive Gegenstände und zehn Infinity-Ebenen. Diese Prüfungen muss er bestehen, alle sind noch offen:
+
+| Prüfung | Bestanden, wenn |
+|---|---|
+| Orientierung | Die Feuerwache wird ohne Minimap wiedergefunden |
+| Bewegung | Die Karte lässt sich ohne Hängenbleiben durchqueren |
+| Entscheidungsfreiheit | Jedes wichtige Ziel ist über Hauptweg, Flanke und Höhe erreichbar |
+| Helden | Jeder der drei spielt eigene Stärken aus |
+| Erkundung | Mindestens fünf Entdeckungen ohne Missionsmarker |
+| Kampf | Gegner aus mehreren Richtungen bleiben verständlich |
+| Bosskampf | Goliath bleibt im Transit Depot gut lesbar |
+| Infinity | Mehrere Wellen ohne langweilige Laufwege, in Einkaufsstraße, Station-9-Platz und Depot |
+| Performance | Stabile Bildrate auch in großen Kämpfen |
+| Wiederspielwert | Beim zweiten Durchgang gibt es Neues zu entdecken |
+
 **Zeit des Spielers.** Vorhanden sind überspringbare Zwischensequenzen, Neustart am Speicherpunkt und ein gesicherter Stand in Lockdown. Es fehlen frei belegbare Tasten und das Zwischenspeichern von Infinity.
 
 **Reihenfolge.** Erst PR 8, 9, 4 und 10 zusammenführen und Lockdown erneut durchspielen. Dann Dreiecke halbieren, Infinity nach Brooklyn holen und zwischenspeichern, Tasten frei belegbar machen. Danach spielen fünf Menschen ohne Erklärung.
