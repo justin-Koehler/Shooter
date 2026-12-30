@@ -1,6 +1,6 @@
 /* Jolt Physics (jolt-physics) - MIT License - Copyright (c) 2022-2024 Jorrit Rouwe - https://github.com/jrouwe/JoltPhysics.js */
 
-// ../shooter/node_modules/jolt-physics/dist/jolt-physics.wasm-compat.js
+// node_modules/jolt-physics/dist/jolt-physics.wasm-compat.js
 async function Jolt(moduleArg = {}) {
   var Module = moduleArg;
   var aaa = !!globalThis.window, baa = !!globalThis.WorkerGlobalScope, aa = globalThis.process?.versions?.node && globalThis.process?.type != "renderer";

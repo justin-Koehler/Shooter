@@ -3,8 +3,8 @@
 import { CHALK } from './chalk.js';
 
 // Loch in der Fläche mit der Normale n am Punkt p. grenze: der Gang endet nie außerhalb der Karte
-export function bohre(raum, p, n, extra = null, grenze = null) {
-  const R = CHALK.radierer, l = Math.hypot(n.x, n.z) || 1, nx = n.x / l, nz = n.z / l, unten = raum.strahl(p.x + nx * 0.4, p.y, p.z + nz * 0.4, 0, -1, 0, 6, extra), fuss = unten ? p.y - unten.t : raum.grund(p.x + nx * 0.4, p.z + nz * 0.4);
+export function bohre(raum, p, n, extra = null, grenze = null, R = CHALK.radierer) {   // R: Maße; Funkes Breach bringt eigene mit
+  const l = Math.hypot(n.x, n.z) || 1, nx = n.x / l, nz = n.z / l, unten = raum.strahl(p.x + nx * 0.4, p.y, p.z + nz * 0.4, 0, -1, 0, 6, extra), fuss = unten ? p.y - unten.t : raum.grund(p.x + nx * 0.4, p.z + nz * 0.4);
   const y0 = p.y - R.hoch / 2 < fuss + 0.6 ? fuss : p.y - R.hoch / 2, L = { x: p.x, z: p.z, y0, y1: y0 + R.hoch, nx, nz, w: R.breit / 2, l: R.nische, zu: true, rest: R.dauer, t: 0 };
   // niedriges Ding (Auto, Kiste): das gemalte Loch ist nur so hoch wie es selbst
   L.hoch = R.hoch; for (let h = p.y - y0 + 0.05; h < R.hoch; h += 0.1) if (!raum.innen(p.x - nx * 0.15, y0 + h, p.z - nz * 0.15, extra)) { L.hoch = Math.max(0.6, h); break; }

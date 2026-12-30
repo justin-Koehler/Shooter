@@ -125,3 +125,22 @@ export class Serie {
 }
 const SERIE = ['', '', 'DOUBLE KILL', 'TRIPLE KILL', 'QUAD KILL', 'RAMPAGE'];
 export const serieName = (n) => (n < 2 ? '' : SERIE[Math.min(n, 5)]);
+
+// --- Trefferfeedback für alle Helden (Justin, 30. Dezember, 21:02: sieben Stufen). t: ein Eintrag aus schlacht.zahlen (gegner.js)
+// tot > bruch > schild > immun > panzer > kritisch > normal: die wichtigste Nachricht gewinnt
+export const trefferArt = (t) => (t.tot ? 'tot' : t.bruch ? 'bruch' : t.schild ? 'schild' : t.w < 1 ? 'immun' : t.art === 'panzer' ? 'panzer' : t.art === 'kopf' || t.art === 'kern' ? 'kritisch' : 'normal');
+const RANG = ['normal', 'kritisch', 'panzer', 'immun', 'schild', 'bruch', 'tot'];
+export const wichtigster = (L) => L.reduce((a, t) => (!a || RANG.indexOf(trefferArt(t)) > RANG.indexOf(trefferArt(a)) ? t : a), null);
+
+// Kombo: wer dranbleibt, sammelt Punkte. takt: Dauerfeuer zählt höchstens so oft (s), pause: so lange ohne Treffer, und sie ist vorbei (Zahlen eigen)
+export const KOMBO = { takt: 0.14, pause: 2.2, punkte: { normal: 1, panzer: 1, schild: 1, immun: 0, kritisch: 2, bruch: 4, tot: 6 }, stufen: [12, 28, 50, 80] };
+export class Kombo {
+  constructor() { this.neu(); }
+  neu() { this.punkte = 0; this.stufe = 0; this.rest = 0; this.uhr = 0; }
+  // → true, wenn eine Stufe dazukommt
+  treffer(art) {
+    const p = KOMBO.punkte[art] || 0; if (!p) return false; this.rest = KOMBO.pause; if (this.uhr > 0 && p < 4) return false; this.uhr = KOMBO.takt; this.punkte += p;
+    const n = KOMBO.stufen.filter((s) => this.punkte >= s).length, hoch = n > this.stufe; this.stufe = n; return hoch;
+  }
+  schritt(dt) { this.uhr -= dt; if (this.rest > 0 && (this.rest -= dt) <= 0) this.neu(); }
+}
