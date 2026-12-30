@@ -62,7 +62,7 @@ void main() {
   vec2 q = vec2( fb( p + t ), fb( p + 5.2 - t ) );
   float n = fb( p + 3.4 * q ), falte = 1.0 - abs( 2.0 * fb( p * 1.3 + 2.6 * q.yx ) - 1.0 );
   vec3 c = mix( vec3( 0.02, 0.008, 0.09 ), vec3( 0.17, 0.04, 0.32 ), smoothstep( 0.3, 0.7, n ) );
-  c = mix( c, vec3( 0.8, 0.27, 0.04 ), smoothstep( 0.52, 0.8, q.x + 0.12 * vR.x ) * 0.6 );
+  c = mix( c, vec3( 0.95, 0.05, 0.5 ), smoothstep( 0.52, 0.8, q.x + 0.12 * vR.x ) * 0.6 );
   c += vec3( 1.0, 0.78, 0.4 ) * pow( falte, 14.0 ) * 0.8;
   vec2 z = floor( vO * 150.0 ); c += vec3( 1.0, 0.92, 0.75 ) * step( 0.985, h2( z ) ) * smoothstep( 0.45, 0.0, length( fract( vO * 150.0 ) - 0.5 ) ) * 1.4;
   c += uGold * pow( vR.x, 9.0 ) * 0.8;

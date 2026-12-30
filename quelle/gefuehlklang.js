@@ -16,6 +16,7 @@ export const TOENE = {
   sprint(k) { k._stoss(0.4, schwank(650), 0.08, 'bandpass', 0.7, { ...nah(k), an: 0.09, bis: 1700 }); },
   // Aufheben: Leben (warm, steigend), Fund (helles Glockenspiel), Waffe (schwer, Metall), Gerettet (zwei warme Töne)
   heil(k) {
+    if (!k._frei('heil', 0.7)) return;
     const o = { ziel: k.ui }, v = schwank(1, 0.02);
     [523, 659, 784].forEach((f, i) => k._ton('sine', f * v, f * v * 1.01, 0.22, 0.09, { ...o, bei: i * 0.055 }));
     k._stoss(0.35, 5200, 0.05, 'highpass', 0, { ...o, an: 0.05, bei: 0.05 });

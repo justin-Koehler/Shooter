@@ -108,6 +108,9 @@ export class Anzeige {
   }
 
   leben(held) {
+    const alles = held.leben + held.panzer;
+    if (this.alt.alles > 0 && alles - this.alt.alles > (held.max + held.panzerMax) * 0.04 && !this.alt.war0) { this.geheilt(); if (this.beiHeil) this.beiHeil(); }
+    this.alt.war0 = held.tot; this.alt.alles = alles;
     const au = Math.round(held.ausdauer / held.ausdauerMax * 100);
     if (this.alt.ausdauer !== au) { this.alt.ausdauer = au; this.e['ausdauer-balken'].style.width = au + '%'; }
     if (this.alt.leer !== held.erschoepft) { this.alt.leer = held.erschoepft; this.e.ausdauer.classList.toggle('leer', held.erschoepft); }
