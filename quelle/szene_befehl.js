@@ -77,7 +77,7 @@ export const BEFEHL = {
     A.children.filter((o) => o.isMesh).forEach((m) => { m.geometry.computeBoundingBox(); if (m.geometry.boundingBox.max.z < -0.4) { const h = new THREE.Mesh(m.geometry, glut); h.scale.setScalar(1.03); h.position.z = 0.018; klinge.push(h); } }); A.add(...klinge);
     const SCHEIN = rauch(c, 5, ['#ff8a2a', '#ffb84a', '#ff6a1a'], true), GF = schwarm(c, new THREE.TetrahedronGeometry(0.5, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 1.5, 0.5) }), 70, ['#ffd27a', '#ff8a2a']), st = Array.from({ length: 70 }, () => [r(), r(), r(), r()]);
     const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _k = new THREE.Vector3(), Y = new THREE.Vector3(0, 0, 1), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), e = new THREE.Euler(), q1V = new THREE.Vector3();
-    J.gesicht.russ(1);
+
     return {
       saetze: BEFEHL.worte.filter((q) => q.wer === 'funke'),
       anfang() { c.regie.requisite('ruine', () => ruine(c)); if (c.himmel.setzePhase && c.himmel.phase === 'prolog') c.himmel.setzePhase('invasion', 0); },
