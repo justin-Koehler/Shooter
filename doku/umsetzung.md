@@ -126,12 +126,15 @@ Infinity ist im Hauptmenü und über `?modus=infinity` spielbar, vorerst solo mi
 
 Grundlage ist das Sound- und Musikkonzept (`doku/sound-und-musik.md`), Abschnitte 2, 3, 10 und 24.
 
-- **Stücke.** `werkzeuge/musik.py` komponiert und rendert alles nach `musik/`. „The City That Broke“ (96 BPM, 2:20) läuft im Menü, „Run Back In“ (110 BPM, d-Moll, 16 Takte) im Spiel, in acht synchronen Spuren.
+- **Stand.** Version 2 nach Justins Hörurteil vom 30.12.2026: Melodie und Aufbau sind geblieben, Instrumente, Schlagzeug, Gitarren und Mischung sind neu.
+- **Stücke.** `werkzeuge/musik.py` rendert alles nach `musik/`. Noten: `musik_noten.py`, `musik_run.py`, `musik_thema.py`. Klang: `musik_klang.py`, Aufnahmen: `musik_instrumente.py` (lädt freie Aufnahmen einmal herunter).
+- **„The City That Broke“** (96 BPM, 2:20) läuft beim ersten Menü nach dem Laden, danach die ruhige Menüfassung `thema_menue.mp3` als nahtlose Schleife (80 s). `musik.menue({ vorspann: true })` startet das Hauptthema neu, `musik.themaZeit()` liefert die Sekunde für Bilder, die der Musik folgen: 0:12 Hochbahn, 0:25 Beat, 0:40 Funke, 0:55 Ballast, 1:00 Patch, 1:10 Bruch, 1:24,6 Stille, 1:25 Orchester, 1:40 Chor, 1:55 Klavier.
+- **„Run Back In“** (110 BPM, d-Moll, 16 Takte) hat acht synchrone Spuren und eine neunte für Bosse. Schlagzeug, Bass, Gitarre, Heldenmotiv und Orchester gibt es in zwei Fassungen, die alle acht Takte wechseln. Weißglut hat eine eigene Spur, ein großer Sieg und das Missionsende einen eigenen Ausklang (`run_schluss.mp3`).
 - **Musikdirektor** in `quelle/musikdirektor.js`, Daten in `quelle/musikdaten.js`. Ruhe, Gegner nah, Kampf, große Gruppe. Mehr setzt auf dem halben Takt ein, weniger auf dem ganzen. Weißglut, Kampfende und Rangaufstieg antworten auf der nächsten Achtel.
 - **Style-Rang** D bis PANTHEON wird aus Abschüssen und Kunststücken berechnet und ist bisher nur zu hören, nicht zu sehen. Die Schwellen sind Startwerte.
-- **Schwache Geräte** spielen zusammengefasste Spuren: Kartoffel 2, niedrig 3, mittel 5, hoch 7.
+- **Schwache Geräte** spielen zusammengefasste Spuren: Kartoffel 2, niedrig 3, mittel 5, hoch 7. Kartoffel und niedrig haben keine eigene Weißglut-Spur, nur den Schlag. Die zweiten Fassungen gibt es ganz auf hoch, auf mittel nur beim Schlagzeug.
 - **Alte Missionen** mit dem gesummten Lichterlied behalten `quelle/musik.js`. Fehlen die Dateien in `musik/`, springt sie ebenfalls ein.
-- **Offen.** Urteil eines Menschen zu Klang und Lautstärke, Musik für Ballast und Patch, eigene Bossstücke, Infinity-Eskalation, weitere Fassungen des Hauptthemas (Feuerwache, Fracture, Jazz, Finale).
+- **Offen.** Urteil eines Menschen zu Version 2, Musik für Ballast und Patch, eigene Bossstücke, Infinity-Eskalation, weitere Fassungen des Hauptthemas (Feuerwache, Fracture, Jazz, Finale).
 
 P1: Fracture-Klang (`quelle/fractureklang.js`: Bett, Glas, Impulse, kurz die normale Stadt direkt über einer Anomalie), Brooklyn-Einzelklänge von ihrer Seite plus Vögel, Fahrradklingel, Feuerleiter, Menü, Heldenwahl und Infinity-Karten (`quelle/menueklang.js`). Offen: Händler, Portale, Kartenfusion und Kartenseltenheiten gibt es im Spiel noch nicht, also auch keine Klänge dafür. Ungehört.
 
