@@ -57,7 +57,7 @@ export class Flakbild {
   }
 
   schritt(dt) {
-    if (!this.ballen.length) return;
+    this.netz.count = this.ballen.length ? N : 0; if (!this.ballen.length) return;
     const L = this.leben.array;
     for (let j = this.ballen.length - 1; j >= 0; j--) {
       const b = this.ballen[j]; b.t += dt;
