@@ -10,8 +10,12 @@ export function bohre(raum, p, n, extra = null, grenze = null) {
   L.hoch = R.hoch; for (let h = p.y - y0 + 0.05; h < R.hoch; h += 0.1) if (!raum.innen(p.x - nx * 0.15, y0 + h, p.z - nz * 0.15, extra)) { L.hoch = Math.max(0.6, h); break; }
   // bis dahin, wo es auf der anderen Seite frei ist
   const tx = -nz, tz = nx, voll = (a) => [-0.7, 0, 0.7].some((q) => [0.5, 1.2, 1.9].some((h) => raum.innen(p.x - nx * a + tx * q, y0 + h, p.z - nz * a + tz * q, extra)));
-  for (let a = 0.1; a <= R.tief; a += 0.2) { if ([0, 0.09, 0.18, 0.27, 0.36, 0.45].some((d) => voll(a + d)) || !weitGenug(raum, p.x - nx * (a + 0.4), y0, p.z - nz * (a + 0.4), extra)) continue; const x = p.x - nx * (a + 1), z = p.z - nz * (a + 1); if (!grenze || (x > grenze.x0 + 1 && x < grenze.x1 - 1 && z > grenze.z0 + 1 && z < grenze.z1 - 1)) { L.l = a; L.zu = false; } break; }
+  for (let a = 0.1; a <= R.tief; a += 0.2) { if ([0, 0.09, 0.18, 0.27, 0.36, 0.45].some((d) => voll(a + d)) || !weitGenug(raum, p.x - nx * (a + 0.4), y0, p.z - nz * (a + 0.4), extra)) continue; const x = p.x - nx * (a + 1), z = p.z - nz * (a + 1); if ((!grenze || (x > grenze.x0 + 1 && x < grenze.x1 - 1 && z > grenze.z0 + 1 && z < grenze.z1 - 1)) && !amRand(raum, p, x, z)) { L.l = a; L.zu = false; } break; }
   return L;
+}
+// Führt der Gang durch eine Randmauer der Karte? Dahinter ist nichts, dort bleibt jede Wand zu
+function amRand(raum, p, x, z) {
+  return raum.rand.some((b) => b.x1 > Math.min(p.x, x) - 0.5 && b.x0 < Math.max(p.x, x) + 0.5 && b.z1 > Math.min(p.z, z) - 0.5 && b.z0 < Math.max(p.z, z) + 0.5);
 }
 // so breit wie ein Körper und so eng gesetzt, dass zwischen zwei Rasterpunkten auch keine dünne Trennwand durchrutscht
 const KREUZ = [[0, 0]].concat(...[0.1, 0.19, 0.28].map((r) => [[r, 0], [-r, 0], [0, r], [0, -r]]));

@@ -10,6 +10,7 @@ export class Raum {
     this.marke = 0;
     this.loecher = [];   // holes for a while (Chalk's eraser, chalkloch.js): { x, z, y0, y1, nx, nz, w, l, zu }: from the face of a wall inwards along -n
     this.gruben = [];   // areas where the ground is lower than 0 (cellars, shafts): { x0, x1, z0, z1, tief }
+    this.rand = [];   // Randmauern der Karte: durch sie führt nie ein Loch
     for (const b of kaesten) this.dazu(b);
   }
 
@@ -33,6 +34,7 @@ export class Raum {
   }
 
   dazu(b) {
+    if (b.rand) this.rand.push(b);
     b._m = 0;
     const z = this.z;
     for (let ix = Math.floor(b.x0 / z); ix <= Math.floor(b.x1 / z); ix++) {
@@ -47,6 +49,7 @@ export class Raum {
 
   // takes a box out again (scenery that only stands for a while)
   raus(b) {
+    if (b.rand) this.rand = this.rand.filter((q) => q !== b);
     const z = this.z;
     for (let ix = Math.floor(b.x0 / z); ix <= Math.floor(b.x1 / z); ix++) for (let iz = Math.floor(b.z0 / z); iz <= Math.floor(b.z1 / z); iz++) { const a = this.gitter.get(ix * 4096 + iz), i = a ? a.indexOf(b) : -1; if (i >= 0) a.splice(i, 1); }
   }
