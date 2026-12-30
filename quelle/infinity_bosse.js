@@ -8,7 +8,7 @@ import { karte } from './infinity_karten.js';
 import { mauern, zugStoss } from './infinitykoop.js';
 
 export const BOSS = {
-  schrott: { name: 'THE SCRAP KING', titel: 'Wears whatever does not run away', art: 'brecher', leben: 2400, ruestung: 300, gross: 1.35, tipp: 'Shoot the magnets' },
+  schrott: { name: 'THE SCRAP KING', titel: 'Wears whatever does not run away', art: 'breacher', leben: 2400, ruestung: 300, gross: 1.5, tipp: 'Shoot the magnets' },
   schaffner: { name: 'THE CONDUCTOR', titel: 'Next stop: nowhere', art: 'commander', leben: 8000, ruestung: 400, gross: 1.7, tipp: 'Fight him from a train roof' },
   architekt: { name: 'THE ARCHITECT', titel: 'This street was a draft', art: 'engineer', leben: 13500, ruestung: 600, gross: 1.75, tipp: 'Watch the ground' },
   echo: { name: 'THE ECHO', titel: 'You, if you had never stopped', art: 'trooper', leben: 19000, ruestung: 800, gross: 1.06, tipp: 'It has your own cards' },

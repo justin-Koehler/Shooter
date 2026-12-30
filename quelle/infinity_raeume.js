@@ -134,7 +134,7 @@ export const RAUM = {
   anomalie: {
     start(L, M) {
       const N = Object.keys(REGELN).filter((r) => r !== 'axt' || L.P.regeln.held === 'funke'); M.regel = N[(L.P.regeln.seed + L.P.welle * 7) % N.length]; const R = REGELN[M.regel]; L.A.banner(R.name, R.text, 4, 'rot'); L.A.ziel(R.text);
-      if (M.regel === 'axt') { L.d.hand && L.d.hand('axt'); L.P.drops = L.P.drops.map((f) => f.map((a) => (a === 'spaeher' || a === 'marksman' ? 'laeufer' : a))); }   // nobody out of the axe's reach
+      if (M.regel === 'axt') { L.d.hand && L.d.hand('axt'); L.P.drops = L.P.drops.map((f) => f.map((a) => (a === 'marksman' || a === 'screamer' ? 'trooper' : a))); }   // nobody out of the axe's reach
     },
     schritt(L, M, pl, dt, lebend) {
       const d = L.d, k = d.spieler.k, b = d.blaster;

@@ -87,7 +87,7 @@ export function baueBallast(c) {
     },
     nachwelle: (e) => { klang.erdstoss(false); beben(0.25); welle(e.radius, 15, 5, WARM); },
     schiene: (e) => {
-      bild.schiene(e.f); if (klang.ctx) klang.wumms(0.7 + 0.6 * e.f, 0.7); klang.schwung(true); beben(0.2 + 0.5 * e.f); spieler.fovKick = 3 + 5 * e.f;
+      bild.schiene(e.f); klang.schwung(true); beben(0.2 + 0.5 * e.f); spieler.fovKick = 3 + 5 * e.f;
       const t = getroffen(gefecht.nahkampf(spieler.gier, e.reichweite, e.schaden, e.stoss, false, 3 + 3 * e.f), e.f > 0.6);
       if (e.f > 0.6) { klang.erdstoss(true); c.halt(t.length ? 0.07 : 0); if (t.length) b.einschlag(e.tempo); }
       // geschleudert: die ganze Straße hinunter, reißt andere mit
