@@ -68,13 +68,15 @@ test('Blaster und beide Hände sind als Modelle auf oberster Ebene vorhanden', (
   }
 });
 
-test('Rifle (node blaster) has the children schlitten, kern, glut, heiss and muendung', () => {
+test('Gewehr hat alle Kinder, die das Spiel bewegt oder leuchten lässt; Zelle 0 sitzt vorn', () => {
   const b = knoten('blaster');
-  assert.deepEqual(kinder(b).map((k) => k.name).sort(), ['glut', 'heiss', 'kern', 'muendung', 'schlitten']);
+  assert.deepEqual(kinder(b).map((k) => k.name).sort(), ['glut', 'heiss', 'kern', 'magazin', 'muendung', 'schlitten', 'visier', 'zelle_0', 'zelle_1', 'zelle_2', 'zelle_3', 'zelle_4', 'zelle_5']);
   assert.ok(kind(b, 'heiss').mesh !== undefined, 'hot metal: only these spots glow with heat');
   assert.ok(kind(b, 'glut').mesh !== undefined, 'heat parts');
   assert.ok(kind(b, 'schlitten').mesh !== undefined);
   assert.ok(kind(b, 'kern').mesh !== undefined);
+  for (let i = 0; i < 5; i++) assert.ok(ort(kind(b, 'zelle_' + i))[0] > ort(kind(b, 'zelle_' + (i + 1)))[0]);
+  assert.ok(ort(kind(b, 'visier'))[1] > ort(kind(b, 'muendung'))[1] + 0.05, 'Visier über dem Lauf');
 });
 
 test('muendung ist ein leerer Punkt vorn auf der Laufachse', () => {
@@ -99,26 +101,24 @@ test('kern leuchtet: nur Materialien lichtkern_…', () => {
 test('alle Materialnamen haben die Form <art>_<rrggbb>', () => {
   for (const m of g.materials) assert.match(m.name, /^[a-z]+_[0-9a-f]{6}$/);
   const alle = new Set(g.materials.map((m) => m.name));
-  for (const n of ['panzer_2b2e33', 'metall_9aa0a8', 'gummi_1a1b1d', 'gummi_1c1d20', 'lichtkern_3fd0ff']) assert.ok(alle.has(n), n + ' fehlt');
-  // genau eine Akzentfarbe: Heldenrot, kein Heldenblau
-  assert.ok(alle.has('panzer_c8102e') && !alle.has('panzer_1c3f94'));
+  for (const n of ['panzer_2a2d33', 'panzer_dccba6', 'lichtkern_3fe0d0', 'lichtglut_ff7a1a', 'matt_f0701c']) assert.ok(alle.has(n), n + ' fehlt');   // cremeweiß, dunkler Rahmen, türkise Zellen, oranger Ärmel
 });
 
 test('Dreiecksgrenzen', () => {
   const zahl = { blaster: dreiecke(knoten('blaster')), hand_r: dreiecke(knoten('hand_r')), hand_l: dreiecke(knoten('hand_l')) };
   for (const v of Object.values(zahl)) assert.ok(Number.isInteger(v) && v > 300, 'Dreieckszahl ' + v);
-  assert.ok(zahl.blaster <= 7000, 'Gewehr samt Kindern: ' + zahl.blaster);
-  assert.ok(zahl.hand_r <= 2200, 'hand_r: ' + zahl.hand_r);
-  assert.ok(zahl.hand_l <= 2200, 'hand_l: ' + zahl.hand_l);
+  assert.ok(zahl.blaster <= 7500, 'Gewehr samt Kindern: ' + zahl.blaster);
+  assert.ok(zahl.hand_r <= 2600, 'hand_r: ' + zahl.hand_r);
+  assert.ok(zahl.hand_l <= 2600, 'hand_l: ' + zahl.hand_l);
 });
 
-test('Rifle size: barrel to +x, origin in the grip, stock and hose behind', () => {
+test('Gewehr: Lauf nach +x, Ursprung im Griff, Schaft hinten', () => {
   const b = grenzen(knoten('blaster'));
   assert.ok(b.min[0] >= -0.55 && b.min[0] < -0.3, 'hinten (Schlauch): ' + b.min[0]);
   assert.ok(b.max[0] <= 0.7 && b.max[0] > 0.6, 'vorn: ' + b.max[0]);
   assert.ok(b.max[0] - b.min[0] > 1.0 && b.max[0] - b.min[0] < 1.25, 'Länge');
   assert.ok(b.min[1] < -0.04 && b.max[1] > 0.1 && b.max[1] - b.min[1] < 0.45, 'Höhe: Griff und Schlauch unter, Lauf über dem Ursprung');
-  assert.ok(b.min[2] > -0.2 && b.max[2] < 0.06, 'Breite: nur der Schlauch geht nach links');
+  assert.ok(b.min[2] > -0.07 && b.max[2] < 0.07, 'schmal: ' + b.min[2] + ' ' + b.max[2]);
 });
 
 test('Schlitten is the bolt cover over the ejection port, about 9 cm, origin in its middle', () => {
@@ -137,8 +137,8 @@ test('Schlitten is the bolt cover over the ejection port, about 9 cm, origin in 
 test('Hände: rechter Unterarm nach hinten-unten-rechts, linker nach hinten-unten-links', () => {
   const r = grenzen(knoten('hand_r')), l = grenzen(knoten('hand_l'));
   assert.ok(r.min[0] < -0.3 && r.min[1] < -0.2 && r.max[2] > 0.15, 'rechts: ' + JSON.stringify(r));
-  // the left forearm comes into view from the left like a bent arm (not long and straight from the middle of the picture)
-  assert.ok(l.min[1] < -0.2 && l.min[2] < -0.4 && l.min[0] > 0.1 && l.min[0] < 0.2, 'links: ' + JSON.stringify(l));
+  // der linke Unterarm kommt vom Betrachter unten links ins Bild, wie auf dem Konzeptbild
+  assert.ok(l.min[1] < -0.2 && l.min[2] < -0.25 && l.min[0] < 0, 'links: ' + JSON.stringify(l));
   // rechte Hand am Griff (um den Ursprung), linke weit vorn am Handschutz (um x = 0,39)
   assert.ok(r.max[0] > 0.03 && r.max[0] < 0.12);
   assert.ok(l.max[0] > 0.38 && l.max[0] < 0.445, 'linke Hand vorn am Handschutz, hinter dem roten Kragen: ' + l.max[0]);

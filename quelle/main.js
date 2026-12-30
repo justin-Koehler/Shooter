@@ -1793,7 +1793,7 @@ async function start() {
         anzeige.superkraft(st / FUNKE.zellen.anzahl * 100, brenner.bereit, brenner.weiss ? st / FUNKE.zellen.anzahl : 0, 'Q');
         if (anzeige.zellen) anzeige.zellen(st, brenner.weiss ? 'aktiv' : brenner.bereit ? 'bereit' : 'laden');
         $('hud').classList.toggle('zielt', zielt); $('t-schild').classList.toggle('aktiv', zielt);
-        schuss.zellen(st, brenner.weiss ? 'aktiv' : brenner.bereit ? 'bereit' : 'laden', dt); zeigeAbprall();
+        schuss.zielt = zielt; schuss.zellen(st, brenner.weiss ? 'aktiv' : brenner.bereit ? 'bereit' : 'laden', dt); zeigeAbprall();
       } else anzeige.superkraft(sk.ladung, sk.bereit, sk.aktiv > 0 ? sk.aktiv / sk.dauer : 0, handy ? '!' : 'Q');
     }
     klang.regen(wetter.regen);
