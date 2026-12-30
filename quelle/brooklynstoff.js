@@ -25,7 +25,7 @@ export function bauStoff() {
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uStufe = STUFE; sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uFenster = GM.uFenster; sh.uniforms.uAnteil = GM.uAnteil; sh.uniforms.uWind = WIND; sh.uniforms.uInnen = INNEN;
     // cloth of the awnings breathes in the wind
-    sh.vertexShader = 'uniform float uWind;\n' + WELT_V(sh.vertexShader).replace('vStoff = aStoff;', 'vStoff = aStoff; if ( aStoff > 11.5 && aStoff < 12.5 ) transformed.y += ( sin( uWind * 1.7 + position.x * 1.1 + position.z * 1.7 ) + 0.5 * sin( uWind * 3.9 + position.z * 4.0 ) ) * 0.018;');
+    sh.vertexShader = 'uniform float uWind;\n' + WELT_V(sh.vertexShader).replace('vStoff = aStoff;', 'vStoff = aStoff; if ( aStoff > 11.5 && aStoff < 12.5 ) transformed.y += ( sin( uWind * 1.7 + position.x * 1.1 + position.z * 1.7 ) + 0.5 * sin( uWind * 3.9 + position.z * 4.0 ) ) * ( 0.022 + 0.018 * sin( uWind * 0.37 + position.z * 0.1 ) );');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       flat varying float vStoff; varying vec3 vWP; varying vec3 vWN; uniform float uFenster, uAnteil;
       const float RAUH[ 14 ] = float[ 14 ]( 0.92, 0.78, 0.8, 0.5, 0.52, 0.1, 1.0, 0.95, 0.85, 0.9, 1.0, 0.95, 0.9, 0.88 ); const float METALL[ 14 ] = float[ 14 ]( 0.0, 0.0, 0.0, 0.12, 0.35, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 );
@@ -119,7 +119,7 @@ export function grundStoff() {
             a = laub( q, a, smoothstep( 1.0, 0.1, s ) * 0.5 * nah * smoothstep( 0.3, 0.6, gross + 0.2 ) );
           }
           { float rs = riss( q ); a = mix( a, vec3( 0.03, 0.035, 0.06 ), rs * 0.8 );   // some cracks glow gold, with a violet breath beside them
-            float gl = smoothstep( 0.5, 0.62, rz( q * 0.06 + 31.0 ) ) * uStufe; risslicht = vec3( 1.5, 0.75, 0.16 ) * rs * gl * smoothstep( 0.4, 0.62, mittel ); }
+            float gl = smoothstep( 0.5, 0.62, rz( q * 0.06 + 31.0 ) + 0.25 * max( uStufe - 1.0, 0.0 ) ) * uStufe * smoothstep( 0.55, 0.9, uStufe ); risslicht = vec3( 1.5, 0.75, 0.16 ) * rs * gl * smoothstep( 0.4, 0.62, mittel ); }
           if ( stoff == 0 ) c = a;
           else if ( stoff < 5 ) { float ab = rz( q * 5.2 + 2.0 ) * 0.5 + fein * 0.26 + mittel * 0.3 + 0.07 * spur; c = mix( c * mix( 1.0, 0.82, smoothstep( 0.5, 0.52, ab ) ), a * 1.07, smoothstep( 0.625, 0.635, ab ) ); }   // paint: fresh, dirty, gone (first where wheels run)
           else if ( stoff == 8 ) {   // repair patch: own tone, lighter cut edge, dark seam of bitumen
