@@ -8,11 +8,11 @@ import { karte } from './infinity_karten.js';
 
 export const BOSS = {
   schrott: { name: 'THE SCRAP KING', titel: 'Wears whatever does not run away', art: 'brecher', leben: 3600, ruestung: 600, gross: 1.35, tipp: 'Shoot the magnets' },
-  schaffner: { name: 'THE CONDUCTOR', titel: 'Next stop: nowhere', art: 'commander', leben: 6200, ruestung: 400, gross: 1.7, tipp: 'Fight him from a train roof' },
-  architekt: { name: 'THE ARCHITECT', titel: 'This street was a draft', art: 'engineer', leben: 10500, ruestung: 600, gross: 1.75, tipp: 'Watch the ground' },
-  echo: { name: 'THE ECHO', titel: 'You, if you had never stopped', art: 'trooper', leben: 16000, ruestung: 800, gross: 1.06, tipp: 'It has your own cards' },
+  schaffner: { name: 'THE CONDUCTOR', titel: 'Next stop: nowhere', art: 'commander', leben: 8000, ruestung: 400, gross: 1.7, tipp: 'Fight him from a train roof' },
+  architekt: { name: 'THE ARCHITECT', titel: 'This street was a draft', art: 'engineer', leben: 13500, ruestung: 600, gross: 1.75, tipp: 'Watch the ground' },
+  echo: { name: 'THE ECHO', titel: 'You, if you had never stopped', art: 'trooper', leben: 19000, ruestung: 800, gross: 1.06, tipp: 'It has your own cards' },
 };
-const ROT = [1.5, 0.3, 0.15], GOLD = [1.5, 1.1, 0.3], VIOLETT = [0.9, 0.4, 1.5], ZONEN_MAX = 40;
+const ROT = [1.5, 0.3, 0.15], GOLD = [1.5, 1.1, 0.3], VIOLETT = [0.9, 0.4, 1.5], ZONEN_MAX = 40, FARBE = new Map([[ROT, 0xff3b20], [GOLD, 0xffb020], [VIOLETT, 0xa45cff]]);
 const hyp = Math.hypot;
 
 // what the echo learns from the player: groups of cards → an attack
@@ -30,7 +30,7 @@ export class Kampf {
   constructor(L, wer, n) {
     this.L = L; this.wer = wer; const d = L.d, B = this.B = BOSS[wer], q = L._ort(12, 20), f = L.P.plan.leben * (n > 30 ? 1.4 : 1);
     const g = this.g = d.gefecht.setze(B.art, q.x, q.z, { figur: d.figur(wer) });
-    g.a = { ...g.a, r: g.a.r * Math.min(1.4, B.gross), h: g.a.h * B.gross, ruestung: 0, schaden: g.a.schaden * 1.3, tempo: g.a.tempo * (wer === 'echo' ? 1.5 : 1.1) }; g.k.r = g.a.r; g.k.h = g.a.h;
+    g.a = { ...g.a, r: g.a.r * Math.min(1.4, B.gross), h: g.a.h * B.gross, ruestung: 0, schaden: g.a.schaden * (wer === 'echo' ? 0.8 : 1.3), tempo: g.a.tempo * (wer === 'echo' ? 1.5 : 1.1) }; g.k.r = g.a.r; g.k.h = g.a.h;
     Object.assign(g, { welleN: n, geprueft: true, elite: B.name, zurueckGewesen: true, teile: null, gewarnt: true, leben: Math.round(B.leben * f), ruestung: Math.round(B.ruestung * f) }); g.max = g.leben; this.voll = g.ruestung;
     g.regel = () => this._regel();
     this.t = 0; this.uhr = 4; this.nr = 0; this.zonen = []; this.zuletzt = 0; this.alt = g.leben + g.ruestung; this.phase = 1; this.magnete = []; this.bau = []; this.zug = null; this.spaet = [];
@@ -47,7 +47,7 @@ export class Kampf {
   }
   anzeige() { const g = this.g; return g.leben > 0 ? { name: this.B.name, titel: this.B.titel, g: { max: g.max, leben: g.leben, ruestung: g.ruestung, a: { ruestung: Math.max(this.voll, g.ruestung) } }, zuletzt: this.zuletzt, zustand: this.offen > 0 ? 'taumelt' : 'kampf', haltung: this.magnete.length ? this.magnete.length * 25 : 0, haltungMax: 100, phase: this.phase } : null; }
   // a warning on the ground, then the blow
-  zone(x, z, r, uhr, schaden, farbe = ROT) { if (this.zonen.length >= ZONEN_MAX) return; this.zonen.push({ x, z, r, uhr, schaden }); this.L.d.zone(x, z, r, farbe, uhr); }
+  zone(x, z, r, uhr, schaden, farbe = ROT) { if (this.zonen.length >= ZONEN_MAX) return; this.zonen.push({ x, z, r, uhr, schaden }); this.L.d.bild.gefahr(x, z, r, uhr, FARBE.get(farbe)); }
   _zonen(dt) {
     const d = this.L.d, k = d.spieler.k;
     for (let i = this.zonen.length - 1; i >= 0; i--) {
@@ -100,14 +100,14 @@ export class Kampf {
     const achse = this.nr % 2 ? 'x' : 'z', M = d.mitte, mitte = achse === 'x' ? M[0] : M[1], quer = achse === 'x' ? k.z : k.x, r = Math.random() < 0.5 ? 1 : -1;
     this.haelt = this.nr % 2 === 0 || this.phase === 2 && this.nr % 3 === 0; K.gleise(achse, quer, mitte, true, this.haelt ? 0x3ddc84 : 0xff3b30); L.K.warnung(0); L.A.hinweis(this.haelt ? 'This train stops – get on!' : 'Off the rails!', 1.7);
     this.spaeter(1.7, () => { if (this.g.leben <= 0) return; const z = K.zugAn(achse, quer, mitte, r); z.mitte = mitte; this.halt = achse === 'x' ? k.x + 14 * r : k.z + 14 * r; this.haltUhr = 6; d.klang.donner && d.klang.donner(0.4); });
-    for (let i = -4; i <= 4; i++) d.zone(achse === 'x' ? mitte + i * 9 : quer, achse === 'x' ? quer : mitte + i * 9, 1.9, this.haelt ? [0.3, 1.4, 0.6] : ROT, 1.6);
+    for (let i = -4; i <= 4; i++) d.bild.gefahr(achse === 'x' ? mitte + i * 9 : quer, achse === 'x' ? quer : mitte + i * 9, 2, 1.7, this.haelt ? 0x3ddc84 : 0xff3b20);
     if (this.phase === 2) for (let i = 0; i < 3; i++) this.zone(k.x + (Math.random() - 0.5) * 12, k.z + (Math.random() - 0.5) * 12, 2.6, 2.2 + i * 0.4, 20);
     this.uhr = this.phase === 2 ? 4.5 : 6;
   }
 
   // --- the Architect
   _wand(x, z, w, d, h, dauer) {
-    const K = this.L.d.kulisse, b = K.kasten(x, 0, z, w, 0.05, d, { farbe: 0x7a6bd0, rand: 0xffc53d, art: 'beton' }); K.hebe(b, 0.02); this.bau.push({ b, h, t: -0.8, dauer }); this.L.d.zone(x, z, Math.max(w, d) / 2 + 0.3, VIOLETT, 0.8);
+    const K = this.L.d.kulisse, b = K.kasten(x, 0, z, w, 0.05, d, { farbe: 0x7a6bd0, rand: 0xffc53d, art: 'beton' }); K.hebe(b, 0.02); this.bau.push({ b, h, t: -0.8, dauer }); this.L.d.bild.gefahr(x, z, Math.max(w, d) / 2 + 0.3, 0.8, 0xa45cff);
   }
   _architekt(dt, dran) {
     const L = this.L, d = L.d, k = d.spieler.k, g = this.g, K = d.kulisse;
@@ -139,11 +139,11 @@ export class Kampf {
     const L = this.L, d = L.d, k = d.spieler.k, g = this.g, S = d.gefecht.schlacht, E = this;
     if (this.sonne) {   // the hunting sun
       const s = this.sonne, l = hyp(k.x - s.x, k.z - s.z) || 1, v = Math.min(l, 4.6 * dt); s.x += (k.x - s.x) / l * v; s.z += (k.z - s.z) / l * v; d.bild.feindSonne(s);
-      if (l < 2.6 && k.y < 3 && (s.takt = (s.takt || 0) - dt) <= 0) { s.takt = 0.4; d.schade(7, s.x, s.z); } if ((s.uhr -= dt) <= 0) { this.sonne = null; d.bild.feindSonne(null); }
+      if (l < 2.6 && k.y < 3 && (s.takt = (s.takt || 0) - dt) <= 0) { s.takt = 0.4; d.schade(5, s.x, s.z); } if ((s.uhr -= dt) <= 0) { this.sonne = null; d.bild.feindSonne(null); }
     }
     if (this.wurf) {   // your axe, out and back
       const w = this.wurf, zx = w.heim ? g.k.x : w.zx, zz = w.heim ? g.k.z : w.zz, l = hyp(zx - w.x, zz - w.z) || 1, v = Math.min(l, 19 * dt); w.x += (zx - w.x) / l * v; w.z += (zz - w.z) / l * v; d.bild.feindAxt(w);
-      if (hyp(k.x - w.x, k.z - w.z) < 1.3 && k.y < 2 && !(w.pause > 0)) { w.pause = 0.8; d.schade(26, w.x, w.z); } w.pause = (w.pause || 0) - dt;
+      if (hyp(k.x - w.x, k.z - w.z) < 1.3 && k.y < 2 && !(w.pause > 0)) { w.pause = 0.8; d.schade(20, w.x, w.z); } w.pause = (w.pause || 0) - dt;
       if (l < 0.6) { if (w.heim) { this.wurf = null; d.bild.feindAxt(null); } else w.heim = true; }
     }
     if (this.sprint > 0) { this.sprint -= dt; const s = this.richtung; g.tempo = 15; d.raum.bewege(g.k, s.x * 15 * dt, s.z * 15 * dt, dt, d.gefecht.extra); if ((this.feuerWeg = (this.feuerWeg || 0) - dt) <= 0) { this.feuerWeg = 0.08; const f = S.feuerfeld(g.k.x, g.k.z, 1.1, 4); f.feind = true; L.P.wunder.feuer.push(f); } if (hyp(k.x - g.k.x, k.z - g.k.z) < 1.6 && !(this.stossUhr > 0)) { this.stossUhr = 1; d.schade(28, g.k.x, g.k.z); } if (this.sprint <= 0) g.gesteuert = false; }
@@ -153,11 +153,11 @@ export class Kampf {
     L.A.hinweis(KOENNEN[was].ruf, 1.5); d.zone(g.k.x, g.k.z, 2.4, VIOLETT, 0.8); L.K.warnung(0);
     if (was === 'kugeln') for (let w = 0; w < 2 + E.phase; w++) this.spaeter(0.8 + w * 0.45, () => { if (g.leben <= 0) return; const a0 = Math.atan2(k.z - g.k.z, k.x - g.k.x); for (let i = -3; i <= 3; i++) S.geschosse.push({ x: g.k.x, y: g.k.y + 1.35, z: g.k.z, vx: Math.cos(a0 + i * 0.13) * 26, vy: (k.y + 1 - g.k.y - 1.35) / l * 26, vz: Math.sin(a0 + i * 0.13) * 26, schaden: 8 * S.staerke, art: 'bolzen', rest: 2.4, farbe: 1 }); });
     if (was === 'sonne') { this.sonne = { x: g.k.x, z: g.k.z, uhr: 7 }; }
-    if (was === 'tanks') for (let i = 0; i < 4 + 2 * E.phase; i++) { const w = i * 1.7; this.zone(k.x + Math.cos(w) * (i ? 4.5 : 0), k.z + Math.sin(w) * (i ? 4.5 : 0), 3.1, 1.2 + i * 0.16, 26, GOLD); }
+    if (was === 'tanks') for (let i = 0; i < 4 + 2 * E.phase; i++) { const w = i * 1.7; this.zone(k.x + Math.cos(w) * (i ? 4.5 : 0), k.z + Math.sin(w) * (i ? 4.5 : 0), 3.1, 1.3 + i * 0.18, 20, GOLD); }
     if (was === 'axt') this.spaeter(0.7, () => { if (g.leben > 0) this.wurf = { x: g.k.x, z: g.k.z, y: 1.2, zx: k.x + dx * 6, zz: k.z + dz * 6 }; });
     if (was === 'sturm') this.spaeter(0.8, () => { if (g.leben <= 0) return; const m = hyp(k.x - g.k.x, k.z - g.k.z) || 1; this.richtung = { x: (k.x - g.k.x) / m, z: (k.z - g.k.z) / m }; this.sprint = Math.min(1.4, (m + 5) / 15); g.gesteuert = true; });
     this.offen = 2.2;   // while it copies you it is open
-    this.uhr = this.phase === 2 ? 3.4 : 4.6;
+    this.uhr = this.phase === 2 ? 4.2 : 5.2;
   }
   weg() { const d = this.L.d; for (const m of this.magnete) this.L._dingWeg(m.id); this.magnete = []; d.bild.baender([], this.g); d.bild.schrott(null, 0); d.bild.feindSonne(null); d.bild.feindAxt(null); d.kulisse.leeren(); }
 }

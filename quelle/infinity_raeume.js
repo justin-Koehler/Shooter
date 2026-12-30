@@ -1,6 +1,5 @@
 // FRACTURE: the rooms that bring their own rules (infinityspiel.js runs the simple ones). Each: start(L, M, pl), schritt(L, M, pl, dt,
 // alive), text(M, pl, alive) for the HUD, optional weg(L, M). L: InfinityLauf, M: the room's state. A room ends with L._geschafft().
-import { HOCH } from './infinity_kulisse.js';
 import { PORTALE } from './infinity.js';
 
 const ROT = [1.4, 0.3, 0.15], GELB = [1, 0.75, 0.2], TUERKIS = [0.2, 1, 0.9], s = (x) => Math.max(0, Math.ceil(x));
@@ -10,6 +9,11 @@ const tor = (q, art, name, text) => ({ ...q, farbe: PORTALE.blau.farbe, zeilen: 
 const verpasst = (L, titel) => { L.P.lohn.misslungen = true; L.A.banner(titel, 'Only a plain card this time', 2.6, 'rot'); L._abschalten(); };
 
 export const DUELLE = ['bulwark', 'breacher', 'marksman', 'warden', 'commander'];
+// the way of the parkour through Brooklyn: [x, height, z, …]. Tracks 8.2 m, barber 12.1 m, corner house 18.8 m (brooklynplan.js)
+export const WEG = {
+  brocken: [[12.2, 9.3, 9.5], [6.2, 10.4, 6], [0.2, 11.4, 2.6], [-3.6, 13.2, -7.6], [1.6, 14.3, -12], [2.2, 15.5, -18.4], [-0.6, 16.7, -23.8], [-4.6, 17.8, -19.4]],
+  ringe: [[14.5, 8.2, 42], [16.4, 8.2, 27, 'RUN'], [6.2, 10.4, 6, 'JUMP'], [-13, 12.1, -2, 'ROOF'], [1.6, 14.3, -12, 'UP'], [-15, 18.8, -20, 'TOP'], [-24, 8.2, -40, 'LEAP'], [-50, 8.2, -40, 'FINISH']],
+};
 export const REGELN = {   // the anomalies
   leicht: { name: 'Low gravity', text: 'You weigh a third – and so do they' },
   knall: { name: 'Everything explodes', text: 'Every robot leaves a bomb behind' },
@@ -22,7 +26,7 @@ export const RAUM = {
   jagd: {
     start(L, M, pl) {
       const q = L._ort(12, 20), g = M.g = L.neu('trooper', q.x, q.z, { figur: L.d.figur('laeufer') });
-      Object.assign(g, { gesteuert: true, zustand: 'jagt', elite: 'The Runner', geprueft: true, ruestung: 0, zurueckGewesen: true }); g.leben = g.max = Math.round(620 * pl.leben);
+      Object.assign(g, { gesteuert: true, zustand: 'jagt', elite: 'The Runner', geprueft: true, ruestung: 0, zurueckGewesen: true }); g.leben = g.max = Math.round(720 * pl.leben);
       M.frist = 60; M.bombe = 3; M.stolpert = 0; M.stufe = 3; for (let i = 0; i < 2 + pl.wache; i++) { const p = L._ort(10, 22); L.neu('trooper', p.x, p.z); }
       L.A.banner('THE RUNNER', 'It carries your card. Do not lose it', 3, 'rot');
     },
@@ -46,7 +50,7 @@ export const RAUM = {
   },
   // from rift to rift while the ground behind you falls away
   flucht: {
-    start(L, M) { M.n = 0; M.alle = 5; M.brennt = 0; M.ruhig = 0; RAUM.flucht._tor(L, M); L.K.warnung(0); },
+    start(L, M) { M.n = 0; M.alle = 5 + Math.min(4, Math.floor(L.P.welle / 6)); M.zuSpaet = 0; M.brennt = 0; M.ruhig = 0; RAUM.flucht._tor(L, M); L.K.warnung(0); },
     _tor(L, M) {
       const k = L.d.spieler.k; let b = null, bw = 1e9;
       for (let i = 0; i < 8; i++) { const q = L._ort(2, 32), w = Math.abs(weit(q, k) - 27); if (w < bw) { bw = w; b = q; } }
@@ -56,8 +60,8 @@ export const RAUM = {
     schritt(L, M, pl, dt) {
       const k = L.d.spieler.k, d = L.d; if (!M.offen) { if (!d.gefecht.lebend()) L._geschafft(); return; }
       M.frist -= dt;
-      if ((L.P.markeUhr -= dt) <= 0) { L.P.markeUhr = 0.35; const f = 1 - Math.max(0, M.frist) / M.ganz; d.zone(M.von.x, M.von.z, 3 + f * weit(M, M.von) * 0.9, ROT, 0.5); }
-      if (M.frist <= 0) { if ((M.brennt -= dt) <= 0) { M.brennt = 0.5; d.schade(6, M.von.x, M.von.z); d.knallBild(k.x + (Math.random() - 0.5) * 8, k.z + (Math.random() - 0.5) * 8, 3); } M.spaet = true; }
+      if ((L.P.markeUhr -= dt) <= 0) { L.P.markeUhr = 0.35; const f = 1 - Math.max(0, M.frist) / M.ganz; d.bild.gefahr(M.von.x, M.von.z, 3 + f * weit(M, M.von) * 0.9, 0.4, 0xff3b20); }
+      if (M.frist <= 0) { if ((M.brennt -= dt) <= 0) { M.brennt = 0.5; d.schade(6, M.von.x, M.von.z); d.knallBild(k.x + (Math.random() - 0.5) * 8, k.z + (Math.random() - 0.5) * 8, 3); } M.spaet = true; if ((M.zuSpaet += dt) > 12) { M.offen = false; d.bild.portale([]); verpasst(L, 'Pulled out at the last second'); return; } }
       if (weit(M, k) < 2 && k.y < 4) {
         L.K.marker(true); L.H(8); if (++M.n >= M.alle) { M.offen = false; M.frist = 0; if (M.spaet) L.P.lohn.misslungen = true; else L._scherben(12); d.bild.portale([]); L._fertig('You made it', M.spaet ? 'Singed, but alive' : 'Not a scratch from the collapse'); L._abschalten(); } else RAUM.flucht._tor(L, M);
       }
@@ -77,24 +81,22 @@ export const RAUM = {
     },
     text: (M) => `Targets ${3 - M.ziele.filter((g) => g.leben > 0).length} / 3`,
   },
-  // four wagons in the tunnel between the worlds
+  // on the roofs of a subway train that drives over Fulton Avenue and brakes above the crossing (Brooklyn only: d.bahn, its railway line)
   zug: {
-    start(L, M, pl) {
-      const d = L.d, [x, z] = d.mitte, K = d.kulisse; M.zurueck = { x: d.spieler.k.x, z: d.spieler.k.z }; K.huelle('tunnel', x, z); M.x0 = x; M.z0 = z; M.fern = true;
-      for (let i = 0; i < 4; i++) {
-        const m = x - 19.5 + i * 13; K.kasten(m, HOCH - 1.2, z, 11.6, 1.2, 4.6, { farbe: i % 2 ? 0x8c3a2e : 0x35528f, rand: 0xffc53d });
-        for (const s of [-1, 1]) K.kasten(m, HOCH, z + s * 2.3, 11.6, 0.55, 0.14, { farbe: 0x222c44 });
-        if (i) { const s = i % 2 ? 1 : -1; K.kasten(m - 1.5, HOCH, z + s * 0.9, 2.2, 1.5, 1.7, { farbe: 0xc98a3a, art: 'holz' }); K.kasten(m + 3, HOCH, z - s * 1.1, 1.6, 1.2, 1.6, { farbe: 0x4f6f63 }); }
-      }
-      d.versetze(x - 24, HOCH + 0.1, z, -Math.PI / 2);
+    start(L, M) {
+      const d = L.d, K = d.kulisse; M.zurueck = { x: d.spieler.k.x, z: d.spieler.k.z }; M.fern = true; M.halt = 298; K.bahnAn(d.bahn, 181);
+      RAUM.zug._hin(L);
       const W = L.P.welle < 6 ? ['trooper', 'laeufer', 'trooper', 'laeufer', 'trooper', 'trooper'] : L.P.welle < 14 ? ['trooper', 'trooper', 'bulwark', 'trooper', 'engineer', 'breacher', 'trooper'] : ['trooper', 'bulwark', 'trooper', 'warden', 'trooper', 'breacher', 'marksman', 'trooper'];
-      M.robos = W.map((a, i) => { const w = 1 + Math.floor(i * 3 / W.length), g = L.neu(a, x - 19.5 + w * 13 + (i % 3) * 2.6 - 1.5, z + (i % 2 ? 0.6 : -0.6)); g.k.y = HOCH + 0.1; g.zustand = 'jagt'; g.wagen = w; return g; });
+      M.robos = W.map((a, i) => { const w = 1 + Math.floor(i * 3 / W.length), q = K.wagenOrt(w, (i % 3) * 3 - 3, i % 2 ? 0.7 : -0.7), g = L.neu(a, q.x, q.z); g.k.y = q.y; g.zustand = 'jagt'; g.wagen = w; return g; });
+      L.A.banner('ALL ABOARD', 'Clear the roofs. Do not fall off', 2.6, 'blau');
     },
+    _hin(L) { const q = L.d.kulisse.wagenOrt(0, -3.5); L.d.versetze(q.x, q.y + 0.1, q.z, -Math.PI / 2 - q.w); },
     schritt(L, M, pl, dt, lebend) {
-      const d = L.d, k = d.spieler.k;
-      if (k.y < HOCH - 4) { d.versetze(M.x0 - 24, HOCH + 0.3, M.z0, -Math.PI / 2); d.schade(18, k.x, k.z); L.A.hinweis('Stay on the train!', 1.6); }
-      for (const g of M.robos) if (g.leben > 0 && g.k.y < HOCH - 2) { g.k.x = M.x0 - 19.5 + g.wagen * 13; g.k.z = M.z0; g.k.y = HOCH + 0.3; g.k.vy = 0; g.stoss = null; }
-      d.spieler.beben = Math.max(d.spieler.beben || 0, 0.05);
+      const d = L.d, k = d.spieler.k, K = d.kulisse, rest = M.halt - K.bahn.s, v = rest <= 0 ? 0 : Math.min(4.4, 0.4 + rest * 0.5);
+      for (const g of d.gefecht.schlacht.gegner) if (g.wagen === undefined) g.wagen = 2;   // called in: they land on the train, too
+      K.bahnSchritt(dt, v, [{ k, dreh: (w) => { d.spieler.gier -= w; } }, ...d.gefecht.schlacht.gegner.filter((g) => g.leben > 0 && !g.a.flug).map((g) => ({ k: g.k, fest: g.wagen }))]);
+      if (k.y < 7 && (M.unten = (M.unten || 0) + dt) > 0.7) { M.unten = 0; RAUM.zug._hin(L); d.schade(18, k.x, k.z); L.A.hinweis('Stay on the train!', 1.6); }
+      if (v) d.spieler.beben = Math.max(d.spieler.beben || 0, 0.04);
       if (!lebend) L._geschafft();
     },
     weg(L, M) { L.d.versetze(M.zurueck.x, 0.2, M.zurueck.z); },
@@ -103,7 +105,7 @@ export const RAUM = {
   duell: {
     start(L, M, pl) {
       const art = DUELLE[Math.min(DUELLE.length - 1, Math.floor(L.P.welle / 5))], q = L._ort(12, 20), g = M.g = L.neu(art, q.x, q.z);
-      g.elite = 'Duelist'; g.geprueft = true; g.leben = g.max = Math.round(g.max * 3.4 + 350); g.a = { ...g.a, tempo: g.a.tempo * 1.2 }; M.x0 = q.x;
+      g.elite = 'Duelist'; g.geprueft = true; g.leben = g.max = Math.round(g.max * 4.6 + 450); g.a = { ...g.a, tempo: g.a.tempo * 1.2 }; M.x0 = q.x;
       if (L.P.welle >= 7) L.P.wunder.zeichne(g, L.P.welle, 1); L.A.banner(art.toUpperCase(), 'One opponent. No help for either of you', 3, 'rot'); L.d.bossMusik(true);
     },
     schritt(L, M, pl, dt, lebend) { if ((L.P.markeUhr -= dt) <= 0) { L.P.markeUhr = 0.3; L.d.marke([M.g.k.x, M.g.k.z]); } if (!lebend && M.g.leben <= 0) L._geschafft(); },
@@ -114,7 +116,7 @@ export const RAUM = {
     start(L, M, pl) {
       const d = L.d, G = d.gefecht, q = L._ort(8, 18); M.x = q.x; M.z = q.z; M.nichtNah = true;
       for (let i = 0; i < 9; i++) { if (i % 3 === 0) continue; const w = i / 9 * 6.283; d.kulisse.kasten(q.x + Math.cos(w) * 7, 0, q.z + Math.sin(w) * 7, Math.abs(Math.sin(w)) > 0.7 ? 3.6 : 1.2, 1.9, Math.abs(Math.sin(w)) > 0.7 ? 1.2 : 3.6, { farbe: 0x3b4a6b, rand: 0xff3b30 }); }
-      M.max = Math.round(1400 * pl.leben); M.id = G.objekt('generator', q.x, q.z, M.max); d.marke([q.x, q.z]);
+      M.max = Math.round(1700 * pl.leben); M.id = G.objekt('generator', q.x, q.z, M.max); d.marke([q.x, q.z]);
       for (const a of L.P.welle < 9 ? ['bulwark', 'trooper', 'trooper', 'engineer'] : ['bulwark', 'marksman', 'trooper', 'trooper', 'engineer', 'warden']) L.neu(a, q.x + (Math.random() - 0.5) * 8, q.z + (Math.random() - 0.5) * 8);
       for (let i = 0; i < 2 + (L.P.welle > 12 ? 1 : 0); i++) { const w = i * 2.1 + 0.4, g = L.neu('turm', q.x + Math.cos(w) * 4, q.z + Math.sin(w) * 4); g.a = { ...g.a, dauer: 1e9, waise: 1e9 }; g.leben = g.max = Math.round(160 * pl.leben); }
     },
@@ -125,26 +127,23 @@ export const RAUM = {
     },
     text: (M) => 'Destroy the generator in the fort',
   },
-  // rings over the void: slide, jump, use the tank
+  // over the elevated tracks, up floating pieces of the street, across the roofs, and down again with one long leap (Brooklyn only)
   parkour: {
     start(L, M) {
-      const d = L.d, [x, z] = d.mitte, K = d.kulisse; M.zurueck = { x: d.spieler.k.x, z: d.spieler.k.z }; M.fern = true; K.huelle('leere', x, z);
-      let px = x - 24, pz = z - 8, y = HOCH, w = 0.15; M.orte = [{ x: px, y, z: pz }]; K.kasten(px, y - 0.6, pz, 5, 0.6, 5, { farbe: 0x2b3a5e, rand: 0x42d9ff });
-      for (let i = 1; i <= 9; i++) {
-        const sp = 7.2 + (i % 3) * 0.8, dy = [0.5, 0.9, -0.8, 1.0, 0.4, -1.2, 1.0, 0.9, 0.3][i - 1]; w += [0.5, -0.9, 0.4, 0.8, -1.1, 0.9, -0.2, -0.8, 0.5][i - 1] + (L.P.regeln.seed % 7 - 3) * 0.05;
-        px += Math.cos(w) * sp; pz += Math.sin(w) * sp; y += dy; const g = i === 9 ? 5 : 3.4 - (i % 2) * 0.6; M.orte.push({ x: px, y, z: pz });
-        K.kasten(px, y - 0.6, pz, g, 0.6, g, { farbe: i % 2 ? 0x8c3a2e : 0x35528f, rand: i === 9 ? 0x3ddc84 : 0xffc53d });
-      }
-      M.n = 1; M.frist = 45; d.versetze(M.orte[0].x, HOCH + 0.1, M.orte[0].z, Math.atan2(M.orte[0].x - M.orte[1].x, M.orte[0].z - M.orte[1].z)); RAUM.parkour._ring(L, M);
+      const d = L.d, K = d.kulisse; M.zurueck = { x: d.spieler.k.x, z: d.spieler.k.z }; M.fern = true;
+      WEG.brocken.forEach(([x, y, z, w, t], i) => K.brocken(x, y, z, w || 3.8, t || 3.8, i));
+      M.orte = WEG.ringe.map(([x, y, z, name]) => ({ x, y, z, name })); M.alle = M.orte.length - 1; M.n = 1; M.frist = 38; RAUM.parkour._hin(L, M); RAUM.parkour._ring(L, M);
+      L.A.banner('ACROSS THE ROOFS', `${M.alle} rings. In time: a full purse`, 2.6, 'blau');
     },
-    _ring(L, M) { const q = M.orte[M.n]; L.d.bild.portale([{ ...tor(q, `Ring ${M.n} / 9`, M.n === 9 ? 'FINISH' : 'JUMP', ''), y: q.y }]); M.ring = q; },
+    _hin(L, M) { const q = M.orte[M.n - 1], z = M.orte[M.n]; L.d.versetze(q.x, q.y + 0.1, q.z, Math.atan2(q.x - z.x, q.z - z.z)); },
+    _ring(L, M) { const q = M.orte[M.n]; L.d.bild.portale([{ ...tor(q, `Ring ${M.n} / ${M.alle}`, q.name, ''), y: q.y }]); L.d.marke([q.x, q.z]); M.ring = q; },
     schritt(L, M, pl, dt) {
       const d = L.d, k = d.spieler.k; if (M.frist > 0) M.frist = Math.max(0, M.frist - dt);
-      if (k.y < HOCH - 7) { const q = M.orte[M.n - 1], z = M.orte[M.n]; d.versetze(q.x, q.y + 0.1, q.z, Math.atan2(q.x - z.x, q.z - z.z)); L.K.funk(); }
-      if (weit(M.ring, k) < 1.9 && Math.abs(k.y - M.ring.y) < 2.4) { L.K.marker(true); L._scherben(2); if (M.n++ >= 9) { if (M.frist > 0) { L._scherben(25); L.A.hinweis(`In time · ${Math.ceil(M.frist)} s left`, 2); } else L.P.lohn.misslungen = true; L._geschafft(); } else RAUM.parkour._ring(L, M); }
+      if (k.y < 6.2) { RAUM.parkour._hin(L, M); L.K.funk(); L.A.hinweis('Back to the last ring', 1.2); }
+      if (weit(M.ring, k) < 2.4 && Math.abs(k.y - M.ring.y) < 3) { L.K.marker(true); L._scherben(2); if (M.n++ >= M.alle) { if (M.frist > 0) { L._scherben(25); L.A.hinweis(`In time · ${Math.ceil(M.frist)} s left`, 2); } else L.P.lohn.misslungen = true; L._geschafft(); } else RAUM.parkour._ring(L, M); }
     },
-    weg(L, M) { L.d.versetze(M.zurueck.x, 0.2, M.zurueck.z); },
-    text: (M) => `Ring ${Math.min(M.n, 9)} / 9${M.frist > 0 ? '' : ' · too late for the bonus'}`,
+    weg(L, M) { L.d.versetze(M.zurueck.x, 0.2, M.zurueck.z); L.d.marke(null); },
+    text: (M) => `Ring ${Math.min(M.n, M.alle)} / ${M.alle}${M.frist > 0 ? '' : ' · too late for the bonus'}`,
   },
   anomalie: {
     start(L, M) {
@@ -161,3 +160,20 @@ export const RAUM = {
     text: (M, pl, n) => `${REGELN[M.regel].name} · ${n} robots left`,
   },
 };
+
+// Places a body can walk to from k (grid of 1.5 m, it may drop down but not jump), with room for a portal around them
+export function erreichbar(raum, k, extra = null, weit = 20) {
+  const S = 1.5, start = { x: k.x, y: k.y, z: k.z, i: 0, j: 0 }, war = new Set(['0,0']), L = [start], aus = [], R4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const geh = (q, dx, dz) => { const b = { x: q.x, y: q.y + 0.02, z: q.z, vy: 0, r: 0.4, h: 1.8, boden: true }; for (let n = 0; n < 3; n++) raum.bewege(b, dx / 3, dz / 3, 0.1, extra); return b; };
+  for (let n = 0; n < L.length && n < 700; n++) {
+    const q = L[n]; let frei = 0;
+    for (const [i, j] of R4) {
+      const b = geh(q, i * S, j * S); if (Math.hypot(b.x - q.x - i * S, b.z - q.z - j * S) > 0.3) continue;
+      if (Math.abs(b.y - q.y) < 0.3) frei++;
+      const w = `${q.i + i},${q.j + j}`; if (war.has(w) || Math.hypot(b.x - k.x, b.z - k.z) > weit) continue;
+      war.add(w); L.push({ x: b.x, y: b.y, z: b.z, i: q.i + i, j: q.j + j });
+    }
+    if (frei === 4) aus.push(q);
+  }
+  return aus;
+}

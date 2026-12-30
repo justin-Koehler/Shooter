@@ -1,5 +1,5 @@
 // Infinity in the real game, faster than real time: own clock, nothing drawn, a simple automaton aims and shoots.
-//   node tests/infinity_spiel.mjs [seed] [levels] [sterblich|mensch]      MODUS=platz plays the plaza waves (to compare), STADT=brooklyn the new map, AB=9 starts after level 9, RAUM=zug always the same room; prints one line per level; exit 1 on errors or when it gets stuck
+//   node tests/infinity_spiel.mjs [seed] [levels] [sterblich|mensch]      MODUS=platz plays the plaza waves (to compare), STADT=brooklyn the new map, AB=9 starts after level 9, RAUM=zug always the same room, BILD=x.png a picture of the end page; prints one line per level; exit 1 on errors or when it gets stuck
 import { createRequire } from 'node:module';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const wurzel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const typ = { '.html': 'text/html', '.js': 'text/javascript' };
+const typ = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
 const srv = http.createServer((q, a) => {
   const p = path.join(wurzel, decodeURIComponent(q.url.split('?')[0].replace(/^\/$/, '/index.html')));
   if (!p.startsWith(wurzel) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { a.statusCode = 404; a.end(); return; }
@@ -15,7 +15,7 @@ const srv = http.createServer((q, a) => {
 }).listen(0);
 const seed = process.argv[2] || '11', ebenen = parseInt(process.argv[3] || '20', 10), mensch = process.argv[4] === 'mensch', sterblich = mensch || process.argv[4] === 'sterblich', AB = process.env.AB || '0';
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const s = await b.newPage({ viewport: { width: 640, height: 360 } });
+const s = await b.newPage({ viewport: process.env.BILD ? { width: 1280, height: 720 } : { width: 640, height: 360 } });
 const fehler = [];
 s.on('pageerror', (e) => fehler.push('Seitenfehler: ' + e.message));
 s.on('console', (m) => { if (m.type() === 'error' && !/404|Failed to load resource/.test(m.text())) fehler.push('Konsole: ' + m.text()); });
@@ -27,16 +27,17 @@ await s.addInitScript(() => {
 });
 await s.goto(`http://localhost:${srv.address().port}/?auto=1&stufe=niedrig&stadt=${process.env.STADT || 'lichthafen'}&modus=${process.env.MODUS || 'infinity'}&welle=${AB}&seed=${seed}`);
 await s.waitForFunction('window.__bereit === true', null, { timeout: 240000 });
-await s.evaluate(() => { window.__uhr = performance.now(); window.__spiel.bild.zeichne = () => {}; });
+await s.evaluate(() => { window.__uhr = performance.now(); const B = window.__spiel.bild, Z = B.zeichne; window.__zeichne = () => Z.call(B); B.zeichne = () => {}; });
 await s.waitForFunction('window.__raf !== null', null, { timeout: 60000 });
 if (process.env.RAUM) await s.evaluate((raum) => { const L = window.__spiel.infinity, b = L.beginne.bind(L), fest = () => { const R = L.P.regeln, n = R.naechste.bind(R); R.naechste = () => { if ((R.ebene + 1) % 5) R.weg = { farbe: 'blau', raum }; return n(); }; }; if (L.P) fest(); else L.beginne = (...a) => { b(...a); fest(); }; }, process.env.RAUM);
 let zuletzt = -1, still = 0, z;
 const t0 = Date.now();
 for (;;) {
-  z = await s.evaluate(([sterblich, ebenen, mensch]) => {
+  z = await s.evaluate(([sterblich, ebenen, mensch, bild]) => {
     const S = window.__spiel, L = S.lauf.art === 'platz' ? S.platz : S.infinity, sp = S.spieler, zeilen = window.__zeilen = window.__zeilen || [];
     const M = window.__m = window.__m || { e: 0, t: 0, weg: 0, leben: S.gefecht.held.leben, gesamt: 0, tode: 0 };
     for (let i = 0; i < 300; i++) {
+      if (bild) { const C = S.infinity.P && S.infinity.P.chronik; S.bild.zeichne = C && (C.offen.size || C.ruhe > 0) || S.lauf.tot ? window.__zeichne : () => {}; }   // draws only when the end page wants a picture
       window.__uhr += 1000 / 30; const f = window.__raf; window.__raf = null; f(window.__uhr);
       const P = L.P, G = S.gefecht, H = G.held, k = sp.k;
       if (!P || S.menue.seite === 'ende') return { ende: true, zeilen: zeilen.splice(0), M, text: document.getElementById('m-ende').innerText };
@@ -45,9 +46,9 @@ for (;;) {
         if (S.menue.seite === 'pause') { S.pause(false); S.eingabe.einmal.clear(); continue; }   // no mouse lock without a real click
         if (S.menue.seite !== 'gabe') return { fehler: 'halted at ' + S.menue.seite, zeilen };
         const rang = (q) => ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Divine'].findIndex((n) => q.innerText.toLowerCase().includes(n.toLowerCase()));
-        const kn = [...document.querySelectorAll('#m-gabe button')]; let x = kn.find((q) => q.dataset.w.endsWith(':weiter')) || (L.P.stand && (M.kauf = (M.kauf || 0) + 1) % 3 === 0 ? kn.find((q) => q.dataset.w.endsWith(':fort')) : (mensch && L.P.regeln.phase === 'auswahl' && kn.slice().sort((a, c) => rang(c) - rang(a))[0]) || kn[(P.welle * 7) % kn.length]);
+        const kn = [...document.querySelectorAll('#m-gabe button')], x = kn.find((q) => q.dataset.w.endsWith(':weiter')) || (L.P.stand && (M.kauf = (M.kauf || 0) + 1) % 3 === 0 ? kn.find((q) => q.dataset.w.endsWith(':fort')) || kn[kn.length - 1] : (mensch && L.P.regeln.phase === 'auswahl' && kn.slice().sort((a, c) => rang(c) - rang(a))[0]) || kn[(P.welle * 7) % kn.length]);
         if (!L.P.stand && M.e !== P.welle) { M.e = P.welle; zeilen.push(`${P.welle} ${P.plan.name}${P.plan.farbe ? ` [${P.plan.farbe}${P.plan.mindest ? ' ' + P.plan.mindest : ''}]` : ''}${P.plan.blackout ? ' (blackout)' : ''} | ${P.plan.anzahl} robots | ${M.t.toFixed(0)} s${P.plan.frist ? ` of ${P.plan.frist}${P.lohn.puenktlich ? ' in time' : ' late'}` : ''}${P.lohn && P.lohn.misslungen ? ' LOST' : ''}${P.regeln ? ` | ◆ ${L.ich.scherben}` : ''} | health lost ${M.weg.toFixed(0)} | points ${P.s.punkte} | ${x.innerText.replace(/\n/g, ' / ')}`); M.t = 0; M.weg = 0; if (P.welle >= ebenen) return { fertig: true, zeilen: zeilen.splice(0), M }; }
-        if (!x) x = kn[kn.length - 1];
+        if (!x) return { fehler: `a menu without buttons on level ${P.welle}: ${document.getElementById('m-gabe').innerText.slice(0, 200)} ${JSON.stringify(P.stand)} ${P.regeln.phase}`, zeilen: zeilen.splice(0) };
         x.click(); continue;
       }
       if (!sterblich && H.leben < 40) H.leben = H.max;
@@ -77,10 +78,12 @@ for (;;) {
       // blocked by a wall for a second: walk sideways for a while
       if (i % 30 === 0) { if (geh && Math.hypot(k.x - (M.ax ?? 1e9), k.z - (M.az ?? 1e9)) < 1.2) { M.um = 60; M.dreh = (M.dreh || 0) + 1; } M.ax = k.x; M.az = k.z; }
       if (geh && M.um-- > 0) { const v = M.dreh % 2 ? 1 : -1, w = M.dreh % 4 < 2 ? 0.3 : -0.6, dx = geh.x - k.x, dz = geh.z - k.z, d = Math.hypot(dx, dz) || 1; geh = { x: k.x + (dz * v + dx * w) / d * 9, z: k.z + (-dx * v + dz * w) / d * 9 }; }
-      if (R && R.fern) {   // between the worlds: the wagons run along x; the rings are taken as if it could jump
+      if (R && R.fern) {   // between the worlds: the train; the rings are taken as if it could jump
         if (R.ring) { geh = null; if (i % 60 === 59) { k.x = R.ring.x; k.z = R.ring.z; k.y = R.ring.y + 0.2; k.vy = 0; } }
-        else if (geh) geh = ziel && nd > 9 ? { x: ziel.x, z: R.z0 } : null;
+        else { geh = ziel && nd > 9 ? ziel : null; if (geh && i % 45 === 0 && k.boden) k.vy = 7; }   // hops over the boxes on the roofs
       }
+      // the bot cannot find doors: 8 s without getting anywhere and it is put next to where it wants to go
+      if (i % 240 === 239) { if (geh && ort && Math.hypot(k.x - (M.sx ?? 1e9), k.z - (M.sz ?? 1e9)) < 6 && Math.hypot(ort.x - k.x, ort.z - k.z) > 7) { M.hilfe = (M.hilfe || 0) + 1; k.x = ort.x + 1; k.z = ort.z + 1; k.y = 0.1; k.vy = 0; } M.sx = k.x; M.sz = k.z; }
       if (geh) { const dx = geh.x - k.x, dz = geh.z - k.z, d = Math.hypot(dx, dz); if (d > 1) { sp.bewegt = 1; k.vx = dx / d * 6; k.vz = dz / d * 6; k.x += dx / d * 0.16; k.z += dz / d * 0.16; } }
       if (R && R.regel === 'axt' && nd < 5 && i % 24 === 0) for (const g of G.schlacht.gegner) if (Math.hypot(g.k.x - k.x, g.k.z - k.z) < 5) { G.schlacht.treffe(g, 115); break; }   // no rounds: stands for an axe blow
       if (i % 30 === 0) S.eingabe.einmal.add('kraft');
@@ -91,7 +94,7 @@ for (;;) {
     }
     M.runden = (M.runden || 0) + 1;
     return { zeilen: zeilen.splice(0), e: L.P.welle, lebend: S.gefecht.lebend(), hud: document.getElementById('hud').innerText.slice(0, 200).replace(/\n+/g, ' '), rest: S.gefecht.schlacht.gegner.slice(0, 3).map((g) => [g.art, +g.k.x.toFixed(0), +g.k.y.toFixed(1), +g.k.z.toFixed(0), Math.round(g.leben)]), ich: [sp.k.x, sp.k.z].map(Math.round), fehler: window.__fehler || null };
-  }, [sterblich, ebenen, mensch]);
+  }, [sterblich, ebenen, mensch, !!process.env.BILD]);
   for (const x of z.zeilen) console.log(x);
   if (z.fehler) fehler.push(String(z.fehler));
   if (z.e !== zuletzt) { zuletzt = z.e; still = 0; } else still++;
@@ -101,5 +104,6 @@ for (;;) {
 if (z.ende) console.log('END', z.text.replace(/\n+/g, ' '));
 console.log(`seed ${seed}: ${z.M ? Math.round(z.M.gesamt / 60) : '?'} min of play in ${Math.round((Date.now() - t0) / 1000)} s`);
 for (const f of fehler) console.log('  !!', f);
+if (process.env.BILD) { await s.waitForTimeout(400); await s.screenshot({ path: process.env.BILD, timeout: 180000 }); }
 await b.close(); srv.close();
 if (fehler.length || (!sterblich && !z.fertig)) process.exit(1);

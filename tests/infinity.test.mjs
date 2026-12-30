@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { Chronik, comicSeite } from '../quelle/infinityende.js';
+import { erreichbar } from '../quelle/infinity_raeume.js';
 import { InfinityRegeln, ebene, wege, bossArt, haendler, ausstiegBonus, leseSeed, liesRekord, neuerRekord, leer, liesEcho, merkEcho, AUFGABEN, PORTALE, RAEUME, EREIGNISSE, vorschau, bossName, PREIS } from '../quelle/infinity.js';
 import { karte, KARTEN, VORRAT, GESETZE, GESETZE_MAX, OPFER, opfer, GRENZE, haeufig, rechne, angebot, gesetzWahl, wendeKarten, merkeBasis, FLUECHE, FUSIONEN, fusionen } from '../quelle/infinity_karten.js';
 import { InfinityLauf, SPEICHER, ECHO_SPEICHER } from '../quelle/infinityspiel.js';
@@ -175,7 +177,7 @@ test('Infinity altar, traps, chaos, rebirth and the echo of the last run', () =>
 test('Infinity record: only ever grows, a broken save starts empty', () => {
   assert.deepEqual(liesRekord('{kaputt'), leer()); assert.deepEqual(liesRekord('{"v":9,"ebene":99}'), leer()); assert.deepEqual(liesRekord(undefined), leer());
   const r = neuerRekord({ ...leer(), ebene: 9, punkte: 50 }, { ebene: 5, punkte: 80, bosse: 1, raus: true });
-  assert.deepEqual(liesRekord(JSON.stringify(r)), { v: 1, ebene: 9, punkte: 80, bosse: 1, laeufe: 1, ausstiege: 1 });
+  assert.deepEqual(liesRekord(JSON.stringify(r)), { ...leer(), ebene: 9, punkte: 80, bosse: 1, laeufe: 1, ausstiege: 1 });
 });
 
 const GRUND = { gewehr: 14, takt: 0.1, magazin: 36, laden: 1.4, prall: 1, weit: 12, flamme: 320, flaschen: 1, axt: 115, axtWeit: 4.6, leben: 225, tempo: 9 };
@@ -202,13 +204,13 @@ function welt(seed = 11) {
     objekt: (art, x, z, leben) => { alle.set(++nr, { id: nr, art, x, z, leben }); return nr; }, sammler: (art, x, z) => { alle.set(++nr, { id: nr, art, x, z, leben: 1 }); return nr; }, wucht: () => {},
     dinge: { alle, lebt: (id) => alle.get(id).leben > 0, _weg: (o) => { o.weg = true; }, treffe: (id) => { const d = alle.get(id); if (!d.weg) { d.weg = true; W.L.ereignis({ typ: 'zerstoert', ding: d }); } } },
   };
-  W.kulisse = { kasten: () => ({ x: 0, z: 0, x0: 0, x1: 0, y0: 0, y1: 0, z0: 0, z1: 0 }), hebe() {}, weg() {}, gleise() {}, zugAn: (achse, quer, mitte, richtung) => (W.kulisse.zuege = (W.kulisse.zuege || 0) + 1, W.kulisse.zug = { achse, quer, s: 0, mitte, richtung, wagen: [] }), zugSchritt() { W.kulisse.zug.s += 9; return false; }, zugWeg() { W.kulisse.zug = null; }, huelle() {}, leeren() { W.kulisse.zug = null; }, zug: null };
+  W.kulisse = { kasten: () => ({ x: 0, z: 0, x0: 0, x1: 0, y0: 0, y1: 0, z0: 0, z1: 0 }), hebe() {}, weg() {}, gleise() {}, zugAn: (achse, quer, mitte, richtung) => (W.kulisse.zuege = (W.kulisse.zuege || 0) + 1, W.kulisse.zug = { achse, quer, s: 0, mitte, richtung, wagen: [] }), zugSchritt() { W.kulisse.zug.s += 9; return false; }, zugWeg() { W.kulisse.zug = null; }, brocken() {}, bahn: { s: 0 }, bahnAn() {}, bahnSchritt(dt, v) { this.bahn.s += v * dt; }, wagenOrt: () => ({ x: 0, y: 11, z: 0, w: 0 }), leeren() { W.kulisse.zug = null; }, zug: null };
   const rec = (n) => new Proxy({}, { get: (_, f) => (...a) => log.push([n, f, ...a]) });
   const held = { max: 225, leben: 225, mass: 2.25, panzer: 0, panzerMax: 50, heile(n, blut) { if (this.nurBlut && !blut) return; this.leben = Math.max(this.leben, Math.min(this.max * (this.heilBis || 1), this.leben + n * this.mass)); } };
   W.L = new InfinityLauf({
     gefecht, anzeige: rec('anzeige'), klang: rec('klang'), menue: rec('menue'), held, spieler: { k: { x: 30, y: 0, z: 40 } }, mitte: [0, 0], handy: false, blaster: { takt: 0.1, magazin: 20, groesse: 36, rest: 0 },
     merk: { hol: (k) => speicher[k], setz: (k, v) => { speicher[k] = v; } }, haltMit: (s) => { W.halt = s; }, vollesMagazin: () => {}, platzAn: () => {}, zeitlupe: () => {},
-    skillPunkt: () => assert.fail('Infinity gives no permanent points'), marke: () => {}, gerettet: () => 0, anwenden: (b) => W.boni.push(b), mitAxt: () => W.axt, zeit: (z) => { W.zeit = z; },
+    bahn: seed === 5 ? null : [], skillPunkt: () => assert.fail('Infinity gives no permanent points'), marke: () => {}, gerettet: () => 0, anwenden: (b) => W.boni.push(b), mitAxt: () => W.axt, zeit: (z) => { W.zeit = z; },
     wahlMenue: (t, x, l) => { W.liste = l; }, seed: () => seed, knall: (...a) => W.knalle.push(a), zone: () => {}, imSlide: () => W.slide, brenner: W.brenner, blitz: () => {}, fusionZeigen: (...a) => log.push(['fusion', ...a]), kulisse: W.kulisse, raum: { bewege() {} }, versetze: (x, y, z) => { W.L.d.spieler.k.x = x; W.L.d.spieler.k.y = y; W.L.d.spieler.k.z = z; }, hand: () => {}, gewehrSchaden: () => 14, sag: () => {}, bau: () => {}, grund: () => GRUND, bossMusik: () => {}, figur: () => null,
     schade: (w) => { W.wund += w; }, knallBild: () => {}, strahl: () => {}, bild: new Proxy({ portale: (l) => { W.tore = l; }, station: (a) => { W.station = a; } }, { get: (o, f) => o[f] || (() => {}) }),
   });
@@ -352,4 +354,32 @@ test('Infinity thrown axe: out, through everybody, back; as a boomerang from rob
   assert.ok(E.wirf({ x: 0, y: 1, z: 0 }, { x: 1, y: 0, z: 0 }, { schaden: 50 })); assert.equal(E.wirf({ x: 0, y: 1, z: 0 }, { x: 1, y: 0, z: 0 }, { schaden: 50 }), false, 'one axe'); assert.ok(flug() < 300);
   assert.ok(a.leben <= 900 && b.leben <= 900, 'out and back'); W.S.gegner.length = 0; const L = Array.from({ length: 12 }, (_, i) => W.g(4 + i * 3)); E.wirf({ x: 0, y: 1, z: 0 }, { x: 1, y: 0, z: 0 }, { schaden: 10, bumerang: true, je: 1.3 }); assert.ok(flug() < 400);
   assert.ok(L.some((g) => g.leben < 980), 'stronger every time');
+});
+test('Infinity in Brooklyn: every jump of the parkour can be made, the train stays on its line and carries who stands on it', async () => {
+  const { WEG } = await import('../quelle/infinity_raeume.js'), { Kulisse } = await import('../quelle/infinity_kulisse.js'), { planeBrooklyn } = await import('../quelle/brooklynplan.js'), P = planeBrooklyn(), R = new Raum(P.kaesten.map((b) => ({ ...b })));
+  const steht = (x, y, z) => { const k = { x, y: y + 0.4, z, vy: 0, r: 0.4, h: 1.8, boden: false }; R.bewege(k, 0, 0, 0.5); return k; };
+  for (const [x, y, z, w = 3.8] of WEG.brocken) R.dazu({ x0: x - w / 2, x1: x + w / 2, y0: y - 0.55, y1: y, z0: z - w / 2, z1: z + w / 2 });
+  for (const [x, y, z] of [...WEG.ringe, ...WEG.brocken]) { const k = steht(x, y, z); assert.ok(Math.abs(k.y - y) < 0.3 && Math.hypot(k.x - x, k.z - z) < 0.1, `${x} ${y} ${z}: ${k.y}`); }
+  const B = WEG.brocken, rand = (a, b) => Math.max(Math.abs(a[0] - b[0]) - 3.8, Math.abs(a[2] - b[2]) - 3.8, 0); for (let i = 1; i < B.length; i++) if (i !== 3) { assert.ok(B[i][1] - B[i - 1][1] <= 1.3, `height ${i}`); assert.ok(rand(B[i], B[i - 1]) <= 4.2, `gap ${i} ${rand(B[i], B[i - 1])}`); }
+  const G = {}, K = new Kulisse({ add() {} }, R, G); K.bahnAn(P.linie, 181); const q = K.wagenOrt(0, -3), k = { x: q.x, y: q.y, z: q.z, vy: 0, r: 0.4, h: 1.8 }; let gier = 0;
+  for (let i = 0; i < 900; i++) { K.bahnSchritt(1 / 30, 4, [{ k, dreh: (w) => { gier += w; } }]); R.bewege(k, 0, 0, 1 / 30, G.mobil); } const z = K.wagenOrt(0, -3); assert.ok(Math.hypot(k.x - z.x, k.z - z.z) < 0.3 && Math.abs(k.y - z.y) < 0.1, 'still on the roof'); assert.ok(Math.abs(gier) > 0.8, 'turned with the bend');
+  K.leeren(); assert.equal(G.mobil.length, 0);
+});
+
+test('end page: best moments in order, the end last, cause of death, records and safe text', () => {
+  const C = new Chronik((fn) => fn('data:x'));
+  C.merk('start', 'GO!', 'Into the fracture', 1); C.schlag(80, 'Hound', 1); assert.ok(!C.m.has('hieb')); assert.ok(C.schlag(400, 'Hound', 3)); assert.ok(!C.schlag(300, 'Hound', 4));
+  C.serie(3, 2); assert.ok(!C.m.has('serie')); C.serie(7, 6); C.boss('THE SCRAP KING', 5); C.merk('fusion', 'X', 'New', 4);
+  C.aua({ art: 'schlag', x: 1, z: 0 }, [{ typ: 'laeufer', k: { x: 9, z: 0 } }, { typ: 'trooper', k: { x: 1, z: 1 } }], '', 'jagd'); assert.equal(C.von, 'Trooper');
+  C.aua({ art: 'feuer', x: 0, z: 0 }, [], 'THE ARCHITECT', 'boss'); assert.equal(C.von, 'THE ARCHITECT'); C.aua({ art: 'feuer' }, [], '', 'flucht'); assert.match(C.von, /dimension/);
+  C.merk('ende', 'FALLEN', C.von, 8); for (let i = 0; i < 9; i++) C.schritt(0.3);
+  const B = C.bilder(); assert.deepEqual(B.map((b) => b.art), ['hieb', 'fusion', 'boss', 'serie', 'ende']); assert.ok(B.every((b) => b.bild));
+  const h = comicSeite({ titel: 'Fallen', ebene: 8, punkte: 1200, zeit: 125, roboter: 9, hieb: 400, serie: 7, combo: 5, geheim: 1, von: '<b>', seed: 7, raus: false, neu: new Set(['schaden']), namen: [], best: '', bilder: B, karten: '' });
+  assert.match(h, /2:05/); assert.match(h, /&lt;b&gt;/); assert.equal(h.match(/class="neu"/g).length, 1); assert.equal(h.match(/<figure/g).length, 5);
+});
+
+test('portals only stand where the player can walk', () => {
+  const wand = (x0, x1, z0, z1) => ({ x0, x1, y0: 0, y1: 4, z0, z1 }), k = { x: 0, y: 0, z: 0 };
+  assert.ok(erreichbar(new Raum([]), k).length > 200);
+  const zu = new Raum([wand(-4, 4, -4, -3), wand(-4, 4, 3, 4), wand(-4, -3, -4, 4), wand(3, 4, -4, 4)]); assert.ok(erreichbar(zu, k).length < 12);
 });

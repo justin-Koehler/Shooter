@@ -75,12 +75,12 @@ export const BOSSE = ['schaffner', 'architekt', 'echo'];
 export const bossName = (n) => (n % 10 ? 'schrott' : BOSSE[(n / 10 - 1) % 3]);
 const aus = (r, L) => L[Math.floor(r() * L.length)];
 
-// the ways to level n. was: { letzte: last room, vor: the one before, laut: fights in a row, ereignis: level of the last event, da: events of this run, grab: is there a grave }
+// the ways to level n. was: { letzte: last room, vor: the one before, laut: fights in a row, ereignis: level of the last event, da: events of this run, grab: is there a grave, ohne: rooms this map can not hold }
 export function wege(seed, n, was = {}) {
   if (bossArt(n) || n <= 1) return [];
   const r = zufall(mische(seed, 5, n)), da = new Set([was.letzte]), D = was.da || [];
   // never the same kind of room twice in a row, never two equal ones side by side
-  const raum = () => { const F = RAEUME.filter((x) => !da.has(x) && n >= (AUFGABEN[x].ab || 1)), a = aus(r, F); da.add(a); return a; };
+  const raum = () => { const F = RAEUME.filter((x) => !da.has(x) && n >= (AUFGABEN[x].ab || 1) && !(was.ohne && was.ohne.includes(x))), a = aus(r, F); da.add(a); return a; };
   const E = EREIGNISSE.filter((e) => !D.includes(e) && !(e === 'grabstein' && !was.grab) && !(n < 6 && (e === 'opfer' || e === 'ultimativ' || e === 'falsch')));
   const event = () => ({ farbe: 'weiss', raum: E.length ? aus(r, E) : 'opfer' });
   const L = [{ farbe: 'blau', raum: raum() }];
@@ -119,13 +119,14 @@ export function ebene(seed, n, weg = null) {
     const F = TRUPPS.filter((t) => n >= t.ab);
     return F.length && d[0] !== 'krabbler' && !d.includes('brecher') && r() < 0.5 ? aus(r, F).wer.slice() : d.slice();
   });
+  if (n > 10 && drops.length && RAEUME.includes(art)) for (let i = 0; i < Math.min(3, Math.floor(n / 9)); i++) drops.push(aus(r, TRUPPS.filter((t) => t.ab > 5)).wer.slice());   // deeper: longer fights, not tougher robots
   if (farbe === 'violett') drops.push([ELITE_WER[Math.min(ELITE_WER.length - 1, Math.floor(n / 4))]]);
   const anzahl = drops.reduce((s, d) => s + d.length, 0), kampf = !A.ruhig;
   const verdreht = !!(weg && weg.verdreht && !bossArt(n));
   return {
     ...w, drops, anzahl, aufgabe: art, farbe, name: (S && S.name) || A.name, text: (S && S.text) || A.text, wer, neuText: neu && kampf && drops.length ? 'NEW: ' + neu.text : '',
     // deeper means new combinations, only a little more life (chapter 17): capped at 2.4 times
-    mods: [], punkte: 1, alle: { tempo: 1, ruestung: 1 }, leben: Math.min(2.4, 1 + 0.045 * (n - 1)) * hart, schaden: Math.min(1.7, 0.55 + 0.035 * (n - 1)) * Math.sqrt(hart),
+    mods: [], punkte: 1, alle: { tempo: 1, ruestung: 1 }, leben: Math.min(2.4, 1 + 0.045 * (n - 1)) * hart, schaden: Math.min(1.7, 0.55 + 0.042 * (n - 1)) * Math.sqrt(hart),
     boss: !!wer, hauptboss: art === 'boss', ruhig: !!A.ruhig, event: !!A.event, verdreht, finale: n === 30,
     // robots with a mark (infinity_wunder.js): from level 6 on, more behind a red portal, all of them in a twisted room
     marken: !kampf || wer ? 0 : verdreht ? 99 : Math.min(8, Math.max(0, Math.floor((n - 3) / 3))) + (farbe === 'rot' ? 2 + Math.floor(n / 4) : farbe === 'violett' ? 1 : 0), doppelt: n >= 16,
@@ -320,12 +321,13 @@ export class InfinityRegeln {
 }
 
 // records that outlive a run (own save entry, version 1); anything unreadable counts as empty
-export const leer = () => ({ v: 1, ebene: 0, punkte: 0, bosse: 0, laeufe: 0, ausstiege: 0 });
+export const leer = () => ({ v: 1, ebene: 0, punkte: 0, bosse: 0, laeufe: 0, ausstiege: 0, schaden: 0, serie: 0, combo: 0, zeit30: 0 });
 export function liesRekord(text) {
   const L = leer();
   try { const o = JSON.parse(text || 'null'); if (o && o.v === 1) for (const k of Object.keys(L)) if (Number.isFinite(o[k]) && o[k] >= 0) L[k] = o[k]; } catch (e) { /* broken entry: start fresh */ }
   return L;
 }
-export const neuerRekord = (R, { ebene, punkte, bosse, raus }) => ({
+export const neuerRekord = (R, { ebene, punkte, bosse, raus, schaden = 0, serie = 0, combo = 0, zeit30 = 0 }) => ({
   v: 1, ebene: Math.max(R.ebene, ebene), punkte: Math.max(R.punkte, punkte), bosse: Math.max(R.bosse, bosse), laeufe: R.laeufe + 1, ausstiege: R.ausstiege + (raus ? 1 : 0),
+  schaden: Math.max(R.schaden, schaden), serie: Math.max(R.serie, serie), combo: Math.max(R.combo, combo), zeit30: Math.min(R.zeit30 || 1e9, zeit30 || 1e9) % 1e9,
 });
