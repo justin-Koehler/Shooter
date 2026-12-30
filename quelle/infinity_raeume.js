@@ -160,3 +160,20 @@ export const RAUM = {
     text: (M, pl, n) => `${REGELN[M.regel].name} · ${n} robots left`,
   },
 };
+
+// Places a body can walk to from k (grid of 1.5 m, it may drop down but not jump), with room for a portal around them
+export function erreichbar(raum, k, extra = null, weit = 20) {
+  const S = 1.5, start = { x: k.x, y: k.y, z: k.z, i: 0, j: 0 }, war = new Set(['0,0']), L = [start], aus = [], R4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const geh = (q, dx, dz) => { const b = { x: q.x, y: q.y + 0.02, z: q.z, vy: 0, r: 0.4, h: 1.8, boden: true }; for (let n = 0; n < 3; n++) raum.bewege(b, dx / 3, dz / 3, 0.1, extra); return b; };
+  for (let n = 0; n < L.length && n < 700; n++) {
+    const q = L[n]; let frei = 0;
+    for (const [i, j] of R4) {
+      const b = geh(q, i * S, j * S); if (Math.hypot(b.x - q.x - i * S, b.z - q.z - j * S) > 0.3) continue;
+      if (Math.abs(b.y - q.y) < 0.3) frei++;
+      const w = `${q.i + i},${q.j + j}`; if (war.has(w) || Math.hypot(b.x - k.x, b.z - k.z) > weit) continue;
+      war.add(w); L.push({ x: b.x, y: b.y, z: b.z, i: q.i + i, j: q.j + j });
+    }
+    if (frei === 4) aus.push(q);
+  }
+  return aus;
+}

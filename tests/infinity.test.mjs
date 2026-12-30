@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { Chronik, comicSeite } from '../quelle/infinityende.js';
+import { erreichbar } from '../quelle/infinity_raeume.js';
 import { InfinityRegeln, ebene, wege, bossArt, haendler, ausstiegBonus, leseSeed, liesRekord, neuerRekord, leer, liesEcho, merkEcho, AUFGABEN, PORTALE, RAEUME, EREIGNISSE, vorschau, bossName, PREIS } from '../quelle/infinity.js';
 import { karte, KARTEN, VORRAT, GESETZE, GESETZE_MAX, OPFER, opfer, GRENZE, haeufig, rechne, angebot, gesetzWahl, wendeKarten, merkeBasis, FLUECHE, FUSIONEN, fusionen } from '../quelle/infinity_karten.js';
 import { InfinityLauf, SPEICHER, ECHO_SPEICHER } from '../quelle/infinityspiel.js';
@@ -175,7 +177,7 @@ test('Infinity altar, traps, chaos, rebirth and the echo of the last run', () =>
 test('Infinity record: only ever grows, a broken save starts empty', () => {
   assert.deepEqual(liesRekord('{kaputt'), leer()); assert.deepEqual(liesRekord('{"v":9,"ebene":99}'), leer()); assert.deepEqual(liesRekord(undefined), leer());
   const r = neuerRekord({ ...leer(), ebene: 9, punkte: 50 }, { ebene: 5, punkte: 80, bosse: 1, raus: true });
-  assert.deepEqual(liesRekord(JSON.stringify(r)), { v: 1, ebene: 9, punkte: 80, bosse: 1, laeufe: 1, ausstiege: 1 });
+  assert.deepEqual(liesRekord(JSON.stringify(r)), { ...leer(), ebene: 9, punkte: 80, bosse: 1, laeufe: 1, ausstiege: 1 });
 });
 
 const GRUND = { gewehr: 14, takt: 0.1, magazin: 36, laden: 1.4, prall: 1, weit: 12, flamme: 320, flaschen: 1, axt: 115, axtWeit: 4.6, leben: 225, tempo: 9 };
@@ -362,4 +364,22 @@ test('Infinity in Brooklyn: every jump of the parkour can be made, the train sta
   const G = {}, K = new Kulisse({ add() {} }, R, G); K.bahnAn(P.linie, 181); const q = K.wagenOrt(0, -3), k = { x: q.x, y: q.y, z: q.z, vy: 0, r: 0.4, h: 1.8 }; let gier = 0;
   for (let i = 0; i < 900; i++) { K.bahnSchritt(1 / 30, 4, [{ k, dreh: (w) => { gier += w; } }]); R.bewege(k, 0, 0, 1 / 30, G.mobil); } const z = K.wagenOrt(0, -3); assert.ok(Math.hypot(k.x - z.x, k.z - z.z) < 0.3 && Math.abs(k.y - z.y) < 0.1, 'still on the roof'); assert.ok(Math.abs(gier) > 0.8, 'turned with the bend');
   K.leeren(); assert.equal(G.mobil.length, 0);
+});
+
+test('end page: best moments in order, the end last, cause of death, records and safe text', () => {
+  const C = new Chronik((fn) => fn('data:x'));
+  C.merk('start', 'GO!', 'Into the fracture', 1); C.schlag(80, 'Hound', 1); assert.ok(!C.m.has('hieb')); assert.ok(C.schlag(400, 'Hound', 3)); assert.ok(!C.schlag(300, 'Hound', 4));
+  C.serie(3, 2); assert.ok(!C.m.has('serie')); C.serie(7, 6); C.boss('THE SCRAP KING', 5); C.merk('fusion', 'X', 'New', 4);
+  C.aua({ art: 'schlag', x: 1, z: 0 }, [{ typ: 'laeufer', k: { x: 9, z: 0 } }, { typ: 'trooper', k: { x: 1, z: 1 } }], '', 'jagd'); assert.equal(C.von, 'Trooper');
+  C.aua({ art: 'feuer', x: 0, z: 0 }, [], 'THE ARCHITECT', 'boss'); assert.equal(C.von, 'THE ARCHITECT'); C.aua({ art: 'feuer' }, [], '', 'flucht'); assert.match(C.von, /dimension/);
+  C.merk('ende', 'FALLEN', C.von, 8); for (let i = 0; i < 9; i++) C.schritt(0.3);
+  const B = C.bilder(); assert.deepEqual(B.map((b) => b.art), ['hieb', 'fusion', 'boss', 'serie', 'ende']); assert.ok(B.every((b) => b.bild));
+  const h = comicSeite({ titel: 'Fallen', ebene: 8, punkte: 1200, zeit: 125, roboter: 9, hieb: 400, serie: 7, combo: 5, geheim: 1, von: '<b>', seed: 7, raus: false, neu: new Set(['schaden']), namen: [], best: '', bilder: B, karten: '' });
+  assert.match(h, /2:05/); assert.match(h, /&lt;b&gt;/); assert.equal(h.match(/class="neu"/g).length, 1); assert.equal(h.match(/<figure/g).length, 5);
+});
+
+test('portals only stand where the player can walk', () => {
+  const wand = (x0, x1, z0, z1) => ({ x0, x1, y0: 0, y1: 4, z0, z1 }), k = { x: 0, y: 0, z: 0 };
+  assert.ok(erreichbar(new Raum([]), k).length > 200);
+  const zu = new Raum([wand(-4, 4, -4, -3), wand(-4, 4, 3, 4), wand(-4, -3, -4, 4), wand(3, 4, -4, 4)]); assert.ok(erreichbar(zu, k).length < 12);
 });

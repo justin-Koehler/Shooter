@@ -321,12 +321,13 @@ export class InfinityRegeln {
 }
 
 // records that outlive a run (own save entry, version 1); anything unreadable counts as empty
-export const leer = () => ({ v: 1, ebene: 0, punkte: 0, bosse: 0, laeufe: 0, ausstiege: 0 });
+export const leer = () => ({ v: 1, ebene: 0, punkte: 0, bosse: 0, laeufe: 0, ausstiege: 0, schaden: 0, serie: 0, combo: 0, zeit30: 0 });
 export function liesRekord(text) {
   const L = leer();
   try { const o = JSON.parse(text || 'null'); if (o && o.v === 1) for (const k of Object.keys(L)) if (Number.isFinite(o[k]) && o[k] >= 0) L[k] = o[k]; } catch (e) { /* broken entry: start fresh */ }
   return L;
 }
-export const neuerRekord = (R, { ebene, punkte, bosse, raus }) => ({
+export const neuerRekord = (R, { ebene, punkte, bosse, raus, schaden = 0, serie = 0, combo = 0, zeit30 = 0 }) => ({
   v: 1, ebene: Math.max(R.ebene, ebene), punkte: Math.max(R.punkte, punkte), bosse: Math.max(R.bosse, bosse), laeufe: R.laeufe + 1, ausstiege: R.ausstiege + (raus ? 1 : 0),
+  schaden: Math.max(R.schaden, schaden), serie: Math.max(R.serie, serie), combo: Math.max(R.combo, combo), zeit30: Math.min(R.zeit30 || 1e9, zeit30 || 1e9) % 1e9,
 });
