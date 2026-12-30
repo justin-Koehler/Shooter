@@ -8,17 +8,18 @@ import { zufall as rng } from './zufall.js';
 // sky by story phase; colours are what the player should see on the screen. ?himmel=<name> shows one.
 // luft: [above, upper, middle, horizon, towards the sun, near the sun, around the rift]; wolke: [top, edge, turn, underside, shade]
 // riss: how open the rift is (0 none, 0.5 only fine golden cracks, 1 open), blitz: flashes a minute, platten: broken panes of sky,
-// licht: factors for sun and sky light
+// licht: factors for sun and sky light; stufe: how far the story has torn the city, 0 (prologue) … 0.5 (normal missions) … 1;
+// stadt: colours of sun, sky light, ground light and haze on the city (missing: those of himmel.js)
 const LUFT = ['#4266c5', '#528de0', '#87c4f1', '#d6c9ed', '#ffd2a0', '#fff2cb', '#9162dc'], WOLKE = ['#fff3de', '#ffd68a', '#f5bccb', '#bba7e4', '#8b98d8'];
 export const PHASEN = {
-  fulton: { luft: LUFT, wolke: WOLKE, riss: 1, blitz: 4, platten: 0, sonne: 1, licht: [1, 1] },
-  prolog: { luft: ['#2f6fd6', '#4a9cf0', '#8fd3f8', '#e6dcef', '#ffd9a0', '#fff4cf', '#9162dc'], wolke: ['#fff6e2', '#ffdc92', '#ffd2c4', '#c9bdec', '#9fb4e6'], riss: 0, blitz: 0, platten: 0, sonne: 1.1, licht: [1.05, 1] },
-  risse: { luft: LUFT, wolke: WOLKE, riss: 0.5, blitz: 1, platten: 0, sonne: 1, licht: [1, 1] },
-  invasion: { luft: ['#3a3fa8', '#5a62cc', '#9a8fe0', '#e0b4dc', '#ffbf9a', '#ffe6bd', '#8a3fe0'], wolke: ['#f4d9ee', '#ffc27a', '#d88fd0', '#8a62c8', '#5c4aa8'], riss: 1, blitz: 9, platten: 0.15, sonne: 0.8, licht: [0.85, 1] },
-  eskalation: { luft: ['#33308c', '#5450b4', '#8f74cc', '#d79ac8', '#ffa878', '#ffdca8', '#a040f0'], wolke: ['#e9c6e4', '#ffb464', '#b870c0', '#6c48ac', '#443a90'], riss: 1, blitz: 16, platten: 0.8, sonne: 0.65, licht: [0.7, 0.95] },
-  vorfinale: { luft: ['#14103c', '#231c5c', '#41318a', '#7a4fa4', '#c87860', '#ffcf90', '#8a2cf0'], wolke: ['#8f74b8', '#ffc050', '#64488e', '#33265e', '#221c4a'], riss: 1, blitz: 26, platten: 0.45, sonne: 0.35, licht: [0.4, 0.8] },
-  finale: { luft: ['#2a1160', '#6a35c0', '#d070c8', '#ffd0a8', '#ffc078', '#fff0c8', '#b050ff'], wolke: ['#ffe6d0', '#ffd070', '#f090b8', '#8a50c8', '#4a38a0'], riss: 1, blitz: 14, platten: 1, sonne: 1, licht: [0.9, 1.1] },
-  danach: { luft: ['#5a86d8', '#8ab4ec', '#c8d8f4', '#ffd8c0', '#ffc08a', '#ffeebf', '#b48ae8'], wolke: ['#fff2dc', '#ffcf80', '#ffbfb0', '#d0aede', '#a0a8e0'], riss: 0.5, blitz: 0, platten: 0, sonne: 1.2, licht: [0.9, 1.05] },
+  fulton: { luft: LUFT, wolke: WOLKE, riss: 1, blitz: 4, platten: 0, sonne: 1, licht: [1, 1], stufe: 0.3 },
+  prolog: { luft: ['#2f6fd6', '#4a9cf0', '#8fd3f8', '#e6dcef', '#ffd9a0', '#fff4cf', '#9162dc'], wolke: ['#fff6e2', '#ffdc92', '#ffd2c4', '#c9bdec', '#9fb4e6'], riss: 0, blitz: 0, platten: 0, sonne: 1.1, licht: [1.05, 1], stufe: 0, stadt: ['#ffc880', '#8fb2f2', '#c49a88', '#cfe0f4'] },
+  risse: { luft: LUFT, wolke: WOLKE, riss: 0.5, blitz: 1, platten: 0, sonne: 1, licht: [1, 1], stufe: 0.15 },
+  invasion: { luft: ['#3a3fa8', '#5a62cc', '#9a8fe0', '#e0b4dc', '#ffbf9a', '#ffe6bd', '#8a3fe0'], wolke: ['#f4d9ee', '#ffc27a', '#d88fd0', '#8a62c8', '#5c4aa8'], riss: 1, blitz: 9, platten: 0.15, sonne: 0.8, licht: [0.85, 1], stufe: 0.5, stadt: ['#ffa05a', '#8f86e8', '#b46c86', '#c6b2e4'] },
+  eskalation: { luft: ['#33308c', '#5450b4', '#8f74cc', '#d79ac8', '#ffa878', '#ffdca8', '#a040f0'], wolke: ['#e9c6e4', '#ffb464', '#b870c0', '#6c48ac', '#443a90'], riss: 1, blitz: 16, platten: 0.8, sonne: 0.65, licht: [0.7, 0.95], stufe: 0.75, stadt: ['#ff8c4e', '#8a70e2', '#aa5c80', '#b698d8'] },
+  vorfinale: { luft: ['#14103c', '#231c5c', '#41318a', '#7a4fa4', '#c87860', '#ffcf90', '#8a2cf0'], wolke: ['#8f74b8', '#ffc050', '#64488e', '#33265e', '#221c4a'], riss: 1, blitz: 26, platten: 0.45, sonne: 0.35, licht: [0.55, 0.95], stufe: 1, stadt: ['#ffa650', '#6e5ccc', '#80486f', '#74589f'] },
+  finale: { luft: ['#2a1160', '#6a35c0', '#d070c8', '#ffd0a8', '#ffc078', '#fff0c8', '#b050ff'], wolke: ['#ffe6d0', '#ffd070', '#f090b8', '#8a50c8', '#4a38a0'], riss: 1, blitz: 14, platten: 1, sonne: 1, licht: [0.9, 1.1], stufe: 0.85, stadt: ['#ffb469', '#9c80ea', '#cc8084', '#dcb4dc'] },
+  danach: { luft: ['#5a86d8', '#8ab4ec', '#c8d8f4', '#ffd8c0', '#ffc08a', '#ffeebf', '#b48ae8'], wolke: ['#fff2dc', '#ffcf80', '#ffbfb0', '#d0aede', '#a0a8e0'], riss: 0.5, blitz: 0, platten: 0, sonne: 1.2, licht: [0.9, 1.05], stufe: 0.2, stadt: ['#ffc890', '#a8b4f0', '#d0a090', '#e4d4ec'] },
 };
 
 // the picture goes through the ACES curve afterwards: this runs a screen colour backwards through it, so it arrives as written
@@ -62,6 +63,7 @@ void main() {
   vec3 c = mix( uLuft[ 3 ], uLuft[ 2 ], smoothstep( 0.0, 0.26, k ) );
   c = mix( c, uLuft[ 1 ], smoothstep( 0.16, 0.56, k ) ); c = mix( c, uLuft[ 0 ], smoothstep( 0.48, 0.95, k ) );
   c = mix( c, uLuft[ 3 ] * 0.8, smoothstep( 0.0, -0.2, h ) );
+  float drift = fb( d.xz / ( h + 0.7 ) * 1.6 + 11.0 ) - 0.5; c *= vec3( 1.0 - 0.34 * drift, 1.0 + 0.16 * drift, 1.0 + 0.05 * drift ) * ( 1.0 + 0.1 * pinsel );   // the blue drifts between turquoise and violet
   // warm towards the sun, wide along the horizon; away from it the blue gets deeper
   float sd = dot( d, uSonneDir ), w = acos( clamp( sd, -1.0, 1.0 ) ), flach = 1.0 - smoothstep( 0.0, 0.5, abs( h ) );
   c = mix( c, mix( uLuft[ 2 ], uLuft[ 5 ], 0.55 ), uSonneK * 0.75 * exp( -w * w * 3.4 ) );   // first bright, then peach: blue straight into orange would turn mauve
@@ -112,31 +114,32 @@ void main() {
   vec2 g = p; p += ( vec2( fb( g * 5.0 + uSaat ), fb( g * 5.0 + uSaat + 40.0 ) ) - 0.5 ) * 0.075 + ( vec2( ra( g * 34.0 + uSaat ), ra( g * 34.0 + 9.0 ) ) - 0.5 ) * 0.011;
   float hoch = -9.0, rand = 9.0, tief = 0.0; vec3 n = vec3( 0.0, 0.0, 1.0 );
   for ( int i = 0; i < ${PUFF}; i++ ) {
-    if ( i >= uZahl ) break; vec4 b = uPuff[ i ]; vec2 o = p - b.xy; float l = length( o ) / b.z; rand = min( rand, ( l - 1.0 ) * b.z );
+    if ( i >= uZahl ) break; vec4 b = uPuff[ i ]; vec2 o = ( p - b.xy ) * vec2( 0.76, 1.0 ); float l = length( o ) / b.z; rand = min( rand, ( l - 1.0 ) * b.z );
     if ( l < 1.0 ) { float z = b.w + b.z * sqrt( 1.0 - l * l ); if ( z > hoch ) { tief = min( 1.0, ( z - max( hoch, -0.2 ) ) * 9.0 ); hoch = z; n = vec3( o / b.z, sqrt( 1.0 - l * l ) ); } else tief = min( tief, ( hoch - z ) * 9.0 ); }
   }
-  float boden = 0.17 + 0.05 * ( fb( vec2( g.x * 6.0, uSaat ) ) - 0.5 ), decke = smoothstep( 0.004, -0.004, rand ) * smoothstep( boden - 0.03, boden + 0.035, g.y );
+  // the underside: cut flat and drawn out sideways into long dry strokes
+  float boden = 0.185 + 0.035 * ( ra( vec2( g.x * 2.5, uSaat ) ) - 0.5 ), zug = ra( vec2( g.x * 3.0 + uSaat, g.y * 85.0 ) ) * 0.6 + ra( vec2( g.x * 7.0, g.y * 170.0 + uSaat ) ) * 0.4;
+  float decke = smoothstep( 0.004, -0.004, rand ) * smoothstep( boden - 0.006, boden + 0.006, g.y + 0.055 * ( zug - 0.62 ) );
+  float fahne = smoothstep( 0.62, 0.8, zug ) * smoothstep( boden - 0.075, boden, g.y ) * smoothstep( boden + 0.03, boden, g.y ) * smoothstep( 0.9, 0.45, abs( g.x - 1.0 ) ); decke = max( decke, fahne * 0.8 );
   float strich = fb( vec2( dot( g, vec2( 0.8, 0.6 ) ) * 9.0, dot( g, vec2( -0.6, 0.8 ) ) * 60.0 ) ) - 0.5;   // bristles
+  n = normalize( n + vec3( ( g.x - 1.0 ) * 0.9, ( g.y - 0.42 ) * 1.7, 0.0 ) );   // the formation as one body, the puffs only on top of it
   float licht = dot( n, normalize( vec3( 0.62, 0.62, 0.48 ) ) ) * 0.5 + 0.5; licht = licht * ( 0.72 + 0.28 * clamp( tief, 0.0, 1.0 ) ) + strich * 0.14;
   float oben = clamp( ( g.y - 0.16 ) * 1.25, 0.0, 1.0 ) * 0.65 + ( n.y * 0.5 + 0.5 ) * 0.35 + strich * 0.08;
-  gl_FragColor = vec4( clamp( licht, 0.0, 1.0 ), clamp( oben, 0.0, 1.0 ), smoothstep( -0.022, -0.004, rand ), decke );
+  gl_FragColor = vec4( clamp( licht, 0.0, 1.0 ), clamp( oben, 0.0, 1.0 ), smoothstep( -0.03, -0.004, rand ) * ( 0.45 + 0.55 * step( 0.4, ra( g * vec2( 26.0, 38.0 ) + uSaat ) ) ), decke );
 }`;
 // a heap: a few lobes standing on one flat base, each a stack of balls that get smaller upwards, small ones along the outline
-function haufen(r, lappen, hoch) {
-  const B = [], ein = (x, y, g, z) => { if (B.length < PUFF && x - g > 0.03 && x + g < 1.97 && y + g < 0.97) B.push(new THREE.Vector4(x, y, g, z)); };
-  const mitte = 0.7 + r() * 0.6;
-  for (let i = 0; i < lappen; i++) {
-    const x = 0.3 + (i + 0.5 + (r() - 0.5) * 0.7) / lappen * 1.4, huelle = Math.max(0.15, 1 - Math.pow(Math.abs(x - mitte) / 1.0, 1.4)), H = hoch * huelle * (0.6 + 0.5 * r());
-    let y = 0.2, g = 0.09 + 0.1 * huelle; const n = 2 + Math.round(H * 7);
-    for (let j = 0; j < n; j++) {
-      const t = j / n, gx = x + (r() - 0.5) * 0.13; ein(gx, y, g, 0.12 * (1 - t) + r() * 0.05);
-      for (let k = 0; k < 2; k++) { const a = -0.3 + r() * 3.7, q = g * (0.32 + 0.3 * r()); ein(gx + Math.cos(a) * g * 0.86, y + Math.sin(a) * g * 0.86, q, 0.1 + r() * 0.08); }
-      y += H / n; g *= 0.86;
-    }
-  }
-  for (let x = 0.2; x < 1.8; x += 0.13) ein(x + r() * 0.06, 0.2 + r() * 0.03, 0.05 + 0.05 * r() * (1 - Math.abs(x - 1)), 0.1 * r());
+// One formation: a long shelf that ties everything together, on it one or two real towers and low humps of very different size.
+// puffs are wider than high (KUGEL_F squeezes x), so nothing reads as a ball. art: [towers, height, how far the shelf reaches]
+function haufen(r, [tuerme, hoch, weit]) {
+  const B = [], ein = (x, y, g, z) => { if (B.length < PUFF && x - g * 1.35 > 0.02 && x + g * 1.35 < 1.98 && y + g < 0.97) B.push(new THREE.Vector4(x, y, g, z)); };
+  const T = Array.from({ length: tuerme }, (_, i) => ({ x: 1 + ((i + 0.5) / tuerme - 0.5) * weit * 1.1 + (r() - 0.5) * 0.24, h: hoch * (i === Math.floor(tuerme / 2) ? 1 : 0.35 + 0.45 * r()), b: 0.17 + 0.09 * r() }));
+  for (const t of T) { const n = 2 + Math.round(t.h * 5), neig = (r() - 0.5) * 0.3;
+    for (let j = 0; j < n; j++) { const k = j / n, g = t.b * (1 - 0.42 * k) * (0.85 + 0.3 * r()), x = t.x + (r() - 0.5) * 0.3 * (1 - 0.5 * k) + neig * k, y = 0.23 + t.h * k; ein(x, y, g, 0.14 * (1 - k) + 0.05 * r());
+      for (let q = 0; q < 3; q++) { const a = -0.2 + r() * 3.5, m = g * (0.2 + 0.42 * r() * r()); ein(x + Math.cos(a) * g * 1.12, y + Math.sin(a) * g * 0.84, m, 0.1 + r() * 0.08); } } }
+  for (let x = 1 - weit; x < 1 + weit; x += 0.085 + 0.07 * r()) { const k = 1 - Math.pow(Math.abs(x - 1) / weit, 2); ein(x, 0.2 + 0.05 * r() * k, 0.035 + (0.05 + 0.05 * r()) * k, 0.05 + 0.08 * r()); }
   return B;
 }
+const FORM = [[1, 0.26, 0.8], [2, 0.32, 0.9], [2, 0.5, 0.7], [3, 0.36, 0.94], [4, 0.5, 0.94], [3, 0.2, 0.95]];
 function maleWolken(renderer) {
   const rt = new THREE.WebGLRenderTarget(2048, 2048, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
   const leer = Array.from({ length: PUFF }, () => new THREE.Vector4()), u = { uPuff: { value: leer }, uZahl: { value: 0 }, uSaat: { value: 0 }, uSchleier: { value: 0 } };
@@ -144,7 +147,7 @@ function maleWolken(renderer) {
   const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m), s = new THREE.Scene(), k = new THREE.Camera(); q.frustumCulled = false; s.add(q);
   const vorher = renderer.getRenderTarget(), auto = renderer.autoClear, mips = rt.texture.generateMipmaps; renderer.autoClear = false;
   for (let i = 0; i < FELDER; i++) {
-    const r = rng(31 + i * 7), B = i < 6 ? haufen(r, [4, 5, 3, 5, 7, 8][i], [0.42, 0.34, 0.6, 0.5, 0.62, 0.48][i]) : [];
+    const r = rng(31 + i * 7), B = i < 6 ? haufen(r, FORM[i]) : [];
     u.uPuff.value = B.concat(leer).slice(0, PUFF); u.uZahl.value = B.length; u.uSaat.value = i * 13.7 + 1; u.uSchleier.value = i < 6 ? 0 : 1;
     rt.viewport.set((i % 2) * 1024, Math.floor(i / 2) * 512, 1024, 512); rt.texture.generateMipmaps = mips && i === FELDER - 1;
     renderer.setRenderTarget(rt); renderer.render(s, k);
@@ -181,8 +184,8 @@ void main() {
   if ( uRissK > 0.01 && vorn > 0.3 ) {   // whatever drifts past the rift is bent and stretched towards it
     vec2 p = vec2( dot( d, uRissQuer ), dot( d, uRissHoch ) ) / ( vorn * uRissWeit ), ab = uRissLinie.zw - uRissLinie.xy;
     vec2 n = uRissLinie.xy + ab * clamp( dot( p - uRissLinie.xy, ab ) / dot( ab, ab ), 0.1, 0.9 ), v = p - n; float r = length( v );
-    nah = exp( -r * 3.6 ) * uRissK; float w = nah * 1.1 + 0.05 * nah * sin( r * 24.0 + uZeit * 0.5 ), c = cos( w ), s = sin( w );
-    v = mat2( c, s, -s, c ) * v * ( 1.0 + 0.9 * nah ); if ( vM.z < 2.5 ) d = normalize( uRissDir + ( uRissQuer * ( n.x + v.x ) + uRissHoch * ( n.y + v.y ) ) * uRissWeit );
+    nah = exp( -r * 3.6 ) * uRissK; float w = nah * 0.55 + 0.05 * nah * sin( r * 24.0 + uZeit * 0.5 ), c = cos( w ), s = sin( w );
+    v = mat2( c, s, -s, c ) * v * ( 1.0 + 0.5 * nah ); if ( vM.z < 2.5 ) d = normalize( uRissDir + ( uRissQuer * ( n.x + v.x ) + uRissHoch * ( n.y + v.y ) ) * uRissWeit );
   }
   float q = dot( d, vC ); vec2 uv = vec2( dot( d, vT ), dot( d, vB ) ) / ( max( q, 0.05 ) * vM.xy ) + 0.5;
   if ( q < 0.1 || uv.x < 0.004 || uv.x > 0.996 || uv.y < 0.004 || uv.y > 0.996 ) discard;
@@ -190,18 +193,18 @@ void main() {
   float feld = floor( vF.x + 0.5 );   // varyings arrive a hair off
   vec4 t = texture2D( uBild, ( vec2( mod( feld, 2.0 ), floor( feld * 0.5 ) ) + uv ) * vec2( 0.5, 0.25 ) );
   float a = t.a * vM.w; if ( a < 0.01 ) discard;
-  float sd = max( dot( e, uSonneDir ), 0.0 ), ton = t.r * 0.72 + t.g * 0.36 - 0.04;
+  float sd = max( dot( e, uSonneDir ), 0.0 ), ton = t.r * 0.72 + t.g * 0.4 - 0.11;
   // painted in steps: blue shade, lavender underside, rose turn, cream top, golden edge
-  vec3 c = mix( uWolke[ 4 ], uWolke[ 3 ], smoothstep( 0.24, 0.36, ton ) );
-  c = mix( c, uWolke[ 2 ], smoothstep( 0.4, 0.47, ton ) ); c = mix( c, uWolke[ 0 ], smoothstep( 0.49, 0.58, ton ) );
+  vec3 c = mix( uWolke[ 4 ] * 0.94, uWolke[ 3 ], smoothstep( 0.32, 0.42, ton ) );
+  c = mix( c, uWolke[ 2 ], smoothstep( 0.5, 0.56, ton ) ); c = mix( c, uWolke[ 0 ], smoothstep( 0.6, 0.68, ton ) );
   // a few printed dots where the rose turns into lavender
-  vec2 r = mat2( 0.8, -0.6, 0.6, 0.8 ) * uv * vec2( vM.x, vM.y ) * 125.0; float punkt = smoothstep( 0.34, 0.26, length( fract( r ) - 0.5 ) ) * smoothstep( 0.3, 0.38, ton ) * smoothstep( 0.52, 0.45, ton );
+  vec2 r = mat2( 0.8, -0.6, 0.6, 0.8 ) * uv * vec2( vM.x, vM.y ) * 125.0; float punkt = smoothstep( 0.34, 0.26, length( fract( r ) - 0.5 ) ) * smoothstep( 0.4, 0.46, ton ) * smoothstep( 0.6, 0.54, ton );
   c = mix( c, uWolke[ 4 ], punkt * 0.3 * uRaster );
-  c = mix( c, uWolke[ 1 ] * 1.12, t.b * smoothstep( 0.5, 0.75, t.r ) * 0.6 );
+  c = mix( c, uWolke[ 1 ] * 1.12, t.b * smoothstep( 0.52, 0.7, t.r ) * 0.92 );
   c += uLuft[ 4 ] * uSonneK * ( 0.5 * pow( sd, 14.0 ) + 1.1 * t.b * pow( sd, 5.0 ) );            // light comes through near the sun
   if ( vM.z > 1.5 && vM.z < 2.5 ) c = mix( c, mix( uLuft[ 3 ], uLuft[ 4 ], 0.6 * smoothstep( 0.2, 0.95, sd ) ), 0.34 + 0.4 * smoothstep( 0.12, 0.0, e.y ) );   // the far banks sit in haze
   if ( vM.z < 0.5 ) { c = mix( uWolke[ 0 ], uLuft[ 2 ], 0.25 ); a *= 0.42; }
-  c = mix( c, uLuft[ 6 ] * ( 0.55 + 0.9 * ton ), clamp( nah * 1.1 + ( vM.z > 2.5 ? 0.22 : 0.0 ), 0.0, 0.8 ) ); c += uLuft[ 6 ] * uBlitz * nah * 1.5;
+  c = mix( c, uLuft[ 6 ] * ( 0.55 + 0.9 * ton ), clamp( nah * 0.85 + ( vM.z > 2.5 ? 0.22 : 0.0 ), 0.0, 0.8 ) ); c += uLuft[ 6 ] * uBlitz * nah * 1.5;
   gl_FragColor = vec4( mix( c, vec3( dot( c, vec3( 0.33 ) ) ) * vec3( 0.6, 0.64, 0.75 ), uDunst * 0.8 ), a * smoothstep( -0.03, 0.03, e.y ) );
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -210,12 +213,12 @@ void main() {
 const G = Math.PI / 180;
 // [azimuth, height, width in degrees, field, layer]; the street in Brooklyn looks to 172, the sun stands at 122
 const PLATZ = [
-  // high strokes
-  [228, 56, 74, 6, 0], [92, 60, 66, 7, 0], [330, 55, 78, 7, 0], [20, 60, 66, 6, 0], [276, 50, 58, 7, 0],
-  // middle heaps
-  [212, 30, 48, 3, 1], [146, 40, 36, 2, 1], [90, 33, 44, 4, 1], [250, 38, 42, 0, 1], [292, 27, 50, 3, 1], [330, 40, 38, 1, 1], [8, 29, 48, 2, 1], [48, 42, 40, 0, 1], [190, 50, 30, 1, 1], [68, 20, 28, 1, 1], [133, 15, 22, 1, 1],
-  // the great banks behind the skyline
-  [152, 9, 46, 5, 2], [197, 10, 52, 4, 2], [112, 7, 44, 1, 2], [236, 8, 46, 5, 2], [276, 9, 54, 4, 2], [316, 8, 46, 3, 2], [356, 9, 52, 5, 2], [36, 8, 46, 4, 2], [76, 8, 44, 3, 2],
+  // high strokes, thin and long
+  [222, 50, 84, 6, 0], [140, 44, 74, 7, 0], [306, 52, 78, 7, 0], [44, 48, 80, 6, 0],
+  // a few middle formations of very different size, with open sky between them
+  [216, 27, 58, 3, 1], [140, 33, 26, 0, 1], [92, 30, 62, 4, 1], [262, 36, 30, 0, 1], [300, 24, 64, 3, 1], [350, 36, 34, 1, 1], [30, 27, 60, 4, 1], [62, 45, 20, 0, 1], [128, 18, 16, 2, 1], [196, 48, 17, 0, 1],
+  // one mighty formation behind the skyline, then the long banks
+  [158, 17, 88, 4, 2], [204, 8, 60, 5, 2], [112, 8, 62, 5, 2], [246, 9, 70, 3, 2], [292, 8, 66, 5, 2], [336, 12, 80, 4, 2], [22, 8, 64, 5, 2], [68, 9, 70, 3, 2],
 ];
 export class Malerhimmel {
   constructor(renderer) {
@@ -237,10 +240,11 @@ export class Malerhimmel {
     }
     this.blitzUhr = 6; this.blitz = 0;
   }
-  setze(phase, dir, belichtung) {
-    const u = this.u, p = this.phase = PHASEN[phase] || PHASEN.fulton; if (!u.uBild.value) u.uBild.value = maleWolken(this.renderer);
-    p.luft.forEach((f, i) => u.uLuft.value[i].copy(vorAces(f, belichtung))); p.wolke.forEach((f, i) => u.uWolke.value[i].copy(vorAces(f, belichtung)));
-    u.uSonneDir.value.copy(dir); u.uSonneK.value = p.sonne; u.uPlatten.value = p.platten;
+  // von, k: on the way from another phase (k 0..1)
+  setze(phase, dir, belichtung, von = phase, k = 1) {
+    const u = this.u, p = this.phase = PHASEN[phase] || PHASEN.fulton, q = PHASEN[von] || p, m = (a, b) => a + (b - a) * k; if (!u.uBild.value) u.uBild.value = maleWolken(this.renderer);
+    for (const [ziel, art] of [[u.uLuft, 'luft'], [u.uWolke, 'wolke']]) p[art].forEach((f, i) => { ziel.value[i].copy(vorAces(q[art][i], belichtung)).lerp(vorAces(f, belichtung), k); });
+    u.uSonneDir.value.copy(dir); u.uSonneK.value = m(q.sonne, p.sonne); u.uPlatten.value = m(q.platten, p.platten);
   }
   // blitze: may it flash at all (the player's setting)? Then a soft double flicker around the rift, at uneven times. True when one starts.
   schritt(dt, blitze) {

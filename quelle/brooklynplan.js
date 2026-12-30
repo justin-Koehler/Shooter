@@ -110,7 +110,7 @@ export const BAEUME = mit([[-8.6, 40.5], [-8.6, 26], [-8.6, 9], [-8.6, -7], [-8.
 export const LAMPEN = mit([[-7.2, 47], [-7.2, 18], [-7.2, -14], [-24, -46.6], [-52, -46.6], [-44, -33.2], [20, -27.4], [46, -32.6], [33.5, 5.5], [46, 16], [36, 38], [47.5, -4.3]]);
 export const KUGELN = [[25.7, 26.3], [32.7, 26.3], [26.0, 13.2], [32.4, 13.2]];   // globes at the subway entrance
 // round Station 9: furniture and what the survivors brought [kind, x, z, turn, width, depth, height]
-export const STATION_D = [['automat', 25.6, 28.1, 1.2, 1.05, 0.8, 2], ['karte', 33.6, 28.3, -0.75, 2.2, 0.4, 2.4], ['tafel', 24.9, 13.3, 0.5, 2, 0.3, 2], ['schild', 26.1, 30, 0.35, 0.3, 0.3, 1.7], ['generator', 33.3, 23.6, Math.PI / 2, 1.7, 1, 1.1], ['sandsaecke', 26.3, 32.6, 0.2, 2.9, 0.65, 1.0], ['kisten', 33.1, 20.8, Math.PI / 2, 1.1, 0.9, 1], ['koffer', 32.9, 18.4, 1.1, 0.9, 0.7, 0.7]];
+export const STATION_D = [['automat', 25.6, 28.1, 1.2, 1.05, 0.8, 2], ['karte', 33.6, 28.3, -0.75, 2.2, 0.4, 2.4], ['tafel', 24.2, 13.3, 1.45, 2, 0.3, 2], ['schild', 26.1, 30, 0.35, 0.3, 0.3, 1.7], ['generator', 33.3, 23.6, Math.PI / 2, 1.7, 1, 1.1], ['sandsaecke', 26.3, 32.6, 0.2, 2.9, 0.65, 1.0], ['kisten', 33.1, 20.8, Math.PI / 2, 1.1, 0.9, 1], ['koffer', 32.9, 18.4, 1.1, 0.9, 0.7, 0.7]];
 // things from the kits (strasse.glb, dinge.glb): [model, x, z, turn]
 export const DINGE_B = mit([
   ['obststand', -9.6, 60.2, Math.PI / 2], ['kiste_stapel', -9.9, 49.2, 0.3], ['briefkasten', -7.3, 34, Math.PI / 2], ['hydrant', -7.2, 52, 0], ['hydrant', 7.4, -27.5, 0],
@@ -277,10 +277,13 @@ export function planeBrooklyn() {
     s: [0, 71], a: [0, 52], b: m(0, 34), b3: m(0, 27.6), k1: kp(4.5), k2: kp(-3), k3: kp(-11), k4: kp(-16.5), b2: m(0, 24), c: m(0, 14), c2: m(0, 5), d: m(0, -6), d6: m(0, -15), e: m(0, -24), x: [0, -40], n: [-0.6, -57], n2: [-0.6, -70],
     p0: [-9, 46], p1: [-26, 46], h1: [-33, 46], h2: [-33, 20], h3: [-34, 0], h4: [-30, -20], g: [-30, -26], w1: [-30, -40], w2: [-50, -40], w3: [-70, -40],
     t0: [-9, 54.9], t1: [-17.5, 54.6], t2: [-22, 51.4], t3: [-27, 51.4],
-    o1: [18, -40], o2: [34, -44], o3: [52, -40], q1: [26, -1.4], q2: [35, -4.5], q3: [41, -6.6], q4: [53.6, -11.2], pl3: [48, 1.5], pl4: [34, 11.5], pl6: [35.4, 21.5], pl5: [28, 35], pl7: [46, 38], m1: [10, 36], m2: [21, 35], d1: [36.7, 48], d2: [43, 58], d3: [49.2, 48], d4: [27, 57], d5: [10, 60],
-    u1: m(9.4, 23.9), u2: m(13.5, 23.9), u3: [24.4, 21], u4: [24.4, 10.4],
+    o1: [18, -40], o2: [34, -44], o3: [52, -40], q1: [26, -1.4], q2: [35, -4.5], q3: [41, -6.6], q4: [53.6, -11.2], pl3: [48, 1.5], pl4: [34, 11.5], pl6: [35.4, 21.5], pl5: [28, 35], pl7: [46, 38], m1: [10, 36], m2: [21, 35], d1: [38.2, 47], d2: [43, 58], d3: [49.2, 48], d4: [27, 57], d5: [10, 60],
+    u1: m(9.4, 23.4), u2: m(13.5, 23.4), u3: [24.4, 21], u4: [24.4, 10.4],
+    // around posts, containers, stalls and the store room: the straight line would lead through them (tests/brooklyn.test.mjs)
+    ka: [-8.1, 22.9], ap: [-6.4, 46], gw: [-33.8, -33.4], gx: [-33.8, -37.6], xa: [-20, -39.4], xb: [-27.6, -38.6], qa: [37, -7], qb: [39.4, -7.4], pa: [36.9, 13.9], pb: [36.6, 19.1], pc: [34.7, 25.3], pd: [29.2, 29.1], pe: [30, 31.5],
+    uv: [12.4, 26.4], pf: [42.8, 4.7], pg: [36.8, 10.3], da: [44.8, 53.2], dc: [34.7, 43.2], ma: [23.2, 36], mb: [26.8, 36], ua: [21.2, 24.5], ub: [25.3, 14.6], ue: [25.4, 12.9], uc: [26, 12.1], ud: [24.85, 7.1], uf: [26.2, 6.8],
     ...Object.assign({}, ...mehr.map((q) => q.knoten)),
-  }, [...mehr.flatMap((q) => q.kanten), 'b3-k1-k2-k3-k4-h2', 's-a-b-b3-b2-c-c2-d-d6-e-x-n-n2', 'a-p0-p1-h1-h2-h3-h4-g-w1', 'x-w1-w2-w3', 'a-t0-t1-t2-t3-h1', 'x-o1-o2-o3', 'c2-q1-q2-q3-q4-o3', 'q1-pl4-pl6-pl5', 'q3-pl3-pl4', 'pl5-pl7-d3-d2-d1-pl5', 'b-m1-m2-pl5', 'd2-d4-d5-a', 'pl5-d4', 'b2-u1-u2-u3-u4-q1'], 5);
+  }, [...mehr.flatMap((q) => q.kanten), 'b3-k1-ka-k2-k3-k4-h2', 's-a-b-b3-b2-c-c2-d-d6-e-x-n-n2', 'a-ap-p0-p1-h1-h2-h3-h4-g-gw-gx-w1', 'x-xa-xb-w1-w2-w3', 'a-t0-t1-t2-t3-h1', 'x-o1-o2-o3', 'c2-q1-q2-qa-qb-q3-q4-o3', 'q1-pl4-pa-pb-pl6-pc-pd-pe-pl5', 'q3-pl3-pf-pg-pl4', 'pl5-pl7-d3-da-d2-d1-dc-pl5', 'b-m1-m2-ma-mb-pl5', 'd2-d4-d5-a', 'pl5-d4', 'u1-uv', 'b2-u1-u2-ua-u3-ub-ue-uc-u4-ud-uf-q1'], 5);
   const inKasten = (p, r = 0.7) => loch.some(([x0, x1, z0, z1]) => p.x > x0 - r && p.x < x1 + r && p.z > z0 - r && p.z < z1 + r) || kaesten.some((b) => {
     if (b.tritt || b.rand || b.y0 > 2 || b.y1 < 0.3) return false;
     if (b.dreh === undefined) return p.x > b.x0 - r && p.x < b.x1 + r && p.z > b.z0 - r && p.z < b.z1 + r;

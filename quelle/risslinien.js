@@ -33,7 +33,9 @@ export function hauptriss(seed = 5, { von = [-0.62, 0.8], bis = [0.12, -0.6], br
   const bogen = (r() - 0.5) * 0.12, w1 = r() * 6.283;
   for (let i = 0; i <= N; i++) {
     const t = i / N, rand = Math.pow(Math.sin(Math.PI * t), 0.75), ab = rand * (bogen + 0.035 * Math.sin(t * 9 + w1)) + (i % N ? (r() - 0.5) * 0.045 : 0);
-    const x = von[0] + lx * t + nx * ab, y = von[1] + ly * t + ny * ab, k = i % N ? breit * rand * (i % 2 ? 0.66 : 0.4) : 0;
+    const x = von[0] + lx * t + nx * ab, y = von[1] + ly * t + ny * ab, 
+      glocke = (m, b) => Math.exp(-Math.pow((t - m) / b, 2)), auf = 0.045 + 1.3 * glocke(0.52, 0.12) + 0.5 * glocke(0.2, 0.065) + 0.55 * glocke(0.8, 0.06),   // one great break, two smaller ones, nearly closed between them
+      k = i % N ? breit * auf * (i % 2 ? 0.6 : 0.46) : 0;
     const l = k * (0.35 + 1.05 * r()), q = k * (0.35 + 1.05 * r());
     mitte.push([x, y]); links.push([x + nx * l, y + ny * l]); rechts.push([x - nx * q, y - ny * q]);
   }
@@ -52,7 +54,7 @@ export function hauptriss(seed = 5, { von = [-0.62, 0.8], bis = [0.12, -0.6], br
   const wt = Math.atan2(ty, tx); ast(...von, wt + Math.PI, 0.5, 0.008, 0); ast(...bis, wt, 0.22, 0.006, 0);
   for (let i = 2 + Math.floor(r() * 2); i < N - 1; i += 1 + Math.floor(r() * 2.4)) {
     const seite = r() < 0.5 ? 1 : -1, q = (seite > 0 ? links : rechts)[i], stark = Math.pow(r(), 1.5);
-    ast(q[0], q[1], Math.atan2(ny * seite, nx * seite) + (r() - 0.5) * 1.1, 0.18 + 0.75 * stark, 0.004 + 0.011 * stark, 0);
+    ast(q[0], q[1], Math.atan2(ny * seite, nx * seite) + (r() - 0.5) * 1.1, 0.16 + 0.8 * stark, 0.0022 + 0.019 * stark * stark, 0);
     enden.push({ i, seite, l: linien.at(-1) });
   }
   // like a cracked pane: thin cross cracks from one branch to the next on the same side
@@ -68,7 +70,7 @@ export function hauptriss(seed = 5, { von = [-0.62, 0.8], bis = [0.12, -0.6], br
   for (const R of [links, rechts]) { let kraft = 1; linien.push({ rand: 1, p: R, w: R.map((_, i) => { kraft = Math.max(0.05, Math.min(1, kraft + (r() - 0.5) * 1.3)); return (0.0006 + 0.0062 * kraft * kraft * kraft) * Math.min(1, Math.sin(Math.PI * i / (R.length - 1)) * 5 + 0.2); }) }); }
   // pieces of sky knocked out beside the rims, the near ones bigger
   for (let i = 0; i < 44; i++) {
-    const k = 8 + Math.floor(r() * (N * 4 - 14)), seite = r() < 0.5 ? 1 : -1, q = (seite > 0 ? links : rechts)[k], tiefe = r(), ab = 0.015 + 0.13 * r() * r(), g = 0.008 + 0.03 * tiefe * tiefe, w0 = r() * 6.283, n = 3 + Math.floor(r() * 2);
+    const k = 8 + Math.floor(r() * (N * 4 - 14)), seite = r() < 0.5 ? 1 : -1, q = (seite > 0 ? links : rechts)[k], tiefe = r(), ab = i % 3 ? 0.012 + 0.13 * r() * r() : 0.002 + 0.006 * r(), g = 0.008 + 0.03 * tiefe * tiefe, w0 = r() * 6.283, n = 3 + Math.floor(r() * 2);
     const cx = q[0] + nx * seite * ab, cy = q[1] + ny * seite * ab;
     scherben.push({ tiefe, p: Array.from({ length: n }, (_, j) => { const w = w0 + (j + (r() - 0.5) * 0.5) / n * 6.283, l = g * (0.6 + 0.8 * r()); return [cx + Math.cos(w) * l, cy + Math.sin(w) * l * 1.4]; }) });
   }

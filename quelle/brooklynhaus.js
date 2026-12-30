@@ -5,6 +5,7 @@ import { dachleben } from './brooklynplakate.js';
 import { scheibe, WARE as WARE_L } from './brooklynzimmer.js';
 import { H0, HS, BODEGA, cafe } from './brooklynplan.js';
 import { DACH } from './brooklynoben.js';
+import { fensterEigen } from './bruchplan.js';
 import { ZUSTAND, ZU, TIEFE, oeffnungen, nische } from './brooklynauslage.js';
 
 const STEIN = '#ecd0b4', EISEN = '#23262b';
@@ -141,10 +142,11 @@ function ladenfront(f, h, o, r, glas, schilder) {
     for (const [p, q, u, v] of [[x0, x0 + b, y0, y1], [x1 - b, x1, y0, y1], [x0, x1, y1 - b, y1], [x0, x1, y0, y0 + b]]) if (i || v - u > 0.2 || u > 1) f.k(p, q, u, v, -0.3, 0.05, lack, S.lack, 'h', 0.02);
     if (lager) { for (let y = y0 + 0.1; y < y1 - 0.1; y += 0.16) f.k(x0 + b, x1 - b, y, y + 0.13, -0.24, -0.16, F('#8f9a94'), S.lack, 'hlr'); return; }
     if (i) {
-      const n = Math.max(1, Math.round((x1 - x0) / 1.5)); for (let q = 1; q < n; q++) { const x = x0 + (x1 - x0) * q / n; f.k(x - 0.04, x + 0.04, y0, y1, -0.24, -0.02, lack, S.lack, 'hou'); }
-      f.k(x0, x1, y1 - 0.62, y1 - 0.54, -0.24, -0.02, lack, S.lack, 'hlr');
+      const n = Math.max(1, Math.round((x1 - x0) / 1.5)), eigen = fensterEigen(h);   // eigen: bruchbild.js draws glass and bars, they break
+      if (!eigen) for (let q = 1; q < n; q++) { const x = x0 + (x1 - x0) * q / n; f.k(x - 0.04, x + 0.04, y0, y1, -0.24, -0.02, lack, S.lack, 'hou'); }
+      if (!eigen) f.k(x0, x1, y1 - 0.62, y1 - 0.54, -0.24, -0.02, lack, S.lack, 'hlr');
       f.k(x0 - 0.12, x1 + 0.12, 0.05, y0, 0, 0.12, F(L.lack, 1.15), S.lack, 'h', 0.03); for (let q = 0; q < n * 2; q++) { const u = x0 + (q + 0.12) * (x1 - x0) / n / 2, v = x0 + (q + 0.88) * (x1 - x0) / n / 2; f.k(u, v, 0.17, y0 - 0.12, 0.12, 0.15, F(L.lack, 1.5), S.lack, 'h', 0.02); }
-      if (h.offen || h.durch || i === 3) glas.quad([x0, y0, -0.12], [x1, y0, -0.12], [x1, y1, -0.12], [x0, y1, -0.12], F('#cfe6ea'), 0);
+      if (eigen) { /* bruchbild.js draws room, glass and bars */ } else if (h.offen || h.durch || i === 3) glas.quad([x0, y0, -0.12], [x1, y0, -0.12], [x1, y1, -0.12], [x0, y1, -0.12], F('#cfe6ea'), 0);
       else if (echt) {   // the painted room begins behind a real window board (goods: brooklynauslage.js), glass in front of it
         if (zustand === 'geschlossen') return; nische(f, l, h.laden, zust); scheibe(f, [x0, y0, -TIEFE], [x1, y0, -TIEFE], [x1, y1, -TIEFE], [x0, y1, -TIEFE], x1 - x0, { laden: h.laden, zust, echt });
         glas.quad([x0, y0, -0.13], [x1, y0, -0.13], [x1, y1, -0.13], [x0, y1, -0.13], F('#cfe6ea'), 0); for (const [u, b] of [[0.3, 0.34], [0.74, 0.09]]) { const a = x0 + 0.1 + (x1 - x0 - 1.7) * u, k = 1.5, e = Math.min(x1, a + k + b); if (a > x0) glas.quad([a, y0, -0.125], [a + b, y0, -0.125], [e, y1, -0.125], [Math.min(e - 0.01, a + k), y1, -0.125], F('#cfe6ea'), 0); }   // two painted glints

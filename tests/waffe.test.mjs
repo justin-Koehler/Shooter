@@ -101,7 +101,7 @@ test('kern leuchtet: nur Materialien lichtkern_…', () => {
 test('alle Materialnamen haben die Form <art>_<rrggbb>', () => {
   for (const m of g.materials) assert.match(m.name, /^[a-z]+_[0-9a-f]{6}$/);
   const alle = new Set(g.materials.map((m) => m.name));
-  for (const n of ['panzer_2a2d33', 'panzer_dccba6', 'lichtkern_3fe0d0', 'lichtglut_ff7a1a', 'matt_f0701c']) assert.ok(alle.has(n), n + ' fehlt');   // cremeweiß, dunkler Rahmen, türkise Zellen, oranger Ärmel
+  for (const n of ['panzer_2a2d33', 'panzer_dccba6', 'lichtkern_ff6a14', 'lichtglut_ff7a1a', 'matt_1a2d5e', 'leucht_ffd040', 'gummi_1d1e23']) assert.ok(alle.has(n), n + ' fehlt');   // cremeweiß, dunkler Rahmen, Glutzellen, dunkelblauer Ärmel mit Leuchtstreifen, schwarzer Handschuh
 });
 
 test('Dreiecksgrenzen', () => {

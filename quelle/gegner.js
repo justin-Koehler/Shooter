@@ -1,5 +1,5 @@
 // Die Roboter der Stahllegion als Regelwerk (ohne Grafik): anrücken, zielen, schießen, zuschlagen, getroffen werden.
-import { naechstesZiel } from './pfad.js';
+import { naechsterWeg } from './aegiskern.js';
 import { imBau, wegDurch } from './innen.js';
 import { GRENZE } from './plan.js';
 import { FUNKE } from './funke.js';
@@ -58,6 +58,7 @@ export class Schlacht {
     this.gegner = []; this.geschosse = [];
     this.e = [];          // Ereignisse dieser Runde
     this.nr = 0;
+    this.mass = 1;        // the player's life and armour against the 125 the AEGIS damage numbers are written for (gefecht.js)
     this.staerke = 1;     // Schaden der Roboter (Kapitel, Welle)
     this.klug = false;    // Schwierigkeit „schwer“ (Bibel): klüger und schneller, nicht zäher
     this.schadenSumme = 0;   // ausgeteilter Schaden (lädt die Superkraft)
@@ -167,6 +168,7 @@ export class Schlacht {
     if (g.offen > 0 && !kopf && !g.boss) kern = true;   // Gegenfeuer: der Kern liegt offen
     let w = schaden * (this.mehr || 1) * (kern ? g.a.kern || 1.5 : kopf ? g.a.kopf : 1);   // mehr: the hero's damage upgrades (plaza waves)
     if (g.frost) w *= KAELTE.bonus;
+    if (this.wandle) w = this.wandle(g, w, kopf || kern);   // Infinity: marks and laws (infinity_wunder.js)
     if (g.boss) { w = g.boss.treffer(w, kern, wucht, teil); if (w <= 0) { g.getroffen = 0.06; return; } }
     g.ruhe = 0;
     // Schild fängt zuerst
@@ -212,6 +214,7 @@ export class Schlacht {
   // own people who stood in peace turn on you
   feindlich() { for (const g of this.gegner) if (g.friedlich) { g.friedlich = g.fest = false; g.gemeldet = 8; } }
   feuerfeld(x, z, r, t, dps = 0) { const f = { x, z, r, t, dps }; (this.felder || (this.felder = [])).push(f); return f; }
+  // feind: fire a robot left behind – it burns the player, not the robots
   imFeuer(x, z) { return !!this.felder && this.felder.some((f) => Math.hypot(x - f.x, z - f.z) < f.r); }
   // pressure blast: drive a patch forward along (nx, nz) by 'weit' metres
   schiebeFeuer(f, nx, nz, weit) { f.x += nx * weit; f.z += nz * weit; f.t = Math.max(f.t, 2); }
@@ -290,8 +293,9 @@ export class Schlacht {
       dx += px * sd * q; dz += pz * sd * q; dy += 0.5;
     }
     const n = Math.hypot(dx, dy, dz) || 1;
-    const ku = { x, y, z, vx: dx / n * tempo, vy: dy / n * tempo, vz: dz / n * tempo, schaden: schaden * this.staerke, rest: art === 'rakete' ? 6 : 3, art: art || 'bolzen', ziel: falsch || (sp.partner ? sp : null) };
+    const ku = { x, y, z, vx: dx / n * tempo, vy: dy / n * tempo, vz: dz / n * tempo, schaden: schaden * this.staerke * (g.a.aegis ? this.mass : 1), rest: art === 'rakete' ? 6 : 3, art: art || 'bolzen', ziel: falsch || (sp.partner ? sp : null) };
     this.geschosse.push(ku);
+    if (g.marken && this.nachSchuss) this.nachSchuss(g, ku);
     if (this.neuGeschosse) this.neuGeschosse.push({ s: ku, nr: g.nr });
     this.e.push({ typ: 'schuss', g, x, y, z, art: art || 'bolzen' });
   }
@@ -305,7 +309,7 @@ export class Schlacht {
       g.wegUhr = 0.45 + r() * 0.35;
       g.drinnen = this._innenZiel(g, k, sp);   // the hero (or this one) is in a building or below ground
       if (g.drinnen) g.wegUhr = 0.15;
-      g.ziel = g.drinnen || (weit < 22 ? { x: sp.x, z: sp.z, direkt: true } : naechstesZiel(k, sp));
+      g.ziel = g.drinnen || (weit < 22 ? { x: sp.x, z: sp.z, direkt: true } : naechsterWeg(this, k, sp));
     }
     let zx, zz;
     if (weit < 22 && !g.drinnen) { zx = dx / weit; zz = dz / weit; } else { zx = g.ziel.x - k.x; zz = g.ziel.z - k.z; const l = Math.hypot(zx, zz) || 1; zx /= l; zz /= l; }
@@ -372,7 +376,7 @@ export class Schlacht {
       const aussen = tor ? tor[0] : bau.knoten.aussen;
       if (!ich) {
         const al = Math.hypot(aussen.x - k.x, aussen.z - k.z);
-        if (al > 3.5) { const z = al < 22 ? aussen : naechstesZiel(k, aussen); return { x: z.x, z: z.z, direkt: true }; }
+        if (al > 3.5) { const z = al < 22 ? aussen : naechsterWeg(this, k, aussen); return { x: z.x, z: z.z, direkt: true }; }
         // in front of the house: straight for the front door
         const t = tor ? tor[1] : bau.knoten.tuer || aussen;
         if (Math.hypot(t.x - k.x, t.z - k.z) > 0.6) return { x: t.x, z: t.z, direkt: true };
@@ -413,7 +417,7 @@ export class Schlacht {
     const e = this.e = [], r = this.r, raum = this.raum;
     const schein = opt && (opt.koeder || opt.blind) || null;
     this._baueGitter();
-    this.tick++; this._extra = extra; this.zeit += dt; this.markiert = Math.max(0, this.markiert - dt);
+    this.tick++; this.blicke = 6; this._extra = extra; this.zeit += dt; this.markiert = Math.max(0, this.markiert - dt);
     this.wracks = this.wracks.filter((w) => (w.t -= dt) > 0);
     this.lager = held && Math.hypot(held.vx || 0, held.vz || 0) < 1 ? this.lager + dt : 0;
     if (this.felder) this.felder = this.felder.filter((f) => (f.t -= dt) > 0);
@@ -436,7 +440,7 @@ export class Schlacht {
       if (g.zustand === 'weg') { this.gegner.splice(i, 1); e.push({ typ: 'abgelaufen', g }); continue; }   // gone without a fight (the Engineer's turret, a Goliath you slipped past)
       g.imFeld = false;
       if (this.felder && this.felder.length) for (const f of this.felder) {
-        if (Math.hypot(k.x - f.x, k.z - f.z) >= f.r) continue;
+        if (f.feind || Math.hypot(k.x - f.x, k.z - f.z) >= f.r) continue;
         this.zuende(g, 3);
         if (f.dps > 0 && g.leben > 0 && !g.imFeld) {
           // the grenade's patch burns with its own damage (the 3 s afterburn starts when the robot leaves)
@@ -504,7 +508,7 @@ export class Schlacht {
       if (g.sichtUhr <= 0) {
         g.sichtUhr = 0.25 + r() * 0.15;
         const sahVorher = g.sieht;
-        g.sieht = weit < (a.reichweite || 30) + 15 && raum.sicht(k.x, k.y + a.h * 0.8, k.z, sp.x, sp.y + sp.h * 0.6, sp.z);
+        g.sieht = weit < (a.reichweite || 30) + 15 && raum.sicht(k.x, k.y + a.h * 0.8, k.z, sp.x, sp.y + sp.h * 0.6, sp.z) && !(this.verdeckt && this.verdeckt(k.x, k.y + a.h * 0.8, k.z, sp.x, sp.y + sp.h * 0.6, sp.z));   // verdeckt: steam and powder clouds (bruch.js)
         if (g.sieht && !sahVorher && (!g.gesehen || g.blind >= GEFUEHL.vorbeiPause)) g.vorbei = true;   // Bibel: neu entdeckt – der erste Schuss geht vorbei
         if (g.sieht) { g.blind = 0; g.gesehen = true; }
         // player's table – Walker (fire service clearance crew): says politely "Please step back." when it spots you
@@ -529,7 +533,7 @@ export class Schlacht {
         // the squad only knows what it saw: unseen robots head for the last known spot and search around it
         const such = !g.sieht && !g.auftrag && !(g.gemeldet > 0) && !sp.falsch && sp === held ? this.trupp.suchOrt(g) : null;
         const hin = g.rueck > 0 ? g.rueckOrt : such || sp, hl = Math.hypot(hin.x - k.x, hin.z - k.z);
-        const z = hin === sp ? ((g.sieht && weit < 45) || g.gemeldet > 0 ? sp : naechstesZiel(k, sp)) : hl < 25 ? hin : naechstesZiel(k, hin);
+        const z = hin === sp ? ((g.sieht && weit < 45) || g.gemeldet > 0 ? sp : naechsterWeg(this, k, sp)) : hl < 25 ? hin : naechsterWeg(this, k, hin);
         g.ziel = z === hin ? { x: hin.x, z: hin.z, direkt: true } : z;
         if (such && Math.hypot(this.trupp.wissen.x - k.x, this.trupp.wissen.z - k.z) < 3 && !g.gesucht) { g.gesucht = true; this.trupp._ruf(e, g, 'suche'); }
         if (g.sieht) g.gesucht = false;

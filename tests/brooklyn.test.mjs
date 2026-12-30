@@ -3,6 +3,7 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import { HAEUSER, lage, anLinie, STEG } from '../quelle/brooklynplan.js';
 import { nachOben, versetzt, teile, dachHoehe } from '../quelle/brooklynoben.js';
 import { P, erreichbar, raumB } from './brooklynlauf.mjs';
+import { bruchPlan } from '../quelle/bruchplan.js'; import { Bruch } from '../quelle/bruch.js';
 const E = erreichbar();
 test('all places of the mission are reachable on foot', () => { for (const [n, z] of Object.entries(P.ziele)) assert.ok(E.hat(z.x, z.z, 1, z.y || 0), n); });
 test('the catwalk beside the railway can be climbed', () => { const [q, y] = [anLinie(26), STEG.h], m = (STEG.q0 + STEG.q1) / 2, x = q.x + q.nx * m, z = q.z + q.nz * m; let da = false; for (let a = -1; a <= 1; a += 0.5) for (let b = -1; b <= 1; b += 0.5) { const e = E.da.get(Math.round((x + a) * 2) + ',' + Math.round((z + b) * 2) + ',' + Math.round(y * 2)); if (e !== undefined && Math.abs(e - y) < 0.1) da = true; } assert.ok(da); });
@@ -42,4 +43,19 @@ test('a fall from the high way ends on free ground', () => {
 });
 test('high places have head room', () => {
   const raum = raumB(); for (const [n, o] of Object.entries(nachOben)) { const t = raum.strahl(o.x, o.y + 0.3, o.z, 0, 1, 0, 1.8); assert.ok(!t, n); }
+});
+
+test('Wegnetz: keine Kante führt durch feste Kästen oder nicht aufschlagbare Dinge', () => {
+  const r = 0.4, D = new Bruch(bruchPlan()).liste.filter((o) => !/holztuer|schaufenster/.test(o.art)).flatMap((o) => o.kaesten);
+  const K = [...P.kaesten, ...D].filter((c) => c.y1 > 0.5 && c.y0 < 1.7);
+  const zu = (x, z) => K.some((c) => {
+    if (c.dreh === undefined) return x > c.x0 - r && x < c.x1 + r && z > c.z0 - r && z < c.z1 + r;
+    const rx = x - c.cx, rz = z - c.cz; return Math.abs(rx * c.c + rz * c.s) < c.hw + r && Math.abs(-rx * c.s + rz * c.c) < c.hd + r;
+  });
+  const schlecht = [];
+  for (const e of P.netz.kanten) {
+    const a = P.netz.k[e.a], b = P.netz.k[e.b], n = Math.ceil(e.l / 0.15);
+    for (let i = 0; i <= n; i++) if (zu(a.x + (b.x - a.x) * i / n, a.z + (b.z - a.z) * i / n)) { schlecht.push(`${a.name}-${b.name}`); break; }
+  }
+  assert.deepEqual(schlecht, []);
 });

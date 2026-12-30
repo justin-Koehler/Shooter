@@ -7,8 +7,9 @@ import { baueGeschichten, baueAnomalien, baueSchwebendes } from './brooklyngesch
 import { baueFuelle, limousine } from './brooklynplatz.js';
 import { SEDAN, planeBrooklyn, lage, mitte, biege, QUERGASSE, LAEDEN_H, HAEUSER, BAEUME, DINGE_B, AUTOS_B, STRASSE_B, STATION, DEPOT, BORD, LAMPEN, KUGELN } from './brooklynplan.js';
 import { baueHaus } from './brooklynhaus.js';
+import { EIGENE } from './bruchplan.js';
 import { baueHochbahn, baueRest } from './brooklynbau.js';
-import { STUFE, bauStoff, grundStoff, laubStoff, schilderNetz } from './brooklynstoff.js';
+import { STUFE, bauStoff, grundStoff, laubStoff, schilderNetz, mitSturz, sturzTeil } from './brooklynstoff.js';
 import { Laub, baum, laubBild, bodenBlaetter } from './brooklyngruen.js';
 import { baueAtlas, baueUnfall, baueZeichen } from './brooklynzeichen.js';
 import { baueRiss, abGebrochen, Bewegt, Dunst } from './brooklynriss.js';
@@ -120,7 +121,7 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
     } }
   // things from the kits: a few meshes per kind, merged by material across all kinds
   { const kit = { ...(strasse || {}), ...(dinge || {}) }, nach = {}, v = new THREE.Vector3(), nm = new THREE.Matrix3(), m = new THREE.Matrix4();
-    for (const [n, x, z, a] of DINGE_B) if (n !== 'blumenkuebel') for (const { art, geo } of kit[n] || []) {
+    for (const [n, x, z, a] of DINGE_B) if (n !== 'blumenkuebel' && !EIGENE.has(n)) for (const { art, geo } of kit[n] || []) {
       const ton = art === 'putz' ? new THREE.Color(TON[n] || '#b9ab92') : null; const D = nach[art] || (nach[art] = { p: [], n: [], c: [], i: [] }), i0 = D.p.length / 3; m.makeRotationY(a).setPosition(x, Math.abs(x) < 6 ? 0 : BORD, z); nm.getNormalMatrix(m); const A = geo.attributes;
       for (let i = 0; i < A.position.count; i++) { v.fromBufferAttribute(A.position, i).applyMatrix4(m); D.p.push(v.x, v.y, v.z); v.fromBufferAttribute(A.normal, i).applyMatrix3(nm).normalize(); D.n.push(v.x, v.y, v.z); D.c.push(Math.min(0.75, A.color.getX(i) * (ton ? ton.r : 1)), Math.min(0.75, A.color.getY(i) * (ton ? ton.g : 1)), Math.min(0.75, A.color.getZ(i) * (ton ? ton.b : 1))); }
       if (geo.index) for (let i = 0; i < geo.index.count; i++) D.i.push(i0 + geo.index.getX(i)); else for (let i = 0; i < A.position.count; i++) D.i.push(i0 + i);
@@ -128,6 +129,7 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
     for (const [art, D] of Object.entries(nach)) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(D.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(D.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(D.c, 3)); g.setIndex(D.i); const me = new THREE.Mesh(g, art === 'ziegel' || art === 'stein' || art === 'dach' || art === 'laub' ? M.matt : artMaterial(M, art)); me.name = 'b_dinge_' + art; me.castShadow = !/leucht|licht|glas/.test(art); me.receiveShadow = true; welt.add(me); } }
   // the train torn off its line, floating in the sky behind the street
   const schwebt = baueSchwebendes(stoff), anomalien = baueAnomalien(stoff); abGebrochen(anomalien.children.at(-1)); welt.add(zug, schwebt, anomalien, zeichen);
+  { const da = new Set(); welt.traverse((o) => { if (/^b_(bau|glas|schild|bild|buesche)/.test(o.name)) { sturzTeil(o); if (!da.has(o.material)) { da.add(o.material); mitSturz(o.material); } } }); }   // the house of mission 01 can fall
   welt.traverse((o) => { if (o.material && o.material.transparent) o.material.forceSinglePass = true; });   // two-sided glass and shadows in one draw call
   const lichter = [...LAMPEN.map(([x, z]) => ({ x, y: 4.68, z, farbe: [1, 0.72, 0.4], breite: 1 })), ...KUGELN.map(([x, z]) => ({ x, y: 2.86, z, farbe: [1, 0.72, 0.4], breite: 1 }))];
   const linear = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; }, lack = { taxi: '#f5b31c', polizei: '#ffffff', transporter: '#8f9a8c', gelaende: '#3f6a5a', limo: '#8f2f2a' };

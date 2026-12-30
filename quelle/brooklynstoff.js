@@ -20,6 +20,30 @@ const MALLICHT = `uniform vec3 uRissDir; uniform float uStufe; vec3 malLicht( ve
 const WELT_V = (s) => s.replace('#include <common>', '#include <common>\nattribute float aStoff; flat varying float vStoff; varying vec3 vWP; varying vec3 vWN;')
   .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStoff = aStoff; vWP = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vWN = normalize( mat3( modelMatrix ) * objectNormal );');
 
+// The house above the bodega falls (mission 01, szene_haus.js): 0 stands, 1 lies. Every piece sinks in lumps, from the street side first
+export const STURZ = { value: 0 };
+const STURZ_V = `if ( uSturz > 0.0 && aSturz > 0.5 ) { vec3 sp = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; if ( sp.y > 0.25 ) {
+    vec3 sc = floor( sp / vec3( 2.7, 2.3, 2.9 ) ); float sn = fract( sin( dot( sc, vec3( 12.7, 78.2, 37.7 ) ) ) * 43758.5 ), sm = fract( sn * 91.7 ), sk = clamp( uSturz * 1.75 - sn * 0.3 - ( sp.x < -16.0 ? 0.16 : 0.0 ) - 0.2 * ( 1.0 - sp.y / 19.0 ), 0.0, 1.0 ); sk *= sk;
+    float sy = mix( sp.y, min( sp.y, 0.25 + sp.y * 0.075 + sn * 0.8 + 1.1 * smoothstep( 8.0, 2.0, abs( sp.x + 16.0 ) ) ), sk ); transformed += vec3( ( sm - 0.35 ) * 3.0 * sk, sy - sp.y, ( sn - 0.5 ) * 2.6 * sk ); } }`;
+// which triangles belong to the house: by their middle, so that the cornice of the neighbour stays where it is
+export function sturzTeil(o) {
+  const g = o.geometry, P = g && g.attributes.position, I = g && g.index; if (!P || o.isInstancedMesh || g.attributes.aSturz) return;
+  o.updateWorldMatrix(true, false); if (!g.boundingBox) g.computeBoundingBox();
+  const b = g.boundingBox.clone().applyMatrix4(o.matrixWorld); if (b.max.x < -25.6 || b.min.x > -8.6 || b.max.z < 47.4 || b.min.z > 62.05) return;
+  const a = new Uint8Array(P.count), n = I ? I.count : P.count, v = new THREE.Vector3(); let da = false; const innen = (x, z) => x > -25.6 && x < -8.6 && z > 47.6 && z < 62.05;
+  for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); if (innen(v.x, v.z)) { a[i] = 1; da = true; } }   // fine pieces that the distance has taken out of the index just now
+  for (let i = 0; i < n; i += 3) {
+    let x = 0, z = 0; const q = [0, 1, 2].map((k) => (I ? I.getX(i + k) : i + k)); for (const k of q) { v.fromBufferAttribute(P, k).applyMatrix4(o.matrixWorld); x += v.x / 3; z += v.z / 3; }
+    const j = innen(x, z) ? 1 : 0; da = da || !!j; for (const k of q) a[k] = j;
+  }
+  if (da) g.setAttribute('aSturz', new THREE.BufferAttribute(a, 1));
+}
+export function mitSturz(m) {
+  const alt = m.onBeforeCompile, name = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
+  m.onBeforeCompile = function (sh, r) { alt.call(m, sh, r); sh.uniforms.uSturz = STURZ; sh.vertexShader = 'uniform float uSturz; attribute float aSturz;\n' + sh.vertexShader.replace('#include <project_vertex>', STURZ_V + '\n#include <project_vertex>'); };
+  m.customProgramCacheKey = () => name + 'sturz'; return m;
+}
+
 export function bauStoff() {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1 });
   m.onBeforeCompile = (sh) => {

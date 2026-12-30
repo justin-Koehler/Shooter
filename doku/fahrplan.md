@@ -14,7 +14,7 @@ Der vorhandene Build ist Heldenstadt. Funke und Volta sind wählbar, Granits Nah
 - [ ] **3 · Ballast.** Schwung, Ankerseil, Schläge, Notbremsung und Entgleisung. Die drei Schwungräder über echte Aktionen aktivieren. Schnelle Kontakte und enge Räume prüfen.
 - [ ] **4 · Patch.** Nagelpistole, Magnetstiefel, Geräte und Eigenbau. Heilung und Schaden eindeutig bestätigen. Acht Mech-Konfigurationen als Startentwurf.
 - [ ] **5 · Chronicles.** Lockdown als ersten vollständigen Einsatz umsetzen. Engineer, Drifter und Goliath ergänzen. Checkpoints, Funk und Untertitel prüfen. *Stand: Engineer, Drifter und Goliath sind gebaut und automatisch geprüft, der Einsatz selbst fehlt.*
-- [ ] **6 · Infinity.** Vorhandenen Platzregler erweitern. Drei Kartenangebote je Ebene, 30 Verbesserungen, Bossrhythmus und Extraktion testen. Stand 30.12.2026: solo mit Funke umgesetzt, 30 Karten für Funke, Ablauf über 21 Ebenen automatisch geprüft. Offen sind menschlicher Spieltest, Goliath, Brooklyn-Karte und Koop.
+- [ ] **6 · Infinity.** Vorhandenen Platzregler erweitern. Drei Kartenangebote je Ebene, 30 Verbesserungen, Bossrhythmus und Extraktion testen. Stand 30.12.2026: solo mit Funke umgesetzt (Portale, Seltenheiten, sechs Kampfräume, fünf Ereignisse, Marken, Gesetze, Goliath und Koloss, Build-Übersicht), automatisch über 31 Ebenen geprüft. Offen sind menschlicher Spieltest, Bildrate, Brooklyn-Karte, Parallelwelten und Koop.
 - [ ] **7 · Koop.** Freie Heldenwahl für zwei Spieler, danach dritten Platz. Synchronisierung, Verbindungsabbruch und bestätigte Checkpoints prüfen.
 - [ ] **8 · Ausbau.** Weitere Genesis-Kapitel und Sanctuary planen. Zusätzliche Helden und PvP nach einer eigenen Design- und Technikprüfung aufnehmen.
 

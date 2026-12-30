@@ -66,15 +66,16 @@ Zum Ansehen hält `?fx=schlag`, `?fx=tempo`, `?fx=hieb` oder `?fx=puls` den Effe
 ## Himmel
 
 - `quelle/malerhimmel.js` malt die Goldene Stunde (`maler2` in `himmel.js`). Verlauf: `#4266c5` oben, `#528de0`, `#87c4f1`, Horizont `#d6c9ed`, zur Sonne `#ffd2a0` und `#fff2cb`, am Riss `#9162dc`. Die Farben werden rückwärts durch die Tonwertkurve gerechnet (`vorAces`) und kommen so auf dem Bildschirm an.
-- Vier Wolkenebenen in einem Zeichenaufruf: hohe Pinselstriche, bauschige Haufen, Wolkenberge am Horizont, Fetzen im Sog des Risses. Creme oben, goldener Rand, Rosa, Lavendel unten, blauer Schatten. Die Formen werden beim Start einmal gemalt, im Spiel nur noch nachgeschlagen.
-- `PHASEN` hat je Story-Abschnitt Farben, Rissöffnung, Blitze und zerbrochene Himmelsflächen: `prolog, risse, fulton, invasion, eskalation, vorfinale, finale, danach`. Ansehen mit `?himmel=finale`, im Spiel `himmel.setzePhase('finale')`.
+- Vier Wolkenebenen in einem Zeichenaufruf: hohe Pinselstriche, verbundene Formationen sehr verschiedener Größe mit flacher, ausgezogener Unterseite, eine mächtige Formation hinter der Skyline und lange Bänke am Horizont, Fetzen im Sog des Risses. Creme oben, goldener Rand, Rosa, Lavendel unten, blauer Schatten. Die Formen werden beim Start einmal gemalt, im Spiel nur noch nachgeschlagen.
+- `PHASEN` hat je Story-Abschnitt Farben, Rissöffnung, Blitze und zerbrochene Himmelsflächen: `prolog, risse, fulton, invasion, eskalation, vorfinale, finale, danach`. Ansehen mit `?himmel=finale`, im Spiel `himmel.setzePhase('finale', 6)` (Sekunden der Überblendung). Sonne, Himmelslicht und Dunst der Stadt wechseln mit (`stadt`), `himmel.stufe` sagt anderen Teilen, wie weit die Stadt zerrissen ist (0 Prolog, 0,5 normale Mission, 1 Eskalation). Belegung: Menü `finale`, Missionen `invasion`, Infinity `eskalation`, Boss `vorfinale`, Free Roam `fulton`.
 - `quelle/himmelsleben.js`: Vögel, Helikopter, Flugzeuge, Zeitungen. Alles aus der Zeit im Shader, nichts wird einzeln bewegt.
 - Tiefe (`bild.wirkung.ferne`): bis 10 m scharf, bis 40 m unverändert, bis 120 m weniger Kontrast, dahinter blauviolett. Figuren sind weitgehend ausgenommen, damit Gegner lesbar bleiben.
+- Raster, Schraffur und die gemalten Farbschwankungen haften an der Oberfläche (Weltmeter), nichts gleitet über den Bildschirm. Figuren tragen kein Raster.
 - Raster und Schraffur sind im Ruhezustand schwach und steigen im Kampf (`bild.wirkung.kampf`, klingt in etwa fünf Sekunden ab).
 
 ## Goldrisse
 
-- Am Himmel **ein klarer Hauptbruch**, davon wenige, ungleich starke Äste. Von außen nach innen: dünne goldene Glasäste, ungleiche Bruchkante, drehende Splitter, eckige dunkelviolette Wände, Indigo mit Sternenstaub, hängende Stadt und zerbrochener Planet, weißer Kern. Die Ebenen verschieben sich beim Gehen und Umsehen. Energie läuft langsam nach außen, nichts blinkt.
+- Am Himmel **ein klarer Hauptbruch**, davon wenige, ungleich starke Äste. Von außen nach innen: dünne goldene Glasäste, ungleiche Bruchkante, drehende Splitter, eckige dunkelviolette Wände, Indigo mit Sternenstaub, hängende Stadt und zerbrochener Planet, weißer Kern. Die Ebenen verschieben sich beim Gehen und Umsehen. Der Bruch ist sehr ungleich breit: eine große Bruchstelle, zwei kleinere, dazwischen fast geschlossen. Kleine Lichter laufen in jedem Ast zu eigener Zeit nach außen, nichts blinkt.
 - Im Bruch hängt ein anderes New York kopfüber: Türme, zweiter Mond, violette Energie, langsam drehende Rahmen. Die Schichten verschieben sich beim Laufen.
 - Etwa alle drei Minuten läuft ein Energieimpuls durch (`rissPuls` aus `goldriss.js`, 0 bis 1 über 5 Sekunden). Fenster, Blätter und Staub können darauf reagieren.
 - In Wänden und Straße nur an Stellen, die zur Geschichte gehören.
@@ -82,17 +83,28 @@ Zum Ansehen hält `?fx=schlag`, `?fx=tempo`, `?fx=hieb` oder `?fx=puls` den Effe
 
 ## Oberfläche
 
-- Farben: Schrift `#f7f9ff`, Grund `#101725` und `#1b263b`, Gold `#ffc857`, aktiv `#42d9ff`, Bestätigung `#48e5ab`, Warnung `#ff614d`, legendär `#ff9d37`, Aether `#a66bff`. Schriften: Barlow Condensed Black Italic (Titel), Rajdhani (Menü), Inter (Text), Chakra Petch (Zahlen).
-- Im Spiel: Ziel oben links, Ereignis oben Mitte, Punkte oben rechts, Porträt mit schrägen Lebenssegmenten unten links, Glutzellen unten Mitte, Fähigkeiten und Munition unten rechts. Das Porträt reagiert auf Schaden, Heilung, wenig Leben und White Heat.
-- Menü: steht in Brooklyn, links die Einträge, rechts der Held. Play zeigt Chronicles, Infinity, Training. Intro beim ersten Start 8 Sekunden, danach kurz, jede Taste überspringt es (`?intro=0` aus, `?intro=1` lang).
-- Einstellungen in `quelle/anzeigewahl.js`: HUD-Größe, Fadenkreuz (Form, Größe, Farbe, Deckkraft), Comic-Effekte, Gegnerfarbe.
-- `stil.css` und `schrift/` müssen beim Veröffentlichen mit.
+- Farben: Schrift `#f7f9ff`, Grund `#101725` und `#1b263b`, Gold `#ffc857`, aktiv `#42d9ff`, Bestätigung `#48e5ab`, Warnung `#ff614d`, legendär `#ff9d37`, Aether `#a66bff`. Schriften, nur diese drei: Barlow Condensed ExtraBold Italic (Titel, Namen), Rajdhani Bold (Zahlen, Tasten, Menü), Inter Medium (Text, Untertitel).
+- Im Spiel gilt Justins Konzept in `hud.md`: Mission oben links, Boss oben Mitte, Leben und Rüstung unten links, direkt darunter die Ultimate-Ladung als schmale Linie, Funk darüber, Fähigkeiten und Waffe mit Hitze unten rechts. HUD-Farben stehen als `--h-…` am Anfang von `hud.css`. Was fünf Sekunden nicht gebraucht wird, blendet aus (`quelle/hudruhe.js`).
+- Größen im HUD sind Pixel bei 1920 × 1080, `#pult` skaliert sie als Ganzes. Keine losen Kästen: Schräge 7 Grad, abgeschnittene Ecke, Tinte `#101627`, eine Akzentfarbe je Held.
+- Logo: nur `quelle/logo.js` (Schriftzug `logoSvg`, Zeichen `zeichenSvg`), nie als Schrift gesetzt. Nach Änderungen `node werkzeuge/logo.mjs` (Ladebildschirm, Symbol im Tab, Dateien in `zeichen/`).
+- Logo, Regeln: flach, cremeweiß, versetzter dunkelvioletter Schatten, kein Glühen. Der goldene Riss steigt schräg durch das Wort, das A ist das Dimensionszeichen. Einfarbig: `logoEinfarbig`.
+- Hauptmenü: jeder Held steht in seiner eigenen Szene (`SZENEN` in `quelle/menuebuehne.js`): Funke vor der offenen Feuerwache 9, Ballast im Bahndepot (`depotszene.js`), Patch auf der Werkbank (`werkbank.js`). Kein Sockel, der Held wirft einen echten weichen Schatten (`figurenschatten.js`). Wie groß und wo der Held steht und wie scharf der Hintergrund ist, steht je Seite in `SICHT`. Links PLAY, HEROES, COLLECTION, TRAINING, unten klein Settings, Accessibility, Credits, Patch Notes, unten rechts Name und Heldenwechsel.
+- Heldenauswahl: schräge Comicpanels, danach eine Detailseite. Texte je Held in `heldenkonfig.js` (`mensch`, `schwierig`, `spruch`), Zeichen je Held in `WAPPEN` (`menue.js`), Vorführung der Fähigkeiten in `menuebuehne.js` (`_kraft`).
+- Play: vier Modusbilder (Story, Free Roam, Infinity, Co-op), kleine Modi unter Arcade.
+- Modus- und Heldenbilder entstehen aus den Spielmodellen. Nach jeder Änderung an einem Modell: `node werkzeuge/kartenbilder.mjs <ordner>`, dann `python3 werkzeuge/kartenbilder.py <ordner>`. Beide nehmen Namen an, um nur einzelne Bilder zu erneuern.
+- Intro beim ersten Start 8 Sekunden, danach kurz, jede Taste überspringt es (`?intro=0` aus, `?intro=1` lang).
+- Einstellungen in `quelle/anzeigewahl.js`: HUD-Größe, Fadenkreuz (Form, Größe, Farbe, Deckkraft), Comic-Effekte, Gegnerfarbe, HUD immer zeigen, Untertitelgröße und -grund, Abpraller-Vorschau.
+- `stil.css`, `hud.css`, `schrift/` und `zeichen/` müssen beim Veröffentlichen mit.
 
 ## Einbau im Code
 
 - `quelle/goldriss.js`: `Himmelsriss` steht schon in `main.js`. Eine Tageszeit in `himmel.js` zeigt ihn mit `riss: 1` (0 bis 1). Zum Ansehen reicht `?riss=1`. Lage und Größe: `new Himmelsriss(scene, { az, el, gross, seed })`.
 - `flaechenrisse([{ x, y, z, normal, r, seed }])` liefert alle Risse in Wänden und Straße als ein Netz.
 - `aetherAdern(objekt)` legt goldene Adern über Waffe und Arme. Läuft bei aktiver Ultimate von selbst.
-- `anzeige.zellen(stand, zustand)`: sechs Zellen der Ultimate, `stand` 0 bis 6, `zustand` `laden`, `bereit` oder `aktiv`.
-- `stil.css` gehört zur Seite und muss beim Veröffentlichen mitkopiert werden.
+- `anzeige.zellen(stand, zustand)`: Stand der Ultimate, `stand` 0 bis 6, `zustand` `laden`, `bereit` oder `aktiv`. Gezeigt wird eine Linie unter dem Leben, Teile je Held in `quelle/hudinstrumente.js` (Funke 6, Ballast 3, Patch 3). Bei „bereit“ leuchtet sie, daneben stehen Taste und Name. Justin 30.12.: kein Heldenporträt und kein Ultimate-Symbol im HUD.
+- `anzeige.mission(nr, titel, art)`, `ziel(text)`, `fortschritt(0..1)`, `zielmarke(ort, meter, feind, kamera, v)`: Auftrag oben links und Marke in der Welt.
+- `anzeige.funk(sprecher, text, wer)`: Funk mit Bild des Sprechers (`FUNKBILD` in `quelle/hudportraet.js`), der eigene Held spricht ohne Bild, lange Texte werden zu Seiten. `anzeige.rede(name, text, dauer, farbe)`: Rufe von Gegnern, unten Mitte.
+- `anzeige.waffe({ zahl, max, hitze, stufe, knapp, axt, kombo })`, `anzeige.neben([...])`: Waffe und kleine Zusatztasten.
+- `anzeige.bossAuftritt(boss, kurz)` zeigt das Banner (1,45 s, kurz 0,75 s) und gibt die Dauer zurück. `anzeige.boss(boss)`: eine Platte je Phase nach `boss.grenzen`. Neuer Boss: Bild und Zeichen in `quelle/hudboss.js`.
+- Bilder aller HUD-Zustände: `node werkzeuge/hudbilder.mjs <ordner> [namen]`.
 - Bilder aller Anzeigen und Menüs: `node werkzeuge/designbilder.mjs <ordner> [namen]`.

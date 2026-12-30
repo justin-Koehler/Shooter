@@ -76,8 +76,8 @@ export function planHof({ k, kaesten, haken, spiegel, magnet }) {
   const w = (x, z) => { const q = l.welt(x, z); return [q.x, q.z]; }, tm = (C.tuer[0] + C.tuer[1]) / 2, hm = (C.hinten[0] + C.hinten[1]) / 2, tz = (U.tuer[0] + U.tuer[1]) / 2;
   return {
     knoten: { hb1: [-34.6, -49.2], hb2: [-34.6, -54], hb3: [-35, -62], hb4: [-38.4, -69.2], ga1: [-44, -69.2], ga2: [-52, -69.2], ga3: [-60.5, -69.2], ga4: [-60.5, -58], ga5: [-60, -49.4],
-      bn1: w(tm, 2.6), bn2: w(tm, -2), bn3: w(7.3, -7.5), bn4: w(hm, tz), bn5: w(hm, -16.6), bn6: w(9.7, tz) },
-    kanten: ['w1-hb1-hb2-hb3-hb4-ga1-ga2-ga3-ga4-ga5-w2', 'c2-bn1-bn2-bn3-bn4-bn5-h2', 'bn5-h3', 'bn4-bn6'],
+      bn1: w(tm, 2.6), bn2: w(tm, -2), bn3: w(7.3, -7.5), bn4: w(hm, tz), bn5: w(hm, -16.6), bn6: w(9.7, tz), bc: [-2.6, 8], bh: [-28, 12] },
+    kanten: ['w1-hb1-hb2-hb3-hb4-ga1-ga2-ga3-ga4-ga5-w2', 'c2-bc-bn1-bn2-bn3-bn4-bn5-bh-h2', 'bn5-h3', 'bn4-bn6'],
     ziele: { basketball: { x: -34.6, z: -60 }, plattenladen: { x: w(7.6, -5)[0], z: w(7.6, -5)[1] }, studio: { x: w(9.7, -11)[0], z: w(9.7, -11)[1] } },
   };
 }

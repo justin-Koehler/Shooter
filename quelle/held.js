@@ -16,6 +16,8 @@ export class Held {
       if (this.ausdauer >= kosten) { this.ausdauer -= kosten; this.atem = 0.9; this.geblockt = true; w *= 0.1; }
       else { this.ausdauer = 0; this.erschoepft = true; this.atem = 1.2; this.block = false; w *= 0.6; }
     }
+    // schirm(w): Schild des Helden (Ballasts Notbremsung), liefert den Rest
+    if (this.schirm && w > 0) { const r = this.schirm(w); if (r <= 0) { this.geblockt = true; return true; } w = r; }
     // armour (yellow, Funke 25): halves the damage while it lasts; what it can't hold goes to health in full
     if (this.panzer > 0 && w > 0) {
       const halb = w / 2;
@@ -29,7 +31,8 @@ export class Held {
     return true;
   }
   // w in Werten eines Helden mit 100 Leben (mass, heldenkonfig.js)
-  heile(w) { if (this.tot) return; w *= this.mass; const l = Math.min(this.max - this.leben, w); this.leben += l; this.panzer = Math.min(this.panzerMax, this.panzer + w - l); }
+  // Infinity curses: nurBlut – only blood (kills) and rest heal; heilBis – healing stops at this share of the life
+  heile(w, blut = false) { if (this.tot || (this.nurBlut && !blut)) return; w *= this.mass; const l = Math.max(0, Math.min(this.max * (this.heilBis || 1) - this.leben, w)); this.leben += l; this.panzer = Math.min(this.panzerMax, this.panzer + w - l); }
   // Ausweichrolle: kostet Ausdauer, schützt kurz vor jedem Treffer.
   ausweichen() {
     if (this.tot || this.ausdauer < 22) return false;
@@ -51,6 +54,6 @@ export class Held {
     if (this.atem <= 0) this.ausdauer = Math.min(this.ausdauerMax, this.ausdauer + 30 * dt);
     if (this.erschoepft && this.ausdauer > 35) this.erschoepft = false;
     this.ruhe += dt;
-    if (this.ruhe > 5 && (this.leben < this.max || this.panzer < this.panzerMax)) this.heile(14 * dt);   // armour refills with health
+    if (this.ruhe > 5 && (this.leben < this.max || this.panzer < this.panzerMax)) this.heile(14 * dt, true);   // armour refills with health
   }
 }

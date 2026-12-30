@@ -373,7 +373,7 @@ def bericht(wurzel):
 
 # ------------------------------------------------------------------------------------------------ Ausgabe
 
-def exportiere(wurzeln, pfad=ZIEL):
+def exportiere(wurzeln, pfad=ZIEL, farben=False):
     bpy.ops.object.select_all(action='DESELECT')
 
     def waehle(o):
@@ -383,7 +383,7 @@ def exportiere(wurzeln, pfad=ZIEL):
     for o in wurzeln:
         waehle(o)
     bpy.ops.export_scene.gltf(filepath=pfad, export_format='GLB', use_selection=True, export_yup=True, export_apply=True,
-                              export_animations=False, export_materials='EXPORT', export_normals=True, export_texcoords=True)
+                              export_animations=False, export_materials='EXPORT', export_normals=True, export_texcoords=True, **({'export_vertex_color': 'ACTIVE', 'export_all_vertex_colors': False} if farben else {}))
     saeubere_glb(pfad)
     d = open(pfad, 'rb').read()
     j = json.loads(d[20:20 + struct.unpack('<I', d[12:16])[0]].decode('utf-8'))

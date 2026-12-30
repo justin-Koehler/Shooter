@@ -5,23 +5,24 @@ import { risslinien, hauptriss } from './risslinien.js';
 import { STIL } from './stil.js';
 
 const VERT = `
-attribute vec2 aRiss; varying vec2 vR; uniform float uFern;
+attribute vec2 aRiss; attribute float aNr; varying vec2 vR; varying float vNr; uniform float uFern;
 void main() {
-  vR = aRiss;
+  vR = aRiss; vNr = aNr;
   gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
   if ( uFern > 0.5 ) gl_Position.z = gl_Position.w * 0.999999;   // behind everything but the sky dome
 }`;
 // vR.x: across the vein (-1..1), vR.y: distance from the centre. Gold at the heart, violet towards the tips; energy runs
 // outwards along the lines. A slow pulse, never a flicker. uPuls: the rare surge (0 = none, else how far the wave has come).
 const FRAG = `
-uniform float uZeit, uStark, uPuls, uBlitz; uniform vec3 uGold, uKern, uViolett; varying vec2 vR;
+uniform float uZeit, uStark, uPuls, uBlitz; uniform vec3 uGold, uKern, uViolett; varying vec2 vR; varying float vNr;
 void main() {
   float q = abs( vR.x ), puls = 0.8 + 0.2 * sin( uZeit * 1.05 - vR.y * 5.0 );
-  float fluss = smoothstep( 0.8, 1.0, sin( vR.y * 16.0 - uZeit * 1.6 ) );
+  // small lights that travel outwards, every vein at its own time and pace: a bright head, a tail that fades behind it
+  float eigen = fract( vNr * 0.618 ), lauf = fract( vR.y * 0.7 - uZeit * ( 0.035 + 0.05 * fract( vNr * 0.37 ) ) + eigen ), fluss = exp( ( lauf - 1.0 ) * 24.0 ) * smoothstep( 1.0, 0.985, lauf ) * step( 0.25, eigen );
   float welle = uBlitz * step( 0.35, fract( vR.y * 3.0 + uZeit * 0.7 ) ) + ( uPuls > 0.0 ? exp( -pow( ( vR.y - uPuls * 1.9 ) * 6.0, 2.0 ) ) : 0.0 );
   float kern = 1.0 - smoothstep( 0.08, 0.3, q ), hof = pow( 1.0 - q, 3.0 ) * 0.4, fern = smoothstep( 0.55, 1.25, vR.y );
-  vec3 k = mix( uGold, uKern, 0.25 * fluss + welle ) * ( 0.85 + 0.25 * puls + 0.35 * fluss + 1.2 * welle );
-  gl_FragColor = vec4( mix( mix( uGold * 0.8, uViolett, 0.35 + 0.65 * fern ), mix( k, uViolett * 1.25, fern * 0.7 * ( 1.0 - welle ) ), kern ), max( kern, hof * ( puls + welle ) ) * uStark );
+  vec3 k = mix( uGold, uKern, 0.8 * fluss + welle ) * ( 0.8 + 0.25 * puls + 1.7 * fluss + 1.2 * welle );
+  gl_FragColor = vec4( mix( mix( uGold * 0.8, uViolett, 0.35 + 0.65 * fern ), mix( k, uViolett * 1.25, fern * 0.7 * ( 1.0 - max( welle, fluss ) ) ), kern ), max( kern, hof * ( puls + welle ) ) * uStark );
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
@@ -36,20 +37,21 @@ function stoff(fern) {
 
 // ribbons in the XY plane; the visible core is a fifth of the ribbon, the rest is glow
 function baender(linien, r, m, pos, att, idx) {
-  const v = new THREE.Vector3();
+  const v = new THREE.Vector3(); let nr = (pos.nr = pos.nr || []).length ? pos.nr.at(-1) + 1 : 1;
   for (const { p, w } of linien) {
     const n0 = pos.length / 3;
     p.forEach(([x, y], i) => {
       const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
       const nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l, h = w[i] * 2.4 + 0.0016, d = Math.hypot(x, y);
-      for (const s of [-1, 1]) { v.set((x + nx * h * s) * r, (y + ny * h * s) * r, 0); if (m) v.applyMatrix4(m); pos.push(v.x, v.y, v.z); att.push(s, d); }
+      for (const s of [-1, 1]) { v.set((x + nx * h * s) * r, (y + ny * h * s) * r, 0); if (m) v.applyMatrix4(m); pos.push(v.x, v.y, v.z); att.push(s, d); pos.nr.push(nr); }
       if (i) { const k = n0 + i * 2; idx.push(k - 2, k - 1, k, k, k - 1, k + 1); }
     });
+    nr++;
   }
 }
 function netz(pos, att, idx, fern) {
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aRiss', new THREE.Float32BufferAttribute(att, 2)); g.setIndex(idx);
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aRiss', new THREE.Float32BufferAttribute(att, 2)); g.setAttribute('aNr', new THREE.Float32BufferAttribute(pos.nr, 1)); g.setIndex(idx);
   return new THREE.Mesh(g, stoff(fern));
 }
 
@@ -169,14 +171,15 @@ vec3 dreh( vec3 v, vec3 k, float w ) { return v * cos( w ) + cross( k, v ) * sin
   gl_Position = projectionMatrix * modelViewMatrix * vec4( l * ( 0.7 + 0.9 * aRiss.x ) + vec3( m - uBlick * aRiss.x * ${(0.8 * r).toFixed(2)}, 0.0 ), 1.0 );`);
     G.add(innen, netz(pos, att, idx, true), stuecke);
     G.children.forEach((m, i) => { m.frustumCulled = false; m.renderOrder = -9 + i; });
-    this.dir = new THREE.Vector3(Math.cos(el * g) * Math.sin(az * g), Math.sin(el * g), Math.cos(el * g) * Math.cos(az * g));
-    G.position.copy(this.dir).multiplyScalar(100); G.lookAt(0, 0, 0); G.updateMatrix();
-    this.quer = new THREE.Vector3().setFromMatrixColumn(G.matrix, 0); this.hoch = new THREE.Vector3().setFromMatrixColumn(G.matrix, 1); this.uhr = PULS.takt - PULS.erst;
+    this.dir = new THREE.Vector3(); this.quer = new THREE.Vector3(); this.hoch = new THREE.Vector3(); this.az = az; this._richte(el); this.uhr = PULS.takt - PULS.erst;
     this.feld = { dir: this.dir, quer: this.quer, hoch: this.hoch, weit: Math.tan(gross * g), von, bis };   // for the sky (himmel.js) and the light it throws
     scene.add(G);
   }
   // 0 none, up to 0.5 only the fine golden cracks, then the hole opens
   set stark(k) { const o = Math.max(0, Math.min(1, (k - 0.5) * 2)); this.netz.children.forEach((m, i) => { m.material.uniforms.uStark.value = i === 1 ? Math.min(1, k * 2) : o; m.visible = i === 1 || o > 0; }); this.netz.visible = k > 0.001; }
+  _richte(el) { const g = Math.PI / 180, G = this.netz; this.el = el; this.dir.set(Math.cos(el * g) * Math.sin(this.az * g), Math.sin(el * g), Math.cos(el * g) * Math.cos(this.az * g)); G.position.set(0, 0, 0); G.lookAt(_b.copy(this.dir).negate()); G.updateMatrix(); this.quer.setFromMatrixColumn(G.matrix, 0); this.hoch.setFromMatrixColumn(G.matrix, 1); }
+  neige(el, az = this.az) { if (Math.abs(el - this.el) > 0.01 || az !== this.az) { this.az = az; this._richte(el); } }   // the menu hangs it where the picture needs it
+  pulse() { if (this.uhr > PULS.dauer) this.uhr = PULS.takt; }           // a surge now
   set blitz(b) { uBlitz.value = b; }
   // true in the frame a surge begins
   schritt(dt, kamera) {

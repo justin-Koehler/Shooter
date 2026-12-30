@@ -12,12 +12,15 @@ import { STUFEN, pixelVerhaeltnis } from './stufen.js';
 
 // Letzter Schliff im Bildraum: Farbstimmung (kühle Schatten, warme Lichter), Vignette, feines Korn,
 // Farbsäume am Rand bei Treffern und ein entsättigtes, rot pulsierendes Bild, wenn das Leben knapp ist.
+const _schrei = new THREE.Vector3();
 const SCHLIFF = {
   uniforms: { tDiffuse: { value: null }, uZeit: { value: 0 }, uTreffer: { value: 0 }, uNot: { value: 0 }, uKorn: { value: 0.004 }, uStimmung: { value: 1 },
-    uSchlag: { value: 0 }, uTempo: { value: 0 }, uHieb: { value: new THREE.Vector3() }, uRiss: { value: new THREE.Vector3(0.5, 0.5, 0) }, uSeite: { value: 1.7 } },
+    uSchlag: { value: 0 }, uTempo: { value: 0 }, uHieb: { value: new THREE.Vector3() }, uRiss: { value: new THREE.Vector3(0.5, 0.5, 0) }, uSchrei: { value: new THREE.Vector4(0.5, 0.5, 0, 0) }, uSeite: { value: 1.7 }, uScharf: { value: 0 }, uZeichnung: { value: 0 }, uStrich: { value: new THREE.Vector2(1 / 1280, 1 / 720) }, uPunkt: { value: new THREE.Vector2(1 / 1280, 1 / 720) } },
   vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform float uZeit, uTreffer, uNot, uKorn, uStimmung, uSchlag, uTempo, uSeite; uniform vec3 uHieb, uRiss; varying vec2 vUv;
+    uniform float uScharf; uniform vec2 uPunkt, uStrich;
+    uniform sampler2D tDiffuse; uniform float uZeit, uTreffer, uNot, uKorn, uStimmung, uSchlag, uTempo, uSeite, uZeichnung; uniform vec3 uHieb, uRiss; uniform vec4 uSchrei; varying vec2 vUv;
+    float hell(vec2 p) { return dot(texture2D(tDiffuse, p).rgb, vec3(0.3, 0.55, 0.15)); }
     float zufall(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
     void main() {
       vec2 m = vUv - 0.5; float r2 = dot(m, m);
@@ -25,7 +28,15 @@ const SCHLIFF = {
       // colour split: on hits towards the rim, and around a rift in the sky (Spider-Verse, only there)
       vec2 zr = (vUv - uRiss.xy) * vec2(uSeite, 1.0);
       vec2 saum = m * 0.075 * uTreffer * r2 + vec2(0.0024, 0.0008) * uRiss.z * exp(-dot(zr, zr) * 14.0) + m * 0.03 * uSchlag + m * 0.022 * uTempo * r2;
-      vec3 c = vec3(texture2D(tDiffuse, vUv + saum).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - saum).b);
+      // the Screamer's voice: three rings run outwards from its mouth and bend the picture
+      vec2 zs = (vUv - uSchrei.xy) * vec2(uSeite, 1.0), orte = vUv;
+      if (uSchrei.w > 0.001) { float ds = length(zs) + 1e-4, w = 0.0; for (int i = 0; i < 3; i++) { float x = (ds - uSchrei.z + float(i) * 0.13) / 0.045; w += x * exp(-x * x); } vec2 ab = zs / ds * w * uSchrei.w / vec2(uSeite, 1.0); orte += ab * 0.05; saum += ab * 0.012; }
+      vec3 c = vec3(texture2D(tDiffuse, orte + saum).r, texture2D(tDiffuse, orte).g, texture2D(tDiffuse, orte - saum).b);
+      // reduced resolution: sharpen a little before the browser scales the picture up, never beyond the neighbours (no halos)
+      if (uScharf > 0.01) {
+        vec3 n1 = texture2D(tDiffuse, orte + vec2(uPunkt.x, 0.0)).rgb, n2 = texture2D(tDiffuse, orte - vec2(uPunkt.x, 0.0)).rgb, n3 = texture2D(tDiffuse, orte + vec2(0.0, uPunkt.y)).rgb, n4 = texture2D(tDiffuse, orte - vec2(0.0, uPunkt.y)).rgb;
+        c = clamp(c + (c * 4.0 - n1 - n2 - n3 - n4) * uScharf * 0.5, min(c, min(min(n1, n2), min(n3, n4))), max(c, max(max(n1, n2), max(n3, n4))));
+      }
       // Stimmung (doku/stil.md): Schatten blauviolett und offen, Lichter golden, klare satte Farben
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
       vec3 ton = mix(vec3(0.99, 0.99, 1.04), vec3(1.05, 1.01, 0.94), smoothstep(0.1, 0.7, l));
@@ -49,6 +60,21 @@ const SCHLIFF = {
         float haar = 0.6 + 0.4 * step(0.35, fract(bogen * 34.0 + 0.3 * zufall(vec2(floor(bogen * 34.0), 3.0))));
         float ink = step(abs(bogen), dick), kern = step(abs(bogen + 0.012), dick * 0.72);
         g = mix(g, vec3(0.05, 0.07, 0.2), ink * uHieb.z * 0.85); g = mix(g, mix(vec3(1.0, 0.5, 0.12), vec3(1.0, 0.95, 0.75), smoothstep(0.5, 1.0, lauf / max(kopf, 0.01))) , kern * haar * uHieb.z);
+      }
+      // cutscene panels (szenenregie.js): the living picture as a drawing – ink, flat colours, printed dots, lines redrawn six times a second
+      if (uZeichnung > 0.01) {
+        float takt = floor(uZeit * 6.0); vec2 feld = vUv / (uStrich * 26.0), fk = floor(feld), fr = fract(feld); fr = fr * fr * (3.0 - 2.0 * fr);
+        #define ZITTER(o) (vec2(zufall(fk + o + takt * 3.1), zufall(fk + o + 41.0 + takt * 1.7)) - 0.5)
+        vec2 z = mix(mix(ZITTER(vec2(0.0)), ZITTER(vec2(1.0, 0.0)), fr.x), mix(ZITTER(vec2(0.0, 1.0)), ZITTER(vec2(1.0)), fr.x), fr.y) * uStrich * 2.2, u = vUv + z, d = uStrich * 1.15;
+        float a1 = hell(u + vec2(-d.x, -d.y)), a2 = hell(u + vec2(0.0, -d.y)), a3 = hell(u + vec2(d.x, -d.y)), b1 = hell(u + vec2(-d.x, 0.0)), b3 = hell(u + vec2(d.x, 0.0)), c1 = hell(u + vec2(-d.x, d.y)), c2 = hell(u + vec2(0.0, d.y)), c3 = hell(u + d);
+        float kante = length(vec2(a3 + 2.0 * b3 + c3 - a1 - 2.0 * b1 - c1, c1 + 2.0 * c2 + c3 - a1 - 2.0 * a2 - a3));
+        vec3 f = g; float lh = max(dot(f, vec3(0.3, 0.55, 0.15)), 0.001), st = lh * 5.0, stufe = (floor(st) + smoothstep(0.42, 0.58, fract(st))) / 5.0;
+        f *= mix(1.0, (stufe + 0.05) / lh, 0.55); f = mix(vec3(dot(f, vec3(0.3, 0.55, 0.15))), f, 1.14);
+        vec2 r = mat2(0.866, -0.5, 0.5, 0.866) * (vUv / uStrich) / 5.5; float p = length(fract(r) - 0.5), ton = smoothstep(0.62, 0.12, lh);
+        f = mix(f, f * vec3(0.6, 0.54, 0.86), (1.0 - smoothstep(0.42 * ton, 0.42 * ton + 0.14, p)) * 0.5 * step(0.04, ton));
+        f = mix(f, vec3(0.085, 0.055, 0.19), smoothstep(0.34, 0.95, kante) * 0.88);
+        f = f * vec3(1.02, 0.995, 0.955) + vec3(0.014, 0.008, 0.02) + (zufall(floor(vUv / uStrich / 1.5)) - 0.5) * 0.018;
+        g = mix(g, f, uZeichnung);
       }
       // impact frame: for a blink the picture is ink, gold and paper only, with strokes running to the middle
       if (uSchlag > 0.01) {
@@ -75,10 +101,10 @@ const SCHLIFF = {
 // So fällt Licht in Bahnen zwischen den Hochhäusern hindurch. Wirkt im HDR-Bild, vor dem Leuchten.
 const STRAHLEN = {
   uniforms: { tDiffuse: { value: null }, tTiefe: { value: null }, uSonne: { value: new THREE.Vector2(0.5, 0.5) }, uStark: { value: 0 }, uFarbe: { value: new THREE.Color(1, 0.8, 0.6) }, uSeite: { value: 1.7 },
-    uLinie: { value: 1 }, uSchritt: { value: new THREE.Vector2(1 / 1280, 1 / 720) }, uNahFern: { value: new THREE.Vector2(0.1, 1000) }, uWinkel: { value: 0.001 }, uFerne: { value: 0 } },
+    uLinie: { value: 1 }, uSchritt: { value: new THREE.Vector2(1 / 1280, 1 / 720) }, uNahFern: { value: new THREE.Vector2(0.1, 1000) }, uWinkel: { value: 0.001 }, uFerne: { value: 0 }, uWeich: { value: 0 }, uSchaerfe: { value: 3 } },
   vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `
-    uniform sampler2D tDiffuse, tTiefe; uniform vec2 uSonne; uniform float uStark, uSeite; uniform vec3 uFarbe; uniform float uLinie, uWinkel; uniform float uFerne; uniform vec2 uSchritt, uNahFern; varying vec2 vUv;
+    uniform sampler2D tDiffuse, tTiefe; uniform vec2 uSonne; uniform float uStark, uSeite; uniform vec3 uFarbe; uniform float uLinie, uWinkel; uniform float uFerne, uWeich, uSchaerfe; uniform vec2 uSchritt, uNahFern; varying vec2 vUv;
     float hell(vec2 p) {
       vec3 t = texture2D(tDiffuse, p).rgb;
       float l = dot(t, vec3(0.2126, 0.7152, 0.0722));
@@ -109,6 +135,7 @@ const STRAHLEN = {
         vec3 f = mix(vec3(0.012, 0.03, 0.075), vec3(0.085, 0.02, 0.014), smoothstep(0.08, 0.35, n.r - n.b));   // metal dark blue, brick red-brown
         f = mix(f, vec3(0.008, 0.05, 0.034), smoothstep(0.02, 0.16, n.g - max(n.r, n.b)));   // plants dark green
         f = mix(vec3(0.05, 0.014, 0.11), f, smoothstep(0.6, 0.9, c4.a));                      // figures dark violet (define COMIC_FIGUR)
+        t *= smoothstep(0.06, 0.36, c4.a);                                                    // dense clouds lower alpha: no ink through steam (bruchbild.js)
         c = mix(c, f + c * 0.15, t * uLinie * 0.8);
       }
       // four depths (Justin, 30 Dec): to 10 m crisp, to 40 m as it is, to 120 m less contrast, beyond that a soft blue-violet skyline
@@ -122,6 +149,19 @@ const STRAHLEN = {
           vec3 luft = mix(vec3(0.42, 0.43, 0.78), vec3(0.33, 0.4, 0.86), b);
           c = mix(c, mix(vec3(l), c, 0.75) * vec3(0.94, 0.95, 1.1), a * figur * uFerne);
           c = mix(c, luft, (0.2 * a + 0.4 * b) * figur * uFerne);
+        }
+      }
+      // menu and cut scenes only: what lies behind the hero goes softly out of focus
+      if (uWeich > 0.01) {
+        float zm = min(1.0 / kehr(vUv), 60.0), r0 = clamp((zm - uSchaerfe - 0.8) / 14.0, 0.0, 1.0) * uWeich;
+        if (r0 > 0.02) {
+          vec3 s = c * 0.2; float n = 0.2;
+          for (int i = 0; i < 30; i++) {
+            float k = float(i) + 0.5, r = sqrt(k / 30.0), w = k * 2.39996; vec2 p = vUv + vec2(cos(w), sin(w)) * r * r0 * 5.5 * uSchritt;
+            float z = 1.0 / kehr(p), g = step(uSchaerfe + 0.8, z);   // nothing sharp bleeds into the soft part
+            vec3 q = min(texture2D(tDiffuse, p).rgb, vec3(3.0)); g /= 1.0 + max(q.r, max(q.g, q.b)); s += q * g; n += g;
+          }
+          c = mix(c, s / n, smoothstep(0.02, 0.2, r0));
         }
       }
       if (uStark < 0.01) { gl_FragColor = vec4(c, 1.0); return; }
@@ -150,6 +190,7 @@ class HauptPass extends RenderPass {
   render(r, schreib, lies, dt, maske) { super.render(r, schreib, lies, dt, maske); this.tiefe = lies.depthTexture; }
 }
 class TiefenAO extends GTAOPass {
+  setSize(w, h) { const k = this.anteil || 1; super.setSize(Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))); }
   render(r, schreib, lies, dt, maske) {
     const t = this.haupt.tiefe;
     this.gtaoMaterial.uniforms.tDepth.value = t; this.pdMaterial.uniforms.tDepth.value = t;
@@ -157,28 +198,38 @@ class TiefenAO extends GTAOPass {
   }
 }
 
+// Leuchten in kleinerer Auflösung (Mittel: halbiert)
+class KleinBloom extends UnrealBloomPass {
+  setSize(w, h) { const k = this.anteil || 1; super.setSize(Math.max(2, Math.round(w * k)), Math.max(2, Math.round(h * k))); }
+}
+
 export class Bild {
-  constructor(canvas) {
-    this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false });
+  // glatt: Kantenglättung der Zeichenfläche selbst; mit Nachbearbeitung glätten deren Zielbilder, dann wäre das doppelt bezahlt
+  constructor(canvas, { glatt = true } = {}) {
+    this.r = new THREE.WebGLRenderer({ canvas, antialias: glatt, powerPreference: 'high-performance', stencil: false });
     this.r.toneMapping = THREE.ACESFilmicToneMapping;
     this.r.shadowMap.enabled = true;
     this.r.shadowMap.type = THREE.PCFShadowMap;   // r187: PCF with shadow.radius (Vogel disk) is the soft one; PCFSoft was removed
-    this.r.info.autoReset = true;
+    this.r.info.autoReset = false;
     this.composer = null;
     this.stufe = null;
     this.schliff = null;
     if (comicAus()) COMIC.x = 0;
-    this.wirkung = { treffer: 0, not: 0, stimmung: 1, sonne: { x: 0.5, y: 0.5, stark: 0 }, tag: 0, tempo: 0, ferne: 0, kampf: 0, riss: { x: 0.5, y: 0.5, stark: 0 } };   // von außen gesetzt; Treffer klingt von selbst ab
-    this.skala = 1;          // share of the level's resolution (the frame-rate regulator in stufen.js sets it)
+    this.wirkung = { treffer: 0, not: 0, stimmung: 1, sonne: { x: 0.5, y: 0.5, stark: 0 }, tag: 0, tempo: 0, schrei: null, ferne: 0, kampf: 0, weich: 0, schaerfe: 3, riss: { x: 0.5, y: 0.5, stark: 0 }, zeichnung: 0 };   // von außen gesetzt; Treffer klingt von selbst ab
+    this.skala = 1;          // share of the screen's resolution (the performance director in leistung.js sets it)
+    this.nach = 0;           // post-processing taken back: 1 no ambient occlusion and sun shafts, 2 also no bloom
+    this.uhr = null;         // GPU timer (gpuUhr below), if the browser has one
+    this.gpuMs = null;       // called with every measured GPU time
     this.schattenTakt = 1;   // 2: the shadow map is drawn every second frame only
     this.bildNr = 0;
     this.schlagUhr = 0; this.schlagPause = 0; this.hiebUhr = 0; this.hiebNeigung = 0; this.blitze = true; this.effekte = 1; this.raster = 1;   // blitze: the player allows shake and flashes
+    this.uhr = gpuUhr(this.r.getContext());
     this.fx = new URLSearchParams(window.location.search).get('fx') || '';   // ?fx=schlag,tempo,hieb holds an effect for a picture
   }
 
   // fewer pixels when the frame rate drops (the composer's targets follow); no rebuild of the passes
   setzeSkala(k) {
-    k = Math.max(0.5, Math.min(1, k));
+    k = Math.max(0.4, Math.min(1, k));
     if (Math.abs(k - this.skala) < 1e-3 || !this.s) return;
     this.skala = k;
     this.groesse();
@@ -188,20 +239,21 @@ export class Bild {
     const s = STUFEN[name];
     this.stufe = name; this.s = s; this.scene = scene; this.kamera = kamera;
     this.r.setPixelRatio(this._pr());
-    if (this.composer) { this.composer.dispose(); this.composer = null; }
+    if (this.composer) { for (const p of this.composer.passes) if (p.dispose) p.dispose(); this.composer.dispose(); this.composer = null; }
+    this.ao = this.bloom = this.strahlen = this.schliff = null;
     const w = window.innerWidth, h = window.innerHeight;
     this.r.setSize(w, h, false);
     if (s.nachbearbeitung) {
       const pr = this.r.getPixelRatio();
-      const ziel = new THREE.WebGLRenderTarget(w * pr, h * pr, { type: THREE.HalfFloatType, samples: 4 });
+      const ziel = new THREE.WebGLRenderTarget(w * pr, h * pr, { type: THREE.HalfFloatType, samples: s.msaa });
       if (s.strahlen !== false || s.verdeckung) ziel.depthTexture = new THREE.DepthTexture(w * pr, h * pr);
       const c = new EffectComposer(this.r, ziel);
-      const haupt = new HauptPass(scene, kamera);
+      const haupt = this.haupt = new HauptPass(scene, kamera);
       c.addPass(haupt);
       if (s.strahlen !== false) { this.strahlen = new TiefenPass(STRAHLEN); c.addPass(this.strahlen); } else this.strahlen = null;
       if (s.verdeckung) {
         const ao = new TiefenAO(scene, kamera, w, h, { depthTexture: ziel.depthTexture });
-        ao.haupt = haupt;
+        ao.haupt = haupt; ao.anteil = s.verdeckung;
         ao.updateGtaoMaterial({ radius: 0.9, distanceExponent: 1.4, thickness: 1.2, scale: 1.15, samples: 8 });   // 12 -> 8: same look after the denoiser, far less work
         ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 8 });
         this.ao = ao;
@@ -213,13 +265,15 @@ export class Bild {
         p.clear = false; p.clearDepth = true;
         c.addPass(p);
       }
-      this.bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.36, 0.5, 1.25);
+      this.bloom = new KleinBloom(new THREE.Vector2(w, h), 0.36, 0.5, 1.25);
+      this.bloom.anteil = s.bloom;
       // Deckel: sehr helle Stellen (Explosion, Blitz, Sonne) leuchten nur begrenzt über – sonst wird das ganze Bild weiß.
       this.bloom.highPassUniforms.smoothWidth.value = 0.5;   // only what truly glows
       this.bloom.materialHighPassFilter.fragmentShader = `
         uniform sampler2D tDiffuse; uniform vec3 defaultColor; uniform float defaultOpacity, luminosityThreshold, smoothWidth; varying vec2 vUv;
         void main() {
           vec4 t = texture2D(tDiffuse, vUv);
+          if (!(t.r + t.g + t.b < 1e6)) t = vec4(0.0, 0.0, 0.0, 1.0);   // ein ungültiger Bildpunkt (NaN) darf sich nicht über das ganze Bild verteilen
           float m = max(t.r, max(t.g, t.b));
           if (m > 2.6) t.rgb *= 2.6 / m;
           float v = dot(t.rgb, vec3(0.2126, 0.7152, 0.0722));
@@ -232,10 +286,18 @@ export class Bild {
       c.addPass(this.schliff);
       this.composer = c;
     }
-    this.groesse();
+    this.groesse(); this.setzeNach(this.nach);
   }
 
-  _pr() { return pixelVerhaeltnis(window.devicePixelRatio, this.s ? this.s.pixel : 1, this.skala, window.innerWidth, window.innerHeight); }
+  // Nachbearbeitung zurücknehmen, ohne etwas neu zu übersetzen
+  setzeNach(n) {
+    this.nach = n;
+    if (!this.composer) return;
+    if (this.ao) this.ao.enabled = n < 1;
+    if (this.bloom) this.bloom.enabled = n < 2;
+  }
+
+  _pr() { return pixelVerhaeltnis(window.devicePixelRatio, this.s || STUFEN.mittel, this.skala, window.innerWidth, window.innerHeight); }
 
   groesse() {
     const w = window.innerWidth, h = window.innerHeight;
@@ -254,8 +316,38 @@ export class Bild {
   // smear of a melee swing; neigung in radians, sign = side it comes from
   hieb(neigung = 0.35) { if (COMIC.x) { this.hiebUhr = 1; this.hiebNeigung = neigung; } }
 
+  // Shader übersetzen, bevor der erste Kampf beginnt. Das Ziel muss dasselbe sein wie im Spiel (Zielbild oder Bildschirm),
+  // sonst entstehen andere Shader, und es ruckelt doch.
+  async warm() {
+    const t = performance.now(), r = this.r;
+    r.setRenderTarget(this.composer ? this.composer.readBuffer : null);
+    try { const a = r.compileAsync(this.scene, this.kamera), b = this.vorn ? r.compileAsync(this.vorn.scene, this.vorn.kamera) : null; await Promise.race([Promise.all([a, b]), new Promise((f) => setTimeout(f, 8000))]); }
+    finally { r.setRenderTarget(null); }
+    this.warmMs = performance.now() - t; this.warmShader = r.info.programs.length;
+  }
+
+  // Kosten je Durchlauf in ms (Stresstest): nach jedem wird auf die Grafikkarte gewartet, deshalb nie im laufenden Spiel
+  durchlaeufe(n = 4) {
+    const gl = this.r.getContext(), p = new Uint8Array(4), warte = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p), aus = [], summe = new Map();
+    const passe = this.composer ? this.composer.passes : [];
+    const huelle = (name, o, f) => { const alt = o[f]; o[f] = function (...a) { const t = performance.now(); alt.apply(this, a); gl.finish(); warte(); summe.set(name, (summe.get(name) || 0) + performance.now() - t); }; aus.push(() => { delete o[f]; if (o[f] !== alt) o[f] = alt; }); };
+    passe.forEach((q, i) => { if (q.enabled) huelle(i + ' ' + (q === this.ao ? 'Umgebungsverdeckung' : q === this.bloom ? 'Leuchten' : q === this.strahlen ? 'Konturen und Strahlen' : q === this.schliff ? 'Schliff' : i === 0 ? 'Welt mit Schatten' : q.scene ? 'Waffe' : 'Farbausgabe'), q, 'render'); });
+    huelle('davon Schattenkarte', this.r.shadowMap, 'render');
+    if (!passe.length) huelle('Welt und Waffe', this.r, 'render');
+    try { for (let i = 0; i < n; i++) this.zeichne(0.001); } finally { for (const f of aus) f(); }
+    return [...summe].map(([name, ms]) => ({ name, ms: +(ms / n).toFixed(2) })).sort((a, b) => b.ms - a.ms);
+  }
+
   zeichne(dt = 0.016) {
+    if (this.uhr) { const ms = this.uhr.an(); if (ms != null && this.gpuMs) this.gpuMs(ms); }
+    this._zeichne(dt);
+    if (this.uhr) this.uhr.aus();
+  }
+
+  _zeichne(dt) {
     const w = this.wirkung;
+    // world positions once per picture, then everything that builds on them (stapel: gliederstapel.js)
+    if (this.scene) { this.scene.matrixWorldAutoUpdate = false; this.scene.updateMatrixWorld(); if (this.kamera && this.stapel) for (const s of this.stapel) s.schritt(this.kamera); }
     if (this.kamera) blickSchritt(this.kamera);   // sicht.js: draw only what the camera sees
     // shadows every second frame under load (they lag one frame behind; the shadow matrix stays with its map)
     this.bildNr++;
@@ -269,33 +361,60 @@ export class Bild {
     COMIC.y = Math.max(0.8, window.innerHeight * this.r.getPixelRatio() / 900);
     if (this.bloom) this.bloom.threshold = 1.15 + 0.75 * w.tag;
     w.treffer = Math.max(0, w.treffer - dt * 2.2);
+    // lowest level: no picture pass, so a drawn moment gets only firmer tones, by the browser
+    const zf = this.schliff || w.zeichnung < 0.02 ? '' : `contrast(${(1 + 0.12 * w.zeichnung).toFixed(2)}) saturate(${(1 + 0.12 * w.zeichnung).toFixed(2)})`; if (zf !== this.zf) { this.zf = zf; this.r.domElement.style.filter = zf; }
     if (this.schliff) {
       const u = this.schliff.uniforms;
-      u.uZeit.value += dt; u.uTreffer.value = Math.min(1, w.treffer); u.uNot.value = w.not; u.uStimmung.value = w.stimmung;
+      u.uZeichnung.value = w.zeichnung; { const q = Math.max(1, window.innerHeight * this.r.getPixelRatio() / 900); u.uStrich.value.set(q / (window.innerWidth * this.r.getPixelRatio()), q / (window.innerHeight * this.r.getPixelRatio())); } u.uZeit.value += dt; u.uTreffer.value = Math.min(1, w.treffer); u.uNot.value = w.not; u.uStimmung.value = w.stimmung;
       const an = COMIC.x, fx = this.fx;
       this.schlagUhr -= dt; this.schlagPause -= dt; this.hiebUhr = Math.max(0, this.hiebUhr - dt / 0.17);
       u.uSchlag.value = this.schlagUhr > 0 || fx.includes('schlag') ? (fx ? 1 : 0.4 + 0.6 * this.effekte) : 0;
       u.uTempo.value += ((fx.includes('tempo') ? 1 : w.tempo * an * this.effekte) - u.uTempo.value) * Math.min(1, dt * 9);
       const h = fx.includes('hieb') ? 0.45 : this.hiebUhr;
       u.uHieb.value.set(1 - h, this.hiebNeigung, h > 0 ? Math.min(1, h * 4) * this.effekte : 0);
+      const pr = this.r.getPixelRatio(), voll = Math.min(window.devicePixelRatio || 1, this.s.pixel);
+      u.uScharf.value = Math.max(0, Math.min(0.5, (1 - pr / voll) * 1.2)); u.uPunkt.value.set(1 / (window.innerWidth * pr), 1 / (window.innerHeight * pr));
+      const sr = w.schrei;   // { ort: Vector3, t, stark }
+      if (sr) { sr.t += dt; const p = _schrei.copy(sr.ort).project(this.kamera), da = p.z < 1 && Math.abs(p.x) < 1.6 && Math.abs(p.y) < 1.6, f = sr.t / 0.9; u.uSchrei.value.set(p.x * 0.5 + 0.5, p.y * 0.5 + 0.5, sr.t * 1.5, da && f < 1 ? (1 - f) * sr.stark * this.effekte : 0); if (f >= 1) w.schrei = null; }
       u.uRiss.value.set(w.riss.x, w.riss.y, w.riss.stark * an * this.effekte); u.uSeite.value = this.kamera ? this.kamera.aspect : 1.7;
     }
     if (this.strahlen) {
       const u = this.strahlen.uniforms, so = w.sonne;
-      u.uSonne.value.set(so.x, so.y); u.uStark.value = so.stark * (1 - 0.6 * COMIC.x); if (so.farbe) u.uFarbe.value.copy(so.farbe);
+      u.uSonne.value.set(so.x, so.y); u.uStark.value = this.nach ? 0 : so.stark * (1 - 0.6 * COMIC.x); if (so.farbe) u.uFarbe.value.copy(so.farbe);
       u.uSeite.value = (this.kamera ? this.kamera.aspect : 1.7);
       // ink lines live in the same pass: it is the only one that may read the depth of the picture just drawn
       const pr = this.r.getPixelRatio(), hoch = window.innerHeight * pr, dick = Math.max(1, hoch / 800);
-      u.uLinie.value = COMIC.x; u.uFerne.value = w.ferne * COMIC.x; u.uSchritt.value.set(dick / (window.innerWidth * pr), dick / hoch);
+      u.uLinie.value = COMIC.x; u.uFerne.value = w.ferne * COMIC.x; u.uWeich.value = w.weich; u.uSchaerfe.value = w.schaerfe; u.uSchritt.value.set(dick / (window.innerWidth * pr), dick / hoch);
       if (this.kamera) { u.uNahFern.value.set(this.kamera.near, this.kamera.far); u.uWinkel.value = 2 * Math.tan(this.kamera.fov * Math.PI / 360) / hoch * dick; }
-      this.strahlen.enabled = so.stark > 0.01 || COMIC.x > 0.01;
+      if (this.ao) this.ao.enabled = w.weich < 0.3 && !this.nach;   // its crisp edges would speckle the soft background
+      this.strahlen.enabled = (so.stark > 0.01 && !this.nach) || COMIC.x > 0.01 || w.weich > 0.01;
     }
+    const S = this.andere || this.scene; if (this.haupt) this.haupt.scene = S; if (this.ao) this.ao.scene = S;   // andere: a scene drawn instead of the city (the depot in the menu)
     if (this.composer) { this.r.info.autoReset = false; this.r.info.reset(); this.composer.render(); return; }   // info zählt alle Pässe eines Bildes
-    this.r.render(this.scene, this.kamera);
+    this.r.info.autoReset = false; this.r.info.reset();
+    this.r.render(S, this.kamera);
     if (this.vorn && this.vorn.sichtbar !== false) {
       this.r.autoClear = false; this.r.clearDepth();
       this.r.render(this.vorn.scene, this.vorn.kamera);
       this.r.autoClear = true;
     }
   }
+}
+
+// Zeit der Grafikkarte je Bild (EXT_disjoint_timer_query_webgl2: Chrome und Edge; Safari und Firefox kennen es nicht).
+// Ergebnisse kommen einige Bilder später; an() liefert das älteste fertige oder null.
+function gpuUhr(gl) {
+  const x = gl.getExtension('EXT_disjoint_timer_query_webgl2'); if (!x) return null;
+  const frei = Array.from({ length: 6 }, () => gl.createQuery()), offen = []; let laeuft = null;
+  return {
+    an() {
+      let ms = null;
+      if (offen.length && gl.getQueryParameter(offen[0], gl.QUERY_RESULT_AVAILABLE)) {
+        const q = offen.shift(); if (!gl.getParameter(x.GPU_DISJOINT_EXT)) ms = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; frei.push(q);
+      }
+      if (frei.length && !laeuft) { laeuft = frei.pop(); gl.beginQuery(x.TIME_ELAPSED_EXT, laeuft); }
+      return ms;
+    },
+    aus() { if (laeuft) { gl.endQuery(x.TIME_ELAPSED_EXT); offen.push(laeuft); laeuft = null; } },
+  };
 }
