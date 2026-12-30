@@ -17,7 +17,7 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 ## Akten und Vorlagen (Dokumentation, darf vor dem Upload beginnen)
 | Aufgabe | Rolle | Zustand |
 |---|---|---|
-| Heldenakten für Chalk, Ori, Funke, Ballast, Button, Patch, GL!TCH ([Vorlage](../templates/heldenakte.md)) | Character Artist | bereit |
+| Heldenakten für Chalk, Ori, Funke, Ballast, Button, Patch, GL!TCH ([Akten](../doku/characters/CHARACTER_BIBLE.md#heldenakten)); Bildtafeln folgen nach dem Upload | Character Artist | Text fertig |
 | Viertelakten für neun Viertel, zuerst Riverside und Station 9 ([Vorlage](../templates/viertel.md)) | World Designer | bereit |
 | Fähigkeitenblätter, zuerst Ballast und Funke ([Vorlage](../templates/faehigkeit.md)) | Gameplay Engineer | bereit |
 | Fehlende Bildschirme und Zustände der Oberfläche auflisten | UI/UX Designer | bereit |

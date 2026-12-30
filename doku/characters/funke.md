@@ -1,0 +1,71 @@
+# Heldenakte · Funke
+
+Maßstab für alle menschlichen Helden (Justin, 15:07). Stand: Umbau mit Maske auf `claude/project-thread-kt2akh`, noch nicht in main. Volle Vorgabe: [Funke](../vorgaben/funke-ueberarbeitung.md).
+
+Maßgeblich ist die [Character Design Bible](../vorgaben/character-design-bible.md). „Lesart“ und „Vorschlag“ hat Justin nicht bestätigt. „Heute“ beschreibt den Code vom 30.12.2026.
+
+## Identität und Hintergrund
+Jonas Keller, 31, Feuerwehrmann der Station 9. Verweigert den Befehl, Eingeschlossene aufzugeben, und erwacht, als seine Axt an einer Stahltür weiß glüht. Biografie: [Helden](../helden.md). Nicht bestätigt: ob seine Schwester Sophie in der Geschichte bleibt ([LORE_BIBLE](../story/LORE_BIBLE.md)).
+
+## Persönlichkeit
+Sarkastisch, beschützend, erfahren. Witzelt in Gefahr, bittet schlecht um Hilfe, prüft in jedem Gebäude die Notausgänge, liebt FIZZ! Mango und Basketball.
+
+## Gameplay-Rolle
+Damage. Wechsel zwischen Fern- und Nahkampf über die Hitze. Zahlen: `quelle/funke.js`, `quelle/axt.js`.
+
+## Körpergröße und Proportionen
+180 cm. Athletisch, breite Schultern, kräftiger Nacken und Unterarme. Ballast bleibt sichtbar massiver. Kollision heute 1,80 m, Augen 1,72 m.
+
+## Primäre Formen
+Rechtecke; Umriss als umgekehrtes Dreieck.
+
+## Sekundäre Formen
+Kreise: Filter, Manometer, Druckflaschen, Helmplakette.
+
+## Gesicht
+Kantiger Kiefer, schmalere stahlblaue Augen, dunkle Brauen, Narbe an einer Braue, Dreitagebart, Ruß. Mund und Nase bedeckt die Atemschutzmaske; sie bleibt (Lesart, Abschnitt 18 der Character Design Bible nennt sie nicht). In ruhigen Szenen abnehmbar.
+
+## Haare
+Dunkelbraun mit Kastanienton, größere modellierte Strähnen, einzelne auf der Stirn.
+
+## Kleidung
+Schwere orange Einsatzjacke mit hohem Kragen, verstärkten Ellenbogen, Druckknöpfen und Schriftzug KELLER; dunkelblaue Hose; kantige Feuerwehrstiefel; roter Helm mit der 9.
+
+## Materialien
+Rauheit je Material: [Character Design Bible](../vorgaben/character-design-bible.md), Abschnitt 12. Schutzstoff und Reflexstreifen müssen sich deutlich unterscheiden.
+
+## Farbpalette
+Werte in der Vorgabe, Abschnitt 7. Leitfarben: Orange `#D95020`, Marineblau `#172238`, Helmrot `#B72930`, Glutgold `#FFD574`.
+
+## Ausrüstung
+Maske mit zwei Seitenfiltern und Schlauch, Druckflaschen, Axt am Rücken, Funkgerät, Karabiner mit Seil, Namensschild.
+
+## Waffen
+BREAKER-9 (gebaut, noch nicht im Spiel), Feuerwehraxt. Die heutige Ich-Waffe ist Justins Maßstab für alle Materialien (9/10); was er daran lobt, muss die BREAKER-9 behalten ([Spielersicht](../vorgaben/spielersicht.md), Abschnitt 7).
+
+## Fähigkeiten
+Gewehr, Zielen, Powerslide, Druckflasche, Axt und Schmelzschlag, Entlüften, White Heat. Texte: `quelle/heldenkonfig.js`.
+
+## Animationen
+Ruhe: Helm richten, Brille hochschieben, Manometer prüfen, Axt kontrollieren, Gewicht verlagern. Lauf: sportlich, kontrolliert. Haltung: selbstbewusst.
+
+## Weltinteraktionen
+Hydrant, Dampf, Metalltüren, Rauch und Wärmebild: [Weltinteraktion](../weltinteraktion.md), Abschnitt 2, und [Synergy](../synergy.md). Nichts davon gebaut.
+
+## Darstellung in der Ich-Sicht
+Handschuhe, Streifen, Armbänder, Verschlüsse, Nummern und Waffe müssen mit der Figur übereinstimmen. Heute trägt die Figur ein anderes, dunkles Gewehr. Waffenhaltung nach Lage: Gameplay Engineer, Zustand aus `spiel.lage`.
+
+## Skelett und Griffpunkte
+Einzelteile ohne Haut: `rumpf`, `kopf`, `maske`, `arm_l/r`, `bein_l/r`, `axt`, `waffe`, `muendung`. Keine einzeln beweglichen Finger, keine Gelenke an Ellenbogen und Knie. **Das begrenzt Mimik und Greifen** und muss vor den P2-Bewegungen geklärt werden (Vorschlag: Skelett wie bei Ori).
+
+## Technische Budgets
+Ziel 55.000–80.000 Dreiecke. Umbau: rund 38.000 (gemessen, `modelle/helden.glb` auf dem Branch).
+
+## Unverzichtbare Merkmale
+Helm, orangefarbene Schutzkleidung, Axt, Brille; dazu die Maske (Lesart).
+
+## Referenzbilder, positiv und negativ
+Positiv: R1 für Material und Gesicht, R2 für die Waffe. Negativ: das dunkle Gewehr auf R1. Dort steht noch die alte Figur ohne Maske ([Referenzen](../../references/README.md)).
+
+## Abnahmekriterien
+Gemeinsame Liste in der [CHARACTER_BIBLE](CHARACTER_BIBLE.md#fertig-ist-eine-figur-wenn). Zusätzlich: Figur und Ich-Sicht nebeneinander, gleiche Teile sind gleich.
