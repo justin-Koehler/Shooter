@@ -4,6 +4,8 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- Oris Drache SENBAZURU neu: Drachenkopf mit Goldhörnern und Mähne, Schuppen, vier Beine, Beschwörung aus tausend Kranichen, die Stadt reagiert, Auflösung in den Schwarm. Regeln und Schaden unverändert
+- Button spielbar (PR 31 eingearbeitet), ohne Rollen (Justin, 18:39): sein Modell lädt erst bei Bedarf aus `helden.paket`, 15 eigene Infinity-Karten (Vorschlag), Fell als gemalte Büschel, gemeinsamer Charaktershader, Haut und Flicken an der Achsel reißen beim Heben der Arme nicht mehr mit
 - Mission 02: die Feuerwehrleute kämpfen mit Äxten mit, Gerettete gehen in die Wache; erster Start mit kurzem Vorspann, der lange Film läuft über „Intro film“ im Menü
 - **Infinity nur mit neuen Gegnern** (Justin, 15:43): AEGIS und Hollow statt der alten Roboter (`neueGegner` in `infinity.js`), Scrap King mit dem Körper des Breachers. Arcade-Wellen behalten die alten
 - Ballast stärker (Justin, 18:36): Fäuste, Schienenbrecher, Ramme, Bremse, Landung, schneller auf Tempo, steckt mehr ein (`ballast.js`, `heldenkonfig.js`)
@@ -23,7 +25,6 @@ Online. Auf Justins Wunsch ohne QA-Prüfung.
 - **Infinity Online:** zwei Spieler in einem Lauf, jeder mit freiem Helden und eigenen Karten. Einladung per Link oder Code, ohne Konto
 - Infinity ohne Portale (Justin, 17:13): nach der Karte kommt der nächste Raum von selbst
 - Schüsse deutlich wuchtiger (Funke, Ballast, Patch, Chalk, Ori): gemeinsame Schicht `klang.wumms` mit Sättigung
-- Button spielbar (PR 31 eingearbeitet), ohne Rollen (Justin, 18:39): sein Modell lädt erst bei Bedarf aus `helden.paket`, 15 eigene Infinity-Karten (Vorschlag), Fell als gemalte Büschel, gemeinsamer Charaktershader, Haut und Flicken an der Achsel reißen beim Heben der Arme nicht mehr mit
 - Charaktershader zuerst an Funke (PR 80)
 - Platz vor Station 9 ausgedünnt (PR 79)
 

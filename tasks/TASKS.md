@@ -74,7 +74,7 @@ Die Zahlen sind unsere ältere Reihenfolge. **Neuer (Justin, 15:58):** Funke und
 | 7 | P0 | Button: PR 31 mit main zusammengeführt, Fell in gemalten Büscheln, Achsel behoben. Offen: größere Pfoten, Schal, Prüfung durch QA und Art Director | Prüfung offen |
 | 8 | P1 | Ballast: Kopf, Kragen, Hände, Gelenke, Füße | bereit |
 | 9 | P1 | Patch: Gehäuse, Gelenke, Ausrüstung | bereit |
-| 10 | | Oris Drache mit Video der ganzen Ultimate | geplant |
+| 10 | | Oris Drache mit Video der ganzen Ultimate | gebaut, Prüfung durch QA und Art Director sowie Justins Urteil offen |
 | 11 | P2 | Eigene Haltung und Bewegung je Held, Chalks 12 weitere Ausdrücke | geplant |
 | 12 | P2 | Detailstufen und Budgets | geplant |
 | 13 | | Wick, danach GL!TCH | **pausiert** |
