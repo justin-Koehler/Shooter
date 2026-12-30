@@ -175,7 +175,7 @@ export class Kampagne {
     else if (d.ziel) w.ziel(d.ziel);   // a radio line or a wait may say what to do meanwhile (clear goals, Justin 10 Dec)
     if (w.ereignis) for (const e of d.ereignis || []) w.ereignis(e);   // story events (ereignisse.js)
     if (d.waffen && w.waffen) w.waffen(d.waffen);   // the weapons the story allows from this step on (prologue)
-    if (d.typ === 'funk') { s.gesagt = false; if (d.zeit) { w.zeit(d.zeit); this.licht = d.zeit; } }   // a radio line may change the light too
+    if (d.typ === 'funk') { s.gesagt = false; if (d.ort) w.marke(d.ort); if (d.zeit) { w.zeit(d.zeit); this.licht = d.zeit; } }   // a radio line may change the light too
     else if (d.typ === 'geh' || d.typ === 'bruch' || d.typ === 'hitze') w.marke(d.ort);
     else if (d.typ === 'kampf') {
       w.marke(d.ort); s.offen = this._liste(d.gegner);
