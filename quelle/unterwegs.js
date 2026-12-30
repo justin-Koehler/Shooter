@@ -4,7 +4,7 @@ import { Stadtverkehr } from './stadtverkehr.js';
 import { Hochbahn } from './hochbahn.js';
 import { Mitfahrt } from './mitfahrt.js';
 import { Ampelbild } from './ampelbild.js';
-import { Tauben } from './tauben.js';
+import { Tauben } from './stadttauben.js';
 import { Volk } from './volk.js';
 import { Fahren } from './fahren.js';
 import { HB } from './brooklynplan.js';
