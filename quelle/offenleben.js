@@ -7,6 +7,7 @@ import { bauStoff } from './brooklynstoff.js';
 import { Karussell } from './karussell.js';
 import { gruppe, REIT_R } from './stadt_ufer_karussell.js';
 import { fahrt } from './fahrt.js';
+import { weltKlang } from './weltklang.js';
 import { UFERBAENKE } from './stadt_ufer.js';
 
 const weg = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), eins = (L) => L[Math.floor(Math.random() * L.length)], K = (w, h, d, s, x, y, z) => { const q = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), s); q.position.set(x, y, z); q.castShadow = q.receiveShadow = true; return q; };
@@ -16,7 +17,7 @@ const SITZT = { ori: [0.78, 0.5, 0.35], chalk: [0.62, 0.4, 0.3], funke: [0.78, 0
 const TAGE = ['gold', 'tag', 'abend', 'nacht'], AUGE = 1.26;
 
 export class Leben {
-  constructor(S) { this.S = S; this.sitz = null; this.da = new Map(); this.kar = new Karussell(S.d.scene, bauStoff()); }
+  constructor(S) { this.S = S; this.sitz = null; this.da = new Map(); this.kar = new Karussell(S.d.scene, bauStoff()); this.klang = weltKlang(S.d.klang); }
   get w() { return this.S.w; }
   get b() { return this.S.bild; }
   // ---------- what stands there ----------
@@ -47,19 +48,19 @@ export class Leben {
   // ---------- what can be done here → { text, tu } ----------
   nah(ort) {
     const S = this.S, d = S.d, G = this.w.s.gesagt, ich = d.spiel.heldId, P = LEBEN, h = this.draussen().find((q) => weg(ort, q.ort) < 2.6), y = d.spieler.k.y; if (y > 2.4 || y < -1) return null;
-    if (ich === 'ballast' && !G.mias_karte && weg(ort, P.karussell.karte) < 1.9) return { text: 'Pick up the old ticket', tu: () => { G.mias_karte = 1; this.b.raeume('karte'); d.anzeige.rede(d.name('ballast'), KARUSSELL.ballast, 6); d.klang.sammeln(); S.sichere(); } };
+    if (ich === 'ballast' && !G.mias_karte && weg(ort, P.karussell.karte) < 1.9) return { text: 'Pick up the old ticket', tu: () => { G.mias_karte = 1; this.b.raeume('karte'); d.anzeige.rede(d.name('ballast'), KARUSSELL.ballast, 6); this.klang.zettel(); S.sichere(); } };
     if (h) return { text: `Talk to ${d.name(h.held)}`, tu: () => d.anzeige.rede(d.name(h.held), h.satz[(this.nr = (this.nr || 0) + 1) % h.satz.length], 3.8) };
-    if (weg(ort, P.kaffee.ort) < 2.3) return { text: 'Buy a coffee', tu: () => { d.held.heile(40); d.klang.sammeln(); d.anzeige.rede(P.kaffee.name, KAFFEE[ich] || KAFFEE.funke, 4); } };
+    if (weg(ort, P.kaffee.ort) < 2.3) return { text: 'Buy a coffee', tu: () => { d.held.heile(40); this.klang.kaffee(); d.anzeige.rede(P.kaffee.name, KAFFEE[ich] || KAFFEE.funke, 4); } };
     const b = SITZE.find((q) => weg(ort, q.ort) < 1.9); if (b) return { text: 'Sit down', tu: () => this.setze(b) };
-    if (weg(ort, P.karussell.kasten) < 1.9 && !G.karussell) return { text: 'Repair the carousel', tu: () => { G.karussell = 1; if (this.kar) this.kar.an = true; this.lampe.material.color.setRGB(0.4, 3, 0.9); d.klang.zuendflamme(); d.anzeige.rede(d.name(ich), ich === 'ballast' ? 'There. She would have clapped now.' : KARUSSELL[ich], 5); S._vertrauen(this.w.vertraue('station', 5), 5); S.sichere(); } };
+    if (weg(ort, P.karussell.kasten) < 1.9 && !G.karussell) return { text: 'Repair the carousel', tu: () => { G.karussell = 1; if (this.kar) this.kar.an = true; this.lampe.material.color.setRGB(0.4, 3, 0.9); this.klang.reparieren(); d.anzeige.rede(d.name(ich), ich === 'ballast' ? 'There. She would have clapped now.' : KARUSSELL[ich], 5); S._vertrauen(this.w.vertraue('station', 5), 5); S.sichere(); } };
     if (G.karussell_zu && weg(ort, P.karussell.ort) < 10) return { text: 'Ask the repair crew', tu: () => d.anzeige.rede('Mechanic', 'Fuse, belt, one bearing. Give us a few minutes. Nobody rides before I do.', 4) };
     if (G.karussell && weg(ort, P.karussell.ort) < 8) return { text: 'Ride the carousel', tu: () => this.reite() };
     const t = this.w.offen && P.halte.find((q) => weg(ort, q.ort) < 2.4); if (t) return { text: `Take the train to ${t.nach}`, tu: () => this.fahre(t) };
     return null;
   }
   // ---------- sitting: the weapon goes down, the display goes away ----------
-  _hin(s) { const d = this.S.d; if (this.S.alarm.stufe) { d.anzeige.hinweis('Not while AEGIS is looking for you', 2.4); return false; } this.sitz = { t: 0, gx: 0, gy: 0, ...s }; d.spieler.gesperrt = true; d.eingabe.feuer = false; this.S.karte.tafel(null); this.S.karte.still(true); this.von = d.kamera.position.clone(); this.vonQ = d.kamera.quaternion.clone(); return true; }
-  auf(still = false) { const s = this.sitz, d = this.S.d; if (!s) return; this.sitz = null; d.spieler.gesperrt = false; this.b.raeume('bankgast'); if (this.S.himmel === 'eskalation' && s.riss) this.S.himmel = null; this.S.karte.still(!!this.S.stillAn); this.S.karte.griff(null); if (!still && s.ab) d.spieler.setzeOrt(s.ab[0], s.ab[1], s.ab[2], this.S.boden(s.ab[0], s.ab[1]) + 0.1); }
+  _hin(s) { const d = this.S.d; if (this.S.alarm.stufe) { d.anzeige.hinweis('Not while AEGIS is looking for you', 2.4); return false; } this.sitz = { t: 0, gx: 0, gy: 0, ...s }; d.spieler.gesperrt = true; d.eingabe.feuer = false; this.S.karte.tafel(null); this.S.karte.still(true); if (s.art === 'zug') this.klang.bahn(); else this.klang.setzen(); this.von = d.kamera.position.clone(); this.vonQ = d.kamera.quaternion.clone(); return true; }
+  auf(still = false) { const s = this.sitz, d = this.S.d; if (!s) return; this.sitz = null; d.spieler.gesperrt = false; document.body.classList.remove('of-zug'); if (!still) this.klang[s.art === 'zug' ? 'bahn' : 'aufstehen'](); this.b.raeume('bankgast'); if (this.S.himmel === 'eskalation' && s.riss) this.S.himmel = null; this.S.karte.still(!!this.S.stillAn); this.S.karte.griff(null); if (!still && s.ab) d.spieler.setzeOrt(s.ab[0], s.ab[1], s.ab[2], this.S.boden(s.ab[0], s.ab[1]) + 0.1); }
   setze(b) { const [x, z] = b.ort, g = b.blick, f = [Math.sin(g), Math.cos(g)], y = this.S.boden(x + f[0] * 0.9, z + f[1] * 0.9); this._hin({ art: 'bank', b, y, g, ab: [x + f[0] * 0.95, z + f[1] * 0.95, g + Math.PI] }); }
   reite() { this._hin({ art: 'pferd', w: 0, ab: [LEBEN.karussell.kasten[0] - 1.4, LEBEN.karussell.kasten[1], -Math.PI / 2] }); }
   fahre(h) { const P = fahrt(), hin = h.id === 'station', W = hin ? P : [...P].reverse(), z = LEBEN.halte.find((q) => q !== h); const s = [0]; for (let i = 1; i < W.length; i++) s.push(s[i - 1] + weg(W[i], W[i - 1])); if (this._hin({ art: 'zug', W, s, v: 0, x: 0, i: 1, ab: [z.ort[0] + 1, z.ort[1] + 1, 0], ziel: z })) { this.S.d.blende(1, 0.01); this.S.d.blende(0, 0.9); document.body.classList.add('of-zug'); } }
@@ -67,7 +68,7 @@ export class Leben {
   vor(dt, druck) {
     const s = this.sitz, S = this.S, d = S.d, e = d.eingabe; if (!s) return false; s.gx = Math.max(-1.5, Math.min(1.5, s.gx - e.bx)); s.gy = Math.max(-0.5, Math.min(0.6, s.gy - e.by)); e.bx = e.by = 0; const zeitweg = s.art === 'bank' && s.t > 3 && e.einmal.has('sprung'); e.einmal.clear(); e.feuer = false;
     if (s.t > 0.8 && druck) { document.body.classList.remove('of-zug'); if (s.art === 'zug') S._blende(() => this.auf()); else this.auf(); return true; }
-    if (zeitweg && !s.weiter) { s.weiter = true; S._blende(() => { const n = TAGE[(TAGE.indexOf(d.spiel.zeit) + 1) % 4]; d.setzeZeit(n); this.w.s.zeit = n; S._stadt(); s.weiter = false; s.t = 3; S.sichere(); }); }
+    if (zeitweg && !s.weiter) { s.weiter = true; this.klang.zeit(); S._blende(() => { const n = TAGE[(TAGE.indexOf(d.spiel.zeit) + 1) % 4]; d.setzeZeit(n); this.w.s.zeit = n; S._stadt(); s.weiter = false; s.t = 3; S.sichere(); }); }
     S.karte.griff(s.t > 0.8 && s.t < 6 ? (s.art === 'zug' ? 'Get off early' : 'Stand up') : null); if (s.art === 'bank' && s.t > 6 && s.t < 6.1) d.anzeige.hinweis(d.handy ? 'Jump: let the time pass' : 'Space: let the time pass', 4); return true;
   }
   kamera(dt) {
@@ -102,6 +103,7 @@ export class Leben {
   schritt(dt, ort) {
     { const G = this.w.s.gesagt, J = this.S.ein.jetzt; if (this.kar) this.kar.an = !!G.karussell && !G.karussell_zu && !(J && J.e.danach === 'karussell'); if (G.karussell_zu) { this.zuUhr = (this.zuUhr ?? 60) - dt; if (!this.b.dinge.some((q) => q.gruppe === 'kar_zu')) this._mannschaft(); if (this.zuUhr <= 0 && weg(ort, LEBEN.karussell.ort) > 24) { delete G.karussell_zu; this.zuUhr = undefined; this.b.raeume('kar_zu'); this.S.radio.push('karussell_auf'); this.S.sichere(); } } }
     if (this.kar) this.kar.schritt(dt, this.S.d.spiel.zeit, this.S.d.spieler.k);
+    if (this.kar && this.kar.an) this.klang.karussell(dt, weg(ort, LEBEN.karussell.ort));
     // the heroes outside: there while somebody is close enough to see them
     const L = this.S.d.lauf.art === 'offen' ? this.draussen() : []; for (const q of ALLTAG) { const da = this.da.get(q.held), soll = L.includes(q) && weg(ort, q.ort) < (da ? 75 : 62); if (soll && !da) { const g = 'alltag_' + q.held; if (q.szene) { const s = this.b.szene({ held: q.held, ort: q.ort, szene: q.szene }, g); if (s) { let t = 0; this.da.set(q.held, g); this.b._dazu(new THREE.Group(), (_, dt2) => s.lauf(t += dt2), g); } } else { const o = this.b.held(q.held); if (o) { this.b.ort(o, ...q.ort, q.gier); this.b.steht(Object.assign(this.b._dazu(o, null, g), { fig: o }), q.gier); this.da.set(q.held, g); } } } else if (!soll && da) { this.b.raeume(da); this.da.delete(q.held); } }
   }
