@@ -276,7 +276,7 @@ export function baueChalk(c) {
   function hinterlasse(D) {
     let best = null; const o = V().set(D.x, D.y + 2.1, D.z), d = V(); for (let i = 0; i < 24; i++) { const w = i * 0.2618; d.set(Math.cos(w), 0, Math.sin(w)); const a = gefecht.abfrage(o, d, 22); if (a.art !== 'welt' || !a.normale || a.t > 21.9 || Math.abs(a.normale.y) > 0.2 || (best && a.t >= best.t)) continue; if (a.kasten && (a.kasten.fangt || a.kasten.rand || a.kasten.auto || a.kasten.y1 - a.kasten.y0 < 3.6)) continue;
       const n = a.normale, p = a.punkt; let eben = true; for (const [s, h] of [[1.3, 1.2], [-1.3, 1.2], [1.3, -1.4], [-1.3, -1.4]]) { const q = V().set(p.x + n.x * 0.6 - n.z * s, p.y + h, p.z + n.z * 0.6 + n.x * s), z = gefecht.abfrage(q, V().set(-n.x, 0, -n.z), 1); if (z.art !== 'welt' || !z.normale || Math.abs(z.t - 0.6) > 0.12) { eben = false; break; } } if (eben) best = { t: a.t, p: p.clone(), n: V().set(n.x, 0, n.z).normalize() }; }
-    if (best) bild.wandbild(best.p, best.n); else if (!D.wand) bild.laecheln(D.x, boden(D.x, D.y + 0.5, D.z) + 0.03, D.z, D.gier); return best;
+    if (best) bild.wandbild(best.p, best.n, !!D.wand); else if (!D.wand) bild.laecheln(D.x, boden(D.x, D.y + 0.5, D.z) + 0.03, D.z, D.gier); return best;
   }
   function farbspritzer(x, y, z, r) { for (let i = 0; i < 12; i++) { const w = i * 0.524 + Math.random() * 0.4, l = r * (0.35 + 0.65 * Math.random()), a = x + Math.cos(w) * l, e = z + Math.sin(w) * l; bild.klecks(_q.set(a, boden(a, y + 0.6, e) + 0.022, e), OBEN, i % 3, 0.35 + Math.random() * 0.6); } }
 
@@ -350,7 +350,7 @@ export function baueChalk(c) {
     aufraeumen(grund) { if (grund === 'pause') { kratzen(false); zischen(false); if (malt) beende(false); return; } raeume(); if (grund === 'wechsel') bild.zeige(false); },
     schritt(dt, darf) {
       radUhr = Math.max(0, radUhr - dt); spruch -= dt;
-      if (eingabe.war('nachladen') && darf) blatt.wechsle(); if (spaeter && blatt.wechsel <= 0) { const q = spaeter; spaeter = null; if (darf) baue(q.art, q.winkel, q.s); }
+      if (eingabe.war('schau') && darf) bild.ansehen(); if (eingabe.war('nachladen') && darf) blatt.wechsle(); if (spaeter && blatt.wechsel <= 0) { const q = spaeter; spaeter = null; if (darf) baue(q.art, q.winkel, q.s); }
       for (const t of ['umschalt', 'ausweichen', 'nahkampf']) eingabe.war(t); const kraft = eingabe.war('kraft'), ulti = eingabe.war('super');
       zeichnen(dt, darf); for (const t of ['waffe1', 'waffe2', 'waffeRad']) eingabe.war(t);
       if (darf && kraft) radiere();
