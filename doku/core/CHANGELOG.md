@@ -2,7 +2,9 @@
 
 Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die noch nicht online sind. Einzelheiten: [umsetzung.md](../umsetzung.md) und die Pull Requests.
 
-## In main, noch nicht online
+## Fassung 7 · 30.12.2026 · Commit 1d84122 (Build 33c93ac)
+Online. Auf Justins Wunsch ohne QA-Prüfung.
+
 
 - Chalk: Shift ist jetzt Paint Surf, ohne Ladungen und Abklingzeit, kostet Farbe; Wandfahrt und Absprung, Brett im Bild (`chalksurf.js`)
 - Doodle viel stärker, landet mit einem Stampfer (`doodle.js`)
