@@ -11,6 +11,8 @@ import { baueHochbahn, baueRest } from './brooklynbau.js';
 import { bauStoff, grundStoff, laubStoff, schilderNetz } from './brooklynstoff.js';
 import { Laub, baum, laubBild, bodenBlaetter } from './brooklyngruen.js';
 import { baueAtlas, baueUnfall, baueZeichen } from './brooklynzeichen.js';
+import { baueRiss, Bewegt, Dunst } from './brooklynriss.js';
+import { baueSzenen } from './brooklynszenen.js';
 import { bauePlakate } from './brooklynplakate.js';
 import { bilderNetz } from './brooklynbilder.js';
 import { sonnenbaender, festerSchatten, Bodenschatten } from './brooklynlicht.js';
@@ -77,6 +79,7 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
   }
   baueHochbahn(zelle); baueRest(zelle, schilder, glas, bilder); baueFuelle(zelle, schilder, gruen, bilder); baueGeschichten(zelle);
   for (const [typ, x, z, a] of AUTOS_B) if (SEDAN[typ]) zelle(x, z).in(x, 0, z, a, (f) => limousine(f, x > 0 && typ === 'limo' ? '#a8352b' : SEDAN[typ], typ === 'taxi'));
+  const bewegt = new Bewegt(), dunst = new Dunst(); welt.add(baueRiss(zelle, bewegt, dunst)); baueSzenen(zelle, bewegt, dunst); welt.add(bewegt.netz(), dunst.netz());   // the rift's pull and the small scenes
   const stoff = bauStoff(), zug = baueUnfall(zelle, stoff), zeichen = baueZeichen(zelle, stoff); baueAtlas(zelle, bilder); bauePlakate(zelle, bilder);
   for (const [k, f] of zellen) { if (!f.i.length) continue; const me = new THREE.Mesh(f.geometrie(), stoff); me.name = 'b_bau_' + k; me.castShadow = me.receiveShadow = true; me.matrixAutoUpdate = false; welt.add(me); }
   welt.add(grund(), kontakt(P.kaesten), schilderNetz(schilder), bilderNetz(bilder), kulisse());
@@ -110,6 +113,6 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
   const lichter = [...LAMPEN.map(([x, z]) => ({ x, y: 4.68, z, farbe: [1, 0.72, 0.4], breite: 1 })), ...KUGELN.map(([x, z]) => ({ x, y: 2.86, z, farbe: [1, 0.72, 0.4], breite: 1 }))];
   const linear = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; }, lack = { taxi: '#f5b31c', polizei: '#ffffff', transporter: '#8f9a8c', gelaende: '#3f6a5a', limo: '#8f2f2a' };
   const parken = AUTOS_B.filter(([typ]) => !SEDAN[typ]).map(([typ, x, z, ry]) => ({ typ, x, z, ry, farbe: linear(lack[typ]), laengs: Math.abs(Math.cos(ry)) > 0.5 }));
-  return { welt, koll: P.kaesten, spuren: [], parken, dampf: [], karte: null, lichter, detail: { bloecke: [], anzahl: 0 }, detailSchritt: () => {}, AUTOFARBEN: ['#8f2f2a'], LIEFERFARBEN: ['#e9e2d0'], graubox: P, innen: [], zug, fest: festerSchatten(welt), boden: new Bodenschatten(scene),
+  return { welt, koll: P.kaesten, spuren: [], parken, dampf: [], karte: null, lichter, detail: { bloecke: [], anzahl: 0 }, detailSchritt: () => {}, AUTOFARBEN: ['#8f2f2a'], LIEFERFARBEN: ['#e9e2d0'], graubox: P, innen: [], zug, rissDa(da) { if (zug.visible !== da) for (const o of [zug, schwebt, anomalien]) o.visible = da; }, fest: festerSchatten(welt), boden: new Bodenschatten(scene),
     schritt(dt, t) { baender.userData.schritt(t); schwebt.position.y = Math.sin(t * 0.25) * 1.2; zug.position.y = Math.sin(t * 0.21) * 0.25; zug.userData.licht.visible = Math.sin(t * 1.3) + Math.sin(t * 7.1) * 0.6 > -0.5; zeichen.userData.schritt(dt, t); anomalien.children.forEach((m, i) => { if (m.name === 'b_anomalie') { m.position.y = m.userData.y ??= m.position.y; m.position.y += 0.12 + Math.sin(t * 0.7 + i * 2) * 0.12; m.rotation.y = Math.sin(t * 0.31 + i) * 0.05; } }); } };
 }

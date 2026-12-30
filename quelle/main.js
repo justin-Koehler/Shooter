@@ -27,9 +27,11 @@ import { Verkehr, ampelPhase } from './verkehr.js';
 import { Fuhrpark } from './autos.js';
 import { planeAutos } from './autoplan.js';
 import { Himmel, ZEITEN } from './himmel.js';
+import { PHASEN } from './malerhimmel.js';
+import { Himmelsleben } from './himmelsleben.js';
 import { Himmelsriss, aetherAdern, rissPuls } from './goldriss.js';
 import { Bild } from './bild.js';
-import { COMIC } from './comic.js';
+import { COMIC, RISSLICHT } from './comic.js';
 import { lies as liesWahl, schreib as schreibWahl, setze as setzeWahl, wende, comicKraft } from './anzeigewahl.js';
 import { intro } from './intro.js';
 import { Eingabe } from './eingabe.js';
@@ -199,7 +201,8 @@ async function start() {
   const platzAn = (an) => { platzBild.visible = an; for (const b of platzKoll) { b.aus = !an; b.netz.visible = true; } if (gefecht) gefecht.deckungNeu(); };
 
   melde('Lighting …', 0.88); await warte();
-  const himmel = new Himmel(scene, bild.r, M, G);
+  const himmel = new Himmel(scene, bild.r, M, G); if (PHASEN[url.get('himmel')]) himmel.phase = url.get('himmel');   // ?himmel=prolog … danach: the sky of a story phase
+  let himmelsleben = null;   // birds, helicopters, aircraft, papers of the painted sky
   const riss = new Himmelsriss(scene), rissFest = parseFloat(url.get('riss'));   // golden crack: a time of day shows it with riss: 0..1 (himmel.js); ?riss=1 for a look
   himmel.sichtweite = S.sichtweite;
   himmel.schatten(S.schatten);
@@ -696,7 +699,7 @@ async function start() {
     });
   };
   let wahl = liesWahl(merk.hol('anzeige'));
-  const nimmWahl = (w) => { wahl = w; wende(w, document.documentElement); [COMIC.z, bild.effekte] = comicKraft(w); COMIC.w = COMIC.z; };
+  const nimmWahl = (w) => { wahl = w; wende(w, document.documentElement); [bild.raster, bild.effekte] = comicKraft(w); };
   nimmWahl(wahl);
   const einstellInfo = () => menue.einstellungen({ wahl, wackeln: spieler.wackeln, stufe: spiel.stufe, schwer: spiel.schwer, empf: eingabe.empf, laut: klang.pegel });
 
@@ -1821,7 +1824,7 @@ async function start() {
         else if (e.typ === 'ab') anzeige.hinweis({ kopf: 'HEAD OFF – it shoots blind', arm_r: 'GUN ARM OFF', arm_l: 'ARM OFF', bein: 'LEG OFF – it crawls' }[e.teil] || '', 0.9);
         else if (e.typ === 'gemeldet') { sprich('spaeher', 'Position measured. Crews, to this point.'); klang.marker(false); }
         else if (e.typ === 'anlegen') { const w = Math.hypot(e.g.k.x - spieler.k.x, e.g.k.z - spieler.k.z); if (w < 45) klang.anlegen(w / 10); }
-        else if (e.typ === 'treffer') { gnade.getroffen(); if (e.schaden >= 9) klang.schwerTreffer(e.schaden / 22); if (e.art === 'schlag' || e.art === 'stampf') haltBild = 0.08; anzeige.schaden(winkelZu(spieler, e.x, e.z), e.schaden / 25); bild.wirkung.treffer = Math.min(1.2, bild.wirkung.treffer + (0.04 + e.schaden / 45) * (spieler.wackeln ? 1 : 0.3)); spieler.beben = Math.min(1.6, spieler.beben + Math.min(0.5, 0.06 + e.schaden / 40)); }
+        else if (e.typ === 'treffer') { gnade.getroffen(); bild.wirkung.kampf = 1.6; if (e.schaden >= 9) klang.schwerTreffer(e.schaden / 22); if (e.art === 'schlag' || e.art === 'stampf') haltBild = 0.08; anzeige.schaden(winkelZu(spieler, e.x, e.z), e.schaden / 25); bild.wirkung.treffer = Math.min(1.2, bild.wirkung.treffer + (0.04 + e.schaden / 45) * (spieler.wackeln ? 1 : 0.3)); spieler.beben = Math.min(1.6, spieler.beben + Math.min(0.5, 0.06 + e.schaden / 40)); }
         else if (e.typ === 'geblockt') { glut.geblockt(e.schaden); kraefte.superK.ladung = Math.min(100, kraefte.superK.ladung + e.schaden * 0.9); heldenbild.schildTreffer(); spieler.beben = Math.min(1.2, spieler.beben + 0.25); anzeige.schaden(winkelZu(spieler, e.x, e.z), 0.15); }
         else if (e.typ === 'beben') spieler.beben = Math.min(2.2, spieler.beben + e.stark);
         else if (e.typ === 'tot') {
@@ -2026,6 +2029,7 @@ async function start() {
     if (!imMenue) {
       // Funke's heat shows in his numbers: warm, hot, glowing (plain hits only; head and core keep their colours)
       const heiss = istFunke ? (brenner.stufe >= 7 ? 'glut' : brenner.stufe >= 4 ? 'heiss' : brenner.stufe >= 2 ? 'warm' : null) : null;
+      if (schlacht.zahlen.length) bild.wirkung.kampf = Math.min(1.6, bild.wirkung.kampf + 0.5);
       for (const t of schlacht.zahlen) { const g = t.g; zahlen.treffer(g, t.w, heiss && t.art === 'normal' ? heiss : t.art, t.tot, g.k.x, g.k.y + g.a.h + 0.35, g.k.z); }
       schlacht.zahlen.length = 0;
       for (const z of zahlen.liste()) if (!z.tot && z.g.leben > 0) { z.x = z.g.k.x; z.y = z.g.k.y + z.g.a.h + 0.35; z.z = z.g.k.z; }
@@ -2047,7 +2051,7 @@ async function start() {
     klang.regen(wetter.regen);
     himmel.schritt(dt, kamera, W.fest ? W.fest.mitte : spieler.ort);
     if (W.fest) {   // Brooklyn: the city's shadow is drawn once, what moves gets a soft spot
-      W.fest.schritt(himmel, bild.r, scene, kamera, spiel.stufe); W.boden.anfang();
+      W.rissDa(himmel.riss > 0.6); W.fest.schritt(himmel, bild.r, scene, kamera, spiel.stufe); W.boden.anfang();
       for (const g of gefecht.schlacht.gegner) if (g.k && g.zustand !== 'landet') { const h = W.graubox.boden ? W.graubox.boden(g.k.x, g.k.z) : 0; W.boden.setze(g.k.x, g.k.boden ? g.k.y : h, g.k.z, (g.a.r || 0.45) * 1.5, g.k.boden ? 0 : Math.max(0, g.k.y - h)); }
       if (bruchspiel) bruchspiel.flecken(W.boden);
       W.boden.ende();
@@ -2130,7 +2134,11 @@ async function start() {
     } else { selbstbild.zeige(null, dt); if (selbstFigur) selbstFigur.visible = false; schuss.halter.visible = lauf.art !== 'menue'; }   // no gun in the main menu
     filmSchritt(dt);
     himmel.kuppel.position.copy(kamera.position);   // the sky follows the film camera too (else the dome is seen from outside)
-    riss.stark = rissFest >= 0 ? rissFest : ZEITEN[himmel.zeit].riss || 0; if (riss.schritt(dt, kamera) && !imMenue && !lauf.pause) klang.donner(false);   // a surge: a deep rumble
+    const rissKraft = rissFest >= 0 ? rissFest : himmel.riss;
+    himmel.setzeRiss(riss.feld, rissKraft); if (himmel.maler && himmel.maler.wolken.visible) { himmel.maler.schritt(dt, bild.blitze); riss.blitz = himmel.maler.u.uBlitz.value; }
+    if (brooklyn) { if (himmel.maler && !himmelsleben) himmelsleben = new Himmelsleben(scene, { luft: himmel.maler.u.uLuft.value[3], riss: riss.dir }); if (himmelsleben) himmelsleben.schritt(dt, himmel.maler.wolken.visible, rissKraft); } bild.wirkung.ferne = rissKraft > 0 ? 1 : 0;
+    { const v = _blick.copy(riss.dir).transformDirection(kamera.matrixWorldInverse); RISSLICHT.x = v.x; RISSLICHT.y = v.y; RISSLICHT.z = v.z; RISSLICHT.w = rissKraft * (0.16 + 0.9 * Math.sin(rissPuls.value * Math.PI)); }
+    riss.stark = rissKraft; if (riss.schritt(dt, kamera) && !imMenue && !lauf.pause) klang.donner(false);   // a surge: a deep rumble
     if (bild.fx.includes('puls')) rissPuls.value = 0.35;
     { const z = (spiel.adernTest || (!imMenue && grossAn())) ? 1 : 0; if (z || adern.value > 0) adern.value = Math.abs(z - adern.value) < 0.01 ? z : adern.value + (z - adern.value) * Math.min(1, dt * 4); }   // ultimate: gold veins over weapon and arms
     if (gegnerLabor) gegnerLabor.schritt(schlacht, kamera);

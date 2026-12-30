@@ -127,11 +127,15 @@ export const WAGEN_B = [29, 8.6, 0.5];                       // food cart
 export const BUS_B = [3.9, -60.5, 1.42];
 export const AEGIS_B = [[-3.9, -54.5, 0.12], [-9, -55.5, -0.1], [2.8, -51.2, -0.15], [51.5, 17.2, 0.1], [55, 14.6, 1.5], [18.6, -36.2, 1.3], [-19.5, -44, 1.6]];
 export const ANOMALIEN = [{ x: 3.6, y: 0, z: 47, taxi: true, a: 1.75 }, { x: 45.4, y: BORD, z: 5.4 }, { x: -40, y: BORD, z: 1 }];
-export const RAEDER_B = mit([[-10, 10, 0.7], [-8.2, 33.5, 2.2], [8.4, 40.6, 0.3], [35, 28.2, 1.2]], 0);
-export const TUETEN_B = mit([[-8.4, 54, 0], [-7.6, 50.4, 0], [8.4, 18, 0], [-10.2, -3, 0], [33, 26, 0]], 0);
+export const RAEDER_B = mit([[-10, 10, 0.7], [-7.9, 22.4, 2.0], [8.4, 40.6, 0.3], [35, 28.2, 1.2]], 0);
+export const TUETEN_B = mit([[-8.4, 54, 0], [8.4, 18, 0], [-10.2, -3, 0], [33, 26, 0]], 0);
+// what the rift does to the street (brooklynriss.js) and the scenes (brooklynszenen.js)
+export const RISS_B = { streifen: [4.5, 60.9], ampel: [6.75, 53.1], lampen: mit([[-6.9, -4.6], [7.1, 8.2]]) };
+export const SZENEN_B = { telefon: [-9.0, 43.1, Math.PI / 2], baustelle: { x: biege(4.3, 28), z: 28, a: drall(28), w: 2.7, l: 5 }, tuete: [-7.6, 50.6], kinderwagen: [42.9, 28.3, 0.5], becher: [-8.6 + mitte(20.8), 20.8], deckel: [[-2.4, 48.5, 1], [biege(1.6, 9), 9, 1.2], [biege(-2.2, -11.5), -11.5, 1.2]] };
 export const KABEL_B = [[[-11, 9.4, 54], [9.6, 7.4, 53]], [[-11 + mitte(20), 9.8, 20], [9.6 + mitte(18), 7.4, 18]], [[-11, 9, -30], [16, 9.4, -51.2]]];
-export const CONTAINER_B = [[52, 34.4, 0], [-36, 28, Math.PI / 2], [36.5, 51, Math.PI / 2]];
-export const AUTOS_B = mit([['taxi', -3.4, 40.6, 1.5], ['limo', -4.6, 33.6, 1.57], ['transporter', 4.7, 34, 1.57], ['limo', 4.7, 12, -1.57], ['transporter', -4.6, 1, -1.57], ['taxi', -30, -35.4, 0.02], ['gelaende', -58, -44.8, 3.13], ['polizei', 24, -36, 0.4], ['transporter', 45.5, -10.2, GASSE_A]]);
+export const CONTAINER_B = [[52, 34.4, 0], [-36, 28, Math.PI / 2], [36.5, 51, Math.PI / 2]];   // the third one is the fire engine of Station 9
+export const WACHE_AUTO = [36.5, 51.7];                      // its middle; 7.4 m long, nose to the north gate
+export const AUTOS_B = mit([['taxi', -3.4, 40.6, 1.5], ['limo', -4.6, 33.6, 1.57], ['transporter', 4.7, 34, 1.57], ['limo', 4.7, 12, -1.57], ['transporter', -4.6, 1, -1.57], ['taxi', -30, -35.4, 0.02], ['gelaende', -58, -44.8, 3.13], ['polizei', -3.6, 14.6, 1.15], ['transporter', 45.5, -10.2, GASSE_A]]);
 export const SEDAN = { taxi: '#eda60c', limo: '#2f5d78', polizei: '#dfe5ee', gelaende: '#4f7a68' };       // these are built here, the rest are the city's car models
 const KIT = { kiste_stapel: [1.3, 1.3, 1.6], obststand: [2.4, 1.2, 1.1], zeitungsstand: [2.2, 1.6, 2.4], fass_gruppe: [1.6, 1.4, 1], rohrstapel: [3, 1.4, 1], kiste_holz: [1, 1, 1], muellsack_haufen: [1.4, 1.2, 0.8], bank: [1.7, 0.6, 0.5], briefkasten: [0.6, 0.6, 1.4], hydrant: [0.4, 0.4, 0.8], blumenkuebel: [1, 1, 0.8], fass: [0.6, 0.6, 0.95], cafe_tisch: [0.8, 0.8, 0.8] };
 
@@ -182,6 +186,7 @@ export function planeBrooklyn() {
   dk(D.x0, D.x1, D.z1 - 0.5, D.z1); dk(D.x1 - 0.5, D.x1, D.z0, D.z1); dk(D.x0, D.x1, D.z0, D.z1, D.h - 0.4, D.h + 0.6);
   const spiegel = [], haken = [], magnet = [];
   for (const [sx, sz] of D.saeulen) k(sx - 0.35, sx + 0.35, sz - 0.35, sz + 0.35, 0, D.h, { art: 'stahl', stahl: true });
+  k(WACHE_AUTO[0] - 1.25, WACHE_AUTO[0] + 1.25, 54, WACHE_AUTO[1] + 3.7, 0, 2.6, { art: 'stahl', stahl: true });   // tail of the fire engine; the rest of it is the third CONTAINER_B box
   // railway: columns, deck
   const linie = bahnlinie(), stuetzen = []; let naechste = 5;
   for (const q of linie) {
@@ -235,8 +240,9 @@ export function planeBrooklyn() {
   for (const [bx, bz, a] of AEGIS_B) kaesten.push(schraegerKasten(bx, bz, 3, 0.8, a, 0, BORD + 1.3, { deckung: true, art: 'stahl', stahl: true }));
   for (const A of ANOMALIEN) if (A.taxi) kaesten.push(schraegerKasten(A.x, A.z, 5.2, 2, -A.a, 0, 2.9, { deckung: true, art: 'stahl', stahl: true })); else k(A.x - 0.8, A.x + 0.8, A.z - 0.8, A.z + 0.8, 0, 3.2, { ding: true });
   for (const [typ, cx, cz, a] of AUTOS_B) if (SEDAN[typ]) kaesten.push(schraegerKasten(cx, cz, 5.2, 1.9, -a, 0, 1, { deckung: true, art: 'stahl', stahl: true }), schraegerKasten(cx - 0.33 * Math.cos(a), cz + 0.33 * Math.sin(a), 2.1, 1.5, -a, 1, 1.46, { art: 'stahl', stahl: true }));
+  { const [rx, rz] = RISS_B.streifen, Q = SZENEN_B.baustelle; k(rx - 0.75, rx + 0.75, rz - 3, rz + 2.8, 0, 1.2, { ding: true }); kaesten.push(schraegerKasten(Q.x, Q.z, Q.w, Q.l, -Q.a, 0, 1.1, { ding: true, deckung: true }), schraegerKasten(SZENEN_B.telefon[0], SZENEN_B.telefon[1], 1.05, 1.05, 0, 0, BORD + 2.7, { ding: true, deckung: true })); }
   for (const [bx, bz] of BAEUME) k(bx - 0.28, bx + 0.28, bz - 0.28, bz + 0.28, 0, 4, { baum: true });
-  for (const [lx, lz] of LAMPEN) k(lx - 0.14, lx + 0.14, lz - 0.14, lz + 0.14, 0, 4.6, { laterne: true });
+  for (const [lx, lz] of [...LAMPEN, ...RISS_B.lampen, RISS_B.ampel]) k(lx - 0.14, lx + 0.14, lz - 0.14, lz + 0.14, 0, 4.6, { laterne: true });
   for (const [n, dx, dz, a] of DINGE_B) { const g = KIT[n]; if (g) kaesten.push(schraegerKasten(dx, dz, g[0], g[1], -a, 0, BORD + g[2], { ding: true, deckung: g[2] > 0.9 })); }
   // scaffold: steps up at both ends
   const G = GERUEST, tr = 0.6;

@@ -2,6 +2,7 @@
 // water tank. Local space: front in the plane z = 0 looking to +z, x along the front, y up, the house reaches back to -d.
 import { S, F, lcg } from './brooklynform.js';
 import { dachleben } from './brooklynplakate.js';
+import { scheibe } from './brooklynzimmer.js';
 import { H0, HS, BODEGA, cafe } from './brooklynplan.js';
 import { fensterEigen } from './bruchplan.js';
 
@@ -17,13 +18,13 @@ export const LADEN = {   // awning colours (null: none), paint of the shop front
 function fenster(f, l, o, r) {
   const [x0, x1, y0, y1] = l, t = 0.34, rf = F(o.rahmen), m = (x0 + x1) / 2, my = (y0 + y1) / 2 + 0.05;
   f.laibung(l, t, F(o.farbe, 0.8), S.ziegel);
-  f.quad([x0, y0, -t], [x1, y0, -t], [x1, y1, -t], [x0, y1, -t], F('#4f7f98'), S.glas);
+  scheibe(f, [x0, y0, -t], [x1, y0, -t], [x1, y1, -t], [x0, y1, -t], x1 - x0);
   const b = 0.14, z0 = -t, z1 = -t + 0.13;
   f.k(x0, x0 + b, y0, y1, z0, z1, rf, S.lack, 'hlou'); f.k(x1 - b, x1, y0, y1, z0, z1, rf, S.lack, 'hrou'); f.k(x0, x1, y1 - b, y1, z0, z1, rf, S.lack, 'hlro'); f.k(x0, x1, y0, y0 + b, z0, z1, rf, S.lack, 'hlru');
   f.k(x0, x1, my - 0.07, my + 0.07, z0, z1 + 0.05, rf, S.lack, 'hlr'); f.k(m - 0.045, m + 0.045, my, y1, z0, z1 - 0.03, rf, S.lack, 'hou');
   f.k(x0 - 0.14, x1 + 0.14, y0 - 0.26, y0, -0.05, 0.3, F(STEIN, 0.95), S.stein, 'h', 0.07);
   if (o.auf && r() < 0.12) {   // open: sash up, curtain blown out
-    f.quad([x0 + b, y0 + b, -t + 0.02], [x1 - b, y0 + b, -t + 0.02], [x1 - b, my, -t + 0.02], [x0 + b, my, -t + 0.02], F('#1c1a2c'), S.stoff); const c = F(['#f4ead6', '#f0c86a', '#d98a8a'][r() * 3 | 0]), G = []; for (let i = 0; i <= 4; i++) G.push([0, 1, 2, 3, 4].map((j) => [x0 + b + j * 0.09 + i * 0.03, my - i * (my - y0 - 0.1) / 4, -t + 0.06 + Math.sin(i / 4 * 1.6) * 0.42 + (j % 2) * 0.05])); f.haut(G, () => c, S.tuch, -1); f.haut(G, () => F('#c9b8a8'), S.tuch, 1);
+    scheibe(f, [x0 + b, y0 + b, -t + 0.02], [x1 - b, y0 + b, -t + 0.02], [x1 - b, my, -t + 0.02], [x0 + b, my, -t + 0.02], x1 - x0, { u0: b, v0: b, offen: true }); const c = F(['#f4ead6', '#f0c86a', '#d98a8a'][r() * 3 | 0]), G = []; for (let i = 0; i <= 4; i++) G.push([0, 1, 2, 3, 4].map((j) => [x0 + b + j * 0.09 + i * 0.03, my - i * (my - y0 - 0.1) / 4, -t + 0.06 + Math.sin(i / 4 * 1.6) * 0.42 + (j % 2) * 0.05])); f.haut(G, () => c, S.tuch, -1); f.haut(G, () => F('#c9b8a8'), S.tuch, 1);
   }
   if (o.sturz === 2) { for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI, e = (i + 1) / 9 * Math.PI, R = (x1 - x0) / 2, P = (w, q, z) => [m - Math.cos(w) * q, y1 + Math.sin(w) * q * 0.62, z]; f.dreieck([m, y1, 0.02], P(a, R, 0.02), P(e, R, 0.02), F(o.sims, 1.5), S.lack, [0, 0, 1]); f.quad(P(a, R, 0.13), P(e, R, 0.13), P(e, R + 0.2, 0.13), P(a, R + 0.2, 0.13), F(STEIN, i === 4 ? 1.12 : 1), S.stein, [0, 0, 1]); f.quad(P(a, R + 0.2, 0), P(e, R + 0.2, 0), P(e, R + 0.2, 0.13), P(a, R + 0.2, 0.13), F(STEIN, 1.1), S.stein, [0, 1, 0]); f.quad(P(a, R, 0), P(e, R, 0), P(e, R, 0.13), P(a, R, 0.13), F(STEIN, 0.8), S.stein, [0, -1, 0]); } f.k(m - 0.1, m + 0.1, y1 + 0.32, y1 + 0.62, 0.1, 0.2, F(STEIN, 1.1), S.stein, 'h', 0.04); }
   else if (o.sturz === 3) { f.k(x0 - 0.2, x1 + 0.2, y1, y1 + 0.22, -0.05, 0.14, F(o.sims, 1.3), S.lack, 'h', 0.04); f.k(x0 - 0.3, x1 + 0.3, y1 + 0.22, y1 + 0.34, -0.05, 0.36, F(o.sims, 1.6), S.lack, 'h', 0.05); for (const x of [x0 - 0.12, x1 + 0.12]) f.k(x - 0.07, x + 0.07, y1 - 0.12, y1 + 0.22, 0.1, 0.28, F(o.sims, 1.1), S.lack, 'h', 0.03); }
@@ -43,7 +44,7 @@ function erker(f, m, o) {
   const c = F(o.sims, 1.5), d = F(o.sims, 1.1), b = 1.25, t = 0.85, y0 = H0 + 0.35, y1 = H0 + o.n * HS - 0.35, e = 0.45; const P = [[-b, 0], [-b + e, t], [b - e, t], [b, 0]].map(([x, z]) => [m + x, z]);
   for (let i = 0; i < 3; i++) {
     const [p, q] = [P[i], P[i + 1]], aus = [i - 1, 0, i === 1 ? 1 : 0.5]; f.quad([p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]], c, S.lack, aus);
-    for (let s = 0; s < o.n; s++) { const u = H0 + s * HS + 0.95, v = u + 1.85, g = (k, y, z) => [p[0] + (q[0] - p[0]) * k + aus[0] * z, y, p[1] + (q[1] - p[1]) * k + (i === 1 ? z : z * 0.5)]; f.quad(g(0.12, u, 0.015), g(0.88, u, 0.015), g(0.88, v, 0.015), g(0.12, v, 0.015), F('#4f7f98'), S.glas, aus); for (const k of [0.12, 0.88]) f.stab(g(k, u, 0.03), g(k, v, 0.03), 0.07, d, S.lack); for (const y of [u, (u + v) / 2, v]) f.stab(g(0.08, y, 0.03), g(0.92, y, 0.03), 0.08, d, S.lack); }
+    for (let s = 0; s < o.n; s++) { const u = H0 + s * HS + 0.95, v = u + 1.85, g = (k, y, z) => [p[0] + (q[0] - p[0]) * k + aus[0] * z, y, p[1] + (q[1] - p[1]) * k + (i === 1 ? z : z * 0.5)]; scheibe(f, g(0.12, u, 0.015), g(0.88, u, 0.015), g(0.88, v, 0.015), g(0.12, v, 0.015), Math.hypot(q[0] - p[0], q[1] - p[1]) * 0.76); for (const k of [0.12, 0.88]) f.stab(g(k, u, 0.03), g(k, v, 0.03), 0.07, d, S.lack); for (const y of [u, (u + v) / 2, v]) f.stab(g(0.08, y, 0.03), g(0.92, y, 0.03), 0.08, d, S.lack); }
   }
   for (const [y, h, k] of [[y0 - 0.18, 0.2, 0.08], [y1, 0.22, 0.14]]) for (let i = 0; i < 3; i++) { const [p, q] = [P[i], P[i + 1]]; f.stab([p[0], y + h / 2, p[1] + k / 2], [q[0], y + h / 2, q[1] + k / 2], h, d, S.lack, 0.16); }
   f.quad([P[0][0], y0, 0], [P[1][0], y0, t], [P[2][0], y0, t], [P[3][0], y0, 0], d, S.lack, [0, -1, 0]); for (let i = 0; i < 3; i++) f.dreieck([P[i][0], y1 + 0.2, P[i][1]], [P[i + 1][0], y1 + 0.2, P[i + 1][1]], [m, y1 + 0.75, 0], F('#4f7a68'), S.dach, [i - 1, 1, 1]);
@@ -141,10 +142,11 @@ function ladenfront(f, h, o, r, glas, schilder) {
       if (!eigen) for (let q = 1; q < n; q++) { const x = x0 + (x1 - x0) * q / n; f.k(x - 0.04, x + 0.04, y0, y1, -0.24, -0.02, lack, S.lack, 'hou'); }
       if (!eigen) f.k(x0, x1, y1 - 0.62, y1 - 0.54, -0.24, -0.02, lack, S.lack, 'hlr');
       f.k(x0 - 0.12, x1 + 0.12, 0.05, y0, 0, 0.12, F(L.lack, 1.15), S.lack, 'h', 0.03); for (let q = 0; q < n * 2; q++) { const u = x0 + (q + 0.12) * (x1 - x0) / n / 2, v = x0 + (q + 0.88) * (x1 - x0) / n / 2; f.k(u, v, 0.17, y0 - 0.12, 0.12, 0.15, F(L.lack, 1.5), S.lack, 'h', 0.02); }
-      if (!eigen) glas.quad([x0, y0, -0.12], [x1, y0, -0.12], [x1, y1, -0.12], [x0, y1, -0.12], F('#cfe6ea'), 0);
-      if (!h.offen && !h.durch) { f.k(x0, x1, y0, y1, -1.5, -0.4, F('#f2cf96'), S.leucht, 'vou'); f.k(x0, x1, y0, y1, -1.5, -0.4, F('#e8c48a'), S.holz, 'vlrh'); f.k(x0 + 0.1, x1 - 0.1, y1 - 0.08, y1 - 0.05, -1.3, -0.6, F('#ffdca0'), S.leucht); f.quad([x0, y0, -1.45], [x1, y0, -1.45], [x1, y1, -1.45], [x0, y1, -1.45], F('#c98f58'), S.holz); f.quad([x0, y0 + 0.01, -1.5], [x1, y0 + 0.01, -1.5], [x1, y0 + 0.01, -0.3], [x0, y0 + 0.01, -0.3], F('#8a5a38'), S.holz, [0, 1, 0]); waren(f, x0 + 0.15, x1 - 0.15, y0 + 0.05, y1 - 0.5, -1.4, h.kulisse ? null : r); }
+      if (eigen) { /* bruchbild.js */ } else if (i === 3) glas.quad([x0, y0, -0.12], [x1, y0, -0.12], [x1, y1, -0.12], [x0, y1, -0.12], F('#cfe6ea'), 0);
+      else scheibe(f, [x0, y0, -0.2], [x1, y0, -0.2], [x1, y1, -0.2], [x0, y1, -0.2], x1 - x0, { laden: h.laden });
+      if (!h.offen && !h.durch) waren({ k() {} }, x0 + 0.15, x1 - 0.15, y0 + 0.05, y1 - 0.5, 0, h.kulisse ? null : r);   // the shelves are painted now; counting them keeps the dice of the floors above
     } else if (!h.offen && !h.durch) {
-      f.quad([x0, 0, -0.4], [x1, 0, -0.4], [x1, y1, -0.4], [x0, y1, -0.4], F(L.lack, 1.3), S.lack); f.k(x0 + 0.25, x1 - 0.25, 1.0, y1 - 0.35, -0.42, -0.36, F('#ffcf8a'), S.leucht, 'h'); f.k(x0 + 0.25, x1 - 0.25, 0.25, 0.8, -0.4, -0.35, lack, S.lack, 'h', 0.02); f.k(x1 - 0.3, x1 - 0.24, 0.95, 1.4, -0.35, -0.25, F('#d8a83c'), S.metall);
+      f.quad([x0, 0, -0.4], [x1, 0, -0.4], [x1, y1, -0.4], [x0, y1, -0.4], F(L.lack, 1.3), S.lack); scheibe(f, [x0 + 0.25, 1, -0.36], [x1 - 0.25, 1, -0.36], [x1 - 0.25, y1 - 0.35, -0.36], [x0 + 0.25, y1 - 0.35, -0.36], x1 - x0, { u0: 0.25, v0: 0.35, laden: h.laden }); f.k(x0 + 0.25, x1 - 0.25, 0.25, 0.8, -0.4, -0.35, lack, S.lack, 'h', 0.02); f.k(x1 - 0.3, x1 - 0.24, 0.95, 1.4, -0.35, -0.25, F('#d8a83c'), S.metall);
     }
   });
   // pilasters, sign board, moulding

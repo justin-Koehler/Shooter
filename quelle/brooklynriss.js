@@ -1,0 +1,155 @@
+// What the rift does to Fulton Avenue: paper and leaves spiral up to it, road and houses come loose, lamps bend, cables spark.
+// Everything that moves is one mesh (Bewegt) with the city's painted material; its vertex shader moves it by the shared clock WIND,
+// so nothing runs per picture in JavaScript. Steam, glow and soft ground shadows are a second mesh (Dunst).
+import * as THREE from 'three';
+import { S, F, Form, lcg } from './brooklynform.js';
+import { WIND } from './material.js';
+import { bauStoff } from './brooklynstoff.js';
+import { rissPuls, flaechenrisse } from './goldriss.js';
+import { BORD, HAEUSER, RISS_B, biege, lage } from './brooklynplan.js';
+
+export const RISS = [0.117, 0.545, -0.83], GOLD = '#ffe58b', VIOLETT = '#a344ff', EISEN = '#23262b';
+export const eul = (x, y, z, a = 0, b = 0, c = 0) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(b, a, c, 'YXZ')).setPosition(x, y, z);
+const _p = new THREE.Vector3();
+
+// ways to move: number, then phase and two values (see the shader)
+export const B = { schweben: 1, flug: 2, pendel: 3, blinken: 4, funke: 5, fahne: 6, vogel: 7, klingel: 8 };
+const BEWEGUNG = `
+  float bh( float n ) { return fract( sin( n * 91.345 ) * 4785.31 ); }
+  mat3 bRot( vec3 a, float w ) { float s = sin( w ), c = cos( w ), o = 1.0 - c; return mat3( o * a.x * a.x + c, o * a.x * a.y + a.z * s, o * a.z * a.x - a.y * s, o * a.x * a.y - a.z * s, o * a.y * a.y + c, o * a.y * a.z + a.x * s, o * a.z * a.x + a.y * s, o * a.y * a.z - a.x * s, o * a.z * a.z + c ); }
+`;
+const SCHRITT = `
+  mat3 bR = mat3( 1.0 ); vec3 bV = vec3( 0.0 ), bQ = position - aOrt; float bL = 1.0, bT = uWind, bP = aBew.y, bA = aBew.z, bB = aBew.w; int bN = int( aBew.x + 0.5 );
+  float bS = sin( uPuls * 3.14159 );   // the surge of the rift lifts what already floats
+  if ( bN == 1 ) { bR = bRot( vec3( 0.0, 1.0, 0.0 ), bT * bA + sin( bT * 0.31 + bP ) * 0.12 ) * bRot( normalize( vec3( sin( bP ), 0.0, cos( bP ) ) ), sin( bT * 0.47 + bP * 2.0 ) * 0.09 ); bV.y = sin( bT * 0.8 + bP ) * bB + bS * bB * 5.0; }
+  else if ( bN == 2 ) {   // up in a widening spiral, first upright, then along the line to the rift
+    float u = fract( bP + bT * bA ), h = bh( bP + 0.3 ), w = u * 15.0 + h * 6.28, r = ( 0.7 + 1.1 * h ) * ( 0.5 + 2.6 * u );
+    bV = vec3( 0.117 * u * u, 0.62 * u, -0.83 * u * u ) * bB + vec3( cos( w ), 0.12 * sin( w * 2.0 ), sin( w ) ) * r;
+    bR = bRot( normalize( vec3( h - 0.5, 0.6, bh( bP + 2.0 ) - 0.5 ) ), bT * ( 0.8 + 1.4 * h ) + bP * 40.0 ); bQ *= smoothstep( 0.0, 0.05, u ) * smoothstep( 1.0, 0.8, u ) * ( 1.0 + 0.7 * u ); }
+  else if ( bN == 3 ) { float w = bA * ( 0.35 + 0.2 * length( bQ ) ); bR = bRot( vec3( 0.0, 0.0, 1.0 ), sin( bT * bB + bP ) * w ) * bRot( vec3( 1.0, 0.0, 0.0 ), sin( bT * bB * 0.73 + bP * 1.7 ) * w * 0.7 ); }
+  else if ( bN == 4 ) { float k = fract( bT * bA + bP ); bL = bB < 0.5 ? step( k, 0.5 ) * ( 0.75 + 0.25 * step( 0.5, fract( k * 4.0 ) ) ) : bB < 1.5 ? ( bh( floor( bT * 9.0 ) + bP ) > 0.32 || fract( bT * bA + bP ) > 0.35 ? 1.0 : 0.12 ) : 0.25 + 0.75 * smoothstep( 0.35, 0.0, abs( k - 0.5 ) ); bL = max( bL, 0.06 ); }
+  else if ( bN == 5 ) {   // sparks in short bursts, falling
+    float u = fract( bT * bA + bP ), n = floor( bT * bA + bP ), an = step( 0.45, bh( floor( bT * 0.7 + aOrt.x ) ) ), a = bh( n + bP * 7.0 ) * 6.28, v = ( 0.4 + bh( n * 1.7 + bP ) ) * bB;
+    bV = vec3( cos( a ) * v * u, ( 1.1 * u - 2.6 * u * u ) * bB, sin( a ) * v * u ); bQ *= an * ( 1.0 - u ); }
+  else if ( bN == 6 ) { float l = length( bQ.xz ); bV.x = sin( l * 2.6 - bT * bB + bP ) * bA * l; bV.y = sin( l * 1.7 - bT * bB * 0.8 + bP ) * bA * 0.35 * l; }
+  else if ( bN == 7 ) { float h = bh( bP ), w = bP * 0.7 + bT * bA * ( 0.85 + 0.3 * h ), r = bB * ( 0.7 + 0.5 * h ); bQ.y += abs( bQ.x ) * ( 0.25 + 0.75 * sin( bT * ( 9.0 + 3.0 * h ) + bP * 9.0 ) ); bR = bRot( vec3( 0.0, 1.0, 0.0 ), -w ) * bRot( vec3( 0.0, 0.0, 1.0 ), -0.3 ); bV = vec3( cos( w ) * r, sin( w * 2.0 + bP ) * 1.4 + h * 4.0, sin( w ) * r * 0.8 ); }
+  else if ( bN == 8 ) bR = bRot( vec3( 0.0, 0.0, 1.0 ), sin( bT * 62.0 ) * bA * step( 0.45, fract( bT * 0.4 ) ) );
+`;
+export class Bewegt extends Form {
+  constructor() { super(); this.o = []; this.b = []; this.ort = [0, 0, 0]; this.art = [0, 0, 0, 0]; }
+  _ecke(q, n, c, st) { this.o.push(...this.ort); this.b.push(...this.art); return super._ecke(q, n, c, st); }
+  // run fn; what it builds moves as `art` round the point p (both in the current space)
+  weg(art, phase, a, b, p, fn) { const o = this.ort, v = this.art; _p.set(...p).applyMatrix4(this.m); this.ort = [_p.x, _p.y, _p.z]; this.art = [art, phase, a, b]; fn(this); this.ort = o; this.art = v; }
+  geometrie() { const g = super.geometrie(); g.setAttribute('aOrt', new THREE.BufferAttribute(new Float32Array(this.o), 3)); g.setAttribute('aBew', new THREE.BufferAttribute(new Float32Array(this.b), 4)); return g; }
+  netz() {
+    const m = bauStoff(), vor = m.onBeforeCompile;
+    m.onBeforeCompile = (sh) => { vor(sh); sh.uniforms.uPuls = rissPuls; sh.vertexShader = 'attribute vec3 aOrt; attribute vec4 aBew; uniform float uPuls;\n' + BEWEGUNG + sh.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>' + SCHRITT + 'objectNormal = bR * objectNormal;').replace('#include <project_vertex>', 'transformed = aOrt + bR * bQ + bV; vColor.rgb *= bL;\n#include <project_vertex>'); };
+    m.customProgramCacheKey = () => 'brooklyn_bewegt';
+    const me = new THREE.Mesh(this.geometrie(), m); me.name = 'b_bewegt'; me.frustumCulled = false; me.receiveShadow = true; return me;
+  }
+}
+
+// soft things: 0 steam puff, 1 glow, 2 glow that blinks like the lamps of kind 4, 3 shadow flat on the ground
+export class Dunst {
+  constructor() { this.p = []; this.e = []; this.b = []; this.c = []; this.i = []; }
+  _q(p, art, phase, gross, wert, farbe, hoch = 1) { const n = this.p.length / 3, c = F(farbe); for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { this.p.push(...p); this.e.push(x, y, hoch); this.b.push(art, phase, gross, wert); this.c.push(...c); } this.i.push(n, n + 1, n + 2, n, n + 2, n + 3); }
+  dampf(x, y, z, gross = 0.5, hoch = 2.6, n = 7, farbe = '#f3e6ee') { for (let i = 0; i < n; i++) this._q([x, y, z], 0, i / n + (x * 0.37 + 9) % 1, gross, 0.2, farbe, hoch); }
+  schein(x, y, z, gross, farbe, blink = 0, phase = 0) { this._q([x, y, z], blink ? 2 : 1, phase, gross, blink, farbe); }
+  schatten(x, y, z, r) { this._q([x, y, z], 3, 0, r, 0, '#0a0718'); }
+  netz() {
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('aEck', new THREE.Float32BufferAttribute(this.e, 3)); g.setAttribute('aBew', new THREE.Float32BufferAttribute(this.b, 4)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setIndex(this.i);
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, uniforms: { uWind: WIND },
+      vertexShader: `attribute vec3 aEck, color; attribute vec4 aBew; uniform float uWind; varying vec2 vE; varying vec4 vF; varying float vU; flat varying int vN;
+        void main() { vE = aEck.xy; vN = int( aBew.x + 0.5 ); vU = 0.0; float g = aBew.z, a = 1.0; vec3 p = position;
+          if ( vN == 0 ) { float u = fract( aBew.y + uWind * aBew.w ); vU = u + aBew.y * 7.0; p += vec3( sin( u * 5.0 + aBew.y * 9.0 ) * 0.16 * aEck.z * u, u * aEck.z, -0.35 * u * u * aEck.z ); g *= 0.35 + 1.1 * u; a = smoothstep( 0.0, 0.12, u ) * smoothstep( 0.95, 0.2, u ) * 0.6; }
+          else if ( vN == 1 ) a = 0.88 + 0.12 * sin( uWind * 2.0 + aBew.y );
+          else if ( vN == 2 ) a = step( fract( uWind * aBew.w + aBew.y ), 0.5 );
+          vF = vec4( color, a ); vec4 v;
+          if ( vN == 3 ) v = viewMatrix * vec4( p + vec3( aEck.x, 0.0, aEck.y ) * g, 1.0 ); else { v = viewMatrix * vec4( p, 1.0 ); v.xy += aEck.xy * g; if ( vN > 0 ) v.xyz *= 0.985; }
+          gl_Position = projectionMatrix * v; }`,
+      fragmentShader: `varying vec2 vE; varying vec4 vF; varying float vU; flat varying int vN;
+        void main() { float d = length( vE ), a; vec3 c = vF.rgb;
+          if ( vN == 0 ) { float w = atan( vE.y, vE.x ), r = d + 0.09 * sin( w * 5.0 + vU * 3.0 ) + 0.05 * sin( w * 3.0 - vU * 5.0 ); a = smoothstep( 0.9, 0.62, r ) * vF.a; c *= mix( 0.72, 1.0, smoothstep( -0.25, 0.15, vE.y - vE.x * 0.4 ) ); gl_FragColor = vec4( c * a, a ); }
+          else if ( vN == 3 ) { a = 0.55 * smoothstep( 1.0, 0.2, d ); gl_FragColor = vec4( c * a, a ); }
+          else { a = pow( max( 0.0, 1.0 - d ), 2.0 ) * vF.a; gl_FragColor = vec4( c * a, 0.0 ); }
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }` });
+    const me = new THREE.Mesh(g, m); me.name = 'b_dunst'; me.frustumCulled = false; me.renderOrder = 5; return me;
+  }
+}
+
+// broken slab with a jagged outline, standing on y = 0 in its own space, h thick; returns nothing, paints its edge lighter
+export function scholle(f, w, l, h, r, farbe, st, oben = farbe) {
+  const n = 9, P = Array.from({ length: n }, (_, i) => { const a = i / n * 6.2832, k = 0.86 + r() * 0.26, q = Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))); return [Math.cos(a) / q * w / 2 * k, Math.sin(a) / q * l / 2 * k]; }), U = P.map(([x, z]) => [x * (0.62 + r() * 0.2), z * (0.62 + r() * 0.2)]);
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n, [a, b, c, d] = [P[i], P[j], U[i], U[j]], aus = [a[0] + b[0], -0.3, a[1] + b[1]]; f.dreieck([0, h, 0], [a[0], h, a[1]], [b[0], h, b[1]], F(oben), st, [0, 1, 0]); f.dreieck([0, 0, 0], [c[0], 0, c[1]], [d[0], 0, d[1]], F(farbe, 0.5), st, [0, -1, 0]); f.quad([a[0], h, a[1]], [b[0], h, b[1]], [d[0], 0, d[1]], [c[0], 0, c[1]], F(farbe, i % 2 ? 1.25 : 0.85), st, aus); }
+}
+// loose cable from p down: hangs, swings at its lower end, may spark there
+export function kabel(b, p, lang, phase, farbe = EISEN, funken = 10) {
+  b.weg(B.pendel, phase, 0.42, 1.1, p, () => { let v = p; for (let i = 1; i <= 7; i++) { const u = i / 7, q = [p[0] + Math.sin(u * 2.2 + phase) * 0.22 * u, p[1] - lang * u, p[2] + Math.cos(u * 2.6 + phase) * 0.18 * u]; b.stab(v, q, 0.05, F(farbe), S.stoff); v = q; } b.stab(v, [v[0], v[1] - 0.12, v[2]], 0.03, F('#ffb060'), S.leucht); });
+  for (let i = 0; i < funken; i++) b.weg(B.funke, i / funken + phase, 1.3 + (i % 3) * 0.3, 1.0, [p[0], p[1] - lang - 0.1, p[2]], () => b.k(p[0] - 0.022, p[0] + 0.022, p[1] - lang - 0.17, p[1] - lang - 0.03, p[2] - 0.022, p[2] + 0.022, F(i % 3 ? '#ffd27a' : '#fff4d0'), S.leucht));
+}
+
+function wirbel(b, x, y, z, n, r, saat) {   // newspapers and leaves on their way up
+  for (let i = 0; i < n; i++) b.weg(B.flug, (i + r() * 0.7) / n + saat, 0.021 + r() * 0.006, 38, [x, y, z], () => {
+    const zeitung = i % 3 === 0, c = zeitung ? F('#f1e8d6') : F(['#f5ad38', '#e0702a', '#c94f2a', '#f0c44a'][i % 4]);
+    b.in(x, y, z, r() * 6, () => {
+      if (zeitung) { const w = 0.42, l = 0.6; for (const s of [1, -1]) for (const e of [-1, 1]) b.quad([0, 0, -l], [e * w, 0.2, -l], [e * w, 0.18, l], [0, 0, l], c, S.stoff, [0, s, 0]); for (const e of [-1, 1]) { for (const [v0, v1] of [[-0.85, -0.6], [-0.4, -0.3], [-0.15, -0.05], [0.1, 0.2], [0.35, 0.7]]) b.quad([e * 0.05, 0.045, v0 * l], [e * w * 0.85, 0.19, v0 * l], [e * w * 0.85, 0.19, v1 * l], [e * 0.05, 0.045, v1 * l], F(v0 > 0.3 ? '#d98a5a' : '#4a4468'), S.stoff, [0, 1, 0]); } }
+      else { const g = 0.22 + r() * 0.14, P = [[0, -1.25], [0.32, -0.5], [0.95, -0.35], [0.45, 0.2], [0.55, 0.85], [0, 0.6], [-0.55, 0.85], [-0.45, 0.2], [-0.95, -0.35], [-0.32, -0.5]].map(([u, v]) => [u * g, Math.abs(u) * g * 0.45, v * g]); for (const s of [1, -1]) for (let j = 0; j < 10; j++) b.dreieck([0, 0, 0], P[j], P[(j + 1) % 10], s > 0 ? c : c.map((q) => q * 0.75), S.stoff, [0, s, 0]); }
+    });
+  });
+}
+function strasse(zelle, b, d, r) {   // a strip of road marking with a manhole cover lifts off at the kerb
+  const [x, z] = RISS_B.streifen, f = zelle(x, z), ASPHALT = '#6b7192';
+  [[0.2, 1.3, 0.38, 0.12, 0.08, 0], [-0.1, -0.2, 0.7, 0.24, -0.16, 1], [0.12, -1.6, 1.12, 0.36, 0.16, 2]].forEach(([u, v, y, kipp, roll, i]) => {
+    f.in(x + u, 0.02, z + v, 0.06 * i, () => { const n = 11, P = Array.from({ length: n }, (_, k) => { const a = k / n * 6.2832, q = Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))), g = 0.94 + r() * 0.2; return [Math.cos(a) / q * 0.44 * g, 0, Math.sin(a) / q * 0.64 * g]; }); for (let k = 0; k < n; k++) { const a = P[k], e = P[(k + 1) % n], i2 = (q) => [q[0] * 0.86, 0.002, q[2] * 0.9]; f.dreieck([0, 0, 0], a, e, F('#8d86a8'), S.beton, [0, 1, 0]); f.dreieck([0, 0.002, 0], i2(a), i2(e), F('#170f2b'), S.stoff, [0, 1, 0]); } });
+    b.weg(B.schweben, i * 1.9 + 0.4, 0, 0.05, [x + u, y, z + v], () => b.mit(eul(x + u, y, z + v, 0.08 * i, kipp, roll), () => { scholle(b, 0.84, 1.26, 0.2, r, ASPHALT, S.beton); b.k(-0.14, 0.14, 0.2, 0.214, -0.5, 0.5, F(i === 1 ? '#f2ead8' : '#f5b731'), S.putz, 'u'); }));
+    d.schatten(x + u, 0.03, z + v, 0.95);
+  });
+  const mx = x - 0.1, my = 1.62, mz = z - 2.75;   // the cover, on edge like a coin
+  f.zyl(mx, mz, 0.012, 0.02, 0.4, 0.4, 18, F('#8d86a8'), S.metall); f.zyl(mx, mz, 0.02, 0.024, 0.33, 0.33, 18, F('#170f2b'), S.stoff);
+  b.weg(B.schweben, 2.2, 0.35, 0.07, [mx, my, mz], () => b.mit(eul(mx, my, mz, 0.5, 0.95, 0.1), () => { b.zyl(0, 0, -0.045, 0.045, 0.37, 0.37, 20, F('#59607e'), S.metall, 'ou'); for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const u = (i % 3 - 1) * 0.19, v = ((i / 3 | 0) - 1) * 0.19; b.k(u - 0.06, u + 0.06, s > 0 ? 0.045 : -0.06, s > 0 ? 0.06 : -0.045, v - 0.06, v + 0.06, F('#8c94b4'), S.metall); } }));
+  d.schein(mx, 0.12, mz, 0.9, '#8a3ae0'); d.schein(x, 0.2, z, 1.6, '#5a22a8'); d.schatten(mx, 0.03, mz, 0.6);
+  for (let i = 0; i < 26; i++) { const u = (r() - 0.5) * 2.1, v = (r() - 0.5) * 5.4, y = 0.2 + r() * r() * 2.3, s = 0.035 + r() * 0.085; b.weg(B.schweben, r() * 6, (r() - 0.5) * 1.6, 0.09, [x + u, y, z + v], () => b.mit(eul(x + u, y, z + v, r() * 6, r() * 6), () => b.k(-s, s, -s * 0.6, s * 0.6, -s * 0.8, s * 0.8, F(i % 5 ? ASPHALT : '#f5b731', 0.8 + r() * 0.5), S.beton, '', s * 0.3))); }
+}
+function fassade(zelle, b, id, x, y, r, G = 1) {   // window, cornice and bricks hang in front of the wound they left
+  const h = HAEUSER.find((q) => q.id === id), a = lage(h).a, m = eul(h.x, 0, h.z, a), farbe = h.farbe;
+  zelle(h.x, h.z).mit(m, (f) => { const n = 13, P = Array.from({ length: n }, (_, i) => { const w = i / n * 6.2832, k = 0.8 + r() * 0.35; return [x + Math.cos(w) * 1.35 * G * k, y + Math.sin(w) * 1.9 * G * k]; }); for (let i = 0; i < n; i++) { const p = P[i], q = P[(i + 1) % n], k = (e, s, z) => [x + (e[0] - x) * s, y + (e[1] - y) * s, z]; f.dreieck([x, y, 0.06], k(p, 1, 0.06), k(q, 1, 0.06), F('#e8a06a'), S.beton, [0, 0, 1]); f.dreieck([x, y, 0.07], k(p, 0.88, 0.07), k(q, 0.88, 0.07), F('#2b1b3f'), S.stoff, [0, 0, 1]); } });
+  b.mit(m, () => {
+    const st = F('#ecd9b8'), teil = (u, v, z, ph, spin, bob, dreh, fn) => b.weg(B.schweben, ph, spin, bob, [u, v, z], () => b.mit(eul(u, v, z, ...dreh), fn));
+    teil(x + 0.2, y + 0.3, 1.0, 0.5, 0, 0.1, [0.35, -0.12, 0.14], () => { b.k(-0.95, 0.95, -1.25, 1.35, -0.16, 0.1, F(farbe), S.ziegel, '', 0.05); b.k(-0.62, 0.62, -0.95, 1.0, 0.1, 0.16, F('#1f5a58'), S.lack, 'h', 0.03); for (const v of [-0.86, 0.06]) b.k(-0.52, 0.52, v, v + 0.84, 0.16, 0.175, F('#4f8fa8'), S.glas, 'h'); b.k(-0.8, 0.8, -1.18, -0.95, 0.08, 0.34, st, S.stein, 'h', 0.05); b.k(-0.8, 0.8, 1.0, 1.28, 0.08, 0.26, st, S.stein, 'h', 0.05); });
+    teil(x - 0.3, y + 2.35 * G, 1.25, 2.1, 0, 0.12, [-0.28, 0.2, -0.24], () => { b.k(-1.3, 1.1, -0.2, 0.22, -0.3, 0.3, F(h.sims, 1.2), S.lack, '', 0.08); b.k(-1.3, 1.1, 0.22, 0.36, -0.3, 0.48, F(h.sims, 1.6), S.lack, '', 0.05); for (let i = 0; i < 5; i++) b.k(-1.15 + i * 0.48, -0.95 + i * 0.48, -0.36, 0.18, 0.2, 0.42, F(h.sims, 1.6), S.lack, '', 0.04); });
+    for (let i = 0; i < 30; i++) { const w = r() * 6.28, R = 0.4 + r() * 2.0, g = i % 6 === 0 ? 2.3 : 1, v = y + Math.sin(w) * R * 1.2 + r() * 1.6, z = 0.25 + r() * r() * 2.6; teil(x + Math.cos(w) * R + r() * 0.8, v, z, r() * 6, (r() - 0.5) * 0.9, 0.12, [r() * 6, r() * 2, r() * 6], () => b.k(-0.15 * g, 0.15 * g, -0.07 * g, 0.07 * g, -0.08 * g, 0.08 * g, F(farbe, 0.75 + r() * 0.5), g > 1 ? S.ziegel : S.putz, '', 0.02)); }
+  });
+  const n = [Math.sin(a), 0, Math.cos(a)], p = new THREE.Vector3(x, y, 0.09).applyMatrix4(m); return { x: p.x, y: p.y, z: p.z, normal: n, r: 3.1 * G, seed: id.length * 5 };
+}
+function ampel(zelle, b, d) {   // red, yellow and green at once; the head has left its bracket
+  const [x, z] = RISS_B.ampel, f = zelle(x, z), c = F('#3c5a5e'), GELB = '#f2ad1f', kx = x - 0.95, ky = 3.75;
+  f.k(x - 0.24, x + 0.24, BORD, BORD + 0.35, z - 0.24, z + 0.24, F('#8b94a0'), S.beton, 'u', 0.05); f.zyl(x, z, BORD + 0.35, 4.5, 0.1, 0.075, 10, c, S.lack); f.stab([x, 4.36, z], [x - 0.5, 4.5, z], 0.09, c, S.lack); f.stab([x - 0.5, 4.5, z], [x - 0.62, 4.42, z + 0.05], 0.05, F('#e07a3a'), S.metall); f.k(x - 0.17, x + 0.17, 1.15, 1.55, z + 0.08, z + 0.2, F(GELB), S.lack, '', 0.03); f.k(x - 0.07, x + 0.07, 1.25, 1.42, z + 0.2, z + 0.22, F('#ff5a3a'), S.leucht);
+  b.weg(B.schweben, 1.1, 0, 0.07, [kx, ky, z], () => b.mit(eul(kx, ky, z + 0.05, 0.12, 0.06, 0.2), () => {
+    b.k(-0.36, 0.36, -0.78, 0.78, -0.03, 0.03, F('#1d2136'), S.lack, '', 0.02); b.k(-0.24, 0.24, -0.68, 0.68, -0.2, 0.2, F(GELB), S.lack, '', 0.05);
+    ['#ff3b2a', '#ffc21f', '#35e07a'].forEach((q, i) => { const y = 0.43 - i * 0.43; for (const s of [1, -1]) b.mit(eul(0, y, s * 0.2, s > 0 ? 0 : Math.PI, Math.PI / 2), () => { b.zyl(0, 0, 0, 0.04, 0.17, 0.15, 14, F(q, 1.25), S.leucht); for (let k = 0; k < 7; k++) { const a = Math.PI + k / 7 * Math.PI, e = a + Math.PI / 7; for (const o of [1, -1]) b.quad([Math.cos(a) * 0.185, 0, Math.sin(a) * 0.185], [Math.cos(e) * 0.185, 0, Math.sin(e) * 0.185], [Math.cos(e) * 0.185, 0.24, Math.sin(e) * 0.185], [Math.cos(a) * 0.185, 0.24, Math.sin(a) * 0.185], F('#c98a12'), S.lack, [Math.cos(a) * o, 0, Math.sin(a) * o]); } }); });
+  }));
+  [['#a01c12', 0.43], ['#8a5a10', 0], ['#127a3c', -0.43]].forEach(([q, y], i) => d.schein(kx - y * 0.2, ky + y, z + 0.32, 0.5, q, 0, i));
+  kabel(b, [x - 0.62, 4.42, z + 0.05], 1.0, 0.7); kabel(b, [x - 0.5, 4.48, z], 0.65, 2.9, '#c9382a', 0);
+}
+function lampe(zelle, d, [x, z], links) {   // a street lamp drawn out like toffee towards the rift; its globe hangs on ahead
+  const f = zelle(x, z), c = F('#1f3a33'), P = []; f.zyl(x, z, BORD, 0.75, 0.2, 0.15, 10, c, S.lack); f.zyl(x, z, 0.75, 0.86, 0.17, 0.12, 10, F('#c39a3f'), S.metall);
+  for (let i = 0; i <= 14; i++) { const u = i / 14, w = u * u * 1.25; P.push([x + 0.45 * u * u + links * 0.12 * Math.sin(u * 6), 0.8 + 4.6 * Math.sin(w) / 1.25 * (1 - 0.1 * u) + 1.1 * u, z - 2.9 * u * u * u]); }
+  for (let i = 0; i < 14; i++) f.stab(P[i], P[i + 1], 0.2 - i * 0.007, c, S.lack); const e = P[14], q = [e[0] + 0.06, e[1] + 0.22, e[2] - 0.42];
+  f.mit(eul(...e, 0, -0.9), () => { f.zyl(0, 0, -0.05, 0.16, 0.06, 0.22, 10, c, S.lack); for (let i = 0; i < 4; i++) { const a = i * 1.5708; f.stab([Math.cos(a) * 0.2, 0.16, Math.sin(a) * 0.2], [Math.cos(a) * 0.33, 0.42, Math.sin(a) * 0.33], 0.035, c, S.lack); } }); f.kugel(...q, 0.27, 14, F('#ffd27a', 1.1), S.leucht, 1); for (let i = 1; i < 4; i++) f.kugel(q[0] + i * 0.05, q[1] + i * 0.24, q[2] - i * 0.36, 0.13 - i * 0.028, 8, F(i > 1 ? '#c98aff' : '#ffc98a'), S.leucht);
+  d.schein(...q, 1.3, '#a8622a');
+}
+function vogel(b, r, x, y, z, n, R) { for (let i = 0; i < n; i++) b.weg(B.vogel, i * 6.2832 / 0.7 / n + r() * 0.5, 0.16, R, [x, y, z], () => b.in(x, y, z, 0, () => { const c = F(i % 4 ? '#5a5c86' : '#e8e4ee'), h = F('#8486ae'); for (const s of [1, -1]) for (const e of [-1, 1]) { b.quad([0, 0, -0.16], [e * 0.36, 0, -0.1], [e * 0.36, 0, 0.14], [0, 0, 0.2], c, S.stoff, [0, s, 0]); b.dreieck([e * 0.36, 0, -0.1], [e * 0.78, 0, 0.22], [e * 0.36, 0, 0.14], h, S.stoff, [0, s, 0]); } b.k(-0.07, 0.07, -0.07, 0.07, -0.34, 0.2, c, S.stoff, '', 0.03); b.k(-0.1, 0.1, -0.02, 0.02, 0.2, 0.42, h, S.stoff); })); }
+
+export function baueRiss(zelle, b, d) {
+  const r = lcg(172);
+  strasse(zelle, b, d, r); ampel(zelle, b, d); RISS_B.lampen.forEach((q, i) => lampe(zelle, d, q, i ? -1 : 1));
+  wirbel(b, 3.6, 0.6, 46, 44, r, 0); wirbel(b, biege(-8.5, 21), 0.5, 21, 36, r, 0.11); wirbel(b, 45.4, 0.6, 5.4, 26, r, 0.23);
+  const wunden = [fassade(zelle, b, 'musik', 14.2, 14.5, r, 1.15), fassade(zelle, b, 'eckhaus', 15, 10.4, r)];
+  // torn cables on the railway girder and over the road
+  for (const [x, z, l, p] of [[9.2, 53, 2.4, 1], [biege(9.3, 21), 21, 2.2, 4], [biege(8.9, 3), 3, 2.6, 2.4]]) kabel(b, [x, 6.3, z], l, p);
+  vogel(b, r, -24, 27, 8, 16, 17); vogel(b, r, 20, 24, -44, 14, 14);
+  const [sx, sz] = RISS_B.streifen;
+  return flaechenrisse([{ x: sx, y: 0.02, z: sz - 0.2, normal: [0, 1, 0], r: 3.3, seed: 31 }, { x: sx - 0.4, y: 0.02, z: sz - 3, normal: [0, 1, 0], r: 2.2, seed: 37 }, ...wunden, ...RISS_B.lampen.map(([x, z], i) => ({ x, y: BORD + 0.02, z, normal: [0, 1, 0], r: 1.5, seed: 41 + i }))]);
+}

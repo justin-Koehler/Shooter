@@ -7,12 +7,14 @@ import { ShaderChunk, ShaderLib } from 'three';
 // shared by all materials (a plain object is passed by reference): x look 0..1, y size of a drawing dot in pixels,
 // z halftone, w hatching
 export const COMIC = { x: 1, y: 1, z: 1, w: 1 };
+// the rift's light on the city: direction as the camera sees it, w strength (main.js sets it every frame)
+export const RISSLICHT = { x: 0, y: 0, z: -1, w: 0 };
 // ?comic=0: the plain look without any of this code, for before/after pictures and for measuring
 export const comicAus = () => typeof location !== 'undefined' && new URLSearchParams(location.search).get('comic') === '0';
 
 const KOPF = `
 #define COMIC
-uniform vec4 uComic;
+uniform vec4 uComic, uRissLicht;
 float cFigur = 1.0;
 float cLicht = 0.0;   // how much sun arrives here (after steps and cast shadow)
 float cStufen( float x ) {   // three steps and shadow; each edge short and soft, a slight slope inside a step
@@ -65,6 +67,9 @@ ShaderChunk.opaque_fragment = `
 	float cRund = smoothstep( 0.25, 1.2, length( fwidth( geometryNormal ) ) * 90.0 );
 	float cRand = smoothstep( 0.58, 0.74, 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ) ) * cRund;
 	cEigen += cAn * cRand * ( 0.12 + 0.88 * smoothstep( 0.0, 0.3, cL ) ) * mix( vec3( 0.2, 0.42, 0.85 ), vec3( 1.0, 0.74, 0.4 ), smoothstep( 0.0, 0.25, cL ) ) * ( 0.25 + diffuseColor.rgb ) * 0.75 * min( cSonne, 3.0 ) * 0.4;
+	// violet light of the rift: it fills the shadows on everything that faces it
+	float cR = saturate( dot( geometryNormal, uRissLicht.xyz ) * 0.85 + 0.15 );
+	cEigen += uRissLicht.w * cAn * cR * cR * ( 0.12 + 0.88 * cSchatten ) * vec3( 0.46, 0.16, 1.0 ) * ( 0.12 + diffuseColor.rgb * 0.8 );
 	outgoingLight = cEigen + totalEmissiveRadiance;
 	#if defined( COMIC_FIGUR ) && defined( OPAQUE )
 		cFigur = 0.4;   // marks figures in the picture's alpha: bild.js inks them dark violet
@@ -79,4 +84,4 @@ ShaderChunk.opaque_fragment = `
 
 }
 
-for (const n of ['physical', 'standard', 'lambert']) ShaderLib[n].uniforms.uComic = { value: COMIC };
+for (const n of ['physical', 'standard', 'lambert']) Object.assign(ShaderLib[n].uniforms, { uComic: { value: COMIC }, uRissLicht: { value: RISSLICHT } });
