@@ -25,7 +25,7 @@ export function bauStoff() {
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uStufe = STUFE; sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uFenster = GM.uFenster; sh.uniforms.uAnteil = GM.uAnteil; sh.uniforms.uWind = WIND; sh.uniforms.uInnen = INNEN;
     // cloth of the awnings breathes in the wind
-    sh.vertexShader = 'uniform float uWind;\n' + WELT_V(sh.vertexShader).replace('vStoff = aStoff;', 'vStoff = aStoff; if ( aStoff > 11.5 && aStoff < 12.5 ) transformed.y += ( sin( uWind * 1.7 + position.x * 1.1 + position.z * 1.7 ) + 0.5 * sin( uWind * 3.9 + position.z * 4.0 ) ) * 0.018;');
+    sh.vertexShader = 'uniform float uWind;\n' + WELT_V(sh.vertexShader).replace('vStoff = aStoff;', 'vStoff = aStoff; if ( aStoff > 11.5 && aStoff < 12.5 ) transformed.y += ( sin( uWind * 1.7 + position.x * 1.1 + position.z * 1.7 ) + 0.5 * sin( uWind * 3.9 + position.z * 4.0 ) ) * ( 0.022 + 0.018 * sin( uWind * 0.37 + position.z * 0.1 ) );');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       flat varying float vStoff; varying vec3 vWP; varying vec3 vWN; uniform float uFenster, uAnteil;
       const float RAUH[ 14 ] = float[ 14 ]( 0.92, 0.78, 0.8, 0.5, 0.52, 0.1, 1.0, 0.95, 0.85, 0.9, 1.0, 0.95, 0.9, 0.88 ); const float METALL[ 14 ] = float[ 14 ]( 0.0, 0.0, 0.0, 0.12, 0.35, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 );
@@ -91,32 +91,50 @@ export function grundStoff() {
     sh.uniforms.uStufe = STUFE; sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uNass = GM.uNass; sh.vertexShader = WELT_V(sh.vertexShader);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nflat varying float vStoff; varying vec3 vWP; varying vec3 vWN; uniform float uNass;' + RAUMLICHT + MALLICHT + RAUSCH + `
       // distance to the rim of a slab with round corners, in metres
-      // a puddle: the painted sky upside down, dark fronts, the rift's violet, the sun's gold; slightly wavy
-      vec3 pfuetze( vec3 v, vec3 p ) { vec3 r = vec3( v.x + 0.03 * sin( p.z * 9.0 ), -v.y, v.z + 0.03 * sin( p.x * 11.0 ) ); float fr = 0.12 + 0.88 * pow( 1.0 + v.y, 3.0 ), rd = dot( r, uRissDir );
-        float front = 0.16 + 0.3 * abs( r.x ) + 0.05 * step( 0.5, fract( r.x * 7.0 ) ); vec3 h = mix( vec3( 0.3, 0.07, 0.08 ), mix( vec3( 0.75, 0.62, 0.95 ), vec3( 0.16, 0.36, 0.95 ), smoothstep( 0.2, 0.7, r.y ) ), smoothstep( front, front + 0.02, r.y ) );
-        h = mix( h, vec3( 0.45, 0.12, 1.1 ), smoothstep( 0.84, 0.93, rd ) * min( uStufe, 1.0 ) ); h *= 0.8 + 0.35 * smoothstep( 0.45, 0.6, rz( p.xz * vec2( 1.2, 3.5 ) ) ); return h * fr * 0.55; }
+      // a puddle: the painted sky upside down in three clear tones, a cloud, dark fronts, the rift's violet; slightly wavy
+      vec3 pfuetze( vec3 v, vec3 p ) { float w = 0.03 * sin( p.z * 7.0 + p.x * 3.0 ); vec3 r = vec3( v.x + w, -v.y, v.z ); float fr = 0.34 + 0.66 * pow( 1.0 + v.y, 2.0 ), rd = dot( r, uRissDir ), hoehe = r.y / length( r.xz );
+        vec3 h = hoehe < 0.13 ? vec3( 1.0, 0.68, 0.58 ) : hoehe < 0.42 ? vec3( 0.36, 0.66, 1.0 ) : vec3( 0.13, 0.38, 0.9 ); vec2 g = p.xz * 0.75 + r.xz * 1.5; float wo = rz( g + 5.0 ) * 0.7 + rz( g * 2.6 ) * 0.3;
+        h = mix( h, wo > 0.63 ? vec3( 1.0, 0.88, 0.8 ) : vec3( 0.9, 0.62, 0.8 ), step( 0.55, wo ) ); float front = 0.3 * smoothstep( 0.55, 0.95, abs( r.x ) / length( r.xz ) ) + 0.04 * step( 0.5, fract( r.x * 6.0 ) ); h = mix( vec3( 0.3, 0.1, 0.16 ), h, step( front, hoehe ) );
+        h = mix( h, vec3( 0.42, 0.14, 1.0 ), smoothstep( 0.86, 0.89, rd ) * 0.85 * min( uStufe, 1.0 ) ); return h * fr * 0.62; }
       float platte( vec2 f, vec2 g, float r ) { vec2 d = abs( f - 0.5 ) * g - ( g * 0.5 - r ); return r - length( max( d, 0.0 ) ) - min( max( d.x, d.y ), 0.0 ); }
       float fleck( vec2 q, float g, float r, float n ) { vec2 i = floor( q / g ), f = fract( q / g ) - 0.5 - 0.5 * ( vec2( hz( i + n ), hz( i + n + 7.0 ) ) - 0.5 ); return step( length( f * g ), r * ( 0.5 + hz( i + n + 3.0 ) ) ) * step( 0.62, hz( i + n + 5.0 ) ); }
+      // fallen leaves, one per cell: pointed ellipse with a dark rib
+      vec3 laub( vec2 q, vec3 c, float dichte ) { vec2 z = q / 0.21, i = floor( z ); float h = hz( i + 41.0 ); if ( h > dichte ) return c; vec2 f = ( fract( z ) - 0.5 - 0.45 * vec2( hz( i + 13.0 ) - 0.5, hz( i + 23.0 ) - 0.5 ) ) * 0.21; float w = hz( i + 9.0 ) * 6.28; f = vec2( f.x * cos( w ) + f.y * sin( w ), f.y * cos( w ) - f.x * sin( w ) );
+        float l = abs( f.x ) / 0.068, k = l * l + abs( f.y ) / 0.034; h = hz( i + 3.0 ); return k > 1.0 ? c : ( h < 0.4 ? vec3( 0.72, 0.3, 0.05 ) : h < 0.7 ? vec3( 0.84, 0.46, 0.08 ) : vec3( 0.45, 0.14, 0.05 ) ) * ( abs( f.y ) < 0.005 ? 0.6 : 1.0 ); }
       float riss( vec2 p ) { p += ( vec2( hz( floor( p * 3.1 ) ), hz( floor( p * 3.1 ) + 5.0 ) ) - 0.5 ) * 0.09 + ( vec2( rz( p * 4.0 ), rz( p * 4.0 + 3.0 ) ) - 0.5 ) * 0.3; p += ( vec2( rz( p * 0.9 ), rz( p * 0.9 + 9.0 ) ) - 0.5 ) * 1.6; float a = abs( rz( p * 0.23 + 4.0 ) - 0.5 ); return smoothstep( 0.0045, 0.0, a ) * step( 0.52, rz( p * 0.11 + 20.0 ) ); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-      int stoff = int( vStoff + 0.5 ); float nassen = 0.0; vec3 risslicht = vec3( 0.0 );
+      int stoff = int( vStoff + 0.5 ); float nassen = 0.0, ufer = 0.0, glatt = 0.0; vec3 risslicht = vec3( 0.0 );
       { vec2 q = vWP.xz; vec3 c = diffuseColor.rgb; float gross = rz( q * 0.13 ), mittel = rz( q * 0.7 + 7.0 ), fein = rz( q * 9.0 ), nah = clamp( 1.0 - fwidth( q.x ) * 14.0, 0.0, 1.0 );
         float ton = smoothstep( 0.44, 0.56, gross + 0.12 * ( mittel - 0.5 ) );
-        if ( stoff == 0 || stoff == 3 || stoff == 4 ) {   // cool blue-grey road, two painted tones, a few clear patches and cracks
-          vec3 a = vec3( 0.13, 0.152, 0.18 ) * mix( 0.9, 1.1, ton );
-          vec2 fl = floor( q / vec2( 5.3, 7.1 ) + 0.3 ), fi = fract( q / vec2( 5.3, 7.1 ) + 0.3 ); if ( hz( fl ) > 0.84 ) a *= mix( 1.0, 0.8, step( 0.12, fi.x ) * step( fi.x, 0.62 ) * step( 0.2, fi.y ) * step( fi.y, 0.7 ) );
-          float mitte = q.y > 44.0 || q.y < -29.0 ? 0.0 : 3.75 * ( 1.0 - cos( ( 44.0 - q.y ) / 73.0 * 6.2831853 ) );
-          float spur = smoothstep( 0.75, 0.45, abs( abs( abs( q.x - mitte ) - 3.0 ) - 0.8 ) ) * step( abs( q.x - mitte ), 6.0 ); a *= 1.0 + 0.1 * spur;
-          // calm big areas instead of speckles: two batches of asphalt with a seam, tyre marks, oil, dust along the kerb
-          float quer = q.x - mitte, naht = quer - 2.9 + 0.12 * sin( q.y * 0.7 ), laengs = q.y;
-          a *= mix( vec3( 1.09, 1.07, 1.03 ), vec3( 0.93, 0.95, 1.02 ), smoothstep( -0.02, 0.02, naht ) ); a *= 1.0 - 0.3 * smoothstep( 0.05, 0.02, abs( naht ) );
-          float bz = floor( laengs / 13.0 ), bs = hz( vec2( bz, 71.0 ) ), sp = quer - ( bs > 0.5 ? 2.2 : -2.6 ) - ( bs - 0.5 ) * 0.22 * pow( fract( laengs / 13.0 ) * 3.0, 2.0 ), bl = fract( laengs / 13.0 );
-          if ( bs > 0.35 ) a *= 1.0 - 0.42 * ( smoothstep( 0.13, 0.09, abs( sp - 0.75 ) ) + smoothstep( 0.13, 0.09, abs( sp + 0.75 ) ) ) * smoothstep( 0.05, 0.2, bl ) * smoothstep( 0.85, 0.5, bl ) * ( 0.75 + 0.25 * step( 0.5, fract( q.y * 5.0 ) ) );
-          a *= 1.0 - 0.2 * smoothstep( 0.72, 0.74, rz( q * 0.9 + 60.0 ) ); a = mix( a, vec3( 0.3, 0.24, 0.2 ), 0.32 * smoothstep( 4.9, 6.0, abs( quer ) + 0.5 * rz( q * 1.4 ) ) ); { float rs = riss( q ); a = mix( a, vec3( 0.03, 0.035, 0.06 ), rs * 0.8 );   // some cracks glow gold, with a violet breath beside them
-            float gl = smoothstep( 0.5, 0.62, rz( q * 0.06 + 31.0 ) ) * uStufe; risslicht = vec3( 1.5, 0.75, 0.16 ) * rs * gl * smoothstep( 0.4, 0.62, rz( q * 0.9 + 3.0 ) ); }
-          float ab = smoothstep( 0.6, 0.62, rz( q * 2.6 + 2.0 ) * 0.7 + fein * 0.3 );
-          c = stoff == 0 ? a : mix( c, a * 1.4, ab );
-          nassen = smoothstep( 0.69, 0.7, gross * 0.62 + mittel * 0.3 + 0.1 * smoothstep( 4.0, 5.8, abs( q.x - mitte ) ) );   // puddles, mostly along the kerb
+        if ( stoff == 0 || stoff == 3 || stoff == 4 || ( stoff > 7 && stoff < 14 ) ) {   // cool blue-grey road, two painted tones; 8..13 marks of brooklynstrasse.js
+          vec3 a = vec3( 0.13, 0.152, 0.18 ) * mix( 0.93, 1.08, ton ), feld = c;
+          float mitte = q.y > 44.0 || q.y < -29.0 ? 0.0 : 3.75 * ( 1.0 - cos( ( 44.0 - q.y ) / 73.0 * 6.2831853 ) ), quer = q.x - mitte, aa = length( fwidth( q ) ) * 0.6;
+          float spur = smoothstep( 0.75, 0.45, abs( abs( abs( quer ) - 3.0 ) - 0.8 ) ) * step( abs( quer ), 6.0 ); a *= 1.0 + 0.1 * spur;
+          // two batches of asphalt with a bitumen seam
+          float naht = quer - 2.9 + 0.12 * sin( q.y * 0.7 ) + 0.05 * sin( q.y * 2.3 );
+          a *= mix( vec3( 1.09, 1.07, 1.03 ), vec3( 0.93, 0.95, 1.02 ), smoothstep( -0.02, 0.02, naht ) ); a *= 1.0 - 0.42 * smoothstep( 0.045 + aa, 0.03, abs( naht ) ) * step( abs( q.y + 40.0 ), 60.0 + step( -28.0, q.y ) * 200.0 );
+          // dirt along the kerb: two crisp brown washes with leaves in them
+          float rand = max( 6.0 - abs( quer ), 6.0 - abs( q.y + 40.0 ) ); if ( rand > -0.5 && rand < 1.8 ) {
+            float s = rand + 0.75 * ( mittel - 0.5 ) + 0.14 * ( fein - 0.5 ); a = mix( a, vec3( 0.25, 0.19, 0.17 ), 0.34 * smoothstep( 0.86 + aa, 0.82, s ) + 0.34 * smoothstep( 0.36 + aa, 0.32, s ) );
+            a = laub( q, a, smoothstep( 1.0, 0.1, s ) * 0.5 * nah * smoothstep( 0.3, 0.6, gross + 0.2 ) );
+          }
+          { float rs = riss( q ); a = mix( a, vec3( 0.03, 0.035, 0.06 ), rs * 0.8 );   // some cracks glow gold, with a violet breath beside them
+            float gl = smoothstep( 0.5, 0.62, rz( q * 0.06 + 31.0 ) + 0.25 * max( uStufe - 1.0, 0.0 ) ) * uStufe * smoothstep( 0.55, 0.9, uStufe ); risslicht = vec3( 1.5, 0.75, 0.16 ) * rs * gl * smoothstep( 0.4, 0.62, mittel ); }
+          if ( stoff == 0 ) c = a;
+          else if ( stoff < 5 ) { float ab = rz( q * 5.2 + 2.0 ) * 0.5 + fein * 0.26 + mittel * 0.3 + 0.07 * spur; c = mix( c * mix( 1.0, 0.82, smoothstep( 0.5, 0.52, ab ) ), a * 1.07, smoothstep( 0.625, 0.635, ab ) ); }   // paint: fresh, dirty, gone (first where wheels run)
+          else if ( stoff == 8 ) {   // repair patch: own tone, lighter cut edge, dark seam of bitumen
+            float d = feld.r * 0.3 + 0.035 * ( fein - 0.5 ), t = feld.g; vec3 b = a * ( t < 0.5 ? mix( vec3( 0.42, 0.46, 0.56 ), vec3( 0.92 ), t * 2.0 ) : mix( vec3( 1.0 ), vec3( 1.75, 1.6, 1.5 ), t * 2.0 - 1.0 ) );
+            b *= 1.0 + 0.09 * step( 0.5, fract( ( q.x * 0.9 + q.y * 0.25 ) * 0.62 + feld.b * 5.0 ) ); b *= 1.0 + 0.3 * smoothstep( 0.115, 0.1, d );
+            c = mix( vec3( 0.03, 0.034, 0.06 ), b, smoothstep( 0.066, 0.076 + aa, d ) ); glatt = 0.4 * smoothstep( 0.08, 0.06, d ); if ( d < 0.0 ) c = a; }
+          else if ( stoff == 9 ) {   // puddle: damp rim, bright edge of the water, sky
+            float d = feld.r + 0.09 * ( mittel - 0.5 ) + 0.03 * ( fein - 0.5 ); c = a * mix( 1.0, 0.55, smoothstep( 0.05, 0.05 + aa, d ) ); nassen = smoothstep( 0.17, 0.175 + aa, d ); ufer = nassen * smoothstep( 0.2 + aa, 0.185, d ); glatt = 0.5 * step( 0.05, d ); }
+          else if ( stoff == 10 ) {   // pothole: crumbled rim, lit on the far side from the sun, brown gravel in the ground
+            float d = feld.r + 0.2 * ( fein - 0.5 ), l = feld.g; c = d < 0.1 ? a : d < 0.24 ? a * 1.75 : d < 0.52 ? mix( vec3( 0.022, 0.02, 0.05 ), vec3( 0.34, 0.24, 0.2 ), smoothstep( 0.45, 0.55, l ) ) : mix( vec3( 0.14, 0.09, 0.09 ), vec3( 0.2, 0.135, 0.11 ), step( 0.5, fein ) ); }
+          else if ( stoff == 11 ) {   // oil with one clear ring of colours
+            float d = feld.r + 0.16 * ( mittel - 0.5 ) + 0.05 * ( fein - 0.5 ), k = smoothstep( 0.1, 0.12 + aa, d ); c = mix( a, a * 0.36, k ); glatt = 0.6 * k;
+            c += ( 0.5 + 0.5 * cos( d * 26.0 + vec3( 0.0, 2.1, 4.2 ) ) ) * vec3( 0.16, 0.11, 0.24 ) * smoothstep( 0.18, 0.3, d ) * smoothstep( 0.62, 0.5, d ); }
+          else if ( stoff == 12 ) { float e = 1.0 - abs( 2.0 * feld.r - 1.0 ) + 0.5 * ( fein - 0.5 ), k = smoothstep( 0.3, 0.36 + aa * 4.0, e ); c = mix( a, vec3( 0.032, 0.036, 0.066 ), k ); glatt = 0.45 * k; }
+          else { float e = 1.0 - abs( 2.0 * feld.r - 1.0 ), k = smoothstep( 1.0 - feld.b, 1.12 - feld.b, 0.25 + 0.55 * fein + 0.2 * step( 0.3, e ) ); c = mix( a, vec3( 0.034, 0.036, 0.055 ), 0.82 * k * ( 1.0 - 0.4 * step( 0.36, abs( 2.0 * feld.r - 1.0 ) ) * step( abs( 2.0 * feld.r - 1.0 ), 0.5 ) ) ); }   // rubber with two grooves
         } else if ( stoff == 1 || stoff == 5 || stoff == 6 ) {
           vec2 g = stoff == 5 ? vec2( 2.4 ) : vec2( stoff == 6 ? 4.5 : 2.1 ), id = floor( q / g ), f = fract( q / g );
           if ( stoff == 1 ) {   // slabs of different lengths, some rows split
@@ -124,15 +142,14 @@ export function grundStoff() {
             g.x *= o1 - o0; f.x = ( x - o0 ) / ( o1 - o0 ); if ( hz( id + 31.0 ) > 0.72 ) { f.y *= 2.0; id.y += 0.37 * floor( f.y ) + 0.11; f.y = fract( f.y ); g.y *= 0.5; }
           }
           float d = platte( f, g, stoff == 1 ? 0.07 : 0.02 ), h = hz( id ), aa = length( fwidth( q ) ), fuge = mix( 1.0, smoothstep( 0.012 - aa * 0.5, 0.03 + aa * 0.5, d ), clamp( 1.6 - aa * 14.0, 0.25, 1.0 ) );
-          c *= ( h > 0.8 ? 1.08 : h < 0.2 ? 0.88 : h < 0.35 ? 0.95 : 1.0 ) * mix( 0.95, 1.05, ton );
+          c *= ( h > 0.93 ? 1.17 : h > 0.8 ? 1.08 : h < 0.08 ? 0.74 : h < 0.2 ? 0.87 : h < 0.35 ? 0.95 : 1.0 ) * mix( 0.95, 1.05, ton ); if ( h < 0.08 ) c *= vec3( 0.96, 0.97, 1.06 );
           if ( stoff == 1 ) {
-            float senk = step( 0.93, hz( id + 17.0 ) ), bruch = step( 0.9, hz( id + 23.0 ) );
+            float hs = hz( id + 17.0 ), senk = step( 0.93, hs ), bruch = step( 0.9, hz( id + 23.0 ) );
             c *= 1.0 - 0.22 * senk * smoothstep( 0.32, 0.0, ( 1.0 - f.y ) * g.y );                                            // sunken slab: shade under one rim
+            c *= 1.0 + dot( f - 0.5, vec2( hs, h ) - 0.5 ) * ( hs > 0.7 ? 0.62 : 0.26 );   // every slab lies a little tilted: painted light runs across it
             c = mix( c, c * vec3( 0.55, 0.5, 0.62 ), bruch * smoothstep( 0.03, 0.0, abs( f.x * g.x + f.y * g.y * 0.8 - 0.55 - 0.16 * rz( q * 5.0 ) ) ) );   // broken corner
-            c *= 1.0 - 0.32 * fleck( q, 0.9, 0.03, 0.0 ) * nah; c *= 1.0 - 0.1 * smoothstep( 0.6, 0.63, rz( q * 0.9 + 40.0 ) * 0.75 + fein * 0.25 );   // gum, stains
-            c = mix( c, vec3( 0.42, 0.62, 0.72 ), 0.5 * step( 0.965, hz( id + 51.0 ) ) * step( 0.45, rz( q * 6.0 ) ) * step( 0.2, d ) );      // old paint
-            nassen = smoothstep( 0.77, 0.78, rz( q * 0.8 + 90.0 ) ) * 0.55;
-          }
+            c *= 1.0 - 0.45 * fleck( q, 1.1, 0.032, 0.0 ) * nah; c *= 1.0 - 0.1 * smoothstep( 0.6, 0.63, rz( q * 0.9 + 40.0 ) * 0.75 + fein * 0.25 );   // gum, stains
+                      }
           c = mix( c * vec3( 0.5, 0.46, 0.62 ), c * ( 1.0 + 0.13 * smoothstep( 0.1, 0.05, d ) ), stoff == 5 ? max( fuge, 0.6 ) : fuge );
         } else if ( stoff == 2 ) {   // plaza: cells laid with one to four stones each, round corners
           vec2 z = vec2( 1.7, 1.26 ), st = q / z; st.x += 0.5 * mod( floor( st.y ), 2.0 ) + 0.2 * hz( vec2( floor( st.y ), 9.0 ) ); vec2 id = floor( st ), f = fract( st ); float w = hz( id + 5.0 );
@@ -142,9 +159,9 @@ export function grundStoff() {
           stein = mix( stein, stein * 0.6, riss( q * 1.4 + 13.0 ) * 0.7 );
           c = mix( mix( c * vec3( 0.55, 0.5, 0.66 ), stein, smoothstep( 0.014, 0.036, d ) ), stein * 0.96, fern ) * mix( 0.95, 1.05, ton );
           nassen = smoothstep( 0.72, 0.74, gross ) * uNass;
-        } else c *= mix( 0.85, 1.12, ton );
+        } else if ( stoff != 14 ) c *= mix( 0.85, 1.12, ton );
         diffuseColor.rgb = c * mix( vec3( 1.0 ), vec3( 0.62 ), nassen ); }`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += risslicht + diffuseColor.rgb * ( raumlicht( vWP ) + malLicht( vWP, vec3( 0.0, 1.0, 0.0 ) ) ); if ( nassen > 0.0 ) totalEmissiveRadiance += pfuetze( normalize( vWP - cameraPosition ), vWP ) * nassen;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix( stoff == 0 ? 0.88 : 0.8, 0.12, nassen );');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += risslicht + diffuseColor.rgb * ( raumlicht( vWP ) + malLicht( vWP, vec3( 0.0, 1.0, 0.0 ) ) ); if ( nassen > 0.0 ) totalEmissiveRadiance += pfuetze( normalize( vWP - cameraPosition ), vWP ) * nassen + vec3( 0.5, 0.42, 0.62 ) * ufer * 0.3;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix( stoff == 0 ? 0.88 : 0.8, 0.12, nassen ) - glatt;');
   };
   m.customProgramCacheKey = () => 'brooklyn_grund';
   return m;
@@ -177,6 +194,7 @@ const SCHILDER = {
   bodega_gross: ['BODEGA', '#c9282d', '#efe2c4', 900], bodega: ['FRUIT · COFFEE · DELI', '#4a2a20', '#f6d58a', 700], buch: ['PANEL COMICS', '#2b2350', '#ffd23a', 900], cafe: ['BRICK & BEAN', '#5a3420', '#f8dca0', 700], musik: ['BLUE NOTE RECORDS', '#22314f', '#f2e2b8', 700],
   friseur: ['TONY’S BARBER SHOP', '#7a2520', '#f4e3c0', 700], pizza: ['PIZZA BY THE SLICE', '#7a2a20', '#ffe08a', 800], wascherei: ['WASH & FOLD', '#1f4a55', '#eaf4e8', 700], lager: ['STORAGE & SUPPLY', '#3f4a44', '#d8d2b8', 700], station: ['STATION 9  ·  SUBWAY', '#14201c', '#ffffff', 700], depot: ['FIRE STATION 9', '#8f2620', '#ffe9b8', 900], motor9: ['ENGINE 9', '#f7e9cb', '#a82a22', 900], hof: ['COURTYARD', '#23262b', '#f4dca4', 700],
   taco: ['TACOS · BURGERS', '#b5402a', '#ffe6a8', 900], halle: ['EL MARKET', '#1f4a45', '#ffd98a', 800], blumen: ['FLOWERS', '#6a3558', '#ffe4c8', 800], fisch: ['PIER FISH CO.', '#1f4560', '#f0ead2', 800], rad: ['BIKE REPAIR', '#8a4a1c', '#fff0cc', 800],
+  fizzy: ['FIZZY!  ·  ICE COLD', '#ff3d8f', '#fff36a', 900], apotheke: ['CORNER PHARMACY', '#14574a', '#eafff2', 800], eule: ['NIGHT OWL', '#33246a', '#f5e663', 900], helios: ['HELIOS  ·  HOME ENERGY', '#16295f', '#ffd86a', 700], personal: ['HELIOS · STAFF ONLY', '#16295f', '#fff4d8', 800], sponsor: ['HELIOS  ✦  PROUD SPONSOR OF THE STREET FESTIVAL', '#1b2f6b', '#ffd86a', 800],
 };
 export function schilderNetz(liste) {
   const c = document.createElement('canvas'), n = Object.keys(SCHILDER), zeile = 128, H = Math.ceil(n.length * 136 / 512 + 0.25) * 512; c.width = 1024; c.height = H; const x = c.getContext('2d'), lage = {};
