@@ -1,6 +1,6 @@
 // Film der ganzen Ultimate im echten Spiel, Bild für Bild mit fester Schrittweite (30 Bilder je Sekunde):
 //   STUFE=hoch node werkzeuge/drachenfilm.mjs <ordner> [von] [bis] [jedes]   → ego_0001.jpg (Spielersicht) und aussen_0001.jpg (freie Kamera)
-//   PAKET=<anderes heldenstadt.js> filmt einen älteren Stand; SICHT=ego|aussen nur eine Kamera; B, H Bildgröße; DPR Pixeldichte
+//   PAKET=<anderes heldenstadt.js> filmt einen älteren Stand; SICHT=ego|aussen nur eine Kamera; B, H Bildgröße; DPR Pixeldichte; BUCH=<datei.js> eigenes Drehbuch, setzt window.__blick (je 1/60 s)
 import { createRequire } from 'node:module'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright'), W = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), [ord, von = 0, bis = 330, jedes = 1] = process.argv.slice(2), Z = process.env, typ = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }; fs.mkdirSync(ord, { recursive: true });
 const srv = http.createServer((q, a) => { let p = path.join(W, decodeURIComponent(q.url.split('?')[0].replace(/^\/$/, '/index.html'))); if (Z.PAKET && p.endsWith('/heldenstadt.js')) p = Z.PAKET; if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) { a.statusCode = 404; a.end(); return; } a.setHeader('content-type', typ[path.extname(p)] || 'application/octet-stream'); fs.createReadStream(p).pipe(a); }).listen(+Z.PORT || 8092);
@@ -12,7 +12,7 @@ await s.evaluate(() => { window.__uhr = performance.now(); const S = __spiel, B 
   window.laufe = (sek, je) => { const E = S.eingabe; for (let t = 0; t < sek - 1e-6; t += 1 / 60) { E.aktiv = true; if (je) je(); __uhr += 1000 / 60; const f = __raf; __raf = null; if (f) f(__uhr); } }; });
 await s.waitForFunction('window.__raf !== null', null, { timeout: 60000 });
 // Drehbuch: vier Gegner auf der Straße, Blick schwenkt über sie, am Ende nach oben zum Schwarm und zurück
-await s.evaluate(() => { const S = __spiel, k = S.spieler.k; laufe(0.6); const g0 = window.__g0 = S.spieler.gier, L = window.__L = S.gefecht.stelleAuf(['trooper', 'bulwark', 'trooper', 'trooper'], { weit: 15, ruhig: true }); for (const g of L) g.leben = 900; laufe(3); window.__m = L.map((g) => [g.k.x, g.k.y, g.k.z]); S.heldenspiel.aktiv.drache.voll = 1; S.eingabe.einmal.add('super'); window.__t = 0;
+if (Z.BUCH) await s.evaluate(fs.readFileSync(Z.BUCH, 'utf8')); else await s.evaluate(() => { const S = __spiel, k = S.spieler.k; laufe(0.6); const g0 = window.__g0 = S.spieler.gier, L = window.__L = S.gefecht.stelleAuf(['trooper', 'bulwark', 'trooper', 'trooper'], { weit: 15, ruhig: true }); for (const g of L) g.leben = 900; laufe(3); window.__m = L.map((g) => [g.k.x, g.k.y, g.k.z]); S.heldenspiel.aktiv.drache.voll = 1; S.eingabe.einmal.add('super'); window.__t = 0;
   // Ziel: Platz des Gegners i (bis Sekunde t), am Ende dem Drachen und seinem Schwarm nach, dann wieder die Straße
   const nach = (x, y, z) => [Math.atan2(k.x - x, k.z - z), Math.atan2(y - S.spieler.augeY, Math.hypot(x - k.x, z - k.z))], U = S.heldenspiel.aktiv.ansicht.ulti;
   const P = [[1.4, 0], [2.6, 2], [3.8, 1], [4.9, 2], [6, 0], [7.9, 'drache'], [9.2, 'schwarm'], [30, 'straße']]; let gi = g0, ni = 0.08;

@@ -85,25 +85,3 @@ export function papierStoff({ schlag = 0, schein = 0.14, deck = 1 } = {}) {
   };
   m.customProgramCacheKey = () => 'papier' + schlag; return m;
 }
-
-// Überzug für Gegner: goldene Faltlinien (1 bis 3), Glut wenn gefaltet, Papierweiß beim Flachfalten; durch: rötlicher Umriss durch Wände
-export function faltStoff(durch) {
-  return new THREE.ShaderMaterial({
-    uniforms: { uUhr: uhr, uStand: { value: 0 }, uVoll: { value: 0 }, uWeiss: { value: 0 }, uAn: { value: 1 }, uOrt: { value: new THREE.Vector3() }, uH: { value: 1.8 }, uDreh: { value: 0 } }, transparent: true, depthWrite: false, depthTest: !durch, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, toneMapped: false,
-    vertexShader: 'varying vec3 vW, vN, vB; uniform vec3 uOrt; uniform float uDreh, uH; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vec3 p = w.xyz - uOrt; float c = cos(uDreh), s = sin(uDreh); vW = vec3(p.x * c - p.z * s, p.y, p.x * s + p.z * c) / uH; vN = normalize(normalMatrix * normal); vec4 m = viewMatrix * w; vB = normalize(-m.xyz); gl_Position = projectionMatrix * m; }',
-    fragmentShader: durch ? `uniform float uAn; varying vec3 vN, vB, vW; void main() { float r = 1.0 - abs(dot(normalize(vN), normalize(vB))); gl_FragColor = vec4(1.0, 0.3, 0.2, (0.16 + 0.6 * r * r) * uAn); }`
-      : `uniform float uStand, uVoll, uWeiss, uUhr; varying vec3 vW, vN, vB;
-      float linie(float d, float b) { float a = fwidth(d) * 0.8; return 1.0 - smoothstep(b, b + a, abs(d)); }
-      void main() {
-        float l = 0.0, h = 0.0;
-        if (uStand > 0.5) { float d = vW.y - 0.62 + vW.x * 0.55; l = max(l, linie(d, 0.008)); h = max(h, 1.0 - smoothstep(0.0, 0.035, abs(d))); }
-        if (uStand > 1.5) { float d = vW.y - 0.55 - vW.x * 0.7; l = max(l, linie(d, 0.008)); h = max(h, 1.0 - smoothstep(0.0, 0.035, abs(d))); }
-        if (uStand > 2.5) { float d = min(abs(vW.y - 0.34 + vW.z * 0.5), abs(vW.y - 0.82 - vW.z * 0.4)); d = min(d, abs(vW.x + vW.z * 0.3)); l = max(l, linie(d, 0.008)); h = max(h, 1.0 - smoothstep(0.0, 0.035, d)); }
-        float p = uVoll * (0.75 + 0.25 * sin(uUhr * 9.0));
-        vec3 gold = vec3(0.9, 0.5, 0.08), f = mix(gold, vec3(1.0, 0.62, 0.1), l);
-        float licht = 0.62 + 0.38 * abs(dot(normalize(vN), vec3(0.3, 0.8, 0.5)));
-        float a = max(l, h * h * (0.2 + 0.3 * p));
-        gl_FragColor = vec4(mix(f, vec3(0.95, 0.9, 0.8) * licht, uWeiss * (1.0 - l)), max(a, uWeiss * 0.94)); if (gl_FragColor.a < 0.01) discard;
-      }`,
-  });
-}

@@ -49,7 +49,17 @@ Paper Cut: Papierklingen, Fächer im Nahkampf.
 Paper Cut, Unfold, Paper Plane, Fold, SENBAZURU. Texte: `quelle/heldenkonfig.js`.
 
 ## Animationen
-Ruhe: Papierformen lenken, Blatt falten. Lauf: fließend. Haltung: aufrecht. Vorhanden: Faltritual (`quelle/orifaltung.js`), Gang, Wind (`quelle/orifigur.js`). Gebaut, Justins Urteil offen: neuer Drache SENBAZURU mit Video der ganzen Ultimate (Abschnitt unten). Dazu Stand- und Kampfpose, Sen als Begleiter. Offen: Landen, Nachladen, wenig Leben, Verwandlung zur Ultimate.
+Ruhe: Papierformen lenken, Blatt falten. Lauf: fließend. Haltung: aufrecht. Vorhanden: Faltritual (`quelle/orifaltung.js`), Gang, Wind (`quelle/orifigur.js`). Gebaut, Justins Urteil offen: neuer Drache SENBAZURU mit Video der ganzen Ultimate (Abschnitt unten). Dazu Stand- und Kampfpose, Sen als Begleiter. Offen: Landen, wenig Leben, Verwandlung zur Ultimate.
+
+## Hände, Sen und Falten auf Gegnern
+Vorgabe: Justin, 30.12.: „wäre bei ori cool wenn er jeden schuss faltet und dann wirft und das zuvor das blat aus seinem Ärmel holt“, „er soll auch die handbewegungen immer machen wenn er etwas faltet auch bei seiner ulti“. Alles reine Optik, die Zahlen in `quelle/ori.js` bleiben.
+
+- **Werfen** (`quelle/orihand.js`): die Hände wechseln sich ab. Nach dem Wurf gleitet ein Blatt aus dem Ärmel, Ecken, Flanken und Mitte klappen an echten Falzen um, die Klinge liegt zwischen Zeige- und Mittelfinger bereit. Varianten: Daumenknick, Handgelenkdreher, zwei Blätter auf einmal (das zweite ist der nächste Wurf dieser Hand). Der frühere schwebende Fächer über der linken Hand entfällt (Vorschlag), die Klingen kommen jetzt aus den Ärmeln.
+- **Nachladen**: Griff in den linken Ärmel, Stapel falten, Fächer, die Klingen gleiten in beide Ärmel.
+- **Gesten**: `falteHaende('kranich' | 'flieger' | 'drache', Sekunden)`, Abläufe in `GESTEN`.
+- **Sen** (`quelle/orisen.js`, an der Figur `quelle/orifigur.js`): schaut zur nächsten Gefahr, duckt sich bei Treffern, fliegt beim Drachen als Erste los.
+- **Falten auf Gegnern** (`quelle/orifalz.js`): nach Stand 1 bis 3 mehr und breitere Knicke, dann Papierflächen; wen Ori besiegt, der faltet sich zusammen (nicht Bosse und Gegner über 4 m). Sitzt auch auf Figuren mit Skelett.
+- **Prüfen**: `node werkzeuge/handschau.mjs` (Hände allein), `BUCH=werkzeuge/oribuch.js SICHT=ego node werkzeuge/drachenfilm.mjs <ordner> 0 405` (Film im Spiel).
 
 ## Drache SENBAZURU
 Vorgabe: Justin, 30.12., 10:54 (alter Drache: 5 von 10). Nur Aussehen, Bewegung, Klang und Umgebung sind neu. Schaden, Dauer, Breite, Tempo, Ladung und Steuerung in `quelle/ori.js` sind unverändert, auf jeder Grafikstufe (`tests/oridrache.test.mjs`).
@@ -64,7 +74,7 @@ Vorgabe: Justin, 30.12., 10:54 (alter Drache: 5 von 10). Nur Aussehen, Bewegung,
 Sechs Stadt-Interaktionen gebaut, aber nur auf `claude/project-thread-7iuucc`. Ideen: [Synergy](../synergy.md).
 
 ## Darstellung in der Ich-Sicht
-Beide Hände mit schwebenden Blättern (`modelle/ori_hand.glb`).
+Beide Hände falten und werfen im Wechsel (`modelle/ori_hand.glb`, `quelle/orihand.js`), Sen lugt links am Bildrand herein.
 
 ## Skelett und Griffpunkte
 38 Knochen (`modelle/ori.glb`), darunter `hand_*`, `finger_*`, `spitzen_*`, `daumen_*`, `klinge`, `kranich`, `schwinge_*`, vier `schoss_*` für den Mantel. Mimik: blinzeln, lächeln, ernst, sprechen, staunen.

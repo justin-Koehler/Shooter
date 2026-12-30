@@ -301,6 +301,7 @@ export class Kampfbild {
       if (Math.random() < 0.35) this.rauch.puff(k.x, k.y + 0.3, k.z, 0.35, 0.5, 'rauch');
     } else if (e.typ === 'tot') {
       const b = this.bilder.get(e.g.nr);
+      if (b && this.falte && this.falte(e.g, b.o)) { this.bilder.delete(e.g.nr); return; }   // beaten by Ori: folds up like a sheet (orifalz.js puts the figure away)
       if (e.g.a.hollow) { this.zerfall(e.g, b && b.o); if (b) { this.gruppe.remove(b.o); figurFrei(b.o); this.bilder.delete(e.g.nr); } return; }   // nothing is left of a Hollow
       if (b) { if (this.wrack) this.wrack(b.o, e.g); this.gruppe.remove(b.o); figurFrei(b.o); this.bilder.delete(e.g.nr); }
       const gross = e.g.a.knall ? e.g.a.knall : e.g.art === 'koloss' ? 5 : e.g.art === 'brecher' ? 2 : e.g.art === 'spaeher' ? 0.7 : 1;

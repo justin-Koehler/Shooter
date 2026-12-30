@@ -1,6 +1,7 @@
 // The other player, seen from outside: the hero's own model from helden.glb (werkzeuge/blender/helden.py) – or, without it,
 // a simple body in the hero's colour – a light so you find each other in the dark, and a name over the head.
 import * as THREE from 'three';
+import { gefahr } from './orisen.js';
 import { alsObjekt } from './modelle.js';
 import { bolzenNetz } from './schuss.js';
 
@@ -99,7 +100,7 @@ export class Partnerbild {
     }
     // model: legs walk; in the air (p.luft: Volta flying or gliding) the legs trail and the body bobs. The arms keep the
     // hero's pose (they hold the weapon, a fist on the hip) and only breathe.
-    if (this.figur.leben) { this.figur.leben.schritt(dt, { tempo: p.tot ? 0 : p.tempo || 0, y: p.y }); return; }
+    if (this.figur.leben) { const L = this.figur.leben; if (L.schreck && p.leben < this.lebenWar - 0.01) L.schreck(); this.lebenWar = p.leben; L.schritt(dt, { tempo: p.tot ? 0 : p.tempo || 0, y: p.y, los: p.drache, gefahr: p.held === 'ori' && this.gegner ? gefahr(this.gegner(), p, p.gier || 0) : null }); return; }
     const T = this.figur.teil, ruhe = (n) => T[n] && T[n].userData.ruhe;
     this.schwebe = (this.schwebe || 0) + ((p.luft || 0) - (this.schwebe || 0)) * Math.min(1, dt * 4);
     const sw = this.schwebe, schritt = w * (1 - sw), lage = 0.25 * sw;

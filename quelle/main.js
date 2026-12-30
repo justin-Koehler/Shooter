@@ -662,7 +662,7 @@ async function start() {
 
   // --- Co-op (netz.js): the host plays Funke and runs the world, the guest joins by code and plays Volta
   const netz = spiel.netz = new Netz(url.get('netz') === 'lokal' ? 'lokal' : 'peer');
-  const partnerbild = Object.assign(new Partnerbild(scene), { raum }), partnerSpur = new Nachlauf(0.1);
+  const partnerbild = Object.assign(new Partnerbild(scene), { raum, gegner: () => gefecht.schlacht.gegner }), partnerSpur = new Nachlauf(0.1);
   const koop = spiel.koop = {
     uhr: 0, zuletzt: 0,
     gast: () => netz.offen && netz.rolle === 'gast', online: () => lauf.art === 'infinity' && !!infinity.kp, fern: () => lauf.art === 'mit' || (lauf.art === 'infinity' && !!infinity.kp && infinity.kp.gast), partner: null, wartet: null,
@@ -996,6 +996,7 @@ async function start() {
   koop.haltung = (imMenue = false) => {
     if (imMenue || koop.uhr < 0.05) return; koop.uhr = 0; const k = spieler.k;
     const m = { x: +k.x.toFixed(2), y: +k.y.toFixed(2), z: +k.z.toFixed(2), gier: +spieler.gier.toFixed(3), tempo: lauf.pause ? 0 : +spieler.tempo.toFixed(1), held: spiel.heldId, tot: !!held.tot, luft: spieler.schwebt || spieler.gleitet ? 1 : 0 };
+    if (spiel.heldId === 'ori' && heldenspiel.aktiv && heldenspiel.aktiv.drache.an) m.drache = 1;   // nur fürs Bild: Sen fliegt los
     if (koop.online()) Object.assign(m, { nick: +spieler.nick.toFixed(2), feuer: eingabe.feuer && !lauf.pause ? 1 : 0, leben: +(held.leben / held.max).toFixed(2), liegt: infinity.kp.liegt ? 1 : 0, pause: lauf.pause ? 1 : 0, mass: +schlacht.mass.toFixed(2) });
     netz.sende('p', m);
   };
@@ -2224,7 +2225,7 @@ async function start() {
           if (!e.g.leise) { const g = e.g, w = Math.hypot(g.k.x - spieler.k.x, g.k.z - spieler.k.z), gross = g.a.knall ? Math.min(3, g.a.knall) : g.art === 'brecher' ? 1.8 : g.art === 'koloss' ? 3 : g.art === 'krabbler' ? 0.3 : 1;
             _o.set(g.k.x, g.k.y + (g.a.h || 1.5) * 0.6, g.k.z);
             schuss.funkenWurf(_o, { x: 0, y: 1, z: 0 }, Math.round((g.a.hollow ? 12 : 30) * gross), g.a.hollow ? [0.8, 0.35, 1.0] : [1.0, 0.55, 0.15], 12 + 4 * gross);   // a Hollow falls to splinters (kampfbild.zerfall), no fire
-            if (gross >= 1 && !g.a.hollow) { gefecht.bild.knall.zeige(_o.x, _o.y, _o.z, 0.75 * gross, 0.8 + 0.15 * gross); qualm.knall(_o, 0.5 * gross); }   // fireball, light flash, smoke
+            if (gross >= 1 && !g.a.hollow && !g.gefaltet) { gefecht.bild.knall.zeige(_o.x, _o.y, _o.z, 0.75 * gross, 0.8 + 0.15 * gross); qualm.knall(_o, 0.5 * gross); }   // fireball, light flash, smoke
             klang.explosion(w / 18, 0.8 * gross); gegnerAudio.zerstoert(e.g.art, w); if ((e.g.max || 0) >= 500) gefuehl.ton('elite');
             if (w < 40) { spieler.beben = Math.min(2, spieler.beben + 0.35 * gross * (1 - w / 40)); haltBild = Math.max(haltBild, gross >= 1 ? 0.045 : 0.02); if (gross >= 1.8) bild.schlag(); } }
           // Funke: every robot that falls charges the flamethrower (slowly – it should stay something special)
