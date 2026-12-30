@@ -2152,7 +2152,7 @@ async function start() {
   bild.stapel = [new Gliederstapel(scene, gefecht.bild.gruppe)];
   // every shader the scene can need, before the first fight (bild.js, warm)
   if (url.get('warm') !== '0') { melde('Preparing shaders …', 0.97); lichtvorrat.schritt(kamera);
-    const probe3 = ['trooper', 'hound', 'drifter'].map((a) => aegisFigur(a)); for (const o of probe3) { o.position.set(0, -50, 0); gefecht.bild.gruppe.add(o); }   // the robots' shaders too, single and stacked
+    const probe3 = ['trooper', 'bulwark', 'hound', 'drifter'].map((a) => aegisFigur(a)); for (const o of probe3) { o.position.set(0, -50, 0); gefecht.bild.gruppe.add(o); }   // the robots' shaders too, single and stacked
     scene.updateMatrixWorld(); for (const x of bild.stapel) x.schritt(kamera, true);
     await bild.warm(); for (const o of probe3) gefecht.bild.gruppe.remove(o); }
   zuletzt = performance.now();
