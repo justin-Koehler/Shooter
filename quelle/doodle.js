@@ -1,10 +1,10 @@
 // Doodle, Chalks MASTERPIECE: reine Regeln ohne Grafik. Bild: doodlebild.js, Verbindung zum Spiel: chalkspiel.js
-// Größe, Leben, Dauer, Schaden und Auftritt (1,8 s) von Justin; „eigen“ = unser Startwert.
+// Größe und Auftritt (1,8 s) von Justin. Leben, Dauer und Schaden am 30. Dezember stark angehoben („der doodle muss viel stärker“, 18:13): die neuen Werte sind eigen.
 export const DOODLE = {
-  leben: 1800, dauer: 14, auftritt: 1.8, abgang: 1.1, hoehe: 5, radius: 1.15, tempo: 6.2,   // abgang, radius, tempo: eigen
-  schlag: { schaden: 140, weit: 2.6, zeit: 0.95, treffer: 0.38, stoss: 15, breit: 1.5 }, stampf: { schaden: 100, radius: 5, dauer: 0.9, zeit: 1.35, pause: 4, ab: 2, stoss: 8 },   // außer schaden: eigen
+  leben: 4500, dauer: 18, auftritt: 1.8, abgang: 1.1, hoehe: 5, radius: 1.15, tempo: 8.2,   // abgang, radius, tempo: eigen
+  schlag: { schaden: 340, weit: 3, zeit: 0.95, treffer: 0.38, stoss: 18, breit: 2.4 }, stampf: { schaden: 260, radius: 7, dauer: 0.9, zeit: 1.35, pause: 3, ab: 2, stoss: 8 },   // außer schaden: eigen
   sicht: 32, folge: 8, ladung: 1800, stetig: 0.004,   // so viel Schaden füllt die Ladung; dazu 0,4 % je Sekunde (eigen)
-  wand: { panzer: 450, weit: 5 }, brett: { weit: 5, von: 5, bis: 24, ducken: 0.28, dauer: 1.15 }, stern: { weit: 5, bis: 26, tempo: 26, schaden: 160 },   // eigen
+  wand: { panzer: 1100, weit: 5 }, brett: { weit: 5, von: 5, bis: 24, ducken: 0.28, dauer: 1.15 }, stern: { weit: 5, bis: 26, tempo: 26, schaden: 380 },   // eigen
   helm: { weit: 6, dauer: 8, faktor: 0.5 }, sog: { von: 3.5, bis: 9, zeit: 1.3, pause: 7, ab: 2, tempo: 7, nah: 2.4 }, schritt: 1.75,   // eigen: Kuppel als Helm (halber Schaden), Sog der Bauchspirale, Schrittlänge
 };
 const A = DOODLE, hypot = Math.hypot, winkelZu = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
@@ -29,7 +29,7 @@ export class Doodle {
   // w: { gegner, held {x,z}, bauten (Liste aus Leinwand), bewege(k, dx, dz, dt), fertig(b), frei(g) }. Ereignisse: siehe e
   schritt(dt, w) {
     this.t += dt; const e = this.e, k = this.k; if (this.pause > 0) this.pause -= dt; if (this.sogPause > 0) this.sogPause -= dt; if (this.helm > 0) this.helm -= dt; this.heldWeit = hypot(w.held.x - k.x, w.held.z - k.z); if (this.da && this.ziel && this.ziel.leben <= 0) { this.siege++; this.ziel = null; }
-    if (this.phase === 'auf') { if (!this.getan && this.t >= 1.42) { this.getan = true; e.push({ typ: 'bruell' }); } if (this.t >= A.auftritt) { this._los('steht', 1); e.push({ typ: 'da' }); } return this._aus(); }
+    if (this.phase === 'auf') { if (!this.getan && this.t >= 1.42) { this.getan = true; e.push({ typ: 'bruell' }); } if (this.t >= A.auftritt) { this._los('steht', 1); e.push({ typ: 'da' }, { typ: 'stampf', x: k.x, y: k.y, z: k.z, sprung: true }); } return this._aus(); }
     if (this.phase === 'ende') { if (this.t >= A.abgang) this.weg = true; return this._aus(); }
     if ((this.rest -= dt) <= 0 && this.phase !== 'sprung') { this.ende('zeit'); return this._aus(); }
     const z = this.ziel = this._waehle(w.gegner), p = this.phase;

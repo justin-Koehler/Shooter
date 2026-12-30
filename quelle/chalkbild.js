@@ -130,7 +130,19 @@ export class Chalkbild {
     const l = this.lachen; if (l.visible) { l.t += dt; l.scale.setScalar(2.4 * Math.min(1, l.t * 4)); l.material.opacity = klemm((9 - l.t) / 2); if (l.t > 9) l.visible = false; }
   }
   spurNeu() { this.pinsel = null; }
-  spur(x, y, z, dauer) { if (!this.pinsel) { if (this.spuren.length > 5) this._spurWeg(this.spuren.shift()); this.pinsel = new Pinselspur(dauer); this.spuren.push(this.pinsel); this.welt.add(this.pinsel.o); } this.pinsel.punkt(x, y, z); }
+  // Paint Surf: ein gemaltes Brett unter den Füßen. o: { x, y, z, gier, lehnt, n } (n: Wand, an der er fährt) oder null
+  brett(o) {
+    if (!o) { if (this.brettO) this.brettO.visible = false; return; }
+    if (!this.brettO) {
+      const c = document.createElement('canvas'); c.width = 128; c.height = 384; const x = c.getContext('2d'); x.lineCap = 'round'; const form = (r) => { x.beginPath(); x.moveTo(64, 10 + r); x.bezierCurveTo(128 - r, 10 + r, 118 - r, 90, 116 - r, 192); x.bezierCurveTo(118 - r, 300, 128 - r, 374 - r, 64, 374 - r); x.bezierCurveTo(r, 374 - r, 10 + r, 300, 12 + r, 192); x.bezierCurveTo(10 + r, 90, r, 10 + r, 64, 10 + r); };
+      form(2); x.fillStyle = '#15102a'; x.fill(); form(9); x.fillStyle = HEX[0]; x.fill(); x.save(); x.clip(); for (let i = 0; i < 26; i++) { x.strokeStyle = i % 3 ? 'rgba(255,255,255,.16)' : 'rgba(12,60,70,.35)'; x.lineWidth = 2 + i % 4; x.beginPath(); x.moveTo(8 + i * 5, 0); x.quadraticCurveTo(i * 5 - 6, 190, 14 + i * 4.6, 384); x.stroke(); } x.strokeStyle = HEX[1]; x.lineWidth = 20; x.beginPath(); x.moveTo(-10, 250); x.quadraticCurveTo(70, 190, 140, 230); x.stroke(); x.strokeStyle = HEX[2]; x.lineWidth = 10; x.beginPath(); x.moveTo(-10, 285); x.quadraticCurveTo(70, 225, 140, 262); x.stroke(); x.restore();
+      x.strokeStyle = PAPIER; x.lineWidth = 8; x.beginPath(); x.moveTo(38, 128); x.lineTo(34, 88); x.lineTo(52, 108); x.lineTo(64, 80); x.lineTo(77, 108); x.lineTo(95, 88); x.lineTo(90, 128); x.closePath(); x.stroke();
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const g = new THREE.PlaneGeometry(0.52, 1.7, 1, 12); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const q = Math.abs(p.getZ(i)) / 0.85; p.setY(i, 0.16 * Math.max(0, q - 0.62) ** 1.2 * 2.2); } g.computeVertexNormals();
+      this.brettO = new THREE.Group(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.4, roughness: 0.55, side: THREE.DoubleSide })); m.castShadow = true; this.brettO.add(m); this.welt.add(this.brettO);
+    }
+    const b = this.brettO; b.visible = true; b.position.set(o.x - Math.sin(o.gier) * 0.45, o.y + 0.07, o.z - Math.cos(o.gier) * 0.45); if (o.n) { b.position.set(o.x - o.n.x * 0.28, o.y + 0.25, o.z - o.n.z * 0.28); b.quaternion.setFromUnitVectors(OBEN, _a.set(o.n.x, 0, o.n.z)).multiply(_q.setFromAxisAngle(OBEN, 0)); _b.set(-Math.sin(o.gier), 0, -Math.cos(o.gier)); _s.crossVectors(_b, _a).normalize(); _m.makeBasis(_s, _a, _b.negate()); b.quaternion.setFromRotationMatrix(_m); } else b.rotation.set(0, o.gier, o.lehnt * 0.35 + 0.03 * Math.sin(this.zeit * 21));
+  }
+  spur(x, y, z, dauer) { if (this.pinsel && this.pinsel.voll) { const L = this.pinsel.P[this.pinsel.P.length - 1]; this.pinsel = null; if (Math.hypot(L.x - x, L.z - z) < 2) this.spur(L.x, L.y - 0.025, L.z, dauer); } if (!this.pinsel) { if (this.spuren.length > 7) this._spurWeg(this.spuren.shift()); this.pinsel = new Pinselspur(dauer); this.spuren.push(this.pinsel); this.welt.add(this.pinsel.o); } this.pinsel.punkt(x, y, z); }
   _spurWeg(p) { if (this.pinsel === p) this.pinsel = null; this.welt.remove(p.o); p.frei(); }
 
   // ---------- Hände
