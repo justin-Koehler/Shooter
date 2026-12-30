@@ -233,3 +233,13 @@ Grundlage ist Justins Konzept in [hud.md](hud.md). Die Spielregeln sind unverän
 - Goliath (17 s): startet in Lockdown, sobald der Spieler die Arena betritt; die ersten 4,6 s behält er die Kontrolle. Nach einer Niederlage nur die letzten 4 s.
 - Der gezeichnete Look (`bild.wirkung.zeichnung`) braucht die Nachbearbeitung. Auf der niedrigsten Stufe bleiben Comicrahmen und Schrift, die Konturen und Raster fehlen.
 - Offen: Stimmen für die Sätze der neuen Szenen, der letzte Bossangriff auf der persönlichen Comicseite, Szenen 03 bis 05, 07, 08 und die Infinity-Kurzszenen. Bildrate auf echten Geräten nicht gemessen, noch von keinem Menschen angesehen.
+## Chalk (Prototyp mit vier Zeichnungen)
+
+**Stand · 30.12.2026.** Zweck: herausfinden, ob Zeichnen unter Gefechtsstress Spaß macht. Allein spielbar. Zeichenerkennung `quelle/chalkzeichen.js`, Regeln und alle Zahlen `quelle/chalk.js` (`CHALK`), Einbau `chalkspiel.js`, Bild und Anzeige `chalkbild.js`, Figur `chalkfigur.js` (ganz im Code). Tests: `tests/chalk.test.mjs`, im Browser `node tests/chalk_browser.mjs` (`BILDER=1` legt Bilder ab), Figurenbild `node werkzeuge/chalkbilder.mjs <ziel.png> [arme]`.
+
+- Vier Zeichnungen, je eine Aufgabe: Linie = WALL (Deckung), Kreis = BUBBLE (Schutz), Dreieck = BOUNCE (Bewegung), Stern = POP (Falle). Höchstens drei stehen, die älteste verblasst. Tasten 1 bis 4 bauen dasselbe ohne Malen, als Vergleich.
+- Außerdem: Scribbler mit nasser Farbe und Markierung, Farbvorrat, Slide, Radierer, Tag.
+- Testzeile unter dem Farbbalken: gemalt, erkannt, Zeit je Zeichnung, wie oft stattdessen Tasten. Verlangsamung beim Zeichnen gibt es absichtlich nicht.
+- Erkennung mit künstlich verwackelten Strichen, 500 je Form: bei stärkster Verzerrung Linie, Kreis, Stern 500, Dreieck 466. Mit echten Händen nicht gemessen. Wildes Gekritzel wird meist als Stern gelesen.
+- Eigene Startwerte (nicht aus der Vorgabe) sind in `CHALK` mit „eigen“ markiert, vor allem Reichweiten, Schaden beim Tod Markierter und Schaden des Radierers an Schilden.
+- Offen: Pfeil, Kreuz, Spirale, Rechteck, Ultimate (Doodle), Infinity-Karten, Mission „Out of Line“, Heldenkombinationen, Slide an Wänden, Ton anhören, Balance, Bildrate auf echter Grafikkarte, Malen auf einem echten Handy.
