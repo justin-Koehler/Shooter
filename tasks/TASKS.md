@@ -187,3 +187,5 @@ Die Reihenfolge ist unser Vorschlag.
 | `claude/project-thread-7iuucc` | Stadt-Interaktionen |
 | `claude/project-thread-xqi9ec` | Button, PR 31 |
 | `claude/project-thread-4862i5` | Zwischensequenzen, PR 27 |
+
+Stiltest Funke-Kopf im gemalten Stil (30.12.): Entwurf in `werkzeuge/blender/funke_stil*.py`, nicht im Spiel, wartet auf Justins Urteil.
