@@ -57,6 +57,10 @@
   .wahl button { flex: 1; text-align: center; padding: 6px 4px; font-weight: 800; font-size: 13px; box-shadow: 3px 3px 0 var(--tinte); border-width: 2px; transform: none; }
   .wahl button:hover { transform: none; box-shadow: 3px 3px 0 var(--tinte); }
   .wahl button.an { background: var(--gelb); }
+  #e-tasten { display: flex; flex-direction: column; gap: 4px; flex: none; }
+  #e-tasten .reihe { padding-top: 4px; padding-bottom: 4px; }
+  #e-tasten .reihe label { flex: 1; }
+  #e-tasten .wahl { flex: 0 0 9.5em; }
   .zahlen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .zahlen div { background: rgba(12, 14, 20, 0.78); border: 2px solid rgba(255, 255, 255, 0.14); padding: 8px 10px; }
   .zahlen small { display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; color: var(--blau); text-transform: uppercase; }
@@ -789,8 +793,18 @@
     <div class="reihe"><label>Robots</label><div class="wahl" id="e-schwer"><button data-a="schwer" data-w="normal">Normal</button><button data-a="schwer" data-w="schwer">Hard</button></div></div>
     <div class="reihe"><label>Screen shake &amp; flashes</label><div class="wahl" id="e-wackeln"><button data-a="wackeln" data-w="an">On</button><button data-a="wackeln" data-w="aus">Off</button></div></div>
     <div class="reihe"><label for="e-empf">Look speed</label><input type="range" id="e-empf" min="0.4" max="2.5" step="0.1"></div>
+    <div class="reihe"><label for="e-ziel">Aim speed</label><input type="range" id="e-ziel" min="0.3" max="2" step="0.05"></div>
+    <div class="reihe"><label for="e-sicht">Field of view</label><input type="range" id="e-sicht" min="80" max="110" step="1"><output id="e-sicht-wert"></output></div>
+    <div class="reihe"><label>Dynamic field of view</label><div class="wahl" id="e-dynsicht"><button data-a="dynsicht" data-w="an">On</button><button data-a="dynsicht" data-w="aus">Off</button></div></div>
+    <div class="reihe"><label>Auto-sprint</label><div class="wahl" id="e-autosprint"><button data-a="autosprint" data-w="an">On</button><button data-a="autosprint" data-w="aus">Off</button></div></div>
+    <div class="reihe"><label>Auto-reload</label><div class="wahl" id="e-autolade"><button data-a="autolade" data-w="an">On</button><button data-a="autolade" data-w="aus">Off</button></div></div>
+    <div class="reihe"><label>Aim</label><div class="wahl" id="e-zielart"><button data-a="zielart" data-w="halten">Hold</button><button data-a="zielart" data-w="um">Toggle</button></div></div>
     <div class="reihe"><label for="e-laut">Volume</label><input type="range" id="e-laut" min="0" max="1" step="0.05"></div>
-    <p>Computer: WASD move · mouse look · Space jump · Enter next radio line · P pause. V melee (every hero). Funke: hold left click ember rifle (hits heat it, rounds bounce once off walls and steel), hold right click aim, R reload (hot rifle: vents all the heat as fire), Shift power slide, E pressure tank (shoot it, or V on it: a rocket), 1 / 2 rifle / fire axe, V Halligan tool, Q White Heat when the six cells on the rifle glow. O quality. Volta: hold left click chain lightning, hold Space hover, C/right click blink, R thunderclap.</p>
+    <h3 class="kapitel">Keys</h3>
+    <div id="e-tasten"></div>
+    <button class="klein" data-a="tastenReset"><b>Reset keys</b></button>
+    <p>Gamepad: sticks move and look · A jump · B slide · X reload · Y axe (hold: charge) · RB tank · LB White Heat · LT aim · RT fire · left stick click sprint · D-pad right inspect · Start pause</p>
+    <p>Computer (default keys): WASD move · mouse look · Space jump · Enter next radio line · P pause. V melee (every hero). Funke: hold left click ember rifle (hits heat it, rounds bounce once off walls and steel), hold right click aim, R reload (hot rifle: vents all the heat as fire), Shift power slide, E pressure tank (shoot it, or V on it: a rocket), 1 / 2 rifle / fire axe, V Halligan tool, Q White Heat when the six cells on the rifle glow. O quality. Volta: hold left click chain lightning, hold Space hover, C/right click blink, R thunderclap.</p>
     <p>Phone: left thumb move · right thumb look · buttons on the right (ROLL to dodge) · aim assist helps when shooting</p>
     <button class="klein" data-a="zurueck"><b>Back</b></button>
   </nav>

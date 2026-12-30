@@ -28,7 +28,7 @@ import { planeAutos } from './autoplan.js';
 import { Himmel, ZEITEN } from './himmel.js';
 import { Himmelsriss, aetherAdern } from './goldriss.js';
 import { Bild } from './bild.js';
-import { Eingabe } from './eingabe.js';
+import { Eingabe, STANDARD, tausche, ladeBelegung, tastenName } from './eingabe.js';
 import { Spieler } from './spieler.js';
 import { STUFEN, startStufe, regle, neuerRegler } from './stufen.js';
 import { PlatzLauf, PlatzGast } from './platzlauf.js';
@@ -219,9 +219,16 @@ async function start() {
   const eingabe = new Eingabe(canvas);
   const spieler = new Spieler(kamera, raum, eingabe);
   eingabe.empf = parseFloat(merk.hol('empf')) || 1;
+  eingabe.empfZiel = parseFloat(merk.hol('empfZiel')) || 1;
+  eingabe.belegung = ladeBelegung(merk.hol('tasten'));
+  spieler.sicht = Math.max(80, Math.min(110, parseFloat(merk.hol('sicht')) || spieler.sicht));
+  spieler.sichtDynamisch = merk.hol('dynsicht') !== 'aus';
+  Blaster.selbst = merk.hol('autolade') !== 'aus';
+  let autoSprint = merk.hol('autosprint') !== 'aus', zielUm = merk.hol('zielart') === 'um';   // zielUm: Zielen umschalten statt halten
   spieler.wackeln = merk.hol('wackeln') !== 'aus';   // Bibel: Bildwackeln und Blitze lassen sich abschalten
   klang.laut(merk.hol('laut') === null ? 0.7 : parseFloat(merk.hol('laut')) || 0);
   const anzeige = new Anzeige();
+  anzeige.tasten(eingabe.belegung, tastenName);
   if (GB) {
     // minimap of Lighthaven: water, core, park, streets, plaza, key places
     anzeige.stadtKarte = (x, X, Z) => {
@@ -368,12 +375,17 @@ async function start() {
 
   // Der gewählte Held: Werte, Bewegung, Bild, Anzeige
   let zielAn = false, zielt = false;   // Zielen: am Handy umgeschaltet, sonst gehalten
+  const setzeRennen = (h) => {   // am Handy rennt der Held immer von selbst (es gibt keinen Laufknopf)
+    spieler.autoRennen = !!h.autoRennen && (autoSprint || eingabe.touch);
+    eingabe.schiebtRennen = !h.autoRennen || autoSprint;
+  };
   const waehleHeld = (id) => {
     id = gueltigerHeld(id, HELDEN_ERLAUBT);
     const h = HELDEN[id];
     spiel.heldId = id; if (HELDEN_WAEHLBAR.includes(id)) merk.setz('held', id);
     held.setze(h);
-    Object.assign(spieler, { laufTempo: h.lauf, rennTempo: h.renn, luftZug: h.luftZug || 9, sprungKraft: h.sprungKraft || 7.4, schwebt: false, gleitet: false, fovPlus: 0, autoRennen: !!h.autoRennen, ruhig: false, antritt: h.antritt || 0, kannRollen: !!h.rollt, rolle: 0 });
+    Object.assign(spieler, { laufTempo: h.lauf, rennTempo: h.renn, luftZug: h.luftZug || 9, sprungKraft: h.sprungKraft || 7.4, schwebt: false, gleitet: false, fovPlus: 0, ruhig: false, antritt: h.antritt || 0, kannRollen: !!h.rollt, rolle: 0 });
+    setzeRennen(h);
     zielAn = false; zielt = false; eingabe.zoomF = 1;
     spieler.koerper(h.koerper || KOERPER);
     heldenbild.setze(id); bild2.setze(id); anzeige.held(h);
@@ -670,7 +682,9 @@ async function start() {
       platz: (() => { const w = parseInt(merk.hol('platzRekord') || '0', 10) || 0, p = parseInt(merk.hol('platzPunkte') || '0', 10) || 0; return w ? `Best: wave ${w}${p ? ` · ${p.toLocaleString('en-US')} points` : ''}` : 'Wave after wave, each one harder'; })(),
     });
   };
-  const einstellInfo = () => menue.einstellungen({ wackeln: spieler.wackeln, stufe: spiel.stufe, schwer: spiel.schwer, empf: eingabe.empf, laut: klang.pegel });
+  const einstellInfo = () => menue.einstellungen({ wackeln: spieler.wackeln, stufe: spiel.stufe, schwer: spiel.schwer, empf: eingabe.empf, laut: klang.pegel,
+    empfZiel: eingabe.empfZiel, sicht: spieler.sicht, dynsicht: spieler.sichtDynamisch, autosprint: autoSprint, autolade: Blaster.selbst, zielart: zielUm ? 'um' : 'halten', tasten: eingabe.belegung });
+  const setzeTasten = (b) => { eingabe.belegung = b; merk.setz('tasten', JSON.stringify(b)); anzeige.tasten(b, tastenName); einstellInfo(); };
 
   const beginne = (art, opt = {}) => {
     if (art === 'infinity' && netz.offen) { anzeige.hinweis('Infinity is solo for now – leave co-op first', 3); return; }
@@ -798,11 +812,19 @@ async function start() {
     else if (a === 'grafik') { bild.skala = 1; regler = neuerRegler(); setzeStufe(w); einstellInfo(); }
     else if (a === 'wackeln') { spieler.wackeln = w === 'an'; merk.setz('wackeln', w); einstellInfo(); }
     else if (a === 'schwer') { if (SCHWER[w]) { spiel.schwer = w; merk.setz('schwer', w); } einstellInfo(); }
+    else if (a === 'dynsicht') { spieler.sichtDynamisch = w === 'an'; merk.setz('dynsicht', w); einstellInfo(); }
+    else if (a === 'autosprint') { autoSprint = w === 'an'; merk.setz('autosprint', w); setzeRennen(HELDEN[spiel.heldId]); einstellInfo(); }
+    else if (a === 'autolade') { Blaster.selbst = w === 'an'; merk.setz('autolade', w); einstellInfo(); }
+    else if (a === 'zielart') { zielUm = w === 'um'; zielAn = false; merk.setz('zielart', w); einstellInfo(); }
+    else if (a === 'taste') { einstellInfo(); menue.warteTaste(w); eingabe.fang = (code) => setzeTasten(code ? tausche(eingabe.belegung, w, code) : eingabe.belegung); }
+    else if (a === 'tastenReset') setzeTasten({ ...STANDARD });
     else if (a === 'weiter') pause(false);
     else if (a === 'abbrechen') { lauf.waffen = 'alle'; if (lauf.kampagne) lauf.kampagne.abbrechen(); verkehr.fuellen(); pause(false); }
     else if (a === 'hauptmenue') zumMenue();
   });
   $('e-empf').oninput = (e) => { eingabe.empf = parseFloat(e.target.value) || 1; merk.setz('empf', String(eingabe.empf)); };
+  $('e-ziel').oninput = (e) => { eingabe.empfZiel = parseFloat(e.target.value) || 1; merk.setz('empfZiel', String(eingabe.empfZiel)); };
+  $('e-sicht').oninput = (e) => { spieler.sicht = parseFloat(e.target.value) || 95; merk.setz('sicht', String(spieler.sicht)); $('e-sicht-wert').textContent = spieler.sicht + '°'; };
   $('e-laut').oninput = (e) => { klang.start(); klang.laut(parseFloat(e.target.value) || 0); merk.setz('laut', String(klang.pegel)); klang.marker(false); };
   $('k-pause').onclick = () => pause(true);
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
@@ -1258,9 +1280,11 @@ async function start() {
   const spurAb = { x: 0, z: 0 }, gerempelt = new Set(); let slideUhr = 0;
   const funkeBewegung = (dt) => {
     const darf = eingabe.aktiv && !spieler.gesperrt && !spieler.flug && !film, k = spieler.k, gewehr = waffe === 'gewehr' && lauf.waffen === 'alle', V = FUNKE.gewehr.visier;
-    if (gewehr) { const r = eingabe.war('rechts'); if (eingabe.touch && r) zielAn = !zielAn; }
-    zielt = gewehr && darf && (eingabe.touch ? zielAn : eingabe.zweit) && !brenner.weiss && !blaster.laedt;
-    spieler.tempoF = zielt ? V.tempo : brenner.weiss ? W_.tempo : 1; spieler.fovPlus = zielt ? V.fov : 0; eingabe.zoomF = zielt ? V.blick : 1;
+    const um = eingabe.touch || zielUm;
+    if (gewehr) { const r = eingabe.war('rechts'); if (um && r && (eingabe.touch || !brenner.weiss)) zielAn = !zielAn; }
+    else if (!eingabe.touch) zielAn = false;
+    zielt = gewehr && darf && (um ? zielAn : eingabe.zweit) && !brenner.weiss && !blaster.laedt;
+    spieler.tempoF = zielt ? V.tempo : brenner.weiss ? W_.tempo : 1; spieler.fovPlus = zielt ? V.fov : 0; eingabe.zoomF = zielt ? V.blick * eingabe.empfZiel : 1;
     spieler.ruhig = zielt || eingabe.feuer;
     slideUhr = Math.max(0, slideUhr - dt);
     // im Axtduell bleiben Shift und C der Seitschritt (axtSchritt)
@@ -1543,7 +1567,7 @@ async function start() {
       if (!lauf.pause && (p || e) && !lauf.tot) pause(true);
       else if (lauf.pause && p && menue.seite === 'pause' && jetzt - lauf.pauseSeit > 500) pause(false);
     }
-    if (lauf.pause) { bild.zeichne(); return; }
+    if (lauf.pause) { eingabe.lesen(); bild.zeichne(); return; }   // lesen: Start am Gamepad hebt die Pause auf
     spiel.uhr += dt; bildNr++; WIND.value += dt;
     if (lauf.art === 'frei') {
       if (eingabe.war('zeit')) naechsteZeit();
@@ -1605,6 +1629,7 @@ async function start() {
     if (ohneWaffe) { schuss.axtStellung(false); schuss.gelenk.visible = false; }
     if (istFunke && !mitAxt && lauf.waffen === 'alle' && darf && eingabe.einmal.has('nachladen') && funkeAblassen()) eingabe.war('nachladen');
     const n = istFunke && !mitAxt && !ohneWaffe ? blaster.schritt(brenner.weiss ? dt * W_.feuerrate : dt, darf && eingabe.feuer && !werferAn && !brenner.gesperrt && !hiebLauf, darf && eingabe.war('nachladen') && !brenner.weiss) : 0;
+    if (istFunke && !mitAxt && blaster.klick) klang.leer();
     if (brenner.weiss && istFunke) blaster.magazin = blaster.groesse;   // White Heat: endlose Munition
     if (mitAxt) { const vor = gefecht.schlacht.schadenSumme; axtSchritt(dt, darf); zelle(gefecht.schlacht.schadenSumme - vor); }
     else if (hiebLauf && istFunke) {

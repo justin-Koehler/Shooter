@@ -1,4 +1,5 @@
 // Die Menüs: Hauptmenü, Kampagnen-Liste, Einstellungen, Pause, Ende einer Wellen-Runde, Abspann.
+import { AKTIONEN, tastenName } from './eingabe.js';
 import { SYMBOL } from './hudzeichen.js';
 import { rissSvg } from './risslinien.js';
 
@@ -135,6 +136,16 @@ export class Menue {
     for (const b of $('e-schwer').children) b.classList.toggle('an', b.dataset.w === d.schwer);
     for (const b of $('e-wackeln').children) b.classList.toggle('an', b.dataset.w === (d.wackeln ? 'an' : 'aus'));
     $('e-empf').value = d.empf; $('e-laut').value = d.laut;
+    $('e-ziel').value = d.empfZiel; $('e-sicht').value = d.sicht; $('e-sicht-wert').textContent = d.sicht + '°';
+    for (const id of ['dynsicht', 'autosprint', 'autolade']) for (const b of $('e-' + id).children) b.classList.toggle('an', b.dataset.w === (d[id] ? 'an' : 'aus'));
+    for (const b of $('e-zielart').children) b.classList.toggle('an', b.dataset.w === d.zielart);
+    $('e-tasten').innerHTML = AKTIONEN.map(([a, name]) => `<div class="reihe"><label>${name}</label><div class="wahl"><button data-a="taste" data-w="${a}">${tastenName(d.tasten[a])}</button></div></div>`).join('');
+  }
+
+  // Feld der Aktion wartet auf die neue Taste
+  warteTaste(aktion) {
+    const b = $('e-tasten').querySelector(`[data-w="${aktion}"]`);
+    if (b) { b.classList.add('an'); b.textContent = 'Press a key…'; }
   }
 
   pause(mitAbbrechen) { $('b-abbrechen').style.display = mitAbbrechen ? '' : 'none'; }

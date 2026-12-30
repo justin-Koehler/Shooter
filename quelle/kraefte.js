@@ -324,7 +324,7 @@ export function baueKraefte(c) {
       }
       if (schatten.getarnt) tempoF *= G.tarn.tempoF;
       spieler.fovPlus = schatten.zoom ? -41 : 0;
-      eingabe.zoomF = schatten.zoom ? 0.4 : 1;
+      eingabe.zoomF = schatten.zoom ? 0.4 * eingabe.empfZiel : 1;
     }
 
     spieler.tempoF = tempoF;

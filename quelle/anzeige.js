@@ -42,20 +42,26 @@ export class Anzeige {
     this.chipEl = h.chips.map((c) => {
       const d = document.createElement('div'); d.className = 'chip';
       const i = document.createElement('i'), b = document.createElement('b'), u = document.createElement('u');
-      if (c.taste === 'RMB') i.innerHTML = MAUS_RECHTS; else i.textContent = c.taste;
+      if (c.taste === 'RMB') i.innerHTML = MAUS_RECHTS; else i.textContent = this.tastenText ? this.tastenText(c.taste) : c.taste;
       // tile shows the symbol; the name stays as a tooltip and for screen readers
       const zeichen = SYMBOL[c.symbol] || (/^<svg/.test(c.symbol || '') && c.symbol); if (zeichen) b.innerHTML = zeichen; else b.textContent = c.name;
       d.title = c.name; d.setAttribute('aria-label', c.name);
       d.append(i, b, u); C.append(d);
       const knopf = c.touch ? $(c.knopf || KNOPF[c.taste]) : null;
       if (knopf) { knopf.textContent = c.touch; knopf.classList.add('chipk', 'da'); }
-      return { d, u, knopf, name: c.touch, alt: '' };
+      return { d, u, knopf, taste: c.taste, name: c.touch, alt: '' };
     });
     // the ultimate: six energy cells in a tile, as on the rifle
     $('super').title = h.super.name; $('super').setAttribute('aria-label', h.super.name); $('super').classList.toggle('ohne', !!h.super.ohneTaste);
     this.zellenEl = Array.from({ length: 6 }, () => document.createElement('s')); $('super-ring').replaceChildren(...this.zellenEl); this.zellenFremd = false; this.alt.zellen = null;
     $('t-super').style.display = h.super.ohneTaste ? 'none' : '';   // Funke: no Q, his flamethrower is the white heat
     this.alt.super = null; this.alt.munition = null; this.alt.zust = null;
+  }
+  // belegte Tasten auf den Feldern zeigen
+  tasten(belegung, name) {
+    this.tastenText = (t) => { const a = { R: 'nachladen', E: 'kraft', Shift: 'umschalt', Q: 'super' }[t]; return a ? name(belegung[a]) : t; };
+    for (const c of this.chipEl || []) if (c.taste !== 'RMB') c.d.firstChild.textContent = this.tastenText(c.taste);
+    const q = document.querySelector('#super small'); if (q) q.textContent = this.tastenText('Q');
   }
   // Stand der Fähigkeiten: je Feld { a: 0..1 (1 = bereit), an: läuft gerade, n: Stückzahl }
   chips(liste) {
