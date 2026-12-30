@@ -56,6 +56,7 @@ if (process.argv[2] === 'doodlebilder') {   // nur Bilder von Doodle im Gefecht:
 if (process.argv[2] === 'ego') {   // nur Bilder: Ego-Sicht, Nachladen, Warten (gehört nicht zur Probe)
   await s.waitForFunction('C().ansicht.ego.fertig', null, { timeout: 30000, polling: 200 }); await bild('ego_0', 'laufe(0.3)');
   await s.evaluate(() => { C().blatt.farbe = 25; C().blatt.ruhe = 9; laufe(0.4); }); await bild('ego_wenig');
+  await s.evaluate(() => { C().blatt.ruhe = 0; laufe(0.55); }); await bild('ego_schuetteln'); await s.evaluate(() => { laufe(3); C().blatt.farbe = 70; laufe(0.5, { feuer: true }); }); await bild('ego_sprueht', '__spiel.eingabe.feuer = true');
 await b.close(); srv.close(); process.exit();
 }
 if (process.argv[2] === 'warten') {   // nur Bilder: er malt beim Warten ein Männchen

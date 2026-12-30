@@ -1,4 +1,4 @@
-"""Chalk V3: Kopfhörer, Rucksack mit Dosen und Kram, Gurt, Kreidetasche, Handschuhe, Sneaker und die SCRIBBLER V3."""
+"""Chalk V3: Kopfhörer, Rucksack mit Dosen und Kram, Gurt, Kreidetasche, Handschuhe, Sneaker und die Spraydose."""
 from chalk_kleid import *
 from ori_kram import kasten, rahmen, setze, haende
 from mathutils import Matrix
@@ -144,11 +144,11 @@ def sneaker(f):
         ring = lambda z, a, b, vor, n=10: np.array([(vor + np.cos(w) * a, np.sin(w) * b, z + .012 * -np.cos(w)) for w in 2 * np.pi * (np.arange(n) + .5) / n]); g_ = [ring(*r) for r in ((.050, .070, .044, -.010), (.105, .066, .046, -.014), (.140, .060, .046, -.016), (.166, .062, .050, -.018), (.186, .062, .051, -.020), (.194, .054, .044, -.020), (.186, .044, .036, -.020), (.140, .042, .034, -.018))]; n = 10
         F = [(i * n + k, i * n + (k + 1) % n, i * n + n + (k + 1) % n, i * n + n + k) for i in range(len(g_) - 1) for k in range(n)]; dazu(*gebrochen(np.concatenate(g_), F, .003), 'marine', 420, 'schuh', 1.1)
         # Lagen: Zehenkappe, Ferse, gekreuzte Seitenteile, Riemen
-        flaeche_([(.128, -1), (.231, -1), (.231, 1), (.128, 1)], .0020, farbe, 260); flaeche_([(-.091, -1), (-.030, -1), (-.030, 1), (-.091, 1)], .0020, zweit if s == 'r' else farbe, 200)
+        flaeche_([(.128, -.64), (.222, -.64), (.222, .64), (.128, .64)], .0020, farbe, 260); flaeche_([(-.088, -.80), (-.030, -.80), (-.030, .80), (-.088, .80)], .0020, zweit if s == 'r' else farbe, 200)
         for d in (-1, 1): flaeche_([(-.046, d), (.006, d), (.070, d * .42), (.020, d * .42)], .0030, 'creme', 110, .005, (5, 7)); flaeche_([(.050, d), (.112, d), (.066, d * .42), (.014, d * .46)], .0055, farbe if d > 0 else 'marine2', 110, .005, (5, 7))
         flaeche_([(.030, -.72), (.056, -.72), (.056, .72), (.030, .72)], .0085, 'gummi', 150, .006, (3, 11)); flaeche_([(.076, -.72), (.104, -.72), (.104, .72), (.076, .72)], .0085, 'gummi', 150, .006, (3, 11)); flaeche_([(.036, .30), (.052, .30), (.052, .66), (.036, .66)], .0145, zweit if s == 'l' else farbe, 50, .003, (2, 4))
         # Zunge mit Krone, Schlaufen hinten und seitlich
-        n_ = norm(A(.92, 0, .38)); Rz = np.stack([A(0, 1, 0), np.cross(n_, A(0, 1, 0)) * -1, n_], 1); Rz[:, 1] = np.cross(n_, Rz[:, 0]); P, F = kasten((.062, .100, .015), .005, 7); z0 = A(.040, 0, .168); dazu(P @ Rz.T + z0, F, farbe, 160, de=1.4); P, F = scheibe([(x * .034, z_ * .034) for x, z_ in KRONE], .003); P = np.stack([P[:, 0], P[:, 2], -P[:, 1]], 1); hoch = Rz[2, 1] > 0; P[:, 1] *= 1 if hoch else -1; F = F if hoch else F[:, ::-1]; dazu(P @ Rz.T + z0 + n_ * .0085 + Rz[:, 1] * (.012 if hoch else -.012), F, 'schwarz', 50, de=1.6)
+        n_ = norm(A(.92, 0, .38)); Rz = np.stack([A(0, 1, 0), np.cross(n_, A(0, 1, 0)) * -1, n_], 1); Rz[:, 1] = np.cross(n_, Rz[:, 0]); P, F = kasten((.062, .100, .015), .005, 7); z0 = A(.058, 0, .172); dazu(P @ Rz.T + z0, F, farbe, 160, de=1.4); P, F = scheibe([(x * .034, z_ * .034) for x, z_ in KRONE], .003); P = np.stack([P[:, 0], P[:, 2], -P[:, 1]], 1); hoch = Rz[2, 1] > 0; P[:, 1] *= 1 if hoch else -1; F = F if hoch else F[:, ::-1]; dazu(P @ Rz.T + z0 + n_ * .0085 + Rz[:, 1] * (.012 if hoch else -.012), F, 'schwarz', 50, de=1.6)
         for b0, b1, br in ((A(-.080, 0, .118), A(-.090, 0, .205), .022),):
             m_ = (b0 + b1) / 2; P, F = kasten((.008, br, .092), .003, 5); w = np.radians(-7); D = np.array([[np.cos(w), 0, np.sin(w)], [0, 1, 0], [-np.sin(w), 0, np.cos(w)]]); dazu(P @ D.T + m_ + A(-.004, 0, 0), F, farbe, 90, de=1.4)
             P, F = rohr([b1 + A(.0, 0, -.010), b1 + A(-.012, 0, .006), b1 + A(-.004, 0, .024), b1 + A(.014, 0, .016), b1 + A(.016, 0, -.010)], .0050, 6, None); dazu(P * A(1, 1.9, 1), F, farbe, 90)
@@ -174,24 +174,21 @@ def sneaker(f):
 def knoechel(f):
     """Haut zwischen Bündchen und Schuh."""
     te = []
-    for s, g in LR: J = f.J; Z, G = schneide(f.P, f.T, lambda X: .33 - X[:, 2], lambda X: X[:, 2] - .10, lambda X: .10 - np.linalg.norm(X[:, :2] - (J['foot_' + s] * .7 + J['calf_' + s] * .3)[:2], axis=1)); Z, G = groesstes(Z, G); te.append(Teil('handhaut', Z, G, 'haut', 'schenkel_' + s, 90, dichte=.6))
+    for s, g in LR: J = f.J; Z, G = schneide(f.P, f.T, lambda X: .33 - X[:, 2], lambda X: X[:, 2] - .165, lambda X: .10 - np.linalg.norm(X[:, :2] - (J['foot_' + s] * .7 + J['calf_' + s] * .3)[:2], axis=1)); Z, G = groesstes(Z, G); te.append(Teil('handhaut', Z, G, 'haut', 'schenkel_' + s, 90, dichte=.6))
     return te
 
 
-def scribbler(ort, R, kn='waffe', m=1.):
-    """SCRIBBLER V3 in eigenen Achsen: x rechts, y Laufrichtung, z oben; Ursprung im Griff. m: Maßstab."""
-    te = []; yz = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], float).T                                             # Drehteil: Höhe -> Laufrichtung
-    def k(PF, o, mat, bud, Q=None, name='waffe', de=1.6): P, F = PF; P = P @ (np.eye(3) if Q is None else np.asarray(Q)).T + np.array(o, float); te.append(Teil(name, np.asarray(ort) + (P * m) @ np.asarray(R).T, F, mat, kn, bud, dichte=de))
-    lauf = np.array([[1, 0, 0], [0, 0, 1], [0, 1, 0]], float); lauf[0, 0] = -1; dq = lambda ax, w: np.array(Matrix.Rotation(np.radians(w), 3, ax))
-    # Gehäuse, Rippen, Griff mit Band
-    k(kasten((.046, .165, .050), .010, 9), (0, .040, .058), 'waffe', 340); k(kasten((.036, .120, .018), .006, 7), (0, .030, .088), 'waffe2', 150); k(kasten((.050, .050, .030), .007, 7), (0, .088, .062), 'waffe2', 150); k(kasten((.052, .012, .036), .004, 5), (0, .125, .060), 'metall', 80)
-    G = dq('X', -14); k(kasten((.034, .044, .110), .012, 9), (0, -.012, -.010), 'griff', 300, G); [k(kasten((.038, .048, .010), .004, 5), G @ A(0, 0, z) + A(0, -.012, -.010), 'griff2', 60, G @ dq('Y', 7)) for z in (-.040, -.024, -.008, .008, .024)]
-    k(rohr([(0, .020, .034), (0, .040, .018), (0, .040, -.004), (0, .022, -.018), (0, .006, -.020)], .0042, 7), (0, 0, 0), 'waffe2', 130); k(kasten((.010, .010, .026), .004, 5), (0, .022, .014), 'gelb', 60, dq('X', 12), 'abzug')
-    # Lauf und Düse
-    k(drehteil(rund([(.0, 0), (.020, 0), (.020, .030), (.016, .034), (.016, .060), (.0, .060)], .002), 22), (0, .125, .060), 'waffe2', 200, lauf); k(drehteil(rund([(.0, 0), (.024, 0), (.025, .010), (.019, .016), (.019, .028), (.012, .046), (.008, .046), (.007, .040), (.0, .040)], .002), 22), (0, .182, .060), 'gelb', 260, lauf, 'duese', 2.); k(drehteil([(.0, 0), (.0066, 0), (.0066, .003), (.0, .004)], 14), (0, .223, .060), 'tinte', 50, lauf, 'duese', 2.)
-    # Kartusche unter dem Lauf: Glas mit Farbe, Metallringe
-    k(drehteil(rund([(.0, 0), (.021, 0), (.023, .006), (.023, .062), (.019, .072), (.0, .072)], .003), 24), (0, .076, -.040), 'klar', 300, dq('X', 8), 'kartusche', 2.); k(drehteil(rund([(.018, 0), (.0255, 0), (.0255, .014), (.018, .014)], .002), 24), (0, .074, -.046), 'metall', 140, dq('X', 8)); k(drehteil(rund([(.018, 0), (.0255, 0), (.0255, .018), (.012, .022)], .002), 24), (0, .084, .018), 'waffe2', 130, dq('X', 8))
-    # Druckbehälter hinten oben, Druckmesser, Schlauch
-    k(drehteil(rund([(.0, 0), (.012, .002), (.0165, .012), (.0165, .062), (.012, .072), (.0, .074)], .003), 20), (0, -.050, .092), 'tuerkis', 200, lauf); k(drehteil([(.0172, .020), (.0180, .022), (.0180, .030), (.0172, .032)], 20), (0, -.050, .092), 'metall', 80, lauf); s = np.stack([A(0, 1, 0), A(0, 0, 1), A(1, 0, 0)], 1) * np.array([-1, 1, -1])
-    k(drehteil(rund([(.0, 0), (.0175, 0), (.0175, .008), (.0145, .010), (.0145, .008), (.0, .008)], .001), 24), (-.026, .010, .078), 'messer', 200, s, 'messer', 3.); k(kasten((.0015, .011, .0022), .0006, 3), (-.0352, .013, .080), 'pink', 20, dq('X', 35), 'zeiger', 2.)
-    k(rohr([(.010, -.046, .104), (.030, -.030, .110), (.042, .010, .092), (.042, .050, .050), (.036, .076, .018), (.018, .082, .012)], .0052, 8), (0, 0, 0), 'tuerkis', 240); return te
+def spraydose(ort, R, m=1.):
+    """Spraydose wie in der Ich-Sicht (chalk_ego.py): Boden im Ursprung, z oben, sprüht nach y. Fenster mit Farbsäule (Knochen stand, Höhe = Füllstand)."""
+    te = []; O = lambda P: np.asarray(ort) + (np.asarray(P, float) * m) @ np.asarray(R).T; r = .030
+    def k(PF, mat, bud, o=(0, 0, 0), Q=None, name='waffe', de=2., kn='waffe'): P, F = PF; P = P @ (np.eye(3) if Q is None else np.asarray(Q)).T + np.array(o, float); te.append(Teil(name, O(P), F, mat, kn, bud, dichte=de))
+    dreht = lambda ax, w: np.array(Matrix.Rotation(w, 3, ax)); vorn = np.array([[-1, 0, 0], [0, 0, 1], [0, 1, 0]], float)
+    k(drehteil(rund([(0, 0), (r, 0), (r, .020), (r - .002, .024), (0, .024)], .002), 28), 'waffe', 170); k(drehteil([(r - .001, .010), (r + .0016, .011), (r + .0016, .018), (r - .001, .019)], 28), 'gelb', 110)
+    k(drehteil([(0, .022), (.012, .022), (.012, .096), (0, .096)], 12), 'waffe', 60); k(drehteil([(0, 0), (r - .0045, 0), (r - .0045, .068), (0, .068)], 28), 'tinte', 150, (0, 0, .0245), name='stand', kn='stand')
+    for w in (.55, 2.65, 4.72): k(kasten((.0066, .0040, .072), .001, 3), 'waffe', 40, dreht('Z', w) @ A(0, r - .0018, .059), dreht('Z', w))
+    k(drehteil(rund([(0, .093), (r, .093), (r, .140), (0, .141)], .0015), 28), 'tuerkis', 190); k(drehteil([(r - .001, .092), (r + .0014, .0925), (r + .0014, .0985), (r - .001, .099)], 28), 'metall', 110); k(drehteil([(r - .001, .1035), (r + .0012, .104), (r + .0012, .112), (r - .001, .1125)], 28), 'creme', 110, Q=dreht('X', .05))
+    k(drehteil([(r - .002, .138), (r + .0012, .139), (r + .0012, .143), (.0262, .1465), (.0190, .1510), (.0150, .1535), (.0150, .1570), (.0070, .1585), (.0060, .160), (0, .160)], 28), 'metall', 230)
+    k(drehteil(rund([(0, .160), (.0112, .160), (.0112, .173), (.0085, .1755), (0, .1745)], .0015), 20), 'gelb', 150, name='knopf', de=2.5); k(drehteil([(0, 0), (.0062, 0), (.0062, .017), (.0035, .018), (0, .017)], 14), 'gelb', 70, (0, 0, .1685), vorn, 'knopf', 2.5)
+    return te, O
+
+

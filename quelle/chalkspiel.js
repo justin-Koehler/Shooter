@@ -8,6 +8,7 @@ import { GRENZE } from './plan.js';
 import { schraegerKasten } from './kollision.js';
 import { Chalkbild } from './chalkbild.js';
 import { Doodle, DOODLE } from './doodle.js';
+import { setzeHand } from './chalkhand.js';
 
 const V = () => new THREE.Vector3(), _o = V(), _d = V(), _p = V(), _q = V(), _n = V(), OBEN = new THREE.Vector3(0, 1, 0), B = CHALK.bau;
 export const FARBEN = [[0.18, 0.84, 0.78], [1, 0.37, 0.66], [1, 0.79, 0.19]];   // Türkis, Pink, Sonnengelb
@@ -17,7 +18,7 @@ export function baueChalk(c) {
   const { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, schuss, raum, scene, handy } = c, k = spieler.k;
   const blatt = new Leinwand(), waffe = new Spray(blatt), nass = new Nass(), felder = new Felder(), probe = new Probe();
   const bild = new Chalkbild({ schuss, scene, handy });
-  let geholt = false; const hole = () => { if (geholt) return; geholt = true; for (const [n, tu] of [['chalk_ego', (t) => bild.ego.setze(t)], ['chalk_doodle', (t) => { const w = Object.values(t)[0], rein = klone(w); rein.traverse((o) => { if (o.isMesh) o.material = o.material.clone(); }); bild.kleinTeile = () => ({ w: rein }); bild.doodleBild.setze(t); }]]) c.modelle.bemalt(n).then(tu).catch((e) => { geholt = false; console.warn(n, e); }); };   // die gemalten Modelle laden erst, wenn jemand Chalk spielt
+  let geholt = false; const hole = () => { if (geholt) return; geholt = true; for (const [n, tu] of [['chalk_ego', (t) => bild.ego.setze(t)], ['chalk_hand', setzeHand], ['chalk_doodle', (t) => { const w = Object.values(t)[0], rein = klone(w); rein.traverse((o) => { if (o.isMesh) o.material = o.material.clone(); }); bild.kleinTeile = () => ({ w: rein }); bild.doodleBild.setze(t); }]]) c.modelle.bemalt(n).then(tu).catch((e) => { geholt = false; console.warn(n, e); }); };   // die gemalten Modelle laden erst, wenn jemand Chalk spielt
   const S = () => gefecht.schlacht;
   let schuesse = [], farbNr = 0, malt = null, radUhr = 0, wischt = 0, erklaert = {}, spruch = 0, klebt = new Set(), zaeh = new Set(), rutschen = new Map(), loecher = [], kampf = { tote: 0, ruhe: 0, ort: null }, zischt = false;
   const beben = (v, max = 1.2) => { spieler.beben = Math.min(max, spieler.beben + v); };

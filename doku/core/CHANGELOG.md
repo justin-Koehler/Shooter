@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Chalk fertig** (Justin, 18:43 und danach): gemalte Spraydose in der Ich-Sicht und an der Figur, Fenster zeigt den Farbvorrat, Finger drückt, Schütteln beim Nachfüllen; HAND als eigenes Modell mit Grinsen; Figur näher am Konzeptbild, mit weniger Dreiecken; acht Ausdrücke und neue Bewegungen in der Heldenauswahl; Heldenkarte und Waffensymbol neu (`chalk_ego.py`, `chalk_hand.py`, `held_chalk.py`, `chalkleben.js`)
 - **Chalk neu** (Justin, 18:43 bis 19:05): Spraydose, genau fünf Zeichnungen (Wand, Zeitlupe, Sprungfeld, Bombe, Hand), Hand wirft die Bombe oder schnippt weg, größer gemalt ist stärker und teurer, beim Malen läuft alles langsamer, Radierer macht Löcher in Wand, Auto und Boden, kein Shift, kein Tag (`chalk.js`, `chalkloch.js`, `chalkhand.js`)
 - Mission 02: die Feuerwehrleute kämpfen mit Äxten mit, Gerettete gehen in die Wache; erster Start mit kurzem Vorspann, der lange Film läuft über „Intro film“ im Menü
 - **Infinity nur mit neuen Gegnern** (Justin, 15:43): AEGIS und Hollow statt der alten Roboter (`neueGegner` in `infinity.js`), Scrap King mit dem Körper des Breachers. Arcade-Wellen behalten die alten

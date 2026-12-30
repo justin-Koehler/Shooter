@@ -155,7 +155,7 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
   _pose(dt) {
     const T = this.figur.teil, t = this.t, F = this.figur;
     for (const n in T) { T[n].position.copy(T[n].userData.p0); T[n].quaternion.copy(T[n].userData.q0); }
-    if (F.leben) { F.position.set(...this.S.fuss); F.leben.schritt(dt, { menue: true, kampf: this.zeigt === 'ori' && this.vor2 ? huelle(this.vor2.t, this.vor2.d, 0.25, 0.5) : this.kampf || 0 }); this._stell(); return this._kraft(dt); }
+    if (F.leben) { F.position.set(...this.S.fuss); F.leben.schritt(dt, { menue: true, kampf: this.zeigt === 'ori' && this.vor2 ? huelle(this.vor2.t, this.vor2.d, 0.25, 0.5) : this.kampf || 0, kraft: this.zeigt === 'chalk' ? this.vor2 : null }); this._stell(); return this._kraft(dt); }
     if (this.zeigt === 'patch') return this._posePatch(dt);
     // weight on one leg, changing over every ten seconds or so; breath in chest, shoulders and weapon
     const last = Math.tanh(3 * Math.sin(t * 0.31)) * 0.5 + 0.5, dx = -0.045 + 0.05 * last, atem = Math.sin(t * 1.75), roll = 0.05 - 0.06 * last;

@@ -68,7 +68,7 @@ Die Zahlen sind unsere ältere Reihenfolge. **Neuer (Justin, 15:58):** Funke und
 | 1 | P2, vorgezogen | Heldenvergleich als feste Szene, darin alle Größen messen | bereit |
 | 2 | P0 | Gemeinsamer Figurenshader zuerst an Funke (Shader: Art Director) | bereit |
 | 3 | P0 | Gesichter von Funke, Chalk und Ori angleichen | bereit |
-| 4 | P0 | Chalk gegen Abschnitt 4 prüfen, Lücken schließen | bereit |
+| 4 | P0 | Chalk gegen Abschnitt 4 prüfen, Lücken schließen | in Prüfung (Art Director, QA) |
 | 5 | P1 | Funke: heutiges Gewehr behalten (Justin, 16:05), BREAKER-9 ist nur Vorlage für Details | bereit |
 | 6 | P1 | Ori: Größe, Schultern, Unterarme, Gesicht, dickeres Papier | bereit |
 | 7 | P0 | Button: Fell, Pfoten, Schal, dann PR 31 mit aktuellem main zusammenführen | bereit |

@@ -1,4 +1,4 @@
-// Chalk sichtbar: SCRIBBLER und Hände, Zeichenfläche auf dem Bild, die vier Zeichnungen, Farbkleckse, Markierungen, Anzeige.
+// Chalk sichtbar: Spraydose und Hände, Zeichenfläche auf dem Bild, die vier Zeichnungen, Farbkleckse, Markierungen, Anzeige.
 // Alles Gezeichnete kommt aus vorbereiteten Kreidebildern (Canvas, je drei Fassungen, die reihum wechseln: die Linien „kochen“).
 // Liest nur Zustände aus chalk.js und chalkspiel.js, entscheidet nichts.
 import * as THREE from 'three';
@@ -152,7 +152,7 @@ export class Chalkbild {
     this.zeit += dt; const t = this.zeit, S = this.schuss, kam = z.kamera; S.lcdSichtbar(false); this.nah.visible = this.an;
     this.kick += ((z.waffe.an ? 0.45 + 0.2 * Math.sin(t * 47) : 0) - this.kick) * Math.min(1, dt * 18); if (this.kick < 0.01) this.kick = 0; this.hieb = Math.max(0, this.hieb - dt * 3.4); this.wisch = Math.max(0, this.wisch - dt * 3.2); this.malF += ((z.malt ? 1 : 0) - this.malF) * Math.min(1, dt * (z.malt ? 16 : 7));
     this.nah.position.set(-0.1 + 0.08 * this.malF - this.hieb * 0.1, 0.115 - 0.14 * this.malF + 0.05 * Math.sin(this.hieb * 3.1), -0.05 + 0.035 * this.kick + 0.05 * this.malF - 0.22 * Math.sin(this.hieb * 3.14)); this.nah.rotation.set(0.06 * this.kick - 0.12 * this.malF, 0.12 * this.malF, 0.5 * Math.sin(this.hieb * 3.14));
-    this.ego.schritt(dt, z.blatt.farbe / CHALK.farbe.max, kam, this.nah, this.kick);
+    this.ego.schritt(dt, z.blatt.farbe / CHALK.farbe.max, kam, this.nah, this.kick, z.waffe.an);
     // linke Hand mit der Kreide folgt dem Strich
     const p = z.spieler.k, ort = p.x + p.z * 1.7 + p.y * 0.3 + z.spieler.gier * 9 + z.spieler.nick * 7, still = this.an && !z.malt && !this.kick && !this.hieb && !this.wisch && S.gelenk.visible && !z.waffe.an && !z.schuesse.length && !z.doodle && !z.gegner.some((g) => g.leben > 0 && !g.friedlich) && Math.abs(ort - this.ort) < 1e-3; this.ort = ort;
     const M = this.maennchen, luft = M.schritt(dt, still); this.luftF = (this.luftF || 0) + ((luft ? 1 : 0) - (this.luftF || 0)) * Math.min(1, dt * 7); M.lege(-0.2, 0.03, -0.62, 0.26);
