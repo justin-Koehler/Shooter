@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- Funke (Justin, 18:23): nur noch eine Axt (im Schulterblick hing eine zweite am Rücken, beim Werfen blieb eine in der Hand); eigene Faust um den Axtstiel statt der Hand vom Gewehrgriff; linker Ärmel endet beim Betrachten des Gewehrs nicht mehr im Bild
 - Oris Drache SENBAZURU neu: Drachenkopf mit Goldhörnern und Mähne, Schuppen, vier Beine, Beschwörung aus tausend Kranichen, die Stadt reagiert, Auflösung in den Schwarm. Regeln und Schaden unverändert
 - Button spielbar (PR 31 eingearbeitet), ohne Rollen (Justin, 18:39): sein Modell lädt erst bei Bedarf aus `helden.paket`, 15 eigene Infinity-Karten (Vorschlag), Fell als gemalte Büschel, gemeinsamer Charaktershader, Haut und Flicken an der Achsel reißen beim Heben der Arme nicht mehr mit
 - Mission 02: die Feuerwehrleute kämpfen mit Äxten mit, Gerettete gehen in die Wache; erster Start mit kurzem Vorspann, der lange Film läuft über „Intro film“ im Menü

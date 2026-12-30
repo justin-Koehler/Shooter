@@ -209,7 +209,7 @@ async function start() {
   const mHafen = await lade('hafen');   // harbour kit (hafenbild.js)
   const mLeute = await lade('leute');   // people of the story events (leute.js)
   let mOri = null, heldenDatei = null; const spaeter = (n) => (heldenDatei ||= ladePaket(HELDENPAKET, import.meta.url).catch((e) => { heldenDatei = null; console.warn('helden.paket', e); return {}; })).then((p) => p[n] || null);   // figures with painted sheets come when they are needed
-  const mHelden = await lade('helden'), mAxt = await lade('axt'), mBaustelle = await lade('baustelle'), mPatch = await lade('patch'); if (mHelden && mPatch) mHelden.held_patch = mPatch.held_patch; if (mHelden) { mHelden.held_ballast = ballastModell(); mHelden.held_chalk = chalkModell(); }   // + the prologue's site (werkzeuge/blender/baustelle.py)   // Funke's body for the shoulder view, the fire axe (werkzeuge/blender/axt.py)
+  const mHelden = await lade('helden'), mAxt = await lade('axt'), mAxthand = await lade('axthand'), mBaustelle = await lade('baustelle'), mPatch = await lade('patch'); if (mHelden && mPatch) mHelden.held_patch = mPatch.held_patch; if (mHelden) { mHelden.held_ballast = ballastModell(); mHelden.held_chalk = chalkModell(); }   // + the prologue's site (werkzeuge/blender/baustelle.py)   // Funke's body for the shoulder view, the fire axe (werkzeuge/blender/axt.py)
   const mKampf = mKampfAlt || mLegion ? { ...(mKampfAlt || {}), ...(mLegion || {}) } : null;
   const V = vorlagen();
   if (mStadt) for (const n in mStadt) V[n] = flach(mStadt[n]);
@@ -1483,18 +1483,20 @@ async function start() {
     return g;
   };
   gefecht.bild.extra = { axt: () => { const o = axtModell(); if (o) o.rotation.z = Math.PI / 2; return o; }, kaffee: () => { const t = ereignisse.kaffee && ereignisse.kaffee.teil && ereignisse.kaffee.teil.tasse; if (t) t.visible = false; return kaffeeTasse(); } };   // the pickup replaces the table's own mug
-  { const m = axtModell(); if (m) schuss.setzeAxtModell(m); } infBild.setzeAxt(() => axtModell());
+  { const m = axtModell(); if (m) schuss.setzeAxtModell(m, mAxthand && mAxthand.axthand ? alsObjekt(mAxthand.axthand, schuss.handStoff) : null); } infBild.setzeAxt(() => axtModell());
   ereignisse.w.bauModelle = mBaustelle; ereignisse.w.figurStoff = figurStoff;
   partnerbild.hole = async (n) => { const f = 'held_' + n; if ((n !== 'ori' && n !== 'chalk' && n !== 'button') || !mHelden || (mHelden[f] && (mHelden[f].haut || mHelden[f].baue && n === 'button'))) return null; if (n === 'button') { if (!await ladeButton(spaeter)) return null; mHelden[f] = buttonModell(false, 0); return true; } const b = await spaeter(n); if (b) { const m = await ladeGlb(b); mHelden[f] = m[f]; if (n === 'ori') mOri = m; } return b; };   // the painted figures load when their hero joins
   partnerbild.nutzeModelle(mHelden, figurStoff);   // the co-op partner as the real hero model (capsules without it)
-  let selbstFigur = null;
+  let selbstFigur = null, selbstAxt = null;
   if (mHelden && mHelden.held_funke) {
     selbstFigur = alsObjekt(mHelden.held_funke, figurStoff); selbstFigur.visible = false; scene.add(selbstFigur);
     const am = axtModell(), hand = selbstFigur.teil.arm_r;
+    if (am && selbstFigur.teil.axt) selbstFigur.teil.axt.visible = false;   // he has one axe: it is in his hand, not on his back
     const wa = selbstFigur.teil.waffe; if (wa) wa.visible = false;   // both hands are for the axe here
-    if (am && hand) { if (wa) am.position.copy(wa.position).sub(hand.position); else am.position.set(0, -0.7, 0.1); am.rotation.set(Math.PI / 2, 0, 0); hand.add(am); }
+    if (am && hand) { if (wa) am.position.copy(wa.position).sub(hand.position); else am.position.set(0, -0.7, 0.1); am.rotation.set(Math.PI / 2, 0, 0); hand.add(am); selbstAxt = am; }
     lohnbild.nimm(selbstFigur, geteilt, true);
   }
+  spiel.selbstfigur = () => ({ fig: selbstFigur, axt: selbstAxt });
   spiel.maleWaffe();
   const BAU_SPERRE = [77, 133].flatMap((z) => [-4.5, -1.5, 1.5, 4.5].map((x) => ({ x, z })));
   let waffe = 'gewehr', feuerAlt = false, axtGier = null, axtNick = null, duell = null, schulter = 0, weichBahn = null, axtGlut = 0;
@@ -1681,7 +1683,7 @@ async function start() {
   const valkyrieWurf = (L) => {
     if (!(FUNKE.hieb.valkyrie && L.f > 0 && lauf.platz && platz.wirfAxt)) return false;
     const h = brenner.hieb(L.f, L.art, 0); if (!h) return true;
-    kamera.getWorldDirection(_d); klang.schwung(true); platz.wirfAxt(h, kamera.position, _d); return true;
+    kamera.getWorldDirection(_d); klang.schwung(true); platz.wirfAxt(h, kamera.position, _d); schuss.axt.visible = false; return true;
   };
   // Die Klinge trifft einen Roboter: reißt Rüstung ab, zündet an. Liefert true, wenn die Rüstung bricht
   const axtTrifft = (g, h, d, lh, art) => {
@@ -1694,11 +1696,12 @@ async function start() {
     return r > 0 && g.ruestung <= 0;
   };
   // Zielen + V: die Axt fliegt, trifft Roboter oder Druckflasche und kommt zurück in die Hand
+  spiel.axtwurf = () => wurf.unterwegs;
   const wurfBild = new THREE.Group(); wurfBild.visible = false; scene.add(wurfBild);
   { const m = axtModell(); if (m) { m.rotation.x = Math.PI / 2; m.position.y = -0.35; wurfBild.add(m); } }
   const axtWurf = () => {
     const K = brenner.knall(), h = brenner.hieb(0, 'wurf'); if (!h) return;   // die Flasche platzt mit der Hitze, die die Klinge mitnimmt
-    kamera.getWorldDirection(_d); h.knall = K; wurf.wirf(_o.copy(kamera.position).addScaledVector(_d, 0.5), _d, h); funkeKlang.wurf();
+    kamera.getWorldDirection(_d); h.knall = K; wurf.wirf(_o.copy(kamera.position).addScaledVector(_d, 0.5), _d, h); schuss.axt.visible = false; funkeKlang.wurf();
     uebung.axt = (uebung.axt || 0) + 1;
   };
   const axtFlug = (dt) => {
@@ -2061,10 +2064,11 @@ async function start() {
     if (hiebLauf && istFunke && !ohneWaffe) {
       const L = hiebLauf; if (!mitAxt) duell = null;
       schuss.axtGlut(Math.round((L.getan && L.f > 0 && !brenner.weiss ? L.glut * Math.max(0, 1 - (L.schlag - 0.07) * 6) : Math.max(L.glut, mitAxt ? axtGlut * FUNKE.ueberhitzen.stufen : 0)) * 4) / 40);
-      schuss.axtHieb(L.art === 'wurf' ? 'oben' : L.art, L.t, L.schlag, L.f, L.erst); if (wurf.unterwegs) schuss.axt.visible = false;
+      schuss.axtHieb(L.art === 'wurf' ? 'oben' : L.art, L.t, L.schlag, L.f, L.erst);
       if (mitAxt) schuss.gelenk.visible = false;   // reine Axthaltung: kein Gewehr in der linken Hand
     }
     else if (!mitAxt) { duell = null; schuss.axtStellung(false); if (ohneWaffe) schuss.gelenk.visible = false; }
+    { const weg = wurf.unterwegs || !!(lauf.platz && platz.axtWeg); if (weg && schuss.axt) schuss.axt.visible = false; if (selbstAxt) selbstAxt.visible = !weg; }   // es gibt nur eine Axt: fliegt sie, ist die Hand leer
     if (blaster.laedt && !lud) { if (istFunke) funkeKlang.nachladen(blaster.dauer); else klang.nachladen(); }
     for (let k = 0; k < n; k++) {
       kamera.getWorldDirection(_d);
