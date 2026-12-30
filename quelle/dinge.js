@@ -6,6 +6,7 @@ export const ZIELE = {
   stoersender: { r: 0.7, h: 2.6 },
   sendemast: { r: 1.0, h: 8.5 },
   kapsel: { r: 1.3, h: 2.8 },
+  stahltuer: { r: 0.95, rx: 0.3, h: 2.8, nur: 'axt' },   // steel door across a shop door that looks east (Lockdown): only the axe opens it, life = strikes
   puppe: { r: 0.5, h: 1.9 },   // old Station 9 training dummy (prologue tutorial, Station 9 yard)
 };
 const NAH = 1.7;   // so nah muss der Held an einen Aufsammler heran
@@ -16,14 +17,16 @@ export class Dinge {
   objekt(art, x, z, leben) {
     const m = ZIELE[art] || ZIELE.stoersender;
     const d = { id: ++this.nr, ziel: true, art, x, z, leben, max: leben, getroffen: 0 };
-    d.kasten = { x0: x - m.r, x1: x + m.r, z0: z - m.r, z1: z + m.r, y0: 0, y1: m.h, ding: d.id };
+    d.kasten = { x0: x - (m.rx || m.r), x1: x + (m.rx || m.r), z0: z - m.r, z1: z + m.r, y0: 0, y1: m.h, ding: d.id };
     this.liste.push(d); this.kaesten.push(d.kasten); this.alle.set(d.id, d);
     return d.id;
   }
   lebt(id) { const d = this.alle.get(id); return !!d && !d.weg && d.leben > 0; }
-  treffe(id, schaden) {
-    const d = this.alle.get(id);
+  // art: what hit it ('axt'); things that only one tool opens shrug off the rest
+  treffe(id, schaden, art = '') {
+    const d = this.alle.get(id), nur = d && (ZIELE[d.art] || {}).nur;
     if (!d || !d.ziel || d.weg || d.leben <= 0) return;
+    if (nur && nur !== art) { d.getroffen = 0.15; if (!(d.haeltUhr > 0)) { d.haeltUhr = 3; this.e.push({ typ: 'haelt', ding: d }); } return; }
     d.leben -= schaden; d.getroffen = 0.15;
     if (d.leben <= 0) { d.leben = 0; this._weg(d); this.e.push({ typ: 'zerstoert', ding: d }); }
   }
@@ -36,6 +39,9 @@ export class Dinge {
     return d.id;
   }
   gesammelt(id) { const d = this.alle.get(id); return !!d && d.genommen; }
+
+  // taken away without a bang (a door that opens with another one)
+  entferne(id) { const d = this.alle.get(id); if (d && !d.weg) { this._weg(d); this.e.push({ typ: 'verfallen', ding: d }); } }
 
   _weg(d) {
     d.weg = true;
@@ -52,7 +58,7 @@ export class Dinge {
   schritt(sp, dt = 0) {
     const e = this.e; this.e = [];
     for (const d of this.liste.slice()) {
-      if (d.ziel) { d.getroffen = Math.max(0, d.getroffen - dt); continue; }
+      if (d.ziel) { d.getroffen = Math.max(0, d.getroffen - dt); if (d.haeltUhr > 0) d.haeltUhr -= dt; continue; }
       if (Math.hypot(d.x - sp.x, d.z - sp.z) < NAH && Math.abs(sp.y - (d.y || 0)) < (d.y ? 1.6 : 3)) { d.genommen = true; this._weg(d); e.push({ typ: 'gesammelt', ding: d }); continue; }
       if (d.rest > 0) { d.rest -= dt; if (d.rest <= 0) { this._weg(d); e.push({ typ: 'verfallen', ding: d }); } }
     }

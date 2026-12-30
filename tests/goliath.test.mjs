@@ -73,6 +73,12 @@ test('phase 3: retreats unhurt, opens the arena and a side route; slipping past 
   sp.x = 14; sp.z = -25; const e = lauf(A, sp, 0.3); assert.ok(e.some((x) => x.typ === 'umgangen')); assert.equal(s.gegner.length, 0); assert.ok(!e.some((x) => x.typ === 'tot'));
 });
 
+test('a planter in its way does not stop the retreat: it leaps over', () => {
+  const A = aufbau({ rueckzug: [0, -27], ausgang: [14, -25], waende: [{ x0: -5, x1: 5, z0: -21, z1: -19, y0: 0, y1: 1 }] }), { b, g } = A, sp = held(0, 0);
+  lauf(A, sp, 3); g.k.x = 0; g.k.z = -15; g.leben = g.max * 0.3; b.phase = 2;
+  const e = lauf(A, sp, 9); assert.ok(e.some((x) => x.typ === 'seitenroute')); assert.ok(Math.hypot(g.k.x, g.k.z + 27) < 2, JSON.stringify(g.k)); assert.ok(g.k.y < 0.1);
+});
+
 test('without places from a mission it still finds a way through phase 3', () => {
   const A = aufbau(), sp = held(0, 5); lauf(A, sp, 3); A.b.phase = 2; A.g.leben = A.g.max * 0.3; lauf(A, sp, 12);
   assert.ok(A.b.ausgang); assert.equal(A.b.phase, 3); assert.notEqual(A.b.zustand, 'rueckzug');

@@ -200,7 +200,7 @@ export class PlatzGast {
   constructor(d) {
     this.d = d; this.max0 = null; this.bake = null;
     const D = d.gefecht.dinge, treffe = D.treffe.bind(D);
-    D.treffe = (id, s) => { if (this.bake !== null && id === this.bake) d.sende({ t: 'bt', s }); return treffe(id, s); };
+    D.treffe = (id, s, ...r) => { if (this.bake !== null && id === this.bake) d.sende({ t: 'bt', s }); return treffe(id, s, ...r); };
   }
   nachricht(m) {
     const d = this.d;

@@ -72,7 +72,9 @@ export class Menue {
 
   // Texte im Hauptmenü
   haupt(d) {
-    $('i-kampagne').textContent = d.kampagne;
+    if ($('i-kampagne')) $('i-kampagne').textContent = d.kampagne;
+    if ($('i-lockdown') && d.lockdown) $('i-lockdown').textContent = d.lockdown;
+    if ($('b-lockdown-neu')) $('b-lockdown-neu').style.display = d.gesichert ? '' : 'none';
     if (d.platz) $('i-platz').textContent = d.platz;
     if (d.infinity) $('i-infinity').textContent = d.infinity;
   }

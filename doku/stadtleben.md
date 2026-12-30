@@ -28,6 +28,21 @@ Jede Marke bekommt ein eigenes Logo, eine Farbpalette, Werbeslogans, Produkte un
 | SECOND CHANCE | Versicherung | Because life happens. |
 | CLOUD NINE | Freizeitparks | Above everything. |
 
+### Markenauswahl für Brooklyn (30.12.2026)
+
+Justin hat eine zweite Liste geschickt (SUNBURST, BOLT, BIG AL’S, NIGHT OWL, METRO 9, HALO, PIGEON, BRICK & BEAN) und die Auswahl freigegeben, damit es nicht zu viele werden. In Brooklyn gelten genau **zwölf Marken**:
+
+FIZZ!, BOLT, BUNNY’S, BRICK & BEAN, NIGHT OWL, NIMBUS, RUSH, ORBIT, WAVE 44, METRO 9, THE DAILY PULSE, HELIOS.
+
+| Neu aus Liste 2 | Branche | Logo (Justin) | Slogan (Vorschlag) |
+|---|---|---|---|
+| BOLT | Energydrinks | Blauer Blitz | No sleep. No limits. |
+| NIGHT OWL | Convenience Store | Violette Eule | Open when you need us. |
+| METRO 9 | Nachrichtensender | Rote Neun | Your city. Your news. |
+
+**Gestrichen:** SUNBURST, BIG AL’S, PIGEON, HALO.
+**Für spätere Stadtteile vorgemerkt:** MOTORHEAD, TITAN, LUMEN, GOODBOY, SECOND CHANCE, CLOUD NINE (in `quelle/stadtleben_daten.js` als `MARKEN_SPAETER` und `PLAKATE_SPAETER`).
+
 ### Beispiel – FIZZ!
 
 Eine knallige türkis-pinke Getränkemarke mit einem überdrehten Maskottchen.

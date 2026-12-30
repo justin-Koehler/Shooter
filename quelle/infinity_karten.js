@@ -84,7 +84,7 @@ export function wendeKarten(B, { FUNKE: F, AXT: A, blaster, spieler }, basis) {
   Object.assign(blaster, { groesse: b.groesse + B.magazin, takt: b.takt / (1 + B.feuerrate), ladezeit: b.ladezeit * (1 + B.laden) });
   Object.assign(spieler, { laufTempo: s.laufTempo * (1 + B.tempo), rennTempo: s.rennTempo * (1 + B.tempo) });
   F.gewehr.schaden *= 1 + B.gewehr; F.gewehr.ladezeitHeiss *= 1 + B.laden; F.gewehr.prall.f += B.prall; F.gewehr.prall.max += B.winkel;
-  F.ueberhitzen.jeTreffer *= 1 + B.hitze;
+  F.ueberhitzen.jeSchuss *= 1 + B.hitze;
   F.rutschen.spur.dauer += 2 * B.spur; F.rutschen.spur.dps *= 1 + 0.5 * B.spur;
   F.weissglut.dauer += B.weiss; F.weissglut.reichweite += B.flammeWeit; F.weissglut.dps *= 1 + B.flamme;
   F.ablassen.basis *= 1 + B.ablassen; F.ablassen.jeStufe *= 1 + B.ablassen; F.ablassen.max *= 1 + B.ablassen; F.ablassen.rest += B.restglut;
