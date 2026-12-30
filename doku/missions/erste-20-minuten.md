@@ -15,7 +15,7 @@ Ein normaler Morgen. Sieben Sekunden. Jonas merkt, dass er Feuer trägt. Er häl
 | 7–9 | 02: verwüsteter Platz | Trümmer räumen, Menschen in die Wache schicken | Wache = Zuhause | Haltestelle brennt |
 | 9–11 | Feuer geht in Jonas, Axt glüht | ins Feuer greifen | **sein Erwachen** | „That should have hurt.“ |
 | 11–14 | Crawler, Kollegen mit Äxten an seiner Seite | erst Axt, dann Gewehr | **Ausweichen**, **Schmelzschlag**, **Schießen, Hitze** | „What were you?“ |
-| 14–15 | AEGIS-Durchsage, weiße Transporter, Sperre | zuhören | AEGIS sperrt ein | „Then we get people out ourselves.“ |
+| 14–15 | HELIOS Relief hilft, baut ein Zelt, dann Zaun, rote Augen, erster Schuss | mittragen, sich vor die Frau stellen, kämpfen | AEGIS sperrt ein | „Then we get people out ourselves.“ |
 | 15–17 | freie Stadt, Ruiz am Tisch, Sperre auf der Fulton Avenue | Karte öffnen, Sperre brechen, Verletzte durchbringen | Karte, Nebenziele, Vertrauen | jemand ruft über Funk |
 | 17–20 | 03 Lockdown: Voss befiehlt, Menschen zurückzulassen | die Bodega halten | Druckflasche, Weißglut | **der verweigerte Befehl** |
 
@@ -23,7 +23,7 @@ Ein normaler Morgen. Sieben Sekunden. Jonas merkt, dass er Feuer trägt. Er häl
 | Nr. | Lücke | V: Lösung | Wer |
 |---|---|---|---|
 | 1 | Der lange Startfilm spielt an einem Donnerstag mit anderer Zeit und Dauer als die Missionen (Drehbuch, „Was wegfällt“). Zwischensequenzen sind gestoppt | Beim ersten Start nur den kurzen Vorspann zeigen, Film bleibt aufrufbar | Justin entscheidet |
-| 2 | AEGIS kommt am Ende von 02 nur als Ton vor | Transporter fahren sichtbar auf den Platz, ein Zaun fährt aus, spielbar statt Film | Story, AI |
+| 2 | AEGIS kam am Ende von 02 nur als Ton vor | **gebaut**: Helfer, Zelt, Zaun, Umschwung | Story |
 | 3 | Nach 02 gibt es nur ein Banner und einen Tastenhinweis | Ein klares Ziel: die Sperre auf der Fulton Avenue, mit Funkruf von Ruiz und Markierung | Story |
 | 4 | Kein Missionsschritt erklärt Druckflasche oder Weißglut | je ein Moment, der sie braucht (Sperre, Bodega) | Story, Gameplay |
 | 5 | 02 endet mit drei Funksätzen zum Zuhören | mit Nr. 2 zusammenlegen, Spieler bleibt beweglich | Story |
