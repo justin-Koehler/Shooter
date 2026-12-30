@@ -29,7 +29,11 @@ def tief(f): import ori_kleid as O; return O.senke(f, HOCH)
 
 
 def heben(te, d=HOCH):
-    for t in te: t.P = t.P + A(0, 0, d); t.gold = [np.asarray(g) + A(0, 0, d) for g in t.gold if len(g)]
+    for t in te:
+        t.P = t.P + A(0, 0, d)
+        for k in ('leicht', 'felder'):
+            if hasattr(t, k): setattr(t, k, (getattr(t, k)[0] + A(0, 0, d), getattr(t, k)[1]))
+        t.gold = [np.asarray(g) + A(0, 0, d) for g in t.gold if len(g)]
     return te
 
 
@@ -46,13 +50,13 @@ def stoff(n):
 
 
 def mantel():
-    import ori_kleid as O; f = tief(O.Figur(S + 'koerper.npz')); ho = runter(lade('hose')); te, j = O.mantel(f, runter(lade('mantelgrund')), runter(lade('hemd')), ho); sichere('mantel', heben(te + O.schoss(f, ho, j)))
+    import ori_kleid as O, ori_mantel as N; sichere('mantel', heben(N.mantel(tief(O.Figur(S + 'koerper.npz')), runter(lade('hemd')), runter(lade('hose')))))
 
 
 def kram():
-    import ori_kram as O; f = O.Figur(S + 'koerper.npz'); J = f.J; ma = teile('mantel'); he, ho = runter(lade('hemd')), runter(lade('hose')); bahnen = heben([types.SimpleNamespace(P=t.P, T=t.T, gold=[]) for t in ma if t.name == 'bahn'], -HOCH); te = heben(O.hemd_teile(tief(f), he) + O.guertel(tief(f), he, ho, bahnen)) + O.haende(f) + O.stiefel(f)
-    te.append(O.klinge((J['index_02_r'] + J['thumb_03_r']) / 2 + A(0, .015, 0), (.10, -.92, -.30), (-1, 0, .25))); tu = next(t for t in ma if t.name == 'tuch1'); p = O.baum(tu.P, tu.T).ray_cast(Vector(J['upperarm_l'] + A(.045, -.005, .5)), Vector((0, 0, -1)))[0]
-    te += O.kranich(np.array(p) + A(0, 0, .026), .135, -58)
+    import ori_kram as O; f = O.Figur(S + 'koerper.npz'); J = f.J; ma = teile('mantel'); he, ho = runter(lade('hemd')), runter(lade('hose')); bahnen = heben([types.SimpleNamespace(P=t.P, T=t.T, gold=[]) for t in ma if t.name == 'bahn'], -HOCH); te = heben(O.hemd_teile(tief(f), he) + O.guertel(tief(f), he, ho, bahnen)) + O.haende(f) + O.stiefel(f) + O.beine(f, lade('hose'))
+    te.append(O.klinge((J['index_02_r'] + J['thumb_03_r']) / 2 + A(0, .015, 0), (.10, -.92, -.30), (-1, 0, .25))); tu = next(t for t in ma if t.name == 'tuch2'); p = O.baum(tu.P, tu.T).ray_cast(Vector(J['upperarm_l'] + A(.045, -.005, .5)), Vector((0, 0, -1)))[0]
+    te += O.kranich(np.array(p) + A(0, 0, .012), .135, -58)
     X, F = verfeinere(*lade('hose')); te.append(O.Teil('hose', *O.dick(X, F, .004, 'hose', 'hose'), budget=4200)); P, T = f.P, f.T; m = (P[T][:, :, 2].max(1) < .34) & (P[T][:, :, 2].min(1) > .12); u, i = np.unique(T[m], return_inverse=True); te.append(O.Teil('knoechel', P[u], i.reshape(-1, 3), 'haut', budget=300)); sichere('kram', te)
 
 
