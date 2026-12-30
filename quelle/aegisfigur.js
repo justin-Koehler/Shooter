@@ -6,23 +6,27 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const P = 0xe6e8ea, P2 = 0xb9c0c8, D = 0x2a2d33, S = 0x565e69, O = 0xff7a1f, ROT = 0xf04455, V = 0x5b2a8c, V2 = 0x2e1a52, VL = 0xa45cff;
-const PLATTE = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.12 });
+export const PLATTE = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.12 });
 PLATTE.defines.COMIC_FIGUR = 1;   // dark violet outlines (comic.js)
-const LEUCHT = new THREE.MeshBasicMaterial({ vertexColors: true }); LEUCHT.color.setRGB(2.3, 1.0, 1.9);
+export const LEUCHT = new THREE.MeshBasicMaterial({ vertexColors: true }); LEUCHT.color.setRGB(2.3, 1.0, 1.9);
 const KALT = 0x9fdcff, SCHWARZ = 0x23262d, RANG = 0xc9a24a;
 const _c = new THREE.Color();
 
+// how finely the parts are built: 0 close up, 1 from 12 m, 2 from 30 m (plain tapered boxes) – same joints, same colours
+let FEIN = 0;
+export const FIGUR_STUFEN = { mittel: 12, fern: 30, faktor: 1 };   // metres; faktor < 1 on weak machines (performance control): simpler figures sooner
+export const figurStufe = (w) => (w > FIGUR_STUFEN.fern * FIGUR_STUFEN.faktor ? 2 : w > FIGUR_STUFEN.mittel * FIGUR_STUFEN.faktor ? 1 : 0);
 // rounded box, tapered: oben / unten = [width factor, depth factor] at the top / bottom
 const kiste = (w, h, d, r = 0.04, oben = null, unten = null) => {
-  const g = new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.01, h / 2.01, d / 2.01)), p = g.attributes.position;
+  const g = FEIN === 2 ? new THREE.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, 2 - FEIN, Math.min(r, w / 2.01, h / 2.01, d / 2.01)), p = g.attributes.position;
   if (oben || unten) {
     for (let i = 0; i < p.count; i++) { const f = p.getY(i) / h + 0.5, a = oben || [1, 1], b = unten || [1, 1]; p.setX(i, p.getX(i) * (b[0] + (a[0] - b[0]) * f)); p.setZ(i, p.getZ(i) * (b[1] + (a[1] - b[1]) * f)); }
     g.computeVertexNormals();
   }
   return g;
 };
-const rohr = (r0, r1, l, n = 14) => new THREE.CylinderGeometry(r1, r0, l, n);
-const kugel = (r, sx = 1, sy = 1, sz = 1) => { const g = new THREE.SphereGeometry(r, 18, 12); g.scale(sx, sy, sz); return g; };
+const rohr = (r0, r1, l, n = 14) => new THREE.CylinderGeometry(r1, r0, l, [n, Math.min(n, 9), 5][FEIN]);
+const kugel = (r, sx = 1, sy = 1, sz = 1) => { const g = new THREE.SphereGeometry(r, [18, 10, 6][FEIN], [12, 7, 4][FEIN]); g.scale(sx, sy, sz); return g; };
 
 // a figure under construction: joints with a parent and a pivot, and the plates on each of them
 class Bau {
@@ -293,15 +297,55 @@ void main() {
   gl_FragColor = vec4( mix( vec3( 0.36, 0.68, 1.0 ), vec3( 1.1, 1.25, 1.4 ), clamp( linie * 0.5 + welle, 0.0, 1.0 ) ), clamp( al, 0.0, 0.9 ) );
 }` });
 
-export function aegisFigur(art) {
-  const F = FERTIG[art] || (FERTIG[art] = BAU[art]()), o = new THREE.Group(), T = o.teil = {};
+// One figure = one skinned mesh for the plates and one for the lamps: every joint is a bone, so 14 joints cost 2 draw calls, not 28
+// (and one in the shadow pass). A joint with visible = false collapses to a point. Only parts with a material of their own stay separate.
+const _m0 = new THREE.Matrix4(), NULL16 = new Float32Array(16);
+function haut(F, licht) {
+  const L = [], namen = Object.keys(F);
+  namen.forEach((n, i) => {
+    const g = licht ? (EIGEN(n) ? null : F[n].licht) : F[n].netz; if (!g) return;
+    const q = g.clone(), z = q.attributes.position.count, si = new Uint16Array(z * 4), sw = new Float32Array(z * 4);
+    for (let v = 0; v < z; v++) { si[v * 4] = i; sw[v * 4] = 1; }
+    q.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); q.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); L.push(q);
+  });
+  if (!L.length) return null;
+  return mergeGeometries(L);
+}
+const GANG = { hound: 1.9, crawler: 4.5, splinter: 2, drifter: 2 };
+const EIGEN = (n) => n === 'energie' || n === 'rippen' || n.startsWith('kern_');
+const HAUT = {}, FREI = {};
+const bauteile = (art, f) => { const K = art + f; if (!FERTIG[K]) { FEIN = f; FERTIG[K] = BAU[art](); FEIN = 0; } return FERTIG[K]; };
+export const hautVon = (art, f) => { const K = art + f; if (!HAUT[K]) { const F = bauteile(art, f); HAUT[K] = { netz: haut(F, false), licht: haut(F, true) }; } return HAUT[K]; };
+// a walk cycle as bone matrices, for the background army (armeebild.js): bilder × joints × 16 numbers
+export function gangBilder(art, bilder) {
+  const o = baueFigur(art), K = o.userData.knochen.bones, D = new Float32Array(bilder * K.length * 16), a = GANG[art] || 2.4;
+  const g = { nr: 0, art, a: { h: 2 }, az: 'marsch', at: 0, atVoll: 1, gang: 0, tempo: 3, leben: 1, sieht: false, kerne: null };
+  for (let f = 0; f < bilder; f++) { g.gang = f / bilder * 6.2832 / a; for (let i = 0; i < 3; i++) o.userData.pose(g, { feuer: 0 }, 1); o.updateMatrixWorld(true); K.forEach((b, i) => b.matrixWorld.toArray(D, (f * K.length + i) * 16)); }
+  o.userData.knochen.dispose(); return { daten: D, knochen: K.length, weg: 6.2832 / a };   // weg: metres per cycle
+}
+const sichtbar = (b, o) => { for (let j = b; j && j !== o; j = j.parent) if (!j.visible) return false; return true; };
+// fallen figures are put away and used again: nothing to build, nothing for the garbage collector
+export function aegisFigur(art) { const L = FREI[art]; if (!L || !L.length) return baueFigur(art); const o = L.pop(); o.userData.zurueck(); return o; }
+export function figurFrei(o) { const a = o.userData.vorrat; if (!a || o.userData.kernMat) return; const L = FREI[a] || (FREI[a] = []); if (L.length < 24 && !L.includes(o)) L.push(o); else if (!L.includes(o)) o.userData.knochen.dispose(); }
+// opt.einzeln: joints as single meshes (for tools that take a figure apart)
+function baueFigur(art) {
+  const F = bauteile(art, 0), o = new THREE.Group(), T = o.teil = {}, knochen = [];
   for (const [n, q] of Object.entries(F)) {
     const j = n === 'wurzel' ? o : new THREE.Group();
     if (j !== o) { j.position.set(...q.p); j.name = n; T[n] = j; (q.eltern === 'wurzel' ? o : T[q.eltern]).add(j); }
-    if (q.netz) { const m = new THREE.Mesh(q.netz, PLATTE); m.castShadow = true; m.receiveShadow = true; j.add(m); }
-    if (q.licht) { const m = n === 'energie' ? new THREE.Mesh(q.licht, o.userData.energie = ENERGIE()) : new THREE.Mesh(q.licht, n === 'rippen' ? (o.userData.rippen = LEUCHT.clone()) : n.startsWith('kern_') ? (o.userData.kernMat || (o.userData.kernMat = new THREE.MeshBasicMaterial({ color: 0xff7a1f }))) : LEUCHT); if (n === 'energie') m.userData.fest = true; j.add(m); }
+    knochen.push(j); j.userData.stuecke = () => [q.netz && new THREE.Mesh(q.netz, PLATTE), q.licht && n !== 'energie' && new THREE.Mesh(q.licht, LEUCHT)].filter(Boolean);   // for the wreck (physikbild.js)
+    if (q.licht && EIGEN(n)) { const m = n === 'energie' ? new THREE.Mesh(q.licht, o.userData.energie = ENERGIE()) : new THREE.Mesh(q.licht, n === 'rippen' ? (o.userData.rippen = LEUCHT.clone()) : n.startsWith('kern_') ? (o.userData.kernMat || (o.userData.kernMat = new THREE.MeshBasicMaterial({ color: 0xff7a1f }))) : LEUCHT); if (n === 'energie') m.userData.fest = true; j.add(m); }
   }
+  const H = hautVon(art, 0), sk = o.userData.knochen = new THREE.Skeleton(knochen, knochen.map(() => _m0));
+  sk.update = function () { const M = this.boneMatrices; this.bones.forEach((b, i) => { if (sichtbar(b, o)) b.matrixWorld.toArray(M, i * 16); else M.set(NULL16, i * 16); }); if (this.boneTexture) this.boneTexture.needsUpdate = true; };
+  const gr = art === 'goliath' ? 5 : 1.9;
+  for (const [g, mat] of [[H.netz, PLATTE], [H.licht, LEUCHT]]) if (g) { const m = new THREE.SkinnedMesh(g, mat); m.bind(sk, _m0); m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, gr / 2, 0), gr); m.castShadow = m.receiveShadow = mat === PLATTE; if (mat === PLATTE) o.userData.haut = m; else o.userData.lampen = m; o.add(m); }
+  o.userData.fein = 0;
+  o.userData.stufe = (f) => { if (f === o.userData.fein) return; o.userData.fein = f; const N = hautVon(art, f); o.userData.haut.geometry = N.netz; if (o.userData.lampen) o.userData.lampen.geometry = N.licht; };
   o.traverse((x) => { if (x.isMesh) x.userData.mat = x.material; });
+  const anfang = knochen.map((j) => j.position.clone());
+  o.userData.vorrat = art;
+  o.userData.zurueck = () => { zus.length = 0; o.userData.ist = {}; knochen.forEach((j, i) => { if (j !== o) j.position.copy(anfang[i]); j.rotation.set(0, 0, 0); j.scale.set(1, 1, 1); j.visible = true; }); o.traverse((x) => { if (x.isMesh && x.userData.mat) x.material = x.userData.mat; }); };
   o.userData.eigen = true; o.userData.ist = {};
   // flinches and stumbles lie on top of the pose: taken off again before the next one is worked out
   const zus = []; const dazu = (n, x, y, z) => { const j = T[n]; if (!j) return; j.rotation.x += x; j.rotation.y += y; j.rotation.z += z; zus.push([j, x, y, z]); };

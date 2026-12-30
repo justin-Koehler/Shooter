@@ -76,3 +76,20 @@ Grundlage ist das Sound- und Musikkonzept (`doku/sound-und-musik.md`), Abschnitt
 - **Offen.** Urteil eines Menschen zu Klang und Lautstärke, Musik für Ballast und Patch, eigene Bossstücke, Infinity-Eskalation, weitere Fassungen des Hauptthemas (Feuerwache, Fracture, Jazz, Finale).
 
 P1: Fracture-Klang (`quelle/fractureklang.js`: Bett, Glas, Impulse, kurz die normale Stadt direkt über einer Anomalie), Brooklyn-Einzelklänge von ihrer Seite plus Vögel, Fahrradklingel, Feuerleiter, Menü, Heldenwahl und Infinity-Karten (`quelle/menueklang.js`). Offen: Händler, Portale, Kartenfusion und Kartenseltenheiten gibt es im Spiel noch nicht, also auch keine Klänge dafür. Ungehört.
+
+## Gegner: Leistung und Fairness (30.12.)
+
+**Umgesetzt.** Drei Stufen der Gegnersimulation: aktive Gruppe mit voller KI, nachrückende Gruppe mit seltenerem Denken (20, 10, 5, 2 Hz nach Entfernung) und geteilten Laufwegen, Hintergrundarmee als gezeichnete Kolonne. Wer ankündigt, angreift oder getroffen wird, denkt immer in jedem Schritt. Figuren sind zusammengefasste Netze mit drei Detailstufen.
+
+| Messung (Rechenzeit in Node, Zeichnen im Browser auf „niedrig“) | vorher | nachher |
+|---|---|---|
+| Regeln je Schritt, 20 / 60 / 100 Gegner | 0,16 / 1,00 / 2,62 ms | 0,14 / 0,71 / 1,44 ms |
+| Zeichenaufrufe je Gegner | 14,9 | 2,5 |
+| Dreiecke je Gegner (20 im Bild) | 18.084 | 6.601 |
+| 96 Soldaten im Hintergrund | – | 8 Aufrufe, 77.000 Dreiecke |
+
+**Fairness, nur Funke, Karte Brooklyn, Automat mit echtem Schaden.** Mit den alten Schadenswerten (für 125 Leben) war es zu leicht. Der Schaden der AEGIS und Hollow richtet sich jetzt nach Leben und Panzer des Helden, die Gruppen der Patrouille sind größer. Danach vier ganze Patrouillen: mittlerer Automat 0 und 1 Niederlage, schwacher 0 und 1; am härtesten ist der Höhepunkt der zweiten Runde. Vor der Änderung an der Patrouille liefen alle 17 Runden ohne Niederlage.
+
+**Behoben.** Wer lange auf eine Wand oder den Kartenrand blickte, bekam keine neuen Gruppen; verirrte letzte Gegner konnten eine Runde festhalten.
+
+**Offen.** Ein Automat ist kein Mensch. Bildrate auf echten Geräten nicht gemessen. Einzelrunden nach der Schadensanpassung nicht noch einmal gemessen. Gäste im Koop sehen die Hintergrundarmee nicht.

@@ -13,7 +13,7 @@ export const DIREKTOR = {
   erkunden: 14, erkundenWeg: 25,      // quiet: until you walked this far (m) or this long (s)
   vorbereiten: 4,
   abstand: 5, abstandEng: 9,          // seconds between two groups; when it is tight
-  hoechst: 9,                         // cost on the field at once with plenty of room
+  hoechst: 11,                         // cost on the field at once with plenty of room
   eng: 0.65,                          // tension above this: nobody new while anyone is left
   rest: { angriff: 1.6, eskalation: 1, hoehepunkt: 0 },   // so much may be left when the next phase starts
   atem: 3,                            // between two phases

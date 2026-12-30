@@ -3,7 +3,7 @@
 // robot recovers. The picture (aegisbild.js) draws exactly these fields, so what you see is what the rules do.
 // Hooked into Schlacht (gegner.js); the old Steel Legion robots do not use any of this. Goliath: goliath.js.
 import { GRENZE } from './plan.js';
-import { SCHUETZEN, zufallIn, norm, blickZu, zu, ton, zieltGerade, frei, gerade, treffeSpieler, vonVorn, wahrnehmen, wegZiel, hinzu, deckungsPlatz, schuetzen, zieleAn, zieleUndFeuere } from './aegiskern.js';
+import { SCHUETZEN, zufallIn, norm, blickZu, zu, ton, zieltGerade, frei, gerade, treffeSpieler, vonVorn, wahrnehmen, denkTakt, wegZiel, hinzu, deckungsPlatz, schuetzen, zieleAn, zieleUndFeuere } from './aegiskern.js';
 import { ELITE_ARTEN, ELITE_DENKEN, eliteTreffer, gedaempft } from './elite.js';
 import { angst, ueberrascht, gefuehl, ABSPRACHE } from './absprache.js';
 import { HOLLOW_ARTEN, HOLLOW_DENKEN, hollowTreffer, hollowTod } from './hollow.js';
@@ -308,13 +308,21 @@ export function rissOrt(S, g, sp, extra) {
 }
 
 // --- one tick of one robot. Schlacht has already handled landing, stun, throws, fire and death.
+// Two parts: denke (perceive, decide, attack) runs less often the farther away it is; the body moves every tick.
 export function aegisSchritt(S, g, dt, sp, extra) {
+  const a = g.a, k = g.k, weit = Math.hypot(sp.x - k.x, sp.z - k.z) || 0.001;
+  g.denkUhr = (g.denkUhr ?? (g.nr % 7) * 0.013) + dt;
+  let m = g.schritt;
+  if (!m || g.az === undefined || S.tick - g.tickAlt > 1 || g.denkUhr >= denkTakt(g, weit) - 1e-4) { m = g.schritt = denke(S, g, Math.min(0.5, g.denkUhr), sp, extra, weit); g.denkUhr = 0; }
+  g.tickAlt = S.tick;
+  bewege(S, g, dt, m, extra);
+}
+function denke(S, g, dt, sp, extra, weit) {
   const a = g.a, k = g.k;
   if (g.az === undefined) { zu(g, 'neu', 0); g.feuerUhr = 0.8 + S.r() * 1.4; }
   else if (S.tick - g.tickAlt > 1) { if (g.az !== 'gebrochen') zu(g, g.art === 'bulwark' ? 'offen' : 'erholt', 0.4); g.riss = g.landung = g.wand = g.seil = g.strahl = null; g.salve = 0; g.feuerUhr = Math.max(g.feuerUhr, 0.6); }   // stunned or thrown: the attack is off
-  g.tickAlt = S.tick; g.at -= dt;
+  g.at -= dt;
   if (g.schildBlitz > 0) g.schildBlitz -= dt;
-  const weit = Math.hypot(sp.x - k.x, sp.z - k.z) || 0.001;
   wahrnehmen(S, g, dt, sp, weit);
   if (g.zuck && (g.zuck.t -= dt) <= 0) g.zuck = null;
   if (g.verwirrt > 0) g.verwirrt -= dt; if (g.umUhr2 > 0) g.umUhr2 -= dt;
@@ -325,7 +333,19 @@ export function aegisSchritt(S, g, dt, sp, extra) {
   const m = ge || (g.az === 'wankt' ? { vx: Math.cos(g.nr + g.at * 9) * 1.2, vz: Math.sin(g.nr + g.at * 9) * 1.2, schaut: g.gier } : DENKEN[g.art](S, g, dt, sp, extra, weit));
   if (!zieltGerade(g)) g.salve = 0;
   g.hoch = g.duckt ? a.geduckt : 0;
-  // --- move
+  // room between bodies
+  let ax = 0, az = 0;
+  if (!m.luft && !g.fest) for (const o of S.gegner) {
+    if (o === g || o.a.flug || o.a.schwarm) continue;
+    const x = k.x - o.k.x, z = k.z - o.k.z, soll = a.r + o.a.r + 0.25; if (x > soll || x < -soll || z > soll || z < -soll) continue;
+    const d = Math.hypot(x, z);
+    if (d < soll) { const q = (soll - d) / soll * 5; if (d > 1e-4) { ax += x / d * q; az += z / d * q; } else { ax += Math.cos(g.nr) * 2; az += Math.sin(g.nr) * 2; } }
+  }
+  g.abX = ax; g.abZ = az;
+  return m;
+}
+function bewege(S, g, dt, m, extra) {
+  const a = g.a, k = g.k;
   let { vx, vz } = m;
   const f = (g.tempoF || 1) * (S.klug ? 1.12 : 1) * (1 - 0.6 * (g.eis || 0));
   if (!m.luft) {
@@ -336,11 +356,7 @@ export function aegisSchritt(S, g, dt, sp, extra) {
     if (will > 1 && g.tempo < will * 0.25) g.klemmt = (g.klemmt || 0) + dt; else g.klemmt = 0;
     if (g.klemmt > 0.35 && !a.flug) { g.klemmt = 0; g.umUhr = 0.7; g.um = S.r() < 0.5 ? 1 : -1; if (g.stelle && (g.fehlweg = (g.fehlweg || 0) + 1) > 2) { g.stelle = null; g.fehlweg = 0; } }
     if (g.umUhr > 0 && will > 0.1) { g.umUhr -= dt; const x = vx; vx = vx * 0.3 - vz * g.um; vz = vz * 0.3 + x * g.um; }
-    for (const o of S.gegner) {
-      if (o === g || o.a.flug || o.a.schwarm || g.fest) continue;
-      const ax = k.x - o.k.x, az = k.z - o.k.z, d = Math.hypot(ax, az), soll = a.r + o.a.r + 0.25;
-      if (d < soll) { const q = (soll - d) / soll * 5; if (d > 1e-4) { vx += ax / d * q; vz += az / d * q; } else { vx += Math.cos(g.nr) * 2; vz += Math.sin(g.nr) * 2; } }
-    }
+    vx += g.abX; vz += g.abZ;
     if (g.schub) { vx += g.schub.x; vz += g.schub.z; if ((g.schub.t -= dt) <= 0) g.schub = null; }
     if (g.fest) vx = vz = 0;
   }

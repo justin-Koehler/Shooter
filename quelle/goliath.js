@@ -79,7 +79,7 @@ export class Goliath {
     this.vorab.push({ typ: 'ton', art: 'boss_' + art, g });
   }
   _erhole(t) { const a = this.angriff; this.angriff = { art: a.art, A: a.A, schritt: 'erholung', t }; this.haltung = Math.min(100, this.haltung + GOLIATH.hitze[this.phase]); }
-  _trifftSpieler(schaden, art) { this.e.push({ typ: 'spielerTreffer', schaden: schaden * this.s.staerke, art, x: this.g.k.x, z: this.g.k.z }); }
+  _trifftSpieler(schaden, art) { this.e.push({ typ: 'spielerTreffer', schaden: schaden * this.s.staerke * (this.s.mass || 1), art, x: this.g.k.x, z: this.g.k.z }); }
   // free metres straight ahead (a wall or a pillar ends the ram)
   _bahn(w, lang) {
     const k = this.g.k, t = this.s.raum.strahl(k.x, k.y + 1.2, k.z, -Math.sin(w), 0, -Math.cos(w), lang, this.s._extra);
