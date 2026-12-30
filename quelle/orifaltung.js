@@ -1,13 +1,14 @@
-// Oris Ritual in der Heldenauswahl: ein Blatt aus 72 Dreiecken nimmt nacheinander die Gestalt von Kranich, Bogen und neuem Tier an.
+// Oris Ritual in der Heldenauswahl: ein Blatt aus 150 Dreiecken (vor der Kamera: 72) nimmt nacheinander die Gestalt von Kranich, Bogen und neuem Tier an.
 // Jede Gestalt ist eine Liste von Dreiecken; zwischen zwei Gestalten klappt jedes Dreieck einzeln um, von innen nach außen, mit goldenen Falzen.
 import * as THREE from 'three';
 import { Blatt, FORM, WEISS, CREME, ROT, DUNKELROT, GOLD } from './oripapier.js';
+import { senForm } from './orisen.js';
 
-const N = 72, klemm = (x) => Math.max(0, Math.min(1, x)), ein = (x) => { x = klemm(x); return x * x * (3 - 2 * x); }, fenster = (t, a, b, c, d) => ein((t - a) / (b - a)) * ein((d - t) / (d - c));
+const klemm = (x) => Math.max(0, Math.min(1, x)), ein = (x) => { x = klemm(x); return x * x * (3 - 2 * x); }, fenster = (t, a, b, c, d) => ein((t - a) / (b - a)) * ein((d - t) / (d - c));
 const v3 = (p, i) => new THREE.Vector3(p[i], p[i + 1], p[i + 2]);
 
 // Geometrie → N Dreiecke [a, b, c, farben, schlag]; zu wenige: die größten werden an der längsten Seite geteilt
-function zerlege(geo, mass, drehe = 0) {
+function zerlege(geo, mass, drehe = 0, N = 72) {
   const P = geo.attributes.position.array, C = geo.attributes.color.array, W = geo.attributes.fluegel.array, L = [];
   for (let i = 0; i < W.length; i += 3) L.push([0, 1, 2].map((k) => ({ p: v3(P, (i + k) * 3).applyAxisAngle(OBEN, drehe).multiplyScalar(mass), c: v3(C, (i + k) * 3), w: W[i + k] * mass })));
   const fl = (d) => d[1].p.clone().sub(d[0].p).cross(d[2].p.clone().sub(d[0].p)).length(), mitte = (a, b) => ({ p: a.p.clone().lerp(b.p, 0.5), c: a.c.clone().lerp(b.c, 0.5), w: (a.w + b.w) / 2 });
@@ -28,16 +29,20 @@ const koi = () => new Blatt()      // Fisch, schwimmt nach −z; schlag = Schwan
 const fuchs = () => { const b = new Blatt(), setze = (g, x, y, z, m = 1) => { const p = g.attributes.position.array, c = g.attributes.color.array; for (let i = 0; i < p.length; i += 3) { b.p.push(p[i] * m + x, p[i + 1] * m + y, p[i + 2] * m + z); b.c.push(c[i], c[i + 1], c[i + 2]); } for (let i = 0; i < p.length / 3; i++) b.w.push(0); };
   setze(FORM.fuchsleib(), 0, 0, 0); setze(FORM.fuchskopf(), 0, 0.56, -0.34, 1.15); setze(FORM.fuchsschwanz(), 0, 0.46, 0.28, 1.1); for (const [x, z] of [[-0.08, -0.2], [0.08, -0.2], [-0.08, 0.26], [0.08, 0.26]]) setze(FORM.fuchsbein(), x, 0.4, z); return b.fertig(); };
 
+export const SEN_GROSS = 0.3, SEN_HOCH = 0.045;
+// Sen selbst, ausgebreitet, so groß wie auf Oris Schulter; je weiter außen am Flügel, desto weiter der Schlag
+const sen = () => { const g = senForm(), p = g.morphAttributes.position[0].array, w = new Float32Array(p.length / 3); for (let i = 0; i < w.length; i++) { w[i] = Math.max(0, Math.abs(p[i * 3]) - 0.14) * 0.3; for (let k = 0; k < 3; k++) p[i * 3 + k] = p[i * 3 + k] * SEN_GROSS + (k === 1 ? SEN_HOCH : 0); } g.setAttribute('position', g.morphAttributes.position[0]); g.setAttribute('fluegel', new THREE.BufferAttribute(w, 1)); return g; };
+
 // nah: vor der Kamera statt auf der Bühne der Heldenauswahl
 export class Faltding {
   constructor(nah = false) {
+    const N = this.N = nah ? 72 : 150, teile = (g, m, d) => zerlege(g, m, d, N);
     const g = this.geo = new THREE.BufferGeometry(); this.p = new Float32Array(N * 9); this.c = new Float32Array(N * 9);
     g.setAttribute('position', new THREE.BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(N * 9), 3)); g.setAttribute('color', new THREE.BufferAttribute(this.c, 3));
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, side: THREE.DoubleSide, flatShading: true }); m.defines.COMIC_FIGUR = 1; if (!nah) m.defines.COMIC_BUEHNE = 1; m.defines.COMIC_GLATT = 1;
     this.netz = new THREE.Mesh(g, m); this.netz.castShadow = true; this.netz.frustumCulled = false; const idx = []; for (let i = 0; i < N * 3; i += 3) idx.push(i, i + 1, i + 1, i + 2, i + 2, i);
     const lg = new THREE.BufferGeometry(); lg.setAttribute('position', g.attributes.position); lg.setIndex(idx); this.linie = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: new THREE.Color(1.5, 0.72, 0.14), transparent: true, opacity: 0, depthWrite: false })); this.linie.frustumCulled = false; this.netz.add(this.linie);
-    const S = 0.2; this.form = { bogen: zerlege(bogen(), S), kranich: zerlege(FORM.kranich(), S * 1.05, Math.PI), falter: zerlege(falter(), S, Math.PI), koi: zerlege(koi(), S, Math.PI), fuchs: zerlege(fuchs(), S * 0.95, Math.PI), flieger: zerlege(FORM.flieger(), 0.13), drache: zerlege(FORM.drachenkopf(), 0.1) };
-    for (const d of this.form.kranich) for (const e of d) { const h = (e.c.x + e.c.y + e.c.z) / 3; e.c.set(0.62 * h + 0.06, 0.035 * h + 0.008, 0.022 * h + 0.008); }   // der Kranich ist rot
+    const S = 0.2; this.form = { bogen: teile(bogen(), S), kranich: teile(sen(), 1, Math.PI), falter: teile(falter(), S, Math.PI), koi: teile(koi(), S, Math.PI), fuchs: teile(fuchs(), S * 0.95, Math.PI), flieger: teile(FORM.flieger(), 0.13), drache: teile(FORM.drachenkopf(), 0.1) };
     // jedes Dreieck der Gestalt sucht sich das nächste freie im Bogen
     const schwer = (d) => d[0].p.clone().add(d[1].p).add(d[2].p).divideScalar(3), B = this.form.bogen;
     for (const n of ['kranich', 'falter', 'koi', 'fuchs', 'flieger', 'drache']) { const frei = this.form[n].map((d) => [schwer(d), d]); this.form[n] = B.map((b) => { const s = schwer(b); let k = 0, best = 1e9; frei.forEach(([q], i) => { const e = Math.hypot(q.x * 1.6 - s.x, (q.z + q.y * 0.4) * 1.3 - s.z); if (e < best) { best = e; k = i; } }); return frei.splice(k, 1)[0][1]; }); }
@@ -46,7 +51,7 @@ export class Faltding {
   // Gestalt a → b (u 0..1), schlag: Flügel, welle: Bogen biegt sich
   zeige(a, b, u, schlag = 0, welle = 0, t = 0) {
     const A = this.form[a], B = this.form[b], p = this.p, c = this.c; let i = 0;
-    for (let k = 0; k < N; k++) {
+    for (let k = 0; k < this.N; k++) {
       const s = ein(u * 1.7 - 0.7 * klemm(b === 'bogen' ? 1 - this.weite[k] : this.weite[k])), bauch = Math.sin(Math.PI * s) * 0.035;
       for (let e = 0; e < 3; e++, i += 3) { const x = A[k][e], y = B[k][e], w = x.w * (1 - s) + y.w * s; p[i] = x.p.x + (y.p.x - x.p.x) * s; p[i + 1] = x.p.y + (y.p.y - x.p.y) * s + bauch + w * schlag; p[i + 2] = x.p.z + (y.p.z - x.p.z) * s; if (welle) p[i + 1] += welle * 0.012 * Math.sin(p[i] * 22 + p[i + 2] * 14 + t * 2.6); c[i] = x.c.x + (y.c.x - x.c.x) * s; c[i + 1] = x.c.y + (y.c.y - x.c.y) * s; c[i + 2] = x.c.z + (y.c.z - x.c.z) * s; }
     }

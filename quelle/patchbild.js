@@ -5,6 +5,7 @@ import { SYMBOL } from './hudzeichen.js';
 import { alsObjekt } from './modelle.js';
 import { PATCH, ARTEN_G, WAHL } from './patch.js';
 import { Display } from './patchgesicht.js';
+import { Patchanzeige } from './patchanzeige.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), _a = V(), _b = V(), _c = V(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _s = V(), OBEN = V(0, 1, 0), VORN = V(0, 0, 1);
 const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), MINT = 0x42f5be, ORANGE = 0xff7a1f;
@@ -82,6 +83,8 @@ export class Patchbild {
     // ---- in der Hand
     this.nah = new THREE.Group(); this.nah.visible = false; schuss.gelenk.add(this.nah);
     if (modelle.patch_waffe) { this.waffe = patchObjekt(modelle.patch_waffe); this.waffe.rotation.y = Math.PI / 2; this.waffe.scale.setScalar(0.74); this.waffe.position.set(0.035, 0.0, -0.02); this.nah.add(this.waffe); const s = this.waffe.teil.schlitten; this.schlittenX = s ? s.position.x : 0; this.magY = this.waffe.teil.magazin ? this.waffe.teil.magazin.position.y : 0; }
+    // ---- linker Unterarm mit der Anzeige; die gegossene linke Hand am Nagler entfällt dafür
+    this.armNah = new THREE.Group(); this.armNah.visible = false; schuss.halter.add(this.armNah); if (this.waffe && this.waffe.teil.hand_l) this.waffe.teil.hand_l.visible = false; this.anz = new Patchanzeige({ waffe: this.waffe, arm: this.armNah, stoff: patchStoff });
     // ---- Mech-Arme vor der Kamera
     this.mechNah = new THREE.Group(); this.mechNah.visible = false; schuss.halter.add(this.mechNah); this.mechTeil = {};
     if (modelle.patch_mech) for (const n of ['minigun', 'raketen']) {
@@ -117,7 +120,7 @@ export class Patchbild {
     const u = { uLeben: { value: 1 }, uZeit: { value: 0 }, uTreffer: { value: 0 }, uAn: { value: 0 }, uFarbe: { value: new THREE.Color(MINT) }, uOrt: { value: V(0, 1, 0) } };
     const m = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 20, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.ShaderMaterial({ ...KUPPEL, uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide })); m.renderOrder = 5; return m;
   }
-  zeige(an) { this.an = an; this.nah.visible = an; this.mechNah.visible = this.cockpit.visible = false; this.welt.visible = an; if (!an) { this.auswahl(false); this.vorschau(null); this.naegel.length = 0; for (const id of [...this.figuren.keys()]) this.geraetWeg({ id }); } this.P.hidden = !an; }
+  zeige(an) { this.an = an; this.anz.vergiss(); this.nah.visible = an; this.mechNah.visible = this.cockpit.visible = this.armNah.visible = false; this.welt.visible = an; if (!an) { this.auswahl(false); this.vorschau(null); this.naegel.length = 0; for (const id of [...this.figuren.keys()]) this.geraetWeg({ id }); } this.P.hidden = !an; }
 
   // ---------- Schuss
   mundung(kamera, ziel) {
@@ -197,7 +200,7 @@ export class Patchbild {
     o.position.set(x, y, z); o.rotation.y = gier + Math.PI; this.welt.add(o); this.fallen.push({ o, t: 0 });
   }
 
-  // Das Cockpit lebt: Hebel folgen der Bewegung, Zeiger dem Druck, Akkus der Restzeit, das Bäumchen schaukelt, der Monitor zeigt Patchs Laune
+  // Das Cockpit lebt: Hebel folgen der Bewegung, Zeiger der Panzerung, Akkus der Restzeit, das Bäumchen schaukelt, der Monitor zeigt Patchs Laune
   _cockpit(dt, z) {
     const C = this.cStoff, T = C && C.teil; if (!T) return; const t = this.zeit, B = z.bau, s = z.spieler, W = this.wackel, K = this.schuss.kamera, f = Math.min(dt, 0.05);
     this.cockpit.scale.x = klemm(K.aspect / (16 / 9), 0.62, 1.6);
@@ -208,7 +211,7 @@ export class Patchbild {
     this.hebel[0] += (klemm(vor / 7, -1, 1) - this.hebel[0]) * Math.min(1, 9 * f); this.hebel[1] += (klemm(seit / 7 - dg * 6, -1, 1) - this.hebel[1]) * Math.min(1, 9 * f);
     if (T.hebel_l) T.hebel_l.rotation.set(0.10 * this.hebel[0], 0, 0.07 * this.hebel[1]); if (T.hebel_r) T.hebel_r.rotation.set(0.08 * this.hebel[0] - 0.02 * this.kick, 0, 0.09 * this.hebel[1]);
     const l = B.leben / B.max; if (this.cLeben !== undefined && B.leben < this.cLeben - 0.5) this.cSchreck = Math.min(1.6, this.cSchreck + 0.35 + (this.cLeben - B.leben) / 60); else if (B.leben > this.cLeben + 0.05 && l < 0.98) this.cFroh = 0.7; this.cLeben = B.leben; this.cSchreck = Math.max(0, this.cSchreck - dt); this.cFroh -= dt;
-    this.zeiger += (klemm(0.12 + 0.5 * this.lauf + 0.25 * geht + 0.12 * Math.sin(t * 23) * this.lauf + 0.3 * ruck) - this.zeiger) * Math.min(1, 6 * f); if (T.zeiger) T.zeiger.rotation.z = (215 - 250 * this.zeiger) * Math.PI / 180;
+    this.zeiger += (klemm(l) - this.zeiger) * Math.min(1, 6 * f); if (T.zeiger) T.zeiger.rotation.z = (215 - 250 * this.zeiger) * Math.PI / 180;
     const rest = klemm(B.rest / PATCH.mech.dauer) * 3; for (let i = 1; i < 4; i++) { const a = T['akku' + i]; if (!a) continue; const v = klemm(rest - (3 - i)); a.visible = v > 0.01 && !(rest < 0.6 && Math.sin(t * 18) < 0); a.scale.y = Math.max(0.02, v); }
     const not = l < 0.35 || rest < 0.75, takt = Math.sin(t * 9); if (T.warn_l) T.warn_l.visible = (not && takt > 0) || this.cSchreck > 0.5; if (T.warn_r) T.warn_r.visible = (not && takt < 0) || this.cSchreck > 0.5;
     for (const a of ARTEN_G) if (T['mod_' + a]) T['mod_' + a].visible = this.module.has(a);
@@ -219,10 +222,10 @@ export class Patchbild {
   schritt(dt, z) {
     this.zeit += dt; const t = this.zeit, M = z.bau.aktiv, W = this.waffe, k = z.kamera;
     this.kick = Math.max(0, this.kick - dt * 14); this.blitz = Math.max(0, this.blitz - dt * 16);
-    this.schuss.lcdSichtbar(false); this.nah.visible = this.an && !M; this.mechNah.visible = this.an && M && this.schuss.gelenk.visible; this.cockpit.visible = this.mechNah.visible; if (this.cockpit.visible) this._cockpit(dt, z);
+    this.schuss.lcdSichtbar(false); this.nah.visible = this.an && !M; this.armNah.visible = this.nah.visible && this.schuss.gelenk.visible; if (M) this.anz.vergiss(); else this.anz.schritt(dt, { nagler: z.nagler, geraete: z.geraete, bau: z.bau, haftet: z.haftet, leben: z.leben, repariert: z.freude, ruhig: z.ruhig, bewegt: z.feuert || z.spieler.tempo > 0.5 }); this.mechNah.visible = this.an && M && this.schuss.gelenk.visible; this.cockpit.visible = this.mechNah.visible; if (this.cockpit.visible) this._cockpit(dt, z);
     if (W) {
       const T = W.teil, f = z.nagler.fortschritt, g = (a, b) => { const q = klemm((f - a) / (b - a)); return q * q * (3 - 2 * q); }, raus = f > 0 ? g(0.06, 0.3) * (1 - g(0.5, 0.78)) : 0;
-      if (T.schlitten) T.schlitten.position.x = this.schlittenX - 0.03 * this.kick - (f > 0.82 && f < 0.95 ? 0.03 : 0); if (T.magazin) { T.magazin.position.y = this.magY - raus * 0.34; T.magazin.visible = raus < 0.93; } if (T.hand_l) T.hand_l.position.y = -raus * 0.3;
+      if (T.schlitten) T.schlitten.position.x = this.schlittenX - 0.03 * this.kick - (f > 0.82 && f < 0.95 ? 0.03 : 0); if (T.magazin) { T.magazin.position.y = this.magY - raus * 0.34; T.magazin.visible = raus < 0.93; } 
     }
     this.lauf += ((M && z.feuert ? 1 : 0) - this.lauf) * Math.min(1, 5 * dt);
     if (M) {

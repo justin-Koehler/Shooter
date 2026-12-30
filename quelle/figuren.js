@@ -42,15 +42,18 @@ function andere() {
   ANDERE = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); ANDERE.wrapS = ANDERE.wrapT = THREE.RepeatWrapping; ANDERE.minFilter = THREE.LinearMipmapLinearFilter; ANDERE.magFilter = THREE.LinearFilter; ANDERE.generateMipmaps = true; ANDERE.needsUpdate = true; return ANDERE;
 }
 export const FIGUR_ZEIT = { value: 0 };
+// Schaden am Körper statt Balken (Justin): 0 heil, 1 Risse, 2 Löcher und Ruß, 3 fast besiegt; Hollow zählen ab 5. Der Wert je Gegner steckt in
+// einem zusätzlichen Knochen ohne Gewicht (aegisfigur.js, haut und sk.update), so bleibt es ein Stoff für alle. RISSE: Stärke der Risse; Ori zeigt eigene Knicke
+export const RISSE = { value: 1 };
 
 // Surface of the plates: roughness and metal per part, hand-painted unevenness, chipped edges. Works on the figure's own rest position,
 // so the paint stays on the plate when it moves. Close by only: beyond 14 m the picture stays calm.
 // The Hollow's violet plates carry a magenta light that creeps round every shard, so the figure reads against dark ground.
 // Roughness 4/255 (material 'riss') marks a window: behind it lie three layers at different depths that slide against each other.
 export function plattenShader(s) {
-  s.uniforms.tAndere = { value: andere() }; s.uniforms.uFigurZeit = FIGUR_ZEIT;
-  s.vertexShader = 'attribute vec3 aStoff; varying vec3 vStoff; varying vec3 vRuhe; varying vec3 vMitte;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vStoff = aStoff; vRuhe = position; vMitte = modelViewMatrix[3].xyz;');
-  s.fragmentShader = `varying vec3 vStoff; varying vec3 vRuhe; varying vec3 vMitte; uniform sampler2D tAndere; uniform float uFigurZeit;
+  s.uniforms.tAndere = { value: andere() }; s.uniforms.uFigurZeit = FIGUR_ZEIT; s.uniforms.uRisse = RISSE;
+  s.vertexShader = 'attribute vec3 aStoff; varying vec3 vStoff; varying vec3 vRuhe; varying vec3 vMitte, vBruch; varying float vSchaden;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vSchaden = 0.0; vBruch = position;\n#ifdef USE_SKINNING\n vSchaden = boneMatY[0][0]; vBruch += skinIndex.x * vec3( 0.73, 1.31, 0.47 );\n#endif\n vStoff = aStoff; vRuhe = position; vMitte = modelViewMatrix[3].xyz;');
+  s.fragmentShader = `varying vec3 vStoff; varying vec3 vRuhe; varying vec3 vMitte; varying float vSchaden; varying vec3 vBruch; uniform sampler2D tAndere; uniform float uFigurZeit, uRisse;
 vec3 fgAndere( vec3 farbe, vec3 n, vec3 ort ) {
  vec3 p = - ort, r = normalize( p ), z = vec3( viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2] );
  vec2 q = p.xy - vMitte.xy, s = r.xy / max( 0.35, - r.z ), b = vec2( atan( z.x, z.z ) / 6.2832, - z.y * 0.5 );
@@ -63,7 +66,10 @@ vec3 fgAndere( vec3 farbe, vec3 n, vec3 ort ) {
 }
 float fgHash( vec3 p ) { p = fract( p * 0.3183099 + 0.1 ); p *= 17.0; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }
 float fgRausch( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( mix( fgHash( i ), fgHash( i + vec3( 1, 0, 0 ) ), f.x ), mix( fgHash( i + vec3( 0, 1, 0 ) ), fgHash( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( fgHash( i + vec3( 0, 0, 1 ) ), fgHash( i + vec3( 1, 0, 1 ) ), f.x ), mix( fgHash( i + vec3( 0, 1, 1 ) ), fgHash( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }
+// Rauschen ohne Glättung: seine Höhenlinien sind fast gerade, wie Sprünge in einer Platte
+float fgEckig( vec3 x ) { vec3 i = floor( x ), f = fract( x ); return mix( mix( mix( fgHash( i ), fgHash( i + vec3( 1, 0, 0 ) ), f.x ), mix( fgHash( i + vec3( 0, 1, 0 ) ), fgHash( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( fgHash( i + vec3( 0, 0, 1 ) ), fgHash( i + vec3( 1, 0, 1 ) ), f.x ), mix( fgHash( i + vec3( 0, 1, 1 ) ), fgHash( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }
 ` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+ float fgGlut = 0.0, fgLoch = 0.0, fgSprung = 0.0, fgHollow = step( 4.0, vSchaden );
  float fgAlt = step( vStoff.x, 0.03 ), fgNah = ( 1.0 - smoothstep( 8.0, 14.0, length( vViewPosition ) ) ) * ( 1.0 - fgAlt ); bool fgRiss = vStoff.x > 0.004 && vStoff.x < 0.03; vec3 fgFarbe = diffuseColor.rgb; if ( fgRiss ) diffuseColor.rgb = vec3( 0.0 );
  if ( fgNah > 0.0 ) {
   float pinsel = fgRausch( vRuhe * vec3( 34.0, 9.0, 34.0 ) ) * 0.6 + fgRausch( vRuhe * 11.0 + 7.0 ) * 0.4;
@@ -75,5 +81,19 @@ float fgRausch( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.
   diffuseColor.rgb *= 1.0 + 0.3 * fgNah * smoothstep( 0.55, 0.7, vStoff.z ) * step( 0.42, fgRausch( vRuhe * 9.0 + 30.0 ) );
   float hell = dot( diffuseColor.rgb, vec3( 0.33 ) ), ab = smoothstep( 0.72, 0.98, vStoff.z ) * smoothstep( 0.7, 0.76, fgRausch( vRuhe * 95.0 ) * 0.55 + fgRausch( vRuhe * 21.0 + 3.0 ) * 0.5 );
   diffuseColor.rgb = mix( diffuseColor.rgb, hell > 0.25 ? vec3( 0.11, 0.12, 0.16 ) : vec3( 0.42, 0.45, 0.5 ), ab * 0.8 * fgNah );
- }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n if ( vStoff.x > 0.001 ) roughnessFactor = fgRiss ? 1.0 : vStoff.x;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n { float fgK = 1.0 - abs( dot( normal, normalize( vViewPosition ) ) ); if ( ! fgRiss && fgFarbe.b > fgFarbe.g * 2.2 && fgFarbe.r > fgFarbe.g * 1.4 ) totalEmissiveRadiance += vec3( 1.0, 0.1, 0.6 ) * smoothstep( 0.56, 0.62, fgK ) * 0.75 + vec3( 0.3, 0.05, 0.6 ) * smoothstep( 0.36, 0.42, fgK ) * 0.16; }\n if ( fgRiss ) totalEmissiveRadiance += fgAndere( fgFarbe, normal, vViewPosition );').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n if ( vStoff.x > 0.001 ) metalnessFactor = vStoff.y;');
+ }
+ float fgS = vSchaden - 5.0 * fgHollow;
+ if ( fgS > 0.02 && ! fgRiss ) {
+  float weit = length( vViewPosition ), wo = fgRausch( vBruch * 3.1 + 4.0 ), a = abs( fgEckig( vBruch * 6.5 + 2.0 ) - 0.5 ), b = abs( fgEckig( vBruch * 10.0 + 11.0 ) - 0.52 );
+  float da = min( fgS, 1.0 ), breit = 0.017 + 0.009 * fgS + 0.0014 * weit, ort = smoothstep( 0.62 - 0.15 * fgS, 0.5 - 0.15 * fgS, wo );   // fern breiter, damit man sie auf 15 m liest
+  fgSprung = da * uRisse * max( ( 1.0 - smoothstep( breit, breit * 1.5, a ) ) * ort, ( 1.0 - smoothstep( breit, breit * 1.5, b ) ) * ort * clamp( fgS - 0.6, 0.0, 1.0 ) );
+  float kratz = smoothstep( 0.74, 0.8, fgRausch( vec3( vBruch.x * 9.0 + vBruch.y * 26.0, vBruch.y * 9.0 - vBruch.x * 30.0, vBruch.z * 40.0 ) ) ) * da;
+  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.13, 0.12, 0.17 ), kratz * 0.75 * ( 1.0 - fgHollow ) );
+  float mehr = clamp( fgS - 1.0, 0.0, 1.0 ) + 0.75 * clamp( fgS - 2.0, 0.0, 1.0 ), russ = smoothstep( 0.72, 0.42, fgRausch( vBruch * 4.3 + 21.0 ) ) * mehr; diffuseColor.rgb *= 1.0 - 0.62 * min( 1.0, russ );
+  float l = fgEckig( vBruch * 4.4 + 31.0 ) + 0.12 * ( fgEckig( vBruch * 13.0 ) - 0.5 ), g = 0.335 + 0.065 * ( mehr - 1.0 ); fgLoch = step( l, g ) * step( 0.5, mehr );   // hier fehlt die Platte: Rippen und Dunkel
+  diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * 1.3 + 0.12, step( l, g + 0.022 ) * step( 0.5, mehr ) * ( 1.0 - fgHollow ) );
+  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.035, 0.03, 0.06 ) + vec3( 0.10, 0.10, 0.14 ) * step( 0.55, fract( vBruch.y * 42.0 + vBruch.x * 9.0 ) ), fgLoch );
+  fgGlut = smoothstep( g - 0.1, g - 0.17, l ) * clamp( fgS - 2.0, 0.0, 1.0 );   // unter 20 %: tief innen glüht es
+  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.03, 0.02, 0.055 ), fgSprung * ( 1.0 - fgLoch ) );
+ }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n if ( vStoff.x > 0.001 ) roughnessFactor = fgRiss ? 1.0 : vStoff.x;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n { float fgK = 1.0 - abs( dot( normal, normalize( vViewPosition ) ) ); if ( ! fgRiss && fgFarbe.b > fgFarbe.g * 2.2 && fgFarbe.r > fgFarbe.g * 1.4 ) totalEmissiveRadiance += vec3( 1.0, 0.1, 0.6 ) * smoothstep( 0.56, 0.62, fgK ) * 0.75 + vec3( 0.3, 0.05, 0.6 ) * smoothstep( 0.36, 0.42, fgK ) * 0.16; }\n if ( fgHollow > 0.5 ) totalEmissiveRadiance += vec3( 0.75, 0.16, 1.5 ) * max( fgSprung, fgLoch * 0.8 ); else totalEmissiveRadiance += vec3( 0.75, 0.13, 0.02 ) * fgGlut;\n if ( fgRiss ) totalEmissiveRadiance += fgAndere( fgFarbe, normal, vViewPosition );').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n if ( vStoff.x > 0.001 ) metalnessFactor = vStoff.y;');
 }
