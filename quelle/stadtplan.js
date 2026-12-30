@@ -106,7 +106,7 @@ export function stadtplan() {
   for (const [x0, x1, z0, z1] of platten()) kaesten.push({ x0, x1, z0, z1, y0: -1, y1: BORD_S, tritt: true });
   // the edge of the map and the water: nobody falls in
   const G = GRENZE_S, w = (x0, x1, z0, z1) => kaesten.push({ x0, x1, z0, z1, y0: -2, y1: 12, rand: true });
-  w(G.x0 - 1, G.x0, G.z0, G.z1); w(G.x0, G.x1, G.z0 - 1, G.z0); w(G.x0, 150, G.z1, G.z1 + 1); w(G.x1, G.x1 + 1, G.z0, -205); w(250, 330, -205, -204); w(250, 251, -205, -80); w(57.4, 250, -80, -79); w(150, 151, 127, 380); w(57.4, 150, 127, 128); w(57.4, 58.4, -80, 128);
+  w(G.x0 - 1, G.x0, G.z0, G.z1); w(G.x0, G.x1, G.z0 - 1, G.z0); w(G.x0, 150, G.z1, G.z1 + 1); w(G.x1, G.x1 + 1, G.z0, -205); w(250, 330, -205, -204); w(250, 251, -205, -80); w(57.4, 250, -80, -79); for (const [a, b] of [[127, 276], [278.2, 295], [297.2, 333], [335.2, 380]]) w(150, 151, a, b); w(57.4, 150, 127, 128); w(57.4, 58.4, -80, 128);
   const haken = [], knoten = {}, kanten = [], k = (x0, x1, z0, z1, y0, y1, extra = {}) => { kaesten.push({ x0, x1, z0, z1, y0, y1, ...extra }); }, schraeg = (x, z, w, t, a, y0, y1, extra = {}) => { kaesten.push(schraegerKasten(x, z, w, t, -a, y0, y1, extra)); };   // a: rotation.y
   for (const T of TEILE) if (T.plan) T.plan({ k, schraeg, haken, knoten, kanten });
   return (_s = { haeuser, dinge, kaesten, haken, knoten, kanten, bloecke: BLOECKE, anzahl: kern + 3 });
