@@ -9,7 +9,7 @@ export const ORI = {
   falten: { abklingen: 10, weit: 24, winkel: 0.14, zahl: 2, nah: 5, dauer: 0.45, gross: 0.25, abLeben: 250 },
   kranich: { je: 1, schaden: 90, radius: 0, tempo: 17, weit: 45, dauer: 9 },
   feder: 2,   // Federleicht (19:13): so schnell fällt er höchstens, solange er wirft
-  drache: { dauer: 6, dps: 110, breit: 4, jeZiel: 550, knall: 100, knallR: 5, lang: 18, tempo: 17, wende: 2.6 },
+  drache: { dauer: 6, dps: 320, breit: 4, jeZiel: 1700, knall: 320, knallR: 5, lang: 18, tempo: 17, wende: 2.6 },
   karte: { brieftaube: 0, sturm: 0, endlos: 0 },   // Schalter für Infinity (Heldenblatt, Abschnitt 12). Alles 0 = ohne Karten
   jung: { dauer: 5, tempo: 13, dps: 90, nah: 1.3, je: 5, hoechstens: 3, laenge: 3 },   // Unendliche Faltung: der kleine Papierdrache (eigen)
   ladung: 1900,   // so viel Schaden füllt SENBAZURU

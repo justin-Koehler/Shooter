@@ -41,7 +41,7 @@ fs.mkdirSync(path.join(wurzel, 'tests/bilder'), { recursive: true });
 let schlecht = 0; const pruef = (was, ok, mehr = '') => { if (!ok) schlecht++; console.log(ok ? 'ok  ' : 'FEHL', was, mehr); };
 
 let r = await s.evaluate(() => { laufe(0.5); const S = __spiel, k = S.spieler.k; return { held: S.heldId, h: k.h, leben: S.gefecht.held.max, x: k.x, z: k.z }; });
-pruef('Button steht im Spiel', r.held === 'button' && r.h === 2.2 && r.leben === 750, JSON.stringify(r)); await bild('01_start');
+pruef('Button steht im Spiel', r.held === 'button' && r.h === 2.2 && r.leben === 1500, JSON.stringify(r)); await bild('01_start');
 r = await s.evaluate(() => { const S = __spiel, L = S.gefecht.stelleAuf('trooper', { weit: 3.2, ruhig: true }); laufe(0.4); const g = window.__g = L[0]; g.leben = g.max = 900; schau(g.k.x, g.k.y + 1.2, g.k.z); laufe(1.4, { feuer: true }); return { l: g.leben, lad: P().b.ladung }; });
 pruef('Tatzen treffen und laden die Ulti', r.l < 900 && r.lad > 0, JSON.stringify(r)); await s.evaluate(() => { schau(__g.k.x, __g.k.y + 1.2, __g.k.z); laufe(0.45); laufe(0.2, { feuer: true }); }); await bild('02_tatze');
 r = await s.evaluate(() => { const S = __spiel, H = S.gefecht.held; H.leben = H.max; P().b.neu(false); H.schutz = 0; const f = P().b.fuell; H.schaden(40); return { l: H.max - H.leben, f: f - P().b.fuell }; });
@@ -59,6 +59,6 @@ r = await s.evaluate(() => { const S = __spiel, k = S.spieler.k; k.y += 7; laufe
 r = await s.evaluate(() => { const S = __spiel; S.gefecht.stelleAuf(['trooper', 'hound', 'trooper'], { weit: 9, ruhig: true }); P().b.lade(9999); druck('super'); laufe(0.75); return { an: P().b.aktiv, h: S.spieler.k.h }; }); await bild('08_wachsen');
 r = await s.evaluate(() => { const S = __spiel; S.spieler.nick = -0.25; laufe(1.3, { feuer: true }); return { an: P().b.aktiv, h: S.spieler.k.h, auge: S.spieler.augeY - S.spieler.k.y }; }); pruef('fünf Meter groß', r.an && r.h > 3, JSON.stringify(r)); await bild('09_riese');
 r = await s.evaluate(() => { const S = __spiel; laufe(9.5); return { an: P().b.aktiv, h: S.spieler.k.h }; }); pruef('wieder klein', !r.an && r.h <= 2.2, JSON.stringify(r));
-r = await s.evaluate(() => { const S = __spiel, H = S.gefecht.held; P().b.fuell = 300; H.schaden(9999); for (let i = 0; i < 8; i++) { H.leben = Math.min(H.leben, 1); H.schaden(9999); } laufe(0.5); return { tot: H.tot, sperre: S.spieler.gesperrt }; }); pruef('kann fallen', r.tot, JSON.stringify(r));
+r = await s.evaluate(() => { const S = __spiel, H = S.gefecht.held; P().b.fuell = 600; H.schaden(9999); for (let i = 0; i < 8; i++) { H.leben = Math.min(H.leben, 1); H.schaden(9999); } laufe(0.5); return { tot: H.tot, sperre: S.spieler.gesperrt }; }); pruef('kann fallen', r.tot, JSON.stringify(r));
 const HELL = await hell(); pruef('Bild ist nicht schwarz', HELL > 5, HELL);
 console.log(schlecht ? `${schlecht} FEHLER` : 'alles gut', fehler.length ? fehler.slice(0, 5) : ''); await b.close(); srv.close(); process.exit(schlecht || fehler.length ? 1 : 0);
