@@ -377,31 +377,43 @@ body.szene:not(.szene-frei) #hud { visibility: hidden; } body.szene:not(.szene-f
 #szene-start.da span { animation: szenestart 1.8s ease-in-out infinite alternate; } @keyframes szenestart { from { opacity: 0.45; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #szene *, #szene-start * { transition: none !important; animation: none !important; } }
 /* ---------- Chalk: Zeichenfläche, Farbvorrat, Schnellauswahl (chalkbild.js) ---------- */
-#hud.held-chalk #super { display: none; }   /* Masterpiece kommt nach dem Prototyp */
-#chalk { position: absolute; left: 45.5%; bottom: 18px; transform: translateX(-50%); width: 300px; color: #fff; pointer-events: none; font-family: var(--schrift); }
+#hud.held-chalk #super { display: none; }   /* dafür Doodles Gesicht neben dem Farbbalken */
+.c-doodle { position: absolute; left: 100%; bottom: -8px; width: 46px; height: 46px; margin-left: 8px; } .c-doodle div { position: absolute; inset: 0; opacity: 0.4; } .c-doodle .c-voll { opacity: 1; clip-path: inset(calc(100% - var(--q, 0%)) -6px -6px -6px); }
+.c-doodle svg { width: 100%; height: 100%; overflow: visible; fill: none; stroke: #fff; stroke-width: 4.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px rgba(10, 8, 20, 0.9)); } .c-doodle .c-voll .kr { stroke: #ffc931; } .c-doodle .c-voll .ge { stroke: #ff5fa8; }
+.c-doodle small { position: absolute; right: -9px; bottom: -4px; padding: 0 4px; border-radius: 3px; background: #ffc931; color: #17132c; font: 800 11px/14px var(--schrift); opacity: 0; } .c-doodle.bereit small { opacity: 1; } .c-doodle.bereit { animation: c-doodle 0.9s ease-in-out infinite; } .c-doodle.da { transform: scale(1.18) rotate(-4deg); }
+.c-doodle[hidden], .c-lebt[hidden] { display: none; }
+/* Solange Doodle da ist: sein Gesicht lebt mit, der Ring zeigt die Restzeit */
+.c-lebt { position: absolute; left: 100%; bottom: -14px; width: 78px; height: 78px; margin-left: 8px; filter: drop-shadow(0 2px 3px rgba(10, 8, 20, 0.8)); animation: c-wabbel 0.5s steps(3) infinite alternate; } .c-lebt svg { width: 100%; height: 100%; overflow: visible; stroke: #17132c; stroke-width: 3.4; stroke-linejoin: round; stroke-linecap: round; }
+.c-lebt .r0, .c-lebt .r { fill: rgba(23, 19, 44, 0.55); stroke-width: 6; } .c-lebt .r { fill: none; stroke: #2fd6c8; stroke-width: 7; transform: rotate(-90deg); transform-origin: 50px 54px; } .c-lebt .ko { fill: #ff5fa8; } .c-lebt .kr { fill: #ffc931; } .c-lebt circle { fill: #f6efdd; } .c-lebt .p { fill: #17132c; stroke: none; } .c-lebt .b1, .c-lebt .b2 { fill: none; stroke-width: 6; } .c-lebt .m { fill: #3a1230; } .c-lebt .z { fill: #f6efdd; stroke-width: 1.6; }
+.c-lebt g, .c-lebt path { transform-box: fill-box; transform-origin: center; transition: transform 0.12s; } .c-lebt .kr { animation: c-krone 0.7s ease-in-out infinite alternate; } .c-lebt b { position: absolute; right: -10px; bottom: -4px; min-width: 24px; padding: 1px 4px; box-sizing: border-box; border-radius: 4px; background: #ffc931; color: #17132c; text-align: center; font: italic 900 19px/21px var(--schrift); }
+.c-lebt.schrei .mu { transform: scale(1, 1.18); } .c-lebt.schrei .a2, .c-lebt.neugierig .a2, .c-lebt.froh .a2 { transform: scale(1.25); } .c-lebt.spaeht .a1, .c-lebt.spaeht .a2, .c-lebt.sieg .a1, .c-lebt.sieg .a2 { transform: scale(1, 0.4); } .c-lebt.treffer .a1 { transform: scale(0.6); } .c-lebt.treffer .a2 { transform: scale(1.5) rotate(120deg); } .c-lebt.angst .p { transform: scale(0.5); } .c-lebt.angst .mu, .c-lebt.traurig .mu { transform: scale(0.8, -0.6); } .c-lebt.angst .b1, .c-lebt.traurig .b1 { transform: rotate(-40deg); } .c-lebt.angst .b2, .c-lebt.traurig .b2 { transform: rotate(40deg); } .c-lebt.knapp .r { stroke: #ff5fa8; } .c-lebt.knapp b { animation: c-doodle 0.5s infinite; }
+@keyframes c-wabbel { to { transform: rotate(2.5deg) scale(1.03); } } @keyframes c-krone { from { transform: translateY(1px) rotate(-5deg); } to { transform: translateY(-4px) rotate(6deg); } }
+body.handy .c-doodle, body.handy .c-lebt { display: none; }   /* dort zeigt der Knopf SUPER die Ladung */
+@keyframes c-doodle { 50% { transform: scale(1.22) rotate(5deg); } }
+#chalk { position: absolute; left: 45.5%; bottom: 22px; transform: translateX(-50%); width: 300px; color: #fff; pointer-events: none; font-family: var(--schrift); }
 #chalk[hidden], #hud:not(.held-chalk) #chalk, body.film #chalk, #chalk-malen[hidden], #hud:not(.held-chalk) #chalk-malen, body.film #chalk-malen { display: none; }
-.c-karten { display: flex; gap: 8px; justify-content: center; }
-#chalk button { position: relative; flex: 1; padding: 5px 0 4px; border: 0; background: none; color: #fff; font-family: inherit; text-align: center; transition: opacity 0.15s, transform 0.1s; }
-#chalk button svg { width: 30px; height: 30px; fill: none; stroke: var(--c); stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px rgba(10, 8, 20, 0.8)); }
-#chalk button b { display: block; font: italic 800 14px/1 var(--schrift); letter-spacing: 0.06em; text-shadow: 0 1px 3px #000; } #chalk button small { font: 700 12px/1.3 var(--schrift); opacity: 0.8; text-shadow: 0 1px 3px #000; }
-#chalk button i { position: absolute; left: 9px; top: 2px; font: 800 11px/15px var(--schrift); font-style: normal; min-width: 15px; border-radius: 3px; background: #fff; color: #141022; }
-#chalk button.arm { opacity: 0.42; } #chalk button.an { transform: translateY(-5px) scale(1.14); } #chalk button.leer { animation: c-leer 0.3s; }
+/* Im Kampf klein und ruhig, beim Zeichnen groß mit Namen */
+.c-karten { display: flex; gap: 2px; justify-content: center; transform-origin: 50% 100%; transform: scale(0.86); opacity: 0.92; transition: transform 0.14s cubic-bezier(0.2, 1.6, 0.4, 1), opacity 0.14s; } #chalk.malt .c-karten { transform: scale(1.12) translateY(-6px); opacity: 1; }
+#chalk button { position: relative; flex: 0 0 64px; padding: 5px 0 2px; border: 0; background: none; color: #fff; font-family: inherit; text-align: center; transition: opacity 0.15s, transform 0.1s; }
+#chalk button svg { position: relative; width: 36px; height: 36px; fill: none; stroke: var(--c); stroke-width: 3.8; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px rgba(10, 8, 20, 0.85)); }
+#chalk button b { display: block; height: 0; opacity: 0; overflow: visible; font: italic 800 14px/1 var(--schrift); letter-spacing: 0.06em; text-shadow: 0 1px 3px #000; transition: opacity 0.12s; } #chalk.malt button b { height: 14px; opacity: 1; }
+#chalk button small { display: block; font: italic 800 17px/1 var(--schrift); text-shadow: 0 1px 3px #000; } #chalk button i { display: none; }
+#chalk button em { position: absolute; left: 8px; top: -1px; width: 48px; height: 48px; border-radius: 50%; opacity: 0; background: conic-gradient(var(--c) var(--r, 0%), rgba(13, 16, 32, 0.5) 0); -webkit-mask: radial-gradient(closest-side, transparent 84%, #000 88%); mask: radial-gradient(closest-side, transparent 84%, #000 88%); } #chalk button.steht em { opacity: 1; }
+#chalk button.arm { opacity: 0.38; } #chalk button.an { transform: translateY(-5px) scale(1.16); } #chalk button.leer { animation: c-leer 0.3s; }
 @keyframes c-leer { 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-4px); } }
-.c-farbe { position: relative; height: 13px; margin-top: 4px; background: rgba(13, 16, 32, 0.6); transform: skewX(-18deg); }
-.c-farbe u { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #2fd6c8 0 45%, #ff5fa8 45% 75%, #ffc931 75%); background-size: 300px 100%; }
-.c-farbe b { position: absolute; left: -34px; top: -4px; transform: skewX(18deg); font: italic 800 19px/1 var(--schrift); text-shadow: 0 1px 3px #000; }
-.c-farbe span { position: absolute; left: calc(100% + 12px); top: -8px; display: flex; gap: 5px; transform: skewX(18deg); }
-.c-farbe span i { width: 26px; height: 26px; border-radius: 50%; padding: 3px; box-sizing: border-box; background: conic-gradient(var(--c, transparent) var(--r, 0%), rgba(13, 16, 32, 0.6) 0); } .c-farbe span svg { display: block; width: 20px; height: 20px; border-radius: 50%; background: #171329; fill: none; stroke: var(--c); stroke-width: 4; }
-#chalk p { margin: 5px 0 0; height: 13px; text-align: center; font: 600 11px/13px var(--schrift); letter-spacing: 0.08em; opacity: 0.75; text-shadow: 0 1px 3px #000; }
+/* Farbvorrat: ein Pinselstrich, der kürzer wird */
+.c-farbe { position: relative; height: 26px; margin-top: 3px; background: var(--pinsel-leer) 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 1px 2px rgba(10, 8, 20, 0.7)); }
+.c-farbe u { position: absolute; inset: 0; background: var(--pinsel) 0 0 / 300px 100% no-repeat; clip-path: polygon(0 0, var(--w, 100%) 0, calc(var(--w, 100%) - 9px) 14%, calc(var(--w, 100%) - 2px) 27%, calc(var(--w, 100%) - 14px) 41%, calc(var(--w, 100%) - 3px) 55%, calc(var(--w, 100%) - 11px) 70%, calc(var(--w, 100%) - 1px) 82%, calc(var(--w, 100%) - 8px) 100%, 0 100%); }
+#chalk p { margin: 5px 0 0; height: 13px; text-align: center; font: 600 11px/13px var(--schrift); letter-spacing: 0.08em; opacity: 0.75; text-shadow: 0 1px 3px #000; } #chalk.ohne-probe p { display: none; }
 #chalk-malen { position: absolute; left: 50%; top: 50%; width: 440px; height: 440px; margin: -220px 0 0 -220px; pointer-events: none; }
 #chalk-malen canvas { width: 100%; height: 100%; } #chalk-malen.malt { background: radial-gradient(closest-side, rgba(20, 16, 34, 0.3), rgba(20, 16, 34, 0.16) 70%, transparent); border-radius: 50%; }
 #chalk-malen b { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; font: italic 900 30px/1 var(--schrift); letter-spacing: 0.04em; text-shadow: 0 2px 0 #141022, 0 0 8px #141022; } #chalk-malen b.arm { opacity: 0.45; text-decoration: line-through; }
 #chalk-malen.fertig { animation: c-fertig 0.28s ease-in forwards; } #chalk-malen.daneben { animation: c-daneben 0.28s forwards; }
 @keyframes c-fertig { to { transform: scale(0.25); opacity: 0; } } @keyframes c-daneben { 30% { transform: translateX(-10px); } 60% { transform: translateX(8px); } to { transform: translateY(26px); opacity: 0; } }
 #hud.held-chalk:has(#chalk-malen.malt:not([hidden])) #kreuz i { opacity: 0; }
-body.handy #chalk { width: 250px; bottom: max(4px, env(safe-area-inset-bottom)); } body.handy #chalk button { pointer-events: auto; } body.handy #chalk p { display: none; }
+body.handy .c-farbe u { background-size: 250px 100%; } body.handy #chalk { width: 250px; bottom: max(4px, env(safe-area-inset-bottom)); } body.handy #chalk button { pointer-events: auto; } body.handy #chalk p { display: none; }
 /* Handy: Chalk hat weder Axt noch Ultimate; das Farbfeld macht dem DRAW-Knopf Platz */
-body.handy #hud.held-chalk #t-wechsel, body.handy:has(#hud.held-chalk) #t-wechsel, body.handy #hud.held-chalk #t-super, body.handy:has(#hud.held-chalk) #t-super { display: none !important; }
+body.handy #hud.held-chalk #t-wechsel, body.handy:has(#hud.held-chalk) #t-wechsel { display: none !important; }
 body.handy #chalk { left: 43.5%; transform: translateX(-50%) scale(0.8); transform-origin: 50% 100%; }
 body.handy #chalk button i { display: none; }
 /* ---------- Ori: chosen shape, shape choice, crease marks at the crosshair (oribild.js) ---------- */
