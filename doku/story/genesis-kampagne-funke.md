@@ -98,7 +98,7 @@ Brooklyn ist eine zusammenhängende Semi-Open-World von etwa 600 × 600 Metern m
 | Downtown | Neon, Dächer, vertikale Kämpfe. Sophies Wohnung (ONE LAST DELIVERY), „Das Konzert, das niemals stattfand“, Zeitrennen über die Dächer. |
 | Ground Zero | Schwebende Gebäude, Zentrum der Fracture in Brooklyn. „Der verschwundene Pizzabote“ endet hier; nach Mission 15 Endgame-Gebiet. |
 
-⚠ Die Missionen 05 bis 16 spielen in Manhattan (Chinatown, Broadway, Central Park, Grand Central, Empire State Building, Forschungskomplex). Sie liegen außerhalb der offenen Welt. Vorschlag (C): Man startet sie über die Funkzentrale der Wache als eigene, lineare Karten und kehrt danach nach Brooklyn zurück. Ground Zero ist das Tor dorthin.
+⚠ Die Missionen 05 bis 16 spielen in Manhattan (Chinatown, Broadway, Central Park, Grand Central, Empire State Building, Forschungskomplex). Sie liegen außerhalb der offenen Welt. Arbeitsstand (C, von Justin noch nicht bestätigt): Man startet sie über die Funkzentrale der Wache als eigene, lineare Karten und kehrt danach nach Brooklyn zurück. Ground Zero ist das Tor dorthin.
 
 **Stabilität der Viertel.** Stabil, Angespannt, Umkämpft, Instabil, Kollaps. Story-Missionen setzen den Zustand (C): Nach Mission 02 ist Station 9 umkämpft, nach Mission 03 angespannt, nach Mission 08 kippt die ganze Stadt Richtung Kollaps, im Ende Restoration oder Liberation wird alles stabil. Der Coffee Shop an der Kreuzung öffnet wieder, wenn Station 9 stabil ist, und der Besitzer erkennt Funke wieder.
 
