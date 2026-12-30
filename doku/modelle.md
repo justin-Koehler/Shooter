@@ -36,3 +36,16 @@ Alle Modelle entstehen aus Python-Skripten in `werkzeuge/blender/` (Blender 5.3 
 
 - Eigene Entwürfe. Keine Marken, Logos, Schriftzüge, keine Nachbauten bekannter Figuren oder Fahrzeuge.
 - Dreiecks-Obergrenzen stehen beim jeweiligen Modell; `_lod1` ist die sparsame Fassung für die Ferne und fürs Handy.
+
+
+## PANTHEON · Neue Modelle
+
+Die drei ersten Helden erhalten getrennte, ausdrucksstarke Silhouetten. Ricochet trägt eine kurze orange Jacke und ein cremefarbenes Gewehr mit sechs blauen Zellen. Ballast hat einen breiten dunkelblauen Anzug mit gelben Schutzplatten, drei Rotoren und einer Kinderzeichnung. Patch ist etwa 1,20 m groß und besitzt einen runden cremeweißen Körper, orange Paneele und ein Display.
+
+- Modellteile mit klaren Gelenkpunkten für Nachladen, Rotoren, Seil, Magnetfüße und Mech-Aufbau versehen.
+- Für Ego-Ansicht und Außenansicht getrennte Anforderungen prüfen. Mündung, Handposition und Trefferposition als benannte Punkte exportieren.
+- AEGIS-Soldaten, Hounds und Goliath anhand ihrer Rollen unterscheiden. Goliaths Kühlung und Schild benötigen sichtbare Zustände.
+- Wiederholte Straßenteile instanzieren. Für Entfernung und mobile Geräte geeignete Detailstufen erstellen und die Dreiecksbudgets im Test erfassen.
+- Nach Export mit `npm run bauen` das Modellpaket erzeugen. Vorschau, Achsen, Kollision und Laufzeitdarstellung prüfen. Die konkreten Blender-Werkzeuge und vorhandenen Materialnamen beim Ergänzen neuer Modelle beibehalten.
+
+Das [Brooklyn-Zielbild](bilder/pantheon-brooklyn-zielbild.jpg) und der [Report](../Report.md) beschreiben die visuelle Richtung.

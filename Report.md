@@ -1,14 +1,29 @@
 # PANTHEON · Genesis
 ## Design- und Umbaubericht für Shooter
 
-**Stand 30.12.2026 · Entwurf 1 für den Brooklyn-Umbau**  
-[Umsetzung in Anweisungen.md](Anweisungen.md) · [Geprüfte Ausgangsversion b4a5fb9](https://github.com/justin-Koehler/Shooter/tree/b4a5fb9126c5b49620d4156b4ebfc6e042e3a161) · [Zielbild in voller Größe](doku/bilder/pantheon-brooklyn-zielbild.jpg)
+**Stand 30.12.2026 · Fassung 2 für den Brooklyn-Umbau**  
+[Missionsbuch mit 16 ausgearbeiteten Einsätzen](doku/story/genesis-missionen.md) · [Umsetzung in Anweisungen.md](Anweisungen.md) · [Geprüfte Ausgangsversion b4a5fb9](https://github.com/justin-Koehler/Shooter/tree/b4a5fb9126c5b49620d4156b4ebfc6e042e3a161) · [Zielbild in voller Größe](doku/bilder/pantheon-brooklyn-zielbild.jpg)
 
 ![Konzept aus Ricochets Sicht. Ballast links auf der Straße, Patch rechts am Stahlpfeiler, eine AEGIS-Sperre unter der schwebenden Bahn.](doku/bilder/pantheon-brooklyn-zielbild.jpg)
 
 Das Bild ist die künstlerische Referenz, kein Bildschirmfoto des Builds. Die zentrale Szene erklärt das Spiel in einem Blick. Ballast braucht die Kurve und den Mast, Patch die senkrechte Fläche, Ricochet eine Bande hinter dem Schild. Wer die Straße baut, gestaltet drei Spielweisen zugleich.
 
 **Leseschlüssel.** Der Befund beschreibt Code. Das Zielbild beschreibt das geplante Spiel. Zahlen, Schwellen, Missionsdetails und die genaue Belegung der noch offenen Eingaben sind erste Testwerte bzw. Vorschläge. Der Ideenpool am Ende ist kein Lieferumfang. Die jüngste Entscheidung für drei Helden hat Vorrang vor früheren Konzepten mit sechs oder sieben. „Gods aren't born. They're made.“ ist der Arbeitsslogan.
+
+### Geltung und Entwicklungsstand
+
+Die Entscheidungen für drei Starthelden, Browserbetrieb, Brooklyn, Chronicles und Infinity bilden den aktuellen Designstand. Der vorhandene Build verwendet weiterhin Funke und Volta sowie die alten Missionsdaten. Die neuen Helden und der neue Storypfad sind geplante Funktionen. Die Implementierung erfolgt nach [Anweisungen.md](Anweisungen.md) und dem [Fahrplan](doku/fahrplan.md).
+
+| Bereich | Bestand | Ziel |
+|---|---|---|
+| Helden | Funke und Volta wählbar, Granit-Regeln vorhanden | Ricochet, Ballast, Patch |
+| Welt | Lichthafen und ältere Stadt | Begrenzter Brooklyn-Abschnitt |
+| Geschichte | Frühere Funke-Kampagne | Genesis mit neuem Missionspfad |
+| Endlosspiel | Wellen und Platzmodus | Infinity mit Aufgaben und Run-Auswahl |
+| Netzwerk | Zweier-Koop mit festen Heldenrollen | Freie Auswahl für 1–3 Personen |
+| Darstellung | Three.js, WebGL, GLB und Jolt | Stilisierte Zielgrafik mit gemessener Leistung |
+
+Die frühere Dokumentation liegt in [doku/](doku/README.md). Sie bleibt für den Vergleich verfügbar. Die Bestandsbefunde beziehen sich auf die oben verlinkte Ausgangsversion. Nach jeder Umsetzung die Tabelle anhand des neuen Builds aktualisieren.
 
 ### Wegweiser
 
@@ -22,6 +37,7 @@ Das Bild ist die künstlerische Referenz, kein Bildschirmfoto des Builds. Die ze
 8. [Bild, Ton und Bedienung](#bild)
 9. [Technik, Koop und Abnahme](#technik)
 10. [Spätere Ideen und frühere Varianten](#ideen)
+11. [Weitere besprochene Designideen](#weitere-ideen)
 
 <a id="bestand"></a>
 ## 1 · Bestand und Umbauentscheidung
@@ -156,11 +172,11 @@ Der Aufbau folgt den vorhandenen Straßen- und Parzellenwerkzeugen. Für den ers
 
 Eine kleine Skizze im Editor dokumentiert Deckung, Einstieg, Sichtlinien und Höhen. Straßensperren und Abgründe erhalten klare Grenzen. Die erste Runde darf nicht an einem Sprung scheitern, den nur Ballast schafft. Kameras, Portale und Bewegungstests müssen die tatsächliche Kollisionsgeometrie verwenden.
 
-### Eine vollständige erste Mission · Lockdown
+### Erster spielbarer Ausschnitt · Lockdown
 
 1. **Schichtende.** Ricochet sitzt als AEGIS-Soldat im Transporter. Der Funkspruch meldet eine Evakuierung. Die kurze Einleitung kann übersprungen werden.
 2. **Sichere Passage.** Der Spieler geht zur Bodega, lernt Deckung und Nachladen und begegnet zwei Troopern. Sie demonstrieren die Sperre. Ein sicherer Durchgang führt weiter.
-3. **Befehlsverweigerung.** Zivilisten sind in einem Laden eingeschlossen. Voss befiehlt, den Bereich ohne Rettung abzuriegeln. Ethan öffnet den Fluchtweg. Die Einheit wird feindlich. Der Spieler trifft eine klare erzählerische Entscheidung durch das Öffnen der Tür.
+3. **Befehlsverweigerung.** Zivilisten sind in einem Laden eingeschlossen. Voss befiehlt wegen einer möglichen Kontamination die Eliminierung der Zivilisten. Ethan verweigert und öffnet den Fluchtweg. Seine Einheit wird feindlich. Seine Fähigkeit lenkt erstmals einen Einschlag ab. Der Spieler trifft eine klare erzählerische Entscheidung durch das Öffnen der Tür.
 4. **Drei Wege.** Ein Bulwark hält den Platz. Eine sichtbare Stahlwand ermöglicht den ersten Abpraller. Die Flanke bleibt offen. Hounds treiben bei Stillstand aus der Deckung.
 5. **Unter der Stadt.** Ballast verteidigt den Stationseingang. Patch versorgt Verwundete. Ein gemeinsames kurzes Gefecht führt zum Depot. Im Einzelspiel erhalten die Begleiter ein vereinfachtes, defensives Verhalten.
 6. **Goliath.** Der Mech sperrt den Ausgang. Nach der ersten Phase öffnet sich die Kühlung. Der Spieler nutzt die Pause zum Vorrücken und erreicht danach den sicheren Ausgang.
@@ -227,7 +243,7 @@ Die Gruppen kennen jeweils nur einen Teil der Wahrheit. Hollow sind teilweise Op
 | 15 | Project Pantheon · Reaktor | Öffne Archive, erkenne den alten Verschluss und entscheide, welche Daten gerettet werden. |
 | 16 | Genesis · Aetherraum | Vale wird Deus. Kämpfe durch drei klar angekündigte Phasen und wähle den Umgang mit den Realitäten. |
 
-Die Tabelle ist die geplante Chronologie. Für die erste spielbare Version gilt die Brooklyn-Mission aus Abschnitt 4. Die nummerierte Kampagne wird später darum herum aufgebaut. Bereits erlebte Ereignisse in 02–03 nicht erneut spielen, wenn sie im Auftakt verwendet werden. Übergänge und Zeitpunkte vor der Datenmigration festlegen.
+Die Tabelle ist die geplante Chronologie. Lockdown aus Abschnitt 4 ist der erste entwickelte Ausschnitt und verbindet Szenen aus 01–03. Beim Ausbau den Prolog und die Begegnung auf die Kapitel verteilen. Bereits gespielte Ereignisse in 02–03 nicht wiederholen. Die frühe Spielprobe verwendet einen eigenen Testspielstand.
 
 ### Finale und Enden
 
@@ -494,3 +510,48 @@ Die folgenden Vorschläge halten die bisherigen Gespräche fest. Sie stehen auß
 Kairos kontrolliert Zeit mit Nachbildern und verzögerten Schüssen. Marion nutzt zwei unterscheidbare Puppen und gespannte Fäden. Viscos verteilt Biomasse und gewinnt sie auf dem Rückweg zurück. Möbius verbindet Räume über Portale. Pendulum nutzt gravitative Kugeln und Trickfolgen. Echolog liest Geräusche, Mimik täuscht Identitäten, Atlas bietet mobilen Schutz. Ihre Konzepte bleiben als Ideen erhalten. In Version 1 werden ausschließlich Ricochet, Ballast und Patch auswählbar.
 
 Der frühere Titel NYC – FRACTURE bezeichnet einen Entwurf. PANTHEON ist der Arbeitstitel, Genesis der Kampagnenbogen. Awakening bezeichnet die Ultimate. Verfügbarkeit von Namen und Marken vor einer Veröffentlichung gesondert prüfen. Die alte Heldenstadt-Geschichte, Modelle und Musik bleiben im Repository als nachvollziehbarer Bestand.
+
+<a id="weitere-ideen"></a>
+## 11 · Weitere besprochene Designideen
+
+### Spätere Helden
+
+Diese Figuren sind Vorschläge für spätere Erweiterungen. Ihre Fähigkeiten und Werte brauchen eigene Spieltests.
+
+| Held | Rolle und Erscheinung | Kernidee und Awakening |
+|---|---|---|
+| Kairos | Präzisions-Damage, schwarzer Mantel und Uhrwerk | Verzögerte Schüsse und Nachbilder. Drei Uhrzeiger sammeln Fortschritt durch Präzision, Nachbild und vorbereitete Treffer. Paradox lässt eine zweite Zeitsequenz mitkämpfen. |
+| Marion | Damage, dunkelrotes Bühnenkostüm und Porzellanmaske | Zwei unterschiedliche Puppen, gespannte Fäden und Positionswechsel. Vier Theatermasken öffnen das Grand Finale mit einem Ensemble. |
+| Viscos | Tank, türkisfarbene Biomasse und sichtbares Skelett | Masse zwischen Bewegung und Schlägen verteilen. Verschossene Masse auf dem Rückweg nutzen. Mutation aus Aktionen ergibt Predator, Fortress, Hive oder Apex. |
+| Möbius | Support, schwebende Porzellanteile und violette Ringe | Portale erhalten Schwung. Rettungen, Heilung und Portalangriffe vervollständigen den räumlichen Würfel. Impossible Geometry verbindet die Grenzen eines Bereichs. |
+| Pendulum | Beweglicher Damage, zwei magnetische Kugeln | Unterschiedliche Tricks in einer Folge laden Singularität. Bewegung, Lufttreffer und Umlaufbahnen bilden die Meisterung. |
+| Atlas | Tank, vierbeinige mobile Festung | Verbündete können freiwillig mitfahren. Stationäre Schutzstellung und Transport bilden die Grundlage. Mobile Basis ergänzt Heilung und Deckung. |
+| Mimik | Damage, spiegelnde Gestalt | Beobachtet Gegner und imitiert Aussehen und Bewegung. Paranoia erzeugt zeitlich begrenzte Doppelgänger. |
+| Echolog | Damage, geschlossenes Visier und Resonanztechnik | Liest Geräusche, reflektiert Schall und erzeugt falsche Schritte. Eine angekündigte Resonanzwelle nutzt die gespeicherte Energie. |
+
+### Weitere Erlebnisse
+
+- **Fracture:** Drei Anker verändern lokale Wege. Zwei kontrollierte Anker stabilisieren eine Realität. Wechsel werden angekündigt, sichere Routen bleiben offen.
+- **Extraction:** Ein Team begleitet einen instabilen Kern durch die Stadt. Das andere kann alternative Wege sperren.
+- **Overload:** Teams kämpfen um einen Kern mit begrenzten sicheren Tragezeiten.
+- **Anomaly:** Eine angekündigte Regel wechselt etwa alle 60 Sekunden. Vor jedem Wechsel Zeit zum Reagieren geben.
+- **Elimination:** Kurze Runden ohne Respawn. Zuschauende erhalten eine schnelle Rückkehr in die nächste Runde.
+- **Godfall:** Eine Person spielt einen großen Boss gegen eine Gruppe. Eigenes Balancing und eigene Karten nötig.
+- **Draft und Randomizer:** Fähigkeiten werden aus geprüften Kombinationen zusammengestellt. Ein zufälliger Wechsel darf keine Pflichtfunktion entfernen.
+- **Rogue City:** Größere PvE-Zone mit wechselnden Ereignissen und Weltbossen.
+- **Boss Rush:** Bekannte Bossphasen hintereinander mit kurzen Erholungspausen.
+- **Spielleiter:** Eine Person setzt mit begrenztem Budget Gegner und Anomalien. Die Gruppe sieht Warnungen und erhält Erholungszeit.
+
+### Infinity und langfristiger Fortschritt
+
+Ein Lauf wechselt zwischen Kampf, Entscheidung und Erholung. Die angebotenen Verbesserungen verändern Fähigkeiten sichtbar. Beispielsweise kann Ballast mehr Schwung behalten, während Patch Geräte umsetzt. Kombinationen mit Wiederholungen und Zusatzschaden erhalten Grenzen. Die Wahl zwischen Extraktion und einer weiteren Ebene soll nach einem Boss verständlich sein.
+
+Sanctuary wächst mit geretteten Menschen. Werkstatt, Archiv, Training und Trophäen zeigen Fortschritt. Meisterschaft kann kosmetische Belohnungen, Sprüche und persönliche Missionen freischalten. Die früher vorgeschlagenen Stufen 5, 10, 20, 30, 40, 50, 75 und 100 bleiben Vorschläge für eine spätere Prüfung. Im kompetitiven Modus bleiben Leistungswerte einheitlich.
+
+### Offene Entscheidungen vor Veröffentlichung
+
+- Markenverfügbarkeit von PANTHEON prüfen.
+- Konkrete Zahlen nach Spieltests einstellen. Besonders Schadenswerte, Heilung, Abklingzeiten und Awakening-Dauer gemeinsam messen.
+- Controller- und Touch-Belegung anhand tatsächlicher Eingabeprobleme prüfen.
+- PvP-Teamgröße und Figurenwahl erst mit ausreichendem Testbestand festlegen.
+- Zielgeräte und reale Browserleistung dokumentieren. Die bisherigen FPS-Angaben sind Entwicklungsziele.

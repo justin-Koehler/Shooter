@@ -14,7 +14,7 @@ Die Farbwerte stehen als Code in `quelle/stil.js`. Bitte von dort einbinden, nic
 | Mint | `#42f5be` | Heilung und Verbündete (Doppelpfeil über dem Kopf, Pluszeichen) |
 | Feuerorange | `#ff7a1f` | Funke: Glut, Axt, Ärmel, Mündungsfeuer |
 | Signalrot | `#f04455` | Gegner: Visier, Zielstrahl, Schaden. Sonst sparsam (Markisen, Schilder) |
-| Riss-Violett | `#9c52e8`, dunkel `#5b2a8c` | Riss und Anomalien (zusammen mit Gold), Hollow |
+| Riss-Violett | `#a344ff`, dunkel `#5b2a8c` | Riss und Anomalien (zusammen mit Gold), Hollow |
 | Metall | `#283d54` | Dunkles Metall, Beschläge |
 | Creme | `#e9dfc9` | Heldentechnik: Gewehr, Geräte |
 | Panzerweiß | `#e6e8ea` | AEGIS |
@@ -39,7 +39,7 @@ Die Farbwerte stehen als Code in `quelle/stil.js`. Bitte von dort einbinden, nic
 
 ## Licht und Schattierung
 
-- Sonne warm golden (`#ffd18a`), 25 bis 30 Grad hoch. Himmel oben `#4ca9ef`, am Horizont hellcyan `#a2ddf5`, Schatten `#514d79`. Dunst dünn und bläulich, damit die Ferne klar bleibt.
+- Sonne warm golden (`#ffd18a`), 25 Grad hoch. Himmel siehe unten, Schatten `#514d79`. Dunst dünn und bläulich, damit die Ferne klar bleibt.
 - `quelle/comic.js` zeichnet jedes beleuchtete Material (Standard, Physical, Lambert) von selbst im Comic-Look, auch Eckpunktfarben ohne Textur. Es ist nichts einzubauen:
   - Licht in drei Stufen plus Schatten, jede Kante kurz und weich.
   - Schatten werden blauviolett. Farben deshalb **im Licht** wählen und den Schatten nicht selbst blau malen.
@@ -63,19 +63,30 @@ Gezielt, nie dauernd. „Screen shake & flashes: off“ schaltet die Trefferbild
 
 Zum Ansehen hält `?fx=schlag`, `?fx=tempo`, `?fx=hieb` oder `?fx=puls` den Effekt fest.
 
+## Himmel
+
+- `quelle/malerhimmel.js` malt die Goldene Stunde (`maler2` in `himmel.js`). Verlauf: `#4266c5` oben, `#528de0`, `#87c4f1`, Horizont `#d6c9ed`, zur Sonne `#ffd2a0` und `#fff2cb`, am Riss `#9162dc`. Die Farben werden rückwärts durch die Tonwertkurve gerechnet (`vorAces`) und kommen so auf dem Bildschirm an.
+- Vier Wolkenebenen in einem Zeichenaufruf: hohe Pinselstriche, bauschige Haufen, Wolkenberge am Horizont, Fetzen im Sog des Risses. Creme oben, goldener Rand, Rosa, Lavendel unten, blauer Schatten. Die Formen werden beim Start einmal gemalt, im Spiel nur noch nachgeschlagen.
+- `PHASEN` hat je Story-Abschnitt Farben, Rissöffnung, Blitze und zerbrochene Himmelsflächen: `prolog, risse, fulton, invasion, eskalation, vorfinale, finale, danach`. Ansehen mit `?himmel=finale`, im Spiel `himmel.setzePhase('finale')`.
+- `quelle/himmelsleben.js`: Vögel, Helikopter, Flugzeuge, Zeitungen. Alles aus der Zeit im Shader, nichts wird einzeln bewegt.
+- Tiefe (`bild.wirkung.ferne`): bis 10 m scharf, bis 40 m unverändert, bis 120 m weniger Kontrast, dahinter blauviolett. Figuren sind weitgehend ausgenommen, damit Gegner lesbar bleiben.
+- Raster und Schraffur sind im Ruhezustand schwach und steigen im Kampf (`bild.wirkung.kampf`, klingt in etwa fünf Sekunden ab).
+
 ## Goldrisse
 
-- Am Himmel **ein klarer Hauptbruch**, davon wenige, ungleich starke Äste. Gold im Kern, Violett zu den Spitzen, nicht weiß. Energie läuft langsam nach außen, nichts blinkt.
+- Am Himmel **ein klarer Hauptbruch**, davon wenige, ungleich starke Äste. Von außen nach innen: dünne goldene Glasäste, ungleiche Bruchkante, drehende Splitter, eckige dunkelviolette Wände, Indigo mit Sternenstaub, hängende Stadt und zerbrochener Planet, weißer Kern. Die Ebenen verschieben sich beim Gehen und Umsehen. Energie läuft langsam nach außen, nichts blinkt.
 - Im Bruch hängt ein anderes New York kopfüber: Türme, zweiter Mond, violette Energie, langsam drehende Rahmen. Die Schichten verschieben sich beim Laufen.
 - Etwa alle drei Minuten läuft ein Energieimpuls durch (`rissPuls` aus `goldriss.js`, 0 bis 1 über 5 Sekunden). Fenster, Blätter und Staub können darauf reagieren.
 - In Wänden und Straße nur an Stellen, die zur Geschichte gehören.
 - Bei aktiver Ultimate laufen sie auch über Waffe und Arme.
 
-## Anzeige
+## Oberfläche
 
-- Unten links Pluszeichen, schräge weiße Segmente, Zahl. Unten rechts Fähigkeiten im Umriss mit Taste darunter, Trennstrich, Munition. Oben das Ziel. Mitte ein kleines Fadenkreuz.
-- Weiß auf dem Bild, keine Kästen. Farbe nur, wenn sich etwas ändert. Alles auch an der Form erkennbar.
-- Schrift Barlow Condensed kursiv für Zahlen und Titel, Barlow für Text. Oberfläche auf Englisch.
+- Farben: Schrift `#f7f9ff`, Grund `#101725` und `#1b263b`, Gold `#ffc857`, aktiv `#42d9ff`, Bestätigung `#48e5ab`, Warnung `#ff614d`, legendär `#ff9d37`, Aether `#a66bff`. Schriften: Barlow Condensed Black Italic (Titel), Rajdhani (Menü), Inter (Text), Chakra Petch (Zahlen).
+- Im Spiel: Ziel oben links, Ereignis oben Mitte, Punkte oben rechts, Porträt mit schrägen Lebenssegmenten unten links, Glutzellen unten Mitte, Fähigkeiten und Munition unten rechts. Das Porträt reagiert auf Schaden, Heilung, wenig Leben und White Heat.
+- Menü: steht in Brooklyn, links die Einträge, rechts der Held. Play zeigt Chronicles, Infinity, Training. Intro beim ersten Start 8 Sekunden, danach kurz, jede Taste überspringt es (`?intro=0` aus, `?intro=1` lang).
+- Einstellungen in `quelle/anzeigewahl.js`: HUD-Größe, Fadenkreuz (Form, Größe, Farbe, Deckkraft), Comic-Effekte, Gegnerfarbe.
+- `stil.css` und `schrift/` müssen beim Veröffentlichen mit.
 
 ## Einbau im Code
 

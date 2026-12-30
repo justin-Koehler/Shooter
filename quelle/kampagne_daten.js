@@ -77,7 +77,7 @@ export const MISSIONEN = [
             funk: { wer: 'benno', text: 'Wave 44, good morning Lighthaven! Festival of Lights tonight – Brask Bau is building the stage on Plaza Street as we speak.' } },
           { von: [0, 9, 60], nach: [0, 1.75, 70.5], blick: [0, 3, 110], blick2: [0, 1.7, 130], dauer: 3.5, titel: ['DAY SHIFT', 'Jonas Funke · site worker'] }] },
       { typ: 'geh', ort: [3.5, 106.6], radius: 3, text: 'The mixer is jamming – get over there',
-        taste: [{ k: ['W', 'A', 'S', 'D'], t: 'Move' }, { k: ['Shift'], t: 'Sprint' }],
+        taste: [{ k: ['W', 'A', 'S', 'D'], t: 'Move' }, { k: ['Shift'], t: 'Slide' }],
         dabei: [{ wer: 'ruiz', text: 'Mixer is yours today. Big green button. Try not to pour it on my boots.' }] },
       { typ: 'lerne', was: 'kraft', ort: [3.5, 107.4], nah: 3.5, wirkung: [{ was: 'mischer', an: true }], text: 'Kick the mixer back on – the green button', sekunden: 25,
         taste: { k: ['E'], t: 'Use' } },
@@ -153,7 +153,7 @@ export const MISSIONEN = [
       // [x, z, 0]: kept as placed (two of the three used to snap onto the same street point)
       { typ: 'zerstoere', was: 'puppe', orte: [[-232, 82, 0], [-226, 86, 0], [-209, 86, 0]], leben: 160, text: 'Shoot the old training dummies out front',
         taste: [{ k: ['1'], t: 'Rifle' }, { k: ['LMB'], t: 'Fire' }] },
-      { typ: 'lerne', was: 'zweit', text: 'Keep firing until the barrel glows and sparks', sekunden: 25, taste: { k: ['RMB'], t: 'Vent the heat – a blast' } },
+      { typ: 'lerne', was: 'zweit', text: 'Keep firing until the barrel glows and sparks', sekunden: 25, taste: { k: ['R'], t: 'Vent the heat – a blast' } },
       { typ: 'funk', wer: 'hartmann', text: 'Chief Inspector Hartmann. So you are the excavator driver who takes robots apart with an axe.' },
       { typ: 'funk', wer: 'funke', text: 'They were dragging people out of their homes.' },
       { typ: 'funk', wer: 'hartmann', text: "That is my job, Mr Funke. Not yours. Next time I find you on a scene, I'll arrest you." },
@@ -319,12 +319,12 @@ export const MISSIONEN = [
         { wer: 'mara', text: "Careful, it's still hot. It burns hotter than anything I've got – that's the point." }] },
       { typ: 'geh', ort: [-220.1, 83.2], text: 'Bring the core to the gate of Station 9' },
       { typ: 'funk', wer: 'mara', text: 'Damn. They want their core back. A squad is coming up 4 AV, straight for my gate.' },
-      { typ: 'funk', wer: 'mara', text: 'Rifle. Ten seconds. A valve, a coil, their core – done. Right click vents all the heat at once. The hotter, the harder.' },
+      { typ: 'funk', wer: 'mara', text: 'Rifle. Ten seconds. A valve, a coil, their core – done. Reload while it is hot, and all that heat goes out the front. The hotter, the harder.' },
       { typ: 'setze', frei: 'zweit' },
-      { typ: 'lerne', was: 'zweit', text: "Try Mara's pressure valve – right click", sekunden: 12 },
+      { typ: 'lerne', was: 'zweit', text: "Heat the rifle, then try Mara's pressure valve – R", sekunden: 12 },
       { typ: 'sicher' },
       { typ: 'halte', ort: [-220.1, 83.2], sekunden: 30, gegner: { laeufer: 4, spaeher: 2 }, text: 'Hold the gate of Station 9 – heat the rifle, then vent it',
-        tipp: 'Keep hitting until the rifle glows, then right click into the pack. A cold rifle vents nothing.', dabei: [
+        tipp: 'Keep hitting until the rifle glows, then press R facing the pack. A cold rifle vents nothing.', dabei: [
         { wer: 'mara', text: 'Hold them off for thirty seconds and the roll-up door is down!' },
         { wer: 'funke', text: 'That door was slow twelve years ago.' },
         { wer: 'mara', text: "It's a monument. Monuments take their time." },

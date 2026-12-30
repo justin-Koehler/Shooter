@@ -4,7 +4,10 @@ import { imBau, wegDurch } from './innen.js';
 import { GRENZE } from './plan.js';
 import { FUNKE } from './funke.js';
 import { GEFUEHL, feuernde } from './gefuehl.js';
+import { Absprache } from './absprache.js';
 import { Trupp, TAKTIK } from './taktik.js';
+import { AEGIS_ARTEN, aegisSchritt, aegisTreffer, aegisTod } from './aegis.js';
+import { kernZone } from './hollow.js';
 
 export const ARTEN = {
   // Flugdrohne: schwach, schnell, umkreist den Helden
@@ -34,6 +37,7 @@ export const ROLLEN = {
   anfuehrer: { leben: 320, ruestung: 120, punkte: 300, verwirrt: 5, fuehrtWeit: 32, zielBesser: 0.6 },
 };
 for (const [n, r] of Object.entries(ROLLEN)) ARTEN[n] = { ...ARTEN.laeufer, ...r, basis: 'laeufer', rolle: n };
+Object.assign(ARTEN, AEGIS_ARTEN);   // Trooper, Bulwark, Hound, Engineer, Drifter, Goliath (aegis.js, goliath.js)
 // Parts you can shoot off (Justin, 29 Dec): head – it shoots blind; gun arm – no gun, it comes to punch; leg – it crawls;
 // the shield arm of a shield bearer – no shield. Life of each part (it also takes from the body as usual).
 export const TEILE = { kopf: 55, arm_r: 60, arm_l: 60, bein: 70, blindStreu: 6, kriechen: 0.35, faust: { nah: 1.5, schaden: 8 } };
@@ -61,8 +65,13 @@ export class Schlacht {
     this.zahlen = [];        // jeder Treffer { g, w, art, tot } – für die Schadenszahlen; das Spiel leert die Liste
     this.partner = null;     // co-op: the second player { x, y, z, r, h, vx, vz, boden, tot, partner: true }
     this.neuGeschosse = null;   // co-op host: robot shots of this round, sent to the guest
+    this.absprache = new Absprache(r); this.heldGlut = false;   // AEGIS squads (absprache.js); heldGlut: the player burns white-hot (main.js)
     this.trupp = new Trupp(r);   // the squad brain (taktik.js): flanking, protected people, last known spot, falling back
     this.schuetzlinge = [];      // people the player protects: [{ wer, x, y, z, r, h, schutz: true }] (set by the campaign)
+    this.zeit = 0; this.markiert = 0;   // seconds of fighting; how long the Commander's mark on the player still holds
+    this.wracks = [];            // fallen Hounds an Engineer can start again: { art, x, y, z, t }
+    this.tick = 0;               // rounds so far (aegis.js: was a robot switched off for a while?)
+    this.lager = 0;              // how long the player has been standing still (Hounds drive campers out)
     this.zonen = [];             // Oskar's switch boxes: { art: 'licht' (blinds Scouts) | 'ampel' (halts Walkers), x, z, r, t }
   }
 
@@ -100,17 +109,24 @@ export class Schlacht {
       if (t < 0) { if (C > 0) continue; t = 0; }
       if (t >= bt) continue;
       const y = oy + dy * t;
-      if (y < k.y - 0.05 || y > k.y + g.a.h + 0.05) continue;
-      const rel = (y - k.y) / g.a.h;
+      const hoch = g.hoch || g.a.h;   // crouched or kneeling robots are lower
+      if (y < k.y - 0.05 || y > k.y + hoch + 0.05) continue;
+      const rel = (y - k.y) / hoch;
       const vorn = dx * -Math.sin(g.gier) + dz * -Math.cos(g.gier) < -0.2;   // Strahl kommt von vorn
       bt = t;
-      best = { g, t, kopf: (g.art === 'laeufer' || g.art === 'brecher') && rel > 0.8 && !(g.ab && g.ab.kopf), kern: g.art === 'koloss' && rel > 0.55 && rel < 0.78 && vorn };
+      best = { g, t, kopf: (g.art === 'laeufer' || g.art === 'brecher' || (g.a.aegis && g.a.kopf > 1)) && rel > 0.8 && !(g.ab && g.ab.kopf), kern: g.art === 'koloss' && rel > 0.55 && rel < 0.78 && vorn };
       if (g.teile) {
         // which part: legs low, arms at the sides of the upper body (left/right as the robot sees it)
         const px2 = ox + dx * t - k.x, pz2 = oz + dz * t - k.z, quer = px2 * Math.cos(g.gier) - pz2 * Math.sin(g.gier);
         best.teil = rel > 0.8 ? 'kopf' : rel < 0.36 ? 'bein' : rel > 0.45 && Math.abs(quer) > g.a.r * 0.5 ? (quer > 0 ? 'arm_r' : 'arm_l') : null;
         best.vorn = vorn;
       }
+      if (g.a.aegis && !g.a.schwer) {   // where it was hit: arms flinch, the Splinter's cores, the Warden's generator
+        const px2 = ox + dx * t - k.x, pz2 = oz + dz * t - k.z, quer = px2 * Math.cos(g.gier) - pz2 * Math.sin(g.gier);
+        best.teil = g.art === 'splinter' ? kernZone(g, rel, quer) : g.art === 'warden' && !vorn && rel > 0.42 && rel < 0.84 && g.generator > 0 ? 'generator' : rel > 0.8 ? 'kopf' : rel < 0.42 ? 'bein' : Math.abs(quer) > g.a.r * 0.45 ? (quer > 0 ? 'arm_r' : 'arm_l') : null;
+        if (best.teil && (best.teil === 'generator' || best.teil.startsWith('kern'))) best.kern = true;
+      }
+      if (g.boss && g.boss.zone) { best.teil = g.boss.zone(rel, vorn); best.kern = g.boss.trifft(best.teil) === 'offen'; }   // Goliath's parts
     }
     return best;
   }
@@ -129,36 +145,46 @@ export class Schlacht {
   }
 
   // wucht: Erschütterung (Haltung des Bosses); stoss: { x, z } Wurf in m/s – der Roboter taumelt kurz zurück
-  treffe(g, schaden, kopf, kern, wucht = 1, stoss = null, teil = null) {
+  // von: Flugrichtung des Schusses { x, z } – der Schild fängt, was wirklich von vorn kommt (auch Abpraller); ohne: vom Helden her
+  treffe(g, schaden, kopf, kern, wucht = 1, stoss = null, teil = null, von = null) {
     if (g.leben <= 0) return;
+    if (g.friedlich) return;   // stray bullets do nothing to your own people
+    let kernArt = false;   // a weak spot that only changes the colour of the number, the rules above already did the sums
+    let schild = false, bruch = false;   // für Bild und Ton des Treffers: ein Schild fing ihn, Rüstung oder Schild brachen
     // the shield bearer's riot shield: a hit from the front (toward the hero) does a sixth, unless it is the head
-    if (g.typ === 'schildtraeger' && !(g.ab && g.ab.arm_l) && !kopf && !(g.offen > 0) && this._held) {
-      const hx = this._held.x - g.k.x, hz = this._held.z - g.k.z, hl = Math.hypot(hx, hz) || 1;
-      if ((hx * -Math.sin(g.gier) + hz * -Math.cos(g.gier)) / hl > 0.45) { schaden *= g.a.frontSchutz; this.e.push({ typ: 'schildBlock', g }); }
+    if (g.typ === 'schildtraeger' && !(g.ab && g.ab.arm_l) && !kopf && !(g.offen > 0) && (von || this._held)) {
+      const hx = von ? -von.x : this._held.x - g.k.x, hz = von ? -von.z : this._held.z - g.k.z, hl = Math.hypot(hx, hz) || 1;
+      if ((hx * -Math.sin(g.gier) + hz * -Math.cos(g.gier)) / hl > 0.45) { schaden *= g.a.frontSchutz; schild = true; this.e.push({ typ: 'schildBlock', g }); }
+    }
+    if (g.a.aegis) {
+      const t = aegisTreffer(this, g, schaden, wucht, stoss, teil);
+      schaden = t.schaden; stoss = t.stoss; if (t.block) { kopf = kern = false; schild = true; } else if (!g.a.schwer) kern = false, t.kern && (kernArt = true);
     }
     if (teil && g.teile && !(g.ab && g.ab[teil]) && g.teile[teil] > 0) {
       g.teile[teil] -= schaden;
       if (g.teile[teil] <= 0 && g.leben - schaden > 0) this._ab(g, teil);
     }
-    if (g.offen > 0 && !kopf) kern = true;   // Gegenfeuer: der Kern liegt offen
+    if (g.offen > 0 && !kopf && !g.boss) kern = true;   // Gegenfeuer: der Kern liegt offen
     let w = schaden * (this.mehr || 1) * (kern ? g.a.kern || 1.5 : kopf ? g.a.kopf : 1);   // mehr: the hero's damage upgrades (plaza waves)
     if (g.frost) w *= KAELTE.bonus;
-    if (g.boss) { w = g.boss.treffer(w, kern, wucht); if (w <= 0) { g.getroffen = 0.06; return; } }
+    if (g.boss) { w = g.boss.treffer(w, kern, wucht, teil); if (w <= 0) { g.getroffen = 0.06; return; } }
     g.ruhe = 0;
     // Schild fängt zuerst
     let ab = 0;   // was Schild und Rüstung abbekommen (zählt für Zahl und Superkraft)
-    if (g.schild > 0) { const s = Math.min(g.schild, w); g.schild -= s; w -= s; ab += s; }
+    if (g.schild > 0) { const s = Math.min(g.schild, w); g.schild -= s; w -= s; ab += s; if (g.schild <= 0) bruch = true; else schild = true; }
     // Rüstung schluckt einen Teil (Kopf und Kern treffen voll)
-    const panzer = g.ruestung > 0 && w > 0 && !kopf && !kern;
+    const panzer = g.ruestung > 0 && w > 0 && !kopf && !kern, hatte = g.ruestung > 0;
     if (g.ruestung > 0 && w > 0) {
       const f = panzer ? 1 - POOL.ruestungSchluckt : 1, r = Math.min(g.ruestung, w * f);
       g.ruestung -= r; w -= r / f; ab += r;
+      if (g.ruestung <= 0) bruch = true;
     }
-    const art = kern ? 'kern' : kopf && g.a.kopf > 1 ? 'kopf' : g.frost ? 'frost' : panzer ? 'panzer' : 'normal';
+    if (hatte && g.ruestung <= 0.01 && g.a.aegis && !g.boss) { g.ruestung = 0; g.nackt = true; this.e.push({ typ: 'ruestungAb', g }); }   // the plates come off
+    const art = kern || kernArt ? 'kern' : kopf && g.a.kopf > 1 ? 'kopf' : g.frost ? 'frost' : panzer ? 'panzer' : 'normal';
     const echt = ab + Math.min(w, g.leben);
     this.schadenSumme += echt;
     if (stoss && g.art !== 'koloss') {
-      const f = g.art === 'brecher' ? 0.45 : g.a.flug ? 1.3 : 1;
+      const f = g.art === 'brecher' || g.art === 'bulwark' ? 0.45 : g.a.flug ? 1.3 : 1;
       g.stoss = { x: stoss.x * f, z: stoss.z * f, t: 0.32 };
       if (stoss.y && !g.a.flug) g.k.vy = stoss.y * f;
     }
@@ -166,7 +192,7 @@ export class Schlacht {
     g.getroffen = 0.18;
     if (g.zustand === 'landet') { g.zustand = 'jagt'; }
     if (g.leben <= 0) { g.leben = 0; g.zustand = 'tot'; }
-    this.zahlen.push({ g, w: echt, art, tot: g.leben <= 0 });
+    this.zahlen.push({ g, w: echt, art, tot: g.leben <= 0, schild, bruch });
     if (this.zahlen.length > 400) this.zahlen.splice(0, 200);
   }
 
@@ -183,6 +209,8 @@ export class Schlacht {
   zuende(g, t) { if (g.leben > 0) g.brand = Math.max(g.brand || 0, t); }
   // Gegenfeuer: Wand durch (x, z) mit Normale (nx, nz), Breite b, Dauer t
   // burning ground (Funke's grenade, flamethrower): round patches; robots inside catch fire
+  // own people who stood in peace turn on you
+  feindlich() { for (const g of this.gegner) if (g.friedlich) { g.friedlich = g.fest = false; g.gemeldet = 8; } }
   feuerfeld(x, z, r, t, dps = 0) { const f = { x, z, r, t, dps }; (this.felder || (this.felder = [])).push(f); return f; }
   imFeuer(x, z) { return !!this.felder && this.felder.some((f) => Math.hypot(x - f.x, z - f.z) < f.r); }
   // pressure blast: drive a patch forward along (nx, nz) by 'weit' metres
@@ -379,8 +407,11 @@ export class Schlacht {
     const e = this.e = [], r = this.r, raum = this.raum;
     const schein = opt && (opt.koeder || opt.blind) || null;
     this._baueGitter();
+    this.tick++; this._extra = extra; this.zeit += dt; this.markiert = Math.max(0, this.markiert - dt);
+    this.wracks = this.wracks.filter((w) => (w.t -= dt) > 0);
+    this.lager = held && Math.hypot(held.vx || 0, held.vz || 0) < 1 ? this.lager + dt : 0;
     if (this.felder) this.felder = this.felder.filter((f) => (f.t -= dt) > 0);
-    this.trupp.plane(dt, this, held, e);
+    this.trupp.plane(dt, this, held, e); this.absprache.plane(dt, this);
     this._held = held && (held.k || held);
     // the squad leader's reach: robots near a living leader aim better
     this._fuehrt = null;
@@ -391,10 +422,12 @@ export class Schlacht {
       const g = this.gegner[i], a = g.a, k = g.k;
       if (g.zustand === 'tot') {
         this.gegner.splice(i, 1); e.push({ typ: 'tot', g });
+        if (g.a.aegis) aegisTod(this, g);
         if (g.typ === 'anfuehrer') { let n = 0; for (const o of this.gegner) if (o !== g && Math.hypot(o.k.x - k.x, o.k.z - k.z) < g.a.fuehrtWeit) { o.verwirrt = g.a.verwirrt; n++; } if (n) e.push({ typ: 'verwirrt', g, n }); }
         if (g.offen > 0) for (const n of this.gegner) if (n !== g && Math.hypot(n.k.x - k.x, n.k.z - k.z) < 5) { this.zuende(n, 3); n.offen = Math.max(n.offen || 0, 2); }   // fällt ein Überhitzter, zündet er die Nachbarn an
         continue;
       }
+      if (g.zustand === 'weg') { this.gegner.splice(i, 1); e.push({ typ: 'abgelaufen', g }); continue; }   // gone without a fight (the Engineer's turret, a Goliath you slipped past)
       g.imFeld = false;
       if (this.felder && this.felder.length) for (const f of this.felder) {
         if (Math.hypot(k.x - f.x, k.z - f.z) >= f.r) continue;
@@ -409,6 +442,7 @@ export class Schlacht {
       }
       g.getroffen = Math.max(0, g.getroffen - dt);
       this.erhole(g, dt);
+      if (g.friedlich) { g.tempo = 0; g.sieht = false; raum.bewege(k, 0, 0, dt, extra, GRENZE); continue; }   // your own squad, before it turns
       if (g.gesteuert) continue;   // ein Regler (z. B. Bosskampf) bewegt ihn gerade selbst
       if (g.stoss) {
         // zurückgeworfen: fliegt ein Stück, bremst ab, kann so lange nichts tun
@@ -458,6 +492,7 @@ export class Schlacht {
         if (g.uhr <= 0) g.zustand = 'jagt';
         continue;
       }
+      if (a.aegis) { aegisSchritt(this, g, dt, sp, extra); continue; }
       // Sicht prüfen (nicht jede Runde – das ist teuer)
       g.sichtUhr -= dt;
       if (g.sichtUhr <= 0) {

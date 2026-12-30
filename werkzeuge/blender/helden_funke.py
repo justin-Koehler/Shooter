@@ -1,7 +1,7 @@
-"""Funke, "The Voice of the City": Jonas, früher Wache 9 in Lighthaven, mit dem Feuergewehr (Strahlrohr als Mündung).
+"""Funke, "The Voice of the City": Jonas, früher Wache 9 in Lighthaven, mit dem Glutgewehr (waffe.py).
 Stilisierter Held: breite Schultern, schmale Taille, runde, verjüngte Glieder, Gesicht ganz verhüllt (Haube, Visierschlitz,
-Atemschutzmaske mit Messingfilter, Schlauch zur Flasche), anthrazitfarbene Einsatzkleidung mit orange-weißen Reflexstreifen,
-Flasche und Halligan auf dem Rücken, Schlauch zum Gewehr.
+Atemschutzmaske mit Messingfilter, Schlauch zur Flasche), orange Einsatzjacke, blauer Armschutz und cremeweißer Helm wie in der Ich-Sicht,
+Flasche und Halligan auf dem Rücken.
 
 Aufbau wie gehabt (helden.py): held_funke -> rumpf -> kopf, arm_l, arm_r, waffe (-> muendung); bein_l, bein_r.
 Starre Teile ohne Haut: die Haltung (rechts Standbein, links Spielbein, Brust zur Linken gedreht, Kopf zur Kamera) steckt
@@ -31,14 +31,14 @@ S0 = 0.25                                            # Schultergelenk ±x bei z 
 
 def farben():
     return dict(
-        mantel=mat('matt', '272c33'), mantel2=mat('matt', '1b1f25'), hose=mat('matt', '33383f'), band=mat('lack', 'ff7a1f'),
-        silber=mat('lack', 'e8edf2'), naht=mat('matt', '4c535e'), haube=mat('matt', '1a1d22'), haube2=mat('matt', '262a31'),
+        mantel=mat('matt', 'e0681c'), mantel2=mat('matt', '23272e'), hose=mat('matt', '2f343c'), band=mat('lack', 'ffc93a'),
+        silber=mat('lack', 'e8edf2'), naht=mat('matt', 'b04c10'), blau=mat('panzer', '2b4a9e'), blau2=mat('panzer', '1b2c5e'), haube=mat('matt', '1a1d22'), haube2=mat('matt', '262a31'),
         rahmen=mat('panzer', '3a3f48'), cyan=mat('leucht', 'b8fbff'), cyan2=mat('leucht', '26c4ef'), maske2=mat('gummi', '15171b'),
-        messing2=mat('chrom', '9c7428'), helm=mat('lack', 'd0202c'), rot=mat('lack', 'c81e2a'), rot2=mat('panzer', 'b0141f'),
-        messing=mat('chrom', 'c79a3c'), gurt=mat('gummi', '1a1b1e'), leder=mat('gummi', '4a3428'), sohle=mat('gummi', '121315'),
+        messing2=mat('chrom', '9c7428'), helm=mat('lack', 'dccba6'), rot=mat('lack', 'c81e2a'), rot2=mat('panzer', 'b0141f'),
+        messing=mat('chrom', 'c79a3c'), gurt=mat('gummi', '1a1b1e'), leder=mat('gummi', '24262b'), sohle=mat('gummi', '121315'),
         stiefel=mat('gummi', '1e2024'), dunkel=mat('panzer', '2b2e33'), stahl=mat('metall', '9aa0a8'), flasche=mat('metall', 'c4c9cf'),
         licht=mat('leucht', 'ffb040'), glut=mat('leucht', 'ff6a14'),
-        schlauch=mat('matt', '2a2422'), joch=mat('matt', '3c434e'), maske=mat('gummi', '2c3036'))
+        schlauch=mat('matt', '2a2422'), joch=mat('panzer', '3c434e'), maske=mat('gummi', '2c3036'))
 
 
 def streifen(name, a, b, r, F, ecken=16):
@@ -200,7 +200,7 @@ def handschuh(cap, M, F):
     for k in kn:
         pts += [k + n_hand * 0.017, k - n_hand * 0.015]
     T.append(blob('handteller', pts, F['leder']))
-    T.append(glied('knoechel', [k + n_hand * 0.018 for k in reversed(kn)], [(0.011, 0.0075)] * 4, F['rot'], n_hand, 10, 2.4, True, 2))
+    T.append(glied('knoechel', [k + n_hand * 0.018 for k in reversed(kn)], [(0.011, 0.0075)] * 4, F['mantel2'], n_hand, 10, 2.4, True, 2))
     backe(T)
     for o in T:
         o.data.transform(M)
@@ -216,11 +216,15 @@ def arm(S, Wg, pol, F, hand):
          kugelform('ellbogen', E, (0.060, 0.060, 0.060), F['mantel'], u=14, v=8),
          glied('unterarm', [E, E.lerp(Wg, 0.35), Wg - f * 0.03], [(0.060, 0.058), (0.064, 0.061), (0.049, 0.047)], F['mantel'], ob, 16)]
     T += streifen('reflex', S + u * 0.16, S + u * 0.21, 0.067, F)
-    T += streifen('reflex', E + f * 0.08, E + f * 0.13, 0.058, F)
     pd = E - (S + Wg) / 2; pd = (pd - f * pd.dot(f)).normalized()
     T.append(kugelform('ellbogenschutz', E + pd * 0.035, (0.048, 0.042, 0.03), F['mantel2'], (f, pd.cross(f), pd), 14, 8))
-    T.append(glied('stulpe', [Wg + f * 0.012, Wg - f * 0.05, Wg - f * 0.095], [(0.045, 0.043), (0.055, 0.052), (0.066, 0.062)], F['leder'], ob, 16, 2.0, 'flach'))
-    T.append(glied('stulpenrand', [Wg - f * 0.086, Wg - f * 0.100], [(0.069, 0.065), (0.069, 0.065)], F['band'], ob, 16, 2.0, 'flach', 1))
+    # blauer Armschutz wie in der Ich-Sicht, darüber der aufgekrempelte Ärmel
+    T.append(glied('schutz', [Wg + f * 0.006, Wg - f * 0.05, Wg - f * 0.125], [(0.046, 0.044), (0.054, 0.051), (0.062, 0.059)], F['blau2'], ob, 16, 2.0, 'flach'))
+    q = f.cross(Vector(ob)).normalized(); v = q.cross(f)
+    for w in range(6):
+        n = v * math.cos(w * math.pi / 3) + q * math.sin(w * math.pi / 3)
+        T.append(klotz('schutzplatte', (0.095, 0.044, 0.012), Wg - f * 0.060 + n * 0.056, f, n, F['blau'], 0.004, oben=(0.9, 0.8)))
+    T.append(glied('krempe', [Wg - f * 0.112, Wg - f * 0.128, Wg - f * 0.150], [(0.066, 0.063), (0.073, 0.070), (0.068, 0.065)], F['mantel'], ob, 16, 2.0, 'flach'))
     return T + hand, E
 
 
@@ -233,7 +237,7 @@ def stiefel(A, achse, dreh, F):
          glied('sohle', pfad(((-0.085, 0.022), (0.02, 0.022), (0.11, 0.022), (0.185, 0.022))), [(0.068, 0.022), (0.072, 0.022), (0.075, 0.022), (0.064, 0.022)],
                F['sohle'], (0, 0, 1), 14, 3.0, True, 2),
          glied('sohlenrand', pfad(((-0.083, 0.040), (0.02, 0.040), (0.11, 0.040), (0.183, 0.040))), [(0.070, 0.006), (0.074, 0.006), (0.077, 0.006), (0.066, 0.006)],
-               F['rot'], (0, 0, 1), 12, 3.0, True, 2)]
+               F['mantel'], (0, 0, 1), 12, 3.0, True, 2)]
     top = A - achse * 0.24
     T.append(glied('schaft', [V(A.x, A.y + 0.012, 0.07), A - achse * 0.10, top], [0.072, 0.070, 0.080], F['stiefel'], fw, 16, 2.0, 'flach'))
     T += streifen('stiefelband', A - achse * 0.17, A - achse * 0.20, 0.077, F, 16)
@@ -280,11 +284,7 @@ def funke():
     arm_r, E_r = arm(S_r, Wr, V(-0.6, 0.75, -0.2), F, hr)
     arm_l, E_l = arm(S_l, Wl, V(0.85, 0.35, -0.3), F, hl)
     print('Reichweite rechts %.3f  links %.3f (max 0.59)' % ((Wr - S_r).length, (Wl - S_l).length))
-    # Schlauch: Flaschenventil -> um die rechte Hüfte -> Anschluss hinten links am Gewehr; Tragegurt
-    R3 = M.to_3x3().normalized()
-    an_s = M @ V(-0.135, 0.046, 0.068); an_d = (R3 @ V(-0.023, 0.020, -0.004)).normalized()
-    R.append(schlauchzug('schlauch', [f(V(0, 0.268, 0.85)), f(V(-0.10, 0.25, 0.84)), f(V(-0.245, 0.12, 0.86)), f(V(-0.27, -0.05, 0.93)),
-                                      an_s + an_d * 0.10 + V(0, 0, -0.04), an_s + an_d * 0.02], 0.018, F['schlauch'], 10, 4))
+    # Tragegurt vom Schaft über die Brust
     sg = M @ V(-0.22, 0.0, 0.125)
     gp = f(auf_rumpf(sf, -0.118, 1.30, True, 0.026)[0])
     R.append(riemen('trageriemen', [sg, sg.lerp(gp, 0.5) + V(0, -0.02, 0.0), gp], 0.030, 0.008, F['gurt'], V(-0.05, 0.2, 1.2), 4))

@@ -1,51 +1,72 @@
-# Heldenstadt
+# PANTHEON
 
-Ein 3D-Ego-Shooter im Comic-Helden-Stil für den Browser (Rechner und Handy). Als Held „Funke“ verteidigt man eine Großstadt im New-York-Stil gegen die Roboter der „Stahllegion“.
+Ein stilisierter 3D-Browser-Hero-Shooter in New York. Drei Helden verändern Bewegung, Treffer und Unterstützung auf unterschiedliche Weise. Die Kampagne Genesis und der Endlosmodus Infinity führen durch die Folgen der Fracture.
 
-- **Kampagne:** offene Stadt, Aufträge mit Funksprüchen, Kämpfen, Verteidigen, Zerstören, Sammeln und Endgegnern.
-- **Wellen-Modus:** immer größere Wellen, jede fünfte mit einem Koloss; Rekord wird gemerkt.
-- **Freies Erkunden:** die Stadt ohne Roboter (T Tageszeit, G Regen, F Freiflug).
+## Entwicklungsstand
 
-## Starten
+**PANTHEON ist das Umbauziel.** Auf main läuft derzeit der frühere Shooter Heldenstadt mit Three.js, JavaScript und Jolt. Ricochet, Ballast, Patch und die neue Brooklyn-Mission sind geplant. Sie sind im vorhandenen Build noch nicht als vollständiges Trio umgesetzt.
 
-Die Seite besteht aus `index.html`, `heldenstadt.js` und `modelle.paket` (alle 3D-Modelle, gepackt), dazu Stimmen und Physik. Lokal:
+Der aktuelle Build enthält unter anderem eine prozedurale Stadt, Funke und Volta als auswählbare Figuren, Granits Nahkampfregeln, Kampagne, Wellen, Platzmodus und einen auf zwei Personen zugeschnittenen PeerJS-Koop. Der Fokus blendet Teile des Bestands aus. Mit `?fokus=aus` lassen sich weitere vorhandene Modi anzeigen. Die alten Namen und Spielstände bleiben während der Migration erhalten.
 
-```
+Die Gegner sind im Menü unter **AEGIS Trial** einzeln spielbar (17 Runden, `?auto=1&modus=aegis&welle=17` startet bei Goliath). **AEGIS Patrol** (`&modus=patrouille`, `&welle=1` bis `3`) sind drei Runden mit Spannungsverlauf: Ruhe, Ankündigung, Angriff, Eskalation, Höhepunkt, Erholung. `&debug=gegner` zeigt Zustand, Weg, Sicht und Warnzeit.
+
+Gegner aufstellen:
+- Entwicklermodus und Tests: `gefecht.stelleAuf('bulwark')`, `gefecht.stelleAuf('hound', { anzahl: 3, weit: 14, ruhig: true })`, `gefecht.stelleAuf(['commander', 'trooper'])`, `gefecht.stelleAuf('goliath')` (mit eigener Arena). Listen für Menüs: `GEGNER_LISTE` und `GEGNER_GRUPPEN` in `quelle/gegnerliste.js`. Leeren: `gefecht.raeume()`.
+- Missionen: `gefecht.setze('trooper', x, z)`. Goliath nimmt vorher `gefecht.bossPlan = { mitte, radius, rueckzug, ausgang }`.
+- Mit Direktor: `new Direktor({ angriff, eskalation, hoehepunkt }, r)` aus `quelle/direktor.js`, Beispiel in `quelle/patrouille.js`. Faire Plätze vor dem Spieler liefert `gefecht.ortFuerGruppe()`, aufgestellt wird mit `gefecht.bringe(arten, ort)`.
+
+## Lokal starten
+
+Voraussetzungen sind Node.js mit npm und ein Browser mit WebGL. Im Repo-Ordner ausführen
+
+```bash
 npm install
-npm run bauen        # baut heldenstadt.js aus quelle/ und modelle/
-npx http-server .    # oder ein anderer kleiner Webserver, dann index.html öffnen
+npm test
+npm run bauen
+python3 -m http.server 8080
 ```
 
-## Bedienung
+Danach [http://localhost:8080](http://localhost:8080) öffnen. Der Build erzeugt `heldenstadt.js`, `heldenphysik.js` und `modelle.paket` aus den Quellen. Das Spiel über HTTP laden. Die Dateien werden als statische Website ausgeliefert. Online-Koop benötigt zusätzlich die PeerJS-Verbindung.
 
-| | Rechner | Handy |
-|---|---|---|
-| Laufen | WASD | linker Daumen |
-| Umsehen | Maus | rechter Daumen |
-| Rennen / Springen | Shift / Leertaste | LAUF / HOCH |
-| Funkspruch weiter | Enter | Funk-Kasten antippen |
-| Pause | Esc oder P | Knopf oben rechts |
+Für den Browser-Rauchtest ist Playwright mit Chromium nötig. Die Testdatei importiert Playwright, das im aktuellen package.json noch nicht als Abhängigkeit eingetragen ist. Bei Bedarf lokal installieren und Chromium bereitstellen
 
-Den Helden wählt man im Hauptmenü unter „Held wählen“ (oder mit `?held=funke|granit|volta` in der Adresse).
-Jeder spielt anders:
+```bash
+npm install --no-save playwright
+npx playwright install chromium
+npm run rauch
+node tests/probe.mjs "modus=wellen" 60
+node tests/infinity_spiel.mjs 11 21      # Automat spielt Infinity im Zeitraffer (Seed, Ebenen)
+```
 
-| | Funke (Blaster) | Granit (Nahkampf, Tank) | Volta (fliegt, Blitze) |
-|---|---|---|---|
-| Linksklick / FEUER | Schießen | Faustkombo (dritter Schlag: Aufwärtshaken) | Kettenblitz halten (kostet Energie, springt auf Nachbarn) |
-| Rechte Maustaste / SCHILD | Ausweichrolle | Schild halten (blockt von vorn, kostet Ausdauer) | Blitzsprung |
-| C | Ausweichrolle | Ansturm (rammt Roboter weg) | Blitzsprung (kurzer Teleport-Sprint) |
-| R | Nachladen | Erdstoß (aus der Luft stärker) | Donnerschlag (aus der Luft stärker) |
-| Leertaste halten | Springen | Springen | Schweben, dann gleiten |
+Die lokale Testinstallation kann die Lockdatei verändern. Vor einem Commit prüfen.
 
-## Aufbau
+## Bedienung des vorhandenen Builds
 
-- `quelle/` – das Spiel. Regeln ohne Grafik (getestet): `plan`, `kollision`, `verkehr`, `wetter`, `blaster`, `pfad`, `gegner`, `held`, `wellen`, `dinge`, `kampagne`, `boss`, `helden`, `physik`, `physikplan`. Bild und Ton: `welt`, `gebaeude`, `strasse`, `himmel`, `luft`, `schuss`, `kampfbild`, `bossbild`, `heldenbild`, `physikbild`, `rauch`, `bild`, `klang`. Oberfläche: `menue`, `anzeige`, `main`.
-- `quelle/kampagne_daten.js` – die Geschichte als Daten (Sprecher, Kapitel, Aufträge).
-- `heldenphysik.js` – Jolt Physics (WebAssembly) als eigene Datei. Sie lädt im Hintergrund nach; fehlt sie, läuft das Spiel ohne lose Dinge und Wrackteile (`?physik=0` schaltet sie ab).
-- `modelle/` – Modelle aus Blender (`werkzeuge/blender/*.py` erzeugt sie).
-- `tests/` – `npm test` (Regeln, Daten, Modelle), `node tests/rauch.mjs` (Seite im Browser öffnen, Bild ablegen), `node tests/probe.mjs` (ein Automat spielt Wellen oder Kampagne).
-- `doku/` – Entwurf und Plan.
+| Aktion | Tastatur und Maus |
+|---|---|
+| Bewegen / umsehen | WASD oder Pfeile / Maus |
+| Schießen / Zielen (Axt: schwerer Schlag) | Linke / rechte Maustaste |
+| Powerslide / springen (Rennen geht von selbst) | Shift / Leertaste |
+| Powerslide, im Axtduell Seitschritt | C |
+| Gewehr / Axt / Halligan | 1 / 2 / V |
+| Nachladen (heiß: Hitze ablassen) / Druckflasche | R / E |
+| White Heat (sechs Zellen voll) / Karte | Q / M |
+| Funk weiter / Pause | Enter / Esc oder P |
 
-Alle Figuren, Namen und die Geschichte sind eigene Erfindungen.
+Die genaue Wirkung hängt im Bestand vom gewählten Helden und der Szene ab. Touch hat eigene Bildschirmtasten. `?held=funke` und `?held=volta` wählen vorhandene Figuren. Die PANTHEON-Belegung wird erst beim Umbau eingeführt.
 
-Fremde Bausteine: three.js (MIT) für das Bild, Jolt Physics (MIT, © Jorrit Rouwe) für die Physik.
+## Dokumentation
+
+- [Anweisungen.md](Anweisungen.md) enthält den Auftrag für die Umsetzung.
+- [Report.md](Report.md) enthält Spieldesign, Geschichte, Helden, Gegner, Infinity und die Bestandsanalyse.
+- [Missionsbuch](doku/story/genesis-missionen.md) beschreibt die 16 Story-Missionen.
+- [Fahrplan](doku/fahrplan.md) enthält die Reihenfolge und Abnahme.
+- [Technischer Plan](doku/plan.md) beschreibt Module, Daten und Tests.
+- [Dokumentationsübersicht](doku/README.md) erklärt aktuelle und historische Dateien.
+- [Brooklyn-Zielbild](doku/bilder/pantheon-brooklyn-zielbild.jpg) zeigt die visuelle Richtung als Konzeptbild.
+
+## Quellen
+
+`quelle/` enthält den Spielcode. `modelle/` und `werkzeuge/blender/` enthalten GLB-Dateien und Blender-Skripte. `tests/` enthält Regel- und Browsertests. `bauen.sh` bündelt den Code und packt Modelle. Änderungen an erzeugten Dateien über den Build erzeugen.
+
+Three.js und Jolt Physics stehen unter MIT-Lizenzen. Für weitere Abhängigkeiten und Assets die jeweiligen Lizenzdateien prüfen. Eigene Figuren und Geschichten verwenden.

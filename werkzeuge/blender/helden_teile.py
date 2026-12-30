@@ -285,10 +285,12 @@ def gewehr(G, d, oben, s=1.1, roll=0.0):
                 bpy.data.objects.remove(t, do_unlink=True)
         return alt(name, bleib, ursprung)
     W.verbinde = gefiltert
+    rund, W.SEG, W.RUND = (W.SEG, W.RUND), 1, 1.0
     try:
         b = W.blaster()
     finally:
         W.verbinde = alt
+        W.SEG, W.RUND = rund
     x = Vector(d).normalized()
     z = Vector(oben); z = (z - x * z.dot(x)).normalized()
     z = Matrix.Rotation(roll, 3, x) @ z

@@ -1,0 +1,31 @@
+# Dokumentationsübersicht
+
+## Aktuell für PANTHEON
+
+| Datei | Zweck |
+|---|---|
+| [Anweisungen](../Anweisungen.md) | Arbeitsauftrag für die Umsetzung |
+| [Report](../Report.md) | Verbindliche Designrichtung, Bestandsanalyse, Story, Helden und Infinity |
+| [Missionsbuch](story/genesis-missionen.md) | 16 Missionen mit Szenen, Zielen, Wendungen und Checkpoints |
+| [Kampagne mit Funke](story/genesis-kampagne-funke.md) | Justins ausführliche Kampagne vom 30.12.2026 mit Funke statt Ricochet, Designvorschlag |
+| [Spieldesign](spieldesign.md) | Justins Gameplay- und Game-Design im Wortlaut, mit Hinweis auf Funke statt Ricochet |
+| [Stadtleben](stadtleben.md) | Justins Entwurf zu Marken, Medien und versteckten Geschichten im Wortlaut; Brooklyn-Daten in quelle/stadtleben_*.js |
+| [Helden](helden.md) | Justins Heldenbiografien im Wortlaut (Funke = Jonas Keller ersetzt Ricochet, Ricochet als Archiv) |
+| [Spielgefühl und Oberfläche](spielgefuehl-und-oberflaeche.md) | Justins Konzept zu Movement, Treffergefühl, Sound, Menü, HUD im Wortlaut |
+| [Prioritäten](prioritaeten.md) | Justins Spielspaß-Systeme, Entwicklermodus und Prioritäten im Wortlaut |
+| [Fahrplan](fahrplan.md) | Reihenfolge, Prüfungen und Fortschrittsfelder |
+| [Technischer Plan](plan.md) | Module, Zustände, Daten und technische Abnahme |
+| [Gestaltung](entwurf.md) | Bildsprache, Stadt und Spielgefühl |
+| [Modelle](modelle.md) | Blender- und GLB-Konventionen |
+
+Das Spiel befindet sich vor dem vollständigen PANTHEON-Umbau. Zahlen für Fähigkeiten und Balance sind Startwerte. Der Code und die Tests bestimmen, welche Funktionen bereits verfügbar sind. Der Report beschreibt das Ziel.
+
+## Historische Unterlagen
+
+- [Storyfassung 1](story/story-fassung-1.md) und [Storyfassung 2](story/story-fassung-2.md) dokumentieren frühere Geschichten.
+- [Kampagne 2](kampagne2-entwurf.md) beschreibt eine Fortsetzung von Heldenstadt.
+- [Stadtspieltest](phase3-spieltest.md) enthält Messungen der alten Lichthafen-Graubox.
+- [Umzug](umzug.md) dokumentiert die Herkunft aus lindenau und den damaligen Stand der Arbeitszweige.
+- [Archiv](archiv/) bewahrt den bisherigen Stadtentwurf und die früheren Pläne.
+
+Bei widersprüchlichen Designangaben gelten Report und Anweisungen. Historische Testergebnisse bleiben ihrem ursprünglichen Build zugeordnet.

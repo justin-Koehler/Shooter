@@ -7,14 +7,15 @@ import { Schlacht } from '../quelle/gegner.js';
 const lauf = (obj, sek, e, dt = 1 / 60) => { const alle = []; for (let t = 0; t < sek; t += dt) alle.push(...obj.schritt(dt, typeof e === 'function' ? e(t) : e)); return alle; };
 const raum = { bewege(k, dx, dz) { k.x += dx; k.z += dz; }, sicht: () => true, strahl: () => null };
 
-test('die ersten drei Helden mit eigenen Werten, alle Pflichtfelder da', () => {
-  assert.deepEqual(HELDEN_LISTE, ['funke', 'volta']);   // 29 Dec: only Funke and Volta stay
+test('die Helden mit eigenen Werten, alle Pflichtfelder da', () => {
+  assert.deepEqual(HELDEN_LISTE, ['funke']);   // 30. Dez: vom Trio ist nur Funke spielbar
   for (const id of HELDEN_LISTE) {
     const h = HELDEN[id];
     for (const f of ['name', 'titel', 'farbe', 'leben', 'ruestung', 'lauf', 'renn', 'waffe', 'kraft', 'text', 'werte', 'tasten']) assert.ok(h[f] !== undefined, `${id}.${f}`);
   }
-  assert.ok(HELDEN.granit.leben > HELDEN.funke.leben && HELDEN.funke.leben > HELDEN.volta.leben, 'Granit hält am meisten aus, Volta am wenigsten');
-  assert.ok(HELDEN.volta.lauf > HELDEN.funke.lauf && HELDEN.funke.lauf > HELDEN.granit.lauf, 'Volta am schnellsten');
+  const zaeh = (h) => (h.leben + (h.panzer || 0)) / (h.mass || 1);   // Leben im alten Maß
+  assert.ok(zaeh(HELDEN.granit) > zaeh(HELDEN.funke) && zaeh(HELDEN.funke) > zaeh(HELDEN.volta), 'Granit hält am meisten aus, Volta am wenigsten');
+  assert.ok(HELDEN.volta.lauf > HELDEN.granit.lauf && HELDEN.funke.lauf > HELDEN.granit.lauf, 'Granit am langsamsten');
 });
 
 test('Granit: Kombo links-rechts-Haken, Schlag sitzt nach dem Ausholen, Haken trifft stärker', () => {

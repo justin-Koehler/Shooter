@@ -52,7 +52,7 @@ export function kulisse() {
           if ( l > 0.5 && hz( floor( q * vec2( 0.34, 0.12 ) ) + 5.0 ) > 0.78 ) c = mix( c, vec3( 1.25, 0.86, 0.45 ), fe * 0.6 );   // the sun in the glass
         } else if ( s == 3 ) c *= 0.97 + 0.06 * step( 0.5, fract( vP.y / 26.0 ) );
         // haze: violet-pink over the water, thicker with distance
-        c = mix( c, vec3( 0.72, 0.58, 0.82 ), ( 0.1 + 0.62 * fern ) * ( 0.34 + 0.66 * exp( -max( vP.y, 0.0 ) / 60.0 ) ) );
+        c = mix( c, vec3( 0.72, 0.58, 0.82 ), ( 0.04 + 0.42 * fern ) * ( 0.34 + 0.66 * exp( -max( vP.y, 0.0 ) / 60.0 ) ) );
         gl_FragColor = vec4( c * uLicht, 1.0 );
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

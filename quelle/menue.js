@@ -1,6 +1,8 @@
 // Die Menüs: Hauptmenü, Kampagnen-Liste, Einstellungen, Pause, Ende einer Wellen-Runde, Abspann.
 import { SYMBOL } from './hudzeichen.js';
-import { rissSvg } from './risslinien.js';
+import { rissBild, MODUS, ORDEN } from './menuebild.js';
+import { WAHL } from './anzeigewahl.js';
+import { auszeichnungen } from './auszeichnung.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -42,7 +44,9 @@ export class Menue {
   // aktion(name, wert): wird bei jedem Knopf gerufen (data-a, data-w)
   constructor(aktion) {
     this.el = $('menue'); this.seite = null; this.vorher = [];
-    $('m-riss').innerHTML = rissSvg(5, 900, 300, { arme: 6, breit: 0.022 });   // the golden crack behind the name
+    $('m-riss').setAttribute('viewBox', '0 0 300 300'); $('m-riss').innerHTML = rissBild(190, 160, 170).svg;   // the rift behind the name
+    for (const [k, svg] of Object.entries(MODUS)) this.el.querySelector(`.modus.${k} i`).innerHTML = svg;
+    $('e-anzeige').innerHTML = Object.entries(WAHL).map(([k, d]) => `<div class="reihe"><label>${d.name}</label><div class="wahl">${Object.entries(d.werte).map(([w, n]) => `<button data-a="opt" data-w="${k}:${w}">${n}</button>`).join('')}</div></div>`).join('') + '<div class="reihe" id="e-probe"><label>Preview</label><div><i></i><i></i><i></i><i></i><b></b></div></div>';
     this.tafeln = [...this.el.querySelectorAll('.tafel')];
     this.el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-a]');
@@ -58,7 +62,7 @@ export class Menue {
     if (merken && this.seite && this.seite !== name) this.vorher.push(this.seite);
     this.seite = name;
     this.el.style.display = 'flex'; this.el.dataset.seite = name;
-    if (this.lobby) this.lobby.an(name === 'haupt' || name === 'helden');
+    if (this.lobby) this.lobby.an(['haupt', 'helden', 'ende', 'sieg'].includes(name));
     for (const t of this.tafeln) t.classList.toggle('an', t.id === 'm-' + name);
     const erster = this.el.querySelector('.tafel.an button');
     if (erster && !('ontouchstart' in window)) erster.focus({ preventScroll: true });
@@ -68,9 +72,11 @@ export class Menue {
 
   // Texte im Hauptmenü
   haupt(d) {
-    $('i-kampagne').textContent = d.kampagne;
-    $('i-wellen').textContent = d.wellen;
+    if ($('i-kampagne')) $('i-kampagne').textContent = d.kampagne;
+    if ($('i-lockdown') && d.lockdown) $('i-lockdown').textContent = d.lockdown;
+    if ($('b-lockdown-neu')) $('b-lockdown-neu').style.display = d.gesichert ? '' : 'none';
     if (d.platz) $('i-platz').textContent = d.platz;
+    if (d.infinity) $('i-infinity').textContent = d.infinity;
   }
 
   // Liste aller Aufträge, nach Kapiteln; stand = so viele sind geschafft
@@ -112,19 +118,18 @@ export class Menue {
     const gross = (t) => t.replace(/^./, (c) => c.toUpperCase());
     const reihen = h.tasten.map((t) => /^([^:]{1,14}): (.*)$/.exec(t)).filter((t) => t && t[1] !== 'Q' && t[1].toLowerCase() !== h.super.name.toLowerCase()).map(([, k, rest]) => {
       const taste = KURZ[k] || k, chip = h.chips.find((c) => c.taste === taste), [, name, mehr = ''] = /^(.*?)(?: – | (?=\()|$)(.*)$/.exec(rest);
-      return zeile(SYMBOL[chip ? chip.symbol : taste === 'V' ? 'halligan' : taste === 'Space' ? 'sprung' : 'feuer'], gross(chip ? chip.name : name), gross(mehr.replace(/^\((.*)\)$/, '$1')), taste);
+      return zeile(SYMBOL[chip ? chip.symbol : taste === 'V' ? 'halligan' : taste === 'RMB' ? 'visier' : taste === '2' ? 'beil' : taste === 'Space' ? 'sprung' : 'feuer'], gross(chip ? chip.name : name), gross(mehr.replace(/^\((.*)\)$/, '$1')), taste);
     });
     $('h-blatt').style.setProperty('--farbe', h.farbe);
     $('h-blatt').innerHTML = `<span class="rolle">${h.rolle || ''}</span><h2>${h.name}</h2><span class="titel">${h.titel}</span><p>${h.text}</p>${reihen.join('')}${zeile(SYMBOL.riss, h.super.name, h.super.text, h.super.ohneTaste ? '' : 'Q', true)}`;
     this.zeigeHeld(HELDEN, aktiv);
-    $('i-held').textContent = h.name; $('i-held-klein').textContent = `${h.titel} – ${h.waffe.toLowerCase().replace(/^./, (c) => c.toUpperCase())}`;
   }
 
   // the hero on the main page: card and 3D model; bald = a preview of a hero that is not playable yet
   zeigeHeld(HELDEN, id, bald = false) {
     const h = HELDEN[id], S = $('m-held');
     if (!S) return;
-    S.style.setProperty('--farbe', h.farbe); S.querySelector('.wappen').innerHTML = WAPPEN[id] || ''; if (this.lobby) this.lobby.held(id, h.farbe);
+    S.style.setProperty('--farbe', h.farbe); S.querySelector('.wappen').innerHTML = WAPPEN[id] || h.wappen || ''; if (this.lobby) this.lobby.held(id, h.farbe);
     S.querySelector('.rolle').textContent = bald ? 'Preview · coming soon' : h.rolle || 'Hero';
     S.querySelector('.name').textContent = h.name; S.querySelector('.titel').textContent = h.titel;
   }
@@ -133,20 +138,37 @@ export class Menue {
     for (const b of $('e-grafik').children) b.classList.toggle('an', b.dataset.w === d.stufe);
     for (const b of $('e-schwer').children) b.classList.toggle('an', b.dataset.w === d.schwer);
     for (const b of $('e-wackeln').children) b.classList.toggle('an', b.dataset.w === (d.wackeln ? 'an' : 'aus'));
+    for (const b of $('e-anzeige').querySelectorAll('[data-w]')) { const [k, w] = b.dataset.w.split(':'); b.classList.toggle('an', d.wahl[k] === w); }
     $('e-empf').value = d.empf; $('e-laut').value = d.laut;
   }
 
   pause(mitAbbrechen) { $('b-abbrechen').style.display = mitAbbrechen ? '' : 'none'; }
 
+  // titel, wort: Infinity can end with 'Extracted' and counts levels
   ende(d) {
+    const wort = d.wort || 'Wave';
+    $('ende-titel').textContent = d.titel || 'Fallen'; $('z-wort').textContent = wort;
     $('z-welle').textContent = d.welle; $('z-punkte').textContent = d.punkte.toLocaleString('en-US'); $('z-roboter').textContent = d.roboter;
-    $('m-rekord').textContent = d.rekord ? 'New record!' : `Best: wave ${d.bestWelle} · ${d.bestPunkte.toLocaleString('en-US')} points`;
+    $('m-rekord').textContent = d.rekord ? 'New record!' : `Best: ${wort.toLowerCase()} ${d.bestWelle} · ${d.bestPunkte.toLocaleString('en-US')} points`;
     // plaza waves: more stats, the upgrades taken, and "Again" starts the same mode
     const mehr = d.mehr || [], el = $('z-mehr');
     el.style.display = mehr.length ? '' : 'none';
     el.replaceChildren(...mehr.map(([k, v]) => { const x = document.createElement('div'), s = document.createElement('small'), b = document.createElement('b'); s.textContent = k; b.textContent = v; x.append(s, b); return x; }));
+    $('z-orden').innerHTML = auszeichnungen({ roboter: d.roboter, welle: d.welle, rekord: d.rekord, ...d.werte }).map((o) => `<div>${ORDEN[o.zeichen]}<b>${o.name}</b><small>${o.text}</small></div>`).join('');
     $('z-gaben').textContent = d.gaben && d.gaben.length ? 'Upgrades: ' + d.gaben.join(' · ') : '';
     $('b-nochmal').dataset.a = d.nochmal || 'wellen'; $('b-nochmal').style.display = d.nochmal === '' ? 'none' : '';   // '': co-op guest, the host starts again
+  }
+
+  // Infinity: cards or the way out, in the same panel as the plaza's upgrades. liste: [{ w, name, text, art?, stand?, haupt? }]
+  wahl(titel, text, liste) {
+    const p = document.createElement('p'); p.textContent = text;
+    $('gabe-titel').textContent = titel;
+    $('m-gabe').replaceChildren($('gabe-titel'), p, ...liste.map((x) => {
+      const b = document.createElement('button'); b.dataset.a = 'inf'; b.dataset.w = x.w; if (x.haupt) b.className = 'haupt';
+      const teil = (tag, t, kl) => { if (!t) return; const n = document.createElement(tag); n.textContent = t; if (kl) n.className = kl; b.append(n); };
+      teil('small', [x.art, x.stand].filter(Boolean).join(' · '), 'art'); teil('b', x.name); teil('small', x.text);
+      return b;
+    }));
   }
 
   // between plaza waves: three upgrades to choose from
