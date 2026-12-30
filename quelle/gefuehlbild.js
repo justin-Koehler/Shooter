@@ -10,7 +10,7 @@
 //   puls(text, farbe)    kurzer Schriftzug unter dem Fadenkreuz
 import * as THREE from 'three';
 import { Vorrat, Serie, serieName, WUCHT } from './gefuehl.js';
-import { TOENE } from './gefuehlklang.js';
+import { TOENE, TON_KLASSE } from './gefuehlklang.js';
 
 const N = 224, RINGE = 4, PRO = 30;
 export const AUFHEBEN = {
@@ -73,7 +73,7 @@ export class Gefuehlbild {
   beben(s) { this.spieler.beben += s; }
   kick(grad) { if (this.spieler.wackeln) this.spieler.fovKick = Math.max(-WUCHT.kickMax, Math.min(WUCHT.kickMax, (this.spieler.fovKick || 0) + grad)); }
   halt(s) { if (this._halt) this._halt(Math.min(0.1, s)); }
-  ton(name, ...a) { const k = this.klang; if (k && k.ctx && TOENE[name]) TOENE[name](k, ...a); }
+  ton(name, ...a) { const k = this.klang; if (!k || !k.ctx || !TOENE[name]) return; const [g, pr] = TON_KLASSE[name] || ['interface', 95]; if (k.als) k.als(g, pr, () => TOENE[name](k, ...a)); else TOENE[name](k, ...a); }
 
   puls(text, farbe = '#fff') {
     if (!this.el || !text) return;

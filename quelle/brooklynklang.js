@@ -39,8 +39,9 @@ export class Kulisse {
     if (!this.klang.ctx) return;
     if (!this.dauer) this._bett();
     const t = this.klang.ctx.currentTime, nah = (liste, R) => this.klang._nah(Math.min(...liste.map(([x, z]) => Math.hypot(x - ort.x, z - ort.z))), R);
-    this.dauer.klima.setTargetAtTime(0.018 * nah(QUELLEN.klima, 14), t, 0.3);
-    this.dauer.generator.setTargetAtTime(0.05 * nah(QUELLEN.generator, 30), t, 0.3);
+    this.dauer.klima.setTargetAtTime(0.018 * nah(QUELLEN.klima, 14) * this.klang.mix.faktor('umgebung', t), t, 0.3);
+    this.dauer.generator.setTargetAtTime(0.05 * nah(QUELLEN.generator, 30) * this.klang.mix.faktor('umgebung', t), t, 0.3);
+    this.dauer.bett.setTargetAtTime(0.022 * this.klang.mix.faktor('umgebung', t), t, 1);
     for (const n in ZEITEN) {
       if ((this.rest[n] -= kampf ? dt * 0.4 : dt) > 0) continue;
       const [a, b] = ZEITEN[n]; this.rest[n] = a + this.zufall() * (b - a);
@@ -53,7 +54,7 @@ export class Kulisse {
     const [, , R, hall] = ZEITEN[name], nahe = QUELLEN[name].map(([x, z]) => Math.hypot(x - ort.x, z - ort.z)).filter((d) => K._nah(d, R) >= 0.03);
     if (!nahe.length) return false;
     const k = K._kanal(nahe[Math.floor(this.zufall() * nahe.length)], R, hall);
-    this['_' + name](k, kampf ? 0.5 : 1);
+    const an = () => this['_' + name](k, kampf ? 0.5 : 1); if (K.als) K.als('umgebung', 20, an); else an();
     return true;
   }
   aus() {

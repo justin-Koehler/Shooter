@@ -24,7 +24,7 @@ test('jedes Geräusch spielt, ohne ctx bleibt alles still', () => {
 test('Zustand: Abkühlen nur beim langsamen Unterschreiten, Flasche nur beim Aufschlag, Wind nur im Sprint', () => {
   const k = misch(), f = new FunkeKlang(k), b = new Brenner(), s = spieler(), tank = { nr: 1, zustand: 'fliegt', p: { x: 1, z: 1 } };
   const lauf = () => { const vor = k.n.toene; f.schritt({ dt: 0.016, brenner: b, axt: false, glut: 0, spieler: s, flaschen: [tank] }); return k.n.toene - vor; };
-  b.stufen = 6; assert.equal(lauf(), 0);
+  b.stufen = 6; assert.ok(lauf() > 0, 'die geworfene Flasche pfeift'); assert.equal(lauf(), 0);
   b.stufen = 0; assert.equal(lauf(), 0, 'abgelassen: das Entlüften hat seinen eigenen Ton');
   b.stufen = 2.55; lauf(); b.stufen = 2.45; assert.ok(lauf() > 0); assert.equal(lauf(), 0);
   tank.zustand = 'liegt'; assert.ok(lauf() > 0); assert.equal(lauf(), 0);

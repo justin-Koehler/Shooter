@@ -3,10 +3,30 @@
 //   → aus (dazu Musik, Stimmen, Oberfläche) → Lautstärke → Limiter (−1,5 dBFS) → Lautsprecher.
 // Ein gemeinsamer Hall (Straße), dessen Impuls hier im Code entsteht. Rauschpuffer einmal angelegt, dann nur wiederverwendet.
 import { Stimmen } from './gefuehl.js';
-const DUCK = 0.42, SCHICHTEN = 96;   // at most this many effect layers at once (UI layers always play)
+import { Mischer, ordneKlang, BUDGET, RESERVE } from './audiomixer.js';
+const DUCK = 0.42, SCHICHTEN = BUDGET.hoch + RESERVE;   // slots; the mixer says how many a priority may use (UI layers always play)
 
 export class Klang {
-  constructor() { this.ctx = null; this.pegel = 0.7; this._zuletzt = {}; this.ort = { dach: 0, eng: 0.4, weit: 12 }; this.stimmen = new Stimmen(SCHICHTEN); }
+  constructor() { this.ctx = null; this.pegel = 0.7; this._zuletzt = {}; this.ort = { dach: 0, eng: 0.4, weit: 12 }; this.stimmen = new Stimmen(SCHICHTEN); this.mix = new Mischer(); this.gruppe = 'waffen'; this.prio = 70; ordneKlang(this); }
+
+  // was in fn an Schichten entsteht, läuft in dieser Gruppe mit dieser Priorität
+  als(gruppe, prio, fn) {
+    const g = this.gruppe, p = this.prio; this.gruppe = gruppe; this.prio = prio;
+    try { return fn(); } finally { this.gruppe = g; this.prio = p; }
+  }
+  _faktor() { return this.mix.faktor(this.gruppe, this.ctx.currentTime); }
+  // Regler der Gruppen (0..1); Musik und Stimmen haben eigene Knoten
+  regler(name, v) { this.mix.setze(name, v); this._busse(); }
+  ducke(was, dauer) { if (!this.ctx) return; this.mix.ducke(was, this.ctx.currentTime, dauer); this._busse(dauer); }
+  _busse(dauer = 0) {
+    if (!this.ctx || !this.musikBus) return;
+    const t = this.ctx.currentTime, p = this.musikBus.gain;
+    p.cancelScheduledValues(t); p.setTargetAtTime(this.mix.faktor('musik', t), t, 0.08);
+    if (dauer) p.setTargetAtTime(this.mix.pegel.musik, t + dauer, 0.4);
+    this.stimmenBus.gain.setTargetAtTime(this.mix.pegel.stimmen, t, 0.05);
+  }
+  // Grafikstufe: Budget, und auf den schwächsten Geräten kein Hall
+  stufe(s) { this.mix.stufe(s); if (this.hallIn) this.hallIn.gain.value = s === 'kartoffel' ? 0 : 1; }
 
   // Lautstärke 0..1
   laut(v) { this.pegel = v; if (this.ctx) this.master.gain.value = v * 0.8; }
@@ -23,18 +43,21 @@ export class Klang {
       this.master = neu(lim, this.pegel * 0.8);
       this.aus = neu(this.master);   // the mix: music (musik.js) and voices (stimme.js) plug in here
       this.ui = neu(this.aus);       // hit markers and jingles: dry, never ducked
-      this.bgm = neu(this.aus);      // the boss music below: ducked like the effects
+      this.musikBus = neu(this.aus, this.mix.pegel.musik); this.stimmenBus = neu(this.aus, this.mix.pegel.stimmen);
+      this.bgm = neu(this.musikBus);   // the boss music below: ducked like the effects
       const [glue, glueTrim] = this._komp(-4, 8, 2.5, 0.008, 0.25);  // slow attack: the transients keep their punch
       this._fxPegel = glueTrim; this.duckFx = neu(this.aus, glueTrim); this.dumpf = c.createBiquadFilter(); this.dumpf.type = 'lowpass'; this.dumpf.Q.value = 0; this.dumpf.frequency.value = 22000; glue.connect(this.dumpf); this.dumpf.connect(this.duckFx);
       this.fx = neu(glue);
       const hall = c.createConvolver(); hall.normalize = false; hall.buffer = this._hallImpuls(c); hall.connect(this.fx);
-      this.hallIn = neu(hall);
+      this.hallIn = neu(hall, this.mix.budget === BUDGET.kartoffel ? 0 : 1);
       // noise, made once: white, and crackle (sparse pops: embers, sparks, grit, debris)
       const n = c.sampleRate * 2, puffer = this.rauschen = c.createBuffer(1, n, c.sampleRate), d = puffer.getChannelData(0), kn = this.knister = c.createBuffer(1, n, c.sampleRate), dk = kn.getChannelData(0);
       for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
       for (let i = 0; i < n - 32; i++) if (Math.random() < 0.004) { const a = (Math.random() < 0.5 ? -1 : 1) * (0.25 + 0.75 * Math.random() ** 2); for (let j = 0; j < 32; j++) dk[i + j] += a * Math.exp(-j / 4) * (Math.random() * 2 - 1); }
       this._dauer('regenLaut', 2500, 0.41, 0, false);   // Regen: Rauschen 0,9–7 kHz in Dauerschleife (regen() regelt es)
       if (c.state === 'suspended') c.resume().catch(() => {});
+      // ein verdeckter Tab schweigt
+      if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { (document.hidden ? c.suspend() : c.resume()).catch(() => {}); });
     } catch (e) { this.ctx = null; }
   }
 
@@ -102,10 +125,15 @@ export class Klang {
     return t + Math.max(dauer, an + halt + 0.01) + 0.02;
   }
   // a free layer until the envelope ends? (UI sounds skip the cap: hit markers must never drop out)
-  _platz(o, t, dauer) { return o.ziel === this.ui || this.stimmen.frei(this.ctx.currentTime, t + Math.max(dauer, (o.an || 0) + (o.halt || 0)) + 0.03); }
+  _platz(o, t, dauer) {
+    if (o.ziel === this.ui) return true;
+    const jetzt = this.ctx.currentTime;
+    return this.stimmen.laufend(jetzt) < this.mix.grenze(this.prio) && this.stimmen.frei(jetzt, t + Math.max(dauer, (o.an || 0) + (o.halt || 0)) + 0.03);
+  }
   _stoss(dauer, freq, laut, art = 'bandpass', guete = 1, o = {}) {
     const c = this.ctx, t = c.currentTime + (o.bei || 0);
-    if (!this._platz(o, t, dauer)) return;
+    laut *= this._faktor();
+    if (laut <= 0 || !this._platz(o, t, dauer)) return;
     const q = c.createBufferSource(); q.buffer = o.puffer || this.rauschen; q.loop = true;
     const f = c.createBiquadFilter(); f.type = art; f.frequency.setValueAtTime(freq, t); f.Q.value = guete;
     if (o.bis) f.frequency.exponentialRampToValueAtTime(o.bis, t + dauer);
@@ -115,7 +143,8 @@ export class Klang {
   }
   _ton(form, f0, f1, dauer, laut, o = {}) {
     const c = this.ctx, t = c.currentTime + (o.bei || 0);
-    if (!this._platz(o, t, dauer)) return;
+    laut *= this._faktor();
+    if (laut <= 0 || !this._platz(o, t, dauer)) return;
     const s = c.createOscillator(); s.type = form; s.frequency.setValueAtTime(f0, t); s.frequency.exponentialRampToValueAtTime(f1, t + (o.gleit || dauer));
     const g = c.createGain(), ende = this._huelle(g.gain, t, laut, dauer, o);
     if (o.tp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.tp; s.connect(f); f.connect(g); } else s.connect(g);
@@ -231,7 +260,7 @@ export class Klang {
   }
   // hit confirm (dry, never ducked): a soft tick; a kill adds a bright chime; head/core hits a crisp plate "tink" on top
   marker(tot, kopf = false) {
-    if (!this.ctx) return;
+    if (!this.ctx || !this._frei(tot ? 'markerTot' : 'marker', tot ? 0.05 : 0.03, kopf ? 2 : 1)) return;
     const o = { ziel: this.ui };
     this._stoss(0.008, 2800, tot ? 0.12 : 0.09, 'bandpass', 1.5, o);
     if (tot) { this._ton('triangle', 1250, 1320, 0.12, 0.15, o); this._ton('sine', 2500, 2560, 0.18, 0.05, o); }
@@ -371,7 +400,7 @@ export class Klang {
       this[name] = g;
     }
     this[name].filter.frequency.setTargetAtTime(freq, this.ctx.currentTime, zeit);   // the hiss of the heat climbs
-    this[name].gain.setTargetAtTime(an ? laut : 0, this.ctx.currentTime, zeit);
+    this[name].gain.setTargetAtTime(an ? laut * this._faktor() : 0, this.ctx.currentTime, zeit);
   }
   // --- Superkraft
   superBereit() { this._folge([[660, 0, 0.12], [880, 90, 0.12], [1320, 180, 0.35]], 'triangle', 0.11); }
