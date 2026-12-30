@@ -41,8 +41,9 @@ for (const [n, p] of Object.entries(PUNKTE)) {
     if (S.W.fest) S.W.stufe((S.himmel.stufe ?? 0.5) * 2), S.W.fest.schritt(S.himmel, S.bild.r, S.scene, k, S.stufe), S.W.ferne.schritt(k.position, S.stufe);
     const d = S.himmel.dir.clone().multiplyScalar(2000).add(k.position).project(k), bl = k.getWorldDirection(new T.Vector3()).dot(S.himmel.dir);
     S.bild.wirkung.sonne.stark = 0; S.bild.wirkung.treffer = 0; S.bild.wirkung.not = 0;
-    S.bild.zeichne(0.016); S.bild.zeichne(0.016);
-    const i = S.bild.r.info.render; return { aufrufe: i.calls, dreiecke: i.triangles };
+    for (const o of S.scene.children) if (o.isInstancedMesh && !o.name && o.count > 60) o.count = 0;   // pools of the fight are only sized once the game runs
+    S.bild.zeichne(0.016); const I = S.bild.r.info; I.autoReset = false; I.reset(); S.bild.zeichne(0.016); I.autoReset = true;   // all passes of one picture
+    const i = I.render; return { aufrufe: i.calls, dreiecke: i.triangles };
   }, [p, !!process.env.NAH]);
   const url = await s.evaluate(() => { const S = window.__spiel; S.bild.zeichne(0.001); return document.getElementById('bild').toDataURL('image/jpeg', 0.92); });
   fs.writeFileSync(path.join(ziel, `${n}_${zeit}.jpg`), Buffer.from(url.split(',')[1], 'base64'));

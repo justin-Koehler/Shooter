@@ -17,11 +17,12 @@ export function limousine(f, farbe, taxi = false) {
   f.k(-2.4, 2.4, 0.16, 0.3, -0.8, 0.8, SCHWARZ, S.metall, 'o');
   // cabin: body-coloured frame, dark panes a little proud of it
   const y0 = 0.92, y1 = 1.42, B = [-1.62, 1.16, 0.83], D = [-1.02, 0.36, 0.67];
-  const e = (x, y, z) => [x, y, z], mix = (a, b, t) => a.map((q, i) => q + (b[i] - q) * t);
-  const flaeche = (a, b, cc, d, aus, teile) => { f.quad(a, b, cc, d, c, S.lack, aus); for (const [u0, u1] of teile) { const P = (u, v) => mix(mix(a, b, u), mix(d, cc, u), v).map((q, i) => q + aus[i] * 0.012); f.quad(P(u0, 0.1), P(u1, 0.1), P(u1, 0.84), P(u0, 0.84), GLAS, S.glas, aus); } };
-  for (const s of [1, -1]) flaeche(e(B[0], y0, B[2] * s), e(B[1], y0, B[2] * s), e(D[1], y1, D[2] * s), e(D[0], y1, D[2] * s), [0, 0.2, s], [[0.12, 0.46], [0.5, 0.88]]);
-  flaeche(e(B[1], y0 - 0.02, B[2]), e(B[1], y0 - 0.02, -B[2]), e(D[1], y1, -D[2]), e(D[1], y1, D[2]), [1, 0.6, 0], [[0.06, 0.94]]); flaeche(e(B[0], y0, B[2]), e(B[0], y0, -B[2]), e(D[0], y1, -D[2]), e(D[0], y1, D[2]), [-1, 0.6, 0], [[0.08, 0.92]]);
-  f.k(D[0] - 0.04, D[1] + 0.04, y1 - 0.05, y1 + 0.09, -D[2] - 0.04, D[2] + 0.04, hell, S.lack, 'u', 0.09);
+  // rounded glasshouse: one skin of glass, one of the roof, pillars drawn over the glass; plan is a soft rectangle
+  const ring = (y, cx, lx, wz, m = 24) => Array.from({ length: m + 1 }, (_, i) => { const a = i / m * 6.2832, k = Math.cos(a), q = Math.sin(a), h = (v) => Math.sign(v) * Math.pow(Math.abs(v), 0.55); return [cx + h(k) * lx, y, h(q) * wz]; });
+  const HAUS = [[0.9, -0.23, 1.44, 0.84], [1.05, -0.25, 1.24, 0.815], [1.2, -0.29, 1.03, 0.77], [1.34, -0.33, 0.85, 0.71]];
+  f.haut(HAUS.map((q) => ring(...q)), () => GLAS, S.glas, 1, true);
+  f.haut([[1.325, -0.33, 0.9, 0.735], [1.36, -0.33, 0.9, 0.735], [1.42, -0.33, 0.83, 0.68], [1.465, -0.33, 0.66, 0.54], [1.485, -0.33, 0.36, 0.3], [1.49, -0.33, 0.02, 0.02]].map((q) => ring(...q)), (i) => (i > 1 ? hell : c), S.lack, 1, true);
+  for (const s of [1, -1]) for (const [k, d] of [[2.6, 0.085], [9.4, 0.12], [6.2, 0.07]]) { const P = HAUS.map((q) => { const p = ring(...q, 96)[Math.round(k * 4)]; return [p[0], p[1], p[2] * s * 1.008]; }); for (let i = 0; i + 1 < P.length; i++) f.stab(P[i], P[i + 1], d, c, S.lack, 0.05); }
   // wheels in dark arches
   for (const x of [-1.62, 1.6]) for (const s of [1, -1]) f.mit(new f.m.constructor().makeRotationX(Math.PI / 2 * s).setPosition(x, 0.35, 0.72 * s), () => { f.zyl(0, 0, 0, 0.225, 0.44, 0.44, 18, SCHWARZ, S.stoff); f.zyl(0, 0, 0.1, 0.26, 0.35, 0.34, 18, F('#202225'), S.stoff); f.zyl(0, 0, 0.2, 0.275, 0.22, 0.2, 14, CHROM, S.metall); f.zyl(0, 0, 0.2, 0.29, 0.07, 0.06, 8, F('#6d7478'), S.metall); });
   // bumpers, grille, lamps, plates, mirrors, door lines and handles
