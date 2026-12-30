@@ -196,7 +196,7 @@ export class Himmel {
       uWolkeSchatten: { value: new THREE.Color() }, uMaler: { value: 0 }, uBank: { value: 0 },
     };
     this.mat = new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: VERT, fragmentShader: FRAG, side: THREE.BackSide, depthWrite: false, fog: false });
-    this.phase = 'fulton'; this.maler = null;   // story phase of the painted sky (malerhimmel.js: PHASEN)
+    this.phase = this.vonPhase = 'fulton'; this.phaseK = 1; this.phaseZeit = 1; this.maler = null;   // story phase of the painted sky (malerhimmel.js: PHASEN)
     this.kuppel = new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), this.mat);
     this.kuppel.frustumCulled = false;
     this.kuppel.renderOrder = -10;
@@ -247,7 +247,7 @@ export class Himmel {
     this.licht = [1, 1];
     if (z.maler2 && !this.maler) { this.maler = new Malerhimmel(this.renderer); this.scene.add(this.maler.wolken); }
     this.kuppel.material = this.spiegelKuppel.material = z.maler2 ? this.maler.kuppel : this.mat;
-    if (this.maler) { this.maler.wolken.visible = !!z.maler2; if (z.maler2) { this.maler.setze(this.phase, this.dir, z.belichtung); this.licht = this.maler.phase.licht; } }
+    if (this.maler) { this.maler.wolken.visible = !!z.maler2; if (z.maler2) { this._mal(); } }
     G.uFenster.value = z.fenster; G.uAnteil.value = z.anteil; G.uNeon.value = z.neon;
     this.envRegen = -1;
     this.wetter(this.regen || 0, this.nass || 0);
@@ -272,7 +272,7 @@ export class Himmel {
     this.sonne.intensity = z.sonneStark * (1 - 0.8 * regen) * this.licht[0];
     this.hemi.intensity = z.hemi[2] * (1 - 0.2 * regen) * this.licht[1];
     if (this.maler) this.maler.u.uDunst.value = regen;
-    const nebel = this.scene.fog.color.set(z.dunst[0]);
+    const nebel = this.scene.fog.color.set(z.dunst[0]); if (z.maler2 && this.dunst) nebel.copy(this.dunst);
     const grau = (nebel.r + nebel.g + nebel.b) / 3 * 0.85;
     nebel.lerp(_f.setRGB(grau, grau, grau * 1.06), regen * 0.7);
     this.scene.fog.density = z.dunst[1] / this.sichtweite * (1 + 1.8 * regen);
@@ -289,10 +289,25 @@ export class Himmel {
     }
   }
 
-  // the sky follows the story: name of a phase (malerhimmel.js)
-  setzePhase(name) { if (!PHASEN[name] || name === this.phase) return; this.phase = name; if (ZEITEN[this.zeit].maler2) this.setze(this.zeit); }
+  // sky and city light somewhere between two phases
+  _mal() {
+    const z = ZEITEN[this.zeit], k = this.phaseK, a = PHASEN[this.vonPhase], b = PHASEN[this.phase], std = [z.sonne, ...z.hemi.slice(0, 2), z.dunst[0]], m = (x, y) => x + (y - x) * k;
+    this.maler.setze(this.phase, this.dir, z.belichtung, this.vonPhase, k);
+    this.licht = [m(a.licht[0], b.licht[0]), m(a.licht[1], b.licht[1])]; this.stufe = m(a.stufe, b.stufe);
+    const [so, ob, un, du] = [0, 1, 2, 3].map((i) => new THREE.Color((a.stadt || std)[i]).lerp(_g.set((b.stadt || std)[i]), k)); this.sonne.color.copy(so); this.hemi.color.copy(ob); this.hemi.groundColor.copy(un); this.dunst = du;
+  }
+  // the sky follows the story: name of a phase (malerhimmel.js); dauer: seconds the change takes. himmel.stufe tells how far
+  // the city is torn (0 … 1): rubble, cracks and lights may follow it
+  setzePhase(name, dauer = 0) {
+    if (!PHASEN[name] || name === this.phase) return; this.vonPhase = dauer ? this.phase : name; this.phase = name; this.phaseZeit = dauer; this.phaseK = dauer ? 0 : 1;
+    this.stufe = PHASEN[name].stufe; if (ZEITEN[this.zeit].maler2 && !dauer) this.setze(this.zeit);
+  }
+  _uebergang(dt) {
+    if (this.phaseK >= 1) return; this.phaseK = Math.min(1, this.phaseK + dt / this.phaseZeit); if (!ZEITEN[this.zeit].maler2 || !this.maler) return;
+    if (this.phaseK >= 1) { this.vonPhase = this.phase; this.envRegen = -1; } this._mal(); this.wetter(this.regen, this.nass);
+  }
   // how open the rift is right now, 0..1
-  get riss() { const z = ZEITEN[this.zeit]; return z.maler2 ? this.maler.phase.riss : z.riss || 0; }
+  get riss() { const z = ZEITEN[this.zeit]; return z.maler2 ? PHASEN[this.vonPhase].riss + (PHASEN[this.phase].riss - PHASEN[this.vonPhase].riss) * this.phaseK : z.riss || 0; }
   // the rift's place in the sky (goldriss.js: Himmelsriss.feld) and how strong it is
   setzeRiss(feld, stark) {
     if (!this.maler) return; const u = this.maler.u; u.uRissK.value = stark; u.uRissWeit.value = feld.weit; u.uRissDir.value.copy(feld.dir); u.uRissQuer.value.copy(feld.quer); u.uRissHoch.value.copy(feld.hoch);
@@ -313,7 +328,7 @@ export class Himmel {
   // Jede Runde: Himmel folgt der Kamera, der Schatten dem Spieler (auf Texel gerastet, damit er nicht flimmert).
   schritt(dt, kamera, ziel) {
     this.u.uZeit.value += dt;
-    this.G.uZeit.value += dt;
+    this.G.uZeit.value += dt; this._uebergang(dt);
     this.kuppel.position.copy(kamera.position);
     const s = this.sonne;
     if (s.castShadow) {

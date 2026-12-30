@@ -128,11 +128,11 @@ const STRAHLEN = {
       if (uWeich > 0.01) {
         float zm = min(1.0 / kehr(vUv), 60.0), r0 = clamp((zm - uSchaerfe - 0.8) / 14.0, 0.0, 1.0) * uWeich;
         if (r0 > 0.02) {
-          vec3 s = c; float n = 1.0;
-          for (int i = 0; i < 18; i++) {
-            float k = float(i) + 0.5, r = sqrt(k / 18.0), w = k * 2.39996; vec2 p = vUv + vec2(cos(w), sin(w)) * r * r0 * 5.5 * uSchritt;
+          vec3 s = c * 0.2; float n = 0.2;
+          for (int i = 0; i < 30; i++) {
+            float k = float(i) + 0.5, r = sqrt(k / 30.0), w = k * 2.39996; vec2 p = vUv + vec2(cos(w), sin(w)) * r * r0 * 5.5 * uSchritt;
             float z = 1.0 / kehr(p), g = step(uSchaerfe + 0.8, z);   // nothing sharp bleeds into the soft part
-            s += min(texture2D(tDiffuse, p).rgb, vec3(6.0)) * g; n += g;
+            vec3 q = min(texture2D(tDiffuse, p).rgb, vec3(3.0)); g /= 1.0 + max(q.r, max(q.g, q.b)); s += q * g; n += g;
           }
           c = mix(c, s / n, smoothstep(0.02, 0.2, r0));
         }
@@ -301,6 +301,7 @@ export class Bild {
       const pr = this.r.getPixelRatio(), hoch = window.innerHeight * pr, dick = Math.max(1, hoch / 800);
       u.uLinie.value = COMIC.x; u.uFerne.value = w.ferne * COMIC.x; u.uWeich.value = w.weich; u.uSchaerfe.value = w.schaerfe; u.uSchritt.value.set(dick / (window.innerWidth * pr), dick / hoch);
       if (this.kamera) { u.uNahFern.value.set(this.kamera.near, this.kamera.far); u.uWinkel.value = 2 * Math.tan(this.kamera.fov * Math.PI / 360) / hoch * dick; }
+      if (this.ao) this.ao.enabled = w.weich < 0.3;   // its crisp edges would speckle the soft background
       this.strahlen.enabled = so.stark > 0.01 || COMIC.x > 0.01 || w.weich > 0.01;
     }
     if (this.composer) { this.r.info.autoReset = false; this.r.info.reset(); this.composer.render(); return; }   // info zählt alle Pässe eines Bildes

@@ -5,23 +5,24 @@ import { risslinien, hauptriss } from './risslinien.js';
 import { STIL } from './stil.js';
 
 const VERT = `
-attribute vec2 aRiss; varying vec2 vR; uniform float uFern;
+attribute vec2 aRiss; attribute float aNr; varying vec2 vR; varying float vNr; uniform float uFern;
 void main() {
-  vR = aRiss;
+  vR = aRiss; vNr = aNr;
   gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
   if ( uFern > 0.5 ) gl_Position.z = gl_Position.w * 0.999999;   // behind everything but the sky dome
 }`;
 // vR.x: across the vein (-1..1), vR.y: distance from the centre. Gold at the heart, violet towards the tips; energy runs
 // outwards along the lines. A slow pulse, never a flicker. uPuls: the rare surge (0 = none, else how far the wave has come).
 const FRAG = `
-uniform float uZeit, uStark, uPuls, uBlitz; uniform vec3 uGold, uKern, uViolett; varying vec2 vR;
+uniform float uZeit, uStark, uPuls, uBlitz; uniform vec3 uGold, uKern, uViolett; varying vec2 vR; varying float vNr;
 void main() {
   float q = abs( vR.x ), puls = 0.8 + 0.2 * sin( uZeit * 1.05 - vR.y * 5.0 );
-  float fluss = smoothstep( 0.8, 1.0, sin( vR.y * 16.0 - uZeit * 1.6 ) );
+  // small lights that travel outwards, every vein at its own time and pace: a bright head, a tail that fades behind it
+  float eigen = fract( vNr * 0.618 ), lauf = fract( vR.y * 0.7 - uZeit * ( 0.035 + 0.05 * fract( vNr * 0.37 ) ) + eigen ), fluss = exp( ( lauf - 1.0 ) * 24.0 ) * smoothstep( 1.0, 0.985, lauf ) * step( 0.25, eigen );
   float welle = uBlitz * step( 0.35, fract( vR.y * 3.0 + uZeit * 0.7 ) ) + ( uPuls > 0.0 ? exp( -pow( ( vR.y - uPuls * 1.9 ) * 6.0, 2.0 ) ) : 0.0 );
   float kern = 1.0 - smoothstep( 0.08, 0.3, q ), hof = pow( 1.0 - q, 3.0 ) * 0.4, fern = smoothstep( 0.55, 1.25, vR.y );
-  vec3 k = mix( uGold, uKern, 0.25 * fluss + welle ) * ( 0.85 + 0.25 * puls + 0.35 * fluss + 1.2 * welle );
-  gl_FragColor = vec4( mix( mix( uGold * 0.8, uViolett, 0.35 + 0.65 * fern ), mix( k, uViolett * 1.25, fern * 0.7 * ( 1.0 - welle ) ), kern ), max( kern, hof * ( puls + welle ) ) * uStark );
+  vec3 k = mix( uGold, uKern, 0.8 * fluss + welle ) * ( 0.8 + 0.25 * puls + 1.7 * fluss + 1.2 * welle );
+  gl_FragColor = vec4( mix( mix( uGold * 0.8, uViolett, 0.35 + 0.65 * fern ), mix( k, uViolett * 1.25, fern * 0.7 * ( 1.0 - max( welle, fluss ) ) ), kern ), max( kern, hof * ( puls + welle ) ) * uStark );
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
@@ -36,20 +37,21 @@ function stoff(fern) {
 
 // ribbons in the XY plane; the visible core is a fifth of the ribbon, the rest is glow
 function baender(linien, r, m, pos, att, idx) {
-  const v = new THREE.Vector3();
+  const v = new THREE.Vector3(); let nr = (pos.nr = pos.nr || []).length ? pos.nr.at(-1) + 1 : 1;
   for (const { p, w } of linien) {
     const n0 = pos.length / 3;
     p.forEach(([x, y], i) => {
       const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
       const nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l, h = w[i] * 2.4 + 0.0016, d = Math.hypot(x, y);
-      for (const s of [-1, 1]) { v.set((x + nx * h * s) * r, (y + ny * h * s) * r, 0); if (m) v.applyMatrix4(m); pos.push(v.x, v.y, v.z); att.push(s, d); }
+      for (const s of [-1, 1]) { v.set((x + nx * h * s) * r, (y + ny * h * s) * r, 0); if (m) v.applyMatrix4(m); pos.push(v.x, v.y, v.z); att.push(s, d); pos.nr.push(nr); }
       if (i) { const k = n0 + i * 2; idx.push(k - 2, k - 1, k, k, k - 1, k + 1); }
     });
+    nr++;
   }
 }
 function netz(pos, att, idx, fern) {
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aRiss', new THREE.Float32BufferAttribute(att, 2)); g.setIndex(idx);
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aRiss', new THREE.Float32BufferAttribute(att, 2)); g.setAttribute('aNr', new THREE.Float32BufferAttribute(pos.nr, 1)); g.setIndex(idx);
   return new THREE.Mesh(g, stoff(fern));
 }
 

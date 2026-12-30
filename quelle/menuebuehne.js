@@ -15,7 +15,7 @@ export const ORT = { fuss: new THREE.Vector3(3.62, 0.72, 59.75), auge: [2.2, 1.5
 // where the camera stands per page: position, compass direction (degrees, 180 = down the street, less = right), pitch, lens,
 // and how far right the hero stands in the picture (-1..1; null: the direction alone counts)
 const SICHT = {
-  haupt: { p: ORT.auge, nick: 5.5, fov: 48, rechts: 0.42, scharf: 1 },
+  haupt: { p: ORT.auge, nick: 4.9, fov: 50, rechts: 0.42, scharf: 1 },
   helden: { p: [2.35, 1.6, 61.75], nick: 4, fov: 46, rechts: 0.46, scharf: 1 },
   spielen: { p: [1.5, 1.75, 58.6], nick: 9, fov: 54, gier: 172, scharf: 0 },   // past him, on to the street
   sonst: { p: [2.0, 1.7, 61.2], nick: 8, fov: 50, gier: 176, scharf: 0.6 },
@@ -114,9 +114,10 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
       else if (w.art === 'ventil') { dreh('kopf', 0.06 * a, -0.55 * a, 0.08 * a); dreh('rumpf', -0.05 * a, 0, 0); if (w.t > 0.9 && !w.auf) { w.auf = true; this.dampfRest = 1.1; this.klang('ventil'); } }
       if (w.t > w.d) { this.geste = null; this.zellGlut = 0; }
       griff(locker, quer, 0, 0.01);
-      if (w.art === 'helm') { dreh('arm_l', -1.75 * a, 0.12 * a, 0.42 * a + 0.03 * a * s * (w.t > 0.8 && w.t < 1.5)); dreh('kopf', 0.16 * a, 0.1 * a, -0.05 * a + 0.02 * a * s); }
+      if (w.art === 'helm') { dreh('arm_l', -1.2 * a, 0.12 * a, -0.25 * a + 0.03 * a * s * (w.t > 0.8 && w.t < 1.5)); dreh('kopf', 0.16 * a, 0.1 * a, -0.05 * a + 0.02 * a * s); }
       else if (w.art === 'russ') { dreh('arm_l', (-0.5 - 0.28 * Math.max(0, Math.sin(w.t * 5.5))) * a, -0.35 * a, 0.15 * a); dreh('kopf', 0.34 * a, 0.12 * a, 0); }
     } else griff(locker, quer, 0, 0.01);
+    if (this.stoffe.leucht) this.stoffe.leucht.color.setScalar(1 + 1.6 * (this.zellGlut || 0));
     if (!w && (this.naechste -= dt) < 0) this.spiele(['riss', 'helm', 'zelle', 'ventil', 'russ'].filter((x) => x !== this.letzte)[Math.floor(Math.random() * 4)]);
     // feet on the slab, turned about 20 degrees towards the middle of the picture; dragging turns him, he comes back
     this.zug *= Math.exp(-dt * 1.1); F.position.copy(this.platte.position); F.position.y += 0.012;
