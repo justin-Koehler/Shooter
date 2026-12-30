@@ -125,8 +125,8 @@ Die Reihenfolge ist unser Vorschlag.
 |---|---|---|
 | P0 | [Infinity Online](../doku/gameplay/GAMEPLAY.md#infinity-online-koop-für-zwei) und Portale weg (Justin, 16:48 und 17:13) | bei der QA |
 | P0 | Chalk umbauen ([Justin, 18:43 bis 19:05](../doku/vorgaben/helden-umbau.md)), freies Zeichnen bleibt | in Prüfung |
-| P0 | Funke umbauen (Justin, 17:18) | bereit |
-| P1 | Patch: Kuppel weg, Geschütz und Medi je eine Taste, haftet und läuft überall (Justin, 16:55) | bereit |
+| P0 | Funke umbauen (Justin, 17:18) | Prüfung offen |
+| P1 | Patch: Kuppel weg, Geschütz und Medi je eine Taste, haftet und läuft überall (Justin, 16:55) | gebaut, bei der QA |
 | 1 | Ballasts Schildfehler: behoben auf `claude/project-thread-7iuucc`, nach QA in main, dann neu abstimmen ([KNOWN_BUGS](KNOWN_BUGS.md)) | bereit |
 | P0 | Ori umbauen ([Justin, 18:32 und 19:13](../doku/vorgaben/helden-umbau.md)) | in Prüfung |
 | 2 | Stadt-Interaktionen von Ori und Chalk nach main (`claude/project-thread-7iuucc`) | bereit |
@@ -142,7 +142,8 @@ Die Reihenfolge ist unser Vorschlag.
 Die Reihenfolge ist unser Vorschlag.
 | Nr. | Vorrang | Aufgabe | Zustand |
 |---|---|---|---|
-| 1 | P1 | Verkehr mit Ampeln und Hochbahn zum Mitfahren nach `main`: gebaut auf einem eigenen Branch (Grundlage vor PR 55), aktuelles `main` einarbeiten, alle Stufen neu ansehen | bereit |
+| 1 | P1 | Verkehr mit Ampeln und Hochbahn zum Mitfahren nach `main` | läuft, Prüfung bei QA |
+| 1a | P1 | [PAN-021 Zivilisten und Rettung](backlog/PAN-021-rettungssystem.md): Verhalten zuerst, Rest mit Character Artist, Gameplay, World | läuft |
 | 2 | P1 | Neue Bewohner nach [Bewohnerprofilen](../doku/world/BEWOHNER.md): erst Baukasten, Captain Ruiz und fünf bis sechs Menschen am Block Grand Avenue. Noch kein Modell und kein Code | bereit |
 | 3 | P1 | `spiel.volk`: gehen, reden, sitzen, auf Helden reagieren, fliehen, zurückkehren; füllt `leuteNah` in `offenspiel.js` | bereit |
 | 4 | P1 | Besucher, Familien und Verkäufer am Karussell | bereit |

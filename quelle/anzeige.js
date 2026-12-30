@@ -194,7 +194,7 @@ export class Anzeige {
 
   // art: '' | 'panzer' (blue, short) | 'schild' (cyan) | 'bruch' (blue, bursts); prall: the round had bounced – a turquoise angle beside it
   treffer(kopf, tot, art = '', prall = false) {
-    this.ruhe.regung();
+    this.ruhe.regung(); this.markerNeu = true;   // the hero hit something himself this frame (trefferbild.js)
     if (!tot && this.markerUhr > 0 && this.markerTot) return;   // a kill is not wiped by the next round
     this.markerTot = tot; this.markerUhr = tot ? 0.32 : art === 'bruch' ? 0.24 : 0.14;
     const n = (tot ? 'tot' : art === 'bruch' ? 'bruch' : kopf ? 'kopf' : art) + (prall ? ' prall' : '') + ' an';

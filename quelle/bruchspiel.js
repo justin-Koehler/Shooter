@@ -95,7 +95,7 @@ export class Bruchspiel {
   oeffneTonne(q, fund) {
     const { gefecht, brenner, anzeige, klang } = this.d, r = Math.random(); if (fund === undefined) fund = r < 0.04 ? 'katze' : r < 0.08 ? 'pizza' : r < 0.12 ? 'zelle' : null;
     q.auf = true; q.art = 'tonneleer'; gefecht.pbild.dinge(gefecht.physik.dinge); this.bild.tonneAuf(q, fund, this.c); klang.blech(Math.hypot(q.x - this.d.spieler.k.x, q.z - this.d.spieler.k.z) / 12, true);
-    if (fund === 'zelle' && brenner.zellen < 6 && !brenner.weiss) { brenner.zellen++; anzeige.hinweis('Someone threw away an ember cell', 2); }
+    if (fund === 'zelle' && !brenner.weiss) { brenner.heize(1); anzeige.hinweis('Someone threw away an ember cell', 2); }
   }
   trinke(i) {
     const F = FIZZY[i], { held, anzeige, klang } = this.d, T = this.trank, alles = F.id === 'gold'; klang.sammeln();
@@ -113,7 +113,7 @@ export class Bruchspiel {
   }
   _lohn(o) {
     const { gefecht, brenner, anzeige, lauf } = this.d; if (lauf.art === 'menue') return;
-    if (o.art === 'metalltuer') { gefecht.sammler('herz', o.x - Math.sin(o.a) * 1.5, o.z - Math.cos(o.a) * 1.5, 0, 0); if (brenner.zellen < 6 && !brenner.weiss) brenner.zellen++; anzeige.hinweis('Supply locker open · ember cell', 1.8); }
+    if (o.art === 'metalltuer') { gefecht.sammler('herz', o.x - Math.sin(o.a) * 1.5, o.z - Math.cos(o.a) * 1.5, 0, 0); brenner.heize(1); anzeige.hinweis('Supply locker open · ember cell', 1.8); }
     else if (o.art === 'automat') gefecht.sammler('herz', o.x + Math.sin(o.a) * 1.6, o.z + Math.cos(o.a) * 1.6, 40, 0);
   }
 }

@@ -37,7 +37,7 @@ export class SchwierigSpiel {
   skaliere() {
     const T = this.d.T, a = this.satz ? this.satz.abkling : 1, u = this.satz ? this.satz.ulti : 1; this.skala.zurueck();
     for (const t of Object.values(T)) this.skala.alle(t, ['abklingen'], a);
-    this.skala.setze(T.FUNKE.rutschen, 'laden', a); this.skala.setze(T.FUNKE.zellen, 'jeSchaden', 1 / u); this.skala.setze(T.ORI, 'ladung', 1 / u); this.skala.setze(T.BALLAST.rad, 'strecke', 1 / u); this.skala.setze(T.BALLAST.rad, 'abgefangen', 1 / u);
+    this.skala.setze(T.FUNKE.rutschen, 'laden', a); this.skala.setze(T.FUNKE.ueberhitzen, 'jeSchuss', u); this.skala.setze(T.ORI, 'ladung', 1 / u); this.skala.setze(T.BALLAST.rad, 'strecke', 1 / u); this.skala.setze(T.BALLAST.rad, 'abgefangen', 1 / u);
   }
   get hilfe() { return this.hilfeAn ? this.satz.hilfe : 0; }
   // --- a run
