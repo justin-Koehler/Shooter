@@ -30,23 +30,30 @@ export function gefahr(l) {
   return l.nah < 60 ? 1 : 0;
 }
 
+// --- hardly any health left? From 40 % on, until half is back (leben: 0..1, war: was it so a moment ago)
+export const knappheit = (leben, war = false) => leben < (war ? 0.5 : 0.4);
+// how far the muffled band opens then (Hz): the less health, the darker
+export const dumpf = (leben) => 350 + 1100 * Math.max(0, Math.min(1, leben / 0.5));
+const OFFEN = 20000, KAMPF = 1.4;   // KAMPF: a fight is 3 dB louder, over the guns
+
 // --- the mix: level 0..1 of every layer
-export function mischung({ stufe = 0, rang = 0, ulti = false, boss = false }) {
+export function mischung({ stufe = 0, rang = 0, ulti = false, boss = false, knapp = false }) {
   const m = Object.fromEntries(EBENEN.map((e) => [e, 0]));
   if (boss) stufe = Math.max(stufe, 2);
   if (ulti) stufe = 3;
-  m.flaeche = stufe >= 2 ? 0.6 : 1.5;                      // alone it may be louder than inside the band
+  m.flaeche = stufe >= 2 ? 0.5 : 1.5;                      // alone it may be louder than inside the band
   if (stufe >= 1) { m.perkussion = stufe === 1 ? 0.7 : 0.85; m.bass = stufe === 1 ? 0.6 : 1; }
   if (stufe >= 2) {
-    m.schlagzeug = 1;
+    m.schlagzeug = 1; m.gitarre = 0.7;                     // a fight is the whole band from the first shot on
     if (rang >= 1) m.perkussion = 1;                       // C more percussion
-    if (rang >= 2) m.gitarre = 0.6;                        // B guitars and short impulses
-    if (stufe >= 3 || rang >= 5) m.gitarre = 1;            // a big group, SS
+    if (stufe >= 3 || rang >= 2) m.gitarre = 1;            // a big group, B: the guitars in front
     if (rang >= 3) m.held = 1;                             // A the hero's instruments
     if (rang >= 4) m.orchester = rang >= 6 ? 1 : 0.8;      // S the signature
   }
   if (ulti) { m.held = 0.7; m.orchester = m.glut = 1; m.gitarre = 0.7; m.flaeche = 0; }   // White Heat has its own track on top; the calm layer makes room
   if (boss) { m.boss = 1; m.orchester = Math.max(m.orchester, 0.5); }
+  // low health: everything that shines is gone, a clock and nervous strings take over. White Heat is stronger than the fear
+  if (knapp && !ulti) { m.not = 1.4; m.schlagzeug *= 0.7; m.flaeche = m.gitarre = m.held = m.orchester = 0; m.perkussion = 0; m.bass = Math.min(m.bass, 0.8); }
   return m;
 }
 
@@ -59,7 +66,7 @@ export function dateiPegel(m, plan) {
   const aus = {};
   for (const [d, ebenen] of Object.entries(plan.dateien)) aus[d] = ebenen.length > 1 && ebenen[0] === 'flaeche' ? 0.55 + 0.45 * m.bass : Math.max(...ebenen.map((e) => m[e]));   // the merged ground: quieter while it is calm
   const an = Object.keys(aus).filter((d) => aus[d] > 0);
-  for (let zuviel = an.length - plan.max; zuviel > 0; zuviel--) { const i = Math.max(0, an.includes('flaeche') ? an.indexOf('flaeche') : an.findLastIndex((d) => d !== 'boss' && d !== 'schlagzeug')); aus[an[i]] = 0; an.splice(i, 1); }   // the calm layer goes first
+  for (let zuviel = an.length - plan.max; zuviel > 0; zuviel--) { const i = Math.max(0, an.includes('flaeche') ? an.indexOf('flaeche') : an.findLastIndex((d) => d !== 'boss' && d !== 'not' && d !== 'schlagzeug')); aus[an[i]] = 0; an.splice(i, 1); }   // the calm layer goes first
   return aus;
 }
 
@@ -67,6 +74,7 @@ export function dateiPegel(m, plan) {
 export function raster(jetzt, t0, je, vor = 0.03) { const d = je * RUN.schritt; return t0 + Math.max(0, Math.ceil((jetzt + vor - t0) / d - 1e-6)) * d; }
 
 const LAUT = 0.62;   // the recordings in the game's mix
+const LANG = 10;     // s of fighting after which the hero's brass joins, however plain the style is
 const HALTEN = 4;    // s a calmer situation has to last before the music follows
 
 export class Musikdirektor extends Musik {
@@ -95,7 +103,7 @@ export class Musikdirektor extends Musik {
     if (this.haupt) return true;
     this.haupt = c.createGain(); this.haupt.gain.value = LAUT;      // on the way out: start, stop, ducking under voices
     this.duckS = c.createGain(); this.haupt.connect(this.duckS); this.duckS.connect(this.k.musikBus || this.k.aus);
-    this.senke = c.createGain(); this.senke.connect(this.haupt);    // the held breath before White Heat
+    this.senke = c.createGain(); this.senke.connect(this.haupt); this.dumpf = c.createBiquadFilter(); this.dumpf.type = 'lowpass'; this.dumpf.frequency.value = OFFEN; this.wucht = c.createGain(); this.dumpf.connect(this.wucht); this.wucht.connect(this.senke);    // the held breath before White Heat
     return true;
   }
 
@@ -152,10 +160,10 @@ export class Musikdirektor extends Musik {
     });
   }
   _stemsAn(t0, einblenden = 1.2) {
-    const c = this.k.ctx; this._stemsAus(0.05); this.t0 = t0; this.quellen = {}; this.pegel = {}; this.runter = 0; this.warKampf = false; this.stufe = 0;
+    const c = this.k.ctx; this._stemsAus(0.05); this.t0 = t0; this.quellen = {}; this.pegel = {}; this.runter = 0; this.warKampf = false; this.dauer = 0; this.ruheSeit = -99; this.stufe = 0; this._oeffne(0.01); this._wucht(1, c.currentTime, 0.01);
     this.senke.gain.cancelScheduledValues(0); this.senke.gain.setValueAtTime(1, c.currentTime);
     for (const d of Object.keys(this.spuren.dateien)) {
-      const g = c.createGain(); g.gain.value = 0; g.connect(this.senke); this.pegel[d] = 0;
+      const g = c.createGain(); g.gain.value = 0; g.connect(d === 'not' ? this.senke : this.dumpf); this.pegel[d] = 0;
       const fassungen = (this.spuren.zwei.includes(d) ? [d, d + '_b'] : [d]).map((n, i) => {
         const q = c.createBufferSource(), w = c.createGain(); q.buffer = this.roh[n]; q.loop = true; q.loopStart = RAND; q.loopEnd = RAND + LAENGE;
         w.gain.value = this.spuren.zwei.includes(d) && i !== fassung(d, 0) ? 0 : 1; q.connect(w); w.connect(g); q.start(t0, RAND); return { q, w };
@@ -203,7 +211,7 @@ export class Musikdirektor extends Musik {
     if (!this.alt) { const nr = ++this.braskNr || (this.braskNr = 1); setTimeout(() => { if (nr === this.braskNr && !this.alt) super.schnitt(); }, (dauer + 1.4) * 1000); }
   }
 
-  // --- the situation, about four times a second. l: { nah, viele, kampf, boss, ulti, bereit, dt }
+  // --- the situation, about four times a second. l: { nah, viele, kampf, boss, ulti, bereit, leben (0..1), dt }
   lage(l) {
     if (this.alt) { super.lage(l); return; }
     this.stil.schritt(l.dt || 0.25);
@@ -213,14 +221,25 @@ export class Musikdirektor extends Musik {
     this.warBereit = !!l.bereit;
     this._wechsle();
     if (jetzt < (this.endeBis || 0)) { if (!(stufe >= 2 || l.boss || l.ulti)) return; this._schlussAus(); }   // the end of a mission plays out, unless a new fight begins
-    const kampf = stufe >= 2 || l.boss, m = mischung({ stufe, rang, ulti: l.ulti, boss: l.boss });
-    if (kampf && rang > this.letzte.rang && !l.ulti) this._akzent('rang', raster(jetzt, this.t0, 1), 0.5, [1, 1, 1.189, 1.335, 1.498, 1.782, 2][rang]);
+    const kampf = stufe >= 2 || l.boss, leben = l.leben ?? 1, knapp = !l.ulti && knappheit(leben, this.knapp), m = mischung({ stufe, rang: this.dauer >= LANG ? Math.max(rang, 3) : rang, ulti: l.ulti, boss: l.boss, knapp });
+    this.dauer = Math.max(0, Math.min(2 * LANG, this.dauer + (kampf ? 1 : -1) * (l.dt || 0.25)));   // a short lull between two waves does not start from nothing
+    // health runs out or is back: at once, on the next eighth note
+    if (knapp !== !!this.knapp) {
+      const t = raster(jetzt, this.t0, 1); this.knapp = knapp;
+      if (!knapp) this._oeffne(0.25, t);
+      if (!l.ulti) { this._akzent(knapp ? 'not' : 'heil', t, 0.9); this._stelle(m, t, knapp ? 0.06 : 0.15); this.runter = 0; }
+    }
+    if (knapp) this.dumpf.frequency.setTargetAtTime(dumpf(leben), jetzt, 0.12);
+    if (kampf && rang > this.letzte.rang && !l.ulti && !knapp && this.warKampf) this._akzent('rang', raster(jetzt, this.t0, 1), 0.5, [1, 1, 1.189, 1.335, 1.498, 1.782, 2][rang]);
     // the last robot is down: a closing hit, the drums stop with it, bass and tools fade over the next bars
     if (this.warKampf && l.viele === 0 && !l.boss && !l.ulti && !(l.nah < 75)) {
       const t = raster(jetzt, this.t0, 1); this._akzent('ende' + this._akkord(t), t, 0.8);
-      this._stelle({ ...mischung({ stufe: 1 }), perkussion: 0.5 }, t, 0.03); this._stelle(mischung({}), t + 2 * TAKT, 1.2);
-      this.warKampf = false; this.stufe = 0; this.runter = 0; this.letzte = { stufe: 0, rang }; return;
+      this._stelle({ ...mischung({ stufe: 1, knapp }), perkussion: 0.5 }, t, 0.03); this._stelle(mischung({ knapp }), t + 2 * TAKT, 1.2);
+      this.ruheSeit = jetzt; this.warKampf = false; this.stufe = 0; this.runter = 0; this.letzte = { stufe: 0, rang }; return;
     }
+    // the fight begins: the whole band on one hit, on the next beat
+    if (kampf && !this.warKampf && !l.ulti) { const t = raster(jetzt, this.t0, 2); if (jetzt - this.ruheSeit > 8) this._akzent('kampf' + this._akkord(t), t, 0.9); this._stelle(this._mindestens(m), t, 0.01); }
+    this._wucht(kampf || l.ulti ? KAMPF : stufe ? 1.15 : 1, raster(jetzt, this.t0, 2), kampf ? 0.01 : 0.8);
     if (kampf) this.warKampf = true;
     // up: on the next half bar. Down: only when it stays calmer for a while, on the next bar
     const neu = dateiPegel(m, this.spuren), hoch = Object.keys(neu).some((d) => neu[d] > this.pegel[d] + 0.01), tief = Object.keys(neu).some((d) => neu[d] < this.pegel[d] - 0.01);
@@ -231,6 +250,10 @@ export class Musikdirektor extends Musik {
   }
   // while waiting to calm down no layer drops: what is up stays, what rises rises
   _mindestens(m) { const x = { ...m }; for (const [d, eb] of Object.entries(this.spuren.dateien)) for (const e of eb) x[e] = Math.max(x[e], this.pegel[d] > Math.max(...eb.map((q) => m[q])) ? this.pegel[d] : 0); return x; }
+  _wucht(v, t, tc) { if (v !== this.laut) { this.laut = v; this.wucht.gain.setTargetAtTime(v, t, tc); } }
+  _oeffne(tc, t = this.k.ctx.currentTime) { this.knapp = false; const f = this.dumpf.frequency; f.cancelScheduledValues(t); f.setTargetAtTime(OFFEN, t, tc); }   // the band is clear again
+  // the next half bar (schnell: beat) of the music, so that other sounds can pulse with it; null: nothing plays
+  puls(schnell) { return this.quellen && !this.alt && this.t0 ? raster(this.k.ctx.currentTime, this.t0, schnell ? 2 : 4, 0) : null; }
   _akkord(t) { return akkord(Math.round((t - this.t0) / RUN.schritt)); }
 
   _akzent(name, t, laut = 1, tempo = 1) {
@@ -243,7 +266,7 @@ export class Musikdirektor extends Musik {
   ulti(held) {
     if (this.alt) { super.ulti(held); return; }
     if (!this.quellen) return;
-    this._schlussAus();
+    this._schlussAus(); this._oeffne(0.03);
     const t = this.k.ctx.currentTime, los = raster(t, this.t0, 1, 0.36), g = this.senke.gain;
     g.cancelScheduledValues(t); g.setTargetAtTime(0.06, t, 0.03); g.setValueAtTime(1, los);
     this._akzent('glut' + this._akkord(los), los, 1); this._stelle(mischung({ ulti: true, rang: 6 }), los, 0.01); this.runter = 0; this.warKampf = true;
@@ -251,7 +274,7 @@ export class Musikdirektor extends Musik {
   // a boss is down, a mission is done: one big hit, then the calm layer. false: nothing plays, the caller has its own jingle
   finale(gross = true) {
     if (this.alt || !this.quellen || this.k.ctx.currentTime < this.t0) return false;
-    const t = raster(this.k.ctx.currentTime, this.t0, 1);
+    const t = raster(this.k.ctx.currentTime, this.t0, 1); this._oeffne(0.1);
     if (gross) this._akzent('glut' + this._akkord(t), t, 1);
     // six bars: the last hit rings, a warm bass stays, the piano has the motif, Brooklyn comes back
     const p = this.roh.schluss;

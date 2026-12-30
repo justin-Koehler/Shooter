@@ -222,9 +222,10 @@ export class Klang {
   herz(stark) {
     if (!this.ctx) return;
     const t = this.ctx.currentTime; if (t < (this._herzBis || 0)) return;
-    this._herzBis = t + 1.05 - 0.45 * stark;
+    const schlag = this.herzTakt ? this.herzTakt(stark > 0.5) : null, b = schlag === null ? 0 : Math.max(0, schlag - t);   // it beats in time with the music
+    this._herzBis = b || schlag !== null ? t + b + 0.12 : t + 1.05 - 0.45 * stark;
     const o = { ziel: this.ui };
-    this._ton('sine', 58, 40, 0.16, 0.5 * stark, o); this._ton('sine', 52, 36, 0.14, 0.38 * stark, { ...o, bei: 0.22 });
+    this._ton('sine', 58, 40, 0.16, 0.5 * stark, { ...o, bei: b }); this._ton('sine', 52, 36, 0.14, 0.38 * stark, { ...o, bei: b + 0.2 });
   }
   aua() { if (this.ctx) { this._ton('sawtooth', 170, 60, 0.2, 0.22); this._stoss(0.12, 480, 0.34, 'lowpass'); } }
   // bullet on a robot: a metallic tick (click + ringing plate + small punch); a kill bangs harder (clank, deep ring, thud, rattle)
