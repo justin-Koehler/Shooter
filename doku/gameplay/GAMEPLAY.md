@@ -7,7 +7,7 @@
 | Ballast | Schwung wird Kraft, Stahlseil, Notbremsung | `ballast.js` | [Report](../../Report.md) |
 | Patch | Baut Geräte, Magnet, Mech | `patch.js` | [Report](../../Report.md) |
 | Ori | Papierklingen, Formen falten, fliegen | `ori.js` | [Chalk und Ori](../vorgaben/chalk-und-ori.md) |
-| Chalk | Zeichnet Wände, Kuppeln, Sprungfelder und Doodles | `chalk.js`, `doodle.js` | [Chalk und Ori](../vorgaben/chalk-und-ori.md), [Doodle](../doodle.md) |
+| Chalk | Zeichnet Wände, Kuppeln, Sprungfelder und Doodles, surft auf Farbe | `chalk.js`, `chalksurf.js`, `doodle.js` | [Chalk und Ori](../vorgaben/chalk-und-ori.md), [Doodle](../doodle.md) |
 | Button | Beschützer aus Füllung, PR 31 | auf dem Branch | [Die Erwachten](../vorgaben/die-erwachten.md) |
 
 Chalk hat keine Munition und keine feste Zahl an Zeichnungen (Justin, 12:14). Tasten: [README](../../README.md).
