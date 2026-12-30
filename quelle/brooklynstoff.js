@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { G as GM, WIND } from './material.js';
 import { HAEUSER } from './brooklynplan.js';
+import { INNEN, ZIMMER } from './brooklynzimmer.js';
 
 const RAUSCH = `
   float hz( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * .1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
@@ -20,7 +21,7 @@ const WELT_V = (s) => s.replace('#include <common>', '#include <common>\nattribu
 export function bauStoff() {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1 });
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uFenster = GM.uFenster; sh.uniforms.uAnteil = GM.uAnteil; sh.uniforms.uWind = WIND;
+    sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uFenster = GM.uFenster; sh.uniforms.uAnteil = GM.uAnteil; sh.uniforms.uWind = WIND; sh.uniforms.uInnen = INNEN;
     // cloth of the awnings breathes in the wind
     sh.vertexShader = 'uniform float uWind;\n' + WELT_V(sh.vertexShader).replace('vStoff = aStoff;', 'vStoff = aStoff; if ( aStoff > 11.5 && aStoff < 12.5 ) transformed.y += ( sin( uWind * 1.7 + position.x * 1.1 + position.z * 1.7 ) + 0.5 * sin( uWind * 3.9 + position.z * 4.0 ) ) * 0.018;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
@@ -37,9 +38,9 @@ export function bauStoff() {
       }
       vec3 lampe( float h ) { return h < 0.45 ? vec3( 1.0, 0.56, 0.22 ) : h < 0.7 ? vec3( 1.0, 0.74, 0.42 ) : h < 0.84 ? vec3( 0.95, 0.9, 0.78 ) : h < 0.94 ? vec3( 0.35, 0.62, 1.0 ) : vec3( 0.85, 0.35, 0.8 ); }   // bulbs, neutral tubes, a TV, a coloured lamp
       float lauf( float y, float oben, float l ) { return step( y, oben ) * smoothstep( oben - l, oben, y ); }
-      float pinsel( vec2 q ) { return smoothstep( 0.42, 0.58, rz( q * vec2( 0.5, 0.17 ) + 0.35 * rz( q * 1.3 ) ) ); }   // broad brush strokes, two tones`)
+      float pinsel( vec2 q ) { return smoothstep( 0.42, 0.58, rz( q * vec2( 0.5, 0.17 ) + 0.35 * rz( q * 1.3 ) ) ); }   // broad brush strokes, two tones`).replace('#include <lights_physical_pars_fragment>', '#include <lights_physical_pars_fragment>' + ZIMMER)   // after the lights: the rooms ask for the sun
       .replace('#include <color_fragment>', `#include <color_fragment>
-      int stoff = int( vStoff + 0.5 ); vec3 eigen = diffuseColor.rgb;
+      int stoff = int( vStoff + 0.5 ), raum = stoff - 13; if ( raum > 0 ) stoff = 5; vec3 eigen = diffuseColor.rgb;
       { vec3 nn = normalize( vWN ), an = abs( nn ); float u = an.y > 0.6 ? vWP.x : an.x > an.z ? vWP.z : vWP.x, v = an.y > 0.6 ? vWP.z : vWP.y; vec2 q = vec2( u, v );
         vec3 c = eigen;
         if ( stoff == 5 ) {
@@ -49,6 +50,7 @@ export function bauStoff() {
           if ( hh > 0.45 ) c = mix( c, ( hz( w.zx + w.y * 2.3 ) > 0.6 ? vec3( 0.55, 0.2, 0.13 ) : hz( w.xz * 2.1 + w.y ) > 0.55 ? vec3( 0.25, 0.4, 0.42 ) : vec3( 0.62, 0.55, 0.42 ) ) * ( 0.8 + 0.2 * sin( u * 26.0 ) ), step( 0.32 + 0.3 * hz( w.xz + 2.0 ), y ) * 0.85 );   // blinds
           if ( hz( w.xz * 1.7 + w.y ) > 0.8 ) innenLicht = lampe( hz( w.zx + w.y * 3.3 ) ) * ( 0.16 + 0.3 * uFenster ) * ( 0.5 + 0.6 * y );
           if ( uFenster > 0.0 ) innenLicht += lampe( hz( w.zx + w.y * 3.3 ) ) * step( 1.0 - uAnteil, hz( w.xz + w.y * 7.1 ) ) * uFenster * 0.5;
+          if ( raum > 0 ) glasraum( eigen, raum == 2, vWP, nn, c, innenLicht, rauhPlus );   // panes of scheibe(): a room behind the glass
         } else if ( stoff != 6 ) {
           float strichP = pinsel( vec2( u + v * 0.3, v - u * 0.15 ) );
           if ( stoff == 0 ) { c = pow( c, vec3( 0.9 ) ) * vec3( 1.12, 1.0, 1.02 ); c = ziegelwand( c * mix( 0.95, 1.05, strichP ), q ); }
