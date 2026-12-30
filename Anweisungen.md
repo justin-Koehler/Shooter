@@ -2,7 +2,7 @@
 
 ## Auftrag
 
-Baue den vorhandenen Browser-Shooter in Shooter schrittweise zu PANTHEON um. Die vollständige Gestaltung, Geschichte, Zahlen für Spieltests und die Bestandsanalyse stehen in [Report.md](Report.md). Das visuelle Ziel ist [Brooklyn](doku/bilder/pantheon-brooklyn-zielbild.jpg). Lies den Report vor Änderungen vollständig. Die bisherigen Storyfassungen und Modelle bleiben als Vergleich erhalten.
+Baue den vorhandenen Browser-Shooter in Shooter schrittweise zu PANTHEON um. Die vollständige Gestaltung, Geschichte, Zahlen für Spieltests und die Bestandsanalyse stehen in [Report.md](Report.md). Für jede Story-Mission gilt das [Missionsbuch](doku/story/genesis-missionen.md). Die [Dokumentationsübersicht](doku/README.md) trennt aktuelle und historische Unterlagen. Das visuelle Ziel ist [Brooklyn](doku/bilder/pantheon-brooklyn-zielbild.jpg). Lies den Report vor Änderungen vollständig. Die bisherigen Storyfassungen und Modelle bleiben als Vergleich erhalten.
 
 Die erste spielbare Version hat genau drei auswählbare Helden, Ricochet, Ballast und Patch. Der Fokus liegt auf befriedigendem Spielgefühl, einer hochwertigen kleinen Brooklyn-Karte, einer vollständigen Mission und Infinity. Der Report beschreibt auch spätere Ideen. Setze diese nach dem Kernspiel einzeln um.
 
@@ -55,7 +55,7 @@ Die erste spielbare Version hat genau drei auswählbare Helden, Ricochet, Ballas
 ### 5 · Chronicles
 
 - Verwende kampagne.js, kampagne_daten.js, sendung.js und boss.js. Schreibe Lockdown als neue Mission mit eigenen IDs.
-- Erzähle Ricochets Befehlsverweigerung, die Begegnung mit Ballast und Patch sowie das Signal der Tochter.
+- Erzähle Ricochets Befehlsverweigerung, die Begegnung mit Ballast und Patch sowie das Signal der Tochter. Nutze das Missionsbuch für Ziele, Szenen, Übergänge und Checkpoints.
 - Ergänze Goliaths angekündigte Phasen, Checkpoints, Untertitel, Wiederholung und überspringbare Dialoge. Prüfe die Mission mit jedem Helden.
 
 ### 6 · Infinity
@@ -92,3 +92,10 @@ Für Playwright gegebenenfalls die zum Projekt passende Browserinstallation vorn
 ## Umfang
 
 Die Dokumentation legt PANTHEON als Ziel fest. Die hier beschriebene Umsetzung erfolgt schrittweise. Alte Quellen und Storyfassungen bleiben bis zur geprüften Ablösung erhalten. Veränderungen an generierten Dateien erfolgen über die Buildwerkzeuge.
+
+## Dokumentation bei Änderungen
+
+- Aktualisiere bei einer umgesetzten Funktion den Status in Report und Fahrplan anhand der tatsächlich bestandenen Tests.
+- Halte README, Eingaben, technische Pläne und Modellkonventionen mit dem Build synchron.
+- Historische Storyfassungen und Messungen behalten ihren ursprünglichen Stand. Neue Messungen nennen Build, Gerät und Testbedingungen.
+- Die alte Heldenstadt bleibt während der Migration startbar. Lösche Altbestände erst nach geprüfter Migration von Spielständen und Assets.

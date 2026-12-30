@@ -1,3 +1,5 @@
+> **Historisches Dokument.** Diese Fassung beschreibt den früheren Heldenstadt-Stand. Für die aktuelle PANTHEON-Gestaltung gelten [Report.md](../../Report.md) und die [Anweisungen](../../Anweisungen.md). Messwerte und Storydetails bleiben ihrem damaligen Stand zugeordnet.
+
 # PANTHEON – Story, Fassung 2
 
 29\. Dez. 2026

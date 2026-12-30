@@ -1,3 +1,5 @@
+> **Historisches Dokument.** Diese Fassung beschreibt den früheren Heldenstadt-Stand. Für die aktuelle PANTHEON-Gestaltung gelten [Report.md](../Report.md) und die [Anweisungen](../Anweisungen.md). Messwerte und Storydetails bleiben ihrem damaligen Stand zugeordnet.
+
 # Heldenstadt – Teil 2: „Das Echo“ (Entwurf)
 
 Wunsch vom 9.12.: „eine sehr detaillierte und lange Kampagne, die einer genialen Story folgt, mit genialen Wendungen –
