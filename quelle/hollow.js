@@ -81,7 +81,7 @@ function springer(S, g, dt, sp, extra, weit) {
         if (w.lauf === undefined) { w.lauf = 0.5 + S.r() * 1.1; w.seite = Math.sign((sp.x - k.x) * -w.nz + (sp.z - k.z) * w.nx) || 1; }
         if ((w.lauf -= dt) > 0 && seitwaerts(S, g, dt, w.seite)) { g.quer = w.seite; g.wandUhr = 2.5; k.x = w.x; k.z = w.z; return { vx: 0, vz: 0, schaut: Math.atan2(w.nx, w.nz), selbst: true }; }
         w.lauf = 0; g.quer = 0;
-        const frei2 = S.gegner.filter((o) => o.a.hollow && o !== g && (o.az === 'ducken' || o.az === 'sprung')).length < a.zugleich;
+        const frei2 = S.gegner.filter((o) => o.a.hollow && o !== g && (o.az === 'ducken' || o.az === 'sprung')).length < S.schwer.hunde;
         if (frei2 && weit < a.wandSprung && !g.still && S.raum.sicht(k.x + w.nx * 0.3, k.y + 0.4, k.z + w.nz * 0.3, sp.x, sp.y + 0.8, sp.z, extra)) { zu(g, 'ducken', a.ducken); g.landung = null; ton(S, g, 'zischen'); }
         else if ((g.wandUhr -= dt) <= 0) { g.wand = null; zu(g, 'laufen', 0); g.wandPause = 5; }
       }
@@ -91,7 +91,7 @@ function springer(S, g, dt, sp, extra, weit) {
   if (g.az === 'anDecke') {   // upside down over your head; only a shot or its leap brings it down
     k.vy = 0; const oben = g.decke - a.h; g.wandUhr -= dt;
     if (k.y < oben) { k.y = Math.min(oben, k.y + 13 * dt); return { vx: 0, vz: 0, schaut: ziel(), selbst: true }; }
-    const l = Math.max(weit, 0.01), dx = (sp.x - k.x) / l, dz = (sp.z - k.z) / l, v = a.deckenLauf * dt, frei3 = S.gegner.filter((o) => o.a.hollow && o !== g && (o.az === 'ducken' || o.az === 'sprung')).length < a.zugleich;
+    const l = Math.max(weit, 0.01), dx = (sp.x - k.x) / l, dz = (sp.z - k.z) / l, v = a.deckenLauf * dt, frei3 = S.gegner.filter((o) => o.a.hollow && o !== g && (o.az === 'ducken' || o.az === 'sprung')).length < S.schwer.hunde;
     const weiter = weit > 3.2 && !S.raum.strahl(k.x, k.y + 0.3, k.z, dx, 0, dz, a.r + 0.3) && deckeUeber(S, g, k.x + dx * (a.r + 0.2), k.z + dz * (a.r + 0.2));
     if (weiter) { k.x += dx * v; k.z += dz * v; g.gang += v; }
     else if (frei3 && !g.still && weit < a.sprungBis + 1 && sp.y < k.y && S.raum.sicht(k.x, k.y, k.z, sp.x, sp.y + 0.8, sp.z, extra)) { zu(g, 'ducken', a.ducken); g.landung = null; ton(S, g, 'zischen'); }
@@ -103,7 +103,7 @@ function springer(S, g, dt, sp, extra, weit) {
       const x = sp.x + (sp.vx || 0) * 0.2, z = sp.z + (sp.vz || 0) * 0.2, l = Math.hypot(x - k.x, z - k.z) || 1, d = Math.min(l, g.wand || g.decke ? a.wandSprung : a.sprungBis);
       g.landung = { x: k.x + (x - k.x) / l * d, z: k.z + (z - k.z) / l * d, y: sp.boden === false ? k.y : Math.min(sp.y, k.y) };
     }
-    g.warn = { art: 'kreis', x: g.landung.x, z: g.landung.z, y: g.landung.y, r: 1.1, f: 1 - Math.max(0, g.at) / a.ducken };
+    g.warn = { art: 'kreis', x: g.landung.x, z: g.landung.z, y: g.landung.y, r: 1.1, f: 1 - Math.max(0, g.at) / g.atVoll };
     if (g.at <= 0) {
       const L = g.landung, d = Math.hypot(L.x - k.x, L.z - k.z), t = 0.42 + d * 0.022; g.landung = null; zu(g, 'sprung', t); g.traf = false;
       if (g.wand) { k.x += g.wand.nx * 0.05; k.z += g.wand.nz * 0.05; g.wand = null; } if (g.decke) { g.decke = null; k.y -= 0.1; }
@@ -127,7 +127,7 @@ function springer(S, g, dt, sp, extra, weit) {
   if (!g.sieht || weit > 22) { const z = wegZiel(S, g, dt, sp), h = hinzu(k, z.x, z.z, a.tempo); return { ...h, schaut: blickZu(k.x, k.z, z.x, z.z) }; }
   if (a.klettert && g.wandPause <= 0 && weit < a.wandSprung && k.boden !== false) { g.wandPause = 1.2; const w = wandSuche(S, g, sp); if (w) { g.wand = w; zu(g, 'zurWand', 2); } else if (weit > 4) { const y = deckeUeber(S, g, k.x, k.z); if (y) { g.decke = y; g.wandUhr = 4.5; zu(g, 'anDecke', 0); ton(S, g, 'sprung'); return { vx: 0, vz: 0, schaut: ziel(), selbst: true }; } } }
   if (g.feuerUhr <= 0 && !g.still && weit > a.sprungAb && weit < a.sprungBis && Math.abs(sp.y - k.y) < 1.4) {
-    if (S.gegner.filter((o) => o !== g && o.a.hollow && (o.az === 'ducken' || o.az === 'sprung')).length < a.zugleich && gerade(S.raum, k, sp.x, sp.z, extra)) { zu(g, 'ducken', a.ducken); g.landung = null; ton(S, g, 'zischen'); return { vx: 0, vz: 0, schaut: ziel() }; }
+    if (S.gegner.filter((o) => o !== g && o.a.hollow && (o.az === 'ducken' || o.az === 'sprung')).length < S.schwer.hunde && gerade(S.raum, k, sp.x, sp.z, extra)) { zu(g, 'ducken', a.ducken); g.landung = null; ton(S, g, 'zischen'); return { vx: 0, vz: 0, schaut: ziel() }; }
     g.feuerUhr = 0.25;
   }
   const w = Math.atan2(k.x - sp.x, k.z - sp.z) + g.seit * 0.7, h = hinzu(k, sp.x + Math.sin(w) * a.kreis, sp.z + Math.cos(w) * a.kreis, a.tempo * (weit < 7 ? 0.75 : 1));
@@ -143,7 +143,7 @@ export const HOLLOW_DENKEN = {
     if (g.az === 'hieb') {   // both arms come down: a ring around the spot in front
       if (g.at < 0.2) m.schaut = g.gier;
       const x = k.x - Math.sin(g.gier) * 1.5, z = k.z - Math.cos(g.gier) * 1.5;
-      g.warn = { art: 'kreis', x, z, r: 1.9, f: 1 - Math.max(0, g.at) / a.hieb };
+      g.warn = { art: 'kreis', x, z, r: 1.9, f: 1 - Math.max(0, g.at) / g.atVoll };
       if (g.at <= 0) { ton(S, g, 'stoss'); S.e.push({ typ: 'einschlagen', g, x, z }); if (Math.hypot(sp.x - x, sp.z - z) < 1.9 + sp.r * 0.5 && Math.abs(sp.y - k.y) < 1.5) treffeSpieler(S, g, sp, a.schaden, 'schlag'); zu(g, 'erholung', a.erholung); }
       return m;
     }
@@ -158,7 +158,7 @@ export const HOLLOW_DENKEN = {
     g.boden0 = Math.max(0, sp.boden === false ? g.boden0 || 0 : sp.y);   // floats above the level you stand on
     g.schreck = Math.max(0, (g.schreck || 0) - 6 * dt); if (g.rufe === undefined) g.rufe = a.rufe;
     if (g.az === 'laden') {
-      g.warn = { art: 'kreis', x: k.x, z: k.z, y: k.y - a.flug, r: a.weit, f: 1 - Math.max(0, g.at) / a.laden };
+      g.warn = { art: 'kreis', x: k.x, z: k.z, y: k.y - a.flug, r: a.weit, f: 1 - Math.max(0, g.at) / g.atVoll };
       if (g.schreck > a.stopp) { zu(g, 'gestoert', a.gestoert); g.schreck = 0; g.feuerUhr = zufallIn(S.r, a.pause); S.e.push({ typ: 'schreiAus', g }); ton(S, g, 'schreiAus'); return m; }
       if (g.at <= 0) {
         ton(S, g, 'schrei'); S.e.push({ typ: 'schrei', g, x: k.x, z: k.z, r: a.weit, hoert: weit < a.weit * 1.6 });

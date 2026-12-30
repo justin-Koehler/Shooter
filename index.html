@@ -576,16 +576,24 @@ body.handy #k-fps { display: none; }
     <h2>Play</h2>
     <div id="modi">
       <button class="modus story" data-a="mission01"><span><b>Story</b><em>01 · The Refused Order</em><small id="i-lockdown">Break the door, drink the fire, get everyone out</small></span></button>
-      <button class="modus frei" data-a="frei"><span><b>Free Roam</b><em>Brooklyn at sunset</em><small>No timer, no orders. Slide, climb and look around</small></span></button>
+      <button class="modus frei" data-a="frei"><span><b>Free Roam</b><em>All of Brooklyn</em><small>Six quarters and the elevated railway. No timer, no orders</small></span></button>
       <button class="modus infinity" data-a="infinity"><span><b>Infinity</b><em>How far will you go?</em><small id="i-infinity"></small></span></button>
       <button class="modus koop" disabled aria-disabled="true"><span><b>Co-op</b><em>In development</em><small>Back to back on one street</small></span></button>
     </div>
     <div id="m-mehr"><button data-a="zurueck"><b>Back</b></button><button data-a="arcade"><b>Arcade</b><small>Plaza Waves, AEGIS Trial, AEGIS Patrol</small></button><button id="b-lockdown-neu" data-a="mission01-neu"><b>Restart story</b><small>Erases the checkpoint</small></button></div>
   </nav>
+  <nav class="tafel" id="m-schwierig">
+    <header><h2 id="sg-titel">Choose your difficulty</h2><p id="sg-wofuer"></p></header>
+    <div id="sg-karten"></div>
+    <div id="sg-text"></div>
+    <div id="sg-regler" hidden></div>
+    <div id="sg-instabil" hidden></div>
+    <div id="sg-extra"><button class="haupt" id="sg-start" data-a="stufeStart"><b>Start</b></button><button data-a="stufe" data-w="director"><b>Director</b><small>Adapts to how you play</small></button><button data-a="stufe" data-w="custom"><b>Custom</b><small>Set your own rules</small></button><button data-a="zurueck"><b>Back</b></button></div>
+  </nav>
   <nav class="tafel seite" id="m-arcade"><h2>Arcade</h2><p>Short fights without a story.</p>
     <button class="halle" data-a="platz" style="--bild: url(zeichen/karten/modus-koop-o.webp)"><b>Plaza Waves</b><small id="i-platz"></small></button><button class="halle" data-a="lockdown" style="--bild: url(zeichen/karten/modus-story-o.webp)"><b>Lockdown</b><small>Three months later: hold the station, face Goliath</small></button><button class="halle" data-a="aegis" style="--bild: url(zeichen/karten/modus-story-o.webp)"><b>AEGIS Trial</b><small>New enemies one by one, then Goliath</small></button><button class="halle" data-a="patrouille" style="--bild: url(zeichen/karten/modus-infinity-o.webp)"><b>AEGIS Patrol</b><small>Three rounds that build up and peak</small></button>
     <button class="klein" data-a="zurueck"><b>Back</b></button></nav>
-  <nav class="tafel seite" id="m-sammlung"><h2>Collection</h2><div class="zahlen" id="s-werte"></div><h3>Awards <span id="s-zahl"></span></h3><div id="s-orden"></div><button class="klein" data-a="zurueck"><b>Back</b></button></nav>
+  <nav class="tafel seite" id="m-sammlung"><h2>Collection</h2><div class="zahlen" id="s-werte"></div><h3 id="s-eigen-titel">Custom records</h3><div class="zahlen" id="s-eigen"></div><h3>Difficulty rewards</h3><div id="s-lohn"></div><h3>Awards <span id="s-zahl"></span></h3><div id="s-orden"></div><button class="klein" data-a="zurueck"><b>Back</b></button></nav>
   <nav class="tafel seite" id="m-zugang"><h2>Accessibility</h2><p>Everything here takes effect at once. The same switches sit in the settings.</p><div id="u-reihen"></div><button class="klein" data-a="zurueck"><b>Back</b></button></nav>
   <nav class="tafel seite" id="m-credits"><h2>Credits</h2><div id="c-text"></div><button class="klein" data-a="zurueck"><b>Back</b></button></nav>
   <nav class="tafel seite" id="m-neues"><h2>Patch Notes</h2><div id="n-text"></div><button class="klein" data-a="zurueck"><b>Back</b></button></nav>
@@ -618,7 +626,8 @@ body.handy #k-fps { display: none; }
   <nav class="tafel" id="m-einstellungen">
     <h2>Settings</h2>
     <div class="reihe"><label>Graphics</label><div class="wahl" id="e-grafik"><button data-a="grafik" data-w="auto">Auto</button><button data-a="grafik" data-w="kartoffel">Potato</button><button data-a="grafik" data-w="niedrig">Low</button><button data-a="grafik" data-w="mittel">Medium</button><button data-a="grafik" data-w="hoch">High</button></div></div>
-    <div class="reihe"><label>Robots</label><div class="wahl" id="e-schwer"><button data-a="schwer" data-w="normal">Normal</button><button data-a="schwer" data-w="schwer">Hard</button></div></div>
+    <div class="reihe"><label>Difficulty</label><div class="wahl" id="e-schwer"><button class="an" data-a="schwierig"></button></div></div>
+    <div class="reihe"><label>Aim assist (Story, Custom)</label><div class="wahl" id="e-hilfe"><button data-a="hilfe" data-w="an">On</button><button data-a="hilfe" data-w="aus">Off</button></div></div>
     <div class="reihe"><label>Screen shake &amp; flashes</label><div class="wahl" id="e-wackeln"><button data-a="wackeln" data-w="an">On</button><button data-a="wackeln" data-w="aus">Off</button></div></div>
     <div class="reihe"><label>Ori&#39;s paper plane</label><div class="wahl" id="e-flugsicht"><button data-a="flugsicht" data-w="hinten">Follow camera</button><button data-a="flugsicht" data-w="ego">First person</button></div></div>
     <div id="e-anzeige"></div>
@@ -643,6 +652,7 @@ body.handy #k-fps { display: none; }
     <h2>Pause</h2>
     <button class="haupt" data-a="weiter"><b>Resume</b></button>
     <button id="b-abbrechen" data-a="abbrechen"><b>Abort mission</b><small>Back to the free city</small></button>
+    <button data-a="schwierig"><b>Difficulty</b><small id="p-schwer"></small></button>
     <button data-a="einstellungen"><b>Settings</b></button>
     <button data-a="hauptmenue"><b>Main menu</b></button>
   </nav>

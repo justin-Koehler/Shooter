@@ -6,7 +6,7 @@ export const AKTIONEN = [
   ['vor', 'Move forward', 'KeyW'], ['zurueck', 'Move back', 'KeyS'], ['links', 'Move left', 'KeyA'], ['seitrechts', 'Move right', 'KeyD'],
   ['sprung', 'Jump', 'Space'], ['umschalt', 'Slide / dash', 'ShiftLeft'], ['rennen', 'Sprint', 'AltLeft'],
   ['nachladen', 'Reload / vent', 'KeyR'], ['kraft', 'Tank', 'KeyE'], ['nahkampf', 'Axe', 'KeyV'], ['super', 'White Heat', 'KeyQ'],
-  ['schau', 'Inspect', 'KeyF'], ['waffe1', 'Rifle', 'Digit1'], ['waffe2', 'Fire axe', 'Digit2'],
+  ['schau', 'Inspect', 'KeyF'], ['waffe1', 'Rifle', 'Digit1'], ['waffe2', 'Fire axe', 'Digit2'], ['spray', 'Spray (reward)', 'KeyB'],
 ];
 export const STANDARD = Object.fromEntries(AKTIONEN.map(([a, , c]) => [a, c]));
 // Neue Taste für eine Aktion; war sie schon vergeben, wird getauscht

@@ -1,4 +1,5 @@
 // Patch, der Reparaturroboter: reine Regeln ohne Grafik. Verbindung zum Spiel: patchspiel.js, Magnetstiefel: patchhaft.js
+import { Blaster } from './blaster.js';
 export const PATCH = {
   lauf: 6, renn: 8.5, sprung: 8, antritt: 0.07, kante: 0.15, rueck: 0.9, quer: 1,
   nagel: { groesse: 40, takt: 1 / 8, schaden: 12, heilung: 15, ladezeit: 1.3, kopf: 1.5 },
@@ -38,7 +39,7 @@ export class Nagler {
     if (e.nachladen && this.lade()) aus.push('laden');
     if (!e.feuer || this.laedt > 0) { this.uhr = Math.max(this.uhr, 0); return aus; }
     let n = 0;
-    while (this.uhr <= 0 && this.zahl > 0 && n++ < 4) { this.zahl--; this.uhr += N.takt; aus.push('schuss'); }
+    while (this.uhr <= 0 && this.zahl > 0 && n++ < 4) { if (!Blaster.endlos) this.zahl--; this.uhr += N.takt; aus.push('schuss'); }
     if (this.zahl <= 0 && this.lade()) aus.push('leer', 'laden');
     return aus;
   }

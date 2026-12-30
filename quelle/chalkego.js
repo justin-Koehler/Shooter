@@ -1,0 +1,78 @@
+// Chalks Hände und SCRIBBLER aus Blender (werkzeuge/blender/chalk_ego.py → modelle/chalk_ego.glb), mit gemalten Texturen.
+// Dazu: Farbe, die in der Dose schwappt und den Farbvorrat zeigt, und die Männchen, die er beim Warten in die Luft malt.
+// Raum: +z zeigt nach vorn, +x nach links (Chalkbild dreht die Gruppe um 180 Grad). Die Kreidespitze der linken Hand ist der Ursprung.
+import * as THREE from 'three';
+
+const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const DOSE = [0, -0.139, 0.04], HOCH = 0.064, _u = new THREE.Vector3(), _q = new THREE.Quaternion();
+
+export class ChalkEgo {
+  constructor() {
+    this.g = new THREE.Group(); this.g.rotation.y = Math.PI; this.links = new THREE.Group(); this.links.rotation.y = Math.PI; this.muendung = new THREE.Vector3(0, 0.026, 0.183);
+    this.kipp = [0, 0]; this.tempo = [0, 0]; this.fertig = false; this.g.visible = false; this.dose = new THREE.Group(); this.g.add(this.dose);
+    const U = this.U = { hoehe: { value: 1 }, kipp: { value: new THREE.Vector2() }, zeit: { value: 0 } };
+    const f = this.farbe = new THREE.MeshStandardMaterial({ roughness: 0.25, metalness: 0 }); f.customProgramCacheKey = () => 'chalk-farbe'; f.onBeforeCompile = (s) => {
+      Object.assign(s.uniforms, { uHoehe: U.hoehe, uKipp: U.kipp, uZeit: U.zeit });
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uHoehe, uZeit; uniform vec2 uKipp; varying vec3 vO; varying float vRand;')
+        .replace('#include <begin_vertex>', `vec3 transformed = position; float oben = step(.5, position.y); vRand = oben;
+          transformed.y = oben * clamp(uHoehe * ${HOCH} + dot(uKipp, position.xz) + sin(uZeit * 5. + position.x * 120.) * .0006, .0015, ${HOCH}); vO = transformed;`);
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uZeit; varying vec3 vO; varying float vRand;')
+        .replace('#include <color_fragment>', `float a = atan(vO.z, vO.x), w = vO.y * 85. + sin(a * 2. + uZeit * .5) * .55 + sin(a * 3. - uZeit * .8 + vO.y * 160.) * .35; float s1 = smoothstep(-.12, .12, sin(w)), s2 = smoothstep(.55, .7, sin(w * .5 + 1.2));
+          diffuseColor.rgb = mix(mix(vec3(.02, .52, .47), vec3(.86, .06, .33), s1), vec3(.95, .47, .02), s2); diffuseColor.rgb += .25 * smoothstep(.93, 1., vRand);`)
+        .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * .28;');
+    };
+    const z = new THREE.CylinderGeometry(0.0238, 0.0238, 1, 28, 1).translate(0, 0.5, 0), k = this.fluessig = new THREE.Mesh(z, f); k.position.set(...DOSE); k.position.y += 0.005; this.dose.add(k);
+    const glas = new THREE.Mesh(new THREE.CylinderGeometry(0.0262, 0.0262, 0.072, 28, 1, true), new THREE.MeshStandardMaterial({ color: 0xdff6ff, roughness: 0.06, metalness: 0.1, transparent: true, opacity: 0.2, depthWrite: false })); glas.position.set(DOSE[0], DOSE[1] + 0.037, DOSE[2]); this.dose.add(glas);
+  }
+  // Teile der GLB-Datei einsetzen
+  setze(teile) {
+    for (const o of Object.values(teile)) o.traverse((m) => { if (!m.isMesh) return; const M = m.material; M.side = THREE.FrontSide; M.aoMap = M.metalnessMap; M.aoMapIntensity = 0.8; M.metalness = 0.85; M.defines = { ...M.defines, COMIC_FIGUR: 1 }; for (const t of [M.map, M.normalMap]) t.anisotropy = 4; });
+    this.g.add(teile.waffe, teile.arm_r); this.vorlage = teile.dose; this.dose.add(teile.dose); this.links.add(teile.arm_l); this.g.traverse((o) => { o.frustumCulled = false; }); this.links.traverse((o) => { o.frustumCulled = false; }); this.g.visible = this.fertig = true;
+  }
+  // voll: Farbvorrat 0..1, so hoch steht die Farbe in der Dose; kam/nah: Lage der Kamera und der Hände
+  schritt(dt, voll, kam, nah, kick) {
+    const h = this.U.hoehe; h.value += (voll - h.value) * Math.min(1, dt * 14);
+    // die Farbe bleibt waagerecht und schwappt nach, wenn sich die Dose bewegt
+    this.U.zeit.value += dt; _q.copy(kam.quaternion).multiply(nah.quaternion).multiply(this.g.quaternion).invert(); _u.set(0, 1, 0).applyQuaternion(_q); const o = Math.max(0.5, _u.y), L = this.kamQ || (this.kamQ = kam.quaternion.clone()), P = this.kamP || (this.kamP = kam.position.clone());
+    const drehung = 2 * (L.y * kam.quaternion.w - L.w * kam.quaternion.y), sx = klemm(drehung, -0.2, 0.2), sz = klemm(kam.position.distanceTo(P), 0, 0.3); L.copy(kam.quaternion); P.copy(kam.position);
+    const Z = [-_u.x / o, -_u.z / o], stoss = [sx * 26, sz * 5 * Math.sin(this.U.zeit.value * 9) + kick * 0.9], n = Math.min(4, Math.ceil(dt / 0.01)), d = Math.min(dt, 0.05) / Math.max(1, n);
+    for (let j = 0; j < n; j++) for (let i = 0; i < 2; i++) { this.tempo[i] += ((Z[i] - this.kipp[i]) * 170 - this.tempo[i] * 5.5 + stoss[i] * 8) * d; this.kipp[i] = klemm(this.kipp[i] + this.tempo[i] * d, -1.1, 1.1); }
+    this.U.kipp.value.set(this.kipp[0], this.kipp[1]);
+  }
+}
+
+// ---------- Männchen beim Warten: Striche in einem Feld 0..1 (y nach unten)
+const kreis = (x, y, r, n = 14, a = -1.6) => Array.from({ length: n + 1 }, (_, i) => [x + Math.cos(a + i / n * 6.4) * r, y + Math.sin(a + i / n * 6.4) * r * 1.05]);
+const FIGUREN = [
+  [[0, kreis(0.5, 0.34, 0.13)], [0, [[0.5, 0.48], [0.49, 0.7]]], [0, [[0.49, 0.7], [0.4, 0.88], [0.34, 0.88]]], [0, [[0.49, 0.7], [0.6, 0.87], [0.67, 0.86]]], [1, [[0.24, 0.42], [0.36, 0.58], [0.5, 0.55], [0.66, 0.5], [0.76, 0.36]]], [2, [[0.38, 0.21], [0.36, 0.07], [0.45, 0.14], [0.52, 0.04], [0.57, 0.14], [0.66, 0.08], [0.63, 0.22]]], [0, [[0.44, 0.32], [0.45, 0.35]]], [0, [[0.55, 0.31], [0.56, 0.34]]], [1, [[0.43, 0.39], [0.5, 0.43], [0.57, 0.38]]]],
+  [[1, [[0.2, 0.62], [0.17, 0.2], [0.34, 0.36], [0.62, 0.35], [0.8, 0.18], [0.79, 0.62], [0.66, 0.82], [0.36, 0.83], [0.2, 0.62]]], [2, [[0.31, 0.48], [0.38, 0.54]]], [2, [[0.68, 0.46], [0.6, 0.53]]], [0, [[0.36, 0.64], [0.44, 0.71], [0.5, 0.65], [0.56, 0.71], [0.65, 0.63]]], [0, [[0.08, 0.56], [0.24, 0.6]]], [0, [[0.08, 0.7], [0.24, 0.67]]], [0, [[0.76, 0.6], [0.92, 0.55]]], [0, [[0.76, 0.67], [0.92, 0.7]]]],
+  [[0, [[0.14, 0.52], [0.2, 0.3], [0.42, 0.2], [0.66, 0.26], [0.78, 0.46], [0.72, 0.66], [0.48, 0.74], [0.24, 0.68], [0.14, 0.52]]], [0, [[0.77, 0.47], [0.95, 0.28], [0.94, 0.66], [0.76, 0.52]]], [2, kreis(0.31, 0.42, 0.055, 9)], [1, [[0.2, 0.56], [0.28, 0.6], [0.38, 0.55]]], [1, [[0.4, 0.21], [0.52, 0.06], [0.6, 0.22]]], [2, kreis(0.08, 0.3, 0.03, 7)], [2, kreis(0.13, 0.14, 0.045, 8)]],
+];
+const RUHE = 6, TEMPO = 0.95, N = 384;
+
+export class Maennchen {
+  constructor(kreide, farben) { Object.assign(this, { kreide, farben }); this.nr = 0; this.ruhe = 0; this.phase = null; this.o = null; this.spitze = null; }
+  _bild() {
+    const c = this.c = document.createElement('canvas'); c.width = c.height = N; this.x = c.getContext('2d'); const t = this.t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    this.o = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, fog: false })); this.o.visible = false; this.o.frustumCulled = false; this.o.renderOrder = 4; return this.o;
+  }
+  // still: es passiert gerade nichts. Rückgabe: Stelle der Kreidespitze im Feld (0..1) oder null
+  schritt(dt, still) {
+    if (!still) { this.ruhe = 0; if (this.phase === 'malt') { this.phase = 'geht'; this.uhr = 0; } } else this.ruhe += dt;
+    if (!this.phase) { if (this.ruhe < RUHE) return (this.spitze = null); this.fig = FIGUREN[this.nr++ % FIGUREN.length]; this.phase = 'malt'; this.i = 0; this.j = 1; this.s = 0; this.x.clearRect(0, 0, N, N); this.t.needsUpdate = true; this.pause = 0.35; this.spitze = [...this.fig[0][1][0]]; }
+    if (this.phase === 'malt') {
+      if (this.pause > 0) this.pause -= dt; else for (let rest = dt * TEMPO; rest > 0;) {
+        const [f, P] = this.fig[this.i], a = P[this.j - 1], b = P[this.j], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1e-4, w = Math.min(rest, l - this.s), v = (q) => [(a[0] + (b[0] - a[0]) * q) * N, (a[1] + (b[1] - a[1]) * q) * N];
+        this.kreide(this.x, [v(this.s / l), v((this.s + w) / l)], this.farben[f], 11); this.t.needsUpdate = true; this.s += w; rest -= w; this.spitze = v(this.s / l).map((q) => q / N);
+        if (this.s >= l - 1e-5) { this.s = 0; if (++this.j >= P.length) { this.j = 1; this.pause = 0.13; if (++this.i >= this.fig.length) { this.phase = 'lebt'; this.uhr = 0; } break; } }
+      }
+      if (this.pause > 0 && this.i < this.fig.length && this.phase === 'malt') { const z = this.fig[this.i][1][0]; this.spitze = this.spitze.map((q, i) => q + (z[i] - q) * Math.min(1, dt * 16)); }
+    } else { this.spitze = null; this.uhr += dt; if (this.phase === 'lebt' && (this.uhr > 3.2 || !still)) { this.phase = 'geht'; this.uhr = 0; } if (this.phase === 'geht' && this.uhr > 0.45) { this.phase = null; this.ruhe = Math.min(this.ruhe, RUHE - 5); } }
+    return this.spitze;
+  }
+  // Lage im Bild: das Männchen hüpft, winkt mit dem ganzen Körper und zerfällt nach oben
+  lege(x, y, z, gross) {
+    const o = this.o; o.visible = !!this.phase; if (!o.visible) return; const u = this.uhr, lebt = this.phase === 'lebt', geht = this.phase === 'geht' ? klemm(u / 0.45) : 0, h = lebt ? Math.abs(Math.sin(u * 6.2)) * klemm(3.2 - u) : 0, q = lebt ? 1 - 0.16 * (1 - klemm(h * 3)) * klemm(u * 5) : 1;
+    o.position.set(x, y + gross * (0.16 * h - 0.5 * (1 - q) + 0.25 * geht), z); o.scale.set(gross * (2 - q) * (1 + 0.35 * geht), gross * q * (1 + 0.35 * geht), 1); o.rotation.z = lebt ? Math.sin(u * 6.2) * 0.12 : 0; o.material.opacity = 1 - geht;
+  }
+}
