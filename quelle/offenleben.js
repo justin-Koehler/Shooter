@@ -51,6 +51,7 @@ export class Leben {
     if (weg(ort, P.kaffee.ort) < 2.3) return { text: 'Buy a coffee', tu: () => { d.held.heile(40); d.klang.sammeln(); d.anzeige.rede(P.kaffee.name, KAFFEE[ich] || KAFFEE.funke, 4); } };
     const b = SITZE.find((q) => weg(ort, q.ort) < 1.9); if (b) return { text: 'Sit down', tu: () => this.setze(b) };
     if (weg(ort, P.karussell.kasten) < 1.9 && !G.karussell) return { text: 'Repair the carousel', tu: () => { G.karussell = 1; if (this.kar) this.kar.an = true; this.lampe.material.color.setRGB(0.4, 3, 0.9); d.klang.zuendflamme(); d.anzeige.rede(d.name(ich), ich === 'ballast' ? 'There. She would have clapped now.' : KARUSSELL[ich], 5); S._vertrauen(this.w.vertraue('station', 5), 5); S.sichere(); } };
+    if (G.karussell_zu && weg(ort, P.karussell.ort) < 9) return { text: 'Ask the repair crew', tu: () => d.anzeige.rede('Mechanic', 'Fuse, belt, one bearing. Give us a few minutes. Nobody rides before I do.', 4) };
     if (G.karussell && weg(ort, P.karussell.ort) < 6.4) return { text: 'Ride the carousel', tu: () => this.reite() };
     const t = this.w.offen && P.halte.find((q) => weg(ort, q.ort) < 2.4); if (t) return { text: `Take the train to ${t.nach}`, tu: () => this.fahre(t) };
     return null;
@@ -91,7 +92,14 @@ export class Leben {
     const abend = ['abend', 'nacht'].includes(d.spiel.zeit); if (abend && !G.riss && s.t > (s.gast || 9) + 20 && Math.cos(s.g) < -0.5) { G.riss = 1; s.riss = s.t; S.himmel = 'eskalation'; d.klang.donner(true); d.bild.schlag(); S._funk('zentrale', 'All units: something just opened over Downtown. Stay where you are. Watch it.'); }
     if (s.riss && s.t > s.riss + 18) { S.himmel = null; s.riss = null; }
   }
+  // the event at the carousel: it stops; afterwards the fire brigade and a repair crew, closed; then it turns again and METRO 9 says so
+  sperre() { this.w.s.gesagt.karussell_zu = 1; this.zuUhr = 240; if (this.kar) this.kar.an = false; this._mannschaft(true); }
+  _mannschaft(feuerwehr = false) {
+    const B = this.b, [x, z] = LEBEN.karussell.kasten; B.raeume('kar_zu'); for (const [a, b, i, h, f] of [[x - 1.4, z + 1.6, 3, '#ffbc48', 0x3f6f86], [x - 2.2, z - 2.4, 5, '#ffbc48', 0x8a5a3a], ...(feuerwehr ? [[x - 5, z + 4, 2, '#e0a92e', 0x3a3f52], [x - 6, z + 2.6, 1, '#e0a92e', 0x3a3f52]] : [])]) { const m = B.steht(B.mensch(a, b, i, { gruppe: 'kar_zu', farbe: f, gier: 1.4 }), 1.4); B.helm(m.fig, h); }
+    for (let i = 0; i < 4; i++) { const o = new THREE.Group(), r = stoff('#ad3946', 0.5), w = stoff('#f5e3bc', 0.6); for (let k = 0; k < 6; k++) o.add(K(0.25, 0.2, 0.05, k % 2 ? w : r, -0.625 + k * 0.25, 0.86, 0)); for (const s of [-0.6, 0.6]) o.add(K(0.06, 0.95, 0.06, w, s, 0.48, 0), K(0.08, 0.05, 0.5, w, s, 0.03, 0)); B.ort(o, x - 3.2, z - 5 + i * 3.4, Math.PI / 2 + 0.06 * (i % 2)); B._dazu(o, null, 'kar_zu').eigen = true; }
+  }
   schritt(dt, ort) {
+    { const G = this.w.s.gesagt, J = this.S.ein.jetzt; if (this.kar) this.kar.an = !!G.karussell && !G.karussell_zu && !(J && J.e.danach === 'karussell'); if (G.karussell_zu) { this.zuUhr = (this.zuUhr ?? 60) - dt; if (!this.b.dinge.some((q) => q.gruppe === 'kar_zu')) this._mannschaft(); if (this.zuUhr <= 0 && weg(ort, LEBEN.karussell.ort) > 24) { delete G.karussell_zu; this.zuUhr = undefined; this.b.raeume('kar_zu'); this.S.radio.push('karussell_auf'); this.S.sichere(); } } }
     if (this.kar) this.kar.schritt(dt, this.S.d.spiel.zeit, this.S.d.spieler.k);
     // the heroes outside: there while somebody is close enough to see them
     const L = this.S.d.lauf.art === 'offen' ? this.draussen() : []; for (const q of ALLTAG) { const da = this.da.get(q.held), soll = L.includes(q) && weg(ort, q.ort) < (da ? 75 : 62); if (soll && !da) { const g = 'alltag_' + q.held; if (q.szene) { const s = this.b.szene({ held: q.held, ort: q.ort, szene: q.szene }, g); if (s) { let t = 0; this.da.set(q.held, g); this.b._dazu(new THREE.Group(), (_, dt2) => s.lauf(t += dt2), g); } } else { const o = this.b.held(q.held); if (o) { this.b.ort(o, ...q.ort, q.gier); this.b.steht(Object.assign(this.b._dazu(o, null, g), { fig: o }), q.gier); this.da.set(q.held, g); } } } else if (!soll && da) { this.b.raeume(da); this.da.delete(q.held); } }
