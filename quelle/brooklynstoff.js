@@ -78,7 +78,8 @@ export function grundStoff() {
         if ( stoff == 0 || stoff == 3 || stoff == 4 ) {
           vec3 a = vec3( 0.235, 0.205, 0.175 ) * ( 0.82 + 0.42 * gross ) * ( 0.9 + 0.2 * mittel );
           vec2 fl = floor( q / vec2( 5.3, 7.1 ) + 0.3 ), fi = fract( q / vec2( 5.3, 7.1 ) + 0.3 ); if ( hz( fl ) > 0.78 ) a *= mix( 1.0, 0.7, step( 0.12, fi.x ) * step( fi.x, 0.62 ) * step( 0.2, fi.y ) * step( fi.y, 0.7 ) );   // repaired patches
-          float spur = smoothstep( 0.9, 0.0, abs( abs( abs( q.x ) - 3.0 ) - 0.8 ) ) * step( abs( q.x ), 6.0 ); a *= 1.0 + 0.1 * spur;
+          float mitte = q.y > 44.0 || q.y < -29.0 ? 0.0 : 3.75 * ( 1.0 - cos( ( 44.0 - q.y ) / 73.0 * 6.2831853 ) );
+          float spur = smoothstep( 0.9, 0.0, abs( abs( abs( q.x - mitte ) - 3.0 ) - 0.8 ) ) * step( abs( q.x - mitte ), 6.0 ); a *= 1.0 + 0.1 * spur;
           a *= mix( 1.0, 0.8 + 0.45 * korn, nah ); a = mix( a, vec3( 0.035 ), riss( q ) * 0.75 );
           float ab = smoothstep( 0.44, 0.6, rz( q * 3.1 + 2.0 ) * 0.55 + fein * 0.3 + korn * 0.15 );
           c = stoff == 0 ? a : mix( c * ( 0.86 + 0.2 * mittel ), a * 1.5, ab * 0.8 );
@@ -125,6 +126,7 @@ export function laubStoff(bild) {
 const SCHILDER = {
   bodega_gross: ['BODEGA', '#c9282d', '#efe2c4', 900], bodega: ['FRUIT · COFFEE · DELI', '#4a2a20', '#f6d58a', 700], buch: ['LINDEN BOOKS', '#1f3f38', '#f0dca8', 700], cafe: ['CORNER COFFEE', '#5a3420', '#f8dca0', 700], musik: ['BLUE NOTE RECORDS', '#22314f', '#f2e2b8', 700],
   friseur: ['TONY’S BARBER SHOP', '#7a2520', '#f4e3c0', 700], pizza: ['PIZZA BY THE SLICE', '#7a2a20', '#ffe08a', 800], wascherei: ['WASH & FOLD', '#1f4a55', '#eaf4e8', 700], lager: ['STORAGE & SUPPLY', '#3f4a44', '#d8d2b8', 700], station: ['STATION 9  ·  SUBWAY', '#14201c', '#ffffff', 700], depot: ['TRANSIT DEPOT', '#1f3a33', '#f4dca4', 800], hof: ['COURTYARD', '#23262b', '#f4dca4', 700],
+  taco: ['TACOS · BURGERS', '#b5402a', '#ffe6a8', 900], halle: ['EL MARKET', '#1f4a45', '#ffd98a', 800], blumen: ['FLOWERS', '#6a3558', '#ffe4c8', 800], fisch: ['PIER FISH CO.', '#1f4560', '#f0ead2', 800], rad: ['BIKE REPAIR', '#8a4a1c', '#fff0cc', 800],
 };
 export function schilderNetz(liste) {
   const c = document.createElement('canvas'), n = Object.keys(SCHILDER), zeile = 128; c.width = 1024; c.height = 2048; const x = c.getContext('2d'), lage = {};

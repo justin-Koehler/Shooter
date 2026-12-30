@@ -1,6 +1,7 @@
 // What fills the Brooklyn block between the big shapes: sedans and the yellow cab, planters, fountain, food cart, yard walls.
+import { markise, waren } from './brooklynhaus.js';
 import { F, S, lcg } from './brooklynform.js';
-import { BORD, BEETE, BRUNNEN, WAGEN_B } from './brooklynplan.js';
+import { BORD, BEETE, BRUNNEN, WAGEN_B, HAEUSER, lage, LAEDEN_H, LADEN_H, STEG, anLinie, HB } from './brooklynplan.js';
 
 // four-door sedan, front to +x; 5.2 m long. taxi: roof sign and chequered stripe
 export function limousine(f, farbe, taxi = false) {
@@ -75,11 +76,47 @@ function garage(f, w, h, farbe) {   // roller gate with frame, lamp above
   const c = F(farbe); f.k(-0.2, w + 0.2, 0, h + 0.3, 0, 0.1, F('#d2bd98'), S.stein, 'hu', 0.03); for (let y = 0.05; y < h - 0.02; y += 0.2) { f.quad([0, y, 0.13], [w, y, 0.13], [w, y + 0.15, 0.16], [0, y + 0.15, 0.16], c, S.lack, [0, 0, 1]); f.quad([0, y + 0.15, 0.16], [w, y + 0.15, 0.16], [w, y + 0.2, 0.13], [0, y + 0.2, 0.13], F(farbe, 0.7), S.lack, [0, 1, 0.3]); }
   f.k(w / 2 - 0.3, w / 2 + 0.3, h + 0.5, h + 0.6, 0, 0.45, F('#2f3a36'), S.lack); f.k(w / 2 - 0.22, w / 2 + 0.22, h + 0.45, h + 0.5, 0.08, 0.4, F('#ffdf9a'), S.leucht);
 }
-export function baueFuelle(zelle) {
-  const r = lcg(77), W = -46, O = -25;
+// shops under the railway and the catwalk; local x along the line (north), local z = right of it (east)
+function baueUnterbahn(zelle, schilder, r) {
+  const V = LADEN_H, l = V.lang / 2, HOLZ = F('#8a5a38'), GRUEN = '#2f6b55', STAHL = F('#7d868a');
+  const FARBE = { taco: ['#b5402a', ['#d8432c', '#f6e6c4']], halle: ['#1f5a50', ['#2f7f6a', '#f2e8cf']], blumen: ['#6a3558', ['#d9738f', '#f8ead8']] };
+  for (const L of LAEDEN_H) {
+    const o = anLinie(L.z), [lk, mk] = FARBE[L.art], c = F(lk), offen = L.art === 'halle';
+    zelle(o.x, o.z).in(o.x, BORD, o.z, o.a, (f) => {
+      const schild = (z, a) => f.in(0, 0, z, a, () => { f.k(-2.6, 2.6, V.h - 0.1, V.h + 0.75, -0.08, 0.08, F(lk, 0.8), S.lack, '', 0.03); schilder.push({ name: L.art, m: f.m.clone(), x: 0, y: V.h + 0.33, z: 0.09, b: 4.9, h: 0.62, neig: 0 }); });
+      f.k(-l - 0.25, l + 0.25, V.h - 0.22, V.h, V.q0 - 0.25, V.q1 + 0.25, F('#5c5f5e'), S.dach, '', 0.04); for (let u = -l; u < l; u += 0.7) f.k(u, u + 0.08, V.h, V.h + 0.05, V.q0 - 0.2, V.q1 + 0.2, STAHL, S.metall, 'u');
+      for (const u of [-l, l - 0.3]) { f.k(u, u + 0.3, 0, V.h - 0.2, V.q0, V.q1, F('#9c4a34'), S.ziegel, 'u'); }
+      f.quad([-l, 0.02, V.q0], [l, 0.02, V.q0], [l, 0.02, V.q1], [-l, 0.02, V.q1], F('#a08a70'), S.holz, [0, 1, 0]); f.k(-l, l, V.h - 0.28, V.h - 0.22, V.q0, V.q1, F('#eadfc6'), S.putz, 'o');
+      for (const u of [-2.6, 0, 2.6]) f.k(u - 0.7, u + 0.7, V.h - 0.36, V.h - 0.3, -0.4, -0.2, F('#ffe2a8'), S.leucht);
+      // open side to the road (and to the plaza for the hall): counter, posts, awning, sign
+      const seite = (z, a, tuer) => f.in(0, 0, z, a, () => {
+        for (const [p, q] of tuer ? [[-l + 0.3, -1.3], [1.3, l - 0.3]] : [[-l + 0.3, l - 0.3]]) { f.k(p, q, 0, 0.98, -0.28, 0, c, S.lack, 'u', 0.03); f.k(p - 0.02, q + 0.02, 0.98, 1.05, -0.5, 0.12, HOLZ, S.holz, '', 0.02); for (let u = p + 0.2; u < q - 0.5; u += 0.8) f.k(u, u + 0.6, 0.18, 0.82, 0, 0.03, F(lk, 1.5), S.lack, 'h', 0.015); }
+        for (const u of [-l + 0.36, -1.35, 1.35, l - 0.36]) f.k(u - 0.06, u + 0.06, 0, V.h - 0.2, -0.16, -0.04, F(lk, 0.75), S.lack, 'u');
+        markise(f, -l, l, V.h - 0.12, mk, 1.35, 0.6);
+      });
+      seite(V.q0, Math.PI, offen); schild(V.q0 - 0.12, Math.PI); if (offen) { seite(V.q1, 0, true); schild(V.q1 + 0.12, 0); } else { f.k(-l, l, 0, V.h - 0.2, V.q1 - 0.25, V.q1, F('#a5553c'), S.ziegel, 'u'); f.k(-0.55, 0.55, 0, 2.2, V.q1, V.q1 + 0.05, F(lk, 0.8), S.lack, 'u'); }
+      if (offen) { for (const u of [-3.2, 3.2]) f.in(u - 0.6, 0, 0, 0, () => { waren(f, 0, 1.2, 0.2, 2.2, -0.5, r, 0.4); f.k(0, 1.2, 0, 2.3, -0.1, -0.05, HOLZ, S.holz); f.in(1.2, 0, -0.1, Math.PI, () => waren(f, 0, 1.2, 0.2, 2.2, 0.03, r, 0.4)); }); }
+      else if (L.art === 'taco') { f.k(-3.6, 3.6, 0, 0.95, 0.9, 1.9, F('#b9bfc0'), S.metall, 'u', 0.03); f.k(-1.6, 0.4, 0.95, 1.2, 1.1, 1.8, F('#3a3d42'), S.metall, 'u'); f.k(-1.9, 0.8, 2.1, 2.7, 0.9, 2.2, STAHL, S.metall, '', 0.1); f.k(1.2, 3.8, 1.5, 2.5, 2.1, 2.24, F('#2b2320'), S.putz); for (let i = 0; i < 5; i++) f.k(1.4, 3.6 - (i % 3) * 0.3, 1.62 + i * 0.17, 1.7 + i * 0.17, 2.06, 2.1, F(i % 2 ? '#f0c860' : '#efe6d2'), S.putz); waren(f, -3.8, -2, 1.3, 2.4, 1.9, r, 0.3); for (const u of [-3, -1.8, -0.6, 0.6, 1.8, 3]) { f.zyl(u, V.q0 - 0.65, 0, 0.62, 0.04, 0.04, 8, STAHL, S.metall); f.zyl(u, V.q0 - 0.65, 0.62, 0.72, 0.19, 0.19, 12, F('#c9382a'), S.stoff, 'ou'); } }
+      else for (let i = 0; i < 26; i++) { const u = -3.8 + (i % 13) * 0.62, q = i < 13 ? V.q0 - 0.45 : 1.3, y = i < 13 ? 0.02 : 0.9; f.zyl(u, q, y, y + 0.34, 0.13, 0.18, 9, F(i % 2 ? '#8d9498' : '#a5603c'), S.metall); const bl = F(['#e4572e', '#f5d04a', '#e98fb0', '#f6f0e2', '#9b4fa5'][r() * 5 | 0]); for (let j = 0; j < 7; j++) { const a = j * 0.9, R = j ? 0.15 : 0; f.kugel(u + Math.cos(a) * R, y + 0.52 + r() * 0.12, q + Math.sin(a) * R, 0.085, 5, j % 3 ? bl : F('#5f8a3a'), S.stoff); } }
+    });
+  }
+  // catwalk: grating on brackets, yellow rail, steps at both ends
+  const T = STEG, c = F('#d9a21f'), P = (z, q, y) => { const o = anLinie(z); return [o.x + o.nx * q, y, o.z + o.nz * q]; };
+  const platte = (za, zb, y, f) => { f.quad(P(za, T.q0, y), P(za, T.q1, y), P(zb, T.q1, y), P(zb, T.q0, y), F('#8d969a'), S.metall, [0, 1, 0]); f.quad(P(za, T.q0, y - 0.08), P(za, T.q1, y - 0.08), P(zb, T.q1, y - 0.08), P(zb, T.q0, y - 0.08), F('#4d5659'), S.metall, [0, -1, 0]); };
+  for (let z = T.z0; z > T.z1 + 0.01; z -= 2) {
+    const f = zelle(anLinie(z).x, z); for (let i = 0; i < 5; i++) platte(z - i * 0.4, z - i * 0.4 - 0.36, T.h, f);
+    for (const q of [T.q0, T.q1]) { f.stab(P(z, q, T.h - 0.1), P(z - 2, q, T.h - 0.1), 0.08, F(GRUEN), S.lack, 0.2); for (const y of [0.55, 1.05]) if (q === T.q1) f.stab(P(z, q, T.h + y), P(z - 2, q, T.h + y), 0.05, c, S.lack); }
+    f.stab(P(z, T.q1, T.h - 0.1), P(z, T.q1, T.h + 1.05), 0.06, c, S.lack); f.stab(P(z, 3.9, T.h - 0.2), P(z, T.q1, T.h - 0.2), 0.1, F(GRUEN), S.lack); f.stab(P(z, 3.9, HB.unten), P(z, T.q1 - 0.1, T.h - 0.2), 0.05, F(GRUEN), S.lack);
+    if (Math.round(z) % 8 === 0) f.k(...(([x, , zz]) => [x - 0.06, x + 0.06, BORD, T.h - 0.1, zz - 0.06, zz + 0.06])(P(z, T.q1, 0)), F(GRUEN), S.lack, 'u');
+  }
+  for (const [z, s] of [[T.z0, 1], [T.z1, -1]]) { const o = (T.stufen - 1) * T.tief, f = zelle(anLinie(z).x, z); for (let i = 0; i < T.stufen - 1; i++) { const y = BORD + (T.h - BORD) * (i + 1) / T.stufen, d = (T.stufen - 1 - i) * T.tief; platte(z + s * d, z + s * (d - T.tief), y, f); } for (const q of [T.q0, T.q1]) { f.stab(P(z + s * o, q, BORD), P(z, q, T.h - 0.1), 0.06, F(GRUEN), S.lack, 0.26); f.stab(P(z + s * o, q, BORD + 1), P(z, q, T.h + 1.05), 0.05, c, S.lack); f.stab(P(z + s * o, q, BORD), P(z + s * o, q, BORD + 1), 0.06, c, S.lack); } }
+}
+export function baueFuelle(zelle, schilder) {
+  const r = lcg(77), W = -46;
   for (const b of BEETE) beet(zelle(b[0], b[1]), b, r);
   brunnen(zelle(BRUNNEN[0], BRUNNEN[1])); zelle(WAGEN_B[0], WAGEN_B[1]).in(WAGEN_B[0], BORD, WAGEN_B[1], WAGEN_B[2], imbiss);
-  const west = (z, fn) => zelle(W, z).in(W, BORD, z, Math.PI / 2, fn), ost = (z, fn) => zelle(O, z).in(O, BORD, z, -Math.PI / 2, fn);
+  const west = (z, fn) => zelle(W, z).in(W, BORD, z, Math.PI / 2, fn), hinten = (id, u, fn) => { const h = HAEUSER.find((q) => q.id === id), l = lage(h), p = l.welt(h.w - u, -h.d); zelle(p.x, p.z).in(p.x, BORD, p.z, l.a + Math.PI, fn); };
   west(46, (f) => wandbild(f, 10, 3.7, ['#e2a63a', '#d9682f', '#f3d98a', '#f7ecc8', '#2d5a66'], 5)); west(16, (f) => garage(f, 3.4, 3, '#4f7f74')); west(10.5, (f) => garage(f, 3.4, 3, '#4f7f74')); west(1, (f) => wandbild(f, 7, 3.6, ['#3f8f92', '#69b3a8', '#f0b23c', '#f6df9a', '#8a3b2c'], 9)); west(-10, (f) => garage(f, 3.4, 3, '#a8512f'));
-  ost(30, (f) => wandbild(f, 9, 3.6, ['#c8502e', '#e0783a', '#f2b948', '#f8e6b0', '#27424e'], 12)); ost(6, (f) => garage(f, 3.2, 3, '#51707f')); ost(-8, (f) => garage(f, 3.2, 3, '#51707f'));
+hinten('buch', 3, (f) => wandbild(f, 9, 3.6, ['#c8502e', '#e0783a', '#f2b948', '#f8e6b0', '#27424e'], 12)); hinten('musik', 5, (f) => garage(f, 3.2, 3, '#51707f')); hinten('friseur', 5, (f) => garage(f, 3.2, 3, '#51707f'));
+  baueUnterbahn(zelle, schilder, r);
 }

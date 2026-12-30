@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { Form, S, F, lcg } from './brooklynform.js';
 import { baueFuelle, limousine } from './brooklynplatz.js';
-import { SEDAN, planeBrooklyn, HAEUSER, BAEUME, DINGE_B, AUTOS_B, STRASSE_B, STATION, DEPOT, BORD, LAMPEN, KUGELN } from './brooklynplan.js';
+import { SEDAN, planeBrooklyn, lage, mitte, biege, QUERGASSE, LAEDEN_H, HAEUSER, BAEUME, DINGE_B, AUTOS_B, STRASSE_B, STATION, DEPOT, BORD, LAMPEN, KUGELN } from './brooklynplan.js';
 import { baueHaus } from './brooklynhaus.js';
 import { baueHochbahn, baueRest } from './brooklynbau.js';
 import { bauStoff, grundStoff, laubBild, laubStoff, schilderNetz } from './brooklynstoff.js';
@@ -14,20 +14,23 @@ const TON = { hydrant: '#c9382a', zeitungsstand: '#2f6b55', papierkorb: '#2f5a4a
 
 function grund() {
   const f = new Form(), B = STRASSE_B, ASPHALT = F('#4a4c55'), GEH = F('#c9b79c'), KANTE = F('#b8b2a6'), WEISS = F('#e8e0cc'), GELB = F('#e6ae2c');
-  const eben = (x0, x1, z0, z1, y, c, st) => { if (x1 - x0 < 0.01 || z1 - z0 < 0.01) return; f.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], c, st, [0, 1, 0]); };
+  const eben = (x0, x1, z0, z1, y, c, st) => { if (x1 - x0 < 0.01 || z1 - z0 < 0.01) return; for (const [a, b] of stuecke(z0, z1)) f.quad([biege(x0, b), y, b], [biege(x1, b), y, b], [biege(x1, a), y, a], [biege(x0, a), y, a], c, st, [0, 1, 0]); };
+  // cut along z on a common grid where the road bends
+  const stuecke = (z0, z1) => { const e = [z0]; for (let i = 0; i <= 48; i++) { const z = -29 + i * 73 / 48; if (z > z0 + 1e-6 && z < z1 - 1e-6) e.push(z); } e.push(z1); return e.slice(1).map((q, i) => [e[i], q]); };
+  const kante = (x, z0, z1, n) => { for (const [a, b] of stuecke(z0, z1)) f.quad([biege(x, a), 0, a], [biege(x, b), 0, b], [biege(x, b), BORD, b], [biege(x, a), BORD, a], KANTE, 5, [n, 0, 0]); };
   eben(-6.4, 6.4, -260, 260, 0, ASPHALT, 0); eben(-260, -6.4, B.querNord - 0.4, B.querSued + 0.4, 0, ASPHALT, 0); eben(6.4, 70, B.querNord - 0.4, B.querSued + 0.4, 0, ASPHALT, 0);
   // pavements with kerbs: [x0, x1, z0, z1, kerb sides]
   for (const [x0, x1, z0, z1, k] of [[-11.5, -6, B.gehSued, 260, 'o'], [-11.5, -6, B.querSued, B.gehSued, 'on'], [-260, -11.5, B.querSued, B.gehSued + 0.5, 'n'], [-260, -11.5, B.gehNord - 0.5, B.querNord, 's'], [-11.5, -6, B.gehNord, B.querNord, 'os'], [-11.5, -6, -260, B.gehNord, 'o'], [6, 11.5, -260, B.gehNord, 'w'], [6, 57.2, B.gehNord - 0.5, B.querNord, 'ws']]) {
     eben(x0 + (k.includes('w') ? 0.3 : 0), x1 - (k.includes('o') ? 0.3 : 0), z0 + (k.includes('n') ? 0.3 : 0), z1 - (k.includes('s') ? 0.3 : 0), BORD, GEH, 1);
-    if (k.includes('o')) { eben(x1 - 0.3, x1, z0, z1, BORD, KANTE, 5); f.quad([x1, 0, z0], [x1, 0, z1], [x1, BORD, z1], [x1, BORD, z0], KANTE, 5, [1, 0, 0]); }
-    if (k.includes('w')) { eben(x0, x0 + 0.3, z0, z1, BORD, KANTE, 5); f.quad([x0, 0, z0], [x0, 0, z1], [x0, BORD, z1], [x0, BORD, z0], KANTE, 5, [-1, 0, 0]); }
+    if (k.includes('o')) { eben(x1 - 0.3, x1, z0, z1, BORD, KANTE, 5); kante(x1, z0, z1, 1); }
+    if (k.includes('w')) { eben(x0, x0 + 0.3, z0, z1, BORD, KANTE, 5); kante(x0, z0, z1, -1); }
     if (k.includes('n')) { eben(x0, x1, z0, z0 + 0.3, BORD, KANTE, 5); f.quad([x0, 0, z0], [x1, 0, z0], [x1, BORD, z0], [x0, BORD, z0], KANTE, 5, [0, 0, -1]); }
     if (k.includes('s')) { eben(x0, x1, z1 - 0.3, z1, BORD, KANTE, 5); f.quad([x0, 0, z1], [x1, 0, z1], [x1, BORD, z1], [x0, BORD, z1], KANTE, 5, [0, 0, 1]); }
   }
   // east side: pavement, plaza slabs (with the station opening left out), yard, hall floor
   const T = STATION, D = DEPOT, PLATTE = F('#bda98c');
   eben(6.3, 57.2, B.querSued + 0.3, B.gehSued, BORD, GEH, 1); eben(6, 57.2, B.querSued, B.querSued + 0.3, BORD, KANTE, 5); f.quad([6, 0, B.querSued], [57.2, 0, B.querSued], [57.2, BORD, B.querSued], [6, BORD, B.querSued], KANTE, 5, [0, 0, -1]);
-  eben(6, 6.3, B.querSued + 0.3, 260, BORD, KANTE, 5); f.quad([6, 0, B.querSued], [6, 0, 260], [6, BORD, 260], [6, BORD, B.querSued], KANTE, 5, [-1, 0, 0]);
+  eben(6, 6.3, B.querSued + 0.3, 260, BORD, KANTE, 5); kante(6, B.querSued, 260, -1);
   eben(6.3, 18, B.gehSued, 260, BORD, GEH, 1); for (const [a, b, c, d] of [[18, T.x0, B.gehSued, 75], [T.x1, 57.2, B.gehSued, 44], [T.x0, T.x1, B.gehSued, T.z0], [T.x0, T.x1, T.z1, 75], [T.x1, D.x0, 44, 75]]) eben(a, b, c, d, BORD, PLATTE, 2);
   eben(D.x0, D.x1, D.z0, D.z1, BORD, F('#9a958a'), 6); eben(18, 57.2, 72, 260, BORD, F('#8f8a7c'), 6);
   eben(-46, -11, B.gehSued + 0.5, 75, BORD - 0.01, F('#9c9284'), 2); eben(-60, -11, 75, 200, 0.05, F('#7f7a6c'), 7); eben(-300, -46, -29, 200, 0.02, F('#7f7a6c'), 7); eben(-300, -11, -260, B.gehNord - 0.4, 0.02, F('#7f7a6c'), 7); eben(11, 57.2, -260, B.gehNord - 0.4, 0.02, F('#7f7a6c'), 7);
@@ -38,6 +41,8 @@ function grund() {
   for (const s of [-40.16, -39.92]) { eben(-200, -12.5, s, s + 0.09, Y, GELB, 4); eben(12.5, 57, s, s + 0.09, Y, GELB, 4); }
   for (const [a, b, c, d] of [[-6, -0.3, -28.9, -28.4], [0.3, 6, -51.6, -51.1], [-6, -0.3, 58.8, 59.3], [0.3, 6, 53.2, 53.7], [-11.9, -11.4, -46, -40.3], [11.4, 11.9, -39.7, -34]]) eben(a, b, c, d, Y, WEISS, 3);
   for (const x of [-3.6, 3.6]) for (let z = -26; z < 52; z += 6.5) eben(x + (x > 0 ? 0.1 : -0.1) + (x > 0 ? 0.25 : -0.35), x + (x > 0 ? 0.2 : 0) + (x > 0 ? 0.25 : -0.35), z, z + 2.6, Y - 0.004, WEISS, 3);
+  // Water Street: raised crossing and flush asphalt with kerb bands
+  { const G = QUERGASSE, dx = G.b[0] - G.a[0], dz = G.b[1] - G.a[1], l = Math.hypot(dx, dz); f.in(G.a[0], 0, G.a[1], Math.atan2(-dz, dx), () => { const band = (u0, u1, q0, q1, y, c, st) => f.quad([u0, y, q0], [u1, y, q0], [u1, y, q1], [u0, y, q1], c, st, [0, 1, 0]); band(-0.4, l + 0.2, -G.halb, G.halb, BORD + 0.006, ASPHALT, 0); for (const s of [-1, 1]) band(-0.4, l + 0.2, s > 0 ? G.halb : -G.halb - 0.3, s > 0 ? G.halb + 0.3 : -G.halb, BORD + 0.008, KANTE, 5); for (let q = -G.halb + 0.4; q < G.halb - 0.5; q += 1.1) band(15.2, 18.2, q, q + 0.6, BORD + 0.012, WEISS, 3); for (let u = 20; u < l - 2; u += 4.5) band(u, u + 1.8, -0.06, 0.06, BORD + 0.012, WEISS, 3); band(0.6, 1, -G.halb, 0, BORD + 0.012, WEISS, 3); }); }
   const me = new THREE.Mesh(f.geometrie(), grundStoff()); me.name = 'b_grund'; me.receiveShadow = true; return me;
 }
 
@@ -89,10 +94,10 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
   const P = planeBrooklyn(), welt = new THREE.Group(), zellen = new Map(), schilder = [], glas = new Form(); welt.name = 'brooklyn'; scene.add(welt);
   const zelle = (x, z) => { const k = Math.floor(x / ZELLE) + ',' + Math.floor(z / ZELLE); let f = zellen.get(k); if (!f) zellen.set(k, f = new Form()); return f; };
   for (const h of HAEUSER) {
-    const a = { s: 0, o: Math.PI / 2, n: Math.PI, w: -Math.PI / 2 }[h.vorn], f = zelle(h.x, h.z);
+    const a = lage(h).a, f = zelle(h.x, h.z);
     f.in(h.x, 0, h.z, a, () => { glas.stapel.push(glas.m); glas.m = f.m; baueHaus(f, h, glas, schilder); glas.m = glas.stapel.pop(); });
   }
-  baueHochbahn(zelle); baueRest(zelle, schilder, glas); baueFuelle(zelle);
+  baueHochbahn(zelle); baueRest(zelle, schilder, glas); baueFuelle(zelle, schilder);
   for (const [typ, x, z, a] of AUTOS_B) if (SEDAN[typ]) zelle(x, z).in(x, 0, z, a, (f) => limousine(f, x > 0 && typ === 'limo' ? '#a8352b' : SEDAN[typ], typ === 'taxi'));
   const stoff = bauStoff();
   for (const [k, f] of zellen) { if (!f.i.length) continue; const me = new THREE.Mesh(f.geometrie(), stoff); me.name = 'b_bau_' + k; me.castShadow = me.receiveShadow = true; me.matrixAutoUpdate = false; welt.add(me); }

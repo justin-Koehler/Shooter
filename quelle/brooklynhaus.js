@@ -8,6 +8,7 @@ const RAHMEN = ['#26302e', '#e9dcc0', '#2f4a44', '#5a2b22'], WARE = ['#e0452f', 
 export const LADEN = {   // awning colours (null: none), paint of the shop front, sign (schilder.js name)
   bodega: { markise: ['#b81f26', '#d9ceb4'], lack: '#4a2a20', schild: 'bodega' }, buch: { markise: ['#2f6f5a', '#f0e6cf'], lack: '#1f3f38', schild: 'buch' }, cafe: { markise: ['#e09a2c', '#f6ecd8'], lack: '#5a3420', schild: 'cafe' },
   musik: { markise: ['#2f5f9a', '#e9e4d8'], lack: '#22314f', schild: 'musik' }, friseur: { markise: null, lack: '#7a2520', schild: 'friseur' }, pizza: { markise: ['#2f8a4a', '#f4ead6'], lack: '#7a2a20', schild: 'pizza' },
+  fisch: { markise: ['#2a5f8a', '#efe8d6'], lack: '#1f4560', schild: 'fisch' }, rad: { markise: ['#c96a24', '#f2e6cc'], lack: '#8a4a1c', schild: 'rad' },
   wascherei: { markise: ['#2f8f9a', '#eef0e4'], lack: '#1f4a55', schild: 'wascherei' }, lager: { markise: null, lack: '#3f4a44', schild: 'lager' },
 };
 
@@ -80,7 +81,7 @@ export function markise(f, x0, x1, y, farben, t = 1.75, h = 1.05) {
   for (const x of [x0 + 0.06, x1 - 0.06]) f.stab([x, y - h - 0.05, 0], [x, y - h - 0.05, t], 0.04, F(EISEN), S.metall);
 }
 
-function waren(f, x0, x1, y0, y1, z, r, tief = 0.3) {   // shelves full of coloured goods
+export function waren(f, x0, x1, y0, y1, z, r, tief = 0.3) {   // shelves full of coloured goods
   if (!r) return;
   const n = Math.max(2, Math.round((y1 - y0) / 0.42));
   for (let j = 0; j < n; j++) {
