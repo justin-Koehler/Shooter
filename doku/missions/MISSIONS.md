@@ -7,7 +7,7 @@ Es gilt die Liste aus dem [Open-World-Konzept, Abschnitt 5](../open-world-konzep
 | 01 | First Response | Feuerwache | spielbar (Prototyp) |
 | 02 | Seven Seconds | Fulton Avenue | spielbar (Prototyp) |
 | 03 | Lockdown | Station-9-Platz | spielbar (Prototyp) |
-| 04 | The Last Job | U-Bahn-Station | geplant |
+| 04 | [The Last Job](04-the-last-job.md) | U-Bahn-Station | Missionsblatt, Entwurf |
 | 05 | Heavy Metal | Transit Depot | geplant |
 | 06 | The Last Train | Bahndepot | geplant |
 | 07 | Out of Line | Basketballplatz | geplant |
