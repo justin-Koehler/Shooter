@@ -668,7 +668,7 @@ def hand(name, F, D, innen, n_hand, vor, W, d, teller, wurzel):
         s2 = math.sin(2 * math.pi * (t / 0.105) + 1.8 * math.sin(a - 0.9) + a)
         return 0.075 * b * (abs(s1) ** 0.7 * (1 if s1 > 0 else -0.8)) + 0.062 * s2 * min(1, (t - 0.09) / 0.05) * (0.45 if 0.140 < t < 0.190 else 1)
     rs = lambda t: 0.0690 + 0.030 * min(1, max(0, (t - 0.095) / 0.30))
-    ts = [0.098, 0.107, 0.115, 0.123, 0.131, 0.139, 0.148, 0.160, 0.175, 0.190, 0.206, 0.222, 0.240, 0.262, 0.300, 0.560]
+    ts = [0.098, 0.107, 0.115, 0.123, 0.131, 0.139, 0.148, 0.160, 0.175, 0.190, 0.206, 0.222, 0.240, 0.262, 0.300, 1.000 if schutz else 0.560]   # links länger: beim Betrachten des Gewehrs war sonst das offene Ende zu sehen
     ec = 18 if name == 'hand_l' else 16
     T.append(rohrfalte('bund', [(0.100, 0.0590), (0.090, 0.0670), (0.091, 0.0725), (0.098, 0.0750), (0.104, 0.0720)], JD, ec, lambda a, t: 0.03 * math.sin(2 * a + 1) + 0.02 * math.sin(3 * a)))
     T.append(rohrfalte('aermel', [(t, rs(t)) for t in ts], JA, ec, falte))

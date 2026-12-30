@@ -263,6 +263,7 @@ export class Schuss {
     this.aufkleber = new THREE.MeshStandardMaterial({ map: tafelBild(), transparent: true, depthWrite: false, roughness: 0.6, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     this.anzeigeStoff = new THREE.MeshBasicMaterial({ color: 0xff6a14, toneMapped: false });
     const mat = (art) => (art === 'aufkleber' ? this.aufkleber : artMaterial(M, art)), matHand = (art) => (art === 'lichtglut' ? this.anzeigeStoff : artMaterial(M, art));
+    this.handStoff = matHand;
     let blaster;
     if (modell && modell.blaster) {
       blaster = alsObjekt(modell.blaster, mat);
@@ -547,12 +548,12 @@ export class Schuss {
   }
   lcdSichtbar(an) { if (this.lcd) this.lcd.visible = an; }
   // the Blender axe (modelle/axt.glb) replaces the stand-in: handle along the hand, blade forward
-  setzeAxtModell(o) {
+  setzeAxtModell(o, faust) {
     if (!this.axt) return;
     this.axt.rotation.order = 'XZY';
     while (this.axt.children.length) this.axt.remove(this.axt.children[0]);
     const w = new THREE.Group(); o.rotation.x = Math.PI / 2; w.rotation.y = Math.PI; w.add(o); this.axt.add(w);
-    if (this.handR) { const h = this.handR.clone(); h.visible = true; h.rotation.set(-0.314, Math.PI / 2, 0, 'XYZ'); this.axtHand = new THREE.Group(); this.axtHand.add(h); this.axt.add(this.axtHand); }   // die rechte Hand greift um den Stiel (der Gewehrgriff steht 18° schräg)
+    if (faust) { const h = faust; h.rotation.y = Math.PI / 2; h.traverse((q) => { q.frustumCulled = q.castShadow = false; }); this.axtHand = new THREE.Group(); this.axtHand.add(h); this.axt.add(this.axtHand); }   // eigene Faust um den Stiel (axthand.py); die Hand vom Gewehrgriff streckte den Zeigefinger ab
       // glTF: handle along −z → up, blade forward
     // the glowing axe (29 Dec): own materials; the blade's uv (axt.py: x 1 = cutting edge … 0 = eye, y along the edge) says where it glows
     this.axtU = { uGlut: { value: 0 }, uZeit: { value: 0 } };

@@ -1,7 +1,8 @@
 from PIL import Image
-KONZ=Image.open('/home/user/shooter/doku/bilder/helden/chalk-konzept.jpg').convert('RGB')
+KONZ=Image.open(os.path.join(HIER,'../../doku/bilder/helden/chalk-konzept.jpg')).convert('RGB')
 #        Bildausschnitt, Augenmitte im Bild, m je Bildpunkt, Gier (+ = Kamera zu seiner Rechten), Nick (+ = von unten), Rollen
 SICHT=[((120,95,95,130),(171,161.5),.00266,-3,14,-10),((385,90,120,130),(477,161),.00264,90,0,0),((1175,285,135,185),(1262,397),.00197,30,-6,4)]
+if 'mund' in sys.argv: SICHT[2]=((1225,410,60,45),(1262,397),.00197,20,0,0)      # nur der Mund, nah
 def decken(ziel,R,mitte,proben=12,faktor=4,welche=(0,1,2)):
     sc=bpy.context.scene; I=[]
     for i in welche:

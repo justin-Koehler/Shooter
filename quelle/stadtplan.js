@@ -3,6 +3,7 @@
 // A block is a rectangle between kerbs; its houses come from a small set of kinds (ARTEN), so the picture can repeat them.
 import { lcg } from './zufallsfolge.js';
 import { schraegerKasten } from './kollision.js';
+import { wagenFuer, wagenKaesten } from './fahrzeugkasten.js';
 import { TEILE } from './stadtteile.js';
 import { GAENGE_GA, STRASSE_GA, ECKE_RUND } from './stadt_grandavenue.js';
 import { UFER_BAEUME, uferX, UZ0, UZ1 } from './stadt_ufer.js';
@@ -165,7 +166,7 @@ export function stadtplan() {
   dinge.splice(0, dinge.length, ...dinge.filter((d) => !(d.art.startsWith('auto') && AM_AVE(d.x, d.z)) && !(d.art === 'lampe' && d.x > -168 && d.x < -159 && d.z > 26 && d.z < 32))); for (const [x, z, a, n] of STRASSE_GA.autos) ding('auto' + n, x, z, a, 0);
   for (const d of dinge) if (HANG.some((b) => d.x > b.x0 - 14 && d.x < b.x1 + 14 && d.z > b.z0 - 14 && d.z < b.z1 + 14) && !(d.x > 57)) d.y = hoeheBei(d.x, d.z) || d.y;
   legeBahn(STRASSEN, haeuser.map((h) => h.box)); dinge.splice(0, dinge.length, ...dinge.filter((d) => bahnFrei(d.x, d.z, d.art)));
-  for (const d of dinge) { const Y = d.y > 0.2 ? d.y - (d.art.startsWith('auto') ? 0 : BORDSTEIN) : 0; if (d.art === 'baum') kaesten.push({ x0: d.x - 0.28, x1: d.x + 0.28, z0: d.z - 0.28, z1: d.z + 0.28, y0: Y, y1: Y + 4, baum: true }); else if (d.art === 'lampe') kaesten.push({ x0: d.x - 0.14, x1: d.x + 0.14, z0: d.z - 0.14, z1: d.z + 0.14, y0: Y, y1: Y + 4.6, laterne: true }); else if (d.art.startsWith('auto')) { if (Math.abs(Math.sin(d.a * 2)) > 0.01 || Y) { kaesten.push(schraegerKasten(d.x, d.z, 4.8, 1.9, -d.a, Y - 0.3, Y + 1.35, { deckung: true, art: 'stahl', stahl: true })); continue; } const l = Math.abs(Math.sin(d.a)) > 0.5, w = l ? 0.95 : 2.4, t = l ? 2.4 : 0.95; kaesten.push({ x0: d.x - w, x1: d.x + w, z0: d.z - t, z1: d.z + t, y0: 0, y1: 1.35, deckung: true, art: 'stahl', stahl: true }); } }
+  for (const d of dinge) { const Y = d.y > 0.2 ? d.y - (d.art.startsWith('auto') ? 0 : BORDSTEIN) : 0; if (d.art === 'baum') kaesten.push({ x0: d.x - 0.28, x1: d.x + 0.28, z0: d.z - 0.28, z1: d.z + 0.28, y0: Y, y1: Y + 4, baum: true }); else if (d.art === 'lampe') kaesten.push({ x0: d.x - 0.14, x1: d.x + 0.14, z0: d.z - 0.14, z1: d.z + 0.14, y0: Y, y1: Y + 4.6, laterne: true }); else if (d.art.startsWith('auto')) kaesten.push(...wagenKaesten(wagenFuer(viertelBei(d.x, d.z), d.x, d.z).typ, d.x, d.z, d.a, Y, { deckung: true, art: 'stahl', stahl: true })); }
   for (const e of eigen) { e.y1 = e.y + (e.h || H0 + e.n * HS + 0.6); prisma(e.P, (x, z, w, t, a) => kaesten.push(schraegerKasten(x, z, w, t, a, e.y - 9, e.y1, { haus: true, art: 'ziegel' }))); }
   // walls where a terrace and its street are not on one height; at the gates a stair on the lower side
   for (const b of HANG) for (const s of b.art === 'muster' ? [] : seiten(b.P)) {
