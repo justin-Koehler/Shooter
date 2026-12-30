@@ -6,7 +6,8 @@ import { Senbazuru, FARBEN } from './oridrache.js';
 import { form, papierStoff } from './oripapier.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), weich = (x) => { x = klemm(x); return x * x * (3 - 2 * x); }, _a = V(), _b = V(), _s = V(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4(), _c = new THREE.Color(), NULL = new THREE.Matrix4().makeScale(0, 0, 0), HOCH = V(0, 1, 0);
 // Sekunden ab Tastendruck: Linien am Boden, Kopf entsteht, Augen, Standbild, frei; auf: so schnell wächst der Leib (m/s); weg: Auflösung
-export const ABLAUF = { linien: 0.3, kopf: 0.7, augen: 0.95, tusche: 1.1, frei: 1.4, auf: 22, weg: 1.85, sitzt: 3 };
+const VOR = ORI.drache.vorlauf;
+export const ABLAUF = { linien: 0.3, kopf: 0.7 + VOR, augen: 0.95 + VOR, tusche: 1.1 + VOR, frei: 1.4 + VOR, auf: 22, weg: 1.85, sitzt: 3 };
 export const MENGE = { kraniche: [24, 120], partikel: [40, 200], linien: 28, binden: 60 };   // [niedrig, hoch]
 export const anteil = (viele) => klemm((viele - 0.2) / 0.8), menge = (n, viele) => Math.round(MENGE[n][0] + (MENGE[n][1] - MENGE[n][0]) * anteil(viele));
 const GANZ = ORI.drache.lang + 7;
@@ -71,9 +72,9 @@ export class Oriulti {
       const e = this.endeT, sicht = fliegt ? klemm((t - A.tusche - 0.1) * A.auf, 0, GANZ) : GANZ * (1 - weich((e - 0.15) / 1.3)), kopf = fliegt ? weich((t - A.kopf) / (A.tusche - A.kopf)) : 1 - weich((e - 1.3) / 0.5), still = t >= A.tusche && t < A.frei;
       const beisst = this.biss = Math.max(0, this.biss - dt * 1.6), rest = fliegt ? D.rest : 0, zieht = fliegt ? klemm(1 - rest / 0.9) : 1; if (fliegt) { let s = 0; for (const w of D.summe.values()) s += w; if (s > (this.alt || 0) + 0.5) this.biss = 1; this.alt = s; }
       const uhr = still ? Math.floor(this.zeit * 10) / 10 : this.zeit; this.D.G.visible = kopf > 0.01; U.uT.value = uhr; U.uForm.value = kopf >= 0.999 ? 1 : kopf; U.uSicht.value = sicht; U.uAufloesen.value = 1; U.uAuge.value = fliegt ? weich((t - A.augen) * 7) * (still ? 1.6 : 1) : 1; U.uTusche.value = still ? 1 : 0; U.uGold.value = zieht; U.uWelle.value = fliegt ? GANZ * (1 - zieht) : -2;
-      const bruell = fliegt ? weich((t - A.tusche + 0.06) * 9) * (1 - weich((t - 2.1) * 1.6)) : weich(e * 4) * 0.7; U.uKiefer.value = -(0.1 + 0.05 * Math.sin(uhr * 2.3) + 0.5 * Math.max(bruell, beisst * (0.55 + 0.45 * Math.sin(uhr * 15)))); U.uBein.value.set(-0.15 + 1.15 * weich(beisst * 1.5), -0.25 - 0.3 * beisst); U.uOffen.value = 1 + 0.5 * beisst + 1.4 * zieht;
+      const bruell = fliegt ? weich((t - A.tusche + 0.06) * 9) * (1 - weich((t - A.frei - 0.7) * 1.6)) : weich(e * 4) * 0.7; U.uKiefer.value = -(0.1 + 0.05 * Math.sin(uhr * 2.3) + 0.5 * Math.max(bruell, beisst * (0.55 + 0.45 * Math.sin(uhr * 15)))); U.uBein.value.set(-0.15 + 1.15 * weich(beisst * 1.5), -0.25 - 0.3 * beisst); U.uOffen.value = 1 + 0.5 * beisst + 1.4 * zieht;
       // Kopf: er entsteht mit Blick zurück zu Ori, reißt dann herum und schießt los
-      const zurueck = fliegt ? 1 - weich((t - 1.28) / 0.42) : 0, kurve = klemm(this.gierVor === undefined ? 0 : Math.sin(Math.atan2(this.d.x, this.d.z) - this.gierVor) / Math.max(dt, 0.004) * 0.22, -0.6, 0.6); this.gierVor = Math.atan2(this.d.x, this.d.z); this.roll = (this.roll || 0) + (kurve - (this.roll || 0)) * Math.min(1, 5 * dt);
+      const zurueck = fliegt ? 1 - weich((t - A.frei + 0.12) / 0.42) : 0, kurve = klemm(this.gierVor === undefined ? 0 : Math.sin(Math.atan2(this.d.x, this.d.z) - this.gierVor) / Math.max(dt, 0.004) * 0.22, -0.6, 0.6); this.gierVor = Math.atan2(this.d.x, this.d.z); this.roll = (this.roll || 0) + (kurve - (this.roll || 0)) * Math.min(1, 5 * dt);
       this.D.lege(this.p, this.spur, uhr, 1); this.D.richteKopf(dt, this.d, { nick: zurueck * 0.12 + Math.sin(uhr * 2.1) * 0.07 + (geht ? 0.16 * weich(e * 1.5) : 0.1 * bruell), dreh: 2.6 * zurueck + Math.sin(uhr * 1.7) * 0.12, roll: this.roll + Math.sin(uhr * 1.3) * 0.08, sofort: this.sofort }); this.sofort = false; this.D.kopf.scale.setScalar(this.D.gross * (fliegt ? 1 + 0.35 * (1 - weich((t - A.frei) / 0.7)) : 1));   // beim Erscheinen größer, damit man das Gesicht liest
       this._kraniche(dt, z, setz, n, sicht, kopf); this._umgebung(dt, z, fliegt && t > A.kopf);
       if (geht) this._loese(n, sicht, kopf);
@@ -86,7 +87,7 @@ export class Oriulti {
     if (!z.drache.an) return; const t = this.t, T = this.zeit, Q = this.quelle, A = ABLAUF; if (t < A.linien) return;
     for (let i = 0; i < n; i++) {
       const start = A.linien + (i % 7) * 0.03, auf = klemm((t - start) / 0.5), w = i * 2.399 + t * 5.5, r = 1.7 + (i % 5) * 0.45 + auf * 0.6; _a.set(Q.x + Math.cos(w) * r, Q.y + 0.1 + auf * (1.2 + (i % 9) * 0.55), Q.z + Math.sin(w) * r); _b.set(-Math.sin(w), 0.5, Math.cos(w));
-      const ueber = weich((t - 0.55 - (i % 6) * 0.05) / 0.42); let g = 0.62 * weich((t - start) * 7);
+      const ueber = weich((t - A.kopf + 0.15 - (i % 6) * 0.05) / 0.42); let g = 0.62 * weich((t - start) * 7);
       if (ueber > 0) {
         const amKopf = i % 5 < 2, s = amKopf ? -1.6 + (i % 11) * 0.42 : 1 + ((i * 0.618) % 1) * (ORI.drache.lang - 1), atem = Math.sin(T * 0.9 + i * 1.7), frei = i % 4 === 0, ww = i * 2.399 + T * (i % 2 ? 1.5 : -1.1);
         const weite = amKopf ? 1.5 + (1 - kopf) * 1.6 + (frei ? 0.9 + atem * 0.9 : 0) : 1.5 + (frei ? 0.8 + 1.3 * Math.max(0, atem) : 0.2) + (i % 3) * 0.2; this.D.ort(s, Math.cos(ww) * weite, Math.sin(ww) * weite, _s, _b); _a.lerp(_s, ueber);

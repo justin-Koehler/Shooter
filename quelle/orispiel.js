@@ -160,7 +160,7 @@ export function baueOri(c) {
 
   // ---------- SENBAZURU
   function ulti() {
-    if (!drache.bereit) { klang.leer(); return; } if (flug.an || gleitet) lande(); blick(); hand(_q); _q.addScaledVector(_d, 1.2); _q.y += 1.4; drache.starte(_q, _d); bissUhr = 0; bild.falteHaende('drache', 1.1); bild.beginneDrache(k, spieler.gier); ultiUhr = 0; gerueckt.clear(); klang.ducke('ulti', ABLAUF.kopf); sprache = -99; sprich('A thousand wishes. One hope.');
+    if (!drache.bereit) { klang.leer(); return; } if (flug.an || gleitet) lande(); blick(); hand(_q); _q.addScaledVector(_d, 1.2); _q.y += 1.4; drache.starte(_q, _d); bissUhr = 0; bild.falteHaende('drache', ABLAUF.tusche); bild.beginneDrache(k, spieler.gier); ultiUhr = 0; gerueckt.clear(); klang.ducke('ulti', ABLAUF.kopf); sprache = -99; sprich('A thousand wishes. One hope.');
     klang.superkraft(); folge([[220, 0, 0.5], [330, 160, 0.5], [440, 320, 0.6], [659, 520, 1.1]], 'sine', 0.16); papier.drache(); stoss(1.4, 300, 0.35, 'bandpass', 0.6, { bis: 1700 }); beben(0.35); spieler.fovKick = 7; if (c.zeitlupe) c.zeitlupe(0.35);
   }
   // nur Bild und Ton: Brüllen und Standbild nach dem Zeitplan, Dinge am Weg. Kein Schaden, keine Regel hängt daran

@@ -3,10 +3,9 @@
 // anderes Tier, es fliegt davon und zerfällt zu Gold. Manchmal kreisen drei Papierklingen um die offene Hand.
 // Alle Knochen haben in Ruhe keine Drehung: Winkel gelten um die Achsen der Figur (x rechts/links kippen nach vorn, y drehen, z neigen).
 import * as THREE from 'three';
-import { Faltritual } from './orifaltung.js';
+import { Faltritual, SEN_GROSS, SEN_HOCH } from './orifaltung.js';
 import { senForm, senStoff } from './orisen.js';
 
-const SEN_GROSS = 0.3, SEN_HOCH = 0.045;
 const klemm = (x) => Math.max(0, Math.min(1, x)), ein = (x) => { x = klemm(x); return x * x * (3 - 2 * x); };
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _e = new THREE.Euler(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _i = new THREE.Matrix4();
 const _z1 = new THREE.Vector3(), _z2 = new THREE.Vector3(), _z3 = new THREE.Vector3();

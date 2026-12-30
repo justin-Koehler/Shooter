@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Oris Drache wird sichtbar gefaltet** (Justin: „man soll mehr die schritte dazu sehen“): Falten und Erscheinen dauern 0,8 s länger, die sechs Sekunden Kampfzeit beginnen erst danach (`ORI.drache.vorlauf`). Sens Angriff fliegt jetzt die neue Sen selbst; auch in der Heldenauswahl faltet Ori die neue Sen
 - **Ori** (Justin): Sen fliegt gemächlich am Bildrand um ihn herum, manchmal kurz aus dem Blick, und landet zwischendurch neben dem Ärmel; bei Q entsteht der Drache in sieben einzeln einrastenden Falzen mit Goldlinie und Knick, gleiche Dauer; die neue Sen sitzt auch auf der Schulter der Figur. Für einen Sen-Angriff: `sen.fliegZu(weltpunkt, dauer)`
 - **Oris Anzeige, Runde 2** (Justin: „Die Bildschirmmitte gehört dem Gegner“): Blattstapel unter einer Ledermanschette links, der Flieger faltet sich während der Abklingzeit, bemaltes Wunschpapier für E, Sen neu und ruhig mit Blattgold statt Schachbrett und einem einmaligen Drachenmoment, Faltanleitung auf faltbaren Gegnern, goldene Mittellinie auf steckenden Klingen, „Inspect“ setzt Sen auf die Fingerspitze. Nichts pulsiert mehr; Regeln und Werte unverändert
 - **Button viel stärker** (Justin, 23:03): doppeltes Leben und doppelte Füllung, Tatzen, Umarmung, Landung und Ultimate machen mehr als doppelt so viel Schaden (`button.js`, `heldenkonfig.js`; Zahlen eigene Werte)
