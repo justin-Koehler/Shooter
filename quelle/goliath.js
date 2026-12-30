@@ -8,10 +8,10 @@ import { frei, blickZu } from './aegis.js';
 import { GRENZE } from './plan.js';
 
 export const GOLIATH = {
-  phase2: 0.7, phase3: 0.32, fenster: 5, schild: 600, antrieb: 420, kuehlung: 1500,
+  phase2: 0.65, phase3: 0.3, fenster: 5, schild: 600, antrieb: 420, kuehlung: 1500,
   hitze: { 1: 22, 2: 36, 3: 100 },          // per attack; at 100 the cooling opens
   schaden: { zu: 0.3, offen: 2.2, schild: 0.15, rumpf: 0.65, antrieb: 0.65 },
-  hocke: 4.2,                               // height while kneeling
+  hocke: 4.6,                               // height while kneeling
   koop: 0.6,                                // more life per extra player
   umgangen: 2.5,                            // that close to the side exit counts as slipped past
 };
@@ -79,7 +79,7 @@ export class Goliath {
     this.vorab.push({ typ: 'ton', art: 'boss_' + art, g });
   }
   _erhole(t) { const a = this.angriff; this.angriff = { art: a.art, A: a.A, schritt: 'erholung', t }; this.haltung = Math.min(100, this.haltung + GOLIATH.hitze[this.phase]); }
-  _trifftSpieler(schaden, art) { this.e.push({ typ: 'spielerTreffer', schaden: schaden * this.s.staerke, art, x: this.g.k.x, z: this.g.k.z }); }
+  _trifftSpieler(schaden, art) { this.e.push({ typ: 'spielerTreffer', schaden: schaden * this.s.staerke * (this.s.mass || 1), art, x: this.g.k.x, z: this.g.k.z }); }
   // free metres straight ahead (a wall or a pillar ends the ram)
   _bahn(w, lang) {
     const k = this.g.k, t = this.s.raum.strahl(k.x, k.y + 1.2, k.z, -Math.sin(w), 0, -Math.cos(w), lang, this.s._extra);

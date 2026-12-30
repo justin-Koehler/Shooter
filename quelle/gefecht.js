@@ -4,8 +4,11 @@ import * as THREE from 'three';
 import { Schlacht } from './gegner.js';
 import { Kampfbild } from './kampfbild.js';
 import { Dinge, plaetze } from './dinge.js';
-import { ortVorn } from './direktor.js';
+import { ortVorn, DIREKTOR } from './direktor.js';
 import { GRENZE } from './plan.js';
+import { Armee, ARMEE } from './armee.js';
+import { Armeebild } from './armeebild.js';
+import { naechstesZiel } from './pfad.js';
 import { Held } from './held.js';
 import { Boss, Arena } from './boss.js';
 import { Goliath } from './goliath.js';
@@ -34,6 +37,7 @@ export class Gefecht {
     Object.assign(this, o);
     this.schlacht = new Schlacht(o.raum, o.r);
     this.bild = new Kampfbild(o.scene, o.modelle, o.M, o.schuss, o.leute);
+    this.armee = new Armee(naechstesZiel); this.abild = new Armeebild(o.scene);   // columns in the background, many for two draw calls
     this.dinge = new Dinge();
     this.held = new Held();
     this.extra = [];           // Kästen für Schüsse und Roboter: Autos in der Nähe + Ziele
@@ -113,14 +117,27 @@ export class Gefecht {
 
   // --- AEGIS and Hollow groups
   // a fair place for a group: ahead of the player, 20 m or more, never behind (direktor.js); um: near this point first. Null: nowhere right now.
-  ortFuerGruppe(um) {
-    const k = this.spieler.k, sp = { x: k.x, z: k.z, gier: this.spieler.gier }, L = plaetze(this.r, 80, um || [k.x, k.z], 0, um ? 26 : 46, k);
-    return ortVorn(L, sp, (p) => this.raum.sicht(k.x, k.y + 1.6, k.z, p.x, k.y + 1.2, p.z, this.extra));
+  // versuch: how often there was none in a row (about one a second). Facing a wall or the edge of the map, the search widens: first to the
+  // sides, much later all around, but then far away, so nobody ever appears at your back
+  ortFuerGruppe(um, versuch = 0) {
+    const k = this.spieler.k, sp = { x: k.x, z: k.z, gier: this.spieler.gier }, L = plaetze(this.r, 80, um || [k.x, k.z], 0, um ? 26 : versuch > 12 ? 60 : 46, k);
+    return ortVorn(L, sp, (p) => this.raum.sicht(k.x, k.y + 1.6, k.z, p.x, k.y + 1.2, p.z, this.extra), versuch > 12 ? { ...DIREKTOR, winkel: Math.PI, minWeit: 32, maxWeit: 60 } : versuch > 4 ? { ...DIREKTOR, winkel: 2 } : DIREKTOR);
   }
   // out of sight or Hollow: they are simply there and walk in; in the open: a landing ship brings them
   bringe(arten, o, ohneSchiff = false) {
     if (!o.verdeckt && !ohneSchiff) { for (let i = 0; i < arten.length; i += 5) this.landen(o.x + i, o.z, arten.slice(i, i + 5)); return; }
     arten.forEach((art, i) => { const w = i * 2.4, r = i ? 1.2 + i * 0.35 : 0, x = o.x + Math.cos(w) * r, z = o.z + Math.sin(w) * r, p = { x, y: 0.3, z, vy: 0, r: 0.6, h: 2, boden: false }; this.raum.bewege(p, 0, 0, 1e-4, this.extra, GRENZE); this.setze(art, p.x, p.z); });
+  }
+  // a column in the background, far ahead: it marches up, waits out of reach and steps in one by one (armee.js). → false: no room for it now
+  heer(arten) {
+    const k = this.spieler.k, L = plaetze(this.r, 80, [k.x, k.z], 58, 105, k), o = ortVorn(L, { x: k.x, z: k.z, gier: this.spieler.gier }, (p) => !this.raum.sicht(k.x, k.y + 1.6, k.z, p.x, 1.6, p.z), { minWeit: 58, maxWeit: 110, winkel: 1.2 });
+    return !!(o && this.armee.kolonne(arten, o, { winkel: Math.atan2(o.x - k.x, o.z - k.z) }));
+  }
+  _herauf(m) { const g = this.schlacht.setze(m.art, m.x, m.z); g.stehtUhr = 0; g.altX = m.x; g.altZ = m.z; g.k.y = 0.1; g.gier = m.w; g.zustand = 'jagt'; g.leben = Math.max(1, m.leben); g.gewarnt = true; this.bild.dazu(g, true); return g; }
+  // the director wants a group: soldiers of the column, if it stands ahead of the player. → the kinds still missing
+  ausHeer(arten) {
+    const k = this.spieler.k, w = this.spieler.gier, K = this.armee.kolonnen.find((q) => !q.ab && (q.x - k.x) * -Math.sin(w) + (q.z - k.z) * -Math.cos(w) > 20);
+    if (!K) return arten; const L = this.armee.hol(arten), rest = arten.slice(); for (const m of L) { this._herauf(m); rest.splice(rest.indexOf(m.art), 1); } return rest;
   }
   // For tools (developer mode): one kind or a list, in front of the player. opt: { anzahl, weit (m, 14), ruhig: they stand there and do not attack }.
   // stelleAuf('goliath') sets up its arena, too. Kinds and ready-made squads: gegnerliste.js. Clear the field: raeume(). → the robots
@@ -142,7 +159,7 @@ export class Gefecht {
   raeume() {
     this.schlacht.gegner.length = 0; this.schlacht.geschosse.length = 0;
     this.bosse.length = 0; this.arena = null; this.schlacht.trupp.wissen = null;   // nobody remembers where you were before
-    this.dinge.leeren();
+    this.dinge.leeren(); this.armee.leeren(); this.abild.schritt(this.armee);
     this.bild.leeren();
     this.bauten.leeren(); this.blind = null; this.zeitF = 1;
     this.landungen.leeren(); this.lbild.leeren(); this._schiffWeg.length = 0;
@@ -197,6 +214,7 @@ export class Gefecht {
   // durch: true nach einem Durchschlag und nr: wie oft der Schuss bis dahin abgeprallt ist
   feuer(o, d, schaden = SCHADEN, opt = null) {
     if (!(opt && opt.ohneHilfe)) this.zielhilfe(o, d);
+    const heer = this.armee && this.armee.zahl ? this.heerSchuss(o, d, schaden, opt) : null; if (heer) return heer;
     const erg = this.wirke(o, d, this.abfrage(o, d), schaden, opt);
     if (opt && opt.prall) {
       const P = opt.prall, wert = (w, t) => (typeof schaden === 'function' ? schaden(w, t) : schaden);
@@ -273,6 +291,17 @@ export class Gefecht {
     if (ding) this.dinge.treffe(a.kasten.ding, wert(null));
     else if (this.bruch && a.kasten && a.kasten.bruch !== undefined) this.bruch.schuss(a.kasten.bruch, wert(null), d, punkt);
     return { punkt, normale: a.normale, kasten: a.kasten, robot: null, tot: false, ding, weit: a.t };
+  }
+
+  // A shot into the background army: the one you hit becomes a real opponent (→ null, the shot goes on and hits him).
+  // Is the field full, he just takes the hit where he stands.
+  heerSchuss(o, d, schaden, opt) {
+    const S = this.schlacht, h = this.armee.strahl(o.x, o.y, o.z, d.x, d.y, d.z, ziele(this.raum, o, d, 320, this.extra).t);
+    if (!h || S.strahl(o.x, o.y, o.z, d.x, d.y, d.z, h.t)) return null;
+    if (S.gegner.length < ARMEE.echt) { this._herauf(this.armee._raus(h.K, h.m)); return null; }
+    const punkt = o.clone().addScaledVector(d, h.t), tot = this.armee.treffe(h, typeof schaden === 'function' ? schaden(h.t, null) : schaden);
+    this.schuss.funkenWurf(punkt, _n.copy(d).multiplyScalar(-1), 9, (opt && opt.farbe) || [0.5, 0.85, 1.0], 6); if (tot) this.bild.explosion(h.m.x, 1, h.m.z, 1);
+    return { punkt, normale: null, kasten: null, robot: null, tot, ding: true, weit: h.t };
   }
 
   // Zielhilfe am Handy: dreht d zum Roboter, der dem Fadenkreuz am nächsten ist
@@ -407,13 +436,14 @@ export class Gefecht {
   // { typ: 'gesammelt', ding }, { typ: 'zerstoert', ding }, { typ: 'beben', stark }.
   schritt(dt) {
     const S = this.schlacht, B = this.bild, K = this.klang, k = this.spieler.k, aus = [];
-    const sp = this.sp;
+    const sp = this.sp; S.mass = Math.max(0.8, (this.held.max + this.held.panzerMax) / 125);
     sp.x = k.x; sp.y = k.y; sp.z = k.z; sp.vx = this.spieler.vx; sp.vz = this.spieler.vz; sp.boden = k.boden; sp.h = k.h; sp.r = k.r; sp.tot = this.held.tot;
     if (this.spieler.richtung) { sp.dx = this.spieler.richtung.x; sp.dz = this.spieler.richtung.z; }   // where the player aims (robots sidestep)
     const weit = (x, z) => Math.hypot(x - k.x, z - k.z);
     if (this.fern) this._fern(dt, aus, weit);
     else if (!this.held.tot || (S.partner && !S.partner.tot)) {   // co-op: the robots go on while the partner lives
       const zt = dt * this.zeitF, B2 = this.bauten;
+      if (this.armee.zahl) for (const m of this.armee.schritt(zt, sp, ARMEE.echt - S.gegner.length)) this._herauf(m);
       const alle = S.schritt(zt, sp, this.extra, B2.koeder || this.blind ? { koeder: B2.koeder, blind: this.blind } : null);
       // Bauten der Helden: Geschütz feuert, Minen zünden, Eiswände schmelzen, der Köder platzt
       for (const e of B2.schritt(dt, S.gegner, (ax, ay, az, bx, by, bz) => this.raum.sicht(ax, ay, az, bx, by, bz, this.fuhrpark.kaesten))) {
@@ -521,6 +551,7 @@ export class Gefecht {
     this.held.schritt(dt);
     this._schiffe(dt, aus, weit);
     if (this.physik) this._physik(dt, aus, weit);
+    this.abild.schritt(this.armee);
     B.schritt(dt, S, this.kamera, this.bosse, this.arena, this.licht === undefined ? 1 : this.licht);
     if (this.arena && !this.arena.zu && B.boss.hoch < 0.02 && !this.bosse.length) this.arena = null;
     return aus;
