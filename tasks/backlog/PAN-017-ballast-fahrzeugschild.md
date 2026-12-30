@@ -2,7 +2,7 @@
 
 Entwurfsbeispiel für einen ersten spielbaren Test. Die Bezeichner sind vorgeschlagen. Es wurden keine Spieltests durchgeführt.
 
-**Zustand:** bereit, Teil des Prototyps Weltinteraktion ([TASKS](../TASKS.md)). Verantwortlich: Gameplay Engineer. Quelle: Justins Agentenpaket vom 30.12.2026.
+**Zustand:** bereit, Teil des Prototyps Weltinteraktion ([TASKS](../TASKS.md)). Bereich: Gameplay. Quelle: Justins Agentenpaket vom 30.12.2026.
 
 **An unserem Projekt abgeglichen:**
 - Justins Handbuch nennt dazu Testwerte: Reichweite 3 m, höchstens 2.500 kg, Hebedauer 0,8 s, Integrität 300, Tempo 60 %. Es nennt auch das Werfen, dieser erste Test lässt es bewusst weg.
@@ -16,11 +16,11 @@ Ballast soll einem Passanten vor Station 9 Deckung geben können. Er hebt ein le
 
 ## Ablauf und Zuständigkeit
 
-1. Director grenzt die Szene ab. World stellt eine freie Fläche, eine Engstelle, zwei Testfahrzeuge und eine sichere Rücksetzposition bereit.
-2. Architect und Gameplay vereinbaren den Zustandsvertrag. Gameplay verwaltet die Reservierung des Fahrzeugs und die Trefferprüfung.
+1. Die Szene abgrenzen und eine freie Fläche, eine Engstelle, zwei Testfahrzeuge und eine sichere Rücksetzposition bereitstellen.
+2. Den Zustandsvertrag festlegen. Das Gameplay verwaltet die Reservierung des Fahrzeugs und die Trefferprüfung.
 3. Character definiert zwei Griffpunkte und die Hebeanimation. UI erstellt die unten aufgeführten Anzeigen. AI lässt einen Passanten den Abstellbereich meiden.
 4. Art prüft die Silhouette aus Funkes Referenzperspektive und Ballasts Spielkamera vor der Feuerwache. Story liefert optional den Text „Schütze den Weg zur Wache“.
-5. QA führt die Prüffälle aus. Director gleicht die Belege mit dem Auftrag ab.
+5. Die Prüffälle unabhängig ausführen und die Belege mit dem Auftrag abgleichen.
 
 ## Vertrag zwischen Gameplay, Animation und UI
 

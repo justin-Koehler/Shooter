@@ -86,7 +86,7 @@ Turbinenhalle, Becken im Kühlturm, Umspannwerk mit Deckung.
 
 ## Dynamische Ereignisse
 
-**Ziel:** Stromausfall mit Folgen für Laternen, Ampeln, Aufzüge, Hochbahn, Läden und Bewohner. Zustand der Stadt: Story Designer und Architect.
+**Ziel:** Stromausfall mit Folgen für Laternen, Ampeln, Aufzüge, Hochbahn, Läden und Bewohner. Zustand der Stadt: Story und Technik.
 
 ## Übergänge zu Nachbarvierteln
 

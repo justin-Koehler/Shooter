@@ -1,6 +1,6 @@
 # Gemeinsamer Charaktershader: Festlegung vor dem Bau
 
-**Stand 30.12.2026, 17:20:** gebaut, zuerst für Funke (`COMIC_MEISTER` in `quelle/comic.js`, wer ihn nutzt: `MEISTER` in `quelle/modelle.js`, Werte je Material: `STOFFE`). Die Prüfung durch die QA steht aus. Neuere Werte von Justin stehen unten im Abgleich mit Character Art Direction 3.0 und gehen vor. Grundlage: [Character Design Bible](../vorgaben/character-design-bible.md), Abschnitte 11 bis 13. Alles, was dort nicht steht, ist **Vorschlag des Art Directors**.
+**Stand 30.12.2026, 17:20:** gebaut, zuerst für Funke (`COMIC_MEISTER` in `quelle/comic.js`, wer ihn nutzt: `MEISTER` in `quelle/modelle.js`, Werte je Material: `STOFFE`). Die unabhängige Prüfung steht aus. Neuere Werte von Justin stehen unten im Abgleich mit Character Art Direction 3.0 und gehen vor. Grundlage: [Character Design Bible](../vorgaben/character-design-bible.md), Abschnitte 11 bis 13. Alles, was dort nicht steht, ist **Vorschlag des Art Directors**.
 
 ## Ziel
 Alle Helden stehen im selben Licht: vier Helligkeitsstufen, gleiche Schattenfarben, gleiche Lichtkanten. Gesichter treffen die weiche, gemalte Schattierung von Oris Gesicht. Eine Figur, die sich dreht, behält ihr Licht aus der Szene.
@@ -30,9 +30,9 @@ Alle Helden stehen im selben Licht: vier Helligkeitsstufen, gleiche Schattenfarb
 - **Zahlen** (Schattenfarben, Stufen, Kanten) stehen nach dem Bau nur in `quelle/comic.js` oder `quelle/stil.js`.
 
 ## Reihenfolge nach dem Upload
-1. Art Director: Shader bauen und an Funke einstellen, Ori als Vergleich für das Gesicht. Funkes Texturen in einer Fassung ohne gemaltes Licht gegenüberstellen.
+1. Shader bauen und an Funke einstellen, Ori als Vergleich für das Gesicht. Funkes Texturen in einer Fassung ohne gemaltes Licht gegenüberstellen.
 2. Bilder an Justin: Funke vorher und nachher in Sonne, Schatten und Risslicht, gleiche Kamera.
-3. Den Commit melden. Erst dann nehmen Funke, Ori und Chalk das gemalte Licht aus ihren Texturen (Character Artist).
+3. Den Commit melden. Erst dann nehmen Funke, Ori und Chalk das gemalte Licht aus ihren Texturen.
 4. Ballast, Patch und Button, danach Gegner prüfen.
 
 ## Fertig ist er, wenn
@@ -40,17 +40,17 @@ Alle Helden stehen im selben Licht: vier Helligkeitsstufen, gleiche Schattenfarb
 2. ein Gesicht im Schatten, in der Sonne und beim Drehen lesbar bleibt,
 3. alle vier Grafikstufen angesehen wurden und der Rauchtest ohne Meldung läuft,
 4. die Gegner erkennbar bleiben und Himmel, Sonne und Stadt unverändert aussehen,
-5. die QA die Bildzeit vorher und nachher gemessen hat.
+5. die Prüfung die Bildzeit vorher und nachher gemessen hat.
 
 # So ist er gebaut
 - **Nur für Figuren in `MEISTER`.** Gegner, Bewohner und die übrigen Helden behalten ihren Shader, bis ihre Texturen ohne gemaltes Licht da sind. Neu für alle Figuren sind nur Breite und Farbe der Konturen (`bild.js`).
 - **Schatten:** Im Schatten der Stadt bleibt die Form lesbar, höchstens die zweite Stufe. Darüber liegt Violett, von oben kühles Himmelslicht. Haut und Augen bekommen etwas Gesichtslicht. Ohne Sonne (Regen, Nacht, Innenraum) gilt alles als Schatten.
 - **Raster:** haftet an der Figur, erst ab Mittel, bis 14 m, im Gefecht kräftiger.
 - **Menü:** Hauptlicht von links, violettes Gegenlicht halb so stark wie bisher.
-- **Noch offen:** Funkes Texturen enthalten weiter gemaltes Licht (Character Artist). Bildzeit auf echter Grafikkarte ungemessen. Raster in Bewegung ungeprüft. Die Waffe in der Ich-Sicht ist unverändert.
+- **Noch offen:** Funkes Texturen enthalten weiter gemaltes Licht. Bildzeit auf echter Grafikkarte ungemessen. Raster in Bewegung ungeprüft. Die Waffe in der Ich-Sicht ist unverändert.
 
 # Abgleich mit Character Art Direction 3.0
-Justin, 30.12., 16:16. Seine Werte gelten, wo sie neuer sind. Begonnen wird nach dem Upload, zuerst an Funke. Formen, Skelett und Texturen baut der Character Artist, Shader, Licht und Einbau der Art Director.
+Justin, 30.12., 16:16. Seine Werte gelten, wo sie neuer sind. Begonnen wird nach dem Upload, zuerst an Funke. Erst Formen, Skelett und Texturen, dann Shader, Licht und Einbau.
 
 ## Ändert die Festlegung oben
 | Thema | Festlegung bisher | Jetzt |
@@ -94,11 +94,11 @@ Tusche liegt im Zusatzbild, damit der Shader sie im Schatten kräftiger und im L
 | Harte Stufen an groben Modellen | Gegner und Bewohner teilen den Shader | Übergangsbreite je Stufe an die Bildpunktgröße binden, alle Figuren vor main ansehen |
 | Gegner werden schlechter erkennbar | dunklere Schatten (0,32) | Helligkeit gegen heute messen, Gegner notfalls mit hellerer unterster Stufe |
 | Doppeltes Licht | alte Texturen von Funke, Ori und Chalk | je Figur umschaltbar, bis ihre neue Textur da ist |
-| Bildzeit auf schwachen Rechnern | Shader läuft auf jedem Figurenpixel | Raster, Tusche und Gegenlicht erst ab Mittel, QA misst auf echtem Rechner |
-| Speicher | bis 113 MiB je Held ohne Kompression | halbe Bilder auf Mittel, viertel auf Niedrig, KTX2 prüft der Architect |
+| Bildzeit auf schwachen Rechnern | Shader läuft auf jedem Figurenpixel | Raster, Tusche und Gegenlicht erst ab Mittel, Messung auf echtem Rechner |
+| Speicher | bis 113 MiB je Held ohne Kompression | halbe Bilder auf Mittel, viertel auf Niedrig, KTX2 ist noch zu prüfen |
 
 ## Vorher und nachher
 `node werkzeuge/vergleich.mjs <ordner> funke sonne` nimmt fünf Bilder auf: vorn, Seite, Dreiviertel, Gesicht und in der Stadt. Kameras, Sekunde und Licht sind fest, die übrigen Helden ausgeblendet. Dazu `schatten` und `riss`, alle vier Stufen über `STUFE`.
 - **Reihe:** heute, nach Licht und Shader, nach neuen Texturen, nach neuen Formen. Jeweils dieselben fünf Bilder nebeneinander.
-- **Kosten:** Das Werkzeug nennt Zeichenaufrufe und Dreiecke. Die Bildzeit misst die QA im Spiel auf echter Grafikkarte, im Container ist sie nicht aussagekräftig.
+- **Kosten:** Das Werkzeug nennt Zeichenaufrufe und Dreiecke. Die Bildzeit wird im Spiel auf echter Grafikkarte gemessen, im Container ist sie nicht aussagekräftig.
 - **Bewegung:** kurzes Video einer Drehung, weil Raster und Umriss nur dort flimmern.

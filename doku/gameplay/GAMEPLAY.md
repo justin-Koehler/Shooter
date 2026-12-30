@@ -18,7 +18,7 @@ Funkes Haltung richtet sich nach der Lage: beim Erkunden gesenkt, im Kampf berei
 ## Taste F
 Sie ist mehrfach belegt. Vorrang heute: offene Welt (reden, starten), dann Stadt-Interaktion, dann Waffe ansehen. Jede neue Belegung hier eintragen.
 
-## Gegner (AI Engineer)
+## Gegner
 12 AEGIS- und Hollow-Einheiten und Goliath. Höhere Schwierigkeit heißt klügeres Verhalten: flankieren, Stellung wechseln, sich absprechen. Den Spannungsverlauf steuert `direktor.js`. Aufstellen und Bilder: [README](../../README.md). Vorgabe: [Schwierigkeit](../schwierigkeit.md).
 
 ## Infinity Online (Koop für zwei)

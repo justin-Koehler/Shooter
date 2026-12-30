@@ -1,17 +1,17 @@
 # Gleisnetz: technischer Entwurf
 
-Pflege: Architect. Grundlage: [Justins Vorgabe](../vorgaben/eisenbahnnetz.md), Abschnitte 12 und 13. Gebaut sind die Kurven samt Abtastung (`netz(plan)`) und die Prüfungen 1, 2, A und D (`pruefe(netz)`) in `quelle/gleisnetz.js`. Alles andere hier ist ein **Vorschlag**. Auftrag und Reihenfolge: [PAN-019](../../tasks/backlog/PAN-019-eisenbahnnetz.md).
+Grundlage: [Justins Vorgabe](../vorgaben/eisenbahnnetz.md), Abschnitte 12 und 13. Gebaut sind die Kurven samt Abtastung (`netz(plan)`) und die Prüfungen 1, 2, A und D (`pruefe(netz)`) in `quelle/gleisnetz.js`. Alles andere hier ist ein **Vorschlag**. Auftrag und Reihenfolge: [PAN-019](../../tasks/backlog/PAN-019-eisenbahnnetz.md).
 
 ## Idee in vier Sätzen
 Der Plan ist eine reine Datendatei: Knoten und Gleise. Daraus entstehen Fahrweg, Bild, Kollision, Karte im Spiel und Prüfung, nichts davon wird ein zweites Mal von Hand gesetzt. Belegung, Weichen und Signale gehören dem Stellwerk, die Züge fragen dort an. Was die Prüfung nicht besteht, wird nicht gebaut.
 
 | Teil | Datei (Vorschlag) | Zuständig |
 |---|---|---|
-| Plan | `quelle/gleisplan.json` | World Designer |
-| Netz: Kurven, Längen, Wege, Stellwerk; ohne Grafik | `quelle/gleisnetz.js` | Architect |
-| Prüfung | `tests/gleisnetz.test.mjs` | Architect baut, QA nimmt ab |
-| Gleise, Schwellen, Schotter, Weichen, Signale im Bild | `quelle/gleisbild.js` | World Designer, Material: Art Director |
-| Züge, Fahrplan, Rangieren | `quelle/zuege.js` | AI Engineer |
+| Plan | `quelle/gleisplan.json` | Stadt |
+| Netz: Kurven, Längen, Wege, Stellwerk; ohne Grafik | `quelle/gleisnetz.js` | Technik |
+| Prüfung | `tests/gleisnetz.test.mjs` | Technik baut, unabhängige Prüfung nimmt ab |
+| Gleise, Schwellen, Schotter, Weichen, Signale im Bild | `quelle/gleisbild.js` | Stadt, Material: Optik |
+| Züge, Fahrplan, Rangieren | `quelle/zuege.js` | KI |
 
 ## Was es schon gibt
 | Vorhanden | Verwendung |
@@ -109,7 +109,7 @@ Regeln dazu:
 - Schranken folgen dem Stellwerk: zu, sobald ein Weg über den Übergang vergeben ist und der Zug weniger als acht Sekunden entfernt ist.
 - Zerstörung, Missionen und Entgleisung sperren ein Gleis über denselben Weg (`fuer: "sperre"`). Züge warten dann oder fahren außen herum.
 
-Ereignisse für andere Rollen (Vorschlag): `zug:ankunft`, `zug:abfahrt`, `weiche:lage`, `signal:bild`, `schranke:zu`, `gleis:gesperrt`. Anzeigen, Geräusche und Bewohner hören zu, sie ändern nichts am Netz.
+Ereignisse für andere Module (Vorschlag): `zug:ankunft`, `zug:abfahrt`, `weiche:lage`, `signal:bild`, `schranke:zu`, `gleis:gesperrt`. Anzeigen, Geräusche und Bewohner hören zu, sie ändern nichts am Netz.
 
 ## Leistung
 - Wenige Züge zugleich, zum Start höchstens acht außer der Hochbahn. Die Rechnung läuft für alle, Türen, Fahrgäste und Kollision nur nahe am Spieler.
@@ -129,7 +129,7 @@ Läuft mit `npm test` und nennt bei jedem Fehler Gleis, Knoten und Ort. Nr. 1 bi
 | 5 | Hafen und Güterbahnhof verbunden | Containerzug fährt hin, setzt um, fährt zurück |
 | 6 | Kraftwerk erreichbar | Versorgungszug hin und zurück |
 | 7 | Iron District erreichbar | Hin und zurück zu Stahlwerk, Eisenwerk und Schrottplatz |
-| 8 | Hauptstrecke geht nachvollziehbar weiter | Regional- und Güterstrecke haben Knoten `rand` außerhalb des begehbaren Bereichs, verdeckt durch Tunnel, Brücke oder Einschnitt. Ob es glaubhaft aussieht, prüfen QA und Art Director im Bild |
+| 8 | Hauptstrecke geht nachvollziehbar weiter | Regional- und Güterstrecke haben Knoten `rand` außerhalb des begehbaren Bereichs, verdeckt durch Tunnel, Brücke oder Einschnitt. Ob es glaubhaft aussieht, zeigt erst die Prüfung im Bild |
 | 9 | Keine Gleise durch Gebäude | Lichtraum (4,0 m breit, 5,0 m hoch) entlang der Kurve gegen alle Gebäudegrundrisse auf gleicher Höhe. Ausnahme: Hallentore, die der Plan nennt |
 | 10 | Keine unkontrollierte Straßenquerung | Jeder Schnitt mit Fahrbahn oder Gehweg steht unter `querungen` als Brücke, Unterführung oder Schranke. Bei Brücken und Unterführungen reicht der Höhenabstand |
 | 11 | Wagen stoßen in Kurven nicht an | Umriss jedes Wagentyps wird über jedes Gleis geschoben: mindestens 0,4 m zu festen Dingen und zu Zügen auf dem Nachbargleis |
@@ -150,6 +150,6 @@ Schritt eins, der reine Gleisplan, muss 1 bis 8, 12, 13 und A bis D bestehen. 9 
 4. Gebäude, Straßen und Brücken darum herum, danach Fahrplan, Bewohner und Missionen.
 
 ## Offen
-- Radius, tiefe Regionalbahn und Kreuzungen im Iron District (Befunde 1 bis 3): zusammen mit dem World Designer, der Director legt Justin das Ergebnis vor.
+- Radius, tiefe Regionalbahn und Kreuzungen im Iron District (Befunde 1 bis 3): zusammen mit der Stadtplanung, das Ergebnis geht an Justin.
 - Speicherstand: Vorschlag, Züge nicht zu speichern. Beim Laden stellt der Fahrplan sie auf.
 - Gemeinsames Spielen: Das Stellwerk läuft später auf einem Rechner und schickt Zuglagen. Jetzt nicht bauen.

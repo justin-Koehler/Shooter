@@ -1,6 +1,6 @@
 # Fehlerbericht · [Name]
 
-Für die QA. Bestätigte Fehler zusätzlich in `tasks/KNOWN_BUGS.md` eintragen. Schweregrade stehen dort.
+Bestätigte Fehler zusätzlich in `tasks/KNOWN_BUGS.md` eintragen. Schweregrade stehen dort.
 
 ## Fehler-ID und Titel
 
@@ -10,7 +10,7 @@ Für die QA. Bestätigte Fehler zusätzlich in `tasks/KNOWN_BUGS.md` eintragen. 
 
 [Eintrag]
 
-## System und verantwortliche Rolle
+## System
 
 [Eintrag]
 

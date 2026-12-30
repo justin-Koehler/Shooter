@@ -14,7 +14,7 @@ Geduldig, warm, Beschützer. Gibt sich die Schuld an Mias Verschwinden. Trägt B
 Tank mit Schwung. Zahlen: `quelle/ballast.js`. Stand des Fehlers am Bremsschild: [KNOWN_BUGS](../../tasks/KNOWN_BUGS.md).
 
 ## Körpergröße und Proportionen
-245 cm im Anzug (älter: 235 cm). Kopf 5–8 % größer testen, Standfläche breiter. Kollision heute 2,20 m hoch, 0,45 m Radius, Augen 2,10 m: bei neuer Größe mit Gameplay Engineer und World Designer abstimmen, er muss durch die Missionszugänge passen.
+245 cm im Anzug (älter: 235 cm). Kopf 5–8 % größer testen, Standfläche breiter. Kollision heute 2,20 m hoch, 0,45 m Radius, Augen 2,10 m: bei neuer Größe mit Gameplay und Stadt abstimmen, er muss durch die Missionszugänge passen.
 
 ## Primäre Formen
 Quadrate.

@@ -56,21 +56,21 @@ Wie viele Tage ein Schritt dauert, steht hier bewusst nicht. Dafür gibt es noch
 Der Stand stammt aus der Doku und dem Code, nicht aus einem Spieltest.
 
 ## So wird jedes Viertel gebaut
-Justins 16 Schritte auf unsere zehn Rollen übertragen. Rollen, die es bei uns nicht gibt: Environment Artist → World Designer, Technical Artist → Art Director, Physics Engineer → Gameplay Engineer, Audio Designer → Story Designer.
+Justins 16 Schritte mit dem Bereich, zu dem sie gehören.
 
-| Schritt | Aufgabe | Rolle |
+| Schritt | Aufgabe | Bereich |
 |---|---|---|
-| 1 | Konzept und Identität | Director |
-| 2, 3 | Straßen, Grundriss, Greybox, Maßstab | World Designer |
-| 4 | Bewegungswege und Spielbarkeit | Gameplay Engineer |
-| 5, 6 | Architektur, Gebäude, Innenräume | World Designer |
-| 7, 8 | Material, Texturen, Licht, Stimmung | Art Director |
-| 9 | Möbel und Einzelheiten | World Designer |
-| 10, 11 | Physik, Zerstörung, Interaktion je Held | Gameplay Engineer |
-| 12 | Bewohner und Verkehr | AI Engineer |
-| 13, 14 | Geräusche, Missionen, Ereignisse | Story Designer |
-| 15 | Leistung und Fehler | QA Engineer |
-| 16 | Visuelle Abnahme | Art Director |
+| 1 | Konzept und Identität | Konzept |
+| 2, 3 | Straßen, Grundriss, Greybox, Maßstab | Stadt |
+| 4 | Bewegungswege und Spielbarkeit | Gameplay |
+| 5, 6 | Architektur, Gebäude, Innenräume | Stadt |
+| 7, 8 | Material, Texturen, Licht, Stimmung | Optik |
+| 9 | Möbel und Einzelheiten | Stadt |
+| 10, 11 | Physik, Zerstörung, Interaktion je Held | Gameplay |
+| 12 | Bewohner und Verkehr | KI |
+| 13, 14 | Geräusche, Missionen, Ereignisse | Story |
+| 15 | Leistung und Fehler | Prüfung |
+| 16 | Visuelle Abnahme | Optik |
 
 Schnittstellen, Budgets und Spielbarkeit werden schon in den ersten Schritten geklärt, nicht erst am Ende.
 
@@ -79,20 +79,20 @@ Schnittstellen, Budgets und Spielbarkeit werden schon in den ersten Schritten ge
 ## Die zehn Alleinstellungsmerkmale
 Rang und Vorrang von Justin (Abschnitt 19), der Einstieg ist V.
 
-| Rang | Merkmal | Vorrang | Beginnt in | Führt |
+| Rang | Merkmal | Vorrang | Beginnt in | Bereich |
 |---|---|---|---|---|
 | 1 | Jeder Held benutzt die Welt anders | extrem hoch | Schritt 3 | Gameplay |
 | 2 | Fast alle Gegenstände reagieren physikalisch | extrem hoch | Schritt 3 | Gameplay |
 | 3 | Eigene Bewegung je Held | extrem hoch | Schritt 3, Ballast und Funke | Gameplay |
 | 4 | Kombinationen zwischen Superkräften | extrem hoch | Schritt 4, mit dem ersten Begleiter | Gameplay |
-| 5 | Dynamische Rettungen, Regie nach Lage und Ruhephasen | sehr hoch | Schritt 4 | Story, AI |
-| 6 | Feuerwache als Zuhause | sehr hoch | Schritt 4 | World, Story |
-| 7 | Bewohner mit Erinnerungen, 25 bis 40 feste Figuren | sehr hoch | Schritt 5, zuerst Lucky Slice und The Lamplight | AI, Story |
-| 8 | Bleibende Zerstörung und Wiederaufbau | sehr hoch | Speichern in Schritt 4, Wiederaufbau in Schritt 5 | Gameplay, Architect |
-| 9 | Daily Pulse berichtet über eigene Taten | hoch | Schritt 5 | Story, UI/UX |
-| 10 | Comicseiten aus eigenen Momenten | hoch | Prototyp nach Schritt 4. Ein Fotograf und eine Comicseite für Läufe sind im Code schon da (`comicstudio.js`) | UI/UX, Art Director |
+| 5 | Dynamische Rettungen, Regie nach Lage und Ruhephasen | sehr hoch | Schritt 4 | Story, KI |
+| 6 | Feuerwache als Zuhause | sehr hoch | Schritt 4 | Stadt, Story |
+| 7 | Bewohner mit Erinnerungen, 25 bis 40 feste Figuren | sehr hoch | Schritt 5, zuerst Lucky Slice und The Lamplight | KI, Story |
+| 8 | Bleibende Zerstörung und Wiederaufbau | sehr hoch | Speichern in Schritt 4, Wiederaufbau in Schritt 5 | Gameplay, Technik |
+| 9 | Daily Pulse berichtet über eigene Taten | hoch | Schritt 5 | Story, Oberfläche |
+| 10 | Comicseiten aus eigenen Momenten | hoch | Prototyp nach Schritt 4. Ein Fotograf und eine Comicseite für Läufe sind im Code schon da (`comicstudio.js`) | Oberfläche, Optik |
 
-Merkmale 7, 9, 10 und der Ruf brauchen dasselbe: **eine** Liste bemerkenswerter Ereignisse (was, wer, wo, wann, wen betraf es). Sie wird einmal gebaut (Architect, V) und von Bewohnern, Zeitung, Ruf und Comic gelesen.
+Merkmale 7, 9, 10 und der Ruf brauchen dasselbe: **eine** Liste bemerkenswerter Ereignisse (was, wer, wo, wann, wen betraf es). Sie wird einmal gebaut (Technik, V) und von Bewohnern, Zeitung, Ruf und Comic gelesen.
 
 ## Nicht im Plan der Texte
 FRACTURE, Koop und Manhattan (Missionen 13 bis 20) kommen dort nicht vor. V: FRACTURE bekommt nur die schon freigegebenen neuen Gegner, Koop und Manhattan folgen nach Brooklyn.
