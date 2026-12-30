@@ -1,10 +1,36 @@
 # PANTHEON · Weltplan
 
-Stand 30.12.2026, Vorgabe des Auftraggebers. New York als zusammenhängende, verkleinerte Stadt, etwa 1.800 × 1.400 m, in einzeln nachladbaren Bezirken.
-Jedes Viertel hat eigene Architektur, Farben, Gegnergruppe und Spielmechanik und mindestens einen Ort, den man allein an der Silhouette erkennt. Ziel: sich ohne Minimap zurechtfinden.
-Straßen verlaufen organisch: Kurven, diagonale Kreuzungen, Höhenunterschiede, Hinterhöfe. Wo früher Ricochet stand, gilt Funke. Ballast und Patch ruhen zurzeit.
+Stand 30.12.2026, Vorgabe des Auftraggebers (ersetzt die frühere Größe von 1.800 × 1.400 m). PANTHEON ist eine **Semi-Open-World**: ein zusammenhängendes, frei begehbares Brooklyn von zunächst etwa **600 × 600 m**. Story, Freies Spiel, Infinity und Training benutzen dieselbe Karte. Lieber wenige Häuser, die alle etwas erzählen, als lange leere Straßen.
 
-**Reihenfolge:** 1. neuer Stil auf dem vorhandenen Abschnitt, 2. Brooklyn Stück für Stück auf 300 × 300 m, 3. alles Weitere später.
+**Reihenfolge:** 1. ein Abschnitt von etwa 80 m in Marketingbild-Qualität bei 60 FPS (Kern des Viertels Station 9), 2. das Viertel Station 9 fertig, 3. ein Viertel nach dem anderen.
+
+## Die fünf Viertel
+
+| Viertel | Lage | Stimmung | Besonderheit | Grenze nach außen |
+|---|---|---|---|---|
+| **Station 9** | Mitte, um Fulton Avenue | warme Backsteinhäuser, Läden, Hochbahn | Feuerwache 9 (begehbare Heldenbasis) und Subway-Eingang an derselben Kreuzung | – |
+| **Riverside** | Osten, am Wasser | Promenade, Herbstbäume, Skyline | Anomalien und Geheimnisse | Fluss |
+| **Iron District** | Süden | Fabriken, Gleise, Lagerhallen | schwere Gegner, Ballasts Vergangenheit | Gleisanlage, Werkmauern |
+| **Downtown** | Westen | Hochhäuser, Neonwerbung, Einkaufsstraßen | Kämpfe in der Höhe, Dächer | Fracture-Nebel zwischen den Häusern |
+| **Ground Zero** | Norden, unter dem Riss | schwebende Gebäude, zerstörte Straßen | Zentrum der Fracture, Endgame | Straßen enden an Anomalien |
+
+Feuerwache 9 steht am Platz gegenüber dem Subway-Eingang (`quelle/brooklynwache.js`): Fahrzeughalle offen, später Umkleide, Küche, Training, Funkzentrale, Werkstatt, Dachterrasse.
+
+## Sektoren und Sichtgrenzen
+
+- Die Stadt besteht aus Sektoren von etwa 40 × 40 m, je ein zusammengefasstes Mesh (`ZELLE` in `quelle/brooklyn.js`). Feine Teile, die kleiner als ein Bildpunkt wären, werden je Sektor weggelassen (`quelle/brooklynferne.js`).
+- Keine gerade Sicht über mehr als etwa 100 m: Straßen biegen sich, Blöcke sind versetzt, Hochbahn, Werbetafeln, Baustellen und umgestürzte Busse schließen den Blick. An den Rändern verdecken Fracture-Nebel und Anomalien das Nachladen.
+- Rückseiten und Unterseiten, die niemand erreicht, werden nicht gebaut. Achtung: Funkes Druckflaschensprung erreicht niedrige Dächer.
+- Licht der festen Stadt wird einmal berechnet; Bewegliches bekommt weiche Bodenflecken.
+- Richtwerte je Bild: höchstens 150 Zeichenaufrufe und 1 Mio. Dreiecke auf „hoch“, 250.000 auf „niedrig“ (noch nicht erreicht).
+
+## Zustand eines Viertels
+
+Stabil (Läden offen, Menschen) · Angespannt (Sirenen, Sperren) · Umkämpft (Patrouillen, Evakuierung) · Instabil (schwebende Autos, stärkere Anomalien) · Kollaps (große Fracture, Boss). Erfolgreiche Einsätze stabilisieren ein Viertel. Himmel und Stadtlicht folgen derselben Stufe.
+
+---
+
+*Alles ab hier stammt aus dem früheren, größeren Plan und gilt nur noch als Ideensammlung für Orte und Missionen nach Brooklyn.*
 
 ## Verbindungen
 

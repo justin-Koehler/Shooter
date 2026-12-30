@@ -8,10 +8,10 @@ import { frei, blickZu } from './aegis.js';
 import { GRENZE } from './plan.js';
 
 export const GOLIATH = {
-  phase2: 0.7, phase3: 0.32, fenster: 5, schild: 600, antrieb: 420, kuehlung: 1500,
+  phase2: 0.65, phase3: 0.3, fenster: 5, schild: 600, antrieb: 420, kuehlung: 1500,
   hitze: { 1: 22, 2: 36, 3: 100 },          // per attack; at 100 the cooling opens
   schaden: { zu: 0.3, offen: 2.2, schild: 0.15, rumpf: 0.65, antrieb: 0.65 },
-  hocke: 4.2,                               // height while kneeling
+  hocke: 4.6,                               // height while kneeling
   koop: 0.6,                                // more life per extra player
   umgangen: 2.5,                            // that close to the side exit counts as slipped past
 };
@@ -27,10 +27,11 @@ export class Goliath {
   // o: { name, titel, arena, wartet, r, spieler (1–3), rueckzug: [x, z], ausgang: [x, z] }
   constructor(g, schlacht, o = {}) {
     this.g = g; this.s = schlacht; this.r = o.r || Math.random; this.o = o;
-    this.name = o.name || 'Goliath'; this.titel = o.titel || 'AEGIS siege mech';
+    this.name = o.name || 'Goliath'; this.titel = o.titel || 'AEGIS Siege Platform 01';
     this.arena = o.arena || null; this.post = { x: g.k.x, z: g.k.z };
     this.phase = 1; this.haltung = 0; this.haltungMax = 100; this.zuletzt = 0; this.seitTreffer = 9;   // haltung = heat (the bar under the boss's life)
     this.wellen = []; this.angriff = null; this.naechster = 1.5; this.letzte = null; this.gang = 0;
+    this.grenzen = [GOLIATH.phase2, GOLIATH.phase3];   // where the phases end (boss display)
     this.teile = { schild: GOLIATH.schild, antrieb: GOLIATH.antrieb, kuehlung: GOLIATH.kuehlung };
     this.ausgang = o.ausgang ? { x: o.ausgang[0], z: o.ausgang[1] } : null;
     this.sprueche = { phase: { 2: 'Goliath runs hot – every attack heats it up', 3: 'Goliath falls back and blocks the exit' }, taumelt: 'COOLING OPEN – hit the glowing vents!' };
@@ -72,6 +73,11 @@ export class Goliath {
   }
   vorab = [];
 
+  // under current (bruch.js: standing in electrified water): the systems overload, it drops to its knees and the cooling opens. At most every `pause` s
+  ueberlade(pause = 25) {
+    if (this.zustand !== 'kampf' || (this.zeit || 0) < (this.stromUhr || 0)) return false;
+    this.stromUhr = (this.zeit || 0) + pause; this.angriff = null; this.g.warn = this.g.linie = null; this.haltung = 100; return true;
+  }
   // start an attack (also for tests)
   angreife(art) {
     const A = GOLIATH_ANGRIFFE[art], g = this.g, sp = this.sp, lahm = this.teile.antrieb <= 0 && art === 'ramme' ? 1.25 : 1;
@@ -79,7 +85,7 @@ export class Goliath {
     this.vorab.push({ typ: 'ton', art: 'boss_' + art, g });
   }
   _erhole(t) { const a = this.angriff; this.angriff = { art: a.art, A: a.A, schritt: 'erholung', t }; this.haltung = Math.min(100, this.haltung + GOLIATH.hitze[this.phase]); }
-  _trifftSpieler(schaden, art) { this.e.push({ typ: 'spielerTreffer', schaden: schaden * this.s.staerke, art, x: this.g.k.x, z: this.g.k.z }); }
+  _trifftSpieler(schaden, art) { this.e.push({ typ: 'spielerTreffer', schaden: schaden * this.s.staerke * (this.s.mass || 1), art, x: this.g.k.x, z: this.g.k.z }); }
   // free metres straight ahead (a wall or a pillar ends the ram)
   _bahn(w, lang) {
     const k = this.g.k, t = this.s.raum.strahl(k.x, k.y + 1.2, k.z, -Math.sin(w), 0, -Math.cos(w), lang, this.s._extra);
@@ -112,7 +118,8 @@ export class Goliath {
     const zumSpieler = blickZu(k.x, k.z, sp.x, sp.z);
 
     if (this.zustand === 'wartet') {
-      if (!this.arena || this.arena.drin(sp, -3)) { this.zustand = 'auftritt'; this.t = 2.4; if (this.arena) this.arena.zu = true; e.push({ typ: 'erwacht', g }); }
+      if (!this.halt && (!this.arena || this.arena.drin(sp, -3))) { this.zustand = 'auftritt'; this.t = this.vorgestellt ? 0.6 : 2.4;   // halt: its cutscene is still running
+        if (this.arena) this.arena.zu = true; e.push({ typ: 'erwacht', g }); }
     } else if (this.zustand === 'auftritt' || this.zustand === 'phasenwechsel') {
       this.t -= dt; schaut = zumSpieler;
       if (this.t <= 0) { this.zustand = 'kampf'; this.naechster = 1.2; }

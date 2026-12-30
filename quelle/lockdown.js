@@ -17,13 +17,14 @@ const LEUTE = { was: 'leute', ort: [-18, 54.6], n: 6, r: 1.7 };   // the familie
 
 export const LOCKDOWN = {
   id: 'lockdown', titel: 'Lockdown', unter: 'Brooklyn · three months after the Fracture', kapitel: 2, stadt: 'brooklyn',
-  start: [0, -38], blick: [2, 0], zeit: 'gold', schluss: 'Lockdown complete – to be continued.', tipper: 'funke',
+  start: [0, -38], blick: [2, 0], zeit: 'gold', schluss: 'Lockdown complete – to be continued.', tipper: 'funke', szenen: ['befehl', 'goliath'],
+  sieg: { titel: 'Lockdown complete', text: 'The families are safe, and a voice came out of a tunnel that is no longer there.' },
   schritte: [
     // 1 · End of shift
     { typ: 'setze', zeit: 'gold', bauen: [['tuer', 'stahltuer', ...TUER, 3], ['hinten', 'stahltuer', ...HINTERTUER, 3]],
       stehen: [['trooper', -7.4, 59.4, OST], ['trooper', -7.4, 50.6, OST], ['trooper', -2.6, 57.6, OST]] },
     { typ: 'film', schnitte: [
-      { von: [-4, 30, -62], nach: [2, 22, -50], blick: [4, 10, 0], blick2: [4, 8, 20], dauer: 5, titel: ['LOCKDOWN', 'Brooklyn · three months after the Fracture'] },
+      { von: [14, 20, -34], nach: [7, 13, -24], blick: [0, 4, 20], blick2: [2, 3, 30], dauer: 5, titel: ['LOCKDOWN', 'Brooklyn · three months after the Fracture'] },
       { von: [6, 2.2, -47], nach: [3.5, 1.9, -44], blick: [-3.9, 1.4, -54.5], blick2: [-3.9, 1.6, -54.5], dauer: 5.5, funk: { wer: 'voss', text: 'Last street of the shift, Keller. Funke, raus da: out of the truck, and stay out of trouble.' } },
       { von: [0, 1.7, -41], nach: [0.4, 1.7, -39], blick: [2, 3, 0], blick2: [2, 2.4, 10], dauer: 4.5, funk: { wer: 'funke', text: 'You taught me that line, Chief. It was about fires.' } },
     ] },
@@ -38,9 +39,14 @@ export const LOCKDOWN = {
     { typ: 'kampf', ort: [5, 32], text: 'A Drifter – watch the far end of its rift', zugleich: 4, aufstellung: [['drifter', 4, 36], ['crawler', 1.5, 33]], gegner: { crawler: 1 }, zuFuss: [14, 26] },
     { typ: 'geh', ort: [-5.4, 55], radius: 3.6, text: 'Report to your squad at the bodega', dabei: [{ wer: 'voss', text: 'Good. Now the bodega. The scanner has a reading behind the steel door.' }] },
     // 3 · Refusal
-    { typ: 'funk', wer: 'frau', text: 'Hello? Is that the fire service? We have children in here. The door is stuck!', ziel: 'Listen', ereignis: [LEUTE] },
-    { typ: 'funk', wer: 'voss', text: 'Possible Aether contamination. Nobody walks out of there. Burn it down, Keller. That is an order.', ziel: 'Listen' },
-    { typ: 'funk', wer: 'funke', text: 'Possible? Those are families, Chief.', ziel: 'Listen' },
+    { typ: 'setze', ereignis: [LEUTE] },
+    // cutscene 02 (szene_befehl.js); the shots are the plain version for the case that it cannot play
+    { typ: 'film', szene: 'befehl', schnitte: [
+      { von: [-0.5, 1.4, 53.4], nach: [-1.5, 1.5, 53.6], blick: [-11, 5, 57], blick2: [-11, 6, 58], dauer: 4.5, funk: { wer: 'voss', text: 'Unit Nine. Fall back. The sector is being sealed.' } },
+      { von: [-6, 1.7, 55], nach: [-6.4, 1.7, 55], blick: [-11, 7.6, 58.9], blick2: [-11, 7.8, 58.9], dauer: 3, funk: { wer: 'funke', text: 'There are still people in there.' } },
+      { von: [-6.4, 1.7, 55], nach: [-6.8, 1.7, 55], blick: [-11, 1.6, 54.9], blick2: [-11, 1.6, 54.9], dauer: 4, funk: { wer: 'voss', text: 'Those losses have been calculated. Confirm your retreat, Nine.' } },
+      { von: [-6.8, 1.7, 55], nach: [-7.2, 1.7, 54.9], blick: [-11, 1.6, 54.9], blick2: [-11, 1.6, 54.9], dauer: 1.6, funk: { wer: 'funke', text: 'No.' } },
+    ] },
     { typ: 'sicher' },
     { typ: 'zerstoere', was: 'stahltuer', name: 'tuer', orte: [TUER], text: 'Refuse the order: break the steel door with your axe', taste: { k: ['V'], t: 'Axe – hold it for one melt strike' },
       ereignis: [LEUTE], brand: [[-9.8, 60.2, 1.3], [-9.8, 49.6, 1.3], [-9.6, 47.6, 1]], tipp: 'Stand right in front of the door and swing the axe three times, or hold V for one melt strike. Bullets do nothing to it.',
@@ -54,7 +60,7 @@ export const LOCKDOWN = {
     // 4 · Three ways
     { typ: 'geh', ort: [-32, 44], radius: 6, text: 'Go through the bodega into the courtyard', dabei: [{ wer: 'funke', text: 'Front door, back door, courtyard. Always know two ways out.' }] },
     { typ: 'kampf', ort: [-33, 16], text: 'Hounds – never stand still', zugleich: 3, aufstellung: [['hound', -33, 12], ['hound', -29, 8]], gegner: { hound: 1 }, zuFuss: [14, 28], tipp: 'A Hound crouches before it leaps. Slide out of the ring, then hit it while it lands.' },
-    { typ: 'geh', ort: [12.6, 27], radius: 6, text: 'Cut through the coffee house to the plaza' },
+    { typ: 'geh', ort: [12.6, 27], radius: 6, text: 'Cut through the coffee house to the plaza', tipp: 'Doors and shop windows break: axe, bullets or a slide through the glass.' },
     { typ: 'sicher' },
     { typ: 'kampf', ort: [34.5, 25], text: 'A Bulwark holds the plaza – go around its shield', zugleich: 5, aufstellung: [['bulwark', 35, 26.5], ['trooper', 44.5, 16], ['trooper', 46, 34]], gegner: { trooper: 1, hound: 1 }, zuFuss: [16, 30],
       tipp: 'Bullets stop at the shield. Bounce them off a steel column, slide past it, or roll a pressure bottle behind it.',
@@ -71,7 +77,7 @@ export const LOCKDOWN = {
     { typ: 'funk', wer: 'ballast', text: 'Gate is shut, they are safe. There is a way down for you too: the bus depot. South side of the plaza.', ziel: 'Get ready' },
     { typ: 'sicher' },
     // 6 · Goliath: saved right before the boss
-    { typ: 'boss', art: 'goliath', ort: [36.5, 34.4], post: [41, 38.5], radius: 21, name: 'Goliath', titel: 'AEGIS siege mech', rueckzug: [37, 40.4], ausgang: [50, 47.6], gegner: {}, text: 'Goliath blocks the depot',
+    { typ: 'boss', art: 'goliath', ort: [36.5, 34.4], post: [41, 38.5], radius: 21, name: 'Goliath', titel: 'AEGIS Siege Platform 01', rueckzug: [37, 40.4], ausgang: [50, 47.6], gegner: {}, text: 'Goliath blocks the depot',
       tipp: 'Every attack heats it up. When it is hot, its vents open for five seconds: that is your moment.',
       dabei: [{ wer: 'voss', text: 'Last chance, Keller. Goliath has the depot. It does not refuse orders.' }] },
     { typ: 'geh', ort: [43, 58], radius: 5, text: 'Get into the depot', dabei: [{ wer: 'funke', text: 'Chief? Your robot needs a mechanic.' }] },

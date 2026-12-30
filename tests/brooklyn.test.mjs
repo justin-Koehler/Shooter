@@ -1,5 +1,6 @@
 // Brooklyn block: every required place can be reached on foot, robots start on free ground, hero surfaces exist.
 import test from 'node:test'; import assert from 'node:assert/strict';
+import { bruchPlan } from '../quelle/bruchplan.js'; import { Bruch } from '../quelle/bruch.js';
 import { planeBrooklyn, HAEUSER, lage, AUTOS_B, anLinie, STEG } from '../quelle/brooklynplan.js';
 import { Raum } from '../quelle/kollision.js';
 const P = planeBrooklyn();
@@ -34,4 +35,19 @@ test('houses do not overlap; hero surfaces lie in the block', () => {
   L.forEach((a, i) => L.forEach((b, j) => { if (j > i && !(HAEUSER[i].reihe && HAEUSER[j].reihe) && !(HAEUSER[i].a && HAEUSER[j].a)) assert.ok(Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) < 0.01 || Math.min(a.z1, b.z1) - Math.max(a.z0, b.z0) < 0.01, HAEUSER[i].id + ' ' + HAEUSER[j].id); }));
   assert.ok(P.haken.length >= 6 && P.spiegel.length >= 6 && P.magnet.length >= 6);
   for (const m of [...P.spiegel, ...P.magnet]) assert.ok(Math.abs(Math.hypot(m.n.x, m.n.y, m.n.z) - 1) < 1e-6);
+});
+
+test('Wegnetz: keine Kante führt durch feste Kästen oder nicht aufschlagbare Dinge', () => {
+  const P = planeBrooklyn(), r = 0.4, D = new Bruch(bruchPlan()).liste.filter((o) => !/holztuer|schaufenster/.test(o.art)).flatMap((o) => o.kaesten);
+  const K = [...P.kaesten, ...D].filter((c) => c.y1 > 0.5 && c.y0 < 1.7);
+  const zu = (x, z) => K.some((c) => {
+    if (c.dreh === undefined) return x > c.x0 - r && x < c.x1 + r && z > c.z0 - r && z < c.z1 + r;
+    const rx = x - c.cx, rz = z - c.cz; return Math.abs(rx * c.c + rz * c.s) < c.hw + r && Math.abs(-rx * c.s + rz * c.c) < c.hd + r;
+  });
+  const schlecht = [];
+  for (const e of P.netz.kanten) {
+    const a = P.netz.k[e.a], b = P.netz.k[e.b], n = Math.ceil(e.l / 0.15);
+    for (let i = 0; i <= n; i++) if (zu(a.x + (b.x - a.x) * i / n, a.z + (b.z - a.z) * i / n)) { schlecht.push(`${a.name}-${b.name}`); break; }
+  }
+  assert.deepEqual(schlecht, []);
 });

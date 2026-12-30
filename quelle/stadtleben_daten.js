@@ -9,8 +9,8 @@ export const ORTE = ['station', 'bodega', 'hochbahn', 'platz', 'depot', 'gleise'
 
 export const MARKEN = [
   // Brooklyn: genau zwölf Marken (Auswahl 30.12.2026, von Justin freigegeben). BOLT, NIGHT OWL, METRO 9: Slogan und Geschichte sind Vorschläge.
-  { id: 'fizz', name: 'FIZZ!', branche: 'Softdrinks', slogan: 'Reality can wait.', farben: ['#19d3c5', '#ff4fa3'], gehoert: 'helios',
-    produkte: ['FIZZ! Classic', 'FIZZ! Zero', 'FIZZ! Gold Rush'], geschichte: 'Owned by HELIOS. Flavor "Gold Rush" was recalled on October 15, 2034.' },
+  { id: 'fizz', name: 'FIZZY!', branche: 'Softdrinks', slogan: 'Reality can wait.', farben: ['#19d3c5', '#ff4fa3'], gehoert: 'helios',
+    produkte: ['FIZZY! Classic', 'FIZZY! Zero', 'FIZZY! Gold Rush'], geschichte: 'Owned by HELIOS. Flavor "Gold Rush" was recalled on October 15, 2034.' },
   { id: 'bolt', name: 'BOLT', branche: 'Energydrinks', logo: 'Blauer Blitz', slogan: 'No sleep. No limits.', farben: ['#1e6bff', '#c8f0ff'],
     produkte: ['BOLT Original', 'BOLT Night Shift'], geschichte: 'Night Shift edition was handed out free to rescue crews in the first week.' },
   { id: 'bunnys', name: "BUNNY'S", branche: 'Fast Food', slogan: 'Hop in. Pig out.', farben: ['#ffd23f', '#e8432e'],
@@ -53,7 +53,7 @@ export const MARKEN_SPAETER = [
 
 // 30 Verpackungen für Regale, Mülleimer und Fensterbänke.
 export const VERPACKUNGEN = [
-  ['fizz', 'FIZZ! Classic can'], ['fizz', 'FIZZ! Zero can'], ['fizz', 'FIZZ! Gold Rush can (RECALLED)'], ['fizz', 'FIZZ! six-pack'],
+  ['fizz', 'FIZZY! Classic can'], ['fizz', 'FIZZY! Zero can'], ['fizz', 'FIZZY! Gold Rush can (RECALLED)'], ['fizz', 'FIZZY! six-pack'],
   ['bunnys', 'Big Hopper box'], ['bunnys', 'Carrot Fries bag'], ['bunnys', 'Bunny Box kids meal'], ['bunnys', 'Bunny’s soda cup'],
   ['brickbean', 'Foreman Roast bag'], ['brickbean', 'Brick Latte cup'], ['brickbean', 'Punch card, 9 of 10 stamps'],
   ['rush', 'RUSH parcel, small'], ['rush', 'RUSH parcel, large'], ['rush', 'RUSH food bag'],
@@ -66,9 +66,9 @@ export const VERPACKUNGEN = [
 
 // 40 Werbeplakate. "nach" = Zusatz, der nach der Fracture darübergesprüht oder -geklebt ist.
 export const PLAKATE = [
-  { marke: 'fizz', text: 'FIZZ! Reality can wait.', nach: 'Apparently not.', ort: 'bodega' },
-  { marke: 'fizz', text: 'New! FIZZ! Gold Rush. Taste the future.', nach: 'RECALLED – DO NOT DRINK', ort: 'platz', ebene: 2 },
-  { marke: 'fizz', text: 'FIZZ! Summer Never Ends. Coney Island, Oct 26.', ort: 'hochbahn' },
+  { marke: 'fizz', text: 'FIZZY! Reality can wait.', nach: 'Apparently not.', ort: 'bodega' },
+  { marke: 'fizz', text: 'New! FIZZY! Gold Rush. Taste the future.', nach: 'RECALLED – DO NOT DRINK', ort: 'platz', ebene: 2 },
+  { marke: 'fizz', text: 'FIZZY! Summer Never Ends. Coney Island, Oct 26.', ort: 'hochbahn' },
   { marke: 'bunnys', text: "BUNNY'S. Hop in. Pig out.", ort: 'bodega' },
   { marke: 'bunnys', text: 'Our meat is 100% from this dimension.', ort: 'platz' },
   { marke: 'bunnys', text: 'Big Hopper Tuesday. Two for one.', ort: 'station' },
@@ -104,7 +104,7 @@ export const PLAKATE = [
   { marke: 'metro9', text: 'METRO 9 LIVE. Your city. Your news.', nach: 'Off air since 18:42.', ort: 'platz' },
   { marke: 'bolt', text: 'BOLT Night Shift. For the ones who keep going.', ort: 'station', ab: 2 },
   { marke: 'brickbean', text: 'BRICK & BEAN. Built for mornings.', nach: 'Coffee for heroes.', ort: 'platz', ab: 2 },
-  { marke: 'fizz', text: 'FIZZ! Mango. Taste the sunset.', ort: 'hochbahn' },
+  { marke: 'fizz', text: 'FIZZY! Mango. Taste the sunset.', ort: 'hochbahn' },
   { marke: 'wave44', text: 'WAVE 44 Night Talk. We are still here.', ort: 'depot', ab: 2 },
 ];
 
@@ -128,7 +128,7 @@ export const VERANSTALTUNGEN = [
   { titel: 'HELIOS Tomorrow Expo', datum: '2034-10-18', ort: 'Manhattan', plakat: 'See what comes next. Free entry.' },
   { titel: 'Midnight Madness Basketball', datum: '2034-10-22', ort: 'Brooklyn', plakat: 'Brawlers vs Meteors. Tip-off midnight.' },
   { titel: 'Autumn Lights Festival', datum: '2034-10-25', ort: 'Central Park', plakat: '10,000 lanterns. One night.' },
-  { titel: 'FIZZ! Summer Never Ends', datum: '2034-10-26', ort: 'Coney Island', plakat: 'Summer never ends. Sponsored by FIZZ!' },
+  { titel: 'FIZZY! Summer Never Ends', datum: '2034-10-26', ort: 'Coney Island', plakat: 'Summer never ends. Sponsored by FIZZY!' },
   { titel: 'New York Marathon', datum: '2034-11-05', ort: 'Stadtweit', plakat: '26.2 miles. Five boroughs. One city.' },
   { titel: 'Wave 44 Halloween Special', datum: '2034-10-31', ort: 'Radiostation', plakat: 'Benny reads ghost stories. Live.' },
   { titel: 'Future Robotics Convention', datum: '2034-11-12', ort: 'Roosevelt Island', plakat: 'Meet the robots of tomorrow. HELIOS booth 11.' },
@@ -194,4 +194,28 @@ export const COMICS = [
   { nr: 8, titel: 'IRON PANTHEON #8: The Fireman Opens the Door', held: 'Funke', ebene: 3, hinweis: 'Printed 2032. Shows a bodega and a soldier refusing an order.' },
   { nr: 9, titel: 'IRON PANTHEON Annual: Lanterns', held: 'alle' },
   { nr: 10, titel: 'IRON PANTHEON #0: Origins (rare)', held: 'KERN', ebene: 3 },
+];
+
+// HELIOS in Brooklyn (Justin, 30.12., Kartenurteil Abschnitt 6): scheinbar vertrauenswürdiger Konzern.
+// ab = ab welcher Story-Mission sichtbar. Die Schuldfrage bleibt bis Mission 09/10 offen:
+// jede Spur hat eine harmlose und eine belastende Lesart.
+export const HELIOS_PRAESENZ = [
+  { art: 'lieferwagen', text: 'HELIOS – HUMANITY ELEVATED', ort: 'platz', ab: 0 },
+  { art: 'werbetafel', text: 'HELIOS Tomorrow Expo. Oct 18. See what comes next.', ort: 'hochbahn', ab: 0 },
+  { art: 'generator', text: 'HELIOS Relief Power Unit. Donated to Fire Station 9.', ort: 'station', ab: 2 },
+  { art: 'medizin', text: 'HELIOS MedCase. Free for first responders.', ort: 'station', ab: 2 },
+  { art: 'stadtplan', text: 'HELIOS CityGuide: "You are here. We are everywhere."', ort: 'platz', ab: 0 },
+  { art: 'kamera', text: 'HELIOS SafeStreets camera, red light still on.', ort: 'hochbahn', ab: 0 },
+  { art: 'ausstellung', text: 'HELIOS Science Pavilion: "Energy without limits."', ort: 'platz', ab: 0 },
+  { art: 'mitarbeiterzugang', text: 'HELIOS Staff Only. Badge required.', ort: 'gleise', ab: 0 },
+  { art: 'sponsoring', text: 'Brooklyn Street Festival – powered by HELIOS', ort: 'platz', ab: 0 },
+];
+
+export const HELIOS_SPUREN = [
+  { art: 'ueberklebt', text: 'Sticker "SAFE ZONE" over an older sign: "AETHER TEST AREA – DO NOT ENTER"', harmlos: 'A routine test area.', belastend: 'They tested here before Oct 17.', ort: 'gleise', ab: 2 },
+  { art: 'behaelter', text: 'Cracked HELIOS transport case, label "AE-7 – KEEP COLD", empty', harmlos: 'Lab samples, lost in the chaos.', belastend: 'Same code as the FIZZ! Gold Rush recall.', ort: 'depot', ab: 3 },
+  { art: 'ausweis', text: 'HELIOS badge, Logistics: "Oct 17 shift: 06:00–18:41"', harmlos: 'A worker who went home early.', belastend: 'His shift ended one minute before the Fracture.', ort: 'bodega', ab: 2 },
+  { art: 'lieferpapiere', text: 'Delivery note: 40 containment units to "AEGIS Field Command, Brooklyn", dated Oct 10', harmlos: 'Standard emergency stock.', belastend: 'Ordered a week before anything happened.', ort: 'depot', ab: 4 },
+  { art: 'graffiti', text: 'THEY KNEW', harmlos: 'Angry survivors.', belastend: 'Painted over a HELIOS billboard on Oct 16.', ort: 'hochbahn', ab: 2 },
+  { art: 'aegis_bauteil', text: 'Inside a wrecked AEGIS Hound: a gold-lined core, stamped "HELIOS Defense Division"', harmlos: 'HELIOS supplies AEGIS. Everyone knows.', belastend: 'The core runs on Aether.', ort: 'depot', ab: 3 },
 ];

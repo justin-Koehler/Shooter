@@ -1,68 +1,68 @@
-"""Funkes Kopf, ganz verhüllt: dunkle Haube, Visierschlitz mit gefasstem Rahmen und cyan Glut, Atemschutzmaske mit
-Lungenautomat und rundem Messingfilter, roter Feuerwehrhelm (lange Krempe hinten, Kamm, Rippen, Wache-9-Schild, Visier-
-gelenke), Nackenleder. Neutral gebaut; helden_funke.py dreht ihn in die Haltung.
+"""Funkes Kopf: offenes Gesicht mit kurzem Bart, zerzaustes dunkles Haar unter dem Rand, Brandnarbe links am Hals; roter Helm
+mit hochgestelltem Bernsteinvisier, weißer 9 (Schild vorn und beide Seiten), Kamm und langem Nackenschirm.
+Neutral gebaut; helden_funke.py dreht ihn in die Haltung.
 """
 import math
 import bmesh
 from mathutils import Vector
-from helden_teile import V, RAD, loft, band, riemen, stab, rohr, neun, auf_rumpf, form_bei, _se, _obj
-from helden_form import glied, klotz, kugelform, fein, huellring, rund, KOPF
+from helden_teile import V, RAD, loft, band, stab, rohr, an, prisma, auf_rumpf, form_bei, _se, _obj
+from helden_form import glied, klotz, kugelform, fein, rund, gesicht, verforme, drehung
 from waffe import weich
 
-AUGE = V(0, -0.004, 1.652)          # Augenhöhe, Mitte des Kopfs
-HALS = V(0, 0.010, 1.515)           # Gelenk 'kopf'
-ANSCHLUSS = V(-0.050, -0.122, 1.548)  # Schlauchanschluss unten rechts an der Maske (neutral)
+AUGE = V(0, -0.004, 1.698)          # Augenhöhe, Mitte des Kopfs
+HALS = V(0, 0.010, 1.530)           # Gelenk 'kopf'
 
 
 def helm_st(c):
-    s = [(0.038, 0.004, 0.096, 0.114, 0.121, 2.2), (0.070, 0.004, 0.098, 0.117, 0.123, 2.2), (0.105, 0.006, 0.090, 0.107, 0.114, 2.2),
-         (0.138, 0.008, 0.070, 0.084, 0.090, 2.1), (0.160, 0.010, 0.040, 0.048, 0.052, 2.0), (0.168, 0.010, 0.012, 0.014, 0.016, 2.0)]
+    s = [(0.036, 0.008, 0.099, 0.112, 0.126, 2.2), (0.070, 0.008, 0.106, 0.121, 0.132, 2.25), (0.110, 0.008, 0.105, 0.120, 0.131, 2.25),
+         (0.150, 0.010, 0.092, 0.105, 0.115, 2.2), (0.182, 0.012, 0.064, 0.074, 0.082, 2.1), (0.200, 0.014, 0.030, 0.034, 0.038, 2.0), (0.204, 0.014, 0.008, 0.009, 0.010, 2.0)]
     return fein([(c.z + z, c.x, c.y + cy, rx, yv, yh, n) for z, cy, rx, yv, yh, n in s], 2)
 
 
 def krempe(c, m):
-    """Krempe: vorn kurz, an den Seiten schmal, hinten lang und abfallend (Wasserablauf)."""
+    """Krempe: vorn und seitlich schmal, hinten ein langer, abfallender Nackenschirm."""
     bm = bmesh.new()
     k = 40
-    innen, aussen = [], []
+    ringe = []
     for i in range(k):
         w = 2 * math.pi * (i + 0.5) / k
         co, si = math.cos(w), math.sin(w)
         hinten = max(si, 0.0)
-        ri = (c.x + 0.093 * co, c.y + 0.004 + (0.119 if si > 0 else 0.112) * si)
-        weit = 0.030 + 0.010 * abs(co) + 0.082 * hinten ** 1.6
-        ra = (ri[0] + co * weit, ri[1] + si * weit)
-        z0 = c.z + 0.040
-        z = z0 - 0.050 * hinten ** 2 + 0.010 * max(-si, 0.0)
-        innen.append([bm.verts.new((ri[0], ri[1], z0 + d)) for d in (0.0, 0.016)])
-        aussen.append([bm.verts.new((ra[0], ra[1], z + d)) for d in (0.0, 0.011)])
-    for i in range(k):
-        j = (i + 1) % k
-        a, b, cc, d = innen[i], innen[j], aussen[j], aussen[i]
-        bm.faces.new((a[1], b[1], cc[1], d[1]))
-        bm.faces.new((d[0], cc[0], b[0], a[0]))
-        bm.faces.new((d[1], cc[1], cc[0], d[0]))
+        mx, my = c.x + 0.097 * co, c.y + 0.008 + (0.124 if si > 0 else 0.110) * si
+        weit = 0.022 + 0.022 * abs(co) + 0.078 * hinten ** 1.5
+        z0 = c.z + 0.050
+        ab = 0.085 * hinten ** 1.7 - 0.006 * max(-si, 0.0)
+        r = []
+        for t, d in ((0, 0.018), (0.55, 0.017), (1, 0.013), (1, 0.0), (0.55, 0.002), (0, 0.0)):     # oben nach außen, unten zurück
+            r.append(bm.verts.new((mx + co * weit * t, my + si * weit * t, z0 - ab * t ** 1.5 + d)))
+        ringe.append(r)
+    for a, b in zip(ringe, ringe[1:] + ringe[:1]):
+        for j in range(5):
+            bm.faces.new((a[j], b[j], b[j + 1], a[j + 1]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     o = _obj('krempe', bm, m)
-    rund(o, 0.004, 2, 45)
-    return weich(o, 50)
+    rund(o, 0.005, 2, 50)
+    return weich(o, 60)
 
 
-def vorschale(name, st, z1, z2, bogen, d, dicke, material, nz=8, nu=16, r=0.004, seg=1):
-    """Schale vorn auf dem Kopf-Loft zwischen z1 und z2, ±bogen(z)° um vorn, d bis d+dicke vor der Fläche."""
+def visier(c, st, z1, z2, bogen, weit, dicke, material, nz=3, nu=18, r=0.004):
+    """Hochgestelltes Visier: gewölbte Scheibe vor dem Helm; unten steht sie 'weit' ab, an den Schläfen liegt sie am Gelenk an."""
     bm = bmesh.new()
     lagen = []
-    for dd in (d + dicke, d):
+    for dd in (dicke, 0.0):
         g = []
         for j in range(nz + 1):
-            z = z1 + (z2 - z1) * j / nz
+            t = j / nz
+            z = z1 + (z2 - z1) * t
             _, cx, cy, rx, yv, yh, n = form_bei(st, z)
-            b = bogen(z) if callable(bogen) else bogen
             ring = []
             for i in range(nu + 1):
-                a = RAD(270 - b + 2 * b * i / nu)
+                q = 2 * i / nu - 1
+                a = RAD(270 + bogen * q)
                 u, v = _se(math.cos(a), math.sin(a), n)
-                ring.append(bm.verts.new((cx + (rx + dd) * u, cy + (yv + dd) * v, z)))
+                vor = 0.006 + weit * (1 - t) ** 1.3 * (1 - q * q) ** 0.7
+                eck = (0.45 * abs(q) ** 3) * (z2 - z1) * (0.5 - t)           # an den Enden schmaler
+                ring.append(bm.verts.new((cx + (rx + 0.006 + dd) * u, cy + (yv + vor + dd) * v, z + eck)))
             g.append(ring)
         lagen.append(g)
     A, I = lagen
@@ -77,81 +77,129 @@ def vorschale(name, st, z1, z2, bogen, d, dicke, material, nz=8, nu=16, r=0.004,
         for j in range(nz):
             bm.faces.new((A[j][i], A[j + 1][i], I[j + 1][i], I[j][i]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    o = _obj(name, bm, material)
-    if r:
-        rund(o, r, seg, 50)
+    o = _obj('visier', bm, material)
+    rund(o, r, 1, 50)
     return weich(o, 60)
+
+
+def ziffer9(mitte, normal, oben, h, m, dick=0.007):
+    """Fette, runde 9 der Höhe h als ein Strang: Bauch oben, geschwungener Fuß."""
+    n = Vector(normal).normalized(); u = Vector(oben); u = (u - n * u.dot(n)).normalized(); r = u.cross(n)
+    R, s = 0.24 * h, 0.105 * h
+    pts = []
+    for i in range(13):                              # Bauch, vom rechten Rand gegen den Uhrzeigersinn herum
+        a = RAD(-20 + 360 * i / 12)
+        pts.append((R * math.cos(a), 0.17 * h + R * 1.05 * math.sin(a)))
+    fuss = [(R * 0.98, 0.02 * h), (R * 0.80, -0.18 * h), (R * 0.35, -0.33 * h), (-R * 0.55, -0.40 * h)]
+    P = lambda q: Vector(mitte) + r * q[0] + u * q[1]
+    k = [glied('neun', [P(q) for q in pts], [(s * 1.1, dick)] * 13, m, n, 4, 6.0, False, 1),
+         glied('neun', [P((R * 0.97, 0.14 * h))] + [P(q) for q in fuss], [(s * 1.1, dick)] * 5, m, n, 4, 6.0, 'flach', 1)]
+    return k
+
+
+def locke(p, m, r=0.010, oben=(0, -1, 0)):
+    """Haarsträhne: dicke Wurzel, spitzes Ende."""
+    n = len(p)
+    return glied('locke', p, [(r * (1.0 - 0.92 * (i / (n - 1)) ** 1.6), r * 0.62 * (1.0 - 0.9 * (i / (n - 1)) ** 1.6)) for i in range(n)], m, oben, 5, 2.0, True, 2)
+
+
+def bart(c, st, m, nu=24, nv=5):
+    """Kurzer Vollbart als glatte Schale: Oberkante unter der Lippe, am Mundwinkel hoch, weiter bis zur Kotelette."""
+    kante = [(0, -0.069), (14, -0.071), (24, -0.060), (34, -0.056), (52, -0.060), (68, -0.046), (80, -0.022), (92, 0.004), (100, 0.012)]
+    bm = bmesh.new()
+    ringe = []
+    for i in range(nu + 1):
+        w = -100 + 200 * i / nu; q = abs(w)
+        k = next(j for j in range(len(kante) - 1) if kante[j][0] <= q <= kante[j + 1][0])
+        (a0, z0), (a1, z1) = kante[k], kante[k + 1]
+        oben = z0 + (z1 - z0) * (q - a0) / (a1 - a0)
+        unten = -0.121 + 0.062 * max(0.0, (q - 45) / 55) ** 1.3
+        r = []
+        for j in range(nv + 1):
+            t = j / nv
+            z = c.z + unten + (oben - unten) * t
+            _, cx, cy, rx, yv, yh, n = form_bei(st, z)
+            u, v = _se(math.cos(RAD(270 + w)), math.sin(RAD(270 + w)), n)
+            d = 0.0075 * math.sin(math.pi * min(1.0, 0.12 + 0.9 * (1 - t)) ** 0.8) * (1 if q < 90 else 0.4) + 0.0004
+            r.append(bm.verts.new((cx + (rx + d) * u, cy + ((yv if v < 0 else yh) + d) * v, z)))
+        ringe.append(r)
+    for a, b in zip(ringe, ringe[1:]):
+        for j in range(nv):
+            bm.faces.new((a[j], b[j], b[j + 1], a[j + 1]))
+    me = _obj('bart', bm, m)
+    if sum(p.normal.y for p in me.data.polygons) > 0: me.data.flip_normals()
+    return weich(me, 80)
 
 
 def kopf(F):
     c = AUGE
-    st = fein([(c.z + z, c.x, c.y + cy, rx, yv, yh, n) for z, cy, rx, yv, yh, n in reversed(KOPF)], 2)
-    T = [loft('haube', [s for s in st if s[0] < c.z + 0.075], F['haube'], 24, winkel=80)]       # oben steckt sie im Helm
-    T.append(glied('hals', [V(0, 0.022, 1.46), V(0, 0.016, 1.53), V(0, 0.010, c.z - 0.07)], [0.060, 0.058, 0.054], F['haube'], (0, -1, 0), 10, 2.0, 'flach'))
-    # Visier: gefasster Schlitz in Augenhöhe, Glut zweifarbig (heller Kern), Rahmen oben und unten wulstig
-    T.append(vorschale('visierrahmen', st, c.z - 0.024, c.z + 0.026, 68, 0.003, 0.011, F['rahmen'], 3, 16, 0.004))
-    for z1, z2 in ((c.z + 0.013, c.z + 0.029), (c.z - 0.027, c.z - 0.012)):
-        T.append(vorschale('visierwulst', st, z1, z2, 70, 0.004, 0.017, F['rahmen'], 1, 16, 0.006))
-    T.append(vorschale('visier', st, c.z - 0.013, c.z + 0.014, 58, 0.012, 0.004, F['cyan2'], 2, 18, 0.0))
-    T.append(vorschale('visierkern', st, c.z - 0.0045, c.z + 0.0055, 50, 0.0155, 0.002, F['cyan'], 1, 16, 0.0))
-    # Atemschutzmaske über Nase, Mund und Kinn; Schnauze mit Lungenautomat, Messingfilter links, Anschluss rechts unten
-    T.append(vorschale('maske', st, c.z - 0.122, c.z - 0.026, lambda z: 56 + 22 * (z - c.z + 0.122) / 0.096, 0.004, 0.014, F['maske'], 6, 14, 0.005))
-    T.append(vorschale('maskenrand', st, c.z - 0.034, c.z - 0.022, 80, 0.002, 0.020, F['maske2'], 1, 16, 0.004))
-    sn = [c + V(0, -0.080, -0.075), c + V(0, -0.118, -0.080), c + V(0, -0.136, -0.084)]
-    T.append(glied('schnauze', sn, [(0.050, 0.044), (0.040, 0.036), (0.029, 0.026)], F['maske'], (0, 0, 1), 14, 2.4, True, 2))
-    vp = sn[2] + V(0, -0.004, 0)
-    T.append(rohr('automatring', vp + V(0, 0.006, 0), vp + V(0, -0.006, 0), 0.031, 0.020, F['messing'], 16))
-    T.append(stab('automat', vp, vp + V(0, -0.014, 0), 0.021, F['rot'], 18, r2=0.018, fase=0.003))
-    for i, z in enumerate((-0.0055, 0.0055)):
-        T.append(klotz('lamelle', (0.024, 0.004, 0.004), vp + V(0, -0.0155, z), (1, 0, 0), (0, 0, 1), F['dunkel'], 0.0015, 1))
-    fd = V(0.78, -0.50, -0.30).normalized()                   # runder Filter auf der linken Wange
-    fp = c + V(0.050, -0.096, -0.078)
-    T.append(stab('filteransatz', fp - fd * 0.012, fp + fd * 0.006, 0.026, F['maske2'], 18))
-    T.append(stab('filter', fp + fd * 0.004, fp + fd * 0.030, 0.036, F['messing'], 24, fase=0.004))
-    for t in (0.015,):
-        T.append(rohr('filterrippe', fp + fd * t, fp + fd * (t + 0.004), 0.0385, 0.030, F['messing2'], 18))
-    T.append(stab('filtergitter', fp + fd * 0.030, fp + fd * 0.033, 0.027, F['dunkel'], 20))
-    T.append(rohr('gitterring', fp + fd * 0.031, fp + fd * 0.035, 0.016, 0.010, F['messing'], 16))
-    T.append(stab('filterkappe', fp + fd * 0.030, fp + fd * 0.036, 0.0065, F['messing'], 10))
-    ad = (ANSCHLUSS - (c + V(-0.020, -0.100, -0.082))).normalized()
-    T.append(stab('anschluss', ANSCHLUSS - ad * 0.024, ANSCHLUSS, 0.016, F['maske2'], 14, r2=0.014))
-    T.append(rohr('anschlussring', ANSCHLUSS - ad * 0.008, ANSCHLUSS, 0.0175, 0.010, F['messing'], 14))
-    for s in (-1, 1):                                        # Kopfbänderung mit Schnallen an den Schläfen
-        p = c + V(s * 0.080, -0.022, -0.050)
-        T.append(riemen('maskenband', [c + V(s * 0.068, -0.068, -0.060), p, c + V(s * 0.084, 0.030, -0.012), c + V(s * 0.072, 0.080, 0.020)],
-                        0.016, 0.004, F['gurt'], c + V(0, 0, -0.03), 3))
-        T.append(klotz('bandschnalle', (0.006, 0.020, 0.016), p + V(s * 0.004, 0, 0), (0, 1, 0), (0, 0, 1), F['stahl'], 0.002, 1))
-    # Helm: Schale, Kamm und Rippen, Krempe, Band
-    H = helm_st(c)
-    T.append(loft('helm', H, F['helm'], 32, winkel=70))
-    T.append(band('helmband', H, c.z + 0.044, c.z + 0.060, 0.003, F['band'], 32))
-    T.append(krempe(c, F['helm']))
-    m0 = V(c.x, c.y + 0.006, c.z + 0.046)
-    for w in (0.0, -40.0, 40.0):
-        k = []
-        for t in range(11):
-            a = RAD(-82 + 164 * t / 10)
-            d = V(math.sin(RAD(w)) * math.cos(a), math.sin(a), math.cos(RAD(w)) * math.cos(a))
-            k.append(m0 + V(d.x * 0.096, d.y * (0.120 if d.y > 0 else 0.113), d.z * 0.121))
-        T.append(riemen('kamm' if w == 0 else 'rippe', k, 0.032 if w == 0 else 0.016, 0.017 if w == 0 else 0.009, F['helm'], m0, 2))
-    # Schild der Wache 9 vorn am Helm
-    sm = V(0, c.y - 0.112, c.z + 0.112); nz = V(0, -1, 0.55).normalized()
-    T.append(klotz('schild', (0.074, 0.088, 0.012), sm, (1, 0, 0), nz, F['messing'], 0.005, 2, oben=(0.78, 0.8)))
-    T.append(klotz('schildfeld', (0.054, 0.064, 0.008), sm + nz * 0.004, (1, 0, 0), nz, F['rot2'], 0.003, 2, oben=(0.8, 0.8)))
-    T += neun(sm + nz * 0.008, nz, (0, 0, 1), 0.012, F['messing'])
-    # Visiergelenke an den Schläfen (Enden des Rahmens), Bügel hinauf unter die Krempe
+    T, st = gesicht(c, F, 1.0, 1.10, 0.75, False, 0.0, 1.0, 0.35)
+    # Haarkappe: Flächen des Kopfs färben und leicht aufdicken; Bart als eigene glatte Schale
+    me = T[0].data
+    me.materials.append(F['haar']); me.materials.append(F['bart'])
+    dick = {}
+    for p in me.polygons:
+        x, y, z = p.center - c
+        haar = z > 0.050 or (y > 0.016 and z > -0.052)
+        p.material_index = 1 if haar else 2 if z < -0.108 else 0
+        if haar:
+            for i in p.vertices: dick[i] = 0.007
+    nr = [v.normal.copy() for v in me.vertices]
+    for i, d in dick.items():
+        me.vertices[i].co += nr[i] * d
+    fv = lambda x, z, ab: auf_rumpf(st, x, c.z + z, True, ab)[0]
+    T.append(bart(c, st, F['bart']))
+    T.append(glied('schnauzer', [fv(x, z, 0.002) for x, z in ((-0.036, -0.070), (-0.027, -0.054), (0.0, -0.0455), (0.027, -0.053), (0.036, -0.069))],
+                   [(0.0050, 0.003), (0.0054, 0.0040), (0.0046, 0.0040), (0.0054, 0.0040), (0.0050, 0.003)], F['bart'], (0, -1, 0), 7, 2.0, True, 2))
+    # Haar: Strähnen in die Stirn, vor den Ohren und im Nacken
+    for x0, x1, z1, r in ((-0.058, -0.067, 0.006, 0.014), (-0.040, -0.058, 0.020, 0.015), (-0.020, -0.038, 0.014, 0.015), (0.004, -0.018, 0.030, 0.016),
+                          (0.018, 0.030, 0.026, 0.015), (0.036, 0.054, 0.018, 0.015), (0.056, 0.068, 0.004, 0.014)):
+        T.append(locke([fv(x0, 0.082, 0.004), fv((x0 + x1) / 2 + 0.004, 0.056, 0.017), fv(x1, z1, 0.008)], F['haar'], r))
     for s in (-1, 1):
-        g = c + V(s * 0.093, -0.030, 0.002)
-        T.append(stab('gelenk', g - V(s * 0.010, 0, 0), g + V(s * 0.006, 0, 0), 0.019, F['dunkel'], 12))
-        T.append(stab('gelenkniet', g + V(s * 0.005, 0, 0), g + V(s * 0.010, 0, 0), 0.011, F['messing'], 12, fase=0.002))
-        T.append(riemen('buegel', [g + V(s * 0.002, 0.006, 0.006), c + V(s * 0.097, -0.012, 0.024), c + V(s * 0.097, 0.004, 0.044)],
-                        0.014, 0.005, F['rahmen'], c + V(0, 0, 0.02), 3))
-    # Lampe an der linken Helmseite, warm glühend
-    T.append(klotz('lampe', (0.030, 0.062, 0.034), V(c.x + 0.112, c.y + 0.020, c.z + 0.072), (0, 1, 0), (0, 0, 1), F['dunkel'], 0.007, 1))
-    T.append(stab('lampenglas', V(c.x + 0.112, c.y - 0.011, c.z + 0.072), V(c.x + 0.112, c.y - 0.016, c.z + 0.072), 0.012, F['licht'], 12))
-    # Nackenleder unter der hinteren Krempe
-    nl = [(c.z + 0.040, c.x, c.y + 0.004, 0.094, 0.112, 0.118, 2.2, 100), (c.z - 0.015, c.x, c.y + 0.010, 0.100, 0.114, 0.126, 2.2, 104),
-          (c.z - 0.065, c.x, c.y + 0.020, 0.108, 0.116, 0.134, 2.2, 108)]
-    T.append(huellring('nackenleder', fein(nl, 1), 0.008, F['haube2'], 10, 0.003))
-    T.append(huellring('nackenband', [(z, *r[1:]) for z, r in ((c.z - 0.050, nl[2]), (c.z - 0.060, nl[2]))], 0.012, F['band'], 18, 0))
-    return T
+        for y0, y1, z1 in ((-0.026, -0.036, -0.010), (0.036, 0.046, -0.050), (0.058, 0.070, -0.066)):
+            x = 0.078 if y0 < 0.05 else 0.066
+            T.append(locke([c + V(s * x, y0, 0.050), c + V(s * (x + 0.007), (y0 + y1) / 2, 0.012), c + V(s * (x + 0.003), y1, z1)], F['haar'], 0.013, (s, 0, 0)))
+    for x0, x1, z1 in ((-0.050, -0.058, -0.082), (-0.026, -0.022, -0.094), (0.0, -0.010, -0.088), (0.026, 0.032, -0.096), (0.050, 0.060, -0.080)):
+        yy = c.y + 0.098 - 5.0 * x0 * x0
+        T.append(locke([V(x0, yy, c.z + 0.020), V((x0 + x1) / 2, yy + 0.004, c.z - 0.040), V(x1, yy + 0.004, c.z + z1)], F['haar'], 0.016, (0, 1, 0)))
+    # Hals mit Brandnarbe (links, zur Kamera): zusammenlaufende Flecken vom Kragen bis an den Kiefer, hellere Rippen
+    T.append(glied('hals', [V(0, 0.030, 1.46), V(0, 0.022, 1.56), V(0, 0.010, c.z - 0.070)], [(0.066, 0.066), (0.062, 0.062), (0.059, 0.060)], F['haut'], (0, -1, 0), 18, 2.0, 'flach'))
+
+    def am_hals(w, z, ab=0.0):
+        a = RAD(w); t = (z - 1.56) / 0.06
+        return V((0.062 + ab) * math.sin(a), 0.022 - 0.012 * max(t, 0) - (0.062 + ab) * math.cos(a), z)
+    for w, z, a, b in ((38, 1.566, 0.022, 0.026), (60, 1.588, 0.022, 0.030), (84, 1.612, 0.016, 0.026), (24, 1.545, 0.014, 0.014), (66, 1.555, 0.020, 0.018)):
+        n = V(math.sin(RAD(w)), -math.cos(RAD(w)), 0)
+        T.append(kugelform('narbe', am_hals(w, z, -0.0015), (a, b, 0.0055), F['narbe'], (V(0, 0, 1).cross(n), (0, 0, 1), n), 10, 5))
+    for w0, z0, w1, z1 in ((24, 1.552, 58, 1.602), (40, 1.550, 80, 1.600), (58, 1.546, 88, 1.584)):
+        T.append(glied('narbenrippe', [am_hals(w0 + (w1 - w0) * t, z0 + (z1 - z0) * t + 0.003 * math.sin(t * 9), 0.0045) for t in (0, 0.33, 0.66, 1)],
+                       [0.0014, 0.0028, 0.0026, 0.001], F['narbe2'], (0, 0, 1), 5, 2.0, True, 1))
+    kopfteile, T = T, []
+    # Helm: große runde Schale, Leuchtband, Krempe, breiter Kamm
+    H = helm_st(c)
+    T.append(loft('helm', H, F['rot'], 32, winkel=75))
+    T.append(krempe(c, F['rot']))
+    T.append(band('helmband', H, c.z + 0.066, c.z + 0.078, 0.003, F['licht'], 36))
+    m0 = V(c.x, c.y + 0.012, c.z + 0.080)
+    k = [m0 + V(0, math.sin(RAD(a)) * (0.128 if a > 0 else 0.112), math.cos(RAD(a)) * 0.124) for a in range(-52, 93, 16)]
+    r = [(0.012, 0.010)] + [(0.021, 0.017)] * (len(k) - 2) + [(0.012, 0.010)]
+    T.append(glied('kamm', k, r, F['rot2'], (0, 0, 1), 10, 3.0, True, 1))
+    # Visier hochgestellt vor der Stirn, Gelenke an den Schläfen
+    T.append(visier(c, H, c.z + 0.052, c.z + 0.112, 74, 0.034, 0.005, F['glas']))
+    T.append(visier(c, H, c.z + 0.106, c.z + 0.120, 76, 0.004, 0.012, F['dunkel'], 1, 18, 0.004))
+    for s in (-1, 1):
+        g = V(c.x + s * 0.105, c.y - 0.026, c.z + 0.084)
+        T.append(stab('gelenk', g - V(s * 0.006, 0, 0), g + V(s * 0.018, 0, 0), 0.027, F['dunkel'], 18, fase=0.0028))
+        T.append(stab('gelenklicht', g + V(s * 0.016, 0, 0), g + V(s * 0.020, 0, 0), 0.013, F['licht'], 14))
+        T += ziffer9(V(c.x + s * 0.1035, c.y + 0.045, c.z + 0.122), V(s, 0.10, 0.22), (0, 0, 1), 0.066, F['weiss2'], 0.005)
+    # Helmschild vorn: hoch, unten spitz, weiße 9
+    q = V(0, -1, 0.36).normalized(); sm = V(0, c.y - 0.098, c.z + 0.166)
+    form = [(-0.030, 0.046), (0.030, 0.046), (0.041, 0.030), (0.037, -0.018), (0.0, -0.048), (-0.037, -0.018), (-0.041, 0.030)]
+    fr = V(1, 0, 0); ob = q.cross(fr) * -1
+    ob = ob if ob.z > 0 else -ob
+    for f, d, dk, mm in ((1.0, 0.0, 0.012, F['weiss2']), (0.86, 0.004, 0.012, F['rot2'])):
+        o = prisma('schild', [(a * f, b * f) for a, b in form], dk, mm, 0.0019)
+        T.append(an(o, sm + q * d, fr, ob))
+    T += ziffer9(sm + q * 0.0100 + ob * 0.004, q, ob, 0.060, F['weiss2'], 0.0045)
+    verforme(T, drehung(c + V(0, 0.02, 0.05), (-7.0,), 'X'))        # Helm sitzt etwas im Nacken, die Stirn bleibt frei
+    return kopfteile + T

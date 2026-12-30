@@ -238,7 +238,7 @@ export function bauePatch(c) {
     },
     aufraeumen(grund) {
       eingabe.zoomF = 1; if (grund === 'pause') return; raeume();
-      if (grund === 'wechsel') { held.schirm = null; bild.zeige(false); Object.assign(spieler, { kanteZeit: 0.12, rueck: 0.85, quer: 0.95 }); const p = bild.portraet.c; if (p.parentNode) p.remove(); if (bild.kreuzEl) bild.kreuzEl.classList.remove('p-heil', 'p-mechkreuz'); }
+      if (grund === 'wechsel') { held.schirm = null; bild.zeige(false); Object.assign(spieler, { kanteZeit: 0.12, rueck: 0.85, quer: 0.95 }); if (bild.kreuzEl) bild.kreuzEl.classList.remove('p-heil', 'p-mechkreuz'); }
     },
     bewege(dt, vor, seit, extra) {
       if (!haft.an) return false;
@@ -282,9 +282,9 @@ export function bauePatch(c) {
     anzeige() {
       const w = geraete.wahl, M = PATCH.mech;
       return {
-        munition: bau.aktiv ? { zahl: Math.ceil(bau.leben), knapp: bau.leben < bau.max * 0.25, balken: bau.leben / bau.max } : { zahl: nagler.zahl, max: PATCH.nagel.groesse, knapp: nagler.zahl <= 8, balken: nagler.laedt > 0 ? nagler.fortschritt : 0 },
-        chips: [{ a: geraete.liste.length ? 1 - magnetUhr / PATCH.bauen.magnetPause : 0, an: magnetAn > 0 }, { a: 1, an: haft.an }, { a: geraete.bereit(w) ? 1 : 1 - geraete.kuehl[w] / G[w].abklingen, an: kraftUhr >= 0 }],
-        ulti: { voll: bau.phase === 'abklingen' ? 0 : bau.anteil, bereit: bau.bereit, aktiv: bau.aktiv ? bau.rest / M.dauer : 0 }, spalt: bau.aktiv ? 16 : 12 + Math.min(6, spieler.tempo * 0.5), laedt: nagler.fortschritt,
+        munition: bau.aktiv ? { bild: 'minigun', zahl: Math.ceil(bau.leben), einheit: ' ARMOR', knapp: bau.leben < bau.max * 0.25, hitze: bau.leben / bau.max, marke: 0.25, stufe: 'kalt' } : { zahl: nagler.zahl, max: PATCH.nagel.groesse, knapp: nagler.zahl <= 8, laedt: nagler.laedt > 0 ? nagler.fortschritt : 0 },
+        chips: [{ a: geraete.liste.length ? 1 - magnetUhr / PATCH.bauen.magnetPause : 0, s: magnetUhr, an: magnetAn > 0 }, { a: 1, an: haft.an }, { a: geraete.bereit(w) ? 1 : 1 - geraete.kuehl[w] / G[w].abklingen, s: geraete.kuehl[w], symbol: w, an: kraftUhr >= 0 }],
+        ulti: { teile: bau.phase === 'abklingen' ? null : [bau.teil.antrieb, bau.teil.waffe, bau.teil.modul], voll: bau.phase === 'abklingen' ? 0 : bau.anteil, bereit: bau.bereit, aktiv: bau.aktiv ? bau.rest / M.dauer : 0 }, spalt: bau.aktiv ? 16 : 12 + Math.min(6, spieler.tempo * 0.5), laedt: nagler.fortschritt,
       };
     },
   };

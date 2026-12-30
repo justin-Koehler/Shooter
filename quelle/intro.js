@@ -3,6 +3,7 @@
 // Eight seconds the first time, under three afterwards; any key or click skips it. Canvas 2D over the loaded page.
 import { hauptriss } from './risslinien.js';
 import { zufall as rng } from './zufall.js';
+import { logoSvg, alsUrl, LOGO_MASS } from './logo.js';
 
 export const LANG = 8, KURZ = 2.8;
 const s01 = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -14,9 +15,8 @@ export function intro({ kurz = false, knacks, ende } = {}) {
   const P = ([a, d], k = 1) => [mx + a * g * k, my - d * g * k];
   // the logo once, cut into triangles
   const logo = document.createElement('canvas'); logo.width = b; logo.height = h;
-  const l = logo.getContext('2d'), gr = Math.min(b * 0.17, h * 0.3); l.font = `italic 900 ${gr}px "Barlow Condensed", sans-serif`; l.textAlign = 'center'; l.textBaseline = 'middle';
-  const v = l.createLinearGradient(0, h / 2 - gr / 2, 0, h / 2 + gr / 2); v.addColorStop(0, '#fff6d8'); v.addColorStop(0.55, '#ffc857'); v.addColorStop(1, '#ff9d37'); l.fillStyle = v; l.fillText('PANTHEON', b / 2, h / 2);
-  const tb = l.measureText('PANTHEON').width * 1.08, sp = 13, ze = 4, ecke = Array.from({ length: (sp + 1) * (ze + 1) }, (_, i) => { const a = i % (sp + 1), d = Math.floor(i / (sp + 1)), rnd = a % sp && d % ze; return [b / 2 - tb / 2 + (a + (rnd ? (r() - 0.5) * 0.7 : 0)) * tb / sp, h / 2 - gr * 0.65 + (d + (rnd ? (r() - 0.5) * 0.6 : 0)) * gr * 1.3 / ze]; });
+  const l = logo.getContext('2d'), tb = Math.min(b * 0.74, h * 1.35), gr = tb * LOGO_MASS[1] / LOGO_MASS[0], pic = new Image(); pic.onload = () => l.drawImage(pic, b / 2 - tb / 2, h / 2 - gr / 2, tb, gr); pic.src = alsUrl(logoSvg('in').replace('<svg ', `<svg width="${Math.round(tb)}" height="${Math.round(gr)}" `));
+  const sp = 13, ze = 4, ecke = Array.from({ length: (sp + 1) * (ze + 1) }, (_, i) => { const a = i % (sp + 1), d = Math.floor(i / (sp + 1)), rnd = a % sp && d % ze; return [b / 2 - tb / 2 + (a + (rnd ? (r() - 0.5) * 0.7 : 0)) * tb / sp, h / 2 - gr * 0.65 + (d + (rnd ? (r() - 0.5) * 0.6 : 0)) * gr * 1.3 / ze]; });
   const T = []; for (let d = 0; d < ze; d++) for (let a = 0; a < sp; a++) { const i = d * (sp + 1) + a; for (const e of [[i, i + 1, i + sp + 1], [i + 1, i + sp + 2, i + sp + 1]]) { const w = r() * 6.283, q = 0.5 + r(); T.push({ e: e.map((k) => ecke[k]), dx: Math.cos(w) * b * 0.55 * q, dy: Math.sin(w) * h * 0.7 * q, w: (r() - 0.5) * 9, z: r() * 0.35 }); } }
   // three New Yorks to be seen through the opening: sky, towers, light, upside down or not
   const WELT = [['#0b3f8a', '#8fe0ff', '#123', '#ffe39a', 0], ['#4a0f6a', '#ff5a8a', '#1d0a3c', '#ffb84a', 1], ['#0f5a58', '#ffd27a', '#123a3a', '#fff', 0]].map(([o, u, t, li, k], n) => {

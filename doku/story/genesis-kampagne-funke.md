@@ -62,7 +62,7 @@ Justins Biografie vom 30.12. gilt (siehe [helden.md](../helden.md)). Für die Ka
 | Eigenheiten | Sarkastisch, Basketballfan, FIZZ! Mango, kocht gut, Witze in Gefahr, kann schlecht um Hilfe bitten, Beschützerinstinkt, prüft beim Betreten jedes Gebäudes die Notausgänge. |
 | Voss war sein Vorgesetzter | Voss leitet den AEGIS-Einsatz, dem Jonas' Einheit unterstellt ist. Vorschlag (C): Voss war früher Bataillonschef und hat mit Jonas' Vater gedient. Von ihm stammt der Satz „Funke, raus da!“. Ab der Befehlsverweigerung nennt er ihn nur noch „Keller“. |
 
-**⚠ Zwei „Station 9“.** Justin nennt Jonas' Einheit „Fire Station 9“. Die Zuflucht der Underground ist laut Report die verlassene U-Bahn-Station 9 von ORBIT. Arbeitsstand (C, von Justin noch nicht bestätigt): Beides liegt an derselben Kreuzung, der Keller der Feuerwache hat einen Durchgang zur Station. So kommt Jonas in Mission 02 nach Hause, und die Nummer 9 auf seinem Helm passt zum Hauptquartier.
+**Feuerwache 9 ist das Hauptquartier (Justin, 30.12., [offene-welt.md](../offene-welt.md)).** Funkes Feuerwache ist das emotionale Zuhause der Helden. Der Eingang zur alten ORBIT-U-Bahn-Station liegt an derselben Kreuzung; wo Report und Missionsbuch „Station 9“ sagen, ist damit Feuerwache und Station zusammen gemeint. Nach der Quarantäne hat AEGIS die Wache geräumt. In Mission 02 finden sich die Überlebenden unten in der Station, danach ziehen sie mit Jonas nach oben in die Wache (C). Das Viertel um die Kreuzung heißt ebenfalls Station 9.
 
 **Ein Satz, der sich wandelt (C).** „Funke, raus da!“ ist im Transporter ein Witz von Voss, an der Stahltür eine Frage, die Jonas sich selbst stellt, in Mission 08 eine Entschuldigung und im Finale ein Abschied.
 
@@ -74,23 +74,81 @@ Justins Biografie vom 30.12. gilt (siehe [helden.md](../helden.md)). Für die Ka
 
 **Beziehungen mit Funke.** Ballast und Patch bleiben wie in helden.md: Ballast zeigt Patch, wie man kocht und tröstet, Patch überwacht Ballasts Herzfrequenz („Welches Werkzeug benötige ich dafür?“ – „Bleib einfach hier, Kleiner.“). Die Duos aus helden.md gehen auf Funke über. **Funke und Ballast:** Erst Misstrauen, weil Funke mit AEGIS gekommen ist; Funke hält Ballast für einen sturen Zivilisten, der zu viel riskiert. Daraus wird eine brüderliche Freundschaft („Hast du eigentlich jemals versucht, um eine Wand herumzugehen?“ – „Dauert zu lange.“). **Funke und Patch:** Patch lernt von Funke Sarkasmus („Ich habe 384 Möglichkeiten berechnet.“ – „Das war rhetorisch.“ – „385.“). Beide suchen jemanden: Funke seine Schwester, Ballast seine Tochter. Das verbindet sie ab Mission 04 (C).
 
-## 3c · Persönliche Nebenmissionen und Station 9
+## 3c · Persönliche Nebenmissionen und Feuerwache 9
 
 | Nebenmission | Held | Inhalt |
 |---|---|---|
-| THE LITTLE ENGINEER | Ballast | Ein Spielzeugzug in Station 9. Die fehlenden Teile lösen Erinnerungen an Mia aus. Im geheimen Ende spielt Mia damit. |
+| THE LITTLE ENGINEER | Ballast | Ein Spielzeugzug in der Feuerwache. Die fehlenden Teile lösen Erinnerungen an Mia aus. Im geheimen Ende spielt Mia damit. |
 | WARRANTY VOID | Patch | Ein altes Signal von Arthur führt durch Wartungsstationen zu seinem Spind und einer Nachricht: „…such dir einfach etwas, das du selbst machen möchtest.“ Danach: PATCH’S REPAIR SHOP · Everything worth saving. |
 | ONE LAST DELIVERY | Funke | Jonas findet in einem verlassenen RUSH-Lieferwagen ein Paket mit Sophies Namen. Die Adresse führt zu ihrer Wohnung (⚠ bei Ethan in Queens; bei Funke Vorschlag (C): Brooklyn, wenige Straßen von der Feuerwache). Sophie hat nach der Fracture noch Wochen gelebt und anderen geholfen. Auf einer Aufnahme steht sie neben einer unbekannten HELIOS-Wissenschaftlerin. Seine Suche beginnt. |
 
-**Räume in Station 9.** Ballasts Zimmer im alten Personalraum mit Funkgerät, Spielzeugzug und einem zweiten Bett für Mia. Patchs Werkstatt mit beschrifteten Schubladen, Katzenbett für Mr. Pickles, Arthurs Arbeitsjacke und einer Wand mit Fotos aller Geretteten. Funkes Zimmer (C, statt Ricochets U-Bahn-Waggon): sein alter Schlafraum in der Feuerwache mit Basketballkorb, FIZZ!-Mango-Dosen, Foto von Sophie, dem Helm seines Vaters und einer Wand mit allem, was er über HELIOS und die Vermisstenlisten weiß.
+**Feuerwache 9 (aus [offene-welt.md](../offene-welt.md)).** Frei begehbar: Umkleide mit den Ausrüstungen der Helden, Küche mit persönlichen Gegenständen, Trainingshalle, Funkzentrale mit aktuellen Einsätzen (hier startet man Missionen), Patchs chaotische Werkstatt, Ballasts improvisierte Reparaturstation, Dachterrasse mit Blick auf die Fracture, Pinnwand mit vermissten Personen (Sophie und Mia hängen dort, C), Garage mit Feuerwehrfahrzeugen. Die Wache verändert sich mit der Story: Gerettete ziehen ein, Räume öffnen sich, Erinnerungsstücke erscheinen.
+
+**Persönliche Räume.** Ballasts Zimmer im alten Personalraum mit Funkgerät, Spielzeugzug und einem zweiten Bett für Mia. Patchs Werkstatt mit beschrifteten Schubladen, Katzenbett für Mr. Pickles, Arthurs Arbeitsjacke und einer Wand mit Fotos aller Geretteten. Funkes Zimmer (C, statt Ricochets U-Bahn-Waggon): sein alter Schlafraum mit Basketballkorb, FIZZ!-Mango-Dosen, Foto von Sophie, dem Helm seines Vaters und einer Wand mit allem, was er über HELIOS und die Vermisstenlisten weiß.
+
+## 3d · Brooklyn als offene Welt (aus [offene-welt.md](../offene-welt.md))
+
+Brooklyn ist eine zusammenhängende Semi-Open-World von etwa 600 × 600 Metern mit fünf Vierteln. Story, Freies Spiel, Infinity und Training nutzen dieselbe Karte. Zuordnung der Kampagne (C):
+
+| Viertel | Was dort spielt |
+|---|---|
+| Station 9 | Feuerwache 9, die Bodega aus Mission 02, U-Bahn-Eingang, Coffee Shop, Hochbahn. Mission 02 und der Straßenkampf in Mission 03. |
+| Riverside | Promenade mit Blick auf Manhattan, erste Anomalien, „Die falsche Wohnung“, Zugang zum elften Signal. Brückenkopf der Brooklyn Bridge (Mission 03, Goliath). |
+| Iron District | Busdepot (Mission 03, Konvoi), Gleise und Lagerhallen, Einstieg in die Tunnel von Mission 04, Ballasts Vergangenheit bei ORBIT, THE LITTLE ENGINEER. |
+| Downtown | Neon, Dächer, vertikale Kämpfe. Sophies Wohnung (ONE LAST DELIVERY), „Das Konzert, das niemals stattfand“, Zeitrennen über die Dächer. |
+| Ground Zero | Schwebende Gebäude, Zentrum der Fracture in Brooklyn. „Der verschwundene Pizzabote“ endet hier; nach Mission 15 Endgame-Gebiet. |
+
+⚠ Die Missionen 05 bis 16 spielen in Manhattan (Chinatown, Broadway, Central Park, Grand Central, Empire State Building, Forschungskomplex). Sie liegen außerhalb der offenen Welt. Von Justin bestätigt (30.12.): Man startet sie über die Funkzentrale der Wache als eigene, lineare Karten und kehrt danach nach Brooklyn zurück. Ground Zero ist das Tor dorthin.
+
+**Stabilität der Viertel.** Stabil, Angespannt, Umkämpft, Instabil, Kollaps. Story-Missionen setzen den Zustand (C): Nach Mission 02 ist Station 9 umkämpft, nach Mission 03 angespannt, nach Mission 08 kippt die ganze Stadt Richtung Kollaps, im Ende Restoration oder Liberation wird alles stabil. Der Coffee Shop an der Kreuzung öffnet wieder, wenn Station 9 stabil ist, und der Besitzer erkennt Funke wieder.
 
 ---
 
-## Akt I · The Broken City
+## 4 · Gültige Struktur: drei Akte, 20 Missionen (Justin, 30.12.2026)
+
+Justin hat beide Fassungen zusammengeführt: Brooklyn als offene Welt für Akt I, Manhattan als eigene Missionskarten (Start über die Funkzentrale der Feuerwache), Ground Zero als Finale. Bosse, Figuren, Dialoge und Wendungen der bisherigen 16 Missionen bleiben. Mia und Kairos laufen durch die ganze Handlung. Ziel: 5–7 Stunden Hauptkampagne, also etwa 15–20 Minuten je Mission. Jede Mission braucht eine eigene Spielidee, alle sind einzeln wiederholbar. Ausgearbeitet sind zuerst **01 bis 03: [missionen-01-03.md](missionen-01-03.md)**.
+
+Die Abschnitte weiter unten beschreiben die Missionen noch in der **alten Nummerierung**. Die Spalte „Quelle“ zeigt, woraus die neue Mission ihren Inhalt nimmt.
+
+**Prolog** (keine Mission): Cutscene 01 *The City That Broke*.
+
+| Nr. | Mission | Schauplatz | Quelle | Neu oder geändert |
+|---|---|---|---|---|
+| | **Akt I · The City That Broke** · Brooklyn | | | |
+| 01 | Der verweigerte Befehl | Feuerwache, Einkaufsstraße | alte 02 (Bodega), Cutscene 02 | Am Abend der Fracture, nicht drei Monate später |
+| 02 | Keine Verbindung | Station-9-Platz | alte 02 (Flucht), Lockdown-Bau | Neu: AEGIS baut die Quarantäne, Vermisstenliste, Mias Signal |
+| 03 | Ersatzteile | Werkstatt im Süden | Cutscene 04 | Neu: Patch kennenlernen |
+| 04 | Der letzte Zug | Subway, Bahndepot | alte 01 (als Comic, Cutscene 03), alte 04 Last Stop, Cutscene 05 | Ballast kennenlernen, Hollow mit Mias Stimme |
+| 05 | Ausnahmezustand | Feuerwache | alte 03 Abschnitt 1 (Straßenkampf) | Neu: Feuerwache zurückholen und verteidigen, danach Cutscene 08 |
+| 06 | Stromausfall | Kraftwerk | – | Neu: Patchs Mission, Strom für Brooklyn (C: Anschluss an WARRANTY VOID) |
+| 07 | Schweres Gerät | Iron District | alte 03 (Konvoi, Goliath), Cutscene 06 | Goliath am Übergang Iron District/Station 9 |
+| 08 | Falsche Lieferungen | Hafen | alte 09 Blacksite (Teile) | Neu: HELIOS-Lieferungen, Spuren aus HELIOS in der Welt |
+| | **Akt II · A City Divided** · Brooklyn und Manhattan | | | |
+| 09 | Die andere Seite | Riverside | Cutscene 07 | Erste Parallelwelt, der andere Jonas |
+| 10 | Auf Sendung | Metro 9, Downtown | – | Neu: Sender zurückerobern, Nachricht an die Stadt |
+| 11 | Humanity Elevated | HELIOS Tower, Downtown | alte 10 False Gods, alte 09 Blacksite | Turm steht jetzt in Brooklyn-Downtown, nicht an der Wall Street. Schuld von HELIOS wird hier klar. |
+| 12 | Chinatown | Chinatown | alte 05 No Man's Land | Collector |
+| 13 | Curtain Call | Broadway | alte 06 | Phantom, Marion |
+| 14 | Das grüne Herz | Central Park | alte 07 Overgrowth | Mother Earth, Viscos |
+| 15 | Die letzte Verbindung | Grand Central | alte 08 The Conductor | Ballast findet Mia |
+| | **Akt III · The Last Reality** · Manhattan und Ground Zero | | | |
+| 16 | Kairos | Verzerrtes Manhattan | alte 11 The 473rd | Kairos' Zeitlinien, der andere Jonas kehrt zurück (C) |
+| 17 | Alle Augen auf uns | Times Square | alte 12 Judgment | The Judge |
+| 18 | The Crown | Skyline | alte 14 | Tausend Versionen von New York |
+| 19 | Rückkehr nach Hause | Zusammenbrechendes Brooklyn | alte 13 Civil War | Notrufe, Voss wechselt die Seite, Feuerwache in Gefahr |
+| 20 | Der Bruch | Ground Zero | alte 15 Project Pantheon, alte 16 Genesis | Zehn Throne unter Ground Zero, Deus, drei Enden |
+
+**Verschiebungen, die Justin kennen sollte (C):**
+- Roosevelt Island (alte 09) hat keinen eigenen Platz mehr. Die Befreiung gefangener Ascendants geht in 11 auf, die Lieferpapiere und Spuren in 08.
+- Die Wahrheit über HELIOS kommt jetzt in Mission 11 statt im dritten Akt. Danach geht es in Manhattan um Vale selbst.
+- Patchs Entscheidung (alte 15) und Deus (alte 16) teilen sich Mission 20; das wird eine lange Finalmission.
+- „Nach Mission 15“ beim elften Signal heißt jetzt „nach Mission 20“ oder „ab Akt III“.
+
+## Akt I · The Broken City (alte Nummerierung)
 
 Farbwelt Orange, Gold, Himmelblau, warme Herbstfarben. Musik: elektronische Beats, urbane Percussion, Bläser, emotionale Klavierpassagen. Gefühl: Ein großes Abenteuer beginnt.
 
-### Mission 01 · Eleven Seconds
+### Mission 01 · Eleven Seconds → neu Prolog/04
 *Die letzten Sekunden einer normalen Welt.* Manhattan und U-Bahn · Held: Ballast · 15–20 Minuten
 
 Ein wunderschöner Herbstabend. Menschen reden, Straßenmusiker spielen, Taxis hupen, Kinder laufen über den Bahnsteig. Ballast, Gabriel „Gabe“ Moreno, ist ein gewöhnlicher U-Bahn-Fahrer. Seine achtjährige Tochter Mia begleitet ihn an seinem letzten Arbeitstag vor dem Urlaub und malt einen großen gelben Roboter mit drei Rädern auf dem Rücken.
@@ -107,7 +165,7 @@ Die Zeichnung hängt später an seiner Brustplatte.
 
 **Gefühl.** Geborgenheit, Verwirrung, Ehrfurcht, Verlust und der Wunsch, Mia zurückzuholen, noch vor dem ersten Gegner.
 
-### Mission 02 · Underground
+### Mission 02 · Underground → neu 01, 02
 *Drei Monate später.* Brooklyn · Held: Funke (statt Ricochet) · 30–40 Minuten
 
 Die Stadt steht unter Quarantäne. Jonas sitzt mit seiner AEGIS-Einheit im gepanzerten Transporter. Durch die Fenster sieht man das veränderte Brooklyn: der goldene Riss über dem Himmel, ein U-Bahn-Zug schwebt zwischen zwei Hochhäusern.
@@ -118,15 +176,15 @@ Die Stadt steht unter Quarantäne. Jonas sitzt mit seiner AEGIS-Einheit im gepan
 
 **Tutorial.** Glutgewehr, Nachladen und Entlüften, Axt, Powerslide, Druckflasche, erste Kämpfe gegen Hollow. Die Impulsgranate aus Justins Fassung ist bei Funke die Druckflasche.
 
-**Die Bodega.** Im Lagerraum verstecken sich mehrere Familien hinter einer Stahltür. Der Scanner meldet eine mögliche Aether-Kontamination. Voss befiehlt, das Gebäude aufzugeben (im Missionsbuch: die Zivilisten zu eliminieren), und AEGIS setzt es in Brand. Jonas widersetzt sich und bleibt. Das Haus beginnt einzustürzen.
+**Die Bodega** (siehe Cutscene 02 im Abgleich unten, die gilt). Im Lagerraum verstecken sich mehrere Familien hinter einer Stahltür. Der Scanner meldet eine mögliche Aether-Kontamination. Voss befiehlt, das Gebäude aufzugeben (im Missionsbuch: die Zivilisten zu eliminieren), und AEGIS setzt es in Brand. Jonas widersetzt sich und bleibt. Das Haus beginnt einzustürzen.
 
 > **Funke (leise):** Funke, raus da, huh? (C)
 
-Er schlägt mit der Feuerwehraxt auf die Stahltür. Die Axt glüht weiß, er nimmt die Hitze des Feuers auf und sprengt die Tür mit einem Schlag auf. Funke erwacht. ⚠ Das Missionsbuch hat an dieser Stelle einen Schuss der eigenen Kameraden. Vorschlag (C): beides. Die Kameraden schießen, als er die Familien hinausführt, und die Querschläger prallen an der glühenden Axt ab.
+Er schlägt mit der Feuerwehraxt auf die Stahltür. Die Axt glüht weiß, er nimmt die Hitze des Feuers auf und sprengt die Tür mit einem Schlag auf. Funke erwacht. Der Schuss der Kameraden aus dem Missionsbuch fällt nach Cutscene 02 weg.
 
 **Die Flucht.** Durch Schaufenster springen, unter einem umgestürzten Lieferwagen hindurch, über Feuerleitern entkommen. Gegner mit Querschlägern ausschalten, mit einer Druckflasche aufs Dach springen (statt Impulsgranate), eine Feuertür mit der Axt aufschlagen.
 
-**Die Begegnung.** Jonas stürzt durch ein beschädigtes Stationsdach. Unter ihm kämpft Ballast gegen Hollow. Patch repariert völlig unbeeindruckt einen Fahrkartenautomaten.
+**Die Begegnung** (ersetzt durch die Cutscenes 04 und 05, siehe unten; ursprüngliche Fassung:). Jonas stürzt durch ein beschädigtes Stationsdach. Unter ihm kämpft Ballast gegen Hollow. Patch repariert völlig unbeeindruckt einen Fahrkartenautomaten.
 
 > **Funke:** Kannst du schießen?
 > **Patch:** Ich bin für Reparaturen zuständig.
@@ -135,10 +193,10 @@ Er schlägt mit der Feuerwehraxt auf die Stahltür. Die Axt glüht weiß, er nim
 
 **Spielspaß.** Er beginnt als gewöhnlicher Feuerwehrmann und beendet die Mission als übernatürlicher Actionheld. Gefühl: Freiheit, Adrenalin, Humor, Aufbruch.
 
-### Mission 03 · Lockdown
+### Mission 03 · Lockdown → neu 05, 07
 *Die erste gemeinsame Schlacht.* Brooklyn, Busdepot und Brooklyn Bridge · Helden: alle drei · 40–50 Minuten
 
-Station 9 beherbergt Dutzende Überlebende, Medikamente und Lebensmittel werden knapp. Ein Versorgungskonvoi steckt am Brückenkopf fest. Ballast will helfen. Jonas kennt die AEGIS-Kontrollpunkte. Patch hat die Erfolgschance berechnet: 7,3 Prozent.
+Feuerwache 9 beherbergt Dutzende Überlebende, Medikamente und Lebensmittel werden knapp. Ein Versorgungskonvoi steckt am Brückenkopf fest. Ballast will helfen. Jonas kennt die AEGIS-Kontrollpunkte. Patch hat die Erfolgschance berechnet: 7,3 Prozent.
 
 > **Patch:** Ich habe optimistisch gerechnet.
 
@@ -155,7 +213,7 @@ Erstmals können Spieler frei zwischen den drei Helden wählen.
 
 Danach öffnet sich die Sperre, und man sieht zum ersten Mal ganz Manhattan. Gefühl: Wir sind ein Team geworden.
 
-### Mission 04 · Last Stop
+### Mission 04 · Last Stop → neu 04
 *Etwas lebt noch unter der Stadt.* Verlassene U-Bahn-Tunnel · 30–40 Minuten
 
 Die Musik wird leiser: summende Lampen, entfernte Schritte, Zuggeräusche. Ballast hat ein stärkeres Signal empfangen. Dunkle Tunnel erkunden, Strom wiederherstellen, Wartungswagen fahren, zwischen Bahnsteigen wechseln, erste komplexere Anomalien.
@@ -166,18 +224,18 @@ Die Gruppe findet einen Zug voller bewegungsloser Menschen. Beim Betreten laufen
 
 Das wusste nur Mia. Gefühl: Unbehagen, Mystery, Trauer, dann Hoffnung.
 
-## Akt II · The Lost Ones
+## Akt II · The Lost Ones (alte Nummerierung)
 
 Farbwelt Violett, Grün, Rot, tiefes Blau. Die Welt ist seltsamer und gefährlicher als gedacht.
 
-### Mission 05 · No Man's Land
+### Mission 05 · No Man's Land → neu 12
 Chinatown · 35–45 Minuten
 
 Chinatown ist eine unabhängige Gemeinschaft: rote Laternen, improvisierte Brücken, Dachgärten. Einige Minuten Markt erkunden, mit Bewohnern reden, kleine Aufgaben. Dann eine Glocke. Alle schließen gleichzeitig ihre Läden. Der Boden bebt.
 
 **The Collector** zieht lose Gegenstände an sich und wächst während der Verfolgung von einer kleinen Kreatur zu einem Monster aus Autos, Laternen und Klimaanlagen. Verfolgung über Dächer, eingeschlossene Bewohner retten, Kampf im Restaurant, Marktstände als Deckung, Bestandteile zerstören. Danach erkennt eine Bewohnerin die Stimme ihres verschwundenen Mannes in der Kreatur. Manche Hollow tragen noch menschliche Erinnerungen. Gefühl: Abenteuer, Chaos, moralische Unsicherheit.
 
-### Mission 06 · Curtain Call
+### Mission 06 · Curtain Call → neu 13
 Broadway · 40–50 Minuten · Justins Lieblingsmission
 
 Ein voll beleuchtetes Theater in einer verlassenen Straße. Eine Puppe verbeugt sich und öffnet die Tür. Marion, ehemalige Broadway-Regisseurin, versucht seit Monaten, die letzte Vorstellung ihres Ensembles zu beenden, um ihre Schauspieler zurückzuholen. Die Helden werden Teil der Aufführung.
@@ -188,7 +246,7 @@ Ein voll beleuchtetes Theater in einer verlassenen Straße. Eine Puppe verbeugt 
 
 **Boss · The Phantom.** Eine riesige gesichtslose Marionette an der Decke, kontrolliert die Bühne und hält Spieler mit sichtbaren Fäden fest. Beim letzten Treffer applaudiert das Publikum, obwohl alle Sitze leer sind. Marions Puppen drehen sich zu ihr um: „Wir sind noch hier.“ Gefühl: Faszination, Unheimlichkeit, Gänsehaut.
 
-### Mission 07 · Overgrowth
+### Mission 07 · Overgrowth → neu 14
 Central Park · 40–50 Minuten
 
 Das schönste Gebiet des Spiels. Sonnenlicht durch gigantische Baumkronen, leuchtende Pflanzen über alten Autos, kleine unbekannte Kreaturen. Viscos, ein Wissenschaftler, wollte mit Aether Zellen regenerieren und hat sich selbst in einen anpassungsfähigen Organismus verwandelt. Der Park wächst rasend.
@@ -197,7 +255,7 @@ Auf Riesenpflanzen springen, über Lianen und Wurzeln klettern, mutierte Kreatur
 
 **Boss · Mother Earth.** Ein Organismus, der fast den ganzen Park kontrolliert, Kampf auf und in seinen Wurzeln, die Arena verändert sich ständig. Viscos erkennt, dass er alle beschädigten Lebensformen verbinden und retten will. Die Spieler beruhigen ihn, indem sie die Aether-Sender abschalten. Ein Teil des Parks wird Zufluchtsort. Gefühl: Entdeckung, Schönheit, Staunen.
 
-### Mission 08 · The Conductor
+### Mission 08 · The Conductor → neu 15
 Grand Central · 50–60 Minuten · emotionales Finale von Akt II
 
 Alle verschwundenen Züge sind über eine Zwischenrealität verbunden, Grand Central ist ihr Zentrum. Eine Halle von unmöglicher Größe: Züge fahren an Wänden, Bahnsteige schweben, Treppen führen an die Decke, die Uhr dreht sich rückwärts. Verfolgung auf dem Dach eines fahrenden Zuges.
@@ -210,18 +268,18 @@ Alle verschwundenen Züge sind über eine Zwischenrealität verbunden, Grand Cen
 
 Für sie sind nur Minuten vergangen. Ballast will durchbrechen. Patch hält ihn zurück, ein Durchbruch würde den Zug destabilisieren. Sie müssen Mia wieder zurücklassen. Gefühl: größter Triumph und schmerzhaftester Moment zugleich.
 
-## Akt III · False Gods
+## Akt III · False Gods (alte Nummerierung)
 
 Farbwelt kaltes Weiß, kontrolliertes Gold, dunkles Blau, aggressive Neonfarben. Die Wahrheit ist größer als erwartet.
 
-### Mission 09 · Blacksite
+### Mission 09 · Blacksite → neu 08, 11
 Roosevelt Island · 35–45 Minuten
 
 Infiltration einer geheimen HELIOS-Anlage, leise oder offen nach Wahl. Seilbahnfahrt, steriler Laborkomplex, gefangene Ascendants befreien, Sicherheitssysteme abschalten, Flucht durch einen überfluteten Trakt.
 
 **Enthüllung.** HELIOS weiß seit Monaten, dass die Verschwundenen leben. Ihre Existenz stabilisiert den Reaktor. Eine Rettung würde Vales Projekt gefährden, deshalb wurden Rettungsversuche verhindert. Für Funke heißt das (C): Auch die Eliminierung in der Bodega diente nicht der Sicherheit. Gefühl: Wut, Verrat, Entschlossenheit.
 
-### Mission 10 · False Gods
+### Mission 10 · False Gods → neu 11
 Wall Street und HELIOS-Tower · 45–55 Minuten
 
 Kampf in fahrenden Aufzügen, Sprünge zwischen Hochhäusern, Glasbrücken, eine Etage, die sich dreht, Flucht aus einem auseinanderbrechenden Wolkenkratzer.
@@ -232,7 +290,7 @@ Kampf in fahrenden Aufzügen, Sprünge zwischen Hochhäusern, Glasbrücken, eine
 
 Ballast hat keine Antwort. Gefühl: Man beginnt, den Antagonisten zu verstehen.
 
-### Mission 11 · The 473rd
+### Mission 11 · The 473rd → neu 16
 Alternative Zeitlinien · 40–50 Minuten
 
 Kairos bringt die Helden in seine Erinnerungen. Dieselbe Mission mehrmals mit anderen Folgen:
@@ -244,7 +302,7 @@ Kairos bringt die Helden in seine Erinnerungen. Dieselbe Mission mehrmals mit an
 
 > **Kairos:** Zum ersten Mal seit 473 Versuchen weiß ich nicht, was als Nächstes passiert.
 
-### Mission 12 · Judgment
+### Mission 12 · Judgment → neu 17
 Times Square · 45–60 Minuten
 
 Alle Werbetafeln frieren ein, die Musik verstummt. Auf jedem Bildschirm: REALITY INTEGRITY COMPROMISED · CORRECTION REQUIRED. Ein Wesen aus Porzellan und goldener Geometrie steigt herab.
@@ -262,11 +320,11 @@ Alle Werbetafeln frieren ein, die Musik verstummt. Auf jedem Bildschirm: REALITY
 
 **Die Wahrheit.** Der Judge zeigt die ursprünglichen Götter. Sie hatten dieselbe Macht wie die Ascendants, erschufen perfekte Welten für sich und zerstörten dabei Millionen anderer Realitäten. Die Correctors sollen das verhindern. Die Helden könnten selbst zur Gefahr werden.
 
-## Akt IV · Genesis
+## Akt IV · Genesis (alte Nummerierung)
 
 Farbwelt Schwarz, Weiß, Gold und alle Farben der bisherigen Gebiete. Die ganze Stadt steht auf dem Spiel.
 
-### Mission 13 · Civil War
+### Mission 13 · Civil War → neu 19
 Mehrere Stadtviertel · 50–60 Minuten
 
 Vale aktiviert die letzte Phase, New York bricht auseinander. AEGIS gegen Underground, Hollow gegen AEGIS, Correctors gegen Ascendants, der Ascension-Kult öffnet weitere Risse. Mehrere parallele Notrufe:
@@ -275,7 +333,7 @@ Vale aktiviert die letzte Phase, New York bricht auseinander. AEGIS gegen Underg
 |---|---|
 | Krankenhaus | Medizinische Versorgung |
 | Kraftwerk | Aktive Verteidigungssysteme |
-| Feuerwehrwache | Rettungsteams und Evakuierungen. Für Funke (C): seine Kollegen von der Fire Station 9. |
+| Feuerwehrwache | Rettungsteams und Evakuierungen. Für Funke (C): seine früheren Kollegen, die AEGIS nach der Räumung der Feuerwache 9 nach Manhattan verlegt hat. |
 | Forschungsstation | Informationen über den Reaktor |
 
 Die Reihenfolge verändert die Stadt und die Ressourcen. Voss erkennt durch die Beweise, dass HELIOS ihn manipuliert hat, und stellt sich gegen Vale.
@@ -286,12 +344,12 @@ Die Reihenfolge verändert die Stadt und die Ressourcen. Voss erkennt durch die 
 
 Gefühl: Verantwortung, Wiedergutmachung, ein großer gemeinsamer Krieg.
 
-### Mission 14 · The Crown
+### Mission 14 · The Crown → neu 18
 Empire State Building · 40–50 Minuten
 
 Die ganze Mission führt nach oben. Aufzüge durch mehrere Realitäten, Kämpfe an der Fassade, Helikopterwracks als schwebende Plattformen, Schwerelosigkeit, Kampf auf der Aussichtsplattform. Oben sieht man alle besuchten Orte: Brooklyn, Chinatown, Broadway, Central Park, Grand Central. Dann hinter dem Riss eine zweite Stadt. Und dahinter eine weitere. Tausende Versionen von New York. Gefühl: absolute Größe und Ehrfurcht.
 
-### Mission 15 · Project Pantheon
+### Mission 15 · Project Pantheon → neu 20
 Unterirdischer Forschungskomplex · 45–55 Minuten
 
 Erst ein modernes Labor, je tiefer, desto fremder. Eine Halle mit zehn leeren Thronen, über jedem das Symbol eines Naturgesetzes. Jeder Ascendant trägt ein Fragment eines ursprünglichen Gottes, die Helden sind mögliche Nachfolger. Vale will alle Fragmente aufnehmen.
@@ -302,14 +360,14 @@ Patch findet einen Weg, die Realitäten zu trennen. Seine Programmierung verlang
 
 Vale aktiviert den Kern. Die Realität bricht zusammen.
 
-### Mission 16 · Genesis
+### Mission 16 · Genesis → neu 20
 Außerhalb der Realität · 50–70 Minuten
 
 **Final Boss · Deus.** Vale als gigantisches Wesen aus schwarzem Glas, weißem Marmor und flüssigem Gold, zehn Ringe hinter dem Kopf, darunter Bruchstücke der Stadt.
 
 - **Phase 1 · Der Mensch:** Verbesserte Varianten bekannter Fähigkeiten: Ballasts Geschwindigkeit, Patchs Konstruktionen, Kairos' Zeitmanipulation. Dazu Funkes Querschläger und Feuerwellen.
 - **Phase 2 · Der Gott:** Die Arena aus schwebenden Teilen aller Karten. Brooklyn Bridge trifft Broadway-Bühne, ein Zug fährt durch den Himmel, Central Parks Wurzeln halten Gebäude zusammen. Die Spieler deaktivieren die Ringe.
-- **Phase 3 · Das Pantheon:** Alle Geretteten greifen ein. Marions Puppen halten einen Abschnitt, Viscos verbindet Plattformen, Kairos stabilisiert die Zeit, die Überlebenden aus Station 9 aktivieren Generatoren, Voss hält die Correctors auf Distanz. Ballast stabilisiert die kinetische Energie, Patch trennt die Realitätsverbindungen. Funke lenkt mit Querschlägern die Energie zwischen den Ringen um. Im Solomodus übernehmen Begleiter die fehlenden Aufgaben.
+- **Phase 3 · Das Pantheon:** Alle Geretteten greifen ein. Marions Puppen halten einen Abschnitt, Viscos verbindet Plattformen, Kairos stabilisiert die Zeit, die Überlebenden aus Feuerwache 9 aktivieren Generatoren, Voss hält die Correctors auf Distanz. Ballast stabilisiert die kinetische Energie, Patch trennt die Realitätsverbindungen. Funke lenkt mit Querschlägern die Energie zwischen den Ringen um. Im Solomodus übernehmen Begleiter die fehlenden Aufgaben.
 
 **Der letzte Moment.** Vale verliert seine Gestalt und sitzt auf dem Boden. Vor ihm erscheint Noah.
 
@@ -339,12 +397,44 @@ Patch empfängt ein Signal: PANTHEON UNIT 01 — REACTIVATED · 11 REMAINING. Di
 - Patch versucht, einen schmelzenden Schneemann zu reparieren.
 - Ballast bringt geretteten Kindern Basketball bei.
 - Funke und Patch wetten, wer mehr Ziele per Querschläger trifft.
-- Funke kocht für Station 9, Patch notiert jedes Rezept (C).
+- Funke kocht in der Feuerwache für alle, Patch notiert jedes Rezept (C).
 - Ballast schläft in einem alten Waggon ein und hört Mia über das Funkgerät zu.
 - Bewohner erkennen die Helden nach Rettungen wieder.
 - Die Bodega aus Mission 02 öffnet später wieder.
-- Gerettete Kinder malen die drei Helden an die Wände von Station 9.
+- Gerettete Kinder malen die drei Helden an die Wände der Feuerwache.
 - Patch versucht, eine Katze als Teammitglied zu registrieren.
+
+## HELIOS in der Welt (Justin, 30.12., Kartenurteil Abschnitt 6)
+
+HELIOS wirkt lange wie ein vertrauenswürdiger Technologiekonzern, dessen Produkte überall in Brooklyn stehen: Lieferwagen („HELIOS – HUMANITY ELEVATED“), Werbetafeln für die Tomorrow Expo, Stromgeneratoren, medizinische Geräte, digitale Stadtpläne, Sicherheitskameras, Ausstellungen, Mitarbeiterzugänge, Sponsoring. Ob HELIOS für die Fracture verantwortlich ist, bleibt lange offen. Daten: `HELIOS_PRAESENZ` und `HELIOS_SPUREN` in `quelle/stadtleben_daten.js`.
+
+**Wie der Verdacht wächst (C).**
+- *Akt I:* HELIOS hilft. In der Feuerwache 9 laufen ein gespendeter HELIOS-Generator und HELIOS-Medikoffer. Patch lobt die Bauqualität. Erste Spuren (überklebte Warnschilder, ein Ausweis, dessen Schicht um 18:41 endet, das Graffiti „THEY KNEW“) haben immer auch eine harmlose Erklärung.
+- *Akt II:* Belastendere Spuren: ein leerer AE-7-Behälter (derselbe Code wie der FIZZ!-Rückruf), Lieferpapiere über Eindämmungseinheiten für AEGIS, datiert eine Woche vor der Fracture, ein HELIOS-Kern in einem AEGIS-Hound.
+- *Akt III:* Mission 09 (Blacksite) und 10 (False Gods) beantworten die Frage.
+
+Jede Spur hat in den Daten eine harmlose und eine belastende Lesart. Funke und Ballast können sie unterschiedlich kommentieren: Funke traut HELIOS nicht, weil AEGIS ihren Kern trägt; Ballast verteidigt den Generator, der die Überlebenden warm hält (C).
+
+⚠ Die Vorgeschichte (Abschnitt 2) nennt HELIOS offen als Auslöser. Im Spiel darf das Intro das deshalb nicht zeigen; die Vorgeschichte wird erst in Akt III sichtbar.
+
+## Cutscenes 01–08 im Abgleich (Justins Konzept vom 30.12.)
+
+Justin hat acht Cutscenes beschrieben (Ingame, animierter Comic, 3D). Hier steht, wo sie in der Kampagne liegen und was angepasst ist. Wo Cutscene und Kampagne sich widersprechen, gilt die Cutscene, weil sie neuer ist; meine Ergänzungen sind mit (C) markiert.
+
+| Nr. | Cutscene | Ort in der Kampagne | Abgleich |
+|---|---|---|---|
+| 01 | The City That Broke (Intro, 60–90 s) | Vor Mission 01 | Passt. Jonas trinkt vor der Feuerwache Kaffee, Ballast fährt, Mia malt, Patch repariert eine Laterne. Das Intro zeigt HELIOS nicht als Schuldigen (siehe HELIOS in der Welt). |
+| 02 | Der verweigerte Befehl (30–45 s) | Mission 02, die Bodega | Ersetzt die bisherige Bodega-Szene. Funk: „Einheit Neun. Rückzug. Der Sektor wird versiegelt.“ – „Da sind noch Menschen drin.“ – „Diese Verluste wurden einkalkuliert.“ – „Nein.“ Die Stimme ist Voss (C). Handschuhe glühen, die Axt entzündet sich, Übergang in die Ego-Sicht; der Spieler schlägt dann selbst die Stahltür auf. Es gibt keinen Eliminierungsbefehl und keinen Schuss der Kameraden mehr; beides war aus dem Missionsbuch und fällt weg. |
+| 03 | Der letzte Zug (Comic, 45–60 s) | Mission 01 | Mia: „Papa, guck mal. Das bist du.“ Ballast zieht die Notbremse, wacht im leeren Waggon auf, die Zeichnung liegt am Boden; danach das Funkgerät „Papa? Wann sind wir da?“ (C). Weil Ballast als Held pausiert ist, kann Mission 01 vorerst ganz als dieser Comic laufen. Das löst die erste Zeile der Tabelle unten. |
+| 04 | Ein Ersatzteil (25–35 s) | Mission 02, nach der Flucht | Neue erste Begegnung mit Patch. Ersetzt den Fahrkartenautomaten. Ort (C): unter einem umgestürzten ORBIT-Wartungswagen am U-Bahn-Eingang der Kreuzung. Der Geschützturm-Witz („Präventive Reparaturen“) wandert in Mission 03. |
+| 05 | Die erste Begegnung mit Ballast (20–30 s) | Mission 02, direkt nach 04 | Ballast schlägt einen AEGIS-Roboter durch eine Ladenfront. „Ist der Zug nach Manhattan schon durch?“ – „Ich glaube, der fliegt gerade über uns.“ Ersetzt „Kannst du schießen?“. Ballast ist hier eine Figur in der Szene, nicht spielbar; das passt zur Pause. Die Rolltor-Stimme aus der Lockdown-Fassung nur mit Funke entfällt. |
+| 06 | Goliath (12–18 s) | Mission 03, Bossauftritt | Passt. Comic-Freeze-Frame „GOLIATH · AEGIS Siege Platform 01“. Das Typenschild im Wrack nennt die HELIOS Defense Division als Hersteller (C), ein frühes Indiz. |
+| 07 | Eine andere Realität (40–60 s) | Neu, Übergang Akt I zu Akt II (C) | Die Kampagne hatte keinen Moment, in dem die Helden erstmals eine stabile Fracture betreten. Vorschlag: nach Mission 04, als Auftakt von „The Lost Ones“. Der andere Jonas in AEGIS-Uniform: „Du bist also derjenige, der zurückgegangen ist.“ (C): In seiner Welt ist Sophie nie verschwunden; er kehrt in Mission 11 (The 473rd) zurück. |
+| 08 | Die Feuerwache (30–45 s) | Nach Mission 03 (C) | Das Team ist gerade entstanden, die Wache wird Zuhause. Patch repariert ein Radio, Ballast hält eine kleine Tasse, Funke sitzt auf dem alten Feuerwehrfahrzeug, normale Musik. Später kann dasselbe Radio Mias Nachricht aus Mission 04 empfangen (C). |
+
+**Reihenfolge in Mission 02:** Transporter → 02 Der verweigerte Befehl → Stahltür und Flucht (Gameplay) → 04 Patch → 05 Ballast → Zuflucht in der Station, danach in der Feuerwache.
+
+**Erste drei in höchster Qualität** (Justins Vorschlag): 01, 02 und 06. Je eine pro Inszenierungsart.
 
 ## Das elfte Signal (aus [prioritaeten.md](../prioritaeten.md), Abschnitt 12)
 
@@ -353,20 +443,20 @@ Ein optionales Mysterium über die ganze Kampagne. Elf versteckte Aether-Frequen
 Anschluss an die Geschichte (C):
 - Die Zahl 11 zieht sich schon durch: elf Sekunden Fracture, „11 REMAINING“ im geheimen Ende, die HELIOS-Hinweise mit `elf: true` in `quelle/stadtleben_geschichten.js` (bisher sechs, für das Signal werden elf gebraucht).
 - In Mission 15 stehen zehn leere Throne für die Naturgesetze. Die Statuenkammer ist ihr älteres Gegenstück: Dort sitzt niemand, dort stehen die drei, die gekommen sind.
-- Die Station sollte erst nach Mission 15 betretbar sein, damit die Throne zuerst gesehen werden.
+- Die Station sollte erst nach der neuen Mission 20 betretbar sein, damit die Throne zuerst gesehen werden.
 - Funkes Statue trägt eine Axt, Ballasts Statue eine Kinderzeichnung in Stein, Patchs Statue einen Schraubenschlüssel. Patch: „Ich bin nicht alt genug für eine Statue.“
 
 Das emotionale Herz ist die ungewöhnliche Familie aus Funke, Ballast und Patch. Am Anfang spielt man wegen der Waffen und des Movements. Am Ende, weil man wissen will, ob Ballast seine Tochter findet und was aus seinen beiden Freunden wird.
 
 ---
 
-## Was ohne spielbaren Ballast und Patch nicht funktioniert
+## Was ohne spielbaren Ballast und Patch nicht funktioniert (alte Nummerierung)
 
 Stand 30.12.2026: Ballast und Patch sind als spielbare Helden pausiert. Die Geschichte braucht sie trotzdem als Figuren auf dem Bildschirm.
 
 | Mission | Problem | Möglicher Ausweg |
 |---|---|---|
-| 01 Eleven Seconds | Ballast ist der einzige spielbare Held. | Zurückstellen oder als nicht spielbare Zwischensequenz zeigen. |
+| 01 Eleven Seconds | Ballast ist der einzige spielbare Held. | Als animierter Comic „Der letzte Zug“ (Cutscene 03) zeigen. |
 | 02 Underground | Spielbar mit Funke. Ballast und Patch erscheinen am Ende. | Braucht beide als Figuren für die Begegnung, sonst endet die Mission vor dem Stationsdach. |
 | 03 Lockdown | „Alle drei“ und freie Heldenwahl. Beim Bus sind zwei von drei Lösungen Ballast und Patch. | Funkes Fluchtweg mit der Axt reicht als Lösung. Begleiter als computergesteuerte Figuren nötig. |
 | 04 Last Stop | Kern ist Ballasts Geschichte, Patch erkennt die Wiederholung. | Funke spielbar möglich, braucht Ballast und Patch als Begleiter. |
@@ -383,4 +473,4 @@ Alle anderen Missionen (05, 06, 07, 09, 11, 12, 13, 14) lassen sich mit Funke al
 
 - [Missionsbuch](genesis-missionen.md), [Report](../../Report.md) und [Anweisungen](../../Anweisungen.md) nennen weiter Ricochet und Ethan Cole. Sie sind hier bewusst nicht geändert.
 - Das Missionsbuch lässt die Tochter namenlos, Justins Fassung nennt sie Mia. Diese Fassung folgt Justin.
-- Funkes Biografie und Fähigkeiten sind seit dem 30.12. festgelegt (helden.md). Offen bleiben: die zwei „Station 9“, Sophies Wohnung (Queens oder Brooklyn) und der Schuss der Kameraden an der Stahltür.
+- Funkes Biografie und Fähigkeiten sind seit dem 30.12. festgelegt (helden.md). Offen bleiben: Sophies Wohnung (Queens oder Brooklyn) und der Platz von Cutscene 07.

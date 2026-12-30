@@ -1,0 +1,30 @@
+{
+ "kartoffel stadt=brooklyn": {
+  "zeichenaufrufe": 294,
+  "dreiecke": 1843563,
+  "partikel": 124,
+  "texturMB": 13,
+  "shaderNachStart": 1
+ },
+ "mittel stadt=brooklyn": {
+  "zeichenaufrufe": 454,
+  "dreiecke": 3286166,
+  "partikel": 579,
+  "texturMB": 81,
+  "shaderNachStart": 1
+ },
+ "niedrig stadt=brooklyn": {
+  "zeichenaufrufe": 427,
+  "dreiecke": 3292634,
+  "partikel": 301,
+  "texturMB": 17,
+  "shaderNachStart": 1
+ },
+ "hoch stadt=brooklyn": {
+  "zeichenaufrufe": 437,
+  "dreiecke": 3304180,
+  "partikel": 616,
+  "texturMB": 135,
+  "shaderNachStart": 1
+ }
+}

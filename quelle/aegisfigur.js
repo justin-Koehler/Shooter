@@ -3,26 +3,31 @@
 // one mesh per joint (plus one glowing one), shared by all robots of a kind. Front is +x, right is +z, like the Blender models.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { hatFigur, figurTeile, plattenShader, FIGUR_ZEIT } from './figuren.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const P = 0xe6e8ea, P2 = 0xb9c0c8, D = 0x2a2d33, S = 0x565e69, O = 0xff7a1f, ROT = 0xf04455, V = 0x5b2a8c, V2 = 0x2e1a52, VL = 0xa45cff;
-const PLATTE = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.12 });
-PLATTE.defines.COMIC_FIGUR = 1;   // dark violet outlines (comic.js)
-const LEUCHT = new THREE.MeshBasicMaterial({ vertexColors: true }); LEUCHT.color.setRGB(2.3, 1.0, 1.9);
+export const PLATTE = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.12 });
+PLATTE.onBeforeCompile = plattenShader; PLATTE.customProgramCacheKey = () => 'platte'; PLATTE.defines.COMIC_FIGUR = 1;   // dark violet outlines (comic.js)
+export const LEUCHT = new THREE.MeshBasicMaterial({ vertexColors: true }); LEUCHT.color.setRGB(2.3, 1.0, 1.9);
 const KALT = 0x9fdcff, SCHWARZ = 0x23262d, RANG = 0xc9a24a;
 const _c = new THREE.Color();
 
+// how finely the parts are built: 0 close up, 1 from 12 m, 2 from 30 m (plain tapered boxes) – same joints, same colours
+let FEIN = 0;
+export const FIGUR_STUFEN = { mittel: 12, fern: 30, faktor: 1 };   // metres; faktor < 1 on weak machines (performance control): simpler figures sooner
+export const figurStufe = (w) => (w > FIGUR_STUFEN.fern * FIGUR_STUFEN.faktor ? 2 : w > FIGUR_STUFEN.mittel * FIGUR_STUFEN.faktor ? 1 : 0);
 // rounded box, tapered: oben / unten = [width factor, depth factor] at the top / bottom
 const kiste = (w, h, d, r = 0.04, oben = null, unten = null) => {
-  const g = new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.01, h / 2.01, d / 2.01)), p = g.attributes.position;
+  const g = FEIN === 2 ? new THREE.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, 2 - FEIN, Math.min(r, w / 2.01, h / 2.01, d / 2.01)), p = g.attributes.position;
   if (oben || unten) {
     for (let i = 0; i < p.count; i++) { const f = p.getY(i) / h + 0.5, a = oben || [1, 1], b = unten || [1, 1]; p.setX(i, p.getX(i) * (b[0] + (a[0] - b[0]) * f)); p.setZ(i, p.getZ(i) * (b[1] + (a[1] - b[1]) * f)); }
     g.computeVertexNormals();
   }
   return g;
 };
-const rohr = (r0, r1, l, n = 14) => new THREE.CylinderGeometry(r1, r0, l, n);
-const kugel = (r, sx = 1, sy = 1, sz = 1) => { const g = new THREE.SphereGeometry(r, 18, 12); g.scale(sx, sy, sz); return g; };
+const rohr = (r0, r1, l, n = 14) => new THREE.CylinderGeometry(r1, r0, l, [n, Math.min(n, 9), 5][FEIN]);
+const kugel = (r, sx = 1, sy = 1, sz = 1) => { const g = new THREE.SphereGeometry(r, [18, 10, 6][FEIN], [12, 7, 4][FEIN]); g.scale(sx, sy, sz); return g; };
 
 // a figure under construction: joints with a parent and a pivot, and the plates on each of them
 class Bau {
@@ -293,22 +298,63 @@ void main() {
   gl_FragColor = vec4( mix( vec3( 0.36, 0.68, 1.0 ), vec3( 1.1, 1.25, 1.4 ), clamp( linie * 0.5 + welle, 0.0, 1.0 ) ), clamp( al, 0.0, 0.9 ) );
 }` });
 
-export function aegisFigur(art) {
-  const F = FERTIG[art] || (FERTIG[art] = BAU[art]()), o = new THREE.Group(), T = o.teil = {};
+// One figure = one skinned mesh for the plates and one for the lamps: every joint is a bone, so 14 joints cost 2 draw calls, not 28
+// (and one in the shadow pass). A joint with visible = false collapses to a point. Only parts with a material of their own stay separate.
+const _m0 = new THREE.Matrix4(), NULL16 = new Float32Array(16);
+function haut(F, licht) {
+  const L = [], namen = Object.keys(F);
+  namen.forEach((n, i) => {
+    const g = licht ? (EIGEN(n) ? null : F[n].licht) : F[n].netz; if (!g) return;
+    const q = g.clone(), z = q.attributes.position.count, si = new Uint16Array(z * 4), sw = new Float32Array(z * 4);
+    for (let v = 0; v < z; v++) { si[v * 4] = i; sw[v * 4] = 1; }
+    q.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); q.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); L.push(q);
+  });
+  if (!L.length) return null;
+  return mergeGeometries(L);
+}
+const GANG = { hound: 1.9, crawler: 4.5, splinter: 2, drifter: 2 };
+const EIGEN = (n) => n === 'energie' || n === 'rippen' || n.startsWith('kern_');
+const HAUT = {}, FREI = {};
+const bauteile = (art, f) => { const K = art + f; if (!FERTIG[K]) { if (hatFigur(art)) FERTIG[K] = figurTeile(art, f); else { FEIN = f; FERTIG[K] = BAU[art](); FEIN = 0; } } return FERTIG[K]; };
+export const hautVon = (art, f) => { const K = art + f; if (!HAUT[K]) { const F = bauteile(art, f); HAUT[K] = { netz: haut(F, false), licht: haut(F, true) }; } return HAUT[K]; };
+// a walk cycle as bone matrices, for the background army (armeebild.js): bilder × joints × 16 numbers
+export function gangBilder(art, bilder) {
+  const o = baueFigur(art), K = o.userData.knochen.bones, D = new Float32Array(bilder * K.length * 16), a = GANG[art] || 2.4;
+  const g = { nr: 0, art, a: { h: 2 }, az: 'marsch', at: 0, atVoll: 1, gang: 0, tempo: 3, leben: 1, sieht: false, kerne: null };
+  for (let f = 0; f < bilder; f++) { g.gang = f / bilder * 6.2832 / a; for (let i = 0; i < 3; i++) o.userData.pose(g, { feuer: 0 }, 1); o.updateMatrixWorld(true); K.forEach((b, i) => b.matrixWorld.toArray(D, (f * K.length + i) * 16)); }
+  o.userData.knochen.dispose(); return { daten: D, knochen: K.length, weg: 6.2832 / a };   // weg: metres per cycle
+}
+const sichtbar = (b, o) => { for (let j = b; j && j !== o; j = j.parent) if (!j.visible) return false; return true; };
+// fallen figures are put away and used again: nothing to build, nothing for the garbage collector
+export function aegisFigur(art) { const L = FREI[art]; if (!L || !L.length) return baueFigur(art); const o = L.pop(); o.userData.zurueck(); return o; }
+export function figurFrei(o) { const a = o.userData.vorrat; if (!a || o.userData.kernMat) return; const L = FREI[a] || (FREI[a] = []); if (L.length < 24 && !L.includes(o)) L.push(o); else if (!L.includes(o)) o.userData.knochen.dispose(); }
+// opt.einzeln: joints as single meshes (for tools that take a figure apart)
+function baueFigur(art) {
+  const F = bauteile(art, 0), o = new THREE.Group(), T = o.teil = {}, knochen = [];
   for (const [n, q] of Object.entries(F)) {
     const j = n === 'wurzel' ? o : new THREE.Group();
     if (j !== o) { j.position.set(...q.p); j.name = n; T[n] = j; (q.eltern === 'wurzel' ? o : T[q.eltern]).add(j); }
-    if (q.netz) { const m = new THREE.Mesh(q.netz, PLATTE); m.castShadow = true; m.receiveShadow = true; j.add(m); }
-    if (q.licht) { const m = n === 'energie' ? new THREE.Mesh(q.licht, o.userData.energie = ENERGIE()) : new THREE.Mesh(q.licht, n === 'rippen' ? (o.userData.rippen = LEUCHT.clone()) : n.startsWith('kern_') ? (o.userData.kernMat || (o.userData.kernMat = new THREE.MeshBasicMaterial({ color: 0xff7a1f }))) : LEUCHT); if (n === 'energie') m.userData.fest = true; j.add(m); }
+    knochen.push(j); j.userData.stuecke = () => [q.netz && new THREE.Mesh(q.netz, PLATTE), q.licht && n !== 'energie' && new THREE.Mesh(q.licht, LEUCHT)].filter(Boolean);   // for the wreck (physikbild.js)
+    if (q.licht && EIGEN(n)) { const m = n === 'energie' ? new THREE.Mesh(q.licht, o.userData.energie = ENERGIE()) : new THREE.Mesh(q.licht, n === 'rippen' ? (o.userData.rippen = LEUCHT.clone()) : n.startsWith('kern_') ? (o.userData.kernMat || (o.userData.kernMat = new THREE.MeshBasicMaterial({ color: 0xff7a1f }))) : LEUCHT); if (n === 'energie') m.userData.fest = true; j.add(m); }
   }
+  const H = hautVon(art, 0), sk = o.userData.knochen = new THREE.Skeleton(knochen, knochen.map(() => _m0));
+  sk.update = function () { const M = this.boneMatrices; this.bones.forEach((b, i) => { if (sichtbar(b, o)) b.matrixWorld.toArray(M, i * 16); else M.set(NULL16, i * 16); }); if (this.boneTexture) this.boneTexture.needsUpdate = true; };
+  const gr = art === 'goliath' ? 5 : 1.9;
+  for (const [g, mat] of [[H.netz, PLATTE], [H.licht, LEUCHT]]) if (g) { const m = new THREE.SkinnedMesh(g, mat); m.bind(sk, _m0); m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, gr / 2, 0), gr); m.castShadow = m.receiveShadow = mat === PLATTE; if (mat === PLATTE) o.userData.haut = m; else o.userData.lampen = m; o.add(m); }
+  o.userData.fein = 0;
+  o.userData.stufe = (f) => { if (f === o.userData.fein) return; o.userData.fein = f; const N = hautVon(art, f); o.userData.haut.geometry = N.netz; if (o.userData.lampen) o.userData.lampen.geometry = N.licht; };
   o.traverse((x) => { if (x.isMesh) x.userData.mat = x.material; });
+  const anfang = knochen.map((j) => j.position.clone());
+  o.userData.vorrat = art;
+  o.userData.zurueck = () => { zus.length = 0; o.userData.ist = {}; o.userData.st = 0; knochen.forEach((j, i) => { if (j !== o) j.position.copy(anfang[i]); j.rotation.set(0, 0, 0); j.scale.set(1, 1, 1); j.visible = true; }); o.traverse((x) => { if (x.isMesh && x.userData.mat) x.material = x.userData.mat; }); };
   o.userData.eigen = true; o.userData.ist = {};
   // flinches and stumbles lie on top of the pose: taken off again before the next one is worked out
   const zus = []; const dazu = (n, x, y, z) => { const j = T[n]; if (!j) return; j.rotation.x += x; j.rotation.y += y; j.rotation.z += z; zus.push([j, x, y, z]); };
   o.userData.pose = (g, b, dt) => {
     for (const [j, x, y, z] of zus) { j.rotation.x -= x; j.rotation.y -= y; j.rotation.z -= z; } zus.length = 0;
-    POSE[art](o, T, g, dt, Math.min(1, 12 * dt), b);
-    if (T.pl_brust) { const da = !(g.a.ruestung && !(g.ruestung > 0) && g.nackt); T.pl_brust.visible = da; T.pl_l.visible = da; }
+    POSE[art](o, T, g, dt, Math.min(1, 12 * dt), b); if (T.staub0) aufwaerts(o, T, g, dt);
+    if (T.extra0) for (let i = 0; i < 3; i++) { const n = g.nr || 0; T['var' + i + '_brust'].visible = T['var' + i + '_l'].visible = n % 3 === i; T['extra' + i].visible = (n * 5 + 1) % 4 === i || (n % 5 === 0 && i === 2); }   // number, aerial, lamp, bag
+    if (T.pl_l) { const da = !(g.a.ruestung && !(g.ruestung > 0) && g.nackt); T.pl_brust.visible = da; T.pl_l.visible = da; }
     if (g.az === 'wankt') { const q = Math.min(1, g.at * 3), z = performance.now() / 95; dazu('rumpf', Math.sin(z) * 0.28 * q, 0, 0.18 * q); dazu('arm_l', -0.9 * q, 0, Math.cos(z) * 0.6 * q); dazu('arm_r', 0.7 * q, 0, -Math.cos(z) * 0.5 * q); dazu('bein_l', 0, 0, Math.sin(z) * 0.35 * q); o.position.y -= 0.06 * q; }
     if (g.staunt > 0) { const q = Math.min(1, g.staunt * 4); dazu('rumpf', 0, 0, 0.28 * q); dazu('kopf', 0, 0, 0.12 * q); dazu('arm_l', -0.9 * q, 0, 0.9 * q); dazu('arm_r', 0.7 * q, 0, 0.5 * q); }   // recoils, arms fly up
     if (g.furcht > 0) { const z = performance.now() / 1000; if (g.duckt) { dazu('kopf', 0, Math.sin(z * 7) * 0.4, -0.35); dazu('rumpf', Math.sin(z * 38) * 0.02, 0, -0.12); } else { dazu('rumpf', 0, 0, -0.3); dazu('arm_l', Math.sin(z * 16) * 0.3 - 0.4, 0, 1.3); dazu('kopf', 0, Math.sin(z * 9) * 0.5, 0.1); } }   // runs with an arm over its head; in cover it trembles and looks around
@@ -340,19 +386,175 @@ function gewehr(o, T, g, k, b, hoch) {
   dreh(o, T, 'arm_r', 0, 0, zielt ? 0.75 : 0.25, k); dreh(o, T, 'unterarm_r', 0.35, 0, zielt ? 1.2 : 1.05, k); dreh(o, T, 'arm_l', -0.5, 0, zielt ? 1.25 : 0.7, k); dreh(o, T, 'unterarm_l', -0.45, 0, zielt ? 0.3 : 0.6, k);
 }
 function glieder(o, T, g, k, n) {
-  const duck = gleit(o, 'duck', g.az === 'ducken' ? 1 : 0, k), luft = g.az === 'sprung', z = performance.now() / 1000 + g.nr, ph = g.gang * 4.5, st = Math.min(1, Math.max(g.tempo / 3, g.az === 'klettern' ? 1 : 0));
-  T.rumpf.position.y += ((n > 3 ? 0.36 : 0.4) - duck * 0.16 + Math.sin(z * 3) * 0.02 - T.rumpf.position.y) * k; dreh(o, T, 'rumpf', 0, luft && n === 3 ? T.rumpf.rotation.y + 1.2 : 0, luft ? 0.3 : -duck * 0.15, k);
-  for (let i = 0; i < n; i++) { const p = ph + (i % 2 ? Math.PI : 0) + i * 0.6; dreh(o, T, 'g' + i, 0, Math.sin(p) * 0.4 * st, luft ? -0.8 : duck * 0.45 + Math.max(0, Math.cos(p)) * 0.4 * st, k); T['g' + i].position.y = 0.02 + Math.sin(z * 2.3 + i * 1.7) * 0.03; }
+  const duck = gleit(o, 'duck', g.az === 'ducken' ? 1 : 0, k), luft = g.az === 'sprung', z = performance.now() / 1000 + g.nr, ph = g.gang * 4.5, st = Math.min(1, Math.max(g.tempo / 3, g.az === 'klettern' || g.az === 'anDecke' ? 1 : 0)), quer = gleit(o, 'quer', g.az === 'klettern' ? g.quer || 0 : 0, k);
+  T.rumpf.position.y += ((n > 3 ? (T.kern ? 0.26 : 0.36) : 0.4) - duck * 0.16 + Math.sin(z * 3) * 0.02 - T.rumpf.position.y) * k; dreh(o, T, 'rumpf', 0, luft && n === 3 ? T.rumpf.rotation.y + 1.2 : quer * Math.PI / 2, luft ? 0.3 : -duck * 0.15, k);
+  for (let i = 0; i < n; i++) { const p = ph + (i % 2 ? Math.PI : 0) + i * 0.6; dreh(o, T, 'g' + i, 0, Math.sin(p) * 0.4 * st, luft ? -0.8 : duck * 0.45 + Math.max(0, Math.cos(p)) * 0.4 * st, k); T['g' + i].position.y = (T.kern ? 0 : n === 3 && hatFigur('splitter') ? -0.04 : 0.02) + Math.sin(z * 2.3 + i * 1.7) * 0.03; }
+  if (T.kern) {   // the modelled Crawler: heart on its back, claws, a mouth that gapes before the leap
+    const auf = luft ? 1 : duck; T.kern.scale.setScalar(1 + Math.max(0, Math.sin(z * 6)) ** 4 * 0.3 + auf * 0.3); dreh(o, T, 'maul_o', 0, 0, auf * 0.6 + Math.sin(z * 4) * 0.05, k); dreh(o, T, 'maul_u', 0, 0, -auf * 0.7, k);
+    if (T.mandibel_l) { const m = 0.22 + Math.max(0, Math.sin(z * 7)) * 0.22 + auf * 0.75; T.mandibel_l.rotation.y = m; T.mandibel_r.rotation.y = -m * 0.9; T.mandibel_l.rotation.x = Math.sin(z * 11) * 0.12 * (1 - auf); }
+    for (const [q, s] of [['kralle_l', -1], ['kralle_r', 1]]) dreh(o, T, q, 0, -s * auf * 0.35, luft ? 0.75 : duck * 0.9 + Math.max(0, Math.sin(ph + s)) * 0.45 * st, k);
+  }
   // on a wall: feet to the wall, head up
   const w = g.wand && g.az !== 'zurWand' ? 1 : 0; o.rotation.z = gleit(o, 'wand', w, Math.min(1, k * 1.5)) * Math.PI / 2; if (w) { o.position.x -= g.wand.nx * g.a.r; o.position.z -= g.wand.nz * g.a.r; }
+  const d = gleit(o, 'decke', g.decke ? 1 : 0, Math.min(1, k * 1.5)); if (d > 0.01) { o.rotation.z += d * Math.PI; o.position.y += d * g.a.h; }   // on a ceiling: upside down
 }
 
+// --- two-bone reach: the hand really holds what it should. ziel and pol (where the elbow points) in the frame of the torso
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _d = new THREE.Vector3(), _e = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _eins = new THREE.Quaternion();
+function greif(T, n, ziel, pol, l2 = 0.32) {
+  const A = T['arm_' + n], U = T['unterarm_' + n], l1 = -U.position.y; _a.copy(ziel).sub(A.position); let l = _a.length(); const max = (l1 + l2) * 0.995; _a.divideScalar(l || 1); l = Math.min(max, Math.max(Math.abs(l1 - l2) + 0.02, l));
+  const ca = (l1 * l1 + l * l - l2 * l2) / (2 * l1 * l), sa = Math.sqrt(Math.max(0, 1 - ca * ca)); _b.copy(pol).addScaledVector(_a, -pol.dot(_a)).normalize();   // the elbow leaves the line towards the pole
+  _d.copy(_a).multiplyScalar(ca).addScaledVector(_b, sa);   // along the upper arm
+  _e.copy(_a).multiplyScalar(l).addScaledVector(_d, -l1); _e.addScaledVector(_d, -_e.dot(_d)).normalize();   // the forearm bends this way: local +x
+  _d.negate(); _b.crossVectors(_e, _d); A.quaternion.setFromRotationMatrix(_m.makeBasis(_e, _d, _b));
+  const w = Math.PI - Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + l2 * l2 - l * l) / (2 * l1 * l2)))); U.rotation.set(0, 0, w);
+}
+// the modelled soldiers: shoulder plates only follow the arm a little, hands on the weapon at grip and fore-end
+const _z = new THREE.Vector3(), _p = new THREE.Vector3(), POL = { r: new THREE.Vector3(-0.35, -1, 0.75), l: new THREE.Vector3(0.1, -1, -0.45) };
+function haende(o, T, griff, vorn, polR = POL.r, polL = POL.l) {
+  T.waffe.updateMatrix(); greif(T, 'r', _z.fromArray(griff).applyMatrix4(T.waffe.matrix), polR); if (vorn) greif(T, 'l', _z.fromArray(vorn).applyMatrix4(T.waffe.matrix), polL);
+  for (const [n, s] of [['r', 1], ['l', -1]]) { const P = T[n === 'l' ? 'pl_l' : 'schulter_r']; if (!P) continue; _p.set(0, -1, 0).applyQuaternion(T['arm_' + n].quaternion); P.rotation.set(s * -0.35 * Math.max(0, _p.z * s), 0, 0.32 * Math.max(0, _p.x)); }
+}
+const lage = (T, k, p, r) => { const W = T.waffe; W.position.x += (p[0] - W.position.x) * k; W.position.y += (p[1] - W.position.y) * k; W.position.z += (p[2] - W.position.z) * k; W.rotation.x += (r[0] - W.rotation.x) * k; W.rotation.y += (r[1] - W.rotation.y) * k; W.rotation.z += (r[2] - W.rotation.z) * k; };
+// a trained stance: left leg forward, right leg back, knees soft; fades out while walking
+const STAND = [['bein_l', 0.34, -0.06], ['schenkel_l', -0.42, 0], ['bein_r', -0.16, 0.1], ['schenkel_r', -0.3, 0]];
+const standAb = (o, T) => { const s = o.userData.st || 0; if (s) for (const [n, z, x] of STAND) { T[n].rotation.z -= z * s; T[n].rotation.x -= x * s; } o.userData.st = 0; };
+function stand(o, T, g, k, tief = 1) {
+  const s = gleit(o, 'stand', (1 - Math.min(1, g.tempo / 1.2)) * tief * (g.duckt ? 0 : 1), k);
+  for (const [n, z, x] of STAND) { T[n].rotation.z += z * s; T[n].rotation.x += x * s; } o.userData.st = s; o.position.y -= s * 0.035;
+  for (const n of ['l', 'r']) T['fuss_' + n].rotation.z = Math.max(-0.5, Math.min(0.9, -(T['bein_' + n].rotation.z + T['schenkel_' + n].rotation.z) * 0.92));   // the soles stay on the ground
+  return s;
+}
+
+// a leg that finds its foothold: paw (x, y) as seen from the hip; the bend stays on the side it was modelled
+const BEINE = { vl: [[-0.13, -0.225], [0.085, -0.345]], hl: [[0.095, -0.215], [-0.15, -0.37]] }; BEINE.vr = BEINE.vl; BEINE.hr = BEINE.hl;
+function lauf(T, n, x, y) {
+  const [u, f] = BEINE[n], a = Math.hypot(...u), b = Math.hypot(...f), l = Math.min((a + b) * 0.998, Math.max(Math.abs(a - b) + 0.03, Math.hypot(x, y))), w = Math.atan2(y, x), s = Math.sign(u[0] * f[1] - u[1] * f[0]);
+  const wu = w - s * Math.acos(Math.max(-1, Math.min(1, (a * a + l * l - b * b) / (2 * a * l)))), wf = Math.atan2(y - Math.sin(wu) * a, x - Math.cos(wu) * a), r = wu - Math.atan2(u[1], u[0]), nor = (q) => Math.atan2(Math.sin(q), Math.cos(q));
+  T['bein_' + n].rotation.z = nor(r); T['fuss_' + n].rotation.z = nor(wf - Math.atan2(f[1], f[0]) - r);
+}
+// Goliath's three states: intact; shoulder plate and the shield's outer side gone; reactor bare, eye half blind, pistons red hot
+function schaeden(T, B) {
+  const p = B ? B.phase : 1, z = performance.now() / 1000, zu = B ? B.teile.schild : 1;
+  T.sch_r.visible = T.flanke.visible = p < 2; T.riss_rumpf.visible = p > 1; T.schild_a.visible = p < 2 && zu > 300;
+  T.pl_brust.visible = p < 3; T.glut_rumpf.visible = p > 2; T.kopf_licht.visible = p < 3 || Math.sin(z * 13) + Math.sin(z * 31) > 0.9;
+  for (const n of ['glut_bl', 'glut_br', 'glut_kl', 'glut_kr']) if (T[n]) T[n].visible = p > 2;
+}
+// Hollow: splinters climb against gravity; what floats beside the body follows its turns a moment late
+function aufwaerts(o, T, g, dt) {
+  const z = performance.now() / 1000, u = o.userData, dreh = o.rotation.y - (u.altGier ?? o.rotation.y); FIGUR_ZEIT.value = z % 1000; u.altGier = o.rotation.y;
+  u.nach = Math.max(-1.2, Math.min(1.2, (u.nach || 0) - Math.atan2(Math.sin(dreh), Math.cos(dreh)))) * Math.exp(-3.2 * dt);
+  for (let i = 0; i < 3; i++) { const t = (z * 0.22 + i / 3 + g.nr * 0.17) % 1, j = T['staub' + i]; j.position.y = 0.1 + t * (g.a.h || 1.5); j.rotation.y = z * 0.4 + i * 2 + u.nach; j.scale.setScalar(Math.sin(Math.PI * t)); }
+  for (const n of NACHZUG) if (T[n]) { const j = T[n]; j.rotation.y += u.nach - (j.userData.nach || 0); j.userData.nach = u.nach; }
+}
+const NACHZUG = ['scherben', 'bahn0', 'bahn1', 'fetzen', 'wange', 'kinn'];
+// Splinter: floats, two rings of fragments at their own pace; opens like a blossom for the blow; with every core a third of the shell is gone
+const DRITTEL = [[0.35, 0.8, 0], [0.45, -0.25, -0.8], [0.4, -0.1, 0.9]];
+function kristall(o, T, g, dt, k) {
+  const z = performance.now() / 1000 + g.nr, st = Math.min(1, g.tempo / 1.5), f = fort(g), hieb = g.az === 'hieb', erh = g.az === 'erholung', eng = hieb && f < 0.72, platzt = (hieb && !eng) || (erh && f < 0.3), auf = gleit(o, 'auf', eng ? -0.55 * Math.min(1, f * 2.2) : platzt ? 1.5 : erh ? 0.25 : 0, platzt ? Math.min(1, k * 4) : k * 1.4);   // draws everything in, then bursts
+  o.position.y += Math.sin(z * 1.7) * 0.05 + (hieb ? 0.18 * f : erh ? -0.12 : 0); dreh(o, T, 'rumpf', Math.sin(z * 1.1) * 0.06, hieb ? Math.sin(z * 30) * 0.03 : Math.sin(z * 0.6) * 0.12, -0.14 * st + (hieb ? 0.25 * f : erh ? -0.5 : 0), k);
+  T.bahn0.rotation.y += dt * (0.35 + Math.abs(auf) * 6); T.bahn1.rotation.y -= dt * (0.55 + Math.abs(auf) * 4); T.bahn0.scale.setScalar(1 + auf * 0.6); T.bahn1.scale.setScalar(1 + auf * 0.45);
+  if (T.herz) { const p = Math.pow(Math.max(0, Math.sin(z * (hieb ? 11 : 3.1))), 6); T.herz.scale.setScalar((erh ? 0.6 : 1) * (0.86 + p * 0.3 + (eng ? f * 0.5 : 0))); } T.bahn0.rotation.z = Math.sin(z * 0.7) * 0.2;
+  for (let i = 0; i < 3; i++) {
+    const da = !g.kerne || g.kerne[i] > 0, [x, y, q] = DRITTEL[i], a = Math.max(auf, -0.3) * 0.24 + Math.sin(z * 2 + i * 2.1) * 0.008; T['schale' + i].visible = T['zelle' + i].visible = da; if (!da) continue;
+    T['schale' + i].position.set(x * a, y * a, q * a); T['zelle' + i].scale.setScalar(1 + Math.sin(z * 5 + i * 2) * 0.08 + auf * 0.25);
+  }
+}
+// Screamer: with its breath the whole body opens: jaw, face, ribs; three rows of teeth turn against each other, light falls into the throat
+function maul(o, T, g, dt, k) {
+  const z = performance.now() / 1000 + g.nr, l = g.az === 'laden', f = l ? fort(g) : 0, s = g.az === 'gestoert', auf = gleit(o, 'auf', s ? -0.12 : l ? 0.25 + 0.75 * f : 0.05 + Math.sin(z * 1.4) * 0.05, k), a = Math.max(0, auf), zuck = l ? Math.sin(z * 43) * 0.02 * f : 0;
+  // it hangs still, then twitches: never a smooth movement
+  const ruck = Math.sin(z * 0.7) + Math.sin(z * 2.3) > 1.55 ? Math.sin(z * 37) * 0.09 : 0;
+  dreh(o, T, 'rumpf', s ? Math.sin(z * 14) * 0.3 : Math.sin(z * 0.9) * 0.05, 0, l ? 0.22 * f : -0.06 - Math.min(0.3, g.tempo * 0.05), k); dreh(o, T, 'trichter', ruck + zuck, 0, l ? 0.12 * f : Math.sin(z * 0.6) * 0.06, k * 0.7); T.trichter.position.y = 0.33 + Math.sin(z * 1.3) * 0.03;
+  for (let i = 0; i < 6; i++) { const j = T['ring' + i], p = j.userData.p0 || (j.userData.p0 = j.position.clone()), n = Math.hypot(p.y, p.z), y = p.y / n, q = p.z / n, w = auf * (0.75 + (i * 5 % 3) * 0.12) + zuck, r = 1 + auf * 0.30 + Math.sin(z * 1.1 + i * 1.7) * 0.015; j.rotation.set(0, q * w, -y * w); j.position.set(p.x, p.y * r, p.z * r); }
+  for (let i = 0; i < 3; i++) {
+    const j = T['zahn' + i], p = j.userData.p0 || (j.userData.p0 = j.position.clone()); j.rotation.x += dt * (i % 2 ? -1 : 1) * (0.35 + i * 0.2 + 7 * f); j.scale.set(1, 1 + a * 0.22, 1 + a * 0.22); j.position.x = p.x + Math.sin(z * 1.9 - i * 0.9) * 0.015 + a * (0.09 - i * 0.02);
+    const t = (z * (0.3 + 1.1 * f) + i / 3) % 1; T['sog' + i].position.x = 0.04 - t * 0.40; T['sog' + i].scale.setScalar(Math.max(0.02, (1 - t) * (1 + a * 0.2))); T['sog' + i].rotation.x = i * 2 + t * 1.5;
+  }
+  const b = (n, x, y, q, rx, ry, rz) => { const j = T[n], p = j.userData.p0 || (j.userData.p0 = j.position.clone()), h = Math.sin(z * 0.8 + x * 9 + q * 20) * 0.012; j.position.set(p.x + x * a, p.y + y * a + h, p.z + q * a); dreh(o, T, n, rx * a, ry * a + (j.userData.nach || 0), rz * a, k); };
+  b('gesicht', 0.05, 0.16, -0.16, -0.35, 0, 0.55); b('gesicht_r', 0.03, 0.20, 0.14, 0.4, 0, 0.45); b('wange', 0.10, 0, 0, 0, 0, 0); b('kinn', 0.06, -0.24, 0, 0, 0, -0.6);
+  dreh(o, T, 'rippe_l', 0, 0.06 + Math.sin(z * 1.4) * 0.05 + a * 0.95, 0, k); dreh(o, T, 'rippe_r', 0, -0.06 - Math.sin(z * 1.4) * 0.05 - a * 0.95, 0, k);
+  dreh(o, T, 'arm_l', -0.12 - 1.5 * f, 0, 0.12 + 0.5 * f + Math.sin(z * 0.9) * 0.06, k); dreh(o, T, 'arm_r', 0.12 + 1.5 * f, 0, 0.12 + 0.5 * f + Math.sin(z * 0.9 + 1) * 0.06, k); T.fetzen.rotation.x = Math.sin(z * 1.6) * 0.1; T.fetzen.rotation.y = z * 0.25 % 6.283 + (T.fetzen.userData.nach || 0);
+}
+function rennhund(o, T, g, dt, k, duck, luft) {
+  const st = g.starr > 0 || luft ? 0 : Math.min(1, g.tempo / 4), ph = g.gang * 1.9, z = performance.now() / 1000 + g.nr, atem = (1 - st) * Math.sin(z * 2.6) * 0.006, sp = gleit(o, 'luft', luft ? 1 : 0, k), a = Math.min(1, st * 1.4), tief = duck * 0.215 + (g.starr > 0 ? 0.2 : 0) + st * 0.04;
+  o.position.y += Math.abs(Math.sin(ph)) * 0.05 * st - tief + atem;
+  dreh(o, T, 'rumpf', 0, 0, luft ? Math.max(-0.5, Math.min(0.5, g.k.vy * 0.07)) : -duck * 0.1 + Math.sin(ph * 2) * 0.07 * st, k); const nr = T.rumpf.rotation.z;
+  dreh(o, T, 'kopf', 0, duck || st > 0.3 ? 0 : Math.sin(z * 0.8) * 0.4, duck * 0.26 + (luft ? 0.1 : 0) - nr * 0.6 - st * 0.1, k); if (duck > 0.4) { T.kopf.rotation.y += Math.round(Math.sin(z * 5) * 2) * 0.02; T.kopf.rotation.x = Math.sin(z * 31) * 0.02; }   // locks on: tiny mechanical corrections
+  dreh(o, T, 'kiefer', 0, 0, luft ? -0.7 : -0.12 - duck * 0.32 + Math.sin(z * 9) * 0.03 * duck, k); dreh(o, T, 'schwanz', 0, Math.sin(z * (3 + st * 9)) * (0.25 + 0.2 * st), duck * 0.7 - sp * 0.4, k);
+  T.panzer.position.y = gleit(o, 'panzer', Math.max(st * 0.6, duck) * 0.03, k);   // the back plates lift: pistons at work
+  for (const [n, p] of [['vl', 0], ['vr', 0.7], ['hl', Math.PI], ['hr', Math.PI + 0.7]]) {
+    const [u, f] = BEINE[n], v = n[0] === 'v', x = u[0] + f[0], y = u[1] + f[1], q = ph + p, hy = (v ? 0.27 : -0.345) * nr;   // hy: the hip moves up and down as the body pitches
+    lauf(T, n, x * (1 - sp) + Math.cos(q) * 0.19 * a + sp * (v ? 0.3 : -0.34) + duck * (v ? 0.09 : 0.05), Math.min(-0.12, y * (1 - sp * 0.45) + tief - hy + Math.max(0, -Math.sin(q)) * 0.13 * a));
+  }
+}
+
+// --- the modelled units: each has its own way to stand
+const uhr = () => performance.now() / 1000;
+function gang(o, T, g, k, schritt, duck, tief = 1) { standAb(o, T); o.position.y += gehen(o, T, g, k, schritt, duck) - duck * 0.42; stand(o, T, g, k, tief); }
+const umschau = (g, v = 0.35) => Math.sin(uhr() * 0.43 + g.nr * 2) * v * (1 - Math.min(1, g.tempo / 2));
+const _h = new THREE.Vector3(), AUSSEN = { r: new THREE.Vector3(-0.5, -1, 1.1), l: new THREE.Vector3(-0.2, -1, -1.1) };
+const EINHEIT = {
+  bulwark(o, T, g, dt, k, b) {
+    const zielt = g.az === 'zielen' || g.az === 'salve', bruch = g.az === 'gebrochen', offen = g.az === 'offen' || bruch, stoss = g.az === 'stossen', atem = Math.sin(uhr() * 1.1 + g.nr) * 0.01;
+    gang(o, T, g, k, 2.1, bruch ? 0.35 : 0.08); for (const [n, s] of [['l', -1], ['r', 1]]) T['bein_' + n].rotation.x += (-s * 0.1 - T['bein_' + n].rotation.x) * k;
+    dreh(o, T, 'rumpf', 0, stoss ? 0.5 : zielt ? -0.25 : 0.1, bruch ? 0.22 + Math.sin(uhr() * 11) * 0.04 : stoss ? 0.1 : -0.14, k); dreh(o, T, 'kopf', 0, -T.rumpf.rotation.y * 0.8, bruch ? 0.4 : 0.08, k);
+    const S = T.schild, soll = stoss ? [0.26, 0.04, -0.14] : g.az === 'offen' ? [0.6, -0.08, -0.36] : bruch ? [0.32, -0.3, -0.62] : zielt ? [0.32, 0.02, -0.46] : [0.42, 0.0, -0.04];
+    S.position.x += (soll[0] - S.position.x) * k; S.position.y += (soll[1] + atem - S.position.y) * k; S.position.z += (soll[2] - S.position.z) * k;
+    dreh(o, T, 'schild', 0, (zielt ? 0.75 : offen ? 0.7 : 0) - T.rumpf.rotation.y * 0.5, bruch ? -0.5 : -T.rumpf.rotation.z, k); S.visible = g.schirm !== 0;
+    { const u = o.userData.energie.uniforms; u.uZeit.value = uhr() % 100; u.uSchlag.value = g.schildBlitz > 0.11 && u.uSchlag.value > 0.08 ? 0 : u.uSchlag.value + dt; const r = (g.schirm ?? g.a.schirm) / g.a.schirm; u.uRest.value = r * (bruch ? 0.3 : 1); T.energie.visible = r > 0.35 || Math.sin(uhr() * 23) + Math.sin(uhr() * 9) > 0.7; } if (g.schildBlitz > 0) S.position.x -= 0.05;   // the wings fail first
+    lage(T, k, zielt ? [0.4 - (b.feuer > 0 ? 0.04 : 0), 0.4, 0.4] : [0.22, 0.12, 0.5], zielt ? [0, 0.25, nick(g) - T.rumpf.rotation.z] : [0, 0.1, -0.7]); haende(o, T, [-0.045, -0.1, 0], null, AUSSEN.r);
+    S.updateMatrix(); if (S.visible) greif(T, 'l', _h.set(-0.1, 0.12, 0).applyMatrix4(S.matrix), AUSSEN.l); else { T.arm_l.quaternion.slerp(_eins, k); T.unterarm_l.rotation.z += (0.7 - T.unterarm_l.rotation.z) * k; }
+  },
+  engineer(o, T, g, dt, k) {
+    const duck = gleit(o, 'duck', g.duckt || g.az === 'aufstellen' ? 1 : 0, k), rep = g.az === 'reparieren' || g.az === 'wecken', stoer = g.az === 'gestoert', bau = g.az === 'aufstellen', z = uhr() + g.nr;
+    gang(o, T, g, k, 2.4, duck); dreh(o, T, 'rumpf', 0, rep ? -0.2 : 0, stoer ? 0.2 : bau ? -0.5 : -0.24, k); dreh(o, T, 'kopf', Math.sin(z * 0.9) * 0.12, stoer ? Math.sin(z * 14) * 0.3 : umschau(g, 0.5), 0.22, k);
+    lage(T, k, rep ? [0.34, 0.3, 0.12] : [0.24, 0.08, 0.14], [0, rep ? 0.2 : 0.5, rep ? 0.2 : -0.35]); haende(o, T, [-0.02, -0.08, 0], stoer ? null : [0.1, -0.03, -0.02]); if (stoer) { T.arm_l.quaternion.slerp(_eins, k); T.unterarm_l.rotation.z += (1.4 - T.unterarm_l.rotation.z) * k; }
+    // the two arms on the pack work on their own
+    const a = rep || bau ? 1 : 0; dreh(o, T, 'kran_r', 0, -0.2, a ? -0.75 + Math.sin(z * 5) * 0.1 : 0.15 + Math.sin(z * 0.8) * 0.08, k); dreh(o, T, 'greif_r', 0, a ? 0.25 + Math.sin(z * 7) * 0.15 : 0.1, a ? -0.35 + Math.sin(z * 6) * 0.2 : 0.1 + Math.sin(z) * 0.1, k);
+    dreh(o, T, 'kran_l', 0, 0.2, a ? -0.65 + Math.sin(z * 4 + 1) * 0.1 : 0.05 + Math.sin(z * 0.7 + 2) * 0.08, k); dreh(o, T, 'greif_l', 0, a ? -0.25 : Math.sin(z * 0.5) * 0.4, a ? -0.4 + Math.sin(z * 5 + 2) * 0.2 : -0.25 + Math.sin(z * 1.3) * 0.12, k);
+  },
+  marksman(o, T, g, dt, k, b) {
+    const seil = g.az === 'seil', zielt = g.az === 'zielen' || g.az === 'salve', duck = gleit(o, 'duck', g.duckt ? 1 : 0, k), z = gleit(o, 'zielt', zielt ? 1 : 0, k), w = zielt ? nick(g) : 0, atem = Math.sin(uhr() * 0.9 + g.nr) * 0.008 * (1 - z), r = b.feuer > 0 ? 0.07 : 0;
+    gang(o, T, g, k, 2.4, duck, 1.1); dreh(o, T, 'rumpf', 0, -0.42 * z - 0.12, w * z - 0.05 - 0.1 * z - duck * 0.1 + (r ? 0.05 : 0) + atem, k); dreh(o, T, 'kopf', -0.16 * z, 0.42 * z + 0.12 + (zielt ? 0 : umschau(g)), zielt ? 0.08 : 0.05, k);   // the eye docks to the scope
+    lage(T, k, zielt ? [0.32 - r, 0.485, 0.075] : [0.18, 0.2 + atem * 2, 0.12], zielt ? [0, 0.42, 0.14] : [0.2, 0.7, 0.62]); haende(o, T, [-0.05, -0.085, 0], seil ? null : [0.3, -0.02, 0]);
+    dreh(o, T, 'umhang', Math.sin(uhr() * 1.3 + g.nr) * 0.03, 0, -0.04 - Math.min(0.5, g.tempo * 0.07) - (seil ? 0.7 : 0) + Math.sin(uhr() * 2.5 + g.nr) * 0.03, k);
+    if (seil) { greif(T, 'l', _h.set(0.12, 1.1, -0.2), AUSSEN.l); dreh(o, T, 'bein_l', 0, 0, 0.7, k); dreh(o, T, 'schenkel_l', 0, 0, -1.1, k); }
+  },
+  breacher(o, T, g, dt, k, b) {
+    const f = fort(g), an = g.az === 'anlauf', st = g.az === 'sturm', leg = g.az === 'anlegen', luft = g.az === 'lueften', z = uhr() + g.nr;
+    gang(o, T, g, k, st ? 1.5 : 1.9, an ? 0.35 * f : luft ? 0.2 : 0.05); dreh(o, T, 'rumpf', 0, an || st ? -0.6 : leg ? -0.2 : 0, an ? -0.5 * f : st ? -0.6 : luft ? -0.32 + Math.sin(z * 5) * 0.05 : leg ? -0.1 : -0.2 + Math.sin(z) * 0.012, k); dreh(o, T, 'kopf', 0, an || st ? 0.5 : leg ? 0.2 : umschau(g, 0.25), an || st ? 0.35 : luft ? -0.3 : 0.16, k);
+    const rk = b.feuer > 0 ? 0.35 : 0; T.arm_r.rotation.x = T.unterarm_r.rotation.x = T.unterarm_r.rotation.y = 0; dreh(o, T, 'arm_r', 0.16, leg ? 0.2 : 0, (leg ? -0.15 : luft ? 0.35 : an || st ? -0.9 : -0.12) - rk * 0.5, k); dreh(o, T, 'unterarm_r', 0, 0, (leg ? 1.72 + nick(g) * 0.8 - T.rumpf.rotation.z : luft ? 1.9 : an || st ? 1.2 : 0.75) + rk, k);
+    dreh(o, T, 'arm_l', -0.22 - (st ? 0.2 : 0), 0, st ? 0.9 : leg ? 0.5 : 0.12 - Math.sin(g.gang * 1.9) * 0.3 * Math.min(1, g.tempo / 2.5), k); dreh(o, T, 'unterarm_l', 0, 0, st ? 1.3 : leg ? 1.1 : 0.55, k);
+    const auf = gleit(o, 'deckel', leg || an || luft ? 1 : 0, k * 0.8); T.deckel_l.rotation.x = auf * 0.75; T.deckel_r.rotation.x = -auf * 0.75;   // the shoulders open: attack ahead
+    const h = luft ? 2.4 : 0.25 + 0.4 * (g.schuesse || 0); o.userData.rippen.color.setRGB(h, h * 0.42, h * 0.12); T.rippen.position.x = 0.125 + (luft ? 0.05 : 0);
+  },
+  commander(o, T, g, dt, k, b) {
+    const bef = g.az === 'befehl', ruf = g.az === 'rufen', zielt = g.az === 'zielen' || g.az === 'salve', duck = gleit(o, 'duck', g.duckt ? 1 : 0, k), z = uhr() + g.nr;
+    gang(o, T, g, k, 2.3, duck, zielt ? 0.9 : 0.25); dreh(o, T, 'rumpf', 0, bef ? -0.3 : zielt ? 0.35 : 0, zielt ? nick(g) : 0.04 + Math.sin(z * 0.9) * 0.01, k); dreh(o, T, 'kopf', 0, zielt ? -0.35 : bef ? 0.2 : umschau(g), ruf ? -0.35 : -0.02, k);
+    dreh(o, T, 'umhang', Math.sin(z * 1.1) * 0.02, 0, -0.03 - Math.min(0.4, g.tempo * 0.07) - duck * 0.7, k);
+    lage(T, k, zielt ? [0.5 - (b.feuer > 0 ? 0.05 : 0), 0.52, 0.12] : bef ? [0.45, 0.62, 0.3] : [0.06, -0.06, 0.31], zielt ? [0, -0.35, 0] : bef ? [0, -0.1, 0.35] : [0, 0, -1.35]); haende(o, T, [-0.03, -0.055, 0], null, AUSSEN.r);
+    dreh(o, T, 'arm_l', ruf || bef ? -0.35 : -0.08, 0, ruf || bef ? 0.65 : -0.1 + Math.sin(g.gang * 2.3) * 0.25 * Math.min(1, g.tempo / 2.5), k); dreh(o, T, 'unterarm_l', 0, ruf || bef ? 0.3 : 0, ruf || bef ? 1.45 : 0.3, k);
+    T.holo.visible = ruf || bef; if (T.holo.visible) T.holo.scale.setScalar(Math.min(1, fort(g) * 5) * (0.95 + Math.random() * 0.08));
+    T.drohne.position.set(-0.1 + Math.sin(z * 0.7) * 0.08, 0.86 + Math.sin(z * 1.9) * 0.04, -0.44 + Math.cos(z * 0.5) * 0.06); T.drohne.rotation.y = Math.sin(z * 0.8) * 0.7;
+  },
+  warden(o, T, g, dt, k, b) {
+    const zielt = g.az === 'zielen' || g.az === 'salve', an = !(g.generator <= 0) && !(g.starr > 0), z = uhr() + g.nr, r = b.feuer > 0 ? 0.06 : 0;
+    gang(o, T, g, k, 2.0, 0.04, 0.6); dreh(o, T, 'rumpf', Math.sin(g.gang * 2) * 0.05 * Math.min(1, g.tempo / 2), zielt ? 0.25 : 0, zielt ? nick(g) - 0.04 : -0.08 + Math.sin(z * 0.8) * 0.012, k); dreh(o, T, 'kopf', 0, zielt ? -0.25 : umschau(g, 0.6), 0.08, k);
+    lage(T, k, zielt ? [0.62 - r, 0.5, 0.42] : [0.42, 0.12, 0.66], zielt ? [0, -0.25, 0] : [0, 0.15, -0.5]); haende(o, T, [-0.05, -0.17, 0], null, AUSSEN.r); dreh(o, T, 'arm_l', -0.22, 0, 0.1 - Math.sin(g.gang * 2) * 0.25 * Math.min(1, g.tempo / 2.5), k); dreh(o, T, 'unterarm_l', 0, 0, 0.6, k);
+    T.generator.scale.setScalar(an ? 1 + Math.sin(z * 6) * 0.06 : 0.45); T.generator.visible = an || Math.random() < 0.15;
+    const auf = gleit(o, 'fluegel', an && g.zustand === 'jagt' ? 1 : 0, k * 0.5);   // the projectors: folded on the back, a cross when the field is up, limp when it is dead
+    for (let i = 0; i < 4; i++) { const sz = i % 2 ? 1 : -1, oben = i < 2; T['fluegel' + i].rotation.x = sz * (oben ? 0.1 + 0.72 * auf : 3.05 - 0.75 * auf) + (an ? Math.sin(z * 2 + i) * 0.03 * auf : 0); T['fluegel' + i].rotation.z = -0.12 * auf + (an ? 0 : 0.35); }
+  },
+};
 const POSE = {
   marksman(o, T, g, dt, k, b) {
+    if (T.schulter_r) return EINHEIT.marksman(o, T, g, dt, k, b);
     const seil = g.az === 'seil'; gewehr(o, T, g, k, b, 0.44); dreh(o, T, 'umhang', 0, 0, -0.08 - Math.min(0.5, g.tempo * 0.07) - (seil ? 0.7 : 0) + Math.sin(performance.now() / 400 + g.nr) * 0.04, k);
     if (seil) { dreh(o, T, 'arm_l', 0, 0, 2.7, k); dreh(o, T, 'unterarm_l', 0, 0, 0.1, k); dreh(o, T, 'bein_l', 0, 0, 0.7, k); dreh(o, T, 'schenkel_l', 0, 0, -1.1, k); }
   },
   breacher(o, T, g, dt, k, b) {
+    if (T.schulter_r) return EINHEIT.breacher(o, T, g, dt, k, b);
     const f = fort(g), an = g.az === 'anlauf', st = g.az === 'sturm', leg = g.az === 'anlegen', luft = g.az === 'lueften';
     o.position.y += gehen(o, T, g, k, st ? 1.5 : 1.9, an ? 0.35 * f : luft ? 0.2 : 0.05) - (an ? 0.12 * f : luft ? 0.06 : 0);
     dreh(o, T, 'rumpf', 0, an || st ? -0.6 : 0, an ? -0.45 * f : st ? -0.6 : luft ? -0.3 + Math.sin(performance.now() / 200) * 0.05 : leg ? 0.05 : -0.1, k); dreh(o, T, 'kopf', 0, an || st ? 0.5 : 0, an || st ? 0.35 : luft ? -0.3 : 0, k);
@@ -361,16 +563,18 @@ const POSE = {
     const h = luft ? 2.4 : 0.25 + 0.4 * (g.schuesse || 0); o.userData.rippen.color.setRGB(h, h * 0.75, h * 0.6); if (T.rippen) T.rippen.position.y = 0.13 + (luft ? 0.06 : 0);
   },
   commander(o, T, g, dt, k, b) {
+    if (T.schulter_r) return EINHEIT.commander(o, T, g, dt, k, b);
     const bef = g.az === 'befehl', ruf = g.az === 'rufen', zielt = g.az === 'zielen' || g.az === 'salve', duck = gleit(o, 'duck', g.duckt ? 1 : 0, k);
     o.position.y += gehen(o, T, g, k, 2.3, duck) - duck * 0.42; dreh(o, T, 'rumpf', 0, bef ? -0.3 : 0, zielt ? nick(g) : 0.03, k); dreh(o, T, 'kopf', 0, 0, ruf ? -0.35 : 0, k); dreh(o, T, 'umhang', 0, 0, -0.05 - Math.min(0.5, g.tempo * 0.08), k);
     T.waffe.position.y += ((zielt ? 0.46 : 0.02) - T.waffe.position.y) * k; dreh(o, T, 'waffe', 0, 0, zielt ? 0 : -1.2, k);
     dreh(o, T, 'arm_r', 0, 0, zielt ? 1.45 : bef ? 1.9 : 0.05, k); dreh(o, T, 'unterarm_r', 0, 0, zielt || bef ? 0.1 : 0.35, k);   // points where they should go
     dreh(o, T, 'arm_l', ruf || bef ? -0.3 : 0, 0, ruf || bef ? 0.7 : 0.1, k); dreh(o, T, 'unterarm_l', 0, 0, ruf || bef ? 1.4 : 0.3, k); T.holo.visible = ruf || bef; if (T.holo.visible) T.holo.scale.setScalar(Math.min(1, fort(g) * 5) * (0.95 + Math.random() * 0.08));
   },
-  warden(o, T, g, dt, k, b) { gewehr(o, T, g, k, b, 0.42); const an = !(g.generator <= 0) && !(g.starr > 0); T.generator.scale.setScalar(an ? 1 + Math.sin(performance.now() / 160) * 0.06 : 0.45); T.generator.visible = an || Math.random() < 0.15; },
+  warden(o, T, g, dt, k, b) { if (T.schulter_r) return EINHEIT.warden(o, T, g, dt, k, b); gewehr(o, T, g, k, b, 0.42); const an = !(g.generator <= 0) && !(g.starr > 0); T.generator.scale.setScalar(an ? 1 + Math.sin(performance.now() / 160) * 0.06 : 0.45); T.generator.visible = an || Math.random() < 0.15; },
   crawler(o, T, g, dt, k) { glieder(o, T, g, k, 6); },
   splitter(o, T, g, dt, k) { glieder(o, T, g, k, 3); },
   splinter(o, T, g, dt, k) {
+    if (T.schale0) return kristall(o, T, g, dt, k);
     const z = performance.now() / 1000 + g.nr, ph = g.gang * 2, st = Math.min(1, g.tempo / 1.5), f = fort(g), hieb = g.az === 'hieb', erh = g.az === 'erholung';
     o.position.y += Math.abs(Math.sin(ph)) * 0.05 * st; dreh(o, T, 'rumpf', Math.sin(ph) * 0.12 * st, 0, hieb ? 0.3 * f : erh ? -0.35 : -0.05, k); T.rumpf.scale.setScalar(1 + Math.sin(z * 2.4) * 0.02);
     dreh(o, T, 'bein_l', 0, 0, Math.sin(ph) * 0.45 * st, k); dreh(o, T, 'bein_r', 0, 0, -Math.sin(ph) * 0.45 * st, k);
@@ -378,14 +582,20 @@ const POSE = {
     for (let i = 0; i < 3; i++) { const q = !g.kerne || g.kerne[i] > 0; T['zelle' + i].visible = q; if (q) T['zelle' + i].scale.setScalar(1 + Math.sin(z * 5 + i * 2) * 0.1); }
   },
   screamer(o, T, g, dt, k) {
+    if (T.ring0) return maul(o, T, g, dt, k);
     const z = performance.now() / 1000 + g.nr, l = g.az === 'laden', f = l ? fort(g) : 0, s = g.az === 'gestoert';
     dreh(o, T, 'rumpf', s ? Math.sin(z * 14) * 0.3 : 0, 0, l ? 0.35 * f : -0.1 - Math.min(0.3, g.tempo * 0.05), k); T.trichter.scale.setScalar(gleit(o, 'auf', s ? 0.7 : 1 + 0.45 * f, k) + (l ? Math.sin(z * 50) * 0.03 * f : 0));
     for (let i = 0; i < 3; i++) { T['maske' + i].rotation.x += dt * (i % 2 ? -1 : 1) * (0.5 + 9 * f); T['maske' + i].position.x = [0.42, 0.3, 0.18][i] + 0.22 * f * (3 - i) / 3; }
     dreh(o, T, 'arm_l', -0.3 - 1.2 * f, 0, 0.2, k); dreh(o, T, 'arm_r', 0.3 + 1.2 * f, 0, 0.2, k); dreh(o, T, 'fetzen', Math.sin(z * 1.6) * 0.15, 0, -0.25 - Math.min(0.5, g.tempo * 0.1), k);
   },
   trooper(o, T, g, dt, k, b) {
-    const duck = gleit(o, 'duck', g.duckt ? 1 : 0, k), zielt = g.az === 'zielen' || g.az === 'salve', w = zielt ? nick(g) : 0, hub = gehen(o, T, g, k, 2.4, duck);
+    const duck = gleit(o, 'duck', g.duckt ? 1 : 0, k), zielt = g.az === 'zielen' || g.az === 'salve', w = zielt ? nick(g) : 0; if (T.schulter_r) standAb(o, T); const hub = gehen(o, T, g, k, 2.4, duck);
     o.position.y += hub - duck * 0.42;
+    if (T.schulter_r) {   // the modelled one: rifle at the shoulder, torso turned in, head down to the sight; otherwise low ready
+      const z = gleit(o, 'zielt', zielt ? 1 : 0, k), st = Math.min(1, g.tempo / 2), atem = Math.sin(performance.now() / 900 + g.nr) * 0.012, r = b.feuer > 0 ? 0.03 : 0;
+      stand(o, T, g, k); dreh(o, T, 'rumpf', 0, -0.36 * z - 0.12, w * z - 0.1 - 0.06 * st - duck * 0.1 + atem, k); dreh(o, T, 'kopf', -0.1 * z, 0.36 * z + 0.12 + (zielt ? 0 : Math.sin(performance.now() / 2300 + g.nr * 2) * 0.35 * (1 - st)), zielt ? -0.02 : 0.08, k);
+      lage(T, k, zielt ? [0.3 - r, 0.5 + atem, 0.085] : [0.2, 0.235 + atem * 2, 0.1], zielt ? [0, 0.36, 0.1] : [0.25, 0.72, -0.42]); haende(o, T, [-0.05, -0.098, 0], [0.275, -0.052, 0]); return;
+    }
     dreh(o, T, 'rumpf', 0, zielt ? 0 : 0.15, (zielt ? w : -0.08 * Math.min(1, g.tempo / 3)) - duck * 0.1 + (b.feuer > 0 ? 0.05 : 0), k);
     dreh(o, T, 'kopf', 0, 0, zielt ? 0 : -0.02, k);
     // both hands on the rifle: up to the shoulder to aim, low across the chest otherwise
@@ -394,6 +604,7 @@ const POSE = {
     dreh(o, T, 'arm_l', -0.5, 0, zielt ? 1.15 : 0.7, k); dreh(o, T, 'unterarm_l', -0.5, 0, zielt ? 0.45 : 0.6, k);
   },
   bulwark(o, T, g, dt, k, b) {
+    if (T.schulter_r) return EINHEIT.bulwark(o, T, g, dt, k, b);
     const zielt = g.az === 'zielen' || g.az === 'salve', bruch = g.az === 'gebrochen', offen = g.az === 'offen' || bruch, stoss = g.az === 'stossen';
     o.position.y += gehen(o, T, g, k, 2.1, bruch ? 0.35 : 0.08) - (bruch ? 0.12 : 0.03);
     dreh(o, T, 'rumpf', 0, stoss ? 0.5 : zielt ? -0.25 : 0, bruch ? 0.22 + Math.sin(performance.now() / 90) * 0.04 : stoss ? 0.1 : -0.08, k); dreh(o, T, 'kopf', 0, 0, bruch ? 0.4 : 0, k);
@@ -405,7 +616,8 @@ const POSE = {
     dreh(o, T, 'arm_l', -0.2, 0, bruch ? 0.2 : 0.45, k); dreh(o, T, 'unterarm_l', -0.3, 0, 0.7, k);
     dreh(o, T, 'arm_r', 0, 0, zielt ? 1.1 : 0.05, k); dreh(o, T, 'unterarm_r', 0, 0, zielt ? 0.45 : 0.8, k); dreh(o, T, 'waffe', 0, 0, zielt ? nick(g) : -1.1, k); T.waffe.position.y += ((zielt ? 0.4 : 0.2) - T.waffe.position.y) * k;
   },
-  engineer(o, T, g, dt, k) {
+  engineer(o, T, g, dt, k, b) {
+    if (T.schulter_r) return EINHEIT.engineer(o, T, g, dt, k, b);
     const duck = gleit(o, 'duck', g.duckt || g.az === 'aufstellen' ? 1 : 0, k), rep = g.az === 'reparieren' || g.az === 'wecken', stoer = g.az === 'gestoert';
     o.position.y += gehen(o, T, g, k, 2.4, duck) - duck * 0.42;
     dreh(o, T, 'rumpf', 0, 0, stoer ? 0.25 : g.az === 'aufstellen' ? -0.45 : -0.06, k); dreh(o, T, 'kopf', 0, stoer ? Math.sin(performance.now() / 70) * 0.3 : 0, 0, k);
@@ -413,7 +625,7 @@ const POSE = {
     dreh(o, T, 'arm_l', stoer ? -1.2 : -0.3, 0, stoer ? 1.6 : 0.8, k); dreh(o, T, 'unterarm_l', -0.4, 0, 0.7, k);
   },
   hound(o, T, g, dt, k) {
-    const duck = gleit(o, 'duck', g.az === 'ducken' ? 1 : g.az === 'rutschen' ? 0.45 : 0, k), luft = g.az === 'sprung', ph = g.gang * 1.9, st = g.starr > 0 || luft ? 0 : Math.min(1, g.tempo / 4);
+    const duck = gleit(o, 'duck', g.az === 'ducken' ? 1 : g.az === 'rutschen' ? 0.45 : 0, k), luft = g.az === 'sprung'; if (T.panzer) return rennhund(o, T, g, dt, k, duck, luft); const ph = g.gang * 1.9, st = g.starr > 0 || luft ? 0 : Math.min(1, g.tempo / 4);
     o.position.y += Math.abs(Math.sin(ph)) * 0.06 * st - duck * 0.26 + (g.starr > 0 ? -0.2 : 0);
     dreh(o, T, 'rumpf', 0, 0, luft ? Math.max(-0.5, Math.min(0.5, g.k.vy * 0.07)) : duck * -0.16 + Math.sin(ph * 2) * 0.05 * st, k); dreh(o, T, 'kopf', 0, 0, duck * 0.2 + (luft ? 0.25 : 0), k);
     for (const [n, p] of [['vl', 0], ['hr', 0.4], ['vr', Math.PI], ['hl', Math.PI + 0.4]]) {
@@ -426,30 +638,40 @@ const POSE = {
     const z = performance.now() / 1000 + g.nr, f = fort(g), hieb = g.az === 'hieb', erh = g.az === 'erholung', riss = g.az === 'riss';
     o.position.y += 0.12 + Math.sin(z * 2.2) * 0.05;
     // the body is never quite in one place
-    T.rumpf.position.z = Math.random() < 0.06 ? (Math.random() - 0.5) * 0.14 : T.rumpf.position.z * 0.8; T.scherben.rotation.y = Math.sin(z) * 0.4; T.scherben.position.y = 0.3 + Math.sin(z * 1.7) * 0.06;
-    dreh(o, T, 'rumpf', 0, hieb ? -0.7 : erh ? 0.6 : 0, erh ? -0.45 : -0.12 - Math.min(0.2, g.tempo * 0.03), k); dreh(o, T, 'kopf', Math.sin(z * 0.9) * 0.15, 0, 0.1, k);
+    T.rumpf.position.z = Math.random() < 0.06 ? (Math.random() - 0.5) * 0.14 : T.rumpf.position.z * 0.8; T.scherben.rotation.y = Math.sin(z) * 0.4 + (T.scherben.userData.nach || 0); T.scherben.position.y = 0.3 + Math.sin(z * 1.7) * 0.06;
+    dreh(o, T, 'rumpf', 0, hieb ? -0.7 : erh ? 0.6 : 0, erh ? -0.45 : -0.12 - Math.min(0.2, g.tempo * 0.03), k); dreh(o, T, 'kopf', Math.sin(z * (T.fetzen ? 0.35 : 0.9)) * (T.fetzen ? 0.3 : 0.15), T.fetzen ? Math.sin(z * 0.27) * 0.35 : 0, 0.1, T.fetzen ? k * 0.25 : k);
     dreh(o, T, 'arm_r', hieb ? -0.7 : 0.15, 0, hieb ? 2.4 * Math.min(1, f * 2) : erh ? -0.5 : 0.35, hieb ? k : k * 1.3); dreh(o, T, 'unterarm_r', 0, 0, hieb ? 0.9 : 0.5, k);
     dreh(o, T, 'arm_l', riss ? -0.2 : -0.15, 0, riss ? 1.6 : 0.3, k); dreh(o, T, 'unterarm_l', 0, 0, 0.5, k);
     dreh(o, T, 'bein_l', 0, 0, -0.2 - Math.min(0.5, g.tempo * 0.1), k); dreh(o, T, 'bein_r', 0, 0, 0.1 - Math.min(0.4, g.tempo * 0.1), k); dreh(o, T, 'schenkel_l', 0, 0, -0.5, k); dreh(o, T, 'schenkel_r', 0, 0, -0.35, k);
     const s = riss ? 1 - 0.9 * f * f * f : 1; o.scale.set(s, 1, s);
+    if (T.fetzen) {   // the torn cloth trails behind, the shards lag and fly apart in the rift
+      const v = Math.min(1, g.tempo / 4), w = 1 + gleit(o, 'platzt', riss || g.zuck ? 0.9 : 0, k * 0.8); dreh(o, T, 'fetzen', Math.sin(z * 1.3) * 0.08, hieb ? 0.5 : 0, -v * 0.55 - Math.sin(z * 2.6) * 0.06, k * 0.35);
+      T.scherben.scale.set(w, w, w); T.scherben.position.x += (-0.12 * v - T.scherben.position.x) * k * 0.3;
+    }
   },
   goliath(o, T, g, dt, k0, b) {
     const B = g.boss, k = Math.min(1, 7 * dt), a = B && B.angriff, warn = a && a.schritt === 'warn', art = a && a.art, f = a && a.voll ? 1 - Math.max(0, a.t) / a.voll : 0, offen = !!B && B.offen;
     const lauf = a && a.schritt === 'lauf', lahm = B && B.teile.antrieb <= 0, ph = g.gang * (lauf ? 0.9 : 1.25), st = Math.min(1, g.tempo / 1.8), s = Math.sin(ph) * 0.42 * st, knie = gleit(o, 'knie', offen ? 1 : 0, k);
     const hock = knie * 1 + (warn && art === 'ramme' ? 0.3 * f : 0);
-    T.becken.position.y = 2.05 - knie * 0.6 - (warn && art === 'ramme' ? 0.22 * f : 0) + Math.abs(Math.cos(ph)) * 0.08 * st - (lahm ? Math.max(0, Math.sin(ph)) * 0.12 * st : 0);
+    const neu = !!T.ramme;
+    T.becken.position.y = (neu ? 2.19 : 2.05) - knie * 0.6 - (warn && art === 'ramme' ? 0.22 * f : 0) + Math.abs(Math.cos(ph)) * 0.08 * st - (lahm ? Math.max(0, Math.sin(ph)) * 0.12 * st : 0);
     dreh(o, T, 'bein_l', 0, 0, s + hock * 1.05, k0); dreh(o, T, 'bein_r', 0, 0, (warn && art === 'stampf' ? 1.1 * Math.min(1, f * 1.4) : -s) + hock * 0.85, k0);
     dreh(o, T, 'schenkel_l', 0, 0, -Math.max(0, Math.cos(ph)) * 0.55 * st - hock * 1.75, k0); dreh(o, T, 'schenkel_r', 0, 0, (warn && art === 'stampf' ? -1.2 * f : -Math.max(0, -Math.cos(ph)) * 0.55 * st) - hock * 1.55, k0);
     const brust = offen ? -0.5 : lauf || (warn && art === 'ramme') ? -0.3 : warn && art === 'stampf' ? 0.14 : B && B.zustand === 'phasenwechsel' ? 0.22 : 0;
     dreh(o, T, 'rumpf', lahm ? Math.sin(ph) * 0.08 * st : 0, warn && art === 'ramme' ? 0.35 * f : 0, brust, k); dreh(o, T, 'kopf', 0, 0, offen ? -0.35 : -brust * 0.7, k);
     const kanone = (warn || (a && (a.schritt === 'schuss' || a.schritt === 'aus'))) && (art === 'kanone' || art === 'sperrfeuer'), oben = B && B.schildOben;
-    dreh(o, T, 'arm_r', 0, 0, kanone ? 0.75 : 0.15, k); dreh(o, T, 'unterarm_r', 0, 0, kanone ? -0.85 + (art === 'kanone' ? nick({ ...g, linie: g.linie || (a && a.fix) }) : -0.12) : -0.75, k); if (b.feuer > 0) T.unterarm_r.position.x = -0.12; else T.unterarm_r.position.x *= 0.8;
-    dreh(o, T, 'arm_l', oben ? 0.35 : 0, 0, oben ? 0.75 : 0.1, k); dreh(o, T, 'unterarm_l', 0, oben ? 0.35 : 0, oben ? -0.35 : 0, k);
+    if (neu) {   // the ram: drawn back while it aims, shot out at the end of the run; soles stay level
+      const holt = warn && art === 'ramme', raus = (lauf && art === 'ramme') || (a && art === 'ramme' && a.schritt === 'erholung' && a.t > a.voll * 0.6);
+      T.ramme.position.x += ((raus ? 2.05 : holt ? 0.95 : 1.32) - T.ramme.position.x) * Math.min(1, (raus ? 16 : 5) * dt); for (const n of ['l', 'r']) T['fuss_' + n].rotation.z = -(T['bein_' + n].rotation.z + T['schenkel_' + n].rotation.z) * (1 - 0.35 * Math.max(0, Math.sin(ph) * (n === 'l' ? 1 : -1)) * st);
+      schaeden(T, B);
+    }
+    dreh(o, T, 'arm_r', 0, 0, neu && ((lauf || warn) && art === 'ramme') ? (lauf ? 0.75 : -0.55) : kanone ? 0.75 : 0.15, k); dreh(o, T, 'unterarm_r', 0, 0, neu && ((lauf || warn) && art === 'ramme') ? (lauf ? -0.5 : 0.35) : neu && !kanone ? -1.0 : kanone ? -0.85 + (art === 'kanone' ? nick({ ...g, linie: g.linie || (a && a.fix) }) : -0.12) : -0.75, k); if (b.feuer > 0) T.unterarm_r.position.x = -0.12; else T.unterarm_r.position.x *= 0.8;
+    dreh(o, T, 'arm_l', oben ? 0.35 : 0, 0, oben ? 0.75 : 0.1, k); dreh(o, T, 'unterarm_l', 0, oben ? 0.35 : 0, oben ? (neu ? -0.62 : -0.35) : 0, k);
     if (B) T.schild.visible = B.teile.schild > 0;
     // cooling: flaps shut, wide open in the window; the cores glow brighter the hotter it runs, dark red when they are spent
     const auf = offen ? 1 : B && B.zustand === 'phasenwechsel' ? 0.35 : 0;
     dreh(o, T, 'klappe_l', auf * 1.9, 0, 0, k); dreh(o, T, 'klappe_r', -auf * 1.9, 0, 0, k);
     const h = B ? (offen ? 2.6 + Math.sin(performance.now() / 60) * 0.6 : 0.5 + B.haltung / 100 * 1.3) : 0.5, kaputt = B && B.teile.kuehlung <= 0;
-    o.userData.kernMat.color.setRGB(h, h * (kaputt ? 0.08 : offen ? 0.5 : 0.36), h * (offen && !kaputt ? 0.16 : 0.05));
+    if (neu && offen && !kaputt) o.userData.kernMat.color.setRGB(2.2 + h * 0.2, 0.62, 0.08); else o.userData.kernMat.color.setRGB(h, h * (kaputt ? 0.08 : offen ? 0.5 : 0.36), h * (offen && !kaputt ? 0.16 : 0.05));
   },
 };

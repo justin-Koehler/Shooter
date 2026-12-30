@@ -2,13 +2,32 @@
 // Returns an object shaped like baueLichtbild()'s, so main.js can use any of the cities. Opens with ?stadt=brooklyn.
 import * as THREE from 'three';
 import { Form, S, F, lcg } from './brooklynform.js';
+import { bilderNetz } from './brooklynbilder.js';   // before the modules whose pictures it collects
 import { baueGeschichten, baueAnomalien, baueSchwebendes } from './brooklyngeschichte.js';
 import { baueFuelle, limousine } from './brooklynplatz.js';
 import { SEDAN, planeBrooklyn, lage, mitte, biege, QUERGASSE, LAEDEN_H, HAEUSER, BAEUME, DINGE_B, AUTOS_B, STRASSE_B, STATION, DEPOT, BORD, LAMPEN, KUGELN } from './brooklynplan.js';
 import { baueHaus } from './brooklynhaus.js';
+import { EIGENE } from './bruchplan.js';
 import { baueHochbahn, baueRest } from './brooklynbau.js';
-import { bauStoff, grundStoff, laubStoff, schilderNetz } from './brooklynstoff.js';
+import { STUFE, bauStoff, grundStoff, laubStoff, schilderNetz, mitSturz, sturzTeil } from './brooklynstoff.js';
 import { Laub, baum, laubBild, bodenBlaetter } from './brooklyngruen.js';
+import { baueAtlas, baueUnfall, baueZeichen } from './brooklynzeichen.js';
+import { baueRiss, abGebrochen, Bewegt, Dunst } from './brooklynriss.js';
+import { baueSzenen } from './brooklynszenen.js';
+import { baueVorplatz } from './brooklynvorplatz.js';
+import { strassenbild } from './brooklynstrasse.js';
+import { baueGehweg } from './brooklyngehweg.js';
+import { baueStahl } from './brooklynstahl.js';
+import { baueLaden } from './brooklynladen.js';
+import { baueAnomalie, taxiSteht } from './brooklynanomalie.js';
+import { baueOben } from './brooklynoben.js';
+import { baueUnten } from './brooklynunten.js';
+import { baueHof } from './brooklynhof.js';
+import { baueArena } from './brooklynarena.js';
+import { bauePlakate } from './brooklynplakate.js';
+import { sonnenbaender, festerSchatten, Bodenschatten } from './brooklynlicht.js';
+import { kulisse } from './brooklynkulisse.js';
+import { Ferne } from './brooklynferne.js';
 import { artMaterial } from './material.js';
 
 const ZELLE = 40;
@@ -45,33 +64,8 @@ function grund() {
   for (const x of [-3.6, 3.6]) for (let z = -26; z < 52; z += 6.5) eben(x + (x > 0 ? 0.1 : -0.1) + (x > 0 ? 0.25 : -0.35), x + (x > 0 ? 0.2 : 0) + (x > 0 ? 0.25 : -0.35), z, z + 2.6, Y - 0.004, WEISS, 3);
   // Water Street: raised crossing and flush asphalt with kerb bands
   { const G = QUERGASSE, dx = G.b[0] - G.a[0], dz = G.b[1] - G.a[1], l = Math.hypot(dx, dz); f.in(G.a[0], 0, G.a[1], Math.atan2(-dz, dx), () => { const band = (u0, u1, q0, q1, y, c, st) => f.quad([u0, y, q0], [u1, y, q0], [u1, y, q1], [u0, y, q1], c, st, [0, 1, 0]); band(-0.4, l + 0.2, -G.halb, G.halb, BORD + 0.006, ASPHALT, 0); for (const s of [-1, 1]) band(-0.4, l + 0.2, s > 0 ? G.halb : -G.halb - 0.3, s > 0 ? G.halb + 0.3 : -G.halb, BORD + 0.008, KANTE, 5); for (let q = -G.halb + 0.4; q < G.halb - 0.5; q += 1.1) band(15.2, 18.2, q, q + 0.6, BORD + 0.012, WEISS, 3); for (let u = 20; u < l - 2; u += 4.5) band(u, u + 1.8, -0.06, 0.06, BORD + 0.012, WEISS, 3); band(0.6, 1, -G.halb, 0, BORD + 0.012, WEISS, 3); }); }
+  strassenbild(f);
   const me = new THREE.Mesh(f.geometrie(), grundStoff()); me.name = 'b_grund'; me.receiveShadow = true; return me;
-}
-
-// Manhattan across the river: towers with setbacks and window rows, pale with distance; a suspension bridge to the north-east
-function kulisse() {
-  const f = new Form(), r = lcg(31), T = ['#5f7fb8', '#6f8fc8', '#8a8fc0', '#a07fa8', '#c08f88'];
-  const turm = (x, z, b, h, spitze) => { const c = F(T[r() * T.length | 0], 0.8 + r() * 0.35); let y = 0, w = b; for (const [t, k] of [[0.62, 1], [0.85, 0.78], [1, 0.52]]) { f.k(x - w / 2, x + w / 2, y, h * t, z - w / 2, z + w / 2, c, 0, 'u'); y = h * t; w = b * k * 0.95; } if (spitze) { f.k(x - 1.4, x + 1.4, h, h * 1.25, z - 1.4, z + 1.4, c, 1); } };
-  for (let i = 0; i < 96; i++) { const u = i / 96, a = -0.75 + u * 2.3, d = 620 + r() * 260, x = Math.sin(a) * d, z = -Math.cos(a) * d, m = Math.exp(-Math.pow((a - 0.1) / 0.2, 2)) + 0.75 * Math.exp(-Math.pow((a - 0.72) / 0.16, 2)); turm(x, z, 15 + r() * 17, 16 + r() * r() * 48 + m * r() * 150, r() < 0.16); }
-  { const x = 95, z = -640, c = F('#8fa6c4'); f.k(x - 27, x + 27, 0, 70, z - 27, z + 27, c, 0); for (const s of [0]) { const a = [[x - 27, 70, z + 27], [x + 27, 70, z + 27], [x + 27, 70, z - 27], [x - 27, 70, z - 27]], o = [[x, 268, z + 20], [x + 20, 268, z], [x, 268, z - 20], [x - 20, 268, z]]; for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; f.dreieck(a[i], a[j], o[i], F('#a9c0dc'), 0, [(a[i][0] + a[j][0]) / 2 - x, 0, (a[i][2] + a[j][2]) / 2 - z]); f.dreieck(a[j], o[j], o[i], F('#7f98ba'), 0, [a[j][0] - x, 0, a[j][2] - z]); } f.k(x - 1.6, x + 1.6, 268, 345, z - 1.6, z + 1.6, c, 1); } }
-  // bridge
-  const br = F('#8d8580'), A = [150, -330], B2 = [560, -430], L = Math.hypot(B2[0] - A[0], B2[1] - A[1]); f.in(A[0], 0, A[1], Math.atan2(-(B2[1] - A[1]), B2[0] - A[0]), () => {
-    f.k(-160, L + 160, 26, 30, -6, 6, br, 1); for (const x of [90, L - 90]) { for (const z of [-7, 7]) f.k(x - 4, x + 4, -6, 84, z - 2.5, z + 2.5, br, 1); f.k(x - 4.6, x + 4.6, 76, 86, -10, 10, br, 1); f.k(x - 4, x + 4, 44, 50, -7, 7, br, 1); }
-    const seil = (x0, y0, x1, y1, tief) => { let v = null; for (let i = 0; i <= 20; i++) { const u = i / 20, p = [x0 + (x1 - x0) * u, y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * tief]; for (const z of [-7, 7]) { if (v) f.stab([v[0], v[1], z], [p[0], p[1], z], 0.9, br, 1); f.k(p[0] - 0.22, p[0] + 0.22, 28, p[1], z - 0.2, z + 0.2, br, 1, 'uo'); } v = p; } };
-    seil(90, 84, L - 90, 84, 50); seil(-130, 32, 90, 84, 14); seil(L - 90, 84, L + 130, 32, 14);
-  });
-  // painted backdrop: sunlit and shaded sides, windows, everything sinks into warm haze towards the water
-  const m = new THREE.ShaderMaterial({ vertexColors: true, uniforms: { uLicht: { value: new THREE.Color(1, 1, 1) } },
-    vertexShader: 'attribute float aStoff; flat varying float vS; varying vec3 vP, vN, vC; void main() { vS = aStoff; vP = position; vN = normal; vC = color; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
-    fragmentShader: `uniform vec3 uLicht; flat varying float vS; varying vec3 vP, vN, vC; float hz( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * .1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
-      void main() { vec3 n = normalize( vN ); float l = clamp( dot( n, normalize( vec3( 0.75, 0.55, 0.4 ) ) ), 0.0, 1.0 ); vec3 c = vC * mix( vec3( 0.55, 0.62, 1.05 ), vec3( 1.75, 1.35, 1.0 ), smoothstep( 0.25, 0.45, l ) );
-        if ( vS < 0.5 && abs( n.y ) < 0.5 ) { float u = abs( n.x ) > abs( n.z ) ? vP.z : vP.x; vec2 q = vec2( u / 3.4, vP.y / 4.4 ), f = fract( q ); c *= mix( 1.08, 0.7 + 0.34 * hz( floor( q ) ), step( 0.3, f.x ) * step( 0.32, f.y ) ); }
-        c = mix( c, vec3( 0.5, 0.74, 0.92 ), 0.12 + 0.42 * exp( -max( vP.y, 0.0 ) / 38.0 ) ); gl_FragColor = vec4( c * uLicht, 1.0 );
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }` });
-  m.customProgramCacheKey = () => 'brooklyn_kulisse';
-  const me = new THREE.Mesh(f.geometrie(), m); me.name = 'b_kulisse'; return me;
 }
 
 // painted contact shadows: a soft dark-violet skirt round everything that stands on the ground, taken from the collision boxes
@@ -89,23 +83,28 @@ function kontakt(kaesten) {
 }
 
 export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge = null } = {}) {
-  const P = planeBrooklyn(), welt = new THREE.Group(), zellen = new Map(), schilder = [], glas = new Form(), gruen = new Laub(), ls = laubStoff(laubBild()); welt.name = 'brooklyn'; scene.add(welt);
+  const ferne = new Ferne(), P = planeBrooklyn(), welt = new THREE.Group(), zellen = new Map(), schilder = [], bilder = [], glas = new Form(), gruen = new Laub(), ls = laubStoff(laubBild()); welt.name = 'brooklyn'; scene.add(welt);
   const zelle = (x, z) => { const k = Math.floor(x / ZELLE) + ',' + Math.floor(z / ZELLE); let f = zellen.get(k); if (!f) zellen.set(k, f = new Form()); return f; };
   for (const h of HAEUSER) {
     const a = lage(h).a, f = zelle(h.x, h.z);
     f.in(h.x, 0, h.z, a, () => { glas.stapel.push(glas.m); glas.m = f.m; baueHaus(f, h, glas, schilder); glas.m = glas.stapel.pop(); });
   }
-  baueHochbahn(zelle); baueRest(zelle, schilder, glas); baueFuelle(zelle, schilder, gruen); baueGeschichten(zelle);
-  for (const [typ, x, z, a] of AUTOS_B) if (SEDAN[typ]) zelle(x, z).in(x, 0, z, a, (f) => limousine(f, x > 0 && typ === 'limo' ? '#a8352b' : SEDAN[typ], typ === 'taxi'));
-  const stoff = bauStoff();
-  for (const [k, f] of zellen) { if (!f.i.length) continue; const me = new THREE.Mesh(f.geometrie(), stoff); me.name = 'b_bau_' + k; me.castShadow = me.receiveShadow = true; me.matrixAutoUpdate = false; welt.add(me); }
-  welt.add(grund(), kontakt(P.kaesten), schilderNetz(schilder), kulisse());
+  baueHochbahn(zelle); baueRest(zelle, schilder, glas, bilder); baueFuelle(zelle, schilder, gruen, bilder); baueGeschichten(zelle);
+  for (const [typ, x, z, a] of AUTOS_B) if (SEDAN[typ] && !(typ === 'limo' && x < 0)) zelle(x, z).in(x, 0, z, a, (f) => limousine(f, x > 0 && typ === 'limo' ? '#a8352b' : SEDAN[typ], typ === 'taxi'));
+  const bewegt = new Bewegt(), dunst = new Dunst(); welt.add(baueRiss(zelle, bewegt, dunst)); baueSzenen(zelle, bewegt, dunst);   // the rift's pull and the small scenes
+  const stoff = bauStoff(), zug = baueUnfall(zelle, stoff), zeichen = baueZeichen(zelle, stoff); baueAtlas(zelle, bilder); bauePlakate(zelle, bilder);
+  { const ort = { zelle, schilder, bilder, glas, bewegt, dunst, welt, stoff }; baueVorplatz(ort); baueGehweg(ort); baueStahl(ort); baueLaden(ort); baueAnomalie(ort); baueOben(ort); baueUnten(ort); baueHof(ort); baueArena(ort); }
+  for (const [k, f] of zellen) { if (!f.i.length) continue; const me = new THREE.Mesh(f.geometrie(), stoff); me.name = 'b_bau_' + k; me.castShadow = me.receiveShadow = true; me.matrixAutoUpdate = false; welt.add(ferne.nimm(me)); }
+  welt.add(bewegt.netz(), dunst.netz());
+  welt.add(grund(), kontakt(P.kaesten), schilderNetz(schilder), bilderNetz(bilder), kulisse());
   { const g = new THREE.Mesh(glas.geometrie(), new THREE.MeshStandardMaterial({ color: '#bcd6dc', roughness: 0.05, metalness: 0.6, transparent: true, opacity: 0.2, depthWrite: false })); g.name = 'b_glas'; welt.add(g); }
   { const w = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400).rotateX(-Math.PI / 2).translate(1257.4, -2.6, -300), new THREE.MeshStandardMaterial({ color: '#1f8fb0', roughness: 0.16, metalness: 0.1 })), n = new THREE.Mesh(new THREE.PlaneGeometry(1600, 900).rotateX(-Math.PI / 2).translate(-300, -2.65, -720), w.material); w.name = 'b_wasser'; n.name = 'b_wasser2'; welt.add(w, n); const q = new THREE.Mesh(new THREE.PlaneGeometry(520, 3).translate(0, -1.4, 0).rotateY(Math.PI / 2).translate(57.4, 0, 0), new THREE.MeshStandardMaterial({ color: '#8f887a', roughness: 0.9 })); q.name = 'b_kai'; welt.add(q); }
+  const baender = sonnenbaender(); welt.add(baender);
   // trees
   { const g = new THREE.Mesh(gruen.geometrie(), ls); g.name = 'b_buesche'; g.castShadow = g.receiveShadow = true; welt.add(g); }
   { const r = lcg(3), sorten = [baum(1), baum(2), baum(3)], orte = [...BAEUME, [18.6, 84], [-8.6, 82], [52, 80], [-20, -80], [30, -74], [48, -78]];
-    sorten.forEach(([st, la], i) => { const L = orte.filter((_, n) => n % 3 === i); for (const [g, mm, n] of [[st, stoff, 'stamm'], [la, ls, 'laub']]) { const im = new THREE.InstancedMesh(g, mm, L.length); im.name = 'b_baum_' + n + i; L.forEach(([x, z], j) => { const s = 0.98 + ((x * 7 + z * 13) % 5 + 5) % 5 * 0.05; im.setMatrixAt(j, new THREE.Matrix4().compose(new THREE.Vector3(x, BORD, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.round(x * 3 + z) * Math.PI / 2), new THREE.Vector3(s, s, s))); }); im.computeBoundingSphere(); im.castShadow = im.receiveShadow = true; welt.add(im); } });
+    sorten.forEach((nah, i) => { const M4 = orte.filter((_, n) => n % 3 === i).map(([x, z]) => { const s = 0.98 + ((x * 7 + z * 13) % 5 + 5) % 5 * 0.05; return new THREE.Matrix4().compose(new THREE.Vector3(x, BORD, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.round(x * 3 + z) * Math.PI / 2), new THREE.Vector3(s, s, s)); });
+      const macht = (g, weit) => g.map((q, k) => { const im = new THREE.InstancedMesh(q, k ? ls : stoff, M4.length); im.name = 'b_baum_' + (k ? 'laub' : 'stamm') + i + weit; M4.forEach((m, j) => im.setMatrixAt(j, m)); im.computeBoundingSphere(); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; welt.add(im); return im; }); ferne.baeume(M4, macht(nah, ''), macht(baum(i + 1, true), '_fern')); });
     // fallen leaves: thin at the trees, thicker along the kerb
     const arten = bodenBlaetter(), LM = new THREE.MeshStandardMaterial({ roughness: 0.8, side: THREE.DoubleSide }), c = new THREE.Color(), q = new THREE.Quaternion(), e = new THREE.Euler(), haufen = Array.from({ length: 46 }, () => { const [bx, bz] = BAEUME[r() * BAEUME.length | 0], w = r() < 0.5; return bx < 0 && bx > -14 ? [w ? 1 : 2, bx, bz + (r() - 0.5) * 16] : [0, bx + (r() - 0.5) * 6, bz + (r() - 0.5) * 6]; });
     for (const g of arten) {   // half of them lie in small drifts along kerbs and house fronts
@@ -114,21 +113,25 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
         let x, z; if (r() < 0.55) { const [k, hx, hz] = haufen[r() * haufen.length | 0], d = (r() + r() - 1); z = hz + d * 1.1; x = k === 1 ? biege(-5.95 + r() * r() * 0.5, z) : k === 2 ? biege(-10.9 + r() * r() * 0.6, z) : hx + (r() + r() - 1) * 0.9; } else { const [bx, bz] = BAEUME[r() * BAEUME.length | 0]; x = bx + (r() + r() - 1) * 4.6; z = bz + (r() + r() - 1) * 5; }
         const strasse = Math.abs(x - mitte(z)) < 6 || (z < STRASSE_B.querSued && z > STRASSE_B.querNord), s = 0.55 + r() * 0.65; im.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(x, (strasse ? 0.012 : BORD + 0.01) + r() * 0.02, z), q.setFromEuler(e.set((r() - 0.5) * 0.5, r() * 6.3, (r() - 0.5) * 0.5)), new THREE.Vector3(s, s, s))); im.setColorAt(i, c.set(['#e9a52c', '#cf7a22', '#f0c04a', '#a8501e', '#8f9a3a', '#c4602a'][r() * 6 | 0]));
       }
-      im.receiveShadow = true; im.computeBoundingSphere(); welt.add(im);
+      im.receiveShadow = true; im.computeBoundingSphere(); im.userData.n = n; ferne.streu.push(im); welt.add(im);
     } }
   // things from the kits: a few meshes per kind, merged by material across all kinds
   { const kit = { ...(strasse || {}), ...(dinge || {}) }, nach = {}, v = new THREE.Vector3(), nm = new THREE.Matrix3(), m = new THREE.Matrix4();
-    for (const [n, x, z, a] of DINGE_B) for (const { art, geo } of kit[n] || []) {
+    for (const [n, x, z, a] of DINGE_B) if (n !== 'blumenkuebel' && !EIGENE.has(n)) for (const { art, geo } of kit[n] || []) {
       const ton = art === 'putz' ? new THREE.Color(TON[n] || '#b9ab92') : null; const D = nach[art] || (nach[art] = { p: [], n: [], c: [], i: [] }), i0 = D.p.length / 3; m.makeRotationY(a).setPosition(x, Math.abs(x) < 6 ? 0 : BORD, z); nm.getNormalMatrix(m); const A = geo.attributes;
       for (let i = 0; i < A.position.count; i++) { v.fromBufferAttribute(A.position, i).applyMatrix4(m); D.p.push(v.x, v.y, v.z); v.fromBufferAttribute(A.normal, i).applyMatrix3(nm).normalize(); D.n.push(v.x, v.y, v.z); D.c.push(Math.min(0.75, A.color.getX(i) * (ton ? ton.r : 1)), Math.min(0.75, A.color.getY(i) * (ton ? ton.g : 1)), Math.min(0.75, A.color.getZ(i) * (ton ? ton.b : 1))); }
       if (geo.index) for (let i = 0; i < geo.index.count; i++) D.i.push(i0 + geo.index.getX(i)); else for (let i = 0; i < A.position.count; i++) D.i.push(i0 + i);
     }
     for (const [art, D] of Object.entries(nach)) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(D.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(D.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(D.c, 3)); g.setIndex(D.i); const me = new THREE.Mesh(g, art === 'ziegel' || art === 'stein' || art === 'dach' || art === 'laub' ? M.matt : artMaterial(M, art)); me.name = 'b_dinge_' + art; me.castShadow = !/leucht|licht|glas/.test(art); me.receiveShadow = true; welt.add(me); } }
   // the train torn off its line, floating in the sky behind the street
-  const zug = baueSchwebendes(stoff), anomalien = baueAnomalien(stoff); welt.add(zug, anomalien);
+  const schwebt = baueSchwebendes(stoff), anomalien = baueAnomalien(stoff); abGebrochen(anomalien.children.at(-1)); welt.add(zug, schwebt, anomalien, zeichen);
+  { const da = new Set(); welt.traverse((o) => { if (/^b_(bau|glas|schild|bild|buesche)/.test(o.name)) { sturzTeil(o); if (!da.has(o.material)) { da.add(o.material); mitSturz(o.material); } } }); }   // the house of mission 01 can fall
+  welt.traverse((o) => { if (o.material && o.material.transparent) o.material.forceSinglePass = true; });   // two-sided glass and shadows in one draw call
   const lichter = [...LAMPEN.map(([x, z]) => ({ x, y: 4.68, z, farbe: [1, 0.72, 0.4], breite: 1 })), ...KUGELN.map(([x, z]) => ({ x, y: 2.86, z, farbe: [1, 0.72, 0.4], breite: 1 }))];
   const linear = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; }, lack = { taxi: '#f5b31c', polizei: '#ffffff', transporter: '#8f9a8c', gelaende: '#3f6a5a', limo: '#8f2f2a' };
   const parken = AUTOS_B.filter(([typ]) => !SEDAN[typ]).map(([typ, x, z, ry]) => ({ typ, x, z, ry, farbe: linear(lack[typ]), laengs: Math.abs(Math.cos(ry)) > 0.5 }));
-  return { welt, koll: P.kaesten, spuren: [], parken, dampf: [], karte: null, lichter, detail: { bloecke: [], anzahl: 0 }, detailSchritt: () => {}, AUTOFARBEN: ['#8f2f2a'], LIEFERFARBEN: ['#e9e2d0'], graubox: P, innen: [], zug,
-    schritt(dt, t) { zug.position.y = Math.sin(t * 0.25) * 1.2; anomalien.children.forEach((m, i) => { if (m.name === 'b_anomalie') { m.position.y = m.userData.y ??= m.position.y; m.position.y += 0.12 + Math.sin(t * 0.7 + i * 2) * 0.12; m.rotation.y = Math.sin(t * 0.31 + i) * 0.05; } }); } };
+  return { welt, koll: P.kaesten, spuren: [], parken, dampf: [], karte: null, lichter, detail: { bloecke: [], anzahl: 0 }, detailSchritt: () => {}, AUTOFARBEN: ['#8f2f2a'], LIEFERFARBEN: ['#e9e2d0'], graubox: P, innen: [], zug, stufe(v) {   // the rift's grip on the city; the lamps begin to falter
+      STUFE.value = v; const L = M.lampe.color; if (this._l === undefined || Math.abs(L.r - this._l) > 1e-6) this._f = L.clone(); const t = this._t || 0, w = Math.max(0, v - 0.6) * 0.5, n = Math.sin(t * 1.7) * Math.sin(t * 5.3 + 1) * Math.sin(t * 13.1);
+      L.copy(this._f).multiplyScalar(n > 0.45 - w * 0.4 ? 1 - Math.min(0.85, w * 2) : 1); this._l = L.r; }, rissDa(da) { if (zug.visible !== da) for (const o of [zug, schwebt, anomalien]) o.visible = da; }, fest: festerSchatten(welt, ferne), ferne, boden: new Bodenschatten(scene),
+    schritt(dt, t) { this._t = t; baender.userData.schritt(t); schwebt.position.y = Math.sin(t * 0.25) * 1.2; zug.position.y = Math.sin(t * 0.21) * 0.25; zug.userData.licht.visible = Math.sin(t * 1.3) + Math.sin(t * 7.1) * 0.6 > -0.5; zeichen.userData.schritt(dt, t); anomalien.children.forEach((m, i) => { if (m.name === 'b_anomalie') { m.position.y = m.userData.y ??= m.position.y; m.position.y += 0.12 + Math.sin(t * 0.7 + i * 2) * 0.12; m.rotation.y = Math.sin(t * 0.31 + i) * 0.05; } }); taxiSteht(anomalien.children[0], STUFE.value); } };
 }

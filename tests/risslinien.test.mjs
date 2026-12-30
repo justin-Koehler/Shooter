@@ -22,8 +22,8 @@ test('rift: one gash whose rims meet at both ends, branches run out, all finite'
     const g = hauptriss(s); assert.deepEqual(g, hauptriss(s));
     assert.equal(g.links.length, g.rechts.length); assert.equal(g.links.length, g.mitte.length);
     for (const i of [0, g.links.length - 1]) assert.deepEqual(g.links[i], g.rechts[i]);
-    assert.ok(g.linien.length > 6 && g.linien.length < 80);
+    assert.ok(g.linien.length > 6 && g.linien.length < 160, `${s}: ${g.linien.length}`); assert.equal(g.linien.filter((l) => l.rand).length, 2);
     for (const l of g.linien) { assert.equal(l.p.length, l.w.length); for (const [x, y] of l.p) assert.ok(Number.isFinite(x + y) && Math.hypot(x, y) < 2.4); }
-    for (const l of g.linien.slice(2)) assert.equal(l.w.at(-1), 0);
+    for (const l of g.linien) if (!l.rand) assert.ok(l.w.at(-1) <= 0.003);   // branches run out, cross cracks are hair-thin
   }
 });

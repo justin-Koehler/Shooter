@@ -31,6 +31,12 @@ export class Raum {
     }
   }
 
+  // takes a box out again (scenery that only stands for a while)
+  raus(b) {
+    const z = this.z;
+    for (let ix = Math.floor(b.x0 / z); ix <= Math.floor(b.x1 / z); ix++) for (let iz = Math.floor(b.z0 / z); iz <= Math.floor(b.z1 / z); iz++) { const a = this.gitter.get(ix * 4096 + iz), i = a ? a.indexOf(b) : -1; if (i >= 0) a.splice(i, 1); }
+  }
+
   // Bewegt den Körper k = { x, y, z, vy, r, h, boden } um (dx, dz), lässt ihn fallen und löst Zusammenstöße.
   bewege(k, dx, dz, dt, extra = null, grenze = null) {
     // a body that lost its place (Infinity/NaN) would make the grid loop below run forever: freeze it instead

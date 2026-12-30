@@ -31,6 +31,8 @@ function vorbereiten(mesh, m4) {
   out.setAttribute('uv', g.attributes.uv || new THREE.BufferAttribute(new Float32Array(n * 2), 2));
   out.setAttribute('color', new THREE.BufferAttribute(col, 3));
   if (kante) out.setAttribute('aKante', new THREE.BufferAttribute(kante, 1));
+  // Formen (Shape Keys, z. B. Oris Hand): als Abweichung von der Grundform
+  const mo = g.morphAttributes; if (mo.position) { out.morphTargetsRelative = true; for (const k of ['position', 'normal']) if (mo[k]) out.morphAttributes[k] = mo[k].map((a) => { const f = alsFloat(a); if (m4 && k === 'position') f.applyMatrix4(new THREE.Matrix4().extractRotation(m4).scale(new THREE.Vector3().setFromMatrixScale(m4))); return f; }); }
   out.setIndex(g.index);
   return { art, geo: out };
 }
@@ -104,6 +106,7 @@ export async function ladeBemalt(bytes) {
 
 // Bewegliches Modell als Object3D-Baum; mat(art) liefert das Material.
 export function alsObjekt(modell, mat) {
+  if (modell.baue) return modell.baue();   // Figur aus Code mit eigenem Skelett (ballastfigur.js)
   const o = new THREE.Group();
   o.name = modell.name;
   for (const t of modell.teile) { const me = new THREE.Mesh(t.geo, mat(t.art)); me.castShadow = true; o.add(me); }

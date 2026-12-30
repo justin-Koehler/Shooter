@@ -1,5 +1,6 @@
 // Rauch und Feuer als weiche Billboards mit Rauschen: Explosionen, brennende Roboter, Staub beim Stampfen.
 import * as THREE from 'three';
+import { PRIO, erlaubt, partikelTopf } from './partikel.js';
 
 const V = `
 attribute vec4 aP; attribute vec4 aD; attribute vec3 aF;
@@ -59,7 +60,8 @@ class Topf {
       blending: feuer ? THREE.AdditiveBlending : THREE.NormalBlending, fog: false }));
     this.netz.frustumCulled = false; this.netz.renderOrder = feuer ? 8 : 4;
     scene.add(this.netz);
-    this.aktiv = 0;
+    this.aktiv = 0; this.zahl = 0;
+    partikelTopf(() => this.zahl);
   }
   neu(x, y, z, vx, vy, vz, groesse, wachs, dauer, auf, farbe, dicht) {
     const i = this.naechster; this.naechster = (i + 1) % this.n;
@@ -72,13 +74,13 @@ class Topf {
     this.aktiv = 2;
   }
   schritt(dt, zeit) {
-    this.u.uZeit.value = zeit;
+    this.u.uZeit.value = zeit; this.netz.material.visible = this.aktiv > 0;
     if (!this.aktiv) return;
-    let lebt = false;
+    let lebt = 0;
     const zug = Math.exp(-1.6 * dt);
     for (let i = 0; i < this.n; i++) {
       if (this.leben[i] <= 0) { if (this.aD.array[i * 4] !== 0) this.aD.array[i * 4] = 0; continue; }
-      lebt = true;
+      lebt++;
       this.leben[i] -= dt / this.dauer[i];
       const o = i * 3;
       this.v[o] *= zug; this.v[o + 2] *= zug; this.v[o + 1] = this.v[o + 1] * zug + this.auf[i] * dt;
@@ -90,6 +92,7 @@ class Topf {
       this.aD.setXYZ(i, Math.max(0, this.leben[i]), this.dicht[i], this.dreh[i]);
     }
     this.aP.needsUpdate = this.aD.needsUpdate = this.aF.needsUpdate = true;
+    this.zahl = lebt;
     if (!lebt) this.aktiv--;
   }
 }
@@ -102,6 +105,7 @@ export class Rauch {
   }
   // ein einzelner Puff: art 'rauch' | 'staub' | 'feuer'
   puff(x, y, z, groesse = 1, auf = 0.6, art = 'rauch') {
+    if (!erlaubt(1, art === 'feuer' ? PRIO.zerstoerung : PRIO.staub)) return;
     const r = () => Math.random() - 0.5;
     if (art === 'feuer') this.feuer.neu(x, y, z, r() * 2, 1 + Math.random(), r() * 2, groesse * 0.6, groesse * 0.6, 0.45 + Math.random() * 0.3, 2, [1, 1, 1], 1);
     else if (art === 'staub') this.rauch.neu(x, y, z, r() * 3, 0.4, r() * 3, groesse, groesse * 1.2, 1.6 + Math.random(), 0.1, [0.55, 0.5, 0.45], 0.55);
@@ -110,13 +114,14 @@ export class Rauch {
   // Feuerball mit Rauchpilz
   explosion(x, y, z, gross = 1, hell = 1) {
     const s = Math.sqrt(gross), r = () => Math.random() - 0.5;
-    for (let k = 0; k < Math.round(7 * s + 3); k++) this.feuer.neu(x + r() * s, y + r() * s, z + r() * s, r() * 9 * s, (1 + Math.random() * 4) * s, r() * 9 * s, (0.9 + Math.random() * 0.8) * s, 2.2 * s, 0.35 + Math.random() * 0.4, 3, [hell, hell, hell], 1);
-    for (let k = 0; k < Math.round(9 * s + 3); k++) this.rauch.neu(x + r() * s, y + r() * s * 0.5, z + r() * s, r() * 6 * s, (1 + Math.random() * 3) * s, r() * 6 * s, (1.0 + Math.random()) * s, 1.4 * s, 2.8 + Math.random() * 2.5, 0.9, [0.11, 0.1, 0.1], 0.9);
+    for (let k = erlaubt(Math.round(7 * s + 3), PRIO.explosion); k > 0; k--) this.feuer.neu(x + r() * s, y + r() * s, z + r() * s, r() * 9 * s, (1 + Math.random() * 4) * s, r() * 9 * s, (0.9 + Math.random() * 0.8) * s, 2.2 * s, 0.35 + Math.random() * 0.4, 3, [hell, hell, hell], 1);
+    for (let k = erlaubt(Math.round(9 * s + 3), PRIO.zerstoerung); k > 0; k--) this.rauch.neu(x + r() * s, y + r() * s * 0.5, z + r() * s, r() * 6 * s, (1 + Math.random() * 3) * s, r() * 6 * s, (1.0 + Math.random()) * s, 1.4 * s, 2.8 + Math.random() * 2.5, 0.9, [0.11, 0.1, 0.1], 0.9);
   }
   // Staubring am Boden (Stampfen, Landung)
   staub(x, z, radius = 6, innen = 1.5) {
-    for (let k = 0; k < 14; k++) {
-      const w = k / 14 * 6.283 + Math.random() * 0.3, v = radius * (1.4 + Math.random() * 0.6);
+    const n = erlaubt(14, PRIO.staub);
+    for (let k = 0; k < n; k++) {
+      const w = k / n * 6.283 + Math.random() * 0.3, v = radius * (1.4 + Math.random() * 0.6);
       this.rauch.neu(x + Math.sin(w) * innen, 0.4, z + Math.cos(w) * innen, Math.sin(w) * v, 0.6, Math.cos(w) * v, 1.1, 1.8, 1.4 + Math.random() * 0.8, 0.15, [0.5, 0.47, 0.43], 0.6);
     }
   }

@@ -25,6 +25,7 @@ await Promise.all(Array.from({ length: Math.min(4, os.cpus().length) }, async ()
     daten[n] = fs.readFileSync(ziel);
   }
 }));
+for (const f of fs.readdirSync(path.join(wurzel, 'modelle')).filter((q) => q.endsWith('.fig'))) { daten[f.slice(0, -4)] = fs.readFileSync(path.join(wurzel, 'modelle', f)); namen.push(f.slice(0, -4)); }   // the enemies: packed already
 fs.rmSync(tmp, { recursive: true });
 
 const auf4 = (n) => (n + 3) & ~3;

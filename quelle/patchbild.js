@@ -1,18 +1,14 @@
 // Patch sichtbar: Nagelpistole, fliegende und steckende Nägel, die vier Geräte, Kuppel, Heilstrahl, Bauvorschau, Mech und Anzeige.
 // Liest nur Zustände aus patch.js und patchspiel.js, entscheidet nichts. Farben: doku/stil.md
 import * as THREE from 'three';
+import { SYMBOL } from './hudzeichen.js';
 import { alsObjekt } from './modelle.js';
 import { PATCH, ARTEN_G, WAHL } from './patch.js';
 import { Display } from './patchgesicht.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), _a = V(), _b = V(), _c = V(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _s = V(), OBEN = V(0, 1, 0), VORN = V(0, 0, 1);
 const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), MINT = 0x42f5be, ORANGE = 0xff7a1f;
-export const ZEICHEN = {
-  medi: '<svg viewBox="0 0 32 32"><path d="M16 27 5 16q-3-6 2-9 5-2 9 3 4-5 9-3 5 3 2 9z" fill="currentColor"/><path d="M16 10v10M11 15h10" stroke="#0b1420" stroke-width="3.4"/></svg>',
-  buddy: '<svg viewBox="0 0 32 32" fill="currentColor"><path d="M7 7h15v11H7zM22 10h8v3h-8zM9 19h4l-2 9H6zM17 19h4l3 9h-5z"/><path d="M10 11h3v3h-3zM16 11h3v3h-3z" fill="#0b1420"/></svg>',
-  bumper: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 27h24M7 23l18-4M25 23 7 19"/><path d="M16 14V3M10 8l6-6 6 6"/></svg>',
-  dome: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3"><path d="M3 26a13 15 0 0 1 26 0z"/><path d="M16 26v-8M12 26l4-8 4 8"/></svg>',
-};
+const ZEICHEN = SYMBOL;   // the signs of the four devices are in hudzeichen.js
 
 const stoffe = {};
 export function patchStoff(art) {
@@ -241,17 +237,15 @@ export class Patchbild {
 
   // ---------- Anzeige
   _baueHud() {
-    const P = this.P = document.createElement('div'); P.id = 'patch'; P.hidden = true;
-    P.innerHTML = `<div class="p-mech"><svg viewBox="0 0 90 96"><g class="p-antrieb"><path d="M28 60h13l-2 30H21zM49 60h13l7 30H51z"/></g><g class="p-modul"><path d="M22 24h46l6 14-7 22H23l-7-22z"/><path class="glas" d="M33 30h24l3 12H30z"/></g><g class="p-waffe"><path d="M4 26h12v30H4zM74 26h12v30H74zM5 58h4v14H5zM11 58h4v14h-4zM75 58h4v14h-4zM81 58h4v14h-4z"/></g></svg><b></b></div><div class="p-geraete"></div><div class="p-wahl"></div>`;
-    this.hud.append(P); this.mechEl = P.querySelector('.p-mech'); this.gEl = P.querySelector('.p-geraete'); this.wahlEl = P.querySelector('.p-wahl'); this.karten = []; this.alt = {};
+    const P = this.P = document.createElement('div'); P.id = 'geraete'; P.hidden = true; this.gEl = P; this.karten = []; this.alt = {};
+    document.getElementById('rechts').prepend(P);
     const r = this.r = document.createElement('div'); r.id = 'patch-bau'; r.hidden = true;
     r.innerHTML = `<div class="p-karten">${ARTEN_G.map((a, i) => `<button data-p="${a}">${ZEICHEN[a]}<b>${PATCH.geraete[a].name}</b><small>${PATCH.geraete[a].kurz}</small><i>${i + 1}</i></button>`).join('')}</div><p></p>
       <div class="p-bauart"><span>MECH</span>${Object.keys(WAHL).map((q, i) => `<button data-m="${q}"><i>${i + 5}</i><b></b></button>`).join('')}</div>`;
-    this.hud.append(r); this.klick = null;
+    document.getElementById('pult').append(r); this.klick = null;
     const druck = (e) => { const b = e.target.closest('button'); if (!b || !this.klick) return; e.preventDefault(); e.stopPropagation(); this.klick(b.dataset.p, b.dataset.m); };
     r.addEventListener('touchstart', druck, { passive: false }); r.addEventListener('mousedown', druck);
     const kr = document.getElementById('kreuz'); if (kr) { const c = document.createElement('div'); c.className = 'p-visier'; kr.append(c); this.kreuzEl = kr; }
-    this.portraet = new Display(null, 128, 128);
   }
   // Auswahl offen? wahl: Gerät, info: Zeile darunter, stand: { art: 0..1 bereit }, mech: Eigenbau.wahl
   auswahl(an, wahl, info, stand, mech, bereit) {
@@ -262,22 +256,18 @@ export class Patchbild {
     this.r.querySelectorAll('[data-m]').forEach((b) => { b.querySelector('b').textContent = N[mech[b.dataset.m]]; b.disabled = !bereit; });
   }
   _hud(dt, z) {
-    const B = z.bau, A = this.alt, key = [B.phase, ...Object.values(B.teil).map((x) => Math.round(x * 20)), Math.ceil(B.rest), Math.round(B.leben / 10)].join();
-    if (A.mech !== key) {
-      A.mech = key; const E = this.mechEl; E.className = 'p-mech ' + B.phase;
-      for (const n in B.teil) { const g = E.querySelector('.p-' + n), v = B.aktiv ? B.leben / B.max : B.teil[n]; g.style.fillOpacity = (0.12 + 0.88 * v).toFixed(2); g.classList.toggle('voll', v >= 1 || B.aktiv); }
-      E.querySelector('b').textContent = B.aktiv ? Math.ceil(B.rest) : B.bereit ? 'Q' : B.fertig + '/3';
+    const B = z.bau, A = this.alt, G = z.geraete, L = G.liste, w = G.wahl, k = L.map((g) => g.id).join() + '/' + G.plaetze + (L.length < G.plaetze ? w : '');
+    // two slots: a standing device with its face, life and time left; an empty one is the drawing of what would be built
+    if (A.g !== k) {
+      A.g = k; this.karten = Array.from({ length: G.plaetze }, (_, i) => {
+        const d = document.createElement('div'), g = L[i], art = g ? g.art : w; d.className = 'gk' + (g ? '' : ' leer');
+        d.innerHTML = `<div class="gk-bild">${g ? '<canvas width="96" height="54"></canvas>' : ''}${ZEICHEN[art]}</div><u></u><b>${PATCH.geraete[art].name}</b>`; return d;
+      }); this.gEl.replaceChildren(...this.karten);
     }
-    const G = z.geraete, L = G.liste, k2 = L.map((g) => g.id).join() + '/' + G.plaetze;
-    if (A.g !== k2) { A.g = k2; this.gEl.innerHTML = ''; this.karten = Array.from({ length: G.plaetze }, (_, i) => { const d = document.createElement('div'), g = L[i]; d.className = 'p-g' + (g ? '' : ' leer'); if (g) { d.innerHTML = `${ZEICHEN[g.art]}<canvas width="64" height="36"></canvas><u></u><s></s>`; } this.gEl.append(d); return d; }); }
     if ((this.hudUhr = (this.hudUhr || 0) - dt) <= 0) {
       this.hudUhr = 0.1;
-      L.forEach((g, i) => { const d = this.karten[i], F = this.figuren.get(g.id); if (!d) return; d.style.setProperty('--l', Math.round(g.leben / g.max * 100) + '%'); d.style.setProperty('--r', Math.round(klemm(g.rest / G.dauer(g.art)) * 100) + '%'); d.classList.toggle('not', g.leben < g.max * 0.35 || g.rest < 3); if (F) d.querySelector('canvas').getContext('2d').drawImage(F.d.c, 0, 0, 64, 36); });
-      const w = G.wahl, kz = G.bereit(w) ? 0 : Math.ceil(G.kuehl[w]), kw = w + kz; if (A.w !== kw) { A.w = kw; this.wahlEl.innerHTML = `${ZEICHEN[w]}<b>${PATCH.geraete[w].name}</b>${kz ? `<i>${kz}</i>` : ''}`; this.wahlEl.classList.toggle('zu', kz > 0); }
+      L.forEach((g, i) => { const d = this.karten[i], F = this.figuren.get(g.id); if (!d) return; d.style.setProperty('--l', Math.round(g.leben / g.max * 100) + '%'); d.style.setProperty('--r', Math.round(klemm(g.rest / G.dauer(g.art)) * 100) + '%'); d.classList.toggle('not', g.leben < g.max * 0.35 || g.rest < 3); if (F) d.querySelector('canvas').getContext('2d').drawImage(F.d.c, 0, 0, 96, 54); });
     }
-    // Gesicht im Porträtfeld
-    const bild = document.getElementById('leben-bild'); if (bild && this.portraet.c.parentNode !== bild) { bild.innerHTML = ''; bild.append(this.portraet.c); }
-    this.portraet.zeige(z.gesicht, this.zeit, dt, klemm(-(z.blick || 0) * 14, -1, 1));
     if (this.kreuzEl) { this.kreuzEl.classList.toggle('p-heil', !!z.zielHeil); this.kreuzEl.classList.toggle('p-mechkreuz', B.aktiv); } this.hud.classList.toggle('patch-mech', B.aktiv);
   }
 }

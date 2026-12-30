@@ -3,8 +3,8 @@
 import * as THREE from 'three';
 import { alsObjekt } from './modelle.js';
 
-const FARBE = { funke: 0xff7a1f, volta: 0xb48cff, granit: 0x9aa4b2, ballast: 0xffb21f, patch: 0x4fe0b0, chalk: 0x2fd6c8 };
-const NAME = { funke: 'FUNKE', volta: 'VOLTA', granit: 'GRANIT', ballast: 'BALLAST', patch: 'PATCH', chalk: 'CHALK' };
+const FARBE = { funke: 0xff7a1f, volta: 0xb48cff, granit: 0x9aa4b2, ballast: 0xffb21f, patch: 0x4fe0b0, chalk: 0x2fd6c8, ori: 0xe8483a };
+const NAME = { funke: 'FUNKE', volta: 'VOLTA', granit: 'GRANIT', ballast: 'BALLAST', patch: 'PATCH', chalk: 'CHALK', ori: 'ORI' };
 
 function schild(text, farbe) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 64;
@@ -78,6 +78,7 @@ export class Partnerbild {
     }
     // model: legs walk; in the air (p.luft: Volta flying or gliding) the legs trail and the body bobs. The arms keep the
     // hero's pose (they hold the weapon, a fist on the hip) and only breathe.
+    if (this.figur.leben) { this.figur.leben.schritt(dt, { tempo: p.tot ? 0 : p.tempo || 0, y: p.y }); return; }
     const T = this.figur.teil, ruhe = (n) => T[n] && T[n].userData.ruhe;
     this.schwebe = (this.schwebe || 0) + ((p.luft || 0) - (this.schwebe || 0)) * Math.min(1, dt * 4);
     const sw = this.schwebe, schritt = w * (1 - sw), lage = 0.25 * sw;

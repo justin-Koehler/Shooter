@@ -23,8 +23,8 @@ function scheibe(farbe) {
 
 export class Lobby {
   // el: the box the canvas goes into; quelle: the GLB bytes (or null: then the emblem stays)
-  constructor(el, quelle, patch = null) {
-    this.patch = patch;
+  constructor(el, quelle, patch = null, ori = null) {
+    this.patch = patch; this.ori = ori;
     this.el = el; this.quelle = quelle; this.modelle = undefined; this.figur = null; this.id = null; this.laeuft = false;
     this.gier = 0; this.zug = 0; this.t = 0; this.stoffe = {};
   }
@@ -33,12 +33,12 @@ export class Lobby {
   async _lade() {
     if (this.modelle !== undefined || !this.quelle) return;
     this.modelle = null;
-    try { this.modelle = await ladeGlb(this.quelle); this.modelle.held_ballast = ballastModell(); this.modelle.held_chalk = chalkModell(); if (this.patch) this.modelle.held_patch = (await ladeGlb(this.patch)).held_patch; } catch (e) { console.warn('helden.glb', e); }
+    try { this.modelle = await ladeGlb(this.quelle); this.modelle.held_ballast = ballastModell(true); this.modelle.held_chalk = chalkModell(); if (this.patch) this.modelle.held_patch = (await ladeGlb(this.patch)).held_patch; if (this.ori) this.modelle.held_ori = (await ladeGlb(this.ori)).held_ori; } catch (e) { console.warn('helden.glb', e); }
   }
 
   _baueSzene() {
     const r = this.r = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
-    r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    r.setPixelRatio(Math.min(this.pixel || 2, window.devicePixelRatio || 1));
     r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
     r.domElement.className = 'drei';
     this.el.appendChild(r.domElement);
@@ -66,7 +66,7 @@ export class Lobby {
     const glanz = { lack: [0.32, 0.1], metall: [0.3, 0.75], chrom: [0.15, 0.9], glas: [0.08, 0.2], gummi: [0.85, 0], stoff: [0.9, 0] }[art] || [0.6, 0.05];
     return (this.stoffe[art] = /^(leucht|licht|glimm)/.test(art)
       ? new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })
-      : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: glanz[0], metalness: glanz[1] }));
+      : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: glanz[0], metalness: glanz[1], side: art === 'papier' || art === 'haar' ? THREE.DoubleSide : THREE.FrontSide }));
   }
 
   // show hero id (colour farbe); falls back to the emblem when there is no model
@@ -79,7 +79,7 @@ export class Lobby {
     if (this.figur) this.szene.remove(this.figur);
     this.figur = alsObjekt(this.modelle['held_' + id], (a) => this._stoff(a));
     this.figur.rotation.y = -0.42;
-    const h = new THREE.Box3().setFromObject(this.figur).max.y;   // big heroes (Granit 2.05 m) stay inside the frame
+    const h = this.figur.hoch || new THREE.Box3().setFromObject(this.figur).max.y;   // big heroes (Granit 2.05 m) stay inside the frame
     this.figur.scale.setScalar(h > 1.92 ? 1.92 / h : 1);
     this.szene.add(this.figur);
     this.rand.color.set(farbe); this.boden.material.color.set(farbe);
@@ -114,9 +114,12 @@ export class Lobby {
     const F = this.figur, T = F.teil || {}, t = this.t;
     if (this.gesicht) this.gesicht.zeige(['normal', 'neugier', 'freude', 'frech', 'fokus', 'normal', 'stolz'][Math.floor(t / 2.6) % 7], t, dt);
     F.rotation.y = -0.42 + 0.1 * Math.sin(t * 0.35) + this.zug;
+    if (F.leben) F.leben.schritt(dt, { menue: true });
+    else {
     if (T.rumpf) { T.rumpf.userData.y0 ??= T.rumpf.position.y; T.rumpf.position.y = T.rumpf.userData.y0 + 0.008 * Math.sin(t * 1.7); }
     if (T.kopf) { T.kopf.userData.ry0 ??= T.kopf.rotation.y; T.kopf.rotation.y = T.kopf.userData.ry0 + 0.22 * Math.sin(t * 0.43) * Math.sin(t * 0.17); }
     for (const [n, s] of [['arm_l', 1], ['arm_r', -1]]) if (T[n]) { T[n].userData.rx0 ??= T[n].rotation.x; T[n].rotation.x = T[n].userData.rx0 + 0.025 * Math.sin(t * 1.7 + s); }
+    }
     this.boden.material.opacity = 0.75 + 0.15 * Math.sin(t * 2.2);
     this.r.render(this.szene, this.kamera);
   }
