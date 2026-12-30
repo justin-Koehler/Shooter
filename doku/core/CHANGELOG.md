@@ -7,6 +7,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 - Mission 02: die Tochter sitzt verriegelt auf dem vordersten Wagen und wird mit der Axt befreit; der Helfer-Roboter am Zelt schießt zuerst; das Ende zeigt PANTHEON über Brooklyn. Mission 03 beginnt mit Voss, der sich erklärt. Fehler behoben: das Abkoppeln des Wagens brach im Missions-Zugkampf ab. Neue Heldengeschichten in doku/story/heldengeschichten.md.
 - Mission 02: Kampf auf der fahrenden Hochbahn (aus FRACTURE) nach dem Umschwung, um die Tochter der Frau zu holen (Justin, 18:04)
 - Mission 02: AEGIS kommt zuerst als HELIOS Relief (blaue Augen, Zelt, gemeinsames Tragen), sperrt dann ab und schießt erst nach dem Umschwung (Justin, 18:22)
+- Ton: Ori hat für jede Faltung ein eigenes Papiergeräusch, der Drache raschelt wie tausend Blätter.
 - Mission 02: die Feuerwehrleute kämpfen mit Äxten mit, Gerettete gehen in die Wache; erster Start mit kurzem Vorspann, der lange Film läuft über „Intro film“ im Menü
 - **Infinity nur mit neuen Gegnern** (Justin, 15:43): AEGIS und Hollow statt der alten Roboter (`neueGegner` in `infinity.js`), Scrap King mit dem Körper des Breachers. Arcade-Wellen behalten die alten
 - Ballast stärker (Justin, 18:36): Fäuste, Schienenbrecher, Ramme, Bremse, Landung, schneller auf Tempo, steckt mehr ein (`ballast.js`, `heldenkonfig.js`)
