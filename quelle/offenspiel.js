@@ -1,6 +1,7 @@
 // The open world in the game: puts missions, events, alert, trust, safe places and the change of hero together. The rules are in
 // offenwelt.js, the data in offenplan.js, the pictures in offenbild.js / offenkarte.js. main.js calls: beginne, zeit, vor, schritt, kamera.
 import { Zugkampf } from './offenzug.js';
+import { entdecke } from './entdeckungen.js';
 import { OffeneWelt, liesStand, leererStand, Alarm, Handgriffe, Einsaetze, Rennen, Leine, SEHEN, vertrauenStufe } from './offenwelt.js';
 import { EINSAETZE, FAHNDUNG, RUIZ_WISSEN, RUIZTISCH, LEBEN, HELDENORTE, HALLE, GRUSS, SCHEU, RUIZ, METRO, SICHER, WACHE, SEITEN, VIERTELNAME, VIERTEL_OFFEN } from './offenplan.js';
 import { OFFEN_MISSIONEN } from './offenmissionen.js';
@@ -271,6 +272,7 @@ export class Offenspiel {
     if (L.art === 'kampagne') { const s = !L.tot && !d.film() ? this.leine.schritt(dt, L.marke ? weg(ort, L.marke) : null) : 'gut'; this.fern = s !== 'gut'; this.karte.leine(this.fern ? `<b>You are leaving the mission</b><span>Go back to the marker, or hold <kbd>${d.taste('schau')}</kbd> to leave it</span>` : null); }
     if ((this.langsam -= dt) <= 0) { this.langsam = 0.25; this._selten(0.25, ort, frei); }
     if (frei) { this._einsatz(dt, ort); this._alarm(dt, ort); this._laufen(dt, ort); this._stimmen(dt, ort); if ((this.sicherUhr = (this.sicherUhr || 0) + dt) > 20) { this.sicherUhr = 0; this.sichere(); } }
+    if (frei && !this.zug && this.lage(0) !== 'kampf') { const satz = entdecke(W, d.spiel.heldId, k.x, k.z); if (satz) this._funk(d.spiel.heldId, satz); }
     this._flach(ort);
   }
   // the anomaly over Ground Zero changes with the story

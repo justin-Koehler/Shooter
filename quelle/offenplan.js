@@ -146,7 +146,7 @@ export const WAND = [
 // What people call after a hero they know (Map Redesign 2.0, section 9.2): [name, line]. gut: once the quarter trusts you.
 export const GRUSS = {
   funke: [['Mr. Alvarez', 'Hey, Keller! Thanks again for last week!'], ['Neighbor', 'That is Jonas from Station 9. Told you.'], ['Kid', 'Is the axe hot right now?']],
-  ballast: [['Passer-by', 'Make room, make room. He needs the whole sidewalk.'], ['Metro worker', 'Gabe! The Seven still squeaks!'], ['Kid', 'He looks like the comic!']],
+  ballast: [['Passer-by', 'Make room, make room. He needs the whole sidewalk.'], ['Metro worker', 'Eli! The Nine still squeaks!'], ['Kid', 'He looks like the comic!']],
   patch: [['Kid', 'It is Patch! Patch, wait for us!'], ['Shop owner', 'Could you look at my toaster? No pressure.'], ['Neighbor', 'That robot fixed my heating. For a joke, he said.']],
   chalk: [['Kid', 'I drew you! Look, I drew you!'], ['Neighbor', 'You can have my wall. The whole wall.'], ['Teacher', 'They only want to paint now. Thank you, I think.']],
   ori: [['Mrs. Tanaka', 'Would you fold one for my window?'], ['Neighbor', 'There was a paper crane on my doorstep this morning.'], ['Kid', 'Do the bird again!']],

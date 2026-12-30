@@ -7,7 +7,7 @@ export const OFFEN_SPRECHER = {
   ...LOCKDOWN_SPRECHER,
   ruiz: { name: 'Captain Ruiz', farbe: '#ff9a5a' }, fahrer: { name: 'Driver', farbe: '#e8dcc0' }, aegis: { name: 'AEGIS broadcast', farbe: '#ff5a4a' }, relief: { name: 'HELIOS Relief', farbe: '#8fd8ff' }, frau: { name: 'Woman', farbe: '#e8dcc0' },
   zentrale: { name: 'Dispatch', farbe: '#8fd8ff' }, okafor: { name: 'Ms. Okafor', farbe: '#ffd27a' }, junge: { name: 'Leo', farbe: '#9fe8b0' }, sal: { name: 'Old Sal', farbe: '#d8c0a0' }, lindgren: { name: 'Dr. Lindgren', farbe: '#c9a8ff' },
-  reyes: { name: 'METRO 9', farbe: '#9fc8ff' },
+  reyes: { name: 'METRO 9', farbe: '#9fc8ff' }, ori: { name: 'Ori', farbe: '#e8483a' }, chalk: { name: 'Chalk', farbe: '#2fd6c8' },
 };
 const HEIM = [36, 42];   // where the rescued walk to: the forecourt of the station
 
