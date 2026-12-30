@@ -22,8 +22,8 @@ const RUHE = [0.43, -0.44, -0.5, 0.2, 0.1, 0], LAUF = [0.4, -0.46, -0.46, 0.34, 
   LADEN = [0.47, -0.34, -0.2, 0.2, 0.06, 0.45], HIEB = [0.12, -0.3, -0.95, 0.1, 0.1, 0.8], RAMME = [0.62, -0.28, -0.62, 0.22, 1.15, 0.35], WURF = [0.4, -0.38, -0.42, 0.42, 0.14, 0], RUNTER = [0.36, -0.42, -0.6, -0.75, 0.1, 0], SCHUB = [0.42, -0.44, -0.44, 0.3, 0.3, 0.2];
 
 export class Ballastbild {
-  constructor({ schuss, scene, haken = [] }) {
-    this.schuss = schuss; this.zeit = 0; this.nr = -1; this.sitz = 9; this.hart = 0; this.stauch = 0; this.traf = 0; this.wurf = 9; this.phase = 0;
+  constructor({ schuss, scene, haken = [], handy = false }) {
+    this.schuss = schuss; this.taste = !handy; this.zeit = 0; this.nr = -1; this.sitz = 9; this.hart = 0; this.stauch = 0; this.traf = 0; this.wurf = 9; this.phase = 0;
     // ---- Arme
     this.nah = new THREE.Group(); schuss.halter.add(this.nah);
     this.licht = RAEDER.map(() => new THREE.MeshBasicMaterial({ toneMapped: false }));
@@ -148,7 +148,7 @@ export class Ballastbild {
     this._setz('t', Math.round(klemm(v / BALLAST.lauf.max) * 50) * 2, (x) => { h.tempo.style.strokeDasharray = `${x} 200`; });
     this._setz('k', Math.round((1 - b.bremsUhr / BALLAST.bremse.abklingen) * 25) * 4, (x) => { h.kraft.style.strokeDasharray = `${x} 200`; });
     this._setz('zu', (b.aktiv ? 'ulti ' : b.bereit ? 'bereit ' : '') + (v >= BALLAST.ramme.ab ? 'heiss ' : '') + (b.schild ? 'schild ' : ''), (x) => { this.hud.className = x.trim(); });
-    const wo = b.aktiv ? 'DERAILMENT' : b.bereit ? 'ULTIMATE READY' : b.schild ? 'SHIELD ' + Math.ceil(b.schild.punkte) : b.laedt ? 'CHARGE ' + Math.round(klemm(b.ladung) * 100) : v >= BALLAST.ramme.ab ? 'RAM' : b.bremsUhr > 0 ? '' : 'BRAKE ' + ['LOW', 'MID', 'HIGH', 'MAX'][Math.min(3, Math.floor(b.bremskraft * 4))];
+    const wo = b.aktiv ? 'DERAILMENT' : b.bereit ? (this.taste ? 'Q – ' : '') + 'DERAILMENT' : b.schild ? 'SHIELD ' + Math.ceil(b.schild.punkte) : b.laedt ? 'CHARGE ' + Math.round(klemm(b.ladung) * 100) : v >= BALLAST.ramme.ab ? 'RAM' : b.bremsUhr > 0 ? '' : 'BRAKE ' + ['LOW', 'MID', 'HIGH', 'MAX'][Math.min(3, Math.floor(b.bremskraft * 4))];
     this._setz('w', wo, (x) => { h.text.textContent = x; });
     h.rad.forEach((r, i) => {
       const an = b.rad[RAEDER[i]] || b.aktiv; this._setz('r' + i, an, (x) => { r.classList.toggle('an', !!x); });

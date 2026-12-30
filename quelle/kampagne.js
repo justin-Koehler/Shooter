@@ -38,11 +38,13 @@ export const SPRUECHE = {
   oskarWeg: ['They took him, Jonas.', "Oskar's gone. They had him too long."],
 };
 const spruch = (art, n) => { const l = SPRUECHE[art]; return l[n % l.length]; };
-const ZEITEN = ['tag', 'abend', 'nacht', 'dunkel', 'stromlos', 'fest'];   // fest: the lit festival night before the invasion   // stromlos: the power cut of mission 1   // dunkel: die dunkle Minute des Lichterfests (Auftrag 1)
+const ZEITEN = ['tag', 'abend', 'nacht', 'dunkel', 'stromlos', 'fest', 'gold'];   // fest: the lit festival night before the invasion   // stromlos: the power cut of mission 1   // dunkel: die dunkle Minute des Lichterfests (Auftrag 1)
 
 const anzahl = (g) => Object.values(g || {}).reduce((a, b) => a + b, 0);
 // f < 1: Gnade nach drei Toden – weniger Roboter, aber immer mindestens einer je Art
 const liste = (g, f = 1) => { const q = []; for (const art in g) { const n = g[art] > 0 ? Math.max(1, Math.round(g[art] * f)) : 0; for (let k = 0; k < n; k++) q.push(art); } return q; };
+// the same list, the kinds taking turns: every group is mixed
+const gemischt = (l) => { const t = {}; for (const a of l) (t[a] || (t[a] = [])).push(a); const T = Object.values(t), q = []; while (q.length < l.length) for (const x of T) if (x.length) q.push(x.shift()); return q; };
 export const lesezeit = (text) => Math.max(2.4, 1.2 + text.length * 0.06);
 
 // Prüft die Missionsdaten; liefert eine Liste von Fehlern (leer = alles in Ordnung).
@@ -71,7 +73,7 @@ export function pruefe(missionen, sprecher) {
     if (!m.titel || m.titel.length > 40) f.push(`${wo}: Titel fehlt oder ist länger als 40 Zeichen`);
     if (!Number.isInteger(m.kapitel) || m.kapitel < kapitel || m.kapitel > kapitel + 1) f.push(`${wo}: Kapitel müssen aufsteigen (ohne Lücke)`);
     kapitel = m.kapitel || kapitel;
-    nurForm = !!m.lichthafen && !netzAn();
+    nurForm = (!!m.lichthafen && !netzAn()) || !!m.stadt;   // stadt: another map with its own check (tests/lockdown.test.mjs)
     if (!m.innen) ort(m.start, wo + ' Start');   // a mission that starts inside a building (innen) starts off the street
     if (!Array.isArray(m.schritte) || m.schritte.length < 4) { f.push(`${wo}: mindestens vier Schritte`); return; }
     let kampf = 0;
@@ -96,11 +98,11 @@ export function pruefe(missionen, sprecher) {
       if (s.typ === 'kampf') { gegner(s.gegner, w, 16, false); if (!anzahl(s.gegner)) f.push(`${w}: keine Roboter`); kampf++; }
       if (s.typ === 'halte') for (const p of s.phasen || []) { if (!(p.bei > 0 && p.bei < s.sekunden)) f.push(`${w}: phasen.bei liegt nicht in der Haltezeit`); for (const e of p.ereignis || []) if (!e.was) f.push(`${w}: phasen.ereignis ohne was`); }
       if (s.typ === 'halte') { gegner(s.gegner, w, 40, false); if (!(s.sekunden >= 20 && s.sekunden <= 150)) f.push(`${w}: sekunden zwischen 20 und 150`); kampf++; }
-      if (s.typ === 'boss') { gegner(s.begleit, w, 10, false); if (s.art !== 'koloss') f.push(`${w}: art muss "koloss" sein`); kampf++; }
+      if (s.typ === 'boss') { gegner(s.begleit, w, 10, false); if (!['koloss', 'goliath'].includes(s.art)) f.push(`${w}: art muss "koloss" oder "goliath" sein`); kampf++; }
       if (s.typ === 'zerstoere' || s.typ === 'sammle') {
         if (!Array.isArray(s.orte) || s.orte.length < 1 || s.orte.length > 6) f.push(`${w}: ein bis sechs Orte`);
         else s.orte.forEach((o) => ort(o, w));
-        if (s.typ === 'zerstoere') { gegner(s.wachen, w, 4, false); if (!['stoersender', 'sendemast', 'kapsel', 'puppe'].includes(s.was)) f.push(`${w}: was muss stoersender, sendemast, kapsel oder puppe sein`); }
+        if (s.typ === 'zerstoere') { gegner(s.wachen, w, 4, false); if (!['stoersender', 'sendemast', 'kapsel', 'puppe', 'stahltuer'].includes(s.was)) f.push(`${w}: was muss stoersender, sendemast, kapsel oder puppe sein`); }
         else if (!['zelle', 'bewohner', 'kater', 'kern', 'axt', 'akte', 'kaffee'].includes(s.was)) f.push(`${w}: was muss "zelle", "bewohner", "kater", "kern", "axt", "akte" oder "kaffee" sein`);
         kampf++;
       }
@@ -126,7 +128,8 @@ export class Kampagne {
     this.zustand = this.mission >= missionen.length ? 'ende' : 'frei';
     this.schrittNr = 0; this.s = null; this.sicherNr = 0; this.sicherOrt = null; this.schnittUhr = null;
     this.funkListe = []; this.funkUhr = 0;
-    this.ereignis = [];
+    this.ereignis = []; this.dinge = {};   // named things of the mission (bauen): name -> id
+    this.stand = stand || {};
     if (this.zustand === 'frei') this._lade();
   }
 
@@ -144,7 +147,7 @@ export class Kampagne {
     if (nr >= m.schritte.length) {
       this.ereignis.push({ typ: 'geschafft', mission: m, nr: this.mission });
       this.mission++; w.boss(false); w.marke(null);
-      if (this.mission >= this.M.length) { this.zustand = 'ende'; this.ereignis.push({ typ: 'ende' }); w.ziel(this.M.every((x) => x.kapitel === 1) ? 'End of Chapter 1 – to be continued.' : 'The city is free.'); }
+      if (this.mission >= this.M.length) { this.zustand = 'ende'; this.ereignis.push({ typ: 'ende' }); w.ziel(m.schluss || (this.M.every((x) => x.kapitel === 1) ? 'End of Chapter 1 – to be continued.' : 'The city is free.')); }
       else { this.zustand = 'frei'; this._lade(); if (this.aktuell.schnitt) this.schnittUhr = 6; }   // schnitt: cut to the next start once banner and stars are read
       this.ereignis.push({ typ: 'speichern', stand: { mission: this.mission } });
       return;
@@ -153,6 +156,8 @@ export class Kampagne {
     // key prompt (tutorial): shown while its step runs, ticked off when the step is done
     if (w.taste) { if (d.taste) w.taste(d.taste.k ? [d.taste] : d.taste); else if (vorher && vorher.taste) w.taste(null, true); }
     const s = this.s = { d, uhr: 0, offen: [], ids: [], gesetzt: 0, spawnUhr: 0 };
+    this._stelle(d);
+    if (w.brand) for (const b of d.brand || []) w.brand(...b);   // [x, z, radius]: burns, but hurts nobody
     if (w.lehre) w.lehre(d.lehre || null);
     if (w.schuetzlinge) w.schuetzlinge([]);   // the robots' second target (taktik.js) is set again by the step that has one
     // Funk läuft als eine Schlange: erst die Zeile des Schritts, dann das Gespräch nebenher – nichts überholt etwas.
@@ -168,11 +173,12 @@ export class Kampagne {
     else if (d.typ === 'geh') w.marke(d.ort);
     else if (d.typ === 'kampf') {
       w.marke(d.ort); s.offen = liste(d.gegner, this._milde());
-      if (d.vorhanden) { s.offen = []; s.gesetzt = Math.max(1, w.lebend()); }   // the robots are already there (an event turned them)
+      for (const a of d.aufstellung || []) { w.setze(a[0], a[1], a[2], { wache: true }); s.gesetzt++; }   // hand-placed ones, they wait for you
+      if (d.vorhanden) { if (!d.gegner) s.offen = []; s.gesetzt = Math.max(1, w.lebend()); }   // the robots are already there (an event turned them)
       if (d.dunkel) { s.dunkel = d.dunkel.sekunden; s.vorher = this.licht; w.zeit('dunkel'); this.licht = 'dunkel'; }   // Bibel, Auftrag 1: der erste Kampf ohne Licht
     }
     else if (d.typ === 'halte') {
-      w.marke(d.ort); s.offen = liste(d.gegner, this._milde()); s.uhr = d.sekunden; s.takt = d.takt || d.sekunden * 0.8 / Math.max(1, Math.ceil(s.offen.length / 3));
+      w.marke(d.ort); s.offen = liste(d.gegner, this._milde()); if (d.gruppe) s.offen = gemischt(s.offen); s.uhr = d.sekunden; s.takt = d.takt || d.sekunden * 0.8 / Math.max(1, Math.ceil(s.offen.length / 3));
       // schutz: civilians at the marker – the Legion never shoots them, a Walker pair leads one away; the player has
       // frist seconds to stop the pair, or that person is gone. If all are gone, back to the last safe point
       if (d.schutz) {
@@ -182,6 +188,7 @@ export class Kampagne {
       }
       if (d.schutz) { s.leute = d.schutz.n; s.leuteUhr = 0; s.fort = null; s.weg = new Set(); if (w.ereignis) w.ereignis({ was: 'leute', ort: d.ort, n: d.schutz.n, r: d.schutz.r || 5.5 }); }
     }
+    else if (d.typ === 'boss' && d.art === 'goliath') { w.marke(d.ort); s.offen = liste(d.begleit); w.boss(true, d); w.setze('goliath', d.post[0], d.post[1]); s.gesetzt = 1; }
     else if (d.typ === 'boss') { w.marke(d.ort); s.offen = ['koloss', ...liste(d.begleit)]; w.boss(true, d); }
     else if (d.typ === 'begleite') {
       // someone walks with you: { wer, von, ort, tempo, frist, unterwegs: { alle (m), start, mehr, gegner: [arten] }, kaesten }
@@ -193,7 +200,8 @@ export class Kampagne {
     }
     else if (d.typ === 'zerstoere') {
       w.marke(d.orte[0]);
-      for (const o of d.orte) { s.ids.push(w.objekt(d.was, o[0], o[1], d.leben || 160)); const p = w.plaetze(anzahl(d.wachen), o, 4, 12), q = liste(d.wachen); q.forEach((art, k) => { if (p[k]) w.setze(art, p[k].x, p[k].z, { wache: true }); }); }
+      if (d.name) s.ids.push(this.dinge[d.name]);   // it has been standing there since an earlier step
+      else for (const o of d.orte) { s.ids.push(w.objekt(d.was, o[0], o[1], d.leben || 160)); const p = w.plaetze(anzahl(d.wachen), o, 4, 12), q = liste(d.wachen); q.forEach((art, k) => { if (p[k]) w.setze(art, p[k].x, p[k].z, { wache: true }); }); }
     } else if (d.typ === 'sammle') { w.marke(d.orte[0]); for (const o of d.orte) s.ids.push(w.sammler(d.was, o[0], o[1], o[2] || 0, o[3], o[4])); }   // o: [x, z, y, name, line]
     else if (d.typ === 'setze') { if (d.frei && w.frei) for (const f of [].concat(d.frei)) w.frei(f); if (d.zeit) { w.zeit(d.zeit); this.licht = d.zeit; } if (d.wetter) w.wetter(d.wetter); if (d.schirme && w.schirme) w.schirme(d.schirme); }
     else if (d.typ === 'warte') s.uhr = d.sekunden;
@@ -201,6 +209,28 @@ export class Kampagne {
     else if (d.typ === 'schleiche') { w.marke(d.ort); s.t = 0; if (w.ereignis) w.ereignis({ was: 'wachen', liste: d.wachen }); }
     else if (d.typ === 'lerne') { s.uhr = d.sekunden || 20; s.ab = w.uebung ? w.uebung(d.was) : null; if (d.ort) w.marke(d.ort); }
     else if (d.typ === 'sicher') { this.sicherNr = nr; this.sicherLicht = this.licht; this.tode = 0; this.sicherOrt = [this.w.ort().x, this.w.ort().z]; this.ereignis.push({ typ: 'gesichert' }); }
+  }
+
+  // The stage a step sets: things (bauen: [name, kind, x, z, life]) and own people who stand there in peace (stehen: [kind, x, z, look])
+  _stelle(d) {
+    for (const b of d.bauen || []) this.dinge[b[0]] = this.w.objekt(b[1], b[2], b[3], b[4]);
+    for (const a of d.stehen || []) this.w.setze(a[0], a[1], a[2], { friedlich: true, gier: a[3] });
+  }
+  // everything that has to stand there when step nr begins anew (after a fall or from a saved game)
+  _szene(nr) {
+    const vor = this.aktuell.schritte.slice(0, nr), weg = new Set(), nach = vor.map((d) => d.danach).filter(Boolean);
+    for (const d of vor) if (d.typ === 'zerstoere' && d.name) weg.add(d.name);
+    for (const n of nach) for (const x of n.oeffnet || []) weg.add(x);
+    const krieg = nach.some((n) => n.feindlich);
+    this.dinge = {};
+    for (const d of vor) this._stelle({ bauen: (d.bauen || []).filter((b) => !weg.has(b[0])), stehen: krieg ? [] : d.stehen });
+  }
+  // what opening a named thing sets off: doors that open with it, own people who turn, the power that awakens
+  _danach(n) {
+    const w = this.w;
+    for (const x of n.oeffnet || []) if (w.entferne) w.entferne(this.dinge[x]);
+    if (n.feindlich && w.feindlich) w.feindlich();
+    if (n.erwacht && w.erwache) w.erwache();
   }
 
   // Der Held ist gefallen: zurück zum letzten sicheren Punkt der Mission.
@@ -216,8 +246,10 @@ export class Kampagne {
     if (this.licht) w.zeit(this.licht);
     // Bibel: wer dreimal an derselben Stelle fällt, bekommt einen Tipp vom Partner
     this.tode = (this.tode || 0) + 1;
-    if (this.tode === 3) { const n = this.sicherOrt ? this.sicherNr + 1 : 0; this.funkListe.push({ wer: 'mara', text: (m.schritte.slice(n).find((x) => x.tipp) || {}).tipp || "Third time here, Jonas. Don't stand in their line – roll, use the cover, let them come to you." }); }
-    this._beginne(this.sicherOrt ? this.sicherNr + 1 : 0);   // nach dem sicheren Punkt weiter, sonst von vorn
+    if (this.tode === 3) { const n = this.sicherOrt ? this.sicherNr + 1 : 0; this.funkListe.push({ wer: m.tipper || 'mara', text: (m.schritte.slice(n).find((x) => x.tipp) || {}).tipp || "Third time here, Jonas. Don't stand in their line – roll, use the cover, let them come to you." }); }
+    const neu = this.sicherOrt ? this.sicherNr + 1 : 0;
+    this._szene(neu);
+    this._beginne(neu);   // nach dem sicheren Punkt weiter, sonst von vorn
   }
 
   // Mission abbrechen (zurück ins freie Spiel).
@@ -409,7 +441,7 @@ export class Kampagne {
     if (w.landen) {
       const i = s.offen.indexOf('koloss');
       if (i >= 0) { const q = w.plaetze(1, um, min, weit)[0]; if (q) { s.offen.splice(i, 1); w.setze('koloss', q.x, q.z); s.gesetzt++; } return; }
-      if (!landen && s.d.zuFuss) { const p = w.plaetze(1, um, s.d.zuFuss[0], s.d.zuFuss[1])[0]; if (p) { w.setze(s.offen.shift(), p.x, p.z, s.d.ruestung && !s.gesetzt ? { ruestung: s.d.ruestung } : undefined); s.gesetzt++; } return; }   // on foot from close by (the prologue's site robots); ruestung armours the first one only (the big one)
+      if (!landen && s.d.zuFuss) { for (const p of w.plaetze(Math.min(s.d.gruppe || 1, frei, s.offen.length), um, s.d.zuFuss[0], s.d.zuFuss[1])) { w.setze(s.offen.shift(), p.x, p.z, s.d.ruestung && !s.gesetzt ? { ruestung: s.d.ruestung } : undefined); s.gesetzt++; } return; }   // on foot from close by (the prologue's site robots); ruestung armours the first one only (the big one)
       const n = Math.min(frei, landen ? 5 : 4, s.offen.length), p = w.plaetze(1, um, min, weit);
       if (p.length) { const fr = s.offen.splice(0, n); w.landen(p[0].x, p[0].z, fr); s.gesetzt += fr.length; }
       return;
@@ -447,7 +479,12 @@ export class Kampagne {
         if (m.wetter) w.wetter(m.wetter);
         this.ereignis.push({ typ: 'start', mission: m, nr: this.mission });
         w.ziel(m.titel);   // never "Next mission" while it already runs (the first task replaces it)
-        this._beginne(0);
+        // a saved game: { schritt, ort } of the last safe point
+        const g = this.stand; this.stand = {};
+        if (g.ort && m.schritte[g.schritt] && m.schritte[g.schritt].typ === 'sicher') {
+          this.sicherNr = g.schritt; this.sicherOrt = g.ort; this.sicherLicht = this.licht;
+          w.versetze(g.ort[0], g.ort[1]); this._szene(g.schritt + 1); this._beginne(g.schritt + 1);
+        } else this._beginne(0);
       }
       return this.ereignis;
     }
@@ -530,7 +567,7 @@ export class Kampagne {
       }
     }
     else fertig = true;   // setze, sicher
-    if (fertig) { if (d.typ === 'boss') w.boss(false); this._beginne(this.schrittNr + 1); }
+    if (fertig) { if (d.danach) this._danach(d.danach); if (d.typ === 'boss') w.boss(false); this._beginne(this.schrittNr + 1); }
     return this.ereignis;
   }
 }

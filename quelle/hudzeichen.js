@@ -8,6 +8,8 @@ const F = 'fill="currentColor"';
 export const MAUS_RECHTS = `<svg viewBox="0 0 16 20" aria-label="right mouse button"><rect x="1.2" y="1.2" width="13.6" height="17.6" rx="6.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 1.500h1a5.8 5.8 0 0 1 5.8 5.800V9H8z" fill="currentColor"/></svg>`;
 
 export const SYMBOL = {
+  beil: '<svg viewBox="0 0 32 32" fill="currentColor"><path d="M20 5l3 3L8 29l-4-2z"/><path d="M15 4q8-3 14 3 1 6-3 11l-5-6-6-1 3-4z"/></svg>',
+  visier: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="16" cy="16" r="9"/><path d="M16 3v7M16 22v7M3 16h7M22 16h7"/></svg>',
   // shots, jump, the golden crack (ultimate)
   feuer: SVG(`<path d="M2 12h9M2 7.5h5M2 16.5h5" ${L} stroke-width="2.2"/><path d="M12 8h5l5 4-5 4h-5z" ${F}/>`),
   sprung: SVG(`<path d="M12 17V5M6 10l6-6 6 6" ${L} stroke-width="3"/><path d="M5 21h14" ${L} stroke-width="2.4"/>`),

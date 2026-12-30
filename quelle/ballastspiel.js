@@ -10,12 +10,13 @@ const RADTEXT = { antrieb: 'DRIVE locked in', einschlag: 'IMPACT locked in', tra
 
 export function baueBallast(c) {
   const { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, schuss, raum, scene, handy } = c, haken = c.haken || [];
-  const b = new Ballast(), bild = new Ballastbild({ schuss, scene, haken });
+  const b = new Ballast(), bild = new Ballastbild({ schuss, scene, haken, handy });
   let ziel = null, zug = null, rammTakt = 0, weg = 0, funke = 0, versuch = 0, hatDarf = true, geruettelt = 0, rammVon = null;
   const k = spieler.k, S = () => gefecht.schlacht;
   const beben = (v, max = 1.6) => { spieler.beben = Math.min(max, spieler.beben + v); };
   const richtung = () => (b.tempo > 1 ? Math.atan2(-b.vx, -b.vz) : spieler.gier);
   const schirm = (w) => { const r = b.schirm(w); if (r < w) { bild.schildTreffer(); klang.geblockt(); } return r; };
+  const leicht = (g) => !g.boss && !g.a.schwer && g.art !== 'koloss' && g.art !== 'turm';   // lässt sich schleudern und heranziehen
   const los = (g) => { b.loslassen(g); zug = null; };
 
   // Treffer eines Schlags melden: Marker, Pause, Klang, Bildschlag bei harten
@@ -30,7 +31,7 @@ export function baueBallast(c) {
   }
   function welle(radius, schaden, stoss, farbe, wucht = 2) {
     heldenbild.ring(k.x, k.z, radius, farbe, 0.5, 0.1, k.y);
-    gefecht.bild.rauch.staub(k.x, k.z, radius * 0.9, 3);
+    gefecht.bild.rauch.staub(k.x, k.z, radius * 0.8, Math.max(3.5, radius * 0.7));
     return gefecht.wucht(k.x, k.y + 0.8, k.z, radius, schaden, stoss, wucht);
   }
 
@@ -42,9 +43,9 @@ export function baueBallast(c) {
       if (g.leben <= 0 || sperre.has(g) || Math.abs(g.k.y - k.y) > 2.4) continue;
       const dx = g.k.x - k.x, dz = g.k.z - k.z, l = dx * x + dz * z, q = -dx * z + dz * x;   // längs und quer zur Fahrt
       if (l > 1.2 + g.a.r || l < -lang - g.a.r || Math.abs(q) > g.a.r + 1.1) continue;
-      const s = Math.sign(q) || 1, leicht = !g.boss && g.art !== 'koloss', fx = x * 0.9 - z * s * 0.45, fz = z * 0.9 + x * s * 0.45;
+      const s = Math.sign(q) || 1, fx = x * 0.9 - z * s * 0.45, fz = z * 0.9 + x * s * 0.45;
       S().treffe(g, w, false, false, 5, { x: fx * stoss, z: fz * stoss, y: 5 });
-      if (leicht && g.leben > 0) { g.geworfen = 0.6; g.mit = null; }
+      if (g.stoss && leicht(g) && g.leben > 0) { g.geworfen = 0.6; g.mit = null; }
       aus.push({ g, tot: g.leben <= 0, kern: false, punkt: new THREE.Vector3(g.k.x, g.k.y + g.a.h * 0.6, g.k.z) });
     }
     for (const d of gefecht.dinge.liste) if (d.kasten && !d.weg && d.leben > 0 && !sperre.has(d) && Math.hypot(d.x - k.x - x, d.z - k.z - z) < 2.6) { b.sperren.set(d, BALLAST.ramme.sperre); gefecht.dinge.treffe(d.id, w); aus.push({ ding: d }); }
@@ -59,7 +60,7 @@ export function baueBallast(c) {
     // langsam und ein Roboter im Fadenkreuz: heranziehen; im Lauf geht das Schwingen vor
     if (rob && (!ziel || (b.tempo < 8 && k.boden))) {
       const g = rob.g; b.ziehUhr = Z.abklingen; b.seilUhr = BALLAST.seil.abklingen; bild.werfen(); klang.hakenFest();
-      if (S().ziehe(g, k.x, k.z, Z.tempo, 2.2 + g.a.r, k.y + 0.6)) { S().betaeube(g, 0.8 + rob.t / Z.tempo); zug = g; zug.bZug = rob.t / Z.tempo + 0.25; } else anzeige.hinweis('Too heavy for the cable', 1.2);
+      if (leicht(g) && S().ziehe(g, k.x, k.z, Z.tempo, 2.2 + g.a.r, k.y + 0.6)) { S().betaeube(g, 0.8 + rob.t / Z.tempo); zug = g; zug.bZug = rob.t / Z.tempo + 0.25; } else anzeige.hinweis('Too heavy for the cable', 1.2);
       return true;
     }
     if (ziel && b.anker(ziel, k)) { bild.werfen(); klang.hakenFest(); beben(0.15); return true; }
@@ -88,7 +89,7 @@ export function baueBallast(c) {
       const t = getroffen(gefecht.nahkampf(spieler.gier, e.reichweite, e.schaden, e.stoss, false, 3 + 3 * e.f), e.f > 0.6);
       if (e.f > 0.6) { klang.erdstoss(true); c.halt(t.length ? 0.07 : 0); if (t.length) b.einschlag(e.tempo); }
       // geschleudert: die ganze Straße hinunter, reißt andere mit
-      for (const { g } of t) if (g.leben > 0 && !g.boss && g.art !== 'koloss') { g.stoss = { x: -Math.sin(spieler.gier) * e.stoss, z: -Math.cos(spieler.gier) * e.stoss, t: 0.4 + 0.5 * e.f }; g.k.vy = 3 + 3 * e.f; g.geworfen = 0.8; g.mit = null; }
+      for (const { g } of t) if (g.leben > 0 && g.stoss && leicht(g)) { g.stoss = { x: -Math.sin(spieler.gier) * e.stoss, z: -Math.cos(spieler.gier) * e.stoss, t: 0.4 + 0.5 * e.f }; g.k.vy = 3 + 3 * e.f; g.geworfen = 0.8; g.mit = null; }
     },
     ramme: () => { klang.ansturm(); beben(0.3); spieler.fovKick = 5; },
     sturz: () => klang.schwung(true),
