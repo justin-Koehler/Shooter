@@ -127,3 +127,13 @@ Zum Ansehen hält `?fx=schlag`, `?fx=tempo`, `?fx=hieb` oder `?fx=puls` den Effe
 - `cRueck` und `cSchein` (nur mit `COMIC_RUECK`): Licht von Nachbarflächen, das erste nur in der Sonne, das zweite immer.
 - Verdeckung ist blauviolett, nie grau. Konturen (`tinte()`): Figuren rund 2 px, Architektur unter 1, Ferne keine; vorstehende Kanten von Dingen werden heller statt dunkler.
 - Stahl: Fasenfarben (hellere Petroltöne) blättern an Kanten ab, Rost nur wo Wasser läuft, jeder Träger etwas anders.
+- Rasen (`WIESE` in `bodenfeld.js`): Justins Palette vom 30.12. 14:55, heller aufgetragen, weil das goldene Licht Grün schluckt. Moos, Erde und Laub entstehen um Bäume, kahle Stellen um Bänke und Laternen, beides aus den Kästen des Plans. Gilt für `S.gras` auf ebenen Flächen und Boden 7.
+- `S.lackholz` und `S.messing`: bemaltes altes Holz und Messing, rechnen in Objektkoordinaten (drehen sich mit). Zuerst am Karussell.
+
+### Offen (Stand 30.12. 15:10, Arbeit auf Justins Wunsch vor dem Upload beendet)
+- Bildrate auf echter Grafikkarte nie gemessen. Ohne Grafikkarte kostet ein Bild auf Hoch mit den neuen Schatten rund 15 % mehr, der neue Rasen ist darin nicht enthalten.
+- Karusselllicht (Review 6.1): Lampenfassungen, kleine Lichtkegel, warme Flächen auf Plattform und Boden.
+- Wind als gemeinsames Richtungsfeld für Bäume, Gras und Laub (Review 5).
+- Funkes Waffe als Maßstab für Gebäude, Möbel und Fahrzeuge: bisher nur Stahl, Rasen und Karussell nachgezogen.
+- Feine gepunktete Linien auf der Fahrbahn der Grand Avenue (vermutlich Nähte im Bodennetz, war schon vorher da).
+- Gemeinsamer Charaktershader aus dem Funke-Thread noch nicht in der Referenzszene.
