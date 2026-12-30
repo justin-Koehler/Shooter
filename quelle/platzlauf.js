@@ -169,7 +169,7 @@ export class PlatzLauf {
     const e = {
       welle: P.welle, punkte: s.punkte, roboter: s.roboter, rekord, bestWelle: Math.max(P.rekord, P.welle), bestPunkte: Math.max(P.best, s.punkte), nochmal: 'platz',
       mehr: [['Best combo', s.besteCombo], ['Headshots', s.kopf], ['Time', `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`]],
-      gaben: s.genommen,
+      gaben: s.genommen, werte: { combo: s.besteCombo, kopf: s.kopf, sekunden: t },
     };
     d.menue.ende(e); this.fern('e', { e: { ...e, rekord: false } });
     d.haltMit('ende');
@@ -200,7 +200,7 @@ export class PlatzGast {
   constructor(d) {
     this.d = d; this.max0 = null; this.bake = null;
     const D = d.gefecht.dinge, treffe = D.treffe.bind(D);
-    D.treffe = (id, s) => { if (this.bake !== null && id === this.bake) d.sende({ t: 'bt', s }); return treffe(id, s); };
+    D.treffe = (id, s, ...r) => { if (this.bake !== null && id === this.bake) d.sende({ t: 'bt', s }); return treffe(id, s, ...r); };
   }
   nachricht(m) {
     const d = this.d;

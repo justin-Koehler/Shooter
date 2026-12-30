@@ -4,6 +4,7 @@ import { imBau, wegDurch } from './innen.js';
 import { GRENZE } from './plan.js';
 import { FUNKE } from './funke.js';
 import { GEFUEHL, feuernde } from './gefuehl.js';
+import { Absprache } from './absprache.js';
 import { Trupp, TAKTIK } from './taktik.js';
 import { AEGIS_ARTEN, aegisSchritt, aegisTreffer, aegisTod } from './aegis.js';
 import { kernZone } from './hollow.js';
@@ -64,6 +65,7 @@ export class Schlacht {
     this.zahlen = [];        // jeder Treffer { g, w, art, tot } – für die Schadenszahlen; das Spiel leert die Liste
     this.partner = null;     // co-op: the second player { x, y, z, r, h, vx, vz, boden, tot, partner: true }
     this.neuGeschosse = null;   // co-op host: robot shots of this round, sent to the guest
+    this.absprache = new Absprache(r); this.heldGlut = false;   // AEGIS squads (absprache.js); heldGlut: the player burns white-hot (main.js)
     this.trupp = new Trupp(r);   // the squad brain (taktik.js): flanking, protected people, last known spot, falling back
     this.schuetzlinge = [];      // people the player protects: [{ wer, x, y, z, r, h, schutz: true }] (set by the campaign)
     this.zeit = 0; this.markiert = 0;   // seconds of fighting; how long the Commander's mark on the player still holds
@@ -146,6 +148,7 @@ export class Schlacht {
   // von: Flugrichtung des Schusses { x, z } – der Schild fängt, was wirklich von vorn kommt (auch Abpraller); ohne: vom Helden her
   treffe(g, schaden, kopf, kern, wucht = 1, stoss = null, teil = null, von = null) {
     if (g.leben <= 0) return;
+    if (g.friedlich) return;   // stray bullets do nothing to your own people
     let kernArt = false;   // a weak spot that only changes the colour of the number, the rules above already did the sums
     let schild = false, bruch = false;   // für Bild und Ton des Treffers: ein Schild fing ihn, Rüstung oder Schild brachen
     // the shield bearer's riot shield: a hit from the front (toward the hero) does a sixth, unless it is the head
@@ -206,6 +209,8 @@ export class Schlacht {
   zuende(g, t) { if (g.leben > 0) g.brand = Math.max(g.brand || 0, t); }
   // Gegenfeuer: Wand durch (x, z) mit Normale (nx, nz), Breite b, Dauer t
   // burning ground (Funke's grenade, flamethrower): round patches; robots inside catch fire
+  // own people who stood in peace turn on you
+  feindlich() { for (const g of this.gegner) if (g.friedlich) { g.friedlich = g.fest = false; g.gemeldet = 8; } }
   feuerfeld(x, z, r, t, dps = 0) { const f = { x, z, r, t, dps }; (this.felder || (this.felder = [])).push(f); return f; }
   imFeuer(x, z) { return !!this.felder && this.felder.some((f) => Math.hypot(x - f.x, z - f.z) < f.r); }
   // pressure blast: drive a patch forward along (nx, nz) by 'weit' metres
@@ -406,7 +411,7 @@ export class Schlacht {
     this.wracks = this.wracks.filter((w) => (w.t -= dt) > 0);
     this.lager = held && Math.hypot(held.vx || 0, held.vz || 0) < 1 ? this.lager + dt : 0;
     if (this.felder) this.felder = this.felder.filter((f) => (f.t -= dt) > 0);
-    this.trupp.plane(dt, this, held, e);
+    this.trupp.plane(dt, this, held, e); this.absprache.plane(dt, this);
     this._held = held && (held.k || held);
     // the squad leader's reach: robots near a living leader aim better
     this._fuehrt = null;
@@ -437,6 +442,7 @@ export class Schlacht {
       }
       g.getroffen = Math.max(0, g.getroffen - dt);
       this.erhole(g, dt);
+      if (g.friedlich) { g.tempo = 0; g.sieht = false; raum.bewege(k, 0, 0, dt, extra, GRENZE); continue; }   // your own squad, before it turns
       if (g.gesteuert) continue;   // ein Regler (z. B. Bosskampf) bewegt ihn gerade selbst
       if (g.stoss) {
         // zurückgeworfen: fliegt ein Stück, bremst ab, kann so lange nichts tun

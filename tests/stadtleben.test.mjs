@@ -5,7 +5,7 @@ import { ORTE, MARKEN, VERPACKUNGEN, PLAKATE, VERANSTALTUNGEN, GRAFFITI, ZEITUNG
 import { BEWOHNER, GESCHICHTEN, RADIO, HELIOS_HINWEISE, EASTER_EGGS } from '../quelle/stadtleben_geschichten.js';
 
 test('Umfang wie in Abschnitt 12', () => {
-  assert.ok(MARKEN.length >= 12);
+  assert.equal(MARKEN.length, 12);
   assert.equal(PLAKATE.length, 40);
   assert.equal(VERANSTALTUNGEN.length, 15);
   assert.equal(GRAFFITI.length, 25);
@@ -34,4 +34,11 @@ test('Funksätze höchstens 170 Zeichen, keine Ricochet-Reste', () => {
 
 test('Mysterium der Zahl 11 ist angelegt', () => {
   assert.ok(HELIOS_HINWEISE.filter((h) => h.elf).length >= 6);
+});
+
+test('Brooklyn nutzt nur die zwölf ausgewählten Marken', () => {
+  const ids = MARKEN.map((m) => m.id).sort();
+  assert.deepEqual(ids, ['bolt', 'brickbean', 'bunnys', 'fizz', 'helios', 'metro9', 'nightowl', 'nimbus', 'orbit', 'pulse', 'rush', 'wave44']);
+  const alles = JSON.stringify([PLAKATE, VERPACKUNGEN, VERANSTALTUNGEN, GRAFFITI, ZEITUNGEN, COMICS, BEWOHNER, GESCHICHTEN, RADIO, HELIOS_HINWEISE, EASTER_EGGS]);
+  assert.ok(!/SUNBURST|BIG AL|PIGEON|HALO\b|MOTORHEAD|TITAN|LUMEN|GOODBOY|SECOND CHANCE|GoodBoy|Motorhead|Titan|Lumen|CLOUD NINE/.test(alles));
 });

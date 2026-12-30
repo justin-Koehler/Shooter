@@ -109,6 +109,12 @@ function ersatzZiel(art) {
   const teil = (geo, mat, y) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; o.add(m); return m; };
   if (art === 'sendemast') { teil(new THREE.BoxGeometry(1.6, 0.6, 1.6), dunkel, 0.3); teil(new THREE.CylinderGeometry(0.12, 0.3, 7.6, 8), dunkel, 4.4); teil(new THREE.SphereGeometry(0.3, 10, 8), rot, 8.3); }
   else if (art === 'kapsel') { teil(new THREE.IcosahedronGeometry(1.3, 1), dunkel, 1.4); teil(new THREE.TorusGeometry(1.32, 0.07, 6, 24), rot, 1.4).rotation.x = Math.PI / 2; }
+  else if (art === 'stahltuer') {   // a steel shutter welded across a shop door, AEGIS stripes, a number, three hinges
+    const stahl = new THREE.MeshStandardMaterial({ color: 0x5b6b7c, roughness: 0.45, metalness: 0.7 }), warn = new THREE.MeshStandardMaterial({ color: 0xff8a1e, roughness: 0.6 });
+    const b = (w, h, t, m, x, y, z) => { const o2 = teil(new THREE.BoxGeometry(w, h, t), m, y); o2.position.x = x; o2.position.z = z; return o2; };
+    b(0.16, 2.78, 1.86, stahl, 0, 1.39, 0);
+    for (const s of [-1, 1]) { for (const y of [0.35, 1.4, 2.45]) b(0.06, 0.12, 1.7, dunkel, s * 0.1, y, 0); for (const z of [-0.84, 0.84]) b(0.08, 2.7, 0.12, dunkel, s * 0.1, 1.38, z); b(0.04, 0.3, 1.5, warn, s * 0.1, 1.95, 0); b(0.1, 0.34, 0.1, dunkel, s * 0.14, 1.1, 0.6); }
+  }
   else if (art === 'puppe') {   // a padded training dummy on a post: canvas body, straw-yellow arms, a red-white target on the chest
     const holz = new THREE.MeshStandardMaterial({ color: 0x7a5636, roughness: 0.85 }), stoff = new THREE.MeshStandardMaterial({ color: 0xc9b48a, roughness: 0.95 });
     const gurt = new THREE.MeshStandardMaterial({ color: 0x3a2a1e, roughness: 0.8 }), weiss = new THREE.MeshStandardMaterial({ color: 0xf2ece0, roughness: 0.7 }), rotS = new THREE.MeshStandardMaterial({ color: 0xc8261a, roughness: 0.6 });
