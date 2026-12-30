@@ -184,12 +184,14 @@ export class Eigenbau {
 export function gesicht(z) {
   if (z.tot) return 'schaden';
   if (z.mech) return 'mech';
-  if (z.getroffen > 0) return 'schaden';
-  if (z.leben < 0.3) return 'angst';
+  if (z.leben < 0.12) return 'fehler';
+  if (z.getroffen > 0 || z.leben < 0.3) return 'angst';
   if (z.buddyWeg > 0) return 'trauer';
   if (z.verwirrt > 0) return 'verwirrt';
-  if (z.sterne > 0) return 'sterne';
+  if (z.sterne > 0) return z.bereit ? 'stolz' : 'sterne';
   if (z.freude > 0) return 'freude';
+  if (z.viele >= 5) return 'ueberfordert';
   if (z.zielt) return z.leben < 0.5 ? 'wut' : 'fokus';
-  return z.fern > 12 ? 'schlaf' : 'normal';
+  if (z.baut) return 'neugier';
+  return z.fern > 12 ? 'schlaf' : z.fern > 5 ? 'neugier' : z.bereit ? 'frech' : 'normal';
 }
