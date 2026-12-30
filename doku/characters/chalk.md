@@ -1,6 +1,6 @@
 # Heldenakte · Chalk
 
-Umfangreichste Überarbeitung. Stand: V3 im Spiel auf `claude/project-thread-6irvs8` (0048275), noch nicht in main; Justins Urteil steht aus. Vorgaben: [Chalk V3](../vorgaben/chalk-v3.md), [Gesicht](../vorgaben/chalk-gesicht.md) (neuer), [Konzept](../vorgaben/chalk-und-ori.md).
+Umfangreichste Überarbeitung. Stand 30.12.: Figur an das Konzeptbild angeglichen (Gesicht, Haare, Hose, Sneaker, Rucksack, Handschuhe), Spraydose in der Hand; Prüfung durch Art Director und QA sowie Justins Urteil stehen aus. Vorgaben: [Chalk V3](../vorgaben/chalk-v3.md), [Gesicht](../vorgaben/chalk-gesicht.md) (neuer), [Konzept](../vorgaben/chalk-und-ori.md).
 
 Maßgeblich ist die [Character Design Bible](../vorgaben/character-design-bible.md). „Lesart“ und „Vorschlag“ hat Justin nicht bestätigt. „Heute“ beschreibt den Code vom 30.12.2026.
 
@@ -41,25 +41,25 @@ Rauheit je Material: [Character Design Bible](../vorgaben/character-design-bible
 Kopfhörer, Sprühdosenhalterung, Farbkartuschen, Umhängetasche, fingerlose Handschuhe, eigenes Zeichen: gekröntes Grinsen.
 
 ## Waffen
-Scribbler: zieht aus demselben Farbvorrat wie die Zeichnungen.
+Spraydose statt Pistole (Justin, 30.12., 18:43). Die ganze Dose ist durchsichtig, die schwappende Farbe darin zeigt den Farbvorrat; ist sie leer, wirft er sie weg und holt eine neue. Auf dem Glas stehen die fünf Zeichnungen als Skizze mit Kosten als Tropfen, sie verblassen, wenn die Farbe nicht reicht. Doodles Krone auf dem Deckel füllt sich mit der Ultimate, der Radiergummi hängt an einer Schnur und wächst nach E nach. Gebaut in `quelle/chalkdose.js`. Die Figur trägt die Dose ohne Skizzen, Krone und Radiergummi.
 
 ## Fähigkeiten
 WALL, BUBBLE, BOUNCE, POP, Slide, Radierer, MASTERPIECE (Doodle, [Vorgabe](../doodle.md)). Weitere Zeichnungen: Konzept.
 
 ## Animationen
-Ruhe: Sprühdose drehen, im Rhythmus wippen. Lauf: federnd. Haltung: locker. Gebaut auf dem Branch: Nicken zur Musik, federnder Rucksack, Blinzeln, Grinsen, Kampfgrinsen, Scribbler-Wirbel. Offen: zwölf geformte Ausdrücke sind noch nicht in der Figur, weitere Bewegungen.
+Ruhe: Sprühdose drehen, im Rhythmus wippen. Lauf: federnd. Haltung: locker. Gebaut auf dem Branch: Nicken zur Musik, federnder Rucksack, Blinzeln, Grinsen, Kampfgrinsen, Scribbler-Wirbel. Der Scribbler-Wirbel ist ersetzt: er schüttelt die Dose, wirft sie hoch und fängt sie. Dazu Landen in den Knien, Sprühen, Zeichnen und Ultimate-Vorführung in der Heldenauswahl. Ausdrücke in der Figur: Liste `AUSDRUCK` in `held_chalk.py`, wann sie kommen: `quelle/chalkleben.js`. Offen: gezeichnet wird bei Mitspielern noch nicht gezeigt (Zustand wird nicht übertragen).
 
 ## Weltinteraktionen
 Sechs Stadt-Interaktionen gebaut, aber nur auf `claude/project-thread-7iuucc`. Ideen: [Synergy](../synergy.md).
 
 ## Darstellung in der Ich-Sicht
-Hände und Scribbler aus `bemalt/chalk_ego.glb`. Zeigen noch die alten Hände und den alten Scribbler; an V3 angleichen.
+Hände und Spraydose aus `bemalt/chalk_ego.glb` (`chalk_ego.py`). Der Zeigefinger liegt auf dem Sprühkopf und drückt beim Sprühen (Ausdruck `druck`), beim Dosenwechsel wirft er die alte weg und schüttelt die neue. Lage im Bild: `lage` in `quelle/chalkego.js`. Die HAND als Zeichnung ist ein eigenes Modell mit Knochen: `bemalt/chalk_hand.glb` (`chalk_hand.py`), bemalt und bewegt in `quelle/chalkhand.js`.
 
 ## Skelett und Griffpunkte
-30 Knochen (`modelle/chalk.glb` auf dem Branch), darunter `hand_*`, `finger_*`, `spitzen_*`, `daumen_*`, `waffe`, `rucksack`, `locke`. Offen: Fußgelenke und Standpunkte für Treppen prüfen.
+32 Knochen (`modelle/chalk.glb`), darunter `hand_*`, `finger_*`, `spitzen_*`, `daumen_*`, `waffe` (Dose), `stand`, `duese`, `rucksack`, `locke`. Offen: Fußgelenke und Standpunkte für Treppen prüfen.
 
 ## Technische Budgets
-Ziel 45.000–70.000 Dreiecke. V3: nah 60.150, fern 13.232 (Angabe im Branch).
+Ziel 45.000–70.000 Dreiecke. Gemessen beim Bauen: nah 37.511, fern 5.997 (vorher 60.150 und 13.232).
 
 ## Unverzichtbare Merkmale
 Türkise Jacke, pinke Akzente, Kopfhörer, Graffiti-Ästhetik.

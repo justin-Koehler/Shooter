@@ -5,17 +5,17 @@ export const DOODLE = {
   schlag: { schaden: 340, weit: 3, zeit: 0.95, treffer: 0.38, stoss: 18, breit: 2.4 }, stampf: { schaden: 260, radius: 7, dauer: 0.9, zeit: 1.35, pause: 3, ab: 2, stoss: 8 },   // außer schaden: eigen
   sicht: 32, folge: 8, ladung: 1800, stetig: 0.004,   // so viel Schaden füllt die Ladung; dazu 0,4 % je Sekunde (eigen)
   wand: { panzer: 1100, weit: 5 }, brett: { weit: 5, von: 5, bis: 24, ducken: 0.28, dauer: 1.15 }, stern: { weit: 5, bis: 26, tempo: 26, schaden: 380 },   // eigen
-  helm: { weit: 6, dauer: 8, faktor: 0.5 }, sog: { von: 3.5, bis: 9, zeit: 1.3, pause: 7, ab: 2, tempo: 7, nah: 2.4 }, schritt: 1.75,   // eigen: Kuppel als Helm (halber Schaden), Sog der Bauchspirale, Schrittlänge
+  tritt: { weit: 8, tempo: 1.7, kraft: 2 }, sog: { von: 3.5, bis: 9, zeit: 1.3, pause: 7, ab: 2, tempo: 7, nah: 2.4 }, schritt: 1.75,   // eigen: tritt den Farbball zu seinem Ziel (schneller, doppelte Kraft), Sog der Bauchspirale, Schrittlänge
 };
 const A = DOODLE, hypot = Math.hypot, winkelZu = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 
 export class Doodle {
   // ort: { x, y, z, gier }
-  constructor(ort) { Object.assign(this, { k: { x: ort.x, y: ort.y, z: ort.z, vx: 0, vy: 0, vz: 0, r: A.radius, h: 4, boden: true }, gier: ort.gier, phase: 'auf', t: 0, dauer: 1, rest: A.dauer, leben: A.leben, max: A.leben, panzer: 0, panzerVoll: A.wand.panzer, helm: 0, sogPause: 3, weite: 0, fuss: 1, siege: 0, heldWeit: 9, tempo: 0, ziel: null, befehl: null, seite: 1, pause: 1.5, treffer: 0, weg: false, e: [] }); }
+  constructor(ort) { Object.assign(this, { k: { x: ort.x, y: ort.y, z: ort.z, vx: 0, vy: 0, vz: 0, r: A.radius, h: 4, boden: true }, gier: ort.gier, phase: 'auf', t: 0, dauer: 1, rest: A.dauer, leben: A.leben, max: A.leben, panzer: 0, panzerVoll: A.wand.panzer, sogPause: 3, weite: 0, fuss: 1, siege: 0, heldWeit: 9, tempo: 0, ziel: null, befehl: null, seite: 1, pause: 1.5, treffer: 0, weg: false, e: [] }); }
   get x() { return this.k.x; } get y() { return this.k.y; } get z() { return this.k.z; }
   get da() { return this.phase !== 'auf' && this.phase !== 'ende'; }
   auftrag(g) { this.befehl = g; }
-  nimmSchaden(w) { if (!this.da) return; if (w > 4) this.treffer = 1; if (this.helm > 0) w *= A.helm.faktor; const p = Math.min(this.panzer, w); this.panzer -= p; this.leben -= w - p; if (this.leben <= 0) { this.leben = 0; this.ende('kaputt'); } }
+  nimmSchaden(w) { if (!this.da) return; if (w > 4) this.treffer = 1; const p = Math.min(this.panzer, w); this.panzer -= p; this.leben -= w - p; if (this.leben <= 0) { this.leben = 0; this.ende('kaputt'); } }
   ende(grund) { if (this.phase === 'ende') return; this.phase = 'ende'; this.t = 0; this.tempo = 0; this.e.push({ typ: 'ende', grund }); }
   // Trifft das Geschoss s in diesem Schritt den Körper?
   trifft(s) { return this.da && s.y > this.y - 0.2 && s.y < this.y + 4.4 && hypot(s.x - this.x, s.z - this.z) < (s.y > this.y + 1.5 ? 1.6 : 1.0); }
@@ -28,7 +28,7 @@ export class Doodle {
   }
   // w: { gegner, held {x,z}, bauten (Liste aus Leinwand), bewege(k, dx, dz, dt), fertig(b), frei(g) }. Ereignisse: siehe e
   schritt(dt, w) {
-    this.t += dt; const e = this.e, k = this.k; if (this.pause > 0) this.pause -= dt; if (this.sogPause > 0) this.sogPause -= dt; if (this.helm > 0) this.helm -= dt; this.heldWeit = hypot(w.held.x - k.x, w.held.z - k.z); if (this.da && this.ziel && this.ziel.leben <= 0) { this.siege++; this.ziel = null; }
+    this.t += dt; const e = this.e, k = this.k; if (this.pause > 0) this.pause -= dt; if (this.sogPause > 0) this.sogPause -= dt; this.heldWeit = hypot(w.held.x - k.x, w.held.z - k.z); if (this.da && this.ziel && this.ziel.leben <= 0) { this.siege++; this.ziel = null; }
     if (this.phase === 'auf') { if (!this.getan && this.t >= 1.42) { this.getan = true; e.push({ typ: 'bruell' }); } if (this.t >= A.auftritt) { this._los('steht', 1); e.push({ typ: 'da' }, { typ: 'stampf', x: k.x, y: k.y, z: k.z, sprung: true }); } return this._aus(); }
     if (this.phase === 'ende') { if (this.t >= A.abgang) this.weg = true; return this._aus(); }
     if ((this.rest -= dt) <= 0 && this.phase !== 'sprung') { this.ende('zeit'); return this._aus(); }
@@ -40,7 +40,7 @@ export class Doodle {
     } else if (p === 'sprung') {
       const S = this.flug, D = A.brett.ducken, q = Math.max(0, Math.min(1, (this.t - D) / A.brett.dauer)); if (q > 0 && S.b) { e.push({ typ: 'brett', b: S.b }); S.b = null; } if (!this.getan) { k.x = S.x0 + (S.x1 - S.x0) * q; k.z = S.z0 + (S.z1 - S.z0) * q; k.y = S.y0 + (S.y1 - S.y0) * q + 4 * S.hoch * q * (1 - q); if (q >= 1) { this.getan = true; k.vy = 0; e.push({ typ: 'stampf', x: k.x, y: k.y, z: k.z, sprung: true }); } } else w.bewege(k, 0, 0, dt); if (this.t >= D + A.brett.dauer + 0.45) this._los('steht', 1);
     } else if (p === 'reisst') { w.bewege(k, 0, 0, dt); if (!this.getan && this.t >= 0.42) { this.getan = true; this.panzer = A.wand.panzer; e.push({ typ: 'schild', b: this.happen }); } if (this.t >= 1.1) this._los('steht', 1);
-    } else if (p === 'helm') { w.bewege(k, 0, 0, dt); if (!this.getan && this.t >= 0.4) { this.getan = true; this.helm = A.helm.dauer; e.push({ typ: 'helm', b: this.happen }); } if (this.t >= 1) this._los('steht', 1);
+    } else if (p === 'tritt') { w.bewege(k, 0, 0, dt); if (!this.getan && this.t >= 0.2) { this.getan = true; e.push({ typ: 'tritt', b: this.happen }); } if (this.t >= 0.6) this._los('steht', 1);
     } else if (p === 'sog') { const S = A.sog; w.bewege(k, 0, 0, dt); if (this.t > 0.25 && this.t < S.zeit) e.push({ typ: 'sog', erst: !this.getan, liste: this._umSich(w, 0, S.bis) }); if (this.t > 0.25) this.getan = true; if (this.t >= S.zeit) this._los('stampf', A.stampf.dauer);
     } else if (p === 'schwung') { w.bewege(k, 0, 0, dt); if (z) this._dreh(z.k.x, z.k.z, dt * 9); if (this.happen && this.t >= 0.12) { e.push({ typ: 'greift', b: this.happen }); this.happen = null; } if (!this.getan && this.t >= 0.5) { this.getan = true; const s = 1.6, h = this.gier; e.push({ typ: 'schwung', x: k.x + Math.cos(h) * s, y: k.y + 3.2, z: k.z - Math.sin(h) * s, g: z || { k: { x: k.x - Math.sin(h) * 14, y: k.y, z: k.z - Math.cos(h) * 14 }, a: { h: 1 } } }); } if (this.t >= 1) this._los('steht', 1);
     } else this._gehe(dt, w, z);
@@ -51,7 +51,7 @@ export class Doodle {
     const k = this.k, nah = (art, weit) => w.bauten.find((b) => b.art === art && !b.weg && w.fertig(b) && hypot(b.x - k.x, b.z - k.z) < weit && Math.abs(b.y - k.y) < 2);
     // Chalks Zeichnungen: Mauer als Schild, Kuppel als Helm, Stern werfen, vom Trampolin springen
     let b = !this.panzer && nah('linie', A.wand.weit); if (b) { if (hypot(b.x - k.x, b.z - k.z) > 2.3) return this._lauf(b.x, b.z, dt, w); this._dreh(b.x, b.z, 9); this.happen = b; return this._los('reisst', 1.1); }
-    b = this.helm <= 0 && this.heldWeit > 4.2 && nah('kreis', A.helm.weit); if (b) { if (hypot(b.x - k.x, b.z - k.z) > 2.6) return this._lauf(b.x, b.z, dt, w); this._dreh(b.x, b.z, 9); this.happen = b; return this._los('helm', 1); }   // nicht, solange Chalk selbst darin steht
+    b = nah('kreis', A.tritt.weit); if (b && b.getreten) b = null; if (b) { if (hypot(b.x - k.x, b.z - k.z) > 2.6) return this._lauf(b.x, b.z, dt, w); this._dreh(b.x, b.z, 9); this.happen = b; return this._los('tritt', 0.6); }
     if (z) {
       const l = this._abstand(z); b = l > 4 && l < A.stern.bis && nah('stern', A.stern.weit); if (b) { if (hypot(b.x - k.x, b.z - k.z) > 2.2) return this._lauf(b.x, b.z, dt, w); this.happen = b; return this._los('schwung', 1); }
       b = l > A.brett.von && l < A.brett.bis && !z.a.flug && nah('dreieck', A.brett.weit); if (b) {
