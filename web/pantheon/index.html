@@ -556,8 +556,8 @@ body.handy #k-fps { display: none; }
   #m-platz.besetzt .plus { background: var(--partner, #b48cff); font-size: 0; } #m-platz.besetzt .plus::after { content: '✓'; font-size: 28px; }
   @media (max-width: 760px), (max-height: 480px) { #m-held { display: none !important; } }
 </style>
-<link rel="stylesheet" href="stil.css?v=22c92a0a">
-<link rel="stylesheet" href="hud.css?v=22c92a0a">
+<link rel="stylesheet" href="stil.css?v=eb9deb8f">
+<link rel="stylesheet" href="hud.css?v=eb9deb8f">
 </head>
 <body>
 <canvas id="bild"></canvas>
@@ -576,7 +576,7 @@ body.handy #k-fps { display: none; }
     <h2>Play</h2>
     <div id="modi">
       <button class="modus story" data-a="mission01"><span><b>Story</b><em>01 · The Refused Order</em><small id="i-lockdown">Break the door, drink the fire, get everyone out</small></span></button>
-      <button class="modus frei" data-a="frei"><span><b>Free Roam</b><em>Brooklyn at sunset</em><small>No timer, no orders. Slide, climb and look around</small></span></button>
+      <button class="modus frei" data-a="frei"><span><b>Free Roam</b><em>All of Brooklyn</em><small>Six quarters and the elevated railway. No timer, no orders</small></span></button>
       <button class="modus infinity" data-a="infinity"><span><b>Infinity</b><em>How far will you go?</em><small id="i-infinity"></small></span></button>
       <button class="modus koop" disabled aria-disabled="true"><span><b>Co-op</b><em>In development</em><small>Back to back on one street</small></span></button>
     </div>
@@ -591,7 +591,7 @@ body.handy #k-fps { display: none; }
     <div id="sg-extra"><button class="haupt" id="sg-start" data-a="stufeStart"><b>Start</b></button><button data-a="stufe" data-w="director"><b>Director</b><small>Adapts to how you play</small></button><button data-a="stufe" data-w="custom"><b>Custom</b><small>Set your own rules</small></button><button data-a="zurueck"><b>Back</b></button></div>
   </nav>
   <nav class="tafel seite" id="m-arcade"><h2>Arcade</h2><p>Short fights without a story.</p>
-    <button class="halle" data-a="platz" style="--bild: url(zeichen/karten/modus-koop-o.webp?v=22c92a0a)"><b>Plaza Waves</b><small id="i-platz"></small></button><button class="halle" data-a="lockdown" style="--bild: url(zeichen/karten/modus-story-o.webp?v=22c92a0a)"><b>Lockdown</b><small>Three months later: hold the station, face Goliath</small></button><button class="halle" data-a="aegis" style="--bild: url(zeichen/karten/modus-story-o.webp?v=22c92a0a)"><b>AEGIS Trial</b><small>New enemies one by one, then Goliath</small></button><button class="halle" data-a="patrouille" style="--bild: url(zeichen/karten/modus-infinity-o.webp?v=22c92a0a)"><b>AEGIS Patrol</b><small>Three rounds that build up and peak</small></button>
+    <button class="halle" data-a="platz" style="--bild: url(zeichen/karten/modus-koop-o.webp?v=eb9deb8f)"><b>Plaza Waves</b><small id="i-platz"></small></button><button class="halle" data-a="lockdown" style="--bild: url(zeichen/karten/modus-story-o.webp?v=eb9deb8f)"><b>Lockdown</b><small>Three months later: hold the station, face Goliath</small></button><button class="halle" data-a="aegis" style="--bild: url(zeichen/karten/modus-story-o.webp?v=eb9deb8f)"><b>AEGIS Trial</b><small>New enemies one by one, then Goliath</small></button><button class="halle" data-a="patrouille" style="--bild: url(zeichen/karten/modus-infinity-o.webp?v=eb9deb8f)"><b>AEGIS Patrol</b><small>Three rounds that build up and peak</small></button>
     <button class="klein" data-a="zurueck"><b>Back</b></button></nav>
   <nav class="tafel seite" id="m-sammlung"><h2>Collection</h2><div class="zahlen" id="s-werte"></div><h3 id="s-eigen-titel">Custom records</h3><div class="zahlen" id="s-eigen"></div><h3>Difficulty rewards</h3><div id="s-lohn"></div><h3>Awards <span id="s-zahl"></span></h3><div id="s-orden"></div><button class="klein" data-a="zurueck"><b>Back</b></button></nav>
   <nav class="tafel seite" id="m-zugang"><h2>Accessibility</h2><p>Everything here takes effect at once. The same switches sit in the settings.</p><div id="u-reihen"></div><button class="klein" data-a="zurueck"><b>Back</b></button></nav>
@@ -712,6 +712,6 @@ body.handy #k-fps { display: none; }
 </div>
 <div id="inf-bau" role="dialog" aria-label="Your build"></div>
 <div id="fehler" class="voll"><h2>Something went wrong</h2><div id="fehler-text"></div></div>
-<script type="module" src="heldenstadt.js?v=22c92a0a"></script>
+<script type="module" src="heldenstadt.js?v=eb9deb8f"></script>
 </body>
 </html>
