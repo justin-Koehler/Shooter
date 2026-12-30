@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ORI, Magazin, Falten, Klingen, Flieger, Drache, kranichZiel, faltbar, faltZiele, streift } from '../quelle/ori.js';
+import { ORI, Magazin, Falten, Klingen, Flieger, Drache, kranichZiel, faltbar, faltZiele, streift, Sen } from '../quelle/ori.js';
 import { TRIO } from '../quelle/heldenkonfig.js';
 const G = (x = 0, z = 0, a = {}) => ({ leben: 100, gier: 0, k: { x, y: 0, z }, a: { r: 0.4, h: 1.8, ...a } });
 
@@ -41,3 +41,7 @@ test('Senbazuru: 6 s, Schaden je Sekunde und Grenze je Ziel aus ORI.drache', () 
 });
 test('streift', () => { const a = { x: 0, y: 1, z: -5 }, b = { x: 0, y: 1, z: 5 }; assert.ok(streift(a, b, { x: 0.3, y: 0, z: 0 }, 0.5, 1.8) >= 0); assert.equal(streift(a, b, { x: 1, y: 0, z: 0 }, 0.5, 1.8), -1); assert.equal(streift(a, b, { x: 0, y: 3, z: 0 }, 0.5, 1.8), -1); });
 
+test('Sen greift nur an, wer nahe ist, pickt einmal zu und kommt zurück', () => {
+  const S = new Sen(), o = { x: 0, y: 1.6, z: 0 }, g = { leben: 100, a: { r: 0.4, h: 1.8 }, k: { x: 0, y: 0, z: -20 } }, T = []; const lauf = (s, frei = true, sieht = () => true) => { for (let t = 0; t < s; t += 1 / 60) { const q = S.schritt(1 / 60, o, [g], sieht, frei); if (q) T.push(q); } };
+  lauf(3); assert.ok(S.da); g.k.z = -5; lauf(2, false); assert.ok(S.da); lauf(2, true, () => false); assert.ok(S.da); lauf(0.8); assert.deepEqual(T, [g]); lauf(0.5); assert.ok(S.da); assert.ok(Math.hypot(S.p.x - o.x, S.p.z - o.z) < 0.01); lauf(ORI.sen.pause + 0.6); assert.equal(T.length, 2);
+});

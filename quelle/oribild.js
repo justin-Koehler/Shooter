@@ -78,6 +78,7 @@ export class Oribild {
     const ruhig = !z.feuer && !(z.mag.laedt > 0) && !this.H.geste && z.rueckruf <= 0; if (!ruhig || z.drache.an) this.schuss.ruhe(); const schau = !!this.schuss.schau;   // „Inspect“: Sen landet auf der Fingerspitze
     this.H.schritt(dt, { schau, feuer: z.feuer, laden: z.mag.laedt > 0 ? z.mag.fortschritt : -1, rueck: z.rueckruf > 0 ? z.rueckruf / 0.7 : 0, ulti: z.drache.an, lauf: Math.min(1, s.tempo / 8), schritt: s.schritt_ || 0, weg: this.faltF });
     this.anzeige.schritt(dt, { mag: z.mag.zahl, laden: z.mag.laedt > 0 ? z.mag.fortschritt : -1, shift: 1 - z.flug.kuehl / ORI.flug.abklingen, faltE: z.faltE, ziel: this.ziele.length > 0, geste: this.H.geste && this.H.geste.art, weg: this.H.geste ? this.H.geste.t / this.H.geste.sek : 0 });
+    const g = z.sen && !z.sen.da && !z.sen.getroffen && z.sen.ziel; if (g && g !== this.senZiel) this.sen.fliegZu({ get x() { return g.k.x; }, get y() { return g.k.y + g.a.h * 0.75; }, get z() { return g.k.z; } }, ORI.sen.hin, 0.12); this.senZiel = g || null;   // ihr Angriff: dieselbe Sen fliegt hin
     this.sen.schritt(dt, z, z.drache.an || this.ulti.endeT < 90, this.H.hand, ruhig, schau);
   }
   // wen E jetzt falten würde: dieselbe Regel wie die Fähigkeit (faltZiele), zehnmal je Sekunde
