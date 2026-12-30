@@ -12,6 +12,7 @@ import { baueWelt } from './welt.js';
 import { baueLichtbild } from './lichtbild.js';
 import { baueBrooklyn } from './brooklyn.js';
 import { bruchFuer, Bruchspiel } from './bruchspiel.js';
+import { Weltdingespiel } from './weltdingebild.js';
 import { Baelle, korbKaesten } from './baelle.js';
 import { platzAufbau, platzKaesten } from './platzaufbau.js';
 import { nutzeNetz, naechstesZiel } from './pfad.js';
@@ -886,7 +887,7 @@ async function start() {
     if ((lockdown && spiel.heldId !== 'funke') || (art === 'infinity' && !TRIO_IDS.includes(spiel.heldId))) waehleHeld('funke');
     if (fokus && art === 'kampagne' && spiel.heldId !== FOKUS.held) waehleHeld(FOKUS.held);   // the focus chapter is Funke's story
     if (gefecht.fern && art !== 'mit') gefecht.gastEnde();
-    if (bruchspiel) bruchspiel.neu();
+    if (bruchspiel) bruchspiel.neu(); if (weltdinge) weltdinge.neu();
     gefecht.raeume(); ereignisse.leeren(); held.neu(); brenner.neu(); wurf.leeren(); funkeKlang.neu(); flaschen.leeren(); gefecht.schlacht.felder = []; klang.flammen(false); glut.neu(); leitung.neu(); vollesMagazin(); klang.musik(0); musik.beginne(); gefecht.bossPlan = null; stelleDinge(); zahlen.leeren(); schlacht.zahlen.length = 0;
     faeuste.neu(); blitzK.neu(); volta.neu(); heldenbild.stab(null); heldenbild.wolke(null); heldenbild.kettenblitz(null); kraefte.neu(); heldenspiel.neu(true);
     spiel.schirme = 'an'; if (W.schirme) W.schirme('an');
@@ -1510,6 +1511,7 @@ async function start() {
   const BAU_SPERRE = [77, 133].flatMap((z) => [-4.5, -1.5, 1.5, 4.5].map((x) => ({ x, z })));
   let waffe = 'gewehr', feuerAlt = false, axtGier = null, axtNick = null, duell = null, schulter = 0, weichBahn = null, axtGlut = 0;
   bruchspiel = spiel.bruch = bruch ? new Bruchspiel({ scene, bruch, raum, luft, gefecht, klang, schuss, spieler, anzeige, brenner, lauf, schattenNeu: () => { if (W.fest) W.fest.neu(); }, stufe: () => spiel.stufe, held, schlag: () => bild.schlag(), stil: (name) => stilRuf(name), axtHitze: () => (waffe === 'axt' ? axtGlut : 0), axtKuehle: (f) => { axtGlut = Math.max(0, axtGlut - f); } }) : null;
+  const weltdinge = spiel.weltdinge = bruchspiel && url.get('dinge') !== '0' ? new Weltdingespiel({ welt: W.welt, kaesten: W.koll, gefecht, spieler, schuss, klang, schattenNeu: () => { if (W.fest) W.fest.neu(); }, stufe: () => spiel.stufe, boden: (x, z) => bruchspiel.bild._boden(x, z), sieht: (x, z) => { const g = spieler.gier; return -(x - spieler.k.x) * Math.sin(g) - (z - spieler.k.z) * Math.cos(g) > 0; } }) : null;   // interactive map
   baelle = spiel.baelle = brooklyn ? new Baelle({ klang, schuss, anzeige, gefecht }) : null;   // the basketballs (baelle.js)
   // rescue moments (ereignisse.js 'rettung'): now and then a burning car with someone trapped – in fights and in the city
   let rettUhr = 25;
@@ -2157,6 +2159,7 @@ async function start() {
     }
 
     if (bruchspiel) bruchspiel.schritt(lauf.pause ? 0 : dt);
+    if (weltdinge) weltdinge.schritt(lauf.pause || lauf.art === 'menue' ? 0 : dt, spieler.vx || 0, spieler.vz || 0, spiel.heldId === 'ballast' ? 5 : 1);
     if (baelle) baelle.schritt(lauf.pause ? 0 : dt, gefecht.physik, spieler.flug || held.tot ? null : spieler.k);
     if (!imMenue) {
       // Gefecht: Roboter, Geschosse, Aufsammler
