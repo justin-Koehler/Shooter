@@ -35,8 +35,8 @@ const KUPPEL = {
     vec3 h3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
     float riss(vec3 p) { vec3 i = floor(p), f = fract(p); float a = 8.0, b = 8.0; for (int x = -1; x < 2; x++) for (int y = -1; y < 2; y++) for (int z = -1; z < 2; z++) { vec3 g = vec3(x, y, z); float d = length(g + h3(i + g) - f); if (d < a) { b = a; a = d; } else if (d < b) b = d; } return b - a; }
     void main() {
-      float rand = pow(1.0 - abs(dot(normalize(vN), vB)), 2.2), k = riss(vP * 2.2), bruch = (1.0 - uLeben), linie = (1.0 - smoothstep(0.0, 0.035 + 0.05 * bruch, k)) * smoothstep(0.05, 0.6, bruch + 0.25 * h3(floor(vP * 2.2)).x);
-      float ring = smoothstep(0.12, 0.0, abs(distance(normalize(vP), uOrt) - (1.0 - uTreffer) * 1.4)) * uTreffer, streif = 0.06 * smoothstep(0.7, 1.0, sin(vP.y * 22.0 - uZeit * 3.0)), fuss = smoothstep(0.12, 0.0, vP.y);
+      float rand = pow(clamp(1.0 - abs(dot(normalize(vN), normalize(vB))), 0.0, 1.0), 2.2), k = riss(vP * 2.2), bruch = (1.0 - uLeben), linie = (1.0 - smoothstep(0.0, 0.035 + 0.05 * bruch, k)) * smoothstep(0.05, 0.6, bruch + 0.25 * h3(floor(vP * 2.2)).x);
+      float ring = (1.0 - smoothstep(0.0, 0.12, abs(distance(normalize(vP), uOrt) - (1.0 - uTreffer) * 1.4))) * uTreffer, streif = 0.06 * smoothstep(0.7, 1.0, sin(vP.y * 22.0 - uZeit * 3.0)), fuss = (1.0 - smoothstep(0.0, 0.12, vP.y));
       vec3 f = mix(vec3(1.0, 0.36, 0.2), uFarbe, smoothstep(0.12, 0.5, uLeben));
       gl_FragColor = vec4(mix(f, vec3(1.0), clamp(linie * 0.8 + ring * 0.6, 0.0, 1.0)), clamp(0.05 + rand * 0.5 + linie * 0.75 + ring * 0.7 + streif + fuss * 0.4, 0.0, 0.9) * uAn);
     }`,
