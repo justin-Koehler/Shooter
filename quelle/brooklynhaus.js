@@ -3,8 +3,8 @@
 import { S, F, lcg } from './brooklynform.js';
 import { H0, HS, BODEGA, cafe } from './brooklynplan.js';
 
-const STEIN = '#d9c3a0', EISEN = '#23262b';
-const RAHMEN = ['#26302e', '#e9dcc0', '#2f4a44', '#5a2b22'], WARE = ['#e0452f', '#f2b134', '#3f9d58', '#2f7fc0', '#f3e6c8', '#e07a2c', '#8f3fa0', '#d8d23c'];
+const STEIN = '#ecd0b4', EISEN = '#23262b';
+const RAHMEN = ['#1f3f5a', '#f4e4cc', '#14606a', '#7a2f3a'], WARE = ['#e0452f', '#f2b134', '#3f9d58', '#2f7fc0', '#f3e6c8', '#e07a2c', '#8f3fa0', '#d8d23c'];
 export const LADEN = {   // awning colours (null: none), paint of the shop front, sign (schilder.js name)
   bodega: { markise: ['#b81f26', '#d9ceb4'], lack: '#4a2a20', schild: 'bodega' }, buch: { markise: ['#2f6f5a', '#f0e6cf'], lack: '#1f3f38', schild: 'buch' }, cafe: { markise: ['#e09a2c', '#f6ecd8'], lack: '#5a3420', schild: 'cafe' },
   musik: { markise: ['#2f5f9a', '#e9e4d8'], lack: '#22314f', schild: 'musik' }, friseur: { markise: null, lack: '#7a2520', schild: 'friseur' }, pizza: { markise: ['#2f8a4a', '#f4ead6'], lack: '#7a2a20', schild: 'pizza' },
@@ -16,11 +16,11 @@ function fenster(f, l, o, r) {
   const [x0, x1, y0, y1] = l, t = 0.26, rf = F(o.rahmen), m = (x0 + x1) / 2, my = (y0 + y1) / 2 + 0.05;
   f.laibung(l, t, F(o.farbe, 0.8), S.ziegel);
   f.quad([x0, y0, -t], [x1, y0, -t], [x1, y1, -t], [x0, y1, -t], F('#4f7f98'), S.glas);
-  const b = 0.085, z0 = -t, z1 = -t + 0.1;
+  const b = 0.14, z0 = -t, z1 = -t + 0.13;
   f.k(x0, x0 + b, y0, y1, z0, z1, rf, S.lack, 'hlou'); f.k(x1 - b, x1, y0, y1, z0, z1, rf, S.lack, 'hrou'); f.k(x0, x1, y1 - b, y1, z0, z1, rf, S.lack, 'hlro'); f.k(x0, x1, y0, y0 + b, z0, z1, rf, S.lack, 'hlru');
-  f.k(x0, x1, my - 0.05, my + 0.05, z0, z1 + 0.05, rf, S.lack, 'hlr'); f.k(m - 0.03, m + 0.03, my, y1, z0, z1 - 0.03, rf, S.lack, 'hou');
-  f.k(x0 - 0.14, x1 + 0.14, y0 - 0.2, y0, -0.05, 0.17, F(STEIN, 0.95), S.stein, 'h', 0.035);
-  if (o.sturz === 0) { f.k(x0 - 0.16, x1 + 0.16, y1, y1 + 0.34, -0.05, 0.1, F(STEIN), S.stein, 'h', 0.035); f.k(m - 0.14, m + 0.14, y1 - 0.02, y1 + 0.42, -0.05, 0.17, F(STEIN, 1.08), S.stein, 'h', 0.035); }
+  f.k(x0, x1, my - 0.07, my + 0.07, z0, z1 + 0.05, rf, S.lack, 'hlr'); f.k(m - 0.045, m + 0.045, my, y1, z0, z1 - 0.03, rf, S.lack, 'hou');
+  f.k(x0 - 0.14, x1 + 0.14, y0 - 0.26, y0, -0.05, 0.24, F(STEIN, 0.95), S.stein, 'h', 0.06);
+  if (o.sturz === 0) { f.k(x0 - 0.16, x1 + 0.16, y1, y1 + 0.4, -0.05, 0.15, F(STEIN), S.stein, 'h', 0.06); f.k(m - 0.14, m + 0.14, y1 - 0.02, y1 + 0.52, -0.05, 0.24, F(STEIN, 1.08), S.stein, 'h', 0.05); }
   else for (let i = 0; i < 7; i++) { const u = (i - 3) / 3.5, w = (x1 - x0) / 7 * 1.08, cx = m + (i - 3) * w; f.k(cx - w / 2 + 0.012, cx + w / 2 - 0.012, y1 + 0.02 - u * u * 0.04, y1 + 0.36 - u * u * 0.1, -0.05, 0.07, F(i === 3 ? STEIN : o.farbe, i === 3 ? 1.08 : 1.18), i === 3 ? S.stein : S.putz, 'h', 0.02); }
   if (o.extra && r() < 0.24) {   // air conditioner
     f.k(m - 0.36, m + 0.36, y0 + 0.02, y0 + 0.48, -0.1, 0.42, F('#d9d6c8'), S.lack, 'h', 0.03); for (let i = 0; i < 5; i++) f.k(m - 0.3, m + 0.3, y0 + 0.1 + i * 0.07, y0 + 0.13 + i * 0.07, 0.42, 0.435, F('#8b8a80'), S.lack, 'hlrou');

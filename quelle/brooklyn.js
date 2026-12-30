@@ -14,7 +14,7 @@ const ZELLE = 40;
 const TON = { hydrant: '#c9382a', zeitungsstand: '#2f6b55', papierkorb: '#2f5a4a', briefkasten: '#2a4f8f', obststand: '#3f7f45', bank: '#6b4a34' };   // paint of the kit pieces that take one
 
 function grund() {
-  const f = new Form(), B = STRASSE_B, ASPHALT = F('#4a4c55'), GEH = F('#c9b79c'), KANTE = F('#b8b2a6'), WEISS = F('#e8e0cc'), GELB = F('#e6ae2c');
+  const f = new Form(), B = STRASSE_B, ASPHALT = F('#4a4c55'), GEH = F('#cbbfc0'), KANTE = F('#bdb8c4'), WEISS = F('#e8e0cc'), GELB = F('#e6ae2c');
   const eben = (x0, x1, z0, z1, y, c, st) => { if (x1 - x0 < 0.01 || z1 - z0 < 0.01) return; for (const [a, b] of stuecke(z0, z1)) f.quad([biege(x0, b), y, b], [biege(x1, b), y, b], [biege(x1, a), y, a], [biege(x0, a), y, a], c, st, [0, 1, 0]); };
   // cut along z on a common grid where the road bends
   const stuecke = (z0, z1) => { const e = [z0]; for (let i = 0; i <= 48; i++) { const z = -29 + i * 73 / 48; if (z > z0 + 1e-6 && z < z1 - 1e-6) e.push(z); } e.push(z1); return e.slice(1).map((q, i) => [e[i], q]); };
@@ -29,7 +29,7 @@ function grund() {
     if (k.includes('s')) { eben(x0, x1, z1 - 0.3, z1, BORD, KANTE, 5); f.quad([x0, 0, z1], [x1, 0, z1], [x1, BORD, z1], [x0, BORD, z1], KANTE, 5, [0, 0, 1]); }
   }
   // east side: pavement, plaza slabs (with the station opening left out), yard, hall floor
-  const T = STATION, D = DEPOT, PLATTE = F('#bda98c');
+  const T = STATION, D = DEPOT, PLATTE = F('#d0b49c');
   eben(6.3, 57.2, B.querSued + 0.3, B.gehSued, BORD, GEH, 1); eben(6, 57.2, B.querSued, B.querSued + 0.3, BORD, KANTE, 5); f.quad([6, 0, B.querSued], [57.2, 0, B.querSued], [57.2, BORD, B.querSued], [6, BORD, B.querSued], KANTE, 5, [0, 0, -1]);
   eben(6, 6.3, B.querSued + 0.3, 260, BORD, KANTE, 5); kante(6, B.querSued, 260, -1);
   eben(6.3, 18, B.gehSued, 260, BORD, GEH, 1); for (const [a, b, c, d] of [[18, T.x0, B.gehSued, 75], [T.x1, 57.2, B.gehSued, 44], [T.x0, T.x1, B.gehSued, T.z0], [T.x0, T.x1, T.z1, 75], [T.x1, D.x0, 44, 75]]) eben(a, b, c, d, BORD, PLATTE, 2);
@@ -49,17 +49,23 @@ function grund() {
 
 // three kinds of trees; returns [trunk form, leaf geometry]
 function baum(saat) {
-  const r = lcg(saat * 77 + 5), f = new Form(), RINDE = F('#5f4637'), krone = [], H = 2.7 + r() * 0.7;
-  let p = [0, 0, 0]; for (let i = 0; i < 4; i++) { const q = [p[0] + (r() - 0.5) * 0.22, (i + 1) * H / 4, p[2] + (r() - 0.5) * 0.22]; f.stab(p, q, 0.36 - i * 0.045, RINDE, S.holz); f.kugel(q[0], q[1], q[2], 0.2 - i * 0.025, 6, RINDE, S.holz); p = q; }
-  for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28 + r() * 0.7, l = 1.3 + r() * 0.9, m = [p[0] + Math.cos(a) * l * 0.5, p[1] + 0.6 + r() * 0.5, p[2] + Math.sin(a) * l * 0.5], e = [p[0] + Math.cos(a) * l, p[1] + 1.4 + r() * 1.3, p[2] + Math.sin(a) * l]; f.stab(p, m, 0.17, RINDE, S.holz); f.stab(m, e, 0.1, RINDE, S.holz); krone.push([...e, 1.05 + r() * 0.4]); }
+  const r = lcg(saat * 77 + 5), f = new Form(), RINDE = F('#7a5248'), krone = [], H = 2.7 + r() * 0.7;
+  let p = [0, 0, 0]; for (let i = 0; i < 4; i++) { const q = [p[0] + (r() - 0.5) * 0.22, (i + 1) * H / 4, p[2] + (r() - 0.5) * 0.22]; f.stab(p, q, 0.5 - i * 0.06, RINDE, S.holz); f.kugel(q[0], q[1], q[2], 0.27 - i * 0.033, 8, RINDE, S.holz); p = q; }
+  for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28 + r() * 0.7, l = 1.3 + r() * 0.9, m = [p[0] + Math.cos(a) * l * 0.5, p[1] + 0.6 + r() * 0.5, p[2] + Math.sin(a) * l * 0.5], e = [p[0] + Math.cos(a) * l, p[1] + 1.4 + r() * 1.3, p[2] + Math.sin(a) * l]; f.stab(p, m, 0.24, RINDE, S.holz); f.stab(m, e, 0.15, RINDE, S.holz); krone.push([...e, 1.05 + r() * 0.4]); }
   krone.push([p[0], p[1] + 2.5, p[2], 1.6]); f.k(-0.75, 0.75, 0, 0.17, -0.75, 0.75, F('#4a3a2c'), S.gras, 'u'); for (const [a, b, c, d] of [[-0.82, 0.82, -0.82, -0.72], [-0.82, 0.82, 0.72, 0.82], [-0.82, -0.72, -0.72, 0.72], [0.72, 0.82, -0.72, 0.72]]) f.k(a, b, 0, 0.24, c, d, F('#3a3f42'), S.metall, 'u');
-  const P = [], N = [], C = [], U = [], I = [], mitte = [p[0], p[1] + 1.5, p[2]], n = new THREE.Vector3(), t = new THREE.Vector3(), b = new THREE.Vector3(), hell = new THREE.Color('#f7cf3c'), tief = new THREE.Color('#b8751a'), c = new THREE.Color();
-  for (const [x, y, z, R] of krone) for (let i = 0; i < 58; i++) {
-    const u = r() * 2 - 1, a = r() * 6.283, s = Math.sqrt(1 - u * u), d = R * (0.62 + 0.42 * r()), o = [x + Math.cos(a) * s * d, y + u * d * 0.85, z + Math.sin(a) * s * d];
-    n.set(Math.cos(a) * s + (r() - 0.5) * 1.3, u + (r() - 0.5) * 1.3, Math.sin(a) * s + (r() - 0.5) * 1.3).normalize(); t.set(r() - 0.5, r() - 0.5, r() - 0.5).cross(n).normalize(); b.crossVectors(n, t); const g = 0.4 + r() * 0.24, i0 = P.length / 3;
-    const nx = o[0] - mitte[0], ny = (o[1] - mitte[1]) * 1.1 + 0.35, nz = o[2] - mitte[2], nl = Math.hypot(nx, ny, nz); c.copy(tief).lerp(hell, Math.min(1, Math.max(0, 0.5 + 0.28 * u + 0.17 * (o[1] - mitte[1]) + (r() - 0.5) * 0.5)));
-    for (const [q, w] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { P.push(o[0] + (t.x * q + b.x * w) * g, o[1] + (t.y * q + b.y * w) * g, o[2] + (t.z * q + b.z * w) * g); N.push(nx / nl, ny / nl, nz / nl); C.push(c.r, c.g, c.b); U.push((q + 1) / 2, (w + 1) / 2); }
-    I.push(i0, i0 + 1, i0 + 2, i0, i0 + 2, i0 + 3);
+  // crown: a few big closed leaf masses with a fringe of large leaves; light from one round normal per mass
+  const P = [], N = [], C = [], U = [], I = [], mitte = [p[0], p[1] + 1.5, p[2]], n = new THREE.Vector3(), t = new THREE.Vector3(), b = new THREE.Vector3(), [h1, h2, h3] = [['#ffd23c', '#f0a21a', '#c46a1c'], ['#ffc53a', '#ee8e1e', '#b8551e'], ['#b9d23a', '#6fae34', '#2f7f45']][saat - 1].map((q) => new THREE.Color(q)), c = new THREE.Color();
+  const farbe = (u, y) => { const v = 0.5 + 0.42 * u + 0.12 * (y - mitte[1]); return v > 0.5 ? c.copy(h2).lerp(h1, Math.min(1, (v - 0.5) * 2)) : c.copy(h3).lerp(h2, Math.max(0, v * 2)); };
+  for (const [x, y, z, R0] of krone) {
+    const R = R0 * 1.12, i0 = P.length / 3, A = 12, B = 8, w = r() * 6; for (let j = 0; j <= B; j++) for (let i = 0; i <= A; i++) { const th = j / B * Math.PI, a = i / A * 6.2832, s = Math.sin(th), u = Math.cos(th), k = R * (0.92 + 0.1 * Math.sin(a * 3 + w) * s + 0.06 * Math.sin(th * 5 + w)); n.set(Math.cos(a) * s, u, Math.sin(a) * s); P.push(x + n.x * k, y + n.y * k * 0.82, z + n.z * k); const m = [x + n.x * R - mitte[0], y + n.y * R - mitte[1] + 0.35, z + n.z * R - mitte[2]], l = Math.hypot(...m); t.set(m[0] / l, m[1] / l, m[2] / l).lerp(n, 0.6).normalize(); N.push(t.x, t.y, t.z); farbe(u, P[P.length - 2]); C.push(c.r, c.g, c.b); U.push(0.03, 0.97); }
+    for (let j = 0; j < B; j++) for (let i = 0; i < A; i++) { const a = i0 + j * (A + 1) + i, e = a + A + 1; I.push(a, a + 1, e + 1, a, e + 1, e); }
+    for (let i = 0; i < 30; i++) {
+      const u = r() * 1.9 - 0.95, a = r() * 6.283, s = Math.sqrt(1 - u * u), d = R * (0.93 + 0.12 * r()), o = [x + Math.cos(a) * s * d, y + u * d * 0.82, z + Math.sin(a) * s * d], aus = [Math.cos(a) * s, u, Math.sin(a) * s];
+      n.set(aus[0] + (r() - 0.5) * 1.1, aus[1] + (r() - 0.5) * 1.1, aus[2] + (r() - 0.5) * 1.1).normalize(); t.set(r() - 0.5, r() - 0.5, r() - 0.5).cross(n).normalize(); b.crossVectors(n, t); const g = 0.52 + r() * 0.22, e0 = P.length / 3; farbe(u + 0.12, o[1]);
+      const m = [o[0] - mitte[0], o[1] - mitte[1] + 0.35, o[2] - mitte[2]], l = Math.hypot(...m), q3 = new THREE.Vector3(m[0] / l, m[1] / l, m[2] / l).lerp(new THREE.Vector3(...aus), 0.6).normalize();
+      for (const [q, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { P.push(o[0] + (t.x * q + b.x * v) * g, o[1] + (t.y * q + b.y * v) * g, o[2] + (t.z * q + b.z * v) * g); N.push(q3.x, q3.y, q3.z); C.push(c.r, c.g, c.b); U.push((q + 1) / 2, (v + 1) / 2); }
+      I.push(e0, e0 + 1, e0 + 2, e0, e0 + 2, e0 + 3);
+    }
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I);
   return [f.geometrie(), g];
@@ -67,7 +73,7 @@ function baum(saat) {
 
 // Manhattan across the river: towers with setbacks and window rows, pale with distance; a suspension bridge to the north-east
 function kulisse() {
-  const f = new Form(), r = lcg(31), T = ['#7f8fae', '#8d9ab4', '#a0a5b2', '#96899a', '#b0a094'];
+  const f = new Form(), r = lcg(31), T = ['#5f7fb8', '#6f8fc8', '#8a8fc0', '#a07fa8', '#c08f88'];
   const turm = (x, z, b, h, spitze) => { const c = F(T[r() * T.length | 0], 0.8 + r() * 0.35); let y = 0, w = b; for (const [t, k] of [[0.62, 1], [0.85, 0.78], [1, 0.52]]) { f.k(x - w / 2, x + w / 2, y, h * t, z - w / 2, z + w / 2, c, 0, 'u'); y = h * t; w = b * k * 0.95; } if (spitze) { f.k(x - 1.4, x + 1.4, h, h * 1.25, z - 1.4, z + 1.4, c, 1); } };
   for (let i = 0; i < 96; i++) { const u = i / 96, a = -0.75 + u * 2.3, d = 620 + r() * 260, x = Math.sin(a) * d, z = -Math.cos(a) * d, m = Math.exp(-Math.pow((a - 0.1) / 0.2, 2)) + 0.75 * Math.exp(-Math.pow((a - 0.72) / 0.16, 2)); turm(x, z, 15 + r() * 17, 16 + r() * r() * 48 + m * r() * 150, r() < 0.16); }
   { const x = 95, z = -640, c = F('#8fa6c4'); f.k(x - 27, x + 27, 0, 70, z - 27, z + 27, c, 0); for (const s of [0]) { const a = [[x - 27, 70, z + 27], [x + 27, 70, z + 27], [x + 27, 70, z - 27], [x - 27, 70, z - 27]], o = [[x, 268, z + 20], [x + 20, 268, z], [x, 268, z - 20], [x - 20, 268, z]]; for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; f.dreieck(a[i], a[j], o[i], F('#a9c0dc'), 0, [(a[i][0] + a[j][0]) / 2 - x, 0, (a[i][2] + a[j][2]) / 2 - z]); f.dreieck(a[j], o[j], o[i], F('#7f98ba'), 0, [a[j][0] - x, 0, a[j][2] - z]); } f.k(x - 1.6, x + 1.6, 268, 345, z - 1.6, z + 1.6, c, 1); } }
@@ -81,9 +87,9 @@ function kulisse() {
   const m = new THREE.ShaderMaterial({ vertexColors: true, uniforms: { uLicht: { value: new THREE.Color(1, 1, 1) } },
     vertexShader: 'attribute float aStoff; flat varying float vS; varying vec3 vP, vN, vC; void main() { vS = aStoff; vP = position; vN = normal; vC = color; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
     fragmentShader: `uniform vec3 uLicht; flat varying float vS; varying vec3 vP, vN, vC; float hz( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * .1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
-      void main() { vec3 n = normalize( vN ); float l = clamp( dot( n, normalize( vec3( 0.75, 0.55, 0.4 ) ) ), 0.0, 1.0 ); vec3 c = vC * mix( vec3( 0.62, 0.72, 1.0 ), vec3( 1.7, 1.32, 1.0 ), l );
+      void main() { vec3 n = normalize( vN ); float l = clamp( dot( n, normalize( vec3( 0.75, 0.55, 0.4 ) ) ), 0.0, 1.0 ); vec3 c = vC * mix( vec3( 0.55, 0.62, 1.05 ), vec3( 1.75, 1.35, 1.0 ), smoothstep( 0.25, 0.45, l ) );
         if ( vS < 0.5 && abs( n.y ) < 0.5 ) { float u = abs( n.x ) > abs( n.z ) ? vP.z : vP.x; vec2 q = vec2( u / 3.4, vP.y / 4.4 ), f = fract( q ); c *= mix( 1.08, 0.7 + 0.34 * hz( floor( q ) ), step( 0.3, f.x ) * step( 0.32, f.y ) ); }
-        c = mix( c, vec3( 0.95, 0.74, 0.6 ), 0.22 + 0.55 * exp( -max( vP.y, 0.0 ) / 42.0 ) ); gl_FragColor = vec4( c * uLicht, 1.0 );
+        c = mix( c, vec3( 0.5, 0.74, 0.92 ), 0.12 + 0.42 * exp( -max( vP.y, 0.0 ) / 38.0 ) ); gl_FragColor = vec4( c * uLicht, 1.0 );
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }` });
@@ -104,7 +110,7 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
   for (const [k, f] of zellen) { if (!f.i.length) continue; const me = new THREE.Mesh(f.geometrie(), stoff); me.name = 'b_bau_' + k; me.castShadow = me.receiveShadow = true; me.matrixAutoUpdate = false; welt.add(me); }
   welt.add(grund(), schilderNetz(schilder), kulisse());
   { const g = new THREE.Mesh(glas.geometrie(), new THREE.MeshStandardMaterial({ color: '#bcd6dc', roughness: 0.05, metalness: 0.6, transparent: true, opacity: 0.2, depthWrite: false })); g.name = 'b_glas'; welt.add(g); }
-  { const w = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400).rotateX(-Math.PI / 2).translate(1257.4, -2.6, -300), new THREE.MeshStandardMaterial({ color: '#3f7f9a', roughness: 0.16, metalness: 0.1 })), n = new THREE.Mesh(new THREE.PlaneGeometry(1600, 900).rotateX(-Math.PI / 2).translate(-300, -2.65, -720), w.material); w.name = 'b_wasser'; n.name = 'b_wasser2'; welt.add(w, n); const q = new THREE.Mesh(new THREE.PlaneGeometry(520, 3).translate(0, -1.4, 0).rotateY(Math.PI / 2).translate(57.4, 0, 0), new THREE.MeshStandardMaterial({ color: '#8f887a', roughness: 0.9 })); q.name = 'b_kai'; welt.add(q); }
+  { const w = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400).rotateX(-Math.PI / 2).translate(1257.4, -2.6, -300), new THREE.MeshStandardMaterial({ color: '#1f8fb0', roughness: 0.16, metalness: 0.1 })), n = new THREE.Mesh(new THREE.PlaneGeometry(1600, 900).rotateX(-Math.PI / 2).translate(-300, -2.65, -720), w.material); w.name = 'b_wasser'; n.name = 'b_wasser2'; welt.add(w, n); const q = new THREE.Mesh(new THREE.PlaneGeometry(520, 3).translate(0, -1.4, 0).rotateY(Math.PI / 2).translate(57.4, 0, 0), new THREE.MeshStandardMaterial({ color: '#8f887a', roughness: 0.9 })); q.name = 'b_kai'; welt.add(q); }
   // trees
   { const r = lcg(3), sorten = [baum(1), baum(2), baum(3)], ls = laubStoff(laubBild()), orte = [...BAEUME, [18.6, 84], [-8.6, 82], [52, 80], [-20, -80], [30, -74], [48, -78]];
     sorten.forEach(([st, la], i) => { const L = orte.filter((_, n) => n % 3 === i); for (const [g, mm, n] of [[st, stoff, 'stamm'], [la, ls, 'laub']]) { const im = new THREE.InstancedMesh(g, mm, L.length); im.name = 'b_baum_' + n + i; L.forEach(([x, z], j) => { const s = 0.98 + ((x * 7 + z * 13) % 5 + 5) % 5 * 0.05; im.setMatrixAt(j, new THREE.Matrix4().compose(new THREE.Vector3(x, BORD, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.round(x * 3 + z) * Math.PI / 2), new THREE.Vector3(s, s, s))); }); im.computeBoundingSphere(); im.castShadow = im.receiveShadow = true; welt.add(im); } });

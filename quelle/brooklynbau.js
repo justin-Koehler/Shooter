@@ -2,9 +2,9 @@
 import { S, F, lcg } from './brooklynform.js';
 import { HB, STATION, DEPOT, GERUEST, SPERREN, CONTAINER_B, LAMPEN, KUGELN, BORD, planeBrooklyn, mitte } from './brooklynplan.js';
 
-const GRUEN = '#2f6b55', DUNKEL = '#244f41', HOLZ = '#6b4a34', EISEN = '#24282c';
-const niet = (f, x, y, z, ax, s, r = 0.034) => {   // rivet head: small flat pyramid on a face (ax 0: ±x, 2: ±z)
-  const c = F(GRUEN, 1.35), q = r, t = 0.026 * s, p = ax ? [[x - q, y - q, z], [x + q, y - q, z], [x + q, y + q, z], [x - q, y + q, z]] : [[x, y - q, z - q], [x, y - q, z + q], [x, y + q, z + q], [x, y + q, z - q]];
+const GRUEN = '#12727c', DUNKEL = '#0c5563', HOLZ = '#8a5446', EISEN = '#24282c';
+const niet = (f, x, y, z, ax, s, r = 0.058) => {   // rivet head: small flat pyramid on a face (ax 0: ±x, 2: ±z)
+  const c = F(GRUEN, 1.35), q = r, t = 0.045 * s, p = ax ? [[x - q, y - q, z], [x + q, y - q, z], [x + q, y + q, z], [x - q, y + q, z]] : [[x, y - q, z - q], [x, y - q, z + q], [x, y + q, z + q], [x, y + q, z - q]];
   const m = ax ? [x, y, z + t] : [x + t, y, z], aus = (a, b) => [(a[0] + b[0]) / 2 - x + (ax ? 0 : s * 0.02), (a[1] + b[1]) / 2 - y, (a[2] + b[2]) / 2 - z + (ax ? s * 0.02 : 0)];
   for (let i = 0; i < 4; i++) f.dreieck(p[i], p[(i + 1) % 4], m, c, S.lack, aus(p[i], p[(i + 1) % 4]));
 };
@@ -50,7 +50,7 @@ export function baueHochbahn(zelle) {
     const s = Math.min(nt, nv, nq), A = L[i], B = L[i + 1], u = (s - A.s) / (B.s - A.s), x = A.x + (B.x - A.x) * u, z = A.z + (B.z - A.z) * u, a = Math.atan2(A.dz, A.dx), f = zelle(x, z), n = nahe({ x, z });
     f.in(x, 0, z, -a, () => {
       if (s === nt) { const o = H + 0.35 + r() * 0.5, o2 = H + 0.35 + r() * 0.5; f.k(-0.115, 0.115, HB.deck - 0.2, HB.deck, -o, o2, F(HOLZ, 0.72 + r() * 0.5), S.holz, n ? '' : 'u', n ? 0.02 : 0); }
-      if (s === nv) for (const q of [-1, 1]) { f.k(-0.05, 0.05, U + 0.04, U + 1.32, q > 0 ? H : -H - 0.13, q > 0 ? H + 0.13 : -H, F(GRUEN, 1.1), S.lack, 'uo'); f.k(-0.05, 0.05, U + 0.04, U + 1.32, q > 0 ? H - 0.2 : -H + 0.08, q > 0 ? H - 0.08 : -H + 0.2, d, S.lack, 'uo'); if (n) { for (let y = 0.2; y < 1.3; y += 0.22) for (const e of [-0.14, 0.14]) niet(f, e, U + y, q * H, 2, q); f.k(-0.03, 0.03, HB.deck, HB.deck + 1.1, q * (H + 0.75) - 0.03, q * (H + 0.75) + 0.03, d, S.lack, 'u'); f.k(0, 1.5, HB.deck + 0.55, HB.deck + 0.59, q * (H + 0.75) - 0.02, q * (H + 0.75) + 0.02, d, S.lack); } }
+      if (s === nv) for (const q of [-1, 1]) { f.k(-0.05, 0.05, U + 0.04, U + 1.32, q > 0 ? H : -H - 0.13, q > 0 ? H + 0.13 : -H, F(GRUEN, 1.1), S.lack, 'uo'); f.k(-0.05, 0.05, U + 0.04, U + 1.32, q > 0 ? H - 0.2 : -H + 0.08, q > 0 ? H - 0.08 : -H + 0.2, d, S.lack, 'uo'); if (n) { for (let y = 0.2; y < 1.3; y += 0.34) for (const e of [-0.14, 0.14]) niet(f, e, U + y, q * H, 2, q); f.k(-0.03, 0.03, HB.deck, HB.deck + 1.1, q * (H + 0.75) - 0.03, q * (H + 0.75) + 0.03, d, S.lack, 'u'); f.k(0, 1.5, HB.deck + 0.55, HB.deck + 0.59, q * (H + 0.75) - 0.02, q * (H + 0.75) + 0.02, d, S.lack); } }
       if (s === nq) { f.k(-0.14, 0.14, U + 0.1, U + 0.8, -H, H, c, S.lack, 'vh'); f.k(-0.2, 0.2, U + 0.05, U + 0.12, -H, H, F(GRUEN, 1.15), S.lack, 'vh'); const b = 3.05; f.stab([0, U + 0.25, -H], [b, U + 0.25, H], 0.09, d, S.lack); f.stab([b, U + 0.28, -H], [0, U + 0.28, H], 0.09, d, S.lack); }
     });
     if (s === nt) nt += n ? 0.66 : 1.32; if (s === nv) nv += 1.5; if (s === nq) nq += 3.05;
@@ -67,7 +67,7 @@ function gelaender(f, a, b, y, r) {   // green iron railing with balusters
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]), c = F(GRUEN, 1.05);
   f.in(a[0], y, a[1], -Math.atan2(b[1] - a[1], b[0] - a[0]), () => {
     f.k(0, l, 1.0, 1.1, -0.06, 0.06, F(GRUEN, 1.3), S.lack, '', 0.02); f.k(0, l, 0.78, 0.83, -0.03, 0.03, c, S.lack); f.k(0, l, 0.1, 0.17, -0.04, 0.04, c, S.lack);
-    for (let x = 0.12; x < l; x += 0.16) f.k(x - 0.016, x + 0.016, 0.1, 1.0, -0.016, 0.016, c, S.lack, 'uo');
+    for (let x = 0.12; x < l; x += 0.21) f.k(x - 0.024, x + 0.024, 0.1, 1.0, -0.024, 0.024, c, S.lack, 'uo');
     for (let x = 0; x <= l + 0.01; x += l / Math.max(1, Math.round(l / 2.6))) f.k(x - 0.08, x + 0.08, 0, 1.2, -0.08, 0.08, c, S.lack, 'u', 0.02);
   });
 }
