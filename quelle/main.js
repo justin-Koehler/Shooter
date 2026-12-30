@@ -104,6 +104,8 @@ import { MISSION01, MISSION01_SPRECHER } from './mission01.js';
 import { STURZ } from './brooklynstoff.js';
 import { FOKUS, fokusAn, fokusMissionen } from './fokus.js';
 import { gueltigerHeld, KOERPER } from './heldenkonfig.js';
+import { ladeButton } from './buttonform.js';
+import { buttonModell } from './buttonfigur.js';
 import { baueHeldenspiel } from './heldenspiel.js';
 import { ballastModell } from './ballastfigur.js';
 import { chalkModell } from './chalkfigur.js';
@@ -354,7 +356,7 @@ async function start() {
   const leitung = new Freileitung((W.lichter || []).filter((p) => p.y < 9).map((p) => ({ x: p.x, z: p.z })));
   Object.assign(spiel, { heldenbild, faeuste, blitzK, bild2, kraefte, volta });
   kraefteC.volta = volta;
-  const heldenspiel = spiel.heldenspiel = baueHeldenspiel({ eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, schuss, raum, lauf, scene, handy, modelle: { helden: () => mHelden, patch: () => mPatch, ori: () => ({ ...mOri, ...mOriHand }), bemalt: (n) => ladeBemalt(new URL(`bemalt/${n}.glb?v=${PAKET.bemalt[n]}`, import.meta.url).href) }, wahl: (n) => merk.hol(n), viele: () => ({ hoch: 1, mittel: 0.55 }[spiel.stufe || stufe] || 0.2),
+  const heldenspiel = spiel.heldenspiel = baueHeldenspiel({ eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, schuss, raum, lauf, scene, handy, stufe: () => spiel.stufe || stufe, brooklyn, modelle: { button: () => ladeButton(spaeter), helden: () => mHelden, patch: () => mPatch, ori: () => ({ ...mOri, ...mOriHand }), bemalt: (n) => ladeBemalt(new URL(`bemalt/${n}.glb?v=${PAKET.bemalt[n]}`, import.meta.url).href) }, wahl: (n) => merk.hol(n), viele: () => ({ hoch: 1, mittel: 0.55 }[spiel.stufe || stufe] || 0.2),
     halt: (s) => { haltBild = Math.max(haltBild, s); }, zeitlupe: (s) => { zeitlupe = Math.max(zeitlupe, s); }, schlagbild: () => bild.schlag(), haken: (GB && GB.haken) || [] });
 
   // Physik (Jolt) lädt im Hintergrund nach: Wrackteile und lose Dinge auf der Straße. Ohne sie läuft das Spiel wie bisher.
@@ -1447,7 +1449,7 @@ async function start() {
   gefecht.bild.extra = { axt: () => { const o = axtModell(); if (o) o.rotation.z = Math.PI / 2; return o; }, kaffee: () => { const t = ereignisse.kaffee && ereignisse.kaffee.teil && ereignisse.kaffee.teil.tasse; if (t) t.visible = false; return kaffeeTasse(); } };   // the pickup replaces the table's own mug
   { const m = axtModell(); if (m) schuss.setzeAxtModell(m); } infBild.setzeAxt(() => axtModell());
   ereignisse.w.bauModelle = mBaustelle; ereignisse.w.figurStoff = figurStoff;
-  partnerbild.hole = async (n) => { const f = 'held_' + n; if ((n !== 'ori' && n !== 'chalk') || !mHelden || (mHelden[f] && mHelden[f].haut)) return null; const b = await spaeter(n); if (b) { const m = await ladeGlb(b); mHelden[f] = m[f]; if (n === 'ori') mOri = m; } return b; };   // the painted figures load when their hero joins
+  partnerbild.hole = async (n) => { const f = 'held_' + n; if ((n !== 'ori' && n !== 'chalk' && n !== 'button') || !mHelden || (mHelden[f] && (mHelden[f].haut || mHelden[f].baue && n === 'button'))) return null; if (n === 'button') { if (!await ladeButton(spaeter)) return null; mHelden[f] = buttonModell(false, 0); return true; } const b = await spaeter(n); if (b) { const m = await ladeGlb(b); mHelden[f] = m[f]; if (n === 'ori') mOri = m; } return b; };   // the painted figures load when their hero joins
   partnerbild.nutzeModelle(mHelden, figurStoff);   // the co-op partner as the real hero model (capsules without it)
   let selbstFigur = null;
   if (mHelden && mHelden.held_funke) {

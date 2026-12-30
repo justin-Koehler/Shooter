@@ -6,6 +6,8 @@
 import * as THREE from 'three';
 import { zufall as rng } from './zufall.js';
 import { alsObjekt, ladeGlb } from './modelle.js';
+import { ladeButton } from './buttonform.js';
+import { buttonModell, SCHALEN } from './buttonfigur.js';
 import { ballastModell } from './ballastfigur.js';
 import { chalkModell } from './chalkfigur.js';
 import { Display } from './patchgesicht.js';
@@ -21,7 +23,8 @@ const huelle = (t, d, rein = 0.5, raus = 0.6) => ein(klemm(Math.min(t / rein, (d
 // right); riss: where the menu hangs the rift [azimuth, elevation]; dreh: how far he is turned from the camera (degrees)
 export const SZENEN = {
   funke: { fuss: [39.6, 0.15, 34.8], hoch: 1.98, az: 331, auge: 1.15, fov: 52, riss: [301, 24], dreh: -22, blaetter: true },
-  ballast: { fuss: [0, 0, 0], hoch: 2.2, az: 180, auge: 1.25, fov: 46, riss: [172, 33], dreh: -12, depot: true },
+  ballast: { fuss: [0, 0, 0], hoch: 2.2, az: 180, auge: 1.25, fov: 46, riss: [172, 33], dreh: -12, depot: true, neben: 'button', daneben: [1.75, -0.75] },
+  button: { fuss: [0, 0, 0], hoch: 2.7, az: 180, auge: 1.3, fov: 46, riss: [172, 33], dreh: -14, depot: true, neben: 'ballast', daneben: [1.72, -0.35] },   // the two stand together: Ballast straightens the scarf
   chalk: { fuss: [40.6, 0.15, 24.6], hoch: 1.9, az: 200, auge: 1.2, fov: 50, riss: [170, 26], dreh: -18, blaetter: true },
   ori: { fuss: [47, 0.15, 33], hoch: 1.95, az: 163, auge: 1.0, fov: 46, riss: [150, 28], dreh: -10, blaetter: true, gross: 0.99, unscharf: 0.22, runter: 0.9 },
   patch: { fuss: [50.6, 0.15, 60.5], hoch: 1.8, az: 28, auge: 1.4, fov: 44, riss: [322, 24], dreh: -16, bank: true },
@@ -90,6 +93,7 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
       try { const m = await ladeGlb(this.quelle); m.held_ballast = ballastModell(true); m.held_chalk = chalkModell(); if (this.patch) { this.helfer = await ladeGlb(this.patch); m.held_patch = this.helfer.held_patch; } this.modelle = m; } catch (e) { console.warn('helden.glb', e); }
     }
     if ((id === 'ori' || id === 'chalk') && this.ori && this.modelle && !(this.modelle['held_' + id] || {}).haut) try { const b = await this.ori(id); if (b) this.modelle['held_' + id] = (await ladeGlb(b))['held_' + id]; } catch (e) { console.warn(id + '.glb', e); }
+    if (id === 'button') await this._button();
     if (!this.modelle || !this.modelle['held_' + id] || this.zeigt === id || this.id !== id) return;
     if (this.figur) this.figur.removeFromParent();
     const F = this.figur = alsObjekt(this.modelle['held_' + id], (a) => (a === 'display' ? (this.gesicht = this.gesicht || new Display(THREE)).stoff : this._stoff(a))); this.zeigt = id; this.geste = this.vor2 = null; this.nah = 0; if (this.mech) this.mech.visible = false;
@@ -99,7 +103,7 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
     this.S = SZENEN[id] || SZENEN.funke; this.neu = true;
     if (this.S.bank && !this.bank) this._bank();
     if (this.bank) this.bank.visible = !!this.S.bank;
-    this.laub.visible = !!this.S.blaetter; if (this.S.depot) { this._depot(); this.halle.szene.add(F); } else this.gruppe.add(F); F.position.set(...this.S.fuss); this.bereit = true;
+    this.laub.visible = !!this.S.blaetter; if (this.S.depot) { this._depot(); this.halle.szene.add(F); this._neben(this.S.neben); } else this.gruppe.add(F); F.position.set(...this.S.fuss); this.bereit = true;
   }
   // Ballast's train depot is a scene of its own: the city is not drawn while it shows
   _depot() {
@@ -111,6 +115,22 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
   _bank() {
     const b = this.bank = werkbank(), S = SZENEN.patch, dreh = S.az * G + Math.PI; b.position.set(S.fuss[0], 0.15, S.fuss[2]); b.rotation.y = dreh; this.gruppe.add(b);
     for (const n of ['buddy', 'medi']) if (this.helfer && this.helfer['patch_' + n]) { const f = alsObjekt(this.helfer['patch_' + n], (a) => this._stoff(a === 'display' ? 'leucht' : a)); b.add(f); b.userData[n] = f; for (const t in f.teil) f.teil[t].userData.q0 = f.teil[t].quaternion.clone(); }
+  }
+  async _button() { try { if (this.ori && this.modelle && !this.modelle.held_button && await ladeButton(this.ori)) this.modelle.held_button = buttonModell(true, () => SCHALEN[this.stufe] ?? 8); } catch (e) { console.warn('button.fig', e); } return !!(this.modelle && this.modelle.held_button); }
+  // the second hero in the depot. Now and then Ballast turns to Button, straightens his scarf or mends a seam
+  _neben(id) {
+    if (this.zweiter) { this.zweiter.removeFromParent(); this.zweiter = null; } const m = this.modelle['held_' + id]; if (!m) { if (id === 'button') this._button().then((da) => { if (da && this.S.neben === id && !this.zweiter) this._neben(id); }); return; }
+    const F = this.zweiter = alsObjekt(m, (a) => this._stoff(a)); F.traverse((o) => { if (o.isMesh) { o.receiveShadow = true; o.frustumCulled = false; } }); this.halle.szene.add(F); this.schalUhr = 6; this.schalDreh = 0;
+  }
+  _zuzweit(dt) {
+    const Z = this.zweiter, F = this.figur; if (!Z || !Z.leben) return; Z.visible = this.seite !== 'tafel' && F.visible; if (!Z.visible) return;
+    const [q, v] = this.S.daneben; Z.position.set(...this.S.fuss).addScaledVector(this.quer, q).addScaledVector(this.vor, -v); Z.rotation.y = this.blick - 0.34;
+    const B = this.zeigt === 'button' ? Z : F, T = this.zeigt === 'button' ? F : Z, L = B.leben; if ((this.schalUhr -= dt) < 0 && !this.vor2 && !this.zug0) { this.schalUhr = 24 + 16 * Math.random(); L.spiele('schal'); T.leben.spiele('stillhalten'); }
+    const an = L.geste === 'schal' ? huelle(L.gt, 7.2, 0.9, 0.9) : 0; if (an > 0) {   // he steps up to him and turns; his hands find the scarf
+      _v2.copy(T.position).sub(B.position); const w = Math.atan2(_v2.x, _v2.z), d = Math.hypot(_v2.x, _v2.z); let dr = w - B.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); B.rotation.y += dr * 0.92 * an; _v2.y = 0; B.position.addScaledVector(_v2, Math.max(0, 1 - 1.12 / d) * an);
+      B.updateMatrixWorld(true); T.updateMatrixWorld(true); L.schalziel = B.teil.rumpf.worldToLocal(T.teil[L.gt < 4.1 || !T.teil.schal_a0 ? 'schal_a0' : 'schal_a1'].getWorldPosition(new THREE.Vector3())).toArray();
+    }
+    Z.leben.schritt(dt, { menue: true });
   }
   // can it be shown right now? In Brooklyn's menu only
   get an() { return this.gruppe.visible; }
@@ -139,6 +159,9 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
       else if (s === 'Space') { F.position.y += 0.7 * Math.max(0, Math.sin(Math.min(1, w.t / 0.9) * Math.PI)); dreh('bein_l', -0.5 * a); dreh('unterschenkel_l', 0.8 * a); dreh('bein_r', -0.3 * a); dreh('unterschenkel_r', 0.6 * a); }
       else if (s === 'E') { for (const [n, q] of [['l', 1], ['r', -1]]) { dreh('arm_' + n, -1.15 * a, 0, -0.35 * q * a); dreh('unterarm_' + n, -0.5 * a); } dreh('rumpf', 0.22 * a); }
       else { for (const [n, q] of [['l', 1], ['r', -1]]) dreh('arm_' + n, -0.3 * a, 0, 0.85 * q * a); dreh('kopf', -0.25 * a); F.position.y += 0.015 * Math.sin(w.t * 45) * a; F.leben.schwung = a; }
+    } else if (this.zeigt === 'button') {   // his own body language does it (buttonleben.js)
+      const L = F.leben, z = { menue: true }; if (s === 'RMB' || s === 'Passive') z.haltung = 'schutz'; else if (s === 'E') { z.haltung = 'naehen'; z.voll = 0.35 + 0.65 * klemm(w.t / 1.2); } else if (s === 'V') z.haltung = 'umarmung'; else if (s === 'LMB') { z.tatze = Math.max(0, Math.sin(w.t * 7)) * a; z.zorn = a; } else if (s === 'Q') { z.haltung = 'hoch'; z.zorn = a; F.scale.setScalar(1 + 0.3 * a); }
+      else if (s === 'Shift') z.kugel = a > 0.5 ? 1 : 0; if (w.t > w.d - 0.35) { z.haltung = null; z.voll = 1; } L.schritt(0, z); if (s === 'Shift' && a > 0.3) F.rotation.z = Math.sin(w.t * 8) * 0.12 * a; else F.rotation.z = 0;
     } else if (this.zeigt === 'patch') {
       if (s === 'LMB') { dreh('arm_r', -1.1 * a + 0.12 * stoss); }
       else if (s === 'RMB') { dreh('arm_l', -1.5 * a, 0, 0.2 * a); }
@@ -155,7 +178,7 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
   _pose(dt) {
     const T = this.figur.teil, t = this.t, F = this.figur;
     for (const n in T) { T[n].position.copy(T[n].userData.p0); T[n].quaternion.copy(T[n].userData.q0); }
-    if (F.leben) { F.position.set(...this.S.fuss); F.leben.schritt(dt, { menue: true, kampf: this.zeigt === 'ori' && this.vor2 ? huelle(this.vor2.t, this.vor2.d, 0.25, 0.5) : this.kampf || 0 }); this._stell(); return this._kraft(dt); }
+    if (F.leben) { F.position.set(...this.S.fuss); F.leben.schritt(dt, { menue: true, kampf: this.zeigt === 'ori' && this.vor2 ? huelle(this.vor2.t, this.vor2.d, 0.25, 0.5) : this.kampf || 0 }); this._stell(); if (this.S.neben) this._zuzweit(dt); return this._kraft(dt); }
     if (this.zeigt === 'patch') return this._posePatch(dt);
     // weight on one leg, changing over every ten seconds or so; breath in chest, shoulders and weapon
     const last = Math.tanh(3 * Math.sin(t * 0.31)) * 0.5 + 0.5, dx = -0.045 + 0.05 * last, atem = Math.sin(t * 1.75), roll = 0.05 - 0.06 * last;

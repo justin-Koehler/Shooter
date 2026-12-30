@@ -7,7 +7,7 @@ import { MODUL, bossbild, platten } from './hudboss.js';
 import { Ruhe, HITZEFARBE, hitzeStufe, mass, markerOrt } from './hudruhe.js';
 
 // accent of the hero in the HUD (doku/hud.md, section 2)
-const AKZENT = { funke: '#ff7628', ballast: '#ffbb27', patch: '#42e8b4' };
+const AKZENT = { funke: '#ff7628', ballast: '#ffbb27', patch: '#42e8b4', button: '#f2a53c' };
 const MODUSWORT = { platz: 'Plaza Waves', wellen: 'Last Stand', infinity: 'Infinity', aegis: 'AEGIS Trial', patrouille: 'AEGIS Patrol', training: 'Training' };
 // a radio line in pages of two to three lines, cut between words
 export function seiten(text, n = 105) {
