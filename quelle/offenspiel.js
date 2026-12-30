@@ -293,7 +293,7 @@ export class Offenspiel {
     const geht = this.vorOrt ? weg(ort, this.vorOrt) > 0.04 : false; this.vorOrt = ort;
     if (geht) this.still = 0; else this.still = (this.still ?? 9) + 0.033;
     const neu = !!ziel && ('' + ziel) !== this.zielAlt, los = geht && this.stand > 3; this.stand = this.still;
-    this.zielAlt = '' + ziel; this.bild.fuehrung(k, ziel, neu || los || !!this.woFrage); this.woFrage = false;
+    this.zielAlt = '' + ziel; const R = this.d.raum, y = k.y + 0.5; this.bild.fuehrung(k, ziel, neu || los || !!this.woFrage, (a, b) => R.sicht(a[0], y, a[2], b[0], y, b[2])); this.woFrage = false;
   }
   // events
   _einsatz(dt, ort) {

@@ -99,17 +99,18 @@ export class Offenbild {
   ring(x, z, gruppe) { const m = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.09, 8, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 1.4, 2.6) })), i = new THREE.Mesh(new THREE.TorusGeometry(1.86, 0.035, 6, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 1.7, 1.5) })); const o = new THREE.Group(); o.add(m, i); this.ort(o, x, z, 0, 2); const d = this._dazu(o, () => { const p = this.spieler; if (p) o.rotation.y = Math.atan2(p.x - x, p.z - z); }, gruppe); d.eigen = true; return d; }
   // The way to the goal without a map (Justin 30.12.): a golden beam over it, and golden cracks on the ground that run a few
   // steps ahead when he sets off or asks (N). von: the hero { x, z }, nach: [x, z] or null, zeig: draw the cracks now
-  fuehrung(von, nach, zeig = false) {
+  fuehrung(von, nach, zeig = false, frei = () => true) {
     const gold = () => new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 0.72, 0.04), transparent: true, depthWrite: false, fog: false, toneMapped: false });
     if (!this.strahl) { this.strahl = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 1.1, 90, 10, 1, true).translate(0, 45, 0), gold()); this.strahl.material.opacity = 0.7; this.g.add(this.strahl); this.spur = new THREE.Mesh(new THREE.BufferGeometry(), gold()); this.spur.frustumCulled = false; this.g.add(this.spur); this.spurT = -9; }
     this.strahl.visible = !!nach; if (!nach) { this.spur.visible = false; return; }
-    this.strahl.position.set(nach[0], this.boden(nach[0], nach[1]), nach[1]); this.strahl.scale.x = this.strahl.scale.z = Math.max(0.3, Math.min(2.5, Math.hypot(nach[0] - von.x, nach[1] - von.z) / 60));
+    this.strahl.position.set(nach[0], this.boden(nach[0], nach[1]), nach[1]); this.strahl.scale.x = this.strahl.scale.z = Math.max(0.3, Math.min(5, Math.hypot(nach[0] - von.x, nach[1] - von.z) / 30));
     const weit = Math.hypot(nach[0] - von.x, nach[1] - von.z);
     if (zeig && weit > 8) {
       const dx = (nach[0] - von.x) / weit, dz = (nach[1] - von.z) / weit, P = [], punkt = (s, q) => [von.x + dx * s - dz * q, 0, von.z + dz * s + dx * q];
       let vor = punkt(2, 0); for (let s = 3.2, i = 0; s < Math.min(weit, 26); s += 1.2, i++) {
-        const jetzt = punkt(s, (i % 2 ? 0.28 : -0.28) * (1 + (i % 3) * 0.4)), breit = 0.11 * (1 - s / 34), ecke = ([x, , z], k) => [x - dz * k, this.boden(x, z) + 0.06, z + dx * k];
-        const a = ecke(vor, -breit), b = ecke(vor, breit), c = ecke(jetzt, breit), e = ecke(jetzt, -breit); P.push(...a, ...b, ...c, ...a, ...c, ...e); vor = jetzt;
+        const jetzt = punkt(s, (i % 2 ? 0.28 : -0.28) * (1 + (i % 3) * 0.4)), breit = 0.11 * (1 - s / 34), ecke = ([x, , z], k) => [x - dz * k, Math.min(this.boden(x, z), von.y + 0.2) + 0.06, z + dx * k];
+        const a = ecke(vor, -breit), b = ecke(vor, breit), c = ecke(jetzt, breit), e = ecke(jetzt, -breit); if (!frei(vor, jetzt)) break;   // the cracks end at a wall or a container
+        P.push(...a, ...b, ...c, ...a, ...c, ...e); vor = jetzt;
       }
       this.spur.geometry.dispose(); this.spur.geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); this.spur.material.side = THREE.DoubleSide; this.spurT = this.t;
     }
