@@ -7,8 +7,8 @@ S_ = os.path.join(os.environ.get('SCHMIER', '/tmp'), 'funke3/'); os.makedirs(S_,
 import math
 import numpy as np, bpy
 from funke_form import A,norm
-import funke_gesicht as G, helden_funke as H, funke_hand as HA, funke_malen as M, funke_koerper as K, funke_schau as S
-S._leer()
+import funke_gesicht as G, helden_funke as H, funke_maske as MA, funke_kopf3 as KO, funke_hand as HA, funke_malen as M, funke_koerper as K, funke_schau as S
+S._leer(); H.KO = MA.KO = KO
 H.SPAR=1.1
 HA.GRIFF=HA.hand_locker((.22,.30,.22),.12)
 d=lambda s:norm(A(s*.66,-.04,-.75))
