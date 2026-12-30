@@ -1256,7 +1256,7 @@ async function start() {
   }
   const BAU_SPERRE = [77, 133].flatMap((z) => [-4.5, -1.5, 1.5, 4.5].map((x) => ({ x, z })));
   let waffe = 'gewehr', hudAxt = false, feuerAlt = false, axtGier = null, axtNick = null, duell = null, schulter = 0, weichBahn = null, axtGlut = 0;
-  bruchspiel = spiel.bruch = bruch ? new Bruchspiel({ scene, bruch, raum, luft, gefecht, klang, schuss, spieler, anzeige, brenner, lauf, schattenNeu: () => { if (W.fest) W.fest.neu(); }, axtHitze: () => (waffe === 'axt' ? axtGlut : 0), axtKuehle: (f) => { axtGlut = Math.max(0, axtGlut - f); } }) : null;
+  bruchspiel = spiel.bruch = bruch ? new Bruchspiel({ scene, bruch, raum, luft, gefecht, klang, schuss, spieler, anzeige, brenner, lauf, schattenNeu: () => { if (W.fest) W.fest.neu(); }, stufe: () => spiel.stufe, held, schlag: () => bild.schlag(), stil: (name) => stilRuf(name), axtHitze: () => (waffe === 'axt' ? axtGlut : 0), axtKuehle: (f) => { axtGlut = Math.max(0, axtGlut - f); } }) : null;
   // rescue moments (ereignisse.js 'rettung'): now and then a burning car with someone trapped – in fights and in the city
   let rettUhr = 25;
   ereignisse.w.gerettet = () => { lauf.gerettet = (lauf.gerettet || 0) + 1; held.heile(20); klang.sammeln(); anzeige.hinweis('Saved! +20 health', 1.8); stimme.sag('funke', 'Got you. Run – that way, away from the street.', 'leise'); };
@@ -1317,6 +1317,8 @@ async function start() {
   // Glutzellen am Gewehr (Ulti): direkter Schaden oder ein Kunststück füllt sie
   const zellenRuf = (text) => { if (brenner.bereit) { klang.superBereit(); anzeige.hinweis(`WHITE HEAT READY – ${handy ? 'SUPER' : 'Q'}`, 2.2); } else if (text) anzeige.hinweis(text, 0.9); };
   const tat = (art) => { if (brenner.tat(art)) { gefuehl.ton('zelle'); zellenRuf(TATEN[art] + ' · ember cell'); } };
+  // Treffer mit der Umwelt (bruch.js STIL): Punkte im Wellenmodus und eine Glutzelle, höchstens alle paar Sekunden je Kunststück
+  const stilRuf = (name) => { if (lauf.art === 'menue' || lauf.tot) return; const pk = lauf.platz && platz.P && platz.P.s; if (pk) pk.dazu(300); const da = brenner.tat(name); gefuehl.ton('zelle'); zellenRuf(name + (da ? ' · ember cell' : '') + (pk ? ' · +300' : '')); };
   const zelle = (w) => { if (brenner.schaden(w)) { gefuehl.ton('zelle'); zellenRuf(null); } };
   // vor spieler.schritt: Zielen, Powerslide, Rennen von selbst
   const spurAb = { x: 0, z: 0 }, gerempelt = new Set(); let slideUhr = 0;
@@ -1324,7 +1326,7 @@ async function start() {
     const darf = eingabe.aktiv && !spieler.gesperrt && !spieler.flug && !film, k = spieler.k, gewehr = waffe === 'gewehr' && lauf.waffen === 'alle', V = FUNKE.gewehr.visier;
     if (gewehr) { const r = eingabe.war('rechts'); if (eingabe.touch && r) zielAn = !zielAn; }
     zielt = gewehr && darf && (eingabe.touch ? zielAn : eingabe.zweit) && !brenner.weiss && !blaster.laedt;
-    spieler.tempoF = zielt ? V.tempo : brenner.weiss ? W_.tempo : 1; spieler.fovPlus = zielt ? V.fov : 0; eingabe.zoomF = zielt ? V.blick : 1;
+    spieler.tempoF = zielt ? V.tempo : (brenner.weiss ? W_.tempo : 1) * (bruchspiel ? bruchspiel.tempoF : 1); spieler.fovPlus = zielt ? V.fov : 0; eingabe.zoomF = zielt ? V.blick : 1;
     spieler.ruhig = zielt || eingabe.feuer;
     slideUhr = Math.max(0, slideUhr - dt);
     // im Axtduell bleiben Shift und C der Seitschritt (axtSchritt)

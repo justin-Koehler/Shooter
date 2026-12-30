@@ -112,6 +112,8 @@ export class Brenner {
     const f = this.weiss ? FUNKE.weissglut.rutschen : 1;   // White Heat: schnellerer Slide
     return f === 1 ? R : { ...R, tempo: R.tempo * f, max: R.max * f };
   }
+  // laufende Abklingzeiten um s Sekunden verkürzen (FIZZY ZERO)
+  schneller(s) { this.flaschenUhr = Math.max(0, this.flaschenUhr - s); this.reserveUhr -= s; if (this.ladungen < FUNKE.rutschen.ladungen) this.rutschUhr -= s; }
   // Treffer im Slide: true beim dritten
   trefferImSlide() { return ++this.rutschTreffer === FUNKE.rutschen.treffer; }
 
