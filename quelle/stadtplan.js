@@ -73,9 +73,10 @@ export function stadtplan() {
   const FUELLE = {
     wohnen: (b) => { rand(b, 'b', 12, b.x1 - b.x0 < 65 ? 'nso' : 'nsow'); baeume(b.x0 + 18, b.x1 - 18, b.z0 + 16, b.z1 - 16, 5, 7); },
     laeden: (b) => { rand(b, 'z', 13, b.x0 > 0 ? 'nsw' : 'nsow'); baeume(b.x0 + 18, b.x1 - 18, b.z0 + 17, b.z1 - 17, 3, 7); },
-    schule: (b) => { zeile(b.nr, b.x0, b.z0 + 24, 0, b.x1 - b.x0, 'z', 0); baeume(b.x0 + 4, b.x1 - 4, b.z1 - 6, b.z1 - 3, 6, 8); },
-    spielplatz: (b) => { zeile(b.nr, b.x0, b.z1, 0, b.x1 - b.x0, 'b'); baeume(b.x0 + 3, b.x1 - 3, b.z0 + 3, b.z0 + 9, 7, 7); },
-    garten: (b) => { zeile(b.nr, b.x1, b.z0, N, b.x1 - b.x0, 'b'); baeume(b.x0 + 4, b.x1 - 4, b.z0 + 22, b.z1 - 4, 16, 7); },
+    // The Heights: the rows are drawn as before and taken back where a place stands, so that the dice for all other blocks fall the same; trees by hand
+    schule: (b) => { const h = haeuser.length, d = dinge.length; zeile(b.nr, b.x0, b.z0 + 24, 0, b.x1 - b.x0, 'z', 0); baeume(b.x0 + 4, b.x1 - 4, b.z1 - 6, b.z1 - 3, 6, 8); haeuser.length = h; dinge.length = d; for (const [x, z] of [[-198.6, 19.4], [-196.4, -5.6], [-258.6, 22.6]]) ding('baum', x, z, x); },
+    spielplatz: (b) => { zeile(b.nr, b.x0, b.z1, 0, b.x1 - b.x0, 'b'); const d = dinge.length; baeume(b.x0 + 3, b.x1 - 3, b.z0 + 3, b.z0 + 9, 7, 7); dinge.length = d; for (const [x, z] of [[-103.6, 50.6], [-102.6, 84], [-105, 89.4], [-135.6, 71], [-168.6, 91.4], [-140.4, 91.6], [-122, 90.4], [-120.6, 53.6], /* lane by the garages */ [-66.4, -9], [-66, 33.4], [-62.6, 57.4], [-78.6, 73]]) ding('baum', x, z, x); },
+    garten: (b) => { zeile(b.nr, b.x1, b.z0, N, b.x1 - b.x0, 'b'); const d = dinge.length; baeume(b.x0 + 4, b.x1 - 4, b.z0 + 22, b.z1 - 4, 16, 7); dinge.length = d; for (const [x, z] of [[-328.6, 101.6], [-321, 102.6], [-333.4, 92.6], [-296.6, 94], [-292, 89], [-291.6, 98.6], [-283.6, 91.4], [-346, 92.8]]) ding('baum', x, z, x); },
     tuerme: (b) => { const tief = b.z1 - b.z0; zeile(b.nr, b.x0, b.z1, 0, b.x1 - b.x0, 't', 4); if (tief > 55) zeile(b.nr, b.x1, b.z0, N, b.x1 - b.x0, 't', 4); },
     metro9: (b) => zeile(b.nr, b.x1, b.z0, N, b.x1 - b.x0, 't', 4), helios: () => {}, hauptquartier: () => {},
     fabrik: (b) => { zeile(b.nr, b.x0, b.z1, 0, b.x1 - b.x0, 'f', 14); zeile(b.nr, b.x1, b.z0, N, b.x1 - b.x0, 'f', 14); zeile(b.nr, b.x1, b.z1 - 40, O, 72, 'f', 12); },
