@@ -320,3 +320,5 @@ Offen an der Figur:
 - Zierkraniche um den Drachen: 24 (niedrig) bis 120 (hoch). Treffer und Drache sind auf jeder Stufe gleich.
 - `modelle.js` übernimmt jetzt Shape Keys (Handhaltungen). `gefecht.lockt` ist ein allgemeines, bewegliches Scheinziel.
 - Offen: Mission „A Thousand Wishes“ mit THE UNFOLDED, Kombinationen mit anderen Helden und Dialoge, Mantel löst sich bei Tempo auf (nur von außen sichtbar), Kampfpose im Menü, eigene Stimme (bisher Textzeilen), Bildrate auf echter Grafikkarte, Balance und Klang.
+
+Schüsse (Justin, 30.12.: „die Schüsse müssen sich krasser anhören“): `klang.wumms(stark, hoch)` liegt unter jeder Heldenwaffe (Knall, Schlag, gesättigtes Bellen, Fahne). Offline gerendert ist Funkes Einzelschuss im Mittel rund 11 dB lauter, die Spitze nur etwa 2 dB. Ungehört.

@@ -39,7 +39,7 @@ export function baueOri(c) {
   // ---------- PAPER CUT
   function wirf() {
     blick(); gefecht.zielhilfe(_o, _d); const q = klingen.wirf(_o, _d); bild.wirf(q); spieler.fovKick = 0.6;
-    if (klang.ctx) klang.letzterSchuss = klang.ctx.currentTime; stoss(0.07, 3400, 0.3, 'bandpass', 1.6, { bis: 1500 }); ton('sine', 1500, 620, 0.07, 0.07); stoss(0.03, 6500, 0.12, 'highpass', 0.7);
+    if (klang.ctx) { klang.letzterSchuss = klang.ctx.currentTime; klang.wumms(0.4, 1.5); } stoss(0.07, 3400, 0.3, 'bandpass', 1.6, { bis: 1500 }); ton('sine', 1500, 620, 0.07, 0.07); stoss(0.03, 6500, 0.12, 'highpass', 0.7);
   }
   function flugKlingen(dt) {
     const K = ORI.klinge;
