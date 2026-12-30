@@ -102,7 +102,7 @@ const L = {
   ],
   button: [
     ['tatze', 0, 'Paws', 'Heavier Paws', 'Paws hit 15% harder', 3, [['T.tatze.schaden', '*', 0.15, 'Paw damage']]],
-    ['fuelle', 0, 'Stuffing', 'Extra Cotton', '+45 stuffing', 3, [['T.fuellung.max', '+', 45, 'Stuffing']]],
+    ['fuelle', 0, 'Stuffing', 'Extra Cotton', '+90 stuffing', 3, [['T.fuellung.max', '+', 90, 'Stuffing']]],
     ['arme', 0, 'Paws', 'Longer Arms', 'Paws reach 0.5 m further', 2, [['T.tatze.weite', '+', 0.5, 'Reach', ' m']]],
     ['faden', 0, 'Stuffing', 'Good Thread', 'Stitch Up is ready 20% sooner', 2, [['T.flicken.abklingen', '*', -0.2, 'Stitch Up', ' s']]],
     ['takt', 1, 'Paws', 'Left, Right', 'Swing 10% faster', 2, [['T.tatze.pause', '/', 0.1, 'Seconds per swing', ' s']]],
