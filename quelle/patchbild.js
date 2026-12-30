@@ -117,7 +117,7 @@ export class Patchbild {
     const u = { uLeben: { value: 1 }, uZeit: { value: 0 }, uTreffer: { value: 0 }, uAn: { value: 0 }, uFarbe: { value: new THREE.Color(MINT) }, uOrt: { value: V(0, 1, 0) } };
     const m = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 20, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.ShaderMaterial({ ...KUPPEL, uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide })); m.renderOrder = 5; return m;
   }
-  zeige(an) { this.an = an; this.nah.visible = an; this.mechNah.visible = this.cockpit.visible = false; this.welt.visible = an; if (!an) { this.auswahl(false); this.vorschau(null); this.naegel.length = 0; } this.P.hidden = !an; }
+  zeige(an) { this.an = an; this.nah.visible = an; this.mechNah.visible = this.cockpit.visible = false; this.welt.visible = an; if (!an) { this.auswahl(false); this.vorschau(null); this.naegel.length = 0; for (const id of [...this.figuren.keys()]) this.geraetWeg({ id }); } this.P.hidden = !an; }
 
   // ---------- Schuss
   mundung(kamera, ziel) {

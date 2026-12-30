@@ -70,14 +70,13 @@ Die lokale Testinstallation kann die Lockdatei verändern. Vor einem Commit prü
 
 | Taste | Wirkung |
 | --- | --- |
-| Linke Maustaste | Nagelpistole FIX-IT 9000: schadet Robotern, repariert eigene Geräte |
-| Rechte Maustaste | Magnet: holt ein eigenes Gerät in den Rucksack zurück |
-| Shift | Magnetstiefel an Stahlwänden und Stahldecken; Leertaste stößt ab, Shift lässt los |
-| W an der Wand | hinauf, mit gesenktem Blick hinunter |
-| E tippen | gewähltes Gerät bauen |
-| E halten | Gerät wählen (Maus seitlich, Mausrad oder 1 bis 4), Mech umbauen (5, 6, 7) |
-| V, R | Schraubenschlüssel, nachladen |
-| Q | Mech „Some Assembly Required“, wenn alle drei Bauteile fertig sind |
+| Linke Maustaste | Nagelpistole FIX-IT 9000: schadet Robotern, repariert Freunde und eigene Geräte |
+| Rechte Maustaste | MEDI: eine Drohne, die mitfliegt und heilt |
+| E | BUDDY: Geschütz an Boden, Wand oder Decke, bis zu drei; halten zeigt den Platz |
+| Zwei BUDDYs, die sich sehen | Kurzschluss: ein Strahl aus Strom zwischen ihnen lähmt und schadet |
+| Shift | Magnetstiefel: läuft auf jeder Wand und Decke; Leertaste stößt ab, Shift lässt los |
+| R | nachladen |
+| Q | Mech „Some Assembly Required“, wenn alle drei Bauteile fertig sind; 1, 2, 3 bauen ihn um |
 
 **Ori** (`?held=ori`, am besten mit `&stadt=brooklyn`)
 
@@ -105,8 +104,9 @@ Die lokale Testinstallation kann die Lockdatei verändern. Vor einem Commit prü
 
 | Aktion | Tastatur und Maus | Touch |
 |---|---|---|
-| Spraydose: markiert, färbt den Boden (er schneller, Gegner langsamer), wenig Schaden | Linke Maustaste | FIRE |
-| Zeichnen: halten, malen, loslassen. Linie = WALL, Kreis = SLOW, Dreieck = BOUNCE, Stern = POP, Zacken wie ein M = HAND. Größer gemalt ist stärker und kostet mehr | Rechte Maustaste | DRAW halten und ziehen |
+| Spraydose: färbt Gegner und Boden (er schneller, Gegner langsamer), wenig Schaden; nach unten sprühen und darauf rennen | Linke Maustaste | FIRE |
+| Neue Dose holen (leer geht es von selbst) | R | |
+| Zeichnen: halten, malen, loslassen. Linie = WALL, Kreis = BALL, Dreieck = BOUNCE, Stern = POP, Zacken wie ein M = HAND. Größer gemalt ist stärker und kostet mehr | Rechte Maustaste | DRAW halten und ziehen |
 | Stern an die Hand: sie wirft die Bombe. Dreieck an die Hand: sie schnippt Gegner weg | Rechte Maustaste | DRAW |
 | Radierer: Loch in Wand, Auto oder Boden, zeichnet sich wieder zu; löscht Geschosse vor ihm | E | ERASE |
 | MASTERPIECE: Doodle rufen, danach Ziel zuweisen | Q | SUPER |
