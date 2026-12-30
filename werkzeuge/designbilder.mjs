@@ -19,7 +19,9 @@ const breit = +(process.env.BREIT || 1280), hoch = +(process.env.HOCH || 720);
 const menue = (s) => `(() => { const m = window.__spiel.menue; m.el.querySelector('[data-a="${s}"]').click(); })()`;
 const A = 'const S = window.__spiel, A = S.anzeige;';
 // menu states need a page that starts in the menu, HUD states one that starts in a game
+const geste = (g) => `(() => { const B = window.__spiel.buehne; B.spiele('${g}'); B.geste.t = 1.3; })()`;
 const BILDER = {
+  helm: ['m', geste('helm')], russ: ['m', geste('russ')], zelle: ['m', geste('zelle')], ventil: ['m', geste('ventil')], riss: ['m', geste('riss')],
   menue: ['m', ''], helden: ['m', menue('helden')], spielen: ['m', menue('spielen')], einstellungen: ['m', menue('einstellungen')], kampagne: ['m', `window.__spiel.menue.zeige('kampagne')`],
   gaben: ['m', `window.__spiel.menue.gaben([{ id: 'a', name: 'Hot Barrel', text: 'Fire rounds hit 15 % harder' }, { id: 'b', name: 'Second Wind', text: 'Heal 10 for every robot' }, { id: 'c', name: 'Long Slide', text: 'Slides go 30 % further' }], 4); window.__spiel.menue.zeige('gabe')`],
   ende: ['m', `window.__spiel.menue.ende({ titel: 'Extracted', wort: 'Level', welle: 12, punkte: 48250, roboter: 164, rekord: true, nochmal: 'infinity', mehr: [['Bosses', 2], ['Best combo', 18], ['Time', '11:42']], werte: { combo: 18, kopf: 70, bosse: 2, sekunden: 702, raus: true }, gaben: ['Hot Barrel', 'Long Slide ×2'] }); window.__spiel.menue.zeige('ende')`],

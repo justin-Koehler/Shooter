@@ -318,3 +318,6 @@ body.handy #leben-zahl { font-size: 22px; } body.handy #waffe { display: flex; }
 @media (max-height: 520px), (max-width: 760px) { #menue[data-seite="helden"] #m-held { display: none !important; } #h-blatt h2 { font-size: 44px; } }
 @media (prefers-reduced-motion: reduce) { #m-riss, #super.bereit #super-ring { animation: none; } }
 body.handy #combo { bottom: auto; top: max(114px, calc(env(safe-area-inset-top) + 106px)); right: max(16px, env(safe-area-inset-right)); }
+
+/* ---- the hero stands in the city (menuebuehne.js): the box on the right only catches the mouse and carries the name */
+body.buehne #m-held .bild { visibility: hidden; }

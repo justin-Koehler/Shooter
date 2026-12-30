@@ -63,7 +63,7 @@ export class Menue {
     if (merken && this.seite && this.seite !== name) this.vorher.push(this.seite);
     this.seite = name;
     this.el.style.display = 'flex'; this.el.dataset.seite = name;
-    if (this.lobby) this.lobby.an(['haupt', 'helden', 'ende', 'sieg'].includes(name));
+    if (this.lobby) this.lobby.an(!document.body.classList.contains('buehne') && ['haupt', 'helden', 'ende', 'sieg'].includes(name));
     for (const t of this.tafeln) t.classList.toggle('an', t.id === 'm-' + name);
     const erster = this.el.querySelector('.tafel.an button');
     if (erster && !('ontouchstart' in window)) erster.focus({ preventScroll: true });

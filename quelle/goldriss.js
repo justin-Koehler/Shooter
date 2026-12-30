@@ -169,14 +169,15 @@ vec3 dreh( vec3 v, vec3 k, float w ) { return v * cos( w ) + cross( k, v ) * sin
   gl_Position = projectionMatrix * modelViewMatrix * vec4( l * ( 0.7 + 0.9 * aRiss.x ) + vec3( m - uBlick * aRiss.x * ${(0.8 * r).toFixed(2)}, 0.0 ), 1.0 );`);
     G.add(innen, netz(pos, att, idx, true), stuecke);
     G.children.forEach((m, i) => { m.frustumCulled = false; m.renderOrder = -9 + i; });
-    this.dir = new THREE.Vector3(Math.cos(el * g) * Math.sin(az * g), Math.sin(el * g), Math.cos(el * g) * Math.cos(az * g));
-    G.position.copy(this.dir).multiplyScalar(100); G.lookAt(0, 0, 0); G.updateMatrix();
-    this.quer = new THREE.Vector3().setFromMatrixColumn(G.matrix, 0); this.hoch = new THREE.Vector3().setFromMatrixColumn(G.matrix, 1); this.uhr = PULS.takt - PULS.erst;
+    this.dir = new THREE.Vector3(); this.quer = new THREE.Vector3(); this.hoch = new THREE.Vector3(); this.az = az; this._richte(el); this.uhr = PULS.takt - PULS.erst;
     this.feld = { dir: this.dir, quer: this.quer, hoch: this.hoch, weit: Math.tan(gross * g), von, bis };   // for the sky (himmel.js) and the light it throws
     scene.add(G);
   }
   // 0 none, up to 0.5 only the fine golden cracks, then the hole opens
   set stark(k) { const o = Math.max(0, Math.min(1, (k - 0.5) * 2)); this.netz.children.forEach((m, i) => { m.material.uniforms.uStark.value = i === 1 ? Math.min(1, k * 2) : o; m.visible = i === 1 || o > 0; }); this.netz.visible = k > 0.001; }
+  _richte(el) { const g = Math.PI / 180, G = this.netz; this.el = el; this.dir.set(Math.cos(el * g) * Math.sin(this.az * g), Math.sin(el * g), Math.cos(el * g) * Math.cos(this.az * g)); G.position.set(0, 0, 0); G.lookAt(_b.copy(this.dir).negate()); G.updateMatrix(); this.quer.setFromMatrixColumn(G.matrix, 0); this.hoch.setFromMatrixColumn(G.matrix, 1); }
+  neige(el) { if (Math.abs(el - this.el) > 0.01) this._richte(el); }   // the menu hangs it lower so that all of it is in the picture
+  pulse() { if (this.uhr > PULS.dauer) this.uhr = PULS.takt; }           // a surge now
   set blitz(b) { uBlitz.value = b; }
   // true in the frame a surge begins
   schritt(dt, kamera) {

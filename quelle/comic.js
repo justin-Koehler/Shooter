@@ -70,6 +70,14 @@ ShaderChunk.opaque_fragment = `
 	// violet light of the rift: it fills the shadows on everything that faces it
 	float cR = saturate( dot( geometryNormal, uRissLicht.xyz ) * 0.85 + 0.15 );
 	cEigen += uRissLicht.w * cAn * cR * cR * ( 0.12 + 0.88 * cSchatten ) * vec3( 0.46, 0.16, 1.0 ) * ( 0.12 + diffuseColor.rgb * 0.8 );
+	#ifdef COMIC_BUEHNE   // the hero in the menu: a warm key from the right, sky from above, violet from the rift behind, a golden edge
+	{
+		vec3 bn = geometryNormal, bf = diffuseColor.rgb; float bk = saturate( dot( bn, normalize( vec3( 0.72, 0.5, 0.48 ) ) ) );
+		cEigen = cEigen * 0.62 + bf * ( vec3( 1.9, 1.32, 0.78 ) * ( 0.5 * smoothstep( 0.06, 0.2, bk ) + 0.5 * smoothstep( 0.42, 0.58, bk ) ) + vec3( 0.3, 0.34, 0.62 ) * ( 0.65 + 0.35 * bn.y ) );
+		float bg = 1.0 - saturate( dot( bn, geometryViewDir ) );
+		cEigen += smoothstep( 0.52, 0.7, bg ) * ( smoothstep( 0.1, 0.5, -bn.x + 0.35 * bn.y ) * vec3( 0.85, 0.32, 1.9 ) + smoothstep( 0.2, 0.6, bn.x + 0.3 * bn.y ) * vec3( 2.1, 1.35, 0.6 ) ) * ( 0.3 + 0.7 * bf );
+	}
+	#endif
 	outgoingLight = cEigen + totalEmissiveRadiance;
 	#if defined( COMIC_FIGUR ) && defined( OPAQUE )
 		cFigur = 0.4;   // marks figures in the picture's alpha: bild.js inks them dark violet
