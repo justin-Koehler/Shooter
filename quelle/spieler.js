@@ -4,6 +4,9 @@ import * as THREE from 'three';
 import { GRENZE } from './plan.js';
 import { Trauma, WUCHT } from './gefuehl.js';
 
+// Justins Blickwinkel (waagerecht bei 16:9): Stehen 95, Laufen 97, Rennen 103, Powerslide 106 Grad; Zielen macht der Held über fovPlus
+export const SICHT = { grund: 95, laufen: 2, rennen: 8, slide: 11, ruhe: 14 };
+const senkrecht = (w) => Math.atan(Math.tan(w * Math.PI / 360) * 9 / 16) * 360 / Math.PI;
 const SLIDE_H = 1.0;   // so niedrig ist der Körper im Slide
 export class Spieler {
   constructor(kamera, raum, eingabe) {
@@ -20,6 +23,10 @@ export class Spieler {
     this.rueckstoss = 0;
     this.ort = new THREE.Vector3();
     this.richtung = new THREE.Vector3();
+    this.antritt = 0;        // Sekunden bis zum Lauftempo (0 = weich über luftZug-Art); bremsen dauert etwas länger
+    this.sicht = SICHT.grund; this.sichtDynamisch = true;
+    this.rolle = 0; this.kannRollen = false; this.gelandet = 0; this._hoch = 0; this.stuetz = 0; this.lehne = 0;   // gelandet: Fallhöhe, bis main.js sie abholt
+    this.neigung = 0; this.beugung = 0;   // Körpereinsatz beim Axtschlag (main.js)
     this.gesperrt = false;   // z. B. wenn der Held gefallen ist
     this.flugErlaubt = true; this.beben = 0; this.wackeln = true;
     this.darfRennen = true; this.dash = 0; this.dashX = 0; this.dashZ = 0; this.dashSeit = 0; this.roll = 0;
@@ -76,8 +83,30 @@ export class Spieler {
     const k = this.k, x = k.x, z = k.z;
     if (!this.regel(dt, vor, seit, extra)) return false;
     this.tempo = Math.hypot(k.x - x, k.z - z) / Math.max(dt, 1e-4);
-    this.augeY += (k.y + this.auge - this.augeY) * Math.min(1, 16 * dt); this.wippe *= 0.85;
+    this.augeY += (k.y + this.auge - this.augeY) * Math.min(1, 16 * dt); this._tritt(dt);
     return true;
+  }
+
+  // Schritte nach Weg: je Schritt einmal auf und ab, das Gewicht wechselt die Seite; schritte zählt für Klang und Waffe mit
+  _tritt(dt) {
+    if (this.k.boden && this.tempo > 0.5 && !this.slide) {
+      this.schritt_ += this.tempo * dt * Math.PI / (this.tempo > 7.5 ? 2.5 : 1.9);
+      this.schritte = Math.floor(this.schritt_ / Math.PI);
+      const s = Math.min(1, this.tempo / 6);
+      this.wippe = -Math.cos(this.schritt_ * 2) * 0.016 * s; this.pendel = Math.sin(this.schritt_) * 0.012 * s;
+    } else { const f = Math.exp(-9 * dt); this.wippe *= f; this.pendel = (this.pendel || 0) * f; }
+  }
+  // Eckenhilfe: nur knapp an einer Kante hängen geblieben? Dann schiebt es ihn die paar Zentimeter zur Seite
+  _ecke(dt, extra) {
+    const k = this.k, v = Math.hypot(this.vx, this.vz);
+    if (v < 3 || this.slide || this.dash > 0 || this.zug || this.tempo > v * 0.45) return;
+    const dx = this.vx / v, dz = this.vz / v;
+    for (const s of [0.16, -0.16, 0.3, -0.3]) {
+      const p = { ...k }; this.raum.bewege(p, -dz * s, dx * s, 0, extra, GRENZE);
+      const x = p.x, z = p.z; if (Math.hypot(x - k.x, z - k.z) < Math.abs(s) * 0.8) continue;
+      this.raum.bewege(p, dx * 0.3, dz * 0.3, 0, extra, GRENZE);
+      if ((p.x - x) * dx + (p.z - z) * dz > 0.27) { const w = Math.sign(s) * Math.min(Math.abs(s), 3.2 * dt); this.raum.bewege(k, -dz * w, dx * w, 0, extra, GRENZE); return; }
+    }
   }
 
   schritt(dt, extra) {
@@ -102,10 +131,14 @@ export class Spieler {
     } else {
       this.rennUhr = vor > 0.3 && !this.ruhig ? this.rennUhr + dt : 0;
       this.rennt = this.darfRennen && !this.geduckt && vor > 0.3 && (this.autoRennen ? this.rennUhr > 0.45 : e.rennen);
-      const ziel = (this.geduckt ? 2.6 : this.rennt ? this.rennTempo : this.laufTempo) * this.tempoF;
+      const richt = l > 0.01 ? Math.hypot(vor * (vor < 0 ? 0.85 : 1), seit * 0.95) / Math.hypot(vor, seit) : 1;   // rückwärts 85 %, seitwärts 95 %
+      const ziel = richt * (this.geduckt ? 2.6 : this.rennt ? this.rennTempo : this.laufTempo) * this.tempoF;
       const zx = (-sg * vor + cg * seit) * ziel, zz = (-cg * vor - sg * seit) * ziel;
       const zug = k.boden ? (this.rutscht ? 3.2 : 14) : this.schwungUhr > 0 ? 0.6 : this.luftZug, f = Math.min(1, zug * dt);
-      this.vx += (zx - this.vx) * f; this.vz += (zz - this.vz) * f;
+      if (this.antritt && k.boden && !this.rutscht) {   // gerader Antritt: in 90 ms am Lauftempo, Bremsen setzt sich weich
+        const dx = zx - this.vx, dz = zz - this.vz, d = Math.hypot(dx, dz), s = this.laufTempo / (l > 0.05 ? this.antritt : this.antritt * 1.4) * dt;
+        if (d <= s) { this.vx = zx; this.vz = zz; } else { this.vx += dx / d * s; this.vz += dz / d * s; }
+      } else { this.vx += (zx - this.vx) * f; this.vz += (zz - this.vz) * f; }
       // Bibel: Springen geht noch kurz nach der Kante, ein zu früh gedrückter Sprung wird gemerkt
       this.kante = k.boden ? 0.12 : Math.max(0, (this.kante || 0) - dt);
       this.merkSprung = e.war('sprung') ? 0.15 : Math.max(0, (this.merkSprung || 0) - dt);
@@ -117,9 +150,9 @@ export class Spieler {
       this.hochzieh = Math.max(0, (this.hochzieh || 0) - dt);
       if (!k.boden && !this.gesperrt && vor > 0.3 && k.vy < 4 && this.dash <= 0 && !this.zug && this.hochzieh <= 0) {
         const y = kanteFinden(this.raum, k, -sg, -cg, extra);
-        if (y !== null) { k.vy = Math.sqrt(2 * 20 * (y - k.y + 0.25)); this.hochzieh = 0.45; this.zogHoch = true; }
+        if (y !== null) { k.vy = Math.sqrt(2 * 20 * (y - k.y + 0.25)); this.hochzieh = 0.45; this.ziehV = Math.max(2.6, Math.min(5, this.tempo * 0.6)); this.zogHoch = true; }
       }
-      if (this.hochzieh > 0) { this.vx = -sg * 2.6; this.vz = -cg * 2.6; }
+      if (this.hochzieh > 0) { this.vx = -sg * (this.ziehV || 2.6); this.vz = -cg * (this.ziehV || 2.6); }
       // über Niedriges hinweg, ohne zu springen: nur im Rennen, der Schwung bleibt
       this.hopp = Math.max(0, (this.hopp || 0) - dt);
       if (k.boden && this.rennt && !this.gesperrt && !this.slide && this.dash <= 0 && this.hopp <= 0 && this.tempo > 4) {
@@ -153,33 +186,46 @@ export class Spieler {
       // der Powerslide geht durch kleine Roboter hindurch (main.js stößt sie um)
       this.raum.bewege(k, this.vx * dt, this.vz * dt, dt, this.slide && extra ? extra.filter((b) => !b.klein) : extra, GRENZE);
       this.tempo = Math.hypot(k.x - x0, k.z - z0) / Math.max(dt, 1e-4);
+      this._ecke(dt, extra);
       if (this.slide && this.slide.t < this.slide.dauer - 0.05 && this.tempo < this.slide.v * 0.35) this.slideEnde(extra);   // Wand
       if (this.zug) this.zugSteht = Math.hypot(k.x - x0, k.y - y0, k.z - z0) / Math.max(dt, 1e-4) < this.zug.tempo * 0.25 ? this.zugSteht + dt : 0;
       if (this.tempo < Math.hypot(this.vx, this.vz) * 0.5) { this.vx *= 0.6; this.vz *= 0.6; }   // an der Wand: Schwung abbauen
       // Auge folgt weich (Bordsteinkanten nicht ruckeln lassen), Schritte wippen leicht
-      const zielY = k.y + this.auge - (this.dash > 0 ? 0.32 : 0) - (this.slide || this.geduckt ? this.auge - 0.86 : 0);
+      const zielY = k.y + this.auge - (this.dash > 0 ? 0.32 : 0) - (this.slide || this.geduckt ? this.auge - 0.9 : 0);
       this.augeY += (zielY - this.augeY) * Math.min(1, 16 * dt);
-      if (k.boden && this.tempo > 0.5) { this.schritt_ += this.tempo * dt * 1.9; this.wippe = Math.sin(this.schritt_ * 2) * 0.028 * Math.min(1, this.tempo / 5); } else this.wippe *= 0.85;
+      this._tritt(dt);
     }
     this.rueckstoss *= Math.max(0, 1 - 12 * dt);
     // Landung: das Auge sackt kurz ein (je tiefer der Fall, desto mehr), ein harter Aufprall rüttelt
-    if (k.boden && !this._warBoden && this._fallV < -4 && !this.flug) { this.senkeZiel = Math.min(0.17, -this._fallV * 0.013); if (this._fallV < -10) this.beben += 0.3; }
+    // Fallhöhe entscheidet: bis 1 m kaum, bis 3 m ein kurzes Federn, bis 6 m deutlich, darüber die Heldenlandung. Wer weiterläuft, rollt sich ab
+    if (k.boden && !this._warBoden && this._fallV < -2 && !this.flug) {
+      const h = Math.max(0, this._hoch - k.y); this.gelandet = Math.max(0.01, h);
+      this.senkeZiel = h < 1 ? 0.02 : h < 3 ? 0.03 + 0.03 * h : h < 6 ? 0.17 : 0.3;
+      if (h >= 6) this.beben += 0.55; else if (h >= 3) this.beben += 0.2;
+      if (h >= 3 && this.kannRollen && vor > 0.3 && !this.slide && !this.gesperrt) { this.rolle = 1; this.senkeZiel = 0; }
+    }
+    this._hoch = k.boden ? k.y : Math.max(this._hoch, k.y);
+    this.rolle = Math.max(0, this.rolle - dt / 0.44);
     this._warBoden = k.boden; this._fallV = k.boden ? 0 : Math.min(this._fallV, k.vy);
     this.senke += (this.senkeZiel - this.senke) * Math.min(1, 30 * dt); this.senkeZiel *= Math.max(0, 1 - 9 * dt);
-    const c = this.kamera;
-    c.position.set(k.x, this.augeY + this.wippe - this.senke, k.z);
+    const c = this.kamera, rl = Math.sin(this.rolle * Math.PI), W = this.wackeln ? 1 : 0;
+    this.stuetz += ((this.hopp > 0 || this.hochzieh > 0 ? 1 : 0) - this.stuetz) * Math.min(1, 16 * dt);
+    this.lehne += ((this.rennt && this.tempo > 7 ? 1 : 0) - this.lehne) * Math.min(1, 7 * dt);
+    c.position.set(k.x, this.augeY + this.wippe - this.senke - rl * 0.8, k.z);
+    if (this.pendel) { c.position.x += cg * this.pendel; c.position.z -= sg * this.pendel; }
     c.rotation.set(0, 0, 0);
     c.rotation.order = 'YXZ';
-    c.rotation.y = this.gier; c.rotation.x = this.nick + this.rueckstoss;
-    const sollRoll = this.dash > 0 ? -this.dashSeit * 0.11 : this.slide ? 0.045 - this.slide.seit * 0.06 : 0;
+    c.rotation.y = this.gier; c.rotation.x = this.nick + this.rueckstoss - W * (this.lehne * 0.012 + rl * 0.42 + this.stuetz * 0.05 + this.beugung);
+    const sollRoll = this.dash > 0 ? -this.dashSeit * 0.11 : this.slide ? 0.045 - this.slide.seit * 0.06 : W * (-seit * 0.011 * Math.min(1, this.tempo / 5) + this.stuetz * 0.03);
     this.roll += (sollRoll - this.roll) * Math.min(1, 18 * dt);
-    c.rotation.z = this.roll;
+    c.rotation.z = this.roll + W * (rl * 0.16 + this.neigung);
     // Trauma²: glattes Rauschen statt Zufall je Bild (kein Flimmern); aus, wenn Bildwackeln abgeschaltet ist
     if (this.trauma.schritt(dt, this.wackeln) > 0) { c.rotation.x += this.trauma.x; c.rotation.y += this.trauma.y; c.rotation.z += this.trauma.z; }
-    const sollFov = 72 + (this.rennt && this.tempo > 6 && this.fovPlus >= 0 ? 6 : 0) + this.fovPlus;
+    const S = SICHT, dyn = this.sichtDynamisch && this.fovPlus >= 0 && !this.flug;
+    const sollFov = senkrecht(this.sicht + (!dyn ? 0 : this.slide ? S.slide : this.rennt && this.tempo > 7 ? S.rennen : this.tempo > 3 ? S.laufen : 0)) + (this.sichtDynamisch || this.fovPlus < 0 ? this.fovPlus : 0);
     // FOV: Grundwert gleitet zum Soll, der Kick (Schuss, Serie) liegt obendrauf und klingt schnell ab
     let fov = c.fov - this._kickAlt;
-    if (Math.abs(fov - sollFov) > 0.05) fov += (sollFov - fov) * Math.min(1, (this.fovPlus < -10 || fov < 60 ? 16 : 8) * dt);
+    if (Math.abs(fov - sollFov) > 0.05) fov += (sollFov - fov) * Math.min(1, S.ruhe * dt);
     this.fovKick = this.wackeln && Math.abs(this.fovKick) > 0.02 ? this.fovKick * Math.max(0, 1 - WUCHT.kickAbbau * dt) : 0;
     fov += this.fovKick; this._kickAlt = this.fovKick;
     if (fov !== c.fov) { c.fov = fov; c.updateProjectionMatrix(); }
