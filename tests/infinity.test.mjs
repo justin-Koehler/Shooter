@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { InfinityRegeln, ebene, wege, bossArt, haendler, ausstiegBonus, leseSeed, liesRekord, neuerRekord, leer, liesEcho, merkEcho, fremdesEcho, AUFGABEN, PORTALE, RAEUME } from '../quelle/infinity.js';
-import { KARTEN, VORRAT, GESETZE, GESETZE_MAX, OPFER, opfer, GRENZE, haeufig, rechne, angebot, wendeKarten, merkeBasis } from '../quelle/infinity_karten.js';
+import { karte, KARTEN, VORRAT, GESETZE, GESETZE_MAX, OPFER, opfer, GRENZE, haeufig, rechne, angebot, wendeKarten, merkeBasis } from '../quelle/infinity_karten.js';
 import { InfinityLauf, SPEICHER, ECHO_SPEICHER } from '../quelle/infinityspiel.js';
 import { Wunder, MARKEN, GRENZEN, Kontingent } from '../quelle/infinity_wunder.js';
 import { Schlacht } from '../quelle/gegner.js';
+import { aenderung, partner, zahlen, sternbild, buende, domaene, realitaet, PAARE } from '../quelle/infinitybau.js';
+import { zeichen } from '../quelle/infinityzeichen.js';
 import { FUNKE, Brenner } from '../quelle/funke.js';
 import { AXT } from '../quelle/axt.js';
 import { Blaster } from '../quelle/blaster.js';
@@ -151,6 +153,19 @@ test('Infinity record: only ever grows, a broken save starts empty', () => {
   assert.deepEqual(liesRekord(JSON.stringify(r)), { v: 1, ebene: 9, punkte: 80, bosse: 1, laeufe: 1, ausstiege: 1 });
 });
 
+const GRUND = { gewehr: 14, takt: 0.1, magazin: 36, laden: 1.4, prall: 1, weit: 12, flamme: 320, flaschen: 1, axt: 115, axtWeit: 4.6, leben: 225, tempo: 9 };
+test('Infinity build overview: every card has a sign, real numbers match the rules, partners exist', () => {
+  for (const k of [...KARTEN, ...GESETZE, ...OPFER, ...VORRAT]) assert.ok(zeichen(k.id).includes('<svg') && zeichen(k.id).length > 80, k.id);
+  for (const [a, b, t] of PAARE) { assert.ok(a !== b && t); for (const x of [a, b]) assert.ok(KARTEN.concat(GESETZE).some((k) => k.id === x), x); }
+  assert.deepEqual(aenderung(karte('patronen'), { patronen: 1 }, [], GRUND), [{ name: 'Rifle damage', alt: '15.7', neu: '17.4' }]);
+  assert.deepEqual(aenderung(karte('leben'), {}, ['o_leben'], GRUND), [{ name: 'Max health', alt: '135', neu: '180' }]);
+  assert.deepEqual(partner('winkel', { rueckprall: 1 }), [{ mit: 'Rebound', text: 'more bounces, less loss' }]); assert.deepEqual(partner('winkel', { winkel: 1 }), []);
+  const st = Object.fromEntries(KARTEN.map((k) => [k.id, k.max])), svg = sternbild(st); for (const k of KARTEN) assert.ok(svg.includes(k.name), k.id);
+  assert.equal(domaene({}), 'none yet'); assert.equal(domaene({ schneide: 3, takt: 1 }), 'Steel'); assert.equal(domaene({ schneide: 2, g_zeit: 1 }), 'Time');
+  assert.ok(zahlen(st, [], GRUND).every((x) => x.wert && !/NaN|undefined/.test(x.wert))); assert.equal(buende({ schneide: 1, schwung: 1 }).length, 1);
+  assert.equal(realitaet(5, 3), realitaet(5, 3)); assert.notEqual(realitaet(5, 3), realitaet(5, 4));
+});
+
 // a fake fight for the wiring: no picture, no physics
 function welt(seed = 11) {
   const log = [], alle = new Map(), gegner = [], speicher = {}; let nr = 0;
@@ -168,7 +183,7 @@ function welt(seed = 11) {
     gefecht, anzeige: rec('anzeige'), klang: rec('klang'), menue: rec('menue'), held, spieler: { k: { x: 30, y: 0, z: 40 } }, mitte: [0, 0], handy: false, blaster: { takt: 0.1 },
     merk: { hol: (k) => speicher[k], setz: (k, v) => { speicher[k] = v; } }, haltMit: (s) => { W.halt = s; }, vollesMagazin: () => {}, platzAn: () => {}, zeitlupe: () => {},
     skillPunkt: () => assert.fail('Infinity gives no permanent points'), marke: () => {}, gerettet: () => 0, anwenden: (b) => W.boni.push(b), mitAxt: () => W.axt, zeit: (z) => { W.zeit = z; },
-    wahlMenue: (t, x, l) => { W.liste = l; }, seed: () => seed, knall: (...a) => W.knalle.push(a), zone: () => {}, imSlide: () => W.slide, brenner: W.brenner, gewehrSchaden: () => 14, sag: () => {}, bossMusik: () => {}, figur: () => null,
+    wahlMenue: (t, x, l) => { W.liste = l; }, seed: () => seed, knall: (...a) => W.knalle.push(a), zone: () => {}, imSlide: () => W.slide, brenner: W.brenner, gewehrSchaden: () => 14, sag: () => {}, bau: () => {}, grund: () => GRUND, bossMusik: () => {}, figur: () => null,
     schade: (w) => { W.wund += w; }, knallBild: () => {}, strahl: () => {}, bild: { portale: (l) => { W.tore = l; }, station: (a) => { W.station = a; }, weg() {} },
   });
   W.held = held; W.gefecht = gefecht;
@@ -231,6 +246,12 @@ test('Infinity defense: a lost generator does not end the run, it only costs the
   const W = imRaum(1, 6, { farbe: 'rot', raum: 'verteidigen' }), M = W.L.P.raum; assert.equal(W.gefecht.schlacht.schuetzlinge.length, 1); assert.equal(W.gefecht.dinge.alle.get(M.id).eigen, true);
   W.lauf(30, () => { for (const g of W.gegner) { g.k.x = M.x; g.k.z = M.z; } }); assert.equal(W.L.P.lohn.misslungen, true); assert.ok(W.L.P.laeuft);
   W.lauf(40, () => { W.gegner.length = 0; }); assert.equal(W.halt, 'gabe'); assert.equal(W.L.P.regeln.phase, 'auswahl');
+});
+
+test('Infinity: the last robot does not have to be searched for', () => {
+  const W = imRaum(1, 3, { farbe: 'blau', raum: 'sturm' }); W.lauf(60, () => { if (W.L.P.drops.length) W.gegner.length = 0; }); W.gegner.length = 0;
+  W.L.P.bake = null; const g = W.gefecht.setze('laeufer', 300, 300); W.L.P.laeuft = true; W.L.P.wahl = 0; W.lauf(25); assert.ok(Math.hypot(g.k.x - 30, g.k.z - 40) < 20);
+  assert.ok(W.L.bauText().includes('Real numbers'));
 });
 
 test('Infinity against the clock: in time or not', () => {

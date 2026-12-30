@@ -43,8 +43,8 @@ for (;;) {
       if (S.lauf.pause) {
         if (S.menue.seite === 'pause') { S.pause(false); S.eingabe.einmal.clear(); continue; }   // no mouse lock without a real click
         if (S.menue.seite !== 'gabe') return { fehler: 'halted at ' + S.menue.seite, zeilen };
-        const kn = [...document.querySelectorAll('#m-gabe button')], x = kn[kn[0].dataset.w.endsWith(':weiter') ? 0 : (P.welle * 7) % kn.length];
-        if (M.e !== P.welle) { M.e = P.welle; zeilen.push(`${P.welle} ${P.plan.name}${P.plan.blackout ? ' (blackout)' : ''} | ${P.plan.anzahl} robots | ${M.t.toFixed(0)} s | health lost ${M.weg.toFixed(0)} | points ${P.s.punkte} | ${x.innerText.replace(/\n/g, ' / ')}`); M.t = 0; M.weg = 0; if (P.welle >= ebenen) return { fertig: true, zeilen: zeilen.splice(0), M }; }
+        const kn = [...document.querySelectorAll('#m-gabe button')], x = kn.find((q) => q.dataset.w.endsWith(':weiter')) || (L.P.stand && (M.kauf = (M.kauf || 0) + 1) % 3 === 0 ? kn.find((q) => q.dataset.w.endsWith(':fort')) : kn[(P.welle * 7) % kn.length]);
+        if (!L.P.stand && M.e !== P.welle) { M.e = P.welle; zeilen.push(`${P.welle} ${P.plan.name}${P.plan.farbe ? ` [${P.plan.farbe}${P.plan.mindest ? ' ' + P.plan.mindest : ''}]` : ''}${P.plan.blackout ? ' (blackout)' : ''} | ${P.plan.anzahl} robots | ${M.t.toFixed(0)} s${P.plan.frist ? ` of ${P.plan.frist}${P.lohn.puenktlich ? ' in time' : ' late'}` : ''}${P.lohn && P.lohn.misslungen ? ' LOST' : ''}${P.regeln ? ` | ◆ ${L.ich.scherben}` : ''} | health lost ${M.weg.toFixed(0)} | points ${P.s.punkte} | ${x.innerText.replace(/\n/g, ' / ')}`); M.t = 0; M.weg = 0; if (P.welle >= ebenen) return { fertig: true, zeilen: zeilen.splice(0), M }; }
         x.click(); continue;
       }
       if (!sterblich && H.leben < 40) H.leben = H.max;
@@ -53,7 +53,11 @@ for (;;) {
       if (P.bake && nd > 6) { const d = G.dinge.alle.get(P.bake); if (d) { ziel = { x: d.x, y: 1.2, z: d.z }; nd = Math.hypot(d.x - k.x, d.z - k.z); } }
       // walks: into the zone, closer to the target, otherwise around it (nobody stands still in a fight)
       M.seite = (i + (M.runden || 0) * 300) % 240 < 120 ? 1 : -1;
-      let geh = P.halt && Math.hypot(P.halt.x - k.x, P.halt.z - k.z) > 7 ? P.halt : ziel && nd > 18 ? ziel : null;
+      // where the room wants you: portal, exit, zone, generator, station, nearest shard or crystal
+      const R = P.raum, nah = (l) => l.filter((q) => !q.weg).sort((a, c) => Math.hypot(a.x - k.x, a.z - k.z) - Math.hypot(c.x - k.x, c.z - k.z))[0], tor = P.tore && P.tore[(P.welle * 5) % P.tore.length];
+      const ort = tor || (R && (R.tor || (R.stuecke && nah(R.stuecke)) || (R.kristalle && nah(R.kristalle)) || (R.x !== undefined && R.art !== 'falsch' ? R : null))), eng = !!(ort && ort !== R) || !!(R && P.plan.ruhig);
+      if (P.welle !== M.w) { M.w = P.welle; if (P.laeuft && P.plan.ruhig) zeilen.push(`${P.welle} ${P.plan.name} [${P.plan.farbe}]`); }
+      let geh = ort && Math.hypot(ort.x - k.x, ort.z - k.z) > (eng ? 0.5 : 6) ? ort : ziel && nd > 18 ? ziel : null;
       if (!geh && ziel) geh = { x: k.x + (ziel.z - k.z) / nd * 5 * M.seite, z: k.z - (ziel.x - k.x) / nd * 5 * M.seite };
       if (ziel) { const dx = ziel.x - k.x, dz = ziel.z - k.z; sp.gier = Math.atan2(-dx, -dz); sp.nick = Math.atan2(ziel.y - (k.y + 1.66), Math.hypot(dx, dz)); }
       S.eingabe.feuer = !!ziel && nd < 40;

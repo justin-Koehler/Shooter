@@ -112,7 +112,7 @@ export function ebene(seed, n, weg = null) {
     halten: art === 'halten' ? 24 + Math.min(16, n) : 0,
     dauer: art === 'ueberleben' ? 40 + Math.min(30, 2 * n) : art === 'verteidigen' ? 38 + Math.min(27, 2 * n) : art === 'schatz' ? SCHATZ_ZEIT : 0,
     scherben: art === 'bergung' ? 5 + Math.min(5, Math.floor(n / 3)) : 0,
-    frist: farbe === 'orange' ? 40 + Math.round(anzahl * 2.2) + (art === 'bergung' ? 25 : 0) : 0,
+    frist: farbe === 'orange' ? 30 + Math.round(anzahl * 1.8) + (art === 'bergung' ? 25 : 0) : 0,
     mindest: art === 'boss' ? 4 : art === 'miniboss' ? 3 : art === 'falsch' ? 3 : Po.mindest || 0, stuecke: Po.stuecke || 1,
     // event: the power fails (from level 6, about every fourth fight, never with a boss)
     blackout: kampf && drops.length > 0 && n >= 6 && !bossArt(n) && zufall(mische(seed, 11, n))() < 0.25,

@@ -6,13 +6,16 @@
 //   knall(x, y, z, K)                a tank blast, imSlide() → bool, gewehrSchaden() → number
 //   schade(w, x, z)                  hurts the player, knallBild(x, z, r), strahl(x, y, z, g, art)  pictures only
 //   bild                             infinitybild.js: portale, station, weg; figur(name) → the look of the echo and the false boss
-//   bossMusik(an), sag(text)
+//   bossMusik(an), sag(text), grund() → the hero's numbers without cards (infinitybau.js), bau(html | null) the build overview
 // One player for now: co-op comes with step 7; the rules already know several players.
 import { PlatzLauf } from './platzlauf.js';
 import { PlatzSpiel } from './platzspiel.js';
 import { InfinityRegeln, PORTALE, LEBEN_MAX, SCHATZ_KRISTALLE, vorschau, ausstiegBonus, liesRekord, neuerRekord, liesEcho, merkEcho, fremdesEcho } from './infinity.js';
 import { karte, opfer, rechne, RAENGE } from './infinity_karten.js';
-import { Wunder } from './infinity_wunder.js';
+import { Wunder, MARKEN } from './infinity_wunder.js';
+import { aenderung, partner, zahlen, sternbild, buende, domaene, realitaet } from './infinitybau.js';
+import { zeichen } from './infinityzeichen.js';
+import { symbolReihe } from './menue.js';
 
 export const SPEICHER = 'infinityRekord', ECHO_SPEICHER = 'infinityEcho';
 const ICH = 'ich', ZONE = 9, GRUEN = [0.3, 1, 0.55], GELB = [1, 0.75, 0.2], BLAU = [0.3, 0.9, 1.2];
@@ -40,20 +43,42 @@ export class InfinityLauf extends PlatzLauf {
     P.raum = null; P.spaeter = []; P.markeUhr = 0; P.dunkel = false; P.t = 0; P.frist = 0; P.rest = 0; P.tore = null;
     P.schwung = 0; P.sturmUhr = 0; P.glutPlus = 0; P.echo = liesEcho(d.merk.hol(ECHO_SPEICHER));
     P.wunder = new Wunder({ gefecht: d.gefecht, spieler: d.spieler, held: d.held, mitAxt: d.mitAxt, schade: d.schade, strahl: d.strahl, knallBild: d.knallBild, zone: (...a) => d.zone(...a), hinweis: (t) => this.A.hinweis(t, 3) });
+    P.grund = d.grund(); P.reihe = '';
     P.wunder.hat = (id) => P.regeln.hat(ICH, id);
     this._boni();
     return P;
   }
   weg() {
     if (!this.P) return;
-    this._raumWeg(); this._hell(); this.P.wunder.weg(); this.d.bild.weg(); this.d.bossMusik(false);
+    this._raumWeg(); this._hell(); this.P.wunder.weg(); this.d.bild.weg(); this.d.bossMusik(false); this.d.anzeige.lauf(null); this.d.bau(null);
     super.weg(); this.d.anwenden(null);
   }
   get ich() { return this.P.regeln.spieler.get(ICH); }
   _boni() {
     const P = this.P, d = this.d;
     P.s.b = P.regeln.boni(ICH); d.anwenden(P.s.b); P.takt0 = d.blaster.takt; P.wunder.raub = P.s.b.raub;
+    P.reihe = symbolReihe(this._habe());
     d.held.max = P.max0 + P.s.mehrLeben * P.s.mass; d.held.leben = Math.min(d.held.leben, d.held.max);
+  }
+  // the build so far, dearest first
+  _habe() {
+    const p = this.ich;
+    return [...Object.keys(p.stufen).map(karte).sort((a, b) => b.rang - a.rang).map((k) => ({ bild: zeichen(k.id), farbe: RAENGE[k.rang].farbe, n: p.stufen[k.id], name: k.name })), ...p.opfer.map((id) => ({ bild: zeichen(id), farbe: '#b8a6d9', n: 1, name: opfer(id).name }))];
+  }
+  // what a card shows on the choice menu
+  _kartenBild(k) {
+    const p = this.ich, n = p.stufen[k.id] || 0;
+    return { bild: zeichen(k.id), rang: k.vorrat ? null : RAENGE[k.rang], bruch: k.rang >= 4 ? k.rang : 0, werte: aenderung(k, p.stufen, p.opfer, this.P.grund), bund: k.vorrat ? [] : partner(k.id, p.stufen), stand: k.vorrat ? 'one time' : `${n} / ${k.max}` };
+  }
+  // Tab: the build as a constellation, with the real numbers. The game waits.
+  bauText() {
+    const P = this.P, p = this.ich, pl = P.plan, B = buende(p.stufen), li = (L) => L.map((x) => `<li>${x}</li>`).join('');
+    const jetzt = [...(P.laeuft && pl && pl.farbe && !pl.ruhig && pl.farbe !== 'blau' ? [`${PORTALE[pl.farbe].name}: ${PORTALE[pl.farbe].lohn}`] : []), ...(P.dunkel ? ['Blackout'] : []), ...(P.laeuft && pl && pl.verdreht ? ['Twisted room: every robot carries a mark'] : []),
+      ...[...P.wunder.kennt].map((m) => `${MARKEN[m].name}: ${MARKEN[m].text}`), ...p.opfer.map((id) => `Sacrifice – ${opfer(id).name}: ${opfer(id).text}`), ...(P.s.extra ? [`Extra lives: ${P.s.extra}`] : [])];
+    return `<header><h2>Your build</h2><p>Level ${P.welle} · ${realitaet(P.regeln.seed, P.welle)} · Domain: <b>${domaene(p.stufen)}</b></p></header><div class="stern">${sternbild(p.stufen)}</div>
+      <section><h3>Real numbers</h3><dl>${zahlen(p.stufen, p.opfer, P.grund).map((x) => `<dt>${x.name}</dt><dd${x.neu ? ' class="neu"' : ''}>${x.wert}</dd>`).join('')}</dl>
+      <h3>Synergies</h3><ul class="bund">${B.length ? li(B.map((x) => `<b>${x.a} + ${x.b}</b> ${x.text}`)) : li(['Cards that fit together are joined by a line.'])}</ul>
+      <h3>Modifiers</h3><ul>${jetzt.length ? li(jetzt) : li(['None'])}</ul></section><footer><kbd>Tab</kbd> back to the fight</footer>`;
   }
   _hell() { if (this.P.dunkel) { this.P.dunkel = false; this.d.zeit('abend'); } }
   _scherben(n) { const P = this.P; P.rest += n * ((P.plan && P.plan.stuecke) || 1); const g = Math.floor(P.rest); P.rest -= g; this.ich.scherben += g; }
@@ -127,8 +152,19 @@ export class InfinityLauf extends PlatzLauf {
       const g = d.gefecht.schlacht.gegner.find((x) => x.elite && x.leben > 0);
       if (g) { P.gejagt = true; d.marke([g.k.x, g.k.z]); } else if (P.gejagt) { P.gejagt = false; d.marke(null); }
     }
+    this._nachzuegler(dt, lebend);
     super._kampf(dt, lebend, schwarm);
     if (P.laeuft) this._zeichne();
+  }
+  // the last few robots far away or behind a wall for a long time: they come back to the player, nobody has to search
+  _nachzuegler(dt, lebend) {
+    const P = this.P, d = this.d, k = d.spieler.k;
+    if (P.drops.length || !lebend || lebend > 3) { P.suchUhr = 0; return; }
+    const G = d.gefecht.schlacht.gegner.filter((g) => g.leben > 0 && !g.boss), summe = G.reduce((s, g) => s + g.leben, 0);
+    if (summe !== P.suchLeben) { P.suchLeben = summe; P.suchUhr = 0; }
+    if ((P.suchUhr += dt) < 20) return;
+    P.suchUhr = 0;
+    for (const g of G) if (Math.hypot(g.k.x - k.x, g.k.z - k.z) > 12) { const q = d.gefecht.plaetze(1, [k.x, k.z], 9, 16)[0]; if (q) { g.k.x = q.x; g.k.z = q.z; g.k.y = 0.05; d.zone(q.x, q.z, 3, [0.8, 0.5, 1.5]); } }
   }
   // which of the new robots carry a mark
   _zeichne() {
@@ -195,7 +231,7 @@ export class InfinityLauf extends PlatzLauf {
     } else if (M.art === 'falsch') {
       if (!M.g && P.t > 4.2) {
         const q = this._ort(6, 14), g = M.g = G.setze('laeufer', q.x, q.z, { figur: d.figur('putz'), h: 0.8 });
-        Object.assign(g, { gesteuert: true, teile: null, leben: 60, max: 60, ruestung: 0, welleN: P.welle, geprueft: true }); M.x = q.x; M.z = q.z;
+        Object.assign(g, { gesteuert: true, zustand: 'jagt', teile: null, leben: 60, max: 60, ruestung: 0, welleN: P.welle, geprueft: true }); M.x = q.x; M.z = q.z;
         this.A.banner('SWEEPER-3', 'Dimension boss · very proud of its broom', 4, 'rot'); d.marke([q.x, q.z]);
       } else if (M.g && M.g.leben > 0) {   // it sweeps in circles and does not notice you
         const g = M.g, w = P.t * 0.9, x = M.x + Math.cos(w) * 2.5, z = M.z + Math.sin(w) * 2.5;
@@ -207,7 +243,7 @@ export class InfinityLauf extends PlatzLauf {
         const g = M.g = G.setze('trooper', q.x, q.z, { figur: d.figur('echo'), h: 1.85 });
         // its cards work for it: rifle and heat hit harder, slide is quicker, hero and axe last longer
         g.a = { ...g.a, salve: 6, tempo: g.a.tempo * (1.25 + 0.12 * viele(['Slide', 'Hero'])), schaden: g.a.schaden * (1.2 + 0.12 * viele(['Rifle', 'Heat'])), zielen: 0.6 };
-        Object.assign(g, { welleN: P.welle, geprueft: true, elite: 'Echo' }); g.leben = g.max = Math.round((700 + 120 * viele(['Hero', 'Axe', 'Tank'])) * pl.leben); g.ruestung = 120;
+        Object.assign(g, { welleN: P.welle, geprueft: true, elite: 'Echo', zurueckGewesen: true }); g.leben = g.max = Math.round((700 + 120 * viele(['Hero', 'Axe', 'Tank'])) * pl.leben); g.ruestung = 120;
         if (L.some((c) => c.gruppe === 'Heat') && P.welle >= 6) g.marken = ['brennend'];
         this.A.banner('ECHO', E.fremd ? 'A Funke from another New York' : `You – fallen on level ${E.ebene}`, 3.4, 'rot'); this.A.ziel(`It carries: ${L.map((c) => c.name).join(', ')}`);
       } else if (M.g && !lebend) { P.lohn.echo = M.echo.karten; this._geschafft(); }
@@ -222,9 +258,9 @@ export class InfinityLauf extends PlatzLauf {
     if (P.stand === 'haendler') {
       const hab = this.ich.scherben;
       d.wahlMenue('The trader', `“Everything has a price between the worlds.” You have ${S_} ${hab}`, [...R.ware(ICH).map((x) => ({
-        w: w(x.id), name: (x.karte || x).name, text: (x.karte || x).text, art: `${S_} ${x.preis}${x.preis > hab ? ' · too dear' : ''}`, rang: x.karte ? RAENGE[x.karte.rang] : null })),
-      { w: w('fort'), name: 'Leave', text: 'Back to the portals', haupt: true }]);
-    } else d.wahlMenue('The altar waits', 'What you give is gone until the run ends.', [...R.opferWahl(ICH).map((o) => ({ w: w(o.id), name: o.name, text: o.text, art: 'Sacrifice', rang: RAENGE[5] })), { w: w('fort'), name: 'Keep everything', text: 'Back to the portals', haupt: true }]);
+        w: w(x.id), name: (x.karte || x).name, text: (x.karte || x).text, art: `${S_} ${x.preis}${x.preis > hab ? ' · too dear' : ''}`, ...(x.karte ? this._kartenBild(x.karte) : { bild: zeichen(x.id) }) })),
+      { w: w('fort'), name: 'Leave', text: 'Back to the portals', haupt: true }], this._habe());
+    } else d.wahlMenue('The altar waits', 'What you give is gone until the run ends.', [...R.opferWahl(ICH).map((o) => ({ w: w(o.id), name: o.name, text: o.text, art: 'Sacrifice', rang: RAENGE[5], bild: zeichen(o.id) })), { w: w('fort'), name: 'Keep everything', text: 'Back to the portals', haupt: true }]);
     d.haltMit('gabe');
   }
   _handel(was) {
@@ -261,15 +297,13 @@ export class InfinityLauf extends PlatzLauf {
     if (R.phase === 'ausstieg') {
       const plus = ausstiegBonus(P.s.punkte, R.bosse);
       d.wahlMenue('Extract or go deeper?', `Level ${P.welle} · ${en(P.s.punkte)} points · bosses: ${R.bosse}`, [
-        { w: 'weiter', name: 'Go deeper', text: 'A new reality, harder robots. If you fall, there is no extraction bonus.', haupt: true },
-        { w: 'raus', name: 'Extract', text: `End the run now: +${en(plus)} points` },
+        { w: 'weiter', name: 'Go deeper', text: 'A new reality, harder robots. If you fall, there is no extraction bonus.', haupt: true, bild: zeichen('tiefer') },
+        { w: 'raus', name: 'Extract', text: `End the run now: +${en(plus)} points`, bild: zeichen('raus') },
       ].map((x) => ({ ...x, w: `${P.welle}:${x.w}` })));
     } else if (R.phase === 'auswahl') {
-      const st = this.ich.stufen, titel = P.plan.hauptboss ? 'Legendary reward' : P.lohn.echo ? 'Take a card from the echo' : `Level ${P.welle} cleared – choose a card`;
+      const titel = P.plan.hauptboss ? 'Legendary reward' : P.lohn.echo ? 'Take a card from the echo' : `Level ${P.welle} cleared – choose a card`;
       d.wahlMenue(titel, 'Cards last for this run only.', R.angebot(ICH).map((k) => ({
-        w: `${P.welle}:${k.id}`, name: k.name, text: k.text, art: k.vorrat ? 'Supply' : `${RAENGE[k.rang].name} · ${k.gruppe}`, rang: k.vorrat ? null : RAENGE[k.rang],
-        stand: k.vorrat ? 'one time' : k.max === 1 ? '' : st[k.id] ? `level ${st[k.id]} → ${st[k.id] + 1} of ${k.max}` : `level 1 of ${k.max}`,
-      })));
+        w: `${P.welle}:${k.id}`, name: k.name, text: k.text, art: k.vorrat ? 'Supply' : `${RAENGE[k.rang].name} · ${k.gruppe}`, ...this._kartenBild(k) })), this._habe());
     } else { if (R.phase === 'weg') this._toreAuf(); return; }
     d.haltMit('gabe');
   }
@@ -284,7 +318,11 @@ export class InfinityLauf extends PlatzLauf {
   }
   _tore() {
     const P = this.P, d = this.d, k = d.spieler.k, i = P.tore.findIndex((t) => Math.hypot(t.x - k.x, t.z - k.z) < 1.7 && k.y < 4);
-    if (i < 0 || !P.regeln.nimmWeg(i)) return;
+    if (i < 0) {   // the portal you look at tells what it is
+      const g = d.spieler.gier || 0, b = P.tore.map((t) => [Math.abs(Math.atan2(Math.sin(Math.atan2(k.x - t.x, k.z - t.z) - g), Math.cos(Math.atan2(k.x - t.x, k.z - t.z) - g))), t]).sort((a, c) => a[0] - c[0])[0];
+      this.A.ziel(b[0] < 0.22 ? b[1].zeilen.join(' · ') : 'Choose a portal and step through'); return;
+    }
+    if (!P.regeln.nimmWeg(i)) return;
     const t = P.tore[i]; P.tore = null; P.pause = 2.2; d.bild.portale([]); d.zone(t.x, t.z, 4, [0.8, 0.6, 1.4]); this.K.superBereit(); this.Z(0.3); this.A.ziel('');
   }
   // a button of the choice menu ('level:answer'). True while the game has to stay halted.
@@ -351,7 +389,7 @@ export class InfinityLauf extends PlatzLauf {
     if (e.typ !== 'tot') { super.ereignis(e); return; }
     if (e.g.stumm) return;
     super.ereignis(e);
-    this._scherben(e.g.a.schwarm ? 0.25 : e.g.elite ? 6 : e.g.marken && e.g.marken.length ? 2 : 1);
+    this._scherben(e.g.a.schwarm ? 0.15 : e.g.elite ? 6 : e.g.marken && e.g.marken.length ? 1.2 : 0.6);
     if (P.s.b.ernte && d.mitAxt()) this.H(P.s.b.ernte / P.s.mass);
     if (P.s.b.glutherz && d.brenner.weiss && P.glutPlus < 6) { P.glutPlus += P.s.b.glutherz; d.brenner.weissUhr += P.s.b.glutherz; }
     P.wunder.tot(e.g, P.welle);
@@ -383,6 +421,8 @@ export class InfinityLauf extends PlatzLauf {
   _hud(lebend) {
     const P = this.P, M = P.raum, pl = P.plan, geld = `${S_} ${this.ich.scherben}`;
     super._hud(lebend);
+    const t = Math.floor(P.s.zeit), bald = 5 - P.welle % 5, W = P.laeuft && pl && pl.verdreht ? 'Twisted' : P.dunkel ? 'Blackout' : P.laeuft && pl && pl.aufgabe === 'echo' ? 'Echo' : '';
+    this.d.anzeige.lauf([['Reality', realitaet(P.regeln.seed, P.welle)], ['Time', `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`], ['Aether', geld], ['Next boss', `Level ${P.welle + bald}`], ...(W ? [['Anomaly', W]] : [])], P.reihe);
     if (P.tore || (!P.laeuft && P.pause > 100)) { this.A.welle(`Level ${P.welle} cleared · ${geld}`, 'Step through a portal'); return; }
     if (!P.laeuft || !M) { this.A.welle(P.welle ? `Level ${P.welle} · ${geld}` : 'Infinity', `Level ${P.welle + 1} in ${Math.max(1, Math.ceil(P.pause))} s${P.rekord ? ` · best: level ${P.rekord}` : ''}`); return; }
     let rest = null; const s = (x) => Math.max(0, Math.ceil(x));

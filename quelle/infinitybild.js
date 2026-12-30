@@ -18,11 +18,11 @@ function tafel(zeilen, farbe) {
   const x = c.getContext('2d'), rahmen = farbe === 0x3a3350 ? '#8f7bd6' : css(farbe);
   x.fillStyle = 'rgba(12,16,30,0.88)'; x.strokeStyle = rahmen; x.lineWidth = 8; x.beginPath(); x.roundRect(6, 6, 500, 208, 22); x.fill(); x.stroke();
   x.textAlign = 'center'; x.textBaseline = 'middle';
-  const groesse = [34, 54, 30], y = [46, 108, 172], ton = [rahmen, '#ffffff', '#e6dfd0'];
-  zeilen.forEach((t, i) => { let g = groesse[i]; do { x.font = `${i === 1 ? 800 : 600} ${g}px sans-serif`; g -= 2; } while (x.measureText(t).width > 470 && g > 16); x.fillStyle = ton[i]; x.fillText(t, 256, y[i]); });
+  const groesse = [40, 72, 36], y = [46, 108, 172], ton = [rahmen, '#ffffff', '#e6dfd0'];
+  zeilen.forEach((t, i) => { let g = groesse[i]; do { x.font = `${i === 1 ? 800 : 600} ${g}px "Barlow Condensed", sans-serif`; g -= 2; } while (x.measureText(t).width > 470 && g > 16); x.fillStyle = ton[i]; x.fillText(t, 256, y[i]); });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, fog: false, toneMapped: false }));
-  s.scale.set(3.3, 1.42, 1); s.renderOrder = 9;
+  s.scale.set(5, 2.15, 1); s.renderOrder = 9;
   return s;
 }
 
@@ -112,7 +112,7 @@ export class Infinitybild {
       if (T.tafel) { T.o.remove(T.tafel); T.tafel.material.map.dispose(); T.tafel.material.dispose(); T.tafel = null; }
       if (!p) return;
       T.o.position.set(p.x, 0, p.z); T.R.material.color.setHex(p.farbe === 0x3a3350 ? 0x8f7bd6 : p.farbe); T.F.material.uniforms.uFarbe.value.setHex(p.farbe);
-      T.tafel = tafel(p.zeilen, p.farbe); T.tafel.position.y = 3.9; T.o.add(T.tafel);
+      T.tafel = tafel(p.zeilen, p.farbe); T.tafel.position.y = 4.3; T.o.add(T.tafel);
     });
   }
   station(art, x, z) {

@@ -664,7 +664,17 @@ async function start() {
     sag: (t) => { stimme.sag('funke', t, 'leise'); anzeige.hinweis(t, 3); }, gewehrSchaden: () => FUNKE.gewehr.schaden * brenner.faktor,
     mitAxt: () => waffe === 'axt', zeit: (n) => setzeZeit(url.get('zeit') || n),
     seed: () => leseSeed(url.get('seed'), Date.now()), wahlMenue: (...a) => menue.wahl(...a), knall: (x, y, z, K) => flaschenKnallt(x, y, z, K),
-    imSlide: () => slideUhr > 0 }));
+    imSlide: () => slideUhr > 0, bau: (t) => bauZeigen(t),
+    grund: () => ({ gewehr: FUNKE.gewehr.schaden, takt: blaster.takt, magazin: blaster.groesse, laden: blaster.ladezeit, prall: FUNKE.gewehr.prall.max, weit: FUNKE.weissglut.reichweite, flamme: FUNKE.weissglut.dps, flaschen: 1 + FUNKE.flasche.reserve, axt: AXT.leicht.schaden, axtWeit: AXT.schwer.radius, leben: held.max, tempo: spieler.rennTempo }) }));
+  // Tab in Infinity: the build overview. The game stands still, the mouse stays caught, so one key press brings the fight back
+  let bauAn = false;
+  const bauZeigen = (t) => { $('inf-bau').classList.toggle('an', !!t); if (t) $('inf-bau').innerHTML = t; else bauAn = false; };
+  addEventListener('keydown', (e) => {
+    if (e.repeat || !(e.code === 'Tab' || (bauAn && (e.code === 'Escape' || e.code === 'Enter'))) || !infinity.P || lauf.tot || (lauf.pause && !bauAn)) return;
+    e.preventDefault(); const an = !bauAn;
+    bauZeigen(an ? infinity.bauText() : null); bauAn = an; lauf.pause = an; eingabe.aktiv = !an; eingabe.feuer = false; eingabe.einmal.clear();
+    if (an) leiseKraefte(); else if (!eingabe.gesperrt) eingabe.sperren();
+  });
   let platz = plaza;   // the run that is on: plaza waves or Infinity
   const platzGast = new PlatzGast(platzD({ sende: (m) => { if (koop.gast()) netz.sende('pl', m); } }));
   netz.an('pl', (m) => { if (koop.wirt() && lauf.platz) platz.vomGast(m); else if (lauf.art === 'mit') platzGast.nachricht(m); });
@@ -1473,6 +1483,7 @@ async function start() {
     const jetzt = performance.now() / 1000;
     if (jetzt < sprachUhr) return;
     sprachUhr = jetzt + 6;
+    if (!STIMME[art]) art = 'laeufer';   // the AEGIS squads use the crew's voice
     const st = STIMME[art];
     anzeige.hinweis(`${st.wer}: “${text}”`, 1.8);
     if (stimme.sag(art, text, 'ruf')) return;
