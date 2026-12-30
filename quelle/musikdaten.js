@@ -1,6 +1,6 @@
 // What the music consists of (files: musik/*.mp3, composed and rendered by werkzeuge/musik.py). Only data, no sound.
 // A piece is a set of stems: same tempo, bars and chords, started together, so any of them can come and go on a bar.
-export const STAND = 3;            // raise it when the files change (browsers keep them for days)
+export const STAND = 4;            // raise it when the files change (browsers keep them for days)
 export const RAND = 0.1;           // seconds of the neighbouring pass on both sides of a loop: the loop points never touch the mp3 edges
 export const RATE = 32000;         // Hz the loops are decoded at: mp3 at 128 kbit/s carries nothing above 16 kHz, and it saves a quarter of the memory
 export const THEMA = 'thema';      // "The City That Broke", the main theme (2:20): the first visit to the menu
