@@ -1,5 +1,6 @@
 // The big pieces of the Brooklyn block: green riveted elevated railway, subway entrance, fire station, walls, fences, scaffold.
 import { S, F, lcg } from './brooklynform.js';
+import { KARTE } from './stadtplan.js';
 import { baueStation } from './brooklynstation.js';
 import { baueWache } from './brooklynwache.js';
 import { zaun, amBau } from './brooklynoben.js';
@@ -101,6 +102,6 @@ export function baueRest(zelle, schilder, glas, bilder) {
   // --- yard: end wall, clothes lines (the lamp strings swing: brooklynanomalie.js); promenade railing; street ends with fences
   { const f = zelle(-35, 74); f.in(-46, 0, 74, Math.PI, () => 0); f.k(-46, -24, 0, 4.4, 74, 74.5, F('#9c4a34'), S.ziegel, 'u'); f.k(-46, -24, 4.4, 4.6, 73.9, 74.6, F('#d2bd98'), S.stein, '', 0.03); }
   for (const [z, y] of [[8, 8], [34, 9.5], [65.5, 7.4]]) { const f = zelle(-35, z); let v = null; for (let i = 0; i <= 14; i++) { const u = i / 14, p = [-46 + u * 21, y - Math.sin(u * Math.PI) * 1.1, z + u * 1.4]; if (v) f.stab(v, p, 0.025, F(EISEN), S.metall); v = p; if (i > 1 && i < 13 && r() < 0.8) { const b = 0.35 + r() * 0.3, h = 0.5 + r() * 0.6, c = F(['#e8e2d2', '#c9483a', '#3f7fb0', '#f0c040', '#7fae9a'][r() * 5 | 0]); for (const s of [1, -1]) f.quad([p[0] - b, p[1], p[2]], [p[0] + b, p[1], p[2]], [p[0] + b * 0.95, p[1] - h, p[2] + 0.1], [p[0] - b * 0.95, p[1] - h, p[2] + 0.1], c, S.stoff, [0, 0, s]); } } }
-  for (let z = -56; z < 80; z += 13) gelaender(zelle(57, z), [57, z], [57, z + 13], BORD, r);
+  for (let z = -56; z < 80; z += 13) if (!KARTE.gross || z > 40) gelaender(zelle(57, z), [57, z], [57, z + 13], BORD, r);
   { const f = zelle(-17, 46); f.k(-24.5, -11, 3.6, 3.75, 47.7, 47.85, F(EISEN), S.metall); for (const x of [-11.3, -23.6]) { f.k(x - 0.25, x + 0.25, 0, 3.6, 47.5, 48, F('#96402f'), S.ziegel, 'u'); f.k(x - 0.25, x + 0.25, 0, 3.6, 44, 44.4, F('#96402f'), S.ziegel, 'u'); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI, e = (i + 1) / 10 * Math.PI, p = (q) => [x, 3.6 + Math.sin(q) * 0.9, 46 - Math.cos(q) * 1.75]; f.stab(p(a), p(e), 0.09, F(EISEN), S.metall, 0.3); } } schilder.push({ name: 'hof', m: f.m.clone().multiply(new f.m.constructor().makeRotationY(Math.PI / 2)), x: -46, y: 3.95, z: -11.0, b: 2.6, h: 0.44, neig: 0 }); }
 }
