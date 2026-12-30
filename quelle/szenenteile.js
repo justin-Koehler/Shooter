@@ -198,5 +198,10 @@ export function fuelle(x, W, H, farbe, k) { if (k <= 0) return; x.save(); x.setT
 // the wall of dust that comes up the avenue. k: seconds since it broke loose, weg: 1 there … 0 gone
 export function druckwelle(DU, k, weg = 1, z0 = -4, x0 = 8) { DU.stelle((i) => { const s = k * 26 - (i % 5) * 1.6, z = z0 + s, x = ((i * 0.618) % 1 - 0.5) * 30 + x0; return [x, 1.6 + (i % 3) * 2.2 + s * 0.05, z, 7 + (i % 4) * 1.6 + s * 0.06, klemm(s / 6) * weg * 0.85, 0.85]; }); }
 export const STAUBFARBEN = ['#e6b6b0', '#c79ac8', '#f0c4b8', '#a884c0'];
-// Captain Ruiz and his crew of the open world step aside while a scene shows them itself
-export function ohneCrew(c) { const B = c.spiel && c.spiel.offen && c.spiel.offen.bild; if (!B) return; const L = B.dinge.filter((q) => q.gruppe === 'ruiz' && q.o.visible); L.forEach((q) => { q.o.visible = false; }); c.M.bei(() => L.forEach((q) => { q.o.visible = true; })); }
+// Captain Ruiz and his crew of the open world step aside while a scene shows them itself. Call it in every step: the city may build them
+// again meanwhile (offenspiel.js, _stadt, when the painted heroes have arrived)
+export function ohneCrew(c) {
+  const B = c.spiel && c.spiel.offen && c.spiel.offen.bild; if (!B) return;
+  if (c.crewM !== c.M) { c.crewM = c.M; c.M.bei(() => { for (const q of B.dinge) if (q.gruppe === 'ruiz') q.o.visible = true; }); }
+  for (const q of B.dinge) if (q.gruppe === 'ruiz') q.o.visible = false;
+}
