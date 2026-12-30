@@ -6,7 +6,7 @@
 //   Same seed and same decisions → same ways, rooms and offers. Every choice and every reward counts exactly once.
 import { zufall } from './zufall.js';
 import { platzWelle, NEU } from './platzwellen.js';
-import { angebot, gesetzWahl, karte, opfer, rechne, fusionen, KARTEN, OPFER, FUSIONEN, FLUECHE } from './infinity_karten.js';
+import { angebot, gesetzWahl, karte, opfer, rechne, fusionen, kartenFuer, passt, KARTEN, OPFER, FUSIONEN, FLUECHE } from './infinity_karten.js';
 
 export const SEED_MAX = 1000000;
 // one number out of several (seed, level, player …): neighbours give unrelated random numbers
@@ -145,32 +145,32 @@ export const ausstiegBonus = (punkte, bosse) => Math.round(punkte * Math.min(1, 
 // --- the Collector: what he has on level n. Prices in Aether shards, by rarity; curses are lifted for a high price
 export const PREIS = [15, 25, 45, 70, 110, 150, 0], LEBEN_MAX = 2, REINIGEN = 80, VERBESSERN = 40, WINK = 15, ARTEFAKT = 30, VERSCHMELZEN = 25;
 export const wuerfelPreis = (n) => 10 + 10 * n;   // n: rerolls so far on this visit
-export function haendler(seed, n, stufen, wurf = 0) {
-  const r = zufall(mische(seed, 13, n, wurf)), L = angebot(r, stufen, { n: 3, ebene: n + 4, mindest: 1 }).filter((k) => !k.vorrat).map((k) => ({ id: k.id, karte: k, preis: PREIS[k.rang] }));
+export function haendler(seed, n, stufen, wurf = 0, held = 'funke') {
+  const r = zufall(mische(seed, 13, n, wurf)), L = angebot(r, stufen, { held, n: 3, ebene: n + 4, mindest: 1 }).filter((k) => !k.vorrat).map((k) => ({ id: k.id, karte: k, preis: PREIS[k.rang] }));
   L.push({ id: 'h_heil', name: 'Repair', text: 'Full health now', preis: 20 });
   L.push(r() < 0.5 ? { id: 'h_leben', name: 'Second Wind', text: `One extra life, up to ${LEBEN_MAX}`, preis: 60 } : { id: 'h_wahl', name: 'Wider choice', text: 'Your next offer has four cards', preis: 30 });
   return L;
 }
 // suspiciously cheap … (event). The cards are real enough – every one of them brings a curse along
-export function falscheWare(seed, n, stufen) { const r = zufall(mische(seed, 23, n)); return angebot(r, stufen, { n: 3, ebene: 30, mindest: 3, alle: true }).filter((k) => !k.vorrat).map((k) => ({ id: k.id, karte: k, preis: 5 })); }
+export function falscheWare(seed, n, stufen, held) { const r = zufall(mische(seed, 23, n)); return angebot(r, stufen, { held, n: 3, ebene: 30, mindest: 3, alle: true }).filter((k) => !k.vorrat).map((k) => ({ id: k.id, karte: k, preis: 5 })); }
 // his words: he remembers the last run ({ ebene, karten })
 export function sammlerSpruch(seed, n, letzter) {
   const r = zufall(mische(seed, 29, n));
   if (letzter && letzter.karten.length && r() < 0.75) { const k = karte(letzter.karten[0]); return aus(r, [`Ah, ${k.name} again? Worked beautifully last time. Until level ${letzter.ebene}.`, `Last time you carried ${k.name}. I kept what was left of it.`, `Level ${letzter.ebene}. I had bet on ${letzter.ebene + 2}. No hard feelings.`]); }
   return aus(r, ['Everything has a price between the worlds.', 'I sold this to you already. Or I will. Time is so untidy here.', 'Touch nothing with more than two arms, please.', 'You are my favourite customer. In this dimension.']);
 }
-export const opferWahl = (seed, n, hat) => { const r = zufall(mische(seed, 17, n)), F = OPFER.filter((o) => !hat.includes(o.id)), L = []; while (L.length < 2 && F.length) L.push(F.splice(Math.floor(r() * F.length), 1)[0]); return L; };
+export const opferWahl = (seed, n, hat, held) => { const r = zufall(mische(seed, 17, n)), F = OPFER.filter((o) => !hat.includes(o.id) && passt(o, held)), L = []; while (L.length < 2 && F.length) L.push(F.splice(Math.floor(r() * F.length), 1)[0]); return L; };
 
 // --- the echo: a run that failed before comes back with some of its cards
-export const liesEcho = (text) => { try { const o = JSON.parse(text || 'null'); if (o && o.v === 1 && Array.isArray(o.karten)) { const k = [...new Set(o.karten)].filter((id) => KARTEN.some((x) => x.id === id)).slice(0, 5); if (k.length) return { ebene: Math.max(1, o.ebene | 0), karten: k }; } } catch (e) { /* broken: a stranger */ } return null; };
-export const merkEcho = (ebene, genommen) => { const L = [...new Set(genommen)].filter((id) => KARTEN.some((x) => x.id === id)).sort((a, b) => karte(b).rang - karte(a).rang).slice(0, 5); return L.length ? { v: 1, ebene, karten: L } : null; };
+export const liesEcho = (text) => { try { const o = JSON.parse(text || 'null'); if (o && o.v === 1 && Array.isArray(o.karten)) { const k = [...new Set(o.karten)].filter((id) => (karte(id) || {}).max && !karte(id).fluch && !karte(id).gesetz).slice(0, 5); if (k.length) return { ebene: Math.max(1, o.ebene | 0), karten: k }; } } catch (e) { /* broken: a stranger */ } return null; };
+export const merkEcho = (ebene, genommen) => { const L = [...new Set(genommen)].filter((id) => (karte(id) || {}).max && !karte(id).fluch && !karte(id).gesetz).sort((a, b) => karte(b).rang - karte(a).rang).slice(0, 5); return L.length ? { v: 1, ebene, karten: L } : null; };
 // discovered fusions, kept for good (the catalogue)
 export const liesFunde = (text) => { try { const o = JSON.parse(text || '[]'); return Array.isArray(o) ? o.filter((id) => FUSIONEN.some((f) => f.id === id)) : []; } catch (e) { return []; } };
 
 export class InfinityRegeln {
   // spieler: ids of everybody in the run
   constructor(seed, spieler = ['ich']) {
-    this.seed = seed; this.ebene = 0; this.phase = 'ruhe'; this.bosse = 0; this.grund = null; this.plan = null; this.weg = null;
+    this.held = 'funke'; this.seed = seed; this.ebene = 0; this.phase = 'ruhe'; this.bosse = 0; this.grund = null; this.plan = null; this.weg = null;
     this.was = { letzte: null, laut: 0, ereignis: 0, da: [], grab: false }; this.wahlWege = [];
     this.spieler = new Map(spieler.map((id, nr) => [id, { id, nr, stufen: {}, genommen: [], opfer: [], plus: {}, gaben: [], leihe: null, zurueckIn: -1, reserviert: null, scherben: 0, mehrWahl: 0, gewaehlt: 0, entschieden: 0, raus: false, belohnt: false }]));
   }
@@ -217,10 +217,10 @@ export class InfinityRegeln {
     const p = this.spieler.get(id), pl = this.plan, o = this.lohn || {};
     if (this.phase !== 'auswahl' || !p || p.raus || p.gewaehlt === this.ebene) return [];
     const r = zufall(mische(this.seed, 3, this.ebene, p.nr)), n = 3 + (p.mehrWahl ? 1 : 0), E = { n, ebene: this.ebene }, st = this._eigene(p);
-    if (o.misslungen) return angebot(r, st, { n, ebene: 1 });
-    if (pl.hauptboss) return gesetzWahl(r, st, n);
+    if (o.misslungen) return angebot(r, st, { held: this.held, n, ebene: 1 });
+    if (pl.hauptboss) return gesetzWahl(r, st, n, this.held);
     // a curse creeps into about every fifth offer from level 3 on
-    return angebot(r, st, { ...E, mindest: pl.mindest, fluch: pl.flueche || (this.ebene >= 3 && !pl.boss && r() < 0.2 ? 1 : 0) });
+    return angebot(r, st, { held: this.held, ...E, mindest: pl.mindest, fluch: pl.flueche || (this.ebene >= 3 && !pl.boss && r() < 0.2 ? 1 : 0) });
   }
   // the levels without the card the Law of Chaos has lent
   _eigene(p) { if (!p.leihe) return p.stufen; const s = { ...p.stufen }; delete s[p.leihe]; return s; }
@@ -242,7 +242,7 @@ export class InfinityRegeln {
   _nimmWeg(p, id) { if (!p.stufen[id]) return false; if (--p.stufen[id] <= 0) { delete p.stufen[id]; delete p.plus[id]; } p.gaben = p.gaben.filter((x) => x !== id || p.stufen[id]); return true; }
   // curse Unpredictable: legendary cards out of nowhere, one is swapped after every boss
   _legende(p, i = 0) {
-    const L = KARTEN.filter((k) => !k.einzig && k.rang === 4 && !p.stufen[k.id]); if (!L.length) return null;
+    const L = kartenFuer(this.held).filter((k) => !k.einzig && k.rang === 4 && !p.stufen[k.id]); if (!L.length) return null;
     const k = L[Math.floor(zufall(mische(this.seed, 31, this.ebene, i))() * L.length)]; p.stufen[k.id] = 1; p.gaben.push(k.id); return k;
   }
   _tausche(p) { if (!p.stufen.f_zufall || !p.gaben.length) return; const alt = p.gaben[Math.floor(zufall(mische(this.seed, 37, this.ebene))() * p.gaben.length)], neu = this._legende(p, 9); if (neu) this._nimmWeg(p, alt); }
@@ -250,7 +250,7 @@ export class InfinityRegeln {
   _chaos(p) {
     if (!p.stufen.g_chaos) return;
     if (p.leihe) { delete p.stufen[p.leihe]; p.leihe = null; }
-    const L = KARTEN.filter((k) => !k.einzig && !p.stufen[k.id] && k.rang >= 1 && k.rang <= 4), k = L[Math.floor(zufall(mische(this.seed, 41, this.ebene))() * L.length)];
+    const L = kartenFuer(this.held).filter((k) => !k.einzig && !p.stufen[k.id] && k.rang >= 1 && k.rang <= 4), k = L[Math.floor(zufall(mische(this.seed, 41, this.ebene))() * L.length)];
     if (k) { p.stufen[k.id] = 1; p.leihe = k.id; }
   }
   fusionen(id) { const p = this.spieler.get(id); return p ? fusionen(p.stufen) : []; }
@@ -262,7 +262,7 @@ export class InfinityRegeln {
     const p = this.spieler.get(id), falsch = this._amStand(p, 'falschhaendler');
     if (!falsch && !this._amStand(p)) return [];
     if (p.standEbene !== this.ebene) {
-      p.standEbene = this.ebene; p.wurf = 0; p.stand = falsch ? falscheWare(this.seed, this.ebene, p.stufen) : haendler(this.seed, this.ebene, p.stufen);
+      p.standEbene = this.ebene; p.wurf = 0; p.stand = falsch ? falscheWare(this.seed, this.ebene, p.stufen, this.held) : haendler(this.seed, this.ebene, p.stufen, 0, this.held);
       if (!falsch && p.reserviert && (p.stufen[p.reserviert] || 0) < karte(p.reserviert).max) { const k = karte(p.reserviert); p.stand = [{ id: k.id, karte: k, preis: PREIS[k.rang], fest: true }, ...p.stand.filter((x) => x.id !== k.id)]; p.reserviert = null; }
     }
     return p.stand;
@@ -273,10 +273,10 @@ export class InfinityRegeln {
     if (!w || !this._zahle(p, w.preis)) return null;
     p.stand = p.stand.filter((x) => x !== w);
     if (w.karte) this._gib(p, w.karte); else if (w.id === 'h_wahl') p.mehrWahl = 1;
-    if (this.plan.aufgabe === 'falschhaendler') { const F = FLUECHE.filter((f) => !p.stufen[f.id] && !f.b.zufall), f = F[Math.floor(zufall(mische(this.seed, 43, this.ebene, p.stand.length))() * F.length)]; if (f) { this._gib(p, f); return { ...w, fluch: f }; } }
+    if (this.plan.aufgabe === 'falschhaendler') { const F = FLUECHE.filter((f) => passt(f, this.held) && !p.stufen[f.id] && !f.b.zufall), f = F[Math.floor(zufall(mische(this.seed, 43, this.ebene, p.stand.length))() * F.length)]; if (f) { this._gib(p, f); return { ...w, fluch: f }; } }
     return w;
   }
-  wuerfle(id) { const p = this.spieler.get(id); if (!this._amStand(p) || !this.ware(id) || !this._zahle(p, wuerfelPreis(p.wurf))) return false; p.stand = haendler(this.seed, this.ebene, p.stufen, ++p.wurf); return true; }
+  wuerfle(id) { const p = this.spieler.get(id); if (!this._amStand(p) || !this.ware(id) || !this._zahle(p, wuerfelPreis(p.wurf))) return false; p.stand = haendler(this.seed, this.ebene, p.stufen, ++p.wurf, this.held); return true; }
   // one card waits for the next visit, at the price of today
   reserviere(id, was) { const p = this.spieler.get(id), w = this.ware(id).find((x) => x.id === was && x.karte); if (!this._amStand(p) || !w) return false; p.reserviert = was; return true; }
   // what an owned card brings: half its price
@@ -290,7 +290,7 @@ export class InfinityRegeln {
   verschmelze(id, a, b) {
     const p = this.spieler.get(id), A = karte(a), B = karte(b);
     if (!this._amStand(p) || !A || !B || a === b || A.rang !== B.rang || !this.verkaeuflich(id).some((v) => v.karte === A) || !this.verkaeuflich(id).some((v) => v.karte === B)) return null;
-    const L = KARTEN.filter((k) => !k.einzig && k.rang === A.rang + 1 && (p.stufen[k.id] || 0) < k.max); if (!L.length || !this._zahle(p, VERSCHMELZEN)) return null;
+    const L = kartenFuer(this.held).filter((k) => !k.einzig && k.rang === A.rang + 1 && (p.stufen[k.id] || 0) < k.max); if (!L.length || !this._zahle(p, VERSCHMELZEN)) return null;
     this._nimmWeg(p, a); this._nimmWeg(p, b); const k = L[Math.floor(zufall(mische(this.seed, 47, this.ebene, p.genommen.length))() * L.length)]; this._gib(p, k); return k;
   }
   flueche(id) { const p = this.spieler.get(id); return p ? FLUECHE.filter((f) => p.stufen[f.id]) : []; }
@@ -301,14 +301,14 @@ export class InfinityRegeln {
     p.artefakt = this.ebene; const r = zufall(mische(this.seed, 53, this.ebene)), w = r();
     if (w < 0.3) { p.scherben += 75; return { art: 'scherben', n: 75 }; }
     if (w < 0.45) return { art: 'leben' };
-    const F = FLUECHE.filter((f) => !p.stufen[f.id]), k = w < 0.85 || !F.length ? angebot(r, p.stufen, { n: 1, ebene: 30, mindest: 3 })[0] : F[Math.floor(r() * F.length)];
+    const F = FLUECHE.filter((f) => passt(f, this.held) && !p.stufen[f.id]), k = w < 0.85 || !F.length ? angebot(r, p.stufen, { held: this.held, n: 1, ebene: 30, mindest: 3 })[0] : F[Math.floor(r() * F.length)];
     this._gib(p, k); return { art: k.fluch ? 'fluch' : 'karte', karte: k };
   }
   // events: a card for free, or one card for another
   schenke(id, kid) { const p = this.spieler.get(id), k = karte(kid); if (this.phase !== 'aufgabe' || !this.plan.event || !p || !k || p.geschenk === this.ebene) return null; p.geschenk = this.ebene; this._gib(p, k); return k; }
   opfereKarte(id, kid) { const p = this.spieler.get(id); return this.phase === 'aufgabe' && this.plan.event && p ? this._nimmWeg(p, kid) : false; }
   // --- sacrifice: two different ones, one may be taken
-  opferWahl(id) { const p = this.spieler.get(id); return this.phase === 'aufgabe' && this.plan.aufgabe === 'opfer' && p && p.geopfert !== this.ebene ? opferWahl(this.seed, this.ebene, p.opfer) : []; }
+  opferWahl(id) { const p = this.spieler.get(id); return this.phase === 'aufgabe' && this.plan.aufgabe === 'opfer' && p && p.geopfert !== this.ebene ? opferWahl(this.seed, this.ebene, p.opfer, this.held) : []; }
   opfere(id, was) {
     if (!this.opferWahl(id).some((o) => o.id === was)) return null;
     const p = this.spieler.get(id); p.geopfert = this.ebene; p.opfer.push(was);

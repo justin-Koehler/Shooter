@@ -1,6 +1,6 @@
 // Patch im Spiel: verbindet die Regeln (patch.js, patchhaft.js) mit Eingabe, Gefecht, Ton und Bild. Schnittstelle: heldenspiel.js
 import * as THREE from 'three';
-import { PATCH, ARTEN_G, WAHL, keineBoni, Nagler, Geraete, Eigenbau, mediZiel, buddyZiel, buddyFeuer, trifftKuppel, trifftKugel, gesicht } from './patch.js';
+import { PATCH, ARTEN_G, WAHL, BONI, Nagler, Geraete, Eigenbau, mediZiel, buddyZiel, buddyFeuer, trifftKuppel, trifftKugel, gesicht } from './patch.js';
 import { Haft, HAFT } from './patchhaft.js';
 import { Patchbild } from './patchbild.js';
 import { GRENZE } from './plan.js';
@@ -13,7 +13,7 @@ const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 
 export function bauePatch(c) {
   const { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, schuss, raum, scene, handy } = c, k = spieler.k;
-  const boni = keineBoni(), nagler = new Nagler(), geraete = new Geraete(boni), bau = new Eigenbau(), haft = new Haft();
+  const boni = BONI, nagler = new Nagler(), geraete = new Geraete(boni), bau = new Eigenbau(), haft = new Haft();
   const bild = new Patchbild({ schuss, scene, modelle: c.modelle.patch() || {}, handy });
   const S = () => gefecht.schlacht, meins = (w) => w / held.mass;
   let nahUhr = 0, kraftUhr = -1, offen = false, magnetUhr = 0, magnetAn = 0, feuert = false, mg = 0, anlauf = 0, raketen = [], hoechst = null, flugY = 0, zeit = 0, tasten = '', selbst = 0, ohneHilfe = 0;

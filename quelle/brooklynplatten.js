@@ -20,10 +20,10 @@ function huelle(f, x, y, g, r) {   // a record sleeve on the wall
   if (k === 0) platte(f, ...m, 0.03, g * 0.38, DUNKEL, 10); else if (k === 1) platte(f, x + g * 0.4, y + g * 0.42, 0.03, g * 0.26, d, 9); else if (k === 2) { bogen(f, x, x + g, y + g * 0.1, y + g * 0.3, 0.03, d); bogen(f, x, x + g, y + g * 0.42, y + g * 0.52, 0.03, d); } else f.dreieck([x + g * 0.1, y + g * 0.1, 0.03], [x + g * 0.9, y + g * 0.1, 0.03], [x + g * 0.6, y + g * 0.85, 0.03], F(d), S.lack, VOR);
   if (k !== 2) bogen(f, x + g * 0.08, x + g * 0.62, y + g * 0.84, y + g * 0.92, 0.03, CREME);
 }
-const huellen = (f, x0, x1, y0, y1, r, g = 0.42) => { for (let y = y0; y + g < y1; y += g + 0.09) { f.k(x0, x1, y - 0.03, y, 0, 0.06, F(HOLZ), S.holz, 'h'); for (let x = x0 + 0.04; x + g < x1; x += g + 0.07) if (r() < 0.93) huelle(f, x, y, g, r); } };
+export const huellen = (f, x0, x1, y0, y1, r, g = 0.42) => { for (let y = y0; y + g < y1; y += g + 0.09) { f.k(x0, x1, y - 0.03, y, 0, 0.06, F(HOLZ), S.holz, 'h'); for (let x = x0 + 0.04; x + g < x1; x += g + 0.07) if (r() < 0.93) huelle(f, x, y, g, r); } };
 function ruecken(f, x0, x1, y, z, r, h = 0.33) { for (let x = x0; x < x1 - 0.08;) { const b = Math.min(x1 - x, 0.07 + r() * 0.2), k = h * (0.94 + r() * 0.06); f.k(x, x + b - 0.006, y, y + k, z - 0.3, z, F(BUNT[r() * 8 | 0], 0.8 + r() * 0.3), S.stoff, 'uhlr'); x += b; if (r() < 0.12) x += 0.1; } }   // spines of records
 
-function fach(f, [x0, x1, z0, z1], r) {   // double bin, records stand on edge, look to both long sides
+export function fach(f, [x0, x1, z0, z1], r) {   // double bin, records stand on edge, look to both long sides
   const y = Y + 0.62, n = Math.round((z1 - z0) / 0.46), t = (z1 - z0) / n, xm = (x0 + x1) / 2, c = F(HOLZ);
   f.k(x0 + 0.06, x1 - 0.06, Y, y - 0.12, z0 + 0.06, z1 - 0.06, F(NAVY), S.lack, 'uo'); f.k(x0, x1, y - 0.12, y, z0, z1, c, S.holz, '', 0.02); for (const x of [x0, xm - 0.02, x1 - 0.04]) f.k(x, x + 0.04, y, y + 0.27, z0, z1, F(HELL), S.holz, 'u');
   for (let i = 0; i <= n; i++) f.k(x0, x1, y, y + 0.27, z0 + i * t - 0.015, z0 + i * t + 0.015, F(HELL), S.holz, 'u');
