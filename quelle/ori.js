@@ -5,7 +5,7 @@ export const ORI = {
   falte: { noetig: 3, dauer: 4, verfall: 6, mehr: 1.15 },
   rueck: { schaden: 20, jeZiel: 5, tempo: 62, abklingen: 5, extra: 12, halt: 0.35, r: 0.5 },
   flug: { dauer: 2.5, tempo: 16, abklingen: 9, schutz: 0.75, schaden: 65, koerper: { h: 0.5, r: 0.24, auge: 0.3 } },
-  formen: { abklingen: 10, halten: 0.22 },
+  formen: { abklingen: 10, halten: 0.22, rad: 0.6 },
   kranich: { anzahl: 3, schaden: 25, tempo: 15, weit: 45, dauer: 9, zeigt: 4 },
   fuchs: { dauer: 5, tempo: 8.5, schaden: 80, radius: 4.2, weit: 24 },
   kroete: { leben: 400, dauer: 4, tempo: 1.1, breit: 1.9, hoch: 2.5, schaden: 70, weit: 9, winkel: 0.7 },
@@ -159,4 +159,10 @@ export class Drache {
     for (let s = 0; s <= D.lang && !nah; s += 1) { this.punkt(s, q); nah = Math.hypot(q.x - g.k.x, q.z - g.k.z) < r && q.y > g.k.y - 2 && q.y < g.k.y + g.a.h + 2; }
     if (!nah) return 0; const v = this.summe.get(g) || 0, w = Math.min(D.dps * dt, D.jeZiel - v); if (w <= 0) return 0; this.summe.set(g, v + w); return w;
   }
+}
+
+// mouse wheel: a trackpad sends dozens of events per swipe; one step at most every ORI.formen.rad seconds
+export class Radbremse {
+  constructor(pause = ORI.formen.rad) { this.pause = pause; this.uhr = 0; }
+  schritt(dt, gedreht) { this.uhr = Math.max(0, this.uhr - dt); if (!gedreht || this.uhr > 0) return false; this.uhr = this.pause; return true; }
 }
