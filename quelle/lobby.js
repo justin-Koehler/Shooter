@@ -5,6 +5,7 @@
 import { ballastModell } from './ballastfigur.js';
 import { chalkModell } from './chalkfigur.js';
 import { Display } from './patchgesicht.js';
+import { patchStoff } from './patchbild.js';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ladeGlb, alsObjekt } from './modelle.js';
@@ -60,6 +61,7 @@ export class Lobby {
 
   _stoff(art) {
     if (art === 'display') { this.gesicht = this.gesicht || new Display(THREE); return this.gesicht.stoff; }
+    if (this.id === 'patch') return patchStoff(art);
     if (this.stoffe[art]) return this.stoffe[art];
     const glanz = { lack: [0.32, 0.1], metall: [0.3, 0.75], chrom: [0.15, 0.9], glas: [0.08, 0.2], gummi: [0.85, 0], stoff: [0.9, 0] }[art] || [0.6, 0.05];
     return (this.stoffe[art] = /^(leucht|licht|glimm)/.test(art)
@@ -110,7 +112,7 @@ export class Lobby {
     // idle: breathing, a look around, the drag eases back to the three-quarter view
     this.zug *= Math.exp(-dt * 1.2);
     const F = this.figur, T = F.teil || {}, t = this.t;
-    if (this.gesicht) this.gesicht.zeige(['normal', 'freude', 'normal', 'sterne', 'fokus'][Math.floor(t / 2.6) % 5], t, dt);
+    if (this.gesicht) this.gesicht.zeige(['normal', 'neugier', 'freude', 'frech', 'fokus', 'normal', 'stolz'][Math.floor(t / 2.6) % 7], t, dt);
     F.rotation.y = -0.42 + 0.1 * Math.sin(t * 0.35) + this.zug;
     if (T.rumpf) { T.rumpf.userData.y0 ??= T.rumpf.position.y; T.rumpf.position.y = T.rumpf.userData.y0 + 0.008 * Math.sin(t * 1.7); }
     if (T.kopf) { T.kopf.userData.ry0 ??= T.kopf.rotation.y; T.kopf.rotation.y = T.kopf.userData.ry0 + 0.22 * Math.sin(t * 0.43) * Math.sin(t * 0.17); }

@@ -18,9 +18,10 @@ from held_patch_figur import held
 from held_patch_waffe import ichwaffe
 from held_patch_geraete import medi, buddy, bumper, dome
 from held_patch_mech import mech
+from held_patch_cockpit import cockpit
 
-MODELLE = {'held_patch': (held, 30000, 0.68), 'patch_waffe': (ichwaffe, 22000, 0.9), 'patch_medi': (medi, 6000, 0.8), 'patch_buddy': (buddy, 6000, 0.74),
-           'patch_bumper': (bumper, 6000, 0.8), 'patch_dome': (dome, 6000, 0.8), 'patch_mech': (mech, 40000, 0.72)}
+MODELLE = {'held_patch': (held, 56000, 0.72), 'patch_waffe': (ichwaffe, 22000, 0.9), 'patch_medi': (medi, 12000, 0.9), 'patch_buddy': (buddy, 14000, 0.85),
+           'patch_bumper': (bumper, 6000, 0.8), 'patch_dome': (dome, 6000, 0.8), 'patch_mech': (mech, 80000, 0.72), 'patch_cockpit': (cockpit, 26000, 0.9)}
 ZIEL = os.path.join(os.path.dirname(H.ZIEL), 'patch.glb')
 
 
@@ -35,6 +36,7 @@ def main():
         WF.SEG = 1 if n == 'patch_mech' else 3
         W.append(MODELLE[n][0](F))
     for n, w in zip(namen, W):
+        P.bemale(w, 26 if '+schnell' not in sys.argv else 8, {'patch_mech': 0.75, 'patch_medi': 0.12, 'patch_buddy': 0.15, 'patch_waffe': 0.12, 'patch_cockpit': 0.12}.get(n, 0.24))
         lo, hi = masse(w)
         z = dreiecke_netz(w)
         print('%-13s %6d Dreiecke  x %.2f..%.2f  y %.2f..%.2f  z %.3f..%.3f' % (n, z, lo.x, hi.x, lo.y, hi.y, lo.z, hi.z))
@@ -47,7 +49,7 @@ def main():
                 print('   %s%-12s (%.3f, %.3f, %.3f) %s' % ('  ' * t, k.name.split('.')[0], q.x, q.y, q.z, dreiecke_netz(k) or 'Punkt'))
                 geh(k, t + 1)
         geh(w, 0)
-    H.exportiere(W, ziel)
+    H.exportiere(W, ziel, True)
 
 
 if __name__ == '__main__':

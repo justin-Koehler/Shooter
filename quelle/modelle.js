@@ -15,19 +15,22 @@ function alsFloat(a) {
 
 function vorbereiten(mesh, m4) {
   const g = mesh.geometry.clone();
-  for (const k of ['position', 'normal', 'uv']) if (g.attributes[k]) g.setAttribute(k, alsFloat(g.attributes[k]));
+  for (const k of ['position', 'normal', 'uv', 'color']) if (g.attributes[k]) g.setAttribute(k, alsFloat(g.attributes[k]));
   if (m4) g.applyMatrix4(m4);
   const name = (mesh.material && mesh.material.name) || 'matt_ff00ff';
   const k = name.lastIndexOf('_');
   const art = k > 0 ? name.slice(0, k) : name, hex = k > 0 ? name.slice(k + 1, k + 7) : 'ffffff';
   _c.set('#' + (/^[0-9a-f]{6}$/i.test(hex) ? hex : 'ffffff'));
   const n = g.attributes.position.count, col = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) { col[i * 3] = _c.r; col[i * 3 + 1] = _c.g; col[i * 3 + 2] = _c.b; }
+  // Bemalte Modelle (held_patch_form.py, bemale): Eckfarbe = eingebackene Schatten, Alpha = Kante
+  const F = g.attributes.color && g.attributes.color.itemSize === 4 ? g.attributes.color : null, kante = F ? new Float32Array(n) : null;
+  for (let i = 0; i < n; i++) { col[i * 3] = _c.r * (F ? F.getX(i) : 1); col[i * 3 + 1] = _c.g * (F ? F.getY(i) : 1); col[i * 3 + 2] = _c.b * (F ? F.getZ(i) : 1); if (F) kante[i] = F.getW(i); }
   const out = new THREE.BufferGeometry();
   out.setAttribute('position', g.attributes.position);
   out.setAttribute('normal', g.attributes.normal);
   out.setAttribute('uv', g.attributes.uv || new THREE.BufferAttribute(new Float32Array(n * 2), 2));
   out.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  if (kante) out.setAttribute('aKante', new THREE.BufferAttribute(kante, 1));
   out.setIndex(g.index);
   return { art, geo: out };
 }

@@ -139,9 +139,12 @@ export function bauePatch(c) {
   }
 
   // ---------- Mech
+  const genutzt = new Set();   // Geräte seit dem letzten Mech: ihre Teile sitzen am nächsten
+  const nahe = () => S().gegner.reduce((n, g) => n + (g.leben > 0 && !g.friedlich && Math.hypot(g.k.x - k.x, g.k.z - k.z) < 16 ? 1 : 0), 0);
   function mechAn() {
     if (!bau.starte()) { klang.leer(); verwirrt = 1; const f = { antrieb: 'DRIVE (walls, springs)', waffe: 'WEAPON (damage)', modul: 'MODULE (repairs)' }; anzeige.hinweis('Still missing: ' + Object.keys(f).filter((x) => bau.teil[x] < 1).map((x) => f[x]).join(' · '), 2); return; }
     haft.los('mech'); eingabe.war('sprung'); const M = PATCH.mech[bau.wahl.antrieb]; mechPasst(true); Object.assign(spieler, { laufTempo: M.lauf, rennTempo: M.renn, sprungKraft: M.sprung, antritt: bau.wahl.antrieb === 'beine' ? 0.12 : 0.18, luftZug: bau.wahl.antrieb === 'duesen' ? 6 : 3 });
+    bild.module = new Set(genutzt); genutzt.clear();
     bau.max = PATCH.mech.leben * (1 + 0.25 * boni.mechModul); bau.leben = bau.max; flugY = k.y; hoechst = null; anlauf = 0; spieler.fovKick = 8; beben(0.9); c.halt(0.06); if (c.schlagbild) c.schlagbild(); klang.superkraft(); klang.kette(); folge([[196, 0, 0.2], [247, 110, 0.2], [294, 220, 0.2], [392, 330, 0.5]], 'sawtooth', 0.1);
     heldenbild.ring(k.x, k.z, 5, MINT, 0.6, 0.14, k.y); gefecht.bild.rauch.staub(k.x, k.z, 3, 1); if (Math.random() < 0.6) sprich('Repair mode disabled.');
   }
@@ -153,7 +156,7 @@ export function bauePatch(c) {
   function koerperZurueck() { spieler.koerper({ h: 1.2, r: 0.32, auge: 1.05 }); spieler.schwebt = false; Object.assign(spieler, { laufTempo: PATCH.lauf, rennTempo: PATCH.renn, sprungKraft: PATCH.sprung, antritt: PATCH.antritt, luftZug: 3.5 }); raeumeRaketen(); }
   function raeumeRaketen() { for (const r of raketen) bild.welt.remove(r.m); raketen = []; }
   function mechAus(grund) {
-    const x = k.x, y = k.y, z = k.z; koerperZurueck(); bild.mechBleibt(x + Math.sin(spieler.gier) * 0.2, y, z + Math.cos(spieler.gier) * 0.2, spieler.gier, bau.wahl);
+    const x = k.x, y = k.y, z = k.z; koerperZurueck(); bild.mechBleibt(x + Math.sin(spieler.gier) * 0.2, y, z + Math.cos(spieler.gier) * 0.2, spieler.gier, bau.wahl, grund === 'zerstoert' ? 'RUN!' : Math.random() < 0.5 ? 'OOPS' : 'HELP');
     // aussteigen nach hinten, wenn dort Platz ist; sonst bleibt er, wo er steht
     const p = { ...k }; raum.bewege(p, Math.sin(spieler.gier) * 1.6, Math.cos(spieler.gier) * 1.6, 1e-4, gefecht.extraSpieler, GRENZE); if (raum.sicht(x, y + 0.6, z, p.x, p.y + 0.6, p.z)) { k.x = p.x; k.z = p.z; } k.vy = 5; k.boden = false;
     klang.superEnde(); beben(0.5); if (grund === 'zerstoert') { klang.explosion(2, 1.4); gefecht.bild.explosion(x, y + 1.6, z, 1.2); held.schutz = Math.max(held.schutz, 0.6); } if (Math.random() < 0.6) sprich('Warranty void.');
@@ -190,7 +193,7 @@ export function bauePatch(c) {
   // ---------- Was die Regeln melden
   const TU = {
     gebaut: ({ g }) => { klang.aufbau ? klang.aufbau() : klang.kette(); ton('triangle', 392, 784, 0.18, 0.12); sterne = 0.8; bau.fuelle('antrieb', 0.02, 'g' + g.id); },
-    fertig: ({ g }) => { schuss.funkenWurf(_p.set(g.x + g.n.x * 0.2, g.y + g.n.y * 0.2, g.z + g.n.z * 0.2), _n.set(g.n.x, g.n.y, g.n.z), 14, MINT, 4); folge([[523, 0, 0.08], [784, 70, 0.14]], 'triangle', 0.1); heldenbild.ring(g.x, g.z, g.art === 'dome' ? G.dome.radius : 1, MINT, 0.4, 0.1, g.y); },
+    fertig: ({ g }) => { genutzt.add(g.art); schuss.funkenWurf(_p.set(g.x + g.n.x * 0.2, g.y + g.n.y * 0.2, g.z + g.n.z * 0.2), _n.set(g.n.x, g.n.y, g.n.z), 14, MINT, 4); folge([[523, 0, 0.08], [784, 70, 0.14]], 'triangle', 0.1); heldenbild.ring(g.x, g.z, g.art === 'dome' ? G.dome.radius : 1, MINT, 0.4, 0.1, g.y); },
     zurueck: ({ g, still }) => { bild.geraetWeg(g); magnetAn = 0.3; if (!still) { klang.abbau ? klang.abbau() : klang.hakenFest(); ton('sine', 300, 900, 0.2, 0.12); } bild.kopfOrt(g, _p); bild.nagel(_p.set(g.x, g.y + 0.3, g.z), _q.set(k.x, k.y + 0.7, k.z), F_MINT); },
     weg: ({ g, grund }) => {
       bild.geraetWeg(g); if (grund === 'raeumen') return; _p.set(g.x, g.y + 0.3, g.z); schuss.funkenWurf(_p, OBEN, grund === 'kaputt' ? 26 : 10, grund === 'kaputt' ? ORANGE : MINT, 6);
@@ -230,7 +233,7 @@ export function bauePatch(c) {
   return {
     boni, geraete, bau, haft, nagler, ansicht: bild, nahkampf: false,
     neu(ganz) {
-      raeume(); nagler.neu(); if (ganz) { geraete.neu(); bau.neu(true); } else bau.neu(false); nahUhr = 0; getroffen = freude = trauer = verwirrt = sterne = fern = 0; leben = held.leben; held.schirm = schirm; bild.zeige(true);
+      raeume(); nagler.neu(); if (ganz) { geraete.neu(); bau.neu(true); genutzt.clear(); } else bau.neu(false); nahUhr = 0; getroffen = freude = trauer = verwirrt = sterne = fern = 0; leben = held.leben; held.schirm = schirm; bild.zeige(true);
       Object.assign(spieler, { antritt: PATCH.antritt, kanteZeit: PATCH.kante, rueck: PATCH.rueck, quer: PATCH.quer }); schuss.tritt = 0;
     },
     aufraeumen(grund) {
@@ -273,8 +276,8 @@ export function bauePatch(c) {
       blick(); const a = bau.aktiv ? null : geraetImWeg(_o, _d, 40); zielHeil = a && a.g.leben < a.g.max - 0.5 && raum.sicht(_o.x, _o.y, _o.z, a.g.x + a.g.n.x * 0.4, a.g.y + a.g.n.y * 0.4, a.g.z + a.g.n.z * 0.4) ? a.g : null;
       vorschau = kraftUhr >= 0 && !(offen && handy) && !bau.aktiv ? platz(geraete.wahl) : null; bild.vorschau(vorschau);
       if (offen) { const art = geraete.wahl, alt = geraete.weicht(art), kz = geraete.bereit(art) || (alt && alt.art === art) ? 0 : Math.ceil(geraete.kuehl[art]); bild.auswahl(true, art, kz ? `Ready in ${kz} s` : (alt ? (alt.art === art ? 'Moves the one you have · ' : `Replaces ${G[alt.art].name} · `) : '') + TIPP[art], Object.fromEntries(ARTEN_G.map((x) => [x, geraete.bereit(x) ? 1 : 1 - geraete.kuehl[x] / G[x].abklingen])), bau.wahl, !bau.aktiv); } else if (!bild.r.hidden) bild.auswahl(false);
-      const art = gesicht({ tot: held.tot, mech: bau.aktiv, leben: held.leben / held.max, getroffen, buddyWeg: trauer, freude, verwirrt, sterne, zielt: eingabe.feuer, fern });
-      bild.schritt(dt, { kamera, spieler, nagler, geraete, bau, feuert, zielHeil, gesicht: art, heilt: heilt && !(heilt.ich) ? heilt : heilt && { ich: true, von: heilt.von, bis: _q.set(0.12, -0.42, -0.5).applyQuaternion(kamera.quaternion).add(kamera.position) }, blick: eingabe.bx });
+      const art = gesicht({ tot: held.tot, mech: bau.aktiv, leben: held.leben / held.max, getroffen, buddyWeg: trauer, freude, verwirrt, sterne, zielt: eingabe.feuer, fern, bereit: bau.bereit, baut: kraftUhr >= 0, viele: nahe() });
+      bild.schritt(dt, { kamera, spieler, nagler, geraete, bau, feuert, zielHeil, gesicht: art, gegner: nahe(), heilt: heilt && !(heilt.ich) ? heilt : heilt && { ich: true, von: heilt.von, bis: _q.set(0.12, -0.42, -0.5).applyQuaternion(kamera.quaternion).add(kamera.position) }, blick: eingabe.bx });
     },
     anzeige() {
       const w = geraete.wahl, M = PATCH.mech;
