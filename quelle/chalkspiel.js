@@ -336,7 +336,7 @@ export function baueChalk(c) {
     aufraeumen(grund) { if (grund === 'pause') { kratzen(false); zischen(false); if (malt) beende(false); return; } raeume(); if (grund === 'wechsel') bild.zeige(false); },
     schritt(dt, darf) {
       radUhr = Math.max(0, radUhr - dt); spruch -= dt;
-      if (eingabe.war('nachladen') && darf) blatt.wechsle(); if (spaeter && blatt.wechsel <= 0) { const q = spaeter; spaeter = null; if (darf) baue(q.art, q.winkel, q.s); }
+      if (eingabe.war('schau') && darf) bild.ansehen(); if (eingabe.war('nachladen') && darf) blatt.wechsle(); if (spaeter && blatt.wechsel <= 0) { const q = spaeter; spaeter = null; if (darf) baue(q.art, q.winkel, q.s); }
       for (const t of ['umschalt', 'ausweichen', 'nahkampf']) eingabe.war(t); const kraft = eingabe.war('kraft'), ulti = eingabe.war('super');
       zeichnen(dt, darf); for (const t of ['waffe1', 'waffe2', 'waffeRad']) eingabe.war(t);
       if (darf && kraft) radiere();

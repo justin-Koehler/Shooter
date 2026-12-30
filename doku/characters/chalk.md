@@ -41,7 +41,7 @@ Rauheit je Material: [Character Design Bible](../vorgaben/character-design-bible
 Kopfhörer, Sprühdosenhalterung, Farbkartuschen, Umhängetasche, fingerlose Handschuhe, eigenes Zeichen: gekröntes Grinsen.
 
 ## Waffen
-Spraydose statt Pistole (Justin, 30.12., 18:43). Die ganze Dose ist durchsichtig, die schwappende Farbe darin zeigt den Farbvorrat; ist sie leer, wirft er sie weg und holt eine neue. Auf dem Glas stehen die fünf Zeichnungen als Skizze mit Kosten als Tropfen, sie verblassen, wenn die Farbe nicht reicht. Doodles Krone auf dem Deckel füllt sich mit der Ultimate, der Radiergummi hängt an einer Schnur und wächst nach E nach. Gebaut in `quelle/chalkdose.js`. Die Figur trägt die Dose ohne Skizzen, Krone und Radiergummi.
+Spraydose statt Pistole (Justin, 30.12., 18:43). Die ganze Dose ist durchsichtig, die schwappende Farbe darin zeigt den Farbvorrat; ist sie leer, wirft er sie weg und holt eine neue. Auf dem Glas stehen die fünf Zeichnungen als Skizze mit Kosten als Tropfen, sie verblassen, wenn die Farbe nicht reicht. Doodles Krone auf dem Deckel füllt sich mit der Ultimate, der Radiergummi hängt an einer Schnur und wächst nach E nach. Gebaut in `quelle/chalkdose.js`. Regel für alles daran: „Die Bildschirmmitte gehört dem Gegner“ (Justin), im Kampf höchstens ein auffälliges bewegtes Element, nichts pulsiert dauernd. Warnzeichen ab 25 % Farbe, Krone füllt sich Zacke für Zacke, Augen am Radiergummi nur außer Kampf, Doodle im Glas nur bei Ultimate und Ansehen. Dosenwechsel: `hoch`, `leer`, jedes fünfte Mal `beine` (Lesart). Die Figur trägt Gehäuse, Krone und Radiergummi, keine Skizzen.
 
 ## Fähigkeiten
 WALL, BUBBLE, BOUNCE, POP, Slide, Radierer, MASTERPIECE (Doodle, [Vorgabe](../doodle.md)). Weitere Zeichnungen: Konzept.
