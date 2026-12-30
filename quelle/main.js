@@ -578,7 +578,7 @@ async function start() {
     landen: (x, z, fracht) => gefecht.landen(x, z, fracht),
     nahe: (x, z, r) => gefecht.schlacht.gegner.filter((g) => g.leben > 0 && !g.a.flug && Math.hypot(g.k.x - x, g.k.z - z) < r).length,
     plaetze: (n, um, min, max) => gefecht.plaetze(n, um, min, max),
-    griffe: (L, nach) => offen.setzeGriffe(L, nach), griffeOffen: () => offen.griffeOffen(),   // things to do with [F] held (open world)
+    griffe: (L, nach) => offen.setzeGriffe(L, nach), griffeOffen: () => offen.griffeOffen(), zugLaeuft: () => !!(offen && offen.zug && !offen.zug.aus),   // things to do with [F] held (open world)
     raeume: () => { if (offen && offen.an) offen.raeumeMission(); gefecht.raeume(); ereignisse.begleiter(null); gefecht.schlacht.schuetzlinge = []; },
     weg: (von, nach) => naechstesZiel(von, nach),
     begleiter: (o) => ereignisse.begleiter(o),
@@ -863,7 +863,9 @@ async function start() {
   const unterwegs = spiel.unterwegs = brooklyn && url.get('karte') === 'gross' && url.get('verkehr') !== '0' ? new Unterwegs({ W, raum, scene, spieler, klang, gefecht, leute: mLeute, eingabe, rede: (n, t) => anzeige.rede(n, t, 3.6), gestohlen: () => { if (offen && offen.an) offen.entwendet(); }, hinweis: (t, s) => { if (lauf.art !== 'menue') anzeige.hinweis(t, s); }, stufe: spiel.stufe }) : null; if (unterwegs) spiel.volk = unterwegs.volk;
   // the open world (offenspiel.js): only on the big map
   const offen = spiel.offen = brooklyn && url.get('karte') === 'gross' ? new Offenspiel({
-    GB, scene, kamera, raum, spieler, eingabe, anzeige, klang, musik, gefecht, held, lauf, spiel, welt, merk, verkehr, schw, bild, handy, leute: mLeute, helden: mHelden, figurStoff: (a) => figurStoff(a), hole: (n) => partnerbild.hole(n), waehlbar: HELDEN_WAEHLBAR, waehleHeld, setzeZeit,
+    GB, scene, kamera, raum, spieler, eingabe, anzeige, klang, musik, gefecht, held, lauf, spiel, welt, merk, verkehr, schw, bild, handy, kulisse: rissKulisse, bahn: GB ? GB.linie : null,
+    blitz: (x, y, z) => { schuss.funkenWurf(_o.set(x, y, z), { x: 0, y: 1, z: 0 }, 14, FEUER, 9); klang.blech(0.5, true); },   // the car that comes off the train
+    schade: (w, x, z) => gefecht.eigenAua.push({ typ: 'spielerTreffer', schaden: w * gefecht.schlacht.staerke, x, z, art: 'feuer' }), versetze: (x, y, z, gier) => { Object.assign(spieler.k, { x, y, z, vy: 0 }); spieler.vx = spieler.vz = 0; if (spieler.slide) spieler.slideEnde(); if (gier !== undefined) { spieler.gier = gier; spieler.nick = 0; } }, leute: mLeute, helden: mHelden, figurStoff: (a) => figurStoff(a), hole: (n) => partnerbild.hole(n), waehlbar: HELDEN_WAEHLBAR, waehleHeld, setzeZeit,
     taste: (a) => tastenName(eingabe.belegung[a]), name: (h) => HELDEN[h].name, netz: () => netz.offen, film: () => !!film || regie.an, blende: (o, t) => filmBlende(o, t), leitAus: () => leit.aus(), leise: () => leiseKraefte(),
     leere: () => { gefecht.raeume(); ereignisse.leeren(); gefecht.schlacht.felder = []; flaschen.leeren(); brenner.neu(); gefecht.bossPlan = null; },
     entferneGegner: (g) => { const L = gefecht.schlacht.gegner, i = L.indexOf(g); if (i >= 0) { L.splice(i, 1); gefecht.bild.weg(g); } },
@@ -1755,6 +1757,7 @@ async function start() {
       schuss.funkenWurf(_o.set(q.x + Math.sign(k.x - q.x) * 0.2, 1.4, q.z), { x: Math.sign(k.x - q.x), y: 0.5, z: 0 }, 30, [1.0, 0.75, 0.35], 10);
       spieler.beben = Math.min(1.4, spieler.beben + 0.35);
     }
+    offen?.zug?.hieb(k, spieler.gier, h.reichweite);
     if (bruch) dingHin = bruch.hieb(k.x, k.y, k.z, spieler.gier, h.reichweite, h.schaden, h.schmelz ? L.glut / 10 : h.brand ? 0.3 : 0).length;   // doors, glass, hydrants; only a hot blade melts metal
     if (gefecht.physik) gefecht.physik.stoss(k.x + d.x / lh * 1.6, k.y + 0.7, k.z + d.z / lh * 1.6, 2, h.schmelz ? 11 : 6, h.schaden * 0.4);
     if (n) { funkeKlang.axtTreffer({ heiss: h.brand > 0, schwer: h.schmelz || L.art === 'oben', bruch: gebrochen }); if (h.schmelz || h.brand) gefuehl.ton('schmelz'); anzeige.treffer(false, tot > 0, gebrochen ? 'bruch' : ''); if (gebrochen) gefuehl.ton('bruch'); haltBild = Math.max(haltBild, h.schmelz ? H.haltSchmelz : H.halt); }
