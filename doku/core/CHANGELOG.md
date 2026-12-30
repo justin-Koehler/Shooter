@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Die Stadt reagiert von selbst auf Chalk und Ori** (Justin, 30.12., 21:13 und 22:00): zwölf lebendige Zeichnungen für Chalk (Zebrastreifen hüpfen, Katze läuft an der Wand mit, Kreide-Dino, Schnurrbart auf Plakaten, …), elf Faltungen für Ori (Boot in der Pfütze, Fuchs aus dem Plakat, Küken, Blätterschwarm, …). Alle 9 bis 16 Sekunden höchstens eine, nie im Kampf, ohne Taste, Meldung oder Wirkung; an der Wand der Vermissten wird die Zeichnung still und farblos (`resonanz*.js`, `resonanz=0` schaltet ab)
 - Mission 02: die Tochter sitzt verriegelt auf dem vordersten Wagen und wird mit der Axt befreit; der Helfer-Roboter am Zelt schießt zuerst; das Ende zeigt PANTHEON über Brooklyn. Mission 03 beginnt mit Voss, der sich erklärt. Fehler behoben: das Abkoppeln des Wagens brach im Missions-Zugkampf ab. Neue Heldengeschichten in doku/story/heldengeschichten.md.
 - Mission 02: Kampf auf der fahrenden Hochbahn (aus FRACTURE) nach dem Umschwung, um die Tochter der Frau zu holen (Justin, 18:04)
 - Mission 02: AEGIS kommt zuerst als HELIOS Relief (blaue Augen, Zelt, gemeinsames Tragen), sperrt dann ab und schießt erst nach dem Umschwung (Justin, 18:22)

@@ -23,3 +23,14 @@ Die ersten drei Zeilen sind neuer und ersetzen die älteren „mindestens fünf 
 
 ## Neue Interaktion
 Eine Zeile in `TATEN` (`umwelt.js`, Regeln) und eine Funktion unter `TU` (`umweltspiel.js`, Wirkung). Gleiche Objekte, andere Wirkung je Held. Eis, Strom und Ähnliches in der Vorgabe sind Beispiele, keine neuen Helden (Lesart).
+
+## Reaktionen von selbst (LIVING RESONANCE)
+Justin, 30.12., 21:13 (Ori und Chalk) und 22:00 (Chalk, Abschnitt 9): Die Stadt bemerkt, wer vorbeigeht. Reine Zierde ohne Taste, Kamera, Meldung, Kollision oder Wirkung auf den Kampf.
+
+- Zeiten und Reichweite: `RESONANZ` in `resonanz.js`. Die Reaktion, die am längsten nicht zu sehen war, kommt zuerst; derselbe Ort ruht danach.
+- **Chalk:** Zebrastreifen, Hydrant, Mülleimer, Schnurrbart und Krone auf Plakaten, Briefkasten, Kanaldeckel, Läufer am Schaufenster, Lochmonster, Pfützengrinsen, Kreide-Dino, Wandkatze. An den Vermisstenplakaten wird die Zeichnung still und farblos, dort gibt es keine Scherze.
+- **Ori:** Kraniche aus der Zeitung, Schildkröte, Schwäne und Frösche am Café, Falter aus dem Briefkasten, Raupe, Blumen am Obststand, Fuchs aus dem Plakat, Boot in der Pfütze, Küken, Blätterschwarm, der ihm folgt. Seine Fähigkeiten bleiben unberührt.
+- Dino, Katze und Blätterschwarm gehen überall in der großen Stadt, die übrigen an den Orten des alten Blocks (`resonanzplan.js`).
+- Welche Motive es sind und wie oft genau, haben wir gewählt (Vorschlag).
+- **Neue Reaktion:** Zeile in `TATEN`, Funktion gleichen Namens in `resonanzspiel.js`, bei neuem Ort ein Eintrag in `resonanzplan.js`; der Test prüft alle drei.
+- Test: `spiel.resonanz.zeige(held, { tat, ort, dauer })` zeigt eine bestimmte Reaktion, `resonanz=0` schaltet alles ab.
