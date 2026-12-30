@@ -498,7 +498,7 @@ export class Schlacht {
       if (g.sichtUhr <= 0) {
         g.sichtUhr = 0.25 + r() * 0.15;
         const sahVorher = g.sieht;
-        g.sieht = weit < (a.reichweite || 30) + 15 && raum.sicht(k.x, k.y + a.h * 0.8, k.z, sp.x, sp.y + sp.h * 0.6, sp.z);
+        g.sieht = weit < (a.reichweite || 30) + 15 && raum.sicht(k.x, k.y + a.h * 0.8, k.z, sp.x, sp.y + sp.h * 0.6, sp.z) && !(this.verdeckt && this.verdeckt(k.x, k.y + a.h * 0.8, k.z, sp.x, sp.y + sp.h * 0.6, sp.z));   // verdeckt: steam and powder clouds (bruch.js)
         if (g.sieht && !sahVorher && (!g.gesehen || g.blind >= GEFUEHL.vorbeiPause)) g.vorbei = true;   // Bibel: neu entdeckt – der erste Schuss geht vorbei
         if (g.sieht) { g.blind = 0; g.gesehen = true; }
         // player's table – Walker (fire service clearance crew): says politely "Please step back." when it spots you

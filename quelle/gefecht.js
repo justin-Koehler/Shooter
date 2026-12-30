@@ -271,6 +271,7 @@ export class Gefecht {
     }
     const ding = !!(a.kasten && a.kasten.ding);
     if (ding) this.dinge.treffe(a.kasten.ding, wert(null));
+    else if (this.bruch && a.kasten && a.kasten.bruch !== undefined) this.bruch.schuss(a.kasten.bruch, wert(null), d, punkt);
     return { punkt, normale: a.normale, kasten: a.kasten, robot: null, tot: false, ding, weit: a.t };
   }
 
@@ -330,6 +331,7 @@ export class Gefecht {
       const dx = d.x - k.x, dz = d.z - k.z, l = Math.hypot(dx, dz);
       if (l < reichweite + 1.2 && (dx * fx + dz * fz) / (l || 1) > 0.5) { this.dinge.treffe(d.id, schaden); aus.push({ ding: d }); }
     }
+    if (this.bruch) for (const o of this.bruch.hieb(k.x, k.y, k.z, gier, reichweite, schaden, this.bruch.axtHitze())) aus.push({ ding: o });
     // Fäuste schleudern lose Dinge weg (und zünden Sprengfässer – Vorsicht)
     if (this.physik) this.physik.stoss(k.x + fx * reichweite * 0.6, k.y + 0.7, k.z + fz * reichweite * 0.6, reichweite * 0.75 + 0.8, Math.min(13, 5 + stoss * 0.7), schaden * 0.7);
     return aus;
@@ -349,12 +351,14 @@ export class Gefecht {
       S.treffe(g, schaden * f, false, false, 1, stoss ? { x: dx / lh * stoss * f, z: dz / lh * stoss * f, y: 3 * f } : null);
       aus.push(g);
     }
+    if (this.bruch) this.bruch.kegel(o, d, reichweite, winkel, schaden);
     if (this.physik && stoss) this.physik.stoss(o.x + d.x * reichweite * 0.5, o.y, o.z + d.z * reichweite * 0.5, reichweite * 0.6, Math.min(13, stoss), schaden * 0.4);
     return aus;
   }
 
   wucht(x, y, z, radius, schaden, stoss, wucht = 2, ohnePhysik = false) {
     const S = this.schlacht, aus = [];
+    if (this.bruch) this.bruch.knall(x, y, z, radius, schaden);
     if (this.physik && !ohnePhysik) this.physik.stoss(x, y, z, radius, Math.min(13, 3 + stoss * 0.8), schaden * 0.5);
     for (const g of S.gegner) {
       const dx = g.k.x - x, dz = g.k.z - z, d = Math.hypot(dx, g.k.y + g.a.h / 2 - y, dz), R = radius + g.a.r;
@@ -432,6 +436,7 @@ export class Gefecht {
       }
       const P = this.physik;
       for (const e of alle) {
+        if (this.bruch && (e.typ === 'explosion' || e.typ === 'stampf')) this.bruch.knall(e.x, e.y || 0.5, e.z, e.typ === 'stampf' ? 6 : e.radius || 5, 90, e.typ === 'explosion');
         if (P) {
           if (e.typ === 'explosion') P.stoss(e.x, e.y, e.z, (e.radius || 5) + 1.5, 8, 30);
           else if (e.typ === 'stampf') P.stoss(e.x, 0.3, e.z, 9, 9, 30);

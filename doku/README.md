@@ -14,6 +14,7 @@
 | [Spielgefühl und Oberfläche](spielgefuehl-und-oberflaeche.md) | Justins Konzept zu Movement, Treffergefühl, Sound, Menü, HUD im Wortlaut |
 | [Prioritäten](prioritaeten.md) | Justins Spielspaß-Systeme, Entwicklermodus und Prioritäten im Wortlaut |
 | [Fahrplan](fahrplan.md) | Reihenfolge, Prüfungen und Fortschrittsfelder |
+| [Zerstörbare Umgebung](zerstoerung.md) | Was vor Station 9 kaputtgeht, Dateien, Kosten, Offenes |
 | [Technischer Plan](plan.md) | Module, Zustände, Daten und technische Abnahme |
 | [Gestaltung](entwurf.md) | Bildsprache, Stadt und Spielgefühl |
 | [Modelle](modelle.md) | Blender- und GLB-Konventionen |
