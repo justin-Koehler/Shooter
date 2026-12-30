@@ -1667,7 +1667,7 @@ async function start() {
   const szeneProbe = (s) => { regie.requisite('ruine', ruine); regie.lade(s).then(() => { if (s.id !== 'stadt') { beginne('frei'); spieler.setzeOrt(38.5, 33.5, -2.35, 0.2); } regie.spiele(s, { ende: () => { if (s.id === 'stadt') menue.zeige('haupt'); } }); }); };
   // Goliath waits unseen until its scene can play; without the scene (guest, not loaded) it enters as before
   const goliathAuftritt = () => {
-    const b = gefecht.bosse.find((q) => q.zustand === 'wartet' && q.g.art === 'goliath'); if (!b || netz.offen || !regie.bereit(SZENEN.goliath)) return;
+    const b = gefecht.bosse.find((q) => q.zustand === 'wartet' && q.g.art === 'goliath'); if (!b || b.vorgestellt || netz.offen || !regie.bereit(SZENEN.goliath)) return;
     const f = gefecht.bild.bilder.get(b.g.nr); if (f) f.o.visible = false;
     if (!regie.an && b.arena && b.arena.drin({ x: spieler.k.x, z: spieler.k.z }, -3) && !szene('goliath') && f) f.o.visible = true;
   };
