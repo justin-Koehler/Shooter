@@ -13,7 +13,6 @@ Deine Liste zum Abhaken. Design und Modelle machst du, wir liefern die Anleitung
 ## Jetzt: The Heights
 Alles in [Anleitung 2](anleitungen/02-eckhaus-und-variante.md).
 
-- [ ] `Heights_R01_far.glb` nachbessern: grünes Band ergänzen
 - [ ] Zweite Hausvariante `Heights_R02.glb` und `Heights_R02_far.glb`
 - [ ] Eckhaus mit Laden `Heights_E01.glb` und `Heights_E01_far.glb`
 
