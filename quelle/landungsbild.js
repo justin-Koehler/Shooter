@@ -2,7 +2,7 @@
 // rote Positionslichter, ein offener Frachtraum, der beim Absetzen orange leuchtet, und ein Lichtkegel auf die Straße.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { ausModell } from './flotte.js';
+import { ausModell, plattenStoff } from './flotte.js';
 
 const _v = new THREE.Vector3();
 
@@ -43,8 +43,12 @@ export class Landungsbild {
   constructor(scene, rauch, schuss, modelle = null) {
     const modell = modelle && modelle.skyhook;
     this.scene = scene; this.rauch = rauch; this.schuss = schuss;
-    this.stoff = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: modell ? 0.3 : 0.65 });
+    this.stoff = modell ? plattenStoff() : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.65 });
     this.sky = !!modell;
+    if (modell && typeof document !== 'undefined') {   // the mark of the relief teams (offenbild.js, zelt) on both flanks
+      const c = document.createElement('canvas'); c.width = 512; c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#d8313b'; x.fillRect(6, 24, 46, 16); x.fillRect(21, 9, 16, 46); x.fillStyle = '#1d3a66'; x.font = 'italic 900 56px sans-serif'; x.textBaseline = 'middle'; x.fillText('HELIOS RELIEF', 66, 34, 440);
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; this.schrift = new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 }); this.schriftGeo = new THREE.PlaneGeometry(2.4, 0.3);
+    }
     if (modell && modelle.skyhook_last) this.last = ausModell(modelle.skyhook_last);
     if (modell) { [this.rumpfGeo, this.glutGeo] = ausModell(modell); this.glutStoff = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }); } else this.rumpfGeo = rumpf();
     this.twGeo = triebwerk();
@@ -59,7 +63,7 @@ export class Landungsbild {
     this.armGeo = new THREE.BoxGeometry(0.26, 0.26, 1).translate(0, 0, 0.5);
     this.klaueGeo = mergeGeometries([new THREE.BoxGeometry(0.7, 0.22, 0.7), new THREE.BoxGeometry(0.16, 0.6, 0.16).translate(0.3, -0.3, 0.3), new THREE.BoxGeometry(0.16, 0.6, 0.16).translate(-0.3, -0.3, -0.3), new THREE.BoxGeometry(0.16, 0.6, 0.16).translate(0.3, -0.3, -0.3), new THREE.BoxGeometry(0.16, 0.6, 0.16).translate(-0.3, -0.3, 0.3)]);
     this.armStoff = new THREE.MeshStandardMaterial({ color: 0x2c3038, roughness: 0.45, metalness: 0.6 });
-    this.klaueStoff = new THREE.MeshStandardMaterial({ color: 0xd8462a, roughness: 0.5, metalness: 0.3, emissive: 0x401008 });
+    this.klaueStoff = new THREE.MeshStandardMaterial({ color: 0xff7a1f, roughness: 0.5, metalness: 0.3, emissive: 0x401008 });
   }
 
   _baue() {
@@ -91,6 +95,7 @@ export class Landungsbild {
       const h = new THREE.Group(); h.position.set(0, -0.96, -x); o.add(h); haken.push(h);
       const k = new THREE.Mesh(this.last[0], this.stoff); k.castShadow = true; h.add(k); h.add(new THREE.Mesh(this.last[1], this.glutStoff));
     }
+    if (S && this.schrift) for (const x of [-1, 1]) { const t = new THREE.Mesh(this.schriftGeo, this.schrift); t.position.set(x * 0.775, 0.235, 0.2); t.rotation.y = x * Math.PI / 2; o.add(t); }
     this.scene.add(o);
     return { o, tw, lichter, bucht, kegel, haken, staub: 0 };
   }

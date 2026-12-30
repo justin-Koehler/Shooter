@@ -104,6 +104,9 @@ def schnitze(k):
     k.V = V; k.V = V + laecheln(k, *LAECHELN)
 
 
+DOSENSEITE = A(.22, 1, 0)   # von der Dose zum rechten Handgelenk
+
+
 def koerper(haltung=True):
     k = Koerper(ziele(), 1.80, beine=1.10, kopf=1.19, augen=1.45); schnitze(k)
     if not haltung: return k
@@ -111,10 +114,8 @@ def koerper(haltung=True):
     k.versatz = A(-.022, .020, -.012); k.dreh('pelvis', 0, -3.5, -8); k.dreh('spine_01', -2, 2.5, 3); k.dreh('spine_02', 0, 2.5, 5); k.dreh('spine_03', 3, 1.5, 6); k.dreh('clavicle_l', 0, 2, 2); k.dreh('clavicle_r', 0, 3, -2); k.dreh('neck_01', 4, -2, -2); k.dreh('head', -4, -6, -4)
     f = k.kopf['foot_l']; ez = f[2]
     c = k.ort['upperarm_l']; k.greif('upperarm_l', 'lowerarm_l', 'hand_l', c + A(.150, -.150, -.430), (.8, 1, -.1)); k.hand('l', (-.10, -.75, -.60), (.80, -.35, .45), [(30, 48, 30), (46, 60, 34), (52, 66, 36), (54, 66, 36)], (22, 26, 24), 3)
-    c = k.ort['upperarm_r']; k.greif('upperarm_r', 'lowerarm_r', 'hand_r', c + A(-.110, -.250, -.360), (-.8, 1, .1)); k.hand('r', (-.22, -1, -.05), (-1, .22, 0), [(84, 30, 6), (33, 62, 34), (36, 64, 36), (40, 66, 38)], (34, 34, 24), 2)
-    r = k.kopf['middle_01_r'] - k.kopf['hand_r']; r /= np.linalg.norm(r)                              # Zeigefinger liegt auf dem Sprühkopf (dieselbe Haltung wie in chalk_ego.py)
-    for x, w in (('index_01_r', 39), ('index_02_r', -37), ('index_03_r', -24)): k.eigen[x] = drehmatrix(r, np.radians(w)) @ k.eigen[x]
-    k.rechne()
+    c = k.ort['upperarm_r']; k.greif('upperarm_r', 'lowerarm_r', 'hand_r', c + A(-.110, -.250, -.360), (-.8, 1, .1)); 
+    import chalk_ego as G; R, _ = G.dose_in_hand(DOSENSEITE); G.griff(k, -R[:, 1], R[:, 2])   # Sprayergriff wie in der Ich-Sicht (chalk_ego.py)
     k.greif('thigh_l', 'calf_l', 'foot_l', A(.185, f[1] - .150, ez), (.45, -1, 0)); k.fuss('l', 0, 28, 0)
     k.greif('thigh_r', 'calf_r', 'foot_r', A(-.125, f[1] + .070, ez), (-.30, -1, 0)); k.fuss('r', 0, -26, 0)
     return k

@@ -5,13 +5,13 @@ const kl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 export const BUTTON = {
   lauf: 5.1, renn: 5.6, sprung: 6.2, koerper: { h: 2.2, r: 0.5, auge: 1.95 }, duenn: { h: 1.9, r: 0.3, auge: 1.7 },
   // Füllung: nimmt von jedem Treffer den Anteil weg, solange sie reicht; kommt außerhalb des Kampfs zurück
-  fuellung: { max: 300, anteil: 0.6, ruhe: 4, zurueck: 42, stufen: [0.75, 0.5, 0.25, 0], tempo: [1, 1, 1.05, 1.18, 1.3], duennAb: 0.25, dickAb: 0.4 },
-  tatze: { schaden: 55, pause: 0.52, trifft: 0.16, weite: 4.1, stoss: 5.5 },
+  fuellung: { max: 600, anteil: 0.6, ruhe: 4, zurueck: 85, stufen: [0.75, 0.5, 0.25, 0], tempo: [1, 1, 1.05, 1.18, 1.3], duennAb: 0.25, dickAb: 0.4 },
+  tatze: { schaden: 120, pause: 0.52, trifft: 0.16, weite: 4.1, stoss: 5.5 },
   schutz: { radius: 3.4, tempo: 0.55, anteil: 0.5, wachsen: 0.18, mindest: 0.05 },
-  flicken: { dauer: 2.2, fuellung: 0.6, leben: 150, abklingen: 12, tempo: 0.45, polster: 1 },
-  knuddler: { weite: 3.4, dauer: 0.95, drueckt: 70, wurf: 24, schaden: 85, abklingen: 7 },
-  landung: { ab: 3.2, radius: 4.2, schaden: 45, stoss: 8, max: 2.2 },
-  ulti: { dauer: 10, gross: 5, wachsen: 0.7, extra: 600, radius: 8, schaden: 1.8, stampf: 0.62, ladung: 1900, stampfSchaden: 55, stampfRadius: 6 },
+  flicken: { dauer: 2.2, fuellung: 0.6, leben: 400, abklingen: 12, tempo: 0.45, polster: 1 },
+  knuddler: { weite: 3.4, dauer: 0.95, drueckt: 160, wurf: 24, schaden: 200, abklingen: 7 },
+  landung: { ab: 3.2, radius: 4.2, schaden: 100, stoss: 8, max: 2.2 },
+  ulti: { dauer: 10, gross: 5, wachsen: 0.7, extra: 1200, radius: 8, schaden: 1.8, stampf: 0.62, ladung: 1900, stampfSchaden: 130, stampfRadius: 6 },
   nass: { dauer: 14, schutz: 0.25, tempo: 0.88 },   // vollgesogen: hält mehr aus, wird aber schwer
 };
 

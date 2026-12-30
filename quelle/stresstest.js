@@ -28,7 +28,7 @@ export class Stresstest {
     const S = this.S;
     if (k === 1) this._gegner(10);
     if (k === 2) this._gegner(30);
-    if (k === 5) { S.brenner.zellen = 6; S.eingabe.einmal.add('super'); }
+    if (k === 5) { S.brenner.heize(10); }
     if (k === 7) { const p = S.gefecht.plaetze(1, [this.ort.x, this.ort.z], 14, 26)[0]; if (p) S.gefecht.setze('goliath', p.x, p.z); }
     if (k === 9) this._gegner(40);
   }
