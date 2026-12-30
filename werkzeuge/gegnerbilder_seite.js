@@ -4,6 +4,7 @@ import { Bild } from '../quelle/bild.js';
 import { Raum } from '../quelle/kollision.js';
 import { Schlacht } from '../quelle/gegner.js';
 import { aegisFigur } from '../quelle/aegisfigur.js';
+import { setzeFiguren } from '../quelle/figuren.js';
 import { GEGNER_LISTE } from '../quelle/gegnerliste.js';
 
 const HINTEN = { AEGIS: '#6fc3ea', 'AEGIS elite': '#f0a35a', Hollow: '#9a72dc', Boss: '#e2685c' };
@@ -17,19 +18,21 @@ const sonne = new THREE.DirectionalLight('#ffcf80', 5.2); sonne.castShadow = tru
 const bodenM = new THREE.MeshStandardMaterial({ roughness: 0.95 }), boden = new THREE.Mesh(new THREE.CircleGeometry(60, 64), bodenM); boden.rotation.x = -Math.PI / 2; boden.receiveShadow = true; s.add(boden);
 bild.r.toneMappingExposure = 0.82; bild.setze('hoch', s, kam); let alt = null;
 
-window.zeige = (art) => {
-  const e = GEGNER_LISTE.find((q) => q.art === art), [az, winkel, mehr] = HALTUNG[art];
+if (!location.search.includes('alt')) { const a = await fetch('/figuren.fig'); if (a.ok) setzeFiguren(new Uint8Array(await a.arrayBuffer())); }   // ?alt: the figures as they were built in code
+// opt: { winkel, az, hoch (camera height angle), grund (background), hoehe (metres the picture shows), mehr, schwarz (silhouette) }
+window.zeige = (art, opt = {}) => {
+  let [az, winkel, mehr] = HALTUNG[art]; const e = GEGNER_LISTE.find((q) => q.art === art); az = opt.az ?? az; winkel = opt.winkel ?? winkel; mehr = { ...mehr, ...opt.mehr };
   if (alt) s.remove(alt);
   const S = new Schlacht(new Raum([]), () => 0.5), g = S.setze(art, 0, 0), o = alt = aegisFigur(art);
   g.k.y = 0; g.zustand = 'jagt'; g.gier = -Math.PI / 2; g.az = az; g.atVoll = 1; g.at = 0.35; g.fix = g.linie = null; Object.assign(g, mehr);
   if (art === 'goliath') { g.boss = g.boss || { teile: { schild: 1, antrieb: 1, kuehlung: 1 }, haltung: 60, zustand: 'kampf', angriff: null }; }
   s.add(o); for (let i = 0; i < 90; i++) { o.position.set(0, 0, 0); o.userData.pose(g, { feuer: 0 }, 1 / 30); }
   o.updateMatrixWorld(true);
-  const f = new THREE.Color(HINTEN[e.familie]); s.background = f; bodenM.color.copy(f).multiplyScalar(0.62); s.fog = null;
+  const f = new THREE.Color(opt.grund || HINTEN[e.familie]); s.background = f; bodenM.color.copy(f).multiplyScalar(0.62); s.fog = null;
   const kiste = new THREE.Box3().setFromObject(o, true), m = kiste.getCenter(new THREE.Vector3()), gr = kiste.getSize(new THREE.Vector3());
-  const w = winkel * Math.PI / 180, h = 0.16, breit = gr.x * Math.sin(w) + gr.z * Math.cos(w), ab = Math.max(gr.y * 1.12, breit * 1.18 / kam.aspect) / 2 / Math.tan(12 * Math.PI / 180) + Math.max(gr.x, gr.z) / 2;
-  kam.position.set(m.x + Math.cos(w) * Math.cos(h) * ab, m.y + Math.sin(h) * ab, m.z + Math.sin(w) * Math.cos(h) * ab); kam.lookAt(m); kam.updateMatrixWorld();
-  const l = Math.max(gr.x, gr.y, gr.z); sonne.position.set(m.x + l * 1.6, m.y + l * 2.0, m.z - l * 0.7); sonne.target.position.copy(m);
+  const w = winkel * Math.PI / 180, h = opt.hoch ?? 0.16, breit = gr.x * Math.sin(w) + gr.z * Math.cos(w), ab = (opt.nah || 1) * Math.max(opt.hoehe || gr.y * 1.12, opt.hoehe ? 0 : breit * 1.18 / kam.aspect) / 2 / Math.tan(12 * Math.PI / 180) + Math.max(gr.x, gr.z) / 2;
+  kam.position.set(m.x + Math.cos(w) * Math.cos(h) * ab, m.y + Math.sin(h) * ab, m.z + Math.sin(w) * Math.cos(h) * ab); if (opt.mitte) m.y = opt.mitte; kam.lookAt(m); kam.updateMatrixWorld();
+  const l = Math.max(gr.x, gr.y, gr.z); sonne.position.set(m.x + l * 2.6 * Math.cos(w - 0.75), m.y + l * 2.0, m.z + l * 2.6 * Math.sin(w - 0.75)); sonne.target.position.copy(m);
   Object.assign(sonne.shadow.camera, { left: -l * 1.4, right: l * 1.4, top: l * 1.4, bottom: -l * 1.4, near: 0.1, far: l * 7 }); sonne.shadow.camera.updateProjectionMatrix();
   for (let i = 0; i < 3; i++) bild.zeichne(0.016);
   return { ...e, hoehe: +gr.y.toFixed(2), leben: g.max };

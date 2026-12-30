@@ -21,6 +21,7 @@ import { vorlagen } from './strasse.js';
 import { ladeGlb, flach, alsObjekt } from './modelle.js';
 import PAKET from './_paket.js';
 import { ladePaket } from './paket.js';
+import { setzeFiguren } from './figuren.js';
 import { Raum } from './kollision.js';
 import { Verkehr, ampelPhase } from './verkehr.js';
 import { Fuhrpark } from './autos.js';
@@ -141,6 +142,7 @@ async function start() {
 
   wartet = true; melde('Loading models …', 0.15 + 0.2 * geladen); await warte();
   const MODELLDATEN = await paket; wartet = false;
+  if (MODELLDATEN.figuren) setzeFiguren(MODELLDATEN.figuren);   // the enemies (werkzeuge/figuren)
   const lade = (n) => (MODELLDATEN[n] ? ladeGlb(MODELLDATEN[n]) : Promise.resolve(null)).catch((e) => { throw new Error(`Model ${n} is damaged: ${e.message}`); });
   const [mStadt, mAutos, mKampfAlt, mWaffe, mFassade, mNeon, mWache9, mBoden, mLegion, mHaeuser, mDinge, mStrasse] = await Promise.all(['stadt', 'autos', 'kampf', 'waffe', 'fassade', 'neon', 'wache9', 'boden', 'legion', 'haeuser', 'dinge', 'strasse'].map(lade));
   // legion.glb (werkzeuge/blender/legion.py): the designed robots, Skyhook and the Foreman replace the old ones of the same name
