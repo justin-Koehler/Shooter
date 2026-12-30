@@ -14,11 +14,12 @@ import { STUFEN, pixelVerhaeltnis } from './stufen.js';
 // Farbsäume am Rand bei Treffern und ein entsättigtes, rot pulsierendes Bild, wenn das Leben knapp ist.
 const SCHLIFF = {
   uniforms: { tDiffuse: { value: null }, uZeit: { value: 0 }, uTreffer: { value: 0 }, uNot: { value: 0 }, uKorn: { value: 0.004 }, uStimmung: { value: 1 },
-    uSchlag: { value: 0 }, uTempo: { value: 0 }, uHieb: { value: new THREE.Vector3() }, uRiss: { value: new THREE.Vector3(0.5, 0.5, 0) }, uSeite: { value: 1.7 }, uScharf: { value: 0 }, uPunkt: { value: new THREE.Vector2(1 / 1280, 1 / 720) } },
+    uSchlag: { value: 0 }, uTempo: { value: 0 }, uHieb: { value: new THREE.Vector3() }, uRiss: { value: new THREE.Vector3(0.5, 0.5, 0) }, uSeite: { value: 1.7 }, uScharf: { value: 0 }, uZeichnung: { value: 0 }, uStrich: { value: new THREE.Vector2(1 / 1280, 1 / 720) }, uPunkt: { value: new THREE.Vector2(1 / 1280, 1 / 720) } },
   vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `
-    uniform float uScharf; uniform vec2 uPunkt;
-    uniform sampler2D tDiffuse; uniform float uZeit, uTreffer, uNot, uKorn, uStimmung, uSchlag, uTempo, uSeite; uniform vec3 uHieb, uRiss; varying vec2 vUv;
+    uniform float uScharf; uniform vec2 uPunkt, uStrich;
+    uniform sampler2D tDiffuse; uniform float uZeit, uTreffer, uNot, uKorn, uStimmung, uSchlag, uTempo, uSeite, uZeichnung; uniform vec3 uHieb, uRiss; varying vec2 vUv;
+    float hell(vec2 p) { return dot(texture2D(tDiffuse, p).rgb, vec3(0.3, 0.55, 0.15)); }
     float zufall(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
     void main() {
       vec2 m = vUv - 0.5; float r2 = dot(m, m);
@@ -55,6 +56,21 @@ const SCHLIFF = {
         float haar = 0.6 + 0.4 * step(0.35, fract(bogen * 34.0 + 0.3 * zufall(vec2(floor(bogen * 34.0), 3.0))));
         float ink = step(abs(bogen), dick), kern = step(abs(bogen + 0.012), dick * 0.72);
         g = mix(g, vec3(0.05, 0.07, 0.2), ink * uHieb.z * 0.85); g = mix(g, mix(vec3(1.0, 0.5, 0.12), vec3(1.0, 0.95, 0.75), smoothstep(0.5, 1.0, lauf / max(kopf, 0.01))) , kern * haar * uHieb.z);
+      }
+      // cutscene panels (szenenregie.js): the living picture as a drawing – ink, flat colours, printed dots, lines redrawn six times a second
+      if (uZeichnung > 0.01) {
+        float takt = floor(uZeit * 6.0); vec2 feld = vUv / (uStrich * 26.0), fk = floor(feld), fr = fract(feld); fr = fr * fr * (3.0 - 2.0 * fr);
+        #define ZITTER(o) (vec2(zufall(fk + o + takt * 3.1), zufall(fk + o + 41.0 + takt * 1.7)) - 0.5)
+        vec2 z = mix(mix(ZITTER(vec2(0.0)), ZITTER(vec2(1.0, 0.0)), fr.x), mix(ZITTER(vec2(0.0, 1.0)), ZITTER(vec2(1.0)), fr.x), fr.y) * uStrich * 2.2, u = vUv + z, d = uStrich * 1.15;
+        float a1 = hell(u + vec2(-d.x, -d.y)), a2 = hell(u + vec2(0.0, -d.y)), a3 = hell(u + vec2(d.x, -d.y)), b1 = hell(u + vec2(-d.x, 0.0)), b3 = hell(u + vec2(d.x, 0.0)), c1 = hell(u + vec2(-d.x, d.y)), c2 = hell(u + vec2(0.0, d.y)), c3 = hell(u + d);
+        float kante = length(vec2(a3 + 2.0 * b3 + c3 - a1 - 2.0 * b1 - c1, c1 + 2.0 * c2 + c3 - a1 - 2.0 * a2 - a3));
+        vec3 f = g; float lh = max(dot(f, vec3(0.3, 0.55, 0.15)), 0.001), st = lh * 5.0, stufe = (floor(st) + smoothstep(0.42, 0.58, fract(st))) / 5.0;
+        f *= mix(1.0, (stufe + 0.05) / lh, 0.55); f = mix(vec3(dot(f, vec3(0.3, 0.55, 0.15))), f, 1.14);
+        vec2 r = mat2(0.866, -0.5, 0.5, 0.866) * (vUv / uStrich) / 5.5; float p = length(fract(r) - 0.5), ton = smoothstep(0.62, 0.12, lh);
+        f = mix(f, f * vec3(0.6, 0.54, 0.86), (1.0 - smoothstep(0.42 * ton, 0.42 * ton + 0.14, p)) * 0.5 * step(0.04, ton));
+        f = mix(f, vec3(0.085, 0.055, 0.19), smoothstep(0.34, 0.95, kante) * 0.88);
+        f = f * vec3(1.02, 0.995, 0.955) + vec3(0.014, 0.008, 0.02) + (zufall(floor(vUv / uStrich / 1.5)) - 0.5) * 0.018;
+        g = mix(g, f, uZeichnung);
       }
       // impact frame: for a blink the picture is ink, gold and paper only, with strokes running to the middle
       if (uSchlag > 0.01) {
@@ -195,7 +211,7 @@ export class Bild {
     this.stufe = null;
     this.schliff = null;
     if (comicAus()) COMIC.x = 0;
-    this.wirkung = { treffer: 0, not: 0, stimmung: 1, sonne: { x: 0.5, y: 0.5, stark: 0 }, tag: 0, tempo: 0, ferne: 0, kampf: 0, weich: 0, schaerfe: 3, riss: { x: 0.5, y: 0.5, stark: 0 } };   // von außen gesetzt; Treffer klingt von selbst ab
+    this.wirkung = { treffer: 0, not: 0, stimmung: 1, sonne: { x: 0.5, y: 0.5, stark: 0 }, tag: 0, tempo: 0, ferne: 0, kampf: 0, weich: 0, schaerfe: 3, riss: { x: 0.5, y: 0.5, stark: 0 }, zeichnung: 0 };   // von außen gesetzt; Treffer klingt von selbst ab
     this.skala = 1;          // share of the screen's resolution (the performance director in leistung.js sets it)
     this.nach = 0;           // post-processing taken back: 1 no ambient occlusion and sun shafts, 2 also no bloom
     this.uhr = null;         // GPU timer (gpuUhr below), if the browser has one
@@ -342,7 +358,7 @@ export class Bild {
     w.treffer = Math.max(0, w.treffer - dt * 2.2);
     if (this.schliff) {
       const u = this.schliff.uniforms;
-      u.uZeit.value += dt; u.uTreffer.value = Math.min(1, w.treffer); u.uNot.value = w.not; u.uStimmung.value = w.stimmung;
+      u.uZeichnung.value = w.zeichnung; { const q = Math.max(1, window.innerHeight * this.r.getPixelRatio() / 900); u.uStrich.value.set(q / (window.innerWidth * this.r.getPixelRatio()), q / (window.innerHeight * this.r.getPixelRatio())); } u.uZeit.value += dt; u.uTreffer.value = Math.min(1, w.treffer); u.uNot.value = w.not; u.uStimmung.value = w.stimmung;
       const an = COMIC.x, fx = this.fx;
       this.schlagUhr -= dt; this.schlagPause -= dt; this.hiebUhr = Math.max(0, this.hiebUhr - dt / 0.17);
       u.uSchlag.value = this.schlagUhr > 0 || fx.includes('schlag') ? (fx ? 1 : 0.4 + 0.6 * this.effekte) : 0;

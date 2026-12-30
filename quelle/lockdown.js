@@ -38,9 +38,14 @@ export const LOCKDOWN = {
     { typ: 'kampf', ort: [5, 32], text: 'A Drifter – watch the far end of its rift', zugleich: 4, aufstellung: [['drifter', 4, 36], ['crawler', 1.5, 33]], gegner: { crawler: 1 }, zuFuss: [14, 26] },
     { typ: 'geh', ort: [-5.4, 55], radius: 3.6, text: 'Report to your squad at the bodega', dabei: [{ wer: 'voss', text: 'Good. Now the bodega. The scanner has a reading behind the steel door.' }] },
     // 3 · Refusal
-    { typ: 'funk', wer: 'frau', text: 'Hello? Is that the fire service? We have children in here. The door is stuck!', ziel: 'Listen', ereignis: [LEUTE] },
-    { typ: 'funk', wer: 'voss', text: 'Possible Aether contamination. Nobody walks out of there. Burn it down, Keller. That is an order.', ziel: 'Listen' },
-    { typ: 'funk', wer: 'funke', text: 'Possible? Those are families, Chief.', ziel: 'Listen' },
+    { typ: 'setze', ereignis: [LEUTE] },
+    // cutscene 02 (szene_befehl.js); the shots are the plain version for the case that it cannot play
+    { typ: 'film', szene: 'befehl', schnitte: [
+      { von: [-0.5, 1.4, 53.4], nach: [-1.5, 1.5, 53.6], blick: [-11, 5, 57], blick2: [-11, 6, 58], dauer: 4.5, funk: { wer: 'voss', text: 'Unit Nine. Fall back. The sector is being sealed.' } },
+      { von: [-6, 1.7, 55], nach: [-6.4, 1.7, 55], blick: [-11, 7.6, 58.9], blick2: [-11, 7.8, 58.9], dauer: 3, funk: { wer: 'funke', text: 'There are still people in there.' } },
+      { von: [-6.4, 1.7, 55], nach: [-6.8, 1.7, 55], blick: [-11, 1.6, 54.9], blick2: [-11, 1.6, 54.9], dauer: 4, funk: { wer: 'voss', text: 'Those losses have been calculated. Confirm your retreat, Nine.' } },
+      { von: [-6.8, 1.7, 55], nach: [-7.2, 1.7, 54.9], blick: [-11, 1.6, 54.9], blick2: [-11, 1.6, 54.9], dauer: 1.6, funk: { wer: 'funke', text: 'No.' } },
+    ] },
     { typ: 'sicher' },
     { typ: 'zerstoere', was: 'stahltuer', name: 'tuer', orte: [TUER], text: 'Refuse the order: break the steel door with your axe', taste: { k: ['V'], t: 'Axe – hold it for one melt strike' },
       ereignis: [LEUTE], brand: [[-9.8, 60.2, 1.3], [-9.8, 49.6, 1.3], [-9.6, 47.6, 1]], tipp: 'Stand right in front of the door and swing the axe three times, or hold V for one melt strike. Bullets do nothing to it.',

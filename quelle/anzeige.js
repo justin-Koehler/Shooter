@@ -51,8 +51,9 @@ export class Anzeige {
   held(h) {
     this.heldId = h.id;
     this.hud.className = (this.hud.className.replace(/\s*held-\w+/g, '') + ' held-' + h.id).trim();
+    this.hud.classList.toggle('ulti-eigen', h.super.ladung === 'eigen');
     this.hud.style.setProperty('--heldfarbe', AKZENT[h.id] || h.farbe); this.hud.style.setProperty('--akzent', AKZENT[h.id] || h.farbe);
-    $('held-name').textContent = h.name; this.e.portraet.innerHTML = h.id === 'funke' ? FUNKE_PORTRAET : FUNKBILD.sonst(AKZENT[h.id] || h.farbe); this.e.portraet.classList.toggle('eigen', h.id === 'funke');
+    $('held-name').textContent = h.name; this.e.portraet.innerHTML = h.id === 'funke' ? FUNKE_PORTRAET : h.portraet || FUNKBILD.sonst(AKZENT[h.id] || h.farbe); this.e.portraet.classList.toggle('eigen', h.id === 'funke');
     this.e.ausdauer.style.display = h.ausdauer === false ? 'none' : '';   // the trio has no stamina
     this.waffenbild = h.waffenbild || WAFFENBILD[h.id] || WAFFENBILD.funke;
     // Fähigkeiten-Leiste: ein Feld je Fähigkeit; am Handy tragen die Knöpfe Name und Füllstand

@@ -105,6 +105,7 @@ export class Musikdirektor extends Musik {
     const t = this.k.ctx.currentTime; this.themaG.gain.cancelScheduledValues(t); this.themaG.gain.setTargetAtTime(1, t, 0.4);
     if (this.thema.paused) { this.thema.currentTime = 0; this.thema.play().catch(() => {}); }
   }
+  vonVorn() { this.menue(); if (this.thema) this.thema.currentTime = 0; }   // for the film of the first start (szene_stadt.js)
   _themaAus() {
     this.imMenue = false;
     if (!this.thema || this.thema.paused) return;
