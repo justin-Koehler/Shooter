@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { Offenbild } from './offenbild.js';
 import { zufall } from './zufall.js';
 import { baueTexturen } from './texturen.js';
-import { baueMaterial, G, WIND } from './material.js';
+import { baueMaterial, G, WIND, BOE } from './material.js';
 import { baueWelt } from './welt.js';
 import { baueLichtbild } from './lichtbild.js';
 import { baueBrooklyn } from './brooklyn.js';
@@ -41,6 +41,8 @@ import { Wolkendampf } from './wolkendampf.js';
 import { KARTE } from './stadtplan.js';
 import { VIERTELAN, nullTiefe } from './viertelton.js';
 import { Nullstaub } from './nullstaub.js';
+import { Nullszenen } from './nullszenen.js';
+import { Strassendampf } from './strassendampf.js';
 import { Weltpuls, Schemen } from './weltpuls.js';
 import { NULLPUNKT } from './viertelton.js';
 import { Dimensionsriss, GROSS } from './dimensionsriss.js';
@@ -278,7 +280,7 @@ async function start() {
   melde('Lighting …', 0.88); await warte();
   const himmelFest = !!PHASEN[url.get('himmel')], HIMMEL_JE = { infinity: 'eskalation', platz: 'invasion', aegis: 'invasion', patrouille: 'invasion', kampagne: 'invasion' }; let himmelArt = null;
   const himmel = new Himmel(scene, bild.r, M, G); if (PHASEN[url.get('himmel')]) himmel.phase = url.get('himmel');   // ?himmel=prolog … danach: the sky of a story phase
-  let himmelsleben = null, dampf = null, nullstaub = null, laub = null, laternen = null;   // birds, helicopters, aircraft, papers of the painted sky
+  let himmelsleben = null, strassendampf = null, nullszenen = null, dampf = null, nullstaub = null, laub = null, laternen = null;   // birds, helicopters, aircraft, papers of the painted sky
   // the big map around the camera: steam of the power station, the other reality of Ground Zero (viertelton.js)
   // ?stunde=21&lage=gewitter hold hour and weather for pictures and tests
   const tag = new Tagesuhr(url.get('stunde') ? +url.get('stunde') : 17.4), lage = new Stadtwetter(), tagFest = !!url.get('stunde'), lageFest = WETTERLAGEN[url.get('lage')] ? url.get('lage') : ''; let donnerIn = 0, warFrei = false;
@@ -306,9 +308,9 @@ async function start() {
     if (trifft) { if (!schemen) schemen = new Schemen(scene); schemen.stelle(k, (x, z) => (W.graubox && W.graubox.boden ? W.graubox.boden(x, z) : 0)); klang.echo(weltpuls.stark); for (const f of W.beiPuls) f(weltpuls.stark); } if (schemen) schemen.schritt(dt, weltpuls.hier);
   };
   W.umgebung = (dt = 0) => {
-    if (!dampf) dampf = new Wolkendampf(scene, himmel.maler ? himmel.maler.u : null); else if (himmel.maler) dampf.himmel(himmel.maler.u); if (himmel.maler ? false : dampf) dampf.ohneMaler(himmel); if (dampf) { const w = lage.jetzt.wind; dampf.schritt(spiel.stufe, w); if (!laub) laub = new Windlaub(scene); laub.schritt(dt, warFrei ? w : 0, dampf.boe.value, himmel.hemi.color, spiel.stufe); }
+    if (!dampf) dampf = new Wolkendampf(scene, himmel.maler ? himmel.maler.u : null); else if (himmel.maler) dampf.himmel(himmel.maler.u); if (himmel.maler ? false : dampf) dampf.ohneMaler(himmel); if (dampf) { const w = lage.jetzt.wind; dampf.schritt(spiel.stufe, w); BOE.value = w; if (!strassendampf) strassendampf = new Strassendampf(scene, himmel.maler ? himmel.maler.u : null); if (himmel.maler) strassendampf.W.himmel(himmel.maler.u); else strassendampf.W.ohneMaler(himmel); strassendampf.schritt(spiel.stufe, w, kamera.position); if (!laub) laub = new Windlaub(scene); laub.schritt(dt, warFrei ? w : 0, dampf.boe.value, himmel.hemi.color, spiel.stufe); }
     if (!laternen && W.ferne && W.ferne.stadt) laternen = new Laternenlicht(scene, [...W.ferne.stadt.plan.dinge.filter((d) => d.art === 'lampe'), ...W.lichter.map((l) => ({ x: l.x, y: 0.15, z: l.z - 1.2, a: 0 }))]); if (laternen) laternen.schritt();
-    VIERTELAN.value = 1; const k = kamera.position, n = nullTiefe(k.x, k.z), w = bild.wirkung; if (!nullstaub) nullstaub = new Nullstaub(scene); nullstaub.schritt(n, spiel.stufe, canvas.height); w.null = Math.max(n, 0.6 * (warFrei ? lage.jetzt.bruch : 0)); { const f = scene.fog.color; const h = Math.min(1, Math.max(0, (k.y - 20) / 80)), r = lage.jetzt.regen; w.nebel.set(f.r * (0.86 - 0.3 * r), f.g * (0.9 - 0.24 * r), f.b * (1.04 - 0.14 * r), himmel.nebel * (1 - 0.45 * h)); } w.uhr = WIND.value;
+    VIERTELAN.value = 1; const k = kamera.position, n = nullTiefe(k.x, k.z), w = bild.wirkung; if (!nullstaub) nullstaub = new Nullstaub(scene); nullstaub.schritt(n, spiel.stufe, canvas.height); if (!nullszenen) nullszenen = new Nullszenen(scene); nullszenen.schritt(n, k, spiel.stufe); w.null = Math.max(n, 0.6 * (warFrei ? lage.jetzt.bruch : 0)); { const f = scene.fog.color; const h = Math.min(1, Math.max(0, (k.y - 20) / 80)), r = lage.jetzt.regen; w.nebel.set(f.r * (0.86 - 0.3 * r), f.g * (0.9 - 0.24 * r), f.b * (1.04 - 0.14 * r), himmel.nebel * (1 - 0.45 * h)); } w.uhr = WIND.value;
     SKIZZE.x = 235; SKIZZE.y = 20; SKIZZE.z = -262; SKIZZE.w = n > 0 ? 9.5 + 0.5 * Math.sin(WIND.value * 0.6) : 0; SKIZZEZEIT.value = WIND.value;   // one corner of the shop house that hangs in the air is still a drawing
   };
   const riss = new Himmelsriss(scene), rissFest = parseFloat(url.get('riss'));   // golden crack: a time of day shows it with riss: 0..1 (himmel.js); ?riss=1 for a look

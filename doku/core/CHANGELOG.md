@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- Weltgefühl (Justin, 20:53 und 22:13): Dampf aus Kanaldeckeln auf der ganzen großen Karte (`strassendampf.js`), Baumkronen folgen dem Wind des Wetters, in Ground Zero stehende Regentropfen, ein Wasserfall nach oben und eine Laterne mit drei Schatten (`nullszenen.js`)
 - **Großer Riss in Ground Zero** (Justin, 21:37): hinter dem Kristall, darin die Ruinenstadt, eine zweite Hochbahn und ein verwüsteter Zug mit einem Kind am Fenster (`GROSS` in `dimensionsriss.js`, `EchoStadt` in `echo.js`)
 - **Reality Pulse** (Justin, 21:37): Eine Welle läuft durch die Stadt und zeigt für Sekunden das andere Brooklyn mit seinen Menschen (`weltpuls.js`)
 - Kraftwerksdampf in vier Ebenen, violett am beschädigten Turm, auch außerhalb der goldenen Stunde

@@ -9,7 +9,7 @@ const N = { kartoffel: 7, niedrig: 9, mittel: 12, hoch: 14 };
 export const DAMPF = [
   [-392, 56, 343, 13, 74, 46, 0.032, 1], [-326, 56, 343, 13, 66, 40, 0.036, 1],
   [-411.5, 58, 223.5, 1.7, 24, 17, 0.062, 0.8], [-401.5, 58, 223.5, 1.6, 20, 15, 0.07, 0.7], [-391.5, 58, 223.5, 1.6, 23, 17, 0.064, 0.75], [-381.5, 58, 223.5, 1.7, 27, 19, 0.058, 0.8],
-  [-318, 55, 333, 1.9, 26, 17, 0.05, 1.85],   // the crack in tower C-02: a density above 1 means violet, minus 1 its density
+  [-318.5, 55.5, 328.4, 2.5, 26, 17, 0.05, 1.85],   // the crack in tower C-02: a density above 1 means violet, minus 1 its density
 ];
 
 const V = `attribute vec4 aOrt, aArt; uniform float uWind; uniform vec2 uBoe; varying vec3 vP; flat varying vec4 vO, vA; flat varying vec3 vSeite;
@@ -40,7 +40,7 @@ const F = `uniform vec3 uWolke[ 5 ], uLuft[ 7 ], uSonneDir; uniform float uWind,
     // four layers: firm at the mouth, big painted billows, torn scraps outside, blown veils at the end
     float riss = 0.6 * n2 + 0.4 * rz( e * vec2( 3.4, 4.6 ) + vec2( t * 11.0, -lauf * 4.0 ) ), zer = smoothstep( 0.3, 0.75, alt );
     voll *= mix( 1.0, smoothstep( 0.34, 0.5 + 0.25 * alt, riss + 0.42 * smoothstep( 0.0, 0.55, dicht ) ), zer );
-    float a = clamp( voll, 0.0, 1.0 ) * ( vA.w > 1.0 ? vA.w - 1.0 : vA.w ); if ( a < 0.012 ) discard;
+    float a = clamp( voll, 0.0, 1.0 ) * ( vA.w > 1.0 ? vA.w - 1.0 : vA.w ); a *= smoothstep( 0.5, 3.0, distance( vP, ro ) ); if ( a < 0.012 ) discard;
     nor = normalize( nor / gew + vSeite * ( b1.x * 0.9 + b2.x * 0.5 ) + hoch * ( b1.y * 0.9 + b2.y * 0.5 ) );
     float licht = dot( nor, normalize( uSonneDir + vec3( 0.0, 0.35, 0.0 ) ) ), ton = 0.43 + 0.3 * licht + 0.2 * ( b1.z - 0.72 ) + 0.1 * ( b2.z - 0.72 ) + 0.08 * ( n2 - 0.5 ) + 0.06 * alt;
     // strokes of the brush: the steps follow the billows, never a smooth ball
@@ -48,11 +48,12 @@ const F = `uniform vec3 uWolke[ 5 ], uLuft[ 7 ], uSonneDir; uniform float uWind,
     vec3 f = mix( uWolke[ 4 ] * 0.94, uWolke[ 3 ], smoothstep( 0.32, 0.35, ton ) ); f = mix( f, uWolke[ 2 ], smoothstep( 0.48, 0.515, ton ) ); f = mix( f, uWolke[ 0 ], smoothstep( 0.61, 0.645, ton ) );
     f = mix( f, uWolke[ 0 ] * 1.1, 0.55 * smoothstep( 0.2, 0.03, alt ) * smoothstep( 0.4, 0.52, ton ) );   // almost white where it leaves the tower
     f = mix( f, uWolke[ 4 ] * 0.8, 0.5 * smoothstep( 0.1, 0.03, dicht ) * smoothstep( 0.55, 0.2, alt ) * step( 0.35, n1 ) );   // a drawn edge, not everywhere
+    if ( R0 < 1.2 && vA.w < 1.0 ) { f = mix( f, mix( uWolke[ 2 ], uWolke[ 0 ], smoothstep( 0.35, 0.6, ton ) ) * 0.8 + vec3( 0.2, 0.2, 0.22 ), 0.8 ); a *= 0.35 + 0.5 * smoothstep( 0.0, 0.3, dicht ); }   // thin steam of a street, hardly any shade of its own
     float sd = max( dot( rd, uSonneDir ), 0.0 ), rand = smoothstep( 0.75, 0.25, voll );
     f = mix( f, uWolke[ 1 ] * 1.12, ( smoothstep( 0.76, 0.82, ton ) * 0.4 + rand * smoothstep( 0.6, 0.7, ton ) * 0.35 ) ); f += uLuft[ 4 ] * pow( sd, 6.0 ) * ( 0.25 + 0.7 * rand );
     f = mix( f, vec3( dot( f, vec3( 0.33 ) ) ) * vec3( 0.6, 0.64, 0.75 ), uDunst * 0.8 );
     f = mix( f, uLuft[ 3 ], 0.45 * smoothstep( 200.0, 800.0, distance( vP, ro ) ) );
-    if ( vA.w > 1.0 ) f = mix( f, mix( vec3( 0.2, 0.05, 0.5 ), vec3( 0.85, 0.42, 1.25 ), smoothstep( 0.3, 0.65, ton ) ), 0.85 );   // what HELIOS tries out in there
+    if ( vA.w > 1.0 ) f = mix( f, mix( vec3( 0.2, 0.05, 0.5 ), vec3( 0.85, 0.42, 1.25 ), smoothstep( 0.3, 0.65, ton ) ), 0.97 );   // what HELIOS tries out in there
     gl_FragColor = vec4( f, a );
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -73,9 +74,9 @@ export class Wolkendampf {
   himmel(u) { if (!this.eigen) return; for (const n of ['uWolke', 'uLuft', 'uSonneDir', 'uDunst']) this.stoff.uniforms[n] = u[n]; this.eigen = null; }
   ohneMaler(h) { const e = this.eigen; if (!e) return; e.uSonneDir.value.copy(h.dir); e.uDunst.value = h.regen || 0; const l = Math.min(1, 0.12 + 0.3 * h.sonne.intensity), c = h.scene.fog.color; ['#ffffff', '#ffffff', '#eef1f8', '#c4cce4', '#9aa6cc'].forEach((q, i) => e.uWolke.value[i].set(q).multiply(_s.copy(h.sonne.color).lerp(_w, i < 3 ? 0.2 : 0.7)).multiplyScalar(l * 1.4).lerp(c, 0.1)); e.uLuft.value[3].copy(c); }
   // the wind turns and gusts slowly; sturm 0..1 lays the plumes down
-  schritt(stufe, sturm = 0) {
+  schritt(stufe, sturm = 0, mindest = 0) {
     const t = WIND.value, a = -0.3 + 0.35 * Math.sin(t * 0.021) + 0.12 * Math.sin(t * 0.07), k = (0.85 + 0.25 * Math.sin(t * 0.05)) * (1 + sturm * 0.9); this.boe.value.set(Math.cos(a) * k, Math.sin(a) * k);
     this.stoff.blendDstAlpha = stufe === 'kartoffel' || stufe === 'niedrig' ? THREE.OneFactor : THREE.OneMinusSrcAlphaFactor;   // drawn straight to the page there: its alpha must stay whole
-    const n = N[stufe] || N.hoch; if (this.stoff.defines.KOERPER !== n) { this.stoff.defines.KOERPER = n; this.stoff.needsUpdate = true; }
+    const n = Math.max(mindest, N[stufe] || N.hoch); if (this.stoff.defines.KOERPER !== n) { this.stoff.defines.KOERPER = n; this.stoff.needsUpdate = true; }
   }
 }

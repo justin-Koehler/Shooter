@@ -3,7 +3,7 @@
 import { BODENFELD, LICHTNETZ, WIESE, bodenfeldAn } from './bodenfeld.js';
 import * as THREE from 'three';
 import { VIERTELTON, vierteltonAn } from './viertelton.js';
-import { G as GM, WIND, FERN } from './material.js';
+import { G as GM, WIND, BOE, FERN } from './material.js';
 import { HAEUSER } from './brooklynplan.js';
 import { INNEN, ZIMMER } from './brooklynzimmer.js';
 
@@ -285,12 +285,12 @@ export function laubStoff(bild) {
   const m = new THREE.MeshStandardMaterial({ map: bild, vertexColors: true, roughness: 0.75, alphaTest: 0.45, side: THREE.DoubleSide });
   m.defines = { ...m.defines, COMIC_GLATT: '' };
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uWind = WIND; sh.vertexShader = 'uniform float uWind;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    sh.uniforms.uWind = WIND; sh.uniforms.uBoe = BOE; sh.vertexShader = 'uniform float uWind, uBoe;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       { vec3 wo = vec3( 0.0 );
         #ifdef USE_INSTANCING
           wo = instanceMatrix[ 3 ].xyz;
         #endif
-        float ph = wo.x * 0.21 + wo.z * 0.17, h = max( position.y - 2.5, 0.35 ); transformed.x += ( sin( uWind * 0.9 + ph ) * 0.035 + sin( uWind * 2.7 + position.x * 2.0 + position.y * 3.0 + ph ) * 0.018 ) * h; transformed.z += cos( uWind * 0.8 + ph * 1.3 + position.y ) * 0.03 * h; }`);
+        float ph = wo.x * 0.21 + wo.z * 0.17, h = max( position.y - 2.5, 0.35 ), st = 1.0 + 2.6 * uBoe, zug = uBoe * ( 0.05 + 0.05 * sin( uWind * 1.7 - wo.x * 0.12 + wo.z * 0.05 ) ); transformed.x += ( sin( uWind * 0.9 + ph ) * 0.035 + sin( uWind * 2.7 + position.x * 2.0 + position.y * 3.0 + ph ) * 0.018 ) * h * st + zug * h; transformed.z += cos( uWind * 0.8 + ph * 1.3 + position.y ) * 0.03 * h * st - zug * 0.3 * h; }`);
     // the card's own back side must not turn the crown's normal round
     sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 totalEmissiveRadiance += diffuseColor.rgb * vec3( 0.1, 0.11, 0.08 );

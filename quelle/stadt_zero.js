@@ -28,7 +28,7 @@ function auto(f, c, fern, taxi = false) {   // sedan, nose to +x
     for (const x of [-1.62, 1.6]) f.mit(new f.m.constructor().makeRotationX(Math.PI / 2 * z).setPosition(x, 0.36, 0.72 * z), () => { f.zyl(0, 0, 0, 0.26, 0.43, 0.43, 14, F('#1a1c22'), S.stoff); f.zyl(0, 0, 0.2, 0.29, 0.25, 0.22, 10, F('#c9ced8'), S.metall); }); f.k(2.5, 2.64, 0.54, 0.7, z * 0.56 - 0.17, z * 0.56 + 0.17, F('#fff3d2'), S.leucht); f.k(-2.64, -2.5, 0.56, 0.74, z * 0.6 - 0.16, z * 0.6 + 0.16, F('#d0201a'), S.leucht); }
   if (taxi) { f.k(-0.5, -0.1, 1.5, 1.7, -0.32, 0.32, F('#fff0c8'), S.leucht); for (let i = 0; i < 12; i++) for (const z of [-1, 1]) f.k(-1.8 + i * 0.3, -1.65 + i * 0.3, 0.68, 0.82, z * 0.975 - 0.03, z * 0.975 + 0.03, DUNKEL, S.lack); }
 }
-const laterne = (f, fern) => { const c = F('#1f4a4c'), s = st(fern, S.metall); f.k(-0.16, 0.16, 0, 0.5, -0.16, 0.16, c, s, 'u'); f.stab([0, 0.4, 0], [0, 4.6, 0], 0.13, c, s); f.stab([0, 4.5, 0], [0, 4.7, 1], 0.08, c, s); f.k(-0.17, 0.17, 4.45, 4.75, 0.8, 1.25, c, s); f.k(-0.13, 0.13, 4.4, 4.45, 0.85, 1.2, F('#ffdf9f'), st(fern, S.leucht)); };
+export const laterne = (f, fern) => { const c = F('#1f4a4c'), s = st(fern, S.metall); f.k(-0.16, 0.16, 0, 0.5, -0.16, 0.16, c, s, 'u'); f.stab([0, 0.4, 0], [0, 4.6, 0], 0.13, c, s); f.stab([0, 4.5, 0], [0, 4.7, 1], 0.08, c, s); f.k(-0.17, 0.17, 4.45, 4.75, 0.8, 1.25, c, s); f.k(-0.13, 0.13, 4.4, 4.45, 0.85, 1.2, F('#ffdf9f'), st(fern, S.leucht)); };
 // plain house with real windows: x 0..w, y 0..h, z -d..0
 function haus(f, w, d, n, c, sims, fern) {
   const h = 0.8 + n * 3.4, s = st(fern, S.stein); f.k(0, w, 0, h, -d, 0, c, fern ? WAND : S.ziegel, ''); f.k(-0.35, w + 0.35, h - 0.6, h + 0.25, -d - 0.35, 0.35, sims, st(fern, S.lack), '', fern ? 0 : 0.12); if (fern) return h;

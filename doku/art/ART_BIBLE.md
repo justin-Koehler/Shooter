@@ -52,6 +52,7 @@ Bilder dazu: [Referenzordner](../../references/README.md).
 | Das zweite Brooklyn | Dieselbe Straße, aber Nacht in kaltem Türkis, Regen, zerbrochener Mond, abgerissene Dächer, Efeu. Warmes Gold tragen nur Laternen und Menschen. Nie Violett, das gehört dem Riss | `echo.js` |
 | Risskante | Von innen nach außen: weißgoldener Kern, dunkle Fuge, weiße Papierfasern, umgebogene Fetzen, violette Rasterpunkte. Im Boden stehen Asphaltplatten hoch, die gelbe Linie ist versetzt | `dimensionsriss.js` |
 | Reality Pulse | Hinter der Front kaltes Türkis und Nachtblau mit hellen gezeichneten Kanten, Front aus Gold und violettem Raster, Menschen der anderen Seite als blasse, warme Schemen | `weltpuls.js`, `bild.js` |
+| Stille Wunder in Ground Zero | Regentropfen bleiben in der Luft stehen und sinken alle paar Sekunden ein Stück; Wasser steigt; ein Schatten wandert wie ein Uhrzeiger, einer gehört einem Menschen, der nicht da ist | `nullszenen.js` |
 | Wetter und Tageszeit | Nur zwischen den Missionen. Nachts blauviolett mit goldenem Laternenlicht, Regen macht die Straße dunkel und spiegelnd | `tageszeit.js`, `himmel.js` |
 
 ## Zehn Prüffragen für jedes Bild (Justin, 15:35)

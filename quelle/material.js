@@ -143,7 +143,7 @@ function fassade(t, feld = false) {
 }
 
 // Wind für das Laub: main.js zählt die Zeit hoch.
-export const WIND = { value: 0 };
+export const WIND = { value: 0 }, BOE = { value: 0 };   // the clock, and how strong the wind of the weather is (0..1)
 // light on everything far away that no lamp of three.js reaches, how much night it is, and the fog (rgb, strength) on levels without the finishing pass
 export const FERN = { licht: { value: new THREE.Color(1, 1, 1) }, nacht: { value: 0 }, nebel: { value: new THREE.Vector4(0.7, 0.7, 0.8, 0) } };
 export function mitWind(m) {
