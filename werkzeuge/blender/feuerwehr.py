@@ -119,6 +119,18 @@ def schlauchrolle():
     p = K.auf(28, 1.05, ab=.046); n = K.aussen(28, 1.05); R = F.rahmen(np.cross((0, 0, 1), n), n); T.append(GE.dose(p, (.060, .150, .024), R, .008, 'metall', 'c9a14a', .004, 70, None, 'schlauchklammer')); return T
 
 
+def luftflasche():
+    """Funkes Gestell mit nur einer Flasche: sie sitzt in der Mitte, das Rohr vom Ventil geht ins Gestell statt zur zweiten Flasche."""
+    T = [m for m in GE.ruecken() if m.name in ('gestell', 'flasche', 'reflexpolster')]
+    for m in T:
+        if m.name == 'flasche': m.bewege(lambda V: V - A(.046, 0, 0))
+
+    def ventil(P):
+        d = smin(kapsel(P, (0, .262, 1.445), (0, .262, 1.492), .017, .014), kapsel(P, (0, .262, 1.476), (-.062, .250, 1.470), .010, .010), .005)
+        return smin(smin(d, kapsel(P, (-.062, .250, 1.470), (-.084, .200, 1.385), .010, .011), .005), quaderf(P, (.012, .262, 1.488), (.052, .024, .018), .005), .003)
+    return T + [feld(ventil, (-.12, .17, 1.35), (.06, .30, 1.53), .0032, name='ventil', art='metall', farbe='c99a48', ziel=300)]
+
+
 def person(wer):
     """-> {glied: [Netz]}, Gelenke, Skelettpunkte; fertig in Metern, Blick nach -y, Füße auf 0."""
     FUER.clear(); W.lade(wer); iris = W.P['iris']; FUER.update({**FARBE[wer], '183d49': iris[0], '4da8b4': iris[1], '122a34': iris[2]}); NAME[0] = 'RUIZ' if wer == 'ruiz' else 'STATION 9'
@@ -135,7 +147,7 @@ def person(wer):
         T['arm_' + n] = N; d = s.schub(S_); gel['arm_' + n] = S_ + d; Sk['arm_' + n] = [q + d for q in (S_, E, Wr, griff, griff + dy)]; ar[n] = norm(E - S_)
     # ---- Rumpf
     R = [K.mantel(ar['r'], ar['l']), K.halstuch(), K.hosenbund(), K.shirt()] + [m for m in GE.guertel() if m.name in ('guertel', 'schnalle9', 'schnallenfeld', 'neun', 'schlaufe', 'haken')] + [m for m in GE.vorne() if m.name in VORN[wer] or (m.name == 'schnalle' and 'gurt' in VORN[wer])]
-    if wer == 'wehr2': R += [m for m in GE.ruecken() if m.name in ('gestell', 'flasche', 'ventil', 'reflexpolster')]
+    if wer == 'wehr2': R += luftflasche()
     if wer == 'wehr1': R += schlauchrolle()
     for m in R: m.bewege(s.rumpf if m.name != 'halstuch' else lambda V: s.rumpf(A(0, .012, 0) + (V - A(0, .012, 0)) * [HALSWEITE[wer], HALSWEITE[wer], 1]))
     kr = K.kragen(); kr.bewege(s.kragen); T['rumpf'] = R + [kr]
