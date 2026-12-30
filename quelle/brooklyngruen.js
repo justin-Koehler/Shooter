@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { Form, S, F, lcg } from './brooklynform.js';
 
 // five painted tones each: deepest shade, lower, middle, upper leaves, sunlit tips
-const TOENE = { gruen: ['#174c43', '#28734b', '#4e994a', '#83bb47', '#c2d95b'], gold: ['#7a4a22', '#b8742a', '#e39a2e', '#f5b43b', '#ffdf74'], rost: ['#6e3324', '#a8502a', '#dc7a2c', '#f5a33b', '#ffcf6a'], busch: ['#143f3a', '#236544', '#3f8a46', '#74b046', '#bcd65a'] };
+const TOENE = { gruen: ['#1b5848', '#2f8050', '#4e994a', '#83bb47', '#c2d95b'], gold: ['#a8662a', '#d08a2c', '#eea52f', '#fbbd40', '#ffe27c'], rost: ['#96452a', '#c4612a', '#e8852c', '#f5a33b', '#ffd070'], busch: ['#1a5044', '#2f7a4c', '#3f8a46', '#74b046', '#bcd65a'] };
 const _t = new Map(), rampe = (n) => { let t = _t.get(n); if (!t) _t.set(n, t = TOENE[n].map((q) => new THREE.Color(q))); return t; };
 const _c = new THREE.Color();
 const ton = (n, v) => { const T = rampe(n), q = Math.min(3.999, Math.max(0, v * 4)), i = q | 0; return _c.copy(T[i]).lerp(T[i + 1], q - i); };
@@ -16,7 +16,7 @@ export class Laub {
   ballen(x, y, z, R, flach, farbe, K, hoch, r, { karten = 60, blatt = 0.42 } = {}) {
     const A = 9, B = 6, w = r() * 6, i0 = this.P.length / 3;
     const hell = (py, u) => 0.42 + 0.3 * (py - K[1]) / hoch + 0.24 * u;
-    for (let j = 0; j <= B; j++) for (let i = 0; i <= A; i++) { const th = j / B * Math.PI, a = i / A * 6.2832, s = Math.sin(th), u = Math.cos(th), k = R * 0.8 * (1 + 0.13 * Math.sin(a * 2 + w) * s + 0.08 * Math.sin(th * 4 + a + w)), n = [Math.cos(a) * s, u, Math.sin(a) * s]; this.ecke([x + n[0] * k, y + u * k * flach, z + n[2] * k], n, ton(farbe, hell(y + u * k * flach, u) - 0.34), 0.004, 0.996); }
+    for (let j = 0; j <= B; j++) for (let i = 0; i <= A; i++) { const th = j / B * Math.PI, a = i / A * 6.2832, s = Math.sin(th), u = Math.cos(th), k = R * (blatt < 0.3 ? 0.66 : 0.76) * (1 + 0.13 * Math.sin(a * 2 + w) * s + 0.08 * Math.sin(th * 4 + a + w)), n = [Math.cos(a) * s, u, Math.sin(a) * s]; this.ecke([x + n[0] * k, y + u * k * flach, z + n[2] * k], n, ton(farbe, hell(y + u * k * flach, u) - 0.34), 0.004, 0.996); }
     for (let j = 0; j < B; j++) for (let i = 0; i < A; i++) { const a = i0 + j * (A + 1) + i, e = a + A + 1; this.I.push(a, a + 1, e + 1, a, e + 1, e); }
     const n = new THREE.Vector3(), t = new THREE.Vector3(), b = new THREE.Vector3(), q = new THREE.Vector3(), aus = new THREE.Vector3();
     for (let i = 0; i < karten; i++) {
@@ -58,6 +58,9 @@ export function baum(art) {
   }
   { const e = [gabel[0] - 0.2, H + 2.1, gabel[2] + 0.1]; ast(f, kurve([[gabel[0], H - 0.1, gabel[2]], [gabel[0] + 0.2, H + 1, gabel[2] - 0.1], e], 7), dick * 0.6, 0.06, 8); zonen.push([e[0], e[1] + 0.35, e[2]]); }
   zonen.forEach(([x, y, z], i) => { const R = (i === n ? 1.25 : 1.0) + r() * 0.2, w = r() * 6; L.ballen(x, y + 0.25, z, R, 0.74, farbe, K, 2.1, r, { karten: 74, blatt: 0.4 }); for (let j = 0; j < 3; j++) { const a = w + j * 2.1 + r() * 0.6, q = R * 0.82; L.ballen(x + Math.cos(a) * q, y + 0.1 + (j === 2 ? 0.55 : -0.15 + r() * 0.35), z + Math.sin(a) * q, R * (0.5 + r() * 0.16), 0.78, farbe, K, 2.1, r, { karten: 36, blatt: 0.36 }); } });
+  // iron grate round the foot
+  const E = F('#33485c'), m = 0.98; f.k(-m + 0.05, m - 0.05, 0, 0.012, -m + 0.05, m - 0.05, F('#3a2a24'), S.gras, 'u'); for (const s of [-1, 1]) { f.k(-m, m, 0, 0.05, s > 0 ? m - 0.1 : -m, s > 0 ? m : -m + 0.1, E, S.metall, 'u', 0.02); f.k(s > 0 ? m - 0.1 : -m, s > 0 ? m : -m + 0.1, 0, 0.05, -m + 0.1, m - 0.1, E, S.metall, 'u', 0.02); }
+  for (let i = 0; i < 28; i++) { const a = (i + 0.5) / 28 * 6.2832, c = Math.cos(a), q = Math.sin(a), l = (m - 0.1) / Math.max(Math.abs(c), Math.abs(q)); f.stab([c * 0.5, 0.025, q * 0.5], [c * l, 0.025, q * l], 0.05, E, S.metall, 0.03); } for (let i = 0; i < 16; i++) { const a = i / 16 * 6.2832, b = (i + 1) / 16 * 6.2832; f.stab([Math.cos(a) * 0.5, 0.03, Math.sin(a) * 0.5], [Math.cos(b) * 0.5, 0.03, Math.sin(b) * 0.5], 0.06, E, S.metall, 0.07); }
   return [f.geometrie(), L.geometrie()];
 }
 
@@ -65,8 +68,8 @@ export function baum(art) {
 export function strauch(L, x, y, z, R, kind, r, f = null) {
   const h = R * [0.95, 1.35, 0.7][kind], K = [x, y + h * 0.75, z], n = [4, 5, 5][kind], w = r() * 6;
   if (f) for (let i = 0; i < 4; i++) { const a = w + i * 1.6; f.stab([x + Math.cos(a) * 0.05, y - 0.05, z + Math.sin(a) * 0.05], [x + Math.cos(a) * R * 0.55, y + h * 0.7, z + Math.sin(a) * R * 0.55], 0.035, F('#6a4638'), S.rinde); }
-  L.ballen(x, y + h * 0.72, z, R * 0.78, h / R * 0.8, 'busch', K, h * 0.8, r, { karten: 44, blatt: 0.2 });
-  for (let i = 0; i < n; i++) { const a = w + i / n * 6.2832 + r() * 0.7, d = R * (0.5 + r() * 0.2), q = R * (0.36 + r() * 0.2); L.ballen(x + Math.cos(a) * d, y + (kind === 1 ? h * (0.5 + r() * 0.65) : h * (0.42 + r() * 0.45)), z + Math.sin(a) * d, q, 0.85, 'busch', K, h * 0.8, r, { karten: 24, blatt: 0.17 + r() * 0.04 }); }
+  L.ballen(x, y + h * 0.72, z, R * 0.78, h / R * 0.8, 'busch', K, h * 0.8, r, { karten: 64, blatt: 0.2 });
+  for (let i = 0; i < n; i++) { const a = w + i / n * 6.2832 + r() * 0.7, d = R * (0.5 + r() * 0.2), q = R * (0.36 + r() * 0.2); L.ballen(x + Math.cos(a) * d, y + (kind === 1 ? h * (0.5 + r() * 0.65) : h * (0.42 + r() * 0.45)), z + Math.sin(a) * d, q, 0.85, 'busch', K, h * 0.8, r, { karten: 34, blatt: 0.17 + r() * 0.04 }); }
 }
 
 // sprigs on a 2 x 2 sheet; each leaf painted in two halves with a light vein
