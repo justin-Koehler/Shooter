@@ -8,6 +8,8 @@ export const ORI = {
   // E faltet Gegner zu Kranichen, die auf andere fliegen (Justin, 18:32). gross: Große erst ab diesem Rest an Leben (Vorschlag); alle Zahlen eigen
   falten: { abklingen: 10, weit: 24, winkel: 0.14, zahl: 2, nah: 5, dauer: 0.45, gross: 0.25, abLeben: 250 },
   kranich: { je: 1, schaden: 90, radius: 0, tempo: 17, weit: 45, dauer: 9 },
+  // Sen, der rote Kranich, greift an, wer Ori zu nahe kommt (Justin, 21:25, ausdrückliche Ausnahme). hin: Sekunden bis zum Treffer; Zahlen eigen
+  sen: { nah: 8, schaden: 70, pause: 3.5, hin: 0.42, her: 0.6 },
   feder: 2,   // Federleicht (19:13): so schnell fällt er höchstens, solange er wirft
   drache: { dauer: 6, dps: 110, breit: 4, jeZiel: 550, knall: 100, knallR: 5, lang: 18, tempo: 17, wende: 2.6 },
   karte: { brieftaube: 0, sturm: 0, endlos: 0 },   // Schalter für Infinity (Heldenblatt, Abschnitt 12). Alles 0 = ohne Karten
@@ -152,6 +154,28 @@ export class Drache {
     const D = ORI.drache, r = D.breit / 2 + g.a.r, q = {}; let nah = false;
     for (let s = 0; s <= D.lang && !nah; s += 1) { this.punkt(s, q); nah = Math.hypot(q.x - g.k.x, q.z - g.k.z) < r && q.y > g.k.y - 2 && q.y < g.k.y + g.a.h + 2; }
     if (!nah) return 0; const v = this.summe.get(g) || 0, w = Math.min(D.dps * dt, D.jeZiel - v); if (w <= 0) return 0; this.summe.set(g, v + w); return w;
+  }
+}
+
+// Sen: sitzt auf der Schulter, stürzt sich auf den nächsten Gegner in der Nähe, pickt einmal zu und kommt zurück
+export class Sen {
+  constructor() { this.neu(); }
+  neu() { this.ziel = null; this.t = 0; this.pause = 1; this.da = true; this.getroffen = false; this.p = { x: 0, y: 0, z: 0 }; this.von = { x: 0, y: 0, z: 0 }; }
+  // schulter: { x, y, z }; ziele: lebende Gegner; sieht(g): freie Bahn; frei: false, solange sie nicht darf (Papierflug, Drache). Liefert den Getroffenen oder null
+  schritt(dt, schulter, ziele, sieht = () => true, frei = true) {
+    const S = ORI.sen, p = this.p;
+    if (this.da) {
+      Object.assign(p, schulter); if ((this.pause -= dt) > 0 || !frei) return null;
+      let z = null, w = S.nah; for (const g of ziele) { const l = Math.hypot(g.k.x - schulter.x, g.k.z - schulter.z) - g.a.r; if (l < w && Math.abs(g.k.y + g.a.h / 2 - schulter.y) < 6 && sieht(g)) { w = l; z = g; } }
+      if (!z) { this.pause = 0.15; return null; } this.ziel = z; this.t = 0; this.da = false; this.getroffen = false; Object.assign(this.von, schulter); return null;
+    }
+    this.t += dt; const g = this.ziel;
+    if (!this.getroffen) {
+      const u = Math.min(1, this.t / S.hin), e = u * u, b = Math.sin(u * Math.PI) * 0.15, m = { x: g.k.x, y: g.k.y + g.a.h * 0.75, z: g.k.z }; for (const a of ['x', 'y', 'z']) p[a] = this.von[a] + (m[a] - this.von[a]) * e; p.y += b;
+      if (u < 1) return null; this.getroffen = true; this.t = 0; Object.assign(this.von, p); return g.leben > 0 ? g : null;
+    }
+    const u = Math.min(1, this.t / S.her), e = u * u * (3 - 2 * u); for (const a of ['x', 'y', 'z']) p[a] = this.von[a] + (schulter[a] - this.von[a]) * e; p.y += Math.sin(u * Math.PI) * 0.35;
+    if (u >= 1) { this.da = true; this.ziel = null; this.pause = S.pause; } return null;
   }
 }
 
