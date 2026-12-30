@@ -62,7 +62,7 @@ Justins Biografie vom 30.12. gilt (siehe [helden.md](../helden.md)). Für die Ka
 | Eigenheiten | Sarkastisch, Basketballfan, FIZZ! Mango, kocht gut, Witze in Gefahr, kann schlecht um Hilfe bitten, Beschützerinstinkt, prüft beim Betreten jedes Gebäudes die Notausgänge. |
 | Voss war sein Vorgesetzter | Voss leitet den AEGIS-Einsatz, dem Jonas' Einheit unterstellt ist. Vorschlag (C): Voss war früher Bataillonschef und hat mit Jonas' Vater gedient. Von ihm stammt der Satz „Funke, raus da!“. Ab der Befehlsverweigerung nennt er ihn nur noch „Keller“. |
 
-**⚠ Zwei „Station 9“.** Justin nennt Jonas' Einheit „Fire Station 9“. Die Zuflucht der Underground ist laut Report die verlassene U-Bahn-Station 9 von ORBIT. Arbeitsstand (C, von Justin noch nicht bestätigt): Beides liegt an derselben Kreuzung, der Keller der Feuerwache hat einen Durchgang zur Station. So kommt Jonas in Mission 02 nach Hause, und die Nummer 9 auf seinem Helm passt zum Hauptquartier.
+**Feuerwache 9 ist das Hauptquartier (Justin, 30.12., [offene-welt.md](../offene-welt.md)).** Funkes Feuerwache ist das emotionale Zuhause der Helden. Der Eingang zur alten ORBIT-U-Bahn-Station liegt an derselben Kreuzung; wo Report und Missionsbuch „Station 9“ sagen, ist damit Feuerwache und Station zusammen gemeint. Nach der Quarantäne hat AEGIS die Wache geräumt. In Mission 02 finden sich die Überlebenden unten in der Station, danach ziehen sie mit Jonas nach oben in die Wache (C). Das Viertel um die Kreuzung heißt ebenfalls Station 9.
 
 **Ein Satz, der sich wandelt (C).** „Funke, raus da!“ ist im Transporter ein Witz von Voss, an der Stahltür eine Frage, die Jonas sich selbst stellt, in Mission 08 eine Entschuldigung und im Finale ein Abschied.
 
@@ -74,15 +74,33 @@ Justins Biografie vom 30.12. gilt (siehe [helden.md](../helden.md)). Für die Ka
 
 **Beziehungen mit Funke.** Ballast und Patch bleiben wie in helden.md: Ballast zeigt Patch, wie man kocht und tröstet, Patch überwacht Ballasts Herzfrequenz („Welches Werkzeug benötige ich dafür?“ – „Bleib einfach hier, Kleiner.“). Die Duos aus helden.md gehen auf Funke über. **Funke und Ballast:** Erst Misstrauen, weil Funke mit AEGIS gekommen ist; Funke hält Ballast für einen sturen Zivilisten, der zu viel riskiert. Daraus wird eine brüderliche Freundschaft („Hast du eigentlich jemals versucht, um eine Wand herumzugehen?“ – „Dauert zu lange.“). **Funke und Patch:** Patch lernt von Funke Sarkasmus („Ich habe 384 Möglichkeiten berechnet.“ – „Das war rhetorisch.“ – „385.“). Beide suchen jemanden: Funke seine Schwester, Ballast seine Tochter. Das verbindet sie ab Mission 04 (C).
 
-## 3c · Persönliche Nebenmissionen und Station 9
+## 3c · Persönliche Nebenmissionen und Feuerwache 9
 
 | Nebenmission | Held | Inhalt |
 |---|---|---|
-| THE LITTLE ENGINEER | Ballast | Ein Spielzeugzug in Station 9. Die fehlenden Teile lösen Erinnerungen an Mia aus. Im geheimen Ende spielt Mia damit. |
+| THE LITTLE ENGINEER | Ballast | Ein Spielzeugzug in der Feuerwache. Die fehlenden Teile lösen Erinnerungen an Mia aus. Im geheimen Ende spielt Mia damit. |
 | WARRANTY VOID | Patch | Ein altes Signal von Arthur führt durch Wartungsstationen zu seinem Spind und einer Nachricht: „…such dir einfach etwas, das du selbst machen möchtest.“ Danach: PATCH’S REPAIR SHOP · Everything worth saving. |
 | ONE LAST DELIVERY | Funke | Jonas findet in einem verlassenen RUSH-Lieferwagen ein Paket mit Sophies Namen. Die Adresse führt zu ihrer Wohnung (⚠ bei Ethan in Queens; bei Funke Vorschlag (C): Brooklyn, wenige Straßen von der Feuerwache). Sophie hat nach der Fracture noch Wochen gelebt und anderen geholfen. Auf einer Aufnahme steht sie neben einer unbekannten HELIOS-Wissenschaftlerin. Seine Suche beginnt. |
 
-**Räume in Station 9.** Ballasts Zimmer im alten Personalraum mit Funkgerät, Spielzeugzug und einem zweiten Bett für Mia. Patchs Werkstatt mit beschrifteten Schubladen, Katzenbett für Mr. Pickles, Arthurs Arbeitsjacke und einer Wand mit Fotos aller Geretteten. Funkes Zimmer (C, statt Ricochets U-Bahn-Waggon): sein alter Schlafraum in der Feuerwache mit Basketballkorb, FIZZ!-Mango-Dosen, Foto von Sophie, dem Helm seines Vaters und einer Wand mit allem, was er über HELIOS und die Vermisstenlisten weiß.
+**Feuerwache 9 (aus [offene-welt.md](../offene-welt.md)).** Frei begehbar: Umkleide mit den Ausrüstungen der Helden, Küche mit persönlichen Gegenständen, Trainingshalle, Funkzentrale mit aktuellen Einsätzen (hier startet man Missionen), Patchs chaotische Werkstatt, Ballasts improvisierte Reparaturstation, Dachterrasse mit Blick auf die Fracture, Pinnwand mit vermissten Personen (Sophie und Mia hängen dort, C), Garage mit Feuerwehrfahrzeugen. Die Wache verändert sich mit der Story: Gerettete ziehen ein, Räume öffnen sich, Erinnerungsstücke erscheinen.
+
+**Persönliche Räume.** Ballasts Zimmer im alten Personalraum mit Funkgerät, Spielzeugzug und einem zweiten Bett für Mia. Patchs Werkstatt mit beschrifteten Schubladen, Katzenbett für Mr. Pickles, Arthurs Arbeitsjacke und einer Wand mit Fotos aller Geretteten. Funkes Zimmer (C, statt Ricochets U-Bahn-Waggon): sein alter Schlafraum mit Basketballkorb, FIZZ!-Mango-Dosen, Foto von Sophie, dem Helm seines Vaters und einer Wand mit allem, was er über HELIOS und die Vermisstenlisten weiß.
+
+## 3d · Brooklyn als offene Welt (aus [offene-welt.md](../offene-welt.md))
+
+Brooklyn ist eine zusammenhängende Semi-Open-World von etwa 600 × 600 Metern mit fünf Vierteln. Story, Freies Spiel, Infinity und Training nutzen dieselbe Karte. Zuordnung der Kampagne (C):
+
+| Viertel | Was dort spielt |
+|---|---|
+| Station 9 | Feuerwache 9, die Bodega aus Mission 02, U-Bahn-Eingang, Coffee Shop, Hochbahn. Mission 02 und der Straßenkampf in Mission 03. |
+| Riverside | Promenade mit Blick auf Manhattan, erste Anomalien, „Die falsche Wohnung“, Zugang zum elften Signal. Brückenkopf der Brooklyn Bridge (Mission 03, Goliath). |
+| Iron District | Busdepot (Mission 03, Konvoi), Gleise und Lagerhallen, Einstieg in die Tunnel von Mission 04, Ballasts Vergangenheit bei ORBIT, THE LITTLE ENGINEER. |
+| Downtown | Neon, Dächer, vertikale Kämpfe. Sophies Wohnung (ONE LAST DELIVERY), „Das Konzert, das niemals stattfand“, Zeitrennen über die Dächer. |
+| Ground Zero | Schwebende Gebäude, Zentrum der Fracture in Brooklyn. „Der verschwundene Pizzabote“ endet hier; nach Mission 15 Endgame-Gebiet. |
+
+⚠ Die Missionen 05 bis 16 spielen in Manhattan (Chinatown, Broadway, Central Park, Grand Central, Empire State Building, Forschungskomplex). Sie liegen außerhalb der offenen Welt. Vorschlag (C): Man startet sie über die Funkzentrale der Wache als eigene, lineare Karten und kehrt danach nach Brooklyn zurück. Ground Zero ist das Tor dorthin.
+
+**Stabilität der Viertel.** Stabil, Angespannt, Umkämpft, Instabil, Kollaps. Story-Missionen setzen den Zustand (C): Nach Mission 02 ist Station 9 umkämpft, nach Mission 03 angespannt, nach Mission 08 kippt die ganze Stadt Richtung Kollaps, im Ende Restoration oder Liberation wird alles stabil. Der Coffee Shop an der Kreuzung öffnet wieder, wenn Station 9 stabil ist, und der Besitzer erkennt Funke wieder.
 
 ---
 
@@ -138,7 +156,7 @@ Er schlägt mit der Feuerwehraxt auf die Stahltür. Die Axt glüht weiß, er nim
 ### Mission 03 · Lockdown
 *Die erste gemeinsame Schlacht.* Brooklyn, Busdepot und Brooklyn Bridge · Helden: alle drei · 40–50 Minuten
 
-Station 9 beherbergt Dutzende Überlebende, Medikamente und Lebensmittel werden knapp. Ein Versorgungskonvoi steckt am Brückenkopf fest. Ballast will helfen. Jonas kennt die AEGIS-Kontrollpunkte. Patch hat die Erfolgschance berechnet: 7,3 Prozent.
+Feuerwache 9 beherbergt Dutzende Überlebende, Medikamente und Lebensmittel werden knapp. Ein Versorgungskonvoi steckt am Brückenkopf fest. Ballast will helfen. Jonas kennt die AEGIS-Kontrollpunkte. Patch hat die Erfolgschance berechnet: 7,3 Prozent.
 
 > **Patch:** Ich habe optimistisch gerechnet.
 
@@ -275,7 +293,7 @@ Vale aktiviert die letzte Phase, New York bricht auseinander. AEGIS gegen Underg
 |---|---|
 | Krankenhaus | Medizinische Versorgung |
 | Kraftwerk | Aktive Verteidigungssysteme |
-| Feuerwehrwache | Rettungsteams und Evakuierungen. Für Funke (C): seine Kollegen von der Fire Station 9. |
+| Feuerwehrwache | Rettungsteams und Evakuierungen. Für Funke (C): seine früheren Kollegen, die AEGIS nach der Räumung der Feuerwache 9 nach Manhattan verlegt hat. |
 | Forschungsstation | Informationen über den Reaktor |
 
 Die Reihenfolge verändert die Stadt und die Ressourcen. Voss erkennt durch die Beweise, dass HELIOS ihn manipuliert hat, und stellt sich gegen Vale.
@@ -309,7 +327,7 @@ Außerhalb der Realität · 50–70 Minuten
 
 - **Phase 1 · Der Mensch:** Verbesserte Varianten bekannter Fähigkeiten: Ballasts Geschwindigkeit, Patchs Konstruktionen, Kairos' Zeitmanipulation. Dazu Funkes Querschläger und Feuerwellen.
 - **Phase 2 · Der Gott:** Die Arena aus schwebenden Teilen aller Karten. Brooklyn Bridge trifft Broadway-Bühne, ein Zug fährt durch den Himmel, Central Parks Wurzeln halten Gebäude zusammen. Die Spieler deaktivieren die Ringe.
-- **Phase 3 · Das Pantheon:** Alle Geretteten greifen ein. Marions Puppen halten einen Abschnitt, Viscos verbindet Plattformen, Kairos stabilisiert die Zeit, die Überlebenden aus Station 9 aktivieren Generatoren, Voss hält die Correctors auf Distanz. Ballast stabilisiert die kinetische Energie, Patch trennt die Realitätsverbindungen. Funke lenkt mit Querschlägern die Energie zwischen den Ringen um. Im Solomodus übernehmen Begleiter die fehlenden Aufgaben.
+- **Phase 3 · Das Pantheon:** Alle Geretteten greifen ein. Marions Puppen halten einen Abschnitt, Viscos verbindet Plattformen, Kairos stabilisiert die Zeit, die Überlebenden aus Feuerwache 9 aktivieren Generatoren, Voss hält die Correctors auf Distanz. Ballast stabilisiert die kinetische Energie, Patch trennt die Realitätsverbindungen. Funke lenkt mit Querschlägern die Energie zwischen den Ringen um. Im Solomodus übernehmen Begleiter die fehlenden Aufgaben.
 
 **Der letzte Moment.** Vale verliert seine Gestalt und sitzt auf dem Boden. Vor ihm erscheint Noah.
 
@@ -339,11 +357,11 @@ Patch empfängt ein Signal: PANTHEON UNIT 01 — REACTIVATED · 11 REMAINING. Di
 - Patch versucht, einen schmelzenden Schneemann zu reparieren.
 - Ballast bringt geretteten Kindern Basketball bei.
 - Funke und Patch wetten, wer mehr Ziele per Querschläger trifft.
-- Funke kocht für Station 9, Patch notiert jedes Rezept (C).
+- Funke kocht in der Feuerwache für alle, Patch notiert jedes Rezept (C).
 - Ballast schläft in einem alten Waggon ein und hört Mia über das Funkgerät zu.
 - Bewohner erkennen die Helden nach Rettungen wieder.
 - Die Bodega aus Mission 02 öffnet später wieder.
-- Gerettete Kinder malen die drei Helden an die Wände von Station 9.
+- Gerettete Kinder malen die drei Helden an die Wände der Feuerwache.
 - Patch versucht, eine Katze als Teammitglied zu registrieren.
 
 ## Das elfte Signal (aus [prioritaeten.md](../prioritaeten.md), Abschnitt 12)
@@ -383,4 +401,4 @@ Alle anderen Missionen (05, 06, 07, 09, 11, 12, 13, 14) lassen sich mit Funke al
 
 - [Missionsbuch](genesis-missionen.md), [Report](../../Report.md) und [Anweisungen](../../Anweisungen.md) nennen weiter Ricochet und Ethan Cole. Sie sind hier bewusst nicht geändert.
 - Das Missionsbuch lässt die Tochter namenlos, Justins Fassung nennt sie Mia. Diese Fassung folgt Justin.
-- Funkes Biografie und Fähigkeiten sind seit dem 30.12. festgelegt (helden.md). Offen bleiben: die zwei „Station 9“, Sophies Wohnung (Queens oder Brooklyn) und der Schuss der Kameraden an der Stahltür.
+- Funkes Biografie und Fähigkeiten sind seit dem 30.12. festgelegt (helden.md). Offen bleiben: Sophies Wohnung (Queens oder Brooklyn) und der Schuss der Kameraden an der Stahltür.
