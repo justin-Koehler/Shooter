@@ -154,13 +154,13 @@ export const METRO = {
 // ---------- "Brooklyn Alive" (Justin, 30 Dec): everyday life between the station, the plaza and the shore park ----------
 export const LEBEN = {
   kaffee: { ort: [66.5, 17], gier: -1.2, name: 'Rosa' }, saeulen: [[60.2, 8, 1.2], [27.2, 41.6, 0.4]],
-  karussell: { ort: [84, 78], kasten: [77, 75], karte: [77.6, 82.5] },
+  karussell: { ort: [85.6, 78.4], kasten: [77, 75], karte: [77.6, 82.5] },
   halte: [{ id: 'station', name: 'Station 9', ort: [13, 32], nach: 'Riverside' }, { id: 'riverside', name: 'Riverside', ort: [190, -128], nach: 'Station 9' }],
 };
 // Where the heroes are when nobody plays them: by time of day outside, otherwise in the hall. szene: what they are doing (offenbild.js)
 export const ALLTAG = [
   { held: 'patch', zeiten: ['gold', 'tag'], ort: [68.8, 19.6], szene: null, gier: -2.2, satz: ['I asked for a coffee with oil. She laughed. I was serious.', 'I do not drink. I enjoy the queue.'] },
-  { held: 'ori', zeiten: ['gold', 'abend'], ort: [76, 46], szene: 'kraniche', satz: ['The wind takes one every day. I let it.', 'Sit down, if you can do it quietly.'] },
+  { held: 'ori', zeiten: ['gold', 'abend'], ort: [81.4, 51], szene: 'kraniche', satz: ['The wind takes one every day. I let it.', 'Sit down, if you can do it quietly.'] },
   { held: 'chalk', zeiten: ['tag', 'abend'], ort: [61.6, 30], szene: 'wand', satz: ['Do not lean on it. It is wet and it is brilliant.', 'They painted this wall grey. On purpose!'] },
   { held: 'ballast', zeiten: ['abend', 'nacht'], ort: [76.4, 79.4], szene: null, gier: 1.6, satz: ['Mia rode the white one. Always the white one.', 'It still turns. Look at that.'] },
   { held: 'funke', zeiten: ['tag', 'nacht'], ort: [31, 44], szene: null, gier: 3, satz: ['Go on. I will keep an eye on the street.', 'Smells like rain. Better than smoke.'] },
