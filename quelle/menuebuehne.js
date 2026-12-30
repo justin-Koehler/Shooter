@@ -89,7 +89,7 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
       this.modelle = null;
       try { const m = await ladeGlb(this.quelle); m.held_ballast = ballastModell(true); m.held_chalk = chalkModell(); if (this.patch) { this.helfer = await ladeGlb(this.patch); m.held_patch = this.helfer.held_patch; } this.modelle = m; } catch (e) { console.warn('helden.glb', e); }
     }
-    if (id === 'ori' && this.ori && this.modelle && !this.modelle.held_ori) try { const b = await this.ori(); if (b) this.modelle.held_ori = (await ladeGlb(b)).held_ori; } catch (e) { console.warn('ori.glb', e); }
+    if ((id === 'ori' || id === 'chalk') && this.ori && this.modelle && !(this.modelle['held_' + id] || {}).haut) try { const b = await this.ori(id); if (b) this.modelle['held_' + id] = (await ladeGlb(b))['held_' + id]; } catch (e) { console.warn(id + '.glb', e); }
     if (!this.modelle || !this.modelle['held_' + id] || this.zeigt === id || this.id !== id) return;
     if (this.figur) this.figur.removeFromParent();
     const F = this.figur = alsObjekt(this.modelle['held_' + id], (a) => (a === 'display' ? (this.gesicht = this.gesicht || new Display(THREE)).stoff : this._stoff(a))); this.zeigt = id; this.geste = this.vor2 = null; this.nah = 0; if (this.mech) this.mech.visible = false;

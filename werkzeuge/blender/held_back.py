@@ -17,17 +17,18 @@ def dreiecke(o): return sum(len(p.vertices) - 2 for p in o.data.polygons)
 def aus(o): bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
 
 
-def verdeckt(o, bvh, strahlen=40, weit=.05):
+def verdeckt(o, bvh, strahlen=40, weit=.05, ab=.0015):
     """Flächen entfernen, die von keiner Seite zu sehen sind."""
     g = np.random.default_rng(1); d = g.normal(size=(strahlen, 3)); d /= np.linalg.norm(d, axis=1)[:, None]; me = o.data; raus = []
     for p in me.polygons:
         n = np.array(p.normal); frei = False
         for c in [p.center] + [p.center.lerp(me.vertices[v].co, .8) for v in p.vertices]:
-            c = Vector(c) + p.normal * .0015
+            c = Vector(c) + p.normal * ab
             for r in d:
                 if r @ n > .08 and bvh.ray_cast(c, Vector(r), weit)[0] is None: frei = True; break
             if frei: break
         if not frei: raus.append(p.index)
+    if len(raus) == len(me.polygons): raus = raus[1:]                       # ganz verdeckt: eine Fläche bleibt, sonst bricht das Abwickeln ab
     if raus:
         bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.faces[i] for i in raus], context='FACES'); bm.to_mesh(me); bm.free()
     return len(raus)
@@ -36,8 +37,10 @@ def verdeckt(o, bvh, strahlen=40, weit=.05):
 def leicht(t, nr, bvh=None):
     """Bauteil auf sein Budget verkleinern und abwickeln."""
     o = netz('leicht%d' % nr, *getattr(t, 'leicht', (t.P, t.T)), []); n = 0 if hasattr(t, 'leicht') else len(t.T)
-    if n > t.budget: m = o.modifiers.new('d', 'DECIMATE'); m.ratio = t.budget / n; m.use_collapse_triangulate = True; aus(o); bpy.ops.object.modifier_apply(modifier='d')
-    if bvh is not None: verdeckt(o, bvh)
+    if n > t.budget:
+        bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6); bm.to_mesh(o.data); bm.free()              # Deckel aus vielen Punkten an einer Stelle fielen sonst beim Verkleinern weg
+        m = o.modifiers.new('d', 'DECIMATE'); m.ratio = t.budget / n; m.use_collapse_triangulate = True; aus(o); bpy.ops.object.modifier_apply(modifier='d')
+    if bvh is not None: verdeckt(o, bvh, ab=.0045 if t.name == 'gesicht' else .0015)       # grobe Lippen liegen etwas unter dem feinen Netz
     me = o.data; me.uv_layers.new(name='UV'); aus(o); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
     naht = getattr(t, 'naht', None)
     if naht:
@@ -79,7 +82,7 @@ def bild(name, n, gleit=True, farbe=(0, 0, 0, 0)):
 def hole(b): a = np.zeros(b.size[0] * b.size[1] * 4, np.float32); b.pixels.foreach_get(a); return a.reshape(b.size[1], b.size[0], 4)
 
 
-def backe(teile, matnamen, n=2048, sicht=True, ao_n=1024):
+def backe(teile, matnamen, n=2048, sicht=True, ao_n=1024, offen=()):
     """-> (leichtes Objekt, Karten, Teilnummer je Fläche). Karten: normal, ort, art, par, rund, ao, objn"""
     t0 = time.time(); matnr = {m: i + 1 for i, m in enumerate(matnamen)}; sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = 1; sc.cycles.use_denoising = False
     P, T, k = [], [], 0
@@ -87,7 +90,7 @@ def backe(teile, matnamen, n=2048, sicht=True, ao_n=1024):
         if t.knochen[:5] in ('hand_', 'unter', 'finge') or t.name in ('handschuh', 'polster', 'stulpe', 'klinge', 'tasche'): continue
         P.append(t.P); T.append(t.T + k); k += len(t.P)
     bvh = BVHTree.FromPolygons(np.concatenate(P).tolist(), np.concatenate(T).tolist()) if sicht else None; L = []
-    for i, t in enumerate(teile): L.append(leicht(t, i, bvh if t.knochen[:6] != 'schoss' and t.name not in ('handhaut',) else None))
+    for i, t in enumerate(teile): L.append(leicht(t, i, bvh if t.knochen[:6] != 'schoss' and t.name not in ('handhaut', 'hoerer', *offen) else None))
     print('leicht: %d Dreiecke, %.0f s' % (sum(dreiecke(o) for o in L), time.time() - t0), flush=True)
     for i, o in enumerate(L): a = o.data.attributes.new('teil', 'INT', 'FACE'); a.data.foreach_set('value', np.full(len(o.data.polygons), i, np.int32)); o.select_set(True)
     bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in L]; bpy.context.view_layer.objects.active = L[0]; bpy.ops.object.join(); o = bpy.context.active_object; o.name = 'figur'; me = o.data
