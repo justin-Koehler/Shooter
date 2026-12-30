@@ -1,6 +1,6 @@
 // Ori im Spiel: verbindet die Regeln (ori.js) mit Eingabe, Gefecht, Ton und Bild (oribild.js). Schnittstelle: heldenspiel.js
 import * as THREE from 'three';
-import { ORI, FORMEN, Magazin, Falten, Klingen, Flieger, Drache, kranichZiel, trifftPanzer, streift } from './ori.js';
+import { ORI, FORMEN, Radbremse, Magazin, Falten, Klingen, Flieger, Drache, kranichZiel, trifftPanzer, streift } from './ori.js';
 import { Oribild } from './oribild.js';
 import { TRIO } from './heldenkonfig.js';
 import { GRENZE } from './plan.js';
@@ -182,8 +182,9 @@ export function baueOri(c) {
   // ---------- Auswahl: E tippen faltet, E halten wählt, 1 bis 3 wählen direkt
   function waehle(f) { if (f && f !== form) { form = f; knister(2, 0.12); ton('triangle', 660, 700, 0.05, 0.07); } }
   bild.klick = (f) => { klick = f; };
+  const radbremse = new Radbremse();
   function auswahl(dt, darf) {
-    const kraft = eingabe.war('kraft'), haelt = eingabe.haeltKraft(), jetzt = ['Digit1', 'Digit2', 'Digit3'].filter((t) => eingabe.tasten.has(t)).join(); eingabe.war('waffe1'); eingabe.war('waffe2'); const rad = eingabe.war('waffeRad');
+    const kraft = eingabe.war('kraft'), haelt = eingabe.haeltKraft(), jetzt = ['Digit1', 'Digit2', 'Digit3'].filter((t) => eingabe.tasten.has(t)).join(); eingabe.war('waffe1'); eingabe.war('waffe2'); const rad = radbremse.schritt(dt, eingabe.war('waffeRad'));
     if (!darf) { kraftUhr = -1; offen = false; tasten = jetzt; eingabe.zoomF = 1; return; }
     if (klick) { waehle(klick); klick = null; if (handy) { offen = false; kraftUhr = -1; falteForm(); return; } }
     if (jetzt && jetzt !== tasten) { waehle(FORMEN[+jetzt.split(',').pop().slice(5) - 1]); if (!offen) anzeige.hinweis(NAMEN[form][0], 0.8); } tasten = jetzt;

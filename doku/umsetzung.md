@@ -257,6 +257,7 @@ Grundlage ist Justins Konzept in [hud.md](hud.md). Die Spielregeln sind unverän
 
 - Nach Vorgabe: 225 Leben; Klinge 38 Schaden, 4/s, 18 Stück, 1,25 s Nachladen, 110 m/s, Kopf × 1,75; drei Treffer falten vier Sekunden (+15 %); Unfold 20 je Klinge, höchstens 5 Treffer je Ziel, 5 s; Flieger 2,5 s, 16 m/s, 9 s, 25 % Schutz, 65 an gefalteten Zielen; Formen teilen sich 10 s; Kranich 3 × 25 und 4 s Enthüllung, Fuchs 5 s und 80, Schildkröte 400 Schild und 4 s; Fächer 40 oder 70; Drache 6 s, 110/s, 4 m breit, höchstens 550 je Ziel, Schluss 100. Unfold trifft Schildträger von hinten.
 - Eigene Startwerte, noch nicht von Menschen ausbalanciert: Klingen stecken 14 s (höchstens 36), angefangene Faltlinien verfallen nach 6 s, Unfold auf gefaltete Ziele +12 und 0,35 s Halt, Schildkrötensplitter 70, Fächer auf Bosse +30, Senbazuru braucht 1.900 Schaden. Rückkehrende Klingen gehen durch Wände. Beim Drachen sind die Hände belegt, laufen geht.
+- Formwahl mit Mausrad oder Trackpad: höchstens eine Form je 0,6 s (`ORI.formen.rad`; Justin 30.12.: „viel langsamer“).
 - Kamera beim Flug hinter dem Papierflieger, in den Einstellungen auf Ego umstellbar. In engen Lücken bleibt Ori geduckt, bis über ihm Platz ist.
 - Zierkraniche um den Drachen: 24 (niedrig) bis 120 (hoch). Treffer und Drache sind auf jeder Stufe gleich.
 - `modelle.js` übernimmt jetzt Shape Keys (Handhaltungen). `gefecht.lockt` ist ein allgemeines, bewegliches Scheinziel.
