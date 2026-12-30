@@ -44,7 +44,7 @@ r = await s.evaluate(() => { const S = __spiel, L = S.gefecht.stelleAuf('trooper
 pruef('Nägel treffen Roboter', r.l < r.l0, JSON.stringify(r)); await bild('02_schuss');
 // Geräte: neben dem Trooper, jedes einmal gesetzt
 for (const [i, a] of ['medi', 'buddy', 'bumper', 'dome'].entries()) {
-  r = await s.evaluate(([a]) => { const S = __spiel, k = S.spieler.k; if (__g.leben > 0) schau(__g.k.x, 0, __g.k.z); S.spieler.gier += 0.6; S.spieler.nick = -0.45; P().geraete.wahl = a; druck('kraft'); laufe(0.05, { tasten: ['KeyE'] }); laufe(1); return { da: P().geraete.liste.map((g) => g.art), hin: document.getElementById('hinweis').textContent }; }, [a]);
+  r = await s.evaluate(([a]) => { const S = __spiel, k = S.spieler.k; if (__g.leben > 0) schau(__g.k.x, 0, __g.k.z); S.spieler.gier += 0.6; S.spieler.nick = -0.45; P().geraete.wahl = a; for (let i = 0; i < 8 && !P().geraete.liste.some((g) => g.art === a); i++) { S.spieler.gier += i * 0.8; druck('kraft'); laufe(0.05, { tasten: ['KeyE'] }); laufe(0.1); } laufe(0.9); return { da: P().geraete.liste.map((g) => g.art), hin: document.getElementById('hinweis').textContent }; }, [a]);
   pruef(`${a} gebaut`, r.da.includes(a) && r.da.length <= 2, JSON.stringify(r)); if (a === 'buddy') { await s.evaluate(() => { __g.leben = 900; laufe(1.2); schau(P().geraete.liste[1].x, 0.4, P().geraete.liste[1].z); }); await bild('03_buddy_medi'); }
 }
 r = await s.evaluate(() => { const q = P().geraete.liste.find((g) => g.art === 'bumper'); if (q) P().geraete.zurueck(q.id, true); const d = P().geraete.liste.find((g) => g.art === 'dome'); schau(d.x, d.y + 0.3, d.z); laufe(0.3); P().geraete.treffe(d.id, 150); const v = d.leben; laufe(0.5, { feuer: true }); return { v, n: d.leben, modul: P().bau.teil.modul }; });

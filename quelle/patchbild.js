@@ -152,7 +152,7 @@ export class Patchbild {
   schritt(dt, z) {
     this.zeit += dt; const t = this.zeit, M = z.bau.aktiv, W = this.waffe, k = z.kamera;
     this.kick = Math.max(0, this.kick - dt * 14); this.blitz = Math.max(0, this.blitz - dt * 16);
-    this.nah.visible = this.an && !M; this.mechNah.visible = this.an && M && this.schuss.gelenk.visible;
+    this.schuss.lcdSichtbar(false); this.nah.visible = this.an && !M; this.mechNah.visible = this.an && M && this.schuss.gelenk.visible;
     if (W) {
       const T = W.teil, f = z.nagler.fortschritt, g = (a, b) => { const q = klemm((f - a) / (b - a)); return q * q * (3 - 2 * q); }, raus = f > 0 ? g(0.06, 0.3) * (1 - g(0.5, 0.78)) : 0;
       if (T.schlitten) T.schlitten.position.x = this.schlittenX - 0.03 * this.kick - (f > 0.82 && f < 0.95 ? 0.03 : 0); if (T.magazin) { T.magazin.position.y = this.magY - raus * 0.34; T.magazin.visible = raus < 0.93; } if (T.hand_l) T.hand_l.position.y = -raus * 0.3;
