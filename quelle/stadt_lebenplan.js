@@ -14,14 +14,14 @@ const LADEN = { station: 0.8, riverside: 0.8, downtown: 0.5, heights: 0.3, depot
 
 // haeuser with { art, x, z, a, s }, breite(h) in metres, viertel(x, z), frei(x, z): may something stand there, boden(x, z)
 export function stadtleben(haeuser, breite, viertel, frei, boden) {
-  const r = lcg(8123), dinge = [], markisen = [];
+  const r = lcg(8123), r2 = lcg(5151), dinge = [], markisen = [];
   for (const h of haeuser) {
     const c = Math.cos(h.a), s = Math.sin(h.a), w = breite(h), P = (u, v) => [h.x + c * u + s * v, h.z - s * u + c * v];
     const [mx, mz] = P(w / 2, 1), q = viertel(mx, mz), sorten = SORTEN[q];
     if (!sorten || w < 5 || !frei(mx, mz)) continue;
     if (h.art[0] === 'z' && r() < (LADEN[q] || 0)) markisen.push({ x: P(w / 2, 0)[0], z: P(w / 2, 0)[1], y: h.y, a: h.a, b: Math.min(w - 1.2, 7), farbe: r() * 3 | 0 });
     // on the stoops of The Heights: flower pots on the steps, now and then a cat
-    if (q === 'heights' && h.art[0] === 'b') for (const [u, stufe] of [[0.55, 2], [1.8, 4], [1.8, 1]]) if (r() < 0.5) { const [x, z] = P(u, 0.95 + stufe * 0.3); dinge.push({ art: stufe === 1 && r() < 0.3 ? 'katze' : 'topf', x, z, a: h.a, y: h.y + 1.5 - stufe * 0.2 }); }
+    if (q === 'heights' && h.art[0] === 'b') for (const [u, stufe] of [[0.55, 2], [1.8, 4], [1.8, 1]]) if (r2() < 0.5) { const [x, z] = P(u, 0.95 + stufe * 0.3); dinge.push({ art: stufe === 1 && r2() < 0.3 ? 'katze' : 'topf', x, z, a: h.a, y: h.y + 1.5 - stufe * 0.2 }); }
     for (let u = 1.6 + r() * 2; u < w - 1.4; u += 2.4 + r() * 2.2) {
       const art = sorten[r() * sorten.length | 0], [bw, bd] = MASS[art]; if (u + bw / 2 > w - 0.4) continue;
       // house doors stay clear (brownstones: the stoop on the left)
