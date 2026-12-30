@@ -4,6 +4,8 @@ Maßstab für alle menschlichen Helden (Justin, 15:07). Stand: Umbau mit Maske i
 
 Maßgeblich ist die [Character Design Bible](../vorgaben/character-design-bible.md). „Lesart“ und „Vorschlag“ hat Justin nicht bestätigt. „Heute“ beschreibt den Code vom 30.12.2026.
 
+**Neu, Justin, 30.12., 16:16: Character Art Direction 3.0.** Sie geht bei Maßen, Farben, Gesicht, Helm, Falten, Maske und Budget vor. Die vorhandene Figur bleibt Grundlage. Umbau nach dem Upload.
+
 ## Identität und Hintergrund
 Jonas Keller, 31, Feuerwehrmann der Station 9. Verweigert den Befehl, Eingeschlossene aufzugeben, und erwacht, als seine Axt an einer Stahltür weiß glüht. Biografie: [Helden](../helden.md). Nicht bestätigt: ob seine Schwester Sophie in der Geschichte bleibt ([LORE_BIBLE](../story/LORE_BIBLE.md)).
 
@@ -14,7 +16,7 @@ Sarkastisch, beschützend, erfahren. Witzelt in Gefahr, bittet schlecht um Hilfe
 Damage. Wechsel zwischen Fern- und Nahkampf über die Hitze. Zahlen: `quelle/funke.js`, `quelle/axt.js`.
 
 ## Körpergröße und Proportionen
-180 cm. Athletisch, breite Schultern, kräftiger Nacken und Unterarme. Ballast bleibt sichtbar massiver. Kollision heute 1,80 m, Augen 1,72 m.
+180 cm ohne Helm, 186–189 cm mit Helm, sieben Kopfhöhen, betonte V-Form: Schultern breiter, Taille schmaler, Kopf, Hände und Unterarme größer. Athletisch, breite Schultern, kräftiger Nacken und Unterarme. Ballast bleibt sichtbar massiver. Kollision heute 1,80 m, Augen 1,72 m.
 
 ## Primäre Formen
 Rechtecke; Umriss als umgekehrtes Dreieck.
@@ -23,7 +25,7 @@ Rechtecke; Umriss als umgekehrtes Dreieck.
 Kreise: Filter, Manometer, Druckflaschen, Helmplakette.
 
 ## Gesicht
-Kantiger Kiefer, schmalere stahlblaue Augen, dunkle Brauen, Narbe an einer Braue, Dreitagebart, Ruß. Mund und Nase bedeckt die Atemschutzmaske; sie bleibt (Lesart, Abschnitt 18 der Character Design Bible nennt sie nicht). In ruhigen Szenen abnehmbar.
+Kantiger Kiefer, größere Augen in Petrol oder Türkis, kräftigere gezeichnete Brauen, Narbe an einer Braue, Dreitagebart, Ruß. Mund und Nase bedeckt die Atemschutzmaske; sie bleibt (Lesart, Abschnitt 18 der Character Design Bible nennt sie nicht). Zustände der Maske: am Hals beim Erkunden und im Gespräch, hochgezogen im Kampf, aktiv im Rauch, glühend in der Ultimate.
 
 ## Haare
 Dunkelbraun mit Kastanienton, größere modellierte Strähnen, einzelne auf der Stirn.
@@ -35,7 +37,7 @@ Schwere orange Einsatzjacke mit hohem Kragen, verstärkten Ellenbogen, Druckknö
 Rauheit je Material: [Character Design Bible](../vorgaben/character-design-bible.md), Abschnitt 12. Schutzstoff und Reflexstreifen müssen sich deutlich unterscheiden. **Farbtexturen nicht ändern**, bis der Charaktershader steht (Bitte des Art Directors, [Charaktershader](../art/charaktershader.md)). Danach entfallen darin gemaltes Licht, Lichtkanten, Raster und Schraffur; Pinselstriche, Ruß und Abrieb bleiben.
 
 ## Farbpalette
-Werte in der Vorgabe, Abschnitt 7. Leitfarben: Orange `#D95020`, Marineblau `#172238`, Helmrot `#B72930`, Glutgold `#FFD574`.
+Grundfarben nach 3.0: Jacke `#EE792A`, Hose `#343D5C`, Helm `#C83840`, Iris innen `#4DA8B4`. Ältere Werte in der Vorgabe, Abschnitt 7, gelten nur, wo 3.0 nichts sagt.
 
 ## Ausrüstung
 Maske mit zwei Seitenfiltern und Schlauch, Druckflaschen, Axt am Rücken, Funkgerät, Karabiner mit Seil, Namensschild.
@@ -59,7 +61,7 @@ Handschuhe, Streifen, Armbänder, Verschlüsse, Nummern und Waffe müssen mit de
 Einzelteile ohne Haut: `rumpf`, `kopf`, `maske`, `arm_l/r`, `bein_l/r`, `axt`, `waffe`, `muendung`. Keine einzeln beweglichen Finger, keine Gelenke an Ellenbogen und Knie. **Das begrenzt Mimik und Greifen** und muss vor den P2-Bewegungen geklärt werden (Vorschlag: Skelett wie bei Ori).
 
 ## Technische Budgets
-Ziel 55.000–80.000 Dreiecke. Heute rund 38.000 (`modelle/helden.glb`).
+Ziel 69.000 Dreiecke, Stufen 41.400, 20.700, 8.280, 3.450. Vorschlag: leichte Fassung im ersten Download, volle Figur lädt nach. Heute rund 38.000 (`modelle/helden.glb`).
 
 ## Unverzichtbare Merkmale
 Helm, orangefarbene Schutzkleidung, Axt, Brille; dazu die Maske (Lesart).
