@@ -16,14 +16,14 @@ const srv = http.createServer((q, a) => {
   a.setHeader('content-type', typ[path.extname(p)] || 'application/octet-stream'); fs.createReadStream(p).pipe(a);
 }).listen(0);
 const bilder = !!process.env.BILDER, b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const s = await b.newPage({ viewport: { width: 1280, height: 720 } }), fehler = [];
+const s = await b.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: +process.env.SCHARF || 1 }), fehler = [];
 s.on('pageerror', (e) => fehler.push('Seite: ' + e.message + ' ' + (e.stack || '').split('\n').slice(1, 3).join(' ')));
 s.on('console', (m) => { if (m.type() === 'error' && !/404|Failed to load resource/.test(m.text())) fehler.push('Konsole: ' + m.text().slice(0, 600)); });
 await s.addInitScript(() => {
   const echt = window.requestAnimationFrame.bind(window), jetzt = performance.now.bind(performance); window.__raf = null; window.__uhr = null;
   window.requestAnimationFrame = (f) => { if (window.__uhr === null) return echt(f); window.__raf = f; return 1; }; performance.now = () => (window.__uhr === null ? jetzt() : window.__uhr);
 });
-await s.goto(`http://localhost:${srv.address().port}/?auto=1&held=chalk&stufe=${process.env.STUFE || 'mittel'}&stadt=brooklyn&modus=frei`);
+await s.goto(`http://localhost:${srv.address().port}/?auto=1&held=chalk&stufe=${process.env.STUFE || 'mittel'}&stadt=brooklyn&modus=frei&probe=1`);
 await s.waitForFunction('window.__bereit === true', null, { timeout: 240000 });
 await s.evaluate(() => {
   window.__uhr = performance.now(); const S = window.__spiel, m = S.bild.zeichne; window.__malen = false; S.bild.zeichne = function (...a) { if (window.__malen) return m.apply(this, a); }; S.bild.schlag = () => {};
@@ -40,6 +40,22 @@ fs.mkdirSync(path.join(wurzel, 'tests/bilder'), { recursive: true });
 let schlecht = 0, r; const pruef = (was, ok, mehr = '') => { if (!ok) schlecht++; console.log(ok ? 'ok  ' : 'FEHL', was, typeof mehr === 'string' ? mehr : JSON.stringify(mehr)); };
 await s.evaluate(() => { laufe(0.5); const S = __spiel, k = S.spieler.k; window.__ort = [k.x, k.z, S.spieler.gier]; neu(); });
 
+if (process.argv[2] === 'doodlebilder') {   // nur Bilder von Doodle im Gefecht
+  await s.waitForFunction('C().ansicht.doodleBild.fertig', null, { timeout: 30000, polling: 200 });
+  const __stell = `{ const d = C().doodle, g = d.gier, f = 7.5, q = 5.2; __spiel.spieler.setzeOrt(d.x - Math.sin(g) * f + Math.cos(g) * q, d.z - Math.cos(g) * f - Math.sin(g) * q, 0); schau(d.x, d.y + 2.3 + (d.phase === 'stampf' ? 1 : 0), d.z); }`;
+  await s.evaluate(() => { neu(); C().laden(); druck('super'); laufe(0.75); }); await bild('doodle_1'); await s.evaluate(() => laufe(0.9)); await bild('doodle_2'); await s.evaluate(() => laufe(0.9)); await bild('doodle_3');
+  await s.evaluate(() => { const S = __spiel; S.gefecht.stelleAuf(['trooper', 'trooper', 'trooper', 'trooper', 'bulwark'], { weit: 15 }); for (const g of S.gefecht.schlacht.gegner) g.leben = g.max = 900; let n = 0; while (n++ < 500 && !(C().doodle && C().doodle.phase === 'schlag' && C().doodle.t > 0.4)) { const d = C().doodle; if (d) schau(d.x, d.y + 2.4, d.z); laufe(1 / 60); } }); await bild('doodle_4', __stell);
+  await s.evaluate(() => { let n = 0; const S_ = __spiel; while (n++ < 700 && C().doodle && !(C().doodle.phase === 'stampf' && C().doodle.t > 0.6)) { const d = C().doodle; schau(d.x, d.y + 2.4, d.z); S_.gefecht.held.leben = 250; laufe(1 / 60); } }); await bild('doodle_5', __stell);
+  await s.evaluate(() => { let n = 0; while (n++ < 1200 && C().doodle && !(C().doodle.phase === 'ende' && C().doodle.t > 0.35)) { const d = C().doodle; schau(d.x, d.y + 2, d.z); laufe(1 / 60); } }); await bild('doodle_6'); for (const f of new Set(fehler)) console.log('!!', f); await b.close(); srv.close(); process.exit();
+}
+if (process.argv[2] === 'ego') {   // nur Bilder: Ego-Sicht, Nachladen, Warten (gehört nicht zur Probe)
+  await s.waitForFunction('C().ansicht.ego.fertig', null, { timeout: 30000, polling: 200 }); await bild('ego_0', 'laufe(0.3)');
+  await s.evaluate(() => { C().waffe.zahl = 9; C().waffe.lade(); }); let v = 0; for (const f of [0.17, 0.3, 0.6, 0.76]) { await bild('ego_lade_' + f, `laufe(${(f - v) * 1.4})`); v = f; }
+await b.close(); srv.close(); process.exit();
+}
+if (process.argv[2] === 'warten') {   // nur Bilder: er malt beim Warten ein Männchen
+  await s.waitForFunction('C().ansicht.ego.fertig', null, { timeout: 30000, polling: 200 }); await s.evaluate(() => { neu(); laufe(8.2); }); await bild('ego_malt'); await s.evaluate(() => { let n = 0; while (n++ < 700 && C().ansicht.maennchen.phase !== 'lebt') laufe(1 / 60); laufe(0.4); }); await bild('ego_lebt'); await s.evaluate(() => { neu(); C().laden(0.6); }); await bild('ulti_60'); await s.evaluate(() => { C().laden(); laufe(1); }); await bild('ulti_voll'); await s.evaluate(() => { druck('super'); laufe(5); }); await bild('ulti_da'); for (const x of new Set(fehler)) console.log('!!', x); await b.close(); srv.close(); process.exit();
+}
 const FORM = { linie: [[-110, 6], [115, -8]], kreis: Array.from({ length: 15 }, (_, i) => [Math.cos(i * 0.43) * 85 - 85, Math.sin(i * 0.43) * 78]), dreieck: [[0, 0], [95, 150], [-92, 158], [6, 8]], stern: [[0, 0], [52, 160], [-82, 62], [84, 58], [-50, 164], [4, 6]] };
 // mit der echten rechten Maustaste malen; bis: 'halb' lässt die Taste gedrückt
 async function male(form, bis) {

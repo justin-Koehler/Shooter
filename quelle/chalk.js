@@ -13,7 +13,7 @@ export const CHALK = {
     linie: { name: 'WALL', kurz: 'Cover', kosten: 30, dauer: 7, leben: 450, breit: 4, hoch: 2.5, dick: 0.34, weit: 8, notweit: 4 },
     kreis: { name: 'BUBBLE', kurz: 'Shield', kosten: 45, dauer: 5, leben: 500, radius: 3.5, weit: 6, notweit: 0 },
     dreieck: { name: 'BOUNCE', kurz: 'Jump pad', kosten: 20, dauer: 12, hoehe: 9, benutzungen: 3, radius: 0.95, weit: 7, notweit: 3 },
-    stern: { name: 'POP', kurz: 'Trap', kosten: 35, dauer: 15, scharf: 0.7, radius: 3, schaden: 120, ausloeser: 1.5, weit: 22, notweit: 9 },
+    stern: { name: 'POP', kurz: 'Trap', kosten: 35, dauer: 15, scharf: 0.7, radius: 3, schaden: 120, ausloeser: 1.5, zuender: 0.28, weit: 22, notweit: 9 },
   },
   aufbau: 0.22,
 };

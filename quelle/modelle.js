@@ -96,6 +96,12 @@ export async function ladeGlb(quelle) {
   return out;
 }
 
+// Modell mit gemalten Texturen: die Teile bleiben, wie sie in der Datei stehen, samt Material { name: Mesh }.
+export async function ladeBemalt(bytes) {
+  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '');
+  return Object.fromEntries([...gltf.scene.children].map((o) => [o.name, o]));
+}
+
 // Bewegliches Modell als Object3D-Baum; mat(art) liefert das Material.
 export function alsObjekt(modell, mat) {
   const o = new THREE.Group();
