@@ -5,7 +5,7 @@ export class Held {
   constructor() { this.max = 100; this.ausdauerMax = 100; this.ruestung = 1; this.panzerMax = 0; this.mass = 1; this.schwer = NORMAL; this.neu(); }
   // Werte des gewählten Helden übernehmen (siehe helden.js)
   setze(def) { this.max = def.leben; this.ruestung = def.ruestung; this.panzerMax = def.panzer || 0; this.mass = def.mass || 1; this.neu(); }
-  neu() { this.leben = this.max; this.panzer = this.panzerMax; this.ruhe = 0; this.tot = false; this.ausdauer = this.ausdauerMax; this.schutz = 0; this.atem = 0; this.erschoepft = false; this.block = false; this.geblockt = false; this.faktor = 1; }
+  neu() { this.leben = this.max; this.panzer = this.panzerMax; this.ruhe = 0; this.tot = false; this.ausdauer = this.ausdauerMax; this.schutz = 0; this.schildPunkte = 0; this.atem = 0; this.erschoepft = false; this.block = false; this.geblockt = false; this.faktor = 1; }
   // Liefert, ob der Treffer zählt (im Ausweichen nicht). vonVorn: kommt der Treffer aus Blickrichtung?
   // Mit erhobenem Schild (block) schluckt ein Treffer von vorn Ausdauer statt Leben – bis die Ausdauer bricht.
   schaden(w, vonVorn = false) {

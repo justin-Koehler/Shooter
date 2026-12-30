@@ -171,3 +171,14 @@ test('Brooklyn: Hakenösen halten, sind erreichbar; Pflichtwege sind frei', () =
   let gut = 0; for (const p of P.haken) { if (P.punkte.some((q) => { const d = Math.hypot(p.x - q.x, p.y - 2.1, p.z - q.z); return d > 2 && d < 20 && r.sicht(q.x, 2.1, q.z, p.x, p.y, p.z); })) gut++; }
   assert.ok(gut >= P.haken.length * 0.8, `${gut} von ${P.haken.length}`);
 });
+
+test('Im Spiel: der Bremsschild macht nicht unverwundbar, sondern schluckt Treffer, leert sich und lädt die Trägheit', async () => {
+  const stumm = () => new Proxy(function () {}, { get: (z, n) => (n === Symbol.toPrimitive ? () => 0 : n in z && n !== 'name' && n !== 'length' ? z[n] : (z[n] = stumm())), set: (z, n, w) => { z[n] = w; return true; }, apply: () => stumm() });
+  const THREE = await import('three'), { baueBallast } = await import('../quelle/ballastspiel.js'), held = new Held(); held.max = held.leben = 450;
+  const c = Object.assign(stumm(), { held, scene: new THREE.Scene(), kamera: new THREE.PerspectiveCamera(), haken: [], handy: false, spieler: { k: { x: 0, y: 0, z: 0, vy: 0, boden: true, r: 0.5, h: 2 }, gier: 0, beben: 0 } });
+  const alt = globalThis.document; globalThis.document = { createElement: () => stumm(), getElementById: () => stumm() }; let B; try { B = baueBallast(c); B.neu(true); } finally { if (alt) globalThis.document = alt; else delete globalThis.document; }
+  B.b.vz = -14; B.b.schritt(1 / 60, { bremse: true, boden: true }); assert.ok(B.b.schild, 'die Notbremsung gibt einen Schild');
+  const voll = B.b.schild.punkte; B.anzeige(); assert.equal(held.schildPunkte, voll); assert.equal(held.schutz, 0, 'kein Schutz vor allem');
+  held.schaden(50); B.anzeige(); assert.ok(held.schildPunkte < voll); assert.equal(held.leben, 450); assert.ok(B.b.rad.traegheit, 'abgefangener Schaden rastet das Schwungrad ein');
+  for (let i = 0; i < 20; i++) { held.schaden(50); B.anzeige(); } assert.equal(held.schildPunkte, 0); assert.ok(held.leben < 450, 'danach geht es ans Leben');
+});

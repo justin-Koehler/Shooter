@@ -160,14 +160,14 @@ export class Anzeige {
   }
 
   leben(held) {
-    const pm = held.panzerMax || 0, voll = held.max + pm, p = Math.max(0, held.panzer || 0), sch = Math.max(0, held.schutz || 0), alles = held.leben + p, f = (w) => (Math.max(0, Math.min(1, w)) * 100).toFixed(1) + '%';
+    const pm = held.panzerMax || 0, voll = held.max + pm, p = Math.max(0, held.panzer || 0), sch = Math.max(0, held.schutz || 0, held.schildPunkte || 0), alles = held.leben + p, f = (w) => (Math.max(0, Math.min(1, w)) * 100).toFixed(1) + '%';
     if (this.alt.alles > 0 && alles - this.alt.alles > voll * 0.04 && !this.alt.war0) { this.geheilt(this.alt.alles / voll, alles / voll); if (this.beiHeil) this.beiHeil(); }
     if (alles < this.alt.alles) this.ruhe.regung();
     this.alt.war0 = held.tot; this.alt.alles = alles; this.anteil = alles / voll;
     const au = Math.round(held.ausdauer / held.ausdauerMax * 100);
     if (this.alt.ausdauer !== au) { this.alt.ausdauer = au; this.e.ausdauer.firstChild.style.width = au + '%'; }
     if (this.alt.leer !== held.erschoepft) { this.alt.leer = held.erschoepft; this.e.ausdauer.classList.toggle('leer', held.erschoepft); }
-    // cream health, then golden armour, then turquoise passing shields (held.schutz) in one bar; the lost part stays red for a moment (CSS)
+    // cream health, then golden armour, then turquoise passing shields (held.schildPunkte, Ballast) in one bar; the lost part stays red for a moment (CSS)
     const z = Math.ceil(alles + sch), key = z + '|' + Math.ceil(p) + '|' + voll;
     if (this.alt.leben === key) return;
     this.alt.leben = key;

@@ -128,7 +128,7 @@ export function baueBallast(c) {
       motor(false);
       if (grund === 'pause') return;
       b.abbruch(); ziel = zug = null; spieler.fovPlus = 0;
-      held.schutz = 0; if (grund === 'wechsel') { held.schirm = null; bild.zeige(false); }
+      held.schildPunkte = 0; if (grund === 'wechsel') { held.schirm = null; bild.zeige(false); }
     },
     bewege(dt, vor, seit, extra) {
       const g = b.stossend ? extra && extra.filter((x) => !(x.robot && x.klein)) : extra;
@@ -173,7 +173,7 @@ export function baueBallast(c) {
       bild.schritt(dt, b, kamera, spieler, ziel, zug, held.leben / held.max, !da.some((g) => Math.hypot(g.k.x - k.x, g.k.z - k.z) < 30));
     },
     anzeige() {
-      held.schutz = b.schild ? b.schild.punkte : 0;   // turquoise part of the life bar
+      held.schildPunkte = b.schild ? b.schild.punkte : 0;   // turquoise part of the life bar; held.schutz would make him invulnerable
       const kmh = Math.round(b.tempo * 3.6), B = BALLAST, da = RAEDER.filter((r) => b.rad[r]).length + (b.rad.antrieb ? 0 : b.antrieb * 0.99);
       return {
         munition: { zahl: kmh, einheit: ' KM/H', hitze: Math.min(1, b.tempo / B.lauf.max), marke: B.ramme.ab / B.lauf.max, stufe: b.aktiv ? 'weiss' : b.tempo >= B.ramme.ab ? 'heiss' : b.tempo > B.ramme.ab * 0.6 ? 'warm' : 'kalt' },
