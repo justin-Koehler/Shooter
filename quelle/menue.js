@@ -94,6 +94,7 @@ export class Menue {
 
   // Texte im Hauptmenü
   haupt(d) {
+    if ($('i-offen')) { $('i-offen').textContent = d.offen || ''; $('b-offen').style.display = d.offen ? '' : 'none'; $('b-offen-neu').classList.toggle('haupt', !d.offen); }
     if ($('i-kampagne')) $('i-kampagne').textContent = d.kampagne;
     if ($('i-lockdown') && d.lockdown) $('i-lockdown').textContent = d.lockdown;
     if ($('b-lockdown-neu')) $('b-lockdown-neu').style.display = d.gesichert ? '' : 'none';

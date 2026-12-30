@@ -118,3 +118,12 @@ Zum Ansehen hält `?fx=schlag`, `?fx=tempo`, `?fx=hieb` oder `?fx=puls` den Effe
 - `anzeige.bossAuftritt(boss, kurz)` zeigt das Banner (1,45 s, kurz 0,75 s) und gibt die Dauer zurück. `anzeige.boss(boss)`: eine Platte je Phase nach `boss.grenzen`. Neuer Boss: Bild und Zeichen in `quelle/hudboss.js`.
 - Bilder aller HUD-Zustände: `node werkzeuge/hudbilder.mjs <ordner> [namen]`.
 - Bilder aller Anzeigen und Menüs: `node werkzeuge/designbilder.mjs <ordner> [namen]`.
+
+## Licht, Schatten und Material der Umgebung (Environment Review, 30.12. 14:29)
+- Stadtschatten: `brooklynlicht.js` zeichnet eine feste Karte um die Kamera und neu, sobald sie sich weit genug entfernt. Nach jedem Versetzen der Sonne deren Matrizen von Hand auffrischen, die Szene tut es nicht mehr selbst.
+- Bewegtes (`wanderschatten.js`): zweite kleine Karte um den Spieler, Stufen mittel und hoch. Jedes Kind der Szene außer der Stadt wirft dort Schatten (mit `castShadow`). Bewegliches innerhalb der Stadt bekommt `userData.wandert = true`.
+- Wolkenschatten: `WOLKENSCHATTEN` in `comic.js`. Es zählt immer der dunkelste der drei Schatten, sie addieren sich nicht.
+- Boden (`bodenfeld.js`): Abstand zum nächsten Haus, Stahl darüber und Geländehöhe für die ganze Karte. Daraus kommen dunkle Hausfüße, warmes Licht vor besonnten Wänden, Türkis unter der Hochbahn. `kontakt()` legt weiche violette Flecken um alles Kleine, ein Zeichenaufruf.
+- `cRueck` und `cSchein` (nur mit `COMIC_RUECK`): Licht von Nachbarflächen, das erste nur in der Sonne, das zweite immer.
+- Verdeckung ist blauviolett, nie grau. Konturen (`tinte()`): Figuren rund 2 px, Architektur unter 1, Ferne keine; vorstehende Kanten von Dingen werden heller statt dunkler.
+- Stahl: Fasenfarben (hellere Petroltöne) blättern an Kanten ab, Rost nur wo Wasser läuft, jeder Träger etwas anders.

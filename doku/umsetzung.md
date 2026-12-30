@@ -1,5 +1,19 @@
 # Stand der Umsetzung
 
+## Offene Welt, erster Prototyp · 30.12.2026
+
+Vorgabe: [open-world-konzept.md](open-world-konzept.md). Öffnen: Hauptmenü, „Continue“ oder „New Game“; direkt mit `?stadt=brooklyn&karte=gross&modus=offen&auto=1`.
+
+| Bereich | Gebaut | Fehlt |
+|---|---|---|
+| Missionen | 01 First Response, 02 Seven Seconds, 03 Lockdown, zwei Nebenmissionen, Start bei der Person mit [F], Checkpoints, Abbruch, Wiederholen an der Ermittlungswand | 04 bis 20 stehen auf der Karte als „Not open yet“. Persönliche Heldenmissionen, Freischalten der Helden durch Missionen (bisher sind alle fünf da, sobald die Stadt offen ist) |
+| Heldenwechsel | TAB-Rad, Kameraflug, kleine Szene je Held, Wechsel über Funk an sicheren Orten | Button, Wick, GL!TCH |
+| Zwischen den Missionen | 13 Einsätze, drei Rennen, neun Comicseiten, AEGIS ALERT 0 bis 5, Vertrauen in drei Vierteln | Basketball, Bowling und die übrigen Freizeitideen, Weltbosse |
+| Brooklyn Alive | Kaffeewagen, Metro 9 auf Säulen und im Funk, Bänke am Wasser mit Besuch, Karussell (reparieren, mitfahren), Fahrt mit der Hochbahn von Station 9 bis Riverside, Helden draußen je nach Tageszeit | Mehr Gespräche mit Passanten, begehbare Läden, Grand Avenue als belebter Teil |
+| Stadt im Wandel | Himmel und Verkehr je Abschnitt der Geschichte (ruhig, Katastrophe, Besatzung) | Sichtbare Schäden und Wiederaufbau |
+
+Dateien: `offenplan.js` (alle Daten), `offenwelt.js` (Regeln), `offenmissionen.js`, `offenspiel.js` (Ablauf), `offenleben.js` (Alltag), `offenbild.js`, `offenkarte.js`, `heldenwechsel.js`, `karussell.js`, `fahrt.js`, `offen.css`; Tests `tests/offenwelt.test.mjs`. Geprüft mit einem Automaten und Bildern im Browser, nie von einem Menschen gespielt. Lockdown wurde in der offenen Welt bis Schritt 8 und ab dem letzten Schritt geprüft, nicht am Stück. Bildrate auf echter Hardware nicht gemessen.
+
 ## Lückenliste zur 15-Minuten-Erfahrung · 30.12.2026, 10:20
 
 Ziel und Tabelle stehen in [qualitaetsziel.md](qualitaetsziel.md). Bewertet ist der zusammengeführte Stand vom 30.12.2026, 10:20 (Branch `claude/project-thread-6wvnrm`). „Fertig“ heißt hier erst: gebaut, geprüft und von Menschen gespielt. Das trifft bisher auf keine Zeile zu.
