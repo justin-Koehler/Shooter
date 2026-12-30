@@ -12,7 +12,7 @@ export class Bruchklang {
     const strom = this._nah([...bruch.kabel, ...bruch.wasser.filter((w) => w.strom)], held);
     if (strom > 0.03 && U.strom <= 0) { U.strom = 0.04 + Math.random() * 0.16; const v = 0.8 + Math.random() * 0.5; K._stoss(0.03 + Math.random() * 0.05, 3400 * v, 0.2 * strom, 'highpass', 0); K._ton('sawtooth', 120 * v, 100, 0.07, 0.07 * strom); }
     const alarm = this._nah(bruch.autos.filter((q) => q.alarm > 0), held);
-    if (alarm > 0.02 && U.alarm <= 0) { U.alarm = 0.385; this.hoch = !this.hoch; K._ton('square', this.hoch ? 880 : 660, this.hoch ? 860 : 650, 0.3, 0.055 * alarm); }
+    if (alarm > 0.02 && U.alarm <= 0) { U.alarm = 0.385; this.hoch = !this.hoch; K._ton('square', this.hoch ? 880 : 660, this.hoch ? 860 : 650, 0.3, 0.17 * alarm); }
     // was am Boden aufschlägt, klingt nach Größe: Dosen ticken, Bretter klopfen, Blech poltert
     for (const s of stuecke) {
       const vy = s.k ? (s.k.y - (s.tonY ?? s.k.y)) / dt : s.v.y; if (s.k) s.tonY = s.k.y; const alt = s.tonV; s.tonV = vy; if (!(alt < -1.6 && vy > -0.4) || U.prall > 0) continue;

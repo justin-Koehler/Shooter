@@ -17,7 +17,7 @@ export const ARTEN = {
   loescher: { leben: 26, ab: 0.7, druck: true, stoffe: ['metall'] },
   stromkasten: { leben: 90, ab: 0.6, bleibt: true, strom: true, stoffe: ['metall', 'elektro'] },
   laterne: { leben: 150, ab: 0.6, f: { schuss: 0.6 }, strom: true, stoffe: ['metall', 'glas'] },
-  holztuer: { leben: 130, bilder: [0.86, 0.55, 0.25], f: { schuss: 0.6, axt: 3 }, brennbar: true, stoffe: ['holz'] },
+  holztuer: { leben: 130, bilder: [0.86, 0.55, 0.25], f: { schuss: 0.6, axt: 0.75 }, brennbar: true, stoffe: ['holz'] },
   schaufenster: { leben: 34, ab: 0.9, stoffe: ['glas'] },
   metalltuer: { schmilzt: 100, bilder: [0.92, 0.6, 0.25], stoffe: ['metall'] },
   lager: { fest: true },
@@ -147,14 +147,18 @@ export class Bruch {
   _alle(fn) { for (const o of this.liste) if (o.stufe < 2 && !o.A.fest) fn(o); }
   // Hieb vor dem Helden; glut 0..1: Hitze der Axt. Liefert die getroffenen Dinge
   hieb(x, y, z, gier, reichweite, schaden, glut = 0) {
-    const fx = -Math.sin(gier), fz = -Math.cos(gier), aus = [];
+    const fx = -Math.sin(gier), fz = -Math.cos(gier), aus = [], ziele = [];
     this._alle((o) => {
       const n = this._nah(o, x, y + 1.1, z); if (n.l >= reichweite + 0.3 || (n.l >= 0.5 && n.x * fx + n.z * fz <= 0.45)) return;
+      ziele.push({ o, n, mitte: n.x * fx + n.z * fz });
+    });
+    if (schaden < 110 && ziele.length > 1) { ziele.sort((a, b) => b.mitte - a.mitte); ziele.length = 1; }   // a light blow hits what the axe points at, a charged one the whole arc
+    for (const { o, n } of ziele) {
       // das Geheimnis der Automaten: ein leichter Schlag auf die rechte Seite gibt eine Dose, ohne Schaden
-      if (o.art === 'automat' && o.stufe === 0 && !(o.gratis > 0) && schaden < 110 && (x - o.x) * Math.cos(o.a) - (z - o.z) * Math.sin(o.a) > o.w * 0.5 + 0.1) { o.gratis = BRUCH.gratis; this.e.push({ typ: 'gratis', o }); aus.push(o); return; }
+      if (o.art === 'automat' && o.stufe === 0 && !(o.gratis > 0) && schaden < 110 && (x - o.x) * Math.cos(o.a) - (z - o.z) * Math.sin(o.a) > o.w * 0.5 + 0.1) { o.gratis = BRUCH.gratis; this.e.push({ typ: 'gratis', o }); aus.push(o); continue; }
       this.e.push({ typ: 'spur', art: 'axt', o, x: x + n.x * n.l, y: y + 1.1 + n.y * n.l, z: z + n.z * n.l });
       if (this.treffe(o.id, schaden, 'axt', { x: fx, y: 0, z: fz }, glut * BRUCH.hitze.axt)) aus.push(o);
-    });
+    }
     return aus;
   }
   // Rundschlag mit der Axt
