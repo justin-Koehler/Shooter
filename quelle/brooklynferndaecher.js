@@ -41,6 +41,11 @@ export function fernStoff(stadt = false) {
         #include <colorspace_fragment>
       }` });
   stoff.customProgramCacheKey = () => 'brooklyn_ferndaecher';
+  // the big map: rows close by keep their colour, the middle turns rose, far ones cool and blue – darker than the sky, so that they stay silhouettes
+  if (stadt) { const i = stoff.fragmentShader.indexOf('float hoehe'), j = stoff.fragmentShader.indexOf('gl_FragColor'); stoff.fragmentShader = stoff.fragmentShader.slice(0, i) + `float hoehe = 1.0 - 0.6 * smoothstep( 60.0, 260.0, cameraPosition.y ), d = smoothstep( 70.0, 260.0, weit ), e = smoothstep( 200.0, 640.0, weit );
+        float dichte = ( 0.14 * d + 0.4 * e ) * mix( 1.0, 0.8, smoothstep( 10.0, 90.0, vP.y ) ) + ( 0.05 + 0.16 * d ) * hoehe * exp( -max( vP.y - 2.0, 0.0 ) / 6.0 );
+        c = mix( c, mix( vec3( 0.78, 0.5, 0.6 ), vec3( 0.34, 0.4, 0.78 ), e ), s == 2 ? dichte * 0.3 : dichte );
+        ` + stoff.fragmentShader.slice(j); }
   if (stadt) { stoff.uniforms.uNah = { value: Array.from({ length: 48 }, () => new THREE.Vector4()) }; stoff.vertexShader = stoff.vertexShader.replace('attribute float aStoff;', 'attribute float aStoff, aBlock; uniform vec4 uNah[ 48 ];').replace(/ }$/, ' int b = int( aBlock + 0.5 ); if ( b < 192 && uNah[ b / 4 ][ b % 4 ] > 0.5 ) gl_Position = vec4( 0.0, 0.0, -2.0, 1.0 ); }'); stoff.customProgramCacheKey = () => 'stadt_fern'; }
   return stoff;
 }

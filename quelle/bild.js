@@ -146,15 +146,15 @@ const STRAHLEN = {
       }
       // four depths (Justin, 30 Dec): to 10 m crisp, to 40 m as it is, to 120 m less contrast, beyond that a soft blue-violet skyline
       if (uFerne > 0.01) {
-        float z = 1.0 / kehr(vUv), figur = 1.0 - 0.75 * step(0.2, texture2D(tDiffuse, vUv).a) * step(texture2D(tDiffuse, vUv).a, 0.6);
+        float z = 1.0 / kehr(vUv), deckt = texture2D(tDiffuse, vUv).a, figur = (1.0 - 0.75 * step(0.2, deckt) * step(deckt, 0.6)) * smoothstep(0.0, 0.2, deckt);   // steam (alpha 0) has its own haze
         if (z < 14.0) {
           vec3 um = texture2D(tDiffuse, vUv + vec2(uSchritt.x, 0.0)).rgb + texture2D(tDiffuse, vUv - vec2(uSchritt.x, 0.0)).rgb + texture2D(tDiffuse, vUv + vec2(0.0, uSchritt.y)).rgb + texture2D(tDiffuse, vUv - vec2(0.0, uSchritt.y)).rgb;
           c = max(c + clamp(c - um * 0.25, -0.12, 0.12) * 0.45 * smoothstep(14.0, 8.0, z) * uFerne, 0.0);
         } else if (z < uNahFern.y * 0.98) {
           float l = dot(c, vec3(0.2126, 0.7152, 0.0722)), a = smoothstep(38.0, 125.0, z), b = smoothstep(115.0, 380.0, z);
           vec3 luft = mix(vec3(0.42, 0.43, 0.78), vec3(0.33, 0.4, 0.86), b);
-          c = mix(c, mix(vec3(l), c, 0.75) * vec3(0.94, 0.95, 1.1), a * figur * uFerne);
-          c = mix(c, luft, (0.2 * a + 0.4 * b) * figur * uFerne);
+          c = mix(c, mix(vec3(l), c, 0.8) * vec3(0.95, 0.96, 1.08), (0.45 * a + 0.55 * b) * figur * uFerne);
+          c = mix(c, luft, (0.08 * a + 0.34 * b) * figur * uFerne);
         }
       }
       // menu and cut scenes only: what lies behind the hero goes softly out of focus
