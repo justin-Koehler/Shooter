@@ -22,7 +22,7 @@ test('Ego-Arme: höchstens drei Zeichenaufrufe, Finger lassen sich einzeln krüm
 });
 test('jede Geste läuft durch und endet in der Ruhehaltung', () => {
   const o = ballastModell().baue(), L = o.leben;
-  for (const n of GEWOHNHEITEN) { L.spiele(n); let i = 0; while (L.geste && i++ < 400) { L.schritt(1 / 30, {}); ganz(o); } assert.ok(i < 400, n); assert.ok(o.teil.brot.scale.x < 0.01 && o.teil.taschenuhr.scale.x < 0.01, n); }
+  for (const n of GEWOHNHEITEN) { L.spiele(n); let i = 0; while (L.geste && i++ < 500) { L.schritt(1 / 30, {}); ganz(o); } assert.ok(i < 500, n); assert.ok(o.teil.brot.scale.x < 0.01 && o.teil.taschenuhr.scale.x < 0.01, n); }
 });
 test('Lauf, Bremsung und Landung: Füße bleiben am Boden', () => {
   const o = ballastModell().baue(), L = o.leben;
@@ -30,4 +30,9 @@ test('Lauf, Bremsung und Landung: Füße bleiben am Boden', () => {
   for (let i = 0; i < 20; i++) L.schritt(1 / 60, { tempo: Math.max(0, 14 - i), y: 0 }); assert.ok(L.brems > 0.5);
   for (let i = 0; i < 20; i++) L.schritt(1 / 60, { tempo: 0, y: 3 - i * 0.15 }); let tief = 0; for (let i = 0; i < 25; i++) { L.schritt(1 / 60, { tempo: 0, y: 0 }); tief = Math.max(tief, L.stauch); } assert.ok(tief > 0.05, 'federt nicht: ' + tief);
   for (let i = 0; i < 240; i++) L.schritt(1 / 60, { tempo: 0, y: 0 }); const [u] = hoehe(o); assert.ok(Math.abs(u) < 0.07, 'Sohle bei ' + u);
+});
+test('Bahndepot: ohne Schattenlichter, Zug fährt durch, wenige Zeichenaufrufe', async () => {
+  const { baueDepot } = await import('../quelle/depotszene.js'), d = baueDepot(); let netze = 0, x0 = null, x1 = null;
+  d.gruppe.traverse((o) => { if (o.isMesh || o.isPoints || o.isSprite) netze++; if (o.isLight) assert.ok(!o.castShadow); }); assert.ok(netze < 60, String(netze)); assert.equal(d.licht.length, 4);
+  const zug = d.gruppe.children.find((o) => o.name === 'zug'); for (let i = 0; i < 600; i++) { d.schritt(0.05); if (i === 0) x0 = zug.position.x; if (i === 300) x1 = zug.position.x; assert.ok(Number.isFinite(zug.position.x)); } assert.ok(x1 < x0 - 8);
 });

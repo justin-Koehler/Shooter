@@ -9,8 +9,16 @@ const OBEN = 0.42, UNTEN = 0.585;
 
 // Gewohnheiten: Dauer, Häufigkeit. t läuft in Sekunden, g ist das weiche Ein- und Ausblenden.
 const GESTEN = {
+  // Auftritt: Faust ruht in der Handfläche, Verschluss festziehen, Rotoren laufen an, Mütze richten
+  auftritt: { dauer: 13.5, oft: 5, tu(L, t, g) {
+    const a = weich((5.2 - t) / 0.8) * g, b = weich((t - 4.7) / 0.7) * weich((8.1 - t) / 0.7), c = weich((t - 9.2) / 0.8) * g, druck = Math.max(0, Math.sin((t - 1.4) * 2.2)) * weich((t - 1.4) / 0.3);
+    L.greif('l', [0.32, 0.2, 0.56], [1, -0.35, -0.1], Math.max(a, b), [0, -1.5, 0], 0.28 + 0.2 * b); L.greif('r', [-0.13, 0.4 - 0.02 * druck, 0.64], [-1, -0.2, -0.1], a, [0.2, 0, 0.1], 1);
+    const z = weich(((t - 5.6) / 0.7) % 1); L.greif('r', [-0.16, 0.42, 0.66], [-1, -0.2, 0], b, [0.1, (t > 5.6 && t < 7.7 ? z : 0) * 0.7 - 0.35, 0.6], 0.72);
+    L.dreh('rumpf', 0.03 * a, -0.16 * g, 0.03 * a); L.dreh('kopf', 0.06 * a + 0.42 * b, 0.2 * a, 0.06 * b); L.lid(0.12 * a); L.dreh('schulter_r', 0, 0, -0.05 * druck * a);
+    L.schwung = weich((t - 7.7) / 0.5) * weich((11 - t) / 1.6);
+    if (c > 0) GESTEN.muetze.tu(L, t - 9.2, c); } },
   muetze: { dauer: 4.2, oft: 3, tu(L, t, g) { const z = weich((t - 1.3) / 0.3) * weich((2.9 - t) / 0.4); L.greif('r', [-0.3, 1.0, 0.42], [-1, -0.25, 0.2], g, [-0.9, 0.5, 0.35], 0.35); L.dreh('kopf', 0.12 * g, -0.1 * g, 0.08 * g * z); L.dreh('muetze', -0.12 * z * Math.sin((t - 1.3) * 5), 0.05 * z, 0.1 * z * Math.sin((t - 1.3) * 4.2)); } },
-  zeichnung: { dauer: 6.4, oft: 4, tu(L, t, g) { const s = Math.sin(t * 2.1); L.greif('r', [0.05 + 0.045 * s, 0.47 + 0.02 * Math.cos(t * 2.1), 0.7], [-0.7, -0.8, 0.1], g, [0.1, 0.3, -0.25], [0.05, 0.85, 0.95, 1, 0.6]); L.dreh('kopf', 0.42 * g, 0.42 * g, -0.08 * g); L.dreh('rumpf', 0.03 * g, 0, 0); L.lid(0.35 * g); } },
+  zeichnung: { dauer: 6.4, oft: 4, tu(L, t, g) { const s = Math.sin(t * 2.1); L.greif('r', [0.02 + 0.07 * s, 0.45 + 0.02 * Math.cos(t * 2.1), 0.74], [-0.7, -0.8, 0.1], g, [0.1, 0.3, -0.25], [0.05, 0.85, 0.95, 1, 0.6]); L.dreh('kopf', 0.42 * g, 0.42 * g, -0.08 * g); L.dreh('rumpf', 0.03 * g, 0, 0); L.lid(0.35 * g); } },
   schraube: { dauer: 5.2, oft: 2, tu(L, t, g) { const s = Math.floor(kl((t - 1.2) / 2.6) * 5), d = weich(((t - 1.2) / 0.52) % 1) + s; L.greif('l', [0.26, 0.3, 0.62], [1, -0.4, -0.2], g, [0, 0, 0], 0.8); L.greif('r', [-0.24, 0.36, 0.68], [-1, -0.3, 0], g, [0.1, (d % 1) * 0.7 - 0.35, 0.5], 0.75); L.dreh('kopf', 0.5 * g, 0.06 * g, 0.12 * g); L.dreh('rumpf', 0.1 * g, 0, 0); } },
   rotor: { dauer: 4.6, oft: 2, tu(L, t, g) { const k = [1.35, 1.75, 2.15].reduce((a, q) => Math.max(a, 1 - Math.abs(t - q) / 0.13), 0); L.greif('r', [-0.52, 1.12 + 0.02 * k, -0.2 - 0.09 * k], [-1, 0.7, 0.5], g, [-0.5, 0, 0], 1); L.dreh('kopf', -0.05 * g, -0.75 * g, 0.1 * g); L.dreh('rumpf', 0, -0.14 * g, 0); L.stotter = t < 2.15 ? 0.25 + 0.75 * Math.max(0, Math.sin(t * 17)) : 1.6; L.stoss = Math.max(L.stoss, k * 0.15); } },
   uhr: { dauer: 5.2, oft: 3, tu(L, t, g) { L.greif('l', [0.26, 0.42, 0.6], [1, -0.5, 0], g, [-0.3, 2.6, 0], 0.32); L.zeigt('taschenuhr', g); L.dreh('kopf', 0.42 * g, 0.36 * g, 0.05 * g); L.lid(0.25 * g); } },
@@ -22,7 +30,7 @@ export const GEWOHNHEITEN = Object.keys(GESTEN);
 export class Leben {
   constructor(o) {
     this.o = o; this.T = o.teil; this.ruhe = {}; for (const n in this.T) this.ruhe[n] = { p: this.T[n].position.clone(), r: this.T[n].rotation.clone(), q: this.T[n].quaternion.clone() };
-    this.t = 0; this.phase = 0; this.v = 0; this.brems = 0; this.stauch = 0; this.stauchV = 0; this.stoss = 0; this.luft = 0; this.y = null; this.vy = 0; this.rad = [0, 0, 0]; this.geste = null; this.gt = 0; this.pause = 3; this.blink = 2; this.letzte = '';
+    this.t = 0; this.phase = 0; this.v = 0; this.brems = 0; this.stauch = 0; this.stauchV = 0; this.stoss = 0; this.luft = 0; this.y = null; this.vy = 0; this.rad = [0, 0, 0]; this.geste = null; this.gt = 0; this.pause = 0.8; this.blink = 2; this.letzte = '';
     this.schritt(0, {});
   }
   spiele(n) { this.geste = GESTEN[n] ? n : null; this.gt = 0; this.letzte = n; }
@@ -46,7 +54,7 @@ export class Leben {
   schritt(dt, z) {
     const T = this.T; this.t += dt; const t = this.t;
     for (const n in this.ruhe) { const r = this.ruhe[n]; T[n].position.copy(r.p); T[n].quaternion.copy(r.q); }
-    this.f = { l: 0.5, r: 0.72 }; this.still = 0; this.beben = 0; this.stotter = 1; this.zeigt('taschenuhr', 0); this.zeigt('brot', 0);
+    this.f = { l: 0.5, r: 0.72 }; this.still = 0; this.beben = 0; this.stotter = 1; this.schwung = 0; this.zeigt('taschenuhr', 0); this.zeigt('brot', 0);
     // ---- Tempo, Fall, Landung, Bremsung aus dem, was man sieht
     const v = z.tempo || 0, av = dt > 0 ? (v - this.v) / dt : 0; this.v += (v - this.v) * (1 - Math.exp(-dt * 9)); this.brems += ((av < -4 && this.v > 3 ? 1 : 0) - this.brems) * (1 - Math.exp(-dt * (av < -4 ? 14 : 3)));
     if (z.y !== undefined && dt > 0) { const vy = this.y === null ? 0 : (z.y - this.y) / dt; this.y = z.y; if (this.vy < -3 && vy > -1) this.stauchV += Math.min(5, -this.vy * 0.45); this.vy = vy; this.luft += ((Math.abs(vy) > 2 ? 1 : 0) - this.luft) * (1 - Math.exp(-dt * 8)); }
@@ -55,7 +63,7 @@ export class Leben {
     // ---- Gewohnheiten nur im Stand
     if (this.geste) {
       const G = GESTEN[this.geste]; this.gt += dt; if (this.gt >= G.dauer || lauf > 0.1) { this.geste = null; this.pause = 3.5 + 4 * Math.random(); }
-    } else if (z.menue && (this.pause -= dt) <= 0) { const L = GEWOHNHEITEN.filter((n) => n !== this.letzte); let w = Math.random() * L.reduce((a, n) => a + GESTEN[n].oft, 0); this.spiele(L.find((n) => (w -= GESTEN[n].oft) <= 0) || L[0]); }
+    } else if (z.menue && (this.pause -= dt) <= 0) { const L = GEWOHNHEITEN.filter((n) => n !== this.letzte); let w = Math.random() * L.reduce((a, n) => a + GESTEN[n].oft, 0); this.spiele(this.letzte ? L.find((n) => (w -= GESTEN[n].oft) <= 0) || L[0] : 'auftritt'); }
     // ---- Stand: tiefer Atem, Gewicht wandert, Hydraulik gleicht aus
     const ruhig = 1 - lauf, atem = Math.sin(t * 1.35), seite = Math.sin(t * 0.42) * ruhig;
     this.dreh('rumpf', -0.018 * atem * ruhig, 0, 0.022 * seite); T.rumpf.position.y += 0.007 * atem; T.rumpf.position.x += 0.022 * seite;
@@ -92,7 +100,7 @@ export class Leben {
     finger(T, 'l', this.f.l); finger(T, 'r', this.f.r);
     // ---- Rotoren: im Menü zündet Stufe um Stufe, sonst nach Tempo
     const u = z.menue ? kl((t % 16) / 3.4, 0, 4) : z.ulti !== undefined ? z.ulti * 3 : 0.6 + schnell;
-    for (let i = 0; i < 3; i++) { const an = z.menue ? kl(u - i) * (t % 16 < 14 ? 1 : 1 - (t % 16 - 14) / 2) : kl(u - i); this.rad[i] += dt * (1.2 + 16 * an) * (i === 1 ? this.stotter : 1); if (T['rad_' + (i + 1)]) T['rad_' + (i + 1)].rotation.z = this.rad[i]; if (T['anz_' + (i + 1)]) T['anz_' + (i + 1)].rotation.z = this.rad[i]; this.o.glut[GLUT.antrieb + i] = 0.18 + 1.1 * an; }
+    for (let i = 0; i < 3; i++) { const an = Math.max(this.schwung, z.menue ? kl(u - i) * (t % 16 < 14 ? 1 : 1 - (t % 16 - 14) / 2) : kl(u - i)); this.rad[i] += dt * (1.2 + 16 * an) * (i === 1 ? this.stotter : 1); if (T['rad_' + (i + 1)]) T['rad_' + (i + 1)].rotation.z = this.rad[i]; if (T['anz_' + (i + 1)]) T['anz_' + (i + 1)].rotation.z = this.rad[i]; this.o.glut[GLUT.antrieb + i] = 0.18 + 1.1 * an; }
     const alle = z.menue ? kl(u - 3) * (t % 16 < 14 ? 1 : 0) : 0; this.dreh('kuehl_l', 0, 0.5 * alle, 0); this.dreh('kuehl_r', 0, -0.5 * alle, 0);
     this.o.glut[GLUT.bremse] = 0.35 + 1.2 * br + 0.5 * alle; this.o.glut[GLUT.warn] = 0.35 + 0.9 * Math.max(0, Math.sin(t * 3)) ** 4; this.o.glut[GLUT.ladung] = 0.5 + 0.2 * Math.sin(t * 1.3); this.o.glut[GLUT.immer] = 0.9 + 0.1 * Math.sin(t * 2.7);
   }

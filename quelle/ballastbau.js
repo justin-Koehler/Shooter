@@ -7,9 +7,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color();
 const V = (x, y, z) => new THREE.Vector3(x, y, z), GRAD = Math.PI / 180;
 // Farben: Justin, 30. Dez.
-export const F = { blau: '#202d49', blauH: '#3b5275', gelb: '#f5ad21', gelbH: '#ffd967', dunkel: '#252936', stahl: '#a4b1bc', gummi: '#151a24', orange: '#ff6a16', glut: '#ffe5a0', rost: '#7a4324', papier: '#f3ead2' };
+export const F = { blau: '#202d49', blauH: '#3b5275', gelb: '#f5ad21', gelbH: '#ffd967', dunkel: '#252936', stahl: '#a4b1bc', gummi: '#151a24', orange: '#ff6a16', glut: '#ffe5a0', rost: '#7a4324', papier: '#f3ead2', wagenrot: '#8f3429', wagengruen: '#4f6b5c' };
 // Rauheit, Metall; glatt: zweite Haut ohne Rasterpunkte (Gesicht, Stoff)
-const ART = { lack: [0.5, 0.22], stahl: [0.27, 0.85], metall: [0.46, 0.65], gummi: [0.88, 0], haut: [0.6, 0], haar: [0.8, 0], stoff: [0.92, 0], auge: [0.12, 0], gold: [0.3, 0.7] };
+const ART = { lack: [0.5, 0.22], stahl: [0.27, 0.85], metall: [0.46, 0.65], gummi: [0.88, 0], haut: [0.6, 0], haar: [0.8, 0], stoff: [0.92, 0], auge: [0.12, 0], gold: [0.3, 0.7], blech: [0.42, 0.5] };   // blech: Metall ohne Ölflecken, für große Flächen
 const GLATT = { haut: 1, haar: 1, stoff: 1, auge: 1 };
 export const GLUT = { antrieb: 1, einschlag: 2, traegheit: 3, ladung: 4, bremse: 5, warn: 6, immer: 7 };   // Kanäle, einzeln regelbar (uGlut)
 
@@ -51,20 +51,21 @@ export class Knoten {
     this.rohr('metall', F.dunkel, r, r, l * mit, bei(mit / 2), rot); this.rohr('stahl', F.stahl, r * 1.18, r * 1.18, r * 0.7, bei(mit), rot); this.rohr('stahl', '#d5dde4', r * 0.58, r * 0.58, l * (1 - mit), bei((1 + mit) / 2), rot);
     this.kugel('metall', F.stahl, r * 1.15, a); this.kugel('metall', F.stahl, r * 0.95, b); return this;
   }
-  schrauben(punkte, rot = [Math.PI / 2, 0, 0], r = 0.011) { punkte.forEach((p, i) => { this.rohr('stahl', i % 3 === 1 ? F.rost : F.stahl, r, r * 1.1, 0.012, p, rot, { n: 6 }); }); return this; }
+  schrauben(punkte, rot = [Math.PI / 2, 0, 0], r = 0.0145) { punkte.forEach((p, i) => { this.rohr('stahl', i % 3 === 1 ? F.rost : F.stahl, r, r * 1.1, 0.012, p, rot, { n: 6 }); }); return this; }
 
   // Gewölbte Platte mit Dicke und Fase. p: [[y, rx, rz, z0]], a: Winkel in Grad (0 vorn, 90 bei +x), e < 1 kantiger.
-  platte(art, f, { p, a, e = 1, d = 0.02, nu = 10, nv = 0, innen = false }, pos, rot, o = {}) {
-    nu = fein(nu, 4); nv = nv && fein(nv, 1);
-    const voll = Math.abs(a[1] - a[0]) >= 359, a0 = a[0] * GRAD, a1 = a[1] * GRAD, kurve = p.length > 2 ? new THREE.CatmullRomCurve3(p.map((q) => V(q[0], q[1], q[2]))) : null, zk = p.length > 2 ? new THREE.CatmullRomCurve3(p.map((q) => V(q[0], q[3] || 0, 0))) : null;
+  platte(art, f, { p, a, e = 1, d = 0.02, nu = 10, nv = 0, innen = false, eck = 0 }, pos, rot, o = {}) {
+    nu = eck || fein(nu, 4);   // eck: Zahl ebener Flächen, harte Kanten statt Rundung
+    nv = nv && fein(nv, 1);
+    const voll = Math.abs(a[1] - a[0]) >= 359, a0 = a[0] * GRAD, a1 = a[1] * GRAD, kurve = p.length > 2 && !eck ? new THREE.CatmullRomCurve3(p.map((q) => V(q[0], q[1], q[2]))) : null, zk = p.length > 2 ? new THREE.CatmullRomCurve3(p.map((q) => V(q[0], q[3] || 0, 0))) : null;
     const bei = (u, v, ziel) => {
       let y, rx, rz, z0;
-      if (kurve) { const q = kurve.getPoint(v), z = zk.getPoint(v); y = q.x; rx = q.y; rz = q.z; z0 = z.y; } else { const A = p[0], B = p[1], m = (i) => (A[i] || 0) + ((B[i] || 0) - (A[i] || 0)) * v; y = m(0); rx = m(1); rz = m(2); z0 = m(3); }
+      if (kurve) { const q = kurve.getPoint(v), z = zk.getPoint(v); y = q.x; rx = q.y; rz = q.z; z0 = z.y; } else { const n = p.length - 1, o = Math.min(n - 1, Math.floor(v * n)), A = p[o], B = p[o + 1], t = v * n - o, m = (i) => (A[i] || 0) + ((B[i] || 0) - (A[i] || 0)) * t; y = m(0); rx = m(1); rz = m(2); z0 = m(3); }
       const w = a0 + (a1 - a0) * u, s = Math.sin(w), c = Math.cos(w); return ziel.set(Math.sign(s) * Math.abs(s) ** e * rx, y, Math.sign(c) * Math.abs(c) ** e * rz + z0);
     };
     const A = V(), B = V(), C = V(), D = V(), mitte = bei(0.5, 0.5, V()), breit = bei(0, 0.5, A).distanceTo(bei(0.25, 0.5, B)) * 4, hoch = bei(0.5, 0, A).distanceTo(bei(0.5, 1, B));
-    const eu = Math.min(0.2, d / breit), ev = Math.min(0.2, d / hoch), N = nv || (p.length < 3 ? 1 : fein(p.length + 2, 2));
-    const us = voll ? Array.from({ length: nu + 1 }, (_, i) => i / nu) : [0, 0, ...Array.from({ length: nu + 1 }, (_, i) => eu + (1 - 2 * eu) * i / nu), 1, 1], vs = [0, 0, ...Array.from({ length: N + 1 }, (_, i) => ev + (1 - 2 * ev) * i / N), 1, 1];
+    const eu = Math.min(0.2, d / breit), ev = Math.min(0.2, d / hoch), N = eck ? p.length - 1 : nv || (p.length < 3 ? 1 : fein(p.length + 2, 2));
+    const us = voll ? Array.from({ length: nu + 1 }, (_, i) => i / nu) : [0, 0, ...Array.from({ length: nu + 1 }, (_, i) => eu + (1 - 2 * eu) * i / nu), 1, 1], vs = [0, 0, ...Array.from({ length: N + 1 }, (_, i) => (eck && i && i < N ? i / N : ev + (1 - 2 * ev) * i / N)), 1, 1];
     const norm = (u, v, ziel) => { const h = 0.004, u0 = Math.max(0, u - h), u1 = Math.min(1, u + h), v0 = Math.max(0, v - h), v1 = Math.min(1, v + h); bei(u1, v, B).sub(bei(u0, v, C)); bei(u, v1, C).sub(bei(u, v0, D)); return ziel.crossVectors(B, C).normalize(); };
     const nM = norm(0.5, 0.5, V()), seite = nM.x * mitte.x + nM.z * (mitte.z - (p[0][3] || 0)) + nM.y * 0.001 >= 0 ? 1 : -1;
     const pos_ = [], kan = [], idx = [], nx = V(), W = us.length, H = vs.length;
@@ -74,9 +75,12 @@ export class Knoten {
     }
     for (let j = 0; j < H - 1; j++) for (let i = 0; i < W - 1; i++) { const q = j * W + i; if (seite > 0) idx.push(q, q + 1, q + W, q + 1, q + W + 1, q + W); else idx.push(q, q + W, q + 1, q + 1, q + W, q + W + 1); }
     if (innen) { const o0 = pos_.length / 3; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { bei(us[i], vs[j], A); norm(us[i], vs[j], nx); A.addScaledVector(nx, -seite * d * 0.35); pos_.push(A.x, A.y, A.z); kan.push(0); } for (let j = 1; j < H - 2; j++) for (let i = 1; i < W - 2; i++) { const q = o0 + j * W + i; if (seite > 0) idx.push(q, q + W, q + 1, q + 1, q + W, q + W + 1); else idx.push(q, q + 1, q + W, q + 1, q + W + 1, q + W); } }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos_, 3)); g.setAttribute('kante', new THREE.Float32BufferAttribute(kan, 1)); g.setIndex(idx); g.computeVertexNormals();
+    let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos_, 3)); g.setAttribute('kante', new THREE.Float32BufferAttribute(kan, 1)); g.setIndex(idx); if (eck) g = g.toNonIndexed(); g.computeVertexNormals();
     return this.dazu(art, f, g, pos, rot, o);
   }
+  nieten(a, b, n, r = 0.008) { for (let i = 0; i < n; i++) { const t = n > 1 ? i / (n - 1) : 0; this.kugel('stahl', F.stahl, r, a.map((v, j) => v + (b[j] - v) * t)); } return this; }
+  // Riffelblech wie an den Wagenkästen der U-Bahn: Edelstahl mit Rippen quer
+  riffel(w, h, pos, rot, n = 6) { const q = this.kind('riffel_' + this.kinder.length + this.name, pos, rot); q.kasten('stahl', '#c3ccd4', w, h, 0.014, 0.005, [0, 0, 0]); for (let i = 0; i < n; i++) q.kasten('stahl', i % 2 ? '#aab5bf' : '#d3dbe2', w * 0.94, h / n * 0.5, 0.014, 0.004, [0, h * ((i + 0.5) / n - 0.5) * 0.94, 0.009]); q.nieten([-w * 0.45, h * 0.44, 0.012], [w * 0.45, h * 0.44, 0.012], 4, 0.006); return this; }
   // Aufkleber aus dem Bogen (ballastkleber.js); Blick nach +z
   bild(name, w, h, pos, rot = [0, 0, 0]) { this.bilder.push({ name, w, h, pos, rot }); return this; }
 }
@@ -119,9 +123,23 @@ export function rumpelStoff(glatt, uGlut, tusche) {
   return m;
 }
 
+// Eingebackene Kuhlenschatten: Oberfläche in ein grobes Raster eintragen, dann schaut jeder Punkt entlang seiner Normale, wie voll es davor ist
+function kuhlen(geos, Z = 0.02) {
+  const M = Z / 0.02, voll = new Set(), key = (x, y, z) => (Math.floor(x / Z) + 512) * 1048576 + (Math.floor(y / Z) + 512) * 1024 + Math.floor(z / Z) + 512, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), t = new THREE.Vector3(), n = new THREE.Vector3();
+  for (const g of geos) { const P = g.attributes.position; for (let i = 0; i < P.count; i += 3) {
+    a.fromBufferAttribute(P, i); b.fromBufferAttribute(P, i + 1).sub(a); c.fromBufferAttribute(P, i + 2).sub(a); const m = Math.min(Z > 0.02 ? 160 : 24, Math.ceil(Math.max(b.length(), c.length(), t.subVectors(b, c).length()) / Z));
+    for (let u = 0; u <= m; u++) for (let v = 0; v <= m - u; v++) voll.add(key(a.x + (b.x * u + c.x * v) / m, a.y + (b.y * u + c.y * v) / m, a.z + (b.z * u + c.z * v) / m)); } }
+  for (const g of geos) { if (g.userData.glatt && g.attributes.position.count > 9000) continue;   // das Gesicht ist gemalt
+    const P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color, B = g.attributes.bArt;
+    for (let i = 0; i < P.count; i++) { if (B.getZ(i) > 0.5) continue;
+      a.fromBufferAttribute(P, i); n.fromBufferAttribute(N, i); b.set(n.y, n.z, n.x).addScaledVector(n, -(n.y * n.x + n.z * n.y + n.x * n.z)).normalize(); c.crossVectors(n, b); let s = 0;
+      for (const [d, q, w] of [[0.045, 0, 0.22], [0.08, 0, 0.13], [0.045, 0.035, 0.1], [0.085, 0.07, 0.07]]) for (const [x, y] of q ? [[1, 0], [-1, 0], [0, 1], [0, -1]] : [[0, 0]]) { t.copy(a).addScaledVector(n, d * M).addScaledVector(b, x * q * M).addScaledVector(c, y * q * M); if (voll.has(key(t.x, t.y, t.z))) s += w; }
+      s = Math.min(1, s * 1.15); C.setXYZ(i, C.getX(i) * (1 - 0.66 * s), C.getY(i) * (1 - 0.7 * s), C.getZ(i) * (1 - 0.52 * s)); } }
+}
+
 const gebaut = new Map();
 // Baum aus Knoten → Gruppe mit Knochen. .teil: Knochen nach Namen, .glut: Float32Array(8) der Leuchtkanäle
-export function alsFigur(wurzel, schluessel, kleber = null, tusche = false) {
+export function alsFigur(wurzel, schluessel, kleber = null, tusche = false, raster = 0.02) {
   const o = new THREE.Group(), knochen = [], namen = [], teil = o.teil = {}; o.name = wurzel.name;
   (function lauf(k, eltern) { const b = new THREE.Bone(); b.name = k.name; b.position.set(...k.pos); b.rotation.set(...k.rot); eltern.add(b); knochen.push(b); namen.push(k); teil[k.name] = b; for (const q of k.kinder) lauf(q, b); })(wurzel, o);
   o.updateMatrixWorld(true);
@@ -133,6 +151,7 @@ export function alsFigur(wurzel, schluessel, kleber = null, tusche = false) {
       for (const g of k.geos) haut(g, i, G[g.userData.glatt ? 1 : 0]);
       if (kleber) for (const b of k.bilder) { const g = new THREE.PlaneGeometry(b.w, b.h).toNonIndexed(), [u0, v0, u1, v1] = kleber.ort(b.name), uv = g.attributes.uv; for (let j = 0; j < uv.count; j++) uv.setXY(j, u0 + (u1 - u0) * uv.getX(j), v0 + (v1 - v0) * uv.getY(j)); g.applyMatrix4(_m.compose(_p.set(...b.pos), _q.setFromEuler(_e.set(...b.rot)), _s.set(1, 1, 1))); haut(g, i, G[2]); }
     });
+    kuhlen([...G[0], ...G[1]], raster);
     G = G.map((L) => (L.length ? mergeGeometries(L) : null)); gebaut.set(schluessel, G);
   }
   const uGlut = { value: new Float32Array(8).fill(0) }; uGlut.value[GLUT.immer] = 1; uGlut.value[GLUT.warn] = 0.7; uGlut.value[GLUT.bremse] = 0.5; o.glut = uGlut.value;

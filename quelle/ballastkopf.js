@@ -16,7 +16,7 @@ function bart(x, y, z) {
   const kiefer = stufe(wange + 0.005, wange - 0.006, y) * stufe(-0.035, -0.01, z);
   const schnurr = stufe(0.0935, 0.089, y - 0.10 * a * -1 * 0.35) * stufe(0.07, 0.074, y + a * 0.25) * stufe(0.05, 0.042, a) * stufe(0.09, 0.11, z);
   const kote = stufe(0.093, 0.1, a) * stufe(0.03, 0.0, Math.abs(z - 0.012) - 0.012) * stufe(0.2, 0.18, y);
-  const lippe = stufe(0.036, 0.03, a) * stufe(0.044, 0.049, y) * stufe(0.0745, 0.071, y) * stufe(0.1, 0.11, z);
+  const lippe = stufe(0.037, 0.026, a) * stufe(0.041, 0.05, y) * stufe(0.076, 0.069, y) * stufe(0.1, 0.11, z);
   return Math.max(kiefer, schnurr, kote) * (1 - lippe);
 }
 const haar = (x, y, z) => Math.max(stufe(-0.022, -0.036, z) * stufe(0.05, 0.075, y), stufe(0.155, 0.17, y) * stufe(0.032, 0.018, z)) * stufe(0.03, 0.06, Math.hypot(x, z));
@@ -31,18 +31,20 @@ function feld(x, y, z) {
   d = minus(d, Math.hypot(a - 0.046, y - 0.153, z - 0.139) - 0.021, 0.022);                 // Augenhöhle
   d = eins(d, stab(x, y, z, 0, 0.17, 0.121, 0, 0.122, 0.146, 0.0125), 0.016);               // Nase
   d = eins(d, ell(x, y, z, 0, 0.113, 0.149, 0.022, 0.018, 0.02), 0.012);
-  d = eins(d, ell(a, y, z, 0.022, 0.108, 0.135, 0.0155, 0.0135, 0.017), 0.01);
+  d = eins(d, ell(a, y, z, 0.021, 0.109, 0.134, 0.017, 0.0145, 0.019), 0.016);
   d = eins(d, stab(a, y, z, 0, 0.069, 0.128, 0.024, 0.0665, 0.119, 0.0085), 0.008);         // Lippen
   d = eins(d, stab(a, y, z, 0, 0.0535, 0.1255, 0.021, 0.0565, 0.119, 0.009), 0.008);
-  d = minus(d, stab(a, y, z, 0, 0.0608, 0.142, 0.032, 0.0665, 0.127, 0.0028), 0.005);
-  d = minus(d, stab(a, y, z, 0.03, 0.112, 0.138, 0.046, 0.082, 0.124, 0.002), 0.012);       // Nasolabialfalte
+  d = minus(d, stab(a, y, z, 0, 0.0598, 0.142, 0.036, 0.0735, 0.125, 0.003), 0.005);
+  d = minus(d, stab(a, y, z, 0.042, 0.106, 0.133, 0.05, 0.082, 0.123, 0.001), 0.016);       // Nasolabialfalte
   d -= 0.0024 * Math.max(0, Math.sin((y - 0.2 + a * 0.08) * 420)) * stufe(0.2, 0.21, y) * stufe(0.245, 0.235, y) * stufe(0.06, 0.04, a) * stufe(0.05, 0.09, z);   // Stirnfalten
-  const b = bart(x, y, z); if (b > 0) d -= b * (0.012 + 0.0016 * Math.sin(x * 210 + Math.sin(y * 90) * 2) + 0.01 * stufe(0.04, 0.0, y));
+  for (const [ay, by] of [[0.158, 0.17], [0.151, 0.152], [0.144, 0.134]]) d = minus(d, stab(a, y, z, 0.078, ay, 0.1, 0.092, by, 0.078, 0.0008), 0.004);   // Lachfalten am Auge
+  d = minus(d, stab(a, y, z, 0.03, 0.131, 0.128, 0.062, 0.133, 0.118, 0.001), 0.006);          // Tränensack
+  const b = bart(x, y, z); if (b > 0) d -= b * (0.012 + 0.0021 * Math.sin(Math.atan2(x, z + 0.03) * 46 + Math.sin(y * 70 + x * 40) * 1.6) + 0.01 * stufe(0.04, 0.0, y));
   const h = haar(x, y, z); if (h > 0) d -= h * (0.007 + 0.0012 * Math.sin(y * 300 + x * 90));
   return d;
 }
 function kopfform() {
-  const B = Math.round(80 * FEIN.f), R = Math.round(56 * FEIN.f), P = [], C = [], idx = [], N = [], c = new THREE.Color(), M = [0, 0.125, 0.015];
+  const B = Math.round(FEIN.f < 1 ? 46 : 116), R = Math.round(FEIN.f < 1 ? 34 : 84), P = [], C = [], idx = [], N = [], c = new THREE.Color(), M = [0, 0.125, 0.015];
   for (let j = 0; j <= R; j++) for (let i = 0; i <= B; i++) {
     // dichter zum Gesicht hin
     const u = i / B * 2 - 1, th = Math.PI * (u * 0.55 + u * Math.abs(u) * 0.45), v = j / R, ph = Math.PI * (v - 0.055 * Math.sin(v * 6.2832) * -1), s = Math.sin(ph), dx = Math.sin(th) * s, dy = -Math.cos(ph), dz = Math.cos(th) * s;
@@ -52,8 +54,8 @@ function kopfform() {
     const a = Math.abs(x), f = Math.max(bart(x, y, z), haar(x, y, z)), k = Math.sin(x * 913 + y * 371) * Math.sin(y * 733 - z * 517);
     c.copy(HAUT).lerp(ROT, 0.6 * stufe(0.03, 0.0, Math.hypot(a - 0.07, y - 0.11) - 0.012) + 0.55 * stufe(0.03, 0.01, Math.hypot(a, y - 0.112))).lerp(HELL, 0.35 * stufe(0.16, 0.19, y) * stufe(0.06, 0.1, z) + 0.25 * stufe(0.012, 0, a) * stufe(0.12, 0.14, z));
     c.multiplyScalar(1 - 0.38 * stufe(0.03, 0.012, Math.hypot(a - 0.046, (y - 0.152) * 1.25)));   // Schatten in der Augenhöhle
-    if (z > 0.1 && a < 0.034 && y > 0.044 && y < 0.076) c.lerp(new THREE.Color('#7a3c30'), 0.55);
-    if (f > 0.02) { const g = Math.max(stufe(0.085, 0.1, a) * stufe(0.1, 0.15, y) * 0.75, stufe(0.022, 0.03, a) * stufe(0.044, 0.036, a) * stufe(0.05, 0.03, y) * 0.55) + (k > 0.72 ? 0.35 : 0); c.lerp(BART.clone().lerp(GRAU, kl(g)), stufe(0.05, 0.5, f)); }
+    if (z > 0.1 && a < 0.034 && y > 0.044 && y < 0.076) c.lerp(new THREE.Color('#74402f'), 0.4);
+    if (f > 0.02) { const g = Math.max(stufe(0.085, 0.1, a) * stufe(0.1, 0.15, y) * 0.75, stufe(0.022, 0.03, a) * stufe(0.044, 0.036, a) * stufe(0.05, 0.03, y) * 0.55) + 0.28 * stufe(0.55, 0.95, Math.sin(Math.atan2(x, z + 0.03) * 46 + Math.sin(y * 70 + x * 40) * 1.6)); c.lerp(BART.clone().lerp(GRAU, kl(g)), stufe(0.05, 0.5, f)); }
     C.push(c.r, c.g, c.b);
   }
   for (let j = 0; j < R; j++) for (let i = 0; i < B; i++) { const q = j * (B + 1) + i; idx.push(q, q + 1, q + B + 2, q, q + B + 2, q + B + 1); }
@@ -61,7 +63,7 @@ function kopfform() {
 }
 
 export function ballastKopf(k) {
-  k.rohr('haut', '#74401f', 0.082, 0.105, 0.16, [0, -0.03, -0.005]);
+  k.rohr('haut', '#74401f', 0.1, 0.135, 0.17, [0, -0.03, -0.008]);
   k.dazu('haut', '#ffffff', kopfform());
   for (const s of [-1, 1]) {
     k.kugel('haut', '#7e4527', 0.034, [s * 0.121, 0.135, -0.004], [0.42, 1, 0.72], [0, s * -0.3, 0]); k.kugel('haut', '#6f3a20', 0.019, [s * 0.131, 0.136, 0.003], [0.35, 1, 0.7], [0, s * -0.3, 0]);
