@@ -50,3 +50,12 @@ Die Farbwerte stehen als Code in `quelle/stil.js`. Bitte von dort einbinden, nic
 - Unten links Pluszeichen, schräge weiße Segmente, Zahl. Unten rechts Fähigkeiten im Umriss mit Taste darunter, Trennstrich, Munition. Oben das Ziel. Mitte ein kleines Fadenkreuz.
 - Weiß auf dem Bild, keine Kästen. Farbe nur, wenn sich etwas ändert. Alles auch an der Form erkennbar.
 - Schrift Barlow Condensed kursiv für Zahlen und Titel, Barlow für Text. Oberfläche auf Englisch.
+
+## Einbau im Code
+
+- `quelle/goldriss.js`: `Himmelsriss` steht schon in `main.js`. Eine Tageszeit in `himmel.js` zeigt ihn mit `riss: 1` (0 bis 1). Zum Ansehen reicht `?riss=1`. Lage und Größe: `new Himmelsriss(scene, { az, el, gross, seed })`.
+- `flaechenrisse([{ x, y, z, normal, r, seed }])` liefert alle Risse in Wänden und Straße als ein Netz.
+- `aetherAdern(objekt)` legt goldene Adern über Waffe und Arme. Läuft bei aktiver Ultimate von selbst.
+- `anzeige.zellen(stand, zustand)`: sechs Zellen der Ultimate, `stand` 0 bis 6, `zustand` `laden`, `bereit` oder `aktiv`.
+- `stil.css` gehört zur Seite und muss beim Veröffentlichen mitkopiert werden.
+- Bilder aller Anzeigen und Menüs: `node werkzeuge/designbilder.mjs <ordner> [namen]`.

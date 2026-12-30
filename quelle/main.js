@@ -25,6 +25,7 @@ import { Verkehr, ampelPhase } from './verkehr.js';
 import { Fuhrpark } from './autos.js';
 import { planeAutos } from './autoplan.js';
 import { Himmel, ZEITEN } from './himmel.js';
+import { Himmelsriss, aetherAdern } from './goldriss.js';
 import { Bild } from './bild.js';
 import { Eingabe } from './eingabe.js';
 import { Spieler } from './spieler.js';
@@ -79,6 +80,7 @@ const fokus = fokusAn(location.search);
 const MISSIONEN = fokus ? fokusMissionen(ALLE_MISSIONEN) : ALLE_MISSIONEN;
 const KAPITEL = fokus ? ALLE_KAPITEL.slice(0, FOKUS.kapitel) : ALLE_KAPITEL;
 const HELDEN_WAEHLBAR = fokus ? [FOKUS.held, 'volta'] : ALLE_WAEHLBAR;   // 11 Dec: Volta for the plaza waves and co-op (the focus campaign stays Funke's)
+const MENUE_HELDEN = HELDEN_WAEHLBAR.filter((id) => id !== 'volta');   // 30 Dec (Justin): the new game has Funke only for now; Volta stays for the co-op guest and ?held=volta
 const HELDEN_BALD = ALLE_WAEHLBAR.filter((id) => !HELDEN_WAEHLBAR.includes(id));   // shown as 3D previews (coming soon)
 const KAMPAGNE_SPEICHER = fokus ? FOKUS.speicher : 'kampagne';
 if (fokus) document.body.classList.add('fokus');
@@ -181,6 +183,7 @@ async function start() {
 
   melde('Lighting …', 0.88); await warte();
   const himmel = new Himmel(scene, bild.r, M, G);
+  const riss = new Himmelsriss(scene), rissFest = parseFloat(url.get('riss'));   // golden crack: a time of day shows it with riss: 0..1 (himmel.js); ?riss=1 for a look
   himmel.sichtweite = S.sichtweite;
   himmel.schatten(S.schatten);
   let zeit = url.get('zeit') || 'abend';
@@ -244,6 +247,7 @@ async function start() {
   // Was gerade läuft: 'menue', 'frei', 'wellen' oder 'kampagne'
   const lauf = { art: 'menue', pause: false, pauseSeit: 0, tot: 0, wellen: null, punkte: 0, roboter: 0, kampagne: null, marke: null, siegUhr: 0 };
   const spiel = { scene, kamera, bild, himmel, wetter, luft, blaster, schuss, klang, spieler, verkehr, fuhrpark, raum, W, M, T, eingabe, gefecht, anzeige, lauf, zeit, stufe, uhr: 0, modelle: { stadt: mStadt, autos: mAutos, kampf: mKampf } };
+  const adern = aetherAdern(schuss.halter);
   spiel.leit = leit; spiel.lauf = lauf; spiel.gefuehl = gefuehl; window.__spiel = spiel;
   const kraefteC = { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, bild2, schuss, raum, lauf, blaster, faeuste, blitzK, handy };
   const kraefte = baueKraefte(kraefteC);
@@ -741,9 +745,9 @@ async function start() {
       b.textContent = 'Start over'; neuSicher = 0;
       merk.setz(KAMPAGNE_SPEICHER, '0'); beginne('kampagne', { mission: 0 });
     }
-    else if (a === 'helden') { menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId, HELDEN_BALD); menue.zeige('helden'); }
+    else if (a === 'helden') { menue.helden(HELDEN, MENUE_HELDEN, spiel.heldId, HELDEN_BALD); menue.zeige('helden'); }
     else if (a === 'vorschau') { klang.sammeln(); menue.zeigeHeld(HELDEN, w, true); setTimeout(() => { if (menue.seite === 'helden') menue.zurueck(); }, 260); }
-    else if (a === 'held') { waehleHeld(w); klang.sammeln(); menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId, HELDEN_BALD); setTimeout(() => { if (menue.seite === 'helden') menue.zurueck(); }, 260); }
+    else if (a === 'held') { waehleHeld(w); klang.sammeln(); menue.helden(HELDEN, MENUE_HELDEN, spiel.heldId, HELDEN_BALD); setTimeout(() => { if (menue.seite === 'helden') menue.zurueck(); }, 260); }
     else if (a === 'wellen') beginne('wellen');
     else if (a === 'gabe') { if (lauf.art === 'mit') platzGast.nimm(w); else platz.nimm(w); pause(false); }
     else if (a === 'platz') { if (!lichthafen) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('modus', 'platz'); location.href = u.href; return; } beginne('platz'); }
@@ -792,10 +796,10 @@ async function start() {
     else gefecht.raeume();
   };
 
-  waehleHeld(HELDEN_WAEHLBAR.includes(url.get('held')) ? url.get('held') : HELDEN_WAEHLBAR.includes(merk.hol('held')) ? merk.hol('held') : 'funke');   // Bibel: nur die fünf Helden
+  waehleHeld(HELDEN_WAEHLBAR.includes(url.get('held')) ? url.get('held') : MENUE_HELDEN.includes(merk.hol('held')) ? merk.hol('held') : 'funke');   // Bibel: nur die fünf Helden
   menue.lobby = spiel.lobby = new Lobby($('m-held').querySelector('.bild'), MODELLDATEN.helden || null);
   menue.lobby.an(menue.seite === 'haupt');
-  menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId, HELDEN_BALD);
+  menue.helden(HELDEN, MENUE_HELDEN, spiel.heldId, HELDEN_BALD);
   $('lade').style.display = 'none';
   // Daumen-Stick sichtbar machen
   const stick = $('stick'), knauf = $('knauf');
@@ -1789,6 +1793,8 @@ async function start() {
     } else { selbstbild.zeige(null, dt); if (selbstFigur) selbstFigur.visible = false; schuss.halter.visible = lauf.art !== 'menue'; }   // no gun in the main menu
     filmSchritt(dt);
     himmel.kuppel.position.copy(kamera.position);   // the sky follows the film camera too (else the dome is seen from outside)
+    riss.stark = rissFest >= 0 ? rissFest : ZEITEN[himmel.zeit].riss || 0; riss.schritt(dt, kamera);
+    { const z = (spiel.adernTest || (!imMenue && grossAn())) ? 1 : 0; if (z || adern.value > 0) adern.value = Math.abs(z - adern.value) < 0.01 ? z : adern.value + (z - adern.value) * Math.min(1, dt * 4); }   // ultimate: gold veins over weapon and arms
     bild.zeichne(dt);
     // Bildrate messen, bei Ruckeln eine Stufe herunter
     // Bildrate messen (echte Zeit, nicht die Spielzeit mit Zeitlupe) und regeln: erst weniger Pixel, dann Schatten seltener,
