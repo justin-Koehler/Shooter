@@ -22,7 +22,8 @@ function vorbereiten(mesh, m4) {
   const art = k > 0 ? name.slice(0, k) : name, hex = k > 0 ? name.slice(k + 1, k + 7) : 'ffffff';
   _c.set('#' + (/^[0-9a-f]{6}$/i.test(hex) ? hex : 'ffffff'));
   const n = g.attributes.position.count, col = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) { col[i * 3] = _c.r; col[i * 3 + 1] = _c.g; col[i * 3 + 2] = _c.b; }
+  const f = g.attributes.color;   // gemalte Eckfarben (waffe_form.male): Faktoren auf die Materialfarbe
+  for (let i = 0; i < n; i++) { col[i * 3] = _c.r * (f ? f.getX(i) : 1); col[i * 3 + 1] = _c.g * (f ? f.getY(i) : 1); col[i * 3 + 2] = _c.b * (f ? f.getZ(i) : 1); }
   const out = new THREE.BufferGeometry();
   out.setAttribute('position', g.attributes.position);
   out.setAttribute('normal', g.attributes.normal);
@@ -97,7 +98,7 @@ export async function ladeGlb(quelle) {
 export function alsObjekt(modell, mat) {
   const o = new THREE.Group();
   o.name = modell.name;
-  for (const t of modell.teile) { const me = new THREE.Mesh(t.geo, mat(t.art)); me.castShadow = true; o.add(me); }
+  for (const t of modell.teile) { const me = new THREE.Mesh(t.geo, mat(t.art)); me.castShadow = true; me.userData.art = t.art; o.add(me); }
   o.teil = {};
   for (const n in modell.kinder) {
     const k = alsObjekt(modell.kinder[n], mat);
