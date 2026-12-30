@@ -2,7 +2,7 @@ import { heldenKunst } from './infinity_helden.js';
 // Infinity: one comic panel per card (300 × 170, inline SVG as a string, no DOM, no files). kunst(id) → '<svg …>' or ''.
 // First the toolbox (ink limbs with three cel-shading steps, hero, robots, gear, fire, backgrounds), then one scene per card.
 // Light comes from the upper left; figures look to the right, a negative scale turns them round.
-const I = '#24123f', OR = '#ff7a1f', GO = '#ffc53d', CY = '#42d9ff', TU = '#2fe0c8', KO = '#d9674a', CR = '#f4ecdc', RO = '#d8352a', VI = '#a45cff', W = '#fff';
+const I = '#101725', OR = '#ff7a1f', GO = '#ffc53d', CY = '#42d9ff', TU = '#2fe0c8', KO = '#d9674a', CR = '#f4ecdc', RO = '#d8352a', VI = '#a45cff', W = '#fff';
 let ID = '', NR = 0, RIM = CY;   // card being drawn, gradient counter, colour of the rim light
 const n = (x) => Math.round(x * 10) / 10, { sin, cos, PI, atan2, hypot, abs, min, max } = Math, RAD = PI / 180;
 const zufall = (s) => () => { s = (s * 16807 + 11) % 2147483647; return (s % 10000) / 10000; };
@@ -14,7 +14,7 @@ const c = (x, y, r, f, w, s, op) => `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)
 const e = (x, y, a, b, f, w, s, op) => `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(a)}" ry="${n(b)}"${fa(f)}${st(w, s)}${op ? ` opacity="${op}"` : ''}/>`;
 const op = (o, x) => `<g opacity="${o}">${x}</g>`;
 // group at x, y with scale s (negative: mirrored) and turn r; the ink keeps its width whatever the scale
-const g = (x, y, s, r, inhalt, ink = 2.4) => `<g transform="translate(${n(x)} ${n(y)}) scale(${s} ${abs(s)}) rotate(${n(r)})" stroke-width="${n(ink / abs(s))}">${inhalt}</g>`;
+const g = (x, y, s, r, inhalt, ink = 3.4) => `<g transform="translate(${n(x)} ${n(y)}) scale(${s} ${abs(s)}) rotate(${n(r)})" stroke-width="${n(ink / abs(s))}">${inhalt}</g>`;
 const poly = (L) => 'M' + L.map(([x, y]) => `${n(x)} ${n(y)}`).join('L') + 'Z';
 // tapered capsule from a to b, bulging by k
 const kapsel = (x, y, r, X, Y, R, k = 1.1) => {
@@ -35,7 +35,7 @@ const streif = ([x, y], [X, Y], r, R, t) => {
 };
 
 // ---- gear ----
-const JA = ['#8a2a22', '#e0641c', '#ffb25a'], JF = ['#5a1c33', '#a8431c', '#d9702c'], HO = ['#1b1d38', '#363d66', '#66709f'], HF = ['#14162c', '#262b4a', '#3a426c'], HS = ['#a8380f', OR, '#ffc089'];
+const JA = ['#17214a', '#2c4490', '#6a90e6'], JF = ['#121938', '#1f2f66', '#34509c'], HO = ['#1b1d38', '#363d66', '#66709f'], HF = ['#14162c', '#262b4a', '#3a426c'], HS = ['#a8380f', OR, '#ffc089'];
 const KA = ['#8d2415', RO, '#ff8a5c'], GR = ['#465474', '#8799b8', '#dfeaf5'], GF = ['#323c58', '#5f6e8e', '#8d9dba'];
 const faust = (x, y, r = 0, C = HS) => g(x, y, 1, r, p('M-7-5Q-7-8-3-8L6-7Q9-5 9 0Q9 6 5 7L-4 7Q-8 5-7-5Z', C[0], 2.6) + p('M-5-4Q-5-6-2-6L5-5Q6-3 6 1L-4 3Z', C[1], 0) + p('M0-7L1 1M4-6L5 1M-5 2L6 3', 'none', 1.3), 2.6);
 const stiefel = (x, y, r = 0) => g(x, y, 1, r, p('M-8-9L7-9 8-1Q20 0 22 8L22 13-9 13Z', '#1b1d38', 3) + p('M-5-7L2-7 3 1Q12 2 15 7L-6 7Z', '#3d4470', 0) + p('M-9 11L22 11', 'none', 3.4, RO) + p('M-8-8L7-8', 'none', 3, GO), 3);
@@ -147,11 +147,10 @@ const glanz = (x, y, r, f, o = 0.9) => { const i = ID + '-' + NR++; return `<rad
 // ---- backgrounds ----
 const verlauf = (a, b, r = 60) => { const i = ID + '-' + NR++; return `<linearGradient id="${i}" gradientTransform="rotate(${r})"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>${p('M-9-9H309V179H-9Z', `url(#${i})`, 0)}`; };
 // halftone: dots that grow in direction w (degrees) from t = a to 1
-// broad brush strokes in direction w (degrees), denser towards the far side from t = a
 const raster = (f, w = 45, a = 0.35, m = 8, o = 1, s = 9) => {
-  const z = zufall(s + w + 400), C = cos(w * RAD), S = sin(w * RAD); let d = '';
-  for (let i = 0; i < 16; i++) { const t = a + (1 - a) * z(), q = (z() - 0.5) * 260, x = 150 + C * (t - 0.5) * 300 - S * q, y = 85 + S * (t - 0.5) * 170 + C * q * 0.7, l = 24 + z() * 50; d += p(`M${n(x)} ${n(y)}q${n(-S * l * 0.5 + 4)} ${n(C * l * 0.5)} ${n(-S * l)} ${n(C * l)}`, 'none', n(m * (0.5 + z())), f, 0.28); }
-  return `<g opacity="${o}">${d}</g>`;
+  const B = [[], [], [], [], []], C = cos(w * RAD), S = sin(w * RAD), lo = min(0, 300 * C) + min(0, 170 * S), hi = max(0, 300 * C) + max(0, 170 * S);
+  for (let j = 0; j * s * 0.5 < 180; j++) for (let i = 0; i * s < 310; i++) { const x = i * s + (j % 2) * s / 2, y = j * s / 2, t = ((x * C + y * S - lo) / (hi - lo) - a) / (1 - a); if (t > 0) B[min(4, t * 5 | 0)].push(`M${n(x)} ${n(y)}h0`); }
+  return `<g fill="none" stroke="${f}" opacity="${o}">${B.map((L, i) => L.length ? `<path d="${L.join('')}" stroke-width="${n(m * (i + 1) / 5)}"/>` : '').join('')}</g>`;
 };
 const strahlen = (x, y, k, f, o = 1, s = 7, i = 0) => { const z = zufall(s); let d = ''; for (let j = 0; j < k; j++) { const a = (j + z() * 0.5) * 2 * PI / k, b = (0.18 + z() * 0.3) * 2 * PI / k, r = i * (1 + z() * 0.5); d += poly([[x + cos(a) * r, y + sin(a) * r], [x + cos(a - b) * 360, y + sin(a - b) * 360], [x + cos(a + b) * 360, y + sin(a + b) * 360]]); } return p(d, f, 0, '', o); };
 const tempo = (w, k, f, o = 1, s = 5, b = 3) => { const z = zufall(s); let d = ''; for (let j = 0; j < k; j++) { const y = (j + z() * 0.6) * 340 / k - 170, x = z() * 260 - 200, l = 60 + z() * 170, h = b * (0.3 + z() * 0.7); d += `M${n(x)} ${n(y)}L${n(x + l)} ${n(y - h)}L${n(x + l * 1.100)} ${n(y)}L${n(x + l)} ${n(y + h)}Z`; } return `<g transform="translate(150 85) rotate(${w})">${p(d, f, 0, '', o)}</g>`; };
@@ -355,17 +354,12 @@ const SZ = {
   g_leere: () => kosmos('#05030f', '#3a1a7a', VI, 27) + g(168, 82, 1, -18, [[128, 50, '#3a1a7a'], [112, 41, VI], [94, 32, '#ff9ae0'], [78, 24, '#fff3c4']].map(([a, b, f], i) => e(0, 0, a, b, f, i ? 0 : 4)).join('') + c(0, 0, 40, '#04020a', 5) + `<g fill="none">${p('M-78 0Q-70 30 0 32T78 0', '', 13) + p('M-78 0Q-70 30 0 32T78 0', '', 8, GO) + p('M-74 3Q-64 28 0 29T74 3', '', 3, W)}</g>` + p('M-34-20A40 40 0 0 1 34-20', 'none', 3, '#ff9ae0')) + [[262, 34, 0.85, 'faellt', 150], [246, 128, 0.7, 'faellt', 210], [92, 34, 0.6, 'faellt', 40], [190, 62, 0.36, 'faellt', 100]].map(([x, y, s, q, r]) => bot(x, y, s, q, { rob: VI }, r)).join('') + truemmer(168, 82, 100, 9, 5, '#6a5ac8') + g(48, 126, 1.150, -10, umriss(fig('ziel', { ding: '', q: { b: [34, -26, 46, -36] } }), '#04020a', VI)) + riss(29, VI),
   g_ewig: () => kosmos('#0a1a4a', '#5a7ae0', W, 30) + strahlen(168, 84, 30, W, 0.35) + c(168, 84, 96, 'none', 12) + c(168, 84, 96, 'none', 6, GO) + reihe(12, (i) => g(168, 84, 1, i * 30, p('M0-90V-76', 'none', 8) + p('M0-90V-76', 'none', 3.600, '#fff3c4'))) + p('M112 14H224M112 154H224', 'none', 17) + p('M112 14H224M112 154H224', 'none', 10, '#b07a1c') + p('M112 12H222M112 152H222', 'none', 3.600, '#ffe28a') + p('M124 24H212Q212 58 178 84Q212 110 212 144H124Q124 110 158 84Q124 58 124 24Z', '#bfe8ff') + p('M130 28H206Q204 52 174 78L162 78Q132 54 130 28Z', '#2b49c9', 0) + p('M130 141Q132 112 168 90Q204 112 206 141Z', '#ff9a3a', 0) + glanz(168, 118, 70, W, 0.9) + flamme(168, 142, 1.050, 0, [OR, '#ffe28a', W, W]) + flamme(168, 66, 0.6, 0, [OR, '#ffe28a', W, W]) + p('M134 34Q136 56 152 70M136 132Q138 114 150 104', 'none', 4, W) + g(60, 118, 1.250, 0, umriss(fig('stand', { ding: gewehr(), dr: 0 }), '#0a0c26', W)) + riss(32, '#8fe6ff'),
 };
-// Painted look (Arcane): ragged brush edges, pigment grain, violet shade from the lower right, warm light from the upper left.
-const gemalt = (inhalt) => `<defs><filter id="${ID}-p" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">`
-  + `<feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="kante"/>`
-  + `<feTurbulence type="fractalNoise" baseFrequency="0.018 0.07" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  1.6 0 0 0 -0.3" result="strich"/>`
-  + `<feBlend in="strich" in2="kante" mode="soft-light"/><feComposite in2="kante" operator="in"/></filter>`
-  + `<linearGradient id="${ID}-s" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffb46a" stop-opacity=".55"/><stop offset=".45" stop-color="#ffb46a" stop-opacity="0"/><stop offset=".62" stop-color="#2a0f5c" stop-opacity="0"/><stop offset="1" stop-color="#2a0f5c" stop-opacity=".8"/></linearGradient></defs>`
-  + `<g filter="url(#${ID}-p)">${inhalt}</g><path d="M0 0H300V170H0Z" fill="url(#${ID}-s)" stroke="none" style="mix-blend-mode:soft-light"/>`
-  + `<path d="M0 0H300V170H0Z" fill="url(#${ID}-s)" stroke="none" opacity=".35"/>`;
+// cards painted from the game figures (werkzeuge/infinitykarten.py); the others still draw their panel here
+const GEMALT = ['patronen', 'winkel', 'unendlich'];
 const FERTIG = new Map();
 export function kunst(id) {
+  if (GEMALT.includes(id)) return `<svg viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="zeichen/karten/infinity/${id}.webp" width="300" height="170"/></svg>`;
   if (!Object.hasOwn(SZ, id)) return heldenKunst(id);
-  if (!FERTIG.has(id)) { ID = 'ik-' + id; NR = 0; RIM = id.startsWith('g_') ? I : CY; FERTIG.set(id, `<svg viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${gemalt(`<g stroke="${I}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${SZ[id]()}</g>`)}</svg>`); }
+  if (!FERTIG.has(id)) { ID = 'ik-' + id; NR = 0; RIM = id.startsWith('g_') ? I : CY; FERTIG.set(id, `<svg viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="${I}" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">${SZ[id]()}</g></svg>`); }
   return FERTIG.get(id);
 }
