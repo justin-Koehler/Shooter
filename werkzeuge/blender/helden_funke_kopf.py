@@ -42,10 +42,11 @@ def mal_haut(T, c):
 
 def nach_haut(T, c):
     Q = T.Q; x, y, z = Q.T; fleck = lambda p, r: np.exp(-(((Q - A(*p)) / A(*r)) ** 2).sum(1))
-    l = stufe(.35, .65, T.innen); oben = z > MUND; c = mix(c, np.where(oben[:, None], hexf('a04e44'), hexf('bd6a58')) + 0 * c, l * .62)
+    tief = stufe(.30, .10, T.ao) * (np.abs(z - MUND) < .03) * (np.abs(x) < .040) * (y > -.088) * (y < -.0); c = mix(c, hexf('4a1c22') + 0 * c, tief * .9)      # Mundhöhle
+    l = stufe(.35, .65, T.innen) * (1 - tief); oben = z > MUND; c = mix(c, np.where(oben[:, None], hexf('a04e44'), hexf('bd6a58')) + 0 * c, l * .62)
     for s in (-1, 1):                                                  # Oberlid als kräftige, außen dickere Linie; Unterlid nur ein Hauch
         nah = np.linalg.norm(Q - AUGEN[s], axis=1) < R_AUGE + .012; a = AUGEN[s]; u = np.clip((x - a[0]) * s / .023, -1.2, 1.2)
-        do, du = _lid(Q, s, 2), _lid(Q, s, 1); b_ = .0021 + .0013 * stufe(-.3, .8, u)
+        do, du = _lid(Q, s, 2), _lid(Q, s, 1); b_ = .0022 + .0024 * stufe(-.4, .9, u)
         c = mix(c, hexf('8a4438') + 0 * c, nah * np.exp(-((do - .0068) / .0012) ** 2) * (z > a[2] + .004) * .75); c = mix(c, hexf('8c4a42') + 0 * c, nah * stufe(.0022, .0010, du) * .7); c = mix(c, hexf('1f1013') + 0 * c, nah * stufe(b_ + .0007, b_, do) * .96)
         c = mix(c, hexf('7a4450') + 0 * c, np.exp(-((du - .0070) / .0024) ** 2) * (z < a[2] - .006) * nah * .30)
     p = np.array(NARBE); dn = np.full(len(x), 1.0)                    # Narbe durch die rechte Braue
@@ -107,9 +108,12 @@ def straehne(pts, br, dick=.0100, weg=None, farbe='2e1c18', dreh=0.0, saat=0, vo
     I = np.arange(k * n).reshape(k, n)[[0, 3, 7, 11, 16, 21, 27]][:, [0, 12, 24, 33, 42, 48]]; a, c = I, np.roll(I, -1, 0); q = np.stack([a[:, :-1], c[:, :-1], c[:, 1:], a[:, 1:]], -1).reshape(-1, 4); G = np.r_[q[:, [0, 1, 2]], q[:, [0, 2, 3]]]
     X = m.V[G]; o = (np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0]) * m.N[G].sum(1)).sum(); m.grobF = G if o > 0 else G[:, ::-1]
 
-    def nach(T, c):                                                         # drei, vier breite Pinselzüge und ein gebrochenes Glanzband
-        x, u = T.Q[:, 0] - saat, T.Q[:, 1]; z = rausch(np.c_[x * 11 + saat * 7, u * 1.1, 0 * u], 1.0, 4); zi = .10 * rausch(np.c_[x * 7 + saat, 0 * u, 0 * u], 1.0, 8); g = stufe(.075, .055, np.abs(u - .40 + zi)) + .6 * stufe(.028, .016, np.abs(u - .60 + zi))
-        c = c * (1 + .28 * np.round(z * 2) / 2)[:, None]; return mix(c, hexf('7a4a38') + 0 * c, np.clip(g, 0, 1) * .42)
+    ton_ = 1 + .16 * np.sin(saat * 2.4)                                       # ein Grundton je Strähne
+
+    def nach(T, c):                                                         # ein Glanzstreifen entlang der Strähne, wenige dunkle Haarlinien, dunkle Wurzel
+        x, u = (T.Q[:, 0] - saat) * 2, T.Q[:, 1]; b = x - .18 + .10 * np.sin(u * 4 + saat); g = stufe(.17, .10, np.abs(b)) * stufe(.12, .30, u) * stufe(.86, .55, u); l = np.minimum(np.abs(b + .52), np.abs(b - .48))
+        c = np.broadcast_to(hexf('372220') * ton_, c.shape) * (.72 + .28 * stufe(.0, .30, u))[:, None] * (1 + .05 * rausch(np.c_[x * 5 + saat, u * 1.5, 0 * u], 1.0, 4))[:, None]
+        return mix(mix(c, hexf('80503c') + 0 * c, g * .75), hexf('1a1014') + 0 * c, stufe(.045, .02, l) * stufe(.1, .3, u) * .7)
     m.nach = nach; return m
 
 
@@ -166,7 +170,7 @@ def helmform(ph, s):
     ek = np.abs((ph + np.pi / 8) % (np.pi / 4) - np.pi / 8); kant = np.cos(np.pi / 8) / np.cos(np.pi / 8 - ek)            # acht ebene Felder zwischen den Rippen
     ro = ro * (1 + .62 * (kant - 1))
     a = np.abs((ph + np.pi) % (2 * np.pi) - np.pi)                                 # Schirm: vorn zwei Ecken und ein flacher Bug, hinten lang und tief gezogen
-    weit = .024 + .024 * vorn ** 5 + .012 * np.exp(-((a - .66) / .17) ** 2) + .005 * np.exp(-(a / .16) ** 2) + .106 * hinten ** 2.2; ab = .002 + .013 * vorn ** 4 + .084 * hinten ** 2.4 + .004 * np.abs(si)
+    weit = .024 + .024 * vorn ** 5 + .024 * np.exp(-((a - .62) / .15) ** 2) + .010 * np.exp(-(a / .12) ** 2) + .106 * hinten ** 2.2; ab = .002 + .013 * vorn ** 4 + .116 * hinten ** 2.4 + .004 * np.abs(si)
     weit = weit * (1 - .50 * np.exp(-((ph - KERBE) / .055) ** 2) - .22 * np.exp(-((ph - KERBE - .13) / .05) ** 2))
     k = np.clip(s / .55, 0, 1); w = k * np.pi / 2
     r = ro * np.sin(w) ** (2 / 2.25); z = .1270 * np.maximum(np.cos(w), 0) ** (2 / 2.25)
@@ -185,10 +189,10 @@ def helm():
     d = 1e9
     for i in range(8):
         a = (PH - i * np.pi / 4 + np.pi) % (2 * np.pi) - np.pi; d = np.minimum(d, np.abs(a) * np.maximum(r, .001))
-    rip = np.exp(-(d / .0058) ** 2) * stufe(.02, .10, S) * stufe(.60, .50, S); feldw = .0030 * np.cos(4 * PH) ** 2 * 0
+    rip = np.exp(-(d / .0080) ** 2) * stufe(.02, .10, S) * stufe(.60, .50, S); feldw = .0030 * np.cos(4 * PH) ** 2 * 0
     V = np.stack([si * r, HY + c * r, HZ + z], -1); du = np.gradient(V, axis=0); dv = np.gradient(V, axis=1); n = norm(np.cross(du, dv)); n[:, 0] = [0, 0, 1]
     aus = np.sign((n * (V - A(0, HY, HZ + .02))).sum(-1, keepdims=True)); n = np.where(S[..., None] <= 1, n * aus, n)
-    h = .0074 * rip + .0016 * np.exp(-((S - .56) / .012) ** 2) + .0024 * np.exp(-((S - .975) / .014) ** 2)
+    h = .0115 * rip + .0016 * np.exp(-((S - .56) / .012) ** 2) + .0024 * np.exp(-((S - .975) / .014) ** 2)
     delle = .0100 * np.exp(-(((V - A(-.098, .020, .125)) / A(.03, .026, .020)) ** 2).sum(-1)) + .0030 * np.exp(-(((V - A(.05, -.08, .15)) / .016) ** 2).sum(-1)); h = h - delle
     V = V + n * h[..., None]
     m = gitter(V, True, name='helm', art='kunst', farbe='a3161f', Q=V.copy(), H=h * .5, ziel=1900, dichte=1.25)
@@ -312,7 +316,13 @@ def gesicht():
     m = Netz(_g['V'], _g['F'], name='gesicht', art='haut', farbe='cf9068', dichte=2.0, ziel=1); m.innen = _g['lippen'].copy(); m.grobF = _g['G']; m.mal = mal_haut; m.nach = nach_haut; return m
 
 
+def zaehne():
+    T = []
+    for V, F, _ in _g['zaehne']: m = Netz(V, F, name='zahn', art='haut', farbe='e9ddc8', dichte=.8); m.pinsel = 'kunst'; T.append(m)
+    return T
+
+
 def kopf():
-    T = [gesicht()]
+    T = [gesicht()] + zaehne()
     for s, b in ((-1, (-.03, -1, -.03)), (1, (-.05, -1, -.03))): T += [auge(s, b), braue(s)]
     return T + haare() + helm()

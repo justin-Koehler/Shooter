@@ -7,7 +7,7 @@ S_ = os.path.join(os.environ.get('SCHMIER', '/tmp'), 'funke3/'); os.makedirs(S_,
 import bpy, numpy as np
 import funke_hand as HA
 from mathutils import Vector
-from funke_form3 import FASS, SX, SZ, k, st, bereich, forme
+from funke_form3 import FASS, SX, SZ, k, st, bereich, forme, H0
 bpy.ops.wm.open_mainfile(filepath=S_ + 'neutral.blend')
 f=FASS['C'];MESH=[o for o in bpy.data.objects if o.type=='MESH']
 vec=lambda o:np.array([v.co[:] for v in o.data.vertices])
@@ -62,7 +62,7 @@ def handw(V,n,s):
 def schulterfeld(V,w):
     """Jacke, Hemd und Ärmel teilen dieselbe Regel: Brust, Schulter, Arm nur nach dem Ort, sonst reißen die Lagen auseinander."""
     for s_,q_ in((1,'l'),(-1,'r')):
-        a_,t=armw(V,q_,s_);x=V[:,0]*s_;S0=np.array([s_*SX,.004,SZ]);r=np.linalg.norm(V-S0-np.clip(t,0,None)[:,None]*d[s_],axis=1)-.35*np.clip(-t,0,None);nah=1-st(.115,.185,r)*st(-.02,.06,t)
+        a_,t=armw(V,q_,s_);x=V[:,0]*s_;S0=np.array([s_*SX,.004,SZ]);r=np.linalg.norm(V-S0-np.clip(t,0,None)[:,None]*d[s_],axis=1)-.35*np.clip(-t,0,None);unten=np.clip((V-S0)@np.array([-.75*s_,0,-.66]),0,None);nah=1-st(.105,.165,r+.55*unten)*st(-.02,.06,t)
         seite=st(.10,.20,x)*nah;arm=(st(-.075,.115,t)*seite)[:,None];sch=(st(-.17,-.02,t)*st(.08,.20,x)*(1-st(.12,.24,r))*.55)[:,None]
         w=w*(1-np.maximum(arm,sch))+eins('schulter_'+q_,len(V))*np.maximum(sch-arm,0)+a_*arm
     return w
@@ -109,5 +109,12 @@ ar=bpy.data.armatures.new('held_funke');ao=bpy.data.objects.new('held_funke',ar)
 for n in NA:x=ar.edit_bones.new(n);x.head=Vector(GE[n]);x.tail=x.head+Vector((0,0,.06));x.roll=0;x.parent=ar.edit_bones[EL[n]] if EL[n] else None
 bpy.ops.object.mode_set(mode='OBJECT')
 for o in MESH:o.parent=ao;y=o.modifiers.new('s','ARMATURE');y.object=ao
+for o in MESH:                                                       # Mimik als Formen, in der Größe des geformten Kopfes
+    a_=[x.name for x in o.data.attributes if x.name[:6]=='mimik_']
+    if not a_:continue
+    o.shape_key_add(name='Basis');B_=np.array([v.co[:] for v in o.data.vertices])
+    for n in a_:
+        D=np.zeros(len(B_)*3,np.float32);o.data.attributes[n].data.foreach_get('vector',D);y=o.shape_key_add(name=n[6:]);y.value=0;y.data.foreach_set('co',(B_+D.reshape(-1,3)*f['H']/H0).astype(np.float32).ravel())
+    for n in a_:o.data.attributes.remove(o.data.attributes[n])
 bpy.ops.wm.save_as_mainfile(filepath=S_ + 'skelett.blend',compress=True)
 print('KNOCHEN',len(NA),{n:GE[n].round(3).tolist() for n in NA})

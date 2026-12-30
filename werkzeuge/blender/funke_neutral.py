@@ -7,7 +7,7 @@ S_ = os.path.join(os.environ.get('SCHMIER', '/tmp'), 'funke3/'); os.makedirs(S_,
 import math
 import numpy as np, bpy
 from funke_form import A,norm
-import helden_funke as H, funke_hand as HA, funke_malen as M, funke_koerper as K, funke_schau as S
+import funke_gesicht as G, helden_funke as H, funke_hand as HA, funke_malen as M, funke_koerper as K, funke_schau as S
 S._leer()
 H.SPAR=1.1
 HA.GRIFF=HA.hand_locker((.22,.30,.22),.12)
@@ -23,8 +23,18 @@ def objekt(name,netze,pivot,bild,normal=None):
     for m in netze: g.setdefault(m.name,[]).append(m)
     for n,l in g.items():
         o=orig(name+'__'+n,l,(0,0,0),bild,normal);teile.append(o)
+        if n in('gesicht','braue','zahn'):                         # Mimik als Vektor je Punkt mitführen, funke_skelett.py macht Formen daraus
+            Q=np.concatenate([m.Q for m in l]);f=G.form_an(Q)
+            if n=='zahn':f={a:np.concatenate([z[2][a] for z in G.lade()['zaehne']]) for a in f}
+            for a,D in f.items():x=o.data.attributes.new('mimik_'+a,'FLOAT_VECTOR','POINT');x.data.foreach_set('vector',(D*1.12).astype(np.float32).ravel())
     return orig(name,netze,pivot,bild,normal)
-M.objekt=objekt
+M.objekt=objekt;M.EIGEN=True
+blatt_=M.blatt
+def blatt(netze,*a,**kw):
+    for m in netze:
+        if m.name=='unterarm':m.art='stoff';m.farbe='2c3350';m.mal=m.nach=None          # Unterziehärmel statt nackter Haut, sonst klafft das Handgelenk
+    return blatt_(netze,*a,**kw)
+M.blatt=blatt
 M.verdecktes_weg=lambda l:l
 w,o,_=H.funke()
 for x in list(bpy.data.objects):
@@ -44,6 +54,9 @@ def K_(n):
 for t in teile:
     g,n=t.name.split('__',1);n=n.split('.')[0]
     t.data.transform(Matrix.Scale(k,4))
+    for x in t.data.attributes:
+        if x.name[:6]=='mimik_':
+            D=np.zeros(len(x.data)*3,np.float32);x.data.foreach_get('vector',D);x.data.foreach_set('vector',D*k)
     if g=='waffe': bpy.data.objects.remove(t,do_unlink=True);continue
     seite=g[-2:] if g[:3] in('arm','bei') else ''
     c={'kopf':'2 Helm' if n in HELM else '1 Gesicht und Haare','maske':'3 Maske','glut_maske':'3 Maske','axt':'8 Axt'}.get(g)

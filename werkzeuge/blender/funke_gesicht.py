@@ -11,32 +11,32 @@ w = lambda a, b, t: (lambda u: u * u * (3 - 2 * u))(np.clip((t - a) / (b - a), 0
 def ziele():
     MA = L.MA; b = MA + 'universal-male-'
     z = {b + 'young-averagemuscle-averageweight': .40, b + 'young-maxmuscle-averageweight': .40, b + 'young-maxmuscle-minweight': .20, MA + 'caucasian-male-young': 1.0,
-         'head/head-age-decr': .9, 'head/head-oval': .25, 'head/head-square': .10, 'head/head-fat-decr': .10, 'head/head-back-scale-depth-decr': .5, 'head/head-scale-vert-incr': .10, 'forehead/forehead-temple-incr': .4, 'forehead/forehead-scale-vert-decr': .15,
-         'chin/chin-width-incr': .30, 'chin/chin-prominent-incr': .85, 'chin/chin-bones-incr': .55, 'chin/chin-cleft-incr': .35, 'chin/chin-height-decr': .15, 'chin/chin-prognathism-incr': .15,
+         'head/head-age-decr': .25, 'head/head-oval': .25, 'head/head-square': .10, 'head/head-fat-decr': .10, 'head/head-back-scale-depth-decr': .5, 'head/head-scale-vert-incr': .10, 'forehead/forehead-temple-incr': .4, 'forehead/forehead-scale-vert-decr': .15,
+         'chin/chin-width-incr': .50, 'chin/chin-prominent-incr': .85, 'chin/chin-bones-incr': 1.0, 'chin/chin-cleft-incr': .35, 'chin/chin-height-decr': .15, 'chin/chin-prognathism-incr': .15,
          'nose/nose-scale-vert-decr': .75, 'nose/nose-scale-depth-incr': .25, 'nose/nose-width1-decr': .10, 'nose/nose-width2-incr': .10, 'nose/nose-point-up': .30, 'nose/nose-nostrils-width-decr': .2, 'nose/nose-hump-incr': .10,
          'neck/neck-scale-horiz-incr': .10, 'neck/neck-scale-depth-decr': .3,
          'mouth/mouth-scale-horiz-incr': .35, 'mouth/mouth-lowerlip-volume-incr': .15, 'mouth/mouth-cupidsbow-incr': .4, 'mouth/mouth-trans-up': .15,
-         'eyebrows/eyebrows-trans-forward': .25, 'browDownLeft': .35, 'browOuterUpRight': .35, 'eyeSquintLeft': .75, 'eyeSquintRight': .55}
+         'eyebrows/eyebrows-trans-forward': .55, 'eyebrows/eyebrows-trans-down': .30, 'browDownLeft': .35, 'browOuterUpRight': .35, 'eyeSquintLeft': .75, 'eyeSquintRight': .60, 'eyeBlinkLeft': .10, 'eyeBlinkRight': .04}
     for s in 'lr':
-        z.update({'cheek/%s-cheek-bones-incr' % s: .75, 'cheek/%s-cheek-volume-decr' % s: .15, 'cheek/%s-cheek-trans-up' % s: .3, 'eyes/%s-eye-scale-incr' % s: .15, 'eyes/%s-eye-trans-out' % s: .15, 'eyes/%s-eye-corner2-up' % s: .25, 'eyes/%s-eye-bag-decr' % s: 1.,
-                  'eyes/%s-eye-height1-incr' % s: .30, 'eyes/%s-eye-height2-incr' % s: .32, 'eyes/%s-eye-height3-incr' % s: .35})
+        z.update({'cheek/%s-cheek-bones-incr' % s: 1.0, 'cheek/%s-cheek-volume-decr' % s: .40, 'cheek/%s-cheek-trans-up' % s: .3, 'eyes/%s-eye-scale-incr' % s: .15, 'eyes/%s-eye-trans-out' % s: .15, 'eyes/%s-eye-corner2-up' % s: .25, 'eyes/%s-eye-bag-decr' % s: 1.,
+                  'eyes/%s-eye-height1-incr' % s: .22, 'eyes/%s-eye-height2-incr' % s: .0, 'eyes/%s-eye-height3-incr' % s: .10})
     z['ears/l-ear-wing-incr'] = .10; z['nose/nose-trans-in'] = .10
     return z
 
 
 SCHUB = [  # Ort (gespiegelt), Halbmesser, Weg: Meter um die Augenmitte
-    ((.062, .050, -.078), (.022, .030, .020), (.0075, .000, -.0030)),        # Kieferwinkel breit und kantig
-    ((.045, .012, -.102), (.022, .024, .014), (.0060, -.0010, -.0010)),       # Kieferlinie
-    ((.016, -.010, -.108), (.014, .016, .013), (.0045, -.0045, -.0010)),      # Kinn breit, zwei Ecken
-    ((.058, .012, -.020), (.017, .018, .011), (.0030, -.0040, .0010)),        # Jochbein
-    ((.052, .012, -.052), (.016, .020, .014), (-.0045, .0035, .0)),           # Wange darunter eingezogen
-    ((.024, -.006, .020), (.022, .016, .007), (.0, -.0035, -.0015)),          # Brauenbogen
+    ((.062, .050, -.078), (.022, .030, .020), (.0120, .000, -.0040)),        # Kieferwinkel breit und kantig
+    ((.045, .012, -.102), (.022, .024, .014), (.0095, -.0015, -.0020)),       # Kieferlinie
+    ((.016, -.010, -.108), (.014, .016, .013), (.0070, -.0065, -.0020)),      # Kinn breit, zwei Ecken
+    ((.058, .012, -.020), (.017, .018, .011), (.0055, -.0065, .0015)),        # Jochbein
+    ((.052, .012, -.052), (.016, .020, .014), (-.0080, .0060, .0)),           # Wange darunter eingezogen
+    ((.024, -.006, .020), (.022, .016, .007), (.0, -.0060, -.0020)),          # Brauenbogen
     ((.066, .030, .030), (.012, .026, .020), (-.0025, .0, .0)),               # Schläfe
     ((.030, .000, -.0560), (.010, .020, .012), (.0035, .0, .0)),              # Mund breiter
 ]
 EBENEN = [  # Ort, Richtung, Halbmesser, Anteil: ruhige Flächen statt runder Haut
-    ((.000, -.008, .058), (0, -1, .35), .030, .55), ((.043, .004, .052), (.55, -1, .30), .018, .7), ((.066, .036, .030), (1, -.35, .10), .020, .7),
-    ((.050, .008, -.030), (.70, -1, -.10), .016, .65), ((.062, .034, -.052), (1, -.55, -.20), .022, .7), ((.038, .010, -.082), (.70, -1, -.25), .018, .65), ((.000, -.008, -.104), (0, -1, -.10), .013, .6)]
+    ((.000, -.008, .058), (0, -1, .35), .030, .8), ((.043, .004, .052), (.55, -1, .30), .018, .92), ((.066, .036, .030), (1, -.35, .10), .020, .92),
+    ((.050, .008, -.030), (.70, -1, -.10), .016, .9), ((.062, .034, -.052), (1, -.55, -.20), .022, .92), ((.038, .010, -.082), (.70, -1, -.25), .018, .9), ((.000, -.008, -.104), (0, -1, -.10), .013, .85)]
 
 
 def schnitze(k):
@@ -65,6 +65,36 @@ VOR = -.0700
 _ab = {}
 
 
+# Ausdrücke, zusätzlich zur Ruheform. L: Mundwinkel heben (links, rechts), W: breites Zahngrinsen, B: Brauen steil (links, rechts)
+MIMIK = dict(
+    blinzeln={'eyeBlinkLeft': 1.12, 'eyeBlinkRight': 1.18},
+    grinsen={'L': (1.15, .25), 'mouthUpperUpLeft': .35, 'mouthDimpleLeft': .5, 'cheekSquintLeft': .5, 'browOuterUpRight': .5, 'eyeSquintLeft': .25},
+    lachen={'L': (.75, .75), 'W': .8, 'mouthUpperUpLeft': .5, 'mouthUpperUpRight': .5, 'mouthLowerDownLeft': .8, 'mouthLowerDownRight': .8, 'jawOpen': .22, 'cheekSquintLeft': .6, 'cheekSquintRight': .6, 'eyeSquintLeft': .4, 'eyeSquintRight': .4},
+    kampf={'B': (.75, .95), 'browDownLeft': .8, 'browDownRight': 1., 'eyeSquintLeft': .55, 'eyeSquintRight': .6, 'noseSneerLeft': .5, 'noseSneerRight': .5, 'mouthStretchLeft': .5, 'mouthStretchRight': .5, 'mouthUpperUpLeft': .5, 'mouthUpperUpRight': .5, 'mouthLowerDownLeft': .8, 'mouthLowerDownRight': .8, 'jawOpen': .0},
+    ernst={'browDownLeft': .8, 'browDownRight': .9, 'browInnerUp': -.2, 'eyeSquintLeft': .35, 'eyeSquintRight': .35, 'mouthPressLeft': .5, 'mouthPressRight': .5, 'mouthFrownLeft': .35, 'mouthFrownRight': .25},
+    ueberrascht={'browInnerUp': .8, 'browOuterUpLeft': .9, 'browOuterUpRight': .7, 'eyeWideLeft': .8, 'eyeWideRight': .8, 'jawOpen': .40, 'mouthFunnel': .3},
+    schmerz={'eyeBlinkLeft': .80, 'eyeBlinkRight': .55, 'browDownLeft': 1., 'browDownRight': .6, 'browInnerUp': .4, 'noseSneerLeft': .6, 'noseSneerRight': .5, 'mouthStretchLeft': .7, 'mouthStretchRight': .7, 'mouthLowerDownLeft': .7, 'mouthLowerDownRight': .7, 'mouthUpperUpLeft': .4, 'jawOpen': .08},
+    erschoepft={'eyeBlinkLeft': .42, 'eyeBlinkRight': .38, 'browInnerUp': .6, 'browOuterUpRight': -.4, 'mouthFrownLeft': .3, 'mouthFrownRight': .3, 'jawOpen': .12},
+    sorge={'browInnerUp': 1.1, 'browDownLeft': -.4, 'eyeBlinkLeft': .10, 'eyeBlinkRight': .10, 'mouthFrownLeft': .5, 'mouthFrownRight': .5, 'mouthPressLeft': .3, 'mouthPressRight': .3},
+    sprechen={'jawOpen': .42, 'mouthFunnel': .15})
+
+
+def mimik(k, z):
+    from ori_kopf import verschiebung
+    z = dict(z); li = z.pop('L', None); W = z.pop('W', 0); B = z.pop('B', None); D = verschiebung(k, z)
+    if W: D = D + L.breit(k, W)
+    if B: D = D + L.braue(k, *B)
+    if li: D = D + L.laecheln(k, *li)
+    return L.vor_auge(k, k.V + D) - k.V
+
+
+def form_an(Q):
+    """Verschiebung je Ausdruck an beliebigen Orten im Rahmen des Kopfes: Mittel der nächsten Punkte des groben Netzes."""
+    from scipy.spatial import cKDTree
+    g = lade(); d, i = cKDTree(g['grob']).query(Q, k=4); a = 1 / (d + 1e-5) ** 2; a /= a.sum(1, keepdims=True)
+    return {n: (D[i] * a[..., None]).sum(1) for n, D in g['formen'].items()}
+
+
 def lade():
     """Einmal bauen: Netz, Suchbaum, Augen, Lippen, Lidkanten. Alles in Metern um die Augenmitte."""
     if _ab: return _ab
@@ -78,6 +108,11 @@ def lade():
     for s, q in ((-1, 'r'), (1, 'l')):
         u = np.concatenate([k.V[a:b + 1] for a, b in k.gr['helper-%s-eye' % q]]) - o; au[s] = ((u.max(0) + u.min(0)) / 2, np.ptp(u, 0)[2] / 2 * .955)
     li = {(s, j): k.fein('helper-%s-eyelashes-%d' % (q, j), 2)[1] - o for s, q in ((-1, 'r'), (1, 'l')) for j in (1, 2)}
+    za = [(k.fein('helper-%s-teeth' % n, 1), n) for n in ('upper', 'lower')]; V0 = k.V.copy(); X0 = k.fein('body', 0)[1]; fo, zf = {}, {}
+    for n, z in MIMIK.items():
+        k.V = V0 + mimik(k, z); fo[n] = k.fein('body', 2)[1][:n0]; zf[n] = [k.fein('helper-%s-teeth' % q, 1)[1] - p[1] for p, q in za]; k.V = V0
+    ruhe = k.fein('body', 2)[1][:n0]; nah = (ruhe[:, 2] > e[2] - .22) & (np.abs(ruhe[:, 0]) < .125)
+    _ab.update(grob=(ruhe - o)[nah], formen={n: (d - ruhe)[nah] for n, d in fo.items()}, zaehne=[(p[1] - o, p[2], {n: zf[n][i] for n in fo}) for i, (p, _) in enumerate(za)])
     _ab.update(k=k, o=o, V=Q[be], F=F, G=G, wer=be, n0=n0, lippen=lip[be], augen=au, lid=li, baum=BVHTree.FromPolygons(Q[be].tolist(), F.tolist())); return _ab
 
 

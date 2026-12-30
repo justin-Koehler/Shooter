@@ -103,6 +103,9 @@ def punktraster(Q, N, weite):
     return np.hypot(s % 1 - .5, t % 1 - .5) * 2
 
 
+EIGEN = False               # True (Funke 3.0): nur Eigenfarbe, Pinselstriche und leichte Verdeckung; Licht, Lichtkanten, Raster und Schraffur macht der Shader
+
+
 def gemalt(T, m):
     """Wie in Öl: Grundton mit gemaltem Licht in Stufen, darüber einzelne Pinselstriche, zuletzt Tuschkehlen, Kantenlicht, Raster.
     -> Farbe, Höhe des Farbauftrags"""
@@ -118,6 +121,7 @@ def gemalt(T, m):
     c = mix(c, SCHATTEN * (.35 + .65 * c.max(1, keepdims=True)), dunkel * (.16 if haut else .26))                 # Schatten kippen Richtung #51416B statt ins Schwarze
     auf = li * (.13 * stufe(.62, .74, w) + .15 * stufe(.86, .94, w)) * (1 - zu) * (.6 if haut else .55 if pi == 'lack' else 1) * (.45 + .75 * c.max(1)); c = 1 - (1 - c) * (1 - auf[:, None] * (.35 * np.array([1, .78, .62]) + .65 * c / np.maximum(c.max(1, keepdims=True), .05))); c = c * (1 + auf * .6)[:, None]      # Licht warm überlagert, die Farbe bleibt
     c = c * (1 - .10 * (1 - ton))[:, None]
+    if EIGEN: c = roh * (1 - .26 * stufe(.30, 1, zu)[:, None] * np.array([.8, 1, .75])); dunkel = 0 * dunkel; ton = 1 + 0 * ton
     # Pinselstriche: jeder trägt den Ton seiner Mitte
     r = np.random.default_rng(len(c) % 9973 + 5); hoch = np.zeros(n)
     fl = m.flaeche; aus = c
@@ -136,6 +140,7 @@ def gemalt(T, m):
         aus, hoch = neu, hn
     # Feines der Malfunktion nach den Strichen
     if getattr(m, 'nach', None) is not None: aus = m.nach(T, aus)
+    if EIGEN: return np.clip(aus, .012, 1), hoch
     # Tusche in Kehlen, wechselnd stark; Glanzkanten, vom Gegenlicht warm
     un = .55 + .45 * fbm(P, 70, 12, 2); t = stufe(*((-45, -150) if stoff else (-110, -420)), T.K + (45 if stoff else 130) * fbm(P, 30 if stoff else 45, 9, 2)) * np.clip(un + .35, 0, 1); aus = mix(aus, aus * .25 + np.array([.028, .016, .055]), t * (.45 if haut else 0 if m.art == 'haar' else .92))
     k = stufe(*((40, 130) if stoff else (90, 330)), T.K + (30 if stoff else 90) * fbm(P, 60, 13, 3)) * stufe(.25, .6, T.ao); ge = stufe(.05, .55, N @ GEGEN); hl = stufe(.45, .8, w)
