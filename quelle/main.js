@@ -92,6 +92,7 @@ import { hitzeStufe } from './hudruhe.js';
 import { Menue } from './menue.js';
 import { Lobby } from './lobby.js';
 import { Menuebuehne } from './menuebuehne.js';
+import { Referenz } from './referenz.js';
 import { Flakbild } from './flakbild.js';
 import { LICHTHAFEN } from './lichthafen.js';
 import { Bahn } from './bahn.js';
@@ -1073,7 +1074,14 @@ async function start() {
   // earned looks: weapon and hands in view, the hero in the menu, the own figure from outside
   const lohnbild = spiel.lohnbild = new Lohnbild(), sprays = new Sprays(scene, raum), stadtStoffe = new Set(Object.values(M)), geteilt = (m) => stadtStoffe.has(m) || Object.values(figurStoffe).includes(m); lohnbild.setze(schw.look);
   spiel.maleWaffe = () => lohnbild.nimm(schuss.halter, geteilt); if (buehne) buehne.maler = (f) => lohnbild.nimm(f, null, true);
-  const buehneAn = () => !!(buehne && buehne.bereit && lauf.art === 'menue' && menue.offen);
+  // ?modus=referenz: the reference scene of the look, all figures under one light (referenz.js); it lives in the menu, which stays hidden
+  const referenz = brooklyn && url.get('modus') === 'referenz' ? new Referenz(scene, MODELLDATEN, { sonne: himmel.dir, hole: spaeter }) : null; spiel.referenz = referenz;
+  if (referenz) {
+    document.body.classList.add('referenz'); let x0 = null, y0 = 0;
+    addEventListener('keydown', (e) => referenz.taste(e.key.toLowerCase())); addEventListener('pointerdown', (e) => { x0 = e.clientX; y0 = e.clientY; }); addEventListener('pointerup', () => { x0 = null; });
+    addEventListener('pointermove', (e) => { if (x0 === null) return; referenz.dreh -= (e.clientX - x0) * 0.005; referenz.kipp -= (e.clientY - y0) * 0.004; x0 = e.clientX; y0 = e.clientY; }); addEventListener('wheel', (e) => { referenz.nah = Math.max(-0.4, Math.min(1, referenz.nah - e.deltaY * 0.001)); }, { passive: true });
+  }
+  const buehneAn = () => !referenz && !!(buehne && buehne.bereit && lauf.art === 'menue' && menue.offen);
   if (buehne) { buehne.held(spiel.heldId); let x0 = null, weit = 0; const el = $('m-held');
     el.addEventListener('pointerdown', (e) => { x0 = e.clientX; weit = 0; }); addEventListener('pointermove', (e) => { if (x0 === null) return; weit += Math.abs(e.clientX - x0); buehne.zieh(e.clientX - x0); x0 = e.clientX; }); addEventListener('pointerup', () => { x0 = null; });
     addEventListener('wheel', (e) => { if (menue.seite === 'heldblatt') buehne.naeher(-e.deltaY * 0.0012); }, { passive: true });
@@ -1833,14 +1841,15 @@ async function start() {
   const himmelBild = (dt, imMenue) => {
     regie.umgebung(spiel.uhr); himmel.kuppel.position.copy(kamera.position);   // the sky follows the film camera too (else the dome is seen from outside)
     if (!himmelFest && !regie.haelt) {   // the menu shows the strongest sky, normal missions the invasion, a boss darkens it (Justin, 30 Dec, 04:27)
-      if (lohnbild.schritt(dt)) spiel.maleWaffe(); const p = lauf.art === 'menue' ? (menue.seite === 'schwierig' ? HIMMEL_STUFE[schw.id] : 'finale') : anzeige.alt.bossKampf ? 'vorfinale' : lauf.lockdown ? 'invasion' : HIMMEL_JE[lauf.art] || 'fulton', gleich = himmelArt === lauf.art; himmelArt = lauf.art;
+      if (lohnbild.schritt(dt)) spiel.maleWaffe(); const p = lauf.art === 'menue' ? (referenz ? 'invasion' : menue.seite === 'schwierig' ? HIMMEL_STUFE[schw.id] : 'finale') : anzeige.alt.bossKampf ? 'vorfinale' : lauf.lockdown ? 'invasion' : HIMMEL_JE[lauf.art] || 'fulton', gleich = himmelArt === lauf.art; himmelArt = lauf.art;
       himmel.setzePhase(p, gleich ? (lauf.art === 'menue' ? 1.4 : 6) : 0);
     }
     const rissKraft = rissFest >= 0 ? rissFest : regie.an && regie.riss !== null ? regie.riss : himmel.riss;
     himmel.setzeRiss(riss.feld, rissKraft); if (himmel.maler && himmel.maler.wolken.visible) { himmel.maler.schritt(dt, bild.blitze); riss.blitz = himmel.maler.u.uBlitz.value; }
     if (brooklyn) { if (himmel.maler && !himmelsleben) himmelsleben = new Himmelsleben(scene, { luft: himmel.maler.u.uLuft.value[3], riss: riss.dir }); if (himmelsleben) himmelsleben.schritt(dt, himmel.maler.wolken.visible, rissKraft); } bild.wirkung.ferne = rissKraft > 0 ? 1 : 0;
     { const v = _blick.copy(riss.dir).transformDirection(kamera.matrixWorldInverse); RISSLICHT.x = v.x; RISSLICHT.y = v.y; RISSLICHT.z = v.z; RISSLICHT.w = rissKraft * (0.16 + 0.9 * Math.sin(rissPuls.value * Math.PI)); }
-    if (buehne && !regie.an) { const an = buehneAn(); if (an !== buehne.an) { document.body.classList.toggle('buehne', an); menue.lobby.an(!an && ['haupt', 'heldblatt', 'ende', 'sieg'].includes(menue.seite)); } buehne.zeige(an, menue.seite); buehne.schritt(dt); bild.wirkung.weich = an ? buehne.cam.scharf : 0; bild.wirkung.schaerfe = buehne.weit || 3; const [az, el] = an ? buehne.S.riss : [172, 33]; riss.neige(el, az); bild.andere = buehne.szene; if (an && !bild.andere) buehne.schatten.schritt(bild.r, buehne.figur, buehne.S.fuss[1], himmel.dir); if (bild.andere) { bild.wirkung.sonne.stark = 0; bild.wirkung.ferne = 0; } } else bild.andere = null;
+    if (referenz) { referenz.schritt(dt, bild.r, himmel); bild.wirkung.weich = referenz.weich || 0; bild.wirkung.schaerfe = referenz.weit || 3; riss.neige(33, 172); bild.andere = null; }
+    else if (buehne && !regie.an) { const an = buehneAn(); if (an !== buehne.an) { document.body.classList.toggle('buehne', an); menue.lobby.an(!an && ['haupt', 'heldblatt', 'ende', 'sieg'].includes(menue.seite)); } buehne.zeige(an, menue.seite); buehne.schritt(dt); bild.wirkung.weich = an ? buehne.cam.scharf : 0; bild.wirkung.schaerfe = buehne.weit || 3; const [az, el] = an ? buehne.S.riss : [172, 33]; riss.neige(el, az); bild.andere = buehne.szene; if (an && !bild.andere) buehne.schatten.schritt(bild.r, buehne.figur, buehne.S.fuss[1], himmel.dir); if (bild.andere) { bild.wirkung.sonne.stark = 0; bild.wirkung.ferne = 0; } } else bild.andere = null;
     riss.stark = rissKraft; if (riss.schritt(dt, kamera) && !imMenue && !lauf.pause) klang.donner(false);   // a surge: a deep rumble
   };
   // the world without the game's rules: what a scene that holds the game shows (szenenregie.js calls it once a frame)
@@ -1885,7 +1894,7 @@ async function start() {
     // the opening: long once, short afterwards; never when something else was asked for, or with reduced motion
     const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches, will = url.get('intro'), nr = SZENEN[url.get('szene')];
     if (nr) szeneProbe(nr);
-    else if (will !== '0' && (nurMenue || will) && !ruhig) {
+    else if (will !== '0' && (nurMenue || will) && !ruhig && !referenz) {
       // the very first start: the film "The City That Broke"; every later one: the short opening
       if (brooklyn && !will && !merk.hol('film')) startfilm();
       else { const lang = will === '1' || !merk.hol('intro'); merk.setz('intro', '1'); document.fonts.load('italic 900 80px "Barlow Condensed"').catch(() => {}).then(() => { spiel.intro = intro({ kurz: !lang, knacks: () => klang.donner(false) }); }); }
@@ -1944,9 +1953,10 @@ async function start() {
       const t = spiel.uhr;
       kamera.position.set(3.5 * Math.sin(t * 0.11), 6.5 + 1.8 * Math.sin(t * 0.07), 84 + 34 * Math.sin(t * 0.045));
       kamera.rotation.set(0, 0, 0); kamera.lookAt(-9 + 5 * Math.sin(t * 0.05), 15, -30);
-      if (buehneAn()) buehne.kamera(kamera, dt, menue.seite);
+      if (referenz) referenz.kamera(kamera);
+      else if (buehneAn()) buehne.kamera(kamera, dt, menue.seite);
       else if (brooklyn) { kamera.position.set(2.2 + 0.8 * Math.sin(t * 0.09), 2.3 + 0.35 * Math.sin(t * 0.07), 62 + 3 * Math.sin(t * 0.05)); kamera.lookAt(5.5 + 0.8 * Math.sin(t * 0.06), 14.5, 20); }   // down the street, the rift in the middle
-      if (!buehneAn() && kamera.fov !== 58) { kamera.fov = 58; kamera.updateProjectionMatrix(); }
+      if (!referenz && !buehneAn() && kamera.fov !== 58) { kamera.fov = 58; kamera.updateProjectionMatrix(); }
       spieler.ort.copy(kamera.position); spieler.tempo = 0;
     } else {
       // Ausweichen und Ausdauer (im freien Erkunden ohne Grenze)
