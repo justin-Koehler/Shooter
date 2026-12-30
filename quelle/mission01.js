@@ -31,7 +31,7 @@ export const MISSION01 = {
     // 2 · The street after the rift
     { typ: 'bruch', art: 'hydrant', ort: [28.8, 31.4], text: 'The plaza is burning. Break the hydrant open with your axe', taste: { k: ['V'], t: 'Axe' }, brand: PLATZFEUER,
       tipp: 'Stand right at the hydrant and swing the axe with V until the water shoots out.', dabei: [{ wer: 'funke', text: 'No engine, no hose. All right. We still have water.' }] },
-    { typ: 'geh', ort: [10.8, 27], radius: 5, text: 'Get over to the coffee house', taste: { k: ['Shift'], t: 'Powerslide' }, dabei: [{ wer: 'gast', text: 'Hello? The door is jammed! We are stuck in the coffee house!' }] },
+    { typ: 'geh', ort: [10.8, 27], radius: 5, text: 'Get over to the coffee house', taste: { k: ['Shift'], t: 'Breach' }, dabei: [{ wer: 'gast', text: 'Hello? The door is jammed! We are stuck in the coffee house!' }] },
     { typ: 'bruch', art: 'holztuer', ort: [-10.2, 22.9], text: 'Break the door of the coffee house', taste: { k: ['V'], t: 'Axe' }, ereignis: [GAESTE], tipp: 'One good swing right in front of the door is enough. The windows break, too.' },
     { typ: 'funk', wer: 'gast', text: 'Thank you! There is something on the avenue. It was my neighbour an hour ago.', ziel: 'Listen', ereignis: [{ was: 'evakuieren', nach: [22, 34] }] },
     { typ: 'sicher' },
@@ -53,11 +53,11 @@ export const MISSION01 = {
     { typ: 'hitze', ort: [-6.8, 57], ab: 7, text: 'Step into the flames – the axe wants the fire', ereignis: [FAMILIEN], brand: [[-7.2, 57, 2.1, 600], [-8.6, 52.6, 1.3, 600]],
       tipp: 'Fire does not hurt you any more. Stand in the flames in front of the house until the axe glows.', dabei: [{ wer: 'funke', text: 'Funke, raus da, huh? Not today.' }] },
     // 6 · The steel door
-    { typ: 'zerstoere', was: 'stahltuer', name: 'tuer', orte: [TUER], text: 'Hold V: one melt strike through the steel door', taste: { k: ['V'], t: 'Hold it, then let go: melt strike' },
-      tipp: 'Stand right in front of the door. Hold V until the axe is drawn back, or strike three times. Bullets do nothing to it.', dabei: [{ wer: 'frau', text: 'Hello? Is that the fire service? We have children in here!' }],
+    { typ: 'zerstoere', was: 'stahltuer', name: 'tuer', orte: [TUER], text: 'Break the steel door with your glowing axe', taste: { k: ['V'], t: 'Axe – three strikes' },
+      tipp: 'Stand right in front of the door. Three strikes break it. Bullets do nothing to it.', dabei: [{ wer: 'frau', text: 'Hello? Is that the fire service? We have children in here!' }],
       danach: { oeffnet: ['hinten'], feindlich: true, erwacht: true } },
     // 7 · Your own unit
-    { typ: 'kampf', ort: [-4, 55], text: 'AEGIS wants the families – hold the door', vorhanden: true, gegner: { trooper: 2 }, zugleich: 4, zuFuss: [16, 28], taste: { k: ['LMB'], t: 'White heat: no reloading' },
+    { typ: 'kampf', ort: [-4, 55], text: 'AEGIS wants the families – hold the door', vorhanden: true, gegner: { trooper: 2 }, zugleich: 4, zuFuss: [16, 28], taste: { k: ['LOOK'], t: 'Flamethrower: it burns by itself' },
       ereignis: [{ was: 'evakuieren', nach: [-29, 50] }], tipp: 'White heat needs no ammunition. Slide out of their aiming lines, then strike.',
       dabei: [{ wer: 'trooper', text: 'Scanner says they are contaminated. Nobody leaves!' }, { wer: 'funke', text: 'They are leaving. With me.' }, { wer: 'funke', text: 'The axe. It drank the fire. What is happening to me?' }] },
     { typ: 'funk', wer: 'frau', text: 'The back door is open! Everybody out, through the courtyard!', ziel: 'Follow the families' },
