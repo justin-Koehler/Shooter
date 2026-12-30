@@ -15,6 +15,7 @@ export const SKIZZE = { x: 0, y: 0, z: 0, w: 0 }, SKIZZEZEIT = { value: 0 };
 // second shadow map for everything that moves (wanderschatten.js): w 1 = on; and clouds that drift over the city as wide soft shade
 // (x, z: how far they have drifted in metres, w: strength; the sun's direction decides where a cloud's shade meets a wall)
 const karte = new DepthTexture(1, 1, UnsignedIntType); karte.compareFunction = LessEqualCompare; karte.minFilter = karte.magFilter = LinearFilter;
+karte.needsUpdate = true;   // must exist on the graphics card before anything is drawn into it: without it whole materials vanish where nothing moves or on Low
 karte.clone = () => karte;   // three copies the uniforms of every material, but there is only one map
 export const WANDER = { w: 0, schritt: 1 / 1024, karte, matrix: { elements: new Array(16).fill(0) } }; const AN = { get x() { return WANDER.w; }, get y() { return WANDER.schritt; } };
 export const WOLKENSCHATTEN = { x: 0, y: 0, z: 0, w: 0 }, SONNENRICHTUNG = { x: 0, y: 1, z: 0 };

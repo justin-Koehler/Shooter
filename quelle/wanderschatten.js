@@ -24,7 +24,7 @@ export class Wanderschatten {
     if (this.welt.visible) for (const o of this.drin) { let da = o.visible; o.traverseAncestors((p) => { da = da && p.visible; }); if (da) l.push(o); }
     if (!l.length || himmel.dir.y < 0.05) { this.aus(); return; }
     const s = this.sonne, sh = s.shadow, n = stufe === 'hoch' ? 2048 : 1024, k = _v.setFromMatrixPosition(kamera.matrixWorld);
-    if (!sh.map) { sh.map = new THREE.WebGLRenderTarget(n, n); sh.map.depthTexture = WANDER.karte; WANDER.karte.image.width = WANDER.karte.image.height = n; WANDER.karte.needsUpdate = true; }
+    if (!sh.map) { WANDER.karte.dispose(); sh.map = new THREE.WebGLRenderTarget(n, n); sh.map.depthTexture = WANDER.karte; WANDER.karte.image.width = WANDER.karte.image.height = n; WANDER.karte.needsUpdate = true; }
     sh.mapSize.set(n, n);
     // the map stands on whole steps of its own grid, else edges would crawl while walking
     kamera.getWorldDirection(_r); const z = s.target.position.set(k.x + _r.x * HALB * 0.7, k.y, k.z + _r.z * HALB * 0.7), t = 2 * HALB / n;
