@@ -15,6 +15,7 @@ export const SKIZZE = { x: 0, y: 0, z: 0, w: 0 }, SKIZZEZEIT = { value: 0 };
 // second shadow map for everything that moves (wanderschatten.js): w 1 = on; and clouds that drift over the city as wide soft shade
 // (x, z: how far they have drifted in metres, w: strength; the sun's direction decides where a cloud's shade meets a wall)
 const karte = new DepthTexture(1, 1, UnsignedIntType); karte.compareFunction = LessEqualCompare; karte.minFilter = karte.magFilter = LinearFilter;
+karte.needsUpdate = true;   // must exist on the graphics card before anything is drawn into it: without it whole materials vanish where nothing moves or on Low
 karte.clone = () => karte;   // three copies the uniforms of every material, but there is only one map
 export const WANDER = { w: 0, schritt: 1 / 1024, karte, matrix: { elements: new Array(16).fill(0) } }; const AN = { get x() { return WANDER.w; }, get y() { return WANDER.schritt; } };
 export const WOLKENSCHATTEN = { x: 0, y: 0, z: 0, w: 0 }, SONNENRICHTUNG = { x: 0, y: 1, z: 0 };
@@ -109,7 +110,7 @@ ShaderChunk.opaque_fragment = `
 	float cGrau = dot( cEigen, vec3( 0.2126, 0.7152, 0.0722 ) );
 	// what is blue already gets no more blue but calms down (petrol steel and cool asphalt must not turn ultramarine)
 	float cBlau = smoothstep( 1.05, 1.9, cEigen.b / max( cGrau, 0.001 ) );
-	cEigen = mix( cEigen, mix( cEigen, vec3( cGrau ), 0.2 + 0.24 * cBlau ) * mix( vec3( 1.04, 1.06, 1.6 ), vec3( 1.14, 1.16, 1.12 ), cBlau ), cSchatten * cAn );
+	cEigen = mix( cEigen, mix( cEigen, vec3( cGrau ), 0.2 + 0.24 * cBlau ) * mix( vec3( 1.12, 1.02, 1.78 ), vec3( 1.14, 1.16, 1.12 ), cBlau ), cSchatten * cAn );
 	// drawn tone: dots at the turn of the light, strokes in the deep. Only near enough to read, never on small screens' scale
 	float cNah = ( 1.0 - smoothstep( 18.0, 46.0, cWeit ) ) * cAn;
 	#if ! defined( COMIC_GLATT ) && ! defined( COMIC_FIGUR )
