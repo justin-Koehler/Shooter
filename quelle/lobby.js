@@ -21,8 +21,8 @@ function scheibe(farbe) {
 
 export class Lobby {
   // el: the box the canvas goes into; quelle: the GLB bytes (or null: then the emblem stays)
-  constructor(el, quelle, patch = null) {
-    this.patch = patch;
+  constructor(el, quelle, patch = null, ori = null) {
+    this.patch = patch; this.ori = ori;
     this.el = el; this.quelle = quelle; this.modelle = undefined; this.figur = null; this.id = null; this.laeuft = false;
     this.gier = 0; this.zug = 0; this.t = 0; this.stoffe = {};
   }
@@ -31,7 +31,7 @@ export class Lobby {
   async _lade() {
     if (this.modelle !== undefined || !this.quelle) return;
     this.modelle = null;
-    try { this.modelle = await ladeGlb(this.quelle); this.modelle.held_ballast = ballastModell(); if (this.patch) this.modelle.held_patch = (await ladeGlb(this.patch)).held_patch; } catch (e) { console.warn('helden.glb', e); }
+    try { this.modelle = await ladeGlb(this.quelle); this.modelle.held_ballast = ballastModell(); if (this.patch) this.modelle.held_patch = (await ladeGlb(this.patch)).held_patch; if (this.ori) this.modelle.held_ori = (await ladeGlb(this.ori)).held_ori; } catch (e) { console.warn('helden.glb', e); }
   }
 
   _baueSzene() {
@@ -63,7 +63,7 @@ export class Lobby {
     const glanz = { lack: [0.32, 0.1], metall: [0.3, 0.75], chrom: [0.15, 0.9], glas: [0.08, 0.2], gummi: [0.85, 0], stoff: [0.9, 0] }[art] || [0.6, 0.05];
     return (this.stoffe[art] = /^(leucht|licht|glimm)/.test(art)
       ? new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })
-      : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: glanz[0], metalness: glanz[1] }));
+      : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: glanz[0], metalness: glanz[1], side: art === 'papier' || art === 'haar' ? THREE.DoubleSide : THREE.FrontSide }));
   }
 
   // show hero id (colour farbe); falls back to the emblem when there is no model

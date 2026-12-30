@@ -118,7 +118,7 @@ export class Menue {
     const gross = (t) => t.replace(/^./, (c) => c.toUpperCase());
     const reihen = h.tasten.map((t) => /^([^:]{1,14}): (.*)$/.exec(t)).filter((t) => t && t[1] !== 'Q' && t[1].toLowerCase() !== h.super.name.toLowerCase()).map(([, k, rest]) => {
       const taste = KURZ[k] || k, chip = h.chips.find((c) => c.taste === taste), [, name, mehr = ''] = /^(.*?)(?: – | (?=\()|$)(.*)$/.exec(rest);
-      return zeile(SYMBOL[chip ? chip.symbol : taste === 'V' ? 'halligan' : taste === 'RMB' ? 'visier' : taste === '2' ? 'beil' : taste === 'Space' ? 'sprung' : 'feuer'], gross(chip ? chip.name : name), gross(mehr.replace(/^\((.*)\)$/, '$1')), taste);
+      return zeile((chip && /^<svg/.test(chip.symbol) && chip.symbol) || SYMBOL[chip ? chip.symbol : taste === 'V' ? 'halligan' : taste === 'RMB' ? 'visier' : taste === '2' ? 'beil' : taste === 'Space' ? 'sprung' : 'feuer'], gross(chip ? chip.name : name), gross(mehr.replace(/^\((.*)\)$/, '$1')), taste);
     });
     $('h-blatt').style.setProperty('--farbe', h.farbe);
     $('h-blatt').innerHTML = `<span class="rolle">${h.rolle || ''}</span><h2>${h.name}</h2><span class="titel">${h.titel}</span><p>${h.text}</p>${reihen.join('')}${zeile(SYMBOL.riss, h.super.name, h.super.text, h.super.ohneTaste ? '' : 'Q', true)}`;
@@ -138,6 +138,7 @@ export class Menue {
     for (const b of $('e-grafik').children) b.classList.toggle('an', b.dataset.w === d.stufe);
     for (const b of $('e-schwer').children) b.classList.toggle('an', b.dataset.w === d.schwer);
     for (const b of $('e-wackeln').children) b.classList.toggle('an', b.dataset.w === (d.wackeln ? 'an' : 'aus'));
+    for (const b of $('e-flugsicht').children) b.classList.toggle('an', b.dataset.w === d.flugsicht);
     for (const b of $('e-anzeige').querySelectorAll('[data-w]')) { const [k, w] = b.dataset.w.split(':'); b.classList.toggle('an', d.wahl[k] === w); }
     $('e-empf').value = d.empf; $('e-laut').value = d.laut;
   }

@@ -75,3 +75,14 @@ Die Karten bauen auf dem überarbeiteten Funke auf (Abpraller, Powerslide, sechs
 - Eigene Startwerte, noch nicht von Menschen ausbalanciert: Medi 20 s mit 11 Leben/s, Buddy 22 s, Bumper 40 s, Dome 9 s (mit Nägeln bis 13 s) und 260 Schild, Mech 12 s mit 400 Panzerung.
 - Für Infinity liegen die Werte der Karten P1 bis P10 als `boni` bereit (`keineBoni()` in `patch.js`). Die Karten selbst gibt es noch nicht, Infinity und Lockdown starten weiter mit Funke.
 - Offen: Verbündete heilen und Geräte auf Ballast (erst mit Koop), wählbare leichte Kameraneigung an der Wand, wachsende Bauteile auf dem Rucksack im Bild anderer Spieler, eigene Stimme (bisher zwei Textzeilen zum Mech), Bildrate auf echter Grafikkarte.
+
+## Ori (Justins Konzept vom 30.12.2026, Bild `doku/bilder/helden/ori-konzept.jpg`)
+
+**Umgesetzter Stand · 30.12.2026.** Allein spielbar mit allen Fähigkeiten (`?stadt=brooklyn&held=ori` oder Heldenwahl). Regeln und alle Zahlen in `quelle/ori.js` (`ORI`), Einbau `orispiel.js`, Bild `oribild.js`, gefaltete Formen und Stoffe `oripapier.js`. Tests: `tests/ori.test.mjs`, im Browser `node tests/ori_browser.mjs` (`BILDER=1` legt Bilder ab). Figur und Hände: `werkzeuge/blender/held_ori.py`, `held_ori_hand.py`; Körper aus MakeHuman-Daten (CC0), Pfad über `KOERPER_DATEN`.
+
+- Nach Vorgabe: 225 Leben; Klinge 38 Schaden, 4/s, 18 Stück, 1,25 s Nachladen, 110 m/s, Kopf × 1,75; drei Treffer falten vier Sekunden (+15 %); Unfold 20 je Klinge, höchstens 5 Treffer je Ziel, 5 s; Flieger 2,5 s, 16 m/s, 9 s, 25 % Schutz, 65 an gefalteten Zielen; Formen teilen sich 10 s; Kranich 3 × 25 und 4 s Enthüllung, Fuchs 5 s und 80, Schildkröte 400 Schild und 4 s; Fächer 40 oder 70; Drache 6 s, 110/s, 4 m breit, höchstens 550 je Ziel, Schluss 100. Unfold trifft Schildträger von hinten.
+- Eigene Startwerte, noch nicht von Menschen ausbalanciert: Klingen stecken 14 s (höchstens 36), angefangene Faltlinien verfallen nach 6 s, Unfold auf gefaltete Ziele +12 und 0,35 s Halt, Schildkrötensplitter 70, Fächer auf Bosse +30, Senbazuru braucht 1.900 Schaden. Rückkehrende Klingen gehen durch Wände. Beim Drachen sind die Hände belegt, laufen geht.
+- Kamera beim Flug hinter dem Papierflieger, in den Einstellungen auf Ego umstellbar. In engen Lücken bleibt Ori geduckt, bis über ihm Platz ist.
+- Zierkraniche um den Drachen: 24 (niedrig) bis 120 (hoch). Treffer und Drache sind auf jeder Stufe gleich.
+- `modelle.js` übernimmt jetzt Shape Keys (Handhaltungen). `gefecht.lockt` ist ein allgemeines, bewegliches Scheinziel.
+- Offen: Mission „A Thousand Wishes“ mit THE UNFOLDED, acht Infinity-Karten, Kombinationen mit anderen Helden und Dialoge, Mantel löst sich bei Tempo auf (nur von außen sichtbar), Kampfpose im Menü, eigene Stimme (bisher Textzeilen), Bildrate auf echter Grafikkarte, Balance und Klang.

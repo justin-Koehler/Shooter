@@ -41,6 +41,7 @@ export class Gefecht {
     this.sp = { x: 0, y: 0, z: 0, h: 1.8, r: 0.36, vx: 0, vz: 0, boden: true };
     this.bosse = []; this.arena = null; this.bossPlan = null; this.bossNr = 0;
     this.bauten = new Bauten();   // Geschütz, Minen, Eiswände, Köder der Helden
+    this.lockt = null;            // Scheinziel eines Helden, das sich selbst bewegt (Oris Fuchs): { x, y, z, h, r, vx, vz, boden, falsch }
     this.blind = null;            // getarnter Held: die Stelle, an der ihn die Roboter zuletzt sahen
     this.zeitF = 1;               // Zeitlupe (Superkraft): Roboter und ihre Schüsse laufen langsamer
     this.physik = null;           // lose Dinge und Wrackteile (physik.js); null, solange Jolt nicht geladen ist
@@ -144,7 +145,7 @@ export class Gefecht {
     this.bosse.length = 0; this.arena = null; this.schlacht.trupp.wissen = null;   // nobody remembers where you were before
     this.dinge.leeren();
     this.bild.leeren();
-    this.bauten.leeren(); this.blind = null; this.zeitF = 1;
+    this.bauten.leeren(); this.blind = this.lockt = null; this.zeitF = 1;
     this.landungen.leeren(); this.lbild.leeren(); this._schiffWeg.length = 0;
     if (this.physik) { this.physik.leeren('teile'); this.pbild.leeren(); }
   }
@@ -410,7 +411,7 @@ export class Gefecht {
     if (this.fern) this._fern(dt, aus, weit);
     else if (!this.held.tot || (S.partner && !S.partner.tot)) {   // co-op: the robots go on while the partner lives
       const zt = dt * this.zeitF, B2 = this.bauten;
-      const alle = S.schritt(zt, sp, this.extra, B2.koeder || this.blind ? { koeder: B2.koeder, blind: this.blind } : null);
+      const alle = S.schritt(zt, sp, this.extra, B2.koeder || this.lockt || this.blind ? { koeder: B2.koeder || this.lockt, blind: this.blind } : null);
       // Bauten der Helden: Geschütz feuert, Minen zünden, Eiswände schmelzen, der Köder platzt
       for (const e of B2.schritt(dt, S.gegner, (ax, ay, az, bx, by, bz) => this.raum.sicht(ax, ay, az, bx, by, bz, this.fuhrpark.kaesten))) {
         if (e.typ === 'gSchuss') { S.treffe(e.g, e.schaden, false, false, 0.5); e.tot = e.g.leben <= 0; }
