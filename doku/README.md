@@ -7,7 +7,8 @@
 | [Anweisungen](../Anweisungen.md) | Arbeitsauftrag für die Umsetzung |
 | [Report](../Report.md) | Verbindliche Designrichtung, Bestandsanalyse, Story, Helden und Infinity |
 | [Missionsbuch](story/genesis-missionen.md) | 16 Missionen mit Szenen, Zielen, Wendungen und Checkpoints |
-| [Kampagne mit Funke](story/genesis-kampagne-funke.md) | Justins ausführliche Kampagne vom 30.12.2026 mit Funke statt Ricochet, Designvorschlag |
+| [Kampagne mit Funke](story/genesis-kampagne-funke.md) | Justins Kampagne mit Funke: drei Akte, 20 Missionen (Abschnitt 4), Figuren, Bosse, Enden |
+| [Missionen 01–03](story/missionen-01-03.md) | Bauvorlage für die ersten drei Missionen: Szenen, Orte, Spielidee, Dialoge, Cutscenes |
 | [Spieldesign](spieldesign.md) | Justins Gameplay- und Game-Design im Wortlaut, mit Hinweis auf Funke statt Ricochet |
 | [Stadtleben](stadtleben.md) | Justins Entwurf zu Marken, Medien und versteckten Geschichten im Wortlaut; Brooklyn-Daten in quelle/stadtleben_*.js |
 | [Helden](helden.md) | Justins Heldenbiografien im Wortlaut (Funke = Jonas Keller ersetzt Ricochet, Ricochet als Archiv) |

@@ -104,11 +104,51 @@ Brooklyn ist eine zusammenhängende Semi-Open-World von etwa 600 × 600 Metern m
 
 ---
 
-## Akt I · The Broken City
+## 4 · Gültige Struktur: drei Akte, 20 Missionen (Justin, 30.12.2026)
+
+Justin hat beide Fassungen zusammengeführt: Brooklyn als offene Welt für Akt I, Manhattan als eigene Missionskarten (Start über die Funkzentrale der Feuerwache), Ground Zero als Finale. Bosse, Figuren, Dialoge und Wendungen der bisherigen 16 Missionen bleiben. Mia und Kairos laufen durch die ganze Handlung. Ziel: 5–7 Stunden Hauptkampagne, also etwa 15–20 Minuten je Mission. Jede Mission braucht eine eigene Spielidee, alle sind einzeln wiederholbar. Ausgearbeitet sind zuerst **01 bis 03: [missionen-01-03.md](missionen-01-03.md)**.
+
+Die Abschnitte weiter unten beschreiben die Missionen noch in der **alten Nummerierung**. Die Spalte „Quelle“ zeigt, woraus die neue Mission ihren Inhalt nimmt.
+
+**Prolog** (keine Mission): Cutscene 01 *The City That Broke*.
+
+| Nr. | Mission | Schauplatz | Quelle | Neu oder geändert |
+|---|---|---|---|---|
+| | **Akt I · The City That Broke** · Brooklyn | | | |
+| 01 | Der verweigerte Befehl | Feuerwache, Einkaufsstraße | alte 02 (Bodega), Cutscene 02 | Am Abend der Fracture, nicht drei Monate später |
+| 02 | Keine Verbindung | Station-9-Platz | alte 02 (Flucht), Lockdown-Bau | Neu: AEGIS baut die Quarantäne, Vermisstenliste, Mias Signal |
+| 03 | Ersatzteile | Werkstatt im Süden | Cutscene 04 | Neu: Patch kennenlernen |
+| 04 | Der letzte Zug | Subway, Bahndepot | alte 01 (als Comic, Cutscene 03), alte 04 Last Stop, Cutscene 05 | Ballast kennenlernen, Hollow mit Mias Stimme |
+| 05 | Ausnahmezustand | Feuerwache | alte 03 Abschnitt 1 (Straßenkampf) | Neu: Feuerwache zurückholen und verteidigen, danach Cutscene 08 |
+| 06 | Stromausfall | Kraftwerk | – | Neu: Patchs Mission, Strom für Brooklyn (C: Anschluss an WARRANTY VOID) |
+| 07 | Schweres Gerät | Iron District | alte 03 (Konvoi, Goliath), Cutscene 06 | Goliath am Übergang Iron District/Station 9 |
+| 08 | Falsche Lieferungen | Hafen | alte 09 Blacksite (Teile) | Neu: HELIOS-Lieferungen, Spuren aus HELIOS in der Welt |
+| | **Akt II · A City Divided** · Brooklyn und Manhattan | | | |
+| 09 | Die andere Seite | Riverside | Cutscene 07 | Erste Parallelwelt, der andere Jonas |
+| 10 | Auf Sendung | Metro 9, Downtown | – | Neu: Sender zurückerobern, Nachricht an die Stadt |
+| 11 | Humanity Elevated | HELIOS Tower, Downtown | alte 10 False Gods, alte 09 Blacksite | Turm steht jetzt in Brooklyn-Downtown, nicht an der Wall Street. Schuld von HELIOS wird hier klar. |
+| 12 | Chinatown | Chinatown | alte 05 No Man's Land | Collector |
+| 13 | Curtain Call | Broadway | alte 06 | Phantom, Marion |
+| 14 | Das grüne Herz | Central Park | alte 07 Overgrowth | Mother Earth, Viscos |
+| 15 | Die letzte Verbindung | Grand Central | alte 08 The Conductor | Ballast findet Mia |
+| | **Akt III · The Last Reality** · Manhattan und Ground Zero | | | |
+| 16 | Kairos | Verzerrtes Manhattan | alte 11 The 473rd | Kairos' Zeitlinien, der andere Jonas kehrt zurück (C) |
+| 17 | Alle Augen auf uns | Times Square | alte 12 Judgment | The Judge |
+| 18 | The Crown | Skyline | alte 14 | Tausend Versionen von New York |
+| 19 | Rückkehr nach Hause | Zusammenbrechendes Brooklyn | alte 13 Civil War | Notrufe, Voss wechselt die Seite, Feuerwache in Gefahr |
+| 20 | Der Bruch | Ground Zero | alte 15 Project Pantheon, alte 16 Genesis | Zehn Throne unter Ground Zero, Deus, drei Enden |
+
+**Verschiebungen, die Justin kennen sollte (C):**
+- Roosevelt Island (alte 09) hat keinen eigenen Platz mehr. Die Befreiung gefangener Ascendants geht in 11 auf, die Lieferpapiere und Spuren in 08.
+- Die Wahrheit über HELIOS kommt jetzt in Mission 11 statt im dritten Akt. Danach geht es in Manhattan um Vale selbst.
+- Patchs Entscheidung (alte 15) und Deus (alte 16) teilen sich Mission 20; das wird eine lange Finalmission.
+- „Nach Mission 15“ beim elften Signal heißt jetzt „nach Mission 20“ oder „ab Akt III“.
+
+## Akt I · The Broken City (alte Nummerierung)
 
 Farbwelt Orange, Gold, Himmelblau, warme Herbstfarben. Musik: elektronische Beats, urbane Percussion, Bläser, emotionale Klavierpassagen. Gefühl: Ein großes Abenteuer beginnt.
 
-### Mission 01 · Eleven Seconds
+### Mission 01 · Eleven Seconds → neu Prolog/04
 *Die letzten Sekunden einer normalen Welt.* Manhattan und U-Bahn · Held: Ballast · 15–20 Minuten
 
 Ein wunderschöner Herbstabend. Menschen reden, Straßenmusiker spielen, Taxis hupen, Kinder laufen über den Bahnsteig. Ballast, Gabriel „Gabe“ Moreno, ist ein gewöhnlicher U-Bahn-Fahrer. Seine achtjährige Tochter Mia begleitet ihn an seinem letzten Arbeitstag vor dem Urlaub und malt einen großen gelben Roboter mit drei Rädern auf dem Rücken.
@@ -125,7 +165,7 @@ Die Zeichnung hängt später an seiner Brustplatte.
 
 **Gefühl.** Geborgenheit, Verwirrung, Ehrfurcht, Verlust und der Wunsch, Mia zurückzuholen, noch vor dem ersten Gegner.
 
-### Mission 02 · Underground
+### Mission 02 · Underground → neu 01, 02
 *Drei Monate später.* Brooklyn · Held: Funke (statt Ricochet) · 30–40 Minuten
 
 Die Stadt steht unter Quarantäne. Jonas sitzt mit seiner AEGIS-Einheit im gepanzerten Transporter. Durch die Fenster sieht man das veränderte Brooklyn: der goldene Riss über dem Himmel, ein U-Bahn-Zug schwebt zwischen zwei Hochhäusern.
@@ -153,7 +193,7 @@ Er schlägt mit der Feuerwehraxt auf die Stahltür. Die Axt glüht weiß, er nim
 
 **Spielspaß.** Er beginnt als gewöhnlicher Feuerwehrmann und beendet die Mission als übernatürlicher Actionheld. Gefühl: Freiheit, Adrenalin, Humor, Aufbruch.
 
-### Mission 03 · Lockdown
+### Mission 03 · Lockdown → neu 05, 07
 *Die erste gemeinsame Schlacht.* Brooklyn, Busdepot und Brooklyn Bridge · Helden: alle drei · 40–50 Minuten
 
 Feuerwache 9 beherbergt Dutzende Überlebende, Medikamente und Lebensmittel werden knapp. Ein Versorgungskonvoi steckt am Brückenkopf fest. Ballast will helfen. Jonas kennt die AEGIS-Kontrollpunkte. Patch hat die Erfolgschance berechnet: 7,3 Prozent.
@@ -173,7 +213,7 @@ Erstmals können Spieler frei zwischen den drei Helden wählen.
 
 Danach öffnet sich die Sperre, und man sieht zum ersten Mal ganz Manhattan. Gefühl: Wir sind ein Team geworden.
 
-### Mission 04 · Last Stop
+### Mission 04 · Last Stop → neu 04
 *Etwas lebt noch unter der Stadt.* Verlassene U-Bahn-Tunnel · 30–40 Minuten
 
 Die Musik wird leiser: summende Lampen, entfernte Schritte, Zuggeräusche. Ballast hat ein stärkeres Signal empfangen. Dunkle Tunnel erkunden, Strom wiederherstellen, Wartungswagen fahren, zwischen Bahnsteigen wechseln, erste komplexere Anomalien.
@@ -184,18 +224,18 @@ Die Gruppe findet einen Zug voller bewegungsloser Menschen. Beim Betreten laufen
 
 Das wusste nur Mia. Gefühl: Unbehagen, Mystery, Trauer, dann Hoffnung.
 
-## Akt II · The Lost Ones
+## Akt II · The Lost Ones (alte Nummerierung)
 
 Farbwelt Violett, Grün, Rot, tiefes Blau. Die Welt ist seltsamer und gefährlicher als gedacht.
 
-### Mission 05 · No Man's Land
+### Mission 05 · No Man's Land → neu 12
 Chinatown · 35–45 Minuten
 
 Chinatown ist eine unabhängige Gemeinschaft: rote Laternen, improvisierte Brücken, Dachgärten. Einige Minuten Markt erkunden, mit Bewohnern reden, kleine Aufgaben. Dann eine Glocke. Alle schließen gleichzeitig ihre Läden. Der Boden bebt.
 
 **The Collector** zieht lose Gegenstände an sich und wächst während der Verfolgung von einer kleinen Kreatur zu einem Monster aus Autos, Laternen und Klimaanlagen. Verfolgung über Dächer, eingeschlossene Bewohner retten, Kampf im Restaurant, Marktstände als Deckung, Bestandteile zerstören. Danach erkennt eine Bewohnerin die Stimme ihres verschwundenen Mannes in der Kreatur. Manche Hollow tragen noch menschliche Erinnerungen. Gefühl: Abenteuer, Chaos, moralische Unsicherheit.
 
-### Mission 06 · Curtain Call
+### Mission 06 · Curtain Call → neu 13
 Broadway · 40–50 Minuten · Justins Lieblingsmission
 
 Ein voll beleuchtetes Theater in einer verlassenen Straße. Eine Puppe verbeugt sich und öffnet die Tür. Marion, ehemalige Broadway-Regisseurin, versucht seit Monaten, die letzte Vorstellung ihres Ensembles zu beenden, um ihre Schauspieler zurückzuholen. Die Helden werden Teil der Aufführung.
@@ -206,7 +246,7 @@ Ein voll beleuchtetes Theater in einer verlassenen Straße. Eine Puppe verbeugt 
 
 **Boss · The Phantom.** Eine riesige gesichtslose Marionette an der Decke, kontrolliert die Bühne und hält Spieler mit sichtbaren Fäden fest. Beim letzten Treffer applaudiert das Publikum, obwohl alle Sitze leer sind. Marions Puppen drehen sich zu ihr um: „Wir sind noch hier.“ Gefühl: Faszination, Unheimlichkeit, Gänsehaut.
 
-### Mission 07 · Overgrowth
+### Mission 07 · Overgrowth → neu 14
 Central Park · 40–50 Minuten
 
 Das schönste Gebiet des Spiels. Sonnenlicht durch gigantische Baumkronen, leuchtende Pflanzen über alten Autos, kleine unbekannte Kreaturen. Viscos, ein Wissenschaftler, wollte mit Aether Zellen regenerieren und hat sich selbst in einen anpassungsfähigen Organismus verwandelt. Der Park wächst rasend.
@@ -215,7 +255,7 @@ Auf Riesenpflanzen springen, über Lianen und Wurzeln klettern, mutierte Kreatur
 
 **Boss · Mother Earth.** Ein Organismus, der fast den ganzen Park kontrolliert, Kampf auf und in seinen Wurzeln, die Arena verändert sich ständig. Viscos erkennt, dass er alle beschädigten Lebensformen verbinden und retten will. Die Spieler beruhigen ihn, indem sie die Aether-Sender abschalten. Ein Teil des Parks wird Zufluchtsort. Gefühl: Entdeckung, Schönheit, Staunen.
 
-### Mission 08 · The Conductor
+### Mission 08 · The Conductor → neu 15
 Grand Central · 50–60 Minuten · emotionales Finale von Akt II
 
 Alle verschwundenen Züge sind über eine Zwischenrealität verbunden, Grand Central ist ihr Zentrum. Eine Halle von unmöglicher Größe: Züge fahren an Wänden, Bahnsteige schweben, Treppen führen an die Decke, die Uhr dreht sich rückwärts. Verfolgung auf dem Dach eines fahrenden Zuges.
@@ -228,18 +268,18 @@ Alle verschwundenen Züge sind über eine Zwischenrealität verbunden, Grand Cen
 
 Für sie sind nur Minuten vergangen. Ballast will durchbrechen. Patch hält ihn zurück, ein Durchbruch würde den Zug destabilisieren. Sie müssen Mia wieder zurücklassen. Gefühl: größter Triumph und schmerzhaftester Moment zugleich.
 
-## Akt III · False Gods
+## Akt III · False Gods (alte Nummerierung)
 
 Farbwelt kaltes Weiß, kontrolliertes Gold, dunkles Blau, aggressive Neonfarben. Die Wahrheit ist größer als erwartet.
 
-### Mission 09 · Blacksite
+### Mission 09 · Blacksite → neu 08, 11
 Roosevelt Island · 35–45 Minuten
 
 Infiltration einer geheimen HELIOS-Anlage, leise oder offen nach Wahl. Seilbahnfahrt, steriler Laborkomplex, gefangene Ascendants befreien, Sicherheitssysteme abschalten, Flucht durch einen überfluteten Trakt.
 
 **Enthüllung.** HELIOS weiß seit Monaten, dass die Verschwundenen leben. Ihre Existenz stabilisiert den Reaktor. Eine Rettung würde Vales Projekt gefährden, deshalb wurden Rettungsversuche verhindert. Für Funke heißt das (C): Auch die Eliminierung in der Bodega diente nicht der Sicherheit. Gefühl: Wut, Verrat, Entschlossenheit.
 
-### Mission 10 · False Gods
+### Mission 10 · False Gods → neu 11
 Wall Street und HELIOS-Tower · 45–55 Minuten
 
 Kampf in fahrenden Aufzügen, Sprünge zwischen Hochhäusern, Glasbrücken, eine Etage, die sich dreht, Flucht aus einem auseinanderbrechenden Wolkenkratzer.
@@ -250,7 +290,7 @@ Kampf in fahrenden Aufzügen, Sprünge zwischen Hochhäusern, Glasbrücken, eine
 
 Ballast hat keine Antwort. Gefühl: Man beginnt, den Antagonisten zu verstehen.
 
-### Mission 11 · The 473rd
+### Mission 11 · The 473rd → neu 16
 Alternative Zeitlinien · 40–50 Minuten
 
 Kairos bringt die Helden in seine Erinnerungen. Dieselbe Mission mehrmals mit anderen Folgen:
@@ -262,7 +302,7 @@ Kairos bringt die Helden in seine Erinnerungen. Dieselbe Mission mehrmals mit an
 
 > **Kairos:** Zum ersten Mal seit 473 Versuchen weiß ich nicht, was als Nächstes passiert.
 
-### Mission 12 · Judgment
+### Mission 12 · Judgment → neu 17
 Times Square · 45–60 Minuten
 
 Alle Werbetafeln frieren ein, die Musik verstummt. Auf jedem Bildschirm: REALITY INTEGRITY COMPROMISED · CORRECTION REQUIRED. Ein Wesen aus Porzellan und goldener Geometrie steigt herab.
@@ -280,11 +320,11 @@ Alle Werbetafeln frieren ein, die Musik verstummt. Auf jedem Bildschirm: REALITY
 
 **Die Wahrheit.** Der Judge zeigt die ursprünglichen Götter. Sie hatten dieselbe Macht wie die Ascendants, erschufen perfekte Welten für sich und zerstörten dabei Millionen anderer Realitäten. Die Correctors sollen das verhindern. Die Helden könnten selbst zur Gefahr werden.
 
-## Akt IV · Genesis
+## Akt IV · Genesis (alte Nummerierung)
 
 Farbwelt Schwarz, Weiß, Gold und alle Farben der bisherigen Gebiete. Die ganze Stadt steht auf dem Spiel.
 
-### Mission 13 · Civil War
+### Mission 13 · Civil War → neu 19
 Mehrere Stadtviertel · 50–60 Minuten
 
 Vale aktiviert die letzte Phase, New York bricht auseinander. AEGIS gegen Underground, Hollow gegen AEGIS, Correctors gegen Ascendants, der Ascension-Kult öffnet weitere Risse. Mehrere parallele Notrufe:
@@ -304,12 +344,12 @@ Die Reihenfolge verändert die Stadt und die Ressourcen. Voss erkennt durch die 
 
 Gefühl: Verantwortung, Wiedergutmachung, ein großer gemeinsamer Krieg.
 
-### Mission 14 · The Crown
+### Mission 14 · The Crown → neu 18
 Empire State Building · 40–50 Minuten
 
 Die ganze Mission führt nach oben. Aufzüge durch mehrere Realitäten, Kämpfe an der Fassade, Helikopterwracks als schwebende Plattformen, Schwerelosigkeit, Kampf auf der Aussichtsplattform. Oben sieht man alle besuchten Orte: Brooklyn, Chinatown, Broadway, Central Park, Grand Central. Dann hinter dem Riss eine zweite Stadt. Und dahinter eine weitere. Tausende Versionen von New York. Gefühl: absolute Größe und Ehrfurcht.
 
-### Mission 15 · Project Pantheon
+### Mission 15 · Project Pantheon → neu 20
 Unterirdischer Forschungskomplex · 45–55 Minuten
 
 Erst ein modernes Labor, je tiefer, desto fremder. Eine Halle mit zehn leeren Thronen, über jedem das Symbol eines Naturgesetzes. Jeder Ascendant trägt ein Fragment eines ursprünglichen Gottes, die Helden sind mögliche Nachfolger. Vale will alle Fragmente aufnehmen.
@@ -320,7 +360,7 @@ Patch findet einen Weg, die Realitäten zu trennen. Seine Programmierung verlang
 
 Vale aktiviert den Kern. Die Realität bricht zusammen.
 
-### Mission 16 · Genesis
+### Mission 16 · Genesis → neu 20
 Außerhalb der Realität · 50–70 Minuten
 
 **Final Boss · Deus.** Vale als gigantisches Wesen aus schwarzem Glas, weißem Marmor und flüssigem Gold, zehn Ringe hinter dem Kopf, darunter Bruchstücke der Stadt.
@@ -403,14 +443,14 @@ Ein optionales Mysterium über die ganze Kampagne. Elf versteckte Aether-Frequen
 Anschluss an die Geschichte (C):
 - Die Zahl 11 zieht sich schon durch: elf Sekunden Fracture, „11 REMAINING“ im geheimen Ende, die HELIOS-Hinweise mit `elf: true` in `quelle/stadtleben_geschichten.js` (bisher sechs, für das Signal werden elf gebraucht).
 - In Mission 15 stehen zehn leere Throne für die Naturgesetze. Die Statuenkammer ist ihr älteres Gegenstück: Dort sitzt niemand, dort stehen die drei, die gekommen sind.
-- Die Station sollte erst nach Mission 15 betretbar sein, damit die Throne zuerst gesehen werden.
+- Die Station sollte erst nach der neuen Mission 20 betretbar sein, damit die Throne zuerst gesehen werden.
 - Funkes Statue trägt eine Axt, Ballasts Statue eine Kinderzeichnung in Stein, Patchs Statue einen Schraubenschlüssel. Patch: „Ich bin nicht alt genug für eine Statue.“
 
 Das emotionale Herz ist die ungewöhnliche Familie aus Funke, Ballast und Patch. Am Anfang spielt man wegen der Waffen und des Movements. Am Ende, weil man wissen will, ob Ballast seine Tochter findet und was aus seinen beiden Freunden wird.
 
 ---
 
-## Was ohne spielbaren Ballast und Patch nicht funktioniert
+## Was ohne spielbaren Ballast und Patch nicht funktioniert (alte Nummerierung)
 
 Stand 30.12.2026: Ballast und Patch sind als spielbare Helden pausiert. Die Geschichte braucht sie trotzdem als Figuren auf dem Bildschirm.
 
