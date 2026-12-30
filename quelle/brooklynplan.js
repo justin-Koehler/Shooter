@@ -155,6 +155,7 @@ export const LAEDEN_H = [{ z: 48.1, art: 'taco' }, { z: 23.9, art: 'halle' }, { 
 export const STEG = { z0: 40, z1: 12, q0: 4.7, q1: 6.3, h: 3.3, stufen: 9, tief: 0.6 };
 const _l = bahnlinie();
 export function anLinie(z) { let i = _l.findIndex((q) => q.z <= z); const a = _l[i - 1], b = _l[i], u = (a.z - z) / (a.z - b.z); return { x: a.x + (b.x - a.x) * u, z, dx: b.dx, dz: b.dz, nx: b.nx, nz: b.nz, a: Math.atan2(-b.dz, b.dx) }; }   // a: rotation.y, local x along the line, local z = right of it
+export const WARTUNG = [[47, -1], [0, 1], [-23, -1]];   // hung maintenance platforms [z on the line, side: -1 left of travel]
 let _p = null;
 export function planeBrooklyn() {
   if (_p) return _p;
@@ -216,6 +217,8 @@ export function planeBrooklyn() {
       stuetzen.push(st);
     }
   }
+  // column numbers count from the south end; every third foot wears a warning band (no gusset under it)
+  stuetzen.filter((q) => Math.abs(q.x) < 80 && Math.abs(q.z) < 80).forEach((q, i) => { q.nr = i + 1; q.warn = i % 3 === 2 && i !== 11; });
   for (let i = 0; i + 6 < linie.length; i += 6) {
     const a = linie[i], b = linie[i + 6]; if (Math.max(a.z, b.z) > 95 || Math.min(a.x, b.x) < -95) continue;
     kaesten.push(schraegerKasten((a.x + b.x) / 2, (a.z + b.z) / 2, Math.hypot(b.x - a.x, b.z - a.z) + 0.6, HB.halb * 2, Math.atan2(b.z - a.z, b.x - a.x), HB.unten, HB.deck + 0.5, { viadukt: true, art: 'stahl' }));
@@ -258,6 +261,7 @@ export function planeBrooklyn() {
   k(G.x0, G.x1, G.z0, G.z1, G.h - 0.25, G.h, { tritt: true, hochpunkt: true });
   for (let i = 0; i < G.stufen - 1; i++) { const y = BORD + (G.h - BORD) * (i + 1) / G.stufen, o = (G.stufen - 1 - i) * tr; for (const [a, b] of [[G.x0 - o, G.x0 - o + tr], [G.x1 + o - tr, G.x1 + o]]) k(a, b, G.z0 + 0.6, G.z1 - 0.6, y - 0.3, y, { tritt: true }); }
   haken.push({ x: 43, y: 7.4, z: 44.2, r: 9 }, { x: 37, y: 8.4, z: 58, r: 9 }, { x: 49, y: 8.4, z: 58, r: 9 });
+  for (const [z, sd] of WARTUNG) { const o = anLinie(z), q = sd * (HB.halb + 1.4); haken.push({ x: o.x + o.nx * q, y: 4.95, z: o.z + o.nz * q, r: 9 }); }
   // edges
   k(B.x0 - 1, B.x0, -60, -20, -2, 12, { rand: true }); k(B.x0, 60, B.z1, B.z1 + 1, -2, 12, { rand: true }); k(B.x1, B.x1 + 1, -60, 80, -2, 12, { rand: true }); k(-12, 12, B.z0 - 1, B.z0, -2, 12, { rand: true });
 

@@ -5,22 +5,31 @@ import { baueWache } from './brooklynwache.js';
 import { HB, GERUEST, SPERREN, CONTAINER_B, LAMPEN, BORD, planeBrooklyn, mitte } from './brooklynplan.js';
 
 const GRUEN = '#177a80', DUNKEL = '#115a66', HOLZ = '#8a5446', EISEN = '#24282c';
-const niet = (f, x, y, z, ax, s, r = 0.058) => {   // rivet head: small flat pyramid on a face (ax 0: ±x, 2: ±z)
+export const niet = (f, x, y, z, ax, s, r = 0.058) => {   // rivet head: small flat pyramid on a face (ax 0: ±x, 2: ±z)
   const c = F(GRUEN, 1.35), q = r, t = 0.045 * s, p = ax ? [[x - q, y - q, z], [x + q, y - q, z], [x + q, y + q, z], [x - q, y + q, z]] : [[x, y - q, z - q], [x, y - q, z + q], [x, y + q, z + q], [x, y + q, z - q]];
   const m = ax ? [x, y, z + t] : [x + t, y, z], aus = (a, b) => [(a[0] + b[0]) / 2 - x + (ax ? 0 : s * 0.02), (a[1] + b[1]) / 2 - y, (a[2] + b[2]) / 2 - z + (ax ? s * 0.02 : 0)];
   for (let i = 0; i < 4; i++) f.dreieck(p[i], p[(i + 1) % 4], m, c, S.lack, aus(p[i], p[(i + 1) % 4]));
 };
 
+// every span between two column pairs has its own paint: sun-faded, sound, or freshly done (alt: rust shows at the joints)
+const LACKE = [{ farbe: GRUEN }, { farbe: '#68938b', alt: true }, { farbe: '#14606a', alt: true }, { farbe: GRUEN }, { farbe: '#0b929f', frisch: true }, { farbe: '#537f75', alt: true }, { farbe: GRUEN, alt: true }];
+let _reihen = null;
+export function segment(s) {
+  _reihen ||= [...new Set(planeBrooklyn().stuetzen.map((q) => q.s))];
+  let i = 0; while (i < _reihen.length && _reihen[i] <= s + 0.1) i++;
+  return LACKE[(i + 3) % LACKE.length];
+}
+
 // a column: two wide plates and a web, riveted, on a concrete foot; local x along the line, z across
 function stuetze(f, st, nah) {
   f.in(st.x, 0, st.z, -st.a, () => {
-    const c = F(GRUEN), d = F(DUNKEL), h = HB.unten, b = 0.36;
+    const g = segment(st.s).farbe, c = F(g), d = F(DUNKEL), h = HB.unten, b = 0.36;
     f.k(-0.78, 0.78, 0, 0.3, -0.78, 0.78, F('#b3a99c'), S.beton, 'u', 0.09); f.k(-0.64, 0.64, 0.3, 0.52, -0.64, 0.64, F('#c0b5a6'), S.beton, 'u', 0.08); if (nah) for (const x of [-0.53, 0.53]) for (const z of [-0.53, 0.53]) { f.zyl(x, z, 0.5, 0.58, 0.075, 0.075, 6, F('#33485c'), S.metall); f.zyl(x, z, 0.58, 0.66, 0.035, 0.03, 6, F('#7f8d98'), S.metall); }
     for (const s of [-1, 1]) f.k(-b, b, 0.5, h, s > 0 ? 0.28 : -0.36, s > 0 ? 0.36 : -0.28, c, S.lack, 'uo', 0.035);
     f.k(-0.09, 0.09, 0.5, h, -0.28, 0.28, d, S.lack, 'uovh');
     for (const s of [-1, 1]) for (const x of [-1, 1]) f.k(x > 0 ? 0.09 : -0.17, x > 0 ? 0.17 : -0.09, 0.5, h, s > 0 ? 0.2 : -0.28, s > 0 ? 0.28 : -0.2, c, S.lack, 'uo');
     f.k(-0.5, 0.5, 0.5, 0.66, -0.5, 0.5, F(GRUEN, 1.08), S.lack, 'u', 0.05); for (const s of [-1, 1]) for (const x of [-0.2, 0.2]) f.dreieck([x, 0.66, s * 0.36], [x, 0.66, s * 0.48], [x, 1.0, s * 0.36], c, S.lack, [1, 0, 0]);
-    for (const y of [1.15, 4.6]) for (const s of [-1, 1]) { f.k(-0.42, 0.42, y - 0.32, y + 0.32, s > 0 ? 0.36 : -0.4, s > 0 ? 0.4 : -0.36, F(GRUEN, 1.12), S.lack, '', 0.018); if (nah) for (const x of [-0.33, 0, 0.33]) for (const v of [-0.22, 0.22]) niet(f, x, y + v, s * 0.4, 2, s, 0.06); }
+    for (const y of st.warn ? [4.6] : [1.15, 4.6]) for (const s of [-1, 1]) { f.k(-0.42, 0.42, y - 0.32, y + 0.32, s > 0 ? 0.36 : -0.4, s > 0 ? 0.4 : -0.36, F(GRUEN, 1.12), S.lack, '', 0.018); if (nah) for (const x of [-0.33, 0, 0.33]) for (const v of [-0.22, 0.22]) niet(f, x, y + v, s * 0.4, 2, s, 0.06); }
     if (nah) for (const s of [-1, 1]) for (let y = 0.8; y < h - 0.2; y += 0.3) for (const x of [-0.27, 0.27]) niet(f, x, y, s * 0.36, 2, s);
     // capital: curved brackets along the line and across
     for (const s of [-1, 1]) for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI / 2, e = (i + 1) / 7 * Math.PI / 2, R = 1.9, p = (q) => [s * (0.3 + R - R * Math.cos(q)), h - R + R * Math.sin(q) - 0.05, 0]; f.stab(p(a), p(e), 0.09, c, S.lack, 0.5); const u = p(a), v = p(e); f.quad([u[0], u[1], 0.02], [v[0], v[1], 0.02], [v[0], h, 0.02], [u[0], h, 0.02], d, S.lack, [0, 0, 1]); f.quad([u[0], u[1], -0.02], [v[0], v[1], -0.02], [v[0], h, -0.02], [u[0], h, -0.02], d, S.lack, [0, 0, -1]); }
@@ -36,10 +45,10 @@ export function baueHochbahn(zelle) {
   for (const st of P.stuetzen) stuetze(zelle(st.x, st.z), st, nahe(st));
   // main girders (outer pair tall, inner pair low), top flanges, walkway edge
   for (let i = 0; i + 1 < L.length; i++) {
-    const f = zelle(L[i].x, L[i].z), n = nahe(L[i]);
+    const f = zelle(L[i].x, L[i].z), n = nahe(L[i]), g = segment(L[i].s).farbe;
     for (const s of [-1, 1]) {
       const q = s * H, a = Math.min(q, q - s * 0.08), b = Math.max(q, q - s * 0.08);
-      f.balken(L, i, i + 1, a, b, U, U + 1.35, c, S.lack, 'uo'); f.balken(L, i, i + 1, q - 0.24, q + 0.24, U - 0.05, U + 0.04, F(GRUEN, 1.12), S.lack); f.balken(L, i, i + 1, q - 0.24, q + 0.24, U + 1.32, U + 1.42, F(GRUEN, 1.25), S.lack);
+      f.balken(L, i, i + 1, a, b, U, U + 1.35, F(g), S.lack, 'uo'); f.balken(L, i, i + 1, q - 0.24, q + 0.24, U - 0.05, U + 0.04, F(g, 1.12), S.lack); f.balken(L, i, i + 1, q - 0.24, q + 0.24, U + 1.32, U + 1.42, F(g, 1.22), S.lack);
       f.balken(L, i, i + 1, s * 2 - 0.16, s * 2 + 0.16, U + 0.35, U + 1.0, d, S.lack, 'o');
       if (n) f.balken(L, i, i + 1, s * (H + 0.75) - 0.05, s * (H + 0.75) + 0.05, HB.deck + 1.02, HB.deck + 1.14, d, S.lack);
       for (const [e, y] of [[0.24, U - 0.045], [0.24, U + 1.325]]) f.balken(L, i, i + 1, q + e - 0.005, q + e + 0.03, y + 0.015, y + 0.075, F('#6fc0bc'), S.lack), f.balken(L, i, i + 1, q - e - 0.03, q - e + 0.005, y + 0.015, y + 0.075, F(GRUEN, 1.5), S.lack);   // worn lips catch the light
@@ -54,7 +63,7 @@ export function baueHochbahn(zelle) {
     const s = Math.min(nt, nv, nq), A = L[i], B = L[i + 1], u = (s - A.s) / (B.s - A.s), x = A.x + (B.x - A.x) * u, z = A.z + (B.z - A.z) * u, a = Math.atan2(A.dz, A.dx), f = zelle(x, z), n = nahe({ x, z });
     f.in(x, 0, z, -a, () => {
       if (s === nt) { const o = H + 0.35 + r() * 0.5, o2 = H + 0.35 + r() * 0.5; f.k(-0.115, 0.115, HB.deck - 0.2, HB.deck, -o, o2, F(HOLZ, 0.72 + r() * 0.5), S.holz, n ? '' : 'u', n ? 0.02 : 0); }
-      if (s === nv) for (const q of [-1, 1]) { f.k(-0.05, 0.05, U + 0.04, U + 1.32, q > 0 ? H : -H - 0.13, q > 0 ? H + 0.13 : -H, F(GRUEN, 1.1), S.lack, 'uo'); f.k(-0.05, 0.05, U + 0.04, U + 1.32, q > 0 ? H - 0.2 : -H + 0.08, q > 0 ? H - 0.08 : -H + 0.2, d, S.lack, 'uo'); if (n) { const e = nv / 1.5 | 0; if (e % 6 === 2) { f.k(0.35, 1.15, U + 0.3, U + 1.05, q > 0 ? H : -H - 0.06, q > 0 ? H + 0.06 : -H, F(GRUEN, 1.25), S.lack, '', 0.025); f.k(0.95, 1.03, U + 0.6, U + 0.78, q > 0 ? H + 0.06 : -H - 0.11, q > 0 ? H + 0.11 : -H - 0.06, F('#e9b23a'), S.metall); } else if (e % 6 !== 5) f.stab(e % 2 ? [0.06, U + 0.12, q * (H + 0.035)] : [0.06, U + 1.24, q * (H + 0.035)], e % 2 ? [1.44, U + 1.24, q * (H + 0.035)] : [1.44, U + 0.12, q * (H + 0.035)], 0.1, F(GRUEN, 1.12), S.lack, 0.05); for (let y = 0.2; y < 1.3; y += 0.34) for (const e of [-0.14, 0.14]) niet(f, e, U + y, q * H, 2, q, 0.066); f.k(-0.05, 0.05, HB.deck, HB.deck + 1.1, q * (H + 0.75) - 0.03, q * (H + 0.75) + 0.03, d, S.lack, 'u'); f.k(0, 1.5, HB.deck + 0.5, HB.deck + 0.57, q * (H + 0.75) - 0.02, q * (H + 0.75) + 0.02, d, S.lack); } }
+      if (s === nv) for (const q of [-1, 1]) { f.k(-0.05, 0.05, U + 0.04, U + 1.32, q > 0 ? H : -H - 0.13, q > 0 ? H + 0.13 : -H, F(segment(nv).farbe, 1.1), S.lack, 'uo'); f.k(-0.05, 0.05, U + 0.04, U + 1.32, q > 0 ? H - 0.2 : -H + 0.08, q > 0 ? H - 0.08 : -H + 0.2, d, S.lack, 'uo'); if (n) { const e = nv / 1.5 | 0; if (e % 6 === 2) { f.k(0.35, 1.15, U + 0.3, U + 1.05, q > 0 ? H : -H - 0.06, q > 0 ? H + 0.06 : -H, F(GRUEN, 1.25), S.lack, '', 0.025); f.k(0.95, 1.03, U + 0.6, U + 0.78, q > 0 ? H + 0.06 : -H - 0.11, q > 0 ? H + 0.11 : -H - 0.06, F('#e9b23a'), S.metall); } else if (e % 6 !== 5) f.stab(e % 2 ? [0.06, U + 0.12, q * (H + 0.035)] : [0.06, U + 1.24, q * (H + 0.035)], e % 2 ? [1.44, U + 1.24, q * (H + 0.035)] : [1.44, U + 0.12, q * (H + 0.035)], 0.1, F(GRUEN, 1.12), S.lack, 0.05); if (n && e % 6 < 2) f.stab(e % 2 ? [0.06, U + 1.24, q * (H + 0.02)] : [0.06, U + 0.12, q * (H + 0.02)], e % 2 ? [1.44, U + 0.12, q * (H + 0.02)] : [1.44, U + 1.24, q * (H + 0.02)], 0.08, F(DUNKEL, 1.2), S.lack, 0.04); for (let y = 0.2; y < 1.3; y += 0.34) for (const e of [-0.14, 0.14]) niet(f, e, U + y, q * H, 2, q, 0.066); f.k(-0.05, 0.05, HB.deck, HB.deck + 1.1, q * (H + 0.75) - 0.03, q * (H + 0.75) + 0.03, d, S.lack, 'u'); f.k(0, 1.5, HB.deck + 0.5, HB.deck + 0.57, q * (H + 0.75) - 0.02, q * (H + 0.75) + 0.02, d, S.lack); } }
       if (s === nq) { f.k(-0.14, 0.14, U + 0.1, U + 0.8, -H, H, c, S.lack, 'vh'); f.k(-0.2, 0.2, U + 0.05, U + 0.12, -H, H, F(GRUEN, 1.15), S.lack, 'vh'); const b = 3.05; f.stab([0, U + 0.25, -H], [b, U + 0.25, H], 0.09, d, S.lack); f.stab([b, U + 0.28, -H], [0, U + 0.28, H], 0.09, d, S.lack); }
     });
     if (s === nt) nt += n ? 0.66 : 1.32; if (s === nv) nv += 1.5; if (s === nq) nq += 3.05;
