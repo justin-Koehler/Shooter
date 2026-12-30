@@ -10,6 +10,7 @@ import { ballastModell } from './ballastfigur.js';
 import { patchStoff } from './patchbild.js';
 import { Display } from './patchgesicht.js';
 import { Figurenschatten } from './figurenschatten.js';
+import { baueDepot } from './depotszene.js';
 import { PLATTE, werkbank } from './werkbank.js';
 
 const G = Math.PI / 180, ein = (x) => x * x * (3 - 2 * x), klemm = (x) => Math.max(0, Math.min(1, x));
@@ -19,9 +20,9 @@ const huelle = (t, d, rein = 0.5, raus = 0.6) => ein(klemm(Math.min(t / rein, (d
 // where each hero stands. fuss: his feet; hoch: his height; az: where the camera looks (degrees, 180 = down the street, less =
 // right); riss: where the menu hangs the rift [azimuth, elevation]; dreh: how far he is turned from the camera (degrees)
 export const SZENEN = {
-  funke: { fuss: [35.9, 0.15, 37.2], hoch: 1.95, az: 350, auge: 1.25, nick: 5.5, fov: 42, riss: [322, 24], dreh: -22, blaetter: true },
-  ballast: { fuss: [40.2, 0.15, 30.5], hoch: 2.3, az: 95, auge: 1.2, nick: 6, fov: 42, riss: [70, 26], dreh: -14, blaetter: true },
-  patch: { fuss: [50.6, 0.15, 60.5], hoch: 2.15, az: 28, auge: 1.55, nick: 3, fov: 40, riss: [322, 24], dreh: -16, bank: true },
+  funke: { fuss: [35.2, 0.15, 36.0], hoch: 1.98, az: 348, auge: 1.15, fov: 42, riss: [322, 24], dreh: -22, blaetter: true },
+  ballast: { fuss: [0, 0, 0], hoch: 2.2, az: 180, auge: 1.25, fov: 46, riss: [172, 33], dreh: -12, depot: true },
+  patch: { fuss: [50.6, 0.15, 60.5], hoch: 2.15, az: 28, auge: 1.45, fov: 40, riss: [322, 24], dreh: -16, bank: true },
 };
 // per page: how much of the picture height the hero fills, how far right he stands (-1..1), extra pitch, blur of the background
 const SICHT = {
@@ -84,15 +85,21 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
       try { const m = await ladeGlb(this.quelle); m.held_ballast = ballastModell(true); if (this.patch) { this.helfer = await ladeGlb(this.patch); m.held_patch = this.helfer.held_patch; } this.modelle = m; } catch (e) { console.warn('helden.glb', e); }
     }
     if (!this.modelle || !this.modelle['held_' + id] || this.zeigt === id || this.id !== id) return;
-    if (this.figur) this.gruppe.remove(this.figur);
+    if (this.figur) this.figur.removeFromParent();
     const F = this.figur = alsObjekt(this.modelle['held_' + id], id === 'patch' ? (a) => (a === 'display' ? (this.gesicht = this.gesicht || new Display(THREE)).stoff : patchStoff(a)) : (a) => this._stoff(a)); this.zeigt = id; this.geste = null;
     F.traverse((o) => { if (o.isMesh) { o.receiveShadow = true; o.frustumCulled = false; } });
     for (const n in F.teil) { F.teil[n].userData.p0 = F.teil[n].position.clone(); F.teil[n].userData.q0 = F.teil[n].quaternion.clone(); }
     this.S = SZENEN[id] || SZENEN.funke; this.neu = true;
     if (this.S.bank && !this.bank) this._bank();
     if (this.bank) this.bank.visible = !!this.S.bank;
-    this.laub.visible = !!this.S.blaetter; this.gruppe.add(F); F.position.set(...this.S.fuss); this.bereit = true;
+    this.laub.visible = !!this.S.blaetter; if (this.S.depot) { this._depot(); this.halle.szene.add(F); } else this.gruppe.add(F); F.position.set(...this.S.fuss); this.bereit = true;
   }
+  // Ballast's train depot is a scene of its own: the city is not drawn while it shows
+  _depot() {
+    if (this.halle) return; const d = this.halle = baueDepot(), s = d.szene = new THREE.Scene(); s.background = new THREE.Color(0x140f28); s.fog = this.gruppe.parent.fog; s.environment = this.gruppe.parent.environment; s.environmentIntensity = 0.3;
+    const l = new THREE.DirectionalLight(0xffc98a, 1.5); l.position.set(-3, 5, 6); s.add(d.gruppe, new THREE.HemisphereLight(0x9a90d8, 0x5a4038, 0.8), l, l.target);
+  }
+  get szene() { return this.an && this.S.depot && this.halle ? this.halle.szene : null; }   // drawn instead of the city
   // Patch's bench with his two helpers: Buddy runs along the floor, Medi hovers over his shoulder
   _bank() {
     const b = this.bank = werkbank(), S = SZENEN.patch, dreh = S.az * G + Math.PI; b.position.set(S.fuss[0], 0.15, S.fuss[2]); b.rotation.y = dreh; this.gruppe.add(b);
@@ -154,7 +161,7 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
     this.vor.set(Math.sin(az), 0, Math.cos(az)); this.quer.set(-this.vor.z, 0, this.vor.x);
     _v.set(...S.fuss).addScaledVector(this.vor, -d).addScaledVector(this.quer, -seitlich); _v.y = S.fuss[1] + S.auge;
     // pitch so that his feet stay just inside the lower edge
-    const nick = Math.atan(th * (1 - (1 - P.fuellt) * 0.7)) / G - Math.atan(S.auge / d) / G;
+    const nick = S.fov / 2 * (1 - (1 - P.fuellt) * 0.8) - Math.atan(S.auge / d) / G;
     c.p.lerp(_v, k); c.nick += (nick - c.nick) * k; c.fov += (S.fov - c.fov) * k; c.scharf += (P.scharf - c.scharf) * k; c.az = S.az; this.neu = false;
     kamera.position.copy(c.p).addScaledVector(this.quer, 0.03 * Math.sin(t * 0.23)); kamera.position.y += 0.018 * Math.sin(t * 0.31);
     const g = (c.az + 0.3 * Math.sin(t * 0.17)) * G, n = (c.nick + 0.2 * Math.sin(t * 0.13)) * G;
@@ -168,6 +175,7 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
   schritt(dt) {
     if (!this.an) return; const t = (this.t += dt); this._dtF = dt; this.uB.value = t; this.blick ??= 0;
     this._pose(dt);
+    if (this.S.depot) { this.halle.schritt(dt); return; }
     // steam out of the left bottle
     if (this.dampfRest > 0) { this.dampfRest -= dt; const s = this.dampf.find((x) => x.userData.alter > 1.2); if (s && (this._dt = (this._dt || 0) + dt) > 0.07) { this._dt = 0; s.userData.alter = 0; s.position.set(0.16, 1.5, -0.24).applyAxisAngle(HOCH, this.figur.rotation.y).add(this.figur.position); s.userData.v = new THREE.Vector3((Math.random() - 0.5) * 0.4 + 0.5, 0.9 + Math.random() * 0.4, (Math.random() - 0.5) * 0.4); } }
     for (const s of this.dampf) { const u = s.userData; u.alter += dt; s.visible = u.alter < 1.2; if (s.visible) { s.position.addScaledVector(u.v, dt); u.v.multiplyScalar(Math.exp(-dt * 1.6)); s.scale.setScalar(0.1 + 0.42 * u.alter); s.material.opacity = 0.5 * Math.min(1, u.alter * 8) * (1 - u.alter / 1.2); } }

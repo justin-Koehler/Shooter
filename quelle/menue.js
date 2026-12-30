@@ -149,7 +149,7 @@ export class Menue {
     S.style.setProperty('--farbe', h.farbe); S.querySelector('.wappen').innerHTML = WAPPEN[id] || h.wappen || ''; if (this.lobby) this.lobby.held(id, h.farbe);
     S.querySelector('.rolle').innerHTML = bald ? 'Preview · coming soon' : (SYMBOL[ROLLE[h.rolle]] || '') + `<span>${h.rolle || 'Hero'}</span>`;
     S.querySelector('.mensch').textContent = h.mensch || ''; S.querySelector('.kraefte').innerHTML = h.chips.slice(0, 3).map((c) => `<i title="${c.name}">${SYMBOL[c.symbol] || ''}</i>`).join('');
-    S.querySelector('.wechsel').innerHTML = liste.length < 2 ? '' : liste.map((x) => `<i style="--f:${HELDEN[x].farbe}"${x === id ? ' class="an"' : ''}></i>`).join('');
+    S.querySelector('.wechsel').innerHTML = liste.length < 2 ? '' : liste.map((x) => `<button data-a="heldtausch" data-w="${x}" style="--f:${HELDEN[x].farbe}"${x === id ? ' class="an" aria-pressed="true"' : ''}>${HELDEN[x].name}</button>`).join('');
     S.querySelector('.name').textContent = h.name; S.querySelector('.titel').textContent = h.titel;
   }
 

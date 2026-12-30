@@ -209,7 +209,7 @@ export class Bild {
       const ziel = new THREE.WebGLRenderTarget(w * pr, h * pr, { type: THREE.HalfFloatType, samples: 4 });
       if (s.strahlen !== false || s.verdeckung) ziel.depthTexture = new THREE.DepthTexture(w * pr, h * pr);
       const c = new EffectComposer(this.r, ziel);
-      const haupt = new HauptPass(scene, kamera);
+      const haupt = this.haupt = new HauptPass(scene, kamera);
       c.addPass(haupt);
       if (s.strahlen !== false) { this.strahlen = new TiefenPass(STRAHLEN); c.addPass(this.strahlen); } else this.strahlen = null;
       if (s.verdeckung) {
@@ -304,8 +304,9 @@ export class Bild {
       if (this.ao) this.ao.enabled = w.weich < 0.3;   // its crisp edges would speckle the soft background
       this.strahlen.enabled = so.stark > 0.01 || COMIC.x > 0.01 || w.weich > 0.01;
     }
+    const S = this.andere || this.scene; if (this.haupt) this.haupt.scene = S; if (this.ao) this.ao.scene = S;   // andere: a scene drawn instead of the city (the depot in the menu)
     if (this.composer) { this.r.info.autoReset = false; this.r.info.reset(); this.composer.render(); return; }   // info zählt alle Pässe eines Bildes
-    this.r.render(this.scene, this.kamera);
+    this.r.render(S, this.kamera);
     if (this.vorn && this.vorn.sichtbar !== false) {
       this.r.autoClear = false; this.r.clearDepth();
       this.r.render(this.vorn.scene, this.vorn.kamera);
