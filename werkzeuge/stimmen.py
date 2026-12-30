@@ -434,6 +434,7 @@ def main():
     open(os.path.join(WURZEL, 'stimmen.json'), 'w').write(json.dumps(liste, separators=(',', ':')))
     zahl = {}
     for t in toene.values(): zahl[t] = zahl.get(t, 0) + 1
+    import erzaehler_packen; erzaehler_packen.packe()   # the narrator's finished clips come on top
     print(len(liste), 'lines,', sum(takes.values()), 'takes,', round(len(daten) / 1e6, 2), 'MB;', ' '.join(f'{t}:{n}' for t, n in sorted(zahl.items())))
     if len(daten) > GRENZE: print('WARNING: stimmen.mp3 is over', GRENZE / 1e6, 'MB – fewer takes or a lower KBIT')
 

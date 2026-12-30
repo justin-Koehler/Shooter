@@ -100,6 +100,12 @@ export async function ladeGlb(quelle) {
   return out;
 }
 
+// Modell mit gemalten Texturen: die Teile bleiben, wie sie in der Datei stehen, samt Material { name: Mesh }.
+export async function ladeBemalt(adresse) {
+  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(adresse);
+  return Object.fromEntries([...gltf.scene.children].map((o) => [o.name, o]));
+}
+
 // Bemalte Teile: das Material der Art, dazu das Texturblatt (je Material und Bild nur einmal).
 function mitBild(m, bild) {
   if (!bild) return m;

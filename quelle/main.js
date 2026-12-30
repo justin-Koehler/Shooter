@@ -18,7 +18,7 @@ import { Ereignisse } from './ereignisse.js';
 import { Glut, Freileitung, LEITUNG } from './glutleitung.js';
 import { kampagneNachLichthafen } from './lichtkampagne.js';
 import { vorlagen } from './strasse.js';
-import { ladeGlb, flach, alsObjekt } from './modelle.js';
+import { ladeGlb, ladeBemalt, flach, alsObjekt } from './modelle.js';
 import PAKET from './_paket.js';
 import { ladePaket } from './paket.js';
 import { setzeFiguren } from './figuren.js';
@@ -114,6 +114,13 @@ import { strassendinge, freiIm } from './physikplan.js';
 import { GRENZE } from './plan.js';
 import { Netz, Nachlauf, sauberCode } from './netz.js';
 import { Partnerbild } from './partnerbild.js';
+import { SchwierigSpiel, eigenerRekord } from './schwierigspiel.js';
+import { Lohnbild, Sprays } from './lohnbild.js';
+import { SchwierigBild, HIMMEL_STUFE, lohnListe } from './schwierigbild.js';
+import { ORI } from './ori.js';
+import { CHALK } from './chalk.js';
+import { PATCH } from './patch.js';
+import { BALLAST } from './ballast.js';
 import { Volta, VOLTA, stabFaengt, stabZiele, stabSchaden, imSprung, wolkenZiel } from './volta.js';
 import { bildDerSchlacht, schuesse } from './koop.js';
 
@@ -339,7 +346,7 @@ async function start() {
   const leitung = new Freileitung((W.lichter || []).filter((p) => p.y < 9).map((p) => ({ x: p.x, z: p.z })));
   Object.assign(spiel, { heldenbild, faeuste, blitzK, bild2, kraefte, volta });
   kraefteC.volta = volta;
-  const heldenspiel = spiel.heldenspiel = baueHeldenspiel({ eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, schuss, raum, lauf, scene, handy, modelle: { helden: () => mHelden, patch: () => mPatch, ori: () => ({ ...mOri, ...mOriHand }) }, wahl: (n) => merk.hol(n), viele: () => ({ hoch: 1, mittel: 0.55 }[spiel.stufe || stufe] || 0.2),
+  const heldenspiel = spiel.heldenspiel = baueHeldenspiel({ eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, schuss, raum, lauf, scene, handy, modelle: { helden: () => mHelden, patch: () => mPatch, ori: () => ({ ...mOri, ...mOriHand }), bemalt: (n) => ladeBemalt(new URL(`bemalt/${n}.glb?v=${PAKET.bemalt[n]}`, import.meta.url).href) }, wahl: (n) => merk.hol(n), viele: () => ({ hoch: 1, mittel: 0.55 }[spiel.stufe || stufe] || 0.2),
     halt: (s) => { haltBild = Math.max(haltBild, s); }, zeitlupe: (s) => { zeitlupe = Math.max(zeitlupe, s); }, schlagbild: () => bild.schlag(), haken: (GB && GB.haken) || [] });
 
   // Physik (Jolt) lädt im Hintergrund nach: Wrackteile und lose Dinge auf der Straße. Ohne sie läuft das Spiel wie bisher.
@@ -454,7 +461,7 @@ async function start() {
     zielAn = false; zielt = false; eingabe.zoomF = 1;
     spieler.koerper(h.koerper || KOERPER);
     heldenbild.setze(id); bild2.setze(id); anzeige.held(h);
-    faeuste.neu(); blitzK.neu(); volta.neu(); heldenbild.stab(null); kraefte.neu(); heldenspiel.waehle(id);
+    faeuste.neu(); blitzK.neu(); volta.neu(); heldenbild.stab(null); kraefte.neu(); heldenspiel.waehle(id); if (spiel.maleWaffe) spiel.maleWaffe();
   };
 
   // resize (full screen fires a burst of them): one rebuild 150 ms after the last
@@ -478,12 +485,13 @@ async function start() {
   $('k-stufe').onclick = naechsteStufeVon;
 
   // Wie hart die Roboter treffen: Einstellung × Gerät × Fortschritt (frühe Kapitel und Wellen sind milder)
-  const SCHWER = { normal: 1, schwer: 1 },   // Bibel: zwei Stufen; schwer = klüger und schneller (schlacht.klug), nicht mehr Schaden
-  KAPITEL_STAERKE = [0.55, 0.7, 0.8, 0.9, 1, 1];
-  const _alt = { leicht: 'normal' };
-  spiel.schwer = SCHWER[_alt[merk.hol('schwer')] || merk.hol('schwer')] ? (_alt[merk.hol('schwer')] || merk.hol('schwer')) : 'normal';
+  const KAPITEL_STAERKE = [0.55, 0.7, 0.8, 0.9, 1, 1];
+  // difficulty (schwierigspiel.js): the damage factor of a level sits in held.schaden, not here
+  const schw = spiel.schwierig = new SchwierigSpiel({ fest: url.get('schwer'), merk, gefecht, held, spieler, blaster, lauf, T: { FUNKE, ORI, CHALK, PATCH, BALLAST, VOLTA } });
+  gefecht.hilfe = () => schw.hilfe; gefecht.fracht = (L) => schw.fracht(L);
+  const rekordMerk = { hol: (k) => merk.hol(eigenerRekord(k, schw.id, [INFINITY_SPEICHER])), setz: (k, v) => merk.setz(eigenerRekord(k, schw.id, [INFINITY_SPEICHER]), v) };   // CUSTOM keeps records of its own
   const staerke = () => {
-    let f = SCHWER[spiel.schwer] * (handy ? 0.8 : 1);
+    let f = handy ? 0.8 : 1;
     if (lauf.wellen) f *= 0.7 + 0.04 * Math.max(0, lauf.wellen.welle - 1);
     else if (lauf.platz && lauf.platz.plan) f *= lauf.platz.plan.schaden * lauf.platz.s.schutz;   // plaza waves: every wave hits harder, Plating softens it
     else if (lauf.kampagne && lauf.kampagne.aktuell) f *= KAPITEL_STAERKE[lauf.kampagne.aktuell.kapitel - 1] || 1;
@@ -506,7 +514,8 @@ async function start() {
   // permanent skills first, then the cards of the running Infinity run on top (they never reach the save)
   let infBoni = null, infBasis = null;
   const infWende = () => { if (infBoni) wendeKarten(infBoni, { FUNKE, AXT, blaster, spieler }, infBasis); };
-  const wendeSkill = (st, T) => { wendeSkillRoh(st, T); infWende(); };
+  const wendeSkill = (st, T) => { schw.skala.zurueck(); wendeSkillRoh(st, T); infWende(); schw.skaliere(); };
+  schw.tabellen = () => { schw.skaliere(); Blaster.endlos = schw.satz.munition; };
   const infAnwenden = (b) => {
     if (b && !infBasis) infBasis = merkeBasis({ blaster, spieler });
     if (!b && infBasis) { Object.assign(blaster, infBasis.blaster); Object.assign(spieler, infBasis.spieler); infBasis = null; }
@@ -548,7 +557,7 @@ async function start() {
       return spieler.k;
     },
     lebend: () => gefecht.lebend(),
-    milde: () => gnade.milde(spieler.k.x, spieler.k.z),
+    milde: () => gnade.milde(spieler.k.x, spieler.k.z) * schw.satz.anzahl, besetze: (L) => schw.besetze(L), rast: () => schw.satz.rast,
     setze: (art, x, z, opt) => gefecht.setze(art, x, z, opt),
     landen: (x, z, fracht) => gefecht.landen(x, z, fracht),
     nahe: (x, z, r) => gefecht.schlacht.gegner.filter((g) => g.leben > 0 && !g.a.flug && Math.hypot(g.k.x - x, g.k.z - z) < r).length,
@@ -739,7 +748,7 @@ async function start() {
   netz.an('aua', (m) => { if (lauf.art === 'mit' && !lauf.tot) gefecht.fernAua.push(m); });
   netz.an('menue', () => { if (netz.rolle === 'gast' && lauf.art !== 'menue') { zumMenue(); koop.status('Funke is back in the menu – waiting'); } });
   // Plaza waves (platzlauf.js, 11 Dec): the run on the host, PlatzGast plays it on the co-op guest; both talk through 'pl'
-  const platzD = (mehr) => Object.assign({ gefecht, anzeige, klang, held, spieler, merk, handy, get menue() { return menue; }, mitte: GB ? [GB.start.blick.x, GB.start.blick.z] : [0, 0],
+  const platzD = (mehr) => Object.assign({ gefecht, anzeige, klang, held, spieler, merk: rekordMerk, handy, get menue() { return menue; }, mitte: GB ? [GB.start.blick.x, GB.start.blick.z] : [0, 0],
     haltMit: (s) => haltMit(s), vollesMagazin: () => vollesMagazin(), platzAn: (an) => platzAn(an), zeitlupe: (t) => { zeitlupe = Math.max(zeitlupe, t); },
     skillPunkt: (w) => skillPunkt(platzPunkte(skill, w), `plaza wave ${w}`), marke: (m) => { lauf.marke = m; }, gerettet: () => lauf.gerettet || 0 }, mehr);   // menue is a getter: it is made further down
   // the wave mode's big moments get the shared game feel (shake, kick, sounds)
@@ -783,20 +792,20 @@ async function start() {
   netz.an('pl', (m) => { if (koop.wirt() && lauf.platz) platz.vomGast(m); else if (lauf.art === 'mit') platzGast.nachricht(m); });
 
   const hauptInfo = () => {
-    const st = kampagneStand(), bw = parseInt(merk.hol('bestwelle') || '0', 10) || 0, bp = parseInt(merk.hol('bestpunkte') || '0', 10) || 0;
+    const st = kampagneStand(), bw = parseInt(rekordMerk.hol('bestwelle') || '0', 10) || 0, bp = parseInt(rekordMerk.hol('bestpunkte') || '0', 10) || 0;
     const ld = lockdownStand().schritt;
     menue.haupt({
       lockdown: ld ? 'Continue from the last checkpoint' : 'Break the door, drink the fire, get everyone out', gesichert: !!ld,
       kampagne: st === 0 ? `${KAPITEL.length > 1 ? KAPITEL.length + ' chapters' : 'Chapter 1 · ' + KAPITEL[0]}, ${MISSIONEN.length} missions: Funke against the Steel Legion` : st >= MISSIONEN.length ? 'Completed – replay missions' : `Continue with mission ${st + 1}: ${MISSIONEN[st].titel}`,
       wellen: bw ? `Best: wave ${bw} · ${bp.toLocaleString('en-US')} points` : 'Hold the city as long as you can',
-      infinity: (() => { const r = liesInfinity(merk.hol(INFINITY_SPEICHER)); return r.ebene ? `Best: level ${r.ebene} · ${r.punkte.toLocaleString('en-US')} points` : 'Choose your portals, build something absurd, get out in time'; })(),
-      platz: (() => { const w = parseInt(merk.hol('platzRekord') || '0', 10) || 0, p = parseInt(merk.hol('platzPunkte') || '0', 10) || 0; return w ? `Best: wave ${w}${p ? ` · ${p.toLocaleString('en-US')} points` : ''}` : 'Wave after wave, each one harder'; })(),
+      infinity: (() => { const r = liesInfinity(rekordMerk.hol(INFINITY_SPEICHER)); return r.ebene ? `Best: level ${r.ebene} · ${r.punkte.toLocaleString('en-US')} points` : 'Choose your portals, build something absurd, get out in time'; })(),
+      platz: (() => { const w = parseInt(rekordMerk.hol('platzRekord') || '0', 10) || 0, p = parseInt(rekordMerk.hol('platzPunkte') || '0', 10) || 0; return w ? `Best: wave ${w}${p ? ` · ${p.toLocaleString('en-US')} points` : ''}` : 'Wave after wave, each one harder'; })(),
     });
   };
   let wahl = liesWahl(merk.hol('anzeige'));
   const nimmWahl = (w) => { wahl = w; wende(w, document.documentElement); anzeige.masse(WAHLMASS[w.hud]); anzeige.dauernd(w.hudArt === 'immer'); [bild.raster, bild.effekte] = comicKraft(w); };
   nimmWahl(wahl);
-  const einstellInfo = () => menue.einstellungen({ auto: leistung.auto, wahl, flugsicht: merk.hol('flugsicht') || 'hinten', wackeln: spieler.wackeln, stufe: spiel.stufe, schwer: spiel.schwer, empf: eingabe.empf, laut: klang.pegel, mix: klang.mix.pegel,
+  const einstellInfo = () => menue.einstellungen({ auto: leistung.auto, wahl, flugsicht: merk.hol('flugsicht') || 'hinten', wackeln: spieler.wackeln, stufe: spiel.stufe, schwer: schw.name, hilfe: schw.hilfeAn, empf: eingabe.empf, laut: klang.pegel, mix: klang.mix.pegel,
     empfZiel: eingabe.empfZiel, sicht: spieler.sicht, dynsicht: spieler.sichtDynamisch, autosprint: autoSprint, autolade: Blaster.selbst, zielart: zielUm ? 'um' : 'halten', tasten: eingabe.belegung });
   const setzeTasten = (b) => { eingabe.belegung = b; merk.setz('tasten', JSON.stringify(b)); anzeige.tasten(b, tastenName); einstellInfo(); };
 
@@ -818,6 +827,7 @@ async function start() {
     faeuste.neu(); blitzK.neu(); volta.neu(); heldenbild.stab(null); heldenbild.wolke(null); heldenbild.kettenblitz(null); kraefte.neu(); heldenspiel.neu(true);
     spiel.schirme = 'an'; if (W.schirme) W.schirme('an');
     Object.assign(lauf, { art, lockdown, tode: 0, pause: false, tot: 0, marke: null, siegUhr: 0, kampagne: null, wellen: null, platz: null, aegis: null, punkte: 0, roboter: 0, waffen: 'alle' });
+    schw.beginne(lockdown && !opt.neu ? lockdownStand(lockdown) : null);
     gefecht.bild.marken.length = 0; leit.aus(); platzAn(art === 'platz' || art === 'infinity' || (art === 'mit' && opt.art === 'platz'));
     Object.assign(spieler, { gesperrt: false, auge: spieler.augeGrund, flug: false, flugErlaubt: art === 'frei', nick: 0.02, beben: 0 });
     verkehr.fuellen();
@@ -906,9 +916,10 @@ async function start() {
     lauf.pause = an; lauf.pauseSeit = performance.now();
     if (an) leiseKraefte();
     eingabe.aktiv = !an; eingabe.feuer = false; eingabe.einmal.clear();
-    if (an) { eingabe.freigeben(); menue.pause(!!lauf.kampagne && lauf.kampagne.zustand === 'laeuft'); menue.vorher.length = 0; menue.zeige('pause', false); }
+    if (an) { eingabe.freigeben(); menue.pause(!!lauf.kampagne && lauf.kampagne.zustand === 'laeuft', schw.name + (schw.rest === null ? '' : ` · ${schw.rest} revivals left`)); menue.vorher.length = 0; menue.zeige('pause', false); }
     else { menue.zu(); eingabe.sperren(); }
   };
+  const sichereStand = () => { const K = lauf.kampagne; if (lauf.lockdown && K.sicherOrt) merk.setz(lauf.lockdown.id, JSON.stringify({ schritt: K.sicherNr, ort: K.sicherOrt, tode: lauf.verbraucht || 0, stufe: lauf.stufe })); };
   const siegText = (titel, text, aktion, knopf) => { const m = $('m-sieg'), b = m.querySelector('.haupt'); m.querySelector('h2').textContent = titel; $('i-sieg').textContent = text; b.dataset.a = aktion; b.querySelector('b').textContent = knopf; };
   // Menü über dem angehaltenen Spiel (Ende einer Wellen-Runde, Abspann)
   const haltMit = (seite) => { lauf.pause = true; eingabe.aktiv = false; eingabe.feuer = false; eingabe.freigeben(); menue.vorher.length = 0; menue.zeige(seite, false); };
@@ -920,8 +931,13 @@ async function start() {
 
   let neuSicher = 0;
   const liesOrden = () => { try { return JSON.parse(merk.hol('orden') || '{}') || {}; } catch (e) { return {}; } };
+  // every fight that starts from the menu passes the difficulty screen; "Again" after a run keeps the level
+  const VORWAHL = { mission01: 'Story · The Refused Order', 'mission01-neu': 'Story · from the start', lockdown: 'Lockdown', infinity: 'Infinity · FRACTURE', platz: 'Plaza Waves', aegis: 'AEGIS Trial', patrouille: 'AEGIS Patrol', wellen: 'Waves', mission: 'Campaign', fortsetzen: 'Campaign' };
+  let gewaehlt = false;
+  const stufenton = () => { if (lauf.art === 'menue') musik.stimmung(menue.seite === 'schwierig' ? schw.id : null); };
   const menue = new Menue((a, w) => {
     klang.start(); stimme.lade();
+    if (VORWAHL[a] && lauf.art === 'menue' && !gewaehlt) { schwBild.zeige({ a, w, name: VORWAHL[a] }); return; }
     // the campaign plays in Lighthaven: from the old city, switch over first
     if (a === 'kampagne' && !lichthafen) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('seite', 'kampagne'); location.href = u.href; return; }
     if (a === 'kampagne') { menue.kampagne(MISSIONEN, KAPITEL, kampagneStand(), JSON.parse(merk.hol('sterne') || '{}')); if (lauf.art !== 'menue') zumMenue(); menue.zeige('kampagne'); }
@@ -957,7 +973,7 @@ async function start() {
     else if (a === 'einstellungen') { einstellInfo(); menue.zeige('einstellungen'); }
     else if (a === 'zugang') { einstellInfo(); menue.zeige('zugang'); }
     else if (a === 'credits' || a === 'neues') menue.zeige(a);
-    else if (a === 'sammlung') { const n = (k) => parseInt(merk.hol(k) || '0', 10) || 0, I = liesInfinity(merk.hol(INFINITY_SPEICHER)); menue.sammlung({ orden: liesOrden(), werte: [['Plaza, best wave', n('platzRekord')], ['Infinity, deepest level', I.ebene || 0], ['Infinity, ways out', I.ausstiege || 0], ['Best score', Math.max(n('platzPunkte'), I.punkte || 0).toLocaleString('en-US')]] }); menue.zeige('sammlung'); }
+    else if (a === 'sammlung') { const n = (k) => parseInt(merk.hol(k) || '0', 10) || 0, I = liesInfinity(merk.hol(INFINITY_SPEICHER)); const E = (k) => parseInt(merk.hol(k + '.custom') || '0', 10) || 0, EI = liesInfinity(merk.hol(INFINITY_SPEICHER + '.custom')), eigen = [['Plaza, best wave', E('platzRekord')], ['Infinity, deepest level', EI.ebene || 0], ['Best score', Math.max(E('platzPunkte'), EI.punkte || 0).toLocaleString('en-US')]]; menue.sammlung({ lohn: lohnListe(schw), eigen: eigen.some((x) => x[1] !== 0 && x[1] !== '0') ? eigen : [], orden: liesOrden(), werte: [['Plaza, best wave', n('platzRekord')], ['Infinity, deepest level', I.ebene || 0], ['Infinity, ways out', I.ausstiege || 0], ['Best score', Math.max(n('platzPunkte'), I.punkte || 0).toLocaleString('en-US')]] }); menue.zeige('sammlung'); }
     else if (a === 'werkstatt') werkstatt();
     else if (a === 'skill') { const r = kaufeSkill(skill, w, skillFrei()); if (r.ok) { skill = r.st; merk.setz('fertigkeiten', JSON.stringify(skill)); wendeSkill(skill, skillTabellen); klang.sammeln(); } menue.zeige('werkstatt', false); werkstatt(); }
     else if (a === 'opt') { nimmWahl(setzeWahl(wahl, w)); merk.setz('anzeige', schreibWahl(wahl)); einstellInfo(); }
@@ -968,7 +984,12 @@ async function start() {
     }
     else if (a === 'wackeln') { spieler.wackeln = w === 'an'; merk.setz('wackeln', w); einstellInfo(); }
     else if (a === 'flugsicht') { merk.setz('flugsicht', w); einstellInfo(); }
-    else if (a === 'schwer') { if (SCHWER[w]) { spiel.schwer = w; merk.setz('schwer', w); } einstellInfo(); }
+    else if (a === 'schwierig') schwBild.zeige(null);
+    else if (a === 'stufe') { schw.waehle(w); klang.sammeln(); schwBild.zeichne(); stufenton(); }
+    else if (a === 'eigen') { const [k, v] = w.split(':'); schw.setzeEigen(k, typeof schw.eigen[k] === 'boolean' ? v === '1' : +v); schwBild.zeichne(); }
+    else if (a === 'stufeStart') schwBild.d.starte();
+    else if (a === 'look') { schw.setzeLook(w); lohnbild.setze(schw.look); klang.sammeln(); $('s-lohn').innerHTML = lohnListe(schw); }
+    else if (a === 'hilfe') { schw.setzeHilfe(w === 'an'); einstellInfo(); }
     else if (a === 'dynsicht') { spieler.sichtDynamisch = w === 'an'; merk.setz('dynsicht', w); einstellInfo(); }
     else if (a === 'autosprint') { autoSprint = w === 'an'; merk.setz('autosprint', w); setzeRennen(HELDEN[spiel.heldId]); einstellInfo(); }
     else if (a === 'autolade') { Blaster.selbst = w === 'an'; merk.setz('autolade', w); einstellInfo(); }
@@ -996,10 +1017,10 @@ async function start() {
   // Der Held ist gefallen und die Zeitlupe vorbei.
   const nachTod = () => {
     if (lauf.art === 'wellen') {
-      const Wl = lauf.wellen, bw = parseInt(merk.hol('bestwelle') || '0', 10) || 0, bp = parseInt(merk.hol('bestpunkte') || '0', 10) || 0;
+      const Wl = lauf.wellen, bw = parseInt(rekordMerk.hol('bestwelle') || '0', 10) || 0, bp = parseInt(rekordMerk.hol('bestpunkte') || '0', 10) || 0;
       const rekord = lauf.punkte > bp && lauf.punkte > 0;
-      if (Wl.welle > bw) merk.setz('bestwelle', String(Wl.welle));
-      if (rekord) merk.setz('bestpunkte', String(lauf.punkte));
+      if (Wl.welle > bw) rekordMerk.setz('bestwelle', String(Wl.welle));
+      if (rekord) rekordMerk.setz('bestpunkte', String(lauf.punkte));
       menue.ende({ welle: Wl.welle, punkte: lauf.punkte, roboter: lauf.roboter, rekord, bestWelle: Math.max(bw, Wl.welle), bestPunkte: Math.max(bp, lauf.punkte) });
       haltMit('ende');
       return;
@@ -1007,6 +1028,9 @@ async function start() {
     if (lauf.platz && platz.ende()) return;   // plaza: no extra life left – end screen
     held.neu(); brenner.gefallen(); vollesMagazin(); klang.musik(0); musik.beginne(); faeuste.neu(); blitzK.neu(); kraefte.neu(false); heldenspiel.neu(false);
     lauf.tot = 0; spieler.gesperrt = false; spieler.auge = spieler.augeGrund; anzeige.gefallen(false);
+    const wieder = lauf.platz || lauf.art === 'mit' || lauf.art === 'frei' ? 'weiter' : schw.gefallen();
+    if (wieder === 'aus') { if (lauf.lockdown) merk.setz(lauf.lockdown.id, ''); siegText('Permadeath', `One life, and it is over. ${lauf.roboter} enemies down.`, lauf.lockdown ? lauf.lockdown.id + '-neu' : lauf.aegis ? lauf.art : 'kampagne', 'Try again'); haltMit('sieg'); return; }
+    if (lauf.kampagne && lauf.kampagne.zustand === 'laeuft' && schw.rest !== null) sichereStand();
     if (lauf.aegis) { aegisLauf.nochmal(); anzeige.hinweis('Once more', 2); return; }
     if (lauf.platz) { platz.aufgestanden(); return; }   // Second Wind: up where you fell
     if (lauf.art === 'mit') {   // co-op guest: back on your feet next to Funke
@@ -1015,16 +1039,21 @@ async function start() {
       anzeige.hinweis('Back next to Funke', 2.5);
       return;
     }
-    if (lauf.kampagne && lauf.kampagne.zustand === 'laeuft') { lauf.kampagne.gescheitert(); anzeige.hinweis('Back at the last safe point', 3); if (koop.wirt()) netz.sende('ke', { typ: 'gescheitert' }); }
+    if (lauf.kampagne && lauf.kampagne.zustand === 'laeuft') { if (wieder === 'vorn') { lauf.kampagne.vonVorn(); if (lauf.lockdown) merk.setz(lauf.lockdown.id, ''); anzeige.banner('No revivals left', 'The mission starts over', 3.4, 'rot'); } else { lauf.kampagne.gescheitert(); anzeige.hinweis(schw.rest === null ? 'Back at the last safe point' : schw.rest ? `Back at the last safe point · ${schw.rest} ${schw.rest === 1 ? 'revival' : 'revivals'} left` : 'Back at the last safe point · last chance', 3); } if (koop.wirt()) netz.sende('ke', { typ: 'gescheitert' }); }
     else gefecht.raeume();
   };
 
   waehleHeld(url.get('held') ? gueltigerHeld(url.get('held'), HELDEN_ERLAUBT) : gueltigerHeld(merk.hol('held')));   // alte Speicherwerte (volta …) fallen auf Funke zurück
   menue.ton = () => klang.tick(); menue.heldenListe = [...HELDEN_WAEHLBAR, ...HELDEN_BALD];
+  const schwBild = new SchwierigBild({ spiel: schw, menue, starte: () => { const z = schwBild.ziel; if (!z) { einstellInfo(); if (menue.vorher.length) menue.zurueck(); menue.pause(!!lauf.kampagne && lauf.kampagne.zustand === 'laeuft', schw.name); return; } gewaehlt = true; try { menue.tu(z.a, z.w); } finally { gewaehlt = false; } } });
+  const zeigeAlt = menue.zeige.bind(menue); menue.zeige = (...a) => { zeigeAlt(...a); stufenton(); };
   menue.neueOrden = (L) => { const o = liesOrden(); for (const n of L) o[n] = (o[n] || 0) + 1; merk.setz('orden', JSON.stringify(o)); };
   menue.lobby = spiel.lobby = new Lobby($('m-held').querySelector('.bild'), MODELLDATEN.helden || null, MODELLDATEN.patch || null, MODELLDATEN.ori || null);
   // in Brooklyn the hero stands in the city itself; the lobby's own little picture is only for the other maps and the end screens
   const buehne = brooklyn ? new Menuebuehne(scene, MODELLDATEN.helden || null, { patch: MODELLDATEN.patch || null, ori: MODELLDATEN.ori || null, sonne: himmel.dir, werfe: (was) => { if (was === 'puls') riss.pulse(); else if (himmel.maler) himmel.maler.blitzUhr = 0; } }) : null; spiel.buehne = buehne;
+  // earned looks: weapon and hands in view, the hero in the menu, the own figure from outside
+  const lohnbild = spiel.lohnbild = new Lohnbild(), sprays = new Sprays(scene, raum), stadtStoffe = new Set(Object.values(M)), geteilt = (m) => stadtStoffe.has(m) || Object.values(figurStoffe).includes(m); lohnbild.setze(schw.look);
+  spiel.maleWaffe = () => lohnbild.nimm(schuss.halter, geteilt); if (buehne) buehne.maler = (f) => lohnbild.nimm(f, null, true);
   const buehneAn = () => !!(buehne && buehne.bereit && lauf.art === 'menue' && menue.offen);
   if (buehne) { buehne.held(spiel.heldId); let x0 = null, weit = 0; const el = $('m-held');
     el.addEventListener('pointerdown', (e) => { x0 = e.clientX; weit = 0; }); addEventListener('pointermove', (e) => { if (x0 === null) return; weit += Math.abs(e.clientX - x0); buehne.zieh(e.clientX - x0); x0 = e.clientX; }); addEventListener('pointerup', () => { x0 = null; });
@@ -1356,7 +1385,7 @@ async function start() {
   // the models (vertex colours, like the lobby): the axe in the first-person hand and on Funke's body in the shoulder view
   const figurStoffe = {}, figurStoff = (art) => figurStoffe[art] || (figurStoffe[art] = /^(leucht|licht|glimm)/.test(art) ? new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })
     : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: { metall: 0.3, lack: 0.35, stahl: 0.5, leder: 0.55, stoff: 0.9, gummi: 0.85, auge: 0.12 }[art] || 0.65, metalness: { metall: 0.8, gold: 0.7, stahl: 0.5 }[art] ?? 0.05 }));
-  const axtModell = () => { if (!mAxt || !mAxt.axt) return null; const o = alsObjekt(mAxt.axt, figurStoff); o.traverse((q) => { q.frustumCulled = false; }); return o; };
+  const axtModell = () => { if (!mAxt || !mAxt.axt) return null; const o = alsObjekt(mAxt.axt, figurStoff); o.traverse((q) => { q.frustumCulled = false; }); return o; }; spiel.axtfigur = axtModell;
   // story pickups as real props: the fire axe from the cabinet, Jonas' coffee mug on the trailer's table
   const kaffeeTasse = () => {
     const g = new THREE.Group(), weiss = new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.5 });
@@ -1375,7 +1404,9 @@ async function start() {
     const am = axtModell(), hand = selbstFigur.teil.arm_r;
     const wa = selbstFigur.teil.waffe; if (wa) wa.visible = false;   // both hands are for the axe here
     if (am && hand) { if (wa) am.position.copy(wa.position).sub(hand.position); else am.position.set(0, -0.7, 0.1); am.rotation.set(Math.PI / 2, 0, 0); hand.add(am); }
+    lohnbild.nimm(selbstFigur, geteilt, true);
   }
+  spiel.maleWaffe();
   const BAU_SPERRE = [77, 133].flatMap((z) => [-4.5, -1.5, 1.5, 4.5].map((x) => ({ x, z })));
   let waffe = 'gewehr', feuerAlt = false, axtGier = null, axtNick = null, duell = null, schulter = 0, weichBahn = null, axtGlut = 0;
   bruchspiel = spiel.bruch = bruch ? new Bruchspiel({ scene, bruch, raum, luft, gefecht, klang, schuss, spieler, anzeige, brenner, lauf, schattenNeu: () => { if (W.fest) W.fest.neu(); }, stufe: () => spiel.stufe, held, schlag: () => bild.schlag(), stil: (name) => stilRuf(name), axtHitze: () => (waffe === 'axt' ? axtGlut : 0), axtKuehle: (f) => { axtGlut = Math.max(0, axtGlut - f); } }) : null;
@@ -1782,8 +1813,8 @@ async function start() {
   const himmelBild = (dt, imMenue) => {
     regie.umgebung(spiel.uhr); himmel.kuppel.position.copy(kamera.position);   // the sky follows the film camera too (else the dome is seen from outside)
     if (!himmelFest && !regie.haelt) {   // the menu shows the strongest sky, normal missions the invasion, a boss darkens it (Justin, 30 Dec, 04:27)
-      const p = lauf.art === 'menue' ? 'finale' : anzeige.alt.bossKampf ? 'vorfinale' : lauf.lockdown ? 'invasion' : HIMMEL_JE[lauf.art] || 'fulton', gleich = himmelArt === lauf.art; himmelArt = lauf.art;
-      himmel.setzePhase(p, gleich ? 6 : 0);
+      if (lohnbild.schritt(dt)) spiel.maleWaffe(); const p = lauf.art === 'menue' ? (menue.seite === 'schwierig' ? HIMMEL_STUFE[schw.id] : 'finale') : anzeige.alt.bossKampf ? 'vorfinale' : lauf.lockdown ? 'invasion' : HIMMEL_JE[lauf.art] || 'fulton', gleich = himmelArt === lauf.art; himmelArt = lauf.art;
+      himmel.setzePhase(p, gleich ? (lauf.art === 'menue' ? 1.4 : 6) : 0);
     }
     const rissKraft = rissFest >= 0 ? rissFest : regie.an && regie.riss !== null ? regie.riss : himmel.riss;
     himmel.setzeRiss(riss.feld, rissKraft); if (himmel.maler && himmel.maler.wolken.visible) { himmel.maler.schritt(dt, bild.blitze); riss.blitz = himmel.maler.u.uBlitz.value; }
@@ -2018,7 +2049,8 @@ async function start() {
     if (bruchspiel) bruchspiel.schritt(lauf.pause ? 0 : dt);
     if (!imMenue) {
       // Gefecht: Roboter, Geschosse, Aufsammler
-      schlacht.staerke = staerke(); schlacht.klug = spiel.schwer === 'schwer'; schlacht.heldGlut = spiel.heldId === 'funke' && brenner.weiss;
+      if (eingabe.war('spray') && eingabe.aktiv && !spieler.gesperrt && !held.tot && schw.hat('recruit')) { kamera.getWorldDirection(_hd); if (sprays.spruehe(spiel.heldId, kamera.position, _hd, spieler.gier)) klang.zischen(0); }
+      schlacht.staerke = staerke(); schw.schritt(dt, lauf.art === 'frei' ? 0 : gefecht.lebend()); if (schw.satz.elite) { const m = schw.nenne(schlacht.gegner); if (m) anzeige.hinweis(`${m.name} elite: ${m.text}`, 3.2); } schlacht.heldGlut = spiel.heldId === 'funke' && brenner.weiss;
       gefecht.licht = LICHT[spiel.zeit] || 1;
       goliathAuftritt();
       for (const e of gefecht.schritt(dt)) {
@@ -2141,7 +2173,7 @@ async function start() {
         if (a.geschafft) {
           zeitlupe = Math.max(zeitlupe, 0.9);   // Bibel: der letzte Abschuss einer Welle läuft kurz langsamer
           lauf.wellen.pause *= gnade.wellenende();   // Bibel: wer ohne Treffer bleibt, bekommt die nächste Welle früher
-          lauf.wellen.milde = gnade.milde(spieler.k.x, spieler.k.z);
+          lauf.wellen.milde = gnade.milde(spieler.k.x, spieler.k.z);   // the difficulty's count works on the ships (gefecht.fracht)
           const bonus = 200 * a.geschafft;
           lauf.punkte += bonus;
           anzeige.banner(`Wave ${a.geschafft} cleared`, `+${bonus} points`, 2.4, 'blau'); klang.geschafft();
@@ -2184,8 +2216,8 @@ async function start() {
           if (e.typ === 'geschafft' && !lauf.lockdown && !koop.gast()) {
             // stars (sterne.js): time, combo, saved – the best result per mission is kept; all three the first time: a skill point
             const st = sterneVon(e.mission, { dauer: lauf.missionUhr || 0, finisher: lauf.finisher, abschuesse: lauf.abschuesse, verloren: lauf.verloren, gefallen: lauf.gefallen, gerettet: lauf.gerettet });
-            const alle = JSON.parse(merk.hol('sterne') || '{}'), vorher = alle[e.mission.id] || 0;
-            if (st.n > vorher) { alle[e.mission.id] = st.n; merk.setz('sterne', JSON.stringify(alle)); }
+            const alle = JSON.parse(rekordMerk.hol('sterne') || '{}'), vorher = alle[e.mission.id] || 0;
+            if (st.n > vorher) { alle[e.mission.id] = st.n; rekordMerk.setz('sterne', JSON.stringify(alle)); }
             setTimeout(() => anzeige.hinweis(`${sternText(st.n)}  ${st.zeit ? 'Time ✓' : 'Time ✗'} · ${st.kombo ? 'Combo ✓' : 'Combo ✗'} · ${st.gerettet ? 'Saved ✓' : 'Saved ✗'}`, 4), 1500);
             if (st.n === 3 && vorher < 3) { skill = { ...skill, punkte: skill.punkte + 1 }; merk.setz('fertigkeiten', JSON.stringify(skill)); setTimeout(skillAuto, 5800); }
           }
@@ -2199,15 +2231,15 @@ async function start() {
           }
           else if (e.typ === 'speichern' && lauf.lockdown) merk.setz(lauf.lockdown.id, '');
           else if (e.typ === 'speichern') { if (e.stand.mission > kampagneStand()) merk.setz(KAMPAGNE_SPEICHER, String(e.stand.mission)); }
-          else if (e.typ === 'gesichert') { anzeige.hinweis(lauf.lockdown ? 'Checkpoint' : 'Secured', 1.6); if (lauf.lockdown) { const K = lauf.kampagne; merk.setz(lauf.lockdown.id, JSON.stringify({ schritt: K.sicherNr, ort: K.sicherOrt })); held.heile(60); } }
+          else if (e.typ === 'gesichert') { anzeige.hinweis(lauf.lockdown ? 'Checkpoint' : 'Secured', 1.6); if (lauf.lockdown) { sichereStand(); held.heile(60); } }
           else if (e.typ === 'leuteWeg') anzeige.hinweis(e.rest > 0 ? `They took a civilian – ${e.rest} left. Stop the pairs at the monument!` : 'The civilians are gone', 2.4);
           else if (e.typ === 'leuteFort') anzeige.hinweis('A Walker pair is leading someone away – stop them!', 2.4);
           else if (e.typ === 'ende' && lauf.lockdown) {
-            const t = Math.round(lauf.missionUhr || 0);
-            siegText(lauf.lockdown.sieg.titel, `Time ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} · ${lauf.roboter} enemies down · you fell ${lauf.tode} ${lauf.tode === 1 ? 'time' : 'times'}. ${lauf.lockdown.sieg.text}`, lauf.lockdown.id + '-neu', 'Play again');
+            const t = Math.round(lauf.missionUhr || 0), neu = schw.geschafft(lauf.lockdown.id);
+            siegText(lauf.lockdown.sieg.titel, `Time ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} · ${lauf.roboter} enemies down · you fell ${lauf.tode} ${lauf.tode === 1 ? 'time' : 'times'}. ${lauf.lockdown.sieg.text}${neu.length ? ` New reward: ${neu.map((x) => x.name).join(', ')}.` : ''}`, lauf.lockdown.id + '-neu', 'Play again');
             lauf.siegUhr = 5;
           }
-          else if (e.typ === 'ende') { siegText('The city is free', 'You finished the campaign. Every mission can be replayed from the campaign list.', 'kampagne', 'Missions'); anzeige.banner('The city is free', 'Campaign complete', 6, 'blau'); lauf.siegUhr = 7; }
+          else if (e.typ === 'ende') { schw.geschafft('campaign'); siegText('The city is free', 'You finished the campaign. Every mission can be replayed from the campaign list.', 'kampagne', 'Missions'); anzeige.banner('The city is free', 'Campaign complete', 6, 'blau'); lauf.siegUhr = 7; }
         }
         if (lauf.siegUhr > 0) { lauf.siegUhr -= dt; if (lauf.siegUhr <= 0) haltMit('sieg'); }
       }
