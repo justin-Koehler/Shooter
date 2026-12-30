@@ -33,7 +33,7 @@ export class Lobby {
   async _lade() {
     if (this.modelle !== undefined || !this.quelle) return;
     this.modelle = null;
-    try { this.modelle = await ladeGlb(this.quelle); this.modelle.held_ballast = ballastModell(true); this.modelle.held_chalk = chalkModell(); if (this.patch) this.modelle.held_patch = (await ladeGlb(this.patch)).held_patch; if (this.ori) { const b = await this.ori(); if (b) this.modelle.held_ori = (await ladeGlb(b)).held_ori; }; } catch (e) { console.warn('helden.glb', e); }
+    try { this.modelle = await ladeGlb(this.quelle); this.modelle.held_ballast = ballastModell(true); this.modelle.held_chalk = chalkModell(); if (this.patch) this.modelle.held_patch = (await ladeGlb(this.patch)).held_patch; if (this.ori) for (const n of ['ori', 'chalk']) { const b = await this.ori(n); if (b) this.modelle['held_' + n] = (await ladeGlb(b))['held_' + n]; } } catch (e) { console.warn('helden.glb', e); }
   }
 
   _baueSzene() {
