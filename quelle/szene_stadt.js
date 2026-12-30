@@ -39,6 +39,8 @@ function buntstift(x, b, h, k) {
 // a narrator's box on the page
 const kaestchen = (zeilen) => ({ mal(x, b, h) { x.fillStyle = '#ffe08a'; x.fillRect(-1, -1, b + 2, h + 2); x.fillStyle = '#171130'; x.font = 'italic 700 0.27px "Barlow Condensed", sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'center'; zeilen.forEach((z, i) => x.fillText(z, b / 2, h / 2 + (i - (zeilen.length - 1) / 2) * 0.34 + 0.02)); } });
 
+const ERZAEHLT = (t, d, text) => ({ t, d, wer: 'erzaehler', name: 'Narrator', text }), KASTEN = ['Brooklyn. A Thursday in October.', 'Nothing special. The best kind of day.'];
+
 export const STADT = {
   id: 'stadt', dauer: 91, marken: M, musik: 'thema', comic: true,
   kamera: [
@@ -61,7 +63,11 @@ export const STADT = {
     { t: 80.5, d: 5.5, p: [3.6, 1.0, 30], q: [2.2, 1.4, 27], b: [12.5, 11, 14], c: [12, 14, 6], f: 56, g: 50, hand: 0.8 },
     { t: 86, d: 5, p: [-0.6, 0.55, 53.4], q: [0.1, 0.62, 52.6], b: [0.2, 3.7, 40], c: [0.4, 3.75, 40], f: 54, art: 'raus' },
   ],
-  worte: [],
+  // the narrator (doku/erzaehler.md). What stands in a box on the page is only heard (see taten), the rest has a subtitle.
+  worte: [
+    ERZAEHLT(17.2, 3.0, 'Gabe drives the 3:10. As always.'), ERZAEHLT(28.0, 3.1, 'Fire Station 9. Coffee break.'), ERZAEHLT(33.3, 1.8, 'School is out.'),
+    ERZAEHLT(41, 3.0, 'Jonas Keller, Engine 9.'), ERZAEHLT(55.9, 2.2, '3:47 p.m.'), ERZAEHLT(63.0, 1.9, 'And everything stops.'),
+  ],
   seiten: [
     { t: 2.6, bis: 25, ein: 2.6, blick: [{ t: 0, auf: 0 }, { t: 9.6, d: 1.4, auf: 'seite' }, { t: 23.2, d: 1.8, auf: 4 }], felder: [
       { form: kasten(0.35, 0.35, 15.3, 4.35, 0, -0.5), t: 2.6, bis: 11, sofort: true },
@@ -69,7 +75,7 @@ export const STADT = {
       { form: kasten(5.2, 4.95, 5.3, 3.7, 0.55, -0.55), t: 15.6, bis: 20 },
       { form: kasten(10.2, 4.95, 5.45, 3.7, 0.55, 0), t: 20, bis: 22.2 },
       { form: kasten(10.95, 5.2, 4.45, 3.2), t: 22, bis: 99, mal: (x, b, h, u) => buntstift(x, b, h, klemm(u / 1.9)) },
-      { form: kasten(0.75, 0.62, 3.6, 0.95), t: 4.4, bis: 99, ...kaestchen(['Brooklyn. A Thursday in October.', 'Nothing special. The best kind of day.']) },
+      { form: kasten(0.75, 0.62, 3.6, 0.95), t: 4.4, bis: 99, ...kaestchen(KASTEN) },
     ] },
     { t: 25, bis: 55, blick: [{ t: 25, auf: 0 }, { t: 27.6, d: 1.4, auf: 'seite' }, { t: 45.4, d: 1.8, auf: 4 }], felder: [
       { form: kasten(0.35, 0.35, 5.6, 3.5, 0, -0.45), t: 25, bis: 29, sofort: true },
@@ -86,6 +92,7 @@ export const STADT = {
     ].map((f) => f) },
   ],
   taten: [
+    ...KASTEN.map((text, i) => ({ t: [4.5, 7.9][i], tu: (c) => c.stimme.sag('erzaehler', text, 'jetzt') })),
     { t: 36.6, tu: (c) => c.klang._folge([[880, 0, 0.05], [1180, 260, 0.05], [990, 700, 0.05]], 'square', 0.025) },
     { t: 55, tu: (c) => c.klang.klirr(0.35) },
     { t: 59.2, tu: (c) => c.klang.blitzsprung() },
