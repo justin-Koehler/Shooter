@@ -105,8 +105,9 @@ Die lokale Testinstallation kann die Lockdatei verändern. Vor einem Commit prü
 
 | Aktion | Tastatur und Maus | Touch |
 |---|---|---|
-| Spraydose: markiert, färbt den Boden (er schneller, Gegner langsamer), wenig Schaden | Linke Maustaste | FIRE |
-| Zeichnen: halten, malen, loslassen. Linie = WALL, Kreis = SLOW, Dreieck = BOUNCE, Stern = POP, Zacken wie ein M = HAND. Größer gemalt ist stärker und kostet mehr | Rechte Maustaste | DRAW halten und ziehen |
+| Spraydose: färbt Gegner und Boden (er schneller, Gegner langsamer), wenig Schaden; nach unten sprühen und darauf rennen | Linke Maustaste | FIRE |
+| Neue Dose holen (leer geht es von selbst) | R | |
+| Zeichnen: halten, malen, loslassen. Linie = WALL, Kreis = BALL, Dreieck = BOUNCE, Stern = POP, Zacken wie ein M = HAND. Größer gemalt ist stärker und kostet mehr | Rechte Maustaste | DRAW halten und ziehen |
 | Stern an die Hand: sie wirft die Bombe. Dreieck an die Hand: sie schnippt Gegner weg | Rechte Maustaste | DRAW |
 | Radierer: Loch in Wand, Auto oder Boden, zeichnet sich wieder zu; löscht Geschosse vor ihm | E | ERASE |
 | MASTERPIECE: Doodle rufen, danach Ziel zuweisen | Q | SUPER |
