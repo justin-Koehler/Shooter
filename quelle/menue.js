@@ -138,8 +138,8 @@ export class Menue {
   heldBlatt(HELDEN, id) {
     const h = HELDEN[id], KURZ = { 'Left click': 'LMB', 'Right click': 'RMB' }, gross = (t) => t.replace(/^./, (c) => c.toUpperCase());
     const L = h.tasten.map((t) => /^([^:]{1,14}): (.*)$/.exec(t)).filter((t) => t && t[1] !== 'Q' && t[1].toLowerCase() !== h.super.name.toLowerCase()).map(([, k, rest]) => {
-      const taste = KURZ[k] || k, chip = h.chips.find((c) => c.taste === taste), [, name, mehr = ''] = /^(.*?)(?: – | (?=\()|$)(.*)$/.exec(rest);
-      return { taste, name: gross(chip ? chip.name : name), text: gross(mehr.replace(/^\((.*)\)$/, '$1')), zeichen: SYMBOL[chip ? chip.symbol : taste === 'V' ? 'halligan' : taste === 'RMB' ? 'visier' : taste === '2' ? 'beil' : taste === 'Space' ? 'sprung' : 'feuer'] };
+      const taste = KURZ[k] || k, chip = [...h.chips, ...(h.neben || [])].find((c) => c.taste === taste), [, name, mehr = ''] = /^(.*?)(?: – | (?=\()|$)(.*)$/.exec(rest);
+      return { taste, name: gross(chip ? chip.name : name), text: gross(mehr.replace(/^\((.*)\)$/, '$1')), zeichen: SYMBOL[h.zeichen && h.zeichen[taste] ? h.zeichen[taste] : chip ? chip.symbol : taste === 'V' ? 'halligan' : taste === 'RMB' ? 'visier' : taste === '2' ? 'beil' : taste === 'Space' ? 'sprung' : 'feuer'] };
       }).map((x, i) => [i === 0 ? 0 : h.chips.some((c) => c.taste === x.taste) ? 1 : 2, i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 5).map((x) => x[2]);   // attack first, then the three on the display
     L.push({ taste: 'Q', name: h.super.name, text: h.super.text, zeichen: SYMBOL.riss, ulti: true }); this.kraefte = L; this.blatt = id;
     const B = $('h-blatt'); B.style.setProperty('--farbe', h.farbe);

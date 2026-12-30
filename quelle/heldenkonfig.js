@@ -63,6 +63,19 @@ export const TRIO = {
     chips: [{ taste: 'RMB', name: 'Magnet', touch: 'MAGNET', symbol: 'magnet' }, { taste: 'Shift', name: 'Magnet Boots', touch: 'BOOTS', symbol: 'magnetstiefel' }, { taste: 'E', name: 'Build', touch: 'BUILD', knopf: 't-kraft', symbol: 'buddy' }],
     super: { name: 'Some Assembly Required', dauer: 12, ladung: 'eigen', ansage: 'Repair mode disabled.', text: 'Three parts on his back. Drive: run on walls, use springs. Weapon: damage, Buddy counts too. Module: real repairs and blocked shots. All three built: twelve seconds in a four metre mech, with legs or jets, minigun or rockets, healing or a shield.' },
   },
+  button: {
+    id: 'button', name: 'Button', titel: 'The Awakened', mensch: 'Mia’s teddy bear', schwierig: 'Easy', spruch: 'As long as I am here, you do not have to be afraid.', farbe: '#f2a53c', rolle: 'Tank', spielbar: true,
+    leben: 750, panzer: 0, mass: MASS, ruestung: 1, lauf: 5.6, renn: 5.6, sprungKraft: 6.2, luftZug: 3, koerper: { h: 2.2, r: 0.5, auge: 1.95 }, ausdauer: false, autoRennen: true,
+    zeichen: { LMB: 'tatze', Passive: 'stopfwatte' },
+    waffe: 'PAWS', kraft: 'STITCH UP',
+    wappen: '<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="24" cy="30" r="18" fill="#c9812c"/><circle cx="96" cy="30" r="18" fill="#c9812c"/><circle cx="60" cy="62" r="46" fill="#e09a3c"/><ellipse cx="60" cy="80" rx="22" ry="17" fill="#f3dfba"/><circle cx="42" cy="54" r="12" fill="#17131a"/><path d="M38 50l8 8M46 50l-8 8" stroke="#f3dfba" stroke-width="2.6"/><path d="M71 46l16 16M87 46l-16 16" stroke="#17131a" stroke-width="5" stroke-linecap="round"/><path d="M51 72h18l-9 9z" fill="#3a1f16"/><path d="M60 16v24" stroke="#6b3a12" stroke-width="3" stroke-dasharray="5 4"/><path d="M20 100Q60 122 100 100l-4-12Q60 108 24 88z" fill="#c3202c"/></svg>',
+    text: 'Mia Moreno held him when the Fracture opened, and wished that he could protect her. He woke up over seven feet tall. Now he is looking for her, and still wears the bracelet with her name.',
+    werte: { leben: 5, tempo: 2, reichweite: 1, wucht: 4 },
+    tasten: ['Left click: Paws – wide swings, left and right, that are hard to miss', 'Right click: Protector – hold to spread your arms and catch every shot around you with your belly', 'Shift: Roll-Up – curl into a ball and bowl robots over, faster down stairs; press again to stop', 'E: Stitch Up – sew yourself together; next to an old sofa you fill up completely', 'V: Big Hug – grab a small enemy, squeeze, throw', 'Passive: Soft Stuffing – takes part of every hit and grows back in quiet moments; the emptier, the faster, and thin enough for narrow gaps', 'Q: NOBODY HURTS YOU – five metres of teddy bear'],
+    chips: [{ taste: 'RMB', name: 'Protector', touch: 'PROTECT', symbol: 'beschuetzer' }, { taste: 'Shift', name: 'Roll-Up', touch: 'ROLL', symbol: 'kugelrund' }, { taste: 'E', name: 'Stitch Up', touch: 'SEW', knopf: 't-kraft', symbol: 'nadel' }],
+    neben: [{ taste: 'V', name: 'Big Hug', symbol: 'knuddler' }],
+    super: { name: 'Nobody Hurts You', dauer: 10, ladung: 'eigen', ansage: 'NOBODY HURTS YOU!', text: 'Charged by the hits you deal and the hits you take for others. Ten seconds, five metres tall, stuffed to bursting: your paws shake the street, and no shot gets through near you.' },
+  },
 };
 export const TRIO_IDS = Object.keys(TRIO);
 export const spielbare = () => TRIO_IDS.filter((id) => TRIO[id].spielbar);
