@@ -19,15 +19,15 @@ test('Infinity cards: exactly 30, distinct, complete, every value has a limit', 
 });
 
 test('Infinity cards: written into the hero they work and leave nothing behind', () => {
-  const T = { funke: FUNKE, axt: AXT }, blaster = new Blaster(), spieler = { laufTempo: 5, rennTempo: 8.6 }, Z = { FUNKE, AXT, blaster, spieler };
+  const T = { funke: FUNKE, axt: AXT }, blaster = new Blaster(FUNKE.gewehr), spieler = { laufTempo: 5, rennTempo: 8.6 }, Z = { FUNKE, AXT, blaster, spieler };
   const alt = JSON.stringify([FUNKE, AXT, blaster, spieler]), basis = merkeBasis(Z), bild = () => JSON.stringify([FUNKE, AXT, blaster, spieler]);
   const setze = (st) => { wende(skillLeer(), T); wendeKarten(rechne(st), Z, basis); };
   setze({}); assert.equal(bild(), alt, 'no card: nothing changes');
-  const regeln = ['letzte', 'zelle', 'abpraller', 'splitter', 'ernte', 'panzer', 'leben', 'blut', 'kette', 'beute'];   // these act in infinityspiel.js
+  const regeln = ['letzte', 'zelle', 'moment', 'splitter', 'ernte', 'panzer', 'leben', 'blut', 'kette', 'beute'];   // these act in infinityspiel.js
   for (const k of KARTEN) { setze({ [k.id]: 1 }); assert.equal(bild() !== alt, !regeln.includes(k.id), k.id); }
   // twice the same state: written again it does not grow
   setze({ patronen: 2, magazin: 2, verschluss: 2 }); const a = bild(); setze({ patronen: 2, magazin: 2, verschluss: 2 }); assert.equal(bild(), a);
-  assert.equal(blaster.groesse, 36); assert.ok(Math.abs(blaster.ladezeit - 1.35 * 0.76) < 1e-9); assert.ok(Math.abs(FUNKE.gewehr.schaden - 14 * 1.24) < 1e-9);
+  assert.equal(blaster.groesse, 48); assert.ok(Math.abs(blaster.ladezeit - 1.4 * 0.76) < 1e-9); assert.ok(Math.abs(FUNKE.gewehr.schaden - 14 * 1.24) < 1e-9);
   // spare tank: two throws in a row, not three; without the card only one
   setze({ reserve: 1 }); const b = new Brenner();
   assert.ok(b.flasche() && b.flasche()); assert.equal(b.flasche(), null);
@@ -115,7 +115,7 @@ test('Infinity record: only ever grows, a broken save starts empty', () => {
 function welt(seed = 11) {
   const log = [], dinge = new Map(), gegner = [], speicher = {}; let nr = 0;
   const neu = (art, x, z) => gegner.push({ art, leben: 100, max: 100, ruestung: 0, k: { x, y: 0, z }, a: { h: 1.8, r: 0.4 } });
-  const W = { log, gegner, speicher, boni: [], axt: false, spuren: 0, knalle: [], brenner: { n: 0, waerme(n) { this.n += n; } } };
+  const W = { log, gegner, speicher, boni: [], axt: false, knalle: [], taten: [], slide: false, brenner: { rutschTreffer: 0, rutschUhr: 4 } };
   const gefecht = {
     schlacht: { gegner, mehr: 1, treffe: (g, s) => { g.leben -= s; } }, lebend: () => gegner.length, schwarmLebend: () => gegner.filter((g) => g.art === 'krabbler').length,
     plaetze: (n, um) => [{ x: um[0] + 10, z: um[1] }], landen: (x, z, f) => { for (const a of f) neu(a, x, z); }, setze: neu,
@@ -123,12 +123,12 @@ function welt(seed = 11) {
     dinge: { lebt: (id) => dinge.get(id).leben > 0 },
   };
   const rec = (n) => new Proxy({}, { get: (_, f) => (...a) => log.push([n, f, ...a]) });
-  const held = { max: 100, leben: 100, heile(n) { this.leben = Math.min(this.max, this.leben + n); } };
+  const held = { max: 225, leben: 225, mass: 2.25, heile(n) { this.leben = Math.min(this.max, this.leben + n * this.mass); } };
   W.L = new InfinityLauf({
     gefecht, anzeige: rec('anzeige'), klang: rec('klang'), menue: rec('menue'), held, spieler: { k: { x: 10, y: 0, z: 0 } }, mitte: [0, 0], handy: false,
     merk: { hol: (k) => speicher[k], setz: (k, v) => { speicher[k] = v; } }, haltMit: (s) => { W.halt = s; }, vollesMagazin: () => {}, platzAn: () => {}, zeitlupe: () => {},
     skillPunkt: () => assert.fail('Infinity gives no permanent points'), marke: () => {}, gerettet: () => 0, anwenden: (b) => W.boni.push(b), mitAxt: () => W.axt, zeit: (z) => { W.zeit = z; },
-    wahlMenue: (t, x, l) => { W.liste = l; }, seed: () => seed, knall: (...a) => W.knalle.push(a), frei: () => true, zone: () => {}, spur: () => W.spuren++, brenner: W.brenner,
+    wahlMenue: (t, x, l) => { W.liste = l; }, seed: () => seed, knall: (...a) => W.knalle.push(a), zone: () => {}, tat: (t) => W.taten.push(t), imSlide: () => W.slide, brenner: W.brenner,
   });
   W.held = held; W.gefecht = gefecht;
   // kills everything and answers the menus; stops at the end or after 'bis' levels
@@ -149,7 +149,7 @@ test('Infinity run: 25 levels with five bosses go through without getting stuck,
     const W = welt(seed); W.L.beginne(0); W.weiter(25);
     const R = W.L.P.regeln;
     assert.equal(W.L.P.welle, 25, `seed ${seed}`); assert.equal(R.bosse, 5); assert.equal(R.spieler.get('ich').genommen.length, 24); assert.equal(R.phase, 'ausstieg');
-    assert.ok(W.held.max >= 100); W.L.weg(); assert.equal(W.held.max, 100); assert.equal(W.boni.at(-1), null); assert.equal(W.gefecht.schlacht.mehr, 1);
+    assert.ok(W.held.max >= 225); W.L.weg(); assert.equal(W.held.max, 225); assert.equal(W.boni.at(-1), null); assert.equal(W.gefecht.schlacht.mehr, 1);
   }
 });
 
@@ -182,17 +182,19 @@ test('Infinity run: hold the zone only counts inside and robots keep coming unti
   W.L.d.spieler.k.x = 10; kam = 0; lauf(P.halt.ziel + 6); assert.ok(kam > 8); assert.equal(P.halt, null); assert.ok(!P.laeuft || W.halt);
 });
 
-test('Infinity cards in the fight: jumping rounds, precision cell, last rounds, cluster tank, harvest', () => {
-  const W = welt(8), L = W.L; L.beginne(0); const P = L.P, R = P.regeln.spieler.get('ich');
+test('Infinity cards in the fight: precision cell, momentum, last rounds, cluster tank, health', () => {
+  const W = welt(8), L = W.L; L.beginne(0); const P = L.P, R = P.regeln.spieler.get('ich'), tot = { typ: 'tot', g: { art: 'laeufer', k: { x: 0, z: 0 } } };
   const nimm = (o) => { R.stufen = o; L._boni(); };
-  const g = (x) => ({ leben: 100, k: { x, y: 0, z: 0 }, a: { h: 2, r: 0.4 } }), A = [g(0), g(3), g(5), g(20)]; W.gegner.push(...A);
-  L.gewehrTreffer(A[0], { x: 0, y: 1.2, z: 0 }, true, 20, 20); assert.deepEqual(A.map((x) => x.leben), [100, 100, 100, 100]);
-  nimm({ abpraller: 2 }); L.gewehrTreffer(A[0], { x: 0, y: 1.2, z: 0 }, false, 20, 19); assert.deepEqual(A.map((x) => x.leben), [100, 93, 93, 100]); assert.equal(W.spuren, 2);
-  nimm({ zelle: 1 }); for (let i = 18; i > 8; i--) L.gewehrTreffer(A[0], { x: 0, y: 1, z: 0 }, true, 20, i);
-  assert.equal(W.brenner.n, 1, 'once per magazine'); for (let i = 24; i > 20; i--) L.gewehrTreffer(A[0], { x: 0, y: 1, z: 0 }, true, 20, i); assert.equal(W.brenner.n, 2);
+  for (let i = 36; i > 20; i--) L.gewehrTreffer(true, i); assert.deepEqual(W.taten, [], 'no card, no cell');
+  nimm({ zelle: 1 }); for (let i = 20; i > 8; i--) L.gewehrTreffer(true, i);
+  assert.deepEqual(W.taten, ['praezision'], 'once per magazine'); for (let i = 36; i > 30; i--) L.gewehrTreffer(true, i); assert.equal(W.taten.length, 2);
+  nimm({ moment: 1 }); L.gewehrTreffer(false, 30); assert.equal(W.brenner.rutschUhr, 4); W.slide = true;
+  for (W.brenner.rutschTreffer = 1; W.brenner.rutschTreffer < 5; W.brenner.rutschTreffer++) L.gewehrTreffer(false, 29); assert.equal(W.brenner.rutschUhr, 3, 'once per slide');
   nimm({ letzte: 1 }); assert.equal(L.schussF(7), 1); assert.equal(L.schussF(6), 1.4);
   nimm({ splitter: 1 }); L.tankKnall(0, 0, 0, { radius: 10, schaden: 400, stoss: 10, f: 1 }); for (let i = 0; i < 10; i++) L.schritt(0.1);
   assert.equal(W.knalle.length, 3); assert.ok(W.knalle.every((k) => k[3].schaden === 100)); L.tankKnall(...W.knalle[0]); assert.equal(P.spaeter.length, 0, 'no chain');
-  nimm({ ernte: 1 }); W.held.leben = 50; P.plan = P.plan || {}; L.ereignis({ typ: 'tot', g: { art: 'laeufer', k: { x: 0, z: 0 } } }); assert.equal(W.held.leben, 50);
-  W.axt = true; L.ereignis({ typ: 'tot', g: { art: 'laeufer', k: { x: 0, z: 0 } } }); assert.equal(W.held.leben, 56);
+  // the player sees exactly the numbers on the cards, whatever the hero's scale
+  nimm({ leben: 2 }); L.schritt(0.1); assert.equal(W.held.max, 315);
+  nimm({ ernte: 1 }); L.schritt(0.1); W.held.leben = 50; P.plan = P.plan || {}; L.ereignis(tot); assert.equal(W.held.leben, 50);
+  W.axt = true; L.ereignis(tot); assert.equal(W.held.leben, 62);
 });

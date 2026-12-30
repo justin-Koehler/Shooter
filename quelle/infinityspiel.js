@@ -3,7 +3,7 @@
 //   anwenden(boni | null)            writes the run's card values into the hero (null: back to the values before the run)
 //   mitAxt() → bool, zeit(name), wahlMenue(titel, text, liste), seed() → number, brenner,
 //   zone(x, z, r, inside)            a ring on the ground
-//   knall(x, y, z, K)                a tank blast, frei(a, b) → nothing solid between two points, spur(a, b)  a tracer
+//   knall(x, y, z, K)                a tank blast, tat(art)  a trick that fills an ember cell, imSlide() → bool
 // One player for now: co-op comes with step 7; the rules already know several players.
 import { PlatzLauf } from './platzlauf.js';
 import { PlatzSpiel } from './platzspiel.js';
@@ -11,16 +11,17 @@ import { InfinityRegeln, ausstiegBonus, liesRekord, neuerRekord } from './infini
 import { karte, rechne } from './infinity_karten.js';
 
 export const SPEICHER = 'infinityRekord';
-const ICH = 'ich', ZONE = 11, SPRUNG = 7, SPRUNG_TEIL = 0.35, LETZTE = 6, LEBEN_MAX = 2;
+const ICH = 'ich', ZONE = 11, LETZTE = 6, LEBEN_MAX = 2;
 const en = (n) => n.toLocaleString('en-US');
 
 // the plaza's score rules with the cards' values instead of the plaza's own upgrades
 export class InfinityPunkte extends PlatzSpiel {
-  constructor() { super(); this.b = rechne({}); this.extra = 1; }   // one spare life from the start: a single slip does not end a run
+  // mass: health and healing of the cards are the numbers the player sees; the fight counts for a hero with 100 health
+  constructor(mass = 1) { super(); this.b = rechne({}); this.mass = mass; this.extra = 1; }   // one spare life from the start: a single slip does not end a run
   get fenster() { return super.fenster + this.b.kette; }
   get schutz() { return 1 + this.b.schutz; }
-  get heilung() { return this.b.heilung; }
-  get mehrLeben() { return this.b.leben; }
+  get heilung() { return this.b.heilung / this.mass; }
+  get mehrLeben() { return this.b.leben / this.mass; }
   hat(id) { return id === 'beute' ? this.b.beute : super.hat(id); }
 }
 
@@ -29,7 +30,7 @@ export class InfinityLauf extends PlatzLauf {
 
   beginne(ab = 0) {
     const P = super.beginne(0), R = liesRekord(this.d.merk.hol(SPEICHER));
-    P.s = new InfinityPunkte(); P.alt = R; P.rekord = R.ebene; P.best = R.punkte;
+    P.s = new InfinityPunkte(this.d.held.mass); P.alt = R; P.rekord = R.ebene; P.best = R.punkte;
     P.regeln = new InfinityRegeln(this.d.seed(), [ICH]);
     P.regeln.ebene = P.welle = Math.max(0, ab - 1);
     P.halt = null; P.zellen = 0; P.zelleDa = false; P.magazin = 0; P.spaeter = []; P.markeUhr = 0; P.dunkel = false;
@@ -40,7 +41,7 @@ export class InfinityLauf extends PlatzLauf {
     if (!this.P) return;
     this._hell(); super.weg(); this.d.anwenden(null);
   }
-  _boni() { const P = this.P; P.s.b = P.regeln.boni(ICH); this.d.anwenden(P.s.b); this.d.held.max = P.max0 + P.s.mehrLeben; }
+  _boni() { const P = this.P; P.s.b = P.regeln.boni(ICH); this.d.anwenden(P.s.b); this.d.held.max = P.max0 + P.s.b.leben; }
   _hell() { if (this.P.dunkel) { this.P.dunkel = false; this.d.zeit('abend'); } }
 
   _plan() { return this.P.regeln.naechste(); }
@@ -130,7 +131,7 @@ export class InfinityLauf extends PlatzLauf {
     if (k.id === 'v_ration') this.H(999);
     else if (k.id === 'v_punkte') P.s.dazu(200 * P.welle);
     else if (k.id === 'v_leben') P.s.extra = Math.min(LEBEN_MAX, P.s.extra + 1);
-    else { this._boni(); if (k.b.leben) this.H(k.b.leben); if (k.b.magazin) this.d.vollesMagazin(); }
+    else { this._boni(); if (k.b.leben) this.H(k.b.leben / P.s.mass); if (k.b.magazin) this.d.vollesMagazin(); }
     this.K.superBereit(); this.A.hinweis(`${k.name} – ${k.text}`, 2.5);
     return false;
   }
@@ -140,21 +141,13 @@ export class InfinityLauf extends PlatzLauf {
   // --- what the cards do in the fight
   // damage factor of a round (rounds left before the shot)
   schussF(vorher) { return this.P && vorher <= LETZTE ? 1 + this.P.s.b.letzte : 1; }
-  // a rifle round hit robot g at point p. magazin: rounds left now
-  gewehrTreffer(g, p, praezise, schaden, magazin) {
+  // a rifle round hit a robot. praezise: head or core, magazin: rounds left now
+  gewehrTreffer(praezise, magazin) {
     const P = this.P, d = this.d, B = P.s.b;
     if (magazin > P.magazin) { P.zellen = 0; P.zelleDa = false; }   // reloaded
     P.magazin = magazin;
-    if (B.zelle && praezise && !P.zelleDa && ++P.zellen >= 3) { P.zelleDa = true; d.brenner.waerme(B.zelle); this.A.hinweis('Precision cell', 0.8); }
-    if (!B.abpraller) return;
-    const nah = d.gefecht.schlacht.gegner.filter((o) => o !== g && o.leben > 0).map((o) => ({ o, q: { x: o.k.x, y: o.k.y + o.a.h * 0.6, z: o.k.z } }))
-      .map((x) => ({ ...x, w: Math.hypot(x.q.x - p.x, x.q.y - p.y, x.q.z - p.z) })).filter((x) => x.w <= SPRUNG).sort((a, b) => a.w - b.w);
-    let n = 0;
-    for (const { o, q } of nah) {
-      if (n >= B.abpraller) break;
-      if (!d.frei(p, q)) continue;
-      n++; d.gefecht.schlacht.treffe(o, schaden * SPRUNG_TEIL, false, false); d.spur(p, q);
-    }
+    if (B.zelle && praezise && !P.zelleDa && ++P.zellen >= 3) { P.zelleDa = true; d.tat('praezision'); }
+    if (B.moment && d.imSlide() && d.brenner.rutschTreffer === 1) d.brenner.rutschUhr = Math.max(0, d.brenner.rutschUhr - B.moment);   // the first hit of this slide
   }
   // a tank went off: the three smaller blasts follow a moment later (they do not split again)
   tankKnall(x, y, z, K) {
@@ -169,7 +162,7 @@ export class InfinityLauf extends PlatzLauf {
     const P = this.P;
     super.ereignis(e);
     if (e.typ !== 'tot') return;
-    if (P.s.b.ernte && this.d.mitAxt()) this.H(P.s.b.ernte);
+    if (P.s.b.ernte && this.d.mitAxt()) this.H(P.s.b.ernte / P.s.mass);
     if (e.g.elite && P.plan && P.plan.aufgabe === 'kopfgeld') { P.drops = []; this.d.marke(null); this.A.ziel('Clear the rest'); }
   }
 

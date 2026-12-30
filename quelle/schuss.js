@@ -138,6 +138,7 @@ void main() {
 
 const _glutA = new THREE.Color(0.32, 0.1, 0.02), _glutB = new THREE.Color(6.5, 2.4, 0.5), _glutW = new THREE.Color(7, 6.2, 4.5);
 const _glutBlech = new THREE.Color(1.6, 0.42, 0.08), _glutBlechW = new THREE.Color(2.2, 1.6, 0.9);
+const _zTuerkis = new THREE.Color(0x3fe0d0), _zGold = new THREE.Color(0xffc23a);
 const _glutGelb = new THREE.Color(1.0, 0.78, 0.28), _glutMisch = new THREE.Color();
 
 export class Schuss {
@@ -345,6 +346,21 @@ export class Schuss {
     const k = weiss ? 0.6 : h * h * h * h * 0.75;   // the body: dull red late, orange-white at white heat
     for (const m of this.koerperStoffe || []) { m.emissive.copy(weiss ? _glutBlechW : _glutBlech).multiplyScalar(k * flacker); }
     if (this.hitzeLicht) { this.hitzeLicht.intensity = weiss ? 2.5 : h * h * 1.8; this.hitzeLicht.color.copy(weiss ? _glutBlechW : _glutMisch); }
+  }
+
+  // Die sechs Glutzellen an der Seite (Kinder zelle_0 … zelle_5): stand 0..6 mit Nachkommastelle.
+  // laden: türkis, die angefangene schwach; bereit: alle pulsieren gold; aktiv: gold, laufen von vorn leer
+  zellen(stand, zustand, dt) {
+    if (!this.zellenStoffe) return;
+    this.zellenZeit = (this.zellenZeit || 0) + dt;
+    const gold = zustand !== 'laden', puls = zustand === 'bereit' ? 0.8 + 0.35 * Math.sin(this.zellenZeit * 6) : 1;
+    this.zellenStoffe.forEach((m, i) => {
+      const f = Math.max(0, Math.min(1, stand - i));
+      if (f >= 1 && !(this.zelleVoll[i] >= 1)) this.zelleBlitz[i] = 1;   // gerade voll geworden: kurz aufblitzen
+      this.zelleVoll[i] = f; this.zelleBlitz[i] = Math.max(0, this.zelleBlitz[i] - dt * 2.5);
+      const s = (f >= 1 ? 1.25 * puls : 0.1 + 0.35 * f) + this.zelleBlitz[i] * 2;
+      m.color.copy(gold ? _zGold : _zTuerkis).multiplyScalar(s);
+    });
   }
 
   // text on the rifle's LCD; farbe css colour; blink: flashes (overheat ready)

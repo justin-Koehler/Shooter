@@ -327,34 +327,34 @@ Infinity ist im Hauptmenü und über `?modus=infinity` spielbar, vorerst solo mi
 | Gewehr | Big Magazine | Sechs zusätzliche Patronen (R2) | 2 |
 | Gewehr | Hot Rounds | 12 % mehr Gewehrschaden | 3 |
 | Gewehr | Rapid Cycle | 10 % höhere Feuerrate | 2 |
-| Gewehr | Steady Hands | 25 % weniger Streuung | 2 |
 | Gewehr | Last Rounds | Die letzten sechs Patronen treffen 40 % härter | 1 |
-| Gewehr | Precision Cell | Drei Präzisionstreffer geben eine Hitzestufe, einmal je Magazin (R9) | 1 |
-| Gewehr | Ricochet | Treffer springen auf einen weiteren Gegner in 7 m, 35 % Schaden, nicht durch Wände (statt R3, R4) | 2 |
+| Gewehr | Precision Cell | Drei Präzisionstreffer füllen eine Glutzelle, einmal je Magazin (R9) | 1 |
+| Gewehr | Rebound | Abpraller behalten 75 statt 60 % Schaden (R3) | 1 |
+| Gewehr | Second Angle | Ein zusätzlicher Abpraller (R4) | 1 |
 | Hitze | Ember Core | Treffer erhitzen 20 % schneller | 2 |
-| Hitze | Heat Keeper | Abkühlung beginnt 1,5 s später | 2 |
-| Hitze | Long Burn | Weißglut hält 0,5 s länger ohne Treffer (statt R10) | 2 |
+| Hitze | Long Burn | White Heat dauert 2 s länger (R10) | 2 |
 | Hitze | Long Flame | Flamme reicht 2 m weiter, 12 % mehr Schaden | 2 |
 | Hitze | Pressure Valve | Ablassen trifft 25 % härter | 2 |
 | Hitze | Backdraft | Nach dem Ablassen bleiben zwei Hitzestufen | 1 |
 | Flasche | Spare Tank | Eine zusätzliche Druckflasche (statt R6) | 1 |
 | Flasche | Cluster Tank | Drei kleinere Explosionen rundherum (statt R8) | 1 |
-| Flasche | Compressor | Flasche 15 % früher bereit | 2 |
 | Flasche | Overpressure | Explosion 15 % weiter | 2 |
 | Flasche | Rocket Valve | Abgeschlagene Flasche trifft unterwegs doppelt | 1 |
 | Axt | Sharp Edge | 15 % mehr Axtschaden | 3 |
 | Axt | Glowing Edge | Axt glüht 6 s länger | 2 |
 | Axt | Quick Swing | Leichte Schläge 12 % schneller | 2 |
 | Axt | Wide Arc | Schwerer Schlag reicht 0,8 m weiter | 2 |
-| Axt | Harvest | Kills mit der Axt heilen 6 | 2 |
+| Axt | Harvest | Kills mit der Axt heilen 12 | 2 |
+| Slide | Fire Trail | Die Feuerspur eines heißen Slides brennt 2 s länger und 50 % heißer (statt R5) | 1 |
+| Slide | Momentum | Der erste Treffer im Slide bringt die nächste Ladung 1 s früher (R7) | 1 |
 | Held | Plating | 10 % weniger Schaden | 3 |
-| Held | Thick Coat | 20 mehr maximale Gesundheit | 3 |
+| Held | Thick Coat | 45 mehr maximale Gesundheit | 3 |
 | Held | Light Boots | 7 % schneller | 2 |
-| Held | Leech | Jeder Kill heilt 2 | 2 |
+| Held | Leech | Jeder Kill heilt 4 | 2 |
 | Held | Chain | Kombo hält 1 s länger | 2 |
 | Held | Scavenger | Mehr Herzen und Power-ups | 2 |
 
-R5 und R7 brauchen einen Slide. Sie kommen infrage, sobald der überarbeitete Funke ihn hat.
+Die Karten bauen auf dem überarbeiteten Funke auf (Abpraller, Powerslide, sechs Glutzellen).
 
 **Geprüft.** Regeltests in `tests/infinity.test.mjs`. `node tests/infinity_spiel.mjs [Seed] [Ebenen]` spielt das echte Spiel im Browser ohne Bild mit einem Automaten durch. Die Seeds 7, 11 und 42 liefen je 21 Ebenen mit vier Bossen ohne Fehler und ohne Blockade. Der Automat wurde dabei bei niedriger Gesundheit geheilt, das prüft also den Ablauf und nicht die Schwierigkeit.
 

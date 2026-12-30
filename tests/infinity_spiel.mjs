@@ -62,7 +62,9 @@ for (;;) {
       if (geh && M.um-- > 0) { const v = M.dreh % 2 ? 1 : -1, w = M.dreh % 4 < 2 ? 0.3 : -0.6, dx = geh.x - k.x, dz = geh.z - k.z, d = Math.hypot(dx, dz) || 1; geh = { x: k.x + (dz * v + dx * w) / d * 9, z: k.z + (-dx * v + dz * w) / d * 9 }; }
       if (geh) { const dx = geh.x - k.x, dz = geh.z - k.z, d = Math.hypot(dx, dz); if (d > 1) { sp.bewegt = 1; k.vx = dx / d * 6; k.vz = dz / d * 6; k.x += dx / d * 0.16; k.z += dz / d * 0.16; } }
       if (i % 30 === 0) S.eingabe.einmal.add('kraft');
-      if (S.brenner.stufen > 6 && nd < 9) S.eingabe.einmal.add('rechts');
+      if (S.brenner.stufen > 6 && nd < 9) S.eingabe.einmal.add('nachladen');
+      if (S.brenner.bereit) S.eingabe.einmal.add('super');
+      if (i % 90 === 45) S.eingabe.einmal.add('umschalt');
       S.eingabe.einmal.add('weiter');
     }
     M.runden = (M.runden || 0) + 1;

@@ -226,7 +226,8 @@
   #hud.held-volta #ladeleiste { width: 160px; height: 7px; }
   #hud.held-granit #kreuz b { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255, 160, 80, 0.8); background: none; left: -9px; top: -9px; box-shadow: none; }
   #t-schild { display: none; width: 66px; height: 66px; right: max(232px, calc(env(safe-area-inset-right) + 206px)); bottom: max(40px, calc(env(safe-area-inset-bottom) + 28px)); border-color: #ff8a2a; font-size: 12px; }
-  body.handy #t-schild.da { display: flex; }
+  body.handy #t-schild.da, body.handy #t-kraft.da { display: flex; }
+  #t-kraft { display: none; width: 56px; height: 56px; right: max(232px, calc(env(safe-area-inset-right) + 206px)); bottom: max(122px, calc(env(safe-area-inset-bottom) + 108px)); border-color: #ff8a2a; font-size: 12px; }
   /* Heldenwahl */
   #m-helden { width: min(1180px, 96vw); }
   #z-codebox { display: none; margin: 6px 0 10px; } #m-zusammen.verbunden #z-codebox:has(#z-code:not(:empty)) { display: block; }
@@ -632,6 +633,8 @@
   body:not(.handy) #leiste { display: none; }
   /* Funke has no Q: his big moment is the white heat of the rifle (heat arc around the crosshair) */
   #hud.held-funke #super { display: none; }
+  /* Trio: die Ulti-Ladung sieht man am Modell, nie als Prozentzahl (Justin) */
+  #hud.ulti-eigen #super { display: none; }
   body.handy #waffe-bild { display: none; } body.handy #waffe #waffe-name { display: block; }
 /* Balken über getroffenen Gegnern: Leben weiß, Rüstung gelb, Schild hell gestreift */
 #gegner-balken { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
@@ -787,7 +790,7 @@
     <div class="reihe"><label>Screen shake &amp; flashes</label><div class="wahl" id="e-wackeln"><button data-a="wackeln" data-w="an">On</button><button data-a="wackeln" data-w="aus">Off</button></div></div>
     <div class="reihe"><label for="e-empf">Look speed</label><input type="range" id="e-empf" min="0.4" max="2.5" step="0.1"></div>
     <div class="reihe"><label for="e-laut">Volume</label><input type="range" id="e-laut" min="0" max="1" step="0.05"></div>
-    <p>Computer: WASD move · mouse look · Shift sprint · Space jump · Enter next radio line · P pause. V melee (every hero). Funke: left click fire rounds (hits heat the rifle), right click vent pressure (from half heat, hotter hits harder), E pressure tank (shoot it: the hotter the rifle, the bigger the blast; V on it: a rocket), V Halligan tool, Space jump (pulls up on ledges), Q flamethrower, R reload. O quality. Volta: hold left click chain lightning, hold Space hover, C/right click blink, R thunderclap.</p>
+    <p>Computer: WASD move · mouse look · Space jump · Enter next radio line · P pause. V melee (every hero). Funke: hold left click ember rifle (hits heat it, rounds bounce once off walls and steel), hold right click aim, R reload (hot rifle: vents all the heat as fire), Shift power slide, E pressure tank (shoot it, or V on it: a rocket), 1 / 2 rifle / fire axe, V Halligan tool, Q White Heat when the six cells on the rifle glow. O quality. Volta: hold left click chain lightning, hold Space hover, C/right click blink, R thunderclap.</p>
     <p>Phone: left thumb move · right thumb look · buttons on the right (ROLL to dodge) · aim assist helps when shooting</p>
     <button class="klein" data-a="zurueck"><b>Back</b></button>
   </nav>
@@ -840,7 +843,7 @@
   <div id="super"><div id="super-ring"><b id="super-zahl">0</b></div><small id="super-name"></small></div>
   <div id="waffe"><div id="chips"></div><small id="waffe-name">FIRE ROUNDS</small><div id="munition">24</div><div id="waffe-bild"></div><div id="ladeleiste"><div id="ladebalken"></div></div></div>
   <div class="daumen"><div id="stick"><div id="knauf"></div></div>
-  <div class="knopf" id="t-feuer" data-knopf="feuer">FIRE</div><div class="knopf" id="t-sprung" data-knopf="sprung">JUMP</div><div class="knopf" id="t-laden" data-knopf="nachladen">RELOAD</div><div class="knopf" id="t-rennen" data-knopf="rennen">RUN</div><div class="knopf" id="t-weg" data-knopf="ausweichen">ROLL</div><div class="knopf" id="t-schild" data-knopf="schild">SHIELD</div><div class="knopf" id="t-super" data-knopf="super">SUPER</div><div class="knopf" id="t-wechsel" data-knopf="waffeRad">AXE</div></div>
+  <div class="knopf" id="t-feuer" data-knopf="feuer">FIRE</div><div class="knopf" id="t-sprung" data-knopf="sprung">JUMP</div><div class="knopf" id="t-laden" data-knopf="nachladen">RELOAD</div><div class="knopf" id="t-rennen" data-knopf="rennen">RUN</div><div class="knopf" id="t-weg" data-knopf="ausweichen">ROLL</div><div class="knopf" id="t-schild" data-knopf="schild">SHIELD</div><div class="knopf" id="t-super" data-knopf="super">SUPER</div><div class="knopf" id="t-kraft" data-knopf="kraft">TANK</div><div class="knopf" id="t-wechsel" data-knopf="waffeRad">AXE</div></div>
   <div id="leiste"><span id="k-fps"></span><button id="k-zeit" data-knopf="zeit"></button><button id="k-stufe" data-knopf="qualitaet"></button><button id="k-pause" data-knopf="pause">II</button></div>
   <div id="gefallen"><div><b>FALLEN</b><span id="gefallen-klein"></span></div></div>
 </div>
