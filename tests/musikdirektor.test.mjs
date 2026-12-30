@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ABSCHNITT, AKZENTE, EBENEN, FACH, LAENGE, MENUE, RAND, RUN, SPUREN, TAKT, akkord } from '../quelle/musikdaten.js';
-import { Musikdirektor, Stil, dateiPegel, fassung, gefahr, mischung, raster } from '../quelle/musikdirektor.js';
+import { Musikdirektor, Stil, dateiPegel, dumpf, fassung, gefahr, knappheit, mischung, raster } from '../quelle/musikdirektor.js';
 const an = (m) => EBENEN.filter((e) => m[e] > 0);
 
 test('files: every stem is there and exactly one loop long, so all of them stay in sync', () => {
@@ -18,11 +18,12 @@ test('files: every stem is there and exactly one loop long, so all of them stay 
 
 test('every machine hears every layer and stays inside its track budget', () => {
   for (const [n, p] of Object.entries(SPUREN)) {
-    for (const e of EBENEN) if (!(e === 'boss' && n === 'kartoffel') && !(e === 'glut' && ['kartoffel', 'niedrig'].includes(n))) assert.ok(Object.values(p.dateien).some((l) => l.includes(e)), n + e);
-    for (const boss of [false, true]) for (const ulti of [false, true]) for (let rang = 0; rang < 7; rang++) for (let stufe = 0; stufe < 4; stufe++) {
-      const v = dateiPegel(mischung({ stufe, rang, ulti, boss }), p);
+    for (const e of EBENEN) if (!(e === 'boss' && n === 'kartoffel') && !(e === 'not' && n === 'kartoffel') && !(e === 'glut' && ['kartoffel', 'niedrig'].includes(n))) assert.ok(Object.values(p.dateien).some((l) => l.includes(e)), n + e);
+    for (const knapp of [false, true]) for (const boss of [false, true]) for (const ulti of [false, true]) for (let rang = 0; rang < 7; rang++) for (let stufe = 0; stufe < 4; stufe++) {
+      const v = dateiPegel(mischung({ stufe, rang, ulti, boss, knapp }), p);
       assert.ok(Object.values(v).filter((x) => x > 0).length <= p.max, n);
-      if (boss && p.dateien.boss) assert.equal(v.boss, 1);
+      if (boss && p.dateien.boss) { assert.equal(v.boss, 1); }
+      if (knapp && !ulti && p.dateien.not) assert.ok(v.not > 1);
     }
   }
 });
@@ -37,8 +38,8 @@ test('danger: calm, robots near, fight after the first shot or hit, a big group'
 test('four levels build up, style adds the hero (A), the signature (S) and everything (PANTHEON)', () => {
   assert.deepEqual(an(mischung({ stufe: 0 })), ['flaeche']);
   assert.deepEqual(an(mischung({ stufe: 1 })), ['flaeche', 'perkussion', 'bass']);
-  assert.deepEqual(an(mischung({ stufe: 2 })), ['flaeche', 'perkussion', 'bass', 'schlagzeug']);
-  assert.deepEqual(an(mischung({ stufe: 3 })), ['flaeche', 'perkussion', 'bass', 'schlagzeug', 'gitarre']);
+  assert.deepEqual(an(mischung({ stufe: 2 })), ['flaeche', 'perkussion', 'bass', 'schlagzeug', 'gitarre']);   // the whole band from the first shot on
+  assert.deepEqual(an(mischung({ stufe: 3 })), an(mischung({ stufe: 2 }))); assert.ok(mischung({ stufe: 3 }).gitarre > mischung({ stufe: 2 }).gitarre);
   assert.equal(mischung({ stufe: 2, rang: 2 }).held, 0);
   assert.equal(mischung({ stufe: 2, rang: 3 }).held, 1);
   assert.ok(mischung({ stufe: 2, rang: 4 }).orchester > 0);
@@ -75,7 +76,7 @@ test('two takes: every stem changes every eight bars or so, never three times th
 // a clock and nodes that only remember what they are told
 function pult() {
   const param = () => ({ value: 1, log: [], cancelScheduledValues() {}, setValueAtTime(v, t) { this.log.push([v, t]); }, setTargetAtTime(v, t) { this.log.push([v, t]); }, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} });
-  const ctx = { currentTime: 0, createGain: () => ({ gain: param(), connect() {} }), createBufferSource: () => ({ playbackRate: param(), connect() {}, start(...a) { ctx.starts.push(a); }, stop() {} }), starts: [] };
+  const ctx = { currentTime: 0, createGain: () => ({ gain: param(), connect() {} }), createBiquadFilter: () => ({ frequency: param(), connect() {} }), createBufferSource: () => ({ playbackRate: param(), connect() {}, start(...a) { ctx.starts.push(a); }, stop() {} }), starts: [] };
   const m = new Musikdirektor({ ctx, aus: {} }); m._knoten(); m.laeuft = true;
   for (const d of [...Object.keys(m.spuren.dateien), ...m.spuren.zwei.map((d) => d + '_b'), 'akzente', 'schluss']) m.roh[d] = { duration: 1 };
   m._stemsAn(0); return { ctx, m };
@@ -101,4 +102,28 @@ test('White Heat brings every layer at once; without sound nothing breaks', () =
   const v = pult(); v.ctx.currentTime = 1; v.m.lage({ nah: 20, viele: 8, kampf: 0 }); v.m.lage({ nah: 20, viele: 8, kampf: 0, ulti: true }); assert.equal(v.m.pegel.glut, 1); assert.equal(v.m.pegel.flaeche, 0);
   const s = new Musikdirektor({ ctx: null }); s.menue(); s.beginne(); s.lage({ nah: 5, viele: 1, kampf: 0 }); s.ulti('funke'); s.schnitt(); s.tat('trick', 'x'); s.duck(0, 1);
   assert.equal(s.finale(), false);
+});
+
+test('low health: the band is muffled and the clock takes over at once; healed, it opens again; White Heat is stronger', () => {
+  assert.ok(knappheit(0.39) && !knappheit(0.41) && knappheit(0.45, true) && !knappheit(0.5, true));
+  assert.ok(dumpf(0.05) < dumpf(0.35) && dumpf(0.4) < 2000);
+  const { ctx, m } = pult(), k = { nah: 20, viele: 3, kampf: 0, dt: 0.25 }, sag = (t, l) => { ctx.currentTime = t; m.lage({ ...k, ...l }); }, hz = () => m.dumpf.frequency.log.at(-1)[0];
+  m.stil.punkte = 150; sag(1, { leben: 1 }); assert.equal(m.pegel.held, 1); assert.equal(m.pegel.not, 0);
+  sag(2, { leben: 0.3 }); assert.equal(m.pegel.not, 1.4); assert.equal(m.pegel.held, 0); assert.ok(m.pegel.schlagzeug < 1); assert.ok(hz() < 1500);
+  assert.ok(m.quellen.not.g.gain.log.at(-1)[1] < 2.4);
+  sag(3, { leben: 0.45 }); assert.equal(m.pegel.not, 1.4);
+  sag(4, { leben: 0.6 }); assert.equal(m.pegel.not, 0); assert.equal(m.pegel.gitarre, 1); assert.equal(hz(), 20000);
+  sag(5, { leben: 0.2 }); m.ulti('funke'); assert.equal(m.pegel.not, 0); assert.equal(hz(), 20000);
+  sag(6, { leben: 0.2, ulti: true }); assert.equal(m.pegel.glut, 1); assert.equal(m.pegel.not, 0);
+});
+
+test('a long fight brings the hero\'s brass even with a plain style; the opening hit does not come after every short lull', () => {
+  const { ctx, m } = pult(), k = { nah: 20, viele: 3, kampf: 0, dt: 0.25 }, ruhe = { nah: Infinity, viele: 0, kampf: 1, dt: 0.25 }; let t = 1;
+  const hit = () => { const n = ctx.starts.length; ctx.currentTime = t += 0.25; m.lage(k); return ctx.starts.length - n; };
+  assert.equal(hit(), 1); assert.equal(m.pegel.held, 0);
+  for (let i = 0; i < 44; i++) hit();
+  assert.equal(m.pegel.held, 1); assert.equal(m.pegel.orchester, 0);
+  ctx.currentTime = t += 0.25; m.lage(ruhe); assert.equal(m.pegel.held, 0);
+  t += 3; assert.equal(hit(), 0); assert.equal(m.pegel.schlagzeug, 1);
+  ctx.currentTime = t += 0.25; m.lage(ruhe); t += 20; assert.equal(hit(), 1);
 });

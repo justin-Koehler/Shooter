@@ -62,7 +62,7 @@ test('reactions: leave burning ground, sidestep when the player aims right at it
 });
 
 test('in battle (bible): the Legion never shoots at citizens – the pair walks up and takes Oskar in its middle', () => {
-  const raum = { sicht: () => true, strahl: () => null, bewege: (k, dx, dz) => { k.x += dx; k.z += dz; } };
+  const raum = { sicht: () => true, strahl: () => null, bodenStrahl: () => Infinity, bewege: (k, dx, dz) => { k.x += dx; k.z += dz; } };
   const S = new Schlacht(raum, () => 0.5);
   const oskar = { wer: 'oskar', x: 0, y: 0, z: 0, r: 0.45, h: 1.8, schutz: true, abfuehren: true, hx: 0, hz: 1, vx: 0, vz: 0 };
   S.schuetzlinge = [oskar];
@@ -76,7 +76,7 @@ test('in battle (bible): the Legion never shoots at citizens – the pair walks 
 });
 
 test('switch boxes: lamps blind Scouts, a red light halts Walkers once', () => {
-  const raum = { sicht: () => false, strahl: () => null, bewege: (k, dx, dz) => { k.x += dx; k.z += dz; } };
+  const raum = { sicht: () => false, strahl: () => null, bodenStrahl: () => Infinity, bewege: (k, dx, dz) => { k.x += dx; k.z += dz; } };
   const S = new Schlacht(raum, () => 0.5);
   const sp = S.setze('spaeher', 5, 0), la = S.setze('laeufer', -5, 0); sp.zustand = la.zustand = 'jagt';
   S.zone('licht', 0, 0); S.zone('ampel', 0, 0);

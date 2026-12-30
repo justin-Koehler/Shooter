@@ -356,13 +356,13 @@ test('Infinity thrown axe: out, through everybody, back; as a boomerang from rob
   assert.ok(L.some((g) => g.leben < 980), 'stronger every time');
 });
 test('Infinity in Brooklyn: every jump of the parkour can be made, the train stays on its line and carries who stands on it', async () => {
-  const { WEG } = await import('../quelle/infinity_raeume.js'), { Kulisse } = await import('../quelle/infinity_kulisse.js'), { planeBrooklyn } = await import('../quelle/brooklynplan.js'), P = planeBrooklyn(), R = new Raum(P.kaesten.map((b) => ({ ...b })));
+  const { WEG, spur } = await import('../quelle/infinity_raeume.js'), { Kulisse } = await import('../quelle/infinity_kulisse.js'), { planeBrooklyn } = await import('../quelle/brooklynplan.js'), P = planeBrooklyn(), R = new Raum(P.kaesten.map((b) => ({ ...b })));
   const steht = (x, y, z) => { const k = { x, y: y + 0.4, z, vy: 0, r: 0.4, h: 1.8, boden: false }; R.bewege(k, 0, 0, 0.5); return k; };
   for (const [x, y, z, w = 3.8] of WEG.brocken) R.dazu({ x0: x - w / 2, x1: x + w / 2, y0: y - 0.55, y1: y, z0: z - w / 2, z1: z + w / 2 });
   for (const [x, y, z] of [...WEG.ringe, ...WEG.brocken]) { const k = steht(x, y, z); assert.ok(Math.abs(k.y - y) < 0.3 && Math.hypot(k.x - x, k.z - z) < 0.1, `${x} ${y} ${z}: ${k.y}`); }
   const B = WEG.brocken, rand = (a, b) => Math.max(Math.abs(a[0] - b[0]) - 3.8, Math.abs(a[2] - b[2]) - 3.8, 0); for (let i = 1; i < B.length; i++) if (i !== 3) { assert.ok(B[i][1] - B[i - 1][1] <= 1.3, `height ${i}`); assert.ok(rand(B[i], B[i - 1]) <= 4.2, `gap ${i} ${rand(B[i], B[i - 1])}`); }
-  const G = {}, K = new Kulisse({ add() {} }, R, G); K.bahnAn(P.linie, 181); const q = K.wagenOrt(0, -3), k = { x: q.x, y: q.y, z: q.z, vy: 0, r: 0.4, h: 1.8 }; let gier = 0;
-  for (let i = 0; i < 900; i++) { K.bahnSchritt(1 / 30, 4, [{ k, dreh: (w) => { gier += w; } }]); R.bewege(k, 0, 0, 1 / 30, G.mobil); } const z = K.wagenOrt(0, -3); assert.ok(Math.hypot(k.x - z.x, k.z - z.z) < 0.3 && Math.abs(k.y - z.y) < 0.1, 'still on the roof'); assert.ok(Math.abs(gier) > 0.8, 'turned with the bend');
+  const G = {}, K = new Kulisse({ add() {} }, R, G); K.bahnAn(spur(P.linie), 193); const q = K.wagenOrt(0, -3), k = { x: q.x, y: q.y, z: q.z, vy: 0, r: 0.4, h: 1.8 }; let gier = 0;
+  for (let i = 0; i < 780; i++) { K.bahnSchritt(1 / 30, 4, [{ k, dreh: (w) => { gier += w; } }]); R.bewege(k, 0, 0, 1 / 30, G.mobil); } const z = K.wagenOrt(0, -3); assert.ok(Math.hypot(k.x - z.x, k.z - z.z) < 0.3 && Math.abs(k.y - z.y) < 0.1, 'still on the roof'); assert.ok(Math.abs(gier) > 0.8, 'turned with the bend');
   K.leeren(); assert.equal(G.mobil.length, 0);
 });
 

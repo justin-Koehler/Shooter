@@ -107,6 +107,6 @@ export function baueFuelle(zelle, schilder, gruen, bilder) {
   zelle(WAGEN_B[0], WAGEN_B[1]).in(WAGEN_B[0], BORD, WAGEN_B[1], WAGEN_B[2], imbiss);
   const west = (z, fn) => zelle(W, z).in(W, BORD, z, Math.PI / 2, fn), hinten = (id, u, fn) => { const h = HAEUSER.find((q) => q.id === id), l = lage(h), p = l.welt(h.w - u, -h.d); zelle(p.x, p.z).in(p.x, BORD, p.z, l.a + Math.PI, fn); };
   west(46, (f) => wandbild(f, 10, 3.7, ['#e2a63a', '#d9682f', '#f3d98a', '#f7ecc8', '#2d5a66'], 5)); west(16, (f) => garage(f, 3.4, 3, '#4f7f74')); west(10.5, (f) => garage(f, 3.4, 3, '#4f7f74')); west(1, (f) => wandbild(f, 7, 3.6, ['#3f8f92', '#69b3a8', '#f0b23c', '#f6df9a', '#8a3b2c'], 9)); west(-10, (f) => garage(f, 3.4, 3, '#a8512f'));
-hinten('buch', 3, (f) => wandbild(f, 9, 3.6, ['#c8502e', '#e0783a', '#f2b948', '#f8e6b0', '#27424e'], 12)); hinten('musik', 5, (f) => garage(f, 3.2, 3, '#51707f')); hinten('friseur', 5, (f) => garage(f, 3.2, 3, '#51707f'));
+hinten('buch', 7.4, (f) => wandbild(f, 6.4, 3.6, ['#c8502e', '#e0783a', '#f2b948', '#f8e6b0', '#27424e'], 12)); hinten('friseur', 5, (f) => garage(f, 3.2, 3, '#51707f'));
   baueUnterbahn(zelle, schilder, r);
 }
