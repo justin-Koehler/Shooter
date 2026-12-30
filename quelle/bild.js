@@ -79,6 +79,14 @@ class TiefenPass extends ShaderPass {
   }
 }
 
+// RenderPass, der sich merkt, in welcher Tiefentextur die Welt gerade steht (der Composer tauscht seine zwei Bilder)
+class WeltPass extends RenderPass {
+  render(r, schreib, lies, dt, maske) {
+    this.tiefe = lies.depthTexture;
+    super.render(r, schreib, lies, dt, maske);
+  }
+}
+
 export class Bild {
   constructor(canvas) {
     this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false });
@@ -113,24 +121,20 @@ export class Bild {
     if (s.nachbearbeitung) {
       const pr = this.r.getPixelRatio();
       const ziel = new THREE.WebGLRenderTarget(w * pr, h * pr, { type: THREE.HalfFloatType, samples: 4 });
-      if (s.strahlen !== false) ziel.depthTexture = new THREE.DepthTexture(w * pr, h * pr);
+      if (s.strahlen !== false || s.verdeckung) ziel.depthTexture = new THREE.DepthTexture(w * pr, h * pr);
       const c = new EffectComposer(this.r, ziel);
-      c.addPass(new RenderPass(scene, kamera));
+      const welt = new WeltPass(scene, kamera);
+      c.addPass(welt);
       if (s.strahlen !== false) { this.strahlen = new TiefenPass(STRAHLEN); c.addPass(this.strahlen); } else this.strahlen = null;
       if (s.verdeckung) {
         const ao = new GTAOPass(scene, kamera, w, h);
         ao.updateGtaoMaterial({ radius: 0.9, distanceExponent: 1.4, thickness: 1.2, scale: 1.15, samples: 8 });   // 12 -> 8: same look after the denoiser, far less work
         ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 8 });
-        // Glow, flames and smoke (sprites, see-through meshes without depth) must not cast shade:
-        // otherwise the AO pass draws them as dark squares.
-        ao._overrideVisibility = function () {
-          const cache = this._visibilityCache;
-          this.scene.traverse((o) => {
-            if (!o.visible) return;
-            const m = o.material;
-            if (o.isPoints || o.isLine || o.isLine2 || o.isSprite || (m && !Array.isArray(m) && m.transparent && !m.depthWrite)) { o.visible = false; cache.push(o); }
-          });
-        };
+        // Depth comes from the picture itself (normals follow from it), so the world is not drawn a second time for the
+        // shade. Glow, flames and smoke write no depth and therefore cast none.
+        ao.setGBuffer(ziel.depthTexture);
+        const male = ao.render;
+        ao.render = function (...a) { for (const m of [this.gtaoMaterial, this.pdMaterial]) m.uniforms.tDepth.value = welt.tiefe; male.apply(this, a); };
         this.ao = ao;
         c.addPass(ao);
       }

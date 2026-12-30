@@ -64,6 +64,8 @@ export function fernFarbe(t) {
   return putzFarbe(t).multiplyScalar(0.92);
 }
 
+const BLICK = new THREE.Frustum(), _pm = new THREE.Matrix4(), _vm = new THREE.Matrix4();
+
 export const zellKey = (x, z, zelle) => Math.floor(x / zelle) + ',' + Math.floor(z / zelle);
 
 export class Haeuserbild {
@@ -87,42 +89,52 @@ export class Haeuserbild {
       (this.typen[n] || (this.typen[n] = { lose: [] })).lose.push({ zelle: zellKey(t.cx, t.cz, zelle), m: m4.clone(), putz, ziegel });
     }
     for (const [n, T] of Object.entries(this.typen)) {
+      const [B, Tief, H] = HAUSTYPEN[n] || HAUSTYPEN[n.replace(/_offen$/, '')];
+      const kugel = new THREE.Sphere(new THREE.Vector3(0, H / 2, 0), Math.hypot(B / 2 + 2, H / 2 + 5, Tief / 2 + 2));   // + Erker, Markisen, Schornsteine
+      for (const l of T.lose) l.kugel = kugel.clone().applyMatrix4(l.m);
+      // alle Stoffe eines Typs teilen sich die Lagen: eine Änderung wird nur einmal zur Grafikkarte geschickt
+      T.lagen = new THREE.InstancedBufferAttribute(new Float32Array(T.lose.length * 16), 16);
+      T.nah = []; T.folge = ''; T.sicht = 0;
       T.meshes = modelle[n].map(({ art, geo }) => {
         const im = new THREE.InstancedMesh(geo, stoff(art), T.lose.length);
         im.name = 'haus_' + n + '_' + art; im.count = 0; im.frustumCulled = false;
         im.castShadow = schatten && WAND.has(art);   // Schatten nur von den großen Flächen im.receiveShadow = art !== 'leucht';
         if (art === 'putz' || art === 'ziegel') im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(T.lose.length * 3), 3);
-        im.userData.art = art;
+        im.userData.art = art; im.instanceMatrix = T.lagen;
+        // Schatten werfen alle nahen Häuser, auch die hinter der Kamera; ins Bild kommen nur die sichtbaren (vorn in der Liste)
+        if (im.castShadow) { im.onBeforeShadow = () => { im.count = T.nah.length; }; im.onAfterShadow = () => { im.count = T.sicht; }; }
         welt.add(im);
         return im;
       });
     }
   }
 
-  // Zellen nah/fern umschalten, sobald die Kamera 12 m weiter ist
-  schritt(pos) {
-    if (this.letzte && Math.hypot(pos.x - this.letzte.x, pos.z - this.letzte.z) < 12) return;
-    this.letzte = { x: pos.x, z: pos.z };
-    const Z = this.zelle, nahe = new Set();
-    for (const k in this.kaesten) {
-      const [i, j] = k.split(',').map(Number);
-      const nah = Math.hypot((i + 0.5) * Z - pos.x, (j + 0.5) * Z - pos.z) < this.nah;
-      this.kaesten[k].visible = !nah;
-      if (nah) nahe.add(k);
-    }
-    for (const T of Object.values(this.typen)) {
-      let c = 0;
-      for (const l of T.lose) {
-        if (!nahe.has(l.zelle)) continue;
-        for (const im of T.meshes) {
-          im.setMatrixAt(c, l.m);
-          if (im.instanceColor) im.setColorAt(c, im.userData.art === 'putz' ? l.putz : l.ziegel);
-        }
-        c++;
+  // Zellen nah/fern umschalten, sobald die Kamera 12 m weiter ist; mit kamera: nur Häuser im Blickfeld zeichnen
+  schritt(pos, kamera = null) {
+    if (!this.letzte || Math.hypot(pos.x - this.letzte.x, pos.z - this.letzte.z) >= 12) {
+      this.letzte = { x: pos.x, z: pos.z };
+      const Z = this.zelle, nahe = new Set();
+      for (const k in this.kaesten) {
+        const [i, j] = k.split(',').map(Number);
+        const nah = Math.hypot((i + 0.5) * Z - pos.x, (j + 0.5) * Z - pos.z) < this.nah;
+        this.kaesten[k].visible = !nah;
+        if (nah) nahe.add(k);
       }
+      for (const T of Object.values(this.typen)) { T.nah = T.lose.filter((l) => nahe.has(l.zelle)); T.folge = null; }
+    } else if (!kamera) return;
+    if (kamera) { kamera.updateMatrixWorld(); BLICK.setFromProjectionMatrix(_pm.multiplyMatrices(kamera.projectionMatrix, _vm.copy(kamera.matrixWorld).invert())); }
+    for (const T of Object.values(this.typen)) {
+      let folge = '';
+      for (const l of T.nah) folge += (l.da = !kamera || BLICK.intersectsSphere(l.kugel)) ? '1' : '0';
+      if (folge === T.folge) continue;
+      T.folge = folge;
+      const reihe = [...T.nah.filter((l) => l.da), ...T.nah.filter((l) => !l.da)];
+      T.sicht = T.nah.filter((l) => l.da).length;
+      reihe.forEach((l, c) => l.m.toArray(T.lagen.array, c * 16));
+      T.lagen.needsUpdate = true;
       for (const im of T.meshes) {
-        im.count = c; im.instanceMatrix.needsUpdate = true;
-        if (im.instanceColor) im.instanceColor.needsUpdate = true;
+        im.count = T.sicht; im.visible = T.sicht > 0 || (im.castShadow && reihe.length > 0);
+        if (im.instanceColor) { reihe.forEach((l, c) => im.setColorAt(c, im.userData.art === 'putz' ? l.putz : l.ziegel)); im.instanceColor.needsUpdate = true; }
       }
     }
   }

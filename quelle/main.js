@@ -1720,7 +1720,7 @@ async function start() {
     himmel.schritt(dt, kamera, spieler.ort);
     // street life: only what is near is drawn; pigeons walk, peck and fly off from the player and from shots
     if (W.leben) W.leben.schritt(dt, kamera.position);
-    if (W.haeuser) W.haeuser.schritt(kamera.position);
+    if (W.haeuser) W.haeuser.schritt(kamera.position, kamera);
     if (W.bahn) W.bahn.schritt(dt, kamera.position);
     if (W.hafen) W.hafen.schritt(kamera.position);
     if (W.tauben) { if (eingabe.feuer && !lauf.tot) W.tauben.schreck(spieler.k.x, spieler.k.z); W.tauben.schritt(dt, spieler.k, kamera.position); }
