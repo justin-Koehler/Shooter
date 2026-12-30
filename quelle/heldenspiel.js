@@ -1,4 +1,5 @@
 import { baueBallast } from './ballastspiel.js';
+import { baueButton } from './buttonspiel.js';
 import { bauePatch } from './patchspiel.js';
 import { baueChalk } from './chalkspiel.js';
 import { baueOri } from './orispiel.js';
@@ -22,6 +23,7 @@ const BAUER = {
   patch: bauePatch,
   chalk: baueChalk,
   ori: baueOri,
+  button: baueButton,
 };
 
 export function baueHeldenspiel(c, bauer = BAUER) {

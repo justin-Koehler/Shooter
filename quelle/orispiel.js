@@ -4,6 +4,9 @@ import { ORI, Magazin, Falten, Klingen, Flieger, Drache, faltZiele, kranichZiel,
 import { Oribild } from './oribild.js';
 import { TRIO } from './heldenkonfig.js';
 import { GRENZE } from './plan.js';
+import { KARTE, land } from './stadtplan.js';
+import { WIND } from './material.js';
+import { ABLAUF } from './oriulti.js';
 
 const V = () => new THREE.Vector3(), _o = V(), _d = V(), _p = V(), _q = V(), _n = V();
 const GOLD = [1, 0.74, 0.28], PAPIER = [1, 0.96, 0.86];
@@ -13,6 +16,7 @@ export function baueOri(c) {
   const { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, schuss, raum, scene, handy } = c, k = spieler.k, T = TRIO.ori;
   const mag = new Magazin(), falten = new Falten(), klingen = new Klingen(), flug = new Flieger(), drache = new Drache();
   const bild = new Oribild({ schuss, scene, modelle: c.modelle.ori ? c.modelle.ori() : {}, handy, viele: c.viele || (() => 0.55) });
+  if (c.modelle.oriHand) c.modelle.oriHand().then((m) => bild.haende(m && (m.ori_hand || Object.values(m)[0]))).catch((e) => console.warn('ori_hand', e));
   const S = () => gefecht.schlacht;
   let faltKuehl = 0, planUhr = 0, zeit = 0, gleitet = false, klein = false, kraniche = [], ruftUhr = 0, bissUhr = 0, summe = 0, warBereit = false, rufVoll = 0;
   let sprache = -99, wirft = false; const imFalten = new Map();   // Gegner → Sekunden, seit er gefaltet wird
@@ -146,8 +150,18 @@ export function baueOri(c) {
 
   // ---------- SENBAZURU
   function ulti() {
-    if (!drache.bereit) { klang.leer(); return; } if (flug.an || gleitet) lande(); blick(); hand(_q); _q.addScaledVector(_d, 1.2); _q.y += 1.4; drache.starte(_q, _d); bissUhr = 0; bild.falteHaende('drache', 1.1); bild.beginneDrache(k, spieler.augeY); sprache = -99; sprich('A thousand wishes. One hope.');
+    if (!drache.bereit) { klang.leer(); return; } if (flug.an || gleitet) lande(); blick(); hand(_q); _q.addScaledVector(_d, 1.2); _q.y += 1.4; drache.starte(_q, _d); bissUhr = 0; bild.falteHaende('drache', 1.1); bild.beginneDrache(k, spieler.gier); ultiUhr = 0; gerueckt.clear(); klang.ducke('ulti', ABLAUF.kopf); sprache = -99; sprich('A thousand wishes. One hope.');
     klang.superkraft(); folge([[220, 0, 0.5], [330, 160, 0.5], [440, 320, 0.6], [659, 520, 1.1]], 'sine', 0.16); for (let i = 0; i < 12; i++) flatternSpaet(i * 0.09); stoss(1.4, 300, 0.35, 'bandpass', 0.6, { bis: 1700 }); beben(0.35); spieler.fovKick = 7; if (c.zeitlupe) c.zeitlupe(0.35);
+  }
+  // nur Bild und Ton: Brüllen und Standbild nach dem Zeitplan, Dinge am Weg. Kein Schaden, keine Regel hängt daran
+  let ultiUhr = 0; const gerueckt = new Set(), wasser = (x, z) => (KARTE.gross ? !land(x, z) : x > 57); let baeume = null;
+  const alleBaeume = () => { if (!baeume) { baeume = new Set(); for (const L of raum.gitter.values()) for (const b of L) if (b.baum) baeume.add(b); baeume = [...baeume].map((b) => ({ x: (b.x0 + b.x1) / 2, y: b.y0, z: (b.z0 + b.z1) / 2 })); } return baeume; };
+  function bruell(weit) { const l = klemm(1.15 - weit / 70); if (!klang.ctx || l <= 0) return; ton('sawtooth', 92, 38, 1.1, 0.24 * l); ton('sawtooth', 97, 41, 1.0, 0.18 * l); stoss(1.05, 260, 0.6 * l, 'bandpass', 0.7, { bis: 900 }); stoss(0.8, 2600, 0.22 * l, 'highpass', 0.4, { bei: 0.06 }); knister(16, 0.3 * l, 0.05); }
+  function drachenSpuren(dt) {
+    const alt = ultiUhr, p = drache.p; ultiUhr += dt; if (alt < ABLAUF.tusche && ultiUhr >= ABLAUF.tusche) { bruell(Math.hypot(p.x - k.x, p.z - k.z)); if (c.schlagbild) c.schlagbild(); } if (ultiUhr < ABLAUF.kopf) return;
+    if (gefecht.physik) for (const q of gefecht.physik.dinge) { if (gerueckt.has(q) || q.weg || q.masse > 30 || q.art === 'fass' || Math.hypot(q.x - p.x, q.z - p.z) > 4.2 || Math.abs(q.y - p.y) > 5) continue; gerueckt.add(q); gefecht.physik.stupse(q, drache.d.x * 2.6, 1.3, drache.d.z * 2.6, drache.d.z * 5, 0, -drache.d.x * 5); }
+    if (gefecht.bruch) for (const o of gefecht.bruch.liste) if (o.art === 'schaufenster' && o.stufe === 0 && !gerueckt.has(o) && Math.hypot(o.x - p.x, o.z - p.z) < 6) { gerueckt.add(o); gefecht.bruch.treffe(o.id, o.A.leben * 0.11, 'schuss', { x: drache.d.x, y: 0, z: drache.d.z }); }
+    if (wasser(p.x, p.z) && p.y < 7 && Math.random() < dt * 40) { _p.set(p.x + (Math.random() - 0.5) * 3, Math.max(0.1, p.y - 2.2), p.z + (Math.random() - 0.5) * 3); schuss.funkenWurf(_p, { x: 0, y: 1, z: 0 }, 8, [0.62, 0.86, 0.95], 8); }
   }
   const flatternSpaet = (bei) => stoss(0.07, 900 + Math.random() * 900, 0.13, 'bandpass', 0.9, { bei });
   function drachenSchritt(dt) {
@@ -155,7 +169,7 @@ export function baueOri(c) {
     const aus = drache.schritt(dt, _q, raum.grund(drache.p.x, drache.p.z) + 1.7);
     if ((bissUhr -= dt) <= 0) { bissUhr += 0.1; let n = 0, tot = false; for (const g of lebt()) { const w = drache.biss(g, 0.1); if (w <= 0) continue; n++; if (schneide(g, w, drache.d, { falte: false, kraft: 1.4 })) tot = true; else linie(g); if (Math.random() < 0.4) bild.fetzen(_p.set(g.k.x, g.k.y + g.a.h * 0.6, g.k.z), 2); } if (n) melde(tot); }
     if (Math.random() < dt * 9) flatternSpaet(0); if (Math.hypot(drache.p.x - k.x, drache.p.z - k.z) < 6) beben(dt * 1.2, 0.35);
-    if (aus) endeDrache(true);
+    if (aus) endeDrache(true); else drachenSpuren(dt);
   }
   function endeDrache(knall) {
     if (!drache.an) return; const p = drache.p; drache.an = false; bild.endeDrache(drache); if (!knall) return; const t = gefecht.wucht(p.x, p.y, p.z, ORI.drache.knallR, ORI.drache.knall, 10, 3); heldenbild.ring(p.x, p.z, ORI.drache.knallR, PAPIER, 0.6, 0.14, p.y - 1); klang.explosion(Math.hypot(p.x - k.x, p.z - k.z), 1); beben(0.6); knister(12, 0.4); folge([[880, 0, 0.3], [659, 200, 0.4], [440, 420, 0.9]], 'sine', 0.12); if (t.length) melde(t.some((g) => g.leben <= 0));
@@ -195,7 +209,8 @@ export function baueOri(c) {
     },
     bild(dt) {
       blick(); const a = gefecht.anvisiert(_o, _d, 90, 0.03);
-      bild.schritt(dt, { kamera, spieler, raum, extra: gefecht.extra, mag, falten, klingen, flug, gleitet, drache, junge, kraniche, imFalten, bilder: gefecht.bild.bilder, gegner: S().gegner, rueckruf: ruftUhr, blickG: a && a.g, ego: c.wahl && c.wahl('flugsicht') === 'ego' });
+      bild.schritt(dt, { kamera, spieler, raum, extra: gefecht.extra, mag, falten, klingen, flug, gleitet, drache, junge, kraniche, imFalten, bilder: gefecht.bild.bilder, gegner: S().gegner, rueckruf: ruftUhr, blickG: a && a.g, ego: c.wahl && c.wahl('flugsicht') === 'ego', wasser, baeume: drache.an ? alleBaeume() : null });
+      if (bild.ulti.sturm > 0) WIND.value += dt * 3.5 * bild.ulti.sturm;   // Markisen und Laub flattern im Fahrtwind
     },
     anzeige() {
       const luft = flug.an || gleitet;

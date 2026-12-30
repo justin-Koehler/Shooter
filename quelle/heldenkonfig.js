@@ -94,6 +94,21 @@ export const TRIO = {
     chips: [{ taste: 'RMB', name: 'Unfold', touch: 'UNFOLD', symbol: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4L9 9l5 3zM21 20L9 15l5-3z" fill="currentColor"/><path d="M9 12H2.5M6 8l-4 4 4 4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"/></svg>' }, { taste: 'Shift', name: 'Paper Plane', touch: 'PLANE', symbol: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11L22 3l-7 17-4-6z" fill="currentColor"/><path d="M22 3L11 14v7l3-4" fill="currentColor" opacity=".6"/></svg>' }, { taste: 'E', name: 'Fold', touch: 'FOLD', knopf: 't-kraft', symbol: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 13L2 5l5 10zM12 13l9-9-5 11z" fill="currentColor"/><path d="M7 15l5-2 4 2-5 5z" fill="currentColor" opacity=".6"/><path d="M16 15l4-5 2.5.8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>' }],
     super: { name: 'Senbazuru', dauer: 6, ansage: 'A thousand wishes. One hope.', text: 'The sheet his sister sent him. For six seconds a paper dragon eighteen metres long winds through the street, wherever he looks. Damage charges it.' },
   },
+
+  // Regeln in button.js, Verbindung zum Spiel in buttonspiel.js, Bild in buttonbild.js, Figur in buttonfigur.js (modelle/button.fig)
+  button: {
+    id: 'button', name: 'Button', titel: 'The Awakened', mensch: 'Mia’s teddy bear', schwierig: 'Easy', spruch: 'As long as I am here, you do not have to be afraid.', farbe: '#f2a53c', rolle: 'Tank', spielbar: true,
+    leben: 750, panzer: 0, mass: MASS, ruestung: 1, lauf: 5.6, renn: 5.6, sprungKraft: 6.2, luftZug: 3, koerper: { h: 2.2, r: 0.5, auge: 1.95 }, ausdauer: false, autoRennen: true,
+    zeichen: { LMB: 'tatze', Passive: 'stopfwatte' },
+    waffe: 'PAWS', kraft: 'STITCH UP',
+    wappen: '<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="24" cy="30" r="18" fill="#c9812c"/><circle cx="96" cy="30" r="18" fill="#c9812c"/><circle cx="60" cy="62" r="46" fill="#e09a3c"/><ellipse cx="60" cy="80" rx="22" ry="17" fill="#f3dfba"/><circle cx="42" cy="54" r="12" fill="#17131a"/><path d="M38 50l8 8M46 50l-8 8" stroke="#f3dfba" stroke-width="2.6"/><path d="M71 46l16 16M87 46l-16 16" stroke="#17131a" stroke-width="5" stroke-linecap="round"/><path d="M51 72h18l-9 9z" fill="#3a1f16"/><path d="M60 16v24" stroke="#6b3a12" stroke-width="3" stroke-dasharray="5 4"/><path d="M20 100Q60 122 100 100l-4-12Q60 108 24 88z" fill="#c3202c"/></svg>',
+    text: 'Mia Moreno held him when the Fracture opened, and wished that he could protect her. He woke up over seven feet tall. Now he is looking for her, and still wears the bracelet with her name.',
+    werte: { leben: 5, tempo: 2, reichweite: 1, wucht: 4 },
+    tasten: ['Left click: Paws – wide swings, left and right, that are hard to miss', 'Right click: Protector – hold to spread your arms and catch every shot around you with your belly', 'E: Stitch Up – sew yourself together; next to an old sofa you fill up completely', 'V: Big Hug – grab a small enemy, squeeze, throw', 'Passive: Soft Stuffing – takes part of every hit and grows back in quiet moments; the emptier, the faster, and thin enough for narrow gaps', 'Q: NOBODY HURTS YOU – five metres of teddy bear'],
+    chips: [{ taste: 'RMB', name: 'Protector', touch: 'PROTECT', symbol: 'beschuetzer' }, { taste: 'E', name: 'Stitch Up', touch: 'SEW', knopf: 't-kraft', symbol: 'nadel' }],
+    neben: [{ taste: 'V', name: 'Big Hug', symbol: 'knuddler' }],
+    super: { name: 'Nobody Hurts You', dauer: 10, ladung: 'eigen', ansage: 'NOBODY HURTS YOU!', text: 'Charged by the hits you deal and the hits you take for others. Ten seconds, five metres tall, stuffed to bursting: your paws shake the street, and no shot gets through near you.' },
+  },
 };
 export const TRIO_IDS = Object.keys(TRIO);
 export const spielbare = () => TRIO_IDS.filter((id) => TRIO[id].spielbar);
