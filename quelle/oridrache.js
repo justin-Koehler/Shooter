@@ -179,8 +179,8 @@ vec3 dLeucht = vec3( 0.0 );
 `;
 const FARBE = `
 {
-  float art = vArt.x, w = vArt.y, id = vFalz.z; vec2 p = vFalz.xy KOPFMASS; bool hinten = ! gl_FrontFacing; if ( length( vViewPosition ) < 5.0 && dN( gl_FragCoord.xy * 0.09 ) * 0.7 + 0.3 * dH( floor( gl_FragCoord.xy * 0.5 ) ) > smoothstep( 1.5, 5.0, length( vViewPosition ) ) ) discard;
-  float gold = uGold * ( 0.22 + 1.5 * exp( -pow( ( vLage - uWelle ) * 0.4, 2.0 ) ) ); vec3 f = vDC; float hell = dot( f, vec3( 0.33 ) ), weite = length( vViewPosition ), fern = smoothstep( 14.0, 40.0, weite );
+  float art = vArt.x, w = vArt.y, id = vFalz.z; vec2 p = vFalz.xy KOPFMASS; bool hinten = ! gl_FrontFacing; if ( fract( vFalz.z * 13.7 ) > smoothstep( 2.6, 8.0, length( vViewPosition ) ) + 0.001 ) discard;
+  float gold = uGold * ( 0.1 + 0.62 * exp( -pow( ( vLage - uWelle ) * 0.4, 2.0 ) ) ); vec3 f = vDC; float hell = dot( f, vec3( 0.33 ) ), weite = length( vViewPosition ), fern = smoothstep( 14.0, 40.0, weite );
   if ( art > 6.5 && art < 7.5 ) { float gl = uAuge; if ( w > 1.5 ) { f = vec3( 0.35, 0.02, 0.01 ); dLeucht = vec3( 0.75, 0.0, 0.0 ) * gl; } else { dLeucht = mix( vec3( 1.2, 0.36, 0.02 ), vec3( 1.5, 0.8, 0.1 ), w ) * gl; } }
   else if ( art > 5.5 && art < 6.5 ) { float n = dN( vec2( p.x * 3.0, p.y * 3.0 - uT * 2.6 ) + id * 7.0 ) , a = dN( p * 9.0 + vec2( uT * 1.7, 0.0 ) ); f = mix( vec3( 0.2, 0.02, 0.03 ), vec3( 0.9, 0.42, 0.08 ), n ); dLeucht = mix( vec3( 0.5, 0.05, 0.02 ), vec3( 1.7, 0.8, 0.17 ), smoothstep( 0.35, 0.85, n * 0.7 + a * 0.4 ) ) * ( uGlut * KERN + gold * 2.0 ); }
   else {

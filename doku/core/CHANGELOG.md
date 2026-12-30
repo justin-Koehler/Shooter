@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- Oris Drache SENBAZURU neu: Drachenkopf mit Goldhörnern und Mähne, Schuppen, vier Beine, Beschwörung aus tausend Kranichen, die Stadt reagiert, Auflösung in den Schwarm. Regeln und Schaden unverändert
 - Schüsse deutlich wuchtiger (Funke, Ballast, Patch, Chalk, Ori): gemeinsame Schicht `klang.wumms` mit Sättigung
 
 ## Fassung 5 · 30.12.2026 · Commit 7478076 (Build c95675a)

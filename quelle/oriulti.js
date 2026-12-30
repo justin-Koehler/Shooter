@@ -6,7 +6,7 @@ import { Senbazuru, FARBEN } from './oridrache.js';
 import { form, papierStoff } from './oripapier.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), weich = (x) => { x = klemm(x); return x * x * (3 - 2 * x); }, _a = V(), _b = V(), _s = V(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4(), _c = new THREE.Color(), NULL = new THREE.Matrix4().makeScale(0, 0, 0), HOCH = V(0, 1, 0);
 // Sekunden ab Tastendruck: Linien am Boden, Kopf entsteht, Augen, Standbild, frei; auf: so schnell wächst der Leib (m/s); weg: Auflösung
-export const ABLAUF = { linien: 0.3, kopf: 0.7, augen: 0.95, tusche: 1.1, frei: 1.4, auf: 22, weg: 1.7, sitzt: 3 };
+export const ABLAUF = { linien: 0.3, kopf: 0.7, augen: 0.95, tusche: 1.1, frei: 1.4, auf: 22, weg: 1.85, sitzt: 3 };
 export const MENGE = { kraniche: [24, 120], partikel: [40, 200], linien: 28, binden: 60 };   // [niedrig, hoch]
 export const anteil = (viele) => klemm((viele - 0.2) / 0.8), menge = (n, viele) => Math.round(MENGE[n][0] + (MENGE[n][1] - MENGE[n][0]) * anteil(viele));
 const GANZ = ORI.drache.lang + 7;
@@ -68,18 +68,18 @@ export class Oriulti {
     if (fliegt || geht) {
       if (fliegt) { this.p.set(D.p.x, D.p.y, D.p.z); this.d.set(D.d.x, D.d.y, D.d.z); this.spur = D.spur; }
       else {   // er richtet sich auf und steigt, während er von hinten vergeht
-        this.d.y += 2.1 * dt; this.d.normalize(); this.p.addScaledVector(this.d, (9 - 3 * this.endeT) * dt); const v = this.spur[0]; if (!v || Math.hypot(this.p.x - v.x, this.p.y - v.y, this.p.z - v.z) > 0.28) { this.spur.unshift({ x: this.p.x, y: this.p.y, z: this.p.z }); if (this.spur.length > 130) this.spur.pop(); }
+        this.d.y = Math.min(this.d.y + 1.5 * dt, 0.85); this.d.normalize(); this.p.addScaledVector(this.d, (9 - 3 * this.endeT) * dt); const v = this.spur[0]; if (!v || Math.hypot(this.p.x - v.x, this.p.y - v.y, this.p.z - v.z) > 0.28) { this.spur.unshift({ x: this.p.x, y: this.p.y, z: this.p.z }); if (this.spur.length > 130) this.spur.pop(); }
       }
-      const e = this.endeT, sicht = fliegt ? klemm((t - A.tusche - 0.1) * A.auf, 0, GANZ) : GANZ * (1 - weich(e / 1.25)), kopf = fliegt ? weich((t - A.kopf) / (A.tusche - A.kopf)) : 1 - weich((e - 1.1) / 0.5), still = t >= A.tusche && t < A.frei;
+      const e = this.endeT, sicht = fliegt ? klemm((t - A.tusche - 0.1) * A.auf, 0, GANZ) : GANZ * (1 - weich((e - 0.15) / 1.3)), kopf = fliegt ? weich((t - A.kopf) / (A.tusche - A.kopf)) : 1 - weich((e - 1.3) / 0.5), still = t >= A.tusche && t < A.frei;
       const beisst = this.biss = Math.max(0, this.biss - dt * 1.6), rest = fliegt ? D.rest : 0, zieht = fliegt ? klemm(1 - rest / 0.9) : 1; if (fliegt) { let s = 0; for (const w of D.summe.values()) s += w; if (s > (this.alt || 0) + 0.5) this.biss = 1; this.alt = s; }
       const uhr = still ? Math.floor(this.zeit * 10) / 10 : this.zeit; this.D.G.visible = kopf > 0.01; U.uT.value = uhr; U.uForm.value = kopf >= 0.999 ? 1 : kopf; U.uSicht.value = sicht; U.uAufloesen.value = 1; U.uAuge.value = fliegt ? weich((t - A.augen) * 7) * (still ? 1.6 : 1) : 1; U.uTusche.value = still ? 1 : 0; U.uGold.value = zieht; U.uWelle.value = fliegt ? GANZ * (1 - zieht) : -2;
       const bruell = fliegt ? weich((t - A.tusche + 0.06) * 9) * (1 - weich((t - 2.1) * 1.6)) : weich(e * 4) * 0.7; U.uKiefer.value = -(0.1 + 0.05 * Math.sin(uhr * 2.3) + 0.5 * Math.max(bruell, beisst * (0.55 + 0.45 * Math.sin(uhr * 15)))); U.uBein.value.set(-0.15 + 1.15 * weich(beisst * 1.5), -0.25 - 0.3 * beisst); U.uOffen.value = 1 + 1.4 * beisst + 2.5 * zieht;
       // Kopf: er entsteht mit Blick zurück zu Ori, reißt dann herum und schießt los
       const zurueck = fliegt ? 1 - weich((t - 1.28) / 0.42) : 0, kurve = klemm(this.gierVor === undefined ? 0 : Math.sin(Math.atan2(this.d.x, this.d.z) - this.gierVor) / Math.max(dt, 0.004) * 0.22, -0.6, 0.6); this.gierVor = Math.atan2(this.d.x, this.d.z); this.roll = (this.roll || 0) + (kurve - (this.roll || 0)) * Math.min(1, 5 * dt);
-      this.D.lege(this.p, this.spur, uhr, 1); this.D.richteKopf(dt, this.d, { nick: zurueck * 0.12 + Math.sin(uhr * 2.1) * 0.07 + (geht ? 0.5 * weich(e * 1.5) : 0.1 * bruell), dreh: 2.6 * zurueck + Math.sin(uhr * 1.7) * 0.12, roll: this.roll + Math.sin(uhr * 1.3) * 0.08, sofort: this.sofort }); this.sofort = false; this.D.kopf.scale.setScalar(this.D.gross * (fliegt ? 1 + 0.35 * (1 - weich((t - A.frei) / 0.7)) : 1));   // beim Erscheinen größer, damit man das Gesicht liest
+      this.D.lege(this.p, this.spur, uhr, 1); this.D.richteKopf(dt, this.d, { nick: zurueck * 0.12 + Math.sin(uhr * 2.1) * 0.07 + (geht ? 0.16 * weich(e * 1.5) : 0.1 * bruell), dreh: 2.6 * zurueck + Math.sin(uhr * 1.7) * 0.12, roll: this.roll + Math.sin(uhr * 1.3) * 0.08, sofort: this.sofort }); this.sofort = false; this.D.kopf.scale.setScalar(this.D.gross * (fliegt ? 1 + 0.35 * (1 - weich((t - A.frei) / 0.7)) : 1));   // beim Erscheinen größer, damit man das Gesicht liest
       this._kraniche(dt, z, setz, n, sicht, kopf); this._umgebung(dt, z, fliegt && t > A.kopf);
       if (geht) this._loese(n, sicht, kopf);
-      if (geht && !this.rot && e > 1.35) this.rot = { p: this.p.clone(), v: V(this.d.x * 4, 5, this.d.z * 4), t: 0 };
+      if (geht && !this.rot && e > 1.55) this.rot = { p: this.p.clone(), v: V(this.d.x * 4, 5, this.d.z * 4), t: 0 };
     } else if (this.endeT < 90 && !this.rot) this.endeT = 99;
     this._schwarm(dt, z, setz); this._gebunden(dt, z); this._vorn(dt, z, t);
   }
@@ -94,7 +94,7 @@ export class Oriulti {
         const weite = amKopf ? 1.5 + (1 - kopf) * 1.6 + (frei ? 0.9 + atem * 0.9 : 0) : 1.5 + (frei ? 0.8 + 1.3 * Math.max(0, atem) : 0.2) + (i % 3) * 0.2; this.D.ort(s, Math.cos(ww) * weite, Math.sin(ww) * weite, _s, _b); _a.lerp(_s, ueber);
         const schon = amKopf ? kopf : klemm((sicht - s) * 0.7); g = g * (1 - ueber) + ueber * (frei ? 0.6 : 0.85 * (1 - schon)); if (g < 0.02) continue;   // die übrigen sind Teil des Leibes geworden
       }
-      setz(_a, _b, g, i % 11 === 0);
+      g *= weich((_a.distanceTo(z.kamera.position) - 1.2) / 1.6); if (g < 0.02) continue; setz(_a, _b, g, i % 11 === 0);
     }
   }
   _loese(n, sicht, kopf) {
@@ -122,12 +122,13 @@ export class Oriulti {
   }
   // vor der Kamera: der rote Kranich und das Standbild
   _vorn(dt, z, t) {
+    this.sen.geometry = form(this.sitzT > 0.5 && this.sitzT < 90 ? 'kranichsitz' : 'kranich');
     const S = this.sen, A = ABLAUF, m = this.striche.material.uniforms, still = z.drache.an && t >= A.tusche - 0.02 && t < A.frei && z.spieler.wackeln !== false; this.striche.visible = still;
     if (still) { _a.copy(this.p).project(z.kamera); m.uOrt.value.set(klemm(_a.x, -0.5, 0.5), klemm(_a.y, -0.4, 0.5)); m.uStark.value = 1 - weich((t - A.frei + 0.05) * 20); m.uBild.value = Math.floor(t * 12); m.uSeite.value = z.kamera.aspect || 1.78; }
     if (z.drache.an && t < 0.85) {   // hält ihn hoch, dann fliegt er voraus
       const h = weich(t * 5), f = weich((t - 0.42) / 0.43); S.visible = true; S.position.set(0.17 - 0.17 * f, -0.36 + 0.27 * h + 0.16 * f, -0.52 - 2.6 * f); S.rotation.set(0.15 + 0.3 * f, 0.5 - 0.5 * f + Math.sin(this.zeit * 3) * 0.08, 0); S.scale.setScalar(0.2 * h * (1 - weich((t - 0.72) * 8)));
     } else if (this.sitzT < A.sitzt) {   // kommt von oben links, setzt sich auf die Schulter, legt die Flügel an
-      const s = this.sitzT += dt, h = weich(s / 0.55), zu = weich((s - 0.55) * 4), ab = weich((s - A.sitzt + 0.5) * 2), schau = weich((s - 1.1) * 4) * (1 - weich((s - 1.9) * 4)); S.visible = true; S.position.set(-0.7 + 0.29 * h, 0.4 - 0.47 * h + 0.018 * Math.sin(klemm((s - 0.5) * 3) * Math.PI) - 0.3 * ab, -0.75 + 0.12 * h); S.rotation.set(0.5 * (1 - h), -0.9 + 0.75 * schau, 0.12 * Math.sin(s * 2) * zu); S.scale.set(0.24 * (1 - 0.55 * zu), 0.24 * (1 + 0.15 * zu), 0.24);
+      const s = this.sitzT += dt, h = weich(s / 0.55), zu = weich((s - 0.55) * 4), ab = weich((s - A.sitzt + 0.5) * 2), schau = weich((s - 1.1) * 4) * (1 - weich((s - 1.9) * 4)); S.visible = true; S.position.set(-0.62 + 0.28 * h, 0.4 - 0.44 * h + 0.018 * Math.sin(klemm((s - 0.5) * 3) * Math.PI) - 0.3 * ab, -0.72 + 0.16 * h); S.rotation.set(0.5 * (1 - h), -1.25 + 0.9 * schau, 0.12 * Math.sin(s * 2) * zu); S.scale.setScalar(0.2 + 0.05 * zu);
     } else { S.visible = false; if (this.sitzT < 90) this.sitzT = 99; }
   }
 }
