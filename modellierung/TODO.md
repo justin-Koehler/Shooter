@@ -6,20 +6,23 @@ Deine Liste zum Abhaken. Design und Modelle machst du, wir liefern die Anleitung
 
 **Was „Anleitung folgt“ heißt:** Wir schreiben sie noch. Fang mit den Punkten an, die schon eine haben.
 
-## Zuerst: ein Haus und eine Laterne
-Damit sehen wir, ob Maße, Farben und Export passen, bevor du viel baust. Alles Nötige steht in [Anleitung 1](anleitungen/01-reihenhaus-laterne.md).
+## Erledigt: ein Haus und eine Laterne
+- [x] Reihenhaus (Heights R01) nach [Anleitung 1](anleitungen/01-reihenhaus-laterne.md), geprüft, noch nicht im Spiel
+- [x] Straßenlaterne (Heights L01), geprüft, noch nicht im Spiel
 
-- [ ] Reihenhaus, `reihenhaus_a.glb`, 8 × 12 × 12,3 m, höchstens 3.000 Dreiecke
-- [ ] Straßenlaterne, `laterne_heights.glb`, 5,2 m hoch, höchstens 800 Dreiecke
+## Jetzt: The Heights
+Alles in [Anleitung 2](anleitungen/02-eckhaus-und-variante.md).
 
-**Abnahme:** die Prüfliste in Abschnitt 5 der Anleitung. Danach zeigen wir dir beides im Spiel.
+- [ ] `Heights_R01_far.glb` nachbessern: grünes Band ergänzen
+- [ ] Zweite Hausvariante `Heights_R02.glb` und `Heights_R02_far.glb`
+- [ ] Eckhaus mit Laden `Heights_E01.glb` und `Heights_E01_far.glb`
 
 ## Figuren
 - [ ] Funke und seine Waffe nach deiner Art Direction 3.0. Anleitung folgt vom Character Artist (Maße, Farben, Format, Dateiname, Abnahme). Bitte noch nicht anfangen.
 - [ ] Weitere Helden: nach Funke, Anleitungen folgen.
 
 ## Stadt
-Erst nach dem Haus und der Laterne. Maße aller Gebäude, der Häuser-Baukästen je Viertel, der Bahnteile und der Straßenobjekte stehen in den [Stadt-Vorgaben](anleitungen/00-stadt-vorgaben.md). Gleise, Fahrbahnen und Gelände erzeugt das Programm, die modellierst du nicht. Einzelne Anleitungen folgen.
+Die Häuser oben gehören schon dazu. Maße aller Gebäude, der Häuser-Baukästen je Viertel, der Bahnteile und der Straßenobjekte stehen in den [Stadt-Vorgaben](anleitungen/00-stadt-vorgaben.md). Gleise, Fahrbahnen und Gelände erzeugt das Programm, die modellierst du nicht. Einzelne Anleitungen folgen.
 
 - [ ] Station 9: Krankenhaus, Polizeipräsidium, Rettungswache, Busbahnhof, Parkhaus (Vorgaben, Abschnitt 3)
 - [ ] The Heights: 5 Reihenhäuser, 2 Eckläden, The Lamplight, Blue Note, Kino, Supermarkt, Kirche (Abschnitte 3 und 4)
