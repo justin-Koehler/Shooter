@@ -5,13 +5,13 @@
 //   zone(x, z, r, farbe, dauer?)     a ring on the ground
 //   knall(x, y, z, K)                a tank blast, imSlide() → bool, gewehrSchaden() → number
 //   schade(w, x, z)                  hurts the player, knallBild(x, z, r), strahl(x, y, z, g, art)  pictures only
-//   bild                             infinitybild.js: portale, station, weg; figur(name) → the look of the echo and the false boss
+//   bild                             infinitybild.js: station, weg; figur(name) → the look of the echo and the false boss
 //   kulisse                          infinity_kulisse.js: boxes, the train, the space between the worlds; raum: the collision world; versetze(x, y, z, gier?)
 //   fusionZeigen(f, neu), blitz(x, y, z, art), bossMusik(an), sag(text), grund() → the hero's numbers without cards (infinitybau.js), bau(html | null) the build overview
-// One player for now: co-op comes with step 7; the rules already know several players.
+// Two players (online): infinitykoop.js. this.kp is null in a solo run.
 import { PlatzLauf } from './platzlauf.js';
 import { PlatzSpiel } from './platzspiel.js';
-import { InfinityRegeln, PORTALE, LEBEN_MAX, SCHATZ_KRISTALLE, vorschau, ausstiegBonus, liesRekord, neuerRekord, liesEcho, merkEcho, liesFunde } from './infinity.js';
+import { InfinityRegeln, FARBEN, LEBEN_MAX, SCHATZ_KRISTALLE, ausstiegBonus, liesRekord, neuerRekord, liesEcho, merkEcho, liesFunde } from './infinity.js';
 import { karte, opfer, rechne, RAENGE } from './infinity_karten.js';
 import { Wunder, MARKEN } from './infinity_wunder.js';
 import { Effekte, DECKEL } from './infinity_effekte.js';
@@ -19,8 +19,9 @@ import { menue, tu, oeffne } from './infinity_sammler.js';
 import { form } from './comicblatt.js';
 import { Chronik, ausgabe } from './infinityende.js';
 import { GEGNER_NAMEN } from './gegnerliste.js';
-import { RAUM, erreichbar } from './infinity_raeume.js';
+import { RAUM } from './infinity_raeume.js';
 import { Kampf } from './infinity_bosse.js';
+import { InfinityKoop, KOOP } from './infinitykoop.js';
 import { verstaerke } from './platzwellen.js';
 import { kunst } from './infinitykunst.js';
 import { aenderung, partner, fusionMit, zahlen, sternbild, buende, domaene, realitaet } from './infinitybau.js';
@@ -44,21 +45,24 @@ export class InfinityPunkte extends PlatzSpiel {
 }
 
 export class InfinityLauf extends PlatzLauf {
-  constructor(d) { super(d); this.wort = 'Level'; this.titel = 'Infinity'; }
+  constructor(d) { super(d); this.wort = 'Level'; this.titel = 'Infinity'; this.kp = null; this.fern0 = this.fern; }
 
-  beginne(ab = 0) {
+  // koop: { gast, sende(m), partner(), seed?, stand? } – online, see infinitykoop.js
+  beginne(ab = 0, koop = null) {
+    this.kp = koop ? new InfinityKoop(this, koop) : null;
     const P = super.beginne(0), d = this.d, R = liesRekord(d.merk.hol(SPEICHER));
     P.s = new InfinityPunkte(d.held.mass, d.held.max); P.alt = R; P.rekord = R.ebene; P.best = R.punkte;
-    P.regeln = new InfinityRegeln(d.seed(), [ICH]);
+    P.regeln = new InfinityRegeln(koop && koop.gast ? koop.seed : d.seed(), [ICH]); if (koop && koop.gast) this.ich.nr = 1;
     P.regeln.held = d.held1 ? d.held1() : 'funke';   // whose cards
     P.regeln.ebene = P.welle = Math.max(0, ab - 1);
-    P.raum = null; P.spaeter = []; P.markeUhr = 0; P.dunkel = false; P.t = 0; P.rest = 0; P.tore = null;
+    P.raum = null; P.spaeter = []; P.markeUhr = 0; P.dunkel = false; P.t = 0; P.rest = 0;
     P.schwung = 0; P.sturmUhr = 0; P.glutPlus = 0; P.turmBis = 0; P.alarm = false; P.funde = liesFunde(d.merk.hol(FUNDE_SPEICHER)); P.fus = new Set();
     P.stat = { kette: 0, serie: 0, serieUhr: 0, geheim: 0, neu: [] }; P.echo = liesEcho(d.merk.hol(ECHO_SPEICHER));
     P.chronik = new Chronik(() => this._lage()); P.zeit30 = 0;
-    P.wunder = new Wunder({ gefecht: d.gefecht, spieler: d.spieler, held: d.held, mitAxt: d.mitAxt, schade: d.schade, strahl: d.strahl, knallBild: d.knallBild, zone: (...a) => d.zone(...a), hinweis: (t) => this.A.hinweis(t, 3) });
+    P.wunder = new Wunder({ gefecht: d.gefecht, spieler: d.spieler, held: d.held, mitAxt: d.mitAxt, schade: d.schade, strahl: d.strahl, knallBild: d.knallBild, zone: (...a) => d.zone(...a), hinweis: (t) => this.A.hinweis(t, 3), bombe: (x, z, u) => { if (this.kp && !this.kp.gast) this.kp.sende('bo', { x, z, u }); } });
     P.effekte = P.wunder.effekte = new Effekte({ gefecht: d.gefecht, spieler: d.spieler, wunder: P.wunder, blitz: (x, y, z, art) => d.blitz(x, y, z, art) });
-    P.wunder.faktor = () => this.faktor; P.regeln.was.grab = !!P.echo; P.regeln.was.ohne = d.bahn ? [] : ['zug', 'parkour']; P.grab = P.echo;
+    P.wunder.faktor = () => this.faktor; P.regeln.was.grab = !!P.echo; P.regeln.was.ohne = koop ? [...KOOP.ohne] : d.bahn ? [] : ['zug', 'parkour']; P.grab = P.echo;
+    if (koop) { P.regeln.was.grab = false; const s = koop.stand; if (s) { Object.assign(P.regeln, { ebene: s.ebene, bosse: s.bosse, weg: s.weg }); Object.assign(P.regeln.was, s.was); P.welle = s.ebene; } }
     P.grund = d.grund(); P.reihe = '';
     P.wunder.hat = (id) => P.regeln.hat(ICH, id);
     this._boni();
@@ -66,7 +70,7 @@ export class InfinityLauf extends PlatzLauf {
   }
   weg() {
     if (!this.P) return;
-    this._raumWeg(); this._hell(); this.P.wunder.weg(); this.P.effekte.leeren(); this.d.bild.weg(); Object.assign(this.d.held, { nurBlut: false, heilBis: 1 }); this.d.bossMusik(false); this.d.anzeige.lauf(null); this.d.bau(null);
+    this._raumWeg(); if (this.kp) { this.kp.weg(); this.kp = null; } this._hell(); this.P.wunder.weg(); this.P.effekte.leeren(); this.d.bild.weg(); Object.assign(this.d.held, { nurBlut: false, heilBis: 1 }); this.d.bossMusik(false); this.d.anzeige.lauf(null); this.d.bau(null);
     super.weg(); this.d.anwenden(null);
   }
   get ich() { return this.P.regeln.spieler.get(ICH); }
@@ -101,7 +105,7 @@ export class InfinityLauf extends PlatzLauf {
   // Tab: the build as a constellation, with the real numbers. The game waits.
   bauText() {
     const P = this.P, p = this.ich, pl = P.plan, B = buende(p.stufen), li = (L) => L.map((x) => `<li>${x}</li>`).join('');
-    const jetzt = [...(P.laeuft && pl && pl.farbe && !pl.ruhig && pl.farbe !== 'blau' ? [`${PORTALE[pl.farbe].name}: ${PORTALE[pl.farbe].lohn}`] : []), ...(P.dunkel ? ['Blackout'] : []), ...(P.laeuft && pl && pl.verdreht ? ['Twisted room: every robot carries a mark'] : []),
+    const jetzt = [...(P.laeuft && pl && pl.farbe && !pl.ruhig && pl.farbe !== 'blau' ? [`${FARBEN[pl.farbe].name}: ${FARBEN[pl.farbe].lohn}`] : []), ...(P.dunkel ? ['Blackout'] : []), ...(P.laeuft && pl && pl.verdreht ? ['Twisted room: every robot carries a mark'] : []),
       ...[...P.wunder.kennt].map((m) => `${MARKEN[m].name}: ${MARKEN[m].text}`), ...p.opfer.map((id) => `Sacrifice – ${opfer(id).name}: ${opfer(id).text}`), ...P.regeln.flueche(ICH).map((f) => `Curse – ${f.name}: ${f.preis}`), ...(p.leihe ? [`Lent by the Law of Chaos: ${karte(p.leihe).name}`] : []), ...(P.turmBis >= P.welle ? [`The turret stays until level ${P.turmBis}`] : []), ...(P.s.extra ? [`Extra lives: ${P.s.extra}`] : [])];
     return `<header><h2>Your build</h2><p>Level ${P.welle} · ${realitaet(P.regeln.seed, P.welle)} · Domain: <b>${domaene(p.stufen, P.regeln.held)}</b></p></header><div class="stern">${sternbild(p.stufen, P.funde, P.regeln.held)}<p id="inf-tipp">Point at a star to see what it does.${P.regeln.held === 'funke' ? ' “?” is a fusion nobody has found yet.' : ''}</p></div>
       <section><h3>Real numbers</h3><dl>${zahlen(p.stufen, p.opfer, P.grund, p.plus, P.regeln.held).map((x) => `<dt>${x.name}</dt><dd${x.neu ? ' class="neu"' : ''}>${x.wert}</dd>`).join('')}</dl>
@@ -112,18 +116,31 @@ export class InfinityLauf extends PlatzLauf {
   _scherben(n) { const P = this.P; P.rest += n * ((P.plan && P.plan.stuecke) || 1) * (1 + P.s.b.gier); const g = Math.floor(P.rest); P.rest -= g; this.ich.scherben += g; }
   _ort(a, b) { const d = this.d; return d.gefecht.plaetze(1, d.mitte, a, b)[0] || { x: d.mitte[0] + (a + b) / 2, z: d.mitte[1] }; }
 
-  _plan() { return this.P.regeln.naechste(); }
+  _plan() {
+    const R = this.P.regeln, kp = this.kp; if (kp) kp.merke(); const pl = R.naechste(); if (!kp) return pl;
+    if (kp.gast) return { ...pl, drops: [], bake: false };   // the robots and the beacon come from the host
+    kp.sende('ls', { e: this.P.welle }); return { ...pl, leben: pl.leben * KOOP.leben };
+  }
+  // boxes of a room, for both players
+  kasten(...a) { const b = this.d.kulisse.kasten(...a); if (this.kp) this.kp.sende('ka', { a }); return b; }
   _start() {
     super._start();
     const P = this.P, pl = P.plan, d = this.d, G = d.gefecht;
     this._raumWeg(); P.t = 0; P.markenRest = pl.marken; P.lohn = {}; P.alarm = false;
     if (P.s.b.gier && P.drops.length && !pl.boss) { P.markenRest += 3; P.drops.push([P.welle > 9 ? 'warden' : 'breacher']); }
-    if (pl.farbe && pl.farbe !== 'blau' && !pl.ruhig) this.A.hinweis(`${PORTALE[pl.farbe].name.toUpperCase()}: ${PORTALE[pl.farbe].lohn}`, 3);
+    if (pl.farbe && pl.farbe !== 'blau' && !pl.ruhig) this.A.hinweis(`${FARBEN[pl.farbe].name.toUpperCase()}: ${FARBEN[pl.farbe].lohn}`, 3);
     else if (pl.neuText) this.A.hinweis(pl.neuText, 3);
     if (pl.blackout) { P.dunkel = true; d.zeit('stromlos'); this.A.hinweis('BLACKOUT – the power is out', 3.5); this.K.warnung(0); }
-    if (!pl.bake) this.A.ziel(pl.boss ? '' : pl.text);
+    if (!pl.bake) this.A.ziel(pl.boss ? '' : pl.text); if (this.kp) this.kp.zielText = pl.boss ? '' : pl.text;
     const M = P.raum = { art: pl.aufgabe, offen: false, vorrat: pl.drops.filter((f) => !f.includes('brecher')).map((f) => f.slice()), nr: 0 };
     if (!M.vorrat.length) M.vorrat.push(['laeufer', 'laeufer']);
+    if (this.kp) { this.kp.teile(() => this._raum(M, pl)); return; }
+    this._raum(M, pl);
+  }
+  // what this level puts into the world
+  _raum(M, pl) {
+    const P = this.P, d = this.d, G = d.gefecht;
+    if (this.kp && this.kp.gast) { if (pl.aufgabe === 'schatz') this._schatz(M); else if (pl.aufgabe === 'falsch') d.bossMusik(true); return; }   // the station: 'st' from the host
     M.regelwerk = RAUM[pl.aufgabe] || null; pl.wache = Math.min(5, Math.floor(P.welle / 4));
     if (pl.wer) { M.kampf = new Kampf(this, pl.wer, P.welle); P.bossDa = M.kampf; return; }
     if (M.regelwerk) { M.offen = true; M.regelwerk.start(this, M, pl); return; }
@@ -138,10 +155,11 @@ export class InfinityLauf extends PlatzLauf {
       M.offen = true; M.da = 0; M.alle = pl.scherben;
       M.stuecke = Array.from({ length: pl.scherben }, () => { const q = this._ort(6, 24); return { id: G.sammler('aether', q.x, q.z, 0), x: q.x, z: q.z }; });
     } else if (pl.aufgabe === 'schatz') {
-      M.kristalle = G.plaetze(SCHATZ_KRISTALLE, d.mitte, 2, 26).map((q) => ({ id: G.objekt('kristall', q.x, q.z, 20), x: q.x, z: q.z })); M.da = 0;
+      this._schatz(M);
     } else if (pl.aufgabe === 'falsch') { d.bossMusik(true); this.K.warnung(0); }
-    else if (pl.ruhig && pl.aufgabe !== 'schatz') { const q = this._ort(4, 12); M.x = q.x; M.z = q.z; d.bild.station(pl.aufgabe, q.x, q.z); d.marke([q.x, q.z]); }
+    else if (pl.ruhig && pl.aufgabe !== 'schatz') { const q = this._ort(4, 12); M.x = q.x; M.z = q.z; d.bild.station(pl.aufgabe, q.x, q.z); d.marke([q.x, q.z]); if (this.kp) this.kp.sende('st', { x: q.x, z: q.z }); }
   }
+  _schatz(M) { const G = this.d.gefecht; M.kristalle = G.plaetze(SCHATZ_KRISTALLE, this.d.mitte, 2, 26).map((q) => ({ id: G.objekt('kristall', q.x, q.z, 20), x: q.x, z: q.z })); M.da = 0; }
   _zone() {
     const P = this.P, M = P.raum; let q = null;
     for (let i = 0; i < 6; i++) { q = this._ort(5, 18); if (M.x === undefined || Math.hypot(q.x - M.x, q.z - M.z) > 9) break; }
@@ -152,7 +170,7 @@ export class InfinityLauf extends PlatzLauf {
     const P = this.P, d = this.d, G = d.gefecht, M = P.raum;
     if (!M) return;
     P.raum = null; if (M.kampf) M.kampf.weg(); if (M.regelwerk && M.regelwerk.weg) M.regelwerk.weg(this, M); d.kulisse.leeren();
-    G.schlacht.schuetzlinge = []; d.bild.station(null); d.bild.portale([]); d.marke(null); d.bossMusik(false);
+    G.schlacht.schuetzlinge = []; d.bild.station(null); d.marke(null); d.bossMusik(false);
     for (const id of [M.id, ...(M.kristalle || []).map((k) => k.id), ...(M.stuecke || []).map((k) => k.id)]) this._dingWeg(id);
   }
   _dingWeg(id) { const G = this.d.gefecht, o = id !== undefined && G.dinge.alle && G.dinge.alle.get(id); if (o && !o.weg) { G.dinge._weg(o); G.bild.entferne(o); } }
@@ -165,22 +183,27 @@ export class InfinityLauf extends PlatzLauf {
     if (P.laeuft && P.t > 1.5 && !P.chronik.m.has('start')) P.chronik.merk('start', 'GO!', 'INTO THE FRACTURE', P.welle);
     P.chronik.leben(d.held.leben / d.held.max);
     if (P.stat.serieUhr > 0 && (P.stat.serieUhr -= dt) <= 0) P.stat.serie = 0;
-    if (P.turmBis) { const t = W.helfer.find((h) => h.art === 'turm'); if (P.turmBis < P.welle || (P.turmBis === P.welle && !P.laeuft && P.tore)) { P.turmBis = 0; if (t) t.uhr = 0; } else if (!t) W.helfe('turm', d.spieler.k.x + 2, d.spieler.k.z, 1e9); }
+    if (P.turmBis) { const t = W.helfer.find((h) => h.art === 'turm'); if (P.turmBis < P.welle || (P.turmBis === P.welle && !P.laeuft && P.wahl <= 0 && R.phase === 'ruhe')) { P.turmBis = 0; if (t) t.uhr = 0; } else if (!t) W.helfe('turm', d.spieler.k.x + 2, d.spieler.k.z, 1e9); }
     if (B.schwungTakt) { P.schwung = d.imSlide() ? 3 : Math.max(0, P.schwung - dt); d.blaster.takt = P.takt0 / (P.schwung > 0 ? 1 + B.schwungTakt : 1); }
     P.sturmUhr = Math.max(0, P.sturmUhr - dt);
     if (!br.weiss) { P.glutPlus = 0; if (B.glutMin) br.stufen = Math.max(br.stufen, B.glutMin); if (B.ohneUlti) { br.zellen = 0; br.rest = 0; } }
     W.schritt(dt);
+    if (this.kp) { this.kp.schritt(dt); if (!P.stand && this.kp.wartet()) { this.kp.zeige(this.kp.wartetext()); P.s.schritt(dt); this._hud(d.gefecht.lebend()); return; } }
     // a choice is still open (its menu was closed some other way): ask again, never go on without it
     if (P.stand) { this._stand(); return; }
-    if (!P.laeuft && P.wahl <= 0 && (R.phase === 'auswahl' || R.phase === 'ausstieg' || (R.phase === 'weg' && !P.tore))) { this._waehlen(); if (!P.tore) return; }
-    if (P.tore) this._tore();
+    if (!P.laeuft && P.wahl <= 0 && (R.phase === 'auswahl' || R.phase === 'ausstieg')) { this._waehlen(); return; }
     super.schritt(dt);
   }
 
   // --- the rooms
   _kampf(dt, lebend, schwarm) {
     const P = this.P, d = this.d, pl = P.plan, M = P.raum;
+    if (this.kp && !this.kp.gast && !this.kp.teilen && !pl.ruhig && !M.zu) { this.kp.teile(() => this._kampf(dt, lebend, schwarm)); return; }   // everything the room shows goes to both
     P.t += dt;
+    if (this.kp) {
+      if (M.zu) { this.kp.zeige(this.kp.wartetext()); if (this.kp.darf()) this._geschafft(); return; }
+      if (this.kp.gast && !pl.ruhig) return;   // the host decides
+    }
     if ((pl.ruhig && !P.alarm) || pl.aufgabe === 'falsch') { this._ereignis(dt, lebend); return; }
     if (M.kampf || M.regelwerk) {
       for (const g of d.gefecht.schlacht.gegner) if (!g.welleN) { g.welleN = P.welle; verstaerke(g, pl); }
@@ -223,7 +246,7 @@ export class InfinityLauf extends PlatzLauf {
   _aufgabe(dt, M) {
     const P = this.P, d = this.d, pl = P.plan, k = d.spieler.k, G = d.gefecht;
     if (M.art === 'halten') {
-      M.drin = Math.hypot(k.x - M.x, k.z - M.z) <= ZONE;
+      M.drin = Math.hypot(k.x - M.x, k.z - M.z) <= ZONE || !!(this.kp && this.kp.nah(M.x, M.z, ZONE));
       if ((P.markeUhr -= dt) <= 0) { P.markeUhr = 0.9; d.zone(M.x, M.z, ZONE, M.drin ? GRUEN : GELB, 1.1); }   // a ring on the ground shows how far it reaches
       if (M.drin) M.t += dt;
       if (M.t >= pl.halten) this._fertig('Signal through', 'Clear the rest');
@@ -242,10 +265,10 @@ export class InfinityLauf extends PlatzLauf {
       } else if (P.t >= pl.dauer) { this._fertig('The core is stable', 'Its pulse sweeps the field'); d.zone(M.x, M.z, 26, BLAU, 1.2); G.schlacht.schuetzlinge = []; this._abschalten(); }
     } else if (M.art === 'bergung') {
       if (M.da >= M.alle && !M.tor) {
-        M.tor = this._ort(12, 24); d.bild.portale([{ ...M.tor, farbe: PORTALE.blau.farbe, zeilen: ['Extraction', 'EXIT', 'Get out!'] }]); d.marke([M.tor.x, M.tor.z]); this.K.fanfare();
+        M.tor = this._ort(12, 24); P.markeUhr = 0; d.marke([M.tor.x, M.tor.z]); this.K.fanfare();
         this.A.banner('The exit is open', 'Run', 2, 'blau'); this.A.ziel('Reach the exit');
       }
-      if (M.tor) { if (Math.hypot(k.x - M.tor.x, k.z - M.tor.z) < 1.9) { d.bild.portale([]); this._fertig('You are out', ''); this._abschalten(); } }
+      if (M.tor) { if (Math.hypot(k.x - M.tor.x, k.z - M.tor.z) < 1.9 || (this.kp && this.kp.nah(M.tor.x, M.tor.z, 1.9))) { this._fertig('You are out', ''); this._abschalten(); } else if ((P.markeUhr -= dt) <= 0) { P.markeUhr = 0.6; d.zone(M.tor.x, M.tor.z, 1.9, BLAU, 1); } }
       else if ((P.markeUhr -= dt) <= 0) {   // the marker shows the nearest shard
         P.markeUhr = 0.5; let b = null, bw = 1e9;
         for (const q of M.stuecke) { const w = Math.hypot(q.x - k.x, q.z - k.z); if (!q.weg && w < bw) { bw = w; b = q; } }
@@ -294,14 +317,17 @@ export class InfinityLauf extends PlatzLauf {
     const P = this.P;
     if (tu(this, was) !== 'fort') { this._stand(); return true; }
     P.stand = null;
+    if (P.alarm && this.kp) { P.alarm = false; if (this.kp.gast) this.kp.sende('al'); else this.kp.alarm(); this._geschafft(); return false; }
     if (P.alarm) { this.A.banner('ALARM', 'The machine called for help', 2.6, 'rot'); this.K.warnung(0); this._raumWeg(); P.raum = { art: 'alarm', offen: false, vorrat: [], nr: 0 }; P.drops = [['trooper', 'trooper'], ['hound', 'hound', 'trooper']]; return false; }
     this._geschafft(); return false;
   }
 
   _geschafft() {
+    if (this.kp) { if (!this.kp.darf()) return; if (this.kp.teilen) { this.kp.ohne(() => this._geschafft()); return; } if (this.kp.liegt) this.kp.hoch = true; this.kp.zeigt = ''; }
     const P = this.P, d = this.d, pl = P.plan, M = P.raum;
     if (!P.regeln.geschafft(P.lohn)) return;
-    P.laeuft = false; P.pause = 4; P.gejagt = false; P.rekord = Math.max(P.rekord, P.welle);
+    if (this.kp && !this.kp.gast) this.kp.sende('lg', { e: P.welle, lohn: P.lohn });
+    P.laeuft = false; P.pause = 5; P.gejagt = false; P.rekord = Math.max(P.rekord, P.welle);
     this._raumWeg(); this._hell(); this.A.ziel('');
     if (pl.ruhig) { P.wahl = 0.8; this._boni(); return; }
     if (pl.hauptboss) P.chronik.merk('ende', 'OUT ALIVE', 'THROUGH THE EXIT', P.welle, { raus: true });
@@ -314,7 +340,7 @@ export class InfinityLauf extends PlatzLauf {
     this.d.platzAn(true);
   }
 
-  // between levels: the card, after a dimension boss the way out, then the portals (the game waits, without a time limit)
+  // between levels: the card, after a dimension boss the way out (the game waits, without a time limit), then it goes on by itself
   _waehlen() {
     const P = this.P, d = this.d, R = P.regeln;
     if (R.phase === 'ausstieg') {
@@ -327,31 +353,8 @@ export class InfinityLauf extends PlatzLauf {
       const titel = P.plan.hauptboss ? 'Choose a law of this world' : P.plan.flueche ? 'Something looks back at you' : `Level ${P.welle} cleared – choose a card`;
       d.wahlMenue(titel, 'Cards last for this run only.', R.angebot(ICH).map((k) => ({
         w: `${P.welle}:${k.id}`, name: k.name, text: k.text, art: k.vorrat ? 'Supply' : `${RAENGE[k.rang].name} · ${k.gruppe}`, ...this._kartenBild(k) })), this._habe());
-    } else { if (R.phase === 'weg') this._toreAuf(); return; }
+    } else return;
     d.haltMit('gabe');
-  }
-  _toreAuf() {
-    const P = this.P, d = this.d, L = P.regeln.wahlWege, k = d.spieler.k, orte = [];
-    // free places you can walk to, those in sight and ahead of you first; shut in somewhere: out into the street
-    const gier = d.spieler.gier || 0, vorn = (q) => Math.abs(Math.atan2(Math.sin(Math.atan2(k.x - q.x, k.z - q.z) - gier), Math.cos(Math.atan2(k.x - q.x, k.z - q.z) - gier)));
-    let W = erreichbar(d.raum, k, d.gefecht.extra);
-    if (W.length < 12) { const q = d.gefecht.plaetze(1, d.mitte, 2, 14)[0]; if (q && d.versetze) { d.versetze(q.x, 0.1, q.z); W = erreichbar(d.raum, k, d.gefecht.extra); } }
-    const sieht = (q) => [0.35, 1.3].every((h) => d.raum.sicht(k.x, k.y + h, k.z, q.x, q.y + h, q.z, d.gefecht.extra)), wert = (q) => (sieht(q) ? 0 : 40) + (vorn(q) > 1 ? 12 : 0) + Math.abs(Math.hypot(q.x - k.x, q.z - k.z) - 9);
-    const F = W.filter((q) => q.y < 2 && Math.hypot(q.x - k.x, q.z - k.z) > 5).map((q) => [wert(q), q]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
-    if (F.length < L.length) F.push(...d.gefecht.plaetze(24, d.mitte, 4, 17));
-    for (const abstand of [6, 4, 0]) for (const q of F) if (orte.length < L.length && !orte.includes(q) && orte.every((o) => Math.hypot(o.x - q.x, o.z - q.z) >= abstand)) orte.push(q);
-    while (orte.length < L.length) orte.push({ x: d.mitte[0] + 9, z: d.mitte[1] + 5 * orte.length });
-    P.tore = L.map((w, i) => { const v = vorschau(w); return { x: orte[i].x, z: orte[i].z, farbe: PORTALE[w.farbe].farbe, gefahr: v.gefahr, raum: v.name === '???' ? null : w.raum, zeilen: [v.art, v.name, v.lohn] }; });
-    P.pause = 1e9; d.bild.portale(P.tore); this.K.superkraft(); this.A.ziel('Choose a portal and step through');
-  }
-  _tore() {
-    const P = this.P, d = this.d, k = d.spieler.k, i = P.tore.findIndex((t) => Math.hypot(t.x - k.x, t.z - k.z) < 1.7 && k.y < 4);
-    if (i < 0) {   // the portal you look at tells what it is
-      const g = d.spieler.gier || 0, b = P.tore.map((t) => [Math.abs(Math.atan2(Math.sin(Math.atan2(k.x - t.x, k.z - t.z) - g), Math.cos(Math.atan2(k.x - t.x, k.z - t.z) - g))), t]).sort((a, c) => a[0] - c[0])[0];
-      this.A.ziel(b[0] < 0.22 ? b[1].zeilen.join(' · ') : 'Choose a portal and step through'); return;
-    }
-    if (!P.regeln.nimmWeg(i)) return;
-    const t = P.tore[i]; P.tore = null; P.pause = 2.2; d.bild.portale([]); d.zone(t.x, t.z, 4, [0.8, 0.6, 1.4]); this.K.superBereit(); this.Z(0.3); this.A.ziel('');
   }
   // a button of the choice menu ('level:answer'). True while the game has to stay halted.
   antwort(w) {
@@ -360,9 +363,8 @@ export class InfinityLauf extends PlatzLauf {
     const [e, was] = String(w).split(':'), R = P.regeln;
     if (P.stand) return +e === P.welle ? this._handel(was) : true;
     if (R.phase === 'ausstieg') {
-      if (!R.entscheide(ICH, was === 'raus', +e)) return true;
-      if (R.phase === 'ende') { if (R.belohne(ICH)) P.s.dazu(P.bonus = ausstiegBonus(P.s.punkte, R.bosse)); this._schluss(true); return true; }
-      this._waehlen(); return false;
+      if (+e !== P.welle) return true;
+      return this.ausstieg(was === 'raus');
     }
     const phase = R.phase, k = R.waehle(ICH, was, +e);
     if (!k) return phase === 'auswahl' || phase === 'ende';
@@ -374,9 +376,18 @@ export class InfinityLauf extends PlatzLauf {
     this._waehlen();
     return R.phase === 'ausstieg';
   }
+  // extract or go deeper; online the answer waits for the other one (raus undefined: theirs has come in). True: stay halted
+  ausstieg(raus) {
+    const P = this.P, R = P.regeln; if (R.phase !== 'ausstieg') return false;
+    if (this.kp) { raus = this.kp.entscheide(raus); if (raus === null) return false; }
+    if (!R.entscheide(ICH, raus, P.welle)) return true;
+    if (R.phase === 'ende') { if (R.belohne(ICH)) P.s.dazu(P.bonus = ausstiegBonus(P.s.punkte, R.bosse)); this._schluss(true); return true; }
+    if (!this.kp) this._waehlen(); return false;
+  }
   _genommen(k) { this._boni(); this.d.bild.karte && this.d.bild.karte(k); if (k.b.leben) this.H(k.b.leben / this.P.s.mass); if (k.b.magazin) this.d.vollesMagazin(); if (k.gesetz) this.A.banner(k.name, k.text, 3.5, 'rot'); else if (k.fluch) this.A.banner(k.name, k.preis, 3, 'rot'); }
   nimm() {}        // the plaza's own upgrades do not exist here
   vomGast() {}
+  nachricht(m) { if (this.kp) this.kp.nachricht(m); }
 
   // --- what the cards do in the fight
   // a rifle round hit robot g. praezise: head or core, prall: it had bounced before
@@ -412,6 +423,9 @@ export class InfinityLauf extends PlatzLauf {
   }
   ereignis(e) {
     const P = this.P, M = P.raum, d = this.d;
+    if (this.kp && this.kp.teilen) { this.kp.ohne(() => this.ereignis(e)); return; }
+    if (e.partner && e.ding && e.ding.art !== 'aether') return;
+    if (e.typ === 'gesammelt' && e.ding.art === 'aether' && this.kp && this.kp.gast) { this._scherben(1); return; }
     if (e.typ === 'gesammelt' && e.ding.art === 'aether' && M && M.stuecke) {
       const q = M.stuecke.find((x) => x.id === e.ding.id);
       if (q && !q.weg) { q.weg = true; M.da++; this._scherben(1); P.markeUhr = 0; this.K.marker(true); this.A.hinweis(`Core ${M.da} / ${M.alle}`, 1.2); }
@@ -425,6 +439,7 @@ export class InfinityLauf extends PlatzLauf {
     if (e.typ === 'treffer') P.chronik.aua(e, d.gefecht.schlacht.gegner, M && M.kampf ? M.kampf.B.name : '', P.plan && P.plan.aufgabe, M && M.kampf && M.kampf.g, M && M.kampf && M.kampf.wer);
     if (e.typ !== 'tot') { super.ereignis(e); return; }
     if (e.g.stumm) return;
+    if (e.g.fernTot) { P.wunder.tot(e.g, P.welle, 'marken'); return; }   // the partner's kill: their points
     super.ereignis(e);
     this._scherben(e.g.a.schwarm ? 0.15 : e.g.elite ? 6 : e.g.marken && e.g.marken.length ? 1.2 : 0.6);
     const S = P.stat; S.serie++; S.serieUhr = 1.5; if (S.serie > (S.besteSerie || 0)) { S.besteSerie = S.serie; P.chronik.serie(S.serie, P.welle); }
@@ -432,16 +447,16 @@ export class InfinityLauf extends PlatzLauf {
     if (P.s.b.hund && e.g.brand > 0 && P.wunder.knall(e.g.k.x, e.g.k.y, e.g.k.z, 3.6, 90 * this.faktor)) for (const o of d.gefecht.schlacht.gegner) if (o.leben > 0 && Math.hypot(o.k.x - e.g.k.x, o.k.z - e.g.k.z) < 4.5) d.gefecht.schlacht.zuende(o, 3);
     this._ewig(0.3);
     if (P.s.b.glutherz && d.brenner.weiss && P.glutPlus < 6) { P.glutPlus += P.s.b.glutherz; d.brenner.weissUhr += P.s.b.glutherz; }
-    P.wunder.tot(e.g, P.welle);
+    P.wunder.tot(e.g, P.welle, this.kp && this.kp.gast ? 'gesetze' : '');
   }
 
-  bossBild() { const M = this.P && this.P.raum; return M && M.kampf ? M.kampf.anzeige() : null; }
+  bossBild() { if (this.kp && this.kp.gast) return this.P && this.P.laeuft ? this.kp.hd.b || null : null; const M = this.P && this.P.raum; return M && M.kampf ? M.kampf.anzeige() : null; }
   // every hit the hero landed this frame (gegner.js, zahlen)
   hiebe(L) { const P = this.P; if (P && P.chronik) for (const t of L) if (t.w > P.chronik.hieb) P.chronik.schlag(t.w, P.raum && P.raum.kampf && P.raum.kampf.g === t.g ? P.raum.kampf.B.name : GEGNER_NAMEN[t.g.typ] || GEGNER_NAMEN[t.g.art] || 'robot', P.welle, P.raum && P.raum.kampf && P.raum.kampf.g === t.g ? { boss: P.raum.kampf.wer } : t.g.typ || t.g.art); }
   // the hero goes down: the last picture
 gefallen() {
     const P = this.P; if (!P) return; const C = P.chronik; C.merk('ende', 'FALLEN', (C.von || 'THE FRACTURE').toUpperCase(), P.welle, { gegner: C.vonWem ? [C.vonWem] : [] });
-    if (P.s.extra <= 0 && this.d.studio) this._fotos();   // no life left: the camera team has the slow motion to work in
+    if (P.s.extra <= 0 && this.d.studio && !this.kp) this._fotos();   // no life left: the camera team has the slow motion to work in
   }
   // where the hero stands and who is near him, for the staged pictures; rooms on the railway are told on the street below
   _lage() {
@@ -453,8 +468,10 @@ gefallen() {
   _fotos() { const P = this.P; P.panels = this._panels(); P.panels.forEach((p, i) => { p.form = form(P.panels.length, i); }); const St = this.d.studio(); if (St) St.plane(P.panels.filter((p) => p.art !== 'fund')); }
   ende() {
     const P = this.P;
-    if (P.s.aufstehen()) return false;
-    if (P.regeln.zurueck(ICH)) { P.panels = null; P.chronik.m.delete('ende'); this.A.banner('Law of Rebirth', 'Not in this dimension', 3, 'blau'); return false; }
+    const liegt = this.kp && this.kp.liegt;
+    if (!liegt && P.s.aufstehen()) return false;
+    if (!liegt && P.regeln.zurueck(ICH)) { P.panels = null; P.chronik.m.delete('ende'); this.A.banner('Law of Rebirth', 'Not in this dimension', 3, 'blau'); return false; }
+    if (this.kp) { const r = this.kp.gefallen(); if (r !== null) return r; }   // online: lies there until the partner helps or the level is won
     P.regeln.verloren();
     this._schluss(false);
     return true;
@@ -474,7 +491,7 @@ gefallen() {
       fluch: Object.keys(ich.stufen).filter((id) => ich.stufen[id] > 0 && karte(id) && karte(id).fluch).length + F.size, funde: P.stat.neu.length, neu, stufen: ich.stufen, fusionen: [...P.fus], paare: buende(ich.stufen), panels: P.panels, datum: Date.now() });
     d.menue.ende({
       ausgabe: A2,
-      titel: raus ? 'Extracted' : 'Fallen', wort: 'Level', welle: P.welle, punkte: s.punkte, roboter: s.roboter, rekord, bestWelle: Math.max(P.rekord, P.welle), bestPunkte: Math.max(P.best, s.punkte), nochmal: 'infinity',
+      titel: raus ? 'Extracted' : 'Fallen', wort: 'Level', welle: P.welle, punkte: s.punkte, roboter: s.roboter, rekord, bestWelle: Math.max(P.rekord, P.welle), bestPunkte: Math.max(P.best, s.punkte), nochmal: this.kp && this.kp.gast ? '' : 'infinity',
       mehr: [...(raus ? [['Extraction', `+${en(P.bonus)}`]] : []), ['Bosses', R.bosse], ['Best combo', s.besteCombo], ['Time', `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`], ['Seed', R.seed]],
       werte: { combo: s.besteCombo, kopf: s.kopf || 0, bosse: Array.isArray(R.bosse) ? R.bosse.length : R.bosse, sekunden: t, raus },
       gaben: [...Object.keys(ich.stufen).map((id) => karte(id).name + (ich.stufen[id] > 1 ? ` ×${ich.stufen[id]}` : '')), ...ich.opfer.map((id) => `Sacrifice: ${opfer(id).name}`)],
@@ -487,10 +504,12 @@ gefallen() {
     super._hud(lebend);
     const bald = P.welle + 5 - P.welle % 5, W = P.laeuft && pl && pl.verdreht ? 'Twisted' : P.dunkel ? 'Blackout' : '';
     this.d.anzeige.lauf({ boss: P.laeuft && P.welle % 5 === 0 ? '' : bald, aether: this.ich.scherben, anomalie: W, uhr: P.laeuft && M ? this._uhr(M, pl) : null }, P.reihe);
-    if (P.tore || (!P.laeuft && P.pause > 100)) { this.A.welle(`Level ${P.welle} · cleared`, 'Step through a portal'); return; }
+    if (this.kp && !P.laeuft && (this.kp.gast || this.kp.zeigt)) { this.A.welle(P.welle ? `Level ${P.welle}` : 'Fracture', 'Waiting for your partner'); return; }
     if (!P.laeuft || !M) { this.A.welle(P.welle ? `Level ${P.welle}` : 'Fracture', `Level ${P.welle + 1} in ${Math.max(1, Math.ceil(P.pause))} s${P.rekord ? ` · best: level ${P.rekord}` : ''}`); return; }
     let rest = null; const s = (x) => Math.max(0, Math.ceil(x));
-    if (M.kampf) rest = M.kampf.B.tipp;
+    if (this.kp && M.zu) rest = 'Waiting for your partner';
+    else if (this.kp && this.kp.gast && !pl.ruhig) rest = this.kp.hd.r || pl.text;
+    else if (M.kampf) rest = M.kampf.B.tipp;
     else if (M.regelwerk) rest = M.regelwerk.text(M, pl, lebend);
     else if (M.art === 'halten' && M.offen) rest = M.drin ? `Signal ${Math.floor(M.t)} / ${pl.halten} s` : 'Get into the marked zone!';
     else if (M.art === 'ueberleben' && M.offen) rest = 'Survive';
@@ -501,8 +520,8 @@ gefallen() {
     else if (pl.ruhig) rest = 'No robots here';
     else if (P.bake) rest = 'Destroy the beacon!';
     else rest = lebend === 1 && !P.drops.length ? '1 robot left' : `${P.drops.reduce((a, x) => a + x.length, 0) + lebend} robots left`;
-    this.A.welle(`Level ${P.welle} · ${pl.name}`, rest);
+    this.rest = rest; this.A.welle(`Level ${P.welle} · ${pl.name}`, rest);
   }
   // seconds left, only where the clock decides
-  _uhr(M, pl) { if (M.frist > 0) return M.frist; return ['ueberleben', 'verteidigen', 'schatz'].includes(M.art) && (M.offen || M.art === 'schatz') && pl.dauer ? Math.max(0, pl.dauer - this.P.t) : null; }
+  _uhr(M, pl) { if (this.kp && this.kp.gast && !pl.ruhig) return this.kp.hd.u ?? null; if (M.frist > 0) return M.frist; return ['ueberleben', 'verteidigen', 'schatz'].includes(M.art) && (M.offen || M.art === 'schatz') && pl.dauer ? Math.max(0, pl.dauer - this.P.t) : null; }
 }

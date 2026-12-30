@@ -22,7 +22,7 @@ PANTHEON ist ein Open-World-Hero-Shooter im Browser. Sieben Sekunden haben Brook
 ## Grenzen
 - Keine Fahrzeuge zum Einsteigen oder Steuern, bis auf Weiteres (Justin, 13:38). Züge sind die Ausnahme: Man soll sie betreten und auf ihnen kämpfen (15:51).
 - Keine neuen Viertel, die Karte bleibt 800 × 800 m.
-- Koop kommt später.
+- Koop gibt es für zwei in Infinity (Justin, 16:48). In den Missionen kommt er später.
 
 ## Ausführliche Vorgaben
 [Open-World-Konzept](../open-world-konzept.md), [Spieldesign](../spieldesign.md), [Prioritäten](../prioritaeten.md), [Spielgefühl und Oberfläche](../spielgefuehl-und-oberflaeche.md), [Qualitätsziel](../qualitaetsziel.md). Report und Anweisungen beschreiben das ursprüngliche Ziel; wo sie abweichen, gilt Justins neuere Aussage.
