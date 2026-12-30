@@ -63,7 +63,7 @@ def male(K, teile, matnr, mass, n):
     g = ist('sohle'); p = P[g]; F[g] = F[g] * (.92 + .22 * wolke(p, 60, 3, 2))[:, None]; H[g] = wolke(p, 200, 2, 5)
     # ---- Haare: Pinselzüge entlang der Strähne, matter Glanz als gemaltes Band
     g = ist('haar', 'weisshaar'); u, v = par[g].T; ws = ist('weisshaar')[g]; hat = u + v > 0; k = nr[g]; q = np.stack([v * 9 + k * 3.1, u * 1.3 + k * 1.7, k * .37], 1); zug = rausch(q, 3.2, 2) * .6 + rausch(q * np.array([2.7, 1, 1]), 3.2, 4) * .4; band = np.exp(-(((u + .10 * (zug - .5) - .40) / .13) ** 2)) + .45 * np.exp(-(((u - .74) / .07) ** 2)); H[g] = 2.6 * zug * hat
-    c = np.where(ws[:, None], F[g] * (.78 + .34 * zug)[:, None], F[g] * (.78 + .45 * weich(.40, .60, zug))[:, None]); c = mische(c, np.where(ws[:, None], hexf('FFFFFF'), hexf('4A4066')), .60 * weich(.58, .70, band * (.55 + .9 * zug)) * hat); c = np.where(ws[:, None], mische(c, hexf('8E7FB0'), .75 * weich(.40, .05, u + .35 * (zug - .5)) * hat), c); F[g] = c
+    c = np.where(ws[:, None], F[g] * (.78 + .34 * zug)[:, None], F[g] * (.78 + .45 * weich(.40, .60, zug))[:, None]); c = mische(c, np.where(ws[:, None], hexf('FFFFFF'), hexf('463C62')), .42 * weich(.58, .70, band * (.55 + .9 * zug)) * hat); c = np.where(ws[:, None], mische(c, hexf('8E7FB0'), .75 * weich(.40, .05, u + .35 * (zug - .5)) * hat), c); F[g] = c
     # ---- Gesicht und Haut
     g = ist('haut'); F[g], R[g], H[g] = haut(P[g], N[g], ao[g], nr[g], teile, mass, F[g]); g = ist('auge'); F[g], R[g] = augen(P[g], mass)
     # ---- gemeinsame Handschrift: gemaltes Licht mit Pinselkante, violette Schatten, Raster und Schraffur, Tusche in den Falten, warme Lichtkanten
@@ -73,7 +73,7 @@ def male(K, teile, matnr, mass, n):
     an = np.abs(N); q1 = np.where(an[:, 0] > an[:, 1], P[:, 1], P[:, 0]); q2 = np.where(an[:, 2] > .8, P[:, 1], P[:, 2]); a_, b_ = (q1 + q2) * .7071 / .0072, (q1 - q2) * .7071 / .0072; pk = np.hypot(a_ - np.rint(a_), b_ - np.rint(b_)); ton = np.maximum(dunkel * .7, weich(.75, .25, ao)) * weich(.35, .62, wolke(P, 7, 2, 44)); F = mische(F, F * VIO * 1.7, rest * ~haa * .55 * weich(.05, -.05, pk - .40 * np.sqrt(ton)) * (ton > .06))
     sch = q2 + q1 * .72 + .0016 * (rausch(P, 90, 15) - .5) * 2; linie = np.abs(((sch / .0085) % 1) - .5) < .10 + .10 * (rausch(P, 60, 16) - .5); F = mische(F, F * VIO * 1.3, rest * ~haa * .55 * linie * weich(.45, .15, ao))
     F = mische(F, F * TUSCHE * 1.6, rest * .85 * tief * weich(.30, .55, rausch(P, 26, 17) + .15)); F = mische(F, np.where(pap[:, None], hexf('FFFBF2'), np.clip(F * 1.7 + np.array([.10, .06, .07]), 0, 1)), rest * .70 * kante * weich(.30, .50, rausch(P, 34, 18) + .1)); R = R + .05 * rest * pin
-    farbe = np.zeros((n, n, 3), np.float32); orm = np.ones((n, n, 3), np.float32); hoch = np.zeros((n, n), np.float32); farbe[da] = np.clip(F, 0, 1); orm[da] = np.stack([np.clip(.35 + .65 * weich(.0, .75, ao), 0, 1), np.clip(R, .08, 1), np.clip(E, 0, 1)], 1); hoch[da] = H; return farbe, orm, hoch, da
+    farbe = np.zeros((n, n, 3), np.float32); orm = np.ones((n, n, 3), np.float32); hoch = np.zeros((n, n), np.float32); farbe[da] = np.clip(F, 0, 1); orm[da] = np.stack([np.where(ist('auge'), 1., np.where(ha, .6, .35) + np.where(ha, .4, .65) * weich(.0, .75, ao)), np.clip(R, .08, 1), np.clip(E, 0, 1)], 1); hoch[da] = H; return farbe, orm, hoch, da
 
 
 def haut(P, N, ao, nr, teile, mass, F):
@@ -111,7 +111,7 @@ def augen(P, mass):
     F = np.zeros((len(P), 3)); R = np.full(len(P), .14)
     for s, (c, b, r) in mass['augen'].items():
         g = np.linalg.norm(P - c, axis=1) < r * 1.35; d = P[g] - c; d /= np.linalg.norm(d, axis=1)[:, None]; w = np.arccos(np.clip(d @ b, -1, 1)); o = A3(0, 0, 1); u = np.cross(b, o); u /= np.linalg.norm(u); v = np.cross(u, b); X, Y = d @ u, d @ v; ph = np.arctan2(Y, X); ir = .46; t = w / ir
-        f = np.tile(hexf('E6DDD4'), (len(d), 1)); f = mische(f, hexf('C99A8C'), .6 * weich(.6, 1.25, w)); f = mische(f, hexf('8E7C86'), .65 * weich(.05, .42, Y)); fa = .5 + .5 * np.sin(ph * 34 + 3 * np.sin(ph * 7)); i = mische(np.tile(hexf('6E4524'), (len(d), 1)), hexf('3B2114'), weich(.45, 1.0, t)); i = mische(i, hexf('A87238'), .55 * fa * weich(1., .5, t) * weich(.35, .5, t) * weich(.15, -.3, Y)); i = mische(i, hexf('1E100C'), .7 * weich(-.05, .30, Y)); i = mische(i, hexf('120A0A'), weich(.80, .98, t)); i = mische(i, hexf('060405'), weich(.46, .38, t))
+        f = np.tile(hexf('F4EDE6'), (len(d), 1)); f = mische(f, hexf('C99A8C'), .6 * weich(.6, 1.25, w)); f = mische(f, hexf('A995A8'), .50 * weich(.12, .45, Y)); fa = .5 + .5 * np.sin(ph * 34 + 3 * np.sin(ph * 7)); i = mische(np.tile(hexf('9A5F2E'), (len(d), 1)), hexf('3B2114'), weich(.45, 1.0, t)); i = mische(i, hexf('E0A04A'), .70 * fa * weich(1., .5, t) * weich(.35, .5, t) * weich(.15, -.3, Y)); i = mische(i, hexf('1E100C'), .7 * weich(-.05, .30, Y)); i = mische(i, hexf('120A0A'), weich(.80, .98, t)); i = mische(i, hexf('060405'), weich(.46, .38, t))
         f = mische(f, i, weich(1.05, .96, t)); f = mische(f, np.array([1., .98, .94]), weich(.10, .07, np.hypot(X + .15, Y - .16))); f = mische(f, hexf('D8C6B8'), .7 * weich(.055, .035, np.hypot(X - .14, Y + .15))); F[g] = f
     return F, R
 

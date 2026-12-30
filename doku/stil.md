@@ -1,5 +1,7 @@
 # PANTHEON · Stilregeln
 
+> Bei Widerspruch gilt die neuere [Art Bible](artbible.md) (Justin, 30.12., 13:35). Hier stehen die technischen Bausteine und ihre Anwendung.
+
 Ziel: ein hochwertiger Arcade-Look. **70 % stilisiertes 3D** (runde Kanten, gemalte Verläufe, klare Materialien, weiches Umgebungslicht), **20 % Comic** (Lichtstufen, Raster, farbige Konturen), **10 % Riss-Effekte** (Farbversatz, Verzerrung, Trefferbilder).
 Vorbilder sind Overwatch, dazu Spider-Verse und Valorant. Aufbau und Stimmung kommen vom [Zielbild](bilder/pantheon-brooklyn-zielbild.jpg).
 Die Umgebung bleibt zurückhaltender als Helden, Gegner und Fähigkeiten, damit man diese sofort sieht.

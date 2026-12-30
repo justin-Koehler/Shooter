@@ -37,7 +37,7 @@ def schnitze(k):
 
 
 def koerper(haltung=True):
-    k = Koerper(ziele(), 1.84, beine=1.17, kopf=.965, augen=1.12); schnitze(k)
+    k = Koerper(ziele(), 1.84, beine=1.17, kopf=1.03, augen=1.12); schnitze(k)
     if not haltung: return k
     # Stand: aufrecht und gestreckt, Gewicht leicht auf dem hinteren Bein, Schultern zurück
     k.versatz = A(-.010, .008, -.010); k.dreh('pelvis', 0, -1.2, -3); k.dreh('spine_01', 0, .6, 1); k.dreh('spine_02', 1, .6, 1); k.dreh('spine_03', 1, .6, 1.5); k.dreh('clavicle_l', 0, 0, 3); k.dreh('clavicle_r', 0, 0, -3); k.dreh('neck_01', 1, 0, 0); k.dreh('head', 4, -.8, -2)
