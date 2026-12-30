@@ -74,7 +74,7 @@ Vorgabe: Justin, 30.12., 10:54 (alter Drache: 5 von 10). Nur Aussehen, Bewegung,
 Sechs Stadt-Interaktionen gebaut, aber nur auf `claude/project-thread-7iuucc`. Ideen: [Synergy](../synergy.md).
 
 ## Darstellung in der Ich-Sicht
-Beide Hände falten und werfen im Wechsel (`modelle/ori_hand.glb`, `quelle/orihand.js`), Sen lugt links am Bildrand herein.
+Beide Hände falten und werfen im Wechsel (`modelle/ori_hand.glb`, `quelle/orihand.js`), Sen fliegt am Bildrand um ihn herum und landet links neben dem Ärmel (`quelle/orisen.js`). Bei Q wird das Blatt in sieben Falzen zum Drachen (`quelle/orifaltdrache.js`).
 
 ## Skelett und Griffpunkte
 38 Knochen (`modelle/ori.glb`), darunter `hand_*`, `finger_*`, `spitzen_*`, `daumen_*`, `klinge`, `kranich`, `schwinge_*`, vier `schoss_*` für den Mantel. Mimik: blinzeln, lächeln, ernst, sprechen, staunen.
@@ -83,7 +83,7 @@ Beide Hände falten und werfen im Wechsel (`modelle/ori_hand.glb`, `quelle/oriha
 Ziel 50.000–75.000 Dreiecke. Heute 62.388 nah, 14.960 fern (gemessen, `modelle/ori.glb`).
 
 ## Unverzichtbare Merkmale
-Anzeige an der Figur statt im HUD (Justin, Ich-Sicht): Blattstapel unter der Manschette links = Munition, Flieger am rechten Handrücken = Shift, Wunschpapier links = E, Sens Blattgold = Ultimate, goldene Mittellinie auf steckenden Klingen = Rückruf, Faltanleitung auf Gegnern, die E jetzt falten würde. Bereit ist ein kurzer Impuls, im Kampf sitzt Sen still. Code in `quelle/orianzeige.js`, `orikunst.js`, `orisen.js`, `orifalz.js`.
+Anzeige an der Figur statt im HUD (Justin, Ich-Sicht): Blattstapel unter der Manschette links = Munition, Flieger am rechten Handrücken = Shift, Wunschpapier links = E, Sens Blattgold = Ultimate, goldene Mittellinie auf steckenden Klingen = Rückruf, Faltanleitung auf Gegnern, die E jetzt falten würde. Bereit ist ein kurzer Impuls, im Kampf fliegt Sen engere, seltenere Runden. Code in `quelle/orianzeige.js`, `orikunst.js`, `orisen.js`, `orifalz.js`.
 Weißer Mantel, dunkle Hochsteckfrisur, rote schwebende Formen.
 
 ## Referenzbilder, positiv und negativ

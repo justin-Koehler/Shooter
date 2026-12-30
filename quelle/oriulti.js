@@ -52,13 +52,11 @@ export class Oriulti {
     const L = this.linien = new THREE.InstancedMesh(geo, M, MENGE.linien); this.lArt = new THREE.InstancedBufferAttribute(new Float32Array(MENGE.linien * 4).fill(-99), 4); geo.setAttribute('aArt', this.lArt); L.frustumCulled = false; L.visible = false; welt.add(L);
     const B = this.binden = new THREE.InstancedMesh(form('blatt'), papierStoff({ schein: 0.25 }), MENGE.binden); B.frustumCulled = false; B.visible = false; for (let i = 0; i < MENGE.binden; i++) B.setColorAt(i, _c.set([FARBEN.elfenbein, FARBEN.elfenbein, FARBEN.zinnober][i % 3])); welt.add(B); this.gebunden = new Map();
     const S = this.striche = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ ...STRICHE, uniforms: { uOrt: { value: new THREE.Vector2() }, uStark: { value: 0 }, uBild: { value: 0 }, uSeite: { value: 1.78 } }, transparent: true, depthTest: false, depthWrite: false, toneMapped: false })); S.frustumCulled = false; S.renderOrder = 99; S.visible = false; nah.add(S);
-    // Sen: fliegt voraus und setzt sich am Ende wieder auf die Schulter
-    const rot = papierStoff({ schlag: 9, schein: 0.3 }); rot.color.set(0xff4a36); this.sen = new THREE.Mesh(form('kranich'), rot); this.sen.frustumCulled = false; this.sen.visible = false; nah.add(this.sen);
   }
   get aktiv() { return this.t < 90 || this.endeT < 90 || this.sitzT < 90 || this.flucht.length > 0; }
   beginne(k, gier) { this.t = 0; this.endeT = this.sitzT = 99; this.quelle.set(k.x, k.y, k.z); this.gier = gier; this.flucht.length = 0; this.rot = null; this.frei = 0; this.gebunden.clear(); this.letzte.set(1e6, 0, 0); this.sofort = true; this.linie(k.x, k.y + 0.03, k.z, gier, 11, 2.6, 1, ABLAUF.linien); this.D.U.uSicht.value = 0; this.D.U.uForm.value = 0; }
   ende(D) { this.endeT = 0; this.t = 99; this.frei = 0; this.p.set(D.p.x, D.p.y, D.p.z); this.d.set(D.d.x, D.d.y, D.d.z); this.spur = D.spur.map((q) => ({ x: q.x, y: q.y, z: q.z })); }
-  raeume() { this.t = this.endeT = this.sitzT = 99; this.flucht.length = 0; this.rot = null; this.sturm = 0; this.gebunden.clear(); this.lArt.array.fill(-99); this.lArt.needsUpdate = true; for (const o of [this.D.G, this.linien, this.binden, this.striche, this.sen]) o.visible = false; }
+  raeume() { this.t = this.endeT = this.sitzT = 99; this.flucht.length = 0; this.rot = null; this.sturm = 0; this.gebunden.clear(); this.lArt.array.fill(-99); this.lArt.needsUpdate = true; for (const o of [this.D.G, this.linien, this.binden, this.striche]) o.visible = false; }
   linie(x, y, z, gier, gross, dauer, art, spaeter = 0) { const i = this.linieNr = (this.linieNr + 1) % MENGE.linien; this.linien.setMatrixAt(i, _m.compose(_a.set(x, y, z), _q.setFromAxisAngle(HOCH, gier), _s.set(gross, 1, gross))); this.linien.instanceMatrix.needsUpdate = true; this.lArt.setXYZW(i, this.zeit + spaeter, dauer, art, (i * 0.37) % 1); this.lArt.needsUpdate = true; }
 
   // setz(p, v, g, rot): ein Kranich in dieser Runde. z: Zustand aus oribild.js
@@ -120,15 +118,9 @@ export class Oriulti {
     let n = 0; for (const [g, q] of G) { q.t -= dt; q.an += ((q.t > 0 && g.leben > 0 ? 1 : 0) - q.an) * Math.min(1, 9 * dt); if (q.an < 0.03 && q.t <= 0) { G.delete(g); continue; } if (n + je > MENGE.binden) continue; for (let i = 0; i < je; i++) { const w = this.zeit * 5 + i * 1.257, r = g.a.r + 0.22 + (1 - q.an) * 1.2, y = g.k.y + g.a.h * ((i / je + this.zeit * 0.35) % 1); _q.setFromEuler(_e.set(Math.PI / 2 - 0.2, -w - Math.PI / 2, 0.35, 'YXZ')); B.setMatrixAt(n++, _m.compose(_a.set(g.k.x + Math.cos(w) * r, y, g.k.z + Math.sin(w) * r), _q, _s.set(r * 1.25 * q.an, 1, 0.17 * q.an))); } }
     B.visible = n > 0; B.count = Math.max(1, n); if (n) B.instanceMatrix.needsUpdate = true;
   }
-  // vor der Kamera: der rote Kranich und das Standbild
+  // vor der Kamera: das Standbild. Sen selbst fliegt in orisen.js los und kommt dort zurück
   _vorn(dt, z, t) {
-    this.sen.geometry = form(this.sitzT > 0.5 && this.sitzT < 90 ? 'kranichsitz' : 'kranich');
-    const S = this.sen, A = ABLAUF, m = this.striche.material.uniforms, still = z.drache.an && t >= A.tusche - 0.02 && t < A.frei && z.spieler.wackeln !== false; this.striche.visible = still;
+    const A = ABLAUF, m = this.striche.material.uniforms, still = z.drache.an && t >= A.tusche - 0.02 && t < A.frei && z.spieler.wackeln !== false; this.striche.visible = still;
     if (still) { _a.copy(this.p).project(z.kamera); m.uOrt.value.set(klemm(_a.x, -0.5, 0.5), klemm(_a.y, -0.4, 0.5)); m.uStark.value = 1 - weich((t - A.frei + 0.05) * 20); m.uBild.value = Math.floor(t * 12); m.uSeite.value = z.kamera.aspect || 1.78; }
-    if (z.drache.an && t < 0.85) {   // Sen fliegt als Erste los: von der Schulter vor die Hände und voraus
-      const h = weich(t / 0.4), f = weich((t - 0.3) / 0.5); S.visible = true; S.position.set(-0.52 + 0.52 * h, -0.1 + 0.09 * Math.sin(Math.PI * h) + 0.14 * f, -0.62 - 0.12 * h - 2.6 * f); S.rotation.set(0.1 + 0.3 * f, -0.9 * Math.sin(Math.PI * h), -0.5 * Math.sin(Math.PI * h)); S.scale.setScalar(0.24 * weich(t * 14) * (1 - weich((t - 0.72) * 8)));
-    } else if (this.sitzT < A.sitzt) {   // kommt von oben links, setzt sich auf die Schulter, legt die Flügel an
-      const s = this.sitzT += dt, h = weich(s / 0.55), zu = weich((s - 0.55) * 4), ab = weich((s - A.sitzt + 0.5) * 2), schau = weich((s - 1.1) * 4) * (1 - weich((s - 1.9) * 4)); S.visible = true; S.position.set(-0.62 + 0.28 * h, 0.4 - 0.44 * h + 0.018 * Math.sin(klemm((s - 0.5) * 3) * Math.PI) - 0.3 * ab, -0.72 + 0.16 * h); S.rotation.set(0.5 * (1 - h), -1.25 + 0.9 * schau, 0.12 * Math.sin(s * 2) * zu); S.scale.setScalar(0.2 + 0.05 * zu);
-    } else { S.visible = false; if (this.sitzT < 90) this.sitzT = 99; }
   }
 }

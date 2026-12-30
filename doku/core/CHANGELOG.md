@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Ori** (Justin): Sen fliegt gemächlich am Bildrand um ihn herum, manchmal kurz aus dem Blick, und landet zwischendurch neben dem Ärmel; bei Q entsteht der Drache in sieben einzeln einrastenden Falzen mit Goldlinie und Knick, gleiche Dauer; die neue Sen sitzt auch auf der Schulter der Figur. Für einen Sen-Angriff: `sen.fliegZu(weltpunkt, dauer)`
 - **Oris Anzeige, Runde 2** (Justin: „Die Bildschirmmitte gehört dem Gegner“): Blattstapel unter einer Ledermanschette links, der Flieger faltet sich während der Abklingzeit, bemaltes Wunschpapier für E, Sen neu und ruhig mit Blattgold statt Schachbrett und einem einmaligen Drachenmoment, Faltanleitung auf faltbaren Gegnern, goldene Mittellinie auf steckenden Klingen, „Inspect“ setzt Sen auf die Fingerspitze. Nichts pulsiert mehr; Regeln und Werte unverändert
 - **Oris Anzeige an der Figur** (Justin): Papierstapel in den Ärmeln = Blätter, Flieger am Handrücken = Shift, rotes Blatt zwischen den Fingern = E, steckende Klingen glimmen bei bereitem Rückruf, faltbare Gegner tragen rote Faltlinien, Sen wird golden, wenn SENBAZURU lädt. Regeln und Werte unverändert (`quelle/orianzeige.js`)
 - Funke: Druckluftflaschen, Tragegestell und Axt am Rücken sitzen gerade; die Körperhaltung hatte sie krumm gebogen (`helden_funke.py`, `helden.glb`)

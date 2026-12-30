@@ -20,7 +20,7 @@ export function baueOri(c) {
   if (c.modelle.oriHand) c.modelle.oriHand().then((m) => bild.haende(m && (m.ori_hand || Object.values(m)[0]))).catch((e) => console.warn('ori_hand', e));
   gefecht.bild.falte = (g, o) => bild.an && bild.falz.besiegt(g, o);   // wen Ori besiegt, der faltet sich zusammen
   const S = () => gefecht.schlacht;
-  let faltKuehl = 0, planUhr = 0, zeit = 0, gleitet = false, klein = false, kraniche = [], ruftUhr = 0, bissUhr = 0, summe = 0, warBereit = false, rufVoll = 0, flogVoll = false;
+  let faltKuehl = 0, planUhr = 0, zeit = 0, gleitet = false, klein = false, kraniche = [], ruftUhr = 0, bissUhr = 0, summe = 0, warBereit = false, rufVoll = 0, flogVoll = false, falzNr = 0;
   let sprache = -99, wirft = false; const imFalten = new Map();   // Gegner → Sekunden, seit er gefaltet wird
   const beben = (v, max = 1.2) => { spieler.beben = Math.min(max, spieler.beben + v); };
   const ton = (...a) => { if (klang.ctx) klang._ton(...a); }, stoss = (...a) => { if (klang.ctx) klang._stoss(...a); }, folge = (...a) => { if (klang.ctx) klang._folge(...a); };
@@ -212,6 +212,7 @@ export function baueOri(c) {
     bild(dt) {
       blick(); const a = gefecht.anvisiert(_o, _d, 90, 0.03);
       bild.schritt(dt, { kamera, spieler, raum, extra: gefecht.extra, mag, falten, klingen, flug, faltE: 1 - faltKuehl / ORI.falten.abklingen, gleitet, drache, junge, kraniche, imFalten, bilder: gefecht.bild.bilder, gegner: S().gegner, rueckruf: ruftUhr, feuer: wirft, blickG: a && a.g, ego: c.wahl && c.wahl('flugsicht') === 'ego', wasser, baeume: drache.an ? alleBaeume() : null });
+      if (bild.H.falzNr !== falzNr) { falzNr = bild.H.falzNr; if (falzNr > 0 && falzNr < 8) papier.knick(1 + falzNr % 3); }   // Q: every fold of the dragon snaps
       if (bild.ulti.sturm > 0) WIND.value += dt * 3.5 * bild.ulti.sturm;   // Markisen und Laub flattern im Fahrtwind
     },
     anzeige() {

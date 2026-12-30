@@ -24,7 +24,7 @@ export const malstoff = (map, mehr = {}) => new THREE.MeshStandardMaterial({ map
 // Papier aus Vielecken: jede Falz teilt sie an einer Linie und dreht eine Seite hoch. Falzen laufen nacheinander.
 // falze: { p, r: Punkt und Richtung [x, z], w: Winkel }; die Seite rechts der umgekehrten Richtung klappt hoch
 export class Falzpapier {
-  constructor(ecken, falze) {
+  constructor(ecken, falze, bildort = (x, z, seite) => [(x + 0.5) * 0.49 + 0.005 + (seite ? 0.5 : 0), 0.5 - z]) {
     this.falze = falze; let V = [{ p: ecken, u: ecken, zug: [] }];
     falze.forEach((f, k) => {
       const N = [], d = (q) => (q[0] - f.p[0]) * f.r[1] - (q[1] - f.p[1]) * f.r[0];
@@ -35,15 +35,26 @@ export class Falzpapier {
       }
       V = N;
     });
-    const D = this.ecken = [], uv = []; for (const v of V) for (let i = 1; i < v.u.length - 1; i++) for (const seite of [0, 1]) for (const e of seite ? [0, i, i + 1] : [0, i + 1, i]) { const [x, z] = v.u[e]; D.push({ x, z, zug: v.zug }); uv.push((x + 0.5) * 0.49 + 0.005 + (seite ? 0.5 : 0), 0.5 - z); }
+    this.stuecke = V; const D = this.ecken = [], uv = []; for (const v of V) for (let i = 1; i < v.u.length - 1; i++) for (const seite of [0, 1]) for (const e of seite ? [0, i, i + 1] : [0, i + 1, i]) { const [x, z] = v.u[e]; D.push({ x, z, zug: v.zug }); uv.push(...bildort(x, z, seite)); }
     this.geo = new THREE.BufferGeometry(); this.geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(D.length * 3), 3)); this.geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(D.length * 3), 3)); this.geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); this.falte(falze.map(() => 0));
   }
+  // q aus der flachen Lage an seinen gefalteten Ort; zug: welche Falzen ihn bewegen. zu: Falz, vor der ein Umschlag geschlossen bleibt, auch wenn er sonst (t.offen) wieder aufgeht
+  _lege(q, zug, t) { for (const k of zug) { const f = this.falze[k], u = f.zu && zug.includes(f.zu) ? Math.min(1, t[k] / (t.offen || 1)) : t[k]; q.x -= f.p[0]; q.z -= f.p[1]; q.applyAxisAngle(_a.set(f.r[0], 0, f.r[1]).normalize(), f.w * u); q.x += f.p[0]; q.z += f.p[1]; if (Math.abs(f.w) > 2.5) q.y += 0.007 * Math.min(1, t[k] * 1.5); } return q; }
+  // ein Punkt nahe der Mittellinie (Hörner, Kamm): nur die Falzen quer dazu bewegen ihn
+  lege(q, t) { return this._lege(q, this.falze.map((f, k) => k).filter((k) => { const f = this.falze[k]; return f.r[1] === 0 && (q.z - f.p[1]) * f.r[0] < 0; }), t); }
   // t: je Falz 0 (offen) bis 1 (gefaltet)
-  falte(t) {
-    const P = this.geo.attributes.position.array, q = _v, a = _a;
-    this.ecken.forEach((e, i) => { q.set(e.x, 0, e.z); for (const k of e.zug) { const f = this.falze[k]; q.x -= f.p[0]; q.z -= f.p[1]; q.applyAxisAngle(a.set(f.r[0], 0, f.r[1]).normalize(), f.w * t[k]); q.x += f.p[0]; q.z += f.p[1]; if (Math.abs(f.w) > 2.5) q.y += 0.007 * Math.min(1, t[k] * 1.5); } P.set([q.x, q.y, q.z], i * 3); });
-    this.geo.attributes.position.needsUpdate = true; this.geo.computeVertexNormals();
+  falte(t) { const P = this.geo.attributes.position.array; this.ecken.forEach((e, i) => { this._lege(_v.set(e.x, 0, e.z), e.zug, t).toArray(P, i * 3); }); this.t = t; this.geo.attributes.position.needsUpdate = true; this.geo.computeVertexNormals(); }
+  // schmale Streifen entlang jeder Falz (für goldene Linien): { geo, ecken, falz }
+  naehte(breit) {
+    const E = [], K = [];
+    for (const v of this.stuecke) {
+      const m = v.u.reduce((a, q) => [a[0] + q[0] / v.u.length, a[1] + q[1] / v.u.length], [0, 0]), R = v.u.map((q) => [...q]), an = v.u.map(() => []);
+      this.falze.forEach((f, k) => { const l = Math.hypot(...f.r); R.forEach((q, i) => { if (Math.abs((q[0] - f.p[0]) * f.r[1] - (q[1] - f.p[1]) * f.r[0]) / l < 1e-4) an[i].push(k); }); if (v.zug.includes(k) && Math.abs(f.w) > 2.5) R.forEach((q) => { const t = ((q[0] - f.p[0]) * f.r[0] + (q[1] - f.p[1]) * f.r[1]) / l ** 2; q[0] = 2 * (f.p[0] + f.r[0] * t) - q[0]; q[1] = 2 * (f.p[1] + f.r[1] * t) - q[1]; }); });
+      v.u.forEach((a, i) => { const j = (i + 1) % v.u.length, b = v.u[j]; for (const k of an[i]) if (an[j].includes(k)) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; let n = [-(b[1] - a[1]) / l * breit, (b[0] - a[0]) / l * breit]; if ((m[0] - a[0]) * n[0] + (m[1] - a[1]) * n[1] < 0) n = [-n[0], -n[1]]; const c = [b[0] + n[0], b[1] + n[1]], d = [a[0] + n[0], a[1] + n[1]]; for (const q of [a, b, c, a, c, d]) { E.push({ x: q[0], z: q[1], zug: v.zug }); K.push(k); } } });
+    }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(E.length * 3), 3)); geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(E.length * 4), 4)); return { geo, E, K };
   }
+  naehteSetze(N, hell) { const P = N.geo.attributes.position.array, C = N.geo.attributes.color.array; N.E.forEach((e, i) => { this._lege(_v.set(e.x, 0, e.z), e.zug, this.t).toArray(P, i * 3); C[i * 4] = 1.25; C[i * 4 + 1] = 0.76; C[i * 4 + 2] = 0.24; C[i * 4 + 3] = hell[N.K[i]]; }); N.geo.attributes.position.needsUpdate = N.geo.attributes.color.needsUpdate = true; }
 }
 const _v = new THREE.Vector3(), _a = new THREE.Vector3();
 

@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { alsObjekt } from './modelle.js';
 import { Faltding } from './orifaltung.js';
+import { Faltdrache, SCHRITTE, schrittNr } from './orifaltdrache.js';
 import { form, papierStoff, WEISS, CREME, ROT, DUNKELROT } from './oripapier.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), weich = (x) => { x = klemm(x); return x * x * (3 - 2 * x); }, ab = (x, a, b) => weich((x - a) / (b - a));
@@ -63,6 +64,12 @@ const GESTEN = {
   drache: { r: [[0, ...GREIF], [0.16, ...HALT], [0.25, ...UEBER], [0.33, ...HALT], [0.45, ...DRUCK], [0.62, ...ZUG], [0.78, ...AUF], [1, ...WEIT]], l: [[0, ...ARM], [0.16, ...HALT], [0.26, ...HALT], [0.35, ...UEBER], [0.45, ...DRUCK], [0.62, ...ZUG], [0.78, ...AUF], [1, ...WEIT]], blatt: [0.02, 0.15], ecken: [0.17, 0.26, 0.27, 0.36], flanken: [0.38, 0.48], ding: 0.49, los: 0.76, mass: 2.1 },
   flieger: { r: [[0, ...HALT], [0.3, ...UEBER], [0.6, ...DRUCK], [1, ...AUF]], l: [[0, ...HALT], [0.3, ...UEBER], [0.6, ...DRUCK], [1, ...AUF]], blatt: [0, 0.12], ecken: [0.1, 0.38, 0.1, 0.38], flanken: [0.36, 0.64], ding: 9, los: 0.78, mass: 1.9 },
 };
+// Drache: Blatt halten, über die Mitte klappen, Ecken einschlagen, umschlagen, Hals und Kopf hochziehen, Flügel auf, Schwanz ziehen, loslassen
+const WEITG = [0.245, -0.19, -0.5, 0.55, 0.4, -1.5, 'griff'], MITTE = [0.13, -0.165, -0.5, 0.4, 0.7, -1.0, 'griff'], ZIEH = [0.16, -0.12, -0.53, 0.7, 0.55, -1.2, 'griff'], ENG = [0.14, -0.2, -0.5, 0.5, 0.55, -1.2, 'griff'];
+const DRACHE = {
+  r: [[0, ...GREIF], [0.09, ...WEITG], [0.14, ...MITTE], [0.2, ...WEITG], [0.27, ...MITTE], [0.32, ...WEITG], [0.39, ...ENG], [0.44, ...WEITG], [0.5, ...ZIEH], [0.55, ...ENG], [0.61, ...ZIEH], [0.66, ...ENG], [0.72, ...WEITG], [0.78, ...ENG], [0.86, ...WEITG], [1, ...WEIT]],
+  l: [[0, ...ARM], [0.09, ...WEITG], [0.2, ...WEITG], [0.29, ...MITTE], [0.33, ...WEITG], [0.4, ...ENG], [0.55, ...ENG], [0.66, ...ENG], [0.72, ...WEITG], [0.86, ...WEITG], [1, ...WEIT]],
+};
 const FOLGE = ['daumen', 'dreher', 'daumen', 'zwei'];
 
 export class Orihand {
@@ -78,7 +85,7 @@ export class Orihand {
     // Fächer aus Klingen, Stapel beim Nachladen, das große Blatt und das Ding, das aus ihm wird
     this.faecher = new THREE.InstancedMesh(form('klinge'), papierStoff({ schein: 0.2 }), zahl); this.faecher.instanceMatrix.setUsage(THREE.DynamicDrawUsage); nah.add(this.faecher);
     this.gross = new Faltblatt(); const SG = this.stoffG = papierStoff({ schein: 0.2 }); SG.side = THREE.FrontSide; this.stapel = [0, 1, 2, 3, 4].map((i) => { const m = this.gross.netz(SG, i === 0); nah.add(m); return m; });
-    this.ding = new Faltding(true); this.ding.netz.visible = false; nah.add(this.ding.netz);
+    this.ding = new Faltding(true); this.ding.netz.visible = false; nah.add(this.ding.netz); this.drache = new Faltdrache(); this.drache.netz.visible = false; nah.add(this.drache.netz);
   }
   lade(teile, stoff) {
     if (!teile || this.hand.r.formen) return;
@@ -94,13 +101,13 @@ export class Orihand {
 
   // z: { feuer, laden: −1 | 0..1, rueck: 0..1, ulti, lauf: 0..1, schritt, weg: 0..1 (Papierflieger), zahl }
   schritt(dt, z) {
-    const t = (this.t += dt), H = this.hand, G = this.geste; if (G && (G.t += dt) >= G.sek) this.geste = null; const q = this.geste ? G.t / G.sek : -1, lad = z.laden, wirft = !this.geste && lad < 0 && !z.ulti;
+    if (!this.geste || this.geste.art !== 'drache') this.drache.netz.visible = false; const t = (this.t += dt), H = this.hand, G = this.geste; if (G && (G.t += dt) >= G.sek) this.geste = null; const q = this.geste ? G.t / G.sek : -1, lad = z.laden, wirft = !this.geste && lad < 0 && !z.ulti;
     for (const s of ['r', 'l']) { const g = H[s]; g.u += dt; g.p = Math.min(1, g.p + dt / (z.feuer ? FEUER : RUHIG)); if (!wirft && g.p < 1) g.p = Math.min(1, g.p + dt * 3); spur(g.art === 'dreher' ? DREHER : WURF, g.p, g); }
     if (z.rueck > 0 && wirft) { const f = Math.sin(klemm(z.rueck) * Math.PI), g = H.r; g.z = [0.21, -0.185 + 0.07 * f, -0.47 - 0.08 * f, 0.42 + 0.6 * f, 0.15, -1.1 + 0.8 * f]; g.pose = z.rueck > 0.5 ? 'offen' : 'griff'; }
     if (z.ulti && !this.geste) { const w = Math.sin(t * 2.2) * 0.02; for (const s of ['r', 'l']) { H[s].z = [0.27, -0.2 + w * H[s].w, -0.5, 0.85, 0.05, -0.35]; H[s].pose = 'offen'; } }
     // links ein Stück weiter ins Bild: Manschette und Stapel bleiben lesbar; „Inspect“: der rechte Zeigefinger wird zum Landeplatz
     if (lad < 0 && !this.geste && !z.ulti) { H.l.z[1] += 0.03; H.l.z[2] -= 0.05; if (z.schau) { H.r.z = [0.13, -0.17, -0.5, 0.5, 0.5, -0.35]; H.r.pose = 'wurf'; } }
-    if (lad >= 0) this._laden(lad); else if (this.geste) this._gesten(q); else { this.ding.netz.visible = false; for (const m of this.stapel) m.visible = false; }
+    if (lad >= 0) this._laden(lad); else if (this.geste) this._gesten(q); else { this.falzNr = 0; this.ding.netz.visible = false; for (const m of this.stapel) m.visible = false; }
     this._stelle(dt, z, this.geste || lad >= 0 ? 26 : 32); this._blaetter(wirft && !(z.rueck > 0)); if (z.schau) for (const m of H.r.blatt) m.visible = false; this._faecher(z, lad);
   }
   _stelle(dt, z, schnell) {
@@ -127,7 +134,14 @@ _gross(n, p, m, dreh, neig = 0.55) { this.stapel.forEach((b, i) => { b.visible =
     // erst in der rechten Hand, dann zwischen beiden
     _a.set(-0.025, -0.1, -0.13).applyQuaternion(R.quaternion).add(R.position); _s.set(0, -0.1, -0.5); _a.lerp(_s, mitte); this.gross.falte(ab(u, 0.42, 0.5), ab(u, 0.44, 0.52), ab(u, 0.52, 0.6), ab(u, 0.52, 0.6), ab(u, 0.59, 0.66), 0.6 * (1 - mitte)); this._gross(u > 0.1 && u < 0.67 ? 5 : 0, _a, 1.15 + 0.35 * zieh, 1.1 * (1 - mitte));
   }
+  // Q: der Drache entsteht in einzelnen Falzen; die Hände greifen zu jeder um. falzNr: laufender Schritt (für das Geräusch)
+  _drache(q) {
+    for (const s of ['r', 'l']) spur(DRACHE[s], q, this.hand[s]); this.ding.netz.visible = false; for (const m of this.stapel) m.visible = false; this.falzNr = schrittNr(q); this.drache.setze(q);
+    const da = ab(q, 0, 0.08), los = ab(q, 0.87, 1), n = this.drache.netz, tief = ab(q, 0.42, 0.62), ruck = Math.sin(Math.PI * ab((q - SCHRITTE[this.falzNr][1]) / (SCHRITTE[this.falzNr][2] - SCHRITTE[this.falzNr][1]), 0.3, 0.9)); n.visible = true;
+    n.position.set(-0.2 * (1 - da), -0.135 - 0.06 * (1 - da) - 0.012 * tief - 0.004 * ruck + 0.2 * los, -0.58 + 0.06 * (1 - da) - 0.6 * los); n.rotation.set(0.75 - 0.5 * tief - 0.1 * los, 0.8 * (1 - da) + 1.7 * tief * (1 - 0.8 * los), 0, 'YXZ'); n.scale.setScalar(0.27 * (0.35 + 0.65 * da) * (1 + 0.9 * los) * (1 - ab(q, 0.965, 1)) + 0.0001);
+  }
   _gesten(q) {
+    if (this.geste.art === 'drache') return this._drache(q);
     const K = GESTEN[this.geste.art] || GESTEN.kranich, art = this.geste.art, [e1, e2, e3, e4] = K.ecken, da = ab(q, ...K.blatt), los = ab(q, K.los, 1), D = this.ding.netz, wird = q >= K.ding; for (const s of ['r', 'l']) spur(K[s], q, this.hand[s]);
     const aus = art === 'flieger' ? 0 : 1 - da; _a.set(-0.24 * aus, -0.125 - 0.06 * aus + 0.02 * los, -0.53 + 0.09 * aus - 0.5 * los * (art === 'flieger')); const weg = ab(q, K.ding - 0.03, K.ding + 0.03);   // Blatt dreht sich klein, der Kranich dreht sich groß
     this.gross.falte(ab(q, e1, e2), ab(q, e3, e4), ab(q, ...K.flanken), ab(q, ...K.flanken), ab(q, K.flanken[1] - 0.06, K.flanken[1] + 0.02), 1 - ab(q, e1, e2)); this._gross(weg >= 1 ? 0 : 1, _a, K.mass * (0.5 + 0.5 * da) * (1 - 0.25 * ab(q, K.flanken[1], K.flanken[1] + 0.05)) * (1 - 0.9 * weg), 1.1 * aus + 3 * weg, 0.6 - 0.45 * los);

@@ -1,5 +1,6 @@
-// Sen, Oris Kranich, in der Ich-Sicht: sitzt ruhig links auf dem Ärmel. Mit SENBAZURU läuft Blattgold wie Tinte an ihren Falzen
-// entlang; ist es voll, breitet sie einmal die Flügel aus. Persönliche Bewegungen nur außer Kampf. Reine Optik.
+// Sen, Oris Kranich, in der Ich-Sicht: fliegt gemächlich um ihn herum, immer am Bildrand, manchmal kurz hinaus und hinter ihm vorbei, und
+// landet zwischendurch neben dem linken Ärmel (Justin). Mit SENBAZURU läuft Blattgold wie Tinte an ihren Falzen entlang; ist es voll,
+// kommt sie sofort ins Bild und breitet einmal die Flügel aus. Reine Optik.
 import * as THREE from 'three';
 import { F, klemm, weich, ab, drachenbild } from './orikunst.js';
 const dreh = (a) => Math.atan2(Math.sin(a), Math.cos(a)), WEIT = 28, _c = new THREE.Color(), _p = new THREE.Vector3();
@@ -10,17 +11,17 @@ export function gefahr(gegner, k, gier, weit = WEIT) {
   return best && { winkel: dreh(Math.atan2(k.x - best.k.x, k.z - best.k.z) - gier), nah: 1 - wert / weit };
 }
 
-// Ecke: [x, y, z, Goldschwelle, offene Lage?]. Schwelle 0,10 Schnabel bis 0,90 Schwanz; ab 5 wird sie nie golden
+// Zwei Formen zum Überblenden: 0 ausgebreitet, 1 Flügel oben. Ecke: [x, y, z, Goldschwelle, offene Lage?]. Schwelle 0,10 Schnabel bis 0,90 Schwanz; ab 5 wird sie nie golden
 export function senForm() {
-  const P = [], O = [], C = [], G = [], B = [], AUSSEN = '#A8241F', TIEF = F.dunkelrot, INNEN = '#D8574A';
-  const drei = (a, b, c, farbe, s = 1) => { _c.set(farbe); const L = s > 0 ? [a, b, c] : [a, c, b]; L.forEach((q, i) => { const o = q[4] || q; P.push(q[0] * s, q[1], q[2]); O.push(o[0] * s, o[1], o[2]); C.push(_c.r, _c.g, _c.b); G.push(q[3]); B.push(i === 0 ? 1 : 0, i === 1 ? 1 : 0, i === 2 ? 1 : 0); }); };
+  const P = [], O = [], H = [], C = [], G = [], B = [], AUSSEN = '#A8241F', TIEF = F.dunkelrot, INNEN = '#D8574A';
+  const drei = (a, b, c, farbe, s = 1) => { _c.set(farbe); const L = s > 0 ? [a, b, c] : [a, c, b]; L.forEach((q, i) => { const o = q[4] || q; P.push(q[0] * s, q[1], q[2]); O.push(o[0] * s, o[1], o[2]); H.push(o[0] * s, o[1] + (q[4] ? Math.max(0, o[0] - 0.05) * 0.95 : 0), o[2]); C.push(_c.r, _c.g, _c.b); G.push(q[3]); B.push(i === 0 ? 1 : 0, i === 1 ? 1 : 0, i === 2 ? 1 : 0); }); };
   const paar = (a, b, c, f) => { drei(a, b, c, f); drei(a, b, c, f, -1); }, vier = (a, b, c, d, f, f2 = f) => { paar(a, b, c, f); paar(a, c, d, f2); };
   // Körper: Brust, Rücken, Flanken, Kiel
   const br = [0, 0.03, -0.215, 0.6], bu = [0, -0.12, -0.14, 0.66], ki = [0, -0.15, 0.03, 0.74], fl = [0.14, -0.005, -0.03, 0.6], fh = [0.1, 0.0, 0.13, 0.68], ru = [0, 0.13, -0.02, 0.58], he = [0, 0.09, 0.2, 0.74], ha = [0, -0.04, 0.2, 0.8];
   paar(br, fl, bu, AUSSEN); paar(bu, fl, ki, TIEF); paar(br, ru, fl, '#BD3028'); paar(ru, fh, fl, AUSSEN); paar(ru, he, fh, '#BD3028'); paar(fl, fh, ki, TIEF); paar(fh, ha, ki, '#5d1722'); paar(fh, he, ha, TIEF);
   // Hals in vier Falten, S-förmig: [Vorderkante z, Hinterkante z, y vorn, y hinten, halbe Breite]
-  const H = [[-0.205, -0.07, 0.03, 0.12, 0.062, 0.36], [-0.285, -0.18, 0.13, 0.17, 0.042, 0.31], [-0.285, -0.215, 0.245, 0.245, 0.032, 0.26], [-0.245, -0.18, 0.345, 0.35, 0.027, 0.21], [-0.275, -0.205, 0.435, 0.445, 0.026, 0.15]];
-  for (let i = 0; i < 4; i++) { const [a, b] = [H[i], H[i + 1]], v = (h) => [0, h[2], h[0], h[5]], h_ = (h) => [0, h[3], h[1], h[5] + 0.03], s = (h) => [h[4], (h[2] + h[3]) / 2, (h[0] + h[1]) / 2, h[5] + 0.015]; vier(v(a), v(b), s(b), s(a), i % 2 ? TIEF : AUSSEN, '#BD3028'); vier(s(a), s(b), h_(b), h_(a), i % 2 ? '#BD3028' : TIEF); }
+  const HA = [[-0.205, -0.07, 0.03, 0.12, 0.062, 0.36], [-0.285, -0.18, 0.13, 0.17, 0.042, 0.31], [-0.285, -0.215, 0.245, 0.245, 0.032, 0.26], [-0.245, -0.18, 0.345, 0.35, 0.027, 0.21], [-0.275, -0.205, 0.435, 0.445, 0.026, 0.15]];
+  for (let i = 0; i < 4; i++) { const [a, b] = [HA[i], HA[i + 1]], v = (h) => [0, h[2], h[0], h[5]], h_ = (h) => [0, h[3], h[1], h[5] + 0.03], s = (h) => [h[4], (h[2] + h[3]) / 2, (h[0] + h[1]) / 2, h[5] + 0.015]; vier(v(a), v(b), s(b), s(a), i % 2 ? TIEF : AUSSEN, '#BD3028'); vier(s(a), s(b), h_(b), h_(a), i % 2 ? '#BD3028' : TIEF); }
   // Kopf: Haube, Wangen, Schnabel
   const s = [0.03, 0.448, -0.27, 0.12], st = [0, 0.492, -0.3, 0.12], nk = [0, 0.47, -0.2, 0.14], kn = [0, 0.415, -0.275, 0.13], sw = [0.013, 0.445, -0.36, 0.1], so = [0, 0.462, -0.362, 0.1], su = [0, 0.43, -0.358, 0.1], sp = [0, 0.415, -0.5, 0.08]; paar(nk, st, s, '#BD3028'); paar(nk, s, kn, TIEF); vier(st, so, sw, s, '#BD3028', AUSSEN); vier(s, sw, su, kn, AUSSEN); paar(so, sp, sw, '#2b2029'); paar(sw, sp, su, '#171219');
   paar([0.0275, 0.464, -0.312, 9], [0.025, 0.453, -0.332, 9], [0.0305, 0.449, -0.308, 9], F.tusche); paar([0.0275, 0.464, -0.312, 9], [0.0305, 0.449, -0.308, 9], [0.0305, 0.456, -0.288, 9], F.tusche);
@@ -38,7 +39,7 @@ export function senForm() {
   const auf = (t, v) => { const a = [0.128, 0.115, -0.13], b = [0.186, 0.235, 0.33], c = [0.186, 0.125, 0.12], q = [0.05, 0.1, -0.13], r = [0.74, 0.27, 0.03], w = [0.36, 0.2, -0.1], n = (A, B_, C_, h) => A.map((k, i) => k + (B_[i] - k) * t + (C_[i] - k) * v + (i === (h ? 1 : 0) ? 0.005 : 0)); return [...n(a, b, c), 0, n(q, r, w, 1)]; };
   const strich = (p, q, d, farbe, g) => { const n = [-(q[1] - p[1]), q[0] - p[0]], l = Math.hypot(...n) || 1, x = n[0] / l * d, y = n[1] / l * d, e = (r, s) => { const v = auf(r[0] + x * s, r[1] + y * s); v[3] = g; return v; }, [a, b, c, k] = [e(p, 1), e(q, 1), e(q, -1), e(p, -1)]; for (const [u, v, w] of [[a, b, c], [a, c, k]]) { drei(u, v, w, farbe); drei(u, w, v, farbe); } };
   const N = [[0.1, 0.62], [0.2, 0.5], [0.24, 0.58], [0.34, 0.38], [0.39, 0.46], [0.52, 0.24], [0.6, 0.27], [0.72, 0.1]]; N.slice(1).forEach((q, i) => strich(N[i], q, 0.014, F.gold, 9)); for (const [x, y] of [[0.08, 0.24], [0.2, 0.18], [0.32, 0.12]]) { strich([x, y], [x + 0.07, y - 0.01], 0.007, F.tusche, 9); strich([x + 0.035, y - 0.05], [x + 0.03, y + 0.07], 0.007, F.tusche, 9); strich([x + 0.03, y + 0.03], [x + 0.075, y + 0.06], 0.006, F.tusche, 9); }
-  const g = new THREE.BufferGeometry(), at = (n, L, k) => g.setAttribute(n, new THREE.Float32BufferAttribute(L, k)); at('position', P, 3); at('color', C, 3); at('gold', G, 1); at('ecke', B, 3); g.morphAttributes.position = [new THREE.Float32BufferAttribute(O, 3)]; g.computeVertexNormals(); return g;
+  const g = new THREE.BufferGeometry(), at = (n, L, k) => g.setAttribute(n, new THREE.Float32BufferAttribute(L, k)); at('position', P, 3); at('color', C, 3); at('gold', G, 1); at('ecke', B, 3); g.morphAttributes.position = [new THREE.Float32BufferAttribute(O, 3), new THREE.Float32BufferAttribute(H, 3)]; g.computeVertexNormals(); return g;
 }
 // Papier mit Fasern und hellen Falzkanten; Blattgold fließt zuerst die Kanten entlang, dann über die Flächen
 export function senStoff(voll) {
@@ -60,23 +61,62 @@ export function senStoff(voll) {
   return m;
 }
 
+// Rundflug als Punkte [x, y, z, Sekunden bis dorthin]: x und y im Bild (±1 = Rand), z Abstand. |x| über 1,2 heißt: hinter Ori vorbei.
+// Das mittlere Drittel und die Anzeigen an den Händen bleiben frei.
+const SITZ = [-0.77, -0.71, -0.62], hinter = [0, 0, 0, 0];
+const RUNDEN = {
+  gross: [[-0.8, -0.36, -0.66, 0.9], [-0.78, 0.02, -0.8, 1.1], [-0.74, 0.28, -0.95, 1.1], [-1.35, 0.2, -0.75, 0.7], hinter, [1.2, 0.1, -0.8, 0.45], [0.76, 0.2, -0.95, 0.9], [0.7, 0.02, -0.9, 1.2], [0.78, -0.12, -0.8, 1], [1.35, -0.25, -0.75, 0.7], hinter, [-1.2, -0.1, -0.75, 0.45], [-0.82, -0.3, -0.72, 0.9]],
+  links: [[-0.82, -0.4, -0.66, 0.8], [-0.76, -0.02, -0.85, 1.1], [-1.35, 0.05, -0.8, 0.8], hinter, [-1.2, -0.35, -0.72, 0.45], [-0.84, -0.4, -0.68, 0.8]],
+  nah: [[-0.8, -0.38, -0.65, 0.8], [-0.78, -0.05, -0.76, 0.9], [-0.76, -0.28, -0.68, 0.9]],
+};
+const TAN = Math.tan(26 * Math.PI / 180), _z = new THREE.Vector3(), _n = new THREE.Vector3();
+
 export class Orisen {
   constructor(nah) {
     this.voll = { value: 0 }; const m = this.m = new THREE.Mesh(senForm(), senStoff(this.voll)); m.frustumCulled = false; m.visible = false; m.updateMorphTargets(); nah.add(m);
     this.drache = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: drachenbild(), transparent: true, depthWrite: false, toneMapped: false })); this.drache.frustumCulled = false; this.drache.visible = false; nah.add(this.drache);
-    this.t = this.angst = this.raus = this.ruhe = this.still = this.finger = 0; this.feier = 9; this.war = false;
+    this.p = new THREE.Vector3(-0.42, -0.215, -0.62); this.v = new THREE.Vector3(); this.traeg = new THREE.Vector3(); this.weg = []; this.t = this.angst = this.finger = this.flug = this.roll = this.phase = 0; this.pause = 3; this.nr = 0; this.gier = -0.98; this.feier = 9; this.fest = 0; this.war = this.los = false; this.auftrag = null; this.kurve = null;
   }
-  schreck() { this.angst = 1; this.ruhe = this.still = 0; }
-  // hand: Oris Hände (für den Platz auf dem Ärmel und die Fingerspitze); ruhig: kein Wurf, kein Laden; schau: gerade „Inspect“
+  schreck() { this.angst = 1; }
+  // ---------- Schnittstelle für einen Angriff (Gameplay): die Bahn setzt aus, Sen fliegt in `dauer` Sekunden zum Weltpunkt (Objekt mit
+  // x, y, z; es wird jedes Bild neu gelesen, ein laufender Gegner geht also), bleibt `halt` Sekunden und kommt über den Bildrand zurück.
+  // Reine Optik: Treffer und Zeiten zählt das Spiel. Liefert false, solange sie schon unterwegs oder mit dem Drachen fort ist.
+  fliegZu(punkt, dauer = 0.5, halt = 0.1) { if (this.auftrag || this.los) return false; this.auftrag = { punkt, dauer, halt, t: 0, von: this.p.clone() }; this.kurve = null; this.weg = []; return true; }
+  // bricht den Auftrag ab, sie kehrt sofort zurück
+  zurueck() { if (this.auftrag) this.auftrag.t = 1e3; }
+  get unterwegs() { return !!this.auftrag; }
+  // ----------
+  _ort(q, seit, ziel) { return ziel.set(q[0] * TAN * -q[2] * seit, q[1] * TAN * -q[2], q[2]); }
+  // nächste Runde; aufs Geratewohl leicht versetzt, damit keine der anderen gleicht
+  _starte(name) { this.kurve = name; this.weg = RUNDEN[name].map((q) => (q === hinter ? q : [q[0] + (Math.abs(q[0]) < 1 ? 0.05 : 0.1) * (Math.random() - 0.5), q[1] + 0.14 * (Math.random() - 0.5), q[2], q[3] * (0.9 + 0.35 * Math.random())])); this.weg.push([...SITZ, 0.9]); this.s = 0; this.a = this.b = null; }
+  // hand: Oris Hände (für die Fingerspitze); ruhig: kein Wurf, kein Laden; schau: gerade „Inspect“; fort: Sen ist der Drache
   schritt(dt, z, fort, hand = null, ruhig = true, schau = false) {
-    this.t += dt; const m = this.m, D = z.drache, da = z.gegner.length && gefahr(z.gegner, z.spieler.k, z.spieler.gier); this.angst = Math.max(0, this.angst - dt * 1.6); this.ruhe = ruhig && !da && !this.angst ? this.ruhe + dt : 0; this.still = this.ruhe && (z.spieler.tempo || 0) < 0.3 ? this.still + dt : 0;
-    this.raus += ((fort ? 0 : 1) - this.raus) * (1 - Math.exp(-6 * dt)); m.visible = this.raus > 0.03; if (D.bereit && !this.war && !fort) this.feier = 0; this.war = D.bereit; this.feier += dt; this.voll.value = D.bereit ? 1 : klemm(D.voll); if (!m.visible) { this.drache.visible = false; return; }
-    // außer Kampf schaut sie sich nach 5 s ab und zu um; wer 15 s stehen bleibt, sieht sie die Flügel strecken
-    const u = this.ruhe > 5 ? (this.ruhe - 5) % 9 : 9, blick = Math.sin(ab(u, 0, 0.6) * Math.PI / 2) * (1 - ab(u, 2, 2.8)), q = this.still > 15 ? (this.still - 15) % 24 : 24, streck = ab(q, 3.4, 4.1) * (1 - ab(q, 4.6, 5.4)) * 0.45;
-    const f = this.feier, auf = Math.max(ab(f, 0, 0.28) * (1 - ab(f, 0.95, 1.5)), streck); m.morphTargetInfluences[0] = auf;
-    const halb = Math.tan(26 * Math.PI / 180) * 0.62 * (z.kamera.aspect || 1.78); _p.set(-halb + 0.125 + 0.05 * auf, -0.215 - 0.22 * (1 - weich(this.raus)) - 0.018 * weich(this.angst) + 0.055 * auf, -0.62);
-    const am = this.finger += ((schau && hand && !this.angst ? 1 : 0) - this.finger) * (1 - Math.exp(-(schau ? 5 : 11) * dt)), k = weich(am); if (k > 0.004 && hand) { const b = hand.r; m.position.set(-0.044, -0.044, -0.222).applyQuaternion(b.quaternion).add(b.position); m.position.y += -0.034 + 0.022; m.position.z -= 0.06; _p.lerp(m.position, k); _p.y += 0.07 * Math.sin(Math.PI * k); }
-    m.position.copy(_p); m.rotation.set(0.04, -0.98 + 0.75 * auf + 0.55 * blick + 0.25 * k, 0.05 * blick - 0.05 * weich(this.angst), 'YXZ'); m.scale.setScalar(0.215 - 0.05 * k); if (k > 0.05 && k < 0.95) m.morphTargetInfluences[0] = Math.max(auf, 0.8 * Math.sin(Math.PI * k));
-    const d = this.drache; d.visible = f < 0.75 && f > 0.12; if (d.visible) { d.position.set(_p.x + 0.02, _p.y + 0.15, -0.72); d.scale.setScalar(0.36 + 0.05 * f); d.material.opacity = 0.9 * ab(f, 0.12, 0.26) * (1 - ab(f, 0.5, 0.75)); }
+    this.t += dt; const m = this.m, D = z.drache, seit = z.kamera.aspect || 1.78, S = z.spieler, kampf = !ruhig || !!(z.gegner.length && gefahr(z.gegner, S.k, S.gier)); this.angst = Math.max(0, this.angst - dt * 1.6); if (!ruhig) this.kampfUhr = 0; this.kampfUhr = (this.kampfUhr ?? 9) + dt;
+    if (!fort) this.voll.value = D.bereit ? 1 : klemm(D.voll); else if (!this.m.visible) this.voll.value = 0;
+    // der Drache beginnt: hinaus über den linken Rand. Ist er vorbei, kommt sie von oben links zurück
+    if (fort && !this.los) { this.los = true; this.auftrag = null; this.weg = [[-0.86, 0.1, -0.7, 0.3], [-1.5, 0.75, -0.8, 0.35]]; this.kurve = 'fort'; this.a = this.b = null; } if (!fort && this.los) { this.los = false; this.p.set(-0.75, 0.42, -0.8); this.v.set(0.5, -0.4, 0); this.weg = [[-0.88, 0.3, -0.85, 0.5], [-0.9, -0.3, -0.7, 0.7], [...SITZ, 0.6]]; this.kurve = 'heim'; this.a = this.b = null; this.pause = 4; }
+    // Q ist bereit: sofort ins Bild und auf den Ärmel, dort ihr einmaliger Moment; danach bleibt sie bis Q in Sichtweite
+    if (D.bereit && !this.war && !fort) { this.fest = 1; if (Math.abs(this.p.x) > TAN * -this.p.z * seit * 1.15 || this.p.x > 0) { this._ort([-1.2, -0.45, -0.66], seit, this.p); this.v.set(0.6, 0, 0); } if (this.kurve || this.auftrag) { this.auftrag = null; this.weg = [[...SITZ, 0.32]]; this.kurve = 'heim'; this.a = this.b = null; } } this.war = D.bereit;
+    let sitzt = false; const ziel = _z, A = this.auftrag;
+    if (A) {   // Auftrag: Weltpunkt im Blickfeld, hinter der Kamera am Rand vorbei
+      A.t += dt; _n.copy(A.punkt).applyMatrix4(z.kamera.matrixWorldInverse); const fern = Math.min(6.5, Math.max(0.7, -_n.z)), f = TAN / Math.tan((z.kamera.fov || 72) * Math.PI / 360); if (_n.z > -0.3) _n.set(Math.sign(_n.x || -1) * 2, 0.2, -0.7); else _n.set(_n.x / -_n.z * fern * f, _n.y / -_n.z * fern * f, -fern);
+      const u = weich(A.t / A.dauer); ziel.copy(A.von).lerp(_n, u); ziel.y += 0.12 * Math.sin(Math.PI * u); if (A.t > A.dauer + A.halt) { this.auftrag = null; this.kurve = 'heim'; this.weg = [[-0.9, 0.1, -1, 0.5], [-0.9, -0.35, -0.7, 0.5], [...SITZ, 0.5]]; this.a = this.b = null; this.pause = 3; }
+    } else if (this.kurve) {
+      if (!this.b) { this.b = this.weg.shift(); this.a = this.p.clone(); this.s = 0; if (this.b === hinter) { const n = this.weg[0]; this.p.set(Math.sign(n[0]) * 1.4 * TAN * 0.7 * seit, 0, 0.5); this.v.set(0, 0, 0); this.b = this.weg.shift(); this.a.copy(this._ort(this.b, seit, _n)); } }
+      this.s += dt / Math.max(0.05, this.b[3]); ziel.copy(this.a).lerp(this._ort(this.b, seit, _n), klemm(this.s)); if (this.s >= 1) { this.b = null; if (!this.weg.length) { if (this.kurve !== 'fort') this.kurve = null; else this.weg = [[-1.6, 0.9, -0.8, 1]]; } }
+    } else { sitzt = true; this._ort(SITZ, seit, ziel); ziel.y -= 0.018 * weich(this.angst); this.pause -= dt; if (this.fest > 0 || schau) this.pause = Math.max(this.pause, 1.5); if (this.pause <= 0 && this.angst <= 0 && this.feier > 1.6) { this._starte(D.bereit ? 'nah' : kampf ? 'links' : ++this.nr % 3 ? 'gross' : 'links'); this.pause = kampf ? 6 + 4 * Math.random() : 3.5 + 3 * Math.random(); } }
+    // weich hinterher: sie hat Masse
+    const alt = _n.copy(this.p), k = A ? 16 : sitzt ? 9 : this.kurve === 'heim' || this.kurve === 'fort' ? 9 : 4.5; if (dt > 0) { this.v.addScaledVector(ziel.sub(this.p), k * k * dt).multiplyScalar(Math.exp(-1.9 * k * dt)); this.p.addScaledVector(this.v, dt); }
+    const nah = sitzt && this.v.length() < 0.12; this.flug += ((nah ? 0 : 1) - this.flug) * (1 - Math.exp(-(nah ? 7 : 9) * dt)); if (this.fest > 0 && nah && !this.kurve) { this.fest = 0; this.feier = 0; } this.feier += dt;
+    // Trägheit: dreht Ori sich oder läuft er, bleibt sie im Flug ein Stück zurück
+    const dg = this.gAlt === undefined ? 0 : dreh(S.gier - this.gAlt), dn = (S.nick || 0) - (this.nAlt ?? (S.nick || 0)); this.gAlt = S.gier; this.nAlt = S.nick || 0; const T = this.traeg, W = 0.1 + 0.9 * this.flug; T.x = klemm(T.x + dg * 0.22 * W, -0.12, 0.12); T.y = klemm(T.y - dn * 0.18 * W - Math.abs(Math.sin((S.schritt_ || 0))) * 0.0012 * Math.min(1, (S.tempo || 0) / 8) * W, -0.08, 0.08); T.multiplyScalar(Math.exp(-4 * dt)); if (this.finger > 0.01) T.multiplyScalar(0.5);
+    const f = this.feier, auf = ab(f, 0, 0.28) * (1 - ab(f, 0.95, 1.5)), F_ = this.flug, rand = TAN * -this.p.z * seit; let x = this.p.x + T.x; if (!A && this.kurve !== 'fort' && Math.abs(x) < rand * 0.6) x = rand * 0.6 * Math.sign(this.p.x); _p.set(x + 0.05 * auf, this.p.y + T.y + 0.055 * auf + 0.006 * F_ * Math.sin(this.phase - 1), this.p.z); m.visible = this.p.z < -0.2 && Math.abs(x) < rand * 1.45;
+    // gemächlicher Flügelschlag in Gruppen, dazwischen gleitet sie
+    const eile = A || this.kurve === 'heim' || this.kurve === 'fort', kraft = eile ? 1 : ab(Math.sin(this.t * 1.9) + 1.6 * klemm(this.v.y * 6, -0.6, 1), -0.2, 0.5); this.phase += dt * (eile ? 17 : 11.5); const schlag = (0.12 + 0.62 * Math.sin(this.phase) * kraft) * F_, w = Math.max(F_, auf);
+    // Flugrichtung, Neigung in die Kurve
+    const sx = this.p.x - alt.x, sy = this.p.y - alt.y, sz = this.p.z - alt.z, l = Math.hypot(sx, sz) / Math.max(dt, 1e-4), soll = F_ > 0.35 && l > 0.05 && !(sitzt && this.v.length() < 0.25) ? Math.atan2(-sx, -sz) : -0.98 + 0.75 * auf, d = dreh(soll - this.gier) * (1 - Math.exp(-6 * dt)); this.gier += d; this.roll += (klemm(d / Math.max(dt, 1e-4) * 0.16, -0.6, 0.6) * F_ - this.roll) * (1 - Math.exp(-6 * dt));
+    const am = this.finger += ((schau && hand && !this.angst ? 1 : 0) - this.finger) * (1 - Math.exp(-(schau ? 5 : 11) * dt)), q = weich(am); if (q > 0.004 && hand) { const b = hand.r; m.position.set(-0.044, -0.044, -0.222).applyQuaternion(b.quaternion).add(b.position); m.position.y += -0.034 + 0.022; m.position.z -= 0.06; _p.lerp(m.position, q); _p.y += 0.07 * Math.sin(Math.PI * q); m.visible = true; }
+    const w2 = Math.max(w, q > 0.05 && q < 0.95 ? 0.8 * Math.sin(Math.PI * q) : 0) * (1 - (q > 0.95 ? 1 : 0)); m.morphTargetInfluences[0] = w2 - schlag; m.morphTargetInfluences[1] = schlag; m.position.copy(_p); m.rotation.set(0.04 + klemm(sy / Math.max(dt, 1e-4) * 0.7, -0.4, 0.45) * F_, q > 0.5 ? this.gier + dreh(-0.73 - this.gier) * q : this.gier, this.roll - 0.05 * weich(this.angst), 'YXZ'); m.scale.setScalar(0.215 - 0.05 * q);
+    const dr = this.drache; dr.visible = m.visible && f < 0.75 && f > 0.12; if (dr.visible) { dr.position.set(_p.x + 0.02, _p.y + 0.15, -0.72); dr.scale.setScalar(0.36 + 0.05 * f); dr.material.opacity = 0.9 * ab(f, 0.12, 0.26) * (1 - ab(f, 0.5, 0.75)); }
   }
 }
