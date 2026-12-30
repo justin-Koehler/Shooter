@@ -28,7 +28,7 @@ await s.waitForFunction('window.__bereit === true', null, { timeout: 200000 }).c
 if (fehler.length) abbruch('Fehler beim Start');
 const laden = Date.now() - t0;
 await s.evaluate(() => { window.__uhr = performance.now(); }); await s.waitForFunction('window.__raf !== null', null, { timeout: 60000 });
-const start = await s.evaluate((je) => { const S = window.__spiel, z = S.bild.zeichne.bind(S.bild); window.__malen = z; S.bild.zeichne = () => {}; S.leistung.stresstest({ sekunden: je / 30 }); return { warmMs: Math.round(S.bild.warmMs || 0), shader: S.bild.r.info.programs.length }; }, JE);
+const start = await s.evaluate((je) => { const S = window.__spiel; window.__frueh = new Set(S.bild.r.info.programs); const z = S.bild.zeichne.bind(S.bild); window.__malen = z; S.bild.zeichne = () => {}; S.leistung.stresstest({ sekunden: je / 30 }); return { warmMs: Math.round(S.bild.warmMs || 0), shader: S.bild.r.info.programs.length }; }, JE);
 let fertig = false;
 for (let n = 0; n < 14 * JE && !fertig && !fehler.length; n += MALEN) {
   fertig = await s.evaluate(([n, k]) => {
@@ -41,11 +41,20 @@ for (let n = 0; n < 14 * JE && !fertig && !fehler.length; n += MALEN) {
   }, [n, MALEN]);
 }
 if (!fertig) abbruch('nicht fertig geworden');
-const { bericht, zeit } = await s.evaluate(() => { const S = window.__spiel, bericht = window.__stress; window.__uhr = null; S.bild.zeichne = window.__malen; delete S.bild.zeichne; return { bericht, zeit: S.bild.durchlaeufe(3) }; });
+const { bericht, spaet, zeit } = await s.evaluate(() => { const S = window.__spiel, bericht = window.__stress; window.__uhr = null; S.bild.zeichne = window.__malen; delete S.bild.zeichne;
+  // welche Stoffe benutzen die nachträglich übersetzten Shader?
+  const r = S.bild.r, spaet = r.info.programs.filter((p) => !window.__frueh.has(p)).map((p) => { const wer = new Set();
+    for (const sz of [S.bild.scene, S.bild.vorn && S.bild.vorn.scene]) if (sz) sz.traverse((o) => { for (const m of [].concat(o.material || [])) { const e = r.properties.get(m); if (e.currentProgram === p || (e.programs && [...e.programs.values()].includes(p))) wer.add(`${o.parent && o.parent.name || ''}/${o.name || o.type} ${m.type} ${m.name}`); } });
+    // der ähnlichste Shader vom Start und worin er sich unterscheidet (Stelle im Schlüssel von three: alt/neu)
+    const t = p.cacheKey.split(','); let nah = null;
+    for (const q of window.__frueh) { const u = q.cacheKey.split(','); if (u[0] !== t[0] || u.length !== t.length) continue; const d = t.map((x, i) => (x === u[i] ? '' : `${i}: ${u[i].slice(0, 40)}/${x.slice(0, 40)}`)).filter(Boolean); if (!nah || d.length < nah.length) nah = d; }
+    return `${p.type || p.name}: ${[...wer].slice(0, 4).join(', ') || 'Stoff nicht mehr in der Szene'}; anders als beim Start: ${nah ? nah.join(' | ') : 'alles'}`; });
+  return { bericht, spaet, zeit: S.bild.durchlaeufe(3) }; });
 const e = { zeichenaufrufe: bericht.gesamt.aufrufe, dreiecke: bericht.gesamt.dreiecke, partikel: bericht.gesamt.partikel, texturMB: bericht.texturMB, shaderNachStart: bericht.shader - start.shader };
 console.log(`${stufe} (${par}), ${bericht.bild.join(' x ')}, geladen in ${(laden / 1000).toFixed(0)} s, Shader vorab ${start.warmMs} ms (${start.shader})`);
 for (const p of bericht.phasen) console.log(`  ${p.name.padEnd(24)} ${String(p.aufrufe).padStart(5)} Aufrufe ${String(Math.round(p.dreiecke / 1000)).padStart(6)}k Dreiecke ${String(p.partikel).padStart(5)} Partikel ${String(p.gegner).padStart(3)} Gegner`);
 console.log('  gesamt', JSON.stringify(e)); console.log('  über dem Budget:', bericht.ueberBudget.filter((k) => k !== 'bildMs').join(', ') || 'nichts');
+for (const x of spaet) console.log('  später Shader', x);
 console.log('  ms je Durchlauf (Software-Renderer):', zeit.map((q) => `${q.name} ${q.ms}`).join(', '));
 const alle = fs.existsSync(basis) ? JSON.parse(fs.readFileSync(basis, 'utf8')) : {}, schluessel = stufe + ' ' + par, alt = alle[schluessel];
 if (process.env.MERKEN) { fs.mkdirSync(path.dirname(basis), { recursive: true }); alle[schluessel] = e; fs.writeFileSync(basis, JSON.stringify(alle, null, 1) + '\n'); }

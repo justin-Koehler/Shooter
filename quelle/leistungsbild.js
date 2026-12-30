@@ -2,6 +2,7 @@
 import { Messung, Director, engpass } from './leistung.js';
 import { STUFEN, BUDGET, ueberBudget } from './stufen.js';
 import { PARTIKEL, zaehlePartikel } from './partikel.js';
+import * as FIGUR from './aegisfigur.js';
 import { Stresstest } from './stresstest.js';
 
 const mb = (b) => b / 1048576;
@@ -40,6 +41,7 @@ export class Leistung {
     S.bild.schattenTakt = w.schattenTakt; S.bild.setzeNach(w.nach);
     PARTIKEL.max = s.partikel; PARTIKEL.faktor = w.partikel;
     S.himmel.sichtweite = s.sichtweite * w.sicht;
+    const f = FIGUR['FIGUR_' + 'STUFEN']; if (f) f.faktor = s.figur;   // detail levels of the enemies (PR 14); without them nothing to set
   }
   // die Stufe hat gewechselt (Menü, Taste oder Director)
   neueStufe(n) { this.d.darfStufe = this.auto; this.d.setzeStufe(n); if (this.fest) this.spiel.bild.skala = 1; this._wende(); this.ruhe = 2; }

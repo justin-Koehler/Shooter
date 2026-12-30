@@ -5,13 +5,13 @@
 // kontakt: weicher dunkler Fleck unter Figuren; fassade: bis hier modellierte Fassadenfelder (alte Stadt)
 export const STUFEN = {
   kartoffel: { zielFps: 30, skala: [0.5, 0.55, 0.65], hoehe: 1080, pixel: 1, schatten: 0, schattenTakt: 1, lichter: 0, partikel: 100, spar: true, kontakt: true,
-    nachbearbeitung: false, verdeckung: 0, bloom: 0, msaa: 0, texturHoch: false, fassade: 0, verkehr: 0.2, fern: 4, aniso: 1, sichtweite: 0.7, luft: 0.03 },
+    nachbearbeitung: false, verdeckung: 0, bloom: 0, msaa: 0, texturHoch: false, fassade: 0, verkehr: 0.2, fern: 4, figur: 0.15, aniso: 1, sichtweite: 0.7, luft: 0.03 },
   niedrig: { zielFps: 60, skala: [0.65, 0.67, 0.8], hoehe: 1080, pixel: 1, schatten: 1024, schattenTakt: 2, lichter: 1, partikel: 300, spar: true, kontakt: true,
-    nachbearbeitung: false, verdeckung: 0, bloom: 0, msaa: 0, texturHoch: false, fassade: 0, verkehr: 0.35, fern: 5, aniso: 2, sichtweite: 0.75, luft: 0.1 },
+    nachbearbeitung: false, verdeckung: 0, bloom: 0, msaa: 0, texturHoch: false, fassade: 0, verkehr: 0.35, fern: 5, figur: 0.3, aniso: 2, sichtweite: 0.75, luft: 0.1 },
   mittel: { zielFps: 60, skala: [0.7, 0.85, 1], hoehe: 1080, pixel: 1.5, schatten: 1024, schattenTakt: 1, lichter: 2, partikel: 750, spar: false, kontakt: false,
-    nachbearbeitung: true, verdeckung: 0.5, bloom: 0.5, msaa: 2, texturHoch: false, fassade: 140, verkehr: 0.6, fern: 7, aniso: 4, sichtweite: 1, luft: 0.3 },
+    nachbearbeitung: true, verdeckung: 0.5, bloom: 0.5, msaa: 2, texturHoch: false, fassade: 140, verkehr: 0.6, fern: 7, figur: 0.6, aniso: 4, sichtweite: 1, luft: 0.3 },
   hoch: { zielFps: 60, skala: [0.7, 1, 1], hoehe: 1440, pixel: 1.5, schatten: 2048, schattenTakt: 1, lichter: 4, partikel: 1500, spar: false, kontakt: false,
-    nachbearbeitung: true, verdeckung: 1, bloom: 1, msaa: 4, texturHoch: true, fassade: 280, verkehr: 1, fern: 9, aniso: 8, sichtweite: 1, luft: 1 },
+    nachbearbeitung: true, verdeckung: 1, bloom: 1, msaa: 4, texturHoch: true, fassade: 280, verkehr: 1, fern: 9, figur: 1, aniso: 8, sichtweite: 1, luft: 1 },
 };
 export const REIHE = Object.keys(STUFEN);
 export const stufeDarunter = (n) => REIHE[Math.max(0, REIHE.indexOf(n) - 1)];
