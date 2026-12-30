@@ -70,7 +70,7 @@ Reihenfolge der Helden: Justin, 30.12., 15:58. Die Schritte 1 bis 3 davor sind e
 | 4 | P0 | Funke vollständig: Finger, Ellenbogen, Knie, Ich-Sicht, Bewegungen; heutiges Gewehr behalten, Manometer, Kupferleitungen, türkise Zellen ergänzen | läuft (Formtest liegt Justin vor, Skelett im Bau) |
 | 5 | P0 | Ballast vollständig: Hände, Kopf, Kragen, Füße, Heben, Werfen, Supersprung, Bodenschlag | bereit |
 | 6 | P1 | Patch: Gehäuse, Gelenke, Ausrüstung, Schwebedüsen | geplant |
-| 7 | P1 | Chalk: Abgleich mit Abschnitt 4, Hände in der Ich-Sicht, zwölf Ausdrücke | geplant |
+| 7 | P1 | Chalk: Abgleich mit Abschnitt 4, Hände in der Ich-Sicht, Ausdrücke, durchsichtige Dose | in Prüfung (Art Director, QA) |
 | 8 | P1 | Ori: Blatt aus dem Ärmel, Falten und Werfen, Sen, Falten zeigen das Leben der Gegner (Justin, 30.12., 19:06 bis 19:13) | gebaut, Prüfung und Justins Urteil offen |
 | 8a | P1 | Oris Drache mit Video | gebaut, Prüfung offen |
 | 9 | P1 | Button: PR 31 mit main zusammengeführt, ohne Rollen (Justin, 18:39), gemaltes Fell | gebaut, Prüfung offen |
