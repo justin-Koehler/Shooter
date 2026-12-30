@@ -2198,7 +2198,7 @@ async function start() {
           if (!e.g.leise) { const g = e.g, w = Math.hypot(g.k.x - spieler.k.x, g.k.z - spieler.k.z), gross = g.a.knall ? Math.min(3, g.a.knall) : g.art === 'brecher' ? 1.8 : g.art === 'koloss' ? 3 : g.art === 'krabbler' ? 0.3 : 1;
             _o.set(g.k.x, g.k.y + (g.a.h || 1.5) * 0.6, g.k.z);
             schuss.funkenWurf(_o, { x: 0, y: 1, z: 0 }, Math.round((g.a.hollow ? 12 : 30) * gross), g.a.hollow ? [0.8, 0.35, 1.0] : [1.0, 0.55, 0.15], 12 + 4 * gross);   // a Hollow falls to splinters (kampfbild.zerfall), no fire
-            if (gross >= 1 && !g.a.hollow && !g.gefaltet) { gefecht.bild.knall.zeige(_o.x, _o.y, _o.z, 0.75 * gross, 0.8 + 0.15 * gross); qualm.knall(_o, 0.5 * gross); }   // fireball, light flash, smoke
+            if (gross >= 1 && !g.a.hollow && !g.gefaltet) { gefecht.bild.knall.zeige(_o.x, _o.y, _o.z, 0.75 * gross, 0.8 + 0.15 * gross); const nah = Math.min(1, Math.max(0.3, w / 12)); qualm.knall(_o, 0.5 * gross * nah, { n: nah < 0.7 ? 3 : 5, dauer: 0.7 + 1.9 * nah * nah }); }   // fireball, light flash, smoke; a kill close by smokes little and briefly, so the view stays clear
             klang.explosion(w / 18, 0.8 * gross); gegnerAudio.zerstoert(e.g.art, w); if ((e.g.max || 0) >= 500) gefuehl.ton('elite');
             if (w < 40) { spieler.beben = Math.min(2, spieler.beben + 0.35 * gross * (1 - w / 40)); haltBild = Math.max(haltBild, gross >= 1 ? 0.045 : 0.02); if (gross >= 1.8) bild.schlag(); } }
           // Funke: every robot that falls charges the flamethrower (slowly – it should stay something special)
