@@ -3,8 +3,7 @@ import { Blaster } from './blaster.js';
 export const PATCH = {
   lauf: 6, renn: 8.5, sprung: 8, antritt: 0.07, kante: 0.15, rueck: 0.9, quer: 1,
   nagel: { groesse: 40, takt: 1 / 8, schaden: 12, heilung: 15, ladezeit: 1.3, kopf: 1.5 },
-  nah: { schaden: 45, weit: 2.6, stoss: 11, pause: 0.75 },   // nur noch der Mech schlägt zu
-  ueber: { weit: 12, dauer: 6, abklingen: 7, tempo: 1.2, heilung: 1.5, leben: 0.35 },   // V: Der Schlüssel überlädt ein Gerät. tempo, heilung: Zuschlag; leben: so viel repariert er sofort (eigen)
+  kurzschluss: { weit: 14, schaden: 14, takt: 0.25, r: 0.55, laehmt: 0.3 },   // Strom zwischen zwei Geschützen, die sich sehen (Justin, 18:41). Zahlen eigen
   bauen: { weit: 7, zeit: 0.6, halten: 0.6 },
   geraete: {
     medi: { name: 'MEDI', kurz: 'Repair drone', leben: 80, dauer: 20, abklingen: 10, heilung: 11, weit: 11, r: 0.45 },
@@ -22,7 +21,7 @@ export const PATCH = {
 export const ARTEN_G = ['medi', 'buddy'];   // Justin, 30. Dezember, 18:00: nur Heiler und Geschütz, je eine Taste, bis zu drei Geschütze
 export const WAHL = { antrieb: ['beine', 'duesen'], waffe: ['minigun', 'raketen'], modul: ['heilung', 'schild'] };
 // Verbesserungen für Infinity (Report, Kapitel 7: P1 bis P10). Alles 0 = ohne Karten
-export const keineBoni = () => ({ mediDauer: 0, heilung: 0, ueberDauer: 0, plaetze: 0, buddyTempo: 0, bauzeit: 0, buddyKnall: 0, reparaturKuehlt: 0, mechModul: 0 });
+export const keineBoni = () => ({ mediDauer: 0, heilung: 0, plaetze: 0, buddyTempo: 0, bauzeit: 0, buddyKnall: 0, reparaturKuehlt: 0, mechModul: 0 });
 export const BONI = keineBoni();   // die eine Tafel des eigenen Patch; FRACTURE trägt die Karten eines Laufs hier ein
 const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 
@@ -70,7 +69,7 @@ export class Geraete {
     const l = P.kuehl > 0 ? P.alt : null, W = PATCH.geraete[art];
     const g = {
       id: naechsteId++, art, besitzer, x: ort.x, y: ort.y, z: ort.z, n: ort.n || { x: 0, y: 1, z: 0 }, gier: ort.gier || 0, traeger: ort.traeger || null,
-      max: W.leben, leben: l ? l.leben : W.leben, rest: l ? l.rest : this.dauer(art), bau: PATCH.bauen.zeit * (1 - 0.5 * this.boni.bauzeit), uhr: 0, salve: 0, ueber: 0,
+      max: W.leben, leben: l ? l.leben : W.leben, rest: l ? l.rest : this.dauer(art), bau: PATCH.bauen.zeit * (1 - 0.5 * this.boni.bauzeit), salve: 0,
     };
     P.g = g; P.alt = null; P.kuehl = 0; this.liste.push(g); this.e.push({ typ: 'gebaut', g, alt: alt || null });
     return g;
@@ -91,14 +90,12 @@ export class Geraete {
     if (r > 0 && this.boni.reparaturKuehlt) for (const a of ARTEN_G) { const P = this.plaetze(a).find((p) => !p.g && p.kuehl > 0); if (P) { P.kuehl = Math.max(0, P.kuehl - Math.min(0.2, r / 400) * PATCH.geraete[a].abklingen * 0.2); break; } }
     return r;
   }
-  // Der Schlüssel überlädt ein Gerät: es arbeitet eine Weile viel schneller und ist zum Teil repariert
-  ueberlade(id) { const g = this.da(id); if (!g || g.bau > 0) return false; g.ueber = PATCH.ueber.dauer * (1 + this.boni.ueberDauer); g.leben = Math.min(g.max, g.leben + g.max * PATCH.ueber.leben); g.rest = Math.max(g.rest, g.ueber); this.e.push({ typ: 'ueber', g }); return true; }
   raeume() { for (const g of [...this.liste]) { this._leer(g); g.weg = 'raeumen'; this.e.push({ typ: 'weg', g, grund: 'raeumen' }); } for (const a of ARTEN_G) for (const p of this.plaetze(a)) { p.kuehl = 0; p.alt = null; } }
   schritt(dt) {
     for (const a of ARTEN_G) for (const p of this.plaetze(a)) if (!p.g && p.kuehl > 0) { p.kuehl = Math.max(0, p.kuehl - dt); if (p.kuehl === 0) p.alt = null; }
     for (const g of [...this.liste]) {
       if (g.bau > 0) { g.bau -= dt; if (g.bau <= 0) this.e.push({ typ: 'fertig', g }); continue; }
-      g.rest -= dt; g.uhr = Math.max(0, g.uhr - dt); g.ueber = Math.max(0, g.ueber - dt);
+      g.rest -= dt;
       if (g.rest <= 0) this._ende(g, 'zeit');
     }
   }
@@ -126,11 +123,23 @@ export function buddyZiel(b, gegner, sicht, alt = null) {
 }
 // Buddys Salven: liefert die Schüsse dieser Runde
 export function buddyFeuer(g, dt, zielt, tempo = 0) {
-  if (g.ueber > 0) tempo += PATCH.ueber.tempo; const B = PATCH.geraete.buddy; let n = 0;
+  const B = PATCH.geraete.buddy; let n = 0;
   if (!zielt) { g.salve = 0; g.takt = Math.max(0.15, (g.takt || 0) - dt); return 0; }
   g.takt = (g.takt || 0) - dt * (1 + tempo);
   while (g.takt <= 0 && n < 6) { n++; g.salve++; if (g.salve >= B.salve) { g.salve = 0; g.takt += B.pause; } else g.takt += B.takt; }
   return n;
+}
+// Kurzschluss: alle Paare fertiger Geschütze, die nah genug stehen und sich sehen. p(g): Ort des Kopfs, sicht(a, b): freie Linie
+export function strahlen(liste, p, sicht, weit = PATCH.kurzschluss.weit) {
+  const L = liste.filter((g) => g.art === 'buddy' && g.bau <= 0), aus = [];
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = p(L[i]), b = p(L[j]); if (Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) <= weit && sicht(a, b)) aus.push({ a, b, von: L[i], bis: L[j] }); }
+  return aus;
+}
+// Steht der Gegner g (Säule mit Radius und Höhe) im Strahl? Liefert den Punkt auf dem Strahl oder null
+export function imStrahl(g, { a, b }, r = PATCH.kurzschluss.r) {
+  const x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, l = x * x + z * z; let t = l > 1e-6 ? klemm(((g.k.x - a.x) * x + (g.k.z - a.z) * z) / l) : klemm((g.k.y + g.a.h / 2 - a.y) / (y || 1));
+  const p = { x: a.x + x * t, y: a.y + y * t, z: a.z + z * t };
+  return Math.hypot(g.k.x - p.x, g.k.z - p.z) < g.a.r + r && p.y > g.k.y - r && p.y < g.k.y + g.a.h + r ? p : null;
 }
 // Fliegt der Schuss s in dieser Runde (dt) in die Kugel um d hinein (Mechschild, Chalks Blase)? Schüsse, die drinnen entstehen, gehen durch
 export function trifftKuppel(d, s, dt, radius) {

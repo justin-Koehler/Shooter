@@ -1,12 +1,12 @@
 // Patch im Spiel: verbindet die Regeln (patch.js, patchhaft.js) mit Eingabe, Gefecht, Ton und Bild. Schnittstelle: heldenspiel.js
 import * as THREE from 'three';
-import { PATCH, ARTEN_G, WAHL, BONI, Nagler, Geraete, Eigenbau, mediZiel, buddyZiel, buddyFeuer, trifftKuppel, trifftKugel, gesicht } from './patch.js';
+import { PATCH, ARTEN_G, WAHL, BONI, Nagler, Geraete, Eigenbau, mediZiel, buddyZiel, buddyFeuer, strahlen, imStrahl, trifftKuppel, trifftKugel, gesicht } from './patch.js';
 import { Haft, HAFT } from './patchhaft.js';
 import { Patchbild } from './patchbild.js';
 import { GRENZE } from './plan.js';
 
 const V = () => new THREE.Vector3(), _o = V(), _d = V(), _p = V(), _q = V(), _n = V(), OBEN = new THREE.Vector3(0, 1, 0);
-const MINT = [0.26, 0.96, 0.75], ORANGE = [1, 0.5, 0.12], STAHL = [0.8, 0.9, 1], G = PATCH.geraete, UE = PATCH.ueber, F_MINT = 0x42f5be, F_ORANGE = 0xffa040;
+const MINT = [0.26, 0.96, 0.75], STROM = [0.55, 0.9, 1], _lage = new THREE.Quaternion(), ORANGE = [1, 0.5, 0.12], STAHL = [0.8, 0.9, 1], G = PATCH.geraete, KS = PATCH.kurzschluss, F_MINT = 0x42f5be, F_ORANGE = 0xffa040;
 const TEILTEXT = { antrieb: 'DRIVE built', waffe: 'WEAPON built', modul: 'MODULE built' };
 const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 
@@ -15,7 +15,7 @@ export function bauePatch(c) {
   const boni = BONI, nagler = new Nagler(), geraete = new Geraete(boni), bau = new Eigenbau(), haft = new Haft();
   const bild = new Patchbild({ schuss, scene, modelle: c.modelle.patch() || {}, handy });
   const S = () => gefecht.schlacht, meins = (w) => w / held.mass;
-  let nahUhr = 0, kraftUhr = -1, menu = 0, ueberUhr = 0, mediAn = 0, buddyAn = 0, gegen = 0, feuert = false, mg = 0, anlauf = 0, raketen = [], hoechst = null, flugY = 0, zeit = 0, tasten = '', selbst = 0, ohneHilfe = 0;
+  let kraftUhr = -1, menu = 0, bogen = [], bogenUhr = 0, bogenTon = 0, mediAn = 0, buddyAn = 0, gegen = 0, feuert = false, mg = 0, anlauf = 0, raketen = [], hoechst = null, flugY = 0, zeit = 0, tasten = '', selbst = 0, ohneHilfe = 0;
   let zielHeil = null, heilt = null, getroffen = 0, freude = 0, trauer = 0, verwirrt = 0, sterne = 0, fern = 0, leben = 0, laufweg = 0, mechKlein = false, vorschau = null, klick = null, schrittNr = 0, warnUhr = 0;
   const beben = (v, max = 1.3) => { spieler.beben = Math.min(max, spieler.beben + v); };
   const ton = (...a) => { if (klang.ctx) klang._ton(...a); }, stoss = (...a) => { if (klang.ctx) klang._stoss(...a); }, folge = (...a) => { if (klang.ctx) klang._folge(...a); };
@@ -53,10 +53,6 @@ export function bauePatch(c) {
   }
   let tonAlt = 0;
   function nagelTon() { if (!klang.ctx) return; klang.letzterSchuss = klang.ctx.currentTime; tonAlt = 1 - tonAlt; stoss(0.035, 2900 + tonAlt * 260, 0.3, 'bandpass', 2.2); ton('square', 210, 90, 0.05, 0.1); stoss(0.09, 5200, 0.07, 'highpass', 0.6); }
-  function schlag() {
-    nahUhr = PATCH.nah.pause; klang.schwung(true); schuss.schlag = 1; const N = PATCH.nah, t = gefecht.nahkampf(spieler.gier, N.weit + (bau.aktiv ? 1.4 : 0), N.schaden * (bau.aktiv ? 2 : 1), N.stoss, false, 2).filter((x) => x.g);
-    if (t.length) { klang.faust(false); c.halt(0.045); beben(0.25); anzeige.treffer(false, t.some((x) => x.tot)); bau.fuelle('waffe', t.length * N.schaden / PATCH.bauteile.schaden); heldenbild.ring(k.x, k.z, 2.6, MINT, 0.3, 0.1, k.y); for (const x of t) { S().betaeube(x.g, 0.4); schuss.funkenWurf(x.punkt, OBEN, 14, MINT, 8); } }
-  }
 
   // ---------- Bauen: wohin zeigt der Blick, und geht es dort?
   function platz(art) {
@@ -79,13 +75,6 @@ export function bauePatch(c) {
     if (!v.gut) { klang.leer(); verwirrt = 0.8; anzeige.hinweis(v.warum, 1); return; }
     geraete.baue(art, v);
   }
-  // V: Der Schlüssel fliegt zum angepeilten, sonst zum nächsten eigenen Gerät und überlädt es
-  function ueberlade() {
-    if (ueberUhr > 0) { klang.leer(); return; } blick(); let best = null, wert = -1;
-    for (const g of geraete.liste) { if (g.bau > 0) continue; const x = g.x - _o.x, y = g.y - _o.y, z = g.z - _o.z, l = Math.hypot(x, y, z) || 1; if (l > UE.weit) continue; const w = (x * _d.x + y * _d.y + z * _d.z) / l + (g.art === 'buddy' ? 0.1 : 0) - (g.ueber > 0 ? 0.6 : 0); if (w > wert) { wert = w; best = g; } }
-    if (!best) { klang.leer(); verwirrt = 0.6; anzeige.hinweis(geraete.liste.length ? 'Your machines are too far away' : 'Nothing to overload – build a machine first', 1.2); return; }
-    ueberUhr = UE.abklingen; geraete.ueberlade(best.id);
-  }
 
   // ---------- Geräte arbeiten
   function medi(g, dt) {
@@ -97,7 +86,7 @@ export function bauePatch(c) {
     if (l > 1e-4 && raum.strahl(g.x, g.y, g.z, (nx - g.x) / l, (ny - g.y) / l, (nz - g.z) / l, l + 0.15)) { g.fest = (g.fest || 0) + dt; if (g.fest > 1.2) { g.fest = 0; g.x = k.x; g.y = k.y + 1.3; g.z = k.z; } } else { g.x = nx; g.y = ny; g.z = nz; g.fest = 0; }
     g.gier = z ? Math.atan2(g.x - z.x, g.z - z.z) : w; g.heilt = false;
     if (!z || Math.hypot(z.x - g.x, z.z - g.z) > 5) return;
-    const m = G.medi.heilung * (1 + boni.heilung) * (g.ueber > 0 ? 1 + UE.heilung : 1) * dt, r = z.ich ? heile(m) : geraete.repariere(z.ding.id, m); if (r <= 0) return;
+    const m = G.medi.heilung * (1 + boni.heilung) * dt, r = z.ich ? heile(m) : geraete.repariere(z.ding.id, m); if (r <= 0) return;
     g.heilt = true; repariert(r); heilt = { von: _p.set(g.x, g.y, g.z).clone(), bis: new THREE.Vector3(z.x, z.y - (z.ich ? 0.05 : 0), z.z), ich: !!z.ich };
     if ((g.piep = (g.piep || 0) - dt) <= 0) { g.piep = 0.55; bild.heilzeichen(z.ich ? _p.set(k.x - Math.sin(w) * 1.3, k.y + 0.6, k.z - Math.cos(w) * 1.3) : z, 2); ton('sine', 1040, 1240, 0.12, 0.035); ton('sine', 1560, 1580, 0.1, 0.02, { bei: 0.08 }); }
   }
@@ -105,11 +94,25 @@ export function bauePatch(c) {
     const sy = 0.55, ox = g.x + g.n.x * sy, oy = g.y + g.n.y * sy, oz = g.z + g.n.z * sy;
     if ((g.such = (g.such || 0) - dt) <= 0 || (g.ziel && g.ziel.leben <= 0)) { g.such = 0.2; g.ziel = buddyZiel({ x: ox, y: oy, z: oz }, S().gegner, (q) => raum.sicht(ox, oy, oz, q.k.x, q.k.y + q.a.h * 0.55, q.k.z, gefecht.extra), g.ziel); }
     const z = g.ziel; if (!z) { g.kopfGier = Math.sin(zeit * 0.7 + g.id) * 0.9; g.kopfNick = 0; buddyFeuer(g, dt, false); return; }
-    const x = z.k.x - ox, y = z.k.y + z.a.h * 0.55 - oy, zz = z.k.z - oz, l = Math.hypot(x, y, zz); g.kopfGier = Math.atan2(-x, -zz) - g.gier; g.kopfNick = Math.asin(klemm(y / l, -1, 1));
+    const x = z.k.x - ox, y = z.k.y + z.a.h * 0.55 - oy, zz = z.k.z - oz, l = Math.hypot(x, y, zz); _n.set(x / l, y / l, zz / l).applyQuaternion(bild.lage(g, _lage).invert()); g.kopfGier = Math.atan2(_n.x, _n.z); g.kopfNick = Math.asin(klemm(_n.y, -1, 1));
     if ((g.dreh = (g.zielAlt === z ? (g.dreh || 0) + dt : 0)) < 0.25) { g.zielAlt = z; return; }
     for (let n = buddyFeuer(g, dt, true, boni.buddyTempo); n > 0 && z.leben > 0; n--) {
       bild.kopfOrt(g, _p); _q.set(z.k.x + (Math.random() - 0.5) * z.a.r, z.k.y + z.a.h * (0.45 + Math.random() * 0.25), z.k.z + (Math.random() - 0.5) * z.a.r); bild.nagel(_p, _q, F_ORANGE); bild.tut(g, 'schuss'); klang.turmSchuss(Math.hypot(g.x - k.x, g.z - k.z));
       S().treffe(z, G.buddy.schaden, false, false, 0.5, { x: x / l * 0.5, z: zz / l * 0.5 }); schuss.funkenWurf(_q, _n.set(-x / l, 0.2, -zz / l), 4, ORANGE, 5); bau.fuelle('waffe', G.buddy.schaden / PATCH.bauteile.schaden); if (z.leben <= 0) { bild.tut(g, 'freude'); ton('sine', 700, 1400, 0.16, 0.05); freude = 1.2; }
+    }
+  }
+  // Kurzschluss: Strom zwischen je zwei Geschützen, die sich sehen; wer hindurchläuft, zuckt und nimmt Schaden
+  const kopf = (g) => ({ x: g.x + g.n.x * 0.55, y: g.y + g.n.y * 0.55, z: g.z + g.n.z * 0.55 });
+  function kurzschluss(dt) {
+    if ((bogenUhr -= dt) > 0) return; bogenUhr = KS.takt; const da = new Set(bogen.map((s) => s.von.id + '-' + s.bis.id));
+    bogen = strahlen(geraete.liste, kopf, (a, b) => raum.sicht(a.x, a.y, a.z, b.x, b.y, b.z, gefecht.extra));
+    for (const s of bogen) {
+      if (!da.has(s.von.id + '-' + s.bis.id)) { ton('sawtooth', 90, 900, 0.22, 0.12); stoss(0.2, 4200, 0.25, 'bandpass', 1.2); for (const p of [s.a, s.b]) schuss.funkenWurf(_p.set(p.x, p.y, p.z), OBEN, 14, STROM, 5); bild.tut(s.von, 'freude'); bild.tut(s.bis, 'freude'); }
+      for (const g of [...S().gegner]) {
+        if (g.leben <= 0 || g.friedlich) continue; const p = imStrahl(g, s); if (!p) continue;
+        S().treffe(g, KS.schaden, false, false, 0.2, { x: 0, z: 0 }); S().betaeube(g, KS.laehmt); bau.fuelle('waffe', KS.schaden / PATCH.bauteile.schaden); schuss.funkenWurf(_p.set(p.x, p.y, p.z), OBEN, 9, STROM, 6);
+        if (zeit > bogenTon) { bogenTon = zeit + 0.12; stoss(0.09, 3000 + Math.random() * 2500, 0.3, 'bandpass', 3); ton('square', 120 + Math.random() * 80, 60, 0.08, 0.07); } if (g.leben <= 0) freude = 1.2;
+      }
     }
   }
   // Schüsse der Gegner bleiben in den Geräten hängen; wer danebensteht, schlägt drauf
@@ -190,7 +193,6 @@ export function bauePatch(c) {
     gebaut: ({ g }) => { klang.aufbau ? klang.aufbau() : klang.kette(); ton('triangle', 392, 784, 0.18, 0.12); sterne = 0.8; bau.fuelle('antrieb', 0.02, 'g' + g.id); },
     fertig: ({ g }) => { genutzt.add(g.art); schuss.funkenWurf(_p.set(g.x + g.n.x * 0.2, g.y + g.n.y * 0.2, g.z + g.n.z * 0.2), _n.set(g.n.x, g.n.y, g.n.z), 14, MINT, 4); folge([[523, 0, 0.08], [784, 70, 0.14]], 'triangle', 0.1); heldenbild.ring(g.x, g.z, 1, MINT, 0.4, 0.1, g.y); },
     zurueck: ({ g }) => { bild.geraetWeg(g); ton('sine', 300, 900, 0.2, 0.12); bild.nagel(_p.set(g.x, g.y + 0.3, g.z), _q.set(k.x, k.y + 0.7, k.z), F_MINT); },
-    ueber: ({ g }) => { bild.schluessel(); bild.nagel(_p.set(k.x - Math.sin(spieler.gier) * 0.6, k.y + 0.9, k.z - Math.cos(spieler.gier) * 0.6), _q.set(g.x + g.n.x * 0.4, g.y + g.n.y * 0.4, g.z + g.n.z * 0.4), F_ORANGE); bild.tut(g, 'freude'); klang.kette(); ton('sawtooth', 180, 1250, 0.35, 0.12); folge([[660, 180, 0.08], [990, 260, 0.08], [1320, 340, 0.2]], 'square', 0.05); schuss.funkenWurf(_q, OBEN, 30, ORANGE, 7); heldenbild.ring(g.x, g.z, 1.6, ORANGE, 0.4, 0.14, g.y); freude = 1; },
     weg: ({ g, grund }) => {
       bild.geraetWeg(g); if (grund === 'raeumen') return; _p.set(g.x, g.y + 0.3, g.z); schuss.funkenWurf(_p, OBEN, grund === 'kaputt' ? 26 : 10, grund === 'kaputt' ? ORANGE : MINT, 6);
       if (grund === 'kaputt') { klang.explosion(_p.distanceTo(spieler.ort), 0.5); trauer = 3; folge([[392, 0, 0.18], [311, 160, 0.3]], 'triangle', 0.1); anzeige.hinweis(`${G[g.art].name} destroyed`, 1.2); } else ton('triangle', 520, 220, 0.3, 0.08);
@@ -217,12 +219,12 @@ export function bauePatch(c) {
     if (kraftUhr >= 0) { kraftUhr += dt; if (!haelt) { if (!(handy && kraftUhr > PATCH.bauen.halten)) { setze('buddy'); buddyAn = 0.3; } kraftUhr = -1; } else if (handy && kraftUhr > PATCH.bauen.halten) menu = Math.max(menu, 5); }   // Touch: BUILD lange halten öffnet den Umbau
   }
 
-  function raeume() { haft.los('raeumen'); haft.neu(); geraete.raeume(); geraete.ereignisse().forEach((e) => e.typ === 'weg' && bild.geraetWeg(e.g)); if (bau.aktiv) { koerperZurueck(); bau.neu(false); bau.ereignisse(); } raeumeRaketen(); menu = 0; kraftUhr = -1; spieler.kipp = 0; heilt = null; spieler.fovPlus = 0; spieler.schwebt = spieler.gleitet = false; }
+  function raeume() { bogen = []; haft.los('raeumen'); haft.neu(); geraete.raeume(); geraete.ereignisse().forEach((e) => e.typ === 'weg' && bild.geraetWeg(e.g)); if (bau.aktiv) { koerperZurueck(); bau.neu(false); bau.ereignisse(); } raeumeRaketen(); menu = 0; kraftUhr = -1; spieler.kipp = 0; heilt = null; spieler.fovPlus = 0; spieler.schwebt = spieler.gleitet = false; }
 
   return {
     boni, geraete, bau, haft, nagler, ansicht: bild, nahkampf: false,
     neu(ganz) {
-      raeume(); nagler.neu(); if (ganz) { geraete.neu(); bau.neu(true); genutzt.clear(); } else bau.neu(false); nahUhr = ueberUhr = 0; getroffen = freude = trauer = verwirrt = sterne = fern = 0; leben = held.leben; held.schirm = schirm; bild.zeige(true);
+      raeume(); nagler.neu(); if (ganz) { geraete.neu(); bau.neu(true); genutzt.clear(); } else bau.neu(false); getroffen = freude = trauer = verwirrt = sterne = fern = 0; leben = held.leben; held.schirm = schirm; bild.zeige(true);
       Object.assign(spieler, { antritt: PATCH.antritt, kanteZeit: PATCH.kante, rueck: PATCH.rueck, quer: PATCH.quer }); schuss.tritt = 0;
     },
     aufraeumen(grund) {
@@ -240,15 +242,14 @@ export function bauePatch(c) {
       return true;
     },
     schritt(dt, darf) {
-      zeit += dt; nahUhr -= dt; ueberUhr = Math.max(0, ueberUhr - dt); getroffen -= dt; freude -= dt; trauer -= dt; verwirrt -= dt; sterne -= dt; heilt = null; feuert = false;
-      const um = eingabe.war('umschalt') | eingabe.war('ausweichen'), rechts = eingabe.war('rechts'), nah = eingabe.war('nahkampf'), ulti = eingabe.war('super'), lade = eingabe.war('nachladen');
-      const rege = eingabe.vor || eingabe.seit || eingabe.feuer || um || rechts || nah || Math.abs(eingabe.bx || 0) > 1e-4; fern = rege ? 0 : fern + dt;
+      zeit += dt; getroffen -= dt; freude -= dt; trauer -= dt; verwirrt -= dt; sterne -= dt; heilt = null; feuert = false;
+      const um = eingabe.war('umschalt') | eingabe.war('ausweichen'), rechts = eingabe.war('rechts'), ulti = eingabe.war('super'), lade = eingabe.war('nachladen');
+      const rege = eingabe.vor || eingabe.seit || eingabe.feuer || um || rechts || Math.abs(eingabe.bx || 0) > 1e-4; fern = rege ? 0 : fern + dt;
       if (held.leben < leben - 1) getroffen = 0.35; leben = held.leben;
       auswahl(dt, darf && !bau.aktiv, rechts);
       if (darf) {
         if (ulti && !bau.aktiv) mechAn();
         if (!bau.aktiv) stiefel(dt, um);
-        if (nah && nahUhr <= 0) { if (bau.aktiv) schlag(); else ueberlade(); }
       }
       spieler.ruhig = !!(darf && (eingabe.feuer || nagler.laedt > 0)) && !bau.aktiv;
       if (bau.aktiv) mechKampf(dt, darf);
@@ -256,7 +257,7 @@ export function bauePatch(c) {
         if (e === 'schuss') { feuert = true; nagelSchuss(); if (nagler.zahl <= 8 && nagler.zahl > 0) ton('sine', 1500, 1450, 0.03, 0.05); } else if (e === 'leer') klang.leer(); else if (e === 'laden') klang.nachladen(); else klang.marker(false);
       }
       geraete.schritt(dt); schuetze(dt);
-      for (const g of [...geraete.liste]) { if (g.bau > 0) continue; if (g.art === 'medi') medi(g, dt); else buddy(g, dt); }
+      for (const g of [...geraete.liste]) { if (g.bau > 0) continue; if (g.art === 'medi') medi(g, dt); else buddy(g, dt); } kurzschluss(dt);
       bau.schritt(dt);
       if (k.boden && spieler.tempo > 3 && S().gegner.length) bau.fuelle('antrieb', spieler.tempo * dt / PATCH.bauteile.laufweg);
       melde();
@@ -265,14 +266,14 @@ export function bauePatch(c) {
       blick(); const a = bau.aktiv ? null : geraetImWeg(_o, _d, 40); zielHeil = a && a.g.leben < a.g.max - 0.5 && raum.sicht(_o.x, _o.y, _o.z, a.g.x + a.g.n.x * 0.4, a.g.y + a.g.n.y * 0.4, a.g.z + a.g.n.z * 0.4) ? a.g : null;
       vorschau = kraftUhr > 0.12 && !(handy && menu > 0) && !bau.aktiv ? platz('buddy') : null; bild.vorschau(vorschau);
       bild.auswahl(menu > 0, bau.wahl, !bau.aktiv);
-      const art = gesicht({ tot: held.tot, mech: bau.aktiv, leben: held.leben / held.max, getroffen, buddyWeg: trauer, freude, verwirrt, sterne, zielt: eingabe.feuer, fern, bereit: bau.bereit, baut: kraftUhr >= 0, viele: nahe() });
+      bild.bogen = bogen; const art = gesicht({ tot: held.tot, mech: bau.aktiv, leben: held.leben / held.max, getroffen, buddyWeg: trauer, freude, verwirrt, sterne, zielt: eingabe.feuer, fern, bereit: bau.bereit, baut: kraftUhr >= 0, viele: nahe() });
       bild.schritt(dt, { kamera, spieler, nagler, geraete, bau, feuert, zielHeil, gesicht: art, gegner: nahe(), heilt: heilt && !(heilt.ich) ? heilt : heilt && { ich: true, von: heilt.von, bis: _q.set(0.12, -0.42, -0.5).applyQuaternion(kamera.quaternion).add(kamera.position) }, blick: eingabe.bx });
     },
     anzeige() {
       const M = PATCH.mech, balken = (a) => { const P = geraete.plaetze(a), w = geraete.wartet(a); return { a: w ? 1 - w / G[a].abklingen : 1, s: w, n: a === 'buddy' ? P.filter((p) => !p.g && (p.kuehl <= 0 || p.alt)).length : undefined }; };
       return {
         munition: bau.aktiv ? { bild: 'minigun', zahl: Math.ceil(bau.leben), einheit: ' ARMOR', knapp: bau.leben < bau.max * 0.25, hitze: bau.leben / bau.max, marke: 0.25, stufe: 'kalt' } : { zahl: nagler.zahl, max: PATCH.nagel.groesse, knapp: nagler.zahl <= 8, laedt: nagler.laedt > 0 ? nagler.fortschritt : 0 },
-        chips: [{ ...balken('medi'), an: mediAn > 0 }, { a: 1, an: haft.an }, { ...balken('buddy'), an: kraftUhr >= 0 || buddyAn > 0 }, { a: 1 - ueberUhr / UE.abklingen, s: ueberUhr, an: geraete.liste.some((g) => g.ueber > 0) }],
+        chips: [{ ...balken('medi'), an: mediAn > 0 }, { a: 1, an: haft.an }, { ...balken('buddy'), an: kraftUhr >= 0 || buddyAn > 0 }],
         ulti: { teile: bau.phase === 'abklingen' ? null : [bau.teil.antrieb, bau.teil.waffe, bau.teil.modul], voll: bau.phase === 'abklingen' ? 0 : bau.anteil, bereit: bau.bereit, aktiv: bau.aktiv ? bau.rest / M.dauer : 0 }, spalt: bau.aktiv ? 16 : 12 + Math.min(6, spieler.tempo * 0.5), laedt: nagler.fortschritt,
       };
     },
