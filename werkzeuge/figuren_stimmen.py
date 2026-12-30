@@ -6,7 +6,7 @@
   python3 werkzeuge/figuren_stimmen.py zeilen [who …]     speak every line that has no clip yet, with that voice
   python3 werkzeuge/erzaehler_packen.py                   put all clips into stimmen.mp3, then raise STIMMEN_V
 
-The voices are invented from a text description, none copies a real person. Clips: werkzeuge/figuren/<who>_<hash>.mp3.
+The voices are invented from a text description, none copies a real person. Clips: werkzeuge/figurenstimmen/<who>_<hash>.mp3.
 Every line is checked with Whisper; a wrong word means another take (the closest of three stays).
 """
 import difflib, glob, json, os, re, subprocess, sys
@@ -16,7 +16,7 @@ import torch
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 WURZEL = os.path.dirname(HIER)
-ORT = os.path.join(HIER, 'figuren')
+ORT = os.path.join(HIER, 'figurenstimmen')
 sys.path.insert(0, HIER)
 from stimmen import FUNK, NAH, ROBO, ZIEL, fertig  # noqa: E402  (same loudness and radio colour as the old voices)
 

@@ -74,7 +74,9 @@ const SCHLIFF = {
         f = mix(f, f * vec3(0.6, 0.54, 0.86), (1.0 - smoothstep(0.42 * ton, 0.42 * ton + 0.14, p)) * 0.5 * step(0.04, ton));
         f = mix(f, vec3(0.085, 0.055, 0.19), smoothstep(0.34, 0.95, kante) * 0.88);
         f = f * vec3(1.02, 0.995, 0.955) + vec3(0.014, 0.008, 0.02) + (zufall(floor(vUv / uStrich / 1.5)) - 0.5) * 0.018;
-        g = mix(g, f, uZeichnung);
+        // the drawing does not fade, it dissolves: from the middle outwards, in flakes
+        float flocke = mix(mix(zufall(fk + 3.0), zufall(fk + vec2(4.0, 3.0)), fr.x), mix(zufall(fk + vec2(3.0, 4.0)), zufall(fk + 4.0), fr.x), fr.y) * 0.55 + (1.0 - clamp(weit * 1.1, 0.0, 1.0)) * 0.45;
+        g = mix(g, f, smoothstep(0.0, 0.18, uZeichnung * 1.18 - flocke));
       }
       // impact frame: for a blink the picture is ink, gold and paper only, with strokes running to the middle
       if (uSchlag > 0.01) {
@@ -120,7 +122,7 @@ const STRAHLEN = {
     vec2 tinte(float figur) {
       float w = kehr(vUv), z = 1.0 / w;
       if (z > uNahFern.y * 0.98) return vec2(0.0);
-      vec2 s = uSchritt * mix(1.0, 0.55, smoothstep(12.0, 70.0, z)) * (1.0 + 0.8 * figur * (1.0 - smoothstep(10.0, 45.0, z)));   // at 1080p: figures about 2 px, architecture below 1
+      vec2 s = uSchritt * mix(1.0, 0.55, smoothstep(12.0, 70.0, z)) * (1.0 + 1.0 * figur * (1.0 - smoothstep(10.0, 45.0, z)));   // at 1080p: figures 2.2 px (Justin, 30 Dec, 16:16), architecture below 1
       float a = 2.0 * w - kehr(vUv + vec2(s.x, 0.0)) - kehr(vUv - vec2(s.x, 0.0));
       float b = 2.0 * w - kehr(vUv + vec2(0.0, s.y)) - kehr(vUv - vec2(0.0, s.y));
       float k = max(a, b) * z, nah = 1.0 - smoothstep(6.0, 22.0, z), stark = mix(0.72, 1.0, figur);
@@ -136,7 +138,9 @@ const STRAHLEN = {
         vec4 c4 = texture2D(tDiffuse, vUv); vec3 n = c / max(max(c.r, max(c.g, c.b)), 0.001);
         vec3 f = mix(vec3(0.0097, 0.0194, 0.05), vec3(0.0529, 0.0273, 0.0319) * vec3(1.2, 0.8, 0.8), smoothstep(0.08, 0.35, n.r - n.b));   // metal dark blue, brick red-brown
         f = mix(f, vec3(0.008, 0.05, 0.034), smoothstep(0.02, 0.16, n.g - max(n.r, n.b)));   // plants dark green
-        f = mix(vec3(0.0296, 0.0126, 0.0567), f, smoothstep(0.6, 0.9, c4.a));                      // figures dark violet (define COMIC_FIGUR)
+        // figures (define COMIC_FIGUR): orange cloth #542439, helmet #491D31, skin #633444, trousers and metal #182238; thinner where the light falls, full in the shade
+        float fi = 1.0 - smoothstep(0.6, 0.9, c4.a); f = mix(f, vec3(0.011, 0.012, 0.036) + max(n.r - n.b, 0.0) * vec3(0.078, 0.007, 0.004), fi);
+        t *= 1.0 - 0.45 * fi * smoothstep(0.25, 0.9, max(c.r, max(c.g, c.b)));
         t *= smoothstep(0.06, 0.36, c4.a);                                                    // dense clouds lower alpha: no ink through steam (bruchbild.js)
         c = mix(c, f + c * 0.15, t * uLinie * 0.8);
       }

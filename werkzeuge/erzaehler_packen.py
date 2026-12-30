@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Puts the finished Qwen clips (narrator: werkzeuge/erzaehler/, doku/erzaehler.md; characters: werkzeuge/figuren/,
+"""Puts the finished Qwen clips (narrator: werkzeuge/erzaehler/, doku/erzaehler.md; characters: werkzeuge/figurenstimmen/,
 werkzeuge/figuren_stimmen.py) into stimmen.mp3 + stimmen.json.
 
   python3 werkzeuge/erzaehler_packen.py      (needs ffprobe; run again after a clip was added, changed or removed)
@@ -20,8 +20,9 @@ def packe():
 
     def dazu(stueck):
         o = len(daten); daten.extend(stueck); return o
-    clips = sorted(glob.glob(os.path.join(HIER, 'erzaehler', 'erzaehler_*.mp3'))
-                   + [f for f in glob.glob(os.path.join(HIER, 'figuren', '*.mp3')) if not os.path.basename(f).startswith('vorlage_')])
+    # narrator folder (erzaehler_*, reyes_*) first, then the characters: for a line in both, the character clip wins
+    clips = sorted(glob.glob(os.path.join(HIER, 'erzaehler', '*_*.mp3'))) + sorted(
+        f for f in glob.glob(os.path.join(HIER, 'figurenstimmen', '*.mp3')) if not os.path.basename(f).startswith('vorlage_'))
     neu = {os.path.basename(f)[:-4].replace('_', ':'): f for f in clips}
     for key, e in alt.items():
         if key.startswith('erzaehler:') or key in neu: continue
@@ -32,7 +33,7 @@ def packe():
         s = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]))
         b = open(f, 'rb').read(); liste[key] = [dazu(b), len(b), round(s, 2)]
     open(m, 'wb').write(daten); open(j, 'w').write(json.dumps(liste, separators=(',', ':')))
-    print(len(clips), 'Qwen clips,', len(liste), 'lines,', round(len(daten) / 1e6, 2), 'MB')
+    print(len(neu), 'Qwen clips,', len(liste), 'lines,', round(len(daten) / 1e6, 2), 'MB')
 
 
 if __name__ == '__main__':

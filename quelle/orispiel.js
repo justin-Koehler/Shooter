@@ -1,5 +1,6 @@
 // Ori im Spiel: verbindet die Regeln (ori.js) mit Eingabe, Gefecht, Ton und Bild (oribild.js). Schnittstelle: heldenspiel.js
 import * as THREE from 'three';
+import { oriKlang } from './oriklang.js';
 import { ORI, FORMEN, Radbremse, Magazin, Falten, Klingen, Flieger, Drache, kranichZiel, trifftPanzer, streift, Jungdrache } from './ori.js';
 import { Oribild } from './oribild.js';
 import { TRIO } from './heldenkonfig.js';
@@ -19,8 +20,7 @@ export function baueOri(c) {
   let sprache = -99; const flach = new Map(), zeigt = new Map();
   const beben = (v, max = 1.2) => { spieler.beben = Math.min(max, spieler.beben + v); };
   const ton = (...a) => { if (klang.ctx) klang._ton(...a); }, stoss = (...a) => { if (klang.ctx) klang._stoss(...a); }, folge = (...a) => { if (klang.ctx) klang._folge(...a); };
-  const knister = (n = 3, laut = 0.2, bei = 0) => { for (let i = 0; i < n; i++) stoss(0.03 + Math.random() * 0.05, 2600 + Math.random() * 3800, laut * (0.6 + Math.random() * 0.6), 'bandpass', 1.4, { bei: bei + i * 0.05 + Math.random() * 0.02 }); };
-  const flattern = (laut = 0.12) => { for (let i = 0; i < 4; i++) stoss(0.06, 1100 + i * 180, laut * (1 - i * 0.18), 'bandpass', 0.9, { bei: i * 0.075 }); };
+  const papier = oriKlang(klang);
   const blick = () => { kamera.getWorldPosition(_o); kamera.getWorldDirection(_d); };
   const sprich = (t, pause = 14) => { if (zeit - sprache < pause) return; sprache = zeit; anzeige.funk({ name: 'ORI', farbe: '#e8483a' }, t); };
   const hand = (ziel) => ziel.set(k.x - Math.sin(spieler.gier) * 0.3, spieler.augeY - 0.28, k.z - Math.cos(spieler.gier) * 0.3);
@@ -33,13 +33,13 @@ export function baueOri(c) {
   }
   function linie(g) {
     if (g.leben <= 0) return; if (falten.gefaltet(g)) { drache.lade(12); falten.treffer(g); return; }
-    if (falten.treffer(g)) { folge([[784, 0, 0.09], [1047, 60, 0.1], [1568, 120, 0.2]], 'triangle', 0.1); knister(2, 0.18); bild.blitz(g); } else ton('triangle', 1200 + falten.stand(g) * 260, 1100, 0.06, 0.05);
+    if (falten.treffer(g)) { folge([[784, 0, 0.09], [1047, 60, 0.1], [1568, 120, 0.2]], 'triangle', 0.1); papier.knick(falten.stand(g) + 2); bild.blitz(g); } else papier.knick(falten.stand(g));
   }
 
   // ---------- PAPER CUT
   function wirf() {
     blick(); gefecht.zielhilfe(_o, _d); const q = klingen.wirf(_o, _d); bild.wirf(q); spieler.fovKick = 0.6;
-    if (klang.ctx) { klang.letzterSchuss = klang.ctx.currentTime; klang.wumms(0.4, 1.5); } stoss(0.07, 3400, 0.3, 'bandpass', 1.6, { bis: 1500 }); ton('sine', 1500, 620, 0.07, 0.07); stoss(0.03, 6500, 0.12, 'highpass', 0.7);
+    if (klang.ctx) klang.letzterSchuss = klang.ctx.currentTime; papier.wurf(); ton('sine', 1500, 620, 0.07, 0.07);
   }
   function flugKlingen(dt) {
     const K = ORI.klinge;
@@ -57,7 +57,7 @@ export function baueOri(c) {
   // ---------- UNFOLD
   function rufe() {
     const n = klingen.rufe(); if (!n) { klang.leer(); anzeige.hinweis(klingen.kuehl > 0 ? `Unfold ready in ${Math.ceil(klingen.kuehl)} s` : 'No blades out there', 1); return; }
-    ruftUhr = 0.7; rufVoll = 0; stoss(0.5, 700, 0.3, 'bandpass', 0.8, { bis: 3600 }); ton('sine', 300, 1100, 0.35, 0.09); knister(5, 0.16); bild.pose('griff', 0.5);
+    ruftUhr = 0.7; rufVoll = 0; ton('sine', 300, 1100, 0.35, 0.09); papier.ruf(); bild.pose('griff', 0.5);
   }
   function heim(dt) {
     hand(_q); const R = ORI.rueck;
@@ -87,16 +87,16 @@ export function baueOri(c) {
       let z = null, w = 40; for (const g of lebt()) { const l = Math.hypot(g.k.x - D.p.x, g.k.y + g.a.h * 0.5 - D.p.y, g.k.z - D.p.z) + (junge.some((x) => x !== D && x.ziel === g) ? 12 : 0); if (l < w) { w = l; z = g; } } D.ziel = z;
       const aus = D.schritt(dt, z && { x: z.k.x, y: z.k.y + z.a.h * 0.55, z: z.k.z }, raum.grund(D.p.x, D.p.z) + 0.7);
       if (z && Math.hypot(z.k.x - D.p.x, z.k.z - D.p.z) < J.nah + z.a.r && Math.abs(z.k.y + z.a.h * 0.5 - D.p.y) < z.a.h && (D.biss = (D.biss || 0) - dt) <= 0) { D.biss = 0.2; melde(schneide(z, J.dps * 0.2, D.d, { kraft: 1 })); bild.fetzen(_p.set(D.p.x, D.p.y, D.p.z), 2); }
-      if (aus) { junge.splice(junge.indexOf(D), 1); bild.fetzen(_p.set(D.p.x, D.p.y, D.p.z), 14); knister(3, 0.16); }
+      if (aus) { junge.splice(junge.indexOf(D), 1); bild.fetzen(_p.set(D.p.x, D.p.y, D.p.z), 14); papier.zerfaellt(); }
     }
   }
   // ---------- FOLD: der geschlossene Fächer
   function schlag() {
-    const F = ORI.faecher; nahUhr = F.pause; bild.pose('faust', 0.35); bild.schlag = 1; stoss(0.12, 1800, 0.3, 'bandpass', 0.9, { bis: 500 }); const voll = new Set(lebt().filter((g) => falten.gefaltet(g)));
+    const F = ORI.faecher; nahUhr = F.pause; bild.pose('faust', 0.35); bild.schlag = 1; papier.faecher(); const voll = new Set(lebt().filter((g) => falten.gefaltet(g)));
     const t = gefecht.nahkampf(spieler.gier, F.weit, F.schaden, F.stoss, false, 2).filter((x) => x.g); if (!t.length) return;
     klang.faust(false); c.halt(0.04); beben(0.2); let tot = false;
     for (const { g, punkt } of t) {
-      if (voll.has(g) && falten.verbrauche(g)) { S().treffe(g, F.gefaltet - F.schaden, false, false, 2, null); knister(5, 0.3); folge([[1568, 0, 0.06], [1047, 50, 0.08], [523, 110, 0.16]], 'triangle', 0.12); bild.fetzen(punkt, 14); }
+      if (voll.has(g) && falten.verbrauche(g)) { S().treffe(g, F.gefaltet - F.schaden, false, false, 2, null); papier.klappt(); folge([[1568, 0, 0.06], [1047, 50, 0.08], [523, 110, 0.16]], 'triangle', 0.12); bild.fetzen(punkt, 14); }
       if (g.leben <= 0) { tot = true; continue; } if (S().betaeube(g, F.flach)) flach.set(g, F.flach); else if (g.boss || g.art === 'koloss') { S().treffe(g, F.boss, false, false, 2, null); bild.fetzen(punkt, 22); heldenbild.ring(g.k.x, g.k.z, 2.5, GOLD, 0.35, 0.1, g.k.y); }
     }
     melde(tot);
@@ -106,11 +106,11 @@ export function baueOri(c) {
   const passt = (h, r) => raum.kopffrei({ ...k, r }, h, gefecht.extra);
   function starte() {
     if (!flug.starte()) { klang.leer(); return; }
-    spieler.koerper(ORI.flug.koerper); klein = true; k.y += passt(1.9, 0.3) ? 0.95 : 0.35; spieler.augeY = k.y + ORI.flug.koerper.auge; k.boden = false; gleitet = false; kraftUhr = -1; offen = false; eingabe.zoomF = 1; bild.falte(true); knister(7, 0.26); stoss(0.6, 500, 0.24, 'bandpass', 0.7, { bis: 1800 }); ton('sine', 260, 720, 0.3, 0.08); spieler.fovKick = 5;
+    spieler.koerper(ORI.flug.koerper); klein = true; k.y += passt(1.9, 0.3) ? 0.95 : 0.35; spieler.augeY = k.y + ORI.flug.koerper.auge; k.boden = false; gleitet = false; kraftUhr = -1; offen = false; eingabe.zoomF = 1; bild.falte(true); papier.falte(); stoss(0.6, 500, 0.24, 'bandpass', 0.7, { bis: 1800 }); ton('sine', 260, 720, 0.3, 0.08); spieler.fovKick = 5;
   }
   function lande() {
     if (!flug.an && !gleitet) return; const w = spieler.gier, h = Math.hypot(spieler.vx, spieler.vz); if (flug.an) flug.lande(); gleitet = false; spieler.vx = -Math.sin(w) * Math.min(h, 10); spieler.vz = -Math.cos(w) * Math.min(h, 10); spieler.schwungUhr = 0.4; k.vy = Math.min(k.vy, 2.5); spieler._hoch = k.y;
-    bild.falte(false); knister(6, 0.24); ton('sine', 620, 260, 0.2, 0.07); wachse();
+    bild.falte(false); papier.entfalte(); ton('sine', 620, 260, 0.2, 0.07); wachse();
   }
   // zurück auf volle Größe, sobald Platz ist; sonst erst geduckt
   function wachse() {
@@ -129,11 +129,11 @@ export function baueOri(c) {
   // ---------- A THOUSAND SHAPES
   function falteForm() {
     if (formKuehl > 0) { klang.leer(); anzeige.hinweis(`Shapes ready in ${Math.ceil(formKuehl)} s`, 1); return; }
-    formKuehl = ORI.formen.abklingen; bild.zeigeForm(form); bild.pose('offen', 0.6); knister(6, 0.24); for (const f of ORI.karte.menagerie ? FORMEN : [form]) falteEine(f);
+    formKuehl = ORI.formen.abklingen; bild.zeigeForm(form); bild.pose('offen', 0.6); if (ORI.karte.menagerie) papier.falte(); else papier[form === 'kranich' ? 'kraniche' : form](); for (const f of ORI.karte.menagerie ? FORMEN : [form]) falteEine(f);
   }
   function falteEine(form) {
     const vx = -Math.sin(spieler.gier), vz = -Math.cos(spieler.gier);
-    if (form === 'kranich') { hand(_q); for (let i = 0; i < ORI.kranich.anzahl; i++) { const s = i - 1; kraniche.push({ x: _q.x - vz * s * 0.4, y: _q.y + 0.2, z: _q.z + vx * s * 0.4, vx: vx * 7 - vz * s * 4, vy: 5, vz: vz * 7 + vx * s * 4, ziel: null, sitz: null, sitzt: false, uhr: 0, such: 0.35 + i * 0.08, nr: i }); } flattern(0.2); sucheSitze(); }
+    if (form === 'kranich') { hand(_q); for (let i = 0; i < ORI.kranich.anzahl; i++) { const s = i - 1; kraniche.push({ x: _q.x - vz * s * 0.4, y: _q.y + 0.2, z: _q.z + vx * s * 0.4, vx: vx * 7 - vz * s * 4, vy: 5, vz: vz * 7 + vx * s * 4, ziel: null, sitz: null, sitzt: false, uhr: 0, such: 0.35 + i * 0.08, nr: i }); } sucheSitze(); }
     else if (form === 'fuchs') { fuchs = { x: k.x + vx * 0.9, y: k.y + 0.1, z: k.z + vz * 0.9, vy: 1, r: 0.28, h: 0.6, boden: false, gier: spieler.gier, rest: ORI.fuchs.dauer, war: new Set(), ziel: null, vx: 0, vz: 0, falsch: true }; if (!raum.sicht(k.x, k.y + 0.5, k.z, fuchs.x, fuchs.y + 0.4, fuchs.z)) { fuchs.x = k.x; fuchs.z = k.z; } ton('sawtooth', 520, 880, 0.09, 0.04); ton('sawtooth', 700, 420, 0.12, 0.04, { bei: 0.12 }); }
     else { const u = raum.strahl(k.x, k.y + 0.6, k.z, vx, 0, vz, 1.9, gefecht.extra), w = u ? Math.max(0.2, u.t - 0.7) : 1.5; if (kroete) brich(false); kroete = { x: k.x + vx * w, y: k.y, z: k.z + vz * w, vy: 0, r: 0.6, h: 1, boden: k.boden, gier: spieler.gier, rest: ORI.kroete.dauer, leben: ORI.kroete.leben, max: ORI.kroete.leben, treffer: 0 }; ton('sine', 140, 70, 0.4, 0.26); ton('triangle', 196, 196, 0.5, 0.08); }
   }
@@ -155,7 +155,7 @@ export function baueOri(c) {
       if (q.such <= 0) { q.such = 0.25; const andere = new Set(kraniche.filter((x) => x !== q && x.ziel).map((x) => x.ziel)); const n = kranichZiel(q, q.war ? L.filter((g) => !q.war.has(g)) : L, falten, (g) => raum.sicht(q.x, q.y, q.z, g.k.x, g.k.y + g.a.h * 0.6, g.k.z, gefecht.extra), andere); if (n && (!q.ziel || falten.gefaltet(n) && !falten.gefaltet(q.ziel))) { q.ziel = n; q.sitzt = false; } }
       const g = q.ziel; if (g) _q.set(g.k.x, g.k.y + g.a.h * 0.62, g.k.z); else if (q.sitz) _q.set(q.sitz.x, q.sitz.y + 0.12, q.sitz.z); else _q.set(k.x + Math.cos(zeit * 1.1 + q.nr * 2.1) * 3.4, spieler.augeY + 0.6 + Math.sin(zeit * 2 + q.nr) * 0.2, k.z + Math.sin(zeit * 1.1 + q.nr * 2.1) * 3.4);
       const x = _q.x - q.x, y = _q.y - q.y, z = _q.z - q.z, l = Math.hypot(x, y, z) || 1;
-      if (g && l < g.a.r + 0.45) { const tot = schneide(g, K.schaden, { x: x / l, y: 0, z: z / l }); zeigt.set(g, K.zeigt); melde(tot); bild.fetzen(_p.set(q.x, q.y, q.z), 8); knister(2, 0.2); if (((q.war = q.war || new Set()).add(g)).size <= ORI.karte.brieftaube) { q.ziel = null; q.such = 0; q.uhr = 0.5; q.vy = 5; continue; } kraniche.splice(kraniche.indexOf(q), 1); continue; }
+      if (g && l < g.a.r + 0.45) { const tot = schneide(g, K.schaden, { x: x / l, y: 0, z: z / l }); zeigt.set(g, K.zeigt); melde(tot); bild.fetzen(_p.set(q.x, q.y, q.z), 8); papier.knick(2); if (((q.war = q.war || new Set()).add(g)).size <= ORI.karte.brieftaube) { q.ziel = null; q.such = 0; q.uhr = 0.5; q.vy = 5; continue; } kraniche.splice(kraniche.indexOf(q), 1); continue; }
       if (q.uhr > K.dauer) { bild.fetzen(_p.set(q.x, q.y, q.z), 7); kraniche.splice(kraniche.indexOf(q), 1); continue; }
       if (!g && q.sitz && l < 0.12) { q.sitzt = true; q.vx = q.vy = q.vz = 0; q.x = _q.x; q.y = _q.y; q.z = _q.z; continue; }
       const v = g ? K.tempo : Math.min(8, 1.5 + l * 3), f = 1 - Math.exp(-(g ? 6 + q.uhr * 2 : 5) * dt), hoch = g && l > 5 ? 2.5 : 0; q.vx += (x / l * v - q.vx) * f; q.vy += (y / l * v + hoch - q.vy) * f; q.vz += (z / l * v - q.vz) * f; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt;
@@ -170,11 +170,11 @@ export function baueOri(c) {
     if (!da && Math.hypot(f.x - x, f.z - zz) < F.tempo * dt * 0.3) { if ((f.fest = (f.fest || 0) + dt) > 0.12) { f.fest = 0; f.gier += 1.9; f.ziel = null; if (f.boden) f.vy = 6; } } else f.fest = 0;
     if ((f.spur = (f.spur || 0) - dt) <= 0) { f.spur = 0.07; bild.blatt(_p.set(f.x, f.y + 0.35, f.z), _n.set(-f.vx * 0.06, 0.7, -f.vz * 0.06), 1.1, Math.random() < 0.4); }
     gefecht.lockt = f;
-    if (f.rest <= 0) { fuchs = null; gefecht.lockt = null; const t = gefecht.wucht(f.x, f.y + 0.5, f.z, F.radius, F.schaden, 6, 2); for (const g of t) linie(g); bild.fetzen(_p.set(f.x, f.y + 0.5, f.z), 46, 9); heldenbild.ring(f.x, f.z, F.radius, ROT, 0.45, 0.12, f.y); knister(9, 0.36); stoss(0.3, 900, 0.5, 'lowpass', 0.8, { bis: 160 }); if (t.length) melde(t.some((g) => g.leben <= 0)); if (Math.hypot(f.x - k.x, f.z - k.z) < 8) beben(0.3); }
+    if (f.rest <= 0) { fuchs = null; gefecht.lockt = null; const t = gefecht.wucht(f.x, f.y + 0.5, f.z, F.radius, F.schaden, 6, 2); for (const g of t) linie(g); bild.fetzen(_p.set(f.x, f.y + 0.5, f.z), 46, 9); heldenbild.ring(f.x, f.z, F.radius, ROT, 0.45, 0.12, f.y); papier.klappt(); papier.blaetter(14, 0.3, 0.2); stoss(0.3, 900, 0.5, 'lowpass', 0.8, { bis: 160 }); if (t.length) melde(t.some((g) => g.leben <= 0)); if (Math.hypot(f.x - k.x, f.z - k.z) < 8) beben(0.3); }
   }
   function brich(voll = true) {
     const t = kroete, K = ORI.kroete; if (!t) return; kroete = null; const d = _n.set(-Math.sin(t.gier), 0, -Math.cos(t.gier)).clone(); _p.set(t.x, t.y + 1, t.z); if (!voll) { bild.fetzen(_p, 20); return; }
-    const L = gefecht.kegelTreffer(_p.clone(), d, K.weit, K.winkel, K.schaden, 7); for (const g of L) linie(g); bild.splitter(_p, d); klang.explosion(_p.distanceTo(spieler.ort), 0.45); knister(10, 0.36); beben(0.25); if (L.length) melde(L.some((g) => g.leben <= 0));
+    const L = gefecht.kegelTreffer(_p.clone(), d, K.weit, K.winkel, K.schaden, 7); for (const g of L) linie(g); bild.splitter(_p, d); klang.explosion(_p.distanceTo(spieler.ort), 0.45); papier.klappt(); papier.blaetter(16, 0.4, 0.2); beben(0.25); if (L.length) melde(L.some((g) => g.leben <= 0));
   }
   function kroeteSchritt(dt) {
     const t = kroete, K = ORI.kroete; if (!t) return; t.rest -= dt; t.treffer = Math.max(0, t.treffer - dt * 4); raum.bewege(t, -Math.sin(t.gier) * K.tempo * dt, -Math.cos(t.gier) * K.tempo * dt, dt, null, GRENZE);
@@ -187,22 +187,21 @@ export function baueOri(c) {
   // ---------- SENBAZURU
   function ulti() {
     if (!drache.bereit) { klang.leer(); return; } if (flug.an || gleitet) lande(); blick(); hand(_q); _q.addScaledVector(_d, 1.2); _q.y += 1.4; drache.starte(_q, _d); bissUhr = 0; bild.beginneDrache(k, spieler.augeY); sprache = -99; sprich('A thousand wishes. One hope.');
-    klang.superkraft(); folge([[220, 0, 0.5], [330, 160, 0.5], [440, 320, 0.6], [659, 520, 1.1]], 'sine', 0.16); for (let i = 0; i < 12; i++) flatternSpaet(i * 0.09); stoss(1.4, 300, 0.35, 'bandpass', 0.6, { bis: 1700 }); beben(0.35); spieler.fovKick = 7; if (c.zeitlupe) c.zeitlupe(0.35);
+    klang.superkraft(); folge([[220, 0, 0.5], [330, 160, 0.5], [440, 320, 0.6], [659, 520, 1.1]], 'sine', 0.16); papier.drache(); stoss(1.4, 300, 0.35, 'bandpass', 0.6, { bis: 1700 }); beben(0.35); spieler.fovKick = 7; if (c.zeitlupe) c.zeitlupe(0.35);
   }
-  const flatternSpaet = (bei) => stoss(0.07, 900 + Math.random() * 900, 0.13, 'bandpass', 0.9, { bei });
   function drachenSchritt(dt) {
     if (!drache.an) return; const D = ORI.drache; blick(); const a = gefecht.abfrage(_o, _d, 60), l = Math.max(5, Math.min(a.t, 55)); _q.copy(_o).addScaledVector(_d, l);
     const aus = drache.schritt(dt, _q, raum.grund(drache.p.x, drache.p.z) + 1.7);
     if ((bissUhr -= dt) <= 0) { bissUhr += 0.1; let n = 0, tot = false; for (const g of lebt()) { const w = drache.biss(g, 0.1); if (w <= 0) continue; n++; if (schneide(g, w, drache.d, { falte: false, kraft: 1.4 })) tot = true; else if (Math.random() < 0.3) linie(g); if (Math.random() < 0.4) bild.fetzen(_p.set(g.k.x, g.k.y + g.a.h * 0.6, g.k.z), 2); } if (n) melde(tot); }
-    if (Math.random() < dt * 9) flatternSpaet(0); if (Math.hypot(drache.p.x - k.x, drache.p.z - k.z) < 6) beben(dt * 1.2, 0.35);
+    if (Math.random() < dt * 8) papier.blaetter(6, 0.2); if (Math.hypot(drache.p.x - k.x, drache.p.z - k.z) < 6) beben(dt * 1.2, 0.35);
     if (aus) endeDrache(true);
   }
   function endeDrache(knall) {
-    if (!drache.an) return; const p = drache.p; drache.an = false; bild.endeDrache(drache); if (!knall) return; const t = gefecht.wucht(p.x, p.y, p.z, ORI.drache.knallR, ORI.drache.knall, 10, 3); heldenbild.ring(p.x, p.z, ORI.drache.knallR, PAPIER, 0.6, 0.14, p.y - 1); klang.explosion(Math.hypot(p.x - k.x, p.z - k.z), 1); beben(0.6); knister(12, 0.4); folge([[880, 0, 0.3], [659, 200, 0.4], [440, 420, 0.9]], 'sine', 0.12); if (t.length) melde(t.some((g) => g.leben <= 0));
+    if (!drache.an) return; const p = drache.p; drache.an = false; bild.endeDrache(drache); if (!knall) return; const t = gefecht.wucht(p.x, p.y, p.z, ORI.drache.knallR, ORI.drache.knall, 10, 3); heldenbild.ring(p.x, p.z, ORI.drache.knallR, PAPIER, 0.6, 0.14, p.y - 1); klang.explosion(Math.hypot(p.x - k.x, p.z - k.z), 1); beben(0.6); papier.klappt(); papier.blaetter(40, 1.2, 0.18); folge([[880, 0, 0.3], [659, 200, 0.4], [440, 420, 0.9]], 'sine', 0.12); if (t.length) melde(t.some((g) => g.leben <= 0));
   }
 
   // ---------- Auswahl: E tippen faltet, E halten wählt, 1 bis 3 wählen direkt
-  function waehle(f) { if (f && f !== form) { form = f; knister(2, 0.12); ton('triangle', 660, 700, 0.05, 0.07); } }
+  function waehle(f) { if (f && f !== form) { form = f; papier.wahl(); ton('triangle', 660, 700, 0.05, 0.07); } }
   bild.klick = (f) => { klick = f; };
   const radbremse = new Radbremse();
   function auswahl(dt, darf) {
@@ -246,7 +245,7 @@ export function baueOri(c) {
       if (gleitet && !(eingabe.tasten.has('ShiftLeft') || eingabe.tasten.has('ShiftRight'))) lande(); if (klein) wachse();
       spieler.ruhig = !!(darf && (eingabe.feuer || mag.laedt > 0)) && !luft;
       for (const e of mag.schritt(dt, { feuer: darf && eingabe.feuer && !offen && !luft && !drache.an && nahUhr < ORI.faecher.pause - 0.35, nachladen: darf && lade })) {
-        if (e === 'schuss') wirf(); else if (e === 'laden') { bild.pose('offen', 1.1); stoss(0.16, 1400, 0.3, 'bandpass', 1, { bis: 4200 }); knister(8, 0.2, 0.35); if (Math.random() < 0.35) sprich('Patience.', 25); } else { ton('triangle', 990, 1320, 0.09, 0.08); stoss(0.05, 3600, 0.24, 'bandpass', 2); }
+        if (e === 'schuss') wirf(); else if (e === 'laden') { bild.pose('offen', 1.1); papier.nachladen(); if (Math.random() < 0.35) sprich('Patience.', 25); } else { ton('triangle', 990, 1320, 0.09, 0.08); stoss(0.05, 3600, 0.24, 'bandpass', 2); }
       }
       flugKlingen(dt); klingen.schritt(dt); heim(dt); sturm(dt); falten.schritt(dt); kranichSchritt(dt); jungSchritt(dt); fuchsSchritt(dt); kroeteSchritt(dt); drachenSchritt(dt);
       for (const L of [flach, zeigt]) for (const [g, t] of L) if (t - dt <= 0 || g.leben <= 0) L.delete(g); else L.set(g, t - dt);

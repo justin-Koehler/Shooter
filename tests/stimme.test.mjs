@@ -41,9 +41,10 @@ test('takes: a line with several takes never plays the same take twice in a row;
 
 test('the narrator: every line he speaks in a cutscene has a recording that fits its time', () => {
   const liste = JSON.parse(readFileSync(new URL('../stimmen.json', import.meta.url), 'utf8'));
-  const L = SZENEN.stadt.worte.filter((w) => w.wer === 'erzaehler'); assert.equal(L.length, 6);
-  for (const w of L) { const e = liste[stimmKey(w.wer, w.text)]; assert.ok(e, 'no recording: ' + w.text); assert.ok(e[2] <= w.d + 0.1, `${w.text}: ${e[2]} s of voice in ${w.d} s`); }
-  for (const t of ['Brooklyn. A Thursday in October.', 'Nothing special. The best kind of day.']) assert.ok(liste[stimmKey('erzaehler', t)], t);   // the box on the page
+  const L = SZENEN.stadt.liest; assert.ok(L.length >= 9);   // every one stands in a box on the page, none has a subtitle as well
+  assert.equal(SZENEN.stadt.worte.length, 0);
+  L.forEach(([t, text], i) => { const e = liste[stimmKey('erzaehler', text)], bis = L[i + 1] ? L[i + 1][0] : t + 6; assert.ok(e, 'no recording: ' + text); assert.ok(t + e[2] <= bis + 0.3, `${text}: ${e[2]} s of voice, the next line starts after ${bis - t} s`); });
+  assert.ok(liste[stimmKey('reyes', SZENEN.stadt.tv)], 'the news on the television');
 });
 
 test('every line of mission 01, lockdown and the open world has a recording (werkzeuge/figuren_stimmen.py)', () => {

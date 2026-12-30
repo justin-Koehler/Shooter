@@ -15,6 +15,18 @@ export const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 export const weich = (x) => { const k = klemm(x); return k * k * (3 - 2 * k); };
 export const zwischen = (a, b, t) => klemm((t - a) / (b - a || 1e-6));     // how far t is from a to b, 0..1
 export const puls = (t, a, b, rein = 0.3, raus = 0.3) => weich(Math.min((t - a) / rein, (b - t) / raus));   // up at a, down at b
+// a living face without key frames: eyes that jump and rest, lids that blink, a mouth and a head that follow the words
+const zahl = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+export function blick(t, nr = 0, weit = 1) {   // {x, y}: small jumps every 0.7 to 2 seconds, still in between
+  let s = 0, n = nr * 50; while (s + 0.7 + zahl(n) * 1.3 <= t) { s += 0.7 + zahl(n) * 1.3; n++; }
+  const k = weich((t - s) / 0.07), a = (i, d) => (zahl(i * 3 + d) - 0.5) * (d ? 0.7 : 1.5) * weit, m = (d) => a(n - 1, d) + (a(n, d) - a(n - 1, d)) * k; return { x: m(0), y: m(1) };
+}
+export function blinzeln(t, nr = 0) { let s = 0, n = nr * 40; while (s + 2 + zahl(n) * 2.6 <= t) { s += 2 + zahl(n) * 2.6; n++; } return n === nr * 40 ? 0 : puls(t, s, s + 0.16, 0.06, 0.09); }
+const LAUT = { a: [1, 0.2], e: [0.55, 0.8], i: [0.35, 1], o: [0.8, -0.7], u: [0.45, -1], y: [0.4, 0.7], m: [0, 0], b: [0, 0], p: [0, 0], f: [0.12, 0.2], v: [0.12, 0.2], w: [0.3, -0.9], l: [0.4, 0.2], r: [0.35, -0.4], t: [0.25, 0.4], s: [0.18, 0.7], h: [0.45, 0.1], n: [0.25, 0.3], d: [0.25, 0.3] };
+export function sprechen(text, u) {   // u 0..1 of the spoken line -> { mund 0..1 open, breit -1 round … 1 wide, nick: the head goes with the stressed vowels }
+  if (u <= 0 || u >= 1) return { mund: 0, breit: 0, nick: 0 }; const L = text.toLowerCase().replace(/[^a-z ]/g, ''), f = u * L.length, i = Math.floor(f), v = weich(f - i), w = (n) => LAUT[L[n]] || (L[n] === ' ' || !L[n] ? [0.04, 0] : [0.28, 0.1]), a = w(i), b = w(i + 1);
+  let nick = 0; for (let n = Math.max(0, i - 5); n <= i; n++) if ('aeo'.includes(L[n]) && L[n - 2] === ' ' || n === 0) nick = Math.max(nick, puls(f, n, n + 5, 1.5, 3.4)); return { mund: a[0] + (b[0] - a[0]) * v, breit: a[1] + (b[1] - a[1]) * v, nick };
+}
 const ART = { linear: (x) => x, weich, rein: (x) => x * x, raus: (x) => 1 - (1 - x) * (1 - x), schnapp: (x) => 1 - Math.pow(1 - x, 4) };
 
 export function zeit(w, marken = {}) {
