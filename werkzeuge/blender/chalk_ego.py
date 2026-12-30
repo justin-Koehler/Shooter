@@ -138,6 +138,12 @@ def male(K, Pf, saat, achse=None, kreide_hand=False):
     c *= (.86 + .28 * n1)[..., None]
     lack = ist(1, 2, 3, 4, 6, 7); kratz = stufe(.60, .68, ka + .10 * (n2 - .5)) * lack; c = misch(c, c * .35 + .34, kratz * .75); rauh = rauh + (n1 - .5) * .22 + kratz * .1; met = np.where(lack, met + kratz * .25, met)
     m = stufe(.62, .66, n2) * stufe(.52, .6, n1) * lack; c = misch(c, c * .72, m * .6); rauh += m * .15                              # Schrammen und Schmutz
+    # Materialtiefe: feiner Orangenhaut-Lack, gebürstete Kanten bis aufs Metall, eingetrocknete Farbe mit dickem Rand, Läufer, Fingerspuren
+    h += lack * (rauschen(P, 700, saat + 7, 2) * .7 + rauschen(P * A(1, .12, 1), 500, saat + 8, 2) * .5); blank = stufe(.66, .74, ka + .16 * (rauschen(P, 160, saat + 9, 2) - .5)) * lack; c = misch(c, f('#a9a3b8') * (.7 + .5 * n3[..., None]), blank * .85); met = np.maximum(met, blank * .75); rauh = np.where(blank > .5, .34, rauh); h -= blank * 1.2
+    vorn_ = np.clip((.02 - P[..., 1]) / .16, 0, 1); wolk = rauschen(P, 34, saat + 10, 3); c = misch(c, f('#4b4688'), lack * ist(1, 3, 4) * stufe(.45, .75, wolk) * .28)
+    for q, (hx, sk, gr_) in enumerate(((T, 46, .70), (P_, 58, .705), (G, 74, .715), (P_, 150, .755), (T, 170, .76), (CREME, 210, .775))):
+        x = rauschen(P + 2.7 * q + 1.3, sk, 70 + q, 2) + .05 * (rauschen(P, 300, 80 + q, 2) - .5) + .20 * vorn_ - .12; lf = rauschen(P * A(1, 1, .16) + 1.9 * q, sk * 2.2, 90 + q, 2) + .18 * vorn_ - .11; fl = np.maximum(stufe(gr_, gr_ + .012, x), stufe(gr_ + .045, gr_ + .06, lf)) * lack * ~ist(2)
+        rn = stufe(gr_ - .014, gr_ - .004, x) * lack * ~ist(2) * (1 - fl); c = misch(c, c * .45, rn * .8); c = misch(c, f(hx) * (.82 + .3 * n3[..., None]), fl * .96); rauh = np.where(fl > .5, .30 + .25 * n2, rauh); met = met * (1 - fl); h += fl * 3.2 + stufe(gr_ + .012, gr_ + .03, x) * fl * -1.2
     if ist(2).any():
         for s in (-1, 1):
             se = ist(2) & (N[..., 0] * s > .5); c = misch(c, f('#1d9b92'), stempel(doodle, P[..., 1] * -s, P[..., 2], .020 * -s * -1 * -1 if False else -.026 * -s, .028, .046, .06) * se * .95)

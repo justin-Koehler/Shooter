@@ -247,7 +247,7 @@ export class Wurf {
 }
 
 // ---------- Comic-Knall mit Schriftzug
-const KN = { POP: ['POP!', F.pink, F.gelb], BLOP: ['BLOP!', F.tuerkis, F.creme], CRACK: ['CRACK!', F.gelb, F.creme], POW: ['POW!', F.tuerkis, F.gelb], SMASH: ['SMASH!', F.pink, F.creme] };
+const KN = { POP: ['POP!', F.pink, F.gelb], BLOP: ['BLOP!', F.tuerkis, F.creme], CRACK: ['CRACK!', F.gelb, F.creme], POW: ['POW!', F.tuerkis, F.gelb], BAM: ['BAM!', F.gelb, F.pink], SLURP: ['SLURP!', F.tuerkis, F.gelb], SMASH: ['SMASH!', F.pink, F.creme] };
 const knallBild = (art) => tex('knall' + art, () => {
   const [c, x] = leinwand(640, 512), [text, f1, f2] = KN[art]; saat = 61; const Z = (r, n, v) => Array.from({ length: n * 2 }, (_, i) => { const a = i / n * Math.PI + 0.2, q = (i % 2 ? r * 0.66 : r * (0.92 + v * zf())); return [320 + Math.cos(a) * q * 1.22, 256 + Math.sin(a) * q]; }), A = Z(232, 13, 0.14); x.lineJoin = 'round'; x.strokeStyle = F.tinte; x.lineWidth = 22; x.beginPath(); A.forEach((p) => x.lineTo(...p)); x.closePath(); x.stroke(); flaeche(x, A, f1);
   x.save(); x.beginPath(); A.forEach((p) => x.lineTo(...p)); x.clip(); x.fillStyle = F.tinte; x.globalAlpha = 0.28; for (let i = 0; i < 40; i++) for (let j = 0; j < 32; j++) { const a = i * 17 + (j % 2) * 8, b = j * 17, r = klemm((Math.hypot((a - 320) / 1.2, b - 256) - 110) / 26, 0, 6); if (r > 0.4) { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); } } x.restore(); flaeche(x, Z(168, 13, 0.1), f2);
