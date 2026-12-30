@@ -9,6 +9,8 @@ export class Raum {
     this.gitter = new Map();
     this.marke = 0;
     this.gruben = [];   // areas where the ground is lower than 0 (cellars, shafts): { x0, x1, z0, z1, tief }
+    this.mobil = [];    // things that move (cars, trains): { x0, x1, z0, z1, y0, y1, teile: [boxes] }, mitfahrt.js; their owners move the boxes
+    this.nurMobil = false;   // inside a moving train the city outside does not touch (mitfahrt.js)
     for (const b of kaesten) this.dazu(b);
   }
 
@@ -63,18 +65,22 @@ export class Raum {
       k.x += sx; k.z += sz;
       k.vy -= G * h * (k.schwere === undefined ? 1 : k.schwere);   // schwere: lighter near the anomaly (anomalie.js)
       k.y += k.vy * h;
-      let boden = this.gruben.length || this.gelaende ? this.grund(k.x, k.z) : 0;
+      let boden = this.gruben.length || this.gelaende ? this.grund(k.x, k.z) : 0, auf = null;
       for (let lauf = 0; lauf < 2; lauf++) {
         const z = this.z, m = ++this.marke;
         const ix0 = Math.floor((k.x - k.r) / z), ix1 = Math.floor((k.x + k.r) / z), iz0 = Math.floor((k.z - k.r) / z), iz1 = Math.floor((k.z + k.r) / z);
-        for (let ix = ix0; ix <= ix1; ix++) for (let iz = iz0; iz <= iz1; iz++) {
+        if (!this.nurMobil) for (let ix = ix0; ix <= ix1; ix++) for (let iz = iz0; iz <= iz1; iz++) {
           const a = this.gitter.get(ix * 4096 + iz);
           if (!a) continue;
           for (let i = 0; i < a.length; i++) { const b = a[i]; if (b._m === m) continue; b._m = m; if (b.aus) continue; boden = Math.max(boden, this._stoss(k, b)); }
         }
         if (extra) for (let i = 0; i < extra.length; i++) boden = Math.max(boden, this._stoss(k, extra[i]));
+        for (let i = 0; i < this.mobil.length; i++) {
+          const g = this.mobil[i]; if (k.x + k.r < g.x0 || k.x - k.r > g.x1 || k.z + k.r < g.z0 || k.z - k.r > g.z1 || k.y > g.y1 + 0.1 || k.y + k.h < g.y0) continue;
+          for (let j = 0; j < g.teile.length; j++) { if (g.teile[j].aus) continue; const h = this._stoss(k, g.teile[j]); if (h > boden) { boden = h; auf = g; } }
+        }
       }
-      if (k.y <= boden) { k.y = boden; if (k.vy < 0) k.vy = 0; k.boden = true; } else k.boden = false;
+      if (k.y <= boden) { k.y = boden; if (k.vy < 0) k.vy = 0; k.boden = true; k.traeger = auf; } else k.boden = false;
     }
     if (grenze) {
       if (k.x < grenze.x0) k.x = grenze.x0; else if (k.x > grenze.x1) k.x = grenze.x1;
@@ -134,6 +140,7 @@ export class Raum {
       if (t0 < best) { best = t0; treffer = b; }
     };
     if (extra) for (let i = 0; i < extra.length; i++) pruef(extra[i]);
+    for (let i = 0; i < this.mobil.length; i++) { const g = this.mobil[i]; if (trifft(g, ox, oy, oz, dx, dy, dz, best)) for (let j = 0; j < g.teile.length; j++) pruef(g.teile[j]); }
     // Gitter in der Ebene durchlaufen
     const z = this.z, m = ++this.marke;
     let ix = Math.floor(ox / z), iz = Math.floor(oz / z);
@@ -172,6 +179,19 @@ export function schraegerKasten(cx, cz, w, d, dreh, y0, y1, extra = {}) {
   const c = Math.cos(dreh), s = Math.sin(dreh), hw = w / 2, hd = d / 2;
   const ex = Math.abs(c) * hw + Math.abs(s) * hd, ez = Math.abs(s) * hw + Math.abs(c) * hd;
   return { ...extra, x0: cx - ex, x1: cx + ex, z0: cz - ez, z1: cz + ez, y0, y1, cx, cz, hw, hd, dreh, c, s };
+}
+
+// Turns and moves a box of schraegerKasten() without making a new one: middle, direction (c, s) of its long side, heights
+export function setzeKasten(b, cx, cz, c, s, dreh, y0, y1) {
+  const ex = Math.abs(c) * b.hw + Math.abs(s) * b.hd, ez = Math.abs(s) * b.hw + Math.abs(c) * b.hd;
+  b.x0 = cx - ex; b.x1 = cx + ex; b.z0 = cz - ez; b.z1 = cz + ez; b.y0 = y0; b.y1 = y1; b.cx = cx; b.cz = cz; b.c = c; b.s = s; b.dreh = dreh; return b;
+}
+// does a ray touch the hull of a moving thing at all?
+function trifft(g, ox, oy, oz, dx, dy, dz, max) {
+  let t0 = 0, t1 = max, a, b;
+  if (Math.abs(dx) < 1e-9) { if (ox < g.x0 || ox > g.x1) return false; } else { a = (g.x0 - ox) / dx; b = (g.x1 - ox) / dx; t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b)); }
+  if (Math.abs(dz) < 1e-9) { if (oz < g.z0 || oz > g.z1) return false; } else { a = (g.z0 - oz) / dz; b = (g.z1 - oz) / dz; t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b)); }
+  if (Math.abs(dy) < 1e-9) return t0 <= t1 && oy >= g.y0 && oy <= g.y1; a = (g.y0 - oy) / dy; b = (g.y1 - oy) / dy; return Math.max(t0, Math.min(a, b)) <= Math.min(t1, Math.max(a, b));
 }
 
 // Strahl gegen einen gedrehten Kasten: Abstand des ersten Treffers (≤ max) oder null.

@@ -1,6 +1,7 @@
 // Brooklyn: the high way as plain data: roofs, stairs, footbridge, platform, open train. The picture is in brooklynobenbild.js
 // and is drawn from the same parts, so what one sees is what one stands on.
 import { schraegerKasten } from './kollision.js';
+import { KARTE } from './stadtplan.js';
 import { HAEUSER, HB, H0, HS, BORD, lage, anLinie } from './brooklynplan.js';
 
 // What stands on the roofs one can walk on, in the space of the house (u along the front, v out of it, so v is negative here).
@@ -97,10 +98,12 @@ export function teile() {
   // --- the track: side boards and railings between gate and wreck, open where bridge and platform join
   const P = PLATTFORM;
   for (let z = GLEIS.sued; z > GLEIS.nord - 0.5; z -= 2.6) { const { F, l } = sehne(z, z - 2.6), m = z - 1.3; for (const s of [-1, 1]) { const q = s > 0 ? [HB.halb - 0.2, HB.halb + 0.78] : [-HB.halb - 0.78, -HB.halb + 0.2]; if (s < 0 || m < P.z1 || m > P.z0) dazu(F, -l - 0.12, l + 0.12, ...q, HB.geh - 0.2, HB.geh, 'nur', TRITT); if (zaun(m, s)) dazu(F, -l - 0.03, l + 0.03, s * 5.05 - 0.05, s * 5.05 + 0.05, HB.geh, HB.deck + 1.14, 'nur', GIT); } }
+  if (!KARTE.gross) {   // on the big map the line is open and trains run (hochbahn.js): no gate, no wreck, nothing on the rails
   dazu(gleis(GLEIS.sued), -0.25, 0.25, -5.15, 5.15, HB.geh, HB.geh + 4.6, 'tor', { art: 'stahl', stahl: true });
   dazu(gleis(GLEIS.nord), -0.3, 0.3, -5.15, 5.15, HB.geh, HB.geh + 3.3, 'wrack', { art: 'stahl', stahl: true });
   // cover on the track [z, right of the line, length, width, height, kind]
   for (const [z, q, l, b, h, art] of [[24.5, -2.1, 2.4, 1.3, 1.15, 'draisine'], [16, 2.3, 1.7, 1.1, 1.2, 'trommel'], [7, -2.4, 2.8, 1.0, 1.1, 'schwellen'], [36.5, -2.6, 2.6, 1.0, 1.15, 'schwellen'], [55, -3.0, 1.2, 0.8, 1.5, 'schrank'], [1.6, 3.0, 1.1, 0.8, 1.5, 'schrank']]) dazu(gleis(z), -l / 2, l / 2, q - b / 2, q + b / 2, HB.geh - 0.17, HB.geh + h, art, { art: art === 'schwellen' ? 'holz' : 'stahl', deckung: true });
+  }
   // --- platform, canopy, benches, stair tower
   for (let i = 0; i < 5; i++) { const n = (P.z0 - P.z1) / 5, { F, l } = sehne(P.z0 - i * n, P.z0 - (i + 1) * n); dazu(F, -l - (i ? 0.1 : 0), l + (i < 4 ? 0.1 : 0), P.q0, P.q1, STEIG - 0.32, STEIG, 'steig', TRITT); dazu(F, -l, l, 5.0, 8.2, P.dach, P.dach + 0.2, 'nur', { art: 'stahl' }); T.push({ F, u0: -l - 0.05, u1: l + 0.05, v0: 5.0, v1: 8.2, y0: P.dach, y1: P.dach + 0.2, art: 'daecher', ex: null, i }); }
   const G = gleis(38.2), y4 = BORD + (STEIG - BORD) / 2, o = -2.2, t = 0.4;
@@ -114,7 +117,7 @@ export function teile() {
   for (const z of [37.6, 33.8]) dazu(gleis(z), -0.95, 0.95, 7.25, 7.8, STEIG, STEIG + 0.5, 'bank', { art: 'holz' });
   dazu(gleis(44.6), -0.45, 0.45, 7.1, 7.75, STEIG, STEIG + 1.9, 'automat', { art: 'stahl', deckung: true });
   // --- the open car: floor, walls with doors, window band, roof, seats
-  { const W = WAGEN_O, F = versetzt(gleis(W.z), 0, W.q), l = W.l, b = W.b, S = { art: 'stahl', stahl: true }; T.wagen = F;
+  if (!KARTE.gross) { const W = WAGEN_O, F = versetzt(gleis(W.z), 0, W.q), l = W.l, b = W.b, S = { art: 'stahl', stahl: true }; T.wagen = F;
     dazu(F, -l, l, -b, b, HB.geh - 0.05, STEIG, 'nur', TRITT); dazu(F, -l, l, -b, b, STEIG + 2.35, STEIG + 2.7, 'nur', S);
     for (const [v0, v1, tueren, i] of [[b - 0.13, b, W.rechts, 1], [-b, -b + 0.13, W.links, -1]]) { let p = -l; const st = [...tueren].sort((m, n) => m[0] - n[0]); for (const [a, e] of [...st, [l, l]]) { dazu(F, p, a, v0, v1, STEIG, STEIG + 0.95, 'nur', S); dazu(F, p, a, v0 + 0.03, v1 - 0.03, STEIG + 0.95, STEIG + 2.05, 'nur', { art: 'glas', glas: true }); const s0 = p + (p > -l ? 0.2 : 0.3), s1 = a - (a < l ? 0.2 : 0.3); if (s1 - s0 > 0.8) dazu(F, s0, s1, i > 0 ? b - 0.63 : -b + 0.13, i > 0 ? b - 0.13 : -b + 0.63, STEIG, STEIG + 0.45, 'sitz', { art: 'holz' }).seite = i; p = e; } }
     for (const u of [-l, l - 0.13]) dazu(F, u, u + 0.13, -b, b, STEIG, STEIG + 2.4, 'nur', S); }
@@ -137,11 +140,11 @@ export function planOben({ k, kaesten, haken, spiegel, magnet }) {
   const n = (Q, s) => ({ x: Math.sin(Q.a) * s, y: 0, z: Math.cos(Q.a) * s });
   for (const u of [4, 14]) haken.push({ ...ort(F, u, 0, y - 0.7), r: 9 }); haken.push({ ...ort(gleis(33), 0, 8.3, 7.6), r: 9 }, { ...ort(rahmen('musik'), 8, -16, 13.2), r: 9 }, { ...ort(rahmen('bodega'), 16, -5, 15.6), r: 9 });
   for (const u of [4.4, 11.6]) for (const s of [-1, 1]) spiegel.push({ ...ort(F, u, s * (b + 0.05), y + 0.55), n: n(F, s), b: 2.4, h: 1.2 });
-  const Z = T.wagen; for (const s of [-1, 1]) for (const u of [2.9, -2.9]) spiegel.push({ ...ort(Z, u, s * W.b, STEIG + 0.5), n: n(Z, s), b: 4.2, h: 0.95 });
+  const Z = T.wagen; if (Z) for (const s of [-1, 1]) for (const u of [2.9, -2.9]) spiegel.push({ ...ort(Z, u, s * W.b, STEIG + 0.5), n: n(Z, s), b: 4.2, h: 0.95 });
   magnet.push({ ...ort(gleis(38), 0, 6.2, STEIG - 0.32), n: { x: 0, y: -1, z: 0 }, b: 3.2, h: 13 }, { ...ort(F, e / 2, 0, y - 0.14), n: { x: 0, y: -1, z: 0 }, b: 1.9, h: e });
   const B = rahmen('buch'), z = {
     dach_cafe: ort(rahmen('schmal'), 7.3, -4, dachHoehe(haus('schmal'))), dach_comics: ort(B, 5, -3, dachHoehe(haus('buch'))), dach_bodega: ort(rahmen('bodega'), 6, -7.4, dachHoehe(haus('bodega'))), dach_friseur: ort(rahmen('friseur'), 4, -9.6, dachHoehe(haus('friseur'))),
-    bahnsteig: ort(gleis(35.6), 0, 5.8, STEIG), zug: ort(Z, 2.5, 0, STEIG), bruecke: ort(F, 8, 0, y), gleis_nord: ort(gleis(-5.5), 0, 0, HB.geh), dachgarten: ort(B, 11, -11.6, dachHoehe(haus('buch'))), lager: ort(rahmen('friseur'), haus('friseur').w * 0.52, -8.2, dachHoehe(haus('friseur'))) };
+    bahnsteig: ort(gleis(35.6), 0, 5.8, STEIG), zug: Z ? ort(Z, 2.5, 0, STEIG) : ort(gleis(38.4), 0, 5.8, STEIG), bruecke: ort(F, 8, 0, y), gleis_nord: ort(gleis(-5.5), 0, 0, HB.geh), dachgarten: ort(B, 11, -11.6, dachHoehe(haus('buch'))), lager: ort(rahmen('friseur'), haus('friseur').w * 0.52, -8.2, dachHoehe(haus('friseur'))) };
   Object.assign(nachOben, z);
   return { knoten: {}, kanten: [], ziele: Object.fromEntries(['dach_cafe', 'dach_comics', 'dach_bodega', 'bahnsteig', 'zug', 'bruecke'].map((q) => [q, z[q]])) };
 }
