@@ -3,10 +3,11 @@
 import { Bruch, BRUCH, FIZZY, STIL } from './bruch.js';
 import { bruchPlan, vorbereite, LOSE_B } from './bruchplan.js';
 import { Bruchbild } from './bruchbild.js';
-import { BORD, mitte } from './brooklynplan.js';
+import { BORD, mitte, AUTOS_B, KUGELN, LAMPEN } from './brooklynplan.js';
+import { Bruchklang } from './bruchklang.js';
 
 // vor dem Raum: Kästen der Karte anpassen, Regeln anlegen
-export function bruchFuer(kaesten) { vorbereite(kaesten); return new Bruch(bruchPlan()); }
+export function bruchFuer(kaesten) { vorbereite(kaesten); return new Bruch(bruchPlan(), { autos: AUTOS_B.map(([, x, z, a]) => ({ x, z, a })), kugeln: KUGELN.map(([x, z], i) => ({ x, y: 2.86, z, licht: LAMPEN.length + i })) }); }
 
 // d: { scene, bruch, raum, luft, gefecht, klang, schuss, spieler, anzeige, brenner, axtHitze() 0..1, axtKuehle(f), lauf, schattenNeu(), stufe(), held, stil(name, g), schlag() }
 export class Bruchspiel {
@@ -18,7 +19,7 @@ export class Bruchspiel {
     gefecht.bruch = bruch; bruch.axtHitze = d.axtHitze; bruch.gewehrHitze = () => d.brenner.stufen;
     gefecht.schlacht.verdeckt = (...a) => bruch.wolken.length > 0 && bruch.verdeckt(...a);
     this.kaltUhr = 0; this.schattenUhr = 0; this.ms = 0; this._koerper = []; this.trank = { tempo: 0, kalt: 0 }; this.spruchUhr = 0;
-    const S = gefecht.schlacht;
+    this.ton = new Bruchklang(d.klang); const S = gefecht.schlacht;
     this.u = {
       held: null, gegner: S.gegner, felder: null, betaeube: (g, t) => S.betaeube(g, t), schade: (g, w, r) => S.treffe(g, w, false, false, 2, { x: r.x * 6, z: r.z * 6, y: 2 }),
       nimm: (m) => { const B = d.brenner; if (B.weiss) return m; const w = Math.min(B.stufen, m); B.stufen -= w; const a = d.axtHitze(); if (a > 0.02) { d.axtKuehle(m / 10); return w + Math.min(a * 10, m); } return w > 1e-4 ? w : 0; },
@@ -29,7 +30,7 @@ export class Bruchspiel {
       schub: (x, z) => { const p = d.spieler; p.vx += x * 9; p.vz += z * 9; p.schwungUhr = 0.9; p.k.vy = Math.max(p.k.vy, 3); p.k.boden = false; this.trank.tempo = Math.max(this.trank.tempo, 1.5); if (Math.random() < 0.3 && this.spruchUhr <= 0) { this.spruchUhr = 90; d.anzeige.hinweis('Funke: “That was not strictly by the book.”', 2.6); } },
       heb: (v) => { const k = d.spieler.k; if (k.vy < v * 0.6) { k.vy = v; k.boden = false; } },
     };
-    this.c = { held: d.spieler.k, physik: null, licht: 1, funken: (x, y, z, r, n, f, t) => d.schuss.funkenWurf({ x, y, z }, { x: r.x * 0.6, y: 0.8, z: r.z * 0.6 }, n, f, t), aufprall: (masse, x, y, z) => { const w = Math.hypot(x - d.spieler.k.x, z - d.spieler.k.z); d.klang.blech(w / 12, true); d.klang.explosion(w, 0.7); d.spieler.beben = Math.min(1.3, d.spieler.beben + 0.45 * Math.max(0, 1 - w / 16)); } };
+    this.c = { klirr: (x, z) => d.klang.klirr(Math.max(0, 1 - Math.hypot(x - d.spieler.k.x, z - d.spieler.k.z) / 40) * 0.7), held: d.spieler.k, physik: null, licht: 1, funken: (x, y, z, r, n, f, t) => d.schuss.funkenWurf({ x, y, z }, { x: r.x * 0.6, y: 0.8, z: r.z * 0.6 }, n, f, t), aufprall: (masse, x, y, z) => { const w = Math.hypot(x - d.spieler.k.x, z - d.spieler.k.z); d.klang.blech(w / 12, true); d.klang.explosion(w, 0.7); d.spieler.beben = Math.min(1.3, d.spieler.beben + 0.45 * Math.max(0, 1 - w / 16)); } };
   }
   neu() { this.d.bruch.neu(); this.trank.tempo = this.trank.kalt = 0; if (this.d.gefecht.physik) { const P = this.d.gefecht.physik; for (const k of P.teile) if (k.bruch) k.rest = 0; } this.stelleLose(); this.schattenUhr = 0.05; }
   get tempoF() { return this.trank.tempo > 0 ? FIZZY[1].tempo : 1; }
@@ -73,7 +74,7 @@ export class Bruchspiel {
     }
     if (P) this._loses(P, k, dt);
     if (P) { const L = this._koerper; L.length = 0; for (const q of P.dinge) if (q.wach) L.push(q); for (const q of P.teile) if (q.bruch && q.wach) L.push(q); if (L.length) bruch.geschosse(dt, L, S.gegner, u.schade); }
-    this.bild.schritt(dt, this.c);
+    this.bild.schritt(dt, this.c); this.ton.schritt(dt, bruch, k, this.bild.lose);
     if (this.schattenUhr > 0 && (this.schattenUhr -= dt) <= 0) this.d.schattenNeu();
     this.ms = this.ms * 0.95 + (performance.now() - t0) * 0.05;   // smoothed cost, for measuring
   }

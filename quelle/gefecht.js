@@ -272,6 +272,7 @@ export class Gefecht {
     const ding = !!(a.kasten && a.kasten.ding);
     if (ding) this.dinge.treffe(a.kasten.ding, wert(null));
     else if (this.bruch && a.kasten && a.kasten.bruch !== undefined) this.bruch.schuss(a.kasten.bruch, wert(null), d, punkt);
+    else if (this.bruch && a.kasten) this.bruch.beruehrt(punkt.x, punkt.y, punkt.z);
     return { punkt, normale: a.normale, kasten: a.kasten, robot: null, tot: false, ding, weit: a.t };
   }
 

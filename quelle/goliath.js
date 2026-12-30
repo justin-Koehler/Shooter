@@ -72,6 +72,11 @@ export class Goliath {
   }
   vorab = [];
 
+  // under current (bruch.js: standing in electrified water): the systems overload, it drops to its knees and the cooling opens. At most every `pause` s
+  ueberlade(pause = 25) {
+    if (this.zustand !== 'kampf' || (this.zeit || 0) < (this.stromUhr || 0)) return false;
+    this.stromUhr = (this.zeit || 0) + pause; this.angriff = null; this.g.warn = this.g.linie = null; this.haltung = 100; return true;
+  }
   // start an attack (also for tests)
   angreife(art) {
     const A = GOLIATH_ANGRIFFE[art], g = this.g, sp = this.sp, lahm = this.teile.antrieb <= 0 && art === 'ramme' ? 1.25 : 1;

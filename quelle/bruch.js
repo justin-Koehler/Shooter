@@ -25,8 +25,8 @@ export const ARTEN = {
 export const BRUCH = {
   // r0 → r: die Pfütze wächst; voll: so lange voller Druck, danach fällt er bis zum Ende auf rest; nass: so lange trocknet sie
   wasser: { r0: 0.8, r: 3.6, waechst: 5, dauer: 25, voll: 7, rest: 0.35, nass: 12, hoch: 0.95, schub: 10.5, max: 4, wurf: 9, schaden: 45 },
-  dampf: { r: 4.2, dauer: 6, jeHitze: 2 }, pulver: { r: 4.2, dauer: 9 }, spur: { r: 2, dauer: 5 }, wolkenMax: 12,
-  strom: { r: 24, dauer: 20, schlag: 6, starr: 1.2, nass: 3.5, kabel: 15, reicht: 1.3, takt: 1.2, schaden: 18 },
+  dampf: { r: 4.2, dauer: 6, jeHitze: 2 }, pulver: { r: 4.2, dauer: 13 }, spur: { r: 2.2, dauer: 9 }, wolkenMax: 12,
+  strom: { r: 24, dauer: 20, schlag: 6, starr: 1.2, nass: 3.5, kabel: 15, reicht: 2, takt: 1.2, schaden: 18 },
   feuer: { dauer: 9, schaden: 11, sprung: 1.6, weit: 2.3, max: 5, roboter: 1.1 },
   kuehlen: 6,                       // so viele Glutstufen nimmt das Wasser je Sekunde
   hitze: { schaden: 0.25, axt: 70, schuss: 2.6, schussAb: 5, haelt: 1.5, kuehlt: 8 },   // Schmelzpunkte; schuss zählt erst ab Glutstufe schussAb
@@ -37,6 +37,8 @@ export const BRUCH = {
   scheibe: 5.5,                     // so schnell muss ein geworfener Roboter sein, um durch eine Scheibe zu fliegen
   obst: { rutscht: 0.8, heilt: 4 }, gratis: 30,   // gratis: Pause, bis der richtige Schlag wieder eine Dose bringt
   kette: { dinge: 3, fenster: 6 },
+  kugeln: 8,                        // Kugelleuchten so nah am Stromkasten zerspringen
+  alarm: { nah: 2.9, dauer: 9 },    // Autos: so nah an der Mitte zählt ein Einschlag
 };
 // FIZZY!: Sorte, Wirkung (bruchspiel.js), wie oft
 export const FIZZY = [
@@ -51,7 +53,9 @@ const gross = (g) => !!(g.boss || g.a.schwer || g.a.r > 0.65);
 
 export class Bruch {
   // plan: [{ art, x, y, z, a, w, d, h, licht? }] aus bruchplan.js. a = Drehung um die Hochachse (rotation.y), x/z = Mitte, y = Boden
-  constructor(plan) {
+  // autos: [{ x, z, a }], kugeln: [{ x, y, z }] (Leuchten der Karte, die am Netz hängen)
+  constructor(plan, { autos = [], kugeln = [] } = {}) {
+    this.autos = autos.map((q) => ({ ...q, alarm: 0 })); this.kugeln = kugeln.map((q, i) => ({ ...q, i, aus: 0, hin: false }));
     this.liste = plan.map((p, id) => {
       const A = ARTEN[p.art], o = { ...p, id, A, leben: 0, schmelz: 0, stufe: 0 };
       const box = (dx, dz, w, d, y0, y1, extra) => schraegerKasten(p.x + dx * Math.cos(p.a) + dz * Math.sin(p.a), p.z - dx * Math.sin(p.a) + dz * Math.cos(p.a), w, d, -p.a, y0, y1, { prall: false, ...extra });
@@ -66,6 +70,7 @@ export class Bruch {
   // alles wieder heil (neuer Durchlauf)
   neu() {
     for (const o of this.liste) { o.leben = o.A.leben || 1; o.schmelz = 0; o.warm = 0; o.stufe = 0; o.uhr = 0; o.dunkel = 0; o.bild = 0; o.brand = 0; o.sprung = 0; o.gratis = 0; for (const b of o.kaesten) b.aus = false; }
+    for (const q of this.autos) q.alarm = 0; for (const q of this.kugeln) { q.aus = 0; q.hin = false; }
     this.wasser = []; this.wolken = []; this.masten = []; this.kabel = []; this.fluege = []; this.abgabe = 0; this.schlag = null; this.kette = { t: 0, n: new Set() }; this.takt = 0; this.e = [{ typ: 'neu' }];
   }
   get kaesten() { return this.liste.flatMap((o) => o.kaesten); }
@@ -116,6 +121,7 @@ export class Bruch {
     else if (o.art === 'stromkasten') {
       this.e.push({ typ: 'strom', x: o.x, y: o.y + 0.8, z: o.z, r: B.strom.r });
       for (const q of this.liste) if (q !== o && q.A.strom && q.stufe < 2 && Math.hypot(q.x - o.x, q.z - o.z) < B.strom.r) { q.dunkel = B.strom.dauer; this.e.push({ typ: 'licht', o: q, an: false }); }
+      for (const q of this.kugeln) { const l = Math.hypot(q.x - o.x, q.z - o.z); if (q.hin || l > B.strom.r) continue; q.aus = B.strom.dauer; q.hin = l < B.kugeln; this.e.push({ typ: 'kugel', q, an: false }); }
       this.schlag = { x: o.x, z: o.z }; this._kabel(o, o.x + Math.sin(o.a) * 0.5, o.z + Math.cos(o.a) * 0.5);
     } else if (o.art === 'laterne') { this.masten.push({ o, t: B.mast.flackert + B.mast.fall, dx: d.x / l, dz: d.z / l }); if (!(o.dunkel > 0)) this._kabel(o, o.x, o.z); this.e.push({ typ: 'licht', o, an: false }); }
   }
@@ -154,7 +160,7 @@ export class Bruch {
   // Rundschlag mit der Axt
   rundum(x, y, z, r, schaden, glut = 0) { let n = 0; this._alle((o) => { const w = this._nah(o, x, y + 1, z); if (w.l < r && this.treffe(o.id, schaden, 'axt', w, glut * BRUCH.hitze.axt)) n++; }); return n; }
   // im Powerslide durch die Scheibe
-  durch(x, y, z, d) { let n = 0; this._alle((o) => { if (o.art === 'schaufenster' && this._nah(o, x, y + 0.9, z).l < 0.95 && this.treffe(o.id, 999, 'axt', d)) n++; }); return n; }
+  durch(x, y, z, d) { let n = 0; this._alle((o) => { if (o.art === 'schaufenster' && this._nah(o, x, y + 0.9, z).l < 0.95 && this.treffe(o.id, 999, 'sprung', d)) n++; }); return n; }
   // Kegel aus Feuer (Entlüften, Weißglut): o Ursprung, d Richtung
   kegel(o, d, reichweite, winkel, schaden) {
     const c = Math.cos(winkel); let n = 0;
@@ -162,10 +168,13 @@ export class Bruch {
     for (const w of this.wasser) { const dx = w.x - o.x, dz = w.z - o.z, l = Math.hypot(dx, dz); if (l < reichweite && (l < w.r || (dx * d.x + dz * d.z) / l > c)) this._verdampfe(w, schaden / 100); }
     return n;
   }
+  // Ein Schuss oder ein Schlag trifft etwas Festes: steht dort ein Auto, geht die Alarmanlage an
+  beruehrt(x, y, z, weit = 0) { if (y > 2.2) return 0; let n = 0; for (const q of this.autos) if (!(q.alarm > 0) && Math.hypot(q.x - x, q.z - z) < BRUCH.alarm.nah + weit) { q.alarm = BRUCH.alarm.dauer; n++; this.e.push({ typ: 'alarm', q }); } return n; }
   // Druckwelle; heiss: eine Explosion lässt Wasser verdampfen
   knall(x, y, z, radius, schaden, heiss = true) {
     let n = 0;
     this._alle((o) => { const w = this._nah(o, x, y, z); if (w.l < radius && this.treffe(o.id, schaden * (1 - 0.6 * w.l / radius), 'knall', { x: w.x, y: 0.3, z: w.z }, 0)) { n++; if (heiss) this.zuende(o); } });
+    if (y < 2) this.e.push({ typ: 'einschlag', x, y, z, stark: Math.min(1.5, radius / 5) }); this.beruehrt(x, y, z, radius * 0.7);
     if (heiss) for (const w of this.wasser) if (Math.hypot(w.x - x, w.z - z) < w.r + radius * 0.4) { this._verdampfe(w, 9); this._glied('h' + w.id, 'knall'); }
     return n;
   }
@@ -183,6 +192,8 @@ export class Bruch {
       if (w.alter < W.dauer) { w.druck = w.alter < W.voll ? 1 : 1 - (1 - W.rest) * (w.alter - W.voll) / (W.dauer - W.voll); w.r = W.r0 + (W.r - W.r0) * (1 - Math.exp(-w.alter / W.waechst)); }
       else { if (w.druck > 0) this.e.push({ typ: 'trocken', w }); w.druck = 0; w.r -= W.r / W.nass * dt; if (w.r <= 0.3) this.wasser.splice(i, 1); }
     }
+    for (const q of this.autos) if (q.alarm > 0) q.alarm -= dt;
+    for (const q of this.kugeln) if (q.aus > 0 && (q.aus -= dt) <= 0 && !q.hin) this.e.push({ typ: 'kugel', q, an: true });
     for (const o of this.liste) {
       if (o.dunkel > 0 && (o.dunkel -= dt) <= 0) { o.dunkel = 0; if (o.stufe < 2) this.e.push({ typ: 'licht', o, an: true }); }
       if (o.gratis > 0) o.gratis -= dt;
@@ -229,17 +240,17 @@ export class Bruch {
     for (let i = this.masten.length - 1; i >= 0; i--) {
       const m = this.masten[i]; if ((m.t -= dt) > 0) continue;
       this.masten.splice(i, 1); const M = B.mast, quer = (x, z) => { const rx = x - m.o.x, rz = z - m.o.z; return [rx * m.dx + rz * m.dz, Math.abs(rx * m.dz - rz * m.dx)]; };
-      this.e.push({ typ: 'mastLiegt', o: m.o, x: m.o.x + m.dx * 4, y: m.o.y, z: m.o.z + m.dz * 4 });
-      for (const g of G) { if (g.leben <= 0) continue; const [l, q] = quer(g.k.x, g.k.z); if (l > 0.3 && l < M.lang + g.a.r && q < M.breit + g.a.r) { this._schade(u, g, M.schaden, { x: m.dx, z: m.dz }, 'laterne'); if (gross(g)) u.betaeube(g, M.klemmt); else { u.betaeube(g, M.starr); const s = Math.sign((g.k.x - m.o.x) * -m.dz + (g.k.z - m.o.z) * m.dx) || 1; this._wirf(u, g, -m.dz * s * 7, 4, m.dx * s * 7); } } }
+      const liegt = { typ: 'mastLiegt', n: 0, o: m.o, x: m.o.x + m.dx * 4, y: m.o.y, z: m.o.z + m.dz * 4 }; this.e.push(liegt); this.beruehrt(liegt.x, 1, liegt.z);
+      for (const g of G) { if (g.leben <= 0) continue; const [l, q] = quer(g.k.x, g.k.z); if (l > 0.3 && l < M.lang + g.a.r && q < M.breit + g.a.r) { liegt.n++; this._schade(u, g, M.schaden, { x: m.dx, z: m.dz }, 'laterne'); if (gross(g)) u.betaeube(g, M.klemmt); else { u.betaeube(g, M.starr); const s = Math.sign((g.k.x - m.o.x) * -m.dz + (g.k.z - m.o.z) * m.dx) || 1; this._wirf(u, g, -m.dz * s * 7, 4, m.dx * s * 7); } } }
       // Domino: was unter dem Mast steht, bricht mit
-      this._alle((o) => { if (o === m.o) return; for (let l = 1; l <= M.lang; l += 0.6) if (this._nah(o, m.o.x + m.dx * l, m.o.y + 0.8, m.o.z + m.dz * l).l < 0.5) { if (this.treffe(o.id, M.ding, 'stoss', { x: m.dx, y: 0, z: m.dz })) this._glied('d' + m.o.id, 'd' + o.id); break; } });
+      this._alle((o) => { if (o === m.o) return; for (let l = 1; l <= M.lang; l += 0.6) if (this._nah(o, m.o.x + m.dx * l, m.o.y + 0.8, m.o.z + m.dz * l).l < 0.5) { if (this.treffe(o.id, M.ding, 'stoss', { x: m.dx, y: 0, z: m.dz })) { liegt.n++; this._glied('d' + m.o.id, 'd' + o.id); } break; } });
     }
     const e = this.e; this.e = []; return e;
   }
   _brenne(o, dt, u, G) {
     const F = BRUCH.feuer; o.brand -= dt;
     if (o.brand <= 0) { o.brand = 0; this.e.push({ typ: 'feuer', o, an: false }); return; }
-    const w = this.imWasser(o.x, o.z); if (w) { this.loesche(o); this._verdampfe(w, 2); this._glied('d' + o.id, 'h' + w.id); return; }
+    const w = this.imWasser(o.x, o.z); if (w) { this.loesche(o); this.wolke('dampf', (o.x + w.x) / 2, o.y + 1.2, (o.z + w.z) / 2); this._glied('d' + o.id, 'h' + w.id); return; }
     if (o.stufe < 2) { const b = o.brand; this.treffe(o.id, F.schaden * dt, 'feuer', { x: 0, y: 0.2, z: 0 }); if (o.stufe < 2) o.brand = b; }
     if ((o.sprung -= dt) > 0) return; o.sprung = F.sprung;
     this._alle((q) => { if (q !== o && q.A.brennbar && !(q.brand > 0) && this._nah(q, o.x, o.y + 0.8, o.z).l < F.weit + o.w * 0.4 && this.zuende(q)) this._glied('d' + o.id, 'd' + q.id); });
@@ -250,6 +261,8 @@ export class Bruch {
     // Kabel → Pfütze → Pfütze, die sie berührt
     for (const w of this.wasser) { w.war = w.strom; w.strom = false; const k = this.kabel.find((q) => Math.hypot(q.x - w.x, q.z - w.z) < w.r + S.reicht); if (k) { w.strom = true; unter.push(w); if (!w.war) { this.e.push({ typ: 'unterStrom', w }); this._glied('d' + k.o.id, 'h' + w.id); } } }
     for (let i = 0; i < unter.length; i++) for (const w of this.wasser) if (!w.strom && Math.hypot(w.x - unter[i].x, w.z - unter[i].z) < w.r + unter[i].r) { w.strom = true; unter.push(w); }
+    // ein Boss (Goliath) in der Strompfütze: seine Systeme überladen sich, er geht auf die Knie und die Kühlung öffnet sich
+    if (unter.length) for (const g of G) if (g.leben > 0 && g.boss && g.boss.ueberlade && g.k.y < 1.2 && unter.some((w) => nahe(g, w.x, w.z) < w.r + g.a.r * 0.5) && g.boss.ueberlade()) { this.e.push({ typ: 'ueberladen', g }); this._stil('strom', g); }
     let n = 0;
     if (this.schlag) {
       const Q = this.schlag, nass = this.wasser.filter((w) => Math.hypot(w.x - Q.x, w.z - Q.z) < S.schlag + w.r); this.schlag = null;
