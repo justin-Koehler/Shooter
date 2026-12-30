@@ -55,6 +55,7 @@ Nach der [Roadmap](../doku/core/ROADMAP.md) (Justin, 15:54 und 15:58). Die Liste
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
 | P0 | Builds und Versionen übernehmen | nach Upload |
+| P1 | Granit (nicht wählbar) und Volta (nur Koop-Gast) liegen mit rund 1,5 MB im ersten Download (Meldung des Character Artists, ungeprüft) | nach Upload |
 | P0 | [Gleisnetz](../doku/technical/GLEISNETZ.md): Entwurf und Prüfliste geschrieben, Abgleich mit dem Gleisplan | läuft (nur Planung) |
 | P0 | Netz und automatische Gleisprüfung bauen | nach Upload |
 | P0 | Streaming der Stadt entwerfen, zusammen mit Straßen- und Gleisplan | geplant |
@@ -67,6 +68,8 @@ Nach der [Roadmap](../doku/core/ROADMAP.md) (Justin, 15:54 und 15:58). Die Liste
 | P2 | Alte Branches und überholte Doku aufräumen | geplant |
 
 ## Character Artist
+**Neu (Justin, 16:16):** [Character Art Direction 3.0](../doku/vorgaben/character-art-direction-3.md), mit dem Art Director: Figurenshader und Proportionen zuerst an Funke. Nach dem Upload.
+
 Die Zahlen sind unsere ältere Reihenfolge. **Neuer (Justin, 15:58):** Funke und Ballast zuerst, danach Patch, Chalk, Ori, Button, GL!TCH. Der Character Artist ordnet die Liste danach um.
 | Nr. | Vorrang | Aufgabe | Zustand |
 |---|---|---|---|
