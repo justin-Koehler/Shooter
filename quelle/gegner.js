@@ -5,7 +5,8 @@ import { GRENZE } from './plan.js';
 import { FUNKE } from './funke.js';
 import { GEFUEHL, feuernde } from './gefuehl.js';
 import { Trupp, TAKTIK } from './taktik.js';
-import { AEGIS_ARTEN, aegisSchritt, aegisTreffer } from './aegis.js';
+import { AEGIS_ARTEN, aegisSchritt, aegisTreffer, aegisTod } from './aegis.js';
+import { kernZone } from './hollow.js';
 
 export const ARTEN = {
   // Flugdrohne: schwach, schnell, umkreist den Helden
@@ -65,6 +66,8 @@ export class Schlacht {
     this.neuGeschosse = null;   // co-op host: robot shots of this round, sent to the guest
     this.trupp = new Trupp(r);   // the squad brain (taktik.js): flanking, protected people, last known spot, falling back
     this.schuetzlinge = [];      // people the player protects: [{ wer, x, y, z, r, h, schutz: true }] (set by the campaign)
+    this.zeit = 0; this.markiert = 0;   // seconds of fighting; how long the Commander's mark on the player still holds
+    this.wracks = [];            // fallen Hounds an Engineer can start again: { art, x, y, z, t }
     this.tick = 0;               // rounds so far (aegis.js: was a robot switched off for a while?)
     this.lager = 0;              // how long the player has been standing still (Hounds drive campers out)
     this.zonen = [];             // Oskar's switch boxes: { art: 'licht' (blinds Scouts) | 'ampel' (halts Walkers), x, z, r, t }
@@ -116,6 +119,11 @@ export class Schlacht {
         best.teil = rel > 0.8 ? 'kopf' : rel < 0.36 ? 'bein' : rel > 0.45 && Math.abs(quer) > g.a.r * 0.5 ? (quer > 0 ? 'arm_r' : 'arm_l') : null;
         best.vorn = vorn;
       }
+      if (g.a.aegis && !g.a.schwer) {   // where it was hit: arms flinch, the Splinter's cores, the Warden's generator
+        const px2 = ox + dx * t - k.x, pz2 = oz + dz * t - k.z, quer = px2 * Math.cos(g.gier) - pz2 * Math.sin(g.gier);
+        best.teil = g.art === 'splinter' ? kernZone(g, rel, quer) : g.art === 'warden' && !vorn && rel > 0.42 && rel < 0.84 && g.generator > 0 ? 'generator' : rel > 0.8 ? 'kopf' : rel < 0.42 ? 'bein' : Math.abs(quer) > g.a.r * 0.45 ? (quer > 0 ? 'arm_r' : 'arm_l') : null;
+        if (best.teil && (best.teil === 'generator' || best.teil.startsWith('kern'))) best.kern = true;
+      }
       if (g.boss && g.boss.zone) { best.teil = g.boss.zone(rel, vorn); best.kern = g.boss.trifft(best.teil) === 'offen'; }   // Goliath's parts
     }
     return best;
@@ -137,14 +145,15 @@ export class Schlacht {
   // wucht: Erschütterung (Haltung des Bosses); stoss: { x, z } Wurf in m/s – der Roboter taumelt kurz zurück
   treffe(g, schaden, kopf, kern, wucht = 1, stoss = null, teil = null) {
     if (g.leben <= 0) return;
+    let kernArt = false;   // a weak spot that only changes the colour of the number, the rules above already did the sums
     // the shield bearer's riot shield: a hit from the front (toward the hero) does a sixth, unless it is the head
     if (g.typ === 'schildtraeger' && !(g.ab && g.ab.arm_l) && !kopf && !(g.offen > 0) && this._held) {
       const hx = this._held.x - g.k.x, hz = this._held.z - g.k.z, hl = Math.hypot(hx, hz) || 1;
       if ((hx * -Math.sin(g.gier) + hz * -Math.cos(g.gier)) / hl > 0.45) { schaden *= g.a.frontSchutz; this.e.push({ typ: 'schildBlock', g }); }
     }
     if (g.a.aegis) {
-      const t = aegisTreffer(this, g, schaden, wucht, stoss);
-      schaden = t.schaden; stoss = t.stoss; if (t.block) kopf = kern = false;
+      const t = aegisTreffer(this, g, schaden, wucht, stoss, teil);
+      schaden = t.schaden; stoss = t.stoss; if (t.block) kopf = kern = false; else if (!g.a.schwer) kern = false, t.kern && (kernArt = true);
     }
     if (teil && g.teile && !(g.ab && g.ab[teil]) && g.teile[teil] > 0) {
       g.teile[teil] -= schaden;
@@ -159,12 +168,13 @@ export class Schlacht {
     let ab = 0;   // was Schild und Rüstung abbekommen (zählt für Zahl und Superkraft)
     if (g.schild > 0) { const s = Math.min(g.schild, w); g.schild -= s; w -= s; ab += s; }
     // Rüstung schluckt einen Teil (Kopf und Kern treffen voll)
-    const panzer = g.ruestung > 0 && w > 0 && !kopf && !kern;
+    const panzer = g.ruestung > 0 && w > 0 && !kopf && !kern, hatte = g.ruestung > 0;
     if (g.ruestung > 0 && w > 0) {
       const f = panzer ? 1 - POOL.ruestungSchluckt : 1, r = Math.min(g.ruestung, w * f);
       g.ruestung -= r; w -= r / f; ab += r;
     }
-    const art = kern ? 'kern' : kopf && g.a.kopf > 1 ? 'kopf' : g.frost ? 'frost' : panzer ? 'panzer' : 'normal';
+    if (hatte && g.ruestung <= 0.01 && g.a.aegis && !g.boss) { g.ruestung = 0; g.nackt = true; this.e.push({ typ: 'ruestungAb', g }); }   // the plates come off
+    const art = kern || kernArt ? 'kern' : kopf && g.a.kopf > 1 ? 'kopf' : g.frost ? 'frost' : panzer ? 'panzer' : 'normal';
     const echt = ab + Math.min(w, g.leben);
     this.schadenSumme += echt;
     if (stoss && g.art !== 'koloss') {
@@ -389,7 +399,8 @@ export class Schlacht {
     const e = this.e = [], r = this.r, raum = this.raum;
     const schein = opt && (opt.koeder || opt.blind) || null;
     this._baueGitter();
-    this.tick++; this._extra = extra;
+    this.tick++; this._extra = extra; this.zeit += dt; this.markiert = Math.max(0, this.markiert - dt);
+    this.wracks = this.wracks.filter((w) => (w.t -= dt) > 0);
     this.lager = held && Math.hypot(held.vx || 0, held.vz || 0) < 1 ? this.lager + dt : 0;
     if (this.felder) this.felder = this.felder.filter((f) => (f.t -= dt) > 0);
     this.trupp.plane(dt, this, held, e);
@@ -403,6 +414,7 @@ export class Schlacht {
       const g = this.gegner[i], a = g.a, k = g.k;
       if (g.zustand === 'tot') {
         this.gegner.splice(i, 1); e.push({ typ: 'tot', g });
+        if (g.a.aegis) aegisTod(this, g);
         if (g.typ === 'anfuehrer') { let n = 0; for (const o of this.gegner) if (o !== g && Math.hypot(o.k.x - k.x, o.k.z - k.z) < g.a.fuehrtWeit) { o.verwirrt = g.a.verwirrt; n++; } if (n) e.push({ typ: 'verwirrt', g, n }); }
         if (g.offen > 0) for (const n of this.gegner) if (n !== g && Math.hypot(n.k.x - k.x, n.k.z - k.z) < 5) { this.zuende(n, 3); n.offen = Math.max(n.offen || 0, 2); }   // fällt ein Überhitzter, zündet er die Nachbarn an
         continue;

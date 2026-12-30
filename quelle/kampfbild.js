@@ -284,7 +284,13 @@ export class Kampfbild {
       this.rauch.puff(k.x, k.y + e.g.a.h * hoch, k.z, 0.4, 0.7, 'rauch');
       const t = this.tr[this.tNaechster]; this.tNaechster = (this.tNaechster + 1) % this.nT;
       t.rest = 4; t.p.set(k.x, k.y + e.g.a.h * hoch, k.z); t.v.set((Math.random() - 0.5) * 6, 4 + Math.random() * 3, (Math.random() - 0.5) * 6); t.w.set(Math.random() * 8, Math.random() * 8, Math.random() * 8); t.d.set(0, 0, 0); t.gross = 1.1;
-    } else if (e.typ === 'abgelaufen') {
+    } else if (e.typ === 'ruestungAb' || e.typ === 'schildWeg' || e.typ === 'kernAus' || e.typ === 'feldAus') {   // plates, shield panes, a core: pieces fly
+      const k = e.g.k, v = e.typ === 'kernAus', kalt = e.typ === 'schildWeg' || e.typ === 'feldAus', y = k.y + e.g.a.h * 0.65;
+      this.schuss.funkenWurf(_v.set(k.x, y, k.z), { x: 0, y: 0.8, z: 0 }, 26, v ? [0.8, 0.4, 1.0] : kalt ? [0.5, 0.8, 1.0] : [0.9, 0.95, 1.0], 8);
+      if (!v) for (let i = 0; i < 4; i++) { const t = this.tr[this.tNaechster]; this.tNaechster = (this.tNaechster + 1) % this.nT; t.rest = 3; t.p.set(k.x, y, k.z); t.v.set((Math.random() - 0.5) * 8, 3 + Math.random() * 4, (Math.random() - 0.5) * 8); t.w.set(Math.random() * 9, Math.random() * 9, Math.random() * 9); t.d.set(0, 0, 0); t.gross = 0.7; }
+    } else if (e.typ === 'schrei') { for (let i = 0; i < 28; i++) { const w = i / 28 * 6.283; this.schuss.funkenWurf(_v.set(e.x + Math.sin(w) * 1.2, e.g.k.y + 0.6, e.z + Math.cos(w) * 1.2), { x: Math.sin(w) * 3, y: 0.1, z: Math.cos(w) * 3 }, 2, [0.75, 0.4, 1.0], 13); }
+    } else if (e.typ === 'einschlagen') this.rauch.staub(e.x, e.z, 2.4);
+    else if (e.typ === 'abgelaufen') {
       this.schuss.funkenWurf(_v.set(e.g.k.x, e.g.k.y + 0.6, e.g.k.z), { x: 0, y: 1, z: 0 }, 14, [1.0, 0.5, 0.2], 4); this.rauch.puff(e.g.k.x, e.g.k.y + 0.6, e.g.k.z, 0.6, 0.8, 'rauch'); this.weg(e.g);
     } else if (e.typ === 'einschlag') this.schuss.funkenWurf(_v.set(e.x, e.y, e.z), { x: 0, y: 0.6, z: 0 }, 6, [1.0, 0.35, 0.15], 4);
     else if (e.typ === 'explosion') this.explosion(e.x, e.y, e.z, 1.6);
@@ -344,7 +350,7 @@ export class Kampfbild {
       // kurz weiß aufblitzen, wenn getroffen
       // 1 = getroffen (weiß), 2 = eingefroren (Eis), 3 = unterkühlt (bläulich bereift)
       const blitz = g.getroffen > 0.1 ? 1 : g.frost ? 2 : g.eis > 0.35 ? 3 : 0;
-      if (blitz !== b.blitz) { b.blitz = blitz; const m = [null, WEISS, EIS, REIF][blitz]; o.traverse((x) => { if (x.isMesh) x.material = m || x.userData.mat; }); }
+      if (blitz !== b.blitz) { b.blitz = blitz; const m = [null, WEISS, EIS, REIF][blitz]; o.traverse((x) => { if (x.isMesh && !x.userData.fest) x.material = m || x.userData.mat; }); }
       if (g.frost && Math.random() < dt * 3) this.schuss.funkenWurf(_v.set(k.x + (Math.random() - 0.5) * a_r(g), k.y + g.a.h * Math.random(), k.z + (Math.random() - 0.5) * a_r(g)), { x: 0, y: -0.3, z: 0 }, 1, [0.6, 0.9, 1.0], 0.6);
     }
     // red measuring beams of the Scouts, from the eye to the hero
