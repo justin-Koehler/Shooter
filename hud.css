@@ -196,3 +196,8 @@ body.handy #pult { --rand: 20px; } body.handy #figur { top: 16px; bottom: auto; 
 body.handy #mission { top: 140px; } body.handy #auftrag-text { max-width: 330px; } body.handy #rechts { top: 84px; bottom: auto; right: 20px; } body.handy #funk { left: 50%; bottom: 14px; margin-left: -295px; } body.handy #rede { bottom: 128px; } body.handy #bossleiste { width: 560px; margin-left: -240px; }
 body.handy #punkte { top: 210px; right: 20px; } body.handy #combo { top: 258px; right: 20px; }
 @media (prefers-reduced-motion: reduce) { .wellen i, #funk.aegis #funk-bild svg { animation: none !important; } .stueck { animation-name: weg; } @keyframes weg { 80% { opacity: 1; } 100% { opacity: 0; } } }
+
+/* Displays on the model (Justin 30.12.: Chalk's spray can, Funke's rifle and sleeve). Switch per hero: anFigur: true in heldenkonfig.js,
+   set only once the model shows the values. Then nothing bottom right; life is a narrow bar, only when hurt. */
+#hud.an-figur :is(#chalk, #faehig, #neben, #waffe, #laden, #ulti, #held-name, #leben-zahl), #hud.an-figur #figur::before, #hud.an-figur #figur.voll #lebensbalken { display: none; }
+#hud.an-figur #lebensbalken { height: 10px; width: 240px; }
