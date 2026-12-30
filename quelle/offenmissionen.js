@@ -6,7 +6,7 @@ import { LOCKDOWN, LOCKDOWN_SPRECHER } from './lockdown.js';
 export const OFFEN_SPRECHER = {
   ...LOCKDOWN_SPRECHER,
   ruiz: { name: 'Captain Ruiz', farbe: '#ff9a5a' }, fahrer: { name: 'Driver', farbe: '#e8dcc0' }, aegis: { name: 'AEGIS broadcast', farbe: '#ff5a4a' },
-  zentrale: { name: 'Dispatch', farbe: '#8fd8ff' }, okafor: { name: 'Ms. Okafor', farbe: '#ffd27a' }, junge: { name: 'Leo', farbe: '#9fe8b0' }, sal: { name: 'Old Sal', farbe: '#d8c0a0' },
+  zentrale: { name: 'Dispatch', farbe: '#8fd8ff' }, okafor: { name: 'Ms. Okafor', farbe: '#ffd27a' }, junge: { name: 'Leo', farbe: '#9fe8b0' }, sal: { name: 'Old Sal', farbe: '#d8c0a0' }, lindgren: { name: 'Dr. Lindgren', farbe: '#c9a8ff' },
   reyes: { name: 'METRO 9', farbe: '#9fc8ff' },
 };
 const HEIM = [36, 42];   // where the rescued walk to: the forecourt of the station
@@ -97,4 +97,22 @@ export const LICHTER = {
     { typ: 'funk', wer: 'sal', text: 'There. Now it is Sunday. Any requests?' },
   ],
 };
-export const OFFEN_MISSIONEN = { first: FIRST, sekunden: SEKUNDEN, ausnahme: AUSNAHME, schule: SCHULE, lichter: LICHTER };
+// Up into the anomaly: light steps, floating people, the climb over the pieces to the hanging street (stadt_zero.js), and what one sees from there.
+export const SCHWERELOS = {
+  id: 'schwerelos', nummer: '', titel: 'Weightless', unter: 'Ground Zero · Field laboratory', kapitel: 1, stadt: 'brooklyn', start: [283, -243.5], zeit: null, himmel: 'invasion', tipper: 'zentrale', szenen: [], schluss: 'Weightless complete',
+  schritte: [
+    { typ: 'funk', wer: 'lindgren', text: 'AEGIS left when their third truck went up. I stayed. Somebody has to write this down.', ziel: 'Listen to Dr. Lindgren' },
+    { typ: 'tue', orte: [['kasten', 262, -258, 'Switch on the mast'], ['kasten', 240, -262, 'Switch on the mast'], ['kasten', 303, -262, 'Switch on the mast']], text: 'Switch on the measuring masts', dabei: [{ wer: 'lindgren', text: 'Past the golden line you weigh less than half. Jump carefully. Or do not, it is wonderful.' }] },
+    { typ: 'sicher' },
+    { typ: 'tue', orte: [['schweber', 254, -276], ['schweber', 246, -286], ['schweber', 266, -270]], nach: [283, -243.5], text: 'Pull down her three assistants', dabei: [{ wer: 'funke', text: 'Arms in, eyes on me. You are only falling the wrong way.' }] },
+    { typ: 'kampf', ort: [250, -278], text: 'Something heard the masts: hold the line', zugleich: 5, aufstellung: [['crawler', 238, -290], ['crawler', 262, -266], ['drifter', 236, -276]], gegner: { crawler: 4, drifter: 1 }, zuFuss: [14, 30], tipp: 'They are light here too. One hard hit and they fly.' },
+    { typ: 'sicher' },
+    { typ: 'geh', ort: [309, -297], hoch: 11, radius: 6, text: 'Climb the floating pieces to the hanging street' },
+    { typ: 'funk', wer: 'lindgren', text: 'You are the first one up there. Tell me what the big ones are doing.', ziel: 'Look up' },
+    { typ: 'film', waffen: 'keine', ereignis: [{ was: 'ordnung' }], schnitte: [
+      { von: [262, 3, -232], nach: [258, 6, -228], blick: [281, 110, -295], blick2: [281, 128, -295], dauer: 5, funk: { wer: 'funke', text: 'They stopped tumbling. They are lining up.' } },
+      { von: [150, 96, -190], nach: [170, 112, -176], blick: [281, 128, -295], blick2: [281, 138, -295], dauer: 6.5, funk: { wer: 'lindgren', text: 'Then nobody is breaking this city, Mr. Keller. Somebody is building with it.' } } ] },
+    { typ: 'funk', wer: 'funke', text: 'Write that down, Doctor. And then come home with me. All four of you.' },
+  ],
+};
+export const OFFEN_MISSIONEN = { schwerelos: SCHWERELOS, first: FIRST, sekunden: SEKUNDEN, ausnahme: AUSNAHME, schule: SCHULE, lichter: LICHTER };
