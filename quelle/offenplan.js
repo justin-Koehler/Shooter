@@ -94,7 +94,7 @@ export const SEITEN = [
 // Where a hero is when you take over: a small scene of his own. nach: only after that mission.
 const H = (held, ort, szene, satz, mehr) => ({ held, ort, szene, satz, ...mehr });
 export const HELDENORTE = [
-  H('funke', [34, 36], 'feuer', 'Small one. Go back to sleep.'), H('funke', [-176, 60], 'feuer', 'Who barbecues during an invasion?'),
+  H('funke', [34, 36], 'feuer', 'Small one. Go back to sleep.'), H('funke', [-173.5, 61], 'feuer', 'Who barbecues during an invasion?'),
   H('ballast', [196, -112], 'zug', 'Hold still, old lady. Nearly there.'), H('ballast', [58, -92], 'zug', 'They built these to last. Somebody should.'),
   H('patch', [21, 26], 'automat', 'I am not stuck. I am conducting research.'), H('patch', [120, -104], 'automat', 'It owes me one dollar. This is about principle.'),
   H('chalk', [-164, 46], 'wand', 'Needs more yellow. Everything needs more yellow.'), H('chalk', [-20, -36], 'wand', 'Do not lean on the sun. It is wet.'),
@@ -146,3 +146,34 @@ export const METRO = {
   schweben: 'Three people fell up on Fulton Avenue today. All three came down slowly.', einsturz: 'A survivor was pulled from the promenade in Riverside.', posten_f: 'The checkpoint on Fulton Avenue is gone. So are the people it was holding. Home, that is.', posten_h: 'Willow Street is open again.', posten_r: 'An AEGIS commander left the ferry pier. Not on foot.',
   nest: 'The thing on Pine Street is closed.', riss_park: 'If you saw a second park today: it is gone now. You were not imagining it.',
 };
+// ---------- "Brooklyn Alive" (Justin, 30 Dec): everyday life between the station, the plaza and the shore park ----------
+export const LEBEN = {
+  kaffee: { ort: [66.5, 17], gier: -1.2, name: 'Rosa' }, saeulen: [[60.2, 8, 1.2], [27.2, 41.6, 0.4]],
+  karussell: { ort: [84, 78], kasten: [77, 75], karte: [77.6, 82.5] },
+  halte: [{ id: 'station', name: 'Station 9', ort: [13, 32], nach: 'Riverside' }, { id: 'riverside', name: 'Riverside', ort: [190, -128], nach: 'Station 9' }],
+};
+// Where the heroes are when nobody plays them: by time of day outside, otherwise in the hall. szene: what they are doing (offenbild.js)
+export const ALLTAG = [
+  { held: 'patch', zeiten: ['gold', 'tag'], ort: [68.8, 19.6], szene: null, gier: -2.2, satz: ['I asked for a coffee with oil. She laughed. I was serious.', 'I do not drink. I enjoy the queue.'] },
+  { held: 'ori', zeiten: ['gold', 'abend'], ort: [76, 46], szene: 'kraniche', satz: ['The wind takes one every day. I let it.', 'Sit down, if you can do it quietly.'] },
+  { held: 'chalk', zeiten: ['tag', 'abend'], ort: [61.6, 30], szene: 'wand', satz: ['Do not lean on it. It is wet and it is brilliant.', 'They painted this wall grey. On purpose!'] },
+  { held: 'ballast', zeiten: ['abend', 'nacht'], ort: [76.4, 79.4], szene: null, gier: 1.6, satz: ['Mia rode the white one. Always the white one.', 'It still turns. Look at that.'] },
+  { held: 'funke', zeiten: ['tag', 'nacht'], ort: [31, 44], szene: null, gier: 3, satz: ['Go on. I will keep an eye on the street.', 'Smells like rain. Better than smoke.'] },
+];
+export const KAFFEE = {
+  funke: 'Black, two sugars. Put your money away, Keller.', ballast: 'The big cup. No, the really big cup.', patch: 'I warmed up a drop of oil for you. Do not tell the inspector.',
+  chalk: 'You drew on my cups again. I sold every one of them.', ori: 'Green tea. And I kept the paper from the sugar for you.',
+};
+// On the bench: somebody sits down next to you. Three sentences, then the one you answer with.
+export const BANK = {
+  funke: [['My father brought me here after his shifts.', 'He never talked about the fires. He counted boats.', 'I got to eleven once.']],
+  ballast: [['I will stand. I owe the city enough benches.', 'Mia wants to know if fish sleep.', 'I told her I would ask somebody clever.']],
+  patch: [['I have been looking at this water for four minutes.', 'It has not done anything useful.', 'I would like to stay.']],
+  chalk: [['Everybody paints the skyline. Nobody paints the gap.', 'I tried. It keeps coming out the wrong purple.', 'Maybe it is the right purple.']],
+  ori: [['A thousand cranes and you get one wish.', 'I am at nine hundred and something. I slow down on purpose.', 'What would I do afterwards?']],
+};
+export const BANK_ANTWORT = { funke: 'Stay as long as you like.', ballast: 'Good question. Really good question.', patch: 'I have saved this conversation twice.', chalk: 'I am so going to draw this.', ori: '...Thank you for not filling the silence.' };
+export const KARUSSELL = {
+  ballast: 'Admit one child. The fourteenth of September. ...She kept hers. This one is mine.', funke: 'Fuse was gone. Not the first thing I bring back today.', patch: 'Twelve horses. No engine in any of them. Outrageous.', chalk: 'Who painted these? I want to shake that hand.', ori: 'Round and round, and nobody is in a hurry.',
+};
+export const NACHRICHT0 = 'Good morning, Brooklyn. Sunny, a light wind from the bay, trains nearly on time.';
