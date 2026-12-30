@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { alsObjekt, flach } from './modelle.js';
 import { artMaterial } from './material.js';
-import { bolzenNetz } from './schuss.js';
+import { bolzenNetz, Feder } from './schuss.js';
 import { bewohnerFigur } from './leute.js';
 import { Bossbild } from './bossbild.js';
 import { Rauch } from './rauch.js';
@@ -326,6 +326,17 @@ export class Kampfbild {
         if (T.unterarm_l) T.unterarm_l.rotation.z = 0.2;
         if (T.rumpf) T.rumpf.rotation.z = (g.art === 'brecher' && g.tempo > 6 ? -0.25 : 0) - stampf * 0.2;
         if (stampf > 0 && T.bein_r) T.bein_r.rotation.z = Math.sin(stampf * Math.PI) * 0.9;
+      }
+      // Treffer: der Oberkörper federt in Schussrichtung weg und zurück, der Kopf schlägt nach
+      if (!g.boss && (T.rumpf || g.art === 'spaeher')) {
+        const z = b.zuck || (b.zuck = { vor: new Feder(170, 11), seit: new Feder(170, 11), alt: 0 });
+        if (g.getroffen > z.alt + 0.001 && g.stoss) {
+          const l = Math.hypot(g.stoss.x, g.stoss.z) || 1, sx = g.stoss.x / l, sz = g.stoss.z / l, sg = Math.sin(g.gier), cg = Math.cos(g.gier), w = Math.min(7, 2.6 + l * 0.5) * (g.art === 'brecher' || g.art === 'koloss' ? 0.4 : 1);
+          z.vor.v += (-sg * sx - cg * sz) * w; z.seit.v += (cg * sx - sg * sz) * w;
+        }
+        z.alt = g.getroffen; z.vor.schritt(dt); z.seit.schritt(dt);
+        const R = T.rumpf || o; R.rotation.z -= Math.max(-0.5, Math.min(0.5, z.vor.x)); R.rotation.x = Math.max(-0.5, Math.min(0.5, z.seit.x));
+        if (T.kopf) T.kopf.rotation.z = -Math.max(-0.4, Math.min(0.4, z.vor.x * 0.8));
       }
       if (g.typ === 'reparateur' && g.heilZiel && g.heilZiel.leben > 0 && Math.random() < dt * 14) {
         const z = g.heilZiel, f = Math.random();

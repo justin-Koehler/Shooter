@@ -92,3 +92,10 @@ test('Sprung aus dem Slide nimmt den Schwung mit', () => {
   const s = spieler(); lauf(s, 0.1); s.rutsche(FUNKE.rutschen); lauf(s, 0.15); s.e.einmal.add('sprung'); lauf(s, 0.2);
   assert.ok(!s.slide && !s.k.boden && Math.hypot(s.vx, s.vz) > 9, String(Math.hypot(s.vx, s.vz)));
 });
+
+test('Rückstoßfeder: schwingt über, kommt zur Ruhe und ist bei 30 und 144 Bildern gleich', async () => {
+  const { Feder } = await import('../quelle/schuss.js');
+  const spitze = (b) => { const f = new Feder(300, 17); f.v = 1; let hoch = 0, tief = 0; for (let i = 0; i < b; i++) { f.schritt(1 / b); hoch = Math.max(hoch, f.x); tief = Math.min(tief, f.x); } assert.ok(Math.abs(f.x) < 1e-3); return [hoch, tief]; };
+  const a = spitze(30), c = spitze(144);
+  assert.ok(c[1] < 0, 'elastisch: schwingt übers Ziel'); assert.ok(Math.abs(a[0] - c[0]) < c[0] * 0.25, `${a[0]} ${c[0]}`);
+});

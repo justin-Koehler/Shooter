@@ -1525,7 +1525,7 @@ async function start() {
       gewehrTrifft(z, false);
       if (z.prall) {
         const p = z.prall;
-        schuss.feuer(z.punkt, p.punkt, p.normale, p.kasten, p.robot ? (p.tot ? 2 : 1) : 0); schuss.funkenWurf(z.punkt, z.normale, 5, FEUER, 5);
+        schuss.feuer(z.punkt, p.punkt, p.normale, p.kasten, p.robot ? (p.tot ? 2 : 1) : 0, true); schuss.funkenWurf(z.punkt, z.normale, 5, FEUER, 5);
         const w = flaschen.liste.length ? flaschen.strahl(z.punkt, _u.copy(p.punkt).sub(z.punkt).normalize()) : null;
         if (w && w.t < p.weit + 0.3) { const q = flaschen.platzt(w.f); flaschenKnallt(q.x, q.y, q.z, brenner.knall()); }
         gewehrTrifft(p, true);

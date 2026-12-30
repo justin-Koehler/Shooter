@@ -8,7 +8,7 @@ Aufruf (ohne Argumente):  <python-mit-bpy> werkzeuge/blender/waffe.py
 Achsen wie in doku/modelle.md (z oben, Lauf nach +x, links +y). Abweichend von den übrigen Modellen liegt der Ursprung
 aller drei Modelle in der Mitte des Pistolengriffs – das Spiel setzt Blaster und Hände an dieselbe Stelle.
 
-  blaster   Kinder: schlitten (fährt beim Schuss ~3 cm nach −x), kern (Leuchtpunkt im Visier), glut (Hitze, orange),
+  blaster   Kinder: schlitten und bremse (fahren beim Schuss ~3 cm nach −x), kern (Leuchtpunkt im Visier), glut (Hitze, orange),
             heiss (Metall, das bei Hitze glüht), magazin (springt beim Laden heraus), zelle_0 … zelle_5 (Glutzellen, 0 = vorn),
             muendung und visier (Punkte)
   hand_r    rechte Hand am Griff, Unterarm nach hinten-unten-rechts
@@ -51,14 +51,17 @@ def _obj(name, bm, material, ort=(0, 0, 0), dreh=(0, 0, 0)):
     return o
 
 
+SEG, RUND = 3, 1.5     # Ich-Sicht: Kanten rund (3 Segmente, breiter); die Figur (helden_teile.gewehr) nimmt 1 und 1.0
+
+
 def _fase(bm, fase, winkel=28):
-    """Einfache Fase (ein Segment) an allen Kanten, die schärfer als 'winkel' Grad sind."""
+    """Runde Kante (SEG Segmente) an allen Kanten, die schärfer als 'winkel' Grad sind."""
     if fase <= 0:
         return
     bm.normal_update()
     k = [e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > RAD(winkel)]
     if k:
-        bmesh.ops.bevel(bm, geom=k, offset=fase, offset_type='OFFSET', segments=1, profile=0.5, affect='EDGES', clamp_overlap=True)
+        bmesh.ops.bevel(bm, geom=k, offset=fase * (RUND if fase >= 0.003 else 1), offset_type='OFFSET', segments=SEG if fase >= 0.003 else 1, profile=0.5, affect='EDGES', clamp_overlap=True)
 
 
 def kasten(name, gr, ort, material, fase=0.0, dreh=(0, 0, 0), oben=(1, 1), unten=(1, 1), versatz=(0, 0)):
@@ -317,7 +320,7 @@ MUENDUNG = (0.642, 0, ZL)
 
 def blaster():
     """Glutgewehr nach dem Konzeptbild: cremeweiße Schalen auf dunklem Rahmen, Reflexvisier, links sechs Glutzellen in einem Fenster."""
-    B, S, K, G, H, M = [], [], [], [], [], []      # H: Metall, das bei Hitze glüht (Kind "heiss"), M: Magazin (eigenes Kind, springt beim Laden heraus)
+    B, S, K, G, H, M, R = [], [], [], [], [], [], []      # H: Metall, das bei Hitze glüht (Kind "heiss"), M: Magazin (eigenes Kind, springt beim Laden heraus)
 
     # --- Griff (um 18° nach hinten geneigt, Ursprung in seiner Mitte), damit die rechte Hand passt
     xz = lambda a, s: (gp(a, s).x, gp(a, s).z)
@@ -333,11 +336,11 @@ def blaster():
     B.append(kasten('magknopf', (0.012, 0.004, 0.012), (0.105, 0.0310, 0.056), ME, 0.002))
 
     # --- Magazin (Kind): dunkel, mit glühendem Sichtfenster
-    M.append(prisma('magazin', [(0.122, 0.040), (0.190, 0.040), (0.203, -0.040), (0.215, -0.096), (0.153, -0.104), (0.142, -0.044)], 0.040, P2, 0.005))
-    M.append(prisma('magboden', [(0.146, -0.096), (0.222, -0.086), (0.220, -0.110), (0.146, -0.120)], 0.048, CR, 0.004))
+    M.append(prisma('magazin', [(0.122, 0.040), (0.190, 0.040), (0.203, -0.040), (0.215, -0.096), (0.153, -0.104), (0.142, -0.044)], 0.046, P2, 0.006))
+    M.append(prisma('magboden', [(0.146, -0.096), (0.222, -0.086), (0.220, -0.110), (0.146, -0.120)], 0.056, OR, 0.005))
     for q in range(3):
-        M += paar(kasten('magrippe', (0.052, 0.0016, 0.004), (0.172 + q * 0.007, 0.0204, -0.010 - q * 0.024), P1, dreh=(0, RAD(-12), 0)))
-    M += paar(kasten('magfenster', (0.008, 0.0016, 0.056), (0.190, 0.0206, -0.022), GLUT, dreh=(0, RAD(-12), 0)))
+        M += paar(kasten('magrippe', (0.052, 0.0016, 0.004), (0.172 + q * 0.007, 0.0234, -0.010 - q * 0.024), P1, dreh=(0, RAD(-12), 0)))
+    M += paar(kasten('magfenster', (0.008, 0.0016, 0.056), (0.190, 0.0236, -0.022), GLUT, dreh=(0, RAD(-12), 0)))
 
     # --- Cremeweiße Schale in drei Stücken; das mittlere hat links das Fenster für die Zellen
     A = [(-0.035, 0.062), (-0.040, 0.074), (-0.040, 0.108), (-0.029, 0.126), (0.029, 0.126), (0.040, 0.108), (0.040, 0.074), (0.035, 0.062)]
@@ -359,17 +362,16 @@ def blaster():
         x = FX0 + 0.0265 + q * 0.0330
         m = V(x, 0.0315, 0.0925); a = V(math.sin(neig), 0, math.cos(neig))
         for vz in (-1, 1):
-            B.append(stab('zellkappe', m + a * vz * 0.0125, m + a * vz * 0.0215, 0.0122, P2, 12, r2=0.0100, fase=0.0015))
-        z = stab('zellglas', m - a * 0.0130, m + a * 0.0130, 0.0102, ZE, 12)
+            B.append(stab('zellkappe', m + a * vz * 0.0125, m + a * vz * 0.0215, 0.0145, P2, 14, r2=0.0115, fase=0.0020))
+        z = stab('zellglas', m - a * 0.0130, m + a * 0.0130, 0.0125, ZE, 14)
         zellen.append(verbinde('zelle_%d' % (5 - q), [weich(z)], tuple(m)))      # 0 = vorn
     for x, z in ((-0.190, 0.100), (0.090, 0.092), (0.150, 0.100), (0.186, 0.078)):
-        B += paar(stab('schraube', (x, 0.0392, z), (x, 0.0412, z), 0.0042, ME, 6))
-    B.append(kasten('plakette', (0.026, 0.0016, 0.012), (0.110, 0.0404, 0.099), OR, 0.001))
+        B += paar(stab('schraube', (x, 0.0385, z), (x, 0.0425, z), 0.0066, ME, 6, fase=0.0012))
+    B.append(kasten('plakette', (0.030, 0.0024, 0.018), (0.108, 0.0404, 0.099), OR, 0.001))
     B += paar(prisma('sicke', [(0.140, 0.076), (0.196, 0.076), (0.196, 0.083), (0.147, 0.083)], 0.0016, P2, ort=(0, 0.0404, 0)))
 
     # --- Dunkler Rücken mit Stufen, davor die Schiene
-    B.append(prisma('ruecken', [(-0.222, 0.122), (-0.216, 0.136), (-0.176, 0.146), (-0.112, 0.146), (-0.100, 0.139), (-0.030, 0.139), (-0.022, 0.122)], 0.046, P1, 0.005))
-    B.append(prisma('rueckenplatte', [(-0.166, 0.144), (-0.160, 0.150), (-0.128, 0.150), (-0.122, 0.144)], 0.026, P2, 0.002))
+    B.append(prisma('ruecken', [(-0.222, 0.122), (-0.214, 0.137), (-0.190, 0.141), (-0.040, 0.137), (-0.026, 0.122)], 0.050, P1, 0.006))
     B += paar(kasten('rueckenschlitz', (0.040, 0.004, 0.006), (-0.066, 0.0225, 0.132), MD))
     B.append(kasten('schiene', (0.450, 0.022, 0.007), (0.200, 0, 0.1285), P1, 0.0015))
     for q in range(17):
@@ -378,11 +380,11 @@ def blaster():
     # --- Reflexvisier: cremeweißer Rahmen auf dunklem Fuß, Leuchtpunkt
     VX, VZ = 0.050, 0.183
     B.append(kasten('visierfuss', (0.078, 0.036, 0.016), (VX, 0, 0.1440), P1, 0.003))
-    B += paar(stab('visierschraube', (VX - 0.012, 0.018, 0.145), (VX - 0.012, 0.0235, 0.145), 0.0065, P2, 10))
-    aussen = [(-0.030, 0.150), (-0.031, 0.200), (-0.023, 0.213), (0.023, 0.213), (0.031, 0.200), (0.030, 0.150)]
+    B += paar(stab('visierschraube', (VX - 0.012, 0.018, 0.145), (VX - 0.012, 0.0235, 0.145), 0.0095, ME, 12, fase=0.0015))
+    aussen = [(-0.030, 0.150), (-0.034, 0.200), (-0.025, 0.216), (0.025, 0.216), (0.034, 0.200), (0.032, 0.150)]
     innen_ = [(-0.0235, 0.158), (-0.0245, 0.197), (-0.0190, 0.2060), (0.0190, 0.2060), (0.0245, 0.197), (0.0235, 0.158)]
-    B.append(rahmen('visierrahmen', aussen, innen_, 0.034, CR, (VX, 0, 0)))
-    B.append(rahmen('visierblende', [(y * 0.90, 0.182 + (z - 0.182) * 0.90) for y, z in aussen], [(y * 0.93, 0.182 + (z - 0.182) * 0.95) for y, z in innen_], 0.042, P1, (VX, 0, 0)))
+    B.append(rahmen('visierrahmen', aussen, innen_, 0.040, CR, (VX, 0, 0)))
+    B.append(rahmen('visierblende', [(y * 0.90, 0.182 + (z - 0.182) * 0.90) for y, z in aussen], [(y * 0.93, 0.182 + (z - 0.182) * 0.95) for y, z in innen_], 0.047, P1, (VX, 0, 0)))
     K.append(stab('leuchtpunkt', (VX + 0.012, 0, VZ), (VX + 0.0125, 0, VZ), 0.0011, OP, 8))
 
     # --- Hinterschaft: cremeweiß und kantig
@@ -396,7 +398,7 @@ def blaster():
     HU = [(-0.034, 0.090), (-0.034, 0.062), (-0.022, 0.046), (0.022, 0.046), (0.034, 0.062), (0.034, 0.090)]
     B.append(prisma('handschutz', HG, 0.225, CR, 0.004, ort=(0.322, 0, 0), ebene='yz'))
     B.append(prisma('handschutz_u', HU, 0.236, P1, 0.004, ort=(0.322, 0, 0), ebene='yz'))
-    B.append(prisma('bund', [(y * 1.05, 0.092 + (z - 0.092) * 1.05) for y, z in HG[1:5] + HU[4:5] + HU[3:4] + HU[2:3] + HU[1:2]], 0.012, P1, 0.002, ort=(0.440, 0, 0), ebene='yz'))
+    B.append(prisma('bund', [(y * 1.05, 0.092 + (z - 0.092) * 1.05) for y, z in HG[1:5] + HU[4:5] + HU[3:4] + HU[2:3] + HU[1:2]], 0.012, OR, 0.003, ort=(0.440, 0, 0), ebene='yz'))
     for q in range(4):
         H += paar(kasten('schlitz', (0.030, 0.0016, 0.0085), (0.252 + q * 0.045, 0.0374, 0.101), MD, dreh=(0, RAD(-25), 0)))
         G += paar(kasten('schlitzglut', (0.022, 0.0016, 0.0035), (0.252 + q * 0.045, 0.0379, 0.101), GLUT, dreh=(0, RAD(-25), 0)))
@@ -405,18 +407,20 @@ def blaster():
 
     # --- Lauf und Mündungsbremse
     H.append(stab('lauf', (0.444, 0, ZL), (0.560, 0, ZL), 0.0135, MD, 12))
-    B.append(rohr('laufring', (0.462, 0, ZL), (0.482, 0, ZL), 0.0215, 0.0130, P2, 14, fase=0.003))
-    H.append(rohr('bremse', (0.548, 0, ZL), (0.638, 0, ZL), 0.0250, 0.0120, P1M, 14, fase=0.004))
+    B.append(rohr('laufring', (0.462, 0, ZL), (0.482, 0, ZL), 0.0250, 0.0130, ME, 18, fase=0.004))
+    R.append(rohr('bremse', (0.545, 0, ZL), (0.638, 0, ZL), 0.0315, 0.0130, P1M, 18, fase=0.006))
     for q in range(3):
-        G.append(rohr('bremsglut', (0.566 + q * 0.022, 0, ZL), (0.571 + q * 0.022, 0, ZL), 0.0255, 0.020, GLUT, 14))
+        R.append(rohr('bremsring', (0.564 + q * 0.022, 0, ZL), (0.571 + q * 0.022, 0, ZL), 0.0322, 0.024, MD, 18))
     G.append(stab('muendungsglut', (0.630, 0, ZL), (0.6415, 0, ZL), 0.0095, GLUT, 12))
 
-    # --- Schlitten (Kind): Verschluss rechts und Ladegriff
-    S.append(kasten('verschluss', (0.090, 0.004, 0.020), (-0.025, -0.0415, 0.098), P2, 0.0015))
-    S.append(kasten('ladegriff', (0.014, 0.020, 0.012), (-0.060, -0.0515, 0.102), ME, 0.003))
+    # --- Schlitten (Kind): der Block obendrauf fährt bei jedem Schuss sichtbar zurück
+    S.append(prisma('verschluss', [(-0.150, 0.134), (-0.143, 0.151), (-0.130, 0.156), (-0.072, 0.156), (-0.052, 0.147), (-0.046, 0.134)], 0.040, P2, 0.005))
+    for q in range(4):
+        S.append(kasten('griffrippe', (0.005, 0.042, 0.012), (-0.134 + q * 0.011, 0, 0.149), P1, 0.0))
+    S += paar(kasten('ladegriff', (0.016, 0.014, 0.012), (-0.062, 0.025, 0.143), OR, 0.003))
 
     wurzel = verbinde('blaster', B, (0, 0, 0))
-    kinder = [verbinde('schlitten', S, (-0.025, 0, 0.098)), verbinde('kern', K, (0, 0, 0)), verbinde('glut', G, (0, 0, 0)), verbinde('heiss', H, (0, 0, 0)),
+    kinder = [verbinde('schlitten', S, (-0.098, 0, 0.146)), verbinde('bremse', R, (0.590, 0, ZL)), verbinde('kern', K, (0, 0, 0)), verbinde('glut', G, (0, 0, 0)), verbinde('heiss', H, (0, 0, 0)),
               verbinde('magazin', M, (0.156, 0, 0.040))] + zellen
     kinder.append(leer('muendung', MUENDUNG)); kinder.append(leer('visier', (VX, 0, VZ)))
     bpy.context.view_layer.update()
@@ -625,7 +629,7 @@ def bericht(o):
                                                    '' if k.type == 'EMPTY' else '  %d Dreiecke' % dreiecke_netz(k)))
 
 
-GRENZEN = {'blaster': 7500, 'hand_r': 2600, 'hand_l': 2600}
+GRENZEN = {'blaster': 13000, 'hand_r': 3000, 'hand_l': 3000}
 
 
 def main():

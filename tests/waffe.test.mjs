@@ -70,7 +70,7 @@ test('Blaster und beide Hände sind als Modelle auf oberster Ebene vorhanden', (
 
 test('Gewehr hat alle Kinder, die das Spiel bewegt oder leuchten lässt; Zelle 0 sitzt vorn', () => {
   const b = knoten('blaster');
-  assert.deepEqual(kinder(b).map((k) => k.name).sort(), ['glut', 'heiss', 'kern', 'magazin', 'muendung', 'schlitten', 'visier', 'zelle_0', 'zelle_1', 'zelle_2', 'zelle_3', 'zelle_4', 'zelle_5']);
+  assert.deepEqual(kinder(b).map((k) => k.name).sort(), ['bremse', 'glut', 'heiss', 'kern', 'magazin', 'muendung', 'schlitten', 'visier', 'zelle_0', 'zelle_1', 'zelle_2', 'zelle_3', 'zelle_4', 'zelle_5']);
   assert.ok(kind(b, 'heiss').mesh !== undefined, 'hot metal: only these spots glow with heat');
   assert.ok(kind(b, 'glut').mesh !== undefined, 'heat parts');
   assert.ok(kind(b, 'schlitten').mesh !== undefined);
@@ -107,9 +107,9 @@ test('alle Materialnamen haben die Form <art>_<rrggbb>', () => {
 test('Dreiecksgrenzen', () => {
   const zahl = { blaster: dreiecke(knoten('blaster')), hand_r: dreiecke(knoten('hand_r')), hand_l: dreiecke(knoten('hand_l')) };
   for (const v of Object.values(zahl)) assert.ok(Number.isInteger(v) && v > 300, 'Dreieckszahl ' + v);
-  assert.ok(zahl.blaster <= 7500, 'Gewehr samt Kindern: ' + zahl.blaster);
-  assert.ok(zahl.hand_r <= 2600, 'hand_r: ' + zahl.hand_r);
-  assert.ok(zahl.hand_l <= 2600, 'hand_l: ' + zahl.hand_l);
+  assert.ok(zahl.blaster <= 13000, 'Gewehr samt Kindern: ' + zahl.blaster);
+  assert.ok(zahl.hand_r <= 3000, 'hand_r: ' + zahl.hand_r);
+  assert.ok(zahl.hand_l <= 3000, 'hand_l: ' + zahl.hand_l);
 });
 
 test('Gewehr: Lauf nach +x, Ursprung im Griff, Schaft hinten', () => {
@@ -121,12 +121,12 @@ test('Gewehr: Lauf nach +x, Ursprung im Griff, Schaft hinten', () => {
   assert.ok(b.min[2] > -0.07 && b.max[2] < 0.07, 'schmal: ' + b.min[2] + ' ' + b.max[2]);
 });
 
-test('Schlitten is the bolt cover over the ejection port, about 9 cm, origin in its middle', () => {
+test('Schlitten: Block oben hinten, etwa 10 cm, Ursprung in der Mitte', () => {
   const s = kind(knoten('blaster'), 'schlitten');
   const o = ort(s);
   const a = grenzen(s);
   const laenge = a.max[0] - a.min[0];
-  assert.ok(laenge > 0.07 && laenge < 0.12, 'Länge ' + laenge);
+  assert.ok(laenge > 0.07 && laenge < 0.14, 'Länge ' + laenge);
   assert.ok(Math.abs((a.max[0] + a.min[0]) / 2 - o[0]) < 0.01, 'Ursprung in der Mitte (x)');
   assert.ok(o[1] > a.min[1] && o[1] < a.max[1], 'Ursprung in der Höhe des Schlittens');
   assert.ok(o[0] < 0 && o[1] > 0.08, 'oben hinten');

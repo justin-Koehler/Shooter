@@ -143,6 +143,11 @@ const _zTuerkis = new THREE.Color(0x3fe0d0), _zGold = new THREE.Color(0xffc23a);
 const _glutGelb = new THREE.Color(1.0, 0.78, 0.28), _glutMisch = new THREE.Color();
 
 // Glutzelle: leuchtendes Glasrohr, in der Mitte heiß, am Rand dunkler, mit einem Glanzstreifen
+// Gedämpfte Feder: hart = Steifheit, daempf = Dämpfung. Feste kleine Schritte, damit sie bei jeder Bildrate gleich schwingt
+export class Feder {
+  constructor(hart, daempf) { this.x = 0; this.v = 0; this.hart = hart; this.daempf = daempf; }
+  schritt(dt) { const n = Math.max(1, Math.ceil(dt / 0.006)), h = dt / n; for (let i = 0; i < n; i++) { this.v += (-this.hart * this.x - this.daempf * this.v) * h; this.x += this.v * h; } }
+}
 const zellenStoff = () => new THREE.ShaderMaterial({ uniforms: { uC: { value: new THREE.Color(0x0a2a28) } }, toneMapped: false,
   vertexShader: 'varying vec3 vN; varying vec3 vP; void main() { vN = normalize( normalMatrix * normal ); vec4 p = modelViewMatrix * vec4( position, 1.0 ); vP = p.xyz; gl_Position = projectionMatrix * p; }',
   fragmentShader: 'uniform vec3 uC; varying vec3 vN; varying vec3 vP; void main() { vec3 n = normalize( vN ); float f = max( 0.0, dot( n, normalize( - vP ) ) ); float hell = max( uC.r, uC.g ); vec3 c = uC * ( 0.3 + 0.95 * f * f ) + vec3( 1.0 ) * smoothstep( 0.86, 1.0, f ) * 0.35 * hell + vec3( 0.16 ) * smoothstep( 0.93, 0.99, dot( n, normalize( vec3( - 0.45, 0.35, 0.82 ) ) ) ); gl_FragColor = vec4( c, 1.0 ); }' });
@@ -191,9 +196,10 @@ export class Schuss {
     // hot metal (Justin, 9 December: not the whole rifle, only certain spots): the nozzle, the barrel stub and the
     // cooling slots (child "heiss") go dull red, orange, near white. Own copies of their materials; the hands never glow.
     this.hitzeStoffe = [];
-    if (blaster.teil.heiss) {
+    this.bremse = blaster.teil.bremse || null; this.bremseX = this.bremse ? this.bremse.position.x : 0;
+    for (const heiss of [blaster.teil.heiss, this.bremse]) if (heiss) {
       const kopie = new Map();
-      blaster.teil.heiss.traverse((o) => {
+      heiss.traverse((o) => {
         if (!o.isMesh || !o.material || Array.isArray(o.material) || !o.material.emissive) return;
         if (!kopie.has(o.material)) { const m = o.material.clone(); m.emissive = new THREE.Color(0, 0, 0); kopie.set(o.material, m); this.hitzeStoffe.push(m); }
         o.material = kopie.get(o.material);
@@ -201,7 +207,7 @@ export class Schuss {
     }
     // the rest of the rifle glows too (11 Dec: "visibly overheat, glow like it once was"), softer than the hot spots
     this.koerperStoffe = [];
-    { const frei = new Set(); for (const t of [blaster.teil.glut, blaster.teil.heiss]) if (t) t.traverse((o) => frei.add(o));
+    { const frei = new Set(); for (const t of [blaster.teil.glut, blaster.teil.heiss, this.bremse]) if (t) t.traverse((o) => frei.add(o));
       const kopie = new Map();
       blaster.traverse((o) => {
         if (!o.isMesh || frei.has(o) || o.userData.hand || !o.material || Array.isArray(o.material) || !o.material.emissive || o.material.toneMapped === false) return;
@@ -230,7 +236,8 @@ export class Schuss {
     this.hitzeLicht.position.set(0.05, 0.08, 0); blaster.add(this.hitzeLicht);
     // Mündungsblitz
     const bg = new THREE.PlaneGeometry(0.36, 0.36);
-    this.blitz = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ map: sternTextur(), color: 0xffc070, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+    this.blitzBilder = [comicBlitz(7, 11), comicBlitz(9, 77), comicBlitz(6, 401)]; this.blitzNr = 0;
+    this.blitz = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ map: this.blitzBilder[0], transparent: true, depthWrite: false, depthTest: false, opacity: 0, toneMapped: false }));
     this.blitz.renderOrder = 5;
     this.szene.add(this.blitz);
     this.wisch = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.5, 40, 1, 0, Math.PI * 0.9), new THREE.ShaderMaterial({ uniforms: { uP: { value: 0 }, uA: { value: 0 } },
@@ -291,10 +298,11 @@ export class Schuss {
     scene.add(this.spurNetz.netz);
     // impact flash on robots (hit = small, kill = big)
     this.knalle = [];
-    const km = () => new THREE.MeshBasicMaterial({ map: sternTextur(), color: 0xffd090, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, fog: false });
+    const knallBild = comicBlitz(8, 1234), km = () => new THREE.MeshBasicMaterial({ map: knallBild, transparent: true, depthWrite: false, opacity: 0, fog: false, toneMapped: false });
     for (let k = 0; k < 6; k++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), km()); m.visible = false; m.renderOrder = 8; scene.add(m); this.knalle.push({ m, t: 1, gross: 1 }); }
     this.knallNr = 0;
 
+    this.feder = { z: new Feder(300, 17), nick: new Feder(240, 14), roll: new Feder(200, 11), gier: new Feder(210, 13), hoch: new Feder(190, 13) };   // Rückstoß und Schwung
     this.tritt = 0; this.lade = 0; this.zeit = 0; this.schatten = 1; this.schattenUhr = 0;
     this.schwung = V(0, 0, 0);
     this.treffer = null;      // Rückruf: (punkt, normale, kasten) wenn ein Bolzen einschlägt
@@ -302,14 +310,21 @@ export class Schuss {
 
   // Ein Bolzen von der Mündung zum Ziel. Der Einschlag passiert, wenn er ankommt.
   // robot: 0 = no robot, 1 = hit, 2 = kill (makes the impact bang louder)
-  feuer(von, ziel, normale, kasten, robot = 0) {
+  // ohneBlitz: ein abgepralltes Stück, kein eigener Schuss
+  feuer(von, ziel, normale, kasten, robot = 0, ohneBlitz = false) {
     const l = von.distanceTo(ziel);
     this.bolzen.push({ von: von.clone(), dir: ziel.clone().sub(von).divideScalar(Math.max(l, 1e-3)), l, weg: Math.min(1.2, l), normale: normale ? normale.clone() : null, kasten, robot });
     this.spuren.push({ a: von.clone(), b: ziel.clone(), t: 0 });
     if (this.spuren.length > this.spurNetz.n) this.spuren.shift();
     if (this.bolzen.length > this.nB) this.bolzen.shift();
-    this.tritt = 1; this.blitzAn = 1;
+    if (!ohneBlitz) { this.tritt = 1; this.blitzAn = 1; this.blitzNr = Math.floor(Math.random() * 3); this.stoss(1); }
     this.blitzDreh = Math.random() * 6.28;
+  }
+
+  // Rückstoß: f 1 = ein Gewehrschuss, 3 = Hitze ablassen. Die Federn schwingen über und kommen zurück
+  stoss(f) {
+    const F = this.feder, z = 1 - 0.55 * this.zielF, r = () => Math.random() - 0.5;
+    F.z.v += 1.05 * f * z; F.nick.v += 1.5 * f * (1 - 0.85 * this.zielF); F.roll.v += r() * 2.6 * f * z; F.gier.v += r() * 0.9 * f * z;
   }
 
   knall(p, dir, gross) {
@@ -474,6 +489,14 @@ export class Schuss {
     this.renn = (this.renn || 0) + (rennt - (this.renn || 0)) * Math.min(1, 7 * dt);
     this.tritt = Math.max(0, this.tritt - dt * 9);
     const kick = this.tritt * this.tritt;
+    const F = this.feder;
+    if (this.tritt > 1.25) { this.tritt = 1; this.stoss(2.6); }   // Hitze ablassen
+    // Landen, Springen und Losrutschen drücken die Waffe mit, das neue Magazin schlägt spürbar ein
+    if (spieler.k.boden !== this._boden) { F.hoch.v += spieler.k.boden ? -0.75 : 0.35; this._boden = spieler.k.boden; }
+    if (!!spieler.slide !== this._slide) { this._slide = !!spieler.slide; F.roll.v += this._slide ? 2.2 : -1.4; F.hoch.v += this._slide ? -0.6 : 0.4; }
+    if (laedt >= 0.72 && this._laedt < 0.72 && this._laedt > 0) { F.hoch.v += 0.95; F.roll.v += 1.6; F.nick.v += 0.9; }
+    this._laedt = laedt;
+    for (const k in F) F[k].schritt(dt);
     this.schlag = Math.max(0, (this.schlag || 0) - dt * 3.6);
     const hb = this.schlag > 0 ? Math.sin((1 - this.schlag) * Math.PI) : 0;   // Halligan blow: the rifle swings across
     const pw = this.schlag > 0 ? 1 - this.schlag : 1;
@@ -486,27 +509,29 @@ export class Schuss {
     this.laden(laedt);
     G.position.set(
       R.x + s.x + Math.sin(ph) * 0.012 * gang * ruhig - this.renn * 0.05 - hb * 0.16,
-      R.y + s.y + (Math.abs(Math.cos(ph)) * 0.012 - 0.008) * gang * ruhig + lp * 0.05 - this.renn * 0.07 + (spieler.k.boden ? 0 : 0.012),
-      R.z + kick * 0.05 * (1 - 0.4 * zf) + lp * 0.04 - hb * 0.12);
-    G.rotation.set(0.05 * (1 - zf) + kick * 0.08 * (1 - 0.8 * zf) + lp * 0.3 + s.y * 0.6 - this.renn * 0.25 - hb * 0.3, this.DREH * (1 - zf) + s.x * 0.8 + this.renn * 0.3 + hb * 0.6 - lp * 0.12, -lp * 0.38 + Math.sin(ph) * 0.02 * gang * ruhig + hb * 0.9);
-    if (this.schlitten) this.schlitten.position.x = this.schlittenX - kick * 0.032;
+      R.y + s.y + (Math.abs(Math.cos(ph)) * 0.012 - 0.008) * gang * ruhig + lp * 0.05 - this.renn * 0.07 + (spieler.k.boden ? 0 : 0.012) + F.hoch.x,
+      R.z + F.z.x + lp * 0.04 - hb * 0.12);
+    G.rotation.set(0.05 * (1 - zf) + F.nick.x + lp * 0.3 + s.y * 0.6 - this.renn * 0.25 - hb * 0.3, this.DREH * (1 - zf) + s.x * 0.8 + this.renn * 0.3 + hb * 0.6 - lp * 0.12 + F.gier.x, F.roll.x - lp * 0.38 - (spieler.slide ? 0.16 : 0) + Math.sin(ph) * 0.02 * gang * ruhig + hb * 0.9);
+    if (this.schlitten) this.schlitten.position.x = this.schlittenX - kick * 0.04;
+    if (this.bremse) this.bremse.position.x = this.bremseX - kick * 0.028;
 
     // Mündungsblitz
     // show first, then fade: even at a slow frame rate every shot gets one frame of flash
     this.blitzAn = this.blitzAn || 0;
-    this.blitz.material.opacity = Math.min(1, this.blitzAn * 1.3);
+    this.blitz.material.opacity = Math.min(1, this.blitzAn * 2.2);
+    this.blitz.material.map = this.blitzBilder[this.blitzNr || 0];
     this.blitz.visible = this.blitzAn > 0.01;
     if (this.blitz.visible) {
       this.muendungsOrt(kamera, this.blitz.position);
       this.blitz.quaternion.copy(kamera.quaternion);
       this.blitz.rotateZ(this.blitzDreh || 0);
-      this.blitz.scale.setScalar(0.6 + this.blitzAn * 0.8);
+      this.blitz.scale.setScalar((0.26 + this.blitzAn * 0.42) * (1 - 0.35 * this.zielF));
       this.blitzLicht.position.copy(this.blitz.position);
     }
     this.blitzLicht.intensity = this.blitzAn * 2.2;
-    this.weltBlitz.intensity = this.blitzAn * 10;
+    this.weltBlitz.intensity = this.blitzAn * 3.5;
     this.weltBlitz.position.copy(kamera.position).addScaledVector(_c.set(0, 0, -1).applyQuaternion(kamera.quaternion), 1.0);
-    this.blitzAn = Math.max(0, this.blitzAn - dt * 13);
+    this.blitzAn = Math.max(0, this.blitzAn - dt * 20);
 
     // Bolzen fliegen
     const TEMPO = 240, LANG = 7;
@@ -554,7 +579,7 @@ export class Schuss {
       if (kn.t >= 1) continue;
       kn.t = Math.min(1, kn.t + dt / 0.13);
       kn.m.visible = kn.t < 1;
-      kn.m.material.opacity = (1 - kn.t) * 0.9;
+      kn.m.material.opacity = kn.t < 0.7 ? 1 : (1 - kn.t) / 0.3;
       kn.m.scale.setScalar(kn.gross * (0.5 + kn.t * 0.8));
       kn.m.quaternion.copy(kamera.quaternion); kn.m.rotateZ(kn.dreh);
     }
@@ -578,6 +603,23 @@ export class Schuss {
     this.kamera.aspect = w / h; this.kamera.updateProjectionMatrix();
     this.uF.uHoehe.value = h;
   }
+}
+
+// Gezeichneter Comic-Knall: harte Zacken in drei Farbflächen statt weichem Leuchten
+function comicBlitz(zacken, saat) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d'); let r = saat; const z = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  const lang = Array.from({ length: zacken }, () => 0.62 + 0.38 * z()), schief = Array.from({ length: zacken }, () => (z() - 0.5) * 0.3);
+  x.translate(64, 64);
+  for (const [f, farbe] of [[62, '#ff5a12'], [49, '#ffb21f'], [33, '#fff3c4']]) {
+    x.fillStyle = farbe; x.beginPath();
+    for (let i = 0; i < zacken; i++) {
+      const a = (i + schief[i]) / zacken * Math.PI * 2, b = (i + 0.5) / zacken * Math.PI * 2;
+      x.lineTo(Math.cos(a) * f * lang[i], Math.sin(a) * f * lang[i]); x.lineTo(Math.cos(b) * f * 0.42, Math.sin(b) * f * 0.42);
+    }
+    x.fill();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
 function sternTextur() {
