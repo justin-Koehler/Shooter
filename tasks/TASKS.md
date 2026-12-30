@@ -22,7 +22,7 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 | Fähigkeitenblätter, zuerst Ballast und Funke ([Vorlage](../templates/faehigkeit.md)) | Gameplay Engineer | läuft |
 | Profile für Bewohner und Gegner ([Vorlage](../templates/npc.md)) | AI Engineer | bereit |
 | Missionsblätter ([Vorlage](../templates/mission.md)): [04](../doku/missions/04-the-last-job.md) als Entwurf, danach 05 | Story Designer | läuft |
-| Fehlende Referenzbilder ergänzen ([Referenzen](../references/README.md)) | Art Director | bereit |
+| Fehlende Referenzbilder ergänzen ([Referenzen](../references/README.md)) | Art Director | fertig |
 
 ## Architect
 | Vorrang | Aufgabe | Zustand |
