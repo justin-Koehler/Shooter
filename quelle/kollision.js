@@ -15,11 +15,14 @@ export class Raum {
   // Ground height at (x, z) without boxes: 0, or the bottom of a pit
   grund(x, z) {
     for (const g of this.gruben) if (x > g.x0 && x < g.x1 && z > g.z0 && z < g.z1) return -g.tief;
-    return 0;
+    return this.gelaende ? this.gelaende(x, z) : 0;
   }
 
   // Where a ray meets the bare ground (0, or the bottom of a pit): its length, or Infinity
   bodenStrahl(ox, oy, oz, dx, dy, dz) {
+    if (this.gelaende && (oy > 0.3 || dy < 0) && ox > -470 && ox < 110 && oz > -400 && oz < 215) { // hills: step along, then narrow down
+      let a = 0; for (let l = 1; l < 160; l += 1) { const h = this.grund(ox + dx * l, oz + dz * l); if (oy + dy * l < h) { let b = l; for (let i = 0; i < 6; i++) { const m = (a + b) / 2; if (oy + dy * m < this.grund(ox + dx * m, oz + dz * m)) b = m; else a = m; } return b; } a = l; if (dy >= 0 && oy + dy * l > 13) break; }
+    }
     if (dy > -1e-6) return Infinity;
     const t = -oy / dy, tief = (l) => this.grund(ox + dx * l, oz + dz * l);
     if (!this.gruben.length || (t >= 0 && tief(t) === 0)) return t;
@@ -60,7 +63,7 @@ export class Raum {
       k.x += sx; k.z += sz;
       k.vy -= G * h;
       k.y += k.vy * h;
-      let boden = this.gruben.length ? this.grund(k.x, k.z) : 0;
+      let boden = this.gruben.length || this.gelaende ? this.grund(k.x, k.z) : 0;
       for (let lauf = 0; lauf < 2; lauf++) {
         const z = this.z, m = ++this.marke;
         const ix0 = Math.floor((k.x - k.r) / z), ix1 = Math.floor((k.x + k.r) / z), iz0 = Math.floor((k.z - k.r) / z), iz1 = Math.floor((k.z + k.r) / z);
