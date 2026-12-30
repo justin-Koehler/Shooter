@@ -78,6 +78,10 @@ void main() {
   float e = fb( vec2( fern.x * 9.0, fern.y * 5.0 ) + vec2( uZeit * 0.03, -uZeit * 0.05 ) ), ader = pow( 1.0 - abs( 2.0 * fb( fern * 7.0 + e * 2.4 + uZeit * 0.03 ) - 1.0 ), 12.0 );
   c += vec3( 0.42, 0.13, 0.85 ) * ( ader * 0.8 + 0.12 * smoothstep( 0.55, 0.8, e ) );
   vec2 z = fern * 90.0; c += step( 0.975, h2( floor( z ) ) ) * smoothstep( 0.4, 0.0, length( fract( z ) - 0.5 ) ) * vec3( 1.0, 0.9, 0.8 );
+  // the heart: an almost white seam deep inside, everything in front of it is a silhouette
+  float naht = abs( vR.x + 0.3 * sign( a.x ) * uBlick.x * 6.0 + 0.16 * ( ra( vec2( a.y * 13.0, uZeit * 0.12 ) ) - 0.5 ) ), offen = smoothstep( 0.02, 0.25, fern.y ) * smoothstep( 1.5, 1.25, fern.y );
+  float herz = ( 0.75 + 0.25 * sin( uZeit * 0.9 - a.y * 7.0 ) + sin( min( uPuls, 1.0 ) * 3.1416 ) ) * offen;
+  c += ( vec3( 0.75, 0.3, 1.3 ) * exp( -naht * 5.0 ) * 0.9 + vec3( 1.6, 1.1, 1.7 ) * exp( -naht * 15.0 ) + vec3( 3.2, 2.9, 3.1 ) * smoothstep( 0.075, 0.02, naht ) ) * herz;
   // the second moon
   vec2 m = ( fern - vec2( 0.0, 1.17 ) ) / 0.066; float ml = length( m );
   vec3 mond = vec3( 1.0, 0.86, 0.6 ) * ( 0.8 - 0.35 * smoothstep( 0.5, 0.62, ra( m * 2.6 + 4.0 ) ) ) * mix( 0.28, 1.1, smoothstep( -0.25, 0.05, dot( m, vec2( -0.7, -0.4 ) ) + 0.25 ) );
@@ -96,8 +100,16 @@ void main() {
     float q = quadrat( nah * ( 1.0 + 0.04 * k ) - o, ( k < 3.0 ? 1.0 : -1.0 ) * uZeit * ( 0.08 + 0.05 * k ) + k, 0.01 + 0.016 * h2( vec2( k, 9.0 ) ) );
     c = mix( c, i == 1 || i == 4 ? uGold * 1.1 : vec3( 0.62, 0.3, 0.98 ), q );
   }
-  // the thickness of the broken sky: a dark violet wall behind the rim, gold where it glows
-  c = mix( c, vec3( 0.1, 0.03, 0.24 ), smoothstep( 0.66, 0.84, vR.x ) * 0.85 );
+  // the broken sky lies in plates one behind the other: each has a lit edge, throws a shadow on the next and slides against it
+  for ( int i = 0; i < 3; i++ ) {
+    float k = float( i ), grob = ra( vO * ( 15.0 + 9.0 * k ) + k * 7.0 ) + 0.5 * ra( vO * ( 42.0 + 11.0 * k ) );
+    float rand = 0.4 + 0.19 * k + 0.17 * ( grob - 0.75 ) + sign( a.x ) * uBlick.x * ( 2.6 - 0.8 * k ), t = vR.x - rand;
+    c *= 1.0 - 0.6 * smoothstep( -0.13, 0.0, t );
+    float riefe = 0.75 + 0.5 * step( 0.5, fract( ( a.y * 1.4 + a.x * ( 1.0 + k ) ) * 19.0 + grob * 0.6 ) );   // hatched like stone in a comic
+    vec3 platte = mix( mix( vec3( 0.045, 0.012, 0.13 ), vec3( 0.13, 0.035, 0.34 ), k * 0.5 ), vec3( 0.45, 0.17, 0.95 ), 0.16 * k * smoothstep( 0.2, 0.0, t ) ) * riefe;
+    platte += mix( vec3( 1.1, 0.55, 1.6 ), uGold * 1.3, k * 0.5 ) * smoothstep( 0.035, 0.008, t ) * ( 0.7 + 0.5 * herz );
+    c = mix( c, platte, smoothstep( -0.004, 0.004, t ) );
+  }
   c += uGold * pow( vR.x, 14.0 ) * ( 0.8 + 0.8 * sin( min( uPuls, 1.0 ) * 3.1416 ) );
   gl_FragColor = vec4( c, uStark );
   #include <tonemapping_fragment>
@@ -105,11 +117,12 @@ void main() {
 }`;
 // pieces of sky: glass with a gold edge (vR.y: 1 at the edge) and a gleam that wanders over it; vR.x: how near
 const FRAG_SCHERBE = `
-uniform float uZeit, uStark; uniform vec3 uGold, uViolett; varying vec2 vR; varying vec2 vO;
+uniform float uZeit, uStark; uniform vec3 uGold, uViolett; varying vec2 vR; varying vec2 vO; varying vec3 vN;
 void main() {
-  float glanz = pow( 0.5 + 0.5 * sin( dot( vO, vec2( 40.0, 25.0 ) ) + vR.x * 20.0 + uZeit * 0.4 ), 5.0 ), kante = smoothstep( 0.78, 0.9, vR.y );
+  vec3 n = normalize( vN ); float glanz = pow( max( dot( n, normalize( vec3( 0.5, 0.45, 0.75 ) ) ), 0.0 ), 9.0 ) * 1.3 + 0.25 * step( 0.6, fract( dot( vO, vec2( 21.0, 13.0 ) ) + n.x * 1.5 ) ), kante = smoothstep( 0.8, 0.92, vR.y );
   vec3 c = mix( mix( vec3( 0.2, 0.42, 0.85 ), uViolett, fract( vR.x * 7.3 ) ), vec3( 0.85, 0.95, 1.0 ), glanz * 0.6 );
-  gl_FragColor = vec4( mix( c, mix( uViolett, uGold, vR.x ), kante ), mix( 0.55 + 0.3 * vR.x, 1.0, kante ) * uStark );
+  c *= 0.55 + 0.7 * abs( n.z );
+  gl_FragColor = vec4( mix( c, mix( uViolett, uGold, vR.x ), kante ), mix( 0.6 + 0.35 * vR.x, 1.0, kante ) * uStark );
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
@@ -128,22 +141,31 @@ export class Himmelsriss {
   constructor(scene, { az = 172, el = 33, gross = 36, seed = 5 } = {}) {
     const g = Math.PI / 180, r = 100 * Math.tan(gross * g), { mitte, links, rechts, linien, scherben } = hauptriss(seed);
     const G = this.netz = new THREE.Group(); G.name = 'himmelsriss';
-    const sp = [], sr = [], ip = [], ir = [];
+    const sp = [], sr = [], sm = [], ip = [], ir = [];
     for (const s of scherben) {
       const mx = s.p.reduce((a, p) => a + p[0], 0) / s.p.length, my = s.p.reduce((a, p) => a + p[1], 0) / s.p.length;
-      s.p.forEach((p, k) => { const q = s.p[(k + 1) % s.p.length]; sp.push(mx * r, my * r, 0, p[0] * r, p[1] * r, 0, q[0] * r, q[1] * r, 0); sr.push(s.tiefe, 0, s.tiefe, 1, s.tiefe, 1); });
+      s.p.forEach((p, k) => { const q = s.p[(k + 1) % s.p.length]; sp.push(mx * r, my * r, 0, p[0] * r, p[1] * r, 0, q[0] * r, q[1] * r, 0); sr.push(s.tiefe, 0, s.tiefe, 1, s.tiefe, 1); for (let j = 0; j < 3; j++) sm.push(mx * r, my * r, (mx * 91.7 + my * 47.3) % 1); });
     }
     for (const R of [links, rechts]) for (let i = 1; i < mitte.length; i++) for (const [q, e] of [[mitte[i - 1], 0], [R[i - 1], 1], [mitte[i], 0], [mitte[i], 0], [R[i - 1], 1], [R[i], 1]]) { ip.push(q[0] * r, q[1] * r, 0); ir.push(e, 0); }
     const pos = [], att = [], idx = []; baender(linien, r, null, pos, att, idx);
     const innen = flaeche(ip, ir, FRAG_INNEN, r), stuecke = flaeche(sp, sr, FRAG_SCHERBE, r), von = mitte[0], bis = mitte.at(-1);
     innen.material.uniforms.uOben = { value: new THREE.Vector2(...von) }; innen.material.uniforms.uAchse = { value: new THREE.Vector2(bis[0] - von[0], bis[1] - von[1]).normalize() };
     // near pieces drift more than far ones when the player walks
-    stuecke.material.vertexShader = stuecke.material.vertexShader.replace('vec4( position, 1.0 )', `vec4( position.xy - uBlick * aRiss.x * ${(0.8 * r).toFixed(2)}, 0.0, 1.0 )`).replace('uniform float uFern;', 'uniform float uFern; uniform vec2 uBlick;');
+    stuecke.geometry.setAttribute('aMitte', new THREE.Float32BufferAttribute(sm, 3));
+    stuecke.material.vertexShader = stuecke.material.vertexShader.replace('uniform float uFern;', `uniform float uFern, uZeit; uniform vec2 uBlick; attribute vec3 aMitte; varying vec3 vN;
+vec3 dreh( vec3 v, vec3 k, float w ) { return v * cos( w ) + cross( k, v ) * sin( w ) + k * dot( k, v ) * ( 1.0 - cos( w ) ); }`)
+      .replace('gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );', `
+  // each piece tumbles around its own axis and rides slowly towards the gash and back
+  vec3 achse = normalize( vec3( sin( aMitte.z * 40.0 ), cos( aMitte.z * 40.0 ), 0.35 ) ); float w = uZeit * ( 0.12 + 0.3 * abs( aMitte.z ) ) + aMitte.z * 60.0;
+  vec3 l = dreh( vec3( position.xy - aMitte.xy, 0.0 ), achse, w ); vN = dreh( vec3( 0.0, 0.0, 1.0 ), achse, w ); vN *= sign( vN.z + 0.0001 );
+  vec2 m = aMitte.xy * ( 1.0 - 0.05 * sin( uZeit * 0.13 + aMitte.z * 30.0 ) );
+  gl_Position = projectionMatrix * modelViewMatrix * vec4( l * ( 0.7 + 0.9 * aRiss.x ) + vec3( m - uBlick * aRiss.x * ${(0.8 * r).toFixed(2)}, 0.0 ), 1.0 );`);
     G.add(innen, netz(pos, att, idx, true), stuecke);
     G.children.forEach((m, i) => { m.frustumCulled = false; m.renderOrder = -9 + i; });
     this.dir = new THREE.Vector3(Math.cos(el * g) * Math.sin(az * g), Math.sin(el * g), Math.cos(el * g) * Math.cos(az * g));
     G.position.copy(this.dir).multiplyScalar(100); G.lookAt(0, 0, 0); G.updateMatrix();
     this.quer = new THREE.Vector3().setFromMatrixColumn(G.matrix, 0); this.hoch = new THREE.Vector3().setFromMatrixColumn(G.matrix, 1); this.uhr = PULS.takt - PULS.erst;
+    this.feld = { dir: this.dir, quer: this.quer, hoch: this.hoch, weit: Math.tan(gross * g), von, bis };   // for the sky (himmel.js) and the light it throws
     scene.add(G);
   }
   set stark(k) { for (const m of this.netz.children) m.material.uniforms.uStark.value = k; this.netz.visible = k > 0.001; }

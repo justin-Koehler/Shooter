@@ -65,7 +65,7 @@ void main() {
 }`;
 const FRAG = `
 uniform vec3 uZenit, uHorizont, uSonne, uSonneDir, uWolke, uWolkeDunkel, uGlut, uWolkeSchatten;
-uniform float uSterne, uWolken, uZeit, uScheibe, uMond, uMaler, uBank;
+uniform float uSterne, uWolken, uZeit, uScheibe, uMond, uMaler, uBank, uRissK, uRissWeit; uniform vec3 uRissDir, uRissQuer, uRissHoch; uniform vec4 uRissLinie;
 varying vec3 vDir;
 float h2( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * .1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
 float h3( vec3 p ) { p = fract( p * .1031 ); p += dot( p, p.zyx + 31.32 ); return fract( ( p.x + p.y ) * p.z ); }
@@ -100,8 +100,22 @@ void main() {
 
   // --- clouds: a low layer with body (lit from the light's side, dark in the thick middle) and thin high streaks
   float wolke = 0.0, schleier = 0.0; vec3 wc = vec3( 0.0 );
+  // the rift bends the sky: what lies behind it is stretched and turned towards the gash, and wisps of cloud are drawn in
+  vec3 dw = d; float sog = 0.0, faden = 0.0, rL = 9.0; float vorn = dot( d, uRissDir );
+  if ( uRissK > 0.01 && vorn > 0.25 ) {
+    vec2 rp = vec2( dot( d, uRissQuer ), dot( d, uRissHoch ) ) / ( vorn * uRissWeit ), ab = uRissLinie.zw - uRissLinie.xy;
+    vec2 rn = uRissLinie.xy + ab * clamp( dot( rp - uRissLinie.xy, ab ) / dot( ab, ab ), 0.15, 0.85 ), rv = rp - rn; rL = length( rv );
+    sog = exp( -rL * 2.4 ) * uRissK; float w = sog * 2.2, cw = cos( w ), sw = sin( w );
+    rp = rn + mat2( cw, sw, -sw, cw ) * rv * ( 1.0 + 1.6 * sog );
+    dw = normalize( uRissDir + ( uRissQuer * rp.x + uRissHoch * rp.y ) * uRissWeit );
+    if ( rL < 1.5 ) {
+      float lg = log( rL + 0.06 ), wk = atan( rv.y, rv.x ) + lg * 1.3 + 0.35 * sin( lg * 3.0 );
+      float f = fbm3( vec3( cos( wk ) * 2.6, sin( wk ) * 2.6, lg * 1.1 + uZeit * 0.07 ) );
+      faden = smoothstep( 0.5, 0.62, f + 0.05 * sin( wk * 9.0 + lg * 6.0 ) ) * smoothstep( 1.5, 0.7, rL ) * smoothstep( 0.02, 0.2, rL ) * uRissK;
+    }
+  }
   if ( h > 0.0 ) {
-    vec2 uv = d.xz / ( h + 0.14 ) * 0.7 + uZeit * 0.006;
+    vec2 uv = dw.xz / ( max( dw.y, 0.0 ) + 0.14 ) * 0.7 + uZeit * 0.006;
     uv += ( vec2( fbm( uv * 0.55 + 4.0 ), fbm( uv * 0.55 + 9.0 ) ) - 0.5 ) * 0.7 * uMaler;   // domain warp: round, billowing heaps
     float n = fbm( uv ), fein = fbm( uv * 3.3 - uZeit * 0.004 );
     float dichte = n + ( fein - 0.5 ) * 0.24;
@@ -181,6 +195,11 @@ void main() {
     col = mix( col, bc, bank );
   }
   col = mix( col, wc, wolke * mix( 0.92, 0.98, uMaler ) );
+  if ( uRissK > 0.01 ) {
+    vec3 fw = mix( vec3( 0.62, 0.3, 1.0 ), uWolke, smoothstep( 0.1, 0.75, rL ) );
+    col = mix( col, fw, faden * 0.72 * smoothstep( 0.02, 0.15, h ) );
+    col = mix( col, col * vec3( 0.72, 0.6, 0.95 ) + vec3( 0.16, 0.05, 0.36 ), sog * 0.75 );   // its light stains the air around it
+  }
   gl_FragColor = vec4( col, 1.0 );
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -193,6 +212,7 @@ export class Himmel {
       uZenit: { value: new THREE.Color() }, uHorizont: { value: new THREE.Color() }, uSonne: { value: new THREE.Color() }, uSonneDir: { value: new THREE.Vector3(0, 1, 0) },
       uWolke: { value: new THREE.Color() }, uWolkeDunkel: { value: new THREE.Color() }, uGlut: { value: new THREE.Color() }, uMond: { value: 0 }, uSterne: { value: 0 }, uWolken: { value: 0.5 }, uZeit: { value: 0 }, uScheibe: { value: 8 },
       uWolkeSchatten: { value: new THREE.Color() }, uMaler: { value: 0 }, uBank: { value: 0 },
+      uRissK: { value: 0 }, uRissWeit: { value: 1 }, uRissDir: { value: new THREE.Vector3(0, 1, 0) }, uRissQuer: { value: new THREE.Vector3(1, 0, 0) }, uRissHoch: { value: new THREE.Vector3(0, 0, 1) }, uRissLinie: { value: new THREE.Vector4(0, 0, 1, 1) },
     };
     this.mat = new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: VERT, fragmentShader: FRAG, side: THREE.BackSide, depthWrite: false, fog: false });
     this.kuppel = new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), this.mat);
@@ -280,6 +300,12 @@ export class Himmel {
       this.env = this.pmrem.fromScene(this.umgebung, 0, 1, 200);
       this.scene.environment = this.env.texture;
     }
+  }
+
+  // the rift's place in the sky (goldriss.js: Himmelsriss.feld) and how strong it is
+  riss(feld, stark) {
+    const u = this.u; u.uRissK.value = stark; u.uRissWeit.value = feld.weit; u.uRissDir.value.copy(feld.dir); u.uRissQuer.value.copy(feld.quer); u.uRissHoch.value.copy(feld.hoch);
+    u.uRissLinie.value.set(...feld.von, ...feld.bis);
   }
 
   // Ampelfarben setzen: phase = { ns, ow } mit 'gruen' | 'gelb' | 'rot'.
