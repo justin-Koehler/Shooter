@@ -101,9 +101,9 @@ def main():
         if w.sum() < 9: continue
         q = Of[w]; o = Of[(fl == j) & (fern > .3)]; d = norm(q.mean(0) - o.mean(0)); hoch = norm((A(0, 0, 1) if j < 4 else A(.55, .1, .75)) - d * ((A(0, 0, 1) if j < 4 else A(.55, .1, .75)) @ d)); sp = (q @ d).max(); se = np.cross(d, hoch); mi = (q @ se).mean()
         nagel[w] = 1 - np.hypot((q @ d - sp + .0085) / .0066, (q @ se - mi) / .0052); nagel[w] = np.where(NO[w] @ hoch > .35, nagel[w], -1)
-    c = misch(c, hx('F3CDB4'), weich(0, .12, nagel)); c = misch(c, hx('A8604E'), .7 * weich(-.28, -.05, nagel) * (nagel < 0)); r = rausch(Of, 330, 5); c = misch(c, hx('3A2A40'), .55 * weich(.86, .96, r) * weich(.45, .7, fern) * (nagel < 0)); flaeche('haut', np.minimum(.030 - sch, 1), 0, c, wand=False, rest=.20)
+    c = misch(c, hx('F3CDB4'), weich(0, .12, nagel)); c = misch(c, hx('A8604E'), .7 * weich(-.28, -.05, nagel) * (nagel < 0)); r = rausch(Of, 330, 5); c = misch(c, hx('3A2A40'), .55 * weich(.86, .96, r) * weich(.45, .7, fern) * (nagel < 0)); flaeche('haut', np.minimum(.030 - sch, 1), 0, c, wand=False, rest=.16)
     # ---- Handschuh: weiches dunkles Leder, darüber Rückenplatte, Daumen- und Zeigefingerverstärkung, Bund an jedem Finger, Handflächenpolster
-    ko = rausch(Of, 60, 1); na = lambda w: weich(.0009, .0004, np.abs(w)); g0 = np.tile(hx('3A2E42'), (len(Of), 1)) * (.86 + .3 * ko)[:, None]; g0 = misch(g0, hx('6A5A72'), .5 * weich(.42, .6, fern) * weich(.5, .7, rausch(Of, 210, 2))); g0 = misch(g0, hx('15101C'), .7 * na(Of[:, 0] * .8 + .012 + .004 * np.sin(Of[:, 1] * 60))); flaeche('leder', sch, .0026, licht(g0), dk=.0026, rest=.30)
+    ko = rausch(Of, 60, 1); na = lambda w: weich(.0009, .0004, np.abs(w)); g0 = np.tile(hx('3A2E42'), (len(Of), 1)) * (.86 + .3 * ko)[:, None]; g0 = misch(g0, hx('6A5A72'), .5 * weich(.42, .6, fern) * weich(.5, .7, rausch(Of, 210, 2))); g0 = misch(g0, hx('15101C'), .7 * na(Of[:, 0] * .8 + .012 + .004 * np.sin(Of[:, 1] * 60))); flaeche('leder', sch, .0026, licht(g0), dk=.0026, rest=.24)
     br = np.tile(hx('6A4130'), (len(Of), 1)) * (.80 + .4 * rausch(Of, 85, 3))[:, None]; br = misch(br, hx('A5714A'), .5 * weich(.62, .8, rausch(Of, 160, 4))); br = licht(br); stich = lambda c, w, q: misch(c, hx('D9B27A'), .85 * (np.abs(w - .0035) < .0011) * (np.sin(q * 1500) > -.1))
     mx = Of[(fern < .1) & (dau < .3) & (y0 < -.03) & (y0 > -.08)][:, 0].mean(); u, v = Of[:, 0] - mx, -Of[:, 1]; platte = np.minimum.reduce([.030 - np.abs(u) - .25 * np.maximum(0, .035 - v), v - .016, .078 - v, .105 - v - np.abs(u) * .9, (NO[:, 2] - .15) * .1, (.35 - dau) * .1]); flaeche('leder', platte, .0052, stich(br, platte, Of[:, 0] + Of[:, 1]), dk=.003)
     zp = np.minimum.reduce([(ind - .55) * .03, (.40 - fern) * .03, (NO[:, 2] + .15) * .05]); dp = np.minimum.reduce([(dau - .55) * .03, (.42 - fern) * .03, (NO @ norm(A(.6, 0, .6)) + .2) * .05])
@@ -167,7 +167,7 @@ def main():
     print('Dreiecke', sum(len(o.data.polygons) for o in alleO if o.type == 'MESH'), 'Ellbogen', ell.round(3))
     if '+glb' in a:
         bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in alleO + [w]]; ziel_ = os.path.join(os.path.dirname(H.ZIEL), 'ori_hand.glb')
-        bpy.ops.export_scene.gltf(filepath=ziel_, export_format='GLB', use_selection=True, export_yup=True, export_apply=False, export_animations=False, export_morph=True, export_morph_normal=True, export_materials='EXPORT', export_normals=True, export_texcoords=False, export_vertex_color='ACTIVE', export_all_vertex_colors=False); print(os.path.getsize(ziel_))
+        bpy.ops.export_scene.gltf(filepath=ziel_, export_format='GLB', use_selection=True, export_yup=True, export_apply=False, export_animations=False, export_morph=True, export_morph_normal=False, export_materials='EXPORT', export_normals=True, export_texcoords=False, export_vertex_color='ACTIVE', export_all_vertex_colors=False); print(os.path.getsize(ziel_))
     if '+bild' in a:
         from held_studio import studio, foto
         for m_ in bpy.data.materials:
