@@ -13,11 +13,11 @@ const WEISS = [0.95, 0.93, 0.86], klemm = (x, a = 0, b = 1) => Math.max(a, Math.
 
 export function baueChalk(c) {
   const { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, schuss, raum, scene, handy } = c, k = spieler.k;
-  const waffe = new Scribbler(), nass = new Nass(), blatt = new Leinwand(), gleiten = new Ladungen(CHALK.slide.ladungen, CHALK.slide.abklingen), probe = new Probe();
+  const blatt = new Leinwand(), waffe = new Scribbler(blatt), nass = new Nass(), gleiten = new Ladungen(CHALK.slide.ladungen, CHALK.slide.abklingen), probe = new Probe();
   const bild = new Chalkbild({ schuss, scene, handy });
   let geholt = false; const hole = () => { if (geholt) return; geholt = true; for (const [n, tu] of [['chalk_ego', (t) => bild.ego.setze(t)], ['chalk_doodle', (t) => bild.doodleBild.setze(t)]]) c.modelle.bemalt(n).then(tu).catch((e) => { geholt = false; console.warn(n, e); }); };   // die gemalten Modelle laden erst, wenn jemand Chalk spielt
   const S = () => gefecht.schlacht;
-  let schuesse = [], farbNr = 0, malt = null, nahUhr = 0, radUhr = 0, wischt = 0, spur = [], spurOrt = null, tasten = '', klick = null, spruch = 0, klebt = new Set();
+  let schuesse = [], farbNr = 0, malt = null, nahUhr = 0, radUhr = 0, wischt = 0, spur = [], spurOrt = null, erklaert = {}, spruch = 0, klebt = new Set();
   const beben = (v, max = 1.2) => { spieler.beben = Math.min(max, spieler.beben + v); };
   const ton = (...a) => { if (klang.ctx) klang._ton(...a); }, stoss = (...a) => { if (klang.ctx) klang._stoss(...a); };
   const kratzen = (an, laut = 0) => { if (klang.ctx) klang._dauer('chalkKreide', 3100, 1.6, 0.16 * laut, an && laut > 0.02, 'bandpass', 0.03); };
@@ -72,7 +72,8 @@ export function baueChalk(c) {
     if (weglaenge(p) < ERKENNUNG.mindestWeg) { bild.strichWeg(null); return; }   // nur kurz geklickt
     const e = erkenne(p); probe.strich(e.name, m.t);
     if (!e.name) { bild.strichWeg(null, p); klang.leer(); anzeige.hinweis('That was abstract art', 1.1); return; }
-    const gut = baue(e.name, e.winkel); bild.strichWeg(gut ? e.name : null, p, gut ? blatt.liste.at(-1) : null);
+    const gut = baue(e.name, e.winkel); if (gut && (erklaert[e.name] = (erklaert[e.name] || 0) + 1) <= 2) anzeige.hinweis(`${B[e.name].name}: ${B[e.name].tut}`, 2.4);   // die ersten beiden Male steht da, was sie bewirkt
+    bild.strichWeg(gut ? e.name : null, p, gut ? blatt.liste.at(-1) : null);
   }
   function zeichnen(dt, darf) {
     const start = eingabe.war('rechts'); if (!darf) { if (malt) beende(false); return; }
@@ -80,12 +81,6 @@ export function baueChalk(c) {
     malt.t += dt; const p = eingabe.strich, neu = p.length - malt.n; malt.laut = Math.max(neu > 0 ? 1 : 0, (malt.laut || 0) - dt * 9); kratzen(true, malt.laut);
     if ((malt.uhr -= dt) <= 0 && neu > 0) { malt.uhr = 0.06; malt.n = p.length; malt.name = p.length > 3 ? erkenne(p).name : null; }
     if (!eingabe.zweit) beende(true);
-  }
-  bild.klick = (a) => { klick = a; };
-  function schnellwahl(darf) {
-    const jetzt = [1, 2, 3, 4].filter((i) => eingabe.tasten.has('Digit' + i)).join(); eingabe.war('waffe1'); eingabe.war('waffe2'); eingabe.war('waffeRad');
-    let art = klick; klick = null; if (jetzt && jetzt !== tasten) art = ARTEN_C[+jetzt.split(',').pop() - 1]; tasten = jetzt;
-    if (darf && art && !malt && baue(art)) { probe.tasten++; bild.tippe(art); }
   }
 
   // ---------- Was gerade steht
@@ -218,20 +213,20 @@ export function baueChalk(c) {
     aufraeumen(grund) { if (grund === 'pause') { kratzen(false); if (malt) beende(false); return; } raeume(); if (grund === 'wechsel') bild.zeige(false); },
     schritt(dt, darf) {
       nahUhr -= dt; radUhr = Math.max(0, radUhr - dt); spruch -= dt; gleiten.schritt(dt);
-      const um = eingabe.war('umschalt') | eingabe.war('ausweichen'), kraft = eingabe.war('kraft'), nah = eingabe.war('nahkampf'), lade = eingabe.war('nachladen'), ulti = eingabe.war('super');
-      zeichnen(dt, darf); schnellwahl(darf);
+      eingabe.war('nachladen'); const um = eingabe.war('umschalt') | eingabe.war('ausweichen'), kraft = eingabe.war('kraft'), nah = eingabe.war('nahkampf'), ulti = eingabe.war('super');
+      zeichnen(dt, darf); for (const t of ['waffe1', 'waffe2', 'waffeRad']) eingabe.war(t);
       if (darf) { if (um) slide(); if (kraft) radiere(); if (nah && nahUhr <= 0) schlag(); }
-      spieler.ruhig = !!(darf && !malt && (eingabe.feuer || waffe.laedt > 0));
-      for (const e of waffe.schritt(dt, { feuer: darf && eingabe.feuer && !malt && nahUhr < CHALK.tag.pause - 0.35, nachladen: darf && lade })) { if (e === 'schuss') schiesse(); else if (e === 'leer') klang.leer(); else if (e === 'laden') klang.nachladen(); else { klang.marker(false); stoss(0.12, 3400, 0.12, 'bandpass', 1.4); } }
+      spieler.ruhig = !!(darf && !malt && eingabe.feuer);
+      for (const e of waffe.schritt(dt, { feuer: darf && eingabe.feuer && !malt && nahUhr < CHALK.tag.pause - 0.35 })) { if (e === 'schuss') schiesse(); else { klang.leer(); bild.zuWenig(null); anzeige.hinweis('Out of paint', 0.9); } }
       meisterwerk(dt, darf && ulti); fliege(dt); blatt.schritt(dt); melde(); arbeite(dt); wische(dt); spurSchritt(dt); melde();
       for (const g of nass.schritt(dt)) { const y = g.k.y + g.a.h * 0.5, N = CHALK.nass.knall; farbknall(g.k.x, y, g.k.z, N.radius); gefecht.wucht(g.k.x, y, g.k.z, N.radius, N.schaden, 5, 1); stoss(0.25, 1200, 0.3, 'lowpass', 0.6); if (Math.random() < 0.15) sprich('Now that is a splash of colour.'); }
     },
     bild(dt) { bild.schritt(dt, { kamera, spieler, waffe, blatt, nass, schuesse, malt, strich: eingabe.strich, gegner: S().gegner, probe, boden, doodle, sterne, ulti: ultiStand() }); },
     anzeige() {
       return {
-        munition: { zahl: waffe.zahl, max: CHALK.scribbler.groesse, knapp: waffe.zahl <= 5, balken: waffe.laedt > 0 ? waffe.fortschritt : 0 },
+        munition: { zahl: '', max: 0, knapp: blatt.farbe < 15, balken: 0 },
         chips: [{ a: klemm(blatt.farbe / B.dreieck.kosten), an: !!malt }, { a: gleiten.anteil, an: spieler.dash > 0, n: gleiten.zahl }, { a: 1 - radUhr / CHALK.radierer.abklingen, an: wischt > 0 }],
-        ulti: ultiStand(), spalt: malt ? 30 : 10 + Math.min(6, spieler.tempo * 0.5), laedt: waffe.fortschritt,
+        ulti: ultiStand(), spalt: malt ? 30 : 10 + Math.min(6, spieler.tempo * 0.5), laedt: 0,
       };
     },
   };
