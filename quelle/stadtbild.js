@@ -12,6 +12,8 @@ import { GLATT } from './stadtfern.js';
 import { TEILE } from './stadtteile.js';
 import './stadt_ga_bild.js';
 import './stadt_ufer_bild.js';
+import { Gras } from './gras.js';
+import { rasen, UX0, UZ0, UZ1 } from './stadt_ufer.js';
 import { grundStoff } from './brooklynstoff.js';
 import { sortiere, FEIN, BODEN } from './brooklynferne.js';
 import { beimBlick, blickNeu } from './sicht.js';
@@ -106,7 +108,7 @@ export class Stadt {
       // these stand in only where no real tree is drawn: from this distance on
       const g = f.geometrie(), bs = fernStoff(); g.setAttribute('aOrt', new THREE.Float32BufferAttribute(ort, 2)); this.baumAb = bs.uniforms.uAb = { value: 70 }; bs.vertexShader = bs.vertexShader.replace('attribute float aStoff;', 'attribute float aStoff; attribute vec2 aOrt; uniform float uAb;').replace(/ }$/, ' if ( distance( aOrt, cameraPosition.xz ) < uAb ) gl_Position = vec4( 0.0, 0.0, -2.0, 1.0 ); }'); bs.customProgramCacheKey = () => 'stadt_baum';
       const me = new THREE.Mesh(g, bs); me.name = 'st_baumfern'; me.matrixAutoUpdate = false; this.baumfern = me; welt.add(me); }
-    beimBlick((o, s) => this.blick(o, s)); void r; void ferne;
+    this.gras = new Gras(welt, [[UX0, 106, UZ0, UZ1, 0.17, rasen]], () => this.stufe || 'hoch'); beimBlick((o, s) => this.blick(o, s)); void r; void ferne;
   }
   // art 0: follows the blocks, 1: small thing by distance, 2: tree
   _gruppe(name, form, orte, art, schatten, geo = null, stoff = this.stoff) {
