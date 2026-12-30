@@ -273,9 +273,11 @@
 body.handy #combo { bottom: auto; top: max(114px, calc(env(safe-area-inset-top) + 106px)); right: max(16px, env(safe-area-inset-right)); }
 
 /* Infinity (design of 30 Dec, chapter 22): violet and cyan, run panel, cards with sign and numbers, build overview */
-#inf-lauf { display: none; position: absolute; right: max(18px, env(safe-area-inset-right)); top: 156px; width: 190px; padding: 4px 0 6px; box-sizing: border-box; font-family: var(--schrift); color: #f7f9ff; text-shadow: var(--schatten); }
-#inf-lauf.an { display: block; } #inf-zeilen > div { display: flex; justify-content: space-between; align-items: baseline; padding: 3px 0; border-bottom: 1px solid rgba(166, 107, 255, 0.45); }
-#inf-zeilen small { font: 700 15px/1.1 var(--schrift); color: #fff; } #inf-zeilen b { font: 700 17px/1.1 var(--schrift); }
+#inf-lauf { display: none; position: absolute; right: max(18px, env(safe-area-inset-right)); top: 132px; width: 200px; padding: 4px 0 6px; box-sizing: border-box; font-family: var(--schrift); color: #f7f9ff; text-shadow: var(--schatten); }
+#inf-lauf.an { display: block; } #inf-zeilen { display: flex; justify-content: flex-end; align-items: center; gap: 14px; font: 800 20px/1 var(--schrift); }
+#inf-zeilen span { display: inline-flex; align-items: center; gap: 5px; } #inf-zeilen .boss { color: #ff7a5c; } #inf-zeilen svg { width: 22px; height: 22px; } #inf-zeilen em { font-style: normal; color: #c9a2ff; order: -1; }
+#inf-uhr { display: none; margin-top: 8px; font: 800 44px/1 var(--zahl, var(--schrift)); color: var(--gold); text-shadow: var(--schatten); text-align: center; } #inf-uhr.an { display: block; } #inf-uhr.knapp { color: #ff5a3c; animation: knapp 1s infinite; } @keyframes knapp { 50% { transform: scale(1.12); } }
+#p-lauf { margin: 0 0 10px; font: 600 15px/1.3 var(--schrift); opacity: 0.75; } #p-lauf:empty { display: none; }
 #inf-karten, .habe { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; margin-top: 8px; }
 #inf-karten span, .habe span { position: relative; width: 26px; height: 26px; border-radius: 6px; background: rgba(16, 23, 37, 0.82); border: 1.5px solid currentColor; display: grid; place-items: center; } #inf-karten svg, .habe svg { width: 18px; height: 18px; }
 #inf-karten b, .habe b { position: absolute; right: -4px; bottom: -5px; font: 800 12px/14px var(--schrift); min-width: 13px; text-align: center; color: #101725; background: currentColor; border-radius: 4px; } #inf-karten b, .habe b { color: #fff; background: #101725; }

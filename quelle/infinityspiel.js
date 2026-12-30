@@ -482,25 +482,26 @@ gefallen() {
   }
 
   _hud(lebend) {
-    const P = this.P, M = P.raum, pl = P.plan, geld = `${S_} ${this.ich.scherben}`;
+    const P = this.P, M = P.raum, pl = P.plan;
     super._hud(lebend);
-    const t = Math.floor(P.s.zeit), bald = 5 - P.welle % 5, W = P.laeuft && pl && pl.verdreht ? 'Twisted' : P.dunkel ? 'Blackout' : '';
-    this.d.anzeige.lauf([['Reality', realitaet(P.regeln.seed, P.welle)], ['Time', `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`], ['Aether', geld], ['Next boss', `Level ${P.welle + bald}`], ...(W ? [['Anomaly', W]] : [])], P.reihe);
-    if (P.tore || (!P.laeuft && P.pause > 100)) { this.A.welle(`Level ${P.welle} cleared · ${geld}`, 'Step through a portal'); return; }
-    if (!P.laeuft || !M) { this.A.welle(P.welle ? `Level ${P.welle} · ${geld}` : 'Infinity', `Level ${P.welle + 1} in ${Math.max(1, Math.ceil(P.pause))} s${P.rekord ? ` · best: level ${P.rekord}` : ''}`); return; }
+    const bald = P.welle + 5 - P.welle % 5, W = P.laeuft && pl && pl.verdreht ? 'Twisted' : P.dunkel ? 'Blackout' : '';
+    this.d.anzeige.lauf({ boss: P.laeuft && P.welle % 5 === 0 ? '' : bald, aether: this.ich.scherben, anomalie: W, uhr: P.laeuft && M ? this._uhr(M, pl) : null }, P.reihe);
+    if (P.tore || (!P.laeuft && P.pause > 100)) { this.A.welle(`Level ${P.welle} · cleared`, 'Step through a portal'); return; }
+    if (!P.laeuft || !M) { this.A.welle(P.welle ? `Level ${P.welle}` : 'Fracture', `Level ${P.welle + 1} in ${Math.max(1, Math.ceil(P.pause))} s${P.rekord ? ` · best: level ${P.rekord}` : ''}`); return; }
     let rest = null; const s = (x) => Math.max(0, Math.ceil(x));
     if (M.kampf) rest = M.kampf.B.tipp;
     else if (M.regelwerk) rest = M.regelwerk.text(M, pl, lebend);
     else if (M.art === 'halten' && M.offen) rest = M.drin ? `Signal ${Math.floor(M.t)} / ${pl.halten} s` : 'Get into the marked zone!';
-    else if (M.art === 'ueberleben' && M.offen) rest = `Survive ${s(pl.dauer - P.t)} s`;
-    else if (M.art === 'verteidigen' && M.offen) rest = `Core ${s(M.leben / M.max * 100)}% · ${s(pl.dauer - P.t)} s`;
+    else if (M.art === 'ueberleben' && M.offen) rest = 'Survive';
+    else if (M.art === 'verteidigen' && M.offen) rest = `Core ${s(M.leben / M.max * 100)}%`;
     else if (M.art === 'bergung' && M.offen) rest = M.tor ? 'Reach the exit!' : `Cores ${M.da} / ${M.alle}`;
-    else if (M.art === 'schatz') rest = `${s(pl.dauer - P.t)} s · ${M.da} / ${M.kristalle.length} crystals`;
+    else if (M.art === 'schatz') rest = `${M.da} / ${M.kristalle.length} crystals`;
     else if (M.art === 'falsch' && !M.g) rest = 'It is coming…';
     else if (pl.ruhig) rest = 'No robots here';
     else if (P.bake) rest = 'Destroy the beacon!';
     else rest = lebend === 1 && !P.drops.length ? '1 robot left' : `${P.drops.reduce((a, x) => a + x.length, 0) + lebend} robots left`;
-    if (M.frist) rest += `  ·  ${s(M.frist)} s`;
-    this.A.welle(`Level ${P.welle} · ${pl.name} · ${geld}`, rest);
+    this.A.welle(`Level ${P.welle} · ${pl.name}`, rest);
   }
+  // seconds left, only where the clock decides
+  _uhr(M, pl) { if (M.frist > 0) return M.frist; return ['ueberleben', 'verteidigen', 'schatz'].includes(M.art) && (M.offen || M.art === 'schatz') && pl.dauer ? Math.max(0, pl.dauer - this.P.t) : null; }
 }
