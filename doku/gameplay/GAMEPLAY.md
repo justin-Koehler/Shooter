@@ -1,5 +1,7 @@
 # Gameplay
 
+Plan für Bewegung, Interaktion und Kampf: [SPIELGEFUEHL](SPIELGEFUEHL.md).
+
 ## Helden
 | Held | Rolle im Spiel | Regeln | Vorgabe |
 |---|---|---|---|
