@@ -1,5 +1,5 @@
-"""Formen und Bemalung für Funkes Waffen (waffe.py, axt.py): runde Profile, Körper mit gerundeten Enden, echte Ausschnitte,
-gebogene Platten, Aufkleber und gemalte Eckfarben (Licht von oben, violette Unterseiten, Umgebungsverdeckung, helle Kanten).
+"""Formen und Bemalung für Funkes Waffen (waffe_gewehr.py, axt.py): runde Profile, Körper mit gerundeten Enden, echte Ausschnitte,
+gebogene Platten und gemalte Eckfarben (nur noch für die Axt, das Gewehr malt waffe_malen.py) (Licht von oben, violette Unterseiten, Umgebungsverdeckung, helle Kanten).
 
 Eckfarben sind Faktoren auf die Materialfarbe (1 = volle Farbe). Damit Kanten heller sein können als die Fläche, steht die
 Fläche selbst unter 1: GRUND nennt je Art den Grundwert. quelle/modelle.js multipliziert beides.
@@ -110,17 +110,6 @@ def schneide(o, werkzeuge, material=None):
     return o
 
 
-def langloch(l, h, seg=4):
-    """Profil eines Langlochs l × h um den Ursprung."""
-    r = h / 2; a = l / 2 - r
-    return [(a + r * math.cos(w), r * math.sin(w)) for w in [(-0.5 + k / seg) * math.pi for k in range(seg + 1)]] + [(-a + r * math.cos(w), r * math.sin(w)) for w in [(0.5 + k / seg) * math.pi for k in range(seg + 1)]]
-
-
-def dreh2(prof, grad, ort=(0, 0)):
-    c, s = math.cos(RAD(grad)), math.sin(RAD(grad))
-    return [(a * c - b * s + ort[0], a * s + b * c + ort[1]) for a, b in prof]
-
-
 def platte(name, f, us, vs, dicke, material, fase=0.0015, winkel=45):
     """Gebogene Platte: f(u, v) -> (Punkt, Normale). Dicke nach außen, Rand gefast."""
     bm = bmesh.new(); mk = _marke(bm)
@@ -143,24 +132,6 @@ def platte(name, f, us, vs, dicke, material, fase=0.0015, winkel=45):
         k = [e for e in bm.edges if e.is_manifold and e.calc_face_angle(0) > RAD(50) and any(w in e.verts for r in A for w in r)]
         for g in bmesh.ops.bevel(bm, geom=k, offset=fase, segments=1, affect='EDGES', clamp_overlap=True)['faces']: g[mk] = 1
     return weich(_obj(name, bm, material), winkel)
-
-
-# ------------------------------------------------------------------------------------------------ Aufkleber (Bildtafel in schuss.js)
-
-TAFEL = 512
-def aufkleber(name, feld, mitte, quer, hoch, breite, material, ab=0.0005):
-    """Rechteck mit Ausschnitt 'feld' (x, y, b, h in Bildpunkten von oben links) der Tafel."""
-    x, y, b, h = feld; hoehe = breite * h / b
-    q = Vector(quer).normalized(); o = Vector(hoch); o = (o - q * o.dot(q)).normalized(); n = q.cross(o)
-    m = Vector(mitte) + n * ab
-    bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap')
-    ecken = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
-    f = bm.faces.new([bm.verts.new(m + q * breite / 2 * a + o * hoehe / 2 * c) for a, c in ecken])
-    for l, (a, c) in zip(f.loops, ecken):
-        l[uv].uv = ((x + (a + 1) / 2 * b) / TAFEL, 1 - (y + (1 - c) / 2 * h) / TAFEL)
-    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); me.materials.append(material)
-    ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob); ob['winkel'] = 20
-    return ob
 
 
 # ------------------------------------------------------------------------------------------------ Bemalung

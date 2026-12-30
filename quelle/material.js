@@ -211,6 +211,8 @@ export function baueMaterial(T) {
   M.chrom = new THREE.MeshStandardMaterial({ roughness: 0.14, metalness: 1, vertexColors: true });
   M.panzer = new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.55, vertexColors: true });
   M.schale = new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.04, vertexColors: true });   // lackierte Waffenschale
+  M.gemalt = new THREE.MeshStandardMaterial({ roughness: 0.86, metalness: 0, vertexColors: true });   // handgemalt (Gewehr): Farbe und Glanzlichter stehen im Bild
+  M.blech = new THREE.MeshStandardMaterial({ roughness: 0.62, metalness: 0.12, vertexColors: true });   // gemaltes Metall
   M.leder = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0, vertexColors: true });
   M.gold = M.gold || new THREE.MeshStandardMaterial({ roughness: 0.3, metalness: 0.75, vertexColors: true });
   M.wasser = new THREE.MeshStandardMaterial({ color: 0x35586a, roughness: 0.03, metalness: 0.3 });
