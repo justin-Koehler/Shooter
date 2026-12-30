@@ -22,6 +22,7 @@ import { ladeGlb, flach, alsObjekt } from './modelle.js';
 import PAKET from './_paket.js';
 import { ladePaket } from './paket.js';
 import { setzeFiguren } from './figuren.js';
+import { aegisFigur } from './aegisfigur.js';
 import { Raum } from './kollision.js';
 import { Verkehr, ampelPhase } from './verkehr.js';
 import { Fuhrpark } from './autos.js';
@@ -282,7 +283,7 @@ async function start() {
   const lauf = { art: 'menue', pause: false, pauseSeit: 0, tot: 0, wellen: null, punkte: 0, roboter: 0, kampagne: null, marke: null, siegUhr: 0 };
   const spiel = { scene, kamera, bild, himmel, wetter, luft, blaster, schuss, klang, spieler, verkehr, fuhrpark, raum, W, M, T, eingabe, gefecht, anzeige, lauf, zeit, stufe, uhr: 0, modelle: { stadt: mStadt, autos: mAutos, kampf: mKampf } };
   const adern = aetherAdern(schuss.halter);
-  spiel.leit = leit; spiel.lauf = lauf; spiel.gefuehl = gefuehl; window.__spiel = spiel;
+  spiel.leit = leit; spiel.gegnerfigur = aegisFigur; spiel.lauf = lauf; spiel.gefuehl = gefuehl; window.__spiel = spiel;
   const kraefteC = { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, bild2, schuss, raum, lauf, blaster, faeuste, blitzK, handy };
   const kraefte = baueKraefte(kraefteC);
   const wurf = new Axtwurf(), brenner = spiel.brenner = new Brenner(), flaschen = spiel.flaschen = gefecht.flaschen = new Flaschen(), feuerbild = new Feuerbild(scene), qualm = new Flakbild(scene), glut = new Glut(), GLUT_WURF = 24;

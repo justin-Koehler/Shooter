@@ -29,6 +29,7 @@ const SICHT = {
   helden: { fuellt: 0.84, rechts: 0.4, scharf: 0.24 },
   spielen: { fuellt: 0.62, rechts: 0.9, scharf: 0.5 },
   sonst: { fuellt: 0.8, rechts: 0.72, scharf: 0.4 },
+  tafel: { fuellt: 0.82, rechts: 0, scharf: 0.12 },   // only for the artworks (werkzeuge/kartenbilder.mjs)
 };
 
 export class Menuebuehne {
