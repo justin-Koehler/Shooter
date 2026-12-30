@@ -1,5 +1,5 @@
-// Button im echten Spiel, mit eigener Uhr: Nagelpistole, Wand, Decke, Abstoß, vier Geräte, Reparatur, Mech in acht Bauarten, Tod, Heldenwechsel.
-//   node tests/button_browser.mjs ["stadt=brooklyn&modus=frei"]   BILDER=1 legt Bilder in tests/bilder/patch_*.png ab. Ende 1 bei Fehlern
+// Button im echten Spiel, mit eigener Uhr: Tatzen, Füllung, Beschützer, Kugel, Knuddler, Flicken, Sofa, Landung, Ulti, Tod.
+//   node tests/button_browser.mjs ["stadt=brooklyn&modus=frei"]   BILDER=1 legt Bilder in tests/bilder/button_*.png ab. Ende 1 bei Fehlern
 import { createRequire } from 'node:module';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -33,6 +33,7 @@ await s.evaluate(() => {
   window.schau = (x, y, z) => { const k = S.spieler.k, a = S.spieler.augeY; S.spieler.gier = Math.atan2(k.x - x, k.z - z); S.spieler.nick = Math.atan2(y - a, Math.hypot(x - k.x, z - k.z)); };
 });
 await s.waitForFunction('window.__raf !== null', null, { timeout: 60000 });
+for (let i = 0; i < 100 && !(await s.evaluate(() => { laufe(1 / 60); return !!P().b && !!__spiel.buttonDa(); })); i++) await s.waitForTimeout(200);   // sein Modell kommt aus helden.paket nach
 // Mittlere Helligkeit des gezeichneten Bilds: ein einziges NaN im Shader macht nach dem Leuchten alles schwarz
 const hell = () => s.evaluate(() => { const S = __spiel, r = S.bild.r, g = r.getContext(); window.__malen = true; laufe(1 / 60); window.__malen = false; const c = document.createElement('canvas'); c.width = 64; c.height = 36; const x = c.getContext('2d'); x.drawImage(r.domElement, 0, 0, 64, 36); const d = x.getImageData(0, 0, 64, 36).data; let n = 0; for (let i = 0; i < d.length; i += 4) n += d[i] + d[i + 1] + d[i + 2]; return n / (64 * 36 * 3); });
 const bild = async (n) => { if (!bilder) return; await s.evaluate(() => { window.__malen = true; laufe(1 / 60, window.__halte || {}); window.__malen = false; }); await s.screenshot({ path: path.join(wurzel, `tests/bilder/button_${n}.png`), timeout: 180000 }); };

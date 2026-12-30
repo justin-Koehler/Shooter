@@ -32,10 +32,11 @@ vec3 sacke( vec3 p ) {
   return q;
 }`;
 
+// ego: die Tatzen dicht vor der Kamera: kleinere Büschel, im Schatten aufgehellt
 // art: 'fell' (Haut und Schalen), 'garn', 'stoff', 'watte'. u: { uSchlaff, uAtem, uRiss, uGold, uFell }
-export function buttonStoff(art, u, { schalen = false, buehne = false } = {}) {
+export function buttonStoff(art, u, { schalen = false, buehne = false, ego = false } = {}) {
   const m = new THREE.MeshStandardMaterial({ roughness: art === 'garn' ? 0.6 : 0.8, metalness: 0 });
-  m.defines = { ...m.defines, COMIC_FIGUR: 1, COMIC_GLATT: 1, ...(comicAus() ? {} : { COMIC_MEISTER: 1, COMIC_RAND: art === 'garn' ? '0.16' : '0.20' }), ...(buehne ? { COMIC_BUEHNE: 1 } : {}), ...(schalen ? { SCHALEN: 1 } : {}) };
+  m.defines = { ...m.defines, COMIC_FIGUR: 1, COMIC_GLATT: 1, ...(comicAus() ? {} : { COMIC_MEISTER: 1, COMIC_RAND: art === 'garn' ? '0.16' : '0.20' }), ...(buehne ? { COMIC_BUEHNE: 1 } : {}), ...(schalen ? { SCHALEN: 1 } : {}), ...(ego ? { EGO: 1, COMIC_HAUT: 1 } : {}) };
   if (art === 'stoff') { const b = bogen(); m.map = b.bild; m.bumpMap = b.hoehe; m.bumpScale = 2.2; }
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
@@ -60,7 +61,13 @@ export function buttonStoff(art, u, { schalen = false, buehne = false } = {}) {
     if (fell) s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `
       vec3 p = vRuhe; float cr = vFeld.x, na = abs( vFeld.y ), mn = vFeld.z, weit = length( vViewPosition ), fern = smoothstep( 5.0, 16.0, weit );
       float feld = smoothstep( -0.0025, 0.0025, cr + 0.006 * ( fN( p * 60.0 ) - 0.5 ) ), kurz = smoothstep( 0.02, 0.01, vFeld.w );
-      vec3 kd = normalize( vKamm + 1e-4 ), nr = normalize( vNR ); kd = normalize( kd - nr * dot( kd, nr ) + 1e-4 ); vec3 bu = fBueschel( p, kd, nr, 0.17 ); float kern = smoothstep( 0.0, 0.16, bu.y );
+      vec3 kd = normalize( vKamm + 1e-4 ), nr = normalize( vNR ); kd = normalize( kd - nr * dot( kd, nr ) + 1e-4 ); 
+      #ifdef EGO
+        float bg = 0.105;
+      #else
+        float bg = 0.17;
+      #endif
+      vec3 bu = fBueschel( p, kd, nr, bg ); float kern = smoothstep( 0.0, 0.16, bu.y );
       #ifdef SCHALEN
         if ( vFeld.w < 0.004 ) discard;
         if ( vH > mix( kern * ( 0.45 + 0.65 * bu.x ), 0.75, max( kurz, feld ) ) - 0.3 * fN( p * 150.0 ) ) discard;   // jedes Büschel wölbt sich und endet spitz
@@ -71,6 +78,9 @@ export function buttonStoff(art, u, { schalen = false, buehne = false } = {}) {
       float stufe = smoothstep( 0.1, 0.26, bu.x + 0.3 * ( a - 0.5 ) ) * 0.45 + smoothstep( 0.52, 0.6, bu.x + 0.25 * ( a - 0.5 ) ) * 0.55; stufe = mix( 0.62, stufe, nah * smoothstep( -0.01, 0.02, bu.y ) );
       vec3 honig = mix( vec3( 0.5, 0.19, 0.04 ), vec3( 0.7, 0.3, 0.06 ), min( stufe * 2.2, 1.0 ) ); honig = mix( honig, vec3( 0.88, 0.45, 0.11 ), smoothstep( 0.45, 1.0, stufe ) * ( 0.75 + 0.25 * strich ) );
       honig = mix( honig, honig * vec3( 0.8, 0.7, 0.66 ), 0.5 * strich * ( 1.0 - stufe ) ); honig *= ( 0.84 + 0.2 * fleck ) * ( 1.0 + 0.2 * ( bu.z - 0.5 ) * nah );
+      #ifdef EGO
+        honig *= vec3( 1.0, 0.97, 0.45 );   // gegen das Rosa im violetten Schatten
+      #endif
       vec3 creme = mix( vec3( 0.62, 0.43, 0.26 ), vec3( 0.78, 0.58, 0.37 ), smoothstep( 0.35, 0.6, fN( p * vec3( 9.0, 5.0, 9.0 ) + 9.0 ) ) ) * ( 0.95 + 0.07 * strich );
       vec3 fb = mix( honig, creme, feld );
       #ifdef SCHALEN
@@ -84,7 +94,7 @@ export function buttonStoff(art, u, { schalen = false, buehne = false } = {}) {
       diffuseColor.rgb = fb * vTon * ( 1.0 - 0.9 * fGlut );`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += mix( vec3( 1.0, 0.2, 0.004 ), vec3( 1.0, 0.42, 0.03 ), fGlut * fGlut ) * fGlut * ( 0.85 + 1.6 * uGold ) + vec3( 1.0, 0.5, 0.08 ) * uGold * 0.16 * exp( - pow( min( na + ( 1.0 - mn ), abs( cr ) ) / 0.012, 2.0 ) );');
   };
-  m.customProgramCacheKey = () => `button-${art}-${schalen}-${buehne}`;
+  m.customProgramCacheKey = () => `button-${art}-${schalen}-${buehne}-${ego}`;
   return m;
 }
 

@@ -66,8 +66,8 @@ export class Buttonbild {
     const K = this.K = knochenbaum(F, ['arm_l', 'arm_r']), g = this.arme = new THREE.Group(); g.rotation.y = Math.PI; g.scale.setScalar(0.74); this.nah.add(g); for (const b of K.frei) g.add(b);
     const namen = ['l', 'r'].flatMap((s) => ['arm_', 'unterarm_', 'hand_', 'finger_', 'daumen_'].map((x) => x + s)), E = F.knochen.find((k) => k.name === 'unterarm_l').ort, A = V(...F.arm.achse), unter = (x, y, z) => (Math.abs(x) - E.x) * A.x + (y - E.y) * A.y + (z - E.z) * A.z > -0.1;
     const netz = (geo, m) => { const o = new THREE.SkinnedMesh(geo, m); o.frustumCulled = false; g.add(o); o.bind(K.skelett, new THREE.Matrix4()); return o; };
-    const haut = verlaengert(nurArme(F.netze.arme, F, namen), F, 0.75); netz(haut, buttonStoff('fell', u)); netz(anKnochen(F.netze.kram, F, namen, unter), buttonStoff('garn', u)); netz(anKnochen(F.netze.stoff, F, namen, unter), buttonStoff('stoff', u));
-    this.felle.push(netz(mitSchalen(haut, Math.ceil(n * 0.7)), buttonStoff('fell', u, { schalen: true })));
+    const haut = verlaengert(nurArme(F.netze.arme, F, namen), F, 0.75); netz(haut, buttonStoff('fell', u, { ego: true })); netz(anKnochen(F.netze.kram, F, namen, unter), buttonStoff('garn', u, { ego: true })); netz(anKnochen(F.netze.stoff, F, namen, unter), buttonStoff('stoff', u, { ego: true }));
+    this.felle.push(netz(mitSchalen(haut, Math.ceil(n * 0.7)), buttonStoff('fell', u, { schalen: true, ego: true })));
     this.p = ['l', 'r'].map(() => [...H.ruhe, H.ruhe[2]].map((q) => V(...q)));
     this.figur = buttonFigur({ schalen: Math.min(8, n) }); this.figur.visible = false; w.add(this.figur); this.felle.push(this.figur.fell);
     if (F.netze.sofa) { const m = buttonStoff('garn', uniformen()); for (const q of sofas) { const o = new THREE.Mesh(F.netze.sofa, m); o.position.set(q.x, q.y || 0, q.z); o.rotation.y = q.a || 0; o.castShadow = o.receiveShadow = true; w.add(o); this.sofas.push(o); } }
