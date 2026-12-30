@@ -63,16 +63,18 @@ Justins Stufe Ultra gibt es bei uns nicht. Ein Echtzeitbild für das anvisierte 
 | Nah (2,5 m) | 12 % weiter offen, Fragmente schneller, Vorschau klarer, Portalfarbe auf der Waffe |
 | Betreten | Riss wächst über das Bild, Welt zerfällt in Comicflächen, neue Arena setzt sich zusammen |
 
-Der Shader bekommt dafür fünf Werte: Art, Öffnung, Blick, Nähe, Zeit. Die Spielregeln setzen sie, der Shader entscheidet nichts.
+Die Spielregeln setzen dafür vier Werte, siehe unten. Der Shader entscheidet nichts.
 
 ## Einfluss auf die Umgebung (Justin, Abschnitt 10)
 Reihenfolge nach Wirkung und Aufwand: Bodenfarbe und Laternen in Portalfarbe, Brandspuren (Fight), Pflanzen (Recovery), Münzen (Collector), örtliches Wetter (Survival), Spiegelung in Fenstern, ziehende Autos (Boss, braucht Physik), andere Fassungen des Helden (Mystery). Zuerst nur die ersten beiden, der Rest nach der ersten Fassung.
 
-## Offen
-1. **Arten passen nicht eins zu eins.** Das Spiel kennt neun Portale mit eigenen Belohnungen. Danger, Treasure, Cursed und Secret kommen bei Justin nicht vor. Survival und Salvage sind heute Räume, keine Portale. Upgrade ist neu, für Bosse öffnet sich heute kein Portal. Zuordnung: Gameplay Engineer.
-2. **Karten vor den Portalen.** Heute wählt man nach dem Kampf erst eine Karte. Justins Ablauf öffnet die Portale nach 1,5 Sekunden. Vorschlag: Risse entstehen, dann Kartenwahl, dann entfalten sich die Portale.
-3. **Taste E** ist bei Funke die Druckflasche. Entweder gilt E nur innerhalb von 2,5 m als „Betreten“, oder man geht wie heute hindurch.
-4. **Platz.** 6 bis 8 m Abstand bei 10 bis 14 m Entfernung brauchen rund 20 m freie Breite. Heute sind 6 m das Wunschmaß, in Engen weniger. Regel für enge Orte nötig.
+## Mit Gameplay und UI abgestimmt (Vorschlag, von Justin nicht bestätigt)
+Regeln: PAN-019 des Gameplay Engineers. Zeichen und Anzeige: UI/UX Designer.
+- **Arten:** Es bleibt bei neun. Danger ist die obere Stufe von Elite, Cursed ein Elite mit Fluch (gleiche Kontur, zusätzlich violette Adern in den schwarzen Rissen). Treasure geht in Salvage auf. Secret steckt in Mystery und darf am Portal nicht zu erkennen sein. Vor jeder Bossebene steht ein Bossportal.
+- **Ablauf:** Risse bis 1,5 s, Halt für die Kartenwahl, dann Entfaltung. Die Risse müssen bei angehaltener Uhr ruhig stehen können. Nach ruhigen Räumen ohne Halt.
+- **Betreten:** E beim angeschauten Portal bis 2,5 m. Hindurchlaufen betritt nichts mehr.
+- **Werte:** `art`, `auf`, `blick`, `naehe`, je 0 bis 1. `naehe` ist 0 ab 6 m und 1 ab 2,5 m, die 12 % rechnet der Shader daraus. Die Zeit führt das Bild selbst.
+- **Platz:** 6 bis 8 m Abstand, in Engen 4 m mit kleineren Portalen. Die Fläche ist stufenlos skalierbar, Kantenbreite, Kontur und Raster bleiben dabei gleich stark.
 
 ## Kosten
 Ziel von Justin: höchstens 1,5 bis 2 ms zusätzliche GPU-Zeit. Ungemessen. Kritisch ist nicht die Zahl der Portale, sondern wie viel Bild sie füllen: Steht man davor, rechnet der Shader fast jeden Bildpunkt. Gemessen wird deshalb aus 12 m und aus 1,5 m, auf Hoch und Mittel.
