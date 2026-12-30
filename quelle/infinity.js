@@ -1,11 +1,11 @@
 // PANTHEON – FRACTURE (Infinity), the rules of a run (doku/infinity-fracture.md). Pure rules, no picture; infinityspiel.js wires it to the fight.
-//   One level = one room. After a fight every player picks one of three cards, then the portals open: 2 or 3 ways to the next
-//   level, each with a colour and a preview. Level 4 trader or event, 5 mini boss, 10 dimension boss and a divine law, 15 elite
+//   One level = one room. After a fight every player picks one of three cards, then the next level comes by itself: the seed
+//   draws the room and its colour (no portals and no choice of the way: Justin, 2026-12-30). Level 4 trader or event, 5 mini boss, 10 dimension boss and a divine law, 15 elite
 //   fight, 20 second boss, 30 the great final boss; after a dimension boss: extract (points bonus, run over) or go deeper.
 //   Quiet rooms (rest, trader, events, treasure) count as a level but give no card offer: that is their price.
 //   Same seed and same decisions → same ways, rooms and offers. Every choice and every reward counts exactly once.
 import { zufall } from './zufall.js';
-import { platzWelle, NEU } from './platzwellen.js';
+import { platzWelle } from './platzwellen.js';
 import { angebot, gesetzWahl, karte, opfer, rechne, fusionen, kartenFuer, passt, KARTEN, OPFER, FUSIONEN, FLUECHE } from './infinity_karten.js';
 
 export const SEED_MAX = 1000000;
@@ -24,7 +24,7 @@ export const AUFGABEN = {
   ueberleben: { name: 'Survival', text: 'Stay alive until the rift closes' },
   jagd: { ab: 2, ohneSchiff: true, name: 'Hunt', text: 'Bring the runner down before it gets away' },
   verteidigen: { name: 'Defense', text: 'Protect the fracture core until it is stable' },
-  flucht: { ab: 2, ohneSchiff: true, name: 'Escape', text: 'The dimension collapses – run from rift to rift' },
+  flucht: { ab: 2, ohneSchiff: true, name: 'Escape', text: 'The dimension collapses – run from one safe spot to the next' },
   kopfgeld: { ab: 3, name: 'Bounty', text: 'Take out the three marked robots' },
   zug: { ab: 3, ohneSchiff: true, name: 'Train raid', text: 'Clear the elevated train while it moves' },
   bergung: { name: 'Salvage', text: 'Collect the unstable cores, then reach the exit' },
@@ -56,17 +56,17 @@ export const EREIGNISSE = Object.keys(AUFGABEN).filter((a) => AUFGABEN[a].event)
 const STURM = [{ ab: 1, basis: 'sturm' }, { ab: 2, basis: 'bake', name: 'Beacon', text: 'Destroy the beacon – it keeps calling ships' },
   { ab: 4, basis: 'landung', name: 'Drop-ship assault', text: 'Ships land all around you at once' }, { ab: 6, basis: 'schwarm', name: 'Swarm', text: 'Crawlers everywhere – keep moving' }];
 
-// The portals. mindest: rarity the first card has at least, stuecke: factor for Aether shards
-export const PORTALE = {
-  blau: { farbe: 0x3f9bff, name: 'Fight', lohn: 'a card', gefahr: 1 },
-  violett: { farbe: 0xa45cff, name: 'Elite', lohn: 'a rare card', mindest: 2, gefahr: 2 },
-  rot: { farbe: 0xff3b30, name: 'Danger', lohn: 'an epic card, double shards', mindest: 3, stuecke: 2, gefahr: 3 },
-  gold: { farbe: 0xffc53d, name: 'Treasure', lohn: 'shards, no card', gefahr: 0 },
-  gruen: { farbe: 0x3ddc84, name: 'Rest', lohn: 'full health and a workshop', gefahr: 0 },
-  weiss: { farbe: 0xf2f5ff, name: 'Unknown', lohn: 'nobody knows what waits', gefahr: 0 },
-  orange: { farbe: 0xff9a2e, name: 'Trader', lohn: 'the Collector trades for shards', gefahr: 0 },
-  schwarz: { farbe: 0x3a3350, name: 'Cursed', lohn: 'cursed cards, double shards', stuecke: 2, gefahr: 3 },
-  prisma: { farbe: 0xff7ae0, name: 'Secret', lohn: 'a legendary card', mindest: 4, gefahr: 3 },
+// The colours of a level. mindest: rarity the first card has at least, stuecke: factor for Aether shards
+export const FARBEN = {
+  blau: { farbe: 0x3f9bff, name: 'Fight', lohn: 'a card' },
+  violett: { farbe: 0xa45cff, name: 'Elite', lohn: 'a rare card', mindest: 2 },
+  rot: { farbe: 0xff3b30, name: 'Danger', lohn: 'an epic card, double shards', mindest: 3, stuecke: 2 },
+  gold: { farbe: 0xffc53d, name: 'Treasure', lohn: 'shards, no card' },
+  gruen: { farbe: 0x3ddc84, name: 'Rest', lohn: 'full health and a workshop' },
+  weiss: { farbe: 0xf2f5ff, name: 'Unknown', lohn: 'nobody knows what waits' },
+  orange: { farbe: 0xff9a2e, name: 'Trader', lohn: 'the Collector trades for shards' },
+  schwarz: { farbe: 0x3a3350, name: 'Cursed', lohn: 'cursed cards, double shards', stuecke: 2 },
+  prisma: { farbe: 0xff7ae0, name: 'Secret', lohn: 'a legendary card', mindest: 4 },
 };
 const RUHIG = { gruen: 'rast', gold: 'schatz', orange: 'haendler' };
 // what stands at the end of every fifth level
@@ -75,7 +75,7 @@ export const BOSSE = ['schaffner', 'architekt', 'echo'];
 export const bossName = (n) => (n % 10 ? 'schrott' : BOSSE[(n / 10 - 1) % 3]);
 const aus = (r, L) => L[Math.floor(r() * L.length)];
 
-// the ways to level n. was: { letzte: last room, vor: the one before, laut: fights in a row, ereignis: level of the last event, da: events of this run, grab: is there a grave, ohne: rooms this map can not hold }
+// what level n can be, one of them is drawn (naechsterRaum). was: { letzte: last room, vor: the one before, laut: fights in a row, ereignis: level of the last event, da: events of this run, grab: is there a grave, ohne: rooms this map can not hold }
 export function wege(seed, n, was = {}) {
   if (bossArt(n) || n <= 1) return [];
   const r = zufall(mische(seed, 5, n)), da = new Set([was.letzte]), D = was.da || [];
@@ -84,7 +84,7 @@ export function wege(seed, n, was = {}) {
   const E = EREIGNISSE.filter((e) => !D.includes(e) && !(e === 'grabstein' && !was.grab) && !(n < 6 && (e === 'opfer' || e === 'ultimativ' || e === 'falsch')));
   const event = () => ({ farbe: 'weiss', raum: E.length ? aus(r, E) : 'opfer' });
   const L = [{ farbe: 'blau', raum: raum() }];
-  if (n === 4) return [{ farbe: 'orange', raum: 'haendler' }, event(), ...L];
+  if (n === 4) return [{ farbe: 'orange', raum: 'haendler' }, event()];
   if (n >= 6 && r() < 0.06) L.push({ farbe: 'prisma', raum: raum(), verdreht: true });
   else { const f = aus(r, n < 3 ? ['violett'] : n < 6 ? ['violett', 'rot'] : ['violett', 'violett', 'rot', 'rot', 'schwarz']); L.push({ farbe: f, raum: raum(), verdreht: f === 'schwarz' }); }
   // a quiet room: after two loud fights always, otherwise now and then, never two in a row. An event comes about every fifth level
@@ -95,23 +95,37 @@ export function wege(seed, n, was = {}) {
   }
   return L;
 }
-export const vorschau = (w) => ({ name: w.farbe === 'weiss' || w.farbe === 'prisma' ? '???' : AUFGABEN[w.raum].name, art: PORTALE[w.farbe].name, lohn: PORTALE[w.farbe].lohn, gefahr: PORTALE[w.farbe].gefahr });
+export const naechsterRaum = (seed, n, was) => { const L = wege(seed, n, was); return L.length ? aus(zufall(mische(seed, 13, n)), L) : null; };
 
 // AEGIS squads instead of a ship full of Walkers and Scouts (aegis.js)
 const TRUPPS = [{ ab: 2, wer: ['trooper', 'trooper'] }, { ab: 3, wer: ['hound', 'hound'] }, { ab: 4, wer: ['trooper', 'trooper', 'hound'] }, { ab: 6, wer: ['bulwark', 'trooper', 'trooper'] },
   { ab: 7, wer: ['drifter', 'drifter'] }, { ab: 8, wer: ['engineer', 'trooper', 'trooper'] }, { ab: 12, wer: ['bulwark', 'engineer', 'hound'] }];
 
-// the elite of AEGIS: one more of them behind a violet portal, a whole squad on level 15
+// Only the new enemies in here (Justin, 30 Dec, 15:43): the plaza's Walkers, Scouts, Breakers and Crawlers become AEGIS and Hollow. n: level
+const NEUES = [{ ab: 2, text: 'Hounds hunt with the Troopers' }, { ab: 4, text: 'Bulwarks carry a shield – get behind them' }, { ab: 5, text: 'Drifters step out of rifts' }, { ab: 6, text: 'Crawlers – they climb walls' }, { ab: 8, text: 'Breachers charge in a straight line' }, { ab: 12, text: 'Screamers call for more' }];
+function neueGegner(frachten, n, r) {
+  let schreier = 0; const statt = {
+    laeufer: () => { const x = r(); return n >= 9 && x < 0.08 ? 'marksman' : n >= 5 && x < 0.24 ? 'drifter' : n >= 2 && x < 0.42 ? 'hound' : 'trooper'; },
+    spaeher: () => (n >= 12 && schreier < 2 && r() < 0.35 && ++schreier ? 'screamer' : n >= 5 && r() < 0.4 ? 'drifter' : 'hound'),
+    brecher: () => (n < 8 ? 'bulwark' : n < 14 ? 'breacher' : aus(r, ['breacher', 'warden', 'splinter'])),
+  };
+  return frachten.flatMap((f) => {
+    if (f[0] === 'krabbler') { const m = Math.max(2, Math.ceil(f.length / 3)), L = Array.from({ length: m }, (_, i) => (i % 3 ? 'splitter' : 'crawler')); return m > 4 ? [L.slice(0, Math.ceil(m / 2)), L.slice(Math.ceil(m / 2))] : [L]; }
+    return [(n > 3 && f.length > 3 && f.every((a) => a === 'laeufer' || a === 'spaeher') ? f.slice(0, 3) : f).map((a) => (statt[a] ? statt[a]() : a))];
+  });
+}
+
+// the elite of AEGIS: one more of them on a violet level, a whole squad on level 15
 const ELITE_WER = ['bulwark', 'marksman', 'breacher', 'warden', 'commander'];
 const ELITEN = [[['warden'], ['marksman', 'marksman'], ['breacher', 'trooper', 'trooper']], [['commander', 'bulwark', 'trooper', 'trooper'], ['warden'], ['marksman', 'breacher']], [['warden'], ['warden'], ['commander', 'breacher', 'marksman']]];
 export const KARTEN_AUS_GRAB = 1;   // a random card of the last build
 export const SCHATZ_ZEIT = 30, SCHATZ_KRISTALLE = 26;
-// weg: the portal taken (null: a plain fight)
+// weg: the way drawn (null: a plain fight)
 export function ebene(seed, n, weg = null) {
-  const r = zufall(mische(seed, 7, n)), art = bossArt(n) || (weg ? weg.raum : 'sturm'), A = AUFGABEN[art], farbe = bossArt(n) || !weg ? null : weg.farbe, Po = PORTALE[farbe] || {};
+  const r = zufall(mische(seed, 7, n)), art = bossArt(n) || (weg ? weg.raum : 'sturm'), A = AUFGABEN[art], farbe = bossArt(n) || !weg ? null : weg.farbe, Po = FARBEN[farbe] || {};
   const wer = art === 'boss' || art === 'miniboss' ? bossName(n) : null, zehner = Math.floor(n / 10);
   const S = art === 'sturm' && n > 1 ? aus(r, STURM.filter((x) => n >= x.ab)) : null;
-  const w = platzWelle(n, (S && S.basis) || A.basis || 'sturm'), neu = NEU.find((v) => v.ab === n && !v.text.includes('Colossus')), hart = { rot: 1.18, schwarz: 1.12, violett: 1.06, prisma: 1.15 }[farbe] || 1;
+  const w = platzWelle(n, (S && S.basis) || A.basis || 'sturm'), neu = NEUES.find((v) => v.ab === n), hart = { rot: 1.18, schwarz: 1.12, violett: 1.06, prisma: 1.15 }[farbe] || 1;
   let drops = w.drops;
   if (A.ruhig || A.ohneSchiff || art === 'falsch' || wer) drops = [];   // bosses, events and special rooms bring their own robots
   else if (art === 'elite') drops = ELITEN[zehner % ELITEN.length].map((d) => d.slice());
@@ -121,14 +135,15 @@ export function ebene(seed, n, weg = null) {
   });
   if (n > 10 && drops.length && RAEUME.includes(art)) for (let i = 0; i < Math.min(3, Math.floor(n / 9)); i++) drops.push(aus(r, TRUPPS.filter((t) => t.ab > 5)).wer.slice());   // deeper: longer fights, not tougher robots
   if (farbe === 'violett') drops.push([ELITE_WER[Math.min(ELITE_WER.length - 1, Math.floor(n / 4))]]);
+  drops = neueGegner(drops, n, r);
   const anzahl = drops.reduce((s, d) => s + d.length, 0), kampf = !A.ruhig;
   const verdreht = !!(weg && weg.verdreht && !bossArt(n));
   return {
     ...w, drops, anzahl, aufgabe: art, farbe, name: (S && S.name) || A.name, text: (S && S.text) || A.text, wer, neuText: neu && kampf && drops.length ? 'NEW: ' + neu.text : '',
     // deeper means new combinations, only a little more life (chapter 17): capped at 2.4 times
-    mods: [], punkte: 1, alle: { tempo: 1, ruestung: 1 }, leben: Math.min(2.4, 1 + 0.045 * (n - 1)) * hart, schaden: Math.min(1.7, 0.55 + 0.042 * (n - 1)) * Math.sqrt(hart),
+    mods: [], je: {}, punkte: 1, alle: { tempo: 1, ruestung: 1 }, leben: Math.min(2.4, 1 + 0.045 * (n - 1)) * hart, schaden: Math.min(1.7, 0.55 + 0.042 * (n - 1)) * Math.sqrt(hart),
     boss: !!wer, hauptboss: art === 'boss', ruhig: !!A.ruhig, event: !!A.event, verdreht, finale: n === 30,
-    // robots with a mark (infinity_wunder.js): from level 6 on, more behind a red portal, all of them in a twisted room
+    // robots with a mark (infinity_wunder.js): from level 6 on, more on a red level, all of them in a twisted room
     marken: !kampf || wer ? 0 : verdreht ? 99 : Math.min(8, Math.max(0, Math.floor((n - 3) / 3))) + (farbe === 'rot' ? 2 + Math.floor(n / 4) : farbe === 'violett' ? 1 : 0), doppelt: n >= 16,
     halten: art === 'halten' ? 24 + Math.min(16, n) : 0,
     dauer: art === 'ueberleben' ? (n < 4 ? 60 : 90) : art === 'verteidigen' ? 38 + Math.min(27, 2 * n) : art === 'schatz' ? SCHATZ_ZEIT : 0,
@@ -171,7 +186,7 @@ export class InfinityRegeln {
   // spieler: ids of everybody in the run
   constructor(seed, spieler = ['ich']) {
     this.held = 'funke'; this.seed = seed; this.ebene = 0; this.phase = 'ruhe'; this.bosse = 0; this.grund = null; this.plan = null; this.weg = null;
-    this.was = { letzte: null, laut: 0, ereignis: 0, da: [], grab: false }; this.wahlWege = [];
+    this.was = { letzte: null, laut: 0, ereignis: 0, da: [], grab: false };
     this.spieler = new Map(spieler.map((id, nr) => [id, { id, nr, stufen: {}, genommen: [], opfer: [], plus: {}, gaben: [], leihe: null, zurueckIn: -1, reserviert: null, scherben: 0, mehrWahl: 0, gewaehlt: 0, entschieden: 0, raus: false, belohnt: false }]));
   }
   aktive() { return [...this.spieler.values()].filter((p) => !p.raus); }
@@ -184,23 +199,18 @@ export class InfinityRegeln {
     if (p.event) { W.ereignis = this.ebene; W.da.push(p.aufgabe); }
     return p;
   }
-  // aufgabe → auswahl, or straight to the portals after a quiet room. False when this level was already counted.
+  // aufgabe → auswahl, or straight on (ruhe) after a quiet room. False when this level was already counted.
   //   o: { misslungen: the task was lost – only a plain card }
   geschafft(o = {}) {
     if (this.phase !== 'aufgabe') return false;
     const p = this.plan; this.lohn = o;
     if (p.boss) { this.bosse++; for (const q of this.aktive()) this._tausche(q); }
     for (const q of this.aktive()) this._chaos(q);
-    if (p.ruhig) this._wege(); else this.phase = 'auswahl';
+    if (p.ruhig) this._weiter(); else this.phase = 'auswahl';
     return true;
   }
-  // → weg (portals open) or ruhe (a boss is next: there is only one way)
-  _wege() { this.wahlWege = wege(this.seed, this.ebene + 1, this.was); this.phase = this.wahlWege.length ? 'weg' : 'ruhe'; }
-  // a portal was taken. ebene: the level the answer belongs to
-  nimmWeg(i, ebene = this.ebene) {
-    if (this.phase !== 'weg' || ebene !== this.ebene || !this.wahlWege[i]) return null;
-    this.phase = 'ruhe'; return this.weg = this.wahlWege[i];
-  }
+  // → ruhe: the next level is drawn
+  _weiter() { this.weg = naechsterRaum(this.seed, this.ebene + 1, this.was); this.phase = 'ruhe'; }
   // after a dimension boss: raus = extract. ebene: the level the answer belongs to (a late or repeated answer does nothing)
   entscheide(id, raus, ebene = this.ebene) {
     const p = this.spieler.get(id);
@@ -208,7 +218,7 @@ export class InfinityRegeln {
     p.entschieden = ebene; p.raus = !!raus;
     const da = this.aktive();
     if (!da.length) { this.phase = 'ende'; this.grund = 'ausstieg'; }
-    else if (da.every((q) => q.entschieden === ebene)) this._wege();
+    else if (da.every((q) => q.entschieden === ebene)) this._weiter();
     return true;
   }
   // true exactly once for a player who extracted
@@ -224,13 +234,13 @@ export class InfinityRegeln {
   }
   // the levels without the card the Law of Chaos has lent
   _eigene(p) { if (!p.leihe) return p.stufen; const s = { ...p.stufen }; delete s[p.leihe]; return s; }
-  // takes a card out of the present offer, once per level; returns it or null. When everybody has chosen: → ausstieg or the portals
+  // takes a card out of the present offer, once per level; returns it or null. When everybody has chosen: → ausstieg or on
   waehle(id, kid, ebene = this.ebene) {
     if (ebene !== this.ebene || !this.angebot(id).some((k) => k.id === kid)) return null;
     const p = this.spieler.get(id), k = karte(kid);
     p.gewaehlt = this.ebene; p.mehrWahl = 0;
     this._gib(p, k);
-    if (this.aktive().every((q) => q.gewaehlt === this.ebene)) { if (this.plan.hauptboss) this.phase = 'ausstieg'; else this._wege(); }
+    if (this.aktive().every((q) => q.gewaehlt === this.ebene)) { if (this.plan.hauptboss) this.phase = 'ausstieg'; else this._weiter(); }
     return k;
   }
   _gib(p, k) {

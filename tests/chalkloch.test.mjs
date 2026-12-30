@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Raum, schraegerKasten } from '../quelle/kollision.js';
+import { bohre, drin, hinaus } from '../quelle/chalkloch.js';
+import { CHALK } from '../quelle/chalk.js';
+
+const koerper = (x, z) => ({ x, y: 0, z, vy: 0, r: 0.36, h: 1.78, boden: true });
+const lauf = (R, k, dx, dz, s = 3) => { for (let i = 0; i < s * 60; i++) R.bewege(k, dx * 5 / 60, dz * 5 / 60, 1 / 60); return k; };
+test('Loch: durch eine Hauswand laufen und schießen, daneben nicht', () => {
+  const R = new Raum([{ x0: 0, x1: 6, z0: -10, z1: 10, y0: 0, y1: 12 }]), L = bohre(R, { x: 0, y: 1.5, z: 0 }, { x: -1, y: 0, z: 0 });
+  assert.ok(!L.zu); assert.ok(Math.abs(L.l - 6) < 0.3, String(L.l)); assert.equal(L.y0, 0);
+  assert.ok(lauf(R, koerper(-3, 0), 1, 0).x < 0, 'ohne Loch steht die Wand'); R.loecher.push(L);
+  assert.ok(lauf(R, koerper(-3, 0), 1, 0).x > 6.5); assert.ok(lauf(R, koerper(-3, 3), 1, 0).x < 0);
+  assert.equal(R.strahl(-3, 1.5, 0, 1, 0, 0, 50), null); assert.ok(R.strahl(-3, 1.5, 3, 1, 0, 0, 50)); const s = R.strahl(-3, 1.5, 0, 0.8, 0, 0.6, 50); assert.ok(!s || s.t > 3);
+  const k = koerper(3, 0); lauf(R, k, 0, 1, 1); assert.ok(Math.abs(k.x - 3) < 0.01 && k.z < 0.9 && drin(L, k), 'bleibt im Gang'); hinaus(L, k); R.loecher.length = 0; assert.ok(!drin(L, k)); const x = k.x; lauf(R, k, 0, 0, 0.2); assert.ok(Math.abs(k.x - x) < 0.05);
+});
+test('Loch: zu dick heißt Nische, und am Kartenrand geht es nicht hinaus', () => {
+  const R = new Raum([{ x0: 0, x1: 40, z0: -10, z1: 10, y0: 0, y1: 12 }]), L = bohre(R, { x: 0, y: 1.5, z: 0 }, { x: -1, y: 0, z: 0 }); assert.ok(L.zu); assert.equal(L.l, CHALK.radierer.nische); R.loecher.push(L); assert.ok(lauf(R, koerper(-3, 0), 1, 0).x < L.l); const s = R.strahl(-3, 1.5, 0, 1, 0, 0, 50); assert.ok(s && Math.abs(s.t - 3 - L.l) < 0.1, JSON.stringify(s && s.t));
+  const Q = new Raum([{ x0: 0, x1: 2, z0: -10, z1: 10, y0: 0, y1: 12 }]); assert.ok(bohre(Q, { x: 0, y: 1.5, z: 0 }, { x: -1, y: 0, z: 0 }, null, { x0: -20, x1: 2.5, z0: -20, z1: 20 }).zu);
+});
+test('Loch: auch durch einen schrägen Kasten', () => {
+  const b = schraegerKasten(0, 0, 8, 1.8, 0.6, 0, 3), R = new Raum([b]), n = { x: -Math.sin(0.6), y: 0, z: Math.cos(0.6) }, p = { x: n.x * 0.9, y: 1.4, z: n.z * 0.9 }, L = bohre(R, p, n); assert.ok(!L.zu); R.loecher.push(L); const k = koerper(n.x * 3, n.z * 3); lauf(R, k, -n.x, -n.z, 1.5); assert.ok(k.x * n.x + k.z * n.z < -1.5); assert.equal(R.strahl(n.x * 3, 1.4, n.z * 3, -n.x, 0, -n.z, 20), null);
+});
+test('Loch in etwas Niedrigem ist nur so hoch wie es selbst', () => { const r = new Raum([{ x0: 2, x1: 4, z0: -4, z1: 4, y0: 0, y1: 1.4 }]); const L = bohre(r, { x: 2, y: 0.8, z: 0 }, { x: -1, y: 0, z: 0 }); assert.ok(L.hoch > 1.2 && L.hoch < 1.6, String(L.hoch)); });

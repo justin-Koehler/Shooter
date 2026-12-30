@@ -8,7 +8,7 @@ import { CHALK } from './chalk.js';
 import { DOODLE } from './doodle.js';
 
 export const TABELLE = { ballast: { T: BALLAST }, patch: { T: PATCH, B: BONI }, ori: { T: ORI }, chalk: { T: CHALK, D: DOODLE } };
-const alleGeraete = ['medi', 'buddy', 'bumper', 'dome'], alleBauten = ['linie', 'kreis', 'dreieck', 'stern'];
+const alleGeraete = ['medi', 'buddy', 'bumper', 'dome'], alleBauten = ['linie', 'kreis', 'dreieck', 'stern', 'hand'];
 const L = {
   ballast: [
     ['faust', 0, 'Fists', 'Heavy Hands', 'Punches hit 15% harder', 3, [['T.faust.schaden', '*', 0.15, 'Punch damage']]],
@@ -78,21 +78,21 @@ const L = {
     ['drache', 4, 'Shapes', 'A Thousand and One', 'The dragon stays 3 s longer and burns 30% hotter', 1, [['T.drache.dauer', '+', 3, 'Senbazuru', ' s'], ['T.drache.dps', '*', 0.3, 'Dragon damage', ' /s'], ['T.drache.jeZiel', '*', 0.6]]],
   ],
   chalk: [
-    ['farbe', 0, 'Spray', 'Strong Pigment', 'The Scribbler hits 12% harder', 3, [['T.scribbler.schaden', '*', 0.12, 'Scribbler damage']]],
+    ['farbe', 0, 'Spray', 'Strong Pigment', 'The spray can hits 25% harder', 3, [['T.spray.schaden', '*', 0.25, 'Spray damage']]],
     ['topf', 0, 'Spray', 'Bigger Bucket', '+20 paint', 2, [['T.farbe.max', '+', 20, 'Paint']]],
-    ['tag', 0, 'Spray', 'Loud Tag', 'The tag up close hits 35% harder', 2, [['T.tag.schaden', '*', 0.35, 'Tag damage']]],
-    ['duese', 1, 'Spray', 'Fat Cap', 'The Scribbler shoots 10% faster', 2, [['T.scribbler.takt', '/', 0.1, 'Seconds per shot', ' s']]],
-    ['pinsel', 0, 'Drawings', 'Broad Brush', 'All drawings are 15% bigger', 2, [['T.bau.linie.breit', '*', 0.15, 'WALL width', ' m'], ['T.bau.kreis.radius', '*', 0.15, 'BUBBLE radius', ' m'], ['T.bau.dreieck.radius', '*', 0.15], ['T.bau.stern.radius', '*', 0.15]]],
+    ['tag', 0, 'Spray', 'Slippery', 'Paint on the ground slows robots 20% more and refills more', 2, [['T.feld.gegner', '*', -0.2, 'Speed on paint'], ['T.feld.zurueck', '*', 0.3, 'Paint back']]],
+    ['duese', 1, 'Spray', 'Fat Cap', 'The spray cone is 20% wider and reaches 15% further', 2, [['T.spray.winkel', '*', 0.2], ['T.spray.weit', '*', 0.15, 'Spray reach', ' m']]],
+    ['pinsel', 0, 'Drawings', 'Broad Brush', 'All drawings are 15% bigger', 2, [['T.bau.linie.breit', '*', 0.15, 'WALL width', ' m'], ['T.bau.kreis.radius', '*', 0.15, 'SLOW radius', ' m'], ['T.bau.dreieck.radius', '*', 0.15], ['T.bau.stern.radius', '*', 0.15], ['T.bau.hand.radius', '*', 0.15]]],
     ['strasse', 2, 'Drawings', 'Street Art', 'Drawings stay 50% longer', 1, [['T.karte.haelt', '+', 0.5, 'Drawings stay longer', '%']]],
     ['ansteckung', 2, 'Spray', 'Paint Burst', 'A wet robot that falls soaks every robot within 6 m', 1, [['T.karte.ansteckung', '+', 6, 'Spreads within', ' m']]],
     ['fantasie', 3, 'Drawings', 'Boundless Imagination', 'Every fourth drawing is free', 1, [['T.karte.frei', '+', 1, 'Every fourth is free', '?']]],
     ['augen', 3, 'Drawings', 'Living Art', 'Walls open their eyes and shoot paint at robots', 1, [['T.karte.lebendig', '+', 1, 'Walls shoot', '?']]],
     ['geschwister', 4, 'Doodle', 'Sibling Love', 'Doodle brings a smaller second monster', 1, [['T.karte.geschwister', '+', 1, 'Second monster', '?']]],
-    ['meister', 5, 'Drawings', 'Master of All Colours', 'Every drawing does two things: WALL bursts at its end, BUBBLE throws robots out, BOUNCE explodes when you jump, POP leaves a bubble', 1, [['T.karte.meister', '+', 1, 'Two effects per drawing', '?']]],
+    ['meister', 5, 'Drawings', 'Master of All Colours', 'Every drawing does two things: WALL bursts at its end, SLOW throws robots out, BOUNCE explodes when you jump, POP leaves a slow circle', 1, [['T.karte.meister', '+', 1, 'Two effects per drawing', '?']]],
     ['nachschub', 0, 'Spray', 'Fresh Paint', 'Paint comes back 20% faster', 2, [['T.farbe.jeSek', '*', 0.2, 'Paint', ' /s']]],
     ['duenn', 1, 'Drawings', 'Thin Lines', 'Drawings cost 15% less paint', 2, alleBauten.map((b, i) => [`T.bau.${b}.kosten`, '*', -0.15, ...(i ? [] : ['Paint for a WALL'])])],
     ['schwamm', 1, 'Drawings', 'New Eraser', 'The Eraser is ready 30% sooner', 1, [['T.radierer.abklingen', '*', -0.3, 'Eraser', ' s']]],
-    ['wand', 2, 'Drawings', 'Wet Concrete', 'WALL and BUBBLE hold 60% more and stand 3 s longer', 1, ['linie', 'kreis'].flatMap((b, i) => [[`T.bau.${b}.leben`, '*', 0.6, i ? 'BUBBLE strength' : 'WALL strength'], [`T.bau.${b}.dauer`, '+', 3]])],
+    ['wand', 2, 'Drawings', 'Wet Concrete', 'WALL holds 60% more, WALL and SLOW stay 3 s longer', 1, [['T.bau.linie.leben', '*', 0.6, 'WALL strength'], ['T.bau.linie.dauer', '+', 3], ['T.bau.kreis.dauer', '+', 3]]],
     ['pop', 2, 'Drawings', 'Big Pop', 'POP hits 50% harder and 20% wider', 2, [['T.bau.stern.schaden', '*', 0.5, 'POP damage'], ['T.bau.stern.radius', '*', 0.2, 'POP radius', ' m']]],
     ['spritzer', 2, 'Spray', 'Splash', 'The splash of wet robots hits three times as hard and 40% wider', 1, [['T.nass.knall.schaden', '*', 2, 'Splash damage'], ['T.nass.knall.radius', '*', 0.4, 'Splash radius', ' m']]],
     ['klatschnass', 3, 'Spray', 'Dripping', 'Robots are wet after one hit less and take 20% more', 1, [['T.nass.treffer', '+', -1, 'Hits until wet'], ['T.nass.bonus', '+', 0.2]]],

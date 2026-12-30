@@ -19,12 +19,13 @@ def packe():
 
     def dazu(stueck):
         o = len(daten); daten.extend(stueck); return o
+    clips = sorted(f for f in glob.glob(os.path.join(HIER, 'erzaehler', '*_*.mp3')))   # reyes_*: the news on the television, same way
+    da = {os.path.basename(f)[:-4].replace('_', ':') for f in clips}
     for key, e in alt.items():
-        if key.startswith('erzaehler:'): continue
+        if key.startswith('erzaehler:') or key in da: continue
         n = [dazu(quelle[e[0]:e[0] + e[1]])] + e[1:]
         if len(n) > 4: n[4] = [[dazu(quelle[t[0]:t[0] + t[1]])] + t[1:] for t in n[4]]
         liste[key] = n
-    clips = sorted(glob.glob(os.path.join(HIER, 'erzaehler', 'erzaehler_*.mp3')))
     for f in clips:
         s = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]))
         b = open(f, 'rb').read(); liste[os.path.basename(f)[:-4].replace('_', ':')] = [dazu(b), len(b), round(s, 2)]

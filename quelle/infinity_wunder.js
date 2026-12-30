@@ -71,6 +71,13 @@ export class Wunder {
   }
   _neben(f) { this.tief++; try { f(); } finally { this.tief--; } }
 
+  // online, host: a hit the partner's cards have already worked on. Only what belongs to the robot counts here
+  fernTreffer(g, w, von) {
+    if (g.regel) w *= g.regel(von);
+    if (g.band && g.band.leben > 0 && !this.tief) { w /= 2; this._neben(() => this.S.treffe(g.band, w, false, false, 0.5)); }
+    return w;
+  }
+
   // the chronal robot's shot once more, from the same spot in the same direction
   _nachSchuss(g, ku) {
     if (!g.marken.includes('chronal') || ku.nach || this.spaet.length >= GRENZEN.nachSchuesse) return;
@@ -90,7 +97,8 @@ export class Wunder {
     }
     return k;
   }
-  bombe(x, z) { if (this.bomben.length < GRENZEN.bomben) this.bomben.push({ x, z, uhr: KNALL.warn + 0.4 }); }
+  // fremd: laid by the partner's world (online) – here it only hurts this player
+  bombe(x, z, uhr = KNALL.warn + 0.4, fremd = false) { if (this.bomben.length >= GRENZEN.bomben) return; this.bomben.push({ x, z, uhr, fremd }); if (!fremd && this.d.bombe) this.d.bombe(x, z, uhr); }
   // where the reflection stands: across from the player
   _spiegel() { const s = this.d.spieler, a = (s.gier || 0) + 1.2; return [s.k.x + Math.sin(a) * 3, s.k.y + 1.4, s.k.z + Math.cos(a) * 3]; }
   knall(x, y, z, r, schaden) {
@@ -107,12 +115,14 @@ export class Wunder {
   daneben(x, y, z, schaden) { if (this.hat('g_raum')) return this.streu(x, y, z, 1, schaden * 0.6, 60, null, 'raum', true); return 0; }
 
   // a robot fell (after its points): marks and laws that wait for it
-  tot(g, ebene) {
-    const k = g.k, d = this.d, G = d.gefecht, m = g.marken || [];
+  // nur: 'marken' (the partner's kill, host) – no laws of this player; 'gesetze' (this player's kill, guest) – the host's world plays the marks
+  tot(g, ebene, nur = '') {
+    const k = g.k, d = this.d, G = d.gefecht, m = nur === 'gesetze' ? [] : g.marken || [];
     this.zeit.delete(g);
     if (g.band && g.band.band === g) g.band.band = null;
-    if (m.includes('fluechtig') && this.bomben.length < GRENZEN.bomben) this.bomben.push({ x: k.x, z: k.z, uhr: KNALL.warn });
-    if (m.includes('gespalten')) for (const s of [-1, 1]) if (G.schwarmLebend() < 40) { const n = G.setze('krabbler', k.x + s * 0.8, k.z); if (n) n.marken = null; }
+    if (m.includes('fluechtig')) this.bombe(k.x, k.z, KNALL.warn);
+    if (m.includes('gespalten')) for (const s of [-1, 1]) if (G.schlacht.gegner.length < 24) { const n = G.setze('splitter', k.x + s * 0.8, k.z); if (n) n.marken = null; }
+    if (nur === 'marken') return;
     if (this.hat('g_leere') && !g.a.schwarm && this.effekte) { this.effekte.feld(k.x, k.z); d.zone(k.x, k.z, 5, [0.6, 0.3, 1.2]); }
     if (this.befehl && !g.a.schwarm && ++this.tote % 8 === 0) this.helfe('geist', k.x, k.z, 12);
   }
@@ -126,7 +136,7 @@ export class Wunder {
       if (!g.marken || g.leben <= 0) continue;
       if (g.marken.includes('brennend') && (!g.brandOrt || Math.hypot(g.k.x - g.brandOrt[0], g.k.z - g.brandOrt[1]) > 1.6) && g.k.y < 0.6) {
         g.brandOrt = [g.k.x, g.k.z];
-        const f = S.feuerfeld(g.k.x, g.k.z, 0.9, 3.5); f.feind = true; this.feuer.push(f);
+        const f = S.feuerfeld(g.k.x, g.k.z, 0.9, 3.5, 0, true); this.feuer.push(f);
         if (this.feuer.length > GRENZEN.feuer) this.feuer.shift().t = 0;
       }
       if (g.marken.includes('umgekehrt') && Math.hypot(g.k.x - p.x, g.k.z - p.z) < SCHWEBE) leicht = true;
@@ -140,13 +150,13 @@ export class Wunder {
       const b = this.bomben[i]; if (!b.ruf) { b.ruf = true; d.zone(b.x, b.z, KNALL.r, [1.6, 1.3, 0.2], KNALL.warn); }
       if ((b.uhr -= dt) > 0) continue;
       this.bomben.splice(i, 1); d.knallBild(b.x, b.z, KNALL.r);
-      this._neben(() => d.gefecht.wucht(b.x, 0.6, b.z, KNALL.r, 120, 9));
+      if (!b.fremd) this._neben(() => d.gefecht.wucht(b.x, 0.6, b.z, KNALL.r, 120, 9));
       const w = Math.hypot(p.x - b.x, p.z - b.z); if (w < KNALL.r && p.y < 3) d.schade(KNALL.schaden * (1 - 0.5 * w / KNALL.r), b.x, b.z);
     }
     for (let i = this.spaet.length - 1; i >= 0; i--) {
       const s = this.spaet[i]; if ((s.uhr -= dt) > 0) continue;
       this.spaet.splice(i, 1);
-      if (s.art === 'schuss') S.geschosse.push(s.ku); else this.knall(s.x, s.y, s.z, 4.5, 60);
+      if (s.art === 'schuss') S.schiesse(s.ku); else this.knall(s.x, s.y, s.z, 4.5, 60);
     }
     for (const [g, z] of this.zeit) if ((z.uhr -= dt) <= 0) { this.zeit.delete(g); if (g.leben > 0) { this._neben(() => S.treffe(g, z.w / (S.mehr || 1), false, false, 0.2)); d.strahl(...this._spiegel(), g, 'ich'); } }
     for (const [g, l] of this.lahm) if ((l.uhr -= dt) <= 0 || g.leben <= 0) { this.lahm.delete(g); g.tempoF = l.alt; }

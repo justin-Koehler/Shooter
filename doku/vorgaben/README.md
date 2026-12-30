@@ -4,6 +4,7 @@ Alle vom 30.12.2026, Zeiten in Berlin, neueste zuerst. Der Text ist unverändert
 
 | Zeit | Text | Gilt für |
 |---|---|---|
+| 18:43 bis 19:05 | [Umbau der Helden](helden-umbau.md) | Gilt für Fähigkeiten und Tasten, geht vor allen älteren Texten zu den Helden. |
 | 16:16 | [Character Art Direction 3.0](character-art-direction-3.md) | Gilt für das Aussehen der Figuren, zuerst Funke. Umbau erst nach dem Upload. |
 | 16:02 | [Spielgefühl und Gameplay Sandbox](spielgefuehl.md) | Gilt für Bewegung, Kampf, Bewohner, Ereignisse und die Sandbox um Station 9. Bei Ori Papier statt Kristall (Justin, 15:09). Lesart: Die fünf Schwierigkeitsgrade bleiben vorerst. |
 | 15:58 | [Reihenfolge der Systeme, First Playable Alpha](reihenfolge-systeme.md) | Gilt für die Reihenfolge der Arbeit und den Umfang der Alpha. Bei Ori Papier statt Kristall (Justin, 15:09). |
