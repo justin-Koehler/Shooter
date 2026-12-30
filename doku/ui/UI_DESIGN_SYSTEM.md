@@ -32,7 +32,7 @@ Alle Helden nutzen dieselbe Grundstruktur. Dazu kommt je Held eine Anzeige:
 | GL!TCH | Arbeitsspeicher (pausiert) |
 
 ## Bildschirme
-Hauptmenü, Spielstand, Schwierigkeit, Heldenauswahl, Charakterprofil, Fähigkeiten, HUD, Stadtkarte, Missionsjournal, Dialog, Einstellungen, Pause, Game Over, Missionsabschluss, Laden, Tutorial, Fotomodus. Welche davon fehlen oder ein eigenes Blatt brauchen, klärt der UI/UX Designer ([TASKS](../../tasks/TASKS.md)).
+Hauptmenü, Spielstand, Schwierigkeit, Heldenauswahl, Charakterprofil, Fähigkeiten, HUD, Stadtkarte, Missionsjournal, Dialog, Einstellungen, Pause, Game Over, Missionsabschluss, Laden, Tutorial, Fotomodus. Was davon fehlt, steht in [BILDSCHIRME](BILDSCHIRME.md).
 
 ## Prüfen
 Jede Änderung ansehen: alle fünf Helden, 16:9, 3440 × 1440, 2560 × 1080, Handygröße, niedrige Grafikstufe, heller und dunkler Hintergrund, lange Texte, geänderte Tastenbelegung. Werkzeuge: `node werkzeuge/hudwelt.mjs <Ordner> <Held>` (offene Welt), `node werkzeuge/hudbilder.mjs` (Zustände).

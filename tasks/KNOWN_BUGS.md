@@ -14,7 +14,7 @@ Der Schweregrad ist nicht der Vorrang in [TASKS](TASKS.md). Ausführliche Berich
 
 | Schwere | Fehler | Wer | Zustand |
 |---|---|---|---|
-| P1 | **Ballast ist unverwundbar, solange sein Bremsschild steht.** `anzeige()` in `ballastspiel.js` schreibt die Schildpunkte in `held.schutz`, `held.schaden()` bricht bei `schutz > 0` vor `held.schirm` ab. Der Schild leert sich nie, das dritte Schwungrad und die Ultimate laden kaum | Gameplay Engineer | im Code bestätigt, zuerst nach dem Upload |
+| P1 | **Ballast ist unverwundbar, solange sein Bremsschild steht.** `anzeige()` in `ballastspiel.js` schreibt die Schildpunkte in `held.schutz`, `held.schaden()` bricht bei `schutz > 0` vor `held.schirm` ab. Der Schild leert sich nie, das dritte Schwungrad und die Ultimate laden kaum | Gameplay Engineer | behoben auf `claude/project-thread-7iuucc` (41e146c, mit Test), wartet auf Upload und QA |
 | P2 | Budgets für Dreiecke und Aufrufe weit überschritten ([PERFORMANCE](../doku/technical/PERFORMANCE.md)) | World Designer, Architect | offen |
 | P3 | Taste F ist dreifach belegt ([GAMEPLAY](../doku/gameplay/GAMEPLAY.md)) | Gameplay Engineer, UI/UX | Vorrang geregelt, Bedienung unklar |
 | P4 | Button: Flicken an der Achsel verzieht sich | Character Artist | nur PR 31 |

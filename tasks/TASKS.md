@@ -19,10 +19,9 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 |---|---|---|
 | Heldenakten für Chalk, Ori, Funke, Ballast, Button, Patch, GL!TCH ([Vorlage](../templates/heldenakte.md)) | Character Artist | bereit |
 | Viertelakten für neun Viertel ([WORLD_BIBLE](../doku/world/WORLD_BIBLE.md)) | World Designer | geschrieben, Prüfung offen |
-| Fähigkeitenblätter, zuerst Ballast und Funke ([Vorlage](../templates/faehigkeit.md)) | Gameplay Engineer | bereit |
-| Fehlende Bildschirme und Zustände der Oberfläche auflisten | UI/UX Designer | bereit |
+| Fähigkeitenblätter, zuerst Ballast und Funke ([Vorlage](../templates/faehigkeit.md)) | Gameplay Engineer | läuft |
 | Profile für Bewohner und Gegner ([Vorlage](../templates/npc.md)) | AI Engineer | bereit |
-| Missionsblätter, zuerst 04 ([Vorlage](../templates/mission.md)) | Story Designer | bereit |
+| Missionsblätter ([Vorlage](../templates/mission.md)): [04](../doku/missions/04-the-last-job.md) als Entwurf, danach 05 | Story Designer | läuft |
 | Fehlende Referenzbilder ergänzen ([Referenzen](../references/README.md)) | Art Director | bereit |
 
 ## Architect
@@ -83,9 +82,12 @@ Die Zahlen sind die vorgeschlagene Reihenfolge.
 ## UI/UX Designer
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
+| P1 | Menüs, Karte und Blätter mit Controller bedienbar machen ([Bildschirme](../doku/ui/BILDSCHIRME.md)), Vorrang ist unser Vorschlag | geplant |
 | P1 | Heldenauswahl für mehr als drei Helden | nach Upload |
 | P1 | Minikarte: Höhenpfeile, Gefahrenbereiche, Haltestellen, Bewohnerzeichen | nach Upload |
 | P2 | Fähigkeitszeichen mit einheitlichem Umriss | geplant |
+| P2 | Tastenhilfe berichtigen (nennt noch Volta), Einstellungen gruppieren | geplant |
+| P2 | Übrige Lücken aus [Bildschirme](../doku/ui/BILDSCHIRME.md), Abschnitt Reihenfolge | geplant |
 | P2 | Fadenkreuz je Waffentyp | geplant |
 | P2 | `klein()` und `kompass()` aus `offenkarte.js` herauslösen | geplant |
 | P2 | Temporäres Leben in Gold, sobald es das im Spiel gibt | geplant |
@@ -96,7 +98,7 @@ Die Zahlen sind die vorgeschlagene Reihenfolge.
 Die Reihenfolge ist unser Vorschlag.
 | Nr. | Aufgabe | Zustand |
 |---|---|---|
-| 1 | Ballasts Schildfehler beheben, dann neu abstimmen ([KNOWN_BUGS](KNOWN_BUGS.md)) | nach Upload |
+| 1 | Ballasts Schildfehler: behoben auf `claude/project-thread-7iuucc`, nach QA in main, dann neu abstimmen ([KNOWN_BUGS](KNOWN_BUGS.md)) | nach Upload |
 | 2 | Stadt-Interaktionen von Ori und Chalk nach main (`claude/project-thread-7iuucc`) | nach Upload |
 | 3 | Funkes Waffenhaltung nach Lage (P0 von Justin) | nach Upload |
 | 4 | Prototyp Weltinteraktion mit Ballast und Funke, erster Auftrag [PAN-017](backlog/PAN-017-ballast-fahrzeugschild.md) | nach Upload |
