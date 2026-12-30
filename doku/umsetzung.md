@@ -112,3 +112,23 @@ Die Karten bauen auf dem überarbeiteten Funke auf (Abpraller, Powerslide, sechs
 **Behoben.** Wer lange auf eine Wand oder den Kartenrand blickte, bekam keine neuen Gruppen; verirrte letzte Gegner konnten eine Runde festhalten.
 
 **Offen.** Ein Automat ist kein Mensch. Bildrate auf echten Geräten nicht gemessen. Einzelrunden nach der Schadensanpassung nicht noch einmal gemessen. Gäste im Koop sehen die Hintergrundarmee nicht.
+## Sound (Konzept: sound-und-musik.md, Stand P0)
+
+- Mischpult: `quelle/audiomixer.js` (acht Regler, Prioritäten, Budget je Grafikstufe, Ducking), Klangschichten in `quelle/klang.js`. Statt der vorgeschlagenen audioengine.js wurde das vorhandene System erweitert.
+- Das Budget zählt Klangschichten (ein Geräusch hat mehrere), nicht Geräusche: 40 / 56 / 72 / 96.
+- Funke: `funkeklang.js`, `gefuehlklang.js`; Gegner: `gegneraudio.js`; Brooklyn: `brooklynklang.js`.
+- Offen: knappes Ausweichen (Vorbeizischen), eigene Varianten für Glas, Fliesen, Gras, Schotter, Schnee; Stereo-Ortung und Wanddämpfung; Untertitel und Richtungsanzeige; alles noch nicht angehört.
+- Musik: eigener Strang, hängt an `klang.musikBus`.
+
+### Musik · 30.12.2026
+
+Grundlage ist das Sound- und Musikkonzept (`doku/sound-und-musik.md`), Abschnitte 2, 3, 10 und 24.
+
+- **Stücke.** `werkzeuge/musik.py` komponiert und rendert alles nach `musik/`. „The City That Broke“ (96 BPM, 2:20) läuft im Menü, „Run Back In“ (110 BPM, d-Moll, 16 Takte) im Spiel, in acht synchronen Spuren.
+- **Musikdirektor** in `quelle/musikdirektor.js`, Daten in `quelle/musikdaten.js`. Ruhe, Gegner nah, Kampf, große Gruppe. Mehr setzt auf dem halben Takt ein, weniger auf dem ganzen. Weißglut, Kampfende und Rangaufstieg antworten auf der nächsten Achtel.
+- **Style-Rang** D bis PANTHEON wird aus Abschüssen und Kunststücken berechnet und ist bisher nur zu hören, nicht zu sehen. Die Schwellen sind Startwerte.
+- **Schwache Geräte** spielen zusammengefasste Spuren: Kartoffel 2, niedrig 3, mittel 5, hoch 7.
+- **Alte Missionen** mit dem gesummten Lichterlied behalten `quelle/musik.js`. Fehlen die Dateien in `musik/`, springt sie ebenfalls ein.
+- **Offen.** Urteil eines Menschen zu Klang und Lautstärke, Musik für Ballast und Patch, eigene Bossstücke, Infinity-Eskalation, weitere Fassungen des Hauptthemas (Feuerwache, Fracture, Jazz, Finale).
+
+P1: Fracture-Klang (`quelle/fractureklang.js`: Bett, Glas, Impulse, kurz die normale Stadt direkt über einer Anomalie), Brooklyn-Einzelklänge von ihrer Seite plus Vögel, Fahrradklingel, Feuerleiter, Menü, Heldenwahl und Infinity-Karten (`quelle/menueklang.js`). Offen: Händler, Portale, Kartenfusion und Kartenseltenheiten gibt es im Spiel noch nicht, also auch keine Klänge dafür. Ungehört.

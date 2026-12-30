@@ -4,7 +4,8 @@
 set -e
 cd "$(dirname "$0")/.."
 ziel="${1:?website folder}/pantheon"
-mkdir -p "$ziel/schrift"
+mkdir -p "$ziel/schrift" "$ziel/musik"
 cp index.html stil.css heldenstadt.js heldenphysik.js modelle.paket stimmen.mp3 stimmen.json sw.js "$ziel/"
 cp schrift/*.woff2 "$ziel/schrift/"
+cp musik/*.mp3 "$ziel/musik/"
 echo "copied to $ziel"

@@ -1,3 +1,4 @@
+import { GegnerAudio } from './gegneraudio.js';
 // Das Gefecht: verbindet die Regeln (Roboter, Dinge, Lebensenergie) mit Bild und Ton.
 import { Spiegel } from './koop.js';
 import * as THREE from 'three';
@@ -436,6 +437,7 @@ export class Gefecht {
   // { typ: 'gesammelt', ding }, { typ: 'zerstoert', ding }, { typ: 'beben', stark }.
   schritt(dt) {
     const S = this.schlacht, B = this.bild, K = this.klang, k = this.spieler.k, aus = [];
+    this.ga = this.ga || new GegnerAudio(K);
     const sp = this.sp; S.mass = Math.max(0.8, (this.held.max + this.held.panzerMax) / 125);
     sp.x = k.x; sp.y = k.y; sp.z = k.z; sp.vx = this.spieler.vx; sp.vz = this.spieler.vz; sp.boden = k.boden; sp.h = k.h; sp.r = k.r; sp.tot = this.held.tot;
     if (this.spieler.richtung) { sp.dx = this.spieler.richtung.x; sp.dz = this.spieler.richtung.z; }   // where the player aims (robots sidestep)
@@ -459,7 +461,7 @@ export class Gefecht {
         else if (e.typ === 'einschuss') { this.schuss.funkenWurf(_p.set(e.x, 0.15, e.z), OBEN, 9, [1.0, 0.5, 0.2], 7); this.bild.rauch.staub(e.x, e.z, 1.2); K.roboSchuss(weit(e.x, e.z)); }
         else if (e.typ === 'umgangen') { const i = this.bosse.indexOf(b); if (i >= 0) this.bosse.splice(i, 1); aus.push({ typ: 'bossUmgangen', boss: b }); }
         else if (e.typ === 'taumelt') { K.taumeln(); aus.push({ typ: 'bossTaumelt', boss: b }); }
-        else if (e.typ === 'warnung') { K.warnung(weit(e.g.k.x, e.g.k.z)); }
+        else if (e.typ === 'warnung') { this.ga.warnung(e.g.art, weit(e.g.k.x, e.g.k.z)); }
         else if (e.typ === 'landung') { K.explosion(weit(e.x, e.z), 2.2); this.bild.explosion(e.x, 0.6, e.z, 1.4); if (this.physik) this.physik.stoss(e.x, 0.3, e.z, 9, 9, 30); }
         else if (e.typ === 'welleStart') K.explosion(weit(e.x, e.z), 1.6);
         if (e.typ !== 'landung') alle.push(e);
@@ -477,11 +479,11 @@ export class Gefecht {
         else if (e.typ === 'beben') aus.push(e);
         else if (e.typ === 'explosion') { K.explosion(weit(e.x, e.z), 1.2); aus.push({ typ: 'beben', stark: Math.max(0, 1 - weit(e.x, e.z) / 25) }); }
         else if (e.typ === 'stampf') { K.explosion(weit(e.x, e.z), 2); aus.push({ typ: 'beben', stark: Math.max(0.2, 1.6 - weit(e.x, e.z) / 20) }); }
-        else if (e.typ === 'ton') { K.aegis(e.art, weit(e.g.k.x, e.g.k.z)); if (e.art === 'bruch') B.licht.intensity = Math.max(B.licht.intensity, 40); }
+        else if (e.typ === 'ton') { K.aegis(e.art, weit(e.g.k.x, e.g.k.z)); if (/^(ausholen|knurren|laser|anlauf|laden|zischen|riss|funkruf|boss_(ramme|kanone|stampf|sperrfeuer))$/.test(e.art)) this.ga.warnung(e.g.art, weit(e.g.k.x, e.g.k.z)); if (e.art === 'bruch') B.licht.intensity = Math.max(B.licht.intensity, 40); }
         else if (e.typ === 'aufgestellt') { const q = e.g; q.stehtUhr = 0; q.altX = q.k.x; q.altZ = q.k.z; B.dazu(q, true); }
         else if (e.typ === 'rissAustritt') this.schuss.funkenWurf(_p.set(e.x, e.g.k.y + 1, e.z), OBEN, 18, [0.7, 0.35, 1.0], 5);
         else if (MELDET.has(e.typ)) aus.push(e);
-        else if (e.typ === 'ausholen') K.warnung(weit(e.g.k.x, e.g.k.z));
+        else if (e.typ === 'ausholen') this.ga.warnung(e.g.art, weit(e.g.k.x, e.g.k.z));
         else if (e.typ === 'spricht' || e.typ === 'gemeldet' || e.typ === 'ruft' || e.typ === 'schutzTreffer' || e.typ === 'verwirrt' || e.typ === 'ab') aus.push(e);
         else if (e.typ === 'ruf') { aus.push(e); const q = (e.art && this.ortFuerGruppe([e.x, e.z])) || (this.plaetze ? this.plaetze(1, [e.x, e.z], 6, 14)[0] : null); this.landen(q ? q.x : e.x, q ? q.z : e.z, Array(e.n).fill(e.art || 'laeufer')); }   // the caller's reinforcements come in a Skyhook
         else if (e.typ === 'schildBlock') { K.blech(weit(e.g.k.x, e.g.k.z), false); if (Math.random() < 0.3) this.schuss.funkenWurf(new THREE.Vector3(e.g.k.x - Math.sin(e.g.gier) * 0.7, e.g.k.y + 1.2, e.g.k.z - Math.cos(e.g.gier) * 0.7), { x: 0, y: 0.5, z: 0 }, 5, [0.8, 0.9, 1.0], 3); }

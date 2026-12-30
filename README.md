@@ -71,4 +71,4 @@ Die genaue Wirkung hängt im Bestand vom gewählten Helden und der Szene ab. Tou
 
 `quelle/` enthält den Spielcode. `modelle/` und `werkzeuge/blender/` enthalten GLB-Dateien und Blender-Skripte. `tests/` enthält Regel- und Browsertests. `bauen.sh` bündelt den Code und packt Modelle. Änderungen an erzeugten Dateien über den Build erzeugen.
 
-Three.js und Jolt Physics stehen unter MIT-Lizenzen. Für weitere Abhängigkeiten und Assets die jeweiligen Lizenzdateien prüfen. Eigene Figuren und Geschichten verwenden.
+Three.js und Jolt Physics stehen unter MIT-Lizenzen. Die Musik ist eigene Komposition (`werkzeuge/musik.py`), ihre Instrumentenklänge stammen aus dem SoundFont MuseScore General (MIT, © S. Christian Collins, Frank Wen u. a.). Für weitere Abhängigkeiten und Assets die jeweiligen Lizenzdateien prüfen. Eigene Figuren und Geschichten verwenden.
