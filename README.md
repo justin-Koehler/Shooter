@@ -117,11 +117,11 @@ Die genaue Wirkung hängt im Bestand vom gewählten Helden und der Szene ab. Tou
 ## Dokumentation
 
 - [AGENTS.md](AGENTS.md) enthält die Regeln für die Zusammenarbeit und führt zu allen Fachdateien.
+- [Wegweiser](doku/WEGWEISER.md) führt je Bereich zu den ersten Dateien.
 - [Anweisungen.md](Anweisungen.md) enthält den Auftrag für die Umsetzung.
 - [Report.md](Report.md) enthält Spieldesign, Geschichte, Helden, Gegner, Infinity und die Bestandsanalyse.
 - [Missionsbuch](doku/story/genesis-missionen.md) beschreibt die 16 Story-Missionen.
-- [Fahrplan](doku/fahrplan.md) enthält die Reihenfolge und Abnahme.
-- [Technischer Plan](doku/plan.md) beschreibt Module, Daten und Tests.
+- [Roadmap](doku/core/ROADMAP.md) enthält die Reihenfolge, [Architektur](doku/technical/ARCHITECTURE.md) Module, Daten und Builds.
 - [Dokumentationsübersicht](doku/README.md) erklärt aktuelle und historische Dateien.
 - [Brooklyn-Zielbild](doku/bilder/pantheon-brooklyn-zielbild.jpg) zeigt die visuelle Richtung als Konzeptbild.
 

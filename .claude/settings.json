@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(/heldenstadt.js)",
+      "Read(/heldenphysik.js)",
+      "Read(/modelle.paket)",
+      "Read(/helden.paket)",
+      "Read(/quelle/_paket.js)",
+      "Read(/modelle/**/*.glb)",
+      "Read(/modelle/**/*.fig)",
+      "Read(/bemalt/**/*.glb)",
+      "Read(/**/*.mp3)",
+      "Read(/web/**)",
+      "Read(/node_modules/**)"
+    ]
+  }
+}
