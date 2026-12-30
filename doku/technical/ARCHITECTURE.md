@@ -38,6 +38,30 @@ Justins Handbuch nennt Bausteine wie `InteractableObject`, `DamageableComponent`
 | Interaktion je Held | `umwelt.js` (`TATEN`), noch auf dem Branch |
 | Zustand und Besitz eines Objekts | fehlt, wird mit [PAN-017](../../tasks/backlog/PAN-017-ballast-fahrzeugschild.md) festgelegt |
 
+## Mitlaufende Technik
+Justins Abschnitt 12 ([Reihenfolge der Systeme](../vorgaben/reihenfolge-systeme.md)) läuft ab jetzt neben allem anderen. Zuständig: Architect, Prüfung QA. Stand im Code vom 30.12.2026:
+
+| System | Gibt es | Fehlt |
+|---|---|---|
+| Speicherstand | Fortschritt der offenen Welt: Missionen, Vertrauen, entdeckte Orte, Ort, Held, Tageszeit (`offenwelt.js`, Version 1). Einstellungen und Fertigkeiten getrennt | Mehrere Stände, Schäden in der Stadt, laufende FRACTURE-Läufe |
+| Automatisches Speichern | Ort und Fortschritt der offenen Welt, Prüfpunkt je Mission | Sichtbares Zeichen, dass gespeichert wurde |
+| Wiederherstellung | Kaputte Teile eines Stands fallen einzeln auf den Anfangswert zurück | Sicherungskopie des letzten guten Stands, Umzug alter Versionen |
+| Leistung | Vier Stufen, Regelung im Betrieb, F3, F4, Stresstest | Budgets einhalten ([PERFORMANCE](PERFORMANCE.md)) |
+| Streaming | Figuren laden bei Bedarf. Die Stadt ist ganz im Speicher und wird nach Entfernung gezeigt | Stadt in Sektoren laden und freigeben |
+| Detailstufen | Häuser nah und fern, Bäume, Kleinteile nach Entfernung je Stufe | Einheitlich für alle Viertel, Figuren |
+| Object Pooling | Partikel, Splitter, Geschosse in festen Töpfen, je Datei eigene | Messen, wo im Kampf noch neu angelegt wird |
+| Speicherverwaltung | Einzelne Aufräumroutinen | Messung über eine lange Sitzung |
+| Fehlerprotokoll | Fehler werden abgefangen und als Meldung gezeigt | Sammeln mit Stand, Stufe und Ort, zum Kopieren für den Spieler. Nichts wird ungefragt verschickt |
+| Automatische Tests | über 900 Regeltests, Rauchtest, Kartenlauf | Lauf bei jedem Pull Request, Bildvergleich je Stufe |
+| Versionen | Git, Fassungen im [CHANGELOG](../core/CHANGELOG.md) | Versionsnummer sichtbar im Spiel |
+| Debug-Menü | F10: Messwerte, Gegner aufstellen, Schalter, Werte einstellen. Nicht in der Webseiten-Fassung | Heldenwechsel, Missionssprung, alle Helden |
+| Entwicklerkonsole | nur `window.__spiel` in der Konsole des Browsers | Vorschlag: keine eigene bauen, F10 erweitern |
+
+Reihenfolge (Vorschlag): Tests bei Pull Requests, Ruckler im Kampf, Fehlerprotokoll, Sicherungskopie des Spielstands. Streaming gehört zu Phase 0 und wird mit dem neuen Straßen- und Gleisplan entworfen.
+
+## Eisenbahn (geplant)
+[Entwurf Gleisnetz](GLEISNETZ.md): Datenformat, Stellwerk, automatische Prüfung.
+
 ## Parameter in der Adresse
 | Parameter | Wirkung |
 |---|---|

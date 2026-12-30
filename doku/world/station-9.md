@@ -20,7 +20,7 @@ Heldenbasis, erster Missionsort und Mittelpunkt der Stadt. **Ziel:** auch Polize
 
 **Ist:** niedrige Backsteinhäuser mit Läden, Feuerwache mit Turm, Hochbahn mit eigener Station, Uferpark.
 
-**Ziel (V3, 5.3):** Krankenhaus mit Notaufnahme, Polizeistation mit Ruiz' Büro, Gericht, kleiner Busbahnhof, Einsatzleitstelle, Hubschrauberlandeplatz.
+**Ziel (V3, 5.3):** Krankenhaus mit Notaufnahme, Polizeipräsidium von Captain Ruiz (eigenes Gebäude, bestätigt 15:54), Gericht, kleiner Busbahnhof, Einsatzleitstelle, Hubschrauberlandeplatz.
 
 ## Farbpalette
 
