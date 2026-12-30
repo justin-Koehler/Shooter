@@ -132,10 +132,11 @@ export class Offenspiel {
     else if (e.was === 'truemmerfeld') { for (const [x, z, g] of [[30, 33.5, 1.2], [18.6, 24.6, 0.9], [34, 21.6, 1.1], [12.4, 31, 0.8], [27, 21.4, 0.7]]) B.truemmer(x, z, 'dauer', g); B.feuer(33, 20.4, 0.9, 'dauer'); if (this.kasten) B.auto(2.4, 10, 0.4, 'dauer', '#4f7f86'); }
     else if (e.was === 'ordnung') this.geordnet = true;
     else if (e.was === 'hilfe') { B.raeume('relief'); B.zelt(29, 41); this.relief = [[27, 37.5], [31.8, 38.5], [25.5, 41]].map(([x, z], i) => { const r = B.roboter(still ? x : 13 + i * 2, still ? z : 33 + i * 2.5, 0); r.ziel = still ? null : [x, z]; return r; }); }
-    else if (e.was === 'zaun') { B.zaun(10, 27, 43); (this.relief || []).slice(0, 2).forEach((r, i) => { const z = [13, [32.5, 37.5][i]]; if (still) r.o.position.set(z[0], r.hoch, z[1]); else r.ziel = z; }); this.frau = B.mensch(11.3, 35, 2, { gruppe: 'relief', gier: Math.PI / 2, farbe: '#b0564a' }); if (!still) d.klang.schwung(true); }
+    else if (e.was === 'helfer') { const r = (this.relief || [])[2]; if (r) { const k = d.spieler.k; r.ziel = null; B.scharf(r, k.x, k.z); if (!still) { d.klang.schuss(); d.funken(k.x + 0.8, k.y + 0.3, k.z); d.spieler.beben = 0.4; } } }
+    else if (e.was === 'zaun') { B.zaun(10, 27, 43); (this.relief || []).slice(0, 2).forEach((r, i) => { const z = [13, [32.5, 37.5][i]]; if (still) r.o.position.set(z[0], r.hoch, z[1]); else r.ziel = z; }); const h = (this.relief || [])[2]; if (h) { if (still) h.o.position.set(15.4, h.hoch, 36.4); else h.ziel = [15.4, 36.4]; h.blick = [13, 35]; } this.frau = B.mensch(11.3, 35, 2, { gruppe: 'relief', gier: Math.PI / 2, farbe: '#b0564a' }); if (!still) d.klang.schwung(true); }
     else if (e.was === 'umschwung') { for (const r of this.relief || []) B.scharf(r, 11.3, 35); if (!still) { d.klang.marker(true); d.bild.schlag(); } }
     else if (e.was === 'schuss') { if (this.frau) { const f = this.frau.fig; f.userData.hocke && f.userData.hocke(true); d.funken(f.position.x + 0.6, f.position.y + 0.2, f.position.z); } if (!still) { d.klang.schuss(); d.klang.explosion(8, 0.6); d.spieler.beben = 0.5; } }
-    else if (e.was === 'zugkampf') { this.zug?.ende(); if (d.bahn) this.zug = new Zugkampf(d); }
+    else if (e.was === 'zugkampf') { this.zug?.ende(); if (d.bahn) this.zug = new Zugkampf(d, B); }
     else if (e.was === 'angriff') { for (const r of this.relief || []) B.weg(r); this.relief = []; }
     else if (e.was !== 'erwacht') return false; return true;
   }
