@@ -8,7 +8,6 @@ import { wagen } from './brooklyngeschichte.js';
 import { limousine } from './brooklynplatz.js';
 import { alsObjekt } from './modelle.js';
 import { figurNetz } from './leute.js';
-import { ballastStoff } from './ballastbild.js';
 import { patchObjekt } from './patchbild.js';
 import { Display } from './patchgesicht.js';
 import { zufall as rng } from './zufall.js';
@@ -26,7 +25,7 @@ export function heldStoff(art) {
 const schatten = (o) => { o.traverse((q) => { if (q.isMesh) { q.castShadow = q.receiveShadow = true; q.frustumCulled = false; } }); return o; };
 
 export const funke = (c) => { const h = new Heldfigur(c.modelle.helden.held_funke, heldStoff); c.gruppe.add(h.o); return h; };
-export function ballast(c) { const o = schatten(alsObjekt(c.modelle.helden.held_ballast, ballastStoff)); c.gruppe.add(o); return o; }
+export function ballast(c) { const o = schatten(alsObjekt(c.modelle.helden.held_ballast)); c.gruppe.add(o); return o; }
 export function patch(c) { const d = new Display(THREE), o = schatten(patchObjekt(c.modelle.helden.held_patch, d)); for (const n in o.teil) if (/^bau_/.test(n)) o.teil[n].visible = false; if (o.teil.waffe) o.teil.waffe.visible = false; c.gruppe.add(o); return { o, d, teil: o.teil }; }
 function kinderkopf(o) {   // the head is part of the chest piece: everything above the neck grows
   const R = o.children[0].teil && o.children[0].teil.rumpf; if (!R) return;

@@ -15,19 +15,10 @@
 
 /* ---------- life, bottom left ---------- */
 #figur { left: calc(var(--rand) + var(--seite, 0px)); bottom: var(--rand); width: 520px; height: 105px; }
-#portraet { position: absolute; left: 0; bottom: 0; width: 105px; height: 105px; filter: drop-shadow(0 4px 0 rgba(16, 22, 39, 0.55)); }
-#portraet svg { position: absolute; left: 0; bottom: 0; width: 105px; height: 115px; }
-#portraet:not(.eigen) svg { height: 105px; clip-path: polygon(12% 0, 100% 0, 100% 86%, 88% 100%, 0 100%, 0 13%); }
-#portraet [class^="g-"], #portraet .flammen, #funk-bild [class^="g-"], #funk-bild .flammen { display: none; }
-.z-ruhe .g-ruhe, .z-bereit .g-glut, .z-knapp .g-ernst, .z-heil .g-froh, .z-weiss .g-glut, .z-schwer .g-hart, .z-schwer .g-russ, .z-schwer .g-riss, .z-weiss .g-weiss, .z-weiss .flammen { display: block !important; }
-#portraet.aua svg { animation: aua 0.26s ease-out; }
-@keyframes aua { 0% { transform: translate(-7px, 4px) rotate(-5deg); filter: brightness(1.6) saturate(1.6); } 60% { transform: translate(3px, -1px); } }
-.z-heil svg { animation: atmen 0.9s ease-in-out; }
-@keyframes atmen { 40% { transform: scale(1.05) translateY(-3px); } }
-.z-weiss .flammen { animation: lodern 0.5s ease-in-out infinite alternate; transform-origin: 50% 100%; transform-box: fill-box; }
-@keyframes lodern { to { transform: scaleY(1.08) skewX(-3deg); } }
-#held-name { position: absolute; left: 124px; bottom: 74px; font: var(--h-titel); letter-spacing: 0.05em; text-transform: uppercase; text-shadow: 0 2px 0 var(--h-dunkel), 0 0 8px rgba(16, 22, 39, 0.7); }
-#lebensbalken { position: absolute; left: 117px; bottom: 40px; width: 290px; height: 25px; box-sizing: border-box; background: rgba(16, 22, 39, 0.8); transform: skewX(-20deg); box-shadow: 0 0 0 3px var(--h-dunkel), 5px 6px 0 rgba(16, 22, 39, 0.5); }
+#figur.aua #lebensbalken { animation: aua 0.26s ease-out; }
+@keyframes aua { 0% { transform: skewX(-20deg) translate(-7px, 4px); filter: brightness(1.6) saturate(1.6); } 60% { transform: skewX(-20deg) translate(3px, -1px); } }
+#held-name { position: absolute; left: 14px; bottom: 74px; font: var(--h-titel); letter-spacing: 0.05em; text-transform: uppercase; text-shadow: 0 2px 0 var(--h-dunkel), 0 0 8px rgba(16, 22, 39, 0.7); }
+#lebensbalken { position: absolute; left: 7px; bottom: 40px; width: 290px; height: 25px; box-sizing: border-box; background: rgba(16, 22, 39, 0.8); transform: skewX(-20deg); box-shadow: 0 0 0 3px var(--h-dunkel), 5px 6px 0 rgba(16, 22, 39, 0.5); }
 #lebensbalken::after { content: ''; position: absolute; inset: 0; --z: calc((100% + 3px) / var(--teile, 11)); background: repeating-linear-gradient(90deg, transparent 0 calc(var(--z) - 3px), var(--h-dunkel) calc(var(--z) - 3px) var(--z)); }
 #lebensbalken div { position: absolute; top: 0; bottom: 0; left: 0; width: 0; }
 #l-leben { background: linear-gradient(180deg, #fff9ef 58%, #d9cfbd 58%); }
@@ -35,9 +26,9 @@
 #l-schild { background: linear-gradient(180deg, #7ff0f7 58%, #2bb5c9 58%); }
 #l-weg { background: var(--h-gefahr); transition: width 0.3s cubic-bezier(0.5, 0, 0.8, 0.6) 0.12s; }   /* stays red for a moment, then pulls back */
 #l-heil { background: var(--h-heil); opacity: 0; }
-#leben-zahl { position: absolute; left: 424px; bottom: 32px; white-space: nowrap; text-shadow: 0 3px 0 var(--h-dunkel), 0 0 10px rgba(16, 22, 39, 0.7); }
+#leben-zahl { position: absolute; left: 314px; bottom: 32px; white-space: nowrap; text-shadow: 0 3px 0 var(--h-dunkel), 0 0 10px rgba(16, 22, 39, 0.7); }
 #leben-zahl b { font: 700 42px/1 var(--h-zahl); font-variant-numeric: tabular-nums; } #leben-zahl small { margin-left: 3px; font: 700 19px/1 var(--h-zahl); opacity: 0.72; }
-#ausdauer { position: absolute; left: 112px; bottom: 26px; width: 200px; height: 5px; background: rgba(16, 22, 39, 0.8); transform: skewX(-20deg); } #ausdauer i { display: block; height: 100%; background: var(--h-text); } #ausdauer.leer i { background: var(--h-gefahr); }
+#ausdauer { position: absolute; left: 0; bottom: 14px; width: 200px; height: 5px; background: rgba(16, 22, 39, 0.8); transform: skewX(-20deg); } #ausdauer i { display: block; height: 100%; background: var(--h-text); } #ausdauer.leer i { background: var(--h-gefahr); }
 /* low life: stands out without a pulse */
 #figur.knapp #l-leben { background: linear-gradient(180deg, #ff6d7f 58%, #d42743 58%); } #figur.knapp #lebensbalken { box-shadow: 0 0 0 3px var(--h-gefahr), 5px 6px 0 rgba(16, 22, 39, 0.5); } #figur.knapp #leben-zahl b { color: #ff8391; }
 #figur.tot { opacity: 0.6; filter: grayscale(0.8); }
@@ -46,37 +37,16 @@
 #woher i { left: -17vh; top: -43vh; width: 34vh; height: 11vh; background: var(--h-gefahr); clip-path: polygon(0 62%, 13% 40%, 17% 58%, 27% 22%, 34% 50%, 43% 8%, 50% 42%, 58% 0, 65% 48%, 75% 20%, 82% 56%, 89% 38%, 100% 62%, 78% 74%, 50% 80%, 22% 74%); }
 #woher i::after { content: ''; position: absolute; inset: 34% 16% 22%; background: #fff3dc; clip-path: polygon(0 80%, 26% 34%, 34% 66%, 50% 10%, 64% 62%, 76% 30%, 100% 80%, 50% 96%); }
 
-/* ---------- the ultimate, bottom centre ---------- */
-#ulti { left: 50%; bottom: 40px; width: 112px; height: 112px; margin-left: -56px; }
-#ulti.ohne { display: none; }
-#ulti-bild { filter: drop-shadow(0 4px 0 rgba(16, 22, 39, 0.55)); }
-#ulti kbd { position: absolute; left: 50%; bottom: -11px; min-width: 34px; margin-left: -17px; background: var(--h-flaeche); color: var(--h-text); box-shadow: none; }
-#ulti-name { display: none; position: absolute; left: 50%; bottom: 122px; transform: translateX(-50%) skewX(-6deg); white-space: nowrap; font: italic 800 26px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; color: #fff0b0; text-shadow: 0 3px 0 var(--h-dunkel); }
-#ulti[data-z="bereit"] #ulti-name { display: block; animation: nameRein 0.3s ease-out; } #ulti[data-z="bereit"] kbd { background: var(--h-text); color: var(--h-dunkel); height: 27px; min-width: 40px; margin-left: -20px; font-size: 21px; } #ulti[data-z="aktiv"] kbd { display: none; }
-@keyframes nameRein { from { opacity: 0; transform: translateX(-50%) translateY(12px) skewX(-6deg); } }
-.funke { fill: #ffcf6a; opacity: 0; }
-#ulti:is([data-voll="2"], [data-voll="3"], [data-voll="4"], [data-voll="5"]) .funke:nth-of-type(3n + 1), #ulti:is([data-voll="4"], [data-voll="5"]) .funke, #ulti[data-voll="6"] .funke, #ulti[data-z="aktiv"] .funke { animation: funke 1.1s linear infinite; animation-delay: calc(-1 * var(--v)); }
-@keyframes funke { 0% { opacity: 0; transform: translate(60px, 60px) rotate(var(--w)) translate(-60px, -92px); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(60px, 60px) rotate(calc(var(--w) + 26deg)) translate(-60px, -126px); } }
-/* Funke: ember reactor */
-#ulti .glut { stroke: #ff7a22; stroke-dasharray: calc(var(--f, 0) * 100) 200; } #ulti .leer .glut { visibility: hidden; } #ulti .ganz .glut { stroke: #ff8f2e; }
-#ulti .glanz { stroke: #ffdc8a; opacity: 0; } #ulti .ganz .glanz { opacity: 1; }
-#ulti .hitze { opacity: 0; transition: opacity 0.3s; } #ulti[data-voll="4"] .hitze { opacity: 0.34; } #ulti[data-voll="5"] .hitze { opacity: 0.55; } #ulti[data-voll="6"] .hitze, #ulti[data-z="aktiv"] .hitze { opacity: 0.85; }
-#ulti .kern { opacity: 0; transition: opacity 0.3s; } #ulti[data-voll="3"] .kern { opacity: 0.4; } #ulti[data-voll="4"] .kern { opacity: 0.6; } #ulti[data-voll="5"] .kern { opacity: 0.8; } #ulti[data-voll="6"] .kern, #ulti[data-z="aktiv"] .kern { opacity: 1; }
-#ulti .flamme { fill: #37425f; stroke: #56648c; stroke-width: 1.5; } #ulti .flamme-innen { fill: #232c47; }
-#ulti:is([data-voll="3"], [data-voll="4"], [data-voll="5"]) .flamme { fill: #d9591c; stroke: #ffb25a; } #ulti:is([data-voll="3"], [data-voll="4"], [data-voll="5"]) .flamme-innen { fill: #ffb43c; }
-#ulti:is([data-z="bereit"], [data-z="aktiv"]) .flamme { fill: #ffb42e; stroke: #fff9ef; } #ulti:is([data-z="bereit"], [data-z="aktiv"]) .flamme-innen { fill: #fffbe6; }
-#ulti:is([data-z="bereit"], [data-z="aktiv"]) .glut { stroke: #ffd36a; } #ulti:is([data-z="bereit"], [data-z="aktiv"]) .glanz { stroke: #fffbe6; }
-#ulti[data-z="bereit"] #ulti-bild { filter: drop-shadow(0 0 14px rgba(255, 190, 80, 0.85)); }
-#ulti[data-z="aktiv"] .flamme { animation: lodern 0.35s ease-in-out infinite alternate; transform-origin: 50% 100%; transform-box: fill-box; }
-/* Ballast: turbines; Patch: drawing of the mech */
-#ulti .dreh { animation: dreh 9s linear infinite; } #ulti .blatt { fill: #59678f; } #ulti .zelle:not(.leer) .blatt { fill: #ffd978; } #ulti .zelle:not(.leer) .dreh { animation-duration: 1.6s; } #ulti .ganz .dreh { animation-duration: 0.5s; } #ulti .zelle[data-i="1"] .dreh { animation-direction: reverse; }
-#ulti .dreh.gross { transform: none; animation: none; } @keyframes dreh { to { transform: rotate(360deg); } }
-#ulti .voll, #ulti .gesicht { opacity: 0; } #ulti:is([data-z="bereit"], [data-z="aktiv"]) :is(.voll, .gesicht) { opacity: 1; }
-#ulti .plan { fill: #42e8b4; fill-opacity: calc(var(--f, 0) * 0.8); stroke: #9ff5dc; stroke-width: 2; stroke-dasharray: 5 3; } #ulti .ganz .plan { fill-opacity: 1; stroke: #fff9ef; stroke-dasharray: none; }
-/* its moments: a click per cell, a throb at five, the snap when it is full */
-#ulti.klick #ulti-bild { animation: klick 0.26s ease-out; } @keyframes klick { 35% { transform: scale(1.09); } }
-#ulti.pocht #ulti-bild { animation: klick 0.42s ease-in-out 3; }
-#ulti.einrasten #ulti-bild { animation: einrasten 0.6s cubic-bezier(0.2, 0.9, 0.3, 1); } @keyframes einrasten { 0% { transform: scale(1); } 28% { transform: scale(1.42) rotate(-9deg); filter: brightness(1.7) drop-shadow(0 0 22px #ffcf6a); } 46% { transform: scale(0.93) rotate(3deg); } 60% { transform: scale(1.05); } 100% { transform: scale(1); } }
+/* ---------- the ultimate: a thin line under the life bar, no symbol (Justin, 30 Dec) ---------- */
+#ulti { position: absolute; left: 0; bottom: 22px; height: 9px; transition: opacity 0.35s; } #ulti.ohne { display: none; }
+#ulti-linie { display: flex; gap: 4px; width: 290px; height: 9px; transform: skewX(-20deg); }
+#ulti-linie i { position: relative; flex: 1; background: linear-gradient(90deg, var(--akzent) calc(var(--f, 0) * 100%), rgba(16, 22, 39, 0.82) 0); box-shadow: 0 0 0 2px var(--h-dunkel); }
+#ulti-linie i.ganz { background: linear-gradient(180deg, color-mix(in srgb, var(--akzent) 55%, #fff) 50%, var(--akzent) 50%); } #ulti-linie i.klick { animation: zelle 0.42s ease-out; } @keyframes zelle { 30% { transform: scaleY(2); filter: brightness(1.7); } }
+#ulti kbd, #ulti-name { display: none; position: absolute; bottom: -14px; } #ulti kbd { left: 304px; background: var(--h-text); color: var(--h-dunkel); height: 27px; min-width: 34px; font-size: 21px; }
+#ulti-name { left: 348px; white-space: nowrap; font: italic 800 25px/27px "Barlow Condensed", sans-serif; letter-spacing: 0.03em; text-transform: uppercase; color: #fff0b0; text-shadow: 0 3px 0 var(--h-dunkel), 0 0 8px rgba(16, 22, 39, 0.8); }
+#ulti[data-z="bereit"] kbd { display: inline-flex; } #ulti[data-z="bereit"] #ulti-name { display: block; animation: nameRein 0.3s ease-out; } @keyframes nameRein { from { opacity: 0; transform: translateX(-14px); } }
+#ulti:is([data-z="bereit"], [data-z="aktiv"]) i { box-shadow: 0 0 0 2px var(--h-dunkel), 0 0 12px var(--akzent); } #ulti:is([data-z="bereit"], [data-z="aktiv"]) i.ganz, #ulti[data-z="aktiv"] i { --akzent: #ffd36a; }
+#ulti.einrasten #ulti-linie { animation: einrasten 0.6s cubic-bezier(0.2, 0.9, 0.3, 1); } @keyframes einrasten { 28% { transform: skewX(-20deg) scale(1.04, 2.4); filter: brightness(1.7); } 60% { transform: skewX(-20deg) scale(1, 0.8); } }
 
 /* ---------- abilities and weapon, bottom right ---------- */
 #rechts { right: calc(var(--rand) + var(--seite, 0px)); bottom: 40px; display: flex; align-items: flex-end; }
@@ -107,13 +77,33 @@
 #waffe.knapp #munition b { color: #ff8391; } #waffe.laedt #munition b { opacity: 0.35; } #waffe.laedt #munition::after { content: ''; position: absolute; left: 0; right: 0; bottom: -9px; height: 5px; background: linear-gradient(90deg, var(--h-text) calc(var(--laedt) * 100%), rgba(16, 22, 39, 0.75) 0); transform: skewX(-20deg); }
 #hitzebalken { position: absolute; left: 22px; bottom: 12px; width: 116px; height: 15px; background: rgba(16, 22, 39, 0.85); transform: skewX(-20deg); box-shadow: 0 0 0 2px var(--h-dunkel); }
 #hitzebalken i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--hitze, 0) * 100%); min-width: 5px; background: linear-gradient(180deg, color-mix(in srgb, var(--hf) 70%, #fff) 45%, var(--hf) 45%); transition: background-color 0.2s; }
-#hitzebalken::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(16.66% - 2px), var(--h-dunkel) calc(16.66% - 2px) 16.66%); } #hitzebalken u { position: absolute; left: 75%; top: -5px; bottom: -5px; width: 3px; background: var(--h-text); z-index: 1; }
+#hitzebalken::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(16.66% - 2px), var(--h-dunkel) calc(16.66% - 2px) 16.66%); } #hitzebalken u { position: absolute; left: var(--marke, 75%); top: -5px; bottom: -5px; width: 3px; background: var(--h-text); z-index: 1; }
 #waffe.h-voll #hitzebalken { box-shadow: 0 0 0 2px var(--h-gefahr); } #waffe.h-weiss #waffe-bild, #waffe.h-weiss #hitzebalken { filter: drop-shadow(0 0 9px #ffd36a); } #waffe.h-weiss #munition b { color: #fff0b0; }
 #waffe.ohne-hitze #hitzebalken { display: none; }
 #waffe.wechsel { animation: wechsel 0.24s ease-out; } @keyframes wechsel { from { transform: translateX(34px) skewX(-10deg); opacity: 0.2; } }
 #kombo { display: none; position: absolute; right: 0; bottom: 34px; gap: 6px; align-items: center; } #kombo span { position: absolute; right: 2px; top: 38px; font: var(--h-titel); letter-spacing: 0.06em; text-shadow: 0 2px 0 var(--h-dunkel); }
 #kombo s { width: 20px; height: 32px; transform: skewX(-16deg); background: rgba(16, 22, 39, 0.85); box-shadow: 0 0 0 2px var(--h-dunkel); } #kombo s.an { background: linear-gradient(180deg, #ffb27a 45%, var(--akzent) 45%); animation: klick 0.2s ease-out; }
 #waffe.axt #munition { display: none; } #waffe.axt #kombo { display: flex; }
+
+/* ---------- Patch: two device slots in the same group, and the build choice ---------- */
+#geraete { display: flex; gap: 14px; margin-right: 24px; transition: opacity 0.35s; } #geraete[hidden], #hud:not(.held-patch) #geraete { display: none; }
+.gk { width: 98px; display: flex; flex-direction: column; align-items: center; } .gk-bild { position: relative; width: 98px; height: 64px; background: #0b1a24; transform: skewX(-7deg); overflow: hidden; clip-path: polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px); color: var(--h-text); }
+.gk-bild canvas { position: absolute; left: 2px; top: 6px; width: 94px; height: 53px; transform: skewX(7deg); } .gk-bild svg { position: absolute; right: 5px; top: 4px; width: 25px; height: 25px; transform: skewX(7deg); filter: drop-shadow(0 0 2px #0b1a24); }
+.gk u { width: 98px; height: 9px; margin: 5px 0 5px; transform: skewX(-20deg); box-shadow: 0 0 0 2px var(--h-dunkel); background: linear-gradient(90deg, var(--akzent) var(--l, 0%), rgba(16, 22, 39, 0.82) 0) 0 0 / 100% 5px no-repeat, linear-gradient(90deg, #fff9ef var(--r, 0%), rgba(16, 22, 39, 0.82) 0) 0 100% / 100% 3px no-repeat, var(--h-dunkel); }
+.gk b { font: italic 800 23px/22px "Barlow Condensed", sans-serif; letter-spacing: 0.04em; text-shadow: 0 2px 0 var(--h-dunkel); } .gk.not .gk-bild { box-shadow: inset 0 0 0 3px var(--h-gefahr); } .gk.not u { --akzent: var(--h-gefahr); }
+/* empty: a workshop drawing of the part that is missing, with its measures */
+.gk.leer .gk-bild { background: linear-gradient(90deg, transparent 8px, #7fdcc4 8px 9px, transparent 9px), linear-gradient(0deg, transparent 7px, #7fdcc4 7px 8px, transparent 8px), repeating-linear-gradient(90deg, rgba(127, 220, 196, 0.16) 0 1px, transparent 1px 9px), repeating-linear-gradient(0deg, rgba(127, 220, 196, 0.16) 0 1px, transparent 1px 9px), #14445a; }
+.gk.leer .gk-bild::after { content: ''; position: absolute; left: 24px; right: 20px; bottom: 5px; height: 5px; border: solid #fff9ef; border-width: 0 1.5px; background: linear-gradient(#fff9ef, #fff9ef) 0 50% / 100% 1.5px no-repeat; }
+.gk.leer svg { left: 28px; top: 4px; width: 44px; height: 44px; } .gk.leer svg * { fill: none !important; stroke: #e8fff8 !important; stroke-width: 1.5px !important; } .gk.leer u { visibility: hidden; } .gk.leer b { opacity: 0.7; }
+#patch-bau { position: absolute; left: 50%; top: 57%; transform: translateX(-50%); pointer-events: auto; text-align: center; } #patch-bau[hidden] { display: none; } #patch-bau button { font-family: inherit; color: var(--h-text); border: 0; cursor: pointer; }
+.p-karten { display: flex; gap: 14px; justify-content: center; } .p-karten button { position: relative; width: 158px; padding: 16px 8px 14px; background: linear-gradient(0deg, color-mix(in srgb, var(--akzent) 26%, transparent) var(--f, 100%), transparent 0), rgba(16, 22, 39, 0.9); transform: skewX(-7deg); clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px); }
+.p-karten button > * { transform: skewX(7deg); } .p-karten svg { width: 66px; height: 66px; margin: 0 auto 8px; } .p-karten b { display: block; font: italic 800 30px/1 "Barlow Condensed", sans-serif; letter-spacing: 0.03em; } .p-karten small { display: block; margin-top: 4px; font: 500 17px/1.2 var(--text); opacity: 0.85; }
+#patch-bau i { display: inline-block; min-width: 24px; background: var(--h-text); color: var(--h-dunkel); font: 700 18px/24px var(--h-zahl); } .p-karten i { position: absolute; right: 8px; top: 8px; }
+.p-karten button.an { background: var(--akzent); color: var(--h-dunkel) !important; --akzent: #42e8b4; } .p-karten button.an svg { --akzent: #fff9ef; } .p-karten button.zu :is(svg, b) { opacity: 0.4; }
+#patch-bau p { margin: 14px 0; font: 500 21px/1.3 var(--text); text-shadow: 0 2px 0 var(--h-dunkel), 0 0 8px var(--h-dunkel); } .p-bauart { display: flex; gap: 10px; justify-content: center; align-items: center; } .p-bauart span { font: italic 800 24px/1 "Barlow Condensed", sans-serif; color: #ffd36a; text-shadow: 0 2px 0 var(--h-dunkel); }
+.p-bauart button { padding: 8px 14px 8px 8px; background: rgba(16, 22, 39, 0.88); transform: skewX(-7deg); } .p-bauart b { font: 700 17px/1 var(--h-zahl); margin-left: 9px; } .p-bauart button:disabled { opacity: 0.55; }
+body.handy #patch-bau { top: 24%; } body.handy .p-karten small, body.handy #patch-bau i { display: none; } body.handy #geraete { display: none; }
+#funk.ohne-bild #funk-bild { display: none; } #funk.ohne-bild { padding-left: 26px; }
 
 /* ---------- boss, top centre ---------- */
 #bossleiste { left: 50%; top: 40px; width: 720px; height: 92px; margin-left: -360px; opacity: 0; --platte: #ff4059; }
@@ -176,9 +166,9 @@
 body.film #funk, body.film #rede { bottom: calc(9vh / var(--hz, 1) + 26px); }
 
 /* ---------- steps back when it is calm ---------- */
-.still-leben #figur { opacity: 0.55; } .still-leben #lebensbalken, .still-leben #held-name { opacity: 0; } #lebensbalken, #held-name, #leben-zahl { transition: opacity 0.35s, bottom 0.35s, left 0.35s; } .still-leben #leben-zahl { left: 118px; bottom: 8px; } .still-leben #leben-zahl small { opacity: 0; }
-.still-faehig #faehig, .still-faehig #neben, .still-waffe #waffe, .still-ulti #ulti { opacity: 0; }
-.modus-frei #figur { display: none; }
+.still-leben #figur { opacity: 0.55; } .still-leben #lebensbalken, .still-leben #held-name { opacity: 0; } #lebensbalken, #held-name, #leben-zahl { transition: opacity 0.35s, bottom 0.35s, left 0.35s; } .still-leben #leben-zahl { left: 4px; bottom: 32px; } .still-leben #leben-zahl small { opacity: 0; }
+.still-faehig #faehig, .still-faehig #neben, .still-faehig #geraete, .still-waffe #waffe, .still-ulti #ulti { opacity: 0; }
+.modus-frei #figur > :not(#ulti) { display: none; }
 
 /* ---------- crosshair: a dot and four short leaning strokes with a dark edge ---------- */
 #kreuz { filter: drop-shadow(0 0 0.8px #101627) drop-shadow(0 0 0.8px #101627); } #kreuz i { box-shadow: none; border-radius: 0; }
@@ -191,7 +181,7 @@ body.film #funk, body.film #rede { bottom: calc(9vh / var(--hz, 1) + 26px); }
 #welle-text { font-size: calc(30px * max(var(--hz, 1), 0.7)); font-weight: 800; } #welle-rest { font: 700 calc(19px * max(var(--hz, 1), 0.7))/1.1 var(--h-zahl); letter-spacing: 0.04em; } #hinweis { font: 700 calc(22px * max(var(--hz, 1), 0.72))/1.2 var(--h-zahl); text-shadow: 0 2px 0 var(--h-dunkel), 0 0 9px rgba(16, 22, 39, 0.9); }
 
 /* ---------- phone: thumbs own the lower corners ---------- */
-body.handy #pult { --rand: 20px; } body.handy #figur { top: 16px; bottom: auto; } body.handy #ulti, body.handy #faehig, body.handy #neben { display: none; }
+body.handy #pult { --rand: 20px; } body.handy #figur { top: 16px; bottom: auto; } body.handy #ulti :is(kbd, #ulti-name) { display: none !important; } body.handy #faehig, body.handy #neben { display: none; }
 body.handy #mission { top: 140px; } body.handy #auftrag-text { max-width: 330px; } body.handy #rechts { top: 84px; bottom: auto; right: 20px; } body.handy #funk { left: 50%; bottom: 14px; margin-left: -295px; } body.handy #rede { bottom: 128px; } body.handy #bossleiste { width: 560px; margin-left: -240px; }
 body.handy #punkte { top: 210px; right: 20px; } body.handy #combo { top: 258px; right: 20px; }
-@media (prefers-reduced-motion: reduce) { #ulti .funke, #ulti .dreh, .wellen i, #funk.aegis #funk-bild svg, .z-weiss .flammen { animation: none !important; } .stueck { animation-name: weg; } @keyframes weg { 80% { opacity: 1; } 100% { opacity: 0; } } }
+@media (prefers-reduced-motion: reduce) { .wellen i, #funk.aegis #funk-bild svg { animation: none !important; } .stueck { animation-name: weg; } @keyframes weg { 80% { opacity: 1; } 100% { opacity: 0; } } }

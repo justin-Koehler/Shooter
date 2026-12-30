@@ -2210,7 +2210,7 @@ async function start() {
         anzeige.neben([{ heiss: brenner.stufen >= FUNKE.hieb.welleAb && !brenner.weiss }, { an: mitAxt }]);
       } else if (H === 'volta') anzeige.waffe({ zahl: Math.round(volta.energie), knapp: volta.leer, hitze: volta.energie / 100, stufe: 'kalt' });
       else if (H === 'granit') anzeige.waffe(null);
-      else { const m = hA ? hA.munition : kraefte.munition(H); anzeige.waffe(m ? { zahl: m.zahl, max: m.max, knapp: m.knapp, hitze: m.balken > 0 ? m.balken : null, stufe: 'kalt' } : null); }
+      else { const m = hA ? hA.munition : kraefte.munition(H); anzeige.waffe(m ? { zahl: m.zahl, max: m.max, knapp: m.knapp, hitze: m.hitze ?? (m.balken > 0 ? m.balken : null), stufe: m.stufe || 'kalt', laedt: m.laedt, einheit: m.einheit, marke: m.marke, bild: m.bild } : null); }
     }
     // Schadenszahlen: jeder Treffer dieser Runde; die Zahl folgt dem Roboter, solange er lebt
     if (!imMenue) {
@@ -2226,7 +2226,7 @@ async function start() {
     if (!imMenue) {
       const sk = kraefte.superK;
       anzeige.chips(hA ? hA.chips : kraefte.chips(H));
-      if (hA) anzeige.superkraft(hA.ulti.voll * 100, hA.ulti.bereit, hA.ulti.aktiv, handy ? '!' : 'Q');
+      if (hA) anzeige.superkraft(hA.ulti.voll * 100, hA.ulti.bereit, hA.ulti.aktiv, handy ? '!' : 'Q', hA.ulti.teile);
       else if (istFunke) {
         const st = brenner.zellenStand;
         anzeige.superkraft(st / FUNKE.zellen.anzahl * 100, brenner.bereit, brenner.weiss ? st / FUNKE.zellen.anzahl : 0, 'Q');

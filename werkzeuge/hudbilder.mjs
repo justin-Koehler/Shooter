@@ -1,5 +1,5 @@
 // Pictures of the HUD in its states with one page load:  node werkzeuge/hudbilder.mjs <folder> [names …]
-// BREIT/HOCH size, PAR="stadt=…&held=…", STUFE, TOUCH=1. The game is halted per picture, so the states stay put.
+// VOR="js" is run in the game before (s = __spiel), 'echt' shows what the game itself displays. BREIT/HOCH size, PAR="stadt=…&held=…", STUFE, TOUCH=1. The game is halted per picture, so the states stay put.
 import { createRequire } from 'node:module';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -14,6 +14,7 @@ const L = (leben, panzer = 0) => `A.leben({ leben: ${leben}, max: 225, panzer: $
 const W = (z, h, st) => `A.waffe({ zahl: ${z}, max: 36, hitze: ${h}, stufe: '${st}', knapp: ${z <= 6} });`;
 const chips = (...c) => `A.chips(${JSON.stringify(c)});`, voll = chips({ a: 1 }, { a: 1 }, { a: 1, n: 2, max: 2 });
 const BILD = {
+  echt: '',
   kampf: `${L(225, 50)} A.zellen(3.6, 'laden'); ${chips({ a: 1 }, { a: 0.4, s: 5.2 }, { a: 1, n: 1, max: 2, t: 0.5 })} ${W(34, 0.5, 'warm')} A.mission(2, 'Last Stop'); A.ziel('Reach the crossing'); A.fortschritt(0.4); A.funk({ name: 'Mara', farbe: '#55E5B0' }, 'Two shields at the crossing, Jonas. Go around through the yard.', 'mara'); A.neben([{ heiss: true }, {}]);`,
   boss: `${L(96)} A.zellen(5, 'laden'); ${chips({ a: 1 }, { a: 1 }, { a: 0.3, s: 2.6, n: 0, max: 2, t: 0.3 })} ${W(5, 0.95, 'voll')} A.ziel('Destroy Goliath'); A.fortschritt(0.8); ${boss(52, 2, '{ schild: 0, antrieb: 300, kuehlung: 900 }', 64)} A.funk({ name: 'Commander Voss', farbe: '#ff4059' }, 'That platform has flattened better men than you, Keller. Stand down.', 'voss');`,
   bereit: `${L(30)} A.boss(null); A.zellen(6, 'bereit'); ${voll} ${W(20, 0.7, 'heiss')} A.funkUhr = 0.001;`,
@@ -31,6 +32,8 @@ await s.addInitScript(() => { const r = window.requestAnimationFrame.bind(window
 await s.goto(`http://localhost:${srv.address().port}/?auto=1&modus=platz&stufe=${process.env.STUFE || 'niedrig'}&intro=0&${process.env.PAR || ''}`);
 await s.waitForFunction('window.__bereit === true', null, { timeout: 240000 });
 await s.waitForTimeout(+(process.env.WARTE || 4000));
+if (process.env.VOR) { await s.evaluate(`(async () => { const s = window.__spiel; ${process.env.VOR} })()`); await s.waitForTimeout(+(process.env.DANACH || 2500)); }
+if (nur[0] === 'echt') { await s.screenshot({ path: path.join(ordner, (process.env.NAME || 'echt') + '.png'), timeout: 120000 }); await b.close(); srv.close(); process.exit(schlecht ? 1 : 0); }
 await s.evaluate(() => { window.__halt = true; const A = window.__spiel.anzeige; A.ruhe.regung(); A.welle(null); A.bannerUhr = 0.001; });
 for (const [n, js] of Object.entries(BILD)) {
   if (nur.length && !nur.includes(n)) continue;

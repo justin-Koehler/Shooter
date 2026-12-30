@@ -33,6 +33,8 @@ await s.evaluate(() => {
   window.schau = (x, y, z) => { const k = S.spieler.k, a = S.spieler.augeY; S.spieler.gier = Math.atan2(k.x - x, k.z - z); S.spieler.nick = Math.atan2(y - a, Math.hypot(x - k.x, z - k.z)); };
 });
 await s.waitForFunction('window.__raf !== null', null, { timeout: 60000 });
+// Mittlere Helligkeit des gezeichneten Bilds: ein einziges NaN im Shader macht nach dem Leuchten alles schwarz
+const hell = () => s.evaluate(() => { const S = __spiel, r = S.bild.r, g = r.getContext(); window.__malen = true; laufe(1 / 60); window.__malen = false; const c = document.createElement('canvas'); c.width = 64; c.height = 36; const x = c.getContext('2d'); x.drawImage(r.domElement, 0, 0, 64, 36); const d = x.getImageData(0, 0, 64, 36).data; let n = 0; for (let i = 0; i < d.length; i += 4) n += d[i] + d[i + 1] + d[i + 2]; return n / (64 * 36 * 3); });
 const bild = async (n) => { if (!bilder) return; await s.evaluate(() => { window.__malen = true; laufe(1 / 60, window.__halte || {}); window.__malen = false; }); await s.screenshot({ path: path.join(wurzel, `tests/bilder/patch_${n}.png`), timeout: 180000 }); };
 fs.mkdirSync(path.join(wurzel, 'tests/bilder'), { recursive: true });
 let schlecht = 0; const pruef = (was, ok, mehr = '') => { if (!ok) schlecht++; console.log(ok ? 'ok  ' : 'FEHL', was, mehr); };
@@ -44,13 +46,14 @@ r = await s.evaluate(() => { const S = __spiel, L = S.gefecht.stelleAuf('trooper
 pruef('Nägel treffen Roboter', r.l < r.l0, JSON.stringify(r)); await bild('02_schuss');
 // Geräte: neben dem Trooper, jedes einmal gesetzt
 for (const [i, a] of ['medi', 'buddy', 'bumper', 'dome'].entries()) {
-  r = await s.evaluate(([a]) => { const S = __spiel, k = S.spieler.k; if (__g.leben > 0) schau(__g.k.x, 0, __g.k.z); S.spieler.gier += 0.6; S.spieler.nick = -0.45; P().geraete.wahl = a; druck('kraft'); laufe(0.05, { tasten: ['KeyE'] }); laufe(1); return { da: P().geraete.liste.map((g) => g.art), hin: document.getElementById('hinweis').textContent }; }, [a]);
+  r = await s.evaluate(([a]) => { const S = __spiel, k = S.spieler.k; if (__g.leben > 0) schau(__g.k.x, 0, __g.k.z); S.spieler.gier += 0.6; S.spieler.nick = -0.45; P().geraete.wahl = a; for (let i = 0; i < 8 && !P().geraete.liste.some((g) => g.art === a); i++) { S.spieler.gier += i * 0.8; druck('kraft'); laufe(0.05, { tasten: ['KeyE'] }); laufe(0.1); } laufe(0.9); return { da: P().geraete.liste.map((g) => g.art), hin: document.getElementById('hinweis').textContent }; }, [a]);
   pruef(`${a} gebaut`, r.da.includes(a) && r.da.length <= 2, JSON.stringify(r)); if (a === 'buddy') { await s.evaluate(() => { __g.leben = 900; laufe(1.2); schau(P().geraete.liste[1].x, 0.4, P().geraete.liste[1].z); }); await bild('03_buddy_medi'); }
 }
 r = await s.evaluate(() => { const q = P().geraete.liste.find((g) => g.art === 'bumper'); if (q) P().geraete.zurueck(q.id, true); const d = P().geraete.liste.find((g) => g.art === 'dome'); schau(d.x, d.y + 0.3, d.z); laufe(0.3); P().geraete.treffe(d.id, 150); const v = d.leben; laufe(0.5, { feuer: true }); return { v, n: d.leben, modul: P().bau.teil.modul }; });
 pruef('Nägel reparieren die Kuppel und bauen am Modul', r.n > r.v && r.modul > 0, JSON.stringify(r)); await bild('04_dome');
 r = await s.evaluate(() => { const d = P().geraete.liste.find((g) => g.art === 'dome'), Q = __spiel.gefecht.schlacht.geschosse, v = d.leben; Q.push({ x: d.x, y: d.y + 8, z: d.z, vx: 0, vy: -40, vz: 0, schaden: 10, rest: 3, art: 'bolzen', ziel: null }); laufe(0.4); return { v, n: d.leben, offen: Q.length }; });
 pruef('Kuppel schluckt Schüsse', r.n < r.v && r.offen === 0, JSON.stringify(r));
+{ let dunkel = 0; const W = []; for (let i = 0; i < 14; i++) { await s.evaluate((i) => { const d = P().geraete.liste.find((g) => g.art === 'dome'); if (d) { d.rest = 5; d.leben = 200; schau(d.x + Math.sin(i * 1.7) * 2, d.y + 0.2 + (i % 5) * 0.8, d.z + Math.cos(i * 1.7) * 2); } }, i); const h = await hell(); W.push(Math.round(h)); if (h < 25) dunkel++; } pruef('Kuppel aus 14 Richtungen: Bild nie schwarz', !dunkel, W.join(' ')); }
 r = await s.evaluate(() => { druck('rechts'); laufe(0.1); return P().geraete.liste.length; }); pruef('Magnet holt ein Gerät zurück', r === 0, r);
 await s.evaluate(() => { druck('kraft'); window.__halte = { tasten: ['KeyE'] }; laufe(0.5, __halte); }); await bild('05_auswahl');
 r = await s.evaluate(() => { const auf = !document.getElementById('patch-bau').hidden; laufe(0.1, { tasten: ['KeyE', 'Digit6'] }); window.__halte = {}; laufe(0.1); return { auf, zu: document.getElementById('patch-bau').hidden, w: P().bau.wahl.waffe }; }); pruef('Auswahl öffnet, stellt den Mech um, schließt', r.auf && r.zu && r.w === 'raketen', JSON.stringify(r));

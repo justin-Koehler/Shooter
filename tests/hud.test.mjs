@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Ruhe, RUHE, hitzeStufe, HITZEFARBE, mass, markerOrt } from '../quelle/hudruhe.js';
 import { platten, bossbild, BOSSBILD } from '../quelle/hudboss.js';
-import { INSTRUMENT, instrumentFuer, fuellungen, hitzestufe } from '../quelle/hudinstrumente.js';
-import { portraetZustand } from '../quelle/hudportraet.js';
+import { teileFuer, fuellungen } from '../quelle/hudinstrumente.js';
+import { SYMBOL, WAFFENBILD } from '../quelle/hudzeichen.js';
+import { TRIO } from '../quelle/heldenkonfig.js';
 import { seiten } from '../quelle/anzeige.js';
 
 const ruhig = { dt: 1, feind: 1e9, boss: false, dauernd: false, leben: 1, munition: 1, faehig: true, ulti: 0, ultiAktiv: false };
@@ -47,13 +48,13 @@ test('the boss bar has one plate per phase', () => {
   assert.equal(p[0].voll, 0); assert.ok(Math.abs(p[1].voll - 0.18 / 0.38) < 1e-9 && p[1].nach > p[1].voll); assert.equal(p[2].voll, 1);
   assert.equal(platten(1, 0).length, 1); assert.equal(bossbild({ name: 'nobody' }), BOSSBILD.sonst);
 });
-test('every hero has an ultimate instrument with parts to fill', () => {
-  assert.deepEqual(['funke', 'ballast', 'patch'].map((h) => INSTRUMENT[h].teile), [6, 3, 3]); assert.equal(instrumentFuer('nobody'), INSTRUMENT.funke);
-  assert.deepEqual(fuellungen(3.5 / 6, 6), [1, 1, 1, 0.5, 0, 0]); assert.deepEqual([0, 0.5, 1].map(hitzestufe), [0, 3, 6]);
+test('the ultimate is a line with one part per cell, wheel or mech part', () => {
+  assert.deepEqual(['funke', 'ballast', 'patch'].map(teileFuer), [6, 3, 3]);
+  assert.deepEqual(fuellungen(3.5 / 6, 6), [1, 1, 1, 0.5, 0, 0]);
 });
-test('the portrait shows how the hero is doing', () => {
-  assert.equal(portraetZustand({ a: 0.2 }), 'schwer'); assert.equal(portraetZustand({ a: 0.45 }), 'knapp'); assert.equal(portraetZustand({ a: 1 }), 'ruhe');
-  assert.equal(portraetZustand({ a: 1, bereit: true }), 'bereit'); assert.equal(portraetZustand({ a: 0.6, heilt: true }), 'heil'); assert.equal(portraetZustand({ a: 1, weiss: true }), 'weiss');
+test('every ability of the trio has a sign, every hero a weapon drawing', () => {
+  for (const h of Object.values(TRIO)) { assert.ok(WAFFENBILD[h.id], h.id); for (const c of h.chips) assert.ok(SYMBOL[c.symbol], h.id + ' ' + c.symbol); }
+  for (const g of ['medi', 'buddy', 'bumper', 'dome']) assert.ok(SYMBOL[g], g);
 });
 test('radio lines are cut between words, nothing is lost', () => {
   const t = 'The platform is moving down Fulton Avenue and it will not stop for anybody, so keep to the side streets and wait for my word.', s = seiten(t, 60);
