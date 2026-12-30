@@ -74,7 +74,9 @@ const SCHLIFF = {
         f = mix(f, f * vec3(0.6, 0.54, 0.86), (1.0 - smoothstep(0.42 * ton, 0.42 * ton + 0.14, p)) * 0.5 * step(0.04, ton));
         f = mix(f, vec3(0.085, 0.055, 0.19), smoothstep(0.34, 0.95, kante) * 0.88);
         f = f * vec3(1.02, 0.995, 0.955) + vec3(0.014, 0.008, 0.02) + (zufall(floor(vUv / uStrich / 1.5)) - 0.5) * 0.018;
-        g = mix(g, f, uZeichnung);
+        // the drawing does not fade, it dissolves: from the middle outwards, in flakes
+        float flocke = mix(mix(zufall(fk + 3.0), zufall(fk + vec2(4.0, 3.0)), fr.x), mix(zufall(fk + vec2(3.0, 4.0)), zufall(fk + 4.0), fr.x), fr.y) * 0.55 + (1.0 - clamp(weit * 1.1, 0.0, 1.0)) * 0.45;
+        g = mix(g, f, smoothstep(0.0, 0.18, uZeichnung * 1.18 - flocke));
       }
       // impact frame: for a blink the picture is ink, gold and paper only, with strokes running to the middle
       if (uSchlag > 0.01) {
