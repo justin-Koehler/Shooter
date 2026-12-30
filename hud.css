@@ -211,3 +211,10 @@ body.handy #punkte { top: 210px; right: 20px; } body.handy #combo { top: 258px; 
 /* Clean display, every hero (confirmed 30.12.): life is only a narrow bar, only when hurt. Ballast keeps his numbers until his plates show the armour. */
 :root[data-sicht="frei"] #hud:not(.held-ballast) :is(#held-name, #leben-zahl), :root[data-sicht="frei"] #hud:not(.held-ballast) #figur::before, :root[data-sicht="frei"] #hud:not(.held-ballast) #figur.unverletzt #lebensbalken { display: none; }
 :root[data-sicht="frei"] #hud:not(.held-ballast) #lebensbalken { height: 10px; width: 240px; }
+
+/* Justin 30.12. 22:33: the score and both upper corners only while paused, also in Infinity. Radio messages keep their box. */
+#hud :is(#punkte, #combo, #mission, #inf-lauf) { visibility: hidden; }
+#menue[style*="flex"][data-seite="pause"] ~ #hud :is(#punkte, #mission, #inf-lauf) { visibility: visible; opacity: 1 !important; }
+#menue[style*="flex"][data-seite="pause"] ~ #hud #mission-kopf { height: auto; opacity: 1; }
+/* the pause menu's shade leaves the upper corners clear, so those values can be read there */
+body:not(.handy) #menue[data-seite="pause"] { -webkit-mask-image: linear-gradient(transparent 9vh, #000 22vh); mask-image: linear-gradient(transparent 9vh, #000 22vh); }
