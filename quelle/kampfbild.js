@@ -167,6 +167,8 @@ export class Kampfbild {
     this.knall = new Knallbild(scene);
     // Trümmer
     const N = 70;
+    // splinters of fallen Hollow: made at the start, so that no shader is translated in the middle of a fight
+    { const m = this.scherben = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1, 0).scale(0.32, 1, 0.45), new THREE.MeshBasicMaterial({ color: 0xffffff }), 140); m.frustumCulled = false; m.count = 0; m.userData.L = []; m.setColorAt(0, _farbe.set(0xffffff)); (this.scene || this.gruppe).add(m); }
     this.nT = N; this.tr = []; this.tNaechster = 0;
     const teile = ['truemmer1', 'truemmer2', 'truemmer3'].map((n) => this.modelle[n]).filter(Boolean);
     this.trNetze = (teile.length ? teile.map((m) => flach(m)[0].geo) : [new THREE.BoxGeometry(0.3, 0.12, 0.2), new THREE.BoxGeometry(0.16, 0.16, 0.4)]).map((geo) => {
@@ -270,9 +272,6 @@ export class Kampfbild {
 
   // a Hollow comes apart: splinters of the other dimension that rise, shrink and are gone. One draw call for all of them
   zerfall(g, o) {
-    if (!this.scherben) {
-      const m = this.scherben = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1, 0).scale(0.32, 1, 0.45), new THREE.MeshBasicMaterial({ color: 0xffffff }), 140); m.frustumCulled = false; m.count = 0; m.userData.L = []; m.setColorAt(0, _farbe.set(0xffffff)); (this.scene || this.gruppe).add(m);
-    }
     const L = this.scherben.userData.L, F = ZERFALL[g.art] || ZERFALL.drifter, orte = o ? Object.values(o.teil) : [], n = g.art === 'crawler' || g.art === 'splitter' ? 16 : 32;
     if (o) o.updateMatrixWorld(true);
     for (let i = 0; i < n; i++) {
