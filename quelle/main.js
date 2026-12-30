@@ -1938,6 +1938,7 @@ async function start() {
     filmSchritt(dt);
     himmel.kuppel.position.copy(kamera.position);   // the sky follows the film camera too (else the dome is seen from outside)
     riss.stark = rissFest >= 0 ? rissFest : ZEITEN[himmel.zeit].riss || 0; if (riss.schritt(dt, kamera) && !imMenue && !lauf.pause) klang.donner(false);   // a surge: a deep rumble
+    if (bild.fx.includes('puls')) rissPuls.value = 0.35;
     { const z = (spiel.adernTest || (!imMenue && grossAn())) ? 1 : 0; if (z || adern.value > 0) adern.value = Math.abs(z - adern.value) < 0.01 ? z : adern.value + (z - adern.value) * Math.min(1, dt * 4); }   // ultimate: gold veins over weapon and arms
     if (gegnerLabor) gegnerLabor.schritt(schlacht, kamera);
     bild.zeichne(dt);

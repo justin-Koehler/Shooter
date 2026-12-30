@@ -7,7 +7,7 @@ const wurzel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const [ziel = '/tmp/ansichten', zeit = 'tag', nur = ''] = process.argv.slice(2);
 // [x, Augenhöhe, z, Blickpunkt x, y, z]
 export const PUNKTE = /brooklyn/.test(process.env.PAR || '') ? {
-  start: [2.6, 1.7, 66, -0.6, 5.2, 30], strasse: [0.6, 1.7, 37, 6, 5, -10], kurve: [6, 1.7, 3, -2, 4.5, -45], bodega: [2, 1.7, 47, -12, 3.4, 56], laden: [-13, 1.75, 55, -20, 1.6, 50], hof: [-28, 1.7, 48, -36, 5, 10], platz: [52, 1.7, 6, 24, 4, 20], gasse: [50, 1.7, -8, 12, 3.5, 6], unten: [10.5, 1.7, 33, 21, 2.6, 10], steg: [23.6, 5, 38, 25, 3.5, 5], station: [35, 1.7, 33, 28, 2.6, 16], depot: [26, 1.7, 36, 42, 4, 50], halle: [33, 1.7, 48, 50, 3, 66], quer: [20, 1.7, -40, -30, 5, -40], zurueck: [0, 1.7, -30, 6, 5, 30], hoch: [40, 42, 78, -5, 2, 0], cafe: [-8, 1.7, 26, -22, 1.6, 23], cafein: [-13.2, 1.8, 24.2, -24, 1.4, 21], nord: [1, 1.7, -36, 1.5, 4, -70], himmel: [2, 1.7, 12, -12, 42, -60],
+  start: [2.6, 1.7, 66, -0.6, 5.2, 30], strasse: [0.6, 1.7, 37, 6, 5, -10], kurve: [6, 1.7, 3, -2, 4.5, -45], bodega: [2, 1.7, 47, -12, 3.4, 56], laden: [-13, 1.75, 55, -20, 1.6, 50], hof: [-28, 1.7, 48, -36, 5, 10], platz: [52, 1.7, 6, 24, 4, 20], gasse: [50, 1.7, -8, 12, 3.5, 6], unten: [10.5, 1.7, 33, 21, 2.6, 10], steg: [23.6, 5, 38, 25, 3.5, 5], station: [34.6, 1.7, 36.5, 28.6, 3, 20], atlas: [35.2, 1.7, 26.5, 40, 3.2, 22], zug: [-1, 1.7, -14, 9, 17, -60], schau: [9, 1.7, 6, -10, 5, 22], comic: [2, 1.7, 30, -11, 4.5, 37], stationnah: [29.6, 1.7, 29.4, 29.2, 1.2, 15], depot: [26, 1.7, 36, 42, 4, 50], halle: [33, 1.7, 48, 50, 3, 66], quer: [20, 1.7, -40, -30, 5, -40], zurueck: [0, 1.7, -30, 6, 5, 30], hoch: [40, 42, 78, -5, 2, 0], cafe: [-8, 1.7, 26, -22, 1.6, 23], cafein: [-13.2, 1.8, 24.2, -24, 1.4, 21], nord: [1, 1.7, -36, 1.5, 4, -70], himmel: [2, 1.7, 12, -12, 42, -60],
 } : {
   platz: [0, 1.7, 62, 0, 9, -20], platzstr: [-3, 1.7, 130, 2, 7, 40], av5: [-112, 1.7, 40, -108, 8, -60], w43: [-200, 1.7, 20, -110, 7, 45],
   florian: [-250, 1.7, 62, -150, 6, 85], wache9: [-235, 1.7, 100, -205, 6, 62], w42: [120, 1.7, 16, 30, 8, 2], muenz: [96, 1.7, -150, 190, 25, -165],
@@ -17,7 +17,7 @@ const typ = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applicat
 const srv = http.createServer((q, a) => { const p = path.join(wurzel, decodeURIComponent(q.url.split('?')[0].replace(/^\/$/, '/index.html'))); if (!p.startsWith(wurzel) || !fs.existsSync(p)) { a.statusCode = 404; a.end(); return; } a.setHeader('content-type', typ[path.extname(p)] || 'application/octet-stream'); fs.createReadStream(p).pipe(a); }).listen(0);
 fs.mkdirSync(ziel, { recursive: true });
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const s = await b.newPage({ viewport: { width: 1280, height: 720 } });
+const s = await b.newPage({ viewport: { width: +(process.env.BREIT || 1280), height: +(process.env.BREIT || 1280) * 9 / 16 } });
 s.on('pageerror', (e) => console.log('!!', e.message)); s.on('console', (m) => { if (m.type() === 'error' && !/404|Failed to load/.test(m.text())) console.log('!!', m.text().slice(0, 600)); });
 await s.goto(`http://localhost:${srv.address().port}/?auto=1&stufe=${process.env.STUFE || 'hoch'}&skala=fest&wetter=trocken&physik=0&zeit=${zeit}&${process.env.PAR || ''}`);
 await s.waitForFunction('window.__bereit === true', null, { timeout: 300000 });

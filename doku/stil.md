@@ -61,7 +61,7 @@ Gezielt, nie dauernd. „Screen shake & flashes: off“ schaltet die Trefferbild
 | Tempolinien | Dash, Rutschen, sehr schnelle Bewegung | von selbst über `bild.wirkung.tempo` (0 bis 1) |
 | Farbversatz | am Riss und bei Treffern | von selbst über `bild.wirkung.riss` und `.treffer` |
 
-Zum Ansehen hält `?fx=schlag`, `?fx=tempo` oder `?fx=hieb` den Effekt fest.
+Zum Ansehen hält `?fx=schlag`, `?fx=tempo`, `?fx=hieb` oder `?fx=puls` den Effekt fest.
 
 ## Goldrisse
 

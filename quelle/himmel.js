@@ -13,7 +13,7 @@ export const ZEITEN = {
   },
   // late afternoon, the light of the Brooklyn picture (doku/stil.md): low warm sun across the street, long cool shadows
   gold: { riss: 1,
-    name: 'Goldene Stunde', el: 31, az: 124, sonne: '#ffcf80', sonneStark: 5.8, hemi: ['#8f92ff', '#d88a86', 1.5], umgebung: 0.36, scharf: 1.6,
+    name: 'Goldene Stunde', el: 25, az: 122, sonne: '#ffb45c', sonneStark: 7.4, hemi: ['#8494ee', '#b8747c', 1.3], umgebung: 0.32, scharf: 1.6,
     dunst: ['#9fd3ee', 0.0010], belichtung: 0.82, zenit: '#0682ea', horizont: '#a4e6f4', wolken: [0.4, '#fff6e6', '#b9b4e6', '#c0b2ee'], maler: 1, bank: 0.7, sterne: 0, scheibe: 7,
     fenster: 0.35, anteil: 0.35, nass: 0.35, lampe: [1.2, 0.95, 0.6], fleck: 0, schild: 0.3, werbung: 0.4, schirm: 1.0, innen: 0.6, leucht: 0.8, glimm: 1.6, vorn: 0.6, hinten: 0.6, ampel: 2,
     regen: [0.85, 0.78, 0.7, 0.16], staub: [1.0, 0.86, 0.6, 0.35], spiegel: 0.2, neon: 1.6, strahlen: 0.5,
