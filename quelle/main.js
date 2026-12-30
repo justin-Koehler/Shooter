@@ -39,7 +39,9 @@ import { Wolkendampf } from './wolkendampf.js';
 import { KARTE } from './stadtplan.js';
 import { VIERTELAN, nullTiefe } from './viertelton.js';
 import { Nullstaub } from './nullstaub.js';
-import { Dimensionsriss } from './dimensionsriss.js';
+import { Weltpuls, Schemen } from './weltpuls.js';
+import { NULLPUNKT } from './viertelton.js';
+import { Dimensionsriss, GROSS } from './dimensionsriss.js';
 import { FERN } from './material.js';
 import { Tagesuhr, Stadtwetter, WETTERLAGEN } from './tageszeit.js';
 import { Windlaub } from './windlaub.js';
@@ -286,12 +288,21 @@ async function start() {
   };
   W.stadtZeit = (dt) => { if (!stadtTag()) return false; tag.schritt(dt); const l = tag.lage(); himmel.setzeTag(l.von, l.nach, l.k); return true; };
   // the tear into the other Brooklyn on Fulton Avenue: free city after mission 2 (Story Designer); ?echo=1 opens it for pictures and tests
-  let echoRiss = null; const echoFest = url.get('echo') === '1'; W.risse = (dt = 0, vor = 0) => {
+  let echoRiss = null, nullRiss = null; const echoFest = url.get('echo') === '1'; W.risse = (dt = 0, vor = 0) => {
     const da = brooklyn && !lauf.pause && lauf.art !== 'menue' && (echoFest || !!(offen && offen.stadtFrei)); if (!echoRiss) { if (!da) return null; echoRiss = new Dimensionsriss(scene); }
-    if (vor) echoRiss.vor(vor, kamera); echoRiss.schritt(dt, bild.r, kamera, spiel.stufe, da, { licht: FERN.licht.value, blitze: bild.blitze }); return echoRiss;
+    if (vor) echoRiss.vor(vor, kamera); echoRiss.schritt(dt, bild.r, kamera, spiel.stufe, da, { licht: FERN.licht.value, blitze: bild.blitze });
+    if (KARTE.gross) { if (!nullRiss) nullRiss = new Dimensionsriss(scene, GROSS); if (vor) nullRiss.vor(vor, kamera); nullRiss.schritt(dt, bild.r, kamera, spiel.stufe, da, { licht: FERN.licht.value, blitze: bild.blitze }); } return echoRiss;
+  };
+  // Reality Pulse: free city only; ?puls=metres holds the front that far past the camera. W.beiPuls: what heroes and people do when it reaches the player (strength 0..1)
+  const weltpuls = new Weltpuls(), pulsFest = parseFloat(url.get('puls')); let schemen = null; W.beiPuls = []; W.weltpuls = weltpuls;
+  W.pulse = (dt = 0) => {
+    if (!KARTE.gross) return; const p = bild.wirkung.puls, k = kamera.position, frei = !!(offen && offen.stadtFrei) && !bild.fx.includes('puls'), fest = !Number.isNaN(pulsFest); let trifft = false;
+    if (fest) { weltpuls.r = Math.hypot(k.x - NULLPUNKT[0], k.z - NULLPUNKT[1]) + pulsFest; weltpuls.stark = 1; weltpuls.hier = pulsFest > 0 ? 1 : 0; trifft = !schemen || Math.hypot(schemen.mitte.x - k.x, schemen.mitte.z - k.z) > 4; } else trifft = weltpuls.schritt(dt, k.x, k.z, frei);
+    p.x = NULLPUNKT[0]; p.z = NULLPUNKT[1]; p.r = weltpuls.r; p.stark = weltpuls.r < 0 ? 0 : weltpuls.stark; p.hier = weltpuls.hier;
+    if (trifft) { if (!schemen) schemen = new Schemen(scene); schemen.stelle(k, (x, z) => (W.graubox && W.graubox.boden ? W.graubox.boden(x, z) : 0)); klang.echo(weltpuls.stark); for (const f of W.beiPuls) f(weltpuls.stark); } if (schemen) schemen.schritt(dt, weltpuls.hier);
   };
   W.umgebung = (dt = 0) => {
-    if (himmel.maler && !dampf) dampf = new Wolkendampf(scene, himmel.maler.u); if (dampf) { const w = lage.jetzt.wind; dampf.schritt(spiel.stufe, w); if (!laub) laub = new Windlaub(scene); laub.schritt(dt, warFrei ? w : 0, dampf.boe.value, himmel.hemi.color, spiel.stufe); }
+    if (!dampf) dampf = new Wolkendampf(scene, himmel.maler ? himmel.maler.u : null); else if (himmel.maler) dampf.himmel(himmel.maler.u); if (himmel.maler ? false : dampf) dampf.ohneMaler(himmel); if (dampf) { const w = lage.jetzt.wind; dampf.schritt(spiel.stufe, w); if (!laub) laub = new Windlaub(scene); laub.schritt(dt, warFrei ? w : 0, dampf.boe.value, himmel.hemi.color, spiel.stufe); }
     if (!laternen && W.ferne && W.ferne.stadt) laternen = new Laternenlicht(scene, [...W.ferne.stadt.plan.dinge.filter((d) => d.art === 'lampe'), ...W.lichter.map((l) => ({ x: l.x, y: 0.15, z: l.z - 1.2, a: 0 }))]); if (laternen) laternen.schritt();
     VIERTELAN.value = 1; const k = kamera.position, n = nullTiefe(k.x, k.z), w = bild.wirkung; if (!nullstaub) nullstaub = new Nullstaub(scene); nullstaub.schritt(n, spiel.stufe, canvas.height); w.null = Math.max(n, 0.6 * (warFrei ? lage.jetzt.bruch : 0)); { const f = scene.fog.color; const h = Math.min(1, Math.max(0, (k.y - 20) / 80)), r = lage.jetzt.regen; w.nebel.set(f.r * (0.86 - 0.3 * r), f.g * (0.9 - 0.24 * r), f.b * (1.04 - 0.14 * r), himmel.nebel * (1 - 0.45 * h)); } w.uhr = WIND.value;
     SKIZZE.x = 235; SKIZZE.y = 20; SKIZZE.z = -262; SKIZZE.w = n > 0 ? 9.5 + 0.5 * Math.sin(WIND.value * 0.6) : 0; SKIZZEZEIT.value = WIND.value;   // one corner of the shop house that hangs in the air is still a drawing
@@ -2560,7 +2571,7 @@ async function start() {
     if (gegnerLabor) gegnerLabor.schritt(schlacht, kamera);
     if (echoRiss && !lauf.pause) echoRiss.halte(spieler.k); lichtvorrat.schritt(kamera); kontakt.schritt(STUFEN[spiel.stufe].kontakt ? schlacht.gegner : null, kamera);
     anzeige.randNot = bild.composer ? 0 : bild.wirkung.not * 0.4;
-    W.risse(dt);
+    W.risse(dt); W.pulse(dt);
     if (studio && studio.offen && lauf.tot) studio.schritt();   // the comic page's pictures, one a frame
     bild.zeichne(dt);
     if (dev) dev.nach();

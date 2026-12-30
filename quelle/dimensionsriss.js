@@ -5,9 +5,12 @@
 import * as THREE from 'three';
 import { S, F, Form, lcg } from './brooklynform.js';
 import { grundStoff } from './brooklynstoff.js';
-import { Echo } from './echo.js';
+import { Echo, EchoStadt } from './echo.js';
 
 export const ORT = [0.2, 0, 24.4], DREH = 0.3, HOCH = 7.8, NAH = 27, FERN = 75;
+// the big one in Ground Zero (his section 3): behind the crystal, about 70 metres high, seen from Station 9 and Downtown
+export const GROSS = { ort: [346, -3, -287], dreh: -1.25, sx: 7.5, sy: 10, nah: 1e9, fern: 1e9, strasse: false, stadt: true };
+const KLEIN = { ort: ORT, dreh: DREH, sx: 1, sy: 1, nah: NAH, fern: FERN, strasse: true, stadt: false };
 const REIHEN = 72, STUFE = { hoch: { r: 0.8, m: 4, h: /^b_bau_(-1|0),(0|-1|-2|-3|1)$/ }, mittel: { r: 0.6, m: 2, h: /^b_bau_(-1|0),(0|-1|-2|1)$/ }, niedrig: { r: 0.5, m: 0, h: /^b_bau_(-1|0),(0|-1|1)$/ }, kartoffel: { r: 0.5, m: 0, h: /^b_bau_(-1|0),(0|1)$/ } };
 const AUF = `uniform float uAuf, uZeit; float auf( float t ) { float k = clamp( uAuf * 1.9 - abs( t - 0.3 ) * 1.25, 0.0, 1.0 ); return k * k * ( 3.0 - 2.0 * k ) * ( 1.0 + 0.012 * sin( uZeit * 1.7 + t * 9.0 ) ); }\n`;
 const LAERM = `float hz( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
@@ -23,10 +26,10 @@ export function umriss() {
 }
 
 export class Dimensionsriss {
-  constructor(scene) {
-    const g = this.netz = new THREE.Group(); g.position.set(...ORT); g.rotation.y = DREH; g.visible = false; g.name = 'dimensionsriss'; scene.add(g); g.updateMatrixWorld(true); this.welt = scene;
+  constructor(scene, art = KLEIN) {
+    this.art = art; const g = this.netz = new THREE.Group(); g.position.set(...art.ort); g.rotation.y = art.dreh; g.scale.set(art.sx, art.sy, art.sx); g.visible = false; g.name = 'dimensionsriss'; scene.add(g); g.updateMatrixWorld(true); this.welt = scene;
     this.auf = 0; this.gesehen = false; this.stufe = ''; this.u = { uAuf: { value: 0 }, uZeit: { value: 0 }, uBild: { value: null }, uFlaeche: { value: new THREE.Vector2(1, 1) }, uLicht: { value: new THREE.Color(1, 1, 1) }, uPuls: { value: 0 } };
-    this.U = umriss(); this._oeffnung(); this._saum(); this._fetzen(); this._strasse(); this._splitter(); this.echo = null; this.ziel = null;
+    this.U = umriss(); this._oeffnung(); this._saum(); this._fetzen(); if (art.strasse) this._strasse(); this._splitter(); this.echo = null; this.ziel = null;
   }
   _netz(p, a, ix, vs, fs, opt = {}) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); for (const [k, [v, n]] of Object.entries(a)) g.setAttribute(k, new THREE.Float32BufferAttribute(v, n)); g.setIndex(ix);
     const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: this.u, side: THREE.DoubleSide, vertexShader: AUF + vs, fragmentShader: 'uniform float uZeit, uPuls; uniform vec3 uLicht;\n' + LAERM + fs, ...opt })); m.frustumCulled = false; this.netz.add(m); return m; }
@@ -97,26 +100,27 @@ export class Dimensionsriss {
 
   // local position of a point: x across, y up, z before the opening
   lokal(k) { return this.netz.worldToLocal(_v.copy(k)); }
+  _echo() { const a = this.art; return this.echo || (this.echo = a.stadt ? new EchoStadt(a.ort, a.dreh) : new Echo(a.ort, a.dreh)); }
   // da: this is a time when it may exist (free city after mission 2); renderer and camera of the frame; W.licht colour of the day
   schritt(dt, renderer, k, stufe, da, { licht = null, blitze = true } = {}) {
-    const l = this.lokal(k.position), d = Math.hypot(l.x, l.z); if (da && this.auf === 0 && d < NAH) this.offen = true; if (!da || d > FERN) this.offen = false;
+    const l = this.lokal(k.position), A = this.art, d = Math.hypot(k.position.x - A.ort[0], k.position.z - A.ort[2]); if (da && this.auf === 0 && d < A.nah) this.offen = true; if (!da || d > A.fern) this.offen = false;
     this.auf = Math.min(1, Math.max(0, this.auf + (this.offen ? dt / 2.6 : -dt / 1.2))); const an = this.netz.visible = this.auf > 0.001; if (!an) return;
     const u = this.u; u.uAuf.value = this.auf; u.uZeit.value += dt; u.uPuls.value = Math.pow(Math.max(0, Math.sin(u.uZeit.value * 1.15)), 6); if (licht) u.uLicht.value.copy(licht);
-    if (!this.echo) this.echo = new Echo(ORT, DREH); const E = this.echo, T = STUFE[stufe] || STUFE.mittel; if (this.stufe !== stufe) { this.stufe = stufe; E.nimm(this.welt, T.h); E.regen.instanceCount = stufe === 'hoch' ? 900 : stufe === 'mittel' ? 600 : 300; if (this.ziel) { this.ziel.dispose(); this.ziel = null; } }
+    const E = this._echo(), T = STUFE[stufe] || STUFE.mittel; if (this.stufe !== stufe) { this.stufe = stufe; E.nimm(this.welt, A.stadt ? /^st_fern/ : T.h); E.regen.instanceCount = stufe === 'hoch' ? 900 : stufe === 'mittel' ? 600 : 300; if (this.ziel) { this.ziel.dispose(); this.ziel = null; } }
     E.schritt(dt, k.position, this.auf >= 1 && d < 15 && l.z > 0, blitze);
     // the part of the screen that shows the opening; outside of it nothing of the other world is drawn
     renderer.getDrawingBufferSize(u.uFlaeche.value); const W = u.uFlaeche.value.x, H = u.uFlaeche.value.y; let x0 = 1, x1 = -1, y0 = 1, y1 = -1, nah = false; k.updateMatrixWorld();
     for (const q of this.U) for (const x of [q.l, q.r]) { _p.set(x, q.y, 0, 1).applyMatrix4(this.netz.matrixWorld).applyMatrix4(k.matrixWorldInverse).applyMatrix4(k.projectionMatrix); if (_p.w < 0.1) { nah = true; continue; } const a = _p.x / _p.w, b = _p.y / _p.w; x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); }
     if (nah) { x0 = y0 = -1; x1 = y1 = 1; } x0 = Math.max(-1, x0 - 0.02); x1 = Math.min(1, x1 + 0.02); y0 = Math.max(-1, y0 - 0.02); y1 = Math.min(1, y1 + 0.02); if (x0 >= x1 || y0 >= y1) return;
     const b = Math.max(64, Math.round(W * T.r)), h = Math.max(64, Math.round(H * T.r)); if (!this.ziel) { this.ziel = new THREE.WebGLRenderTarget(b, h, { type: THREE.HalfFloatType, samples: T.m }); this.ziel.texture.generateMipmaps = false; } else if (this.ziel.width !== b || this.ziel.height !== h) this.ziel.setSize(b, h);
-    const s = l.z >= 0 ? -1 : 1, n = _n.set(0, 0, s).transformDirection(this.netz.matrixWorld); E.u.uEbene.value.set(n.x, n.y, n.z, -(n.x * ORT[0] + n.z * ORT[2]) + 0.01);
+    const s = l.z >= 0 ? -1 : 1, n = _n.set(0, 0, s).applyQuaternion(this.netz.quaternion); E.u.uEbene.value.set(n.x, n.y, n.z, -(n.x * A.ort[0] + n.z * A.ort[2]) + 0.01);
     const alt = renderer.getRenderTarget(), auto = renderer.autoClear, sch = renderer.shadowMap.enabled; renderer.shadowMap.enabled = false; renderer.autoClear = true;
     const z = this.ziel; z.scissorTest = true; z.scissor.set(Math.floor((x0 + 1) / 2 * b), Math.floor((y0 + 1) / 2 * h), Math.ceil((x1 - x0) / 2 * b) + 1, Math.ceil((y1 - y0) / 2 * h) + 1);
     renderer.setRenderTarget(z); renderer.render(E.scene, k); renderer.setRenderTarget(alt); renderer.autoClear = auto; renderer.shadowMap.enabled = sch; u.uBild.value = z.texture;
   }
   // jump ahead, for pictures
-  vor(sek, k) { this.offen = true; this.auf = 1; if (!this.echo) this.echo = new Echo(ORT, DREH); this.u.uZeit.value = sek; for (let t = 0; t < sek; t += 0.1) this.echo.schritt(0.1, k.position, true, false); }
+  vor(sek, k) { this.offen = true; this.auf = 1; this._echo(); this.u.uZeit.value = sek; for (let t = 0; t < sek; t += 0.1) this.echo.schritt(0.1, k.position, true, false); }
   // nobody walks through: keeps the player's feet out of the opening
-  halte(k) { if (this.auf < 0.3) return; const l = this.lokal(k); if (l.y > HOCH || Math.abs(l.x) > 2.6 || Math.abs(l.z) > 0.7) return; l.z = l.z >= 0 ? 0.7 : -0.7; this.netz.localToWorld(l); k.x = l.x; k.z = l.z; }
+  halte(k) { if (this.auf < 0.3 || this.art.stadt) return; const l = this.lokal(k); if (l.y > HOCH || Math.abs(l.x) > 2.6 || Math.abs(l.z) > 0.7) return; l.z = l.z >= 0 ? 0.7 : -0.7; this.netz.localToWorld(l); k.x = l.x; k.z = l.z; }
 }
 const _v = new THREE.Vector3(), _n = new THREE.Vector3(), _p = new THREE.Vector4();

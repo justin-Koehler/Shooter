@@ -4,6 +4,9 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Großer Riss in Ground Zero** (Justin, 21:37): hinter dem Kristall, darin die Ruinenstadt, eine zweite Hochbahn und ein verwüsteter Zug mit einem Kind am Fenster (`GROSS` in `dimensionsriss.js`, `EchoStadt` in `echo.js`)
+- **Reality Pulse** (Justin, 21:37): Eine Welle läuft durch die Stadt und zeigt für Sekunden das andere Brooklyn mit seinen Menschen (`weltpuls.js`)
+- Kraftwerksdampf in vier Ebenen, violett am beschädigten Turm, auch außerhalb der goldenen Stunde
 - **Der Dimensionsriss** in der Fulton Avenue (Justin, 21:37): Die Straße reißt auf wie eine Comicseite, dahinter das zweite Brooklyn bei Nacht und Regen, die Sicht folgt dem Spieler. Ein Mädchen schreibt mit Kreide „CAN YOU SEE ME?“. Erscheint in der freien Stadt nach Mission 02 (`dimensionsriss.js`, `echo.js`)
 - **Brooklyn Alive, zweites Paket**: Wetter und Tageszeiten auf der großen Karte zwischen den Missionen (`tageszeit.js`), Nacht mit Laternen und Fenstern, Nebel, Pfützen, Herbstlaub
 - **Brooklyn Alive, erstes Paket**: gemalter, windabhängiger Dampf am Kraftwerk statt Kugeln (`wolkendampf.js`), Dunst mit klarem Vordergrund und kühler Skyline, Ruß, Regenspuren und Moos an allen Fassaden, Ground Zero mit Goldadern, leuchtenden Fenstern und gezeichneten Flächen (`viertelton.js`, `nullstaub.js`)

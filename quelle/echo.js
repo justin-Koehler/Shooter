@@ -89,6 +89,8 @@ const rohr = (f, P, col, st, n = 10) => f.haut(P.map(([x, y, z, a, b = a]) => Ar
 const kasten = (f, x, y, z, w, h, d, col, st) => { const [a, b, c, e, g, i] = [x - w / 2, x + w / 2, y, y + h, z - d / 2, z + d / 2];
   f.quad([a, c, i], [b, c, i], [b, e, i], [a, e, i], col, st, [0, 0, 1]); f.quad([a, c, g], [b, c, g], [b, e, g], [a, e, g], col, st, [0, 0, -1]); f.quad([a, c, g], [a, c, i], [a, e, i], [a, e, g], col, st, [-1, 0, 0]); f.quad([b, c, g], [b, c, i], [b, e, i], [b, e, g], col, st, [1, 0, 0]); f.quad([a, e, g], [b, e, g], [b, e, i], [a, e, i], col, st, [0, 1, 0]); };
 const GELB = F('#f2b321'), GELB2 = F('#c98412'), HAUT = F('#e9ac84'), HAAR = F('#3a1d16'), ROT = F('#c5392e'), GLUT = [1, 0.55, 0.17];
+function mensch(f, x, z, h, c) { rohr(f, [[x, h * 0.86, z, 0.06], [x, h * 0.83, z, 0.21, 0.14], [x, h * 0.6, z, 0.2, 0.15], [x, h * 0.3, z, 0.25, 0.2], [x, h * 0.22, z, 0.24, 0.19]], c, E.leute); for (const s of [-1, 1]) rohr(f, [[x + 0.09 * s, h * 0.3, z, 0.07], [x + 0.1 * s, 0, z, 0.06]], F('#20262c'), E.leute, 6); kugel(f, x, h * 0.94, z, 0.1, 0.13, 0.11, F('#8a6a58'), E.leute, 10); kugel(f, x, h * 0.97, z - 0.02, 0.12, 0.13, 0.12, c, E.leute, 10); }
+export const figur = (f) => mensch(f, 0, 0, 1.75, F('#4a6a72'));   // a grown-up, for weltpuls.js
 const laterne = (f, x, y, z, s = 1, st = E.gold) => { kasten(f, x, y, z, 0.2 * s, 0.04 * s, 0.2 * s, F('#1c2024'), E.stoff); kasten(f, x, y + 0.05 * s, z, 0.13 * s, 0.2 * s, 0.13 * s, GLUT, st); kasten(f, x, y + 0.26 * s, z, 0.2 * s, 0.05 * s, 0.2 * s, F('#1c2024'), E.stoff); };
 
 // a girl of about seven in a yellow raincoat; she looks along +z, towards us
@@ -161,7 +163,7 @@ export class Echo {
     laterne(f, 1.45, 0, -3.95, 1.35); w(1.45, 0.45, -3.7, 1.5, 0);   // hers
     // survivors stand in the street and look this way
     const P = [[-3.4, -11, 1], [-2.3, -12.4, 0], [3.6, -13, 1], [4.6, -12.2, 0], [0.6, -19, 1], [-6.4, -21, 1], [-5.4, -22, 0], [7.4, -24, 1], [1.8, -20, 0]]; let i = 1;
-    for (const [x, z, l] of P) { const h = 1.55 + r() * 0.3, c = F(['#33424a', '#4a3a3c', '#3c4638', '#2f3a52'][Math.floor(r() * 4)]); rohr(f, [[x, h * 0.86, z, 0.06], [x, h * 0.83, z, 0.21, 0.14], [x, h * 0.6, z, 0.2, 0.15], [x, h * 0.3, z, 0.25, 0.2], [x, h * 0.22, z, 0.24, 0.19]], c, E.leute); for (const s of [-1, 1]) rohr(f, [[x + 0.09 * s, h * 0.3, z, 0.07], [x + 0.1 * s, 0, z, 0.06]], F('#20262c'), E.leute, 6); kugel(f, x, h * 0.94, z, 0.1, 0.13, 0.11, F('#8a6a58'), E.leute, 10); kugel(f, x, h * 0.97, z - 0.02, 0.12, 0.13, 0.12, c, E.leute, 10);
+    for (const [x, z, l] of P) { const h = 1.55 + r() * 0.3, c = F(['#33424a', '#4a3a3c', '#3c4638', '#2f3a52'][Math.floor(r() * 4)]); mensch(f, x, z, h, c);
       if (l) { rohr(f, [[x + 0.24, h * 0.8, z + 0.02, 0.05], [x + 0.32, h * 0.62, z + 0.18, 0.045]], c, E.leute, 6); laterne(f, x + 0.34, h * 0.42, z + 0.24, 1.1, E.laterne); if (i < LICHT_N) w(x + 0.34, h * 0.5, z + 0.5, 1.0, i++); } }
     // a car of the elevated line lies across the road, one window still lit
     f.mit(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0.16, 0.5, 0.2, 'YXZ')).setPosition(5.6, 0.5, -29), () => { kasten(f, 0, 0, 0, 3, 2.9, 13, F('#5d7a7c'), S.lack); kasten(f, 0, 0.75, 0, 3.04, 0.22, 13.04, F('#8a4038'), S.lack); for (let k = -5; k <= 5; k += 2) for (const s of [-1, 1]) kasten(f, 1.5 * s, 1.35, k, 0.05, 0.95, 1.35, k === 1 ? GLUT : F('#0a1216'), k === 1 ? E.gold : S.lack); kasten(f, 0, 1.2, 6.5, 0.8, 1.3, 0.05, F('#0a1216'), S.lack); });
@@ -187,4 +189,36 @@ export class Echo {
     const n = this.kind.netz; n.position.set(this.kx, 0, this.kz); n.rotation.y = THREE.MathUtils.clamp((this.kx - vx) / Math.max(dt, 0.001) * 0.2, -0.4, 0.4); const b = _a.copy(k); this.g.worldToLocal(b); b.sub(n.position); const e = z * z * (3 - 2 * z), auf = Math.sin(this.uhr * 0.45) > 0.9 && schaut;   // now and then she looks up while she writes
     this.kind.schritt(this.uhr, 1 - e, z > 0 ? null : [hx - this.kx, hz - this.kz + (ab ? 0.02 : 0)], z > 0.2 || auf ? b.toArray() : null, Math.max(0, (z - 0.5) * 2));
   }
+}
+
+// the other Brooklyn as a whole city, for the big tear in Ground Zero: ruins to the horizon, lights of the survivors, and the elevated line that
+// runs out of our world into this one. Its train comes on, wrecked and overgrown; one window is lit, and a child stands in it.
+export class EchoStadt {
+  constructor(ort, dreh) {
+    const s = this.scene = new THREE.Scene(), mond = new THREE.Vector3(-0.13, 0.2, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), dreh).normalize(), L = Array.from({ length: LICHT_N }, () => new THREE.Vector4());
+    this.u = { uZeit: { value: 0 }, uBlitz: { value: 0 }, uEbene: { value: new THREE.Vector4() }, uMond: { value: mond }, uL: { value: L }, uZurueck: { value: new THREE.Matrix4() } };
+    this.mat = stoff(this.u); this.haeuser = new THREE.Group(); s.add(this.haeuser); const h = new THREE.Mesh(new THREE.SphereGeometry(200, 24, 16), himmel(this.u)); h.frustumCulled = false; h.renderOrder = -10; s.add(h);
+    const g = this.g = new THREE.Group(); g.position.set(...ort); g.rotation.y = dreh; s.add(g); g.updateMatrixWorld(); this.u.uZurueck.value.copy(g.matrixWorld).invert();
+    const b = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400).rotateX(-Math.PI / 2), boden(this.u)); b.position.y = 1.4; g.add(b); for (const m of [this.mat, b.material]) m.fragmentShader = m.fragmentShader.replace('d * 0.008', 'd * 0.0022').replace('0.00014 *', '0.000022 *');   // a whole city: clearer near, veiled far
+    const f = new Form(), r = lcg(204), teal = ['#3c5356', '#4a4648', '#5a4a44', '#39474f'];
+    // streets of broken houses on both sides, towers behind them; bricks in the usual size are too small to read here, so floors carry the drawing
+    for (let i = 0; i < 74; i++) { const z = -26 - Math.pow(r(), 1.3) * 420, sei = r() < 0.5 ? -1 : 1, x = sei * (15 + r() * (26 - z * 0.42)), w = 11 + r() * 13, d = 11 + r() * 12, hh = (12 + r() * 26) * (r() < 0.16 ? 2.7 : 1), c = F(teal[i % 4]); if (Math.abs(x) < 11 + w / 2) continue;
+      f.mit(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler((r() - 0.5) * 0.1, (r() - 0.5) * 0.5, (r() - 0.5) * (r() < 0.2 ? 0.55 : 0.07))).setPosition(x, 1, z), () => { let y = 0; const n = 2 + Math.floor(r() * 3); for (let k = 0; k < n; k++) { const q = hh / n * (0.75 + r() * 0.5), e = 1 - k * 0.14 * r(); kasten(f, (r() - 0.5) * k * 1.6, y, 0, w * e, q, d * e, c, E.stoff); y += q; }
+        for (let a = 0; a < 5; a++) kasten(f, (r() - 0.5) * w, y - 1.5, (r() - 0.5) * d, w * (0.1 + 0.2 * r()), 1.5 + r() * 6, d * 0.12, c, E.stoff);
+        for (let y2 = 2.6; y2 < hh * 0.9; y2 += 3.4) for (let a = -w / 2 + 1.6; a < w / 2 - 1; a += 2.6) { const l = r(); if (l < 0.2) continue; kasten(f, a, y2, d / 2 + 0.03, 1.25, 1.8, 0.12, l > 0.955 ? GLUT : F('#0b1a20'), l > 0.955 ? E.gold : E.stoff); if (z > -160 && r() < 0.5) kasten(f, sei * -(w / 2 + 0.03), y2, a * d / w, 0.12, 1.8, 1.25, l > 0.94 ? GLUT : F('#0b1a20'), l > 0.94 ? E.gold : E.stoff); } }); }
+    // the line through the middle: from the mouth of the tear into the depth
+    const eisen = F('#2f6d70'), rost = F('#6b3b2c'); for (let z = 0; z > -420; z -= 14) { const fehlt = z < -118 && z > -150; for (const x of [-4.4, 4.4]) { kasten(f, x, 0, z - 7, 1.1, 21, 1.1, eisen, E.stoff); f.quad([x, 14, z - 6.4], [x, 21, z - 6.4], [x * 0.35, 21, z - 6.4], [x * 0.35, 20, z - 6.4], eisen, E.stoff, [0, 0, 1]); } if (!fehlt) { kasten(f, 0, 21, z - 7, 10.4, 1.2, 14.02, eisen, E.stoff); for (const x of [-5, 5]) kasten(f, x, 22.2, z - 7, 0.25, 1.3, 14.02, rost, E.stoff); for (const x of [-1.4, 1.4]) kasten(f, x, 22.2, z - 7, 0.2, 0.2, 14.02, F('#9ab0ac'), E.stoff); } else kasten(f, 1.5, 17, z - 5, 9, 1.1, 9, rost, E.stoff); }
+    // people with lanterns under it
+    for (let i = 0; i < 16; i++) { const x = (r() < 0.5 ? -1 : 1) * (5.6 + r() * 5), z = -9 - r() * 40; mensch(f, x, z, 1.7, F('#33424a')); if (i % 2) laterne(f, x + 0.4, 1.0, z + 0.2, 1.5, E.gold); }
+    const m = new THREE.Mesh(f.geometrie(), this.mat); m.frustumCulled = false; g.add(m); m.position.y = 1.4;
+    [[-7, -14], [7, -22], [-8, -34], [6, -44]].forEach(([x, z], i) => { const p = new THREE.Vector3(x, 3, z).applyMatrix4(g.matrixWorld); L[i].set(p.x, p.y, p.z, 2.6); });
+    // the train
+    const t = new Form(), lack = F('#7d8f8c'), moos = F('#2f5a34'); for (let k = 0; k < 4; k++) { const z = -k * 16.6; t.mit(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0, k === 2 ? 0.05 : -0.02, k === 1 ? 0.07 : -0.03)).setPosition(0, 0.5, z), () => { kasten(t, 0, 0, -8, 3.1, 1.3, 16, lack, E.stoff); kasten(t, 0, 2.35, -8, 3.1, 0.75, 16, lack, E.stoff); kasten(t, 0, 0.55, -8, 3.14, 0.2, 16.02, rost, E.stoff); kasten(t, 0.35, 3.1, -9, 2.2, 0.28, 10, moos, E.stoff);
+      for (let a = 0; a < 8; a++) { kasten(t, -1.5, 1.3, -0.5 - a * 2.14, 0.12, 1.05, 0.5, lack, E.stoff); kasten(t, 1.5, 1.3, -0.5 - a * 2.14, 0.12, 1.05, 0.5, lack, E.stoff); if (r() < 0.6) kasten(t, r() < 0.5 ? -1.58 : 1.58, 0.4 + r(), -1.5 - a * 2, 0.1, 1.2 + r() * 1.4, 0.5, moos, E.stoff); }
+      if (!k) { kasten(t, 0, 1.3, -0.1, 3.1, 1.05, 0.12, F('#0b1a20'), E.stoff); kasten(t, 0.75, 1.32, 0.0, 1.15, 0.98, 0.08, GLUT, E.gold); kugel(t, 0.75, 1.92, 0.08, 0.17, 0.2, 0.1, F('#120d10'), E.stoff, 12); rohr(t, [[0.75, 1.76, 0.08, 0.06, 0.05], [0.75, 1.66, 0.08, 0.2, 0.06], [0.75, 1.32, 0.08, 0.24, 0.07]], F('#120d10'), E.stoff, 10); kasten(t, 0, -0.5, -0.1, 2.9, 0.5, 0.3, rost, E.stoff); } }); }
+    this.zug = new THREE.Mesh(t.geometrie(), this.mat); this.zug.frustumCulled = false; this.zug.position.set(0, 23.9, -100); g.add(this.zug); this.uhr = 0; this.blitzIn = 4; this.regen = { instanceCount: 0 };
+  }
+  nimm() { return 0; }
+  schritt(dt, k, schaut, blitze = true) { this.uhr += dt; this.u.uZeit.value = this.uhr; const u = this.u; u.uBlitz.value = Math.max(0, u.uBlitz.value - dt * 2.4); if ((this.blitzIn -= dt) < 0) { this.blitzIn = 5 + 8 * Math.random(); u.uBlitz.value = blitze ? 0.9 : 0.15; }
+    const t = this.uhr % 64, a = Math.min(1, t / 24), e = 1 - (1 - a) * (1 - a); this.zug.position.z = t < 44 ? -118 + 106 * e : -12 - (t - 44) * (t - 44) * 0.9; }   // it comes to the edge of our world, waits, and rolls back into the dark
 }
