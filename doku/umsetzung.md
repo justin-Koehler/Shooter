@@ -130,3 +130,13 @@ P1: Fracture-Klang (`quelle/fractureklang.js`: Bett, Glas, Impulse, kurz die nor
 - Schwungräder: Antrieb nach 45 m über 10 m/s, Einschlag nach einer Ramme oder einem geladenen Schlag aus dem Lauf, Trägheit nach 45 abgefangenem Schaden hinter einer Bremsung ab 8 m/s.
 - Das Seil greift Hakenösen (`haken` aus `brooklynplan.js`) zuerst, sonst jede feste Fläche über Augenhöhe unter dem Fadenkreuz.
 - Offen: Der Schild schützt bisher nur Ballast selbst (Verbündete erst mit Koop). Halten oder Umschalten des Seils ist nicht einstellbar. Startwerte, noch nicht von Menschen ausbalanciert.
+
+## Zwischensequenzen (doku/zwischensequenzen.md)
+
+**Umgesetzter Stand · 30.12.2026.** Regie `quelle/szenenregie.js` (Kamera, Untertitel, Musik, Überspringen, Wiederherstellen), Zeit und Prüfregeln `quelle/szene.js`, Comicseite `szenencomic.js`, Figuren mit Mimik `szenenfigur.js`, Teile `szenenteile.js`; Tests `tests/szene.test.mjs`.
+
+- The City That Broke (91 s): nur beim allerersten Start, folgt der Musik. Danach wie bisher das kurze Intro.
+- Der verweigerte Befehl (38 s): ersetzt in Lockdown die drei Funksprüche vor der Bodega. Das Gebäude ist im ersten Stock aufgerissen und brennt.
+- Goliath (17 s): startet in Lockdown, sobald der Spieler die Arena betritt; die ersten 4,6 s behält er die Kontrolle. Nach einer Niederlage nur die letzten 4 s.
+- Der gezeichnete Look (`bild.wirkung.zeichnung`) braucht die Nachbearbeitung. Auf der niedrigsten Stufe bleiben Comicrahmen und Schrift, die Konturen und Raster fehlen.
+- Offen: Stimmen für die Sätze der neuen Szenen, der letzte Bossangriff auf der persönlichen Comicseite, Szenen 03 bis 05, 07, 08 und die Infinity-Kurzszenen. Bildrate auf echten Geräten nicht gemessen, noch von keinem Menschen angesehen.

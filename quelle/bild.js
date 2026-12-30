@@ -299,7 +299,7 @@ export class Bild {
     if (this.bloom) this.bloom.threshold = 1.15 + 0.75 * w.tag;
     w.treffer = Math.max(0, w.treffer - dt * 2.2);
     // lowest level: no picture pass, so a drawn moment gets only firmer tones, by the browser
-    const zf = this.schliff || w.zeichnung < 0.02 ? '' : `contrast(${(1 + 0.4 * w.zeichnung).toFixed(2)}) saturate(${(1 + 0.3 * w.zeichnung).toFixed(2)})`; if (zf !== this.zf) { this.zf = zf; this.r.domElement.style.filter = zf; }
+    const zf = this.schliff || w.zeichnung < 0.02 ? '' : `contrast(${(1 + 0.12 * w.zeichnung).toFixed(2)}) saturate(${(1 + 0.12 * w.zeichnung).toFixed(2)})`; if (zf !== this.zf) { this.zf = zf; this.r.domElement.style.filter = zf; }
     if (this.schliff) {
       const u = this.schliff.uniforms;
       u.uZeichnung.value = w.zeichnung; { const q = Math.max(1, window.innerHeight * this.r.getPixelRatio() / 900); u.uPunkt.value.set(q / (window.innerWidth * this.r.getPixelRatio()), q / (window.innerHeight * this.r.getPixelRatio())); } u.uZeit.value += dt; u.uTreffer.value = Math.min(1, w.treffer); u.uNot.value = w.not; u.uStimmung.value = w.stimmung;
