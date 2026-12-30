@@ -11,7 +11,7 @@ export const BEWOHNER = [
   { id: 'maya', name: 'Maya Reed', rolle: 'Reporter chasing HELIOS secrets.', ort: 'platz' },
   { id: 'theo', name: 'Theo', rolle: 'Kid who thinks Patch is his best friend.', ort: 'station' },
   { id: 'pickles', name: 'Mr. Pickles', rolle: 'Fat orange cat, blue collar. Missing at first.', ort: 'depot' },
-  { id: 'ruiz', name: 'Captain Ruiz', rolle: 'Fire captain, leads the rescue teams. Was Funke’s captain at Engine 9.', ort: 'station' },
+  { id: 'ruiz', name: 'Captain Ruiz', rolle: 'Fire captain, leads the rescue teams. Was Funke’s captain at Fire Station 9.', ort: 'station' },
   { id: 'nina', name: 'Nina', rolle: 'Street artist. Her mural grows after missions 3, 5, 8, 12 and the finale.', ort: 'hochbahn' },
 ];
 
@@ -46,7 +46,7 @@ export const GESCHICHTEN = [
     fund: ['Funke’s locker in Station 9', 'Inside: a fire report, Red Hook, marked "ORDER: DO NOT ENTER"', 'A child’s drawing of a house'],
     ende: 'The house Funke did not enter. Later Rosie says the family got out through the back. Funke sits down.' },
   { id: 'bodega_kasse', titel: 'Open Tab', ebene: 2, ort: 'bodega',
-    fund: ['Notebook behind the bodega counter: names and what they owe', 'Last entry Oct 17: "Engine 9 – coffee x6 – pay later"'],
+    fund: ['Notebook behind the bodega counter: names and what they owe', 'Last entry Oct 17: "Station 9 FD – coffee x6 – pay later"'],
     ende: 'Mr. Alvarez crosses it out when the bodega reopens. "Paid."' },
 ];
 
@@ -118,7 +118,7 @@ export const EASTER_EGGS = [
   'GoodBoy Home robot dog wags its tail at Patch.',
   'Space Janitor III poster: the janitor looks a lot like Patch.',
   'Radio in the depot only plays DJ Orbit, at full volume.',
-  'Engine 9 locker room: a sign "Funke, raus da!" taped to the pole.',
+  'Fire Station 9 locker room: a sign "Funke, raus da!" taped to the pole.',
   'Pigeon statue for "Attack of the Giant Pigeon". Real pigeons sit on it.',
   'Elevator music in the station elevator is the PANTHEON theme played on a kazoo.',
   'RUSH van with sat-nav still saying "Recalculating..." since October.',

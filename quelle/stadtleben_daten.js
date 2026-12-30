@@ -64,7 +64,7 @@ export const PLAKATE = [
   { marke: 'nimbus', text: 'Introducing Nimbus 16. Now available in a slightly different blue.', ort: 'hochbahn' },
   { marke: 'nimbus', text: 'NIMBUS. Closer than ever.', nach: 'No signal since 18:42', ort: 'station' },
   { marke: 'brickbean', text: 'BRICK & BEAN. Built for mornings.', ort: 'bodega' },
-  { marke: 'brickbean', text: 'First responders drink free. Thank you, Engine 9.', ort: 'platz' },
+  { marke: 'brickbean', text: 'First responders drink free. Thank you, Station 9.', ort: 'platz' },
   { marke: 'motorhead', text: 'MOTORHEAD. We fix your mistakes.', nach: 'Fix this one.', ort: 'depot' },
   { marke: 'rush', text: 'RUSH. Yesterday would be better.', ort: 'hochbahn' },
   { marke: 'rush', text: 'Delivered before you order.', ort: 'depot' },
@@ -92,7 +92,7 @@ export const PLAKATE = [
   { marke: null, text: 'AEGIS NOTICE: Quarantine Zone B. Report all anomalies.', ort: 'platz', ab: 2 },
   { marke: null, text: 'AEGIS NOTICE: Curfew 19:00. Contamination checks in effect.', nach: 'They shoot people.', ort: 'bodega', ab: 2 },
   { marke: null, text: 'Station 9. Food. Water. Doctor. No questions.', ort: 'station', ab: 2 },
-  { marke: null, text: 'FDNY Engine 9. Open house every Saturday.', nach: 'Still open.', ort: 'station' },
+  { marke: null, text: 'FDNY Fire Station 9. Open house every Saturday.', nach: 'Still open.', ort: 'station' },
   { marke: null, text: 'Lost: one wedding ring. Rooftop, Fulton St. Please.', ort: 'hochbahn', ebene: 2 },
   { marke: null, text: 'Free Wi-Fi. Password: notgold', ort: 'depot' },
 ];
@@ -100,7 +100,7 @@ export const PLAKATE = [
 // 15 Veranstaltungsplakate. Die Fracture war am 17.10.2034, 18:42 Uhr. "nachgeholt" = kann später stattfinden.
 export const VERANSTALTUNGEN = [
   { titel: 'Brooklyn Street Festival', datum: '2034-10-19', ort: 'Brooklyn', plakat: 'Music. Food. Neighbors. Oct 19, all day.', nachgeholt: true },
-  { titel: 'Brooklyn Street Festival', datum: '2034-10-19', ort: 'Brooklyn', plakat: 'Line-up: The Rattlers, DJ Orbit, Engine 9 Brass Band.' },
+  { titel: 'Brooklyn Street Festival', datum: '2034-10-19', ort: 'Brooklyn', plakat: 'Line-up: The Rattlers, DJ Orbit, Station 9 Brass Band.' },
   { titel: 'The Last Performance', datum: '2034-10-17', ort: 'Broadway', plakat: 'One night only. Curtain 18:30.' },
   { titel: 'HELIOS Tomorrow Expo', datum: '2034-10-18', ort: 'Manhattan', plakat: 'See what comes next. Free entry.' },
   { titel: 'Midnight Madness Basketball', datum: '2034-10-22', ort: 'Brooklyn', plakat: 'Brawlers vs Meteors. Tip-off midnight.' },
@@ -110,7 +110,7 @@ export const VERANSTALTUNGEN = [
   { titel: 'Wave 44 Halloween Special', datum: '2034-10-31', ort: 'Radiostation', plakat: 'Benny reads ghost stories. Live.' },
   { titel: 'Future Robotics Convention', datum: '2034-11-12', ort: 'Roosevelt Island', plakat: 'Meet the robots of tomorrow. GoodBoy booth 11.' },
   { titel: 'Bodega Anniversary', datum: '2034-10-20', ort: 'Brooklyn', plakat: "Alvarez Bodega turns 30! Free coffee. Probably." },
-  { titel: 'Engine 9 Pancake Breakfast', datum: '2034-10-21', ort: 'Brooklyn', plakat: 'Firefighters cook. You eat. Donations welcome.' },
+  { titel: 'Fire Station 9 Pancake Breakfast', datum: '2034-10-21', ort: 'Brooklyn', plakat: 'Firefighters cook. You eat. Donations welcome.' },
   { titel: 'Atlas Monument Opening', datum: '2034-10-16', ort: 'Manhattan', plakat: 'The mayor opens the Atlas Monument. 11:00.' },
   { titel: 'Brooklyn Kids Art Day', datum: '2034-10-18', ort: 'Brooklyn', plakat: 'Paint the wall with Nina! Bring your own colors.' },
   { titel: 'Underground Street Festival', datum: 'später', ort: 'Brooklyn', plakat: 'WE ARE STILL HERE. Street Festival, finally.', ab: 8 },
@@ -154,7 +154,7 @@ export const ZEITUNGEN = [
   { blatt: 'pulse', datum: '2034-10-17', titel: 'Today the future begins' },
   { blatt: 'pulse', datum: '2034-10-18', titel: 'No regular edition' },
   { blatt: 'pulse', datum: 'Notausgabe', titel: 'NEW YORK IS STILL HERE' },
-  { blatt: 'underground', datum: 'nach Mission 2', ab: 2, titel: 'Firefighter from Engine 9 becomes a folk hero',
+  { blatt: 'underground', datum: 'nach Mission 2', ab: 2, titel: 'Firefighter from Fire Station 9 becomes a folk hero',
     weitere: ['Unknown man saves twelve people with his bare hands', 'Who is the little robot of Station 9?', 'Brooklyn Bridge finally open again'] },
 ];
 

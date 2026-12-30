@@ -10,7 +10,9 @@
 | [Kampagne mit Funke](story/genesis-kampagne-funke.md) | Justins ausführliche Kampagne vom 30.12.2026 mit Funke statt Ricochet, Designvorschlag |
 | [Spieldesign](spieldesign.md) | Justins Gameplay- und Game-Design im Wortlaut, mit Hinweis auf Funke statt Ricochet |
 | [Stadtleben](stadtleben.md) | Justins Entwurf zu Marken, Medien und versteckten Geschichten im Wortlaut; Brooklyn-Daten in quelle/stadtleben_*.js |
-| [Helden](helden.md) | Justins Heldenbiografien im Wortlaut (Ricochet-Teil unverändert, Entscheidung zu Funke offen) |
+| [Helden](helden.md) | Justins Heldenbiografien im Wortlaut (Funke = Jonas Keller ersetzt Ricochet, Ricochet als Archiv) |
+| [Spielgefühl und Oberfläche](spielgefuehl-und-oberflaeche.md) | Justins Konzept zu Movement, Treffergefühl, Sound, Menü, HUD im Wortlaut |
+| [Prioritäten](prioritaeten.md) | Justins Spielspaß-Systeme, Entwicklermodus und Prioritäten im Wortlaut |
 | [Fahrplan](fahrplan.md) | Reihenfolge, Prüfungen und Fortschrittsfelder |
 | [Technischer Plan](plan.md) | Module, Zustände, Daten und technische Abnahme |
 | [Gestaltung](entwurf.md) | Bildsprache, Stadt und Spielgefühl |

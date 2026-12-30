@@ -1,6 +1,6 @@
 # PANTHEON – Unsere drei Helden
 
-> **Hinweis (30.12.2026):** Dieses Dokument ist Justins Entwurf im Wortlaut. Seither gilt: Statt Ricochet ist der überarbeitete **Funke** spielbar, der Feuerwehrmann Jonas mit Sturmgewehr und Axt. Ob Ethans Biografie (Schwester Sophie, Queens, AEGIS) auf Funke übergeht, ist noch offen; der Ricochet-Teil steht deshalb unverändert hier. **Ballast und Patch** sind als spielbare Helden vorerst pausiert, in der Geschichte bleiben sie mit diesen Biografien erhalten. Die Kampagne dazu steht in [story/genesis-kampagne-funke.md](story/genesis-kampagne-funke.md).
+> **Hinweis (30.12.2026):** Dieses Dokument ist Justins Entwurf im Wortlaut. Seither gilt, von Justin entschieden: **Funke ersetzt Ricochet endgültig.** Funke ist Jonas Keller, Feuerwehrmann der Fire Station 9 in Brooklyn; Ricochets Eigenheiten, seine Schwester Sophie, ONE LAST DELIVERY und seine Beziehungen gehen auf ihn über (Abschnitt 01 – FUNKE). Der Ricochet-Abschnitt bleibt als Archiv stehen. **Ballast und Patch** sind als spielbare Helden vorerst pausiert, in der Geschichte bleiben sie mit diesen Biografien erhalten. Die Kampagne dazu steht in [story/genesis-kampagne-funke.md](story/genesis-kampagne-funke.md).
 
 Ich möchte, dass unsere Helden auch außerhalb ihrer Fähigkeiten interessant sind. Jeder soll ein eigenes Leben vor der Fracture gehabt haben, mit Freunden, Familie, Lieblingsessen, schlechten Angewohnheiten, Ängsten und Geheimnissen.
 
@@ -10,7 +10,164 @@ Die folgenden Biografien und persönlichen Details würde ich für unsere bisher
 
 ---
 
-## 01 – RICOCHET
+## 01 – FUNKE
+
+> **Justin, 30.12.2026:** Funke ersetzt Ricochet endgültig. Dieser Abschnitt ist Justins Text im Wortlaut. Ricochets Abschnitt darunter bleibt als Archiv stehen; seine Eigenheiten, seine Schwester Sophie, die Nebenmission ONE LAST DELIVERY und seine Beziehungen zu Ballast und Patch gehen auf Funke über.
+
+Ja, ich würde Funke definitiv statt Ricochet nehmen. Er hat eine wesentlich stärkere eigene Identität und passt hervorragend zu unserer Geschichte.
+
+Die Kombination aus Feuerwehrmann, glühender Axt, Druckflaschen und kinetischen Querschlägern macht ihn außergewöhnlich.
+
+### FUNKE – Gott der Energie
+
+„Mein Job war schon immer, Menschen aus der Hölle zu holen.“
+
+| Eigenschaft | Information |
+|---|---|
+| Name | Jonas Keller |
+| Alter | 31 Jahre |
+| Herkunft | Brooklyn, New York |
+| Beruf | Feuerwehrmann |
+| Einheit | Fire Station 9 |
+| Rolle | Damage |
+| Domäne | Thermische und kinetische Energie |
+| Leben | 275 |
+| Schwierigkeit | ★☆☆☆☆ |
+| Meisterung | ★★★★☆ |
+
+### Seine Geschichte
+
+Jonas arbeitet seit über zehn Jahren bei der New Yorker Feuerwehr. Sein Vater war ebenfalls Feuerwehrmann und starb während eines Rettungseinsatzes.
+
+Nach der Fracture unterstützt Jonas mit seiner Einheit AEGIS bei Evakuierungen.
+
+Seine jüngere Schwester Sophie ist seit dem Zwischenfall verschwunden. Er hofft, durch seine Zusammenarbeit mit AEGIS Zugang zu den Vermisstenlisten zu erhalten.
+
+Während eines Einsatzes in Brooklyn erhält er den Befehl, ein Gebäude mit eingeschlossenen Zivilisten aufzugeben.
+
+Jonas widersetzt sich.
+
+Als das Gebäude einzustürzen beginnt, versucht er, eine schwere Stahltür mit seiner Feuerwehraxt aufzubrechen.
+
+Die Axt beginnt weiß zu glühen.
+
+Er absorbiert die Hitze des Feuers und verwandelt sie in kinetische Energie.
+
+Mit einem einzigen Schlag sprengt er die Tür auf.
+
+Funke wird geboren.
+
+### Aussehen
+
+* Dunkle, leicht zerzauste Haare.
+* Kurzer Bart.
+* Kleine Brandnarbe am Hals.
+* Dunkelblaue Feuerwehrjacke mit leuchtenden gelben Reflexstreifen.
+* Roter futuristischer Feuerwehrhelm mit der Nummer 9.
+* Schwarze Arbeitshandschuhe.
+* Massive Einsatzstiefel.
+* Zwei kleine Druckflaschen am Rücken.
+* Diagonal befestigte glühende Feuerwehraxt.
+* Cremeweißes Sturmgewehr mit sechs orangefarbenen Glutzellen.
+* Karabinerhaken und persönliche Ausrüstungsgegenstände am Gürtel.
+
+Seine Silhouette soll auch ohne Farben sofort als Feuerwehrmann erkennbar sein.
+
+### Fähigkeiten
+
+| Taste | Fähigkeit | Funktion |
+|---|---|---|
+| LMB | Glutgewehr | Vollautomatisches Sturmgewehr |
+| RMB | Präzisionsvisier | Klassisches Zielen |
+| Shift | Powerslide | Zwei Aufladungen |
+| E | Druckflasche | Explosion, Rückstoß und Sprung |
+| V | Feuerwehr-Axt | Schneller Nahkampfangriff |
+| V halten | Schmelzschlag | Aufgeladener Axtschlag |
+| R | Nachladen / Entlüften | Magazin wechseln und Hitze abbauen |
+| Q | Weißglut | Vollständige Energieüberladung |
+
+### Neue Kernmechanik – Hitze
+
+Hier würde ich Funke sogar noch interessanter machen.
+
+Sein Gewehr erzeugt bei jedem Schuss Hitze. Diese Hitze überträgt sich auf seine Feuerwehraxt.
+
+| Hitze | Auswirkung |
+|---|---|
+| 0–25 % | Normale Axt |
+| 25–50 % | Glühende Schneide |
+| 50–75 % | Verstärkter Nahkampfschaden |
+| 75–99 % | Axt erzeugt eine Feuerwelle |
+| 100 % | Gewehr muss entlüftet werden oder die Axt verbraucht die Hitze |
+
+Dadurch entsteht ein natürlicher Wechsel zwischen Fern- und Nahkampf.
+
+Du schießt ein Magazin leer, rutschst auf einen Gegner zu und entlädst die gesamte Hitze mit einem mächtigen Axtschlag. Anschließend ist dein Gewehr wieder abgekühlt.
+
+Anfänger können weiterhin einfach schießen und nachladen.
+
+### Awakening – WEISSGLUT
+
+Die sechs Glutzellen laden sich durch:
+
+* Direkte Treffer.
+* Querschläger.
+* Treffer während eines Slides.
+* Mehrfachtreffer mit Druckflaschen.
+* Erfolgreiche Hitzeentladung durch die Axt.
+
+Bei Aktivierung:
+
+* Die Reflexstreifen seiner Feuerwehrjacke leuchten weiß.
+* Sein Helmvisier klappt herunter.
+* Die Glutzellen öffnen sich.
+* Die Axt wird weißglühend.
+* Flammen treten aus den Kühlöffnungen der Waffe.
+
+Für acht Sekunden:
+
+* Unbegrenzte Munition.
+* Keine Überhitzung.
+* Erhöhte Feuerrate.
+* Drei Querschläger.
+* Jeder Axtschlag erzeugt eine Feuerwelle.
+
+„JETZT WIRD’S HEISS!“
+
+### Persönlichkeit
+
+Die meisten Eigenheiten von Ricochet würde ich übernehmen.
+
+* Sarkastischer Humor.
+* Basketballfan.
+* Liebt FIZZ! Mango.
+* Kann überraschend gut kochen.
+* Macht Witze in gefährlichen Situationen.
+* Kann schlecht um Hilfe bitten.
+* Hat einen enormen Beschützerinstinkt.
+* Kontrolliert beim Betreten von Gebäuden automatisch die Notausgänge.
+
+### Unser endgültiges Starttrio
+
+| | 🔴 Funke | 🟡 Ballast | 🟠 Patch |
+|---|---|---|---|
+| Beruf | Feuerwehrmann | U-Bahn-Fahrer | Wartungsroboter |
+| Rolle | Damage | Tank | Support |
+| Domäne | Energie | Bewegung | Konstruktion |
+| Waffe | Gewehr und Axt | Hydraulische Fäuste | Nagelpistole |
+| Ressource | Hitze | Momentum | Ersatzteile |
+| Ultimate | Weißglut | Entgleisung | Eigenbau |
+| Motivation | Schwester finden | Tochter retten | Menschen helfen |
+
+Was mir an dieser Kombination besonders gefällt: Alle drei waren bereits vor der Katastrophe dafür zuständig, die Stadt am Laufen zu halten und Menschen zu helfen.
+
+Ein Feuerwehrmann, ein U-Bahn-Fahrer und ein Wartungsroboter werden zu den neuen Göttern New Yorks.
+
+Das ist eine richtig starke Identität für PANTHEON. Gleichzeitig können wir viel von deinem bereits vorhandenen Funke-Code und seinen Modellen weiterverwenden.
+
+---
+
+## 01a – RICOCHET (Archiv, ersetzt durch Funke)
 
 ### Der Mann, der zum ersten Mal Nein sagte
 

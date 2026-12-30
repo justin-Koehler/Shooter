@@ -8,7 +8,7 @@
 
 Diese Fassung übernimmt Justins ausführliche Kampagne vom 30.12.2026 (Vorgeschichte, 16 Missionen, Bosse, drei Enden). Sie erweitert das [Missionsbuch](genesis-missionen.md) um Dialoge, Namen und Inszenierung. Zwei spätere Entscheidungen sind eingearbeitet:
 
-1. **Funke statt Ricochet.** Spielbar ist der überarbeitete Funke, der Feuerwehrmann Jonas Adler mit Sturmgewehr und Axt. Er übernimmt Ethan Coles Rolle, seinen Humor und seine Szenen.
+1. **Funke statt Ricochet (von Justin endgültig entschieden).** Spielbar ist Funke, der Feuerwehrmann Jonas Keller (31) von der Fire Station 9 in Brooklyn, mit Glutgewehr und glühender Feuerwehraxt. Er übernimmt Ethan Coles Rolle in der Kampagne, seine Eigenheiten und seine Schwester Sophie. Biografie und Fähigkeiten: [helden.md](../helden.md), Abschnitt 01 – FUNKE.
 2. **Ballast und Patch sind als spielbare Helden pausiert.** In der Geschichte bleiben beide vollständig erhalten. Welche Missionen ohne sie nicht spielbar sind, steht am Ende.
 
 **Leseschlüssel.** ⚠ markiert eine Stelle, an der die Übertragung von Ricochet auf Funke nicht sauber aufgeht. **(C)** markiert Ergänzungen, die nicht aus Justins Fassung stammen. Alles andere ist Justins Text, gekürzt und mit Funke statt Ethan. Spieltexte und Dialoge werden im Spiel englisch umgesetzt.
@@ -51,19 +51,20 @@ Angestrebte Spielzeit: 12–16 Stunden Hauptgeschichte, dazu optionale Missionen
 
 ## 3 · Funke statt Ricochet
 
-| Ethan Cole im Original | Jonas „Funke“ Adler in dieser Fassung |
+Justins Biografie vom 30.12. gilt (siehe [helden.md](../helden.md)). Für die Kampagne heißt das:
+
+| Ethan Cole im Original | Jonas „Funke“ Keller |
 |---|---|
-| Humorvoller AEGIS-Soldat aus Queens | Feuerwehrmann der Engine Company 9 in Brooklyn. Nach der Quarantäne wurde die Feuerwehr in der Zone AEGIS unterstellt. Jonas fährt als „Fire & Rescue“ in AEGIS-Weiß mit (C). |
-| Sturmgewehr | AEGIS gibt jedem Rettungstrupp ein Sturmgewehr gegen Hollow. Jonas mag es nicht und trägt es trotzdem. Die Axt ist seine alte Feuerwehraxt (C). |
-| Kennt Kontrollpunkte und Funkcodes | Kennt sie aus drei Monaten Einsätzen unter AEGIS. |
-| Kugel prallt an einer kinetischen Fläche ab, Ricochet erwacht | ⚠ Funkes Kraft ist nicht festgelegt. Vorschlag (C): Er reißt die Hand hoch, eine Feuerwand fängt die Salve ab, das Feuer verbrennt ihn nicht, die Axt beginnt zu glühen. |
-| Will die Folgen früherer Befehle wiedergutmachen | Vorschlag (C): Unter AEGIS hat er einmal gehorcht und ein brennendes Haus in Red Hook nicht betreten. Die Bodega ist das zweite Mal. |
-| Voss war sein Vorgesetzter | Vorschlag (C): Commander Marcus Voss war früher Bataillonschef der Feuerwehr und hat Jonas ausgebildet. Von ihm stammt der Satz „Funke, raus da!“. Ab der Befehlsverweigerung nennt er ihn nur noch „Adler“. |
-| Trockener Humor | Bleibt. Funke redet viel, bis jemand eingeklemmt ist. Dann redet er nur noch mit dem Eingeklemmten. |
+| AEGIS-Soldat aus Queens | Feuerwehrmann der Fire Station 9 in Brooklyn, seit über zehn Jahren bei der Feuerwehr. Sein Vater war auch Feuerwehrmann und starb im Einsatz. Nach der Fracture hilft seine Einheit AEGIS bei Evakuierungen. |
+| Sucht seine Schwester Sophie | Bleibt: Sophie ist seine jüngere Schwester und seit der Fracture verschwunden. Er arbeitet mit AEGIS, um an die Vermisstenlisten zu kommen. |
+| Kugel prallt an einer kinetischen Fläche ab, Ricochet erwacht | Er soll ein Gebäude mit eingeschlossenen Zivilisten aufgeben und widersetzt sich. Das Gebäude stürzt ein, er schlägt mit der Axt auf eine Stahltür, die Axt glüht weiß, er nimmt die Hitze des Feuers auf und sprengt die Tür mit einem Schlag auf. |
+| R-36 „Lucky“, Querschläger, Powerslide, Impulsgranate, BULLETSTORM | Glutgewehr mit sechs Glutzellen und Querschlägern, Powerslide, Druckflasche (Explosion, Rückstoß, Sprung), Axt und Schmelzschlag, Hitze als Ressource, Ultimate WEISSGLUT. |
+| Eigenheiten | Sarkastisch, Basketballfan, FIZZ! Mango, kocht gut, Witze in Gefahr, kann schlecht um Hilfe bitten, Beschützerinstinkt, prüft beim Betreten jedes Gebäudes die Notausgänge. |
+| Voss war sein Vorgesetzter | Voss leitet den AEGIS-Einsatz, dem Jonas' Einheit unterstellt ist. Vorschlag (C): Voss war früher Bataillonschef und hat mit Jonas' Vater gedient. Von ihm stammt der Satz „Funke, raus da!“. Ab der Befehlsverweigerung nennt er ihn nur noch „Keller“. |
 
-**Station 9 (C).** Die Zuflucht der Underground ist Jonas' alte Feuerwache. Sein Spind hängt noch an der Wand.
+**⚠ Zwei „Station 9“.** Justin nennt Jonas' Einheit „Fire Station 9“. Die Zuflucht der Underground ist laut Report die verlassene U-Bahn-Station 9 von ORBIT. Vorschlag (C): Beides liegt an derselben Kreuzung, der Keller der Feuerwache hat einen Durchgang zur Station. So kommt Jonas in Mission 02 nach Hause, und die Nummer 9 auf seinem Helm passt zum Hauptquartier. Muss Justin bestätigen.
 
-**Ein Satz, der sich wandelt (C).** „Funke, raus da!“ ist im Transporter ein Witz von Voss, in der Bodega eine Frage, die Jonas sich selbst stellt, in Mission 13 eine Entschuldigung und im Finale ein Abschied.
+**Ein Satz, der sich wandelt (C).** „Funke, raus da!“ ist im Transporter ein Witz von Voss, an der Stahltür eine Frage, die Jonas sich selbst stellt, in Mission 08 eine Entschuldigung und im Finale ein Abschied.
 
 ## 3b · Ballast und Patch (aus [helden.md](../helden.md))
 
@@ -71,7 +72,7 @@ Angestrebte Spielzeit: 12–16 Stunden Hauptgeschichte, dazu optionale Missionen
 
 **Patch · P.A.T.C.H. (PT-CH-0009)**, Wartungsroboter von ORBIT Robotics, aktiviert 2029. Sein Techniker Arthur Bennett gab ihm den Namen. Bei der Fracture wurde Arthur verschüttet, sein letzter Auftrag: „Hey, Kleiner. Reparier einfach alles, was du kannst.“ Thema: Menschlichkeit. Er entwickelt einen eigenen Willen (Mission 15).
 
-**Beziehungen mit Funke.** Ballast und Patch bleiben wie in helden.md: Ballast zeigt Patch, wie man kocht und tröstet, Patch überwacht Ballasts Herzfrequenz („Welches Werkzeug benötige ich dafür?“ – „Bleib einfach hier, Kleiner.“). ⚠ Die Duos „Ricochet und Ballast“ und „Ricochet und Patch“ übernehme ich erst, wenn Justin entschieden hat, ob Ethans Biografie auf Funke übergeht. Die Sätze passen aber fast wörtlich: Ballast misstraut Funke wegen der AEGIS-Uniform, Patch lernt von Funke Sarkasmus („Ich habe 384 Möglichkeiten berechnet.“ – „Das war rhetorisch.“ – „385.“).
+**Beziehungen mit Funke.** Ballast und Patch bleiben wie in helden.md: Ballast zeigt Patch, wie man kocht und tröstet, Patch überwacht Ballasts Herzfrequenz („Welches Werkzeug benötige ich dafür?“ – „Bleib einfach hier, Kleiner.“). Die Duos aus helden.md gehen auf Funke über. **Funke und Ballast:** Erst Misstrauen, weil Funke mit AEGIS gekommen ist; Funke hält Ballast für einen sturen Zivilisten, der zu viel riskiert. Daraus wird eine brüderliche Freundschaft („Hast du eigentlich jemals versucht, um eine Wand herumzugehen?“ – „Dauert zu lange.“). **Funke und Patch:** Patch lernt von Funke Sarkasmus („Ich habe 384 Möglichkeiten berechnet.“ – „Das war rhetorisch.“ – „385.“). Beide suchen jemanden: Funke seine Schwester, Ballast seine Tochter. Das verbindet sie ab Mission 04 (C).
 
 ## 3c · Persönliche Nebenmissionen und Station 9
 
@@ -79,9 +80,9 @@ Angestrebte Spielzeit: 12–16 Stunden Hauptgeschichte, dazu optionale Missionen
 |---|---|---|
 | THE LITTLE ENGINEER | Ballast | Ein Spielzeugzug in Station 9. Die fehlenden Teile lösen Erinnerungen an Mia aus. Im geheimen Ende spielt Mia damit. |
 | WARRANTY VOID | Patch | Ein altes Signal von Arthur führt durch Wartungsstationen zu seinem Spind und einer Nachricht: „…such dir einfach etwas, das du selbst machen möchtest.“ Danach: PATCH’S REPAIR SHOP · Everything worth saving. |
-| ONE LAST DELIVERY | Funke? | ⚠ Ethans Mission (Paket für seine Schwester Sophie). Hängt an der offenen Entscheidung. Vorschlag für Funke ohne Ethans Biografie: das Haus in Red Hook. |
+| ONE LAST DELIVERY | Funke | Jonas findet in einem verlassenen RUSH-Lieferwagen ein Paket mit Sophies Namen. Die Adresse führt zu ihrer Wohnung (⚠ bei Ethan in Queens; bei Funke Vorschlag (C): Brooklyn, wenige Straßen von der Feuerwache). Sophie hat nach der Fracture noch Wochen gelebt und anderen geholfen. Auf einer Aufnahme steht sie neben einer unbekannten HELIOS-Wissenschaftlerin. Seine Suche beginnt. |
 
-**Räume in Station 9.** Ballasts Zimmer im alten Personalraum mit Funkgerät, Spielzeugzug und einem zweiten Bett für Mia. Patchs Werkstatt mit beschrifteten Schubladen, Katzenbett für Mr. Pickles, Arthurs Arbeitsjacke und einer Wand mit Fotos aller Geretteten. ⚠ Ricochets Zimmer (umgebauter U-Bahn-Waggon) wird bei Funke zu seinem alten Spind und Schlafraum der Feuerwache, sobald die Biografie-Frage entschieden ist.
+**Räume in Station 9.** Ballasts Zimmer im alten Personalraum mit Funkgerät, Spielzeugzug und einem zweiten Bett für Mia. Patchs Werkstatt mit beschrifteten Schubladen, Katzenbett für Mr. Pickles, Arthurs Arbeitsjacke und einer Wand mit Fotos aller Geretteten. Funkes Zimmer (C, statt Ricochets U-Bahn-Waggon): sein alter Schlafraum in der Feuerwache mit Basketballkorb, FIZZ!-Mango-Dosen, Foto von Sophie, dem Helm seines Vaters und einer Wand mit allem, was er über HELIOS und die Vermisstenlisten weiß.
 
 ---
 
@@ -111,19 +112,19 @@ Die Zeichnung hängt später an seiner Brustplatte.
 
 Die Stadt steht unter Quarantäne. Jonas sitzt mit seiner AEGIS-Einheit im gepanzerten Transporter. Durch die Fenster sieht man das veränderte Brooklyn: der goldene Riss über dem Himmel, ein U-Bahn-Zug schwebt zwischen zwei Hochhäusern.
 
-> **Voss (Funk):** Adler. Let the doors open first. Funke, raus da, every damn shift. (C)
+> **Voss (Funk):** Keller. Let the doors open first. Funke, raus da, every damn shift. (C)
 > **Funke:** You taught me that, Chief.
 > **Voss:** I taught you to get out of fires. Not into them.
 
-**Tutorial.** Sturmgewehr, Nachladen, Axt, erste Kämpfe gegen Hollow. ⚠ Justins Fassung nennt hier Powerslide und Impulsgranaten. Ob Funke diese Fähigkeiten bekommt, entscheidet der Bau.
+**Tutorial.** Glutgewehr, Nachladen und Entlüften, Axt, Powerslide, Druckflasche, erste Kämpfe gegen Hollow. Die Impulsgranate aus Justins Fassung ist bei Funke die Druckflasche.
 
-**Die Bodega.** Im Lagerraum verstecken sich mehrere Familien. Der Scanner meldet eine mögliche Aether-Kontamination. Voss befiehlt, alle zu eliminieren. Jonas verweigert und öffnet die Hintertür. Seine Kameraden richten die Waffen auf ihn. Ein Schuss fällt.
+**Die Bodega.** Im Lagerraum verstecken sich mehrere Familien hinter einer Stahltür. Der Scanner meldet eine mögliche Aether-Kontamination. Voss befiehlt, das Gebäude aufzugeben (im Missionsbuch: die Zivilisten zu eliminieren), und AEGIS setzt es in Brand. Jonas widersetzt sich und bleibt. Das Haus beginnt einzustürzen.
 
 > **Funke (leise):** Funke, raus da, huh? (C)
 
-⚠ Bei Ethan prallt die Kugel an einer kinetischen Fläche ab. Bei Funke fängt eine Feuerwand die Salve ab (Vorschlag, siehe Abschnitt 3). Funke erwacht.
+Er schlägt mit der Feuerwehraxt auf die Stahltür. Die Axt glüht weiß, er nimmt die Hitze des Feuers auf und sprengt die Tür mit einem Schlag auf. Funke erwacht. ⚠ Das Missionsbuch hat an dieser Stelle einen Schuss der eigenen Kameraden. Vorschlag (C): beides. Die Kameraden schießen, als er die Familien hinausführt, und die Querschläger prallen an der glühenden Axt ab.
 
-**Die Flucht.** Durch Schaufenster springen, unter einem umgestürzten Lieferwagen hindurch, über Feuerleitern entkommen. ⚠ „Gegner durch Querschläger ausschalten“ und „mit einer Impulsgranate aufs Dach springen“ sind Ricochet-Fähigkeiten. Für Funke: Gegner mit der Axt oder dem Gewehr ausschalten, eine Feuertür mit der Axt aufschlagen, über eine Feuerleiter aufs Dach (C).
+**Die Flucht.** Durch Schaufenster springen, unter einem umgestürzten Lieferwagen hindurch, über Feuerleitern entkommen. Gegner mit Querschlägern ausschalten, mit einer Druckflasche aufs Dach springen (statt Impulsgranate), eine Feuertür mit der Axt aufschlagen.
 
 **Die Begegnung.** Jonas stürzt durch ein beschädigtes Stationsdach. Unter ihm kämpft Ballast gegen Hollow. Patch repariert völlig unbeeindruckt einen Fahrkartenautomaten.
 
@@ -143,7 +144,7 @@ Station 9 beherbergt Dutzende Überlebende, Medikamente und Lebensmittel werden 
 
 Erstmals können Spieler frei zwischen den drei Helden wählen.
 
-**Abschnitt 1 · Die Straße.** Großer Kampf auf der Brooklyn-Straße des Konzeptbildes. Ballast durchbricht Schildformationen, Patch platziert Geräte an Hochbahnstützen, Hounds greifen über Seitenstraßen an. ⚠ „Ricochet nutzt reflektierende Flächen“ fällt weg. Für Funke: frontal mit der Axt gegen den Bulwark oder über die Hochbahn in die Flanke (C).
+**Abschnitt 1 · Die Straße.** Großer Kampf auf der Brooklyn-Straße des Konzeptbildes. Ballast durchbricht Schildformationen, Patch platziert Geräte an Hochbahnstützen, Hounds greifen über Seitenstraßen an. Funke nutzt reflektierende Flächen für Querschläger, oder entlädt die Hitze mit einem Schmelzschlag frontal gegen den Bulwark.
 
 **Abschnitt 2 · Der Konvoi.** Ein beschädigter Bus voller Zivilisten muss zum Brückenkopf. Die Fahrbahn beginnt zu schweben, der Bus rollt auf den Abgrund zu. Ballast kann ihn abbremsen, Patch die Bremse reparieren. Funke schlägt mit der Axt eine Absperrung auf und öffnet einen anderen Fluchtweg (statt Ricochets Weg, passt gut zu einem Feuerwehrmann).
 
@@ -183,7 +184,7 @@ Ein voll beleuchtetes Theater in einer verlassenen Straße. Eine Puppe verbeugt 
 
 - **Erster Akt · Der Wilde Westen:** Gemalte Häuser werden begehbar.
 - **Zweiter Akt · Das versunkene Königreich:** Unterwasserwelt, veränderte Schwerkraft, schwebende Kulissen.
-- **Dritter Akt · Die Tragödie:** Die Bühne zeigt die Erinnerungen der Helden. Ballast sieht seinen Zug. Patch sieht seinen Techniker Arthur Bennett unter den Trümmern. Funke sieht das brennende Haus in Red Hook, das er auf Befehl nicht betreten hat (statt Ricochets „Menschen, denen er nicht helfen konnte“; passt sauber).
+- **Dritter Akt · Die Tragödie:** Die Bühne zeigt die Erinnerungen der Helden. Ballast sieht seinen Zug. Patch sieht seinen Techniker Arthur Bennett unter den Trümmern. Funke sieht seinen Vater in einem brennenden Haus, und Sophie, die er nicht gefunden hat (statt Ricochets „Menschen, denen er nicht helfen konnte“; passt sauber).
 
 **Boss · The Phantom.** Eine riesige gesichtslose Marionette an der Decke, kontrolliert die Bühne und hält Spieler mit sichtbaren Fäden fest. Beim letzten Treffer applaudiert das Publikum, obwohl alle Sitze leer sind. Marions Puppen drehen sich zu ihr um: „Wir sind noch hier.“ Gefühl: Faszination, Unheimlichkeit, Gänsehaut.
 
@@ -274,12 +275,12 @@ Vale aktiviert die letzte Phase, New York bricht auseinander. AEGIS gegen Underg
 |---|---|
 | Krankenhaus | Medizinische Versorgung |
 | Kraftwerk | Aktive Verteidigungssysteme |
-| Feuerwehrwache | Rettungsteams und Evakuierungen. Für Funke (C): Es ist Engine 9s Partnerwache, seine alten Kollegen. |
+| Feuerwehrwache | Rettungsteams und Evakuierungen. Für Funke (C): seine Kollegen von der Fire Station 9. |
 | Forschungsstation | Informationen über den Reaktor |
 
 Die Reihenfolge verändert die Stadt und die Ressourcen. Voss erkennt durch die Beweise, dass HELIOS ihn manipuliert hat, und stellt sich gegen Vale.
 
-> **Voss:** Adler. Ich habe dir einen Befehl gegeben, den kein Mensch hätte ausführen dürfen.
+> **Voss:** Keller. Ich habe dir einen Befehl gegeben, den kein Mensch hätte ausführen dürfen.
 > **Funke:** Dann gib mir jetzt einen besseren.
 > **Voss:** Funke, raus da. Und nimm alle mit. (C)
 
@@ -306,9 +307,9 @@ Außerhalb der Realität · 50–70 Minuten
 
 **Final Boss · Deus.** Vale als gigantisches Wesen aus schwarzem Glas, weißem Marmor und flüssigem Gold, zehn Ringe hinter dem Kopf, darunter Bruchstücke der Stadt.
 
-- **Phase 1 · Der Mensch:** Verbesserte Varianten bekannter Fähigkeiten: Ballasts Geschwindigkeit, Patchs Konstruktionen, Kairos' Zeitmanipulation. ⚠ „Ricochets Reflexionen“ wird zu Funkes Feuer (C).
+- **Phase 1 · Der Mensch:** Verbesserte Varianten bekannter Fähigkeiten: Ballasts Geschwindigkeit, Patchs Konstruktionen, Kairos' Zeitmanipulation. Dazu Funkes Querschläger und Feuerwellen.
 - **Phase 2 · Der Gott:** Die Arena aus schwebenden Teilen aller Karten. Brooklyn Bridge trifft Broadway-Bühne, ein Zug fährt durch den Himmel, Central Parks Wurzeln halten Gebäude zusammen. Die Spieler deaktivieren die Ringe.
-- **Phase 3 · Das Pantheon:** Alle Geretteten greifen ein. Marions Puppen halten einen Abschnitt, Viscos verbindet Plattformen, Kairos stabilisiert die Zeit, die Überlebenden aus Station 9 aktivieren Generatoren, Voss hält die Correctors auf Distanz. Ballast stabilisiert die kinetische Energie, Patch trennt die Realitätsverbindungen. ⚠ „Ricochet lenkt die Energie zwischen den Ringen um“ ist an Reflexion gebunden. Vorschlag (C): Funke entzündet die Ringe nacheinander, damit Patch sie trennen kann. Im Solomodus übernehmen Begleiter die fehlenden Aufgaben.
+- **Phase 3 · Das Pantheon:** Alle Geretteten greifen ein. Marions Puppen halten einen Abschnitt, Viscos verbindet Plattformen, Kairos stabilisiert die Zeit, die Überlebenden aus Station 9 aktivieren Generatoren, Voss hält die Correctors auf Distanz. Ballast stabilisiert die kinetische Energie, Patch trennt die Realitätsverbindungen. Funke lenkt mit Querschlägern die Energie zwischen den Ringen um. Im Solomodus übernehmen Begleiter die fehlenden Aufgaben.
 
 **Der letzte Moment.** Vale verliert seine Gestalt und sitzt auf dem Boden. Vor ihm erscheint Noah.
 
@@ -337,12 +338,23 @@ Patch empfängt ein Signal: PANTHEON UNIT 01 — REACTIVATED · 11 REMAINING. Di
 
 - Patch versucht, einen schmelzenden Schneemann zu reparieren.
 - Ballast bringt geretteten Kindern Basketball bei.
-- ⚠ Im Original wetten Ricochet und Patch, wer mehr Ziele per Querschläger trifft. Vorschlag (C): Funke und Patch wetten, wer mehr Türen öffnet, Funke mit der Axt, Patch mit dem Schraubenzieher. Patch repariert danach jede Tür, die Funke aufgeschlagen hat.
+- Funke und Patch wetten, wer mehr Ziele per Querschläger trifft.
+- Funke kocht für Station 9, Patch notiert jedes Rezept (C).
 - Ballast schläft in einem alten Waggon ein und hört Mia über das Funkgerät zu.
 - Bewohner erkennen die Helden nach Rettungen wieder.
 - Die Bodega aus Mission 02 öffnet später wieder.
 - Gerettete Kinder malen die drei Helden an die Wände von Station 9.
 - Patch versucht, eine Katze als Teammitglied zu registrieren.
+
+## Das elfte Signal (aus [prioritaeten.md](../prioritaeten.md), Abschnitt 12)
+
+Ein optionales Mysterium über die ganze Kampagne. Elf versteckte Aether-Frequenzen liegen an Orten der Stadt und sind über Radios, alte Fernseher, Werbetafeln, Telefonzellen und beschädigte Messgeräte zu empfangen. Wer alle elf kombiniert, findet eine geheime Station unter Manhattan. Dort steht ein Raum mit drei Statuen: Funke, Ballast und Patch, mehrere tausend Jahre alt. Warum es sie schon gibt, bleibt offen, als Geheimnis für spätere Kampagnen.
+
+Anschluss an die Geschichte (C):
+- Die Zahl 11 zieht sich schon durch: elf Sekunden Fracture, „11 REMAINING“ im geheimen Ende, die HELIOS-Hinweise mit `elf: true` in `quelle/stadtleben_geschichten.js` (bisher sechs, für das Signal werden elf gebraucht).
+- In Mission 15 stehen zehn leere Throne für die Naturgesetze. Die Statuenkammer ist ihr älteres Gegenstück: Dort sitzt niemand, dort stehen die drei, die gekommen sind.
+- Die Station sollte erst nach Mission 15 betretbar sein, damit die Throne zuerst gesehen werden.
+- Funkes Statue trägt eine Axt, Ballasts Statue eine Kinderzeichnung in Stein, Patchs Statue einen Schraubenschlüssel. Patch: „Ich bin nicht alt genug für eine Statue.“
 
 Das emotionale Herz ist die ungewöhnliche Familie aus Funke, Ballast und Patch. Am Anfang spielt man wegen der Waffen und des Movements. Am Ende, weil man wissen will, ob Ballast seine Tochter findet und was aus seinen beiden Freunden wird.
 
@@ -371,4 +383,4 @@ Alle anderen Missionen (05, 06, 07, 09, 11, 12, 13, 14) lassen sich mit Funke al
 
 - [Missionsbuch](genesis-missionen.md), [Report](../../Report.md) und [Anweisungen](../../Anweisungen.md) nennen weiter Ricochet und Ethan Cole. Sie sind hier bewusst nicht geändert.
 - Das Missionsbuch lässt die Tochter namenlos, Justins Fassung nennt sie Mia. Diese Fassung folgt Justin.
-- Funkes Fähigkeiten außer Gewehr und Axt sind nicht festgelegt. Alle ⚠-Stellen hängen davon ab.
+- Funkes Biografie und Fähigkeiten sind seit dem 30.12. festgelegt (helden.md). Offen bleiben: die zwei „Station 9“, Sophies Wohnung (Queens oder Brooklyn) und der Schuss der Kameraden an der Stahltür.
