@@ -17,8 +17,8 @@ SCHALE = beid([(.013, -.118, -.010), (.017, -.147, -.040), (.020, -.153, -.074),
 RUECKEN = beid([(.0085, -.121, -.004), (.0165, -.157, -.038), (.0215, -.167, -.070), (.0170, -.160, -.092), (.0100, -.100, -.020), (.0100, -.110, -.092)])       # Mittelplatte: Keil mit Bug
 KINN = beid([(.0140, -.1600, -.0960), (.0260, -.1440, -.1010), (.0270, -.1350, -.1270), (.0170, -.1160, -.1500), (.0100, -.100, -.100)])                             # Kinnstück mit Ausatemventil
 WANGE = [(.0560, -.1080, -.0270), (.0790, -.0620, -.0170), (.0905, -.0220, -.0240), (.0925, -.0160, -.0560), (.0800, -.0480, -.0520), (.0640, -.0900, -.0480), (.050, -.050, -.040)]       # Jochbeinplatte
-F_D = norm(A(.78, -.56, -.28)); F_O = A(.0600, -.0800, -.0820)                       # Filterachse und Fuß (links; rechts gespiegelt)
-F_R = rahmen(F_D, (.1, 0, 1)); F_L = .044
+F_D = norm(A(.78, -.56, -.28)); F_O = A(.0640, -.0800, -.0800)                       # Filterachse und Fuß (links; rechts gespiegelt)
+F_R = rahmen(F_D, (.1, 0, 1)); F_L = .050
 PORT = A(.0060, -.1330, -.1360)                                                         # Schlauchanschluss unterm Kinn
 
 
@@ -60,10 +60,10 @@ def filterfeld(P):
     six = np.max([np.abs(q[:, 1] * np.cos(a) + q[:, 2] * np.sin(a)) for a in np.radians((30, 90, 150))], axis=0)     # Sechskant
     d = smax(six - .0268 + .10 * np.clip(h - .026, 0, .02), np.abs(h - F_L * .5 - .002) - F_L * .5, .0045)
     d = smax(d, -np.maximum(np.abs(h - .0110) - .0018, .0225 - six), .0012)                # Nut hinter dem Ring
-    d = smax(d, -np.maximum(np.abs(six - .0165) - .0014, .0400 - h), .0012)                # Deckel
+    d = smax(d, -np.maximum(np.abs(six - .0165) - .0014, .0460 - h), .0012)                # Deckel
     for a in (0, 1, 2):                                                                    # drei Kerben im Deckel
         u = q[:, 1] * np.cos(a * np.pi / 3 + .5) + q[:, 2] * np.sin(a * np.pi / 3 + .5); v = -q[:, 1] * np.sin(a * np.pi / 3 + .5) + q[:, 2] * np.cos(a * np.pi / 3 + .5)
-        d = smax(d, -np.maximum(np.maximum(np.abs(v) - .0015, np.abs(u) - .0125), .0425 - h), .0010)
+        d = smax(d, -np.maximum(np.maximum(np.abs(v) - .0015, np.abs(u) - .0125), .0485 - h), .0010)
     return smin(d, smax(r - .0215, np.abs(h) - .010, .002), .002)
 
 
@@ -136,7 +136,7 @@ def maske(ziel=None, richtung=(0, .2, -1)):
     k = feld(kinn, (-.035, -.17, -.158), (.035, -.09, -.09), .0011, True, name='kinnstueck', art='metall', farbe='3a3846', dichte=2.0, ziel=260); k.nach = lambda T_, c: russ(_lack(T_, c, 9, '8d8ba3', '55536a'), T_.Q, .4 + 0 * T_.Q[:, 0], 35, 30); T.append(k)
     w = feld(lambda P: smax(polyeder(spiegel(P), WANGE, .0032), -innenraum(P), .001), (-.10, -.12, -.066), (.10, -.005, -.006), .0012, True, name='wangenplatte', art='kunst', farbe='353446', dichte=1.9, ziel=180)
     w.nach = lambda T_, c: russ(_lack(T_, np.where((np.abs((spiegel(T_.Q) - A(.0885, -.030, -.026)) @ norm(A(.2, .75, .62))) < .0040)[:, None], hexf(ORANGE), c), 11), T_.Q, .25 + 0 * T_.Q[:, 0], 36, 28); T.append(w)
-    f = feld(filterfeld, (-.135, -.150, -.135), (.135, -.045, -.030), .00115, True, name='filter', art='kunst', farbe=SCHWARZ, dichte=1.9, ziel=680); f.nach = nach_filter; T.append(f)
+    f = feld(filterfeld, (-.146, -.155, -.138), (.146, -.045, -.028), .00115, True, name='filter', art='kunst', farbe=SCHWARZ, dichte=1.9, ziel=680); f.nach = nach_filter; T.append(f)
     # Gurte: oben über das Ohr, unten in den Nacken; Schnallen am Ansatz
     for s in (-1, 1):
         for pts, i in (([(s * .086, -.020, -.030), (s * .092, .020, .012), (s * .088, .060, .038), (s * .060, .100, .044), (0, .122, .046)], 6), ([(s * .082, -.012, -.074), (s * .080, .030, -.082), (s * .062, .070, -.082), (0, .094, -.080)], 6)):

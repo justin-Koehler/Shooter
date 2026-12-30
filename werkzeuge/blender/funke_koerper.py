@@ -159,7 +159,7 @@ def kragen():
     """Riesiger hochgestellter Kragen, dick gesteppt: reicht bis an die Maske, rechts höher, links nach außen geklappt."""
     nu, nv = 150, 40; ph = np.radians(np.linspace(30, 332, nu)); v = np.linspace(0, 1, nv); PH, W = np.meshgrid(ph, v, indexing='ij'); g = np.degrees(PH)      # 0 vorn, 90 links, 270 rechts
     links, rechts = np.exp(-((g - 70) / 50) ** 2), np.exp(-((g - 292) / 46) ** 2); ende = np.minimum(PH - ph[0], ph[-1] - PH)
-    hoch = .152 + .020 * rechts - .016 * links - .046 * (1 - stufe(0, .70, ende)) + .010 * np.cos(PH + np.pi)
+    hoch = .152 + .020 * rechts - .016 * links - .046 * (1 - stufe(0, .70, ende)) + .010 * np.cos(PH + np.pi) - .030 * np.exp(-((np.minimum(g, 360 - g) - 60) / 24) ** 2)      # Platz für die Filter
     kipp = .018 * W + .014 * W ** 2 + links * .040 * W ** 2.2 + .010 * rechts * W ** 2; wel = .0060 * np.sin(PH * 4 + W * 1.5 + .6) * W
     x = np.sin(PH) * (.124 + kipp + wel); y = .020 - np.cos(PH) * (.100 + kipp + wel); z = 1.450 + hoch * W - .030 * np.maximum(np.cos(PH), 0) * (1 - W) - links * .018 * W ** 3
     m = bahn(np.stack([x, y, z], -1)[:, ::-1], .024, Q=np.stack([PH * .13, W * .15, 0 * W], -1)[:, ::-1], H=wel[:, ::-1], name='kragen', art='stoff', farbe=ORANGE2, ziel=900)
@@ -309,13 +309,13 @@ def hosenbein(P, K, Kn, links):
         R = R + .010 * np.exp(-((t - tK * .42) / .13) ** 2) * np.maximum(np.cos(ph - au * .75), 0) ** 2           # Oberschenkelmuskel außen vorn
         return R + .007 * np.exp(-((t - tK) / .05) ** 2) * np.maximum(c, 0) ** 2 - .006 * np.exp(-((t - tK - .02) / .06) ** 2) * np.maximum(-c, 0) ** 2
     F = [(tK - .060, 180, .014, -.012, 95, .023, .0165), (tK + .045, 180, -.014, -.012, 95, .023, .0165), (tK - .145, 40 * au, .055 * au, .010, 90, .026, .0140), (.10, -65 * au, .085 * au, 0, 75, .026, .0150), (.24, 80 * au, -.055 * au, 0, 85, .028, .0120),
-         (tK + (1 - tK) * .64, 30, .020, 0, 130, .021, .0140), (tK + (1 - tK) * .83, 210, -.020, 0, 135, .021, .0150)]
+         (tK + (1 - tK) * .64, 30, .020, 0, 130, .026, .0100), (tK + (1 - tK) * .83, 210, -.020, 0, 135, .026, .0105)]
     zug = faltenzug(F); tB = tK + (1 - tK) * .36
 
     def falten(t, ph, L):
         Pp = np.stack([np.sin(ph) * .1, np.cos(ph) * .1, -t * L], -1); b = np.abs((t - tB) * L)
         return zug(t, ph, L) * (1 - .8 * (b < .027)) + .0040 * fbm(Pp, [7, 7, 9], 51 + links, 1) + .0024 * (1 - stufe(.024, .028, b))
-    m = glied(pts, r, nt=265, nu=168, falten=falten, name='hosenbein', art='stoff', farbe=HOSE); L = m.L; m.dichte = .85; grobgitter(m, 168, 265, 12, 8)
+    m = glied(pts, r, nt=265, nu=168, falten=falten, name='hosenbein', art='stoff', farbe=HOSE); L = m.L; m.dichte = .85; grobgitter(m, 168, 265, 8, 11)
 
     def mal(T, c):
         Q, x, y, s = T.Q, T.Q[:, 0], T.Q[:, 1], -T.Q[:, 2]; w = np.arctan2(x, -y)

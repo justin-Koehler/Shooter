@@ -142,7 +142,7 @@ def mal_haut(T, c):
     bart = bart * (1 - np.exp(-((z + .078) / .0045) ** 2) * stufe(.022, .012, ax) * .7) * stufe(.0085, .012, np.where(z > _mund(x), lip * 1.5, lip) + stufe(.024, .030, ax) * .02)
     korn = stufe(.10, .55, rausch(Q * [1, 1, .6], 1500, 3)) ; dick = .62 + .30 * fbm(Q, 60, 4, 2)
     c = mix(c, hexf('644a50') + 0 * c, np.clip(bart * dick * .95, 0, .72))
-    s_ = np.abs(((z * .9 + ax * .55 + .0012 * fbm(Q, 90, 5, 2)) / .0052) % 1 - .5); c = mix(c, hexf('3a2a38') + 0 * c, bart * stufe(.20, .11, s_ + .10 * fbm(Q, 120, 6, 2)) * .38)      # Stoppeln als Schraffur
+    s_ = np.abs(((z * .9 + ax * .55 + .0012 * fbm(Q, 90, 5, 2)) / .0052) % 1 - .5); c = mix(c, hexf('3a2a38') + 0 * c, bart * stufe(.20, .11, s_ + .10 * fbm(Q, 120, 6, 2) + .12 * fbm(Q, 35, 9, 2)) * .15)      # Stoppeln als Schraffur
     fl_ = lambda p, r: stufe(.50, .58, ab(p, r) + .07 * fbm(Q, 60, 7, 2))                                                  # gemalte Schattenflächen: Wangenhöhle, unter Nase, Kiefer
     c = mix(c, hexf('8f4f4c') + 0 * c, .62 * np.maximum(np.maximum(fl_((.062, -.045, -.052), (.022, .040, .017)), fl_((.0, -.103, -.0440), (.014, .02, .0055)) * .8), fl_((.024, -.085, -.004), (.0065, .02, .017)) * .55))
     return c
@@ -228,7 +228,7 @@ def straehne(pts, br, dick=.0100, weg=None, farbe='2e1c18', dreh=0.0, saat=0, vo
 
     def nach(T, c):                                                         # drei, vier breite Pinselzüge und ein gebrochenes Glanzband
         x, u = T.Q[:, 0] - saat, T.Q[:, 1]; z = rausch(np.c_[x * 11 + saat * 7, u * 1.1, 0 * u], 1.0, 4); zi = .10 * rausch(np.c_[x * 7 + saat, 0 * u, 0 * u], 1.0, 8); g = stufe(.075, .055, np.abs(u - .40 + zi)) + .6 * stufe(.028, .016, np.abs(u - .60 + zi))
-        c = c * (1 + .28 * np.round(z * 2) / 2)[:, None]; return mix(c, hexf('8a5238') + 0 * c, np.clip(g, 0, 1) * .70)
+        c = c * (1 + .28 * np.round(z * 2) / 2)[:, None]; return mix(c, hexf('7a4a38') + 0 * c, np.clip(g, 0, 1) * .42)
     m.nach = nach; return m
 
 
