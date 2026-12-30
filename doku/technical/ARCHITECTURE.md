@@ -79,7 +79,7 @@ Reihenfolge (Vorschlag): Tests bei Pull Requests, Ruckler im Kampf, Fehlerprotok
 3. Nur eine von der QA geprüfte Fassung geht zum Upload. Neue Dateien im Hauptordner müssen in `website.sh` stehen.
 4. Jede Fassung bekommt einen Eintrag in [CHANGELOG](../core/CHANGELOG.md) mit Nummer und Commit.
 
-Die laufende Fassung baut noch der Story Designer (Sound). Danach übernimmt der Architect.
+Seit Fassung 6 baut der Architect. Justin kann eine Fassung auch ohne QA-Prüfung hochladen lassen.
 
 ## Technische Schulden (gemessen am 30.12., main 4b391cc)
 - `main.js` hat 2.516 Zeilen und bindet 136 Module ein.
