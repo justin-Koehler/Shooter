@@ -59,7 +59,6 @@ Vorgabe: Justin, 30.12.: „wäre bei ori cool wenn er jeden schuss faltet und d
 - **Gesten**: `falteHaende('kranich' | 'flieger' | 'drache', Sekunden)`, Abläufe in `GESTEN`.
 - **Sen** (`quelle/orisen.js`, an der Figur `quelle/orifigur.js`): schaut zur nächsten Gefahr, duckt sich bei Treffern, fliegt beim Drachen als Erste los.
 - **Falten auf Gegnern** (`quelle/orifalz.js`): nach Stand 1 bis 3 mehr und breitere Knicke, dann Papierflächen; wen Ori besiegt, der faltet sich zusammen (nicht Bosse und Gegner über 4 m). Sitzt auch auf Figuren mit Skelett.
-- **Prüfen**: `node werkzeuge/handschau.mjs` (Hände allein), `BUCH=werkzeuge/oribuch.js SICHT=ego node werkzeuge/drachenfilm.mjs <ordner> 0 405` (Film im Spiel).
 
 ## Drache SENBAZURU
 Vorgabe: Justin, 30.12., 10:54 (alter Drache: 5 von 10). Nur Aussehen, Bewegung, Klang und Umgebung sind neu. Schaden, Dauer, Breite, Tempo, Ladung und Steuerung in `quelle/ori.js` sind unverändert, auf jeder Grafikstufe (`tests/oridrache.test.mjs`).
@@ -68,7 +67,6 @@ Vorgabe: Justin, 30.12., 10:54 (alter Drache: 5 von 10). Nur Aussehen, Bewegung,
 - **Ablauf** (`quelle/oriulti.js`): Beschwörung nach Justins Zeitplan (Zahlen: `ABLAUF`), Leib entsteht aus dem Schwarm, Ende als Schwarm in den Himmel, ein roter Kranich setzt sich auf die linke Schulter. Mengen je Stufe: `MENGE`.
 - **Umgebung**: Zeitungen, Laub, Markisen und Bäume im Fahrtwind, Tonnen kippen, Schaufenster reißen, Spritzer über Wasser, Papierstreifen um getroffene Gegner, goldene Faltlinien am Boden.
 - **Lesarten**: Während der Beschwörung fliegt der Kopf schon, weil der Drache nach den Regeln sofort startet; er blickt dabei zu Ori zurück. Nahe an der Kamera fehlen einzelne Papierflächen, damit Ziele sichtbar bleiben. Beim Erscheinen ist der Kopf kurz bis zu 35 % größer, die Trefferbreite bleibt.
-- **Prüfen**: `node werkzeuge/drachenschau.mjs` (Figur allein), `node werkzeuge/drachenfilm.mjs` (ganze Ultimate Bild für Bild im Spiel).
 
 ## Weltinteraktionen
 Sechs Stadt-Interaktionen gebaut, aber nur auf `claude/project-thread-7iuucc`. Ideen: [Synergy](../synergy.md).
