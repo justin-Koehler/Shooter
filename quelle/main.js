@@ -107,7 +107,7 @@ import { LOCKDOWN, LOCKDOWN_SPRECHER } from './lockdown.js';
 import { MISSION01, MISSION01_SPRECHER } from './mission01.js';
 import { STURZ } from './brooklynstoff.js';
 import { FOKUS, fokusAn, fokusMissionen } from './fokus.js';
-import { gueltigerHeld, KOERPER } from './heldenkonfig.js';
+import { gueltigerHeld, KOERPER, TRIO } from './heldenkonfig.js';
 import { ladeButton, buttonDa } from './buttonform.js';
 import { buttonModell } from './buttonfigur.js';
 import { baueHeldenspiel } from './heldenspiel.js';
@@ -118,6 +118,7 @@ import { OFFEN_SPRECHER } from './offenmissionen.js';
 import { HELDEN, HELDEN_WAEHLBAR, HELDEN_ERLAUBT, Faeuste, FAUST, Blitz } from './helden.js';
 import { GEFUEHL, schussFaktor, Gnade } from './gefuehl.js';
 import { Gefuehlbild } from './gefuehlbild.js';
+import { Trefferbild } from './trefferbild.js';
 import { Heldenbild2 } from './heldenbild2.js';
 import { baueKraefte } from './kraefte.js';
 import { Heldenbild } from './heldenbild.js';
@@ -340,6 +341,7 @@ async function start() {
   gefecht.schlacht.innen = W.innen || [];
   gefecht.flaschen = null;   // set below, once Funke's tanks exist
   const held = gefecht.held, schlacht = gefecht.schlacht;
+  const trefferbild = new Trefferbild({ scene, schuss, gefuehl, anzeige, spieler, hud: document.getElementById('hud') }), heldenFarbe = () => (TRIO[spiel.heldId] || {}).farbe || '#fff';
   const zahlen = new Zahlen(), zahlenbild = new Zahlenbild(document.getElementById('hud'));
   const heldenbild = new Heldenbild(schuss, scene, gefecht.bild.rauch);
   const faeuste = new Faeuste(), blitzK = new Blitz(), gnade = new Gnade(), volta = new Volta();
@@ -349,7 +351,7 @@ async function start() {
   const lauf = { art: 'menue', pause: false, pauseSeit: 0, tot: 0, wellen: null, punkte: 0, roboter: 0, kampagne: null, marke: null, siegUhr: 0 };
   const spiel = { scene, kamera, bild, himmel, wetter, luft, blaster, schuss, klang, spieler, verkehr, fuhrpark, raum, W, M, T, eingabe, gefecht, anzeige, lauf, zeit, stufe, uhr: 0, riss, modelle: { stadt: mStadt, autos: mAutos, kampf: mKampf, leute: mLeute, helden: mHelden, axt: mAxt } };
   const adern = aetherAdern(schuss.halter);
-  spiel.leit = leit; spiel.gegnerfigur = aegisFigur; spiel.lauf = lauf; spiel.gefuehl = gefuehl; window.__spiel = spiel;
+  spiel.trefferbild = trefferbild; spiel.leit = leit; spiel.gegnerfigur = aegisFigur; spiel.lauf = lauf; spiel.gefuehl = gefuehl; window.__spiel = spiel;
   const kraefteC = { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, bild2, schuss, raum, lauf, blaster, faeuste, blitzK, handy };
   const kraefte = baueKraefte(kraefteC);
   const wurf = new Axtwurf(), brenner = spiel.brenner = new Brenner(), flaschen = spiel.flaschen = gefecht.flaschen = new Flaschen(), feuerbild = new Feuerbild(scene), qualm = new Flakbild(scene), glut = new Glut(), GLUT_WURF = 24;
@@ -889,7 +891,7 @@ async function start() {
     if (fokus && art === 'kampagne' && spiel.heldId !== FOKUS.held) waehleHeld(FOKUS.held);   // the focus chapter is Funke's story
     if (gefecht.fern && art !== 'mit') gefecht.gastEnde();
     if (bruchspiel) bruchspiel.neu();
-    gefecht.raeume(); ereignisse.leeren(); held.neu(); brenner.neu(); wurf.leeren(); funkeKlang.neu(); flaschen.leeren(); gefecht.schlacht.felder = []; klang.flammen(false); glut.neu(); leitung.neu(); vollesMagazin(); klang.musik(0); musik.beginne(); gefecht.bossPlan = null; stelleDinge(); zahlen.leeren(); schlacht.zahlen.length = 0;
+    gefecht.raeume(); ereignisse.leeren(); held.neu(); brenner.neu(); wurf.leeren(); funkeKlang.neu(); flaschen.leeren(); gefecht.schlacht.felder = []; klang.flammen(false); glut.neu(); leitung.neu(); trefferbild.neu(); vollesMagazin(); klang.musik(0); musik.beginne(); gefecht.bossPlan = null; stelleDinge(); zahlen.leeren(); schlacht.zahlen.length = 0;
     faeuste.neu(); blitzK.neu(); volta.neu(); heldenbild.stab(null); heldenbild.wolke(null); heldenbild.kettenblitz(null); kraefte.neu(); heldenspiel.neu(true);
     spiel.schirme = 'an'; if (W.schirme) W.schirme('an');
     Object.assign(lauf, { art, lockdown, tode: 0, pause: false, tot: 0, marke: null, siegUhr: 0, kampagne: null, wellen: null, platz: null, aegis: null, punkte: 0, roboter: 0, waffen: 'alle' });
@@ -2442,6 +2444,7 @@ async function start() {
       // Funke's heat shows in his numbers: warm, hot, glowing (plain hits only; head and core keep their colours)
       const heiss = istFunke ? (brenner.stufe >= 7 ? 'glut' : brenner.stufe >= 4 ? 'heiss' : brenner.stufe >= 2 ? 'warm' : null) : null;
       if (schlacht.zahlen.length) bild.wirkung.kampf = Math.min(1.6, bild.wirkung.kampf + 0.5);
+      trefferbild.runde(schlacht.zahlen, { kamera, held: H, farbe: heldenFarbe(), eigen: anzeige.markerNeu }); anzeige.markerNeu = false; trefferbild.schritt(dt);
       if (lauf.platz && platz.hiebe && schlacht.zahlen.length) platz.hiebe(schlacht.zahlen);
       for (const t of schlacht.zahlen) { const g = t.g; zahlen.treffer(g, t.w, heiss && t.art === 'normal' ? heiss : t.art, t.tot, g.k.x, g.k.y + g.a.h + 0.35, g.k.z); }
       schlacht.zahlen.length = 0;

@@ -35,3 +35,9 @@ Auftrag von Justin, 30.12., 16:48. **Lesart:** Koop für zwei, freie Heldenwahl,
 - Physik und Zerstörung: `physik.js`, `bruch.js`, [Zerstörbare Umgebung](../zerstoerung.md).
 - FRACTURE: [Konzept](../infinity-fracture.md). Alle fünf Helden sind spielbar. Helden-Echos und Instabilität 0 bis 10 sind **gestoppt**.
 - Training und F10: [README](../../README.md).
+
+## Trefferfeedback
+Vorgabe von Justin (30. Dezember, 21:02): normal, kritisch, Panzerung, Schild, Panzerbruch, Eliminierung und Kombo sind auf einen Blick und nach Gehör zu unterscheiden.
+- `trefferArt` in `quelle/gefuehl.js` bestimmt die Art aus der Trefferliste der Schlacht (`schlacht.zahlen`), gezeichnet wird in `quelle/trefferbild.js`, die Töne stehen in `quelle/gefuehlklang.js`. Das gilt für alle Helden; nur der Abschluss-Stern trägt die Heldenfarbe.
+- Kombo: Treffer sammeln Punkte, ab bestimmten Stufen kommen Tempolinien am Bildrand und ein höherer Ton (`KOMBO` in `gefuehl.js`). Die Kombo ist nur Anzeige und ändert keinen Schaden (eigene Entscheidung).
+- Funkes Gewehr zeigt seine Treffer schon selbst, bei ihm kommen nur Abschluss und Kombo dazu.
