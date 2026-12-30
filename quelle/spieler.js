@@ -31,6 +31,7 @@ export class Spieler {
     this.flugErlaubt = true; this.beben = 0; this.wackeln = true;
     this.darfRennen = true; this.dash = 0; this.dashX = 0; this.dashZ = 0; this.dashSeit = 0; this.roll = 0;
     // je Held verschieden (siehe helden.js); schwebt/gleitet setzt das Spiel je Runde
+    this.kanteZeit = 0.12; this.rueck = 0.85; this.quer = 0.95;
     this.laufTempo = 5.0; this.rennTempo = 8.6; this.luftZug = 3.5; this.sprungKraft = 6.6;
     this.schwebt = false; this.gleitet = false; this.dashSchwebend = false; this.fovPlus = 0;
     // zug: { x, y, z, tempo } – der Greifhaken zieht dorthin; tempoF: schneller/langsamer; rutscht: wenig Halt (Eisbahn)
@@ -131,7 +132,7 @@ export class Spieler {
     } else {
       this.rennUhr = vor > 0.3 && !this.ruhig ? this.rennUhr + dt : 0;
       this.rennt = this.darfRennen && !this.geduckt && vor > 0.3 && (this.autoRennen ? this.rennUhr > 0.45 : e.rennen);
-      const richt = l > 0.01 ? Math.hypot(vor * (vor < 0 ? 0.85 : 1), seit * 0.95) / Math.hypot(vor, seit) : 1;   // rückwärts 85 %, seitwärts 95 %
+      const richt = l > 0.01 ? Math.hypot(vor * (vor < 0 ? this.rueck : 1), seit * this.quer) / Math.hypot(vor, seit) : 1;   // rückwärts und seitwärts langsamer, je Held
       const ziel = richt * (this.geduckt ? 2.6 : this.rennt ? this.rennTempo : this.laufTempo) * this.tempoF;
       const zx = (-sg * vor + cg * seit) * ziel, zz = (-cg * vor - sg * seit) * ziel;
       const zug = k.boden ? (this.rutscht ? 3.2 : 14) : this.schwungUhr > 0 ? 0.6 : this.luftZug, f = Math.min(1, zug * dt);
@@ -140,7 +141,7 @@ export class Spieler {
         if (d <= s) { this.vx = zx; this.vz = zz; } else { this.vx += dx / d * s; this.vz += dz / d * s; }
       } else { this.vx += (zx - this.vx) * f; this.vz += (zz - this.vz) * f; }
       // Bibel: Springen geht noch kurz nach der Kante, ein zu früh gedrückter Sprung wird gemerkt
-      this.kante = k.boden ? 0.12 : Math.max(0, (this.kante || 0) - dt);
+      this.kante = k.boden ? this.kanteZeit : Math.max(0, (this.kante || 0) - dt);
       this.merkSprung = e.war('sprung') ? 0.15 : Math.max(0, (this.merkSprung || 0) - dt);
       this.schwungUhr = Math.max(0, this.schwungUhr - dt);
       if (!this.gesperrt && !this.geduckt && this.merkSprung > 0 && this.kante > 0 && k.vy <= 0.5) {

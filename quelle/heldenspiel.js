@@ -1,4 +1,5 @@
 import { baueBallast } from './ballastspiel.js';
+import { bauePatch } from './patchspiel.js';
 // Adapter zwischen Eingabe, Heldenregeln und Darstellung. main.js ruft für den gewählten Helden nur diese Schnittstelle auf;
 // Funke läuft (noch) direkt in main.js. Ein Held trägt sich mit einer Zeile in BAUER ein: ballast: baueBallast
 //
@@ -16,6 +17,7 @@ import { baueBallast } from './ballastspiel.js';
 //   nahkampf: false      kein allgemeiner Schlag auf V
 const BAUER = {
   ballast: baueBallast,
+  patch: bauePatch,
 };
 
 export function baueHeldenspiel(c, bauer = BAUER) {
