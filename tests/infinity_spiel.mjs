@@ -63,7 +63,7 @@ for (;;) {
       const R = P.raum, nah = (l) => l.filter((q) => !q.weg).sort((a, c) => Math.hypot(a.x - k.x, a.z - k.z) - Math.hypot(c.x - k.x, c.z - k.z))[0], tor = P.tore && P.tore[(P.welle * 5) % P.tore.length];
       const ort = tor || (R && (R.tor || (R.stuecke && nah(R.stuecke)) || (R.kristalle && nah(R.kristalle)) || (R.x !== undefined && R.art !== 'falsch' ? R : null))), eng = !!(ort && ort !== R) || !!(R && (P.plan.ruhig || P.plan.aufgabe === 'flucht' && R.offen));
       if (P.welle !== M.w) { M.w = P.welle; if (P.laeuft && P.plan.ruhig) zeilen.push(`${P.welle} ${P.plan.name} [${P.plan.farbe}]`); }
-      const NAH = { ballast: 2.6, ori: 11, chalk: 12, patch: 12 }[S.heldId] || 18;   // how close this hero has to be
+      const NAH = { ballast: 2.6, button: 2.8, ori: 11, chalk: 12, patch: 12 }[S.heldId] || 18;   // how close this hero has to be
       let geh = ort && Math.hypot(ort.x - k.x, ort.z - k.z) > (eng ? 0.5 : 6) ? ort : ziel && nd > NAH ? ziel : null;
       if (!geh && ziel) geh = { x: k.x + (ziel.z - k.z) / nd * 5 * M.seite, z: k.z - (ziel.x - k.x) / nd * 5 * M.seite };
       if (i % 300 === 299 && ziel && !ort && S.heldId !== 'funke' && Math.hypot(k.x - (M.hx ?? 1e9), k.z - (M.hz ?? 1e9)) < 9) { k.x = ziel.x + 2.4; k.z = ziel.z; k.y = Math.max(0.1, ziel.y - 1); k.vy = 0; M.hilfe = (M.hilfe || 0) + 1; } if (i % 300 === 299) { M.hx = k.x; M.hz = k.z; }

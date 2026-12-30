@@ -71,7 +71,7 @@ Die Zahlen sind unsere ältere Reihenfolge. **Neuer (Justin, 15:58):** Funke und
 | 4 | P0 | Chalk gegen Abschnitt 4 prüfen, Lücken schließen | bereit |
 | 5 | P1 | Funke: heutiges Gewehr behalten (Justin, 16:05), BREAKER-9 ist nur Vorlage für Details | bereit |
 | 6 | P1 | Ori: Größe, Schultern, Unterarme, Gesicht, dickeres Papier | bereit |
-| 7 | P0 | Button: Fell, Pfoten, Schal, dann PR 31 mit aktuellem main zusammenführen | bereit |
+| 7 | P0 | Button: PR 31 mit main zusammengeführt, Fell in gemalten Büscheln, Achsel behoben. Offen: größere Pfoten, Schal, Prüfung durch QA und Art Director | Prüfung offen |
 | 8 | P1 | Ballast: Kopf, Kragen, Hände, Gelenke, Füße | bereit |
 | 9 | P1 | Patch: Gehäuse, Gelenke, Ausrüstung | bereit |
 | 10 | | Oris Drache mit Video der ganzen Ultimate | geplant |

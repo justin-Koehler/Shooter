@@ -5,6 +5,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 ## In main, noch nicht online
 
 - Schüsse deutlich wuchtiger (Funke, Ballast, Patch, Chalk, Ori): gemeinsame Schicht `klang.wumms` mit Sättigung
+- Button spielbar (PR 31 eingearbeitet): sein Modell lädt erst bei Bedarf aus `helden.paket`, 17 eigene Infinity-Karten (Vorschlag), Fell als gemalte Büschel, gemeinsamer Charaktershader, Haut und Flicken an der Achsel reißen beim Heben der Arme nicht mehr mit
 
 ## Fassung 5 · 30.12.2026 · Commit 7478076 (Build c95675a)
 Online.

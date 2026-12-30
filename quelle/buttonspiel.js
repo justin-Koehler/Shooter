@@ -60,8 +60,9 @@ export function baueButton(c) {
     for (const [n, h, r, auge] of wahl) { if (n === form) return; if (sofort || h <= k.h && r <= k.r || raum.kopffrei({ ...k, r }, h, gefecht.extra)) { const a = spieler.augeY - k.y; form = n; spieler.koerper({ h, r, auge }); if (!sofort) spieler.augeY = k.y + a; return; } }
   }
   const TU = {
+    // nach oben gezielt erwischt die Tatze auch Drohnen: ohne das hingen Räume fest, in denen nur noch Flieger leben
     ausholen: (e) => { bild.ausholen(e.nr); klang.schwung(b.aktiv); },
-    hieb: (e) => { const T = BUTTON.tatze; getroffen(gefecht.nahkampf(spieler.gier, T.weite, e.schaden, T.stoss, false, 2), false, e.schaden); },
+    hieb: (e) => { const T = BUTTON.tatze; getroffen(gefecht.nahkampf(spieler.gier, T.weite, e.schaden, T.stoss, spieler.nick > 0.3, 2), false, e.schaden); },
     stampf: () => { const U = BUTTON.ulti; klang.erdstoss(false); stoff(0.9, 110); beben(0.6); c.halt(0.04); welle(U.stampfRadius, U.stampfSchaden * U.schaden, 12, GOLD, 4, 2.6); },
     schuetzt: () => { stoff(0.3, 350); sag('schuetzt', 0.4); }, gefangen: () => { bild.gefangen(); stoff(0.3, 330); },
     watte: (e) => { if (e.w > 3) flocken(Math.min(7, 1 + Math.round(e.w / 14)), 2.4); },
