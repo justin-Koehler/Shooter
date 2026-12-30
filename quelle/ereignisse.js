@@ -267,8 +267,6 @@ export class Ereignisse {
     if (weich) { this.netze.push(...bleibt); this.laufend.push(...lBleibt); this.leute.push(...leuteBleibt); }
   }
 
-  get leuteZahl() { return this.leute.filter((f) => !f.userData.weg && !f.userData.aus).length; }
-
   _spur(von, nach, stoff = SPUR_STOFF, tempo = 320, knall = false) {
     const m = this._netz(new THREE.Mesh(SPUR, stoff));
     m.position.copy(von); m.lookAt(nach);

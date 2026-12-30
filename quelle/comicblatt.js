@@ -2,7 +2,7 @@
 // file to share. baue(A) paints the layers once, male(x, t) puts them on the page at second t (the page is finished at DAUER), deckblatt(A)
 // is the cover for the shelf. A: the issue (infinityende.js, ausgabe) with panels [{ art, titel, text, ton, ebene, foto: { bild, figur, fokus }, kunst: Image }].
 export const BREIT = 1920, HOCH = 1080, DAUER = 4;
-const TINTE = '#171130', PAPIER = '#f3e8d0', GOLD = '#ffc857', ROT = '#ff5a4a', SCHRIFT = '"Barlow Condensed", "Arial Narrow", sans-serif', TEXT = '"Inter", system-ui, sans-serif';
+const TINTE = '#171130', ROT = '#ff5a4a', SCHRIFT = '"Barlow Condensed", "Arial Narrow", sans-serif', TEXT = '"Inter", system-ui, sans-serif';
 const { sin, cos, PI, max, min, hypot, floor } = Math, klemm = (x, a = 0, b = 1) => max(a, min(b, x)), zw = (a, b, t) => klemm((t - a) / (b - a)), weich = (k) => k * k * (3 - 2 * k), prall = (k) => 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2;
 const zufall = (s) => () => { s = (s * 16807 + 11) % 2147483647; return (s % 10000) / 10000; };
 const leinwand = (b, h) => { const c = document.createElement('canvas'); c.width = b; c.height = h; return c; };

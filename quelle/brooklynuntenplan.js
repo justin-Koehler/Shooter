@@ -61,7 +61,7 @@ export const LAMPEN_U = [
   [-26, -2.15, 1.8, 6.5, W, 0.8], [-33.5, -2.15, 1.8, 6.5, W, 0.8], [-39, -4, 1.8, 3.6, V, 0.45], [-42.6, -2.1, 1.2, 5, K, 0.9],
 ];
 
-const hat = (r, o) => r.x0 < o.x1 && r.x1 > o.x0 && r.z0 < o.z1 && r.z1 > o.z0, flach = (r) => [r.x0, r.x1, r.z0, r.z1];
+const flach = (r) => [r.x0, r.x1, r.z0, r.z1];
 // Plain data for planeBrooklyn(): boxes, hero surfaces, goals, and the building the robots walk through (innen.js)
 export function planUnten({ k, kaesten, haken, spiegel, magnet }) {
   const L = Object.values(RAEUME), U = { unter: true, prall: false }, w = 0.8;

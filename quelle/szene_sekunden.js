@@ -1,6 +1,5 @@
 // Mission 01, last moment: 08:42. Jonas brings the driver home, and the city stops round him: pigeons, leaves, the station clock. The sky
 // breaks, seven seconds of nothing at all (schwarz), then light, and the blast wave takes both of them.
-import * as THREE from 'three';
 import { blick, blinzeln, klemm, puls, sprechen, weich, zwischen } from './szene.js';
 import { zufall as rng } from './zufall.js';
 import { blaetter, boden, druckwelle, fuelle, funke, mensch, rauch, setze, STAUBFARBEN, steine, voegel, zug } from './szenenteile.js';

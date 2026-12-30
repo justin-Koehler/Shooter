@@ -1,7 +1,7 @@
 // Where Brooklyn's posters, boards and graffiti hang, and what tells one shop from the next (pictures: brooklynbilder.js).
 import * as THREE from 'three';
-import { S, F, lcg } from './brooklynform.js';
-import { HAEUSER, H0, HS, lage, LAMPEN, BORD, DEPOT, AUTOS_B, LAEDEN_H, LADEN_H, anLinie } from './brooklynplan.js';
+import { S, F } from './brooklynform.js';
+import { HAEUSER, H0, HS, lage, LAMPEN, BORD, DEPOT, AUTOS_B } from './brooklynplan.js';
 import { plakate } from './brooklynbilder.js';
 
 const NAVY = '#283d54', EISEN = '#23262b';

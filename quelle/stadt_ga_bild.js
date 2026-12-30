@@ -2,7 +2,7 @@
 // stadt_ga_innen.js; street furniture: stadt_ga_strasse.js; painted boards: stadt_ga_tafeln.js.
 import * as THREE from 'three';
 import { S, F, lcg } from './brooklynform.js';
-import { stockwerke, fenster, erker, gesims, feuertreppe, markise, wassertank } from './brooklynhaus.js';
+import { stockwerke, fenster, gesims, feuertreppe, markise, wassertank } from './brooklynhaus.js';
 import { scheibe } from './brooklynzimmer.js';
 import { nische, TIEFE } from './brooklynauslage.js';
 import { fahrrad } from './brooklyngehweg.js';

@@ -4,7 +4,6 @@
 import * as THREE from 'three';
 import { klemm, puls, weich, zwischen } from './szene.js';
 import { F, S, Form } from './brooklynform.js';
-import { BORD } from './brooklynplan.js';
 import { STURZ } from './brooklynstoff.js';
 import { aegisFigur } from './aegisfigur.js';
 import { boden, funke, mensch, netz, rauch, schwarm, setze, steine } from './szenenteile.js';

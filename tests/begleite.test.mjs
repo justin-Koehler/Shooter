@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Kampagne, pruefe } from '../quelle/kampagne.js';
 import { MISSIONEN, SPRECHER } from '../quelle/kampagne_daten.js';
-import { FOKUS, fokusMissionen } from '../quelle/fokus.js';
+import { fokusMissionen } from '../quelle/fokus.js';
 
 function welt() {
   return {

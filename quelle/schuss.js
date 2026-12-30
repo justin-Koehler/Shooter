@@ -898,24 +898,6 @@ function comicBlitz(zacken, saat) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-function sternTextur() {
-  const c = document.createElement('canvas'); c.width = c.height = 128;
-  const x = c.getContext('2d');
-  const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
-  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(190,240,255,0.7)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-  x.fillStyle = g; x.fillRect(0, 0, 128, 128);
-  x.globalCompositeOperation = 'lighter';
-  x.translate(64, 64);
-  for (let k = 0; k < 6; k++) {
-    x.rotate(Math.PI / 3 + 0.2 * k);
-    const s = x.createLinearGradient(0, 0, 62, 0);
-    s.addColorStop(0, 'rgba(255,255,255,0.9)'); s.addColorStop(1, 'rgba(120,220,255,0)');
-    x.fillStyle = s; x.beginPath(); x.moveTo(0, -5); x.lineTo(62, 0); x.lineTo(0, 5); x.fill();
-  }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
 // Weicher Punkt für Dampf (gezeichnete Wolke) und Schein
 function weichBild(wolke) {
   const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');

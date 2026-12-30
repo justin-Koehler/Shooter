@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { baueGraubox } from '../quelle/lichtgrau.js';
 import { planeStrassenleben } from '../quelle/strassenplan.js';
-import { planeAutos, ueberlappt, PARK, SPUR } from '../quelle/autoplan.js';
+import { planeAutos, ueberlappt, PARK } from '../quelle/autoplan.js';
 import { LICHTHAFEN, imPolygon, abstandZuLinie } from '../quelle/lichthafen.js';
 import { Verkehr, ampelPhase, laengen, projiziere, TYPEN } from '../quelle/verkehr.js';
 import { zufall } from '../quelle/zufall.js';

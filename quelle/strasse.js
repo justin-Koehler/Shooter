@@ -1,9 +1,9 @@
 // Straßen, Gehwege, Markierungen, Straßenmöbel und der Park.
 import * as THREE from 'three';
-import { Netz, farbe, mal, matrix } from './basis.js';
+import { Netz, farbe, matrix } from './basis.js';
 import { P, PARK, avX, stZ, blockRect, bauRect } from './plan.js';
-import { seite, fl, fb } from './gebaeude.js';
-import { uvAbzieh, uvStrasse, uvWerbung } from './texturen.js';
+import { seite, fb } from './gebaeude.js';
+import { uvAbzieh, uvWerbung } from './texturen.js';
 
 const SW = P.GH;
 const W = [1, 1, 1];

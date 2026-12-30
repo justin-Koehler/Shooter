@@ -1,6 +1,6 @@
 // the cutscenes: data that can be checked without a picture, clock, deeds, and that everything is put back
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { SZENEN } from '../quelle/szenen.js'; import { loese, pruefe, einstellung, Uhr, Merker, Taten } from '../quelle/szene.js'; import { LOCKDOWN } from '../quelle/lockdown.js';
+import { SZENEN } from '../quelle/szenen.js'; import { loese, pruefe, Uhr, Merker } from '../quelle/szene.js'; import { LOCKDOWN } from '../quelle/lockdown.js';
 test('every scene is sound: shots without gaps, lines readable, marks known', () => { for (const s of Object.values(SZENEN)) assert.deepEqual(pruefe(s), [], s.id); });
 test('lengths as ordered: film 60-93 s, order 30-45 s, Goliath 12-18 s', () => { const d = (k) => SZENEN[k].dauer; assert.ok(d('stadt') >= 60 && d('stadt') <= 93); assert.ok(d('befehl') >= 30 && d('befehl') <= 45); assert.ok(d('goliath') >= 12 && d('goliath') <= 18); });
 test('Goliath starts while the player still has control', () => assert.ok(SZENEN.goliath.marken[SZENEN.goliath.frei] >= 1));

@@ -2,10 +2,10 @@
 // Numbers and collision: stadt_ufer.js, single things: stadt_ufer_dinge.js, carousel: stadt_ufer_karussell.js.
 import { S, F } from './brooklynform.js';
 import { WAND, GLATT } from './stadtfern.js';
-import { B, U, TK, TKH, STEIN, WEISS, GELB, KORALLE, HOLZ, laub, weg, lampe, bank, busch, bueschel, beet, hecke } from './stadt_riverside_bild.js';
+import { B, U, TK, STEIN, WEISS, GELB, KORALLE, HOLZ, laub, weg, lampe, bank, busch, bueschel, beet, hecke } from './stadt_riverside_bild.js';
 import { tafelNetz } from './stadt_ga_tafeln.js';
 import './stadt_ufer_tafeln.js';
-import { UFER, UX0, UZ0, UZ1, PROM, KAR, KAR_R, PIER, RAND, STREIFEN, WEGE, PLATZ, DECK, LAMPEN, BAENKE, PIERBAENKE, KRISTALL, HUETTE, DINGE_U, MAHNMAL, UFER_BAEUME, mahnteil, nahWeg, pierX, pierRand, uferX, BEETE, PLATZ_R, ZAUN_K, ZAUN_R, HECKEN, PAVILLON, TEICH, KARBAENKE, TOR, kreisum, rasen } from './stadt_ufer.js';
+import { UFER, UX0, UZ0, UZ1, PROM, KAR, KAR_R, PIER, RAND, STREIFEN, WEGE, PLATZ, DECK, LAMPEN, BAENKE, PIERBAENKE, KRISTALL, HUETTE, DINGE_U, MAHNMAL, UFER_BAEUME, mahnteil, nahWeg, pierX, pierRand, uferX, BEETE, ZAUN_K, ZAUN_R, HECKEN, PAVILLON, TEICH, KARBAENKE, TOR, kreisum, rasen } from './stadt_ufer.js';
 import { DING, rettung, eimer, fernrohr, boot, kerzen, ringBoje } from './stadt_ufer_dinge.js';
 import { haus } from './stadt_ufer_karussell.js';
 import { rohr, LH, MS } from './stadt_ufer_tiere.js';

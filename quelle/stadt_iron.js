@@ -2,8 +2,8 @@
 // (Ballast's ground and the arena of Goliath) and the vehicle depot of AEGIS with its robot factory.
 // What is solid and what is seen comes from the same numbers (Satz in stadt_kraft.js).
 import { S, F, lcg } from './brooklynform.js';
-import { WAND, GLATT, LEUCHT } from './stadtfern.js';
-import { BO, T, Satz, rund, rohr, fachwerk, mast, schrift, kristall, draht, satteldach, giebel, dachFern, zaun, marken, flecken } from './stadt_kraft.js';
+import { WAND, GLATT } from './stadtfern.js';
+import { BO, T, Satz, rund, rohr, fachwerk, mast, schrift, kristall, satteldach, giebel, dachFern, zaun, marken, flecken } from './stadt_kraft.js';
 
 const STAHL = { art: 'stahl', stahl: true }, BETON = { art: 'beton' }, HAUS = { haus: true, art: 'ziegel' }, DECK = { deckung: true, art: 'stahl', stahl: true }, HOLZ = { deckung: true, art: 'holz' }, TAU = 6.28319;
 

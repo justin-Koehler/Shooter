@@ -9,7 +9,7 @@ import { Blitzbild } from './blitzbild.js';
 import { blitzPfad } from './blitzform.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const _a = V(0, 0, 0), _b = V(0, 0, 0), _c = V(0, 0, 0), _s = V(0, 0, 0), _u = V(0, 0, 0), _m = new THREE.Matrix4();
+const _a = V(0, 0, 0), _b = V(0, 0, 0), _c = V(0, 0, 0), _m = new THREE.Matrix4();
 const OBEN = { x: 0, y: 1, z: 0 };
 const glatt = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 

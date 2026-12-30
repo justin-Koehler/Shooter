@@ -5,7 +5,6 @@
 //   room · lg level cleared · be card chosen, ready · as extract? · ef a picture or sound of the
 //   host's room · bz blow on the ground · wa wall · bs boss · hd display · bo bomb · al alarm · fw fire on the ground
 // No knowledge of the network here: d.sende(m) sends, nachricht(m) takes. d.partner() → { x, y, z, tot, liegt, pause } or null.
-import { karte } from './infinity_karten.js';
 
 export const KOOP = {
   leben: 1.6,          // robots' life for two (Vorschlag)

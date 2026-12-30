@@ -221,8 +221,6 @@ export class Schlacht {
   // a shot that did not come out of _feuer: the partner has to see it too
   schiesse(ku) { this.geschosse.push(ku); if (this.neuGeschosse) this.neuGeschosse.push({ s: ku, nr: -1 }); return ku; }
   imFeuer(x, z) { return !!this.felder && this.felder.some((f) => Math.hypot(x - f.x, z - f.z) < f.r); }
-  // pressure blast: drive a patch forward along (nx, nz) by 'weit' metres
-  schiebeFeuer(f, nx, nz, weit) { f.x += nx * weit; f.z += nz * weit; f.t = Math.max(f.t, 2); }
 
   // Schild lädt nach POOL.schildRuhe Sekunden ohne Treffer wieder auf; Brand und offener Kern klingen ab
   erhole(g, dt) {

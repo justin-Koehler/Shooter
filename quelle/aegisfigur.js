@@ -400,7 +400,7 @@ function glieder(o, T, g, k, n) {
 }
 
 // --- two-bone reach: the hand really holds what it should. ziel and pol (where the elbow points) in the frame of the torso
-const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _d = new THREE.Vector3(), _e = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _eins = new THREE.Quaternion();
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _d = new THREE.Vector3(), _e = new THREE.Vector3(), _m = new THREE.Matrix4(), _eins = new THREE.Quaternion();
 function greif(T, n, ziel, pol, l2 = 0.32) {
   const A = T['arm_' + n], U = T['unterarm_' + n], l1 = -U.position.y; _a.copy(ziel).sub(A.position); let l = _a.length(); const max = (l1 + l2) * 0.995; _a.divideScalar(l || 1); l = Math.min(max, Math.max(Math.abs(l1 - l2) + 0.02, l));
   const ca = (l1 * l1 + l * l - l2 * l2) / (2 * l1 * l), sa = Math.sqrt(Math.max(0, 1 - ca * ca)); _b.copy(pol).addScaledVector(_a, -pol.dot(_a)).normalize();   // the elbow leaves the line towards the pole

@@ -4,7 +4,7 @@ import { VOLTA } from './volta.js';
 import { FUNKE } from './funke.js';
 import { GLUT } from './glutleitung.js';
 import * as THREE from 'three';
-import { HELDEN, FAUST, BLITZ } from './helden.js';
+import { HELDEN, FAUST } from './helden.js';
 import { Superkraft, SUPER, Haken, HAKEN, Frost, FROST, Kurbel, KURBEL, Schatten, SCHATTEN } from './helden2.js';
 import { ziele } from './schuss.js';
 

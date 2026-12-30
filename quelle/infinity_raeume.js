@@ -2,7 +2,7 @@
 // alive), text(M, pl, alive) for the HUD, optional weg(L, M). L: InfinityLauf, M: the room's state. A room ends with L._geschafft().
 import { zugRaum } from './infinity_zug.js';
 
-const ROT = [1.4, 0.3, 0.15], GELB = [1, 0.75, 0.2], TUERKIS = [0.2, 1, 0.9], s = (x) => Math.max(0, Math.ceil(x));
+const ROT = [1.4, 0.3, 0.15], s = (x) => Math.max(0, Math.ceil(x));
 const weit = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // late or lost: the run goes on, the reward is plain
 const verpasst = (L, titel) => { L.P.lohn.misslungen = true; L.A.banner(titel, 'Only a plain card this time', 2.6, 'rot'); L._abschalten(); };

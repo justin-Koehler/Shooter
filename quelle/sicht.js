@@ -26,10 +26,3 @@ export function blickSchritt(kamera) {
   return true;
 }
 
-// the shadow map draws only the first n instances (onBeforeShadow runs right before the draw call, the picture keeps its count)
-export function schattenZahl(im) {
-  im.userData.schatten = 0; let voll = 0;
-  im.onBeforeShadow = () => { voll = im.count; im.count = im.userData.schatten; };
-  im.onAfterShadow = () => { im.count = voll; };
-  return im;
-}

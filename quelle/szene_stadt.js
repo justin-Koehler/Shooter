@@ -8,7 +8,7 @@ import { kasten } from './szenencomic.js';
 import { alsUrl, logoSvg, LOGO_MASS } from './logo.js';
 import { zufall as rng } from './zufall.js';
 import { F, S, Form } from './brooklynform.js';
-import { BORD, HB, mitte, ZEICHEN_B } from './brooklynplan.js';
+import { BORD, HB, ZEICHEN_B } from './brooklynplan.js';
 import { auto, aufLinie, ballast, blaetter, boden, chalk, fernseher, funke, kabine, kueche, mensch, netz, patch, rauch, setze, sonnenbild, steine, tasse, voegel, zug } from './szenenteile.js';
 
 const M = { zug: 12, jonas: 25, gesicht: 40, still: 55, platzt: 67, bruch: 69, visier: 71.4, schweben: 76, stille: 85, logo: 86, augen: 89.4 };

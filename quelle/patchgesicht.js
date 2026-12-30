@@ -45,8 +45,6 @@ export function maleGesicht(x, b, h, art, t = 0, blick = 0) {
   x.shadowBlur = 0;
   if (art === 'schaden' || art === 'fehler') { x.strokeStyle = '#d8f6ff'; x.lineWidth = 1.6 * e; linie([b * 0.62, 0], [b * 0.55, h * 0.3], [b * 0.68, h * 0.5], [b * 0.58, h]); linie([b * 0.55, h * 0.3], [b * 0.3, h * 0.42]); }
 }
-// Alle Gesichter, für Prüfbilder und Menü
-export const GESICHTER = ['normal', 'neugier', 'freude', 'fokus', 'ueberfordert', 'angst', 'wut', 'trauer', 'stolz', 'frech', 'fehler', 'verwirrt', 'sterne', 'schlaf', 'schaden', 'mech', 'lieb', 'herz'];
 
 // Ein Display: eigene Leinwand, neu gemalt nur, wenn sich etwas ändert (höchstens 15-mal je Sekunde)
 export class Display {

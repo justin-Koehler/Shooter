@@ -7,7 +7,6 @@ import { ZIELBILD } from './kampfbild.js';
 import { MARKEN } from './infinity_wunder.js';
 import { alsObjekt } from './modelle.js';
 
-const css = (f) => '#' + f.toString(16).padStart(6, '0');
 const NETZE = 96, HELFER = 4;
 const stoff = (color, mehr = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0.15, ...mehr });
 const glut = (color) => new THREE.MeshBasicMaterial({ color, toneMapped: false });

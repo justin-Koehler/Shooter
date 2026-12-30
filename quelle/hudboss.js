@@ -1,5 +1,5 @@
 // Drawings and rules for the boss display and the title card (Justin's HUD design, sections 7 and 8).
-const HELL = '#e6e8ea', GRAU = '#98a2ba', DUNKEL = '#222c46', TINTE = '#101627';
+const HELL = '#e6e8ea', GRAU = '#98a2ba', TINTE = '#101627';
 const p = (d, f) => `<path d="${d}" fill="${f}"/>`;
 export const BOSSBILD = {
   goliath: {

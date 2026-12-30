@@ -5,7 +5,7 @@ import { hauptriss } from './risslinien.js';
 import { zufall as rng } from './zufall.js';
 import { logoSvg, alsUrl, LOGO_MASS } from './logo.js';
 
-export const LANG = 8, KURZ = 2.8;
+export const LANG = 8;
 const s01 = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 export function intro({ kurz = false, knacks, ende } = {}) {

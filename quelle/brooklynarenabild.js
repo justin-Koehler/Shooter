@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { S, F, lcg } from './brooklynform.js';
 import { BORD } from './brooklynplan.js';
 import { ARENA, TOR_A, BUEHNE, KABINE, KRAN, GLEISE_A, GRUBE, stufen } from './brooklynarena.js';
-import { text, kreis, eck, HAND } from './brooklynbilder.js';
+import { text, kreis, HAND } from './brooklynbilder.js';
 import { quer } from './brooklynhelden.js';
 import { bug, wagenA, entgleist, container, dinge } from './brooklynarenadinge.js';
 

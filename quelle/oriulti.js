@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { ORI } from './ori.js';
 import { Senbazuru, FARBEN } from './oridrache.js';
 import { form, papierStoff } from './oripapier.js';
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), weich = (x) => { x = klemm(x); return x * x * (3 - 2 * x); }, _a = V(), _b = V(), _s = V(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4(), _c = new THREE.Color(), NULL = new THREE.Matrix4().makeScale(0, 0, 0), HOCH = V(0, 1, 0);
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), weich = (x) => { x = klemm(x); return x * x * (3 - 2 * x); }, _a = V(), _b = V(), _s = V(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4(), _c = new THREE.Color(), HOCH = V(0, 1, 0);
 // Sekunden ab Tastendruck: Linien am Boden, Kopf entsteht, Augen, Standbild, frei; auf: so schnell wächst der Leib (m/s); weg: Auflösung
 export const ABLAUF = { linien: 0.3, kopf: 0.7, augen: 0.95, tusche: 1.1, frei: 1.4, auf: 22, weg: 1.85, sitzt: 3 };
 export const MENGE = { kraniche: [24, 120], partikel: [40, 200], linien: 28, binden: 60 };   // [niedrig, hoch]

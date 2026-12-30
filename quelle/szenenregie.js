@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { Merker, Taten, Uhr, einstellung, klemm, loese, weich, wort, zeit } from './szene.js';
 import { Comicseite } from './szenencomic.js';
 
-const _p = new THREE.Vector3(), _b = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), OBEN = new THREE.Vector3(0, 1, 0);
+const _p = new THREE.Vector3(), _b = new THREE.Vector3(), _m = new THREE.Matrix4(), OBEN = new THREE.Vector3(0, 1, 0);
 const HALTEN = 0.55;   // seconds the key has to be held to skip: nobody skips by accident
 
 export class Regie {

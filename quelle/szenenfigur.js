@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { alsObjekt } from './modelle.js';
 import { klemm } from './szene.js';
 
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), _a = V(), _b = V(), _c = V(), _d = V(), _e = V(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _f = new THREE.Color();
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), _a = V(), _b = V(), _c = V(), _d = V(), _e = V(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4();
 // joint and end of each limb of held_funke, in the limb's own space (worked out from the pose STAND in werkzeuge/blender/helden_funke.py)
 const FUNKE = { arm_l: [[0.188, -0.202, -0.059], [0.085, -0.451, 0.119]], arm_r: [[-0.125, -0.247, 0.052], [-0.129, -0.283, 0.255]], bein_l: [[0.105, -0.369, 0.133], [0.151, -0.766, 0.086]], bein_r: [[0, -0.397, 0.085], [0.008, -0.79, 0.001]] };
 
@@ -115,7 +115,6 @@ export class Heldfigur {
   // back to the model's own pose; every frame starts here
   neu() { for (const n in this.ruheT) { const T = this.teil[n]; T.position.copy(this.ruheT[n][0]); T.quaternion.copy(this.ruheT[n][1]); } for (const n in this.glied) this.glied[n].ruhe(); return this; }
   dreh(n, x = 0, y = 0, z = 0) { const T = this.teil[n]; if (T) T.quaternion.multiply(_q.setFromEuler(_eu.set(x, y, z))); return this; }
-  schieb(n, x, y, z) { const T = this.teil[n]; if (T) T.position.add(_a.set(x, y, z)); return this; }
   // seite 'l' | 'r'; ziel and elbow in the space of the chest (y up from the hip, z forward, x to HIS left)
   arm(seite, ziel, k = 1, pol = null) { const g = this.glied['arm_' + seite]; if (g) g.greif(_g.set(...ziel), _h.set(...(pol || [seite === 'l' ? 0.7 : -0.7, -0.2, -0.3])), k); return this; }
   // foot in the space of the whole figure, knee forward

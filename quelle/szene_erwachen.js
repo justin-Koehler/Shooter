@@ -1,7 +1,7 @@
 // Mission 02, the middle: no water, no hose. Jonas puts his hand into the fire, and it goes into him: up the arm, into his eyes, out through
 // the axe. The camera ends low in front of him; then the player stands there with a glowing axe.
 import * as THREE from 'three';
-import { klemm, puls, weich, zwischen } from './szene.js';
+import { puls, weich, zwischen } from './szene.js';
 import { zufall as rng } from './zufall.js';
 import { BORD } from './brooklynplan.js';
 import { alsObjekt } from './modelle.js';

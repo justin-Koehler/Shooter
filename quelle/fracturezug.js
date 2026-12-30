@@ -5,12 +5,11 @@ import { schraegerKasten } from './kollision.js';
 import { S, F, Form, lcg } from './brooklynform.js';
 import { bauStoff } from './brooklynstoff.js';
 import { zugdach } from './zugdach.js';
-import { limousine } from './brooklynplatz.js';
 import { Riss, stueck } from './fracturestuecke.js';
 
 export const GLEIS = 7.95, DACH = 11.2, WAGEN = 12.6, LUECKE = 0.7, SCHRITT = WAGEN + LUECKE;   // rail height, roof, length of a car, gap
 const { sin, cos, PI, min, max, abs, hypot } = Math, L = WAGEN / 2, B = 1.55, H = DACH - GLEIS, LOCH = [0.7, 4.1], BODEN = 1.15;
-const klemm = (v, a, b) => max(a, min(b, v)), weich = (u) => u * u * (3 - 2 * u);
+const klemm = (v, a, b) => max(a, min(b, v));
 // what stands on the roofs: tall air conditioners as cover [u, v]; 'offen': the car with the torn roof
 const KISTEN = [[[4.3, 0.6]], [[-3.4, 0.55], [2.6, -0.6]], [[-3.6, -0.55]], [[-3.4, 0.55], [2.6, -0.6]]];
 
@@ -130,4 +129,4 @@ export class Kippwelt {
   }
   weg() { this.o.matrix.identity(); this.o.updateMatrixWorld(true); for (const c of [...this.o.children]) { this.scene.add(c); c.updateMatrixWorld(true); } this.scene.remove(this.o); for (const c of this.fort) c.visible = true; if (this.himmel) this.himmel.quaternion.identity(); this.gruppe.remove(this.lokal); }
 }
-export { Riss, weich, klemm };
+export { Riss, klemm };

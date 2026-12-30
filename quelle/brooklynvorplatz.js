@@ -7,7 +7,7 @@ import { BORD, DEPOT, VORPLATZ_B } from './brooklynplan.js';
 import { B, eul } from './brooklynriss.js';
 import { text, kreis, eck, HAND } from './brooklynbilder.js';
 import { strich, neun, helm } from './brooklynwache.js';
-import { ROT, CREME, GOLD, CHROM, DUNKEL, GELB, quer, schlauch, brushtruck, motorrad, ladestation, korb, ball } from './brooklynhelden.js';
+import { ROT, CREME, GOLD, CHROM, DUNKEL, GELB, quer, schlauch, brushtruck, motorrad, ladestation, korb } from './brooklynhelden.js';
 
 const NAVY = '#24407a', PI = Math.PI;
 // --- pictures ---------------------------------------------------------------------------------------------------------
