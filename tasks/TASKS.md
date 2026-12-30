@@ -139,7 +139,8 @@ Die Reihenfolge ist unser Vorschlag.
 Die Reihenfolge ist unser Vorschlag.
 | Nr. | Vorrang | Aufgabe | Zustand |
 |---|---|---|---|
-| 1 | P1 | Verkehr mit Ampeln und Hochbahn zum Mitfahren nach `main`: gebaut auf einem eigenen Branch (Grundlage vor PR 55), aktuelles `main` einarbeiten, alle Stufen neu ansehen | bereit |
+| 1 | P1 | Verkehr mit Ampeln und Hochbahn zum Mitfahren nach `main` | läuft, Prüfung bei QA |
+| 1a | P1 | [PAN-021 Zivilisten und Rettung](backlog/PAN-021-rettungssystem.md): Verhalten zuerst, Rest mit Character Artist, Gameplay, World | läuft |
 | 2 | P1 | Neue Bewohner nach [Bewohnerprofilen](../doku/world/BEWOHNER.md): erst Baukasten, Captain Ruiz und fünf bis sechs Menschen am Block Grand Avenue. Noch kein Modell und kein Code | bereit |
 | 3 | P1 | `spiel.volk`: gehen, reden, sitzen, auf Helden reagieren, fliehen, zurückkehren; füllt `leuteNah` in `offenspiel.js` | bereit |
 | 4 | P1 | Besucher, Familien und Verkäufer am Karussell | bereit |
