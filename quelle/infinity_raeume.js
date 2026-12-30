@@ -12,8 +12,13 @@ const verpasst = (L, titel) => { L.P.lohn.misslungen = true; L.A.banner(titel, '
 export const spur = (linie, q = -2) => linie.map((p) => ({ ...p, x: p.x + p.nx * q, z: p.z + p.nz * q }));
 export const DUELLE = ['bulwark', 'breacher', 'marksman', 'warden', 'commander'];
 // the way of the parkour through Brooklyn: [x, height, z, …]. Tracks 7.87 m, barber 11.35 m, corner house 18.8 m (brooklynplan.js)
+// floating pieces of the city (fracturestuecke.js): [size along x, size along z] of the walkable top
+export const MASSE = { beton: [4.4, 4.2], fassade: [4.6, 4.2], taxis: [4.9, 4.0], gleis: [4.6, 4.0], treppe: [4.2, 4.0], tafel: [5.0, 4.0], haus: [4.6, 4.4], waggon: [8.4, 3.2], taxi: [5.2, 1.9] };
 export const WEG = {
-  brocken: [[12.2, 9.3, 9.5], [6.2, 10.4, 6], [0.2, 11.4, 2.6], [-3.6, 13.2, -7.6], [1.6, 14.3, -12], [2.2, 15.5, -18.4], [-0.6, 16.7, -23.8], [-4.6, 17.8, -19.4]],
+  brocken: [[12.2, 9.3, 9.5, 'beton'], [6.2, 10.4, 6, 'gleis'], [0.2, 11.4, 2.6, 'taxis'], [-3.6, 13.2, -7.6, 'treppe'], [1.6, 14.3, -12, 'tafel'], [2.2, 15.5, -18.4, 'haus'], [-0.6, 16.7, -23.8, 'fassade'], [-4.6, 17.8, -19.4, 'waggon']],
+  // only to look at: kind, x, y, z, turned by (x, y, z). What the rift has pulled up around the course
+  treibgut: [['taxi', 8.5, 14.5, -2, 0.5, 0.7, 2.6], ['waggon', 15, 21, -16, 0.35, 0.9, 0.5], ['fassade', -13, 23, -8, 1.2, 0.4, 0.5], ['haus', 10, 25, 4, 2.7, 0.6, 0.3], ['gleis', -9, 17, 3, 0.8, 1.9, 0.4], ['taxi', -9.5, 21.5, -27, 2.2, 1.4, 0.4], ['tafel', 12.5, 17.5, -28, 1.35, -0.6, 0.15], ['treppe', 11, 21, -9.5, 0.5, 2.4, 0.6], ['beton', -3, 26, -12, 0.6, 0.3, 0.9], ['taxi', 2, 23, -34, 0.3, 2.8, 1.1]],
+  riss: [3, 33, -22, 13],
   ringe: [[14.5, 7.87, 42], [16.4, 7.87, 27, 'RUN'], [6.2, 10.4, 6, 'JUMP'], [-16, 11.35, -3, 'ROOF'], [1.6, 14.3, -12, 'UP'], [-15, 18.8, -20, 'TOP'], [-24, 7.87, -40, 'LEAP'], [-50, 7.87, -40, 'FINISH']],
 };
 export const REGELN = {   // the anomalies
@@ -133,18 +138,18 @@ export const RAUM = {
   parkour: {
     start(L, M) {
       const d = L.d, K = d.kulisse; M.zurueck = { x: d.spieler.k.x, z: d.spieler.k.z }; M.fern = true;
-      WEG.brocken.forEach(([x, y, z, w, t], i) => K.brocken(x, y, z, w || 3.8, t || 3.8, i));
+      WEG.brocken.forEach(([x, y, z, art]) => K.stueck(art, x, y, z)); K.treibgut(WEG.treibgut); K.riss(...WEG.riss);
       M.orte = WEG.ringe.map(([x, y, z, name]) => ({ x, y, z, name })); M.alle = M.orte.length - 1; M.n = 1; M.frist = 38; RAUM.parkour._hin(L, M); RAUM.parkour._ring(L, M);
       L.A.banner('ACROSS THE ROOFS', `${M.alle} rings. In time: a full purse`, 2.6, 'blau');
     },
     _hin(L, M) { const q = M.orte[M.n - 1], z = M.orte[M.n]; L.d.versetze(q.x, q.y + 0.1, q.z, Math.atan2(q.x - z.x, q.z - z.z)); },
-    _ring(L, M) { const q = M.orte[M.n]; L.d.bild.portale([{ ...tor(q, `Ring ${M.n} / ${M.alle}`, q.name, ''), y: q.y }]); L.d.marke([q.x, q.z]); M.ring = q; },
+    _ring(L, M) { const q = M.orte[M.n]; const v = M.orte[M.n - 1]; L.d.kulisse.ring(q, Math.atan2(v.x - q.x, v.z - q.z)); L.d.marke([q.x, q.z]); M.ring = q; },
     schritt(L, M, pl, dt) {
       const d = L.d, k = d.spieler.k; if (M.frist > 0) M.frist = Math.max(0, M.frist - dt);
       if (k.y < 6.2) { RAUM.parkour._hin(L, M); L.K.funk(); L.A.hinweis('Back to the last ring', 1.2); }
-      if (weit(M.ring, k) < 2.4 && Math.abs(k.y - M.ring.y) < 3) { L.K.marker(true); L._scherben(2); if (M.n++ >= M.alle) { if (M.frist > 0) { L._scherben(25); L.A.hinweis(`In time · ${Math.ceil(M.frist)} s left`, 2); } else L.P.lohn.misslungen = true; L._geschafft(); } else RAUM.parkour._ring(L, M); }
+      if (weit(M.ring, k) < 2.4 && Math.abs(k.y - M.ring.y) < 3) { L.K.marker(true); L._scherben(2); d.kulisse.ringBricht(); if (M.n++ >= M.alle) { if (M.frist > 0) { L._scherben(25); L.A.hinweis(`In time · ${Math.ceil(M.frist)} s left`, 2); } else L.P.lohn.misslungen = true; L._geschafft(); } else RAUM.parkour._ring(L, M); }
     },
-    weg(L, M) { L.d.versetze(M.zurueck.x, 0.2, M.zurueck.z); L.d.marke(null); },
+    weg(L, M) { L.d.versetze(M.zurueck.x, 0.2, M.zurueck.z); L.d.marke(null); L.d.kulisse.ring(null); },
     text: (M) => `Ring ${Math.min(M.n, M.alle)} / ${M.alle}${M.frist > 0 ? '' : ' · too late for the bonus'}`,
   },
   anomalie: {

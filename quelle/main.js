@@ -2163,7 +2163,7 @@ async function start() {
       // Kampagne
       // Plaza waves (platzlauf.js): themes, beacon, combo, upgrades between waves
       if (lauf.platz && !lauf.tot) platz.schritt(dt);
-      if (lauf.platz && platz === infinity) infBild.schritt(dt, infinity.P.wunder, schlacht.gegner, spieler.k, infinity.P, kamera);
+      if (lauf.platz && platz === infinity) { infBild.schritt(dt, infinity.P.wunder, schlacht.gegner, spieler.k, infinity.P, kamera); rissKulisse.leben(dt); }
       if (lauf.aegis && !lauf.tot) aegisLauf.schritt(dt);
       if (training.an && !lauf.tot) training.schritt(dt);
       // the music listens to the situation: robots near, shots, boss, ultimate (layer changes wait for the bar)

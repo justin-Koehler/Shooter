@@ -4,6 +4,9 @@
 import * as THREE from 'three';
 
 import { schraegerKasten } from './kollision.js';
+import { bauStoff } from './brooklynstoff.js';
+import { stueck, Riss, Bruchring } from './fracturestuecke.js';
+import { MASSE } from './infinity_raeume.js';
 
 export const KASTEN_MAX = 48;
 const GLEIS = 7.95, DACH = 11.2, WAGEN = 12.6, LUECKE = 0.7;   // the real train on the elevated railway: rail height, roof, length of a car, gap
@@ -11,7 +14,7 @@ const GLEIS = 7.95, DACH = 11.2, WAGEN = 12.6, LUECKE = 0.7;   // the real train
 export class Kulisse {
   constructor(scene, raum, gefecht) {
     this.raum = raum; this.gefecht = gefecht; this.gruppe = new THREE.Group(); scene.add(this.gruppe); this.liste = [];
-    this.wuerfel = new THREE.BoxGeometry(1, 1, 1); this.stoffe = {}; this.stein = new THREE.DodecahedronGeometry(1, 0); this.zug = null; this.bahn = null; this.gleis = [];
+    this.wuerfel = new THREE.BoxGeometry(1, 1, 1); this.stoffe = {}; this.zug = null; this.bahn = null; this.gleis = []; this.scene = scene; this.lose = []; this.risse = []; this.t = 0;
   }
   _stoff(f, glut) { const k = f + (glut ? 'g' : ''); return this.stoffe[k] || (this.stoffe[k] = glut ? new THREE.MeshBasicMaterial({ color: f, toneMapped: false, transparent: true, opacity: 0.85 }) : new THREE.MeshStandardMaterial({ color: f, roughness: 0.75, metalness: 0.1 })); }
   _netz(x0, x1, y0, y1, z0, z1, f, glut) { const n = new THREE.Mesh(this.wuerfel, this._stoff(f, glut)); n.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); n.scale.set(x1 - x0, Math.max(0.01, y1 - y0), z1 - z0); n.castShadow = n.receiveShadow = !glut; this.gruppe.add(n); return n; }
@@ -55,12 +58,17 @@ export class Kulisse {
   }
   zugWeg() { if (!this.zug) return; for (const w of this.zug.wagen) this.gruppe.remove(w.netz); this.zug = null; this.gefecht.mobil = []; }
 
-  // a piece of the street the fracture has torn out: asphalt with a yellow line, brick and earth hanging below. Stands at height y (its top)
-  brocken(x, y, z, w = 3.6, d = 3.6, nr = 0) {
-    const b = this.kasten(x, y - 0.55, z, w, 0.55, d, { farbe: 0x565866, art: 'strasse' }), G = b.zier = new THREE.Group(), t = (g, f, px, py, pz, sx, sy, sz, w1 = 0, glut = false) => { const n = new THREE.Mesh(g, this._stoff(f, glut)); n.position.set(px, py, pz); n.scale.set(sx, sy, sz); n.rotation.set(w1 * 0.7, w1, w1 * 0.4); n.castShadow = !glut; G.add(n); };
-    G.position.set(x, y, z); t(this.wuerfel, 0xf2b233, nr % 2 ? 0 : -0.1, 0.012, 0, nr % 2 ? w * 0.9 : 0.22, 0.03, nr % 2 ? 0.22 : d * 0.9); t(this.wuerfel, 0xd2c0ab, w / 2 - 0.2, 0.03, 0, 0.4, 0.14, d);
-    for (let i = 0; i < 5; i++) { const a = i * 2.4 + nr, f = i ? 0.26 : 0; t(this.stein, [0x9a4a38, 0x6b4636, 0xb85f45][(i + nr) % 3], Math.cos(a) * w * f, -0.75 - (i % 3) * 0.32, Math.sin(a) * d * f, w * (i ? 0.24 : 0.4), 0.55 + (i % 2) * 0.35, d * (i ? 0.24 : 0.4), a); }
-    t(this.stein, 0xa45cff, 0, -1.35, 0, 0.28, 0.5, 0.28, 0.4, true); this.gruppe.add(G); return b;
+  // --- torn out of Brooklyn (fracturestuecke.js): a platform with its top at height y, things that only float, the rift, the golden ring
+  _teil(art) { this.bau = this.bau || bauStoff(); const n = new THREE.Mesh(stueck(art), this.bau); n.castShadow = n.receiveShadow = true; this.gruppe.add(n); return n; }
+  stueck(art, x, y, z) { const [w, d] = MASSE[art], b = this.kasten(x, y - 0.5, z, w, 0.5, d, { art: 'strasse' }); b.netz.visible = false; b.zier = this._teil(art); b.zier.position.set(x, y, z); return b; }
+  treibgut(L) { for (const [art, x, y, z, a, b, c] of L) { const n = this._teil(art); n.position.set(x, y, z); n.rotation.set(a, b, c); this.lose.push({ n, x, y, z, a, b, c, p: x * 1.7 + z }); } }
+  riss(x, y, z, r, w = 0, neig = 0.9) { const R = new Riss(1 + this.risse.length); R.o.position.set(x, y, z); R.o.rotation.set(neig, w, 0, 'YXZ'); R.o.scale.setScalar(r); this.gruppe.add(R.o); this.risse.push(R); return R; }
+  ring(q, w) { if (!q && !this.reif) return; (this.reif = this.reif || new Bruchring(this.scene)).zeige(q, w); }
+  ringBricht() { if (this.reif) this.reif.bricht(); }
+  // once a frame: what floats, turns and glows
+  leben(dt) {
+    this.t += dt; const t = this.t; for (const q of this.lose) { q.n.position.y = q.y + Math.sin(t * 0.5 + q.p) * 0.45; q.n.rotation.set(q.a + Math.sin(t * 0.21 + q.p) * 0.16, q.b + t * 0.05, q.c + Math.cos(t * 0.27 + q.p) * 0.14); }
+    for (const R of this.risse) R.schritt(t); if (this.reif) this.reif.schritt(dt);
   }
 
   // --- the subway train on the elevated railway (linie: brooklynplan.js bahnlinie()). s: metres along the line of its middle
@@ -105,5 +113,5 @@ export class Kulisse {
     }
   }
   bahnWeg() { if (!this.bahn) return; for (const w of this.bahn.wagen) this.gruppe.remove(w.netz); this.bahn = null; this.gefecht.mobil = []; }
-  leeren() { for (const b of [...this.liste]) this.weg(b); this.zugWeg(); this.bahnWeg(); this.gleise('x', 0, 0, false); }
+  leeren() { for (const q of this.lose) this.gruppe.remove(q.n); for (const R of this.risse) this.gruppe.remove(R.o); this.lose = []; this.risse = []; this.ring(null); for (const b of [...this.liste]) this.weg(b); this.zugWeg(); this.bahnWeg(); this.gleise('x', 0, 0, false); }
 }
