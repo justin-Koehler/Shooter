@@ -6,6 +6,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { blickSchritt } from './sicht.js';
 import { STUFEN, pixelVerhaeltnis } from './stufen.js';
 
 // Letzter Schliff im Bildraum: Farbstimmung (kühle Schatten, warme Lichter), Vignette, feines Korn,
@@ -79,6 +80,19 @@ class TiefenPass extends ShaderPass {
   }
 }
 
+// The main picture remembers the depth it was drawn with; the ambient occlusion reads its normals from that depth
+// (instead of drawing the whole city a second time just for normals).
+class HauptPass extends RenderPass {
+  render(r, schreib, lies, dt, maske) { super.render(r, schreib, lies, dt, maske); this.tiefe = lies.depthTexture; }
+}
+class TiefenAO extends GTAOPass {
+  render(r, schreib, lies, dt, maske) {
+    const t = this.haupt.tiefe;
+    this.gtaoMaterial.uniforms.tDepth.value = t; this.pdMaterial.uniforms.tDepth.value = t;
+    super.render(r, schreib, lies, dt, maske);
+  }
+}
+
 export class Bild {
   constructor(canvas) {
     this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false });
@@ -113,24 +127,16 @@ export class Bild {
     if (s.nachbearbeitung) {
       const pr = this.r.getPixelRatio();
       const ziel = new THREE.WebGLRenderTarget(w * pr, h * pr, { type: THREE.HalfFloatType, samples: 4 });
-      if (s.strahlen !== false) ziel.depthTexture = new THREE.DepthTexture(w * pr, h * pr);
+      if (s.strahlen !== false || s.verdeckung) ziel.depthTexture = new THREE.DepthTexture(w * pr, h * pr);
       const c = new EffectComposer(this.r, ziel);
-      c.addPass(new RenderPass(scene, kamera));
+      const haupt = new HauptPass(scene, kamera);
+      c.addPass(haupt);
       if (s.strahlen !== false) { this.strahlen = new TiefenPass(STRAHLEN); c.addPass(this.strahlen); } else this.strahlen = null;
       if (s.verdeckung) {
-        const ao = new GTAOPass(scene, kamera, w, h);
+        const ao = new TiefenAO(scene, kamera, w, h, { depthTexture: ziel.depthTexture });
+        ao.haupt = haupt;
         ao.updateGtaoMaterial({ radius: 0.9, distanceExponent: 1.4, thickness: 1.2, scale: 1.15, samples: 8 });   // 12 -> 8: same look after the denoiser, far less work
         ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 8 });
-        // Glow, flames and smoke (sprites, see-through meshes without depth) must not cast shade:
-        // otherwise the AO pass draws them as dark squares.
-        ao._overrideVisibility = function () {
-          const cache = this._visibilityCache;
-          this.scene.traverse((o) => {
-            if (!o.visible) return;
-            const m = o.material;
-            if (o.isPoints || o.isLine || o.isLine2 || o.isSprite || (m && !Array.isArray(m) && m.transparent && !m.depthWrite)) { o.visible = false; cache.push(o); }
-          });
-        };
         this.ao = ao;
         c.addPass(ao);
       }
@@ -176,6 +182,7 @@ export class Bild {
 
   zeichne(dt = 0.016) {
     const w = this.wirkung;
+    if (this.kamera) blickSchritt(this.kamera);   // sicht.js: draw only what the camera sees
     // shadows every second frame under load (they lag one frame behind; the shadow matrix stays with its map)
     this.bildNr++;
     if (this.r.shadowMap.enabled) {

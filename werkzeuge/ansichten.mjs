@@ -1,0 +1,47 @@
+// Feste Ansichten der Stadt aufnehmen (Vorher/Nachher): node werkzeuge/ansichten.mjs <ordner> [zeit] [nur,namen]
+// Eine Seite, viele Kamerapunkte; ohne HUD und Waffe. NAH=1 zeigt sie mit Waffe.
+import { createRequire } from 'node:module';
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const wurzel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const [ziel = '/tmp/ansichten', zeit = 'tag', nur = ''] = process.argv.slice(2);
+// [x, Augenhöhe, z, Blickpunkt x, y, z]
+export const PUNKTE = /brooklyn/.test(process.env.PAR || '') ? {
+  start: [2.6, 1.7, 66, -0.6, 5.2, 30], strasse: [-3, 1.7, 36, 2.5, 5, -10], kurve: [-2, 1.7, -8, -3, 4.5, -45], bodega: [2, 1.7, 47, -12, 3.4, 56], laden: [-13, 1.75, 55, -20, 1.6, 50], hof: [-28, 1.7, 48, -36, 5, 10], platz: [42, 1.7, -22, 20, 4, 10], station: [27, 1.7, 33, 21, 2.6, 18], depot: [26, 1.7, 36, 42, 4, 50], halle: [33, 1.7, 48, 50, 3, 66], quer: [20, 1.7, -40, -30, 5, -40], zurueck: [0, 1.7, -30, 3, 5, 30], hoch: [40, 42, 78, -5, 2, 0],
+} : {
+  platz: [0, 1.7, 62, 0, 9, -20], platzstr: [-3, 1.7, 130, 2, 7, 40], av5: [-112, 1.7, 40, -108, 8, -60], w43: [-200, 1.7, 20, -110, 7, 45],
+  florian: [-250, 1.7, 62, -150, 6, 85], wache9: [-235, 1.7, 100, -205, 6, 62], w42: [120, 1.7, 16, 30, 8, 2], muenz: [96, 1.7, -150, 190, 25, -165],
+  linden: [150, 1.7, 96, 300, 8, 118], hafen: [20, 1.7, 186, 120, 5, 206], theater: [-300, 1.7, -40, -190, 8, -28], hoch: [-60, 45, 120, 40, 5, -60],
+};
+const typ = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
+const srv = http.createServer((q, a) => { const p = path.join(wurzel, decodeURIComponent(q.url.split('?')[0].replace(/^\/$/, '/index.html'))); if (!p.startsWith(wurzel) || !fs.existsSync(p)) { a.statusCode = 404; a.end(); return; } a.setHeader('content-type', typ[path.extname(p)] || 'application/octet-stream'); fs.createReadStream(p).pipe(a); }).listen(0);
+fs.mkdirSync(ziel, { recursive: true });
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const s = await b.newPage({ viewport: { width: 1280, height: 720 } });
+s.on('pageerror', (e) => console.log('!!', e.message)); s.on('console', (m) => { if (m.type() === 'error' && !/404|Failed to load/.test(m.text())) console.log('!!', m.text().slice(0, 600)); });
+await s.goto(`http://localhost:${srv.address().port}/?auto=1&stufe=${process.env.STUFE || 'hoch'}&skala=fest&wetter=trocken&physik=0&zeit=${zeit}&${process.env.PAR || ''}`);
+await s.waitForFunction('window.__bereit === true', null, { timeout: 300000 });
+if (process.env.TUN) await s.evaluate(process.env.TUN);
+// the game's own frame loop stands still while we draw single pictures: fast even on a software renderer
+await s.evaluate(() => { window.__raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; for (const e of document.body.children) if (e.id !== 'bild' && e.tagName !== 'SCRIPT') e.style.visibility = 'hidden'; });
+await s.waitForTimeout(1500);
+for (const [n, p] of Object.entries(PUNKTE)) {
+  if (nur && !nur.split(',').includes(n)) continue;
+  const t0 = Date.now();
+  const info = await s.evaluate(async ([p, nah]) => {
+    const S = window.__spiel, T = S.THREE, k = S.kamera;
+    k.position.set(p[0], p[1], p[2]); k.lookAt(p[3], p[4], p[5]); k.updateMatrixWorld();
+    if (S.W.haeuser) { S.W.haeuser.letzte = null; S.W.haeuser.schritt(k.position); }
+    if (S.W.leben) { S.W.leben.uhr = 0; S.W.leben.schritt(0.6, k.position); }
+    const v = new T.Vector3(p[3] - p[0], 0, p[5] - p[2]).normalize().multiplyScalar(55).add(k.position); v.y = 0;
+    S.himmel.schritt(0.016, k, v); S.schuss.halter.visible = !!nah;
+    const d = S.himmel.dir.clone().multiplyScalar(2000).add(k.position).project(k), bl = k.getWorldDirection(new T.Vector3()).dot(S.himmel.dir);
+    S.bild.wirkung.sonne.stark = 0; S.bild.wirkung.treffer = 0; S.bild.wirkung.not = 0;
+    S.bild.zeichne(0.016); S.bild.zeichne(0.016);
+    const i = S.bild.r.info.render; return { aufrufe: i.calls, dreiecke: i.triangles };
+  }, [p, !!process.env.NAH]);
+  const url = await s.evaluate(() => { const S = window.__spiel; S.bild.zeichne(0.001); return document.getElementById('bild').toDataURL('image/jpeg', 0.92); });
+  fs.writeFileSync(path.join(ziel, `${n}_${zeit}.jpg`), Buffer.from(url.split(',')[1], 'base64'));
+  console.log(n, JSON.stringify(info), Date.now() - t0, 'ms');
+}
+await b.close(); srv.close();

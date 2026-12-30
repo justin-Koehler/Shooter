@@ -11,6 +11,13 @@ export const ZEITEN = {
     fenster: 0, anteil: 0.25, nass: 0.25, lampe: [0.13, 0.13, 0.13], fleck: 0, schild: 0.12, werbung: 0.25, schirm: 0.9, innen: 0.45, leucht: 0.35, glimm: 1.2, vorn: 0.9, hinten: 0.7, ampel: 1.6,
     regen: [0.78, 0.82, 0.88, 0.16], staub: [1.0, 0.95, 0.85, 0.1], spiegel: 0.12, neon: 1.3, strahlen: 0.55,
   },
+  // late afternoon, the light of the Brooklyn picture (doku/stil.md): low warm sun across the street, long cool shadows
+  gold: {
+    name: 'Goldene Stunde', el: 31, az: 124, sonne: '#ffd2a0', sonneStark: 6.2, hemi: ['#a9b9c6', '#c09a70', 1.15], umgebung: 0.38, scharf: 1.6,
+    dunst: ['#dcc6bc', 0.0010], belichtung: 0.82, zenit: '#0670d4', horizont: '#f1dcc0', wolken: [0.36, '#fff0dc', '#c9a7a8', '#c3a6bb'], maler: 1, bank: 0.7, sterne: 0, scheibe: 7,
+    fenster: 0.12, anteil: 0.3, nass: 0.2, lampe: [1.2, 0.95, 0.6], fleck: 0, schild: 0.3, werbung: 0.4, schirm: 1.0, innen: 0.6, leucht: 0.6, glimm: 1.6, vorn: 0.6, hinten: 0.6, ampel: 2,
+    regen: [0.85, 0.78, 0.7, 0.16], staub: [1.0, 0.86, 0.6, 0.35], spiegel: 0.2, neon: 1.6, strahlen: 0.5,
+  },
   abend: {
     name: 'Abend', el: 7, az: 270.5, sonne: '#ff8a3c', sonneStark: 3.4, hemi: ['#7c8cd0', '#5c4838', 0.85], umgebung: 0.85,
     dunst: ['#c9906c', 0.0016], belichtung: 0.86, zenit: '#27407e', horizont: '#ff9c5c', wolken: [0.55, '#ffb890', '#6a5a7a', '#7a5f8c'], maler: 0.8, bank: 0.8, sterne: 0.15, scheibe: 6,
@@ -86,7 +93,7 @@ vec3 sterne( vec3 d, float skala, float schwelle, float gross ) {
 void main() {
   vec3 d = normalize( vDir );
   float h = d.y;
-  vec3 col = mix( uHorizont, uZenit, pow( clamp( h, 0.0, 1.0 ), 0.42 ) );
+  vec3 col = mix( uHorizont, uZenit, pow( clamp( h, 0.0, 1.0 ), 0.42 - 0.1 * uMaler ) );
   col = mix( col, uHorizont * 0.55, smoothstep( 0.0, -0.25, h ) );
   col += uGlut * exp( -max( h, 0.0 ) * 7.0 ) * 0.55;            // the city's glow low in the sky
   float sd = max( dot( d, uSonneDir ), 0.0 );
@@ -232,6 +239,7 @@ export class Himmel {
     u.uMond.value = z.mond ? 1 : 0; u.uGlut.value.set(z.glut || '#000000');
     u.uWolkeSchatten.value.set(z.wolken[3] || z.wolken[2]); u.uMaler.value = z.maler || 0; u.uBank.value = z.bank || 0;
     this.sonne.color.set(z.sonne); this.sonne.intensity = z.sonneStark;
+    if (this.sonne.castShadow) this.sonne.shadow.radius = z.scharf || (this.weite > 100 ? 5 : 3.5);   // golden hour: crisp long shadows
     this.hemi.color.set(z.hemi[0]); this.hemi.groundColor.set(z.hemi[1]); this.hemi.intensity = z.hemi[2];
     this.renderer.toneMappingExposure = z.belichtung;
     G.uFenster.value = z.fenster; G.uAnteil.value = z.anteil; G.uNeon.value = z.neon;
