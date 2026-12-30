@@ -205,7 +205,7 @@ export class Kampagne {
     } else if (d.typ === 'sammle') { w.marke(d.orte[0]); for (const o of d.orte) s.ids.push(w.sammler(d.was, o[0], o[1], o[2] || 0, o[3], o[4])); }   // o: [x, z, y, name, line]
     else if (d.typ === 'setze') { if (d.frei && w.frei) for (const f of [].concat(d.frei)) w.frei(f); if (d.zeit) { w.zeit(d.zeit); this.licht = d.zeit; } if (d.wetter) w.wetter(d.wetter); if (d.schirme && w.schirme) w.schirme(d.schirme); }
     else if (d.typ === 'warte') s.uhr = d.sekunden;
-    else if (d.typ === 'film') { s.uhr = d.schnitte.reduce((x, q) => x + (q.dauer || 3), 0) + 0.5; if (w.ereignis) w.ereignis({ was: 'film', schnitte: d.schnitte }); }   // cutscene: shots (main.js filmStart)
+    else if (d.typ === 'film') { s.uhr = d.schnitte.reduce((x, q) => x + (q.dauer || 3), 0) + 0.5; if (w.ereignis) w.ereignis({ was: 'film', schnitte: d.schnitte, szene: d.szene }); }   // cutscene: shots (main.js filmStart)
     else if (d.typ === 'schleiche') { w.marke(d.ort); s.t = 0; if (w.ereignis) w.ereignis({ was: 'wachen', liste: d.wachen }); }
     else if (d.typ === 'lerne') { s.uhr = d.sekunden || 20; s.ab = w.uebung ? w.uebung(d.was) : null; if (d.ort) w.marke(d.ort); }
     else if (d.typ === 'sicher') { this.sicherNr = nr; this.sicherLicht = this.licht; this.tode = 0; this.sicherOrt = [this.w.ort().x, this.w.ort().z]; this.ereignis.push({ typ: 'gesichert' }); }

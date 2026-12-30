@@ -112,7 +112,8 @@ export class Goliath {
     const zumSpieler = blickZu(k.x, k.z, sp.x, sp.z);
 
     if (this.zustand === 'wartet') {
-      if (!this.arena || this.arena.drin(sp, -3)) { this.zustand = 'auftritt'; this.t = 2.4; if (this.arena) this.arena.zu = true; e.push({ typ: 'erwacht', g }); }
+      if (!this.halt && (!this.arena || this.arena.drin(sp, -3))) { this.zustand = 'auftritt'; this.t = this.vorgestellt ? 0.6 : 2.4;   // halt: its cutscene is still running
+        if (this.arena) this.arena.zu = true; e.push({ typ: 'erwacht', g }); }
     } else if (this.zustand === 'auftritt' || this.zustand === 'phasenwechsel') {
       this.t -= dt; schaut = zumSpieler;
       if (this.t <= 0) { this.zustand = 'kampf'; this.naechster = 1.2; }
