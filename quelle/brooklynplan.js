@@ -142,6 +142,11 @@ const KIT = { kiste_stapel: [1.3, 1.3, 1.6], obststand: [2.4, 1.2, 1.1], zeitung
 // scaffold with stairs (raised route C): deck 2.8 m high along the south pavement of the cross street
 export const GERUEST = { x0: 32, x1: 42, z0: -33.4, z1: -30.2, h: 2.8, stufen: 7 };
 
+// daily life on the pavements (brooklyngehweg.js): parked bicycles, newspaper boxes; along a front: u from its left end, v in front of it
+const an = (id, u, v, a = 0) => { const h = HAEUSER.find((q) => q.id === id), l = lage(h), p = l.welt(u, v); return [p.x, p.z, l.a + a]; };
+export const RAD_P = [an('buch', 3.1, 0.5, 0.06), an('musik', 5.0, 0.52, -0.05), an('eckhaus', 3.4, 0.5, 0.05), an('n1', 3.6, 0.52, 0.04), an('o1', 3.6, 0.5, -0.04), an('e2', 1.6, 0.5, 0.05), an('e2', 3.7, 0.56, Math.PI - 0.06)];
+export const ZEITUNG_P = [[...an('eck', 3.1, 0.42), 3], [...an('eckhaus', 12.6, 0.42), 3], [...an('o1', 9.6, 0.42), 2], [...an('q1', 1.4, 0.42), 2], [...an('e1', 8.9, 0.42), 2]];   // last number: how many boxes
+
 const inGasse = (x, z, r = 0) => { const G = QUERGASSE, dx = G.b[0] - G.a[0], dz = G.b[1] - G.a[1], l = Math.hypot(dx, dz), u = ((x - G.a[0]) * dx + (z - G.a[1]) * dz) / l; return u > -2 && u < l && Math.abs((x - G.a[0]) * dz - (z - G.a[1]) * dx) / l < G.halb + r; };
 // Under the railway, by the distance along its line: shops between the columns and a raised catwalk beside them (q: metres right of the line).
 export const LAEDEN_H = [{ z: 48.1, art: 'taco' }, { z: 23.9, art: 'halle' }, { z: 11.8, art: 'blumen' }], LADEN_H = { q0: -2.9, q1: 2.5, lang: 8.6, h: 3.3 };
@@ -244,6 +249,7 @@ export function planeBrooklyn() {
   for (const [bx, bz] of BAEUME) k(bx - 0.28, bx + 0.28, bz - 0.28, bz + 0.28, 0, 4, { baum: true });
   for (const [lx, lz] of [...LAMPEN, ...RISS_B.lampen, RISS_B.ampel]) k(lx - 0.14, lx + 0.14, lz - 0.14, lz + 0.14, 0, 4.6, { laterne: true });
   for (const [n, dx, dz, a] of DINGE_B) { const g = KIT[n]; if (g) kaesten.push(schraegerKasten(dx, dz, g[0], g[1], -a, 0, BORD + g[2], { ding: true, deckung: g[2] > 0.9 })); }
+  for (const [x, z, a] of RAD_P) kaesten.push(schraegerKasten(x, z, 1.75, 0.5, -a, 0, BORD + 0.9, { ding: true })); for (const [x, z, a, n] of ZEITUNG_P) kaesten.push(schraegerKasten(x, z, n * 0.56, 0.46, -a, 0, BORD + 1.15, { ding: true, deckung: true }));
   // scaffold: steps up at both ends
   const G = GERUEST, tr = 0.6;
   k(G.x0, G.x1, G.z0, G.z1, G.h - 0.25, G.h, { tritt: true, hochpunkt: true });
