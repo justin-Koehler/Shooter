@@ -320,7 +320,7 @@ export function aegisSchritt(S, g, dt, sp, extra) {
 function denke(S, g, dt, sp, extra, weit) {
   const a = g.a, k = g.k;
   if (g.az === undefined) { zu(g, 'neu', 0); g.feuerUhr = 0.8 + S.r() * 1.4; }
-  else if (S.tick - g.tickAlt > 1) { if (g.az !== 'gebrochen') zu(g, g.art === 'bulwark' ? 'offen' : 'erholt', 0.4); g.riss = g.landung = g.wand = g.seil = g.strahl = null; g.salve = 0; g.feuerUhr = Math.max(g.feuerUhr, 0.6); }   // stunned or thrown: the attack is off
+  else if (S.tick - g.tickAlt > 1) { if (g.az !== 'gebrochen') zu(g, g.art === 'bulwark' ? 'offen' : 'erholt', 0.4); g.riss = g.landung = g.wand = g.decke = g.seil = g.strahl = null; g.salve = 0; g.feuerUhr = Math.max(g.feuerUhr, 0.6); }   // stunned or thrown: the attack is off
   g.at -= dt;
   if (g.schildBlitz > 0) g.schildBlitz -= dt;
   wahrnehmen(S, g, dt, sp, weit);

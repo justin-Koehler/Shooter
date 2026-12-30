@@ -3,7 +3,7 @@
 // one mesh per joint (plus one glowing one), shared by all robots of a kind. Front is +x, right is +z, like the Blender models.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { hatFigur, figurTeile, plattenShader } from './figuren.js';
+import { hatFigur, figurTeile, plattenShader, FIGUR_ZEIT } from './figuren.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const P = 0xe6e8ea, P2 = 0xb9c0c8, D = 0x2a2d33, S = 0x565e69, O = 0xff7a1f, ROT = 0xf04455, V = 0x5b2a8c, V2 = 0x2e1a52, VL = 0xa45cff;
@@ -352,7 +352,7 @@ function baueFigur(art) {
   const zus = []; const dazu = (n, x, y, z) => { const j = T[n]; if (!j) return; j.rotation.x += x; j.rotation.y += y; j.rotation.z += z; zus.push([j, x, y, z]); };
   o.userData.pose = (g, b, dt) => {
     for (const [j, x, y, z] of zus) { j.rotation.x -= x; j.rotation.y -= y; j.rotation.z -= z; } zus.length = 0;
-    POSE[art](o, T, g, dt, Math.min(1, 12 * dt), b);
+    POSE[art](o, T, g, dt, Math.min(1, 12 * dt), b); if (T.staub0) aufwaerts(o, T, g, dt);
     if (T.extra0) for (let i = 0; i < 3; i++) { const n = g.nr || 0; T['var' + i + '_brust'].visible = T['var' + i + '_l'].visible = n % 3 === i; T['extra' + i].visible = (n * 5 + 1) % 4 === i || (n % 5 === 0 && i === 2); }   // number, aerial, lamp, bag
     if (T.pl_l) { const da = !(g.a.ruestung && !(g.ruestung > 0) && g.nackt); T.pl_brust.visible = da; T.pl_l.visible = da; }
     if (g.az === 'wankt') { const q = Math.min(1, g.at * 3), z = performance.now() / 95; dazu('rumpf', Math.sin(z) * 0.28 * q, 0, 0.18 * q); dazu('arm_l', -0.9 * q, 0, Math.cos(z) * 0.6 * q); dazu('arm_r', 0.7 * q, 0, -Math.cos(z) * 0.5 * q); dazu('bein_l', 0, 0, Math.sin(z) * 0.35 * q); o.position.y -= 0.06 * q; }
@@ -386,15 +386,17 @@ function gewehr(o, T, g, k, b, hoch) {
   dreh(o, T, 'arm_r', 0, 0, zielt ? 0.75 : 0.25, k); dreh(o, T, 'unterarm_r', 0.35, 0, zielt ? 1.2 : 1.05, k); dreh(o, T, 'arm_l', -0.5, 0, zielt ? 1.25 : 0.7, k); dreh(o, T, 'unterarm_l', -0.45, 0, zielt ? 0.3 : 0.6, k);
 }
 function glieder(o, T, g, k, n) {
-  const duck = gleit(o, 'duck', g.az === 'ducken' ? 1 : 0, k), luft = g.az === 'sprung', z = performance.now() / 1000 + g.nr, ph = g.gang * 4.5, st = Math.min(1, Math.max(g.tempo / 3, g.az === 'klettern' ? 1 : 0));
-  T.rumpf.position.y += ((n > 3 ? (T.kern ? 0.26 : 0.36) : 0.4) - duck * 0.16 + Math.sin(z * 3) * 0.02 - T.rumpf.position.y) * k; dreh(o, T, 'rumpf', 0, luft && n === 3 ? T.rumpf.rotation.y + 1.2 : 0, luft ? 0.3 : -duck * 0.15, k);
+  const duck = gleit(o, 'duck', g.az === 'ducken' ? 1 : 0, k), luft = g.az === 'sprung', z = performance.now() / 1000 + g.nr, ph = g.gang * 4.5, st = Math.min(1, Math.max(g.tempo / 3, g.az === 'klettern' || g.az === 'anDecke' ? 1 : 0)), quer = gleit(o, 'quer', g.az === 'klettern' ? g.quer || 0 : 0, k);
+  T.rumpf.position.y += ((n > 3 ? (T.kern ? 0.26 : 0.36) : 0.4) - duck * 0.16 + Math.sin(z * 3) * 0.02 - T.rumpf.position.y) * k; dreh(o, T, 'rumpf', 0, luft && n === 3 ? T.rumpf.rotation.y + 1.2 : quer * Math.PI / 2, luft ? 0.3 : -duck * 0.15, k);
   for (let i = 0; i < n; i++) { const p = ph + (i % 2 ? Math.PI : 0) + i * 0.6; dreh(o, T, 'g' + i, 0, Math.sin(p) * 0.4 * st, luft ? -0.8 : duck * 0.45 + Math.max(0, Math.cos(p)) * 0.4 * st, k); T['g' + i].position.y = (T.kern ? 0 : n === 3 && hatFigur('splitter') ? -0.04 : 0.02) + Math.sin(z * 2.3 + i * 1.7) * 0.03; }
   if (T.kern) {   // the modelled Crawler: heart on its back, claws, a mouth that gapes before the leap
     const auf = luft ? 1 : duck; T.kern.scale.setScalar(1 + Math.max(0, Math.sin(z * 6)) ** 4 * 0.3 + auf * 0.3); dreh(o, T, 'maul_o', 0, 0, auf * 0.6 + Math.sin(z * 4) * 0.05, k); dreh(o, T, 'maul_u', 0, 0, -auf * 0.7, k);
+    if (T.mandibel_l) { const m = 0.22 + Math.max(0, Math.sin(z * 7)) * 0.22 + auf * 0.75; T.mandibel_l.rotation.y = m; T.mandibel_r.rotation.y = -m * 0.9; T.mandibel_l.rotation.x = Math.sin(z * 11) * 0.12 * (1 - auf); }
     for (const [q, s] of [['kralle_l', -1], ['kralle_r', 1]]) dreh(o, T, q, 0, -s * auf * 0.35, luft ? 0.75 : duck * 0.9 + Math.max(0, Math.sin(ph + s)) * 0.45 * st, k);
   }
   // on a wall: feet to the wall, head up
   const w = g.wand && g.az !== 'zurWand' ? 1 : 0; o.rotation.z = gleit(o, 'wand', w, Math.min(1, k * 1.5)) * Math.PI / 2; if (w) { o.position.x -= g.wand.nx * g.a.r; o.position.z -= g.wand.nz * g.a.r; }
+  const d = gleit(o, 'decke', g.decke ? 1 : 0, Math.min(1, k * 1.5)); if (d > 0.01) { o.rotation.z += d * Math.PI; o.position.y += d * g.a.h; }   // on a ceiling: upside down
 }
 
 // --- two-bone reach: the hand really holds what it should. ziel and pol (where the elbow points) in the frame of the torso
@@ -438,25 +440,41 @@ function schaeden(T, B) {
   T.pl_brust.visible = p < 3; T.glut_rumpf.visible = p > 2; T.kopf_licht.visible = p < 3 || Math.sin(z * 13) + Math.sin(z * 31) > 0.9;
   for (const n of ['glut_bl', 'glut_br', 'glut_kl', 'glut_kr']) if (T[n]) T[n].visible = p > 2;
 }
+// Hollow: splinters climb against gravity; what floats beside the body follows its turns a moment late
+function aufwaerts(o, T, g, dt) {
+  const z = performance.now() / 1000, u = o.userData, dreh = o.rotation.y - (u.altGier ?? o.rotation.y); FIGUR_ZEIT.value = z % 1000; u.altGier = o.rotation.y;
+  u.nach = Math.max(-1.2, Math.min(1.2, (u.nach || 0) - Math.atan2(Math.sin(dreh), Math.cos(dreh)))) * Math.exp(-3.2 * dt);
+  for (let i = 0; i < 3; i++) { const t = (z * 0.22 + i / 3 + g.nr * 0.17) % 1, j = T['staub' + i]; j.position.y = 0.1 + t * (g.a.h || 1.5); j.rotation.y = z * 0.4 + i * 2 + u.nach; j.scale.setScalar(Math.sin(Math.PI * t)); }
+  for (const n of NACHZUG) if (T[n]) { const j = T[n]; j.rotation.y += u.nach - (j.userData.nach || 0); j.userData.nach = u.nach; }
+}
+const NACHZUG = ['scherben', 'bahn0', 'bahn1', 'fetzen', 'wange', 'kinn'];
 // Splinter: floats, two rings of fragments at their own pace; opens like a blossom for the blow; with every core a third of the shell is gone
 const DRITTEL = [[0.35, 0.8, 0], [0.45, -0.25, -0.8], [0.4, -0.1, 0.9]];
 function kristall(o, T, g, dt, k) {
-  const z = performance.now() / 1000 + g.nr, st = Math.min(1, g.tempo / 1.5), f = fort(g), hieb = g.az === 'hieb', erh = g.az === 'erholung', auf = gleit(o, 'auf', hieb ? 0.35 + 0.65 * f : erh ? 0.12 : 0, k * 1.4);
+  const z = performance.now() / 1000 + g.nr, st = Math.min(1, g.tempo / 1.5), f = fort(g), hieb = g.az === 'hieb', erh = g.az === 'erholung', eng = hieb && f < 0.72, platzt = (hieb && !eng) || (erh && f < 0.3), auf = gleit(o, 'auf', eng ? -0.55 * Math.min(1, f * 2.2) : platzt ? 1.5 : erh ? 0.25 : 0, platzt ? Math.min(1, k * 4) : k * 1.4);   // draws everything in, then bursts
   o.position.y += Math.sin(z * 1.7) * 0.05 + (hieb ? 0.18 * f : erh ? -0.12 : 0); dreh(o, T, 'rumpf', Math.sin(z * 1.1) * 0.06, hieb ? Math.sin(z * 30) * 0.03 : Math.sin(z * 0.6) * 0.12, -0.14 * st + (hieb ? 0.25 * f : erh ? -0.5 : 0), k);
-  T.bahn0.rotation.y += dt * (0.5 + auf * 7); T.bahn1.rotation.y -= dt * (0.9 + auf * 4); T.bahn0.scale.setScalar(1 + auf * 0.3); T.bahn0.rotation.z = Math.sin(z * 0.7) * 0.2;
+  T.bahn0.rotation.y += dt * (0.35 + Math.abs(auf) * 6); T.bahn1.rotation.y -= dt * (0.55 + Math.abs(auf) * 4); T.bahn0.scale.setScalar(1 + auf * 0.6); T.bahn1.scale.setScalar(1 + auf * 0.45);
+  if (T.herz) { const p = Math.pow(Math.max(0, Math.sin(z * (hieb ? 11 : 3.1))), 6); T.herz.scale.setScalar((erh ? 0.6 : 1) * (0.86 + p * 0.3 + (eng ? f * 0.5 : 0))); } T.bahn0.rotation.z = Math.sin(z * 0.7) * 0.2;
   for (let i = 0; i < 3; i++) {
-    const da = !g.kerne || g.kerne[i] > 0, [x, y, q] = DRITTEL[i], a = auf * 0.24 + Math.sin(z * 2 + i * 2.1) * 0.008; T['schale' + i].visible = T['zelle' + i].visible = da; if (!da) continue;
+    const da = !g.kerne || g.kerne[i] > 0, [x, y, q] = DRITTEL[i], a = Math.max(auf, -0.3) * 0.24 + Math.sin(z * 2 + i * 2.1) * 0.008; T['schale' + i].visible = T['zelle' + i].visible = da; if (!da) continue;
     T['schale' + i].position.set(x * a, y * a, q * a); T['zelle' + i].scale.setScalar(1 + Math.sin(z * 5 + i * 2) * 0.08 + auf * 0.25);
   }
 }
-// Screamer: the jaw pieces swing open while it draws breath, the throat spins
+// Screamer: with its breath the whole body opens: jaw, face, ribs; three rows of teeth turn against each other, light falls into the throat
 function maul(o, T, g, dt, k) {
-  const z = performance.now() / 1000 + g.nr, l = g.az === 'laden', f = l ? fort(g) : 0, s = g.az === 'gestoert', auf = gleit(o, 'auf', s ? -0.12 : l ? 0.25 + 0.75 * f : 0.05 + Math.sin(z * 1.4) * 0.05, k);
-  dreh(o, T, 'rumpf', s ? Math.sin(z * 14) * 0.3 : Math.sin(z * 0.9) * 0.07, 0, l ? 0.3 * f : -0.08 - Math.min(0.3, g.tempo * 0.05), k); T.trichter.position.y = 0.27 + Math.sin(z * 1.3) * 0.03; T.trichter.rotation.x = l ? Math.sin(z * 50) * 0.025 * f : 0;
-  for (let i = 0; i < 6; i++) { const j = T['ring' + i], n = Math.hypot(j.position.y, j.position.z) || 1, y = j.position.y / n, q = j.position.z / n, w = auf * (0.85 + (i * 5 % 3) * 0.12) + (l ? Math.sin(z * 40 + i) * 0.03 * f : 0), r = 0.38 + auf * 0.10; j.rotation.set(0, q * w, -y * w); j.position.y = y * r; j.position.z = q * r; }
-  for (let i = 0; i < 3; i++) T['maske' + i].rotation.x += dt * (i % 2 ? -1 : 1) * (0.5 + 9 * f);
-  dreh(o, T, 'gesicht', 0, 0, auf * 0.5, k); T.gesicht.position.y = 0.10 + auf * 0.09;
-  dreh(o, T, 'arm_l', -0.25 - 0.9 * f, 0, 0.2, k); dreh(o, T, 'arm_r', 0.25 + 0.9 * f, 0, 0.2, k); dreh(o, T, 'fetzen', Math.sin(z * 1.6) * 0.15, z * 0.3 % 6.283, 0, 1);
+  const z = performance.now() / 1000 + g.nr, l = g.az === 'laden', f = l ? fort(g) : 0, s = g.az === 'gestoert', auf = gleit(o, 'auf', s ? -0.12 : l ? 0.25 + 0.75 * f : 0.05 + Math.sin(z * 1.4) * 0.05, k), a = Math.max(0, auf), zuck = l ? Math.sin(z * 43) * 0.02 * f : 0;
+  // it hangs still, then twitches: never a smooth movement
+  const ruck = Math.sin(z * 0.7) + Math.sin(z * 2.3) > 1.55 ? Math.sin(z * 37) * 0.09 : 0;
+  dreh(o, T, 'rumpf', s ? Math.sin(z * 14) * 0.3 : Math.sin(z * 0.9) * 0.05, 0, l ? 0.22 * f : -0.06 - Math.min(0.3, g.tempo * 0.05), k); dreh(o, T, 'trichter', ruck + zuck, 0, l ? 0.12 * f : Math.sin(z * 0.6) * 0.06, k * 0.7); T.trichter.position.y = 0.33 + Math.sin(z * 1.3) * 0.03;
+  for (let i = 0; i < 6; i++) { const j = T['ring' + i], p = j.userData.p0 || (j.userData.p0 = j.position.clone()), n = Math.hypot(p.y, p.z), y = p.y / n, q = p.z / n, w = auf * (0.75 + (i * 5 % 3) * 0.12) + zuck, r = 1 + auf * 0.30 + Math.sin(z * 1.1 + i * 1.7) * 0.015; j.rotation.set(0, q * w, -y * w); j.position.set(p.x, p.y * r, p.z * r); }
+  for (let i = 0; i < 3; i++) {
+    const j = T['zahn' + i], p = j.userData.p0 || (j.userData.p0 = j.position.clone()); j.rotation.x += dt * (i % 2 ? -1 : 1) * (0.35 + i * 0.2 + 7 * f); j.scale.set(1, 1 + a * 0.22, 1 + a * 0.22); j.position.x = p.x + Math.sin(z * 1.9 - i * 0.9) * 0.015 + a * (0.09 - i * 0.02);
+    const t = (z * (0.3 + 1.1 * f) + i / 3) % 1; T['sog' + i].position.x = 0.04 - t * 0.40; T['sog' + i].scale.setScalar(Math.max(0.02, (1 - t) * (1 + a * 0.2))); T['sog' + i].rotation.x = i * 2 + t * 1.5;
+  }
+  const b = (n, x, y, q, rx, ry, rz) => { const j = T[n], p = j.userData.p0 || (j.userData.p0 = j.position.clone()), h = Math.sin(z * 0.8 + x * 9 + q * 20) * 0.012; j.position.set(p.x + x * a, p.y + y * a + h, p.z + q * a); dreh(o, T, n, rx * a, ry * a + (j.userData.nach || 0), rz * a, k); };
+  b('gesicht', 0.05, 0.16, -0.16, -0.35, 0, 0.55); b('gesicht_r', 0.03, 0.20, 0.14, 0.4, 0, 0.45); b('wange', 0.10, 0, 0, 0, 0, 0); b('kinn', 0.06, -0.24, 0, 0, 0, -0.6);
+  dreh(o, T, 'rippe_l', 0, 0.06 + Math.sin(z * 1.4) * 0.05 + a * 0.95, 0, k); dreh(o, T, 'rippe_r', 0, -0.06 - Math.sin(z * 1.4) * 0.05 - a * 0.95, 0, k);
+  dreh(o, T, 'arm_l', -0.12 - 1.5 * f, 0, 0.12 + 0.5 * f + Math.sin(z * 0.9) * 0.06, k); dreh(o, T, 'arm_r', 0.12 + 1.5 * f, 0, 0.12 + 0.5 * f + Math.sin(z * 0.9 + 1) * 0.06, k); T.fetzen.rotation.x = Math.sin(z * 1.6) * 0.1; T.fetzen.rotation.y = z * 0.25 % 6.283 + (T.fetzen.userData.nach || 0);
 }
 function rennhund(o, T, g, dt, k, duck, luft) {
   const st = g.starr > 0 || luft ? 0 : Math.min(1, g.tempo / 4), ph = g.gang * 1.9, z = performance.now() / 1000 + g.nr, atem = (1 - st) * Math.sin(z * 2.6) * 0.006, sp = gleit(o, 'luft', luft ? 1 : 0, k), a = Math.min(1, st * 1.4), tief = duck * 0.215 + (g.starr > 0 ? 0.2 : 0) + st * 0.04;
@@ -620,7 +638,7 @@ const POSE = {
     const z = performance.now() / 1000 + g.nr, f = fort(g), hieb = g.az === 'hieb', erh = g.az === 'erholung', riss = g.az === 'riss';
     o.position.y += 0.12 + Math.sin(z * 2.2) * 0.05;
     // the body is never quite in one place
-    T.rumpf.position.z = Math.random() < 0.06 ? (Math.random() - 0.5) * 0.14 : T.rumpf.position.z * 0.8; T.scherben.rotation.y = Math.sin(z) * 0.4; T.scherben.position.y = 0.3 + Math.sin(z * 1.7) * 0.06;
+    T.rumpf.position.z = Math.random() < 0.06 ? (Math.random() - 0.5) * 0.14 : T.rumpf.position.z * 0.8; T.scherben.rotation.y = Math.sin(z) * 0.4 + (T.scherben.userData.nach || 0); T.scherben.position.y = 0.3 + Math.sin(z * 1.7) * 0.06;
     dreh(o, T, 'rumpf', 0, hieb ? -0.7 : erh ? 0.6 : 0, erh ? -0.45 : -0.12 - Math.min(0.2, g.tempo * 0.03), k); dreh(o, T, 'kopf', Math.sin(z * (T.fetzen ? 0.35 : 0.9)) * (T.fetzen ? 0.3 : 0.15), T.fetzen ? Math.sin(z * 0.27) * 0.35 : 0, 0.1, T.fetzen ? k * 0.25 : k);
     dreh(o, T, 'arm_r', hieb ? -0.7 : 0.15, 0, hieb ? 2.4 * Math.min(1, f * 2) : erh ? -0.5 : 0.35, hieb ? k : k * 1.3); dreh(o, T, 'unterarm_r', 0, 0, hieb ? 0.9 : 0.5, k);
     dreh(o, T, 'arm_l', riss ? -0.2 : -0.15, 0, riss ? 1.6 : 0.3, k); dreh(o, T, 'unterarm_l', 0, 0, 0.5, k);

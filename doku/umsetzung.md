@@ -72,3 +72,17 @@ Die Karten bauen auf dem überarbeiteten Funke auf (Abpraller, Powerslide, sechs
 **Behoben.** Wer lange auf eine Wand oder den Kartenrand blickte, bekam keine neuen Gruppen; verirrte letzte Gegner konnten eine Runde festhalten.
 
 **Offen.** Ein Automat ist kein Mensch. Bildrate auf echten Geräten nicht gemessen. Einzelrunden nach der Schadensanpassung nicht noch einmal gemessen. Gäste im Koop sehen die Hintergrundarmee nicht.
+
+## Gegner: Figuren (30.12.)
+
+**Vorgabe:** [figurendesign.md](figurendesign.md).
+
+**Umgesetzt.** Alle AEGIS-Einheiten, die Hollow und Goliath sind neu modelliert. Der Baukasten liegt in `werkzeuge/figuren/` (Python): Er rechnet Formen, Farbverläufe und Umgebungsverdeckung in Scheitelpunktfarben und schreibt `modelle/figuren.fig` mit drei Detailstufen je Figur. Neu bauen: `python3 werkzeuge/figuren/bauen.py`, danach `npm run bauen`. Haltungen und Bewegungen stehen in `quelle/aegisfigur.js`, das Material in `quelle/figuren.js`.
+
+- **Goliath:** Schulter und Flanke fehlen ab 65 % Leben. Ab 30 % liegt der Reaktor frei, Kabel hängen heraus, die Kolben glühen.
+- **Trooper:** drei Seriennummern, dazu Antenne, Lampe oder Tasche.
+- **Hollow:** Das Material `riss` ist ein Fenster in die andere Dimension: drei Ebenen aus einer gemeinsamen Textur, die sich mit der Kamera gegeneinander verschieben. Jede Art hat ihre Energiefarbe. Splitter steigen auf, lose Teile folgen Drehungen verspätet. Beim Tod zerfallen die Hollow.
+- **Crawler:** läuft seitlich an Wänden und kopfüber an Decken, bevor er springt.
+- **Screamer:** Der Schrei verzerrt das Bild ringförmig.
+
+**Abweichung und Offenes.** Die Nahstufe der AEGIS-Einheiten hat 17.000 bis 20.000 Dreiecke und liegt über dem Testbudget (8.000 und 14.000). Sie gilt nur unter 12 m. `modelle.paket` ist auf rund 8 MB gewachsen. Warden misst in den Regeln 2,55 m statt 2,70 m, Engineer 1,75 m statt 1,70 m, Goliath 5,40 m, Screamer 2,05 m. Es fehlen Normal Maps, ausfahrende Halterungen beim Marksman und Energielinien des Commanders. Bildrate auf echten Geräten ist nicht gemessen.

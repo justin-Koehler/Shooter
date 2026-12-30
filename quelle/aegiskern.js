@@ -37,7 +37,7 @@ export function vonVorn(g, stoss, held, grenze) {
 export const TAKT = [[10, 0], [25, 1 / 20], [50, 1 / 10], [100, 1 / 5], [Infinity, 1 / 2]];
 const EILIG = new Set(['salve', 'sturm', 'sprung', 'wankt', 'staunt', 'seil', 'fallen', 'springen']);
 export function denkTakt(g, weit) {
-  if (g.boss || g.warn || g.linie || g.landung || g.seil || g.wand || g.riss || g.getroffen > 0 || g.zuck || g.furcht > 0 || EILIG.has(g.az)) return 0;
+  if (g.boss || g.warn || g.linie || g.landung || g.seil || g.wand || g.decke || g.riss || g.getroffen > 0 || g.zuck || g.furcht > 0 || EILIG.has(g.az)) return 0;
   for (const [bis, t] of TAKT) if (weit < bis) return t;
   return 0;
 }
