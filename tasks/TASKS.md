@@ -18,7 +18,7 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 | Aufgabe | Rolle | Zustand |
 |---|---|---|
 | Heldenakten für Chalk, Ori, Funke, Ballast, Button, Patch, GL!TCH ([Vorlage](../templates/heldenakte.md)) | Character Artist | bereit |
-| Viertelakten für neun Viertel, zuerst Riverside und Station 9 ([Vorlage](../templates/viertel.md)) | World Designer | bereit |
+| Viertelakten für neun Viertel ([WORLD_BIBLE](../doku/world/WORLD_BIBLE.md)) | World Designer | geschrieben, Prüfung offen |
 | Fähigkeitenblätter, zuerst Ballast und Funke ([Vorlage](../templates/faehigkeit.md)) | Gameplay Engineer | läuft |
 | Profile für Bewohner und Gegner ([Vorlage](../templates/npc.md)) | AI Engineer | bereit |
 | Missionsblätter ([Vorlage](../templates/mission.md)): [04](../doku/missions/04-the-last-job.md) als Entwurf, danach 05 | Story Designer | läuft |
