@@ -2300,7 +2300,6 @@ async function start() {
         schuss.zielt = zielt; schuss.zellen(st, brenner.weiss ? 'aktiv' : brenner.bereit ? 'bereit' : 'laden', dt); zeigeAbprall();
       } else anzeige.superkraft(sk.ladung, sk.bereit, sk.aktiv > 0 ? sk.aktiv / sk.dauer : 0, handy ? '!' : 'Q');
     }
-    klang.regen(wetter.regen);
     himmel.schritt(dt, kamera, W.fest ? W.fest.mitte : spieler.ort);
     if (W.fest) {   // Brooklyn: the city's shadow is drawn once, what moves gets a soft spot
       W.rissDa(himmel.riss > 0.6); W.stufe((himmel.stufe ?? 0.5) * 2); W.fest.schritt(himmel, bild.r, scene, kamera, spiel.stufe); W.ferne.schritt(kamera.position, spiel.stufe); W.boden.anfang();
