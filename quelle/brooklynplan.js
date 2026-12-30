@@ -2,10 +2,10 @@
 // x east, z south, metres. The road runs north under a green elevated railway that bends west over the crossing.
 // West: bodega and brick houses with a courtyard behind them (second safe route). East: station, plaza, depot, river.
 // kaesten: collision; netz/punkte: robots; haken/spiegel/magnet: surfaces for the heroes (hook points, ricochet, wall walk).
-import { schraegerKasten } from './kollision.js';
+import { ohne, schraegerKasten } from './kollision.js';
 import { Wegnetz } from './wegnetz.js';
 import { planOben, DACH, dachHoehe } from './brooklynoben.js';
-import { planUnten } from './brooklynunten.js';
+import { planUnten, STATION, loch } from './brooklynuntenplan.js';
 import { planHof } from './brooklynhof.js';
 import { planArena } from './brooklynarena.js';
 
@@ -103,14 +103,14 @@ export const hoehe = (h) => (DACH[h.id] ? dachHoehe(h) : H0 + h.n * HS + 1.1);  
 
 // The depot (area E): walls with gates; [x0, x1, z0, z1, y0, y1]
 export const DEPOT = { x0: 30, x1: 56, z0: 44, z1: 72, h: 9.5, tore: [[34, 39.5], [46.5, 52]], westtor: [54, 60], torH: 5.2, saeulen: [[39, 53], [47, 53], [39, 63], [47, 63]] };
-export const STATION = { x0: 26.6, x1: 31.8, z0: 14, z1: 25 }; // stairs down to the subway, closed with a grille
+export { STATION };                                        // stairs down to the subway
 export const BODEGA = { tuer: [6.2, 8.0], hinten: [9.6, 11.2], fenster: [[1.0, 5.6], [8.6, 13.0]] };   // local x on front/back wall
 
 export const BAEUME = mit([[-8.6, 40.5], [-8.6, 26], [-8.6, 9], [-8.6, -7], [-8.6, -22], [39, 1], [52, -1.5], [52, 12], [36.5, 27], [45, 30], [53, 29], [52, 39], [23.5, 46], [24.6, -24.5], [-30, 34], [-38, 12], [-38, -8]]);
 export const LAMPEN = mit([[-7.2, 47], [-7.2, 18], [-7.2, -14], [-24, -46.6], [-52, -46.6], [-44, -33.2], [20, -27.4], [46, -32.6], [33.5, 5.5], [46, 16], [36, 38], [47.5, -4.3]]);
 export const KUGELN = [[25.7, 26.3], [32.7, 26.3], [26.0, 13.2], [32.4, 13.2]];   // globes at the subway entrance
 // round Station 9: furniture and what the survivors brought [kind, x, z, turn, width, depth, height]
-export const STATION_D = [['automat', 25.6, 28.1, 1.2, 1.05, 0.8, 2], ['karte', 33.6, 28.3, -0.75, 2.2, 0.4, 2.4], ['tafel', 24.9, 13.3, 0.5, 2, 0.3, 2], ['schild', 26.1, 30, 0.35, 0.3, 0.3, 1.7], ['generator', 33.3, 23.6, Math.PI / 2, 1.7, 1, 1.1], ['sandsaecke', 30.9, 29.4, 0.2, 2.9, 0.65, 1.0], ['kisten', 33.1, 20.8, Math.PI / 2, 1.1, 0.9, 1], ['koffer', 32.9, 18.4, 1.1, 0.9, 0.7, 0.7]];
+export const STATION_D = [['automat', 25.6, 28.1, 1.2, 1.05, 0.8, 2], ['karte', 33.6, 28.3, -0.75, 2.2, 0.4, 2.4], ['tafel', 24.9, 13.3, 0.5, 2, 0.3, 2], ['schild', 26.1, 30, 0.35, 0.3, 0.3, 1.7], ['generator', 33.3, 23.6, Math.PI / 2, 1.7, 1, 1.1], ['sandsaecke', 26.3, 32.6, 0.2, 2.9, 0.65, 1.0], ['kisten', 33.1, 20.8, Math.PI / 2, 1.1, 0.9, 1], ['koffer', 32.9, 18.4, 1.1, 0.9, 0.7, 0.7]];
 // things from the kits (strasse.glb, dinge.glb): [model, x, z, turn]
 export const DINGE_B = mit([
   ['obststand', -9.6, 60.2, Math.PI / 2], ['kiste_stapel', -9.9, 49.2, 0.3], ['briefkasten', -7.3, 34, Math.PI / 2], ['hydrant', -7.2, 52, 0], ['hydrant', 7.4, -27.5, 0],
@@ -167,11 +167,12 @@ export function planeBrooklyn() {
   if (_p) return _p;
   const kaesten = [], B = GRENZE_B, S = STRASSE_B;
   const k = (x0, x1, z0, z1, y0, y1, extra = {}) => { const b = { x0, x1, z0, z1, y0, y1, ...extra }; kaesten.push(b); return b; };
-  // pavements (a step the body climbs by itself)
+  // pavements (a step the body climbs by itself), open over the two flights that lead below
+  const weg = (x0, x1, z0, z1) => { for (const q of ohne([x0, x1, z0, z1], loch)) k(...q, -1, BORD, { tritt: true }); };
   for (const [x0, x1, z0, z1] of [[-S.geh, -S.halb, S.gehSued, B.z1], [S.halb, 57, S.querSued, B.z1], [-S.geh, -S.halb, S.querSued, S.gehSued], [B.x0, -S.geh, S.querSued, S.gehSued], [B.x0, -S.halb, S.gehNord, S.querNord], [S.halb, 57, S.gehNord, S.querNord], [-S.geh, -S.halb, B.z0, S.gehNord], [S.halb, S.geh, B.z0, S.gehNord], [-46, -S.geh, S.gehSued, B.z1]]) {
-    if (z1 <= -29 || (Math.abs(x0) > 18 && Math.abs(x1) > 18)) { k(x0, x1, z0, z1, -1, BORD, { tritt: true }); continue; }
-    k(x0, x1, 44, z1, -1, BORD, { tritt: true }); if (z0 < -29) k(x0, x1, z0, -29, -1, BORD, { tritt: true });
-    for (let z = -29; z < 44 - 0.01; z += 73 / 48) k(biege(x0, z + 0.76), biege(x1, z + 0.76), z, z + 73 / 48, -1, BORD, { tritt: true });
+    if (z1 <= -29 || (Math.abs(x0) > 18 && Math.abs(x1) > 18)) { weg(x0, x1, z0, z1); continue; }
+    weg(x0, x1, 44, z1); if (z0 < -29) weg(x0, x1, z0, -29);
+    for (let z = -29; z < 44 - 0.01; z += 73 / 48) weg(biege(x0, z + 0.76), biege(x1, z + 0.76), z, z + 73 / 48);
   }
   // houses; the bodega is open: four walls with doors and a ceiling
   for (const h of HAEUSER) {
@@ -240,9 +241,6 @@ export function planeBrooklyn() {
   { const T = STEG, teil = (za, zb, y0, y1, ex) => { const a = anLinie(za), b = anLinie(zb), q = (T.q0 + T.q1) / 2, ax = a.x + a.nx * q, az = a.z + a.nz * q, bx = b.x + b.nx * q, bz = b.z + b.nz * q; kaesten.push(schraegerKasten((ax + bx) / 2, (az + bz) / 2, Math.hypot(bx - ax, bz - az) + 0.12, T.q1 - T.q0, Math.atan2(bz - az, bx - ax), y0, y1, { tritt: true, ...ex })); };
     for (let z = T.z0; z > T.z1 + 0.01; z -= 4) teil(z, z - 4, T.h - 0.22, T.h, { hochpunkt: true });
     for (let i = 0; i < T.stufen - 1; i++) { const y = BORD + (T.h - BORD) * (i + 1) / T.stufen, o = (T.stufen - 1 - i) * T.tief; teil(T.z0 + o, T.z0 + o - T.tief, y - 0.3, y, {}); teil(T.z1 - o + T.tief, T.z1 - o, y - 0.3, y, {}); } }
-  // station stairs: railings all round, the opening closed with a grille
-  const T = STATION;
-  k(T.x0, T.x1, T.z0, T.z1, 0, 1.6, { gitter: true });
   for (const [, dx, dz, a, w, d, h] of STATION_D) kaesten.push(schraegerKasten(dx, dz, w, d, -a, 0, BORD + h, { ding: true, deckung: h > 0.9 }));
   for (const [, id, lx, lz, a, w, d, h] of LADEN_D) { const l = lage(HAEUSER.find((q) => q.id === id)), m = l.welt(lx, lz); kaesten.push(schraegerKasten(m.x, m.z, w, d, -(l.a + a), 0, BORD + h, { ding: true, deckung: h > 0.9 })); }
   // cover, containers, steel wall for the first ricochet
@@ -282,7 +280,7 @@ export function planeBrooklyn() {
     u1: m(9.4, 23.9), u2: m(13.5, 23.9), u3: [24.4, 21], u4: [24.4, 10.4],
     ...Object.assign({}, ...mehr.map((q) => q.knoten)),
   }, [...mehr.flatMap((q) => q.kanten), 'b3-k1-k2-k3-k4-h2', 's-a-b-b3-b2-c-c2-d-d6-e-x-n-n2', 'a-p0-p1-h1-h2-h3-h4-g-w1', 'x-w1-w2-w3', 'a-t0-t1-t2-t3-h1', 'x-o1-o2-o3', 'c2-q1-q2-q3-q4-o3', 'q1-pl4-pl6-pl5', 'q3-pl3-pl4', 'pl5-pl7-d3-d2-d1-pl5', 'b-m1-m2-pl5', 'd2-d4-d5-a', 'pl5-d4', 'b2-u1-u2-u3-u4-q1'], 5);
-  const inKasten = (p, r = 0.7) => kaesten.some((b) => {
+  const inKasten = (p, r = 0.7) => loch.some(([x0, x1, z0, z1]) => p.x > x0 - r && p.x < x1 + r && p.z > z0 - r && p.z < z1 + r) || kaesten.some((b) => {
     if (b.tritt || b.rand || b.y0 > 2 || b.y1 < 0.3) return false;
     if (b.dreh === undefined) return p.x > b.x0 - r && p.x < b.x1 + r && p.z > b.z0 - r && p.z < b.z1 + r;
     const rx = p.x - b.cx, rz = p.z - b.cz; return Math.abs(rx * b.c + rz * b.s) < b.hw + r && Math.abs(-rx * b.s + rz * b.c) < b.hd + r;
@@ -290,8 +288,8 @@ export function planeBrooklyn() {
   const autos = AUTOS_B.map(([, ax, az, a]) => ({ x: ax, z: az, a }));
   const punkte = netz.punkte(5).filter((p) => p.x > B.x0 + 3 && p.x < B.x1 - 2 && p.z > B.z0 + 3 && p.z < B.z1 - 3 && !inKasten(p) && autos.every((a) => Math.hypot(a.x - p.x, a.z - p.z) > 3.4) && Math.hypot(p.x - 1.5, p.z - 68) > 12);
   // parts for the minimap (same words as lichtgrau.js)
-  const teile = [{ art: 'boden', umriss: [{ x: B.x0, z: B.z0 }, { x: 57, z: B.z0 }, { x: 57, z: B.z1 }, { x: B.x0, z: B.z1 }] }, { art: 'strasse', punkte: [B.z1, 44, 34, 24, 14, 4, -6, -16, -29, B.z0].map((z) => ({ x: mitte(z), z })), breite: 12 }, { art: 'strasse', punkte: [QUERGASSE.a, QUERGASSE.b].map(([x, z]) => ({ x, z })), breite: 6.4 }, { art: 'strasse', punkte: [{ x: B.x0, z: -40 }, { x: 57, z: -40 }], breite: 12 }];
+  const teile = [{ art: 'boden', umriss: [{ x: B.x0, z: B.z0 }, { x: 57, z: B.z0 }, { x: 57, z: B.z1 }, { x: B.x0, z: B.z1 }] }, { art: 'strasse', punkte: [B.z1, 44, 34, 24, 14, 4, -6, -16, -29, B.z0].map((z) => ({ x: mitte(z), z })), breite: 12 }, { art: 'strasse', punkte: [QUERGASSE.a, QUERGASSE.b].map(([x, z]) => ({ x, z })), breite: 6.4 }, { art: 'strasse', punkte: [{ x: B.x0, z: -40 }, { x: 57, z: -40 }], breite: 12 }, ...mehr.flatMap((q) => q.teile || [])];
   const ziele = { station: { x: 33, z: 20 }, bodega: { x: -17.5, z: 54.6 }, kurve: { x: mitte(-24), z: -24 }, platz: { x: 34, z: 12 }, gasse: { x: 45, z: -4.5 }, cafe: { x: kp(-7)[0], z: kp(-7)[1] }, unterbahn: { x: 13.5 + mitte(24), z: 24 }, depot: { x: 43, z: 58 }, gleise: { x: 0, z: -68 }, hof: { x: -33, z: 20 }, ...Object.assign({}, ...mehr.map((q) => q.ziele)) };
-  _p = { teile, kaesten, netz, punkte, inKasten, grenze: { ...B }, start: { x: 1.5, z: 68, blick: { x: -0.5, z: 0 } }, stuetzen, linie, haken, spiegel, magnet, ziele, innen: [] };
+  _p = { teile, kaesten, netz, punkte, inKasten, grenze: { ...B }, start: { x: 1.5, z: 68, blick: { x: -0.5, z: 0 } }, stuetzen, linie, haken, spiegel, magnet, ziele, innen: mehr.flatMap((q) => q.innen || []) };
   return _p;
 }

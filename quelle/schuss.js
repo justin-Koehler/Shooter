@@ -798,7 +798,7 @@ export function ziele(raum, o, d, max, extra) {
   const tr = raum.strahl(o.x, o.y, o.z, d.x, d.y, d.z, max, extra);
   if (tr) { t = tr.t; kasten = tr.kasten; }
   let boden = false;
-  if (d.y < -1e-6) { const tb = -o.y / d.y; if (tb < t) { t = tb; kasten = null; boden = true; } }
+  { const tb = raum.bodenStrahl(o.x, o.y, o.z, d.x, d.y, d.z); if (tb < t) { t = tb; kasten = null; boden = true; } }
   if (!kasten && !boden) return { t: max, punkt: o.clone().addScaledVector(d, max), normale: null, kasten: null };
   const punkt = o.clone().addScaledVector(d, t), normale = new THREE.Vector3(0, 1, 0);
   if (kasten) {

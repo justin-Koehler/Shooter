@@ -3,6 +3,7 @@
 import { createRequire } from 'module';
 import * as B from '../quelle/brooklynplan.js';
 import { DACH, nachOben, teile, versetzt } from '../quelle/brooklynoben.js';
+import { RAEUME, KELLER } from '../quelle/brooklynuntenplan.js';
 import { LOCKDOWN } from '../quelle/lockdown.js';
 const P = B.planeBrooklyn(), M = 11, X0 = -78, X1 = 66, Z0 = -80, Z1 = 81, W = (X1 - X0) * M, H = (Z1 - Z0) * M, RAND = 560, KOPF = 120;
 const X = (x) => +((x - X0) * M).toFixed(1), Z = (z) => +((z - Z0) * M).toFixed(1), o = [], namen = [];
@@ -27,11 +28,13 @@ for (const h of B.HAEUSER) { const L = haus(h), offen = h.offen || h.durch, [mx,
 // doors of the two open houses
 for (const h of B.HAEUSER) if (h.offen || h.durch) { const l = B.lage(h), T = h.offen ? B.BODEGA : B.cafe(h); for (const [r, z] of [[T.tuer, 0], [T.hinten, -h.d]]) { const p = l.welt(r[0], z), q = l.welt(r[1], z); linie([[p.x, p.z], [q.x, q.z]], 'stroke="#ffd23a" stroke-width="9"'); } }
 // solid things on the ground
-for (const b of P.kaesten) { if (b.tritt || b.rand || b.haus || b.viadukt || b.gitter || b.y0 > 0.5) continue; const L = ecken(b), sperre = b.deckung && b.art === 'beton' && Math.abs((b.hw || 0) - 1.6) < 0.01, aegis = b.art === 'stahl' && b.hw === 1.5;
+for (const b of P.kaesten) { if (b.tritt || b.rand || b.haus || b.viadukt || b.gitter || b.unter || b.y0 > 0.5) continue; const L = ecken(b), sperre = b.deckung && b.art === 'beton' && Math.abs((b.hw || 0) - 1.6) < 0.01, aegis = b.art === 'stahl' && b.hw === 1.5;
   poly(L, b.baum ? 'fill="#e8962c"' : sperre ? 'fill="#ff8a2c" stroke="#7a3208" stroke-width="2"' : aegis ? 'fill="#ffffff" stroke="#d13a2c" stroke-width="3"' : b.mauer ? 'fill="#3a2c44"' : b.stuetze ? 'fill="#0f4a50"' : b.stahl ? 'fill="#4c78a0" stroke="#1d2a44" stroke-width="2"' : 'fill="#8b7460" stroke="#4a3a30" stroke-width="1"'); }
 for (const [x, z] of B.BAEUME) kreis(x, z, 1.9, 'fill="#f0a83a" fill-opacity="0.55" stroke="#c07718" stroke-width="2"');
 // station, railway and what stands under it
-{ const T = B.STATION; recht(T.x0, T.x1, T.z0, T.z1, 'fill="#3f2f7a" stroke="#ffd23a" stroke-width="4"'); text(29.2, 17, 'SUBWAY|zu', 15, '#ffe9a8', 'font-weight="700"'); kreis(...B.BRUNNEN, 'fill="#ffd23a" stroke="#8a6410" stroke-width="3"'); text(40, 22, 'Atlas', 15, '#4a3608', 'font-weight="700"'); }
+{ const T = B.STATION; recht(T.x0, T.x1, T.z0, T.z1, 'fill="#3f2f7a" stroke="#ffd23a" stroke-width="4"'); text(29.2, 19, 'SUBWAY|offen', 15, '#ffe9a8', 'font-weight="700"');
+  // way below ground: every room, dashed, and the flight in the courtyard
+  for (const r of Object.values(RAEUME)) if (r.art) recht(r.x0, r.x1, r.z0, r.z1, 'fill="#3f2f7a" fill-opacity="0.34" stroke="#3f2f7a" stroke-width="2" stroke-dasharray="7 5"'); recht(KELLER.x0, KELLER.x1, KELLER.z0, KELLER.z1, 'fill="#3f2f7a" stroke="#ffd23a" stroke-width="4"'); text(-43, 11, 'Kellertreppe', 14, '#3f2f7a', 'font-weight="700"'); text(9.5, 16.5, 'U-Bahnsteig|−4,5 m', 14, '#3f2f7a', 'font-weight="700"'); text(41.5, 5.6, 'Fundbüro|(versteckt)', 14, '#3f2f7a', 'font-weight="700"'); text(-31, 1.8, 'Wartungsstollen', 14, '#3f2f7a', 'font-weight="700"'); kreis(...B.BRUNNEN, 'fill="#ffd23a" stroke="#8a6410" stroke-width="3"'); text(40, 22, 'Atlas', 15, '#4a3608', 'font-weight="700"'); }
 const L = P.linie.filter((q) => q.z < Z1 + 3 && q.x > X0 - 3), seite = (s) => L.map((q) => [q.x + q.nx * s, q.z + q.nz * s]); poly([...seite(-B.HB.halb), ...seite(B.HB.halb).reverse()], 'fill="#1f8f92" fill-opacity="0.38" stroke="#176064" stroke-width="4"');
 for (let i = 0; i < L.length; i += 3) linie([[L[i].x - L[i].nx * 1.6, L[i].z - L[i].nz * 1.6], [L[i].x + L[i].nx * 1.6, L[i].z + L[i].nz * 1.6]], 'stroke="#176064" stroke-width="2" stroke-opacity="0.6"');
 for (const K of B.LAEDEN_H) { const a = B.anLinie(K.z), V = B.LADEN_H, e = [[-1, V.q0], [1, V.q0], [1, V.q1], [-1, V.q1]].map(([u, q]) => [a.x + a.dx * u * V.lang / 2 + a.nx * q, a.z + a.dz * u * V.lang / 2 + a.nz * q]), auf = K.art === 'halle'; poly(e, `fill="${auf ? '#8fe0b0' : '#cf6a4c'}" stroke="#3a2c44" stroke-width="3"`); text(...mitte(e), { taco: 'Tacos', halle: 'EL MARKET|begehbar', blumen: 'Blumen' }[K.art], 14, auf ? '#0f4a2c' : '#fff6e8', 'font-weight="700"'); }

@@ -18,6 +18,16 @@ export class Raum {
     return 0;
   }
 
+  // Where a ray meets the bare ground (0, or the bottom of a pit): its length, or Infinity
+  bodenStrahl(ox, oy, oz, dx, dy, dz) {
+    if (dy > -1e-6) return Infinity;
+    const t = -oy / dy, tief = (l) => this.grund(ox + dx * l, oz + dz * l);
+    if (!this.gruben.length || (t >= 0 && tief(t) === 0)) return t;
+    let best = Infinity;
+    for (const g of this.gruben) { const l = (-g.tief - oy) / dy; if (l >= 0 && l < best && tief(l) === -g.tief) best = l; }
+    return best;
+  }
+
   dazu(b) {
     b._m = 0;
     const z = this.z;
@@ -168,6 +178,18 @@ function strahlSchraeg(b, ox, oy, oz, dx, dy, dz, max) {
     if (t0 > t1) return null;
   }
   return t0 < max ? t0 : null;
+}
+
+// The rectangle [x0, x1, z0, z1] without the holes (same form): the rectangles that are left
+export function ohne(r, loecher) {
+  let L = [r];
+  for (const [c0, c1, d0, d1] of loecher) L = L.flatMap((q) => {
+    const [a0, a1, b0, b1] = q; if (c1 <= a0 || c0 >= a1 || d1 <= b0 || d0 >= b1) return [q];
+    const x0 = Math.max(a0, c0), x1 = Math.min(a1, c1), rest = [];
+    if (x0 > a0) rest.push([a0, x0, b0, b1]); if (x1 < a1) rest.push([x1, a1, b0, b1]); if (d0 > b0) rest.push([x0, x1, b0, d0]); if (d1 < b1) rest.push([x0, x1, d1, b1]);
+    return rest;
+  });
+  return L;
 }
 
 // Woraus ein Kasten ist, entscheidet, was ein Glutschuss dort tut (Justins Gameplay-Design, 30. Dezember):
