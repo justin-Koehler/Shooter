@@ -12,7 +12,6 @@ import { GLATT } from './stadtfern.js';
 import { TEILE } from './stadtteile.js';
 import './stadt_ga_bild.js';
 import { grundStoff } from './brooklynstoff.js';
-import { limousine } from './brooklynplatz.js';
 import { sortiere, FEIN, BODEN } from './brooklynferne.js';
 import { beimBlick, blickNeu } from './sicht.js';
 
@@ -72,7 +71,7 @@ function umland() {
 }
 
 const lampe = (f) => { const c = F('#1f4a4c'); f.zyl(0, 0, 0, 0.5, 0.2, 0.13, 8, c, S.metall); f.zyl(0, 0, 0.5, 4.5, 0.075, 0.055, 7, c, S.metall, ''); f.stab([0, 4.4, 0], [0, 4.75, 0.9], 0.07, c, S.metall); f.k(-0.17, 0.17, 4.5, 4.78, 0.75, 1.2, c, S.metall, 'u', 0.04); f.k(-0.13, 0.13, 4.46, 4.5, 0.8, 1.15, F('#ffdf9f'), S.leucht); };
-export const KLEINTEILE = { lampe, auto0: (f) => limousine(f, '#eda60c', true), auto1: (f) => limousine(f, '#2f5d78'), auto2: (f) => limousine(f, '#a8352b'), auto3: (f) => limousine(f, '#c9c2b4') };
+export const KLEINTEILE = { lampe };   // parked cars: fahrzeuge.js (Parkplatz), set up in brooklyn.js
 
 export class Stadt {
   // stoff: the building material; schilder: list for the sign atlas; baum: { nah: [meshes' geometries], fern, laub }; teile: things of the quarters
@@ -98,9 +97,8 @@ export class Stadt {
     { const g = new Form(); mauernNah(g, P.mauern, P.treppen); if (P.mauern.length) { const me = new THREE.Mesh(g.geometrie(), stoff); me.name = 'st_mauern'; me.castShadow = me.receiveShadow = true; me.matrixAutoUpdate = false; welt.add(me); ferne && ferne.nimm && ferne.nimm(me); } }
     this.felder = Array.from({ length: P.anzahl }, () => ({ x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity })); for (const h of P.haeuser) { const q = this.felder[h.block]; q.x0 = Math.min(q.x0, h.box.x0); q.x1 = Math.max(q.x1, h.box.x1); q.z0 = Math.min(q.z0, h.box.z0); q.z1 = Math.max(q.z1, h.box.z1); } for (const e of P.eigen) { const q = this.felder[e.block]; for (const [x, z] of e.P) { q.x0 = Math.min(q.x0, x); q.x1 = Math.max(q.x1, x); q.z0 = Math.min(q.z0, z); q.z1 = Math.max(q.z1, z); } }
     // small things
-    const neige = (d) => { const c = Math.cos(d.a), s = Math.sin(d.a), v = strassenHoehe(d.x + c * 1.4, d.z - s * 1.4), h = strassenHoehe(d.x - c * 1.4, d.z + s * 1.4); return new THREE.Matrix4().makeRotationZ(Math.atan2(v - h, 2.8)).premultiply(new THREE.Matrix4().makeRotationY(d.a)).setPosition(d.x, (v + h) / 2, d.z); };
     const klein = {}; for (const d of P.dinge) (klein[d.art] || (klein[d.art] = [])).push(d);
-    for (const [id, L] of Object.entries(klein)) { if (id === 'baum') continue; const f = new Form(); KLEINTEILE[id](f); this._gruppe(id, f, L.map((d) => ({ m: id.startsWith('auto') ? neige(d) : M(d.x, d.y, d.z, d.a), x: d.x, y: d.y + 1.5, z: d.z, r: 3, block: -1 })), 1, id !== 'lampe'); }
+    for (const [id, L] of Object.entries(klein)) { if (id === 'baum' || id.startsWith('auto')) continue; const f = new Form(); KLEINTEILE[id](f); this._gruppe(id, f, L.map((d) => ({ m: M(d.x, d.y, d.z, d.a), x: d.x, y: d.y + 1.5, z: d.z, r: 3, block: -1 })), 1, id !== 'lampe'); }
     // trees: near with leaves, far as a few coloured clumps in one mesh
     const wald = klein.baum || []; baeume.forEach(({ nah, fern: weit }, i) => { const L = wald.filter((_, n) => n % baeume.length === i).map((d) => ({ m: M(d.x, d.y, d.z, d.a, 1, 0.9 + n2(d.x) * 0.3), x: d.x, y: d.y + 4, z: d.z, r: 4.5, block: -1 })); nah.forEach((g, k) => this._gruppe('baum' + i + k, null, L, 2, true, g, k ? laub : stoff)); weit.forEach((g, k) => this._gruppe('baumw' + i + k, null, L, 3, true, g, k ? laub : stoff)); });
     { const f = new Form(), ort = []; for (const d of klein.baum || []) { const c = F(['#d98a2f', '#e8a838', '#c9622f', '#8fa03f'][Math.floor(n2(d.x + d.z) * 4)]); f.k(d.x - 0.15, d.x + 0.15, d.y - 0.14, d.y + 3, d.z - 0.15, d.z + 0.15, F('#6a4632'), GLATT, 'uo'); for (const [u, y, v, q] of [[0, 4.3, 0, 1.9], [0.9, 5.3, 0.5, 1.3], [-0.8, 5.5, -0.4, 1.35]]) f.kugel(d.x + u, d.y + y, d.z + v, q, 5, c, GLATT, 0.85); while (ort.length < f.s.length * 2) ort.push(d.x, d.z); }
