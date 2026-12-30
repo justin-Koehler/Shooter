@@ -26,6 +26,9 @@ import { Verkehr, ampelPhase } from './verkehr.js';
 import { Fuhrpark } from './autos.js';
 import { planeAutos } from './autoplan.js';
 import { Himmel, ZEITEN } from './himmel.js';
+import { menueKlang } from './menueklang.js';
+import { FractureKlang } from './fractureklang.js';
+import { ANOMALIEN } from './brooklynplan.js';
 import { Himmelsriss, aetherAdern, rissPuls } from './goldriss.js';
 import { Bild } from './bild.js';
 import { COMIC } from './comic.js';
@@ -209,7 +212,7 @@ async function start() {
   let zeit = url.get('zeit') || ZEIT0;
   if (!ZEITEN[zeit]) zeit = ZEIT0;
   himmel.setze(zeit);
-  const blaster = new Blaster(FUNKE.gewehr), klang = new Klang(), funkeKlang = new FunkeKlang(klang), kulisse = new Kulisse(klang), gegnerAudio = new GegnerAudio(klang);
+  const blaster = new Blaster(FUNKE.gewehr), klang = new Klang(), funkeKlang = new FunkeKlang(klang), kulisse = new Kulisse(klang), gegnerAudio = new GegnerAudio(klang), fracture = new FractureKlang(klang, kulisse);
   // the elevated railway on the viaduct (bahn.js): it runs on the city's power, so it stops and goes dark whenever the lamps go out
   const mBahn = lichthafen ? await lade('bahn') : null;
   if (mBahn) {
@@ -774,7 +777,7 @@ async function start() {
     if (koop.wirt()) netz.sende('start', koop.startDaten());
   };
 
-  const leiseKraefte = () => { funkeKlang.leise(); kulisse.aus(); klang._dauer('hitzeZisch', 3000, 1, 0, false); klang.blitzSummen(false); klang.schweben(false); heldenbild.kettenblitz(null); kraefte.leise(); heldenspiel.aufraeumen('pause'); };
+  const leiseKraefte = () => { funkeKlang.leise(); kulisse.aus(); fracture.aus(); klang._dauer('hitzeZisch', 3000, 1, 0, false); klang.blitzSummen(false); klang.schweben(false); heldenbild.kettenblitz(null); kraefte.leise(); heldenspiel.aufraeumen('pause'); };
   const zumMenue = () => {
     klang.musik(0); musik.schnitt(); stimme.still(); sendung.aus(); if (W.sendung) W.sendung(null, false); leiseKraefte();
     if (gefecht.fern) gefecht.gastEnde();
@@ -903,6 +906,7 @@ async function start() {
   const waffeFeld = $('waffe');
   spiel.sendung = sendung; spiel.musik = musik; spiel.stimme = stimme; spiel.kraefte = kraefte;
   spiel.weg = (x, z, zx, zz) => naechstesZiel({ x, z }, { x: zx, z: zz });   // for the automatic tests
+  menue.ton = menueKlang(klang);
   spiel.platz = plaza; spiel.infinity = infinity; spiel.beginne = beginne; spiel.waehleHeld = waehleHeld; spiel.stimme = stimme; spiel.ereignisse = ereignisse; spiel.zumMenue = zumMenue; spiel.pause = pause; spiel.menue = menue;
   if (url.get('auto')) {
     beginne(url.get('modus') || 'frei', { mission: parseInt(url.get('mission') || '0', 10) || 0, welle: parseInt(url.get('welle') || '0', 10) || 0 });
@@ -2046,10 +2050,11 @@ async function start() {
       } else anzeige.superkraft(sk.ladung, sk.bereit, sk.aktiv > 0 ? sk.aktiv / sk.dauer : 0, handy ? '!' : 'Q');
     }
     klang.regen(wetter.regen);
-    if (imMenue || lauf.pause) { funkeKlang.leise(); kulisse.aus(); }
+    if (imMenue || lauf.pause) { funkeKlang.leise(); kulisse.aus(); fracture.aus(); }
     else {
       if (spiel.heldId === 'funke') funkeKlang.schritt({ dt, brenner, axt: waffe === 'axt', glut: axtGlut, spieler, flaschen: flaschen.liste });
-      if (brooklyn) kulisse.schritt(dt, spieler.k, klang.ctx && klang.ctx.currentTime - (klang.letzterSchuss || -9) < 4);
+      if (brooklyn) kulisse.schritt(dt, spieler.k, klang.ctx && klang.ctx.currentTime - (klang.letzterSchuss || -9) < 4, { x: kamera.matrixWorld.elements[0], z: kamera.matrixWorld.elements[2] });
+      fracture.schritt(dt, { stark: riss.netz.visible ? riss.stark : 0, puls: rissPuls.value, ort: spieler.k, orte: brooklyn ? ANOMALIEN : [] });
     }
     himmel.schritt(dt, kamera, spieler.ort);
     // street life: only what is near is drawn; pigeons walk, peck and fly off from the player and from shots
