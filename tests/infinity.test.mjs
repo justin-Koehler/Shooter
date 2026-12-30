@@ -441,3 +441,8 @@ test('Infinity heroes: free drawings, longer drawings, circling blades and the s
   const K = new Klingen(), q = K.wirf({ x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: -1 }); q.zustand = 'kreist'; assert.equal(K.draussen, 0); assert.equal(K.rufe(), 0);
   const D = new Jungdrache({ x: 0, y: 1, z: 0 }), z = { x: 20, y: 1.5, z: 5 }; let nah = 99, aus = false; for (let i = 0; i < 60 * 6 && !aus; i++) { aus = D.schritt(1 / 60, z, 0.7); nah = Math.min(nah, Math.hypot(D.p.x - z.x, D.p.z - z.z)); assert.ok(D.p.y >= 0.7); } assert.ok(aus && nah < 1, String(nah)); assert.ok(D.spur.length <= 18 && ORI.karte.endlos === 0);
 });
+test('nur neue Gegner: auf keiner Ebene kommen Läufer, Späher, Brecher, Krabbler oder Kolosse', () => {
+  const alt = ['laeufer', 'spaeher', 'brecher', 'krabbler', 'koloss'], da = new Set();
+  for (let s = 1; s < 25; s++) for (let n = 1; n <= 40; n++) for (const raum of [null, 'sturm', 'ueberleben', 'anomalie']) { const e = ebene(s, n, raum && { farbe: 'rot', raum }); for (const a of e.drops.flat()) { da.add(a); assert.ok(!alt.includes(a), `${a} ${n}`); } assert.deepEqual(e.je, {}); }
+  for (const a of ['trooper', 'hound', 'drifter', 'crawler', 'splitter', 'bulwark', 'breacher']) assert.ok(da.has(a), a);
+});

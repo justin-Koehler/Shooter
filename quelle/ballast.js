@@ -10,15 +10,15 @@ const G = 20;   // Schwerkraft wie in kollision.js
 export const BALLAST = {
   schritt: 1 / 120,
   gehen: { tempo: 5.5, zug: 32, seit: 0.85, rueck: 0.75, luft: 9 },
-  lauf: { max: 17, anfahren: 3.4, rollen: 2.6, aus: 6.5, bremsen: 20, lenken: 3.4, luftLenken: 1.3 },   // rollen: Abbau über max, aus: ohne Eingabe
+  lauf: { max: 17, anfahren: 5, rollen: 2.2, aus: 6.5, bremsen: 20, lenken: 3.4, luftLenken: 1.3 },   // rollen: Abbau über max, aus: ohne Eingabe
   sprung: { kraft: 6.93, jeTempo: 0.14, mehr: 2.2 },   // 1,2 m aus dem Stand
-  landung: { staub: 3, welle: 5, radius: 4.5, schaden: 35, stoss: 8 },
+  landung: { staub: 3, welle: 5, radius: 5.5, schaden: 60, stoss: 10 },
   wand: { verlust: 0.35, knall: 9 },
   seil: { reichweite: 24, kegel: 0.3, min: 3.5, einholen: 4, kuerzer: 0.75, zug: 8, kraft: 150, reisst: 1.35, blind: 0.25, brust: 1.4, abklingen: 0.6, winde: { tempo: 15, zug: 55, quer: 7, nah: 2.3, hoch: 7, wand: 6, dauer: 2.6, steckt: 0.25 }, ziehen: { weit: 16, tempo: 15, abklingen: 3 } },
-  faust: { schaden: [55, 55, 90], takt: [0.38, 0.42, 0.8], ausholen: [0.07, 0.07, 0.16], reichweite: [3.3, 3.3, 3.6], stoss: [4, 4, 11], pause: 0.9, welle: 4.5 },
-  schiene: { mind: 0.2, voll: 1, schaden: [80, 150], stoss: [9, 24], reichweite: 3.9, pause: 0.55 },
-  ramme: { ab: 10, dauer: 0.5, schaden: 60, jeTempo: 9, max: 220, stoss: 14, reichweite: 2.3, behaelt: 0.8, abklingen: 0.8, sperre: 0.8 },
-  bremse: { abklingen: 6, mindSchild: 90, jeTempo: 16, dauer: 3, radius: 4.5, radiusJe: 0.22, schaden: 25, schadenJe: 6, stoss: 8, stossJe: 0.7, schutz: 5, sturz: 24, wirksam: 8 },
+  faust: { schaden: [80, 80, 140], takt: [0.36, 0.38, 0.68], ausholen: [0.07, 0.07, 0.16], reichweite: [3.3, 3.3, 3.6], stoss: [4, 4, 11], pause: 0.9, welle: 4.5 },
+  schiene: { mind: 0.2, voll: 1, schaden: [120, 260], stoss: [10, 26], reichweite: 3.9, pause: 0.55 },
+  ramme: { ab: 10, dauer: 0.5, schaden: 100, jeTempo: 13, max: 340, stoss: 14, reichweite: 2.3, behaelt: 0.8, abklingen: 0.8, sperre: 0.8 },
+  bremse: { abklingen: 6, mindSchild: 90, jeTempo: 16, dauer: 3, radius: 4.5, radiusJe: 0.22, schaden: 40, schadenJe: 10, stoss: 8, stossJe: 0.7, schutz: 5, sturz: 24, wirksam: 8 },
   rad: { tempo: 10, strecke: 45, halten: 0.6, abgefangen: 45 },
   ulti: { dauer: 8, max: 28, schub: 15, lenken: 3.6, prall: 0.92, abklingen: 1 },
   // Schalter für Infinity (Report, Kapitel 7: B4, B6, B7, B9, B10). Alles 0 = ohne Karten
