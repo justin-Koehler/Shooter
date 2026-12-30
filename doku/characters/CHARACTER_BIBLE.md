@@ -39,7 +39,18 @@ Reihenfolge nach dem Upload: [TASKS](../../tasks/TASKS.md). Ballast, Patch und B
 6. QA und Art Director zugestimmt haben.
 
 ## Heldenakten
-Je Held entsteht hier eine eigene Datei nach der [Vorlage](../../templates/heldenakte.md), mit Identität, Körper, Kleidung, Griffpunkten und Bildtafeln (Ansichten, Gesichter, Silhouette, Material, Posen, Ich-Sicht, Skelett).
+[Funke](funke.md) · [Ballast](ballast.md) · [Chalk](chalk.md) · [Ori](ori.md) · [Button](button.md) · [Patch](patch.md) · [GL!TCH](glitch.md) (pausiert)
+
+Aufbau nach der [Vorlage](../../templates/heldenakte.md). Die Bildtafeln (Ansichten, Gesichter, Silhouette, Material, Posen, Ich-Sicht, Skelett) entstehen mit dem Heldenvergleich nach dem Upload.
+
+## Widersprüche in den Vorgaben
+| Thema | Aussagen | Gilt |
+|---|---|---|
+| Größen | Ballast 235, Button 235, Ori 184, Chalk 178, Patch 120 cm in älteren Texten | Tabelle oben (15:07) |
+| Oris Alter | 37 Jahre im Konzept, wirkt „Anfang bis Mitte 20“ im Art-Pass | Aussehen: Art-Pass. Alter in der Geschichte: **offen** |
+| Mias Zeichnung an Ballast | Brust (Biografie), Unterarm (05:08) | Unterarm |
+| Chalks Haare | Lockengruppen mit Fade (V3), Locs oder Twists (15:07) | Neuere Angabe; am Konzeptbild prüfen (Lesart) |
+| Funkes Skelett | Vorgabe verlangt Mimik und Greifen, die Figur besteht aus starren Teilen | **offen**, vor den Bewegungen klären |
 
 ## Zu beachten
 - GL!TCH: Das Jackenzeichen im Konzeptbild ähnelt Space Invaders. Er bekommt eine eigene Pixelfigur.
