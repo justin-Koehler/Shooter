@@ -11,7 +11,7 @@ import { BILDER_OBEN } from './brooklynobenbild.js';
 import { BILDER_ARENA } from './brooklynarenabild.js';
 import { BILDER_TEASER } from './brooklynteaser.js';
 
-const G = 2048, HOCH = 3072;
+const G = 2048, HOCH = 3584;
 export const SCHMAL = '"Barlow Condensed", "Arial Narrow", "Liberation Sans Narrow", Arial, sans-serif', HAND = '"Comic Sans MS", "Chalkboard SE", "Barlow Condensed", sans-serif';
 export const text = (x, t, px, py, gr, farbe, { dick = 800, max = 1e9, art = SCHMAL, an = 'center', kursiv = false, rand = null } = {}) => { x.textAlign = an; x.textBaseline = 'middle'; do { x.font = `${kursiv ? 'italic ' : ''}${dick} ${gr}px ${art}`; gr -= 1; } while (gr > 8 && x.measureText(t).width > max); if (rand) { x.lineJoin = 'round'; x.strokeStyle = rand; x.lineWidth = gr * 0.2; x.strokeText(t, px, py); } x.fillStyle = farbe; x.fillText(t, px, py); };
 export const kreis = (x, px, py, r, f) => { x.fillStyle = f; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); };
