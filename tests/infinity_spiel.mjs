@@ -37,7 +37,7 @@ for (;;) {
     const S = window.__spiel, L = S.lauf.art === 'platz' ? S.platz : S.infinity, sp = S.spieler, zeilen = window.__zeilen = window.__zeilen || [];
     const M = window.__m = window.__m || { e: 0, t: 0, weg: 0, leben: S.gefecht.held.leben, gesamt: 0, tode: 0 };
     for (let i = 0; i < 300; i++) {
-      if (bild) { const C = S.infinity.P && S.infinity.P.chronik; S.bild.zeichne = C && (C.offen.size || C.ruhe > 0) || S.lauf.tot ? window.__zeichne : () => {}; }   // draws only when the end page wants a picture
+      if (bild) { const C = S.infinity.P && S.infinity.P.chronik; S.bild.zeichne = C && ((C.offen && C.offen.size) || C.ruhe > 0) || S.lauf.tot ? window.__zeichne : () => {}; }   // draws only when the end page wants a picture
       window.__uhr += 1000 / 30; const f = window.__raf; window.__raf = null; f(window.__uhr);
       const P = L.P, G = S.gefecht, H = G.held, k = sp.k;
       if (!P || S.menue.seite === 'ende') return { ende: true, zeilen: zeilen.splice(0), M, text: document.getElementById('m-ende').innerText };
@@ -83,8 +83,11 @@ for (;;) {
         else { geh = ziel && nd > 9 ? ziel : null; if (geh && i % 45 === 0 && k.boden) k.vy = 7; }   // hops over the boxes on the roofs
       }
       // the bot cannot find doors: 8 s without getting anywhere and it is put next to where it wants to go
-      if (i % 240 === 239) { if (geh && ort && Math.hypot(k.x - (M.sx ?? 1e9), k.z - (M.sz ?? 1e9)) < 6 && Math.hypot(ort.x - k.x, ort.z - k.z) > 7) { M.hilfe = (M.hilfe || 0) + 1; k.x = ort.x + 1; k.z = ort.z + 1; k.y = 0.1; k.vy = 0; } M.sx = k.x; M.sz = k.z; }
+      if (i % 240 === 239 && !(P.raum && P.raum.zug)) { if (geh && ort && Math.hypot(k.x - (M.sx ?? 1e9), k.z - (M.sz ?? 1e9)) < 6 && Math.hypot(ort.x - k.x, ort.z - k.z) > 7) { M.hilfe = (M.hilfe || 0) + 1; k.x = ort.x + 1; k.z = ort.z + 1; k.y = 0.1; k.vy = 0; } M.sx = k.x; M.sz = k.z; }
       if (geh) { const dx = geh.x - k.x, dz = geh.z - k.z, d = Math.hypot(dx, dz); if (d > 1) { sp.bewegt = 1; k.vx = dx / d * 6; k.vz = dz / d * 6; k.x += dx / d * 0.16; k.z += dz / d * 0.16; } }
+      const Zug = P.laeuft && P.raum && P.raum.zug, auf = Zug ? Zug.unter(k) : -1; if (auf >= 0) { const [u, v] = Zug.innen(auf, k); if (Math.abs(v) > 0.9 && k.boden) { const p = Zug.punkt(auf, u, Math.sign(v) * 0.9); k.x = p.x; k.z = p.z; } }   // a person looks where the roof ends
+      if (Zug && i % 240 === 239) { if (ziel && Math.hypot(k.x - (M.sx ?? 1e9), k.z - (M.sz ?? 1e9)) < 3) { const p = Zug.punkt(ziel.wagen ?? 1, -3, 0); k.x = p.x; k.y = p.y + 0.2; k.z = p.z; } M.sx = k.x; M.sz = k.z; }
+      if (Zug && i % 60 === 0) (M.spur ||= []).push(`${P.raum.phase[0]}${Math.round(P.raum.t)}:${Math.round(H.leben)}/${G.lebend()}/${(k.y - Zug.hub).toFixed(0)}`);
       if (R && R.regel === 'axt' && nd < 5 && i % 24 === 0) for (const g of G.schlacht.gegner) if (Math.hypot(g.k.x - k.x, g.k.z - k.z) < 5) { G.schlacht.treffe(g, 115); break; }   // no rounds: stands for an axe blow
       if (i % 30 === 0) S.eingabe.einmal.add('kraft');
       if (S.brenner.stufen > 6 && nd < 9) S.eingabe.einmal.add('nachladen');
@@ -101,6 +104,7 @@ for (;;) {
   if (still > 40) fehler.push(`stuck on level ${z.e}: ${JSON.stringify(z)}`);   // 400 s of play on one level
   if (z.ende || z.fertig || fehler.length) break;
 }
+if (z.ende && process.env.SPUR) console.log((z.M.spur || []).slice(-40).join(' '));
 if (z.ende) console.log('END', z.text.replace(/\n+/g, ' '));
 console.log(`seed ${seed}: ${z.M ? Math.round(z.M.gesamt / 60) : '?'} min of play in ${Math.round((Date.now() - t0) / 1000)} s`);
 for (const f of fehler) console.log('  !!', f);
