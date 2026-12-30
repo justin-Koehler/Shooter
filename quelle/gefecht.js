@@ -20,7 +20,9 @@ import { Landungen } from './landung.js';
 import { Landungsbild } from './landungsbild.js';
 
 const SCHADEN = 14;                 // ein Bolzen des Impulsblasters
-const HERZ = { spaeher: 0.07, laeufer: 0.11, brecher: 0.4, koloss: 1, trooper: 0.12, bulwark: 0.35, hound: 0.12, engineer: 0.25, drifter: 0.2, turm: 0, goliath: 1 };
+const HERZ = { spaeher: 0.07, laeufer: 0.11, brecher: 0.4, koloss: 1, trooper: 0.12, bulwark: 0.35, hound: 0.12, engineer: 0.25, drifter: 0.2, turm: 0, marksman: 0.25, breacher: 0.45, commander: 0.5, warden: 0.5, crawler: 0.06, splinter: 0.3, splitter: 0.02, screamer: 0.25, goliath: 1 };
+// news of the new enemies that main.js turns into hints
+const MELDET = new Set(['heilungAus', 'schildBruch', 'anlegen', 'schildWeg', 'zielAus', 'lueftet', 'markiert', 'rufAus', 'feldAus', 'gedaempft', 'kernAus', 'schreiAus', 'schrei', 'ruestungAb']);
 const _p = new THREE.Vector3(), _n = new THREE.Vector3();
 const OBEN = { x: 0, y: 1, z: 0 };
 
@@ -398,10 +400,10 @@ export class Gefecht {
         else if (e.typ === 'ton') { K.aegis(e.art, weit(e.g.k.x, e.g.k.z)); if (e.art === 'bruch') B.licht.intensity = Math.max(B.licht.intensity, 40); }
         else if (e.typ === 'aufgestellt') { const q = e.g; q.stehtUhr = 0; q.altX = q.k.x; q.altZ = q.k.z; B.dazu(q, true); }
         else if (e.typ === 'rissAustritt') this.schuss.funkenWurf(_p.set(e.x, e.g.k.y + 1, e.z), OBEN, 18, [0.7, 0.35, 1.0], 5);
-        else if (e.typ === 'heilungAus' || e.typ === 'schildBruch' || e.typ === 'anlegen') aus.push(e);
+        else if (MELDET.has(e.typ)) aus.push(e);
         else if (e.typ === 'ausholen') K.warnung(weit(e.g.k.x, e.g.k.z));
         else if (e.typ === 'spricht' || e.typ === 'gemeldet' || e.typ === 'ruft' || e.typ === 'schutzTreffer' || e.typ === 'verwirrt' || e.typ === 'ab') aus.push(e);
-        else if (e.typ === 'ruf') { aus.push(e); const q = this.plaetze ? this.plaetze(1, [e.x, e.z], 6, 14)[0] : null; this.landen(q ? q.x : e.x, q ? q.z : e.z, Array(e.n).fill('laeufer')); }   // the caller's reinforcements come in a Skyhook
+        else if (e.typ === 'ruf') { aus.push(e); const q = this.plaetze ? this.plaetze(1, [e.x, e.z], 6, 14)[0] : null; this.landen(q ? q.x : e.x, q ? q.z : e.z, Array(e.n).fill(e.art || 'laeufer')); }   // the caller's reinforcements come in a Skyhook
         else if (e.typ === 'schildBlock') { K.blech(weit(e.g.k.x, e.g.k.z), false); if (Math.random() < 0.3) this.schuss.funkenWurf(new THREE.Vector3(e.g.k.x - Math.sin(e.g.gier) * 0.7, e.g.k.y + 1.2, e.g.k.z - Math.cos(e.g.gier) * 0.7), { x: 0, y: 0.5, z: 0 }, 5, [0.8, 0.9, 1.0], 3); }
         else if (e.typ === 'abriss') {
           const d = e.d, w = weit(e.x, e.z);

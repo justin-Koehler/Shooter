@@ -1,13 +1,15 @@
-// The look of the AEGIS units, the Hollow Drifter and Goliath (Report.md, chapter 8; colours: doku/stil.md): white-grey plates
+// The look of the AEGIS units, the Hollow and Goliath (Report.md, chapter 8; colours: doku/stil.md): white-grey plates
 // over dark joints, red glowing visors, orange marks; the Drifter dark violet. Built in code from rounded, tapered plates –
 // one mesh per joint (plus one glowing one), shared by all robots of a kind. Front is +x, right is +z, like the Blender models.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const P = 0xe6e8ea, P2 = 0xb9c0c8, D = 0x2a2d33, S = 0x565e69, O = 0xff7a1f, ROT = 0xff3b30, V = 0x3a2158, V2 = 0x1c1230, VL = 0xa45cff;
+const P = 0xe6e8ea, P2 = 0xb9c0c8, D = 0x2a2d33, S = 0x565e69, O = 0xff7a1f, ROT = 0xf04455, V = 0x5b2a8c, V2 = 0x2e1a52, VL = 0xa45cff;
 const PLATTE = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.12 });
-const LEUCHT = new THREE.MeshBasicMaterial({ vertexColors: true }); LEUCHT.color.setRGB(1.5, 0.75, 1.3);
+PLATTE.defines.COMIC_FIGUR = 1;   // dark violet outlines (comic.js)
+const LEUCHT = new THREE.MeshBasicMaterial({ vertexColors: true }); LEUCHT.color.setRGB(2.3, 1.0, 1.9);
+const KALT = 0x9fdcff, SCHWARZ = 0x23262d, RANG = 0xc9a24a;
 const _c = new THREE.Color();
 
 // rounded box, tapered: oben / unten = [width factor, depth factor] at the top / bottom
@@ -45,49 +47,66 @@ class Bau {
   }
 }
 
-// --- soldiers: one body, three outfits
+// --- soldiers: one body, seven outfits. Proportions are pushed on purpose, so that each one reads as a silhouette at 40 m.
+// b width, h height, k shoulder plates, u forearms, s boots, plates: [chest, arms, shoulders, legs]
+const MASS = {
+  trooper: { b: 1.02, h: 1, k: 1.18, u: 1.18, s: 1.12 }, engineer: { b: 1.06, h: 0.98, k: 1.05, u: 1.3, s: 1.15 }, bulwark: { b: 1.3, h: 1.08, k: 1.6, u: 1.4, s: 1.3 },
+  marksman: { b: 0.82, h: 1.12, k: 0.9, u: 1.0, s: 0.95 }, breacher: { b: 1.48, h: 1.1, k: 1.85, u: 1.75, s: 1.55 },
+  commander: { b: 1.04, h: 1.08, k: 1.1, u: 1.12, s: 1.1, farbe: [P, SCHWARZ, P, SCHWARZ] }, warden: { b: 1.2, h: 1.1, k: 1.35, u: 1.3, s: 1.25, farbe: [SCHWARZ, SCHWARZ, P, SCHWARZ] },
+};
 function soldat(art) {
-  const b = new Bau(), breit = art === 'bulwark' ? 1.22 : 1, H = art === 'bulwark' ? 1.08 : 1, hz = 0.13 * breit, sz = 0.29 * breit;
+  const M = MASS[art], b = new Bau(), breit = M.b, H = M.h, hz = 0.13 * breit, sz = 0.29 * breit, [FB, FA, FS, FL] = M.farbe || [P, P, art === 'engineer' ? O : P, P], platten = art !== 'marksman';
   b.gelenk('rumpf', 'wurzel', [0, 0.98 * H, 0]).gelenk('kopf', 'rumpf', [0.01, 0.6 * H, 0]);
   // belly, chest, belt
   b.t('rumpf', kiste(0.24, 0.26, 0.3 * breit, 0.07), D, [0, 0.1, 0]);
-  b.t('rumpf', kiste(0.36, 0.36 * H, 0.46 * breit, 0.09, [1, 1.05], [0.8, 0.72]), P, [0.02, 0.38 * H, 0]);
-  b.t('rumpf', kiste(0.1, 0.16, 0.26 * breit, 0.03, [1, 1.1], [0.7, 0.7]), P2, [0.18, 0.4 * H, 0]);
+  // the chest plate and the left shoulder plate are joints of their own: they fly off when the armour breaks
+  const brust = platten ? 'pl_brust' : 'rumpf'; if (platten) b.gelenk('pl_brust', 'rumpf', [0, 0, 0]);
+  b.t('rumpf', kiste(0.32, 0.34 * H, 0.42 * breit, 0.08, [1, 1.02], [0.8, 0.72]), D, [0, 0.38 * H, 0]); for (const y of [0.3, 0.4, 0.5]) b.t('rumpf', kiste(0.03, 0.035, 0.24 * breit, 0.01), S, [0.155, y * H, 0]);
+  b.t(brust, kiste(0.38, 0.38 * H, 0.48 * breit, 0.1, [1, 1.12], [0.78, 0.68]), FB, [0.02, 0.39 * H, 0]);
+  b.t(brust, kiste(0.1, 0.17, 0.27 * breit, 0.035, [1, 1.1], [0.7, 0.7]), art === 'warden' ? P : P2, [0.185, 0.41 * H, 0]);
   b.t('rumpf', kiste(0.3, 0.1, 0.4 * breit, 0.03), S, [0, 0, 0]);
   for (const z of [-1, 0, 1]) b.t('rumpf', kiste(0.08, 0.1, 0.09, 0.02), D, [0.17, 0, z * 0.12 * breit]);
   b.t('rumpf', kiste(0.1, 0.2, 0.2 * breit, 0.03, null, [0.8, 0.6]), P2, [0.12, -0.12, 0]);
   b.t('rumpf', rohr(0.09, 0.08, 0.12), D, [0, 0.58 * H, 0]);
-  if (art !== 'engineer') { b.t('rumpf', kiste(0.18, 0.36, 0.32 * breit, 0.05), S, [-0.23, 0.36 * H, 0]); b.t('rumpf', kiste(0.06, 0.05, 0.2, 0.02), O, [-0.32, 0.46 * H, 0]); }
-  b.t('rumpf', kiste(0.02, 0.05, 0.12, 0.008), O, [0.215, 0.5 * H, -0.12 * breit]);   // rank mark
+  if (art !== 'engineer' && art !== 'warden') { b.t('rumpf', kiste(0.18, 0.36, 0.32 * breit, 0.05), S, [-0.23, 0.36 * H, 0]); b.t('rumpf', kiste(0.06, 0.05, 0.2, 0.02), O, [-0.32, 0.46 * H, 0]); }
+  b.t(brust, kiste(0.03, 0.055, 0.13, 0.01), art === 'commander' ? RANG : O, [0.222, 0.52 * H, -0.12 * breit]);   // rank mark
   // head: round helmet, dark face, one glowing visor band
   if (art === 'engineer') {
     b.t('kopf', kugel(0.15, 1.02, 1, 0.95), D, [0, 0.14, 0]);
     b.t('kopf', kugel(0.175, 1.05, 0.82, 1), O, [-0.01, 0.2, 0]); b.t('kopf', kiste(0.18, 0.03, 0.3, 0.012), O, [0.12, 0.17, 0]);   // hard hat
     for (const z of [-0.06, 0.06]) { b.t('kopf', rohr(0.055, 0.055, 0.07), S, [0.14, 0.12, z], [0, 0, Math.PI / 2]); b.l('kopf', rohr(0.04, 0.04, 0.02), ROT, [0.18, 0.12, z], [0, 0, Math.PI / 2]); }   // round goggles
     b.t('kopf', kiste(0.1, 0.09, 0.14, 0.03), S, [0.1, 0.02, 0]);
+  } else if (art === 'breacher') {   // a welder's mask: one broad shield over the whole face, the slit deep inside
+    b.t('kopf', kugel(0.18, 1.05, 1, 1.12), D, [-0.02, 0.14, 0]); b.t('kopf', kiste(0.14, 0.34, 0.4, 0.06, [0.8, 0.85], [1, 0.8]), P, [0.11, 0.12, 0], [0, 0, -0.1]); b.t('kopf', kiste(0.05, 0.1, 0.32, 0.02), D, [0.175, 0.17, 0], [0, 0, -0.1]);
+    b.l('kopf', kiste(0.04, 0.05, 0.28, 0.015), ROT, [0.195, 0.17, 0]); b.t('kopf', kiste(0.05, 0.05, 0.3, 0.015), O, [0.16, -0.02, 0]);
+  } else if (art === 'marksman') {   // small hooded head, one long lens
+    b.t('kopf', kugel(0.15, 1.05, 1.12, 0.92), P, [-0.01, 0.16, 0]); b.t('kopf', kiste(0.34, 0.1, 0.13, 0.035, [1, 0.9]), D, [0.16, 0.16, 0]); b.t('kopf', kiste(0.24, 0.05, 0.15, 0.02), P2, [0.16, 0.225, 0]);
+    b.l('kopf', rohr(0.05, 0.05, 0.03), ROT, [0.335, 0.16, 0], [0, 0, Math.PI / 2]); b.l('kopf', kiste(0.1, 0.03, 0.17, 0.01), ROT, [0.12, 0.12, 0]);
+    b.t('kopf', kiste(0.24, 0.3, 0.32, 0.09, [0.75, 0.7], [1, 1.05]), S, [-0.1, 0.17, 0]);
   } else {
-    b.t('kopf', kugel(0.17, 1.08, 1.05, 0.98), P, [-0.01, 0.16, 0]);
+    b.t('kopf', kugel(0.17, 1.08, 1.05, 0.98), art === 'warden' ? SCHWARZ : P, [-0.01, 0.16, 0]);
     b.t('kopf', kiste(0.16, 0.13, 0.24, 0.04, [1, 1], [0.75, 0.75]), D, [0.085, 0.1, 0]);
     b.l('kopf', kiste(0.06, 0.055, 0.23, 0.02), ROT, [0.15, 0.15, 0]);
     b.t('kopf', kiste(0.11, 0.05, 0.12, 0.02), P2, [0.13, 0.04, 0]);
-    b.t('kopf', kiste(0.24, 0.03, 0.05, 0.012), art === 'bulwark' ? O : P2, [-0.02, 0.34, 0]);
+    b.t('kopf', kiste(0.24, 0.03, 0.05, 0.012), art === 'bulwark' ? O : art === 'commander' ? RANG : P2, [-0.02, 0.34, 0]);
+    if (art === 'commander') { b.t('kopf', kiste(0.3, 0.09, 0.38, 0.035, [0.9, 0.9], [1, 1]), SCHWARZ, [-0.01, 0.31, 0]); b.t('kopf', kiste(0.16, 0.03, 0.3, 0.012), SCHWARZ, [0.17, 0.27, 0], [0, 0, -0.15]); }   // officer's cap over the helmet
     for (const z of [-1, 1]) b.t('kopf', rohr(0.05, 0.05, 0.04), S, [0, 0.14, z * 0.17], [Math.PI / 2, 0, 0]);
   }
   for (const [n, s] of [['l', -1], ['r', 1]]) {
     // arm: shoulder plate, upper arm, elbow, forearm plate, glove
     b.gelenk('arm_' + n, 'rumpf', [0, 0.48 * H, s * sz]).gelenk('unterarm_' + n, 'arm_' + n, [0, -0.29, 0]);
     b.t('arm_' + n, kugel(0.075), D); b.t('arm_' + n, kiste(0.12, 0.26, 0.12, 0.05), D, [0, -0.14, s * 0.02]);
-    const k = art === 'bulwark' ? 1.4 : 1;
-    b.t('arm_' + n, kiste(0.23 * k, 0.17 * k, 0.17 * k, 0.06, [0.75, 0.6], [1, 1]), art === 'engineer' ? O : P, [0, -0.01, s * 0.06], [s * 0.18, 0, 0]);
-    if (art !== 'engineer') b.t('arm_' + n, kiste(0.235 * k, 0.03, 0.12, 0.01), O, [0, -0.075 * k, s * 0.09], [s * 0.18, 0, 0]);
-    b.t('unterarm_' + n, kugel(0.062), S); b.t('unterarm_' + n, kiste(0.13, 0.22, 0.13, 0.045, [1, 1], [0.78, 0.78]), P, [0, -0.15, 0]); b.t('unterarm_' + n, kiste(0.1, 0.1, 0.1, 0.035), D, [0.01, -0.3, 0]);
+    const k = M.k * (art === 'commander' && s < 0 ? 1.75 : 1), sch = platten && n === 'l' ? 'pl_l' : 'arm_' + n, u = M.u; if (sch === 'pl_l') b.gelenk('pl_l', 'arm_l', [0, 0, 0]);
+    b.t(sch, kiste(0.23 * k, 0.17 * k, 0.17 * k, 0.06, [0.75, 0.6], [1, 1]), FS, [0, -0.01, s * 0.06], [s * 0.18, 0, 0]);
+    if (art !== 'engineer') b.t(sch, kiste(0.235 * k, 0.035, 0.12, 0.012), art === 'commander' && s < 0 ? RANG : O, [0, -0.075 * k, s * 0.09], [s * 0.18, 0, 0]);
+    b.t('unterarm_' + n, kugel(0.062), S); b.t('unterarm_' + n, kiste(0.13 * u, 0.23, 0.13 * u, 0.05, [0.85, 0.85], [1, 1]), FA, [0, -0.15, 0]); b.t('unterarm_' + n, kiste(0.105 * u ** 0.6, 0.11, 0.11 * u ** 0.6, 0.04), D, [0.01, -0.3, 0]);
     // leg: thigh, knee pad, shin plate, boot
     b.gelenk('bein_' + n, 'wurzel', [0, 0.95 * H, s * hz]).gelenk('schenkel_' + n, 'bein_' + n, [0, -0.44 * H, 0]);
     b.t('bein_' + n, kugel(0.1), D); b.t('bein_' + n, kiste(0.2, 0.42 * H, 0.2, 0.07, [1.05, 1.05], [0.8, 0.8]), D, [0, -0.21 * H, 0]);
-    b.t('bein_' + n, kiste(0.15, 0.29, 0.2, 0.05, [1.05, 1], [0.8, 0.8]), P, [0.05, -0.18, s * 0.02]); b.t('bein_' + n, kiste(0.13, 0.13, 0.05, 0.02), S, [0, -0.12, s * 0.105]);
+    b.t('bein_' + n, kiste(0.15, 0.29, 0.2 * M.s ** 0.6, 0.05, [1.05, 1], [0.8, 0.8]), FL, [0.05, -0.18, s * 0.02]); b.t('bein_' + n, kiste(0.13, 0.13, 0.05, 0.02), S, [0, -0.12, s * 0.105]);
     b.t('schenkel_' + n, kugel(0.075), D); b.t('schenkel_' + n, kiste(0.08, 0.14, 0.14, 0.035, [0.8, 0.8], [0.9, 0.9]), P2, [0.075, 0.01, 0]);
-    b.t('schenkel_' + n, kiste(0.2, 0.35 * H, 0.19, 0.06, [1, 1], [0.85, 0.85]), P, [0, -0.23 * H, 0]);
-    b.t('schenkel_' + n, kiste(0.3, 0.13, 0.18, 0.045, [0.8, 0.9]), S, [0.045, -0.455 * H, 0]); b.t('schenkel_' + n, kiste(0.31, 0.035, 0.185, 0.012), D, [0.045, -0.497 * H, 0]);
+    b.t('schenkel_' + n, kiste(0.2 * M.s, 0.35 * H, 0.19 * M.s, 0.06, [0.85, 0.85], [1.08, 1.08]), FL, [0, -0.23 * H, 0]);
+    b.t('schenkel_' + n, kiste(0.31 * M.s, 0.15, 0.19 * M.s, 0.05, [0.8, 0.9]), S, [0.045, -0.455 * H, 0]); b.t('schenkel_' + n, kiste(0.32 * M.s, 0.035, 0.195 * M.s, 0.012), D, [0.045, -0.497 * H, 0]);
   }
   b.gelenk('waffe', 'rumpf', [0.18, 0.26, 0.14]);
   if (art === 'trooper') {
@@ -98,21 +117,41 @@ function soldat(art) {
     b.t('waffe', kiste(0.1, 0.06, 0.04, 0.012), D, [0.08, 0.09, 0]); b.l('waffe', kiste(0.012, 0.03, 0.03, 0.005), ROT, [0.135, 0.095, 0]);
   } else if (art === 'bulwark') {
     b.t('waffe', kiste(0.26, 0.1, 0.07, 0.02), D, [0.24, 0, 0.12]); b.t('waffe', kiste(0.18, 0.07, 0.08, 0.02), P, [0.28, 0.03, 0.12]); b.t('waffe', rohr(0.03, 0.03, 0.12), S, [0.42, 0.01, 0.12], [0, 0, Math.PI / 2]);
-    // the shield: tall, bent, white with a dark core, orange edge and a glowing slit
-    b.gelenk('schild', 'rumpf', [0.52, -0.08, -0.12]);
-    for (const [z, w, d] of [[0, 0, 0], [-0.4, 0.42, 0.055], [0.4, -0.42, 0.055]]) {
-      b.t('schild', kiste(0.07, 1.62, z ? 0.36 : 0.5, 0.03, [1, 0.94], [1, 0.9]), P, [z ? -d - 0.02 : 0, 0, z], [0, w, 0]);
-      b.t('schild', kiste(0.05, 1.68, z ? 0.38 : 0.52, 0.02, [1, 0.94], [1, 0.9]), D, [z ? -d - 0.055 : -0.035, 0, z], [0, w, 0]);
-    }
-    b.t('schild', kiste(0.03, 0.5, 0.34, 0.012, [1, 1], [1, 0.55]), S, [0.035, -0.1, 0]);
-    for (const y of [-0.22, -0.1, 0.02]) for (const s of [-1, 1]) b.t('schild', kiste(0.03, 0.05, 0.17, 0.01), O, [0.052, y, s * 0.065], [s * 0.6, 0, 0]);
-    b.l('schild', kiste(0.03, 0.05, 0.4, 0.012), ROT, [0.04, 0.56, 0]);
-    b.t('schild', kiste(0.09, 0.06, 0.5, 0.02), O, [0, -0.76, 0]);
+    // the shield: a white frame with an energy panel in it (its own material: shows hits and how much is left) and a slit for the visor
+    b.gelenk('schild', 'rumpf', [0.52, -0.08, -0.12]).gelenk('energie', 'schild', [0, 0, 0]);
+    for (const [z, w, d] of [[-0.58, 0.42, 0.13], [0.58, -0.42, 0.13]]) { b.t('schild', kiste(0.1, 1.7, 0.1, 0.035), P, [-d, 0, z], [0, w, 0]); b.t('schild', kiste(0.11, 0.3, 0.11, 0.035), O, [-d, -0.62, z], [0, w, 0]); }
+    for (const y of [-0.82, 0.82]) for (const [z, w, d, l] of [[0, 0, 0, 0.46], [-0.41, 0.42, 0.055, 0.42], [0.41, -0.42, 0.055, 0.42]]) b.t('schild', kiste(0.12, 0.12, l, 0.04), P, [-d, y, z], [0, w, 0]);
+    b.t('schild', kiste(0.09, 0.09, 0.96, 0.03), D, [-0.06, 0.1, 0]); b.t('schild', kiste(0.08, 0.26, 0.26, 0.04), S, [-0.02, 0.1, 0]); b.t('schild', kiste(0.05, 0.05, 0.2, 0.015), O, [0.03, 0.1, 0]);
+    for (const [z, w, d, l] of [[0, 0, 0, 0.46], [-0.4, 0.42, 0.055, 0.4], [0.4, -0.42, 0.055, 0.4]]) b.l('energie', kiste(0.025, 1.56, l, 0.008), 0xffffff, [-d, 0, z], [0, w, 0]);
+    b.t('schild', kiste(0.06, 0.05, 0.44, 0.015), P2, [0.01, 0.62, 0]); b.t('schild', kiste(0.06, 0.05, 0.44, 0.015), P2, [0.01, 0.48, 0]);
+  } else if (art === 'marksman') {
+    // a rifle as long as it is tall, a short cloak in three strips
+    b.t('waffe', kiste(0.6, 0.12, 0.07, 0.025), P, [0.16, 0, 0]); b.t('waffe', kiste(0.3, 0.08, 0.085, 0.02), D, [0.1, -0.03, 0]); b.t('waffe', rohr(0.026, 0.02, 0.95), S, [0.9, 0.015, 0], [0, 0, Math.PI / 2]); b.t('waffe', kiste(0.16, 0.09, 0.09, 0.025), O, [1.36, 0.015, 0]);
+    b.t('waffe', rohr(0.045, 0.045, 0.3), D, [0.16, 0.12, 0], [0, 0, Math.PI / 2]); b.l('waffe', rohr(0.036, 0.036, 0.02), ROT, [0.32, 0.12, 0], [0, 0, Math.PI / 2]); b.t('waffe', kiste(0.26, 0.1, 0.055, 0.02, null, [1, 0.8]), P2, [-0.24, -0.02, 0]); b.t('waffe', kiste(0.06, 0.16, 0.05, 0.015), D, [0.06, -0.13, 0], [0, 0, 0.2]);
+    b.gelenk('umhang', 'rumpf', [-0.2, 0.56 * H, 0]); for (const [z, l, w] of [[-0.17, 0.82, -0.05], [0, 0.98, 0], [0.17, 0.74, 0.05]]) b.t('umhang', kiste(0.035, l, 0.2, 0.015, [1, 0.85], [1, 1.15]), 0x8b929c, [-0.04, -l / 2, z], [w, 0, 0]); b.t('umhang', kiste(0.16, 0.12, 0.52, 0.05), 0x8b929c, [0.04, 0, 0]);
+  } else if (art === 'breacher') {
+    // a shotgun like a drainpipe with cooling fins that glow when it vents; pistons at the legs
+    b.t('waffe', kiste(0.46, 0.22, 0.2, 0.05), P, [0.1, 0, 0]); b.t('waffe', rohr(0.095, 0.115, 0.46), D, [0.5, 0.02, 0], [0, 0, Math.PI / 2]); b.t('waffe', rohr(0.13, 0.13, 0.1), O, [0.7, 0.02, 0], [0, 0, Math.PI / 2]); b.t('waffe', kiste(0.24, 0.13, 0.12, 0.03), S, [-0.22, -0.02, 0]); b.t('waffe', kiste(0.09, 0.2, 0.08, 0.02), D, [0.0, -0.18, 0], [0, 0, 0.2]);
+    b.gelenk('rippen', 'waffe', [0.12, 0.13, 0]); for (const x of [-0.14, -0.05, 0.04, 0.13]) b.l('rippen', kiste(0.045, 0.09, 0.19, 0.015), O, [x, 0, 0]);
+    for (const [n, s] of [['l', -1], ['r', 1]]) { b.t('schenkel_' + n, rohr(0.035, 0.035, 0.34, 10), O, [-0.15, -0.16, s * 0.05], [0, 0, 0.12]); b.t('bein_' + n, rohr(0.05, 0.05, 0.26, 10), S, [-0.13, -0.24, s * 0.06], [0, 0, -0.12]); }
+    b.t('rumpf', kiste(0.34, 0.2, 0.6, 0.08), P, [-0.16, 0.66 * H, 0]);
+  } else if (art === 'commander') {
+    // pistol, a half coat, a holographic panel on the left forearm that opens when he gives an order
+    b.t('waffe', kiste(0.24, 0.09, 0.06, 0.02), SCHWARZ, [0.16, 0, 0]); b.t('waffe', kiste(0.14, 0.05, 0.07, 0.015), P, [0.2, 0.04, 0]); b.t('waffe', kiste(0.06, 0.14, 0.05, 0.015), D, [0.08, -0.1, 0]); b.l('waffe', kiste(0.02, 0.03, 0.03, 0.006), ROT, [0.285, 0.01, 0]);
+    b.gelenk('umhang', 'rumpf', [-0.06, 0, 0]); for (const z of [-0.2, 0.2]) b.t('umhang', kiste(0.26, 0.62, 0.05, 0.02, [1, 1], [1.25, 1]), SCHWARZ, [-0.06, -0.3, z], [z * 0.6, 0, 0]); b.t('umhang', kiste(0.05, 0.62, 0.36, 0.02, [1, 1], [1, 1.2]), SCHWARZ, [-0.18, -0.3, 0], [0, 0, -0.1]);
+    b.gelenk('holo', 'unterarm_l', [0.1, -0.14, 0]); b.l('holo', kiste(0.012, 0.24, 0.32, 0.005), 0xff7a5a, [0.12, 0, 0]); b.t('unterarm_l', kiste(0.1, 0.16, 0.2, 0.03), RANG, [0.03, -0.14, 0]);
+  } else if (art === 'warden') {
+    // the suppressor on its back: a ring with a cold core, two horns that carry the field. This is the weak spot
+    b.t('waffe', kiste(0.4, 0.13, 0.09, 0.025), P, [0.14, 0, 0]); b.t('waffe', rohr(0.045, 0.06, 0.24), D, [0.44, 0.01, 0], [0, 0, Math.PI / 2]); b.t('waffe', kiste(0.07, 0.17, 0.05, 0.015), D, [0.08, -0.13, 0], [0, 0, 0.2]); b.l('waffe', rohr(0.03, 0.03, 0.02), ROT, [0.57, 0.01, 0], [0, 0, Math.PI / 2]);
+    b.t('rumpf', kiste(0.22, 0.56, 0.5, 0.07), SCHWARZ, [-0.26, 0.4, 0]); b.t('rumpf', new THREE.TorusGeometry(0.2, 0.055, 10, 24), P, [-0.38, 0.44, 0], [0, Math.PI / 2, 0]);
+    b.gelenk('generator', 'rumpf', [-0.4, 0.44, 0]); b.l('generator', kugel(0.15, 0.7, 1, 1), KALT, [0, 0, 0]);
+    for (const z of [-1, 1]) { b.t('rumpf', kiste(0.07, 0.62, 0.08, 0.025, [0.6, 0.6]), P, [-0.36, 0.86, z * 0.3], [z * 0.28, 0, 0.2]); b.l('generator', kugel(0.045), KALT, [-0.02, 0.76, z * 0.39]); }
   } else {
     // engineer: tool pack with a folded crane arm, a repair lance in the hand, no gun
     b.t('rumpf', kiste(0.26, 0.5, 0.42, 0.06), S, [-0.29, 0.38, 0]); b.t('rumpf', kiste(0.28, 0.12, 0.44, 0.03), O, [-0.29, 0.52, 0]);
     for (const z of [-0.12, 0.12]) b.t('rumpf', rohr(0.06, 0.06, 0.42), P2, [-0.44, 0.36, z]);
     b.t('rumpf', kiste(0.06, 0.4, 0.06, 0.02), D, [-0.32, 0.82, 0.14], [0, 0, -0.35]); b.t('rumpf', kiste(0.36, 0.05, 0.05, 0.02), D, [-0.08, 0.98, 0.14], [0, 0, 0.12]); b.l('rumpf', kugel(0.035), ROT, [0.12, 1.0, 0.14]);
+    b.t('rumpf', kiste(0.07, 0.3, 0.07, 0.025), D, [-0.36, 0.66, -0.3], [-0.5, 0, 0.3]); b.t('rumpf', kiste(0.3, 0.06, 0.06, 0.02), P, [-0.18, 0.76, -0.4], [0, 0.2, -0.25]); for (const s of [-1, 1]) b.t('rumpf', kiste(0.12, 0.03, 0.04, 0.012), O, [0.01, 0.71 + s * 0.035, -0.42], [0, 0.2, -0.25 + s * 0.25]);   // second arm with a claw
     b.t('waffe', rohr(0.03, 0.03, 0.5), S, [0.18, -0.02, 0], [0, 0, Math.PI / 2]); b.t('waffe', kiste(0.14, 0.11, 0.1, 0.03), P, [0.08, 0, 0]); b.l('waffe', rohr(0.045, 0.02, 0.09), O, [0.46, -0.02, 0], [0, 0, -Math.PI / 2]);
   }
   return b.fertig();
@@ -167,6 +206,42 @@ function drifter() {
   return b.fertig();
 }
 
+// --- Crawler and Shard: a knot of a body, the legs float around it without touching
+function krabbler(gross) {
+  const b = new Bau(), n = gross ? 6 : 3; b.gelenk('rumpf', 'wurzel', [0, gross ? 0.36 : 0.4, 0]);
+  if (gross) { b.t('rumpf', kugel(0.24, 1.35, 0.75, 1), V2); b.t('rumpf', kiste(0.34, 0.12, 0.34, 0.05, [0.6, 0.6]), V, [-0.1, 0.16, 0], [0, 0, 0.2]); b.t('rumpf', kiste(0.2, 0.09, 0.2, 0.03, [0.5, 0.6]), V, [0.18, 0.15, 0], [0, 0, -0.3]); b.l('rumpf', kiste(0.03, 0.05, 0.26, 0.012), VL, [0.31, 0.02, 0]); b.l('rumpf', kiste(0.36, 0.025, 0.03, 0.01), VL, [-0.05, 0.225, 0.05], [0, 0.3, 0.1]); }
+  else { b.t('rumpf', kiste(0.22, 0.42, 0.2, 0.05, [0.35, 0.4], [0.6, 0.6]), V, [0, 0.02, 0], [0, 0, 0.15]); b.l('rumpf', kugel(0.09), VL, [0.07, 0, 0]); }
+  for (let i = 0; i < n; i++) {
+    const s = gross ? (i % 2 ? 1 : -1) : 0, w = gross ? s * (Math.PI / 2 - (Math.floor(i / 2) - 1) * 0.75) : i * 2.094 + 0.5, c = Math.cos(w), q = Math.sin(w), l = gross ? 1 : 0.62;
+    b.gelenk('g' + i, 'rumpf', [c * 0.34 * l, 0.02, q * 0.34 * l]);
+    b.t('g' + i, kiste(0.34 * l, 0.09, 0.1, 0.03, [0.9, 0.7]), V, [c * 0.17 * l, 0.12 * l, q * 0.17 * l], [0, -w, 0.55]); b.t('g' + i, kiste(0.09, 0.46 * l, 0.07, 0.02, [1, 1], [0.15, 0.3]), V2, [c * 0.4 * l, -0.1, q * 0.4 * l], [0, -w, 0.25]); b.l('g' + i, kugel(0.03), VL, [c * 0.32 * l, 0.17 * l, q * 0.32 * l]);
+  }
+  return b.fertig();
+}
+// --- Splinter: swollen, too heavy for its legs, three glowing cores sit in it like eggs
+function splinter() {
+  const b = new Bau(); b.gelenk('rumpf', 'wurzel', [0, 0.72, 0]);
+  b.t('rumpf', kugel(0.6, 0.95, 0.95, 1.1), V2, [0, 0.35, 0]); b.t('rumpf', kugel(0.36, 1, 0.9, 1), V2, [0.05, 0.86, 0]);
+  for (const [x, y, z, s, w] of [[-0.5, 0.8, 0.3, 0.42, 0.5], [-0.62, 0.35, -0.3, 0.46, 1.3], [0.42, -0.08, 0.3, 0.36, 2.2], [0.3, -0.1, -0.4, 0.36, 0.2], [-0.12, 1.24, 0.14, 0.34, 0.9], [-0.5, 0.0, 0.42, 0.4, 1.9], [0.1, 0.72, 0.56, 0.32, 0.4], [0.05, 0.7, -0.58, 0.36, 2.6], [-0.05, 1.12, -0.26, 0.28, 1.6], [0.62, 0.32, 0, 0.26, 0.1]]) b.t('rumpf', kiste(s, s * 0.8, s * 0.45, 0.05, [0.6, 0.8]), V, [x, y, z], [w, w * 1.3, 0.4]);
+  for (const [i, x, y, z, r] of [[0, 0.3, 0.9, 0.05, 0.12], [1, 0.46, 0.22, -0.38, 0.15], [2, 0.44, 0.42, 0.34, 0.24]]) { b.t('rumpf', new THREE.TorusGeometry(r * 1.08, 0.05, 8, 18), V, [x, y, z], [0, Math.PI / 2 - Math.sign(z) * 0.5, 0]); b.gelenk('zelle' + i, 'rumpf', [x, y, z]); b.l('zelle' + i, kugel(r), VL); }
+  for (const [n, s] of [['l', -1], ['r', 1]]) {
+    b.gelenk('arm_' + n, 'rumpf', [0.05, 0.6, s * 0.66]); b.t('arm_' + n, kugel(0.19), V); b.t('arm_' + n, kiste(0.18, 0.5, 0.18, 0.06, [1, 1], [0.7, 0.7]), V2, [0.02, -0.3, 0]); b.t('arm_' + n, kiste(0.36, 0.42, 0.34, 0.12, [0.7, 0.7]), V, [0.08, -0.72, 0]);
+    b.gelenk('bein_' + n, 'wurzel', [0, 0.62, s * 0.26]); b.t('bein_' + n, kiste(0.26, 0.44, 0.26, 0.09, [1, 1], [0.7, 0.7]), V2, [0, -0.2, 0]); b.t('bein_' + n, kiste(0.4, 0.22, 0.32, 0.08, [0.7, 0.8]), V, [0.05, -0.5, 0]);
+  }
+  return b.fertig();
+}
+// --- Screamer: a horn for a head, unfinished masks one inside the other, rags of itself trailing below
+function screamer() {
+  const b = new Bau(); b.gelenk('rumpf', 'wurzel', [0, 0.85, 0]).gelenk('trichter', 'rumpf', [0.05, 0.4, 0]);
+  b.t('rumpf', kiste(0.26, 0.6, 0.34, 0.1, [1, 1.1], [0.35, 0.35]), V2, [-0.05, 0, 0]); b.t('rumpf', kiste(0.3, 0.2, 0.56, 0.07, [0.6, 0.8]), V, [-0.06, 0.26, 0]);
+  const horn = new THREE.CylinderGeometry(0.46, 0.12, 0.6, 20, 1, true), innen = horn.clone(); innen.scale(0.97, 1, 0.97); innen.index.array.reverse(); for (let i = 0; i < innen.attributes.normal.array.length; i++) innen.attributes.normal.array[i] *= -1;
+  b.t('trichter', horn, V, [0.2, 0.04, 0], [0, 0, -Math.PI / 2]); b.t('trichter', innen, V2, [0.2, 0.04, 0], [0, 0, -Math.PI / 2]); b.t('trichter', new THREE.TorusGeometry(0.46, 0.045, 8, 24), V, [0.5, 0.04, 0], [0, Math.PI / 2, 0]);
+  for (const [i, x, r] of [[0, 0.42, 0.33], [1, 0.3, 0.22], [2, 0.18, 0.13]]) { b.gelenk('maske' + i, 'trichter', [x, 0.04, 0]); b.l('maske' + i, new THREE.TorusGeometry(r, 0.018, 6, 20, 4.6), VL, [0, 0, 0], [0, Math.PI / 2, 0]); for (const z of [-1, 1]) b.t('maske' + i, kiste(0.03, r * 0.4, r * 0.32, 0.01), P2, [0, r * 0.35, z * r * 0.5], [z * 0.3, 0, 0]); }
+  for (const [n, s] of [['l', -1], ['r', 1]]) { b.gelenk('arm_' + n, 'rumpf', [0, 0.26, s * 0.34]); b.t('arm_' + n, kiste(0.09, 0.55, 0.08, 0.03, [1, 1], [0.6, 0.6]), V2, [0, -0.28, 0]); b.t('arm_' + n, kiste(0.12, 0.3, 0.05, 0.02, [1, 1], [0.2, 0.5]), V, [0.02, -0.68, 0]); }
+  b.gelenk('fetzen', 'rumpf', [-0.05, -0.3, 0]); for (const [x, z, l, w] of [[0, -0.12, 0.7, -0.1], [0.05, 0.02, 0.85, 0], [-0.08, 0.14, 0.6, 0.12]]) b.t('fetzen', kiste(0.05, l, 0.13, 0.02, [1, 1], [0.4, 0.2]), V, [x, -l / 2, z], [w, 0, 0]);
+  return b.fertig();
+}
+
 // --- Goliath, 5 m: legs of a digger, a chest like a bunker, shield arm left, cannon arm right, two cooling flaps on the shoulders
 function goliath() {
   const b = new Bau();
@@ -200,8 +275,23 @@ function goliath() {
   return b.fertig();
 }
 
-const BAU = { trooper: () => soldat('trooper'), bulwark: () => soldat('bulwark'), engineer: () => soldat('engineer'), hound: hund, turm, drifter, goliath };
+const BAU = { crawler: () => krabbler(true), splitter: () => krabbler(false), splinter, screamer, hound: hund, turm, drifter, goliath };
+for (const a of Object.keys(MASS)) BAU[a] = () => soldat(a);
 const FERTIG = {};
+// the Bulwark's energy panel: hexagons, a wave from the last hit, flickers and thins out as the shield wears down
+const ENERGIE = () => new THREE.ShaderMaterial({
+  uniforms: { uZeit: { value: 0 }, uSchlag: { value: 9 }, uRest: { value: 1 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false,
+  vertexShader: 'varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+  fragmentShader: `uniform float uZeit, uSchlag, uRest; varying vec3 vP;
+void main() {
+  if ( vP.y > 0.5 && vP.y < 0.6 && abs( vP.z ) < 0.2 ) discard;   // the slit for its visor
+  vec2 p = vP.zy * 7.0, r = vec2( 1.0, 1.732 ), h = r * 0.5, a = mod( p, r ) - h, b = mod( p - h, r ) - h, g = dot( a, a ) < dot( b, b ) ? a : b;
+  vec2 q = abs( g ); float d = 0.5 - max( dot( q, r * 0.5 ), q.x ), linie = smoothstep( 0.09, 0.03, d );
+  float welle = smoothstep( 0.22, 0.0, abs( length( vP.zy - vec2( 0.0, 0.3 ) ) - uSchlag * 3.2 ) ) * smoothstep( 0.45, 0.0, uSchlag );
+  float weg = step( 1.0 - uRest * 1.15, fract( sin( dot( floor( ( p - g ) * 2.0 + 0.5 ), vec2( 12.9, 78.2 ) ) ) * 43758.5 ) );   // panes go out one by one
+  float al = ( 0.2 + 0.5 * linie + 0.7 * welle ) * ( 0.25 + 0.75 * weg ) * ( 0.92 + 0.08 * sin( uZeit * 7.0 + vP.y * 5.0 ) );
+  gl_FragColor = vec4( mix( vec3( 0.36, 0.68, 1.0 ), vec3( 1.1, 1.25, 1.4 ), clamp( linie * 0.5 + welle, 0.0, 1.0 ) ), clamp( al, 0.0, 0.9 ) );
+}` });
 
 export function aegisFigur(art) {
   const F = FERTIG[art] || (FERTIG[art] = BAU[art]()), o = new THREE.Group(), T = o.teil = {};
@@ -209,11 +299,19 @@ export function aegisFigur(art) {
     const j = n === 'wurzel' ? o : new THREE.Group();
     if (j !== o) { j.position.set(...q.p); j.name = n; T[n] = j; (q.eltern === 'wurzel' ? o : T[q.eltern]).add(j); }
     if (q.netz) { const m = new THREE.Mesh(q.netz, PLATTE); m.castShadow = true; m.receiveShadow = true; j.add(m); }
-    if (q.licht) { const m = new THREE.Mesh(q.licht, n.startsWith('kern_') ? (o.userData.kernMat || (o.userData.kernMat = new THREE.MeshBasicMaterial({ color: 0xff7a1f }))) : LEUCHT); j.add(m); }
+    if (q.licht) { const m = n === 'energie' ? new THREE.Mesh(q.licht, o.userData.energie = ENERGIE()) : new THREE.Mesh(q.licht, n === 'rippen' ? (o.userData.rippen = LEUCHT.clone()) : n.startsWith('kern_') ? (o.userData.kernMat || (o.userData.kernMat = new THREE.MeshBasicMaterial({ color: 0xff7a1f }))) : LEUCHT); if (n === 'energie') m.userData.fest = true; j.add(m); }
   }
   o.traverse((x) => { if (x.isMesh) x.userData.mat = x.material; });
   o.userData.eigen = true; o.userData.ist = {};
-  o.userData.pose = (g, b, dt) => POSE[art](o, T, g, dt, Math.min(1, 12 * dt), b);
+  // flinches and stumbles lie on top of the pose: taken off again before the next one is worked out
+  const zus = []; const dazu = (n, x, y, z) => { const j = T[n]; if (!j) return; j.rotation.x += x; j.rotation.y += y; j.rotation.z += z; zus.push([j, x, y, z]); };
+  o.userData.pose = (g, b, dt) => {
+    for (const [j, x, y, z] of zus) { j.rotation.x -= x; j.rotation.y -= y; j.rotation.z -= z; } zus.length = 0;
+    POSE[art](o, T, g, dt, Math.min(1, 12 * dt), b);
+    if (T.pl_brust) { const da = !(g.a.ruestung && !(g.ruestung > 0) && g.nackt); T.pl_brust.visible = da; T.pl_l.visible = da; }
+    if (g.az === 'wankt') { const q = Math.min(1, g.at * 3), z = performance.now() / 95; dazu('rumpf', Math.sin(z) * 0.28 * q, 0, 0.18 * q); dazu('arm_l', -0.9 * q, 0, Math.cos(z) * 0.6 * q); dazu('arm_r', 0.7 * q, 0, -Math.cos(z) * 0.5 * q); dazu('bein_l', 0, 0, Math.sin(z) * 0.35 * q); o.position.y -= 0.06 * q; }
+    if (g.zuck) { const q = g.zuck, f = q.f * Math.max(0, q.t / 0.22); if (q.teil === 'arm_l' || q.teil === 'arm_r') { dazu(q.teil, 0, 0, -1.1 * f); dazu('rumpf', 0, (q.teil === 'arm_r' ? -0.5 : 0.5) * f, 0.1 * f); } else if (q.teil === 'kopf') { dazu('kopf', 0, 0, 0.7 * f); dazu('rumpf', 0, 0, 0.2 * f); } else if (q.teil === 'bein') { dazu('bein_l', 0, 0, -0.5 * f); dazu('rumpf', 0, 0, -0.25 * f); } else dazu('rumpf', 0, q.s * 0.2 * f, 0.35 * f); }
+  };
   return o;
 }
 
@@ -231,7 +329,58 @@ function gehen(o, T, g, k, schritt = 2.4, duck = 0) {
 }
 const nick = (g) => { const z = g.linie || g.fix; if (!z) return 0; return Math.atan2(z.y - (g.k.y + g.a.h * 0.7), Math.hypot(z.x - g.k.x, z.z - g.k.z)); };
 
+// soldier with a long gun: shared by Marksman and Warden
+function gewehr(o, T, g, k, b, hoch) {
+  const duck = gleit(o, 'duck', g.duckt ? 1 : 0, k), zielt = g.az === 'zielen' || g.az === 'salve', w = zielt ? nick(g) : 0;
+  o.position.y += gehen(o, T, g, k, 2.4, duck) - duck * 0.42;
+  dreh(o, T, 'rumpf', 0, zielt ? 0 : 0.15, (zielt ? w : -0.06) - duck * 0.1 + (b.feuer > 0 ? 0.08 : 0), k); dreh(o, T, 'kopf', 0, 0, 0, k);
+  T.waffe.position.y += ((zielt ? hoch : 0.24) - T.waffe.position.y) * k; dreh(o, T, 'waffe', 0, zielt ? 0 : 0.35, zielt ? 0 : -0.35, k);
+  dreh(o, T, 'arm_r', 0, 0, zielt ? 0.75 : 0.25, k); dreh(o, T, 'unterarm_r', 0.35, 0, zielt ? 1.2 : 1.05, k); dreh(o, T, 'arm_l', -0.5, 0, zielt ? 1.25 : 0.7, k); dreh(o, T, 'unterarm_l', -0.45, 0, zielt ? 0.3 : 0.6, k);
+}
+function glieder(o, T, g, k, n) {
+  const duck = gleit(o, 'duck', g.az === 'ducken' ? 1 : 0, k), luft = g.az === 'sprung', z = performance.now() / 1000 + g.nr, ph = g.gang * 4.5, st = Math.min(1, Math.max(g.tempo / 3, g.az === 'klettern' ? 1 : 0));
+  T.rumpf.position.y += ((n > 3 ? 0.36 : 0.4) - duck * 0.16 + Math.sin(z * 3) * 0.02 - T.rumpf.position.y) * k; dreh(o, T, 'rumpf', 0, luft && n === 3 ? T.rumpf.rotation.y + 1.2 : 0, luft ? 0.3 : -duck * 0.15, k);
+  for (let i = 0; i < n; i++) { const p = ph + (i % 2 ? Math.PI : 0) + i * 0.6; dreh(o, T, 'g' + i, 0, Math.sin(p) * 0.4 * st, luft ? -0.8 : duck * 0.45 + Math.max(0, Math.cos(p)) * 0.4 * st, k); T['g' + i].position.y = 0.02 + Math.sin(z * 2.3 + i * 1.7) * 0.03; }
+  // on a wall: feet to the wall, head up
+  const w = g.wand && g.az !== 'zurWand' ? 1 : 0; o.rotation.z = gleit(o, 'wand', w, Math.min(1, k * 1.5)) * Math.PI / 2; if (w) { o.position.x -= g.wand.nx * g.a.r; o.position.z -= g.wand.nz * g.a.r; }
+}
+
 const POSE = {
+  marksman(o, T, g, dt, k, b) {
+    const seil = g.az === 'seil'; gewehr(o, T, g, k, b, 0.44); dreh(o, T, 'umhang', 0, 0, -0.08 - Math.min(0.5, g.tempo * 0.07) - (seil ? 0.7 : 0) + Math.sin(performance.now() / 400 + g.nr) * 0.04, k);
+    if (seil) { dreh(o, T, 'arm_l', 0, 0, 2.7, k); dreh(o, T, 'unterarm_l', 0, 0, 0.1, k); dreh(o, T, 'bein_l', 0, 0, 0.7, k); dreh(o, T, 'schenkel_l', 0, 0, -1.1, k); }
+  },
+  breacher(o, T, g, dt, k, b) {
+    const f = fort(g), an = g.az === 'anlauf', st = g.az === 'sturm', leg = g.az === 'anlegen', luft = g.az === 'lueften';
+    o.position.y += gehen(o, T, g, k, st ? 1.5 : 1.9, an ? 0.35 * f : luft ? 0.2 : 0.05) - (an ? 0.12 * f : luft ? 0.06 : 0);
+    dreh(o, T, 'rumpf', 0, an || st ? -0.6 : 0, an ? -0.45 * f : st ? -0.6 : luft ? -0.3 + Math.sin(performance.now() / 200) * 0.05 : leg ? 0.05 : -0.1, k); dreh(o, T, 'kopf', 0, an || st ? 0.5 : 0, an || st ? 0.35 : luft ? -0.3 : 0, k);
+    T.waffe.position.y += ((leg ? 0.34 : 0.16) - T.waffe.position.y) * k; dreh(o, T, 'waffe', 0, leg ? 0 : 0.3, luft ? 0.9 : leg ? 0 : -0.45, k); if (b.feuer > 0) T.waffe.position.x = 0.02; else T.waffe.position.x += (0.18 - T.waffe.position.x) * k;
+    dreh(o, T, 'arm_r', 0, 0, leg ? 0.5 : 0.2, k); dreh(o, T, 'unterarm_r', 0.3, 0, 1.1, k); dreh(o, T, 'arm_l', -0.4, 0, leg ? 0.95 : st ? -0.4 : 0.55, k); dreh(o, T, 'unterarm_l', -0.4, 0, 0.6, k);
+    const h = luft ? 2.4 : 0.25 + 0.4 * (g.schuesse || 0); o.userData.rippen.color.setRGB(h, h * 0.75, h * 0.6); if (T.rippen) T.rippen.position.y = 0.13 + (luft ? 0.06 : 0);
+  },
+  commander(o, T, g, dt, k, b) {
+    const bef = g.az === 'befehl', ruf = g.az === 'rufen', zielt = g.az === 'zielen' || g.az === 'salve', duck = gleit(o, 'duck', g.duckt ? 1 : 0, k);
+    o.position.y += gehen(o, T, g, k, 2.3, duck) - duck * 0.42; dreh(o, T, 'rumpf', 0, bef ? -0.3 : 0, zielt ? nick(g) : 0.03, k); dreh(o, T, 'kopf', 0, 0, ruf ? -0.35 : 0, k); dreh(o, T, 'umhang', 0, 0, -0.05 - Math.min(0.5, g.tempo * 0.08), k);
+    T.waffe.position.y += ((zielt ? 0.46 : 0.02) - T.waffe.position.y) * k; dreh(o, T, 'waffe', 0, 0, zielt ? 0 : -1.2, k);
+    dreh(o, T, 'arm_r', 0, 0, zielt ? 1.45 : bef ? 1.9 : 0.05, k); dreh(o, T, 'unterarm_r', 0, 0, zielt || bef ? 0.1 : 0.35, k);   // points where they should go
+    dreh(o, T, 'arm_l', ruf || bef ? -0.3 : 0, 0, ruf || bef ? 0.7 : 0.1, k); dreh(o, T, 'unterarm_l', 0, 0, ruf || bef ? 1.4 : 0.3, k); T.holo.visible = ruf || bef; if (T.holo.visible) T.holo.scale.setScalar(Math.min(1, fort(g) * 5) * (0.95 + Math.random() * 0.08));
+  },
+  warden(o, T, g, dt, k, b) { gewehr(o, T, g, k, b, 0.42); const an = !(g.generator <= 0) && !(g.starr > 0); T.generator.scale.setScalar(an ? 1 + Math.sin(performance.now() / 160) * 0.06 : 0.45); T.generator.visible = an || Math.random() < 0.15; },
+  crawler(o, T, g, dt, k) { glieder(o, T, g, k, 6); },
+  splitter(o, T, g, dt, k) { glieder(o, T, g, k, 3); },
+  splinter(o, T, g, dt, k) {
+    const z = performance.now() / 1000 + g.nr, ph = g.gang * 2, st = Math.min(1, g.tempo / 1.5), f = fort(g), hieb = g.az === 'hieb', erh = g.az === 'erholung';
+    o.position.y += Math.abs(Math.sin(ph)) * 0.05 * st; dreh(o, T, 'rumpf', Math.sin(ph) * 0.12 * st, 0, hieb ? 0.3 * f : erh ? -0.35 : -0.05, k); T.rumpf.scale.setScalar(1 + Math.sin(z * 2.4) * 0.02);
+    dreh(o, T, 'bein_l', 0, 0, Math.sin(ph) * 0.45 * st, k); dreh(o, T, 'bein_r', 0, 0, -Math.sin(ph) * 0.45 * st, k);
+    for (const [n, s] of [['l', -1], ['r', 1]]) dreh(o, T, 'arm_' + n, hieb ? 0 : s * -0.25, 0, hieb ? 2.9 * Math.min(1, f * 1.5) : erh ? 0.9 : Math.sin(ph + s) * 0.25 * st, erh ? 1 : k);
+    for (let i = 0; i < 3; i++) { const q = !g.kerne || g.kerne[i] > 0; T['zelle' + i].visible = q; if (q) T['zelle' + i].scale.setScalar(1 + Math.sin(z * 5 + i * 2) * 0.1); }
+  },
+  screamer(o, T, g, dt, k) {
+    const z = performance.now() / 1000 + g.nr, l = g.az === 'laden', f = l ? fort(g) : 0, s = g.az === 'gestoert';
+    dreh(o, T, 'rumpf', s ? Math.sin(z * 14) * 0.3 : 0, 0, l ? 0.35 * f : -0.1 - Math.min(0.3, g.tempo * 0.05), k); T.trichter.scale.setScalar(gleit(o, 'auf', s ? 0.7 : 1 + 0.45 * f, k) + (l ? Math.sin(z * 50) * 0.03 * f : 0));
+    for (let i = 0; i < 3; i++) { T['maske' + i].rotation.x += dt * (i % 2 ? -1 : 1) * (0.5 + 9 * f); T['maske' + i].position.x = [0.42, 0.3, 0.18][i] + 0.22 * f * (3 - i) / 3; }
+    dreh(o, T, 'arm_l', -0.3 - 1.2 * f, 0, 0.2, k); dreh(o, T, 'arm_r', 0.3 + 1.2 * f, 0, 0.2, k); dreh(o, T, 'fetzen', Math.sin(z * 1.6) * 0.15, 0, -0.25 - Math.min(0.5, g.tempo * 0.1), k);
+  },
   trooper(o, T, g, dt, k, b) {
     const duck = gleit(o, 'duck', g.duckt ? 1 : 0, k), zielt = g.az === 'zielen' || g.az === 'salve', w = zielt ? nick(g) : 0, hub = gehen(o, T, g, k, 2.4, duck);
     o.position.y += hub - duck * 0.42;
@@ -249,12 +398,13 @@ const POSE = {
     // the shield: closed in front, tipped aside to shoot, pulled back before the bash, down when the stance is broken
     const S = T.schild, soll = stoss ? [0.3, 0, -0.18] : g.az === 'offen' ? [0.75, -0.2, -0.3] : bruch ? [0.35, -0.35, -0.75] : zielt ? [0.3, -0.05, -0.62] : [0.52, -0.08, -0.05];
     S.position.x += (soll[0] - S.position.x) * k; S.position.y += (soll[1] - S.position.y) * k; S.position.z += (soll[2] - S.position.z) * k;
-    dreh(o, T, 'schild', 0, zielt ? 0.9 : offen ? 0.7 : 0, bruch ? -0.5 : 0, k); if (g.schildBlitz > 0) S.position.x -= 0.05;
+    dreh(o, T, 'schild', 0, zielt ? 0.9 : offen ? 0.7 : 0, bruch ? -0.5 : 0, k); T.schild.visible = g.schirm !== 0;
+    { const u = o.userData.energie.uniforms; u.uZeit.value = performance.now() / 1000 % 100; u.uSchlag.value = g.schildBlitz > 0.11 && u.uSchlag.value > 0.08 ? 0 : u.uSchlag.value + dt; u.uRest.value = (g.schirm ?? g.a.schirm) / g.a.schirm * (bruch ? 0.3 : 1); } if (g.schildBlitz > 0) S.position.x -= 0.05;
     dreh(o, T, 'arm_l', -0.2, 0, bruch ? 0.2 : 0.45, k); dreh(o, T, 'unterarm_l', -0.3, 0, 0.7, k);
     dreh(o, T, 'arm_r', 0, 0, zielt ? 1.1 : 0.05, k); dreh(o, T, 'unterarm_r', 0, 0, zielt ? 0.45 : 0.8, k); dreh(o, T, 'waffe', 0, 0, zielt ? nick(g) : -1.1, k); T.waffe.position.y += ((zielt ? 0.4 : 0.2) - T.waffe.position.y) * k;
   },
   engineer(o, T, g, dt, k) {
-    const duck = gleit(o, 'duck', g.duckt || g.az === 'aufstellen' ? 1 : 0, k), rep = g.az === 'reparieren', stoer = g.az === 'gestoert';
+    const duck = gleit(o, 'duck', g.duckt || g.az === 'aufstellen' ? 1 : 0, k), rep = g.az === 'reparieren' || g.az === 'wecken', stoer = g.az === 'gestoert';
     o.position.y += gehen(o, T, g, k, 2.4, duck) - duck * 0.42;
     dreh(o, T, 'rumpf', 0, 0, stoer ? 0.25 : g.az === 'aufstellen' ? -0.45 : -0.06, k); dreh(o, T, 'kopf', 0, stoer ? Math.sin(performance.now() / 70) * 0.3 : 0, 0, k);
     dreh(o, T, 'arm_r', 0, 0, rep ? 1.25 : 0.35, k); dreh(o, T, 'unterarm_r', 0, 0, rep ? 0.3 : 0.9, k); dreh(o, T, 'waffe', 0, 0, rep ? 0.05 : -0.5, k); T.waffe.position.y += ((rep ? 0.42 : 0.2) - T.waffe.position.y) * k;

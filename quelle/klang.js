@@ -25,7 +25,7 @@ export class Klang {
       this.ui = neu(this.aus);       // hit markers and jingles: dry, never ducked
       this.bgm = neu(this.aus);      // the boss music below: ducked like the effects
       const [glue, glueTrim] = this._komp(-4, 8, 2.5, 0.008, 0.25);  // slow attack: the transients keep their punch
-      this._fxPegel = glueTrim; this.duckFx = neu(this.aus, glueTrim); glue.connect(this.duckFx);
+      this._fxPegel = glueTrim; this.duckFx = neu(this.aus, glueTrim); this.dumpf = c.createBiquadFilter(); this.dumpf.type = 'lowpass'; this.dumpf.Q.value = 0; this.dumpf.frequency.value = 22000; glue.connect(this.dumpf); this.dumpf.connect(this.duckFx);
       this.fx = neu(glue);
       const hall = c.createConvolver(); hall.normalize = false; hall.buffer = this._hallImpuls(c); hall.connect(this.fx);
       this.hallIn = neu(hall);
@@ -252,6 +252,8 @@ export class Klang {
     else if (art === 'koloss') this._ton('sine', 46, 40, 0.8, 0.22, o);                                                                              // Grollen
   }
   warnung(weit) { if (this.ctx) { const k = this._kanal(weit, 60, 0.1); if (k) this._ton('sawtooth', 220, 440, 0.3, 0.1, { ziel: k }); } }
+  // a Screamer: for a few seconds the effects sound as if under water, then the world comes back
+  taub(sek) { if (!this.ctx) return; const f = this.dumpf.frequency, t = this.ctx.currentTime; f.cancelScheduledValues(t); f.setValueAtTime(700, t); f.setValueAtTime(700, t + sek * 0.5); f.exponentialRampToValueAtTime(22000, t + sek); this._ton('sine', 3100, 3000, sek * 0.8, 0.03); }
   // AEGIS, Hollow and Goliath (aegis.js, goliath.js): every announced attack has a sound of its own
   aegis(art, weit) {
     if (!this.ctx) return;
@@ -267,6 +269,22 @@ export class Klang {
       case 'aufbau': s(0.08, 1600, 0.3, 'bandpass', 5); t('square', 300, 600, 0.14, 0.08, 0.08); break;
       case 'riss': t('sine', 90, 340, 0.85, 0.16); t('triangle', 1900, 420, 0.8, 0.05); s(0.8, 3000, 0.08, 'highpass'); break;
       case 'rissAus': s(0.2, 2600, 0.3, 'highpass'); t('sine', 420, 70, 0.3, 0.18); break;
+      case 'huepfen': s(0.1, 700, 0.2); break;
+      case 'wanken': this._metall([240, 377, 610], 0.35, 0.1, o); t('sawtooth', 420, 120, 0.4, 0.08); break;
+      case 'laser': t('sine', 700, 1900, 1.6, 0.07); for (let i = 0; i < 5; i++) t('square', 1500, 1500, 0.05, 0.05, 0.3 + i * (0.36 - i * 0.03)); break;
+      case 'praezision': s(0.06, 3200, 0.6, 'highpass'); s(0.35, 500, 0.5, 'lowpass'); t('sine', 160, 45, 0.25, 0.3); break;
+      case 'seil': s(0.12, 2400, 0.25); t('sawtooth', 180, 620, 0.8, 0.07, 0.1); break;
+      case 'anlauf': t('sawtooth', 70, 210, 0.8, 0.2); s(0.7, 400, 0.2, 'lowpass'); break;
+      case 'schrot': s(0.05, 2600, 0.8, 'highpass'); s(0.4, 420, 0.8, 'lowpass'); t('sine', 130, 38, 0.3, 0.35); break;
+      case 'lueften': s(1.8, 4200, 0.22, 'highpass'); t('sine', 900, 300, 1.2, 0.05); break;
+      case 'befehl': t('square', 880, 880, 0.08, 0.08); t('square', 1175, 1175, 0.14, 0.08, 0.12); break;
+      case 'funkruf': for (let i = 0; i < 6; i++) t('square', i % 2 ? 990 : 740, i % 2 ? 990 : 740, 0.12, 0.07, i * 0.3); break;
+      case 'zischen': s(0.5, 3600, 0.22, 'highpass'); t('triangle', 900, 1700, 0.45, 0.06); break;
+      case 'kern': t('sine', 1600, 300, 0.25, 0.18); s(0.15, 2800, 0.3, 'highpass'); break;
+      case 'teilung': s(0.3, 600, 0.4, 'lowpass'); t('triangle', 260, 900, 0.3, 0.12); break;
+      case 'laden': t('sine', 180, 1300, 1.85, 0.12); t('sawtooth', 184, 1320, 1.85, 0.05); break;
+      case 'schrei': t('sawtooth', 1700, 380, 1.1, 0.2); t('square', 1130, 260, 1.1, 0.1); s(0.8, 1800, 0.4); break;
+      case 'schreiAus': t('sawtooth', 900, 90, 0.4, 0.12); break;
       case 'boss_ramme': t('sawtooth', 60, 190, 1.0, 0.22); t('square', 660, 660, 0.12, 0.08); t('square', 660, 660, 0.12, 0.08, 0.25); break;
       case 'boss_kanone': t('sawtooth', 300, 1200, 1.1, 0.09); t('sine', 600, 2400, 1.1, 0.05); break;
       case 'boss_stampf': t('sine', 120, 260, 0.8, 0.2); s(0.5, 500, 0.2, 'lowpass'); break;

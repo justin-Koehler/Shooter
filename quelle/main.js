@@ -1609,6 +1609,17 @@ async function start() {
         else if (e.typ === 'bossUmgangen') { lauf.marke = null; musik.schnitt(2); klang.sieg(); anzeige.sieg('Slipped past ' + e.boss.name); }
         else if (e.typ === 'schildBruch') { anzeige.hinweis('STANCE BROKEN', 1); klang.marker(true); }
         else if (e.typ === 'heilungAus') anzeige.hinweis('Repair interrupted', 0.9);
+        else if (e.typ === 'schildWeg') { anzeige.hinweis('SHIELD SHATTERED', 1); klang.marker(true); }
+        else if (e.typ === 'zielAus') { anzeige.hinweis('Shot interrupted', 0.8); klang.marker(true); }
+        else if (e.typ === 'lueftet') { if (Math.hypot(e.g.k.x - spieler.k.x, e.g.k.z - spieler.k.z) < 30) anzeige.hinweis('It vents – strike now', 1.2); }
+        else if (e.typ === 'markiert') anzeige.hinweis(e.t ? 'MARKED – break the Commander’s line of sight' : 'Mark lost', e.t ? 2 : 0.9);
+        else if (e.typ === 'rufAus') { anzeige.hinweis('Call for help cut off', 1); klang.marker(true); }
+        else if (e.typ === 'feldAus') { anzeige.hinweis('FIELD DOWN – full power', 1.2); klang.marker(true); }
+        else if (e.typ === 'gedaempft') { if (spiel.uhr - (lauf.dampfUhr || -9) > 6) { lauf.dampfUhr = spiel.uhr; anzeige.hinweis('Dampened by the Warden’s field', 1.2); } }
+        else if (e.typ === 'kernAus') { anzeige.hinweis('CORE BROKEN', 0.7); klang.marker(true); }
+        else if (e.typ === 'schreiAus') { anzeige.hinweis('Scream cut off', 0.9); klang.marker(true); }
+        else if (e.typ === 'schrei') { if (e.hoert) { klang.taub(3); spieler.beben = Math.min(1.6, spieler.beben + 0.7); } }
+        else if (e.typ === 'ruestungAb') klang.blech(Math.hypot(e.g.k.x - spieler.k.x, e.g.k.z - spieler.k.z) / 10, true);
         else if (e.typ === 'bossTot') {
           if (e.boss.ausgang) lauf.marke = null;
           if (!gefecht.bosse.length) { musik.schnitt(2); klang.sieg(); anzeige.sieg(e.boss.name + (e.boss.titel ? ' · ' + e.boss.titel : '')); zeitlupe = 1.8; }
@@ -1616,7 +1627,9 @@ async function start() {
         }
         else if (e.typ === 'spricht') {
           if (e.g && e.g.a.aegis) {   // first time you meet a kind: one line on how to beat it
-            const R = { trooper: 'TROOPER – leave its red aim line', bulwark: 'BULWARK – flank the shield or break its stance', hound: 'HOUND – it crouches before it leaps', engineer: 'ENGINEER – cut the repair beam or take it out first', drifter: 'DRIFTER – watch where the rift opens' }[e.g.art];
+            const R = { trooper: 'TROOPER – leave its red aim line', bulwark: 'BULWARK – flank the shield or break its stance', hound: 'HOUND – it crouches before it leaps', engineer: 'ENGINEER – cut the repair beam or take it out first', drifter: 'DRIFTER – watch where the rift opens',
+              marksman: 'MARKSMAN – break the laser: cover, or hit it while it aims', breacher: 'BREACHER – leave the marked lane, strike while its gun vents', commander: 'COMMANDER – take him down and the squad falls apart', warden: 'WARDEN – its field halves your blasts. Shoot the generator on its back',
+              crawler: 'CRAWLERS – they leap from the walls', splinter: 'SPLINTER – break the glowing cores first', screamer: 'SCREAMER – hurt it while it loads, or take cover' }[e.g.art];
             if (R && !lauf.aegis && merk.hol('aegis_' + e.g.art) !== '1') { merk.setz('aegis_' + e.g.art, '1'); anzeige.hinweis(R, 3.2); }
             continue;
           }
@@ -1640,7 +1653,7 @@ async function start() {
           }
         }
         else if (e.typ === 'verwirrt') { anzeige.hinweis('LEADER DOWN – they are confused!', 1.8); klang.marker(true); }
-        else if (e.typ === 'ruf') anzeige.hinweis('A caller is bringing more – take it out!', 1.6);
+        else if (e.typ === 'ruf') anzeige.hinweis(e.art ? 'The Commander called for more' : 'A caller is bringing more – take it out!', 1.6);
         else if (e.typ === 'ab') anzeige.hinweis({ kopf: 'HEAD OFF – it shoots blind', arm_r: 'GUN ARM OFF', arm_l: 'ARM OFF', bein: 'LEG OFF – it crawls' }[e.teil] || '', 0.9);
         else if (e.typ === 'gemeldet') { sprich('spaeher', 'Position measured. Crews, to this point.'); klang.marker(false); }
         else if (e.typ === 'anlegen') { const w = Math.hypot(e.g.k.x - spieler.k.x, e.g.k.z - spieler.k.z); if (w < 45) klang.anlegen(w / 10); }

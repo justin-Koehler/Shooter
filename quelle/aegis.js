@@ -2,166 +2,90 @@
 // Every tick: perceive → decide → attack → move. Each attack is announced (g.warn / g.linie / g.riss), then happens, then the
 // robot recovers. The picture (aegisbild.js) draws exactly these fields, so what you see is what the rules do.
 // Hooked into Schlacht (gegner.js); the old Steel Legion robots do not use any of this. Goliath: goliath.js.
-import { naechstesZiel } from './pfad.js';
 import { GRENZE } from './plan.js';
-import { GEFUEHL } from './gefuehl.js';
+import { SCHUETZEN, zufallIn, norm, blickZu, zu, ton, zieltGerade, frei, gerade, treffeSpieler, vonVorn, wahrnehmen, wegZiel, hinzu, deckungsPlatz, schuetzen, zieleAn, zieleUndFeuere } from './aegiskern.js';
+import { ELITE_ARTEN, ELITE_DENKEN, eliteTreffer, gedaempft } from './elite.js';
+import { HOLLOW_ARTEN, HOLLOW_DENKEN, hollowTreffer, hollowTod } from './hollow.js';
+export { gedaempft, SCHUETZEN, blickZu, frei, gerade, vonVorn, deckungsPlatz };
 
 const G = 20;   // gravity of kollision.js
 // Test values (Report: "Zahlen für Spieltests"): all in one place, times in seconds, distances in metres.
 export const AEGIS_ARTEN = {
   // standard rifleman: aims (red line), short burst, then changes cover
-  trooper: { leben: 110, ruestung: 30, tempo: 4.2, r: 0.45, h: 1.9, geduckt: 1.25, reichweite: 38, halte: 15, schaden: 6, salve: 4, takt: 0.12, bolzen: 46, streu: 0.016, punkte: 120, kopf: 2,
+  trooper: { leben: 120, salven: 2, vorsicht: 1.5, ruestung: 30, tempo: 4.2, r: 0.45, h: 1.9, geduckt: 1.25, reichweite: 38, halte: 15, schaden: 6, salve: 4, takt: 0.12, bolzen: 46, streu: 0.016, punkte: 120, kopf: 2,
     zielen: 0.75, fest: 0.2, pause: [1.2, 2.2] },
   // shield bearer: covers a small squad from the front; turns slowly, opens up when it attacks
-  bulwark: { leben: 260, ruestung: 80, tempo: 2.7, r: 0.6, h: 2.1, reichweite: 22, halte: 7, schaden: 7, salve: 3, takt: 0.16, bolzen: 42, streu: 0.02, punkte: 220, kopf: 1.6,
+  bulwark: { leben: 300, schirm: 450, ruestung: 80, tempo: 2.7, r: 0.6, h: 2.1, reichweite: 22, halte: 7, schaden: 7, salve: 3, takt: 0.16, bolzen: 42, streu: 0.02, punkte: 220, kopf: 1.6,
     drehen: 1.6, schildWinkel: 0.35, schildDurch: 0.06, haltung: 100, haltungVoll: 25, bruch: 2.8, zielen: 0.85, fest: 0.2, stossen: 0.65, stossWeit: 3.1, stossSchaden: 16, offen: 1.4, pause: [2.0, 3.2], knall: 1.4 },
   // four-legged robot: circles in from the side, crouches, leaps at a marked spot, then has to catch itself
-  hound: { leben: 90, tempo: 8.2, r: 0.5, h: 1.05, reichweite: 40, schaden: 14, punkte: 130, kopf: 1, kreis: 6.5, sprungAb: 3, sprungBis: 10.5, ducken: 0.7, fest: 0.14, flug: 0.55, rutschen: 1.0, pause: [1.4, 2.6], zugleich: 2 },
+  hound: { leben: 80, versatz: 0.45, huepfen: 7.6, tempo: 8.2, r: 0.5, h: 1.05, reichweite: 40, schaden: 14, punkte: 130, kopf: 1, kreis: 6.5, sprungAb: 3, sprungBis: 10.5, ducken: 0.7, fest: 0.14, flug: 0.55, rutschen: 1.0, pause: [1.4, 2.6], zugleich: 2 },
   // technician: repairs damaged units along a visible beam, puts up one turret at a time, carries no gun
-  engineer: { leben: 120, ruestung: 20, tempo: 4.0, r: 0.45, h: 1.9, geduckt: 1.25, reichweite: 40, halte: 21, schaden: 0, punkte: 200, kopf: 2, heilt: 45, heilWeit: 14, ansetzen: 0.5, schreck: 28, gestoert: 1.6, aufstellen: 1.6, geraetPause: 14 },
+  engineer: { leben: 175, wecken: 2.4, weckPause: 14, weckWeit: 12, ruestung: 20, tempo: 4.0, r: 0.45, h: 1.9, geduckt: 1.25, reichweite: 40, halte: 21, schaden: 0, punkte: 200, kopf: 2, heilt: 45, heilWeit: 14, ansetzen: 0.5, schreck: 28, gestoert: 1.6, aufstellen: 1.6, geraetPause: 14 },
   // the engineer's device: slow, short-lived, falls apart soon after its owner
   turm: { leben: 80, tempo: 0, r: 0.4, h: 1.15, reichweite: 26, schaden: 4, salve: 3, takt: 0.14, bolzen: 40, streu: 0.02, punkte: 60, kopf: 1, zielen: 0.8, fest: 0.2, pause: [1.4, 2.0], dauer: 18, waise: 3, knall: 0.6 },
   // Hollow: steps through a visible rift next to you, pauses on arrival, then strikes
-  drifter: { leben: 130, tempo: 4.8, r: 0.42, h: 2.05, reichweite: 40, schaden: 17, punkte: 160, kopf: 1.6, hollow: true, nah: 2.1, hieb: 0.5, erholung: 1.1, riss: 0.9, austritt: 0.5, rissAb: 6, rissBis: 24, rissPause: [4, 6.5] },
-  // boss, moved by goliath.js
+  drifter: { leben: 90, tempo: 3.3, r: 0.42, h: 2.05, reichweite: 40, schaden: 17, punkte: 160, kopf: 1.6, hollow: true, nah: 2.1, hieb: 0.5, erholung: 1.1, riss: 0.9, austritt: 0.5, rissAb: 6, rissBis: 24, rissPause: [4, 6.5] },
+  ...ELITE_ARTEN, ...HOLLOW_ARTEN,
   goliath: { leben: 4200, tempo: 3, r: 1.7, h: 5, reichweite: 60, schaden: 9, bolzen: 62, streu: 0.004, punkte: 3000, kopf: 1, kern: 1, schwer: true, knall: 5 },
 };
 for (const a of Object.values(AEGIS_ARTEN)) a.aegis = true;
-export const SCHUETZEN = GEFUEHL.schuetzen;   // at most so many aim or fire at once (the turret counts, too)
-
-const zufallIn = (r, [a, b]) => a + r() * (b - a);
-const norm = (w) => { while (w > Math.PI) w -= 2 * Math.PI; while (w < -Math.PI) w += 2 * Math.PI; return w; };
-export const blickZu = (x, z, zx, zz) => Math.atan2(-(zx - x), -(zz - z));   // forward = (−sin, −cos)
-const zu = (g, az, t) => { g.az = az; g.at = t; g.atVoll = t; g.warn = null; g.linie = null; };
-const ton = (S, g, art) => S.e.push({ typ: 'ton', art, g });
-const zieltGerade = (g) => g.az === 'zielen' || g.az === 'salve';
-
-// can a body of this size stand at (x, z)?
-export function frei(raum, x, z, a, extra, y = 0.05) {
-  const p = { x, y, z, vy: 0, r: a.r, h: a.h, boden: true };
-  raum.bewege(p, 0, 0, 1e-4, extra, GRENZE);
-  return Math.hypot(p.x - x, p.z - z) < 0.12 && Math.abs(p.y - y) < 0.7;
-}
-// straight walk from the robot to (x, z) without a wall in between
-export const gerade = (raum, k, x, z, extra) => raum.sicht(k.x, k.y + 0.6, k.z, x, k.y + 0.6, z, extra);
-
-function treffeSpieler(S, g, sp, schaden, art) {
-  if (sp.falsch) return;   // a decoy
-  S.e.push({ typ: 'spielerTreffer', schaden: schaden * S.staerke, art, x: g.k.x, z: g.k.z, partner: !!sp.partner });
-}
 
 // --- hits: shield, light pushes. Returns the damage that goes on into Schlacht.treffe, and the push it should apply.
-export function schildZu(g) { return g.art === 'bulwark' && g.az !== 'gebrochen' && g.az !== 'offen' && g.az !== 'zielen' && g.az !== 'salve' && !(g.offen > 0) && !(g.starr > 0); }
-// stoss is the direction the hit travels: a ricochet from behind counts as from behind, wherever the player stands.
-export function vonVorn(g, stoss, held, grenze) {
-  let x = 0, z = 0;
-  if (stoss && Math.hypot(stoss.x, stoss.z) > 1e-3) { x = -stoss.x; z = -stoss.z; } else if (held) { x = held.x - g.k.x; z = held.z - g.k.z; } else return false;
-  const l = Math.hypot(x, z) || 1;
-  return (x * -Math.sin(g.gier) + z * -Math.cos(g.gier)) / l > grenze;
-}
-export function aegisTreffer(S, g, schaden, wucht, stoss) {
+export function schildZu(g) { return g.art === 'bulwark' && g.schirm !== 0 && g.az !== 'gebrochen' && g.az !== 'offen' && g.az !== 'zielen' && g.az !== 'salve' && !(g.offen > 0) && !(g.starr > 0); }
+export function aegisTreffer(S, g, schaden, wucht, stoss, teil) {
   if (g.a.schwer) return { schaden, stoss: null };
+  // a Warden's field: blasts and powers from outside arrive at half strength (rifle rounds and close blows do not care)
+  if (wucht >= 2 && S._held && Math.hypot(S._held.x - g.k.x, S._held.z - g.k.z) > 4) { const d = gedaempft(S, g.k.x, g.k.z); if (d < 1) { schaden *= d; if (stoss) stoss = { x: stoss.x * d, z: stoss.z * d, y: (stoss.y || 0) * d }; S.e.push({ typ: 'gedaempft', g }); } }
   if (schildZu(g) && vonVorn(g, stoss, S._held, g.a.schildWinkel)) {
-    // the shield takes it; enough force breaks its stance (axe, fists, blasts – or a lot of bullets)
-    g.haltung = (g.haltung ?? g.a.haltung) - schaden * 0.25 * wucht; g.haltungUhr = 2; g.schildBlitz = 0.12;
+    // the shield takes it; enough force breaks its stance (axe, fists, blasts), bullets wear down the shield itself
+    g.haltung = (g.haltung ?? g.a.haltung) - schaden * (wucht >= 2 ? 0.25 : 0.1) * wucht; g.haltungUhr = 2; g.schildBlitz = 0.12;
+    if (g.schirm === undefined) g.schirm = g.a.schirm;
+    g.schirm = Math.max(0, g.schirm - schaden);
     S.e.push({ typ: 'schildBlock', g });
+    if (g.schirm <= 0) { zu(g, 'gebrochen', 1.2); S.e.push({ typ: 'schildWeg', g }); ton(S, g, 'bruch'); return { schaden: schaden * g.a.schildDurch, stoss: null, block: true }; }   // shot to pieces: from now on it fights without
     if (g.haltung <= 0) { g.haltung = g.a.haltung; zu(g, 'gebrochen', g.a.bruch); S.e.push({ typ: 'schildBruch', g }); ton(S, g, 'bruch'); }
     return { schaden: schaden * g.a.schildDurch, stoss: null, block: true };
   }
+  const e = eliteTreffer(S, g, schaden, wucht, stoss, teil) || hollowTreffer(S, g, schaden, wucht, teil), kern = !!(e && e.kern);
+  if (e) schaden = e.schaden;
+  // it flinches where it was hit (picture: aegisfigur.js)
+  if (schaden > 3) { const s = stoss ? Math.sign(stoss.x * Math.cos(g.gier) - stoss.z * Math.sin(g.gier)) || 1 : 1; g.zuck = { t: 0.22, teil, s, f: Math.min(1, schaden / 45) }; }
   if (g.art === 'engineer') g.schreck = (g.schreck || 0) + schaden;
   if (g.art === 'turm') return { schaden, stoss: null };
+  if (g.art === 'breacher' && g.az === 'sturm') return { schaden, stoss: null, kern };   // nothing light stops a charge
   // a light hit only nudges it; it must not switch the whole robot off (a hard one throws it, see Schlacht)
   if (stoss && Math.hypot(stoss.x, stoss.z) < 4) { g.schub = { x: stoss.x, z: stoss.z, t: 0.2 }; stoss = null; }
-  return { schaden, stoss };
+  return { schaden, stoss, kern };
 }
 
-// --- perceive
-function wahrnehmen(S, g, dt, sp, weit) {
-  g.sichtUhr -= dt;
-  if (g.sichtUhr <= 0) {
-    g.sichtUhr = 0.2 + S.r() * 0.12;
-    const vorher = g.sieht;
-    g.sieht = weit < g.a.reichweite + 15 && S.raum.sicht(g.k.x, g.k.y + g.a.h * 0.85, g.k.z, sp.x, sp.y + sp.h * 0.7, sp.z);
-    if (g.sieht && !vorher && (!g.gesehen || g.blind >= GEFUEHL.vorbeiPause)) { g.vorbei = true; if (!g.gesehen) S.e.push({ typ: 'spricht', g }); }
-    if (g.sieht) { g.blind = 0; g.gesehen = true; }
+// one of them fell (called by Schlacht): what that does to the others
+export function aegisTod(S, g) {
+  hollowTod(S, g);
+  if (g.art === 'hound' && !g.geweckt) { S.wracks.push({ art: 'hound', x: g.k.x, y: g.k.y, z: g.k.z, t: 14 }); if (S.wracks.length > 6) S.wracks.shift(); }   // an Engineer can bring it back once
+  if (g.a.hollow || g.art === 'turm') return;
+  let n = 0;
+  for (const o of S.gegner) {
+    if (o === g || o.leben <= 0 || !o.a.aegis || o.a.hollow || o.boss || Math.hypot(o.k.x - g.k.x, o.k.z - g.k.z) > (g.a.weit || 12)) continue;
+    if (g.art === 'commander') { o.verwirrt = g.a.verwirrt; o.umgeht = 0; o.stelle = null; n++; }
+    else if (o.art === 'trooper' && o.az !== 'zielen' && o.az !== 'salve') { o.schock = 0.9 + S.r() * 0.5; o.stelle = null; }   // a comrade falls: head down, then a new place
   }
-  if (!g.sieht) g.blind = (g.blind || 0) + dt;
-  if (g.gemeldet > 0) g.gemeldet -= dt;
-}
-
-// where to walk: straight when it sees you, else to the last known spot (taktik.js), along the streets when that is far
-function wegZiel(S, g, dt, sp) {
-  g.wegUhr -= dt;
-  if (g.wegUhr > 0) return g.ziel;
-  g.wegUhr = 0.35 + S.r() * 0.2;
-  const k = g.k, hin = g.sieht || g.gemeldet > 0 || sp.falsch || sp.partner ? sp : S.trupp.suchOrt(g) || sp;
-  const drinnen = S._innenZiel(g, k, sp);
-  g.ziel = drinnen || (Math.hypot(hin.x - k.x, hin.z - k.z) < 25 && gerade(S.raum, k, hin.x, hin.z, null) ? { x: hin.x, z: hin.z } : naechstesZiel(k, hin));
-  return g.ziel;
-}
-const hinzu = (k, x, z, tempo) => { const dx = x - k.x, dz = z - k.z, l = Math.hypot(dx, dz); return l < 0.05 ? { vx: 0, vz: 0, l } : { vx: dx / l * tempo, vz: dz / l * tempo, l }; };
-
-// --- decide: a good place to fight from. Cover (the player cannot hit the low body, but the head can look over) comes first,
-// then the space behind a Bulwark, then anything at the right distance; allies spread out and do not take the same place.
-export function deckungsPlatz(S, g, sp, extra) {
-  const k = g.k, raum = S.raum, r = S.r, L = [];
-  for (let i = 0; i < 14; i++) { const w = i / 14 * 6.283 + r() * 0.4, d = 3.5 + r() * 8; L.push({ x: k.x + Math.sin(w) * d, z: k.z + Math.cos(w) * d, plus: 0 }); }
-  if (extra) for (const b of extra) {   // cars and boxes: the side away from the player
-    if (b.y1 < 0.9 || b.robot) continue;
-    const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
-    if (Math.hypot(cx - k.x, cz - k.z) > 13) continue;
-    const dx = cx - sp.x, dz = cz - sp.z, l = Math.hypot(dx, dz) || 1, ab = Math.min(3.2, Math.hypot(b.x1 - b.x0, b.z1 - b.z0) / 2) + g.a.r + 0.25;
-    L.push({ x: cx + dx / l * ab, z: cz + dz / l * ab, plus: 1 });
-  }
-  for (const o of S.gegner) if (o.art === 'bulwark' && o.leben > 0 && Math.hypot(o.k.x - k.x, o.k.z - k.z) < 16) {
-    const l = Math.hypot(o.k.x - sp.x, o.k.z - sp.z) || 1, q = (g.nr % 3 - 1) * 1.1, dx = (o.k.x - sp.x) / l, dz = (o.k.z - sp.z) / l;
-    L.push({ x: o.k.x + dx * 2.4 - dz * q, z: o.k.z + dz * 2.4 + dx * q, plus: 5, hinter: true });
-  }
-  let best = null, bw = -Infinity;
-  for (const c of L) {
-    const zs = Math.hypot(c.x - sp.x, c.z - sp.z), weg = Math.hypot(c.x - k.x, c.z - k.z);
-    if (zs < 6 || zs > g.a.reichweite) continue;
-    let w = c.plus - Math.abs(zs - g.a.halte) * 0.28 - weg * 0.12 + r() * 0.8;
-    for (const o of S.gegner) if (o !== g && o.leben > 0) { const p = o.stelle || o.k, d = Math.hypot(p.x - c.x, p.z - c.z); if (d < 2.2) w -= (2.2 - d) * 3; }
-    if (w + 9 <= bw) continue;   // cannot win any more: save the rays
-    if (!gerade(raum, k, c.x, c.z, extra) || !frei(raum, c.x, c.z, g.a, extra, k.y + 0.05)) continue;
-    const tief = !raum.sicht(sp.x, sp.y + 1.5, sp.z, c.x, k.y + 0.7, c.z, extra), hoch = raum.sicht(sp.x, sp.y + 1.5, sp.z, c.x, k.y + 1.7, c.z, extra);
-    if (hoch) w += 3; if (tief && hoch) w += 6;
-    if (w > bw) { bw = w; best = { x: c.x, z: c.z, deckung: (tief && hoch) || !!c.hinter }; }
-  }
-  return best;
-}
-const schuetzen = (S) => { let n = 0; for (const o of S.gegner) if (o.leben > 0 && (o.a.aegis ? zieltGerade(o) && !o.boss : o.salve > 0)) n++; return n; };
-
-// --- attack: aim along a red line that follows you, stands still for the last moment, then fires along it
-function zielpunkt(sp) { return { x: sp.x, y: sp.y + sp.h * 0.6, z: sp.z }; }
-function zieleAn(S, g) { zu(g, 'zielen', g.a.zielen); g.fix = null; S.e.push({ typ: 'anlegen', g }); }
-function zieleUndFeuere(S, g, dt, sp) {   // returns true when the burst is over
-  const a = g.a, p = zielpunkt(sp);
-  if (g.az === 'zielen') {
-    if (!g.fix || g.at > a.fest) g.fix = p;
-    g.linie = { x: g.fix.x, y: g.fix.y, z: g.fix.z, f: 1 - Math.max(0, g.at) / a.zielen, fest: g.at <= a.fest };
-    if (g.at <= 0) { const fix = g.fix; zu(g, 'salve', 9); g.fix = fix; g.salve = a.salve; g.salveUhr = 0; }
-    return false;
-  }
-  // the burst follows slowly: who keeps moving gets out of it
-  const f = Math.min(1, 2.2 * dt); g.fix.x += (p.x - g.fix.x) * f; g.fix.y += (p.y - g.fix.y) * f; g.fix.z += (p.z - g.fix.z) * f;
-  g.salveUhr -= dt;
-  if (g.salveUhr <= 0) {
-    g.salveUhr = a.takt; g.salve--;
-    S._feuer(g, { x: g.fix.x, y: g.fix.y - sp.h * 0.6, z: g.fix.z, h: sp.h, falsch: sp.falsch, partner: sp.partner }, a.bolzen, a.schaden);
-  }
-  return g.salve <= 0;
+  if (g.art === 'commander') { S.markiert = 0; if (n) S.e.push({ typ: 'verwirrt', g, n }); }
 }
 
 const DENKEN = {
   trooper(S, g, dt, sp, extra, weit) {
     const a = g.a, k = g.k, m = { vx: 0, vz: 0, schaut: blickZu(k.x, k.z, sp.x, sp.z) };
-    g.duckt = false;
+    g.duckt = false; g.umgeht = g.umUhr2 > 0 ? 5 : g.nr % 2 ? 2.5 : 0;   // every other one looks for your side
+    const nackt = a.ruestung && !(g.ruestung > 0);   // without its armour it gets careful: longer pauses, farther away, close to the others
     if (zieltGerade(g)) {
-      if (zieleUndFeuere(S, g, dt, sp)) { g.feuerUhr = zufallIn(S.r, a.pause) * (S.klug ? 0.8 : 1); g.stelle = null; zu(g, 'wechsel', 0); }   // never twice from the same spot
+      if (zieleUndFeuere(S, g, dt, sp)) {
+        g.feuerUhr = zufallIn(S.r, a.pause) * (S.klug ? 0.8 : 1) * (nackt ? a.vorsicht : 1);
+        if (nackt || (g.salvenZahl = (g.salvenZahl || 0) + 1) >= a.salven) { g.salvenZahl = 0; g.stelle = null; } else g.feuerUhr *= 0.6;   // two bursts, then a new place
+        zu(g, 'wechsel', 0);
+      }
       return m;
     }
+    if (g.schock > 0) { g.schock -= dt; g.duckt = true; return m; }
     g.feuerUhr -= dt; g.stelleUhr = (g.stelleUhr || 0) - dt;
     if (!g.sieht && !(g.stelle && g.blind < 3)) { g.stelle = null; const z = wegZiel(S, g, dt, sp), h = hinzu(k, z.x, z.z, a.tempo); return { ...h, schaut: blickZu(k.x, k.z, z.x, z.z) }; }
     if (!g.stelle && g.stelleUhr <= 0) { g.stelle = deckungsPlatz(S, g, sp, extra); g.stelleUhr = 0.6; g.dort = 0; g.wegAlt = 4; }
@@ -170,7 +94,7 @@ const DENKEN = {
       g.wegAlt -= dt;
       if (h.l > 0.5 && g.wegAlt > 0) { m.vx = h.vx; m.vz = h.vz; if (h.l > 2.5) m.schaut = blickZu(k.x, k.z, g.stelle.x, g.stelle.z); return m; }
       g.dort += dt; g.duckt = g.stelle.deckung && g.feuerUhr > 0;
-      if (weit < 5.5 || g.dort > 5) { g.stelle = null; g.stelleUhr = 0; }   // too close, or no shot from here
+      if (weit < (nackt ? 8 : 5.5) || g.dort > 5) { g.stelle = null; g.stelleUhr = 0; }   // too close, or no shot from here
     } else if (weit > a.halte) { const z = wegZiel(S, g, dt, sp), h = hinzu(k, z.x, z.z, a.tempo); m.vx = h.vx; m.vz = h.vz; }
     if (g.feuerUhr <= 0 && g.sieht && weit < a.reichweite && !g.still) { if (schuetzen(S) < SCHUETZEN) zieleAn(S, g); else g.feuerUhr = 0.25 + S.r() * 0.4; }
     return m;
@@ -231,14 +155,21 @@ const DENKEN = {
       if (g.at <= 0 || (k.boden && g.at < a.flug - 0.2)) { zu(g, 'rutschen', a.rutschen); g.feuerUhr = zufallIn(S.r, a.pause) * (S.lager > 2.5 ? 0.5 : 1); g.seit = -g.seit; return { vx: 0, vz: 0, schaut: g.gier }; }
       return { vx: g.flug.vx, vz: g.flug.vz, schaut: g.gier, luft: true };
     }
-    if (g.az === 'rutschen') { const f = Math.max(0, g.at / a.rutschen - 0.5) * 1.2; if (g.at <= 0) zu(g, 'kreisen', 0); return { vx: (g.flug ? g.flug.vx : 0) * f, vz: (g.flug ? g.flug.vz : 0) * f, schaut: g.gier }; }
+    if (g.az === 'rutschen') { const f = Math.max(0, g.at / a.rutschen - 0.5) * 1.2; if (g.at <= 0) { zu(g, 'kreisen', 0); if (S.lager < 2.5 && S.r() < 0.35 && (g.stelle = deckungsPlatz(S, g, sp, extra))) { if (g.stelle.deckung) zu(g, 'lauern', 2.6); else g.stelle = null; } } return { vx: (g.flug ? g.flug.vx : 0) * f, vz: (g.flug ? g.flug.vz : 0) * f, schaut: g.gier }; }
     g.feuerUhr -= dt;
+    // now and then it breaks off and hides for a moment before it comes from another side
+    if (g.az === 'lauern') {
+      if (g.at <= 0 || weit < 4 || !g.stelle) { g.stelle = null; g.feuerUhr = Math.min(g.feuerUhr, 0.3); zu(g, 'kreisen', 0); }
+      else { const h = hinzu(k, g.stelle.x, g.stelle.z, a.tempo); return h.l > 0.5 ? { ...h, schaut: blickZu(0, 0, h.vx, h.vz) } : { vx: 0, vz: 0, schaut: blickZu(k.x, k.z, sp.x, sp.z) }; }
+    }
+    // a car or a low wall in the way: over it
+    if (g.klemmt > 0.12 && k.boden && g.sieht) { k.vy = a.huepfen; k.boden = false; g.klemmt = 0; ton(S, g, 'huepfen'); }
     if (!g.sieht || weit > 24) { const z = wegZiel(S, g, dt, sp), h = hinzu(k, z.x, z.z, a.tempo); return { ...h, schaut: blickZu(k.x, k.z, z.x, z.z) }; }
     // circle in from the side, never straight at the muzzle
     const w = Math.atan2(k.x - sp.x, k.z - sp.z) + g.seit * 0.75, h = hinzu(k, sp.x + Math.sin(w) * a.kreis, sp.z + Math.cos(w) * a.kreis, a.tempo * (weit < 9 ? 0.72 : 1));
     if (g.feuerUhr <= 0 && !g.still && weit > a.sprungAb && weit < a.sprungBis && Math.abs(sp.y - k.y) < 1.4) {
       let n = 0; for (const o of S.gegner) if (o.art === 'hound' && (o.az === 'ducken' || o.az === 'sprung')) n++;
-      if (n < a.zugleich && gerade(S.raum, k, sp.x, sp.z, extra)) { zu(g, 'ducken', a.ducken); g.landung = null; ton(S, g, 'knurren'); return { vx: 0, vz: 0, schaut: blickZu(k.x, k.z, sp.x, sp.z) }; }
+      if (n < a.zugleich && S.zeit - (S.houndZeit ?? -9) > a.versatz && gerade(S.raum, k, sp.x, sp.z, extra)) { S.houndZeit = S.zeit; zu(g, 'ducken', a.ducken); g.landung = null; ton(S, g, 'knurren'); return { vx: 0, vz: 0, schaut: blickZu(k.x, k.z, sp.x, sp.z) }; }
       g.feuerUhr = 0.25;
     }
     return { ...h, schaut: blickZu(0, 0, h.vx, h.vz) };
@@ -262,6 +193,18 @@ const DENKEN = {
       }
       m.schaut = g.gier; return m;
     }
+    // a fallen Hound nearby: it can be started again, once – the beam to the wreck shows it
+    if (g.az === 'wecken') {
+      const w = g.wrack; m.schaut = blickZu(k.x, k.z, w.x, w.z);
+      if (g.schreck > a.schreck || imStrahl(k, w, sp)) { zu(g, 'gestoert', a.gestoert); g.schreck = 0; g.weckUhr = 5; S.e.push({ typ: 'heilungAus', g }); return m; }
+      g.strahl = { ort: { x: w.x, y: w.y + 0.4, z: w.z }, f: 0.5 + 0.5 * (1 - Math.max(0, g.at) / a.wecken) };
+      g.warn = { art: 'kreis', x: w.x, z: w.z, r: 0.9, f: 1 - Math.max(0, g.at) / a.wecken, still: true };
+      if (g.at <= 0) {
+        const o = S.setze(w.art, w.x, w.z); o.k.y = w.y + 0.05; o.zustand = 'jagt'; o.leben = Math.round(o.max * 0.6); o.geweckt = true; o.feuerUhr = 1.5; S.e.push({ typ: 'aufgestellt', g: o }); ton(S, o, 'aufbau');
+        S.wracks = S.wracks.filter((q) => q !== w); g.weckUhr = a.weckPause; zu(g, 'folgen', 0);
+      }
+      return m;
+    }
     // repair: the most damaged unit in reach with a free line – a wall, a car or you standing in the beam stops it
     const reicht = (o) => o && o.leben > 0 && Math.hypot(o.k.x - k.x, o.k.z - k.z) < a.heilWeit && !imStrahl(k, o.k, sp) && S.raum.sicht(k.x, k.y + 1.2, k.z, o.k.x, o.k.y + o.a.h * 0.6, o.k.z, extra);
     const fehlt = (o) => 1 - (o.leben + (o.ruestung || 0)) / ((o.max || o.a.leben) + (o.a.ruestung || 0));
@@ -282,6 +225,12 @@ const DENKEN = {
       for (const o of S.gegner) if (o !== g && !o.boss && !o.a.schwarm && !o.a.hollow && fehlt(o) > bw && reicht(o)) { best = o; bw = fehlt(o); }
       if (best) { g.heilZiel = best; zu(g, 'reparieren', a.ansetzen); ton(S, g, 'reparatur'); return m; }
     }
+    g.weckUhr = (g.weckUhr ?? 1) - dt;
+    if (g.weckUhr <= 0 && !g.still && weit > 7) {
+      g.weckUhr = 0.6; const w = S.wracks.find((q) => q.t < 13 && Math.hypot(q.x - k.x, q.z - k.z) < a.weckWeit && !S.gegner.some((o) => o.wrack === q && o.az === 'wecken') && S.raum.sicht(k.x, k.y + 1.2, k.z, q.x, q.y + 0.5, q.z, extra));
+      if (w) { g.wrack = w; zu(g, 'wecken', a.wecken); ton(S, g, 'reparatur'); return m; }
+    }
+    if (weit < 5) { const h = hinzu(k, sp.x, sp.z, -a.tempo * 1.25); g.stelle = null; g.stelleUhr = 0.8; return { ...h, schaut: blickZu(0, 0, h.vx, h.vz) }; }   // no weapon: it runs
     if (!g.geraet && g.geraetUhr <= 0 && g.sieht && weit < 30 && !g.still) { zu(g, 'aufstellen', a.aufstellen); ton(S, g, 'ausholen'); return m; }
     // keep back, in cover, near the others
     if (!g.sieht && !(g.stelle && g.blind < 6)) { g.stelle = null; const z = wegZiel(S, g, dt, sp), h = hinzu(k, z.x, z.z, a.tempo); return { ...h, schaut: blickZu(k.x, k.z, z.x, z.z) }; }
@@ -337,6 +286,7 @@ const DENKEN = {
     const z = g.sieht ? sp : wegZiel(S, g, dt, sp), h = hinzu(k, z.x, z.z, a.tempo);
     return { ...h, schaut: blickZu(k.x, k.z, z.x, z.z) };
   },
+  ...ELITE_DENKEN, ...HOLLOW_DENKEN,
 };
 
 // does the player stand in the repair beam?
@@ -358,12 +308,17 @@ export function rissOrt(S, g, sp, extra) {
 export function aegisSchritt(S, g, dt, sp, extra) {
   const a = g.a, k = g.k;
   if (g.az === undefined) { zu(g, 'neu', 0); g.feuerUhr = 0.8 + S.r() * 1.4; }
-  else if (S.tick - g.tickAlt > 1) { if (g.az !== 'gebrochen') zu(g, g.art === 'bulwark' ? 'offen' : 'erholt', 0.4); g.riss = null; g.landung = null; g.salve = 0; g.feuerUhr = Math.max(g.feuerUhr, 0.6); }   // stunned or thrown: the attack is off
+  else if (S.tick - g.tickAlt > 1) { if (g.az !== 'gebrochen') zu(g, g.art === 'bulwark' ? 'offen' : 'erholt', 0.4); g.riss = g.landung = g.wand = g.seil = g.strahl = null; g.salve = 0; g.feuerUhr = Math.max(g.feuerUhr, 0.6); }   // stunned or thrown: the attack is off
   g.tickAlt = S.tick; g.at -= dt;
   if (g.schildBlitz > 0) g.schildBlitz -= dt;
   const weit = Math.hypot(sp.x - k.x, sp.z - k.z) || 0.001;
   wahrnehmen(S, g, dt, sp, weit);
-  const m = DENKEN[g.art](S, g, dt, sp, extra, weit);
+  if (g.zuck && (g.zuck.t -= dt) <= 0) g.zuck = null;
+  if (g.verwirrt > 0) g.verwirrt -= dt; if (g.umUhr2 > 0) g.umUhr2 -= dt;
+  // badly hit for the first time: it stumbles and has to find its balance – whatever it was about to do is off
+  if (!g.wankte && !a.hollow && g.art !== 'turm' && g.leben < g.max * 0.4) { g.wankte = true; if (g.az !== 'sturm' && g.az !== 'sprung' && g.az !== 'seil') { zu(g, 'wankt', 0.75); g.salve = 0; g.strahl = g.riss = g.landung = null; ton(S, g, 'wanken'); } }
+  if (g.az === 'wankt' && g.at <= 0) { zu(g, 'erholt', 0); g.feuerUhr = Math.max(g.feuerUhr, 0.4); }
+  const m = g.az === 'wankt' ? { vx: Math.cos(g.nr + g.at * 9) * 1.2, vz: Math.sin(g.nr + g.at * 9) * 1.2, schaut: g.gier } : DENKEN[g.art](S, g, dt, sp, extra, weit);
   if (!zieltGerade(g)) g.salve = 0;
   g.hoch = g.duckt ? a.geduckt : 0;
   // --- move
@@ -375,7 +330,7 @@ export function aegisSchritt(S, g, dt, sp, extra) {
     // stuck on a corner: a moment sideways
     const will = Math.hypot(vx, vz);
     if (will > 1 && g.tempo < will * 0.25) g.klemmt = (g.klemmt || 0) + dt; else g.klemmt = 0;
-    if (g.klemmt > 0.35) { g.klemmt = 0; g.umUhr = 0.7; g.um = S.r() < 0.5 ? 1 : -1; if (g.stelle && (g.fehlweg = (g.fehlweg || 0) + 1) > 2) { g.stelle = null; g.fehlweg = 0; } }
+    if (g.klemmt > 0.35 && !a.flug) { g.klemmt = 0; g.umUhr = 0.7; g.um = S.r() < 0.5 ? 1 : -1; if (g.stelle && (g.fehlweg = (g.fehlweg || 0) + 1) > 2) { g.stelle = null; g.fehlweg = 0; } }
     if (g.umUhr > 0 && will > 0.1) { g.umUhr -= dt; const x = vx; vx = vx * 0.3 - vz * g.um; vz = vz * 0.3 + x * g.um; }
     for (const o of S.gegner) {
       if (o === g || o.a.flug || o.a.schwarm || g.fest) continue;
@@ -388,7 +343,10 @@ export function aegisSchritt(S, g, dt, sp, extra) {
   const dg = norm(m.schaut - g.gier), max = a.drehen ? a.drehen * dt : Infinity;
   g.gier += a.drehen ? Math.max(-max, Math.min(max, dg)) : dg * Math.min(1, 9 * dt);
   const x0 = k.x, z0 = k.z;
-  S.raum.bewege(k, vx * dt, vz * dt, dt, extra, GRENZE);
+  if (!m.selbst) {   // on a rope or a wall it moves itself
+    S.raum.bewege(k, vx * dt, vz * dt, a.flug ? 1e-4 : dt, extra, GRENZE);
+    if (a.flug) { k.vy = 0; k.y += ((g.boden0 ?? 0) + a.flug + Math.sin(S.zeit * 1.7 + g.nr) * 0.15 - k.y) * Math.min(1, 3 * dt); }
+  }
   g.tempo = Math.hypot(k.x - x0, k.z - z0) / Math.max(dt, 1e-4);
   g.gang += g.tempo * dt;
 }
