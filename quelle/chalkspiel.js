@@ -237,7 +237,7 @@ export function baueChalk(c) {
     bild(dt) { bild.schritt(dt, { kamera, spieler, waffe, blatt, nass, schuesse, malt, strich: eingabe.strich, gegner: S().gegner, probe, boden, doodle, klein, sterne, ulti: ultiStand() }); },
     anzeige() {
       return {
-        munition: { zahl: '', max: 0, knapp: blatt.farbe < 15, balken: 0 },
+        munition: { zahl: Math.round(blatt.farbe), max: 0, einheit: '%', knapp: blatt.farbe < 15, balken: 0 },
         chips: [{ a: klemm(blatt.farbe / B.dreieck.kosten), an: !!malt }, { a: gleiten.anteil, an: spieler.dash > 0, n: gleiten.zahl }, { a: 1 - radUhr / CHALK.radierer.abklingen, an: wischt > 0 }],
         ulti: ultiStand(), spalt: malt ? 30 : 10 + Math.min(6, spieler.tempo * 0.5), laedt: 0,
       };

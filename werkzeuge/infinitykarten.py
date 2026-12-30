@@ -102,17 +102,27 @@ def fertig(im, name):
 # common: Hot Rounds – one big glowing round with a heat tail, hitting steel
 im = grund('#211b38', '#3d3560', '#d65a27', 390, 190, 3)
 wand(im, [(458, 66), (520, 345), (625, 360), (625, 20)], '#7d78a6', '#d5e2ff', 71)
-for f, d, l in (('#a02c20', 96, 430), ('#ee792a', 62, 380), ('#ffd078', 26, 300)):   # heat tail
-    bahn(im, [(380 - l, 190 + l * 0.34), (330 - l * 0.3, 196 + l * 0.02), (340, 176)], (f, f, f), 4, d, 20 + d)
-knall(im, 492, 130, 70, ('#d65a27', '#ffd078', '#fffae8'), 5)
-# the round: steel case and a white-hot nose
-flaeche(im, [(196, 184), (354, 123), (383, 196), (226, 256)], '#542439', 30, rau=1.5)
-flaeche(im, [(202, 189), (350, 131), (375, 193), (229, 249)], '#b8632f', 31, rau=1.5)
-flaeche(im, [(206, 192), (348, 137), (356, 157), (214, 212)], '#ffb25a', 32, rau=1.5)
-flaeche(im, [(222, 180), (246, 171), (272, 236), (248, 246)], '#542439', 33, rau=1)
-flaeche(im, [(352, 122), (420, 108), (474, 122), (432, 168), (385, 196)], '#ee792a', 34, rau=2)
-flaeche(im, [(358, 130), (420, 116), (468, 125), (420, 150), (370, 165)], '#ffd078', 35, rau=2)
-flaeche(im, [(372, 133), (422, 122), (458, 126), (415, 137)], '#fffae8', 36, rau=1)
+# flame only behind the case, along the flight line (tilted 20 degrees)
+w = math.radians(-20); ux, uy = math.cos(w), math.sin(w)
+def P(l, q): return (215 + ux * l - uy * q, 232 + uy * l + ux * q)   # l along the round, q across
+for farbe, br, lang in (('#a02c20', 62, 230), ('#ee792a', 44, 180), ('#ffd078', 22, 125)):
+    flaeche(im, [P(4, -br), P(-lang * 0.45, -br * 0.7), P(-lang, -br * 0.15), P(-lang * 0.6, br * 0.1), P(-lang * 0.85, br * 0.55), P(-lang * 0.3, br * 0.65), P(4, br)], farbe, 20 + br, rau=4)
+knall(im, 500, 126, 72, ('#d65a27', '#ffd078', '#fffae8'), 5)
+# brass case: dark rim, body, lit upper side, one clear gloss stripe
+def form(punkte, farbe, saat, rau=1.0): flaeche(im, [P(l, q) for l, q in punkte], farbe, saat, rau=rau)
+form([(-8, -68), (172, -68), (172, 68), (-8, 68)], '#3d1c2c', 30)
+form([(14, -60), (166, -60), (166, 60), (14, 60)], '#c98a2e', 31)
+form([(14, -60), (166, -60), (166, -4), (14, -4)], '#e8b04a', 32)
+form([(20, -44), (160, -44), (160, -30), (20, -30)], '#fff0b8', 33, 0.6)
+form([(14, 30), (166, 30), (166, 60), (14, 60)], '#8a5424', 34)
+form([(0, -66), (14, -66), (14, 66), (0, 66)], '#e8b04a', 35)
+# the round nose: a fat half ellipse, orange to white hot
+def bauch(lang, breit, ab=166): return [(ab + lang * math.cos(a), breit * math.sin(a)) for a in [-math.pi / 2 + math.pi * k / 16 for k in range(17)]]
+schein(im, *[int(v) for v in P(235, 0)], 80, rgb('#ffb25a'), 0.8)
+form(bauch(122, 66, 164), '#3d1c2c', 40)
+form(bauch(114, 60), '#ee792a', 41)
+form(bauch(96, 44, 174), '#ffd078', 42)
+form(bauch(66, 24, 192), '#fffae8', 43)
 fertig(im, 'patronen')
 # rare: Second Angle – he fires, the round leaves the muzzle, hits the ceiling, then the wall
 im = grund('#1b1c40', '#2f3f7a', '#4da3ff', 380, 90, 5)
