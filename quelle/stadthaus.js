@@ -64,13 +64,14 @@ function fabrik(f, A, id, schilder, fern) {
 }
 
 export function baueNah(f, A, id, glas, schilder) {
+  if (A.art !== 'turm' && A.art !== 'fabrik') f.k(0, A.w, -9, 0.01, -A.d, 0, F(A.farbe, 0.6), S.ziegel, 'uo');   // on a slope the cellar wall shows
   if (A.art === 'ziegel') baueHaus(f, { ...A, id: 'S' + id, x: 0, z: 0, vorn: 's', kulisse: true }, glas, schilder); else if (A.art === 'braun') braun(f, A, id); else if (A.art === 'turm') turm(f, A, id, schilder, false); else fabrik(f, A, id, schilder, false);
 }
 const DACH = F('#8d7484'), DUNKEL = F('#4a3f58');
 export function baueFern(f, A, id) {
   if (A.art === 'turm') { turm(f, A, id, null, true); return; } if (A.art === 'fabrik') { fabrik(f, A, id, null, true); return; }
   const r = lcg(saat(id)), { w, d, h } = A, c = F(A.farbe), y = h - 0.25;
-  f.k(0, w, 0, h, -d, 0, c, WAND, 'uo'); f.quad([0, y, 0], [w, y, 0], [w, y, -d], [0, y, -d], DACH, GLATT, [0, 1, 0]); for (const [a, b, p, q] of [[0, w, -d, -d + 0.3], [0, 0.3, -d, 0], [w - 0.3, w, -d, 0]]) f.k(a, b, y, h + 0.4, p, q, F('#d9b49c'), GLATT, 'u');
+  f.k(0, w, -9, 0, -d, 0, F(A.farbe, 0.6), GLATT, 'uo'); f.k(0, w, 0, h, -d, 0, c, WAND, 'uo'); f.quad([0, y, 0], [w, y, 0], [w, y, -d], [0, y, -d], DACH, GLATT, [0, 1, 0]); for (const [a, b, p, q] of [[0, w, -d, -d + 0.3], [0, 0.3, -d, 0], [w - 0.3, w, -d, 0]]) f.k(a, b, y, h + 0.4, p, q, F('#d9b49c'), GLATT, 'u');
   f.k(-0.1, w + 0.1, h - 0.5, h + 0.5, -0.4, 0.5, F(A.sims, 1.5), GLATT);
   if (A.art === 'ziegel') { f.k(0.3, w - 0.3, 3.1, 3.6, 0, 1.1, F(['#c4322c', '#2f8f9a', '#e09a2c', '#2f8a4a'][saat(id) % 4]), GLATT, 'h'); f.k(0.4, w - 0.4, 0.2, 3.1, 0, 0.05, F('#3f3658'), GLATT, 'h'); } else for (let i = 0; i < 3; i++) f.k(0.35, 2, 0, 1.5 - i * 0.5, i * 0.9, 0.9 + i * 0.9, F('#d9b49c'), GLATT, 'hu');
   const x = w * 0.3; f.k(x, x + 2.4, y, y + 2.5, -d + 1, -d + 3.6, c, GLATT, 'u'); f.k(w - 1.5, w - 0.7, y, y + 1.7, -d * 0.5, -d * 0.5 + 0.8, F('#a54a36'), GLATT, 'u'); if (A.tank) tank(f, w * 0.5, y, -d * 0.42); else if (r() < 0.5) schuessel(f, w * 0.7, y, -2, r()); if (r() < 0.5) f.k(w * 0.6, w * 0.6 + 1.6, y, y + 1, -d * 0.75, -d * 0.65, F('#c4c0c8'), GLATT, 'u');
