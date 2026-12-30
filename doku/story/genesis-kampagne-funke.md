@@ -65,6 +65,24 @@ Angestrebte Spielzeit: 12–16 Stunden Hauptgeschichte, dazu optionale Missionen
 
 **Ein Satz, der sich wandelt (C).** „Funke, raus da!“ ist im Transporter ein Witz von Voss, in der Bodega eine Frage, die Jonas sich selbst stellt, in Mission 13 eine Entschuldigung und im Finale ein Abschied.
 
+## 3b · Ballast und Patch (aus [helden.md](../helden.md))
+
+**Ballast · Gabriel „Gabe“ Moreno**, 43, Brooklyn, puerto-ricanische Familie. Erst Wartungsmechaniker bei ORBIT, dann U-Bahn-Fahrer. Tochter Mia, 8, liebt die Comicreihe IRON PANTHEON, ihr Lieblingsheld ist Granit. Sein Anzug ist der ORBIT-Bergungsanzug HRS-09 „Rumble“, Mias Zeichnung hinter einer Schutzplatte auf der Brust. Er gibt sich die Schuld, riskiert zu viel bei jedem Hinweis auf Mia und lässt andere schwer Verantwortung tragen. Thema: Liebe. Er lernt, dass er die Last nicht allein tragen muss.
+
+**Patch · P.A.T.C.H. (PT-CH-0009)**, Wartungsroboter von ORBIT Robotics, aktiviert 2029. Sein Techniker Arthur Bennett gab ihm den Namen. Bei der Fracture wurde Arthur verschüttet, sein letzter Auftrag: „Hey, Kleiner. Reparier einfach alles, was du kannst.“ Thema: Menschlichkeit. Er entwickelt einen eigenen Willen (Mission 15).
+
+**Beziehungen mit Funke.** Ballast und Patch bleiben wie in helden.md: Ballast zeigt Patch, wie man kocht und tröstet, Patch überwacht Ballasts Herzfrequenz („Welches Werkzeug benötige ich dafür?“ – „Bleib einfach hier, Kleiner.“). ⚠ Die Duos „Ricochet und Ballast“ und „Ricochet und Patch“ übernehme ich erst, wenn Justin entschieden hat, ob Ethans Biografie auf Funke übergeht. Die Sätze passen aber fast wörtlich: Ballast misstraut Funke wegen der AEGIS-Uniform, Patch lernt von Funke Sarkasmus („Ich habe 384 Möglichkeiten berechnet.“ – „Das war rhetorisch.“ – „385.“).
+
+## 3c · Persönliche Nebenmissionen und Station 9
+
+| Nebenmission | Held | Inhalt |
+|---|---|---|
+| THE LITTLE ENGINEER | Ballast | Ein Spielzeugzug in Station 9. Die fehlenden Teile lösen Erinnerungen an Mia aus. Im geheimen Ende spielt Mia damit. |
+| WARRANTY VOID | Patch | Ein altes Signal von Arthur führt durch Wartungsstationen zu seinem Spind und einer Nachricht: „…such dir einfach etwas, das du selbst machen möchtest.“ Danach: PATCH’S REPAIR SHOP · Everything worth saving. |
+| ONE LAST DELIVERY | Funke? | ⚠ Ethans Mission (Paket für seine Schwester Sophie). Hängt an der offenen Entscheidung. Vorschlag für Funke ohne Ethans Biografie: das Haus in Red Hook. |
+
+**Räume in Station 9.** Ballasts Zimmer im alten Personalraum mit Funkgerät, Spielzeugzug und einem zweiten Bett für Mia. Patchs Werkstatt mit beschrifteten Schubladen, Katzenbett für Mr. Pickles, Arthurs Arbeitsjacke und einer Wand mit Fotos aller Geretteten. ⚠ Ricochets Zimmer (umgebauter U-Bahn-Waggon) wird bei Funke zu seinem alten Spind und Schlafraum der Feuerwache, sobald die Biografie-Frage entschieden ist.
+
 ---
 
 ## Akt I · The Broken City
@@ -74,7 +92,7 @@ Farbwelt Orange, Gold, Himmelblau, warme Herbstfarben. Musik: elektronische Beat
 ### Mission 01 · Eleven Seconds
 *Die letzten Sekunden einer normalen Welt.* Manhattan und U-Bahn · Held: Ballast · 15–20 Minuten
 
-Ein wunderschöner Herbstabend. Menschen reden, Straßenmusiker spielen, Taxis hupen, Kinder laufen über den Bahnsteig. Ballast ist ein gewöhnlicher U-Bahn-Fahrer. Seine achtjährige Tochter Mia begleitet ihn an seinem letzten Arbeitstag vor dem Urlaub und malt einen großen gelben Roboter mit drei Rädern auf dem Rücken.
+Ein wunderschöner Herbstabend. Menschen reden, Straßenmusiker spielen, Taxis hupen, Kinder laufen über den Bahnsteig. Ballast, Gabriel „Gabe“ Moreno, ist ein gewöhnlicher U-Bahn-Fahrer. Seine achtjährige Tochter Mia begleitet ihn an seinem letzten Arbeitstag vor dem Urlaub und malt einen großen gelben Roboter mit drei Rädern auf dem Rücken.
 
 > **Mia:** Das bist du, Papa.
 > **Ballast:** Warum habe ich drei Räder?
@@ -165,7 +183,7 @@ Ein voll beleuchtetes Theater in einer verlassenen Straße. Eine Puppe verbeugt 
 
 - **Erster Akt · Der Wilde Westen:** Gemalte Häuser werden begehbar.
 - **Zweiter Akt · Das versunkene Königreich:** Unterwasserwelt, veränderte Schwerkraft, schwebende Kulissen.
-- **Dritter Akt · Die Tragödie:** Die Bühne zeigt die Erinnerungen der Helden. Ballast sieht seinen Zug. Patch sieht seinen letzten menschlichen Techniker. Funke sieht das brennende Haus in Red Hook, das er auf Befehl nicht betreten hat (statt Ricochets „Menschen, denen er nicht helfen konnte“; passt sauber).
+- **Dritter Akt · Die Tragödie:** Die Bühne zeigt die Erinnerungen der Helden. Ballast sieht seinen Zug. Patch sieht seinen Techniker Arthur Bennett unter den Trümmern. Funke sieht das brennende Haus in Red Hook, das er auf Befehl nicht betreten hat (statt Ricochets „Menschen, denen er nicht helfen konnte“; passt sauber).
 
 **Boss · The Phantom.** Eine riesige gesichtslose Marionette an der Decke, kontrolliert die Bühne und hält Spieler mit sichtbaren Fäden fest. Beim letzten Treffer applaudiert das Publikum, obwohl alle Sitze leer sind. Marions Puppen drehen sich zu ihr um: „Wir sind noch hier.“ Gefühl: Faszination, Unheimlichkeit, Gänsehaut.
 
