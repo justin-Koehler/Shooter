@@ -1974,7 +1974,7 @@ async function start() {
       klang.schuss();
       if (istFunke && !brenner.weiss) funkeKlang.schuss(brenner.stufen / FUNKE.ueberhitzen.stufen, blaster.magazin + n - 1 - k);
     }
-    if (!imMenue && !lauf.tot && (lauf.kampagne || lauf.art === 'frei' || lauf.platz)) {
+    if (!brooklyn && !imMenue && !lauf.tot && (lauf.kampagne || lauf.art === 'frei' || lauf.platz)) {   // not in Brooklyn: Justin does not want the burning car there (30 Dec)
       rettUhr -= dt;
       if (rettUhr <= 0) {
         rettUhr = 70 + Math.random() * 50;
