@@ -12,6 +12,7 @@ export function sparshader({ kartoffel = false } = {}) {
   if (an) return; an = true;
   const comic = ShaderChunk.lights_physical_pars_fragment.includes('cStufen');
   ShaderChunk.lights_physical_pars_fragment += `
+#define COMIC_SPAR
 #undef RE_Direct
 #undef RE_IndirectDiffuse
 #undef RE_IndirectSpecular
