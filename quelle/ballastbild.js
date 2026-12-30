@@ -1,7 +1,7 @@
 // Ballast sichtbar: Arme in der Ego-Sicht, Stahlseil, Hakenösen, Schildkuppel, Anzeige (Schwungräder, Tempo, nächste Bremsung).
 // Liest nur den Zustand aus ballast.js, entscheidet nichts. Farben und Regeln: doku/stil.md.
 import * as THREE from 'three';
-import { ballastArm, ballastKlaue, finger } from './ballastfigur.js';
+import { ballastArm, ballastKlaue, finger, risse } from './ballastfigur.js';
 import { GLUT } from './ballastbau.js';
 import { BALLAST, RAEDER } from './ballast.js';
 
@@ -21,6 +21,8 @@ const H = {
   wurf: [[0.44, -0.4, -0.42, 0.44, 0.2, 0.1, 0.15], [0.52, -0.48, -0.32, 0.28, 0.24, 0.02, 0.9]],
   zieht: [[0.46, -0.44, -0.2, 0.38, 0.18, 0.2, 1], [0.36, -0.46, -0.36, 0.34, 0.46, 0.1, 0.8]],
   runter: [[0.42, -0.24, -0.66, -0.36, 0.22, 0, 0.1], [0.44, -0.26, -0.62, -0.38, 0.22, 0, 0.1]],
+  blick: [[0.5, -0.1, -0.56, 0.05, 1.2, 1.42, 0.3], [0.53, -0.5, -0.3, 0.26, 0.26, 0.04, 0.6]],   // Mias Zeichnung auf der Innenseite des Unterarms ansehen
+  schutz: [[0.5, -0.3, -0.5, 0, 1.15, 0.9, 1], [0.24, -0.36, -0.42, 0.26, 0.62, 0.1, 0.18]],   // rechte Hand deckt sie ab
   schub: [[0.47, -0.45, -0.4, 0.4, 0.36, 0.1, 1], [0.49, -0.47, -0.36, 0.4, 0.36, 0.1, 1]],
 };
 
@@ -46,6 +48,7 @@ export class Ballastbild {
       const T = innen.teil, l = s > 0, haken = new THREE.Object3D(), ventil = new THREE.Object3D(); if (l) haken.position.set(0.18, -0.6, 0.175); innen.add(haken); ventil.position.set(0.17 * s, -0.36, 0.17); innen.add(ventil);
       return { g, s: -s, haken, ventil, T, glut: innen.glut, p: [...H.ruhe[l ? 0 : 1]], hand: T[l ? 'hand_l' : 'hand_r'], schlag: 9, vor: 0 };   // s: Seite im Bild, links −1
     });
+    risse(this.arme[0].T, 1); this.glas = 1; this.still = 0; this.sehen = 9; this.deckt = 9; this.sehPause = 12; this.deckPause = 0; this.lebte = 1; this.nachBoss = 0;
     this.nah.traverse((o) => { o.frustumCulled = false; o.castShadow = false; });
     // Dampf aus den Ventilen
     const da = dampfstoff(); this.dampf = Array.from({ length: 14 }, () => { const q = new THREE.Sprite(new THREE.SpriteMaterial({ map: da, transparent: true, depthWrite: false, opacity: 0 })); q.visible = false; q.userData = { t: 9, v: new THREE.Vector3() }; schuss.halter.add(q); return q; });
@@ -85,6 +88,7 @@ export class Ballastbild {
   schiene(f) { this.nr = 3; this.sitz = 0; this.wuchtig = f; this._puste(1, 5, 1.3); this._puste(0, 1, 0.8); }
   bremse() { this.stauch = 1; this._puste(0, 3, 1.3); this._puste(1, 3, 1.3); }
   werfen() { this.wurf = 0; this.ruck = 1; }
+  ansehen() { if (this.sehen > 3.6) this.sehen = 0; }   // Blick auf Mias Zeichnung
   schwer() { this.last = 1; }   // ein Koloss hängt am Seil: der ganze Körper stemmt sich dagegen
   schildTreffer() { this.traf = 1; }
   // Dampfstoß aus dem Ventil eines Arms (0 links, 1 rechts)
@@ -106,15 +110,28 @@ export class Ballastbild {
     P.needsUpdate = N.needsUpdate = U.needsUpdate = true;
   }
 
+  // Mias Zeichnung: Risse nach Schaden, Schutzgeste bei wenig Leben, Blick darauf in Ruhe und nach einem Boss
+  _zeichnung(dt, b, l, ruhe) {
+    this.sehen += dt; this.deckt += dt; this.sehPause -= dt; this.deckPause -= dt;
+    const g = l > 0.98 ? 1 : Math.min(this.glas, l); if (g !== this.glas) risse(this.arme[0].T, this.glas = g);
+    const tut = b.laedt || b.seil || b.schild || b.ramme || b.aktiv || b.sturz || b.tempo > 2 || this.sitz < 1 || this.wurf < 1 || this.stauch > 0.1;
+    if (l < 0.3 && l > 0 && this.lebte >= 0.3 && this.deckPause <= 0) { this.deckt = 0; this.deckPause = 15; } this.lebte = l;
+    this.still = tut || !ruhe ? 0 : this.still + dt;
+    if (this.nachBoss > 0 && this.still > 1.2) { this.nachBoss = 0; this.ansehen(); this.sehPause = 45; } else if (this.still > 7 && this.sehPause <= 0) { this.sehPause = 45; this.ansehen(); }
+    if (tut) { this.sehen = 9; if (b.laedt || b.seil || this.sitz < 0.6) this.deckt = 9; }
+  }
+
   // b: Ballast, ziel: { x, y, z, oese } oder null, zug: gezogener Roboter
-  schritt(dt, b, kamera, spieler, ziel, zug) {
+  schritt(dt, b, kamera, spieler, ziel, zug, leben = 1, ruhe = false) {
     this.zeit += dt; this.sitz += dt; this.wurf += dt; const t = this.zeit;
     this.stauch = Math.max(0, this.stauch - dt * 2.4); this.traf = Math.max(0, this.traf - dt * 5); this.ruck = Math.max(0, this.ruck - dt * 5); this.last = Math.max(0, this.last - dt * 1.4);
     const v = b.tempo, schnell = klemm((v - 6) / 6), boden = spieler.k.boden, F = BALLAST.faust, L = b.laedt ? klemm(b.ladung) : 0, zieht = b.seil || zug;
     this.phase += dt * (boden ? 4 + v * 0.75 : 1.5);
     if (b.laedt && L > 0.3 && Math.random() < dt * 7 * L) this._puste(1, 1, 0.55);
+    this._zeichnung(dt, b, leben, ruhe);
     this.arme.forEach((A, nr) => {
-      const links = nr === 0, T = A.T; let P = schnell > 0.5 ? H.lauf : H.ruhe, hart = 11, vor = 0;
+      const links = nr === 0, T = A.T; let P = schnell > 0.5 ? H.lauf : H.ruhe, hart = 11, vor = 0, wucht = false;
+      if (this.sehen < 3.4) { P = H.blick; hart = 6; } else if (this.deckt < 0.95) { P = H.schutz; hart = 14; }
       if (b.aktiv) P = H.schub;
       const dran = this.nr === 3 ? !links : this.nr === 2 || (this.nr === 0) === links;
       if (dran && this.nr >= 0 && this.sitz < 0.62) {
@@ -123,6 +140,7 @@ export class Ballastbild {
         if (q < 0) { P = H.holt; hart = 40; vor = -0.05; } else if (q < halt) { P = this.nr === 3 ? H.hieb : H.stoss; hart = 55; vor = 0.05 + (this.nr > 1 ? 0.13 : 0.07) * weich((q - 0.03) / 0.05); } else { hart = 9; vor = 0.12 * Math.max(0, 1 - (q - halt) * 9); }
         if (q >= halt && !A.blies) { A.blies = true; this._puste(nr, this.nr > 1 ? 3 : 1, this.nr > 1 ? 1 : 0.6); } if (q < 0) A.blies = false;
       } else A.blies = false;
+      if (dran && this.nr > 1 && this.sitz < 0.62) wucht = true;
       if (b.laedt) { P = H.laden; hart = 12; if (!links) vor = -0.07 * L; }
       if (b.ramme) { P = H.ramme; hart = 26; }
       if (zieht || this.wurf < 0.25) { P = this.wurf < 0.18 ? H.wurf : zug || this.last > 0 ? H.zieht : H.wurf; if (links || P === H.zieht) hart = 22; }
@@ -133,7 +151,7 @@ export class Ballastbild {
       // ---- Hand: im Stand öffnet und schließt sie sich ab und zu; beim Laden schließen die Finger nacheinander
       const stand = (1 - klemm(v / 3)) * (P === H.ruhe ? 1 : 0), spiel = stand * weich(Math.sin(t * 0.7 + nr * 2.4) * 3 - 1.8); let f = Z[6] + (0.02 * Math.sin(t * 1.4 + nr) - 0.34 * spiel);
       A.p[6] += (f - A.p[6]) * (1 - Math.exp(-(hart > 20 ? 30 : 7) * dt));
-      finger(T, links ? 'l' : 'r', b.laedt && !links ? [0, 1, 2, 3, 4].map((i) => weich(L * 5.2 - 0.5 - i * 0.75)) : spiel > 0.01 ? [0, 1, 2, 3, 4].map((i) => klemm(A.p[6] + spiel * 0.16 * Math.sin(t * 2.6 - i * 0.8))) : klemm(A.p[6]));
+      finger(T, links ? 'l' : 'r', wucht ? [0, 1, 2, 3, 4].map((i) => weich(klemm((this.sitz - i * 0.028) / 0.05))) : b.laedt && !links ? [0, 1, 2, 3, 4].map((i) => weich(L * 5.2 - 0.5 - i * 0.75)) : spiel > 0.01 ? [0, 1, 2, 3, 4].map((i) => klemm(A.p[6] + spiel * 0.16 * Math.sin(t * 2.6 - i * 0.8))) : klemm(A.p[6]));
       // ---- Haltung im Bild: Gang, Atem, Hydraulik, Rückstoß
       const [x, y, z, rx, ry, rz] = A.p, w = Math.sin(this.phase + (links ? 0 : Math.PI)), gang = boden ? klemm(v / 5) * (1 - 0.4 * (b.laedt ? 1 : 0)) : 0.15, atem = Math.sin(t * 1.35 + nr * 0.5);
       const zitter = L * L * (links ? 0.002 : 0.007) + (b.aktiv ? 0.006 : 0) + klemm((v - 12) / 8) * 0.003 + this.last * 0.006, zurueck = links ? this.ruck : 0;

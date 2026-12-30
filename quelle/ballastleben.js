@@ -17,8 +17,12 @@ const GESTEN = {
     L.dreh('rumpf', 0.03 * a, -0.16 * g, 0.03 * a); L.dreh('kopf', 0.06 * a + 0.42 * b, 0.2 * a, 0.06 * b); L.lid(0.12 * a); L.dreh('schulter_r', 0, 0, -0.05 * druck * a);
     L.schwung = weich((t - 7.7) / 0.5) * weich((11 - t) / 1.6);
     if (c > 0) GESTEN.muetze.tu(L, t - 9.2, c); } },
-  muetze: { dauer: 4.2, oft: 3, tu(L, t, g) { const z = weich((t - 1.3) / 0.3) * weich((2.9 - t) / 0.4); L.greif('r', [-0.3, 1.0, 0.42], [-1, -0.25, 0.2], g, [-0.9, 0.5, 0.35], 0.35); L.dreh('kopf', 0.12 * g, -0.1 * g, 0.08 * g * z); L.dreh('muetze', -0.12 * z * Math.sin((t - 1.3) * 5), 0.05 * z, 0.1 * z * Math.sin((t - 1.3) * 4.2)); } },
-  zeichnung: { dauer: 6.4, oft: 4, tu(L, t, g) { const s = Math.sin(t * 2.1); L.greif('r', [0.02 + 0.07 * s, 0.45 + 0.02 * Math.cos(t * 2.1), 0.74], [-0.7, -0.8, 0.1], g, [0.1, 0.3, -0.25], [0.05, 0.85, 0.95, 1, 0.6]); L.dreh('kopf', 0.42 * g, 0.42 * g, -0.08 * g); L.dreh('rumpf', 0.03 * g, 0, 0); L.lid(0.35 * g); } },
+  muetze: { dauer: 4.2, oft: 3.5, tu(L, t, g) { const z = weich((t - 1.3) / 0.3) * weich((2.9 - t) / 0.4); L.greif('r', [-0.3, 1.0, 0.42], [-1, -0.25, 0.2], g, [-0.9, 0.5, 0.35], 0.35); L.dreh('kopf', 0.12 * g, -0.1 * g, 0.08 * g * z); L.dreh('muetze', -0.12 * z * Math.sin((t - 1.3) * 5), 0.05 * z, 0.1 * z * Math.sin((t - 1.3) * 4.2)); } },
+  // Mias Zeichnung am linken Unterarm: hinsehen, mit einem Finger darüberstreichen, kurz lächeln, wieder ernst werden
+  zeichnung: { dauer: 7.6, oft: 4, tu(L, t, g) {
+    const s = Math.sin(t * 2.1), r = weich((t - 1.3) / 0.8) * weich((5.6 - t) / 0.7) * g, froh = weich((t - 2.4) / 0.9) * weich((5.7 - t) / 0.6);
+    L.greif('l', [-0.06, 0.42, 0.66], [1, -0.35, -0.1], g, [0, 0, 0], 0.35); L.dreh('unterarm_l', 0, -1.15 * g, 0); L.greif('r', [-0.13 + 0.05 * s, 0.62, 0.72], [-1, -0.1, 0.1], r, [0.1, -0.2, 1.05], [0.05, 0.9, 0.95, 1, 0.6]);
+    L.dreh('kopf', 0.4 * g, 0.16 * g, 0.05 * g); L.dreh('rumpf', 0.03 * g, 0, 0); L.lid(0.3 * g); L.blick(-0.25 * g, 0); L.miene(froh * g, 0.7 * weich((t - 5.8) / 0.6) * g, 0.35 * (1 - froh) * g); } },
   schraube: { dauer: 5.2, oft: 2, tu(L, t, g) { const s = Math.floor(kl((t - 1.2) / 2.6) * 5), d = weich(((t - 1.2) / 0.52) % 1) + s; L.greif('l', [0.26, 0.3, 0.62], [1, -0.4, -0.2], g, [0, 0, 0], 0.8); L.greif('r', [-0.24, 0.36, 0.68], [-1, -0.3, 0], g, [0.1, (d % 1) * 0.7 - 0.35, 0.5], 0.75); L.dreh('kopf', 0.5 * g, 0.06 * g, 0.12 * g); L.dreh('rumpf', 0.1 * g, 0, 0); } },
   rotor: { dauer: 4.6, oft: 2, tu(L, t, g) { const k = [1.35, 1.75, 2.15].reduce((a, q) => Math.max(a, 1 - Math.abs(t - q) / 0.13), 0); L.greif('r', [-0.52, 1.12 + 0.02 * k, -0.2 - 0.09 * k], [-1, 0.7, 0.5], g, [-0.5, 0, 0], 1); L.dreh('kopf', -0.05 * g, -0.75 * g, 0.1 * g); L.dreh('rumpf', 0, -0.14 * g, 0); L.stotter = t < 2.15 ? 0.25 + 0.75 * Math.max(0, Math.sin(t * 17)) : 1.6; L.stoss = Math.max(L.stoss, k * 0.15); } },
   uhr: { dauer: 5.2, oft: 3, tu(L, t, g) { L.greif('l', [0.26, 0.42, 0.6], [1, -0.5, 0], g, [-0.3, 2.6, 0], 0.32); L.zeigt('taschenuhr', g); L.dreh('kopf', 0.42 * g, 0.36 * g, 0.05 * g); L.lid(0.25 * g); } },
@@ -31,10 +35,12 @@ export class Leben {
   constructor(o) {
     this.o = o; this.T = o.teil; this.ruhe = {}; for (const n in this.T) this.ruhe[n] = { p: this.T[n].position.clone(), r: this.T[n].rotation.clone(), q: this.T[n].quaternion.clone() };
     this.t = 0; this.phase = 0; this.v = 0; this.brems = 0; this.stauch = 0; this.stauchV = 0; this.stoss = 0; this.luft = 0; this.y = null; this.vy = 0; this.rad = [0, 0, 0]; this.geste = null; this.gt = 0; this.pause = 0.8; this.blink = 2; this.letzte = '';
-    this.schritt(0, {});
+    this.gesicht = [0, 0, 0]; this.auge = [0, 0, 1]; this.klappen = 0; this.druck = 0; this.schritt(0, {});
   }
   spiele(n) { this.geste = GESTEN[n] ? n : null; this.gt = 0; this.letzte = n; }
   dreh(n, x, y, z) { const b = this.T[n]; if (b) { b.rotation.x += x; b.rotation.y += y; b.rotation.z += z; } }
+  miene(l, e, s) { const M = this.mi; M[0] = Math.max(M[0], l); M[1] = M[1] * (1 - l) * (1 - s) + e; M[2] = M[2] * (1 - l) + s; }   // lächeln, ernst, Schmerz
+  blick(x, y) { this.bl[0] += x; this.bl[1] += y; }   // x hoch, y nach links
   zeigt(n, g) { if (this.T[n]) this.T[n].scale.setScalar(g > 0.55 ? 1 : 0.0001); }
   lid(x) { for (const n of ['lid_l', 'lid_r']) if (this.T[n]) this.T[n].rotation.x = Math.max(this.T[n].rotation.x, x); }
   // Handgelenk zum Ziel im Rumpf führen; pol: wohin der Ellbogen zeigt; hand: Drehung der Hand; f: Fingerkrümmung
@@ -54,11 +60,11 @@ export class Leben {
   schritt(dt, z) {
     const T = this.T; this.t += dt; const t = this.t;
     for (const n in this.ruhe) { const r = this.ruhe[n]; T[n].position.copy(r.p); T[n].quaternion.copy(r.q); }
-    this.f = { l: 0.5, r: 0.72 }; this.still = 0; this.beben = 0; this.stotter = 1; this.schwung = 0; this.zeigt('taschenuhr', 0); this.zeigt('brot', 0);
+    this.mi = [0, 0.42, 0.2]; this.bl = [0, 0]; this.f = { l: 0.5, r: 0.72 }; this.still = 0; this.beben = 0; this.stotter = 1; this.schwung = 0; this.zeigt('taschenuhr', 0); this.zeigt('brot', 0);
     // ---- Tempo, Fall, Landung, Bremsung aus dem, was man sieht
     const v = z.tempo || 0, av = dt > 0 ? (v - this.v) / dt : 0; this.v += (v - this.v) * (1 - Math.exp(-dt * 9)); this.brems += ((av < -4 && this.v > 3 ? 1 : 0) - this.brems) * (1 - Math.exp(-dt * (av < -4 ? 14 : 3)));
     if (z.y !== undefined && dt > 0) { const vy = this.y === null ? 0 : (z.y - this.y) / dt; this.y = z.y; if (this.vy < -3 && vy > -1) this.stauchV += Math.min(5, -this.vy * 0.45); this.vy = vy; this.luft += ((Math.abs(vy) > 2 ? 1 : 0) - this.luft) * (1 - Math.exp(-dt * 8)); }
-    this.stauchV += (-this.stauch * 90 - this.stauchV * 11) * dt; this.stauch = kl(this.stauch + this.stauchV * dt, -0.08, 0.5); this.stoss = Math.max(0, this.stoss - dt * 3);
+    this.stauchV += (-this.stauch * 90 - this.stauchV * 7) * dt; this.stauch = kl(this.stauch + this.stauchV * dt, -0.08, 0.5); this.stoss = Math.max(0, this.stoss - dt * 3);
     const lauf = kl(this.v / 5) * (1 - this.luft), schnell = kl((this.v - 5) / 9), br = this.brems * (1 - this.luft);
     // ---- Gewohnheiten nur im Stand
     if (this.geste) {
@@ -84,6 +90,9 @@ export class Leben {
       this.dreh('rumpf', (0.08 + 0.26 * schnell) * lauf, 0.12 * weit * Math.sin(p), 0.04 * lauf * Math.cos(p)); T.rumpf.position.y += (Math.abs(Math.cos(p)) - 0.6) * 0.05 * lauf; this.dreh('kopf', -(0.06 + 0.2 * schnell) * lauf, -0.1 * weit * Math.sin(p), 0); this.f.l = this.f.l * (1 - lauf) + 0.9 * lauf; this.f.r = this.f.r * (1 - lauf) + lauf;
       this.hocke(0.1 * lauf + 0.06 * Math.max(0, -Math.cos(p * 2)) * lauf);
     }
+    // Kolben an den Waden: tauchen bei jedem Schritt und bei jeder Kniebeuge ein
+    for (const [n, s] of [['l', 0], ['r', Math.PI]]) if (T['hub_' + n]) T['hub_' + n].position.y += 0.05 * lauf * Math.cos(p + s) - 0.09 * kl(Math.max(0, this.stauch) * 2 + 0.6 * br) + 0.008 * Math.sin(t * 1.35 + s);
+    this.miene(0, 0.6 * Math.max(lauf * schnell, br), 0.5 * kl(this.stauch * 3));
     // ---- Bremsung: Hacken in den Boden, Oberkörper läuft weiter, beide Arme fangen ab
     if (br > 0.01) {
       this.hocke(0.3 * br); this.dreh('rumpf', 0.34 * br, 0, 0); this.dreh('kopf', -0.3 * br, 0, 0);
@@ -95,13 +104,17 @@ export class Leben {
     if (Math.abs(this.stauch) > 0.002) { this.hocke(Math.max(0, this.stauch) * 1.1); this.dreh('rumpf', this.stauch * 0.75, 0, 0); this.dreh('kopf', -this.stauch * 0.4, 0, 0); for (const [n, s] of [['l', 1], ['r', -1]]) this.dreh('arm_' + n, 0, 0, s * this.stauch * 0.6); }
     // ---- Geste zuletzt: sie greift in den fertigen Körper
     if (this.geste) { const G = GESTEN[this.geste], g = weich(this.gt / 0.9) * weich((G.dauer - this.gt) / 0.9); this.lidZu = 0; G.tu(this, this.gt, g); }
+    // ---- Gesicht: Mimik und Augen, die ab und zu wandern
+    if ((this.auge[2] -= dt) < 0) { this.auge[2] = 0.8 + 2.6 * Math.random(); this.auge[0] = (Math.random() - 0.5) * 0.12; this.auge[1] = (Math.random() - 0.5) * 0.3; }
+    for (const n of ['auge_l', 'auge_r']) if (T[n]) this.dreh(n, -this.bl[0] + this.auge[0] * (this.geste ? 0.3 : 1), this.bl[1] + this.auge[1] * (this.geste ? 0.2 : 1), 0);
+    for (let i = 0; i < 3; i++) { this.gesicht[i] += (this.mi[i] - this.gesicht[i]) * (1 - Math.exp(-7 * dt)); if (this.o.gesicht) this.o.gesicht.morphTargetInfluences[i] = this.gesicht[i]; }
     if (this.beben) T.rumpf.position.y += this.beben * Math.sin(t * 60);
     if ((this.blink -= dt) < 0) this.blink = 2.2 + 3 * Math.random(); if (this.blink < 0.16) this.lid(1.05 * Math.sin(this.blink / 0.16 * Math.PI));
     finger(T, 'l', this.f.l); finger(T, 'r', this.f.r);
     // ---- Rotoren: im Menü zündet Stufe um Stufe, sonst nach Tempo
     const u = z.menue ? kl((t % 16) / 3.4, 0, 4) : z.ulti !== undefined ? z.ulti * 3 : 0.6 + schnell;
-    for (let i = 0; i < 3; i++) { const an = Math.max(this.schwung, z.menue ? kl(u - i) * (t % 16 < 14 ? 1 : 1 - (t % 16 - 14) / 2) : kl(u - i)); this.rad[i] += dt * (1.2 + 16 * an) * (i === 1 ? this.stotter : 1); if (T['rad_' + (i + 1)]) T['rad_' + (i + 1)].rotation.z = this.rad[i]; if (T['anz_' + (i + 1)]) T['anz_' + (i + 1)].rotation.z = this.rad[i]; this.o.glut[GLUT.antrieb + i] = 0.18 + 1.1 * an; }
-    const alle = z.menue ? kl(u - 3) * (t % 16 < 14 ? 1 : 0) : 0; this.dreh('kuehl_l', 0, 0.5 * alle, 0); this.dreh('kuehl_r', 0, -0.5 * alle, 0);
+    for (let i = 0; i < 3; i++) { const an = Math.max(this.schwung, z.menue ? kl(u - i) * (t % 16 < 14 ? 1 : 1 - (t % 16 - 14) / 2) : kl(u - i)); this.rad[i] += dt * ([1.2, 2.3, -1.7][i] + (i === 2 ? -16 : 16) * an) * (i === 1 ? this.stotter : 1); if (T['rad_' + (i + 1)]) T['rad_' + (i + 1)].rotation.z = this.rad[i]; if (T['anz_' + (i + 1)]) T['anz_' + (i + 1)].rotation.z = this.rad[i]; this.o.glut[GLUT.antrieb + i] = 0.18 + 1.1 * an; }
+    const alle = z.menue ? kl(u - 3) * (t % 16 < 14 ? 1 : 0) : 0; this.klappen += (Math.max(alle, schnell * lauf, br) - this.klappen) * (1 - Math.exp(-dt * 9)); this.dreh('kuehl_l', 0, 0.7 * this.klappen, 0); this.dreh('kuehl_r', 0, -0.7 * this.klappen, 0);   // Lüftungsklappen: Sprint und Bremsung
     this.o.glut[GLUT.bremse] = 0.35 + 1.2 * br + 0.5 * alle; this.o.glut[GLUT.warn] = 0.35 + 0.9 * Math.max(0, Math.sin(t * 3)) ** 4; this.o.glut[GLUT.ladung] = 0.5 + 0.2 * Math.sin(t * 1.3); this.o.glut[GLUT.immer] = 0.9 + 0.1 * Math.sin(t * 2.7);
   }
 }
