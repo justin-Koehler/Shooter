@@ -1729,7 +1729,8 @@ async function start() {
     uebung.axt = (uebung.axt || 0) + 1;
   };
   let schmolz = false;
-  const funkeKraefte = (dt, darf) => {
+  // darfHieb: V geht auch, wenn nur die Axt erlaubt ist (erster Kampf in Mission 02); Tank und White Heat brauchen darf
+  const funkeKraefte = (dt, darf, darfHieb) => {
     const k = spieler.k, S = gefecht.schlacht;
     const imFeuer = S.imFeuer(k.x, k.z), b = brenner.schritt(dt, imFeuer);
     if (imFeuer && lauf.lockdown && lauf.lockdown.saugt && !brenner.weiss && brenner.stufen < 9) { brenner.stufen = Math.min(9, brenner.stufen + dt * 3.2); if (Math.random() < dt * 20) schuss.funkenWurf(_o.set(k.x + Math.random() - 0.5, k.y + 0.3, k.z + Math.random() - 0.5), { x: 0, y: 1, z: 0 }, 2, FEUER, 5); }   // mission 01: he drinks the fire
@@ -1740,7 +1741,9 @@ async function start() {
     else if (b === 'offen' && !hiebLauf && !blaster.laedt) { ladeOffen = true; blaster.lade(FUNKE.gewehr.ladezeitHeiss); gefuehl.ton('druck'); anzeige.hinweis('OVERHEATED', 0.8); }
     ladeAlt = blaster.laedt;
     const kraft = eingabe.war('kraft'), hieb = eingabe.war('nahkampf');
-    if (!darf || brenner.hiebUhr > 0) { if (kraft && !darf) eingabe.halte('kraft'); if (hieb) eingabe.halte('nahkampf'); }   // vorgemerkte Eingabe
+    const schwingt = waffe === 'axt' && !!axt.schlag;   // der Schlag mit der Maus läuft erst zu Ende
+    if (!darf && kraft) eingabe.halte('kraft');
+    if (hieb && (!darfHieb || schwingt || brenner.hiebUhr > 0)) eingabe.halte('nahkampf');   // vorgemerkte Eingabe
     // Q: White Heat
     if (eingabe.war('super') && darf && !brenner.weiss) {
       if (brenner.zuende()) { waffe = 'gewehr'; zielAn = false; vollesMagazin(); }
@@ -1771,14 +1774,14 @@ async function start() {
     }
     // V: the axe. A tap strikes at once, held it is drawn back and becomes the melt strike that burns up all the heat
     if (hiebFolge.uhr > 0 && !hiebLauf && (hiebFolge.uhr -= dt) <= 0) hiebFolge.n = 0;
-    if (hieb && lauf.platz && platz.axtRuf && platz.axtRuf()) { /* the thrown axe is still out: it comes back at once */ } else if (darf && hieb && !hiebLauf && brenner.hiebUhr <= 0 && !werferAn && !wurf.unterwegs) {
+    if (hieb && lauf.platz && platz.axtRuf && platz.axtRuf()) { /* the thrown axe is still out: it comes back at once */ } else if (darfHieb && hieb && !schwingt && !hiebLauf && brenner.hiebUhr <= 0 && !werferAn && !wurf.unterwegs) {
       brichAb();
       const art = zielt && !(lauf.platz && FUNKE.hieb.valkyrie) ? 'wurf' : !k.boden ? 'sprung' : spieler.slide ? 'rutsch' : ['seite', 'rueck', 'oben'][hiebFolge.n % 3];
       hiebLauf = { t: 0, schlag: 0, f: 0, getan: false, art, erst: hiebFolge.n === 0, glut: brenner.weiss ? 10 : brenner.stufen, hoch: k.y }; gefuehl.ton('axtgriff');
     }
     spieler.neigung = spieler.beugung = 0;
     if (hiebLauf) {
-      const L = hiebLauf, H = FUNKE.hieb, gehalten = darf && eingabe.haelt('nahkampf');
+      const L = hiebLauf, H = FUNKE.hieb, gehalten = darfHieb && eingabe.haelt('nahkampf');
       L.t += dt; L.hoch = Math.max(L.hoch, k.y);
       if (!L.schlag) {
         if (L.art === 'sprung') {   // aus der Luft: er reißt die Axt hoch und kracht mit ihr herunter
@@ -1798,7 +1801,7 @@ async function start() {
         if (!L.getan && L.schlag > 0.07) { L.getan = true; if (L.art === 'wurf') axtWurf(); else if (!valkyrieWurf(L)) axtHieb(L); }
         const p = Math.sin(Math.min(1, L.schlag / 0.3) * Math.PI), st = L.f > 0 || L.art === 'sprung' ? 1.6 : 1;
         if (L.art === 'seite' || L.art === 'rutsch') spieler.neigung = 0.045 * p; else if (L.art === 'rueck') spieler.neigung = -0.045 * p; else spieler.beugung = 0.05 * p * st;
-        if (L.schlag > 0.34 || (L.getan && L.schlag > H.abbrechen && eingabe.feuer && darf)) hiebEnde();
+        if (L.schlag > 0.34 || (L.getan && L.schlag > H.abbrechen && eingabe.feuer && darfHieb)) hiebEnde();
       }
     }
     axtFlug(dt);
@@ -2020,13 +2023,14 @@ async function start() {
     const n = istFunke && !mitAxt && !ohneWaffe ? blaster.schritt(brenner.weiss ? dt * W_.feuerrate : dt, darf && eingabe.feuer && !werferAn && !brenner.gesperrt && !brenner.schmilzt && !hiebLauf, darf && eingabe.war('nachladen') && !brenner.weiss) : 0;
     if (istFunke && !mitAxt && blaster.klick) klang.leer();
     if (brenner.weiss && istFunke) blaster.magazin = blaster.groesse;   // White Heat: endlose Munition
-    if (mitAxt) { const vor = gefecht.schlacht.schadenSumme; axtSchritt(dt, darf); zelle(gefecht.schlacht.schadenSumme - vor); }
-    else if (hiebLauf && istFunke) {
-      const L = hiebLauf; duell = null;
-      schuss.axtGlut(Math.round((L.getan && L.f > 0 && !brenner.weiss ? L.glut * Math.max(0, 1 - (L.schlag - 0.07) * 6) : L.glut) * 4) / 40);
+    if (mitAxt) { const vor = gefecht.schlacht.schadenSumme; axtSchritt(dt, darf && !hiebLauf); zelle(gefecht.schlacht.schadenSumme - vor); }
+    if (hiebLauf && istFunke && !ohneWaffe) {
+      const L = hiebLauf; if (!mitAxt) duell = null;
+      schuss.axtGlut(Math.round((L.getan && L.f > 0 && !brenner.weiss ? L.glut * Math.max(0, 1 - (L.schlag - 0.07) * 6) : Math.max(L.glut, mitAxt ? axtGlut * FUNKE.ueberhitzen.stufen : 0)) * 4) / 40);
       schuss.axtHieb(L.art === 'wurf' ? 'oben' : L.art, L.t, L.schlag, L.f, L.erst); if (wurf.unterwegs) schuss.axt.visible = false;
+      if (mitAxt) schuss.gelenk.visible = false;   // reine Axthaltung: kein Gewehr in der linken Hand
     }
-    else { duell = null; schuss.axtStellung(false); if (ohneWaffe) schuss.gelenk.visible = false; }
+    else if (!mitAxt) { duell = null; schuss.axtStellung(false); if (ohneWaffe) schuss.gelenk.visible = false; }
     if (blaster.laedt && !lud) { if (istFunke) funkeKlang.nachladen(blaster.dauer); else klang.nachladen(); }
     for (let k = 0; k < n; k++) {
       kamera.getWorldDirection(_d);
@@ -2090,7 +2094,7 @@ async function start() {
         lauf.finisher = (lauf.finisher || 0) + 1; if (istFunke) tat('finisher');
       }
     }
-    if (!imMenue) { kraefte.schritt(dt, darf, H); if (H === 'granit' || H === 'volta') heldenKraefte(dt, darf, H); if (istFunke) funkeKraefte(dt, darf && lauf.waffen === 'alle'); if (heldenspiel.aktiv) heldenspiel.aktiv.schritt(dt, darf && lauf.waffen !== 'keine'); }
+    if (!imMenue) { kraefte.schritt(dt, darf, H); if (H === 'granit' || H === 'volta') heldenKraefte(dt, darf, H); if (istFunke) funkeKraefte(dt, darf && lauf.waffen === 'alle', darf && lauf.waffen !== 'keine'); if (heldenspiel.aktiv) heldenspiel.aktiv.schritt(dt, darf && lauf.waffen !== 'keine'); }
     // V: every hero has a melee blow (Funke's is the Halligan tool, in funkeKraefte)
     nahUhr = Math.max(0, nahUhr - dt);
     if (!imMenue && !istFunke && !(heldenspiel.aktiv && heldenspiel.aktiv.nahkampf === false) && eingabe.war('nahkampf')) {

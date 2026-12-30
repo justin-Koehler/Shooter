@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## Fassung 5 · in Vorbereitung
 Änderungen seit Fassung 4 (Auswahl, was davon in der Fassung steckt, steht beim Upload fest):
+- Funkes Axt: V schlägt und lädt den Melt Strike auch dann auf, wenn er nur die Axt hat (erster Kampf in Mission 02) oder sie mit Taste 2 in der Hand hält
 - HUD überarbeitet, ruhig beim Erkunden, vollständig im Kampf (PR 56)
 - Nahe Stadt auf Niedrig und Kartoffel wieder sichtbar (PR 55)
 - Stadtkarte mit Zoom, Filter und Route, Captain Ruiz, drei Gesuchte, vier Ereignisse (PR 54)
