@@ -102,6 +102,7 @@ Zum Ansehen hält `?fx=schlag`, `?fx=tempo`, `?fx=hieb` oder `?fx=puls` den Effe
 
 - `?stadt=brooklyn&modus=referenz` zeigt die Referenzszene (Art Bible, Abschnitt 23) vor der Feuerwache 9: `quelle/referenz.js`. Tasten: 1 bis 9 Ansichten, L Licht (Sonne, Schatten, Riss), S Silhouetten, G Graustufen, Maus dreht. Neue oder geänderte Figuren zuerst hier ansehen. Bilder: `node werkzeuge/referenzbilder.mjs <ordner> [ansichten] [sonne|schatten|riss] [silhouette]`.
 - Materialbibliothek der Stadt: `quelle/brooklynstoff.js`. `bauStoff()` malt Backstein (`ziegelwand`), Stein, Putz und Beton (`putzwand`), Lack und Metall (`bandglanz`), `grundStoff()` malt Asphalt (`asphalt`) und Gehweg (`beton`). Alles in Weltmetern, gilt ohne Zutun für jedes Haus und jede Straße. Der Lack- und Rostton hängt an der Farbe des Teils.
+- Wasser: `flussStoff()` in `quelle/brooklynwasser.js`. Den Abstand zum Ufer rechnet `uferfeld()` einmal beim Start aus dem Stadtplan (Land, Uferlinie, alles mit Boden unter -2,9 m wie Frachter und Pfeiler), daran hängen Schaumkante und Farbtöne. Eigene Farben für Riverside, Station 9, Hafen und Ground Zero. Bilder: Ansichten `wa_…` in `ansichten.mjs`.
 - Bleistiftwelt: `SKIZZE` in `quelle/comic.js` (Mitte und Radius in Metern, 0 = aus). Im Umkreis reißt die Farbe auf und die Stadt wird zur Zeichnung. Genau ein Ort zur gleichen Zeit. Figuren bleiben gemalt. Fugen zeichnet ein Stoff selbst, wenn er `COMIC_NAHT` setzt und `cNaht` füllt.
 - Kleiner Dimensionsriss am Boden: `Papierriss` in `quelle/papierriss.js`.
 

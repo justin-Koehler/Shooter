@@ -5,14 +5,14 @@ import { G as GM, WIND } from './material.js';
 import { HAEUSER } from './brooklynplan.js';
 import { INNEN, ZIMMER } from './brooklynzimmer.js';
 
-const RAUSCH = `
+export const RAUSCH = `
   float cNaht = 0.0;   // where a joint runs: comic.js draws it with the pencil when the paint is gone
   float hz( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * .1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
   float rz( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( hz( i ), hz( i + vec2( 1, 0 ) ), f.x ), mix( hz( i + vec2( 0, 1 ) ), hz( i + vec2( 1, 1 ) ), f.x ), f.y ); }`;
 // rooms have their own soft light (bodega, depot): no real lamps needed
 const RAUMLICHT = 'vec3 raumlicht( vec3 p ) { if ( p.x > -23.7 && p.x < -11.25 && p.z > 48.3 && p.z < 61.7 && p.y < 3.96 ) return vec3( 0.85, 0.66, 0.42 ) * ( 0.5 + 0.12 * p.y ); if ( p.x > 30.4 && p.x < 55.6 && p.z > 44.4 && p.z < 71.6 && p.y < 9.2 ) return vec3( 0.5, 0.43, 0.34 ) * ( 0.45 + 0.05 * p.y ); CAFE return vec3( 0.0 ); }\n'.replace('CAFE', () => { const z = (v) => v.toFixed(4); return HAEUSER.filter((q) => q.durch).map((h) => `{ vec2 k = p.xz - vec2( ${z(h.x)}, ${z(h.z)} ); vec2 q = vec2( k.x * ${z(Math.cos(h.a))} - k.y * ${z(Math.sin(h.a))}, k.x * ${z(Math.sin(h.a))} + k.y * ${z(Math.cos(h.a))} ); if ( q.x > 0.3 && q.x < ${z(h.w - 0.3)} && q.y < -0.25 && q.y > ${z(-h.d + 0.3)} && p.y < 3.96 ) return ${h.id === 'musik' ? '( q.x > 8.3 && q.y < -8.6 ? vec3( 0.55, 0.4, 0.62 ) : vec3( 0.82, 0.6, 0.42 ) )' : 'vec3( 0.8, 0.58, 0.34 )'} * ( 0.5 + 0.12 * p.y ); }`).join(' '); });
 // light that falls back from the city: the sunlit brick row glows red on pavement and road, the rift lays violet on what faces it
-const RISS_DIR = { value: new THREE.Vector3(0.117, 0.545, -0.83) };   // goldriss.js: az 172, el 33
+export const RISS_DIR = { value: new THREE.Vector3(0.117, 0.545, -0.83) };   // goldriss.js: az 172, el 33
 export const STUFE = { value: 1 };   // how strongly the rift works on the city: 0 prologue, 1 normal story, 2 highest escalation
 const MALLICHT = `uniform vec3 uRissDir; uniform float uStufe; vec3 malLicht( vec3 p, vec3 n ) {
     float m = p.z > 44.0 || p.z < -29.0 ? 0.0 : 3.75 * ( 1.0 - cos( ( 44.0 - p.z ) / 73.0 * 6.2831853 ) ), d = p.x - m + 11.0, wand = smoothstep( -0.4, 0.3, d ) * exp( -max( d, 0.0 ) / 5.5 ) * smoothstep( -34.0, -26.0, p.z ) * smoothstep( 82.0, 72.0, p.z );
@@ -171,7 +171,7 @@ export function grundStoff() {
       vec3 beton( vec3 c, vec2 q, float h, float neu, float hs, float mittel, float nah ) {
         c *= 0.93 + 0.13 * smoothstep( 0.4, 0.58, rz( vec2( q.x * 1.3, q.y * 7.0 ) + h * 30.0 ) ); c = mix( c, c * vec3( 0.8, 0.85, 0.95 ), step( 0.86, neu ) );
         float fl = rz( q * 0.42 + 70.0 ) + 0.16 * mittel; c = mix( c, c * vec3( 0.76, 0.74, 0.86 ), 0.8 * smoothstep( 0.66, 0.675, fl ) ); c = mix( c, c * vec3( 1.1, 1.07, 1.0 ), smoothstep( 0.35, 0.34, fl ) );
-        float an = step( 0.45, hs ), rs = riss( q * 1.6 + 5.0 ) * an; return c * ( 1.0 - 0.5 * rs ) * ( 1.0 + 0.22 * riss( q * 1.6 + 5.015 ) * an * ( 1.0 - rs ) * nah );
+        float an = step( 0.45, hs ), rs = riss( q * 0.9 + 5.0 ) * an; return c * ( 1.0 - 0.5 * rs ) * ( 1.0 + 0.22 * riss( q * 0.9 + 5.01 ) * an * ( 1.0 - rs ) * nah );
       }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       int stoff = int( vStoff + 0.5 ); float nassen = 0.0, ufer = 0.0, glatt = 0.0; vec3 risslicht = vec3( 0.0 );
