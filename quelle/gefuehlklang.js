@@ -7,7 +7,7 @@ const ZELLEN = [587.3, 698.5, 784, 880, 1046.5, 1174.7];
 // Gruppe und Priorität im Mischpult (audiomixer.js); was hier fehlt, ist Oberfläche
 export const TON_KLASSE = Object.fromEntries([
   ['bewegung', 80, 'sprung sprint ausruestung'], ['waffen', 95, 'zelle druck axtgriff axtvoll'], ['waffen', 70, 'knacks'],
-  ['treffer', 95, 'panzer bruch schild ping schmelz schwach schildbruch elite immun parade serie'],
+  ['treffer', 95, 'panzer bruch schild ping schmelz schwach schildbruch elite immun parade serie kombo'],
 ].flatMap(([g, p, namen]) => namen.split(' ').map((n) => [n, [g, p]])));
 const nah = (k) => ({ ziel: k._kanal(0, 1, 0.06) });
 
@@ -69,6 +69,8 @@ export const TOENE = {
     for (let i = 0; i < Math.min(n, 5); i++) k._ton('triangle', 880 * 2 ** (i / 4), 900 * 2 ** (i / 4), 0.12, 0.07, { ...o, bei: i * 0.06 });
     k._stoss(0.25, 4800, 0.05, 'highpass', 0, { ...o, bei: 0.03 });
   },
+  // Kombo: jede Stufe ein Schritt höher, kurz und trocken
+  kombo(k, n) { const o = { ziel: k.ui }, f = [587, 698, 880, 1175][Math.min(3, n - 1)]; k._stoss(0.02, 2400, 0.16, 'bandpass', 3, o); for (let i = 0; i <= Math.min(3, n); i++) k._ton('triangle', f * 2 ** (i / 4), f * 2 ** (i / 4) * 1.01, 0.1, 0.075, { ...o, bei: i * 0.05 }); },
   // Überhitzt: Zischen und zwei Warnpiepser
   heiss(k) {
     const o = { ziel: k.ui };
