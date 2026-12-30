@@ -10,6 +10,8 @@
 | Chalk | Zeichnet Wände, Kuppeln, Sprungfelder und Doodles | `chalk.js`, `doodle.js` | [Chalk und Ori](../vorgaben/chalk-und-ori.md), [Doodle](../doodle.md) |
 | Button | Beschützer aus Füllung, PR 31 | auf dem Branch | [Die Erwachten](../vorgaben/die-erwachten.md) |
 
+Fähigkeitenblätter: [Ballast](faehigkeiten/ballast.md), [Funke](faehigkeiten/funke.md). Patch, Ori und Chalk fehlen noch.
+
 Chalk hat keine Munition und keine feste Zahl an Zeichnungen (Justin, 12:14). Tasten: [README](../../README.md).
 
 ## Waffenhaltung (P0, noch nicht gebaut)

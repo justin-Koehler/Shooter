@@ -19,7 +19,7 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 |---|---|---|
 | Heldenakten für Chalk, Ori, Funke, Ballast, Button, Patch, GL!TCH ([Vorlage](../templates/heldenakte.md)) | Character Artist | bereit |
 | Viertelakten für neun Viertel, zuerst Riverside und Station 9 ([Vorlage](../templates/viertel.md)) | World Designer | bereit |
-| Fähigkeitenblätter, zuerst Ballast und Funke ([Vorlage](../templates/faehigkeit.md)) | Gameplay Engineer | bereit |
+| Fähigkeitenblätter für Patch, Ori und Chalk ([Vorlage](../templates/faehigkeit.md), fertig: [Ballast und Funke](../doku/gameplay/faehigkeiten/)) | Gameplay Engineer | bereit |
 | Fehlende Bildschirme und Zustände der Oberfläche auflisten | UI/UX Designer | bereit |
 | Profile für Bewohner und Gegner ([Vorlage](../templates/npc.md)) | AI Engineer | bereit |
 | Missionsblätter, zuerst 04 ([Vorlage](../templates/mission.md)) | Story Designer | bereit |
