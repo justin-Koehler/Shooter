@@ -195,3 +195,27 @@ export const COMICS = [
   { nr: 9, titel: 'IRON PANTHEON Annual: Lanterns', held: 'alle' },
   { nr: 10, titel: 'IRON PANTHEON #0: Origins (rare)', held: 'KERN', ebene: 3 },
 ];
+
+// HELIOS in Brooklyn (Justin, 30.12., Kartenurteil Abschnitt 6): scheinbar vertrauenswürdiger Konzern.
+// ab = ab welcher Story-Mission sichtbar. Die Schuldfrage bleibt bis Mission 09/10 offen:
+// jede Spur hat eine harmlose und eine belastende Lesart.
+export const HELIOS_PRAESENZ = [
+  { art: 'lieferwagen', text: 'HELIOS – HUMANITY ELEVATED', ort: 'platz', ab: 0 },
+  { art: 'werbetafel', text: 'HELIOS Tomorrow Expo. Oct 18. See what comes next.', ort: 'hochbahn', ab: 0 },
+  { art: 'generator', text: 'HELIOS Relief Power Unit. Donated to Fire Station 9.', ort: 'station', ab: 2 },
+  { art: 'medizin', text: 'HELIOS MedCase. Free for first responders.', ort: 'station', ab: 2 },
+  { art: 'stadtplan', text: 'HELIOS CityGuide: "You are here. We are everywhere."', ort: 'platz', ab: 0 },
+  { art: 'kamera', text: 'HELIOS SafeStreets camera, red light still on.', ort: 'hochbahn', ab: 0 },
+  { art: 'ausstellung', text: 'HELIOS Science Pavilion: "Energy without limits."', ort: 'platz', ab: 0 },
+  { art: 'mitarbeiterzugang', text: 'HELIOS Staff Only. Badge required.', ort: 'gleise', ab: 0 },
+  { art: 'sponsoring', text: 'Brooklyn Street Festival – powered by HELIOS', ort: 'platz', ab: 0 },
+];
+
+export const HELIOS_SPUREN = [
+  { art: 'ueberklebt', text: 'Sticker "SAFE ZONE" over an older sign: "AETHER TEST AREA – DO NOT ENTER"', harmlos: 'A routine test area.', belastend: 'They tested here before Oct 17.', ort: 'gleise', ab: 2 },
+  { art: 'behaelter', text: 'Cracked HELIOS transport case, label "AE-7 – KEEP COLD", empty', harmlos: 'Lab samples, lost in the chaos.', belastend: 'Same code as the FIZZ! Gold Rush recall.', ort: 'depot', ab: 3 },
+  { art: 'ausweis', text: 'HELIOS badge, Logistics: "Oct 17 shift: 06:00–18:41"', harmlos: 'A worker who went home early.', belastend: 'His shift ended one minute before the Fracture.', ort: 'bodega', ab: 2 },
+  { art: 'lieferpapiere', text: 'Delivery note: 40 containment units to "AEGIS Field Command, Brooklyn", dated Oct 10', harmlos: 'Standard emergency stock.', belastend: 'Ordered a week before anything happened.', ort: 'depot', ab: 4 },
+  { art: 'graffiti', text: 'THEY KNEW', harmlos: 'Angry survivors.', belastend: 'Painted over a HELIOS billboard on Oct 16.', ort: 'hochbahn', ab: 2 },
+  { art: 'aegis_bauteil', text: 'Inside a wrecked AEGIS Hound: a gold-lined core, stamped "HELIOS Defense Division"', harmlos: 'HELIOS supplies AEGIS. Everyone knows.', belastend: 'The core runs on Aether.', ort: 'depot', ab: 3 },
+];

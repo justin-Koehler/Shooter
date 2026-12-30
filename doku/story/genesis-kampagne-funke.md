@@ -136,15 +136,15 @@ Die Stadt steht unter Quarantäne. Jonas sitzt mit seiner AEGIS-Einheit im gepan
 
 **Tutorial.** Glutgewehr, Nachladen und Entlüften, Axt, Powerslide, Druckflasche, erste Kämpfe gegen Hollow. Die Impulsgranate aus Justins Fassung ist bei Funke die Druckflasche.
 
-**Die Bodega.** Im Lagerraum verstecken sich mehrere Familien hinter einer Stahltür. Der Scanner meldet eine mögliche Aether-Kontamination. Voss befiehlt, das Gebäude aufzugeben (im Missionsbuch: die Zivilisten zu eliminieren), und AEGIS setzt es in Brand. Jonas widersetzt sich und bleibt. Das Haus beginnt einzustürzen.
+**Die Bodega** (siehe Cutscene 02 im Abgleich unten, die gilt). Im Lagerraum verstecken sich mehrere Familien hinter einer Stahltür. Der Scanner meldet eine mögliche Aether-Kontamination. Voss befiehlt, das Gebäude aufzugeben (im Missionsbuch: die Zivilisten zu eliminieren), und AEGIS setzt es in Brand. Jonas widersetzt sich und bleibt. Das Haus beginnt einzustürzen.
 
 > **Funke (leise):** Funke, raus da, huh? (C)
 
-Er schlägt mit der Feuerwehraxt auf die Stahltür. Die Axt glüht weiß, er nimmt die Hitze des Feuers auf und sprengt die Tür mit einem Schlag auf. Funke erwacht. ⚠ Das Missionsbuch hat an dieser Stelle einen Schuss der eigenen Kameraden. Vorschlag (C): beides. Die Kameraden schießen, als er die Familien hinausführt, und die Querschläger prallen an der glühenden Axt ab.
+Er schlägt mit der Feuerwehraxt auf die Stahltür. Die Axt glüht weiß, er nimmt die Hitze des Feuers auf und sprengt die Tür mit einem Schlag auf. Funke erwacht. Der Schuss der Kameraden aus dem Missionsbuch fällt nach Cutscene 02 weg.
 
 **Die Flucht.** Durch Schaufenster springen, unter einem umgestürzten Lieferwagen hindurch, über Feuerleitern entkommen. Gegner mit Querschlägern ausschalten, mit einer Druckflasche aufs Dach springen (statt Impulsgranate), eine Feuertür mit der Axt aufschlagen.
 
-**Die Begegnung.** Jonas stürzt durch ein beschädigtes Stationsdach. Unter ihm kämpft Ballast gegen Hollow. Patch repariert völlig unbeeindruckt einen Fahrkartenautomaten.
+**Die Begegnung** (ersetzt durch die Cutscenes 04 und 05, siehe unten; ursprüngliche Fassung:). Jonas stürzt durch ein beschädigtes Stationsdach. Unter ihm kämpft Ballast gegen Hollow. Patch repariert völlig unbeeindruckt einen Fahrkartenautomaten.
 
 > **Funke:** Kannst du schießen?
 > **Patch:** Ich bin für Reparaturen zuständig.
@@ -364,6 +364,38 @@ Patch empfängt ein Signal: PANTHEON UNIT 01 — REACTIVATED · 11 REMAINING. Di
 - Gerettete Kinder malen die drei Helden an die Wände der Feuerwache.
 - Patch versucht, eine Katze als Teammitglied zu registrieren.
 
+## HELIOS in der Welt (Justin, 30.12., Kartenurteil Abschnitt 6)
+
+HELIOS wirkt lange wie ein vertrauenswürdiger Technologiekonzern, dessen Produkte überall in Brooklyn stehen: Lieferwagen („HELIOS – HUMANITY ELEVATED“), Werbetafeln für die Tomorrow Expo, Stromgeneratoren, medizinische Geräte, digitale Stadtpläne, Sicherheitskameras, Ausstellungen, Mitarbeiterzugänge, Sponsoring. Ob HELIOS für die Fracture verantwortlich ist, bleibt lange offen. Daten: `HELIOS_PRAESENZ` und `HELIOS_SPUREN` in `quelle/stadtleben_daten.js`.
+
+**Wie der Verdacht wächst (C).**
+- *Akt I:* HELIOS hilft. In der Feuerwache 9 laufen ein gespendeter HELIOS-Generator und HELIOS-Medikoffer. Patch lobt die Bauqualität. Erste Spuren (überklebte Warnschilder, ein Ausweis, dessen Schicht um 18:41 endet, das Graffiti „THEY KNEW“) haben immer auch eine harmlose Erklärung.
+- *Akt II:* Belastendere Spuren: ein leerer AE-7-Behälter (derselbe Code wie der FIZZ!-Rückruf), Lieferpapiere über Eindämmungseinheiten für AEGIS, datiert eine Woche vor der Fracture, ein HELIOS-Kern in einem AEGIS-Hound.
+- *Akt III:* Mission 09 (Blacksite) und 10 (False Gods) beantworten die Frage.
+
+Jede Spur hat in den Daten eine harmlose und eine belastende Lesart. Funke und Ballast können sie unterschiedlich kommentieren: Funke traut HELIOS nicht, weil AEGIS ihren Kern trägt; Ballast verteidigt den Generator, der die Überlebenden warm hält (C).
+
+⚠ Die Vorgeschichte (Abschnitt 2) nennt HELIOS offen als Auslöser. Im Spiel darf das Intro das deshalb nicht zeigen; die Vorgeschichte wird erst in Akt III sichtbar.
+
+## Cutscenes 01–08 im Abgleich (Justins Konzept vom 30.12.)
+
+Justin hat acht Cutscenes beschrieben (Ingame, animierter Comic, 3D). Hier steht, wo sie in der Kampagne liegen und was angepasst ist. Wo Cutscene und Kampagne sich widersprechen, gilt die Cutscene, weil sie neuer ist; meine Ergänzungen sind mit (C) markiert.
+
+| Nr. | Cutscene | Ort in der Kampagne | Abgleich |
+|---|---|---|---|
+| 01 | The City That Broke (Intro, 60–90 s) | Vor Mission 01 | Passt. Jonas trinkt vor der Feuerwache Kaffee, Ballast fährt, Mia malt, Patch repariert eine Laterne. Das Intro zeigt HELIOS nicht als Schuldigen (siehe HELIOS in der Welt). |
+| 02 | Der verweigerte Befehl (30–45 s) | Mission 02, die Bodega | Ersetzt die bisherige Bodega-Szene. Funk: „Einheit Neun. Rückzug. Der Sektor wird versiegelt.“ – „Da sind noch Menschen drin.“ – „Diese Verluste wurden einkalkuliert.“ – „Nein.“ Die Stimme ist Voss (C). Handschuhe glühen, die Axt entzündet sich, Übergang in die Ego-Sicht; der Spieler schlägt dann selbst die Stahltür auf. Es gibt keinen Eliminierungsbefehl und keinen Schuss der Kameraden mehr; beides war aus dem Missionsbuch und fällt weg. |
+| 03 | Der letzte Zug (Comic, 45–60 s) | Mission 01 | Mia: „Papa, guck mal. Das bist du.“ Ballast zieht die Notbremse, wacht im leeren Waggon auf, die Zeichnung liegt am Boden; danach das Funkgerät „Papa? Wann sind wir da?“ (C). Weil Ballast als Held pausiert ist, kann Mission 01 vorerst ganz als dieser Comic laufen. Das löst die erste Zeile der Tabelle unten. |
+| 04 | Ein Ersatzteil (25–35 s) | Mission 02, nach der Flucht | Neue erste Begegnung mit Patch. Ersetzt den Fahrkartenautomaten. Ort (C): unter einem umgestürzten ORBIT-Wartungswagen am U-Bahn-Eingang der Kreuzung. Der Geschützturm-Witz („Präventive Reparaturen“) wandert in Mission 03. |
+| 05 | Die erste Begegnung mit Ballast (20–30 s) | Mission 02, direkt nach 04 | Ballast schlägt einen AEGIS-Roboter durch eine Ladenfront. „Ist der Zug nach Manhattan schon durch?“ – „Ich glaube, der fliegt gerade über uns.“ Ersetzt „Kannst du schießen?“. Ballast ist hier eine Figur in der Szene, nicht spielbar; das passt zur Pause. Die Rolltor-Stimme aus der Lockdown-Fassung nur mit Funke entfällt. |
+| 06 | Goliath (12–18 s) | Mission 03, Bossauftritt | Passt. Comic-Freeze-Frame „GOLIATH · AEGIS Siege Platform 01“. Das Typenschild im Wrack nennt die HELIOS Defense Division als Hersteller (C), ein frühes Indiz. |
+| 07 | Eine andere Realität (40–60 s) | Neu, Übergang Akt I zu Akt II (C) | Die Kampagne hatte keinen Moment, in dem die Helden erstmals eine stabile Fracture betreten. Vorschlag: nach Mission 04, als Auftakt von „The Lost Ones“. Der andere Jonas in AEGIS-Uniform: „Du bist also derjenige, der zurückgegangen ist.“ (C): In seiner Welt ist Sophie nie verschwunden; er kehrt in Mission 11 (The 473rd) zurück. |
+| 08 | Die Feuerwache (30–45 s) | Nach Mission 03 (C) | Das Team ist gerade entstanden, die Wache wird Zuhause. Patch repariert ein Radio, Ballast hält eine kleine Tasse, Funke sitzt auf dem alten Feuerwehrfahrzeug, normale Musik. Später kann dasselbe Radio Mias Nachricht aus Mission 04 empfangen (C). |
+
+**Reihenfolge in Mission 02:** Transporter → 02 Der verweigerte Befehl → Stahltür und Flucht (Gameplay) → 04 Patch → 05 Ballast → Zuflucht in der Station, danach in der Feuerwache.
+
+**Erste drei in höchster Qualität** (Justins Vorschlag): 01, 02 und 06. Je eine pro Inszenierungsart.
+
 ## Das elfte Signal (aus [prioritaeten.md](../prioritaeten.md), Abschnitt 12)
 
 Ein optionales Mysterium über die ganze Kampagne. Elf versteckte Aether-Frequenzen liegen an Orten der Stadt und sind über Radios, alte Fernseher, Werbetafeln, Telefonzellen und beschädigte Messgeräte zu empfangen. Wer alle elf kombiniert, findet eine geheime Station unter Manhattan. Dort steht ein Raum mit drei Statuen: Funke, Ballast und Patch, mehrere tausend Jahre alt. Warum es sie schon gibt, bleibt offen, als Geheimnis für spätere Kampagnen.
@@ -384,7 +416,7 @@ Stand 30.12.2026: Ballast und Patch sind als spielbare Helden pausiert. Die Gesc
 
 | Mission | Problem | Möglicher Ausweg |
 |---|---|---|
-| 01 Eleven Seconds | Ballast ist der einzige spielbare Held. | Zurückstellen oder als nicht spielbare Zwischensequenz zeigen. |
+| 01 Eleven Seconds | Ballast ist der einzige spielbare Held. | Als animierter Comic „Der letzte Zug“ (Cutscene 03) zeigen. |
 | 02 Underground | Spielbar mit Funke. Ballast und Patch erscheinen am Ende. | Braucht beide als Figuren für die Begegnung, sonst endet die Mission vor dem Stationsdach. |
 | 03 Lockdown | „Alle drei“ und freie Heldenwahl. Beim Bus sind zwei von drei Lösungen Ballast und Patch. | Funkes Fluchtweg mit der Axt reicht als Lösung. Begleiter als computergesteuerte Figuren nötig. |
 | 04 Last Stop | Kern ist Ballasts Geschichte, Patch erkennt die Wiederholung. | Funke spielbar möglich, braucht Ballast und Patch als Begleiter. |
@@ -401,4 +433,4 @@ Alle anderen Missionen (05, 06, 07, 09, 11, 12, 13, 14) lassen sich mit Funke al
 
 - [Missionsbuch](genesis-missionen.md), [Report](../../Report.md) und [Anweisungen](../../Anweisungen.md) nennen weiter Ricochet und Ethan Cole. Sie sind hier bewusst nicht geändert.
 - Das Missionsbuch lässt die Tochter namenlos, Justins Fassung nennt sie Mia. Diese Fassung folgt Justin.
-- Funkes Biografie und Fähigkeiten sind seit dem 30.12. festgelegt (helden.md). Offen bleiben: Sophies Wohnung (Queens oder Brooklyn) und der Schuss der Kameraden an der Stahltür.
+- Funkes Biografie und Fähigkeiten sind seit dem 30.12. festgelegt (helden.md). Offen bleiben: Sophies Wohnung (Queens oder Brooklyn) und der Platz von Cutscene 07.
