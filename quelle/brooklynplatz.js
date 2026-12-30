@@ -76,7 +76,7 @@ function garage(f, w, h, farbe) {   // roller gate with frame, lamp above
 }
 // shops under the railway and the catwalk; local x along the line (north), local z = right of it (east)
 function baueUnterbahn(zelle, schilder, r) {
-  const V = LADEN_H, l = V.lang / 2, HOLZ = F('#8a5a38'), GRUEN = '#12727c', STAHL = F('#7d868a');
+  const V = LADEN_H, l = V.lang / 2, HOLZ = F('#8a5a38'), GRUEN = '#0f8078', STAHL = F('#7d868a');
   const FARBE = { taco: ['#b5402a', ['#d8432c', '#f6e6c4']], halle: ['#1f5a50', ['#2f7f6a', '#f2e8cf']], blumen: ['#6a3558', ['#d9738f', '#f8ead8']] };
   for (const L of LAEDEN_H) {
     const o = anLinie(L.z), [lk, mk] = FARBE[L.art], c = F(lk), offen = L.art === 'halle';

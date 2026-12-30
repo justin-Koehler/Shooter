@@ -2,7 +2,7 @@
 import { S, F, lcg } from './brooklynform.js';
 import { HB, STATION, DEPOT, GERUEST, SPERREN, CONTAINER_B, LAMPEN, KUGELN, BORD, planeBrooklyn, mitte } from './brooklynplan.js';
 
-const GRUEN = '#12727c', DUNKEL = '#0c5563', HOLZ = '#8a5446', EISEN = '#24282c';
+const GRUEN = '#0f8078', DUNKEL = '#0b625e', HOLZ = '#8a5446', EISEN = '#24282c';
 const niet = (f, x, y, z, ax, s, r = 0.058) => {   // rivet head: small flat pyramid on a face (ax 0: ±x, 2: ±z)
   const c = F(GRUEN, 1.35), q = r, t = 0.045 * s, p = ax ? [[x - q, y - q, z], [x + q, y - q, z], [x + q, y + q, z], [x - q, y + q, z]] : [[x, y - q, z - q], [x, y - q, z + q], [x, y + q, z + q], [x, y + q, z - q]];
   const m = ax ? [x, y, z + t] : [x + t, y, z], aus = (a, b) => [(a[0] + b[0]) / 2 - x + (ax ? 0 : s * 0.02), (a[1] + b[1]) / 2 - y, (a[2] + b[2]) / 2 - z + (ax ? s * 0.02 : 0)];
