@@ -31,7 +31,7 @@ Ziel und Tabelle stehen in [qualitaetsziel.md](qualitaetsziel.md). Bewertet ist 
 | Mission 01 | „The Refused Order“ (`quelle/mission01.js`): Ausrücken, Hydrant löscht den Platz, Tür zum Coffee House, erste Hollow, verweigerter Befehl, Feuer lädt die Axt, Schmelzschlag durch die Stahltür, Familien schützen, Hinterhof, Bulwark, das Haus stürzt ein, Captain Ruiz deckt Jonas. Start über „Story“ im Menü, Test mit `?stadt=brooklyn&modus=mission01` (`&schritt=N`), Schluss allein mit `?szene=haus` | Stimmen, eigene Musik zum Schluss, Länge und Schwierigkeit im Spieltest |
 | Schwierigkeit | STORY bis GODSLAYER, CUSTOM, DIRECTOR und Belohnungen, siehe [schwierigkeit.md](schwierigkeit.md) | Spieltest auf jeder Stufe. Instabilitätsstufen für FRACTURE |
 | Interaktionen | Zerstörbare Umgebung in Brooklyn: Schaufenster, Holz- und Metalltüren, Hydrant, Laterne, Stromkasten, Automat, Feuerlöscher, Marktstand und mehr, dazu Stahltür und Druckflasche | Mission 01 erklärt Hydrant, Holztür und Stahltür. Die übrigen Gegenstände noch einführen |
-| Infinity | FRACTURE mit 39 Karten, Boss alle fünf Ebenen | Startet seit 30.12. in Brooklyn, ein Automat kam über zwölf Ebenen. Ein Lauf geht beim Schließen des Browsers verloren |
+| Infinity | FRACTURE mit allen Helden: 39 Karten für Funke, 81 für Ballast, Patch, Ori und Chalk, Boss alle fünf Ebenen | Startet seit 30.12. in Brooklyn, ein Automat kam über zwölf Ebenen. Ein Lauf geht beim Schließen des Browsers verloren |
 | Performance | Missionsbeginn von Lockdown: „hoch“ 160 Aufrufe und 1,05 Mio. Dreiecke, „mittel“ 173 und 0,89 Mio., „niedrig“ 157 und 0,75 Mio. | „niedrig“ zeichnet dreimal so viele Dreiecke wie das Budget von 250.000. Bildrate auf echter Hardware nie gemessen |
 | Qualität | Mission 01 läuft mit dem Automaten vom Start bis zum Sieg, Lockdown bis zum Sieg über Goliath, beide ohne Konsolenfehler | Der Automat wird geheilt und spielt schneller als ein Mensch. Durchgang auf Platzhalter, Spielzeit von 12 bis 18 Minuten messen |
 
@@ -62,12 +62,17 @@ Was zu Gegnern, Goliath, Infinity, Ballast und Patch schon gebaut ist. Die Vorga
 
 ### Umgesetzter Stand · 30.12.2026
 
-Der Endlosmodus PANTHEON – FRACTURE steht im Hauptmenü unter Infinity und startet in Brooklyn (`?stadt=brooklyn&modus=infinity`), solo mit Funke. Vorgabe ist [infinity-fracture.md](infinity-fracture.md).
+Der Endlosmodus PANTHEON – FRACTURE steht im Hauptmenü unter Infinity und startet in Brooklyn (`?stadt=brooklyn&modus=infinity`), allein, mit jedem spielbaren Helden (`&held=ori`). Vorgabe ist [infinity-fracture.md](infinity-fracture.md).
 
 - **Rhythmus.** Jede Ebene ist ein Raum. Bosse: Schrottkönig (5, 25), Schaffner (10), Architekt (20), Echo (30), auf Ebene 15 ein Elitetrupp. Nach einem Hauptboss gibt es ein göttliches Gesetz und die Wahl, auszusteigen oder weiterzugehen. Der Ausstieg bringt 10 % der Punkte je Boss.
 - **Räume.** 13 Arten, nie dieselbe zweimal hintereinander. Der Parkour führt über Hochbahn, schwebende Straßenstücke und Dächer, der Zugüberfall spielt auf der fahrenden Hochbahn. Beide gibt es nur in Brooklyn. Nach zwei Kämpfen ist immer ein ruhiger Weg dabei.
 - **Portale.** Neun Farben, mit bewegter Vorschau und Gefahrenzeichen. Sie stehen nur dort, wo der Spieler zu Fuß hinkommt (`erreichbar` in `quelle/infinity_raeume.js`).
-- **Abschlussseite.** `quelle/infinityende.js` sammelt die besten Momente mit Bild (höchster Treffer, längste Kette, Boss, Entdeckung, Ende) und baut daraus eine Comicseite mit Zeit, Kills, Rekorden, Todesursache und Seed. R startet sofort den nächsten Lauf.
+- **Abschlussseite.** Jeder Lauf wird eine Comic-Ausgabe. `infinityende.js` merkt sich die Momente und schreibt Titel und Satz, `comicstudio.js` stellt sie nach dem Tod mit Figuren nach und fotografiert sie von außen, `comicfilter.js` zeichnet um und sortiert schlechte und doppelte Bilder aus, `comicblatt.js` malt Seite und Cover (fünf Heldenstile, sieben Coverarten). Aufbau in vier Sekunden, jede Taste überspringt, R startet sofort neu.
+- **Comicregal.** `comicregal.js`, Collection → Comic shelf. Bis zu 60 Ausgaben im Browser (IndexedDB), Favoriten werden nie gelöscht. Rekordvergleich, Build, gleicher Seed, Bild speichern oder teilen.
+- **Karten je Held.** `quelle/infinity_helden.js`. Darin stehen Justins Karten: B1 bis B10 und P1 bis P10 (Report, Kapitel 7) sowie je acht für Ori und Chalk (Heldenblatt, Abschnitt 12), dazu eigene. Karten ändern die Wertetafel des Helden (`BALLAST`, `BONI`, `ORI`, `CHALK`) für die Dauer des Laufs, danach wird alles zurückgestellt. Neue Fähigkeiten hängen an Schaltern (`karte`), die ohne Karte 0 sind. Ein neuer Held in `TRIO` kann sofort starten und bekommt die allgemeinen Karten.
+- **Abweichung.** „Straßenkunst“ gab eine zusätzliche Zeichnung. Seit es keine Obergrenze mehr gibt, halten Zeichnungen damit 50 % länger.
+- **Parkour, Zug, HUD.** Schwebende Stadtteile und goldene Dimensionsringe (`fracturestuecke.js`), neuer Zug mit Gegenzügen, Abkoppeln und Fahrt durch den Riss, ab Ebene 6 The Impossible Line (`fracturezug.js`, `infinity_zug.js`). Vom Zug gefallene Roboter scheiden aus, Drohnen halten mit.
+- **Offen.** Helden-Echos und Instabilitätsstufen 0 bis 10 (von Justin angehalten), Button (noch nicht im Hauptstand), Balance der Heldenkarten: bisher spielten nur Automaten, langsamere Helden brauchen für den ersten Boss deutlich länger. Rückmeldung von Justin: [fracture-rueckmeldung.md](fracture-rueckmeldung.md).
 - **Obergrenzen.** Karten addieren sich, `GRENZE` und `GRENZEN` begrenzen die Summe. Der dauerhafte Spielstand bekommt nie mehr Schaden, nur Rekorde und Entdeckungen.
 - **Schwierigkeit.** Leben der Gegner höchstens das 2,4-Fache, Schaden 0,55 auf Ebene 1 bis höchstens 1,7. Tiefer kommen mehr Gegner statt zäherer.
 
@@ -219,7 +224,7 @@ Grundlage ist Justins Konzept in [hud.md](hud.md). Die Spielregeln sind unverän
 - Magnetisch ist jeder feste Kasten aus Stahl (Hochbahn, Stützen, Container). `magnet: true` oder `false` am Kasten geht vor. Die Kamera bleibt waagerecht.
 - Zurückgeholte Geräte behalten Restleben und Restzeit. Erst nach der Abklingzeit sind sie wieder voll.
 - Eigene Startwerte, noch nicht von Menschen ausbalanciert: Medi 20 s mit 11 Leben/s, Buddy 22 s, Bumper 40 s, Dome 9 s (mit Nägeln bis 13 s) und 260 Schild, Mech 12 s mit 400 Panzerung.
-- Für Infinity liegen die Werte der Karten P1 bis P10 als `boni` bereit (`keineBoni()` in `patch.js`). Die Karten selbst gibt es noch nicht, Infinity und Lockdown starten weiter mit Funke.
+- Für Infinity liegen die Werte der Karten P1 bis P10 als `boni` bereit (`keineBoni()` in `patch.js`). Die Karten stehen in `infinity_helden.js`.
 - Neu gestaltet nach Justins Stil-Urteil: Figur mit großem Werkzeugrucksack, Stickern und mattem, bemaltem Lack (54.000 Dreiecke), 15 Gesichter, Buddy (13.000), Medi (9.000), Schrott-Mech mit Taxianzeige und sichtbaren Modulen (69.000), Cockpit mit Monitor und drei Akkus als Restzeit (21.000), Kuppel innen fast durchsichtig.
 - Schwarzes Kuppelbild: Der alte Shader konnte eine negative Basis potenzieren, ein ungültiger Bildpunkt macht über das Leuchten das ganze Bild schwarz. Beides ist abgesichert. Das Bild selbst ließ sich im Software-Renderer nicht nachstellen, also auf echter Grafikkarte prüfen.
 - **Pausiert seit 30.12.2026** (Justin, zuerst Ori und Chalk). Nach dem Umbau liefen alle Tests und die Browserprobe in Brooklyn, noch nicht Lichthafen und das automatische Spiel.
@@ -264,7 +269,7 @@ Grundlage ist Justins Konzept in [hud.md](hud.md). Die Spielregeln sind unverän
 - Testzeile (nur mit `?probe=1`) unter dem Farbbalken: gemalt, erkannt, Zeit je Zeichnung. Verlangsamung beim Zeichnen gibt es absichtlich nicht.
 - Erkennung mit künstlich verwackelten Strichen, 500 je Form: bei stärkster Verzerrung Linie, Kreis, Stern 500, Dreieck 466. Mit echten Händen nicht gemessen. Wildes Gekritzel wird meist als Stern gelesen.
 - Eigene Startwerte (nicht aus der Vorgabe) sind in `CHALK` mit „eigen“ markiert, vor allem Reichweiten, Schaden beim Tod Markierter und Schaden des Radierers an Schilden.
-- Offen: Pfeil, Kreuz, Spirale, Rechteck, Infinity-Karten, Mission „Out of Line“, Heldenkombinationen, Slide an Wänden, Ton anhören, Balance, Bildrate auf echter Grafikkarte, Malen auf einem echten Handy.
+- Offen: Pfeil, Kreuz, Spirale, Rechteck, Mission „Out of Line“, Heldenkombinationen, Slide an Wänden, Ton anhören, Balance, Bildrate auf echter Grafikkarte, Malen auf einem echten Handy.
 ## Ori (Justins Konzept vom 30.12.2026, Bild `doku/bilder/helden/ori-konzept.jpg`)
 
 **Umgesetzter Stand · 30.12.2026.** Allein spielbar mit allen Fähigkeiten (`?stadt=brooklyn&held=ori` oder Heldenwahl). Regeln und alle Zahlen in `quelle/ori.js` (`ORI`), Einbau `orispiel.js`, Bild `oribild.js`, gefaltete Formen und Stoffe `oripapier.js`. Tests: `tests/ori.test.mjs`, im Browser `node tests/ori_browser.mjs` (`BILDER=1` legt Bilder ab). Figur und Hände: `werkzeuge/blender/held_ori.py`, `held_ori_hand.py`; Körper aus MakeHuman-Daten (CC0), Pfad über `KOERPER_DATEN`.
@@ -278,4 +283,4 @@ Grundlage ist Justins Konzept in [hud.md](hud.md). Die Spielregeln sind unverän
 - Kamera beim Flug hinter dem Papierflieger, in den Einstellungen auf Ego umstellbar. In engen Lücken bleibt Ori geduckt, bis über ihm Platz ist.
 - Zierkraniche um den Drachen: 24 (niedrig) bis 120 (hoch). Treffer und Drache sind auf jeder Stufe gleich.
 - `modelle.js` übernimmt jetzt Shape Keys (Handhaltungen). `gefecht.lockt` ist ein allgemeines, bewegliches Scheinziel.
-- Offen: Mission „A Thousand Wishes“ mit THE UNFOLDED, acht Infinity-Karten, Kombinationen mit anderen Helden und Dialoge, Mantel löst sich bei Tempo auf (nur von außen sichtbar), Kampfpose im Menü, eigene Stimme (bisher Textzeilen), Bildrate auf echter Grafikkarte, Balance und Klang.
+- Offen: Mission „A Thousand Wishes“ mit THE UNFOLDED, Kombinationen mit anderen Helden und Dialoge, Mantel löst sich bei Tempo auf (nur von außen sichtbar), Kampfpose im Menü, eigene Stimme (bisher Textzeilen), Bildrate auf echter Grafikkarte, Balance und Klang.

@@ -196,7 +196,7 @@ export class Menue {
 
   // titel, wort: Infinity can end with 'Extracted' and counts levels
   ende(d) {
-    $('m-ende').classList.toggle('comic', !!d.comic); this.el.classList.toggle('mit-comic', !!d.comic); $('z-comic').innerHTML = d.comic || ''; this.endeSeit = performance.now();
+    $('m-ende').classList.toggle('comic', !!d.ausgabe); this.el.classList.toggle('mit-comic', !!d.ausgabe); if (d.ausgabe && this.comic) this.comic(d.ausgabe); this.endeSeit = performance.now();
     const wort = d.wort || 'Wave';
     $('ende-titel').textContent = d.titel || 'Fallen'; $('z-wort').textContent = wort;
     $('z-welle').textContent = d.welle; $('z-punkte').textContent = d.punkte.toLocaleString('en-US'); $('z-roboter').textContent = d.roboter;
