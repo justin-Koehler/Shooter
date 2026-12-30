@@ -31,13 +31,15 @@ export const ANSICHTEN = {
   riss: { von: [31.2, 1.5, 36.4], nach: [28.7, 2.6, 41], fov: 62 },
 };
 for (const [n, f] of Object.entries(FIGUREN)) { const w = f.dreh * G, h = f.hoch; ANSICHTEN[n] = { von: [f.p[0] + Math.sin(w - 0.3) * h * 1.75, BODEN + h * 0.62, f.p[1] + Math.cos(w - 0.3) * h * 1.75], nach: [f.p[0], BODEN + h * 0.52, f.p[1]], fov: 42, weich: 0.3 }; }
+ANSICHTEN.ori.von = [32.9, BODEN + 1.2, 32.2]; Object.assign(ANSICHTEN.drifter, { nach: [29.5, 1.75, 38.9], fov: 58 });
 export const LICHTER = ['sonne', 'schatten', 'riss'];
 
 export class Referenz {
-  constructor(scene, daten, { sonne, axt = null }) {
-    Object.assign(this, { daten, sonne, axt, t: 0, ansicht: 'alle', licht: 'sonne', dreh: 0, kipp: 0, nah: 0, bereit: false, figuren: {}, stoffe: {}, ansichten: ANSICHTEN });
+  constructor(scene, daten, { sonne, axt = null, hole = null }) {
+    Object.assign(this, { daten, sonne, axt, hole, t: 0, ansicht: 'alle', licht: 'sonne', dreh: 0, kipp: 0, nah: 0, bereit: false, figuren: {}, stoffe: {}, ansichten: ANSICHTEN });
     const g = this.gruppe = new THREE.Group(); g.name = 'referenz'; scene.add(g);
     this.riss = new Papierriss(); this.riss.netz.position.set(...RISS_ORT.p); this.riss.netz.rotation.y = RISS_ORT.dreh * G; g.add(this.riss.netz);
+    this.glut = new THREE.PointLight(0xa24bff, 0, 16, 1.4); this.glut.position.set(30.2, 2.6, 38.2); this.glut2 = new THREE.PointLight(0xff4fc0, 0, 12, 1.6); this.glut2.position.set(31.6, 1.2, 33.0); g.add(this.glut, this.glut2);   // the rift as the only lamp
     this.schwarz = new THREE.MeshBasicMaterial({ color: 0x050409 });
     this.fertig = this._lade();
   }
@@ -46,10 +48,10 @@ export class Referenz {
     if (art === 'display') return (this.stoffe[art] = (this.gesicht = new Display(THREE)).stoff);
     if (/^(leucht|licht|glimm)/.test(art)) return (this.stoffe[art] = new THREE.MeshBasicMaterial({ vertexColors: true }));
     const w = { scheibe: [0.1, 0.2], lack: [0.32, 0.1], panzer: [0.42, 0.15], metall: [0.3, 0.75], chrom: [0.15, 0.9], glas: [0.08, 0.2], gummi: [0.8, 0], stoff: [0.9, 0], matt: [0.85, 0] }[art.split('_')[0]] || [0.6, 0.05];
-    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: w[0], metalness: w[1] }); m.defines.COMIC_FIGUR = 1; m.defines.COMIC_GLATT = 1; return (this.stoffe[art] = m);
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: w[0], metalness: w[1] }); m.defines.COMIC_FIGUR = 1; m.defines.COMIC_GLATT = 1; if (art === 'bild') { m.color.setRGB(1.0, 0.95, 0.86); m.defines.COMIC_BUEHNE = 0.74; } return (this.stoffe[art] = m);
   }
   async _lade() {
-    const D = this.daten, M = D.helden ? await ladeGlb(D.helden) : {}; if (D.ori) M.held_ori = (await ladeGlb(D.ori)).held_ori; if (D.patch) M.held_patch = (await ladeGlb(D.patch)).held_patch; M.held_chalk = chalkModell();
+    const D = this.daten, M = D.helden ? await ladeGlb(D.helden) : {}; const ori = this.hole && await this.hole('ori'); if (ori) M.held_ori = (await ladeGlb(ori)).held_ori; if (D.patch) M.held_patch = (await ladeGlb(D.patch)).held_patch; M.held_chalk = chalkModell();
     for (const [n, f] of Object.entries(FIGUREN)) {
       if (!f.gegner && !M['held_' + n]) continue;
       const o = f.gegner ? aegisFigur(n) : alsObjekt(M['held_' + n], (a) => this._stoff(a)), w = f.dreh * G;
@@ -74,6 +76,7 @@ export class Referenz {
     let i = 0; for (const [n, o] of Object.entries(this.figuren)) {
       const f = FIGUREN[n], ph = i++ * 1.7;
       if (f.gegner) { o.position.y = BODEN; o.userData.pose(o.userData.g, { feuer: 0, a: {} }, dt || 0.016); continue; }
+      if (o.leben) { o.leben.schritt(dt || 0.016, { menue: false, tempo: 0, luft: false }); continue; }   // painted figures move themselves
       const T = o.teil, d = (k, x, y = 0, z = 0) => { if (T[k]) T[k].quaternion.multiply(_q.setFromEuler(_e.set(x, y, z))); };
       for (const k in T) { T[k].position.copy(T[k].userData.p0); T[k].quaternion.copy(T[k].userData.q0); }
       for (const [k, w] of Object.entries(f.pose || {})) d(k, ...w);
@@ -82,7 +85,7 @@ export class Referenz {
     if (this.gesicht) this.gesicht.zeige(FIGUREN.patch.gesicht, t, dt);
     SKIZZE.x = RISS_ORT.p[0]; SKIZZE.y = RISS_ORT.p[1]; SKIZZE.z = RISS_ORT.p[2]; SKIZZE.w = RISS_ORT.skizze + 0.12 * Math.sin(t * 0.6); SKIZZEZEIT.value = t; this.riss.schritt(t);
     // light: the city's own sun; "schatten" and "riss" show the figures without it
-    if (himmel.licht) himmel.licht[0] = this.licht === 'sonne' ? 1 : 0.07;
+    if (himmel.licht) himmel.licht[0] = this.licht === 'sonne' ? 1 : 0.07; const gl = this.licht === 'riss' ? 1 : 0; this.glut.intensity = gl * (46 + 6 * Math.sin(t * 2.3)); this.glut2.intensity = gl * 9;
     for (const [s, o] of this.schatten) { s.netz.visible = this.licht === 'sonne'; if (s.netz.visible) s.schritt(renderer, o, BODEN, this.sonne); }
   }
   kamera(k) {

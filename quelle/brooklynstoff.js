@@ -166,7 +166,13 @@ export function grundStoff() {
           a *= 1.0 - 0.42 * smoothstep( 0.13 + aa, 0.1, sp ) * ( 1.0 - 0.6 * smoothstep( 0.03, 0.015, sp ) ) * smoothstep( l, l - 2.0, abs( f.y ) ) * smoothstep( 0.3, 0.5, rz( vec2( f.x * 9.0, q.y * 0.9 ) ) ); }
         return a;
       }
-      float riss( vec2 p ) { p += ( vec2( hz( floor( p * 3.1 ) ), hz( floor( p * 3.1 ) + 5.0 ) ) - 0.5 ) * 0.09 + ( vec2( rz( p * 4.0 ), rz( p * 4.0 + 3.0 ) ) - 0.5 ) * 0.3; p += ( vec2( rz( p * 0.9 ), rz( p * 0.9 + 9.0 ) ) - 0.5 ) * 1.6; float a = abs( rz( p * 0.23 + 4.0 ) - 0.5 ); return smoothstep( 0.0045, 0.0, a ) * step( 0.52, rz( p * 0.11 + 20.0 ) ); }`)
+      float riss( vec2 p ) { p += ( vec2( hz( floor( p * 3.1 ) ), hz( floor( p * 3.1 ) + 5.0 ) ) - 0.5 ) * 0.09 + ( vec2( rz( p * 4.0 ), rz( p * 4.0 + 3.0 ) ) - 0.5 ) * 0.3; p += ( vec2( rz( p * 0.9 ), rz( p * 0.9 + 9.0 ) ) - 0.5 ) * 1.6; float a = abs( rz( p * 0.23 + 4.0 ) - 0.5 ); return smoothstep( 0.0045, 0.0, a ) * step( 0.52, rz( p * 0.11 + 20.0 ) ); }
+      // concrete under the brush: strokes along the slab, slabs cast later in another grey, rain marks, cracks with a light lip
+      vec3 beton( vec3 c, vec2 q, float h, float neu, float hs, float mittel, float nah ) {
+        c *= 0.93 + 0.13 * smoothstep( 0.4, 0.58, rz( vec2( q.x * 1.3, q.y * 7.0 ) + h * 30.0 ) ); c = mix( c, c * vec3( 0.8, 0.85, 0.95 ), step( 0.86, neu ) );
+        float fl = rz( q * 0.42 + 70.0 ) + 0.16 * mittel; c = mix( c, c * vec3( 0.76, 0.74, 0.86 ), 0.8 * smoothstep( 0.66, 0.675, fl ) ); c = mix( c, c * vec3( 1.1, 1.07, 1.0 ), smoothstep( 0.35, 0.34, fl ) );
+        float an = step( 0.45, hs ), rs = riss( q * 1.6 + 5.0 ) * an; return c * ( 1.0 - 0.5 * rs ) * ( 1.0 + 0.22 * riss( q * 1.6 + 5.015 ) * an * ( 1.0 - rs ) * nah );
+      }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       int stoff = int( vStoff + 0.5 ); float nassen = 0.0, ufer = 0.0, glatt = 0.0; vec3 risslicht = vec3( 0.0 );
       { vec2 q = vWP.xz; vec3 c = diffuseColor.rgb; float gross = rz( q * 0.13 ), mittel = rz( q * 0.7 + 7.0 ), fein = rz( q * 9.0 ), nah = clamp( 1.0 - fwidth( q.x ) * 14.0, 0.0, 1.0 );
@@ -215,10 +221,7 @@ export function grundStoff() {
             c *= 1.0 + dot( f - 0.5, vec2( hs, h ) - 0.5 ) * ( hs > 0.7 ? 0.62 : 0.26 );   // every slab lies a little tilted: painted light runs across it
             c = mix( c, c * vec3( 0.55, 0.5, 0.62 ), bruch * smoothstep( 0.03, 0.0, abs( f.x * g.x + f.y * g.y * 0.8 - 0.55 - 0.16 * rz( q * 5.0 ) ) ) );   // broken corner
             c *= 1.0 - 0.45 * fleck( q, 1.1, 0.032, 0.0 ) * nah; c *= 1.0 - 0.1 * smoothstep( 0.6, 0.63, rz( q * 0.9 + 40.0 ) * 0.75 + fein * 0.25 );   // gum, stains
-            // concrete under the brush: strokes along the slab, slabs cast later in another grey, rain marks, cracks with a light lip, dirt and moss along the joints
-            float st = rz( vec2( q.x * 1.3, q.y * 7.0 ) + h * 30.0 ); c *= 0.93 + 0.13 * smoothstep( 0.4, 0.58, st ); float neu = step( 0.86, hz( id + 37.0 ) ); c = mix( c, c * vec3( 0.8, 0.85, 0.95 ), neu );
-            float fl = rz( q * 0.42 + 70.0 ) + 0.16 * mittel; c = mix( c, c * vec3( 0.76, 0.74, 0.86 ), 0.8 * smoothstep( 0.66, 0.675, fl ) ); c = mix( c, c * vec3( 1.1, 1.07, 1.0 ), smoothstep( 0.35, 0.34, fl ) );
-            float rs = riss( q * 1.6 + 5.0 ) * step( 0.45, hs ); c *= 1.0 - 0.5 * rs; c *= 1.0 + 0.22 * riss( q * 1.6 + 5.015 ) * step( 0.45, hs ) * ( 1.0 - rs ) * nah;
+            c = beton( c, q, h, hz( id + 37.0 ), hs, mittel, nah );
             float rd = smoothstep( 0.17, 0.05, d + 0.22 * ( rz( q * 3.1 + 15.0 ) - 0.3 ) ); c = mix( c, c * mix( vec3( 0.72, 0.66, 0.74 ), vec3( 0.62, 0.74, 0.5 ), step( 0.66, rz( q * 0.31 + 44.0 ) ) ), 0.75 * rd * nah );
             c *= 1.0 + 0.2 * nah * smoothstep( 0.075, 0.05, d ) * ( step( f.x * g.x, 0.09 ) + step( f.y * g.y, 0.09 ) ) * step( 0.35, rz( q * 2.7 + 8.0 ) );   // painted light on the rims that look at the sun
           }
@@ -228,7 +231,7 @@ export function grundStoff() {
           vec2 t = w < 0.2 ? vec2( 1.0 ) : w < 0.45 ? vec2( 2.0, 1.0 ) : w < 0.62 ? vec2( 1.0, 2.0 ) : w < 0.86 ? vec2( 2.0 ) : vec2( 3.0, 2.0 ); f *= t; id += floor( f ) * 0.31; f = fract( f ); vec2 g = z / t; float d = platte( f, g, 0.09 ), h = hz( id );
           float fern = clamp( fwidth( q.x ) * 5.0, 0.0, 1.0 ); vec3 stein = c * ( h > 0.84 ? 1.1 : h < 0.16 ? 0.84 : h < 0.4 ? 0.94 : 1.0 ) * mix( vec3( 1.0 ), vec3( 0.96, 0.98, 1.06 ), step( 0.7, hz( id + 3.0 ) ) );
           stein *= 1.0 + 0.12 * smoothstep( 0.075, 0.045, d ) * step( 0.4, f.y ) - 0.1 * smoothstep( 0.075, 0.045, d ) * step( f.y, 0.4 ); stein *= 1.0 - 0.3 * fleck( q, 1.1, 0.03, 4.0 ) * nah - 0.09 * smoothstep( 0.6, 0.63, rz( q * 0.8 + 60.0 ) * 0.75 + fein * 0.25 );
-          stein = mix( stein, stein * 0.6, riss( q * 1.4 + 13.0 ) * 0.7 );
+          stein = beton( stein, q, h, hz( id + 37.0 ), hz( id + 17.0 ), mittel, nah );
           cNaht = ( 1.0 - smoothstep( 0.014, 0.036, d ) ) * ( 1.0 - fern ); c = mix( mix( c * vec3( 0.55, 0.5, 0.66 ), stein, smoothstep( 0.014, 0.036, d ) ), stein * 0.96, fern ) * mix( 0.95, 1.05, ton );
           nassen = smoothstep( 0.72, 0.74, gross ) * uNass;
         } else if ( stoff != 14 ) c *= mix( 0.85, 1.12, ton );

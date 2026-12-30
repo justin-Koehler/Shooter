@@ -29,7 +29,7 @@ vec4 cSkizze( vec3 o, vec3 n, vec3 f, float l, float s, float weit ) {
 	float d = distance( o, uSkizze.xyz ), rau = ( cRausch( o.xy * 0.9 + o.z * 0.7 ) - 0.5 ) * 1.5 + ( cRausch( o.xy * 3.4 + o.z * 2.9 ) - 0.5 ) * 0.55 + ( cRausch( p * 31.0 ) - 0.5 ) * 0.07;
 	float k = uSkizze.w - d + rau * min( uSkizze.w, 2.6 ) * 0.42;   // metres inside the torn edge
 	if ( k < -0.16 ) return vec4( 0.0 );
-	float hell = s * 0.36 * ( 0.42 + 0.58 * l );
+	vec3 hell = 0.36 * max( s * ( 0.42 + 0.58 * l ), 1.05 ) * mix( vec3( 0.86, 0.74, 1.4 ), vec3( 1.0 ), smoothstep( 0.0, 0.5, l * min( s, 1.0 ) ) );   // paper stays paper in the shade, only cooler
 	if ( k < 0.0 ) return k > -0.055 ? vec4( mix( vec3( 1.9, 1.15, 0.3 ), vec3( 1.7, 0.6, 0.06 ), - k / 0.055 ), 1.0 ) : vec4( vec3( 0.1, 0.04, 0.16 ) * hell, 0.75 * smoothstep( -0.16, -0.05, k ) );   // burning gold edge, shade of the lifted paint
 	vec3 papier = vec3( 1.0, 0.84, 0.64 ) * ( 0.94 + 0.1 * cRausch( p * 9.0 ) + 0.05 * cHasch( floor( p * 90.0 ) ) );
 	if ( k < 0.075 ) return vec4( papier * hell * 1.35, 1.0 );   // white core of the torn paper

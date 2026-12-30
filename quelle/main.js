@@ -1057,7 +1057,7 @@ async function start() {
   const lohnbild = spiel.lohnbild = new Lohnbild(), sprays = new Sprays(scene, raum), stadtStoffe = new Set(Object.values(M)), geteilt = (m) => stadtStoffe.has(m) || Object.values(figurStoffe).includes(m); lohnbild.setze(schw.look);
   spiel.maleWaffe = () => lohnbild.nimm(schuss.halter, geteilt); if (buehne) buehne.maler = (f) => lohnbild.nimm(f, null, true);
   // ?modus=referenz: the reference scene of the look, all figures under one light (referenz.js); it lives in the menu, which stays hidden
-  const referenz = brooklyn && url.get('modus') === 'referenz' ? new Referenz(scene, MODELLDATEN, { sonne: himmel.dir }) : null; spiel.referenz = referenz;
+  const referenz = brooklyn && url.get('modus') === 'referenz' ? new Referenz(scene, MODELLDATEN, { sonne: himmel.dir, hole: spaeter }) : null; spiel.referenz = referenz;
   if (referenz) {
     document.body.classList.add('referenz'); let x0 = null, y0 = 0;
     addEventListener('keydown', (e) => referenz.taste(e.key.toLowerCase())); addEventListener('pointerdown', (e) => { x0 = e.clientX; y0 = e.clientY; }); addEventListener('pointerup', () => { x0 = null; });
