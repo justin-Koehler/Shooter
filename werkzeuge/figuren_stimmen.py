@@ -39,6 +39,7 @@ ROLLEN = {
     'junge':    ('A seven year old American boy. High, honest, brave voice.', NAH),
     'sal':      ('A seventy year old Italian American man from Brooklyn, a street musician. Raspy, slow, warm, amused.', NAH),
     'lindgren': ('A Swedish scientist, a woman in her sixties, speaking English with a light Swedish accent. Curious, dry, delighted.', NAH),
+    'relief':   ('A friendly synthetic helper robot voice, male, soft, warm and smooth like a corporate hotline, unnaturally calm.', NAH + ',aecho=0.8:0.6:7:0.35'),
 }
 PROBE = 'Listen to me. The street is not safe any more, so we go now, together, and nobody stays behind.'
 
