@@ -17,6 +17,8 @@ const FIGUREN = {
   funke_tafel: { id: 'funke', dreh: 0.38, hoch: 0.75, blick: 1.16, weit: 2.5, fov: 40, pose: { rumpf: [0.02, 0.1, -0.04], kopf: [0.02, -0.28, 0.05], arm_l: [0.05, 0, 0.05] } },
   ballast_tafel: { id: 'ballast', dreh: 0.12, hoch: 0.8, blick: 1.3, weit: 3.1, fov: 42, geste: ['auftritt', 3.1] },
   patch_tafel: { id: 'patch', dreh: 0.3, hoch: 0.42, blick: 0.72, weit: 1.95, fov: 42, gesicht: 'freude', pose: { rumpf: [0, 0.1, 0.07], kopf: [-0.04, -0.2, 0.12], arm_l: [-0.5, 0.2, 2.35], arm_r: [-0.7, 0, -0.1], bein_r: [-0.1, 0, -0.06] } },
+  ori_tafel: { id: 'ori', dreh: 0.35, hoch: 0.72, blick: 1.12, weit: 2.5, fov: 40 },
+  chalk_tafel: { id: 'chalk', dreh: 0.3, hoch: 0.72, blick: 1.08, weit: 2.5, fov: 40 },
   funke_ruecken: { id: 'funke', dreh: 2.75, hoch: 0.4, blick: 1.15, weit: 3.1, fov: 40, pose: { kopf: [-0.26, 0.3, 0], rumpf: [-0.04, 0.1, 0] } },
   ballast_ruecken: { id: 'ballast', dreh: -2.7, hoch: 0.4, blick: 1.3, weit: 3.6, fov: 42, pose: { kopf: [-0.3, -0.2, 0] } },
   patch_ruecken: { id: 'patch', dreh: 2.5, hoch: 0.3, blick: 0.72, weit: 2.4, fov: 40, pose: { kopf: [-0.3, 0.2, 0.05], arm_l: [-0.4, 0, 2.5] } },
@@ -28,7 +30,7 @@ const FIGUREN = {
 };
 // places. p: camera, az/nick: where it looks (180 = down the street), fov; himmel: phase; b, h: size; menue: a hero's own scene without him
 const ORTE = {
-  funke: { menue: 'funke', b: 760, h: 1000 }, ballast: { menue: 'ballast', b: 760, h: 1000 }, patch: { menue: 'patch', b: 760, h: 1000 },
+  funke: { menue: 'funke', b: 760, h: 1000 }, ballast: { menue: 'ballast', b: 760, h: 1000 }, patch: { menue: 'patch', b: 760, h: 1000 }, ori: { menue: 'ori', b: 760, h: 1000 }, chalk: { menue: 'chalk', b: 760, h: 1000 },
   story: { p: [1.4, 1.1, 62], az: 173, nick: 17, fov: 72, himmel: 'finale', b: 720, h: 980 },
   frei: { p: [21, 13.6, -1.5], az: 203, nick: -5, fov: 70, himmel: 'fulton', b: 720, h: 980 },
   infinity: { p: [1, 5, 60], az: 172, nick: 8, fov: 62, himmel: 'eskalation', b: 720, h: 720 }, infinity2: { p: [41, 3, 33], az: 331, nick: 6, fov: 70, himmel: 'fulton', b: 720, h: 720 }, infinity3: { p: [13, 13.5, 40], az: 196, nick: -10, fov: 66, himmel: 'vorfinale', b: 720, h: 720 },
