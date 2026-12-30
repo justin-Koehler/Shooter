@@ -873,7 +873,7 @@ async function start() {
         klang.schwung(false); continue;
       }
       const A = AXT[e.art], f = (e.doppelt ? 2 : 1) * (e.mal || 1) * (1 + AXT.glut.mehr * axtGlut);
-      klang.schwung(e.art === 'schwer');
+      klang.schwung(e.art === 'schwer'); bild.hieb(e.art === 'schwer' ? 0 : e.kette % 2 ? -0.5 : 0.5);
       if (e.kette === 2) { anzeige.hinweis('CHAIN FINISHER', 0.7); spieler.beben = Math.min(1.6, spieler.beben + 0.5); haltBild = Math.max(haltBild, 0.07); }
       if (e.art === 'leicht') {
         const schon = new Set();
@@ -1463,7 +1463,7 @@ async function start() {
         const g = fz; _o.set(g.k.x, g.k.y + (g.a.h || 1.6) * 0.6, g.k.z);
         g.ruestung = 0; gefecht.schlacht.treffe(g, (g.leben + 1) * 4, false, true, 6);
         gefecht.bild.knall.zeige(_o.x, _o.y, _o.z, g.art === 'brecher' ? 1.8 : 1.1, 1.1); qualm.knall(_o, 0.8);
-        schuss.funkenWurf(_o, { x: 0, y: 1, z: 0 }, 60, [1.0, 0.6, 0.2], 16); schuss.schlag = 1;
+        schuss.funkenWurf(_o, { x: 0, y: 1, z: 0 }, 60, [1.0, 0.6, 0.2], 16); schuss.schlag = 1; bild.schlag();
         klang.blech(0, true); klang.explosion(0.4, 1.4);
         zeitlupe = Math.max(zeitlupe, FINISHER.zeitlupe); haltBild = Math.max(haltBild, 0.08); spieler.beben = Math.min(2, spieler.beben + 0.9);
         stimme.sag(H, finisherSpruch(H, finZahl), 'leise'); anzeige.hinweis(finisherSpruch(H, finZahl++), 1.4);
@@ -1531,7 +1531,7 @@ async function start() {
             schuss.funkenWurf(_o, { x: 0, y: 1, z: 0 }, Math.round(30 * gross), [1.0, 0.55, 0.15], 12 + 4 * gross);
             if (gross >= 1) { gefecht.bild.knall.zeige(_o.x, _o.y, _o.z, 0.75 * gross, 0.8 + 0.15 * gross); qualm.knall(_o, 0.5 * gross); }   // fireball, light flash, smoke
             klang.explosion(w / 18, 0.8 * gross);
-            if (w < 40) { spieler.beben = Math.min(2, spieler.beben + 0.35 * gross * (1 - w / 40)); haltBild = Math.max(haltBild, gross >= 1 ? 0.045 : 0.02); } }
+            if (w < 40) { spieler.beben = Math.min(2, spieler.beben + 0.35 * gross * (1 - w / 40)); haltBild = Math.max(haltBild, gross >= 1 ? 0.045 : 0.02); if (gross >= 1.8) bild.schlag(); } }
           // Funke: every robot that falls charges the flamethrower (slowly – it should stay something special)
 
           if (Math.hypot(e.g.k.x - spieler.k.x, e.g.k.z - spieler.k.z) < GEFUEHL.nah && !held.tot) {   // Bibel: vorwärts statt Deckung – der Kern gibt etwas zurück
@@ -1745,6 +1745,11 @@ async function start() {
       so.x = _sonne.x * 0.5 + 0.5; so.y = _sonne.y * 0.5 + 0.5;
       so.stark = (zt.strahlen || 0) * (1 - 0.9 * wetter.regen) * Math.max(0, Math.min(1, (vorn - 0.05) * 3)) * Math.max(0, Math.min(1, (1.6 - rand) * 1.5));
       so.farbe = so.farbe || new THREE.Color(); so.farbe.set(zt.sonne);
+      // comic effects (bild.js): colour split around the rift, speed lines when dashing or charging
+      const ri = bild.wirkung.riss; _sonne.copy(riss.dir).multiplyScalar(2000).add(kamera.position).project(kamera);
+      ri.x = _sonne.x * 0.5 + 0.5; ri.y = _sonne.y * 0.5 + 0.5; ri.stark = riss.netz.visible && _blick.dot(riss.dir) > 0.1 ? 1 : 0;
+      bild.blitze = !!spieler.wackeln;
+      bild.wirkung.tempo = imMenue || lauf.pause ? 0 : Math.max(spieler.dash > 0 ? 1 : 0, Math.min(1, Math.max(0, (spieler.tempo - 10) / 6)));
     }
     // co-op host: the partner is a target for the robots; snapshots go out ~15 times a second
     const wirtLaeuft = koop.wirt() && !imMenue;

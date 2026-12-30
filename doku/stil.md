@@ -1,6 +1,7 @@
 # PANTHEON · Stilregeln
 
-Ziel: jedes Bild soll neben [dem Zielbild](bilder/pantheon-brooklyn-zielbild.jpg) bestehen. Kurz: warme Backsteinstraße, kühle Schatten, cremeweiße Technik, ein goldener Riss im blauen Himmel.
+Ziel: ein spielbarer Comic. **55 % Overwatch** (Formen, Materialien, Licht), **30 % Spider-Verse** (Farbe, Shader, Effekte), **15 % Valorant** (Klarheit).
+Aufbau und Stimmung kommen vom [Zielbild](bilder/pantheon-brooklyn-zielbild.jpg), die Farben sind kühler und kräftiger als dort. Kein vereinfachter Realismus.
 Die Farbwerte stehen als Code in `quelle/stil.js`. Bitte von dort einbinden, nicht abschreiben.
 
 ## Farben und wofür sie stehen
@@ -12,7 +13,8 @@ Die Farbwerte stehen als Code in `quelle/stil.js`. Bitte von dort einbinden, nic
 | Mint | `#4ff0b4` | Heilung und Verbündete (Doppelpfeil über dem Kopf, Pluszeichen) |
 | Feuerorange | `#ff7a1f` | Funke: Glut, Axt, Ärmel, Mündungsfeuer |
 | Rot | `#ff3b30` | Gegner: Visier, Zielstrahl, Schaden. Sonst sparsam (Markisen, Schilder) |
-| Violett | `#5b2a8c` | Hollow |
+| Magenta, Violett | `#ff2fa0`, `#5b2a8c` | Anomalien (zusammen mit Gold) und Hollow |
+| Tinte | `#101a3c` | Konturen und Schatten in Effekten. Nie reines Schwarz |
 | Creme | `#e9dfc9` | Heldentechnik: Gewehr, Geräte |
 | Panzerweiß | `#e6e8ea` | AEGIS |
 | Nacht | `#0d1420` | Grund der Menüs, dunkle Teile |
@@ -21,27 +23,48 @@ Die Farbwerte stehen als Code in `quelle/stil.js`. Bitte von dort einbinden, nic
 
 | Teil | Farbe | Rauheit / Metall |
 |---|---|---|
-| Backstein | `#a8492f` bis `#c4643f`, Fugen heller | 0,9 / 0 |
-| Hochbahn, Geländer | `#2f5a4a`, Rost `#8a4a2c` an Kanten | 0,6 / 0,3 |
-| Asphalt | `#4a4c55`, warm im Licht, nie rein blau | 0,95 / 0 |
-| Gehweg, Sturz, Sims | `#c9b79c` | 0,9 / 0 |
-| Laub | `#d9a528` bis `#f0c83c` | 0,9 / 0 |
+| Backstein | Koralle `#f08a62`, `#d9583f`, Terrakotta `#c4452f`; je Haus ein Ton, Fugen kaum sichtbar | 0,9 / 0 |
+| Hochbahn, Geländer | Petrol `#146a78`, wenig Rost an Kanten | 0,6 / 0,3 |
+| Asphalt | kühles Blaugrau `#5a6478` | 0,95 / 0 |
+| Gehweg, Sturz, Sims | hell und kühl `#d8d2cc` | 0,9 / 0 |
+| Laub | Gold `#f2a51e` bis `#ffd23c`, dazu kräftiges Grün `#3f9e3c`; große Blattgruppen | 0,9 / 0 |
 | Taxi | `#f5b31c` | 0,35 / 0,1 |
 | Heldenmetall | Creme und `#2a2d33` | 0,5 / 0,2 |
 
 - Große Flächen haben einen sanften Verlauf (unten dunkler und wärmer) statt Rauschen. Kanten bekommen eine helle Fase.
 - Je Figur höchstens zwei Hauptfarben und eine Leuchtfarbe. Die Silhouette muss auf 40 m lesbar sein.
 
-## Licht
+- Texturen: große ruhige Farbflächen, vereinfachte Ziegel, Abnutzung an den Kanten. Kein Rauschen, nichts Fotografisches.
 
-- Standard ist der späte Nachmittag: Sonne 25 bis 30 Grad hoch, warm (`#ffd2a0`), lange Schatten quer über die Straße.
-- Schatten sind blauviolett (`#5a62a0` als Himmelslicht), aber nie schwarz und nie knallblau.
-- Himmel oben `#2f78d8`, am Horizont `#f6cfae`. Dunst warm und dünn, damit die Ferne heller wird.
-- Leuchten (Werte über 1) nur für Aether, Energie, Visiere, Lampen und Feuer.
+## Licht und Schattierung
+
+- Sonne warm golden (`#ffc56a`), 25 bis 30 Grad hoch. Himmel oben `#1290e6`, am Horizont hellcyan `#9fe0f5`. Dunst dünn und bläulich, damit die Ferne klar bleibt.
+- `quelle/comic.js` zeichnet jedes beleuchtete Material (Standard, Physical, Lambert) von selbst im Comic-Look, auch Eckpunktfarben ohne Textur. Es ist nichts einzubauen:
+  - Licht in drei Stufen plus Schatten, jede Kante kurz und weich.
+  - Schatten werden blauviolett. Farben deshalb **im Licht** wählen und den Schatten nicht selbst blau malen.
+  - Warme Lichtkante an runden Formen, im Schatten kühl blau. Flache Wände bekommen keine: Fasen und Rundungen machen den Unterschied.
+  - Rasterpunkte am Übergang zum Schatten, Schraffur im tiefen Schatten, beides nur bis etwa 45 m.
+- Ausnahmen je Material: `material.defines.COMIC_GLATT = 1` (bei Lambert vorher `material.defines = {}`) lässt Raster und Schraffur weg (Gesichter, Schilder, kleine Teile).
+- Konturen (`quelle/bild.js`) entstehen aus der Bildtiefe, also ohne zweites Zeichnen: Umrisse kräftig, Kanten dünn und nur nah. In der Stufe „niedrig“ gibt es keine.
+- Leuchten (Bloom) erst ab Helligkeit 1,25: nur Aether, Energie, Visiere, Lampen und Feuer.
+- Vergleich: `?comic=0` zeigt das Spiel ohne Comic-Code.
+
+## Comic-Effekte
+
+Gezielt, nie dauernd. „Screen shake & flashes: off“ schaltet die Trefferbilder ab.
+
+| Effekt | Wann | Aufruf |
+|---|---|---|
+| Trefferbild (Tinte, Gold, Papier; etwa 3 Bilder, höchstens eins pro Sekunde) | Finisher, große Gegner fallen, Ultimate | `bild.schlag()` |
+| Wischbogen | Hieb im Nahkampf | `bild.hieb(neigung)`, Neigung im Bogenmaß, Vorzeichen = Seite |
+| Tempolinien | Dash, Rutschen, sehr schnelle Bewegung | von selbst über `bild.wirkung.tempo` (0 bis 1) |
+| Farbversatz | am Riss und bei Treffern | von selbst über `bild.wirkung.riss` und `.treffer` |
+
+Zum Ansehen hält `?fx=schlag`, `?fx=tempo` oder `?fx=hieb` den Effekt fest.
 
 ## Goldrisse
 
-- Verästelte, spitz auslaufende Linien mit weißgoldenem Kern und weichem Hof. Sie pulsieren langsam (etwa 6 s) und blinken nie.
+- Wenige kräftige, spitz auslaufende Linien mit weißgoldenem Kern und weichem Hof. Sie pulsieren langsam (etwa 6 s) und blinken nie.
 - Ein großer Riss am Himmel je Ort. In Wänden und Straße nur an Stellen, die zur Geschichte gehören.
 - Bei aktiver Ultimate laufen sie auch über Waffe und Arme.
 
