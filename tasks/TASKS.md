@@ -145,6 +145,7 @@ Die Reihenfolge ist unser Vorschlag.
 | 1 | P1 | Verkehr mit Ampeln und Hochbahn zum Mitfahren nach `main` | läuft, in Prüfung |
 | 1a | P1 | [PAN-021 Zivilisten und Rettung](backlog/PAN-021-rettungssystem.md): Verhalten zuerst, Rest mit Figuren, Gameplay, Stadt | läuft |
 | 2 | P1 | Neue Bewohner nach [Bewohnerprofilen](../doku/world/BEWOHNER.md): erst Baukasten, Captain Ruiz und fünf bis sechs Menschen am Block Grand Avenue. Noch kein Modell und kein Code | bereit |
+| 2 | P1 | Neue Bewohner nach [Bewohnerprofilen](../doku/world/BEWOHNER.md): erst Baukasten, Captain Ruiz und fünf bis sechs Menschen am Block Grand Avenue. Captain Ruiz ist fertig ([Station 9](../doku/characters/feuerwehr.md)), für die übrigen noch kein Modell | bereit |
 | 3 | P1 | `spiel.volk`: gehen, reden, sitzen, auf Helden reagieren, fliehen, zurückkehren; füllt `leuteNah` in `offenspiel.js` | bereit |
 | 4 | P1 | Besucher, Familien und Verkäufer am Karussell | bereit |
 | 5 | P1 | Fahrer in Autos, Fahrgäste in Zügen (Plätze liefert der Verkehr schon) | bereit |

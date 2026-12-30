@@ -55,6 +55,8 @@ Automaten, Kameras, Aufzüge, Türen: [Synergy](../synergy.md). Nichts davon geb
 ## Darstellung in der Ich-Sicht
 Greifer und Nagelpistole, im Mech eigenes Cockpit.
 
+Die Anzeige sitzt an ihm (Justin): Nägel und Geschütze am Nagler; Mech-Teile, Knopf, Heiler und Gesicht auf dem linken Unterarm; Magnet am Handschuh. Werte und Bauteile in `quelle/patchanzeige.js`.
+
 ## Skelett und Griffpunkte
 Einzelteile aus `modelle/patch.glb`: `kopf`, `display`, `antenne`, `rumpf`, `rucksack`, `arm_*`, `bein_*`, `waffe`. Neu nötig: Kugelgelenke, teleskopierbare Unterarme, Servos.
 

@@ -181,12 +181,19 @@ def knoechel(f):
 def spraydose(ort, R, m=1.):
     """Spraydose wie in der Ich-Sicht (chalk_ego.py): Boden im Ursprung, z oben, sprüht nach y. Fenster mit Farbsäule (Knochen stand, Höhe = Füllstand)."""
     te = []; O = lambda P: np.asarray(ort) + (np.asarray(P, float) * m) @ np.asarray(R).T; r = .030
-    def k(PF, mat, bud, o=(0, 0, 0), Q=None, name='waffe', de=2., kn='waffe'): P, F = PF; P = P @ (np.eye(3) if Q is None else np.asarray(Q)).T + np.array(o, float); te.append(Teil(name, O(P), F, mat, kn, bud, dichte=de))
+    def k(PF, mat, bud, o=(0, 0, 0), Q=None, name='waffe', de=2., kn='waffe'): P, F = PF; F = np.array([(f[0], f[i], f[i + 1]) for f in F for i in range(1, len(f) - 1)]); P = P @ (np.eye(3) if Q is None else np.asarray(Q)).T + np.array(o, float); te.append(Teil(name, O(P), F, mat, kn, bud, dichte=de))
     dreht = lambda ax, w: np.array(Matrix.Rotation(w, 3, ax)); vorn = np.array([[-1, 0, 0], [0, 0, 1], [0, 1, 0]], float)
-    k(drehteil(rund([(0, 0), (r, 0), (r, .020), (r - .002, .024), (0, .024)], .002), 28), 'waffe', 170); k(drehteil([(r - .001, .010), (r + .0016, .011), (r + .0016, .018), (r - .001, .019)], 28), 'gelb', 110)
+    k(drehteil(rund([(0, 0), (r, 0), (r, .020), (r - .002, .024), (0, .024)], .002), 28), 'rucksack', 170); k(drehteil([(r - .001, .010), (r + .0016, .011), (r + .0016, .018), (r - .001, .019)], 28), 'gelb', 110)
     k(drehteil([(0, .022), (.012, .022), (.012, .141), (0, .141)], 12), 'waffe', 60); k(drehteil([(0, 0), (r - .0012, 0), (r - .0012, .116), (0, .116)], 28), 'tinte', 200, (0, 0, .0242), name='stand', kn='stand')   # durchsichtige Dose: die Farbe füllt den ganzen Mantel
     k(drehteil([(r - .002, .138), (r + .0012, .139), (r + .0012, .143), (.0262, .1465), (.0190, .1510), (.0150, .1535), (.0150, .1570), (.0070, .1585), (.0060, .160), (0, .160)], 28), 'metall', 230)
-    k(drehteil(rund([(0, .160), (.0112, .160), (.0112, .173), (.0085, .1755), (0, .1745)], .0015), 20), 'gelb', 150, name='knopf', de=2.5); k(drehteil([(0, 0), (.0062, 0), (.0062, .017), (.0035, .018), (0, .017)], 14), 'gelb', 70, (0, 0, .1685), vorn, 'knopf', 2.5)
+    k(drehteil(rund([(0, .160), (.0112, .160), (.0112, .173), (.0085, .1755), (0, .1745)], .0015), 20), 'tuerkis', 150, name='knopf', de=2.5); k(drehteil([(0, 0), (.0062, 0), (.0062, .017), (.0035, .018), (0, .017)], 14), 'tuerkis', 70, (0, 0, .1685), vorn, 'knopf', 2.5)
+    # Violettes Gehäuse mit zwei schiefen Stegen, pinker Auslöser, Doodles Krone mit drei Zacken, Radiergummi an der gelben Kette
+    def blech(w0, w1, z0, z1, h, n=6): w = np.linspace(w0, w1, n); q = lambda rr, z: np.c_[np.sin(w) * rr, np.cos(w) * rr, z + h * np.linspace(0, 1, n)]; P = np.concatenate([q(r + .0024, np.full(n, z0)), q(r + .0024, np.full(n, z1)), q(r - .0006, np.full(n, z0)), q(r - .0006, np.full(n, z1))]); F = []; [F.extend([(i + 1, i, n + i, n + i + 1), (2 * n + i, 2 * n + i + 1, 3 * n + i + 1, 3 * n + i), (n + i, 3 * n + i, 3 * n + i + 1, n + i + 1), (2 * n + i, i, i + 1, 2 * n + i + 1)]) for i in range(n - 1)]; F += [(0, 2 * n, 3 * n, n), (n - 1, 2 * n - 1, 4 * n - 1, 3 * n - 1)]; return P, F
+    for w0, w1, z0, z1, h in ((-.75, -.15, .020, .142, 0), (1.75, 2.15, .020, .142, 0), (-.15, .5, .020, .046, .010), (-1.4, -.75, .118, .142, -.006), (2.15, 2.9, .020, .040, -.008), (.3, 1.75, .122, .142, .004)): k(blech(w0, w1, z0, z1, h), 'rucksack', 70)
+    k(drehteil([(.0085, .1748), (.0090, .1765), (.0070, .1785), (0, .1775)], 14), 'pink', 60, name='knopf', de=2.)
+    n = 36; w = np.linspace(0, 2 * np.pi, n, endpoint=False); zk = .010 + .024 * np.abs(((w / (2 * np.pi) * 3) % 1) - .5) * 2; q = lambda rr, z, a: np.c_[np.sin(w) * rr * (1 + a * z / .04), np.cos(w) * rr * (1 + a * z / .04), z]; P = np.concatenate([q(.0275, 0 * w, .2), q(.0275, zk, .2), q(.0252, 0 * w, .2), q(.0252, zk, .2)]); F = [f for i in range(n) for j in ((i + 1) % n,) for f in ((j, i, n + i, n + j), (2 * n + i, 2 * n + j, 3 * n + j, 3 * n + i), (n + i, 3 * n + i, 3 * n + j, n + j), (2 * n + i, i, j, 2 * n + j))]; k((P, F), 'gelb', 220, (0, 0, .1440), dreht('Y', .12), de=2.)
+    for i in range(4): k(drehteil([(0, -.0026), (.0026, 0), (0, .0026)], 6), 'gelb', 12, (-.0480, -.012, .1330 - i * .0052), name='kette', de=1.)
+    k(kasten((.030, .015, .024), .004, 5), 'pink', 60, (-.0490, -.012, .1010), dreht('Y', .10), 'gummi'); k(kasten((.0296, .0146, .018), .004, 5), 'creme', 50, (-.0510, -.012, .0820), dreht('Y', .10), 'gummi')
     return te, O
 
 
