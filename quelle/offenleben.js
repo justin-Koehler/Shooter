@@ -5,6 +5,7 @@ import { LEBEN, ALLTAG, KAFFEE, BANK, BANK_ANTWORT, KARUSSELL, METRO, NACHRICHT0
 import { stoff, maltafel, weich } from './offenbild.js';
 import { bauStoff } from './brooklynstoff.js';
 import { Karussell } from './karussell.js';
+import { gruppe, REIT_R } from './stadt_ufer_karussell.js';
 import { fahrt } from './fahrt.js';
 import { UFERBAENKE } from './stadt_ufer.js';
 
@@ -71,7 +72,7 @@ export class Leben {
   kamera(dt) {
     const s = this.sitz; if (!s) return; const d = this.S.d, C = d.kamera; s.t += dt; let x, y, z, g, n = 0;
     if (s.art === 'bank') { const f = [Math.sin(s.g), Math.cos(s.g)], [bx, bz] = s.b.ort; x = bx - f[1] * 0.45; z = bz + f[0] * 0.45; y = s.y + AUGE + 0.012 * Math.sin(s.t * 1.3); g = s.g + Math.PI; const k = s.gast ? weich(Math.max(0, Math.min(1, (s.t - s.gast) / 2))) * (1 - weich(Math.max(0, Math.min(1, (s.t - s.gast - 13.5) / 2.5)))) : 0; g += 0.92 * k; n = -0.03; this._gast(s); }
-    else if (s.art === 'pferd') { const v = this.kar ? this.kar.v : 0.42, r = 6.3, w = s.w = this.kar ? -this.kar.dreh + Math.PI / 6 : s.w - v * dt, [cx, cz] = LEBEN.karussell.ort; x = cx + Math.cos(w) * r; z = cz + Math.sin(w) * r; y = 2.35 + 0.06 * Math.sin(s.t * 1.7); g = Math.atan2(-Math.sin(w), Math.cos(w)); }
+    else if (s.art === 'pferd') { const v = this.kar ? this.kar.v : 0.42, r = REIT_R, w = s.w = this.kar ? -this.kar.dreh + Math.PI / 6 : s.w - v * dt, [cx, cz] = LEBEN.karussell.ort; x = cx + Math.cos(w) * r; z = cz + Math.sin(w) * r; y = 2.95 + (this.kar ? this.kar.hub(gruppe(1)) : 0); g = Math.atan2(-Math.sin(w), Math.cos(w)); }
     else {
       const L = s.s[s.s.length - 1]; s.v += Math.max(-7 * dt, Math.min(5 * dt, Math.min(30, Math.sqrt(2 * 5 * Math.max(0.05, L - s.x))) - s.v)); s.x = Math.min(L, s.x + s.v * dt); while (s.i < s.W.length - 1 && s.s[s.i] < s.x) s.i++; const a = s.W[s.i - 1], b = s.W[s.i], u = Math.min(1, (s.x - s.s[s.i - 1]) / Math.max(0.01, s.s[s.i] - s.s[s.i - 1])), vor = s.W[Math.min(s.W.length - 1, s.i + 4)];
       x = a[0] + (b[0] - a[0]) * u; z = a[1] + (b[1] - a[1]) * u; y = 9.85 + 0.014 * Math.sin(s.x * 1.1) * Math.min(1, s.v / 12); const zg = Math.atan2(-(vor[0] - x), -(vor[1] - z)); s.kg = s.kg === undefined ? zg : s.kg + Math.atan2(Math.sin(zg - s.kg), Math.cos(zg - s.kg)) * Math.min(1, dt * 3); g = s.kg; n = -0.05; d.klang.bahn && d.klang.bahn(4, s.v / 30);
