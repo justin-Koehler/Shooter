@@ -29,16 +29,17 @@ function vorbereiten(mesh, m4) {
   out.setAttribute('uv', g.attributes.uv || new THREE.BufferAttribute(new Float32Array(n * 2), 2));
   out.setAttribute('color', new THREE.BufferAttribute(col, 3));
   out.setIndex(g.index);
-  return { art, geo: out };
+  return { art, geo: out, bild: (mesh.material && mesh.material.map) || null };   // bild: painted sheet (Funke), else null
 }
 
 function legeZusammen(liste) {
-  const nachArt = {};
+  const nachArt = {}, bilder = {};
+  for (const t of liste) if (t.bild) bilder[t.art] = t.bild;
   for (const t of liste) (nachArt[t.art] || (nachArt[t.art] = [])).push(t.geo.index ? t.geo.toNonIndexed() : t.geo);
   return Object.keys(nachArt).map((art) => {
     const geo = nachArt[art].length > 1 ? mergeGeometries(nachArt[art]) : nachArt[art][0];
     geo.computeBoundingBox(); geo.computeBoundingSphere();
-    return { art, geo };
+    return { art, geo, bild: bilder[art] || null };
   });
 }
 
@@ -71,7 +72,7 @@ function wandle(node, assoc, wurzel) {
 export function flach(modell) {
   const liste = [];
   const geh = (m, m4) => {
-    for (const t of m.teile) { const g = t.geo.clone(); if (m4) g.applyMatrix4(m4); liste.push({ art: t.art, geo: g }); }
+    for (const t of m.teile) { const g = t.geo.clone(); if (m4) g.applyMatrix4(m4); liste.push({ art: t.art, geo: g, bild: t.bild }); }
     for (const n in m.kinder) {
       const k = m.kinder[n], km = new THREE.Matrix4().compose(k.pos, k.quat, new THREE.Vector3(1, 1, 1));
       geh(k, m4 ? new THREE.Matrix4().multiplyMatrices(m4, km) : km);
@@ -84,6 +85,7 @@ export function flach(modell) {
 // quelle: Adresse einer GLB-Datei oder ihre Bytes (Uint8Array).
 export async function ladeGlb(quelle) {
   const lader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);   // gepackte Modelle (bauen.sh)
+  if (typeof document === 'undefined') lader.register(() => ({ name: 'OHNE_BILD', loadTexture: () => Promise.resolve(null) }));   // Tests in Node: ohne Bilder
   const gltf = typeof quelle === 'string' ? await lader.loadAsync(quelle)
     : await lader.parseAsync(quelle.buffer.slice(quelle.byteOffset, quelle.byteOffset + quelle.byteLength), '');
   const out = {};
@@ -93,11 +95,24 @@ export async function ladeGlb(quelle) {
   return out;
 }
 
+// Bemalte Teile: das Material der Art, dazu das Texturblatt (je Material und Bild nur einmal).
+function mitBild(m, bild) {
+  if (!bild) return m;
+  const alle = m.userData.bemalt || (m.userData.bemalt = new Map());
+  if (!alle.has(bild)) {
+    const n = new m.constructor();   // ohne clone(): userData enthält die Karte selbst
+    const u = m.userData; m.userData = {}; n.copy(m); m.userData = u;
+    n.onBeforeCompile = m.onBeforeCompile; n.customProgramCacheKey = m.customProgramCacheKey;
+    bild.anisotropy = 4; n.map = bild; alle.set(bild, n);
+  }
+  return alle.get(bild);
+}
+
 // Bewegliches Modell als Object3D-Baum; mat(art) liefert das Material.
 export function alsObjekt(modell, mat) {
   const o = new THREE.Group();
   o.name = modell.name;
-  for (const t of modell.teile) { const me = new THREE.Mesh(t.geo, mat(t.art)); me.castShadow = true; o.add(me); }
+  for (const t of modell.teile) { const me = new THREE.Mesh(t.geo, mitBild(mat(t.art), t.bild)); me.castShadow = true; o.add(me); }
   o.teil = {};
   for (const n in modell.kinder) {
     const k = alsObjekt(modell.kinder[n], mat);
