@@ -11,6 +11,8 @@ export const ORI = {
   kroete: { leben: 400, dauer: 4, tempo: 1.1, breit: 1.9, hoch: 2.5, schaden: 70, weit: 9, winkel: 0.7 },
   faecher: { schaden: 40, gefaltet: 70, weit: 2.9, stoss: 5, flach: 0.6, pause: 0.65, boss: 30 },
   drache: { dauer: 6, dps: 110, breit: 4, jeZiel: 550, knall: 100, knallR: 5, lang: 18, tempo: 17, wende: 2.6 },
+  karte: { brieftaube: 0, sturm: 0, menagerie: 0, endlos: 0 },   // Schalter für Infinity (Heldenblatt, Abschnitt 12). Alles 0 = ohne Karten
+  jung: { dauer: 5, tempo: 13, dps: 90, nah: 1.3, je: 5, hoechstens: 3, laenge: 3 },   // Unendliche Faltung: der kleine Papierdrache (eigen)
   ladung: 1900,   // so viel Schaden füllt SENBAZURU
 };
 export const FORMEN = ['kranich', 'fuchs', 'kroete'];
@@ -76,12 +78,12 @@ export class Klingen {
   // steckt in einer Fläche oder in einem Roboter (dann wandert sie mit ihm)
   steckt(k, p, g = null) { k.zustand = 'steckt'; k.x = p.x; k.y = p.y; k.z = p.z; k.g = g; if (g) k.ab = { x: p.x - g.k.x, y: p.y - g.k.y, z: p.z - g.k.z, gier: g.gier }; }
   weg(k) { const i = this.liste.indexOf(k); if (i >= 0) this.liste.splice(i, 1); }
-  get draussen() { return this.liste.reduce((n, k) => n + (k.zustand === 'zurueck' ? 0 : 1), 0); }
+  get draussen() { return this.liste.reduce((n, k) => n + (k.zustand === 'zurueck' || k.zustand === 'kreist' ? 0 : 1), 0); }
   // UNFOLD: alle Klingen kommen zurück. Liefert, wie viele (0: nichts da oder noch nicht bereit)
   rufe() {
     if (this.kuehl > 0 || !this.draussen) return 0;
     this.kuehl = ORI.rueck.abklingen; this.ruf = new Map(); let n = 0;
-    for (const k of this.liste) if (k.zustand !== 'zurueck') { k.zustand = 'zurueck'; k.wart = n++ * 0.018; k.schon = new Set(); k.zog = k.g; k.g = null; k.uhr = 0; }
+    for (const k of this.liste) if (k.zustand !== 'zurueck' && k.zustand !== 'kreist') { k.zustand = 'zurueck'; k.wart = n++ * 0.018; k.schon = new Set(); k.zog = k.g; k.g = null; k.uhr = 0; }
     return n;
   }
   // Darf diese Klinge den Roboter auf dem Rückweg treffen? Je Klinge einmal, je Aktivierung höchstens fünfmal
@@ -165,4 +167,16 @@ export class Drache {
 export class Radbremse {
   constructor(pause = ORI.formen.rad) { this.pause = pause; this.uhr = 0; }
   schritt(dt, gedreht) { this.uhr = Math.max(0, this.uhr - dt); if (!gedreht || this.uhr > 0) return false; this.uhr = this.pause; return true; }
+}
+
+// Unendliche Faltung (Infinity): ein kleiner Papierdrache jagt von selbst. Der Körper folgt seiner Spur
+export class Jungdrache {
+  constructor(p) { this.p = { x: p.x, y: p.y, z: p.z }; this.d = { x: 0, y: 1, z: 0 }; this.rest = ORI.jung.dauer; this.alter = 0; this.spur = [{ ...this.p }]; }
+  // ziel: Punkt oder null. true: gerade zu Ende
+  schritt(dt, ziel, boden) {
+    const J = ORI.jung, p = this.p, d = this.d, z = ziel || { x: p.x + Math.cos(this.alter * 2), y: boden + 2, z: p.z + Math.sin(this.alter * 2) }, x = z.x - p.x, y = z.y - p.y, w = z.z - p.z, l = Math.hypot(x, y, w) || 1, f = 1 - Math.exp(-5 * dt);
+    d.x += (x / l - d.x) * f; d.y += (y / l - d.y) * f; d.z += (w / l - d.z) * f; const n = Math.hypot(d.x, d.y, d.z) || 1, v = (ziel ? J.tempo : 5) * dt; d.x /= n; d.y /= n; d.z /= n; this.alter += dt;
+    p.x += d.x * v; p.z += d.z * v; p.y = Math.max(boden, p.y + d.y * v + Math.cos(this.alter * 9) * 2.2 * dt); const q = this.spur[0]; if (Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) > 0.2) { this.spur.unshift({ ...p }); if (this.spur.length > 18) this.spur.pop(); }
+    return (this.rest -= dt) <= 0;
+  }
 }

@@ -1,5 +1,6 @@
 // Materials of the Brooklyn block: one painted material for everything built (number per corner, brooklynform.js S),
 // one for the ground, leaves with their own light, and the sign atlas.
+import { BODENFELD, LICHTNETZ, bodenfeldAn } from './bodenfeld.js';
 import * as THREE from 'three';
 import { G as GM, WIND } from './material.js';
 import { HAEUSER } from './brooklynplan.js';
@@ -48,13 +49,13 @@ export function mitSturz(m) {
 export function bauStoff() {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1 }); m.defines.COMIC_NAHT = 1;
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uStufe = STUFE; sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uFenster = GM.uFenster; sh.uniforms.uAnteil = GM.uAnteil; sh.uniforms.uWind = WIND; sh.uniforms.uInnen = INNEN;
+    bodenfeldAn(sh); sh.uniforms.uStufe = STUFE; sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uFenster = GM.uFenster; sh.uniforms.uAnteil = GM.uAnteil; sh.uniforms.uWind = WIND; sh.uniforms.uInnen = INNEN;
     // cloth of the awnings breathes in the wind
     sh.vertexShader = 'uniform float uWind;\n' + WELT_V(sh.vertexShader).replace('vStoff = aStoff;', 'vStoff = aStoff; if ( aStoff > 11.5 && aStoff < 12.5 ) transformed.y += ( sin( uWind * 1.7 + position.x * 1.1 + position.z * 1.7 ) + 0.5 * sin( uWind * 3.9 + position.z * 4.0 ) ) * ( 0.022 + 0.018 * sin( uWind * 0.37 + position.z * 0.1 ) );');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       flat varying float vStoff; varying vec3 vWP; varying vec3 vWN; uniform float uFenster, uAnteil;
-      const float RAUH[ 14 ] = float[ 14 ]( 0.92, 0.78, 0.8, 0.5, 0.52, 0.1, 1.0, 0.95, 0.85, 0.9, 1.0, 0.95, 0.9, 0.88 ); const float METALL[ 14 ] = float[ 14 ]( 0.0, 0.0, 0.0, 0.12, 0.35, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 );
-      float rauhPlus = 0.0; ` + RAUMLICHT + MALLICHT + ` vec3 innenLicht = vec3( 0.0 );` + RAUSCH + `
+      const float RAUH[ 14 ] = float[ 14 ]( 0.86, 0.78, 0.68, 0.42, 0.28, 0.1, 1.0, 0.92, 0.85, 0.82, 1.0, 0.92, 0.9, 0.82 ); const float METALL[ 14 ] = float[ 14 ]( 0.0, 0.0, 0.0, 0.12, 0.35, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 );
+      float rauhPlus = 0.0; ` + RAUMLICHT + MALLICHT + BODENFELD + ` vec3 innenLicht = vec3( 0.0 );` + RAUSCH + LICHTNETZ + `
       // painted bricks (doku/artbible.md, 7 and 10; Justin, 30 Dec, 13:44, section 12.1): several reds, a hand-painted light edge, uneven joints, faded areas,
       // repairs with newer stones, water marks, single broken bricks. Far away only the big tones stay
       vec3 ziegelwand( vec3 c, vec2 q ) {
@@ -111,18 +112,35 @@ export function bauStoff() {
           else if ( stoff == 3 || stoff == 4 ) {   // enamel: two calm tones; the petrol steel chips in a few clear flakes
             c *= mix( 0.9, 1.08, strichP ) * ( 0.95 + 0.1 * smoothstep( 0.42, 0.58, rz( q * vec2( 2.0, 9.0 ) ) ) );
             innenLicht += ( eigen * 0.7 + 0.12 ) * mix( vec3( 0.5, 0.62, 1.0 ), vec3( 1.0, 0.8, 0.55 ), step( 0.0, dot( nn, vec3( 0.77, 0.42, -0.48 ) ) ) ) * bandglanz( normalize( vWP - cameraPosition ), nn, q ) * ( stoff == 3 ? 0.3 : 0.2 );
-            if ( eigen.g > eigen.r * 1.8 && abs( eigen.g - eigen.b ) < eigen.g * 0.4 && eigen.g > 0.05 ) {   // rust only where water runs: below plates, flanges and at the foot
-              float band = max( max( lauf( v, 0.95, 0.5 ), lauf( v, 4.3, 1.3 ) ), max( lauf( v, 7.6, 0.75 ), lauf( v, 6.3, 0.4 ) ) ), s = an.y > 0.6 ? 0.0 : rz( vec2( u * 6.5, 3.0 + floor( v / 3.4 ) * 7.0 ) ) * 0.72 + rz( vec2( u * 15.0, v * 1.3 ) ) * 0.28, a = s * ( 0.55 + 0.62 * band ), k = smoothstep( 0.7, 0.72, a ), rand = smoothstep( 0.64, 0.66, a ) - k;
-              c = mix( mix( c, c * vec3( 1.25, 1.0, 0.85 ), rand ), vec3( 0.42, 0.2, 0.12 ), k * 0.85 ); }
+            if ( eigen.g > eigen.r * 1.8 && abs( eigen.g - eigen.b ) < eigen.g * 0.4 && eigen.g > 0.05 ) {   // railway and bridges: every girder has its own past
+              float bodenY = bodenBei( vWP.xz ), hv = v - ( an.y > 0.6 ? 0.0 : bodenY ), teil = hz( floor( vWP.xz / 5.0 ) + 3.0 ), nahK = clamp( 1.5 - fwidth( u + v ) * 14.0, 0.0, 1.0 ); bool fase = eigen.g > 0.245 || abs( eigen.g - 0.158 ) < 0.01;
+              c *= mix( vec3( 0.9, 0.96, 1.05 ), vec3( 1.08, 1.03, 0.94 ), teil ); c = mix( c, mix( vec3( dot( c, vec3( 0.33 ) ) ), c, 0.7 ) * 1.14, 0.8 * smoothstep( 0.56, 0.6, rz( q * vec2( 0.35, 0.5 ) + teil * 40.0 ) ) );   // where the sun has eaten the paint
+              c *= 1.0 + 0.16 * step( 0.63, rz( q * vec2( 1.1, 7.0 ) + 30.0 ) ) * nahK;   // single light strokes of the brush
+              // rust: only where water stands and runs, below plates, flanges and at the foot; a dark core, an orange rim, thin tears below
+              float band = an.y > 0.6 ? 0.25 : max( max( lauf( hv, 0.8, 0.6 ), lauf( hv, 4.3, 1.5 ) ), max( lauf( hv, 7.6, 1.0 ), lauf( hv, 6.3, 0.6 ) ) );
+              float s = 0.5 * rz( vec2( u * 7.0, 3.0 + floor( hv / 3.4 ) * 7.0 + v * 0.5 ) ) + 0.3 * rz( vec2( u * 19.0, v * 1.6 ) ) + 0.2 * rz( q * 9.0 ), r = ( s * ( 0.4 + 0.72 * band ) + 0.12 * ( teil - 0.5 ) ) * ( 0.7 + 0.34 * smoothstep( 0.4, 0.62, rz( vec2( u * 0.8, floor( hv / 3.4 ) * 5.0 + teil * 9.0 ) ) ) );
+              float kern = smoothstep( 0.6, 0.62, r ), saum = smoothstep( 0.53, 0.545, r ) - kern; c = mix( c, mix( c, vec3( 0.5, 0.19, 0.04 ), 0.7 ), saum ); c = mix( c, mix( vec3( 0.17, 0.06, 0.02 ), vec3( 0.3, 0.11, 0.025 ), step( 0.5, rz( q * 12.0 ) ) ), kern );
+              rauhPlus += 0.28 * ( kern + saum );
+              // worn edges: bright where hands and weather polish, then the paint is off down to the red primer and the bare metal
+              if ( fase ) { float ab = rz( vec2( ( u + v ) * 3.1, u * 1.3 + teil * 20.0 ) ) * 0.65 + rz( q * 17.0 ) * 0.35; c *= 1.12; c = mix( c, vec3( 0.26, 0.1, 0.04 ), smoothstep( 0.62, 0.635, ab ) * nahK ); c = mix( c, vec3( 0.42, 0.42, 0.44 ), smoothstep( 0.71, 0.725, ab ) * nahK ); }
+              else { float fl = rz( q * 5.5 + teil * 30.0 ) * 0.7 + rz( q * 15.0 ) * 0.3; c = mix( c, c * 1.3, ( smoothstep( 0.745, 0.755, fl ) ) * nahK ); c = mix( c, vec3( 0.24, 0.09, 0.04 ), smoothstep( 0.765, 0.775, fl ) * nahK ); }   // a few flakes on the faces
+              if ( fase ) innenLicht *= 0.7;
+            }
           }
           else if ( stoff == 2 ) { float br = an.y > 0.6 ? floor( u / 0.26 ) : floor( v / 0.24 ), fu = an.y > 0.6 ? fract( u / 0.26 ) : 0.5; c *= 0.88 + 0.24 * hz( vec2( br, floor( ( an.y > 0.6 ? v : u ) / 2.3 + hz( vec2( br, 1.0 ) ) ) ) ); c *= mix( 0.62, 1.0, smoothstep( 0.0, 0.05, fu ) ); }
           else if ( stoff == 11 ) { float fu = u * 7.0 + 1.5 * rz( vec2( u * 3.0, v * 1.1 ) ), h = hz( vec2( floor( fu ), floor( v * 1.3 + hz( vec2( floor( fu ), 3.0 ) ) ) ) ); c *= mix( 0.86, 1.14, h ) * mix( 0.7, 1.0, smoothstep( 0.0, 0.16, fract( fu ) ) ); }   // bark in long painted plates
+          else if ( stoff == 10 && nn.y > 0.8 && vWP.y - bodenBei( vWP.xz ) < 0.6 ) {   // lawn: wide soft tones, tufts laid with a flat brush, worn yellow places
+            float nahG = clamp( 1.4 - fwidth( u + v ) * 9.0, 0.0, 1.0 ), g1 = rz( q * 0.16 ), g2 = rz( q * vec2( 1.6, 4.6 ) + 0.8 * rz( q * 0.9 ) ), g3 = rz( q * vec2( 9.0, 22.0 ) + 3.0 * g2 );
+            c *= mix( vec3( 0.84, 0.92, 0.9 ), vec3( 1.1, 1.05, 0.95 ), smoothstep( 0.3, 0.72, g1 ) ); c *= 0.93 + 0.13 * smoothstep( 0.42, 0.56, g2 ); c *= 1.0 + nahG * ( 0.22 * step( 0.68, g3 ) - 0.2 * step( g3, 0.3 ) );
+            c = mix( c, c * vec3( 1.35, 1.1, 0.8 ), 0.5 * smoothstep( 0.66, 0.74, rz( q * 0.45 + 12.0 ) ) ); }
           else if ( stoff == 10 ) c *= mix( 0.86, 1.12, smoothstep( 0.45, 0.55, rz( q * 2.2 ) ) );
           else if ( stoff == 1 || stoff == 9 || stoff == 13 || stoff == 7 ) c = putzwand( c, q, stoff == 1 ? 0.55 : 1.0 );
           else c *= mix( 0.92, 1.07, strichP );
           // painted light: warm at the top, blue-violet at the foot
-          if ( nn.y < -0.5 ) c *= vec3( 0.66, 0.64, 0.8 );   // undersides stay in shade
-          if ( stoff != 8 && stoff != 12 ) { c *= mix( vec3( 0.9, 0.87, 1.02 ), vec3( 1.07, 1.03, 0.97 ), smoothstep( 0.5, 15.0, vWP.y ) ); c *= mix( vec3( 0.56, 0.5, 0.76 ), vec3( 1.0 ), smoothstep( 0.0, 1.1, vWP.y ) ); }
+          float fuss = vWP.y - bodenBei( vWP.xz );
+          if ( vWP.x > 56.0 && vWP.y < 1.2 && fuss < 0.1 && abs( nn.y ) < 0.6 || vWP.x > 56.0 && vWP.y < 0.2 && nn.y < -0.5 ) cSchein += ( c + 0.05 ) * vec3( 1.0, 0.85, 0.55 ) * lichtnetz( vec2( u, v * 0.6 ) * 0.8, uWind ) * smoothstep( 1.0, -1.4, vWP.y ) * 0.3;   // the river throws moving light on its walls and under the piers
+          if ( nn.y < -0.5 ) { c *= vec3( 0.66, 0.64, 0.8 ); cSchein += c * vec3( 0.3, 0.2, 0.12 ) * smoothstep( 14.0, 3.0, fuss ); }   // undersides stay in shade, only the bright street shines up to them
+          if ( stoff != 8 && stoff != 12 ) { c *= mix( vec3( 0.9, 0.87, 1.02 ), vec3( 1.07, 1.03, 0.97 ), smoothstep( 0.5, 15.0, fuss ) ); c *= mix( vec3( 0.5, 0.44, 0.72 ), vec3( 1.0 ), smoothstep( -0.1, 1.2, fuss ) ); cRueck += c * vec3( 0.34, 0.2, 0.12 ) * smoothstep( 4.5, 0.0, fuss ); }
         }
         diffuseColor.rgb = stoff == 6 ? vec3( 0.0 ) : c; }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = min( 1.0, RAUH[ stoff ] + rauhPlus );').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = METALL[ stoff ];')
@@ -136,8 +154,8 @@ export function bauStoff() {
 export function grundStoff() {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, polygonOffset: false }); m.defines.COMIC_NAHT = 1;
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uStufe = STUFE; sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uNass = GM.uNass; sh.vertexShader = WELT_V(sh.vertexShader);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nflat varying float vStoff; varying vec3 vWP; varying vec3 vWN; uniform float uNass;' + RAUMLICHT + MALLICHT + RAUSCH + `
+    bodenfeldAn(sh); sh.uniforms.uStufe = STUFE; sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uNass = GM.uNass; sh.vertexShader = WELT_V(sh.vertexShader);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nflat varying float vStoff; varying vec3 vWP; varying vec3 vWN; uniform float uNass;' + RAUMLICHT + MALLICHT + RAUSCH + BODENFELD + `
       // distance to the rim of a slab with round corners, in metres
       // a puddle: the painted sky upside down in three clear tones, a cloud, dark fronts, the rift's violet; slightly wavy
       vec3 pfuetze( vec3 v, vec3 p ) { float w = 0.03 * sin( p.z * 7.0 + p.x * 3.0 ); vec3 r = vec3( v.x + w, -v.y, v.z ); float fr = 0.34 + 0.66 * pow( 1.0 + v.y, 2.0 ), rd = dot( r, uRissDir ), hoehe = r.y / length( r.xz );
@@ -234,8 +252,8 @@ export function grundStoff() {
           stein = beton( stein, q, h, hz( id + 37.0 ), hz( id + 17.0 ), mittel, nah );
           cNaht = ( 1.0 - smoothstep( 0.014, 0.036, d ) ) * ( 1.0 - fern ); c = mix( mix( c * vec3( 0.55, 0.5, 0.66 ), stein, smoothstep( 0.014, 0.036, d ) ), stein * 0.96, fern ) * mix( 0.95, 1.05, ton );
           nassen = smoothstep( 0.72, 0.74, gross ) * uNass;
-        } else if ( stoff != 14 ) c *= mix( 0.85, 1.12, ton );
-        diffuseColor.rgb = c * mix( vec3( 1.0 ), vec3( 0.62 ), nassen ); }`)
+        } else if ( stoff != 14 ) c *= stoff == 7 ? mix( 0.93, 1.05, smoothstep( 0.3, 0.7, gross + 0.2 * ( mittel - 0.5 ) ) ) * ( 0.94 + 0.12 * smoothstep( 0.42, 0.58, rz( q * vec2( 1.3, 6.0 ) ) ) ) : mix( 0.85, 1.12, ton );
+        c = bodenlicht( c, q ); diffuseColor.rgb = c * mix( vec3( 1.0 ), vec3( 0.62 ), nassen ); }`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += risslicht + diffuseColor.rgb * ( raumlicht( vWP ) + malLicht( vWP, vec3( 0.0, 1.0, 0.0 ) ) ); if ( nassen > 0.0 ) totalEmissiveRadiance += pfuetze( normalize( vWP - cameraPosition ), vWP ) * nassen + vec3( 0.5, 0.42, 0.62 ) * ufer * 0.3;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix( stoff == 0 ? 0.88 : 0.8, 0.12, nassen ) - glatt;');
   };
   m.customProgramCacheKey = () => 'brooklyn_grund';

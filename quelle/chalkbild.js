@@ -16,6 +16,13 @@ export const ZEICHEN_C = {
 };
 // Doodles gekröntes Gesicht: füllt sich mit der Ladung von MASTERPIECE
 const DOODLE_S = '<svg viewBox="0 0 64 64"><g class="kr"><path d="M18 21L12 5l11 8 8-11 7 11 12-7-5 15z"/></g><g class="ge"><path d="M10 27l17 9M55 25L38 36"/><circle cx="22" cy="39" r="2.6"/><circle cx="44" cy="38" r="1.8"/><path d="M7 43c8 5 38 5 50-2-2 24-46 27-50 2zM18 46l1 10M28 47v13M38 47v12M48 45l-2 10"/></g></svg>';
+// Lebendige Kunst (Infinity): die Mauer bekommt auf beiden Seiten zwei Augen
+let AUGEN = null;
+function augen() {
+  if (!AUGEN) { AUGEN = new THREE.Group(); const w = new THREE.MeshStandardMaterial({ color: '#fff6e0', roughness: 0.5, emissive: '#fff6e0', emissiveIntensity: 0.35 }), s = new THREE.MeshBasicMaterial({ color: '#1a0f2a' }), r = new THREE.MeshBasicMaterial({ color: HEX[1] }), K = new THREE.SphereGeometry(1, 18, 12);
+    for (const z of [-1, 1]) for (const x of [-1, 1]) for (const [m, g, t] of [[s, 0.425, 0], [w, 0.385, 0.035], [r, 0.2, 0.235], [s, 0.115, 0.325]]) { const o = new THREE.Mesh(K, m); o.position.set(x * 0.6, 1.5 - t * 0.1, z * (0.12 + t)); o.scale.set(g * (x > 0 ? 1.12 : 0.9), g * (x > 0 ? 1.12 : 0.9), g * 0.62); AUGEN.add(o); } }
+  return AUGEN.clone();
+}
 export const FARBE_C = { linie: HEX[0], kreis: '#7fe9ff', dreieck: HEX[2], stern: HEX[1] };
 
 // ---------- Kreide
@@ -78,7 +85,7 @@ export class Chalkbild {
     this.wurf = new Wurf(); this.comic = new Knall(W); this.spuren = []; vorladen(); this.hud = document.getElementById('hud'); this._baueHud();
   }
   zeige(an) { this.an = an; this.nah.visible = an; this.welt.visible = an; this.P.hidden = !an; if (!an) { this.linksG.visible = this.gummi.visible = this.maennchen.o.visible = false; this.maennchen.phase = null; this.maennchen.ruhe = 0; this.feld.hidden = true; } }
-  leeren() { this.doodleBild.o.visible = this.lachen.visible = false; for (const w of this.waende) w.o.visible = false; for (const o of this.dosen) o.visible = false; for (const f of this.flieger) f.o.visible = false; for (const id of [...this.figuren.keys()]) this._entferne(id); for (const r of this.reste) this.welt.remove(r.o); this.reste = []; for (const k of this.kleckse) k.rest = 0; this.kleben.clear(); for (const g of this.knaelle) { g.t = 9; g.visible = false; } this.wurf.leeren(); this.comic.leeren(); for (const p of this.spuren) this._spurWeg(p); this.spuren = []; }
+  leeren() { if (this.kleinBild) this.kleinBild.o.visible = false; this.doodleBild.o.visible = this.lachen.visible = false; for (const w of this.waende) w.o.visible = false; for (const o of this.dosen) o.visible = false; for (const f of this.flieger) f.o.visible = false; for (const id of [...this.figuren.keys()]) this._entferne(id); for (const r of this.reste) this.welt.remove(r.o); this.reste = []; for (const k of this.kleckse) k.rest = 0; this.kleben.clear(); for (const g of this.knaelle) { g.t = 9; g.visible = false; } this.wurf.leeren(); this.comic.leeren(); for (const p of this.spuren) this._spurWeg(p); this.spuren = []; }
   muendung(kamera, ziel) {
     const S = this.schuss, E = this.ego; E.g.updateMatrix(); this.nah.updateMatrix(); S.gelenk.updateMatrix(); ziel.copy(E.muendung).applyMatrix4(E.g.matrix).applyMatrix4(this.nah.matrix).applyMatrix4(S.gelenk.matrix);
     const f = Math.tan(kamera.fov * Math.PI / 360) / Math.tan(S.kamera.fov * Math.PI / 360); ziel.x *= f; ziel.y *= f; return ziel.applyQuaternion(kamera.quaternion).add(kamera.position);
@@ -90,7 +97,7 @@ export class Chalkbild {
   knall(x, y, z, r, pop) { if (pop) this.comic.los('POP', x, y + 0.9, z, 2.3); const g = this.knaelle.reduce((a, b) => (b.t > a.t ? b : a)); g.t = 0; g.r = r; g.visible = true; g.position.set(x, y, z); g.children.forEach((s, i) => { s.material.rotation = Math.random() * 6; s.w = [Math.cos(i * 2.1 + x), 0.35 + 0.3 * i, Math.sin(i * 2.1 + x)]; }); }
 
   // ---------- Die Zeichnungen
-  neu(b) { const F = new KUNST[b.art](b), o = F.o; F.warte = 0; if (b.art === 'dreieck' || b.art === 'stern') { const d = new THREE.Group(); d.quaternion.setFromUnitVectors(OBEN, _a.set(b.n.x, b.n.y, b.n.z)); d.add(o); F.wurzel = d; } else F.wurzel = o; F.wurzel.position.set(b.x, b.y, b.z); if (b.art === 'linie') o.rotation.y = -b.dreh; if (b.art === 'dreieck') o.rotation.y = b.gier; F.lauf = 0; this.welt.add(F.wurzel); this.figuren.set(b.id, F); }
+  neu(b) { const F = new KUNST[b.art](b), o = F.o; F.warte = 0; if (b.art === 'dreieck' || b.art === 'stern') { const d = new THREE.Group(); d.quaternion.setFromUnitVectors(OBEN, _a.set(b.n.x, b.n.y, b.n.z)); d.add(o); F.wurzel = d; } else F.wurzel = o; F.wurzel.position.set(b.x, b.y, b.z); if (b.art === 'linie') o.rotation.y = -b.dreh; if (b.art === 'dreieck') { o.rotation.y = b.gier; o.scale.setScalar(B.dreieck.radius / 0.95); } if (b.art === 'linie' && CHALK.karte.lebendig) o.add(augen()); F.lauf = 0; this.welt.add(F.wurzel); this.figuren.set(b.id, F); }
   weg(b, grund) {
     const F = this.figuren.get(b.id); if (!F) return; const y = b.y + (b.art === 'linie' ? 1.4 : b.art === 'kreis' ? 2 : 0.8);
     if (grund === 'raeumen' || grund === 'knall') { this._entferne(b.id); return; } this.figuren.delete(b.id); F.t = 0; F.grund = grund; this.reste.push(F); if (grund === 'kaputt') this.comic.los(b.art === 'kreis' ? 'BLOP' : 'CRACK', b.x, y, b.z, b.art === 'kreis' ? 2.6 : 2);
@@ -111,7 +118,7 @@ export class Chalkbild {
   wandbild(p, n) { let w = this.waende.find((x) => !x.o.visible); if (!w) { if (this.waende.length < 3) { w = new Wandbild(); this.waende.push(w); this.welt.add(w.o); } else w = this.waende.reduce((a, b) => (b.zeit > a.zeit ? b : a)); } w.haenge(p, n); }
   _doodle(dt, z) {
     for (const w of this.waende) w.schritt(dt);
-    const d = z.doodle, D = this.doodleBild; D.schritt(dt, d); const malt = d && d.phase === 'auf' && d.t < 0.98;
+    const d = z.doodle, D = this.doodleBild; D.schritt(dt, d); if (z.klein && !this.kleinBild && this.kleinTeile) { this.kleinBild = new DoodleBild(); this.welt.add(this.kleinBild.o); this.kleinBild.setze(this.kleinTeile()); } if (this.kleinBild) this.kleinBild.schritt(dt, z.klein); const malt = d && d.phase === 'auf' && d.t < 0.98;
     if (malt && !this.dosen.length && this.ego.vorlage) { const o = new THREE.Group(), m = this.ego.vorlage.clone(); m.scale.setScalar(4.5); m.position.set(0, -0.35, 0); o.add(m); this.dosen.push(o); this.welt.add(o); }
     // eine Spraydose: von Chalk geworfen, tanzt sie rasend schnell den Umriss entlang und springt dann weg
     const o = this.dosen[0]; if (o) { o.visible = !!malt; if (malt) {
