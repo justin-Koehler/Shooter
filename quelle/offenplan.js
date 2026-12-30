@@ -49,6 +49,7 @@ export const HAUPT = [
 export const NEBEN = [
   { id: 'schule', art: 'neben', titel: 'Class Dismissed', stelle: 'Public School 9, The Heights', ort: [-210, 30], v: 'heights', wer: 'mensch', geber: 'Ms. Okafor', minuten: '5–8', nach: ['sekunden'], gebaut: true },
   { id: 'lichter', art: 'neben', titel: 'Lights in the Park', stelle: 'Bandstand, Riverside Park', ort: [98, -122], v: 'riverside', wer: 'mensch', geber: 'Old Sal', minuten: '5–8', nach: ['sekunden'], gebaut: true },
+  { id: 'schwerelos', art: 'neben', titel: 'Weightless', stelle: 'Field laboratory, Ground Zero', ort: [283, -243.5], v: 'zero', wer: 'mensch', geber: 'Dr. Lindgren', minuten: '8–10', nach: ['ausnahme'], gebaut: true },
 ];
 
 // What happens on its own. aufgaben: things to do with [F] held; gegner: who has to go first; eilig: seconds once you are there.
@@ -120,7 +121,7 @@ export const VERTRAUEN = [
 export const WAND = [
   ['first', '08:42. HELIOS switched something on beneath Manhattan.'], ['sekunden', 'Seven seconds. After that, the things we call Hollow.'],
   ['ausnahme', 'The trucks that sealed Brooklyn carry the HELIOS logo.'], ['posten_f', 'AEGIS keeps lists. The people on them are not criminals.'],
-  ['nest', 'The Hollow stand where something used to be. As if they were waiting.'], ['schule', 'The children all draw the same tower.'],
+  ['nest', 'The Hollow stand where something used to be. As if they were waiting.'], ['schule', 'The children all draw the same tower.'], ['schwerelos', 'The pieces over Ground Zero are not falling. They are being put in order.'],
 ];
 // What people call after a hero they know (Map Redesign 2.0, section 9.2): [name, line]. gut: once the quarter trusts you.
 export const GRUSS = {
@@ -144,6 +145,7 @@ export const HALLE = [
 export const METRO = {
   first: 'A firefighter from Station 9 pulled a driver out of a burning car on Fulton Avenue this morning.', sekunden: 'We have no pictures of the seven seconds. We have pictures of a man with a glowing axe.',
   ausnahme: 'AEGIS calls the fight at Station 9 an accident. We counted eleven accidents.', schule: 'All four children from Public School 9 are home. AEGIS has no comment on the dogs.', lichter: 'The lights in Riverside Park are on again. Nobody gave permission. Good.',
+  schwerelos: 'People all over the city look up tonight. The houses above Ground Zero have formed a circle.',
   wohnung: 'An apartment fire on Heights Avenue is out. No engine was sent. Somebody came anyway.', unfall: 'Both drivers from the Station Street accident are alive.', kind: 'The missing boy from Riverside is home. He says he was winning at hide and seek.', stromweg: 'Willow Street has power again. AEGIS says it never lost it.',
   wurst: 'A grill in the shore park set itself, a hedge and one hat on fire. The sausages did not make it.', picknick: 'A family finished their picnic four metres above the shore park. They gave the view nine out of ten.',
   schweben: 'Three people fell up on Fulton Avenue today. All three came down slowly.', einsturz: 'A survivor was pulled from the promenade in Riverside.', posten_f: 'The checkpoint on Fulton Avenue is gone. So are the people it was holding. Home, that is.', posten_h: 'Willow Street is open again.', posten_r: 'An AEGIS commander left the ferry pier. Not on foot.',

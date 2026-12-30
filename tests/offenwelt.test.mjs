@@ -9,6 +9,7 @@ import { setzeGross, planeBrooklyn } from '../quelle/brooklynplan.js';
 import { Raum } from '../quelle/kollision.js';
 import { UFERBAENKE } from '../quelle/stadt_ufer.js';
 import { fahrt } from '../quelle/fahrt.js';
+import { ANOMALIE, PHASEN, phaseVon, schwereBei } from '../quelle/anomalie.js';
 import { ARTEN } from '../quelle/gegner.js';
 setzeGross();
 const P = planeBrooklyn(), raum = new Raum(P.kaesten.map((b) => ({ ...b })));
@@ -43,6 +44,12 @@ test('Brooklyn Alive: the places of everyday life stand in the open, every hero 
   for (const h of ['funke', 'ballast', 'patch', 'chalk', 'ori']) assert.ok(BANK[h][0].length === 3 && KAFFEE[h] && KARUSSELL[h], h); for (const e of EINSAETZE) assert.ok(METRO[e.id], e.id);
   for (const [x, z, g] of UFERBAENKE) steht([x + Math.sin(g) * 0.95, z + Math.cos(g) * 0.95], 'in front of a bench');
   const W = fahrt(); for (let i = 1; i < W.length; i++) assert.ok(Math.hypot(W[i][0] - W[i - 1][0], W[i][1] - W[i - 1][1]) < 4, 'gap at ' + W[i]); assert.ok(Math.hypot(W.at(-1)[0] - 200, W.at(-1)[1] + 145) < 5);
+});
+test('anomaly: light in the middle, normal outside, eased at the border; it changes with the story; one can stand where the climb ends', () => {
+  assert.equal(schwereBei(0, 0), 1); assert.equal(schwereBei(ANOMALIE.x, ANOMALIE.z), ANOMALIE.schwere); const a = schwereBei(ANOMALIE.x + ANOMALIE.r - 3, ANOMALIE.z); assert.ok(a > ANOMALIE.schwere && a < 1);
+  assert.deepEqual([fertig(), fertig('sekunden'), fertig('sekunden', 'ausnahme'), fertig('sekunden', 'ausnahme', 'schwerelos')].map(phaseVon), [0, 1, 2, 3]); assert.equal(PHASEN.length, 4);
+  const fall = (schwere) => { const k = { x: 0, y: 30, z: 60, vy: 0, r: 0.3, h: 1.8, boden: false, schwere }; let n = 0; while (!k.boden && n < 400) { raum.bewege(k, 0, 0, 0.02); n++; } return n; }; assert.ok(fall(ANOMALIE.schwere) > fall(undefined) * 1.4);
+  const s = OFFEN_MISSIONEN.schwerelos.schritte.find((q) => q.hoch), k = { x: s.ort[0], y: s.hoch + 4, z: s.ort[1], vy: 0, r: 0.35, h: 1.8, boden: false }; for (let i = 0; i < 100; i++) raum.bewege(k, 0, 0, 0.03); assert.ok(k.boden && k.y >= s.hoch && k.y < s.hoch + 4, 'hanging street at ' + k.y);
 });
 test('state: phases, discovery, checkpoint, save and load', () => {
   const w = new OffeneWelt(); assert.equal(w.phase, 'ruhe'); assert.equal(w.zustand(MISSION.first), 'verfuegbar'); assert.equal(w.zustand(MISSION.sekunden), 'gesperrt');
@@ -96,7 +103,7 @@ function welt() {
     griffe: (orte) => { w.H.weg('m'); for (const o of orte) w.H.dazu(o[0], o[1], o[2], { gruppe: 'm', knopf: o[3] }); }, griffeOffen: () => w.H.liste.filter((h) => !h.fertig) });
 }
 const K = (id, w, stand = {}) => { const k = new Kampagne([{ ...OFFEN_MISSIONEN[id], startNah: 1e9 }], w, stand); k.freiUhr = 0; return k; };
-const spiele = (k, w, bis) => { const e = []; for (let i = 0; i < 9000 && k.zustand !== 'ende'; i++) { if (bis && bis(k)) return e; if (w.m) w.p = { x: w.m[0], z: w.m[1] }; w.H.schritt(0.1, [w.p.x, w.p.z], true); const d = k.s && k.s.d; if (d && d.typ === 'zerstoere') w.dinge.delete(k.dinge[d.name]); e.push(...k.schritt(0.1)); if (i % 5 === 0) w.gegner = w.gegner.filter((g) => g.friedlich); } return e; };
+const spiele = (k, w, bis) => { const e = []; for (let i = 0; i < 9000 && k.zustand !== 'ende'; i++) { if (bis && bis(k)) return e; if (w.m) w.p = { x: w.m[0], z: w.m[1], y: (k.s && k.s.d.hoch) || 0 }; w.H.schritt(0.1, [w.p.x, w.p.z], true); const d = k.s && k.s.d; if (d && d.typ === 'zerstoere') w.dinge.delete(k.dinge[d.name]); e.push(...k.schritt(0.1)); if (i % 5 === 0) w.gegner = w.gegner.filter((g) => g.friedlich); } return e; };
 for (const id of Object.keys(OFFEN_MISSIONEN)) {
   test(`mission ${id}: data are fine, plays to the end, and again from every checkpoint`, () => {
     assert.ok(MISSION[id].gebaut); assert.deepEqual(pruefe([{ ...OFFEN_MISSIONEN[id], kapitel: 1 }], OFFEN_SPRECHER), []);

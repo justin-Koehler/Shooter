@@ -505,7 +505,7 @@ export class Kampagne {
     else if (d.typ === 'bruch') fertig = !w.zerbrochen || w.zerbrochen(d.art, d.ort);   // one breakable thing of the street (bruch.js) is broken
     else if (d.typ === 'hitze') fertig = !w.hitze || w.hitze() >= d.ab;   // the rifle and the axe have taken in that much heat
     else if (d.typ === 'tue') { const L = w.griffeOffen(); fertig = !L.length; if (!fertig) { const o = L.reduce((a, b) => (Math.hypot(b.x - hier.x, b.z - hier.z) < Math.hypot(a.x - hier.x, a.z - hier.z) ? b : a)); if (s.markeId !== o.id) { s.markeId = o.id; w.marke([o.x, o.z]); } if (L.length !== s.rest) { s.rest = L.length; if (d.orte.length > 1) w.ziel(`${d.text} – ${L.length} left`); } } }
-    else if (d.typ === 'geh') fertig = Math.hypot(hier.x - d.ort[0], hier.z - d.ort[1]) < (d.radius || 6);
+    else if (d.typ === 'geh') fertig = Math.hypot(hier.x - d.ort[0], hier.z - d.ort[1]) < (d.radius || 6) && (d.hoch === undefined || hier.y >= d.hoch);   // hoch: up there, not underneath
     else if (d.typ === 'kampf' || d.typ === 'boss') {
       s.spawnUhr -= dt;
       if (s.spawnUhr <= 0) { s.spawnUhr = 2.5; this._nachschub(s, d.ort, d.zugleich || 8, d.typ === 'boss' ? 14 : 18, d.typ === 'boss' ? 30 : 42, d.landen); }
