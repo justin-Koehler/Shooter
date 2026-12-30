@@ -13,8 +13,8 @@ Deine Liste zum Abhaken. Design und Modelle machst du, wir liefern die Anleitung
 ## Jetzt: The Heights
 Alles in [Anleitung 2](anleitungen/02-eckhaus-und-variante.md).
 
-- [ ] Zweite Hausvariante `Heights_R02.glb` und `Heights_R02_far.glb`
-- [ ] Eckhaus mit Laden `Heights_E01.glb` und `Heights_E01_far.glb`
+- [x] Zweite Hausvariante `Heights_R02.glb` und `Heights_R02_far.glb`
+- [x] Eckhaus mit Laden `Heights_E01.glb` und `Heights_E01_far.glb`
 
 ## Figuren
 - [ ] Funke und seine Waffe nach deiner Art Direction 3.0. Anleitung folgt vom Character Artist (Maße, Farben, Format, Dateiname, Abnahme). Bitte noch nicht anfangen.
