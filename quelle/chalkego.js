@@ -8,20 +8,6 @@ import { DosenKram, Rubbel, radiergummi, glasMantel } from './chalkdose.js';
 const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ein = (x) => { x = klemm(x); return x * x * (3 - 2 * x); };
 const HOCH = 0.114, WEG = 0.0032, _u = new THREE.Vector3(), _q = new THREE.Quaternion(), _o = new THREE.Vector3(), _n = new THREE.Vector3(), _e = new THREE.Euler(), SEHEN = 2.9;
 
-// Rechter Unterarm: Die Hand hält die Dose aufrecht, der Arm kommt ab dem Handgelenk von unten rechts ins Bild
-const KNICK = { gelenk: [-0.06, 0.045, -0.05], weich: 0.05, ab: 0.78 };
-function knickArm(o) {
-  o.updateMatrix(); o.traverse((m) => {
-    if (!m.isMesh) return; const P = m.geometry.attributes.position, N = m.geometry.attributes.normal, W = new THREE.Vector3(...KNICK.gelenk), E = new THREE.Vector3(), p = new THREE.Vector3(), n = new THREE.Vector3(), q = new THREE.Quaternion(); let z = 0;
-    for (let i = 0; i < P.count; i++) { p.fromBufferAttribute(P, i); if (p.x + p.z < -0.6) { E.add(p); z++; } } E.divideScalar(z || 1).sub(W).normalize();
-    const achse = new THREE.Vector3(0, -1, 0).cross(E).normalize().negate();
-    for (let i = 0; i < P.count; i++) {
-      p.fromBufferAttribute(P, i).sub(W); const s = klemm((p.dot(E) + KNICK.weich) / (2 * KNICK.weich)); if (s <= 0) continue;
-      q.setFromAxisAngle(achse, KNICK.ab * s * s * (3 - 2 * s)); p.applyQuaternion(q).add(W); n.fromBufferAttribute(N, i).applyQuaternion(q); P.setXYZ(i, p.x, p.y, p.z); N.setXYZ(i, n.x, n.y, n.z);
-    }
-    P.needsUpdate = N.needsUpdate = true;
-  });
-}
 export class ChalkEgo {
   constructor(arten, kosten, farben) {
     this.kram = new DosenKram(arten, kosten, farben); this.rubbel = new Rubbel(); this.art = 'hoch'; this.sehen = 9; this.vy = 0; this.hin = 0; this.gummi = radiergummi(); this.wechsel = 0; this.wurf = 0.35; this.stoss = [0, 0]; this.werte = { ulti: 0, bereit: false, gummi: 1, farbe: 100, ruhig: false, auftritt: -1 };
@@ -42,7 +28,7 @@ export class ChalkEgo {
   // Teile der GLB-Datei einsetzen
   setze(teile) {
     for (const o of Object.values(teile)) o.traverse((m) => { if (!m.isMesh) return; const M = m.material; M.side = THREE.FrontSide; M.aoMap = M.metalnessMap; M.aoMapIntensity = 0.8; M.metalness = 0.85; M.defines = { ...M.defines, COMIC_FIGUR: 1 }; for (const t of [M.map, M.normalMap]) if (t) t.anisotropy = 4; });
-    const { dose, knopf, stand, duese } = teile; knickArm(teile.arm_r); this.hand = teile.arm_r; this.g.add(teile.arm_r); this.dose.add(dose, knopf, stand);
+    const { dose, knopf, stand, duese } = teile; this.hand = teile.arm_r; this.g.add(teile.arm_r); this.dose.add(dose, knopf, stand);
     this.knopf = knopf; this.ruhe = knopf.position.clone(); this.hoch = new THREE.Vector3(0, 1, 0).applyQuaternion(knopf.quaternion); this.muendung.copy(duese.position); this.saeule = stand; stand.scale.y = 1; stand.traverse((m) => { if (m.isMesh) m.material = this.farbe; });
     // Glas, Skizzen, Krone und Radiergummi stehen auf der Dose; ein zweiter Radiergummi liegt in der linken Hand über der Kreide
     this.kram.o.position.copy(dose.position); this.kram.o.quaternion.copy(dose.quaternion); this.halt.add(this.kram.o); { const h = new THREE.Group(); h.position.copy(dose.position); h.quaternion.copy(dose.quaternion); h.add(this.kram.haken); this.g.add(h); } this.mitte = new THREE.Vector3(0, 0.08, 0).applyQuaternion(dose.quaternion).add(dose.position); this.links.add(this.rubbel.o); this.gummi.scale.setScalar(1.35); this.gummi.position.set(0, 0.014, 0.004); this.gummi.visible = false; this.links.add(this.gummi);

@@ -32,11 +32,11 @@ const RAUSCH2 = 'float h2(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))
 // Fläche mit einer der fünf Fassungen. mal: 0..1 so weit ist der Umriss gezogen, farbe: 0..1 ausgemalt, tor: goldenes Leuchten, weg: zerläuft
 export class Zeichnung {
   constructor(gross) {
-    this.U = { t: { value: zeichnungen() }, nr: { value: 1 }, mal: { value: 0 }, farbe: { value: 0 }, tor: { value: 0 }, weg: { value: 0 }, z: { value: 0 }, licht: { value: 1 }, vor: { value: 0 } };
+    this.U = { t: { value: zeichnungen() }, nr: { value: 1 }, mal: { value: 0 }, farbe: { value: 0 }, tor: { value: 0 }, weg: { value: 0 }, z: { value: 0 }, licht: { value: 1 }, vor: { value: 0 }, matt: { value: 0 } };
     this.m = new THREE.ShaderMaterial({ uniforms: this.U, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6, // vor: so viele Meter Relief (Türrahmen, Simse) übermalt die Farbe
       vertexShader: 'varying vec2 u; uniform float vor; void main(){ u=uv; vec4 p=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*p; p.z=min(p.z+vor,-.2); vec4 q=projectionMatrix*p; gl_Position.z=q.z/q.w*gl_Position.w; }', fragmentShader: `${RAUSCH2}
-      uniform sampler2D t; uniform float nr,mal,farbe,tor,weg,z,licht; varying vec2 u; vec4 hol(float n){ vec2 q=u+.004*(vec2(n2(u*9.+floor(z*6.)*5.),n2(u*9.+floor(z*6.)*8.+3.))-.5); return texture2D(t,vec2((clamp(q.x,.004,.996)+n)/5.,q.y)); }
-      void main(){ vec2 m=u-.5; float w=fract(atan(m.x,m.y)/6.2832+1.), r=length(m); vec4 l=hol(0.); l.a*=step(w,mal*1.02)+step(1.,mal); vec4 v=hol(nr); float korn=n2(u*60.)*.6+n2(u*150.)*.4; v.a*=smoothstep(farbe*1.5-.35,farbe*1.5-.5,n2(u*6.)*.7+korn*.3)*step(.01,farbe); vec4 c=mix(l,vec4(v.rgb,1.),v.a); c.a=max(l.a*(1.-v.a),v.a); c.a*=.72+.28*smoothstep(.25,.5,korn);
+      uniform sampler2D t; uniform float nr,mal,farbe,tor,weg,z,licht,matt; varying vec2 u; vec4 hol(float n){ vec2 q=u+.004*(vec2(n2(u*9.+floor(z*6.)*5.),n2(u*9.+floor(z*6.)*8.+3.))-.5); return texture2D(t,vec2((clamp(q.x,.004,.996)+n)/5.,q.y)); }
+      void main(){ vec2 m=u-.5; float w=fract(atan(m.x,m.y)/6.2832+1.), r=length(m); vec4 l=hol(0.); l.a*=step(w,mal*1.02)+step(1.,mal); vec4 v=hol(nr); float korn=n2(u*60.)*.6+n2(u*150.)*.4; v.a*=smoothstep(farbe*1.5-.35,farbe*1.5-.5,n2(u*6.)*.7+korn*.3)*step(.01,farbe); vec4 c=mix(l,vec4(v.rgb,1.),v.a); c.a=max(l.a*(1.-v.a),v.a); c.a*=.72+.28*smoothstep(.25,.5,korn); c.rgb=mix(c.rgb,mix(vec3(dot(c.rgb,vec3(.3,.5,.2))),vec3(.30,.24,.34),.35),.42*matt); c.a*=mix(1.,.30+.38*smoothstep(.28,.62,korn),matt);
         float g=tor*(1.-smoothstep(.18,.46,r+.09*n2(vec2(w*18.,z*5.)))); c.rgb=mix(c.rgb,mix(vec3(1.,.55,.08),vec3(1.,.95,.7),1.-r*3.),g); c.a=max(c.a,g); c.a*=step(weg*1.05,n2(u*7.)*.7+n2(u*22.)*.3+.02); if(c.a<.02) discard; gl_FragColor=vec4(c.rgb*licht,c.a);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -44,14 +44,15 @@ export class Zeichnung {
     this.o = new THREE.Mesh(new THREE.PlaneGeometry(gross, gross), this.m); this.o.visible = false; this.o.renderOrder = 2;
   }
 }
-// ---------- Wandbild: bleibt nach Doodles Abschied, blinzelt und winkt ab und zu
+// ---------- Wandbild: ein einziges, kleines, mattes Graffiti von ihm, wie auf den Putz gesprüht; blinzelt selten. Wird er gerufen, löst es sich in einer halben Sekunde auf (Justin, 30. Dezember)
 export class Wandbild extends Zeichnung {
-  constructor() { super(3.4); this.zeit = 0; this.U.mal.value = 1; this.U.licht.value = 0.85; this.U.vor.value = 0.7; }
-  haenge(p, n) { this.o.position.copy(p).addScaledVector(n, 0.02); this.o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n); this.o.visible = true; this.zeit = 0; this.naechste = 2.2; this.tut = 'wink'; this.uhr = 0.4; }
+  constructor() { super(1.9); this.zeit = 0; this.dann = null; this.U.mal.value = 1; this.U.licht.value = 0.8; this.U.vor.value = 0.7; this.U.matt.value = 1; }
+  haenge(p, n) { if (this.o.visible) { this.dann = [p.clone(), n.clone()]; this.loese(); return; } this.o.position.copy(p).addScaledVector(n, 0.02); this.o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n); this.o.visible = true; this.geht = 0; this.U.weg.value = 0; this.zeit = 0; this.uhr = 6; }
+  loese() { if (this.o.visible && !this.geht) this.geht = 2; }   // 2 = in einer halben Sekunde weg
   schritt(dt) {
-    if (!this.o.visible) return; this.zeit += dt; const U = this.U; U.z.value = this.zeit; U.farbe.value = klemm(this.zeit * 1.6); if (this.zeit > 90) { U.weg.value += dt / 3; if (U.weg.value > 1) { this.o.visible = false; U.weg.value = 0; } }
-    this.uhr -= dt; if (this.uhr < 0 && this.tut) { if (this.uhr < (this.tut === 'wink' ? -1.8 : -0.16)) { this.tut = null; this.naechste = 2.5 + Math.random() * 5; } } else if (!this.tut && (this.naechste -= dt) < 0) { this.tut = Math.random() < 0.35 ? 'wink' : 'zu'; this.uhr = 0; }
-    U.nr.value = this.uhr < 0 && this.tut ? (this.tut === 'zu' ? 2 : 3 + (Math.floor(this.zeit * 5) % 2)) : 1;
+    if (!this.o.visible) return; this.zeit += dt; const U = this.U; U.farbe.value = klemm(this.zeit * 0.9); if (this.zeit > 90 && !this.geht) this.geht = 1 / 3;
+    if (this.geht) { U.weg.value += dt * this.geht; if (U.weg.value > 1) { this.o.visible = false; this.geht = U.weg.value = 0; const d = this.dann; this.dann = null; if (d) this.haenge(...d); } }
+    if ((this.uhr -= dt) < -0.16) this.uhr = 7 + Math.random() * 8; U.nr.value = this.uhr < 0 ? 2 : 1;
   }
 }
 

@@ -75,14 +75,35 @@ def koerper():
 
 
 #            Zeige-, Mittel-, Ring-, kleiner Finger (Grund, Mitte, Spitze); Daumen; Spreizung
-HALTUNG = dict(griff=([(34, 40, 18), (58, 74, 36), (62, 76, 38), (66, 76, 38)], (22, 22, 30), 1), kreide=([(38, 48, 26), (48, 54, 30), (64, 74, 40), (70, 80, 42)], (18, 30, 34), 2), sprueh=([(84, 30, 6), (33, 62, 34), (36, 64, 36), (40, 66, 38)], (34, 34, 24), 2))
-LOCKER, DRUCK = A(5, -2, 0), False   # so viel höher schwebt der Finger, wenn er nicht drückt
-HEBEN = (39, -37, -24)   # Zeigefinger über den Rand auf den Sprühkopf heben (Grad)
+HALTUNG = dict(griff=([(34, 40, 18), (58, 74, 36), (62, 76, 38), (66, 76, 38)], (22, 22, 30), 1), kreide=([(38, 48, 26), (48, 54, 30), (64, 74, 40), (70, 80, 42)], (18, 30, 34), 2))
+DRUCK = False
+# Sprayergriff, gelöst mit griff_loesen.py: je Finger Beugung (Grund, Mitte, Spitze) und Spreizen, Daumen (Drehung am Grund, zwei Beugungen); Dosenachse und Dosenboden im Handraum
+GRIFF = dict(finger=[(25.2, 62.8, 53.8, 12.3), (52.3, 29.1, 37.7, 4.6), (51.0, 25.6, 33.9, -6.7), (24.8, 37.2, 24.3, -0.4)], druck=(23.7, 66.4, 50.8, 20.2), daumen=((2.8, 36.2, 18.9), (45.2, 56.1)), achse=(0.9547, -0.2576, -0.1489), fuss=(-0.1366, -0.0591, -0.0271))
+BEUGE = -20   # so weit ist das Handgelenk zum kleinen Finger hin gebeugt (Grad), damit der Unterarm von unten kommt
+
+
+def dose_in_hand(V):
+    """V: waagerechte Richtung von der Dose zum Handgelenk (Welt). -> Drehung Hand zu Welt bei aufrechter Dose, Dosenboden im Handraum"""
+    a, y, z = norm(A(*GRIFF['achse'])), A(0, 1, 0), A(0, 0, 1); y = norm(y - a * a.dot(y)); V = norm(V); return np.stack([z, V, np.cross(z, V)], 1) @ np.stack([a, y, np.cross(a, y)], 1).T, A(*GRIFF['fuss'])
+
+
+def griff(k, vor, ruecken):
+    """Rechte Hand im Sprayergriff: vor = Richtung vom Handgelenk zu den Knöcheln."""
+    K = k.kopf; rv = norm(K['middle_01_r'] - K['hand_r']); rn = -norm(np.cross(norm(K['index_01_r'] - K['pinky_01_r']), rv)); be = np.cross(rn, rv); k.hand('r', vor, ruecken, [(0, 0, 0)] * 4, (0, 0, 0), 0)
+    H = k.R['hand_r']; b = norm(H @ rv); m = norm(H @ rn); Q = np.stack([np.cross(m, b), -b, m]) @ H
+    for i, name in enumerate(('index', 'middle', 'ring', 'pinky')):
+        w = GRIFF['druck'] if DRUCK and not i else GRIFF['finger'][i]
+        for j in range(3): k.eigen['%s_%02d_r' % (name, j + 1)] = (drehmatrix(rn, math.radians(w[3])) if not j else np.eye(3)) @ drehmatrix(be, math.radians(w[j]))
+    th, bw = GRIFF['daumen']; T_ = [Q @ (K['thumb_0%d_r' % j] - K['hand_r']) for j in (1, 3)]; ax = norm(np.cross(norm(T_[1] - T_[0]), A(0, 0, -1))); w = np.linalg.norm(th); k.eigen['thumb_01_r'] = Q.T @ drehmatrix(A(*th) / w, math.radians(w)) @ Q
+    for j, w in enumerate(bw, 2): k.eigen['thumb_0%d_r' % j] = Q.T @ drehmatrix(ax, math.radians(w)) @ Q
+    k.rechne()
 
 
 def hand(h, stufen=2):
-    k = koerper(); K = k.kopf; f, d, sp = HALTUNG[h]; r = norm(K['middle_01_r'] - K['hand_r']); q = norm(K['index_01_r'] - K['pinky_01_r']); n = -norm(np.cross(q, r)); k.hand('r', r, n, f, d, sp)
-    if h == 'sprueh': [k.eigen.__setitem__(x, drehmatrix(r, math.radians(w)) @ k.eigen[x]) for x, w in zip(('index_01_r', 'index_02_r', 'index_03_r'), A(*HEBEN) - (LOCKER if DRUCK else 0))]; k.rechne()
+    k = koerper(); K = k.kopf; r = norm(K['middle_01_r'] - K['hand_r']); q = norm(K['index_01_r'] - K['pinky_01_r']); n = -norm(np.cross(q, r))
+    if h == 'sprueh':
+        r = drehmatrix(n, math.radians(BEUGE)) @ r; griff(k, r, n)
+    else: f, d, sp = HALTUNG[h]; k.hand('r', r, n, f, d, sp)
     W = K['hand_r']; b = r; n = norm(k.hr - b * b.dot(k.hr)); s = np.cross(n, b); M = np.stack([s, -b, n]); mass = 1.10
     P = ((k.verform(k.V) - k.ort['hand_r']) @ M.T) * mass; ell = (K['lowerarm_r'] - W) @ M.T * mass; J = {x: ((k.mit(x, k.ende[x]) - k.ort['hand_r']) @ M.T) * mass for x in k.namen if x.endswith('_r')}
     gew = lambda *N: sum(k.W[:, k.namen.index(x)] for x in N); fi = [x for x in k.namen if x.endswith('_r') and x[:4] in ('inde', 'midd', 'ring', 'pink', 'thum')]; arm = gew('hand_r', 'lowerarm_r', *fi); fern = gew(*[x for x in fi if '_02_' in x or '_03_' in x]); ruhe = ((k.V - W) @ M.T) * mass
@@ -179,7 +200,7 @@ def male(K, Pf, saat, achse=None, kreide_hand=False, kuppen=(), gehaeuse=False):
     haut = ist(10)
     if haut.any():
         c = misch(c, f('#c98a62'), haut * stufe(-.1, -.75, N[..., 2]) * .55); c = misch(c, f('#6f3a22'), haut * stufe(.45, .7, 1 - ao) * .5); c = misch(c, f('#b06040'), haut * stufe(.5, .7, n1) * .30); rauh = np.where(haut, .50 + .15 * n1, rauh); h += haut * (n3 * .5 + rauschen(P * A(1, .35, 1), 600, 5, 1) * .3)
-        st = stufe(.545, .60, n2 * .55 + n1 * .45) * haut * (P[..., 1] < -.075); c = misch(c, np.where((n1 > .5)[..., None], f(T), f(P_)) * 1.05, st * (.85 if kreide_hand else .45)); rauh = np.where(st > .5, .95, rauh)
+        st = stufe(.545, .60, n2 * .55 + n1 * .45) * haut * (P[..., 1] < -.075); c = misch(c, np.where((n1 > .5)[..., None], f(T), f(P_)) * 1.05, st * (.85 if kreide_hand else .12)); rauh = np.where(st > .5, .95, rauh)
     leder = ist(11)
     if leder.any():
         c = misch(c, c * 1.9 + .012, leder * stufe(.52, .64, ka + .08 * (n2 - .5)) * .6); h += leder * (rauschen(P, 260, 8, 2) * 1.0 + n3 * .4); naht = leder * (np.abs(np.abs(P[..., 0]) - .0185) < .0007) * (N[..., 2] > .3) * (np.sin(P[..., 1] * 2300) > -.2); c = misch(c, f('#8f8aa6'), naht * .8); h += naht * 2
@@ -231,13 +252,19 @@ def stelle(o, hoch=0., mass=1.):
 def arm_r(druck=False):
     """Rechte Hand um die Dose: drei Finger am Mantel, Zeigefinger auf dem Sprühkopf. druck: Kopf gedrückt."""
     global DRUCK; DRUCK = druck
-    o, d = arm('sprueh'); v = A(-.42, .84, -.26); v = v / np.linalg.norm(v); u = A(0, 0, 1) - v * v[2]; u /= np.linalg.norm(u); v = norm(v * A(1, 1, 0)); u = A(0, 0, 1); M = LAGE @ abbild(u, v, np.cross(u, v), (0, GRIFF[0], GRIFF[1]), (0, 0, GRIFF[2])); lege(o, M); return o, d, M
+    o, d = arm('sprueh'); R, fuss = dose_in_hand(A(-math.cos(math.radians(SEITE)), math.sin(math.radians(SEITE)), 0)); M = LAGE @ Matrix(R.tolist()).to_4x4() @ Matrix.Translation(-Vector(fuss)); lege(o, M); return o, d, M
+
+
+def aufgemalt(o, M):
+    """Krone auf dem Daumen, Doodle, Stern und Spirale auf dem Handschuh, so wie der Spieler sie sieht: (Maske, Farbe, rechts, hoch, Größe, Drehung, Stoff)"""
+    p = {n: np.array(M @ Vector(v)) * A(-1, 1, 1) for n, v in o['J'].items()}; d = p['thumb_01_r'] * .35 + p['thumb_02_r'] * .65; h = np.array(M @ Vector((0, 0, 0))) * A(-1, 1, 1); h = h * .7 + p['thumb_01_r'] * .3
+    return [(dick(aufkleber()[0]), 'ffc81e', d[0], d[2], .020, -.6, 10), (aufkleber()[1], CREME, h[0] + .002, h[2], .034, -.35, 11), (zeichen('stern'), G, h[0] + .010, h[2] + .030, .014, .2, 11), (zeichen('spirale'), T, h[0] - .020, h[2] - .020, .013, 0, 11)]
 
 
 def kuppen(o): return [(A(*o['J'][x + '_03_r']), c) for x, c in (('thumb', T), ('index', P_), ('middle', G), ('ring', T), ('pinky', P_))]
 
 
-GRIFF = (-.103, -.0465, .1215)   # Mitte des Griffs in der Hand (entlang der Finger, zur Handfläche) und ihre Höhe an der Dose
+SEITE = float(os.environ.get('SEITE', 28))   # von wo die Hand an die Dose greift: 0 = genau von rechts, 90 = vom Spieler her
 
 
 def baue(was):
@@ -248,9 +275,7 @@ def baue(was):
         # Ausdruck „druck“: Verschiebung der Haut zwischen beiden Haltungen, jeder Punkt folgt der nächsten Hautstelle
         o, _, _ = arm_r(True); P = lambda o: np.array(o['P']).reshape(-1, 3); zu = P(o); bpy.data.objects.remove(o); o, d, M = arm_r(); auf = P(o); R = np.array(M); weg = (zu - auf) @ R[:3, :3].T; auf = auf @ R[:3, :3].T + R[:3, 3]; del o['P']
         from mathutils.kdtree import KDTree
-        kd = KDTree(len(auf)); [kd.insert(Vector(p), i) for i, p in enumerate(auf)]; kd.balance(); t = fertig('arm_r', o, 9000, 1024, M.inverted(), 3, achse=d, kuppen=kuppen(o), daumen=[(dick(aufkleber()[0]), 'ffc81e', .030, .044, .026, .35, 10), (aufkleber()[1], CREME, .084, .004, .034, -.08, 11), (zeichen('stern'), G, .118, .026, .015, .2, 11), (zeichen('spirale'), T, .070, -.016, .013, 0, 11)]); L = np.array([v.co[:] for v in t.data.vertices]); t.shape_key_add(name='Basis'); s = t.shape_key_add(name='druck'); s.value = 0; i = [kd.find(Vector(p))[1] for p in L]; s.data.foreach_set('co', (L + weg[i]).reshape(-1)); return [t]
-    if was == 'arm_l':
-        o, d = arm('kreide'); J_ = {'J': {x: list(v) for x, v in o['J'].items()}}; q, sp = kreide_in(o); o = verbinde('hoch', [o, q]); v = A(.50, .66, -.56); v /= np.linalg.norm(v); n = A(.80, .20, .42); n -= v * v.dot(n); n /= np.linalg.norm(n); M = abbild(-np.cross(v, n), v, n, sp, (0, 0, 0)); lege(o, M); return [fertig('arm_l', o, 9500, 1024, M.inverted(), 4, achse=d, kreide_hand=True, kuppen=kuppen(J_))]
+        kd = KDTree(len(auf)); [kd.insert(Vector(p), i) for i, p in enumerate(auf)]; kd.balance(); t = fertig('arm_r', o, 9000, 1024, M.inverted(), 3, achse=d, kuppen=kuppen(o), daumen=aufgemalt(o, M)); L = np.array([v.co[:] for v in t.data.vertices]); t.shape_key_add(name='Basis'); s = t.shape_key_add(name='druck'); s.value = 0; i = [kd.find(Vector(p))[1] for p in L]; s.data.foreach_set('co', (L + weg[i]).reshape(-1)); return [t]
 
 
 def zeig(objs, ort, name, richtungen, gr=(560, 480)):
@@ -279,5 +304,5 @@ if __name__ == '__main__':
         if '+zusammen' in a: bpy.ops.export_scene.gltf(filepath=ZIEL, export_format='GLB', use_selection=True, export_yup=True, export_animations=False, export_image_format='WEBP', export_image_quality=88, export_tangents=False, export_morph=True, export_morph_normal=False); print(os.path.getsize(ZIEL)); sys.exit()
         D = {o.name: o for o in O}; D['arm_l'].location = (.16, -.12, .10); zeig(O, (0, .0, .0), 'ego', [(-1, .15, .35, 90), (.12, 1, .42, 60), (.95, .55, .5, 80), (1, -.3, -.1, 110)], (900, 700)); sys.exit()
     if 'sprueh' in a:
-        o, d, M = arm_r(); X = [o, stelle(dose()), stelle(knopf()), stelle(stand(), FENSTER[0], FENSTER[1] * .7)]; [print(x.name, 'Dreiecke', dreiecke(x)) for x in X]; zeig(X, (-.02, -.05, .02), 'sprueh', [(.35, 1, .75, 230), (1, .1, .25, 230), (.1, -1, .3, 230), (0, 0.05, 1, 230)], (620, 560))
+        o, d, M = arm_r(); X = [o, stelle(dose()), stelle(knopf()), stelle(stand(), FENSTER[0], FENSTER[1] * .7)]; [print(x.name, 'Dreiecke', dreiecke(x)) for x in X]; zeig(X, (-.02, -.05, .02), 'sprueh', [(.40, 1, .40, 150), (1, .1, .25, 200), (.1, -1, .3, 200), (-1, .5, .3, 200)], (620, 620))
     if 'kreide' in a: o, d = arm('kreide'); print('kreide Dreiecke', dreiecke(o)); zeig([o, kreide_in(o)[0]], (0, .06, 0), 'kreide', [(.3, -.5, 1, 105), (1, -.4, .1, 105), (-.6, -.4, -.7, 105)])

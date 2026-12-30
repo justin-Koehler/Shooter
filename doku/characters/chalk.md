@@ -53,7 +53,7 @@ Ruhe: Sprühdose drehen, im Rhythmus wippen. Lauf: federnd. Haltung: locker. Geb
 Sechs Stadt-Interaktionen gebaut, aber nur auf `claude/project-thread-7iuucc`. Ideen: [Synergy](../synergy.md).
 
 ## Darstellung in der Ich-Sicht
-Hände und Spraydose aus `bemalt/chalk_ego.glb` (`chalk_ego.py`). Der Zeigefinger liegt auf dem Sprühkopf und drückt beim Sprühen (Ausdruck `druck`), beim Dosenwechsel wirft er die alte weg und schüttelt die neue. Lage im Bild: `lage` in `quelle/chalkego.js`. Die HAND als Zeichnung ist ein eigenes Modell mit Knochen: `bemalt/chalk_hand.glb` (`chalk_hand.py`), bemalt und bewegt in `quelle/chalkhand.js`.
+Hände und Spraydose aus `bemalt/chalk_ego.glb` (`chalk_ego.py`). Der Zeigefinger liegt auf dem Sprühkopf und drückt beim Sprühen (Ausdruck `druck`), die drei anderen Finger umschließen das Gehäuse, der Daumen hält dagegen (`GRIFF` und `griff()` in `chalk_ego.py`, dieselben Winkel nutzt die Figur), beim Dosenwechsel wirft er die alte weg und schüttelt die neue. Lage im Bild: `lage` in `quelle/chalkego.js`. Die HAND als Zeichnung ist ein eigenes Modell mit Knochen: `bemalt/chalk_hand.glb` (`chalk_hand.py`), bemalt und bewegt in `quelle/chalkhand.js`.
 
 ## Skelett und Griffpunkte
 32 Knochen (`modelle/chalk.glb`), darunter `hand_*`, `finger_*`, `spitzen_*`, `daumen_*`, `waffe` (Dose), `stand`, `duese`, `rucksack`, `locke`. Offen: Fußgelenke und Standpunkte für Treppen prüfen.
