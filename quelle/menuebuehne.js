@@ -23,7 +23,7 @@ export const SZENEN = {
   funke: { fuss: [39.6, 0.15, 34.8], hoch: 1.98, az: 331, auge: 1.15, fov: 52, riss: [301, 24], dreh: -22, blaetter: true },
   ballast: { fuss: [0, 0, 0], hoch: 2.2, az: 180, auge: 1.25, fov: 46, riss: [172, 33], dreh: -12, depot: true },
   chalk: { fuss: [40.6, 0.15, 24.6], hoch: 1.9, az: 200, auge: 1.2, fov: 50, riss: [170, 26], dreh: -18, blaetter: true },
-  ori: { fuss: [47, 0.15, 33], hoch: 1.95, az: 163, auge: 1.0, fov: 46, riss: [150, 28], dreh: -10, blaetter: true, gross: 1.12, unscharf: 0.22, runter: 1.1 },
+  ori: { fuss: [47, 0.15, 33], hoch: 1.95, az: 163, auge: 1.0, fov: 46, riss: [150, 28], dreh: -10, blaetter: true, gross: 0.99, unscharf: 0.22, runter: 0.9 },
   patch: { fuss: [50.6, 0.15, 60.5], hoch: 1.8, az: 28, auge: 1.4, fov: 44, riss: [322, 24], dreh: -16, bank: true },
 };
 // per page: how much of the picture height the hero fills, how far right he stands (-1..1), extra pitch, blur of the background
@@ -199,7 +199,7 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
   // ---- the camera: far enough that he fills the asked part of the picture; keeps his place in any picture shape
   kamera(kamera, dt, seite) {
     const P = SICHT[seite] || SICHT.sonst, S = this.S, c = this.cam, k = this.neu ? 1 : 1 - Math.exp(-dt * 3.2), t = this.t, b = kamera.aspect, th = Math.tan(S.fov * G / 2);
-    const nah = seite === 'heldblatt' ? this.nah || 0 : 0, fu = Math.min(0.9, P.fuellt * (S.gross || 1)), d = S.hoch / (2 * th * fu) * (b < 1.2 ? 1.25 : 1) * (1 - 0.55 * nah), az = S.az * G, seitlich = P.rechts * th * b * d * (b < 1.2 ? 0.2 : 1);
+    const nah = seite === 'heldblatt' ? this.nah || 0 : 0, fu = Math.min(S.gross ? 0.8 : 1, P.fuellt * (S.gross || 1)), d = S.hoch / (2 * th * fu) * (b < 1.2 ? 1.25 : 1) * (1 - 0.55 * nah), az = S.az * G, seitlich = P.rechts * th * b * d * (b < 1.2 ? 0.2 : 1);
     this.vor.set(Math.sin(az), 0, Math.cos(az)); this.quer.set(-this.vor.z, 0, this.vor.x);
     _v.set(...S.fuss).addScaledVector(this.vor, -d).addScaledVector(this.quer, -seitlich); _v.y = S.fuss[1] + S.auge;
     // pitch so that his feet stay just inside the lower edge

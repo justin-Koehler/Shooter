@@ -16,6 +16,14 @@ Vorgabe: [open-world-konzept.md](open-world-konzept.md). Öffnen: Hauptmenü, �
 
 Dateien: `offenplan.js` (alle Daten), `offenwelt.js` (Regeln), `offenmissionen.js`, `offenspiel.js` (Ablauf), `offenleben.js` (Alltag), `anomalie.js`, `offenbild.js`, `offenkarte.js`, `heldenwechsel.js`, `karussell.js`, `fahrt.js`, `offen.css`; Tests `tests/offenwelt.test.mjs`. Geprüft mit einem Automaten und Bildern im Browser, nie von einem Menschen gespielt. Lockdown wurde in der offenen Welt bis Schritt 8 und ab dem letzten Schritt geprüft, nicht am Stück. Bildrate auf echter Hardware nicht gemessen.
 
+### Zweite Lieferung (Review V3 und Spielersicht)
+- **Stadtkarte** (`offenkarte.js`, `offenweg.js`): Farben aus Abschnitt 13, drei Zoomstufen, Filter, GPS-Route über das Straßennetz. Es fehlen die Ebene unter der Erde und die Schrägansicht.
+- **Captain Ruiz** steht nach Mission 02 am Einsatztisch in Feuerwache 9: Missionen, drei Gesuchte (`FAHNDUNG`), Fragen (`RUIZ_WISSEN`), Stand der Ermittlung. Eine eigene Polizeiwache ist nicht gebaut.
+- **Ereignisse**: fünf neue; `Einsaetze.wahl` richtet sich nach Ort, Tageszeit, Story, Häufigkeit und Größe. Es fehlen Verfolgungsjagd, entgleister Zug, Brückeneinsturz, Angriff auf AEGIS und der Stromausfall ganzer Viertel.
+- **Karussell**: Stromausfall, Rettung, Sperrung mit Reparaturtrupp für vier Minuten, danach läuft es wieder und METRO 9 berichtet.
+- **`spiel.lage`**: 'erkunden', 'innen', 'gespraech', 'interaktion', 'gefahr' oder 'kampf'; außerhalb der offenen Welt undefined.
+- **Offen, nur geplant** (Justin, 30.12. 15:02: erst alles abschließen, dann hochladen): Missionen 04 bis 20, Stromausfall ganzer Viertel, die fehlenden Ereignisse oben, die Ebene unter der Erde und die Schrägansicht der Karte, eigene Freischalt-Missionen der Helden, Bildrate auf echten Rechnern, Töne der neuen Ereignisse, Durchspielen durch einen Menschen.
+
 ## Lückenliste zur 15-Minuten-Erfahrung · 30.12.2026, 10:20
 
 Ziel und Tabelle stehen in [qualitaetsziel.md](qualitaetsziel.md). Bewertet ist der zusammengeführte Stand vom 30.12.2026, 10:20 (Branch `claude/project-thread-6wvnrm`). „Fertig“ heißt hier erst: gebaut, geprüft und von Menschen gespielt. Das trifft bisher auf keine Zeile zu.

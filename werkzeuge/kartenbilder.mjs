@@ -17,7 +17,7 @@ const FIGUREN = {
   funke_tafel: { id: 'funke', dreh: 0.38, hoch: 0.75, blick: 1.16, weit: 2.5, fov: 40, pose: { rumpf: [0.02, 0.1, -0.04], kopf: [0.02, -0.28, 0.05], arm_l: [0.05, 0, 0.05] } },
   ballast_tafel: { id: 'ballast', dreh: 0.12, hoch: 0.8, blick: 1.3, weit: 3.1, fov: 42, geste: ['auftritt', 3.1] },
   patch_tafel: { id: 'patch', dreh: 0.3, hoch: 0.42, blick: 0.72, weit: 1.95, fov: 42, gesicht: 'freude', pose: { rumpf: [0, 0.1, 0.07], kopf: [-0.04, -0.2, 0.12], arm_l: [-0.5, 0.2, 2.35], arm_r: [-0.7, 0, -0.1], bein_r: [-0.1, 0, -0.06] } },
-  ori_tafel: { id: 'ori', dreh: -0.05, hoch: 0.95, blick: 1.4, weit: 2.75, fov: 40, leben: { menue: true } },
+  ori_tafel: { id: 'ori', dreh: -0.05, hoch: 0.95, blick: 1.45, weit: 2.95, fov: 40, leben: { menue: true } },
   chalk_tafel: { id: 'chalk', dreh: 0.3, hoch: 0.72, blick: 1.08, weit: 2.5, fov: 40 },
   funke_ruecken: { id: 'funke', dreh: 2.75, hoch: 0.4, blick: 1.15, weit: 3.1, fov: 40, pose: { kopf: [-0.26, 0.3, 0], rumpf: [-0.04, 0.1, 0] } },
   ballast_ruecken: { id: 'ballast', dreh: -2.7, hoch: 0.4, blick: 1.3, weit: 3.6, fov: 42, pose: { kopf: [-0.3, -0.2, 0] } },

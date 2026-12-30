@@ -1,7 +1,9 @@
 // The open world without a picture: the plan fits together, the rules hold, and the missions of the first stage play to their end.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { HAUPT, NEBEN, EINSAETZE, LAEUFE, SICHER, WACHE, SEITEN, HELDENORTE, LEBEN, ALLTAG, BANK, KAFFEE, KARUSSELL, METRO, SYMBOLE, PERSONEN, VIERTELNAME, WAND } from '../quelle/offenplan.js';
+import { HAUPT, NEBEN, EINSAETZE, LAEUFE, SICHER, WACHE, SEITEN, HELDENORTE, LEBEN, ALLTAG, BANK, KAFFEE, KARUSSELL, METRO, SYMBOLE, PERSONEN, VIERTELNAME, WAND, KARTENSTUFE, FAHNDUNG, RUIZTISCH } from '../quelle/offenplan.js';
+import { Wegplan } from '../quelle/offenweg.js';
+import { verkehrsnetz } from '../quelle/stadtplan.js';
 import { OffeneWelt, Alarm, Handgriffe, Einsaetze, Rennen, Leine, MISSION, DAUER, liesStand, leererStand, peilung, radFeld, vertrauenStufe } from '../quelle/offenwelt.js';
 import { OFFEN_MISSIONEN, OFFEN_SPRECHER } from '../quelle/offenmissionen.js';
 import { pruefe, Kampagne } from '../quelle/kampagne.js';
@@ -34,8 +36,8 @@ test('plan: after Goliath three ways are open at once', () => {
 });
 test('plan: everything that can be started or touched stands in the open', () => {
   for (const d of [...HAUPT, ...NEBEN].filter((m) => m.gebaut)) steht(d.ort, d.id);
-  for (const d of [...SICHER, ...WACHE, ...LAEUFE, ...SEITEN, ...EINSAETZE]) steht(d.ort, d.id);
-  for (const e of EINSAETZE) { for (const a of e.aufgaben || []) { steht([a[1], a[2]], e.id + ' ' + a[0]); assert.ok(a[0] in DAUER); } for (const a of e.wacht || []) { steht([a[1], a[2]], e.id + ' ' + a[0], 0.6); assert.ok(ARTEN[a[0]], a[0]); } }
+  for (const d of [...SICHER, ...WACHE, ...LAEUFE, ...SEITEN, ...EINSAETZE, ...FAHNDUNG]) steht(d.ort, d.id); steht(RUIZTISCH.ort, 'Ruiz');
+  for (const e of [...EINSAETZE, ...FAHNDUNG]) { assert.ok(METRO[e.id], e.id); for (const a of e.aufgaben || []) { steht([a[1], a[2]], e.id + ' ' + a[0]); assert.ok(a[0] in DAUER); } for (const a of e.wacht || []) { steht([a[1], a[2]], e.id + ' ' + a[0], 0.6); assert.ok(ARTEN[a[0]], a[0]); } }
   for (const l of LAEUFE) for (const p of l.punkte) steht(p, l.id); for (const h of HELDENORTE) steht(h.ort, 'hero ' + h.held);
   for (const [id, m] of Object.entries(OFFEN_MISSIONEN)) { steht(m.start, id); for (const s of m.schritte) { if (s.typ === 'tue') for (const o of s.orte) steht([o[1], o[2]], `${id} ${o[0]}`); if (['geh', 'kampf'].includes(s.typ)) steht(s.ort, id + ' ' + s.text); } }
 });
@@ -111,3 +113,12 @@ for (const id of Object.keys(OFFEN_MISSIONEN)) {
     OFFEN_MISSIONEN[id].schritte.forEach((s, i) => { if (s.typ !== 'sicher') return; const v = welt(), q = K(id, v, { schritt: i, ort: [30, 30] }); spiele(q, v); assert.equal(q.zustand, 'ende', `from checkpoint ${i}`); });
   });
 }
+test('city map: the route follows the streets, reaches every start of a mission and is never shorter than the straight line', () => {
+  const w = new Wegplan(verkehrsnetz()), a = [43, 41]; for (const m of [...HAUPT, ...NEBEN, ...SICHER].filter((q) => q.ort)) { const r = w.route(a, m.ort), d = Math.hypot(a[0] - m.ort[0], a[1] - m.ort[1]); assert.deepEqual(r.punkte[0], a); assert.deepEqual(r.punkte.at(-1), m.ort); assert.ok(r.laenge > d - 0.01 && r.laenge < Math.max(60, d * 2.2), `${m.id}: ${r.laenge | 0} m for ${d | 0} m`); if (d > 150) assert.ok(r.punkte.length > 2, m.id); }
+  for (const e of Object.keys(SYMBOLE)) assert.ok(e in KARTENSTUFE, e);
+});
+test('event director: time of day and story decide, big events are rare, the carousel only after its repair and not while it is closed', () => {
+  const w = fertig('first', 'sekunden', 'ausnahme'), E = new Einsaetze(), id = (n) => EINSAETZE.find((q) => q.id === n); assert.ok(!E.passt(id('sturm'), w, 'tag')); assert.ok(E.passt(id('sturm'), w, 'nacht')); assert.ok(!E.passt(id('sturm'), fertig('first', 'sekunden'), 'nacht'));
+  assert.ok(!E.passt(id('karussell_aus'), w, 'tag')); w.s.gesagt.karussell = 1; assert.ok(E.passt(id('karussell_aus'), w, 'tag')); w.s.gesagt.karussell_zu = 1; assert.ok(!E.passt(id('karussell_aus'), w, 'tag'));
+  let s = 7; const D = new Einsaetze(() => (s = (s * 16807) % 2147483647) / 2147483647), L = []; for (let i = 0; i < 300; i++) { const e = D.wahl([-20, 20], w, 'nacht'); D.nimm(e); L.push(e); D.ende(); } for (let i = 1; i < L.length; i++) assert.ok(!(L[i].groesse === 3 && L[i - 1].groesse === 3)); assert.ok(new Set(L.map((e) => e.id)).size > 12); assert.ok(!L.some((e) => e.gesucht));
+});
