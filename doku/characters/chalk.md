@@ -1,6 +1,6 @@
 # Heldenakte · Chalk
 
-Umfangreichste Überarbeitung. Stand: V3 auf `claude/project-thread-6irvs8`, noch nicht in main. Vorgaben: [Chalk V3](../vorgaben/chalk-v3.md), [Gesicht](../vorgaben/chalk-gesicht.md) (neuer), [Konzept](../vorgaben/chalk-und-ori.md).
+Umfangreichste Überarbeitung. Stand: V3 im Spiel auf `claude/project-thread-6irvs8` (0048275), noch nicht in main; Justins Urteil steht aus. Vorgaben: [Chalk V3](../vorgaben/chalk-v3.md), [Gesicht](../vorgaben/chalk-gesicht.md) (neuer), [Konzept](../vorgaben/chalk-und-ori.md).
 
 Maßgeblich ist die [Character Design Bible](../vorgaben/character-design-bible.md). „Lesart“ und „Vorschlag“ hat Justin nicht bestätigt. „Heute“ beschreibt den Code vom 30.12.2026.
 
@@ -47,19 +47,19 @@ Scribbler: zieht aus demselben Farbvorrat wie die Zeichnungen.
 WALL, BUBBLE, BOUNCE, POP, Slide, Radierer, MASTERPIECE (Doodle, [Vorgabe](../doodle.md)). Weitere Zeichnungen: Konzept.
 
 ## Animationen
-Ruhe: Sprühdose drehen, im Rhythmus wippen. Lauf: federnd. Haltung: locker. Gebaut auf dem Branch: drei Gesichtsausdrücke. Offen: zwölf weitere.
+Ruhe: Sprühdose drehen, im Rhythmus wippen. Lauf: federnd. Haltung: locker. Gebaut auf dem Branch: Nicken zur Musik, federnder Rucksack, Blinzeln, Grinsen, Kampfgrinsen, Scribbler-Wirbel. Offen: zwölf geformte Ausdrücke sind noch nicht in der Figur, weitere Bewegungen.
 
 ## Weltinteraktionen
 Sechs Stadt-Interaktionen gebaut, aber nur auf `claude/project-thread-7iuucc`. Ideen: [Synergy](../synergy.md).
 
 ## Darstellung in der Ich-Sicht
-Hände und Scribbler aus `bemalt/chalk_ego.glb`. Müssen nach dem Einbau von V3 zur neuen Figur passen.
+Hände und Scribbler aus `bemalt/chalk_ego.glb`. Zeigen noch die alten Hände und den alten Scribbler; an V3 angleichen.
 
 ## Skelett und Griffpunkte
-V3 hat ein Skelett (Branch). Knochenliste und Griffpunkte nach der Übergabe eintragen.
+30 Knochen (`modelle/chalk.glb` auf dem Branch), darunter `hand_*`, `finger_*`, `spitzen_*`, `daumen_*`, `waffe`, `rucksack`, `locke`. Offen: Fußgelenke und Standpunkte für Treppen prüfen.
 
 ## Technische Budgets
-Ziel 45.000–70.000 Dreiecke. V3: nach der Übergabe messen.
+Ziel 45.000–70.000 Dreiecke. V3: nah 60.150, fern 13.232 (Angabe im Branch).
 
 ## Unverzichtbare Merkmale
 Türkise Jacke, pinke Akzente, Kopfhörer, Graffiti-Ästhetik.
