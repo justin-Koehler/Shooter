@@ -116,9 +116,9 @@ Zeiten stehen im Code, hier der Ort. Die geplanten Werte sind Startvorschläge, 
 | Schwimmen | `eintauchen`, `schwimmen`, `aussteigen` | Aussteigen 0,6 s | nur im Schwimmen |
 | Schleichen | `geduckt` | Wechsel 0,18 s | jederzeit |
 | Druckluftsprung | `stoss`, `flug` | Stoß 0,1 s | nach dem Stoß |
-| Supersprung | `spannen`, `absprung`, `flug`, `aufprall` | Spannen bis 0,7 s, Absprung 0,08 s | nur im Spannen |
+| Supersprung | `spannen`, `absprung`, `flug`, `aufprall`, `aufrichten` | Spannen bis 0,7 s, Absprung 0,08 s, Aufrichten nach dem Aufprall 0,4 s | im Spannen, beim Aufrichten nach 0,15 s durch Laufen oder Schlagen |
 | Aufnehmen, Werfen | `greifen`, `halten`, `ausholen`, `loslassen` | Griff bei 0,2 s, Loslassen bei 0,15 s | bis zum Griff |
-| Auto heben | wie PAN-017 | 0,8 s, Griff bei 0,3 s | bis zum Griff |
+| Auto heben | wie PAN-017 | Griff bei 0,3 s, schützt ab 0,8 s (Justins Testwert), ganz oben bei 1,2 s, damit man die Last sieht (Character Artist) | bis zum Griff |
 
 **Ballast macht wegen seiner Masse anders:** Leitern hält er nicht aus, er springt oder zieht sich mit dem Seil hoch. Übersteigen heißt bei ihm drüberwalzen. Er rollt nicht ab, er schlägt ein. Schleichen gibt es bei ihm nicht. Im Wasser sinkt er und läuft am Grund. Alles Vorschläge, Justin hat dazu nichts gesagt.
 
