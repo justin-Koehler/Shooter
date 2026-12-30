@@ -3,11 +3,14 @@
 import * as THREE from 'three';
 import { ZUNGE_F } from './feuerbild.js';
 import { figurNetz } from './leute.js';
+import { aegisFigur, LEUCHT } from './aegisfigur.js';
 import { alsObjekt } from './modelle.js';
 import { auto } from './szenenteile.js';
 import { zeichne } from './offenzeichen.js';
 
 const DRINNEN = [[45, 49.5], [50.8, 49.6], [43, 52.5], [50.5, 53.6], [45, 56], [52.4, 57], [41.6, 49.8], [48.8, 56.6]];   // clear of the truck in the left bay and of the columns
+// the relief robots wear blue eyes; when AEGIS turns they go back to the red of every other AEGIS unit (Justin, 30 Dec)
+const HILFSBLAU = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 1.7, 2.6) });
 export const klemm = (x) => Math.max(0, Math.min(1, x)), weich = (x) => x * x * (3 - 2 * x);
 const MANTEL = [0x8a5a3a, 0x3f6f86, 0x7a3a4a, 0x4f7a52, 0x6a5a8a, 0xb07a3a, 0x3a4a6a];
 const ZUNGE_V = `attribute vec4 aOrt; uniform vec3 uFuss; uniform float uGross; varying vec2 vU; varying float vS;
@@ -74,6 +77,41 @@ export class Offenbild {
     const n = this.drin = ((this.drin ?? -1) + 1) % DRINNEN.length, weg = [[49.2, 42.4], [49.2, 47], DRINNEN[n]]; let i = 0; d.gruppe = 'drinnen';
     const weiter = () => { if (i < weg.length) this.geht(d, weg[i++], tempo, weiter); else { d.fig.userData.gehe && d.fig.userData.gehe(0); this.steht(d); } }; weiter();
   }
+  // a friendly AEGIS trooper: walks where it is sent (d.ziel), stands and breathes there
+  roboter(x, z, gier = 0, gruppe = 'relief') {
+    const o = aegisFigur('trooper'); if (o.userData.lampen) o.userData.lampen.material = HILFSBLAU;
+    this.ort(o, x, z, gier); const g = { nr: (this.robos = (this.robos || 0) + 1), art: 'trooper', a: { h: 1.9, r: 0.45 }, k: o.position, az: 'marsch', at: 0, atVoll: 1, gang: 0, tempo: 0, leben: 1, sieht: false, kerne: null };
+    const d = this._dazu(o, null, gruppe); d.g = g; d.ziel = null; d.hoch = o.position.y;   // flat street: they must not climb the elevated stairs they pass under
+    d.lauf = (q, dt) => {
+      let v = 0; if (q.ziel) { const dx = q.ziel[0] - o.position.x, dz = q.ziel[1] - o.position.z, l = Math.hypot(dx, dz); if (l < 0.3) q.ziel = null; else { v = 2.8; const s = Math.min(l, v * dt); o.position.x += dx / l * s; o.position.z += dz / l * s; o.rotation.y = Math.atan2(-dz, dx); } }
+      if (!q.ziel && q.blick) o.rotation.y = Math.atan2(-(q.blick[1] - o.position.z), q.blick[0] - o.position.x);
+      o.position.y = q.hoch; g.tempo = v; g.gang += v * dt; g.at += dt; o.userData.pose(g, { feuer: 0 }, dt);
+    };
+    return d;
+  }
+  // the turn: red eyes, rifle up, aimed at one spot
+  scharf(d, x, z) { const o = d.o; if (o.userData.lampen) o.userData.lampen.material = LEUCHT; d.blick = [x, z]; d.g.az = 'zielen'; d.g.fix = { x, y: this.boden(x, z) + 1.3, z }; }
+  // the relief tent of HELIOS and the fence that goes up behind it
+  zelt(x, z, gruppe = 'relief') {
+    const o = new THREE.Group(), weiss = stoff('#eef1f4', 0.8), dunkel = stoff('#4a515c', 0.6), dach = kiste(4.4, 0.18, 3.2, weiss); dach.position.y = 2.6; o.add(dach);
+    for (const [a, b] of [[-2, -1.45], [2, -1.45], [-2, 1.45], [2, 1.45]]) { const m = kiste(0.1, 2.6, 0.1, dunkel); m.position.set(a, 1.3, b); o.add(m); }
+    const tafel = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.7), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, map: maltafel(512, 100, (c, w, h) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); c.fillStyle = '#d8313b'; c.fillRect(22, 38, 56, 20); c.fillRect(40, 20, 20, 56); c.fillStyle = '#1d3a66'; c.font = 'italic 900 52px sans-serif'; c.fillText('HELIOS RELIEF', 104, 70); }) }));
+    tafel.material.side = THREE.FrontSide; tafel.position.set(0, 2.25, 1.62); const hinten = tafel.clone(); hinten.rotation.y = Math.PI; hinten.position.z = 1.6; o.add(tafel, hinten); const liege = kiste(1.9, 0.4, 0.8, stoff('#8fb7d8', 0.7)); liege.position.set(-0.6, 0.35, 0); o.add(liege); this.ort(o, x, z); return this._dazu(o, null, gruppe);
+  }
+  zaun(x, z0, z1, gruppe = 'relief') {
+    const o = new THREE.Group(), stahl = stoff('#aab2bc', 0.4, 0.6), lampe = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 0.5, 0.4) }), l = z1 - z0;
+    for (let i = 0; i <= l / 1.6; i++) { const m = kiste(0.1, 1.9, 0.1, stahl); m.position.set(0, 0.95, i * 1.6); o.add(m); const k = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 0.14), lampe); k.position.set(0, 1.95, i * 1.6); o.add(k); }
+    for (const y of [0.5, 1.05, 1.6]) { const m = kiste(0.05, 0.08, l, stahl); m.position.set(0, y, l / 2); o.add(m); }
+    this.ort(o, x, z0); const y0 = o.position.y; return this._dazu(o, (q, dt) => { q.t += dt; o.position.y = y0 - 2 + 2 * weich(klemm(q.t / 1.4)); }, gruppe);
+  }
+  // the detention pod on the front car: Mia's kind of bars, a red magnetic lock and a child inside (Justin, 30 Dec: she has to be found)
+  kapsel(gruppe = 'relief') {
+    const o = new THREE.Group(), stahl = stoff('#aab2bc', 0.4, 0.6), rot = new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 0.4, 0.35) }), kind = figurNetz(0xd9a32b, this.leute, null, 3), gitter = new THREE.Group();
+    kind.scale.setScalar(0.62); kind.userData.hocke && kind.userData.hocke(true); o.add(kind, kiste(1.3, 0.08, 1.3, stahl));
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, m = kiste(0.05, 1.5, 0.05, stahl); m.position.set(Math.cos(a) * 0.62, 0.75, Math.sin(a) * 0.62); gitter.add(m); }
+    const dach = kiste(1.35, 0.1, 1.35, stahl); dach.position.y = 1.5; const schloss = kiste(0.3, 0.3, 0.3, rot); schloss.position.set(-0.68, 0.9, 0); const strahl = kiste(0.07, 3, 0.07, rot); strahl.position.y = 3.1; gitter.add(dach, schloss, strahl); o.add(gitter);
+    const d = this._dazu(o, null, gruppe); d.auf = () => { gitter.visible = false; kind.userData.hocke && kind.userData.hocke(false); }; return d;
+  }
   // an axe in the right hand
   axt(f) {
     const arm = f.children[0].teil && f.children[0].teil.arm_r; if (!arm) return; const o = new THREE.Group(), stiel = kiste(0.05, 0.05, 0.72, stoff('#7a5030', 0.7)), kopf = kiste(0.07, 0.26, 0.14, stoff('#c8382c', 0.35, 0.5)), schneide = kiste(0.04, 0.08, 0.15, stoff('#e4e8ee', 0.25, 0.8));
@@ -97,6 +135,25 @@ export class Offenbild {
   // a pages of a comic, turning slowly
   seite(p) { const t = maltafel(128, 180, (x, w, h) => { x.fillStyle = '#f5e9d3'; x.fillRect(0, 0, w, h); x.fillStyle = '#a3423d'; x.fillRect(8, 8, 112, 40); x.fillStyle = '#f5e9d3'; x.font = 'italic 900 22px sans-serif'; x.fillText('IRON', 14, 26); x.font = 'italic 900 16px sans-serif'; x.fillText('PANTHEON', 14, 43); for (const [a, b, c, d, f] of [[8, 54, 54, 56, '#42dccb'], [66, 54, 54, 56, '#ffbc48'], [8, 116, 112, 56, '#813bdb']]) { x.fillStyle = f; x.fillRect(a, b, c, d); x.fillStyle = '#191724'; x.beginPath(); x.arc(a + c / 2, b + d * 0.42, 9, 0, 7); x.fill(); x.fillRect(a + c / 2 - 12, b + d * 0.55, 24, d * 0.4); } }), o = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.48), new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: 0.9, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.25 })); o.add(m); this.ort(o, p.ort[0], p.ort[1], 0, 1.1); return this._dazu(o, () => { o.rotation.y = this.t * 0.9; m.position.y = Math.sin(this.t * 1.7) * 0.08; }, 'seite' + p.id); }
   ring(x, z, gruppe) { const m = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.09, 8, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 1.4, 2.6) })), i = new THREE.Mesh(new THREE.TorusGeometry(1.86, 0.035, 6, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 1.7, 1.5) })); const o = new THREE.Group(); o.add(m, i); this.ort(o, x, z, 0, 2); const d = this._dazu(o, () => { const p = this.spieler; if (p) o.rotation.y = Math.atan2(p.x - x, p.z - z); }, gruppe); d.eigen = true; return d; }
+  // The way to the goal without a map (Justin 30.12.): a golden beam over it, and golden cracks on the ground that run a few
+  // steps ahead when he sets off or asks (N). von: the hero { x, z }, nach: [x, z] or null, zeig: draw the cracks now
+  fuehrung(von, nach, zeig = false, frei = () => true) {
+    const gold = () => new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 0.72, 0.04), transparent: true, depthWrite: false, fog: false, toneMapped: false });
+    if (!this.strahl) { this.strahl = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 1.1, 90, 10, 1, true).translate(0, 45, 0), gold()); this.strahl.material.opacity = 0.7; this.g.add(this.strahl); this.spur = new THREE.Mesh(new THREE.BufferGeometry(), gold()); this.spur.frustumCulled = false; this.g.add(this.spur); this.spurT = -9; }
+    this.strahl.visible = !!nach; if (!nach) { this.spur.visible = false; return; }
+    this.strahl.position.set(nach[0], this.boden(nach[0], nach[1]), nach[1]); this.strahl.scale.x = this.strahl.scale.z = Math.max(0.3, Math.min(5, Math.hypot(nach[0] - von.x, nach[1] - von.z) / 30));
+    const weit = Math.hypot(nach[0] - von.x, nach[1] - von.z);
+    if (zeig && weit > 8) {
+      const dx = (nach[0] - von.x) / weit, dz = (nach[1] - von.z) / weit, P = [], punkt = (s, q) => [von.x + dx * s - dz * q, 0, von.z + dz * s + dx * q];
+      let vor = punkt(2, 0); for (let s = 3.2, i = 0; s < Math.min(weit, 26); s += 1.2, i++) {
+        const jetzt = punkt(s, (i % 2 ? 0.28 : -0.28) * (1 + (i % 3) * 0.4)), breit = 0.11 * (1 - s / 34), ecke = ([x, , z], k) => [x - dz * k, Math.min(this.boden(x, z), von.y + 0.2) + 0.06, z + dx * k];
+        const a = ecke(vor, -breit), b = ecke(vor, breit), c = ecke(jetzt, breit), e = ecke(jetzt, -breit); if (!frei(vor, jetzt)) break;   // the cracks end at a wall or a container
+        P.push(...a, ...b, ...c, ...a, ...c, ...e); vor = jetzt;
+      }
+      this.spur.geometry.dispose(); this.spur.geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); this.spur.material.side = THREE.DoubleSide; this.spurT = this.t;
+    }
+    const alt = this.t - this.spurT; this.spur.visible = alt < 3.5; this.spur.material.opacity = Math.max(0, Math.min(1, alt * 4, (3.5 - alt)));
+  }
   // children's drawings and thank-you posters on the front of the station; n grows with trust
   dank(n) {
     this.raeume('dank'); const T = ['THANK YOU', 'STATION 9', 'WE ARE STILL HERE', 'OUR HEROES', 'FUNKE!'], F = ['#f06b38', '#42dccb', '#ffbc48', '#e048ac', '#6fae4a'];

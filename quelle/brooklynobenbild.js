@@ -117,7 +117,7 @@ function dachleben(zelle) {   // small life in both hidden corners
 export function baueOben({ zelle, schilder, bilder, glas }) {
   const T = teile(), dreh = new THREE.Matrix4(), o = { schilder, bild: (f, name, x, y, z, b, h, a = 0, schief = 0) => bilder.push({ name, m: f.m.clone().multiply(dreh.makeRotationY(a).setPosition(x, y, z)), x: 0, y: 0, z: 0, b, h, schief }) };
   for (const t of T) { const Z = ART[t.art]; if (!Z) continue; const p = versetzt(t.F, (t.u0 + t.u1) / 2, (t.v0 + t.v1) / 2); zelle(p.x, p.z).in(t.F.x, 0, t.F.z, t.F.a, (f) => Z(f, t, o)); }
-  const W = T.wagen; zelle(W.x, W.z).in(W.x, 0, W.z, W.a, (f) => { glas.stapel.push(glas.m); glas.m = f.m; wagen(f, o, glas); glas.m = glas.stapel.pop(); });
+  const W = T.wagen; if (W) zelle(W.x, W.z).in(W.x, 0, W.z, W.a, (f) => { glas.stapel.push(glas.m); glas.m = f.m; wagen(f, o, glas); glas.m = glas.stapel.pop(); });
   const B = T.bruecke; zelle(B.F.x + 9, B.F.z).in(B.F.x, 0, B.F.z, B.F.a, (f) => bruecke(f, B, o));
   bahnhof(o, zelle); gleisbohlen(zelle); dachleben(zelle);
 }

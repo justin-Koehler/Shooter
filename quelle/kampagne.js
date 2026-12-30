@@ -9,7 +9,7 @@ import { aufStrasse, netzAn } from './pfad.js';
 import { ARTEN } from './gegner.js';
 import { DAUER } from './offenwelt.js';
 
-export const SCHRITTE = ['funk', 'geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'setze', 'warte', 'sicher', 'begleite', 'lerne', 'schleiche', 'film', 'bruch', 'hitze', 'tue'];
+export const SCHRITTE = ['funk', 'geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'setze', 'warte', 'sicher', 'begleite', 'lerne', 'schleiche', 'film', 'bruch', 'hitze', 'tue', 'zug'];
 // sneaking (The Depot): guards sweep their gaze; inside a cone (reach, half angle) with a free line of sight you are seen
 export const SICHT = { weit: 15, winkel: 0.42, schwenk: 0.55 };
 export function wacheBlick(w, t) { return w[2] + Math.sin(t * SICHT.schwenk + (w[4] || 0)) * (w[3] === undefined ? 0.8 : w[3]); }
@@ -175,7 +175,7 @@ export class Kampagne {
     else if (d.ziel) w.ziel(d.ziel);   // a radio line or a wait may say what to do meanwhile (clear goals, Justin 10 Dec)
     if (w.ereignis) for (const e of d.ereignis || []) w.ereignis(e);   // story events (ereignisse.js)
     if (d.waffen && w.waffen) w.waffen(d.waffen);   // the weapons the story allows from this step on (prologue)
-    if (d.typ === 'funk') { s.gesagt = false; if (d.zeit) { w.zeit(d.zeit); this.licht = d.zeit; } }   // a radio line may change the light too
+    if (d.typ === 'funk') { s.gesagt = false; if (d.ort) w.marke(d.ort); if (d.zeit) { w.zeit(d.zeit); this.licht = d.zeit; } }   // a radio line may change the light too
     else if (d.typ === 'geh' || d.typ === 'bruch' || d.typ === 'hitze') w.marke(d.ort);
     else if (d.typ === 'kampf') {
       w.marke(d.ort); s.offen = this._liste(d.gegner);
@@ -216,6 +216,7 @@ export class Kampagne {
     else if (d.typ === 'schleiche') { w.marke(d.ort); s.t = 0; if (w.ereignis) w.ereignis({ was: 'wachen', liste: d.wachen }); }
     else if (d.typ === 'lerne') { s.uhr = d.sekunden || 20; s.ab = w.uebung ? w.uebung(d.was) : null; if (d.ort) w.marke(d.ort); }
     else if (d.typ === 'sicher') this._sichere(nr);
+    else if (d.typ === 'zug') { w.marke(null); if (w.ereignis) w.ereignis({ was: 'zugkampf' }); }
   }
 
   // The stage a step sets: things (bauen: [name, kind, x, z, life]) and own people who stand there in peace (stehen: [kind, x, z, look])
@@ -502,6 +503,7 @@ export class Kampagne {
     const s = this.s, d = s.d;
     let fertig = false;
     if (d.typ === 'funk') { if (s.gesagt) { s.uhr -= dt; fertig = s.uhr <= 0 || (weiter && !(frisch && frisch.schritt === s)); } }
+    else if (d.typ === 'zug') fertig = !w.zugLaeuft || !w.zugLaeuft();   // the fight on the train (offenzug.js)
     else if (d.typ === 'bruch') fertig = !w.zerbrochen || w.zerbrochen(d.art, d.ort);   // one breakable thing of the street (bruch.js) is broken
     else if (d.typ === 'hitze') fertig = !w.hitze || w.hitze() >= d.ab;   // the rifle and the axe have taken in that much heat
     else if (d.typ === 'tue') { const L = w.griffeOffen(); fertig = !L.length; if (!fertig) { const o = L.reduce((a, b) => (Math.hypot(b.x - hier.x, b.z - hier.z) < Math.hypot(a.x - hier.x, a.z - hier.z) ? b : a)); if (s.markeId !== o.id) { s.markeId = o.id; w.marke([o.x, o.z]); } if (L.length !== s.rest) { s.rest = L.length; if (d.orte.length > 1) w.ziel(`${d.text} – ${L.length} left`); } } }

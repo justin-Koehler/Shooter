@@ -19,7 +19,8 @@ Der Schweregrad ist nicht der Vorrang in [TASKS](TASKS.md). Ausführliche Berich
 | P2 | Ruckler im Kampf auf Hoch und Mittel, gemessen auf einem M3 Pro (längstes Bild 135 ms). Teils neue Shader, Ursache sonst offen ([PERFORMANCE](../doku/technical/PERFORMANCE.md)) | Architect, Art Director | offen |
 | P2 | Zurückgenommene Bildqualität kommt auf dem M3 Pro praktisch nicht wieder: Die Uhr für die Grafikkarte zeigt das Zwei- bis Dreifache der echten Zeit | Architect | offen |
 | P3 | Taste F ist dreifach belegt ([GAMEPLAY](../doku/gameplay/GAMEPLAY.md)) | Gameplay Engineer, UI/UX | Vorrang geregelt, Bedienung unklar |
-| P4 | Button: Flicken an der Achsel verzieht sich | Character Artist | nur PR 31 |
+| P4 | Button: Haut an der Achsel bei ganz erhobenen Armen noch leicht gestreckt, schwache Falten auf den Fußkappen (der Flicken sitzt jetzt fest) | Character Artist | offen |
+| P4 | Button: Fellbüschel werden je Bildpunkt gerechnet, auf Hoch in bis zu 14 Schalen. Bildrate auf echter Grafikkarte ungemessen | QA, Character Artist | offen |
 | P4 | 3D-Grasbüschel zu dunkel auf dem neuen Rasen | Art Director | offen |
 | P4 | Gepunktete Linien auf der Fahrbahn der Grand Avenue, vermutlich Netznähte | World Designer, Art Director | offen |
 | P3 | Ballast hat im Menü 144.000 Dreiecke statt höchstens 120.000 | Character Artist | offen |
@@ -31,6 +32,7 @@ Der Schweregrad ist nicht der Vorrang in [TASKS](TASKS.md). Ausführliche Berich
 | P4 | Menüfigur von Funke trägt eine ältere Waffe | Character Artist | offen |
 | P3 | Kartenlauf bleibt an vier Stellen hängen (x/z -372/312, -24/-12, -240/324, -384/312) | World Designer | offen |
 | P2 | Große Karte: Häuserreihen fallen bei jedem Start etwas anders aus (323 bis 327 Häuser; auch auf main). Folge: Orte auf Dächern verschieben sich, im Koop sieht jeder vermutlich andere Häuser. Ursache offen | World Designer | offen, pausiert |
+| P4 | Koop: Die Basketbälle werden nicht synchronisiert, jeder sieht seine eigenen | Gameplay Engineer | offen |
 
 ## Nie geprüft
 - Bildrate auf M1, Intel UHD 620 und altem Laptop. Die Korrektur der schwarzen Kuppel von Patch auf echter Grafikkarte.

@@ -29,9 +29,21 @@ export class Baelle {
     this.liste = HEIM.map(([x, z]) => Object.assign(P.ding('ball', x, BORD + 0.02, z), { heim: [x, BORD + 0.15, z], altY: 0, fern: 0 }));
     this.gefecht.pbild.dinge(P.dinge);
   }
-  schritt(dt, P) {
+  // k: the hero's feet. A sprinting hero rolls over a ball as much as into it, so the foot kicks it on.
+  tritt(dt, P, k) {
+    const a = this.alt, vx = a ? (k.x - a[0]) / dt : 0, vz = a ? (k.z - a[1]) / dt : 0, v = Math.hypot(vx, vz);
+    this.alt = [k.x, k.z];
+    for (const b of this.liste) {
+      b.ruhe = Math.max(0, (b.ruhe || 0) - dt);
+      const dx = b.x - k.x, dz = b.z - k.z;
+      if (b.ruhe || v < 3 || v > 30 || Math.hypot(dx, dz) > 0.75 || b.y - k.y > 0.7 || b.y - k.y < -0.2 || dx * vx + dz * vz < 0) continue;
+      P.stupse(b, vx * 0.9, 1.4, vz * 0.9); b.ruhe = 0.4;
+    }
+  }
+  schritt(dt, P, k) {
     if (!P || !(dt > 0)) return;
     this.aufstellen(P);   // someone cleared the street (new round)
+    if (k) this.tritt(dt, P, k);
     for (const b of this.liste) {
       const k = imKorb(b, b.altY); b.altY = b.y;
       if (k) this.treffer(k);

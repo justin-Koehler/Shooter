@@ -507,7 +507,7 @@ export class Schlacht {
         if (g.uhr <= 0) g.zustand = 'jagt';
         continue;
       }
-      if (a.aegis) { aegisSchritt(this, g, dt, sp, extra); continue; }
+      if (a.aegis) { aegisSchritt(this, g, g.zeitF ? dt * g.zeitF : dt, sp, extra); continue; }   // zeitF: time runs slower for this one (Chalk)
       // Sicht prüfen (nicht jede Runde – das ist teuer)
       g.sichtUhr -= dt;
       if (g.sichtUhr <= 0) {
