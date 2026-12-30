@@ -1,23 +1,23 @@
 # Stand der Umsetzung
 
-## Lückenliste zur 15-Minuten-Erfahrung · 30.12.2026, 04:30
+## Lückenliste zur 15-Minuten-Erfahrung · 30.12.2026, 08:50
 
-Ziel und Tabelle stehen in [qualitaetsziel.md](qualitaetsziel.md). Bewertet ist `main` (7229b29). „Fertig“ heißt hier erst: gebaut, geprüft und von Menschen gespielt. Das trifft bisher auf keine Zeile zu.
+Ziel und Tabelle stehen in [qualitaetsziel.md](qualitaetsziel.md). Bewertet ist der zusammengeführte Stand vom 30.12.2026, 08:50 (Branch `claude/project-thread-6wvnrm`). „Fertig“ heißt hier erst: gebaut, geprüft und von Menschen gespielt. Das trifft bisher auf keine Zeile zu.
 
-| Bereich | In `main` | Was fehlt |
+| Bereich | Vorhanden | Was fehlt |
 |---|---|---|
-| Held | Funke mit Gewehr, Hitze, Axt, Powerslide, Druckflasche, Weißglut | Urteil eines Menschen zum Spielgefühl, Trainingsbereich und Live-Regler (PR 9) |
-| Map | Erste Fassung der Fulton Avenue | Neue Fassung mit Licht, Häusern und Skyline (PR 4, Entwurf). Danach alle Orte in Lockdown neu prüfen |
-| Gegner | Fünf Rollen (Trooper, Bulwark, Hound, Engineer, Drifter) und weitere Typen | Fairness und Lesbarkeit im Spieltest |
+| Held | Funke mit Gewehr, Hitze, Axt, Powerslide, Druckflasche, Weißglut, Trainingsbereich und Live-Regler (F10) | Urteil eines Menschen zum Spielgefühl. Ballast und Patch liegen in PR 12 und 17 |
+| Map | Neue Fulton Avenue mit Licht, Häusern, Feuerwache und Skyline | Drei Wege je Bereich, weniger Absperrungen, Transit Depot als Arena |
+| Gegner | Fünf Rollen neu modelliert, Marksman, Breacher, Commander, Warden und vier Hollow | Fairness und Lesbarkeit im Spieltest |
 | Boss | Goliath mit drei Phasen und Abschluss in Lockdown | Wirkung und Schwierigkeit im Spieltest |
 | Bewegung | Slide, Sprünge, Kanten, Coyote Time 120 ms, Sprungpuffer 150 ms | Neue Testwerte sind etwa 100 und 120 ms. Beides mit den Live-Reglern vergleichen |
 | Waffen | Trefferanzeige, Rückstoß, Hitstop 50 ms bei der Axt | Schmelzschlag hält 90 ms an, Ziel sind 30 bis 60 ms. Urteil im Spieltest |
-| Sound | Grundgeräusche | Sounddesign für Funke und Brooklyn (PR 8), noch von niemandem angehört. Lockdown hat keine Stimmen |
-| Musik | Vier Ebenen, die nach Lage wechseln | Neues Hauptthema und Klang sind in Arbeit |
-| Interaktionen | Stahltür, Deckungen und Druckflasche | Zerstörbare Umgebung (PR 10) mit Hydrant, Schaufenster, Türen, Laterne, Stromkasten und mehr. Nach dem Zusammenführen auf mindestens zehn nachzählen |
-| Infinity | 30 Karten, Boss alle fünf Ebenen, Ausstieg nach jedem Boss | Läuft auf dem alten Platz statt in Brooklyn, ohne die neuen Gegner und Goliath. Ein Lauf geht beim Schließen des Browsers verloren |
-| Performance | Lockdown zeichnet auf „hoch“ 240 Aufrufe und 2,09 Mio. Dreiecke | Das Budget für „hoch“ sind 400 Aufrufe und 1 Mio. Dreiecke, also doppelt so viele Dreiecke wie erlaubt. Bildrate auf echter Hardware nie gemessen |
-| Qualität | Automatische Durchläufe ohne Konsolenfehler | Durchgang nur auf Platzhalter hin, Lockdown auf 12 bis 18 Minuten bringen |
+| Sound | Eigene Klänge für Funke, Gegner, Brooklyn, Fracture und Menü | Noch von niemandem angehört. Lockdown hat keine Stimmen |
+| Musik | Neues Hauptthema und Spielmusik in acht Spuren, die nach Lage wechseln | Hochwertigere Fassung, eigene Bossmusik |
+| Interaktionen | Zerstörbare Umgebung in Brooklyn: Schaufenster, Holz- und Metalltüren, Hydrant, Laterne, Stromkasten, Automat, Feuerlöscher, Marktstand und mehr, dazu Stahltür und Druckflasche | Sie in der Mission bewusst einsetzen und erklären |
+| Infinity | FRACTURE mit 39 Karten, Boss alle fünf Ebenen | Läuft noch nicht als Standard in Brooklyn. Ein Lauf geht beim Schließen des Browsers verloren |
+| Performance | Missionsbeginn von Lockdown: „hoch“ 160 Aufrufe und 1,05 Mio. Dreiecke, „mittel“ 173 und 0,89 Mio., „niedrig“ 157 und 0,75 Mio. | „niedrig“ zeichnet dreimal so viele Dreiecke wie das Budget von 250.000. Bildrate auf echter Hardware nie gemessen |
+| Qualität | Lockdown läuft mit dem Automaten in vier Minuten bis zum Sieg über Goliath, ohne Konsolenfehler | Durchgang auf Platzhalter, Mission auf 12 bis 18 Minuten bringen |
 
 **Ausschnitt festgelegt (Justin, 30.12.2026, 05:01).** Die vorhandene Brooklyn-Karte wird der erste vollständig spielbare Ausschnitt. Es kommen keine weiteren Viertel dazu. Hinein gehören eine vollständige Storymission, Funke, Ballast und Patch, Goliath, Zwischensequenzen, Musik, interaktive Gegenstände und zehn Infinity-Ebenen. Diese Prüfungen muss er bestehen, alle sind noch offen:
 
@@ -34,9 +34,9 @@ Ziel und Tabelle stehen in [qualitaetsziel.md](qualitaetsziel.md). Bewertet ist 
 | Performance | Stabile Bildrate auch in großen Kämpfen |
 | Wiederspielwert | Beim zweiten Durchgang gibt es Neues zu entdecken |
 
-**Zeit des Spielers.** Vorhanden sind überspringbare Zwischensequenzen, Neustart am Speicherpunkt und ein gesicherter Stand in Lockdown. Es fehlen frei belegbare Tasten und das Zwischenspeichern von Infinity.
+**Zeit des Spielers.** Vorhanden sind überspringbare Zwischensequenzen, Neustart am Speicherpunkt und ein gesicherter Stand in Lockdown. Tasten und Controller sind frei belegbar. Es fehlt das Zwischenspeichern von Infinity.
 
-**Reihenfolge.** Erst PR 8, 9, 4 und 10 zusammenführen und Lockdown erneut durchspielen. Dann Dreiecke halbieren, Infinity nach Brooklyn holen und zwischenspeichern, Tasten frei belegbar machen. Danach spielen fünf Menschen ohne Erklärung.
+**Reihenfolge.** Mission 01 „Der verweigerte Befehl“ nach [missionen-01-03.md](story/missionen-01-03.md) bauen, dann 02 und 03. Danach Infinity nach Brooklyn holen und zwischenspeichern, Dreiecke auf „niedrig“ senken. Danach spielen fünf Menschen ohne Erklärung.
 
 ## Gegner, Goliath und Infinity
 

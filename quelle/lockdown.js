@@ -23,7 +23,7 @@ export const LOCKDOWN = {
     { typ: 'setze', zeit: 'gold', bauen: [['tuer', 'stahltuer', ...TUER, 3], ['hinten', 'stahltuer', ...HINTERTUER, 3]],
       stehen: [['trooper', -7.4, 59.4, OST], ['trooper', -7.4, 50.6, OST], ['trooper', -2.6, 57.6, OST]] },
     { typ: 'film', schnitte: [
-      { von: [-4, 30, -62], nach: [2, 22, -50], blick: [4, 10, 0], blick2: [4, 8, 20], dauer: 5, titel: ['LOCKDOWN', 'Brooklyn · three months after the Fracture'] },
+      { von: [14, 20, -34], nach: [7, 13, -24], blick: [0, 4, 20], blick2: [2, 3, 30], dauer: 5, titel: ['LOCKDOWN', 'Brooklyn · three months after the Fracture'] },
       { von: [6, 2.2, -47], nach: [3.5, 1.9, -44], blick: [-3.9, 1.4, -54.5], blick2: [-3.9, 1.6, -54.5], dauer: 5.5, funk: { wer: 'voss', text: 'Last street of the shift, Keller. Funke, raus da: out of the truck, and stay out of trouble.' } },
       { von: [0, 1.7, -41], nach: [0.4, 1.7, -39], blick: [2, 3, 0], blick2: [2, 2.4, 10], dauer: 4.5, funk: { wer: 'funke', text: 'You taught me that line, Chief. It was about fires.' } },
     ] },
