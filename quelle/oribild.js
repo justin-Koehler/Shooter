@@ -17,7 +17,7 @@ export const ZEICHEN = {
 const stoffe = {};
 export function oriStoff(art) {
   if (stoffe[art]) return stoffe[art]; if (art === 'leucht') return (stoffe[art] = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
-  const W = { papier: [0.82, 0], haut: [0.58, 0], haar: [0.5, 0.05], leder: [0.55, 0.05], metall: [0.35, 0.7], gummi: [0.85, 0] }[art] || [0.8, 0], m = stoffe[art] = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: W[0], metalness: W[1], side: art === 'papier' ? THREE.DoubleSide : THREE.FrontSide }); return m;
+  const W = { papier: [0.82, 0], haut: [0.58, 0], haar: [0.5, 0.05], leder: [0.82, 0], metall: [0.35, 0.7], gummi: [0.85, 0] }[art] || [0.8, 0], m = stoffe[art] = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: W[0], metalness: W[1], side: art === 'papier' ? THREE.DoubleSide : THREE.FrontSide }); return m;
 }
 
 export class Oribild {
@@ -29,7 +29,7 @@ export class Oribild {
     const N = this.nah = new THREE.Group(); N.visible = false; schuss.halter.add(N); this.hand = {};
     for (const s of ['r', 'l']) {
       const g = this.hand[s] = new THREE.Group(), w = s === 'r' ? 1 : -1; g.userData.w = w; N.add(g); if (!modelle.ori_hand) continue;
-      const o = alsObjekt(modelle.ori_hand, oriStoff); o.rotation.y = Math.PI; const sp = new THREE.Group(); sp.scale.x = w; sp.add(o); g.add(sp); g.formen = []; g.werte = [0, 0, 0, 0];
+      const o = alsObjekt(modelle.ori_hand, oriStoff); o.rotation.y = Math.PI; const fremd = o.teil && o.teil['nur_' + (s === 'r' ? 'l' : 'r')]; if (fremd) fremd.visible = false; const sp = new THREE.Group(); sp.scale.x = w; sp.add(o); g.add(sp); g.formen = []; g.werte = [0, 0, 0, 0];
       o.traverse((x) => { if (x.isMesh && x.geometry.morphAttributes.position) { x.updateMorphTargets(); g.formen.push(x); } });
     }
     this.faecher = new THREE.InstancedMesh(form('klinge'), fein, ORI.klinge.groesse); this.faecher.instanceMatrix.setUsage(THREE.DynamicDrawUsage); N.add(this.faecher);
