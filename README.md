@@ -53,6 +53,17 @@ Die lokale Testinstallation kann die Lockdatei verändern. Vor einem Commit prü
 | White Heat (sechs Zellen voll) / Karte | Q / M |
 | Funk weiter / Pause | Enter / Esc oder P |
 
+**Ballast** (`?held=ballast`, am besten mit `&stadt=brooklyn`)
+
+| Aktion | Tastatur und Maus | Touch |
+|---|---|---|
+| Kolbenfäuste, ab 10 m/s Schulterramme | Linke Maustaste oder V | FIRE, MELEE |
+| Schienenbrecher: halten, loslassen | Rechte Maustaste | CHARGE |
+| Stahlseil: halten zum Schwingen, loslassen (Touch: antippen, antippen); Roboter im Fadenkreuz wird herangezogen | Shift | CABLE |
+| Hydrauliksprung | Leertaste | JUMP |
+| Notbremsung: Schwung wird Druckwelle und Schild | E | BRAKE |
+| Entgleisung (drei Schwungräder) | Q | SUPER |
+
 Die genaue Wirkung hängt im Bestand vom gewählten Helden und der Szene ab. Touch hat eigene Bildschirmtasten. `?held=funke` und `?held=volta` wählen vorhandene Figuren. Die PANTHEON-Belegung wird erst beim Umbau eingeführt.
 
 ## Dokumentation
