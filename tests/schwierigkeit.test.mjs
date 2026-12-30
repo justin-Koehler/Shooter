@@ -13,17 +13,17 @@ const da = (s, art, x, z) => { const g = s.setze(art, x, z); g.zustand = 'jagt';
 const lauf = (s, sp, sek, je) => { const alle = []; for (let t = 0; t < sek; t += 1 / 30) { const e = s.schritt(1 / 30, sp, null); for (const x of e) { x.t = t; alle.push(x); } if (je && je(t, e) === false) break; } return alle; };
 const summe = (e) => e.filter((x) => x.typ === 'spielerTreffer').reduce((a, x) => a + x.schaden, 0);
 
-test('five levels in order, HERO is the standard, incoming damage as ordered', () => {
-  assert.deepEqual(REIHE.map((r) => STUFEN[r].schaden), [0.5, 0.75, 1, 1.25, 1.5]);
-  assert.deepEqual(REIHE.map((r) => STUFEN[r].geist), [0, 1, 2, 3, 4]); assert.equal(STANDARD, 'hero');
+test('three levels in order (Justin, 20:04), HERO is the standard, incoming damage as ordered', () => {
+  assert.deepEqual(REIHE.map((r) => STUFEN[r].schaden), [0.5, 1, 1.5]);
+  assert.deepEqual(REIHE.map((r) => STUFEN[r].geist), [0, 3, 4]); assert.equal(STANDARD, 'hero');
   for (const r of REIHE) assert.equal(TEXTE[r].punkte.length, 3);
-  assert.equal(gueltig('schwer'), 'legend'); assert.equal(gueltig('normal'), 'hero'); assert.equal(gueltig(null), 'hero');
+  assert.equal(gueltig('schwer'), 'hero'); assert.equal(gueltig('legend'), 'hero'); assert.equal(gueltig('recruit'), 'story'); assert.equal(gueltig('godslayer'), 'godslayer'); assert.equal(gueltig('normal'), 'hero'); assert.equal(gueltig(null), 'hero');
 });
 test('the hero takes the damage of the level, recovers faster below and slower above', () => {
   const nach = {}, zeit = {};
   for (const r of REIHE) { const h = new Held(); h.schwer = STUFEN[r]; h.schaden(20); nach[r] = 100 - h.leben; let t = 0; while (h.leben < 100 && t < 60) { h.schritt(0.1); t += 0.1; } zeit[r] = t; }
-  assert.deepEqual(REIHE.map((r) => Math.round(nach[r])), [10, 15, 20, 25, 30]);
-  for (let i = 1; i < 5; i++) assert.ok(zeit[REIHE[i]] > zeit[REIHE[i - 1]], REIHE[i]);
+  assert.deepEqual(REIHE.map((r) => Math.round(nach[r])), [10, 20, 30]);
+  for (let i = 1; i < REIHE.length; i++) assert.ok(zeit[REIHE[i]] > zeit[REIHE[i - 1]], REIHE[i]);
 });
 test('no level gives any enemy more life', () => {
   for (const art of ['trooper', 'bulwark', 'hound', 'engineer', 'marksman', 'breacher', 'commander', 'warden', 'goliath']) {
@@ -33,37 +33,37 @@ test('no level gives any enemy more life', () => {
 test('announcements stay fair everywhere and are longer for beginners', () => {
   const D = {};
   for (const r of REIHE) { const s = neu(r, 5), g = da(s, 'hound', 0, -9); lauf(s, held(), 20, () => { if (g.az === 'ducken') { D[r] = g.atVoll; return false; } }); }
-  assert.ok(D.story > D.recruit && D.recruit > D.hero, JSON.stringify(D)); assert.equal(D.hero, D.godslayer); assert.ok(D.godslayer >= 0.5);
+  assert.ok(D.story > D.hero, JSON.stringify(D)); assert.equal(D.hero, D.godslayer); assert.ok(D.godslayer >= 0.5);
 });
 test('fewer aim at once below HERO, one more on GODSLAYER', () => {
   const max = (r) => { const s = neu(r, 4); for (let i = 0; i < 8; i++) da(s, 'trooper', (i - 4) * 3, -18); let m = 0; lauf(s, held(), 30, () => { m = Math.max(m, s.gegner.filter((g) => g.az === 'zielen' || g.az === 'salve').length); }); return m; };
-  assert.equal(max('story'), 2); assert.equal(max('recruit'), 2); assert.equal(max('hero'), 3); assert.equal(max('godslayer'), 4);
+  assert.equal(max('story'), 2); assert.equal(max('hero'), 3); assert.equal(max('godslayer'), 4);
 });
 test('a standing player is hurt less on STORY and more on GODSLAYER, before the damage factor counts', () => {
   const w = (r) => { let n = 0; for (const saat of [1, 2, 3]) { const s = neu(r, saat); for (let i = 0; i < 4; i++) da(s, 'trooper', (i - 2) * 4, -16); da(s, 'hound', 6, -14); n += summe(lauf(s, held(), 30)); } return n; };
   const a = w('story'), b = w('hero'), c = w('godslayer'); assert.ok(a < b * 0.75, `${a} ${b}`); assert.ok(c > b * 1.25, `${b} ${c}`);
 });
 const winkel = (s, art) => { const L = s.gegner.filter((g) => g.art === art).map((g) => Math.atan2(g.k.x, g.k.z)).sort((a, b) => a - b); let l = 0; for (let i = 0; i < L.length; i++) { const d = i ? L[i] - L[i - 1] : L[0] + 2 * Math.PI - L[L.length - 1]; l = Math.max(l, d); } return 2 * Math.PI - l; };   // the arc they cover
-test('Trooper: from the front on HERO, around you on GODSLAYER', () => {
+test('Trooper: from the front on STORY, more to the sides on HERO, around you on GODSLAYER', () => {
   const bogen = (r) => { let m = 0; for (const saat of [1, 2, 3, 4]) { const s = neu(r, saat); for (let i = 0; i < 4; i++) da(s, 'trooper', (i - 1.5) * 3, -18); let q = 0; lauf(s, held(), 30, () => { q = Math.max(q, winkel(s, 'trooper')); }); m += q / 4; } return m; };
-  const a = bogen('hero'), b = bogen('legend'), c = bogen('godslayer'); assert.ok(b > a && c > a * 1.4, `${a} ${b} ${c}`);
+  const a = bogen('story'), b = bogen('hero'), c = bogen('godslayer'); assert.ok(b > a && c > a * 1.4, `${a} ${b} ${c}`);
 });
 test('Hound: a pack comes from different directions on GODSLAYER', () => {
   const bogen = (r) => { let m = 0; for (const saat of [1, 2, 3, 4]) { const s = neu(r, saat); s.schwer = { ...s.schwer, pause: 1 }; for (let i = 0; i < 3; i++) da(s, 'hound', (i - 1) * 2, -20); let q = 0, n = 0; lauf(s, held(), 25, (t) => { if (t > 4) { q += winkel(s, 'hound'); n++; } }); m += q / n / 4; } return m; };
   const a = bogen('hero'), b = bogen('godslayer'); assert.ok(b > a * 1.2, `${a} ${b}`);
 });
-test('Bulwark: for itself on HERO, in front of the Engineer on GODSLAYER', () => {
+test('Bulwark: for itself on STORY, in front of the squad on HERO, of the Engineer on GODSLAYER', () => {
   const deckt = (r) => { const s = neu(r, 2), b = da(s, 'bulwark', 6, -14), e = da(s, 'engineer', -4, -20); da(s, 'marksman', -6, -20); lauf(s, held(), 6); return b.deckt; };
-  assert.equal(deckt('hero'), 0); assert.equal(deckt('godslayer'), 2);
+  assert.equal(deckt('story'), 0); assert.equal(deckt('hero'), 1); assert.equal(deckt('godslayer'), 2);
 });
-test('Engineer: the most damaged on HERO, the wounded elite first from LEGEND', () => {
+test('Engineer: the most damaged on STORY, the wounded elite first from HERO', () => {
   const wen = (r) => { const s = neu(r, 2), e = da(s, 'engineer', 0, -24), t = da(s, 'trooper', 3, -24), b = da(s, 'breacher', -3, -24); t.leben = 10; t.ruestung = 0; t.wankte = b.wankte = true; b.leben *= 0.6; let z = null; lauf(s, held(), 5, () => { if (e.heilZiel) { z = e.heilZiel.art; return false; } }); return z; };
-  assert.equal(wen('hero'), 'trooper'); assert.equal(wen('legend'), 'breacher');
+  assert.equal(wen('story'), 'trooper'); assert.equal(wen('hero'), 'breacher');
 });
-test('Marksman: keeps its post on HERO, moves after every shot on GODSLAYER', () => {
+test('Marksman: moves after every shot from HERO', () => {
   const D = [{ x0: -12, x1: -6, z0: -30, z1: -24, y0: 0, y1: 5 }, { x0: 6, x1: 12, z0: -30, z1: -24, y0: 0, y1: 5 }];
   const orte = (r) => { const s = neu(r, 5, D), g = da(s, 'marksman', 0, -34), L = []; lauf(s, held(), 40, () => { if (g.oben && g.k.y > 4.5) L.push(Math.sign(g.oben.x)); }); return new Set(L).size; };
-  assert.equal(orte('hero'), 1); assert.equal(orte('godslayer'), 2);
+  assert.equal(orte('hero'), 2); assert.equal(orte('godslayer'), 2);
 });
 test('Commander: orders a joint attack on GODSLAYER only', () => {
   const ruft = (r) => { const s = neu(r, 3); da(s, 'commander', 0, -24); for (let i = 0; i < 4; i++) da(s, i % 2 ? 'hound' : 'trooper', (i - 2) * 4, -20); return lauf(s, held(), 40, () => { s.lager = 0; }).some((e) => e.befehl === 'angriff'); };
@@ -73,7 +73,7 @@ test('GODSLAYER elites carry a trait, nobody else does', () => {
   for (const r of REIHE) for (const art of ['trooper', 'bulwark', 'commander']) assert.equal(!!neu(r).setze(art, 0, -9).merkmal, r === 'godslayer' && ELITEN.has(art), r + art);
 });
 test('every kind lives 25 seconds on every level with sane numbers', () => {
-  for (const r of ['story', 'legend', 'godslayer']) { const s = neu(r, 7, [{ x0: 6, x1: 14, z0: -12, z1: -6, y0: 0, y1: 5 }]); for (const [i, art] of ['trooper', 'trooper', 'bulwark', 'hound', 'hound', 'engineer', 'marksman', 'breacher', 'commander', 'warden', 'crawler', 'screamer', 'laeufer'].entries()) s.setze(art, (i - 6) * 3, -22);
+  for (const r of REIHE) { const s = neu(r, 7, [{ x0: 6, x1: 14, z0: -12, z1: -6, y0: 0, y1: 5 }]); for (const [i, art] of ['trooper', 'trooper', 'bulwark', 'hound', 'hound', 'engineer', 'marksman', 'breacher', 'commander', 'warden', 'crawler', 'screamer', 'laeufer'].entries()) s.setze(art, (i - 6) * 3, -22);
     lauf(s, held(), 25, () => { for (const g of s.gegner) assert.ok(Number.isFinite(g.k.x + g.k.y + g.k.z + g.gier + g.leben), g.art); }); }
 });
 const goliath = (r, saat = 2) => { const s = neu(r, saat), g = s.setze('goliath', 0, -12); g.k.y = 0; g.gier = Math.PI; const b = new Goliath(g, s, { r: zufall(saat) }); b.zustand = 'kampf'; b.naechster = 0; return { s, g, b }; };
@@ -88,9 +88,10 @@ test('Goliath: the rolling ring misses whoever jumps', () => {
 
 test('CUSTOM: every slider is read safely and lands in the fight', () => {
   assert.deepEqual(liesEigen('{kaputt'), EIGEN); assert.deepEqual(liesEigen(null), EIGEN);
-  const e = liesEigen(JSON.stringify({ schaden: 99, geist: -3, abkling: 0.26, permadeath: true, munition: 'ja' }));
-  assert.equal(e.schaden, 2); assert.equal(e.geist, 0); assert.equal(e.abkling, 0.25); assert.equal(e.permadeath, true); assert.equal(e.munition, false);
+  const e = liesEigen(JSON.stringify({ schaden: 99, klug: -3, abkling: 0.26, permadeath: true, munition: 'ja' }));
+  assert.equal(e.schaden, 2); assert.equal(e.klug, 0); assert.equal(e.abkling, 0.25); assert.equal(e.permadeath, true); assert.equal(e.munition, false);
   assert.equal(REGLER.length, 12); for (const R of REGLER) assert.ok(R.id in EIGEN);
+  for (const [alt, jetzt] of [[0, 0], [1, 0], [2, 1], [3, 1], [4, 2]]) assert.equal(liesEigen(`{"geist":${alt}}`).klug, jetzt, 'saved with five levels');
   const s = ausEigen(e); assert.equal(s.leben, 0); assert.equal(s.schaden, 2); assert.equal(bestimme('custom', EIGEN).schaden, 1); assert.equal(ausEigen({ ...EIGEN, bosstempo: 1.5 }).boss < 1, true);
   for (const k of Object.keys(STUFEN.hero)) assert.equal(ausEigen(EIGEN)[k], STUFEN.hero[k], k);
 });
@@ -105,7 +106,7 @@ test('DIRECTOR: changes only between encounters, easier after a fall, harder aft
 });
 test('enemy count and rewards', () => {
   assert.equal(mehr(0, 0.5), 0); assert.equal(mehr(1, 0.5), 1); assert.equal(mehr(6, 0.85), 5); assert.equal(mehr(5, 1), 5);
-  let r = belohne(liesLohn('nope'), 'legend', 'm1'); assert.deepEqual(r.neu, ['story', 'legend']); r = belohne(r.stand, 'legend', 'm1'); assert.deepEqual(r.neu, []);
+  let r = belohne(liesLohn('nope'), 'godslayer', 'm1'); assert.deepEqual(r.neu, ['story', 'recruit', 'hero', 'legend', 'godslayer']); r = belohne(r.stand, 'godslayer', 'm1'); assert.deepEqual(r.neu, []);
   assert.deepEqual(belohne({}, 'custom', 'm1').neu, ['story']); assert.deepEqual(belohne({}, 'fracture10', 'lauf').neu, ['fracture10']);
 });
 
