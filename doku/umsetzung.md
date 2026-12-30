@@ -86,8 +86,10 @@ Grundlage ist Justins Konzept in [hud.md](hud.md). Die Spielregeln sind unverän
 
 | Teil | Stand |
 |---|---|
-| Porträt | Funke gezeichnet, Zustände ruhig, unter 50 %, unter 25 %, geheilt, Ultimate bereit, Weißglut |
-| Ultimate | Glutreaktor mit sechs Kammern. Die Turbinen für Ballast und die Mech-Teile für Patch sind gezeichnet, aber noch nicht mit ihren Helden verbunden |
+| Porträt | Auf Justins Wunsch (30.12.) entfernt, für alle Helden |
+| Ultimate | Das Symbol ist auf Justins Wunsch entfernt. Die Ladung steht als schmale Linie unter dem Leben (Funke 6 Teile, Ballast 3, Patch 3); bereit = sie leuchtet, daneben Taste und Name |
+| Ballast | Tempo in km/h mit Marke fürs Rammen, Bremsschild als türkiser Teil des Lebens, eigene Zeichen |
+| Patch | Zwei Geräteplätze: gebaut mit Gesicht, Leben und Restzeit, leer als technische Zeichnung; Bau-Auswahl und Mech-Panzerung im selben Stil |
 | Boss | Eine Platte je Phase, sie zerbricht am Phasenende. Zeichen für Schild, Antrieb und Kühlung. Banner beim Auftritt mit dem Goliath-Modell, beim zweiten Mal kürzer |
 | Waffe | Munition und Hitze in einer Gruppe, die Hitze steigt im Gewehr auf |
 | Ausblenden | Nach fünf Sekunden ohne Gegner und Schüsse. In den Einstellungen abschaltbar |
@@ -96,4 +98,29 @@ Grundlage ist Justins Konzept in [hud.md](hud.md). Die Spielregeln sind unverän
 
 **Geprüft.** Regeln in `tests/hud.test.mjs`. `tests/schnell.mjs` lief mit Automaten fehlerfrei: Goliath bis zum Sieg, Wellen, Infinity und Lockdown je drei Minuten. Bilder bei 1920 × 1080, 2560 × 1080, 1280 × 720 und auf Handygröße.
 
-**Offen.** Von keinem Menschen gespielt, die neuen Töne hat niemand gehört, Bildrate auf echter Grafikkarte ungemessen. Ballast und Patch brauchen noch eigene Porträts.
+**Offen.** Von keinem Menschen gespielt, die neuen Töne hat niemand gehört, Bildrate auf echter Grafikkarte ungemessen.
+
+## Ballast (Report.md, Abschnitt 3)
+
+**Umgesetzter Stand · 30.12.2026.** Regeln in `quelle/ballast.js` (alle Zahlen in `BALLAST`, Tests in `tests/ballast.test.mjs`), Einbau `ballastspiel.js`, Bild `ballastbild.js`, Anzug `ballastfigur.js` (kein Eintrag in `modelle.paket`).
+
+- Gehen 5,5 m/s, Anlauf ohne Seil bis 17, Entgleisung bis 28. So lässt sich der Antrieb auch auf Karten ohne Hakenpunkte laden.
+- Fäuste 55/55/90, Schienenbrecher 80 bis 150, Ramme ab 10 m/s 60 bis 220, Seil 24 m, Bremse alle 6 s mit 90 Schild aus dem Stand und 16 mehr je m/s.
+- Schwungräder: Antrieb nach 45 m über 10 m/s, Einschlag nach einer Ramme oder einem geladenen Schlag aus dem Lauf, Trägheit nach 45 abgefangenem Schaden hinter einer Bremsung ab 8 m/s.
+- Das Seil greift Hakenösen (`haken` aus `brooklynplan.js`) zuerst, sonst jede feste Fläche über Augenhöhe unter dem Fadenkreuz.
+- **Neugestaltung 30.12.2026** (Justin, 04:30): Figur aus einem Skelett mit höchstens drei Zeichenaufrufen, alles im Code. `ballastbau.js` Werkzeugkasten (Panzerplatten, Kolben, Schläuche) und Lackstoff mit Abplatzern, `ballastfigur.js` Anzug und Arme, `ballastkopf.js` Gesicht mit Fahrermütze, `ballastkleber.js` Kinderzeichnung und Aufkleber, `ballastleben.js` Körpersprache (Lauf, Bremsung, Landung, sieben Gesten). Rund 144.000 Dreiecke im Menü, unter 80.000 als Mitspieler, unter 20.000 je Ego-Arm; Tests in `tests/ballastfigur.test.mjs`.
+- **Zweiter Schliff** (Justins Stil-Urteil, 30.12. 04:57): kantige Platten (`eck` in `ballastbau.js`), Ersatzteile aus der U-Bahn (Riffelblech, rote und grüne Bleche, Haltegriff), größere Zeichnung, eingebackene Kuhlenschatten, Bart aus Strähnen. Menüauftritt als Geste `auftritt` in `ballastleben.js`.
+- `depotszene.js`: Kulisse Bahndepot, `baueDepot()` liefert `{ gruppe, licht, schritt(dt) }`; die Menübühne (`menuebuehne.js`, PR 11) setzt sie ein. In diesem Zweig noch nirgends eingebunden.
+- Ausholzeit der Fäuste von 0,11/0,11/0,20 auf 0,07/0,07/0,16 s gekürzt, damit der Schlag sofort auf den Klick folgt.
+- Offen: Der Schild schützt bisher nur Ballast selbst (Verbündete erst mit Koop). Halten oder Umschalten des Seils ist nicht einstellbar. Startwerte, noch nicht von Menschen ausbalanciert.
+
+## Patch (Report.md, Abschnitt 3)
+
+**Umgesetzter Stand · 30.12.2026.** Allein spielbar, in Brooklyn und Lichthafen. Regeln in `quelle/patch.js` (alle Zahlen in `PATCH`), Magnetstiefel in `quelle/patchhaft.js`, Tests in `tests/patch.test.mjs`. Einbau `patchspiel.js`, Bild `patchbild.js`, Display-Gesicht `patchgesicht.js`, Modelle `modelle/patch.glb` (neu bauen: `werkzeuge/blender/held_patch.py`). Browserprobe: `node tests/patch_browser.mjs ["modus=frei"]`, mit `BILDER=1` samt Bildern.
+
+- Nach Vorgabe: 225 Leben, 40 Nägel, 12 Schaden, 15 Reparatur, 8 Schuss/s, 1,3 s Nachladen, 6 und 8,5 m/s, 1,6 m Sprung, 150 ms Coyote Time, höchstens zwei Geräte. Volles Leben bringt keine Reparaturpunkte.
+- Magnetisch ist jeder feste Kasten aus Stahl (Hochbahn, Stützen, Container). `magnet: true` oder `false` am Kasten geht vor. Die Kamera bleibt waagerecht.
+- Zurückgeholte Geräte behalten Restleben und Restzeit. Erst nach der Abklingzeit sind sie wieder voll.
+- Eigene Startwerte, noch nicht von Menschen ausbalanciert: Medi 20 s mit 11 Leben/s, Buddy 22 s, Bumper 40 s, Dome 9 s (mit Nägeln bis 13 s) und 260 Schild, Mech 12 s mit 400 Panzerung.
+- Für Infinity liegen die Werte der Karten P1 bis P10 als `boni` bereit (`keineBoni()` in `patch.js`). Die Karten selbst gibt es noch nicht, Infinity und Lockdown starten weiter mit Funke.
+- Offen: Verbündete heilen und Geräte auf Ballast (erst mit Koop), wählbare leichte Kameraneigung an der Wand, wachsende Bauteile auf dem Rucksack im Bild anderer Spieler, eigene Stimme (bisher zwei Textzeilen zum Mech), Bildrate auf echter Grafikkarte.
