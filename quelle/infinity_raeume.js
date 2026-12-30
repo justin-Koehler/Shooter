@@ -34,7 +34,7 @@ export const RAUM = {
   jagd: {
     start(L, M, pl) {
       const q = L._ort(12, 20), g = M.g = L.neu('trooper', q.x, q.z, { figur: L.d.figur('laeufer') });
-      Object.assign(g, { gesteuert: true, zustand: 'jagt', elite: 'The Runner', geprueft: true, ruestung: 0, zurueckGewesen: true }); g.leben = g.max = Math.round(720 * pl.leben);
+      Object.assign(g, { gesteuert: true, zustand: 'jagt', bild: 'laeufer', elite: 'The Runner', geprueft: true, ruestung: 0, zurueckGewesen: true }); g.leben = g.max = Math.round(720 * pl.leben);
       M.frist = 60; M.bombe = 3; M.stolpert = 0; M.stufe = 3; for (let i = 0; i < 2 + pl.wache; i++) { const p = L._ort(10, 22); L.neu('trooper', p.x, p.z); }
       L.A.banner('THE RUNNER', 'It carries your card. Do not lose it', 3, 'rot');
     },
@@ -103,7 +103,7 @@ export const RAUM = {
   belagerung: {
     start(L, M, pl) {
       const d = L.d, G = d.gefecht, q = L._ort(8, 18); M.x = q.x; M.z = q.z; M.nichtNah = true;
-      for (let i = 0; i < 9; i++) { if (i % 3 === 0) continue; const w = i / 9 * 6.283; d.kulisse.kasten(q.x + Math.cos(w) * 7, 0, q.z + Math.sin(w) * 7, Math.abs(Math.sin(w)) > 0.7 ? 3.6 : 1.2, 1.9, Math.abs(Math.sin(w)) > 0.7 ? 1.2 : 3.6, { farbe: 0x3b4a6b, rand: 0xff3b30 }); }
+      for (let i = 0; i < 9; i++) { if (i % 3 === 0) continue; const w = i / 9 * 6.283; L.kasten(q.x + Math.cos(w) * 7, 0, q.z + Math.sin(w) * 7, Math.abs(Math.sin(w)) > 0.7 ? 3.6 : 1.2, 1.9, Math.abs(Math.sin(w)) > 0.7 ? 1.2 : 3.6, { farbe: 0x3b4a6b, rand: 0xff3b30 }); }
       M.max = Math.round(1700 * pl.leben); M.id = G.objekt('generator', q.x, q.z, M.max); d.marke([q.x, q.z]);
       for (const a of L.P.welle < 9 ? ['bulwark', 'trooper', 'trooper', 'engineer'] : ['bulwark', 'marksman', 'trooper', 'trooper', 'engineer', 'warden']) L.neu(a, q.x + (Math.random() - 0.5) * 8, q.z + (Math.random() - 0.5) * 8);
       for (let i = 0; i < 2 + (L.P.welle > 12 ? 1 : 0); i++) { const w = i * 2.1 + 0.4, g = L.neu('turm', q.x + Math.cos(w) * 4, q.z + Math.sin(w) * 4); g.a = { ...g.a, dauer: 1e9, waise: 1e9 }; g.leben = g.max = Math.round(160 * pl.leben); }

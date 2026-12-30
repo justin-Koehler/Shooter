@@ -2,6 +2,7 @@
 // a simple body in the hero's colour – a light so you find each other in the dark, and a name over the head.
 import * as THREE from 'three';
 import { alsObjekt } from './modelle.js';
+import { bolzenNetz } from './schuss.js';
 
 const FARBE = { funke: 0xff7a1f, volta: 0xb48cff, granit: 0x9aa4b2, ballast: 0xffb21f, patch: 0x4fe0b0, chalk: 0x2fd6c8, ori: 0xe8483a };
 const NAME = { funke: 'FUNKE', volta: 'VOLTA', granit: 'GRANIT', ballast: 'BALLAST', patch: 'PATCH', chalk: 'CHALK', ori: 'ORI' };
@@ -61,11 +62,29 @@ export class Partnerbild {
     g.add(koerper, brust, kopf, visier, licht, ring, name);
     this.ring = ring; this.held = held;
   }
-  // p: { x, y (feet), z, gier, held, tempo, tot }
+  // online: the partner's shots as short streaks (feuer: the trigger is held; the heroes with fists have none) and the health over the head
+  _schuesse(p, dt) {
+    const N = this.netz || (this.netz = bolzenNetz(12, [1, 0.8, 0.5], 0.5)); if (!N.netz.parent) this.scene.add(N.netz);
+    this.spuren = (this.spuren || []).filter((s) => (s.t += dt) < 0.16); this.takt = Math.max(0, (this.takt || 0) - dt);
+    if (p && p.feuer && !p.tot && p.held !== 'ballast' && !this.takt) {
+      this.takt = 0.12; const c = Math.cos(p.nick || 0), d = [-Math.sin(p.gier) * c, Math.sin(p.nick || 0), -Math.cos(p.gier) * c], h = p.held === 'patch' ? 0.75 : 1.4, o = [p.x + d[0] * 0.8 + d[2] * -0.25, p.y + h, p.z + d[2] * 0.8 + d[0] * 0.25];
+      const w = this.raum ? Math.min(45, (this.raum.strahl(...o, ...d, 45) || { t: 45 }).t) : 30; if (this.spuren.length < 12) this.spuren.push({ o, d, w, t: 0 });
+    }
+    let n = 0; for (const s of this.spuren) { const a = Math.min(s.w, s.t / 0.16 * s.w), b = Math.min(s.w, a + 5); N.setze(n++, s.o[0] + s.d[0] * a, s.o[1] + s.d[1] * a, s.o[2] + s.d[2] * a, s.o[0] + s.d[0] * b, s.o[1] + s.d[1] * b, s.o[2] + s.d[2] * b, 0.9); }
+    N.netz.visible = n > 0; for (; n < 12; n++) N.aus(n); N.fertig();
+  }
+  _balken(p) {
+    if (p.leben === undefined) { if (this.balken) this.balken.visible = false; return; }
+    if (!this.balken) { const q = (f) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ color: f, depthTest: false, transparent: true, fog: false })); s.renderOrder = 11; return s; }; this.balken = new THREE.Group(); this.balken.add(q(0x0b1020), q(0x3ddc84)); }
+    if (this.balken.parent !== this.gruppe) this.gruppe.add(this.balken);
+    const [g, v] = this.balken.children, w = Math.max(0.001, Math.min(1, p.leben)); this.balken.visible = true; this.balken.position.y = p.tot ? 1.2 : 2.2; g.scale.set(1.06, 0.13, 1); v.scale.set(w, 0.08, 1); v.material.color.setHex(p.liegt ? 0xff3b30 : w < 0.35 ? 0xffb020 : 0x3ddc84);
+  }
+  // p: { x, y (feet), z, gier, held, tempo, tot } – online also { nick, feuer, leben, liegt }
   zeige(p, dt) {
+    this._schuesse(p, dt);
     if (!p) { this.gruppe.visible = false; return; }
     if (p.held !== this.held) this._baue(p.held || 'volta');
-    const g = this.gruppe; g.visible = true;
+    const g = this.gruppe; g.visible = true; this._balken(p);
     g.position.set(p.x, p.y, p.z); g.rotation.y = p.gier || 0;
     this.schritt += dt * Math.min(12, (p.tempo || 0) * 1.6);
     this.t += dt;
