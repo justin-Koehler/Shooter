@@ -6,6 +6,7 @@
 // Same outside as Boss in boss.js, so gefecht.js and the boss bar need no special case.
 import { frei, blickZu } from './aegis.js';
 import { GRENZE } from './plan.js';
+import { klug } from './schwierigkeit.js';
 
 export const GOLIATH = {
   phase2: 0.65, phase3: 0.3, fenster: 5, schild: 600, antrieb: 420, kuehlung: 1500,
@@ -19,6 +20,7 @@ export const GOLIATH_ANGRIFFE = {
   ramme: { warn: 1.2, fest: 0.35, breit: 4.2, lang: 20, tempo: 17, schaden: 28, erholung: 1.3, verkeilt: 2.2 },
   kanone: { warn: 1.2, fest: 0.35, schuss: 6, takt: 0.1, schaden: 8, erholung: 1.2 },
   stampf: { warn: 0.95, r: 7, schaden: 24, erholung: 1.2 },
+  nachbeben: { warn: 0.01, von: 5, bis: 15, dauer: 0.9, band: 1.1, schaden: 18, erholung: 1.2 },   // GODSLAYER only: the stomp's ring rolls outward, jump over it
   sperrfeuer: { warn: 2.0, fest: 0.6, breit: 5, lang: 26, dauer: 1.4, schaden: 26, erholung: 0.3 },
 };
 const norm = (w) => { while (w > Math.PI) w -= 2 * Math.PI; while (w < -Math.PI) w += 2 * Math.PI; return w; };
@@ -80,11 +82,20 @@ export class Goliath {
   }
   // start an attack (also for tests)
   angreife(art) {
-    const A = GOLIATH_ANGRIFFE[art], g = this.g, sp = this.sp, lahm = this.teile.antrieb <= 0 && art === 'ramme' ? 1.25 : 1;
-    this.angriff = { art, A, schritt: 'warn', t: A.warn * lahm, voll: A.warn * lahm, winkel: sp ? blickZu(g.k.x, g.k.z, sp.x, sp.z) : g.gier, lang: A.lang || 0 };
+    const A = GOLIATH_ANGRIFFE[art], g = this.g, sp = this.sp, lahm = this.teile.antrieb <= 0 && art === 'ramme' ? 1.25 : 1, F = this.s.schwer ? this.s.schwer.warn : 1;
+    this.angriff = { art, A, schritt: 'warn', t: A.warn * lahm * F, voll: A.warn * lahm * F, winkel: sp ? blickZu(g.k.x, g.k.z, sp.x, sp.z) : g.gier, lang: A.lang || 0 };
     this.vorab.push({ typ: 'ton', art: 'boss_' + art, g });
   }
-  _erhole(t) { const a = this.angriff; this.angriff = { art: a.art, A: a.A, schritt: 'erholung', t }; this.haltung = Math.min(100, this.haltung + GOLIATH.hitze[this.phase]); }
+  // GODSLAYER chains its attacks: two in phase 1, three in phase 2, each still announced in full. The long break at the end is your window, and the heat of every link counts
+  _folge(art, weit) { return art === 'stampf' ? 'nachbeben' : art === 'ramme' ? (weit < 9 ? 'stampf' : 'kanone') : art === 'kanone' ? 'ramme' : art === 'nachbeben' ? 'kanone' : null; }
+  _erhole(t) {
+    const a = this.angriff, sp = this.sp, k = this.g.k; t *= this.s.schwer ? this.s.schwer.boss : 1;
+    if (klug(this.s, 4) && this.phase < 3 && a.schritt !== 'erholung' && this.haltung + GOLIATH.hitze[this.phase] < 100) {
+      const n = (this.kette || 0) + 1, w = n < (this.phase === 2 ? 3 : 2) && sp && this._folge(a.art, Math.hypot(sp.x - k.x, sp.z - k.z));
+      if (w) { this.kette = n; this.haltung = Math.min(100, this.haltung + GOLIATH.hitze[this.phase]); this.angreife(w); return; }
+    }
+    if (this.kette) { t = Math.max(t, 1.2); this.kette = 0; }
+    this.angriff = { art: a.art, A: a.A, schritt: 'erholung', t }; this.haltung = Math.min(100, this.haltung + GOLIATH.hitze[this.phase]); }
   _trifftSpieler(schaden, art) { this.e.push({ typ: 'spielerTreffer', schaden: schaden * this.s.staerke * (this.s.mass || 1), art, x: this.g.k.x, z: this.g.k.z }); }
   // free metres straight ahead (a wall or a pillar ends the ram)
   _bahn(w, lang) {
@@ -147,7 +158,7 @@ export class Goliath {
         if (this.phase === 3) { if (hl > 0.6) { vx = hx / hl * tempo; vz = hz / hl * tempo; } }
         else if (hl > 11) { vx = hx / hl * tempo; vz = hz / hl * tempo; }
         else if (weit > 9) { vx = (sp.x - k.x) / weit * tempo * 0.7; vz = (sp.z - k.z) / weit * tempo * 0.7; }
-        if (this.naechster <= 0 && Math.abs(norm(zumSpieler - g.gier)) < 0.5) { this.letzte = this._waehle(sp, weit); this.angreife(this.letzte); this.naechster = this.phase === 2 ? 0.5 : 1.1; }
+        if (this.naechster <= 0 && Math.abs(norm(zumSpieler - g.gier)) < 0.5) { this.letzte = this._waehle(sp, weit); this.angreife(this.letzte); this.kette = 0; this.naechster = (this.phase === 2 ? 0.5 : 1.1) * (this.s.schwer ? this.s.schwer.boss : 1); }
       }
     }
     if (this.phase === 3 && this.zustand === 'kampf' || this.phase === 3 && this.zustand === 'taumelt') {
@@ -209,7 +220,8 @@ export class Goliath {
       const f = 1 - Math.max(0, a.t) / a.voll, fest = a.t <= (A.fest || 0);
       if (!fest || a.fix === undefined) { a.winkel = zumSpieler; if (A.lang) a.lang = this._bahn(a.winkel, A.lang * (this.teile.antrieb <= 0 && a.art === 'ramme' ? 0.65 : 1)); a.fix = { x: sp.x, y: sp.y + sp.h * 0.6, z: sp.z }; }
       schaut = a.winkel;
-      if (a.art === 'stampf') g.warn = { art: 'kreis', x: k.x, z: k.z, r: A.r, f };
+      if (a.art === 'nachbeben') g.warn = { art: 'kreis', x: k.x, z: k.z, r: A.von, f: 1, still: true };
+      else if (a.art === 'stampf') g.warn = { art: 'kreis', x: k.x, z: k.z, r: A.r, f };
       else if (a.art === 'kanone') g.linie = { ...a.fix, f, fest };
       else g.warn = { art: 'bahn', x: k.x, z: k.z, winkel: a.winkel, lang: a.lang + g.a.r, breit: A.breit, f, fest };
       if (a.t <= 0) {
@@ -219,6 +231,7 @@ export class Goliath {
           this._erhole(A.erholung);
         } else if (a.art === 'ramme') { g.gier = a.winkel; Object.assign(a, { schritt: 'lauf', t: a.lang / A.tempo + 0.1, weg: 0, traf: false }); }
         else if (a.art === 'kanone') { a.schritt = 'schuss'; a.n = A.schuss; a.t = 0; }
+        else if (a.art === 'nachbeben') { a.schritt = 'rollt'; a.t = A.dauer; a.traf = false; a.x = k.x; a.z = k.z; }
         else { a.schritt = 'aus'; a.t = A.dauer; a.traf = false; }
       }
     } else if (a.schritt === 'lauf') {
@@ -230,6 +243,11 @@ export class Goliath {
       if (a.klemmt > 0.06 || (a.t <= 0 && a.lang < A.lang * 0.6)) { e.push({ typ: 'beben', stark: 0.9 }, { typ: 'ton', art: 'boss_verkeilt', g }); this._erhole(A.verkeilt); }
       else if (a.t <= 0) this._erhole(A.erholung);
       else { vx = -Math.sin(a.winkel) * A.tempo; vz = -Math.cos(a.winkel) * A.tempo; }
+    } else if (a.schritt === 'rollt') {
+      const r = A.von + (A.bis - A.von) * (1 - Math.max(0, a.t) / A.dauer), d = Math.hypot(sp.x - a.x, sp.z - a.z);
+      g.warn = { art: 'kreis', x: a.x, z: a.z, r, f: 1, still: true };
+      if (!a.traf && Math.abs(d - r) < A.band / 2 && boden && sp.y - k.y < 0.8) { a.traf = true; this._trifftSpieler(A.schaden, 'stampf'); }
+      if (a.t <= 0) this._erhole(A.erholung);
     } else if (a.schritt === 'schuss') {
       if (a.t <= 0) {
         if (a.n-- > 0) { a.t = A.takt; this.s._feuer(g, { x: a.fix.x, y: a.fix.y - 1, z: a.fix.z, h: 1.67 }, g.a.bolzen, A.schaden, 'bolzen', 0.62); }

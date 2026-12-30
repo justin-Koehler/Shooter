@@ -3,10 +3,11 @@
 // robot recovers. The picture (aegisbild.js) draws exactly these fields, so what you see is what the rules do.
 // Hooked into Schlacht (gegner.js); the old Steel Legion robots do not use any of this. Goliath: goliath.js.
 import { GRENZE } from './plan.js';
-import { SCHUETZEN, zufallIn, norm, blickZu, zu, ton, zieltGerade, frei, gerade, treffeSpieler, vonVorn, wahrnehmen, denkTakt, wegZiel, hinzu, deckungsPlatz, schuetzen, zieleAn, zieleUndFeuere } from './aegiskern.js';
+import { SCHUETZEN, freiSchuss, zufallIn, norm, blickZu, zu, ton, zieltGerade, frei, gerade, treffeSpieler, vonVorn, wahrnehmen, denkTakt, wegZiel, hinzu, deckungsPlatz, schuetzen, zieleAn, zieleUndFeuere } from './aegiskern.js';
 import { ELITE_ARTEN, ELITE_DENKEN, eliteTreffer, gedaempft } from './elite.js';
 import { angst, ueberrascht, gefuehl, ABSPRACHE } from './absprache.js';
 import { HOLLOW_ARTEN, HOLLOW_DENKEN, hollowTreffer, hollowTod } from './hollow.js';
+import { klug, kombi, ELITEN } from './schwierigkeit.js';
 export { gedaempft, SCHUETZEN, blickZu, frei, gerade, vonVorn, deckungsPlatz };
 
 const G = 20;   // gravity of kollision.js
@@ -72,18 +73,25 @@ export function aegisTod(S, g) {
     else if (o.art === 'trooper' && o.az !== 'zielen' && o.az !== 'salve') { o.schock = 0.9 + S.r() * 0.5; o.stelle = null; }   // a comrade falls: head down, then a new place
   }
   if (!g.boss) { let ruf = null; for (const o of S.gegner) if (o !== g && o.leben > 0 && o.a.aegis && !o.a.hollow && Math.hypot(o.k.x - g.k.x, o.k.z - g.k.z) < 14) { angst(S, o, ABSPRACHE.tod); if (o.art === 'trooper') ruf = o; } if (ruf) S.absprache.sag(S, ruf, 'gefallen'); }
+  if (g.merkmal === 'vengeful') for (const o of S.gegner) if (o !== g && o.leben > 0 && o.a.aegis && !o.boss && Math.hypot(o.k.x - g.k.x, o.k.z - g.k.z) < 16) { o.angst = 0; o.schock = 0; o.feuerUhr = Math.min(o.feuerUhr, 0.4); }
   if (g.art === 'commander') { S.markiert = 0; if (n) S.e.push({ typ: 'verwirrt', g, n }); }
 }
+
+// GODSLAYER: Troopers work in two halves that swap every six seconds: one moves around you, the other keeps your head down
+const amZug = (S, g) => (g.nr + Math.floor(S.zeit / 6)) % 2 === 0;
 
 const DENKEN = {
   trooper(S, g, dt, sp, extra, weit) {
     const a = g.a, k = g.k, m = { vx: 0, vz: 0, schaut: blickZu(k.x, k.z, sp.x, sp.z) };
-    g.duckt = false; g.umgeht = g.umUhr2 > 0 ? 5 : g.nr % 2 ? 2.5 : 0;   // every other one looks for your side
+    g.duckt = false; g.umgeht = g.umUhr2 > 0 ? 5 : klug(S, 4) ? (amZug(S, g) ? 6 : 0) : klug(S, 3) ? (g.nr % 2 ? 4 : 1.5) : 0;   // up to HERO only on order, then on their own
+    const paar = klug(S, 4) && S.gegner.some((o) => o !== g && o.art === 'trooper' && o.leben > 0), laeuft = paar && amZug(S, g);
+    if (paar && g.haelfte !== laeuft) { g.haelfte = laeuft; if (laeuft && !zieltGerade(g)) { g.stelle = null; g.stelleUhr = 0; } else g.feuerUhr = Math.min(g.feuerUhr, 0.4); }
     const nackt = a.ruestung && !(g.ruestung > 0);   // without its armour it gets careful: longer pauses, farther away, close to the others
     if (zieltGerade(g)) {
       if (zieleUndFeuere(S, g, dt, sp)) {
-        g.feuerUhr = zufallIn(S.r, a.pause) * (S.klug ? 0.8 : 1) * (nackt ? a.vorsicht : 1);
-        if (nackt || (g.salvenZahl = (g.salvenZahl || 0) + 1) >= a.salven) { g.salvenZahl = 0; g.stelle = null; } else g.feuerUhr *= 0.6;   // two bursts, then a new place
+        g.feuerUhr = zufallIn(S.r, a.pause) * (nackt ? a.vorsicht : 1);
+        if (nackt || (g.salvenZahl = (g.salvenZahl || 0) + 1) >= a.salven) { g.salvenZahl = 0; if (!paar || laeuft) g.stelle = null; } else g.feuerUhr *= 0.6;
+        if (paar && !laeuft) g.feuerUhr *= 0.6;   // covering fire while the others move   // two bursts, then a new place
         zu(g, 'wechsel', 0);
       }
       return m;
@@ -99,7 +107,7 @@ const DENKEN = {
       g.dort += dt; g.duckt = g.stelle.deckung && g.feuerUhr > 0;
       if (weit < (nackt ? 8 : 5.5) || g.dort > 5) { g.stelle = null; g.stelleUhr = 0; }   // too close, or no shot from here
     } else if (weit > a.halte) { const z = wegZiel(S, g, dt, sp), h = hinzu(k, z.x, z.z, a.tempo); m.vx = h.vx; m.vz = h.vz; }
-    if (g.feuerUhr <= 0 && g.sieht && weit < a.reichweite && !g.still) { if (schuetzen(S) < SCHUETZEN) zieleAn(S, g); else g.feuerUhr = 0.25 + S.r() * 0.4; }
+    if (g.feuerUhr <= 0 && g.sieht && weit < a.reichweite && !g.still) { if (freiSchuss(S)) zieleAn(S, g); else g.feuerUhr = 0.25 + S.r() * 0.4; }
     return m;
   },
 
@@ -111,7 +119,7 @@ const DENKEN = {
     if (g.az === 'stossen') {
       // shield bash: the arc in front is marked; step back or to the side
       if (g.at < 0.15) m.schaut = g.gier;   // stops turning for the last moment
-      g.warn = { art: 'bogen', x: k.x, z: k.z, r: a.stossWeit, winkel: g.gier, f: 1 - Math.max(0, g.at) / a.stossen };
+      g.warn = { art: 'bogen', x: k.x, z: k.z, r: a.stossWeit, winkel: g.gier, f: 1 - Math.max(0, g.at) / g.atVoll };
       if (g.at <= 0) {
         const dg = Math.abs(norm(blickZu(k.x, k.z, sp.x, sp.z) - g.gier));
         ton(S, g, 'stoss');
@@ -124,7 +132,10 @@ const DENKEN = {
     // walk: between the player and the squad it covers; alone it closes in, step by step
     g.feuerUhr -= dt;
     let n = 0, mx = 0, mz = 0; const reihe = S.gegner.filter((o) => o.art === 'bulwark' && o.leben > 0 && Math.hypot(o.k.x - k.x, o.k.z - k.z) < 14), q = (reihe.indexOf(g) - (reihe.length - 1) / 2) * 1.9;   // several of them stand shield to shield
-    for (const o of S.gegner) if (o !== g && o.leben > 0 && (o.art === 'trooper' || o.art === 'engineer') && Math.hypot(o.k.x - k.x, o.k.z - k.z) < 16) { n++; mx += o.k.x; mz += o.k.z; }
+    // up to HERO it covers itself (others may still hide behind it), LEGEND puts it in front of the squad, GODSLAYER in front of whoever matters most
+    const wert = klug(S, 4) ? { engineer: 1, marksman: 1 } : { trooper: 1, engineer: 1 };
+    const zaehle = (W) => { for (const o of S.gegner) if (o !== g && o.leben > 0 && W[o.art] && Math.hypot(o.k.x - k.x, o.k.z - k.z) < (klug(S, 4) ? 24 : 16) && Math.abs(o.k.y - k.y) < 3) { n++; mx += o.k.x; mz += o.k.z; } };
+    if (klug(S, 3)) { zaehle(wert); if (!n && klug(S, 4)) zaehle({ trooper: 1 }); } g.deckt = n;
     if (!g.sieht) { const z = wegZiel(S, g, dt, sp), h = hinzu(k, z.x, z.z, a.tempo); return { ...h, schaut: blickZu(k.x, k.z, z.x, z.z) }; }
     if (n) {
       mx /= n; mz /= n;
@@ -133,7 +144,7 @@ const DENKEN = {
     } else if (weit > a.halte) { const h = hinzu(k, sp.x, sp.z, a.tempo * 0.8); m.vx = h.vx; m.vz = h.vz; }
     if (g.feuerUhr <= 0 && !g.still && Math.abs(norm(m.schaut - g.gier)) < 0.3) {
       if (weit < a.stossWeit) { zu(g, 'stossen', a.stossen); ton(S, g, 'ausholen'); }
-      else if (weit < a.reichweite) { if (schuetzen(S) < SCHUETZEN) zieleAn(S, g); else g.feuerUhr = 0.4; }
+      else if (weit < a.reichweite) { if (freiSchuss(S)) zieleAn(S, g); else g.feuerUhr = 0.4; }
     } else if (weit < 2.4 && g.feuerUhr > 0.5) g.feuerUhr = 0.5;   // standing in its face does not buy time
     return m;
   },
@@ -145,7 +156,7 @@ const DENKEN = {
         const x = sp.x + (sp.vx || 0) * 0.2, z = sp.z + (sp.vz || 0) * 0.2, l = Math.hypot(x - k.x, z - k.z) || 1, d = Math.min(l, a.sprungBis);
         g.landung = { x: k.x + (x - k.x) / l * d, z: k.z + (z - k.z) / l * d };
       }
-      g.warn = { art: 'kreis', x: g.landung.x, z: g.landung.z, r: 1.35, f: 1 - Math.max(0, g.at) / a.ducken };
+      g.warn = { art: 'kreis', x: g.landung.x, z: g.landung.z, r: 1.35, f: 1 - Math.max(0, g.at) / g.atVoll };
       if (g.at <= 0) {
         const L = g.landung; g.landung = null; zu(g, 'sprung', a.flug); g.traf = false;
         g.flug = { vx: (L.x - k.x) / a.flug, vz: (L.z - k.z) / a.flug, x: L.x, z: L.z }; k.vy = G * a.flug / 2; k.boden = false; ton(S, g, 'sprung');
@@ -168,11 +179,13 @@ const DENKEN = {
     // a car or a low wall in the way: over it
     if (g.klemmt > 0.12 && k.boden && g.sieht) { k.vy = a.huepfen; k.boden = false; g.klemmt = 0; ton(S, g, 'huepfen'); }
     if (!g.sieht || weit > 24) { const z = wegZiel(S, g, dt, sp), h = hinzu(k, z.x, z.z, a.tempo); return { ...h, schaut: blickZu(k.x, k.z, z.x, z.z) }; }
-    // circle in from the side, never straight at the muzzle
-    const w = Math.atan2(k.x - sp.x, k.z - sp.z) + g.seit * 0.75, h = hinzu(k, sp.x + Math.sin(w) * a.kreis, sp.z + Math.cos(w) * a.kreis, a.tempo * (weit < 9 ? 0.72 : 1));
+    // up to HERO it comes from the front, LEGEND circles in from the side, GODSLAYER shares out the directions around you
+    let w = Math.atan2(k.x - sp.x, k.z - sp.z) + g.seit * (klug(S, 3) ? 0.75 : 0.3);
+    if (klug(S, 4)) { const R = S.gegner.filter((o) => o.art === 'hound' && o.leben > 0); if (R.length > 1) { const w0 = Math.atan2(R[0].k.x - sp.x, R[0].k.z - sp.z), soll = w0 + R.indexOf(g) / R.length * 6.283; w += Math.max(-0.9, Math.min(0.9, norm(soll - w))); } }
+    const h = hinzu(k, sp.x + Math.sin(w) * a.kreis, sp.z + Math.cos(w) * a.kreis, a.tempo * (weit < 9 ? 0.72 : 1));
     if (g.feuerUhr <= 0 && !g.still && weit > a.sprungAb && weit < a.sprungBis && Math.abs(sp.y - k.y) < 1.4) {
       let n = 0; for (const o of S.gegner) if (o.art === 'hound' && (o.az === 'ducken' || o.az === 'sprung')) n++;
-      if (n < a.zugleich && S.zeit - (S.houndZeit ?? -9) > a.versatz && gerade(S.raum, k, sp.x, sp.z, extra)) { S.houndZeit = S.zeit; zu(g, 'ducken', a.ducken); g.landung = null; ton(S, g, 'knurren'); return { vx: 0, vz: 0, schaut: blickZu(k.x, k.z, sp.x, sp.z) }; }
+      if (n < S.schwer.hunde && S.zeit - (S.houndZeit ?? -9) > a.versatz && gerade(S.raum, k, sp.x, sp.z, extra)) { S.houndZeit = S.zeit; zu(g, 'ducken', a.ducken); g.landung = null; ton(S, g, 'knurren'); kombi(S, g); return { vx: 0, vz: 0, schaut: blickZu(k.x, k.z, sp.x, sp.z) }; }
       g.feuerUhr = 0.25;
     }
     return { ...h, schaut: blickZu(0, 0, h.vx, h.vz) };
@@ -185,7 +198,7 @@ const DENKEN = {
     if (g.az === 'gestoert') { if (g.at <= 0) zu(g, 'folgen', 0); return m; }
     if (g.az === 'aufstellen') {
       const fx = -Math.sin(g.gier), fz = -Math.cos(g.gier), x = k.x + fx * 1.3, z = k.z + fz * 1.3;
-      g.warn = { art: 'kreis', x, z, r: 0.8, f: 1 - Math.max(0, g.at) / a.aufstellen, still: true };
+      g.warn = { art: 'kreis', x, z, r: 0.8, f: 1 - Math.max(0, g.at) / g.atVoll, still: true };
       if (g.schreck > a.schreck) { zu(g, 'gestoert', a.gestoert); g.schreck = 0; g.geraetUhr = 4; return m; }
       if (g.at <= 0) {
         if (frei(S.raum, x, z, AEGIS_ARTEN.turm, extra, k.y + 0.05)) {
@@ -200,8 +213,8 @@ const DENKEN = {
     if (g.az === 'wecken') {
       const w = g.wrack; m.schaut = blickZu(k.x, k.z, w.x, w.z);
       if (g.schreck > a.schreck || imStrahl(k, w, sp)) { zu(g, 'gestoert', a.gestoert); g.schreck = 0; g.weckUhr = 5; S.e.push({ typ: 'heilungAus', g }); return m; }
-      g.strahl = { ort: { x: w.x, y: w.y + 0.4, z: w.z }, f: 0.5 + 0.5 * (1 - Math.max(0, g.at) / a.wecken) };
-      g.warn = { art: 'kreis', x: w.x, z: w.z, r: 0.9, f: 1 - Math.max(0, g.at) / a.wecken, still: true };
+      g.strahl = { ort: { x: w.x, y: w.y + 0.4, z: w.z }, f: 0.5 + 0.5 * (1 - Math.max(0, g.at) / g.atVoll) };
+      g.warn = { art: 'kreis', x: w.x, z: w.z, r: 0.9, f: 1 - Math.max(0, g.at) / g.atVoll, still: true };
       if (g.at <= 0) {
         const o = S.setze(w.art, w.x, w.z); o.k.y = w.y + 0.05; o.zustand = 'jagt'; o.leben = Math.round(o.max * 0.6); o.geweckt = true; o.feuerUhr = 1.5; S.e.push({ typ: 'aufgestellt', g: o }); ton(S, o, 'aufbau');
         S.wracks = S.wracks.filter((q) => q !== w); g.weckUhr = a.weckPause; zu(g, 'folgen', 0);
@@ -215,17 +228,17 @@ const DENKEN = {
       const o = g.heilZiel;
       if (g.schreck > a.schreck || !reicht(o)) { const weg = o && o.leben > 0; zu(g, 'gestoert', weg ? a.gestoert : 0.4); g.schreck = 0; g.heilZiel = null; if (weg) S.e.push({ typ: 'heilungAus', g }); return m; }
       m.schaut = blickZu(k.x, k.z, o.k.x, o.k.z);
-      g.strahl = { g: o, f: Math.min(1, 1 + -Math.max(0, g.at) / a.ansetzen) };
+      g.strahl = { g: o, f: Math.min(1, 1 + -Math.max(0, g.at) / g.atVoll) };
       if (g.at <= 0) {
         const w = a.heilt * dt, l = Math.min(o.max - o.leben, w); o.leben += l; o.ruestung = Math.min(o.a.ruestung || 0, (o.ruestung || 0) + w - l);
-        if (fehlt(o) < 0.01) { zu(g, 'folgen', 0); g.heilZiel = null; }
+        if (fehlt(o) < 0.01) { zu(g, 'folgen', 0); g.heilZiel = null; if (klug(S, 4)) { g.stelle = null; g.stelleUhr = 0; } }
       }
       return m;
     }
     g.heilUhr = (g.heilUhr || 0) - dt; g.geraetUhr = (g.geraetUhr ?? 3) - dt;
     if (g.heilUhr <= 0) {
       g.heilUhr = 0.4; let best = null, bw = 0.12;
-      for (const o of S.gegner) if (o !== g && !o.boss && !o.a.schwarm && !o.a.hollow && fehlt(o) > bw && reicht(o)) { best = o; bw = fehlt(o); }
+      for (const o of S.gegner) if (o !== g && !o.boss && !o.a.schwarm && !o.a.hollow && fehlt(o) > 0.12) { const w = fehlt(o) + (klug(S, 3) && ELITEN.has(o.art) ? 1 : 0); if (w > bw && reicht(o)) { best = o; bw = w; } }   // LEGEND: wounded elites first
       if (best) { g.heilZiel = best; zu(g, 'reparieren', a.ansetzen); ton(S, g, 'reparatur'); return m; }
     }
     g.weckUhr = (g.weckUhr ?? 1) - dt;
@@ -238,7 +251,7 @@ const DENKEN = {
     // keep back, in cover, near the others
     if (!g.sieht && !(g.stelle && g.blind < 6)) { g.stelle = null; const z = wegZiel(S, g, dt, sp), h = hinzu(k, z.x, z.z, a.tempo); return { ...h, schaut: blickZu(k.x, k.z, z.x, z.z) }; }
     g.stelleUhr = (g.stelleUhr || 0) - dt;
-    if (g.stelleUhr <= 0 && (!g.stelle || weit < 9 || g.dort > 7)) { g.stelle = deckungsPlatz(S, g, sp, extra); g.stelleUhr = 1; g.dort = 0; g.wegAlt = 4; }
+    if (g.stelleUhr <= 0 && (!g.stelle || weit < 9 || g.dort > (klug(S, 4) ? 2.2 : 7))) { g.stelle = deckungsPlatz(S, g, sp, extra); g.stelleUhr = 1; g.dort = 0; g.wegAlt = 4; }
     if (g.stelle) { const h = hinzu(k, g.stelle.x, g.stelle.z, a.tempo * 1.1); g.wegAlt -= dt; if (h.l > 0.5 && g.wegAlt > 0) { m.vx = h.vx; m.vz = h.vz; } else { g.dort += dt; g.duckt = g.stelle.deckung; } }
     else if (weit < 9) { const h = hinzu(k, sp.x, sp.z, -a.tempo); m.vx = h.vx; m.vz = h.vz; }
     return m;
@@ -251,14 +264,14 @@ const DENKEN = {
     const m = { vx: 0, vz: 0, schaut: g.sieht ? blickZu(g.k.x, g.k.z, sp.x, sp.z) : g.gier };
     if (zieltGerade(g)) { if (zieleUndFeuere(S, g, dt, sp)) { zu(g, 'wacht', 0); g.feuerUhr = zufallIn(S.r, g.a.pause); } return m; }
     g.feuerUhr -= dt;
-    if (g.feuerUhr <= 0 && g.sieht && weit < g.a.reichweite) { if (schuetzen(S) < SCHUETZEN) zieleAn(S, g); else g.feuerUhr = 0.4; }
+    if (g.feuerUhr <= 0 && g.sieht && weit < g.a.reichweite) { if (freiSchuss(S)) zieleAn(S, g); else g.feuerUhr = 0.4; }
     return m;
   },
 
   drifter(S, g, dt, sp, extra, weit) {
     const a = g.a, k = g.k, m = { vx: 0, vz: 0, schaut: blickZu(k.x, k.z, sp.x, sp.z) };
     if (g.az === 'riss') {
-      g.riss.f = 1 - Math.max(0, g.at) / a.riss;
+      g.riss.f = 1 - Math.max(0, g.at) / g.atVoll;
       g.warn = { art: 'riss', x: g.riss.x, z: g.riss.z, r: 1.1, f: g.riss.f };
       m.schaut = blickZu(k.x, k.z, g.riss.x, g.riss.z);
       if (g.at <= 0) {
@@ -271,7 +284,7 @@ const DENKEN = {
     if (g.az === 'austritt' || g.az === 'erholung') { if (g.at <= 0) zu(g, 'jagen', 0); if (g.az === 'erholung') m.schaut = g.gier; return m; }
     if (g.az === 'hieb') {
       if (g.at < 0.15) m.schaut = g.gier;
-      g.warn = { art: 'bogen', x: k.x, z: k.z, r: a.nah + 0.3, winkel: g.gier, f: 1 - Math.max(0, g.at) / a.hieb };
+      g.warn = { art: 'bogen', x: k.x, z: k.z, r: a.nah + 0.3, winkel: g.gier, f: 1 - Math.max(0, g.at) / g.atVoll };
       if (g.at <= 0) {
         ton(S, g, 'hieb');
         if (weit < a.nah + sp.r + 0.2 && Math.abs(norm(blickZu(k.x, k.z, sp.x, sp.z) - g.gier)) < 1.1 && Math.abs(sp.y - k.y) < 1.7) treffeSpieler(S, g, sp, a.schaden, 'schlag');
@@ -318,12 +331,14 @@ export function aegisSchritt(S, g, dt, sp, extra) {
   bewege(S, g, dt, m, extra);
 }
 function denke(S, g, dt, sp, extra, weit) {
-  const a = g.a, k = g.k;
+  const a = g.a, k = g.k, N = S.schwer; g.warnF = N.warn;
   if (g.az === undefined) { zu(g, 'neu', 0); g.feuerUhr = 0.8 + S.r() * 1.4; }
   else if (S.tick - g.tickAlt > 1) { if (g.az !== 'gebrochen') zu(g, g.art === 'bulwark' ? 'offen' : 'erholt', 0.4); g.riss = g.landung = g.wand = g.decke = g.seil = g.strahl = null; g.salve = 0; g.feuerUhr = Math.max(g.feuerUhr, 0.6); }   // stunned or thrown: the attack is off
   g.at -= dt;
   if (g.schildBlitz > 0) g.schildBlitz -= dt;
   wahrnehmen(S, g, dt, sp, weit);
+  if (g.erstmals && N.reaktion && !g.reagiert) { g.reagiert = true; g.feuerUhr = Math.max(g.feuerUhr, N.reaktion * (0.8 + S.r() * 0.5)); }   // softer levels: a moment to react after it has seen you
+  const uhr0 = g.feuerUhr;
   if (g.zuck && (g.zuck.t -= dt) <= 0) g.zuck = null;
   if (g.verwirrt > 0) g.verwirrt -= dt; if (g.umUhr2 > 0) g.umUhr2 -= dt;
   // badly hit for the first time: it stumbles and has to find its balance – whatever it was about to do is off
@@ -331,6 +346,7 @@ function denke(S, g, dt, sp, extra, weit) {
   if (g.az === 'wankt' && g.at <= 0) { zu(g, 'erholt', 0); g.feuerUhr = Math.max(g.feuerUhr, 0.4); }
   const ge = g.az === 'wankt' || a.hollow ? null : gefuehl(S, g, dt, sp, extra, weit);
   const m = ge || (g.az === 'wankt' ? { vx: Math.cos(g.nr + g.at * 9) * 1.2, vz: Math.sin(g.nr + g.at * 9) * 1.2, schaut: g.gier } : DENKEN[g.art](S, g, dt, sp, extra, weit));
+  if (g.feuerUhr > Math.max(uhr0, 0.7)) g.feuerUhr *= N.pause * (g.merkmal === 'relentless' ? 0.6 : 1);   // a new pause was set: this level's length
   if (!zieltGerade(g)) g.salve = 0;
   g.hoch = g.duckt ? a.geduckt : 0;
   // room between bodies
@@ -347,7 +363,7 @@ function denke(S, g, dt, sp, extra, weit) {
 function bewege(S, g, dt, m, extra) {
   const a = g.a, k = g.k;
   let { vx, vz } = m;
-  const f = (g.tempoF || 1) * (S.klug ? 1.12 : 1) * (1 - 0.6 * (g.eis || 0));
+  const f = (g.tempoF || 1) * (klug(S, 3) ? 1.12 : 1) * (1 - 0.6 * (g.eis || 0));
   if (!m.luft) {
     vx *= f; vz *= f;
     if (g.flieht && g.az !== 'ducken') { vx = g.flieht.x * a.tempo * 1.2; vz = g.flieht.z * a.tempo * 1.2; }

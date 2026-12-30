@@ -76,7 +76,7 @@ export class Gefecht {
 
   // Ein Landeschiff bringt die Fracht [Arten] zum Punkt (x, z)
   // herkunft (main.js): (x, z, fracht) → { von, dach } – the ship comes out of the fleet, and Walkers may be set on a roof
-  landen(x, z, fracht, opt) { return this.landungen.ruf(x, z, fracht, opt || (this.herkunft ? this.herkunft(x, z, fracht) : null)); }
+  landen(x, z, fracht, opt) { if (this.fracht) fracht = this.fracht(fracht); return this.landungen.ruf(x, z, fracht, opt || (this.herkunft ? this.herkunft(x, z, fracht) : null)); }
 
   // opt.wache: der Roboter bleibt an seinem Platz, bis der Held nah kommt, ihn trifft oder gesehen wird
   setze(art, x, z, opt) {
@@ -329,7 +329,8 @@ export class Gefecht {
 
   // Zielhilfe am Handy: dreht d zum Roboter, der dem Fadenkreuz am nächsten ist
   zielhilfe(o, d, winkel = 0.075) {
-    if (!this.handy) return false;
+    const hilfe = this.hilfe ? this.hilfe() : 0; if (!this.handy && !hilfe) return false;   // on a computer only as the difficulty allows (STORY, CUSTOM)
+    winkel *= Math.max(this.handy ? 1 : 0, hilfe);
     const h = this.schlacht.imKegel(o.x, o.y, o.z, d.x, d.y, d.z, winkel, 90);
     if (h && this.raum.sicht(o.x, o.y, o.z, o.x + h.dx * h.t, o.y + h.dy * h.t, o.z + h.dz * h.t, this.extra)) { d.set(h.dx, h.dy, h.dz); return true; }
     return false;
@@ -525,7 +526,7 @@ export class Gefecht {
           K.explosion(weit(g.k.x, g.k.z), gross);
           if (g.art === 'koloss') aus.push({ typ: 'beben', stark: 1.5 });
           // manchmal bleibt ein Energiekern liegen, der heilt – öfter, wenn es eng wird
-          const p = HERZ[g.art] * (this.held.leben < this.held.max * 0.5 ? 2 : 1);
+          const p = HERZ[g.art] * (this.held.leben < this.held.max * 0.5 ? 2 : 1) * S.schwer.heilung;
           if (this.r() < p) this.sammler('herz', g.k.x, g.k.z, 30);
           aus.push({ typ: 'tot', g, kopf: !!g.kopfZuletzt });
           if (this.toteNr) this.toteNr.push(g.nr);   // co-op host: tell the guest

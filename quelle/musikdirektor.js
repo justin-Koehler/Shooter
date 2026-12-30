@@ -106,7 +106,7 @@ export class Musikdirektor extends Musik {
     this._stemsAus(0.3); this.lade();
     if (!this._knoten() || this.fehlt) return;
     const c = this.k.ctx, t = c.currentTime; this.imMenue = true;
-    if (!this.themaG) { this.themaG = c.createGain(); this.themaG.gain.value = 0; this.themaG.connect(this.haupt); }
+    if (!this.themaG) { this.themaG = c.createGain(); this.themaG.gain.value = 0; const f = this.themaF = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 20000; this.themaG.connect(f); f.connect(this.haupt); if (this.farbe) this.stimmung(this.farbe); }
     this.themaG.gain.cancelScheduledValues(t); this.themaG.gain.setTargetAtTime(1, t, 0.4);
     this._ladeSchleife();
     if (!vorspann) { this._schleifeAn(0.8); return; }
@@ -116,6 +116,17 @@ export class Musikdirektor extends Musik {
       a.addEventListener('timeupdate', () => { if (this.imMenue && this.themaLaeuft && a.currentTime > a.duration - 4) { this.themaLaeuft = false; this._schleifeAn(3); } });   // the city of the ending becomes the city of the loop
     }
     this.thema.currentTime = 0; this.thema.play().catch(() => {});
+  }
+  // the difficulty screen colours the menu theme: STORY far away and soft, HERO as it is, LEGEND with a heartbeat, GODSLAYER over a dark drone. null: as written
+  stimmung(id) {
+    this.farbe = id; const c = this.k.ctx, F = this.themaF; if (!c || !F) return; const t = c.currentTime, W = { story: 1100, recruit: 3200, legend: 5200, godslayer: 1700 }[id] || 20000;
+    F.frequency.cancelScheduledValues(t); F.frequency.setTargetAtTime(W, t, 0.35); F.Q.setTargetAtTime(id === 'godslayer' ? 3 : 0.7, t, 0.3);
+    const an = id === 'godslayer' ? 0.16 : id === 'legend' ? 0.3 : 0;
+    if (this.unter && this.unter.id !== id) { const u = this.unter; this.unter = null; u.g.gain.setTargetAtTime(0, t, 0.2); for (const o of u.o) o.stop(t + 1.2); }
+    if (!an || this.unter) return;
+    const g = c.createGain(), o = []; g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(an, t, 0.5); g.connect(this.haupt); this.unter = { id, g, o };
+    if (id === 'godslayer') for (const [f, v] of [[36.7, 1], [55, 0.5], [55.4, 0.5], [77.8, 0.18]]) { const q = c.createOscillator(), w = c.createGain(); q.type = f > 60 ? 'triangle' : 'sawtooth'; q.frequency.value = f; w.gain.value = v; const l = c.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 160; q.connect(l); l.connect(w); w.connect(g); q.start(t); o.push(q); }
+    else { const n = c.sampleRate, b = c.createBuffer(1, Math.round(n * 0.86), n), a = b.getChannelData(0); for (const [ab, v] of [[0, 1], [0.24, 0.65]]) for (let i = 0; i < n * 0.2; i++) { const s = i / n; a[Math.round(ab * n) + i] += v * Math.sin(2 * Math.PI * (44 * s + 1.6 * (1 - Math.exp(-s * 26)))) * Math.exp(-s * 17); } const q = c.createBufferSource(); q.buffer = b; q.loop = true; q.connect(g); q.start(t); o.push(q); }
   }
   vonVorn() { this.menue({ vorspann: true }); if (this.thema) this.thema.currentTime = 0; }   // for the film of the first start (szene_stadt.js)
   // seconds into the main theme while it plays, for pictures that follow it (doku/umsetzung.md); null: it does not play
@@ -132,7 +143,7 @@ export class Musikdirektor extends Musik {
   }
   _schleifeAus(zeit) { const s = this.schleife; this.schleife = null; if (s) { const t = this.k.ctx.currentTime; s.g.gain.cancelScheduledValues(t); s.g.gain.setTargetAtTime(0, t, zeit / 4); s.q.stop(t + zeit * 1.5); } }
   _themaAus() {
-    if (!this.imMenue) return;
+    if (!this.imMenue) return; this.stimmung(null);
     this.imMenue = this.themaLaeuft = false;
     const t = this.k.ctx.currentTime; this.themaG.gain.cancelScheduledValues(t); this.themaG.gain.setTargetAtTime(0, t, 0.25); this._schleifeAus(1.2);
     if (this.thema) setTimeout(() => { if (!this.imMenue) this.thema.pause(); }, 1200);
