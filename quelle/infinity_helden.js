@@ -2,18 +2,27 @@
 // Funke's cards live in infinity_karten.js. A hero gets the general cards (group "Hero") and the ones of his list here.
 //   w: [path in the hero's table, how, amount per level, label, unit]   how: '*' value × (1 + amount × level), '/' value ÷ (…), '+' value + amount × level
 import { BALLAST } from './ballast.js';
-import { PATCH } from './patch.js';
+import { PATCH, BONI } from './patch.js';
 import { ORI } from './ori.js';
 import { CHALK } from './chalk.js';
 import { DOODLE } from './doodle.js';
 
-export const TABELLE = { ballast: { T: BALLAST }, patch: { T: PATCH }, ori: { T: ORI }, chalk: { T: CHALK, D: DOODLE } };
+export const TABELLE = { ballast: { T: BALLAST }, patch: { T: PATCH, B: BONI }, ori: { T: ORI }, chalk: { T: CHALK, D: DOODLE } };
 const alleGeraete = ['medi', 'buddy', 'bumper', 'dome'], alleBauten = ['linie', 'kreis', 'dreieck', 'stern'];
 const L = {
   ballast: [
     ['faust', 0, 'Fists', 'Heavy Hands', 'Punches hit 15% harder', 3, [['T.faust.schaden', '*', 0.15, 'Punch damage']]],
     ['anlauf', 0, 'Rail', 'Downhill', 'Build up speed 30% faster', 2, [['T.lauf.anfahren', '*', 0.3, 'Acceleration']]],
-    ['kabel', 0, 'Cable', 'Longer Cable', 'The steel cable reaches 5 m further', 2, [['T.seil.reichweite', '+', 5, 'Cable reach', ' m']]],
+    ['turbo', 0, 'Rail', 'Turbocharger', 'Run 10% faster', 3, [['T.lauf.max', '*', 0.1, 'Top speed', ' m/s']]],
+    ['kabel', 0, 'Cable', 'Long Cable', 'The steel cable reaches 20% further', 2, [['T.seil.reichweite', '*', 0.2, 'Cable reach', ' m']]],
+    ['feder', 0, 'Rail', 'Spring Pistons', 'Jump 15% further at full speed', 2, [['T.sprung.mehr', '*', 0.62, 'Extra jump power'], ['T.sprung.jeTempo', '*', 0.62]]],
+    ['daempfer', 0, 'Rail', 'Recoil Dampers', 'Walls take 25% less of your momentum', 2, [['T.wand.verlust', '*', -0.25, 'Momentum lost on walls', '%']]],
+    ['feld', 1, 'Brakes', 'Brake Field', 'The Emergency Brake throws robots back 2 m further away', 2, [['T.bremse.radius', '+', 2, 'Shock wave at least', ' m'], ['T.bremse.schutz', '+', 2]]],
+    ['rest', 1, 'Brakes', 'Flywheel Return', 'Braking from a fast run gives a third of your momentum back', 1, [['T.karte.restschwung', '+', 0.35, 'Momentum back', '%']]],
+    ['kern', 1, 'Brakes', 'Shield Core', 'The first blocked hit keeps the shield up 1.5 s longer', 1, [['T.karte.schutzkern', '+', 1.5, 'Shield longer', ' s']]],
+    ['doppel', 2, 'Fists', 'Double Tap', 'Every third punch sends a second, wider shock wave', 1, [['T.karte.doppel', '+', 1, 'Second shock wave', '?']]],
+    ['abriss', 2, 'Rail', 'Wrecking Ball', 'A ram sweeps away the robots around your target too', 1, [['T.karte.abriss', '+', 0.4, 'Ram damage around it', '%']]],
+    ['wild', 3, 'Rail', 'Off the Rails', 'Every wall you bounce off keeps the Derailment going 0.5 s longer, up to 4 s', 1, [['T.karte.entgleisung', '+', 0.5, 'Longer per wall', ' s']]],
     ['takt', 1, 'Fists', 'Quick Hands', 'Punch 12% faster', 2, [['T.faust.takt', '/', 0.12, 'Seconds per punch', ' s'], ['T.faust.ausholen', '/', 0.12]]],
     ['schiene', 1, 'Rail', 'Longer Rail', 'The Rail Breaker hits 20% harder', 2, [['T.schiene.schaden', '*', 0.2, 'Rail Breaker damage']]],
     ['belaege', 1, 'Brakes', 'Fresh Brake Pads', 'The Emergency Brake is ready 20% sooner', 2, [['T.bremse.abklingen', '*', -0.2, 'Emergency Brake', ' s']]],
@@ -28,16 +37,23 @@ const L = {
   patch: [
     ['naegel', 0, 'Nails', 'Long Nails', 'Nails hit and repair 12% better', 3, [['T.nagel.schaden', '*', 0.12, 'Nail damage'], ['T.nagel.heilung', '*', 0.12]]],
     ['kiste', 0, 'Nails', 'Bigger Box', '+10 nails in the magazine', 2, [['T.nagel.groesse', '+', 10, 'Magazine']]],
+    ['akku', 0, 'Machines', 'Spare Battery', 'MEDI stays 25% longer', 2, [['B.mediDauer', '+', 0.25, 'MEDI time', '%']]],
+    ['magnet', 0, 'Machines', 'Stronger Magnets', 'Call machines back from 25% further away', 2, [['B.magnetWeit', '+', 0.25, 'Magnet reach', '%']]],
+    ['aufbau', 1, 'Machines', 'Instant Build', 'Machines unfold in half the time', 1, [['B.bauzeit', '+', 1, 'Unfolds in half the time', '?']]],
+    ['sprung', 1, 'Machines', 'Second Spring', 'BUMPER holds a second charge', 1, [['B.bumperLadung', '+', 1, 'Extra BUMPER charge']]],
+    ['waerme', 2, 'Machines', 'Heat Recovery', 'Good repairs make a machine ready up to 20% sooner', 1, [['B.reparaturKuehlt', '+', 1, 'Repairs cool machines', '?']]],
+    ['notfall', 2, 'Machines', 'Emergency Dome', 'DOME ends with a shock wave', 1, [['B.domeKnall', '+', 1, 'DOME shock wave', '?']]],
+    ['reserve', 3, 'Mech', 'Mech Reserve', 'The mech carries a spare module: 25% more armor', 1, [['B.mechModul', '+', 1, 'Spare module', '?']]],
     ['schluessel', 0, 'Mech', 'Heavy Wrench', 'The wrench hits 35% harder', 2, [['T.nah.schaden', '*', 0.35, 'Wrench damage']]],
     ['sturm', 1, 'Nails', 'Nail Storm', 'The nail gun fires 10% faster', 2, [['T.nagel.takt', '/', 0.1, 'Seconds per nail', ' s']]],
-    ['buddy', 1, 'Machines', 'Proud Father', 'BUDDY hits 30% harder', 2, [['T.geraete.buddy.schaden', '*', 0.3, 'BUDDY damage']]],
-    ['medi', 1, 'Machines', 'Good Doctor', 'MEDI heals 40% more', 2, [['T.geraete.medi.heilung', '*', 0.4, 'MEDI heals', ' /s']]],
+    ['buddy', 1, 'Machines', 'Proud Father', 'BUDDY hits 30% harder and fires 15% faster', 2, [['B.buddyTempo', '+', 0.15], ['T.geraete.buddy.schaden', '*', 0.3, 'BUDDY damage']]],
+    ['medi', 1, 'Machines', 'Fine Solder', 'MEDI and repairs heal 15% more', 2, [['B.heilung', '+', 0.15, 'Healing', '%']]],
     ['ersatz', 1, 'Machines', 'Spare Parts', 'All machines are ready again 20% sooner', 2, alleGeraete.map((g, i) => [`T.geraete.${g}.abklingen`, '*', -0.2, ...(i === 1 ? ['BUDDY ready after', ' s'] : [])])],
     ['pause', 2, 'Machines', 'No Coffee Break', 'BUDDY pauses 40% shorter between bursts and stays 10 s longer', 1, [['T.geraete.buddy.pause', '*', -0.4, 'BUDDY pause', ' s'], ['T.geraete.buddy.dauer', '+', 10, 'BUDDY stays', ' s']]],
     ['kuppel', 2, 'Machines', 'Thick Dome', 'DOME holds twice as much and stands 4 s longer', 1, [['T.geraete.dome.leben', '*', 1, 'DOME strength'], ['T.geraete.dome.dauer', '+', 4, 'DOME stands', ' s'], ['T.geraete.dome.dauerMax', '+', 4]]],
     ['schicht', 3, 'Mech', 'Overtime', 'The mech runs 5 s longer with 50% more armor', 1, [['T.mech.dauer', '+', 5, 'Mech', ' s'], ['T.mech.leben', '*', 0.5, 'Mech armor']]],
     ['schnell', 3, 'Mech', 'Assembly Line', 'The mech is put together a third faster', 1, ['wandweg', 'laufweg', 'schaden', 'reparatur'].map((x, i) => [`T.bauteile.${x}`, '*', -0.33, ...(i === 2 ? ['Damage for the weapon part'] : [])])],
-    ['hand', 4, 'Machines', 'Third Hand', 'One more machine at the same time', 1, [['T.bauen.plaetze', '+', 1, 'Machines at once']]],
+    ['hand', 4, 'Machines', 'Double Rail', 'One more machine at the same time', 1, [['B.plaetze', '+', 1, 'Extra machines at once']]],
     ['kaliber', 4, 'Mech', 'Wrong Calibre', 'Minigun and rockets of the mech hit 60% harder', 1, [['T.mech.minigun.schaden', '*', 0.6, 'Minigun damage'], ['T.mech.raketen.schaden', '*', 0.6, 'Rocket damage']]],
   ],
   ori: [
@@ -93,7 +109,10 @@ export function wendeHeld(held, stufen, plus = {}, tempo = 0) {
   for (const [pfad, q] of werteMit(held, stufen, plus)) { const [o, z] = teile(held, pfad); alt.push([o, z, o[z]]); o[z] = q.neu; }
   if (tempo) for (const pfad of { ballast: ['T.gehen.tempo', 'T.lauf.max'], patch: ['T.lauf', 'T.renn'], chalk: ['T.lauf', 'T.renn'] }[held] || []) { const [o, z] = teile(held, pfad); alt.push([o, z, o[z]]); o[z] *= 1 + tempo; }
 }
-const schreib = (v, e) => { const f = (x) => String(Math.round(x * (Math.abs(x) < 2 ? 100 : 10)) / (Math.abs(x) < 2 ? 100 : 10)); return (Array.isArray(v) ? `${f(v[0])}${v.length > 1 ? `–${f(v[v.length - 1])}` : ''}` : f(v)) + (e || ''); };
+const schreib = (v, e) => {
+  if (e === '?') return v ? 'yes' : 'no';
+  if (e === '%') return `${Math.round(v * 100)}%`;
+  const f = (x) => String(Math.round(x * (Math.abs(x) < 2 ? 100 : 10)) / (Math.abs(x) < 2 ? 100 : 10)); return (Array.isArray(v) ? `${f(v[0])}${v.length > 1 ? `–${f(v[v.length - 1])}` : ''}` : f(v)) + (e || ''); };
 // what a card changes, for the offer: [{ name, alt, neu }]
 export function heldenAenderung(k, stufen, plus = {}, besser = false) {
   const A = werteMit(k.held, stufen, plus), B = besser ? werteMit(k.held, stufen, { ...plus, [k.id]: 1 }) : werteMit(k.held, { ...stufen, [k.id]: (stufen[k.id] || 0) + 1 }, plus);

@@ -425,3 +425,17 @@ test('Infinity heroes: every card of Ballast, Patch, Ori and Chalk changes his n
     const W = welt(11); W.L.d.held1 = () => held; W.L.beginne(0); W.weiter(30); assert.equal(W.L.P.welle, 30); for (const id of Object.keys(W.L.P.regeln.spieler.get('ich').stufen)) assert.ok(passt(karte(id), held), `${held} got ${id}`); W.L.weg();
   }
 });
+
+import { Ballast, BALLAST } from '../quelle/ballast.js';
+test('Infinity heroes: the cards from the report (B4, B6, B7, B9, B10) work in Ballast and do nothing without a card', () => {
+  const lauf = (id) => {
+    wendeHeld('ballast', id ? { [id]: 1 } : {}); const b = new Ballast(), typen = [], nimm = () => typen.push(...b.ereignisse().map((e) => e.typ));
+    b.vx = 15; b._bremse(15); const rest = b.tempo; b.schirm(5); b.schirm(5); const schild = b.schild.rest;
+    b.schlag = { nr: 2, t: 0 }; b._schlagSitzt(); for (let i = 0; i < 40; i++) b.schritt(1 / 60, {}); nimm();
+    b.phase = 'aktiv'; b.ultiRest = 1; for (let i = 0; i < 20; i++) { b.vx = 12; b.vz = 0; b.wandUhr = 0; b._wand(0.2, 0, 0, 0); }
+    zurueck(); return { rest, schild, nach: typen.filter((t) => t === 'nachwelle').length, ulti: b.ultiRest };
+  };
+  assert.deepEqual(lauf(), { rest: 0, schild: 3, nach: 0, ulti: 1 });
+  assert.ok(Math.abs(lauf('ballast_rest').rest - 15 * 0.35) < 1e-9); assert.equal(lauf('ballast_kern').schild, 4.5);
+  assert.equal(lauf('ballast_doppel').nach, 1); assert.equal(lauf('ballast_wild').ulti, 5); assert.equal(BALLAST.karte.abriss, 0);
+});
