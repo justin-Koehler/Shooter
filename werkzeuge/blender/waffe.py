@@ -1,7 +1,7 @@
 """Waffenmodell für die Ich-Sicht: Funkes Glutgewehr und seine beiden Hände -> modelle/waffe.glb
 
 Vorbild ist Justins Konzeptbild (doku/bilder/pantheon-brooklyn-zielbild.jpg): cremeweißes Gewehr mit dunklem Rahmen, Reflexvisier,
-sechs Glutzellen links im Gehäuse (die Anzeige der Ultimate), oranger Jackenärmel, blauer Armschutz, dunkler Handschuh.
+sechs Glutzellen links im Gehäuse (die Anzeige der Ultimate), dazu Funkes dunkelblauer Jackenärmel mit gelbem Leuchtstreifen und schwarzer Handschuh.
 
 Aufruf (ohne Argumente):  <python-mit-bpy> werkzeuge/blender/waffe.py
 
@@ -187,6 +187,13 @@ def schlauch(name, start, achse, breit, stationen, material, ecken=12, kappen=Tr
     return weich(_obj(name, bm, material), 50)
 
 
+def rohrzug(name, start, achse, breit, stationen, material, ecken=22):
+    """Wie schlauch, aber die Stationen weich verbunden (Catmull-Rom): Stoff ohne Knicke."""
+    from helden_teile import kurve
+    st = [tuple(p) for p in kurve([Vector(q) for q in stationen], 2)]
+    return weich(schlauch(name, start, achse, breit, st, material, ecken), 85)
+
+
 def an(o, mitte, xa, za):
     """Legt ein um den Ursprung gebautes Teil an 'mitte', seine x-Achse längs xa, seine z-Achse möglichst längs za."""
     xa = Vector(xa).normalized()
@@ -278,14 +285,14 @@ def masse(o):
 
 def farben():
     global P1, P1M, P2, CR, OR, GE, ZE, OP, ME, MD, GU, GLUT
-    # Farben wie doku/stil.md (Thread Gesamtdesign): cremeweiß, dunkler Rahmen, Zellen türkis, Feuerorange
+    # Farben wie doku/stil.md (Thread Gesamtdesign): cremeweiß, dunkler Rahmen, Zellen und Feuer orange
     P1 = mat('panzer', '2a2d33')      # dunkler Rahmen
     P1M = mat('metall', '2a2d33')     # Mündungsbremse
     P2 = mat('panzer', '454b54')      # hellere Platten
     CR = mat('panzer', 'dccba6')      # cremeweiße Schalen (#e9dfc9 im Spiel: das Licht hellt sie auf)
     OR = mat('lack', 'ff7a1f')        # Feuerorange
     GE = mat('lack', 'ffb21f')        # gelbes Dreieck
-    ZE = mat('lichtkern', '3fe0d0')   # Glutzellen (das Spiel schaltet sie einzeln)
+    ZE = mat('lichtkern', 'ff6a14')   # Glutzellen (das Spiel schaltet sie einzeln)
     OP = mat('lichtkern', 'ff7a1f')   # Leuchtpunkt im Visier
     ME = mat('metall', '9aa0a8')
     MD = mat('metall', '17191c')      # Fugen, Lauf
@@ -454,17 +461,17 @@ def hand(name, F, D, innen, n_hand, vor, W, d, teller, wurzel):
     n_hand: Richtung des Handrückens,  vor: Richtung der Grundglieder am Knöchel,  W: Mitte des Handgelenks,  d: Richtung des Unterarms
     teller / wurzel: zusätzliche Punkte für die Hüllen von Handteller (an den Knöcheln) und Handwurzel (am Handgelenk)."""
     from helden_form import glied as rund_glied, blob      # runde Formen wie Funkes Handschuhe im Menü (helden_funke.py)
-    LE, BU, BL, BD, OJ, OD = mat('gummi', '24262b'), mat('matt', '1a1b1f'), mat('panzer', '2b4a9e'), mat('panzer', '1b2c5e'), mat('matt', 'f0701c'), mat('matt', 'c9520f')
+    LE, BU, JA, JD, GB, GL = mat('gummi', '1d1e23'), mat('gummi', '30333b'), mat('matt', '1a2d5e'), mat('matt', '121e3f'), mat('lack', 'b87a0c'), mat('leucht', 'ffd040')
     T = []
     d = Vector(d).normalized(); n_hand = Vector(n_hand).normalized(); vor = Vector(vor).normalized()
     # --- Finger und Daumen: je ein glatter Strang durch die Gelenkpunkte (Lederhandschuh)
     for f in FINGER:
         p = [Vector(x) for x in F[f]]
         r = FR[f] * 1.4
-        T.append(rund_glied('finger', [p[0] - (p[1] - p[0]).normalized() * 0.010] + p, [r * 1.08, r * 1.05, r, r * 0.95, r * 0.9], LE, n_hand, 9, 2.0, True, 2))
+        T.append(rund_glied('finger', [p[0] - (p[1] - p[0]).normalized() * 0.010] + p, [r * 1.08, r * 1.05, r, r * 0.95, r * 0.9], LE, n_hand, 8, 2.0, True, 2))
     p = [Vector(x) for x in D]
-    T.append(rund_glied('daumen', p, [0.0230, 0.0205, 0.0180, 0.0155], LE, n_hand, 9, 2.0, True, 2))
-    # --- Handteller und Handwurzel, geglättet; rotes Knöchelpolster
+    T.append(rund_glied('daumen', p, [0.0230, 0.0205, 0.0180, 0.0155], LE, n_hand, 8, 2.0, True, 2))
+    # --- Handteller und Handwurzel, geglättet; Knöchelpolster
     kn = [Vector(F[f][0]) for f in FINGER]
     quer = (kn[0] - kn[3]).normalized()
     pts = list(teller)
@@ -476,20 +483,18 @@ def hand(name, F, D, innen, n_hand, vor, W, d, teller, wurzel):
     ring_ = [W + d * 0.012 + breit * math.cos(2 * math.pi * (i + 0.5) / 8) * 0.035 + dick * math.sin(2 * math.pi * (i + 0.5) / 8) * 0.028 for i in range(8)]
     T.append(blob('wurzel', list(wurzel) + ring_, LE))                # schwarzes Bündchen am Handgelenk
     T.append(rund_glied('knoechel', [k + n_hand * 0.0175 for k in reversed(kn)], [(0.011, 0.0075)] * 4, BU, n_hand, 10, 2.4, True, 2))
-    # --- gestricktes Bündchen, blauer Armschutz aus Platten, darüber der aufgekrempelte orange Jackenärmel
-    T.append(schlauch('bund', W, d, breit, [(-0.012, 0.040, 0.034), (0.006, 0.047, 0.041), (0.022, 0.043, 0.038), (0.040, 0.049, 0.043), (0.058, 0.045, 0.040), (0.085, 0.048, 0.042)], BU, 16))
-    T.append(schlauch('schutz', W, d, breit, [(0.066, 0.044, 0.039), (0.076, 0.050, 0.045), (0.190, 0.058, 0.053), (0.200, 0.052, 0.047)], BD, 10))
-    auge = Vector((-0.43, 0.165, 0.20)) - (W + d * 0.13)          # Platten auf der Seite, die man sieht
-    oben = (auge - d * auge.dot(d)).normalized(); seit_ = d.cross(oben)
-    for w in (-0.95, 0.0, 0.95):
-        r_ = oben * math.cos(w) + seit_ * math.sin(w)
-        o = kasten('platte', (0.100, 0.040, 0.010), (0, 0, 0), BL, 0.003, oben=(0.90, 0.80))
-        T.append(an(o, W + d * 0.130 + r_ * 0.0555, d, r_))
-        for t in (0.092, 0.168):
-            T.append(stab('niete', W + d * t + r_ * 0.060, W + d * t + r_ * 0.0625, 0.0042, mat('metall', '9aa0a8'), 6))
-    T.append(schlauch('krempe', W, d, breit, [(0.186, 0.060, 0.055), (0.190, 0.071, 0.066), (0.206, 0.077, 0.072), (0.226, 0.074, 0.069), (0.234, 0.066, 0.061)], OJ, 18))
-    T.append(schlauch('aermel', W, d, breit, [(0.226, 0.066, 0.061), (0.250, 0.076, 0.069), (0.285, 0.070, 0.066), (0.330, 0.080, 0.073), (0.385, 0.075, 0.071), (0.450, 0.084, 0.078), (0.560, 0.086, 0.080)], OJ, 18))
-    T.append(schlauch('naht', W, d, breit, [(0.300, 0.0735, 0.0695), (0.304, 0.0765, 0.0715), (0.308, 0.0755, 0.0705)], OD, 18))
+    # --- schwarze Stulpe des Handschuhs mit Klettriegel, darüber der dunkelblaue Jackenärmel mit gelbem Leuchtstreifen
+    T.append(rohrzug('stulpe', W, d, breit, [(-0.012, 0.040, 0.034), (0.010, 0.046, 0.040), (0.040, 0.050, 0.045), (0.070, 0.060, 0.055), (0.090, 0.060, 0.055)], LE, 18))
+    T.append(schlauch('riegel', W, d, breit, [(0.012, 0.042, 0.037), (0.016, 0.0510, 0.0455), (0.040, 0.0550, 0.0500), (0.044, 0.048, 0.043)], BU, 18))
+    auge = Vector((-0.43, 0.165, 0.20)) - (W + d * 0.04)          # Lasche auf der Seite, die man sieht
+    oben = (auge - d * auge.dot(d)).normalized()
+    lasche = kasten('lasche', (0.024, 0.034, 0.008), (0, 0, 0), LE, 0.003, oben=(0.9, 0.9))
+    T.append(an(lasche, W + d * 0.028 + oben * 0.0525, d, oben))
+    T.append(schlauch('saum', W, d, breit, [(0.080, 0.062, 0.057), (0.074, 0.070, 0.065), (0.078, 0.077, 0.072), (0.092, 0.078, 0.073), (0.098, 0.074, 0.069)], JD, 20))
+    T.append(schlauch('aermel', W, d, breit, [(0.092, 0.073, 0.068), (0.120, 0.078, 0.072), (0.190, 0.081, 0.075), (0.235, 0.077, 0.071), (0.280, 0.087, 0.080), (0.335, 0.081, 0.075),
+                                             (0.385, 0.090, 0.083), (0.560, 0.094, 0.087)], JA, 20))
+    T.append(schlauch('streifenrand', W, d, breit, [(0.122, 0.074, 0.068), (0.124, 0.0815, 0.0755), (0.168, 0.0835, 0.0775), (0.170, 0.076, 0.070)], GB, 20))
+    T.append(schlauch('streifen', W, d, breit, [(0.130, 0.076, 0.070), (0.132, 0.0840, 0.0780), (0.160, 0.0852, 0.0792), (0.162, 0.078, 0.072)], GL, 20))
     return verbinde(name, T, (0, 0, 0))
 
 

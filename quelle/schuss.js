@@ -197,7 +197,7 @@ export class Schuss {
     for (let i = 0; i < 6; i++) { const z = blaster.teil['zelle_' + i]; if (!z) continue; const m = zellenStoff(); z.traverse((o) => { if (o.isMesh) o.material = m; }); this.zellenStoffe.push(m); }
     this.zellenTeil = Array.from({ length: 6 }, (_, i) => { const z = blaster.teil['zelle_' + i]; if (z) z.userData.ort = z.position.clone(); return z || null; });
     // durchsichtige Abdeckung vor den Zellen
-    if (this.zellenTeil[0]) { const a = this.zellenTeil[0].position, e = this.zellenTeil[5].position, d = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, Math.abs(a.x - e.x) + 0.04, 14, 1, true, Math.PI * 0.72, Math.PI * 0.56).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xbfeaff, transparent: true, opacity: 0.16, roughness: 0.12, metalness: 0, depthWrite: false, side: THREE.DoubleSide })); d.position.set((a.x + e.x) / 2, a.y, a.z); d.userData.hand = true; d.renderOrder = 4; blaster.add(d); }
+    if (this.zellenTeil[0]) { const a = this.zellenTeil[0].position, e = this.zellenTeil[5].position, d = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, Math.abs(a.x - e.x) + 0.04, 14, 1, true, Math.PI * 0.72, Math.PI * 0.56).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xffc890, transparent: true, opacity: 0.08, roughness: 0.12, metalness: 0, depthWrite: false, side: THREE.DoubleSide })); d.position.set((a.x + e.x) / 2, a.y, a.z); d.userData.hand = true; d.renderOrder = 4; blaster.add(d); }
     this.muenze = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.003, 18), new THREE.MeshStandardMaterial({ color: 0xffc24a, metalness: 0.6, roughness: 0.3 })); this.muenze.visible = false; this.muenze.frustumCulled = false; this.halter.add(this.muenze);
     this.magazin = blaster.teil.magazin || null; this.magazinRuhe = this.magazin ? this.magazin.position.clone() : null;
     const vis = blaster.teil.visier ? blaster.teil.visier.position : V(0.05, 0.183, 0);
@@ -427,7 +427,7 @@ export class Schuss {
       const f = Math.max(0, Math.min(1, stand - i));
       if (f >= 1 && !(this.zelleVoll[i] >= 1)) this.zelleBlitz[i] = 1;   // gerade voll geworden: kurz aufblitzen
       this.zelleVoll[i] = f; this.zelleBlitz[i] = Math.max(0, this.zelleBlitz[i] - dt * 2.5);
-      const s = (f >= 1 ? 1.25 * puls : 0.1 + 0.35 * f) + this.zelleBlitz[i] * 2;
+      const s = (f >= 1 ? 1.25 * puls : 0.28 + 0.3 * f) + this.zelleBlitz[i] * 2;
       m.uniforms.uC.value.copy(gold ? _zGold : _zGlut).multiplyScalar(s);
     });
   }
