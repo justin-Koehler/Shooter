@@ -298,6 +298,7 @@ async function start() {
       for (const t of GB.teile) if (t.art === 'boden') poly(t.umriss, 'rgba(96, 108, 132, 0.55)');
       for (const t of GB.teile) if (t.art === 'park') poly(t.umriss, 'rgba(70, 140, 84, 0.75)');
       for (const t of GB.teile) if (t.art === 'strasse') linie(t.punkte, t.breite, 'rgba(20, 24, 32, 0.9)');
+      for (const t of GB.teile) if (t.art === 'tunnel') poly(t.umriss, 'rgba(255, 196, 92, 0.22)');
       for (const t of GB.teile) if (t.art === 'haus' && t.farbe) { x.fillStyle = t.farbe; x.fillRect(X(t.cx) - 1.5 * anzeige.dpr, Z(t.cz) - 1.5 * anzeige.dpr, 3 * anzeige.dpr, 3 * anzeige.dpr); }
     };
   }
@@ -427,7 +428,7 @@ async function start() {
   if (url.get('physik') !== '0') {
     ladeJolt(() => import(new URL('./heldenphysik.js', import.meta.url).href)).then((J) => {
       const P = new Physik(J, { max: handy ? 36 : 90, koerper: W.koll.length + 1500 });
-      P.welt(bruch ? [...W.koll, ...bruch.feste] : W.koll);
+      P.welt(bruch ? [...W.koll, ...bruch.feste] : W.koll, 1200, raum.gruben);
       gefecht.physikAn(P, new Physikbild(scene, handy));
       stelleDinge();
       spiel.physik = P;
@@ -1252,8 +1253,8 @@ async function start() {
           const o = kamera.position, R = VOLTA.stab.reichweite;
           const w = raum.strahl(o.x, o.y, o.z, _hd.x, _hd.y, _hd.z, R, gefecht.extra);
           let t = w ? w.t : R, n = { x: -_hd.x, y: -_hd.y, z: -_hd.z };
-          if (_hd.y < 0) { const tb = -o.y / _hd.y; if (tb < t) { t = tb; n = { x: 0, y: 1, z: 0 }; } }
-          const px = o.x + _hd.x * t, py = Math.max(0, o.y + _hd.y * t), pz = o.z + _hd.z * t;
+          { const tb = raum.bodenStrahl(o.x, o.y, o.z, _hd.x, _hd.y, _hd.z); if (tb < t) { t = tb; n = { x: 0, y: 1, z: 0 }; } }
+          const px = o.x + _hd.x * t, py = Math.max(raum.grund(o.x + _hd.x * t, o.z + _hd.z * t), o.y + _hd.y * t), pz = o.z + _hd.z * t;
           if (w && t === w.t && w.kasten && w.kasten.x0 !== undefined) {
             const b = w.kasten, f = [[Math.abs(px - b.x0), -1, 0, 0], [Math.abs(px - b.x1), 1, 0, 0], [Math.abs(py - b.y1), 0, 1, 0], [Math.abs(py - b.y0), 0, -1, 0], [Math.abs(pz - b.z0), 0, 0, -1], [Math.abs(pz - b.z1), 0, 0, 1]].sort((a, c) => a[0] - c[0])[0];
             n = { x: f[1], y: f[2], z: f[3] };
@@ -1273,7 +1274,7 @@ async function start() {
         else if (e.typ === 'teleport') {
           // she leaps to the rod as lightning and lands with a thunderclap
           const s = e.stab, von = kamera.position.clone();
-          const x = s.x + s.n.x * 0.9, z = s.z + s.n.z * 0.9, y = s.n.y > 0.5 ? s.y : Math.max(0, s.y - 0.9);
+          const x = s.x + s.n.x * 0.9, z = s.z + s.n.z * 0.9, y = s.n.y > 0.5 ? s.y : Math.max(raum.grund(x, z), s.y - 0.9);
           spieler.setzeOrt(x, z, spieler.gier, y + 0.05); voltaBasis = Math.min(voltaBasis, y);
           held.schutz = Math.max(held.schutz, 0.4);
           const T = VOLTA.stab.teleport;

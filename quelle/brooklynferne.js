@@ -22,7 +22,7 @@ export function sortiere(g) {
 export class Ferne {
   constructor() { this.liste = []; this.wald = []; this.streu = [];   // streu: scattered things, fewer on weak levels
     this.x = Infinity; this.z = 0; this.stufe = ''; beimBlick((o, s) => this.waldSchritt(o, s)); }
-  nimm(mesh) { this.liste.push({ mesh, h: sortiere(mesh.geometry), box: mesh.geometry.boundingBox.clone() }); return mesh; }
+  nimm(mesh, reichweite = 0) { this.liste.push({ mesh, reichweite, h: sortiere(mesh.geometry), box: mesh.geometry.boundingBox.clone() }); return mesh; }   // reichweite: small things in a room, not drawn at all from further away than this (half of it on low)
   baeume(orte, nah, fern) { this.wald.push({ orte, nah, fern }); }   // every tree is in the near or in the far mesh
   voll() { for (const w of this.wald) { w.orte.forEach((m, i) => { for (const im of w.nah) im.setMatrixAt(i, m); }); for (const im of w.nah) { im.count = w.orte.length; im.instanceMatrix.needsUpdate = true; } for (const im of w.nah) im.visible = true; for (const im of w.fern) im.count = 0; } for (const q of this.liste) q.mesh.geometry.setDrawRange(0, Infinity); this.x = Infinity; blickNeu(); }   // for the shadow map
   // near and far trees; whatever the camera does not see is left out (its shadow is in the city's map already)
@@ -35,6 +35,7 @@ export class Ferne {
     if (stufe === this.stufe && Math.hypot(ort.x - this.x, ort.z - this.z) < 2) return; this.x = ort.x; this.z = ort.z; if (stufe !== this.stufe) blickNeu(); this.stufe = stufe;
     for (const im of this.streu) im.count = Math.round(im.userData.n * ({ mittel: 0.75, niedrig: 0.4 }[stufe] || 1));
     for (const q of this.liste) {
+      if (q.reichweite && !(q.mesh.visible = q.box.distanceToPoint(ort) < q.reichweite * ({ mittel: 0.7, niedrig: 0.45 }[stufe] || 1))) continue;
       const grenze = (BODEN[stufe] || 0) + Math.max(0, q.box.distanceToPoint(ort) - 6) * (FEIN[stufe] || FEIN.hoch); let a = 0, b = q.h.length;
       while (a < b) { const m = (a + b) >> 1; if (q.h[m] >= grenze) a = m + 1; else b = m; }
       q.mesh.geometry.setDrawRange(0, a * 3);

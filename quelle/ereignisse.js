@@ -621,7 +621,7 @@ export class Ereignisse {
       m.position.set(x + nx * 0.06, y + 1.35, z + nz * 0.06); m.rotation.y = Math.atan2(nx, nz);
     };
     // the tenement's own front door has one (bible: "his own house has one")
-    for (const b of W.innen || []) if (b.lot) {
+    for (const b of W.innen || []) if (b.lot && !b.eingaenge) {
       // the front wall is the +v side of the lot; the door sits at u = 0, the stroke just right of it
       const L = b.lot, c = Math.cos(L.dreh), sn = Math.sin(L.dreh), u = 1.05, v = L.d / 2 + 0.2;
       strich(L.x + u * c - v * sn, 0, L.z + u * sn + v * c, -sn, c);
