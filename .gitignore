@@ -1,5 +1,6 @@
 werkzeuge/.stimmen/
 node_modules/
+test-bericht.txt
 tests/bilder/
 .DS_Store
 .env

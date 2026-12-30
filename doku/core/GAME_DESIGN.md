@@ -15,7 +15,7 @@ PANTHEON ist ein Open-World-Hero-Shooter im Browser. Sieben Sekunden haben Brook
 | Heldenwechsel | TAB in der offenen Welt | [Konzept, Abschnitt 7](../open-world-konzept.md) |
 | AEGIS ALERT | Fahndungsstufen statt Polizei | [Konzept, Abschnitt 9](../open-world-konzept.md) |
 | Vertrauen | Je Viertel, schaltet Hilfe und Stützpunkte frei | [Konzept, Abschnitt 10](../open-world-konzept.md) |
-| Schwierigkeit | STORY, RECRUIT, HERO, LEGEND, GODSLAYER. Gegner werden klüger, nicht nur zäher | [Schwierigkeit](../schwierigkeit.md) |
+| Schwierigkeit | STORY, HERO, GODSLAYER (drei seit Justin, 20:04). Gegner werden klüger, nicht nur zäher | [Schwierigkeit](../schwierigkeit.md) |
 | Weltinteraktion | Jeder Held erlebt die Stadt anders | [INTERACTIONS](../gameplay/INTERACTIONS.md) |
 | FRACTURE | Endlosläufe, der Spieler darf übermächtig werden. Dauerhafte Verbesserungen erhöhen keinen Schaden | [Konzept](../infinity-fracture.md) |
 

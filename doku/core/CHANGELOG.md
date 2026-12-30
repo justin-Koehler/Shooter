@@ -4,9 +4,12 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Drei Schwierigkeitsgrade** (Justin, 20:04): STORY, HERO, GODSLAYER in allen Modi; RECRUIT und LEGEND sind weg, alte Einstellungen werden übernommen. Werte an die stärkeren Helden angepasst (eigen): HERO-Gegner spielen klüger, GODSLAYER schickt mehr Gegner mit kürzeren Pausen. CUSTOM regelt jetzt auch die Ultimates von Chalk und Button.
+- **Sen greift an** (Justin, 21:25, ausdrückliche Ausnahme von der Ori-Regel): Kommt ein Gegner nahe, stürzt sich der rote Kranich von Oris Schulter auf ihn, pickt einmal zu und fliegt zurück. Er lädt den Drachen nicht und bleibt sitzen, solange Ori fliegt oder der Drache da ist. Zahlen in `ORI.sen` (eigen).
 - Mission 02: die Tochter sitzt verriegelt auf dem vordersten Wagen und wird mit der Axt befreit; der Helfer-Roboter am Zelt schießt zuerst; das Ende zeigt PANTHEON über Brooklyn. Mission 03 beginnt mit Voss, der sich erklärt. Fehler behoben: das Abkoppeln des Wagens brach im Missions-Zugkampf ab. Neue Heldengeschichten in doku/story/heldengeschichten.md.
 - Mission 02: Kampf auf der fahrenden Hochbahn (aus FRACTURE) nach dem Umschwung, um die Tochter der Frau zu holen (Justin, 18:04)
 - Mission 02: AEGIS kommt zuerst als HELIOS Relief (blaue Augen, Zelt, gemeinsames Tragen), sperrt dann ab und schießt erst nach dem Umschwung (Justin, 18:22)
+- **Chalk nach Justins Test** (30.12., 22:32 bis 22:41): die gemalte Hand bleibt mehr als doppelt so lange und hält Gegner länger; Roboter in ihrer Nähe greifen sie an und können sie zerschlagen; doppelt so viel Farbe je Dose; Sprühen reicht fast doppelt so weit; Hand, Bombe, Ball, Wand und Sprühen stärker (`chalk.js`, `chalkspiel.js`); Farbe auf Boden und Wänden neu: nasse Graffiti-Pfützen mit Tuscherand (`chalkfarbe.js`)
 - Ton: Kaffee, Bank, Karussell mit Walzer, Bahn, Comicseiten, neue Orte und Rettungen klingen in der offenen Welt (`weltklang.js`).
 - Ton: Die Figuren sprechen jetzt (Funke, Ruiz, Voss und die anderen in Mission 01, Lockdown und der offenen Welt).
 - **Oris Anzeige an der Figur** (Justin): Papierstapel in den Ärmeln = Blätter, Flieger am Handrücken = Shift, rotes Blatt zwischen den Fingern = E, steckende Klingen glimmen bei bereitem Rückruf, faltbare Gegner tragen rote Faltlinien, Sen wird golden, wenn SENBAZURU lädt. Regeln und Werte unverändert (`quelle/orianzeige.js`)
