@@ -245,3 +245,14 @@ Grundlage ist Justins Konzept in [hud.md](hud.md). Die Spielregeln sind unverän
 - Zierkraniche um den Drachen: 24 (niedrig) bis 120 (hoch). Treffer und Drache sind auf jeder Stufe gleich.
 - `modelle.js` übernimmt jetzt Shape Keys (Handhaltungen). `gefecht.lockt` ist ein allgemeines, bewegliches Scheinziel.
 - Offen: Mission „A Thousand Wishes“ mit THE UNFOLDED, acht Infinity-Karten, Kombinationen mit anderen Helden und Dialoge, Mantel löst sich bei Tempo auf (nur von außen sichtbar), Kampfpose im Menü, eigene Stimme (bisher Textzeilen), Bildrate auf echter Grafikkarte, Balance und Klang.
+
+## Chalk (Prototyp mit vier Zeichnungen)
+
+**Stand · 30.12.2026.** Zweck: herausfinden, ob Zeichnen unter Gefechtsstress Spaß macht. Allein spielbar. Zeichenerkennung `quelle/chalkzeichen.js`, Regeln und alle Zahlen `quelle/chalk.js` (`CHALK`), Einbau `chalkspiel.js`, Bild und Anzeige `chalkbild.js`, Figur `chalkfigur.js` (ganz im Code). Tests: `tests/chalk.test.mjs`, im Browser `node tests/chalk_browser.mjs` (`BILDER=1` legt Bilder ab), Figurenbild `node werkzeuge/chalkbilder.mjs <ziel.png> [arme]`.
+
+- Vier Zeichnungen, je eine Aufgabe: Linie = WALL (Deckung), Kreis = BUBBLE (Schutz), Dreieck = BOUNCE (Bewegung), Stern = POP (Falle). Höchstens drei stehen, die älteste verblasst. Tasten 1 bis 4 bauen dasselbe ohne Malen, als Vergleich.
+- Außerdem: Scribbler mit nasser Farbe und Markierung, Farbvorrat, Slide, Radierer, Tag.
+- Testzeile unter dem Farbbalken: gemalt, erkannt, Zeit je Zeichnung, wie oft stattdessen Tasten. Verlangsamung beim Zeichnen gibt es absichtlich nicht.
+- Erkennung mit künstlich verwackelten Strichen, 500 je Form: bei stärkster Verzerrung Linie, Kreis, Stern 500, Dreieck 466. Mit echten Händen nicht gemessen. Wildes Gekritzel wird meist als Stern gelesen.
+- Eigene Startwerte (nicht aus der Vorgabe) sind in `CHALK` mit „eigen“ markiert, vor allem Reichweiten, Schaden beim Tod Markierter und Schaden des Radierers an Schilden.
+- Offen: Pfeil, Kreuz, Spirale, Rechteck, Ultimate (Doodle), Infinity-Karten, Mission „Out of Line“, Heldenkombinationen, Slide an Wänden, Ton anhören, Balance, Bildrate auf echter Grafikkarte, Malen auf einem echten Handy.

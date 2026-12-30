@@ -715,7 +715,7 @@ export class Schlacht {
       const wand = raum.strahl(s.x, s.y, s.z, dx, dy, dz, weg, extra);
       let t = wand ? wand.t : weg;
       { const tb = raum.bodenStrahl(s.x, s.y - 0.02, s.z, dx, dy, dz); if (tb < t) { t = Math.max(0, tb); ende = true; } }
-      if (wand) ende = true;
+      if (wand) { ende = true; if (wand.kasten.fangt) wand.kasten.fangt(s); }   // fangt: a wall with its own life (Chalk)
       // Spieler: Abstand der Flugstrecke zur Körperachse
       let wen = null;
       for (const sp of ziele) {

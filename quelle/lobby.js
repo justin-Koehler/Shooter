@@ -3,6 +3,7 @@
 // drag to turn him. Its own small renderer, running only while the main page of the menu is open.
 // Models: modelle/helden.glb (werkzeuge/blender/helden.py), roots held_<id> with the pivots rumpf, kopf, arm_l, arm_r.
 import { ballastModell } from './ballastfigur.js';
+import { chalkModell } from './chalkfigur.js';
 import { Display } from './patchgesicht.js';
 import { patchStoff } from './patchbild.js';
 import * as THREE from 'three';
@@ -32,7 +33,7 @@ export class Lobby {
   async _lade() {
     if (this.modelle !== undefined || !this.quelle) return;
     this.modelle = null;
-    try { this.modelle = await ladeGlb(this.quelle); this.modelle.held_ballast = ballastModell(true); if (this.patch) this.modelle.held_patch = (await ladeGlb(this.patch)).held_patch; if (this.ori) this.modelle.held_ori = (await ladeGlb(this.ori)).held_ori; } catch (e) { console.warn('helden.glb', e); }
+    try { this.modelle = await ladeGlb(this.quelle); this.modelle.held_ballast = ballastModell(true); this.modelle.held_chalk = chalkModell(); if (this.patch) this.modelle.held_patch = (await ladeGlb(this.patch)).held_patch; if (this.ori) this.modelle.held_ori = (await ladeGlb(this.ori)).held_ori; } catch (e) { console.warn('helden.glb', e); }
   }
 
   _baueSzene() {

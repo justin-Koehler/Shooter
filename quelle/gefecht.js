@@ -52,6 +52,7 @@ export class Gefecht {
     this.physik = null;           // lose Dinge und Wrackteile (physik.js); null, solange Jolt nicht geladen ist
     this.pbild = null;
     this._schieber = [];
+    this.heldKaesten = [];        // Wände, die der Held gerade stehen hat (Chalk): fangen Schüsse, Roboter und ihn selbst
     this.landungen = new Landungen();   // Landeschiffe bringen die Roboter
     this.lbild = new Landungsbild(o.scene, this.bild.rauch, o.schuss, o.modelle);
     this._schiffWeg = [];
@@ -194,6 +195,7 @@ export class Gefecht {
     for (const k of this.dinge.kaesten) { E.push(k); S.push(k); }
     for (const k of this.bauten.kaesten) { E.push(k); S.push(k); }
     if (this.mobil) for (const k of this.mobil) { E.push(k); S.push(k); }   // Infinity: the train that can be ridden
+    for (const k of this.heldKaesten) { E.push(k); S.push(k); }
     // cover the Breaker may tear down (only gathered while a Breaker is on the field)
     const D = this.schlacht.deckung; D.length = 0;
     if (this.schlacht.gegner.some((g) => g.art === 'brecher')) {

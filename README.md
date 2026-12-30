@@ -101,6 +101,17 @@ Die lokale Testinstallation kann die Lockdatei verändern. Vor einem Commit prü
 | Notbremsung: Schwung wird Druckwelle und Schild | E | BRAKE |
 | Entgleisung (drei Schwungräder) | Q | SUPER |
 
+**Chalk, Prototyp** (`?held=chalk`, am besten mit `&stadt=brooklyn`)
+
+| Aktion | Tastatur und Maus | Touch |
+|---|---|---|
+| Scribbler (Kreidefarbe) | Linke Maustaste | FIRE |
+| Zeichnen: halten, malen, loslassen. Linie = WALL, Kreis = BUBBLE, Dreieck = BOUNCE, Stern = POP | Rechte Maustaste | DRAW halten und ziehen |
+| Dieselben vier ohne Malen | 1 bis 4 | Symbol antippen |
+| Slide mit Farbspur | Shift | SLIDE |
+| Radierer: löscht Geschosse und eigene Zeichnungen | E | ERASE |
+| Tag (Nahkampf), nachladen | V, R | MELEE, RELOAD |
+
 Die genaue Wirkung hängt im Bestand vom gewählten Helden und der Szene ab. Touch hat eigene Bildschirmtasten. `?held=funke` und `?held=volta` wählen vorhandene Figuren. Die PANTHEON-Belegung wird erst beim Umbau eingeführt.
 
 ## Dokumentation
