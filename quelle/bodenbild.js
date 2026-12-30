@@ -6,14 +6,15 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { gehwege, bordsteine, vorplaetze } from './bodenplan.js';
 import { G as GM } from './material.js';
+import { HZ, RZ } from './glsl.js';
 
 // the light of the lamps on the ground: one small map of the whole city, seen from above (lichtkarte() fills it)
 const LICHT = { uLichtkarte: { value: null }, uKarte: { value: new THREE.Vector4(0, 0, 0, 0) } };
 
 const RAUSCH = `
   varying vec3 vWP; varying vec2 vSD;
-  float hz( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * .1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
-  float rz( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( hz( i ), hz( i + vec2( 1, 0 ) ), f.x ), mix( hz( i + vec2( 0, 1 ) ), hz( i + vec2( 1, 1 ) ), f.x ), f.y ); }`;
+  ${HZ}
+  ${RZ}`;
 
 // hangs a piece of GLSL into a standard material: p = world position on the ground, sd = street coordinates
 // (attribute aSD: along the street, away from the kerb; for a forecourt: its own x, z), c = the colour to change

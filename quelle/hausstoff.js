@@ -4,12 +4,13 @@
 // At night the house's own lamps warm the wall around them, windows of the art "licht" glow (not in a power cut).
 import * as THREE from 'three';
 import { G as GM } from './material.js';
+import { HZ, RZ } from './glsl.js';
 
 const KOPF = `
   varying vec3 vOP; varying vec3 vON; varying vec3 vIP;
   uniform float uFenster; uniform float uHoehe; uniform float uAnteil;
-  float hz( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * .1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
-  float rz( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( hz( i ), hz( i + vec2( 1, 0 ) ), f.x ), mix( hz( i + vec2( 0, 1 ) ), hz( i + vec2( 1, 1 ) ), f.x ), f.y ); }`;
+  ${HZ}
+  ${RZ}`;
 
 const ZIEGEL = `
   float reihe = floor( v / 0.15 ); vec2 st = vec2( u / 0.45 + mod( reihe, 2.0 ) * 0.5, v / 0.15 ); vec2 id = floor( st ), f = fract( st );
