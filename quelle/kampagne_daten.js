@@ -65,42 +65,37 @@ export const MISSIONEN = [
     // like Doom and Titanfall 2 it moves from the first second, like Half-Life every key is needed for something that is
     // happening right now, one key at a time, shown as a key cap (taste) – never a chore, never a wall of text.
     // The radio talks while you move (dabei), not while you stand. The first duel strikes come in slow motion.
+    // 29 Dec, round 3 (Justin: "mach die roboter da erstmal raus", "das gesagte hat nicht gepasst was zu sehen war"):
+    // no robots at all while you learn – old Station 9 training dummies instead. Every line talks about what is on screen
+    // right then. The robots first turn up in Malfunctions, with the duel taught there in slow motion.
     schritte: [
-      // opening shot (29 Dec, "a great intro and cutscenes"): from the sea over the harbour, down Plaza Street, onto the site
-      { typ: 'film', waffen: 'keine', ereignis: [{ was: 'baustelle', ort: [0, 105] }, { was: 'mischer', an: false }],
+      // opening shot: the sea and the harbour (title only), then down Plaza Street to the site while Benno talks about it
+      { typ: 'film', waffen: 'keine', ereignis: [{ was: 'baustelle', ort: [0, 105], ohneRoboter: true }, { was: 'mischer', an: false }],
         schnitte: [
-          { von: [60, 34, 360], nach: [30, 26, 280], blick: [0, 12, 120], blick2: [0, 8, 100], dauer: 6, titel: ['LIGHTHAVEN', 'Six years after the harbour fire'],
+          { von: [60, 34, 360], nach: [30, 26, 280], blick: [0, 12, 120], blick2: [0, 8, 100], dauer: 4.5, titel: ['LIGHTHAVEN', 'Six years after the harbour fire'] },
+          { von: [0, 24, 10], nach: [0, 14, 58], blick: [0, 5, 105], dauer: 7.5,
             funk: { wer: 'benno', text: 'Wave 44, good morning Lighthaven! Festival of Lights tonight – Brask Bau is building the stage on Plaza Street as we speak.' } },
-          { von: [-26, 16, 30], nach: [-12, 11, 62], blick: [0, 5, 105], dauer: 4.5 },
-          { von: [9, 5, 84], nach: [0, 1.75, 70.5], blick: [0, 3, 110], blick2: [0, 1.7, 130], dauer: 3.5, titel: ['DAY SHIFT', 'Jonas Funke · excavator driver'] }] },
+          { von: [0, 9, 60], nach: [0, 1.75, 70.5], blick: [0, 3, 110], blick2: [0, 1.7, 130], dauer: 3.5, titel: ['DAY SHIFT', 'Jonas Funke · site worker'] }] },
       { typ: 'geh', ort: [3.5, 106.6], radius: 3, text: 'The mixer is jamming – get over there',
         taste: [{ k: ['W', 'A', 'S', 'D'], t: 'Move' }, { k: ['Shift'], t: 'Sprint' }],
-        ereignis: [{ was: 'gruss', nr: 0 }, { was: 'starren', nr: 3 }],
-        dabei: [
-          { wer: 'ruiz', text: 'Mixer is yours today. Big green button. Try not to pour it on my boots.' },
-          { wer: 'bauro', text: 'Good morning, Jonas! Unit C-4, carrying. Please mind the girder.' },
-          { wer: 'ruiz', text: "See that one? Stopped dead yesterday and stared at me for a full minute. They've been weird all week." }] },
+        dabei: [{ wer: 'ruiz', text: 'Mixer is yours today. Big green button. Try not to pour it on my boots.' }] },
       { typ: 'lerne', was: 'kraft', ort: [3.5, 107.4], nah: 3.5, wirkung: [{ was: 'mischer', an: true }], text: 'Kick the mixer back on – the green button', sekunden: 25,
         taste: { k: ['E'], t: 'Use' } },
-      { typ: 'funk', wer: 'teo', text: "Ruiz! It won't let go – it's got my arm! Ruiz!", ereignis: [{ was: 'sirene', an: true }] },
-      { typ: 'funk', wer: 'ruiz', text: "That's not in its program! Jonas – the fire cabinet by the trailer, the red one!" },
-      { typ: 'sammle', was: 'axt', orte: [[-2.6, 87, 1.2]], text: 'Fire cabinet by the trailer – grab the axe', dabei: [
+      { typ: 'funk', wer: 'ruiz', text: "Good. Now the red cabinet on the trailer – take the axe. The old fire station dummies go in the skip." },
+      { typ: 'sammle', was: 'axt', orte: [[-2.6, 87, 1.2]], text: 'Red cabinet by the trailer – grab the axe', dabei: [
         { wer: 'funke', text: 'Station 9. They still engrave them.' }] },
-      { typ: 'kampf', ort: [0, 95], gegner: { laeufer: 1 }, vorhanden: true, text: 'Get it off Teo',
-        taste: { k: ['LMB'], t: 'Strike' }, ereignis: [{ was: 'fehlfunktion', nr: 0 }] },
-      { typ: 'sammle', was: 'bewohner', orte: [[2.5, 96, 0, 'Teo', 'Thanks, man. I thought it was going to fold me in half.']], text: 'Help Teo up' },
+      { typ: 'zerstoere', was: 'puppe', orte: [[-0.8, 93.5, 0]], leben: 200, text: 'Chop up the old training dummy',
+        taste: { k: ['LMB'], t: 'Strike' },
+        dabei: [{ wer: 'funke', text: "Wendt's old dummies. He made us hit these until our arms gave out." }] },
+      { typ: 'zerstoere', was: 'puppe', orte: [[1.4, 97.6, 0], [2.8, 98.8, 0], [0.9, 99.8, 0]], leben: 200, text: 'Stand between the three – one heavy sweep',
+        taste: { k: ['RMB'], t: 'Heavy sweep – hits everything around you' } },
       { typ: 'sicher' },
-      { typ: 'kampf', ort: [0, 112], gegner: { laeufer: 2 }, vorhanden: true, text: 'Two more turn – let them close in, then sweep',
-        taste: { k: ['RMB'], t: 'Heavy sweep – hits everything around you' },
-        ereignis: [{ was: 'fehlfunktion', nr: 1 }, { was: 'fehlfunktion', nr: 2 }] },
-      { typ: 'kampf', ort: [2, 117], gegner: { laeufer: 1 }, vorhanden: true, lehre: 'duell', text: 'The demolition unit – block its strikes',
-        ereignis: [{ was: 'fehlfunktion', nr: 4, ruestung: 160 }],
-        tipp: 'Watch the arrow when it winds up and turn your guard that way. Then hit where its red guard is not.' },
-      { typ: 'funk', wer: 'mara', text: "Don't touch that core – let me. Mara. I fix things in the old Station 9. ...Same core as the others. All of them." },
       { typ: 'funk', wer: 'ruiz', text: 'You moved like a firefighter out there.' },
-      { typ: 'funk', wer: 'funke', text: 'Used to be.' },
-      { typ: 'funk', wer: 'mara', text: "Keep the axe, Jonas. I'll keep the core. Something tells me we'll both need them.", waffen: 'alle',
-        ereignis: [{ was: 'bauschirm', zeilen: ['MALFUNCTION', 'PLEASE STAY CALM'] }, { was: 'sirene', an: false }] },
+      { typ: 'funk', wer: 'funke', text: 'Used to be.', waffen: 'alle',
+        ereignis: [{ was: 'sirene', an: true }, { was: 'bauschirm', zeilen: ['MALFUNCTION', 'PLEASE STAY CALM'] }] },
+      { typ: 'funk', wer: 'ruiz', text: "Hear that? Sirens. And look at our screen – malfunction? Since when does Brask Bau have those?" },
+      { typ: 'funk', wer: 'mara', text: "Jonas Funke? Mara, Station 9. Robots are pulling people out of their homes at Bell Court. You still know how to clear a building?" },
+      { typ: 'funk', wer: 'funke', text: "...I'm on my way.", ereignis: [{ was: 'sirene', an: false }] },
     ],
   },
 
@@ -134,7 +129,7 @@ export const MISSIONEN = [
       { typ: 'geh', ort: [-214, -53], text: 'To the Star Theater', dabei: [
         { wer: 'benno', text: "Wave 44 again. Callers say someone with an axe is fighting the robots. If that's you – thank you. And please be careful." }] },
       { typ: 'sicher' },
-      { typ: 'kampf', ort: [-214, -53], gegner: { laeufer: 3 }, zuFuss: [8, 14], ruestung: 170, text: 'The armoured one – read its strikes, block, parry',
+      { typ: 'kampf', ort: [-214, -53], gegner: { laeufer: 3 }, zuFuss: [8, 14], ruestung: 170, lehre: 'duell', text: 'The armoured one – read its strikes, block, parry',
         tipp: 'Its guard glows red – strike where it is not. When it winds up, turn your guard into its strike. Turn late for a parry.' },
       { typ: 'funk', wer: 'funke', text: 'They all do it the same way, Mara. Like somebody taught them.' },
       { typ: 'funk', wer: 'mara', text: "...Bring the axe to Station 9. I'll put the kettle on." },

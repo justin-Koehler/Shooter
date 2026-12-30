@@ -1,1 +1,10 @@
 werkzeuge/.stimmen/
+node_modules/
+tests/bilder/
+.DS_Store
+.env
+.env.*
+*.pem
+secrets/
+__pycache__/
+modelle/_gepackt/

@@ -18,7 +18,8 @@ import { Glut, Freileitung, LEITUNG } from './glutleitung.js';
 import { kampagneNachLichthafen } from './lichtkampagne.js';
 import { vorlagen } from './strasse.js';
 import { ladeGlb, flach, alsObjekt } from './modelle.js';
-import MODELLDATEN from './_modelldaten.js';
+import PAKET from './_paket.js';
+import { ladePaket } from './paket.js';
 import { Raum } from './kollision.js';
 import { Verkehr, ampelPhase } from './verkehr.js';
 import { Fuhrpark } from './autos.js';
@@ -110,6 +111,10 @@ async function start() {
   const S = STUFEN[stufe];
   document.body.classList.toggle('handy', handy);
 
+  // die Modelle kommen als eigene Datei und laden schon, während die Texturen entstehen
+  let geladen = 0, wartet = false;
+  const paket = ladePaket(PAKET, import.meta.url, (a) => { geladen = a; if (wartet) melde('Loading models …', 0.15 + 0.2 * a); });
+  paket.catch(() => {});   // gemeldet wird der Fehler unten beim Warten
   melde('Preparing canvas …', 0.05); await warte();
   const bild = new Bild(canvas);
   const scene = new THREE.Scene();
@@ -121,7 +126,8 @@ async function start() {
   const T = baueTexturen(S.texturHoch, Math.min(S.aniso, bild.r.capabilities.getMaxAnisotropy()));
   const M = baueMaterial(T);
 
-  melde('Loading models …', 0.3); await warte();
+  wartet = true; melde('Loading models …', 0.15 + 0.2 * geladen); await warte();
+  const MODELLDATEN = await paket; wartet = false;
   const lade = (n) => (MODELLDATEN[n] ? ladeGlb(MODELLDATEN[n]) : Promise.resolve(null)).catch((e) => { throw new Error(`Model ${n} is damaged: ${e.message}`); });
   const [mStadt, mAutos, mKampfAlt, mWaffe, mFassade, mNeon, mWache9, mBoden, mLegion, mHaeuser, mDinge, mStrasse] = await Promise.all(['stadt', 'autos', 'kampf', 'waffe', 'fassade', 'neon', 'wache9', 'boden', 'legion', 'haeuser', 'dinge', 'strasse'].map(lade));
   // legion.glb (werkzeuge/blender/legion.py): the designed robots, Skyhook and the Foreman replace the old ones of the same name
@@ -395,7 +401,15 @@ async function start() {
   const skillTabellen = { funke: FUNKE, faust: FAUST, blitz: BLITZ_WERTE, axt: AXT };
   wendeSkill(skill, skillTabellen);
   const skillFrei = () => ({ wendt: merk.hol('frei_wendt') === '1', zweit: merk.hol('frei_zweit') === '1' || kampagneStand() > MISSIONEN.findIndex((m) => m.id === 'wache9') });
-  const skillPunkt = (r, warum) => { skill = r.st; merk.setz('fertigkeiten', JSON.stringify(skill)); if (r.dazu > 0) anzeige.hinweis(`+${r.dazu} skill point${r.dazu > 1 ? 's' : ''}${warum ? ' – ' + warum : ''} · Station 9 workshop`, 3); };
+  // 29 Dec (Justin: "mach den workshop raus"): no menu any more – upgrades unlock by themselves as the campaign goes on
+  const skillAuto = () => {
+    const neu = [];
+    for (const h of [spiel.heldId || 'funke', 'funke', 'volta']) { let r; while ((r = kaufeSkill(skill, h, skillFrei())).ok) { neu.push(BAEUME[h].stufen[(skill.gekauft[h] || 0)]); skill = r.st; } }
+    if (!neu.length) return;
+    merk.setz('fertigkeiten', JSON.stringify(skill)); wendeSkill(skill, skillTabellen);
+    anzeige.hinweis(`Upgrade: ${neu[0].name} – ${neu[0].text}`, 3.2);
+  };
+  const skillPunkt = (r) => { skill = r.st; merk.setz('fertigkeiten', JSON.stringify(skill)); skillAuto(); };
   const werkstatt = () => {
     const frei = skillFrei(), L = $('w-liste');
     $('w-punkte').textContent = String(skill.punkte);
@@ -483,7 +497,7 @@ async function start() {
     // which weapons the story allows (prologue: none, then only the axe); 'alle' afterwards
     waffen: (art) => { lauf.waffen = art; if (art === 'axt') { waffe = 'axt'; axt.ziehe(); } if (art === 'keine') waffe = 'gewehr'; },
     // something Mara builds in the story (chapter 1, mission 3: the pressure valve on the right mouse button)
-    frei: (was) => { merk.setz('frei_' + was, '1'); anzeige.hinweis(was === 'zweit' ? 'New: vent pressure – right click' : was === 'wendt' ? "Unlocked in the Station 9 workshop: Wendt's Grip" : 'New ability', 2.4); },
+    frei: (was) => { merk.setz('frei_' + was, '1'); if (was !== 'wendt') anzeige.hinweis(was === 'zweit' ? 'New: vent pressure – right click' : 'New ability', 2.4); setTimeout(skillAuto, 2600); },
     // line of sight from a guard to the player (sneaking): nothing solid in between
     sichtFrei: (x1, z1, x2, z2) => { const dx = x2 - x1, dz = z2 - z1, d = Math.hypot(dx, dz) || 1; return raum.strahl(x1, 1.6, z1, dx / d, 0, dz / d, d - 0.6) === null; },
     schirme: (art) => { spiel.schirme = art; if (W.schirme) W.schirme(art); },
@@ -861,6 +875,7 @@ async function start() {
         }
         const t = gefecht.nahkampf(spieler.gier, A.reichweite, A.schaden * f, A.stoss, false, 3, schon);
         if (axtGlut > 0.05) for (const x of t) if (x.g) { gefecht.schlacht.zuende(x.g, AXT.glut.brand * axtGlut); _o.set(x.g.k.x, x.g.k.y + 1.2, x.g.k.z); schuss.funkenWurf(_o, { x: 0, y: 1, z: 0 }, 14, [1, 0.5, 0.1], 6); }
+        if (!t.some((x) => x.g) && t.some((x) => x.ding)) { klang.geblockt(); haltBild = Math.max(haltBild, 0.04); spieler.beben = Math.min(1.4, spieler.beben + 0.2); const D = t.find((x) => x.ding).ding; _o.set(D.x, 1.3, D.z); schuss.funkenWurf(_o, { x: 0, y: 1, z: 0 }, 8, [0.85, 0.75, 0.55], 4); }
         if (t.some((x) => x.g)) { klang.blech(0.2, t.some((x) => x.tot)); haltBild = Math.max(haltBild, 0.05); spieler.beben = Math.min(1.4, spieler.beben + 0.3); meldeTreffer(t); }
       } else {
         // heavy sweep: everything around, knocked back
@@ -870,6 +885,7 @@ async function start() {
           if (g.leben <= 0 || d > A.radius + (g.a.r || 0.5)) continue;
           gefecht.schlacht.treffe(g, A.schaden * f, false, false, 5, { x: dx / (d || 1) * A.stoss, z: dz / (d || 1) * A.stoss, y: 3 }); n++;
         }
+        for (const d of gefecht.dinge.liste) if (d.kasten && !d.weg && d.leben > 0 && Math.hypot(d.x - spieler.k.x, d.z - spieler.k.z) < A.radius + 0.6) { gefecht.dinge.treffe(d.id, A.schaden * f); n++; }   // dummies, jammers
         _o.set(spieler.k.x, spieler.k.y + 0.4, spieler.k.z); schuss.funkenWurf(_o, { x: 0, y: 1, z: 0 }, 40, [1, 0.55, 0.15], 9);
         klang.explosion(0.3, 0.7); spieler.beben = Math.min(1.8, spieler.beben + 0.6); if (n) haltBild = Math.max(haltBild, 0.08);
       }
@@ -1595,7 +1611,7 @@ async function start() {
             const alle = JSON.parse(merk.hol('sterne') || '{}'), vorher = alle[e.mission.id] || 0;
             if (st.n > vorher) { alle[e.mission.id] = st.n; merk.setz('sterne', JSON.stringify(alle)); }
             setTimeout(() => anzeige.hinweis(`${sternText(st.n)}  ${st.zeit ? 'Time ✓' : 'Time ✗'} · ${st.kombo ? 'Combo ✓' : 'Combo ✗'} · ${st.gerettet ? 'Saved ✓' : 'Saved ✗'}`, 4), 1500);
-            if (st.n === 3 && vorher < 3) { skill = { ...skill, punkte: skill.punkte + 1 }; merk.setz('fertigkeiten', JSON.stringify(skill)); setTimeout(() => anzeige.hinweis('Three stars: +1 skill point', 2.5), 5800); }
+            if (st.n === 3 && vorher < 3) { skill = { ...skill, punkte: skill.punkte + 1 }; merk.setz('fertigkeiten', JSON.stringify(skill)); setTimeout(skillAuto, 5800); }
           }
           if (e.typ === 'leuteWeg') lauf.verloren = true;
           if (e.typ === 'geschafft' && !koop.gast()) { const neben = !lauf.gefallen && !lauf.verloren; skillPunkt(missionGeschafft(skill, e.mission.id, neben), neben ? 'side goal: nobody lost, never fell' : 'mission complete'); }
@@ -1772,6 +1788,7 @@ async function start() {
       schuss.halter.visible = s < 0.5 && lauf.art !== 'menue';
     } else { selbstbild.zeige(null, dt); if (selbstFigur) selbstFigur.visible = false; schuss.halter.visible = lauf.art !== 'menue'; }   // no gun in the main menu
     filmSchritt(dt);
+    himmel.kuppel.position.copy(kamera.position);   // the sky follows the film camera too (else the dome is seen from outside)
     bild.zeichne(dt);
     // Bildrate messen, bei Ruckeln eine Stufe herunter
     // Bildrate messen (echte Zeit, nicht die Spielzeit mit Zeitlupe) und regeln: erst weniger Pixel, dann Schatten seltener,

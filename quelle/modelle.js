@@ -5,9 +5,17 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const _c = new THREE.Color();
+// gepackte Modelle haben Normalen als 8-Bit-Zahlen: hier wieder Kommazahlen, damit sich alles zusammenlegen lässt
+function alsFloat(a) {
+  if (!a || (a.array instanceof Float32Array && !a.isInterleavedBufferAttribute)) return a;
+  const n = a.itemSize, out = new Float32Array(a.count * n);
+  for (let i = 0; i < a.count; i++) for (let k = 0; k < n; k++) out[i * n + k] = a.getComponent(i, k);
+  return new THREE.BufferAttribute(out, n);
+}
 
 function vorbereiten(mesh, m4) {
-  let g = mesh.geometry.clone();
+  const g = mesh.geometry.clone();
+  for (const k of ['position', 'normal', 'uv']) if (g.attributes[k]) g.setAttribute(k, alsFloat(g.attributes[k]));
   if (m4) g.applyMatrix4(m4);
   const name = (mesh.material && mesh.material.name) || 'matt_ff00ff';
   const k = name.lastIndexOf('_');
@@ -47,6 +55,11 @@ function wandle(node, assoc, wurzel) {
   if (node.isMesh) eigen.push(vorbereiten(node, m4));
   for (const k of node.children) {
     const a = assoc.get(k);
+    // gltfpack hängt geteilte Netze als namenlose Knoten ohne eigene Lage an: sie gehören zum Teil selbst
+    if (a && a.nodes !== undefined && KNOTEN && KNOTEN[a.nodes] && KNOTEN[a.nodes].name === undefined) {
+      k.traverse((x) => { if (x.isMesh) eigen.push(vorbereiten(x, m4)); });
+      continue;
+    }
     if (a && a.nodes !== undefined) {
       const kind = wandle(k, assoc, false);
       if (m4) { kind.pos.applyMatrix4(m4); kind.quat.premultiply(node.quaternion); }
