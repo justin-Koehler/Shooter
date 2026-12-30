@@ -178,7 +178,7 @@ export class Anzeige {
     const sl = Math.min(L + p / voll, 1 - S); this.e['l-schild'].style.left = f(sl); this.e['l-schild'].style.width = f(S);
     this.e['leben-zahl'].firstChild.textContent = Math.ceil(held.leben); this._extra(Math.ceil(p), Math.ceil(sch));
     if (this.alt.max !== voll) { this.alt.max = voll; $('leben-max').textContent = '/' + Math.round(held.max); this.e.figur.style.setProperty('--teile', Math.round(voll / (voll > 300 ? 50 : 25))); }
-    this.e.figur.classList.toggle('knapp', held.leben / held.max < 0.25 && !held.tot); this.e.figur.classList.toggle('tot', !!held.tot); this.e.figur.classList.toggle('voll', held.leben >= held.max);
+    this.e.figur.classList.toggle('knapp', held.leben / held.max < 0.25 && !held.tot); this.e.figur.classList.toggle('tot', !!held.tot); this.e.figur.classList.toggle('unverletzt', held.leben >= held.max);
   }
   // armour (orange) and shield (turquoise) as numbers of their own beside the health
   _extra(p, s) { for (const [id, n] of [['z-panzer', p], ['z-schild', s]]) if (this.alt[id] !== n) { this.alt[id] = n; const e = $(id); e.hidden = !n; e.lastChild.textContent = n; } }
@@ -236,6 +236,7 @@ export class Anzeige {
   ziel(text) {
     if (text !== this.alt['auftrag-text']) { if (text && this.beiZiel) this.beiZiel(text); this.ruhe.neuesZiel(); if (text) { this._neu(this.e.mission, 'neu', 500); if (!this.alt['auftrag-text'] || text.split(' – ')[0] !== this.alt['auftrag-text'].split(' – ')[0]) this.zeigeZiel(); } }
     this._text('auftrag-text', text); this._an('mission', !!text);
+    this.e.mission.classList.toggle('dringend', /\d(\.\d)? s\b|\d m\b|civilian|taking someone|back into|get rid of/i.test(text || ''));   // countdowns and warnings stay on screen (top middle)
   }
   zeigeZiel() { this.aufgabeUhr = 6; this.e.mission.classList.remove('gesehen'); }
   // share of the mission that is done, 0..1, or null
@@ -370,7 +371,7 @@ export class Anzeige {
     if (this.alt.infK !== habe) { this.alt.infK = habe; this.e['inf-karten'].innerHTML = habe; }
     if (q.uhr != null) { const n = Math.ceil(q.uhr), u = `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; this._text('inf-uhr', u); this.e['inf-uhr'].classList.toggle('knapp', n <= 10); }
   }
-  welle(text, rest = '') { this._an('welle', text !== null); if (text !== null) { this._text('welle-text', text); this._text('welle-rest', rest); } }
+  welle(text, rest = '') { this._an('welle', text !== null); if (text !== null) { if (text !== this.alt['welle-text']) this._neu(this.e.welle, 'frisch', 3500); this._text('welle-text', text); this._text('welle-rest', rest); } }
   punkte(n) { this._an('punkte', n !== null); if (n !== null) this._text('punkte', n.toLocaleString('de-DE')); }
   // plaza combo under the score: multiplier, count and a bar that runs down; Overdrive shows in the same place
   combo(n, mult = 1, rest = 0, kraft = 0) {
