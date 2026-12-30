@@ -49,8 +49,10 @@ def verdecktes_weg(netze, k=40):
     for m in netze:
         c = m.V[m.F].mean(1); n = norm(np.cross(m.V[m.F[:, 1]] - m.V[m.F[:, 0]], m.V[m.F[:, 2]] - m.V[m.F[:, 0]]))
         frei = np.zeros(len(c), bool); o = (c + n * 0.0006).astype(np.float32)
-        for d in _halbkugel(n, k, 3):
-            frei |= s.run(o, d.astype(np.float32), query='INTERSECT') < 0
+        for w in (None, 0, 1, 2):                                      # Mitte und nahe jeder Ecke
+            if w is not None: o = (c * .25 + m.V[m.F[:, w]] * .75 + n * .0006).astype(np.float32)
+            for d in _halbkugel(n, k, 3 + (w or 0)):
+                frei |= s.run(o, d.astype(np.float32), query='INTERSECT') < 0
         ecke = np.zeros(len(m.V), bool); ecke[m.F[frei]] = True          # ein Ring Nachbarn bleibt
         ok = ecke[m.F].any(1) & (m.F[:, 0] != m.F[:, 1]) & (m.F[:, 1] != m.F[:, 2]) & (m.F[:, 0] != m.F[:, 2])
         eins = np.zeros(len(m.F), bool); eins[np.unique(np.sort(m.F, 1), axis=0, return_index=True)[1]] = True; ok &= eins      # doppelte Flächen
@@ -86,7 +88,63 @@ class Texel:
     """Was ein Malpinsel sieht: Q Ruhelage, P Ort, N Normale, H Faltenhöhe (m), ao 0..1, kante 0..1, licht (Feinlicht)."""
 
 
-def blatt(netze, gr=2048, strahlen=40, ueber=1.0):
+# ------------------------------------------------------------------------------------------------ Pinsel
+
+LICHT, GEGEN = norm(np.array([-0.55, -0.62, 0.62])), norm(np.array([0.80, 0.30, 0.45]))      # Hauptlicht von seiner Rechten, warmes Gegenlicht von links hinten
+KALT, WARM = np.array([0.50, 0.44, 0.92]), np.array([1.0, 0.62, 0.26])
+#        Licht, Kantenlicht, Strichlänge, Strichbreite (m), Lagen, Streuung
+PINSEL = {'haut': (.85, .45, .015, .0068, 5, .026), 'haar': (.7, .7, .010, .0022, 2, .05), 'lack': (1.0, .65, .019, .0060, 5, .060), 'kunst': (1.0, 1.0, .014, .0050, 5, .090), 'metall': (.8, 1.0, .008, .0026, 4, .09), 'stahl': (1.0, 1.1, .010, .0032, 4, .08),
+          'gummi': (.9, .8, .009, .0028, 4, .07), 'leder': (.9, .8, .010, .0032, 4, .08), 'stoff': (1.0, .6, .020, .0060, 5, .07), 'glas': (.4, .8, .010, .0030, 2, .05)}
+
+
+def punktraster(T, weite):
+    """Halbtonpunkte: Abstand zur Punktmitte (0..1) in der Ebene, die der Fläche am nächsten liegt."""
+    a = np.abs(T.N0); k = a.argmax(1); Q = T.Q; u = np.where(k == 0, Q[:, 1], Q[:, 0]); v = np.where(k == 2, Q[:, 1], Q[:, 2]); s, t = (u + v) * .7071 / weite, (u - v) * .7071 / weite
+    return np.hypot(s % 1 - .5, t % 1 - .5) * 2
+
+
+def gemalt(T, m):
+    """Wie in Öl: Grundton mit gemaltem Licht in Stufen, darüber einzelne Pinselstriche, zuletzt Tuschkehlen, Kantenlicht, Raster.
+    -> Farbe, Höhe des Farbauftrags"""
+    c = np.broadcast_to(hexf(m.farbe), T.P.shape).copy()
+    if m.mal is not None: c = m.mal(T, c)
+    n = len(c)
+    if m.art == 'auge': return c * (0.70 + 0.30 * stufe(0.05, 0.5, T.ao))[:, None], np.zeros(n)
+    li, ka, L, B, lagen, streu = PINSEL.get(m.art, PINSEL['kunst']); P, N = T.Q, T.NF0; haut = m.art == 'haut'
+    # gemaltes Licht: drei Töne mit weichem Bruch, die Grenze wandert leicht
+    w = .5 + .5 * (N @ LICHT) + .07 * fbm(P, 55, 4, 2); ton = .45 * stufe(.30, .44, w) + .35 * stufe(.62, .74, w) + .20 * stufe(.86, .94, w)
+    zu = 1 - stufe(.12, .72, T.ao); dunkel = np.clip(1 - ton * 1.6, 0, 1) * .75 + zu * .9; dunkel = np.clip(dunkel, 0, 1) * li
+    sch = np.array([.80, .50, .60]) if haut else KALT; c = c * (1 - (1 - sch * (.94 if haut else .80)) * (dunkel * (.72 if haut else .80))[:, None])
+    if not haut: c = c + np.array([.030, .022, .085]) * (dunkel * .8)[:, None]                          # Schatten kippen ins Violette statt ins Schwarze
+    auf = li * (.13 * stufe(.62, .74, w) + .15 * stufe(.86, .94, w)) * (1 - zu) * (.6 if haut else 1) * (.45 + .75 * c.max(1)); c = 1 - (1 - c) * (1 - auf[:, None] * (.35 * np.array([1, .78, .62]) + .65 * c / np.maximum(c.max(1, keepdims=True), .05))); c = c * (1 + auf * .6)[:, None]      # Licht warm überlagert, die Farbe bleibt
+    c = c * (1 - .10 * (1 - ton))[:, None]
+    # Pinselstriche: jeder trägt den Ton seiner Mitte
+    r = np.random.default_rng(len(c) % 9973 + 5); hoch = np.zeros(n)
+    fl = m.flaeche; aus = c
+    for la, (l, b) in enumerate(((L, B), (L * .55, B * .50))):
+        k = int(min(n * .5, fl / (l * b) * lagen * (1 if la == 0 else .55))); k = max(k, 12)
+        i = r.choice(n, min(k, n), replace=False); C, Nc = P[i], N[i]
+        zug = np.cross(Nc, norm(LICHT + .55 * np.stack([rausch(C, 18, 30 + j) for j in range(3)], 1))); zug = norm(zug + 1e-6); qu = np.cross(Nc, zug)
+        f = aus[i] * (1 + streu * r.normal(size=(len(i), 1)) + .30 * streu * r.normal(size=(len(i), 3)))
+        ll = l * r.uniform(.55, 1.15, len(i)); bb = b * r.uniform(.55, 1.2, len(i)); rang = r.random(len(i)); neu = aus.copy(); hn = hoch.copy(); baum = cKDTree(C)
+        for a in range(0, n, 200000):
+            q = slice(a, a + 200000); d, j = baum.query(P[q], k=min(14, len(i)), distance_upper_bound=l * .62, workers=-1); gut = np.isfinite(d); j = np.where(gut, j, 0)
+            e = P[q][:, None] - C[j]; u = (e * zug[j]).sum(2) / (ll[j] * .5); v = (e * qu[j]).sum(2) / (bb[j] * .5); fa = np.sin(v * 9 + rang[j] * 40) * .5 + np.sin(v * 21 + rang[j] * 90) * .5
+            inn = np.abs(u + .16 * fa) ** 5 + v * v; ok = gut & (inn < 1) & ((N[q][:, None] * Nc[j]).sum(2) > .72)
+            z = np.where(ok, rang[j], -1); g = z.argmax(1); zl = np.arange(len(g)); da = z[zl, g] >= 0; jj = j[zl, g]; deck = (stufe(1.0, .80, inn[zl, g]) * (.80 + .16 * fa[zl, g]) * da * (1 if la == 0 else .85))
+            neu[q] = mix(aus[q], f[jj], deck); hn[q] = np.where(da, (.5 * fa[zl, g] + 1.2 * stufe(.45, .95, inn[zl, g])) * stufe(1.0, .9, inn[zl, g]), hoch[q] * .5)
+        aus, hoch = neu, hn
+    # Feines der Malfunktion nach den Strichen
+    if getattr(m, 'nach', None) is not None: aus = m.nach(T, aus)
+    # Tusche in Kehlen, wechselnd stark; Glanzkanten, vom Gegenlicht warm
+    un = .55 + .45 * fbm(P, 70, 12, 2); t = stufe(-110, -420, T.K + 130 * fbm(P, 45, 9, 2)) * np.clip(un + .35, 0, 1); aus = mix(aus, aus * .25 + np.array([.028, .016, .055]), t * (.35 if haut else 0 if m.art == 'haar' else .82))
+    k = stufe(90, 330, T.K + 90 * fbm(P, 60, 13, 3)) * stufe(.25, .6, T.ao); ge = stufe(.05, .55, N @ GEGEN); hl = stufe(.45, .8, w)
+    aus = mix(aus, 1 - (1 - aus) * (1 - np.array([1, .86, .74]) * .42), k * ka * hl * .8 * (.5 if haut else 1)); aus = mix(aus, WARM * (.92 + .1 * un)[:, None], k * ka * ge * (1 - .4 * hl) * (.35 if haut else .78))
+    s = np.clip(dunkel * 1.15 - .25, 0, 1); punkt = stufe(.10, -.10, punktraster(T, .0030) - np.sqrt(s) * .78); aus = aus * (1 - (1 - np.array([.66, .58, .86])) * (punkt * .55 * stufe(.05, .3, s) * (1 - .8 * zu))[:, None])
+    return np.clip(aus, .012, 1), hoch
+
+
+def blatt(netze, gr=2048, strahlen=40, ueber=1.0, oel=False, ohne=()):
     """UV für alle Netze ohne Leuchten, malt das Blatt. -> Bild (gr, gr, 3) uint8; setzt je Netz: Fv, Vv (Ecke je UV-Punkt), UV"""
     import xatlas
     M = [m for m in netze if not m.art.startswith(LEUCHT)]
@@ -107,7 +165,7 @@ def blatt(netze, gr=2048, strahlen=40, ueber=1.0):
         UV.append(uv); F.append(m.Fv + off); welche.append(np.full(len(m.F), i)); off += len(uv)
     UV, F, welche = np.concatenate(UV), np.concatenate(F), np.concatenate(welche)
     ziel, gr = gr, int(gr * ueber) // 2 * 2
-    s = szene([m.V for m in netze], [m.F for m in netze])
+    s = szene([m.V for m in netze if m not in ohne], [m.F for m in netze if m not in ohne]); s2 = szene([m.V for m in netze], [m.F for m in netze]) if ohne else s      # ohne: abnehmbar, wirft keinen gemalten Schatten
     ecke = lambda f: np.concatenate([f(m) for m in M])                      # (Dreiecke, 3, k)
     EV, EQ = ecke(lambda m: m.V[m.F]), ecke(lambda m: m.Q[m.F])
     EN = ecke(lambda m: m.EN if m.EN is not None else m.N[m.F]); EH = ecke(lambda m: m.H[m.F])
@@ -120,8 +178,9 @@ def blatt(netze, gr=2048, strahlen=40, ueber=1.0):
     tri, y, x, t, ip = werte(klein)
     P, N = ip(EV), norm(ip(EN)); G = norm(np.cross(EV[t, 1] - EV[t, 0], EV[t, 2] - EV[t, 0]))
     ao = offen(s, P + G * 0.001, N, strahlen, 0.22)
+    if ohne: ab_ = np.isin(welche[t], [i for i, m in enumerate(M) if m in ohne]); ao[ab_] = offen(s2, (P + G * .001)[ab_], N[ab_], strahlen, .22)
     # Kante: wie schnell trifft man von innen wieder nach draußen?
-    ka = 1 - offen(s, P, -N, 14, 0.030, 5, 0.0006)
+    ka = 1 - offen(s2, P, -N, 14, 0.030, 5, 0.0006) if not oel else 0 * ao
     # Kanten: zurück durch die Wand heißt dünn oder Ecke; Mitte großer Flächen ist 0
     bilder = []
     for w in (ao, ka):
@@ -132,8 +191,12 @@ def blatt(netze, gr=2048, strahlen=40, ueber=1.0):
     tri, y, x, t, ip = werte(gr)
     f = [ndimage.map_coordinates(B, [(y + 0.5) / 2 - 0.5, (x + 0.5) / 2 - 0.5], order=1, mode='nearest') for B in bilder]
     P, Q, N, H = ip(EV), ip(EQ), norm(ip(EN)), ip(EH)
+    wer_f = [np.nonzero(welche == i)[0] for i in range(len(M))]
     bild = np.zeros((gr, gr, 3)); wer = welche[t]; farbe = np.zeros((len(t), 3))
-    L = norm(np.array([-0.45, -0.55, 0.75]))
+    L = norm(np.array([-0.45, -0.55, 0.75])); hoch = np.zeros((gr, gr)); NB = np.zeros((gr, gr, 3))
+    if oel:                                                                # Tangenten je Dreieck (Richtung der Bildachsen)
+        e1, e2 = EV[:, 1] - EV[:, 0], EV[:, 2] - EV[:, 0]; W = UV[F] * [1, -1]; d1, d2 = W[:, 1] - W[:, 0], W[:, 2] - W[:, 0]; de = d1[:, 0] * d2[:, 1] - d2[:, 0] * d1[:, 1]; de = np.where(np.abs(de) < 1e-14, 1e-14, de)[:, None]
+        TA = norm((e1 * d2[:, 1:] - e2 * d1[:, 1:]) / de); BI = norm((e2 * d1[:, :1] - e1 * d2[:, :1]) / de)
     for i, m in enumerate(M):
         k = np.nonzero(wer == i)[0]
         if not len(k): continue
@@ -143,13 +206,22 @@ def blatt(netze, gr=2048, strahlen=40, ueber=1.0):
             d, j = cKDTree(m.fein[0]).query(T.P, k=6)
             g = 1 / (d + 4e-4) * np.clip((m.fein[1][j] * T.N[:, None]).sum(2), 0.02, 1); g /= g.sum(1, keepdims=True)
             nf = norm((m.fein[1][j] * g[..., None]).sum(1)); T.H = (m.fein[2][j] * g).sum(1); T.innen = (m.fein[3][j] * g).sum(1)
-            T.licht = (nf - T.N) @ L
-        farbe[k] = male(T, m)
+            T.licht = (nf - T.N) @ L; T.K = (m.fein[4][j] * g).sum(1)
+        else: nf, T.K = T.N, np.zeros(len(k))
+        if not oel: farbe[k] = male(T, m); continue
+        T.NF0 = nf @ m.R0 if m.R0 is not None else nf; X = EV[wer_f[i]]; m.flaeche = np.linalg.norm(np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0]), axis=1).sum() / 2
+        farbe[k], h = gemalt(T, m); hoch[y[k], x[k]] = h * (.35 if m.art == 'haut' else 1.0)
+        ta = norm(TA[t[k]] - T.N * (TA[t[k]] * T.N).sum(1, keepdims=True)); bi = np.cross(T.N, ta); bi = bi * np.sign((bi * BI[t[k]]).sum(1, keepdims=True)); NB[y[k], x[k]] = np.stack([(nf * ta).sum(1), (nf * bi).sum(1), np.maximum((nf * T.N).sum(1), .15)], 1)
     bild[y, x] = farbe
     m0 = tri >= 0
     i = ndimage.distance_transform_edt(~m0, return_distances=False, return_indices=True)
     B = Image.fromarray((np.clip(bild[i[0], i[1]], 0, 1) * 255 + 0.5).astype(np.uint8))
-    return B if gr == ziel else B.resize((ziel, ziel), Image.LANCZOS)
+    B = B if gr == ziel else B.resize((ziel, ziel), Image.LANCZOS)
+    if not oel: return B
+    hoch = ndimage.gaussian_filter(hoch, .8); dx = np.zeros_like(hoch); dy = np.zeros_like(hoch); dx[:, 1:-1] = hoch[:, 2:] - hoch[:, :-2]; dy[1:-1] = hoch[2:] - hoch[:-2]; rand = ndimage.binary_erosion(m0, iterations=2)
+    NB[..., 0] -= dx * .10 * rand; NB[..., 1] += dy * .10 * rand; NB[~m0] = [0, 0, 1]; NB = NB[i[0], i[1]]; NB /= np.linalg.norm(NB, axis=2, keepdims=True)
+    NB = Image.fromarray(((NB * .5 + .5) * 255 + .5).astype(np.uint8))
+    return B, NB if gr == ziel else NB.resize((ziel, ziel), Image.LANCZOS)
 
 
 # Abrieb je Art: (Kantenfarbe, Stärke, Feinlicht, Pinsel)
@@ -185,7 +257,7 @@ def male(T, m):
 
 # ------------------------------------------------------------------------------------------------ nach Blender
 
-def material(art, farbe, bild=None):
+def material(art, farbe, bild=None, normal=None):
     n = '%s_%s' % (art, farbe)
     m = bpy.data.materials.get(n)
     if m and (bild is None) == (m.get('blatt') is None):
@@ -198,15 +270,17 @@ def material(art, farbe, bild=None):
         m['blatt'] = 1
         t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = bild
         m.node_tree.links.new(t.outputs['Color'], b.inputs['Base Color'])
+        if normal is not None:
+            t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = normal; normal.colorspace_settings.name = 'Non-Color'; k = m.node_tree.nodes.new('ShaderNodeNormalMap'); m.node_tree.links.new(t.outputs['Color'], k.inputs['Color']); m.node_tree.links.new(k.outputs['Normal'], b.inputs['Normal'])
     return m
 
 
-def objekt(name, netze, pivot, bild):
+def objekt(name, netze, pivot, bild, normal=None):
     """Alle Netze eines Glieds -> ein bpy-Objekt mit Ursprung am Gelenk, UV und fertigen Normalen."""
     V, F, U, EN, mi, mats, off = [], [], [], [], [], [], 0
     for m in netze:
         le = m.art.startswith(LEUCHT)
-        mt = material(m.art, m.farbe if le else 'fffffe', None if le else bild)
+        mt = material(m.art, m.farbe if le else 'fffffe' if normal is None else 'fffffd', None if le else bild, None if le else normal)
         if mt not in mats: mats.append(mt)
         V.append(m.V); F.append(m.F + off); off += len(m.V)
         U.append(np.zeros((len(m.F), 3, 2)) if le else m.UV[m.Fv]); EN.append(m.EN if m.EN is not None else m.N[m.F])

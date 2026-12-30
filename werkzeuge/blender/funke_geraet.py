@@ -75,22 +75,6 @@ def vorne():
         q = (T_.Q - m) @ R2.T; c = np.where((np.maximum(np.abs(q[:, 0]) - .0335, np.abs(q[:, 1]) - .0085) > 0)[:, None], hexf('d9a53e'), c)
         return mix(c, hexf('ffe9b8') + 0 * c, text('KELLER', q[:, 0], q[:, 1], .0125) * (q[:, 2] > 0))
     T.append(dose(m, (.074, .024, .008), R2, .0025, 'kunst', '1c2440', .0018, 90, mal_n, 'namensschild', dichte=2.4))
-    # Atemmaske hängt links am Gurt
-    pm = auf(41, 1.150, ab=.050); nm = norm(aussen(41, 1.150) + A(-.15, 0, .10)); Rm = np.array([np.cross((0, 0, 1), nm) / np.linalg.norm(np.cross((0, 0, 1), nm)), (0, 0, 0), nm]); Rm[1] = np.cross(nm, Rm[0])
-    def maske(q):
-        a = np.c_[np.abs(q[:, 0]), q[:, 1:]]
-        d = smin(ellipsoid(q, (0, .012, 0), (.030, .042, .034)), ellipsoid(q, (0, -.018, .002), (.043, .034, .032)), .014); d = smax(d, -ellipsoid(q, (0, 0, -.022), (.036, .044, .034)), .004); d = smax(d, -q[:, 2] - .016, .004)
-        return smin(d, kapsel(a, (.026, -.022, .016), (.046, -.030, .026), .015, .016), .006)
-    T.append(dose(pm, (.13, .11, .09), Rm, 0, 'gummi', '2f2a38', .0026, 460, lambda T_, c: np.where((np.abs(((T_.Q - pm) @ Rm.T)[:, 2] + .010) < .0028)[:, None], hexf('5a5468'), c), 'maske', maske))
-    for s in (-1, 1):
-        d = norm(A(s * .60, -.22, .55)); ort = A(s * .046, -.030, .026)
-        def filt(q, d=d, ort=ort):
-            v = q - ort; h = v @ d; r = np.linalg.norm(v - h[:, None] * d, axis=1); return smax(smax(r - .0245 + .0012 * (np.abs((h / .005) % 1 - .5) < .25), np.abs(h - .010) - .010, .003), -np.maximum(r - .017, .0165 - h), .0015)
-        mk = dose(pm, (.16, .13, .12), Rm, 0, 'kunst', 'e8651c', .0022, 190, None, 'filter', filt)
-        mk.mal = lambda T_, c, d=d, ort=ort: (lambda v: (lambda h, r: np.where(((r < .0165) & (h > .012))[:, None], np.where((((r / .0038) % 1) < .45)[:, None], hexf('1a1620'), hexf('6a6474')), c))(v @ d, np.linalg.norm(v - (v @ d)[:, None] * d, axis=1)))((T_.Q - pm) @ Rm.T - ort)
-        T.append(mk)
-    C = [pm + Rm.T @ A(-.03, .030, .0), pm + Rm.T @ A(-.026, .075, .004), g[1].C[56] + g[1].NN[56] * .010, pm + Rm.T @ A(.030, .080, .002), pm + Rm.T @ A(.034, .028, .0)]
-    T.append(glied(C, lambda t, ph: .0032 + .0034 * np.abs(np.sin(ph)), vorn=nm, nt=60, nu=12, name='maskenband', art='kunst', farbe='c9581c', ziel=190))
     # Karabiner rechts am Gurt mit Schlaufe
     k = g[-1].C[60] + g[-1].NN[60] * .010; T += karabiner(k, (0, -.10, -1), norm(np.cross(g[-1].NN[60], (0, 0, 1))), 'd9a53e', .070)
     k = g[-1].C[66] + g[-1].NN[66] * .010; T += karabiner(k, (0, -.02, -1), norm(np.cross(g[-1].NN[66], (0, 0, 1))), 'c8242a', .060)
@@ -233,7 +217,11 @@ def ruecken():
         return np.where((vo & (((l > -.004) & (l < .0165) & (s < .0014)) | (r < .0034)))[:, None], hexf('1a1620'), c)
     g.mal = mal_m; T.append(g)
     # Schläuche: Hauptschlauch über die linke Schulter zur Maske, Hochdruck unten herum
-    T.append(schlauch([(fx + .012, fy, 1.476), (.100, .235, 1.512), (.158, .130, 1.532), (.176, .010, 1.516), (.178, -.105, 1.440), (.186, -.182, 1.300), (.196, -.212, 1.225), (.172, -.232, 1.160)], .0112, ziel=460, rippe=.0095, n=170))
+    import funke_maske as MA                                     # derselbe Rippenschlauch wie an der Maske, endet in der Kupplung auf der Schulter
+    o, ax = A(.166, -.092, 1.492), norm(A(.10, .75, .55)); s = MA.schlauch(kurve([(fx + .012, fy, 1.476), (.100, .235, 1.512), (.158, .130, 1.532), (.176, .020, 1.532), (.172, -.050, 1.514), tuple(o + ax * .012)], 130), .0126, .0135, 460); T.append(s)
+    kh = lambda P: (P - o) @ ax; kr = lambda P: np.linalg.norm(np.cross(P - o, ax), axis=1)
+    ku = feld(lambda P: np.minimum(smax(kr(P) - .0190, np.abs(kh(P)) - .0120, .003), smax(kr(P) - .0225, np.abs(np.abs(kh(P)) - .0105) - .0035, .002)), o - .035, o + .035, .0018, True, name='kupplung', art='metall', farbe='e0711f', ziel=230)
+    ku.mal = lambda T_, c: russ(np.where((np.abs(kh(T_.Q)) < .0065)[:, None], hexf('3c3846'), c), T_.Q, .4 + 0 * T_.Q[:, 0], 64, 30); T.append(ku)
     T.append(schlauch([(-.074, .236, 1.085), (-.080, .245, 1.035), (-.020, .265, 1.050), (fx, fy, 1.095)], .0078, 'c8242a', 150, .02, 50))
     # Rückenpolster mit großer Reflexfläche
     p = A(0, .190, 1.036); R = np.array([(-1, 0, 0), (0, 0, 1), (0, 1, 0)], float)
