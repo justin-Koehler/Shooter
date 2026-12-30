@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { planeStrassenleben } from './strassenplan.js';
+import { beimBlick, blickNeu, schattenZahl } from './sicht.js';
 
 const C = (h) => new THREE.Color(h);
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _p = new THREE.Vector3();
@@ -164,8 +165,9 @@ export function kitFormen(kit) {
   for (const [art, name] of Object.entries(AUS_KIT)) {
     if (!kit[name]) continue;
     const g = {};
-    for (const t of kit[name]) (g[lage(t.art)] || (g[lage(t.art)] = [])).push(t.geo.index ? t.geo.toNonIndexed() : t.geo);
+    for (const t of kit[name]) (g[lage(t.art)] || (g[lage(t.art)] = [])).push(t.geo);
     F[art] = { kit: true };
+    for (const l in g) if (!g[l].every((q) => q.index)) g[l] = g[l].map((q) => (q.index ? q.toNonIndexed() : q));
     for (const l in g) F[art][l] = g[l].length > 1 ? mergeGeometries(g[l]) : g[l][0];
   }
   return F;
@@ -227,6 +229,8 @@ const WEIT = { bord_a: 80, bord_b: 80, bord_c: 80, bord_tief: 80, gully: 90, str
   kiste: 100, tonne: 100, pflanze: 100, kuebel: 100, bank: 110, litfass: 140, cafe: 110, automat: 110, telefon: 120, uhr: 130,
   laterne: 170, ampel: 170, schild: 120, strassenschild: 130, briefkasten: 100, markise: 140 };
 
+const OHNE_SCHATTEN = new Set(['bord_a', 'bord_b', 'bord_c', 'bord_tief', 'gully', 'deckel', 'strich', 'zebra']);   // flat on the ground
+
 export class Strassenleben {
   // extra: more shapes and pieces (the ground kit: kerb stones, drains – bodenbild.js) and the worn street paint
   constructor(scene, M, G, { schatten = false, extra = {} } = {}) {
@@ -249,33 +253,48 @@ export class Strassenleben {
         const im = new THREE.InstancedMesh(f[lage], flach ? malen : mat[lage], liste.length);
         im.name = 'strasse_' + art + '_' + lage;
         im.castShadow = schatten && !flach && lage !== 'leucht'; im.receiveShadow = !flach && lage !== 'leucht';
-        im.frustumCulled = false;
+        im.frustumCulled = false; schattenZahl(im);
         const farben = lage === 'farbig' ? liste.map((s) => C(s.farbe || '#888888')) : lage === 'farbig2' ? liste.map((s) => C(s.farbe2 || '#eeeeee'))
           : lage === 'leucht' && art === 'leuchtschild' ? liste.map((s) => C(s.farbe)) : null;
         lagen.push({ im, farben });
         this.gruppe.add(im);
       }
-      this.arten.push({ art, liste, matrizen, lagen, weit: WEIT[art] || 230 });
+      const gr = Math.max(...lagen.map((l) => { l.im.geometry.computeBoundingSphere(); const b = l.im.geometry.boundingSphere; return b.center.length() + b.radius; }));
+      this.arten.push({ art, liste, matrizen, lagen, weit: WEIT[art] || 230, nahe: [], gr: gr * Math.max(1, ...liste.map((s) => s.sx || 1)), wirft: lagen.some((l) => l.im.castShadow) && !OHNE_SCHATTEN.has(art) });
     }
     scene.add(this.gruppe);
     this.uhr = 0;
+    beimBlick((ort, sieht) => this.blick(ort, sieht));
   }
 
-  // draw only what is near the camera
+  // twice a second: what is near enough to be drawn at all
   schritt(dt, kam) {
     this.uhr -= dt;
     if (this.uhr > 0) return;
     this.uhr = 0.5;
-    const x = kam.x, z = kam.z;
+    if (this.bei && Math.hypot(kam.x - this.bei.x, kam.z - this.bei.z) < 3) return;
+    this.bei = { x: kam.x, z: kam.z };
     for (const a of this.arten) {
-      const w2 = a.weit * a.weit; let n = 0;
+      const w2 = a.weit * a.weit; a.nahe.length = 0;
       for (let i = 0; i < a.liste.length; i++) {
-        const s = a.liste[i], dx = s.x - x, dz = s.z - z;
-        if (dx * dx + dz * dz > w2) continue;
-        for (const l of a.lagen) { l.im.setMatrixAt(n, a.matrizen[i]); if (l.farben) l.im.setColorAt(n, l.farben[i]); }
-        n++;
+        const s = a.liste[i], dx = s.x - kam.x, dz = s.z - kam.z;
+        if (dx * dx + dz * dz <= w2) a.nahe.push(i);
       }
-      for (const l of a.lagen) { l.im.count = n; l.im.instanceMatrix.needsUpdate = true; if (l.im.instanceColor) l.im.instanceColor.needsUpdate = true; }
+    }
+    blickNeu();
+  }
+
+  // whenever the camera has turned or moved a little: only what it sees; things close by come first and cast shadows
+  blick(ort, sieht) {
+    for (const a of this.arten) {
+      const spaeter = []; let n = 0, ns = 0;
+      const setze = (i) => { for (const l of a.lagen) { a.matrizen[i].toArray(l.im.instanceMatrix.array, n * 16); if (l.farben) l.im.setColorAt(n, l.farben[i]); } n++; };
+      for (const i of a.nahe) {
+        const s = a.liste[i], dx = s.x - ort.x, dz = s.z - ort.z;
+        if (a.wirft && dx * dx + dz * dz < 1600) setze(i); else if (sieht(s.x, s.y, s.z, a.gr)) spaeter.push(i);
+      }
+      ns = n; for (const i of spaeter) setze(i);
+      for (const l of a.lagen) { l.im.count = n; l.im.userData.schatten = ns; l.im.visible = n > 0; l.im.instanceMatrix.needsUpdate = true; if (l.im.instanceColor) l.im.instanceColor.needsUpdate = true; }
     }
   }
 }

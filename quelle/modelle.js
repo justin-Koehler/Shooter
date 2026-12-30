@@ -26,8 +26,10 @@ function vorbereiten(mesh, m4) {
 
 function legeZusammen(liste) {
   const nachArt = {};
-  for (const t of liste) (nachArt[t.art] || (nachArt[t.art] = [])).push(t.geo.index ? t.geo.toNonIndexed() : t.geo);
+  for (const t of liste) (nachArt[t.art] || (nachArt[t.art] = [])).push(t.geo);
   return Object.keys(nachArt).map((art) => {
+    // indexed parts stay indexed: shared corners are computed once by the graphics card
+    if (!nachArt[art].every((g) => g.index)) nachArt[art] = nachArt[art].map((g) => (g.index ? g.toNonIndexed() : g));
     const geo = nachArt[art].length > 1 ? mergeGeometries(nachArt[art]) : nachArt[art][0];
     geo.computeBoundingBox(); geo.computeBoundingSphere();
     return { art, geo };

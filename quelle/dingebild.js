@@ -1,7 +1,8 @@
 // Die Dinge der Stadt als Blender-Modelle (modelle/dinge.glb, werkzeuge/blender/dinge.py): Bäume, Barrikaden, Wracks,
 // Container, das Denkmal und die Gerüste der Platz-Bildschirme. Instanziert je Modell und Stoff.
 import * as THREE from 'three';
-import { hausStoffe } from './hausstoff.js';
+import { hausStoffEins, verbacke } from './hausstoff.js';
+import { beimBlick, schattenZahl } from './sicht.js';
 import { mitWind } from './material.js';
 
 const LAUB = ['#ffffff', '#ffffff', '#e8f2c8', '#cfe6b0', '#f6d68a', '#ffc0b0'];   // Tönung der Kronen: grün, hell, Herbst, Blüte
@@ -34,22 +35,44 @@ export function dingeFuer(t, r) {
   }
 }
 
+const SCHATTEN_NAH = 45, WEIT = 330;
 export class Dingbild {
   // liste: [{ modell, m, farbe }]; modelle: { name: [{ art, geo }] } (flach())
   constructor(welt, liste, modelle, M, { schatten = false } = {}) {
-    const stoff = hausStoffe(M, { hoehe: 4 });
+    const stoff = hausStoffEins(M, { hoehe: 4, ton: true });
     const laub = mitWind(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }));
     const nach = {};
     for (const d of liste) if (modelle[d.modell]) (nach[d.modell] || (nach[d.modell] = [])).push(d);
-    this.meshes = [];
+    this.arten = [];
     for (const [n, ds] of Object.entries(nach)) {
-      for (const { art, geo } of modelle[n]) {
-        const im = new THREE.InstancedMesh(geo, art === 'laub' ? laub : stoff(art), ds.length);
-        im.name = 'ding_' + n + '_' + art; im.frustumCulled = false;
-        im.castShadow = schatten && art !== 'leucht'; im.receiveShadow = art !== 'leucht';
-        const faerben = art === 'putz' || art === 'laub';
-        ds.forEach((d, i) => { im.setMatrixAt(i, d.m); if (faerben) im.setColorAt(i, d.farbe || new THREE.Color(1, 1, 1)); });
-        welt.add(im); this.meshes.push(im);
+      const krone = modelle[n].filter((t) => t.art === 'laub'), rest = modelle[n].filter((t) => t.art !== 'laub'), meshes = [];
+      if (rest.length) {
+        const g = verbacke(rest); g.setAttribute('aTon', new THREE.InstancedBufferAttribute(new Float32Array(ds.length * 4), 4));
+        meshes.push(new THREE.InstancedMesh(g, stoff, ds.length));
+      }
+      for (const t of krone) { const im = new THREE.InstancedMesh(t.geo, laub, ds.length); im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(ds.length * 3), 3); meshes.push(im); }
+      meshes.forEach((im, i) => { im.name = 'ding_' + n + (i ? '_laub' : ''); im.frustumCulled = false; im.count = 0; im.castShadow = schatten; im.receiveShadow = true; schattenZahl(im); welt.add(im); });
+      // big things (screen towers, containers, trees) are never dropped with the distance
+      const kugel = new THREE.Sphere(), box = new THREE.Box3(); for (const t of modelle[n]) { if (!t.geo.boundingBox) t.geo.computeBoundingBox(); box.union(t.geo.boundingBox); }
+      const stuecke = ds.map((d) => { box.getBoundingSphere(kugel).applyMatrix4(d.m); const f = d.farbe || new THREE.Color(1, 1, 1); return { m: d.m, f: [f.r, f.g, f.b, 1], x: kugel.center.x, y: kugel.center.y, z: kugel.center.z, r: kugel.radius }; });
+      this.arten.push({ meshes, stuecke });
+    }
+    beimBlick((ort, sieht) => this.blick(ort, sieht, schatten));
+  }
+
+  blick(ort, sieht, schatten) {
+    for (const { meshes, stuecke } of this.arten) {
+      const nah = [], da = [];
+      for (const s of stuecke) {
+        const d = Math.hypot(s.x - ort.x, s.z - ort.z) - s.r;
+        if (schatten && d < SCHATTEN_NAH) nah.push(s); else if ((d < WEIT || s.r > 4) && sieht(s.x, s.y, s.z, s.r)) da.push(s);
+      }
+      const alle = nah.concat(da);
+      for (const im of meshes) {
+        const a = im.instanceMatrix.array, t = im.geometry.attributes.aTon, c = im.instanceColor;
+        alle.forEach((s, k) => { s.m.toArray(a, k * 16); if (t) t.array.set(s.f, k * 4); if (c) { c.array[k * 3] = s.f[0]; c.array[k * 3 + 1] = s.f[1]; c.array[k * 3 + 2] = s.f[2]; } });
+        im.count = alle.length; im.userData.schatten = nah.length; im.visible = alle.length > 0; im.instanceMatrix.needsUpdate = true;
+        if (t) t.needsUpdate = true; if (c) c.needsUpdate = true;
       }
     }
   }

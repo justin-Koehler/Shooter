@@ -240,7 +240,7 @@ export function baueLichtbild(scene, M, { schatten = false, bauten = {}, bodente
   const fStoff = fensterStoff(M.matt);
   const mFassade = fassaden.mesh(fStoff, 'fassaden');
   const kaesten = {};
-  for (const k in zellen) { const m = zellen[k].mesh(fStoff, 'fern_' + k); m.castShadow = true; m.receiveShadow = true; kaesten[k] = m; welt.add(m); }
+  for (const k in zellen) { const m = zellen[k].mesh(fStoff, 'fern_' + k); m.receiveShadow = true; kaesten[k] = m; welt.add(m); }
   if (dliste.length) new Dingbild(welt, dliste, dingModelle, M, { schatten });
   // flat roofs a Skyhook can clamp onto and set Walkers on (brick and theatre houses, 8–24 m, at least 8 m wide)
   const daecher = lose.filter((t) => /^(backstein|lichter)/.test(waehleTyp(t) || '') && t.y1 - (t.y0 || 0) >= 8 && t.y1 - (t.y0 || 0) <= 24 && Math.min(t.w, t.d) >= 8)
