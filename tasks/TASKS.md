@@ -20,7 +20,6 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 | Heldenakten für Chalk, Ori, Funke, Ballast, Button, Patch, GL!TCH ([Vorlage](../templates/heldenakte.md)) | Character Artist | bereit |
 | Viertelakten für neun Viertel, zuerst Riverside und Station 9 ([Vorlage](../templates/viertel.md)) | World Designer | bereit |
 | Fähigkeitenblätter, zuerst Ballast und Funke ([Vorlage](../templates/faehigkeit.md)) | Gameplay Engineer | läuft |
-| Fehlende Bildschirme und Zustände der Oberfläche auflisten | UI/UX Designer | bereit |
 | Profile für Bewohner und Gegner ([Vorlage](../templates/npc.md)) | AI Engineer | bereit |
 | Missionsblätter ([Vorlage](../templates/mission.md)): [04](../doku/missions/04-the-last-job.md) als Entwurf, danach 05 | Story Designer | läuft |
 | Fehlende Referenzbilder ergänzen ([Referenzen](../references/README.md)) | Art Director | bereit |
@@ -83,9 +82,12 @@ Die Zahlen sind die vorgeschlagene Reihenfolge.
 ## UI/UX Designer
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
+| P1 | Menüs, Karte und Blätter mit Controller bedienbar machen ([Bildschirme](../doku/ui/BILDSCHIRME.md)), Vorrang ist unser Vorschlag | geplant |
 | P1 | Heldenauswahl für mehr als drei Helden | nach Upload |
 | P1 | Minikarte: Höhenpfeile, Gefahrenbereiche, Haltestellen, Bewohnerzeichen | nach Upload |
 | P2 | Fähigkeitszeichen mit einheitlichem Umriss | geplant |
+| P2 | Tastenhilfe berichtigen (nennt noch Volta), Einstellungen gruppieren | geplant |
+| P2 | Übrige Lücken aus [Bildschirme](../doku/ui/BILDSCHIRME.md), Abschnitt Reihenfolge | geplant |
 | P2 | Fadenkreuz je Waffentyp | geplant |
 | P2 | `klein()` und `kompass()` aus `offenkarte.js` herauslösen | geplant |
 | P2 | Temporäres Leben in Gold, sobald es das im Spiel gibt | geplant |
