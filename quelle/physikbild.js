@@ -93,7 +93,7 @@ export class Physikbild {
     const mitte = _mi.set(g.k.x, g.k.y + g.a.h * 0.5, g.k.z).clone(), stuecke = [];
     o.traverse((n) => {
       if (n.isMesh) return;
-      const eigene = n.children.filter((c) => c.isMesh && c.visible);
+      const eigene = n.userData.stuecke ? (n.visible ? n.userData.stuecke() : []) : n.children.filter((c) => c.isMesh && c.visible);
       if (!eigene.length) return;
       _kasten.makeEmpty();
       for (const m of eigene) {

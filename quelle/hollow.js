@@ -6,9 +6,9 @@ import { zufallIn, blickZu, zu, ton, frei, gerade, treffeSpieler, wegZiel, hinzu
 const G = 20;
 export const HOLLOW_ARTEN = {
   // climbs a wall, crouches there and leaps at a marked spot. Counter: shoot it on the wall, step out of the ring
-  crawler: { leben: 45, tempo: 7.2, r: 0.42, h: 0.7, reichweite: 40, schaden: 9, punkte: 70, kopf: 1, hollow: true, klettert: true, klettern: 5.5, wandWeit: 7, hoch: [2.4, 4.6], kreis: 5, sprungAb: 2, sprungBis: 7, wandSprung: 13, ducken: 0.6, fest: 0.14, rutschen: 0.9, pause: [1.0, 2.2], zugleich: 2, knall: 0.5 },
+  crawler: { leben: 45, tempo: 7.2, r: 0.42, h: 0.62, reichweite: 40, schaden: 9, punkte: 70, kopf: 1, hollow: true, klettert: true, klettern: 5.5, wandWeit: 7, hoch: [2.4, 4.6], kreis: 5, sprungAb: 2, sprungBis: 7, wandSprung: 13, ducken: 0.6, fest: 0.14, rutschen: 0.9, pause: [1.0, 2.2], zugleich: 2, knall: 0.5 },
   // slow and heavy, three glowing cores: each one still whole when it dies becomes a Shard
-  splinter: { leben: 130, tempo: 2.7, r: 0.7, h: 1.9, reichweite: 40, schaden: 20, punkte: 190, kopf: 1, hollow: true, nah: 2.6, hieb: 0.8, erholung: 1.3, kern: 26, knall: 1.1 },
+  splinter: { leben: 130, tempo: 2.7, r: 0.65, h: 1.5, reichweite: 40, schaden: 20, punkte: 190, kopf: 1, hollow: true, nah: 2.6, hieb: 0.8, erholung: 1.3, kern: 26, knall: 1.1 },
   splitter: { leben: 28, tempo: 6.2, r: 0.32, h: 0.75, reichweite: 40, schaden: 6, punkte: 30, kopf: 1, hollow: true, kreis: 3.5, sprungAb: 1.2, sprungBis: 5, ducken: 0.55, fest: 0.14, rutschen: 0.9, pause: [0.9, 1.8], zugleich: 2, knall: 0.4 },
   // floats, loads a scream. Counter: enough damage while it loads, or a wall between you and it
   screamer: { leben: 100, flug: 2.3, tempo: 3.4, r: 0.55, h: 1.7, reichweite: 45, halte: 15, schaden: 12, punkte: 210, kopf: 1.5, hollow: true, laden: 1.9, stopp: 24, weit: 17, pause: [3.4, 5], gestoert: 2.2, rufe: 2, ruftN: 2, hoechstens: 10, knall: 0.9 },
@@ -29,7 +29,7 @@ export function hollowTreffer(S, g, schaden, wucht, teil) {
 }
 // which core lies under this shot (relative height, side as the creature sees it), or null
 export function kernZone(g, rel, quer) {
-  const i = rel > 0.7 ? 0 : rel > 0.32 && rel < 0.68 && Math.abs(quer) > g.a.r * 0.12 ? (quer < 0 ? 1 : 2) : -1;
+  const i = rel > 0.65 ? 0 : rel > 0.2 && rel < 0.63 && Math.abs(quer) > g.a.r * 0.12 ? (quer < 0 ? 1 : 2) : -1;
   return i >= 0 && (!g.kerne || g.kerne[i] > 0) ? 'kern' + i : null;
 }
 export function hollowTod(S, g) {

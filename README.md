@@ -12,6 +12,8 @@ Die Gegner sind im Menü unter **AEGIS Trial** einzeln spielbar (17 Runden, `?au
 
 Gegner aufstellen:
 - Entwicklermodus und Tests: `gefecht.stelleAuf('bulwark')`, `gefecht.stelleAuf('hound', { anzahl: 3, weit: 14, ruhig: true })`, `gefecht.stelleAuf(['commander', 'trooper'])`, `gefecht.stelleAuf('goliath')` (mit eigener Arena). Listen für Menüs: `GEGNER_LISTE` und `GEGNER_GRUPPEN` in `quelle/gegnerliste.js`. Leeren: `gefecht.raeume()`.
+- Hintergrundarmee: `gefecht.heer(['trooper', …])` stellt eine Kolonne weit vor den Spieler (`quelle/armee.js`, `armeebild.js`). Sie greift nie an; wer nah kommt, beschossen oder vom Direktor gerufen wird, wird zum echten Gegner. Einfachere Figuren auf schwachen Rechnern: `FIGUR_STUFEN.faktor` in `quelle/aegisfigur.js` unter 1 setzen.
+- Bilder aller Gegner mit Namen: `node werkzeuge/gegnerbilder.mjs <ordner>`.
 - Missionen: `gefecht.setze('trooper', x, z)`. Goliath nimmt vorher `gefecht.bossPlan = { mitte, radius, rueckzug, ausgang }`.
 - Mit Direktor: `new Direktor({ angriff, eskalation, hoehepunkt }, r)` aus `quelle/direktor.js`, Beispiel in `quelle/patrouille.js`. Faire Plätze vor dem Spieler liefert `gefecht.ortFuerGruppe()`, aufgestellt wird mit `gefecht.bringe(arten, ort)`.
 
