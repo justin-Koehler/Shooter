@@ -4,26 +4,47 @@ import { Stadtverkehr } from './stadtverkehr.js';
 import { Hochbahn } from './hochbahn.js';
 import { Mitfahrt } from './mitfahrt.js';
 import { Ampelbild } from './ampelbild.js';
+import { Tauben } from './tauben.js';
+import { Volk } from './volk.js';
+import { Fahren } from './fahren.js';
 import { HB } from './brooklynplan.js';
 
 const DUNKEL = new Set(['abend', 'nacht', 'fest', 'stromlos', 'dunkel']);
 export class Unterwegs {
   // W: the city (brooklyn.js), gefecht: its explosions scare the drivers, hinweis(text, seconds): the line in the middle of the screen
-  constructor({ W, raum, scene, spieler, klang, gefecht = null, hinweis = () => {}, stufe = 'hoch' }) {
-    Object.assign(this, { W, spieler, klang, hinweis }); this.verkehr = new Stadtverkehr({ raum, park: W.ferne.park, stufe, klang }); this.bahn = new Hochbahn({ raum, scene, stufe, klang }); this.mitfahrt = new Mitfahrt(raum, spieler);
+  constructor({ W, raum, scene, spieler, klang, gefecht = null, hinweis = () => {}, stufe = 'hoch', leute = null, eingabe = null, gestohlen, rede = () => {} }) {
+    Object.assign(this, { W, spieler, klang, hinweis, gefecht }); this.tauben = new Tauben(scene, stufe); this.stoerer = []; this.volk = new Volk(scene, raum, leute, stufe); this.verkehr = new Stadtverkehr({ raum, park: W.ferne.park, stufe, klang }); this.bahn = new Hochbahn({ raum, scene, stufe, klang }); this.mitfahrt = new Mitfahrt(raum, spieler); Object.assign(this, { eingabe, rede }); this.gewittert = new WeakSet();
+    this.fahren = eingabe && new Fahren({ raum, spieler, eingabe, klang, liste: W.ferne.park.liste, hinweis, gestohlen });
+    if (this.fahren) this.verkehr.hindernis = (x, z, r) => this.fahren.belegt(x, z, r);
     this.ampeln = new Ampelbild(W.welt, W.welt.children.find((o) => o.name.startsWith('b_bau_')).material, this.verkehr); this.auge = { x: 0, y: 0, z: 0, dx: 0, dz: -1 }; this.halt = null; this.steig = null; this.schuss = 0; this.schussUhr = 0;
     if (gefecht) { const B = gefecht.bild, f = B.explosion; B.explosion = (x, y, z, g, ...r) => { this.melde('explosion', { x, y, z, stark: g || 1 }); return f.call(B, x, y, z, g, ...r); }; }
   }
-  set stufe(n) { this.verkehr.stufe = this.bahn.stufe = n; }
+  set stufe(n) { this.verkehr.stufe = this.bahn.stufe = this.tauben.stufe = this.volk.stufe = n; }
   // something frightening: art 'explosion' | 'kampf'
-  melde(art, ort) { this.verkehr.melde(art, ort); }
+  melde(art, ort) { this.verkehr.melde(art, ort); this.tauben.schwarm.schreck(ort.x, ort.z); this.volk.melde(art, ort); }
   vor(dt, kamera, imMenue, zeit) {
     const s = this.spieler, k = imMenue || s.flug ? null : s.k, A = this.auge, e = kamera.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1; A.x = kamera.position.x; A.y = kamera.position.y; A.z = kamera.position.z; A.dx = -e[8] / l; A.dz = -e[10] / l;
     const auf = this.mitfahrt.auf;
-    const K = this.klang; this.schussUhr -= dt; if (k && K.ctx && K.letzterSchuss && K.letzterSchuss !== this.schuss && this.schussUhr <= 0) { this.schuss = K.letzterSchuss; this.schussUhr = 1.2; this.verkehr.melde('kampf', k); }
+    const K = this.klang; this.schussUhr -= dt; if (k && K.ctx && K.letzterSchuss && K.letzterSchuss !== this.schuss && this.schussUhr <= 0) { this.schuss = K.letzterSchuss; this.schussUhr = 1.2; this.melde('kampf', k); }
+    const G = this.gefecht, L = this.stoerer; L.length = 0; if (G) for (const g of G.schlacht.gegner) if (g.leben > 0) L.push([g.k.x, g.k.z]);
+    if (this.fahren) this.fahren.vor(dt, k);
+    this._ansprechen(k);
+    // animals notice the Hollow before anybody else
+    if (G) for (const g of G.schlacht.gegner) if (g.leben > 0 && g.a.hollow && !this.gewittert.has(g)) { this.gewittert.add(g); this.tauben.schwarm.schreck(g.k.x, g.k.z, 45); }
+    this.volk.leben.nacht(DUNKEL.has(zeit));
+    this.tauben.schritt(dt, k && { x: k.x, z: k.z, vx: s.vx, vz: s.vz }, L);
+    for (const [x, z] of L) this.volk.leben.melde('gegner', { x, z });
+    this.volk.schritt(dt, k);
     this.verkehr.nacht = DUNKEL.has(zeit); this.verkehr.schritt(dt, k, A); this.bahn.hoere(A, k, auf); this.bahn.schritt(dt, k); if (k) { this.mitfahrt.vor(); this._ansage(k, dt); } else this.mitfahrt.auf = null;
   }
-  nach() { this.mitfahrt.nach(); }
+  _ansprechen(k) {
+    const e = this.eingabe; if (!e || !k || this.spieler.gesperrt) return; const v = this.volk.leben.ansprechbar(k);
+    if (v !== this.vor_ihm) { this.vor_ihm = v; if (v && v.angst <= 0) this.hinweis('F · talk', 1.8); }
+    if (v && e.war('schau')) this.rede(...this.volk.leben.sprich(v, k, (this.volk.trauen.station || 0) >= 0.5));
+  }
+  nach() { this.mitfahrt.nach(); if (this.fahren) this.fahren.nach(); }
+  // behind the wheel the camera follows the car; true then
+  kamera(kamera, dt) { return !!this.fahren && this.fahren.kamera(kamera, dt); }
   bild(dt) { this.ampeln.schritt(dt); }
   // next stop in the train, next train on the platform
   _ansage(k, dt) {

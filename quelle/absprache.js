@@ -16,6 +16,7 @@ const MUT = { trooper: 1, engineer: 0.8, marksman: 0.95, commander: 1.7, warden:
 export const fuehlt = (g) => MUT[g.art] !== undefined;
 const RUF = {
   kontakt: ['Contact!', 'Eyes on him!', 'There he is!'], staunen: ['What the—', 'Behind us!', 'Where did he come from?'],
+  flanke: ['Going round!', 'Cover me, flanking!'], hollow: ['Hollow on us!', 'Burn that thing!'],
   angst: ['I need cover!', 'He’s tearing us apart!', 'Fall back, fall back!'], gefallen: ['Man down!', 'We lost one!'],
 };
 export const BEFEHLE = {
