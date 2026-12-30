@@ -356,7 +356,7 @@ async function start() {
   Object.assign(spiel, { heldenbild, faeuste, blitzK, bild2, kraefte, volta });
   kraefteC.volta = volta;
   const heldenspiel = spiel.heldenspiel = baueHeldenspiel({ eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, schuss, raum, lauf, scene, handy, modelle: { helden: () => mHelden, patch: () => mPatch, ori: () => ({ ...mOri, ...mOriHand }), bemalt: (n) => ladeBemalt(new URL(`bemalt/${n}.glb?v=${PAKET.bemalt[n]}`, import.meta.url).href) }, wahl: (n) => merk.hol(n), viele: () => ({ hoch: 1, mittel: 0.55 }[spiel.stufe || stufe] || 0.2),
-    halt: (s) => { haltBild = Math.max(haltBild, s); }, zeitlupe: (s) => { zeitlupe = Math.max(zeitlupe, s); }, schlagbild: () => bild.schlag(), haken: (GB && GB.haken) || [] });
+    halt: (s) => { haltBild = Math.max(haltBild, s); }, zeitlupe: (s) => { zeitlupe = Math.max(zeitlupe, s); }, schlagbild: () => bild.schlag(), zuZweit: () => netz.offen, haken: (GB && GB.haken) || [] });
 
   // Physik (Jolt) lädt im Hintergrund nach: Wrackteile und lose Dinge auf der Straße. Ohne sie läuft das Spiel wie bisher.
   const stelleDinge = () => {
@@ -1984,6 +1984,7 @@ async function start() {
     // Wucht (Bibel): bei schweren Schlägen steht das Bild einen Sekundenbruchteil
     if (haltBild > 0) { haltBild -= dt; if (!netz.offen) dt *= 0.06; }   // zu zweit läuft die Welt weiter
     if (zeitlupe > 0 && !lauf.pause) { zeitlupe -= dt; dt *= 0.28 + 0.72 * Math.max(0, 1 - zeitlupe / 1.8) ** 3; }
+    if (heldenspiel.aktiv && heldenspiel.aktiv.weltzeit && !lauf.pause) dt *= heldenspiel.aktiv.weltzeit;   // Chalk draws: everything slows down
     if (offen && offen.an && !lauf.pause) dt = offen.zeit(dt);   // choosing a hero slows the world
     const imMenue = lauf.art === 'menue';
     if (imMenue) eingabe.einmal.clear();

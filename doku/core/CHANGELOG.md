@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Chalk neu** (Justin, 18:43 bis 19:05): Spraydose, genau fünf Zeichnungen (Wand, Zeitlupe, Sprungfeld, Bombe, Hand), Hand wirft die Bombe oder schnippt weg, größer gemalt ist stärker und teurer, beim Malen läuft alles langsamer, Radierer macht Löcher in Wand, Auto und Boden, kein Shift, kein Tag (`chalk.js`, `chalkloch.js`, `chalkhand.js`)
 - **Infinity nur mit neuen Gegnern** (Justin, 15:43): AEGIS und Hollow statt der alten Roboter (`neueGegner` in `infinity.js`), Scrap King mit dem Körper des Breachers. Arcade-Wellen behalten die alten
 - Ballast stärker (Justin, 18:36): Fäuste, Schienenbrecher, Ramme, Bremse, Landung, schneller auf Tempo, steckt mehr ein (`ballast.js`, `heldenkonfig.js`)
 - Startfilm neu: gewöhnlicher Morgen um 08:42, sieben Sekunden Schwarz, Druckwelle, entgleiste Hochbahn; Zwischensequenzen in zweiter Fassung, Funkes Gesicht bewegt sich (PR 27)

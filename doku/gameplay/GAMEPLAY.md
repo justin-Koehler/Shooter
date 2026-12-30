@@ -7,10 +7,10 @@
 | Ballast | Schwung wird Kraft, Stahlseil, Notbremsung | `ballast.js` | [Report](../../Report.md) |
 | Patch | Baut Geräte, Magnet, Mech | `patch.js` | [Report](../../Report.md) |
 | Ori | Papierklingen, Formen falten, fliegen | `ori.js` | [Chalk und Ori](../vorgaben/chalk-und-ori.md) |
-| Chalk | Zeichnet Wände, Kuppeln, Sprungfelder und Doodles, surft auf Farbe | `chalk.js`, `chalksurf.js`, `doodle.js` | [Chalk und Ori](../vorgaben/chalk-und-ori.md), [Doodle](../doodle.md) |
+| Chalk | Spraydose, fünf Zeichnungen (Wand, Zeitlupe, Sprungfeld, Bombe, Hand), radiert Löcher in die Welt | `chalk.js`, `chalkloch.js`, `doodle.js` | [Umbau der Helden](../vorgaben/helden-umbau.md), [Chalk und Ori](../vorgaben/chalk-und-ori.md), [Doodle](../doodle.md) |
 | Button | Beschützer aus Füllung, PR 31 | auf dem Branch | [Die Erwachten](../vorgaben/die-erwachten.md) |
 
-Chalk hat keine Munition und keine feste Zahl an Zeichnungen (Justin, 12:14). Tasten: [README](../../README.md).
+Alle Helden werden seit 30.12., 18:00 Uhr umgebaut: [Justins Aussagen](../vorgaben/helden-umbau.md). Chalk hat keine Munition und keine feste Zahl an Zeichnungen (Justin, 12:14). Tasten: [README](../../README.md).
 
 ## Waffenhaltung (P0, noch nicht gebaut)
 Funkes Haltung richtet sich nach der Lage: beim Erkunden gesenkt, im Kampf bereit ([Spielersicht](../vorgaben/spielersicht.md)). Grundlage ist `spiel.lage`.
