@@ -96,7 +96,7 @@ export class Eingabe {
           else if (k === 'rennen') this.rennen = !this.rennen;
           else if (k === 'schild') { this.zweit = true; this.zweitId = t.identifier; this.zweitX = t.clientX; this.zweitY = t.clientY; this._druck('rechts'); }
           else if (k === 'sprung') { this._druck(k); this.hochTouch = true; this.hochId = t.identifier; }
-          else { this._druck(k); if (k === 'nahkampf') this.hiebId = t.identifier; if (k === 'kraft') this.kraftId = t.identifier; }
+          else { this._druck(k); if (k === 'nahkampf') this.hiebId = t.identifier; if (k === 'kraft') this.kraftId = t.identifier; if (k === 'ausweichen') this.wegId = t.identifier; }
           continue;
         }
         if (t.clientX < innerWidth * 0.42 && this.stick.id === null) {
@@ -129,6 +129,7 @@ export class Eingabe {
         if (t.identifier === this.feuerId) { this.feuerId = null; this.feuer = false; }
         if (t.identifier === this.hiebId) this.hiebId = null;
         if (t.identifier === this.kraftId) this.kraftId = null;
+        if (t.identifier === this.wegId) this.wegId = null;
         if (t.identifier === this.zweitId) { this.zweitId = null; this.zweit = false; }
         if (t.identifier === this.hochId) { this.hochId = null; this.hochTouch = false; }
       }
@@ -171,7 +172,7 @@ export class Eingabe {
   }
   _halt(aktion) { const c = this.belegung[aktion]; return this.tasten.has(c) || (c === 'ShiftLeft' && this.tasten.has('ShiftRight') && !Object.values(this.belegung).includes('ShiftRight')); }
   // gehalten? (Knopf oder Taste einer Aktion)
-  haelt(name) { if (name !== 'nahkampf') return this._halt(name); return this.hiebId != null || (name === 'nahkampf' && (this.padHieb || this._halt('nahkampf'))); }
+  haelt(name) { if (name === 'umschalt' && (this.wegId != null || this.padWeg || this.tasten.has('KeyC'))) return true; if (name !== 'nahkampf') return this._halt(name); return this.hiebId != null || (name === 'nahkampf' && (this.padHieb || this._halt('nahkampf'))); }
   hoch() { return this._halt('sprung') || this.hochTouch || this.padHoch; }
   runter() { return ['KeyC', 'ControlLeft'].some((c) => this.tasten.has(c) && !this._aktionVon(c)); }
   haeltKraft() { return this.kraftId != null || this._halt('kraft'); }

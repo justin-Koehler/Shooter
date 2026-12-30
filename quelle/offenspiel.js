@@ -63,7 +63,7 @@ export class Offenspiel {
   }
   _frei(leise = false) {   // free again, right where you are
     const d = this.d, L = d.lauf; L.art = 'offen'; L.lockdown = null; L.kampagne = null; L.marke = null; L.siegUhr = 0; L.waffen = this.w.offen ? 'alle' : 'keine';
-    d.anzeige.modus('offen'); d.leitAus(); d.gefecht.bossPlan = null; this.himmel = null; this.leine.neu(); this.karte.leine(null); this.griffe.weg('mission'); this.bild.raeume('mission'); this.ein.pause = Math.max(this.ein.pause, 30); if (!leise) d.verkehr.fuellen(); this.sichere();
+    d.anzeige.modus('offen'); d.leitAus(); d.gefecht.bossPlan = null; this.himmel = null; this.leine.neu(); this.karte.leine(null); this.griffe.weg('mission'); this.bild.raeume('mission'); this.ein.pause = Math.max(this.ein.pause, 30); if (!leise) d.verkehr.fuellen(); this.sichere(); if (!this.w.fertig('first') && d.szenen) d.szenen({ szenen: ['einsatz'] });   // the first mission opens with it at once
   }
   himmelsphase() { return this.himmel || { ruhe: 'prolog', katastrophe: 'eskalation', besatzung: 'fulton' }[this.w.phase]; }
 
@@ -126,7 +126,8 @@ export class Offenspiel {
     const d = this.d, B = this.bild;
     if (e.was === 'autobrand') { const [x, z] = e.ort; B.auto(x, z, e.dreh || 0, 'dauer', '#4f7f86'); this.feuer = B.feuer(x - 0.4, z - 0.6, 1.5, 'dauer'); const k = { x0: x - 1.3, x1: x + 1.3, z0: z - 1.9, z1: z + 1.9, y0: 0, y1: 1.4 }; d.raum.dazu(k); this.kasten = k; }
     else if (e.was === 'autoaus') { if (this.feuer) { const f = this.feuer; f.t = 0; const alt = f.lauf; f.lauf = (q, dt) => { q.t += dt; q.stand = Math.min(1, q.t / 1.2); alt(q, dt); if (q.t > 1.6) B.weg(f); }; this.feuer = null; } }
-    else if (e.was === 'sekunden') { this.himmel = 'eskalation'; if (still) return true; this.karte.weiss(); d.bild.schlag(); d.spieler.beben = 2; d.klang.explosion(20, 2); d.klang.taub(5); d.klang.donner(true); d.lauf.waffen = 'keine'; }
+    else if (e.was === 'sekunden') { this.himmel = 'eskalation'; if (still) return true; d.lauf.waffen = 'keine'; if (d.bereit && d.bereit('sekunden')) return true;   // the scene shows it (szene_sekunden.js)
+      this.karte.weiss(); d.bild.schlag(); d.spieler.beben = 2; d.klang.explosion(20, 2); d.klang.taub(5); d.klang.donner(true); }
     else if (e.was === 'truemmerfeld') { for (const [x, z, g] of [[30, 33.5, 1.2], [18.6, 24.6, 0.9], [34, 21.6, 1.1], [12.4, 31, 0.8], [27, 21.4, 0.7]]) B.truemmer(x, z, 'dauer', g); B.feuer(33, 20.4, 0.9, 'dauer'); if (this.kasten) B.auto(2.4, 10, 0.4, 'dauer', '#4f7f86'); }
     else if (e.was === 'ordnung') this.geordnet = true;
     else if (e.was === 'hilfe') { B.raeume('relief'); B.zelt(29, 41); this.relief = [[27, 37.5], [31.8, 38.5], [25.5, 41]].map(([x, z], i) => { const r = B.roboter(still ? x : 13 + i * 2, still ? z : 33 + i * 2.5, 0); r.ziel = still ? null : [x, z]; return r; }); }

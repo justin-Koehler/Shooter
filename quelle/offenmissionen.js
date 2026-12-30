@@ -12,10 +12,10 @@ export const OFFEN_SPRECHER = {
 const HEIM = [36, 42];   // where the rescued walk to: the forecourt of the station
 
 export const FIRST = {
-  id: 'first', nummer: 1, titel: 'First Response', unter: 'Brooklyn · 17 October 2034 · 08:42', kapitel: 1, stadt: 'brooklyn', start: [40.5, 34], zeit: 'gold', himmel: 'prolog', tipper: 'ruiz', szenen: [],
+  id: 'first', nummer: 1, titel: 'First Response', unter: 'Brooklyn · 17 October 2034 · 08:42', kapitel: 1, stadt: 'brooklyn', start: [40.5, 34], zeit: 'gold', himmel: 'prolog', tipper: 'ruiz', szenen: ['einsatz', 'sekunden', 'druckwelle'],
   schluss: 'First Response complete', folgt: 'sekunden',
   schritte: [
-    { typ: 'film', waffen: 'keine', ereignis: [{ was: 'autobrand', ort: [2.4, 10], dreh: 0.4 }], schnitte: [
+    { typ: 'film', szene: 'einsatz', waffen: 'keine', ereignis: [{ was: 'autobrand', ort: [2.4, 10], dreh: 0.4 }], schnitte: [
       { von: [43.6, 1.75, 35.4], nach: [42.6, 1.7, 36.4], blick: [40, 1.55, 40.6], blick2: [40, 1.55, 40.6], dauer: 4.2, funk: { wer: 'ruiz', text: 'Engine Nine, car fire on Fulton Avenue. Driver is still inside. Keller, with me.' } },
       { von: [6, 9, 30], nach: [5, 6, 24], blick: [2.4, 0.6, 10], blick2: [2.4, 0.6, 10], dauer: 4, titel: ['01 · FIRST RESPONSE', 'Brooklyn · 08:31 in the morning'] },
     ] },
@@ -28,20 +28,19 @@ export const FIRST = {
     { typ: 'geh', waffen: 'axt', ort: [23, 30], radius: 6, text: 'Bring the driver back to the station', dabei: [
       { wer: 'reyes', text: 'This morning HELIOS presents what it calls the greatest breakthrough in human history. Live, in a few seconds.' },
       { wer: 'ruiz', text: 'Unlimited energy. My electric bill will still go up.' }] },
-    { typ: 'film', ereignis: [{ was: 'sekunden' }], schnitte: [
+    { typ: 'film', szene: 'sekunden', ereignis: [{ was: 'sekunden' }], schnitte: [
       { von: [1.5, 1.8, 30], nach: [1.5, 1.9, 28], blick: [4, 14, -40], blick2: [5, 30, -40], dauer: 4.4, funk: { wer: 'funke', text: 'Captain? Do you hear that? I do not hear anything.' } },
       { von: [1.5, 1.9, 28], nach: [1.5, 2.6, 25], blick: [5, 30, -40], blick2: [6, 40, -40], dauer: 3.6, titel: ['08:42', ''] },
-      { von: [20, 40, 60], nach: [20, 46, 66], blick: [20, 40, -60], blick2: [22, 48, -60], dauer: 4.6 },
+      { von: [20, 40, 60], nach: [20, 46, 66], blick: [20, 40, -60], blick2: [22, 48, -60], dauer: 4.6, funk: { wer: 'ruiz', text: 'Keller! Get down!' } },
     ] },
-    { typ: 'funk', wer: 'ruiz', text: 'Keller! Get down!' },
   ],
 };
 
 export const SEKUNDEN = {
-  id: 'sekunden', nummer: 2, titel: 'Seven Seconds', unter: 'Brooklyn · 08:42', kapitel: 1, stadt: 'brooklyn', start: [20, 29], blick: [38, 34], zeit: 'gold', himmel: 'eskalation', tipper: 'ruiz', szenen: [],
+  id: 'sekunden', nummer: 2, titel: 'Seven Seconds', unter: 'Brooklyn · 08:42', kapitel: 1, stadt: 'brooklyn', start: [20, 29], blick: [38, 34], zeit: 'gold', himmel: 'eskalation', tipper: 'ruiz', szenen: ['druckwelle', 'erwachen'],
   schluss: 'BROOKLYN', stadtfrei: true,
   schritte: [
-    { typ: 'film', waffen: 'keine', ereignis: [{ was: 'truemmerfeld' }], schnitte: [
+    { typ: 'film', szene: 'druckwelle', waffen: 'keine', ereignis: [{ was: 'truemmerfeld' }], schnitte: [
       { von: [19, 0.5, 29], nach: [19, 0.7, 29], blick: [30, 3.4, 32], blick2: [32, 5, 33], dauer: 4.6, titel: ['02 · SEVEN SECONDS', 'That is how long it took.'] },
       { von: [19, 0.7, 29], nach: [19, 1.7, 29], blick: [32, 5, 33], blick2: [34, 1.6, 26], dauer: 3.4, funk: { wer: 'ruiz', text: 'Keller! Talk to me! Everybody who can walk, to the station. Everybody else, we carry.' } },
     ] },
@@ -51,6 +50,7 @@ export const SEKUNDEN = {
     { typ: 'sicher' },
     { typ: 'tue', waffen: 'axt', orte: [['feuer', 7.6, 27.6], ['hitze', 5.2, 25]], text: 'The bus shelter is burning, someone is behind it', ereignis: [{ was: 'erwacht' }],
       dabei: [{ wer: 'funke', text: 'No water. No hose. Fine. Then with my hands.' }], tipp: 'Stand in front of the big flame and hold the key. It will not hurt you.' },
+    { typ: 'film', szene: 'erwachen', schnitte: [{ von: [7.4, 1.5, 27.6], nach: [6.9, 1.6, 27.0], blick: [5.2, 1.2, 25], blick2: [5.2, 1.4, 25], dauer: 1.6 }] },
     { typ: 'funk', wer: 'funke', text: 'That should have hurt. It went into me. The axe is glowing.', ziel: 'Look at the axe' },
     { typ: 'tue', orte: [['mensch', 4.4, 22.4]], nach: 'wache', text: 'Get the last one out' },
     { typ: 'sicher' },

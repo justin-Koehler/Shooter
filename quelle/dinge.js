@@ -61,7 +61,7 @@ export class Dinge {
     const e = this.e; this.e = [];
     for (const d of this.liste.slice()) {
       if (d.ziel) { d.getroffen = Math.max(0, d.getroffen - dt); if (d.haeltUhr > 0) d.haeltUhr -= dt; continue; }
-      if (Math.hypot(d.x - sp.x, d.z - sp.z) < NAH && Math.abs(sp.y - (d.y || 0)) < (d.y ? 1.6 : 3)) { d.genommen = true; this._weg(d); e.push({ typ: 'gesammelt', ding: d }); continue; }
+      if (!(sp.nur && sp.nur !== d.art) && Math.hypot(d.x - sp.x, d.z - sp.z) < NAH && Math.abs(sp.y - (d.y || 0)) < (d.y ? 1.6 : 3)) { d.genommen = true; this._weg(d); e.push({ typ: 'gesammelt', ding: d }); continue; }
       if (d.rest > 0) { d.rest -= dt; if (d.rest <= 0) { this._weg(d); e.push({ typ: 'verfallen', ding: d }); } }
     }
     return e;
