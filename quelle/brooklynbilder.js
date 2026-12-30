@@ -2,21 +2,27 @@
 // Brands, events and stories follow Justin's city life notes (30 Dec). A picture is put on a wall like a sign: { name, m, x, y, z, b, h }.
 import * as THREE from 'three';
 import { lcg } from './brooklynform.js';
+import { BILDER_VORPLATZ } from './brooklynvorplatz.js';
+import { BILDER_GEHWEG } from './brooklyngehweg.js';
+import { BILDER_STAHL } from './brooklynstahl.js';
+import { BILDER_LADEN } from './brooklynladen.js';
+import { BILDER_ANOMALIE } from './brooklynanomalie.js';
 
-const G = 2048, SCHMAL = '"Barlow Condensed", "Arial Narrow", "Liberation Sans Narrow", Arial, sans-serif', HAND = '"Comic Sans MS", "Chalkboard SE", "Barlow Condensed", sans-serif';
-const text = (x, t, px, py, gr, farbe, { dick = 800, max = 1e9, art = SCHMAL, an = 'center', kursiv = false, rand = null } = {}) => { x.textAlign = an; x.textBaseline = 'middle'; do { x.font = `${kursiv ? 'italic ' : ''}${dick} ${gr}px ${art}`; gr -= 1; } while (gr > 8 && x.measureText(t).width > max); if (rand) { x.lineJoin = 'round'; x.strokeStyle = rand; x.lineWidth = gr * 0.2; x.strokeText(t, px, py); } x.fillStyle = farbe; x.fillText(t, px, py); };
-const kreis = (x, px, py, r, f) => { x.fillStyle = f; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); };
-const eck = (x, P, f) => { x.fillStyle = f; x.beginPath(); P.forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.closePath(); x.fill(); };
-const strahlen = (x, w, h, mx, my, a, b, n = 12) => { x.fillStyle = a; x.fillRect(0, 0, w, h); for (let i = 0; i < n; i++) { const u = i / n * 6.2832, v = (i + 0.5) / n * 6.2832; eck(x, [[mx, my], [mx + Math.cos(u) * 900, my + Math.sin(u) * 900], [mx + Math.cos(v) * 900, my + Math.sin(v) * 900]], b); } };
-const punkte = (x, w, h, f, s = 14) => { x.fillStyle = f; for (let j = 0; j * s < h; j++) for (let i = 0; i * s < w; i++) { x.beginPath(); x.arc(i * s + (j & 1) * s / 2, j * s, s * 0.32 * (1 - j * s / h), 0, 7); x.fill(); } };
+const G = 2048, HOCH = 3072;
+export const SCHMAL = '"Barlow Condensed", "Arial Narrow", "Liberation Sans Narrow", Arial, sans-serif', HAND = '"Comic Sans MS", "Chalkboard SE", "Barlow Condensed", sans-serif';
+export const text = (x, t, px, py, gr, farbe, { dick = 800, max = 1e9, art = SCHMAL, an = 'center', kursiv = false, rand = null } = {}) => { x.textAlign = an; x.textBaseline = 'middle'; do { x.font = `${kursiv ? 'italic ' : ''}${dick} ${gr}px ${art}`; gr -= 1; } while (gr > 8 && x.measureText(t).width > max); if (rand) { x.lineJoin = 'round'; x.strokeStyle = rand; x.lineWidth = gr * 0.2; x.strokeText(t, px, py); } x.fillStyle = farbe; x.fillText(t, px, py); };
+export const kreis = (x, px, py, r, f) => { x.fillStyle = f; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); };
+export const eck = (x, P, f) => { x.fillStyle = f; x.beginPath(); P.forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.closePath(); x.fill(); };
+export const strahlen = (x, w, h, mx, my, a, b, n = 12) => { x.fillStyle = a; x.fillRect(0, 0, w, h); for (let i = 0; i < n; i++) { const u = i / n * 6.2832, v = (i + 0.5) / n * 6.2832; eck(x, [[mx, my], [mx + Math.cos(u) * 900, my + Math.sin(u) * 900], [mx + Math.cos(v) * 900, my + Math.sin(v) * 900]], b); } };
+export const punkte = (x, w, h, f, s = 14) => { x.fillStyle = f; for (let j = 0; j * s < h; j++) for (let i = 0; i * s < w; i++) { x.beginPath(); x.arc(i * s + (j & 1) * s / 2, j * s, s * 0.32 * (1 - j * s / h), 0, 7); x.fill(); } };
 const katze = (x, cx, cy, s) => { kreis(x, cx, cy, 62 * s, '#f08a2c'); for (const q of [-1, 1]) { eck(x, [[cx + q * 58 * s, cy - 14 * s], [cx + q * 52 * s, cy - 84 * s], [cx + q * 12 * s, cy - 56 * s]], '#f08a2c'); eck(x, [[cx + q * 48 * s, cy - 34 * s], [cx + q * 46 * s, cy - 66 * s], [cx + q * 26 * s, cy - 52 * s]], '#ffc9a0'); kreis(x, cx + q * 24 * s, cy - 8 * s, 12 * s, '#fff6d8'); kreis(x, cx + q * 24 * s, cy - 6 * s, 6 * s, '#1d2430'); } for (const q of [-0.6, 0, 0.6]) eck(x, [[cx + q * 30 * s - 5 * s, cy - 60 * s], [cx + q * 30 * s + 5 * s, cy - 60 * s], [cx + q * 26 * s, cy - 34 * s]], '#b8551c'); eck(x, [[cx - 8 * s, cy + 14 * s], [cx + 8 * s, cy + 14 * s], [cx, cy + 24 * s]], '#7a2f2a'); x.fillStyle = '#2f6fd0'; x.fillRect(cx - 44 * s, cy + 52 * s, 88 * s, 14 * s); };
-const sonne11 = (x, cx, cy, r, f) => { kreis(x, cx, cy, r * 0.52, f); for (let i = 0; i < 11; i++) { const a = i / 11 * 6.2832 - 1.57; kreis(x, cx + Math.cos(a) * r * 0.86, cy + Math.sin(a) * r * 0.86, r * 0.1, f); } };
-const spruehen = (x, fn, farbe) => { x.save(); x.shadowColor = farbe; x.shadowBlur = 10; x.strokeStyle = x.fillStyle = farbe; x.lineCap = x.lineJoin = 'round'; fn(); x.restore(); };
+export const sonne11 = (x, cx, cy, r, f) => { kreis(x, cx, cy, r * 0.52, f); for (let i = 0; i < 11; i++) { const a = i / 11 * 6.2832 - 1.57; kreis(x, cx + Math.cos(a) * r * 0.86, cy + Math.sin(a) * r * 0.86, r * 0.1, f); } };
+export const spruehen = (x, fn, farbe) => { x.save(); x.shadowColor = farbe; x.shadowBlur = 10; x.strokeStyle = x.fillStyle = farbe; x.lineCap = x.lineJoin = 'round'; fn(); x.restore(); };
 const vermisst = (x, w, h, name, zeile, bild) => { x.fillStyle = '#f3ecd9'; x.fillRect(0, 0, w, h); x.fillStyle = '#c4322c'; x.fillRect(0, 0, w, 74); text(x, 'MISSING', w / 2, 40, 66, '#fff6e4', { max: w - 24 }); x.fillStyle = '#c9d6d8'; x.fillRect(28, 90, w - 56, 178); bild(); text(x, name, w / 2, 302, 44, '#2a2230', { max: w - 30 }); text(x, zeile, w / 2, 344, 24, '#5a4a50', { dick: 600, max: w - 30 }); };
-const mensch = (x, cx, cy, haut, haar, hemd) => { eck(x, [[cx - 66, cy + 90], [cx - 52, cy + 48], [cx + 52, cy + 48], [cx + 66, cy + 90]], hemd); x.fillStyle = haut; x.fillRect(cx - 15, cy + 20, 30, 36); kreis(x, cx, cy - 4, 42, haar); kreis(x, cx, cy + 6, 35, haut); eck(x, [[cx - 38, cy - 2], [cx - 30, cy - 34], [cx + 30, cy - 34], [cx + 38, cy - 2], [cx, cy - 18]], haar); for (const q of [-13, 13]) kreis(x, cx + q, cy + 6, 4, '#2a2230'); };
+export const mensch = (x, cx, cy, haut, haar, hemd) => { eck(x, [[cx - 66, cy + 90], [cx - 52, cy + 48], [cx + 52, cy + 48], [cx + 66, cy + 90]], hemd); x.fillStyle = haut; x.fillRect(cx - 15, cy + 20, 30, 36); kreis(x, cx, cy - 4, 42, haar); kreis(x, cx, cy + 6, 35, haut); eck(x, [[cx - 38, cy - 2], [cx - 30, cy - 34], [cx + 30, cy - 34], [cx + 38, cy - 2], [cx, cy - 18]], haar); for (const q of [-13, 13]) kreis(x, cx + q, cy + 6, 4, '#2a2230'); };
 
-const mauer = (x, w, h, n) => { x.fillStyle = '#8a3f2c'; x.fillRect(0, 0, w, h); const b = w / n * 2.2, t = b * 0.42; for (let j = 0; j * t < h; j++) for (let i = -1; i * b < w; i++) { x.fillStyle = ['#b5573c', '#c26446', '#a94e36'][(i * 7 + j * 5 + 30) % 3]; x.fillRect(i * b + (j & 1) * b / 2 + 2, j * t + 2, b - 4, t - 4); } };
-const tassenbild = (x, cx, cy, s) => { kreis(x, cx, cy + 6 * s, 88 * s, '#ffd28a'); eck(x, [[cx - 52 * s, cy - 24 * s], [cx + 40 * s, cy - 24 * s], [cx + 30 * s, cy + 52 * s], [cx - 40 * s, cy + 52 * s]], '#fff6e4'); x.strokeStyle = '#fff6e4'; x.lineWidth = 12 * s; x.beginPath(); x.arc(cx + 42 * s, cy + 8 * s, 20 * s, -1.4, 1.6); x.stroke(); x.fillStyle = '#5a321c'; x.beginPath(); x.ellipse(cx - 6 * s, cy - 24 * s, 46 * s, 9 * s, 0, 0, 7); x.fill(); x.save(); x.translate(cx - 6 * s, cy + 18 * s); x.rotate(0.5); x.beginPath(); x.ellipse(0, 0, 13 * s, 20 * s, 0, 0, 7); x.fill(); x.strokeStyle = '#fff6e4'; x.lineWidth = 3 * s; x.beginPath(); x.moveTo(0, -19 * s); x.bezierCurveTo(8 * s, -6 * s, -8 * s, 6 * s, 0, 19 * s); x.stroke(); x.restore(); };
+export const mauer = (x, w, h, n) => { x.fillStyle = '#8a3f2c'; x.fillRect(0, 0, w, h); const b = w / n * 2.2, t = b * 0.42; for (let j = 0; j * t < h; j++) for (let i = -1; i * b < w; i++) { x.fillStyle = ['#b5573c', '#c26446', '#a94e36'][(i * 7 + j * 5 + 30) % 3]; x.fillRect(i * b + (j & 1) * b / 2 + 2, j * t + 2, b - 4, t - 4); } };
+export const tassenbild = (x, cx, cy, s) => { kreis(x, cx, cy + 6 * s, 88 * s, '#ffd28a'); eck(x, [[cx - 52 * s, cy - 24 * s], [cx + 40 * s, cy - 24 * s], [cx + 30 * s, cy + 52 * s], [cx - 40 * s, cy + 52 * s]], '#fff6e4'); x.strokeStyle = '#fff6e4'; x.lineWidth = 12 * s; x.beginPath(); x.arc(cx + 42 * s, cy + 8 * s, 20 * s, -1.4, 1.6); x.stroke(); x.fillStyle = '#5a321c'; x.beginPath(); x.ellipse(cx - 6 * s, cy - 24 * s, 46 * s, 9 * s, 0, 0, 7); x.fill(); x.save(); x.translate(cx - 6 * s, cy + 18 * s); x.rotate(0.5); x.beginPath(); x.ellipse(0, 0, 13 * s, 20 * s, 0, 0, 7); x.fill(); x.strokeStyle = '#fff6e4'; x.lineWidth = 3 * s; x.beginPath(); x.moveTo(0, -19 * s); x.bezierCurveTo(8 * s, -6 * s, -8 * s, 6 * s, 0, 19 * s); x.stroke(); x.restore(); };
 
 // [x, y, w, h, draw]
 const P = (i, j) => [i * 256, j * 384, 256, 384];
@@ -55,13 +61,15 @@ export const BILDER = {
   tafel_bean: [1024, 1536, 1024, 512, (x, w, h) => { mauer(x, w, h, 34); x.fillStyle = '#3a2018'; x.fillRect(0, 404, w, 108); tassenbild(x, 800, 236, 2.1); text(x, 'BRICK', 300, 110, 190, '#fff1d6', { max: 540 }); text(x, '& BEAN', 300, 280, 190, '#ffd28a', { max: 540 }); text(x, 'BUILT FOR MORNINGS.', 512, 462, 84, '#fff1d6', { max: 940 }); }],
 };
 
+Object.assign(BILDER, BILDER_VORPLATZ, BILDER_GEHWEG, BILDER_STAHL, BILDER_LADEN, BILDER_ANOMALIE);
+
 export function bilderNetz(liste) {
-  const c = document.createElement('canvas'); c.width = c.height = G; const x = c.getContext('2d');
+  const c = document.createElement('canvas'); c.width = G; c.height = HOCH; const x = c.getContext('2d');
   for (const [a, b, w, h, malen] of Object.values(BILDER)) { x.save(); x.translate(a, b); x.beginPath(); x.rect(0, 0, w, h); x.clip(); malen(x, w, h); x.restore(); }
   const p = [], uv = [], nrm = [], ix = [], v = new THREE.Vector3(), q = new THREE.Vector3(), R = new THREE.Matrix4();
   for (const s of liste) {
     const [a, b, w, h] = BILDER[s.name], m = s.m.clone().multiply(R.makeRotationZ(s.schief || 0).setPosition(s.x, s.y, s.z)), i = p.length / 3;
-    for (const [u, t] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { v.set((u - 0.5) * s.b, (t - 0.5) * s.h, s.wellig && (u + t) % 2 ? 0.03 : 0).applyMatrix4(m); p.push(v.x, v.y, v.z); q.set(0, 0, 1).transformDirection(m); nrm.push(q.x, q.y, q.z); uv.push((a + 1 + u * (w - 2)) / G, 1 - (b + h - 1 - t * (h - 2)) / G); }
+    for (const [u, t] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { v.set((u - 0.5) * s.b, (t - 0.5) * s.h, s.wellig && (u + t) % 2 ? 0.03 : 0).applyMatrix4(m); p.push(v.x, v.y, v.z); q.set(0, 0, 1).transformDirection(m); nrm.push(q.x, q.y, q.z); uv.push((a + 1 + u * (w - 2)) / G, 1 - (b + h - 1 - t * (h - 2)) / HOCH); }
     ix.push(i, i + 1, i + 2, i, i + 2, i + 3);
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix);

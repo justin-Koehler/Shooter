@@ -33,3 +33,42 @@ export function sonnenbaender() {
   me.userData.schritt = (t) => { u.uZeit.value = t; };
   return me;
 }
+
+// The sun stands still, so the city's shadows are drawn once and kept: one map over the whole section instead of a new
+// one around the player in every picture. Only what stands in the city counts; everything that moves gets a soft spot
+// (Bodenschatten). fest.neu() draws the map again, for example after something big has been destroyed.
+const MITTE = new THREE.Vector3(12, 0, 10), WEITE = 88;
+export function festerSchatten(welt, ferne) {
+  let karte = null, faellig = true; const klein = new THREE.WebGLRenderTarget(1, 1), dir = new THREE.Vector3();
+  return {
+    mitte: MITTE, neu() { faellig = true; },
+    schritt(himmel, r, scene, kamera, stufe) {
+      const s = himmel.sonne, sh = s.shadow, groesse = stufe === 'hoch' ? 4096 : 2048;
+      if (!faellig && karte && karte === sh.map && s.castShadow && sh.mapSize.x === groesse && dir.dot(himmel.dir) > 0.99999) return false;
+      if (sh.map && sh.mapSize.x !== groesse) { sh.map.dispose(); sh.map = null; }
+      s.castShadow = true; sh.mapSize.set(groesse, groesse); himmel.weite = WEITE; himmel.texel = 2 * WEITE / groesse;
+      const c = sh.camera; c.left = c.bottom = -WEITE; c.right = c.top = WEITE; c.near = 500; c.far = 900; c.updateProjectionMatrix();
+      sh.radius = groesse === 4096 ? 2.2 : 1.4; sh.bias = -0.0008; himmel.schritt(0, kamera, MITTE); dir.copy(himmel.dir);
+      if (ferne) ferne.voll();
+      const aus = scene.children.filter((o) => o.visible && o !== welt && !o.isLight && !o.userData.stehtFest); for (const o of aus) o.visible = false;
+      const auto = r.shadowMap.autoUpdate, ziel = r.getRenderTarget(); r.shadowMap.needsUpdate = true; sh.autoUpdate = true;
+      r.setRenderTarget(klein); r.render(scene, kamera); r.setRenderTarget(ziel); r.shadowMap.autoUpdate = auto;
+      for (const o of aus) o.visible = true;
+      sh.autoUpdate = false; sh.needsUpdate = false; karte = sh.map; faellig = false; return true;
+    },
+  };
+}
+
+// soft violet spots under everything that moves: one draw call
+export class Bodenschatten {
+  constructor(scene, n = 160) {
+    const g = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
+      vertexShader: 'varying vec2 vQ; varying float vA; void main() { vQ = position.xz; vA = instanceMatrix[ 1 ].y; vec4 p = instanceMatrix * vec4( position, 1.0 ); gl_Position = projectionMatrix * modelViewMatrix * p; }',
+      fragmentShader: 'varying vec2 vQ; varying float vA; void main() { float d = length( vQ ); gl_FragColor = vec4( 0.02, 0.014, 0.075, vA * 0.62 * smoothstep( 1.0, 0.25, d ) ); }' });
+    this.im = new THREE.InstancedMesh(g, m, n); this.im.name = 'bodenschatten'; this.im.count = 0; this.im.frustumCulled = false; this.im.renderOrder = 1; this.im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.n = n; this.i = 0; scene.add(this.im);
+  }
+  anfang() { this.i = 0; }
+  // x, floor height, z, radius, height above the floor (the spot grows and fades)
+  setze(x, y, z, r, h = 0) { if (this.i >= this.n) return; const k = Math.max(0, 1 - h / 6), s = r * (1.25 + h * 0.1), e = this.im.instanceMatrix.array, o = this.i++ * 16; if (!k) { this.i--; return; } e.fill(0, o, o + 16); e[o] = s; e[o + 5] = k; e[o + 10] = s; e[o + 12] = x; e[o + 13] = y + 0.03; e[o + 14] = z; e[o + 15] = 1; }
+  ende() { this.im.count = this.i; this.im.instanceMatrix.needsUpdate = true; }
+}
