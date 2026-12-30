@@ -201,3 +201,7 @@ body.handy #punkte { top: 210px; right: 20px; } body.handy #combo { top: 258px; 
    set only once the model shows the values. Then nothing bottom right; life is a narrow bar, only when hurt. */
 #hud.an-figur :is(#chalk, #ori, #faehig, #neben, #waffe, #laden, #ulti, #held-name, #leben-zahl), #hud.an-figur #figur::before, #hud.an-figur #figur.voll #lebensbalken { display: none; }
 #hud.an-figur #lebensbalken { height: 10px; width: 240px; }
+
+/* Clean display (Justin 30.12.): no minimap, no compass; the task shows a moment and N brings it back. "Full display" in the options. */
+:root[data-sicht="frei"] :is(#of-karte, #of-kompass) { display: none; }
+:root[data-sicht="frei"] #mission { transition: opacity 0.6s; } :root[data-sicht="frei"] #mission.gesehen { opacity: 0; }

@@ -2,6 +2,7 @@
 // the settings page, the storage and the effect on the page. No three.js here, so the reading rules can be tested.
 export const WAHL = {
   hudArt: { name: 'HUD', werte: { ruhig: 'Steps back when calm', immer: 'Always complete' }, vor: 'ruhig' },
+  sicht: { name: 'Display', werte: { frei: 'Clean', voll: 'Full display' }, vor: 'frei' },
   hud: { name: 'HUD size', werte: { klein: 'Small', normal: 'Normal', gross: 'Large' }, vor: 'normal' },
   kreuzWer: { name: 'Crosshair settings for', werte: { alle: 'All heroes', held: 'This hero only' }, vor: 'alle' },
   kreuz: { name: 'Crosshair', werte: { linien: 'Lines', punkt: 'Dot', kreis: 'Circle' }, vor: 'linien' },
@@ -51,5 +52,5 @@ export function wende(w, wurzel) {
   s.setProperty('--kreuzmass', MASS[w.kreuzGross]); s.setProperty('--kreuzfarbe', FARBE[w.kreuzFarbe]);
   s.setProperty('--kreuzkraft', { voll: 1, mittel: 0.7, zart: 0.45 }[w.kreuzKraft]); s.setProperty('--rot', FEIND[w.feind]);
   s.setProperty('--untertitel', MASS[w.schrift]); s.setProperty('--untergrund', { zart: 0.45, normal: 0.78, voll: 1 }[w.grund]);
-  s.setProperty('--kreuzrand', { stark: '3px', normal: '2px', aus: '0px' }[w.kreuzRand]); wurzel.dataset.kreuz = w.kreuz;
+  s.setProperty('--kreuzrand', { stark: '3px', normal: '2px', aus: '0px' }[w.kreuzRand]); wurzel.dataset.kreuz = w.kreuz; wurzel.dataset.sicht = w.sicht;
 }

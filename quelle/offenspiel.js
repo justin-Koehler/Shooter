@@ -204,7 +204,7 @@ export class Offenspiel {
     if (this.wechsel.an) { if (druck || e.war('weiter')) this.wechsel.weiter(); e.einmal.clear(); return; }
     if (this.leben.vor(dt, druck)) return;
     if (d.lauf.tot || d.film()) { this.karte.griff(null); this.karte.tafel(null); return; }
-    this._radSchritt(dt); if (this.rad) return; if (e.war('karte')) { this.oeffneKarte(); return; } if (e.war('hudaus')) { this.stillAn = !this.stillAn; this.karte.still(this.stillAn); d.anzeige.hinweis(this.stillAn ? 'Display off · H' : 'Display on', 1.4); }
+    this._radSchritt(dt); if (this.rad) return; if (e.war('karte')) { this.oeffneKarte(); return; } if (e.war('wo')) { this.woFrage = true; this.d.anzeige.zeigeZiel(); } if (e.war('hudaus')) { this.stillAn = !this.stillAn; this.karte.still(this.stillAn); d.anzeige.hinweis(this.stillAn ? 'Display off · H' : 'Display on', 1.4); }
     const nimm = () => e.einmal.delete('schau');
     // 1. things to do with the key held
     if (this._sperre()) for (const h of this.griffe.liste) h.sperre = h.gruppe === 'einsatz'; else for (const h of this.griffe.liste) h.sperre = false;
@@ -287,6 +287,14 @@ export class Offenspiel {
     if (this.marke && weg(ort, this.marke) < 6) { this.marke = null; this.zielZeichen = null; }
     for (const g of [...d.gefecht.schlacht.gegner]) if (weg(ort, [g.k.x, g.k.z]) > 135 && g.leben > 0) { g.weit = (g.weit || 0) + dt; if (g.weit > 4) d.entferneGegner(g); } else g.weit = 0;
   }
+  // clean display: beam and cracks instead of compass and minimap
+  _fuehrung(k, ort, z) {
+    const frei = globalThis.document?.documentElement.dataset.sicht !== 'voll', ziel = frei && z ? [z.x, z.z] : null;
+    const geht = this.vorOrt ? weg(ort, this.vorOrt) > 0.04 : false; this.vorOrt = ort;
+    if (geht) this.still = 0; else this.still = (this.still ?? 9) + 0.033;
+    const neu = !!ziel && ('' + ziel) !== this.zielAlt, los = geht && this.stand > 3; this.stand = this.still;
+    this.zielAlt = '' + ziel; this.bild.fuehrung(k, ziel, neu || los || !!this.woFrage); this.woFrage = false;
+  }
   // events
   _einsatz(dt, ort) {
     const d = this.d; for (const e of this.ein.schritt(dt, ort, this.w, { an: this.w.offen && !this.alarm.stufe && !this.rennen && !this.sicherHier, zeit: d.spiel.zeit })) {
@@ -332,6 +340,8 @@ export class Offenspiel {
     if ((this.bildNr = (this.bildNr || 0) + 1) % 2) return; const d = this.d, k = d.spieler.k, frei = d.lauf.art === 'offen'; let Z;
     if (frei) { Z = this._zeichen().filter((q) => q.zustand !== 'spaeter' || q.ziel); const n = this.w.naechstes(); if (!this.zielZeichen && !this.marke && !this.rennen && n) for (const q of Z) if (q.id === n.id) q.ziel = true; if (this.marke && !this.zielZeichen) Z.push({ id: 'marke', art: 'haupt', x: this.marke[0], z: this.marke[1], ziel: true }); }
     else Z = d.lauf.marke ? [{ id: 'm', art: 'haupt', x: d.lauf.marke[0], z: d.lauf.marke[1], ziel: true }] : [];
-    for (const q of Z) q.d = weg(ort, [q.x, q.z]); this.karte.klein(k, d.spieler.gier, Z, d.gefecht.schlacht.gegner.filter((g) => g.leben > 0 && g.k && !g.friedlich).map((g) => g.k), (Z.find((q) => q.ziel && q.id !== 'ring') ? [Z.find((q) => q.ziel && q.id !== 'ring')].map((q) => [q.x, q.z])[0] : null)); this.karte.kompass(d.spieler.gier, k, Z.filter((q) => q.ziel || (q.d < 170 && !['fund', 'sport'].includes(q.art))));
+    for (const q of Z) q.d = weg(ort, [q.x, q.z]);
+    this._fuehrung(k, ort, Z.find((q) => q.ziel && q.id !== 'ring'));
+    this.karte.klein(k, d.spieler.gier, Z, d.gefecht.schlacht.gegner.filter((g) => g.leben > 0 && g.k && !g.friedlich).map((g) => g.k), (Z.find((q) => q.ziel && q.id !== 'ring') ? [Z.find((q) => q.ziel && q.id !== 'ring')].map((q) => [q.x, q.z])[0] : null)); this.karte.kompass(d.spieler.gier, k, Z.filter((q) => q.ziel || (q.d < 170 && !['fund', 'sport'].includes(q.art))));
   }
 }

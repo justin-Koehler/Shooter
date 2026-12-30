@@ -234,9 +234,10 @@ export class Anzeige {
     this.ruhe.neuesZiel();
   }
   ziel(text) {
-    if (text !== this.alt['auftrag-text']) { if (text && this.beiZiel) this.beiZiel(text); this.ruhe.neuesZiel(); if (text) this._neu(this.e.mission, 'neu', 500); }
+    if (text !== this.alt['auftrag-text']) { if (text && this.beiZiel) this.beiZiel(text); this.ruhe.neuesZiel(); if (text) { this._neu(this.e.mission, 'neu', 500); if (!this.alt['auftrag-text'] || text.split(' – ')[0] !== this.alt['auftrag-text'].split(' – ')[0]) this.zeigeZiel(); } }
     this._text('auftrag-text', text); this._an('mission', !!text);
   }
+  zeigeZiel() { this.aufgabeUhr = 6; this.e.mission.classList.remove('gesehen'); }
   // share of the mission that is done, 0..1, or null
   fortschritt(a) { const w = a === null ? -1 : Math.round(a * 100); if (this.alt.fort === w) return; this.alt.fort = w; const e = $('mission-weg'); e.classList.toggle('an', w >= 0); e.firstChild.style.width = Math.max(0, w) + '%'; }
 
@@ -399,6 +400,7 @@ export class Anzeige {
     const U = this.umfeld, still = this.ruhe.schritt({ dt, feind: U.feind, lage: U.lage, munition: U.munition, dauernd: U.dauernd, boss: !!this.alt.bossKampf, leben: this.anteil, faehig: this.faehigBereit, ultiAktiv: this.e.ulti.dataset.z === 'aktiv' });
     const sk = Object.keys(still).filter((k) => still[k]).map((k) => 'still-' + k).join(' '); if (this.alt.still !== sk) { this.alt.still = sk; this.e.pult.className = sk; this.hud.classList.toggle('still-kreuz', !!still.kreuz); }
     if (this.alt.hudArt !== this.ruhe.art) { this.alt.hudArt = this.ruhe.art; document.body.dataset.hud = this.ruhe.art; }   // kampf | ruhig | gespraech, for parts outside #pult
+    if (this.aufgabeUhr > 0 && (this.aufgabeUhr -= dt) <= 0) this.e.mission.classList.add('gesehen');   // clean display: the task steps off after a moment
     if (this.hinweisUhr > 0) { this.hinweisUhr -= dt; if (this.hinweisUhr <= 0) this._an('hinweis', false); }
     if (this.funkUhr > 0) {
       this.funkUhr -= dt;
