@@ -1,11 +1,123 @@
-// Brooklyn: the way below: subway hall, tunnel, exit in the courtyard.
-import { S, F } from './brooklynform.js';
+// Brooklyn: the way below as a picture. Subway hall with the survivors' camp, platform, maintenance tunnel, Lost & Found, cellar flight.
+// All rooms are one mesh with its own small painted material: violet dark, warm pools of light that are worked out once (per corner)
+// from LAMPEN_U. No real lamps, no shadows; the mesh is drawn only near an entrance or below ground.
+import * as THREE from 'three';
+import { Form, S, F, lcg } from './brooklynform.js';
+import { beimBlick } from './sicht.js';
+import { ohne, Raum } from './kollision.js';
+import { BORD, planeBrooklyn } from './brooklynplan.js';
+import { RAEUME, STUFEN, STATION, KELLER, TIEF, WANDHOCH, DINGE_U, LAMPEN_U, loch } from './brooklynuntenplan.js';
+import { MOEBEL, wandschmuck } from './brooklynuntending.js';
+import { TAFEL, tafelBild } from './brooklynuntenbild.js';
 
-// Plain data without graphics, called once from planeBrooklyn(): push collision boxes with k(x0, x1, z0, z1, y0, y1, extra) or kaesten.push(schraegerKasten(...)),
-// hero surfaces into haken / spiegel / magnet. Returns what the paths and the mission need: knoten { name: [x, z] }, kanten ['a-b-c'], ziele { name: { x, z } }.
-export function planUnten({ k, kaesten, haken, spiegel, magnet }) {
-  return { knoten: {}, kanten: [], ziele: {} };
+const CREME = '#efdfbe', PETROL = '#1f7f86', TIEFP = '#16505c';
+const ART = {   // wall: [upper edge above the floor, colour, material] from the foot up; floor and ceiling
+  fliese: { wand: [[0.25, TIEFP, S.lack], [2.05, CREME, S.glas], [2.4, PETROL, S.glas], [9, CREME, S.glas]], boden: ['#a08f86', S.stein], decke: ['#8d84a0', S.putz] },
+  ziegel: { wand: [[0.3, '#6a5a66', S.beton], [9, '#b4644c', S.ziegel]], boden: ['#8a7a7c', S.stein], decke: ['#7a6f8a', S.beton] },
+  beton: { wand: [[0.9, '#7d7690', S.beton], [1.02, '#e0a93a', S.lack], [9, '#8f87a0', S.beton]], boden: ['#77708a', S.beton], decke: ['#6f6886', S.beton] },
+};
+
+export class Unterform extends Form {
+  // surface cut into pieces of about 2 m, so that the painted light has corners to sit on
+  flaeche(a, b, c, d, col, st, aus, g = 2) {
+    const l = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]), n = Math.max(1, Math.round(l(a, b) / g)), m = Math.max(1, Math.round(l(a, d) / g));
+    const e = (u, v) => [0, 1, 2].map((i) => (a[i] * (1 - u) + b[i] * u) * (1 - v) + (d[i] * (1 - u) + c[i] * u) * v);
+    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) this.quad(e(i / n, j / m), e((i + 1) / n, j / m), e((i + 1) / n, (j + 1) / m), e(i / n, (j + 1) / m), col, st, aus);
+  }
+  // picture from the sheet in brooklynuntenbild.js, facing local +z; its place on the sheet travels in the colour
+  bild(name, x, y, z, b, h, schief = 0) {
+    const [px, py, w, t] = TAFEL[name], G = 512, c = Math.cos(schief), s = Math.sin(schief), i = this.s.length;
+    for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const X = (u - 0.5) * b, Y = (v - 0.5) * h; this._ecke([x + X * c - Y * s, y + X * s + Y * c, z], [0, 0, 1], [(px + u * w) / G, 1 - (py + (1 - v) * t) / G, 0], 20); }
+    this.i.push(i, i + 1, i + 2, i, i + 2, i + 3);
+  }
 }
 
-export function baueUnten({ zelle, schilder, bilder, glas, bewegt, dunst, welt, stoff }) {
+function schale(f) {   // floors, ceilings, walls with their openings
+  const L = Object.values(RAEUME);
+  for (const r of L) {
+    if (!r.art) continue; const A = ART[r.art], { x0, x1, z0, z1, y, oben } = r;
+    f.flaeche([x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], F(A.boden[0]), A.boden[1], [0, 1, 0], Math.min(x1 - x0, z1 - z0) < 3 ? 1.2 : 2); f.flaeche([x0, oben, z0], [x1, oben, z0], [x1, oben, z1], [x0, oben, z1], F(A.decke[0]), A.decke[1], [0, -1, 0], 2.6);
+    for (const [ax, c, a, b, n] of [['x', x0, z0, z1, 1], ['x', x1, z0, z1, -1], ['z', z0, x0, x1, 1], ['z', z1, x0, x1, -1]]) {
+      const loecher = L.filter((q) => q !== r && (ax === 'x' ? q.x0 < c + 0.01 && q.x1 > c - 0.01 && q.x0 !== r.x0 && q.z0 < b && q.z1 > a : q.z0 < c + 0.01 && q.z1 > c - 0.01 && q.z0 !== r.z0 && q.x0 < b && q.x1 > a)).map((q) => (ax === 'x' ? [q.z0, q.z1] : [q.x0, q.x1]).concat([q.y, q.oben === null ? oben : q.oben]));
+      let u = y; for (const [h, farbe, st] of A.wand) {
+        const o = Math.min(oben, y + h);
+        if (o > u + 0.001) for (const [p, q, v, w] of ohne([a, b, u, o], loecher)) f.flaeche(...[[p, v], [q, v], [q, w], [p, w]].map(([s, t]) => (ax === 'x' ? [c, t, s] : [s, t, c])), F(farbe), st, ax === 'x' ? [n, 0, 0] : [0, 0, n]);
+        u = o;
+      }
+    }
+  }
+  // a dark hull round it all: hair-thin seams between the pieces show it instead of the sky
+  { const [a, b, c, d, u, o] = [-45.4, 46.2, -9.2, 21.2, -7, -0.25], D = F('#1b1330'), q = (p, n) => f.quad(...p, D, S.leucht, n); q([[a, u, c], [b, u, c], [b, u, d], [a, u, d]], [0, 1, 0]); q([[a, u, c], [b, u, c], [b, o, c], [a, o, c]], [0, 0, 1]); q([[a, u, d], [b, u, d], [b, o, d], [a, o, d]], [0, 0, -1]); q([[a, u, c], [a, u, d], [a, o, d], [a, o, c]], [1, 0, 0]); q([[b, u, c], [b, u, d], [b, o, d], [b, o, c]], [-1, 0, 0]);
+    for (const [x0, x1, z0, z1] of ohne([a, b, c, d], loch)) q([[x0, o, z0], [x1, o, z0], [x1, o, z1], [x0, o, z1]], [0, -1, 0]); }
+  for (const n of ['mund', 'steigA', 'steigB']) for (const q of STUFEN[n]) { f.k(q.x0, q.x1, RAEUME.gleis.y, q.y, q.z0, q.z1, F('#9b90a0'), S.beton, 'u'); f.k(n === 'mund' ? q.x1 - 0.07 : q.x0, n === 'mund' ? q.x1 : q.x0 + 0.07, q.y, q.y + 0.006, q.z0, q.z1, F('#e8b03c'), S.lack, 'u'); }
+}
+
+// Light per corner: every lamp that reaches it and that no wall hides
+function licht(f) {
+  const n = f.s.length, aus = new Float32Array(n * 3), raum = new Raum(planeBrooklyn().kaesten.filter((b) => b.wand)), L = LAMPEN_U.map(([x, y, z, r, c, s]) => ({ x, y, z, r, c: F(c), s }));
+  for (let i = 0; i < n; i++) {
+    const nx = f.n[i * 3], ny = f.n[i * 3 + 1], nz = f.n[i * 3 + 2], x = f.p[i * 3] + nx * 0.06, y = f.p[i * 3 + 1] + ny * 0.06, z = f.p[i * 3 + 2] + nz * 0.06;
+    for (const q of L) {
+      const dx = q.x - x, dy = q.y - y, dz = q.z - z, d = Math.hypot(dx, dy, dz); if (d > q.r || (d > 0.4 && !raum.sicht(x, y, z, q.x, q.y, q.z))) continue;
+      const a = (1 - d / q.r) ** 1.5 * (0.35 + 0.65 * Math.max(0, (dx * nx + dy * ny + dz * nz) / (d || 1))) * q.s; for (let j = 0; j < 3; j++) aus[i * 3 + j] += q.c[j] * a;
+    }
+  }
+  return new THREE.BufferAttribute(aus, 3);
+}
+
+function stoffUnten() {
+  return new THREE.ShaderMaterial({ uniforms: { uBild: { value: tafelBild() } }, vertexColors: true,
+    vertexShader: `attribute float aStoff; attribute vec3 aLicht; flat varying int vS; varying vec3 vC, vL, vW, vN;
+      void main() { vS = int( aStoff + 0.5 ); vC = color; vL = aLicht; vW = position; vN = normal; gl_Position = projectionMatrix * viewMatrix * vec4( position, 1.0 ); }`,
+    fragmentShader: `uniform sampler2D uBild; flat varying int vS; varying vec3 vC, vL, vW, vN;
+      float hz( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * .1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
+      float rz( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( hz( i ), hz( i + vec2( 1, 0 ) ), f.x ), mix( hz( i + vec2( 0, 1 ) ), hz( i + vec2( 1, 1 ) ), f.x ), f.y ); }
+      float fuge( vec2 f, vec2 g, float b ) { vec2 d = min( f, 1.0 - f ) * g; return smoothstep( b * 0.4, b, min( d.x, d.y ) ); }
+      void main() {
+        vec3 c = vC, an = abs( vN ); vec2 q = an.y > 0.6 ? vW.xz : an.x > an.z ? vW.zy : vW.xy; float ton = smoothstep( 0.42, 0.58, rz( q * vec2( 0.55, 0.4 ) + 3.0 ) ), fern = clamp( fwidth( q.x ) * 22.0, 0.0, 1.0 ), eigen = 0.0;
+        if ( vS == 20 ) { vec4 t = texture2D( uBild, vC.rg ); if ( t.a < 0.4 ) discard; c = t.rgb; }
+        else if ( vS == 6 ) eigen = 1.0;
+        else if ( vS == 5 || vS == 0 ) {   // tiles and bricks: running bond, single ones stand out, some have come off
+          vec2 g = vS == 5 ? vec2( 0.36, 0.18 ) : vec2( 0.46, 0.16 ), s = q / g; s.x += 0.5 * mod( floor( s.y ), 2.0 ); vec2 id = floor( s ), f = fract( s ); float h = hz( id );
+          float ab = vS == 5 ? step( 0.985, h ) + step( 0.7, rz( q * 0.9 + 40.0 ) ) * step( 0.62, h ) : 0.0; vec3 st = c * ( h > 0.86 ? 1.12 : h < 0.14 ? 0.82 : 1.0 ) * ( vS == 5 ? 1.0 + 0.16 * smoothstep( 0.75, 0.9, f.y ) : 1.0 );
+          if ( ab > 0.5 ) st = c * vec3( 0.52, 0.45, 0.5 ); c = mix( mix( c * vec3( 0.55, 0.5, 0.62 ), st, fuge( f, g, 0.016 ) ), mix( c, st, 0.5 ), fern );
+        } else if ( vS == 1 ) { vec2 g = vec2( 1.2 ), s = q / g; float h = hz( floor( s ) ); c *= ( h > 0.8 ? 1.12 : h < 0.2 ? 0.84 : 1.0 ) * mix( mix( 0.55, 1.0, fuge( fract( s ), g, 0.03 ) ), 0.95, fern * 0.6 ); }
+        else if ( vS == 13 ) { float s = q.y / 0.95; c *= mix( mix( 0.72, 1.0, smoothstep( 0.0, 0.03, abs( fract( s ) - 0.5 ) ) ), 1.0, fern ); c *= 1.0 - 0.28 * smoothstep( 0.58, 0.62, rz( vec2( q.x * 2.2, q.y * 0.35 ) ) ) * step( an.y, 0.6 ); }   // form joints, water stains
+        else if ( vS == 2 ) { vec2 s = an.y > 0.6 ? q.yx : q; float b = floor( s.y / 0.17 ); c *= 0.86 + 0.26 * hz( vec2( b, floor( s.x * 0.8 + b * 0.37 ) ) ); c *= mix( 0.62, 1.0, smoothstep( 0.0, 0.08, fract( s.y / 0.17 ) ) ); }
+        if ( vS != 20 && vS != 6 ) c *= mix( 0.9, 1.07, ton );
+        // painted light: violet from below, the pools in three soft-edged steps
+        float l = max( vL.r, max( vL.g, vL.b ) ), k = 0.2 * smoothstep( 0.05, 0.1, l ) + 0.28 * smoothstep( 0.22, 0.3, l ) + 0.34 * smoothstep( 0.5, 0.62, l ) + 0.3 * smoothstep( 0.85, 1.0, l );
+        vec3 warm = l > 0.001 ? vL / l * mix( l, k, 0.62 ) : vec3( 0.0 ), grund = mix( vec3( 0.2, 0.15, 0.36 ), vec3( 0.3, 0.26, 0.47 ), 0.5 + 0.5 * vN.y );
+        gl_FragColor = vec4( eigen > 0.5 ? c * 1.05 : c * ( grund + warm * 1.35 ), 1.0 );
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }` });
+}
+
+// What stays outside: the flight in the courtyard, a dark back for whoever looks down from far away, and lids that keep the sun off the figures below
+function draussen(zelle, bilder) {
+  const X = KELLER, f = zelle(X.x0, X.z0), st = F('#a59c92'), ZIEGEL = '#b5573c', y = BORD, un = RAEUME.kehle.oben;
+  STUFEN.keller.forEach((q, i) => { if (q.z1 > X.z0) { f.k(q.x0, q.x1, q.y - 0.4, q.y, q.z0, q.z1, F('#a59c92', 1 - i * 0.035), S.stein, 'ulrv'); f.k(q.x0 + 0.2, q.x1 - 0.2, q.y - 0.035, q.y + 0.008, q.z0 - 0.012, q.z0 + 0.03, F('#e0a93a'), S.lack, 'lruv'); } });
+  for (const [x, n] of [[X.x0, 1], [X.x1, -1]]) f.quad([x, TIEF, X.z0], [x, TIEF, X.z1], [x, y, X.z1], [x, y, X.z0], F(ZIEGEL, 0.8), S.ziegel, [n, 0, 0]);
+  f.quad([X.x0, un, X.z0], [X.x1, un, X.z0], [X.x1, y, X.z0], [X.x0, y, X.z0], F(ZIEGEL, 0.8), S.ziegel, [0, 0, 1]);
+  const h = y + WANDHOCH; for (const [x0, x1, z0, z1] of [[X.x0 - 0.3, X.x0, X.z0 - 0.3, X.z1], [X.x1, X.x1 + 0.3, X.z0 - 0.3, X.z1], [X.x0, X.x1, X.z0 - 0.3, X.z0]]) { f.k(x0, x1, 0, h - 0.1, z0, z1, F(ZIEGEL), S.ziegel, 'u'); f.k(x0 - 0.04, x1 + 0.04, h - 0.1, h, z0 - 0.04, z1 + 0.04, F('#d8cbb4'), S.stein, 'u', 0.03); }
+  // steel doors thrown open against the wall, a lantern and the survivors' board
+  for (const [x, s] of [[X.x0 - 0.3, -1], [X.x1 + 0.3, 1]]) f.mit(new THREE.Matrix4().makeRotationZ(s * 0.16).setPosition(x + s * 0.18, y, 0), () => { f.k(-0.03, 0.03, 0, 1.15, X.z0 + 0.5, X.z1 - 0.7, F('#1b7f80'), S.lack, 'u', 0.02); for (const z of [X.z0 + 1.1, X.z1 - 1.3]) f.k(s * 0.05 - 0.03, s * 0.05 + 0.03, 0.1, 1.05, z - 0.06, z + 0.06, F('#125a62'), S.metall, 'u'); });
+  { const x = X.x1 + 0.15, z = X.z1 - 0.2; f.stab([x, h, z], [x, h + 1.35, z], 0.07, F('#283d54'), S.metall); f.stab([x, h + 1.3, z], [x - 0.5, h + 1.3, z], 0.05, F('#283d54'), S.metall); f.k(x - 0.62, x - 0.38, h + 0.88, h + 0.94, z - 0.12, z + 0.12, F('#283d54'), S.metall); f.kugel(x - 0.5, h + 1.08, z, 0.13, 10, F('#ffd890'), S.leucht); f.k(x - 0.64, x - 0.36, h + 1.22, h + 1.3, z - 0.14, z + 0.14, F('#e2ac3c'), S.metall, '', 0.03); }
+  bilder.push({ name: 'pfeil', m: new THREE.Matrix4(), x: X.x0 + 0.62, y: -0.28 + BORD, z: X.z0 + 0.05, b: 0.62, h: 0.62, schief: -0.05 });
+  const t = zelle(STATION.x0, STATION.z0), DUNKEL = F('#3a2a4e'), H = RAEUME.halle, e = 0.05, K = RAEUME.kehle;
+  t.quad([H.x0, H.y - e, H.z0], [H.x1, H.y - e, H.z0], [H.x1, H.y - e, H.z1], [H.x0, H.y - e, H.z1], F('#6a4a4c'), S.leucht, [0, 1, 0]); t.quad([H.x0, H.y, H.z0 - e], [H.x1, H.y, H.z0 - e], [H.x1, H.oben, H.z0 - e], [H.x0, H.oben, H.z0 - e], F('#8a6250'), S.leucht, [0, 0, 1]);
+  f.quad([K.x0, TIEF, 0.55], [K.x1, TIEF, 0.55], [K.x1, un, 0.55], [K.x0, un, 0.55], DUNKEL, S.leucht, [0, 0, 1]); f.quad([K.x0, TIEF - e, 0.6], [K.x1, TIEF - e, 0.6], [K.x1, TIEF - e, X.z0], [K.x0, TIEF - e, X.z0], DUNKEL, S.leucht, [0, 1, 0]);
+  for (const r of Object.values(RAEUME)) if (r.oben !== null) zelle((r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2).k(r.x0 - 0.5, r.x1 + 0.5, r.oben + 0.1, r.oben + 0.2, r.z0 - 0.5, r.z1 + (r === RAEUME.kehle || r === RAEUME.halle ? 0 : 0.5), DUNKEL, S.stoff);
+}
+
+export function baueUnten({ zelle, bilder, dunst, welt }) {
+  const f = new Unterform(), r = lcg(909); schale(f);
+  for (const [art, x, z, a, b, d, h, y] of DINGE_U) f.in(x, y, z, a, () => MOEBEL[art](f, b, d, h, r));
+  STUFEN.keller.forEach((q) => { if (q.z1 <= KELLER.z0) f.k(q.x0, q.x1, q.y - 0.4, q.y, q.z0, q.z1, F('#9b90a0'), S.beton, 'ulrv'); });
+  wandschmuck(f, dunst, r);
+  const g = f.geometrie(); g.setAttribute('aLicht', licht(f)); const me = new THREE.Mesh(g, stoffUnten()); me.name = 'b_unten'; me.matrixAutoUpdate = false; welt.add(me);
+  draussen(zelle, bilder);
+  const nah = (o, q, m) => Math.hypot(o.x - (q.x0 + q.x1) / 2, o.z - (q.z0 + q.z1) / 2) < m;
+  beimBlick((o) => { me.visible = o.y < 0 || nah(o, STATION, 26) || nah(o, KELLER, 16); });
 }

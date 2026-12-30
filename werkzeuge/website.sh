@@ -10,4 +10,9 @@ cp index.html stil.css hud.css heldenphysik.js modelle.paket stimmen.mp3 stimmen
 cp schrift/*.woff2 "$ziel/schrift/"
 cp musik/*.mp3 "$ziel/musik/"
 cp -r zeichen "$ziel/"
+# version in the addresses: browsers keep files for days, a new build must never meet an old style sheet or picture
+v="$(git rev-parse --short=8 HEAD)"
+sed -i.alt -E "s/(href=\"(stil|hud)\.css|src=\"heldenstadt\.js)\"/\1?v=$v\"/" "$ziel/index.html"
+sed -i.alt -E "s/(zeichen\/[^\"'\`) ]+\.(webp|svg|png))/\1?v=$v/g" "$ziel/index.html" "$ziel/stil.css" "$ziel/hud.css" "$ziel/heldenstadt.js"
+rm -f "$ziel"/*.alt
 echo "copied to $ziel"

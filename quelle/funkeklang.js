@@ -190,7 +190,7 @@ export class FunkeKlang {
     k._dauer('axtGlut', 750, 0.6, 0.07 * g, g > 0.05, 'bandpass', 0.2);
     // Laufwind über Sprinttempo
     const fall = spieler.k.boden === false ? -(spieler.k.vy || 0) : 0;   // schneller Fall: die Luft rauscht
-    const w = Math.max(0, Math.min(1, Math.max((spieler.tempo - 7) / 7, (fall - 8) / 10)));
+    const w = Math.max(0, Math.min(1, Math.max((spieler.tempo - 11) / 7, (fall - 8) / 10)));
     if (this.rutschte && !spieler.slide) this.aufstehen();
     this.rutschte = !!spieler.slide;
     if (brenner.weiss && (this.uhr -= dt) <= 0) {   // brennende Schritte; in den letzten Sekunden entlüftet es immer öfter

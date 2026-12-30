@@ -21,14 +21,14 @@ test('jedes Geräusch spielt, ohne ctx bleibt alles still', () => {
   k.ctx = null; const vor = k.n.toene; f.schuss(1, 1); f.nachladen(); f.schritt({}); f.leise(); assert.equal(k.n.toene, vor);
 });
 
-test('Zustand: Abkühlen nur beim langsamen Unterschreiten, Flasche nur beim Aufschlag, Wind nur im Sprint', () => {
+test('Zustand: Abkühlen nur beim langsamen Unterschreiten, Flasche nur beim Aufschlag, Wind nur bei hohem Tempo', () => {
   const k = misch(), f = new FunkeKlang(k), b = new Brenner(), s = spieler(), tank = { nr: 1, zustand: 'fliegt', p: { x: 1, z: 1 } };
   const lauf = () => { const vor = k.n.toene; f.schritt({ dt: 0.016, brenner: b, axt: false, glut: 0, spieler: s, flaschen: [tank] }); return k.n.toene - vor; };
   b.stufen = 6; assert.ok(lauf() > 0, 'die geworfene Flasche pfeift'); assert.equal(lauf(), 0);
   b.stufen = 0; assert.equal(lauf(), 0, 'abgelassen: das Entlüften hat seinen eigenen Ton');
   b.stufen = 2.55; lauf(); b.stufen = 2.45; assert.ok(lauf() > 0); assert.equal(lauf(), 0);
   tank.zustand = 'liegt'; assert.ok(lauf() > 0); assert.equal(lauf(), 0);
-  assert.equal(k.n.dauer.laufWind, 0); s.tempo = 9; lauf(); assert.ok(k.n.dauer.laufWind > 0);
+  assert.equal(k.n.dauer.laufWind, 0); s.tempo = 9; lauf(); assert.equal(k.n.dauer.laufWind, 0, 'sprint is silent'); s.tempo = 14; lauf(); assert.ok(k.n.dauer.laufWind > 0);
   f.leise(); assert.equal(k.n.dauer.laufWind, 0);
 });
 
