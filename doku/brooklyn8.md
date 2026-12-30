@@ -54,3 +54,14 @@ Größer werden, jedes Haus begehbar machen, Hunderte gleiche Nebenmissionen, Ka
 - Namen: Das Viertel heißt Ground Zero, die AEGIS-Sperrzone darin Zone Zero.
 - Uferpark: großes historisches Karussell (Mia, Button), Promenade in Abschnitten, Pier mit Bank zum Hinsetzen (HUD aus). Wasser wie eine bewegte Illustration.
 - Später, je Viertel: Ground Zero (Riss 25 bis 35 m, Häuser vom fertigen Bild zur Bleistiftskizze, Echo Street, Upside Down und weitere Anomalien); Riverside (Brunnen mit Kranich-Skulptur, Bühne, Fähre); Kraftwerk (Kühlturm innen, Turbinen, Stromausfall wirkt auf die Stadt); Bahndepot (Drehscheibe, Boss The Conductor, Mias Waggon); Hafen (HOPE mit fünf Decks, Mission Last Hope, Fischmarkt); Iron District (Eisenwerk auf drei Ebenen, Schrottplatz als Chaos, Patchs Werkstatt); AEGIS-Stützpunkt (Mauern, zerlegter Goliath); Downtown (fünf Hochhausfamilien); Metro 9 meldet, was der Spieler tut.
+
+## Stand 30.12., 15:10: Uferpark (Vertical Slice, Teil Promenade)
+
+Fertig in main: Häuserblock Grand Avenue, Uferpark (stadt_ufer.js Daten, stadt_ufer_bild.js, _dinge.js, _tafeln.js, _karussell.js, _tiere.js), Grasbüschel gras.js (Dichte je Entfernung und Grafikstufe, weitere Wiesen über eine Maske in stadtbild.js).
+
+Offen, bewusst nicht begonnen (Justin 15:02: erst alles abschließen, danach Planung):
+- Stadtplanung Review V3, P0: Straßenhierarchie und Blockstruktur (20 bis 30 % des Rasters brechen), Übergänge zwischen den Vierteln, Höhenunterschiede nach Tabelle, Kartenränder durch Hintergrundstadt, Hochbahn mit The Heights und Iron District verbinden.
+- P1: Skyline Downtown, Ground Zero erweitern, Innenhöfe und Gassen, begehbare Dächer, Station 9 als Missionsort. Fehlende Orte: Abschnitt 14 des Reviews.
+- Industrieviertel aus dem Environment Review, Abschnitt 6.
+- Uferpark: Pferde und Kutschen haben keine Kollision; Fahrgäste und Verkäufer kommen vom Bewohner-Thread; Karussell mit S.lackholz und S.messing neu ansehen, sobald diese Materialien in main sind; Wind in Hauptästen und Gras aus einem gemeinsamen Feld.
+- Leistung: Blick vom Teich zur Stadt 1,3 Mio. Dreiecke auf Stufe hoch (Ziel 1 Mio.). Bildrate nie auf echter Hardware gemessen.
