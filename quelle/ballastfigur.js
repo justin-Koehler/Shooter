@@ -128,7 +128,7 @@ export function ballastModell(fein = false) {
 
 const grad = (a) => a * Math.PI / 180;
 // ein Schulterstück: Bogen in der x-y-Ebene um die Schulter, a: 0 oben, + nach außen
-function bogen(k, s, f, r, a, o = {}) { const L = o.l || 0.2; k.platte('lack', f, { p: [[-L, r * 0.9, r * 0.88], [-L * 0.5, r, r], [L * 0.5, r, r], [L, r * 0.9, r * 0.88]], a: s > 0 ? a : [-a[1], -a[0]], e: o.e || 0.82, d: o.d || 0.03, nu: 10, innen: true }, o.pos || [0, 0, 0], [-H, 0, 0]); }
+function bogen(k, s, f, r, a, o = {}) { const L = o.l || 0.2; k.platte('lack', f, { p: [[-L, r * 0.9, r * 0.88], [-L * 0.5, r, r], [L * 0.5, r, r], [L, r * 0.9, r * 0.88]], a: s > 0 ? a : [-a[1], -a[0]], e: o.e || 0.7, d: o.d || 0.03, eck: o.eck || 3, innen: true }, o.pos || [0, 0, 0], [-H, 0, 0]); }
 function auf(s, a, r, z = 0) { return [s * Math.sin(grad(a)) * r, Math.cos(grad(a)) * r, z]; }
 
 // Lage auf der gewölbten Schulterplatte: Ort und Drehung für Aufkleber und Schrauben
@@ -139,20 +139,20 @@ function lage(s, a, r, e, z = 0, dreh = 0) {
 }
 function schulterLinks(k) {   // drei überlappende Segmente, Warnstreifen, 09
   k.platte('metall', F.blau, { p: [[-0.2, 0.2, 0.185], [0.2, 0.2, 0.185]], a: [-46, 84], e: 0.85, d: 0.012, nu: 12, innen: true }, undefined, [-H, 0, 0]);
-  bogen(k, 1, F.gelb, 0.232, [70, 116], { l: 0.17, e: 0.9 }); bogen(k, 1, F.gelb, 0.246, [30, 76], { l: 0.19, e: 0.88 }); bogen(k, 1, F.gelb, 0.26, [-42, 36], { l: 0.215, d: 0.036 });
-  for (const z of [-0.215, 0.215]) k.platte('lack', F.blau, { p: [[-0.022, 0.245, 0.245], [0.022, 0.245, 0.245]], a: [-48, 88], e: 0.88, d: 0.03, nu: 14, innen: true }, [0, 0, z], [-H, 0, 0]);
-  for (const [a, z] of [[-32, 0.15], [-32, -0.15], [24, 0.15], [24, -0.15]]) { const [q] = lage(1, a, 0.297, 0.82, z); k.rohr('metall', F.dunkel, 0.026, 0.026, 0.006, q, [0, 0, -grad(a) * 0.9], { n: 16 }); k.rohr('stahl', F.stahl, 0.016, 0.018, 0.014, q, [0, 0, -grad(a) * 0.9], { n: 6 }); }
-  { const [q, w] = lage(1, 4, 0.291, 0.82, -0.02); k.kugel('metall', '#a87314', 0.055, q, [1, 0.8, 0.12], w); }   // Delle, dunkel ausgerieben
-  k.bild('nr09', 0.16, 0.115, ...lage(1, 53, 0.279, 0.88)); k.bild('streifen', 0.3, 0.062, ...lage(1, 90, 0.265, 0.9)); k.bild('naht', 0.3, 0.02, ...lage(1, 33, 0.299, 0.82));
+  bogen(k, 1, F.gelb, 0.232, [70, 116], { l: 0.17, e: 0.8, eck: 2 }); bogen(k, 1, F.gelb, 0.246, [30, 76], { l: 0.19, e: 0.74, eck: 2 }); bogen(k, 1, F.gelb, 0.26, [-42, 36], { l: 0.215, d: 0.038 });
+  for (const z of [-0.215, 0.215]) k.platte('lack', F.blau, { p: [[-0.022, 0.245, 0.245], [0.022, 0.245, 0.245]], a: [-48, 92], e: 0.72, d: 0.034, eck: 6, innen: true }, [0, 0, z], [-H, 0, 0]);
+  for (const [a, z] of [[-32, 0.15], [-32, -0.15], [24, 0.15], [24, -0.15]]) { const [q] = lage(1, a, 0.3, 0.7, z); k.rohr('metall', F.dunkel, 0.026, 0.026, 0.006, q, [0, 0, -grad(a) * 0.9], { n: 16 }); k.rohr('stahl', F.stahl, 0.016, 0.018, 0.014, q, [0, 0, -grad(a) * 0.9], { n: 6 }); }
+  { const [q, w] = lage(1, 4, 0.292, 0.7, -0.02); k.kugel('metall', '#a87314', 0.055, q, [1, 0.8, 0.12], w); }   // Delle, dunkel ausgerieben
+  k.bild('nr09', 0.16, 0.115, ...lage(1, 56, 0.281, 0.74)); k.bild('streifen', 0.3, 0.062, ...lage(1, 90, 0.267, 0.8)); k.bild('naht', 0.3, 0.02, ...lage(1, 31, 0.302, 0.7));
 }
 function schulterRechts(k) {   // kleiner: Lüftung, Warnleuchte, Seilhalter, Flicken
-  bogen(k, -1, F.blau, 0.236, [48, 98], { l: 0.17 }); bogen(k, -1, F.gelb, 0.25, [-40, 54], { l: 0.19, d: 0.034 });
+  bogen(k, -1, F.wagengruen, 0.222, [66, 118], { l: 0.16, eck: 2 }); bogen(k, -1, F.blau, 0.238, [40, 84], { l: 0.175, eck: 2 }); bogen(k, -1, F.gelb, 0.254, [-40, 50], { l: 0.19, d: 0.036 }); k.riffel(0.27, 0.12, [-0.272, 0.02, 0], [0, -H, 0], 7);
   for (let i = 0; i < 5; i++) k.kasten('gummi', F.gummi, 0.014, 0.012, 0.17, 0.004, auf(-1, 6 + i * 8, 0.283, 0.03), [0, 0, grad(6 + i * 8)]);
   k.kasten('stahl', F.stahl, 0.13, 0.014, 0.12, 0.005, auf(-1, -18, 0.29, -0.09), [0, 0.12, grad(-18)]); k.schrauben([[-0.05, 0, -0.045], [0.045, 0, -0.05], [0.05, 0, 0.04], [-0.045, 0, 0.045]].map(([x, , z]) => { const q = auf(-1, -18, 0.3, -0.09 + z); return [q[0] + x, q[1] + x * 0.32, q[2]]; }), [0, 0, 0], 0.011);
   k.rohr('metall', F.dunkel, 0.04, 0.046, 0.03, auf(-1, -14, 0.3, 0.12)); k.kugel('lack', F.orange, 0.034, auf(-1, -14, 0.325, 0.12), [1, 1.2, 1], undefined, { glut: GLUT.warn }); k.ring('stahl', F.stahl, 0.04, 0.006, auf(-1, -14, 0.33, 0.12), [H, 0, 0], { n: 14 });
   for (const z of [-0.12, 0.12]) k.kolben([0.1, 0.1, z], auf(-1, 58, 0.225, z), 0.024);   // freie Aufhängung
   k.ring('stahl', F.stahl, 0.05, 0.012, [-0.262, -0.075, 0.05], [0, H, 0], { n: 16 }); k.ring('stahl', '#8b97a2', 0.062, 0.014, [-0.285, -0.12, 0.05], [0, H, 0.2], { n: 18 }); k.ring('stahl', F.stahl, 0.055, 0.012, [-0.298, -0.125, 0.05], [0, H, 0.5], { n: 18 });
-  k.bild('service', 0.095, 0.04, [-0.265, 0.03, -0.08], [0, -H, 0]);
+  k.bild('service', 0.095, 0.04, [-0.291, 0.02, -0.07], [0, -H, 0]);
 }
 
 function arm(k, s) {
@@ -160,8 +160,8 @@ function arm(k, s) {
   (s > 0 ? schulterLinks : schulterRechts)(k.kind('schulter_' + n, [s * 0.03, -0.01, 0], [0.05, 0, s * -0.12]));
   k.kugel('metall', F.dunkel, 0.15, [0, 0, 0]); for (const q of [-0.5, 0, 0.5]) k.ring('lack', q ? F.blau : F.stahl, 0.15 * Math.cos(q), q ? 0.014 : 0.008, [0, 0.0, Math.sin(q) * 0.15], undefined, { n: 24 }); k.rohr('stahl', F.stahl, 0.055, 0.065, 0.04, [0, 0, 0.145], [H, 0, 0]); k.rohr('metall', F.dunkel, 0.03, 0.03, 0.03, [0, 0, 0.16], [H, 0, 0], { n: 6 }); k.platte('gummi', '#2a303d', { p: [[0, 0.12, 0.12], [-0.12, 0.142, 0.15], [-0.26, 0.13, 0.135], [-0.38, 0.1, 0.1]], a: [0, 360], d: 0.004, nu: 18, nv: 5 });
   for (let i = 0; i < 3; i++) k.ring('gummi', F.gummi, 0.128 - i * 0.008, 0.012, [0, -0.25 - i * 0.04, 0], [H, 0, 0], { n: 20 });
-  k.platte('lack', F.blau, { p: [[-0.06, 0.14, 0.15], [-0.17, 0.16, 0.17], [-0.29, 0.142, 0.148]], a: s > 0 ? [-20, 120] : [-120, 20], e: 0.85, d: 0.024, innen: true }); k.kasten('lack', F.gelb, 0.03, 0.09, 0.12, 0.01, [s * 0.178, -0.18, 0.02]); k.schrauben([[s * 0.03, -0.12, 0.185], [s * 0.03, -0.24, 0.178]]);
-  for (const z of [-0.1, 0.1]) k.kolben([-s * 0.1, -0.06, z * 1.2], [-s * 0.095, -0.37, z], 0.03, 0.5);   // kräftige Hydraulik innen
+  k.platte('lack', F.blau, { p: [[-0.06, 0.14, 0.15], [-0.17, 0.16, 0.17], [-0.29, 0.142, 0.148]], a: s > 0 ? [-20, 120] : [-120, 20], e: 0.7, d: 0.028, eck: 5, innen: true }); k.kasten('lack', F.gelb, 0.03, 0.09, 0.12, 0.01, [s * 0.178, -0.18, 0.02]); k.schrauben([[s * 0.03, -0.12, 0.185], [s * 0.03, -0.24, 0.178]]);
+  for (const z of [-0.1, 0.1]) k.kolben([-s * 0.1, -0.06, z * 1.2], [-s * 0.095, -0.37, z], 0.042, 0.5);   // kräftige Hydraulik innen
   const u = k.kind('unterarm_' + n, [0, -0.42, 0], [-0.62, 0, 0]); u.rohr('metall', F.dunkel, 0.075, 0.075, 0.27, [0, 0, 0], [0, 0, H]); for (const q of [-1, 1]) { u.rohr('stahl', F.stahl, 0.05, 0.056, 0.03, [q * 0.142, 0, 0], [0, 0, -q * H]); u.rohr('lack', F.orange, 0.02, 0.02, 0.034, [q * 0.146, 0, 0], [0, 0, H], { glut: GLUT.immer }); }
   unterarm(u, s, true);
 }
@@ -179,7 +179,7 @@ function rumpf(b) {   // Ursprung Hüfte
   // ---- Becken, Bauch, Wirbelsäule
   b.kasten('lack', F.blau, 0.5, 0.2, 0.38, 0.09, [0, -0.02, 0]); b.platte('lack', F.blau, { p: [[0.04, 0.17, 0.2], [-0.08, 0.15, 0.21], [-0.2, 0.09, 0.17]], a: [-62, 62], e: 0.8, d: 0.028 }); b.kasten('lack', F.gelb, 0.07, 0.05, 0.02, 0.008, [0, -0.09, 0.238], [-0.1, 0, 0]);
   b.platte('gummi', F.gummi, { p: [[0.04, 0.23, 0.19], [0.18, 0.2, 0.175], [0.36, 0.26, 0.21]], a: [0, 360], d: 0.004, nu: 24, nv: 6 }); for (let i = 0; i < 5; i++) b.platte('gummi', '#262c39', { p: [[0.07 + i * 0.055, 0.225, 0.19], [0.1 + i * 0.055, 0.225, 0.19]], a: [0, 360], d: 0.008, nu: 22, nv: 1 });
-  for (let i = 0; i < 3; i++) { const y = 0.105 + i * 0.085; b.platte('lack', i === 1 ? F.blauH : F.blau, { p: [[y - 0.045, 0.22 + i * 0.014, 0.205 + i * 0.012], [y + 0.05, 0.235 + i * 0.018, 0.225 + i * 0.016]], a: [-54 - i * 5, 54 + i * 5], e: 0.8, d: 0.024, nu: 12, innen: true }); b.kasten('metall', F.dunkel, 0.05, 0.03, 0.02, 0.006, [0, y, 0.25 + i * 0.013]); }
+  for (let i = 0; i < 3; i++) { const y = 0.105 + i * 0.085; b.platte('lack', i === 1 ? F.blauH : F.blau, { p: [[y - 0.045, 0.22 + i * 0.014, 0.205 + i * 0.012], [y + 0.05, 0.235 + i * 0.018, 0.225 + i * 0.016]], a: [-54 - i * 5, 54 + i * 5], e: 0.68, d: 0.03, eck: 5, innen: true }); for (const s of [-1, 1]) b.rohr('stahl', F.stahl, 0.013, 0.015, 0.016, [s * 0.12, y, 0.226 + i * 0.012], [H, 0, 0], { n: 6 }); b.kasten('metall', F.dunkel, 0.05, 0.03, 0.02, 0.006, [0, y, 0.25 + i * 0.013]); }
   for (const s of [-1, 1]) {
     for (let i = 0; i < 5; i++) { b.kasten('stahl', i % 2 ? '#7f8a95' : F.stahl, 0.05, 0.042, 0.08, 0.012, [s * (0.228 + i * 0.006), 0.08 + i * 0.056, -0.01]); b.kasten('metall', F.dunkel, 0.03, 0.03, 0.11, 0.008, [s * (0.226 + i * 0.006), 0.108 + i * 0.056, -0.01]); }
     b.kolben([s * 0.215, 0.05, 0.11], [s * 0.27, 0.35, 0.15], 0.021); b.kolben([s * 0.19, 0.05, -0.14], [s * 0.27, 0.36, -0.17], 0.024);
@@ -192,17 +192,18 @@ function rumpf(b) {   // Ursprung Hüfte
   b.kasten('stahl', F.stahl, 0.03, 0.08, 0.014, 0.005, [0.216, -0.08, 0.222], [0, 0.5, -0.1]); b.kasten('stoff', F.papier, 0.045, 0.06, 0.004, 0.001, [0.226, -0.115, 0.23], [0, 0.5, 0.2]);   // Fahrkartenclip
   b.kasten('metall', F.dunkel, 0.04, 0.05, 0.05, 0.01, [-0.285, 0.03, 0.06]); b.rohr('lack', '#c22f2a', 0.013, 0.013, 0.1, [-0.312, -0.015, 0.06], [0.2, 0, -0.15]);   // Notentriegelung
 
+  b.kasten('stoff', '#2b2f3a', 0.02, 0.1, 0.008, 0.003, [0.262, -0.02, 0.15], [0, 1.1, 0]); b.ring('stoff', '#e9ecef', 0.045, 0.011, [0.272, -0.11, 0.15], [0, 1.1, 0], { n: 3, k: 7 });   // Haltegriff aus dem alten Wagen
   // ---- Brustkorb: tief nach vorn und hinten
   b.platte('gummi', F.dunkel, { p: [[0.32, 0.27, 0.22], [0.46, 0.38, 0.3], [0.66, 0.42, 0.31], [0.8, 0.27, 0.22]], a: [0, 360], e: 0.8, d: 0.004, nu: 30, nv: 7 });
   for (const s of [-1, 1]) {
     const a = (x, y) => (s > 0 ? [x, y] : [-y, -x]);
-    b.platte('lack', F.blau, { p: [[0.45, 0.385, 0.325], [0.56, 0.425, 0.375], [0.69, 0.43, 0.352], [0.76, 0.38, 0.29]], a: a(9, 66), e: 0.8, d: 0.036, nu: 12, innen: true });
-    b.platte('lack', F.blauH, { p: [[0.335, 0.31, 0.262], [0.44, 0.385, 0.33]], a: a(8, 60), e: 0.8, d: 0.028, nu: 10, innen: true });
+    b.platte('lack', F.blau, { p: [[0.45, 0.385, 0.325], [0.56, 0.425, 0.375], [0.69, 0.43, 0.352], [0.76, 0.38, 0.29]], a: a(9, 66), e: 0.7, d: 0.04, eck: 4, innen: true });
+    b.platte('lack', F.blauH, { p: [[0.335, 0.31, 0.262], [0.44, 0.385, 0.33]], a: a(8, 60), e: 0.7, d: 0.032, eck: 3, innen: true });
     b.platte('lack', F.gelb, { p: [[0.5, 0.445, 0.33], [0.7, 0.45, 0.33]], a: a(72, 100), e: 0.8, d: 0.026, nu: 5, innen: true });
-    b.platte('lack', F.blau, { p: [[0.36, 0.33, 0.27], [0.56, 0.43, 0.33], [0.76, 0.38, 0.27]], a: a(106, 150), e: 0.8, d: 0.03, nu: 8, innen: true });
+    b.platte('lack', F.blau, { p: [[0.36, 0.33, 0.27], [0.56, 0.43, 0.33], [0.76, 0.38, 0.27]], a: a(106, 150), e: 0.75, d: 0.034, eck: 3, innen: true });
     b.kasten('metall', F.dunkel, 0.16, 0.13, 0.22, 0.03, [s * 0.42, 0.68, 0]); b.rohr('stahl', F.stahl, 0.075, 0.075, 0.12, [s * 0.47, 0.64, 0], [0, 0, H]); b.kasten('stahl', F.stahl, 0.05, 0.2, 0.06, 0.014, [s * 0.35, 0.76, 0.12], [0.35, 0, s * 0.6]);   // Aufhängung der Schultern
     b.schlauch('gummi', F.gummi, 0.032, [[s * 0.1, 0.42, 0.33], [s * 0.21, 0.4, 0.36], [s * 0.36, 0.42, 0.3], [s * 0.44, 0.52, 0.16], [s * 0.4, 0.6, -0.12]], { n: 18, k: 8 }); b.ring('stahl', F.stahl, 0.033, 0.009, [s * 0.21, 0.4, 0.36], [0, H * 0.9, 0], { n: 14 }); b.ring('stahl', F.stahl, 0.033, 0.009, [s * 0.36, 0.42, 0.3], [0, s * 0.9 + H * 0, 0], { n: 14 });
-    b.schrauben([[s * 0.09, 0.72, 0.363], [s * 0.3, 0.72, 0.322]], [H, 0, 0], 0.015); b.kasten('stahl', F.stahl, 0.045, 0.03, 0.03, 0.008, [s * 0.1, 0.375, 0.325]);
+    b.schrauben([[-0.09, 0.735, 0.36], [-0.3, 0.735, 0.31]], [H, 0, 0], 0.015); b.kasten('stahl', F.stahl, 0.045, 0.03, 0.03, 0.008, [s * 0.1, 0.375, 0.325]);
   }
   // Brustbein mit Verschlüssen, orange Zellen
   b.kasten('metall', F.dunkel, 0.09, 0.36, 0.08, 0.02, [0, 0.55, 0.345], [0.02, 0, 0]); b.kasten('stahl', F.stahl, 0.05, 0.3, 0.03, 0.01, [0, 0.56, 0.392]); for (let i = 0; i < 3; i++) b.kasten('lack', F.orange, 0.026, 0.05, 0.016, 0.006, [0, 0.47 + i * 0.085, 0.408], undefined, { glut: GLUT.immer }); b.schrauben([[0, 0.43, 0.41], [0, 0.512, 0.41], [0, 0.597, 0.41], [0, 0.69, 0.41]], undefined, 0.009);
@@ -210,12 +211,13 @@ function rumpf(b) {   // Ursprung Hüfte
   b.kasten('lack', F.gelb, 0.2, 0.05, 0.03, 0.012, [-0.215, 0.7, 0.378], [-0.2, -0.24, 0]); b.dreh('stahl', F.stahl, [[0.052, 0], [0.06, 0.012], [0.054, 0.026], [0.046, 0.022]], [-0.155, 0.6, 0.395], [H - 0.04, 0, 0.14], { n: 24 }); b.bild('uhr', 0.096, 0.096, [-0.157, 0.6, 0.414], [-0.04, -0.16, 0]);
   for (let i = 0; i < 4; i++) b.kasten('gummi', F.gummi, 0.085, 0.012, 0.02, 0.003, [-0.285, 0.63 - i * 0.026, 0.383], [0, -0.42, 0]); b.bild('bahn', 0.15, 0.054, [-0.2, 0.497, 0.422], [0.12, -0.3, 0]);
   // links: Mias Zeichnung unter Schutzglas
-  { const o = b.kind('zeichnung', [0.212, 0.605, 0.4], [-0.05, 0.24, 0.035]); o.kasten('stahl', F.stahl, 0.27, 0.225, 0.022, 0.012, [0, 0, 0]); o.kasten('metall', F.dunkel, 0.235, 0.19, 0.012, 0.005, [0, 0, 0.0075]); o.bild('zeichnung', 0.227, 0.182, [0, 0, 0.0142]); o.schrauben([[-0.123, 0.1, 0.012], [0.123, 0.1, 0.012], [-0.123, -0.1, 0.012], [0.123, -0.1, 0.012]], undefined, 0.012); }
+  { const o = b.kind('zeichnung', [0.232, 0.605, 0.428], [-0.03, 0.27, 0.03]); o.kasten('stahl', F.stahl, 0.385, 0.315, 0.026, 0.012, [0, 0, 0]); o.kasten('metall', F.dunkel, 0.345, 0.275, 0.014, 0.005, [0, 0, 0.009]); o.bild('zeichnung', 0.335, 0.268, [0, 0, 0.0172]);
+    for (const x of [-1, 1]) for (const y of [-1, 1]) { o.kasten('lack', F.gelb, 0.05, 0.05, 0.012, 0.005, [x * 0.172, y * 0.138, 0.012]); o.rohr('stahl', F.stahl, 0.014, 0.016, 0.016, [x * 0.172, y * 0.138, 0.022], [H, 0, 0], { n: 6 }); } for (const x of [-1, 1]) o.kasten('metall', F.dunkel, 0.03, 0.1, 0.09, 0.01, [x * 0.15, 0, -0.045]); }
   // hoher Kragen
   b.platte('lack', F.blau, { p: [[0.73, 0.25, 0.23], [0.84, 0.23, 0.225], [0.92, 0.245, 0.245]], a: [62, 298], e: 0.95, d: 0.03, nu: 22, innen: true }); b.platte('stahl', F.stahl, { p: [[0.75, 0.215, 0.22], [0.8, 0.195, 0.205]], a: [0, 360], d: 0.014, nu: 26, nv: 1 }); for (const s of [-1, 1]) { b.kasten('lack', F.gelb, 0.05, 0.13, 0.05, 0.014, [s * 0.232, 0.845, 0.115], [0.1, s * 0.5, 0]); b.schrauben([[s * 0.244, 0.885, 0.139], [s * 0.244, 0.815, 0.132]], [H, 0, s * -0.5], 0.009); }
 
   // ---- Rücken: ein zusammenhängender Antrieb
-  b.kasten('lack', F.blau, 0.62, 0.5, 0.26, 0.09, [0, 0.5, -0.3]); b.kasten('lack', F.blau, 0.42, 0.34, 0.24, 0.09, [0, 0.72, -0.31]); b.kasten('metall', F.dunkel, 0.2, 0.2, 0.12, 0.03, [0, 0.52, -0.43]);
+  b.kasten('lack', F.blau, 0.62, 0.5, 0.26, 0.05, [0, 0.5, -0.3]); b.kasten('lack', F.blau, 0.42, 0.34, 0.24, 0.09, [0, 0.72, -0.31]); b.kasten('metall', F.dunkel, 0.2, 0.2, 0.12, 0.03, [0, 0.52, -0.43]);
   rotor(b, 'rad_1', 0, 0.79, 0.175, GLUT.antrieb); rotor(b, 'rad_2', 0.205, 0.43, 0.14, GLUT.einschlag); rotor(b, 'rad_3', -0.205, 0.43, 0.14, GLUT.traegheit);
   for (const s of [-1, 1]) {
     b.schlauch('gummi', F.gummi, 0.026, [[s * 0.17, 0.66, -0.46], [s * 0.27, 0.68, -0.47], [s * 0.31, 0.6, -0.45], [s * 0.3, 0.52, -0.42]], { k: 8 }); b.schlauch('gummi', '#3a2418', 0.018, [[s * 0.06, 0.55, -0.5], [s * 0.08, 0.44, -0.52], [s * 0.03, 0.34, -0.48], [s * 0.05, 0.26, -0.42]]);
@@ -229,15 +231,15 @@ function rumpf(b) {   // Ursprung Hüfte
 function bein(k, s) {   // Oberschenkel 0.46, Unterschenkel 0.44, Knöchel über dem Boden 0.16
   const n = s > 0 ? 'l' : 'r', aus = (a, b) => (s > 0 ? [a, b] : [-b, -a]);
   k.kugel('metall', F.dunkel, 0.14, [0, 0, 0]); k.platte('gummi', '#232a38', { p: [[0.03, 0.15, 0.16], [-0.12, 0.178, 0.19], [-0.32, 0.145, 0.155], [-0.46, 0.11, 0.12]], a: [0, 360], d: 0.004, nu: 20, nv: 5 });
-  k.platte('lack', F.blau, { p: [[-0.03, 0.17, 0.185], [-0.16, 0.196, 0.212], [-0.35, 0.165, 0.18]], a: [-52, 52], e: 0.85, d: 0.03, innen: true }); k.platte('lack', s > 0 ? F.gelb : '#e0981a', { p: [[-0.0, 0.185, 0.19], [-0.14, 0.205, 0.21], [-0.27, 0.185, 0.19]], a: aus(62, 122), e: 0.85, d: 0.03, innen: true }); k.platte('lack', F.blauH, { p: [[-0.05, 0.17, 0.185], [-0.18, 0.19, 0.205], [-0.36, 0.155, 0.17]], a: aus(134, 226), e: 0.85, d: 0.026, innen: true });
+  k.platte('lack', F.blau, { p: [[-0.03, 0.17, 0.185], [-0.16, 0.196, 0.212], [-0.35, 0.165, 0.18]], a: [-52, 52], e: 0.66, d: 0.034, eck: 4, innen: true }); k.schrauben([[-0.085, -0.09, 0.222], [0.085, -0.09, 0.222], [-0.075, -0.31, 0.212], [0.075, -0.31, 0.212]], undefined, 0.016); k.platte('lack', s > 0 ? F.gelb : '#e0981a', { p: [[-0.0, 0.185, 0.19], [-0.14, 0.205, 0.21], [-0.27, 0.185, 0.19]], a: aus(62, 122), e: 0.7, d: 0.034, eck: 3, innen: true }); k.platte('lack', s > 0 ? F.blauH : F.wagengruen, { p: [[-0.05, 0.17, 0.185], [-0.18, 0.19, 0.205], [-0.36, 0.155, 0.17]], a: aus(134, 226), eck: 4, e: 0.7, d: 0.026, innen: true });
   k.bild('streifen', 0.19, 0.055, [s * 0.238, -0.14, 0], [0, s * H, 0]); k.kasten('stahl', F.stahl, 0.03, 0.36, 0.05, 0.01, [s * 0.2, -0.27, 0.0], [0, 0, s * -0.12]); k.schlauch('gummi', F.gummi, 0.018, [[s * 0.05, 0.06, -0.15], [s * 0.18, -0.05, -0.19], [s * 0.19, -0.24, -0.16], [s * 0.11, -0.4, -0.12]]);
   k.kolben([-s * 0.09, -0.1, -0.18], [-s * 0.07, -0.44, -0.13], 0.026);
   const u = k.kind('unterschenkel_' + n, [0, -0.46, 0], [0.5, 0, 0]);
   u.rohr('metall', F.dunkel, 0.085, 0.085, 0.27, [0, 0, 0], [0, 0, H]); for (const q of [-1, 1]) { u.rohr('stahl', F.stahl, 0.062, 0.068, 0.03, [q * 0.146, 0, 0], [0, 0, -q * H]); u.rohr('metall', F.dunkel, 0.026, 0.026, 0.036, [q * 0.15, 0, 0], [0, 0, H], { n: 6 }); }
-  u.platte('gummi', F.gummi, { p: [[0.14, 0.125, 0.135], [-0.02, 0.15, 0.16], [-0.14, 0.12, 0.13]], a: [-62, 62], e: 0.85, d: 0.02 }); u.platte('lack', F.gelb, { p: [[0.12, 0.11, 0.155], [0.03, 0.142, 0.192], [-0.08, 0.13, 0.172]], a: [-52, 52], e: 0.85, d: 0.034, innen: true }); u.schrauben([[-0.06, 0.055, 0.218], [0.06, 0.055, 0.218]], undefined, 0.012);
+  u.platte('gummi', F.gummi, { p: [[0.14, 0.125, 0.135], [-0.02, 0.15, 0.16], [-0.14, 0.12, 0.13]], a: [-62, 62], e: 0.85, d: 0.02 }); u.platte('lack', F.gelb, { p: [[0.12, 0.11, 0.155], [0.03, 0.142, 0.192], [-0.08, 0.13, 0.172]], a: [-52, 52], e: 0.7, d: 0.036, eck: 4, innen: true }); u.schrauben([[-0.06, 0.055, 0.218], [0.06, 0.055, 0.218]], undefined, 0.012);
   u.platte('gummi', '#232a38', { p: [[-0.03, 0.11, 0.115], [-0.18, 0.15, 0.165], [-0.42, 0.12, 0.13]], a: [0, 360], d: 0.004, nu: 18, nv: 5 });
-  u.platte('lack', F.blau, { p: [[-0.13, 0.155, 0.17], [-0.24, 0.182, 0.2], [-0.4, 0.17, 0.182]], a: [-58, 58], e: 0.82, d: 0.03, innen: true }); u.platte('lack', F.gelb, { p: [[-0.26, 0.21, 0.225], [-0.38, 0.2, 0.212]], a: [-26, 26], e: 0.82, d: 0.022 }); u.platte('lack', F.blauH, { p: [[-0.12, 0.155, 0.175], [-0.25, 0.18, 0.21], [-0.4, 0.16, 0.18]], a: aus(68, 116), e: 0.85, d: 0.026, innen: true });
-  for (const q of [-1, 1]) u.kolben([q * 0.085, -0.06, -0.15], [q * 0.085, -0.42, -0.165], 0.034, 0.5); for (let i = 0; i < 5; i++) u.kasten('metall', F.dunkel, 0.1, 0.014, 0.06, 0.004, [0, -0.15 - i * 0.032, -0.165]); u.schlauch('gummi', F.gummi, 0.016, [[-s * 0.13, -0.05, -0.08], [-s * 0.2, -0.2, -0.03], [-s * 0.18, -0.36, 0.02], [-s * 0.12, -0.44, 0.06]]);
+  u.platte('lack', F.blau, { p: [[-0.13, 0.155, 0.17], [-0.24, 0.182, 0.2], [-0.4, 0.17, 0.182]], a: [-58, 58], e: 0.66, d: 0.034, eck: 4, innen: true }); if (s > 0) u.riffel(0.17, 0.13, [0, -0.31, 0.238], [0.06, 0, 0], 6); else { u.kasten('lack', F.gelb, 0.18, 0.13, 0.03, 0.01, [0, -0.31, 0.226], [0.06, 0, 0]); u.bild('streifen', 0.16, 0.045, [0, -0.33, 0.2425], [0.06, 0, 0]); }; u.platte('lack', s > 0 ? F.wagenrot : F.blauH, { p: [[-0.12, 0.155, 0.175], [-0.25, 0.18, 0.21], [-0.4, 0.16, 0.18]], a: aus(68, 116), eck: 3, e: 0.7, d: 0.026, innen: true });
+  for (const q of [-1, 1]) u.kolben([q * 0.085, -0.06, -0.15], [q * 0.085, -0.42, -0.165], 0.044, 0.5); for (let i = 0; i < 5; i++) u.kasten('metall', F.dunkel, 0.1, 0.014, 0.06, 0.004, [0, -0.15 - i * 0.032, -0.165]); u.schlauch('gummi', F.gummi, 0.016, [[-s * 0.13, -0.05, -0.08], [-s * 0.2, -0.2, -0.03], [-s * 0.18, -0.36, 0.02], [-s * 0.12, -0.44, 0.06]]);
   // Magnetstiefel
   const f = u.kind('fuss_' + n, [0, -0.44, 0], [-0.27, 0, 0]);
   f.kugel('metall', F.dunkel, 0.115, [0, 0.01, 0]); f.platte('lack', F.blau, { p: [[0.05, 0.15, 0.15, 0.0], [-0.03, 0.165, 0.2, 0.04], [-0.1, 0.17, 0.24, 0.065]], a: [-112, 112], e: 0.72, d: 0.028, nu: 14, innen: true }); f.kasten('gummi', F.gummi, 0.32, 0.05, 0.5, 0.02, [0, -0.098, 0.045]);
