@@ -276,6 +276,16 @@ Grundlage ist Justins Konzept in [hud.md](hud.md). Die Spielregeln sind unverän
 - Offen: Stimmen für die Sätze der neuen Szenen, der letzte Bossangriff auf der persönlichen Comicseite, Szenen 03 bis 05, 07, 08 und die Infinity-Kurzszenen. Bildrate auf echten Geräten nicht gemessen, noch von keinem Menschen angesehen.
 ## Chalk (Prototyp mit vier Zeichnungen)
 
+**Figur V3 · 30.12.2026.** `modelle/chalk.glb` (nah 60.150, fern 13.232 Dreiecke, 30 Knochen), Bewegung `quelle/chalkleben.js`, lädt aus `helden.paket`, wenn Chalk gebraucht wird; bis dahin steht die alte Figur `chalkfigur.js`. Bauweg: `werkzeuge/blender/held_chalk.py` (Schritte im Kopf der Datei). Im Spiel: Nicken zur Musik, Rucksack federt, Blinzeln, breites Grinsen und Scribbler-Wirbel in der Heldenauswahl, Kampfgrinsen.
+
+Offen an der Figur:
+- Zwölf Gesichtsausdrücke sind geformt (`chalk_kopf.MIMIK`), aber nicht in der Datei: Auswahl in `bauen()` erweitern und in `chalkleben.js` ansteuern.
+- Ego-Sicht zeigt noch die alten Hände und den alten Scribbler; Druckmesser und Düse reagieren nicht.
+- Weitere Bewegungen, Shirt-Gesicht und Rucksack reagieren auf Doodle.
+- Dreiecke über dem Budget der Art Bible (Ziel nah 24.000 bis 32.000, fern 3.000 bis 6.000), mehr Detailstufen.
+- Gemeinsamer Charaktershader, HUD-Porträt, Feinheiten an Locken, Lippen, Lidern.
+- Justins Urteil zum Gesicht (Vergleichsbild 3) steht aus. Bildrate auf echter Grafikkarte nie gemessen.
+
 **Stand · 30.12.2026.** Zweck: herausfinden, ob Zeichnen unter Gefechtsstress Spaß macht. Allein spielbar. Zeichenerkennung `quelle/chalkzeichen.js`, Regeln und alle Zahlen `quelle/chalk.js` (`CHALK`), Einbau `chalkspiel.js`, Bild und Anzeige `chalkbild.js`, Figur `chalkfigur.js` (noch ganz im Code; wird neu gebaut, sobald der Standard an Ori steht). Tests: `tests/chalk.test.mjs`, im Browser `node tests/chalk_browser.mjs` (`BILDER=1` legt Bilder ab), Figurenbild `node werkzeuge/chalkbilder.mjs <ziel.png>`.
 
 - Vier Zeichnungen, je eine Aufgabe: Linie = WALL (Deckung), Kreis = BUBBLE (Schutz), Dreieck = BOUNCE (Bewegung), Stern = POP (Falle). Beliebig viele, solange Farbe da ist (Justin, 30.12.); Tasten dafür gibt es nicht mehr, nur Zeichnen. Beim Malen und bei den ersten zwei Malen steht da, was die Zeichnung bewirkt; ein Kreidekreis zeigt die Reichweite der Falle.
@@ -291,6 +301,12 @@ Grundlage ist Justins Konzept in [hud.md](hud.md). Die Spielregeln sind unverän
 - Eigene Startwerte (nicht aus der Vorgabe) sind in `CHALK` mit „eigen“ markiert, vor allem Reichweiten, Schaden beim Tod Markierter und Schaden des Radierers an Schilden.
 - Offen: Pfeil, Kreuz, Spirale, Rechteck, Mission „Out of Line“, Heldenkombinationen, Slide an Wänden, Ton anhören, Balance, Bildrate auf echter Grafikkarte, Malen auf einem echten Handy.
 ## Ori (Justins Konzept vom 30.12.2026, Bild `doku/bilder/helden/ori-konzept.jpg`)
+
+**Zweiter Art-Pass (Justin, 30.12., 13:58 Ortszeit), Stand:** Mantel aus einzeln gesetzten Falzen, Gesicht, Haare, Gürtel, Handschuhe, Hose, Stiefel, Ego-Hände, Stand- und Kampfpose, Kranich Sen, Menüszene.
+- Bauweg für andere Figuren (`werkzeuge/blender/`): 1. `ori_leib.py` formt den CC0-Körper über Zielpunkte (Kiefer, Kinn, Brauen, kleine Asymmetrien). 2. `ori_mantel.py`: Klasse `Papier`; jedes Stoffstück ist eine Liste von Eckpunkten und Dreiecken, daraus entstehen ein feines Netz mit weichen Knicken und mit `duenn()` ein leichtes Spielnetz derselben Falze (nie dünne Schalen automatisch ausdünnen, sie zerreißen). 3. `held_back.py` backt fein auf leicht. 4. `ori_malen.py` malt Licht und Material in die Farbtextur; `felder()` kennt je Bildpunkt Faltfeld, Berg- und Talfalte, dadurch bekommen Kanten Licht und Täler Lavendel. 5. `held_skelett.py` setzt Knochen und Gewichte.
+- `held_ori_hand.py`: Ego-Hände mit fünf Haltungen; Platten, Nieten, Riemen (rechts) und Stoffbinden (links) sind eigene Teile, Farbe liegt in den Ecken. Ohne eigene Normalen je Haltung, sonst reißt der erste Download das Budget von 15 MB (jetzt 14,9 MB).
+- `quelle/orifigur.js`: Standpose, `kampf` (0..1) für die Kampfpose, Füße stehen über die Knöchelhöhe auf dem Boden, `_sen` (sitzt, neigt den Kopf, fliegt bei Tempo neben ihm her, `schreck()` versteckt ihn hinter dem Kragen). `quelle/orifaltung.js`: Ablauf im Menü (Hand, Blatt, Kranich, Runde, Schulter; jeder zweite Durchgang ein anderes Tier).
+- Offen: Mantel hat noch mehr kleine Falten als das Konzept, Rücken: ein roter Zacken sticht durch eine helle Bahn und der Übergang an der Taille steht ab, Schritt der Hose wirkt in der Kampfpose wie ein Rock, Hände am Ärmelsaum aus nächster Nähe, Landen/Nachladen/wenig Leben an der Figur, Verwandlung zur Ultimate, `schreck()` wird bisher nur vom Blitz im Menü ausgelöst, Bildrate auf echtem Rechner und Handy ungeprüft, Drache und übrige Fähigkeiten (nur Planung).
 
 **Umgesetzter Stand · 30.12.2026.** Allein spielbar mit allen Fähigkeiten (`?stadt=brooklyn&held=ori` oder Heldenwahl). Regeln und alle Zahlen in `quelle/ori.js` (`ORI`), Einbau `orispiel.js`, Bild `oribild.js`, gefaltete Formen und Stoffe `oripapier.js`. Tests: `tests/ori.test.mjs`, im Browser `node tests/ori_browser.mjs` (`BILDER=1` legt Bilder ab). Figur und Hände: `werkzeuge/blender/held_ori.py`, `held_ori_hand.py`; Körper aus MakeHuman-Daten (CC0), Pfad über `KOERPER_DATEN`.
 

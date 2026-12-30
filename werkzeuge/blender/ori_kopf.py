@@ -38,14 +38,14 @@ def straehne(pts, br, dick_, mitte, *a, n=34, m=18, leicht=(13, 8), **k):
 
 def _straehne(pts, br, dick_, mitte, mat='haar', n=34, m=18, rillen=3, dreh=0., kn='kopf', bud=170, name='haar', saat=0):
     """Eine geformte Strähne: breites, gewölbtes Band mit Rillen, das zur Spitze ausläuft. br/dick_: Verlauf, mitte: Punkt, von dem die Oberseite wegzeigt."""
-    p = kurve3(pts, n); b = np.maximum(kurve3([[x] for x in br], n)[:, 0], .0002); d = np.maximum(kurve3([[x] for x in np.broadcast_to(dick_, (len(br),))], n)[:, 0], .0002) * np.minimum(1, b / max(br) * 1.6); t = norm(np.gradient(p, axis=0)); X = []; g = np.random.default_rng(saat); ph = g.random(4) * 6
+    p = kurve3(pts, n); b = np.maximum(kurve3([[x] for x in br], n)[:, 0], .0002); d = np.maximum(kurve3([[x] for x in np.broadcast_to(dick_, (len(br),))], n)[:, 0], .0002) * np.minimum(1, b / max(br) * 1.6); t = norm(np.gradient(p, axis=0)); X = []; g = np.random.default_rng(saat); ph = g.random(4) * 6; grat = (.12 + .22 * g.random()) * (1 if g.random() < .5 else -1)
     N = p - np.asarray(mitte); N = norm(N - t * (N * t).sum(1, keepdims=True))
     for _ in range(3): N[1:-1] = norm(N[:-2] + N[1:-1] * 2 + N[2:]); N = norm(N - t * (N * t).sum(1, keepdims=True))
     B = np.cross(t, N)
     for i in range(n):
         u = i / (n - 1); w0 = dreh * u
         for j in range(m):
-            w = 2 * np.pi * j / m; x, y = np.cos(w), np.sin(w); ri = 1 + (rillen > 0) * (.20 * np.cos(rillen * np.pi * x + ph[0] + 1.2 * np.sin(3 * u + ph[1])) + .09 * np.cos(2.3 * rillen * np.pi * x + ph[2])) * (y > 0) * abs(y); q = x * b[i]; h = np.sign(y) * abs(y) ** 1.25 * d[i] * ri * (1 if y > 0 else .45); e = B[i] * np.cos(w0) + N[i] * np.sin(w0); f = N[i] * np.cos(w0) - B[i] * np.sin(w0); X.append(p[i] + e * q + f * (h - d[i] * .35 * (x * x)))
+            w = 2 * np.pi * j / m; x, y = np.cos(w), np.sin(w); ri = 1 + (rillen > 0) * (.20 * np.cos(rillen * np.pi * x + ph[0] + 1.2 * np.sin(3 * u + ph[1])) + .09 * np.cos(2.3 * rillen * np.pi * x + ph[2])) * (y > 0) * abs(y); q = x * b[i]; gr = 1 - abs(x - grat) / (1 + grat * np.sign(grat - x)); h = (np.sign(y) * (.30 * abs(y) ** 1.25 + .85 * max(gr, 0)) * d[i] * ri) if y > 0 else -abs(y) ** 1.25 * d[i] * .40; e = B[i] * np.cos(w0) + N[i] * np.sin(w0); f = N[i] * np.cos(w0) - B[i] * np.sin(w0); X.append(p[i] + e * q + f * (h - d[i] * .35 * (x * x)))
     T = [x for i in range(n - 1) for j in range(m) for x in ((i * m + j, i * m + (j + 1) % m, i * m + m + (j + 1) % m), (i * m + j, i * m + m + (j + 1) % m, i * m + m + j))]; T += [x for j in range(1, m - 1) for x in ((0, j + 1, j), ((n - 1) * m, (n - 1) * m + j, (n - 1) * m + j + 1))]
     X, T = np.array(X), np.array(T); c = X[T].mean(1); 
     if (np.cross(X[T[:, 1]] - X[T[:, 0]], X[T[:, 2]] - X[T[:, 0]]) * (c - p[np.minimum(T[:, 0] // m, n - 1)])).sum() < 0: T = T[:, ::-1]
@@ -60,10 +60,10 @@ def haare(S):
         w = np.arccos(np.clip(r0 @ r1, -1, 1))
         for t in (.18, .40, .62, .82):
             r = norm(r0 * np.sin((1 - t) * w) + r1 * np.sin(t * w) + A(biege * np.sin(np.pi * t), 0, .10 * np.sin(np.pi * t) * (abs(a) > 60) * -1)); x = S.b.ray_cast(Vector(c + r * .4), Vector(-r)); pts.append(np.array(x[0]) + r * (an + voll * np.sin(np.pi * min(1, t * 1.15)) ** .7))
-        L.append(straehne([*pts, zi], [br * .62, br * .95, br, br * .9, br * .62, br * .35], d, c, mat, rillen=3, saat=int(abs(a) * 10 + h0) + (a < 0)))
-    # Deckhaar: wenige große, bewusst geformte Gruppen, straff nach hinten
-    for a, h, v, b in ((-66, 27, .012, .030), (-40, 40, .024, .032), (-12, 46, .030, .032), (16, 46, .029, .032), (43, 39, .020, .031), (67, 27, .010, .028)): zug(a, h, 0, b, .019, voll=v, biege=g.normal() * .05, an=.006)
-    for a, h, v in ((-26, 52, .038), (2, 55, .041), (30, 50, .034)): zug(a, h, 0, .020, .017, voll=v, biege=g.normal() * .10, an=.012)
+        L.append(straehne([*pts, zi], [br * .16, br * .80, br, br * .9, br * .62, br * .35], [d * .25, d * .8, d, d, d * .8, d * .6], c, mat, rillen=2, saat=int(abs(a) * 10 + h0) + (a < 0)))
+    # Deckhaar: große und kleine Gruppen im Wechsel, spitz am Ansatz, straff nach hinten
+    for a, h, v, b, d in ((-68, 25, .010, .024, .015), (-52, 33, .020, .030, .021), (-31, 43, .026, .021, .018), (-14, 45, .034, .031, .023), (4, 48, .029, .018, .017), (17, 45, .035, .029, .023), (33, 41, .024, .019, .016), (47, 37, .022, .029, .020), (64, 28, .010, .023, .015)): zug(a, h, 0, b, d, voll=v, biege=g.normal() * .06, an=.006)
+    for a, h, v, b in ((-40, 50, .038, .014), (-22, 56, .047, .021), (-4, 58, .043, .013), (10, 54, .050, .019), (28, 52, .040, .012), (42, 47, .033, .014)): zug(a, h, 0, b, .017, voll=v, biege=g.normal() * .14, an=.012)
     for s in (-1, 1):
         for a, h, v, b in ((84, 15, .008, .026), (107, 13, .008, .027), (130, -8, .009, .028)): zug(s * a, h, 0, b, .014, voll=v, biege=s * g.normal() * .03, an=.002)
     for a, h, v, b in ((153, -26, .009, .028), (180, -29, .010, .029), (-153, -26, .009, .028)): zug(a, h, 0, b, .014, voll=v, an=.002)
@@ -77,12 +77,23 @@ def haare(S):
     # Vorn: große, geschwungene weiße Strähne (sein Erkennungszeichen), dahinter dunkle Spitzen, die nach rechts ausschwingen
     e = S.e; X = lambda x, y, z: A(x, e[1] + y, e[2] + z); o = S.oben - e[2]
     def frei(pts, br, mat='haar', d=.012, sa=0, bud=240, mi=None): L.append(straehne(pts, br, d, c if mi is None else mi, mat, kn='locke', bud=bud, saat=sa, leicht=(20, 10), rillen=2))
-    frei([X(.012, .030, o - .004), X(.010, -.014, o + .018), X(-.014, -.046, o + .016), X(-.046, -.054, o - .012), X(-.066, -.044, .050), X(-.066, -.038, .020), X(-.074, -.034, -.010), X(-.092, -.032, -.034), X(-.106, -.032, -.044)], [.010, .015, .019, .019, .016, .012, .009, .005, .0003], 'weisshaar', .012, 1, 420)
-    frei([X(.000, .040, o - .004), X(-.016, -.002, o + .020), X(-.050, -.030, o + .008), X(-.084, -.026, .064), X(-.100, -.018, .040), X(-.118, -.016, .024), X(-.142, -.016, .022)], [.010, .016, .020, .017, .012, .007, .0003], 'haar', .011, 2, 300)
-    frei([X(-.006, .050, o + .000), X(-.034, .014, o + .020), X(-.074, -.004, .092), X(-.102, .002, .052), X(-.118, .008, .016), X(-.140, .010, -.006)], [.012, .022, .023, .018, .010, .0003], 'haar', .013, 4, 300)
-    frei([X(-.020, .056, o - .004), X(-.058, .028, o + .006), X(-.086, .018, .060), X(-.098, .016, .020), X(-.104, .014, -.014), X(-.126, .012, -.036)], [.012, .021, .021, .017, .010, .0003], 'haar', .012, 5, 280)
-    frei([X(-.034, .060, o - .010), X(-.068, .036, .076), X(-.082, .026, .030), X(-.083, .020, -.016), X(-.080, .014, -.044), X(-.090, .010, -.066)], [.010, .016, .016, .013, .007, .0003], 'haar', .010, 6, 240)
-    frei([X(.052, .058, o - .014), X(.074, .030, .080), X(.084, .020, .052), X(.090, .014, .030), X(.104, .010, .016)], [.010, .014, .012, .007, .0003], 'haar', .010, 8, 200)
+    # weiß: eine Hauptsträhne, zwei Begleiter, zwei feine Spitzen
+    frei([X(.014, .070, o - .012), X(.014, .010, o + .014), X(.006, -.024, o + .020), X(-.012, -.046, o + .017), X(-.044, -.056, o - .010), X(-.064, -.046, .052), X(-.064, -.040, .022), X(-.072, -.036, -.008), X(-.090, -.034, -.034), X(-.108, -.036, -.050)], [.002, .008, .0125, .0160, .0165, .0145, .0115, .0085, .0045, .0002], 'weisshaar', .012, 1, 420)
+    frei([X(.024, .066, o - .014), X(.028, .000, o + .010), X(.006, -.050, o + .008), X(-.022, -.062, o - .016), X(-.040, -.056, .044), X(-.043, -.050, .022), X(-.054, -.047, .004)], [.002, .007, .0085, .0080, .0060, .0035, .0002], 'weisshaar', .007, 21, 220)
+    frei([X(.006, .072, o - .010), X(-.004, -.002, o + .025), X(-.032, -.034, o + .021), X(-.066, -.040, .080), X(-.086, -.030, .054), X(-.096, -.026, .028), X(-.116, -.026, .008), X(-.136, -.030, .004)], [.002, .008, .0110, .0105, .0085, .0060, .0030, .0002], 'weisshaar', .008, 22, 260)
+    frei([X(-.050, -.056, .066), X(-.056, -.052, .034), X(-.058, -.048, .006), X(-.066, -.048, -.024), X(-.064, -.050, -.052)], [.001, .0036, .0040, .0028, .0002], 'weisshaar', .004, 23, 90); frei([X(-.002, -.020, o + .026), X(-.024, -.048, o + .030), X(-.054, -.060, o + .018), X(-.082, -.056, .078)], [.001, .0036, .0034, .0002], 'weisshaar', .004, 24, 90)
+    # dunkel: ungleich lange, kantige Spitzen
+    frei([X(.000, .044, o - .004), X(-.018, .002, o + .022), X(-.052, -.026, o + .010), X(-.086, -.022, .066), X(-.102, -.014, .042), X(-.122, -.012, .028), X(-.152, -.014, .032)], [.004, .014, .019, .016, .011, .006, .0002], 'haar', .013, 2, 300)
+    frei([X(-.006, .052, o - .002), X(-.034, .016, o + .022), X(-.074, -.002, .094), X(-.102, .002, .056), X(-.114, .006, .020), X(-.132, .006, -.008), X(-.146, .000, -.018)], [.004, .018, .022, .017, .011, .005, .0002], 'haar', .015, 4, 300)
+    frei([X(-.020, .058, o - .006), X(-.058, .030, o + .006), X(-.086, .018, .060), X(-.096, .014, .020), X(-.100, .008, -.018), X(-.118, .002, -.044)], [.004, .017, .019, .015, .009, .0002], 'haar', .014, 5, 280)
+    frei([X(-.034, .062, o - .012), X(-.070, .036, .076), X(-.084, .024, .030), X(-.083, .016, -.016), X(-.079, .008, -.052), X(-.090, .000, -.080)], [.003, .012, .013, .010, .0055, .0002], 'haar', .011, 6, 240)
+    frei([X(-.060, .040, .098), X(-.094, .030, .070), X(-.116, .032, .052), X(-.140, .040, .050)], [.003, .011, .0075, .0002], 'haar', .009, 25, 120)
+    frei([X(.052, .058, o - .014), X(.074, .028, .080), X(.084, .016, .052), X(.090, .008, .030), X(.108, .000, .014)], [.003, .012, .011, .0065, .0002], 'haar', .011, 8, 200)
+    frei([X(.058, .064, o - .020), X(.082, .044, .070), X(.096, .038, .046), X(.118, .040, .034)], [.003, .010, .0075, .0002], 'haar', .009, 26, 120); frei([X(.040, .040, o - .004), X(.060, .012, .096), X(.070, -.002, .072), X(.072, -.008, .044), X(.082, -.014, .022)], [.002, .0075, .0065, .0040, .0002], 'haar', .007, 27, 120)
+    # lockere Strähnen an Nacken und Hinterkopf, abstehende Spitzen am Oberkopf
+    for i, (a, h, l, dr) in enumerate(((132, -14, .046, .5), (152, -30, .060, .2), (171, -34, .048, -.3), (-168, -33, .066, .35), (-148, -29, .044, -.2), (-128, -12, .058, -.5), (112, 4, .036, .4), (-110, 6, .040, -.4))):
+        p0 = S.p(a, h + 22, .004); p1 = S.p(a, h + 6, .010); q_ = S.ri(a, 0); se = np.cross(q_, A(0, 0, 1)); frei([p0, p1, p1 + q_ * l * .20 - A(0, 0, l * .45) + se * dr * l * .15, p1 + q_ * l * .55 - A(0, 0, l * .80) + se * dr * l * .55], [.004, .0095, .0065, .0002], 'haar', .008, 60 + i, 100)
+    for i, (a, h, l) in enumerate(((-150, 62, .055), (165, 70, .045), (120, 60, .050), (-105, 58, .040))): p0 = S.p(a, h, .020); r_ = S.ri(a, h - 25); frei([p0, p0 + r_ * l * .35 + A(0, .010, .006), p0 + r_ * l * .75 + A(0, .022, .012), p0 + r_ * l + A(0, .040, .006)], [.002, .0055, .0035, .0002], 'haar', .005, 70 + i, 80)
     for s in (-1, 1): frei([X(s * .074, .034, .026), X(s * .080, .024, .000), X(s * .080, .018, -.026), X(s * .074, .012, -.052)], [.010, .011, .008, .0003], 'haar', .006, 9 + s, 110)
     for t in L:
         t.P = S.welt(t.P)

@@ -38,7 +38,8 @@ const KARTEN = [
   [/intel.*uhd|iris|hd graphics [56]\d\d\b/i, 'niedrig'],
   [/intel/i, 'kartoffel'],                                    // HD 2000 bis 5500 und "HD Graphics" ohne Nummer
   [/geforce (gt |mx ?|[4-9]\d\dm)/i, 'niedrig'],
-  [/geforce|nvidia|quadro|rtx|radeon.{0,8}(rx|pro)|apple/i, 'hoch'],
+  [/geforce|nvidia|quadro|rtx|radeon.{0,8}(rx|pro)/i, 'hoch'],
+  [/apple/i, 'mittel'],                                       // gemessen auf einem M3 Pro (30.12.2026): Hoch 43 bis 56 FPS, Mittel 84 bis 114
   [/radeon.*(vega|graphics)/i, 'mittel'],
 ];
 export function startStufe({ handy = false, kerne = 0, speicher = 0, karte = '', probeMs = 0 } = {}) {
