@@ -285,7 +285,7 @@ async function start() {
 
   // Was gerade läuft: 'menue', 'frei', 'wellen' oder 'kampagne'
   const lauf = { art: 'menue', pause: false, pauseSeit: 0, tot: 0, wellen: null, punkte: 0, roboter: 0, kampagne: null, marke: null, siegUhr: 0 };
-  const spiel = { scene, kamera, bild, himmel, wetter, luft, blaster, schuss, klang, spieler, verkehr, fuhrpark, raum, W, M, T, eingabe, gefecht, anzeige, lauf, zeit, stufe, uhr: 0, modelle: { stadt: mStadt, autos: mAutos, kampf: mKampf } };
+  const spiel = { scene, kamera, bild, himmel, wetter, luft, blaster, schuss, klang, spieler, verkehr, fuhrpark, raum, W, M, T, eingabe, gefecht, anzeige, lauf, zeit, stufe, uhr: 0, riss, modelle: { stadt: mStadt, autos: mAutos, kampf: mKampf, leute: mLeute, helden: mHelden, axt: mAxt } };
   const adern = aetherAdern(schuss.halter);
   spiel.leit = leit; spiel.lauf = lauf; spiel.gefuehl = gefuehl; window.__spiel = spiel;
   const kraefteC = { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, bild2, schuss, raum, lauf, blaster, faeuste, blitzK, handy };
