@@ -4,6 +4,7 @@ import { wendeHeld, zurueck as heldZurueck } from './infinity_helden.js';
 import { realitaet } from './infinitybau.js';
 // Heldenstadt – Start, die Modi (Menü, Kampagne, Wellen, freies Erkunden) und die Hauptschleife.
 import * as THREE from 'three';
+import { Offenbild } from './offenbild.js';
 import { zufall } from './zufall.js';
 import { baueTexturen } from './texturen.js';
 import { baueMaterial, G, WIND } from './material.js';
@@ -292,6 +293,7 @@ async function start() {
   const wetter = new Wetter(zufall(Date.now() % 100000));
   if (url.get('wetter')) { wetter.erzwinge(url.get('wetter')); if (url.get('wetter') === 'regen') { wetter.regen = wetter.ziel; wetter.nass = 1; } wetter.rest = 1e9; }
   const luft = new Luft(scene, W.lichter, { viele: S.luft, staub: S.partikel * 0.5 });
+  const weg = { g: new THREE.Group(), t: 0, still: 9, stand: 0, ziel: 'null', boden: () => spieler.k.y }; scene.add(weg.g);
   const leit = new Leitlicht(scene, W.lichter || [], naechstesZiel);   // lantern guidance to the next target
 
   const eingabe = new Eingabe(canvas);
@@ -2359,6 +2361,12 @@ async function start() {
       anzeige.lage(nd, spiel.lage); if (eingabe.feuer) anzeige.ruhe.regung();
       // lantern guidance: only on the way, not while robots are close
       leit.schritt(dt, k, lauf.art === 'kampagne' && !!lauf.marke && nd > 30 && spiel.zeit !== 'dunkel' && spiel.zeit !== 'stromlos');   // no lantern guidance while the power is out
+      // missions on the small map: the same beam and golden cracks as in the open world (N shows the cracks again)
+      if (lauf.art !== 'offen') {
+        weg.t += dt; const frei = document.documentElement.dataset.sicht !== 'voll', z = frei && lauf.art === 'kampagne' && !film && !regie.an ? lauf.marke : null, neu = '' + z !== weg.ziel, los = Math.hypot(spieler.vx, spieler.vz) > 1;
+        weg.still = los ? 0 : weg.still + dt; if (neu || eingabe.war('wo') || (los && weg.stand > 3)) weg.zeig = true; weg.stand = weg.still; weg.ziel = '' + z;
+        Offenbild.prototype.fuehrung.call(weg, k, z, weg.zeig, (a, b) => raum.sicht(a[0], k.y + 0.5, a[2], b[0], k.y + 0.5, b[2])); weg.zeig = false;
+      } else weg.g.visible = false;
       anzeige.leben(held);
       anzeige.gegnerBalken(schlacht.gegner, kamera, _bv);
       if (istFunke && bildNr % 4 === 0) {

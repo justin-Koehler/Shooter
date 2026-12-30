@@ -28,6 +28,9 @@ const FIGUREN = {
   ballast_kampf: { id: 'ballast', dreh: -0.6, hoch: 0.6, blick: 1.15, weit: 4.3, fov: 42, pose: { rumpf: [0.2, -0.3, 0], arm_r: [-1.5, 0.1, -0.1], unterarm_r: [0.35, 0, 0], arm_l: [0.45, 0, 0.3], unterarm_l: [-1.0, 0, 0], bein_l: [-0.35, 0, 0.1], bein_r: [0.3, 0, -0.1] } },
   patch_sprung: { id: 'patch', dreh: 0.2, kipp: [-0.1, 0.28], hoch: 0.2, blick: 0.62, weit: 2.1, fov: 42, gesicht: 'sterne', pose: { bein_l: [-1.1, 0, 0.3], bein_r: [-0.5, 0, -0.35], arm_l: [0, 0, 2.5], arm_r: [-1.3, 0, -0.2], kopf: [0.1, 0, -0.1] } },
   // difficulty cards (Justin, 30 Dec: doku/schwierigkeit.md)
+  // upgrade cards (werkzeuge/infinitykarten.py): both hands on the rifle, aiming
+  funke_ziel: { id: 'funke', dreh: 1.25, hoch: 0.9, blick: 1.15, weit: 3.2, fov: 40, pose: { waffe: [1.2, 0, 0], arm_r: [-0.5, 0, 0], unterarm_r: [-0.9, 0, 0], arm_l: [-1.2, -0.5, 0], unterarm_l: [-0.4, 0, 0] } },
+  funke_zielsprung: { id: 'funke', dreh: 0.9, kipp: [0.1, -0.2], hoch: 0.4, blick: 0.95, weit: 3.3, fov: 44, pose: { waffe: [1.2, 0, 0], arm_r: [-0.5, 0, 0], unterarm_r: [-0.9, 0, 0], arm_l: [-1.2, -0.5, 0], unterarm_l: [-0.4, 0, 0], bein_l: [-1.25, 0, 0.12], bein_r: [0.85, 0, -0.1], unterschenkel_l: [1.2, 0, 0], unterschenkel_r: [0.9, 0, 0] } },
   funke_morgen: { id: 'funke', dreh: -0.42, hoch: 0.5, blick: 1.05, weit: 3.0, fov: 40, pose: { rumpf: [-0.03, 0.06, 0.02], kopf: [-0.12, -0.35, 0.02], bein_l: [-0.08, 0, 0.09], bein_r: [0.06, 0, -0.09] } },
   funke_axt: { id: 'funke', axt: { p: [0.075, -0.44, 0.09], r: [2.25, 0.35, -0.45], an: 'arm_l' }, dreh: 0.35, hoch: 0.35, blick: 1.05, weit: 3.3, fov: 44, pose: { rumpf: [0.1, 0.45, 0], kopf: [-0.05, -0.3, 0], arm_r: [-0.1, 0, -0.1], arm_l: [-0.4, 0.3, 0], bein_l: [-0.5, 0, 0.14], bein_r: [0.42, 0, -0.14] } },
   trooper_feind: { gegner: 'trooper', dreh: -1.0, hoch: 0.9, blick: 1.0, weit: 3.6, fov: 42 }, hound_feind: { gegner: 'hound', dreh: 1.0, hoch: 0.5, blick: 0.6, weit: 3.2, fov: 42 },
