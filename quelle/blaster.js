@@ -37,6 +37,8 @@ export class Blaster {
   }
 
   lade(dauer = this.ladezeit) { this.rest = this.dauer = dauer; }
+  // Abbrechen erlaubt: ab hier sitzt das neue Magazin schon, der Rest ist nur noch Handgriff
+  abbrechen() { if (!this.laedt || this.fortschritt < 0.72) return false; this.rest = 0; this.magazin = this.groesse; this.warte = 0; return true; }
   // 0 = lädt nicht, sonst bis 1
   get fortschritt() { return this.laedt ? 1 - this.rest / this.dauer + 0.001 : 0; }
 }

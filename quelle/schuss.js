@@ -140,13 +140,13 @@ const _glutA = new THREE.Color(0.32, 0.1, 0.02), _glutB = new THREE.Color(6.5, 2
 const _glutBlech = new THREE.Color(1.6, 0.42, 0.08), _glutBlechW = new THREE.Color(2.2, 1.6, 0.9);
 const _r0 = V(0, 0, 0);
 // Axtlagen vor der Kamera: [x, y, z, drehen x, y, z], je Schwung Ausholen, Treffer, Ausschwingen
-const SCHULTER = [0.5, 0.18, -0.3, 1.1, 0, -0.7], _p = [0, 0, 0, 0, 0, 0];
+const SCHULTER = [0.5, 0.18, -0.3, 1.1, 0, -0.7], _p = [0, 0, 0, 0, 0, 0];   // y dreht die Schneide um den Stiel in Schlagrichtung
 const HIEBE = {
-  seite: [[0.5, -0.28, -0.55, -0.25, 0, -1.05], [0.06, -0.34, -0.72, -1.25, 0, 0.25], [-0.34, -0.42, -0.6, -0.9, 0, 1.5]],
-  rueck: [[-0.3, -0.36, -0.58, -0.5, 0, 1.25], [0.08, -0.34, -0.72, -1.25, 0, -0.1], [0.5, -0.36, -0.6, -0.9, 0, -1.4]],
-  oben: [[0.24, -0.12, -0.55, 0.55, 0, -0.2], [0.1, -0.36, -0.72, -1.15, 0, 0.05], [0.04, -0.66, -0.66, -1.75, 0, 0.12]],
-  sprung: [[0.2, -0.02, -0.52, 0.75, 0, -0.1], [0.08, -0.38, -0.74, -1.25, 0, 0.05], [0.04, -0.7, -0.68, -1.85, 0, 0.1]],
-  rutsch: [[0.54, -0.44, -0.55, -0.7, 0, -1.4], [0, -0.5, -0.74, -1.4, 0, 0.1], [-0.5, -0.46, -0.6, -1.0, 0, 1.6]],
+  seite: [[0.4, -0.3, -0.58, -0.15, 1.2, -0.6], [0.12, -0.3, -0.7, -0.85, 1.3, 0.3], [-0.2, -0.34, -0.6, -0.6, 1.3, 1.0]],
+  rueck: [[-0.18, -0.32, -0.58, -0.25, -1.2, 0.85], [0.12, -0.3, -0.7, -0.85, -1.3, -0.1], [0.4, -0.34, -0.6, -0.6, -1.3, -0.9]],
+  oben: [[0.24, -0.42, -0.66, 0.02, 0.35, -0.12], [0.12, -0.28, -0.7, -0.95, 0.15, 0.05], [0.07, -0.46, -0.66, -1.4, 0.1, 0.1]],
+  sprung: [[0.2, -0.38, -0.66, 0.08, 0.35, -0.08], [0.1, -0.3, -0.72, -1.05, 0.15, 0.05], [0.05, -0.5, -0.68, -1.5, 0.1, 0.1]],
+  rutsch: [[0.42, -0.4, -0.58, -0.5, 1.3, -0.95], [0.08, -0.4, -0.72, -1.1, 1.4, 0.2], [-0.32, -0.4, -0.62, -0.9, 1.4, 1.15]],
 };
 const _zGlut = new THREE.Color(0xff6a14), _zGold = new THREE.Color(0xffd27a);
 const _glutGelb = new THREE.Color(1.0, 0.78, 0.28), _glutMisch = new THREE.Color();
@@ -447,6 +447,7 @@ export class Schuss {
   // the Blender axe (modelle/axt.glb) replaces the stand-in: handle along the hand, blade forward
   setzeAxtModell(o) {
     if (!this.axt) return;
+    this.axt.rotation.order = 'XZY';
     while (this.axt.children.length) this.axt.remove(this.axt.children[0]);
     const w = new THREE.Group(); o.rotation.x = Math.PI / 2; w.rotation.y = Math.PI; w.add(o); this.axt.add(w);   // glTF: handle along −z → up, blade forward
     // the glowing axe (29 Dec): the head's own materials, so the rifle's heat can make them glow
@@ -486,7 +487,7 @@ export class Schuss {
     else if (s < 0.08) misch(P[0], P[1], Math.min(1, s / 0.08) ** 2);
     else if (s < 0.2) misch(P[1], P[2], 1 - (1 - (s - 0.08) / 0.12) ** 2);
     else misch(P[2], SCHULTER, weich((s - 0.2) / 0.14));
-    if (!s && f > 0) { const z = Math.sin(this.zeit * 47) * 0.004 * f; L[0] += z; L[1] += 0.05 * f + z; L[3] += 0.25 * f; }
+    if (!s && f > 0) { const z = Math.sin(this.zeit * 47) * 0.004 * f; L[0] += z; L[1] += 0.05 * f + z; L[3] += 0.12 * f; }
     this.axt.visible = this.gelenk.visible = true; this.beiseiteZiel = 1;
     this.axt.position.set(L[0], L[1], L[2]); this.axt.rotation.set(L[3], L[4], L[5]);
   }
@@ -521,6 +522,7 @@ export class Schuss {
   }
   sieg() { this.siegUhr = 1; }
   // F: er betrachtet das Gewehr von beiden Seiten; selten sieht er stattdessen ins Magazin, wirft die Münze oder lässt das Gewehr kreisen
+  ruhe() { this.schau = null; }
   inspiziere(nr = Math.random()) { if (!this.schau) this.schau = { t: 0, art: nr < 0.7 ? 'seiten' : nr < 0.8 ? 'magazin' : nr < 0.9 ? 'muenze' : 'kreis' }; }
   // Warten: nach ein paar ruhigen Sekunden prüft er das Magazin oder wirft eine Münze. Jede Eingabe bricht ab
   warten(dt, ruhig) {
@@ -604,10 +606,10 @@ export class Schuss {
       R.z + F.z.x + lp * 0.04 - hb * 0.12);
     this.beiseite += (this.beiseiteZiel - this.beiseite) * Math.min(1, 18 * dt); this.beiseiteZiel = 0; if (this.beiseite < 0.002) this.beiseite = 0;
     const bs = this.beiseite, st = spieler.stuetz || 0, rl = Math.sin((spieler.rolle || 0) * Math.PI);
-    const da = Math.abs(this.dreh); G.position.x -= da * 0.1; G.position.y += da * 0.07; G.position.z -= da * 0.04;
+    const da = Math.abs(this.dreh); G.position.x -= da * 0.1; G.position.y += da * 0.07; G.position.z -= da * 0.1;
     G.position.x -= bs * 0.34; G.position.y -= bs * 0.16 + st * 0.05 + rl * 0.25; G.position.z += bs * 0.06;
     if (st > 0.01 && this.handL && !laedt) this.handL.position.set(-0.2 * st, -0.07 * st, 0.1 * st);   // eine Hand stützt sich ab
-    G.rotation.set(dreher + atem * 0.012 + this.pruef * 0.22 + 0.05 * (1 - zf) + F.nick.x + lp * 0.3 + s.y * 0.6 - this.renn * 0.25 - hb * 0.3 + bs * 0.35 + rl * 0.7, this.DREH * (1 - zf) + s.x * 0.8 + this.renn * 0.3 + hb * 0.6 - lp * 0.12 + F.gier.x - this.pruef * 0.2 + this.dreh * 0.75 + bs * 0.5, F.roll.x + this.dreh * 0.35 + bs * 0.55 + st * 0.3 + S * 0.09 - this.pruef * 0.35 - lp * 0.38 - (spieler.slide ? 0.16 : 0) + Math.sin(ph) * 0.02 * gang * ruhig + hb * 0.9);
+    G.rotation.set(dreher + atem * 0.012 + this.pruef * 0.22 + 0.05 * (1 - zf) + F.nick.x + lp * 0.3 + s.y * 0.6 - this.renn * 0.25 - hb * 0.3 + bs * 0.35 + rl * 0.7, this.DREH * (1 - zf) + s.x * 0.8 + this.renn * 0.3 + hb * 0.6 - lp * 0.12 + F.gier.x - this.pruef * 0.2 + this.dreh * (this.dreh > 0 ? 0.6 : 0.4) + bs * 0.5, F.roll.x + this.dreh * (this.dreh > 0 ? -0.35 : 0.8) + bs * 0.55 + st * 0.3 + S * 0.09 - this.pruef * 0.35 - lp * 0.38 - (spieler.slide ? 0.16 : 0) + Math.sin(ph) * 0.02 * gang * ruhig + hb * 0.9);
     this.oeffnen(dt, kick);
 
     // Mündungsblitz

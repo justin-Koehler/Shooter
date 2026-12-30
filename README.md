@@ -48,7 +48,10 @@ Die lokale Testinstallation kann die Lockdatei verändern. Vor einem Commit prü
 | Schießen / Zielen (Axt: schwerer Schlag) | Linke / rechte Maustaste |
 | Powerslide / springen (Rennen geht von selbst) | Shift / Leertaste |
 | Powerslide, im Axtduell Seitschritt | C |
-| Gewehr / Axt / Halligan | 1 / 2 / V |
+| Gewehr / Axtduell | 1 / 2 |
+| Axtschlag (dreimal: Kombo; im Sprung und im Slide eigene Schläge) / Schmelzschlag | V / V halten |
+| Axt werfen (bringt die Druckflasche zur Explosion) | Zielen + V |
+| Waffe ansehen | F |
 | Nachladen (heiß: Hitze ablassen) / Druckflasche | R / E |
 | White Heat (sechs Zellen voll) / Karte | Q / M |
 | Funk weiter / Pause | Enter / Esc oder P |

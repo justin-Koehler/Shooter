@@ -164,7 +164,7 @@ export class Eingabe {
   }
   _halt(aktion) { const c = this.belegung[aktion]; return this.tasten.has(c) || (c === 'ShiftLeft' && this.tasten.has('ShiftRight') && !Object.values(this.belegung).includes('ShiftRight')); }
   // gehalten? (Knopf oder Taste einer Aktion)
-  haelt(name) { return this.hiebId != null || (name === 'nahkampf' && (this.padHieb || this._halt('nahkampf'))); }
+  haelt(name) { if (name !== 'nahkampf') return this._halt(name); return this.hiebId != null || (name === 'nahkampf' && (this.padHieb || this._halt('nahkampf'))); }
   hoch() { return this._halt('sprung') || this.hochTouch || this.padHoch; }
   runter() { return ['KeyC', 'ControlLeft'].some((c) => this.tasten.has(c) && !this._aktionVon(c)); }
 }
