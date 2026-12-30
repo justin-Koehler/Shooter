@@ -181,6 +181,12 @@ export function gesetzWahl(r, stufen, n = 3, held = 'funke') {
 
 // Funke's numbers for this run. T: { FUNKE, AXT } already at their permanent values (fertigkeiten.js wende() puts them
 // back first), blaster and spieler with their values from before the run in basis.
+// Die Grundwerte von Funke und Axt, einmal beim Start gemerkt: die Funktion stellt sie vor jedem neuen Kartenstand wieder her.
+export function grundwerte(...tabellen) {
+  const alt = structuredClone(tabellen);
+  const zurueck = (T, B) => { for (const k of Object.keys(B)) { if (B[k] && typeof B[k] === 'object') zurueck(T[k], B[k]); else T[k] = B[k]; } };
+  return () => tabellen.forEach((T, i) => zurueck(T, alt[i]));
+}
 export const merkeBasis = ({ blaster: b, spieler: s }) => ({ blaster: { groesse: b.groesse, takt: b.takt, ladezeit: b.ladezeit }, spieler: { laufTempo: s.laufTempo, rennTempo: s.rennTempo } });
 export function wendeKarten(B, { FUNKE: F, AXT: A, blaster, spieler }, basis) {
   const b = basis.blaster, s = basis.spieler;

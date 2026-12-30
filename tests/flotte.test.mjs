@@ -3,7 +3,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { Flotte, skyhookGeo } from '../quelle/flotte.js';
-import { MISSIONEN } from '../quelle/kampagne_daten.js';
 
 test('a fleet of 40 ships and 20 drones is five draw calls', () => {
   const kinder = [], f = new Flotte({ add: (m) => kinder.push(m) });
@@ -22,12 +21,3 @@ test('a Skyhook with its robots stays light (low poly, far away)', () => {
   assert.ok(g.attributes.color && k.attributes.color);
 });
 
-test('mission 1: many Skyhooks with escort drones, the flak brings down two ships before "Two down", more after, and many drones', () => {
-  const M = MISSIONEN.find((m) => m.id === 'blech'), alle = M.schritte.flatMap((s) => s.ereignis || []);
-  const inv = alle.find((e) => e.was === 'invasion'), flak = alle.find((e) => e.was === 'flak');
-  assert.ok(inv.n >= 30 && inv.begleit >= 12);
-  // Funke's "Two down" comes about 8 s in (after Benno's and Mara's lines): exactly two have fallen by then, two more later
-  assert.equal(flak.zeiten.filter((t) => t < 7.5).length, 2, 'the radio says "Two down"');
-  assert.ok(flak.zeiten.length >= 4 && flak.zeiten.every((t, i) => !i || t > flak.zeiten[i - 1]));
-  assert.ok(flak.drohnen >= 4 && flak.drohnen < inv.begleit);
-});

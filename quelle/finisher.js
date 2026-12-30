@@ -3,8 +3,6 @@
 export const FINISHER = { anteil: 0.25, weit: 4.5, kegel: 0.9, zeitlupe: 0.9 };
 const SPRUCH = {
   funke: ['Axe. Right through the core.', 'Lights out.', 'Back to scrap.'],
-  granit: ['Stay down.', 'Rubble.', 'That was a wall once.'],
-  volta: ['Grounded.', 'Short circuit.', 'Feel that?'],
 };
 export const angeschlagen = (g) => g.leben > 0 && !g.boss && g.art !== 'koloss' && g.zustand !== 'landet' && g.leben <= (g.max || g.a.leben) * FINISHER.anteil;
 // the nearest finishable robot in front of the hero: k = { x, z }, gier = look direction (camera: forward is −sin, −cos)
