@@ -276,8 +276,6 @@ Gegner haben lesbare Silhouetten, Signale und klare Rollen. Jeder neue Typ ersch
 
 Trooper, Bulwark und Hound sind die erste Testgruppe. Engineer und Drifter kommen nach bestandenen Grundtests hinzu. Für den Auftakt genügt eine Variante pro Rolle mit unterschiedlichen sichtbaren Ausstattungen. Die alten Stahllegions-Roboter bleiben als Platzhalter und Vergleich erhalten. Ein neuer Name allein ersetzt keine lesbare Silhouette.
 
-**Stand der Umsetzung.** Die fünf Rollen, Goliath, dazu Marksman, Breacher, Commander, Warden, Crawler, Splinter und Screamer sind im Spiel und im Menüpunkt „AEGIS Trial“ nacheinander spielbar. „AEGIS Patrol“ zeigt den Gegner-Direktor in drei Runden. AEGIS teilt Sichtungen, der Commander reagiert auf das Verhalten des Spielers, sein Tod bringt die Gruppe durcheinander, Soldaten zeigen Überraschung und Angst (`quelle/absprache.js`, `quelle/direktor.js`). Geprüft mit Regeltests und automatischen Durchläufen im Browser ohne Konsolenfehler, mit automatisch geheiltem Spieler und abgeschaltetem Bild. Offen: Test durch Menschen, Bildrate auf echten Geräten, Schwierigkeit (alle Werte sind Startwerte), Brooklyn-Karte, Anzeige für Koop-Gäste, Einbau in Lockdown.
-
 ### Goliath · Drei Phasen für den ersten Boss
 
 1. **Sperre.** Der Mech bewacht das Depot. Ein breites Bodensignal kündigt den Stoß an, eine rote Linie markiert die Schussrichtung. Zwei Säulen geben Deckung. Die erste Phase lehrt das Timing.
@@ -311,58 +309,7 @@ Ein Durchlauf startet mit einer Kennung und einem Zufallsseed. Gleiches Seed und
 
 Die folgenden Zahlen sind Startwerte für Spieltests. Boni werden mit einer Obergrenze und eindeutiger Reihenfolge berechnet. Ein Angebot enthält mindestens eine für den Helden nutzbare Wahl. Nicht verfügbare Fähigkeiten und inkompatible Kombinationen ausschließen. Jede Karte zeigt Wirkung, Stapelgrenze und bereits gewählte Stufen. Nach Auswahl auf dem Wirt genau einmal anwenden. Ein erneuter Verbindungsversuch darf keinen zweiten Bonus erzeugen.
 
-### Umgesetzter Stand · 30.12.2026
-
-Infinity ist im Hauptmenü und über `?modus=infinity` spielbar, vorerst solo mit Funke auf dem Platz. Justin hat Ricochet durch den überarbeiteten Funke ersetzt und Ballast und Patch zurückgestellt. Die 30 Karten sind deshalb für Funke oder allgemein nutzbar. Die ursprünglichen Karten der drei Helden stehen weiter unten als Vorlage.
-
-- **Regeln** in `quelle/infinity.js`, **Karten** in `quelle/infinity_karten.js`, **Verdrahtung** in `quelle/infinityspiel.js` auf Basis von PlatzLauf. Die Platzwellen bleiben unverändert spielbar.
-- **Aufgaben.** Räumen, Funkfeuer zerstören, Zone halten, Kopfgeld, ab Ebene 6 auch Landungsangriff und Schwarm. Zwischen zwei Bossen kommen vier verschiedene Aufgaben. Ebene 5, 15, … bringt den Iron Warden, Ebene 10, 20, … den Koloss. Ab Ebene 6 fällt manchmal der Strom aus.
-- **Auswahl.** Drei Karten aus möglichst verschiedenen Gruppen. Das Spiel wartet ohne Frist. Sind weniger als drei Karten übrig, füllen einmalige Vorräte auf (Heilung, Punkte, Extraleben). Diese zählen nicht zu den 30.
-- **Ausstieg** nach jedem Boss, auch nach dem Miniboss, vor der Kartenwahl. Er bringt 10 % der Punkte je besiegtem Boss, höchstens 100 %. Wer fällt, bekommt keinen Bonus.
-- **Niederschlag.** Jeder Lauf startet mit einem Extraleben, höchstens zwei sind möglich. Karten bleiben beim Aufstehen erhalten.
-- **Seed.** Er steht am Ende des Laufs und lässt sich mit `&seed=123` wiederholen. Aufgaben und Angebote sind dann gleich, die Landeplätze der Gegner nicht.
-- **Rechnung.** Stufen einer Karte werden addiert, danach begrenzt die Tabelle GRENZE die Summe. Feste Fertigkeiten gelten zuerst, Karten darüber. Karten erreichen den Spielstand nie, ein Lauf gibt keine festen Fertigkeitspunkte. Gespeichert werden nur Rekorde (Ebene, Punkte, Bosse, Läufe, Ausstiege).
-
-| Gruppe | Karte | Wirkung je Stufe | Stufen |
-|---|---|---|---|
-| Gewehr | Oiled Bolt | 12 % schneller nachladen (R1) | 2 |
-| Gewehr | Big Magazine | Sechs zusätzliche Patronen (R2) | 2 |
-| Gewehr | Hot Rounds | 12 % mehr Gewehrschaden | 3 |
-| Gewehr | Rapid Cycle | 10 % höhere Feuerrate | 2 |
-| Gewehr | Last Rounds | Die letzten sechs Patronen treffen 40 % härter | 1 |
-| Gewehr | Precision Cell | Drei Präzisionstreffer füllen eine Glutzelle, einmal je Magazin (R9) | 1 |
-| Gewehr | Rebound | Abpraller behalten 75 statt 60 % Schaden (R3) | 1 |
-| Gewehr | Second Angle | Ein zusätzlicher Abpraller (R4) | 1 |
-| Hitze | Ember Core | Treffer erhitzen 20 % schneller | 2 |
-| Hitze | Long Burn | White Heat dauert 2 s länger (R10) | 2 |
-| Hitze | Long Flame | Flamme reicht 2 m weiter, 12 % mehr Schaden | 2 |
-| Hitze | Pressure Valve | Ablassen trifft 25 % härter | 2 |
-| Hitze | Backdraft | Nach dem Ablassen bleiben zwei Hitzestufen | 1 |
-| Flasche | Spare Tank | Eine zusätzliche Druckflasche (statt R6) | 1 |
-| Flasche | Cluster Tank | Drei kleinere Explosionen rundherum (statt R8) | 1 |
-| Flasche | Overpressure | Explosion 15 % weiter | 2 |
-| Flasche | Rocket Valve | Abgeschlagene Flasche trifft unterwegs doppelt | 1 |
-| Axt | Sharp Edge | 15 % mehr Axtschaden | 3 |
-| Axt | Glowing Edge | Axt glüht 6 s länger | 2 |
-| Axt | Quick Swing | Leichte Schläge 12 % schneller | 2 |
-| Axt | Wide Arc | Schwerer Schlag reicht 0,8 m weiter | 2 |
-| Axt | Harvest | Kills mit der Axt heilen 12 | 2 |
-| Slide | Fire Trail | Die Feuerspur eines heißen Slides brennt 2 s länger und 50 % heißer (statt R5) | 1 |
-| Slide | Momentum | Der erste Treffer im Slide bringt die nächste Ladung 1 s früher (R7) | 1 |
-| Held | Plating | 10 % weniger Schaden | 3 |
-| Held | Thick Coat | 45 mehr maximale Gesundheit | 3 |
-| Held | Light Boots | 7 % schneller | 2 |
-| Held | Leech | Jeder Kill heilt 4 | 2 |
-| Held | Chain | Kombo hält 1 s länger | 2 |
-| Held | Scavenger | Mehr Herzen und Power-ups | 2 |
-
-Die Karten bauen auf dem überarbeiteten Funke auf (Abpraller, Powerslide, sechs Glutzellen).
-
-**Geprüft.** Regeltests in `tests/infinity.test.mjs`. `node tests/infinity_spiel.mjs [Seed] [Ebenen]` spielt das echte Spiel im Browser ohne Bild mit einem Automaten durch. Die Seeds 7, 11 und 42 liefen je 21 Ebenen mit vier Bossen ohne Fehler und ohne Blockade. Der Automat wurde dabei bei niedriger Gesundheit geheilt, das prüft also den Ablauf und nicht die Schwierigkeit.
-
-**Offen.** Alle Zahlen sind Startwerte ohne menschlichen Spieltest. Es fehlen Goliath und die neuen Gegnerrollen, die Brooklyn-Karte, die übrigen Ereignisse, Göttliche Gesetze, Opfergaben und Koop. Infinity startet nicht, solange eine Koop-Verbindung offen ist.
-
-### Ricochet · Zehn Karten (Vorlage)
+### Ricochet · Zehn Karten
 
 | Nr. | Name | Wirkung und Grenze |
 |---|---|---|
@@ -377,7 +324,7 @@ Die Karten bauen auf dem überarbeiteten Funke auf (Abpraller, Powerslide, sechs
 | R9 | Präzisionszelle | Präzisionstreffer laden eine Sonderzelle nach drei Treffern, maximal einmal je Salve. |
 | R10 | Dauerfeuer | Bulletstorm dauert zwei Sekunden länger, maximal zweimal. |
 
-### Ballast · Zehn Karten (zurückgestellt)
+### Ballast · Zehn Karten
 
 | Nr. | Name | Wirkung und Grenze |
 |---|---|---|
@@ -392,7 +339,7 @@ Die Karten bauen auf dem überarbeiteten Funke auf (Abpraller, Powerslide, sechs
 | B9 | Schutzkern | Ein geblockter Treffer verlängert den Schild kurz, höchstens einmal pro Schild. |
 | B10 | Entgleisung | Wandkontakt während des Awakenings erneuert einen kleinen Teil der Dauer, insgesamt höchstens vier Zusatzsekunden. |
 
-### Patch · Zehn Karten (zurückgestellt)
+### Patch · Zehn Karten
 
 | Nr. | Name | Wirkung und Grenze |
 |---|---|---|
