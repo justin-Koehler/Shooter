@@ -27,10 +27,11 @@ export class Goliath {
   // o: { name, titel, arena, wartet, r, spieler (1–3), rueckzug: [x, z], ausgang: [x, z] }
   constructor(g, schlacht, o = {}) {
     this.g = g; this.s = schlacht; this.r = o.r || Math.random; this.o = o;
-    this.name = o.name || 'Goliath'; this.titel = o.titel || 'AEGIS siege mech';
+    this.name = o.name || 'Goliath'; this.titel = o.titel || 'AEGIS Siege Platform 01';
     this.arena = o.arena || null; this.post = { x: g.k.x, z: g.k.z };
     this.phase = 1; this.haltung = 0; this.haltungMax = 100; this.zuletzt = 0; this.seitTreffer = 9;   // haltung = heat (the bar under the boss's life)
     this.wellen = []; this.angriff = null; this.naechster = 1.5; this.letzte = null; this.gang = 0;
+    this.grenzen = [GOLIATH.phase2, GOLIATH.phase3];   // where the phases end (boss display)
     this.teile = { schild: GOLIATH.schild, antrieb: GOLIATH.antrieb, kuehlung: GOLIATH.kuehlung };
     this.ausgang = o.ausgang ? { x: o.ausgang[0], z: o.ausgang[1] } : null;
     this.sprueche = { phase: { 2: 'Goliath runs hot – every attack heats it up', 3: 'Goliath falls back and blocks the exit' }, taumelt: 'COOLING OPEN – hit the glowing vents!' };

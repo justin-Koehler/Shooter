@@ -9,6 +9,7 @@ export class Blaster {
     this.warte = 0;         // Zeit bis zum nächsten Schuss
     this.rest = 0;          // verbleibende Ladezeit
     this.streuung = 0;      // Halbwinkel in Bogenmaß
+    this.klick = false; this._abzug = false;   // leer abgedrückt (ohne Selbstnachladen)
   }
 
   get laedt() { return this.rest > 0; }
@@ -16,6 +17,8 @@ export class Blaster {
   // Liefert, wie viele Schüsse in dieser Runde fallen.
   schritt(dt, abzug, nachladen) {
     this.streuung = Math.max(0, this.streuung - dt * 0.045);
+    this.klick = !Blaster.selbst && abzug && !this._abzug && this.magazin === 0 && this.rest <= 0;
+    this._abzug = abzug;
     if (this.rest > 0) {
       this.rest -= dt;
       if (this.rest <= 0) { this.rest = 0; this.magazin = this.groesse; this.warte = 0; }
@@ -29,7 +32,7 @@ export class Blaster {
       this.warte += this.takt;
       this.streuung = Math.min(0.032, this.streuung + 0.0075);
     }
-    if (this.magazin === 0) this.lade();
+    if (this.magazin === 0 && Blaster.selbst) this.lade();
     return n;
   }
 
@@ -37,3 +40,4 @@ export class Blaster {
   // 0 = lädt nicht, sonst bis 1
   get fortschritt() { return this.laedt ? 1 - this.rest / this.dauer + 0.001 : 0; }
 }
+Blaster.selbst = true;   // Einstellung: leeres Magazin lädt von selbst

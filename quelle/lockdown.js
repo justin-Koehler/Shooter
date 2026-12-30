@@ -71,7 +71,7 @@ export const LOCKDOWN = {
     { typ: 'funk', wer: 'ballast', text: 'Gate is shut, they are safe. There is a way down for you too: the bus depot. South side of the plaza.', ziel: 'Get ready' },
     { typ: 'sicher' },
     // 6 · Goliath: saved right before the boss
-    { typ: 'boss', art: 'goliath', ort: [36.5, 34.4], post: [41, 38.5], radius: 21, name: 'Goliath', titel: 'AEGIS siege mech', rueckzug: [37, 40.4], ausgang: [50, 47.6], gegner: {}, text: 'Goliath blocks the depot',
+    { typ: 'boss', art: 'goliath', ort: [36.5, 34.4], post: [41, 38.5], radius: 21, name: 'Goliath', titel: 'AEGIS Siege Platform 01', rueckzug: [37, 40.4], ausgang: [50, 47.6], gegner: {}, text: 'Goliath blocks the depot',
       tipp: 'Every attack heats it up. When it is hot, its vents open for five seconds: that is your moment.',
       dabei: [{ wer: 'voss', text: 'Last chance, Keller. Goliath has the depot. It does not refuse orders.' }] },
     { typ: 'geh', ort: [43, 58], radius: 5, text: 'Get into the depot', dabei: [{ wer: 'funke', text: 'Chief? Your robot needs a mechanic.' }] },
