@@ -179,10 +179,10 @@ vec3 dLeucht = vec3( 0.0 );
 `;
 const FARBE = `
 {
-  float art = vArt.x, w = vArt.y, id = vFalz.z; vec2 p = vFalz.xy KOPFMASS; bool hinten = ! gl_FrontFacing; if ( fract( vFalz.z * 13.7 ) > smoothstep( 2.6, 8.0, length( vViewPosition ) ) + 0.001 ) discard;
+  float art = vArt.x, w = vArt.y, id = vFalz.z; vec2 p = vFalz.xy KOPFMASS; bool hinten = ! gl_FrontFacing; if ( fract( vFalz.z * 13.7 ) > smoothstep( 2.6, 8.0, length( vViewPosition ) - ( vArt.x > 5.5 && vArt.x < 6.5 ? 5.0 : 0.0 ) ) + 0.001 ) discard;
   float gold = uGold * ( 0.1 + 0.62 * exp( -pow( ( vLage - uWelle ) * 0.4, 2.0 ) ) ); vec3 f = vDC; float hell = dot( f, vec3( 0.33 ) ), weite = length( vViewPosition ), fern = smoothstep( 14.0, 40.0, weite );
   if ( art > 6.5 && art < 7.5 ) { float gl = uAuge; if ( w > 1.5 ) { f = vec3( 0.35, 0.02, 0.01 ); dLeucht = vec3( 0.75, 0.0, 0.0 ) * gl; } else { dLeucht = mix( vec3( 1.2, 0.36, 0.02 ), vec3( 1.5, 0.8, 0.1 ), w ) * gl; } }
-  else if ( art > 5.5 && art < 6.5 ) { float n = dN( vec2( p.x * 3.0, p.y * 3.0 - uT * 2.6 ) + id * 7.0 ) , a = dN( p * 9.0 + vec2( uT * 1.7, 0.0 ) ); f = mix( vec3( 0.2, 0.02, 0.03 ), vec3( 0.9, 0.42, 0.08 ), n ); dLeucht = mix( vec3( 0.5, 0.05, 0.02 ), vec3( 1.7, 0.8, 0.17 ), smoothstep( 0.35, 0.85, n * 0.7 + a * 0.4 ) ) * ( uGlut * KERN + gold * 2.0 ); }
+  else if ( art > 5.5 && art < 6.5 ) { float n = dN( vec2( p.x * 3.0, p.y * 3.0 - uT * 2.6 ) + id * 7.0 ) , a = dN( p * 9.0 + vec2( uT * 1.7, 0.0 ) ); f = mix( vec3( 0.16, 0.012, 0.022 ), vec3( 0.62, 0.22, 0.04 ), n * n ); dLeucht = mix( vec3( 0.5, 0.05, 0.02 ), vec3( 1.7, 0.8, 0.17 ), smoothstep( 0.35, 0.85, n * 0.7 + a * 0.4 ) ) * ( uGlut * KERN + gold * 2.0 ); }
   else {
     bool haut = art < 1.5 || art < 3.5; if ( hinten && ( art > 0.5 && art < 2.5 || art > 4.5 ) ) f = mix( mix( vec3( 0.2, 0.012, 0.022 ), vec3( 0.6, 0.04, 0.03 ), w * 1.6 ), f, art < 2.5 && art > 1.5 ? smoothstep( 0.42, 0.66, w ) : 0.12 );   // Papierrückseite weinrot
     // Papierfasern, trockener Pinsel
@@ -210,7 +210,7 @@ function drachenStoff(U, leib) {
   const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, flatShading: true, roughness: 0.82, metalness: 0 }); m.defines = { ...m.defines, COMIC_FIGUR: 1, ...(leib ? { LEIB: 1 } : {}) };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 color;' + ECKE).replace('#include <begin_vertex>', 'vec3 transformed = stelleDrache( faltDrache( position ) ); vKante = kante; vFalz = falz; vArt = vec3( gelenk.w, zug ); vDC = color;\n#ifdef LEIB\nvLage = gelenk.z;\n#else\nvLage = 0.0;\n#endif\n');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FARBKOPF).replace('#include <color_fragment>', FARBE.replaceAll('KOPFMASS', leib ? '' : '* 3.0').replace('KERN', leib ? '0.45' : '1.2')).replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += dLeucht;').replace('#include <tonemapping_fragment>', TINTE + '#include <tonemapping_fragment>');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FARBKOPF).replace('#include <color_fragment>', FARBE.replaceAll('KOPFMASS', leib ? '' : '* 3.0').replace('KERN', leib ? '0.26' : '1.2')).replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += dLeucht;').replace('#include <tonemapping_fragment>', TINTE + '#include <tonemapping_fragment>');
   };
   m.customProgramCacheKey = () => 'senbazuru' + leib; return m;
 }

@@ -28,4 +28,4 @@ for (let i = 0; i < +bis; i++) {
     await s.screenshot({ path: path.join(ord, `aussen_${nr}.jpg`), type: 'jpeg', quality: 93, timeout: 180000 }); await s.evaluate(() => { document.getElementById('hud').style.opacity = ''; });
   }
 }
-console.log(JSON.stringify({ sekunden: (Date.now() - anf) / 1000 | 0, fehler: [...fehler], info: await s.evaluate(() => ({ aufrufe: __spiel.bild.r.info.render.calls })) })); await b.close(); srv.close();
+console.log(JSON.stringify({ sekunden: (Date.now() - anf) / 1000 | 0, fehler: [...fehler], stufe: Z.STUFE || 'hoch', kosten: await s.evaluate(() => { const S = __spiel, r = S.bild.r, U = S.heldenspiel.aktiv.ansicht.ulti; if (!U || !U.D.G.visible) return null; const m = () => { r.info.autoReset = false; r.info.reset(); __zeichne.call(S.bild, 0.01); r.info.autoReset = true; return [r.info.render.calls, r.info.render.triangles]; }; const mit = m(); const K = S.heldenspiel.aktiv.ansicht.kraniche; for (const o of [U.D.G, U.linien, U.binden, K]) o.visible = false; const ohne = m(); K.visible = true; return { mit, ohne, figur: U.D.dreiecke, kraniche: K.count }; }) })); await b.close(); srv.close();
