@@ -1,10 +1,9 @@
-// Kleiner Baukasten für Figuren ganz im Code: Kästen, Rohre, Kugeln je Materialart sammeln, mit gemalten Eckfarben (chalkfigur.js)
+// Einfacher Baukasten für Figuren aus dem Code (Chalk): sammelt Formen je Material und fasst sie zu einem Teil zusammen.
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-const F = { blau: '#2b3f66', blauD: '#1b2742', gelb: '#f7b51d', gelbD: '#c98a12', stahl: '#8d97a3', dunkel: '#23272f', gummi: '#16181d', chrom: '#cfd6dd', orange: '#ff7a1f', glut: '#ffb050',
-  haut: '#b97a55', bart: '#1c1715', grau: '#5a5552', papier: '#f6f0df', rosa: '#ff7fb4', rot: '#ff3b30', creme: '#e9dfc9', weiss: '#ffffff' };
+const F = { dunkel: '#23272f', chrom: '#cfd6dd' };
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color();
 
 export class Bau {

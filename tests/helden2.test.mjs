@@ -9,7 +9,7 @@ const raum = { bewege(k, dx, dz) { k.x += dx; k.z += dz; }, sicht: () => true, s
 const zufall = () => { let s = 7; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; };
 
 test('jeder wählbare Held mit Fähigkeiten-Leiste und Superkraft', () => {
-  assert.deepEqual(HELDEN_LISTE, ['funke', 'ballast', 'patch', 'ori', 'chalk']);
+  assert.deepEqual(HELDEN_LISTE, ['funke', 'ballast', 'patch', 'chalk', 'ori']);
   for (const id of HELDEN_LISTE) {
     const h = HELDEN[id];
     for (const f of ['name', 'titel', 'farbe', 'leben', 'ruestung', 'lauf', 'renn', 'waffe', 'text', 'werte', 'tasten', 'chips', 'super']) assert.ok(h[f] !== undefined, `${id}.${f}`);

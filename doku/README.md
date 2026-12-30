@@ -17,6 +17,7 @@
 | [Offene Welt](offene-welt.md) | Justins Semi-Open-World Brooklyn: fünf Viertel, Feuerwache 9, Ereignisse, Stabilität, vier Modi |
 | [Fahrplan](fahrplan.md) | Reihenfolge, Prüfungen und Fortschrittsfelder |
 | [Zerstörbare Umgebung](zerstoerung.md) | Was vor Station 9 kaputtgeht, Dateien, Kosten, Offenes |
+| [PANTHEON SYNERGY](synergy.md) | Justins Konzept: wie jeder Held die Stadt benutzt, Kombinationen, gemeinsame Ultimates, Feuerwache, Dialoge, Regel für neue Helden |
 | [Technischer Plan](plan.md) | Module, Zustände, Daten und technische Abnahme |
 | [Gestaltung](entwurf.md) | Bildsprache, Stadt und Spielgefühl |
 | [Modelle](modelle.md) | Blender- und GLB-Konventionen |

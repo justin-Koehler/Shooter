@@ -52,7 +52,7 @@ test('the ultimate is a line with one part per cell, wheel or mech part', () => 
   assert.deepEqual(['funke', 'ballast', 'patch'].map(teileFuer), [6, 3, 3]);
   assert.deepEqual(fuellungen(3.5 / 6, 6), [1, 1, 1, 0.5, 0, 0]);
 });
-test('every ability of the five heroes has a sign, every hero a weapon drawing', () => {
+test('every ability of the trio has a sign, every hero a weapon drawing', () => {
   for (const h of Object.values(TRIO)) { assert.ok(WAFFENBILD[h.id] || h.waffenbild, h.id); for (const c of h.chips) assert.ok(SYMBOL[c.symbol] || /^<svg/.test(c.symbol), h.id + ' ' + c.symbol); }
   for (const g of ['medi', 'buddy', 'bumper', 'dome']) assert.ok(SYMBOL[g], g);
 });
