@@ -193,6 +193,7 @@ function sternNetz(R, r, dick, ringe = 9, seg = 80) {
 const grins = () => tex('grins', () => { const [c, x] = leinwand(1024, 512); for (let z = 0; z < 2; z++) { x.save(); x.beginPath(); x.rect(z * 512, 0, 512, 512); x.clip(); x.translate(z * 512, 0); saat = 27 + z * 9; for (let i = 0; i < 26; i++) zug(x, [[60 + i * 16, 360 + zz(20)], [30 + i * 16, 440 + zz(20)]], '#c8307a', 7); for (const [a, b] of [[120, 150], [400, 170], [256, 90], [380, 400]]) flaeche(x, kreis(a, b, 10 + zf() * 12, 8 + zf() * 9), '#ff96c6', 2);
   const O = z ? [[176, 280], [214, 274], [256, 278], [298, 272], [340, 276]] : [[158, 262], [204, 282], [254, 290], [308, 280], [362, 244]], U = z ? [[176, 318], [214, 326], [256, 320], [298, 328], [340, 314]] : [[176, 300], [214, 336], [258, 348], [306, 330], [352, 282]], R = [...O, ...[...U].reverse()]; x.lineJoin = 'round'; x.strokeStyle = F.tinte; x.lineWidth = 20; x.beginPath(); R.forEach((p) => x.lineTo(...p)); x.closePath(); x.stroke(); flaeche(x, R, '#4a0f35'); for (let i = 0; i < 4; i++) { flaeche(x, [O[i], O[i + 1], [(O[i][0] + O[i + 1][0]) / 2, (O[i][1] * 0.35 + U[i][1] * 0.65)]], F.creme, 1); if (z) flaeche(x, [U[i], U[i + 1], [(O[i][0] + O[i + 1][0]) / 2, (U[i][1] * 0.35 + O[i][1] * 0.65)]], F.creme, 1); } x.restore(); } return textur(c); });
 let sternG = null;
+const fallenKreis = () => tex('fallenkreis', () => { const [c, x] = leinwand(512, 512); saat = 47; for (let i = 0; i < 14; i++) zug(x, kreis(256, 256, 240, 240, i * 0.4488, i * 0.4488 + 0.3, 6), '#fff', 13, { borsten: 0.6 }); return textur(c); });
 export class Monster {
   constructor(b) {
     this.b = b; const o = this.o = new THREE.Group(), g = this.g = new THREE.Group(); o.add(g); sternG = sternG || sternNetz(0.62, 0.35, 0.27); this.eigen = []; this.angst = 0; this.dicke = 0;
@@ -201,7 +202,9 @@ export class Monster {
     const k = stoff('sternkontur', U, { v, vp: vp + ' transformed+=normal*.028;', color: F.tinte, side: THREE.BackSide, roughness: 1 }); for (const m of [this.m, k]) { const x = new THREE.Mesh(sternG, m); x.castShadow = m === this.m; g.add(x); }
     const weiss = new THREE.MeshStandardMaterial({ color: '#fffaf0', roughness: 0.25 }), schwarz = new THREE.MeshStandardMaterial({ color: F.tinte, roughness: 0.2 }), kg = new THREE.SphereGeometry(1, 16, 12); this.eigen.push(kg);
     this.augen = [[-0.13, 0.12, 0.125], [0.14, 0.15, 0.082]].map(([x, y, r]) => { const a = new THREE.Group(); a.position.set(x, y, 0.2); const mk = (m, s, z) => { const q = new THREE.Mesh(kg, m); q.scale.setScalar(s); q.position.z = z; a.add(q); return q; }; mk(schwarz, r * 1.18, -r * 0.42); mk(weiss, r, 0); const p = mk(schwarz, r * 0.48, r * 0.62); const l = mk(weiss, r * 0.14, r * 1.02); a.r = r; a.p = p; a.l = l; g.add(a); return a; });
-    this.stoffe = [this.m, k, weiss, schwarz];
+    // Kreidekreis: so weit reicht die Explosion
+    const sg = new THREE.PlaneGeometry(B.stern.radius * 2, B.stern.radius * 2).rotateX(-Math.PI / 2); this.eigen.push(sg); this.kreis = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ map: fallenKreis(), color: F.pink, transparent: true, depthWrite: false, opacity: 0, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); this.kreis.position.y = 0.03; o.add(this.kreis);
+    this.stoffe = [this.m, k, weiss, schwarz, this.kreis.material];
   }
   treffer() {}
   // k: + naehe 0..1 (Gegner kommt), zuender 0..1 (bläht sich auf), schau {x,y,z}
@@ -209,6 +212,7 @@ export class Monster {
     const b = this.b, U = this.U, scharf = b.alter > B.stern.scharf; this.angst += ((k.naehe || 0) - this.angst) * Math.min(1, dt * 8); this.dicke += ((k.zuender || 0) - this.dicke) * Math.min(1, dt * 24); U.uZeit.value += dt * (1 + this.angst * 5); U.uAn.value = this.dicke; U.uMund.value = this.angst > 0.35 || this.dicke > 0.1 ? 1 : 0; U.uW.value = this.dicke * (0.35 + 0.35 * Math.sin(t * 60));
     const q = (t * 1.5 + b.id * 0.37) % 1, hoch = scharf ? Math.max(0, Math.sin(q * 6.283)) : 0, platt = scharf ? Math.max(0, -Math.sin(q * 6.283)) * 0.12 : 0.18, z = this.angst * 0.035 + this.dicke * 0.03, s = Math.max(0.02, feder(k.auf)) * (1 - k.ende) * (scharf ? 1 : 0.82);
     this.g.position.set((Math.random() - 0.5) * z, 0.56 + hoch * 0.22 * (1 - this.angst) - platt * 0.5, (Math.random() - 0.5) * z); this.g.scale.set(s * (1 + platt), s * (1 - platt + hoch * 0.08), s * (1 + platt)); if (k.schau) { _a.set(k.schau.x, 0, k.schau.z); this.o.getWorldQuaternion(_q); _b.set(b.x, 0, b.z); const w = Math.atan2(_a.x - _b.x, _a.z - _b.z); this.o.rotation.y = k.fest ? this.o.rotation.y : w; } this.g.rotation.z = 0.08 * Math.sin(t * 3 + b.id);
+    this.kreis.material.opacity = scharf && !k.ende ? 0.45 + 0.45 * this.angst * (0.5 + 0.5 * Math.sin(t * 18)) : 0; this.kreis.scale.setScalar(scharf ? 1 - 0.5 * Math.exp(-(b.alter - B.stern.scharf) * 7) : 0.5);
     const lid = (t * 0.31 + b.id * 0.2) % 1 > 0.96 ? 0.12 : 1; for (const a of this.augen) { const w = 1 + 0.35 * this.angst + 0.25 * this.dicke; a.scale.set(w, w * lid, w); const p = 1 - 0.45 * this.angst; a.p.scale.setScalar(a.r * 0.48 * p); a.p.position.z = a.r * (1.1 - 0.48 * p); a.p.position.x = a.l.position.x = Math.sin(t * (1.1 + this.angst * 14)) * a.r * 0.28; a.p.position.y = Math.cos(t * 0.8) * a.r * 0.15; a.l.position.y = a.p.position.y + a.r * 0.2; a.position.z = 0.2 + this.dicke * 0.2; }
   }
 }

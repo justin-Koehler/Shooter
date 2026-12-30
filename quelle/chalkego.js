@@ -1,14 +1,10 @@
 // Chalks Hände und SCRIBBLER aus Blender (werkzeuge/blender/chalk_ego.py → modelle/chalk_ego.glb), mit gemalten Texturen.
-// Dazu: Farbe, die in der Dose schwappt, das Nachladen mit Dosentausch und die Männchen, die er beim Warten in die Luft malt.
+// Dazu: Farbe, die in der Dose schwappt und den Farbvorrat zeigt, und die Männchen, die er beim Warten in die Luft malt.
 // Raum: +z zeigt nach vorn, +x nach links (Chalkbild dreht die Gruppe um 180 Grad). Die Kreidespitze der linken Hand ist der Ursprung.
 import * as THREE from 'three';
 
-const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), weich = (a, b, x) => { x = klemm((x - a) / (b - a)); return x * x * (3 - 2 * x); };
-const DOSE = [0, -0.139, 0.04], HOCH = 0.064, _u = new THREE.Vector3(), _q = new THREE.Quaternion(), _p = new THREE.Vector3();
-// Wege beim Nachladen: [Fortschritt, x, y, z], dazwischen weich
-const weg = (W, f, ziel) => { let i = 0; while (i < W.length - 2 && f > W[i + 1][0]) i++; const a = W[i], b = W[i + 1], s = weich(a[0], b[0], f); return ziel.set(a[1] + (b[1] - a[1]) * s, a[2] + (b[2] - a[2]) * s, a[3] + (b[3] - a[3]) * s); };
-const HAND = [[0, 0.22, -0.34, -0.1], [0.15, 0, 0, 0], [0.2, 0, 0, 0], [0.29, 0.02, -0.11, 0.01], [0.42, 0.26, -0.42, -0.08], [0.46, 0.26, -0.42, -0.08], [0.63, 0.02, -0.12, 0.01], [0.72, 0, 0, 0], [0.78, 0, 0, 0], [0.93, 0.24, -0.36, -0.1], [1, 0.24, -0.4, -0.1]];
-export const TAUSCH = { ab: 0.2, neu: 0.44, drin: 0.72 };
+const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const DOSE = [0, -0.139, 0.04], HOCH = 0.064, _u = new THREE.Vector3(), _q = new THREE.Quaternion();
 
 export class ChalkEgo {
   constructor() {
@@ -31,17 +27,15 @@ export class ChalkEgo {
   // Teile der GLB-Datei einsetzen
   setze(teile) {
     for (const o of Object.values(teile)) o.traverse((m) => { if (!m.isMesh) return; const M = m.material; M.side = THREE.FrontSide; M.aoMap = M.metalnessMap; M.aoMapIntensity = 0.8; M.metalness = 0.85; M.defines = { ...M.defines, COMIC_FIGUR: 1 }; for (const t of [M.map, M.normalMap]) t.anisotropy = 4; });
-    this.hand = teile.arm_ld; this.hand.visible = false; this.g.add(teile.waffe, teile.arm_r, this.hand); this.vorlage = teile.dose; this.dose.add(teile.dose); this.links.add(teile.arm_l); this.g.traverse((o) => { o.frustumCulled = false; }); this.links.traverse((o) => { o.frustumCulled = false; }); this.g.visible = this.fertig = true;
+    this.g.add(teile.waffe, teile.arm_r); this.vorlage = teile.dose; this.dose.add(teile.dose); this.links.add(teile.arm_l); this.g.traverse((o) => { o.frustumCulled = false; }); this.links.traverse((o) => { o.frustumCulled = false; }); this.g.visible = this.fertig = true;
   }
-  // f: Fortschritt beim Nachladen (0 = lädt nicht), voll: Füllstand des Magazins, kam/nah: Lage der Kamera und der Hände
-  schritt(dt, f, voll, kam, nah, kick) {
-    const h = this.U.hoehe; if (f <= 0 || f >= TAUSCH.neu) { const z = f > 0 ? 1 : voll; h.value += (z - h.value) * Math.min(1, f > 0 ? 1 : dt * 14); }
-    if (this.hand) this.hand.visible = f > 0; this.dose.position.set(0, 0, 0);
-    if (f > 0) { weg(HAND, f, _p); if (this.hand) this.hand.position.copy(_p); if (f > TAUSCH.ab && f < TAUSCH.drin) this.dose.position.copy(_p); }
+  // voll: Farbvorrat 0..1, so hoch steht die Farbe in der Dose; kam/nah: Lage der Kamera und der Hände
+  schritt(dt, voll, kam, nah, kick) {
+    const h = this.U.hoehe; h.value += (voll - h.value) * Math.min(1, dt * 14);
     // die Farbe bleibt waagerecht und schwappt nach, wenn sich die Dose bewegt
     this.U.zeit.value += dt; _q.copy(kam.quaternion).multiply(nah.quaternion).multiply(this.g.quaternion).invert(); _u.set(0, 1, 0).applyQuaternion(_q); const o = Math.max(0.5, _u.y), L = this.kamQ || (this.kamQ = kam.quaternion.clone()), P = this.kamP || (this.kamP = kam.position.clone());
     const drehung = 2 * (L.y * kam.quaternion.w - L.w * kam.quaternion.y), sx = klemm(drehung, -0.2, 0.2), sz = klemm(kam.position.distanceTo(P), 0, 0.3); L.copy(kam.quaternion); P.copy(kam.position);
-    const Z = [-_u.x / o, -_u.z / o], stoss = [sx * 26, sz * 5 * Math.sin(this.U.zeit.value * 9) + kick * 0.9 + (f > TAUSCH.neu && f < 0.8 ? Math.sin(f * 90) * 1.5 : 0)], n = Math.min(4, Math.ceil(dt / 0.01)), d = Math.min(dt, 0.05) / Math.max(1, n);
+    const Z = [-_u.x / o, -_u.z / o], stoss = [sx * 26, sz * 5 * Math.sin(this.U.zeit.value * 9) + kick * 0.9], n = Math.min(4, Math.ceil(dt / 0.01)), d = Math.min(dt, 0.05) / Math.max(1, n);
     for (let j = 0; j < n; j++) for (let i = 0; i < 2; i++) { this.tempo[i] += ((Z[i] - this.kipp[i]) * 170 - this.tempo[i] * 5.5 + stoss[i] * 8) * d; this.kipp[i] = klemm(this.kipp[i] + this.tempo[i] * d, -1.1, 1.1); }
     this.U.kipp.value.set(this.kipp[0], this.kipp[1]);
   }
