@@ -261,7 +261,7 @@ export function planeBrooklyn() {
     u1: m(9.4, 23.4), u2: m(13.5, 23.4), u3: [24.4, 21], u4: [24.4, 10.4],
     // around posts, containers, stalls and the store room: the straight line would lead through them (tests/brooklyn.test.mjs)
     ka: [-8.1, 22.9], ap: [-6.4, 46], gw: [-33.8, -33.4], gx: [-33.8, -37.6], xa: [-20, -37.4], xb: [-27.6, -38.6], qa: [37, -7], qb: [39.4, -7.4], pa: [36.9, 13.9], pb: [36.6, 19.1], pc: [34.7, 25.3], pd: [28.2, 29.1], pe: [27.6, 31],
-    pf: [42.8, 4.7], pg: [36.8, 10.3], da: [44.8, 53.2], dc: [34.7, 43.2], ma: [23.2, 36], mb: [26.8, 36], ua: [21.2, 24.5], ub: [26.3, 14.3], ue: [26.45, 13.3], uc: [26, 12.1], ud: [24.85, 7.1], uf: [26.2, 6.8],
+    pf: [42.8, 4.7], pg: [36.8, 10.3], da: [44.8, 53.2], dc: [34.7, 43.2], ma: [23.2, 36], mb: [26.8, 36], ua: [21.2, 24.5], ub: [25.8, 14.5], ue: [26.4, 12.9], uc: [26, 12.1], ud: [24.85, 7.1], uf: [26.2, 6.8],
   }, ['b3-k1-ka-k2-k3-k4-h2', 's-a-b-b3-b2-c-c2-d-d6-e-x-n-n2', 'a-ap-p0-p1-h1-h2-h3-h4-g-gw-gx-w1', 'x-xa-xb-w1-w2-w3', 'a-t0-t1-t2-t3-h1', 'x-o1-o2-o3', 'c2-q1-q2-qa-qb-q3-q4-o3', 'q1-pl4-pa-pb-pl6-pc-pd-pe-pl5', 'q3-pl3-pf-pg-pl4', 'pl5-pl7-d3-da-d2-d1-dc-pl5', 'b-m1-m2-ma-mb-pl5', 'd2-d4-d5-a', 'pl5-d4', 'b2-u1-u2-ua-u3-ub-ue-uc-u4-ud-uf-q1'], 5);
   const inKasten = (p, r = 0.7) => kaesten.some((b) => {
     if (b.tritt || b.rand || b.y0 > 2 || b.y1 < 0.3) return false;

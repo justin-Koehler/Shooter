@@ -127,3 +127,28 @@ test('Automat: nur der leichte Schlag auf die rechte Seite gibt eine Dose, danac
   const g = robo(3, 0), o = [{ x: 3, y: 0.1, z: 0, frucht: '#f00', rest: 9 }, { x: 8, y: 0.1, z: 0, frucht: '#f00', rest: 9 }]; let t = 0, ge = 0;
   b.obst(o, [g], { x: 8, y: 0, z: 0 }, () => t++, () => { ge++; return true; }); assert.equal(t, 1); assert.equal(ge, 1); assert.ok(o.every((k) => k.rest < 0.1));
 });
+
+// --- zweite Runde: Goliath in der Strompfütze, Dampfwand, Autoalarm, Leuchten am Netz
+test('ein Boss in der Strompfütze überlädt sich, aber nicht dauernd', async () => {
+  const { Goliath } = await import('../quelle/goliath.js');
+  const b = new Bruch([{ art: 'hydrant', x: 0, y: 0, z: 0, a: 0, w: 0.4, d: 0.4, h: 0.8 }, { art: 'stromkasten', x: 3, y: 0, z: 0, a: 0, w: 1, d: 0.5, h: 1.5 }]);
+  const g = { art: 'goliath', leben: 5000, max: 5000, gier: 0, k: { x: 1, y: 0, z: 0, boden: true }, a: { r: 1.6, h: 5, tempo: 3 } };
+  const boss = new Goliath(g, { gegner: [g], raum: { strahl: () => null, sicht: () => true, bewege() {} }, staerke: 1 }); boss.zustand = 'kampf'; boss.zeit = 1;
+  const u = { held: null, gegner: [g], betaeube() {}, schade() {} }; let e = [];
+  b.treffe(0, 999); for (let i = 0; i < 200; i++) e.push(...b.schritt(0.05, u)); assert.ok(!e.some((q) => q.typ === 'ueberladen'), 'Wasser allein reicht nicht');
+  b.treffe(1, 999); e = []; for (let i = 0; i < 100; i++) e.push(...b.schritt(0.05, u));
+  assert.equal(e.filter((q) => q.typ === 'ueberladen').length, 1); assert.equal(boss.haltung, 100);
+  boss.schritt(0.02, { x: 9, y: 0, z: 0 }); assert.ok(boss.offen, 'er kniet und die Kühlung ist offen');
+  assert.equal(boss.ueberlade(), false, 'während er kniet, passiert nichts');
+});
+test('Feuer im Wasser gibt eine Dampfwand, die Blicke aufhält', () => {
+  const b = new Bruch([{ art: 'hydrant', x: 0, y: 0, z: 0, a: 0, w: 0.4, d: 0.4, h: 0.8 }, { art: 'marktstand', x: 2.4, y: 0, z: 0, a: 0, w: 2, d: 1, h: 2 }]), u = { held: null, gegner: [] };
+  b.zuende(b.liste[1]); b.treffe(0, 999); for (let i = 0; i < 160 && !b.wolken.length; i++) b.schritt(0.05, u);
+  assert.equal(b.wolken[0].art, 'dampf'); assert.equal(b.liste[1].brand, 0); const w = b.wolken[0]; assert.ok(b.verdeckt(w.x, 1.4, -9, w.x, 1.4, 9));
+});
+test('Autoalarm und Leuchten hängen am Geschehen', () => {
+  const b = new Bruch([{ art: 'stromkasten', x: 0, y: 0, z: 0, a: 0, w: 1, d: 0.5, h: 1.5 }], { autos: [{ x: 20, z: 0, a: 0 }], kugeln: [{ x: 3, y: 2.8, z: 0 }, { x: 15, y: 2.8, z: 0 }] }), u = { held: null, gegner: [] };
+  assert.equal(b.beruehrt(22, 0.8, 0.5), 1); assert.equal(b.beruehrt(22, 0.8, 0.5), 0, 'läuft schon'); assert.equal(b.beruehrt(40, 0.8, 0), 0);
+  b.treffe(0, 999); let e = b.schritt(0.05, u); assert.equal(e.filter((q) => q.typ === 'kugel' && !q.an).length, 2);
+  e = []; for (let i = 0; i < 500; i++) e.push(...b.schritt(0.05, u)); const an = e.filter((q) => q.typ === 'kugel' && q.an); assert.equal(an.length, 1); assert.equal(an[0].q.x, 15, 'die nahe ist zersprungen'); assert.ok(b.autos[0].alarm <= 0);
+});

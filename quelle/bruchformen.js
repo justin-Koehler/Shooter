@@ -283,6 +283,9 @@ function laterne() {
     });
   };
   for (const [n, da, fn] of [['mast', 'hs', mast(true)], ['mastdunkel', '', mast(false)], ['mastkrumm', '', krumm]]) kipp(teil(L, n, da, 90, fn, { kippt: true }), [0, 0.75, 0], [0, 0, 0.06]);
+  teil(L, 'kabel', 't', 0.5, (f) => {   // torn supply cables hang out of the stump
+    for (const [w, l, col] of [[0.4, 0.5, '#c7352c'], [2.3, 0.38, '#2f3440'], [4.1, 0.58, '#e0a024']]) { let v = null; for (let i = 0; i <= 7; i++) { const u = i / 7, p = [Math.cos(w) * (0.02 + l * u * 0.75), 0.76 + 0.3 * Math.sin(u * 2.6) - 0.42 * u * u, Math.sin(w) * (0.02 + l * u * 0.75)]; if (v) f.stab(v, p, 0.016, F(i === 7 ? '#e8a868' : col), i === 7 ? S.metall : S.lack); v = p; } }
+  }, { still: true });
   teil(L, 'bruchrand', 't', 2, (f) => {
     const r = lcg(5), n = 10, h = Array.from({ length: n }, () => 0.78 + r() * 0.15);
     for (let i = 0; i < n; i++) {
@@ -503,7 +506,7 @@ function schaufenster(o = {}) {
     }
   }, { still: true });
   teil(L, 'zacken', 't', 0.5, (f) => {
-    const z = (ax, ay, ux, uy, nx, ny, l) => { for (let s = r() * 0.12; s < l - 0.18; s += 0.16 + r() * 0.22) { const br = 0.08 + r() * 0.13, t = 0.04 + r() * 0.1, p = (u, v) => [ax + ux * u + nx * v, ay + uy * u + ny * v]; platte(f, [p(s, 0), p(s + br, 0), p(s + br * (0.2 + r() * 0.6), t)], -0.004, 0.004, glas, S.glas); } };
+    const z = (ax, ay, ux, uy, nx, ny, l) => { for (let s = r() * 0.12; s < l - 0.4; s += 0.15 + r() * 0.2) { const br = 0.14 + r() * 0.26, t = r() < 0.22 ? 0.32 + r() * 0.3 : 0.09 + r() * 0.16, p = (u, v) => [ax + ux * u + nx * v, ay + uy * u + ny * v]; platte(f, [p(s, 0), p(s + br, 0), p(s + br * (0.2 + r() * 0.6), t)], -0.004, 0.004, glas, S.glas); } };
     z(-W, 0, 1, 0, 0, 1, w); z(-W, h, 1, 0, 0, -1, w); z(-W, 0, 0, 1, 1, 0, h); z(W, 0, 0, 1, -1, 0, h);
   }, { glas: true, still: true });
   const stueck = (name, x0, x1, y0, y1) => teil(L, name, 'hs', 1, (f) => { f.k(x0, x1, y0, y1, -0.06, 0.06, lack, S.lack, '', 0.012); f.k(x0 + (x1 - x0 > 0.1 ? 0.01 : 0.028), x1 - (x1 - x0 > 0.1 ? 0.01 : 0.028), y0 + (y1 - y0 > 0.1 ? 0.01 : 0.028), y1 - (y1 - y0 > 0.1 ? 0.01 : 0.028), -0.066, 0.066, hell, S.lack, 'ulro'); });

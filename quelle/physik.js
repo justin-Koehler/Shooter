@@ -69,7 +69,7 @@ export class Physik {
     if (o.masse) { cs.mOverrideMassProperties = J.EOverrideMassProperties_CalculateInertia; cs.mMassPropertiesOverride.mMass = o.masse; }
     if (o.reib !== undefined) cs.mFriction = o.reib;
     if (o.prall !== undefined) cs.mRestitution = o.prall;
-    if (art === J.EMotionType_Dynamic) { cs.mLinearDamping = 0.08; cs.mAngularDamping = 0.25; cs.mMaxLinearVelocity = 60; }
+    if (art === J.EMotionType_Dynamic) { cs.mLinearDamping = 0.08; cs.mAngularDamping = o.roll ?? 0.25; cs.mMaxLinearVelocity = 60; cs.mGravityFactor = o.fall ?? 1; }
     const b = this.bi.CreateBody(cs); J.destroy(cs);
     this.bi.AddBody(b.GetID(), o.wach ? J.EActivation_Activate : J.EActivation_DontActivate);
     return b;
@@ -110,12 +110,12 @@ export class Physik {
   }
 
   // Ein Wrackteil: Kasten mit halben Kanten (hx, hy, hz) an (x, y, z), Drehung q, Tempo v, Drall w; lebt 'dauer' Sekunden.
-  // rund: 'kugel' (Radius hx) oder 'zyl' (Radius hx, halbe Höhe hy) – rollt
-  teil(hx, hy, hz, x, y, z, q, v, w, masse = 8, dauer = 14, rund = null) {
+  // o: { reib, prall, roll (Dämpfung des Drehens), fall (Faktor der Schwerkraft) }. rund: 'kugel' (Radius hx) oder 'zyl' (Radius hx, halbe Höhe hy) – rollt
+  teil(hx, hy, hz, x, y, z, q, v, w, masse = 8, dauer = 14, rund = null, o = {}) {
     while (this.teile.length >= this.max) { const alt = this.teile.shift(); this._weg(alt); this.e.push({ typ: 'weg', k: alt }); }
     hx = Math.max(0.05, hx); hy = Math.max(0.05, hy); hz = Math.max(0.05, hz);
     const k = { nr: ++this.nr, ding: false, x, y, z, qx: q ? q.x : 0, qy: q ? q.y : 0, qz: q ? q.z : 0, qw: q ? q.w : 1, hx, hy, hz, masse, rest: dauer, wach: true, weg: false };
-    k.body = this._koerper(rund === 'kugel' ? this._kugel(hx) : rund === 'zyl' ? this._zyl(hx, hy * 2) : this._kasten(hx, hy, hz), x, y, z, q, this.J.EMotionType_Dynamic, LOS, { masse, reib: 0.65, prall: rund ? 0.38 : 0.22, wach: true });
+    k.body = this._koerper(rund === 'kugel' ? this._kugel(hx) : rund === 'zyl' ? this._zyl(hx, hy * 2) : this._kasten(hx, hy, hz), x, y, z, q, this.J.EMotionType_Dynamic, LOS, { reib: 0.65, prall: rund ? 0.38 : 0.22, ...o, masse, wach: true });
     if (v || w) { this._v.Set(v ? v.x : 0, v ? v.y : 0, v ? v.z : 0); this._w.Set(w ? w.x : 0, w ? w.y : 0, w ? w.z : 0); this.bi.SetLinearAndAngularVelocity(k.body.GetID(), this._v, this._w); }
     this.teile.push(k);
     return k;
@@ -136,7 +136,7 @@ export class Physik {
       let dx = k.x - x, dy = k.y - y + 0.35, dz = k.z - z;
       const d = Math.hypot(dx, dy, dz);
       if (d > radius) continue;
-      const f = kraft * (1 - 0.75 * d / radius) / (d || 1) * Math.min(1, 14 / (k.masse + 6) + 0.45);
+      const f = kraft * (1 - 0.75 * d / radius) / (d || 1) * Math.min(1, 14 / (k.masse + 6) + 0.45) * (0.88 + this._z(k.nr + 3) * 0.24);   // no two fly alike
       dx *= f; dy = Math.max(dy * f, kraft * 0.3); dz *= f;
       this._v.Set(dx, dy, dz); this._w.Set((this._z(k.nr) - 0.5) * 9, (this._z(k.nr + 7) - 0.5) * 9, (this._z(k.nr + 13) - 0.5) * 9);
       const id = k.body.GetID();
