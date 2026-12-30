@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { Schlacht } from './gegner.js';
 import { Kampfbild } from './kampfbild.js';
 import { Dinge, plaetze } from './dinge.js';
+import { ortVorn } from './direktor.js';
+import { GRENZE } from './plan.js';
 import { Held } from './held.js';
 import { Boss, Arena } from './boss.js';
 import { Goliath } from './goliath.js';
@@ -106,6 +108,30 @@ export class Gefecht {
   }
 
   plaetze(n, um, min, max) { return plaetze(this.r, n, um, min, max, this.spieler.k); }
+
+  // --- AEGIS and Hollow groups
+  // a fair place for a group: ahead of the player, 20 m or more, never behind (direktor.js); um: near this point first. Null: nowhere right now.
+  ortFuerGruppe(um) {
+    const k = this.spieler.k, sp = { x: k.x, z: k.z, gier: this.spieler.gier }, L = plaetze(this.r, 80, um || [k.x, k.z], 0, um ? 26 : 46, k);
+    return ortVorn(L, sp, (p) => this.raum.sicht(k.x, k.y + 1.6, k.z, p.x, k.y + 1.2, p.z, this.extra));
+  }
+  // out of sight or Hollow: they are simply there and walk in; in the open: a landing ship brings them
+  bringe(arten, o, ohneSchiff = false) {
+    if (!o.verdeckt && !ohneSchiff) { for (let i = 0; i < arten.length; i += 5) this.landen(o.x + i, o.z, arten.slice(i, i + 5)); return; }
+    arten.forEach((art, i) => { const w = i * 2.4, r = i ? 1.2 + i * 0.35 : 0, x = o.x + Math.cos(w) * r, z = o.z + Math.sin(w) * r, p = { x, y: 0.3, z, vy: 0, r: 0.6, h: 2, boden: false }; this.raum.bewege(p, 0, 0, 1e-4, this.extra, GRENZE); this.setze(art, p.x, p.z); });
+  }
+  // For tools (developer mode): one kind or a list, in front of the player. opt: { anzahl, weit (m, 14), ruhig: they stand there and do not attack }.
+  // stelleAuf('goliath') sets up its arena, too. Kinds and ready-made squads: gegnerliste.js. Clear the field: raeume(). → the robots
+  stelleAuf(arten, opt = {}) {
+    const L = Array.isArray(arten) ? arten : Array(opt.anzahl || 1).fill(arten), k = this.spieler.k, w = this.spieler.gier, weit = opt.weit || (L.includes('goliath') ? 20 : 14), aus = [];
+    L.forEach((art, i) => {
+      const s = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 2.2, p = { x: k.x - Math.sin(w) * weit + Math.cos(w) * s, y: k.y + 0.3, z: k.z - Math.cos(w) * weit - Math.sin(w) * s, vy: 0, r: 0.6, h: 2, boden: false };
+      this.raum.bewege(p, 0, 0, 1e-4, this.extra, GRENZE);
+      const plan = this.bossPlan; if (art === 'goliath') this.bossPlan = null;   // its arena around you, not the mission's
+      const g = this.setze(art, p.x, p.z); this.bossPlan = plan; if (opt.ruhig) g.still = g.gewarnt = true; aus.push(g);
+    });
+    return aus;
+  }
 
   objekt(art, x, z, leben) { const id = this.dinge.objekt(art, x, z, leben); this.bild.zeige(this.dinge.alle.get(id)); return id; }
   sammler(art, x, z, dauer, y, name, satz) { const id = this.dinge.sammler(art, x, z, dauer, y, name, satz); this.bild.zeige(this.dinge.alle.get(id)); return id; }
@@ -373,7 +399,7 @@ export class Gefecht {
         else if (MELDET.has(e.typ)) aus.push(e);
         else if (e.typ === 'ausholen') K.warnung(weit(e.g.k.x, e.g.k.z));
         else if (e.typ === 'spricht' || e.typ === 'gemeldet' || e.typ === 'ruft' || e.typ === 'schutzTreffer' || e.typ === 'verwirrt' || e.typ === 'ab') aus.push(e);
-        else if (e.typ === 'ruf') { aus.push(e); const q = this.plaetze ? this.plaetze(1, [e.x, e.z], 6, 14)[0] : null; this.landen(q ? q.x : e.x, q ? q.z : e.z, Array(e.n).fill(e.art || 'laeufer')); }   // the caller's reinforcements come in a Skyhook
+        else if (e.typ === 'ruf') { aus.push(e); const q = (e.art && this.ortFuerGruppe([e.x, e.z])) || (this.plaetze ? this.plaetze(1, [e.x, e.z], 6, 14)[0] : null); this.landen(q ? q.x : e.x, q ? q.z : e.z, Array(e.n).fill(e.art || 'laeufer')); }   // the caller's reinforcements come in a Skyhook
         else if (e.typ === 'schildBlock') { K.blech(weit(e.g.k.x, e.g.k.z), false); if (Math.random() < 0.3) this.schuss.funkenWurf(new THREE.Vector3(e.g.k.x - Math.sin(e.g.gier) * 0.7, e.g.k.y + 1.2, e.g.k.z - Math.cos(e.g.gier) * 0.7), { x: 0, y: 0.5, z: 0 }, 5, [0.8, 0.9, 1.0], 3); }
         else if (e.typ === 'abriss') {
           const d = e.d, w = weit(e.x, e.z);

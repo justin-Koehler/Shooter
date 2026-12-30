@@ -30,6 +30,7 @@ import { Eingabe } from './eingabe.js';
 import { Spieler } from './spieler.js';
 import { STUFEN, startStufe, regle, neuerRegler } from './stufen.js';
 import { AegisLauf } from './aegislauf.js';
+import { Patrouille } from './patrouille.js';
 import { Gegnerlabor } from './warnbild.js';
 import { PlatzLauf, PlatzGast } from './platzlauf.js';
 import { finisherZiel, angeschlagen, finisherSpruch, FINISHER } from './finisher.js';
@@ -639,7 +640,8 @@ async function start() {
   };
   const einstellInfo = () => menue.einstellungen({ wackeln: spieler.wackeln, stufe: spiel.stufe, schwer: spiel.schwer, empf: eingabe.empf, laut: klang.pegel });
 
-  const aegisLauf = new AegisLauf({ gefecht, anzeige, klang, held, spieler, fertig: () => zumMenue() });
+  const aegisD = { gefecht, anzeige, klang, held, spieler, fertig: () => zumMenue(), marke: (p) => { lauf.marke = p; }, glut: () => spiel.heldId === 'funke' && brenner.weiss, lebenVoll: () => held.max };
+  const aegisTest = new AegisLauf(aegisD), patrouille = new Patrouille(aegisD); let aegisLauf = aegisTest;   // both share lauf.aegis
   const gegnerLabor = url.get('debug') === 'gegner' ? new Gegnerlabor() : null;
   const beginne = (art, opt = {}) => {
     klang.start(); stimme.lade(); stimme.still(); platz.weg(); platzGast.weg(); aegisLauf.weg();
@@ -671,10 +673,10 @@ async function start() {
       verkehr.raeumen = true;
       setzeZeit(url.get('zeit') || 'abend');
       anzeige.ziel('Plaza waves – use the cover and the high point. Every wave is harder.');
-    } else if (art === 'aegis') {
+    } else if (art === 'aegis' || art === 'patrouille') {
       // the new enemies one after another, on the plaza with its cover
       if (!startOrt()) spieler.setzeOrt(0, 10, 0);
-      lauf.aegis = aegisLauf.beginne(opt.welle || 0); platzAn(true);
+      aegisLauf = art === 'aegis' ? aegisTest : patrouille; lauf.aegis = aegisLauf.beginne(opt.welle || 0); platzAn(true);
       verkehr.raeumen = true;
       setzeZeit(url.get('zeit') || 'tag');
     } else if (art === 'mit') {
@@ -757,7 +759,7 @@ async function start() {
     else if (a === 'wellen') beginne('wellen');
     else if (a === 'gabe') { if (lauf.art === 'mit') platzGast.nimm(w); else platz.nimm(w); pause(false); }
     else if (a === 'platz') { if (!lichthafen) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('modus', 'platz'); location.href = u.href; return; } beginne('platz'); }
-    else if (a === 'aegis') { if (!lichthafen) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('modus', 'aegis'); location.href = u.href; return; } beginne('aegis'); }
+    else if (a === 'aegis' || a === 'patrouille') { if (!lichthafen) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('modus', a); location.href = u.href; return; } beginne(a); }
     else if (a === 'frei') beginne('frei');
     else if (a === 'zusammen') { if (!lichthafen) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('seite', 'zusammen'); location.href = u.href; return; } koop.zeige(); }
     else if (a === 'wirt') koop.oeffne();
@@ -832,7 +834,7 @@ async function start() {
     zumMenue();
     if (url.get('seite') === 'kampagne') { menue.kampagne(MISSIONEN, KAPITEL, kampagneStand()); menue.zeige('kampagne'); }
     if (url.get('modus') === 'platz' && lichthafen) beginne('platz', { welle: parseInt(url.get('welle') || '0', 10) || 0 });
-    if (url.get('modus') === 'aegis' && lichthafen) beginne('aegis', { welle: parseInt(url.get('welle') || '0', 10) || 0 });
+    if ((url.get('modus') === 'aegis' || url.get('modus') === 'patrouille') && lichthafen) beginne(url.get('modus'), { welle: parseInt(url.get('welle') || '0', 10) || 0 });
     if (url.get('seite') === 'zusammen') koop.zeige();
     if (url.get('beitreten')) { if (!lichthafen) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); location.href = u.href; return; } $('z-eingabe').value = url.get('beitreten'); koop.tritt(url.get('beitreten')); }
   }
@@ -1326,11 +1328,12 @@ async function start() {
   // the hero's big moment: Funke's white heat (earned by hits, no key), the others' Q
   const grossAn = () => (spiel.heldId === 'funke' ? brenner.weiss : kraefte.superK.aktiv > 0);
   const STIMME = { laeufer: { wer: 'Clearance crew', hoehe: 0.8, tempo: 0.9 }, spaeher: { wer: 'Survey drone', hoehe: 1.5, tempo: 1.15 } };
-  const sprich = (art, text) => {
+  const AEGIS_STIMME = { commander: { wer: 'Commander', hoehe: 0.7, tempo: 1.05 }, engineer: { wer: 'Engineer', hoehe: 1.2, tempo: 1.15 } };
+  const sprich = (art, text, vorrang) => {   // vorrang: an order – it may cut in on small talk
     const jetzt = performance.now() / 1000;
-    if (jetzt < sprachUhr) return;
+    if (jetzt < sprachUhr - (vorrang ? 4 : 0)) return;
     sprachUhr = jetzt + 6;
-    const st = STIMME[art];
+    const st = STIMME[art] || AEGIS_STIMME[art] || { wer: art[0].toUpperCase() + art.slice(1), hoehe: 0.9, tempo: 1.15 };
     anzeige.hinweis(`${st.wer}: “${text}”`, 1.8);
     if (stimme.sag(art, text, 'ruf')) return;
     try {
@@ -1489,7 +1492,7 @@ async function start() {
 
     if (!imMenue) {
       // Gefecht: Roboter, Geschosse, Aufsammler
-      schlacht.staerke = staerke(); schlacht.klug = spiel.schwer === 'schwer';
+      schlacht.staerke = staerke(); schlacht.klug = spiel.schwer === 'schwer'; schlacht.heldGlut = spiel.heldId === 'funke' && brenner.weiss;
       gefecht.licht = LICHT[spiel.zeit] || 1;
       for (const e of gefecht.schritt(dt)) {
         if (lauf.platz) platz.ereignis(e);
@@ -1534,7 +1537,7 @@ async function start() {
           const ty = e.g && e.g.typ;
           if (ty && R[ty] && merk.hol('rolle_' + ty) !== '1') { merk.setz('rolle_' + ty, '1'); anzeige.hinweis(R[ty], 3.2); }
         }
-        else if (e.typ === 'ruft') sprich(e.g.art, e.text);   // squad barks (taktik.js): the robots say what they plan
+        else if (e.typ === 'ruft') sprich(e.g.art, e.text, !!e.befehl);   // squad barks (taktik.js): the robots say what they plan
         else if (e.typ === 'partnerTreffer') netz.sende('aua', { schaden: e.schaden, x: e.x, z: e.z, art: e.art });
         else if (e.typ === 'abriss') {
           if (e.d.art === 'platz') e.d.ref.netz.visible = false;

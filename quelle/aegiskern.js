@@ -40,7 +40,7 @@ export function wahrnehmen(S, g, dt, sp, weit) {
     const vorher = g.sieht;
     g.sieht = weit < g.a.reichweite + 15 && S.raum.sicht(g.k.x, g.k.y + g.a.h * 0.85, g.k.z, sp.x, sp.y + sp.h * 0.7, sp.z);
     if (g.sieht && !vorher && (!g.gesehen || g.blind >= GEFUEHL.vorbeiPause)) { g.vorbei = true; if (!g.gesehen) S.e.push({ typ: 'spricht', g }); }
-    if (g.sieht) { g.blind = 0; g.gesehen = true; }
+    if (g.sieht) { g.blind = 0; if (!g.gesehen) g.erstmals = true; g.gesehen = true; }
   }
   if (!g.sieht) g.blind = (g.blind || 0) + dt;
   if (g.gemeldet > 0) g.gemeldet -= dt;
@@ -77,14 +77,15 @@ export function deckungsPlatz(S, g, sp, extra) {
   // encircling: away from the side the others already hold
   let mx = 0, mz = 0;
   if (g.umgeht) for (const o of S.gegner) if (o !== g && o.leben > 0 && o.a.aegis && o.art !== 'turm') { const l = Math.hypot(o.k.x - sp.x, o.k.z - sp.z) || 1; mx += (o.k.x - sp.x) / l; mz += (o.k.z - sp.z) / l; }
-  const ml = Math.hypot(mx, mz);
+  const ml = Math.hypot(mx, mz), los = g.befehl && g.befehl.art === 'verteilen' ? 6 : 2.2;   // ordered to spread out: more room between them
+  const halte = Math.min(g.a.reichweite - 4, g.a.halte + (g.furcht > 0 || (g.befehl && g.befehl.art === 'zurueck') ? 9 : g.befehl && g.befehl.art === 'verteilen' && g.art === 'engineer' ? 6 : 0));
   let best = null, bw = -Infinity;
   for (const c of L) {
     const zs = Math.hypot(c.x - sp.x, c.z - sp.z), weg = Math.hypot(c.x - k.x, c.z - k.z);
     if (zs < 6 || zs > g.a.reichweite) continue;
-    let w = c.plus - Math.abs(zs - g.a.halte) * 0.28 - weg * 0.12 + r() * 0.8;
+    let w = c.plus - Math.abs(zs - halte) * 0.28 - weg * 0.12 + r() * 0.8;
     if (ml > 0.1) w += g.umgeht * (1 - ((c.x - sp.x) * mx + (c.z - sp.z) * mz) / (zs * ml));
-    for (const o of S.gegner) if (o !== g && o.leben > 0) { const p = o.stelle || o.k, d = Math.hypot(p.x - c.x, p.z - c.z); if (d < 2.2) w -= (2.2 - d) * 3; }
+    for (const o of S.gegner) if (o !== g && o.leben > 0) { const p = o.stelle || o.k, d = Math.hypot(p.x - c.x, p.z - c.z); if (d < los) w -= (los - d) * (los > 3 ? 2.2 : 3); }
     if (w + 9 <= bw) continue;   // cannot win any more: save the rays
     if (!gerade(raum, k, c.x, c.z, extra) || !frei(raum, c.x, c.z, g.a, extra, k.y + 0.05)) continue;
     const tief = !raum.sicht(sp.x, sp.y + 1.5, sp.z, c.x, k.y + 0.7, c.z, extra), hoch = raum.sicht(sp.x, sp.y + 1.5, sp.z, c.x, k.y + 1.7, c.z, extra);
