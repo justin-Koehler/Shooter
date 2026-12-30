@@ -3,6 +3,7 @@
 // from the same numbers, so that collision and picture agree.
 import { S, F, lcg } from './brooklynform.js';
 import { WAND, GLATT, LEUCHT } from './stadtfern.js';
+import { turmDetails, maschine } from './stadt_kraft_details.js';
 
 export const BO = 0.14;
 export const T = { petrol: '#176064', tuerkis: '#2f9a98', rot: '#c8553f', dunkelrot: '#93402f', gelb: '#ffc63e', stahl: '#3a4258', hell: '#c9d3dc', grau: '#8d99a6', rost: '#a85f38', beton: '#c4b8b4', creme: '#f0dfc2', weiss: '#e8edf2', strom: '#42e8da', riss: '#a344ff', glut: '#ff8a2a' };
@@ -127,10 +128,7 @@ function kuehlturm(f, x, z, fern, zeichen) {
   if (fern) return;
   for (let i = 0; i < 36; i++) for (let k = 0; k < 7; k++) { const a = 6 + k * 5.7, b = a + 5.7, w = i / 36 * 6.28319, Q = (y) => [x + Math.cos(w) * weit(y), y, z + Math.sin(w) * weit(y)]; f.stab(Q(a), Q(b), 0.16, F('#dcc0b2'), S.putz); }
   for (const y of [6.2, 61.6]) f.haut([ring(y - 0.4, weit(y) + 0.3), ring(y + 0.4, weit(y) + 0.3)], () => (y < 9 ? F(T.petrol) : ROT), S.lack, 1, true);
-  // painted sign towards the street, bent round the shell
-  const auf = (u, v, o = 0.28) => { const r = weit(v) + o, a = -Math.PI / 2 + u / r; return [x + Math.cos(a) * r, v, z + Math.sin(a) * r]; }, Z = 29, band = (a, b, r0, r1, c, o) => f.quad(auf(Math.cos(a) * r0, Z + Math.sin(a) * r0, o), auf(Math.cos(a) * r1, Z + Math.sin(a) * r1, o), auf(Math.cos(b) * r1, Z + Math.sin(b) * r1, o), auf(Math.cos(b) * r0, Z + Math.sin(b) * r0, o), F(c), S.putz, [0, 0, -1]);
-  if (zeichen) { for (let i = 0; i < 24; i++) { const a = i * 0.2618; band(a, a + 0.2618, 0, 4, T.gelb, 0.3); band(a, a + 0.2618, 4.9, 5.7, T.petrol, 0.3); if (i % 2) band(a - 0.02, a + 0.28, 6.6, i % 4 === 1 ? 10 : 8.6, T.gelb, 0.3); } }
-  else for (const [q, o, c, s] of [[1.13, 0.26, T.petrol, 0], [1, 0.34, T.gelb, 0]]) { const B = [[1.5, 11], [-5.5, -1.5], [-0.6, -1.5], [-2.5, -11], [5.5, 2.5], [0.8, 2.5], [4, 11]].map(([u, v]) => [u * q, Z + v * q]); for (const [a, b, d] of [[0, 1, 2], [0, 2, 5], [0, 5, 6], [2, 3, 4], [2, 4, 5]]) f.dreieck(auf(...B[a], o), auf(...B[b], o), auf(...B[d], o), F(c), S.putz, [0, 0, -1]);}
+  turmDetails(f, x, z, weit, OBEN, zeichen ? 0 : 1);
 }
 const kuehl = new Satz();
 for (const [x, z] of TUERME) {
@@ -202,7 +200,7 @@ flecken(tu, -347, -283, 209, 280, [[-341, -327, 218, 232], [-305, -291, 218, 232
 // two ball tanks and a row of batteries that still hum
 for (const [x, z] of [[-334, 225], [-298, 225]]) { for (let i = 0; i < 8; i++) { const a = i * 0.7854 + 0.39; tu.zu(x + Math.cos(a) * 5.6 - 0.3, x + Math.cos(a) * 5.6 + 0.3, z + Math.sin(a) * 5.6 - 0.3, z + Math.sin(a) * 5.6 + 0.3, BO, 9); } for (const [r, a, b] of [[4.6, 4, 14.6], [6, 5.6, 12.8]]) tu.zu(x - r, x + r, z - r * 0.7, z + r * 0.7, a, b).zu(x - r * 0.7, x + r * 0.7, z - r, z + r, a, b);
   tu.bild((f) => { f.kugel(x, 9.2, z, 6.4, 20, F(T.weiss), S.lack); f.zyl(x, z, 8.6, 9.8, 6.5, 6.5, 24, F(T.tuerkis), S.lack, 'ou'); for (let i = 0; i < 8; i++) { const a = i * 0.7854 + 0.39, b = a + 0.7854, P = (w, y) => [x + Math.cos(w) * 5.6, y, z + Math.sin(w) * 5.6]; rund(f, P(a, BO), P(a, 9), 0.3, 0.3, 8, F(T.petrol), S.lack, false); f.stab(P(a, 0.6), P(b, 5.4), 0.12, F(T.stahl), S.metall); f.stab(P(b, 0.6), P(a, 5.4), 0.12, F(T.stahl), S.metall); } f.zyl(x, z, 15.4, 15.8, 1.6, 1.6, 12, F(T.gelb), S.lack); rohr(f, [[x, 3.2, z], [x, 1, z], [x + (x < RX ? 8 : -8), 1, z]], 0.4, T.gelb, 8); }); }
-for (let i = 0; i < 5; i++) tu.ding(-343 + i * 8.6, BO, 262, i === 3 ? 0.18 : 0, [[-1.6, 1.6, -4, 4, 0, 3]], (f) => { f.k(-1.6, 1.6, 0.15, 3, -4, 4, F(i % 2 ? T.weiss : '#d5dfe6'), S.lack, 'u', 0.1); f.k(-1.64, 1.64, 0.5, 0.95, -4.04, 4.04, F(T.tuerkis), S.lack, 'uo'); for (let q = 0; q < 6; q++) f.k(-1.63, 1.63, 1.4, 2.6, -3.4 + q * 1.2, -3.1 + q * 1.2, F('#7d8fa0'), S.lack, 'uovh'); f.k(-0.8, 0.8, 1.5, 1.65, 4.01, 4.05, F(i === 3 ? '#ff5a3a' : T.strom), S.leucht, 'h'); });
+for (let i = 0; i < 5; i++) tu.ding(-343 + i * 8.6, BO, 262, [0, 0.04, -0.03, 0.18, 0][i], [[-1.6, 1.6, -4, 4, 0, [2.8, 2.6, 3, 2.7, 3][i]]], (f) => maschine(f, i, { rund, rohr, isolator }));
 tu.kiste(-300, -288, 268, 276, BO, 4.2, T.rot, S.ziegel, { extra: { haus: true, art: 'ziegel' } }).bild((f, { schilder } = {}) => { f.k(-300.4, -287.6, 4.2, 4.7, 267.6, 276.4, F(T.creme), S.stein, '', 0.08); for (const x of [-298.4, -290.6]) f.k(x - 1, x + 1, 1.2, 3.2, 267.93, 267.99, F('#4a7a98'), S.glas, 'h'); for (const x of [-297.4, -290.8]) { f.k(x - 1.2, x + 1.2, 1.2, 3.2, 276.01, 276.06, F('#4a7a98'), S.glas, 'h'); f.k(x - 1.4, x + 1.4, 3.2, 3.55, 275.95, 276.2, F(T.creme), S.stein, 'h'); } f.k(-288.01, -287.94, 1.2, 3.2, 270.4, 273.6, F('#4a7a98'), S.glas, 'l'); f.k(-288.05, -287.8, 3.2, 3.55, 270.2, 273.8, F(T.creme), S.stein, 'l'); f.k(-295.6, -292.6, 3.0, 3.2, 276, 277.2, F(T.tuerkis), S.lack, 'h'); f.k(-294.9, -293.3, BO, 2.8, 276.01, 276.08, F(T.petrol), S.lack, 'h'); f.k(-295.2, -293.2, BO, 2.7, 267.92, 267.98, F(T.petrol), S.lack, 'h'); if (schilder) f.in(-294, 0, 267.9, Math.PI, () => schilder.push({ name: 'yard', b: 6, h: 0.75, x: 0, y: 3.75, z: 0.03, m: f.m.clone() })); });
 
 // ---- switchyard ----
