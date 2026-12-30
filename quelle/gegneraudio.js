@@ -121,6 +121,7 @@ export class GegnerAudio {
     const ziel = k._kanal(weit, R, was === 'w' ? 0.08 : 0.12);
     if (!ziel) return;
     const h = stift(k, ziel);
+    if (was === 'w') k.ducke?.('warnung', 0.6);
     if (was === 'w') { h.t('square', 740, 760, 0.07, 0.1); h.t('square', 1110, 1140, 0.1, 0.1, 0.09); }
     a[was](h);
   }
