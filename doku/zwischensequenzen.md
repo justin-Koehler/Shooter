@@ -35,7 +35,7 @@ Vorlage: [Drehbuch](story/drehbuch-erste-zehn-minuten.md), Szenen 1 und 2, gekü
 | 1:05 | Jonas schaut auf, die Seite reißt, der Himmel bricht |
 | 1:15 | **Sieben Sekunden Schwarz ohne Ton.** Uhr der Szene und Musik warten so lange (`schwarz: [{ t, d }]` an der Szene, `_dunkel` in `szenenregie.js`) |
 | 1:16 | Druckwelle, Autos fliegen, die Hochbahn entgleist |
-| 1:25 | Titel wie bisher, Funke jetzt mit Atemschutzmaske und Axt |
+| 1:25 | Titel wie bisher, Funke mit Axt |
 
 Abweichungen vom Drehbuch (Vorschlag, von Justin nicht beurteilt): Der Titel steht am Ende des Films, nicht erst nach Mission 01. Die Musik bricht erst mit dem Schwarzbild ab. Der Spieler steuert in diesem Film nicht; Ruiz und die platzenden Fenster fehlen.
 
@@ -48,7 +48,7 @@ Abweichungen vom Drehbuch (Vorschlag, von Justin nicht beurteilt): Der Titel ste
 | `druckwelle` | Anfang 02 | `szene_druckwelle.js` | Augen gehen auf, die Hochbahn hängt über der Straße und sackt ab, Jonas steht auf, Ruiz ruft |
 | `erwachen` | Mitte 02 | `szene_erwachen.js` | Jonas greift ins Feuer, es zieht in ihn hinein, die Axt glüht |
 
-Eingesetzt über das Feld `szene` am Filmschritt in `offenmissionen.js`; `schnitte` bleibt die Ersatzfassung, falls die Szene noch nicht geladen ist. Das brennende Auto und die Trümmer sind die der Mission. Ansehen ohne Mission: `?szene=einsatz` usw. (dort fehlt das Auto). Den Umschwung der HELIOS-Roboter erzählt der Story Designer spielbar, dazu gibt es hier keine Szene. Offen: nach `druckwelle` hängt im Spiel kein Waggon mehr über der Straße.
+Eingesetzt über das Feld `szene` am Filmschritt in `offenmissionen.js`; `schnitte` bleibt die Ersatzfassung, falls die Szene noch nicht geladen ist. Das brennende Auto und die Trümmer sind die der Mission. Ansehen ohne Mission: `?szene=einsatz` usw. (dort fehlt das Auto). Den Umschwung der HELIOS-Roboter erzählt der Story Designer spielbar, dazu gibt es hier keine Szene. **Funke trägt in allen Szenen seine Atemschutzmaske** (Justin, 30.12., 19:51); die Kaffeetasse hält er deshalb nur in der Hand. Offen: nach `druckwelle` hängt im Spiel kein Waggon mehr über der Straße.
 
 ### Zweite Fassung (30.12.), was aus Justins Urteil geworden ist
 
