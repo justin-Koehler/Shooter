@@ -49,16 +49,18 @@ export const TRIO = {
     super: { name: 'Derailment', dauer: 8, ladung: 'eigen', ansage: 'Last stop!', text: 'Three flywheels on his back. Drive: a long stretch at high speed. Impact: a hit at full tilt. Inertia: a braking shield that really stops damage. All three locked in: eight seconds as a battering ram that bounces off walls.' },
   },
 
-  // Schritt 4 (Thread Patch): Regeln in patch.js, Bild in patchbild.js, Adapter in heldenspiel.js eintragen
+  // Regeln in patch.js und patchhaft.js, Verbindung zum Spiel in patchspiel.js, Bild in patchbild.js und patchgesicht.js, Modelle: modelle/patch.glb
   patch: {
-    id: 'patch', name: 'Patch', titel: 'The Last Job', farbe: '#4fe0b0', rolle: 'Support', spielbar: false,
-    leben: 225, panzer: 0, mass: MASS, ruestung: 1, lauf: 6.2, renn: 6.2, sprungKraft: 6.6, luftZug: 3.5, koerper: { h: 1.2, r: 0.32, auge: 1.05 }, ausdauer: false,
-    waffe: 'NAIL GUN', kraft: 'WORKSHOP',
-    text: 'A small maintenance robot with a very large backpack. Repairs everything, people included.',
+    id: 'patch', name: 'Patch', titel: 'The Last Job', farbe: '#4fe0b0', rolle: 'Support', spielbar: true,
+    leben: 225, panzer: 0, mass: MASS, ruestung: 1, lauf: 6, renn: 8.5, sprungKraft: 8, luftZug: 3.5, antritt: 0.07, koerper: { h: 1.2, r: 0.32, auge: 1.05 }, ausdauer: false, autoRennen: true,
+    waffe: 'FIX-IT 9000', kraft: 'WORKSHOP',
+    waffenbild: '<svg viewBox="0 0 120 40" aria-hidden="true"><path d="M22 9h62l5 4v9H44l-4 4H22z" fill="#efe6d2"/><path d="M89 14h20v5H89z" fill="#9aa3ad"/><path d="M26 26h14l-4 13H24z" fill="#2a2d33"/><path d="M52 22h13l3 15H55z" fill="#ff7a1f"/><path d="M30 13h40v3H30z" fill="#42f5be"/></svg>',
+    wappen: '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 8v14" stroke="#ff7a1f" stroke-width="6"/><circle cx="60" cy="9" r="6" fill="#ff7a1f"/><path d="M26 24h68q12 0 12 12v44q0 12-12 12H26q-12 0-12-12V36q0-12 12-12z" fill="#e9dfc9"/><path d="M30 34h60q6 0 6 6v34q0 6-6 6H30q-6 0-6-6V40q0-6 6-6z" fill="#0b1420"/><path d="M36 62q8-14 16 0M68 62q8-14 16 0" fill="none" stroke="#42f5be" stroke-width="6" stroke-linecap="round"/><path d="M36 100h48l6 12H30z" fill="#ff7a1f"/></svg>',
+    text: 'Unit PT-CH-0009, built to fix subway elevators. He has decided the city counts as one. Repairs everything, people included.',
     werte: { leben: 2, tempo: 4, reichweite: 3, wucht: 2 },
-    tasten: ['Hold left click: nail gun – hurts robots, heals friends', 'Right click: magnet – picks your own device up', 'Shift: magnet boots', 'E: build', 'Q: Homemade'],
-    chips: [{ taste: 'RMB', name: 'Magnet', touch: 'MAGNET', symbol: 'zug' }, { taste: 'Shift', name: 'Magnet Boots', touch: 'BOOTS', symbol: 'stab' }, { taste: 'E', name: 'Build', touch: 'BUILD', symbol: 'geschuetz' }],
-    super: { name: 'Homemade', dauer: 12, ladung: 'eigen', ansage: 'I had a spare part for this.', text: 'Patch climbs into a mech built from collected parts.' },
+    tasten: ['Left click: FIX-IT 9000 – hurts robots, repairs friends and your own devices', 'Right click: magnet – pulls a device back into the backpack', 'Shift: magnet boots – walk on steel walls and ceilings, Space pushes off', 'E: build – tap to place, hold to choose Medi, Buddy, Bumper or Dome (or press 1 to 4)', 'V: wrench', 'R: reload', 'Q: Some Assembly Required – hold E and press 5, 6, 7 to change the mech'],
+    chips: [{ taste: 'RMB', name: 'Magnet', touch: 'MAGNET', symbol: 'zug' }, { taste: 'Shift', name: 'Magnet Boots', touch: 'BOOTS', symbol: 'stab' }, { taste: 'E', name: 'Build', touch: 'BUILD', knopf: 't-kraft', symbol: 'geschuetz' }],
+    super: { name: 'Some Assembly Required', dauer: 12, ladung: 'eigen', ansage: 'Repair mode disabled.', text: 'Three parts on his back. Drive: run on walls, use springs. Weapon: damage, Buddy counts too. Module: real repairs and blocked shots. All three built: twelve seconds in a four metre mech, with legs or jets, minigun or rockets, healing or a shield.' },
   },
 };
 export const TRIO_IDS = Object.keys(TRIO);
