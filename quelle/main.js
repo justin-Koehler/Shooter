@@ -47,7 +47,6 @@ import { leistungstest } from './leistungstest.js';
 import { Lichtvorrat } from './lichtvorrat.js';
 import { Kontaktschatten } from './kontaktschatten.js';
 import { Gliederstapel } from './gliederstapel.js';
-import { aegisFigur } from './aegisfigur.js';
 import { entmische } from './stoffzwilling.js';
 import { sparshader } from './sparshader.js';
 import { AegisLauf } from './aegislauf.js';
@@ -2150,7 +2149,7 @@ async function start() {
       // Kampagne
       // Plaza waves (platzlauf.js): themes, beacon, combo, upgrades between waves
       if (lauf.platz && !lauf.tot) platz.schritt(dt);
-      if (lauf.platz && platz === infinity) rissKulisse.schritt(dt), infBild.schritt(dt, infinity.P.wunder, schlacht.gegner, spieler.k, infinity.P, kamera);
+      if (lauf.platz && platz === infinity) infBild.schritt(dt, infinity.P.wunder, schlacht.gegner, spieler.k, infinity.P, kamera);
       if (lauf.aegis && !lauf.tot) aegisLauf.schritt(dt);
       if (training.an && !lauf.tot) training.schritt(dt);
       // the music listens to the situation: robots near, shots, boss, ultimate (layer changes wait for the bar)

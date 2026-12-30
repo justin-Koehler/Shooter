@@ -31,7 +31,7 @@ export const FUNKE = {
     sprung: { radius: 4.5, hoch: 11.5, weg: 6 },
   },
   // reisst: tears off up to 150 armour a blow; kostet: heat of a quick strike; the melt strike (V held) takes all of it
-  hieb: { schaden: 70, reichweite: 3, kegel: 0.8, abklingen: 0.4, reisst: 150, wurf: 0, kostet: 2, mehr: 1.5, mehrAb: 5, welleAb: 7.5, brandAb: 2.5,
+  hieb: { schaden: 70, reichweite: 3, kegel: 0.8, abklingen: 0.4, reisst: 150, valkyrie: 0, kostet: 2, mehr: 1.5, mehrAb: 5, welleAb: 7.5, brandAb: 2.5,
     // Kombo: quer, zurück, von oben; dazu der Schlag aus dem Sprung (kracht bei der Landung herunter) und der tiefe Schwung im Powerslide
     fenster: 0.7, arten: {
       seite: { mal: 1, ziele: 3, stoss: 5 }, rueck: { mal: 1.15, ziele: 3, stoss: 5, kegel: 0.95 }, oben: { mal: 1.9, ziele: 2, stoss: 9, kegel: 0.55 },

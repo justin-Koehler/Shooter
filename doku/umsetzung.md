@@ -16,7 +16,7 @@ Ziel und Tabelle stehen in [qualitaetsziel.md](qualitaetsziel.md). Bewertet ist 
 | Musik | Neues Hauptthema und Spielmusik in acht Spuren, die nach Lage wechseln | Hochwertigere Fassung, eigene Bossmusik |
 | Mission 01 | „The Refused Order“ (`quelle/mission01.js`): Ausrücken, Hydrant löscht den Platz, Tür zum Coffee House, erste Hollow, verweigerter Befehl, Feuer lädt die Axt, Schmelzschlag durch die Stahltür, Familien schützen, Hinterhof, Bulwark, das Haus stürzt ein, Captain Ruiz deckt Jonas. Start über „Story“ im Menü, Test mit `?stadt=brooklyn&modus=mission01` (`&schritt=N`), Schluss allein mit `?szene=haus` | Stimmen, eigene Musik zum Schluss, Länge und Schwierigkeit im Spieltest |
 | Interaktionen | Zerstörbare Umgebung in Brooklyn: Schaufenster, Holz- und Metalltüren, Hydrant, Laterne, Stromkasten, Automat, Feuerlöscher, Marktstand und mehr, dazu Stahltür und Druckflasche | Mission 01 erklärt Hydrant, Holztür und Stahltür. Die übrigen Gegenstände noch einführen |
-| Infinity | FRACTURE mit 39 Karten, Boss alle fünf Ebenen | Läuft noch nicht als Standard in Brooklyn. Ein Lauf geht beim Schließen des Browsers verloren |
+| Infinity | FRACTURE mit 39 Karten, Boss alle fünf Ebenen | Startet seit 30.12. in Brooklyn, ein Automat kam über zwölf Ebenen. Ein Lauf geht beim Schließen des Browsers verloren |
 | Performance | Missionsbeginn von Lockdown: „hoch“ 160 Aufrufe und 1,05 Mio. Dreiecke, „mittel“ 173 und 0,89 Mio., „niedrig“ 157 und 0,75 Mio. | „niedrig“ zeichnet dreimal so viele Dreiecke wie das Budget von 250.000. Bildrate auf echter Hardware nie gemessen |
 | Qualität | Mission 01 läuft mit dem Automaten vom Start bis zum Sieg, Lockdown bis zum Sieg über Goliath, beide ohne Konsolenfehler | Der Automat wird geheilt und spielt schneller als ein Mensch. Durchgang auf Platzhalter, Spielzeit von 12 bis 18 Minuten messen |
 
@@ -37,7 +37,7 @@ Ziel und Tabelle stehen in [qualitaetsziel.md](qualitaetsziel.md). Bewertet ist 
 
 **Zeit des Spielers.** Vorhanden sind überspringbare Zwischensequenzen, Neustart am Speicherpunkt und ein gesicherter Stand in Mission 01 und Lockdown. Tasten und Controller sind frei belegbar. Es fehlt das Zwischenspeichern von Infinity.
 
-**Reihenfolge.** Mission 01 „Der verweigerte Befehl“ ist spielbar. Als Nächstes 02 und 03 nach [missionen-01-03.md](story/missionen-01-03.md). Danach Infinity nach Brooklyn holen und zwischenspeichern, Dreiecke auf „niedrig“ senken. Danach spielen fünf Menschen ohne Erklärung.
+**Reihenfolge.** Mission 01 „Der verweigerte Befehl“ ist spielbar. Als Nächstes 02 und 03 nach [missionen-01-03.md](story/missionen-01-03.md). Danach Infinity zwischenspeichern, Dreiecke auf „niedrig“ senken. Danach spielen fünf Menschen ohne Erklärung.
 
 ## Gegner, Goliath und Infinity
 
