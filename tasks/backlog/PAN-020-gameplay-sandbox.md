@@ -1,6 +1,6 @@
 # PAN-020 · Gameplay Sandbox um Station 9 · freigegeben
 
-**Priorität:** P0. **Leitung:** Director, Spielgefühl Gameplay Engineer. **Quelle:** [Justin, 30.12.2026, 16:02](../../doku/vorgaben/spielgefuehl.md), Abschnitt 20.
+**Priorität:** P0. **Quelle:** [Justin, 30.12.2026, 16:02](../../doku/vorgaben/spielgefuehl.md), Abschnitt 20.
 
 **Ziel:** Ein neuer Spieler bekommt Ballast, eine belebte Straße und zehn Minuten ohne Auftrag und will danach freiwillig weiterspielen.
 
@@ -11,14 +11,14 @@
 ## Inhalt
 | Vorgabe | Heute dort | Wer |
 |---|---|---|
-| Vollständig begehbare Feuerwache | begehbar, noch nicht alle Räume | World Designer |
-| Restaurant | The Lamplight steht an der Grand Avenue, außerhalb. Braucht einen Laden in der Sandbox | World Designer |
-| Wohngebäude, Baustelle, Hochbahnstation, kleiner Park | Station und Uferpark ja, Wohngebäude und Baustelle prüfen | World Designer |
-| Straße mit Verkehr, zehn Fahrzeuge | auf dem Branch des AI Engineers | AI Engineer |
-| 30 Bewohner | Profile, keine Modelle | AI Engineer |
-| Fünf Gegnertypen | 12 vorhanden, Auswahl treffen | AI Engineer, Gameplay |
-| Zerstörbare Wände, mindestens 100 interaktive Gegenstände | zerstörbare Dinge rund um Station 9, Anzahl zählen | Gameplay Engineer |
-| Ballast und Funke vollständig | spielbar, Lücken in der [Roadmap](../../doku/core/ROADMAP.md#first-playable-alpha) | Gameplay Engineer, Character Artist |
+| Vollständig begehbare Feuerwache | begehbar, noch nicht alle Räume | Stadt |
+| Restaurant | The Lamplight steht an der Grand Avenue, außerhalb. Braucht einen Laden in der Sandbox | Stadt |
+| Wohngebäude, Baustelle, Hochbahnstation, kleiner Park | Station und Uferpark ja, Wohngebäude und Baustelle prüfen | Stadt |
+| Straße mit Verkehr, zehn Fahrzeuge | auf dem KI-Branchs | KI |
+| 30 Bewohner | Profile, keine Modelle | KI |
+| Fünf Gegnertypen | 12 vorhanden, Auswahl treffen | KI, Gameplay |
+| Zerstörbare Wände, mindestens 100 interaktive Gegenstände | zerstörbare Dinge rund um Station 9, Anzahl zählen | Gameplay |
+| Ballast und Funke vollständig | spielbar, Lücken in der [Roadmap](../../doku/core/ROADMAP.md#first-playable-alpha) | Gameplay, Figuren |
 
 ## Reihenfolge (Vorschlag)
 1. **Bestand messen:** Bewegung, Trefferzeiten, Zahl der beweglichen und zerstörbaren Dinge, Bildrate. Vieles gibt es schon: Absprung nach der Kante und gemerkter Sprung (beide 120 ms, Vorgabe 100 und 120), Hochziehen, Rutschen, kurzes Anhalten bei schweren Treffern. Das Anhalten betrifft heute das ganze Bild, die Vorgabe will nur die Beteiligten.

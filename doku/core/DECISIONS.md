@@ -5,6 +5,8 @@ Neueste zuerst. Zeiten in Berlin, 30.12.2026. „Lesart“ und „Vorschlag“ s
 ## Von Justin
 | Zeit | Entscheidung |
 |---|---|
+| 31.12., 00:12 | Bremsende Regeln gelöscht („alle löschen“): Bild zu jedem Ergebnis, Prüfung durch QA vor Upload, alle Tests und Neubauen als Pflicht, Pflichtlektüre je Rolle, Veröffentlichen nach jeder Änderung (Skill `sparsam`) |
+| 31.12., 00:08 | Alle Agentenrollen gelöscht („ok lösche alle agenten rollen die wir definiert haben“). Hebt das Agentensystem von 15:25 und 15:35 auf. `agents/`, Arbeitsblätter und Übergabevorlage sind entfernt. Regeln, Aufgaben, Fehler und Vorgaben bleiben. Ältere Einträge, die eine Rolle nennen, meinen heute den Bereich |
 | 16:27 | Modellieren und Design machen wieder die Rollen. Hebt die Regel von 16:18/16:20 (Justin modelliert selbst) auf. Seine gelieferten Modelle Haus und Laterne (Heights R01, L01) bleiben |
 | 16:16 | [Character Art Direction 3.0](../vorgaben/character-art-direction-3.md): Funke stärker Arcane und Spider-Verse, zuerst ein gemeinsamer Figurenshader an ihm |
 | 16:03 | **Feste Regel:** Ori ist immer Papier, seine Fähigkeiten werden nie geändert, auch wenn ein späterer Text etwas anderes nennt. Lesart: Das Verbot für Fähigkeiten gilt nur für Ori |
@@ -14,7 +16,7 @@ Neueste zuerst. Zeiten in Berlin, 30.12.2026. „Lesart“ und „Vorschlag“ s
 | 15:54 | Erster Qualitätsmaßstab ist **eine Straße vor der Feuerwache**. Ersetzt den Block an der Grand Avenue (13:44, 14:29) als ersten Maßstab |
 | 15:54 | Captain Ruiz bekommt ein **eigenes Polizeipräsidium** in Station 9. Bisher steht er in der Feuerwache 9 |
 | 15:51 | [Eisenbahnnetz](../vorgaben/eisenbahnnetz.md): Hochbahn, Regionalbahn mit Central Station und Güterbahn. Oberer Güterbahnhof weg, Süden wird Bahngelände. Zuerst der reine Gleisplan |
-| 15:35 | Agentenpaket und Handbuch: Rollenprompts, Vorlagen, Regeln, Ordnung ([agents](../../agents/README.md)). Grundlage dieses Systems |
+| 15:35 | Agentenpaket und Handbuch: Rollenprompts, Vorlagen, Regeln, Ordnung (Rollen seit 31.12. aufgehoben) |
 | 15:30 | Ballast, Patch und Button sind nach dem Upload wieder freigegeben. Reihenfolge nach Chalk, Funke und Ori: Buttons Fell, Ballast, Patch (Reihenfolge überholt durch 15:58) |
 | 15:25 | Agentensystem einrichten, alle Arbeiten übergeben ([Text](../vorgaben/agentensystem.md)) |
 | 15:09 | Oris Mantel ist Papier |
@@ -54,7 +56,6 @@ Neueste zuerst. Zeiten in Berlin, 30.12.2026. „Lesart“ und „Vorschlag“ s
 - Die Heldenreihenfolge von 15:58 gilt für das Spielen und für die Figuren. GL!TCH bleibt pausiert, bis er an der Reihe ist und Justin ihn freigibt.
 - „First Playable Alpha“ nimmt „15 Minuten ohne Platzhalter“ und „Brooklyn Alive“ auf.
 - Voss ist der einzige Mensch bei AEGIS, Funkes Schwester Sophie ist gestrichen.
-- Kein Stand kommt nach main ohne QA, Sichtbares nicht ohne Art Director.
 - Übergabe einer pausierten Arbeit an eine Rolle hebt die Pause nicht auf.
 
 ## Technik und Doku (Architect)

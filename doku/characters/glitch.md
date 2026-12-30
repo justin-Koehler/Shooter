@@ -32,7 +32,7 @@ Keine; Kapuze.
 Übergroße schwarze Kapuzenjacke, riesige Retro-Sneaker.
 
 ## Materialien
-Offen: Wie stofflich ist er neben Funke? Mit dem Art Director klären.
+Offen: Wie stofflich ist er neben Funke? Mit der Optik klären.
 
 ## Farbpalette
 Tiefschwarz, Digitalviolett, Cyan ([Art Bible](../artbible.md), Abschnitt 8.2).
@@ -68,4 +68,4 @@ Offen. Vorschlag: Kapuze, Pixelgrinsen, zerfallende Gliedmaßen.
 [Konzeptbild](https://github.com/justin-Koehler/Shooter/blob/claude/project-thread-xqi9ec/doku/bilder/erwachte/glitch.webp) (Branch von PR 31). Das Jackenzeichen dort ähnelt Space Invaders: Er bekommt eine eigene Pixelfigur. FATAL ERROR stellt keine fremden Spiele nach.
 
 ## Abnahmekriterien
-Gemeinsame Liste in der [CHARACTER_BIBLE](CHARACTER_BIBLE.md#fertig-ist-eine-figur-wenn). Zusätzlich: Der Art Director prüft, ob er neben den anderen aus derselben Welt stammt (Justin, 15:13).
+Gemeinsame Liste in der [CHARACTER_BIBLE](CHARACTER_BIBLE.md#fertig-ist-eine-figur-wenn). Zusätzlich: Zu prüfen ist, ob er neben den anderen aus derselben Welt stammt (Justin, 15:13).

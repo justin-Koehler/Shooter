@@ -1,6 +1,6 @@
 # Die ersten 20 Minuten
 
-**Stand 30.12.2026. Ziel von Justin (17:39): „die ersten 20 min richtig genial“.** Ablauf von der Story-Rolle. Die Zeiten sind Zielzeiten, nicht gemessen. **Heute** beschreibt den Hauptstand samt Mission 02 mit Äxten und Wache, gelesen aus den Missionsdaten. **V** = Vorschlag.
+**Stand 30.12.2026. Ziel von Justin (17:39): „die ersten 20 min richtig genial“.** Die Zeiten sind Zielzeiten, nicht gemessen. **Heute** beschreibt den Hauptstand samt Mission 02 mit Äxten und Wache, gelesen aus den Missionsdaten. **V** = Vorschlag.
 
 ## Faden
 Ein normaler Morgen. Sieben Sekunden. Jonas merkt, dass er Feuer trägt. Er hält seine Wache. Dann merkt er, dass AEGIS niemanden rauslässt. Nach 20 Minuten will der Spieler wissen, was HELIOS getan hat.
@@ -28,6 +28,6 @@ Ein normaler Morgen. Sieben Sekunden. Jonas merkt, dass er Feuer trägt. Er häl
 | 3 | Nach 02 gibt es nur ein Banner und einen Tastenhinweis | Ein klares Ziel: die Sperre auf der Fulton Avenue, mit Funkruf von Ruiz und Markierung | Story |
 | 4 | Kein Missionsschritt erklärt Druckflasche oder Weißglut | je ein Moment, der sie braucht (Sperre, Bodega) | Story, Gameplay |
 | 5 | 02 endet mit drei Funksätzen zum Zuhören | mit Nr. 2 zusammenlegen, Spieler bleibt beweglich | Story |
-| 6 | In „Hold the forecourt“ laufen Gegner in den U-Bahn-Schacht (QA) | Weg sperren oder Gegner zurücksetzen | Gameplay |
+| 6 | In „Hold the forecourt“ laufen Gegner in den U-Bahn-Schacht (Prüfung) | Weg sperren oder Gegner zurücksetzen | Gameplay |
 
-Nr. 2, 3 und 5 baut die Story-Rolle als Nächstes. Fehler aus dem Durchspielen listet die QA getrennt.
+Nr. 2, 3 und 5 kommen als Nächstes dran. Fehler aus dem Durchspielen stehen getrennt in KNOWN_BUGS.

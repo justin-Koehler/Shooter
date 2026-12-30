@@ -1,6 +1,6 @@
 # System · [Name]
 
-Für den Architect. Vorher prüfen, ob es im Code schon etwas Passendes gibt.
+Vorher prüfen, ob es im Code schon etwas Passendes gibt.
 
 ## Aufgabe des Systems
 

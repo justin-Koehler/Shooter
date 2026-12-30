@@ -14,7 +14,7 @@ Alles in [Anleitung 2](anleitungen/02-eckhaus-und-variante.md).
 
 ## Figuren
 
-Funke und alle anderen Figuren macht der Character Artist.
+Funke und alle anderen Figuren gehören zur Figurenarbeit.
 
 ## Stadt
 Maße aller Gebäude, der Häuser-Baukästen je Viertel, der Bahnteile und der Straßenobjekte stehen in den [Stadt-Vorgaben](anleitungen/00-stadt-vorgaben.md). Gleise, Fahrbahnen und Gelände erzeugt das Programm.
