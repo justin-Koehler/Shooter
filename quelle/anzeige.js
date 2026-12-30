@@ -1,6 +1,7 @@
 // Die Anzeige im Spiel: Lebensenergie, Trefferzeichen, Auftrag, Funk, Wellen, Endgegner, Karte.
 import { GRENZE, PARK, blockRect } from './plan.js';
 import { SYMBOL, WAFFENBILD, MAUS_RECHTS } from './hudzeichen.js';
+import { PORTRAET } from './menuebild.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -27,7 +28,7 @@ export class Anzeige {
     this.hud.className = (this.hud.className.replace(/\s*held-\w+/g, '') + ' held-' + h.id).trim();
     this.hud.classList.toggle('ulti-eigen', h.super.ladung === 'eigen');
     this.hud.style.setProperty('--heldfarbe', h.farbe);
-    $('leben-name').textContent = h.name.toUpperCase();
+    $('leben-name').textContent = h.name.toUpperCase(); $('leben-bild').innerHTML = h.id === 'funke' ? PORTRAET : ''; $('super-name').textContent = h.super.name;
     $('ausdauer').style.display = h.ausdauer === false ? 'none' : '';   // bible v2: Funke has no stamina
     $('waffe-name').textContent = h.waffe;
     $('waffe-bild').innerHTML = h.waffenbild || WAFFENBILD[h.id] || WAFFENBILD.funke; $('waffe-bild').title = h.waffe;
@@ -78,6 +79,7 @@ export class Anzeige {
     if (!this.zellenEl || this.alt.zellen === key) return;
     this.alt.zellen = key;
     $('super').className = (zustand === 'laden' ? '' : zustand) + ($('super').classList.contains('ohne') ? ' ohne' : '');
+    $('leben-bild').classList.toggle('ulti', zustand === 'aktiv');
     this.zellenEl.forEach((z, i) => { const f = Math.max(0, Math.min(10, w - i * 10)); z.style.setProperty('--f', f * 10 + '%'); z.classList.toggle('ganz', f === 10); });
   }
   // Superkraft: ladung 0..100; aktiv = verbleibender Anteil 0..1, solange sie läuft
@@ -109,7 +111,7 @@ export class Anzeige {
 
   leben(held) {
     const alles = held.leben + held.panzer;
-    if (this.alt.alles > 0 && alles - this.alt.alles > (held.max + held.panzerMax) * 0.04 && !this.alt.war0) { this.geheilt(); if (this.beiHeil) this.beiHeil(); }
+    if (this.alt.alles > 0 && alles - this.alt.alles > (held.max + held.panzerMax) * 0.04 && !this.alt.war0) { this.geheilt(this.alt.alles / (held.max + held.panzerMax), alles / (held.max + held.panzerMax)); if (this.beiHeil) this.beiHeil(); }
     this.alt.war0 = held.tot; this.alt.alles = alles;
     const au = Math.round(held.ausdauer / held.ausdauerMax * 100);
     if (this.alt.ausdauer !== au) { this.alt.ausdauer = au; this.e['ausdauer-balken'].style.width = au + '%'; }
@@ -126,14 +128,14 @@ export class Anzeige {
     if (lp) { lp.style.left = gl.toFixed(1) + '%'; lp.style.width = (p / voll * 100).toFixed(1) + '%'; }
     this.e['leben-zahl'].textContent = z;
     if (this.alt.max !== voll) { this.alt.max = voll; this.e['leben-zahl'].dataset.max = Math.round(voll); this.e.leben.style.setProperty('--zellen', Math.max(4, Math.min(14, Math.round(voll / 35)))); }
-    this.e.leben.classList.toggle('knapp', a < 0.3);
+    this.e.leben.classList.toggle('knapp', a < 0.3 && !held.tot); this.e.leben.classList.toggle('tot', !!held.tot);
   }
 
   // Der Held wurde getroffen. winkel: Richtung des Angreifers zur Blickrichtung (0 = vorn, + = rechts), stark 0..1
   schaden(winkel, stark) {
     // Justin (9 Dec): the red must match the hit – a scratch barely shows, a heavy blow fills the edge
     const k = Math.max(0, Math.min(1, stark));
-    this.rot = Math.min(0.85, this.rot + k * 0.5);
+    this.rot = Math.min(0.85, this.rot + k * 0.5); this.miene('aua', 380);
     this.woherK = Math.max(this.woher > 0 ? this.woherK || 0 : 0, 0.3 + 0.7 * k);
     this.woher = 0.6 + 0.6 * k;
     this.e.woher.style.transform = `rotate(${winkel.toFixed(2)}rad)`;
@@ -148,7 +150,13 @@ export class Anzeige {
     if ((tot || art === 'bruch') && this.e.marker.animate) this.e.marker.animate([{ transform: 'scale(1.9)' }, { transform: 'scale(1)' }], { duration: 130, easing: 'ease-out' });
   }
   // a real portion of health came back (not the slow regeneration)
-  geheilt() { const h = this.e.heilung; if (h && h.animate) h.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 0 }], { duration: 650, easing: 'ease-out' }); }
+  // the portrait reacts for a moment: 'aua' or 'heil'
+  miene(art, ms) { const b = $('leben-bild'); clearTimeout(this._miene); b.classList.remove('aua', 'heil'); b.classList.add(art); this._miene = setTimeout(() => b.classList.remove(art), ms); }
+  geheilt(von = 0, bis = 0) {
+    this.miene('heil', 900);
+    const s = $('leben-heil'); s.style.left = (von * 100).toFixed(1) + '%'; s.style.width = (Math.max(0, bis - von) * 100).toFixed(1) + '%';   // the part that came back, in mint
+    if (s.animate) s.animate([{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], { duration: 900, easing: 'ease-out' });
+    const h = this.e.heilung; if (h && h.animate) h.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 0 }], { duration: 650, easing: 'ease-out' }); }
 
   banner(gross, klein = '', dauer = 2.6, art = '') {
     this.e.banner.className = art + ' an'; this.alt['banner.an'] = true;

@@ -36,7 +36,7 @@ test('Infinity cards: written into the hero they work and leave nothing behind',
   for (const k of KARTEN) { setze({ [k.id]: 1 }); assert.equal(bild() !== alt, !regel.includes(k.id), k.id); }
   // twice the same state: written again it does not grow
   setze({ patronen: 2, magazin: 2, verschluss: 2 }); const a = bild(); setze({ patronen: 2, magazin: 2, verschluss: 2 }); assert.equal(bild(), a);
-  assert.equal(blaster.groesse, 48); assert.ok(Math.abs(blaster.ladezeit - 1.4 * 0.76) < 1e-9); assert.ok(Math.abs(FUNKE.gewehr.schaden - 14 * 1.24) < 1e-9);
+  assert.equal(blaster.groesse, 48); assert.ok(Math.abs(blaster.ladezeit - 1.4 * 0.76) < 1e-9); assert.ok(Math.abs(FUNKE.gewehr.schaden - 17 * 1.24) < 1e-9);
   // spare tank: two throws in a row, not three; without the card only one
   setze({ reserve: 1 }); const b = new Brenner();
   assert.ok(b.flasche() && b.flasche()); assert.equal(b.flasche(), null);
@@ -278,7 +278,7 @@ test('Infinity cards in the fight: momentum, trick shot, bullet storm, cluster t
   nimm({ ernte: 1 }); L.schritt(0.1); W.held.leben = 50; P.plan = P.plan || {}; L.ereignis(tot); assert.equal(W.held.leben, 50);
   W.axt = true; L.ereignis(tot); assert.equal(W.held.leben, 62);
   nimm({}, ['o_leben']); L.schritt(0.1); assert.ok(Math.abs(W.held.max - 135) < 1e-9); assert.equal(P.wunder.raub, 0.03);
-  nimm({}, ['o_ulti']); L.schritt(0.1); assert.equal(W.brenner.zellen, 0); assert.equal(W.brenner.stufen, 5);
+  nimm({}, ['o_ulti']); L.schritt(0.1); assert.equal(W.brenner.zellen, 0); assert.equal(W.brenner.stufen, 3);
 });
 
 // marks and laws with the real battle rules

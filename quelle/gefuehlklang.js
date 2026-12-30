@@ -69,6 +69,24 @@ export const TOENE = {
     k._stoss(0.6, 4300, 0.14, 'highpass', 0, { ...nah(k), an: 0.04 });
     k._ton('square', 1250, 1240, 0.06, 0.035, { ...o, tp: 3000 }); k._ton('square', 1250, 1240, 0.06, 0.035, { ...o, tp: 3000, bei: 0.12 });
   },
+  // --- Funke: allein an diesen Geräuschen soll man ihn erkennen
+  // Glutzelle rastet ein: zwei metallische Klicks, darüber ein Glimmen
+  zelle(k) {
+    const o = { ziel: k.ui }, v = schwank(1, 0.03);
+    k._stoss(0.012, 4200 * v, 0.2, 'bandpass', 5, o); k._stoss(0.02, 2300 * v, 0.24, 'bandpass', 4, { ...o, bei: 0.055 }); k._metall([1240 * v, 1980 * v], 0.3, 0.05, { ...o, bei: 0.055 }); k._stoss(0.35, 5200, 0.04, 'highpass', 0, { ...o, an: 0.06, bei: 0.07 });
+  },
+  // Griff über die Schulter: Leder, dann Stahl aus der Halterung
+  axtgriff(k) { const o = nah(k), v = schwank(1, 0.06); k._stoss(0.06, 620 * v, 0.16, 'bandpass', 1.2, o); k._metall([1450 * v, 2310 * v, 3600 * v], 0.16, 0.05, { ...o, bei: 0.03 }); },
+  // der Schmelzschlag ist voll: Fauchen und ein heller Ton
+  axtvoll(k) { const o = nah(k); k._stoss(0.4, 1700, 0.26, 'bandpass', 0.8, { ...o, an: 0.05, bis: 4200 }); k._ton('triangle', 620, 930, 0.22, 0.09, o); },
+  // heiße Klinge: einzelne Knackser
+  knacks(k) { const o = nah(k), v = schwank(1, 0.3); k._stoss(0.008, 2600 * v, schwank(0.13, 0.3), 'bandpass', 6, o); },
+  // heißer Schlag trifft: dumpfer Stahl, dann Zischen
+  schmelz(k) { const o = nah(k); k._stoss(0.12, 240, 0.6, 'lowpass', 0, o); k._ton('sine', 95, 38, 0.3, 0.3, o); k._metall([520, 830, 1290], 0.3, 0.08, o); k._stoss(0.8, 4800, 0.16, 'highpass', 0, { ...o, an: 0.03, bei: 0.04 }); },
+  // Entlüften: Ventil auf, der Druck fährt aus
+  druck(k) { const o = nah(k); k._stoss(0.02, 1900, 0.4, 'bandpass', 3, o); k._stoss(0.9, 5200, 0.3, 'highpass', 0, { ...o, an: 0.01, bis: 1800 }); k._ton('sine', 130, 55, 0.35, 0.2, o); },
+  // Rennen: Druckflaschen und Karabiner klappern leise mit
+  ausruestung(k) { const o = nah(k), v = schwank(1, 0.12); k._stoss(0.07, 900 * v, 0.025, 'bandpass', 0.8, o); if (Math.random() < 0.6) k._metall([2100 * v, 3350 * v], 0.06, 0.009, { ...o, bei: 0.03 }); },
   // neues Auftragsziel: zwei leise Töne
   ziel(k) { const o = { ziel: k.ui }; k._ton('triangle', 784, 786, 0.12, 0.06, o); k._ton('triangle', 1175, 1178, 0.25, 0.06, { ...o, bei: 0.09 }); },
   // Menü: Klick und (leiser) Überfahren

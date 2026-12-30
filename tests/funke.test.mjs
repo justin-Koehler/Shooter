@@ -8,22 +8,22 @@ import { HELDEN } from '../quelle/helden.js';
 
 const spielerWeit = { x: 0, y: 0, z: 300, h: 1.8, r: 0.36, vx: 0, vz: 0, boden: true };
 
-test('Gewehr: 14 Schaden, 10 Schuss je Sekunde, 36 im Magazin; im Mittel gut 17 wie im Report', () => {
+test('Gewehr: 17 Schaden, 10 Schuss je Sekunde, 36 im Magazin', () => {
   const G = FUNKE.gewehr;
-  assert.deepEqual([G.schaden, 1 / G.takt, G.magazin], [14, 10, 36]);
+  assert.deepEqual([G.schaden, 1 / G.takt, G.magazin], [17, 10, 36]);
   const b = new Brenner(); let sum = 0;
-  for (let i = 0; i < 72; i++) { sum += G.schaden * b.faktor; b.treffer(); }
-  assert.ok(sum / 72 > 16 && sum / 72 < 19, String(sum / 72));
+  for (let i = 0; i < 72; i++) { sum += G.schaden * b.faktor; b.schuss(); }
+  assert.ok(sum / 72 > 17 && sum / 72 < 22, String(sum / 72));
 });
 
-test('Hitze: jeder Treffer heizt, höchstens +60 %, kühlt nach 2,5 s ohne Treffer', () => {
+test('Hitze: jeder Schuss heizt, höchstens +30 %, kühlt nach 2,5 s ohne Schuss', () => {
   const b = new Brenner(); let n = 0;
-  while (b.stufe < 10) { b.treffer(); n++; assert.ok(n < 200); }
-  assert.ok(n >= 68 && n <= 76, `${n} Treffer bis ganz heiß: zwei Magazine`);
-  assert.ok(Math.abs(b.faktor - 1.6) < 1e-9);
+  while (b.stufe < 10) { b.schuss(); n++; assert.ok(n < 200); }
+  assert.ok(n >= 48 && n <= 52, `${n} Schuss bis ganz heiß: mehr als ein Magazin`);
+  assert.ok(Math.abs(b.faktor - 1.3) < 1e-9);
   assert.ok(!b.weiss, 'White Heat kommt nicht mehr von selbst');
-  b.schritt(2.4); assert.equal(b.stufe, 10);
-  b.schritt(0.2); b.schritt(2); assert.ok(b.stufe >= 7 && b.stufe < 10);
+  b.schritt(0.5); assert.equal(b.stufe, 10);
+  b.stufen = 9.8; b.schritt(0.2); b.schritt(2); assert.ok(b.stufe >= 6 && b.stufe < 10);
   for (let i = 0; i < 12; i++) b.schritt(1);
   assert.equal(b.faktor, 1);
 });
@@ -80,19 +80,19 @@ test('Eigene Druckwelle hebt hoch und weg, weit weg gar nicht', () => {
 
 test('Heatproof: in burning ground the rifle does not cool down', () => {
   const b = new Brenner();
-  for (let i = 0; i < 46; i++) b.treffer();
+  for (let i = 0; i < 46; i++) b.schuss();
   for (let i = 0; i < 10; i++) b.schritt(0.5, true);
-  assert.equal(b.stufe, Math.floor(46 * FUNKE.ueberhitzen.jeTreffer));
+  assert.equal(b.stufe, Math.floor(46 * FUNKE.ueberhitzen.jeSchuss));
 });
 
 test('Vent on reload (R): from a quarter of the heat (Justin 10 Dec), 300 there up to 1200 at full, then cold', () => {
   const b = new Brenner();
   assert.equal(b.ablassen(), null, 'cold rifle: nothing');
-  for (let i = 0; i < 30; i++) b.treffer();
-  const p = b.ablassen(); assert.ok(p && Math.abs(p.schaden - (300 + 180 * (30 * FUNKE.ueberhitzen.jeTreffer - FUNKE.ablassen.ab))) < 1e-6, String(p && p.schaden));
+  for (let i = 0; i < 30; i++) b.schuss();
+  const p = b.ablassen(); assert.ok(p && Math.abs(p.schaden - (300 + 180 * (30 * FUNKE.ueberhitzen.jeSchuss - FUNKE.ablassen.ab))) < 1e-6, String(p && p.schaden));
   assert.equal(b.stufe, 0, 'rifle is cold');
   b.schritt(1.01);
-  for (let i = 0; i < 100; i++) b.treffer();
+  for (let i = 0; i < 100; i++) b.schuss();
   assert.equal(b.ablassen().schaden, 1200);
   assert.ok(FUNKE.ablassen.max > 3 * FUNKE.weissglut.dps, 'one full vent beats three seconds of flamethrower');
 });
@@ -112,13 +112,26 @@ test('Pressure tank blast grows with the heat of the rifle: 4.5 m / 240 cold, 12
   assert.deepEqual([weiss.radius, weiss.schaden], [12, 850]);
   assert.ok(halb.radius > kalt.radius && halb.radius < weiss.radius && halb.schaden > kalt.schaden);
   assert.deepEqual(flaschenKnall(0, true).radius, 12);
-  const b = new Brenner(); for (let i = 0; i < 100; i++) b.treffer();
+  const b = new Brenner(); for (let i = 0; i < 100; i++) b.schuss();
   assert.equal(b.knall().schaden, 850);
 });
 
-test('Halligan (V): 40 damage', () => {
-  const b = new Brenner();
-  assert.equal(b.halligan().schaden, 40);
+test('Axe (V): the hotter the rifle, the harder the blow; from 75 % a wave of fire; held = all the heat at once', () => {
+  const H = FUNKE.hieb, b = new Brenner();
+  const kalt = b.hieb(); assert.equal(kalt.schaden, H.schaden); assert.ok(!kalt.welle && !kalt.brand);
+  assert.equal(b.hieb(), null, 'not twice at once');
+  b.schritt(1); b.stufen = 8; const heiss = b.hieb();
+  assert.equal(heiss.schaden, Math.round(H.schaden * H.mehr)); assert.ok(heiss.welle && heiss.brand); assert.equal(b.stufen, 8 - H.kostet);
+  b.schritt(1); b.stufen = 8; const s = b.hieb(1);
+  assert.equal(s.schaden, H.schmelz.basis + 8 * H.schmelz.jeStufe); assert.equal(b.stufen, 0);
+});
+
+test('Heat: one magazine never locks the rifle; at 100 % it locks and opens by itself; reloading cools it quietly', () => {
+  const b = new Brenner(); for (let i = 0; i < 36; i++) b.schuss();
+  assert.ok(!b.gesperrt); b.geladen(); assert.equal(b.stufen, FUNKE.ueberhitzen.geladen);
+  for (let i = 0; i < 60; i++) b.schuss(); assert.ok(b.gesperrt);
+  let offen = false; for (let i = 0; i < 20 && !offen; i++) offen = b.schritt(0.05) === 'offen';
+  assert.ok(offen); b.geladen(true); assert.equal(b.stufen, 0); b.schritt(0.05); assert.ok(!b.gesperrt);
 });
 
 test('Leben: 225 plus 50 gelbe Rüstung; Treffer der Roboter zählen im Maß des Trios', () => {
@@ -158,13 +171,13 @@ test('Hitzering: kalt, glüht, überhitzt (R lässt ab), weiß, nach dem Ablasse
   const { Brenner, hitzeZustand, FUNKE } = await import('../quelle/funke.js');
   const b = new Brenner();
   assert.equal(hitzeZustand(b), '');
-  for (let i = 0; i < 16; i++) b.treffer();
+  for (let i = 0; i < 10; i++) b.schuss();
   assert.equal(hitzeZustand(b), 'glut');
-  while (!b.ueberhitzt) b.treffer();
+  while (!b.ueberhitzt) b.schuss();
   assert.equal(hitzeZustand(b), 'bereit', 'past half: blinks – the valve is ready');
   assert.ok(b.ablassen());
   assert.equal(hitzeZustand(b), 'kalt', 'just vented');
-  for (let i = 0; i < 120; i++) b.treffer();
+  for (let i = 0; i < 120; i++) b.schuss();
   b.schaden(2400); b.zuende();
   assert.equal(hitzeZustand(b), 'weiss');
   assert.ok(FUNKE.ablassen.ab / FUNKE.ueberhitzen.stufen <= 0.25, 'the vent is ready from a quarter of the heat (Justin, 10 Dec)');

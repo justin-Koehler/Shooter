@@ -13,6 +13,7 @@ export const comicAus = () => typeof location !== 'undefined' && new URLSearchPa
 const KOPF = `
 #define COMIC
 uniform vec4 uComic;
+float cFigur = 1.0;
 float cLicht = 0.0;   // how much sun arrives here (after steps and cast shadow)
 float cStufen( float x ) {   // three steps and shadow; each edge short and soft, a slight slope inside a step
 	float s = 0.36 * smoothstep( 0.02, 0.1, x ) + 0.32 * smoothstep( 0.3, 0.4, x ) + 0.26 * smoothstep( 0.64, 0.76, x );
@@ -65,9 +66,16 @@ ShaderChunk.opaque_fragment = `
 	float cRand = smoothstep( 0.58, 0.74, 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ) ) * cRund;
 	cEigen += cAn * cRand * ( 0.12 + 0.88 * smoothstep( 0.0, 0.3, cL ) ) * mix( vec3( 0.2, 0.42, 0.85 ), vec3( 1.0, 0.74, 0.4 ), smoothstep( 0.0, 0.25, cL ) ) * ( 0.25 + diffuseColor.rgb ) * 0.75 * min( cSonne, 3.0 ) * 0.4;
 	outgoingLight = cEigen + totalEmissiveRadiance;
+	#if defined( COMIC_FIGUR ) && defined( OPAQUE )
+		cFigur = 0.4;   // marks figures in the picture's alpha: bild.js inks them dark violet
+	#endif
 }
 #endif
-` + ShaderChunk.opaque_fragment;
+` + ShaderChunk.opaque_fragment + `
+#ifdef COMIC
+	gl_FragColor.a *= cFigur;
+#endif
+`;
 
 }
 

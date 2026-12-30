@@ -18,7 +18,7 @@ export const KARTEN = [
   { id: 'unendlich', rang: 5, gruppe: 'Rifle', name: 'Infinite Angle', text: 'Rounds bounce 3 more times and lose less each time', max: 1, b: { winkel: 3, prall: 0.1 } },
   // heat
   { id: 'glutherz', rang: 4, gruppe: 'Heat', name: 'Burning Heart', text: 'Kills in White Heat keep it burning 0.6 s longer, up to 6 s', max: 1, b: { glutherz: 0.6 } },
-  { id: 'glutkern', rang: 1, gruppe: 'Heat', name: 'Ember Core', text: 'Hits heat the rifle 20% faster', max: 2, b: { hitze: 0.2 } },
+  { id: 'glutkern', rang: 1, gruppe: 'Heat', name: 'Ember Core', text: 'Shots heat the rifle 20% faster', max: 2, b: { hitze: 0.2 } },
   { id: 'stichflamme', rang: 1, gruppe: 'Heat', name: 'Long Flame', text: 'White-heat flame: +2 m reach, 12% more damage', max: 2, b: { flammeWeit: 2, flamme: 0.12 } },
   { id: 'restglut', rang: 3, gruppe: 'Heat', name: 'Backdraft', text: 'Venting leaves 2 heat levels in the rifle', max: 1, b: { restglut: 2 } },
   // pressure tank
@@ -61,7 +61,7 @@ export const GESETZE = [
 // sacrifices (chapter 16): give something up for the rest of the run, get something else. b as with the cards
 export const OPFER = [
   { id: 'o_leben', name: 'Blood', text: 'Lose 40% of your max health. Damage you deal heals you.', b: { lebenF: -0.4, raub: 0.03 } },
-  { id: 'o_ulti', name: 'The great fire', text: 'White Heat is gone. The rifle never cools below 5 heat levels and hits 20% harder.', b: { ohneUlti: 1, glutMin: 5, gewehr: 0.2 } },
+  { id: 'o_ulti', name: 'The great fire', text: 'White Heat is gone. The rifle never cools below 3 heat levels and hits 25% harder.', b: { ohneUlti: 1, glutMin: 3, gewehr: 0.25 } },
   { id: 'o_flasche', name: 'The tank', text: 'Pressure tanks take twice as long to refill. Rounds bounce one more time.', b: { flascheLang: 1, winkel: 1 } },
   { id: 'o_panzer', name: 'The coat', text: 'Take 25% more damage. Move 15% faster, one more slide.', b: { schutz: 0.25, tempo: 0.15, ladung: 1 } },
 ];
@@ -137,7 +137,7 @@ export function wendeKarten(B, { FUNKE: F, AXT: A, blaster, spieler }, basis) {
   Object.assign(blaster, { groesse: b.groesse + B.magazin, takt: b.takt / (1 + B.feuerrate), ladezeit: b.ladezeit * (1 + B.laden) });
   Object.assign(spieler, { laufTempo: s.laufTempo * (1 + B.tempo), rennTempo: s.rennTempo * (1 + B.tempo) });
   F.gewehr.schaden *= 1 + B.gewehr; F.gewehr.ladezeitHeiss *= 1 + B.laden; F.gewehr.prall.f *= 1 + B.prall; F.gewehr.prall.max += B.winkel;
-  F.ueberhitzen.jeTreffer *= 1 + B.hitze;
+  F.ueberhitzen.jeSchuss *= 1 + B.hitze;
   F.rutschen.spur.dauer += 2 * B.spur; F.rutschen.spur.dps *= 1 + 0.5 * B.spur;
   F.rutschen.ladungen += B.ladung;
   F.weissglut.reichweite += B.flammeWeit; F.weissglut.dps *= 1 + B.flamme;

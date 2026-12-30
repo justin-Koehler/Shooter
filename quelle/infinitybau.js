@@ -22,7 +22,7 @@ export const partner = (id, stufen) => PAARE.filter((p) => (p[0] === id && stufe
 const z = (x) => String(Math.round(x * 10) / 10), pr = (x) => Math.round(x * 100) + '%';
 const WERTE = {
   gewehr: ['Rifle damage', (B, G) => z(G.gewehr * (1 + B.gewehr))], feuerrate: ['Rounds per second', (B, G) => z((1 + B.feuerrate) / G.takt)], laden: ['Reload', (B, G) => (G.laden * (1 + B.laden)).toFixed(2) + ' s'], magazin: ['Magazine', (B, G) => z(G.magazin + B.magazin)],
-  prall: ['Damage after a steel wall', (B) => pr(Math.min(1, 0.75 * (1 + B.prall)))], winkel: ['Bounces', (B, G) => z(G.prall + B.winkel)], hitze: ['Heat per hit', (B) => pr(1 + B.hitze)],
+  prall: ['Damage after a steel wall', (B) => pr(Math.min(1, 0.75 * (1 + B.prall)))], winkel: ['Bounces', (B, G) => z(G.prall + B.winkel)], hitze: ['Heat per shot', (B) => pr(1 + B.hitze)],
   flammeWeit: ['Flame reach', (B, G) => z(G.weit + B.flammeWeit) + ' m'], flamme: ['Flame damage', (B, G) => z(G.flamme * (1 + B.flamme)) + ' /s'], restglut: ['Heat after venting', (B) => z(B.restglut)],
   reserve: ['Pressure tanks', (B, G) => z(G.flaschen + B.reserve)], splitter: ['Blasts per tank', (B) => z(1 + B.splitter)], axt: ['Axe damage', (B, G) => z(G.axt * (1 + B.axt))], axtTempo: ['Axe speed', (B) => pr(1 + B.axtTempo)], axtWeit: ['Sweep reach', (B, G) => z(G.axtWeit + B.axtWeit) + ' m'],
   ernte: ['Health per axe kill', (B) => z(B.ernte + B.heilung)], heilung: ['Health per kill', (B) => z(B.heilung)], schutz: ['Damage taken', (B) => pr(1 + B.schutz)], leben: ['Max health', (B, G) => z(G.leben * (1 + B.lebenF) + B.leben)], tempo: ['Sprint', (B, G) => z(G.tempo * (1 + B.tempo)) + ' m/s'],
