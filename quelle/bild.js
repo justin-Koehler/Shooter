@@ -97,13 +97,20 @@ const STRAHLEN = {
       float a = 2.0 * w - kehr(vUv + vec2(s.x, 0.0)) - kehr(vUv - vec2(s.x, 0.0));
       float b = 2.0 * w - kehr(vUv + vec2(0.0, s.y)) - kehr(vUv - vec2(0.0, s.y));
       float k = max(a, b) * z;
-      float umriss = smoothstep(0.07, 0.2, k) * (1.0 - 0.8 * smoothstep(30.0, 170.0, z));
-      float kante = smoothstep(1.0, 2.4, k / uWinkel) * (1.0 - smoothstep(8.0, 34.0, z)) * 0.5;
+      float umriss = smoothstep(0.12, 0.32, k) * (1.0 - 0.85 * smoothstep(25.0, 140.0, z));
+      float kante = smoothstep(1.0, 2.4, k / uWinkel) * (1.0 - smoothstep(6.0, 22.0, z)) * 0.28;
       return max(umriss, kante);
     }
     void main() {
       vec3 c = texture2D(tDiffuse, vUv).rgb;
-      if (uLinie > 0.01) c = mix(c, vec3(0.012, 0.02, 0.06) + c * 0.12, tinte() * uLinie * 0.9);
+      float t = uLinie > 0.01 ? tinte() : 0.0;
+      if (t > 0.01) {   // never black: the ink takes its colour from the thing it outlines (Justin, 30 Dec)
+        vec4 c4 = texture2D(tDiffuse, vUv); vec3 n = c / max(max(c.r, max(c.g, c.b)), 0.001);
+        vec3 f = mix(vec3(0.012, 0.03, 0.075), vec3(0.085, 0.02, 0.014), smoothstep(0.08, 0.35, n.r - n.b));   // metal dark blue, brick red-brown
+        f = mix(f, vec3(0.008, 0.05, 0.034), smoothstep(0.02, 0.16, n.g - max(n.r, n.b)));   // plants dark green
+        f = mix(vec3(0.05, 0.014, 0.11), f, smoothstep(0.6, 0.9, c4.a));                      // figures dark violet (define COMIC_FIGUR)
+        c = mix(c, f + c * 0.15, t * uLinie * 0.8);
+      }
       if (uStark < 0.01) { gl_FragColor = vec4(c, 1.0); return; }
       vec2 schritt = (uSonne - vUv) / 30.0 * 0.92;
       vec2 p = vUv; float summe = 0.0, gew = 1.0;
@@ -148,11 +155,11 @@ export class Bild {
     this.stufe = null;
     this.schliff = null;
     if (comicAus()) COMIC.x = 0;
-    this.wirkung = { treffer: 0, not: 0, stimmung: 1, sonne: { x: 0.5, y: 0.5, stark: 0 }, tempo: 0, riss: { x: 0.5, y: 0.5, stark: 0 } };   // von außen gesetzt; Treffer klingt von selbst ab
+    this.wirkung = { treffer: 0, not: 0, stimmung: 1, sonne: { x: 0.5, y: 0.5, stark: 0 }, tag: 0, tempo: 0, riss: { x: 0.5, y: 0.5, stark: 0 } };   // von außen gesetzt; Treffer klingt von selbst ab
     this.skala = 1;          // share of the level's resolution (the frame-rate regulator in stufen.js sets it)
     this.schattenTakt = 1;   // 2: the shadow map is drawn every second frame only
     this.bildNr = 0;
-    this.schlagUhr = 0; this.schlagPause = 0; this.hiebUhr = 0; this.hiebNeigung = 0; this.blitze = true;   // blitze: the player allows shake and flashes
+    this.schlagUhr = 0; this.schlagPause = 0; this.hiebUhr = 0; this.hiebNeigung = 0; this.blitze = true; this.effekte = 1;   // blitze: the player allows shake and flashes
     this.fx = new URLSearchParams(window.location.search).get('fx') || '';   // ?fx=schlag,tempo,hieb holds an effect for a picture
   }
 
@@ -230,7 +237,7 @@ export class Bild {
 
   // impact frame for a truly strong hit (finisher, big blast): about three frames, never more than one a second (flashes are tiring
   // and can be dangerous), and none at all when the player turned shake and flashes off
-  schlag(dauer = 0.055) { if (!this.blitze || this.schlagPause > 0 || !COMIC.x) return; this.schlagUhr = dauer; this.schlagPause = 1; }
+  schlag(dauer = 0.055) { if (!this.blitze || this.effekte < 0.1 || this.schlagPause > 0 || !COMIC.x) return; this.schlagUhr = dauer; this.schlagPause = 1; }
   // smear of a melee swing; neigung in radians, sign = side it comes from
   hieb(neigung = 0.35) { if (COMIC.x) { this.hiebUhr = 1; this.hiebNeigung = neigung; } }
 
@@ -244,17 +251,18 @@ export class Bild {
       if (this.schattenTakt > 1 && this.bildNr % this.schattenTakt === 0) this.r.shadowMap.needsUpdate = true;
     }
     COMIC.y = Math.max(0.8, window.innerHeight * this.r.getPixelRatio() / 900);
+    if (this.bloom) this.bloom.threshold = 1.15 + 0.75 * w.tag;
     w.treffer = Math.max(0, w.treffer - dt * 2.2);
     if (this.schliff) {
       const u = this.schliff.uniforms;
       u.uZeit.value += dt; u.uTreffer.value = Math.min(1, w.treffer); u.uNot.value = w.not; u.uStimmung.value = w.stimmung;
       const an = COMIC.x, fx = this.fx;
       this.schlagUhr -= dt; this.schlagPause -= dt; this.hiebUhr = Math.max(0, this.hiebUhr - dt / 0.17);
-      u.uSchlag.value = this.schlagUhr > 0 || fx.includes('schlag') ? 1 : 0;
-      u.uTempo.value += ((fx.includes('tempo') ? 1 : w.tempo * an) - u.uTempo.value) * Math.min(1, dt * 9);
+      u.uSchlag.value = this.schlagUhr > 0 || fx.includes('schlag') ? (fx ? 1 : 0.4 + 0.6 * this.effekte) : 0;
+      u.uTempo.value += ((fx.includes('tempo') ? 1 : w.tempo * an * this.effekte) - u.uTempo.value) * Math.min(1, dt * 9);
       const h = fx.includes('hieb') ? 0.45 : this.hiebUhr;
-      u.uHieb.value.set(1 - h, this.hiebNeigung, h > 0 ? Math.min(1, h * 4) : 0);
-      u.uRiss.value.set(w.riss.x, w.riss.y, w.riss.stark * an); u.uSeite.value = this.kamera ? this.kamera.aspect : 1.7;
+      u.uHieb.value.set(1 - h, this.hiebNeigung, h > 0 ? Math.min(1, h * 4) * this.effekte : 0);
+      u.uRiss.value.set(w.riss.x, w.riss.y, w.riss.stark * an * this.effekte); u.uSeite.value = this.kamera ? this.kamera.aspect : 1.7;
     }
     if (this.strahlen) {
       const u = this.strahlen.uniforms, so = w.sonne;

@@ -4,8 +4,11 @@ import * as THREE from 'three';
 import { Schlacht } from './gegner.js';
 import { Kampfbild } from './kampfbild.js';
 import { Dinge, plaetze } from './dinge.js';
+import { ortVorn } from './direktor.js';
+import { GRENZE } from './plan.js';
 import { Held } from './held.js';
 import { Boss, Arena } from './boss.js';
+import { Goliath } from './goliath.js';
 
 // Namen für Kolosse ohne eigenen Namen (Wellen-Modus)
 const NAMEN = ['Battering Ram', 'Blast Furnace', 'Girder', 'Anvil', 'Rolling Mill', 'Pillar', 'Crane Hook', 'Forge Hammer'];
@@ -19,7 +22,9 @@ import { Landungen } from './landung.js';
 import { Landungsbild } from './landungsbild.js';
 
 const SCHADEN = 14;                 // ein Bolzen des Impulsblasters
-const HERZ = { spaeher: 0.07, laeufer: 0.11, brecher: 0.4, koloss: 1 };
+const HERZ = { spaeher: 0.07, laeufer: 0.11, brecher: 0.4, koloss: 1, trooper: 0.12, bulwark: 0.35, hound: 0.12, engineer: 0.25, drifter: 0.2, turm: 0, marksman: 0.25, breacher: 0.45, commander: 0.5, warden: 0.5, crawler: 0.06, splinter: 0.3, splitter: 0.02, screamer: 0.25, goliath: 1 };
+// news of the new enemies that main.js turns into hints
+const MELDET = new Set(['heilungAus', 'schildBruch', 'anlegen', 'schildWeg', 'zielAus', 'lueftet', 'markiert', 'rufAus', 'feldAus', 'gedaempft', 'kernAus', 'schreiAus', 'schrei', 'ruestungAb']);
 const _p = new THREE.Vector3(), _n = new THREE.Vector3();
 const OBEN = { x: 0, y: 1, z: 0 };
 
@@ -58,7 +63,7 @@ export class Gefecht {
   }
 
   // Roboter auf dem Feld plus die, die noch in Landeschiffen sitzen
-  lebend() { const w = this.landungen.wartet(); return this.schlacht.gegner.length + w.gross + w.schwarm; }
+  lebend() { const w = this.landungen.wartet(); return this.schlacht.gegner.filter((g) => !g.friedlich).length + w.gross + w.schwarm; }
   schwarmLebend() { let n = this.landungen.wartet().schwarm; for (const g of this.schlacht.gegner) if (g.a.schwarm) n++; return n; }
 
   // Ein Landeschiff bringt die Fracht [Arten] zum Punkt (x, z)
@@ -70,11 +75,12 @@ export class Gefecht {
     const g = this.schlacht.setze(art, x, z);
     g.stehtUhr = 0; g.altX = x; g.altZ = z;
     if (opt && opt.wache) { g.wacht = true; g.fest = true; }
+    if (opt && opt.friedlich) { g.friedlich = true; g.fest = true; g.gier = opt.gier || 0; g.zustand = 'jagt'; }   // stands there in peace until it turns (Lockdown: your own squad)
     if (opt && opt.ruestung) g.ruestung = opt.ruestung;   // an armoured one (the prologue's demolition robot): big enough for the axe duel
     if (opt && opt.y !== undefined) { g.k.y = opt.y; g.ausSchiff = true; g.uhr = g.a.flug ? 0.5 : 1.15; }
     if (opt && opt.h) { g.a = { ...g.a, h: opt.h }; g.k.h = opt.h; }   // its own size (the prologue's builders)
     if (opt && opt.figur) g.figur = opt.figur;                         // its own look: () => Object3D (front +x, parts like the legion)
-    if (art === 'koloss') this._boss(g);
+    if (art === 'koloss') this._boss(g); else if (art === 'goliath') this._goliath(g);
     this.bild.dazu(g, !!(opt && opt.y !== undefined));
     return g;
   }
@@ -94,7 +100,40 @@ export class Gefecht {
     return b;
   }
 
+  // Goliath (goliath.js). Plan (mission): { mitte, radius, name, titel, rueckzug: [x, z], ausgang: [x, z] }; without one the arena lies around its post.
+  _goliath(g) {
+    const p = this.bossPlan || {}, m = p.mitte || [(g.k.x + this.spieler.k.x) / 2, (g.k.z + this.spieler.k.z) / 2];
+    this.arena = new Arena(m[0], m[1], p.radius || 30);
+    const b = new Goliath(g, this.schlacht, { ...p, arena: this.arena, wartet: !!p.mitte, r: this.r, spieler: 1 + (this.schlacht.partner ? 1 : 0) });
+    this.bosse.push(b);
+    return b;
+  }
+
   plaetze(n, um, min, max) { return plaetze(this.r, n, um, min, max, this.spieler.k); }
+
+  // --- AEGIS and Hollow groups
+  // a fair place for a group: ahead of the player, 20 m or more, never behind (direktor.js); um: near this point first. Null: nowhere right now.
+  ortFuerGruppe(um) {
+    const k = this.spieler.k, sp = { x: k.x, z: k.z, gier: this.spieler.gier }, L = plaetze(this.r, 80, um || [k.x, k.z], 0, um ? 26 : 46, k);
+    return ortVorn(L, sp, (p) => this.raum.sicht(k.x, k.y + 1.6, k.z, p.x, k.y + 1.2, p.z, this.extra));
+  }
+  // out of sight or Hollow: they are simply there and walk in; in the open: a landing ship brings them
+  bringe(arten, o, ohneSchiff = false) {
+    if (!o.verdeckt && !ohneSchiff) { for (let i = 0; i < arten.length; i += 5) this.landen(o.x + i, o.z, arten.slice(i, i + 5)); return; }
+    arten.forEach((art, i) => { const w = i * 2.4, r = i ? 1.2 + i * 0.35 : 0, x = o.x + Math.cos(w) * r, z = o.z + Math.sin(w) * r, p = { x, y: 0.3, z, vy: 0, r: 0.6, h: 2, boden: false }; this.raum.bewege(p, 0, 0, 1e-4, this.extra, GRENZE); this.setze(art, p.x, p.z); });
+  }
+  // For tools (developer mode): one kind or a list, in front of the player. opt: { anzahl, weit (m, 14), ruhig: they stand there and do not attack }.
+  // stelleAuf('goliath') sets up its arena, too. Kinds and ready-made squads: gegnerliste.js. Clear the field: raeume(). → the robots
+  stelleAuf(arten, opt = {}) {
+    const L = Array.isArray(arten) ? arten : Array(opt.anzahl || 1).fill(arten), k = this.spieler.k, w = this.spieler.gier, weit = opt.weit || (L.includes('goliath') ? 20 : 14), aus = [];
+    L.forEach((art, i) => {
+      const s = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 2.2, p = { x: k.x - Math.sin(w) * weit + Math.cos(w) * s, y: k.y + 0.3, z: k.z - Math.cos(w) * weit - Math.sin(w) * s, vy: 0, r: 0.6, h: 2, boden: false };
+      this.raum.bewege(p, 0, 0, 1e-4, this.extra, GRENZE);
+      const plan = this.bossPlan; if (art === 'goliath') this.bossPlan = null;   // its arena around you, not the mission's
+      const g = this.setze(art, p.x, p.z); this.bossPlan = plan; if (opt.ruhig) g.still = g.gewarnt = true; aus.push(g);
+    });
+    return aus;
+  }
 
   objekt(art, x, z, leben) { const id = this.dinge.objekt(art, x, z, leben); this.bild.zeige(this.dinge.alle.get(id)); return id; }
   sammler(art, x, z, dauer, y, name, satz) { const id = this.dinge.sammler(art, x, z, dauer, y, name, satz); this.bild.zeige(this.dinge.alle.get(id)); return id; }
@@ -102,7 +141,7 @@ export class Gefecht {
   // Alles vom Feld nehmen (Mission vorbei, Modus gewechselt).
   raeume() {
     this.schlacht.gegner.length = 0; this.schlacht.geschosse.length = 0;
-    this.bosse.length = 0; this.arena = null;
+    this.bosse.length = 0; this.arena = null; this.schlacht.trupp.wissen = null;   // nobody remembers where you were before
     this.dinge.leeren();
     this.bild.leeren();
     this.bauten.leeren(); this.blind = null; this.zeitF = 1;
@@ -382,6 +421,9 @@ export class Gefecht {
       for (const b of this.bosse) for (const e of b.schritt(zt, sp)) {
         if (e.typ === 'erwacht') { K.bruellen(weit(e.g.k.x, e.g.k.z)); aus.push({ typ: 'bossErwacht', boss: b }, { typ: 'beben', stark: 1.2 }); }
         else if (e.typ === 'phase') { K.bruellen(weit(e.g.k.x, e.g.k.z), true); aus.push({ typ: 'bossPhase', boss: b }, { typ: 'beben', stark: 1.6 }); }
+        else if (e.typ === 'teilAb' || e.typ === 'seitenroute' || e.typ === 'kuehlungZu') aus.push({ ...e, boss: b });
+        else if (e.typ === 'einschuss') { this.schuss.funkenWurf(_p.set(e.x, 0.15, e.z), OBEN, 9, [1.0, 0.5, 0.2], 7); this.bild.rauch.staub(e.x, e.z, 1.2); K.roboSchuss(weit(e.x, e.z)); }
+        else if (e.typ === 'umgangen') { const i = this.bosse.indexOf(b); if (i >= 0) this.bosse.splice(i, 1); aus.push({ typ: 'bossUmgangen', boss: b }); }
         else if (e.typ === 'taumelt') { K.taumeln(); aus.push({ typ: 'bossTaumelt', boss: b }); }
         else if (e.typ === 'warnung') { K.warnung(weit(e.g.k.x, e.g.k.z)); }
         else if (e.typ === 'landung') { K.explosion(weit(e.x, e.z), 2.2); this.bild.explosion(e.x, 0.6, e.z, 1.4); if (this.physik) this.physik.stoss(e.x, 0.3, e.z, 9, 9, 30); }
@@ -400,10 +442,14 @@ export class Gefecht {
         else if (e.typ === 'beben') aus.push(e);
         else if (e.typ === 'explosion') { K.explosion(weit(e.x, e.z), 1.2); aus.push({ typ: 'beben', stark: Math.max(0, 1 - weit(e.x, e.z) / 25) }); }
         else if (e.typ === 'stampf') { K.explosion(weit(e.x, e.z), 2); aus.push({ typ: 'beben', stark: Math.max(0.2, 1.6 - weit(e.x, e.z) / 20) }); }
+        else if (e.typ === 'ton') { K.aegis(e.art, weit(e.g.k.x, e.g.k.z)); if (e.art === 'bruch') B.licht.intensity = Math.max(B.licht.intensity, 40); }
+        else if (e.typ === 'aufgestellt') { const q = e.g; q.stehtUhr = 0; q.altX = q.k.x; q.altZ = q.k.z; B.dazu(q, true); }
+        else if (e.typ === 'rissAustritt') this.schuss.funkenWurf(_p.set(e.x, e.g.k.y + 1, e.z), OBEN, 18, [0.7, 0.35, 1.0], 5);
+        else if (MELDET.has(e.typ)) aus.push(e);
         else if (e.typ === 'ausholen') K.warnung(weit(e.g.k.x, e.g.k.z));
         else if (e.typ === 'spricht' || e.typ === 'gemeldet' || e.typ === 'ruft' || e.typ === 'schutzTreffer' || e.typ === 'verwirrt' || e.typ === 'ab') aus.push(e);
-        else if (e.typ === 'ruf') { aus.push(e); const q = this.plaetze ? this.plaetze(1, [e.x, e.z], 6, 14)[0] : null; this.landen(q ? q.x : e.x, q ? q.z : e.z, Array(e.n).fill('laeufer')); }   // the caller's reinforcements come in a Skyhook
-        else if (e.typ === 'schildBlock') { if (Math.random() < 0.3) this.schuss.funkenWurf(new THREE.Vector3(e.g.k.x - Math.sin(e.g.gier) * 0.7, e.g.k.y + 1.2, e.g.k.z - Math.cos(e.g.gier) * 0.7), { x: 0, y: 0.5, z: 0 }, 5, [0.8, 0.9, 1.0], 3); }
+        else if (e.typ === 'ruf') { aus.push(e); const q = (e.art && this.ortFuerGruppe([e.x, e.z])) || (this.plaetze ? this.plaetze(1, [e.x, e.z], 6, 14)[0] : null); this.landen(q ? q.x : e.x, q ? q.z : e.z, Array(e.n).fill(e.art || 'laeufer')); }   // the caller's reinforcements come in a Skyhook
+        else if (e.typ === 'schildBlock') { K.blech(weit(e.g.k.x, e.g.k.z), false); if (Math.random() < 0.3) this.schuss.funkenWurf(new THREE.Vector3(e.g.k.x - Math.sin(e.g.gier) * 0.7, e.g.k.y + 1.2, e.g.k.z - Math.cos(e.g.gier) * 0.7), { x: 0, y: 0.5, z: 0 }, 5, [0.8, 0.9, 1.0], 3); }
         else if (e.typ === 'abriss') {
           const d = e.d, w = weit(e.x, e.z);
           K.explosion(w, 0.9); aus.push({ typ: 'beben', stark: Math.max(0.15, 1 - w / 20) });
@@ -416,7 +462,7 @@ export class Gefecht {
         else if (e.typ === 'spielerTreffer' && e.partner) aus.push({ typ: 'partnerTreffer', schaden: e.schaden, x: e.x, z: e.z, art: e.art });
         else if (e.typ === 'spielerTreffer') this._aua(e, aus, k);
         else if (e.typ === 'tot') {
-          const g = e.g, gross = g.art === 'koloss' ? 3 : g.art === 'brecher' ? 1.6 : 1;
+          const g = e.g, gross = g.boss ? 3 : g.art === 'brecher' || g.art === 'bulwark' ? 1.6 : 1;
           K.explosion(weit(g.k.x, g.k.z), gross);
           if (g.art === 'koloss') aus.push({ typ: 'beben', stark: 1.5 });
           // manchmal bleibt ein Energiekern liegen, der heilt – öfter, wenn es eng wird
@@ -445,6 +491,7 @@ export class Gefecht {
     }
     for (const e of this.dinge.schritt(k, dt)) {
       const d = e.ding;
+      if (e.typ === 'haelt') { K.blech(0.2, false); aus.push(e); continue; }
       B.entferne(d);
       if (e.typ === 'zerstoert') {
         if (d.art === 'puppe') {   // a training dummy bursts into straw and splinters, no explosion

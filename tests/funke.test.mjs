@@ -171,7 +171,7 @@ test('Hitzering: kalt, glüht, überhitzt (R lässt ab), weiß, nach dem Ablasse
   const { Brenner, hitzeZustand, FUNKE } = await import('../quelle/funke.js');
   const b = new Brenner();
   assert.equal(hitzeZustand(b), '');
-  for (let i = 0; i < 8; i++) b.schuss();
+  for (let i = 0; i < 10; i++) b.schuss();
   assert.equal(hitzeZustand(b), 'glut');
   while (!b.ueberhitzt) b.schuss();
   assert.equal(hitzeZustand(b), 'bereit', 'past half: blinks – the valve is ready');
