@@ -213,12 +213,12 @@ if __name__ == '__main__':
         sys.exit()
     if '+zusammen' in a or '+schau' in a:
         O = []
-        for w in ('waffe', 'dose', 'arm_r', 'arm_l', 'arm_ld'):
+        for w in ('waffe', 'dose', 'arm_r', 'arm_l'):
             with bpy.data.libraries.load(os.path.join(TMP, w + '.blend')) as (v, z): z.objects = [x for x in v.objects if x == w]
             for o in z.objects: bpy.context.scene.collection.objects.link(o); O.append(o)
         bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in O]
         if '+zusammen' in a: bpy.ops.export_scene.gltf(filepath=ZIEL, export_format='GLB', use_selection=True, export_yup=True, export_animations=False, export_image_format='WEBP', export_image_quality=88, export_tangents=False); print(os.path.getsize(ZIEL)); sys.exit()
-        D = {o.name: o for o in O}; D['arm_l'].location = (.16, -.12, .10); D['arm_ld'].hide_render = True; zeig(O, (0, .0, .0), 'ego', [(-1, .15, .35, 90), (.12, 1, .42, 60), (.95, .55, .5, 80), (1, -.3, -.1, 110)], (900, 700)); sys.exit()
+        D = {o.name: o for o in O}; D['arm_l'].location = (.16, -.12, .10); zeig(O, (0, .0, .0), 'ego', [(-1, .15, .35, 90), (.12, 1, .42, 60), (.95, .55, .5, 80), (1, -.3, -.1, 110)], (900, 700)); sys.exit()
     if 'waffe' in a: w = waffe(); d = dose(); print('Dreiecke', dreiecke(w), dreiecke(d)); zeig([w, d], (0, 0, .0), 'waffe', [(-1, -.35, .35), (-.75, .8, .55), (1, -.2, .2)], (760, 520))
     for h in ('griff', 'kreide', 'dose'):
         if h in a:
