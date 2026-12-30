@@ -2,7 +2,7 @@
 import { spur } from './infinity_raeume.js';
 
 const LINIE = 6;   // from this level the first ride of a run becomes the Impossible Line
-const TRUPP = (w) => (w < 4 ? ['trooper', 'laeufer', 'trooper', 'hound'] : w < 8 ? ['trooper', 'laeufer', 'trooper', 'hound', 'trooper'] : w < 14 ? ['trooper', 'hound', 'bulwark', 'trooper', 'engineer', 'breacher'] : ['trooper', 'bulwark', 'hound', 'warden', 'trooper', 'breacher', 'marksman']);
+const TRUPP = (w) => (w < 4 ? ['trooper', 'trooper', 'trooper', 'hound'] : w < 8 ? ['trooper', 'trooper', 'trooper', 'hound', 'trooper'] : w < 14 ? ['trooper', 'hound', 'bulwark', 'trooper', 'engineer', 'breacher'] : ['trooper', 'bulwark', 'hound', 'warden', 'trooper', 'breacher', 'marksman']);
 const klemm = (v, a, b) => Math.max(a, Math.min(b, v)), weich = (u) => u * u * (3 - 2 * u);
 
 export const zugRaum = {
@@ -11,7 +11,7 @@ export const zugRaum = {
     M.linie = w >= LINIE && !L.P.linieWar; if (M.linie) L.P.linieWar = true;
     zugRaum._hin(L, M); const W = TRUPP(w); W.forEach((a, i) => zugRaum._robo(L, M, a, 1 + Math.floor(i * 3 / W.length), (i % 3) * 3 - 3, i % 2 ? 0.7 : -0.7));
     // two climb out of the windows later, drones fly alongside
-    M.spaeter = [[4, 'laeufer', 1, -2.4, 1], ...(w > 3 ? [[7, 'trooper', 3, 2.6, -1]] : []), ...(w > 8 ? [[10, 'laeufer', 2, -3, -1]] : [])]; for (let i = 0; i < (w < 8 ? 1 : 2); i++) { const g = zugRaum._robo(L, M, 'spaeher', 1 + i, 0, i ? -7 : 7); g.frei = true; g.k.y += 3; }
+    M.spaeter = [[4, 'trooper', 1, -2.4, 1], ...(w > 3 ? [[7, 'trooper', 3, 2.6, -1]] : []), ...(w > 8 ? [[10, 'trooper', 2, -3, -1]] : [])]; if (w > 5) zugRaum._robo(L, M, 'drifter', 1, 0, 0);
     if (!M.linie) for (const s of [233, 257, 281]) M.bruecken.push({ s, p: K.bruecke(M.zug, s), gewarnt: false });
     // the other track: a train that comes out of one rift and drives into the next
     M.gegen = { uhr: 5, von: 171, bis: 231, zug: null }; for (const s of [M.gegen.von, M.gegen.bis]) { const q = K.bahnPunkt(spur(d.bahn, 2), s); K.riss(q.x, q.y - 1.2, q.z, 2.9, Math.PI / 2 - q.w, 0); }
@@ -72,7 +72,7 @@ export const zugRaum = {
   _heben(L, M, h) { const dy = h - M.zug.hub; M.zug.hub = h; M.zug.stelle(0); L.d.spieler.k.y += dy; for (const g of L.d.gefecht.schlacht.gegner) g.k.y += dy; if (M.gegen.zug) { L.d.kulisse.bahnWeg(M.gegen.zug); M.gegen.zug = null; } },
   // enemies on the parallel tracks leap over in groups
   _sprung(L, M, t) {
-    const w = L.P.welle, G = [['laeufer', 'trooper', 'hound'], ['trooper', w < 12 ? 'laeufer' : 'breacher', 'hound'], ['laeufer', 'trooper', w < 12 ? 'trooper' : 'bulwark']], n = M.welle, lebt = L.d.gefecht.schlacht.gegner.filter((g) => g.leben > 0).length;
+    const w = L.P.welle, G = [['trooper', 'trooper', 'hound'], ['trooper', w < 12 ? 'trooper' : 'breacher', 'hound'], ['trooper', 'trooper', w < 12 ? 'trooper' : 'bulwark']], n = M.welle, lebt = L.d.gefecht.schlacht.gegner.filter((g) => g.leben > 0).length;
     if (n >= (M.phase === 'wand' ? 3 : 2) || t < [2.5, 6, 10][n] || lebt > 2) return; M.welle++; const s = n % 2 ? -1 : 1; G[n].forEach((a, i) => { const c = i % 4, g = zugRaum._robo(L, M, a, c, 0, 0); zugRaum._spring(g, [c, (i - 1) * 3, s * 8], [c, (i - 1) * 2 - (c === 2 ? 2 : 0), s * 0.6], 1.2 + i * 0.35, 4.5); }); L.A.hinweis(s > 0 ? 'They jump over from the right track' : 'They jump over from the left track', 1.6);
   },
   weg(L, M) { L.d.kulisse.kippWeg(); L.d.versetze(M.zurueck.x, 0.2, M.zurueck.z); },
