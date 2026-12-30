@@ -58,7 +58,6 @@ Eingesetzt über das Feld `szene` am Filmschritt in `offenmissionen.js`; `schnit
 - **Rauch** (`szenenteile.js`): vier gemalte Wolkenformen statt Kugeln, vier Schichten; dazu `strahlen`, `beton`, `einschlag`, `voegel`.
 - **Titelmoment**: goldene Splitter setzen den Namen in der Stille zusammen, danach geht die Kamera an Funkes Schulter vorbei in seine Augen.
 - **Gesicht**: `blick`, `blinzeln`, `sprechen` in `szene.js` (Mund folgt dem Text), dazu bewegt `Gesicht` in `szenenfigur.js` die modellierten Augen, Brauen, Lider und den Kiefer des neuen Funke-Modells. Die Maske ist abnehmbar (`maske(an)`): im Alltag ab, im Einsatz auf.
-- Ton als Datei: `node werkzeuge/szenenton.mjs goliath ton.webm`.
 
 ## Eine neue Szene bauen
 
