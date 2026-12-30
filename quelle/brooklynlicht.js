@@ -38,7 +38,7 @@ export function sonnenbaender() {
 // one around the player in every picture. Only what stands in the city counts; everything that moves gets a soft spot
 // (Bodenschatten). fest.neu() draws the map again, for example after something big has been destroyed.
 const MITTE = new THREE.Vector3(12, 0, 10), WEITE = 88;
-export function festerSchatten(welt) {
+export function festerSchatten(welt, ferne) {
   let karte = null, faellig = true; const klein = new THREE.WebGLRenderTarget(1, 1), dir = new THREE.Vector3();
   return {
     mitte: MITTE, neu() { faellig = true; },
@@ -49,6 +49,7 @@ export function festerSchatten(welt) {
       s.castShadow = true; sh.mapSize.set(groesse, groesse); himmel.weite = WEITE; himmel.texel = 2 * WEITE / groesse;
       const c = sh.camera; c.left = c.bottom = -WEITE; c.right = c.top = WEITE; c.near = 500; c.far = 900; c.updateProjectionMatrix();
       sh.radius = groesse === 4096 ? 2.2 : 1.4; sh.bias = -0.0008; himmel.schritt(0, kamera, MITTE); dir.copy(himmel.dir);
+      if (ferne) ferne.voll();
       const aus = scene.children.filter((o) => o.visible && o !== welt && !o.isLight && !o.userData.stehtFest); for (const o of aus) o.visible = false;
       const auto = r.shadowMap.autoUpdate, ziel = r.getRenderTarget(); r.shadowMap.needsUpdate = true; sh.autoUpdate = true;
       r.setRenderTarget(klein); r.render(scene, kamera); r.setRenderTarget(ziel); r.shadowMap.autoUpdate = auto;

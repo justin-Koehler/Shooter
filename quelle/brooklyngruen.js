@@ -48,16 +48,18 @@ function ast(f, P, r0, r1, seg, wurzel = 0, saat = 0) {
 const kurve = (p, n) => { const c = new THREE.CatmullRomCurve3(p.map((q) => new THREE.Vector3(...q))); return c.getPoints(n).map((q) => [q.x, q.y, q.z]); };
 
 // kind 1 and 2 autumn, 3 green; returns [wood, leaves]
-export function baum(art) {
+export function baum(art, fern = false) {   // fern: the same tree with a third of the leaves, each larger
+  const VIEL = fern ? 0.3 : 1, GROSS = fern ? 1.7 : 1, SEG = fern ? 0.5 : 1;
   const r = lcg(art * 131 + 17), f = new Form(), L = new Laub(), farbe = ['gold', 'rost', 'gruen'][art - 1], H = [2.7, 3.1, 2.8][art - 1], krumm = 0.34, dick = [0.29, 0.25, 0.33][art - 1];
   const s = r() * 6, S0 = [[0, -0.05, 0], [Math.cos(s) * krumm * 0.6, H * 0.36, Math.sin(s) * krumm * 0.6], [-Math.cos(s) * krumm * 0.3, H * 0.72, -Math.sin(s) * krumm * 0.35], [Math.cos(s + 1) * krumm * 0.5, H, Math.sin(s + 1) * krumm * 0.5]], K = [0, H + 1.75, 0];
-  ast(f, kurve(S0, 12), dick, dick * 0.62, 12, 0.34, s); const gabel = S0[3], n = art === 2 ? 4 : 5, zonen = [];
+  ast(f, kurve(S0, 12), dick, dick * 0.62, 12 * SEG, 0.34, s); const gabel = S0[3], n = art === 2 ? 4 : 5, zonen = [];
   for (let i = 0; i < n; i++) {
     const a = i / n * 6.2832 + s + (r() - 0.5) * 0.5, l = 1.35 + r() * 0.55, h = 0.75 + (i % 2) * 0.85 + r() * 0.35, start = [gabel[0] * (0.9 - 0.1 * i / n), H - 0.18 - (i % 3) * 0.2, gabel[2] * (0.9 - 0.1 * i / n)], e = [gabel[0] + Math.cos(a) * l, H + h, gabel[2] + Math.sin(a) * l], m = [gabel[0] + Math.cos(a - 0.25) * l * 0.55, H + h * 0.3, gabel[2] + Math.sin(a - 0.25) * l * 0.55];
-    ast(f, kurve([start, m, e], 7), dick * 0.55, 0.055, 8, 0, a); const q = [e[0] + Math.cos(a + 0.9) * 0.6, e[1] + 0.45, e[2] + Math.sin(a + 0.9) * 0.6]; ast(f, kurve([m, [(m[0] + q[0]) / 2, m[1] + 0.35, (m[2] + q[2]) / 2], q], 5), 0.075, 0.03, 6); zonen.push(e);
+    ast(f, kurve([start, m, e], 7), dick * 0.55, 0.055, 8 * SEG, 0, a); const q = [e[0] + Math.cos(a + 0.9) * 0.6, e[1] + 0.45, e[2] + Math.sin(a + 0.9) * 0.6]; ast(f, kurve([m, [(m[0] + q[0]) / 2, m[1] + 0.35, (m[2] + q[2]) / 2], q], 5), 0.075, 0.03, 6 * SEG); zonen.push(e);
   }
-  { const e = [gabel[0] - 0.2, H + 2.1, gabel[2] + 0.1]; ast(f, kurve([[gabel[0], H - 0.1, gabel[2]], [gabel[0] + 0.2, H + 1, gabel[2] - 0.1], e], 7), dick * 0.6, 0.06, 8); zonen.push([e[0], e[1] + 0.35, e[2]]); }
-  zonen.forEach(([x, y, z], i) => { const R = (i === n ? 1.25 : 1.0) + r() * 0.2, w = r() * 6; L.ballen(x, y + 0.25, z, R, 0.74, farbe, K, 2.1, r, { karten: 74, blatt: 0.4 }); for (let j = 0; j < 3; j++) { const a = w + j * 2.1 + r() * 0.6, q = R * 0.82; L.ballen(x + Math.cos(a) * q, y + 0.1 + (j === 2 ? 0.55 : -0.15 + r() * 0.35), z + Math.sin(a) * q, R * (0.5 + r() * 0.16), 0.78, farbe, K, 2.1, r, { karten: 36, blatt: 0.36 }); } });
+  { const e = [gabel[0] - 0.2, H + 2.1, gabel[2] + 0.1]; ast(f, kurve([[gabel[0], H - 0.1, gabel[2]], [gabel[0] + 0.2, H + 1, gabel[2] - 0.1], e], 7), dick * 0.6, 0.06, 8 * SEG); zonen.push([e[0], e[1] + 0.35, e[2]]); }
+  zonen.forEach(([x, y, z], i) => { const R = (i === n ? 1.25 : 1.0) + r() * 0.2, w = r() * 6; L.ballen(x, y + 0.25, z, R, 0.74, farbe, K, 2.1, r, { karten: Math.round(74 * VIEL), blatt: 0.4 * GROSS }); for (let j = 0; j < 3; j++) { const a = w + j * 2.1 + r() * 0.6, q = R * 0.82; L.ballen(x + Math.cos(a) * q, y + 0.1 + (j === 2 ? 0.55 : -0.15 + r() * 0.35), z + Math.sin(a) * q, R * (0.5 + r() * 0.16), 0.78, farbe, K, 2.1, r, { karten: Math.round(36 * VIEL), blatt: 0.36 * GROSS }); } });
+  if (fern) return [f.geometrie(), L.geometrie()];
   // iron grate round the foot
   const E = F('#33485c'), m = 0.98; f.k(-m + 0.05, m - 0.05, 0, 0.012, -m + 0.05, m - 0.05, F('#3a2a24'), S.gras, 'u'); for (const s of [-1, 1]) { f.k(-m, m, 0, 0.05, s > 0 ? m - 0.1 : -m, s > 0 ? m : -m + 0.1, E, S.metall, 'u', 0.02); f.k(s > 0 ? m - 0.1 : -m, s > 0 ? m : -m + 0.1, 0, 0.05, -m + 0.1, m - 0.1, E, S.metall, 'u', 0.02); }
   for (let i = 0; i < 28; i++) { const a = (i + 0.5) / 28 * 6.2832, c = Math.cos(a), q = Math.sin(a), l = (m - 0.1) / Math.max(Math.abs(c), Math.abs(q)); f.stab([c * 0.5, 0.025, q * 0.5], [c * l, 0.025, q * l], 0.05, E, S.metall, 0.03); } for (let i = 0; i < 16; i++) { const a = i / 16 * 6.2832, b = (i + 1) / 16 * 6.2832; f.stab([Math.cos(a) * 0.5, 0.03, Math.sin(a) * 0.5], [Math.cos(b) * 0.5, 0.03, Math.sin(b) * 0.5], 0.06, E, S.metall, 0.07); }
