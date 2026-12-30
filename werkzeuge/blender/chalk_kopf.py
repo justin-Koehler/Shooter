@@ -2,14 +2,14 @@
 from ori_kleid import *
 from ori_kopf import verschiebung, Schaedel, kurve3, straehne
 
-from chalk_leib import GRINS, LAECHELN, laecheln
+from chalk_leib import GRINS, LAECHELN, laecheln, breit, braue, vor_auge
 
 NEUTRAL = {k: -v for k, v in GRINS.items()}                                    # das schiefe Grinsen steckt in der Ruheform; ernste Ausdrücke nehmen es heraus
 mit = lambda f, **z: {**{k: v * f for k, v in NEUTRAL.items()}, **{k: z.get(k, 0) + NEUTRAL.get(k, 0) * f for k in z}, 'L': (-LAECHELN[0] * f, -LAECHELN[1] * f)}
 # L: Mundwinkel heben (links, rechts), zusätzlich zur Ruheform
 MIMIK = dict(blinzeln={'eyeBlinkLeft': .95, 'eyeBlinkRight': .88},
-             grinsen={'L': (.45, 1.0), 'mouthUpperUpLeft': .25, 'mouthUpperUpRight': .75, 'mouthLowerDownLeft': .50, 'mouthLowerDownRight': .85, 'mouthStretchLeft': .2, 'mouthStretchRight': .2, 'eyeSquintLeft': .25, 'eyeSquintRight': .2, 'jawOpen': .05},
-             kampfgrinsen={'L': (.15, .9), 'mouthUpperUpLeft': .30, 'mouthUpperUpRight': .70, 'mouthLowerDownLeft': .35, 'mouthLowerDownRight': .60, 'browDownLeft': 1.15, 'browDownRight': .35, 'browOuterUpRight': .25, 'browOuterUpLeft': -.1, 'eyeSquintLeft': .35, 'eyeSquintRight': .25},
+             grinsen={'L': (.15, .55), 'W': 1., 'mouthUpperUpLeft': .45, 'mouthUpperUpRight': .6, 'mouthLowerDownLeft': 1.1, 'mouthLowerDownRight': 1.3, 'jawOpen': .13},
+             kampfgrinsen={'L': (.15, .55), 'W': 1., 'mouthUpperUpLeft': .45, 'mouthUpperUpRight': .6, 'mouthLowerDownLeft': 1.1, 'mouthLowerDownRight': 1.3, 'jawOpen': .13, 'B': (1.15, 1.45), 'eyeBlinkLeft': -.04, 'eyeBlinkRight': -.10, 'browDownLeft': .5, 'browDownRight': .3},
              lachen={'L': (.35, .85), 'mouthUpperUpLeft': .40, 'mouthUpperUpRight': .85, 'mouthLowerDownLeft': .45, 'mouthLowerDownRight': .8, 'jawOpen': .36, 'eyeSquintLeft': .6, 'eyeSquintRight': .55, 'browInnerUp': .2},
              konzentriert=mit(.7, browDownLeft=.9, browDownRight=.3, eyeSquintLeft=.35, eyeSquintRight=.25),
              zweifel=mit(.8, browOuterUpLeft=.35, browDownRight=.2, eyeSquintRight=.35, mouthLeft=.5, mouthFrownRight=.3),
@@ -26,8 +26,10 @@ MIMIK = dict(blinzeln={'eyeBlinkLeft': .95, 'eyeBlinkRight': .88},
 
 def mimik(k, z):
     """Verschiebung eines Ausdrucks (Ruhelage)."""
-    z = dict(z); L = z.pop('L', None); D = verschiebung(k, z)
-    return D + laecheln(k, *L) if L else D
+    z = dict(z); L = z.pop('L', None); W = z.pop('W', 0); B = z.pop('B', None); D = verschiebung(k, z) + breit(k, W)
+    if B: D = D + braue(k, *B)
+    D = D + laecheln(k, *L) if L else D
+    return vor_auge(k, k.V + D) - k.V
 
 
 def bausch(c, R, achse, saat, mat='haar', fein=4, streck=1.05, flach=1.0, kn='kopf', ab=.0):
@@ -37,7 +39,7 @@ def bausch(c, R, achse, saat, mat='haar', fein=4, streck=1.05, flach=1.0, kn='ko
         bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=n, radius=1); bm.verts.index_update(); X = np.array([v.co[:] for v in bm.verts]); F = np.array([[v.index for v in f.verts] for f in bm.faces]); bm.free(); X = norm(X)
         g = np.random.default_rng(saat); n_ = norm(np.asarray(achse, float)); t = norm(np.cross(n_, g.normal(size=3))); b = np.cross(n_, t); U = X @ np.stack([t, b, n_], 1)
         E = norm(np.array([[np.cos(w) * np.cos(h), np.sin(w) * np.cos(h), np.sin(h)] for w, h in [(2 * np.pi * (i + .35 * g.random()) / 5, -.05 + .35 * g.random()) for i in range(5)] + [(2 * np.pi * (i + .5 + .5 * g.random()) / 3, .85 + .25 * g.random()) for i in range(3)] + [(0, -1.3), (2, -.8), (4, -.8)]]) + .10 * g.normal(size=(11, 3)))
-        d = .87 + .09 * g.random(11); q = np.maximum(U @ E.T, 1e-3); r = -np.log(np.exp(-16 * np.minimum(d / q, 2.5)).sum(1) + np.exp(-16 * 1.05)) / 16                     # weiches Minimum: Vielflach mit gebrochenen Kanten
+        d = .85 + .10 * g.random(11); q = np.maximum(U @ E.T, 1e-3); r = -np.log(np.exp(-36 * np.minimum(d / q, 2.5)).sum(1) + np.exp(-36 * 1.03)) / 36; r = r / r.mean()                     # weiches Minimum: Vielflach mit gebrochenen Kanten
         w = np.arctan2(U[:, 1], U[:, 0]); ph = w - 2.6 * np.arccos(np.clip(U[:, 2], -1, 1)) * (1 if saat % 2 else -1) + saat; r = r * (1 - .10 * np.exp(-((np.angle(np.exp(1j * ph))) /   .24) ** 2) * np.clip(1.1 - U[:, 2] ** 2, 0, 1)); Y = (U * r[:, None]) * [streck, 1 / streck ** .5, flach]
         return np.asarray(c) + (Y[:, :1] * t + Y[:, 1:2] * b + Y[:, 2:] * n_) * R, F, np.stack([np.clip(.5 + .5 * U[:, 2] + ab, 0, 1), (w / (2 * np.pi)) % 1], 1)
     P, F, par = form(fein); te = Teil('haar', P, F, mat, kn, 160, dichte=1.1); te.par = par; l = form(2 if R > .0165 else 1); te.leicht = l[:2]; return te
@@ -45,16 +47,17 @@ def bausch(c, R, achse, saat, mat='haar', fein=4, streck=1.05, flach=1.0, kn='ko
 
 def haare(S):
     L = []; g = np.random.default_rng(11); k = 0
-    def setz(a, h, R, mat='haar', heb=.42, **z): L.append(bausch(S.p(a, h, R * (heb + .28)), R * .93 * (.93 + .16 * g.random()), norm(S.ri(a, h) + A(0, 0, .15)), len(L) + 3, mat, **z))
+    def setz(a, h, R, mat='haar', heb=.42, **z):
+        heb = heb - .34 * float(np.clip((abs(a) - 60) / 60, 0, 1)) - .10; L.append(bausch(S.p(a, h, R * (heb + .28 + .50 * (g.random() - .5))), R * (.86 + .30 * g.random()), norm(S.ri(a, h) + A(0, 0, .15)), len(L) + 3, mat, **z))
     # Kranz vorn und seitlich: kippt über Stirn und Fade; er ist absichtlich ungleich
-    for a, h, R, m in ((-62, 37, .0225, 'haar'), (-37, 39, .0255, 'haar'), (-10, 39, .0235, 'haar'), (16, 39, .0260, 'haar'), (43, 39, .0265, 'haar2'), (68, 37, .0235, 'haar2'), (91, 34, .0240, 'haar'), (-88, 33, .0245, 'haar'), (-113, 30, .0235, 'haar'), (115, 29, .0240, 'haar'), (-137, 24, .0250, 'haar'), (139, 24, .0235, 'haar'), (-162, 19, .0240, 'haar'), (163, 19, .0250, 'haar')): setz(a, h, R, m)
+    for a, h, R, m in ((-62, 37, .0225, 'haar'), (-37, 39, .0255, 'haar'), (-10, 39, .0235, 'haar'), (14, 39, .0270, 'haar'), (45, 39, .0265, 'haar2'), (68, 37, .0235, 'haar'), (91, 34, .0240, 'haar'), (-88, 33, .0245, 'haar'), (-113, 30, .0235, 'haar'), (115, 29, .0240, 'haar'), (-137, 24, .0250, 'haar'), (139, 24, .0235, 'haar'), (-162, 19, .0240, 'haar'), (163, 19, .0250, 'haar')): setz(a, h, R, m)
     # zweite Reihe und Oberkopf: nach oben höher, vorn links am höchsten
-    for a, h, R, m, he in ((-50, 55, .0290, 'haar', .75), (-20, 56, .0275, 'haar', .85), (10, 57, .0300, 'haar', .90), (40, 56, .0285, 'haar2', .85), (72, 53, .0280, 'haar', .70), (102, 49, .0275, 'haar', .60), (-82, 50, .0275, 'haar', .65), (-113, 46, .0280, 'haar', .55), (132, 43, .0285, 'haar', .55), (-143, 41, .0285, 'haar', .55), (163, 37, .0290, 'haar', .55), (-170, 38, .0265, 'haar', .55),
-                          (-45, 74, .0300, 'haar', 1.0), (0, 74, .0305, 'haar', 1.1), (45, 73, .0310, 'haar', 1.15), (90, 69, .0290, 'haar', .95), (-88, 67, .0285, 'haar', .85), (128, 62, .0290, 'haar', .80), (-125, 62, .0290, 'haar', .75), (165, 57, .0300, 'haar', .75), (-160, 58, .0280, 'haar', .75), (170, 78, .0300, 'haar', 1.0), (-110, 82, .0290, 'haar', 1.05), (70, 86, .0290, 'haar', 1.15)): setz(a, h, R, m, he)
+    for a, h, R, m, he in ((-50, 55, .0290, 'haar', .75), (-20, 56, .0275, 'haar', .85), (10, 57, .0300, 'haar', .90), (42, 56, .0290, 'haar2', .95), (72, 53, .0280, 'haar', .70), (102, 49, .0275, 'haar', .60), (-82, 50, .0275, 'haar', .65), (-113, 46, .0280, 'haar', .55), (132, 43, .0285, 'haar', .55), (-143, 41, .0285, 'haar', .55), (163, 37, .0290, 'haar', .55), (-170, 38, .0265, 'haar', .55),
+                          (-45, 74, .0300, 'haar', 1.0), (0, 74, .0305, 'haar', 1.1), (45, 73, .0310, 'haar', 1.15), (90, 69, .0290, 'haar', .95), (-88, 67, .0285, 'haar', .85), (165, 57, .0300, 'haar', .75), (170, 78, .0300, 'haar', 1.0), (-110, 82, .0290, 'haar', 1.05)): setz(a, h, R, m, he)
     # kleine Knubbel an der Kontur und in den Lücken
-    for a, h, R, m in ((-33, 29, .0135, 'haar'), (34, 29, .0140, 'haar2'), (78, 28, .0125, 'haar'), (-99, 23, .0125, 'haar'), (99, 24, .0130, 'haar'), (-121, 19, .0125, 'haar'), (121, 19, .0125, 'haar'), (143, 14, .0125, 'haar'), (-142, 14, .0130, 'haar'), (165, 11, .0125, 'haar'), (-166, 12, .0130, 'haar'), (-12, 46, .0150, 'haar'), (47, 47, .0150, 'haar2'), (-70, 45, .0145, 'haar'), (100, 42, .0150, 'haar'), (-126, 37, .0145, 'haar'), (156, 31, .0150, 'haar')): setz(a, h, R, m, .5, fein=3)
+    for a, h, R, m in ((-33, 29, .0135, 'haar'), (78, 28, .0125, 'haar'), (-99, 23, .0125, 'haar'), (99, 24, .0130, 'haar'), (-121, 19, .0125, 'haar'), (121, 19, .0125, 'haar'), (143, 14, .0125, 'haar'), (-142, 14, .0130, 'haar'), (165, 11, .0125, 'haar'), (-166, 12, .0130, 'haar'), (-12, 46, .0150, 'haar'), (47, 47, .0150, 'haar2'), (-70, 45, .0145, 'haar'), (100, 42, .0150, 'haar'), (-126, 37, .0145, 'haar'), (156, 31, .0150, 'haar')): setz(a, h, R, m, .5, fein=3)
     # türkise Partie: drei Gruppen, die über seine linke Stirnseite nach vorn fallen; je eine dunkle Locke rechts der Mitte
-    for a, h, R, m, auf in ((40, 33, .0205, 'haar2', .020), (50, 25, .0165, 'haar2', .017), (45, 18, .0120, 'haar2', .013), (-9, 28, .0165, 'haar', .014), (-14, 21, .0115, 'haar', .011)): L.append(bausch(S.p(a, h, auf), R, norm(S.ri(a, h + 10) + A(0, 0, -.25)), len(L) + 3, m, kn='locke', ab=.35))
+    for a, h, R, m, auf in ((32, 41, .0240, 'haar2', .046), (45, 32, .0205, 'haar2', .036), (34, 25, .0160, 'haar2', .030), (-9, 28, .0165, 'haar', .014), (-14, 21, .0115, 'haar', .011)): L.append(bausch(S.p(a, h, auf), R, norm(S.ri(a, h + 10) + A(0, 0, -.25)), len(L) + 3, m, kn='locke', ab=.35))
     return L
 
 
@@ -65,14 +68,14 @@ def kugel_(c, r):
 def zaehne(k, e):
     """Zähne als zusammenhängende, leicht gewölbte Form hinter den Lippen."""
     te = []; mz = k.mundz
-    for name, y0, zo, zu in (('zahn', -.0148, .0085, -.0050), ('zahn', -.0122, -.0045, -.0150)):
-        n, m = 33, 7; x = np.linspace(-.0345, .0345, n); P = np.array([[a, e[1] + y0 + 19 * a * a, e[2] + mz + .0025 + 4.2 * a * a + .10 * a + zo + (zu - zo) * t] for a in x for t in np.linspace(0, 1, m)]); T = np.array([q for i in range(n - 1) for j in range(m - 1) for q in ((i * m + j, i * m + j + 1, i * m + m + 1 + j), (i * m + j, i * m + m + 1 + j, i * m + m + j))]); T = T if np.cross(P[T[0][1]] - P[T[0][0]], P[T[0][2]] - P[T[0][0]])[1] < 0 else T[:, ::-1]; te.append(Teil(name, *dick(k.mit('head', P), T, .003, 'zahn', 'zahn')[:2], 'zahn', 'kopf', 200, dichte=2.2))
+    for name, y0, zo, zu in (('zahn', -.0150, .0095, -.0125), ('zahn', -.0120, -.0110, -.0230)):
+        n, m = 33, 7; x = np.linspace(-.042, .042, n); P = np.array([[a, e[1] + y0 + 14 * a * a, e[2] + mz + .0025 + 4.2 * a * a + .10 * a + zo + (zu - zo) * t] for a in x for t in np.linspace(0, 1, m)]); T = np.array([q for i in range(n - 1) for j in range(m - 1) for q in ((i * m + j, i * m + j + 1, i * m + m + 1 + j), (i * m + j, i * m + m + 1 + j, i * m + m + j))]); T = T if np.cross(P[T[0][1]] - P[T[0][0]], P[T[0][2]] - P[T[0][0]])[1] < 0 else T[:, ::-1]; te.append(Teil(name, *dick(k.mit('head', P), T, .003, 'zahn', 'zahn')[:2], 'zahn', 'kopf', 200, dichte=2.2))
     return te
 
 
 def haarlinie(X, e):
     """> 0: Bereich mit vollem Haar auf dem Kopf (Ruhelage), in Metern über der Kante. Vorn gerade, hinten tiefer."""
-    x, y, z = np.abs(X[:, 0]), X[:, 1] - e[1], X[:, 2] - e[2]; return z - ip(y, [-.04, .0, .03, .09, .16, .22], [.070, .069, .065, .056, .036, .014])
+    x, y, z = np.abs(X[:, 0]), X[:, 1] - e[1], X[:, 2] - e[2]; return z - ip(y, [-.04, .0, .03, .09, .16, .22], [.064, .062, .060, .055, .042, .026])
 
 
 def kopf(k, stufen=2):
