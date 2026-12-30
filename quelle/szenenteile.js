@@ -81,7 +81,15 @@ export function funkgeraet(c) {
 // soft painted puffs: smoke, dust. fn(i) -> [x, y, z, size, opacity]
 let _puff = null;
 function puffBild() { if (_puff) return _puff; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), r = rng(9); for (let i = 0; i < 16; i++) { const a = r() * 6.3, d = r() * 30, R = 18 + r() * 16; const g = x.createRadialGradient(64 + Math.cos(a) * d, 64 + Math.sin(a) * d, 0, 64 + Math.cos(a) * d, 64 + Math.sin(a) * d, R); g.addColorStop(0, 'rgba(255,255,255,0.55)'); g.addColorStop(0.7, 'rgba(255,255,255,0.4)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); } return (_puff = new THREE.CanvasTexture(c)); }
-export function rauch(c, n, farben, leuchtet = false) {
-  const L = Array.from({ length: n }, (_, i) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffBild(), color: farben[i % farben.length], transparent: true, depthWrite: false, blending: leuchtet ? THREE.AdditiveBlending : THREE.NormalBlending, rotation: i * 2.4 })); m.frustumCulled = false; c.gruppe.add(m); return m; });
+// smoke as it is drawn: a heap of round puffs, each lit from the upper left and dark below, with a firm edge
+let _wolke = null;
+function wolkeBild() {
+  if (_wolke) return _wolke; const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), r = rng(31);
+  const B = Array.from({ length: 15 }, (_, i) => { const a = i / 15 * 6.283 * 3.1, d = i < 9 ? 62 - i * 1.5 : 30 - (i - 9) * 5; return [128 + Math.cos(a) * d, 132 + Math.sin(a) * d * 0.9, 34 + r() * 16]; }).sort((a, b) => a[1] - b[1]);
+  for (const [a, b, R] of B) { const kr = (dx, dy, f, w) => { x.beginPath(); x.arc(a + dx, b + dy, R * f, 0, 6.3); x.fillStyle = w; x.fill(); }; x.save(); x.beginPath(); x.arc(a, b, R, 0, 6.3); x.clip(); kr(0, 0, 1, '#8f8f9a'); kr(-R * 0.16, -R * 0.2, 0.92, '#c2c2c9'); kr(-R * 0.3, -R * 0.36, 0.66, '#ffffff'); x.restore(); }
+  _wolke = new THREE.CanvasTexture(c); _wolke.colorSpace = THREE.SRGBColorSpace; return _wolke;
+}
+export function rauch(c, n, farben, leuchtet = false, comic = false) {
+  const L = Array.from({ length: n }, (_, i) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: comic ? wolkeBild() : puffBild(), color: farben[i % farben.length], transparent: true, depthWrite: false, blending: leuchtet ? THREE.AdditiveBlending : THREE.NormalBlending, rotation: comic ? Math.sin(i * 2.4) * 0.5 : i * 2.4 })); m.frustumCulled = false; c.gruppe.add(m); return m; });
   return { L, stelle(fn) { L.forEach((m, i) => { const w = fn(i); m.visible = w[4] > 0.004; m.position.set(w[0], w[1], w[2]); m.scale.setScalar(w[3]); m.material.opacity = w[4]; }); } };
 }

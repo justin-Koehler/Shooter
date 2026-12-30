@@ -199,3 +199,13 @@ Grundlage ist Justins Konzept in [hud.md](hud.md). Die Spielregeln sind unverän
 - **Screamer:** Der Schrei verzerrt das Bild ringförmig.
 
 **Abweichung und Offenes.** Die Nahstufe der AEGIS-Einheiten hat 17.000 bis 20.000 Dreiecke und liegt über dem Testbudget (8.000 und 14.000). Sie gilt nur unter 12 m. `modelle.paket` ist auf rund 8 MB gewachsen. Warden misst in den Regeln 2,55 m statt 2,70 m, Engineer 1,75 m statt 1,70 m, Goliath 5,40 m, Screamer 2,05 m. Es fehlen Normal Maps, ausfahrende Halterungen beim Marksman und Energielinien des Commanders. Bildrate auf echten Geräten ist nicht gemessen.
+
+## Zwischensequenzen (doku/zwischensequenzen.md)
+
+**Umgesetzter Stand · 30.12.2026.** Regie `quelle/szenenregie.js` (Kamera, Untertitel, Musik, Überspringen, Wiederherstellen), Zeit und Prüfregeln `quelle/szene.js`, Comicseite `szenencomic.js`, Figuren mit Mimik `szenenfigur.js`, Teile `szenenteile.js`; Tests `tests/szene.test.mjs`.
+
+- The City That Broke (91 s): nur beim allerersten Start, folgt der Musik. Danach wie bisher das kurze Intro.
+- Der verweigerte Befehl (38 s): ersetzt in Lockdown die drei Funksprüche vor der Bodega. Das Gebäude ist im ersten Stock aufgerissen und brennt.
+- Goliath (17 s): startet in Lockdown, sobald der Spieler die Arena betritt; die ersten 4,6 s behält er die Kontrolle. Nach einer Niederlage nur die letzten 4 s.
+- Der gezeichnete Look (`bild.wirkung.zeichnung`) braucht die Nachbearbeitung. Auf der niedrigsten Stufe bleiben Comicrahmen und Schrift, die Konturen und Raster fehlen.
+- Offen: Stimmen für die Sätze der neuen Szenen, der letzte Bossangriff auf der persönlichen Comicseite, Szenen 03 bis 05, 07, 08 und die Infinity-Kurzszenen. Bildrate auf echten Geräten nicht gemessen, noch von keinem Menschen angesehen.
