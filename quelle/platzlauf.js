@@ -79,6 +79,7 @@ export class PlatzLauf {
     }
   }
 
+  get ruftTrupp() { return ['laeufer', 'laeufer']; }   // whom the beacon calls
   _kampf(dt, lebend, schwarm) {
     const P = this.P, d = this.d, pl = P.plan, G = d.gefecht, M = d.mitte, gross = lebend - schwarm, cap = d.handy ? GROSS_HANDY : GROSS;
     P.dropUhr -= dt;
@@ -97,7 +98,7 @@ export class PlatzLauf {
     if (P.bake && (P.bakeUhr -= dt) <= 0) {
       P.bakeUhr = 7;
       const q = G.plaetze(1, M, 8, 18)[0];
-      if (q && gross < cap) G.landen(q.x, q.z, ['laeufer', 'laeufer']);
+      if (q && gross < cap) G.landen(q.x, q.z, this.ruftTrupp.slice());
     }
     for (const g of G.schlacht.gegner) if (!g.welleN) {
       g.welleN = P.welle; verstaerke(g, pl);   // this wave's life, armour, speed (and the elite)

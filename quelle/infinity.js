@@ -5,7 +5,7 @@
 //   Quiet rooms (rest, trader, events, treasure) count as a level but give no card offer: that is their price.
 //   Same seed and same decisions → same ways, rooms and offers. Every choice and every reward counts exactly once.
 import { zufall } from './zufall.js';
-import { platzWelle, NEU } from './platzwellen.js';
+import { platzWelle } from './platzwellen.js';
 import { angebot, gesetzWahl, karte, opfer, rechne, fusionen, kartenFuer, passt, KARTEN, OPFER, FUSIONEN, FLUECHE } from './infinity_karten.js';
 
 export const SEED_MAX = 1000000;
@@ -101,6 +101,20 @@ export const naechsterRaum = (seed, n, was) => { const L = wege(seed, n, was); r
 const TRUPPS = [{ ab: 2, wer: ['trooper', 'trooper'] }, { ab: 3, wer: ['hound', 'hound'] }, { ab: 4, wer: ['trooper', 'trooper', 'hound'] }, { ab: 6, wer: ['bulwark', 'trooper', 'trooper'] },
   { ab: 7, wer: ['drifter', 'drifter'] }, { ab: 8, wer: ['engineer', 'trooper', 'trooper'] }, { ab: 12, wer: ['bulwark', 'engineer', 'hound'] }];
 
+// Only the new enemies in here (Justin, 30 Dec, 15:43): the plaza's Walkers, Scouts, Breakers and Crawlers become AEGIS and Hollow. n: level
+const NEUES = [{ ab: 2, text: 'Hounds hunt with the Troopers' }, { ab: 4, text: 'Bulwarks carry a shield – get behind them' }, { ab: 5, text: 'Drifters step out of rifts' }, { ab: 6, text: 'Crawlers – they climb walls' }, { ab: 8, text: 'Breachers charge in a straight line' }, { ab: 12, text: 'Screamers call for more' }];
+function neueGegner(frachten, n, r) {
+  let schreier = 0; const statt = {
+    laeufer: () => { const x = r(); return n >= 9 && x < 0.08 ? 'marksman' : n >= 5 && x < 0.24 ? 'drifter' : n >= 2 && x < 0.42 ? 'hound' : 'trooper'; },
+    spaeher: () => (n >= 12 && schreier < 2 && r() < 0.35 && ++schreier ? 'screamer' : n >= 5 && r() < 0.4 ? 'drifter' : 'hound'),
+    brecher: () => (n < 8 ? 'bulwark' : n < 14 ? 'breacher' : aus(r, ['breacher', 'warden', 'splinter'])),
+  };
+  return frachten.flatMap((f) => {
+    if (f[0] === 'krabbler') { const m = Math.max(2, Math.ceil(f.length / 3)), L = Array.from({ length: m }, (_, i) => (i % 3 ? 'splitter' : 'crawler')); return m > 4 ? [L.slice(0, Math.ceil(m / 2)), L.slice(Math.ceil(m / 2))] : [L]; }
+    return [(n > 3 && f.length > 3 && f.every((a) => a === 'laeufer' || a === 'spaeher') ? f.slice(0, 3) : f).map((a) => (statt[a] ? statt[a]() : a))];
+  });
+}
+
 // the elite of AEGIS: one more of them on a violet level, a whole squad on level 15
 const ELITE_WER = ['bulwark', 'marksman', 'breacher', 'warden', 'commander'];
 const ELITEN = [[['warden'], ['marksman', 'marksman'], ['breacher', 'trooper', 'trooper']], [['commander', 'bulwark', 'trooper', 'trooper'], ['warden'], ['marksman', 'breacher']], [['warden'], ['warden'], ['commander', 'breacher', 'marksman']]];
@@ -111,7 +125,7 @@ export function ebene(seed, n, weg = null) {
   const r = zufall(mische(seed, 7, n)), art = bossArt(n) || (weg ? weg.raum : 'sturm'), A = AUFGABEN[art], farbe = bossArt(n) || !weg ? null : weg.farbe, Po = FARBEN[farbe] || {};
   const wer = art === 'boss' || art === 'miniboss' ? bossName(n) : null, zehner = Math.floor(n / 10);
   const S = art === 'sturm' && n > 1 ? aus(r, STURM.filter((x) => n >= x.ab)) : null;
-  const w = platzWelle(n, (S && S.basis) || A.basis || 'sturm'), neu = NEU.find((v) => v.ab === n && !v.text.includes('Colossus')), hart = { rot: 1.18, schwarz: 1.12, violett: 1.06, prisma: 1.15 }[farbe] || 1;
+  const w = platzWelle(n, (S && S.basis) || A.basis || 'sturm'), neu = NEUES.find((v) => v.ab === n), hart = { rot: 1.18, schwarz: 1.12, violett: 1.06, prisma: 1.15 }[farbe] || 1;
   let drops = w.drops;
   if (A.ruhig || A.ohneSchiff || art === 'falsch' || wer) drops = [];   // bosses, events and special rooms bring their own robots
   else if (art === 'elite') drops = ELITEN[zehner % ELITEN.length].map((d) => d.slice());
@@ -121,12 +135,13 @@ export function ebene(seed, n, weg = null) {
   });
   if (n > 10 && drops.length && RAEUME.includes(art)) for (let i = 0; i < Math.min(3, Math.floor(n / 9)); i++) drops.push(aus(r, TRUPPS.filter((t) => t.ab > 5)).wer.slice());   // deeper: longer fights, not tougher robots
   if (farbe === 'violett') drops.push([ELITE_WER[Math.min(ELITE_WER.length - 1, Math.floor(n / 4))]]);
+  drops = neueGegner(drops, n, r);
   const anzahl = drops.reduce((s, d) => s + d.length, 0), kampf = !A.ruhig;
   const verdreht = !!(weg && weg.verdreht && !bossArt(n));
   return {
     ...w, drops, anzahl, aufgabe: art, farbe, name: (S && S.name) || A.name, text: (S && S.text) || A.text, wer, neuText: neu && kampf && drops.length ? 'NEW: ' + neu.text : '',
     // deeper means new combinations, only a little more life (chapter 17): capped at 2.4 times
-    mods: [], punkte: 1, alle: { tempo: 1, ruestung: 1 }, leben: Math.min(2.4, 1 + 0.045 * (n - 1)) * hart, schaden: Math.min(1.7, 0.55 + 0.042 * (n - 1)) * Math.sqrt(hart),
+    mods: [], je: {}, punkte: 1, alle: { tempo: 1, ruestung: 1 }, leben: Math.min(2.4, 1 + 0.045 * (n - 1)) * hart, schaden: Math.min(1.7, 0.55 + 0.042 * (n - 1)) * Math.sqrt(hart),
     boss: !!wer, hauptboss: art === 'boss', ruhig: !!A.ruhig, event: !!A.event, verdreht, finale: n === 30,
     // robots with a mark (infinity_wunder.js): from level 6 on, more on a red level, all of them in a twisted room
     marken: !kampf || wer ? 0 : verdreht ? 99 : Math.min(8, Math.max(0, Math.floor((n - 3) / 3))) + (farbe === 'rot' ? 2 + Math.floor(n / 4) : farbe === 'violett' ? 1 : 0), doppelt: n >= 16,
