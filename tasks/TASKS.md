@@ -37,22 +37,20 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 | P2 | Alte Branches und überholte Doku aufräumen | geplant |
 
 ## Character Artist
-Die Zahlen sind die vorgeschlagene Reihenfolge.
+Reihenfolge der Helden: Justin, 30.12., 15:58. Die Schritte 1 bis 3 davor sind ein Vorschlag.
 | Nr. | Vorrang | Aufgabe | Zustand |
 |---|---|---|---|
 | 1 | P2, vorgezogen | Heldenvergleich als feste Szene, darin alle Größen messen | nach Upload |
 | 2 | P0 | Gemeinsamer Figurenshader zuerst an Funke (Shader: Art Director) | nach Upload |
-| 3 | P0 | Gesichter von Funke, Chalk und Ori angleichen | nach Upload |
-| 4 | P0 | Chalk gegen Abschnitt 4 prüfen, Lücken schließen | nach Upload |
-| 5 | P1 | Funke: Figur und Ich-Sicht angleichen; BREAKER-9 nur, wenn Justin sie wählt | nach Upload, Entscheidung offen |
-| 6 | P1 | Ori: Größe, Schultern, Unterarme, Gesicht, dickeres Papier | nach Upload |
-| 7 | P0 | Button: Fell, Pfoten, Schal, dann PR 31 mit aktuellem main zusammenführen | nach Upload |
-| 8 | P1 | Ballast: Kopf, Kragen, Hände, Gelenke, Füße | nach Upload |
-| 9 | P1 | Patch: Gehäuse, Gelenke, Ausrüstung | nach Upload |
-| 10 | | Oris Drache mit Video der ganzen Ultimate | geplant |
-| 11 | P2 | Eigene Haltung und Bewegung je Held, Chalks 12 weitere Ausdrücke | geplant |
-| 12 | P2 | Detailstufen und Budgets | geplant |
-| 13 | | Wick, danach GL!TCH | **pausiert** |
+| 3 | P0 | Gemeinsames Skelett mit Griffpunkten und Bodenkontakt (mit Gameplay Engineer) | nach Upload |
+| 4 | P0 | Funke vollständig: Finger, Ellenbogen, Knie, Ich-Sicht, Bewegungen; BREAKER-9 nur, wenn Justin sie wählt | nach Upload |
+| 5 | P0 | Ballast vollständig: Hände, Kopf, Kragen, Füße, Heben, Werfen, Supersprung, Bodenschlag | nach Upload |
+| 6 | P1 | Patch: Gehäuse, Gelenke, Ausrüstung, Schwebedüsen | geplant |
+| 7 | P1 | Chalk: Abgleich mit Abschnitt 4, Hände in der Ich-Sicht, zwölf Ausdrücke | geplant |
+| 8 | P1 | Ori: Mantel, Größe, Schultern, Gesicht, danach Drache mit Video | geplant |
+| 9 | P1 | Button: Fell, Pfoten, dann PR 31 mit aktuellem main zusammenführen | geplant |
+| 10 | P1 | GL!TCH | zuletzt, bis dahin **pausiert** (Lesart) |
+| | | Wick | **pausiert** |
 
 ## Art Director
 | Vorrang | Aufgabe | Zustand |
