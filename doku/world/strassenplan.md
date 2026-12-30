@@ -1,6 +1,6 @@
 # Straßen, Höhen und Brücken, Entwurf 1
 
-Pflege: World Designer. Stand 30.12.2026. **Reine Planung, nichts davon ist gebaut.** Setzt auf dem von Justin bestätigten [Gleisplan](gleisplan.md) auf und folgt der [Stadtplanung V3](../vorgaben/stadtplanung-v3.md). Alles hier ist ein **Vorschlag**.
+Pflege: World Designer. Stand 30.12.2026. **Reine Planung, nichts davon ist gebaut.** Setzt auf dem von Justin bestätigten [Gleisplan](gleisplan.md) auf und folgt der [Stadtplanung V3](../vorgaben/stadtplanung-v3.md). **Justin hat den Entwurf am 30.12., 16:10 Uhr, bestätigt** („ok“).
 
 Zahlen: [`strassenplan.json`](strassenplan.json). Quelle und Prüfung: `werkzeuge/stadtplanung/strassen.mjs`, Bilder: `strassenbild.mjs <ordner>`.
 
