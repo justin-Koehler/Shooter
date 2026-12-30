@@ -45,6 +45,7 @@ const anzahl = (g) => Object.values(g || {}).reduce((a, b) => a + b, 0);
 const liste = (g, f = 1) => { const q = []; for (const art in g) { const n = g[art] > 0 ? Math.max(1, Math.round(g[art] * f)) : 0; for (let k = 0; k < n; k++) q.push(art); } return q; };
 // the same list, the kinds taking turns: every group is mixed
 const gemischt = (l) => { const t = {}; for (const a of l) (t[a] || (t[a] = [])).push(a); const T = Object.values(t), q = []; while (q.length < l.length) for (const x of T) if (x.length) q.push(x.shift()); return q; };
+const RAST = new Set(['kampf', 'halte', 'zerstoere', 'begleite', 'bruch']);   // STORY: a checkpoint after each of these
 export const lesezeit = (text) => Math.max(2.4, 1.2 + text.length * 0.06);
 
 // Prüft die Missionsdaten; liefert eine Liste von Fehlern (leer = alles in Ordnung).
@@ -175,13 +176,13 @@ export class Kampagne {
     if (d.typ === 'funk') { s.gesagt = false; if (d.zeit) { w.zeit(d.zeit); this.licht = d.zeit; } }   // a radio line may change the light too
     else if (d.typ === 'geh' || d.typ === 'bruch' || d.typ === 'hitze') w.marke(d.ort);
     else if (d.typ === 'kampf') {
-      w.marke(d.ort); s.offen = liste(d.gegner, this._milde());
+      w.marke(d.ort); s.offen = this._liste(d.gegner);
       for (const a of d.aufstellung || []) { w.setze(a[0], a[1], a[2], { wache: true }); s.gesetzt++; }   // hand-placed ones, they wait for you
       if (d.vorhanden) { if (!d.gegner) s.offen = []; s.gesetzt = Math.max(1, w.lebend()); }   // the robots are already there (an event turned them)
       if (d.dunkel) { s.dunkel = d.dunkel.sekunden; s.vorher = this.licht; w.zeit('dunkel'); this.licht = 'dunkel'; }   // Bibel, Auftrag 1: der erste Kampf ohne Licht
     }
     else if (d.typ === 'halte') {
-      w.marke(d.ort); s.offen = liste(d.gegner, this._milde()); if (d.gruppe) s.offen = gemischt(s.offen); s.uhr = d.sekunden; s.takt = d.takt || d.sekunden * 0.8 / Math.max(1, Math.ceil(s.offen.length / 3));
+      w.marke(d.ort); s.offen = this._liste(d.gegner); if (d.gruppe) s.offen = gemischt(s.offen); s.uhr = d.sekunden; s.takt = d.takt || d.sekunden * 0.8 / Math.max(1, Math.ceil(s.offen.length / 3));
       // schutz: civilians at the marker – the Legion never shoots them, a Walker pair leads one away; the player has
       // frist seconds to stop the pair, or that person is gone. If all are gone, back to the last safe point
       if (d.schutz) {
@@ -211,7 +212,7 @@ export class Kampagne {
     else if (d.typ === 'film') { s.uhr = d.schnitte.reduce((x, q) => x + (q.dauer || 3), 0) + 0.5; if (w.ereignis) w.ereignis({ was: 'film', schnitte: d.schnitte, szene: d.szene }); }   // cutscene: shots (main.js filmStart)
     else if (d.typ === 'schleiche') { w.marke(d.ort); s.t = 0; if (w.ereignis) w.ereignis({ was: 'wachen', liste: d.wachen }); }
     else if (d.typ === 'lerne') { s.uhr = d.sekunden || 20; s.ab = w.uebung ? w.uebung(d.was) : null; if (d.ort) w.marke(d.ort); }
-    else if (d.typ === 'sicher') { this.sicherNr = nr; this.sicherLicht = this.licht; this.tode = 0; this.sicherOrt = [this.w.ort().x, this.w.ort().z]; this.ereignis.push({ typ: 'gesichert' }); }
+    else if (d.typ === 'sicher') this._sichere(nr);
   }
 
   // The stage a step sets: things (bauen: [name, kind, x, z, life]) and own people who stand there in peace (stehen: [kind, x, z, look])
@@ -236,6 +237,9 @@ export class Kampagne {
     if (n.erwacht && w.erwache) w.erwache();
   }
 
+  _sichere(nr) { this.sicherNr = nr; this.sicherLicht = this.licht; this.tode = 0; this.sicherOrt = [this.w.ort().x, this.w.ort().z]; this.ereignis.push({ typ: 'gesichert' }); }
+  // no revivals left (GODSLAYER): the whole mission again
+  vonVorn() { this.sicherNr = 0; this.sicherOrt = null; this.gescheitert(); }
   // Der Held ist gefallen: zurück zum letzten sicheren Punkt der Mission.
   gescheitert() {
     if (this.zustand !== 'laeuft') return;
@@ -272,13 +276,14 @@ export class Kampagne {
     this.ereignis.push({ typ: 'lichtAn' });
     for (const l of k.funk || []) this.funkListe.push(l);
     if (k.zeigt) {
-      const q = liste(k.zeigt, this._milde());
+      const q = this._liste(k.zeigt);
       if (w.landen) { const p = w.plaetze(Math.ceil(q.length / 4), d.ort, 16, 40); for (let i = 0; i < q.length; i += 4) { const o = p[i / 4] || p[0]; if (o) { const fr = q.slice(i, i + 4); w.landen(o.x, o.z, fr); s.gesetzt += fr.length; } } }
       else { const p = w.plaetze(q.length, d.ort, 16, 40); q.forEach((art, i) => { if (p[i]) { w.setze(art, p[i].x, p[i].z); s.gesetzt++; } }); }
     }
   }
 
   _milde() { return this.w.milde ? this.w.milde() : 1; }
+  _liste(g) { const L = liste(g, this._milde()); return this.w.besetze ? this.w.besetze(L) : L; }   // difficulty: other squads
 
   // how often a kind of line was said in this campaign run (the next one is a different line)
   zaehle(art) { const z = this._spruchZahl || (this._spruchZahl = {}); return (z[art] = (z[art] === undefined ? -1 : z[art]) + 1); }
@@ -484,7 +489,7 @@ export class Kampagne {
         w.ziel(m.titel);   // never "Next mission" while it already runs (the first task replaces it)
         // a saved game: { schritt, ort } of the last safe point
         const g = this.stand; this.stand = {};
-        if (g.ort && m.schritte[g.schritt] && m.schritte[g.schritt].typ === 'sicher') {
+        if (g.ort && m.schritte[g.schritt] && (m.schritte[g.schritt].typ === 'sicher' || RAST.has(m.schritte[g.schritt].typ))) {
           this.sicherNr = g.schritt; this.sicherOrt = g.ort; this.sicherLicht = this.licht;
           w.versetze(g.ort[0], g.ort[1]); this._szene(g.schritt + 1); this._beginne(g.schritt + 1);
         } else this._beginne(0);
@@ -522,7 +527,7 @@ export class Kampagne {
         if (p.text) s.text = p.text;
         if (w.ereignis) for (const e of p.ereignis || []) w.ereignis(e);
       }
-      if (d.endlos && !s.offen.length) s.offen = liste(d.gegner, this._milde());   // the drones keep coming until the time is up
+      if (d.endlos && !s.offen.length) s.offen = this._liste(d.gegner);   // the drones keep coming until the time is up
       w.ziel(`${s.text || d.text} – ${Math.max(0, Math.ceil(s.uhr))} s${s.leute !== undefined ? ` · ${s.leute} civilians` : ''}${s.fort ? ` – they're taking someone! ${Math.max(0, Math.ceil(s.fort.frist))} s` : ''}${drin ? '' : ' (back into the zone!)'}`);
       s.spawnUhr -= dt;
       if (s.spawnUhr <= 0) { s.spawnUhr = s.takt; this._nachschub(s, d.ort, s.zugleich || d.zugleich || 9, 22, 46, d.landen); }
@@ -572,7 +577,7 @@ export class Kampagne {
       }
     }
     else fertig = true;   // setze, sicher
-    if (fertig) { if (d.danach) this._danach(d.danach); if (d.typ === 'boss') w.boss(false); this._beginne(this.schrittNr + 1); }
+    if (fertig) { if (d.danach) this._danach(d.danach); if (d.typ === 'boss') w.boss(false); if (w.rast && w.rast() && RAST.has(d.typ)) this._sichere(this.schrittNr); this._beginne(this.schrittNr + 1); }
     return this.ereignis;
   }
 }

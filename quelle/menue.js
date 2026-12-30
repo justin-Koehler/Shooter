@@ -165,7 +165,7 @@ export class Menue {
 
   einstellungen(d) {
     for (const b of $('e-grafik').children) b.classList.toggle('an', b.dataset.w === (d.auto ? 'auto' : d.stufe));
-    for (const b of $('e-schwer').children) b.classList.toggle('an', b.dataset.w === d.schwer);
+    $('e-schwer').firstElementChild.textContent = d.schwer; for (const b of $('e-hilfe').children) b.classList.toggle('an', b.dataset.w === (d.hilfe ? 'an' : 'aus'));
     for (const b of $('e-wackeln').children) b.classList.toggle('an', b.dataset.w === (d.wackeln ? 'an' : 'aus'));
     for (const b of this.el.querySelectorAll('[data-a="opt"]')) { const [k, w] = b.dataset.w.split(':'); b.classList.toggle('an', d.wahl[k] === w); }
     for (const b of $('e-flugsicht').children) b.classList.toggle('an', b.dataset.w === d.flugsicht);
@@ -185,13 +185,13 @@ export class Menue {
   }
 
   // Collection: what this player has really done. orden: { name: how often }, werte: [[label, value]]
-  sammlung({ orden = {}, werte = [] }) {
-    $('s-werte').innerHTML = werte.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('');
+  sammlung({ orden = {}, werte = [], eigen = [], lohn = '' }) {
+    const zahlen = (L) => L.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join(''); $('s-werte').innerHTML = zahlen(werte); $('s-eigen').innerHTML = zahlen(eigen); $('s-eigen').hidden = $('s-eigen-titel').hidden = !eigen.length; $('s-lohn').innerHTML = lohn;
     $('s-zahl').textContent = `${ALLE_ORDEN.filter((o) => orden[o.name]).length} of ${ALLE_ORDEN.length}`;
     $('s-orden').innerHTML = ALLE_ORDEN.map((o) => `<div class="${orden[o.name] ? 'hat' : ''}">${ORDEN[o.zeichen]}<b>${o.name}</b><small>${orden[o.name] ? `Earned ${orden[o.name]} ×` : o.wie}</small></div>`).join('');
   }
 
-  pause(mitAbbrechen) { $('b-abbrechen').style.display = mitAbbrechen ? '' : 'none'; }
+  pause(mitAbbrechen, stufe = '') { $('p-schwer').textContent = stufe; $('b-abbrechen').style.display = mitAbbrechen ? '' : 'none'; }
 
   // titel, wort: Infinity can end with 'Extracted' and counts levels
   ende(d) {

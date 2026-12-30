@@ -3,6 +3,7 @@
 //   orders    – only a Commander gives them, and he reads what you do: closing in, sitting still, burning white-hot
 //   feelings  – surprise (you caught one unaware) and fear (comrades fall, armour breaks): both are openings for you
 // None of this adds damage or shooters: SCHUETZEN still limits how many may aim at once.
+import { klug } from './schwierigkeit.js';
 import { zu, ton, zieltGerade, hinzu, blickZu, deckungsPlatz } from './aegiskern.js';
 
 export const ABSPRACHE = {
@@ -18,7 +19,7 @@ const RUF = {
   angst: ['I need cover!', 'He’s tearing us apart!', 'Fall back, fall back!'], gefallen: ['Man down!', 'We lost one!'],
 };
 export const BEFEHLE = {
-  zurueck: 'He’s burning up! Fall back!', verteilen: 'He’s closing in! Spread out!', umgehen: 'He’s dug in. Flank him!', druck: 'Hold the line. Move up!', markieren: 'Mark him! Focus fire!',
+  zurueck: 'He’s burning up! Fall back!', verteilen: 'He’s closing in! Spread out!', umgehen: 'He’s dug in. Flank him!', druck: 'Hold the line. Move up!', markieren: 'Mark him! Focus fire!', angriff: 'All units, on my mark. Now!',
 };
 
 export class Absprache {
@@ -39,6 +40,14 @@ export class Absprache {
       for (const o of T) if (o !== g && !o.sieht && Math.hypot(o.k.x - g.k.x, o.k.z - g.k.z) < weit) { o.gewarnt = true; o.gemeldet = Math.max(o.gemeldet || 0, 1); }
     }
   }
+  // GODSLAYER: everybody at once, from everywhere. Troopers and Marksmen fire on the same beat, Hounds and Breachers follow in the gap
+  angriff(S, trupp) {
+    S.sturmUhr = 3.2;
+    trupp.forEach((o, i) => {
+      if (zieltGerade(o) || o.az === 'reparieren') return; o.angst = 0;
+      if (o.art === 'trooper' || o.art === 'marksman') o.feuerUhr = 1.1; else if (o.art === 'hound') { o.seit = i % 2 ? 1 : -1; o.feuerUhr = 1.7 + (i % 3) * 0.3; } else if (o.art === 'breacher') o.feuerUhr = 2;
+    });
+  }
   // what the Commander reads from you, most urgent first; null: nothing special
   lese(S, trupp, sp) {
     if (S.heldGlut) return 'zurueck';
@@ -51,10 +60,11 @@ export class Absprache {
   befehl(S, g, trupp, sp) {
     let art = this.lese(S, trupp, sp);
     if (art === 'umgehen' && g.letzter === art) art = null;   // flanking did not get you out: something else
-    if (!art) { g.befehlNr = (g.befehlNr || 0) + 1; art = g.befehlNr % 2 && g.sieht ? 'markieren' : 'druck'; }
+    if (!art) { g.befehlNr = (g.befehlNr || 0) + 1; art = klug(S, 4) && trupp.length > 1 && g.befehlNr % 2 ? 'angriff' : (klug(S, 4) ? g.befehlNr % 4 : g.befehlNr % 2) && g.sieht ? 'markieren' : 'druck'; }
     g.letzter = art; g.befahl = S.zeit;
     S.e.push({ typ: 'ruft', g, text: BEFEHLE[art], befehl: art });
     if (art === 'markieren') { S.markiert = g.a.markiert; S.e.push({ typ: 'markiert', g, t: g.a.markiert }); return art; }
+    if (art === 'angriff') { for (const o of trupp) { o.befehl = { art, t: ABSPRACHE.befehlHaelt }; o.gewarnt = true; } this.angriff(S, trupp); return art; }
     trupp.forEach((o, i) => {
       o.befehl = { art, t: ABSPRACHE.befehlHaelt }; o.gewarnt = true;
       if (o.art === 'hound') { o.seit = i % 2 ? 1 : -1; if (art === 'zurueck') o.feuerUhr = Math.max(o.feuerUhr, 1.5); return; }

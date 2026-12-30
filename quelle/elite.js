@@ -1,6 +1,7 @@
 // AEGIS specialists as pure rules: Marksman, Breacher, Commander, Warden. Same frame as aegis.js: announce, act, recover.
 // Every one of them can be beaten with a rifle and an axe alone; the counters are in the comments.
-import { SCHUETZEN, zufallIn, norm, blickZu, zu, ton, zieltGerade, frei, treffeSpieler, vonVorn, wegZiel, hinzu, deckungsPlatz, schuetzen, zieleAn, zieleUndFeuere } from './aegiskern.js';
+import { klug, kombi } from './schwierigkeit.js';
+import { SCHUETZEN, freiSchuss, zufallIn, norm, blickZu, zu, ton, zieltGerade, frei, treffeSpieler, vonVorn, wegZiel, hinzu, deckungsPlatz, schuetzen, zieleAn, zieleUndFeuere } from './aegiskern.js';
 
 export const ELITE_ARTEN = {
   // counter: leave the laser, break the line of sight, or hit it while it aims
@@ -66,7 +67,7 @@ export const ELITE_DENKEN = {
     const a = g.a, k = g.k, m = still(g, sp);
     g.duckt = false; g.strahl = null;
     if (g.az === 'seil') {   // up (or over) on a rope: slow enough to be shot at
-      const q = g.seil, f = 1 - Math.max(0, g.at) / a.seil, s = f * f * (3 - 2 * f);
+      const q = g.seil, f = 1 - Math.max(0, g.at) / g.atVoll, s = f * f * (3 - 2 * f);
       k.x = q.x0 + (q.x - q.x0) * s; k.z = q.z0 + (q.z - q.z0) * s; k.y = q.y0 + (q.y - q.y0) * s + Math.sin(f * Math.PI) * 1.4; k.vy = 0;
       g.strahl = { ort: { x: q.x, y: q.y + 1.2, z: q.z }, f: 0.7 };
       if (g.at <= 0) { k.y = q.y + 0.02; g.oben = { x: q.x, z: q.z }; g.stelle = null; g.seil = null; g.strahl = null; zu(g, 'lauern', 0); g.feuerUhr = 0.7; }
@@ -79,7 +80,7 @@ export const ELITE_DENKEN = {
         const treffer = g.stoer > a.abbruch; g.stoer = 0; zu(g, treffer ? 'gestoert' : 'lauern', treffer ? 0.9 : 0); g.feuerUhr = treffer ? 1.2 : 0.6; if (treffer) S.e.push({ typ: 'zielAus', g });
         return m;
       }
-      if (zieleUndFeuere(S, g, dt, sp)) { g.feuerUhr = zufallIn(S.r, a.pause); g.stelle = null; g.umzug = true; zu(g, 'wechsel', 0); ton(S, g, 'praezision'); }
+      if (zieleUndFeuere(S, g, dt, sp)) { g.feuerUhr = zufallIn(S.r, a.pause); g.schuesse = (g.schuesse || 0) + 1; if (klug(S, 4) || (klug(S, 3) && g.schuesse % 2 === 0)) { g.stelle = null; g.umzug = true; g.hochUhr = 0; } zu(g, 'wechsel', 0); ton(S, g, 'praezision'); }   // up to HERO it keeps its post
       else if (g.linie) g.linie.scharf = g.linie.f;   // the laser narrows and starts to pulse the closer the shot is
       return m;
     }
@@ -98,7 +99,7 @@ export const ELITE_DENKEN = {
     } else { g.duckt = g.feuerUhr > 0.6; if (!g.sieht && g.blind > 5) { g.umzug = true; g.blind = 0; } }
     // one laser at a time: two at once would be a coin toss
     if (g.feuerUhr <= 0 && g.sieht && weit < a.reichweite && !g.still) {
-      if (schuetzen(S) < SCHUETZEN && !S.gegner.some((o) => o !== g && o.art === 'marksman' && zieltGerade(o))) { g.stoer = 0; g.zuUhr = 0; zieleAn(S, g); ton(S, g, 'laser'); } else g.feuerUhr = 0.5;
+      if (freiSchuss(S) && !S.gegner.some((o) => o !== g && o.art === 'marksman' && zieltGerade(o))) { g.stoer = 0; g.zuUhr = 0; zieleAn(S, g); ton(S, g, 'laser'); kombi(S, g); } else g.feuerUhr = 0.5;
     }
     return m;
   },
@@ -109,7 +110,7 @@ export const ELITE_DENKEN = {
     if (g.az === 'lueften') { m.schaut = g.gier; if (g.at <= 0) { zu(g, 'vor', 0); g.schuesse = 0; g.feuerUhr = zufallIn(S.r, a.pause); } return m; }
     if (g.az === 'anlauf') {   // lowers the head: the lane it will charge is marked
       if (g.at > 0.2) g.bahn = { w: m.schaut, l: Math.min(a.sturm * a.sturmZeit, weit + 3) }; else m.schaut = g.gier;
-      g.warn = { art: 'bahn', x: k.x, z: k.z, winkel: g.bahn.w, lang: g.bahn.l, breit: 1.9, f: 1 - Math.max(0, g.at) / a.anlauf, fest: g.at <= 0.2 };
+      g.warn = { art: 'bahn', x: k.x, z: k.z, winkel: g.bahn.w, lang: g.bahn.l, breit: 1.9, f: 1 - Math.max(0, g.at) / g.atVoll, fest: g.at <= 0.2 };
       if (g.at <= 0) { const b = g.bahn; zu(g, 'sturm', b.l / a.sturm); g.traf = false; g.gier = b.w; g.fest3 = 0; ton(S, g, 'sprung'); }
       return m;
     }
@@ -139,8 +140,8 @@ export const ELITE_DENKEN = {
     g.feuerUhr -= dt * (S.lager > 2.5 ? 2 : 1);   // whoever sits still gets it sooner
     if (g.schuesse >= 3) { zu(g, 'lueften', a.lueften); ton(S, g, 'lueften'); S.e.push({ typ: 'lueftet', g }); return m; }
     if (g.feuerUhr <= 0 && !g.still && dg < 0.35 && Math.abs(sp.y - k.y) < 2.2) {
-      if (weit < a.schussWeit * 0.85) { if (schuetzen(S) < SCHUETZEN) { zu(g, 'anlegen', g.schuesse ? a.anlegen * 0.75 : a.anlegen); g.bahn = { w: g.gier }; ton(S, g, 'ausholen'); return m; } g.feuerUhr = 0.3; }
-      else if (weit < 15 && S.raum.sicht(k.x, k.y + 1.5, k.z, sp.x, k.y + 1.5, sp.z, extra)) { zu(g, 'anlauf', a.anlauf); g.bahn = { w: m.schaut, l: 8 }; ton(S, g, 'anlauf'); return m; }
+      if (weit < a.schussWeit * 0.85) { if (freiSchuss(S)) { zu(g, 'anlegen', g.schuesse ? a.anlegen * 0.75 : a.anlegen); g.bahn = { w: g.gier }; ton(S, g, 'ausholen'); return m; } g.feuerUhr = 0.3; }
+      else if (weit < 15 && S.raum.sicht(k.x, k.y + 1.5, k.z, sp.x, k.y + 1.5, sp.z, extra)) { zu(g, 'anlauf', a.anlauf); g.bahn = { w: m.schaut, l: 8 }; ton(S, g, 'anlauf'); kombi(S, g); return m; }
     }
     if (weit > a.halte) { const z = weit < 25 && Math.abs(sp.y - k.y) < 1 ? sp : wegZiel(S, g, dt, sp), h = hinzu(k, z.x, z.z, a.tempo); m.vx = h.vx; m.vz = h.vz; }
     return m;
@@ -159,7 +160,7 @@ export const ELITE_DENKEN = {
       return m;
     }
     if (g.az === 'rufen') {
-      g.warn = { art: 'kreis', x: k.x, z: k.z, r: 1.6, f: 1 - Math.max(0, g.at) / a.rufen, still: true };
+      g.warn = { art: 'kreis', x: k.x, z: k.z, r: 1.6, f: 1 - Math.max(0, g.at) / g.atVoll, still: true };
       if (g.schreck > a.rufStopp) { zu(g, 'gestoert', 1.2); g.schreck = 0; g.befehlUhr = 5; S.e.push({ typ: 'rufAus', g }); return m; }
       if (g.at <= 0) { g.rufe--; S.e.push({ typ: 'ruf', g, n: 2, art: 'trooper', x: k.x, z: k.z }); g.befehlUhr = 12; zu(g, 'fuehren', 0); }
       return m;
@@ -179,7 +180,7 @@ export const ELITE_DENKEN = {
     if (g.stelleUhr <= 0 && (!g.stelle || weit < (allein ? 16 : 10) || g.dort > 6)) { g.stelle = deckungsPlatz(S, g, sp, extra); g.stelleUhr = 1; g.dort = 0; g.wegAlt = 4; }
     if (weit < (allein ? 12 : 7) && !g.stelle) { const h = hinzu(k, sp.x, sp.z, -a.tempo); m.vx = h.vx; m.vz = h.vz; }
     else if (g.stelle) { const h = hinzu(k, g.stelle.x, g.stelle.z, a.tempo * (allein ? 1.3 : 1.1)); g.wegAlt -= dt; if (h.l > 0.5 && g.wegAlt > 0) { m.vx = h.vx; m.vz = h.vz; return m; } g.dort = (g.dort || 0) + dt; g.duckt = g.stelle.deckung && g.feuerUhr > 0; }
-    if (g.feuerUhr <= 0 && g.sieht && weit < a.reichweite && !g.still) { if (schuetzen(S) < SCHUETZEN) zieleAn(S, g); else g.feuerUhr = 0.5; }
+    if (g.feuerUhr <= 0 && g.sieht && weit < a.reichweite && !g.still) { if (freiSchuss(S)) zieleAn(S, g); else g.feuerUhr = 0.5; }
     return m;
   },
 
@@ -195,7 +196,7 @@ export const ELITE_DENKEN = {
     let h = null;
     if (n) { h = hinzu(k, mx / n, mz / n, a.tempo); if (h.l < 2.5) h = null; } else if (weit > a.halte + 2) h = hinzu(k, sp.x, sp.z, a.tempo); else if (weit < a.halte - 4) h = hinzu(k, sp.x, sp.z, -a.tempo);
     if (h) { m.vx = h.vx; m.vz = h.vz; }
-    if (g.feuerUhr <= 0 && weit < a.reichweite && !g.still && Math.abs(norm(m.schaut - g.gier)) < 0.3) { if (schuetzen(S) < SCHUETZEN) zieleAn(S, g); else g.feuerUhr = 0.4; }
+    if (g.feuerUhr <= 0 && weit < a.reichweite && !g.still && Math.abs(norm(m.schaut - g.gier)) < 0.3) { if (freiSchuss(S)) zieleAn(S, g); else g.feuerUhr = 0.4; }
     return m;
   },
 };
