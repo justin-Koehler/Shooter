@@ -91,15 +91,15 @@ class Texel:
 # ------------------------------------------------------------------------------------------------ Pinsel
 
 LICHT, GEGEN = norm(np.array([-0.55, -0.62, 0.62])), norm(np.array([0.80, 0.30, 0.45]))      # Hauptlicht von seiner Rechten, warmes Gegenlicht von links hinten
-KALT, WARM = np.array([0.50, 0.44, 0.92]), np.array([1.0, 0.62, 0.26])
+KALT, WARM, SCHATTEN = np.array([0.46, 0.36, 0.60]), np.array([1.0, 0.60, 0.24]), hexf('51416B')      # Comic-Schatten
 #        Licht, Kantenlicht, Strichlänge, Strichbreite (m), Lagen, Streuung
 PINSEL = {'haut': (.85, .45, .015, .0068, 5, .026), 'haar': (.7, .7, .010, .0022, 2, .05), 'lack': (1.0, .65, .019, .0060, 5, .060), 'kunst': (1.0, 1.0, .014, .0050, 5, .090), 'metall': (.8, 1.0, .008, .0026, 4, .09), 'stahl': (1.0, 1.1, .010, .0032, 4, .08),
           'gummi': (.9, .8, .009, .0028, 4, .07), 'leder': (.9, .8, .010, .0032, 4, .08), 'stoff': (1.0, .6, .020, .0060, 5, .07), 'glas': (.4, .8, .010, .0030, 2, .05)}
 
 
-def punktraster(T, weite):
+def punktraster(Q, N, weite):
     """Halbtonpunkte: Abstand zur Punktmitte (0..1) in der Ebene, die der Fläche am nächsten liegt."""
-    a = np.abs(T.N0); k = a.argmax(1); Q = T.Q; u = np.where(k == 0, Q[:, 1], Q[:, 0]); v = np.where(k == 2, Q[:, 1], Q[:, 2]); s, t = (u + v) * .7071 / weite, (u - v) * .7071 / weite
+    a = np.abs(N); k = a.argmax(1); u = np.where(k == 0, Q[:, 1], Q[:, 0]); v = np.where(k == 2, Q[:, 1], Q[:, 2]); s, t = (u + v) * .7071 / weite, (u - v) * .7071 / weite
     return np.hypot(s % 1 - .5, t % 1 - .5) * 2
 
 
@@ -110,12 +110,12 @@ def gemalt(T, m):
     if m.mal is not None: c = m.mal(T, c)
     n = len(c)
     if m.art == 'auge': return c * (0.70 + 0.30 * stufe(0.05, 0.5, T.ao))[:, None], np.zeros(n)
-    li, ka, L, B, lagen, streu = PINSEL.get(m.art, PINSEL['kunst']); P, N = T.Q, T.NF0; haut = m.art == 'haut'
+    pi = getattr(m, 'pinsel', m.art); li, ka, L, B, lagen, streu = PINSEL.get(pi, PINSEL['kunst']); P, N = T.P, T.NF; haut = pi == 'haut'; stoff = pi == 'stoff'; roh = c.astype(np.float32)
     # gemaltes Licht: drei Töne mit weichem Bruch, die Grenze wandert leicht
     w = .5 + .5 * (N @ LICHT) + .07 * fbm(P, 55, 4, 2); ton = .45 * stufe(.30, .44, w) + .35 * stufe(.62, .74, w) + .20 * stufe(.86, .94, w)
     zu = 1 - stufe(.12, .72, T.ao); dunkel = np.clip(1 - ton * 1.6, 0, 1) * .75 + zu * .9; dunkel = np.clip(dunkel, 0, 1) * li
     sch = np.array([.80, .50, .60]) if haut else KALT; c = c * (1 - (1 - sch * (.94 if haut else .80)) * (dunkel * (.72 if haut else .80))[:, None])
-    if not haut: c = c + np.array([.030, .022, .085]) * (dunkel * .8)[:, None]                          # Schatten kippen ins Violette statt ins Schwarze
+    c = mix(c, SCHATTEN * (.35 + .65 * c.max(1, keepdims=True)), dunkel * (.16 if haut else .26))                 # Schatten kippen Richtung #51416B statt ins Schwarze
     auf = li * (.13 * stufe(.62, .74, w) + .15 * stufe(.86, .94, w)) * (1 - zu) * (.6 if haut else 1) * (.45 + .75 * c.max(1)); c = 1 - (1 - c) * (1 - auf[:, None] * (.35 * np.array([1, .78, .62]) + .65 * c / np.maximum(c.max(1, keepdims=True), .05))); c = c * (1 + auf * .6)[:, None]      # Licht warm überlagert, die Farbe bleibt
     c = c * (1 - .10 * (1 - ton))[:, None]
     # Pinselstriche: jeder trägt den Ton seiner Mitte
@@ -128,7 +128,7 @@ def gemalt(T, m):
         f = aus[i] * (1 + streu * r.normal(size=(len(i), 1)) + .30 * streu * r.normal(size=(len(i), 3)))
         ll = l * r.uniform(.55, 1.15, len(i)); bb = b * r.uniform(.55, 1.2, len(i)); rang = r.random(len(i)); neu = aus.copy(); hn = hoch.copy(); baum = cKDTree(C)
         for a in range(0, n, 200000):
-            q = slice(a, a + 200000); d, j = baum.query(P[q], k=min(14, len(i)), distance_upper_bound=l * .62, workers=-1); gut = np.isfinite(d); j = np.where(gut, j, 0)
+            q = slice(a, a + 200000); d, j = baum.query(P[q], k=min(14, len(i)), distance_upper_bound=l * .62, workers=-1); gut = np.isfinite(d); j = np.where(gut, j, 0); gut &= np.abs(roh[q][:, None] - roh[i][j]).max(2) < .10                  # Striche halten an Nähten, Bändern und Schrift an
             e = P[q][:, None] - C[j]; u = (e * zug[j]).sum(2) / (ll[j] * .5); v = (e * qu[j]).sum(2) / (bb[j] * .5); fa = np.sin(v * 9 + rang[j] * 40) * .5 + np.sin(v * 21 + rang[j] * 90) * .5
             inn = np.abs(u + .16 * fa) ** 5 + v * v; ok = gut & (inn < 1) & ((N[q][:, None] * Nc[j]).sum(2) > .72)
             z = np.where(ok, rang[j], -1); g = z.argmax(1); zl = np.arange(len(g)); da = z[zl, g] >= 0; jj = j[zl, g]; deck = (stufe(1.0, .80, inn[zl, g]) * (.80 + .16 * fa[zl, g]) * da * (1 if la == 0 else .85))
@@ -137,10 +137,14 @@ def gemalt(T, m):
     # Feines der Malfunktion nach den Strichen
     if getattr(m, 'nach', None) is not None: aus = m.nach(T, aus)
     # Tusche in Kehlen, wechselnd stark; Glanzkanten, vom Gegenlicht warm
-    un = .55 + .45 * fbm(P, 70, 12, 2); t = stufe(-110, -420, T.K + 130 * fbm(P, 45, 9, 2)) * np.clip(un + .35, 0, 1); aus = mix(aus, aus * .25 + np.array([.028, .016, .055]), t * (.35 if haut else 0 if m.art == 'haar' else .82))
-    k = stufe(90, 330, T.K + 90 * fbm(P, 60, 13, 3)) * stufe(.25, .6, T.ao); ge = stufe(.05, .55, N @ GEGEN); hl = stufe(.45, .8, w)
+    un = .55 + .45 * fbm(P, 70, 12, 2); t = stufe(*((-45, -150) if stoff else (-110, -420)), T.K + (45 if stoff else 130) * fbm(P, 30 if stoff else 45, 9, 2)) * np.clip(un + .35, 0, 1); aus = mix(aus, aus * .25 + np.array([.028, .016, .055]), t * (.35 if haut else 0 if m.art == 'haar' else .82))
+    k = stufe(*((40, 130) if stoff else (90, 330)), T.K + (30 if stoff else 90) * fbm(P, 60, 13, 3)) * stufe(.25, .6, T.ao); ge = stufe(.05, .55, N @ GEGEN); hl = stufe(.45, .8, w)
     aus = mix(aus, 1 - (1 - aus) * (1 - np.array([1, .86, .74]) * .42), k * ka * hl * .8 * (.5 if haut else 1)); aus = mix(aus, WARM * (.92 + .1 * un)[:, None], k * ka * ge * (1 - .4 * hl) * (.35 if haut else .78))
-    s = np.clip(dunkel * 1.15 - .25, 0, 1); punkt = stufe(.10, -.10, punktraster(T, .0030) - np.sqrt(s) * .78); aus = aus * (1 - (1 - np.array([.66, .58, .86])) * (punkt * .55 * stufe(.05, .3, s) * (1 - .8 * zu))[:, None])
+    s = np.clip(dunkel * 1.15 - .25, 0, 1); gross = m.flaeche > .12; punkt = stufe(.10, -.10, punktraster(P, N, .0056 if gross else .0032) - np.sqrt(s) * .70) * stufe(.05, .25, s) * stufe(.62, .42, s)
+    weg = (P @ np.array([.52, .36, .78]) + .0016 * fbm(P, 40, 15, 2)) / (.0092 if gross else .0050); strich = stufe(.30, .22, np.abs(weg % 1 - .5) + .16 * (fbm(P, 28, 16, 2) + .25)) * stufe(.42, .70, s)      # Schraffur im tiefen Schatten
+    aus = aus * (1 - (1 - np.array([.62, .54, .84])) * ((.50 * punkt + .55 * strich) * (1 - .7 * zu))[:, None])
+    if pi in ('lack', 'kunst', 'metall', 'leder'):                               # gemaltes Glanzlicht: harte, gebrochene Form statt Spiegelung
+        gl = N @ norm(LICHT + np.array([0, -.55, .35])); g = stufe(.955, .965, gl + .020 * fbm(P, 38, 17, 2) + .012 * np.sin(weg * 5)) * (1 - zu); aus = mix(aus, 1 - (1 - aus) * .45 * np.array([.8, 1, 1.05]), g * {'lack': .80, 'metall': .8, 'kunst': .30, 'leder': .30}[pi])
     return np.clip(aus, .012, 1), hoch
 
 
@@ -204,13 +208,13 @@ def blatt(netze, gr=2048, strahlen=40, ueber=1.0, oel=False, ohne=()):
         T.licht = np.zeros(len(k)); T.innen = np.zeros(len(k)); T.m = m; T.N0 = T.N @ m.R0 if m.R0 is not None else T.N
         if m.fein is not None:
             d, j = cKDTree(m.fein[0]).query(T.P, k=6)
-            g = 1 / (d + 4e-4) * np.clip((m.fein[1][j] * T.N[:, None]).sum(2), 0.02, 1); g /= g.sum(1, keepdims=True)
+            g = 1 / (d + 4e-4) * np.clip((m.fein[1][j] * T.N[:, None]).sum(2), 0.001, 1) ** 2; g /= g.sum(1, keepdims=True)
             nf = norm((m.fein[1][j] * g[..., None]).sum(1)); T.H = (m.fein[2][j] * g).sum(1); T.innen = (m.fein[3][j] * g).sum(1)
             T.licht = (nf - T.N) @ L; T.K = (m.fein[4][j] * g).sum(1)
         else: nf, T.K = T.N, np.zeros(len(k))
         if not oel: farbe[k] = male(T, m); continue
-        T.NF0 = nf @ m.R0 if m.R0 is not None else nf; X = EV[wer_f[i]]; m.flaeche = np.linalg.norm(np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0]), axis=1).sum() / 2
-        farbe[k], h = gemalt(T, m); hoch[y[k], x[k]] = h * (.35 if m.art == 'haut' else 1.0)
+        T.NF = nf; X = EV[wer_f[i]]; m.flaeche = np.linalg.norm(np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0]), axis=1).sum() / 2
+        farbe[k], h = gemalt(T, m); hoch[y[k], x[k]] = h * (.30 if m.art == 'haut' else 1.0)
         ta = norm(TA[t[k]] - T.N * (TA[t[k]] * T.N).sum(1, keepdims=True)); bi = np.cross(T.N, ta); bi = bi * np.sign((bi * BI[t[k]]).sum(1, keepdims=True)); NB[y[k], x[k]] = np.stack([(nf * ta).sum(1), (nf * bi).sum(1), np.maximum((nf * T.N).sum(1), .15)], 1)
     bild[y, x] = farbe
     m0 = tri >= 0
@@ -258,7 +262,7 @@ def male(T, m):
 # ------------------------------------------------------------------------------------------------ nach Blender
 
 def material(art, farbe, bild=None, normal=None):
-    n = '%s_%s' % (art, farbe)
+    n = '%s_%s' % (art, farbe if bild is None or bild.name != 'funke_kopf.jpg' else 'fffffc')
     m = bpy.data.materials.get(n)
     if m and (bild is None) == (m.get('blatt') is None):
         m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*(hexf(farbe) ** 2.2), 1); return m

@@ -146,12 +146,14 @@ def maske(ziel=None, richtung=(0, .2, -1)):
     T.append(feld(lambda P: np.minimum(smax(smax(np.linalg.norm(np.cross(P - PORT, ax), axis=1) - .0205, np.abs((P - PORT) @ ax - .006) - .013, .003), -np.maximum(np.abs((P - PORT) @ ax - .008) - .0012, .0178 - np.linalg.norm(np.cross(P - PORT, ax), axis=1)), .001), 1), PORT - .035, PORT + .035, .0013, True, name='anschluss', art='metall', farbe='e8651c', ziel=170))
     T[-1].nach = lambda T_, c: russ(_lack(T_, c, 13, 'c9c5d0', '6a3a24'), T_.Q, .4 + 0 * T_.Q[:, 0], 37, 30)
     a = PORT + ax * .010; e = zi - ri * .004; C = kurve([a, a + ax * .030, a * .55 + zi * .45 + A(.004, -.050, -.052), zi + ri * -.045 + A(0, -.012, .002), e], 130)
-    T.append(schlauch(C)); g = feld(glut, (-.066, -.17, -.118), (.066, -.085, -.035), .0012, True, name='glut', art='leucht', farbe='e8541a', ziel=72); T[-1].mal = mal_schlauch
-    return T, [g]
+    T.append(schlauch(C)); G = [feld(lambda P, a=a: glut(P, *a), (-.066, -.17, -.118), (.066, -.085, -.035), .0008, True, name='glut', art='leucht', farbe=f, ziel=z) for f, a, z in (('8f1f08', (0, 1.2, .0062), 72), ('e8541a', (.0007, .72, .0056), 60), ('ffb640', (.0014, .36, .0050), 48))]; T[-1].mal = mal_schlauch
+    return T, G
 
 
-def glut(P):
-    p = spiegel(P); return smax(smax(np.minimum.reduce([schlitz(p, i) for i in range(3)]) - .0006, polyeder(p, SCHALE, .005, -.0050), .001), .0195 - p[:, 0], .0005)
+def glut(P, eng=0.0, bis=1.0, tief=.0050):
+    """Glut im Schlitz; eng: schmaler, bis: Anteil der Länge ab der Mittelplatte. Drei Lagen ergeben den Verlauf."""
+    p = spiegel(P); x = .0285 + (.0510 - .0285) * bis
+    return smax(smax(np.minimum.reduce([schlitz(p, i) for i in range(3)]) - .0006 + eng, polyeder(p, SCHALE, .005, -tief), .001), np.maximum(.0195 + eng - p[:, 0], (p[:, 0] - x) * .7), .0005)
 
 
 def schlauch(C, r=.0118, rippe=.0105, ziel=560):
