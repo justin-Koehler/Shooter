@@ -41,7 +41,7 @@ import { Himmelsriss, aetherAdern, rissPuls } from './goldriss.js';
 import { Bild } from './bild.js';
 import { Eingabe, STANDARD, tausche, ladeBelegung, tastenName } from './eingabe.js';
 import { COMIC, RISSLICHT } from './comic.js';
-import { lies as liesWahl, schreib as schreibWahl, setze as setzeWahl, wende, comicKraft, MASS as WAHLMASS } from './anzeigewahl.js';
+import { lies as liesWahl, schreib as schreibWahl, setze as setzeWahl, wende, comicKraft, sicht as sichtWahl, MASS as WAHLMASS } from './anzeigewahl.js';
 import { intro } from './intro.js';
 import { Spieler } from './spieler.js';
 import { STUFEN, startStufe } from './stufen.js';
@@ -467,7 +467,7 @@ async function start() {
     setzeRennen(h);
     zielAn = false; zielt = false; eingabe.zoomF = 1;
     spieler.koerper(h.koerper || KOERPER);
-    heldenbild.setze(id); bild2.setze(id); anzeige.held(h);
+    heldenbild.setze(id); bild2.setze(id); anzeige.held(h); if (spiel.nimmWahl) spiel.nimmWahl(); 
     faeuste.neu(); blitzK.neu(); volta.neu(); heldenbild.stab(null); kraefte.neu(); heldenspiel.waehle(id); if (spiel.maleWaffe) spiel.maleWaffe();
   };
 
@@ -823,9 +823,9 @@ async function start() {
     });
   };
   let wahl = liesWahl(merk.hol('anzeige'));
-  const nimmWahl = (w) => { wahl = w; wende(w, document.documentElement); anzeige.masse(WAHLMASS[w.hud]); anzeige.dauernd(w.hudArt === 'immer'); [bild.raster, bild.effekte] = comicKraft(w); };
-  nimmWahl(wahl);
-  const einstellInfo = () => menue.einstellungen({ auto: leistung.auto, wahl, flugsicht: merk.hol('flugsicht') || 'hinten', wackeln: spieler.wackeln, stufe: spiel.stufe, schwer: schw.name, hilfe: schw.hilfeAn, empf: eingabe.empf, laut: klang.pegel, mix: klang.mix.pegel,
+  const nimmWahl = (w) => { wahl = w; wende(sichtWahl(w, spiel.heldId), document.documentElement); anzeige.masse(WAHLMASS[w.hud]); anzeige.dauernd(w.hudArt === 'immer'); [bild.raster, bild.effekte] = comicKraft(w); };
+  spiel.nimmWahl = () => nimmWahl(wahl); nimmWahl(wahl);
+  const einstellInfo = () => menue.einstellungen({ auto: leistung.auto, wahl: sichtWahl(wahl, spiel.heldId), flugsicht: merk.hol('flugsicht') || 'hinten', wackeln: spieler.wackeln, stufe: spiel.stufe, schwer: schw.name, hilfe: schw.hilfeAn, empf: eingabe.empf, laut: klang.pegel, mix: klang.mix.pegel,
     empfZiel: eingabe.empfZiel, sicht: spieler.sicht, dynsicht: spieler.sichtDynamisch, autosprint: autoSprint, autolade: Blaster.selbst, zielart: zielUm ? 'um' : 'halten', tasten: eingabe.belegung });
   const setzeTasten = (b) => { eingabe.belegung = b; merk.setz('tasten', JSON.stringify(b)); anzeige.tasten(b, tastenName); einstellInfo(); };
 
@@ -1012,7 +1012,7 @@ async function start() {
     else if (a === 'sammlung') { const n = (k) => parseInt(merk.hol(k) || '0', 10) || 0, I = liesInfinity(merk.hol(INFINITY_SPEICHER)); const E = (k) => parseInt(merk.hol(k + '.custom') || '0', 10) || 0, EI = liesInfinity(merk.hol(INFINITY_SPEICHER + '.custom')), eigen = [['Plaza, best wave', E('platzRekord')], ['Infinity, deepest level', EI.ebene || 0], ['Best score', Math.max(E('platzPunkte'), EI.punkte || 0).toLocaleString('en-US')]]; menue.sammlung({ lohn: lohnListe(schw), eigen: eigen.some((x) => x[1] !== 0 && x[1] !== '0') ? eigen : [], orden: liesOrden(), werte: [['Plaza, best wave', n('platzRekord')], ['Infinity, deepest level', I.ebene || 0], ['Infinity, ways out', I.ausstiege || 0], ['Best score', Math.max(n('platzPunkte'), I.punkte || 0).toLocaleString('en-US')]] }); menue.zeige('sammlung'); }
     else if (a === 'werkstatt') werkstatt();
     else if (a === 'skill') { const r = kaufeSkill(skill, w, skillFrei()); if (r.ok) { skill = r.st; merk.setz('fertigkeiten', JSON.stringify(skill)); wendeSkill(skill, skillTabellen); klang.sammeln(); } menue.zeige('werkstatt', false); werkstatt(); }
-    else if (a === 'opt') { nimmWahl(setzeWahl(wahl, w)); merk.setz('anzeige', schreibWahl(wahl)); einstellInfo(); }
+    else if (a === 'opt') { nimmWahl(setzeWahl(wahl, w, spiel.heldId)); merk.setz('anzeige', schreibWahl(wahl)); einstellInfo(); }
     else if (a === 'spielen') { hauptInfo(); menue.zeige('spielen'); }
     else if (a === 'grafik') {
       merk.setz('grafik', w); leistung.auto = w === 'auto'; setzeStufe(w === 'auto' ? merk.hol('profil') || spiel.stufe : w); einstellInfo();
@@ -2312,7 +2312,7 @@ async function start() {
       else if (nah && schlacht.gegner.length <= 3 && (lauf.wellen ? !lauf.wellen.offen.length : lauf.platz && lauf.platz.laeuft && !lauf.platz.drops.length)) anzeige.zielmarke({ x: nah.k.x, y: nah.k.y + nah.a.h + 0.9, z: nah.k.z }, nd, true, kamera, _bv);
       else anzeige.zielmarke(null);
       if (lauf.kampagne) anzeige.fortschritt(lauf.kampagne.anteil);
-      anzeige.lage(nd, istFunke ? (brenner.weiss ? 0 : blaster.magazin / blaster.groesse) : 1);
+      anzeige.lage(nd, spiel.lage);
       // lantern guidance: only on the way, not while robots are close
       leit.schritt(dt, k, lauf.art === 'kampagne' && !!lauf.marke && nd > 30 && spiel.zeit !== 'dunkel' && spiel.zeit !== 'stromlos');   // no lantern guidance while the power is out
       anzeige.leben(held);
@@ -2369,7 +2369,7 @@ async function start() {
         anzeige.neben([{ heiss: brenner.stufen >= FUNKE.hieb.welleAb && !brenner.weiss }, { an: mitAxt }]);
       } else if (H === 'volta') anzeige.waffe({ zahl: Math.round(volta.energie), knapp: volta.leer, hitze: volta.energie / 100, stufe: 'kalt' });
       else if (H === 'granit') anzeige.waffe(null);
-      else { const m = hA ? hA.munition : kraefte.munition(H); anzeige.waffe(m ? { zahl: m.zahl, max: m.max, knapp: m.knapp, hitze: m.hitze ?? (m.balken > 0 ? m.balken : null), stufe: m.stufe || 'kalt', laedt: m.laedt, einheit: m.einheit, marke: m.marke, bild: m.bild } : null); }
+      else { const m = hA ? hA.munition : kraefte.munition(H); anzeige.waffe(m ? { zahl: m.zahl, max: m.max, knapp: m.knapp, hitze: m.hitze ?? null, stufe: m.stufe || 'kalt', laedt: m.laedt ?? m.balken, einheit: m.einheit, marke: m.marke, bild: m.bild } : null); }
     }
     // Schadenszahlen: jeder Treffer dieser Runde; die Zahl folgt dem Roboter, solange er lebt
     if (!imMenue) {

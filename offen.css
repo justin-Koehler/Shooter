@@ -4,14 +4,16 @@
 #of-karte, #of-kompass, #of-alarm, #of-tafel, #of-griff, #of-leine, #of-weiss, #of-hand, #of-plan, #of-wer { display: none; }
 body.offen :is(#of-karte, #of-kompass) { display: block; position: absolute; pointer-events: none; transition: opacity 0.35s; }
 #of-karte { left: 30px; bottom: 30px; width: clamp(130px, 21vh, 210px); height: auto; aspect-ratio: 1; filter: drop-shadow(3px 5px 0 rgba(17, 21, 37, 0.4)); }
-#of-kompass { left: 50%; top: 14px; width: min(620px, 52vw); height: auto; aspect-ratio: 1240 / 104; transform: translateX(-50%); }
+#of-kompass { left: 50%; top: 12px; width: min(720px, 56vw); height: auto; aspect-ratio: 1240 / 132; transform: translateX(-50%); }
 /* the life bar moves beside the small map; while nothing happens it is not there at all */
-body.offen #figur { left: calc(var(--rand) + 215px); } body.offen #funk { bottom: 292px; } body.offen.of-still #hud > *:not(#pult):not(#banner), body.offen.of-still #pult > *:not(#funk):not(#rede) { opacity: 0 !important; }
+body.offen #figur { left: calc(var(--rand) + 215px); } body.offen #funk { bottom: 292px; }
+body.offen[data-hud="kampf"] #of-kompass { opacity: 0.6; } body.offen[data-hud="gespraech"] :is(#of-karte, #of-kompass) { opacity: 0; }   /* a fight dims the way, a talk needs none of it */
+ body.offen.of-still #hud > *:not(#pult):not(#banner), body.offen.of-still #pult > *:not(#funk):not(#rede) { opacity: 0 !important; }
 .modus-offen .still-leben #figur, .modus-offen .still-leben #ulti { opacity: 0; } .modus-offen .still-faehig.still-waffe #rechts { opacity: 0; }
 .modus-offen #mission-kopf, .modus-offen #mission-zeichen, .modus-offen #mission-weg { display: none; } body.offen #mission { top: 34px; }
 
 /* AEGIS alert: five shields */
-body.offen #of-alarm.an { display: flex; align-items: center; gap: 5px; position: absolute; left: 50%; top: calc(20px + min(52px, 4.4vw)); transform: translateX(-50%) skewX(-6deg); padding: 5px 16px 5px 12px; background: rgba(17, 21, 37, 0.84); clip-path: polygon(8px 0, 100% 6%, calc(100% - 7px) 100%, 0 92%); }
+body.offen #of-alarm.an { display: flex; align-items: center; gap: 5px; position: absolute; left: 50%; top: calc(20px + min(77px, 6vw)); transform: translateX(-50%) skewX(-6deg); padding: 5px 16px 5px 12px; background: rgba(17, 21, 37, 0.84); clip-path: polygon(8px 0, 100% 6%, calc(100% - 7px) 100%, 0 92%); }
 #of-alarm svg { width: 20px; height: 22px; } #of-alarm .k { fill: #2b3145; stroke: #69718c; stroke-width: 1.4; } #of-alarm .a { fill: #69718c; } #of-alarm .voll .k { fill: var(--o-ivory); stroke: var(--o-rot); } #of-alarm .voll .a { fill: var(--o-rot); }
 #of-alarm span { margin-left: 7px; font: italic 800 17px/1 var(--o-schrift); letter-spacing: 0.04em; text-transform: uppercase; color: var(--o-ivory); } #of-alarm.neu { animation: ofRuck 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3); } #of-alarm[data-s="5"] span { color: #ff8d95; }
 @keyframes ofRuck { 0% { transform: translateX(-50%) skewX(-6deg) scale(1.35); } 100% { transform: translateX(-50%) skewX(-6deg) scale(1); } }

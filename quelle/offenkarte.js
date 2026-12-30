@@ -19,7 +19,7 @@ export class Offenkarte {
     hud.append(tag('canvas', 'of-karte'), tag('canvas', 'of-kompass'), tag('div', 'of-alarm', `${alarmSvg()}<span></span>`), tag('div', 'of-tafel'), tag('div', 'of-griff', '<svg viewBox="0 0 64 64"><path class="g" d="M8 12L54 7l3 45L11 57z"/><path class="r" pathLength="100" d="M32 9.500L54 7l3 45L11 57 8 12z"/></svg><kbd></kbd><span></span>'), tag('div', 'of-leine'), tag('div', 'of-hinweis'), tag('div', 'of-weiss'));
     document.body.append(tag('div', 'of-rad'), tag('div', 'of-blatt'));
     if (handy) { const b = tag('button', 'of-hand', '<b>USE</b>'), k = tag('button', 'of-plan', '<b>MAP</b>'), h = tag('button', 'of-wer', '<b>HERO</b>'); hud.append(b, k, h); for (const e of [b, k, h]) for (const n of ['touchstart', 'touchend', 'touchcancel']) e.addEventListener(n, (q) => { q.preventDefault(); q.stopPropagation(); this.hand && this.hand(e.id, n === 'touchstart'); }, { passive: false }); }
-    this.k = $('of-karte'); this.k.width = this.k.height = 400; this.kc = this.k.getContext('2d'); this.p = $('of-kompass'); this.p.width = 1240; this.p.height = 104; this.pc = this.p.getContext('2d');
+    this.k = $('of-karte'); this.k.width = this.k.height = 400; this.kc = this.k.getContext('2d'); this.p = $('of-kompass'); this.p.width = 1240; this.p.height = 132; this.pc = this.p.getContext('2d');
     if (handy) $('of-rad').addEventListener('touchstart', (q) => { q.preventDefault(); q.stopPropagation(); const f = q.target.closest('.feld'); this.hand && this.hand('of-rad', f ? [...f.parentNode.querySelectorAll('.feld')].indexOf(f) : null); }, { passive: false });
     $('of-blatt').addEventListener('click', (e) => { const b = e.target.closest('[data-o]'); if (b && !b.disabled) { this.klang.tick(); this.wahl && this.wahl(b.dataset.o, b.dataset.w); } });
   }
@@ -47,11 +47,26 @@ export class Offenkarte {
     for (const q of Z) { let [a, b] = an(q.x, q.z); const m = Math.max(Math.abs(a), Math.abs(b)); if (m > 150) { if (!q.ziel) continue; a *= 150 / m; b *= 150 / m; } zeichne(c, q.art, W / 2 + a, W / 2 + b, q.ziel ? 21 : 16, { wer: q.wer, leise: q.zustand === 'spaeter' }); }
     this._mensch(c, W / 2, W / 2, 0, 14); c.restore();
   }
+  // the strip at the top: goals with their distance above, the directions large below, a soft dark ground so it reads against the sky
   kompass(gier, k, Z) {
-    const c = this.pc, W = 1240, H = 104, breit = 1.25; c.clearRect(0, 0, W, H); const x = (w) => W / 2 + w / breit * (W / 2 - 40), rand = (w) => Math.max(0, 1 - (Math.abs(w) / breit) ** 4);
-    c.textAlign = 'center'; c.lineCap = 'round';
-    for (let i = 0; i < 24; i++) { const w0 = i * Math.PI / 12, w = Math.atan2(Math.sin(w0 + gier), Math.cos(w0 + gier)); if (Math.abs(w) > breit) continue; c.globalAlpha = rand(w); const N = { 0: 'N', 6: 'E', 12: 'S', 18: 'W' }[i]; if (N) { c.font = 'italic 900 38px "Barlow Condensed", sans-serif'; c.lineWidth = 7; c.strokeStyle = 'rgba(17, 21, 37, 0.85)'; c.strokeText(N, x(w), 88); c.fillStyle = N === 'N' ? '#ffbc48' : '#f5e9d3'; c.fillText(N, x(w), 88); } else { const l = i % 3 ? 10 : 18; for (const [f, b] of [['rgba(17, 21, 37, 0.7)', 8], ['#f5e9d3', 3.5]]) { c.strokeStyle = f; c.lineWidth = b; c.beginPath(); c.moveTo(x(w), 84 - l); c.lineTo(x(w) - 2, 84); c.stroke(); } } }
-    for (const q of [...Z].sort((a, b) => (b.d || 0) - (a.d || 0))) { let w = peilung(gier, q.x - k.x, q.z - k.z); if (Math.abs(w) > breit * 0.96) { if (!q.ziel) continue; w = Math.sign(w) * breit * 0.96; } c.globalAlpha = q.ziel ? 1 : rand(w) * 0.95; zeichne(c, q.art, x(w), 34, q.ziel ? 25 : 19, { wer: q.wer }); if (q.ziel) { const t = Math.round(Math.hypot(q.x - k.x, q.z - k.z)) + ' m'; c.font = '700 26px "Rajdhani", sans-serif'; c.lineWidth = 6; c.strokeStyle = 'rgba(17, 21, 37, 0.85)'; c.strokeText(t, x(w), 84); c.fillStyle = '#f5e9d3'; c.fillText(t, x(w), 84); } }
+    const c = this.pc, W = 1240, H = 132, breit = 1.25, dreh = (w) => Math.atan2(Math.sin(w), Math.cos(w)), x = (w) => W / 2 + w / breit * (W / 2 - 40), rand = (w) => Math.max(0, 1 - (Math.abs(w) / breit) ** 4);
+    const schrift = (t, px, py, f, farbe, dick) => { c.font = f; c.lineJoin = 'round'; c.lineWidth = dick; c.strokeStyle = '#111525'; c.strokeText(t, px, py); c.fillStyle = farbe; c.fillText(t, px, py); };
+    c.clearRect(0, 0, W, H); c.lineCap = 'butt'; c.textAlign = 'center'; c.globalAlpha = 1;
+    const v = c.createLinearGradient(0, 0, W, 0); for (const [p, a] of [[0, 0], [0.16, 0.62], [0.84, 0.62], [1, 0]]) v.addColorStop(p, `rgba(17, 21, 37, ${a})`); c.fillStyle = v; c.fillRect(0, 66, W, 62); c.fillStyle = 'rgba(255, 188, 72, 0.8)'; c.beginPath(); c.moveTo(W / 2 - 9, 64); c.lineTo(W / 2 + 9, 64); c.lineTo(W / 2, 76); c.fill();
+    for (let i = 0; i < 24; i++) {
+      const w = dreh(i * Math.PI / 12 + gier); if (Math.abs(w) > breit) continue; c.globalAlpha = rand(w);
+      const N = { 0: 'N', 3: 'NE', 6: 'E', 9: 'SE', 12: 'S', 15: 'SW', 18: 'W', 21: 'NW' }[i];
+      if (N) schrift(N, x(w), N[1] ? 111 : 118, `italic 900 ${N[1] ? 34 : 54}px "Barlow Condensed", sans-serif`, N === 'N' ? '#ffbc48' : '#fff9ef', 8);
+      else { c.fillStyle = '#fff9ef'; c.fillRect(x(w) - 2, 92, 4, 16); }
+    }
+    // goals first; what would sit under a goal is left out
+    const orte = [];
+    for (const q of [...Z].sort((a, b) => (b.ziel ? 1 : 0) - (a.ziel ? 1 : 0) || (a.d || 0) - (b.d || 0))) {
+      let w = peilung(gier, q.x - k.x, q.z - k.z); if (Math.abs(w) > breit * 0.94) { if (!q.ziel) continue; w = Math.sign(w) * breit * 0.94; }
+      const px = x(w), links = px > W - 150, von = px - (links ? 130 : 32), bis = px + (q.ziel && !links ? 130 : 32); if (orte.some(([a, b]) => von < b && bis > a)) continue; orte.push([von, bis]);
+      c.globalAlpha = q.ziel ? 1 : rand(w) * 0.95; zeichne(c, q.art, px, 32, q.ziel ? 27 : 21, { wer: q.wer });
+      if (q.ziel) { c.textAlign = links ? 'right' : 'left'; schrift(Math.round(Math.hypot(q.x - k.x, q.z - k.z)) + ' m', px + (links ? -34 : 34), 45, '700 38px "Rajdhani", sans-serif', '#fff9ef', 8); c.textAlign = 'center'; }
+    }
     c.globalAlpha = 1;
   }
   _html(id, h) { if (this.alt[id] !== h) { this.alt[id] = h; $(id).innerHTML = h; } }
