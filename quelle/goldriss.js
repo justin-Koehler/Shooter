@@ -1,7 +1,7 @@
 // The golden cracks (doku/stil.md): one large crack in the sky, small ones to lay on walls and streets, and the same
 // veins running over a weapon or arms during the ultimate. One draw call per mesh, no textures.
 import * as THREE from 'three';
-import { risslinien, glasriss } from './risslinien.js';
+import { risslinien, hauptriss } from './risslinien.js';
 import { STIL } from './stil.js';
 
 const VERT = `
@@ -11,23 +11,27 @@ void main() {
   gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
   if ( uFern > 0.5 ) gl_Position.z = gl_Position.w * 0.999999;   // behind everything but the sky dome
 }`;
-// vR.x: across the vein (-1..1), vR.y: distance from the centre. A slow pulse walks outwards, never a flicker.
+// vR.x: across the vein (-1..1), vR.y: distance from the centre. Gold at the heart, violet towards the tips; energy runs
+// outwards along the lines. A slow pulse, never a flicker. uPuls: the rare surge (0 = none, else how far the wave has come).
 const FRAG = `
-uniform float uZeit, uStark; uniform vec3 uGold, uKern; varying vec2 vR;
+uniform float uZeit, uStark, uPuls; uniform vec3 uGold, uKern, uViolett; varying vec2 vR;
 void main() {
-  float q = abs( vR.x ), puls = 0.82 + 0.18 * sin( uZeit * 1.05 - vR.y * 5.0 );
-  float kern = 1.0 - smoothstep( 0.08, 0.3, q ), hof = pow( 1.0 - q, 2.6 ) * 0.5;
-  float a = max( kern, hof * puls ) * uStark;
-  gl_FragColor = vec4( mix( uGold, uKern * ( 0.9 + 0.35 * puls ), kern ), a );
+  float q = abs( vR.x ), puls = 0.8 + 0.2 * sin( uZeit * 1.05 - vR.y * 5.0 );
+  float fluss = smoothstep( 0.8, 1.0, sin( vR.y * 16.0 - uZeit * 1.6 ) );
+  float welle = uPuls > 0.0 ? exp( -pow( ( vR.y - uPuls * 1.9 ) * 6.0, 2.0 ) ) : 0.0;
+  float kern = 1.0 - smoothstep( 0.08, 0.3, q ), hof = pow( 1.0 - q, 2.6 ) * 0.55, fern = smoothstep( 0.3, 1.0, vR.y );
+  vec3 k = mix( uGold, uKern, 0.25 * fluss + welle ) * ( 0.85 + 0.25 * puls + 0.35 * fluss + 1.2 * welle );
+  gl_FragColor = vec4( mix( mix( uGold * 0.8, uViolett, 0.35 + 0.65 * fern ), mix( k, uViolett * 1.25, fern * 0.7 * ( 1.0 - welle ) ), kern ), max( kern, hof * ( puls + welle ) ) * uStark );
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
 
-const uZeit = { value: 0 };
+const uZeit = { value: 0 }, uBlick = { value: new THREE.Vector2() };
+export const rissPuls = { value: 0 };   // 0 at rest, 0..1 while a surge runs (about 5 s): for windows, leaves, sound
 function stoff(fern) {
   return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false,
     polygonOffset: !fern, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
-    uniforms: { uZeit, uStark: { value: 1 }, uFern: { value: fern ? 1 : 0 }, uGold: { value: new THREE.Color(STIL.gold) }, uKern: { value: new THREE.Color(STIL.goldKern) } } });
+    uniforms: { uZeit, uBlick, uPuls: rissPuls, uViolett: { value: new THREE.Color(STIL.fracture) }, uStark: { value: 1 }, uFern: { value: fern ? 1 : 0 }, uGold: { value: new THREE.Color(STIL.gold) }, uKern: { value: new THREE.Color(STIL.goldKern) } } });
 }
 
 // ribbons in the XY plane; the visible core is a fifth of the ribbon, the rest is glow
@@ -49,36 +53,63 @@ function netz(pos, att, idx, fern) {
   return new THREE.Mesh(g, stoff(fern));
 }
 
-// inside the rift: another sky that swims and bends, brightest where it touches the rim (vR.x: 1 at the rim, 0 in the middle)
+// inside the rift: another New York that hangs upside down along the gash (vO in reach units; vR.x: 1 at the rim, 0 in the
+// middle). uBlick moves its layers against each other when the player walks, so it reads as deep.
 const FRAG_INNEN = `
-uniform float uZeit, uStark; uniform vec3 uGold; varying vec2 vR; varying vec2 vO;
+uniform float uZeit, uStark, uPuls; uniform vec2 uBlick, uAchse, uOben; uniform vec3 uGold; varying vec2 vR; varying vec2 vO;
 float h2( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * .1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
 float ra( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
   return mix( mix( h2( i ), h2( i + vec2( 1, 0 ) ), f.x ), mix( h2( i + vec2( 0, 1 ) ), h2( i + vec2( 1, 1 ) ), f.x ), f.y ); }
-float fb( vec2 p ) { return ra( p ) * 0.55 + ra( p * 2.1 + 7.0 ) * 0.3 + ra( p * 4.3 + 19.0 ) * 0.15; }
+float fb( vec2 p ) { return ra( p ) * 0.6 + ra( p * 2.1 + 7.0 ) * 0.28 + ra( p * 4.3 + 19.0 ) * 0.12; }
+// a hanging row of towers: x column, height down from the top end
+vec4 reihe( vec2 a, float breit, float hoch, float saat, vec3 wand, vec3 licht ) {
+  float n = floor( a.x / breit ), h = hoch * ( 0.45 + 0.75 * h2( vec2( n, saat ) ) ), u = fract( a.x / breit );
+  h -= 0.035 * step( 0.3, abs( u - 0.5 ) ) * step( 0.4, h2( vec2( n, saat + 3.0 ) ) );   // stepped tops
+  vec2 f = vec2( u * 6.0, a.y * 95.0 ); float an = step( 0.62, h2( floor( f ) + n * 17.0 + saat ) ) * step( 0.25, fract( f.x ) ) * step( 0.4, fract( f.y ) );
+  return vec4( wand * ( u < 0.4 ? 1.35 : 0.85 ) + licht * an, step( a.y, h ) );
+}
+float quadrat( vec2 p, float w, float g ) { float c = cos( w ), s = sin( w ); p = abs( mat2( c, -s, s, c ) * p ); float d = max( p.x, p.y ); return step( d, g ) * step( g * 0.72, d ); }
 void main() {
-  float t = uZeit * 0.11, l = length( vO );
-  float w = 2.4 * exp( -l * 5.0 ) + t; vec2 p = mat2( cos( w ), -sin( w ), sin( w ), cos( w ) ) * vO * 17.0;   // a slow whirl towards the middle
-  vec2 q = vec2( fb( p + t ), fb( p + 5.2 - t ) );
-  float n = fb( p + 3.4 * q ), falte = 1.0 - abs( 2.0 * fb( p * 1.3 + 2.6 * q.yx ) - 1.0 );
-  vec3 c = mix( vec3( 0.02, 0.008, 0.09 ), vec3( 0.17, 0.04, 0.32 ), smoothstep( 0.3, 0.7, n ) );
-  c = mix( c, vec3( 0.95, 0.05, 0.5 ), smoothstep( 0.52, 0.8, q.x + 0.12 * vR.x ) * 0.6 );
-  c += vec3( 1.0, 0.78, 0.4 ) * pow( falte, 14.0 ) * 0.8;
-  vec2 z = floor( vO * 150.0 ); c += vec3( 1.0, 0.92, 0.75 ) * step( 0.985, h2( z ) ) * smoothstep( 0.45, 0.0, length( fract( vO * 150.0 ) - 0.5 ) ) * 1.4;
-  c += uGold * pow( vR.x, 9.0 ) * 0.8;
+  vec2 d = vO - uOben; vec2 a = vec2( dot( d, vec2( -uAchse.y, uAchse.x ) ), dot( d, uAchse ) );   // a.x across, a.y down along the gash
+  vec2 fern = a + uBlick * 0.25, halb = a + uBlick * 0.6, nah = a + uBlick;
+  // its sky: a magenta horizon at the top end, deep violet below, stars, slow energy
+  vec3 c = mix( vec3( 0.75, 0.13, 0.3 ), vec3( 0.2, 0.04, 0.46 ), smoothstep( 0.45, 0.95, fern.y ) );
+  c = mix( c, vec3( 0.03, 0.015, 0.17 ), smoothstep( 0.8, 1.3, fern.y ) );
+  float e = fb( vec2( fern.x * 9.0, fern.y * 5.0 ) + vec2( uZeit * 0.03, -uZeit * 0.05 ) ), ader = pow( 1.0 - abs( 2.0 * fb( fern * 7.0 + e * 2.4 + uZeit * 0.03 ) - 1.0 ), 12.0 );
+  c += vec3( 0.42, 0.13, 0.85 ) * ( ader * 0.8 + 0.12 * smoothstep( 0.55, 0.8, e ) );
+  vec2 z = fern * 90.0; c += step( 0.975, h2( floor( z ) ) ) * smoothstep( 0.4, 0.0, length( fract( z ) - 0.5 ) ) * vec3( 1.0, 0.9, 0.8 );
+  // the second moon
+  vec2 m = ( fern - vec2( 0.0, 1.17 ) ) / 0.066; float ml = length( m );
+  vec3 mond = vec3( 1.0, 0.86, 0.6 ) * ( 0.8 - 0.35 * smoothstep( 0.5, 0.62, ra( m * 2.6 + 4.0 ) ) ) * mix( 0.28, 1.1, smoothstep( -0.25, 0.05, dot( m, vec2( -0.7, -0.4 ) ) + 0.25 ) );
+  c += vec3( 0.75, 0.45, 0.8 ) * exp( -ml * 1.6 ) * 0.5; c = mix( c, mond, 1.0 - smoothstep( 0.97, 1.03, ml ) );
+  // towers hanging from the far end, two rows deep, and the great one in front
+  vec4 t = reihe( fern + 0.3, 0.034, 1.05, 1.0, vec3( 0.36, 0.08, 0.4 ), vec3( 0.5, 0.2, 0.3 ) ); t.a *= step( fern.y, 0.9 ); c = mix( c, t.rgb, t.a * 0.85 );
+  t = reihe( halb + vec2( 0.3, 0.12 ), 0.05, 0.8, 5.0, vec3( 0.12, 0.04, 0.27 ), vec3( 1.0, 0.6, 0.25 ) ); c = mix( c, t.rgb, t.a );
+  float s = nah.y - 0.15, x = nah.x - 0.012, w = s < 0.5 ? 0.092 : s < 0.62 ? 0.068 : s < 0.7 ? 0.045 : s < 0.75 ? 0.025 : s < 0.9 ? 0.0045 * ( 1.0 - ( s - 0.75 ) / 0.16 ) + 0.001 : 0.0;
+  if ( abs( x ) < w ) {
+    vec2 f = vec2( x * 95.0, s * 62.0 ); float an = step( 0.5, h2( floor( f ) + 3.0 ) ) * step( 0.32, fract( f.x ) ) * step( 0.36, fract( f.y ) );
+    c = mix( vec3( 0.42, 0.13, 0.4 ), vec3( 0.05, 0.025, 0.16 ), step( -w * 0.25, x ) ) + ( s < 0.75 ? vec3( 1.0, 0.68, 0.28 ) * an * 0.95 : vec3( 0.9, 0.6, 0.3 ) );
+  }
+  // strange frames and torn-off parts, turning slowly, each at its own pace
+  for ( int i = 0; i < 6; i++ ) {
+    float k = float( i ); vec2 o = vec2( ( h2( vec2( k, 2.0 ) ) - 0.5 ) * 0.2, 0.5 + 0.14 * k + 0.01 * sin( uZeit * 0.4 + k ) );
+    float q = quadrat( nah * ( 1.0 + 0.04 * k ) - o, ( k < 3.0 ? 1.0 : -1.0 ) * uZeit * ( 0.08 + 0.05 * k ) + k, 0.01 + 0.016 * h2( vec2( k, 9.0 ) ) );
+    c = mix( c, i == 1 || i == 4 ? uGold * 1.1 : vec3( 0.62, 0.3, 0.98 ), q );
+  }
+  // the thickness of the broken sky: a dark violet wall behind the rim, gold where it glows
+  c = mix( c, vec3( 0.1, 0.03, 0.24 ), smoothstep( 0.66, 0.84, vR.x ) * 0.85 );
+  c += uGold * pow( vR.x, 14.0 ) * ( 0.8 + 0.8 * sin( min( uPuls, 1.0 ) * 3.1416 ) );
   gl_FragColor = vec4( c, uStark );
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
-// the shards: panes of sky knocked out of place – each a little lighter or darker, with a gleam that wanders over it
+// pieces of sky: glass with a gold edge (vR.y: 1 at the edge) and a gleam that wanders over it; vR.x: how near
 const FRAG_SCHERBE = `
-uniform float uZeit, uStark; varying vec2 vR; varying vec2 vO;
+uniform float uZeit, uStark; uniform vec3 uGold, uViolett; varying vec2 vR; varying vec2 vO;
 void main() {
-  float a = vR.x * 6.283, z = dot( vO, vec2( cos( a ), sin( a ) ) ) * 9.0 + vR.x * 20.0 + uZeit * 0.13;
-  float glanz = pow( 0.5 + 0.5 * sin( z ), 6.0 ), hell = fract( vR.x * 7.31 );
-  vec3 c = mix( vec3( 0.1, 0.22, 0.62 ), mix( vec3( 0.62, 0.84, 1.0 ), vec3( 1.0, 0.86, 0.6 ), fract( vR.x * 3.7 ) ), step( 0.45, hell ) );
-  float alpha = ( 0.1 + 0.18 * hell + 0.34 * glanz ) * pow( 1.0 - vR.y, 1.4 );
-  gl_FragColor = vec4( mix( c, vec3( 1.0, 0.95, 0.82 ), glanz * 0.7 ), alpha * uStark );
+  float glanz = pow( 0.5 + 0.5 * sin( dot( vO, vec2( 40.0, 25.0 ) ) + vR.x * 20.0 + uZeit * 0.4 ), 5.0 ), kante = smoothstep( 0.78, 0.9, vR.y );
+  vec3 c = mix( mix( vec3( 0.2, 0.42, 0.85 ), uViolett, fract( vR.x * 7.3 ) ), vec3( 0.85, 0.95, 1.0 ), glanz * 0.6 );
+  gl_FragColor = vec4( mix( c, mix( uViolett, uGold, vR.x ), kante ), mix( 0.55 + 0.3 * vR.x, 1.0, kante ) * uStark );
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
@@ -92,26 +123,39 @@ function flaeche(dreiecke, rissWert, frag, skala) {
 
 // The rift in the sky. az/el in degrees as in himmel.js (180 = north, −z), gross: reach in degrees. Call schritt() every frame.
 // Three draw calls. stark = 0 hides it. The group's own XY plane is the pane, so rubble can be laid out around it.
+const PULS = { erst: 50, takt: 170, dauer: 5 };   // a surge every few minutes, so it keeps its effect
 export class Himmelsriss {
-  constructor(scene, { az = 172, el = 33, gross = 36, seed = 11 } = {}) {
-    const g = Math.PI / 180, r = 100 * Math.tan(gross * g), { rand, linien, scherben } = glasriss(seed);
+  constructor(scene, { az = 172, el = 33, gross = 36, seed = 5 } = {}) {
+    const g = Math.PI / 180, r = 100 * Math.tan(gross * g), { mitte, links, rechts, linien, scherben } = hauptriss(seed);
     const G = this.netz = new THREE.Group(); G.name = 'himmelsriss';
-    const sp = [], sr = [];
-    scherben.forEach((s, i) => {
-      const w = (i * 0.618034 + 0.13) % 1, mx = s.p.reduce((a, p) => a + p[0], 0) / s.p.length, my = s.p.reduce((a, p) => a + p[1], 0) / s.p.length;
-      s.p.forEach((p, k) => { const q = s.p[(k + 1) % s.p.length]; sp.push(mx * r, my * r, 0, p[0] * r, p[1] * r, 0, q[0] * r, q[1] * r, 0); for (const v of [[mx, my], p, q]) sr.push(w, Math.min(1, Math.hypot(v[0] / 1.5, v[1]) * 1.05)); });
-    });
-    const ip = [], ir = [];
-    rand.forEach((p, k) => { const q = rand[(k + 1) % rand.length]; ip.push(0, 0, 0, p[0] * r, p[1] * r, 0, q[0] * r, q[1] * r, 0); ir.push(0, 0, 1, 0, 1, 0); });
+    const sp = [], sr = [], ip = [], ir = [];
+    for (const s of scherben) {
+      const mx = s.p.reduce((a, p) => a + p[0], 0) / s.p.length, my = s.p.reduce((a, p) => a + p[1], 0) / s.p.length;
+      s.p.forEach((p, k) => { const q = s.p[(k + 1) % s.p.length]; sp.push(mx * r, my * r, 0, p[0] * r, p[1] * r, 0, q[0] * r, q[1] * r, 0); sr.push(s.tiefe, 0, s.tiefe, 1, s.tiefe, 1); });
+    }
+    for (const R of [links, rechts]) for (let i = 1; i < mitte.length; i++) for (const [q, e] of [[mitte[i - 1], 0], [R[i - 1], 1], [mitte[i], 0], [mitte[i], 0], [R[i - 1], 1], [R[i], 1]]) { ip.push(q[0] * r, q[1] * r, 0); ir.push(e, 0); }
     const pos = [], att = [], idx = []; baender(linien, r, null, pos, att, idx);
-    G.add(flaeche(sp, sr, FRAG_SCHERBE, r), flaeche(ip, ir, FRAG_INNEN, r), netz(pos, att, idx, true));
+    const innen = flaeche(ip, ir, FRAG_INNEN, r), stuecke = flaeche(sp, sr, FRAG_SCHERBE, r), von = mitte[0], bis = mitte.at(-1);
+    innen.material.uniforms.uOben = { value: new THREE.Vector2(...von) }; innen.material.uniforms.uAchse = { value: new THREE.Vector2(bis[0] - von[0], bis[1] - von[1]).normalize() };
+    // near pieces drift more than far ones when the player walks
+    stuecke.material.vertexShader = stuecke.material.vertexShader.replace('vec4( position, 1.0 )', `vec4( position.xy - uBlick * aRiss.x * ${(0.8 * r).toFixed(2)}, 0.0, 1.0 )`).replace('uniform float uFern;', 'uniform float uFern; uniform vec2 uBlick;');
+    G.add(innen, netz(pos, att, idx, true), stuecke);
     G.children.forEach((m, i) => { m.frustumCulled = false; m.renderOrder = -9 + i; });
     this.dir = new THREE.Vector3(Math.cos(el * g) * Math.sin(az * g), Math.sin(el * g), Math.cos(el * g) * Math.cos(az * g));
-    G.position.copy(this.dir).multiplyScalar(100); G.lookAt(0, 0, 0);
+    G.position.copy(this.dir).multiplyScalar(100); G.lookAt(0, 0, 0); G.updateMatrix();
+    this.quer = new THREE.Vector3().setFromMatrixColumn(G.matrix, 0); this.hoch = new THREE.Vector3().setFromMatrixColumn(G.matrix, 1); this.uhr = PULS.takt - PULS.erst;
     scene.add(G);
   }
   set stark(k) { for (const m of this.netz.children) m.material.uniforms.uStark.value = k; this.netz.visible = k > 0.001; }
-  schritt(dt, kamera) { uZeit.value += dt; this.netz.position.copy(kamera.position).addScaledVector(this.dir, 100); }
+  // true in the frame a surge begins
+  schritt(dt, kamera) {
+    uZeit.value += dt; this.netz.position.copy(kamera.position).addScaledVector(this.dir, 100);
+    uBlick.value.set(kamera.position.dot(this.quer), kamera.position.dot(this.hoch)).multiplyScalar(0.0009).clampLength(0, 0.12);
+    if (!this.netz.visible) { rissPuls.value = 0; return false; }
+    const vorher = this.uhr; this.uhr += dt; if (this.uhr >= PULS.takt) this.uhr -= PULS.takt;
+    rissPuls.value = this.uhr < PULS.dauer ? Math.max(0.001, this.uhr / PULS.dauer) : 0;
+    return this.uhr < vorher;
+  }
 }
 
 // Cracks on surfaces, all in one mesh: liste [{ x, y, z, normal: [nx, ny, nz], r (metres), seed }]

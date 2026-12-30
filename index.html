@@ -327,7 +327,12 @@
      ===================================================================== */
   @font-face { font-family: "Barlow Condensed"; font-style: italic; font-weight: 600; font-display: swap; src: url(schrift/barlow-condensed-latin-600-italic.woff2) format("woff2"); }
   @font-face { font-family: "Barlow Condensed"; font-style: italic; font-weight: 700; font-display: swap; src: url(schrift/barlow-condensed-latin-700-italic.woff2) format("woff2"); }
-  @font-face { font-family: "Barlow Condensed"; font-style: italic; font-weight: 800 900; font-display: swap; src: url(schrift/barlow-condensed-latin-800-italic.woff2) format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-style: italic; font-weight: 900; font-display: swap; src: url(schrift/barlow-condensed-latin-900-italic.woff2) format("woff2"); }
+  @font-face { font-family: "Rajdhani"; font-style: normal; font-weight: 700; font-display: swap; src: url(schrift/rajdhani-latin-700-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Chakra Petch"; font-style: normal; font-weight: 700; font-display: swap; src: url(schrift/chakra-petch-latin-700-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 400 500; font-display: swap; src: url(schrift/inter-latin-400-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 600 800; font-display: swap; src: url(schrift/inter-latin-600-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Barlow Condensed"; font-style: italic; font-weight: 800; font-display: swap; src: url(schrift/barlow-condensed-latin-800-italic.woff2) format("woff2"); }
   @font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 600; font-display: swap; src: url(schrift/barlow-condensed-latin-600-normal.woff2) format("woff2"); }
   @font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 700 900; font-display: swap; src: url(schrift/barlow-condensed-latin-700-normal.woff2) format("woff2"); }
   @font-face { font-family: "Barlow"; font-style: normal; font-weight: 400 500; font-display: swap; src: url(schrift/barlow-latin-500-normal.woff2) format("woff2"); }
@@ -749,14 +754,23 @@
 <div id="menue">
   <div id="m-kopf"><svg id="m-riss" viewBox="0 0 900 300" aria-hidden="true"></svg><h1><span>PANTHEON</span></h1><p>The Steel Legion is coming. The city needs a spark.<span id="quer">Tip: turn your phone sideways.</span></p></div>
   <nav class="tafel" id="m-haupt">
-    <button class="haupt" data-a="kampagne"><b>Campaign</b><small id="i-kampagne">The story of Funke and the Steel Legion</small></button>
-    <button id="b-held" class="nicht-fokus" data-a="helden"><b>Hero: <span id="i-held">Funke</span></b><small id="i-held-klein">Funke or Volta</small></button>
-    <button data-a="platz"><b>Plaza Waves</b><small id="i-platz">Wave after wave, each one harder</small></button>
-    <button data-a="infinity"><b>Infinity</b><small id="i-infinity">30 cards, a boss every fifth level, get out in time</small></button>
-    <button class="nicht-fokus" data-a="zusammen"><b>Play Together</b><small>Two players: Funke hosts, Volta joins with a code</small></button>
-    <button class="nicht-fokus" data-a="wellen"><b>Wave Mode</b><small id="i-wellen">Hold the city as long as you can</small></button>
-    <button class="nicht-fokus" data-a="frei"><b>Free Roam</b><small>The city without robots</small></button>
-    <button class="klein" data-a="einstellungen"><b>Settings</b></button>
+    <button class="haupt" data-a="spielen"><b>Play</b></button>
+    <button data-a="helden"><b>Heroes</b></button>
+    <button data-a="training"><b>Training</b></button>
+    <button data-a="einstellungen"><b>Settings</b></button>
+  </nav>
+  <nav class="tafel" id="m-spielen">
+    <h2>Play</h2>
+    <div id="modi">
+      <button class="modus chronicles" data-a="lockdown"><i></i><span><b>Chronicles</b><em>Lockdown · Brooklyn</em><small id="i-lockdown">Refuse the order, get the families out, face Goliath</small></span></button>
+      <button class="modus infinity" data-a="infinity"><i></i><span><b>Infinity</b><em>How far will you go?</em><small id="i-infinity"></small></span></button>
+      <button class="modus training" data-a="training"><i></i><span><b>Training</b><em>Master your abilities</em><small>Free run through Brooklyn: slide, climb, shoot</small></span></button>
+    </div>
+    <button class="klein" data-a="platz"><b>Plaza Waves</b><small id="i-platz"></small></button>
+    <button class="klein" data-a="aegis"><b>AEGIS Trial</b><small>Meet the new enemies one by one, then Goliath</small></button>
+    <button class="klein" data-a="patrouille"><b>AEGIS Patrol</b><small>Three rounds that build up, peak and let you breathe</small></button>
+    <button class="klein" id="b-lockdown-neu" data-a="lockdown-neu"><b>Lockdown from the start</b><small>Erases the checkpoint</small></button>
+    <button class="klein" data-a="zurueck"><b>Back</b></button>
   </nav>
   <nav class="tafel" id="m-werkstatt">
     <h2>Station 9 Workshop</h2>
@@ -764,7 +778,7 @@
     <div id="w-liste"></div>
     <button class="klein" data-a="zurueck"><b>Back</b></button>
   </nav>
-  <aside id="m-held" data-a="helden"><button id="m-platz" data-a="zusammen" title="Play together"><span class="plus">+</span><b>Invite</b><small>or join a friend</small></button><div class="bild"><div class="wappen"></div></div><div class="text"><span class="rolle"></span><b class="name"></b><span class="titel"></span><i>Change hero ›</i></div></aside>
+  <aside id="m-held" data-a="helden"><button id="m-platz" data-a="zusammen" title="Play together"><span class="plus">+</span><b>Invite</b><small>or join a friend</small></button><div class="bild"><div class="wappen"></div></div><div class="text"><span class="rolle"></span><b class="name"></b><span class="titel"></span></div></aside>
   <nav class="tafel" id="m-zusammen">
     <h2>Play together</h2>
     <button class="haupt" data-a="wirt"><b>Host a game</b><small>You play Funke and lead the mission</small></button>
@@ -792,6 +806,7 @@
     <div class="reihe"><label>Graphics</label><div class="wahl" id="e-grafik"><button data-a="grafik" data-w="niedrig">Low</button><button data-a="grafik" data-w="mittel">Medium</button><button data-a="grafik" data-w="hoch">High</button></div></div>
     <div class="reihe"><label>Robots</label><div class="wahl" id="e-schwer"><button data-a="schwer" data-w="normal">Normal</button><button data-a="schwer" data-w="schwer">Hard</button></div></div>
     <div class="reihe"><label>Screen shake &amp; flashes</label><div class="wahl" id="e-wackeln"><button data-a="wackeln" data-w="an">On</button><button data-a="wackeln" data-w="aus">Off</button></div></div>
+    <div id="e-anzeige"></div>
     <div class="reihe"><label for="e-empf">Look speed</label><input type="range" id="e-empf" min="0.4" max="2.5" step="0.1"></div>
     <div class="reihe"><label for="e-ziel">Aim speed</label><input type="range" id="e-ziel" min="0.3" max="2" step="0.05"></div>
     <div class="reihe"><label for="e-sicht">Field of view</label><input type="range" id="e-sicht" min="80" max="110" step="1"><output id="e-sicht-wert"></output></div>
@@ -821,6 +836,7 @@
     <div class="zahlen" id="z-mehr"></div>
     <p id="z-gaben"></p>
     <div id="m-rekord"></div>
+    <div id="z-orden"></div>
     <button class="haupt" id="b-nochmal" data-a="wellen"><b>Again</b></button>
     <button data-a="hauptmenue"><b>Main menu</b></button>
   </nav>
@@ -852,10 +868,11 @@
   <div id="hinweis"></div>
   <div id="taste"></div>
   <div id="blende"></div><div id="film-weiter"><kbd>Enter</kbd> skip</div>
-  <div id="leben"><div id="leben-bild"></div><small id="leben-name">FUNKE</small><span id="leben-zahl">100</span><div class="balken"><div id="leben-nach"></div><div id="leben-balken"></div><div id="leben-panzer"></div></div><div class="balken duenn" id="ausdauer"><div id="ausdauer-balken"></div></div></div>
+  <div id="leben"><div id="leben-bild"></div><small id="leben-name">FUNKE</small><span id="leben-zahl">100</span><div class="balken"><div id="leben-nach"></div><div id="leben-balken"></div><div id="leben-panzer"></div><div id="leben-heil"></div></div><div class="balken duenn" id="ausdauer"><div id="ausdauer-balken"></div></div></div>
+  <div id="super"><div id="super-ring"></div><b id="super-name"></b><small>Q</small></div>
   <div id="punkte"></div><div id="combo"><span id="combo-x"></span><span id="combo-n"></span><i id="combo-balken"></i></div>
   <div id="funk" data-knopf="weiter"><span id="funk-wer"></span><span id="funk-text"></span></div>
-  <div id="waffe"><div id="super"><div id="super-ring"></div><small>Q</small></div><div id="chips"></div><small id="waffe-name">FIRE ROUNDS</small><div id="munition">24</div><div id="waffe-bild"></div><div id="ladeleiste"><div id="ladebalken"></div></div></div>
+  <div id="waffe"><div id="chips"></div><small id="waffe-name">FIRE ROUNDS</small><div id="munition">24</div><div id="waffe-bild"></div><div id="ladeleiste"><div id="ladebalken"></div></div></div>
   <div class="daumen"><div id="stick"><div id="knauf"></div></div>
   <div class="knopf" id="t-feuer" data-knopf="feuer">FIRE</div><div class="knopf" id="t-sprung" data-knopf="sprung">JUMP</div><div class="knopf" id="t-laden" data-knopf="nachladen">RELOAD</div><div class="knopf" id="t-rennen" data-knopf="rennen">RUN</div><div class="knopf" id="t-weg" data-knopf="ausweichen">ROLL</div><div class="knopf" id="t-schild" data-knopf="schild">SHIELD</div><div class="knopf" id="t-super" data-knopf="super">SUPER</div><div class="knopf" id="t-kraft" data-knopf="kraft">TANK</div><div class="knopf" id="t-wechsel" data-knopf="waffeRad">AXE</div></div>
   <div id="leiste"><span id="k-fps"></span><button id="k-zeit" data-knopf="zeit"></button><button id="k-stufe" data-knopf="qualitaet"></button><button id="k-pause" data-knopf="pause">II</button></div>

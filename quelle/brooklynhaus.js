@@ -90,16 +90,20 @@ function feuertreppe(f, x, w, o) {   // platforms per storey, zigzag stairs, dro
   for (let i = 0; i < 9; i++) f.stab([lx - 0.22, 3.0 + i * 0.3, t + 0.05], [lx + 0.22, 3.0 + i * 0.3, t + 0.05], 0.03, c, S.metall);
 }
 
-// striped awning with scalloped edge; returns the slanted face for the sign
-export function markise(f, x0, x1, y, farben, t = 1.75, h = 1.05) {
-  const n = Math.max(3, Math.round((x1 - x0) / 0.42)) | 1, b = (x1 - x0) / n;
+// awning: cloth stretched over ribs, sagging a little, with rounded tongues of different length; every shop has its own width of stripe
+export function markise(f, x0, x1, y, farben, t = 1.75, h = 1.05, glatt = false) {
+  const saat = lcg(Math.round(Math.abs(x0 * 71 + x1 * 37 + y * 13 + farben[0].charCodeAt(2) * 91 + farben[0].charCodeAt(4) * 17))), r = () => saat(); r();
+  const n = Math.max(3, Math.round((x1 - x0) / (glatt ? 0.42 : 0.32 + r() * 0.3))) | 1, b = (x1 - x0) / n, sag = glatt ? 0 : 0.05 + r() * 0.06, K = 5; if (!glatt) { t *= 0.82 + r() * 0.3; h *= 0.85 + r() * 0.35; }
+  const p = (u, q, d = 0) => { const s = Math.sin(u * Math.PI); return [y - h * u - s * sag - q * 0.035 * (0.3 + u) * (glatt ? 0.3 : 1) - d, 0.04 + (t - 0.04) * u]; };
   for (let i = 0; i < n; i++) {
-    const c = F(farben[i % 2]), a = x0 + i * b, e = a + b;
-    f.quad([a, y, 0.04], [e, y, 0.04], [e, y - h, t], [a, y - h, t], c, S.stoff, [0, 1, 1]); f.quad([a, y - 0.04, 0.04], [e, y - 0.04, 0.04], [e, y - h - 0.04, t], [a, y - h - 0.04, t], F(farben[i % 2], 0.55), S.stoff, [0, -1, -1]);
-    for (const [u, v, tief] of [[0, 0.25, 0.2], [0.25, 0.5, 0.3], [0.5, 0.75, 0.3], [0.75, 1, 0.2]]) { const p = a + u * b, q = a + v * b; for (const s of [1, -1]) f.quad([p, y - h, t], [q, y - h, t], [q, y - h - (v === 1 ? 0.2 : 0.3), t], [p, y - h - (u === 0 ? 0.2 : 0.3), t], c, S.stoff, [0, 0, s]); }
+    const c = F(farben[i % 2]), u2 = F(farben[i % 2], 0.6), a = x0 + i * b, G = [], D = [];
+    for (let k = 0; k <= K; k++) { G.push([0, 0.5, 1].map((q) => { const [py, pz] = p(k / K, q === 0.5 ? 1 : 0); return [a + q * b, py, pz]; })); D.push(G[k].map(([gx, gy, gz]) => [gx, gy - 0.03, gz])); }
+    f.haut(G, (k, q) => (q === 1 ? c : F(farben[i % 2], 0.9)), S.tuch, 1); f.haut(D, () => u2, S.tuch, -1);
+    const l = glatt ? 0.3 : 0.24 + r() * 0.14, Z = [[], []]; for (let q = 0; q <= 6; q++) { const v = q / 6, tief = 0.12 + (l - 0.12) * Math.sqrt(Math.max(0, 1 - Math.pow(v * 2 - 1, 2))); Z[0].push([a + v * b, p(1, 1 - Math.abs(v * 2 - 1))[0], t]); Z[1].push([a + v * b, y - h - tief, t + 0.03 * Math.sin(v * Math.PI) + 0.02]); }
+    f.haut(Z, (k) => (k ? c : F(farben[i % 2], 0.85)), S.tuch, -1); f.haut(Z, () => u2, S.tuch, 1);
   }
-  for (const x of [x0, x1]) for (const s of [1, -1]) f.dreieck([x, y, 0.04], [x, y - h, t], [x, y - h, 0.04], F(farben[0], 0.85), S.stoff, [s, 0, 0]);
-  for (const x of [x0 + 0.06, x1 - 0.06]) f.stab([x, y - h - 0.05, 0], [x, y - h - 0.05, t], 0.04, F(EISEN), S.metall);
+  for (const [x, s] of [[x0, -1], [x1, 1]]) for (let k = 0; k < K; k++) { const [a0, z0] = p(k / K, 0), [a1, z1] = p((k + 1) / K, 0); for (const o of [s, -s]) f.quad([x, y - h, z0], [x, y - h, z1], [x, a1, z1], [x, a0, z0], F(farben[0], 0.8), S.tuch, [o, 0, 0]); }
+  for (const x of [x0 + 0.08, x1 - 0.08]) { f.stab([x, y - h - 0.05, 0], [x, y - h - 0.05, t], 0.05, F(EISEN), S.metall); f.k(x - 0.07, x + 0.07, y - h - 0.18, y - h + 0.08, 0, 0.07, F('#5f6f7c'), S.metall, 'h', 0.02); } f.stab([x0, y - h - 0.04, t - 0.02], [x1, y - h - 0.04, t - 0.02], 0.05, F('#5f6f7c'), S.metall); f.k(x0 - 0.05, x1 + 0.05, y - 0.06, y + 0.12, 0, 0.16, F(farben[0], 0.7), S.lack, 'h', 0.05);
 }
 
 export function waren(f, x0, x1, y0, y1, z, r, tief = 0.3) {   // shelves full of coloured goods
@@ -135,7 +139,7 @@ function ladenfront(f, h, o, r, glas, schilder) {
   for (const x of [0.02, w - 0.47, ...B.tuer.map((q, i) => (i ? q + 0.08 : q - 0.38))]) { const b = x < 0.1 || x > w - 0.6 ? 0.45 : 0.3; f.k(x, x + b, 0, 3.3, 0, 0.14, lack, S.lack, 'h', 0.03); f.k(x - 0.05, x + b + 0.05, 0, 0.42, 0, 0.2, F(L.lack, 1.25), S.lack, 'h', 0.03); f.k(x - 0.05, x + b + 0.05, 3.12, 3.32, 0, 0.21, F(L.lack, 1.35), S.lack, 'h', 0.03); }
   f.k(0, E ? w - 2.85 : w, 3.32, 4.02, 0, 0.17, F(L.lack, 1.1), S.lack, 'h', 0.03); f.k(-0.06, w + 0.06, 4.02, 4.2, 0, 0.36, F(L.lack, 1.5), S.lack, 'h', 0.04);
   schilder.push({ name: L.schild, m: f.m.clone(), x: E ? w / 2 - 1.4 : w / 2, y: 3.67, z: 0.185, b: Math.min(w - 1.4, 5.4), h: 0.62, neig: 0 });
-  if (L.markise) for (const [a, b] of h.offen ? [[0.4, 13.3]] : B.fenster) markise(f, a - 0.15, b + 0.15, h.offen ? 3.95 : 3.3, L.markise, h.offen ? 2.1 : 1.5, h.offen ? 1.25 : 0.75);
+  if (L.markise) for (const [a, b] of h.offen ? [[0.4, 13.3]] : B.fenster) markise(f, a - 0.15, b + 0.15, h.offen ? 3.95 : 3.3, L.markise, h.offen ? 2.1 : 1.5, h.offen ? 1.25 : 0.75, h.offen);
   if (h.offen) schilder.push({ name: 'bodega_gross', m: f.m.clone(), x: 6.85, y: 3.95 - 0.68, z: 1.17, b: 5.6, h: 1.25, neig: Math.atan2(2.06, 1.25) });
 }
 
@@ -168,7 +172,7 @@ export function baueHaus(f, h, glas, schilder) {
   ladenfront(f, h, o, r, glas, schilder);
   const g = stockwerke(f, h.w, o, r);
   f.k(-0.01, h.w + 0.01, H0 - 0.02, H0 + 0.2, 0, 0.1, F(STEIN), S.stein, 'h', 0.03);
-  for (const x of [0, h.w - 0.4]) for (let y = H0 + 0.3, i = 0; y < top - 0.9; y += 0.42, i++) { const b = i % 2 ? 0.62 : 0.4; f.k(x ? h.w - b : 0, x ? h.w : b, y, y + 0.38, 0, 0.045, F(o.farbe, 1.22), S.putz, 'h', 0.015); }
+  for (const x of [0, h.w - 0.4]) for (let y = H0 + 0.3, i = 0; y < top - 0.9; y += 0.42, i++) { const b = i % 2 ? 0.62 : 0.4; f.k(x ? h.w - b : 0, x ? h.w : b, y, y + 0.38, 0, 0.07, F(o.farbe, 1.18), S.putz, 'h', 0.03); }
   gesims(f, h.w, top, o, true, true);
   if (h.treppe) for (let i = 0; i < 1; i++) { const m = h.treppe === 1 ? 1 : Math.floor(g.n / 2); feuertreppe(f, (m - 0.0) * g.breit + 0.1 - g.breit * 0.0, Math.min(g.breit * 1.55, h.w - m * g.breit - 0.2), o); }
   const oo = { ...o, erker: 0, extra: false, sturz: 1 };
