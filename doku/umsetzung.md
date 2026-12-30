@@ -1,5 +1,30 @@
 # Stand der Umsetzung
 
+## Lückenliste zur 15-Minuten-Erfahrung · 30.12.2026, 04:30
+
+Ziel und Tabelle stehen in [qualitaetsziel.md](qualitaetsziel.md). Bewertet ist `main` (7229b29). „Fertig“ heißt hier erst: gebaut, geprüft und von Menschen gespielt. Das trifft bisher auf keine Zeile zu.
+
+| Bereich | In `main` | Was fehlt |
+|---|---|---|
+| Held | Funke mit Gewehr, Hitze, Axt, Powerslide, Druckflasche, Weißglut | Urteil eines Menschen zum Spielgefühl, Trainingsbereich und Live-Regler (PR 9) |
+| Map | Erste Fassung der Fulton Avenue | Neue Fassung mit Licht, Häusern und Skyline (PR 4, Entwurf). Danach alle Orte in Lockdown neu prüfen |
+| Gegner | Fünf Rollen (Trooper, Bulwark, Hound, Engineer, Drifter) und weitere Typen | Fairness und Lesbarkeit im Spieltest |
+| Boss | Goliath mit drei Phasen und Abschluss in Lockdown | Wirkung und Schwierigkeit im Spieltest |
+| Bewegung | Slide, Sprünge, Kanten, Coyote Time 120 ms, Sprungpuffer 150 ms | Neue Testwerte sind etwa 100 und 120 ms. Beides mit den Live-Reglern vergleichen |
+| Waffen | Trefferanzeige, Rückstoß, Hitstop 50 ms bei der Axt | Schmelzschlag hält 90 ms an, Ziel sind 30 bis 60 ms. Urteil im Spieltest |
+| Sound | Grundgeräusche | Sounddesign für Funke und Brooklyn (PR 8), noch von niemandem angehört. Lockdown hat keine Stimmen |
+| Musik | Vier Ebenen, die nach Lage wechseln | Neues Hauptthema und Klang sind in Arbeit |
+| Interaktionen | Stahltür, Deckungen und Druckflasche | Zerstörbare Umgebung (PR 10) mit Hydrant, Schaufenster, Türen, Laterne, Stromkasten und mehr. Nach dem Zusammenführen auf mindestens zehn nachzählen |
+| Infinity | 30 Karten, Boss alle fünf Ebenen, Ausstieg nach jedem Boss | Läuft auf dem alten Platz statt in Brooklyn, ohne die neuen Gegner und Goliath. Ein Lauf geht beim Schließen des Browsers verloren |
+| Performance | Lockdown zeichnet auf „hoch“ 240 Aufrufe und 2,09 Mio. Dreiecke | Das Budget für „hoch“ sind 400 Aufrufe und 1 Mio. Dreiecke, also doppelt so viele Dreiecke wie erlaubt. Bildrate auf echter Hardware nie gemessen |
+| Qualität | Automatische Durchläufe ohne Konsolenfehler | Durchgang nur auf Platzhalter hin, Lockdown auf 12 bis 18 Minuten bringen |
+
+**Zeit des Spielers.** Vorhanden sind überspringbare Zwischensequenzen, Neustart am Speicherpunkt und ein gesicherter Stand in Lockdown. Es fehlen frei belegbare Tasten und das Zwischenspeichern von Infinity.
+
+**Reihenfolge.** Erst PR 8, 9, 4 und 10 zusammenführen und Lockdown erneut durchspielen. Dann Dreiecke halbieren, Infinity nach Brooklyn holen und zwischenspeichern, Tasten frei belegbar machen. Danach spielen fünf Menschen ohne Erklärung.
+
+## Gegner, Goliath und Infinity
+
 Was zu Gegnern, Goliath und Infinity schon gebaut ist. Die Vorgaben stehen in [Report.md](../Report.md).
 
 **Stand der Umsetzung.** Die fünf Rollen, Goliath, dazu Marksman, Breacher, Commander, Warden, Crawler, Splinter und Screamer sind im Spiel und im Menüpunkt „AEGIS Trial“ nacheinander spielbar. „AEGIS Patrol“ zeigt den Gegner-Direktor in drei Runden. AEGIS teilt Sichtungen, der Commander reagiert auf das Verhalten des Spielers, sein Tod bringt die Gruppe durcheinander, Soldaten zeigen Überraschung und Angst (`quelle/absprache.js`, `quelle/direktor.js`). Geprüft mit Regeltests und automatischen Durchläufen im Browser ohne Konsolenfehler, mit automatisch geheiltem Spieler und abgeschaltetem Bild. Offen: Test durch Menschen, Bildrate auf echten Geräten, Schwierigkeit (alle Werte sind Startwerte), Brooklyn-Karte, Anzeige für Koop-Gäste, Einbau in Lockdown.
