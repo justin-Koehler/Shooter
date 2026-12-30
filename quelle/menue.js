@@ -102,7 +102,7 @@ export class Menue {
         const h = HELDEN[id], b = document.createElement('button'), bald = !liste.includes(id);
         b.className = 'heldkarte' + (bald ? ' bald' : ''); b.dataset.a = bald ? '' : 'held'; b.disabled = bald; if (bald) b.tabIndex = -1; b.dataset.w = id; b.style.setProperty('--farbe', h.farbe);
         const balken = (n) => Array.from({ length: 5 }, (_, i) => `<u class="${i < n ? 'ja' : ''}"></u>`).join('');
-        b.innerHTML = `<span class="rolle">${bald ? 'Coming soon' : h.rolle || ''}</span><span class="gewaehlt">SELECTED</span><div class="bild">${WAPPEN[id] || ''}</div><div class="inhalt">`
+        b.innerHTML = `<span class="rolle">${bald ? 'Coming soon' : h.rolle || ''}</span><span class="gewaehlt">SELECTED</span><div class="bild">${WAPPEN[id] || h.wappen || ''}</div><div class="inhalt">`
           + `<h3>${h.name}</h3><span class="titel">${h.titel}</span><p>${h.text}</p>`
           + `<div class="werte"><span>Health</span><i>${balken(h.werte.leben)}</i><span>Speed</span><i>${balken(h.werte.tempo)}</i><span>Range</span><i>${balken(h.werte.reichweite)}</i><span>Power</span><i>${balken(h.werte.wucht)}</i></div>`
           + `<ul>${h.tasten.filter((t) => !t.startsWith('Q')).map((t) => `<li>${t}</li>`).join('')}</ul>`
@@ -120,7 +120,7 @@ export class Menue {
   zeigeHeld(HELDEN, id, bald = false) {
     const h = HELDEN[id], S = $('m-held');
     if (!S) return;
-    S.style.setProperty('--farbe', h.farbe); S.querySelector('.wappen').innerHTML = WAPPEN[id] || ''; if (this.lobby) this.lobby.held(id, h.farbe);
+    S.style.setProperty('--farbe', h.farbe); S.querySelector('.wappen').innerHTML = WAPPEN[id] || h.wappen || ''; if (this.lobby) this.lobby.held(id, h.farbe);
     S.querySelector('.rolle').textContent = bald ? 'Preview · coming soon' : h.rolle || 'Hero';
     S.querySelector('.name').textContent = h.name; S.querySelector('.titel').textContent = h.titel;
   }

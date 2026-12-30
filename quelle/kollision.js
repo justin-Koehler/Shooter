@@ -132,6 +132,13 @@ export class Raum {
     return treffer ? { t: best, kasten: treffer } : null;
   }
 
+  // Ist über dem Körper Platz bis zur Höhe h?
+  kopffrei(k, h, extra = null) {
+    const r = k.r * 0.7, y = k.y + 0.55;
+    for (const [x, z] of [[0, 0], [r, r], [r, -r], [-r, r], [-r, -r]]) if (this.strahl(k.x + x, y, k.z + z, 0, 1, 0, h - 0.55, extra)) return false;
+    return true;
+  }
+
   // Freie Sicht zwischen zwei Punkten?
   sicht(ax, ay, az, bx, by, bz, extra = null) {
     const dx = bx - ax, dy = by - ay, dz = bz - az, l = Math.hypot(dx, dy, dz);
@@ -161,6 +168,20 @@ function strahlSchraeg(b, ox, oy, oz, dx, dy, dz, max) {
     if (t0 > t1) return null;
   }
   return t0 < max ? t0 : null;
+}
+
+// Prallt ein Glutschuss von diesem Kasten ab? Fest und glatt: ja. Daten der Karte gehen vor: prall: true | false.
+// Nicht: Boden (kein Kasten), Roboter, Missionsziele (ding = Nummer), Pflanzen, Glas, lose Dinge (die sind keine Kästen).
+const WEICH = new Set(['pflanze', 'kisten', 'litfass']);
+export function prallt(b) {
+  if (!b || b.aus || b.robot) return false;
+  if (b.prall !== undefined) return !!b.prall;
+  return !b.glas && typeof b.ding !== 'number' && !WEICH.has(b.ding);
+}
+// Einfallsrichtung d (Länge 1) an der Fläche mit Normale n (Länge 1) gespiegelt; null, wenn d nicht auf die Fläche zeigt
+export function spiegeln(d, n) {
+  const s = d.x * n.x + d.y * n.y + d.z * n.z;
+  return s >= -1e-6 ? null : { x: d.x - 2 * s * n.x, y: d.y - 2 * s * n.y, z: d.z - 2 * s * n.z };
 }
 
 // Nach außen zeigende Normale der Kastenfläche, die dem Punkt p am nächsten liegt (achsparallel oder gedreht).

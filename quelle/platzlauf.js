@@ -51,7 +51,7 @@ export class PlatzLauf {
     const P = this.P, d = this.d, s = P.s;
     s.schritt(dt);
     d.gefecht.schlacht.mehr = s.schaden;
-    d.held.max = P.max0 + s.mehrLeben;
+    d.held.max = P.max0 + s.mehrLeben * (d.held.mass || 1);
     const g = d.gerettet();
     if (g > P.gerettet) { P.gerettet = g; s.dazu(300); this.A.hinweis('Saved!  +20 health  +300', 1.8); }
     const lebend = d.gefecht.lebend(), schwarm = d.gefecht.schwarmLebend();
@@ -130,7 +130,7 @@ export class PlatzLauf {
   nimm(id, gast = false) {
     const P = this.P, d = this.d, g = P && P.s.nimm(id);
     if (!g) return;
-    if (id === 'flicken') { d.held.max = P.max0 + P.s.mehrLeben; this.fern('m', { n: P.s.mehrLeben }); this.H(999); }
+    if (id === 'flicken') { d.held.max = P.max0 + P.s.mehrLeben * (d.held.mass || 1); this.fern('m', { n: P.s.mehrLeben }); this.H(999); }
     this.K.superBereit(); this.A.hinweis(`${gast ? 'Partner: ' : ''}${g.name} – ${g.text}`, 2.5);
   }
   // co-op host: the guest's upgrade choice and its hits on the beacon

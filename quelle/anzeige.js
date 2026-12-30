@@ -25,30 +25,34 @@ export class Anzeige {
   held(h) {
     this.heldId = h.id;
     this.hud.className = (this.hud.className.replace(/\s*held-\w+/g, '') + ' held-' + h.id).trim();
+    this.hud.classList.toggle('ulti-eigen', h.super.ladung === 'eigen');
     this.hud.style.setProperty('--heldfarbe', h.farbe);
     $('leben-name').textContent = h.name.toUpperCase();
-    $('ausdauer').style.display = h.id === 'funke' ? 'none' : '';   // bible v2: Funke has no stamina
+    $('ausdauer').style.display = h.ausdauer === false ? 'none' : '';   // bible v2: Funke has no stamina
     $('waffe-name').textContent = h.waffe;
-    $('waffe-bild').innerHTML = WAFFENBILD[h.id] || WAFFENBILD.funke; $('waffe-bild').title = h.waffe;
+    $('waffe-bild').innerHTML = h.waffenbild || WAFFENBILD[h.id] || WAFFENBILD.funke; $('waffe-bild').title = h.waffe;
     // Fähigkeiten-Leiste: ein Feld je Fähigkeit; am Handy tragen die Knöpfe Name und Füllstand
     const C = $('chips'), KNOPF = { RMB: 't-schild', C: 't-weg', V: 't-weg', R: 't-laden', E: 't-laden', Shift: 't-weg' };
     C.textContent = '';
-    for (const id of Object.values(KNOPF)) { const k = $(id); k.classList.remove('chipk', 'aktiv', 'da'); k.style.removeProperty('--fuell'); }
+    for (const id of [...Object.values(KNOPF), 't-kraft']) { const k = $(id); k.classList.remove('chipk', 'aktiv', 'da'); k.style.removeProperty('--fuell'); }
     $('t-laden').textContent = 'RELOAD';
+    // Funke rennt von selbst: der Laufknopf wird zum Nahkampf, der Schildknopf zum Zielen
+    $('t-rennen').textContent = h.autoRennen ? 'MELEE' : 'RUN'; $('t-rennen').dataset.knopf = h.autoRennen ? 'nahkampf' : 'rennen';
+    if (h.autoRennen) { $('t-schild').textContent = 'AIM'; $('t-schild').classList.add('da'); }
     this.chipEl = h.chips.map((c) => {
       const d = document.createElement('div'); d.className = 'chip';
       const i = document.createElement('i'), b = document.createElement('b'), u = document.createElement('u');
       i.textContent = c.taste === 'RMB' ? 'RM' : c.taste;
       // tile shows the symbol; the name stays as a tooltip and for screen readers
-      if (SYMBOL[c.symbol]) b.innerHTML = SYMBOL[c.symbol]; else b.textContent = c.name;
+      const zeichen = SYMBOL[c.symbol] || (/^<svg/.test(c.symbol || '') && c.symbol); if (zeichen) b.innerHTML = zeichen; else b.textContent = c.name;
       d.title = c.name; d.setAttribute('aria-label', c.name);
       d.append(i, b, u); C.append(d);
-      const knopf = c.touch ? $(KNOPF[c.taste]) : null;
+      const knopf = c.touch ? $(c.knopf || KNOPF[c.taste]) : null;
       if (knopf) { knopf.textContent = c.touch; knopf.classList.add('chipk', 'da'); }
       return { d, u, knopf, name: c.touch, alt: '' };
     });
     $('super-name').textContent = h.super.name;
-    $('t-super').style.display = h.super.ohneTaste ? 'none' : '';   // Funke: no Q, his flamethrower is the white heat
+    $('t-super').style.display = h.super.ohneTaste ? 'none' : '';
     this.alt.super = null; this.alt.munition = null; this.alt.zust = null;
   }
   // Stand der Fähigkeiten: je Feld { a: 0..1 (1 = bereit), an: läuft gerade, n: Stückzahl }
@@ -87,7 +91,7 @@ export class Anzeige {
   }
 
   modus(art) {
-    this.hud.className = 'modus-' + art + (this.heldId ? ' held-' + this.heldId : ''); this.alt.zust = null; document.body.classList.remove('zeitlupe');
+    this.hud.className = 'modus-' + art + (this.heldId ? ' held-' + this.heldId : '') + (this.hud.classList.contains('ulti-eigen') ? ' ulti-eigen' : ''); this.alt.zust = null; document.body.classList.remove('zeitlupe');
     this.ziel(''); this.weg(null); this.boss(null); this.e.sieg.classList.remove('an'); this.welle(null); this.punkte(null); this.combo(0); this.gefallen(false);
     this.funkUhr = 0; this._an('funk', false); this.bannerUhr = 0; this._an('banner', false);
     this.rot = 0; this.woher = 0;

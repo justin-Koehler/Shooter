@@ -129,11 +129,12 @@ export class Schlacht {
   }
 
   // wucht: Erschütterung (Haltung des Bosses); stoss: { x, z } Wurf in m/s – der Roboter taumelt kurz zurück
-  treffe(g, schaden, kopf, kern, wucht = 1, stoss = null, teil = null) {
+  // von: Flugrichtung des Schusses { x, z } – der Schild fängt, was wirklich von vorn kommt (auch Abpraller); ohne: vom Helden her
+  treffe(g, schaden, kopf, kern, wucht = 1, stoss = null, teil = null, von = null) {
     if (g.leben <= 0) return;
     // the shield bearer's riot shield: a hit from the front (toward the hero) does a sixth, unless it is the head
-    if (g.typ === 'schildtraeger' && !(g.ab && g.ab.arm_l) && !kopf && !(g.offen > 0) && this._held) {
-      const hx = this._held.x - g.k.x, hz = this._held.z - g.k.z, hl = Math.hypot(hx, hz) || 1;
+    if (g.typ === 'schildtraeger' && !(g.ab && g.ab.arm_l) && !kopf && !(g.offen > 0) && (von || this._held)) {
+      const hx = von ? -von.x : this._held.x - g.k.x, hz = von ? -von.z : this._held.z - g.k.z, hl = Math.hypot(hx, hz) || 1;
       if ((hx * -Math.sin(g.gier) + hz * -Math.cos(g.gier)) / hl > 0.45) { schaden *= g.a.frontSchutz; this.e.push({ typ: 'schildBlock', g }); }
     }
     if (teil && g.teile && !(g.ab && g.ab[teil]) && g.teile[teil] > 0) {
