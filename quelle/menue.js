@@ -140,6 +140,7 @@ export class Menue {
     for (const b of $('e-wackeln').children) b.classList.toggle('an', b.dataset.w === (d.wackeln ? 'an' : 'aus'));
     for (const b of $('e-anzeige').querySelectorAll('[data-w]')) { const [k, w] = b.dataset.w.split(':'); b.classList.toggle('an', d.wahl[k] === w); }
     $('e-empf').value = d.empf; $('e-laut').value = d.laut;
+    for (const [n, v] of Object.entries(d.mix || {})) if ($('e-mix-' + n)) $('e-mix-' + n).value = v;
   }
 
   pause(mitAbbrechen) { $('b-abbrechen').style.display = mitAbbrechen ? '' : 'none'; }
