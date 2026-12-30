@@ -7,6 +7,8 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 - Chalk: Shift ist jetzt Paint Surf, ohne Ladungen und Abklingzeit, kostet Farbe; Wandfahrt und Absprung, Brett im Bild (`chalksurf.js`)
 - Doodle viel stärker, landet mit einem Stampfer (`doodle.js`)
 - Infinity: Scrap King schwächer (`SCHROTT` in `infinity_bosse.js`)
+- **Infinity Online:** zwei Spieler in einem Lauf, jeder mit freiem Helden und eigenen Karten. Einladung per Link oder Code, ohne Konto
+- Infinity ohne Portale (Justin, 17:13): nach der Karte kommt der nächste Raum von selbst
 - Schüsse deutlich wuchtiger (Funke, Ballast, Patch, Chalk, Ori): gemeinsame Schicht `klang.wumms` mit Sättigung
 
 ## Fassung 5 · 30.12.2026 · Commit 7478076 (Build c95675a)

@@ -34,7 +34,7 @@ Der Schweregrad ist nicht der Vorrang in [TASKS](TASKS.md). Ausführliche Berich
 ## Nie geprüft
 - Bildrate auf M1, Intel UHD 620 und altem Laptop. Die Korrektur der schwarzen Kuppel von Patch auf echter Grafikkarte.
 - Spielen durch einen Menschen: Stadt-Interaktionen, Schwierigkeitsgrade, FRACTURE mit den neuen Helden, HUD, offene Welt.
-- Koop und Service Worker. Wie Töne im Spiel klingen.
+- Infinity Online zwischen zwei Haushalten (geprüft: zwei Browser auf einem Rechner, auch über echtes WebRTC mit eigenem Vermittler). Service Worker. Wie Töne im Spiel klingen.
 
 ## Lücke in den Tests
 Die Regeltests merken fehlende Bilder nicht. Bei PR 51 verschwand die nahe Stadt und alle Tests blieben grün. Deshalb nach jeder sichtbaren Änderung alle vier Grafikstufen ansehen.

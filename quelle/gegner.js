@@ -171,7 +171,7 @@ export class Schlacht {
     if (g.offen > 0 && !kopf && !g.boss) kern = true;   // Gegenfeuer: der Kern liegt offen
     let w = schaden * (this.mehr || 1) * (kern ? g.a.kern || 1.5 : kopf ? g.a.kopf : 1);   // mehr: the hero's damage upgrades (plaza waves)
     if (g.frost) w *= KAELTE.bonus;
-    if (this.wandle) w = this.wandle(g, w, kopf || kern);   // Infinity: marks and laws (infinity_wunder.js)
+    { const w0 = w; if (this.wandle) w = this.wandle(g, w, kopf || kern); this.fernF = (this.mehr || 1) * (w0 > 0 ? w / w0 : 1); }   // Infinity: marks and laws (infinity_wunder.js); fernF: what this player's cards made of the hit (online)
     if (g.boss) { w = g.boss.treffer(w, kern, wucht, teil); if (w <= 0) { g.getroffen = 0.06; return; } }
     g.ruhe = 0;
     // Schild fängt zuerst
@@ -216,8 +216,10 @@ export class Schlacht {
   // burning ground (Funke's grenade, flamethrower): round patches; robots inside catch fire
   // own people who stood in peace turn on you
   feindlich() { for (const g of this.gegner) if (g.friedlich) { g.friedlich = g.fest = false; g.gemeldet = 8; } }
-  feuerfeld(x, z, r, t, dps = 0) { const f = { x, z, r, t, dps }; (this.felder || (this.felder = [])).push(f); return f; }
+  feuerfeld(x, z, r, t, dps = 0, feind = false) { const f = { x, z, r, t, dps }; if (feind) f.feind = true; (this.felder || (this.felder = [])).push(f); return f; }
   // feind: fire a robot left behind – it burns the player, not the robots
+  // a shot that did not come out of _feuer: the partner has to see it too
+  schiesse(ku) { this.geschosse.push(ku); if (this.neuGeschosse) this.neuGeschosse.push({ s: ku, nr: -1 }); return ku; }
   imFeuer(x, z) { return !!this.felder && this.felder.some((f) => Math.hypot(x - f.x, z - f.z) < f.r); }
   // pressure blast: drive a patch forward along (nx, nz) by 'weit' metres
   schiebeFeuer(f, nx, nz, weit) { f.x += nx * weit; f.z += nz * weit; f.t = Math.max(f.t, 2); }
@@ -296,7 +298,7 @@ export class Schlacht {
       dx += px * sd * q; dz += pz * sd * q; dy += 0.5;
     }
     const n = Math.hypot(dx, dy, dz) || 1;
-    const ku = { x, y, z, vx: dx / n * tempo, vy: dy / n * tempo, vz: dz / n * tempo, schaden: schaden * this.staerke * (g.a.aegis ? this.mass : 1), rest: art === 'rakete' ? 6 : 3, art: art || 'bolzen', ziel: falsch || (sp.partner ? sp : null) };
+    const ku = { x, y, z, vx: dx / n * tempo, vy: dy / n * tempo, vz: dz / n * tempo, schaden: schaden * this.staerke * (g.a.aegis ? sp.partner && sp.mass || this.mass : 1), rest: art === 'rakete' ? 6 : 3, art: art || 'bolzen', ziel: falsch || (sp.partner ? sp : null) };
     this.geschosse.push(ku);
     if (g.marken && this.nachSchuss) this.nachSchuss(g, ku);
     if (this.neuGeschosse) this.neuGeschosse.push({ s: ku, nr: g.nr });
@@ -697,7 +699,7 @@ export class Schlacht {
     }
 
     // --- Geschosse (co-op: they hit either player)
-    this.fliegen(dt, this.partner && !this.partner.tot ? [held, this.partner] : [held], extra);
+    this.fliegen(dt, this.partner && !this.partner.tot && !this.partner.selbst ? [held, this.partner] : [held], extra);   // selbst: the online partner works out the shots on its own screen, with its own shields and walls
     return e;
   }
 
