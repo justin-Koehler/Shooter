@@ -7,6 +7,7 @@ export class Blaster {
     this.ladezeit = 1.35;
     this.warte = 0;         // Zeit bis zum nächsten Schuss
     this.rest = 0;          // verbleibende Ladezeit
+    this.streuF = 1;        // spread factor (Infinity cards)
     this.streuung = 0;      // Halbwinkel in Bogenmaß
   }
 
@@ -26,7 +27,7 @@ export class Blaster {
     while (abzug && this.warte <= 0 && this.magazin > 0 && n < 2) {
       n++; this.magazin--;
       this.warte += this.takt;
-      this.streuung = Math.min(0.032, this.streuung + 0.0075);
+      this.streuung = Math.min(0.032 * this.streuF, this.streuung + 0.0075 * this.streuF);
     }
     if (this.magazin === 0) this.rest = this.ladezeit;
     return n;

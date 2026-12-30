@@ -30,10 +30,13 @@ import { Eingabe } from './eingabe.js';
 import { Spieler } from './spieler.js';
 import { STUFEN, startStufe, regle, neuerRegler } from './stufen.js';
 import { PlatzLauf, PlatzGast } from './platzlauf.js';
+import { InfinityLauf, SPEICHER as INFINITY_SPEICHER } from './infinityspiel.js';
+import { leseSeed, liesRekord as liesInfinity } from './infinity.js';
+import { merkeBasis, wendeKarten } from './infinity_karten.js';
 import { finisherZiel, angeschlagen, finisherSpruch, FINISHER } from './finisher.js';
 import { Axt, AXT, gross, geblockt } from './axt.js';
 import { sterne as sterneVon, sternText } from './sterne.js';
-import { BAEUME, lies as liesSkill, missionGeschafft, platzWelle as platzPunkte, naechste as naechsterSkill, kaufe as kaufeSkill, wende as wendeSkill } from './fertigkeiten.js';
+import { BAEUME, lies as liesSkill, missionGeschafft, platzWelle as platzPunkte, naechste as naechsterSkill, kaufe as kaufeSkill, wende as wendeSkillRoh } from './fertigkeiten.js';
 import { BLITZ as BLITZ_WERTE } from './helden.js';
 import { Wetter } from './wetter.js';
 import { Luft } from './luft.js';
@@ -399,6 +402,15 @@ async function start() {
   // skill tree (fertigkeiten.js): points from missions, side goals and plaza waves, spent in the Station 9 workshop
   let skill = liesSkill(merk.hol('fertigkeiten'));
   const skillTabellen = { funke: FUNKE, faust: FAUST, blitz: BLITZ_WERTE, axt: AXT };
+  // permanent skills first, then the cards of the running Infinity run on top (they never reach the save)
+  let infBoni = null, infBasis = null;
+  const infWende = () => { if (infBoni) wendeKarten(infBoni, { FUNKE, AXT, blaster, spieler }, infBasis); };
+  const wendeSkill = (st, T) => { wendeSkillRoh(st, T); infWende(); };
+  const infAnwenden = (b) => {
+    if (b && !infBasis) infBasis = merkeBasis({ blaster, spieler });
+    if (!b && infBasis) { Object.assign(blaster, infBasis.blaster); Object.assign(spieler, infBasis.spieler); infBasis = null; }
+    infBoni = b; wendeSkill(skill, skillTabellen);
+  };
   wendeSkill(skill, skillTabellen);
   const skillFrei = () => ({ wendt: merk.hol('frei_wendt') === '1', zweit: merk.hol('frei_zweit') === '1' || kampagneStand() > MISSIONEN.findIndex((m) => m.id === 'wache9') });
   // 29 Dec (Justin: "mach den workshop raus"): no menu any more – upgrades unlock by themselves as the campaign goes on
@@ -622,8 +634,17 @@ async function start() {
     skillPunkt: (w) => skillPunkt(platzPunkte(skill, w), `plaza wave ${w}`), marke: (m) => { lauf.marke = m; }, gerettet: () => lauf.gerettet || 0 }, mehr);   // menue is a getter: it is made further down
   // the wave mode's big moments get the shared game feel (shake, kick, sounds)
   const platzFx = { welle: [0.35, 'ziel'], geschafft: [0.5, 'ziel'], combo: [0.12, null], kraft: [0.25, null], bake: [0.6, null] };
-  const platz = new PlatzLauf(platzD({ fern: (m) => { if (koop.wirt()) netz.sende('pl', m); },
+  const plaza = new PlatzLauf(platzD({ fern: (m) => { if (koop.wirt()) netz.sende('pl', m); },
     gefuehl: (art) => { const f = platzFx[art]; if (!f) return; gefuehl.beben(f[0]); gefuehl.kick(f[0]); if (f[1]) gefuehl.ton(f[1]); } }));
+  // Infinity (infinityspiel.js): one player, Funke
+  const infinity = new InfinityLauf(platzD({ gefuehl: plaza.d.gefuehl, brenner, anwenden: infAnwenden,
+    marke: (m) => { lauf.marke = m; const L = gefecht.bild.marken; L.length = 0; if (m) L.push({ x: m[0], z: m[1] }); },   // with the light column
+    zone: (x, z, r, drin) => heldenbild.ring(x, z, r, drin ? [0.3, 1, 0.55] : [1, 0.75, 0.2], 1.1, 0.1),
+    mitAxt: () => waffe === 'axt', zeit: (n) => setzeZeit(url.get('zeit') || n),
+    seed: () => leseSeed(url.get('seed'), Date.now()), wahlMenue: (...a) => menue.wahl(...a), knall: (x, y, z, K) => flaschenKnallt(x, y, z, K),
+    frei: (a, b) => { const l = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) || 1, t = raum.strahl(a.x, a.y, a.z, (b.x - a.x) / l, (b.y - a.y) / l, (b.z - a.z) / l, l); return !t || t.t > l - 0.1; },
+    spur: (a, b) => schuss.feuer(new THREE.Vector3(a.x, a.y, a.z), new THREE.Vector3(b.x, b.y, b.z), null, null, 1) }));
+  let platz = plaza;   // the run that is on: plaza waves or Infinity
   const platzGast = new PlatzGast(platzD({ sende: (m) => { if (koop.gast()) netz.sende('pl', m); } }));
   netz.an('pl', (m) => { if (koop.wirt() && lauf.platz) platz.vomGast(m); else if (lauf.art === 'mit') platzGast.nachricht(m); });
 
@@ -632,20 +653,24 @@ async function start() {
     menue.haupt({
       kampagne: st === 0 ? `${KAPITEL.length > 1 ? KAPITEL.length + ' chapters' : 'Chapter 1 · ' + KAPITEL[0]}, ${MISSIONEN.length} missions: Funke against the Steel Legion` : st >= MISSIONEN.length ? 'Completed – replay missions' : `Continue with mission ${st + 1}: ${MISSIONEN[st].titel}`,
       wellen: bw ? `Best: wave ${bw} · ${bp.toLocaleString('en-US')} points` : 'Hold the city as long as you can',
+      infinity: (() => { const r = liesInfinity(merk.hol(INFINITY_SPEICHER)); return r.ebene ? `Best: level ${r.ebene} · ${r.punkte.toLocaleString('en-US')} points` : '30 cards, a boss every fifth level, get out in time'; })(),
       platz: (() => { const w = parseInt(merk.hol('platzRekord') || '0', 10) || 0, p = parseInt(merk.hol('platzPunkte') || '0', 10) || 0; return w ? `Best: wave ${w}${p ? ` · ${p.toLocaleString('en-US')} points` : ''}` : 'Wave after wave, each one harder'; })(),
     });
   };
   const einstellInfo = () => menue.einstellungen({ wackeln: spieler.wackeln, stufe: spiel.stufe, schwer: spiel.schwer, empf: eingabe.empf, laut: klang.pegel });
 
   const beginne = (art, opt = {}) => {
+    if (art === 'infinity' && netz.offen) { anzeige.hinweis('Infinity is solo for now – leave co-op first', 3); return; }
     klang.start(); stimme.lade(); stimme.still(); platz.weg(); platzGast.weg();
+    platz = art === 'infinity' ? infinity : plaza;
+    if (art === 'infinity' && spiel.heldId !== 'funke') waehleHeld('funke');   // the cards are Funke's
     if (fokus && art === 'kampagne' && spiel.heldId !== FOKUS.held) waehleHeld(FOKUS.held);   // the focus chapter is Funke's story
     if (gefecht.fern && art !== 'mit') gefecht.gastEnde();
     gefecht.raeume(); ereignisse.leeren(); held.neu(); brenner.neu(); flaschen.leeren(); gefecht.schlacht.felder = []; klang.flammen(false); glut.neu(); leitung.neu(); vollesMagazin(); klang.musik(0); musik.beginne(); gefecht.bossPlan = null; stelleDinge(); zahlen.leeren(); schlacht.zahlen.length = 0;
     faeuste.neu(); blitzK.neu(); volta.neu(); heldenbild.stab(null); heldenbild.wolke(null); heldenbild.kettenblitz(null); kraefte.neu();
     spiel.schirme = 'an'; if (W.schirme) W.schirme('an');
     Object.assign(lauf, { art, pause: false, tot: 0, marke: null, siegUhr: 0, kampagne: null, wellen: null, platz: null, punkte: 0, roboter: 0, waffen: 'alle' });
-    gefecht.bild.marken.length = 0; leit.aus(); platzAn(art === 'platz' || (art === 'mit' && opt.art === 'platz'));
+    gefecht.bild.marken.length = 0; leit.aus(); platzAn(art === 'platz' || art === 'infinity' || (art === 'mit' && opt.art === 'platz'));
     Object.assign(spieler, { gesperrt: false, auge: 1.66, flug: false, flugErlaubt: art === 'frei', nick: 0.02, beben: 0 });
     verkehr.fuellen();
     if (!url.get('wetter')) { wetter.erzwinge('trocken'); wetter.rest = 50 + Math.random() * 120; }
@@ -660,13 +685,13 @@ async function start() {
       verkehr.raeumen = true;
       setzeZeit(url.get('zeit') || 'abend');
       anzeige.ziel('Hold the city as long as you can');
-    } else if (art === 'platz') {
+    } else if (art === 'platz' || art === 'infinity') {
       // Bibel, Spielgefühl: der Test auf dem leeren Platz – laufen, schießen, ein einzelner Läufer, immer wieder
       if (!startOrt()) spieler.setzeOrt(0, 10, 0);
       lauf.platz = platz.beginne(opt.welle || 0);
       verkehr.raeumen = true;
       setzeZeit(url.get('zeit') || 'abend');
-      anzeige.ziel('Plaza waves – use the cover and the high point. Every wave is harder.');
+      anzeige.ziel(art === 'infinity' ? 'One task per level, one card after it. A boss every fifth level opens the way out.' : 'Plaza waves – use the cover and the high point. Every wave is harder.');
     } else if (art === 'mit') {
       // co-op guest: the host runs the world; start next to Funke
       if (spiel.heldId !== 'volta') waehleHeld('volta');
@@ -747,6 +772,8 @@ async function start() {
     else if (a === 'wellen') beginne('wellen');
     else if (a === 'gabe') { if (lauf.art === 'mit') platzGast.nimm(w); else platz.nimm(w); pause(false); }
     else if (a === 'platz') { if (!lichthafen) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('modus', 'platz'); location.href = u.href; return; } beginne('platz'); }
+    else if (a === 'infinity') { if (!lichthafen) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('modus', 'infinity'); location.href = u.href; return; } beginne('infinity'); }
+    else if (a === 'inf') { if (!infinity.antwort(w)) pause(false); }
     else if (a === 'frei') beginne('frei');
     else if (a === 'zusammen') { if (!lichthafen) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('seite', 'zusammen'); location.href = u.href; return; } koop.zeige(); }
     else if (a === 'wirt') koop.oeffne();
@@ -809,7 +836,7 @@ async function start() {
   let munAlt = -1, bildNr = 0, ladAlt = false;
   const waffeFeld = $('waffe');
   spiel.sendung = sendung; spiel.musik = musik; spiel.stimme = stimme; spiel.kraefte = kraefte;
-  spiel.platz = platz; spiel.beginne = beginne; spiel.waehleHeld = waehleHeld; spiel.stimme = stimme; spiel.ereignisse = ereignisse; spiel.zumMenue = zumMenue; spiel.pause = pause; spiel.menue = menue;
+  spiel.platz = plaza; spiel.infinity = infinity; spiel.beginne = beginne; spiel.waehleHeld = waehleHeld; spiel.stimme = stimme; spiel.ereignisse = ereignisse; spiel.zumMenue = zumMenue; spiel.pause = pause; spiel.menue = menue;
   if (url.get('auto')) {
     beginne(url.get('modus') || 'frei', { mission: parseInt(url.get('mission') || '0', 10) || 0, welle: parseInt(url.get('welle') || '0', 10) || 0 });
     for (const k of ['x', 'y', 'z']) if (url.get(k)) spieler.k[k] = parseFloat(url.get(k));
@@ -819,7 +846,7 @@ async function start() {
   } else {
     zumMenue();
     if (url.get('seite') === 'kampagne') { menue.kampagne(MISSIONEN, KAPITEL, kampagneStand()); menue.zeige('kampagne'); }
-    if (url.get('modus') === 'platz' && lichthafen) beginne('platz', { welle: parseInt(url.get('welle') || '0', 10) || 0 });
+    if (['platz', 'infinity'].includes(url.get('modus')) && lichthafen) beginne(url.get('modus'), { welle: parseInt(url.get('welle') || '0', 10) || 0 });
     if (url.get('seite') === 'zusammen') koop.zeige();
     if (url.get('beitreten')) { if (!lichthafen) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); location.href = u.href; return; } $('z-eingabe').value = url.get('beitreten'); koop.tritt(url.get('beitreten')); }
   }
@@ -1186,6 +1213,7 @@ async function start() {
   const flaschenKnallt = (x, y, z, K) => {
     const k = spieler.k, w = Math.hypot(x - k.x, z - k.z);
     const t = gefecht.wucht(x, y + 0.4, z, K.radius, K.schaden, K.stoss, 3);
+    if (lauf.platz && platz.tankKnall) platz.tankKnall(x, y, z, K);
     if (koop.wirt() && lauf.art !== 'menue') netz.sende('fk', { x, y, z, r: K.radius, f: K.f });
     gefecht.bild.explosion(x, y + 0.5, z, 0.8 + K.radius / 4);
     // Overwatch-sized blast (player, 10 Dec): a big drawn fireball growing with the rifle's heat, a dark smoke cloud that hangs on
@@ -1412,7 +1440,7 @@ async function start() {
       _r.set(1, 0, 0).applyQuaternion(kamera.quaternion); _u.set(0, 1, 0).applyQuaternion(kamera.quaternion);
       const w = Math.random() * 6.283, a = Math.sqrt(Math.random()) * blaster.streuung;
       _d.addScaledVector(_r, Math.cos(w) * a).addScaledVector(_u, Math.sin(w) * a).normalize();
-      const fall = kraefte.funkeSchaden(), sf = schussFaktor(blaster.magazin + n - k);   // Bibel: der letzte Schuss trifft härter
+      const fall = kraefte.funkeSchaden(), sf = schussFaktor(blaster.magazin + n - k) * (lauf.platz && platz.schussF ? platz.schussF(blaster.magazin + n - k) : 1);   // Bibel: der letzte Schuss trifft härter
       const fl = flaschen.liste.length ? flaschen.strahl(kamera.position, _d) : null;
       const z = gefecht.feuer(_o.copy(kamera.position), _d, (w, t) => fall(w, t) * sf);
       // the round hits Funke's pressure tank first: it blows up, as big as the rifle is hot
@@ -1427,6 +1455,7 @@ async function start() {
         schuss.funkenWurf(z.punkt, z.normale || { x: 0, y: 1, z: 0 }, voll ? 14 : 7, [1.0, 0.75, 0.35], voll ? 9 : 6);
         spieler.beben = Math.min(1.2, spieler.beben + (voll ? 0.07 : 0.035)); if (voll) haltBild = Math.max(haltBild, 0.018);
         brenner.treffer();   // overheat: every hit in a row glows hotter
+        if (lauf.platz && platz.gewehrTreffer) platz.gewehrTreffer(z.robot.g, z.punkt, voll, fall(z.punkt.distanceTo(kamera.position)) * sf, blaster.magazin);
       }
       else if (z.schiff) { anzeige.treffer(false, z.tot); klang.marker(z.tot); }
       else if (z.ding) { anzeige.treffer(false, false); klang.marker(false); }

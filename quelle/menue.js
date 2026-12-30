@@ -67,6 +67,7 @@ export class Menue {
     $('i-kampagne').textContent = d.kampagne;
     $('i-wellen').textContent = d.wellen;
     if (d.platz) $('i-platz').textContent = d.platz;
+    if (d.infinity) $('i-infinity').textContent = d.infinity;
   }
 
   // Liste aller Aufträge, nach Kapiteln; stand = so viele sind geschafft
@@ -134,15 +135,30 @@ export class Menue {
 
   pause(mitAbbrechen) { $('b-abbrechen').style.display = mitAbbrechen ? '' : 'none'; }
 
+  // titel, wort: Infinity can end with 'Extracted' and counts levels
   ende(d) {
+    const wort = d.wort || 'Wave';
+    $('ende-titel').textContent = d.titel || 'Fallen'; $('z-wort').textContent = wort;
     $('z-welle').textContent = d.welle; $('z-punkte').textContent = d.punkte.toLocaleString('en-US'); $('z-roboter').textContent = d.roboter;
-    $('m-rekord').textContent = d.rekord ? 'New record!' : `Best: wave ${d.bestWelle} · ${d.bestPunkte.toLocaleString('en-US')} points`;
+    $('m-rekord').textContent = d.rekord ? 'New record!' : `Best: ${wort.toLowerCase()} ${d.bestWelle} · ${d.bestPunkte.toLocaleString('en-US')} points`;
     // plaza waves: more stats, the upgrades taken, and "Again" starts the same mode
     const mehr = d.mehr || [], el = $('z-mehr');
     el.style.display = mehr.length ? '' : 'none';
     el.replaceChildren(...mehr.map(([k, v]) => { const x = document.createElement('div'), s = document.createElement('small'), b = document.createElement('b'); s.textContent = k; b.textContent = v; x.append(s, b); return x; }));
     $('z-gaben').textContent = d.gaben && d.gaben.length ? 'Upgrades: ' + d.gaben.join(' · ') : '';
     $('b-nochmal').dataset.a = d.nochmal || 'wellen'; $('b-nochmal').style.display = d.nochmal === '' ? 'none' : '';   // '': co-op guest, the host starts again
+  }
+
+  // Infinity: cards or the way out, in the same panel as the plaza's upgrades. liste: [{ w, name, text, art?, stand?, haupt? }]
+  wahl(titel, text, liste) {
+    const p = document.createElement('p'); p.textContent = text;
+    $('gabe-titel').textContent = titel;
+    $('m-gabe').replaceChildren($('gabe-titel'), p, ...liste.map((x) => {
+      const b = document.createElement('button'); b.dataset.a = 'inf'; b.dataset.w = x.w; if (x.haupt) b.className = 'haupt';
+      const teil = (tag, t, kl) => { if (!t) return; const n = document.createElement(tag); n.textContent = t; if (kl) n.className = kl; b.append(n); };
+      teil('small', [x.art, x.stand].filter(Boolean).join(' · '), 'art'); teil('b', x.name); teil('small', x.text);
+      return b;
+    }));
   }
 
   // between plaza waves: three upgrades to choose from

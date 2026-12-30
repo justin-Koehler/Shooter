@@ -52,8 +52,8 @@ export function mods(n) {
 }
 export const ELITE = { name: 'Iron Warden', leben: 3, ruestung: 2, tempo: 1.1 };
 
-export function platzWelle(n) {
-  const th = thema(n);
+// th: another theme than the plaza's own order (Infinity picks its tasks by seed)
+export function platzWelle(n, th = thema(n)) {
   let laeufer = Math.round(3 + n * 1.3), spaeher = n >= 3 ? Math.floor((n - 1) / 2) : 0;
   let brecher = n >= 4 && (n % 2 === 0 || n >= 14) ? (n >= 14 ? 2 : 1) + Math.floor(Math.max(0, n - 14) / 6) : 0;
   let krabbler = n >= 6 ? 4 + n : 0;
@@ -83,7 +83,7 @@ export function platzWelle(n) {
 // what a robot of wave w gets when it lands: life and armour scaled, a little faster for some variants; the first Breaker of an elite wave is the elite
 export function verstaerke(g, w) {
   const j = w.je[g.art] || { leben: 1, ruestung: 1, tempo: 1 }, A = w.alle || { tempo: 1, ruestung: 1 };
-  const E = w.elite && g.art === 'brecher' && !w.eliteDa ? ELITE : null;
+  const E = w.elite && g.art === 'brecher' && !w.eliteDa ? w.eliteWerte || ELITE : null;
   if (E) { w.eliteDa = true; g.elite = E.name; }
   const f = w.leben * j.leben * (E ? E.leben : 1);
   g.leben = Math.round(g.leben * f); g.max = Math.round(g.max * f);

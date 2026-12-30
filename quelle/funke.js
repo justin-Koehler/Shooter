@@ -23,8 +23,9 @@ export const FUNKE = {
   gewehr: { schaden: 14, takt: 1 / 8, magazin: 24 },
   ueberhitzen: { jeStufe: 0.06, stufen: 10, jeTreffer: 0.2, kuehlNach: 2.5, kuehl: 1 },   // 11 Dec: faster but not too fast – white heat after ~50 hits (about two magazines), vent ready after ~13   // Justin 10 Dec: heats ~40 % slower   // Justin 9 Dec: white heat must take a while – 48 hits in a row
   weissglut: { halt: 1, fallAuf: 6, reichweite: 12, kegel: 0.5, dps: 320, brand: 3 },
-  ablassen: { ab: 2.5, basis: 300, jeStufe: 180, max: 1200, abklingen: 1, reichweite: 11, kegel: 0.6, stoss: 12 },
+  ablassen: { ab: 2.5, basis: 300, jeStufe: 180, max: 1200, abklingen: 1, reichweite: 11, kegel: 0.6, stoss: 12, rest: 0 },   // rest: heat levels that stay after venting (Infinity card)
   flasche: {
+    reserve: 0,   // spare tanks on top of the first (Infinity card)
     abklingen: 8, wurf: 30, hoch: 5, schwere: 14, r: 0.55, liegt: 40,
     knall: { radius: [4.5, 12], schaden: [240, 850], stoss: [8, 18] },   // Nutzer 10 Dec: mehr Schaden
     rakete: { tempo: 36, weite: 55, schaden: 160, breite: 1.7 },
@@ -43,7 +44,7 @@ export function flaschenKnall(stufen, voll = false) {
 
 export class Brenner {
   constructor() { this.neu(); }
-  neu() { this.weiss = false; this.fehl = 0; this.stufen = 0; this.ruhe = 9; this.ablassUhr = 0; this.flaschenUhr = 0; this.halliganUhr = 0; }
+  neu() { this.weiss = false; this.fehl = 0; this.stufen = 0; this.ruhe = 9; this.ablassUhr = 0; this.flaschenUhr = 0; this.halliganUhr = 0; this.reserveWeg = 0; this.reserveUhr = 0; }
   // whole ember levels 0..10
   get stufe() { return Math.floor(this.stufen + 1e-9); }
   // damage factor of the rifle: 1.0 .. 1.5
@@ -54,6 +55,8 @@ export class Brenner {
   get flammenwerfer() { return this.weiss; }
   // a rifle hit on a robot; at full ember the rifle goes white
   treffer() { const U = FUNKE.ueberhitzen; this.stufen = Math.min(U.stufen, this.stufen + U.jeTreffer); this.ruhe = 0; if (this.stufen >= U.stufen - 1e-6 && !this.weiss) { this.weiss = true; this.fehl = 0; } }
+  // n whole heat levels at once (Infinity card)
+  waerme(n) { const U = FUNKE.ueberhitzen; this.stufen = Math.min(U.stufen, this.stufen + Math.max(0, n - U.jeTreffer)); this.treffer(); }
   // the jet of fire touched a robot: white heat holds
   flammeTrifft() { if (this.weiss) { this.fehl = 0; this.ruhe = 0; } }
   // overheated (upper half): the only time RMB works
@@ -63,6 +66,8 @@ export class Brenner {
     const U = FUNKE.ueberhitzen, W = FUNKE.weissglut;
     this.ablassUhr = Math.max(0, this.ablassUhr - dt); this.flaschenUhr = Math.max(0, this.flaschenUhr - dt);
     this.halliganUhr = Math.max(0, this.halliganUhr - dt);
+    // a used spare tank refills after the first one is back
+    if (this.reserveWeg > 0 && this.flaschenUhr <= 0 && (this.reserveUhr -= dt) <= 0) { this.reserveWeg--; this.reserveUhr = FUNKE.flasche.abklingen; }
     if (this.weiss) {
       this.fehl += dt; this.ruhe = 0;
       if (this.fehl > W.halt) { this.weiss = false; this.stufen = W.fallAuf; }
@@ -78,14 +83,16 @@ export class Brenner {
     if (this.ablassUhr > 0 || !this.ueberhitzt) return null;
     this.ablassUhr = A.abklingen;
     const stufe = this.stufe, heiss = this.stufen;
-    this.stufen = 0; this.ruhe = 9; this.weiss = false;
+    this.stufen = Math.min(heiss, A.rest); this.ruhe = A.rest ? 0 : 9; this.weiss = false;
     return { schaden: Math.min(A.max, A.basis + A.jeStufe * Math.max(0, heiss - A.ab)), reichweite: A.reichweite, kegel: A.kegel, stoss: A.stoss, stufe };
   }
   // E: throw a pressure tank – { wurf, hoch, schwere } or null while it reloads
   flasche() {
-    if (this.flaschenUhr > 0) return null;
     const F = FUNKE.flasche;
-    this.flaschenUhr = F.abklingen;
+    if (this.flaschenUhr > 0) {
+      if (this.reserveWeg >= F.reserve) return null;
+      this.reserveWeg++; this.reserveUhr = F.abklingen;
+    } else this.flaschenUhr = F.abklingen;
     return { wurf: F.wurf, hoch: F.hoch, schwere: F.schwere };
   }
   // the blast of a tank at the rifle's present heat
