@@ -1,5 +1,5 @@
 // Infinity in the real game, faster than real time: own clock, nothing drawn, a simple automaton aims and shoots.
-//   node tests/infinity_spiel.mjs [seed] [levels] [sterblich|mensch]      MODUS=platz plays the plaza waves (to compare), STADT=brooklyn the new map; prints one line per level; exit 1 on errors or when it gets stuck
+//   node tests/infinity_spiel.mjs [seed] [levels] [sterblich|mensch]      MODUS=platz plays the plaza waves (to compare), STADT=brooklyn the new map, AB=9 starts after level 9, RAUM=zug always the same room; prints one line per level; exit 1 on errors or when it gets stuck
 import { createRequire } from 'node:module';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -29,6 +29,7 @@ await s.goto(`http://localhost:${srv.address().port}/?auto=1&stufe=niedrig&stadt
 await s.waitForFunction('window.__bereit === true', null, { timeout: 240000 });
 await s.evaluate(() => { window.__uhr = performance.now(); window.__spiel.bild.zeichne = () => {}; });
 await s.waitForFunction('window.__raf !== null', null, { timeout: 60000 });
+if (process.env.RAUM) await s.evaluate((raum) => { const L = window.__spiel.infinity, b = L.beginne.bind(L), fest = () => { const R = L.P.regeln, n = R.naechste.bind(R); R.naechste = () => { if ((R.ebene + 1) % 5) R.weg = { farbe: 'blau', raum }; return n(); }; }; if (L.P) fest(); else L.beginne = (...a) => { b(...a); fest(); }; }, process.env.RAUM);
 let zuletzt = -1, still = 0, z;
 const t0 = Date.now();
 for (;;) {
@@ -52,11 +53,13 @@ for (;;) {
       let ziel = null, nd = 1e9;
       for (const g of G.schlacht.gegner) { if (g.leben <= 0) continue; const d = Math.hypot(g.k.x - k.x, g.k.z - k.z); if (d < nd) { nd = d; ziel = { x: g.k.x, y: g.k.y + g.a.h * 0.62, z: g.k.z }; } }
       if (P.bake && nd > 6) { const d = G.dinge.alle.get(P.bake); if (d) { ziel = { x: d.x, y: 1.2, z: d.z }; nd = Math.hypot(d.x - k.x, d.z - k.z); } }
+      const RR = P.raum, D = RR && (RR.kampf ? RR.kampf.magnete[0] : P.plan.aufgabe === 'belagerung' && RR.offen ? { id: RR.id, x: RR.x, z: RR.z } : null);
+      if (D && G.dinge.lebt(D.id)) { ziel = { x: D.x, y: 1.2, z: D.z }; nd = Math.hypot(D.x - k.x, D.z - k.z); }
       // walks: into the zone, closer to the target, otherwise around it (nobody stands still in a fight)
       M.seite = (i + (M.runden || 0) * 300) % 240 < 120 ? 1 : -1;
       // where the room wants you: portal, exit, zone, generator, station, nearest shard or crystal
       const R = P.raum, nah = (l) => l.filter((q) => !q.weg).sort((a, c) => Math.hypot(a.x - k.x, a.z - k.z) - Math.hypot(c.x - k.x, c.z - k.z))[0], tor = P.tore && P.tore[(P.welle * 5) % P.tore.length];
-      const ort = tor || (R && (R.tor || (R.stuecke && nah(R.stuecke)) || (R.kristalle && nah(R.kristalle)) || (R.x !== undefined && R.art !== 'falsch' ? R : null))), eng = !!(ort && ort !== R) || !!(R && P.plan.ruhig);
+      const ort = tor || (R && (R.tor || (R.stuecke && nah(R.stuecke)) || (R.kristalle && nah(R.kristalle)) || (R.x !== undefined && R.art !== 'falsch' ? R : null))), eng = !!(ort && ort !== R) || !!(R && (P.plan.ruhig || P.plan.aufgabe === 'flucht' && R.offen));
       if (P.welle !== M.w) { M.w = P.welle; if (P.laeuft && P.plan.ruhig) zeilen.push(`${P.welle} ${P.plan.name} [${P.plan.farbe}]`); }
       let geh = ort && Math.hypot(ort.x - k.x, ort.z - k.z) > (eng ? 0.5 : 6) ? ort : ziel && nd > 18 ? ziel : null;
       if (!geh && ziel) geh = { x: k.x + (ziel.z - k.z) / nd * 5 * M.seite, z: k.z - (ziel.x - k.x) / nd * 5 * M.seite };
@@ -73,7 +76,12 @@ for (;;) {
       // blocked by a wall for a second: walk sideways for a while
       if (i % 30 === 0) { if (geh && Math.hypot(k.x - (M.ax ?? 1e9), k.z - (M.az ?? 1e9)) < 1.2) { M.um = 60; M.dreh = (M.dreh || 0) + 1; } M.ax = k.x; M.az = k.z; }
       if (geh && M.um-- > 0) { const v = M.dreh % 2 ? 1 : -1, w = M.dreh % 4 < 2 ? 0.3 : -0.6, dx = geh.x - k.x, dz = geh.z - k.z, d = Math.hypot(dx, dz) || 1; geh = { x: k.x + (dz * v + dx * w) / d * 9, z: k.z + (-dx * v + dz * w) / d * 9 }; }
+      if (R && R.fern) {   // between the worlds: the wagons run along x; the rings are taken as if it could jump
+        if (R.ring) { geh = null; if (i % 60 === 59) { k.x = R.ring.x; k.z = R.ring.z; k.y = R.ring.y + 0.2; k.vy = 0; } }
+        else if (geh) geh = ziel && nd > 9 ? { x: ziel.x, z: R.z0 } : null;
+      }
       if (geh) { const dx = geh.x - k.x, dz = geh.z - k.z, d = Math.hypot(dx, dz); if (d > 1) { sp.bewegt = 1; k.vx = dx / d * 6; k.vz = dz / d * 6; k.x += dx / d * 0.16; k.z += dz / d * 0.16; } }
+      if (R && R.regel === 'axt' && nd < 5 && i % 24 === 0) for (const g of G.schlacht.gegner) if (Math.hypot(g.k.x - k.x, g.k.z - k.z) < 5) { G.schlacht.treffe(g, 115); break; }   // no rounds: stands for an axe blow
       if (i % 30 === 0) S.eingabe.einmal.add('kraft');
       if (S.brenner.stufen > 6 && nd < 9) S.eingabe.einmal.add('nachladen');
       if (S.brenner.bereit) S.eingabe.einmal.add('super');

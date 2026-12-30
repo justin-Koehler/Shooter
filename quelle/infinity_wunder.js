@@ -15,7 +15,7 @@ export const MARKEN = {
 };
 export const MAGNET = { ab: 9, f: 0.4 }, KNALL = { warn: 1.1, r: 4.5, schaden: 26 }, SCHWEBE = 8;
 // Ceilings
-export const GRENZEN = { feuer: 14, bomben: 6, nachSchuesse: 24, helfer: 4, zusatz: 40, zusatzJeS: 40, knalle: 5, knalleJeS: 4, zeitZiele: 40 };
+export const GRENZEN = { feuer: 14, bomben: 6, nachSchuesse: 24, helfer: 5, zusatz: 40, zusatzJeS: 40, knalle: 5, knalleJeS: 4, zeitZiele: 40 };
 
 // a budget: 'max' at once, refilled at 'jeS' per second
 export class Kontingent {
@@ -30,11 +30,11 @@ export class Wunder {
     this.d = d; this.r = r; this.S = d.gefecht.schlacht;
     this.feuer = []; this.bomben = []; this.spaet = []; this.helfer = []; this.zeit = new Map(); this.kennt = new Set();
     this.zusatz = new Kontingent(GRENZEN.zusatz, GRENZEN.zusatzJeS); this.knalle = new Kontingent(GRENZEN.knalle, GRENZEN.knalleJeS);
-    this.hat = () => false; this.raub = 0; this.evo = { gewehr: 0, axt: 0 }; this.raumN = 0; this.tote = 0; this.feuerUhr = 0; this.tief = 0;
+    this.hat = () => false; this.raub = 0; this.befehl = 0; this.faktor = () => 1; this.effekte = null; this.schlaege = 0; this.tote = 0; this.lahm = new Map(); this.groesster = 0; this.knallF = 1; this.feuerUhr = 0; this.tief = 0;
     this.S.wandle = (g, w, voll) => this._wandle(g, w, voll); this.S.nachSchuss = (g, ku) => this._nachSchuss(g, ku);
   }
   weg() { this.S.wandle = null; this.S.nachSchuss = null; this.raeume(); }
-  raeume() { this.feuer.length = this.bomben.length = this.spaet.length = this.helfer.length = 0; this.zeit.clear(); }
+  raeume() { this.feuer.length = this.bomben.length = this.spaet.length = this.helfer.length = 0; this.zeit.clear(); for (const [g, l] of this.lahm) g.tempoF = l.alt; this.lahm.clear(); }
 
   // --- marks
   // gives a robot n marks out of those known on this level
@@ -53,15 +53,21 @@ export class Wunder {
   _wandle(g, w, voll) {
     const d = this.d, k = d.spieler.k;
     if (this.tief) return w;   // a hit made by a mark or a law: no second round of them
+    if (g.regel) w *= g.regel();   // a boss with rules of its own (infinity_bosse.js)
     if (g.marken && g.marken.includes('magnetisch') && Math.hypot(g.k.x - k.x, g.k.z - k.z) > MAGNET.ab) w *= MAGNET.f;
-    if (this.hat('g_bewegung')) w *= 1 + 0.4 * Math.min(1, Math.hypot(d.spieler.vx || 0, d.spieler.vz || 0) / 14);
-    const q = d.mitAxt() ? 'axt' : 'gewehr';
-    if (this.hat('g_evolution')) { this.evo[q] += q === 'axt' ? 5 : 1; w *= 1 + 0.08 * Math.min(5, Math.floor(this.evo[q] / 40)); }
+    if (this.hat('g_masse')) w *= 1 + 0.6 * Math.min(1, Math.hypot(d.spieler.vx || 0, d.spieler.vz || 0) / 14);
+    w *= this.faktor(); if (w > this.groesster) this.groesster = w;
+    if (this.hat('g_zeit') && voll) this._langsam(g.k.x, g.k.z);
+    if (this.hat('g_feuer') && this.effekte && ++this.schlaege >= 10) { this.schlaege = 0; this.effekte.sonne(g.k.x, g.k.z, { dauer: 3, r: 2.4, dps: 90 }); }
     if (g.band && g.band.leben > 0) { w /= 2; const h = w / (this.S.mehr || 1); this._neben(() => this.S.treffe(g.band, h, false, false, 0.5)); }
     if (this.raub) d.held.heile(Math.min(w, g.leben) * this.raub);
-    if (this.hat('g_zeit')) { const z = this.zeit.get(g); if (z) z.w += w * 0.35; else if (this.zeit.size < GRENZEN.zeitZiele) this.zeit.set(g, { w: w * 0.35, uhr: 0.6 }); }
+    if (this.hat('g_spiegel')) { const z = this.zeit.get(g); if (z) z.w += w * 0.4; else if (this.zeit.size < GRENZEN.zeitZiele) this.zeit.set(g, { w: w * 0.4, uhr: 0.8 }); }
     if (this.hat('g_resonanz') && (g.hall = (g.hall || 0) + 1) >= 10) { g.hall = 0; if (this.spaet.length < 2 * GRENZEN.nachSchuesse) this.spaet.push({ art: 'hall', uhr: 0.05, x: g.k.x, y: g.k.y, z: g.k.z }); }
     return w;
+  }
+  // Law of Time: everybody within 7 m walks at less than half speed for 2.5 s
+  _langsam(x, z) {
+    for (const g of this.S.gegner) if (g.leben > 0 && !g.boss && Math.hypot(g.k.x - x, g.k.z - z) < 7) { const l = this.lahm.get(g); if (l) l.uhr = 2.5; else if (this.lahm.size < 40) { this.lahm.set(g, { uhr: 2.5, alt: g.tempoF }); g.tempoF = (g.tempoF || 1) * 0.4; } }
   }
   _neben(f) { this.tief++; try { f(); } finally { this.tief--; } }
 
@@ -84,9 +90,12 @@ export class Wunder {
     }
     return k;
   }
+  bombe(x, z) { if (this.bomben.length < GRENZEN.bomben) this.bomben.push({ x, z, uhr: KNALL.warn + 0.4 }); }
+  // where the reflection stands: across from the player
+  _spiegel() { const s = this.d.spieler, a = (s.gier || 0) + 1.2; return [s.k.x + Math.sin(a) * 3, s.k.y + 1.4, s.k.z + Math.cos(a) * 3]; }
   knall(x, y, z, r, schaden) {
     if (!this.knalle.nimm()) return false;
-    this._neben(() => this.d.gefecht.wucht(x, y + 0.5, z, r, schaden, 8)); this.d.knallBild(x, z, r);
+    this._neben(() => this.d.gefecht.wucht(x, y + 0.5, z, r, schaden * this.knallF, 8)); this.d.knallBild(x, z, r);
     return true;
   }
   helfe(art, x, z, dauer) {
@@ -94,11 +103,8 @@ export class Wunder {
     this.helfer.push({ art, x, y: art === 'turm' ? 1.0 : 1.5, z, uhr: dauer, takt: 0.4 });
   }
 
-  // --- a rifle round hit g (from main.js). praezise: head or core
-  gewehrTreffer(g, schaden) {
-    if (this.hat('g_raum') && ++this.raumN >= 6) { this.raumN = 0; this.streu(g.k.x, g.k.y + g.a.h * 0.6, g.k.z, 1, schaden, 40, g, 'raum', true); }
-  }
-  imSlide() { if (this.hat('g_ich')) { const k = this.d.spieler.k; this.helfe('ich', k.x, k.z, 5); } }
+  // Law of Space: a round that hit nobody comes back in through a rift behind the nearest robot
+  daneben(x, y, z, schaden) { if (this.hat('g_raum')) return this.streu(x, y, z, 1, schaden * 0.6, 60, null, 'raum', true); return 0; }
 
   // a robot fell (after its points): marks and laws that wait for it
   tot(g, ebene) {
@@ -107,14 +113,8 @@ export class Wunder {
     if (g.band && g.band.band === g) g.band.band = null;
     if (m.includes('fluechtig') && this.bomben.length < GRENZEN.bomben) this.bomben.push({ x: k.x, z: k.z, uhr: KNALL.warn });
     if (m.includes('gespalten')) for (const s of [-1, 1]) if (G.schwarmLebend() < 40) { const n = G.setze('krabbler', k.x + s * 0.8, k.z); if (n) n.marken = null; }
-    if (this.hat('g_schwere') && !g.a.schwarm) {
-      let n = 0;
-      for (const o of this.S.gegner) if (n < 6 && o !== g && o.leben > 0 && Math.hypot(o.k.x - k.x, o.k.z - k.z) < 7 && this.S.ziehe(o, k.x, k.z, 9, 1.4)) n++;
-      if (n) d.zone(k.x, k.z, 5, [0.6, 0.3, 1.2]);
-    }
-    if (this.hat('g_kontrolle') && !g.a.schwarm && ++this.tote % 8 === 0) this.helfe('geist', k.x, k.z, 10);
-    if (this.hat('g_bau') && (m.length || g.elite)) this.helfe('turm', k.x, k.z, 14);
-    if (this.hat('g_halt') && Math.hypot(k.x - d.spieler.k.x, k.z - d.spieler.k.z) < 8) d.held.panzer = Math.min(d.held.panzerMax || 0, (d.held.panzer || 0) + 15);
+    if (this.hat('g_leere') && !g.a.schwarm && this.effekte) { this.effekte.feld(k.x, k.z); d.zone(k.x, k.z, 5, [0.6, 0.3, 1.2]); }
+    if (this.befehl && !g.a.schwarm && ++this.tote % 8 === 0) this.helfe('geist', k.x, k.z, 12);
   }
 
   schritt(dt) {
@@ -148,11 +148,12 @@ export class Wunder {
       this.spaet.splice(i, 1);
       if (s.art === 'schuss') S.geschosse.push(s.ku); else this.knall(s.x, s.y, s.z, 4.5, 60);
     }
-    for (const [g, z] of this.zeit) if ((z.uhr -= dt) <= 0) { this.zeit.delete(g); if (g.leben > 0) this._neben(() => S.treffe(g, z.w / (S.mehr || 1), false, false, 0.2)); }
+    for (const [g, z] of this.zeit) if ((z.uhr -= dt) <= 0) { this.zeit.delete(g); if (g.leben > 0) { this._neben(() => S.treffe(g, z.w / (S.mehr || 1), false, false, 0.2)); d.strahl(...this._spiegel(), g, 'ich'); } }
+    for (const [g, l] of this.lahm) if ((l.uhr -= dt) <= 0 || g.leben <= 0) { this.lahm.delete(g); g.tempoF = l.alt; }
     for (let i = this.helfer.length - 1; i >= 0; i--) {
       const h = this.helfer[i]; if ((h.uhr -= dt) <= 0) { this.helfer.splice(i, 1); continue; }
-      if (h.art === 'geist') { const l = Math.hypot(p.x - h.x, p.z - h.z); if (l > 4) { h.x += (p.x - h.x) / l * 6 * dt; h.z += (p.z - h.z) / l * 6 * dt; } }
-      if ((h.takt -= dt) <= 0) { h.takt = h.art === 'ich' ? 0.2 : 0.4; this.streu(h.x, h.y, h.z, 1, h.art === 'turm' ? 22 : 16, 24, null, h.art); }
+      if (h.art !== 'turmfest') { const l = Math.hypot(p.x - h.x, p.z - h.z); if (l > 4) { h.x += (p.x - h.x) / l * 6 * dt; h.z += (p.z - h.z) / l * 6 * dt; } }
+      if ((h.takt -= dt) <= 0) { h.takt = 0.4; this.streu(h.x, h.y, h.z, 1, (h.art === 'turm' ? 22 : 16) * this.faktor(), 24, null, h.art); }
     }
   }
 }

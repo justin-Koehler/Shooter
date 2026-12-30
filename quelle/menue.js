@@ -166,15 +166,17 @@ export class Menue {
 
   // Infinity: cards or the way out, in the same panel as the plaza's upgrades. liste: [{ w, name, text, art?, stand?, haupt?, rang?: { farbe },
   //   bild?: SVG of our own, werte?: [{ name, alt, neu }], bund?: [{ mit, text }], bruch?: rarity 4 or 5 (the card breaks) }]; habe: [{ bild, farbe, n, name }] the build so far
-  wahl(titel, text, liste, habe = []) {
+  wahl(titel, text, liste, habe = [], breit = false) {
     const p = document.createElement('p'); p.textContent = text;
     $('gabe-titel').textContent = titel;
-    $('m-gabe').style.setProperty('--spalten', liste.length > 4 ? 3 : Math.max(2, liste.length));
+    $('m-gabe').style.setProperty('--spalten', liste.length > 9 ? 5 : liste.length > 6 ? 4 : liste.length > 4 ? 3 : Math.max(2, liste.length)); $('m-gabe').classList.toggle('dicht', liste.length > 6);
     $('m-gabe').replaceChildren($('gabe-titel'), p, ...liste.map((x) => {
-      const b = document.createElement('button'); b.dataset.a = 'inf'; if (x.bruch) b.dataset.bruch = x.bruch; b.dataset.w = x.w; if (x.haupt) b.className = 'haupt'; if (x.rang) { b.classList.add('rang'); b.style.setProperty('--rang', x.rang.farbe); }
+      const b = document.createElement('button'); b.dataset.a = 'inf'; if (x.bruch) b.dataset.bruch = x.bruch; b.dataset.w = x.w; if (x.haupt) b.className = 'haupt'; if (x.rang) { b.classList.add('rang'); b.style.setProperty('--rang', x.rang.farbe); if (x.seltenheit) b.classList.add('r-' + x.seltenheit); }
       const teil = (tag, t, kl) => { if (!t) return; const n = document.createElement(tag); n.textContent = t; if (kl) n.className = kl; b.append(n); };
+      if (x.kunst) { const i = document.createElement('span'); i.className = 'kunst'; i.innerHTML = x.kunst; b.append(i); b.classList.add('mit-kunst'); }
       if (x.bild) { const i = document.createElement('span'); i.className = 'bild'; i.innerHTML = x.bild; b.append(i); }
-      teil('small', x.art, 'art'); teil('b', x.name); teil('small', x.text);
+      teil('small', x.art, 'art'); teil('b', x.name); teil('small', x.text); teil('small', x.preis, 'fluchpreis');
+        if (x.fusion) teil('small', `FUSION with ${x.fusion.mit}: ${x.fusion.name}`, 'fusion');
       for (const w of x.werte || []) { const n = document.createElement('small'), a = document.createElement('i'), e = document.createElement('em'); n.className = 'wert'; a.textContent = `${w.name} ${w.alt} → `; e.textContent = w.neu; n.append(a, e); b.append(n); }
       for (const w of (x.bund || []).slice(0, 2)) teil('small', `+ ${w.mit}: ${w.text}`, 'bund');
       teil('small', x.stand, 'stapel');

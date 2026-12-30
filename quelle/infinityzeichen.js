@@ -34,10 +34,24 @@ const T = {
   blut: f('M12 2q7 9 7 13a7 7 0 0 1-14 0q0-4 7-13z') + '<path d="M12 11v7M8.500 14.500h7" stroke="#10131b" stroke-width="2.200" fill="none"/>',
   kette: l('M10 14l4-4', 2.4) + l('M11 7l2-2a4.200 4.200 0 0 1 6 6l-2 2M13 17l-2 2a4.200 4.200 0 0 1-6-6l2-2', 2.6),
   beute: f('M4 10h16v10H4z') + l('M4 10l3-5h10l3 5', 2.2) + '<path d="M12 12v6M9 15h6" stroke="#10131b" stroke-width="2.200" fill="none"/>',
+  flipper: l('M3 3v18M21 3v18', 2.6) + l('M3 6l18 4L3 14l12 5', 1.8) + c(17, 19, 2.8),
+  physik: l('M3 21L12 5', 2.2) + '<path d="M12 5q7 0 8 10" fill="none" stroke="currentColor" stroke-width="2.200" stroke-dasharray="3 2.500"/>' + c(20, 18, 3) + l('M9 2h6', 2.6),
+  patrone: patrone(6, 7) + l('M11 5a8 8 0 1 1 1 14', 2.4) + f('M13 1l-5 4 5 4z'),
+  schmelzpunkt: f('M2 7h11v5H9l-2 7H4l1-7H2z') + f('M14 9q5-7 8-6-3 4 0 6 1 5-8 3z') + l('M14 17q4 3 8 0', 1.8),
+  hoellenhund: f('M4 9l-1-7 5 4h8l5-4-1 7 1 5-5 7H8l-5-7z') + '<path d="M8 11l3 1.500M16 11l-3 1.500M9 17l1.500-1.500L12 17l1.500-1.500L15 17" stroke="#10131b" stroke-width="1.800" fill="none"/>',
+  feuersturm: c(12, 12, 2.600) + [0, 120, 240].map((w) => `<g transform="rotate(${w} 12 12)">${l('M12 1.500v6', 2)}${f('M12 1.500q6-1 7 3l-7 2z')}</g>`).join('') + l('M3.500 9a9.500 9.500 0 0 0 3 10M20.500 9a9.500 9.500 0 0 1-3 10', 1.400),
+  walkuere: f('M9 6q9-4 13 4l-7 4q-1-5-6-8z') + l('M14 10L8 20', 2.600) + l('M2 6q3-3 6-3M1 11q3-3 6-3M2 16q2-2 5-3', 1.800),
+  feuerwehr: f('M3 13a9 9 0 0 1 18 0zM1 13h22v3H1z') + '<path d="M10 4h4v8h-4z" fill="#10131b"/>' + l('M4 21l2-3 2 3 2-3 2 3 2-3 2 3 2-3 2 3', 1.800),
+  befehl: f('M4 2h16v20H4z') + '<path d="M8 7h8M8 11h8M8 15h4" stroke="#10131b" stroke-width="1.800"/><circle cx="16" cy="17" r="2.600" fill="#c4122f"/>',
+  x_labyrinth: l('M2 2h20v20H2V8h14v8H8v-3', 2.200) + c(8, 12.500, 2.600), x_sonne: c(12, 12, 5) + l('M12 1v4M12 19v4M1 12h4M19 12h4M4 4l3 3M17 17l3 3M20 4l-3 3M4 20l3-3', 2.400), x_bumerang: f('M3 3q12-2 18 18l-4 1Q14 8 3 7z') + l('M3 12a9 9 0 0 0 9 9', 1.800) + f('M1 14l2-5 4 4z'),
+  f_glas: l('M3 14h9l7-8 2 2-7 9H3z', 2) + l('M8 14l2 3M13 11l3 2M16 8l1 4', 1.300), f_adrenalin: l('M1 13h5l3-9 5 16 3-9 2 2h4', 2.400), f_blut: f('M12 1q6 8 6 12a6 6 0 0 1-12 0q0-4 6-12z') + l('M3 22h18', 2.200), f_atem: f('M12 2a8 8 0 0 0-5 14v4h10v-4A8 8 0 0 0 12 2z') + '<circle cx="9" cy="11" r="2" fill="#10131b"/><circle cx="15" cy="11" r="2" fill="#10131b"/>',
+  f_kamikaze: c(11, 14, 7.500) + l('M16 8l3-4', 2.400) + l('M20 1v3M23 4h-3M22 7l-2-2', 1.600), f_gier: c(9, 9, 6) + c(15, 15, 6, false, 2.200) + '<path d="M9 5.500v7M6.500 9h5" stroke="#10131b" stroke-width="1.800"/>', f_zufall: f('M3 3h18v18H3z') + '<g fill="#10131b"><circle cx="8" cy="8" r="1.800"/><circle cx="16" cy="16" r="1.800"/><circle cx="12" cy="12" r="1.800"/><circle cx="16" cy="8" r="1.800"/><circle cx="8" cy="16" r="1.800"/></g>',
   // laws: always inside a broken ring
-  g_zeit: l('M7 6h10l-5 6 5 6H7l5-6z', 2.2), g_raum: l('M7 9l5-3 5 3v6l-5 3-5-3zM12 12v6M7 9l5 3 5-3', 1.8), g_schwere: c(12, 12, 3.200) + l('M12 5v2M12 17v2M5 12h2M17 12h2', 2.2),
-  g_evolution: l('M6 16l4-4 3 2 5-6', 2.4) + f('M19 6v5l-5-3z'), g_bewegung: l('M6 9h7M5 12h9M6 15h7') + f('M14 8l5 4-5 4z'), g_kontrolle: c(12, 9, 2.800) + f('M6.500 18q1-5 5.500-5t5.500 5z'),
-  g_bau: f('M8 9h8v6H8z') + l('M12 15v3M5 12h3'), g_ich: c(9.500, 10, 2.200) + c(15, 10, 2.200, false, 1.600) + l('M6 17q.5-4 3.500-4t3.500 4M13 14q4-1.500 5 3', 1.800), g_resonanz: c(12, 12, 1.800) + c(12, 12, 4.300, false, 1.600) + l('M12 5.200v0M18.800 12v0M5.200 12v0M12 18.800v0', 2.400), g_halt: f('M12 6l5 2v4c0 3-2 5-5 6-3-1-5-3-5-6V8z'),
+  g_zeit: l('M7 6h10l-5 6 5 6H7l5-6z', 2.200), g_raum: l('M7 9l5-3 5 3v6l-5 3-5-3zM12 12v6M7 9l5 3 5-3', 1.800), g_masse: l('M6 9h7M5 12h9M6 15h7') + f('M14 8l5 4-5 4z'), g_leere: c(12, 12, 3.200) + l('M12 5v2M12 17v2M5 12h2M17 12h2', 2.200),
+  g_resonanz: c(12, 12, 1.800) + c(12, 12, 4.300, false, 1.600) + c(12, 12, 6.800, false, 1.200), g_feuer: `<g transform="translate(4.500 4.500) scale(.62)">${f(flamme)}</g>`, g_leben: l('M7 14a5.500 5.500 0 1 1 5 3.500', 2.200) + f('M7 18l-2-5 5 1z') + l('M12 9v5M9.500 11.500h5', 1.800),
+  g_spiegel: l('M12 5v14', 1.400) + f('M10 8v8l-5-4z') + l('M14 8v8l5-4z', 1.600), g_chaos: l('M7 7l10 10M17 7L7 17M12 5.500v13M5.500 12h13', 1.800) + c(12, 12, 2.400), g_ewig: l('M12 12c-2-2.600-3-3.200-4.200-3.200a3.200 3.200 0 0 0 0 6.400c1.200 0 2.200-.6 4.200-3.200s3-3.200 4.200-3.200a3.200 3.200 0 0 1 0 6.400c-1.200 0-2.200-.6-4.200-3.200z', 2.200),
+  h_verkauf: c(12, 12, 9, false, 2) + l('M12 6v12M8 14l4 4 4-4', 2.400), h_besser: l('M12 21V4M5 11l7-7 7 7', 3), h_fusion: l('M4 3q0 8 8 9 8-1 8-9M12 12v9', 2.800) + c(12, 12, 3), h_fluch: f('M12 2l8 3v6c0 5-3 8.500-8 11-5-2.500-8-6-8-11V5z') + '<path d="M8 8l8 8M16 8l-8 8" stroke="#10131b" stroke-width="2.200"/>', h_wuerfel: l('M4 12a8 8 0 0 1 14-5M20 12a8 8 0 0 1-14 5', 2.600) + f('M19 2v7h-7zM5 22v-7h7z'),
+  h_halten: f('M6 2h12v20l-6-5-6 5z'), h_artefakt: f('M12 2l7 6-3 13H8L5 8z') + '<path d="M9.500 9a2.500 2.500 0 1 1 3.500 2.300q-1 .5-1 2M12 16.500v.5" stroke="#10131b" stroke-width="1.800" fill="none"/>', h_wink: c(12, 9, 6, false, 2.200) + l('M9 18h6M10 21.500h4M12 12V8', 2.200), h_turm: f('M4 8h11v6H4z') + l('M15 11h7M9 14l-4 8M9 14l5 8', 2.400),
   o_leben: f('M12 3q6 8 6 12a6 6 0 0 1-12 0q0-4 6-12z') + l('M4 20L20 4', 2.4), o_ulti: f(flamme) + l('M3 21L21 3', 2.4), o_flasche: tank + l('M3 21L21 3', 2.4), o_panzer: f('M7 3l5 3 5-3 5 5-3 3v10H5V11L2 8z') + l('M3 22L21 2', 2.400),
   h_heil: l('M12 4v16M4 12h16', 5), h_leben: f('M12 21C4 15 2 11 3 7.500 4.500 3 10 3 12 7c2-4 7.500-4 9 .5 1 3.500-1 7.500-9 13.500z'), h_wahl: l('M3 6h5v12H3zM10 6h5v12h-5zM19.500 9v6M16.500 12h6', 2),
 };
@@ -65,4 +79,16 @@ export function zerbrich(karte, { goettlich = false, farbe = '#ffc857', name = '
     const n = document.createElement('b'); n.textContent = name; H.append(n); n.animate([{ opacity: 0, transform: ruhig ? 'none' : 'scale(1.5) skewX(-8deg)' }, { opacity: 1, transform: ruhig ? 'none' : 'scale(1) skewX(-8deg)', offset: 0.2 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 1500, fill: 'both' });
   }
   setTimeout(() => H.remove(), goettlich ? 1550 : 1050);
+}
+
+// A fusion: both signs fly together, burst, and the new sign stands there with its name for a moment. The game goes on behind it.
+export function fusionsShow(f, neu) {
+  if (typeof document === 'undefined' || !document.body.animate) return;
+  const H = document.createElement('div'), ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches; H.className = 'fusion-show'; document.body.append(H);
+  H.innerHTML = `<i class="a">${zeichen(f.aus[0])}</i><i class="b">${zeichen(f.aus[1])}</i><i class="ring"></i><div><span>${zeichen(f.id)}</span><small>${neu ? 'New fusion discovered' : 'Fusion'}</small><b>${f.name}</b><em>${f.text}</em></div>`;
+  const [a, b, ring, mitte] = H.children, o = { duration: 550, easing: 'cubic-bezier(.7,0,.9,.4)', fill: 'both' };
+  for (const [e, s] of [[a, -1], [b, 1]]) e.animate(ruhig ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: `translate(${s * 38}vw, 0) rotate(${s * 200}deg) scale(1.6)`, opacity: 0 }, { opacity: 1, offset: 0.3 }, { transform: 'translate(0, 0) scale(.8)', opacity: 0 }], o);
+  ring.animate([{ transform: 'scale(0)', opacity: 1 }, { transform: ruhig ? 'scale(1)' : 'scale(7)', opacity: 0 }], { duration: 700, delay: 500, fill: 'both', easing: 'ease-out' });
+  mitte.animate([{ opacity: 0, transform: ruhig ? 'none' : 'scale(1.7)' }, { opacity: 1, transform: 'none', offset: 0.1 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: 3200, delay: 520, fill: 'both' });
+  setTimeout(() => H.remove(), 3800);
 }
