@@ -61,7 +61,7 @@ export class Raum {
     const sx = dx / n, sz = dz / n, h = dt / n;
     for (let s = 0; s < n; s++) {
       k.x += sx; k.z += sz;
-      k.vy -= G * h;
+      k.vy -= G * h * (k.schwere === undefined ? 1 : k.schwere);   // schwere: lighter near the anomaly (anomalie.js)
       k.y += k.vy * h;
       let boden = this.gruben.length || this.gelaende ? this.grund(k.x, k.z) : 0;
       for (let lauf = 0; lauf < 2; lauf++) {

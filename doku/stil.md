@@ -98,6 +98,14 @@ Zum Ansehen hält `?fx=schlag`, `?fx=tempo`, `?fx=hieb` oder `?fx=puls` den Effe
 - Einstellungen in `quelle/anzeigewahl.js`: HUD-Größe, Fadenkreuz (Form, Größe, Farbe, Deckkraft), Comic-Effekte, Gegnerfarbe, HUD immer zeigen, Untertitelgröße und -grund, Abpraller-Vorschau.
 - `stil.css`, `hud.css`, `schrift/` und `zeichen/` müssen beim Veröffentlichen mit.
 
+## Referenzszene und Materialien
+
+- `?stadt=brooklyn&modus=referenz` zeigt die Referenzszene (Art Bible, Abschnitt 23) vor der Feuerwache 9: `quelle/referenz.js`. Tasten: 1 bis 9 Ansichten, L Licht (Sonne, Schatten, Riss), S Silhouetten, G Graustufen, Maus dreht. Neue oder geänderte Figuren zuerst hier ansehen. Bilder: `node werkzeuge/referenzbilder.mjs <ordner> [ansichten] [sonne|schatten|riss] [silhouette]`.
+- Materialbibliothek der Stadt: `quelle/brooklynstoff.js`. `bauStoff()` malt Backstein (`ziegelwand`), Stein, Putz und Beton (`putzwand`), Lack und Metall (`bandglanz`), `grundStoff()` malt Asphalt (`asphalt`) und Gehweg (`beton`). Alles in Weltmetern, gilt ohne Zutun für jedes Haus und jede Straße. Der Lack- und Rostton hängt an der Farbe des Teils.
+- Wasser: `flussStoff()` in `quelle/brooklynwasser.js`. Den Abstand zum Ufer rechnet `uferfeld()` einmal beim Start aus dem Stadtplan (Land, Uferlinie, alles mit Boden unter -2,9 m wie Frachter und Pfeiler), daran hängen Schaumkante und Farbtöne. Eigene Farben für Riverside, Station 9, Hafen und Ground Zero. Bilder: Ansichten `wa_…` in `ansichten.mjs`.
+- Bleistiftwelt: `SKIZZE` in `quelle/comic.js` (Mitte und Radius in Metern, 0 = aus). Im Umkreis reißt die Farbe auf und die Stadt wird zur Zeichnung. Genau ein Ort zur gleichen Zeit. Figuren bleiben gemalt. Fugen zeichnet ein Stoff selbst, wenn er `COMIC_NAHT` setzt und `cNaht` füllt.
+- Kleiner Dimensionsriss am Boden: `Papierriss` in `quelle/papierriss.js`.
+
 ## Einbau im Code
 
 - `quelle/goldriss.js`: `Himmelsriss` steht schon in `main.js`. Eine Tageszeit in `himmel.js` zeigt ihn mit `riss: 1` (0 bis 1). Zum Ansehen reicht `?riss=1`. Lage und Größe: `new Himmelsriss(scene, { az, el, gross, seed })`.
@@ -110,3 +118,12 @@ Zum Ansehen hält `?fx=schlag`, `?fx=tempo`, `?fx=hieb` oder `?fx=puls` den Effe
 - `anzeige.bossAuftritt(boss, kurz)` zeigt das Banner (1,45 s, kurz 0,75 s) und gibt die Dauer zurück. `anzeige.boss(boss)`: eine Platte je Phase nach `boss.grenzen`. Neuer Boss: Bild und Zeichen in `quelle/hudboss.js`.
 - Bilder aller HUD-Zustände: `node werkzeuge/hudbilder.mjs <ordner> [namen]`.
 - Bilder aller Anzeigen und Menüs: `node werkzeuge/designbilder.mjs <ordner> [namen]`.
+
+## Licht, Schatten und Material der Umgebung (Environment Review, 30.12. 14:29)
+- Stadtschatten: `brooklynlicht.js` zeichnet eine feste Karte um die Kamera und neu, sobald sie sich weit genug entfernt. Nach jedem Versetzen der Sonne deren Matrizen von Hand auffrischen, die Szene tut es nicht mehr selbst.
+- Bewegtes (`wanderschatten.js`): zweite kleine Karte um den Spieler, Stufen mittel und hoch. Jedes Kind der Szene außer der Stadt wirft dort Schatten (mit `castShadow`). Bewegliches innerhalb der Stadt bekommt `userData.wandert = true`.
+- Wolkenschatten: `WOLKENSCHATTEN` in `comic.js`. Es zählt immer der dunkelste der drei Schatten, sie addieren sich nicht.
+- Boden (`bodenfeld.js`): Abstand zum nächsten Haus, Stahl darüber und Geländehöhe für die ganze Karte. Daraus kommen dunkle Hausfüße, warmes Licht vor besonnten Wänden, Türkis unter der Hochbahn. `kontakt()` legt weiche violette Flecken um alles Kleine, ein Zeichenaufruf.
+- `cRueck` und `cSchein` (nur mit `COMIC_RUECK`): Licht von Nachbarflächen, das erste nur in der Sonne, das zweite immer.
+- Verdeckung ist blauviolett, nie grau. Konturen (`tinte()`): Figuren rund 2 px, Architektur unter 1, Ferne keine; vorstehende Kanten von Dingen werden heller statt dunkler.
+- Stahl: Fasenfarben (hellere Petroltöne) blättern an Kanten ab, Rost nur wo Wasser läuft, jeder Träger etwas anders.

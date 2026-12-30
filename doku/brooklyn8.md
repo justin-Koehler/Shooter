@@ -44,3 +44,13 @@ Größer werden, jedes Haus begehbar machen, Hunderte gleiche Nebenmissionen, Ka
 - Hochbahn: zehn Stationen, fahrende Züge, eingerichtete Bahnhöfe. Dächer: 70 % der niedrigen Häuser auf einem sinnvollen Weg erreichbar.
 - Fenster mit verschiedenen Zuständen; mehr Haustypen, eigene Dächer; Hafen mit Becken, ungleichen Piers, Leuchtturm; Riverside mit See, Hügeln, eingefrorenem Moment.
 - Reihenfolge: 1 Stadtstruktur samt Skyline und Wahrzeichen, 2 Station 9 perfekt, 3 Fortbewegung, 4 Leben, 5 übrige Viertel, 6 Fracture.
+
+## Nachtrag: Urteile vom 30.12., 12:44 und 12:46 UTC (Ziel "Brooklyn Alive")
+
+- Keine neuen Viertel. Erst ein Häuserblock an der Grand Avenue in endgültiger Qualität, dann der Bereich Feuerwache, Grand Avenue, Uferpark. Zehn Minuten ohne Mission sollen dort Spaß machen.
+- Grand Avenue ist die wichtigste Einkaufsstraße: Eckpizzeria mit leuchtendem Pizzastück, Plattenladen, Sneaker, Friseur, Blumen, Comics, Bäckerei, Kino mit Programmtafel, Elektro, Diner, Kiosk, Apotheke, Fahrradwerkstatt, Waschsalon. Ein Eckhaus wird ein historisches Restaurant (Dachterrasse, goldene Leuchtschrift, Feuerleiter, Außentische), das zweite ein alter Zeitungssitz mit großer Uhr.
+- Sechs Ebenen je Straße: Architektur, Funktion, Nutzung, Geschichte, Bewegung, PANTHEON.
+- Marken: HELIOS, AEGIS, Metro 9, Brick & Bean, Blue Note, Brooklyn Transit, Crown, High Voltage, Lucky Slice, Little Giant, Night Owl.
+- Namen: Das Viertel heißt Ground Zero, die AEGIS-Sperrzone darin Zone Zero.
+- Uferpark: großes historisches Karussell (Mia, Button), Promenade in Abschnitten, Pier mit Bank zum Hinsetzen (HUD aus). Wasser wie eine bewegte Illustration.
+- Später, je Viertel: Ground Zero (Riss 25 bis 35 m, Häuser vom fertigen Bild zur Bleistiftskizze, Echo Street, Upside Down und weitere Anomalien); Riverside (Brunnen mit Kranich-Skulptur, Bühne, Fähre); Kraftwerk (Kühlturm innen, Turbinen, Stromausfall wirkt auf die Stadt); Bahndepot (Drehscheibe, Boss The Conductor, Mias Waggon); Hafen (HOPE mit fünf Decks, Mission Last Hope, Fischmarkt); Iron District (Eisenwerk auf drei Ebenen, Schrottplatz als Chaos, Patchs Werkstatt); AEGIS-Stützpunkt (Mauern, zerlegter Goliath); Downtown (fünf Hochhausfamilien); Metro 9 meldet, was der Spieler tut.

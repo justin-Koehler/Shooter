@@ -18,12 +18,13 @@ export function seiten(text, n = 105) {
 
 const $ = (id) => document.getElementById(id);
 
+const SCHAEDEL = '<svg viewBox="0 0 24 24" fill="currentColor" aria-label="Next boss"><path fill-rule="evenodd" d="M12 2C6.500 2 3 5.700 3 10.300c0 2.900 1.300 5 3.300 6.300L6.700 21h2.400v-2.200h1.700V21h2.400v-2.200h1.700V21h2.400l.4-4.400c2-1.300 3.300-3.400 3.300-6.300C21 5.700 17.500 2 12 2ZM8.300 13.600a2.500 2.500 0 1 1 0-5 2.500 2.500 0 0 1 0 5Zm7.400 0a2.500 2.500 0 1 1 0-5 2.500 2.500 0 0 1 0 5ZM12 13.200l1.300 2.900h-2.600L12 13.200Z"/></svg>';
 export class Anzeige {
   constructor() {
     this.hud = $('hud');
     this.e = {};
     for (const id of ['rot', 'woher', 'marker', 'heilung', 'mission', 'auftrag-text', 'mission-nr', 'mission-titel', 'zielmarke', 'welle', 'welle-text', 'welle-rest', 'pult', 'bossleiste', 'boss-name', 'boss-titel', 'boss-haltung', 'sieg', 'sieg-gross', 'sieg-klein', 'gefallen-klein', 'figur', 'l-weg', 'l-leben', 'l-panzer', 'l-schild', 'ausdauer', 'ulti', 'waffe', 'munition', 'rede', 'rede-wer', 'rede-text',
-      'banner', 'banner-gross', 'banner-klein', 'leben-zahl', 'punkte', 'funk', 'funk-wer', 'funk-text', 'gefallen', 'hinweis', 'karte', 'combo', 'combo-x', 'combo-n', 'combo-balken', 'inf-lauf', 'inf-zeilen', 'inf-karten']) this.e[id] = $(id);
+      'banner', 'banner-gross', 'banner-klein', 'leben-zahl', 'punkte', 'funk', 'funk-wer', 'funk-text', 'gefallen', 'hinweis', 'karte', 'combo', 'combo-x', 'combo-n', 'combo-balken', 'inf-lauf', 'inf-zeilen', 'inf-karten', 'inf-uhr']) this.e[id] = $(id);
     this.alt = {};
     this.rot = 0; this.woher = 0; this.markerUhr = 0; this.bannerUhr = 0; this.funkUhr = 0; this.funkVoll = ''; this.funkN = 0; this.hinweisUhr = 0;
     this.zeit = 0; this.redeUhr = 0; this.redeWarten = null; this.auftrittUhr = 0;
@@ -357,12 +358,13 @@ export class Anzeige {
     const s = this.e.sieg; s.classList.remove('an'); void s.offsetWidth; s.classList.add('an');
   }
 
-  // Infinity: small panel on the right. zeilen: [[label, value]], habe: signs of the build (HTML of our own) or null
-  lauf(zeilen, habe = '') {
-    this._an('inf-lauf', !!zeilen); if (!zeilen) return;
-    const t = zeilen.map(([a, b]) => `<div><small>${a}</small><b>${b}</b></div>`).join('');
+  // FRACTURE, top right under the score: skull with the level of the next boss, Aether, an anomaly, the build. q.uhr: seconds left or null (large, centre)
+  lauf(q, habe = '') {
+    this._an('inf-lauf', !!q); this._an('inf-uhr', !!q && q.uhr != null); if (!q) return;
+    const t = `${q.boss ? `<span class="boss">${SCHAEDEL}${q.boss}</span>` : ''}<span>◆ ${q.aether}</span>${q.anomalie ? `<em>${q.anomalie}</em>` : ''}`;
     if (this.alt.infZ !== t) { this.alt.infZ = t; this.e['inf-zeilen'].innerHTML = t; }
     if (this.alt.infK !== habe) { this.alt.infK = habe; this.e['inf-karten'].innerHTML = habe; }
+    if (q.uhr != null) { const n = Math.ceil(q.uhr), u = `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; this._text('inf-uhr', u); this.e['inf-uhr'].classList.toggle('knapp', n <= 10); }
   }
   welle(text, rest = '') { this._an('welle', text !== null); if (text !== null) { this._text('welle-text', text); this._text('welle-rest', rest); } }
   punkte(n) { this._an('punkte', n !== null); if (n !== null) this._text('punkte', n.toLocaleString('de-DE')); }

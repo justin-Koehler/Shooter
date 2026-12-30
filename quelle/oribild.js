@@ -6,7 +6,7 @@ import { form, papierStoff, leuchtStoff, faltStoff, uhr, WEISS, CREME, ROT, GOLD
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), _a = V(), _b = V(), _s = V(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4(), _c = new THREE.Color(), VORN = V(0, 0, -1), NULL = new THREE.Matrix4().makeScale(0, 0, 0);
 const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), weich = (x) => { x = klemm(x); return x * x * (3 - 2 * x); };
-const FLUG_N = 40, BLATT_N = 260, KRANICH_N = 130, GLIEDER = 34, POSEN = ['wurf', 'griff', 'offen', 'faust'];
+const FLUG_N = 40, BLATT_N = 260, KRANICH_N = 130, GLIEDER = 34, JUNG = 9, POSEN = ['wurf', 'griff', 'offen', 'faust'];
 const MISCH = [WEISS, WEISS, CREME, ROT, GOLD].map((f) => new THREE.Color(f));
 const SVG = (x) => `<svg viewBox="0 0 48 48" aria-hidden="true">${x}</svg>`;
 export const ZEICHEN = {
@@ -43,6 +43,7 @@ export class Oribild {
     this.klingen = inst(form('klinge'), P, FLUG_N); this.streifen = inst(new THREE.PlaneGeometry(0.022, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.5), new THREE.MeshBasicMaterial({ color: 0xffe9bf, transparent: true, opacity: 0.4, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }), FLUG_N);
     this.blatt_ = inst(form('blatt'), papierStoff({ schein: 0.2 }), BLATT_N, true); this.blattNr = 0; for (let i = 0; i < BLATT_N; i++) this.blaetter.push({ t: 9, l: 1, p: V(), v: V(), d: V(), w: V(), g: 0 });
     this.kraniche = inst(form('kranich'), K, KRANICH_N, true);
+    this.jKopf = inst(form('drachenkopf'), P, ORI.jung.hoechstens); this.jGlied = inst(form('glied'), P, ORI.jung.hoechstens * JUNG);
     this.fuchs = this._fuchs(); this.kroete = this._kroete(0.5); this.flieger = new THREE.Mesh(form('flieger'), papierStoff({ schein: 0.22 })); for (const o of [this.fuchs, this.kroete, this.flieger]) { o.visible = false; w.add(o); o.traverse((x) => { x.castShadow = true; x.frustumCulled = false; }); }
     this._baueDrache(); this.hud = document.getElementById('hud'); this._baueHud();
   }
@@ -83,7 +84,7 @@ export class Oribild {
   schritt(dt, z) {
     this.zeit += dt; uhr.value = this.zeit; const t = this.zeit, k = z.kamera, luft = z.flug.an || z.gleitet; this.schuss.lcdSichtbar(false);
     this.faltF += ((luft ? 1 : 0) - this.faltF) * (1 - Math.exp(-11 * dt)); this.drachenStart += dt; this.drachenEnde = Math.max(0, this.drachenEnde - dt); this.formUhr = Math.max(0, this.formUhr - dt); this.wurfUhr = Math.max(0, this.wurfUhr - dt); this.fangUhr = Math.max(0, this.fangUhr - dt); this.poseUhr -= dt; this.schlag = Math.max(0, this.schlag - dt / 0.42);
-    this._flieger(dt, z, luft); this._haende(dt, z, luft); this._klingen(z); this._tiere(dt, z); this._drache(dt, z); this._blaetter(dt); this._schwarm(dt, z); this._gegner(dt, z); this._hud(z);
+    this._flieger(dt, z, luft); this._haende(dt, z, luft); this._klingen(z); this._tiere(dt, z); this._drache(dt, z); this._junge(z.junge || []); this._blaetter(dt); this._schwarm(dt, z); this._gegner(dt, z); this._hud(z);
   }
   // Kamera rückt beim Flug hinter den Papierflieger (Einstellung „ego": bleibt vorn)
   _flieger(dt, z, luft) {
@@ -148,6 +149,15 @@ export class Oribild {
     for (let i = this.schwarm.length - 1; i >= 0; i--) { const s = this.schwarm[i]; s.t += dt; if (s.t > s.l) { this.schwarm.splice(i, 1); continue; } const S = z.spieler.k; if (s.heim) { _b.set(S.x - s.p.x, S.y + 1.7 - s.p.y, S.z - s.p.z); const l = _b.length(); if (l < 0.6 && s.t > 1) s.t = s.l; s.v.lerp(_b.multiplyScalar(Math.min(14, 3 + s.t * 4) / Math.max(1, l)), Math.min(1, 3 * dt)); } else { s.v.y += (1.8 - s.v.y) * dt; s.v.x += Math.sin(t * 2 + i) * dt * 4; s.v.z += Math.cos(t * 2 + i) * dt * 4; } s.p.addScaledVector(s.v, dt); setz(s.p, s.v, s.g * weich(s.t * 3) * weich((s.l - s.t) * 2 + (s.heim ? 1 : 0)), s.rot); }
     const D = z.drache; if (D.an) { const Z = Math.round(24 + 96 * klemm((this.viele() - 0.2) / 0.8)), q = {}, h = {}, an = weich(this.drachenStart * 1.5), naehe = Math.round(Z * 0.4); for (let i = 0; i < Z; i++) { const w = i * 2.399 + t * (i % 2 ? 1.6 : -1.2), maehne = i < naehe, s = maehne ? 0.6 + (i / naehe) * 3.4 : (i * 0.618 % 1) * ORI.drache.lang; D.punkt(s, q); D.punkt(Math.max(0, s - 0.5), h); const r = maehne ? 1.3 + (i % 3) * 0.18 : 2 + (i % 5) * 0.6; const fx = h.x - q.x, fz = h.z - q.z, l = Math.hypot(fx, fz) || 1, ww = maehne ? i * 2.399 : w; _a.set(q.x - fz / l * Math.cos(ww) * r, q.y + Math.abs(Math.sin(ww)) * r * (maehne ? 1 : 0.8), q.z + fx / l * Math.cos(ww) * r); setz(_a, { x: fx * 8 + 0.01, y: (h.y - q.y) * 8, z: fz * 8 }, (maehne ? 1 : 0.6) * an, i % 11 === 0); } }
     for (let i = n; i < (this.warN || 0); i++) M.setMatrixAt(i, NULL); this.warN = n; M.count = Math.max(1, n); if (!n) M.setMatrixAt(0, NULL); M.instanceMatrix.needsUpdate = true; if (M.instanceColor) M.instanceColor.needsUpdate = true;
+  }
+  // die kleinen Papierdrachen aus Infinity: Kopf und neun Glieder entlang der Spur
+  _junge(L) {
+    const n = L.length; this.jKopf.visible = this.jGlied.visible = n > 0; if (!n) return; this.jKopf.count = n; this.jGlied.count = n * JUNG;
+    L.forEach((D, j) => {
+      const an = weich(D.alter * 3) * weich(D.rest * 3), S = D.spur, dreh = (x, y, z) => { _b.set(-x, -y, -z); if (_b.lengthSq() < 1e-6) _b.set(0, 0, 1); return _q.setFromRotationMatrix(_m.lookAt(_b.normalize(), _null, _oben)); };
+      dreh(D.d.x, D.d.y, D.d.z); this.jKopf.setMatrixAt(j, _m.compose(_a.set(D.p.x, D.p.y, D.p.z), _q, _s.setScalar(0.62 * an)));
+      for (let i = 0; i < JUNG; i++) { const s = 1 + i * 1.6, a = S[Math.min(S.length - 1, Math.floor(s))], b = S[Math.min(S.length - 1, Math.floor(s) + 1)], v = S[Math.max(0, Math.min(S.length - 1, Math.floor(s)) - 1)], f = s % 1, dick = (0.62 - 0.05 * i) * an; dreh(v.x - b.x, v.y - b.y, v.z - b.z); this.jGlied.setMatrixAt(j * JUNG + i, _m.compose(_a.set(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f, a.z + (b.z - a.z) * f), _q, _s.set(dick, dick, 0.62 * an))); }
+    }); this.jKopf.instanceMatrix.needsUpdate = this.jGlied.instanceMatrix.needsUpdate = true;
   }
   _drache(dt, z) {
     const D = z.drache, G = this.drache; G.visible = D.an; if (!D.an) return; const an = weich(this.drachenStart * 1.2), q = {}, h = {}, t = this.zeit, lang = ORI.drache.lang, richte = (v) => _q.setFromRotationMatrix(_m.lookAt(v, _null, _oben));

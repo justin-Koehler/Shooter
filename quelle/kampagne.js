@@ -7,8 +7,9 @@
 //         boss(aktiv) }
 import { aufStrasse, netzAn } from './pfad.js';
 import { ARTEN } from './gegner.js';
+import { DAUER } from './offenwelt.js';
 
-export const SCHRITTE = ['funk', 'geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'setze', 'warte', 'sicher', 'begleite', 'lerne', 'schleiche', 'film', 'bruch', 'hitze'];
+export const SCHRITTE = ['funk', 'geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'setze', 'warte', 'sicher', 'begleite', 'lerne', 'schleiche', 'film', 'bruch', 'hitze', 'tue'];
 // sneaking (The Depot): guards sweep their gaze; inside a cone (reach, half angle) with a free line of sight you are seen
 export const SICHT = { weit: 15, winkel: 0.42, schwenk: 0.55 };
 export function wacheBlick(w, t) { return w[2] + Math.sin(t * SICHT.schwenk + (w[4] || 0)) * (w[3] === undefined ? 0.8 : w[3]); }
@@ -45,7 +46,7 @@ const anzahl = (g) => Object.values(g || {}).reduce((a, b) => a + b, 0);
 const liste = (g, f = 1) => { const q = []; for (const art in g) { const n = g[art] > 0 ? Math.max(1, Math.round(g[art] * f)) : 0; for (let k = 0; k < n; k++) q.push(art); } return q; };
 // the same list, the kinds taking turns: every group is mixed
 const gemischt = (l) => { const t = {}; for (const a of l) (t[a] || (t[a] = [])).push(a); const T = Object.values(t), q = []; while (q.length < l.length) for (const x of T) if (x.length) q.push(x.shift()); return q; };
-const RAST = new Set(['kampf', 'halte', 'zerstoere', 'begleite', 'bruch']);   // STORY: a checkpoint after each of these
+const RAST = new Set(['kampf', 'halte', 'zerstoere', 'begleite', 'bruch', 'tue']);   // STORY: a checkpoint after each of these
 export const lesezeit = (text) => Math.max(2.4, 1.2 + text.length * 0.06);
 
 // Prüft die Missionsdaten; liefert eine Liste von Fehlern (leer = alles in Ordnung).
@@ -92,7 +93,7 @@ export function pruefe(missionen, sprecher) {
         kampf++;
       }
       if (s.typ === 'schleiche') { ort(s.ort, w); if (!Array.isArray(s.wachen) || !s.wachen.length) f.push(`${w}: schleiche braucht wachen`); kampf++; }
-      if (['geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'begleite', 'lerne', 'schleiche', 'bruch', 'hitze'].includes(s.typ) && (!s.text || s.text.length > 70)) f.push(`${w}: Auftragstext fehlt oder ist länger als 70 Zeichen`);
+      if (['geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'begleite', 'lerne', 'schleiche', 'bruch', 'hitze', 'tue'].includes(s.typ) && (!s.text || s.text.length > 70)) f.push(`${w}: Auftragstext fehlt oder ist länger als 70 Zeichen`);
       if (s.typ === 'lerne' && !UEBUNGEN[s.was]) f.push(`${w}: was muss eines von ${Object.keys(UEBUNGEN).join(', ')} sein`);
       if (s.ziel !== undefined && (typeof s.ziel !== 'string' || s.ziel.length > 70)) f.push(`${w}: ziel ist ein Text bis 70 Zeichen`);
       if (s.typ === 'kampf' && s.dunkel) { const k = s.dunkel; if (!(k.sekunden > 0 && k.sekunden <= 90)) f.push(`${w}: dunkel.sekunden zwischen 0 und 90`); if (k.zeigt) gegner(k.zeigt, w, 16, true); if (k.danach && !ZEITEN.includes(k.danach)) f.push(`${w}: dunkel.danach unbekannt`); for (const l of k.funk || []) funk(l, w); }
@@ -101,6 +102,7 @@ export function pruefe(missionen, sprecher) {
       if (s.typ === 'halte') { gegner(s.gegner, w, 40, false); if (!(s.sekunden >= 20 && s.sekunden <= 150)) f.push(`${w}: sekunden zwischen 20 und 150`); kampf++; }
       if (s.typ === 'boss') { gegner(s.begleit, w, 10, false); if (!['koloss', 'goliath'].includes(s.art)) f.push(`${w}: art muss "koloss" oder "goliath" sein`); kampf++; }
       if (s.typ === 'bruch') { ort(s.ort, w); if (typeof s.art !== 'string') f.push(`${w}: bruch braucht art`); }
+      if (s.typ === 'tue') { if (!Array.isArray(s.orte) || !s.orte.length || s.orte.length > 8) f.push(`${w}: tue braucht ein bis acht orte`); else for (const o of s.orte) { ort([o[1], o[2]], w); if (!(o[0] in DAUER)) f.push(`${w}: unbekannter Handgriff "${o[0]}"`); } kampf++; }   // [what, x, z, prompt?] (offenwelt.js)
       if (s.typ === 'hitze') { ort(s.ort, w); if (!(s.ab > 0 && s.ab < 10)) f.push(`${w}: hitze braucht ab zwischen 0 und 10`); }
       if (s.typ === 'zerstoere' || s.typ === 'sammle') {
         if (!Array.isArray(s.orte) || s.orte.length < 1 || s.orte.length > 6) f.push(`${w}: ein bis sechs Orte`);
@@ -181,6 +183,7 @@ export class Kampagne {
       if (d.vorhanden) { if (!d.gegner) s.offen = []; s.gesetzt = Math.max(1, w.lebend()); }   // the robots are already there (an event turned them)
       if (d.dunkel) { s.dunkel = d.dunkel.sekunden; s.vorher = this.licht; w.zeit('dunkel'); this.licht = 'dunkel'; }   // Bibel, Auftrag 1: der erste Kampf ohne Licht
     }
+    else if (d.typ === 'tue') { w.griffe(d.orte, d.nach); w.marke([d.orte[0][1], d.orte[0][2]]); }   // things to do with a held key: fires, people, rubble
     else if (d.typ === 'halte') {
       w.marke(d.ort); s.offen = this._liste(d.gegner); if (d.gruppe) s.offen = gemischt(s.offen); s.uhr = d.sekunden; s.takt = d.takt || d.sekunden * 0.8 / Math.max(1, Math.ceil(s.offen.length / 3));
       // schutz: civilians at the marker – the Legion never shoots them, a Walker pair leads one away; the player has
@@ -501,7 +504,8 @@ export class Kampagne {
     if (d.typ === 'funk') { if (s.gesagt) { s.uhr -= dt; fertig = s.uhr <= 0 || (weiter && !(frisch && frisch.schritt === s)); } }
     else if (d.typ === 'bruch') fertig = !w.zerbrochen || w.zerbrochen(d.art, d.ort);   // one breakable thing of the street (bruch.js) is broken
     else if (d.typ === 'hitze') fertig = !w.hitze || w.hitze() >= d.ab;   // the rifle and the axe have taken in that much heat
-    else if (d.typ === 'geh') fertig = Math.hypot(hier.x - d.ort[0], hier.z - d.ort[1]) < (d.radius || 6);
+    else if (d.typ === 'tue') { const L = w.griffeOffen(); fertig = !L.length; if (!fertig) { const o = L.reduce((a, b) => (Math.hypot(b.x - hier.x, b.z - hier.z) < Math.hypot(a.x - hier.x, a.z - hier.z) ? b : a)); if (s.markeId !== o.id) { s.markeId = o.id; w.marke([o.x, o.z]); } if (L.length !== s.rest) { s.rest = L.length; if (d.orte.length > 1) w.ziel(`${d.text} – ${L.length} left`); } } }
+    else if (d.typ === 'geh') fertig = Math.hypot(hier.x - d.ort[0], hier.z - d.ort[1]) < (d.radius || 6) && (d.hoch === undefined || hier.y >= d.hoch);   // hoch: up there, not underneath
     else if (d.typ === 'kampf' || d.typ === 'boss') {
       s.spawnUhr -= dt;
       if (s.spawnUhr <= 0) { s.spawnUhr = 2.5; this._nachschub(s, d.ort, d.zugleich || 8, d.typ === 'boss' ? 14 : 18, d.typ === 'boss' ? 30 : 42, d.landen); }
