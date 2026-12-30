@@ -19,6 +19,7 @@ export class Eingabe {
     this.stick = { id: null, x0: 0, y0: 0, x: 0, y: 0 };
     this.blick = { id: null, x: 0, y: 0 };
     this.feuerId = null;
+    this.mx = 0; this.kraftId = null;     // rohe Mausbewegung (Bauauswahl), Finger auf dem Kraft-Knopf
 
     addEventListener('keydown', (e) => {
       if (e.repeat) return;
@@ -41,7 +42,7 @@ export class Eingabe {
     addEventListener('mouseup', (e) => { if (e.button === 0) this.feuer = false; if (e.button === 2) this.zweit = false; this._ziehen = false; });
     addEventListener('mousemove', (e) => {
       if (!this.aktiv) return;
-      if (this.gesperrt || this._ziehen) { const f = 0.0022 * this.empf * this.zoomF; this.bx += e.movementX * f; this.by += e.movementY * f; }
+      if (this.gesperrt || this._ziehen) { const f = 0.0022 * this.empf * this.zoomF; this.mx += e.movementX; this.bx += e.movementX * f; this.by += e.movementY * f; }
     });
     flaeche.addEventListener('contextmenu', (e) => e.preventDefault());
     flaeche.addEventListener('wheel', (e) => { if (this.aktiv && Math.abs(e.deltaY) > 4) this._druck('waffeRad'); }, { passive: true });
@@ -59,7 +60,7 @@ export class Eingabe {
           else if (k === 'rennen') this.rennen = !this.rennen;
           else if (k === 'schild') { this.zweit = true; this.zweitId = t.identifier; this._druck('rechts'); }
           else if (k === 'sprung') { this._druck(k); this.hochTouch = true; this.hochId = t.identifier; }
-          else { this._druck(k); if (k === 'nahkampf') this.hiebId = t.identifier; }
+          else { this._druck(k); if (k === 'nahkampf') this.hiebId = t.identifier; if (k === 'kraft') this.kraftId = t.identifier; }
           continue;
         }
         if (t.clientX < innerWidth * 0.42 && this.stick.id === null) {
@@ -89,6 +90,7 @@ export class Eingabe {
         if (t.identifier === this.blick.id) this.blick.id = null;
         if (t.identifier === this.feuerId) { this.feuerId = null; this.feuer = false; }
         if (t.identifier === this.hiebId) this.hiebId = null;
+        if (t.identifier === this.kraftId) this.kraftId = null;
         if (t.identifier === this.zweitId) { this.zweitId = null; this.zweit = false; }
         if (t.identifier === this.hochId) { this.hochId = null; this.hochTouch = false; }
       }
@@ -124,6 +126,7 @@ export class Eingabe {
   halte(name) { const z = this.zeit.get(name); if (z !== undefined && performance.now() - z <= GEFUEHL.puffer * 1000) this.einmal.add(name); }
   // gehalten? (Knopf oder Taste einer Aktion)
   haelt(name) { return this.hiebId != null || (name === 'nahkampf' && this.tasten.has('KeyV')); }
+  haeltKraft() { return this.kraftId != null || this.tasten.has('KeyE'); }
   hoch() { return this.tasten.has('Space') || this.hochTouch; }
   runter() { return this.tasten.has('KeyC') || this.tasten.has('ControlLeft'); }
 }
