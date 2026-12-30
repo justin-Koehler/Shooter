@@ -25,9 +25,9 @@ export const AEGIS_ARTEN = {
   // the engineer's device: slow, short-lived, falls apart soon after its owner
   turm: { leben: 80, tempo: 0, r: 0.4, h: 1.15, reichweite: 26, schaden: 4, salve: 3, takt: 0.14, bolzen: 40, streu: 0.02, punkte: 60, kopf: 1, zielen: 0.8, fest: 0.2, pause: [1.4, 2.0], dauer: 18, waise: 3, knall: 0.6 },
   // Hollow: steps through a visible rift next to you, pauses on arrival, then strikes
-  drifter: { leben: 90, tempo: 3.3, r: 0.42, h: 2.05, reichweite: 40, schaden: 17, punkte: 160, kopf: 1.6, hollow: true, nah: 2.1, hieb: 0.5, erholung: 1.1, riss: 0.9, austritt: 0.5, rissAb: 6, rissBis: 24, rissPause: [4, 6.5] },
+  drifter: { leben: 90, tempo: 3.3, r: 0.42, h: 2.25, reichweite: 40, schaden: 17, punkte: 160, kopf: 1.6, hollow: true, nah: 2.1, hieb: 0.5, erholung: 1.1, riss: 0.9, austritt: 0.5, rissAb: 6, rissBis: 24, rissPause: [4, 6.5] },
   ...ELITE_ARTEN, ...HOLLOW_ARTEN,
-  goliath: { leben: 4200, tempo: 3, r: 1.7, h: 5, reichweite: 60, schaden: 9, bolzen: 62, streu: 0.004, punkte: 3000, kopf: 1, kern: 1, schwer: true, knall: 5 },
+  goliath: { leben: 4200, tempo: 3, r: 1.7, h: 5.4, reichweite: 60, schaden: 9, bolzen: 62, streu: 0.004, punkte: 3000, kopf: 1, kern: 1, schwer: true, knall: 5 },
 };
 for (const a of Object.values(AEGIS_ARTEN)) a.aegis = true;
 

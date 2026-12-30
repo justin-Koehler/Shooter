@@ -353,7 +353,7 @@ function baueFigur(art) {
   o.userData.pose = (g, b, dt) => {
     for (const [j, x, y, z] of zus) { j.rotation.x -= x; j.rotation.y -= y; j.rotation.z -= z; } zus.length = 0;
     POSE[art](o, T, g, dt, Math.min(1, 12 * dt), b);
-    if (T.pl_brust) { const da = !(g.a.ruestung && !(g.ruestung > 0) && g.nackt); T.pl_brust.visible = da; T.pl_l.visible = da; }
+    if (T.pl_l) { const da = !(g.a.ruestung && !(g.ruestung > 0) && g.nackt); T.pl_brust.visible = da; T.pl_l.visible = da; }
     if (g.az === 'wankt') { const q = Math.min(1, g.at * 3), z = performance.now() / 95; dazu('rumpf', Math.sin(z) * 0.28 * q, 0, 0.18 * q); dazu('arm_l', -0.9 * q, 0, Math.cos(z) * 0.6 * q); dazu('arm_r', 0.7 * q, 0, -Math.cos(z) * 0.5 * q); dazu('bein_l', 0, 0, Math.sin(z) * 0.35 * q); o.position.y -= 0.06 * q; }
     if (g.staunt > 0) { const q = Math.min(1, g.staunt * 4); dazu('rumpf', 0, 0, 0.28 * q); dazu('kopf', 0, 0, 0.12 * q); dazu('arm_l', -0.9 * q, 0, 0.9 * q); dazu('arm_r', 0.7 * q, 0, 0.5 * q); }   // recoils, arms fly up
     if (g.furcht > 0) { const z = performance.now() / 1000; if (g.duckt) { dazu('kopf', 0, Math.sin(z * 7) * 0.4, -0.35); dazu('rumpf', Math.sin(z * 38) * 0.02, 0, -0.12); } else { dazu('rumpf', 0, 0, -0.3); dazu('arm_l', Math.sin(z * 16) * 0.3 - 0.4, 0, 1.3); dazu('kopf', 0, Math.sin(z * 9) * 0.5, 0.1); } }   // runs with an arm over its head; in cover it trembles and looks around
@@ -425,6 +425,13 @@ function lauf(T, n, x, y) {
   const [u, f] = BEINE[n], a = Math.hypot(...u), b = Math.hypot(...f), l = Math.min((a + b) * 0.998, Math.max(Math.abs(a - b) + 0.03, Math.hypot(x, y))), w = Math.atan2(y, x), s = Math.sign(u[0] * f[1] - u[1] * f[0]);
   const wu = w - s * Math.acos(Math.max(-1, Math.min(1, (a * a + l * l - b * b) / (2 * a * l)))), wf = Math.atan2(y - Math.sin(wu) * a, x - Math.cos(wu) * a), r = wu - Math.atan2(u[1], u[0]), nor = (q) => Math.atan2(Math.sin(q), Math.cos(q));
   T['bein_' + n].rotation.z = nor(r); T['fuss_' + n].rotation.z = nor(wf - Math.atan2(f[1], f[0]) - r);
+}
+// Goliath's three states: intact; shoulder plate and the shield's outer side gone; reactor bare, eye half blind, pistons red hot
+function schaeden(T, B) {
+  const p = B ? B.phase : 1, z = performance.now() / 1000, zu = B ? B.teile.schild : 1;
+  T.sch_r.visible = p < 2; T.riss_rumpf.visible = p > 1; T.schild_a.visible = p < 2 && zu > 300;
+  T.pl_brust.visible = p < 3; T.glut_rumpf.visible = p > 2; T.kopf_licht.visible = p < 3 || Math.sin(z * 13) + Math.sin(z * 31) > 0.9;
+  for (const n of ['glut_bl', 'glut_br', 'glut_kl', 'glut_kr']) if (T[n]) T[n].visible = p > 2;
 }
 function rennhund(o, T, g, dt, k, duck, luft) {
   const st = g.starr > 0 || luft ? 0 : Math.min(1, g.tempo / 4), ph = g.gang * 1.9, z = performance.now() / 1000 + g.nr, atem = (1 - st) * Math.sin(z * 2.6) * 0.006, sp = gleit(o, 'luft', luft ? 1 : 0, k), a = Math.min(1, st * 1.4), tief = duck * 0.17 + (g.starr > 0 ? 0.2 : 0) + st * 0.04;
@@ -528,24 +535,34 @@ const POSE = {
     dreh(o, T, 'arm_l', riss ? -0.2 : -0.15, 0, riss ? 1.6 : 0.3, k); dreh(o, T, 'unterarm_l', 0, 0, 0.5, k);
     dreh(o, T, 'bein_l', 0, 0, -0.2 - Math.min(0.5, g.tempo * 0.1), k); dreh(o, T, 'bein_r', 0, 0, 0.1 - Math.min(0.4, g.tempo * 0.1), k); dreh(o, T, 'schenkel_l', 0, 0, -0.5, k); dreh(o, T, 'schenkel_r', 0, 0, -0.35, k);
     const s = riss ? 1 - 0.9 * f * f * f : 1; o.scale.set(s, 1, s);
+    if (T.fetzen) {   // the torn cloth trails behind, the shards lag and fly apart in the rift
+      const v = Math.min(1, g.tempo / 4), w = 1 + gleit(o, 'platzt', riss || g.zuck ? 0.9 : 0, k * 0.8); dreh(o, T, 'fetzen', Math.sin(z * 1.3) * 0.08, hieb ? 0.5 : 0, -v * 0.55 - Math.sin(z * 2.6) * 0.06, k * 0.35);
+      T.scherben.scale.set(w, w, w); T.scherben.position.x += (-0.12 * v - T.scherben.position.x) * k * 0.3;
+    }
   },
   goliath(o, T, g, dt, k0, b) {
     const B = g.boss, k = Math.min(1, 7 * dt), a = B && B.angriff, warn = a && a.schritt === 'warn', art = a && a.art, f = a && a.voll ? 1 - Math.max(0, a.t) / a.voll : 0, offen = !!B && B.offen;
     const lauf = a && a.schritt === 'lauf', lahm = B && B.teile.antrieb <= 0, ph = g.gang * (lauf ? 0.9 : 1.25), st = Math.min(1, g.tempo / 1.8), s = Math.sin(ph) * 0.42 * st, knie = gleit(o, 'knie', offen ? 1 : 0, k);
     const hock = knie * 1 + (warn && art === 'ramme' ? 0.3 * f : 0);
-    T.becken.position.y = 2.05 - knie * 0.6 - (warn && art === 'ramme' ? 0.22 * f : 0) + Math.abs(Math.cos(ph)) * 0.08 * st - (lahm ? Math.max(0, Math.sin(ph)) * 0.12 * st : 0);
+    const neu = !!T.ramme;
+    T.becken.position.y = (neu ? 2.19 : 2.05) - knie * 0.6 - (warn && art === 'ramme' ? 0.22 * f : 0) + Math.abs(Math.cos(ph)) * 0.08 * st - (lahm ? Math.max(0, Math.sin(ph)) * 0.12 * st : 0);
     dreh(o, T, 'bein_l', 0, 0, s + hock * 1.05, k0); dreh(o, T, 'bein_r', 0, 0, (warn && art === 'stampf' ? 1.1 * Math.min(1, f * 1.4) : -s) + hock * 0.85, k0);
     dreh(o, T, 'schenkel_l', 0, 0, -Math.max(0, Math.cos(ph)) * 0.55 * st - hock * 1.75, k0); dreh(o, T, 'schenkel_r', 0, 0, (warn && art === 'stampf' ? -1.2 * f : -Math.max(0, -Math.cos(ph)) * 0.55 * st) - hock * 1.55, k0);
     const brust = offen ? -0.5 : lauf || (warn && art === 'ramme') ? -0.3 : warn && art === 'stampf' ? 0.14 : B && B.zustand === 'phasenwechsel' ? 0.22 : 0;
     dreh(o, T, 'rumpf', lahm ? Math.sin(ph) * 0.08 * st : 0, warn && art === 'ramme' ? 0.35 * f : 0, brust, k); dreh(o, T, 'kopf', 0, 0, offen ? -0.35 : -brust * 0.7, k);
     const kanone = (warn || (a && (a.schritt === 'schuss' || a.schritt === 'aus'))) && (art === 'kanone' || art === 'sperrfeuer'), oben = B && B.schildOben;
-    dreh(o, T, 'arm_r', 0, 0, kanone ? 0.75 : 0.15, k); dreh(o, T, 'unterarm_r', 0, 0, kanone ? -0.85 + (art === 'kanone' ? nick({ ...g, linie: g.linie || (a && a.fix) }) : -0.12) : -0.75, k); if (b.feuer > 0) T.unterarm_r.position.x = -0.12; else T.unterarm_r.position.x *= 0.8;
-    dreh(o, T, 'arm_l', oben ? 0.35 : 0, 0, oben ? 0.75 : 0.1, k); dreh(o, T, 'unterarm_l', 0, oben ? 0.35 : 0, oben ? -0.35 : 0, k);
+    if (neu) {   // the ram: drawn back while it aims, shot out at the end of the run; soles stay level
+      const holt = warn && art === 'ramme', raus = (lauf && art === 'ramme') || (a && art === 'ramme' && a.schritt === 'erholung' && a.t > a.voll * 0.6);
+      T.ramme.position.x += ((raus ? 2.05 : holt ? 0.95 : 1.32) - T.ramme.position.x) * Math.min(1, (raus ? 16 : 5) * dt); for (const n of ['l', 'r']) T['fuss_' + n].rotation.z = -(T['bein_' + n].rotation.z + T['schenkel_' + n].rotation.z) * (1 - 0.35 * Math.max(0, Math.sin(ph) * (n === 'l' ? 1 : -1)) * st);
+      schaeden(T, B);
+    }
+    dreh(o, T, 'arm_r', 0, 0, neu && ((lauf || warn) && art === 'ramme') ? (lauf ? 0.75 : -0.55) : kanone ? 0.75 : 0.15, k); dreh(o, T, 'unterarm_r', 0, 0, neu && ((lauf || warn) && art === 'ramme') ? (lauf ? -0.5 : 0.35) : neu && !kanone ? -1.0 : kanone ? -0.85 + (art === 'kanone' ? nick({ ...g, linie: g.linie || (a && a.fix) }) : -0.12) : -0.75, k); if (b.feuer > 0) T.unterarm_r.position.x = -0.12; else T.unterarm_r.position.x *= 0.8;
+    dreh(o, T, 'arm_l', oben ? 0.35 : 0, 0, oben ? 0.75 : 0.1, k); dreh(o, T, 'unterarm_l', 0, oben ? 0.35 : 0, oben ? (neu ? -0.62 : -0.35) : 0, k);
     if (B) T.schild.visible = B.teile.schild > 0;
     // cooling: flaps shut, wide open in the window; the cores glow brighter the hotter it runs, dark red when they are spent
     const auf = offen ? 1 : B && B.zustand === 'phasenwechsel' ? 0.35 : 0;
     dreh(o, T, 'klappe_l', auf * 1.9, 0, 0, k); dreh(o, T, 'klappe_r', -auf * 1.9, 0, 0, k);
     const h = B ? (offen ? 2.6 + Math.sin(performance.now() / 60) * 0.6 : 0.5 + B.haltung / 100 * 1.3) : 0.5, kaputt = B && B.teile.kuehlung <= 0;
-    o.userData.kernMat.color.setRGB(h, h * (kaputt ? 0.08 : offen ? 0.5 : 0.36), h * (offen && !kaputt ? 0.16 : 0.05));
+    if (neu && offen && !kaputt) o.userData.kernMat.color.setRGB(2.2 + h * 0.2, 0.62, 0.08); else o.userData.kernMat.color.setRGB(h, h * (kaputt ? 0.08 : offen ? 0.5 : 0.36), h * (offen && !kaputt ? 0.16 : 0.05));
   },
 };

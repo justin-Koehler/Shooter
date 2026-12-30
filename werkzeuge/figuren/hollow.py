@@ -33,6 +33,7 @@ def riss(f, j, punkte, d=0.006, farbe=BRUCH, kern=True):
 
 
 def drifter(f):
+    f.massstab = 1.1
     f.gelenk('rumpf', 'wurzel', (0, 1.32, 0)).gelenk('kopf', 'rumpf', (0.13, 0.60, 0.01)).gelenk('scherben', 'rumpf', (0, 0.22, 0))
     # --- the body: three broken shells round a hole; on the right a part of the ribs is missing, and there is depth in there
     H = Huelle((-0.30, 0.04, 0.035, 0.05, -0.03), (-0.14, 0.066, 0.06, 0.07, -0.02), (0.02, 0.08, 0.09, 0.08, 0.0), (0.2, 0.105, 0.145, 0.095, 0.035), (0.36, 0.11, 0.185, 0.1, 0.07), (0.47, 0.075, 0.15, 0.09, 0.085), (0.54, 0.04, 0.06, 0.05, 0.1), )

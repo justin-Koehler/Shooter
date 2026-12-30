@@ -25,7 +25,7 @@ window.zeige = (art, opt = {}) => {
   if (alt) s.remove(alt);
   const S = new Schlacht(new Raum([]), () => 0.5), g = S.setze(art, 0, 0), o = alt = aegisFigur(art);
   g.k.y = 0; g.zustand = 'jagt'; g.gier = -Math.PI / 2; g.az = az; g.atVoll = 1; g.at = 0.35; g.fix = g.linie = null; Object.assign(g, mehr);
-  if (art === 'goliath') { g.boss = g.boss || { teile: { schild: 1, antrieb: 1, kuehlung: 1 }, haltung: 60, zustand: 'kampf', angriff: null }; }
+  if (art === 'goliath') { g.boss = g.boss || { teile: { schild: 600, antrieb: 1, kuehlung: 1 }, haltung: 60, zustand: 'kampf', angriff: opt.angriff || null, phase: opt.phase || 1 }; if (opt.phase === 3) g.boss.teile.schild = 0; g.boss.schildOben = opt.schild ?? g.boss.teile.schild > 0; g.boss.offen = !!opt.offen; }
   s.add(o); for (let i = 0; i < 90; i++) { o.position.set(0, 0, 0); o.userData.pose(g, { feuer: 0 }, 1 / 30); }
   o.updateMatrixWorld(true);
   const f = new THREE.Color(opt.grund || HINTEN[e.familie]); s.background = f; bodenM.color.copy(f).multiplyScalar(0.62); s.fog = null;

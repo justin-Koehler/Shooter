@@ -231,7 +231,8 @@ def splitter(l, r, saat=1, n=6, spitz=0.15, bauch=0.35, flach=1.0):
 BUCH = {'A': [(0, 0, 0, 5), (0, 5, 1, 6), (1, 6, 3, 6), (3, 6, 4, 5), (4, 5, 4, 0), (0, 3, 4, 3)], 'E': [(0, 0, 0, 6), (0, 6, 4, 6), (0, 3, 3, 3), (0, 0, 4, 0)], 'G': [(4, 6, 0, 6), (0, 6, 0, 0), (0, 0, 4, 0), (4, 0, 4, 3), (4, 3, 2, 3)],
         'I': [(2, 0, 2, 6)], 'S': [(4, 6, 0, 6), (0, 6, 0, 3), (0, 3, 4, 3), (4, 3, 4, 0), (4, 0, 0, 0)], 'T': [(0, 6, 4, 6), (2, 6, 2, 0)], 'H': [(0, 0, 0, 6), (4, 0, 4, 6), (0, 3, 4, 3)], 'K': [(0, 0, 0, 6), (0, 3, 4, 6), (0, 3, 4, 0)],
         'B': [(0, 0, 0, 6), (0, 6, 3, 6), (3, 6, 3, 3), (0, 3, 4, 3), (4, 3, 4, 0), (4, 0, 0, 0)], '-': [(1, 3, 3, 3)], '0': [(0, 0, 0, 6), (0, 6, 4, 6), (4, 6, 4, 0), (4, 0, 0, 0)], '1': [(1, 5, 2, 6), (2, 6, 2, 0)], '2': [(0, 6, 4, 6), (4, 6, 4, 3), (4, 3, 0, 3), (0, 3, 0, 0), (0, 0, 4, 0)],
-        '4': [(0, 6, 0, 3), (0, 3, 4, 3), (4, 6, 4, 0)], '7': [(0, 6, 4, 6), (4, 6, 2, 0)], '9': [(4, 3, 0, 3), (0, 3, 0, 6), (0, 6, 4, 6), (4, 6, 4, 0), (4, 0, 0, 0)], '3': [(0, 6, 4, 6), (4, 6, 4, 0), (4, 0, 0, 0), (1, 3, 4, 3)], '/': [(0, 0, 4, 6)]}
+        '4': [(0, 6, 0, 3), (0, 3, 4, 3), (4, 6, 4, 0)], '7': [(0, 6, 4, 6), (4, 6, 2, 0)], '9': [(4, 3, 0, 3), (0, 3, 0, 6), (0, 6, 4, 6), (4, 6, 4, 0), (4, 0, 0, 0)], '3': [(0, 6, 4, 6), (4, 6, 4, 0), (4, 0, 0, 0), (1, 3, 4, 3)], '/': [(0, 0, 4, 6)],
+        'R': [(0, 0, 0, 6), (0, 6, 4, 6), (4, 6, 4, 3), (4, 3, 0, 3), (2, 3, 4, 0)], 'M': [(0, 0, 0, 6), (0, 6, 2, 3), (2, 3, 4, 6), (4, 6, 4, 0)]}
 
 
 def strich(x0, y0, x1, y1, d):
@@ -256,7 +257,7 @@ def vieleck(r, n=6): return [[(r * math.cos(2 * math.pi * i / n), r * math.sin(2
 
 
 class Figur:
-    def __init__(s, name): s.name = name; s.gelenke = {'wurzel': (None, (0, 0, 0))}; s.teile = []; s.abs = {'wurzel': np.zeros(3)}; s.kleber = []; s.gross = 1.0; s.z = np.random.RandomState(7)
+    def __init__(s, name): s.name = name; s.gelenke = {'wurzel': (None, (0, 0, 0))}; s.teile = []; s.abs = {'wurzel': np.zeros(3)}; s.kleber = []; s.gross = 1.0; s.massstab = 1.0; s.z = np.random.RandomState(7)
 
     def gelenk(s, name, eltern, p): s.gelenke[name] = (eltern, tuple(float(q) for q in p)); s.abs[name] = s.abs[eltern] + np.array(p, float); return s
 
@@ -345,9 +346,9 @@ def schreibe(pfad, figuren):
             STUFE[0] = st; f = Figur(name); bau(f)
             if ZAEHLE and st == 0:
                 Z = sorted(((sum(len(q) - 2 for q in t['n'].f), t['j'], len(t['n'].v)) for t in f.teile), reverse=True); print(Z[:45]); print('Teile', len(Z))
-            D = f.backe(rays=36 if st == 0 else 20); eintrag = {}; zahl = 0; sc = max(np.abs(np.concatenate([q[0] for L in D.values() for g in L for q in g])).max(), 1e-3) / 32767
+            D = f.backe(rays=36 if st == 0 else 20); eintrag = {}; zahl = 0; sc = max(np.abs(np.concatenate([q[0] for L in D.values() for g in L for q in g])).max(), 1e-3) / 32767; M = f.massstab
             for j, (eltern, p) in f.gelenke.items():
-                e = dict(p=p, e=eltern); 
+                e = dict(p=tuple(round(q * M, 5) for q in p), e=eltern)
                 for k, g in zip(('n', 'l'), D.get(j, [[], []])):
                     if not g: continue
                     P, N, C, S = [np.concatenate([q[i] for q in g]) for i in range(4)]; o = 0; I = []
@@ -355,7 +356,7 @@ def schreibe(pfad, figuren):
                     I = np.concatenate(I); assert len(P) < 65536; zahl += len(I) // 3
                     e[k] = [len(P), len(I), block(np.round(P / sc).astype('<i2')), block(np.round(N * 127).astype('i1')), block(np.round(np.sqrt(np.clip(C, 0, 1)) * 255).astype('u1')), block(np.round(np.clip(S, 0, 1) * 255).astype('u1')), block(I.astype('<u2'))]
                 eintrag[j] = e
-            kopf[name]['stufen'].append(dict(s=sc, g=eintrag)); print('%-10s Stufe %d: %6d Dreiecke' % (name, st, zahl), flush=True)
+            kopf[name]['stufen'].append(dict(s=sc * M, g=eintrag)); print('%-10s Stufe %d: %6d Dreiecke' % (name, st, zahl), flush=True)
     h = json.dumps(kopf, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4)
     with open(pfad, 'wb') as d: d.write(b'FIG1' + struct.pack('<I', len(h)) + h + b''.join(bloecke))
     print('geschrieben', pfad, (len(h) + ort) // 1024, 'kB')
