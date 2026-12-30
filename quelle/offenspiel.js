@@ -1,7 +1,7 @@
 // The open world in the game: puts missions, events, alert, trust, safe places and the change of hero together. The rules are in
 // offenwelt.js, the data in offenplan.js, the pictures in offenbild.js / offenkarte.js. main.js calls: beginne, zeit, vor, schritt, kamera.
 import { OffeneWelt, liesStand, leererStand, Alarm, Handgriffe, Einsaetze, Rennen, Leine, SEHEN, vertrauenStufe } from './offenwelt.js';
-import { HELDENORTE, HALLE, GRUSS, SCHEU, RUIZ, METRO, SICHER, WACHE, SEITEN, VIERTELNAME, VIERTEL_OFFEN } from './offenplan.js';
+import { EINSAETZE, HELDENORTE, HALLE, GRUSS, SCHEU, RUIZ, METRO, SICHER, WACHE, SEITEN, VIERTELNAME, VIERTEL_OFFEN } from './offenplan.js';
 import { OFFEN_MISSIONEN } from './offenmissionen.js';
 import { Offenbild } from './offenbild.js';
 import { Offenkarte } from './offenkarte.js';
@@ -22,7 +22,7 @@ export class Offenspiel {
     this.boden = (x, z) => { const s = x.toFixed(1) + '|' + z.toFixed(1); if (s in this.k) return this.k[s]; const q = { x, y: (hoeheBei(x, z) || 0) + 3, z, vy: 0, r: 0.3, h: 1.7, boden: false }; d.raum.bewege(q, 0, 0, 1e-4); for (let i = 0; i < 40 && !q.boden; i++) d.raum.bewege(q, 0, 0, 0.05); return (this.k[s] = q.y); };
     this.bild = new Offenbild(d.scene, { leute: d.leute, helden: d.helden, figurStoff: d.figurStoff, boden: this.boden, funken: d.funken });
     this.wechsel = new Heldenwechsel({ kamera: d.kamera, bild: this.bild, boden: this.boden, da: (h) => this._heldDa(h), ende: (h) => this._heldFrei(h) });
-    this.leben = new Leben(this); this.karte.wahl = (a, w) => this._wahl(a, w); this.finger = {}; this.karte.hand = (id, an) => { if (id === 'of-hand') { this.finger.f = an; if (an) this.fDruck = true; } else if (id === 'of-plan') { if (an) this.oeffneKarte(); } else if (id === 'of-wer') { if (an) this.radTipp = true; } };
+    this.leben = new Leben(this); this.karte.wahl = (a, w) => this._wahl(a, w); this.finger = {}; this.karte.hand = (id, an) => { if (id === 'of-hand') { this.finger.f = an; if (an) this.fDruck = true; } else if (id === 'of-plan') { if (an) this.oeffneKarte(); } else if (id === 'of-wer') { if (an) this.radTipp = true; } else if (id === 'of-rad' && this.rad) { if (an === null) this.radTipp = true; else this.radFinger = an; } };
     addEventListener('keydown', (e) => { if (!this.karte.offen || e.repeat) return; if (['Escape', 'KeyM', 'Tab'].includes(e.code)) { e.preventDefault(); this.schliesse(); } }); this.an = false; this.himmel = null;
   }
   stand() { return liesStand(this.d.merk.hol(SPEICHER)); }
@@ -68,7 +68,7 @@ export class Offenspiel {
   starteMission(id) {
     const d = this.d, m = OFFEN_MISSIONEN[id]; if (!m || !(this.w.starte(id) || this.w.fertig(id))) return false; const L = d.lauf, S = this.w.s;
     if (this.w.s.aktiv !== id) this.w.s.aktiv = id;   // a finished one, once more from the wall
-    this.nochmal = this.w.fertig(id); this.ein.ende(); this.griffe = new Handgriffe(); for (const g of ['einsatz', 'rennen', 'dauer', 'mission']) this.bild.raeume(g); this.rennen = null; this.alarm.neu(); this.karte.alarm(0); d.leere(); this.karte.tafel(null); this.karte.griff(null);
+    this.nochmal = this.w.fertig(id); this.spaeter = []; this.leben.auf(true); this.ein.ende(); this.griffe = new Handgriffe(); for (const g of ['einsatz', 'rennen', 'dauer', 'mission']) this.bild.raeume(g); this.rennen = null; this.alarm.neu(); this.karte.alarm(0); d.leere(); this.karte.tafel(null); this.karte.griff(null);
     if (d.spiel.heldId !== 'funke') d.waehleHeld('funke');   // these are Funke's
     const K0 = S.sicher ? { schritt: S.sicher.schritt, ort: S.sicher.ort } : {}; this.himmel = m.himmel; d.held.neu();
     Object.assign(L, { art: 'kampagne', lockdown: { ...m, sieg: { titel: m.titel, text: '' } }, missionUhr: 0, roboter: 0, tode: 0, waffen: 'alle', marke: null }); d.schw.beginne(S.sicher ? { tode: S.sicher.tode } : null); d.anzeige.modus('kampagne');
@@ -137,14 +137,14 @@ export class Offenspiel {
     if (this.d.gefecht.bosse.length) return 'Not now'; if (this.alarm.stufe >= 3) return 'AEGIS is on you. Lose them first'; if (this.rennen) return 'Finish the race first'; return true;
   }
   _radSchritt(dt) {
-    const e = this.d.eingabe, halt = e.tasten.has('Tab') || (this.d.handy && this.rad && !this.radTipp), L = this.helden();
+    const e = this.d.eingabe, L = this.helden();
     if (!this.rad) {
       if (!(e.tasten.has('Tab') || this.radTipp) || this.tabZu) { if (!e.tasten.has('Tab')) this.tabZu = false; return; } this.radTipp = false; const g = this._radGeht();
       if (g !== true) { this.tabZu = true; if (g) this.d.anzeige.hinweis(g, 2); return; } this.rad = { L, x: 0, y: 0, i: null, t: 0 }; this.tempo = 0.2; this.d.klang.zeitlupe(true);
     }
     const R = this.rad; R.t += dt; R.x += e.bx / (0.0022 * e.empf); R.y += e.by / (0.0022 * e.empf); e.bx = e.by = 0; e.feuer = false; const l = Math.hypot(R.x, R.y); if (l > 140) { R.x *= 140 / l; R.y *= 140 / l; }
     if (e.pad && e.pad.rx !== undefined && Math.hypot(e.pad.rx, e.pad.ry) > 0.4) { R.x = e.pad.rx * 100; R.y = e.pad.ry * 100; } R.i = this.karte.radWahl(R.x, R.y, L.length); this.karte.rad(L, this.d.spiel.heldId, R.i);
-    if (halt && !(this.d.handy && this.radTipp)) return; this.radTipp = false;
+    if (this.radFinger !== undefined && this.radFinger !== null) R.i = this.radFinger; else if (e.tasten.has('Tab') || (this.d.handy && !this.radTipp)) return; this.radTipp = false; this.radFinger = null;
     this.rad = null; this.tempo = 1; this.d.klang.zeitlupe(false); this.karte.rad(null); const h = R.i === null ? null : L[R.i]; if (h && h !== this.d.spiel.heldId) this.wechsle(h);
   }
   wechsle(h, wo = null) {
@@ -157,7 +157,8 @@ export class Offenspiel {
 
   // ---------- every picture ----------
   zeit(dt) { return dt * this.tempo; }
-  get __orte() { return HELDENORTE; }
+  get __orte() { return HELDENORTE; }   // for the browser checks
+  get __e() { return EINSAETZE; }
   get ohneHaende() { return this.wechsel.an || !!this.leben.sitz; }
   // before the player moves: [F], the wheel, the map
   vor(dt) {
@@ -212,7 +213,7 @@ export class Offenspiel {
   // after everything moved
   schritt(dt) {
     const d = this.d, k = d.spieler.k, ort = [k.x, k.z], L = d.lauf, W = this.w; this.uhr += dt; this.bild.schritt(dt, k);
-    for (const q of [...this.spaeter]) if ((q.t -= dt) <= 0) { this.spaeter.splice(this.spaeter.indexOf(q), 1); q.tu(); if (!this.an) return; }
+    for (const q of [...this.spaeter]) if (this.spaeter.includes(q) && (q.t -= dt) <= 0) { this.spaeter.splice(this.spaeter.indexOf(q), 1); q.tu(); if (!this.an) return; }
     if (this.wechsel.an) return; const frei = L.art === 'offen'; this.leben.schritt(dt, ort);
     // signs over heads
     for (const q of W.zeichen()) if (frei && q.zustand !== 'spaeter' && !['fund', 'sicher'].includes(q.art) && weg(ort, [q.x, q.z]) < SEHEN) { const beiRuiz = q.wer === 'ruiz' && weg([q.x, q.z], [40.5, 38]) < 4; this.bild.schild(q.id, q.art, q.wer, beiRuiz ? 40.5 : q.x, beiRuiz ? 40.4 : q.z, 2.35); }

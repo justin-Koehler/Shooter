@@ -13,12 +13,14 @@ export const fuss = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', 
 
 export class Offenkarte {
   constructor({ GB, handy, taste, klang }) {
+    this.handy = handy;
     Object.assign(this, { GB, handy, taste, klang }); this.G = GB.grenze; this.alt = {}; this.grund = null;
     const hud = $('hud');
     hud.append(tag('canvas', 'of-karte'), tag('canvas', 'of-kompass'), tag('div', 'of-alarm', `${alarmSvg()}<span></span>`), tag('div', 'of-tafel'), tag('div', 'of-griff', '<svg viewBox="0 0 64 64"><path class="g" d="M8 12L54 7l3 45L11 57z"/><path class="r" pathLength="100" d="M32 9.500L54 7l3 45L11 57 8 12z"/></svg><kbd></kbd><span></span>'), tag('div', 'of-leine'), tag('div', 'of-hinweis'), tag('div', 'of-weiss'));
     document.body.append(tag('div', 'of-rad'), tag('div', 'of-blatt'));
     if (handy) { const b = tag('button', 'of-hand', '<b>USE</b>'), k = tag('button', 'of-plan', '<b>MAP</b>'), h = tag('button', 'of-wer', '<b>HERO</b>'); hud.append(b, k, h); for (const e of [b, k, h]) for (const n of ['touchstart', 'touchend', 'touchcancel']) e.addEventListener(n, (q) => { q.preventDefault(); q.stopPropagation(); this.hand && this.hand(e.id, n === 'touchstart'); }, { passive: false }); }
     this.k = $('of-karte'); this.k.width = this.k.height = 400; this.kc = this.k.getContext('2d'); this.p = $('of-kompass'); this.p.width = 1240; this.p.height = 104; this.pc = this.p.getContext('2d');
+    if (handy) $('of-rad').addEventListener('touchstart', (q) => { q.preventDefault(); q.stopPropagation(); const f = q.target.closest('.feld'); this.hand && this.hand('of-rad', f ? [...f.parentNode.querySelectorAll('.feld')].indexOf(f) : null); }, { passive: false });
     $('of-blatt').addEventListener('click', (e) => { const b = e.target.closest('[data-o]'); if (b && !b.disabled) { this.klang.tick(); this.wahl && this.wahl(b.dataset.o, b.dataset.w); } });
   }
   // the city from above, painted once: water, land, houses with a lit edge
@@ -61,7 +63,7 @@ export class Offenkarte {
     this._html('of-tafel', `<img src="${alsUrl(q.art, d.wer)}" alt=""><div><h3>${nr ? `<i>${nr}</i>` : ''}${fuss(q.name)}</h3><p>${q.art === 'sicher' || q.art === 'sport' ? fuss(d.text) : `${fuss(d.geber || PERSONEN[d.wer] || '')} · ${fuss(d.stelle)}`}</p>${d.minuten ? `<small>About ${d.minuten} minutes</small>` : q.art === 'sport' ? `<small>${d.zeit} seconds${q.rekord ? ` · your best ${q.rekord} s` : ''}</small>` : ''}<b><kbd>${t}</kbd>${knopf}</b></div>`);
   }
   // something to do with the key held; stand 0..1, null = a press is enough
-  griff(text, stand = null) { this._an('of-griff', !!text); if (!text) return; this._html('of-griff', $('of-griff').innerHTML); const e = $('of-griff'); if (this.alt.gt !== text) { this.alt.gt = text; e.lastChild.textContent = text; e.children[1].textContent = this.taste('schau'); } e.classList.toggle('halten', stand !== null); e.querySelector('.r').style.strokeDashoffset = 100 - Math.round((stand || 0) * 100); }
+  griff(text, stand = null) { this._an('of-griff', !!text); if (this.handy) $('of-hand').classList.toggle('jetzt', !!text || $('of-tafel').classList.contains('an')); if (!text) return; this._html('of-griff', $('of-griff').innerHTML); const e = $('of-griff'); if (this.alt.gt !== text) { this.alt.gt = text; e.lastChild.textContent = text; e.children[1].textContent = this.taste('schau'); } e.classList.toggle('halten', stand !== null); e.querySelector('.r').style.strokeDashoffset = 100 - Math.round((stand || 0) * 100); }
   alarm(stufe) { this._an('of-alarm', stufe > 0); if (this.alt.al === stufe) return; const hoch = stufe > (this.alt.al || 0); this.alt.al = stufe; const e = $('of-alarm'); [...e.querySelectorAll('svg')].forEach((s, i) => s.classList.toggle('voll', i < stufe)); e.lastChild.textContent = ALARM[stufe].name; e.dataset.s = stufe; if (hoch) { e.classList.remove('neu'); void e.offsetWidth; e.classList.add('neu'); } }
   leine(text) { this._an('of-leine', !!text); if (text) this._html('of-leine', text); }
   weiss() { const e = $('of-weiss'); e.classList.remove('an'); void e.offsetWidth; e.classList.add('an'); }
@@ -72,19 +74,19 @@ export class Offenkarte {
     const e = $('of-rad'); if (!L) { e.classList.remove('an'); this.alt.rad = null; return; }
     if (this.alt.rad !== L) { this.alt.rad = L; const n = L.length; e.innerHTML = `<div class="ring">${L.map((h, k) => { const a = k / n * 6.2832; return `<div class="feld" style="left:${50 + Math.sin(a) * 38}%;top:${50 - Math.cos(a) * 38}%"><i style="background-image:url(zeichen/karten/tafel-${h}.webp)"></i><b>${HELDEN[h].name}</b></div>`; }).join('')}<div class="mitte"><b></b><small></small></div></div>`; }
     e.classList.add('an'); [...e.querySelectorAll('.feld')].forEach((f, k) => { f.classList.toggle('wahl', k === i); f.classList.toggle('jetzt', L[k] === jetzt); });
-    const h = i === null ? null : L[i], m = e.querySelector('.mitte'); m.firstChild.textContent = h ? HELDEN[h].name : 'Who?'; m.lastChild.textContent = h ? (h === jetzt ? 'You are playing' : HELDEN[h].rolle || '') : 'Move the mouse, let go';
+    const h = i === null ? null : L[i], m = e.querySelector('.mitte'); m.firstChild.textContent = h ? HELDEN[h].name : 'Who?'; m.lastChild.textContent = h ? (h === jetzt ? 'You are playing' : HELDEN[h].rolle || '') : this.handy ? 'Tap a hero' : 'Move the mouse, let go';
   }
   radWahl(x, y, n) { return radFeld(x, y, n); }
 
   // ---------- full pages ----------
   get offen() { return $('of-blatt').classList.contains('an'); }
   zu() { $('of-blatt').classList.remove('an'); this.seite = null; }
-  _seite(name, titel, unter, innen) { this.seite = name; const e = $('of-blatt'); e.className = 'an s-' + name; e.innerHTML = `<header><h2>${titel}</h2><p>${unter}</p><button data-o="zu"><kbd>Esc</kbd>Close</button></header>${innen}`; }
+  _seite(name, titel, unter, innen) { this.seite = name; const e = $('of-blatt'); e.className = 'an s-' + name; e.innerHTML = `<header><h2>${titel}</h2><p>${unter}</p><button data-o="zu">${this.handy ? '' : '<kbd>Esc</kbd>'}Close</button></header>${innen}`; }
   // the city map. S: { welt, k, gier, Z, marke, reise } – reise: travel may start from here
   karte(S) {
     this.S = S; const w = S.welt, n = w.naechstes(), z = n && w.zustand(n);
     const V = VIERTEL_OFFEN.map((v) => { const t = Math.round(w.s.vertrauen[v]); return `<li><b>${VIERTELNAME[v]}</b><span class="v"><i style="width:${t}%"></i></span><em>${t}</em><small>${w.offen ? VERTRAUEN[vertrauenStufe(t)].text : ''}</small></li>`; }).join('');
-    this._seite('karte', 'Brooklyn', S.reise ? 'Choose a safe place to travel there, or click anywhere to set a waypoint.' : 'Click anywhere to set a waypoint.', `<div class="blatt"><canvas></canvas><div class="wo"></div></div><aside>${n ? `<section><h3>Next</h3><p class="naechste"><img src="${alsUrl(n.art, n.wer)}" alt=""><span><b>${String(n.nr).padStart(2, '0')} ${fuss(n.titel)}</b><small>${fuss(n.stelle)} · ${ZUSTAND[z]}</small></span></p></section>` : ''}<section><h3>Trust</h3><ul class="vertrauen">${V}</ul></section><section><h3>Signs</h3><ul class="legende">${Object.entries(SYMBOLE).map(([a, s]) => `<li><img src="${alsUrl(a)}" alt="">${s.name}</li>`).join('')}</ul></section></aside>`);
+    this._seite('karte', 'Brooklyn', S.reise ? `Choose a safe place to travel there, or ${this.handy ? 'tap' : 'click'} anywhere to set a waypoint.` : `${this.handy ? 'Tap' : 'Click'} anywhere to set a waypoint.`, `<div class="blatt"><canvas></canvas><div class="wo"></div></div><aside>${n ? `<section><h3>Next</h3><p class="naechste"><img src="${alsUrl(n.art, n.wer)}" alt=""><span><b>${String(n.nr).padStart(2, '0')} ${fuss(n.titel)}</b><small>${fuss(n.stelle)} · ${ZUSTAND[z]}</small></span></p></section>` : ''}<section><h3>Trust</h3><ul class="vertrauen">${V}</ul></section><section><h3>Signs</h3><ul class="legende">${Object.entries(SYMBOLE).map(([a, s]) => `<li><img src="${alsUrl(a)}" alt="">${s.name}</li>`).join('')}</ul></section></aside>`);
     const e = $('of-blatt').querySelector('canvas'), wo = $('of-blatt').querySelector('.wo'); this._male(e);
     const welt = (ev) => { const b = e.getBoundingClientRect(), q = this.ab, f = e.width / b.width; return [((ev.clientX - b.left) * f - q.x) / q.f + this.G.x0, ((ev.clientY - b.top) * f - q.y) / q.f + this.G.z0]; };
     const nah = (o) => { let b = null, d = 13; for (const q of S.Z) { const l = Math.hypot(q.x - o[0], q.z - o[1]); if (l < d) { d = l; b = q; } } return b; };

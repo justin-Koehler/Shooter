@@ -1,12 +1,14 @@
 // The open world without a picture: the plan fits together, the rules hold, and the missions of the first stage play to their end.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { HAUPT, NEBEN, EINSAETZE, LAEUFE, SICHER, WACHE, SEITEN, HELDENORTE, SYMBOLE, PERSONEN, VIERTELNAME, WAND } from '../quelle/offenplan.js';
+import { HAUPT, NEBEN, EINSAETZE, LAEUFE, SICHER, WACHE, SEITEN, HELDENORTE, LEBEN, ALLTAG, BANK, KAFFEE, KARUSSELL, METRO, SYMBOLE, PERSONEN, VIERTELNAME, WAND } from '../quelle/offenplan.js';
 import { OffeneWelt, Alarm, Handgriffe, Einsaetze, Rennen, Leine, MISSION, DAUER, liesStand, leererStand, peilung, radFeld, vertrauenStufe } from '../quelle/offenwelt.js';
 import { OFFEN_MISSIONEN, OFFEN_SPRECHER } from '../quelle/offenmissionen.js';
 import { pruefe, Kampagne } from '../quelle/kampagne.js';
 import { setzeGross, planeBrooklyn } from '../quelle/brooklynplan.js';
 import { Raum } from '../quelle/kollision.js';
+import { UFERBAENKE } from '../quelle/stadt_ufer.js';
+import { fahrt } from '../quelle/fahrt.js';
 import { ARTEN } from '../quelle/gegner.js';
 setzeGross();
 const P = planeBrooklyn(), raum = new Raum(P.kaesten.map((b) => ({ ...b })));
@@ -35,6 +37,12 @@ test('plan: everything that can be started or touched stands in the open', () =>
   for (const e of EINSAETZE) { for (const a of e.aufgaben || []) { steht([a[1], a[2]], e.id + ' ' + a[0]); assert.ok(a[0] in DAUER); } for (const a of e.wacht || []) { steht([a[1], a[2]], e.id + ' ' + a[0], 0.6); assert.ok(ARTEN[a[0]], a[0]); } }
   for (const l of LAEUFE) for (const p of l.punkte) steht(p, l.id); for (const h of HELDENORTE) steht(h.ort, 'hero ' + h.held);
   for (const [id, m] of Object.entries(OFFEN_MISSIONEN)) { steht(m.start, id); for (const s of m.schritte) { if (s.typ === 'tue') for (const o of s.orte) steht([o[1], o[2]], `${id} ${o[0]}`); if (['geh', 'kampf'].includes(s.typ)) steht(s.ort, id + ' ' + s.text); } }
+});
+test('Brooklyn Alive: the places of everyday life stand in the open, every hero has something to say, the train runs along the line', () => {
+  for (const q of ALLTAG) { steht(q.ort, 'outside ' + q.held); assert.ok(q.satz.length > 1); } for (const h of LEBEN.halte) steht([h.ort[0] + 1, h.ort[1] + 1], 'stop ' + h.id); for (const o of [LEBEN.kaffee.ort, LEBEN.karussell.kasten, LEBEN.karussell.karte, ...LEBEN.saeulen]) steht(o, 'thing');
+  for (const h of ['funke', 'ballast', 'patch', 'chalk', 'ori']) assert.ok(BANK[h][0].length === 3 && KAFFEE[h] && KARUSSELL[h], h); for (const e of EINSAETZE) assert.ok(METRO[e.id], e.id);
+  for (const [x, z, g] of UFERBAENKE) steht([x + Math.sin(g) * 0.95, z + Math.cos(g) * 0.95], 'in front of a bench');
+  const W = fahrt(); for (let i = 1; i < W.length; i++) assert.ok(Math.hypot(W[i][0] - W[i - 1][0], W[i][1] - W[i - 1][1]) < 4, 'gap at ' + W[i]); assert.ok(Math.hypot(W.at(-1)[0] - 200, W.at(-1)[1] + 145) < 5);
 });
 test('state: phases, discovery, checkpoint, save and load', () => {
   const w = new OffeneWelt(); assert.equal(w.phase, 'ruhe'); assert.equal(w.zustand(MISSION.first), 'verfuegbar'); assert.equal(w.zustand(MISSION.sekunden), 'gesperrt');
