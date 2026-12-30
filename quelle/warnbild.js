@@ -96,17 +96,22 @@ export class Warnbild {
       const mat = new THREE.ShaderMaterial({ uniforms: { uZeit: this.u.uZeit, uI: { value: new THREE.Vector2() } }, vertexShader: 'uniform vec2 uI; varying vec2 vQ; varying vec2 vI; void main(){ vQ = uv; vI = uI; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }', fragmentShader: RISS_F, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false });
       const q = new THREE.Mesh(r, mat); q.visible = false; q.renderOrder = 6; scene.add(q); this.risse.push(q);
     }
+    // comic marks over their heads: "!" surprised, "?!" afraid – jumps up, then sits still
+    this.zeichen = []; const bild = (t, farbe) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.font = 'italic 900 104px Impact, "Arial Black", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 15; x.strokeStyle = '#1b1530'; x.strokeText(t, 60, 68); x.fillStyle = farbe; x.fillText(t, 60, 68); const q = new THREE.CanvasTexture(c); q.colorSpace = THREE.SRGBColorSpace; return q; };
+    const mz = ['!!', '?!'].map((t, i) => new THREE.SpriteMaterial({ map: bild(t, i ? '#8fd8ff' : '#ffd23a'), transparent: true, depthWrite: false, fog: false, toneMapped: false }));
+    for (let i = 0; i < 6; i++) { const q = new THREE.Sprite(mz[0]); q.visible = false; q.renderOrder = 7; scene.add(q); this.zeichen.push(q); } this.mz = mz;
     this.nach = [];   // rifts closing behind a Drifter: { x, y, z, t }
   }
-  leeren() { this.g.instanceCount = 0; this.nach.length = 0; for (const r of this.risse) r.visible = false; for (const L of [this.linien, this.strahlen]) { for (let i = 0; i < L.n; i++) L.aus(i); L.fertig(); } }
+  leeren() { this.g.instanceCount = 0; this.nach.length = 0; for (const r of this.risse) r.visible = false; for (const q of this.zeichen) q.visible = false; for (const L of [this.linien, this.strahlen]) { for (let i = 0; i < L.n; i++) L.aus(i); L.fertig(); } }
 
   schritt(dt, schlacht, kamera, bilder) {
     this.u.uZeit.value += dt;
-    let n = 0, l = 0, s = 0, r = 0;
+    let n = 0, l = 0, s = 0, r = 0, zn = 0;
     const riss = (x, y, z, auf, nr) => { const q = this.risse[r]; if (!q) return; r++; q.visible = true; q.position.set(x, y, z); q.rotation.y = Math.atan2(kamera.position.x - x, kamera.position.z - z); q.material.uniforms.uI.value.set(auf, nr % 7); };
     for (const g of schlacht.gegner) {
       if (!g.a.aegis || g.leben <= 0) continue;
       const k = g.k, w = g.warn;
+      if ((g.staunt > 0 || g.furcht > 0) && zn < this.zeichen.length) { const q = this.zeichen[zn++], t = g.atVoll - g.at, p = Math.min(1, t * 9), gr = 0.75 * (p < 1 ? p * 1.35 : 1 + 0.35 * Math.max(0, 1 - (t - 0.11) * 8)); q.material = this.mz[g.staunt > 0 ? 0 : 1]; q.visible = true; q.position.set(k.x + (g.furcht > 0 ? Math.sin(t * 40) * 0.03 : 0), k.y + (g.hoch || g.a.h) + 0.85, k.z); q.scale.set(gr, gr, 1); }
       if (g.generator > 0 && g.zustand === 'jagt' && !(g.starr > 0) && n < N) { this.aM.setXYZW(n, k.x, k.y + 0.05, k.z, this.u.uZeit.value * 0.05); this.aG.setXYZW(n, g.a.feld, g.a.feld, FORM.feld, 0); this.aZ.setXY(n, 0.8, 0); n++; }
       if (g.starr > 0 || g.stoss || g.zug) continue;
       if (w && n < N) {
@@ -131,6 +136,7 @@ export class Warnbild {
       else if (g.rissZu) { g.rissZu = false; this.nach.push({ x: k.x, y: k.y, z: k.z, t: 0.35, nr: g.nr + 3 }); }
     }
     for (let i = this.nach.length - 1; i >= 0; i--) { const q = this.nach[i]; if ((q.t -= dt) <= 0) this.nach.splice(i, 1); else riss(q.x, q.y, q.z, q.t / 0.35, q.nr); }
+    for (; zn < this.zeichen.length; zn++) this.zeichen[zn].visible = false;
     for (; r < NR; r++) this.risse[r].visible = false;
     this.g.instanceCount = n; this.aM.needsUpdate = this.aG.needsUpdate = this.aZ.needsUpdate = true;
     for (; l < this.linien.n; l++) this.linien.aus(l); this.linien.fertig();

@@ -7,16 +7,16 @@
   "shaderNachStart": 1
  },
  "mittel stadt=brooklyn": {
-  "zeichenaufrufe": 456,
-  "dreiecke": 3417820,
-  "partikel": 594,
-  "texturMB": 80,
+  "zeichenaufrufe": 454,
+  "dreiecke": 3286166,
+  "partikel": 579,
+  "texturMB": 81,
   "shaderNachStart": 1
  },
  "niedrig stadt=brooklyn": {
-  "zeichenaufrufe": 399,
-  "dreiecke": 3208536,
-  "partikel": 302,
+  "zeichenaufrufe": 427,
+  "dreiecke": 3292634,
+  "partikel": 301,
   "texturMB": 17,
   "shaderNachStart": 1
  },

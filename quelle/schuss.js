@@ -141,7 +141,16 @@ void main() {
 const _glutA = new THREE.Color(0.32, 0.1, 0.02), _glutB = new THREE.Color(6.5, 2.4, 0.5), _glutW = new THREE.Color(7, 6.2, 4.5);
 const _glutBlech = new THREE.Color(1.6, 0.42, 0.08), _glutBlechW = new THREE.Color(2.2, 1.6, 0.9);
 const _r0 = V(0, 0, 0);
-const _zTuerkis = new THREE.Color(0x3fe0d0), _zGold = new THREE.Color(0xffc23a);
+// Axtlagen vor der Kamera: [x, y, z, drehen x, y, z], je Schwung Ausholen, Treffer, Ausschwingen
+const SCHULTER = [0.5, 0.18, -0.3, 1.1, 0, -0.7], _p = [0, 0, 0, 0, 0, 0];
+const HIEBE = {
+  seite: [[0.5, -0.28, -0.55, -0.25, 0, -1.05], [0.06, -0.34, -0.72, -1.25, 0, 0.25], [-0.34, -0.42, -0.6, -0.9, 0, 1.5]],
+  rueck: [[-0.3, -0.36, -0.58, -0.5, 0, 1.25], [0.08, -0.34, -0.72, -1.25, 0, -0.1], [0.5, -0.36, -0.6, -0.9, 0, -1.4]],
+  oben: [[0.24, -0.12, -0.55, 0.55, 0, -0.2], [0.1, -0.36, -0.72, -1.15, 0, 0.05], [0.04, -0.66, -0.66, -1.75, 0, 0.12]],
+  sprung: [[0.2, -0.02, -0.52, 0.75, 0, -0.1], [0.08, -0.38, -0.74, -1.25, 0, 0.05], [0.04, -0.7, -0.68, -1.85, 0, 0.1]],
+  rutsch: [[0.54, -0.44, -0.55, -0.7, 0, -1.4], [0, -0.5, -0.74, -1.4, 0, 0.1], [-0.5, -0.46, -0.6, -1.0, 0, 1.6]],
+};
+const _zGlut = new THREE.Color(0xff6a14), _zGold = new THREE.Color(0xffd27a);
 const _glutGelb = new THREE.Color(1.0, 0.78, 0.28), _glutMisch = new THREE.Color();
 
 // Glutzelle: leuchtendes Glasrohr, in der Mitte heiß, am Rand dunkler, mit einem Glanzstreifen
@@ -150,7 +159,7 @@ export class Feder {
   constructor(hart, daempf) { this.x = 0; this.v = 0; this.hart = hart; this.daempf = daempf; }
   schritt(dt) { const n = Math.max(1, Math.ceil(dt / 0.006)), h = dt / n; for (let i = 0; i < n; i++) { this.v += (-this.hart * this.x - this.daempf * this.v) * h; this.x += this.v * h; } }
 }
-const zellenStoff = () => new THREE.ShaderMaterial({ uniforms: { uC: { value: new THREE.Color(0x0a2a28) } }, toneMapped: false,
+const zellenStoff = () => new THREE.ShaderMaterial({ uniforms: { uC: { value: new THREE.Color(0x2a1206) } }, toneMapped: false,
   vertexShader: 'varying vec3 vN; varying vec3 vP; void main() { vN = normalize( normalMatrix * normal ); vec4 p = modelViewMatrix * vec4( position, 1.0 ); vP = p.xyz; gl_Position = projectionMatrix * p; }',
   fragmentShader: 'uniform vec3 uC; varying vec3 vN; varying vec3 vP; void main() { vec3 n = normalize( vN ); float f = max( 0.0, dot( n, normalize( - vP ) ) ); float hell = max( uC.r, uC.g ); vec3 c = uC * ( 0.3 + 0.95 * f * f ) + vec3( 1.0 ) * smoothstep( 0.86, 1.0, f ) * 0.35 * hell + vec3( 0.16 ) * smoothstep( 0.93, 0.99, dot( n, normalize( vec3( - 0.45, 0.35, 0.82 ) ) ) ); gl_FragColor = vec4( c, 1.0 ); }' });
 
@@ -183,10 +192,15 @@ export class Schuss {
     this.gelenk.add(blaster);
     this.schlitten = blaster.teil.schlitten || null;
     this.schlittenX = this.schlitten ? this.schlitten.position.x : 0;
+    this.schlittenY = this.schlitten ? this.schlitten.position.y : 0; this.offen = 0; this.weiss = false; this.beiseite = 0; this.beiseiteZiel = 0; this.schau = null; this.dreh = 0; this.pruef = 0; this.wurf = 0; this.schwach = 0; this.siegUhr = 0;
     this.muendung = blaster.teil.muendung || blaster;
     // Glutzellen (Ulti-Anzeige), Magazin (springt beim Laden heraus), Visierpunkt (Zielen legt ihn in die Bildmitte)
     this.zellenStoffe = []; this.zelleVoll = [0, 0, 0, 0, 0, 0]; this.zelleBlitz = [0, 0, 0, 0, 0, 0];
     for (let i = 0; i < 6; i++) { const z = blaster.teil['zelle_' + i]; if (!z) continue; const m = zellenStoff(); z.traverse((o) => { if (o.isMesh) o.material = m; }); this.zellenStoffe.push(m); }
+    this.zellenTeil = Array.from({ length: 6 }, (_, i) => { const z = blaster.teil['zelle_' + i]; if (z) z.userData.ort = z.position.clone(); return z || null; });
+    // durchsichtige Abdeckung vor den Zellen
+    if (this.zellenTeil[0]) { const a = this.zellenTeil[0].position, e = this.zellenTeil[5].position, d = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, Math.abs(a.x - e.x) + 0.04, 14, 1, true, Math.PI * 0.72, Math.PI * 0.56).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xbfeaff, transparent: true, opacity: 0.16, roughness: 0.12, metalness: 0, depthWrite: false, side: THREE.DoubleSide })); d.position.set((a.x + e.x) / 2, a.y, a.z); d.userData.hand = true; d.renderOrder = 4; blaster.add(d); }
+    this.muenze = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.003, 18), new THREE.MeshStandardMaterial({ color: 0xffc24a, metalness: 0.6, roughness: 0.3 })); this.muenze.visible = false; this.muenze.frustumCulled = false; this.halter.add(this.muenze);
     this.magazin = blaster.teil.magazin || null; this.magazinRuhe = this.magazin ? this.magazin.position.clone() : null;
     const vis = blaster.teil.visier ? blaster.teil.visier.position : V(0.05, 0.183, 0);
     this.ZIEL = V(0, -vis.y, -0.42); this.zielt = false; this.zielF = 0;
@@ -408,7 +422,7 @@ export class Schuss {
   }
 
   // Die sechs Glutzellen an der Seite (Kinder zelle_0 … zelle_5): stand 0..6 mit Nachkommastelle.
-  // laden: türkis, die angefangene schwach; bereit: alle pulsieren gold; aktiv: gold, laufen von vorn leer
+  // laden: glutorange, die angefangene schwach; bereit: alle pulsieren hellgold; aktiv: hellgold, laufen von vorn leer
   zellen(stand, zustand, dt) {
     if (!this.zellenStoffe) return;
     this.zellenZeit = (this.zellenZeit || 0) + dt;
@@ -418,7 +432,7 @@ export class Schuss {
       if (f >= 1 && !(this.zelleVoll[i] >= 1)) this.zelleBlitz[i] = 1;   // gerade voll geworden: kurz aufblitzen
       this.zelleVoll[i] = f; this.zelleBlitz[i] = Math.max(0, this.zelleBlitz[i] - dt * 2.5);
       const s = (f >= 1 ? 1.25 * puls : 0.1 + 0.35 * f) + this.zelleBlitz[i] * 2;
-      m.uniforms.uC.value.copy(gold ? _zGold : _zTuerkis).multiplyScalar(s);
+      m.uniforms.uC.value.copy(gold ? _zGold : _zGlut).multiplyScalar(s);
     });
   }
 
@@ -454,7 +468,7 @@ export class Schuss {
     this.axt.visible = an; this.gelenk.visible = !an;
     if (!an) return;
     const ruhe = { links: [0.02, -0.5, -0.6, -0.8, 0.95], oben: [0.22, -0.52, -0.58, -0.95, 0.3], rechts: [0.34, -0.5, -0.6, -0.8, -0.5] }[richtung] || [0.22, -0.52, -0.58, -0.95, 0.3];
-    let [x, y, z, rx, rz] = ruhe; y -= zieh * 0.4;
+    let [x, y, z, rx, rz] = ruhe; y -= Math.max(0, zieh) * 0.4;
     if (schlag) {
       const f = schlag.f, s = schlag.art === 'schwer';
       const aus = f < (s ? 0.55 : 0.35) ? f / (s ? 0.55 : 0.35) : 1 - (f - (s ? 0.55 : 0.35)) / (s ? 0.45 : 0.65);   // wind up, then through
@@ -463,20 +477,66 @@ export class Schuss {
       if (s) { rx -= 0.4; y -= 0.05; }
     }
     this.axt.position.set(x, y, z); this.axt.rotation.set(rx, 0, rz);
+    if (zieh < 0) { this.axt.position.y += 0.12 * -zieh; this.axt.rotation.x += 0.75 * -zieh; this.axt.position.x += Math.sin(performance.now() * 0.05) * 0.003 * -zieh; }   // drawn back for the melt strike
   }
 
-  // Nachladen, f 0..1: das Magazin fällt heraus, die linke Hand holt ein neues von unten und schlägt es ein
-  laden(f) {
+  // Schneller Axtschlag aus dem Lauf (V): die rechte Hand greift über die Schulter, die Linke hält das Gewehr tief zur Seite.
+  // art: Schwung, t: Sekunden seit dem Druck, s: Sekunden seit dem Losschlagen (0 = holt noch aus), f: Aufladung, erst: noch auf dem Rücken
+  axtHieb(art, t, s, f, erst) {
+    if (!this.axt) return;
+    const P = HIEBE[art] || HIEBE.seite, weich = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }, L = _p;
+    const misch = (a, b, u) => { for (let i = 0; i < 6; i++) L[i] = a[i] + (b[i] - a[i]) * u; };
+    if (!s) misch(erst ? SCHULTER : P[0], P[0], weich(t / 0.13));
+    else if (s < 0.08) misch(P[0], P[1], Math.min(1, s / 0.08) ** 2);
+    else if (s < 0.2) misch(P[1], P[2], 1 - (1 - (s - 0.08) / 0.12) ** 2);
+    else misch(P[2], SCHULTER, weich((s - 0.2) / 0.14));
+    if (!s && f > 0) { const z = Math.sin(this.zeit * 47) * 0.004 * f; L[0] += z; L[1] += 0.05 * f + z; L[3] += 0.25 * f; }
+    this.axt.visible = this.gelenk.visible = true; this.beiseiteZiel = 1;
+    this.axt.position.set(L[0], L[1], L[2]); this.axt.rotation.set(L[3], L[4], L[5]);
+  }
+
+  // Nachladen, f 0..1: das Magazin fällt heraus, die linke Hand fängt es auf und wirft es an den Gürtel, dann schlägt sie das neue ein.
+  // pruef 0..1: beim Warten zieht er das Magazin ein Stück heraus und sieht nach
+  laden(f, pruef = 0) {
     const m = this.magazin; if (!m) return;
     const g = (a, b) => { const t = Math.max(0, Math.min(1, (f - a) / (b - a))); return t * t * (3 - 2 * t); };
-    let y = 0, x = 0, da = true;
-    if (f > 0 && f < 0.36) { const t = f / 0.36; y = -0.75 * t * t; x = 0.05 * t; da = t < 0.9; }
-    else if (f > 0 && f < 0.74) { const t = 1 - g(0.42, 0.74); y = -0.3 * t; x = -0.1 * t; da = f > 0.42; }
-    m.visible = da; m.position.set(this.magazinRuhe.x + x, this.magazinRuhe.y + y, this.magazinRuhe.z); m.rotation.z = da && f > 0 && f < 0.36 ? f * 1.4 : 0;
-    if (this.handL) {
-      const h = f > 0 ? g(0.02, 0.2) * (1 - g(0.8, 0.98)) : 0, tief = f > 0 ? g(0.12, 0.36) * (1 - g(0.42, 0.74)) : 0;
-      this.handL.position.set(-0.215 * h - 0.1 * tief, -0.135 * h - 0.3 * tief, 0);
-    }
+    // T: wie weit Hand und Magazin auf dem Weg zum Gürtel sind (0 = im Schacht); die Hand wartet bei 0.5 auf das fallende Magazin
+    let T = 0, H = 0, h = 0, dreh = 0;
+    if (f > 0) {
+      h = g(0, 0.09) * (1 - g(0.82, 0.98));
+      const weg = f < 0.4 ? g(0.16, 0.36) : 1 - g(0.42, 0.74);
+      H = f < 0.4 ? 0.5 * g(0, 0.09) + 1.9 * weg + 0.14 * Math.sin(Math.PI * g(0.11, 0.18)) : 2.4 * weg;
+      T = f < 0.11 ? 0.5 * (f / 0.11) ** 2 : H;
+      dreh = f < 0.4 ? 0.5 * Math.min(1, f / 0.11) * (1 - g(0.13, 0.2)) - 1.1 * weg : -0.5 * weg;
+    } else if (pruef > 0) { h = Math.min(1, pruef * 1.6); T = H = Math.max(0, pruef - 0.4) * 0.6; }
+    m.visible = T < 2.3; m.position.set(this.magazinRuhe.x - 0.1 * T, this.magazinRuhe.y - 0.3 * T - 0.035 * this.offen, this.magazinRuhe.z); m.rotation.z = dreh;
+    if (this.handL) this.handL.position.set(-0.215 * h - 0.1 * H, -0.135 * h - 0.3 * H, 0);
+  }
+  // White Heat: der Ladehebel fährt zurück, dann öffnet sich das Gehäuse und die Teile schweben. Liefert nichts, setzt nur Lagen
+  oeffnen(dt, kick) {
+    if (this.weiss && !this._warWeiss) { this.hebel = 1; this.stoss(1.6); } this._warWeiss = this.weiss;
+    this.hebel = Math.max(0, (this.hebel || 0) - dt * 2.6);
+    this.offen += ((this.weiss && this.hebel < 0.45 ? 1 : 0) - this.offen) * Math.min(1, 9 * dt); if (this.offen < 0.002) this.offen = 0;
+    const o = this.offen, w = (n) => Math.sin(this.zeit * 3.1 + n * 1.3) * 0.004 * o, zug = Math.sin(Math.min(1, this.hebel) * Math.PI) * 0.085;
+    if (this.schlitten) { this.schlitten.position.x = this.schlittenX - kick * 0.04 - zug - 0.012 * o; this.schlitten.position.y = this.schlittenY + 0.022 * o + w(7); }
+    if (this.bremse) { this.bremse.position.x = this.bremseX - kick * 0.028 + 0.035 * o + w(8); this.bremse.rotation.x = o * this.zeit * 2.4; }
+    if (o > 0 || this._offenAlt) for (let i = 0; i < 6; i++) { const z = this.zellenTeil[i]; if (z) z.position.set(z.userData.ort.x, z.userData.ort.y + w(i) + 0.004 * o, z.userData.ort.z - 0.016 * o + w(i + 3)); }
+    this._offenAlt = o > 0;
+  }
+  sieg() { this.siegUhr = 1; }
+  // F: er betrachtet das Gewehr von beiden Seiten; selten sieht er stattdessen ins Magazin, wirft die Münze oder lässt das Gewehr kreisen
+  inspiziere(nr = Math.random()) { if (!this.schau) this.schau = { t: 0, art: nr < 0.7 ? 'seiten' : nr < 0.8 ? 'magazin' : nr < 0.9 ? 'muenze' : 'kreis' }; }
+  // Warten: nach ein paar ruhigen Sekunden prüft er das Magazin oder wirft eine Münze. Jede Eingabe bricht ab
+  warten(dt, ruhig) {
+    this.ruheUhr = ruhig ? (this.ruheUhr || 0) + dt : 0;
+    const Q = this.schau; let ziel = 0; if (Q) { if ((Q.t += dt) > 2.8 || this.gestoert) this.schau = null; else if (Q.art === 'seiten') ziel = Q.t < 1.3 ? 1 : Q.t < 2.4 ? -1 : 0; else if (Q.art === 'kreis') { this.siegUhr = 1; this.schau = null; } }
+    this.dreh += (ziel - this.dreh) * Math.min(1, (this.gestoert ? 18 : 7) * dt); if (Math.abs(this.dreh) < 0.002) this.dreh = 0;
+    if (Q && Q.art !== 'seiten') this.ruheUhr = 9 + Math.min(Q.t, 2.59) + (Q.art === 'muenze' ? 14 : 0);
+    const D = 2.6, t = this.ruheUhr - 9, takt = 14, nr = Math.floor(t / takt), f = t < 0 ? 0 : (t - nr * takt) / D, an = f > 0 && f < 1;
+    const p = an && nr % 2 === 0 ? Math.min(1, Math.min(f, 1 - f) * 5) : 0, z = an && nr % 2 === 1 ? Math.min(1, Math.min(f, 1 - f) * 6) : 0;
+    const k = Math.min(1, 14 * dt); this.pruef += (p - this.pruef) * k; this.wurf += (z - this.wurf) * k; if (this.pruef < 0.002) this.pruef = 0; if (this.wurf < 0.002) this.wurf = 0;
+    const u = (f - 0.2) / 0.6; this.muenze.visible = z > 0 && u > 0 && u < 1;
+    if (this.muenze.visible) { this.muenze.position.set(-0.1, -0.24 + 0.92 * u * (1 - u), -0.62); this.muenze.rotation.set(u * 38, 0.4, 0); }
   }
 
   muendungsOrt(kamera, ziel) {
@@ -537,14 +597,22 @@ export class Schuss {
     this.zielF += ((this.zielt ? 1 : 0) - this.zielF) * Math.min(1, 16 * dt); if (this.zielF < 0.002) this.zielF = 0;
     const zf = this.zielF, ruhig = 1 - 0.85 * zf, G = this.gelenk, R = _r0.copy(this.RUHE).lerp(this.ZIEL, zf);
     s.x *= 1 - 0.5 * zf; s.y *= 1 - 0.5 * zf;
-    this.laden(laedt);
+    this.gestoert = laedt > 0 || this.zielt || this.weiss || this.tritt > 0 || spieler.tempo > 7.5 || !spieler.k.boden || this.beiseite > 0.05;
+    this.warten(dt, !laedt && !this.zielt && !this.weiss && this.tritt <= 0 && spieler.tempo < 0.3 && spieler.k.boden && Math.abs(blick.bx) + Math.abs(blick.by) < 0.004 && G.visible);
+    this.laden(laedt, this.pruef);
+    this.siegUhr = Math.max(0, this.siegUhr - dt / 0.85);
+    const dreher = this.siegUhr > 0 && !laedt && !this.zielt ? (1 - this.siegUhr) ** 2 * (3 - 2 * (1 - this.siegUhr)) * Math.PI * 2 : 0, S = this.schwach * ruhig, atem = Math.sin(this.zeit * 3.4) * S;
     G.position.set(
       R.x + s.x + Math.sin(ph) * 0.012 * gang * ruhig - this.renn * 0.05 - hb * 0.16,
-      R.y + s.y + (Math.abs(Math.cos(ph)) * 0.012 - 0.008) * gang * ruhig + lp * 0.05 - this.renn * 0.07 + (spieler.k.boden ? 0 : 0.012) + F.hoch.x,
+      R.y + s.y + (Math.abs(Math.cos(ph)) * 0.012 - 0.008) * gang * ruhig + lp * 0.05 - this.renn * 0.07 + (spieler.k.boden ? 0 : 0.012) + F.hoch.x - S * 0.028 + atem * 0.007 - this.wurf * 0.03 + Math.sin(dreher / 2) * 0.05,
       R.z + F.z.x + lp * 0.04 - hb * 0.12);
-    G.rotation.set(0.05 * (1 - zf) + F.nick.x + lp * 0.3 + s.y * 0.6 - this.renn * 0.25 - hb * 0.3, this.DREH * (1 - zf) + s.x * 0.8 + this.renn * 0.3 + hb * 0.6 - lp * 0.12 + F.gier.x, F.roll.x - lp * 0.38 - (spieler.slide ? 0.16 : 0) + Math.sin(ph) * 0.02 * gang * ruhig + hb * 0.9);
-    if (this.schlitten) this.schlitten.position.x = this.schlittenX - kick * 0.04;
-    if (this.bremse) this.bremse.position.x = this.bremseX - kick * 0.028;
+    this.beiseite += (this.beiseiteZiel - this.beiseite) * Math.min(1, 18 * dt); this.beiseiteZiel = 0; if (this.beiseite < 0.002) this.beiseite = 0;
+    const bs = this.beiseite, st = spieler.stuetz || 0, rl = Math.sin((spieler.rolle || 0) * Math.PI);
+    const da = Math.abs(this.dreh); G.position.x -= da * 0.1; G.position.y += da * 0.07; G.position.z -= da * 0.04;
+    G.position.x -= bs * 0.34; G.position.y -= bs * 0.16 + st * 0.05 + rl * 0.25; G.position.z += bs * 0.06;
+    if (st > 0.01 && this.handL && !laedt) this.handL.position.set(-0.2 * st, -0.07 * st, 0.1 * st);   // eine Hand stützt sich ab
+    G.rotation.set(dreher + atem * 0.012 + this.pruef * 0.22 + 0.05 * (1 - zf) + F.nick.x + lp * 0.3 + s.y * 0.6 - this.renn * 0.25 - hb * 0.3 + bs * 0.35 + rl * 0.7, this.DREH * (1 - zf) + s.x * 0.8 + this.renn * 0.3 + hb * 0.6 - lp * 0.12 + F.gier.x - this.pruef * 0.2 + this.dreh * 0.75 + bs * 0.5, F.roll.x + this.dreh * 0.35 + bs * 0.55 + st * 0.3 + S * 0.09 - this.pruef * 0.35 - lp * 0.38 - (spieler.slide ? 0.16 : 0) + Math.sin(ph) * 0.02 * gang * ruhig + hb * 0.9);
+    this.oeffnen(dt, kick);
 
     // Mündungsblitz
     // show first, then fade: even at a slow frame rate every shot gets one frame of flash

@@ -63,10 +63,10 @@ Stresstest (Zählwerte, gelten auf jedem Rechner; 1280 × 720, Höchstwerte übe
 
 | Stufe | Zeichenaufrufe / Budget | Dreiecke / Budget | Partikel / Budget | Texturen etwa |
 |---|---|---|---|---|
-| Kartoffel | 294 / 80 | 1,84 Mio. / 0,1 Mio. | 124 / 100 | 13 MB |
-| Niedrig | 399 / 150 | 3,21 Mio. / 0,25 Mio. | 302 / 300 | 17 MB |
-| Mittel | 456 / 275 | 3,42 Mio. / 0,6 Mio. | 594 / 750 | 80 MB |
-| Hoch | 437 / 400 | 3,30 Mio. / 1 Mio. | 616 / 1500 | 135 MB |
+| Kartoffel | 295 / 80 | 1,87 Mio. / 0,1 Mio. | 117 / 100 | 13 MB |
+| Niedrig | 427 / 150 | 3,29 Mio. / 0,25 Mio. | 301 / 300 | 17 MB |
+| Mittel | 454 / 275 | 3,29 Mio. / 0,6 Mio. | 579 / 750 | 81 MB |
+| Hoch | 448 / 400 | 3,45 Mio. / 1 Mio. | 641 / 1500 | 135 MB |
 
 Vor dem Zusammenfassen der Gegnerteile lag Hoch bei 922 Aufrufen. Partikel dürfen das Budget für Treffer und Warnungen knapp überschreiten.
 
