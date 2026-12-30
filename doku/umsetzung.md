@@ -266,6 +266,16 @@ Grundlage ist Justins Konzept in [hud.md](hud.md). Die Spielregeln sind unverän
 - Offen: Stimmen für die Sätze der neuen Szenen, der letzte Bossangriff auf der persönlichen Comicseite, Szenen 03 bis 05, 07, 08 und die Infinity-Kurzszenen. Bildrate auf echten Geräten nicht gemessen, noch von keinem Menschen angesehen.
 ## Chalk (Prototyp mit vier Zeichnungen)
 
+**Figur V3 · 30.12.2026.** `modelle/chalk.glb` (nah 60.150, fern 13.232 Dreiecke, 30 Knochen), Bewegung `quelle/chalkleben.js`, lädt aus `helden.paket`, wenn Chalk gebraucht wird; bis dahin steht die alte Figur `chalkfigur.js`. Bauweg: `werkzeuge/blender/held_chalk.py` (Schritte im Kopf der Datei). Im Spiel: Nicken zur Musik, Rucksack federt, Blinzeln, breites Grinsen und Scribbler-Wirbel in der Heldenauswahl, Kampfgrinsen.
+
+Offen an der Figur:
+- Zwölf Gesichtsausdrücke sind geformt (`chalk_kopf.MIMIK`), aber nicht in der Datei: Auswahl in `bauen()` erweitern und in `chalkleben.js` ansteuern.
+- Ego-Sicht zeigt noch die alten Hände und den alten Scribbler; Druckmesser und Düse reagieren nicht.
+- Weitere Bewegungen, Shirt-Gesicht und Rucksack reagieren auf Doodle.
+- Dreiecke über dem Budget der Art Bible (Ziel nah 24.000 bis 32.000, fern 3.000 bis 6.000), mehr Detailstufen.
+- Gemeinsamer Charaktershader, HUD-Porträt, Feinheiten an Locken, Lippen, Lidern.
+- Justins Urteil zum Gesicht (Vergleichsbild 3) steht aus. Bildrate auf echter Grafikkarte nie gemessen.
+
 **Stand · 30.12.2026.** Zweck: herausfinden, ob Zeichnen unter Gefechtsstress Spaß macht. Allein spielbar. Zeichenerkennung `quelle/chalkzeichen.js`, Regeln und alle Zahlen `quelle/chalk.js` (`CHALK`), Einbau `chalkspiel.js`, Bild und Anzeige `chalkbild.js`, Figur `chalkfigur.js` (noch ganz im Code; wird neu gebaut, sobald der Standard an Ori steht). Tests: `tests/chalk.test.mjs`, im Browser `node tests/chalk_browser.mjs` (`BILDER=1` legt Bilder ab), Figurenbild `node werkzeuge/chalkbilder.mjs <ziel.png>`.
 
 - Vier Zeichnungen, je eine Aufgabe: Linie = WALL (Deckung), Kreis = BUBBLE (Schutz), Dreieck = BOUNCE (Bewegung), Stern = POP (Falle). Beliebig viele, solange Farbe da ist (Justin, 30.12.); Tasten dafür gibt es nicht mehr, nur Zeichnen. Beim Malen und bei den ersten zwei Malen steht da, was die Zeichnung bewirkt; ein Kreidekreis zeigt die Reichweite der Falle.
