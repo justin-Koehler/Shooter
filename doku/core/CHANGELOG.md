@@ -5,6 +5,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 ## In main, noch nicht online
 
 - **Drei Schwierigkeitsgrade** (Justin, 20:04): STORY, HERO, GODSLAYER in allen Modi; RECRUIT und LEGEND sind weg, alte Einstellungen werden übernommen. Werte an die stärkeren Helden angepasst (eigen): HERO-Gegner spielen klüger, GODSLAYER schickt mehr Gegner mit kürzeren Pausen. CUSTOM regelt jetzt auch die Ultimates von Chalk und Button.
+- **Sen greift an** (Justin, 21:25, ausdrückliche Ausnahme von der Ori-Regel): Kommt ein Gegner nahe, stürzt sich der rote Kranich von Oris Schulter auf ihn, pickt einmal zu und fliegt zurück. Er lädt den Drachen nicht und bleibt sitzen, solange Ori fliegt oder der Drache da ist. Zahlen in `ORI.sen` (eigen).
 - Mission 02: die Tochter sitzt verriegelt auf dem vordersten Wagen und wird mit der Axt befreit; der Helfer-Roboter am Zelt schießt zuerst; das Ende zeigt PANTHEON über Brooklyn. Mission 03 beginnt mit Voss, der sich erklärt. Fehler behoben: das Abkoppeln des Wagens brach im Missions-Zugkampf ab. Neue Heldengeschichten in doku/story/heldengeschichten.md.
 - Mission 02: Kampf auf der fahrenden Hochbahn (aus FRACTURE) nach dem Umschwung, um die Tochter der Frau zu holen (Justin, 18:04)
 - Mission 02: AEGIS kommt zuerst als HELIOS Relief (blaue Augen, Zelt, gemeinsames Tragen), sperrt dann ab und schießt erst nach dem Umschwung (Justin, 18:22)
