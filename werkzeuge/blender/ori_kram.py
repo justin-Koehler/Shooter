@@ -48,7 +48,7 @@ def hemd_teile(f, he):
     vx = lambda X: np.where(X[:, 1] < nk[1], np.abs(X[:, 0] - nk[0]) - np.maximum(0, (X[:, 2] - 1.475)) * .40 + .0, 1); P, T = schneide(H, F, vx); P, T = verfeinere(P, T); teile.append(Teil('hemd', *dick(P, T, .004, 'hemd', 'hemd'), budget=2200))
     for i, (g, ab) in enumerate(((-1, .005), (1, .0115))):           # rechte Seite liegt unter der linken
         k0, k1 = (nk[0] + g * .066, 1.640), (sx - g * .105, 1.120); q = [k0, (sx + g * .055 - g * .055, 1.440), (sx - g * .055, 1.290), k1, (sx - g * .02, 1.09), (sx + g * .13, 1.09), (sx + g * .15, 1.30), (sx + g * .135, 1.50)]
-        P, T = auflage(q, 'v', hb, .010, ab); P = glaette(P, T, 3, .1); teile.append(Teil('wickel', *dick(P, T, .004, 'hemd', 'hemd'), budget=700)); wb = baum(P, T)
+        P, T = auflage(q, 'v', hb, .010, ab); P = glaette(P, T, 3, .1); teile.append(Teil('wickel', *dick(P, T, .004, 'hemd', 'hemd'), budget=1000)); wb = baum(P, T)
         k = np.array(q[:4]); d = np.array([(g * .030, -.004), (g * .028, -.012), (g * .024, -.018), (g * .012, -.022)]); P, T = auflage([*map(tuple, k), *map(tuple, (k + d)[::-1])], 'v', wb, .008, .0045); P = glaette(P, T, 2, .1); teile.append(Teil('kante', *dick(P, T, .0045, 'stoff', 'stoff'), budget=260))
     return teile
 
@@ -142,7 +142,7 @@ def kranich(ort, s, gier=20):
     def stueck(name, tri, kn, bud):
         P, T = [], []
         for t in tri: i = len(P); P += [k(*p) for p in t]; T.append((i, i + 1, i + 2))
-        P, T = np.array(P), np.array(T); e = [np.concatenate([a + (b - a) * np.linspace(0, 1, 8)[:, None] for a, b in ((P[t[0]], P[t[1]]), (P[t[1]], P[t[2]]), (P[t[2]], P[t[0]]))]) for t in T]; X, F = teile_linear(P, T, 2); X, F, m = dick(X, F, .030 * s, 'rot', 'rot'); teile.append(Teil(name, X, F, m, kn, bud, gold=e, dichte=1.2))
+        P, T = np.array(P), np.array(T); e = [np.concatenate([a + (b - a) * np.linspace(0, 1, 8)[:, None] for a, b in ((P[t[0]], P[t[1]]), (P[t[1]], P[t[2]]), (P[t[2]], P[t[0]]))]) for t in T]; X, F = teile_linear(P, T, 2); X, F, m = dick(X, F, .030 * s, 'rot', 'rot'); teile.append(Teil(name, X, F, m, kn, bud, dichte=1.2))
     leib = []
     for x in (-1, 1):
         leib += [((x * .02, -.42, .06), (x * .05, -.30, .16), (0, 0, -.22)), ((x * .05, -.30, .16), (x * .05, .30, .16), (0, 0, -.22)), ((x * .05, .30, .16), (x * .02, .42, .06), (0, 0, -.22)), ((x * .05, -.30, .16), (0, 0, .28), (x * .05, .30, .16)),
