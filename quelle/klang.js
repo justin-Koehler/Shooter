@@ -48,13 +48,6 @@ export class Klang {
       const [glue, glueTrim] = this._komp(-4, 8, 2.5, 0.008, 0.25);  // slow attack: the transients keep their punch
       this._fxPegel = glueTrim; this.duckFx = neu(this.aus, glueTrim); this.dumpf = c.createBiquadFilter(); this.dumpf.type = 'lowpass'; this.dumpf.Q.value = 0; this.dumpf.frequency.value = 22000; glue.connect(this.dumpf); this.dumpf.connect(this.duckFx);
       this.fx = neu(glue);
-      // der Druck der Waffen: ihre tiefen Schichten laufen durch eine Sättigung. Die Obertöne hört man auch aus kleinen Lautsprechern.
-      this.druck = this.fx;
-      if (c.createWaveShaper) {
-        const sa = c.createWaveShaper(), kurve = new Float32Array(1024);
-        for (let i = 0; i < 1024; i++) kurve[i] = Math.tanh(3 * (i / 511.5 - 1));
-        sa.curve = kurve; sa.oversample = '2x'; sa.connect(neu(this.fx, 0.62)); this.druck = neu(sa, 1.3);
-      }
       const hall = c.createConvolver(); hall.normalize = false; hall.buffer = this._hallImpuls(c); hall.connect(this.fx);
       this.hallIn = neu(hall, this.mix.budget === BUDGET.kartoffel ? 0 : 1);
       // noise, made once: white, and crackle (sparse pops: embers, sparks, grit, debris)
@@ -162,19 +155,6 @@ export class Klang {
   // struck metal: inharmonic partials, the higher ones quieter and shorter
   _metall(fs, dauer, laut, o = {}) { fs.forEach((f, i) => this._ton('sine', f, f * 0.996, dauer / (1 + i * 0.6), laut / (1 + i * 0.35), o)); }
 
-  // Justin, 30. Dezember: „die Schüsse müssen sich krasser anhören“. Diese vier Schichten liegen unter jeder Heldenwaffe:
-  // Peitschenknall, Schlag in die Magengrube, gesättigtes Bellen und eine Fahne, die durch die Straße rollt.
-  // stark: Wucht (Gewehr = 1), hoch: Tonhöhe (kleine Waffen höher, schwere tiefer)
-  wumms(stark = 1, hoch = 1) {
-    if (!this.ctx) return;
-    const v = hoch * (0.95 + Math.random() * 0.1), druck = { ziel: this.druck }, k = this._kanal(0, 1, 0.3);
-    stark *= 0.8;
-    this._ton('sine', 190 * v, 40 * v, 0.22, 0.75 * stark, druck);
-    this._stoss(0.09, 1100 * v, 0.6 * stark, 'lowpass', 0.8, { ...druck, bis: 160 });
-    this._stoss(0.016, 4200 * v, 0.7 * stark, 'highpass', 0, { ziel: k });
-    this._stoss(0.36, 1500 * v, 0.17 * stark, 'bandpass', 0.6, { ziel: k, an: 0.012, bis: 320 });
-  }
-
   // Funke's ember rifle: crack (transient) + thump (the bass of every shot, bible) + a falling hiss and crackle of embers
   schuss() {
     if (!this.ctx) return;
@@ -183,7 +163,6 @@ export class Klang {
     // where the shot is fired: indoors it booms, in a street canyon it slaps back from the walls, in the open it stays dry
     if (R.dach > 0.5) this._stoss(0.16, 260, 0.2, 'lowpass', 0, o);
     else if (R.eng > 0.3) this._stoss(0.1, 1500 * v, 0.1 * R.eng, 'bandpass', 1, { ziel: k, bei: Math.min(0.22, 0.03 + R.weit / 170) });
-    this.wumms(1);
     this._stoss(0.012, 3600 * v, 0.4, 'highpass', 0, o); this._ton('sine', 170 * v, 48, 0.12, 0.36, o); this._stoss(0.07, 650 * v, 0.34, 'lowpass', 0, o);
     this._stoss(0.26, 5600 * v, 0.12, 'bandpass', 0.8, { ziel: k, an: 0.006, bis: 2300 });
     this._stoss(0.16, 2800, 0.2, 'highpass', 0, { ziel: k, puffer: this.knister, bei: 0.012 });
@@ -220,7 +199,7 @@ export class Klang {
     if (weit < 80) this.letzterSchuss = this.ctx.currentTime;
     const l = this._nah(weit, 85); if (l < 0.03 || !this._frei('roboSchuss', 0.03, l)) return;
     const o = { ziel: this._kanal(weit, 85, 0.15) };
-    this._stoss(0.008, 3500, 0.1, 'highpass', 0, o); this._ton('square', 640, 150, 0.12, 0.085, o); this._ton('sine', 170, 55, 0.13, 0.2, o); this._stoss(0.05, 1500, 0.11, 'bandpass', 2, o);
+    this._stoss(0.008, 3500, 0.1, 'highpass', 0, o); this._ton('square', 640, 150, 0.12, 0.085, o); this._stoss(0.05, 1500, 0.11, 'bandpass', 2, o);
   }
   // panic (Justin, 10 Dec): a robot takes aim at you – a short rising servo whine, louder the closer it is
   anlegen(weit) {
@@ -431,7 +410,7 @@ export class Klang {
   superkraft() { if (!this.ctx) return; this._stoss(0.7, 220, 0.6, 'lowpass'); this._ton('sawtooth', 110, 660, 0.5, 0.16); this._folge([[523, 60, 0.2], [784, 160, 0.2], [1047, 260, 0.6]], 'sawtooth', 0.1); }
   superEnde() { if (this.ctx) this._ton('triangle', 700, 180, 0.4, 0.09); }
   // --- Haken
-  flinte() { if (!this.ctx) return; this.wumms(1.2, 0.85); this._stoss(0.22, 900, 0.75, 'lowpass'); this._stoss(0.09, 3200, 0.45, 'highpass'); this._ton('square', 190, 45, 0.2, 0.3); this._stoss(0.04, 2200, 0.2, 'bandpass', 5, { bei: 0.19 }); this._stoss(0.05, 1500, 0.24, 'bandpass', 5, { bei: 0.3 }); }
+  flinte() { if (!this.ctx) return; this._stoss(0.22, 900, 0.75, 'lowpass'); this._stoss(0.09, 3200, 0.45, 'highpass'); this._ton('square', 190, 45, 0.2, 0.3); this._stoss(0.04, 2200, 0.2, 'bandpass', 5, { bei: 0.19 }); this._stoss(0.05, 1500, 0.24, 'bandpass', 5, { bei: 0.3 }); }
   kette() { if (!this.ctx) return; for (let i = 0; i < 5; i++) this._stoss(0.03, 3800 + Math.random() * 2500, 0.16, 'bandpass', 7, { bei: i * 0.028 }); this._ton('sawtooth', 500, 1500, 0.14, 0.06); }
   hakenFest() { if (!this.ctx) return; this.kette(); this._ton('triangle', 1700, 900, 0.1, 0.16, { bei: 0.12 }); this._stoss(0.06, 2600, 0.3, 'bandpass', 6, { bei: 0.12 }); }
   // --- Frost
