@@ -6,6 +6,7 @@ import { FUNKE } from './funke.js';
 import { GEFUEHL, feuernde } from './gefuehl.js';
 import { Absprache } from './absprache.js';
 import { Trupp, TAKTIK } from './taktik.js';
+import { NORMAL, merkmal } from './schwierigkeit.js';
 import { AEGIS_ARTEN, aegisSchritt, aegisTreffer, aegisTod } from './aegis.js';
 import { kernZone } from './hollow.js';
 
@@ -60,7 +61,8 @@ export class Schlacht {
     this.nr = 0;
     this.mass = 1;        // the player's life and armour against the 125 the AEGIS damage numbers are written for (gefecht.js)
     this.staerke = 1;     // Schaden der Roboter (Kapitel, Welle)
-    this.klug = false;    // Schwierigkeit „schwer“ (Bibel): klüger und schneller, nicht zäher
+    this.schwer = NORMAL; // the numbers of the chosen level (schwierigkeit.js): smarter, never tougher
+    this.sturmUhr = 0;    // a joint attack is on (absprache.js)
     this.schadenSumme = 0;   // ausgeteilter Schaden (lädt die Superkraft)
     this.deckung = [];       // cover the Breaker may tear down: [{ x, z, r, weg }]
     this.zahlen = [];        // jeder Treffer { g, w, art, tot } – für die Schadenszahlen; das Spiel leert die Liste
@@ -93,9 +95,10 @@ export class Schlacht {
       const p = this.gegner.find((o) => o.art === 'laeufer' && !o.partner && o.leben > 0);
       if (p) { p.partner = g; g.partner = p; p.rolle = 'sichert'; g.rolle = 'geht'; }
     }
-    this.gegner.push(g);
+    this.gegner.push(g); merkmal(this, g);
     return g;
   }
+  get klug() { return this.schwer.geist >= 3; }   // the old robots know two ways to fight
 
   // Trifft der Strahl einen Roboter? Liefert { g, t, kopf, kern } des nächsten oder null.
   strahl(ox, oy, oz, dx, dy, dz, max) {
@@ -285,7 +288,7 @@ export class Schlacht {
     // etwas vorhalten, aber nicht perfekt – wer in Bewegung bleibt, wird seltener getroffen
     const zx = sp.x + (sp.vx || 0) * flug * 0.55, zz = sp.z + (sp.vz || 0) * flug * 0.55, zy = sp.y + sp.h * 0.6;
     let dx = zx - x, dy = zy - y, dz = zz - z;
-    const l = Math.hypot(dx, dy, dz) || 1, s = g.a.streu * l * (this.klug ? 0.65 : 1) * (g.blindStreu || 1) * (g.verwirrt > 0 ? 4 : 1) * (this._fuehrt && this._fuehrt.has(g) ? ROLLEN.anfuehrer.zielBesser : 1);
+    const l = Math.hypot(dx, dy, dz) || 1, s = g.a.streu * l * this.schwer.streu * (g.blindStreu || 1) * (g.verwirrt > 0 ? 4 : 1) * (this._fuehrt && this._fuehrt.has(g) ? ROLLEN.anfuehrer.zielBesser : 1);
     dx += (r() - 0.5) * 2 * s; dy += (r() - 0.5) * 2 * s; dz += (r() - 0.5) * 2 * s;
     if (g.vorbei && !falsch) {   // Warnschuss: knapp seitlich vorbei
       g.vorbei = false;
@@ -307,14 +310,16 @@ export class Schlacht {
     g.wegUhr -= dt;
     if (g.wegUhr <= 0) {
       g.wegUhr = 0.45 + r() * 0.35;
-      g.ziel = weit < 22 ? { x: sp.x, z: sp.z, direkt: true } : naechsterWeg(this, k, sp);
+      g.drinnen = this._innenZiel(g, k, sp);   // the hero (or this one) is in a building or below ground
+      if (g.drinnen) g.wegUhr = 0.15;
+      g.ziel = g.drinnen || (weit < 22 ? { x: sp.x, z: sp.z, direkt: true } : naechsterWeg(this, k, sp));
     }
     let zx, zz;
-    if (weit < 22) { zx = dx / weit; zz = dz / weit; } else { zx = g.ziel.x - k.x; zz = g.ziel.z - k.z; const l = Math.hypot(zx, zz) || 1; zx /= l; zz /= l; }
+    if (weit < 22 && !g.drinnen) { zx = dx / weit; zz = dz / weit; } else { zx = g.ziel.x - k.x; zz = g.ziel.z - k.z; const l = Math.hypot(zx, zz) || 1; zx /= l; zz /= l; }
     let tempo = a.tempo * (g.tempoF || 1) * (this.klug ? 1.15 : 1) * (1 - KAELTE.bremse * (g.eis || 0));
     // Biss
     g.feuerUhr -= dt;
-    const dran = weit < a.nah + sp.r;
+    const dran = weit < a.nah + sp.r && Math.abs(sp.y - k.y) < 1.6;
     if (dran) {
       tempo = 0;
       if (g.feuerUhr <= 0 && !sp.falsch && Math.abs(sp.y - k.y) < 1.6) {
@@ -369,12 +374,14 @@ export class Schlacht {
       const ich = imBau(bau, k.x, k.z, k.y), er = imBau(bau, sp.x, sp.z, spy);
       if (!ich && !er) continue;
       if (!er && ich) { /* leaving: walk out the front door first */ }
-      const aussen = bau.knoten.aussen;
+      // more than one entrance: the one nearest to whoever is still outside
+      const tor = bau.eingaenge && bau.eingaenge.map((q) => q.map((n) => bau.knoten[n])).sort((a, b) => { const p = ich ? sp : k; return Math.hypot(a[0].x - p.x, a[0].z - p.z) - Math.hypot(b[0].x - p.x, b[0].z - p.z); })[0];
+      const aussen = tor ? tor[0] : bau.knoten.aussen;
       if (!ich) {
         const al = Math.hypot(aussen.x - k.x, aussen.z - k.z);
         if (al > 3.5) { const z = al < 22 ? aussen : naechsterWeg(this, k, aussen); return { x: z.x, z: z.z, direkt: true }; }
         // in front of the house: straight for the front door
-        const t = bau.knoten.tuer || aussen;
+        const t = tor ? tor[1] : bau.knoten.tuer || aussen;
         if (Math.hypot(t.x - k.x, t.z - k.z) > 0.6) return { x: t.x, z: t.z, direkt: true };
       }
       const von = ich ? { x: k.x, y: k.y, z: k.z } : aussen, nach = er ? { x: sp.x, y: spy, z: sp.z } : aussen;
@@ -382,7 +389,9 @@ export class Schlacht {
       if (!weg.length) return null;
       if (weg.length === 1 || (er && Math.abs(spy - k.y) < 1.5 && g.sieht)) return { x: sp.x, z: sp.z, direkt: true };
       const n0 = weg[0], nah = Math.hypot(n0.x - k.x, n0.z - k.z) < 0.7 && Math.abs(n0.y - k.y) < 1;
-      const n = nah ? weg[1] : n0;
+      // already on the way from the first point to the second (stairs, long tunnels): do not turn back for the first
+      const n1 = weg[1], ax = n1.x - n0.x, az = n1.z - n0.z, l = Math.hypot(ax, az) || 1, vor = ((k.x - n0.x) * ax + (k.z - n0.z) * az) / l, quer = Math.abs((k.x - n0.x) * az - (k.z - n0.z) * ax) / l;
+      const n = nah || (vor > 0 && vor < l && quer < 1) ? n1 : n0;
       return { x: n.x, z: n.z, direkt: true };
     }
     return null;
@@ -411,7 +420,7 @@ export class Schlacht {
     const e = this.e = [], r = this.r, raum = this.raum;
     const schein = opt && (opt.koeder || opt.blind) || null;
     this._baueGitter();
-    this.tick++; this.blicke = 6; this._extra = extra; this.zeit += dt; this.markiert = Math.max(0, this.markiert - dt);
+    this.tick++; this.blicke = 6; this._extra = extra; this.zeit += dt; this.markiert = Math.max(0, this.markiert - dt); this.sturmUhr = Math.max(0, this.sturmUhr - dt);
     this.wracks = this.wracks.filter((w) => (w.t -= dt) > 0);
     this.lager = held && Math.hypot(held.vx || 0, held.vz || 0) < 1 ? this.lager + dt : 0;
     if (this.felder) this.felder = this.felder.filter((f) => (f.t -= dt) > 0);
@@ -487,7 +496,7 @@ export class Schlacht {
         continue;
       }
       if (g.eis > 0) g.eis = Math.max(0, g.eis - KAELTE.tau * dt);
-      const sp = schein && !g.boss ? schein : g.auftrag || this._jagd(g, held);
+      const sp = schein && !g.boss ? schein : g.lockt || g.auftrag || this._jagd(g, held);
       if (a.schwarm) { this._krabbeln(g, dt, sp, extra); continue; }
       const dx = sp.x - k.x, dz = sp.z - k.z, weit = Math.hypot(dx, dz) || 0.001;
       if (g.zustand === 'landet') {
@@ -616,8 +625,8 @@ export class Schlacht {
             g.feuerUhr -= dt;
             // a warning before the burst (Justin, 10 Dec: panic): the robot takes aim – a whine the player can react to
             if (!g.angelegt && g.feuerUhr > 0 && g.feuerUhr < 0.4 && !sp.falsch) { g.angelegt = true; e.push({ typ: 'anlegen', g }); }
-            if (g.feuerUhr <= 0 && !g.boss && g.art !== 'koloss' && this._feuernd >= GEFUEHL.schuetzen) g.feuerUhr = 0.3 + r() * 0.4;   // Bibel: höchstens drei schießen zugleich
-            else if (g.feuerUhr <= 0) { g.angelegt = false; g.salve = a.salve; this._feuernd++; g.salveUhr = 0; g.feuerUhr = (a.takt + r() * 0.9) * (g.taktF || 1) * (this.klug ? 0.8 : 1); }
+            if (g.feuerUhr <= 0 && !g.boss && g.art !== 'koloss' && this._feuernd >= this.schwer.schuetzen) g.feuerUhr = 0.3 + r() * 0.4;   // Bibel: höchstens drei schießen zugleich
+            else if (g.feuerUhr <= 0) { g.angelegt = false; g.salve = a.salve; this._feuernd++; g.salveUhr = 0; g.feuerUhr = (a.takt + r() * 0.9) * (g.taktF || 1) * this.schwer.pause; }
           }
         } else { vx = zx * tempo; vz = zz * tempo; g.salve = 0; }
         if (g.art === 'koloss') {
@@ -708,7 +717,7 @@ export class Schlacht {
       let ende = s.rest <= 0, punkt = null;
       const wand = raum.strahl(s.x, s.y, s.z, dx, dy, dz, weg, extra);
       let t = wand ? wand.t : weg;
-      if (dy < 0 && s.y + dy * t < 0.02) { t = Math.max(0, (0.02 - s.y) / dy); ende = true; }
+      { const tb = raum.bodenStrahl(s.x, s.y - 0.02, s.z, dx, dy, dz); if (tb < t) { t = Math.max(0, tb); ende = true; } }
       if (wand) { ende = true; if (wand.kasten.fangt) wand.kasten.fangt(s); }   // fangt: a wall with its own life (Chalk)
       // Spieler: Abstand der Flugstrecke zur Körperachse
       let wen = null;

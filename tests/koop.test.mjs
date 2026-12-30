@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { bildDerSchlacht, Spiegel } from '../quelle/koop.js';
 import { Schlacht } from '../quelle/gegner.js';
 
-const raum = { bewege() {}, strahl() { return null; }, sicht() { return true; } };
+const raum = { bewege() {}, strahl() { return null; }, bodenStrahl() { return Infinity; }, sicht() { return true; } };
 const S0 = () => { let i = 0; return new Schlacht(raum, () => ((i = (i * 9301 + 49297) % 233280) / 233280)); };
 
 test('Spiegel: Gast baut die Roboter des Wirts nach, Tote verschwinden mit Ende', () => {

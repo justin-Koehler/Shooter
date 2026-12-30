@@ -19,7 +19,7 @@ const SPRUCH = {
 export class Umweltspiel {
   // d: { scene, raum, gefecht, bruch, klang, schuss, spieler, held, anzeige, eingabe, kamera, heldenspiel, heldenbild, lauf, merk, handy, schattenNeu(), stil(name), halt(s), heldId() }
   constructor(d) {
-    this.d = d; this.regeln = new Umwelt(umweltPlan(), d.bruch); this.bildner = new Umweltbild({ scene: d.scene, umwelt: this.regeln, schattenNeu: d.schattenNeu });
+    this.d = d; this.regeln = new Umwelt(umweltPlan(), d.bruch); this.bildner = new Umweltbild({ scene: d.scene, umwelt: this.regeln, schattenNeu: d.schattenNeu, park: d.park });
     // Autos: ihre Kästen aus der Karte, dazu der Eintrag der Alarmanlage in bruch.js (gleiche Reihenfolge wie AUTOS_B)
     for (const o of this.regeln.liste) if (o.art === 'auto') { o.kasten = this._kaestenAn(o.x, o.z); o.alarm = d.bruch.autos[o.auto]; o.neuKasten = []; }
     this.funde = new Set((d.merk.hol('chalk_graffiti') || '').split(',').filter(Boolean).map(Number)); this.tags = new Set((d.merk.hol('chalk_unterschriften') || '').split(',').filter(Boolean).map(Number));
@@ -110,13 +110,13 @@ export class Umweltspiel {
   // ---------- je Bild, vor dem Helden: Aufforderung, Taste, Werfen
   vorher(dt, darf) {
     const { eingabe, spieler, kamera, lauf, raum } = this.d, H = this.d.heldId(), T = TATEN[H]; if (!T) { if (this.ziel) this._zeige(null); this.ziel = null; return; }
-    const F = eingabe.war('schau'), k = spieler.k; if (!darf || lauf.tot) { this._zeige(null); this.ziel = null; return; }
+    const F = eingabe.war('schau'), k = spieler.k; if (!darf || lauf.tot || (this.griff ??= document.getElementById('of-griff'))?.classList.contains('an')) { this._zeige(null); this.ziel = null; return; }
     kamera.getWorldPosition(_o); kamera.getWorldDirection(_d);
     if (this.traegt) { this._zeige('Throw it'); this.ziel = null; if (this.traegt.faltT >= UMWELT.auto.falten && (F || eingabe.feuer)) { eingabe.feuer = false; this._wurf(); } else if (eingabe.feuer) eingabe.feuer = false; return; }
     if ((this.suchUhr -= dt) <= 0) { this.suchUhr = 0.08; this.ziel = this.regeln.naechstes(H, _o, _d, (t, o) => this._sichtbar(t, o, k, raum)); }
     this._zeige(this.ziel ? this.ziel.t.text : null); if (F && this.ziel) this.tu(this.ziel.t, this.ziel.o);
   }
-  _sichtbar(t, o, k, raum) { if (t.id === 'klingen') { const m = this.d.heldenspiel.aktiv.mag; if (!m || m.zahl >= UMWELT.klingen.max) return false; } if (t.id === 'schild' && this.schildLeben > 0) return false; if (o.art === 'zebra') return true; const m = mittelpunkt(o), nx = Math.sin(o.a) * 0.3, nz = Math.cos(o.a) * 0.3, an = /plakat|wand|graffito|unterschrift/.test(o.art); if (an && (_o.x - o.x) * nx + (_o.z - o.z) * nz < 0) return false; if (o.art === 'auto' || t.kaputt || o.art === 'zeitung') return true; return raum.sicht(_o.x, _o.y, _o.z, m.x + (an ? nx : 0), m.y, m.z + (an ? nz : 0)); }
+  _sichtbar(t, o, k, raum) { if (t.id === 'klingen') { const m = this.d.heldenspiel.aktiv.mag; if (!m || m.zahl >= UMWELT.klingen.max) return false; } if (t.id === 'schild' && this.schildLeben > 0) return false; if (o.art === 'zebra') return true; const m = mittelpunkt(o), nx = Math.sin(o.a) * 0.3, nz = Math.cos(o.a) * 0.3, an = /plakat|wand|graffito|unterschrift/.test(o.art); if (an && (_o.x - o.x) * nx + (_o.z - o.z) * nz < 0) return false; if (o.art === 'auto') return this.bildner.autoDa(o); if (t.kaputt || o.art === 'zeitung') return true; return raum.sicht(_o.x, _o.y, _o.z, m.x + (an ? nx : 0), m.y, m.z + (an ? nz : 0)); }
   tu(t, o) { if (!this.regeln.geht(t, o) || !this.TU[t.id](o)) return false; this.probe[t.id] = (this.probe[t.id] || 0) + 1; this._sprich(t.id); this.suchUhr = 0; this.ziel = null; return true; }
   _zeige(text) { if (text === this.text) return; this.text = text; this.el.classList.toggle('an', !!text); if (text) { this.el.firstChild.textContent = this.d.handy ? 'TAP' : this.d.taste ? this.d.taste('schau') : 'F'; this.el.lastChild.textContent = text; } }
   _wurf() {

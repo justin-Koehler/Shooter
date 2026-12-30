@@ -15,7 +15,20 @@ export class Raum {
   // Ground height at (x, z) without boxes: 0, or the bottom of a pit
   grund(x, z) {
     for (const g of this.gruben) if (x > g.x0 && x < g.x1 && z > g.z0 && z < g.z1) return -g.tief;
-    return 0;
+    return this.gelaende ? this.gelaende(x, z) : 0;
+  }
+
+  // Where a ray meets the bare ground (0, or the bottom of a pit): its length, or Infinity
+  bodenStrahl(ox, oy, oz, dx, dy, dz) {
+    if (this.gelaende && (oy > 0.3 || dy < 0) && ox > -470 && ox < 110 && oz > -400 && oz < 215) { // hills: step along, then narrow down
+      let a = 0; for (let l = 1; l < 160; l += 1) { const h = this.grund(ox + dx * l, oz + dz * l); if (oy + dy * l < h) { let b = l; for (let i = 0; i < 6; i++) { const m = (a + b) / 2; if (oy + dy * m < this.grund(ox + dx * m, oz + dz * m)) b = m; else a = m; } return b; } a = l; if (dy >= 0 && oy + dy * l > 13) break; }
+    }
+    if (dy > -1e-6) return Infinity;
+    const t = -oy / dy, tief = (l) => this.grund(ox + dx * l, oz + dz * l);
+    if (!this.gruben.length || (t >= 0 && tief(t) === 0)) return t;
+    let best = Infinity;
+    for (const g of this.gruben) { const l = (-g.tief - oy) / dy; if (l >= 0 && l < best && tief(l) === -g.tief) best = l; }
+    return best;
   }
 
   dazu(b) {
@@ -48,9 +61,9 @@ export class Raum {
     const sx = dx / n, sz = dz / n, h = dt / n;
     for (let s = 0; s < n; s++) {
       k.x += sx; k.z += sz;
-      k.vy -= G * h;
+      k.vy -= G * h * (k.schwere === undefined ? 1 : k.schwere);   // schwere: lighter near the anomaly (anomalie.js)
       k.y += k.vy * h;
-      let boden = this.gruben.length ? this.grund(k.x, k.z) : 0;
+      let boden = this.gruben.length || this.gelaende ? this.grund(k.x, k.z) : 0;
       for (let lauf = 0; lauf < 2; lauf++) {
         const z = this.z, m = ++this.marke;
         const ix0 = Math.floor((k.x - k.r) / z), ix1 = Math.floor((k.x + k.r) / z), iz0 = Math.floor((k.z - k.r) / z), iz1 = Math.floor((k.z + k.r) / z);
@@ -112,7 +125,7 @@ export class Raum {
   strahl(ox, oy, oz, dx, dy, dz, max, extra = null) {
     let best = max, treffer = null;
     const pruef = (b) => {
-      if (b.aus) return;
+      if (b.aus || b.gitter) return;   // railings and grilles hold a body, shots and looks pass
       if (b.dreh !== undefined) { const t = strahlSchraeg(b, ox, oy, oz, dx, dy, dz, best); if (t !== null) { best = t; treffer = b; } return; }
       let t0 = 0, t1 = best;
       if (Math.abs(dx) < 1e-9) { if (ox < b.x0 || ox > b.x1) return; } else { let a = (b.x0 - ox) / dx, c = (b.x1 - ox) / dx; if (a > c) { const q = a; a = c; c = q; } if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) return; }
@@ -174,6 +187,18 @@ function strahlSchraeg(b, ox, oy, oz, dx, dy, dz, max) {
     if (t0 > t1) return null;
   }
   return t0 < max ? t0 : null;
+}
+
+// The rectangle [x0, x1, z0, z1] without the holes (same form): the rectangles that are left
+export function ohne(r, loecher) {
+  let L = [r];
+  for (const [c0, c1, d0, d1] of loecher) L = L.flatMap((q) => {
+    const [a0, a1, b0, b1] = q; if (c1 <= a0 || c0 >= a1 || d1 <= b0 || d0 >= b1) return [q];
+    const x0 = Math.max(a0, c0), x1 = Math.min(a1, c1), rest = [];
+    if (x0 > a0) rest.push([a0, x0, b0, b1]); if (x1 < a1) rest.push([x1, a1, b0, b1]); if (d0 > b0) rest.push([x0, x1, b0, d0]); if (d1 < b1) rest.push([x0, x1, d1, b1]);
+    return rest;
+  });
+  return L;
 }
 
 // Woraus ein Kasten ist, entscheidet, was ein Glutschuss dort tut (Justins Gameplay-Design, 30. Dezember):

@@ -34,7 +34,7 @@ const PUFF_F = `
     gl_FragColor = vec4( c * ( 1.25 - 0.85 * t ), 1.0 );
   }`;
 // painted flames that stand in a burning patch: upright cards turned to the eye, four hard tones, tips that tear off. aOrt: x, z, height, seed
-const ZUNGEN = 150, ZUNGE_V = `
+export const ZUNGEN = 150, ZUNGE_V = `
   attribute vec4 aOrt; varying vec2 vU; varying float vS;
   void main() {
     vec3 o = vec3( aOrt.x, 0.03, aOrt.y ), z = cameraPosition - o; vec2 s = normalize( vec2( z.z, -z.x ) + 1e-4 ); float h = aOrt.z;
@@ -148,6 +148,7 @@ export class Feuerbild {
       this.celle.setMatrixAt(P.i, _m4.compose(P.m.position, _q, _s.set(r, r * (0.85 + 0.3 * P.saat), r)));
       L[P.i * 2] = t; L[P.i * 2 + 1] = P.saat;
     }
+    this.celle.count = this.zahl ? this.puffs.length : 0;
     if (neu) { this.celle.instanceMatrix.needsUpdate = true; this.leben.needsUpdate = true; }
   }
 

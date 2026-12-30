@@ -26,7 +26,7 @@ export function umweltPlan() {
   AUTOS_B.forEach(([typ, x, z, a], i) => { if (SEDAN[typ] && typ !== 'polizei' && !(typ === 'limo' && x < 0)) L.push({ art: 'auto', typ, x, y: 0, z, a, hm: 0.75, auto: i, farbe: typ === 'limo' ? '#a8352b' : SEDAN[typ] }); });
   for (const [bild, x, z, a] of SCHILDER_U) L.push({ art: 'strassenschild', bild, x: Math.abs(x) < 8 ? biege(x, z) : x, y: BORD, z, a, hm: 2.15 });
   for (const [x, z, a, n] of ZEITUNG_P) L.push({ art: 'zeitung', x, y: BORD, z, a, n, hm: 0.8 });
-  for (const [id, s, u, bild] of [['bodega', 'r', 7.2, 0], ['buch', 'l', 4.4, 1], ['eckhaus', 'r', 11.6, 2], ['wache', 'r', 13, 3], ['wache', 'l', 23.4, 0], ['o1', 'l', 3, 1], ['n1', 'r', 7.6, 2], ['e1', 'l', 9.6, 3]]) L.push(an('plakat', id, s, u, { bild, hm: 1.75 }));
+  for (const [id, s, u, bild] of [['bodega', 'r', 7.2, 0], ['buch', 'l', 4.4, 1], ['eckhaus', 'r', 11.6, 2], ['wache', 'l', 23.4, 0], ['o1', 'l', 3, 1], ['n1', 'r', 7.6, 2], ['e1', 'l', 9.6, 3]]) L.push(an('plakat', id, s, u, { bild, hm: 1.75 }));
   for (const [x0, x1, z0, z1, laengs] of ZEBRAS) L.push({ art: 'zebra', x: (x0 + x1) / 2, y: 0.02, z: (z0 + z1) / 2, a: 0, hm: 0.1, streifen: streifen(x0, x1, z0, z1, laengs), w: x1 - x0, d: z1 - z0 });
   // Türen: immer zwei gehören zusammen (paar)
   [[['bodega', 'r', 3], ['friseur', 'h', 7]], [['wache', 'l', 3], ['eckhaus', 'r', 6]], [['o1', 'l', 8], ['buch', 'h', 6]]].forEach((P, paar) => P.forEach(([id, s, u]) => L.push(an('wand', id, s, u, { paar, hm: 1.1 }))));

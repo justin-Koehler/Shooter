@@ -3,7 +3,10 @@
 import * as THREE from 'three';
 import { Form, F, S } from './brooklynform.js';
 import { bauStoff } from './brooklynstoff.js';
-import { limousine } from './brooklynplatz.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { fahrzeugStoff } from './fahrzeuge.js';
+import { FAHRZEUGE } from './fahrzeugplan.js';
+import { blickNeu } from './sicht.js';
 import { zickzack, UMWELT } from './umwelt.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), _v = V(), _w = V(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _n = V(), HOCH = V(0, 1, 0);
@@ -80,7 +83,8 @@ const zeichenStoff = (glanz = 0, mehr = {}) => new THREE.MeshStandardMaterial({ 
 export const MARKEN = 7;
 export class Umweltbild {
   // d: { scene, umwelt, schattenNeu(), ferne (Meter, bis wohin gezeichnet wird) }
-  constructor({ scene, umwelt, schattenNeu }) {
+  constructor({ scene, umwelt, schattenNeu, park }) {
+    this.park = park || (() => null);
     atlas || baueAtlas(); this.scene = scene; this.umwelt = umwelt; this.schattenNeu = schattenNeu; this.zeit = 0; this.bau = bauStoff(); this.bau.side = THREE.DoubleSide; this.bau.shadowSide = THREE.BackSide;
     this.gruppe = new THREE.Group(); this.gruppe.name = 'umwelt'; scene.add(this.gruppe); this.wand = zeichenStoff(0.12); this.schlaeft = zeichenStoff(0.5, { opacity: 0.3 }); this.wach = zeichenStoff(0.75);
     this.netz = new Map(); this.autos = new Map(); this.tueren = []; this.lebend = []; this.stufen = []; this.gemalt = new Map();
@@ -93,7 +97,6 @@ export class Umweltbild {
     const pm = new THREE.Mesh(stange.geometrie(), this.bau); pm.castShadow = true; pm.matrixAutoUpdate = false; pm.name = 'umwelt_stangen'; this.gruppe.add(pm);
     // Marken über dem, was der Held gerade benutzen kann
     this.marken = Array.from({ length: MARKEN }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: atlas.t, transparent: true, depthWrite: false, depthTest: false, toneMapped: false })); s.visible = false; s.renderOrder = 60; this.gruppe.add(s); return s; }); this.markeHeld = null;
-    this._suche();
   }
   _setz(m, o, y = o.y + (o.hm ?? 1)) { m.position.set(o.x, y, o.z); m.rotation.set(0, o.a, 0); m.matrixAutoUpdate = false; m.updateMatrix(); }
   _wandbild(o, name, b, h, stoff) { const m = new THREE.Mesh(blatt(name, b, h), stoff); m.name = 'umwelt_' + name; this._setz(m, o); m.renderOrder = 3; m.receiveShadow = true; this.gruppe.add(m); this.netz.set(o.id, m); return m; }
@@ -102,22 +105,17 @@ export class Umweltbild {
     v.position.z = 0.05; r.position.z = 0.046; r.rotation.y = Math.PI; v.castShadow = true; g.add(v, r); this._setz(g, o, o.y + 2.25); this.gruppe.add(g); this.netz.set(o.id, g);
   }
 
-  // ---------- Autos: im festen Netz der Karte die Ecken suchen, die zu einem Wagen gehören. So lässt es sich ausblenden, ohne die Karte umzubauen
-  _suche() {
-    const welt = this.scene.getObjectByName('brooklyn'), A = this.umwelt.liste.filter((o) => o.art === 'auto'); this.fest = new Map(A.map((o) => [o.id, []])); if (!welt) return;
-    const drin = (o, x, y, z) => { if (y < 0.02 || y > 1.85) return false; const c = Math.cos(o.a0), s = Math.sin(o.a0), dx = x - o.x0, dz = z - o.z0, u = dx * c - dz * s, v = Math.abs(dx * s + dz * c); return Math.abs(u) < 2.76 && v < 1.06 || o.typ === 'taxi' && o.z0 > 30 && u > -1.62 && u < 0 && v < 2.15; };   // offene Türen und der Koffer daneben gehören zum Taxi
-    welt.traverse((m) => {
-      if (!m.isMesh || m.isInstancedMesh || !/^b_(bau|bild|schild|glas)/.test(m.name) && m.name !== 'schilder') return; const P = m.geometry.attributes.position; if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); const B = m.geometry.boundingBox;
-      for (const o of A) { if (B.min.x > o.x0 + 3 || B.max.x < o.x0 - 3 || B.min.z > o.z0 + 3 || B.max.z < o.z0 - 3) continue; const I = []; for (let i = 0; i < P.count; i++) if (drin(o, P.getX(i), P.getY(i), P.getZ(i))) I.push(i); if (I.length) this.fest.get(o.id).push({ P, I, y: I.map((i) => P.getY(i)) }); }
-    });
-  }
-  parkt(o, da) {   // das Auto der Karte zeigen oder verstecken (unter die Straße)
-    for (const { P, I, y } of this.fest.get(o.id) || []) { I.forEach((i, n) => P.setY(i, da ? y[n] : -40)); P.addUpdateRange(Math.min(...I.slice(0, 1)) * 3, (I.at(-1) - I[0] + 1) * 3); P.needsUpdate = true; } this.schattenNeu();
-  }
-  // eigener Wagen, der sich falten lässt
+  // ---------- Autos: sie gehören dem Parkplatz (fahrzeuge.js). Wer eins benutzt, nimmt es dort heraus und bekommt ein eigenes, faltbares Netz
+  _platz(o) { const P = this.park(); if (!P) return null; if (!o.wagen) o.wagen = P.liste.find((w) => Math.hypot(w.x - o.x0, w.z - o.z0) < 0.1) || null; return P; }
+  autoDa(o) { const P = this._platz(o); return !!(P && P.park && o.wagen); }   // die Bilder der Fahrzeuge kommen erst nach der Stadt an
+  parkt(o, da) { const P = this._platz(o); if (!P || !o.wagen) return; const i = P.liste.indexOf(o.wagen); if (da && i < 0) P.liste.push(o.wagen); else if (!da && i >= 0) P.liste.splice(i, 1); blickNeu(); this.schattenNeu(); }
   auto(o) {
-    let A = this.autos.get(o.id); if (A) return A; const f = new Form(); limousine(f, o.farbe, o.typ === 'taxi'); const g = f.geometrie(), m = new THREE.Mesh(g, this.bau); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.name = 'umwelt_auto'; m.visible = false;
-    A = { m, roh: g.attributes.position.array.slice(), rohN: Float32Array.from({ length: g.attributes.normal.count * 3 }, (_, i) => g.attributes.normal.getComponent(i / 3 | 0, i % 3)), f: -1, gesicht: null }; const N = new THREE.Group(); N.add(m); N.visible = false; A.g = N; this.gruppe.add(N); m.visible = true; this.autos.set(o.id, A); this.falte(A, 0); return A;
+    let A = this.autos.get(o.id); if (A) return A; const w = this._platz(o) && o.wagen, N = this.park().park.netze, p = FAHRZEUGE[w.typ], L = [N[w.typ + '_0'].clone()], glas = [], fest = [];
+    for (const [x, y, z] of p.rad) { const r = N[w.typ + '_rad_0'].clone(); if (z < 0) r.rotateY(Math.PI); L.push(r.translate(x, y, z)); }
+    for (const g of L) for (const n of ['position', 'normal']) { const a = g.attributes[n]; g.setAttribute(n, new THREE.Float32BufferAttribute(Float32Array.from({ length: a.count * 3 }, (_, i) => a.getComponent(i / 3 | 0, i % 3)), 3)); }
+    const g = mergeGeometries(L), I = g.index.array, S = g.attributes.aStoff; for (let i = 0; i < I.length; i += 3) (S.getX(I[i]) === 3 ? glas : S.getX(I[i]) === 17 ? [] : fest).push(I[i], I[i + 1], I[i + 2]); g.setIndex(fest.concat(glas));   // Glas zuletzt, der gemalte Bodenschatten bleibt am Platz
+    const s = fahrzeugStoff(); s.side = THREE.DoubleSide; s.shadowSide = THREE.BackSide; s.userData.lack.value.copy(w.farbe); const m = new THREE.Mesh(g, s); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.name = 'umwelt_auto';
+    A = { m, roh: g.attributes.position.array.slice(), rohN: g.attributes.normal.array.slice(), f: -1, gesicht: null }; const G = new THREE.Group(); G.add(m); G.visible = false; A.g = G; this.gruppe.add(G); this.autos.set(o.id, A); this.falte(A, 0); return A;
   }
   // f 0 = ganzer Wagen, 1 = handlicher Papierblock: erst platt wie ein Blatt, dann im Zickzack zusammengelegt
   falte(A, f) {
@@ -126,7 +124,7 @@ export class Umweltbild {
     P.needsUpdate = N.needsUpdate = true;
   }
   gesicht(A) {   // Augen auf der Frontscheibe, Grinsen am Kühler
-    if (A.gesicht) return A.gesicht; const G = A.gesicht = new THREE.Group(), s = this.wach, a = new THREE.Mesh(blatt('gesicht', 1.45, 0.66, 0, 0.46), s), b = new THREE.Mesh(blatt('gesicht', 1.7, 0.62, 0.5, 1), s); a.position.set(1.06, 1.2, 0); a.rotation.set(0, Math.PI / 2, 0); a.rotation.order = 'YXZ'; a.rotation.x = -0.72; b.position.set(2.72, 0.55, 0); b.rotation.y = Math.PI / 2; a.renderOrder = b.renderOrder = 5; G.add(a, b); A.g.add(G); return G;
+    if (A.gesicht) return A.gesicht; const G = A.gesicht = new THREE.Group(), s = this.wach, a = new THREE.Mesh(blatt('gesicht', 1.45, 0.66, 0, 0.46), s), b = new THREE.Mesh(blatt('gesicht', 1.5, 0.55, 0.5, 1), s); a.position.set(1.06, 1.2, 0); a.rotation.set(0, Math.PI / 2, 0); a.rotation.order = 'YXZ'; a.rotation.x = -0.72; b.position.set(2.67, 0.55, 0); b.rotation.y = Math.PI / 2; a.renderOrder = b.renderOrder = 5; G.add(a, b); A.g.add(G); return G;
   }
 
   // ---------- Zebrastreifen, die aufstehen

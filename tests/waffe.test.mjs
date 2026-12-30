@@ -70,7 +70,7 @@ test('Blaster und beide Hände sind als Modelle auf oberster Ebene vorhanden', (
 
 test('Gewehr hat alle Kinder, die das Spiel bewegt oder leuchten lässt; Zelle 0 sitzt vorn', () => {
   const b = knoten('blaster');
-  assert.deepEqual(kinder(b).map((k) => k.name).sort(), ['bremse', 'glut', 'heiss', 'kern', 'magazin', 'muendung', 'schlitten', 'visier', 'zelle_0', 'zelle_1', 'zelle_2', 'zelle_3', 'zelle_4', 'zelle_5']);
+  assert.deepEqual(kinder(b).map((k) => k.name).sort(), ['bremse', 'glut', 'heiss', 'kern', 'klappe_l1', 'klappe_l2', 'klappe_r1', 'lauf', 'magazin', 'muendung', 'schlitten', 'ventil_0', 'ventil_1', 'ventil_2', 'visier', 'zelle_0', 'zelle_1', 'zelle_2', 'zelle_3', 'zelle_4', 'zelle_5']);
   assert.ok(kind(b, 'heiss').mesh !== undefined, 'hot metal: only these spots glow with heat');
   assert.ok(kind(b, 'glut').mesh !== undefined, 'heat parts');
   assert.ok(kind(b, 'schlitten').mesh !== undefined);
@@ -101,24 +101,28 @@ test('kern leuchtet: nur Materialien lichtkern_…', () => {
 test('alle Materialnamen haben die Form <art>_<rrggbb>', () => {
   for (const m of g.materials) assert.match(m.name, /^[a-z]+_[0-9a-f]{6}$/);
   const alle = new Set(g.materials.map((m) => m.name));
-  for (const n of ['panzer_2a2d33', 'panzer_dccba6', 'lichtkern_ff6a14', 'lichtglut_ff7a1a', 'matt_1a2d5e', 'leucht_ffd040', 'gummi_1d1e23']) assert.ok(alle.has(n), n + ' fehlt');   // cremeweiß, dunkler Rahmen, Glutzellen, dunkelblauer Ärmel mit Leuchtstreifen, schwarzer Handschuh
+  for (const n of ['panzer_5b616e', 'schale_eddcb8', 'lichtkern_ff6a14', 'lichtglut_ff7a1a', 'matt_e4560f', 'leucht_e8d23a', 'leder_9c6230', 'aufkleber_ffffff']) assert.ok(alle.has(n), n + ' fehlt');   // dunkler Rahmen, cremeweiß, Glutzellen, oranger Ärmel mit Leuchtstreifen, Lederhandschuh, Beschriftung
 });
 
 test('Dreiecksgrenzen', () => {
   const zahl = { blaster: dreiecke(knoten('blaster')), hand_r: dreiecke(knoten('hand_r')), hand_l: dreiecke(knoten('hand_l')) };
   for (const v of Object.values(zahl)) assert.ok(Number.isInteger(v) && v > 300, 'Dreieckszahl ' + v);
   assert.ok(zahl.blaster <= 13000, 'Gewehr samt Kindern: ' + zahl.blaster);
-  assert.ok(zahl.hand_r <= 3000, 'hand_r: ' + zahl.hand_r);
-  assert.ok(zahl.hand_l <= 3000, 'hand_l: ' + zahl.hand_l);
+  assert.ok(zahl.hand_r <= 3500, 'hand_r: ' + zahl.hand_r);
+  assert.ok(zahl.hand_l <= 3500, 'hand_l: ' + zahl.hand_l);
 });
 
 test('Gewehr: Lauf nach +x, Ursprung im Griff, Schaft hinten', () => {
   const b = grenzen(knoten('blaster'));
   assert.ok(b.min[0] >= -0.55 && b.min[0] < -0.3, 'hinten (Schlauch): ' + b.min[0]);
   assert.ok(b.max[0] <= 0.7 && b.max[0] > 0.6, 'vorn: ' + b.max[0]);
-  assert.ok(b.max[0] - b.min[0] > 1.0 && b.max[0] - b.min[0] < 1.25, 'Länge');
+  assert.ok(b.max[0] - b.min[0] > 0.9 && b.max[0] - b.min[0] < 1.25, 'Länge');
   assert.ok(b.min[1] < -0.04 && b.max[1] > 0.1 && b.max[1] - b.min[1] < 0.45, 'Höhe: Griff und Schlauch unter, Lauf über dem Ursprung');
-  assert.ok(b.min[2] > -0.07 && b.max[2] < 0.07, 'schmal: ' + b.min[2] + ' ' + b.max[2]);
+  assert.ok(b.min[2] > -0.075 && b.max[2] < 0.075 && b.max[2] - b.min[2] > 0.1, 'breit, aber nicht klobig: ' + b.min[2] + ' ' + b.max[2]);
+});
+
+test('Gewehr trägt gemalte Eckfarben', () => {
+  for (const n of ['blaster', 'hand_l', 'hand_r']) for (const p of g.meshes[knoten(n).mesh].primitives) assert.ok(p.attributes.COLOR_0 !== undefined, n);
 });
 
 test('Schlitten: Block oben hinten, etwa 10 cm, Ursprung in der Mitte', () => {

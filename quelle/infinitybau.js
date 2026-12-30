@@ -1,7 +1,8 @@
 // Infinity: what the player reads about the build (chapter 22). Real values before and after a card, partners, the constellation.
 // No picture and no DOM: only numbers, text and one SVG string.
-import { KARTEN, GESETZE, FLUECHE, FUSIONEN, RAENGE, rechne, karte, opfer, fusionen } from './infinity_karten.js';
+import { kartenFuer, KARTEN, GESETZE, FLUECHE, FUSIONEN, RAENGE, rechne, karte, opfer, fusionen } from './infinity_karten.js';
 import { FENSTER } from './platzspiel.js';
+import { heldenAenderung, heldenZahlen } from './infinity_helden.js';
 import { innen } from './infinityzeichen.js';
 
 // partners: a card that gets better with the other one. Shown on the offer and as a line in the constellation
@@ -40,12 +41,14 @@ const WERTE = {
 // what really changes if this card is taken: [{ name, alt, neu }]
 export function aenderung(k, stufen, opferL, G, plus = {}, besser = false) {   // besser: the Collector's upgrade instead of one more level
   if (!k || k.vorrat || k.gesetz) return [];
+  if (k.held) return heldenAenderung(k, stufen, plus, besser);
   const O = opferL.map(opfer), a = rechne(stufen, O, plus), b = besser ? rechne(stufen, O, { ...plus, [k.id]: 1 }) : rechne({ ...stufen, [k.id]: (stufen[k.id] || 0) + 1 }, O, plus);
   return Object.keys(k.b).filter((w) => WERTE[w])
     .filter((w, i, L) => L.findIndex((x) => WERTE[x][0] === WERTE[w][0]) === i).map((w) => ({ name: WERTE[w][0], alt: WERTE[w][1](a, G), neu: WERTE[w][1](b, G) })).filter((x) => x.alt !== x.neu);
 }
-export function zahlen(stufen, opferL, G, plus = {}) {
+export function zahlen(stufen, opferL, G, plus = {}, held = 'funke') {
   const B = rechne(stufen, opferL.map(opfer), plus), w = (k) => ({ name: WERTE[k][0], wert: WERTE[k][1](B, G), neu: WERTE[k][1](B, G) !== WERTE[k][1](rechne({}), G) });
+  if (held !== 'funke') return [...['leben', 'schutz', 'heilung', 'tempo'].map(w), ...heldenZahlen(held, stufen, plus)];
   return ['gewehr', 'feuerrate', 'magazin', 'laden', 'winkel', 'prall', 'axt', 'reserve', 'leben', 'schutz', 'heilung', 'ernte', 'tempo'].map(w);
 }
 
@@ -63,7 +66,18 @@ const ORT = {};
   for (let k = 0; k < 40; k++) for (const f of FUSIONEN) for (const g of FUSIONEN) if (f !== g) { const p = ORT[f.id], q = ORT[g.id], d = Math.hypot(p[0] - q[0], p[1] - q[1]) || 1; if (d < 74) { p[0] += (p[0] - q[0]) / d * 4 + 0.5; p[1] += (p[1] - q[1]) / d * 4; } }
 }
 const HELD = '<path d="M-19 5a19 19 0 0 1 38 0zM-26 5h52v5h-52z" fill="#d8352a"/><path d="M-6-17h12v15H-6z" fill="#ffc53d"/><text y="-5" text-anchor="middle" style="font-size:13px;fill:#101725;stroke:none">9</text><path d="M-14 10h28v6q0 11-14 13-14-2-14-13z" fill="#1c2a4a"/><path d="M-11 13h22" stroke="#ff9a3d" stroke-width="4"/>';
-export function sternbild(stufen, funde = []) {
+const KOPF = { ballast: ['#ffb21f', 'B'], patch: ['#4fe0b0', 'P'], ori: ['#ff6a50', 'O'], chalk: ['#2fd6c8', 'C'] };
+// the other heroes: their own cards on two rings, the general ones among them
+function heldenStern(stufen, held) {
+  const K = kartenFuer(held).filter((k) => !k.einzig), [farbe, wort] = KOPF[held] || ['#ffffff', '?'], hat = (k) => stufen[k.id] > 0; let l = '', t = '';
+  const setz = (k, x, y) => { const f = RAENGE[k.rang].farbe; if (!hat(k)) { if (!k.gesetz && !k.fluch && !k.einzig) t += `<circle cx="${x}" cy="${y}" r="2.500" fill="#8fa3c8" opacity=".45"/>`; return; }
+    l += `<path d="M300 250L${x} ${y}" class="bund"/>`; t += `<g color="${f}" data-t="${k.name}: ${k.text}"><circle cx="${x}" cy="${y}" r="19" fill="#101725" stroke="${f}" stroke-width="2.500"/><svg x="${x - 12}" y="${y - 12}" width="24" height="24" viewBox="0 0 24 24">${innen(k.id)}</svg><text x="${x}" y="${y + 34}" text-anchor="middle">${k.name}</text></g>`; };
+  K.forEach((k, i) => { const w = i / K.length * 2 * Math.PI - Math.PI / 2, r = i % 2 ? 150 : 215; setz(k, Math.round(300 + Math.cos(w) * r * 1.13), Math.round(255 + Math.sin(w) * r * 0.98)); });
+  for (const k of [...GESETZE, ...FLUECHE, karte('befehl')]) if (hat(k)) setz(k, Math.round(ORT[k.id][0]), Math.round(ORT[k.id][1]));
+  return `<svg viewBox="0 0 600 560" role="img" aria-label="Your build">${l}${t}<circle cx="300" cy="250" r="30" fill="#101725" stroke="${farbe}" stroke-width="4"/><text x="300" y="262" text-anchor="middle" style="font-size:34px;fill:${farbe};stroke:none">${wort}</text></svg>`;
+}
+export function sternbild(stufen, funde = [], held = 'funke') {
+  if (held !== 'funke') return heldenStern(stufen, held);
   const hat = (id) => stufen[id] > 0, linie = PAARE.filter(([a, b]) => hat(a) && hat(b) && ORT[a] && ORT[b]), F = fusionen(stufen), da = (f) => F.includes(f), P = (id) => ORT[id].map(Math.round).join(' ');
   const S = [...KARTEN, ...GESETZE, ...FLUECHE].map((k) => {
     const [x, y] = ORT[k.id].map((v) => Math.round(v)), f = RAENGE[k.rang].farbe;
@@ -77,11 +91,12 @@ export function sternbild(stufen, funde = []) {
   }).join('');
   return `<svg viewBox="0 0 600 560" role="img" aria-label="Your build">${linie.map(([a, b]) => `<path d="M${P(a)}L${P(b)}" class="bund"/>`).join('')}<g transform="translate(300 250)">${HELD}</g>${S}${X}</svg>`;
 }
-export const buende = (stufen) => PAARE.filter(([a, b]) => stufen[a] > 0 && stufen[b] > 0).map(([a, b, t]) => ({ a: karte(a).name, b: karte(b).name, text: t }));
+export const buende = (stufen) => PAARE.filter(([a, b]) => stufen[a] > 0 && stufen[b] > 0).map(([a, b, t]) => ({ a: karte(a).name, b: karte(b).name, ia: a, ib: b, text: t }));
 // the domain that leads: a law wins, otherwise the group with most levels
-export function domaene(stufen) {
+export function domaene(stufen, held = 'funke') {
   const G = GESETZE.filter((g) => stufen[g.id]); if (G.length) return G[G.length - 1].name.replace('Law of ', '');
   let b = null, bn = 0;
+  if (held !== 'funke') { const S = {}; for (const k of kartenFuer(held)) S[k.gruppe] = (S[k.gruppe] || 0) + (stufen[k.id] || 0) * (1 + k.rang); for (const [g, n] of Object.entries(S)) if (n > bn) { bn = n; b = g; } return b ? DOMAENE[b] || b : 'none yet'; }
   for (const g of GRUPPEN) { const n = KARTEN.filter((k) => k.gruppe === g).reduce((s, k) => s + (stufen[k.id] || 0) * (1 + k.rang), 0); if (n > bn) { bn = n; b = g; } }
   return b ? DOMAENE[b] : 'none yet';
 }

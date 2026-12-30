@@ -1,6 +1,7 @@
 // Draws the announced attacks of AEGIS, Hollow and Goliath straight from the state of the rules (g.warn, g.linie, g.strahl,
 // g.riss) – nothing here has a timer of its own. Every warning has a dark rim (readable on bright ground) and its own shape
 // (rings with four ticks, a fan, a lane with arrows, a broken violet ring), so it works without colour, too.
+import { MERKMALE } from './schwierigkeit.js';
 import * as THREE from 'three';
 import { bolzenNetz } from './schuss.js';
 
@@ -100,17 +101,21 @@ export class Warnbild {
     this.zeichen = []; const bild = (t, farbe) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.font = 'italic 900 104px Impact, "Arial Black", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 15; x.strokeStyle = '#1b1530'; x.strokeText(t, 60, 68); x.fillStyle = farbe; x.fillText(t, 60, 68); const q = new THREE.CanvasTexture(c); q.colorSpace = THREE.SRGBColorSpace; return q; };
     const mz = ['!!', '?!'].map((t, i) => new THREE.SpriteMaterial({ map: bild(t, i ? '#8fd8ff' : '#ffd23a'), transparent: true, depthWrite: false, fog: false, toneMapped: false }));
     for (let i = 0; i < 6; i++) { const q = new THREE.Sprite(mz[0]); q.visible = false; q.renderOrder = 7; scene.add(q); this.zeichen.push(q); } this.mz = mz;
+    // elites with a trait (GODSLAYER): a broken ring at the feet in the colour of the trait
+    this.ringe = []; const rg = [0, 1, 2].map((i) => new THREE.RingGeometry(0.86, 1, 14, 1, i * 2.094, 1.6)); for (const q of rg) q.rotateX(-Math.PI / 2);
+    for (let i = 0; i < 6; i++) { const G = new THREE.Group(), m = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 }); for (const q of rg) G.add(new THREE.Mesh(q, m)); G.visible = false; scene.add(G); this.ringe.push({ G, m }); }
     this.nach = [];   // rifts closing behind a Drifter: { x, y, z, t }
   }
-  leeren() { this.g.instanceCount = 0; this.nach.length = 0; for (const r of this.risse) r.visible = false; for (const q of this.zeichen) q.visible = false; for (const L of [this.linien, this.strahlen]) { for (let i = 0; i < L.n; i++) L.aus(i); L.fertig(); } }
+  leeren() { this.g.instanceCount = 0; for (const R of this.ringe) R.G.visible = false; this.nach.length = 0; for (const r of this.risse) r.visible = false; for (const q of this.zeichen) q.visible = false; for (const L of [this.linien, this.strahlen]) { for (let i = 0; i < L.n; i++) L.aus(i); L.fertig(); } }
 
   schritt(dt, schlacht, kamera, bilder) {
     this.u.uZeit.value += dt;
-    let n = 0, l = 0, s = 0, r = 0, zn = 0;
+    let n = 0, l = 0, s = 0, r = 0, zn = 0, mr = 0;
     const riss = (x, y, z, auf, nr) => { const q = this.risse[r]; if (!q) return; r++; q.visible = true; q.position.set(x, y, z); q.rotation.y = Math.atan2(kamera.position.x - x, kamera.position.z - z); q.material.uniforms.uI.value.set(auf, nr % 7); };
     for (const g of schlacht.gegner) {
       if (!g.a.aegis || g.leben <= 0) continue;
       const k = g.k, w = g.warn;
+      if (g.merkmal && mr < this.ringe.length) { const R = this.ringe[mr++], t = this.u.uZeit.value; R.G.visible = true; R.G.position.set(k.x, k.y + 0.06, k.z); R.G.rotation.y = t * (g.merkmal === 'swift' ? 2.6 : 0.7); R.G.scale.setScalar((k.r || 0.5) * 1.9 + 0.35 + 0.04 * Math.sin(t * 5)); R.m.color.setHex(MERKMALE[g.merkmal].farbe); }
       if ((g.staunt > 0 || g.furcht > 0) && zn < this.zeichen.length) { const q = this.zeichen[zn++], t = g.atVoll - g.at, p = Math.min(1, t * 9), gr = 0.75 * (p < 1 ? p * 1.35 : 1 + 0.35 * Math.max(0, 1 - (t - 0.11) * 8)); q.material = this.mz[g.staunt > 0 ? 0 : 1]; q.visible = true; q.position.set(k.x + (g.furcht > 0 ? Math.sin(t * 40) * 0.03 : 0), k.y + (g.hoch || g.a.h) + 0.85, k.z); q.scale.set(gr, gr, 1); }
       if (g.generator > 0 && g.zustand === 'jagt' && !(g.starr > 0) && n < N) { this.aM.setXYZW(n, k.x, k.y + 0.05, k.z, this.u.uZeit.value * 0.05); this.aG.setXYZW(n, g.a.feld, g.a.feld, FORM.feld, 0); this.aZ.setXY(n, 0.8, 0); n++; }
       if (g.starr > 0 || g.stoss || g.zug) continue;
@@ -137,7 +142,7 @@ export class Warnbild {
     }
     for (let i = this.nach.length - 1; i >= 0; i--) { const q = this.nach[i]; if ((q.t -= dt) <= 0) this.nach.splice(i, 1); else riss(q.x, q.y, q.z, q.t / 0.35, q.nr); }
     for (; zn < this.zeichen.length; zn++) this.zeichen[zn].visible = false;
-    for (; r < NR; r++) this.risse[r].visible = false;
+    for (; r < NR; r++) this.risse[r].visible = false; for (; mr < this.ringe.length; mr++) this.ringe[mr].G.visible = false;
     this.g.instanceCount = n; this.aM.needsUpdate = this.aG.needsUpdate = this.aZ.needsUpdate = true;
     for (; l < this.linien.n; l++) this.linien.aus(l); this.linien.fertig();
     for (; s < this.strahlen.n; s++) this.strahlen.aus(s); this.strahlen.fertig();

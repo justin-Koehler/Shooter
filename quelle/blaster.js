@@ -28,7 +28,7 @@ export class Blaster {
     this.warte = this.warte > 0 ? this.warte - dt : 0;   // der Rest eines Bildes zählt weiter: genau 1/takt Schuss je Sekunde
     let n = 0;
     while (abzug && this.warte <= 0 && this.magazin > 0 && n < 2) {
-      n++; this.magazin--;
+      n++; if (!Blaster.endlos) this.magazin--;
       this.warte += this.takt;
       this.streuung = Math.min(0.032, this.streuung + 0.0075);
     }

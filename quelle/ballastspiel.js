@@ -11,7 +11,7 @@ const RADTEXT = { antrieb: 'DRIVE locked in', einschlag: 'IMPACT locked in', tra
 export function baueBallast(c) {
   const { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, schuss, raum, scene, handy } = c, haken = c.haken || [];
   const b = new Ballast(), bild = new Ballastbild({ schuss, scene, haken, handy });
-  let ziel = null, zug = null, rammTakt = 0, weg = 0, funke = 0, versuch = 0, hatDarf = true, geruettelt = 0, rammVon = null, chefDa = false;
+  let ziel = null, zug = null, rammTakt = 0, weg = 0, funke = 0, versuch = 0, shiftSeit = 9, hatDarf = true, geruettelt = 0, rammVon = null, chefDa = false;
   const k = spieler.k, S = () => gefecht.schlacht;
   const beben = (v, max = 1.6) => { spieler.beben = Math.min(max, spieler.beben + v); };
   const richtung = () => (b.tempo > 1 ? Math.atan2(-b.vx, -b.vz) : spieler.gier);
@@ -85,6 +85,7 @@ export function baueBallast(c) {
       getroffen(gefecht.nahkampf(spieler.gier, e.reichweite, e.schaden, e.stoss, false, e.nr === 2 ? 4 : 2), e.nr === 2);
       if (e.welle) { klang.erdstoss(false); beben(0.45); welle(e.welle, 25, 7, ORANGE); }
     },
+    nachwelle: (e) => { klang.erdstoss(false); beben(0.25); welle(e.radius, 15, 5, WARM); },
     schiene: (e) => {
       bild.schiene(e.f); klang.schwung(true); beben(0.2 + 0.5 * e.f); spieler.fovKick = 3 + 5 * e.f;
       const t = getroffen(gefecht.nahkampf(spieler.gier, e.reichweite, e.schaden, e.stoss, false, 3 + 3 * e.f), e.f > 0.6);
@@ -142,11 +143,12 @@ export function baueBallast(c) {
       if (!darf) { if (hatDarf) { b.ruhe(); los('los'); } hatDarf = false; b.schritt(dt, { boden: k.boden }); }
       else {
         hatDarf = true;
-        const haelt = eingabe.tasten.has('ShiftLeft') || eingabe.tasten.has('ShiftRight');
-        // Tastatur: halten. Touch: antippen, noch einmal antippen löst.
-        if (knopf) { if (b.seil) los('los'); else if (!(b.touchSeil = seilwurf())) klang.leer(); } else if (b.seil && !haelt && !b.touchSeil) los('los');
-        if (umschalt) { versuch = 0.35; b.touchSeil = false; }
-        if (versuch > 0) { versuch -= dt; if (!haelt || b.seil || seilwurf()) versuch = 0; else if (versuch <= 0) klang.leer(); }
+        const haelt = eingabe.haelt('umschalt'), nein = () => { klang.leer(); anzeige.hinweis(b.seilUhr > 0 ? 'Cable reeling in' : 'No anchor – aim at a wall or a yellow hook', 1.1); };
+        // Tastatur: halten, loslassen löst; kurz antippen lässt das Seil stehen, noch einmal tippen löst. Touch und Gamepad: antippen.
+        if (knopf) { if (b.seil) los('los'); else if (!(b.touchSeil = seilwurf())) nein(); } else if (b.seil && !haelt && !b.touchSeil) { if (shiftSeit < 0.25) b.touchSeil = true; else los('los'); }
+        shiftSeit += dt;
+        if (umschalt) { if (b.seil) los('los'); else { versuch = 0.35; shiftSeit = 0; } b.touchSeil = false; }
+        if (versuch > 0) { versuch -= dt; if (b.seil || seilwurf()) versuch = 0; else if (versuch <= 0) nein(); }
         b.schritt(dt, { feuer: eingabe.feuer, laden: eingabe.zweit, nah, bremse: kraft, ulti, boden: k.boden });
       }
       for (const e of b.ereignisse()) if (TU[e.typ]) TU[e.typ](e);
@@ -154,8 +156,8 @@ export function baueBallast(c) {
       // Schulterramme und Entgleisung
       rammTakt -= dt; if (!b.stossend) rammVon = null;
       if (b.stossend && rammTakt <= 0 && b.tempo > 5) {
-        rammTakt = 0.05; const g = getroffen(durchrammt(), true).map((x) => x.g);
-        if (g.length) { klang.erdstoss(false); b.gerammt(g); for (const e of b.ereignisse()) if (TU[e.typ]) TU[e.typ](e); }
+        rammTakt = 0.05; const erst = b.ramme && !b.ramme.getroffen, w = b.rammSchaden(), g = getroffen(durchrammt(), true).map((x) => x.g);
+        if (g.length) { klang.erdstoss(false); if (erst && BALLAST.karte.abriss) welle(4, w * BALLAST.karte.abriss, 12, WARM); b.gerammt(g); for (const e of b.ereignisse()) if (TU[e.typ]) TU[e.typ](e); }
       }
       // schwere Schritte, Funken unter den Sohlen bei hohem Tempo
       const v = b.tempo;

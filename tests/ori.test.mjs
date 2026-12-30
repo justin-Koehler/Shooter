@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ORI, Magazin, Falten, Klingen, Flieger, Drache, kranichZiel, trifftPanzer, streift } from '../quelle/ori.js';
+import { Radbremse, ORI, Magazin, Falten, Klingen, Flieger, Drache, kranichZiel, trifftPanzer, streift } from '../quelle/ori.js';
 import { TRIO } from '../quelle/heldenkonfig.js';
 const G = (x = 0, z = 0, a = {}) => ({ leben: 100, gier: 0, k: { x, y: 0, z }, a: { r: 0.4, h: 1.8, ...a } });
 
@@ -36,3 +36,8 @@ test('Senbazuru: 6 s, 110 je Sekunde, höchstens 550 je Ziel', () => {
   let t = 0; for (; t < 2; t += 1 / 60) D.schritt(1 / 60, { x: 0, y: 1, z: -90 }, 1); const q = D.punkt(18), l = Math.hypot(D.p.x - q.x, D.p.y - q.y, D.p.z - q.z); assert.ok(l > 12 && l <= 18.1, l); assert.ok(D.p.z < -25); while (!D.schritt(1 / 60, { x: 0, y: 1, z: -90 }, 1)) t += 1 / 60; assert.ok(Math.abs(t - 6) < 0.05);
 });
 test('streift', () => { const a = { x: 0, y: 1, z: -5 }, b = { x: 0, y: 1, z: 5 }; assert.ok(streift(a, b, { x: 0.3, y: 0, z: 0 }, 0.5, 1.8) >= 0); assert.equal(streift(a, b, { x: 1, y: 0, z: 0 }, 0.5, 1.8), -1); assert.equal(streift(a, b, { x: 0, y: 3, z: 0 }, 0.5, 1.8), -1); });
+
+test('Mausrad: ein langes Wischen auf dem Trackpad schaltet die Form nur langsam weiter', () => {
+  const b = new Radbremse(); let n = 0; for (let i = 0; i < 60; i++) if (b.schritt(1 / 60, true)) n++;
+  assert.equal(n, 2); for (let i = 0; i < 60; i++) assert.equal(b.schritt(1 / 60, false), false); assert.equal(b.schritt(1 / 60, true), true);
+});

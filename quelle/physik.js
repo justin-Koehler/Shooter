@@ -3,6 +3,8 @@
 // hier leben nur die Dinge, die herumfliegen dürfen: Wrackteile zerstörter Roboter und Dinge auf der Straße.
 // Fehlt Jolt (lädt nicht, Gerät zu schwach), gibt es einfach keine Physik – das Spiel prüft `physik` auf null.
 
+import { ohne } from './kollision.js';
+
 // Dinge auf der Straße. form: 'zyl' (r, h) oder 'kasten' (hx, hy, hz = halbe Kanten); leben: hält so viel Schaden aus (nur Sprengfass)
 export const DINGE = {
   fass: { form: 'zyl', r: 0.3, h: 0.92, masse: 30, leben: 26, reib: 0.6, prall: 0.15 },        // Sprengfass
@@ -77,14 +79,16 @@ export class Physik {
   _weg(k) { if (!k.body) return; const id = k.body.GetID(); this.bi.RemoveBody(id); this.bi.DestroyBody(id); k.body = null; k.weg = true; }
 
   // Feste Welt: der Boden (Oberkante y = 0) und Kästen { x0, x1, z0, z1, y0, y1 }
-  welt(kaesten, weite = 1200) {
+  welt(kaesten, weite = 1200, gruben = []) {
     const J = this.J;
     for (const b of this.feste) { const id = b.GetID(); this.bi.RemoveBody(id); this.bi.DestroyBody(id); }
     this.feste.length = 0;
-    this.feste.push(this._koerper(this._kasten(weite, 2, weite), 0, -2, 0, null, J.EMotionType_Static, FEST, { reib: 0.8 }));
+    // the ground, open where a pit lies; what stands in pits is marked unter
+    for (const [x0, x1, z0, z1] of ohne([-weite, weite, -weite, weite], gruben.map((g) => [g.x0, g.x1, g.z0, g.z1]))) if (x1 - x0 > 0.1 && z1 - z0 > 0.1) this.feste.push(this._koerper(this._kasten((x1 - x0) / 2, 2, (z1 - z0) / 2), (x0 + x1) / 2, -2, (z0 + z1) / 2, null, J.EMotionType_Static, FEST, { reib: 0.8 }));
+    for (const g of gruben) this.feste.push(this._koerper(this._kasten((g.x1 - g.x0) / 2, 0.5, (g.z1 - g.z0) / 2), (g.x0 + g.x1) / 2, -g.tief - 0.5, (g.z0 + g.z1) / 2, null, J.EMotionType_Static, FEST, { reib: 0.8 }));
     for (const k of kaesten) {
       const hx = (k.x1 - k.x0) / 2, hy = (k.y1 - k.y0) / 2, hz = (k.z1 - k.z0) / 2;
-      if (hx < 0.02 || hy < 0.02 || hz < 0.02 || k.y1 < 0.02) continue;
+      if (hx < 0.02 || hy < 0.02 || hz < 0.02 || (k.y1 < 0.02 && !k.unter)) continue;
       const v = new J.Vec3(hx, hy, hz), f = new J.BoxShape(v, Math.min(0.03, Math.min(hx, hy, hz) * 0.4), null); J.destroy(v);
       if (k.dreh !== undefined) {
         // gedrehter Kasten: echte Maße, um die Hochachse gedreht (Jolt: Drehung um +y ist gegen unsere dreh-Richtung)

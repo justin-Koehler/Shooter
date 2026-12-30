@@ -14,13 +14,15 @@ export const BALLAST = {
   sprung: { kraft: 6.93, jeTempo: 0.14, mehr: 2.2 },   // 1,2 m aus dem Stand
   landung: { staub: 3, welle: 5, radius: 4.5, schaden: 35, stoss: 8 },
   wand: { verlust: 0.35, knall: 9 },
-  seil: { reichweite: 24, kegel: 0.3, min: 3.5, einholen: 4, kuerzer: 0.75, zug: 8, kraft: 150, reisst: 1.35, blind: 0.25, brust: 1.4, abklingen: 0.6, ziehen: { weit: 16, tempo: 15, abklingen: 3 } },
+  seil: { reichweite: 24, kegel: 0.3, min: 3.5, einholen: 4, kuerzer: 0.75, zug: 8, kraft: 150, reisst: 1.35, blind: 0.25, brust: 1.4, abklingen: 0.6, winde: { tempo: 15, zug: 55, quer: 7, nah: 2.3, hoch: 7, wand: 6, dauer: 2.6, steckt: 0.25 }, ziehen: { weit: 16, tempo: 15, abklingen: 3 } },
   faust: { schaden: [55, 55, 90], takt: [0.38, 0.42, 0.8], ausholen: [0.07, 0.07, 0.16], reichweite: [3.3, 3.3, 3.6], stoss: [4, 4, 11], pause: 0.9, welle: 4.5 },
   schiene: { mind: 0.2, voll: 1, schaden: [80, 150], stoss: [9, 24], reichweite: 3.9, pause: 0.55 },
   ramme: { ab: 10, dauer: 0.5, schaden: 60, jeTempo: 9, max: 220, stoss: 14, reichweite: 2.3, behaelt: 0.8, abklingen: 0.8, sperre: 0.8 },
   bremse: { abklingen: 6, mindSchild: 90, jeTempo: 16, dauer: 3, radius: 4.5, radiusJe: 0.22, schaden: 25, schadenJe: 6, stoss: 8, stossJe: 0.7, schutz: 5, sturz: 24, wirksam: 8 },
   rad: { tempo: 10, strecke: 45, halten: 0.6, abgefangen: 45 },
   ulti: { dauer: 8, max: 28, schub: 15, lenken: 3.6, prall: 0.92, abklingen: 1 },
+  // Schalter für Infinity (Report, Kapitel 7: B4, B6, B7, B9, B10). Alles 0 = ohne Karten
+  karte: { abriss: 0, restschwung: 0, doppel: 0, schutzkern: 0, entgleisung: 0 },
 };
 export const RAEDER = ['antrieb', 'einschlag', 'traegheit'];
 const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -31,7 +33,7 @@ export class Ballast {
   // ganz: neuer Lauf. Sonst Respawn: die Schwungräder bleiben.
   neu(ganz = true) {
     if (ganz || this.phase === 'aktiv' || this.phase === 'abklingen') { this.rad = { antrieb: false, einschlag: false, traegheit: false }; this.phase = 'sammeln'; }
-    this.ultiRest = 0; this.e = []; this.bremsUhr = 0; this.seilUhr = 0; this.ziehUhr = 0;
+    this.ultiRest = 0; this.ultiMehr = 0; this.nach = 0; this.e = []; this.bremsUhr = 0; this.seilUhr = 0; this.ziehUhr = 0;
     this.kombo = 0; this.warte = 0; this.seit = 9; this.schlag = null;
     this.abbruch();
   }
@@ -72,10 +74,11 @@ export class Ballast {
     if (this.merk > 0 && this.kante > 0 && k.vy <= 0.5) this._spring(k);
     if (this.sturz) { this.vx *= Math.max(0, 1 - 6 * h); this.vz *= Math.max(0, 1 - 6 * h); k.vy = Math.min(k.vy, -B.bremse.sturz); }
     else this._lenke(h, W, k);
+    if (this.seil && this.seil.winde && !this.aktiv) this._winde(h, W, k);
     const x0 = k.x, z0 = k.z, dx = this.vx * h, dz = this.vz * h, warBoden = k.boden;
     raum.bewege(k, dx, dz, h, extra, grenze);
     this._wand(dx, dz, k.x - x0, k.z - z0);
-    if (this.seil) this._seil(h, W, k, raum, extra);
+    if (this.seil && (!this.seil.winde || this.aktiv)) this._seil(h, W, k, raum, extra);
     // Fallhöhe
     if (k.boden) {
       if (!warBoden && this.hoehe !== null) this._gelandet(this.hoehe - k.y);
@@ -101,7 +104,7 @@ export class Ballast {
       this._setzeTempo(Math.min(U.max, this.tempo + U.schub * h));
       return;
     }
-    if (this.seil && this.seil.straff) return;   // das Seil führt
+    if (this.seil && (this.seil.straff || this.seil.winde)) return;   // das Seil führt
     if (v <= gehen.tempo + 0.01) {
       const f = W.vor < -0.3 ? gehen.rueck : Math.abs(W.seit) > 0.7 && W.vor < 0.3 ? gehen.seit : 1, ziel = gehen.tempo * W.l * f;
       const rx = W.x * ziel - this.vx, rz = W.z * ziel - this.vz, r = Math.hypot(rx, rz), a = (k.boden ? gehen.zug : gehen.luft * (W.l ? 1 : 0.2)) * h;
@@ -136,7 +139,7 @@ export class Ballast {
     const v = this.tempo;
     if (this.aktiv && -vn > 3) {
       this.vx -= 2 * vn * nx; this.vz -= 2 * vn * nz; this._setzeTempo(v * BALLAST.ulti.prall);
-      if (this.wandUhr <= 0) { this.wandUhr = 0.15; this.e.push({ typ: 'abprall', nx, nz, tempo: v }); }
+      if (this.wandUhr <= 0) { const m = Math.min(BALLAST.karte.entgleisung, 4 - this.ultiMehr); if (m > 0) { this.ultiMehr += m; this.ultiRest += m; } this.wandUhr = 0.15; this.e.push({ typ: 'abprall', nx, nz, tempo: v }); }
       return;
     }
     this.vx -= vn * nx; this.vz -= vn * nz;
@@ -179,7 +182,9 @@ export class Ballast {
   anker(p, k) {
     const S = BALLAST.seil, d = Math.hypot(p.x - k.x, p.y - k.y - S.brust, p.z - k.z);
     if (this.seil || this.seilUhr > 0 || this.sturz || !(d <= S.reichweite)) return false;
-    this.seil = { x: p.x, y: p.y, z: p.z, l: Math.max(S.min, d), kurz: Math.max(S.min, d * S.kuerzer), blind: 0, straff: false };
+    // Schwingen nur mit Fahrt quer zum Seil oder im schnellen Flug; sonst zieht ihn die Winde hin
+    const f = Math.hypot(p.x - k.x, p.z - k.z) || 1e-6, quer = Math.abs(this.vx * (p.z - k.z) - this.vz * (p.x - k.x)) / f, winde = quer < S.winde.quer && (k.boden || this.tempo < S.winde.quer);
+    this.seil = { oese: p.oese !== false, winde, zeit: 0, steckt: 0, x: p.x, y: p.y, z: p.z, l: Math.max(S.min, d), kurz: Math.max(S.min, d * S.kuerzer), blind: 0, straff: false };
     this.e.push({ typ: 'anker' });
     return true;
   }
@@ -196,6 +201,18 @@ export class Ballast {
     s.blind = w ? s.blind + dt : 0;
     if (s.blind > S.blind) { this.loslassen('verdeckt'); return; }
     s.l = Math.max(s.kurz, s.l - S.einholen * dt);
+    if (!s.winde && k.boden && this.tempo < 4) { s.winde = true; s.zeit = 0; }   // Kurve ausgelaufen: das Seil hängt nie nutzlos
+  }
+  // Winde: reißt ihn zum Haken, hebt ihn vom Boden und wirft ihn am Ende darüber hinaus
+  _winde(h, W, k) {
+    const s = this.seil, D = BALLAST.seil.winde, x = s.x - k.x, y = s.y - k.y - BALLAST.seil.brust, z = s.z - k.z, d = Math.hypot(x, y, z);
+    if (s.zeit === 0 && k.boden) { k.vy = Math.max(k.vy, 3.5); k.boden = false; this.kante = 0; }
+    s.zeit += h; s.straff = true; s.l = d; s.steckt = s.zeit > 0.3 && Math.hypot(this.vx, k.vy, this.vz) < 2.5 ? s.steckt + h : 0;
+    if (d < D.nah || s.zeit > D.dauer || s.steckt > D.steckt) {
+      k.vy = Math.max(k.vy, D.hoch); if (!s.oese) this._setzeTempo(Math.min(this.tempo, D.wand)); this.loslassen(); return;
+    }
+    const v = Math.max(D.tempo, Math.min(BALLAST.lauf.max, this.tempo)), a = D.zug * h, ex = x / d * v + W.x * 3 - this.vx, ey = y / d * v - k.vy, ez = z / d * v + W.z * 3 - this.vz, l = Math.hypot(ex, ey, ez), q = l > a ? a / l : 1;
+    this.vx += ex * q; this.vz += ez * q; k.vy += ey * q + G * h;
   }
   _seil(h, W, k, raum, extra) {
     const s = this.seil, S = BALLAST.seil, dy = k.y + S.brust - s.y, am = k.boden;
@@ -233,7 +250,7 @@ export class Ballast {
     const t = raum.strahl(o.x, o.y, o.z, d.x, d.y, d.z, S.reichweite);
     if (!t || t.t < 2.5 || t.kasten.rand || t.kasten.robot || t.kasten.glas) return null;
     const y = o.y + d.y * t.t;
-    if (y < o.y + 0.8) return null;   // zu tief: daran schwingt niemand
+    if (y < o.y - 0.4) return null;   // Boden und Sockel nicht; auf Augenhöhe zieht ihn die Winde hin
     const u = t.t - 0.12;
     return { x: o.x + d.x * u, y: o.y + d.y * u, z: o.z + d.z * u, oese: false };
   }
@@ -245,6 +262,7 @@ export class Ballast {
     this.warte = Math.max(0, this.warte - dt); this.seit += dt; this.rammUhr = Math.max(0, this.rammUhr - dt); this.bremsUhr = Math.max(0, this.bremsUhr - dt);
     for (const [g, t] of this.sperren) if (t - dt <= 0) this.sperren.delete(g); else this.sperren.set(g, t - dt);
     if (this.schild && (this.schild.rest -= dt) <= 0) this._schildEnde();
+    if (this.nach > 0 && (this.nach -= dt) <= 0) this.e.push({ typ: 'nachwelle', radius: B.faust.welle * 1.3 });
     this._ulti(dt, e);
     if (e.bremse && this.bremsUhr <= 0 && !this.sturz) {
       this.bremsUhr = B.bremse.abklingen; this.ramme = null; if (this.seil) this.loslassen();
@@ -279,7 +297,7 @@ export class Ballast {
   ruhe() { this.laedt = false; this.ladung = 0; this.schlag = null; this.ramme = null; }
 
   _schlagSitzt() {
-    const F = BALLAST.faust, nr = this.schlag.nr; this.schlag = null;
+    const F = BALLAST.faust, nr = this.schlag.nr; this.schlag = null; if (nr === 2 && BALLAST.karte.doppel) this.nach = 0.28;
     this.e.push({ typ: 'schlag', nr, schaden: F.schaden[nr] * this.wucht, reichweite: F.reichweite[nr], stoss: F.stoss[nr] * this.wucht, welle: nr === 2 ? F.welle : 0 });
   }
 
@@ -299,7 +317,7 @@ export class Ballast {
 
   _bremse(tempo, tief = 0) {
     const N = BALLAST.bremse, v = Math.min(BALLAST.ulti.max, tempo + Math.min(6, tief));
-    this.vx = this.vz = 0;
+    const a = this.tempo, rest = v >= N.wirksam && a > 0.01 ? BALLAST.karte.restschwung * tempo / a : 0; this.vx *= rest; this.vz *= rest;
     this.schild = { rest: N.dauer, dauer: N.dauer, voll: N.mindSchild + N.jeTempo * v, punkte: N.mindSchild + N.jeTempo * v, tempo, abgefangen: 0 };
     this.e.push({ typ: 'bremse', tempo: v, radius: N.radius + N.radiusJe * v, schaden: N.schaden + N.schadenJe * v, stoss: N.stoss + N.stossJe * v, bricht: v >= N.wirksam });
   }
@@ -307,6 +325,7 @@ export class Ballast {
   schirm(w) {
     const s = this.schild; if (!s || w <= 0) return w;
     const ab = Math.min(s.punkte, w); s.punkte -= ab; s.abgefangen += ab;
+    if (BALLAST.karte.schutzkern && !s.kern) { s.kern = true; s.rest += BALLAST.karte.schutzkern; s.dauer += BALLAST.karte.schutzkern; }
     if (s.tempo >= BALLAST.bremse.wirksam && s.abgefangen >= BALLAST.rad.abgefangen) this._raste('traegheit');
     if (s.punkte <= 0) this._schildEnde();
     return w - ab;
@@ -321,7 +340,7 @@ export class Ballast {
   _ulti(dt, e) {
     const U = BALLAST.ulti;
     if (e.ulti && !this.sturz) {
-      if (this.bereit) { this.phase = 'aktiv'; this.ultiRest = U.dauer; this.laedt = false; this.ladung = 0; this.e.push({ typ: 'ulti' }); } else if (!this.aktiv) this.e.push({ typ: 'leer' });
+      if (this.bereit) { this.phase = 'aktiv'; this.ultiRest = U.dauer; this.ultiMehr = 0; this.laedt = false; this.ladung = 0; this.e.push({ typ: 'ulti' }); } else if (!this.aktiv) this.e.push({ typ: 'leer' });
       return;
     }
     if (this.phase === 'aktiv' && (this.ultiRest -= dt) <= 0) {

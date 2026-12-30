@@ -2,12 +2,16 @@
 import { naechstesZiel } from './pfad.js';
 import { GRENZE } from './plan.js';
 import { GEFUEHL } from './gefuehl.js';
+import { NORMAL } from './schwierigkeit.js';
 
-export const SCHUETZEN = GEFUEHL.schuetzen;   // at most so many aim or fire at once (the turret counts, too)
+export const SCHUETZEN = GEFUEHL.schuetzen;   // at most so many aim or fire at once (the turret counts, too), on HERO
+export const freiSchuss = (S) => schuetzen(S) < (S.schwer || NORMAL).schuetzen + (S.sturmUhr > 0 ? 1 : 0);   // a joint attack gets one more
 export const zufallIn = (r, [a, b]) => a + r() * (b - a);
 export const norm = (w) => { while (w > Math.PI) w -= 2 * Math.PI; while (w < -Math.PI) w += 2 * Math.PI; return w; };
 export const blickZu = (x, z, zx, zz) => Math.atan2(-(zx - x), -(zz - z));   // forward = (−sin, −cos)
-export const zu = (g, az, t) => { g.az = az; g.at = t; g.atVoll = t; g.warn = null; g.linie = null; };
+// announcements that a softer level stretches (g.warnF, set in aegis.js)
+const ANSAGE = new Set(['zielen', 'stossen', 'ducken', 'anlauf', 'anlegen', 'hieb', 'laden', 'riss']);
+export const zu = (g, az, t) => { if (g.warnF && ANSAGE.has(az)) t *= g.warnF; g.az = az; g.at = t; g.atVoll = t; g.warn = null; g.linie = null; };
 export const ton = (S, g, art) => S.e.push({ typ: 'ton', art, g });
 export const zieltGerade = (g) => g.az === 'zielen' || g.az === 'salve';
 

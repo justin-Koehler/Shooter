@@ -65,11 +65,11 @@ test('beds: built once, audible, few oscillators; aus() silences them and is ide
   s.schritt(0.016, ORT); const n = c.knoten.length; s.schritt(0.016, ORT);
   assert.equal(c.knoten.length, n, 'nothing new on the next frame');
   const q = quellen(c, vor), d = s.dauer;
-  assert.equal(q.filter((x) => x.art === 'osc').length, 4);
+  assert.equal(q.filter((x) => x.art === 'osc').length, 3);
   for (const x of q) assert.ok(x.aus.every((z) => z instanceof Param || z.aus.every((y) => y instanceof Param)) || erreicht(x, c.destination));
-  assert.ok(d.bett.ev.at(-1)[1] > 0 && d.generator.ev.at(-1)[1] > 0, 'audible at the station');
+  assert.ok(d.generator.ev.at(-1)[1] > 0, 'audible at the station');
   s.aus(); s.aus();
-  for (const g of [d.bett, d.klima, d.generator]) assert.equal(g.ev.at(-1)[1], 0);
+  for (const g of [d.klima, d.generator]) assert.equal(g.ev.at(-1)[1], 0);
   for (const x of q) assert.ok(x.aus_t !== undefined, 'loop stopped');
   s.schritt(0.016, ORT); assert.ok(s.dauer, 'comes back');
 });

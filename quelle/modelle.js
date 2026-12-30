@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { clone as klone } from 'three/addons/utils/SkeletonUtils.js';
+import { OriFigur } from './orifigur.js';
 
 const _c = new THREE.Color();
 // gepackte Modelle haben Normalen als 8-Bit-Zahlen: hier wieder Kommazahlen, damit sich alles zusammenlegen lässt
@@ -22,9 +24,9 @@ function vorbereiten(mesh, m4) {
   const art = k > 0 ? name.slice(0, k) : name, hex = k > 0 ? name.slice(k + 1, k + 7) : 'ffffff';
   _c.set('#' + (/^[0-9a-f]{6}$/i.test(hex) ? hex : 'ffffff'));
   const n = g.attributes.position.count, col = new Float32Array(n * 3);
-  // Bemalte Modelle (held_patch_form.py, bemale): Eckfarbe = eingebackene Schatten, Alpha = Kante
-  const F = g.attributes.color && g.attributes.color.itemSize === 4 ? g.attributes.color : null, kante = F ? new Float32Array(n) : null;
-  for (let i = 0; i < n; i++) { col[i * 3] = _c.r * (F ? F.getX(i) : 1); col[i * 3 + 1] = _c.g * (F ? F.getY(i) : 1); col[i * 3 + 2] = _c.b * (F ? F.getZ(i) : 1); if (F) kante[i] = F.getW(i); }
+  // Bemalte Modelle: Eckfarbe = eingebackene Schatten; bei Patch (held_patch_form.py) ist Alpha die Kante, bei Gewehr und Axt (waffe_form.py) ist es überall 1
+  const F = g.attributes.color, kante = F && F.itemSize === 4 ? new Float32Array(n) : null;
+  for (let i = 0; i < n; i++) { col[i * 3] = _c.r * (F ? F.getX(i) : 1); col[i * 3 + 1] = _c.g * (F ? F.getY(i) : 1); col[i * 3 + 2] = _c.b * (F ? F.getZ(i) : 1); if (kante) kante[i] = F.getW(i); }
   const out = new THREE.BufferGeometry();
   out.setAttribute('position', g.attributes.position);
   out.setAttribute('normal', g.attributes.normal);
@@ -34,16 +36,17 @@ function vorbereiten(mesh, m4) {
   // Formen (Shape Keys, z. B. Oris Hand): als Abweichung von der Grundform
   const mo = g.morphAttributes; if (mo.position) { out.morphTargetsRelative = true; for (const k of ['position', 'normal']) if (mo[k]) out.morphAttributes[k] = mo[k].map((a) => { const f = alsFloat(a); if (m4 && k === 'position') f.applyMatrix4(new THREE.Matrix4().extractRotation(m4).scale(new THREE.Vector3().setFromMatrixScale(m4))); return f; }); }
   out.setIndex(g.index);
-  return { art, geo: out };
+  return { art, geo: out, bild: (mesh.material && mesh.material.map) || null };   // bild: painted sheet (Funke), else null
 }
 
 function legeZusammen(liste) {
-  const nachArt = {};
+  const nachArt = {}, bilder = {};
+  for (const t of liste) if (t.bild) bilder[t.art] = t.bild;
   for (const t of liste) (nachArt[t.art] || (nachArt[t.art] = [])).push(t.geo.index ? t.geo.toNonIndexed() : t.geo);
   return Object.keys(nachArt).map((art) => {
     const geo = nachArt[art].length > 1 ? mergeGeometries(nachArt[art]) : nachArt[art][0];
     geo.computeBoundingBox(); geo.computeBoundingSphere();
-    return { art, geo };
+    return { art, geo, bild: bilder[art] || null };
   });
 }
 
@@ -76,7 +79,7 @@ function wandle(node, assoc, wurzel) {
 export function flach(modell) {
   const liste = [];
   const geh = (m, m4) => {
-    for (const t of m.teile) { const g = t.geo.clone(); if (m4) g.applyMatrix4(m4); liste.push({ art: t.art, geo: g }); }
+    for (const t of m.teile) { const g = t.geo.clone(); if (m4) g.applyMatrix4(m4); liste.push({ art: t.art, geo: g, bild: t.bild }); }
     for (const n in m.kinder) {
       const k = m.kinder[n], km = new THREE.Matrix4().compose(k.pos, k.quat, new THREE.Vector3(1, 1, 1));
       geh(k, m4 ? new THREE.Matrix4().multiplyMatrices(m4, km) : km);
@@ -89,21 +92,76 @@ export function flach(modell) {
 // quelle: Adresse einer GLB-Datei oder ihre Bytes (Uint8Array).
 export async function ladeGlb(quelle) {
   const lader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);   // gepackte Modelle (bauen.sh)
+  if (typeof document === 'undefined') lader.register(() => ({ name: 'OHNE_BILD', loadTexture: () => Promise.resolve(null) }));   // Tests in Node: ohne Bilder
   const gltf = typeof quelle === 'string' ? await lader.loadAsync(quelle)
     : await lader.parseAsync(quelle.buffer.slice(quelle.byteOffset, quelle.byteOffset + quelle.byteLength), '');
   const out = {};
+  let haut = false; gltf.scene.traverse((o) => { haut = haut || !!o.isSkinnedMesh; });
+  if (haut) { const m = skelettModell(gltf); return { [m.name]: m }; }
   KNOTEN = gltf.parser.json.nodes;
   for (const k of gltf.scene.children) out[k.name] = wandle(k, gltf.parser.associations, true);
   KNOTEN = null;
   return out;
 }
 
+// Modell mit gemalten Texturen: die Teile bleiben, wie sie in der Datei stehen, samt Material { name: Mesh }.
+export async function ladeBemalt(adresse) {
+  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(adresse);
+  return Object.fromEntries([...gltf.scene.children].map((o) => [o.name, o]));
+}
+
+// Bemalte Teile: das Material der Art, dazu das Texturblatt (je Material und Bild nur einmal).
+function mitBild(m, bild) {
+  if (!bild) return m;
+  const alle = m.userData.bemalt || (m.userData.bemalt = new Map());
+  if (!alle.has(bild)) {
+    const n = new m.constructor();   // ohne clone(): userData enthält die Karte selbst
+    const u = m.userData; m.userData = {}; n.copy(m); m.userData = u;
+    n.onBeforeCompile = m.onBeforeCompile; n.customProgramCacheKey = m.customProgramCacheKey;
+    bild.anisotropy = 4; n.map = bild; alle.set(bild, n);
+  }
+  return alle.get(bild);
+}
+
+// Figuren mit Skelett (werkzeuge/blender/held_skelett.py): ein Netz, ein Material mit Bildern (Farbe, Relief, Rauheit), Knochen statt
+// Teile (o.teil[name]), dazu die leichte Stufe "fern". Jede Figur bekommt ihr eigenes Skelett. LEBEN: wer die Knochen bewegt.
+const LEBEN = { held_ori: OriFigur }, WEIT = 9, _o = new THREE.Vector3(), _k = new THREE.Vector3();
+let LEICHT = false; export const leichteFiguren = (ja) => { LEICHT = ja; };   // schwache PCs: immer das leichte Netz
+function skelettModell(gltf) {
+  const wurzel = gltf.scene.children.find((k) => { let b = false; k.traverse((o) => { b = b || o.isBone; }); return b; }), name = wurzel.name;
+  gltf.scene.traverse((o) => { if (o.isSkinnedMesh) { o.userData.fern = o.name === 'fern' || !!(o.parent && o.parent.name === 'fern'); o.geometry.computeBoundingBox(); } });
+  return { name, teile: [], kinder: {}, haut: gltf.scene };
+}
+const mitKarten = (m, q) => {   // das Material der Art mit den Bildern der Figur; einfache Stoffe (schwache PCs) nehmen nur die Farbe
+  const alle = m.userData.karten || (m.userData.karten = new Map());
+  if (!alle.has(q)) {
+    const n = new m.constructor(), u = m.userData; m.userData = {}; n.copy(m); m.userData = u; n.onBeforeCompile = m.onBeforeCompile; n.customProgramCacheKey = m.customProgramCacheKey; if (m.defines) n.defines = { ...m.defines };   // copy() wirft die Comic-Schalter weg
+   
+    n.vertexColors = false; n.side = THREE.DoubleSide; n.shadowSide = THREE.FrontSide; n.map = q.map; if (q.map) q.map.anisotropy = 4;
+    if (n.isMeshStandardMaterial) { n.normalMap = q.normalMap; n.roughnessMap = n.metalnessMap = q.roughnessMap; n.aoMap = q.aoMap; n.roughness = n.metalness = 1; }
+    alle.set(q, n);
+  }
+  return alle.get(q);
+};
+function mitSkelett(modell, mat) {
+  const o = new THREE.Group(), k = klone(modell.haut), netze = []; o.name = modell.name; o.teil = {}; o.add(k);
+  k.traverse((x) => { if (x.isBone) o.teil[x.name] = x; if (x.isSkinnedMesh) netze.push(x); });
+  for (const x of netze) { x.material = mitKarten(mat('bild'), x.material); x.castShadow = x.receiveShadow = true; x.frustumCulled = false; x.userData.art = 'bild'; }
+  const nah = netze.filter((x) => !x.userData.fern), fern = netze.filter((x) => x.userData.fern); o.nah = nah; o.fern = fern;
+  // weit weg oder auf schwachen PCs das leichte Netz; stufe(true) erzwingt es
+  const stufe = (weit) => { const f = fern.length > 0 && (weit || LEICHT); for (const x of nah) x.visible = !f; for (const x of fern) x.visible = f; };
+  const pruefe = (r, s, kam) => { if (kam.isPerspectiveCamera) stufe(_o.setFromMatrixPosition(o.matrixWorld).distanceTo(_k.setFromMatrixPosition(kam.matrixWorld)) * Math.tan(kam.fov * Math.PI / 360) > WEIT * 0.7); }; for (const x of netze) x.onBeforeRender = pruefe; stufe(false);
+  const L = LEBEN[modell.name]; if (L) o.leben = new L(o);
+  return o;
+}
+
 // Bewegliches Modell als Object3D-Baum; mat(art) liefert das Material.
 export function alsObjekt(modell, mat) {
+  if (modell.haut) return mitSkelett(modell, mat);
   if (modell.baue) return modell.baue();   // Figur aus Code mit eigenem Skelett (ballastfigur.js)
   const o = new THREE.Group();
   o.name = modell.name;
-  for (const t of modell.teile) { const me = new THREE.Mesh(t.geo, mat(t.art)); me.castShadow = true; o.add(me); }
+  for (const t of modell.teile) { const me = new THREE.Mesh(t.geo, mitBild(mat(t.art), t.bild)); me.castShadow = true; me.userData.art = t.art; o.add(me); }
   o.teil = {};
   for (const n in modell.kinder) {
     const k = alsObjekt(modell.kinder[n], mat);

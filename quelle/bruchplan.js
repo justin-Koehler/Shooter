@@ -13,7 +13,7 @@ const SIMS = 0.62, OBEN = 3.05;                                  // bis hierher 
 // Fenster und Türen eines Hauses in seiner eigenen Lage: [x0, x1]
 function oeffnungen(h) {
   if (h.offen) return { tuer: BODEGA.tuer, fenster: BODEGA.fenster, farbe: '#4a2a20' };
-  const w = h.w, E = h.eingang; return { tuer: cafe(h).tuer, fenster: [[0.9, w * 0.44 - 0.7], [w * 0.44 + 2.4, E ? w - 3.2 : w - 0.9]], farbe: '#5a3420' };
+  const w = h.w, E = h.eingang, T = cafe(h).tuer; return { tuer: T, fenster: [[0.9, T[0] - 0.7], [T[1] + 0.7, E ? w - 3.2 : w - 0.9]], farbe: '#5a3420' };
 }
 
 export function bruchPlan() {
@@ -26,8 +26,8 @@ export function bruchPlan() {
     const p = l.welt((O.tuer[0] + O.tuer[1]) / 2, -0.2); L.push({ art: 'holztuer', x: p.x, y: BORD, z: p.z, a: l.a, w: O.tuer[1] - O.tuer[0] - 0.2, d: 0.14, h: 2.8 - BORD - 0.06 });
   }
   // der Platz an der Station
-  s('hydrant', 28.8, 31.4); s('marktstand', 35.2, 15.6, -Math.PI / 2); s('automat', 32.2, 17.4, Math.PI / 2); s('automat', 32.2, 21.6, Math.PI / 2);
-  s('loescher', 32.2, 24.4, Math.PI / 2); s('loescher', 43, 43.4, Math.PI); s('stromkasten', 27.8, 27.2, 0); s('stromkasten', biege(-10.4, 12), 12, Math.PI / 2);
+  s('hydrant', 28.8, 31.4); s('marktstand', 35.2, 15.6, -Math.PI / 2); s('automat', 32.6, 16.9, Math.PI / 2); s('automat', 32.6, 22.2, Math.PI / 2);
+  s('loescher', 32.35, 24.4, Math.PI / 2); s('loescher', 43, 43.4, Math.PI); s('stromkasten', 27.8, 27.2, 0); s('stromkasten', biege(-10.4, 12), 12, Math.PI / 2);
   const q = { x: 25, z: 33.4, a: Math.PI / 2 }; s('lager', q.x, q.z, q.a); s('metalltuer', q.x + Math.sin(q.a) * 1.24, q.z + Math.cos(q.a) * 1.24, q.a, BORD, { lager: true });
   return L;
 }

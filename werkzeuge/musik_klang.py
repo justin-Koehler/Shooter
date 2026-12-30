@@ -38,6 +38,8 @@ STIMMEN = {
     'tor': ('synth', -9, 0, .25, .1, 'wache', {}), 'gleis': ('synth', -8, .15, .3, .15, 'wache', {}), 'schrott': ('synth', -8, -.1, .3, .2, 'wache', {}), 'zug': ('synth', -29, 0, 0, .3, 'frei', {}), 'anstieg': ('synth', -24, 0, 0, .3, 'frei', {}), 'grollen': ('synth', -16, 0, 0, .2, 'frei', {}),
     'stadt': ('traffic', -33, 0, 0, 0, 'frei', {}), 'feuer': ('campfire', -36, 0, .05, 0, 'frei', {}), 'knister': ('synth', -15, 0, 0, 0, 'frei', {}),
 }
+# Justin, 30.12.: Verkehrsrauschen, Lagerfeuer und Schallplattenknistern klingen wie Regen. Sie bleiben in den Noten, klingen aber nicht.
+STUMM = ('stadt', 'feuer', 'knister')
 SPITZE = ('kick', 'snare', 'ventil', 'tor', 'gleis', 'schrott', 'knister')      # levelled by their peak, other synths by RMS
 # low cut per group in Hz: room for kick and bass
 SCHNITT = {'tasten': 130, 'gitarre': 110, 'blech': 70, 'streicher': 60, 'chor': 160, 'synth': 160, 'wache': 60, 'schlag': 30, 'bass': 45, 'sub': 28, 'gross': 32, 'frei': 30}
@@ -185,6 +187,7 @@ GAS = {'funk': 1.1, 'stopp': 3.2, 'stoppR': 3.2, 'wandL': 9, 'wandR': 8, 'saite'
 
 def stimme(st, ev, n, runde, step, tmp):
     quelle, _, _, _, _, _, opt = STIMMEN[st]; y = np.zeros((n, 2)); spaet = opt.get('spaet', 0) / 1000
+    if st in STUMM: return y
     if quelle in ('traffic', 'campfire'):
         x = flaeche(f'{"freesound" if quelle == "traffic" else "opengameart"}/{quelle}-*', n, np.random.default_rng(5)); x = filt(x, 5000, o=1) if quelle == 'traffic' else 2 * (x - filt(x, 900)); return np.stack([x[:, 0], np.roll(x[:, 1], 1700)], 1)
     if st == 'knister': return pegel(knistern(n, np.random.default_rng(3)), st, ev)

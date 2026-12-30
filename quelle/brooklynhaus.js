@@ -4,6 +4,7 @@ import { S, F, lcg } from './brooklynform.js';
 import { dachleben } from './brooklynplakate.js';
 import { scheibe, WARE as WARE_L } from './brooklynzimmer.js';
 import { H0, HS, BODEGA, cafe } from './brooklynplan.js';
+import { DACH } from './brooklynoben.js';
 import { fensterEigen } from './bruchplan.js';
 import { ZUSTAND, ZU, TIEFE, oeffnungen, nische } from './brooklynauslage.js';
 
@@ -17,7 +18,7 @@ export const LADEN = {   // awning colours (null: none), paint of the shop front
   apotheke: { markise: null, lack: '#14574a', schild: 'apotheke' }, eule: { markise: ['#6a3fb5', '#f0dc5a'], lack: '#33246a', schild: 'eule' }, helios: { markise: null, lack: '#2a3a78', schild: 'helios' },
 };
 
-function fenster(f, l, o, r) {
+export function fenster(f, l, o, r) {
   const [x0, x1, y0, y1] = l, t = 0.34, rf = F(o.rahmen), m = (x0 + x1) / 2, my = (y0 + y1) / 2 + 0.05;
   f.laibung(l, t, F(o.farbe, 0.8), S.ziegel);
   scheibe(f, [x0, y0, -t], [x1, y0, -t], [x1, y1, -t], [x0, y1, -t], x1 - x0);
@@ -43,7 +44,7 @@ function fenster(f, l, o, r) {
 }
 
 // bay window through all storeys: painted panels, three panes per storey, little roof
-function erker(f, m, o) {
+export function erker(f, m, o) {
   const c = F(o.sims, 1.5), d = F(o.sims, 1.1), b = 1.25, t = 0.85, y0 = H0 + 0.35, y1 = H0 + o.n * HS - 0.35, e = 0.45; const P = [[-b, 0], [-b + e, t], [b - e, t], [b, 0]].map(([x, z]) => [m + x, z]);
   for (let i = 0; i < 3; i++) {
     const [p, q] = [P[i], P[i + 1]], aus = [i - 1, 0, i === 1 ? 1 : 0.5]; f.quad([p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]], c, S.lack, aus);
@@ -53,7 +54,7 @@ function erker(f, m, o) {
   f.quad([P[0][0], y0, 0], [P[1][0], y0, t], [P[2][0], y0, t], [P[3][0], y0, 0], d, S.lack, [0, -1, 0]); for (let i = 0; i < 3; i++) f.dreieck([P[i][0], y1 + 0.2, P[i][1]], [P[i + 1][0], y1 + 0.2, P[i + 1][1]], [m, y1 + 0.75, 0], F('#4f7a68'), S.dach, [i - 1, 1, 1]);
 }
 // residential entrance between shop and corner: recessed door, canopy, lamps, two steps
-function eingang(f, x, o, r) {
+export function eingang(f, x, o, r) {
   const l = [x, x + 1.5, 0.3, 3.0], t = 0.55, c = F(o.sims, 1.3); f.laibung(l, t, F(STEIN, 0.85), S.stein); f.quad([l[0], 0.3, -t], [l[1], 0.3, -t], [l[1], 3, -t], [l[0], 3, -t], c, S.lack);
   for (const u of [l[0] + 0.08, l[0] + 0.79]) { f.k(u, u + 0.63, 0.35, 2.35, -t, -t + 0.07, F(o.sims, 1.7), S.lack, 'h', 0.03); f.k(u + 0.12, u + 0.51, 1.15, 2.2, -t + 0.07, -t + 0.08, F('#ffd394'), S.leucht); } f.k(l[0] + 0.08, l[1] - 0.08, 2.45, 2.92, -t, -t + 0.03, F('#ffd394'), S.leucht); f.kugel(l[0] + 0.7, 1.3, -t + 0.12, 0.05, 6, F('#d8a83c'), S.metall);
   for (const [a, b] of [[l[0] - 0.34, l[0]], [l[1], l[1] + 0.34]]) { f.k(a, b, 0, 3.05, 0, 0.16, F(STEIN), S.stein, 'h', 0.04); f.k(a + 0.09, b - 0.09, 2.05, 2.4, 0.16, 0.34, F('#ffdf9f'), S.leucht, '', 0.03); } f.k(l[0] - 0.45, l[1] + 0.45, 3.0, 3.25, 0, 0.3, F(STEIN, 1.08), S.stein, 'h', 0.05);
@@ -61,7 +62,7 @@ function eingang(f, x, o, r) {
 }
 
 // one wall with a grid of windows above the ground floor
-function stockwerke(f, w, o, r, licht = 1) {
+export function stockwerke(f, w, o, r, licht = 1) {
   const n = Math.max(1, Math.round(w / 3.1)), b = 1.25, lo = [], E = o.erker && o.erker < n ? o.erker : 0;
   for (let s = 0; s < o.n; s++) for (let i = 0; i < n; i++) { if (licht < 1 && r() > licht) continue; if (E && i === E) continue; const m = (i + 0.5) * w / n; lo.push([m - b / 2, m + b / 2, H0 + s * HS + 0.95, H0 + s * HS + 2.85]); }
   f.wand(w, H0, H0 + o.n * HS + 0.6, lo, F(o.farbe), S.ziegel);
@@ -74,7 +75,7 @@ function stockwerke(f, w, o, r, licht = 1) {
   return { n, breit: w / n };
 }
 
-function gesims(f, w, y, o, l, re) {   // stepped cornice with brackets, returned at the free corners
+export function gesims(f, w, y, o, l, re) {   // stepped cornice with brackets, returned at the free corners
   const c = F(o.sims), a = l ? -1 : 0, e = re ? 1 : 0;
   for (const [y0, y1, t, k] of [[-0.62, -0.5, 0.12, 1.1], [-0.5, 0.12, 0.07, 0.95], [0.12, 0.3, 0.42, 1], [0.3, 0.46, 0.55, 1.12], [0.46, 0.56, 0.62, 1.25]]) f.k(a * t, w + e * t, y + y0, y + y1, l || re ? -0.6 : -0.1, t, F(o.sims, k), S.lack, 'h');
   const n = Math.round(w / 0.85);
@@ -82,7 +83,7 @@ function gesims(f, w, y, o, l, re) {   // stepped cornice with brackets, returne
   f.quad([0, y + 0.56, -0.6], [w, y + 0.56, -0.6], [w, y + 0.56, 0], [0, y + 0.56, 0], c, S.lack, [0, 1, 0]);
 }
 
-function feuertreppe(f, x, w, o) {   // platforms per storey, zigzag stairs, drop ladder
+export function feuertreppe(f, x, w, o) {   // platforms per storey, zigzag stairs, drop ladder
   const c = F(o.eisen || EISEN), t = 1.15, dick = 0.035;
   for (let s = 0; s < o.n; s++) {
     const y = H0 + s * HS + 0.62, x1 = x + w;
@@ -167,18 +168,20 @@ function ladenfront(f, h, o, r, glas, schilder) {
   if (h.offen) schilder.push({ name: 'bodega_gross', m: f.m.clone(), x: 6.85, y: 3.95 - 0.68, z: 1.17, b: 5.6, h: 1.25, neig: Math.atan2(2.06, 1.25) });
 }
 
-function dach(f, h, o, r) {
-  const y = H0 + h.n * HS + 0.6, w = h.w, d = h.d, c = F(o.farbe, 0.9);
+export function dach(f, h, o, r) {
+  const y = H0 + h.n * HS + 0.6, w = h.w, d = h.d, c = F(o.farbe, 0.9), D = DACH[h.id] || {}, L = D.luecke || {};   // D: walkable roof, its things stand where the boxes are
+  const mauer = (a, e, luecken, teil) => { let p = a; for (const [q, s] of [...(luecken || []), [e, e]]) { if (q - p > 0.05) teil(p, q); p = Math.max(p, s); } };
   f.quad([0, y - 0.25, 0], [w, y - 0.25, 0], [w, y - 0.25, -d], [0, y - 0.25, -d], F('#5d5a58'), S.dach, [0, 1, 0]);
-  for (const [x0, x1, z0, z1] of [[0, 0.32, -d, 0], [w - 0.32, w, -d, 0], [0, w, -d, -d + 0.32]]) { f.k(x0, x1, y - 0.3, y + 0.55, z0, z1, c, S.ziegel, 'u'); f.k(x0 - 0.05, x1 + 0.05, y + 0.55, y + 0.68, z0 - 0.05, z1 + 0.05, F(STEIN, 0.9), S.stein, 'u', 0.03); }
-  const hx = w * (0.2 + 0.4 * r()); f.k(hx, hx + 2.6, y - 0.25, y + 2.3, -d + 1, -d + 4, F(o.farbe, 0.85), S.ziegel, 'u'); f.k(hx - 0.15, hx + 2.75, y + 2.3, y + 2.45, -d + 0.85, -d + 4.15, F('#4a4a4a'), S.dach); f.k(hx + 0.8, hx + 1.7, y - 0.2, y + 1.8, -d + 4, -d + 4.06, F('#5a6a60'), S.lack);
-  for (let i = 0; i < 3; i++) { const x = 1 + r() * (w - 2), z = -2 - r() * (d - 4); if (i) f.zyl(x, z, y - 0.3, y + 0.9 + r() * 0.5, 0.14, 0.14, 8, F('#8d8f8c'), S.metall); else { f.k(x - 0.5, x + 0.5, y - 0.3, y + 1.7, z - 0.4, z + 0.4, c, S.ziegel, 'u'); f.k(x - 0.6, x + 0.6, y + 1.7, y + 1.88, z - 0.5, z + 0.5, F(STEIN), S.stein); f.zyl(x, z, y + 1.88, y + 2.3, 0.16, 0.13, 8, F('#b5653f'), S.stein); } }
+  const P = []; mauer(-d, 0, L.l, (a, e) => P.push([0, 0.32, a, e])); mauer(-d, 0, L.r, (a, e) => P.push([w - 0.32, w, a, e])); mauer(0, w, L.h, (a, e) => P.push([a, e, -d, -d + 0.32]));
+  for (const [x0, x1, z0, z1] of P) { f.k(x0, x1, y - 0.3, y + 0.55, z0, z1, c, S.ziegel, 'u'); f.k(x0 - 0.05, x1 + 0.05, y + 0.55, y + 0.68, z0 - 0.05, z1 + 0.05, F(STEIN, 0.9), S.stein, 'u', 0.03); }
+  const hw = w * (0.2 + 0.4 * r()), hx = D.haube || hw; f.k(hx, hx + 2.6, y - 0.25, y + 2.3, -d + 1, -d + 4, F(o.farbe, 0.85), S.ziegel, 'u'); f.k(hx - 0.15, hx + 2.75, y + 2.3, y + 2.45, -d + 0.85, -d + 4.15, F('#4a4a4a'), S.dach); f.k(hx + 0.8, hx + 1.7, y - 0.2, y + 1.8, -d + 4, -d + 4.06, F('#5a6a60'), S.lack);
+  for (let i = 0; i < 3; i++) { const rx = 1 + r() * (w - 2), rz = -2 - r() * (d - 4), [x, z] = !D.haube ? [rx, rz] : i ? D.rohr[i - 1] : D.schlot; if (i) f.zyl(x, z, y - 0.3, y + 0.9 + r() * 0.5, 0.14, 0.14, 8, F('#8d8f8c'), S.metall); else { f.k(x - 0.5, x + 0.5, y - 0.3, y + 1.7, z - 0.4, z + 0.4, c, S.ziegel, 'u'); f.k(x - 0.6, x + 0.6, y + 1.7, y + 1.88, z - 0.5, z + 0.5, F(STEIN), S.stein); f.zyl(x, z, y + 1.88, y + 2.3, 0.16, 0.13, 8, F('#b5653f'), S.stein); } }
   if (h.terrasse) {   // roof terrace: deck, parasol, plants, string of lamps
-    f.k(1, w - 1, y - 0.2, y - 0.12, -6.4, -1, F('#a9764a'), S.holz); for (let i = 0; i <= 6; i++) { const x = 1 + i * (w - 2) / 6; f.stab([x, y, -0.9], [x, y + 1.5, -0.9], 0.05, F(EISEN), S.metall); if (i < 6) { f.stab([x, y + 1.35, -0.9], [x + (w - 2) / 6, y + 1.35, -0.9], 0.04, F(EISEN), S.metall); f.kugel(x + (w - 2) / 12, y + 1.75, -0.9, 0.1, 8, F('#ffd890'), S.leucht); } }
+    f.k(1, w - 1, y - 0.2, y - 0.12, -6.4, -1, F('#a9764a'), S.holz); for (let i = 0; i <= 6; i++) { if ((L.lichter || []).includes(i)) continue; const x = 1 + i * (w - 2) / 6; f.stab([x, y, -0.9], [x, y + 1.5, -0.9], 0.05, F(EISEN), S.metall); if (i < 6) { f.stab([x, y + 1.35, -0.9], [x + (w - 2) / 6, y + 1.35, -0.9], 0.04, F(EISEN), S.metall); f.kugel(x + (w - 2) / 12, y + 1.75, -0.9, 0.1, 8, F('#ffd890'), S.leucht); } }
     for (const [x, c1] of [[w * 0.3, '#d9582c'], [w * 0.68, '#2f7f8a']]) { f.zyl(x, -3.2, y - 0.1, y + 2.2, 0.03, 0.03, 6, F('#e6e0d0'), S.metall); f.zyl(x, -3.2, y + 1.95, y + 2.5, 1.5, 0.05, 8, F(c1), S.stoff, 'u'); f.zyl(x, -3.2, y + 0.6, y + 0.66, 0.5, 0.5, 12, F('#c99a62'), S.holz, 'ou'); } for (let i = 0; i < 5; i++) { const x = 1.4 + i * (w - 2.8) / 4; f.k(x - 0.4, x + 0.4, y - 0.1, y + 0.35, -1.6, -1.1, F('#7a4128'), S.holz, 'u', 0.03); f.kugel(x, y + 0.65, -1.35, 0.42, 8, F(i % 2 ? '#5f7d2c' : '#7a8f35'), S.gras); }
-  } else { const x = w * 0.72, z = -d * 0.62; f.k(x - 0.9, x + 0.9, y - 0.25, y + 0.95, z - 0.6, z + 0.6, F('#a9aeb0'), S.metall, 'u', 0.05); f.zyl(x, z, y + 0.95, y + 1.1, 0.48, 0.48, 14, F('#5a6064'), S.metall); f.k(x + 0.9, x + 2.4, y + 0.1, y + 0.5, z - 0.2, z + 0.2, F('#989da0'), S.metall, 'u'); f.stab([w * 0.2, y, -d * 0.8], [w * 0.2, y + 4.2, -d * 0.8], 0.06, F(EISEN), S.metall); for (let i = 0; i < 4; i++) f.stab([w * 0.2 - 0.7 + i * 0.1, y + 3 + i * 0.3, -d * 0.8], [w * 0.2 + 0.7 - i * 0.1, y + 3 + i * 0.3, -d * 0.8], 0.035, F(EISEN), S.metall); }
-  if (!h.kulisse && !h.terrasse) dachleben(f, h, y, r);
-  if (h.tank) wassertank(f, w * 0.5 + (r() - 0.5) * w * 0.3, y - 0.25, -d * 0.42);
+  } else { const x = w * 0.72, z = -d * 0.62; f.k(x - 0.9, x + 0.9, y - 0.25, y + 0.95, z - 0.6, z + 0.6, F('#a9aeb0'), S.metall, 'u', 0.05); f.zyl(x, z, y + 0.95, y + 1.1, 0.48, 0.48, 14, F('#5a6064'), S.metall); f.k(x + 0.9, x + 2.4, y + 0.1, y + 0.5, z - 0.2, z + 0.2, F('#989da0'), S.metall, 'u'); const [ax, az] = D.antenne || [w * 0.2, -d * 0.8]; f.stab([ax, y - 0.2, az], [ax, y + 4.2, az], 0.06, F(EISEN), S.metall); for (let i = 0; i < 4; i++) f.stab([ax - 0.7 + i * 0.1, y + 3 + i * 0.3, az], [ax + 0.7 - i * 0.1, y + 3 + i * 0.3, az], 0.035, F(EISEN), S.metall); }
+  if (!h.kulisse && !h.terrasse) dachleben(f, h, y, r, D);
+  if (h.tank) wassertank(f, D.tank || w * 0.5 + (r() - 0.5) * w * 0.3, y - 0.25, -d * 0.42);
 }
 export const TANKS = [];   // where they stand in the world, for the drops (brooklynanomalie.js)
 export function wassertank(f, x, y, z) {
@@ -212,7 +215,7 @@ export function baueHaus(f, h, glas, schilder) {
   }); else seite(h.w, -h.d, Math.PI, h.w, !h.kulisse || sicht.includes('h'));
   if (sicht.includes('h')) f.in(h.w, 0, -h.d, Math.PI, () => feuertreppe(f, h.w * 0.35, 4.2, o));
   dach(f, h, o, r);
-  if (h.offen) bodegaInnen(f, h, r); if (h.durch) cafeInnen(f, h, r);
+  if (h.offen) bodegaInnen(f, h, r); if (h.durch && h.id !== 'musik') cafeInnen(f, h, r);   // the record shop: brooklynplatten.js
 }
 
 function cafeInnen(f, h, r) {

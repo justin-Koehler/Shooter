@@ -6,7 +6,7 @@ export const AKTIONEN = [
   ['vor', 'Move forward', 'KeyW'], ['zurueck', 'Move back', 'KeyS'], ['links', 'Move left', 'KeyA'], ['seitrechts', 'Move right', 'KeyD'],
   ['sprung', 'Jump', 'Space'], ['umschalt', 'Slide / dash', 'ShiftLeft'], ['rennen', 'Sprint', 'AltLeft'],
   ['nachladen', 'Reload / vent', 'KeyR'], ['kraft', 'Tank', 'KeyE'], ['nahkampf', 'Axe', 'KeyV'], ['super', 'White Heat', 'KeyQ'],
-  ['schau', 'Inspect', 'KeyF'], ['waffe1', 'Rifle', 'Digit1'], ['waffe2', 'Fire axe', 'Digit2'],
+  ['schau', 'Inspect', 'KeyF'], ['waffe1', 'Rifle', 'Digit1'], ['waffe2', 'Fire axe', 'Digit2'], ['spray', 'Spray (reward)', 'KeyB'],
 ];
 export const STANDARD = Object.fromEntries(AKTIONEN.map(([a, , c]) => [a, c]));
 // Neue Taste für eine Aktion; war sie schon vergeben, wird getauscht
@@ -25,7 +25,7 @@ export function ladeBelegung(json) {
 const NAMEN = { ShiftLeft: 'Shift', ShiftRight: 'R-Shift', ControlLeft: 'Ctrl', ControlRight: 'R-Ctrl', AltLeft: 'Alt', AltRight: 'R-Alt', CapsLock: 'Caps', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' };
 export const tastenName = (code) => NAMEN[code] || code.replace(/^(Key|Digit)/, '').replace(/^Numpad/, 'Num ');
 // feste Tasten; eine Belegung aus der Tabelle geht vor
-const FEST = { KeyU: 'flug', KeyT: 'zeit', KeyG: 'wetter', KeyO: 'qualitaet', KeyM: 'karte', Escape: 'pause', KeyP: 'pause', Enter: 'weiter', KeyC: 'ausweichen' };
+const FEST = { KeyU: 'flug', KeyT: 'zeit', KeyG: 'wetter', KeyO: 'qualitaet', KeyM: 'karte', KeyH: 'hudaus', Escape: 'pause', KeyP: 'pause', Enter: 'weiter', KeyC: 'ausweichen' };
 const HALTEN = ['vor', 'zurueck', 'links', 'seitrechts', 'rennen'];   // nur gehalten, kein Druck
 
 // Eingabe: Tastatur + Maus am Rechner, zwei Daumen am Handy. Liefert für alle dieselben Werte.
