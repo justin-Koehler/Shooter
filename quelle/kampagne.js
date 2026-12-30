@@ -120,7 +120,7 @@ export function pruefe(missionen, sprecher) {
     });
     if (!kampf) f.push(`${wo}: keine Aufgabe (Kampf, Verteidigen, Zerstören, Sammeln oder Endgegner)`);
     const letzter = m.schritte[m.schritte.length - 1];
-    if (letzter.typ !== 'funk') f.push(`${wo}: der letzte Schritt soll ein Funkspruch sein (Abschluss)`);
+    if (letzter.typ !== 'funk' && !letzter.szene) f.push(`${wo}: der letzte Schritt soll ein Funkspruch oder eine Szene sein (Abschluss)`);
   });
   return f;
 }

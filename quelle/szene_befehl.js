@@ -93,7 +93,7 @@ export const BEFEHL = {
       },
       schritt(t, dt) {
         const w = c.bild.wirkung; w.weich = 0; c.regie.fuell = t < 2.1 || (t > 8.4 && t < 33.8) ? 1.5 : 1; const g = weich(zwischen(M.glut, M.glut + 1.6, t)), a = weich(zwischen(28.2, 29.6, t)), geht = zwischen(M.geht, 33.6, t), da = t < 36.1; J.o.visible = da;
-        J.neu(); const x = ORT[0] - geht * 0.5 - zwischen(33.6, 35.5, t) * 0.1, schritt = Math.sin(geht * PI * 2.0) * (geht > 0 && geht < 1 ? 1 : 0), atem = Math.sin(t * 1.9) * 0.008; setze(J.o, x, ORT[1], W);
+        J.maske(false); J.neu(); const x = ORT[0] - geht * 0.5 - zwischen(33.6, 35.5, t) * 0.1, schritt = Math.sin(geht * PI * 2.0) * (geht > 0 && geht < 1 ? 1 : 0), atem = Math.sin(t * 1.9) * 0.008; setze(J.o, x, ORT[1], W);
         const satz = this.saetze.find((q) => t >= q.t && t < q.t + q.d), re = satz ? sprechen(satz.text, zwischen(satz.t + 0.08, satz.t + Math.min(satz.d - 0.25, satz.text.length / 13), t)) : { mund: 0, breit: 0, nick: 0 }, bl = blick(t, 2, 0.4);
         const auf = puls(t, 5.6, 12, 0.6, 1), blickF = weich(zwischen(18.3, 19.2, t)) * (1 - weich(zwischen(20.4, 21, t)));
         J.dreh('rumpf', 0.03 + atem + geht * 0.08, 0.1 * Math.sin(t * 0.4), 0).dreh('kopf', -0.36 * auf + 0.34 * blickF - 0.05 + puls(t, 24.4, 26.4, 0.3, 0.4) * 0.1 + re.nick * 0.09, 0.32 * auf + bl.x * 0.05 + re.nick * 0.03, re.nick * 0.03 - 0.06 * puls(t, 13.2, 18, 1, 1));

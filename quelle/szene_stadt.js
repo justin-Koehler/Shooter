@@ -54,7 +54,7 @@ function goldname(logo) {
 // what the narrator reads aloud: [when, text]. Every text stands in a box on the page, so there are no subtitles (doku/erzaehler.md)
 const TV = 'Today, HELIOS will present what it calls the greatest technological breakthrough in human history.';
 const LIEST = [
-  [4.5, 'Brooklyn. A Tuesday in October.'], [7.9, 'Nothing special. The best kind of day.'], [16.6, 'Gabe sees Mia off to school. As always.'], [26.4, 'First coffee of the day.'],
+  [4.5, 'Brooklyn. A Tuesday in October.'], [7.9, 'Nothing special. The best kind of day.'], [16.6, 'Gabe walks Mia to her train. As always.'], [26.4, 'First coffee of the day.'],
   [33.2, 'Chalk finds an empty wall.'], [36.9, 'Patch fixes the ticket machine. Again.'], [41, 'Jonas Keller, Engine 9.'], [55.9, '8:42 a.m.'], [63, 'And everything stops.'],
 ];
 
@@ -89,7 +89,7 @@ export const STADT = {
       { form: kasten(5.2, 5.02, 5.2, 3.5, 0.5, -0.5, 0.05, 0.06), t: 15.6, bis: 20 },
       { form: kasten(10.2, 4.95, 5.3, 3.6, 0.5, 0.05, -0.05, 0), t: 20, bis: 22.2 },
       { form: kasten(10.95, 5.2, 4.45, 3.2, 0.05, -0.04, 0.03, 0.04), t: 22, bis: 99, mal: (x, b, h, u) => buntstift(x, b, h, klemm(u / 1.9)) },
-    ], kaesten: [{ t: 4.4, x: 4.75, y: 0.74, zeilen: ['Brooklyn. A Tuesday in October.', 'Nothing special. The best kind of day.'] }, { t: 16.6, x: 5.5, y: 8.0, gross: 0.27, zeilen: ['Gabe sees Mia off to school. As always.'], dreh: 0.012 }],
+    ], kaesten: [{ t: 4.4, x: 4.75, y: 0.74, zeilen: ['Brooklyn. A Tuesday in October.', 'Nothing special. The best kind of day.'] }, { t: 16.6, x: 5.5, y: 8.0, gross: 0.27, zeilen: ['Gabe walks Mia to her train. As always.'], dreh: 0.012 }],
       vorn: (x, t, zug) => { for (const [i, y] of [5.62, 6.5, 7.35].entries()) zug(x, [[0.15, y + 0.5], [1.6, y + 0.16], [3.3, y - 0.05]], zwischen(12.0 + i * 0.12, 12.7 + i * 0.12, t), zwischen(14.4 + i * 0.1, 15.4 + i * 0.1, t), 0.06, '#fffaf0'); } },
     { t: 25, bis: 55, nr: 1, ton: ['#ffb52e', '#2f7d98'], laub: { n: 12 }, blick: [{ t: 25, auf: 0 }, { t: 27.6, d: 1.4, auf: 'seite' }, { t: 45.4, d: 1.8, auf: 4 }], felder: [
       { form: kasten(0.45, 0.45, 5.45, 3.4, 0.05, -0.45, 0.05, 0.05), t: 25, bis: 29, sofort: true, raus: { gross: 0.16, weit: [0.25, 0.4, 0.42, 0] } },

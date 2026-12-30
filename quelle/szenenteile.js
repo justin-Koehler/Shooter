@@ -181,3 +181,22 @@ export function voegel(c, n) {
   const M = new THREE.Matrix4(), W = new THREE.Matrix4(), e = new THREE.Euler(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3();
   return { sichtbar(an) { for (const m of I) m.visible = an; }, stelle(fn) { for (let i = 0; i < n; i++) { const w = fn(i); M.compose(p.set(w[0], w[1], w[2]), q.setFromEuler(e.set(-0.25, w[3], 0, 'YXZ')), s.setScalar(w[5])); I[0].setMatrixAt(i, M); I[1].setMatrixAt(i, W.makeRotationZ(w[4]).premultiply(M)); I[2].setMatrixAt(i, W.makeRotationZ(-w[4]).premultiply(M)); } for (const m of I) m.instanceMatrix.needsUpdate = true; } };
 }
+// ---- for the short scenes of the first missions
+// he runs: p is the phase of the stride (6.283 = two steps); call after neu() and setze()
+export function rennt(J, p, k = 1) {
+  const f = (s) => [s * 0.11, 0.1 + Math.max(0, Math.cos(p + (s < 0 ? PI : 0))) * 0.3 * k, Math.sin(p + (s < 0 ? PI : 0)) * 0.46 * k]; J.o.position.y += Math.abs(Math.sin(p)) * 0.05 * k - 0.05 * k;
+  J.dreh('rumpf', 0.24 * k, Math.sin(p) * 0.12 * k, 0).dreh('kopf', -0.14 * k, -Math.sin(p) * 0.1 * k, 0).bein('l', f(1), 1).bein('r', f(-1), 1); const a = Math.sin(p) * k;
+  J.arm('l', [0.34, 0.02 + Math.max(0, -a) * 0.2, 0.12 - a * 0.3], 1, [0.7, -0.2, -0.8]).arm('r', [-0.34, 0.02 + Math.max(0, a) * 0.2, 0.12 + a * 0.3], 1, [-0.7, -0.2, -0.8]);
+}
+const PI = Math.PI;
+// the name of the mission over the picture, as the game's own banner sets it. k 0..1: how much of it is there
+export function titel(x, W, H, k, gross, klein) {
+  if (k <= 0) return; x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = Math.min(1, k); x.textAlign = 'center'; x.lineJoin = 'round'; x.translate(W / 2, H * 0.76); x.transform(1, 0, -0.1, 1, 0, 0); x.strokeStyle = 'rgba(23,17,48,0.9)'; x.fillStyle = '#ffd257';
+  x.font = `italic 800 ${H * 0.082}px "Barlow Condensed", sans-serif`; x.lineWidth = H * 0.016; x.strokeText(gross, 0, 0); x.fillText(gross, 0, 0); x.fillStyle = '#fffaf0'; x.font = `italic 700 ${H * 0.034}px "Barlow Condensed", sans-serif`; x.lineWidth = H * 0.009; x.strokeText(klein, 0, H * 0.05); x.fillText(klein, 0, H * 0.05); x.restore();
+}
+export function fuelle(x, W, H, farbe, k) { if (k <= 0) return; x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = Math.min(1, k); x.fillStyle = farbe; x.fillRect(0, 0, W, H); x.restore(); }
+// the wall of dust that comes up the avenue. k: seconds since it broke loose, weg: 1 there … 0 gone
+export function druckwelle(DU, k, weg = 1, z0 = -4, x0 = 8) { DU.stelle((i) => { const s = k * 26 - (i % 5) * 1.6, z = z0 + s, x = ((i * 0.618) % 1 - 0.5) * 30 + x0; return [x, 1.6 + (i % 3) * 2.2 + s * 0.05, z, 7 + (i % 4) * 1.6 + s * 0.06, klemm(s / 6) * weg * 0.85, 0.85]; }); }
+export const STAUBFARBEN = ['#e6b6b0', '#c79ac8', '#f0c4b8', '#a884c0'];
+// Captain Ruiz and his crew of the open world step aside while a scene shows them itself
+export function ohneCrew(c) { const B = c.spiel && c.spiel.offen && c.spiel.offen.bild; if (!B) return; const L = B.dinge.filter((q) => q.gruppe === 'ruiz' && q.o.visible); L.forEach((q) => { q.o.visible = false; }); c.M.bei(() => L.forEach((q) => { q.o.visible = true; })); }
