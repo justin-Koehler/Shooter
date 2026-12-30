@@ -2,6 +2,8 @@
 // to invite others or join, like in Fortnite"): the chosen hero in 3D on a glowing disc, idling and turning a little;
 // drag to turn him. Its own small renderer, running only while the main page of the menu is open.
 // Models: modelle/helden.glb (werkzeuge/blender/helden.py), roots held_<id> with the pivots rumpf, kopf, arm_l, arm_r.
+import { ballastModell } from './ballastfigur.js';
+import { Display } from './patchgesicht.js';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ladeGlb, alsObjekt } from './modelle.js';
@@ -19,7 +21,8 @@ function scheibe(farbe) {
 
 export class Lobby {
   // el: the box the canvas goes into; quelle: the GLB bytes (or null: then the emblem stays)
-  constructor(el, quelle) {
+  constructor(el, quelle, patch = null) {
+    this.patch = patch;
     this.el = el; this.quelle = quelle; this.modelle = undefined; this.figur = null; this.id = null; this.laeuft = false;
     this.gier = 0; this.zug = 0; this.t = 0; this.stoffe = {};
   }
@@ -28,7 +31,7 @@ export class Lobby {
   async _lade() {
     if (this.modelle !== undefined || !this.quelle) return;
     this.modelle = null;
-    try { this.modelle = await ladeGlb(this.quelle); } catch (e) { console.warn('helden.glb', e); }
+    try { this.modelle = await ladeGlb(this.quelle); this.modelle.held_ballast = ballastModell(); if (this.patch) this.modelle.held_patch = (await ladeGlb(this.patch)).held_patch; } catch (e) { console.warn('helden.glb', e); }
   }
 
   _baueSzene() {
@@ -55,6 +58,7 @@ export class Lobby {
   }
 
   _stoff(art) {
+    if (art === 'display') { this.gesicht = this.gesicht || new Display(THREE); return this.gesicht.stoff; }
     if (this.stoffe[art]) return this.stoffe[art];
     const glanz = { lack: [0.32, 0.1], metall: [0.3, 0.75], chrom: [0.15, 0.9], glas: [0.08, 0.2], gummi: [0.85, 0], stoff: [0.9, 0] }[art] || [0.6, 0.05];
     return (this.stoffe[art] = /^(leucht|licht|glimm)/.test(art)
@@ -105,6 +109,7 @@ export class Lobby {
     // idle: breathing, a look around, the drag eases back to the three-quarter view
     this.zug *= Math.exp(-dt * 1.2);
     const F = this.figur, T = F.teil || {}, t = this.t;
+    if (this.gesicht) this.gesicht.zeige(['normal', 'freude', 'normal', 'sterne', 'fokus'][Math.floor(t / 2.6) % 5], t, dt);
     F.rotation.y = -0.42 + 0.1 * Math.sin(t * 0.35) + this.zug;
     if (T.rumpf) { T.rumpf.userData.y0 ??= T.rumpf.position.y; T.rumpf.position.y = T.rumpf.userData.y0 + 0.008 * Math.sin(t * 1.7); }
     if (T.kopf) { T.kopf.userData.ry0 ??= T.kopf.rotation.y; T.kopf.rotation.y = T.kopf.userData.ry0 + 0.22 * Math.sin(t * 0.43) * Math.sin(t * 0.17); }

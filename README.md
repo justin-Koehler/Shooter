@@ -53,6 +53,30 @@ Die lokale Testinstallation kann die Lockdatei verändern. Vor einem Commit prü
 | White Heat (sechs Zellen voll) / Karte | Q / M |
 | Funk weiter / Pause | Enter / Esc oder P |
 
+**Patch** (`?held=patch`, am besten mit `&stadt=brooklyn`)
+
+| Taste | Wirkung |
+| --- | --- |
+| Linke Maustaste | Nagelpistole FIX-IT 9000: schadet Robotern, repariert eigene Geräte |
+| Rechte Maustaste | Magnet: holt ein eigenes Gerät in den Rucksack zurück |
+| Shift | Magnetstiefel an Stahlwänden und Stahldecken; Leertaste stößt ab, Shift lässt los |
+| W an der Wand | hinauf, mit gesenktem Blick hinunter |
+| E tippen | gewähltes Gerät bauen |
+| E halten | Gerät wählen (Maus seitlich, Mausrad oder 1 bis 4), Mech umbauen (5, 6, 7) |
+| V, R | Schraubenschlüssel, nachladen |
+| Q | Mech „Some Assembly Required“, wenn alle drei Bauteile fertig sind |
+
+**Ballast** (`?held=ballast`, am besten mit `&stadt=brooklyn`)
+
+| Aktion | Tastatur und Maus | Touch |
+|---|---|---|
+| Kolbenfäuste, ab 10 m/s Schulterramme | Linke Maustaste oder V | FIRE, MELEE |
+| Schienenbrecher: halten, loslassen | Rechte Maustaste | CHARGE |
+| Stahlseil: halten zum Schwingen, loslassen (Touch: antippen, antippen); Roboter im Fadenkreuz wird herangezogen | Shift | CABLE |
+| Hydrauliksprung | Leertaste | JUMP |
+| Notbremsung: Schwung wird Druckwelle und Schild | E | BRAKE |
+| Entgleisung (drei Schwungräder) | Q | SUPER |
+
 Die genaue Wirkung hängt im Bestand vom gewählten Helden und der Szene ab. Touch hat eigene Bildschirmtasten. `?held=funke` und `?held=volta` wählen vorhandene Figuren. Die PANTHEON-Belegung wird erst beim Umbau eingeführt.
 
 ## Dokumentation

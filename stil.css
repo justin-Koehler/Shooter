@@ -239,3 +239,53 @@ body.handy #combo { bottom: auto; top: max(114px, calc(env(safe-area-inset-top) 
 
 /* ---- the hero stands in the city (menuebuehne.js): the box on the right only catches the mouse and carries the name */
 body.buehne #m-held .bild { visibility: hidden; }
+
+/* ---------- Ballast: flywheels, speed and brake at the bottom, bracket crosshair (ballastbild.js) ---------- */
+#hud.held-ballast #munition, #hud.held-ballast #ladeleiste, #hud.held-ballast #super { display: none; }   /* the flywheels are his ultimate cells */
+#ballast { position: absolute; left: 50%; bottom: 20px; width: 190px; margin-left: -95px; text-align: center; color: #fff; pointer-events: none; }
+#ballast[hidden], #hud:not(.held-ballast) #ballast, body.film #ballast { display: none; }
+#ballast svg { display: block; width: 100%; overflow: visible; }
+#ballast path { fill: none; } #ballast .grund { stroke: rgba(10, 15, 28, 0.6); stroke-width: 11; }
+#ballast .tempo { stroke: #fff; stroke-width: 6; stroke-dasharray: 0 200; } #ballast.heiss .tempo { stroke: #ff7a1f; filter: drop-shadow(0 0 5px #ff7a1f); }
+#ballast .kraft { stroke: var(--tuerkis, #3fe0d0); stroke-width: 2; stroke-dasharray: 0 200; transform: translate(0, -9px); } #ballast.schild .kraft { stroke-width: 4; }
+#ballast .kette { stroke: rgba(255, 255, 255, 0.4); stroke-width: 2; }
+#ballast .rand { fill: rgba(10, 15, 28, 0.78); stroke: rgba(255, 255, 255, 0.65); stroke-width: 2; } #ballast .lauf path { fill: rgba(255, 255, 255, 0.45); }
+#ballast .an .rand { stroke: #ff7a1f; } #ballast .an .lauf path { fill: #ff9a3f; }
+#ballast.bereit .rand, #ballast.ulti .rand { stroke: var(--gold, #ffc93c); } #ballast.bereit .lauf path, #ballast.ulti .lauf path { fill: var(--gold, #ffc93c); }
+#ballast b { display: inline-block; margin-top: -24px; font: italic 900 34px/1 var(--schrift); font-variant-numeric: tabular-nums; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7); }
+#ballast small { margin-left: 5px; font: italic 700 12px/1 var(--schrift); opacity: 0.8; text-shadow: 0 1px 4px #000; }
+#ballast em { display: block; height: 16px; font: italic 800 14px/16px var(--schrift); letter-spacing: 0.05em; text-shadow: 0 1px 4px #000; } #ballast.schild em { color: var(--tuerkis, #3fe0d0); } #ballast.heiss em { color: #ff9a3f; } #ballast.bereit em, #ballast.ulti em { color: var(--gold, #ffc93c); }
+.b-klammer { display: none; } #hud.held-ballast #kreuz i { display: none; } #hud.held-ballast #kreuz b { width: 4px; height: 4px; left: -2px; top: -2px; border-radius: 50%; }
+#hud.held-ballast .b-klammer { display: block; } .b-klammer::before, .b-klammer::after { content: ''; position: absolute; box-sizing: border-box; width: 8px; height: 26px; top: -13px; border: 2.5px solid #fff; filter: drop-shadow(0 0 1.5px rgba(8, 12, 22, 0.95)); transition: transform 0.09s, border-color 0.09s; }
+.b-klammer::before { border-right: none; left: calc(-8px - var(--spalt)); } .b-klammer::after { border-left: none; left: var(--spalt); }
+#kreuz.b-ziel .b-klammer::before { border-color: var(--tuerkis, #3fe0d0); transform: translateX(4px); } #kreuz.b-ziel .b-klammer::after { border-color: var(--tuerkis, #3fe0d0); transform: translateX(-4px); }
+#kreuz.b-dran .b-klammer::before { border-color: #ffb21f; transform: translateX(8px); } #kreuz.b-dran .b-klammer::after { border-color: #ffb21f; transform: translateX(-8px); }
+body.handy #ballast { width: 128px; margin-left: -64px; bottom: max(6px, env(safe-area-inset-bottom)); } body.handy #ballast b { font-size: 24px; margin-top: -18px; }
+body.handy #hud.held-ballast #t-laden, body.handy #hud.held-ballast #t-wechsel, body.handy:has(#hud.held-ballast) #t-laden, body.handy:has(#hud.held-ballast) #t-wechsel { display: none; }   /* no magazine, no axe */
+
+/* ---------- Patch: mech drawing, devices, build choice, round visor crosshair (patchbild.js) ---------- */
+#hud.held-patch #super { display: none; }   /* the mech drawing shows the ultimate */
+#leben-bild canvas { width: 100%; height: 100%; display: block; border-radius: inherit; }
+#patch { position: absolute; left: 47%; bottom: 20px; transform: translateX(-50%); display: flex; align-items: flex-end; gap: 14px; color: #fff; pointer-events: none; font-family: var(--schrift); }
+#patch[hidden], #hud:not(.held-patch) #patch, body.film #patch, #patch-bau[hidden], #hud:not(.held-patch) #patch-bau, body.film #patch-bau { display: none; }
+.p-mech { position: relative; width: 74px; text-align: center; } .p-mech svg { display: block; width: 100%; filter: drop-shadow(0 1px 3px rgba(5, 10, 20, 0.8)); }
+.p-mech path { fill: #42f5be; stroke: rgba(255, 255, 255, 0.9); stroke-width: 2.5; } .p-mech .glas { fill: #0b1420; fill-opacity: 0.8; } .p-mech .voll path:not(.glas) { stroke: #42f5be; }
+.p-mech.bereit path { fill: #ffc93c; } .p-mech.bereit .voll path:not(.glas) { stroke: #ffc93c; } .p-mech.aktiv path { fill: #ff7a1f; } .p-mech.abklingen { opacity: 0.45; }
+.p-mech b { position: absolute; left: 50%; top: 30px; transform: translateX(-50%); font: italic 900 17px/1 var(--schrift); text-shadow: 0 1px 4px #000; } .p-mech.bereit b { background: #ffc93c; color: #0b1420; text-shadow: none; border-radius: 4px; padding: 2px 7px; top: 27px; }
+.p-geraete { display: flex; gap: 8px; } .p-g { position: relative; width: 66px; height: 66px; box-sizing: border-box; padding: 5px; border-radius: 8px; background: rgba(10, 15, 28, 0.62); border: 2px solid rgba(255, 255, 255, 0.55); }
+.p-g svg { width: 15px; height: 15px; position: absolute; right: 4px; top: 4px; color: #42f5be; } .p-g canvas { width: 36px; height: 34px; border-radius: 5px; display: block; } .p-g u, .p-g s { position: absolute; left: 5px; right: 5px; height: 5px; border-radius: 3px; background: linear-gradient(90deg, #42f5be var(--l, 0%), rgba(255, 255, 255, 0.2) 0); bottom: 12px; }
+.p-g s { height: 3px; bottom: 5px; background: linear-gradient(90deg, #fff var(--r, 0%), rgba(255, 255, 255, 0.2) 0); } .p-g.not { border-color: #ff7a1f; } .p-g.not u { background: linear-gradient(90deg, #ff7a1f var(--l, 0%), rgba(255, 255, 255, 0.2) 0); } .p-g.leer { background: rgba(10, 15, 28, 0.28); border: 2px dashed rgba(255, 255, 255, 0.4); }
+.p-wahl { width: 62px; text-align: center; text-shadow: 0 1px 4px #000; } .p-wahl svg { width: 34px; height: 34px; display: block; margin: 0 auto 3px; filter: drop-shadow(0 1px 3px #000); } .p-wahl b { font: italic 800 13px/1 var(--schrift); } .p-wahl i { display: block; font: 800 14px/1.1 var(--schrift); color: #ffc93c; } .p-wahl.zu svg { opacity: 0.4; }
+#patch-bau { position: absolute; left: 50%; top: 56%; transform: translateX(-50%); text-align: center; color: #fff; font-family: var(--schrift); } #patch-bau button { font-family: inherit; color: #fff; cursor: pointer; }
+.p-karten { display: flex; gap: 10px; justify-content: center; } .p-karten button { position: relative; width: 112px; padding: 10px 6px 9px; border-radius: 10px; border: 2.5px solid rgba(255, 255, 255, 0.5); background: linear-gradient(0deg, rgba(66, 245, 190, 0.2) var(--f, 100%), transparent 0), rgba(10, 15, 28, 0.8); }
+.p-karten svg { width: 40px; height: 40px; display: block; margin: 0 auto 4px; } .p-karten b { display: block; font: italic 900 18px/1.1 var(--schrift); } .p-karten small { font-size: 12px; opacity: 0.85; } .p-karten i, .p-bauart i { font: 700 12px/16px var(--schrift); background: #fff; color: #0b1420; border-radius: 4px; min-width: 16px; display: inline-block; } .p-karten i { position: absolute; left: 6px; top: 6px; }
+.p-karten button.an { border-color: #42f5be; transform: translateY(-6px); box-shadow: 0 0 18px rgba(66, 245, 190, 0.45); } .p-karten button.zu svg, .p-karten button.zu b { opacity: 0.45; }
+#patch-bau p { margin: 10px 0; font-size: 15px; font-weight: 600; text-shadow: 0 1px 4px #000; } .p-bauart { display: flex; gap: 8px; justify-content: center; align-items: center; } .p-bauart span { font: italic 900 14px/1 var(--schrift); color: #ffc93c; text-shadow: 0 1px 4px #000; }
+.p-bauart button { padding: 6px 10px; border-radius: 7px; border: 2px solid rgba(255, 201, 60, 0.7); background: rgba(10, 15, 28, 0.8); } .p-bauart b { font: 800 12px/1 var(--schrift); margin-left: 6px; }
+.p-visier { display: none; } #hud.held-patch #kreuz i { display: none; } #hud.held-patch #kreuz b { width: 4px; height: 4px; left: -2px; top: -2px; border-radius: 50%; }
+#hud.held-patch .p-visier { display: block; position: absolute; box-sizing: border-box; width: calc(2 * var(--spalt)); height: calc(2 * var(--spalt)); left: calc(-1 * var(--spalt)); top: calc(-1 * var(--spalt)); border-radius: 50%; border: 2.5px solid #fff; filter: drop-shadow(0 0 1px rgba(5, 10, 20, 0.9)); -webkit-mask: conic-gradient(#000 0 40deg, transparent 0 50deg, #000 0 130deg, transparent 0 140deg, #000 0 220deg, transparent 0 230deg, #000 0 310deg, transparent 0 320deg, #000 0); mask: conic-gradient(#000 0 40deg, transparent 0 50deg, #000 0 130deg, transparent 0 140deg, #000 0 220deg, transparent 0 230deg, #000 0 310deg, transparent 0 320deg, #000 0); }
+#kreuz.p-heil .p-visier { border-color: #42f5be; } #hud.held-patch #kreuz.p-heil b { background: #42f5be; width: 14px; height: 4px; left: -7px; border-radius: 1px; box-shadow: none; } #hud.held-patch #kreuz.p-heil b::after { content: ''; position: absolute; left: 5px; top: -5px; width: 4px; height: 14px; background: #42f5be; }
+#kreuz.p-mechkreuz .p-visier { border-color: #ff7a1f; border-radius: 4px; }
+#hud.patch-mech::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, #283d54 5.5%, #42f5be 5.6% 5.8%, transparent 6%), linear-gradient(-105deg, #283d54 5.5%, #42f5be 5.6% 5.8%, transparent 6%), linear-gradient(180deg, #283d54 3%, #ff7a1f 3.1% 3.5%, transparent 3.6%); opacity: 0.94; }
+body.handy #patch { bottom: max(6px, env(safe-area-inset-bottom)); gap: 8px; } body.handy .p-mech { width: 46px; } body.handy .p-mech b { top: 17px; font-size: 13px; } body.handy .p-g { width: 48px; height: 48px; padding: 4px; } body.handy .p-g canvas { width: 24px; height: 20px; } body.handy .p-wahl { display: none; } body.handy #patch-bau { top: 26%; } body.handy .p-karten button { width: 84px; padding: 6px 4px; } body.handy .p-karten svg { width: 28px; height: 28px; } body.handy .p-karten small, body.handy #patch-bau i { display: none; } body.handy #patch-bau p { margin: 6px 0; font-size: 13px; }
+body.handy #hud.held-patch #t-wechsel, body.handy:has(#hud.held-patch) #t-wechsel { display: none; }
