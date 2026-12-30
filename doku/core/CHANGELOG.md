@@ -4,6 +4,12 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- Startfilm neu: gewöhnlicher Morgen um 08:42, sieben Sekunden Schwarz, Druckwelle, entgleiste Hochbahn; Zwischensequenzen in zweiter Fassung, Funkes Gesicht bewegt sich (PR 27)
+- Missionen 01 und 02 mit eigenen Zwischensequenzen: Einsatz (Anfang 01), Stillstand um 08:42 mit sieben Sekunden Schwarz (Ende 01), Druckwelle (Anfang 02), Jonas nimmt das Feuer auf (Mitte 02)
+
+## Fassung 7 · 30.12.2026 · Commit 1d84122 (Build 33c93ac)
+Online. Auf Justins Wunsch ohne QA-Prüfung.
+
 - Chalk: Shift ist jetzt Paint Surf, ohne Ladungen und Abklingzeit, kostet Farbe; Wandfahrt und Absprung, Brett im Bild (`chalksurf.js`)
 - Doodle viel stärker, landet mit einem Stampfer (`doodle.js`)
 - Infinity: Scrap King schwächer (`SCHROTT` in `infinity_bosse.js`)

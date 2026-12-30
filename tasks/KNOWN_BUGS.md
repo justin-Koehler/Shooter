@@ -26,7 +26,7 @@ Der Schweregrad ist nicht der Vorrang in [TASKS](TASKS.md). Ausführliche Berich
 | P3 | Zwei bis drei Shader laden auf Niedrig erst im Spiel, kurzer Ruckler | Art Director | offen |
 | P3 | Karussellpferde im Uferpark haben keine Kollision | World Designer | offen |
 | P3 | Zerrissener Platz am Ground Zero ist schon am ruhigen Morgen zu sehen | World Designer, Story Designer | offen |
-| P3 | Startfilm erzählt noch die alte Uhrzeit 15:47 statt 08:42 | Story Designer | offen |
+| P3 | Startfilm erzählt noch die alte Uhrzeit 15:47 statt 08:42 | Story Designer | behoben (PR 27) |
 | P2 | Ein FRACTURE-Lauf geht verloren, wenn man den Browser schließt | Gameplay Engineer | offen |
 | P4 | Menüfigur von Funke trägt eine ältere Waffe | Character Artist | offen |
 | P3 | Kartenlauf bleibt an vier Stellen hängen (x/z -372/312, -24/-12, -240/324, -384/312) | World Designer | offen |
