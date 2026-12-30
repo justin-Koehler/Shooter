@@ -5,7 +5,7 @@ import { Wegplan } from './offenweg.js';
 import { SYMBOLE, PERSONEN, VIERTELNAME, VIERTEL_OFFEN, ALARM, VERTRAUEN, WAND, SEITEN, HAUPT, NEBEN, KARTENFARBE as KF, KARTENSTUFE, ORTSNAMEN, LEBEN } from './offenplan.js';
 import { fahrt } from './fahrt.js';
 import { peilung, radFeld, vertrauenStufe } from './offenwelt.js';
-import { zeichne, alsUrl, alarmSvg } from './offenzeichen.js';
+import { zeichne, alsUrl } from './offenzeichen.js';
 import { HELDEN } from './helden.js';
 
 const $ = (id) => document.getElementById(id), M = 2;
@@ -18,7 +18,7 @@ export class Offenkarte {
     this.handy = handy;
     Object.assign(this, { GB, handy, taste, klang }); this.G = GB.grenze; this.alt = {}; this.grund = null;
     const hud = $('hud');
-    hud.append(tag('canvas', 'of-karte'), tag('canvas', 'of-kompass'), tag('div', 'of-alarm', `${alarmSvg()}<span></span>`), tag('div', 'of-tafel'), tag('div', 'of-griff', '<svg viewBox="0 0 64 64"><path class="g" d="M8 12L54 7l3 45L11 57z"/><path class="r" pathLength="100" d="M32 9.500L54 7l3 45L11 57 8 12z"/></svg><kbd></kbd><span></span>'), tag('div', 'of-leine'), tag('div', 'of-hinweis'), tag('div', 'of-weiss'));
+    hud.append(tag('canvas', 'of-karte'), tag('canvas', 'of-kompass'), tag('div', 'of-tafel'), tag('div', 'of-griff', '<svg viewBox="0 0 64 64"><path class="g" d="M8 12L54 7l3 45L11 57z"/><path class="r" pathLength="100" d="M32 9.500L54 7l3 45L11 57 8 12z"/></svg><kbd></kbd><span></span>'), tag('div', 'of-leine'), tag('div', 'of-hinweis'), tag('div', 'of-weiss'));
     document.body.append(tag('div', 'of-rad'), tag('div', 'of-blatt'));
     if (handy) { const b = tag('button', 'of-hand', '<b>USE</b>'), k = tag('button', 'of-plan', '<b>MAP</b>'), h = tag('button', 'of-wer', '<b>HERO</b>'); hud.append(b, k, h); for (const e of [b, k, h]) for (const n of ['touchstart', 'touchend', 'touchcancel']) e.addEventListener(n, (q) => { q.preventDefault(); q.stopPropagation(); this.hand && this.hand(e.id, n === 'touchstart'); }, { passive: false }); }
     this.k = $('of-karte'); this.k.width = this.k.height = 400; this.kc = this.k.getContext('2d'); this.p = $('of-kompass'); this.p.width = 1240; this.p.height = 132; this.pc = this.p.getContext('2d');
@@ -89,7 +89,6 @@ export class Offenkarte {
   }
   // something to do with the key held; stand 0..1, null = a press is enough
   griff(text, stand = null) { this._an('of-griff', !!text); if (this.handy) $('of-hand').classList.toggle('jetzt', !!text || $('of-tafel').classList.contains('an')); if (!text) return; this._html('of-griff', $('of-griff').innerHTML); const e = $('of-griff'); if (this.alt.gt !== text) { this.alt.gt = text; e.lastChild.textContent = text; e.children[1].textContent = this.taste('schau'); } e.classList.toggle('halten', stand !== null); e.querySelector('.r').style.strokeDashoffset = 100 - Math.round((stand || 0) * 100); }
-  alarm(stufe) { this._an('of-alarm', stufe > 0); if (this.alt.al === stufe) return; const hoch = stufe > (this.alt.al || 0); this.alt.al = stufe; const e = $('of-alarm'); [...e.querySelectorAll('svg')].forEach((s, i) => s.classList.toggle('voll', i < stufe)); e.lastChild.textContent = ALARM[stufe].name; e.dataset.s = stufe; if (hoch) { e.classList.remove('neu'); void e.offsetWidth; e.classList.add('neu'); } }
   leine(text) { this._an('of-leine', !!text); if (text) this._html('of-leine', text); }
   weiss() { const e = $('of-weiss'); e.classList.remove('an'); void e.offsetWidth; e.classList.add('an'); }
   still(an) { document.body.classList.toggle('of-still', an); }
