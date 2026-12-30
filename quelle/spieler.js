@@ -1,4 +1,4 @@
-import { kanteFinden } from './kante.js';
+import { hoppFinden, kanteFinden } from './kante.js';
 // Der Spieler: Laufen, Rennen, Springen, Kamera. Freiflug zum Umsehen.
 import * as THREE from 'three';
 import { GRENZE } from './plan.js';
@@ -62,7 +62,7 @@ export class Spieler {
     if (Math.hypot(vor, seit) < 0.2) { vor = 1; seit = 0; }
     const l = Math.hypot(vor, seit), sg = Math.sin(this.gier), cg = Math.cos(this.gier);
     vor /= l; seit /= l;
-    this.slide = { t: R.dauer, dauer: R.dauer, v: Math.max(R.tempo, Math.min(R.tempo * 1.25, this.tempo + 3)), dx: -sg * vor + cg * seit, dz: -cg * vor - sg * seit, y: this.k.y, seit };
+    this.slide = { t: R.dauer, dauer: R.dauer, max: R.max || 19, v: Math.min(R.max || 19, Math.max(R.tempo, this.tempo + 3)), dx: -sg * vor + cg * seit, dz: -cg * vor - sg * seit, y: this.k.y, seit };
     this.k.h = SLIDE_H;
   }
   // Slide zu Ende: aufstehen, sobald über dem Kopf Platz ist
@@ -116,10 +116,17 @@ export class Spieler {
       // pull up on a ledge: in the air, pushing forward against a wall whose top the hands can reach
       this.hochzieh = Math.max(0, (this.hochzieh || 0) - dt);
       if (!k.boden && !this.gesperrt && vor > 0.3 && k.vy < 4 && this.dash <= 0 && !this.zug && this.hochzieh <= 0) {
-        const y = kanteFinden(this.raum, k, -sg, -cg);
+        const y = kanteFinden(this.raum, k, -sg, -cg, extra);
         if (y !== null) { k.vy = Math.sqrt(2 * 20 * (y - k.y + 0.25)); this.hochzieh = 0.45; this.zogHoch = true; }
       }
       if (this.hochzieh > 0) { this.vx = -sg * 2.6; this.vz = -cg * 2.6; }
+      // über Niedriges hinweg, ohne zu springen: nur im Rennen, der Schwung bleibt
+      this.hopp = Math.max(0, (this.hopp || 0) - dt);
+      if (k.boden && this.rennt && !this.gesperrt && !this.slide && this.dash <= 0 && this.hopp <= 0 && this.tempo > 4) {
+        const y = hoppFinden(this.raum, k, zx, zz, extra);
+        if (y !== null) { k.vy = Math.sqrt(2 * 20 * (y - k.y + 0.12)); k.boden = false; this.kante = 0; this.hopp = 0.4; this.hoppX = zx * 0.8; this.hoppZ = zz * 0.8; this.gehoppt = true; }
+      }
+      if (this.hopp > 0 && !k.boden) { this.vx = this.hoppX; this.vz = this.hoppZ; }
       // Schweben (Volta): Auftrieb gegen die Schwerkraft; Gleiten: langsam fallen
       if (this.schwebt) k.vy = Math.min(5.5, k.vy + 34 * dt);
       else if (this.gleitet && k.vy < -2.4) k.vy += (-2.4 - k.vy) * Math.min(1, 8 * dt);
@@ -131,7 +138,7 @@ export class Spieler {
         const s = this.slide;
         s.t -= dt;
         const ab = k.boden ? s.y - k.y : 0; s.y = k.y;
-        if (ab > 0.02) { s.v = Math.min(19, s.v + ab * 4); s.t = Math.min(s.dauer, s.t + ab * 0.25); }   // bergab schiebt
+        if (ab > 0.02) { s.v = Math.min(s.max, s.v + ab * 4); s.t = Math.min(s.dauer, s.t + ab * 0.25); }   // bergab schiebt
         const v = s.v * (0.7 + 0.3 * Math.max(0, s.t / s.dauer));
         this.vx = s.dx * v; this.vz = s.dz * v;
         if (s.t <= 0) this.slideEnde(extra);
@@ -143,7 +150,8 @@ export class Spieler {
         else { this.vx = dx / l * z.tempo; this.vz = dz / l * z.tempo; k.vy = dy / l * z.tempo + 20 * dt; k.boden = false; }
       }
       const x0 = k.x, y0 = k.y, z0 = k.z;
-      this.raum.bewege(k, this.vx * dt, this.vz * dt, dt, extra, GRENZE);
+      // der Powerslide geht durch kleine Roboter hindurch (main.js stößt sie um)
+      this.raum.bewege(k, this.vx * dt, this.vz * dt, dt, this.slide && extra ? extra.filter((b) => !b.klein) : extra, GRENZE);
       this.tempo = Math.hypot(k.x - x0, k.z - z0) / Math.max(dt, 1e-4);
       if (this.slide && this.slide.t < this.slide.dauer - 0.05 && this.tempo < this.slide.v * 0.35) this.slideEnde(extra);   // Wand
       if (this.zug) this.zugSteht = Math.hypot(k.x - x0, k.y - y0, k.z - z0) / Math.max(dt, 1e-4) < this.zug.tempo * 0.25 ? this.zugSteht + dt : 0;

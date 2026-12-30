@@ -27,13 +27,13 @@ export const KONFIG_VERSION = 2;   // gespeicherte Heldenwahl: 1 = funke|volta, 
 export const TRIO = {
   funke: {
     id: 'funke', name: 'Funke', titel: 'The Voice of the City', farbe: '#ff7a1f', rolle: 'Damage', spielbar: true,
-    leben: 225, panzer: 50, mass: MASS, ruestung: 1, lauf: 6.0, renn: 8.6, sprungKraft: 6.6, luftZug: 3.5, koerper: KOERPER, ausdauer: false, autoRennen: true,
+    leben: 225, panzer: 50, mass: MASS, ruestung: 1, lauf: 6.5, renn: 9, sprungKraft: 7.6, luftZug: 4.5, koerper: KOERPER, ausdauer: false, autoRennen: true,
     waffe: 'EMBER RIFLE', kraft: 'POWER SLIDE',
     text: 'A firefighter who was ordered to leave people behind, and went back in. His rifle gets hotter with every hit: keep the heat for more damage, or let it all out at once.',
     werte: { leben: 3, tempo: 4, reichweite: 4, wucht: 4 },
-    tasten: ['Left click: Ember Rifle – every hit heats it, up to +60 % damage; rounds bounce once off walls, cars and steel', 'Right click: Aim – shows where the round will bounce', 'R: Vent Heat – reloading a hot rifle throws all its heat at them as a blast of fire', 'Shift: Power Slide – two charges; shoot while sliding, jump to keep the speed, a hot rifle leaves a trail of fire', 'E: Pressure Tank – throw it, shoot it; a blast at your own feet throws you up', '2: Fire Axe – three strike directions, right click for a heavy sweep', 'V: Halligan – rips off armour, finishes damaged robots', 'Q: White Heat – when all six ember cells on the rifle glow'],
+    tasten: ['Left click: Ember Rifle – every hit heats it, up to +60 % damage; rounds bounce once: hard off steel, softer off stone; glass and thin wood they punch through', 'Right click: Aim – shows where the round will bounce', 'R: Vent Heat – reloading a hot rifle throws all its heat at them as a blast of fire', 'Shift: Power Slide – two charges; shoot while sliding, jump to keep the speed, a hot rifle leaves a trail of fire', 'E: Pressure Tank – throw it, shoot it; a blast at your own feet throws you up', '2: Fire Axe – three strike directions, right click for a heavy sweep', 'V: Halligan – rips off armour, finishes damaged robots', 'Q: White Heat – when all six ember cells glow: no ammo, three bounces, right click for the flamethrower'],
     chips: [{ taste: 'R', name: 'Vent Heat', touch: 'RELOAD', uhr: 'ablassen', symbol: 'druck' }, { taste: 'E', name: 'Pressure Tank', touch: 'TANK', knopf: 't-kraft', uhr: 'flasche', symbol: 'flasche' }, { taste: 'Shift', name: 'Power Slide', touch: 'SLIDE', uhr: 'rutschen', symbol: 'slide' }],
-    super: { name: 'White Heat', dauer: 8, ladung: 'eigen', ansage: 'Backfire.', text: 'Six ember cells on the rifle. Damage fills them, and so does style: a bounced hit, three hits in a slide, a blast into a group, a finisher. All six lit: eight seconds of pure fire.' },
+    super: { name: 'White Heat', dauer: 8, ladung: 'eigen', ansage: 'Backfire.', text: 'Six ember cells on the rifle. Damage fills them, and so does style: a bounced hit, three hits in a slide, a blast into a group, a finisher, precise shots. All six lit: eight seconds of endless rounds, three bounces each, and a flamethrower on the right button.' },
   },
 
   // Schritt 3 (Thread Ballast): Regeln in ballast.js, Bild in ballastbild.js, Adapter in heldenspiel.js eintragen

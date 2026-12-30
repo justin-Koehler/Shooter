@@ -6,6 +6,7 @@ import { baueGeschichten, baueAnomalien, baueSchwebendes } from './brooklyngesch
 import { baueFuelle, limousine } from './brooklynplatz.js';
 import { SEDAN, planeBrooklyn, lage, mitte, biege, QUERGASSE, LAEDEN_H, HAEUSER, BAEUME, DINGE_B, AUTOS_B, STRASSE_B, STATION, DEPOT, BORD, LAMPEN, KUGELN } from './brooklynplan.js';
 import { baueHaus } from './brooklynhaus.js';
+import { EIGENE } from './bruchplan.js';
 import { baueHochbahn, baueRest } from './brooklynbau.js';
 import { bauStoff, grundStoff, laubStoff, schilderNetz } from './brooklynstoff.js';
 import { Laub, baum, laubBild, bodenBlaetter } from './brooklyngruen.js';
@@ -123,7 +124,7 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
     } }
   // things from the kits: a few meshes per kind, merged by material across all kinds
   { const kit = { ...(strasse || {}), ...(dinge || {}) }, nach = {}, v = new THREE.Vector3(), nm = new THREE.Matrix3(), m = new THREE.Matrix4();
-    for (const [n, x, z, a] of DINGE_B) if (n !== 'blumenkuebel') for (const { art, geo } of kit[n] || []) {
+    for (const [n, x, z, a] of DINGE_B) if (n !== 'blumenkuebel' && !EIGENE.has(n)) for (const { art, geo } of kit[n] || []) {
       const ton = art === 'putz' ? new THREE.Color(TON[n] || '#b9ab92') : null; const D = nach[art] || (nach[art] = { p: [], n: [], c: [], i: [] }), i0 = D.p.length / 3; m.makeRotationY(a).setPosition(x, Math.abs(x) < 6 ? 0 : BORD, z); nm.getNormalMatrix(m); const A = geo.attributes;
       for (let i = 0; i < A.position.count; i++) { v.fromBufferAttribute(A.position, i).applyMatrix4(m); D.p.push(v.x, v.y, v.z); v.fromBufferAttribute(A.normal, i).applyMatrix3(nm).normalize(); D.n.push(v.x, v.y, v.z); D.c.push(Math.min(0.75, A.color.getX(i) * (ton ? ton.r : 1)), Math.min(0.75, A.color.getY(i) * (ton ? ton.g : 1)), Math.min(0.75, A.color.getZ(i) * (ton ? ton.b : 1))); }
       if (geo.index) for (let i = 0; i < geo.index.count; i++) D.i.push(i0 + geo.index.getX(i)); else for (let i = 0; i < A.position.count; i++) D.i.push(i0 + i);

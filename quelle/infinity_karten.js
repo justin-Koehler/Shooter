@@ -11,7 +11,7 @@ export const KARTEN = [
   { id: 'takt', gruppe: 'Rifle', name: 'Rapid Cycle', text: 'Rifle fires 10% faster', max: 2, b: { feuerrate: 0.1 } },
   { id: 'letzte', gruppe: 'Rifle', name: 'Last Rounds', text: 'The last 6 rounds of a magazine hit 40% harder', max: 1, b: { letzte: 0.4 } },
   { id: 'zelle', gruppe: 'Rifle', name: 'Precision Cell', text: '3 precision hits fill an ember cell, once per magazine', max: 1, b: { zelle: 1 } },
-  { id: 'rueckprall', gruppe: 'Rifle', name: 'Rebound', text: 'Bounced rounds keep 75% damage instead of 60%', max: 1, b: { prall: 0.15 } },
+  { id: 'rueckprall', gruppe: 'Rifle', name: 'Rebound', text: 'Bounced rounds keep a quarter more of their damage', max: 1, b: { prall: 0.25 } },
   { id: 'winkel', gruppe: 'Rifle', name: 'Second Angle', text: 'Rounds bounce one more time', max: 1, b: { winkel: 1 } },
   // heat
   { id: 'glutkern', gruppe: 'Heat', name: 'Ember Core', text: 'Hits heat the rifle 20% faster', max: 2, b: { hitze: 0.2 } },

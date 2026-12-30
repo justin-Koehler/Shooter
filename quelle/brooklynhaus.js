@@ -3,6 +3,7 @@
 import { S, F, lcg } from './brooklynform.js';
 import { dachleben } from './brooklynplakate.js';
 import { H0, HS, BODEGA, cafe } from './brooklynplan.js';
+import { fensterEigen } from './bruchplan.js';
 
 const STEIN = '#ecd0b4', EISEN = '#23262b';
 const RAHMEN = ['#1f3f5a', '#f4e4cc', '#14606a', '#7a2f3a'], WARE = ['#e0452f', '#f2b134', '#3f9d58', '#2f7fc0', '#f3e6c8', '#e07a2c', '#8f3fa0', '#d8d23c'];
@@ -136,10 +137,11 @@ function ladenfront(f, h, o, r, glas, schilder) {
     for (const [p, q, u, v] of [[x0, x0 + b, y0, y1], [x1 - b, x1, y0, y1], [x0, x1, y1 - b, y1], [x0, x1, y0, y0 + b]]) if (i || v - u > 0.2 || u > 1) f.k(p, q, u, v, -0.3, 0.05, lack, S.lack, 'h', 0.02);
     if (lager) { for (let y = y0 + 0.1; y < y1 - 0.1; y += 0.16) f.k(x0 + b, x1 - b, y, y + 0.13, -0.24, -0.16, F('#8f9a94'), S.lack, 'hlr'); return; }
     if (i) {
-      const n = Math.max(1, Math.round((x1 - x0) / 1.5)); for (let q = 1; q < n; q++) { const x = x0 + (x1 - x0) * q / n; f.k(x - 0.04, x + 0.04, y0, y1, -0.24, -0.02, lack, S.lack, 'hou'); }
-      f.k(x0, x1, y1 - 0.62, y1 - 0.54, -0.24, -0.02, lack, S.lack, 'hlr');
+      const n = Math.max(1, Math.round((x1 - x0) / 1.5)), eigen = fensterEigen(h);   // eigen: bruchbild.js draws glass and bars, they break
+      if (!eigen) for (let q = 1; q < n; q++) { const x = x0 + (x1 - x0) * q / n; f.k(x - 0.04, x + 0.04, y0, y1, -0.24, -0.02, lack, S.lack, 'hou'); }
+      if (!eigen) f.k(x0, x1, y1 - 0.62, y1 - 0.54, -0.24, -0.02, lack, S.lack, 'hlr');
       f.k(x0 - 0.12, x1 + 0.12, 0.05, y0, 0, 0.12, F(L.lack, 1.15), S.lack, 'h', 0.03); for (let q = 0; q < n * 2; q++) { const u = x0 + (q + 0.12) * (x1 - x0) / n / 2, v = x0 + (q + 0.88) * (x1 - x0) / n / 2; f.k(u, v, 0.17, y0 - 0.12, 0.12, 0.15, F(L.lack, 1.5), S.lack, 'h', 0.02); }
-      glas.quad([x0, y0, -0.12], [x1, y0, -0.12], [x1, y1, -0.12], [x0, y1, -0.12], F('#cfe6ea'), 0);
+      if (!eigen) glas.quad([x0, y0, -0.12], [x1, y0, -0.12], [x1, y1, -0.12], [x0, y1, -0.12], F('#cfe6ea'), 0);
       if (!h.offen && !h.durch) { f.k(x0, x1, y0, y1, -1.5, -0.4, F('#f2cf96'), S.leucht, 'vou'); f.k(x0, x1, y0, y1, -1.5, -0.4, F('#e8c48a'), S.holz, 'vlrh'); f.k(x0 + 0.1, x1 - 0.1, y1 - 0.08, y1 - 0.05, -1.3, -0.6, F('#ffdca0'), S.leucht); f.quad([x0, y0, -1.45], [x1, y0, -1.45], [x1, y1, -1.45], [x0, y1, -1.45], F('#c98f58'), S.holz); f.quad([x0, y0 + 0.01, -1.5], [x1, y0 + 0.01, -1.5], [x1, y0 + 0.01, -0.3], [x0, y0 + 0.01, -0.3], F('#8a5a38'), S.holz, [0, 1, 0]); waren(f, x0 + 0.15, x1 - 0.15, y0 + 0.05, y1 - 0.5, -1.4, h.kulisse ? null : r); }
     } else if (!h.offen && !h.durch) {
       f.quad([x0, 0, -0.4], [x1, 0, -0.4], [x1, y1, -0.4], [x0, y1, -0.4], F(L.lack, 1.3), S.lack); f.k(x0 + 0.25, x1 - 0.25, 1.0, y1 - 0.35, -0.42, -0.36, F('#ffcf8a'), S.leucht, 'h'); f.k(x0 + 0.25, x1 - 0.25, 0.25, 0.8, -0.4, -0.35, lack, S.lack, 'h', 0.02); f.k(x1 - 0.3, x1 - 0.24, 0.95, 1.4, -0.35, -0.25, F('#d8a83c'), S.metall);

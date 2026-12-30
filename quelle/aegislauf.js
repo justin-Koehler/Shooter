@@ -9,7 +9,15 @@ export const LAGEN = [
   { name: 'Hounds', text: 'It crouches before it leaps. Step out of the ring', gegner: ['hound', 'hound'] },
   { name: 'Engineer', text: 'It repairs the others and puts up a turret. Cut the beam or take it out first', gegner: ['engineer', 'trooper', 'trooper'] },
   { name: 'Drifter', text: 'It steps through a rift: watch the far end, then keep your distance', gegner: ['drifter'] },
-  { name: 'Full squad', text: 'Everything AEGIS has on this street', gegner: ['bulwark', 'trooper', 'trooper', 'engineer', 'hound', 'hound'] },
+  { name: 'Marksman', text: 'Its laser beats faster until the shot. Take cover, or hit it while it aims', gegner: ['marksman'] },
+  { name: 'Breacher', text: 'Leave the marked lane. After three attacks its gun has to vent – strike then', gegner: ['breacher'] },
+  { name: 'Commander', text: 'He marks you, sends the others around you and calls for more. Without him they lose their order', gegner: ['commander', 'trooper', 'trooper', 'hound'] },
+  { name: 'Warden', text: 'Inside its field your blasts do half. The generator on its back is the weak spot', gegner: ['warden', 'trooper', 'bulwark'] },
+  { name: 'Full squad', text: 'Everything AEGIS has on this street', gegner: ['bulwark', 'trooper', 'trooper', 'engineer', 'hound', 'hound', 'marksman'] },
+  { name: 'Crawlers', text: 'They climb the walls and leap from there. Step out of the ring', gegner: ['crawler', 'crawler', 'crawler', 'crawler'] },
+  { name: 'Splinter', text: 'Every core still glowing when it dies becomes a Shard', gegner: ['splinter'] },
+  { name: 'Screamer', text: 'Hurt it while it loads its scream, or put a wall between you', gegner: ['screamer', 'crawler', 'crawler'] },
+  { name: 'The Hollow', text: 'All of them at once', gegner: ['drifter', 'drifter', 'splinter', 'screamer', 'crawler', 'crawler', 'crawler'] },
   { name: 'Goliath', text: 'Lane, line, ring: every attack is announced. When it is hot, its cooling opens', gegner: ['goliath'], boss: true },
 ];
 export class AegisLauf {
@@ -29,7 +37,7 @@ export class AegisLauf {
       L.gegner.forEach((art, i) => { const p = q[i] || q[0]; if (p) G.setze(art, p.x, p.z); });
       return;
     }
-    const n = G.schlacht.gegner.filter((g) => g.art !== 'turm').length;
+    const n = G.schlacht.gegner.filter((g) => g.art !== 'turm').length + G.landungen.wartet().gross;   // the Commander's reinforcements still in the ship count
     d.anzeige.welle(`${P.nr + 1} / ${LAGEN.length} · ${L.name}`, n === 1 ? '1 enemy left' : `${n} enemies left`);
     if (!n) { P.laeuft = false; P.nr++; P.pause = P.nr < LAGEN.length ? 4 : 7; d.held.heile(60); d.anzeige.banner(P.nr < LAGEN.length ? `${L.name} cleared` : 'Trial complete', '', P.nr < LAGEN.length ? 2 : 5, 'blau'); d.klang.geschafft(); }
   }

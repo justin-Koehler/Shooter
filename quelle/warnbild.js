@@ -24,7 +24,12 @@ void main() {
   float f = vG.w, fest = vZ.y, w; vec3 c = mix( vec3( 1.0, 0.36, 0.08 ), vec3( 1.0, 0.13, 0.08 ), f );
   float hell = 0.0, dunkel = 0.0, voll = 0.0;
   vec2 m = vQ * vG.xy;                       // metres from the middle: forward, across
-  if ( vG.z < 0.5 || vG.z > 2.5 ) {          // circle, rift
+  if ( vG.z > 3.5 ) {                        // a Warden's field: cold hexagons that thin out towards the middle
+    float R = vG.x, d = length( m ); w = fwidth( d ) + 0.02; if ( d > R ) discard;
+    vec2 p = m * 0.8, r = vec2( 1.0, 1.732 ), h = r * 0.5, a = mod( p, r ) - h, b = mod( p - h, r ) - h, g = dot( a, a ) < dot( b, b ) ? a : b, q = abs( g );
+    float k = 0.5 - max( dot( q, h ), q.x ), aus = smoothstep( R * 0.45, R, d );
+    c = vec3( 0.45, 0.78, 1.0 ); hell = max( band( d, R - 0.12, 0.06, w ), smoothstep( 0.05, 0.02, k ) * aus * 0.55 ); dunkel = smoothstep( R - 0.34, R - 0.26, d ); voll = 0.06 + 0.1 * aus * ( 0.6 + 0.4 * sin( d * 3.0 - uZeit * 3.0 ) );
+  } else if ( vG.z < 0.5 || vG.z > 2.5 ) {   // circle, rift
     float R = vG.x, d = length( m ); w = fwidth( d ) + 0.02;
     if ( d > R ) discard;
     float a = atan( m.y, m.x );
@@ -69,7 +74,7 @@ void main() {
 const LINIE_F = `
 uniform vec3 uFarbe; uniform float uBreit; varying vec2 vQ; varying float vS;
 void main() { float x = abs( vQ.x ) * 2.0 / uBreit, a = smoothstep( 1.0, 0.35, x ) * min( vS, 1.0 ); if ( a < 0.02 ) discard; gl_FragColor = vec4( uFarbe * ( 1.2 + 0.8 * smoothstep( 0.4, 0.0, x ) ), a ); }`;
-const N = 28, NR = 10, FORM = { kreis: 0, bogen: 1, bahn: 2, riss: 3 };
+const N = 40, NR = 10, FORM = { kreis: 0, bogen: 1, bahn: 2, riss: 3, feld: 4 };
 const _v = new THREE.Vector3();
 
 export class Warnbild {
@@ -81,7 +86,7 @@ export class Warnbild {
     this.u = { uZeit: { value: 0 } };
     const m = this.netz = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: V, fragmentShader: F, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 }));
     m.frustumCulled = false; m.renderOrder = 5; scene.add(m);
-    this.linien = bolzenNetz(12, [1.0, 0.1, 0.07], 1); this.strahlen = bolzenNetz(4, [1.0, 0.42, 0.1], 2); // thin, full colour, no white core: a red line must stay red on a sunny street
+    this.linien = bolzenNetz(12, [1.0, 0.1, 0.07], 1); this.strahlen = bolzenNetz(8, [1.0, 0.42, 0.1], 2); // thin, full colour, no white core: a red line must stay red on a sunny street
     for (const L of [this.linien, this.strahlen]) { const q = L.netz.material; q.blending = THREE.NormalBlending; q.fragmentShader = LINIE_F; q.uniforms.uBreit = { value: L === this.linien ? 1 : 2 }; q.needsUpdate = true; }
     scene.add(this.linien.netz, this.strahlen.netz);
     // rifts stand upright and turn to the camera
@@ -100,11 +105,13 @@ export class Warnbild {
     let n = 0, l = 0, s = 0, r = 0;
     const riss = (x, y, z, auf, nr) => { const q = this.risse[r]; if (!q) return; r++; q.visible = true; q.position.set(x, y, z); q.rotation.y = Math.atan2(kamera.position.x - x, kamera.position.z - z); q.material.uniforms.uI.value.set(auf, nr % 7); };
     for (const g of schlacht.gegner) {
-      if (!g.a.aegis || g.leben <= 0 || g.starr > 0 || g.stoss || g.zug) continue;
+      if (!g.a.aegis || g.leben <= 0) continue;
       const k = g.k, w = g.warn;
+      if (g.generator > 0 && g.zustand === 'jagt' && !(g.starr > 0) && n < N) { this.aM.setXYZW(n, k.x, k.y + 0.05, k.z, this.u.uZeit.value * 0.05); this.aG.setXYZW(n, g.a.feld, g.a.feld, FORM.feld, 0); this.aZ.setXY(n, 0.8, 0); n++; }
+      if (g.starr > 0 || g.stoss || g.zug) continue;
       if (w && n < N) {
         const bahn = w.art === 'bahn', h = bahn ? w.lang / 2 : 0, wi = w.winkel || 0;
-        this.aM.setXYZW(n, w.x - Math.sin(wi) * h, (g.az === 'sprung' ? 0 : k.y) + 0.07 + n * 0.002, w.z - Math.cos(wi) * h, wi);
+        this.aM.setXYZW(n, w.x - Math.sin(wi) * h, (w.y !== undefined ? w.y : g.az === 'sprung' ? 0 : k.y) + 0.07 + n * 0.002, w.z - Math.cos(wi) * h, wi);
         this.aG.setXYZW(n, bahn ? h : w.r, bahn ? w.breit / 2 : w.r, FORM[w.art], Math.min(1, w.f));
         this.aZ.setXY(n, w.still ? 0.7 : 1, w.fest || (w.f >= 1 && w.art === 'kreis') ? 1 : 0); n++;
       }
@@ -112,9 +119,10 @@ export class Warnbild {
         const L = g.linie, B = bilder.get(g.nr), T = B && B.o.teil, von = T && (T.waffe || T.unterarm_r || T.kopf);
         if (von) von.getWorldPosition(_v); else _v.set(k.x, k.y + g.a.h * 0.7, k.z);
         const dx = L.x - _v.x, dy = L.y - _v.y, dz = L.z - _v.z, d = Math.hypot(dx, dy, dz) || 1, vor = g.boss ? 2.4 : 0.65, ende = Math.max(0.3, d - 0.9);   // never through the camera
-        this.linien.setze(l++, _v.x + dx / d * vor, _v.y + dy / d * vor, _v.z + dz / d * vor, _v.x + dx / d * ende, _v.y + dy / d * ende - 0.12, _v.z + dz / d * ende, (L.fest ? 1.1 + 0.6 * Math.sin(this.u.uZeit.value * 60) : 0.35 + 0.5 * L.f) * (g.boss ? 2 : 1));
+        this.linien.setze(l++, _v.x + dx / d * vor, _v.y + dy / d * vor, _v.z + dz / d * vor, _v.x + dx / d * ende, _v.y + dy / d * ende - 0.12, _v.z + dz / d * ende, (L.fest ? 1.1 + 0.6 * Math.sin(this.u.uZeit.value * 60) : L.scharf !== undefined ? 0.3 + 0.8 * L.f * (0.6 + 0.4 * Math.sin(L.f * L.f * 60)) : 0.35 + 0.5 * L.f) * (g.boss ? 2 : g.art === 'marksman' ? 1.5 : 1));   // a Marksman's laser beats faster and faster
       }
-      if (g.strahl && g.strahl.g.leben > 0 && s < this.strahlen.n) {   // repair beam
+      if (g.strahl && g.strahl.ort && s < this.strahlen.n) { const z = g.strahl.ort; this.strahlen.setze(s++, k.x, k.y + 1.6, k.z, z.x, z.y, z.z, g.strahl.f); }   // rope, or the beam to a wreck
+      else if (g.strahl && g.strahl.g && g.strahl.g.leben > 0 && s < this.strahlen.n) {   // repair beam
         const z = g.strahl.g, dx = z.k.x - k.x, dz = z.k.z - k.z, d = Math.hypot(dx, dz) || 1;
         this.strahlen.setze(s++, k.x + dx / d * 0.7, k.y + 1.35, k.z + dz / d * 0.7, z.k.x, z.k.y + (z.hoch || z.a.h) * 0.6, z.k.z, g.strahl.f * (0.9 + 0.3 * Math.sin(this.u.uZeit.value * 22)));
         if (Math.random() < dt * 12 * g.strahl.f) this.schuss.funkenWurf(_v.set(z.k.x, z.k.y + z.a.h * 0.6, z.k.z), { x: 0, y: 1, z: 0 }, 2, [1.0, 0.6, 0.25], 2.5);

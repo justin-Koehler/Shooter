@@ -109,6 +109,7 @@ const STRAHLEN = {
         vec3 f = mix(vec3(0.012, 0.03, 0.075), vec3(0.085, 0.02, 0.014), smoothstep(0.08, 0.35, n.r - n.b));   // metal dark blue, brick red-brown
         f = mix(f, vec3(0.008, 0.05, 0.034), smoothstep(0.02, 0.16, n.g - max(n.r, n.b)));   // plants dark green
         f = mix(vec3(0.05, 0.014, 0.11), f, smoothstep(0.6, 0.9, c4.a));                      // figures dark violet (define COMIC_FIGUR)
+        t *= smoothstep(0.06, 0.36, c4.a);                                                    // dense clouds lower alpha: no ink through steam (bruchbild.js)
         c = mix(c, f + c * 0.15, t * uLinie * 0.8);
       }
       if (uStark < 0.01) { gl_FragColor = vec4(c, 1.0); return; }

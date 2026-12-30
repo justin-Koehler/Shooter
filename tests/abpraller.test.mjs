@@ -2,10 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { Raum, prallt, spiegeln } from '../quelle/kollision.js';
+import { Raum, prallt, spiegeln, stoffVon } from '../quelle/kollision.js';
 import { Schlacht } from '../quelle/gegner.js';
 import { Spieler } from '../quelle/spieler.js';
 import { FUNKE } from '../quelle/funke.js';
+import { TRIO } from '../quelle/heldenkonfig.js';
 
 // Texturen malt nur der Browser: hier ein Zeichenbrett, das nichts tut
 const nichts = new Proxy(function () {}, { get: (z, k) => (k === Symbol.toPrimitive ? () => 0 : nichts), apply: () => nichts, set: () => true });
@@ -26,6 +27,21 @@ test('Material: Stein und Stahl prallen, Glas, Pflanzen, Roboter und Missionszie
   assert.ok(prallt({}) && prallt({ auto: true }) && prallt({ ding: 'container' }));
   for (const b of [null, { aus: true }, { robot: true }, { glas: true }, { ding: 7 }, { ding: 'pflanze' }, { ding: 'kisten' }, { prall: false }]) assert.ok(!prallt(b), JSON.stringify(b));
   assert.ok(prallt({ glas: true, prall: true }));
+  assert.deepEqual([{ auto: true }, { art: 'ziegel', haus: true }, { art: 'stahl' }, { glas: true }, { ding: 'kisten' }, { stoff: 'aether' }].map(stoffVon), ['stahl', 'beton', 'stahl', 'glas', 'holz', 'aether']);
+});
+
+test('Stahl prallt stärker als Beton, Glas und dünnes Holz lassen durch, dickes Holz schluckt, Aether biegt zum Roboter', () => {
+  const w = Math.SQRT1_2, wand = (mehr) => { const G = gefecht([kasten(-20, 0, -11, 20, 6, -10, mehr)]); G.held = 0; const g = roboter(G, 10, 0), vor = g.leben + g.ruestung; G.feuer(V(-10, 1, 0), V(w, 0, -w), 20, FUNKE.gewehr); return vor - g.leben - g.ruestung; };
+  const stahl = wand({ art: 'stahl' }), beton = wand({}); assert.ok(Math.abs(stahl / beton - 1.5) < 0.05, `${stahl} ${beton}`);
+  const durch = (dick, mehr) => { const G = gefecht([kasten(-3, 0, -5 - dick, 3, 4, -5, mehr)]), g = roboter(G, 0, -12); const e = G.feuer(V(0, 1, 0), V(0, 0, -1), 20, FUNKE.gewehr); return !!(e.prall && e.prall.durch && e.prall.robot && g.leben + g.ruestung < g.max + 50); };
+  assert.ok(durch(0.1, { glas: true })); assert.ok(durch(0.3, { art: 'holz' })); assert.ok(!durch(1.2, { art: 'holz' })); assert.ok(!durch(0.3, { ding: 'pflanze' }));
+  const A = gefecht([kasten(-3, 0, -6, 3, 4, -5, { stoff: 'aether' })]); roboter(A, 9, 3);
+  assert.ok(A.feuer(V(0, 1, 0), V(0, 0, -1), 20, FUNKE.gewehr).prall.robot);
+});
+
+test('White Heat: drei Abpraller ohne Verlust', () => {
+  const G = gefecht([kasten(-50, 0, -11, 50, 6, -10), kasten(-50, 0, 10, 50, 6, 11)]), w = Math.SQRT1_2;
+  const e = G.feuer(V(-30, 1, 0), V(w, 0, -w), 20, { prall: { max: 3, f: 1, voll: true, weit: 60 } }); let n = 0; for (let p = e.prall; p; p = p.prall) n = p.nr; assert.equal(n, 3);
 });
 
 test('Spiegeln: gerade zurück, schräg weg, an der Ecke stabil', () => {
@@ -35,19 +51,19 @@ test('Spiegeln: gerade zurück, schräg weg, an der Ecke stabil', () => {
   assert.equal(spiegeln({ x: 1, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }), null, 'streift nur: kein Abprallen');
 });
 
-test('Schuss über die Wand trifft den Roboter um die Ecke mit 60 % und prallt nur einmal', () => {
+test('Schuss über die Wand trifft den Roboter um die Ecke mit halbem Schaden und prallt nur einmal', () => {
   const G = gefecht([WAND, kasten(-20, 0, 10, 20, 6, 11)]), g = roboter(G, 10, 0), w = Math.SQRT1_2, vor = g.leben + g.ruestung;
   const e = G.feuer(V(-10, 1, 0), V(w, 0, -w), 20, FUNKE.gewehr);
   assert.ok(!e.robot && e.prall && e.prall.robot, 'erst Wand, dann Roboter');
   assert.ok(Math.abs(e.weit - Math.hypot(10, 10)) < 0.01);
-  assert.ok(vor - (g.leben + g.ruestung) <= 12.01 * (g.a.kopf || 1) && vor > g.leben + g.ruestung);
+  assert.ok(vor - (g.leben + g.ruestung) <= 10.01 * (g.a.kopf || 1) && vor > g.leben + g.ruestung);
   assert.equal(e.prall.prall, undefined);
   const G2 = gefecht([WAND]); const d = G2.feuer(V(-10, 1, 0), V(w, 0, -w), 20); assert.equal(d.prall, undefined, 'andere Waffen prallen nicht');
 });
 
 test('Vorschau verletzt niemanden', () => {
   const G = gefecht([WAND]), g = roboter(G, 10, 0), w = Math.SQRT1_2, vor = g.leben, d = V(w, 0, -w);
-  const p = G.abprall(G.abfrage(V(-10, 1, 0), d), d);
+  const p = G.weiter(G.abfrage(V(-10, 1, 0), d), d);
   assert.equal(G.abfrage(p.o, p.d).art, 'robot'); assert.equal(g.leben, vor); assert.equal(G.schlacht.schadenSumme, 0);
 });
 
@@ -98,4 +114,19 @@ test('Rückstoßfeder: schwingt über, kommt zur Ruhe und ist bei 30 und 144 Bil
   const spitze = (b) => { const f = new Feder(300, 17); f.v = 1; let hoch = 0, tief = 0; for (let i = 0; i < b; i++) { f.schritt(1 / b); hoch = Math.max(hoch, f.x); tief = Math.min(tief, f.x); } assert.ok(Math.abs(f.x) < 1e-3); return [hoch, tief]; };
   const a = spitze(30), c = spitze(144);
   assert.ok(c[1] < 0, 'elastisch: schwingt übers Ziel'); assert.ok(Math.abs(a[0] - c[0]) < c[0] * 0.25, `${a[0]} ${c[0]}`);
+});
+
+// --- Bewegung nach Justins Testwerten
+test('Funke springt rund 1,4 m hoch und rutscht höchstens 15 m/s', () => {
+  const s = spieler(); s.sprungKraft = TRIO.funke.sprungKraft; lauf(s, 0.1); s.e.einmal.add('sprung'); let h = 0; for (let i = 0; i < 90; i++) { s.schritt(1 / 60); h = Math.max(h, s.k.y); }
+  assert.ok(Math.abs(h - 1.4) < 0.08, String(h)); s.tempo = 14; s.rutsche(FUNKE.rutschen); assert.ok(s.slide.v <= 15);
+});
+test('Rennt über Niedriges hinweg, nicht über Hohes und nicht über ein Geländer mit Abgrund', () => {
+  const s = spieler([kasten(-5, 0, -13, 5, 1.05, -12)], { vor: 1 }); s.rennTempo = 9; lauf(s, 2.4); assert.ok(s.k.z < -14, String(s.k.z)); assert.ok(s.tempo > 6);
+  const h = spieler([kasten(-5, 0, -13, 5, 1.6, -12)], { vor: 1 }); lauf(h, 2.4); assert.ok(h.k.z > -12);
+  const d = spieler([kasten(-5, 0, -12, 5, 6, 5), kasten(-5, 6, -12, 5, 7, -11.8)], { vor: 1 }); d.k.y = 6; lauf(d, 2.4); assert.ok(d.k.z > -11.9 && d.k.y > 5.9, `${d.k.z} ${d.k.y}`);
+});
+test('Der Powerslide geht durch kleine Roboter, große halten ihn auf', () => {
+  const s = spieler(), r = (klein) => { const q = spieler(), b = { ...kasten(-0.4, 0, -2.4, 0.4, 1.8, -1.6), robot: true, klein }; for (let i = 0; i < 6; i++) q.schritt(1 / 60, [b]); q.rutsche(FUNKE.rutschen); for (let i = 0; i < 24; i++) q.schritt(1 / 60, [b]); return q.k.z; };
+  assert.ok(r(true) < -3.5); assert.ok(r(false) > -2);
 });

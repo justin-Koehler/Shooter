@@ -26,17 +26,17 @@ export function bruchPlan() {
     const p = l.welt((O.tuer[0] + O.tuer[1]) / 2, -0.2); L.push({ art: 'holztuer', x: p.x, y: BORD, z: p.z, a: l.a, w: O.tuer[1] - O.tuer[0] - 0.2, d: 0.14, h: 2.8 - BORD - 0.06 });
   }
   // der Platz an der Station
-  s('hydrant', 25.4, 27.2); s('marktstand', 35.2, 15.6, -Math.PI / 2); s('automat', 32.2, 17.4, Math.PI / 2); s('automat', 32.2, 21.6, Math.PI / 2);
-  s('loescher', 32.2, 24.4, Math.PI / 2); s('loescher', 43, 43.4, Math.PI); s('stromkasten', 27.6, 27.4, 0); s('stromkasten', biege(-10.4, 12), 12, Math.PI / 2);
+  s('hydrant', 28.8, 31.4); s('marktstand', 35.2, 15.6, -Math.PI / 2); s('automat', 32.2, 17.4, Math.PI / 2); s('automat', 32.2, 21.6, Math.PI / 2);
+  s('loescher', 32.2, 24.4, Math.PI / 2); s('loescher', 43, 43.4, Math.PI); s('stromkasten', 27.8, 27.2, 0); s('stromkasten', biege(-10.4, 12), 12, Math.PI / 2);
   const q = { x: 25, z: 33.4, a: Math.PI / 2 }; s('lager', q.x, q.z, q.a); s('metalltuer', q.x + Math.sin(q.a) * 1.24, q.z + Math.cos(q.a) * 1.24, q.a, BORD, { lager: true });
   return L;
 }
 
 // Lose Dinge für die Physik: [art, x, z, Höhe über dem Boden, Drehung]
 export const LOSE_B = [
-  ['tonne', 33.2, 28.6], ['tonne', 34, 28.9, 0, 0.7], ['karton', 33.7, 29.7, 0, 0.4], ['tonne', 24.2, 36.6], ['kiste', 27.6, 36.2, 0, 0.2], ['kiste', 28.55, 36.3, 0, -0.1], ['karton', 28, 36.2, 0.86, 0.5],
-  ['tonne', biege(-9.6, 41), 41], ['tonne', biege(-9.6, 40.1), 40.1, 0, 0.5], ['karton', biege(-8.9, 40.6), 40.6, 0, 1.2], ['tonne', biege(-9.6, 6.4), 6.4], ['kiste', 40, 34.6, 0, 0.3], ['karton', 40, 34.6, 0.86, 0.9], ['tonne', -10, 65.4],
-  ['huetchen', 22.2, 24.4], ['huetchen', 22.2, 25.8], ['huetchen', 22.2, 27.2],
+  ['tonne', 31.6, 31.8], ['tonne', 32.4, 32, 0, 0.7], ['karton', 32, 32.8, 0, 0.4], ['tonne', 24.2, 36.6], ['kiste', 27.6, 36.2, 0, 0.2], ['kiste', 28.55, 36.3, 0, -0.1], ['karton', 28, 36.2, 0.86, 0.5],
+  ['tonne', biege(-9.6, 41), 41], ['tonne', biege(-9.6, 40.1), 40.1, 0, 0.5], ['karton', biege(-9.6, 39.2), 39.2, 0, 1.2], ['tonne', biege(-9.6, 6.4), 6.4], ['kiste', 40, 34.6, 0, 0.3], ['karton', 40, 34.6, 0.86, 0.9], ['tonne', -10, 65.4],
+  ['huetchen', 22, 25.2], ['huetchen', 21.8, 26.6], ['huetchen', 22.2, 27.8],
 ];
 
 // Kästen der Karte anpassen (vor dem Raum und der Physik): eigene Dinge heraus, Fenster als Löcher in die Wand. Ändert die Liste an Ort und Stelle.

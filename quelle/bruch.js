@@ -43,7 +43,7 @@ export class Bruch {
       } else o.kaesten = [box(0, 0, p.art === 'laterne' ? 0.28 : p.w, p.art === 'laterne' ? 0.28 : Math.max(p.d, 0.12), p.y, p.y + p.h, { bruch: id, glas: p.art === 'schaufenster', ...(p.art === 'metalltuer' ? { prall: true, art: 'stahl', stahl: true } : {}) })];
       return o;
     });
-    this.e = []; this.neu();
+    this.axtHitze = () => 0; this.gewehrHitze = null; this.e = []; this.neu();
   }
   // alles wieder heil (neuer Durchlauf)
   neu() {
@@ -67,6 +67,8 @@ export class Bruch {
     if (o.stufe !== alt) this._stufe(o, alt, d || { x: Math.sin(o.a), y: 0, z: Math.cos(o.a) }, quelle);
     return true;
   }
+  // ein Gewehrschuss: ein heißes Gewehr schmilzt mit
+  schuss(id, schaden, d) { const g = this.gewehrHitze ? this.gewehrHitze() : 0; return this.treffe(id, schaden, 'schuss', d, g >= BRUCH.hitze.schussAb ? BRUCH.hitze.schuss * g / 5 : 0); }
   _stufe(o, alt, d, quelle) {
     this.e.push({ typ: 'bruch', o, alt, neu: o.stufe, d: { x: d.x, y: d.y || 0, z: d.z }, quelle });
     if (o.stufe !== 2) return;
@@ -105,6 +107,10 @@ export class Bruch {
     this._alle((o) => { const n = this._nah(o, x, y + 1.1, z); if (n.l < reichweite + 0.3 && (n.l < 0.5 || (n.x * fx + n.z * fz) > 0.45) && this.treffe(o.id, schaden, 'axt', { x: fx, y: 0, z: fz }, glut * BRUCH.hitze.axt)) aus.push(o); });
     return aus;
   }
+  // Rundschlag mit der Axt
+  rundum(x, y, z, r, schaden, glut = 0) { let n = 0; this._alle((o) => { const w = this._nah(o, x, y + 1, z); if (w.l < r && this.treffe(o.id, schaden, 'axt', w, glut * BRUCH.hitze.axt)) n++; }); return n; }
+  // im Powerslide durch die Scheibe
+  durch(x, y, z, d) { let n = 0; this._alle((o) => { if (o.art === 'schaufenster' && this._nah(o, x, y + 0.9, z).l < 0.95 && this.treffe(o.id, 999, 'axt', d)) n++; }); return n; }
   // Kegel aus Feuer (Entlüften, Weißglut): o Ursprung, d Richtung
   kegel(o, d, reichweite, winkel, schaden) {
     const c = Math.cos(winkel); let n = 0;
