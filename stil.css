@@ -1,8 +1,8 @@
 /* PANTHEON: the look of page, menu and HUD after the target picture (rules: doku/stil.md, colours: quelle/stil.js).
    Loaded after the <style> block in index.html and wins over it. */
 :root {
-  --gold: #ffd36a; --goldkern: #fff3c4; --tuerkis: #3fe0d0; --mint: #4ff0b4; --orange: #ff7a1f; --creme: #f1e9d8; --rot: #ff3b30;
-  --nacht: #0d1420; --gelb: #ffd36a; --zelle: #3fe0d0; --kern: #ff5a3c; --papier: #f7f2e6;
+  --gold: #ffcd48; --goldkern: #fff0b8; --tuerkis: #3fe0d0; --mint: #42f5be; --orange: #ff7a1f; --creme: #f1e9d8; --rot: #ff3b30;
+  --nacht: #0d1420; --gelb: #ffcd48; --zelle: #3fe0d0; --kern: #ff5a3c; --papier: #f7f2e6;
   --schatten: 0 1px 2px rgba(8, 12, 22, 0.75), 0 0 12px rgba(8, 12, 22, 0.45);
 }
 
@@ -146,7 +146,7 @@ body:not(.handy) #hud.axt #waffe-bild { display: block; width: 120px; height: 48
 .tafel > button.haupt, #m-haupt > button.haupt { background: linear-gradient(100deg, #ffe09a, var(--gold) 45%, #f2b03e); border: none; color: #2a1c08; clip-path: none; border-radius: 9px; transform: skewX(-9deg); padding: clamp(11px, 2vh, 17px) 64px clamp(11px, 2vh, 17px) 26px; }
 .tafel > button.haupt > *, #m-haupt > button.haupt > * { transform: skewX(9deg); }
 .tafel > button.haupt b, #m-haupt > button.haupt b { color: #2a1c08; text-shadow: none; } .tafel > button.haupt small, #m-haupt > button.haupt small { color: #5a3f14; text-shadow: none; }
-.tafel > button.haupt:hover, .tafel > button.haupt:focus-visible, #m-haupt > button.haupt:hover, #m-haupt > button.haupt:focus-visible { background: linear-gradient(100deg, #fff3c4, #ffdf8e 45%, #ffc55a); border: none; transform: skewX(-9deg) translateX(6px); box-shadow: 0 0 26px rgba(255, 211, 106, 0.4); }
+.tafel > button.haupt:hover, .tafel > button.haupt:focus-visible, #m-haupt > button.haupt:hover, #m-haupt > button.haupt:focus-visible { background: linear-gradient(100deg, #fff0b8, #ffdf8e 45%, #ffc55a); border: none; transform: skewX(-9deg) translateX(6px); box-shadow: 0 0 26px rgba(255, 211, 106, 0.4); }
 .tafel > button.haupt:hover b, .tafel > button.haupt:focus-visible b, .tafel > button.haupt:hover small, .tafel > button.haupt:focus-visible small { color: #2a1c08; }
 .tafel > button.haupt::before { display: none; }
 .tafel > button.haupt::after { transform: rotate(-45deg) !important; }

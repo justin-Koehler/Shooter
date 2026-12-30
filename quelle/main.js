@@ -6,6 +6,7 @@ import { baueTexturen } from './texturen.js';
 import { baueMaterial, G, WIND } from './material.js';
 import { baueWelt } from './welt.js';
 import { baueLichtbild } from './lichtbild.js';
+import { baueBrooklyn } from './brooklyn.js';
 import { platzAufbau, platzKaesten } from './platzaufbau.js';
 import { nutzeNetz, naechstesZiel } from './pfad.js';
 import { Leitlicht } from './leitlicht.js';
@@ -25,7 +26,7 @@ import { Verkehr, ampelPhase } from './verkehr.js';
 import { Fuhrpark } from './autos.js';
 import { planeAutos } from './autoplan.js';
 import { Himmel, ZEITEN } from './himmel.js';
-import { Himmelsriss, aetherAdern } from './goldriss.js';
+import { Himmelsriss, aetherAdern, rissPuls } from './goldriss.js';
 import { Bild } from './bild.js';
 import { Eingabe } from './eingabe.js';
 import { Spieler } from './spieler.js';
@@ -150,21 +151,22 @@ async function start() {
   let kit = null;
   if (mFassade) { kit = {}; for (const n in mFassade) kit[n] = flach(mFassade[n]); }
   // Lighthaven is the city of the game (player's choice, 9 December). The old grid city only opens with ?stadt=alt.
-  const lichthafen = url.get('stadt') !== 'alt';
+  const brooklyn = url.get('stadt') === 'brooklyn', lichthafen = !brooklyn && url.get('stadt') !== 'alt';   // Brooklyn: the new hand-made block (Report.md, section 4)
   // Story-Gebäude: wache9.glb und jede modelle/bau_<ort>.glb (Wurzelobjekt heißt wie der Ort in lichtgrau.js)
   const bauten = mWache9 && mWache9.wache9 ? { wache9: flach(mWache9.wache9) } : {};
   for (const [n, m] of await Promise.all(Object.keys(MODELLDATEN).filter((n) => n.startsWith('bau_')).map(async (n) => [n.slice(4), await lade(n)]))) {
     if (m && m[n]) bauten[n] = flach(m[n]);
   }
-  const W = lichthafen ? baueLichtbild(scene, M, { schatten: stufe === 'hoch', bauten,
+  const flachKit = (m) => (m ? Object.fromEntries(Object.entries(m).map(([k, v]) => [k, flach(v)])) : null);
+  const W = brooklyn ? baueBrooklyn(scene, M, { schatten: stufe === 'hoch', strasse: flachKit(mStrasse), dinge: flachKit(mDinge) }) : lichthafen ? baueLichtbild(scene, M, { schatten: stufe === 'hoch', bauten,
     bodenteile: mBoden ? Object.fromEntries(Object.entries(mBoden).map(([k, v]) => [k, flach(v)])) : null,
     haeuser: mHaeuser ? Object.fromEntries(Object.entries(mHaeuser).map(([k, v]) => [k, flach(v)])) : null,
     dinge: mDinge ? Object.fromEntries(Object.entries(mDinge).map(([k, v]) => [k, flach(v)])) : null,
     strasse: mStrasse ? Object.fromEntries(Object.entries(mStrasse).map(([k, v]) => [k, flach(v)])) : null,
     hafen: mHafen ? Object.fromEntries(Object.entries(mHafen).map(([k, v]) => [k, flach(v)])) : null }) : baueWelt(scene, T, M, V, { fern: S.fern, kit });
   const GB = W.graubox;
-  if (GB) { Object.assign(GRENZE, GB.grenze); nutzeNetz(GB.netz, GB.punkte); kampagneNachLichthafen(ALLE_MISSIONEN, GB.punkte); }
-  if (GB && mAutos) Object.assign(W, planeAutos(GB, W.leben ? W.leben.plan.dinge : []));   // Lighthaven: parked cars and traffic loops
+  if (GB) { Object.assign(GRENZE, GB.grenze); nutzeNetz(GB.netz, GB.punkte); if (lichthafen) kampagneNachLichthafen(ALLE_MISSIONEN, GB.punkte); }
+  if (GB && lichthafen && mAutos) Object.assign(W, planeAutos(GB, W.leben ? W.leben.plan.dinge : []));   // Lighthaven: parked cars and traffic loops
 
   melde('Traffic …', 0.75); await warte();
   const r = zufall(99);
@@ -172,7 +174,7 @@ async function start() {
   const fuhrpark = new Fuhrpark(scene, mAutos || {}, M, mAutos ? W.parken : [], verkehr, r, W, W.koll);
   const raum = new Raum(W.koll);
   // empty plaza: cover and a high point, only switched on in that mode
-  const platzStuecke = GB ? platzAufbau(GB.start) : [], platzKoll = platzKaesten(platzStuecke);
+  const platzStuecke = GB && lichthafen ? platzAufbau(GB.start) : [], platzKoll = platzKaesten(platzStuecke);
   for (const b of platzKoll) raum.dazu(b);
   const platzBild = new THREE.Group(); platzBild.visible = false; scene.add(platzBild);
   {
@@ -191,8 +193,9 @@ async function start() {
   const riss = new Himmelsriss(scene), rissFest = parseFloat(url.get('riss'));   // golden crack: a time of day shows it with riss: 0..1 (himmel.js); ?riss=1 for a look
   himmel.sichtweite = S.sichtweite;
   himmel.schatten(S.schatten);
-  let zeit = url.get('zeit') || 'abend';
-  if (!ZEITEN[zeit]) zeit = 'abend';
+  const ZEIT0 = brooklyn ? 'gold' : 'abend';
+  let zeit = url.get('zeit') || ZEIT0;
+  if (!ZEITEN[zeit]) zeit = ZEIT0;
   himmel.setze(zeit);
   const blaster = new Blaster(FUNKE.gewehr), klang = new Klang();
   // the elevated railway on the viaduct (bahn.js): it runs on the city's power, so it stops and goes dark whenever the lamps go out
@@ -696,21 +699,21 @@ async function start() {
       lauf.wellen = new Wellen(zufall(Date.now() % 1000000), { gleichzeitig: handy ? 8 : 11 });
       if (opt.welle > 1) lauf.wellen.welle = opt.welle - 1;
       verkehr.raeumen = true;
-      setzeZeit(url.get('zeit') || 'abend');
+      setzeZeit(url.get('zeit') || ZEIT0);
       anzeige.ziel('Hold the city as long as you can');
     } else if (art === 'platz' || art === 'infinity') {
       // Bibel, Spielgefühl: der Test auf dem leeren Platz – laufen, schießen, ein einzelner Läufer, immer wieder
       if (!startOrt()) spieler.setzeOrt(0, 10, 0);
       lauf.platz = platz.beginne(opt.welle || 0);
       verkehr.raeumen = true;
-      setzeZeit(url.get('zeit') || 'abend');
+      setzeZeit(url.get('zeit') || ZEIT0);
       anzeige.ziel(art === 'infinity' ? 'One task per level, one card after it. A boss every fifth level opens the way out.' : 'Plaza waves – use the cover and the high point. Every wave is harder.');
     } else if (art === 'aegis') {
       // the new enemies one after another, on the plaza with its cover
       if (!startOrt()) spieler.setzeOrt(0, 10, 0);
       lauf.aegis = aegisLauf.beginne(opt.welle || 0); platzAn(true);
       verkehr.raeumen = true;
-      setzeZeit(url.get('zeit') || 'tag');
+      setzeZeit(url.get('zeit') || (brooklyn ? 'gold' : 'tag'));
     } else if (art === 'mit') {
       // co-op guest: the host runs the world; start next to Funke
       if (spiel.heldId !== 'volta') waehleHeld('volta');
@@ -915,7 +918,7 @@ async function start() {
         klang.schwung(false); continue;
       }
       const A = AXT[e.art], f = (e.doppelt ? 2 : 1) * (e.mal || 1) * (1 + AXT.glut.mehr * axtGlut);
-      klang.schwung(e.art === 'schwer');
+      klang.schwung(e.art === 'schwer'); bild.hieb(e.art === 'schwer' ? 0 : e.kette % 2 ? -0.5 : 0.5);
       if (e.kette === 2) { anzeige.hinweis('CHAIN FINISHER', 0.7); spieler.beben = Math.min(1.6, spieler.beben + 0.5); haltBild = Math.max(haltBild, 0.07); }
       if (e.art === 'leicht') {
         const schon = new Set();
@@ -1570,7 +1573,7 @@ async function start() {
         const g = fz; _o.set(g.k.x, g.k.y + (g.a.h || 1.6) * 0.6, g.k.z);
         g.ruestung = 0; gefecht.schlacht.treffe(g, (g.leben + 1) * 4, false, true, 6);
         gefecht.bild.knall.zeige(_o.x, _o.y, _o.z, g.art === 'brecher' ? 1.8 : 1.1, 1.1); qualm.knall(_o, 0.8);
-        schuss.funkenWurf(_o, { x: 0, y: 1, z: 0 }, 60, [1.0, 0.6, 0.2], 16); schuss.schlag = 1;
+        schuss.funkenWurf(_o, { x: 0, y: 1, z: 0 }, 60, [1.0, 0.6, 0.2], 16); schuss.schlag = 1; bild.schlag();
         klang.blech(0, true); klang.explosion(0.4, 1.4);
         zeitlupe = Math.max(zeitlupe, FINISHER.zeitlupe); haltBild = Math.max(haltBild, 0.08); spieler.beben = Math.min(2, spieler.beben + 0.9);
         stimme.sag(H, finisherSpruch(H, finZahl), 'leise'); anzeige.hinweis(finisherSpruch(H, finZahl++), 1.4);
@@ -1651,7 +1654,7 @@ async function start() {
             schuss.funkenWurf(_o, { x: 0, y: 1, z: 0 }, Math.round(30 * gross), [1.0, 0.55, 0.15], 12 + 4 * gross);
             if (gross >= 1) { gefecht.bild.knall.zeige(_o.x, _o.y, _o.z, 0.75 * gross, 0.8 + 0.15 * gross); qualm.knall(_o, 0.5 * gross); }   // fireball, light flash, smoke
             klang.explosion(w / 18, 0.8 * gross);
-            if (w < 40) { spieler.beben = Math.min(2, spieler.beben + 0.35 * gross * (1 - w / 40)); haltBild = Math.max(haltBild, gross >= 1 ? 0.045 : 0.02); } }
+            if (w < 40) { spieler.beben = Math.min(2, spieler.beben + 0.35 * gross * (1 - w / 40)); haltBild = Math.max(haltBild, gross >= 1 ? 0.045 : 0.02); if (gross >= 1.8) bild.schlag(); } }
           // Funke: every robot that falls charges the flamethrower (slowly – it should stay something special)
 
           if (Math.hypot(e.g.k.x - spieler.k.x, e.g.k.z - spieler.k.z) < GEFUEHL.nah && !held.tot) {   // Bibel: vorwärts statt Deckung – der Kern gibt etwas zurück
@@ -1859,6 +1862,7 @@ async function start() {
     if (W.leben) W.leben.schritt(dt, kamera.position);
     if (W.haeuser) W.haeuser.schritt(kamera.position);
     if (W.bahn) W.bahn.schritt(dt, kamera.position);
+    if (W.schritt) W.schritt(dt, spiel.uhr);
     if (W.hafen) W.hafen.schritt(kamera.position);
     if (W.tauben) { if (eingabe.feuer && !lauf.tot) W.tauben.schreck(spieler.k.x, spieler.k.z); W.tauben.schritt(dt, spieler.k, kamera.position); }
     luft.schritt(dt, kamera, ZEITEN[spiel.zeit], wetter.regen, wetter.nass, himmel.dir, G.uNass.value);
@@ -1874,6 +1878,12 @@ async function start() {
       so.x = _sonne.x * 0.5 + 0.5; so.y = _sonne.y * 0.5 + 0.5;
       so.stark = (zt.strahlen || 0) * (1 - 0.9 * wetter.regen) * Math.max(0, Math.min(1, (vorn - 0.05) * 3)) * Math.max(0, Math.min(1, (1.6 - rand) * 1.5));
       so.farbe = so.farbe || new THREE.Color(); so.farbe.set(zt.sonne);
+      // comic effects (bild.js): colour split around the rift, speed lines when dashing or charging
+      const ri = bild.wirkung.riss; _sonne.copy(riss.dir).multiplyScalar(2000).add(kamera.position).project(kamera);
+      ri.x = _sonne.x * 0.5 + 0.5; ri.y = _sonne.y * 0.5 + 0.5; ri.stark = riss.netz.visible && _blick.dot(riss.dir) > 0.1 ? 0.45 + 1.0 * Math.sin(rissPuls.value * Math.PI) : 0;
+      bild.wirkung.tag = Math.min(1, (zt.sonneStark || 0) / 5);   // by day lamps hardly bloom
+      bild.blitze = !!spieler.wackeln;
+      bild.wirkung.tempo = imMenue || lauf.pause ? 0 : Math.max(spieler.dash > 0 ? 1 : 0, Math.min(1, Math.max(0, (spieler.tempo - 10) / 6)));
     }
     // co-op host: the partner is a target for the robots; snapshots go out ~15 times a second
     const wirtLaeuft = koop.wirt() && !imMenue;
@@ -1926,7 +1936,7 @@ async function start() {
     } else { selbstbild.zeige(null, dt); if (selbstFigur) selbstFigur.visible = false; schuss.halter.visible = lauf.art !== 'menue'; }   // no gun in the main menu
     filmSchritt(dt);
     himmel.kuppel.position.copy(kamera.position);   // the sky follows the film camera too (else the dome is seen from outside)
-    riss.stark = rissFest >= 0 ? rissFest : ZEITEN[himmel.zeit].riss || 0; riss.schritt(dt, kamera);
+    riss.stark = rissFest >= 0 ? rissFest : ZEITEN[himmel.zeit].riss || 0; if (riss.schritt(dt, kamera) && !imMenue && !lauf.pause) klang.donner(false);   // a surge: a deep rumble
     { const z = (spiel.adernTest || (!imMenue && grossAn())) ? 1 : 0; if (z || adern.value > 0) adern.value = Math.abs(z - adern.value) < 0.01 ? z : adern.value + (z - adern.value) * Math.min(1, dt * 4); }   // ultimate: gold veins over weapon and arms
     if (gegnerLabor) gegnerLabor.schritt(schlacht, kamera);
     bild.zeichne(dt);
