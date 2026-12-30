@@ -62,7 +62,7 @@ export class Unterform extends Form {
     const e = (u, v) => [0, 1, 2].map((i) => (a[i] * (1 - u) + b[i] * u) * (1 - v) + (d[i] * (1 - u) + c[i] * u) * v);
     for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) this.quad(e(i / n, j / m), e((i + 1) / n, j / m), e((i + 1) / n, (j + 1) / m), e(i / n, (j + 1) / m), col, st, aus);
   }
-  // picture from the sheet in brooklynuntenbild.js, facing local +z; its place on the sheet travels in the colour
+  // picture from the sheet above (tafelBild), facing local +z; its place on the sheet travels in the colour
   bild(name, x, y, z, b, h, schief = 0) {
     const [px, py, w, t] = TAFEL[name], G = 512, c = Math.cos(schief), s = Math.sin(schief), i = this.s.length;
     for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const X = (u - 0.5) * b, Y = (v - 0.5) * h; this._ecke([x + X * c - Y * s, y + X * s + Y * c, z], [0, 0, 1], [(px + u * w) / G, 1 - (py + (1 - v) * t) / G, 0], 20); }
