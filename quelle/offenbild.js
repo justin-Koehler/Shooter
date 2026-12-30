@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { ZUNGE_F } from './feuerbild.js';
 import { figurNetz } from './leute.js';
+import { feuerwehr } from './feuerwehr.js';
 import { alsObjekt } from './modelle.js';
 import { auto } from './szenenteile.js';
 import { zeichne } from './offenzeichen.js';
@@ -36,6 +37,8 @@ export class Offenbild {
       for (const s of R) { const p = (s.userData.p + this.t * 0.16) % 1; s.position.set(x + Math.sin(p * 5 + s.userData.p * 9) * 0.5 + p * 1.4, u.uFuss.value.y + 1.2 + p * 7 * gross, z); s.scale.setScalar((0.8 + p * 3) * gross); s.material.opacity = 0.62 * Math.min(1, p * 5) * (1 - p); s.material.color.setHex((q.stand || 0) > 0.15 ? 0xe9e2ea : 0x2c2338); } }, gruppe); d.eigen = true; return d;
   }
   mensch(x, z, i = 0, { kind = false, gier = i * 2.4, gruppe = null, farbe = MANTEL[i % 7] } = {}) { const f = figurNetz(farbe, this.leute, null, i); if (kind) f.scale.setScalar(0.68); f.traverse((m) => { if (m.isMesh) m.castShadow = true; }); this.ort(f, x, z, gier); return Object.assign(this._dazu(f, null, gruppe), { fig: f }); }
+  // someone of Station 9 (feuerwehr.js): 'ruiz', 'wehr1'..'wehr3'; helmet colour and axe only matter until the model has come
+  wehrmann(wer, x, z, { gier = 0, gruppe = null, axt = false, helm = '#e0a92e' } = {}) { const f = feuerwehr(wer); if (f.userData.alt) { this.helm(f, helm); if (axt) this.axt(f); } if (axt) { f.userData.beuge(0.7); f.userData.axt(true); } this.ort(f, x, z, gier); return Object.assign(this._dazu(f, null, gruppe), { fig: f }); }
   // stands about: breathes and turns to whoever is close
   steht(d, zu = null) { const f = d.fig, g0 = f.rotation.y, ph = f.position.x * 3; d.lauf = () => { const p = this.spieler, w = p && Math.hypot(p.x - f.position.x, p.z - f.position.z) < 9 ? Math.atan2(p.x - f.position.x, p.z - f.position.z) : zu ?? g0; f.rotation.y += Math.atan2(Math.sin(w - f.rotation.y), Math.cos(w - f.rotation.y)) * 0.08; f.rotation.z = Math.sin(this.t * 1.1 + ph) * 0.012; }; return d; }
   geht(d, nach, tempo = 2.1, dann = null) {
