@@ -1009,6 +1009,7 @@ async function start() {
     else if (a === 'einstellungen') { einstellInfo(); menue.zeige('einstellungen'); }
     else if (a === 'zugang') { einstellInfo(); menue.zeige('zugang'); }
     else if (a === 'credits' || a === 'neues') menue.zeige(a);
+    else if (a === 'film') zeigFilm();
     else if (a === 'regal') { comicende.schliesse(); regal.oeffne().then(() => menue.zeige('regal')); }
     else if (a === 'sammlung') { const n = (k) => parseInt(merk.hol(k) || '0', 10) || 0, I = liesInfinity(merk.hol(INFINITY_SPEICHER)); const E = (k) => parseInt(merk.hol(k + '.custom') || '0', 10) || 0, EI = liesInfinity(merk.hol(INFINITY_SPEICHER + '.custom')), eigen = [['Plaza, best wave', E('platzRekord')], ['Infinity, deepest level', EI.ebene || 0], ['Best score', Math.max(E('platzPunkte'), EI.punkte || 0).toLocaleString('en-US')]]; menue.sammlung({ lohn: lohnListe(schw), eigen: eigen.some((x) => x[1] !== 0 && x[1] !== '0') ? eigen : [], orden: liesOrden(), werte: [['Plaza, best wave', n('platzRekord')], ['Infinity, deepest level', I.ebene || 0], ['Infinity, ways out', I.ausstiege || 0], ['Best score', Math.max(n('platzPunkte'), I.punkte || 0).toLocaleString('en-US')]] }); menue.zeige('sammlung'); }
     else if (a === 'werkstatt') werkstatt();
@@ -1891,15 +1892,11 @@ async function start() {
   spiel.regie = regie; spiel.SZENEN = SZENEN;
   // plays a scene; what was seen before in this session begins at its short entry
   const gesehen = new Set(), szene = (id, opt = {}) => { const ok = regie.spiele(SZENEN[id], { kurz: gesehen.has(id), ...opt }); if (ok) gesehen.add(id); return ok; };
-  // first start: a still page until the film is loaded and a key allows the sound, then the film, then the menu with the music running on
-  const startfilm = () => {
-    const el = document.createElement('div'); el.id = 'szene-start'; el.innerHTML = `<img alt="PANTHEON" src="${alsUrl(logoSvg('st'))}"><span>Loading</span>`; document.body.append(el);
-    const fertig = () => { merk.setz('film', '1'); merk.setz('intro', '1'); himmelArt = null; menue.zeige('haupt'); };
-    regie.lade(SZENEN.stadt).then(() => {
-      el.classList.add('da'); el.lastChild.textContent = 'Press any key';
-      const los = (e) => { e.preventDefault(); e.stopPropagation(); removeEventListener('keydown', los, true); el.removeEventListener('pointerdown', los); if (document.activeElement) document.activeElement.blur(); klang.start(); musik.vonVorn(); if (!szene('stadt', { ende: fertig })) fertig(); el.classList.add('weg'); setTimeout(() => el.remove(), 900); };
-      addEventListener('keydown', los, true); el.addEventListener('pointerdown', los);
-    }, () => { el.remove(); fertig(); });
+  // the long film "The City That Broke" runs only when asked for (menu, "Intro film"); the first start has the short opening (Justin, 30 Dec)
+  const zeigFilm = () => {
+    const fertig = () => { himmelArt = null; menue.zeige('haupt'); };
+    menue.zu(); klang.start(); musik.vonVorn();
+    regie.lade(SZENEN.stadt).then(() => { if (!szene('stadt', { kurz: false, ende: fertig })) fertig(); }, fertig);
   };
   // ?szene=stadt|befehl|goliath: one scene alone, for looking at it
   const szeneProbe = (s) => { regie.requisite('ruine', ruine); regie.lade(s).then(() => { if (s.id !== 'stadt') { beginne('frei'); spieler.setzeOrt(38.5, 33.5, -2.35, 0.2); } regie.spiele(s, { ende: () => { if (s.id === 'stadt') menue.zeige('haupt'); } }); }); };
@@ -1921,9 +1918,8 @@ async function start() {
     const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches, will = url.get('intro'), nr = SZENEN[url.get('szene')];
     if (nr) szeneProbe(nr);
     else if (will !== '0' && (nurMenue || will) && !ruhig && !referenz) {
-      // the very first start: the film "The City That Broke"; every later one: the short opening
-      if (brooklyn && !will && !merk.hol('film')) startfilm();
-      else { const lang = will === '1' || !merk.hol('intro'); merk.setz('intro', '1'); document.fonts.load('italic 900 80px "Barlow Condensed"').catch(() => {}).then(() => { spiel.intro = intro({ kurz: !lang, knacks: () => klang.donner(false) }); }); }
+      // the opening: in full (eight seconds) the very first time, under three seconds afterwards
+      const lang = will === '1' || !merk.hol('intro'); merk.setz('intro', '1'); document.fonts.load('italic 900 80px "Barlow Condensed"').catch(() => {}).then(() => { spiel.intro = intro({ kurz: !lang, knacks: () => klang.donner(false) }); });
     }
     if (url.get('seite') === 'kampagne') { menue.kampagne(MISSIONEN, KAPITEL, kampagneStand()); menue.zeige('kampagne'); }
     if (brooklyn && url.get('modus') === 'frei') beginne('frei');
