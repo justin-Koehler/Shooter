@@ -12,16 +12,18 @@ const RAUSCH = `
 const RAUMLICHT = 'vec3 raumlicht( vec3 p ) { if ( p.x > -23.7 && p.x < -11.25 && p.z > 48.3 && p.z < 61.7 && p.y < 3.96 ) return vec3( 0.85, 0.66, 0.42 ) * ( 0.5 + 0.12 * p.y ); if ( p.x > 30.4 && p.x < 55.6 && p.z > 44.4 && p.z < 71.6 && p.y < 9.2 ) return vec3( 0.5, 0.43, 0.34 ) * ( 0.45 + 0.05 * p.y ); CAFE return vec3( 0.0 ); }\n'.replace('CAFE', () => { const h = HAEUSER.find((q) => q.durch), z = (v) => v.toFixed(4); return `{ vec2 k = p.xz - vec2( ${z(h.x)}, ${z(h.z)} ); vec2 q = vec2( k.x * ${z(Math.cos(h.a))} - k.y * ${z(Math.sin(h.a))}, k.x * ${z(Math.sin(h.a))} + k.y * ${z(Math.cos(h.a))} ); if ( q.x > 0.3 && q.x < ${z(h.w - 0.3)} && q.y < -0.25 && q.y > ${z(-h.d + 0.3)} && p.y < 3.96 ) return vec3( 0.8, 0.58, 0.34 ) * ( 0.5 + 0.12 * p.y ); }`; });
 // light that falls back from the city: the sunlit brick row glows red on pavement and road, the rift lays violet on what faces it
 const RISS_DIR = { value: new THREE.Vector3(0.117, 0.545, -0.83) };   // goldriss.js: az 172, el 33
-const MALLICHT = `uniform vec3 uRissDir; vec3 malLicht( vec3 p, vec3 n ) {
+export const STUFE = { value: 1 };   // how strongly the rift works on the city: 0 prologue, 1 normal story, 2 highest escalation
+const MALLICHT = `uniform vec3 uRissDir; uniform float uStufe; vec3 malLicht( vec3 p, vec3 n ) {
     float m = p.z > 44.0 || p.z < -29.0 ? 0.0 : 3.75 * ( 1.0 - cos( ( 44.0 - p.z ) / 73.0 * 6.2831853 ) ), d = p.x - m + 11.0, wand = smoothstep( -0.4, 0.3, d ) * exp( -max( d, 0.0 ) / 5.5 ) * smoothstep( -34.0, -26.0, p.z ) * smoothstep( 82.0, 72.0, p.z );
-    return vec3( 1.15, 0.36, 0.2 ) * wand * exp( -max( p.y, 0.0 ) / 7.0 ) * ( 0.2 + 0.8 * saturate( 0.65 * n.y - 0.75 * n.x + 0.1 ) ) * 0.42 + vec3( 0.42, 0.1, 1.0 ) * pow( saturate( dot( n, uRissDir ) * 0.9 + 0.1 ), 3.0 ) * 0.26; }`;
+    return vec3( 1.15, 0.36, 0.2 ) * wand * exp( -max( p.y, 0.0 ) / 7.0 ) * ( 0.2 + 0.8 * saturate( 0.65 * n.y - 0.75 * n.x + 0.1 ) ) * 0.42 + vec3( 0.42, 0.1, 1.0 ) * pow( saturate( dot( n, uRissDir ) * 0.9 + 0.1 ), 3.0 ) * 0.26 * uStufe
+      + vec3( 0.2, 0.42, 0.95 ) * smoothstep( -0.2, -0.9, n.y ) * smoothstep( 2.5, 6.0, p.y ) * 0.55; }`;   // cool light from the street under everything that looks down
 const WELT_V = (s) => s.replace('#include <common>', '#include <common>\nattribute float aStoff; flat varying float vStoff; varying vec3 vWP; varying vec3 vWN;')
   .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStoff = aStoff; vWP = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vWN = normalize( mat3( modelMatrix ) * objectNormal );');
 
 export function bauStoff() {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1 });
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uFenster = GM.uFenster; sh.uniforms.uAnteil = GM.uAnteil; sh.uniforms.uWind = WIND; sh.uniforms.uInnen = INNEN;
+    sh.uniforms.uStufe = STUFE; sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uFenster = GM.uFenster; sh.uniforms.uAnteil = GM.uAnteil; sh.uniforms.uWind = WIND; sh.uniforms.uInnen = INNEN;
     // cloth of the awnings breathes in the wind
     sh.vertexShader = 'uniform float uWind;\n' + WELT_V(sh.vertexShader).replace('vStoff = aStoff;', 'vStoff = aStoff; if ( aStoff > 11.5 && aStoff < 12.5 ) transformed.y += ( sin( uWind * 1.7 + position.x * 1.1 + position.z * 1.7 ) + 0.5 * sin( uWind * 3.9 + position.z * 4.0 ) ) * 0.018;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
@@ -53,6 +55,12 @@ export function bauStoff() {
           if ( raum > 0 ) glasraum( eigen, raum == 2, vWP, nn, c, innenLicht, rauhPlus );   // panes of scheibe(): a room behind the glass
         } else if ( stoff != 6 ) {
           float strichP = pinsel( vec2( u + v * 0.3, v - u * 0.15 ) );
+          // the rift's light on metal: violet on tops of railway and cars; gold on the bevels along cornices and roof edges; petrol steel shows bright turquoise edges even in shade
+          if ( stoff == 3 || stoff == 4 ) {
+            if ( nn.y > 0.55 && ( vWP.y > 7.0 || ( vWP.y > 0.9 && vWP.y < 2.6 ) ) ) innenLicht += vec3( 0.36, 0.1, 0.95 ) * 0.17 * uStufe * smoothstep( 0.55, 0.9, nn.y );
+            if ( eigen.g > eigen.r * 2.2 && eigen.g > 0.05 && abs( eigen.g - eigen.b ) < eigen.g * 0.4 ) { innenLicht += eigen * vec3( 0.6, 0.62, 0.95 ) * 0.34 * smoothstep( 1.5, 5.0, vWP.y ); if ( eigen.g > 0.245 || abs( eigen.g - 0.158 ) < 0.01 ) innenLicht += vec3( 0.05, 0.36, 0.36 ) * 0.55; }
+          }
+          if ( vWP.y > 9.0 && stoff != 4 && nn.y > 0.28 && nn.y < 0.93 ) innenLicht += vec3( 1.0, 0.62, 0.2 ) * 0.5 * uStufe * smoothstep( -0.2, 0.5, dot( nn, uRissDir ) );
           if ( stoff == 0 ) { c = pow( c, vec3( 0.9 ) ) * vec3( 1.12, 1.0, 1.02 ); c = ziegelwand( c * mix( 0.95, 1.05, strichP ), q ); }
           else if ( stoff == 3 || stoff == 4 ) {   // enamel: two calm tones; the petrol steel chips in a few clear flakes
             c *= mix( 0.92, 1.07, strichP );
@@ -66,7 +74,7 @@ export function bauStoff() {
           else c *= mix( 0.95, 1.05, strichP );
           // painted light: warm at the top, blue-violet at the foot
           if ( nn.y < -0.5 ) c *= vec3( 0.66, 0.64, 0.8 );   // undersides stay in shade
-          if ( stoff != 8 && stoff != 12 ) { c *= mix( vec3( 0.9, 0.87, 1.02 ), vec3( 1.07, 1.03, 0.97 ), smoothstep( 0.5, 15.0, vWP.y ) ); c *= mix( vec3( 0.7, 0.64, 0.86 ), vec3( 1.0 ), smoothstep( 0.0, 1.5, vWP.y ) ); }
+          if ( stoff != 8 && stoff != 12 ) { c *= mix( vec3( 0.9, 0.87, 1.02 ), vec3( 1.07, 1.03, 0.97 ), smoothstep( 0.5, 15.0, vWP.y ) ); c *= mix( vec3( 0.56, 0.5, 0.76 ), vec3( 1.0 ), smoothstep( 0.0, 1.1, vWP.y ) ); }
         }
         diffuseColor.rgb = stoff == 6 ? vec3( 0.0 ) : c; }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = min( 1.0, RAUH[ stoff ] + rauhPlus );').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = METALL[ stoff ];')
@@ -80,14 +88,18 @@ export function bauStoff() {
 export function grundStoff() {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, polygonOffset: false });
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uNass = GM.uNass; sh.vertexShader = WELT_V(sh.vertexShader);
+    sh.uniforms.uStufe = STUFE; sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uNass = GM.uNass; sh.vertexShader = WELT_V(sh.vertexShader);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nflat varying float vStoff; varying vec3 vWP; varying vec3 vWN; uniform float uNass;' + RAUMLICHT + MALLICHT + RAUSCH + `
       // distance to the rim of a slab with round corners, in metres
+      // a puddle: the painted sky upside down, dark fronts, the rift's violet, the sun's gold; slightly wavy
+      vec3 pfuetze( vec3 v, vec3 p ) { vec3 r = vec3( v.x + 0.03 * sin( p.z * 9.0 ), -v.y, v.z + 0.03 * sin( p.x * 11.0 ) ); float fr = 0.12 + 0.88 * pow( 1.0 + v.y, 3.0 ), rd = dot( r, uRissDir );
+        float front = 0.16 + 0.3 * abs( r.x ) + 0.05 * step( 0.5, fract( r.x * 7.0 ) ); vec3 h = mix( vec3( 0.3, 0.07, 0.08 ), mix( vec3( 0.75, 0.62, 0.95 ), vec3( 0.16, 0.36, 0.95 ), smoothstep( 0.2, 0.7, r.y ) ), smoothstep( front, front + 0.02, r.y ) );
+        h = mix( h, vec3( 0.45, 0.12, 1.1 ), smoothstep( 0.84, 0.93, rd ) * min( uStufe, 1.0 ) ); h *= 0.8 + 0.35 * smoothstep( 0.45, 0.6, rz( p.xz * vec2( 1.2, 3.5 ) ) ); return h * fr * 0.55; }
       float platte( vec2 f, vec2 g, float r ) { vec2 d = abs( f - 0.5 ) * g - ( g * 0.5 - r ); return r - length( max( d, 0.0 ) ) - min( max( d.x, d.y ), 0.0 ); }
       float fleck( vec2 q, float g, float r, float n ) { vec2 i = floor( q / g ), f = fract( q / g ) - 0.5 - 0.5 * ( vec2( hz( i + n ), hz( i + n + 7.0 ) ) - 0.5 ); return step( length( f * g ), r * ( 0.5 + hz( i + n + 3.0 ) ) ) * step( 0.62, hz( i + n + 5.0 ) ); }
-      float riss( vec2 p ) { p += ( vec2( rz( p * 0.9 ), rz( p * 0.9 + 9.0 ) ) - 0.5 ) * 1.6; float a = abs( rz( p * 0.23 + 4.0 ) - 0.5 ); return smoothstep( 0.0045, 0.0, a ) * step( 0.52, rz( p * 0.11 + 20.0 ) ); }`)
+      float riss( vec2 p ) { p += ( vec2( hz( floor( p * 3.1 ) ), hz( floor( p * 3.1 ) + 5.0 ) ) - 0.5 ) * 0.09 + ( vec2( rz( p * 4.0 ), rz( p * 4.0 + 3.0 ) ) - 0.5 ) * 0.3; p += ( vec2( rz( p * 0.9 ), rz( p * 0.9 + 9.0 ) ) - 0.5 ) * 1.6; float a = abs( rz( p * 0.23 + 4.0 ) - 0.5 ); return smoothstep( 0.0045, 0.0, a ) * step( 0.52, rz( p * 0.11 + 20.0 ) ); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-      int stoff = int( vStoff + 0.5 ); float nassen = 0.0;
+      int stoff = int( vStoff + 0.5 ); float nassen = 0.0; vec3 risslicht = vec3( 0.0 );
       { vec2 q = vWP.xz; vec3 c = diffuseColor.rgb; float gross = rz( q * 0.13 ), mittel = rz( q * 0.7 + 7.0 ), fein = rz( q * 9.0 ), nah = clamp( 1.0 - fwidth( q.x ) * 14.0, 0.0, 1.0 );
         float ton = smoothstep( 0.44, 0.56, gross + 0.12 * ( mittel - 0.5 ) );
         if ( stoff == 0 || stoff == 3 || stoff == 4 ) {   // cool blue-grey road, two painted tones, a few clear patches and cracks
@@ -95,10 +107,16 @@ export function grundStoff() {
           vec2 fl = floor( q / vec2( 5.3, 7.1 ) + 0.3 ), fi = fract( q / vec2( 5.3, 7.1 ) + 0.3 ); if ( hz( fl ) > 0.84 ) a *= mix( 1.0, 0.8, step( 0.12, fi.x ) * step( fi.x, 0.62 ) * step( 0.2, fi.y ) * step( fi.y, 0.7 ) );
           float mitte = q.y > 44.0 || q.y < -29.0 ? 0.0 : 3.75 * ( 1.0 - cos( ( 44.0 - q.y ) / 73.0 * 6.2831853 ) );
           float spur = smoothstep( 0.75, 0.45, abs( abs( abs( q.x - mitte ) - 3.0 ) - 0.8 ) ) * step( abs( q.x - mitte ), 6.0 ); a *= 1.0 + 0.1 * spur;
-          a *= mix( 1.0, 0.93 + 0.14 * step( 0.5, rz( q * 14.0 ) ), nah ); a = mix( a, vec3( 0.03, 0.035, 0.06 ), riss( q ) * 0.8 );
+          // calm big areas instead of speckles: two batches of asphalt with a seam, tyre marks, oil, dust along the kerb
+          float quer = q.x - mitte, naht = quer - 2.9 + 0.12 * sin( q.y * 0.7 ), laengs = q.y;
+          a *= mix( vec3( 1.09, 1.07, 1.03 ), vec3( 0.93, 0.95, 1.02 ), smoothstep( -0.02, 0.02, naht ) ); a *= 1.0 - 0.3 * smoothstep( 0.05, 0.02, abs( naht ) );
+          float bz = floor( laengs / 13.0 ), bs = hz( vec2( bz, 71.0 ) ), sp = quer - ( bs > 0.5 ? 2.2 : -2.6 ) - ( bs - 0.5 ) * 0.22 * pow( fract( laengs / 13.0 ) * 3.0, 2.0 ), bl = fract( laengs / 13.0 );
+          if ( bs > 0.35 ) a *= 1.0 - 0.42 * ( smoothstep( 0.13, 0.09, abs( sp - 0.75 ) ) + smoothstep( 0.13, 0.09, abs( sp + 0.75 ) ) ) * smoothstep( 0.05, 0.2, bl ) * smoothstep( 0.85, 0.5, bl ) * ( 0.75 + 0.25 * step( 0.5, fract( q.y * 5.0 ) ) );
+          a *= 1.0 - 0.2 * smoothstep( 0.72, 0.74, rz( q * 0.9 + 60.0 ) ); a = mix( a, vec3( 0.3, 0.24, 0.2 ), 0.32 * smoothstep( 4.9, 6.0, abs( quer ) + 0.5 * rz( q * 1.4 ) ) ); { float rs = riss( q ); a = mix( a, vec3( 0.03, 0.035, 0.06 ), rs * 0.8 );   // some cracks glow gold, with a violet breath beside them
+            float gl = smoothstep( 0.5, 0.62, rz( q * 0.06 + 31.0 ) ) * uStufe; risslicht = vec3( 1.5, 0.75, 0.16 ) * rs * gl * smoothstep( 0.4, 0.62, rz( q * 0.9 + 3.0 ) ); }
           float ab = smoothstep( 0.6, 0.62, rz( q * 2.6 + 2.0 ) * 0.7 + fein * 0.3 );
           c = stoff == 0 ? a : mix( c, a * 1.4, ab );
-          nassen = smoothstep( 0.66, 0.68, gross * 0.7 + mittel * 0.3 ) * uNass;
+          nassen = smoothstep( 0.69, 0.7, gross * 0.62 + mittel * 0.3 + 0.1 * smoothstep( 4.0, 5.8, abs( q.x - mitte ) ) );   // puddles, mostly along the kerb
         } else if ( stoff == 1 || stoff == 5 || stoff == 6 ) {
           vec2 g = stoff == 5 ? vec2( 2.4 ) : vec2( stoff == 6 ? 4.5 : 2.1 ), id = floor( q / g ), f = fract( q / g );
           if ( stoff == 1 ) {   // slabs of different lengths, some rows split
@@ -126,7 +144,7 @@ export function grundStoff() {
           nassen = smoothstep( 0.72, 0.74, gross ) * uNass;
         } else c *= mix( 0.85, 1.12, ton );
         diffuseColor.rgb = c * mix( vec3( 1.0 ), vec3( 0.62 ), nassen ); }`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * ( raumlicht( vWP ) + malLicht( vWP, vec3( 0.0, 1.0, 0.0 ) ) );').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix( stoff == 0 ? 0.88 : 0.8, 0.12, nassen );');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += risslicht + diffuseColor.rgb * ( raumlicht( vWP ) + malLicht( vWP, vec3( 0.0, 1.0, 0.0 ) ) ); if ( nassen > 0.0 ) totalEmissiveRadiance += pfuetze( normalize( vWP - cameraPosition ), vWP ) * nassen;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix( stoff == 0 ? 0.88 : 0.8, 0.12, nassen );');
   };
   m.customProgramCacheKey = () => 'brooklyn_grund';
   return m;

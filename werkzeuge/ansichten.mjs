@@ -38,7 +38,7 @@ for (const [n, p] of Object.entries(PUNKTE)) {
     if (S.W.leben) { S.W.leben.uhr = 0; S.W.leben.schritt(0.6, k.position); }
     const v = new T.Vector3(p[3] - p[0], 0, p[5] - p[2]).normalize().multiplyScalar(55).add(k.position); v.y = 0;
     S.himmel.schritt(0.016, k, v); S.schuss.halter.visible = !!nah;
-    if (S.W.fest) S.W.fest.schritt(S.himmel, S.bild.r, S.scene, k, S.stufe);
+    if (S.W.fest) S.W.stufe((S.himmel.stufe ?? 0.5) * 2), S.W.fest.schritt(S.himmel, S.bild.r, S.scene, k, S.stufe), S.W.ferne.schritt(k.position, S.stufe);
     const d = S.himmel.dir.clone().multiplyScalar(2000).add(k.position).project(k), bl = k.getWorldDirection(new T.Vector3()).dot(S.himmel.dir);
     S.bild.wirkung.sonne.stark = 0; S.bild.wirkung.treffer = 0; S.bild.wirkung.not = 0;
     S.bild.zeichne(0.016); S.bild.zeichne(0.016);

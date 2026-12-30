@@ -1,0 +1,33 @@
+// Less far away: the triangles of every city cell are sorted by their height (how thin they are). Whatever would be thinner
+// than about a pixel at a cell's distance is not drawn: bevels, rivets, thin bars. Same mesh, same draw call, only a shorter
+// draw range, so nothing pops and no second model has to be kept.
+import * as THREE from 'three';
+
+export const FEIN = { hoch: 0.0009, mittel: 0.0015, niedrig: 0.0026 };   // smallest height drawn, per metre of distance
+
+export function sortiere(g) {
+  const p = g.attributes.position.array, I = g.index.array, n = I.length / 3, h = new Float32Array(n), folge = new Uint32Array(n);
+  for (let i = 0; i < n; i++) {
+    const a = I[i * 3] * 3, b = I[i * 3 + 1] * 3, c = I[i * 3 + 2] * 3, ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2];
+    const f = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx), l = Math.max(Math.hypot(ux, uy, uz), Math.hypot(vx, vy, vz), Math.hypot(vx - ux, vy - uy, vz - uz));
+    h[i] = l > 0 ? f / l : 0; folge[i] = i;
+  }
+  folge.sort((a, b) => h[b] - h[a]); const neu = new Uint32Array(n * 3), hoehe = new Float32Array(n);
+  folge.forEach((q, i) => { neu[i * 3] = I[q * 3]; neu[i * 3 + 1] = I[q * 3 + 1]; neu[i * 3 + 2] = I[q * 3 + 2]; hoehe[i] = h[q]; });
+  let m = n; while (m > 0 && hoehe[m - 1] === 0) m--;   // triangles without any area are never drawn
+  g.setIndex(new THREE.BufferAttribute(neu.subarray(0, m * 3).slice(), 1)); return hoehe.subarray(0, m);
+}
+
+export class Ferne {
+  constructor() { this.liste = []; this.x = Infinity; this.z = 0; this.stufe = ''; }
+  nimm(mesh) { this.liste.push({ mesh, h: sortiere(mesh.geometry), box: mesh.geometry.boundingBox.clone() }); return mesh; }
+  voll() { for (const q of this.liste) q.mesh.geometry.setDrawRange(0, Infinity); this.x = Infinity; }   // for the shadow map
+  schritt(ort, stufe) {
+    if (stufe === this.stufe && Math.hypot(ort.x - this.x, ort.z - this.z) < 2) return; this.x = ort.x; this.z = ort.z; this.stufe = stufe;
+    for (const q of this.liste) {
+      const grenze = Math.max(0, q.box.distanceToPoint(ort) - 6) * (FEIN[stufe] || FEIN.hoch); let a = 0, b = q.h.length;
+      while (a < b) { const m = (a + b) >> 1; if (q.h[m] >= grenze) a = m + 1; else b = m; }
+      q.mesh.geometry.setDrawRange(0, a * 3);
+    }
+  }
+}

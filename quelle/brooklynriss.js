@@ -69,7 +69,7 @@ export class Dunst {
           gl_Position = projectionMatrix * v; }`,
       fragmentShader: `varying vec2 vE; varying vec4 vF; varying float vU; flat varying int vN;
         void main() { float d = length( vE ), a; vec3 c = vF.rgb;
-          if ( vN == 0 ) { float w = atan( vE.y, vE.x ), r = d + 0.09 * sin( w * 5.0 + vU * 3.0 ) + 0.05 * sin( w * 3.0 - vU * 5.0 ); a = smoothstep( 0.9, 0.62, r ) * vF.a; c *= mix( 0.72, 1.0, smoothstep( -0.25, 0.15, vE.y - vE.x * 0.4 ) ); gl_FragColor = vec4( c * a, a ); }
+          if ( vN == 0 ) { float w = atan( vE.y, vE.x ), r = d + 0.09 * sin( w * 5.0 + vU * 3.0 ) + 0.05 * sin( w * 3.0 - vU * 5.0 ); a = smoothstep( 0.9, 0.62, r ) * vF.a; c *= mix( 0.72, 1.0, smoothstep( -0.25, 0.15, vE.y - vE.x * 0.4 ) ); a *= smoothstep( 2.0, 6.0, 1.0 / gl_FragCoord.w ); gl_FragColor = vec4( c * a, a ); }
           else if ( vN == 3 ) { a = 0.55 * smoothstep( 1.0, 0.2, d ); gl_FragColor = vec4( c * a, a ); }
           else { a = pow( max( 0.0, 1.0 - d ), 2.0 ) * vF.a; gl_FragColor = vec4( c * a, 0.0 ); }
           #include <tonemapping_fragment>

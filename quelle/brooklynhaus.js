@@ -22,6 +22,7 @@ function fenster(f, l, o, r) {
   f.k(x0, x0 + b, y0, y1, z0, z1, rf, S.lack, 'hlou'); f.k(x1 - b, x1, y0, y1, z0, z1, rf, S.lack, 'hrou'); f.k(x0, x1, y1 - b, y1, z0, z1, rf, S.lack, 'hlro'); f.k(x0, x1, y0, y0 + b, z0, z1, rf, S.lack, 'hlru');
   f.k(x0, x1, my - 0.07, my + 0.07, z0, z1 + 0.05, rf, S.lack, 'hlr'); f.k(m - 0.045, m + 0.045, my, y1, z0, z1 - 0.03, rf, S.lack, 'hou');
   f.k(x0 - 0.14, x1 + 0.14, y0 - 0.26, y0, -0.05, 0.3, F(STEIN, 0.95), S.stein, 'h', 0.07);
+  { const n = [0, 0, 1], a = F(o.farbe, 0.42), c = F(o.farbe), i = f._ecke([x0 - 0.05, y0 - 0.72, 0.012], n, c, S.ziegel); f._ecke([x1 + 0.05, y0 - 0.72, 0.012], n, c, S.ziegel); f._ecke([x1 + 0.12, y0 - 0.26, 0.012], n, a, S.ziegel); f._ecke([x0 - 0.12, y0 - 0.26, 0.012], n, a, S.ziegel); f.i.push(i, i + 1, i + 2, i, i + 2, i + 3); }   // painted shade under the sill
   if (o.auf && r() < 0.12) {   // open: sash up, curtain blown out
     scheibe(f, [x0 + b, y0 + b, -t + 0.02], [x1 - b, y0 + b, -t + 0.02], [x1 - b, my, -t + 0.02], [x0 + b, my, -t + 0.02], x1 - x0, { u0: b, v0: b, offen: true }); const c = F(['#f4ead6', '#f0c86a', '#d98a8a'][r() * 3 | 0]), G = []; for (let i = 0; i <= 4; i++) G.push([0, 1, 2, 3, 4].map((j) => [x0 + b + j * 0.09 + i * 0.03, my - i * (my - y0 - 0.1) / 4, -t + 0.06 + Math.sin(i / 4 * 1.6) * 0.42 + (j % 2) * 0.05])); f.haut(G, () => c, S.tuch, -1); f.haut(G, () => F('#c9b8a8'), S.tuch, 1);
   }
