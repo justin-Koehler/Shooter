@@ -2,12 +2,13 @@
 // one for the ground, leaves with their own light, and the sign atlas.
 import * as THREE from 'three';
 import { G as GM, WIND } from './material.js';
+import { HAEUSER } from './brooklynplan.js';
 
 const RAUSCH = `
   float hz( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * .1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
   float rz( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( hz( i ), hz( i + vec2( 1, 0 ) ), f.x ), mix( hz( i + vec2( 0, 1 ) ), hz( i + vec2( 1, 1 ) ), f.x ), f.y ); }`;
 // rooms have their own soft light (bodega, depot): no real lamps needed
-const RAUMLICHT = 'vec3 raumlicht( vec3 p ) { if ( p.x > -23.7 && p.x < -11.25 && p.z > 48.3 && p.z < 61.7 && p.y < 3.96 ) return vec3( 0.85, 0.66, 0.42 ) * ( 0.5 + 0.12 * p.y ); if ( p.x > 30.4 && p.x < 55.6 && p.z > 44.4 && p.z < 71.6 && p.y < 9.2 ) return vec3( 0.5, 0.43, 0.34 ) * ( 0.45 + 0.05 * p.y ); return vec3( 0.0 ); }\n';
+const RAUMLICHT = 'vec3 raumlicht( vec3 p ) { if ( p.x > -23.7 && p.x < -11.25 && p.z > 48.3 && p.z < 61.7 && p.y < 3.96 ) return vec3( 0.85, 0.66, 0.42 ) * ( 0.5 + 0.12 * p.y ); if ( p.x > 30.4 && p.x < 55.6 && p.z > 44.4 && p.z < 71.6 && p.y < 9.2 ) return vec3( 0.5, 0.43, 0.34 ) * ( 0.45 + 0.05 * p.y ); CAFE return vec3( 0.0 ); }\n'.replace('CAFE', () => { const h = HAEUSER.find((q) => q.durch), z = (v) => v.toFixed(4); return `{ vec2 k = p.xz - vec2( ${z(h.x)}, ${z(h.z)} ); vec2 q = vec2( k.x * ${z(Math.cos(h.a))} - k.y * ${z(Math.sin(h.a))}, k.x * ${z(Math.sin(h.a))} + k.y * ${z(Math.cos(h.a))} ); if ( q.x > 0.3 && q.x < ${z(h.w - 0.3)} && q.y < -0.25 && q.y > ${z(-h.d + 0.3)} && p.y < 3.96 ) return vec3( 0.8, 0.58, 0.34 ) * ( 0.5 + 0.12 * p.y ); }`; });
 const WELT_V = (s) => s.replace('#include <common>', '#include <common>\nattribute float aStoff; flat varying float vStoff; varying vec3 vWP; varying vec3 vWN;')
   .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStoff = aStoff; vWP = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vWN = normalize( mat3( modelMatrix ) * objectNormal );');
 
@@ -35,7 +36,7 @@ export function bauStoff() {
           vec3 w = floor( vWP / vec3( 1.55, 3.35, 1.55 ) ); float hh = hz( w.xz + w.y * 5.1 ), y = fract( ( vWP.y - 5.25 ) / 3.35 ), s = u * 0.8 + v * 0.62 + hh * 3.0;
           c = mix( vec3( 0.035, 0.07, 0.1 ), vec3( 0.13, 0.25, 0.33 ), smoothstep( 0.0, 0.7, y ) );
           float a1 = fract( s * 0.55 ); c = mix( c, vec3( 0.42, 0.6, 0.68 ), 0.5 * smoothstep( 0.6, 0.62, a1 ) * smoothstep( 0.76, 0.74, a1 ) + 0.3 * smoothstep( 0.82, 0.83, a1 ) * smoothstep( 0.88, 0.87, a1 ) );
-          if ( hh > 0.45 ) c = mix( c, vec3( 0.62, 0.55, 0.42 ) * ( 0.8 + 0.2 * sin( u * 26.0 ) ), step( 0.32 + 0.3 * hz( w.xz + 2.0 ), y ) * 0.85 );   // blinds
+          if ( hh > 0.45 ) c = mix( c, ( hz( w.zx + w.y * 2.3 ) > 0.6 ? vec3( 0.55, 0.2, 0.13 ) : hz( w.xz * 2.1 + w.y ) > 0.55 ? vec3( 0.25, 0.4, 0.42 ) : vec3( 0.62, 0.55, 0.42 ) ) * ( 0.8 + 0.2 * sin( u * 26.0 ) ), step( 0.32 + 0.3 * hz( w.xz + 2.0 ), y ) * 0.85 );   // blinds
           if ( hz( w.xz * 1.7 + w.y ) > 0.8 ) innenLicht = vec3( 1.0, 0.6, 0.27 ) * ( 0.16 + 0.3 * uFenster ) * ( 0.5 + 0.6 * y );
           if ( uFenster > 0.0 ) innenLicht += vec3( 1.0, 0.68, 0.36 ) * step( 1.0 - uAnteil, hz( w.xz + w.y * 7.1 ) ) * uFenster * 0.5;
         } else if ( stoff != 6 ) {

@@ -2,6 +2,7 @@
 // Returns an object shaped like baueLichtbild()'s, so main.js can use any of the cities. Opens with ?stadt=brooklyn.
 import * as THREE from 'three';
 import { Form, S, F, lcg } from './brooklynform.js';
+import { baueGeschichten, baueAnomalien, baueSchwebendes } from './brooklyngeschichte.js';
 import { baueFuelle, limousine } from './brooklynplatz.js';
 import { SEDAN, planeBrooklyn, lage, mitte, biege, QUERGASSE, LAEDEN_H, HAEUSER, BAEUME, DINGE_B, AUTOS_B, STRASSE_B, STATION, DEPOT, BORD, LAMPEN, KUGELN } from './brooklynplan.js';
 import { baueHaus } from './brooklynhaus.js';
@@ -97,7 +98,7 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
     const a = lage(h).a, f = zelle(h.x, h.z);
     f.in(h.x, 0, h.z, a, () => { glas.stapel.push(glas.m); glas.m = f.m; baueHaus(f, h, glas, schilder); glas.m = glas.stapel.pop(); });
   }
-  baueHochbahn(zelle); baueRest(zelle, schilder, glas); baueFuelle(zelle, schilder);
+  baueHochbahn(zelle); baueRest(zelle, schilder, glas); baueFuelle(zelle, schilder); baueGeschichten(zelle);
   for (const [typ, x, z, a] of AUTOS_B) if (SEDAN[typ]) zelle(x, z).in(x, 0, z, a, (f) => limousine(f, x > 0 && typ === 'limo' ? '#a8352b' : SEDAN[typ], typ === 'taxi'));
   const stoff = bauStoff();
   for (const [k, f] of zellen) { if (!f.i.length) continue; const me = new THREE.Mesh(f.geometrie(), stoff); me.name = 'b_bau_' + k; me.castShadow = me.receiveShadow = true; me.matrixAutoUpdate = false; welt.add(me); }
@@ -121,22 +122,10 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
     }
     for (const [art, D] of Object.entries(nach)) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(D.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(D.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(D.c, 3)); g.setIndex(D.i); const me = new THREE.Mesh(g, art === 'ziegel' || art === 'stein' || art === 'dach' || art === 'laub' ? M.matt : artMaterial(M, art)); me.name = 'b_dinge_' + art; me.castShadow = !/leucht|licht|glas/.test(art); me.receiveShadow = true; welt.add(me); } }
   // the train torn off its line, floating in the sky behind the street
-  let zug = null;
-  {
-    zug = new THREE.Group(); zug.name = 'b_zug'; const r = lcg(8);
-    const w = new Form(), SILBER = F('#c9cdd0'), DUNKEL = F('#1c2a36'), ROT = F('#c9382a');
-    for (const [kopf, x, y, z, a, k, q] of [[1, 54, 84, -128, 1.95, -0.02, 0.1], [0, 34, 82, -137, 1.78, 0.16, 0.05], [0, 14.5, 75, -142, 1.62, 0.4, -0.08], [0, -16, 57, -176, 1.35, -0.3, 0.3]]) w.mit(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(k, a, q, 'YXZ')).setPosition(x, y, z), () => {
-      const L = 9.2; w.k(-1.5, 1.5, 0, 2.9, -L, L, SILBER, S.putz, '', 0.12); w.k(-1.3, 1.3, 2.9, 3.25, -L + 0.1, L - 0.1, F('#b2b7bb'), S.putz, 'u', 0.2); w.k(-1.2, 1.2, -0.7, 0, -L + 1, L - 1, F('#3a3d42'), S.putz);
-      for (const s of [-1, 1]) { const x0 = s > 0 ? 1.5 : -1.53, x1 = s > 0 ? 1.53 : -1.5; w.k(x0, x1, 0.55, 0.72, -L + 0.1, L - 0.1, ROT, S.putz); for (let i = 0; i < 14; i++) { const u = -L + 0.7 + i * 1.29, tuer = i % 4 === 2; w.k(x0 + s * 0.01, x1 + s * 0.01, tuer ? 0.1 : 1.3, 2.4, u, u + 0.95, tuer ? F('#9aa0a5') : DUNKEL, tuer ? S.putz : S.glas); if (tuer) w.k(x0 + s * 0.02, x1 + s * 0.02, 1.3, 2.3, u + 0.15, u + 0.8, DUNKEL, S.glas); } for (const g of [-L + 2.6, L - 2.6]) for (const o of [-0.9, 0.9]) w.in(s * 1.0, -0.8, g + o, 0, () => w.mit(new THREE.Matrix4().makeRotationZ(Math.PI / 2), () => w.zyl(0, 0, -0.1, 0.1, 0.45, 0.45, 10, F('#4a4038'), S.metall, 'ou'))); }
-      if (kopf) { w.k(-1.2, -0.45, 1.3, 2.4, L, L + 0.03, DUNKEL, S.glas); w.k(0.45, 1.2, 1.3, 2.4, L, L + 0.03, DUNKEL, S.glas); w.k(-0.38, 0.38, 0.1, 2.4, L, L + 0.03, F('#9aa0a5'), S.putz); for (const u of [-1, 1]) w.k(u - 0.16, u + 0.16, 0.75, 1.0, L, L + 0.05, F('#fff0c8'), S.leucht); w.k(-1.45, 1.45, 0.5, 0.72, L, L + 0.02, ROT, S.putz); }
-    });
-    { const me = new THREE.Mesh(w.geometrie(), stoff); me.name = 'b_wagen'; zug.add(me); }
-    const f = new Form(); for (let i = 0; i < 46; i++) { const u = r(), s = 0.25 + r() * r() * 1.6; f.in(-22 + u * 60 + (r() - 0.5) * 12, 54 + u * 26 + (r() - 0.5) * 16, -180 + u * 40 + (r() - 0.5) * 16, r() * 6, () => f.k(-s, s, -s * 0.6, s * 0.6, -s * 0.8, s * 0.8, F('#8a8078', 0.7 + r() * 0.5), S.putz)); } const t = new THREE.Mesh(f.geometrie(), stoff); t.name = 'b_truemmer'; zug.add(t); welt.add(zug);
-    for (const me of zug.children) me.geometry.translate(-18, -75, 145).scale(1.55, 1.55, 1.55).translate(14, 78, -145);
-  }
+  const zug = baueSchwebendes(stoff), anomalien = baueAnomalien(stoff); welt.add(zug, anomalien);
   const lichter = [...LAMPEN.map(([x, z]) => ({ x, y: 4.68, z, farbe: [1, 0.72, 0.4], breite: 1 })), ...KUGELN.map(([x, z]) => ({ x, y: 2.86, z, farbe: [1, 0.72, 0.4], breite: 1 }))];
   const linear = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; }, lack = { taxi: '#f5b31c', polizei: '#ffffff', transporter: '#8f9a8c', gelaende: '#3f6a5a', limo: '#8f2f2a' };
   const parken = AUTOS_B.filter(([typ]) => !SEDAN[typ]).map(([typ, x, z, ry]) => ({ typ, x, z, ry, farbe: linear(lack[typ]), laengs: Math.abs(Math.cos(ry)) > 0.5 }));
   return { welt, koll: P.kaesten, spuren: [], parken, dampf: [], karte: null, lichter, detail: { bloecke: [], anzahl: 0 }, detailSchritt: () => {}, AUTOFARBEN: ['#8f2f2a'], LIEFERFARBEN: ['#e9e2d0'], graubox: P, innen: [], zug,
-    schritt(dt, t) { if (zug) zug.position.y = Math.sin(t * 0.25) * 1.2; } };
+    schritt(dt, t) { zug.position.y = Math.sin(t * 0.25) * 1.2; anomalien.children.forEach((m, i) => { if (m.name === 'b_anomalie') { m.position.y = m.userData.y ??= m.position.y; m.position.y += 0.12 + Math.sin(t * 0.7 + i * 2) * 0.12; m.rotation.y = Math.sin(t * 0.31 + i) * 0.05; } }); } };
 }

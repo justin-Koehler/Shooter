@@ -13,9 +13,9 @@ export const ZEITEN = {
   },
   // late afternoon, the light of the Brooklyn picture (doku/stil.md): low warm sun across the street, long cool shadows
   gold: { riss: 1,
-    name: 'Goldene Stunde', el: 31, az: 124, sonne: '#ffd2a0', sonneStark: 6.2, hemi: ['#a9b9c6', '#c09a70', 1.15], umgebung: 0.38, scharf: 1.6,
-    dunst: ['#dcc6bc', 0.0010], belichtung: 0.82, zenit: '#0670d4', horizont: '#f1dcc0', wolken: [0.36, '#fff0dc', '#c9a7a8', '#c3a6bb'], maler: 1, bank: 0.7, sterne: 0, scheibe: 7,
-    fenster: 0.12, anteil: 0.3, nass: 0.2, lampe: [1.2, 0.95, 0.6], fleck: 0, schild: 0.3, werbung: 0.4, schirm: 1.0, innen: 0.6, leucht: 0.6, glimm: 1.6, vorn: 0.6, hinten: 0.6, ampel: 2,
+    name: 'Goldene Stunde', el: 31, az: 124, sonne: '#ffd2a0', sonneStark: 6.9, hemi: ['#86a2de', '#a98a78', 1.05], umgebung: 0.36, scharf: 1.6,
+    dunst: ['#dcc3b4', 0.0018], belichtung: 0.82, zenit: '#0670d4', horizont: '#f1dcc0', wolken: [0.36, '#fff0dc', '#c9a7a8', '#c3a6bb'], maler: 1, bank: 0.7, sterne: 0, scheibe: 7,
+    fenster: 0.35, anteil: 0.35, nass: 0.35, lampe: [1.2, 0.95, 0.6], fleck: 0, schild: 0.3, werbung: 0.4, schirm: 1.0, innen: 0.6, leucht: 0.8, glimm: 1.6, vorn: 0.6, hinten: 0.6, ampel: 2,
     regen: [0.85, 0.78, 0.7, 0.16], staub: [1.0, 0.86, 0.6, 0.35], spiegel: 0.2, neon: 1.6, strahlen: 0.5,
   },
   abend: {

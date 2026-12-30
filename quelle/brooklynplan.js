@@ -38,24 +38,24 @@ export function bahnlinie(schritt = 1) {
 // Houses. vorn: which way the front looks; x/z: left end of the front seen from the street; w wide, d deep, n storeys over the shop.
 // laden: ground floor; farbe: brick; sims: cornice; treppe: bays of the fire escape; seite: walls that show windows
 export const HAEUSER = [
-  { id: 'eck', vorn: 'o', x: -11, z: 75, w: 13, d: 13, n: 4, farbe: '#a8412c', sims: '#2f4a3c', laden: 'wascherei', treppe: 2, tank: true },
-  { id: 'bodega', vorn: 'o', x: -11, z: 62, w: 14, d: 13, n: 3, farbe: '#b5482f', sims: '#3a2f2a', laden: 'bodega', treppe: 1, offen: true, seite: 'r' },
-  { id: 'buch', vorn: 'o', x: -11, z: 44, w: 14, d: 14, n: 4, farbe: '#96402f', sims: '#5a4632', laden: 'buch', treppe: 1, tank: true, seite: 'l' },
-  { id: 'schmal', vorn: 'o', x: -11, z: 30, w: 12, d: 14, n: 3, farbe: '#c4683f', sims: '#33473f', laden: 'cafe', treppe: 0 },
-  { id: 'musik', vorn: 'o', x: -11, z: 18, w: 16, d: 14, n: 5, farbe: '#8c3a2c', sims: '#6a5238', laden: 'musik', treppe: 2, tank: true, seite: 'lr' },
-  { id: 'friseur', vorn: 'o', x: -11, z: 2, w: 14, d: 14, n: 3, farbe: '#b9563a', sims: '#2f4a3c', laden: 'friseur', treppe: 1 },
-  { id: 'eckhaus', vorn: 'o', x: -11, z: -12, w: 17, d: 16, n: 4, farbe: '#a4452f', sims: '#3a2f2a', laden: 'pizza', treppe: 2, tank: true, seite: 'r' },
+  { id: 'eck', vorn: 'o', x: -11, z: 75, w: 13, d: 13, n: 4, farbe: '#8d6a52', sims: '#2f4a3c', laden: 'wascherei', treppe: 2, tank: true, eingang: true },
+  { id: 'bodega', vorn: 'o', x: -11, z: 62, w: 14, d: 13, n: 3, farbe: '#b5482f', sims: '#3a2f2a', laden: 'bodega', treppe: 1, offen: true, seite: 'r', terrasse: true },
+  { id: 'buch', vorn: 'o', x: -11, z: 44, w: 14, d: 14, n: 4, farbe: '#7b4a3a', sims: '#5a4632', laden: 'buch', treppe: 1, tank: true, seite: 'l', erker: 1, eingang: true },
+  { id: 'schmal', vorn: 'o', x: -11, z: 30, w: 12, d: 14, n: 3, farbe: '#d3b083', sims: '#33473f', laden: 'cafe', treppe: 0, durch: true },
+  { id: 'musik', vorn: 'o', x: -11, z: 18, w: 16, d: 14, n: 6, farbe: '#9c4a34', sims: '#6a5238', laden: 'musik', treppe: 2, tank: true, seite: 'lr', eingang: true, erker: 3 },
+  { id: 'friseur', vorn: 'o', x: -11, z: 2, w: 14, d: 14, n: 2, farbe: '#c78f5e', sims: '#2f4a3c', laden: 'friseur', treppe: 1, terrasse: true },
+  { id: 'eckhaus', vorn: 'o', x: -11, z: -12, w: 17, d: 16, n: 4, farbe: '#8f3b2d', sims: '#3a2f2a', laden: 'pizza', treppe: 2, tank: true, seite: 'r', eingang: true },
   // cross street, south side (fronts look north), west of a gap that opens the courtyard
-  { id: 'q1', vorn: 'n', x: -33, z: -29, w: 14, d: 13, n: 3, farbe: '#bf6040', sims: '#5a4632', laden: 'lager', treppe: 1, seite: 'l' },
+  { id: 'q1', vorn: 'n', x: -33, z: -29, w: 14, d: 13, n: 3, farbe: '#b98a66', sims: '#5a4632', laden: 'lager', treppe: 1, seite: 'l' },
   { id: 'q2', vorn: 'n', x: -47, z: -29, w: 15, d: 13, n: 4, farbe: '#93402f', sims: '#33473f', laden: 'cafe', treppe: 1, tank: true },
   { id: 'q3', vorn: 'n', x: -62, z: -29, w: 15, d: 13, n: 3, farbe: '#ad4a32', sims: '#3a2f2a', laden: 'buch', treppe: 0 },
   // cross street, north side (fronts look south)
-  { id: 'n1', vorn: 's', x: -27, z: -51, w: 16, d: 14, n: 5, farbe: '#a03f2c', sims: '#5a4632', laden: 'cafe', treppe: 1, tank: true, seite: 'r' },
-  { id: 'n2', vorn: 's', x: -41, z: -51, w: 14, d: 14, n: 3, farbe: '#c06a44', sims: '#2f4a3c', laden: 'musik', treppe: 1 },
-  { id: 'n3', vorn: 's', x: -58, z: -51, w: 17, d: 14, n: 4, farbe: '#8f3c2d', sims: '#3a2f2a', laden: 'wascherei', treppe: 2, tank: true },
+  { id: 'n1', vorn: 's', x: -27, z: -51, w: 16, d: 14, n: 5, farbe: '#c9a57a', sims: '#5a4632', laden: 'cafe', treppe: 1, tank: true, seite: 'r', erker: 1 },
+  { id: 'n2', vorn: 's', x: -41, z: -51, w: 14, d: 14, n: 3, farbe: '#a8503a', sims: '#2f4a3c', laden: 'musik', treppe: 1, terrasse: true },
+  { id: 'n3', vorn: 's', x: -58, z: -51, w: 17, d: 14, n: 4, farbe: '#6f5a50', sims: '#3a2f2a', laden: 'wascherei', treppe: 2, tank: true },
   { id: 'n4', vorn: 's', x: -74, z: -51, w: 16, d: 14, n: 3, farbe: '#b5522f', sims: '#33473f', laden: 'lager', treppe: 1 },
-  { id: 'o1', vorn: 's', x: 11, z: -51, w: 15, d: 14, n: 3, farbe: '#b14a30', sims: '#3a2f2a', laden: 'friseur', treppe: 1, tank: true, seite: 'l' },
-  { id: 'o2', vorn: 's', x: 26, z: -51, w: 15, d: 14, n: 2, farbe: '#c56f48', sims: '#2f4a3c', laden: 'cafe', treppe: 0 },
+  { id: 'o1', vorn: 's', x: 11, z: -51, w: 15, d: 14, n: 3, farbe: '#7f4a3c', sims: '#3a2f2a', laden: 'friseur', treppe: 1, tank: true, seite: 'l', erker: 2, eingang: true },
+  { id: 'o2', vorn: 's', x: 26, z: -51, w: 15, d: 14, n: 2, farbe: '#d0a878', sims: '#2f4a3c', laden: 'cafe', treppe: 0, terrasse: true },
   { id: 'o3', vorn: 's', x: 41, z: -51, w: 14, d: 14, n: 1, farbe: '#9a4230', sims: '#5a4632', laden: 'lager', treppe: 0, seite: 'r' },
   // behind the edges: only scenery, but the same houses, so no view ends in a grey box
   { id: 'k1', vorn: 'o', x: -11, z: -65, w: 16, d: 14, n: 4, farbe: '#a8472f', sims: '#3a2f2a', laden: 'buch', treppe: 1, tank: true, kulisse: true },
@@ -68,11 +68,11 @@ export const HAEUSER = [
   { id: 'k8', vorn: 'n', x: 26, z: 104, w: 18, d: 14, n: 4, farbe: '#a8472f', sims: '#2f4a3c', laden: 'lager', treppe: 1, tank: true, kulisse: true },
   { id: 'k9', vorn: 'o', x: -88, z: -51, w: 26, d: 14, n: 4, farbe: '#a24330', sims: '#5a4632', laden: 'lager', treppe: 1, tank: true, kulisse: true },
   // the corner between Water Street and the cross street
-  { id: 'e1', vorn: 's', x: 26, z: -7.6, w: 14, d: 12, n: 3, farbe: '#b5593a', sims: '#2f4a3c', laden: 'fisch', treppe: 1, tank: true, seite: 'lrh', a: GASSE_A },
-  { id: 'e2', vorn: 's', x: 26 + 14 * Math.cos(GASSE_A), z: -7.6 - 14 * Math.sin(GASSE_A), w: 12, d: 10, n: 2, farbe: '#8f4632', sims: '#5a4632', laden: 'rad', treppe: 0, seite: 'rh', a: GASSE_A },
+  { id: 'e1', vorn: 's', x: 26, z: -7.6, w: 14, d: 12, n: 3, farbe: '#b0603e', sims: '#2f4a3c', laden: 'fisch', treppe: 1, tank: true, seite: 'lrh', a: GASSE_A, erker: 3, eingang: true },
+  { id: 'e2', vorn: 's', x: 26 + 14 * Math.cos(GASSE_A), z: -7.6 - 14 * Math.sin(GASSE_A), w: 12, d: 10, n: 2, farbe: '#8f4632', sims: '#5a4632', laden: 'rad', treppe: 0, seite: 'rh', a: GASSE_A, terrasse: true },
   // the row that closes the courtyard to the west (it looks into the yard with its plain back walls)
   { id: 'h1', vorn: 'w', x: -46, z: -16, w: 22, d: 13, n: 3, farbe: '#9c4330', sims: '#3a2f2a', laden: 'lager', treppe: 1, seite: 'h', kulisse: true },
-  { id: 'h2', vorn: 'w', x: -46, z: 6, w: 24, d: 13, n: 4, farbe: '#b9593a', sims: '#33473f', laden: 'lager', treppe: 1, tank: true, seite: 'h', kulisse: true },
+  { id: 'h2', vorn: 'w', x: -46, z: 6, w: 24, d: 13, n: 4, farbe: '#9a7458', sims: '#33473f', laden: 'lager', treppe: 1, tank: true, seite: 'h', kulisse: true },
   { id: 'h3', vorn: 'w', x: -46, z: 30, w: 22, d: 13, n: 3, farbe: '#8f3d2d', sims: '#5a4632', laden: 'lager', treppe: 1, seite: 'h', kulisse: true },
   { id: 'h4', vorn: 'w', x: -46, z: 52, w: 23, d: 13, n: 4, farbe: '#ac4a33', sims: '#3a2f2a', laden: 'lager', treppe: 1, tank: true, seite: 'h', kulisse: true },
 ];
@@ -93,6 +93,7 @@ export function lage(h) {
   const p = welt(0, 0), q = welt(h.w, -h.d);
   return { a, welt, drin, x0: Math.min(p.x, q.x), x1: Math.max(p.x, q.x), z0: Math.min(p.z, q.z), z1: Math.max(p.z, q.z) };
 }
+export const cafe = (h) => ({ tuer: [h.w * 0.44, h.w * 0.44 + 1.7], hinten: [h.w * 0.44, h.w * 0.44 + 1.7], theke: [0.9, 4.2, -9.4, -8.6], tische: [[1.6, -2.2], [3.4, -4.6], [9.6, -2.4], [10.2, -5.4], [9.4, -8.6]] });   // room behind the coffee house
 export const H0 = 4.3, HS = 3.35;                          // ground floor, storey
 export const hoehe = (h) => H0 + h.n * HS + 1.1;
 
@@ -118,8 +119,15 @@ export const SPERREN = mit([[-3.4, 22, 0], [3.2, 22, 0], [-2.6, -10, 0.12], [3.4
 export const BEETE = [[41.5, 11.4, 6, 2.2], [49.6, 22.5, 2.2, 6.5], [37, 30.6, 5, 2.2]];   // planters on the plaza [x, z, width, depth]
 export const BRUNNEN = [40, 22, 2.6];                           // fountain [x, z, inner radius]
 export const WAGEN_B = [29, 8.6, 0.5];                       // food cart
+// small stories (brooklyngeschichte.js): broken bus, AEGIS road blocks, fallen bicycles, shopping bags, cables, floating things
+export const BUS_B = [3.9, -60.5, 1.42];
+export const AEGIS_B = [[-3.9, -54.5, 0.12], [-9, -55.5, -0.1], [2.8, -51.2, -0.15], [51.5, 17.2, 0.1], [55, 14.6, 1.5], [18.6, -36.2, 1.3], [-19.5, -44, 1.6]];
+export const ANOMALIEN = [{ x: 3.6, y: 0, z: 47, taxi: true, a: 1.75 }, { x: 45.4, y: BORD, z: 5.4 }, { x: -40, y: BORD, z: 1 }];
+export const RAEDER_B = mit([[-10, 10, 0.7], [-8.2, 33.5, 2.2], [8.4, 40.6, 0.3], [35, 28.2, 1.2]], 0);
+export const TUETEN_B = mit([[-8.4, 54, 0], [-7.6, 50.4, 0], [8.4, 18, 0], [-10.2, -3, 0], [33, 26, 0]], 0);
+export const KABEL_B = [[[-11, 9.4, 54], [9.6, 7.4, 53]], [[-11 + mitte(20), 9.8, 20], [9.6 + mitte(18), 7.4, 18]], [[-11, 9, -30], [16, 9.4, -51.2]]];
 export const CONTAINER_B = [[52, 34.4, 0], [-36, 28, Math.PI / 2], [36.5, 51, Math.PI / 2]];
-export const AUTOS_B = mit([['taxi', -3.4, 40.6, 1.5], ['limo', -4.6, 29, 1.57], ['transporter', 4.7, 34, 1.57], ['limo', 4.7, 12, -1.57], ['taxi', 4.6, 47.5, 1.55], ['transporter', -4.6, 1, -1.57], ['taxi', -30, -35.4, 0.02], ['gelaende', -58, -44.8, 3.13], ['polizei', 24, -36, 0.4], ['transporter', 45.5, -10.2, GASSE_A]]);
+export const AUTOS_B = mit([['taxi', -3.4, 40.6, 1.5], ['limo', -4.6, 33.6, 1.57], ['transporter', 4.7, 34, 1.57], ['limo', 4.7, 12, -1.57], ['transporter', -4.6, 1, -1.57], ['taxi', -30, -35.4, 0.02], ['gelaende', -58, -44.8, 3.13], ['polizei', 24, -36, 0.4], ['transporter', 45.5, -10.2, GASSE_A]]);
 export const SEDAN = { taxi: '#eda60c', limo: '#2f5d78' };       // these are built here, the rest are the city's car models
 const KIT = { kiste_stapel: [1.3, 1.3, 1.6], obststand: [2.4, 1.2, 1.1], zeitungsstand: [2.2, 1.6, 2.4], fass_gruppe: [1.6, 1.4, 1], rohrstapel: [3, 1.4, 1], kiste_holz: [1, 1, 1], muellsack_haufen: [1.4, 1.2, 0.8], bank: [1.7, 0.6, 0.5], briefkasten: [0.6, 0.6, 1.4], hydrant: [0.4, 0.4, 0.8], blumenkuebel: [1, 1, 0.8], fass: [0.6, 0.6, 0.95], cafe_tisch: [0.8, 0.8, 0.8] };
 
@@ -146,6 +154,11 @@ export function planeBrooklyn() {
   // houses; the bodega is open: four walls with doors and a ceiling
   for (const h of HAEUSER) {
     const l = lage(h);
+    if (h.durch) {   // a room you can cross from the street to the courtyard
+      const C = cafe(h), wk = (x0, x1, z0, z1, y0 = 0, y1 = H0, ex = { haus: true, art: 'ziegel' }) => { const m = l.welt((x0 + x1) / 2, (z0 + z1) / 2); kaesten.push(schraegerKasten(m.x, m.z, x1 - x0, z1 - z0, -h.a, y0, y1, ex)); };
+      for (const [a, b, z0, z1, o] of [[...C.tuer, -0.4, 0, 2.8], [...C.hinten, -h.d, -h.d + 0.4, 2.6]]) { wk(0, a, z0, z1); wk(b, h.w, z0, z1); wk(a, b, z0, z1, o); }
+      wk(0, 0.4, -h.d, 0); wk(h.w - 0.4, h.w, -h.d, 0); wk(0, h.w, -h.d, 0, H0 - 0.35, hoehe(h)); wk(...C.theke, 0, BORD + 1.05, { deckung: true }); for (const [x, z] of C.tische) wk(x - 0.4, x + 0.4, z - 0.4, z + 0.4, 0, BORD + 0.75, { ding: true }); continue;
+    }
     if (h.a !== undefined) { const m = l.welt(h.w / 2, -h.d / 2); kaesten.push(schraegerKasten(m.x, m.z, h.w, h.d, -h.a, 0, hoehe(h), { haus: true, art: 'ziegel' })); continue; }
     if (!h.offen) { k(l.x0, l.x1, l.z0, l.z1, 0, hoehe(h), { haus: true, art: 'ziegel' }); continue; }
     const wand = (x0, x1, z0, z1, y0 = 0, y1 = H0) => { const p = l.welt(x0, z0), q = l.welt(x1, z1); k(Math.min(p.x, q.x), Math.max(p.x, q.x), Math.min(p.z, q.z), Math.max(p.z, q.z), y0, y1, { haus: true, art: 'ziegel' }); };
@@ -212,6 +225,9 @@ export function planeBrooklyn() {
   for (let i = 0; i < 4; i++) kaesten.push(schraegerKasten(BRUNNEN[0], BRUNNEN[1], BRUNNEN[2] * 2, BRUNNEN[2] * 0.83, i * Math.PI / 4, 0, BORD + 0.74, { deckung: true, art: 'beton' }));
   k(BRUNNEN[0] - 0.7, BRUNNEN[0] + 0.7, BRUNNEN[1] - 0.7, BRUNNEN[1] + 0.7, 0, 4, { art: 'beton' });
   kaesten.push(schraegerKasten(WAGEN_B[0], WAGEN_B[1], 2, 1.1, -WAGEN_B[2], 0, BORD + 1.3, { deckung: true }));
+  kaesten.push(schraegerKasten(BUS_B[0], BUS_B[1], 11, 2.5, -BUS_B[2], 0, 3.1, { deckung: true, art: 'stahl', stahl: true }));
+  for (const [bx, bz, a] of AEGIS_B) kaesten.push(schraegerKasten(bx, bz, 3, 0.8, a, 0, BORD + 1.3, { deckung: true, art: 'stahl', stahl: true }));
+  for (const A of ANOMALIEN) if (A.taxi) kaesten.push(schraegerKasten(A.x, A.z, 5.2, 2, -A.a, 0, 2.9, { deckung: true, art: 'stahl', stahl: true })); else k(A.x - 0.8, A.x + 0.8, A.z - 0.8, A.z + 0.8, 0, 3.2, { ding: true });
   for (const [typ, cx, cz, a] of AUTOS_B) if (SEDAN[typ]) kaesten.push(schraegerKasten(cx, cz, 5.2, 1.9, -a, 0, 1, { deckung: true, art: 'stahl', stahl: true }), schraegerKasten(cx - 0.33 * Math.cos(a), cz + 0.33 * Math.sin(a), 2.1, 1.5, -a, 1, 1.46, { art: 'stahl', stahl: true }));
   for (const [bx, bz] of BAEUME) k(bx - 0.28, bx + 0.28, bz - 0.28, bz + 0.28, 0, 4, { baum: true });
   for (const [lx, lz] of LAMPEN) k(lx - 0.14, lx + 0.14, lz - 0.14, lz + 0.14, 0, 4.6, { laterne: true });
@@ -224,14 +240,14 @@ export function planeBrooklyn() {
   // edges
   k(B.x0 - 1, B.x0, -60, -20, -2, 12, { rand: true }); k(B.x0, 60, B.z1, B.z1 + 1, -2, 12, { rand: true }); k(B.x1, B.x1 + 1, -60, 80, -2, 12, { rand: true }); k(-12, 12, B.z0 - 1, B.z0, -2, 12, { rand: true });
 
-  const m = (x, z) => [biege(x, z), z];
+  const m = (x, z) => [biege(x, z), z], K = HAEUSER.find((h) => h.durch), kl = lage(K), kt = K.w * 0.44 + 0.85, kp = (z) => { const p = kl.welt(kt, z); return [p.x, p.z]; };
   const netz = new Wegnetz({
-    s: [0, 71], a: [0, 52], b: m(0, 34), b2: m(0, 24), c: m(0, 14), c2: m(0, 5), d: m(0, -6), d6: m(0, -15), e: m(0, -24), x: [0, -40], n: [0, -58], n2: [0, -70],
+    s: [0, 71], a: [0, 52], b: m(0, 34), b3: m(0, 27.6), k1: kp(4.5), k2: kp(-3), k3: kp(-11), k4: kp(-16.5), b2: m(0, 24), c: m(0, 14), c2: m(0, 5), d: m(0, -6), d6: m(0, -15), e: m(0, -24), x: [0, -40], n: [-0.6, -57], n2: [-0.6, -70],
     p0: [-9, 46], p1: [-26, 46], h1: [-33, 46], h2: [-33, 20], h3: [-34, 0], h4: [-30, -20], g: [-30, -26], w1: [-30, -40], w2: [-50, -40], w3: [-70, -40],
     t0: [-9, 54.9], t1: [-17.5, 54.6], t2: [-22, 51.4], t3: [-27, 51.4],
     o1: [18, -40], o2: [34, -44], o3: [52, -40], q1: [26, -1.4], q2: [35, -4.5], q3: [41, -6.6], q4: [53.6, -11.2], pl3: [48, 1.5], pl4: [34, 11.5], pl6: [33.6, 22], pl5: [28, 36], pl7: [46, 38], m1: [10, 36], m2: [21, 35], d1: [36.7, 48], d2: [43, 58], d3: [49.2, 48], d4: [27, 57], d5: [10, 60],
     u1: m(9.4, 23.9), u2: m(13.5, 23.9), u3: [25.6, 22.6], u4: [25.4, 9.5],
-  }, ['s-a-b-b2-c-c2-d-d6-e-x-n-n2', 'a-p0-p1-h1-h2-h3-h4-g-w1', 'x-w1-w2-w3', 'a-t0-t1-t2-t3-h1', 'x-o1-o2-o3', 'c2-q1-q2-q3-q4-o3', 'q1-pl4-pl6-pl5', 'q3-pl3-pl4', 'pl5-pl7-d3-d2-d1-pl5', 'b-m1-m2-pl5', 'd2-d4-d5-a', 'pl5-d4', 'b2-u1-u2-u3-u4-q1'], 5);
+  }, ['b3-k1-k2-k3-k4-h2', 's-a-b-b3-b2-c-c2-d-d6-e-x-n-n2', 'a-p0-p1-h1-h2-h3-h4-g-w1', 'x-w1-w2-w3', 'a-t0-t1-t2-t3-h1', 'x-o1-o2-o3', 'c2-q1-q2-q3-q4-o3', 'q1-pl4-pl6-pl5', 'q3-pl3-pl4', 'pl5-pl7-d3-d2-d1-pl5', 'b-m1-m2-pl5', 'd2-d4-d5-a', 'pl5-d4', 'b2-u1-u2-u3-u4-q1'], 5);
   const inKasten = (p, r = 0.7) => kaesten.some((b) => {
     if (b.tritt || b.rand || b.y0 > 2 || b.y1 < 0.3) return false;
     if (b.dreh === undefined) return p.x > b.x0 - r && p.x < b.x1 + r && p.z > b.z0 - r && p.z < b.z1 + r;
@@ -241,7 +257,7 @@ export function planeBrooklyn() {
   const punkte = netz.punkte(5).filter((p) => p.x > B.x0 + 3 && p.x < B.x1 - 2 && p.z > B.z0 + 3 && p.z < B.z1 - 3 && !inKasten(p) && autos.every((a) => Math.hypot(a.x - p.x, a.z - p.z) > 3.4) && Math.hypot(p.x - 1.5, p.z - 68) > 12);
   // parts for the minimap (same words as lichtgrau.js)
   const teile = [{ art: 'boden', umriss: [{ x: B.x0, z: B.z0 }, { x: 57, z: B.z0 }, { x: 57, z: B.z1 }, { x: B.x0, z: B.z1 }] }, { art: 'strasse', punkte: [B.z1, 44, 34, 24, 14, 4, -6, -16, -29, B.z0].map((z) => ({ x: mitte(z), z })), breite: 12 }, { art: 'strasse', punkte: [QUERGASSE.a, QUERGASSE.b].map(([x, z]) => ({ x, z })), breite: 6.4 }, { art: 'strasse', punkte: [{ x: B.x0, z: -40 }, { x: 57, z: -40 }], breite: 12 }];
-  const ziele = { station: { x: 33, z: 20 }, bodega: { x: -17.5, z: 54.6 }, kurve: { x: mitte(-24), z: -24 }, platz: { x: 34, z: 12 }, gasse: { x: 45, z: -4.5 }, unterbahn: { x: 13.5 + mitte(24), z: 24 }, depot: { x: 43, z: 58 }, gleise: { x: 0, z: -68 }, hof: { x: -33, z: 20 } };
+  const ziele = { station: { x: 33, z: 20 }, bodega: { x: -17.5, z: 54.6 }, kurve: { x: mitte(-24), z: -24 }, platz: { x: 34, z: 12 }, gasse: { x: 45, z: -4.5 }, cafe: { x: kp(-7)[0], z: kp(-7)[1] }, unterbahn: { x: 13.5 + mitte(24), z: 24 }, depot: { x: 43, z: 58 }, gleise: { x: 0, z: -68 }, hof: { x: -33, z: 20 } };
   _p = { teile, kaesten, netz, punkte, inKasten, grenze: { ...B }, start: { x: 1.5, z: 68, blick: { x: -0.5, z: 0 } }, stuetzen, linie, haken, spiegel, magnet, ziele, innen: [] };
   return _p;
 }
