@@ -6,6 +6,7 @@ import { baueTexturen } from './texturen.js';
 import { baueMaterial, G, WIND } from './material.js';
 import { baueWelt } from './welt.js';
 import { baueLichtbild } from './lichtbild.js';
+import { baueBrooklyn } from './brooklyn.js';
 import { platzAufbau, platzKaesten } from './platzaufbau.js';
 import { nutzeNetz, naechstesZiel } from './pfad.js';
 import { Leitlicht } from './leitlicht.js';
@@ -145,21 +146,22 @@ async function start() {
   let kit = null;
   if (mFassade) { kit = {}; for (const n in mFassade) kit[n] = flach(mFassade[n]); }
   // Lighthaven is the city of the game (player's choice, 9 December). The old grid city only opens with ?stadt=alt.
-  const lichthafen = url.get('stadt') !== 'alt';
+  const brooklyn = url.get('stadt') === 'brooklyn', lichthafen = !brooklyn && url.get('stadt') !== 'alt';   // Brooklyn: the new hand-made block (Report.md, section 4)
   // Story-Gebäude: wache9.glb und jede modelle/bau_<ort>.glb (Wurzelobjekt heißt wie der Ort in lichtgrau.js)
   const bauten = mWache9 && mWache9.wache9 ? { wache9: flach(mWache9.wache9) } : {};
   for (const [n, m] of await Promise.all(Object.keys(MODELLDATEN).filter((n) => n.startsWith('bau_')).map(async (n) => [n.slice(4), await lade(n)]))) {
     if (m && m[n]) bauten[n] = flach(m[n]);
   }
-  const W = lichthafen ? baueLichtbild(scene, M, { schatten: stufe === 'hoch', bauten,
+  const flachKit = (m) => (m ? Object.fromEntries(Object.entries(m).map(([k, v]) => [k, flach(v)])) : null);
+  const W = brooklyn ? baueBrooklyn(scene, M, { schatten: stufe === 'hoch', strasse: flachKit(mStrasse), dinge: flachKit(mDinge) }) : lichthafen ? baueLichtbild(scene, M, { schatten: stufe === 'hoch', bauten,
     bodenteile: mBoden ? Object.fromEntries(Object.entries(mBoden).map(([k, v]) => [k, flach(v)])) : null,
     haeuser: mHaeuser ? Object.fromEntries(Object.entries(mHaeuser).map(([k, v]) => [k, flach(v)])) : null,
     dinge: mDinge ? Object.fromEntries(Object.entries(mDinge).map(([k, v]) => [k, flach(v)])) : null,
     strasse: mStrasse ? Object.fromEntries(Object.entries(mStrasse).map(([k, v]) => [k, flach(v)])) : null,
     hafen: mHafen ? Object.fromEntries(Object.entries(mHafen).map(([k, v]) => [k, flach(v)])) : null }) : baueWelt(scene, T, M, V, { fern: S.fern, kit });
   const GB = W.graubox;
-  if (GB) { Object.assign(GRENZE, GB.grenze); nutzeNetz(GB.netz, GB.punkte); kampagneNachLichthafen(ALLE_MISSIONEN, GB.punkte); }
-  if (GB && mAutos) Object.assign(W, planeAutos(GB, W.leben ? W.leben.plan.dinge : []));   // Lighthaven: parked cars and traffic loops
+  if (GB) { Object.assign(GRENZE, GB.grenze); nutzeNetz(GB.netz, GB.punkte); if (lichthafen) kampagneNachLichthafen(ALLE_MISSIONEN, GB.punkte); }
+  if (GB && lichthafen && mAutos) Object.assign(W, planeAutos(GB, W.leben ? W.leben.plan.dinge : []));   // Lighthaven: parked cars and traffic loops
 
   melde('Traffic …', 0.75); await warte();
   const r = zufall(99);
@@ -167,7 +169,7 @@ async function start() {
   const fuhrpark = new Fuhrpark(scene, mAutos || {}, M, mAutos ? W.parken : [], verkehr, r, W, W.koll);
   const raum = new Raum(W.koll);
   // empty plaza: cover and a high point, only switched on in that mode
-  const platzStuecke = GB ? platzAufbau(GB.start) : [], platzKoll = platzKaesten(platzStuecke);
+  const platzStuecke = GB && lichthafen ? platzAufbau(GB.start) : [], platzKoll = platzKaesten(platzStuecke);
   for (const b of platzKoll) raum.dazu(b);
   const platzBild = new THREE.Group(); platzBild.visible = false; scene.add(platzBild);
   {
@@ -186,8 +188,9 @@ async function start() {
   const riss = new Himmelsriss(scene), rissFest = parseFloat(url.get('riss'));   // golden crack: a time of day shows it with riss: 0..1 (himmel.js); ?riss=1 for a look
   himmel.sichtweite = S.sichtweite;
   himmel.schatten(S.schatten);
-  let zeit = url.get('zeit') || 'abend';
-  if (!ZEITEN[zeit]) zeit = 'abend';
+  const ZEIT0 = brooklyn ? 'gold' : 'abend';
+  let zeit = url.get('zeit') || ZEIT0;
+  if (!ZEITEN[zeit]) zeit = ZEIT0;
   himmel.setze(zeit);
   const blaster = new Blaster(), klang = new Klang();
   // the elevated railway on the viaduct (bahn.js): it runs on the city's power, so it stops and goes dark whenever the lamps go out
@@ -662,14 +665,14 @@ async function start() {
       lauf.wellen = new Wellen(zufall(Date.now() % 1000000), { gleichzeitig: handy ? 8 : 11 });
       if (opt.welle > 1) lauf.wellen.welle = opt.welle - 1;
       verkehr.raeumen = true;
-      setzeZeit(url.get('zeit') || 'abend');
+      setzeZeit(url.get('zeit') || ZEIT0);
       anzeige.ziel('Hold the city as long as you can');
     } else if (art === 'platz') {
       // Bibel, Spielgefühl: der Test auf dem leeren Platz – laufen, schießen, ein einzelner Läufer, immer wieder
       if (!startOrt()) spieler.setzeOrt(0, 10, 0);
       lauf.platz = platz.beginne(opt.welle || 0);
       verkehr.raeumen = true;
-      setzeZeit(url.get('zeit') || 'abend');
+      setzeZeit(url.get('zeit') || ZEIT0);
       anzeige.ziel('Plaza waves – use the cover and the high point. Every wave is harder.');
     } else if (art === 'mit') {
       // co-op guest: the host runs the world; start next to Funke
@@ -1726,6 +1729,7 @@ async function start() {
     if (W.leben) W.leben.schritt(dt, kamera.position);
     if (W.haeuser) W.haeuser.schritt(kamera.position);
     if (W.bahn) W.bahn.schritt(dt, kamera.position);
+    if (W.schritt) W.schritt(dt, spiel.uhr);
     if (W.hafen) W.hafen.schritt(kamera.position);
     if (W.tauben) { if (eingabe.feuer && !lauf.tot) W.tauben.schreck(spieler.k.x, spieler.k.z); W.tauben.schritt(dt, spieler.k, kamera.position); }
     luft.schritt(dt, kamera, ZEITEN[spiel.zeit], wetter.regen, wetter.nass, himmel.dir, G.uNass.value);
