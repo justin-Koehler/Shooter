@@ -1,6 +1,6 @@
 # Heldenakte · Ori
 
-Stand: Figur in main (PR 43), zweiter Durchgang noch nicht in main. Vorgaben: [Art-Pass](../vorgaben/ori-art-pass.md), [Konzept](../vorgaben/chalk-und-ori.md).
+Stand: zweiter Art-Pass in main (PR 68), Justins Urteil steht aus. Bauweg und offene Liste: [umsetzung.md](../umsetzung.md), Abschnitt Ori. Vorgaben: [Art-Pass](../vorgaben/ori-art-pass.md), [Konzept](../vorgaben/chalk-und-ori.md).
 
 Maßgeblich ist die [Character Design Bible](../vorgaben/character-design-bible.md). „Lesart“ und „Vorschlag“ hat Justin nicht bestätigt. „Heute“ beschreibt den Code vom 30.12.2026.
 
@@ -29,10 +29,10 @@ Lider und Augen wie bei Funke, definierte Wangenknochen, etwas mehr Volumen, ein
 Schwarzer Knoten, unterschiedlich große Strähnen, weiße Strähne in drei bis fünf Teilen.
 
 ## Kleidung
-**Der Mantel ist gefaltetes Papier, kein Stoff** (Justin, 15:09, geht vor Abschnitt 5.3). Aus 5.3 übernommen, soweit es zu Papier passt (Lesart): sichtbare Dicke, umgeschlagene Kanten, Lagen, dunkelrote Innenseite, goldene Verschlüsse.
+**Der Mantel ist gefaltetes Papier, kein Stoff** (Justin, 15:09, geht vor Abschnitt 5.3). Aus 5.3 übernommen, soweit es zu Papier passt (Lesart): sichtbare Dicke, umgeschlagene Kanten, Lagen, dunkelrote Innenseite, goldene Verschlüsse. Bekannte Schwächen: mehr kleine Falten als im Konzept, am Rücken sticht ein roter Zacken durch, der Übergang an der Taille steht ab.
 
 ## Materialien
-Rauheit je Material: [Character Design Bible](../vorgaben/character-design-bible.md), Abschnitt 12. Mantel: matte Washi-Struktur. Handschuhe und Stiefel: dunkles Leder.
+Rauheit je Material: [Character Design Bible](../vorgaben/character-design-bible.md), Abschnitt 12. Mantel: matte Washi-Struktur. Handschuhe und Stiefel: dunkles Leder. **Farbtexturen nicht ändern**, bis der [Charaktershader](../art/charaktershader.md) steht.
 
 ## Farbpalette
 Werte im Art-Pass, Abschnitt 4: Elfenbein `#E9DFC8`, Zinnober `#B82C32`, Pflaumenschwarz `#211B2C`, Gold `#BD9250`.
@@ -47,7 +47,7 @@ Paper Cut: Papierklingen, Fächer im Nahkampf.
 Crease, Unfold, Paper Plane, A Thousand Shapes, Fold, SENBAZURU. Texte: `quelle/heldenkonfig.js`.
 
 ## Animationen
-Ruhe: Papierformen lenken, Blatt falten. Lauf: fließend. Haltung: aufrecht. Vorhanden: Faltritual (`quelle/orifaltung.js`), Gang, Wind (`quelle/orifigur.js`). Offen: Drache mit Video der ganzen Ultimate.
+Ruhe: Papierformen lenken, Blatt falten. Lauf: fließend. Haltung: aufrecht. Vorhanden: Faltritual (`quelle/orifaltung.js`), Gang, Wind (`quelle/orifigur.js`). Dazu Stand- und Kampfpose, Sen als Begleiter. Offen: Landen, Nachladen, wenig Leben, Verwandlung zur Ultimate, Drache mit Video der ganzen Ultimate (nur Entwurf, nie gezeichnet).
 
 ## Weltinteraktionen
 Sechs Stadt-Interaktionen gebaut, aber nur auf `claude/project-thread-7iuucc`. Ideen: [Synergy](../synergy.md).
@@ -59,7 +59,7 @@ Beide Hände mit schwebenden Blättern (`modelle/ori_hand.glb`).
 38 Knochen (`modelle/ori.glb`), darunter `hand_*`, `finger_*`, `spitzen_*`, `daumen_*`, `klinge`, `kranich`, `schwinge_*`, vier `schoss_*` für den Mantel. Mimik: blinzeln, lächeln, ernst, sprechen, staunen.
 
 ## Technische Budgets
-Ziel 50.000–75.000 Dreiecke. Heute 56.755 nah, 13.614 fern (gemessen, Stand PR 43).
+Ziel 50.000–75.000 Dreiecke. Heute 62.388 nah, 14.960 fern (gemessen, `modelle/ori.glb`).
 
 ## Unverzichtbare Merkmale
 Weißer Mantel, dunkle Hochsteckfrisur, rote schwebende Formen.
