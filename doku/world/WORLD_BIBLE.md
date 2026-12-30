@@ -11,19 +11,28 @@ Neueste Vorgabe zuerst: [Spielersicht](../vorgaben/spielersicht.md) (14:55, Bode
 ## Viertel
 | Viertel | Ziel (Justin, 15:35) |
 |---|---|
-| Downtown | Macht und Hochtechnologie |
-| The Heights | Heimat und Nachbarschaft |
-| Station 9 | Sicherheit und Gemeinschaft |
-| Riverside | Erholung und Freizeit |
-| Iron District | Schwerindustrie |
-| Ground Zero | Dimensionsanomalien |
-| Kraftwerk | Energieversorgung |
-| Bahndepot | Transport und Logistik |
-| Hafen | Handel und Kriminalität |
+| [Downtown](downtown.md) | Macht und Hochtechnologie |
+| [The Heights](the-heights.md) | Heimat und Nachbarschaft |
+| [Station 9](station-9.md) | Sicherheit und Gemeinschaft |
+| [Riverside](riverside.md) | Erholung und Freizeit |
+| [Iron District](iron-district.md) | Schwerindustrie |
+| [Ground Zero](ground-zero.md) | Dimensionsanomalien |
+| [Kraftwerk](kraftwerk.md) | Energieversorgung |
+| [Bahndepot](bahndepot.md) | Transport und Logistik |
+| [Hafen](hafen.md) | Handel und Kriminalität |
 
-Je Viertel entsteht eine eigene Datei nach der [Vorlage](../../templates/viertel.md). Höhen und Einzelheiten: [Stadtplanung V3, Abschnitte 5 und 7](../vorgaben/stadtplanung-v3.md).
+Je Viertel gibt es eine Akte nach der [Vorlage](../../templates/viertel.md). Wer in einem Viertel etwas baut, zieht dort „Ist“ nach. Höhen und Einzelheiten: [Stadtplanung V3, Abschnitte 5 und 7](../vorgaben/stadtplanung-v3.md).
 
 **Namen:** Das Viertel heißt Ground Zero, die AEGIS-Sperrzone darin Zone Zero. „Fracture Zone“ ist überholt. Marken: [Grand Avenue](../vorgaben/grand-avenue.md), [Stadtleben](../stadtleben.md).
+
+## Für alle Viertel
+- **Höhe:** Heute ist außer The Heights (bis rund 15 m) jedes Viertel eben. V3 gibt Höhen über Wasser an. Im Spiel ist die Fulton Avenue die Null.
+- **Hochbahn:** fünf Stationen am Ring (Downtown, HELIOS, Riverside, Harbor, Depot) und Station 9. The Heights und Iron District fehlen noch.
+- **Untergrund:** Begehbar ist heute nur die U-Bahn unter der Fulton Avenue. Alle Tunnel zwischen Vierteln sind Ziel (V3, 9).
+- **Zerstörung:** Zerbrechliche Dinge gibt es bisher nur rund um Station 9 (`bruchplan.js`).
+- **Verkehr und Bewohner:** AI Engineer, nichts davon ist steuerbar.
+- **Budget:** Dreiecke und Aufrufe gelten je Bild, nicht je Viertel ([PERFORMANCE](../technical/PERFORMANCE.md)).
+- **Erreichbar ohne Fliegen:** jeder Missionsort, mit der größten (Ballast) und der kleinsten Figur (Patch).
 
 ## Eigene Entscheidungen (von Justin nicht beurteilt)
 - Fulton Avenue bleibt eben und ist Höhe 0, weil Mission 01 dort spielt.
@@ -34,7 +43,13 @@ Je Viertel entsteht eine eigene Datei nach der [Vorlage](../../templates/viertel
 Musterblock in main (PR 46), Uferpark, Promenade, neues Karussell und Rasen in main. Brooklyn Bridge: Treppenturm und erstes Stück bei Riverside begehbar, der Rest ist Kulisse. Was mit ihr geschieht, ist eine offene Frage an Justin.
 
 ## Bewohner, Verkehr, Züge (AI Engineer)
-Bewohner und Verkehr bewegen sich von selbst, niemand steuert sie. Schnittstellen: `verkehrsnetz()` in `quelle/stadtplan.js`, `spiel.volk` für Bewohner. Weitere Bewohnertypen und fahrende Fahrzeuge auf der großen Karte wurden für den Upload zurückgestellt.
+Bewohner und Verkehr bewegen sich von selbst. Keine Fahrzeuge zum Einsteigen oder Steuern (Justin). Mitfahren in der Hochbahn ja, Bus und Fähre vorerst nicht (Lesart).
+
+**In `main`:** 14 neue Fahrzeugarten, geparkt (`fahrzeuge.js`, `Parkplatz`, Farben und Arten je Viertel über `wagenFuer`), und das Zugmodell `bemalt/bahn_neu.glb`, noch nicht auf der Strecke. Bewohner sind noch die alten Figuren aus `leute.js`.
+
+**Gebaut, noch nicht in `main`:** Verkehr auf Spuren mit Ampeln und die Linie A mit Halten, Türen und begehbaren Wagen. Wege, Ampeln und Halte kommen aus `verkehrsnetz()` in `stadtplan.js` sowie `RING` und `HALTE` in `stadt_bahn.js`. Wer die Karte ändert, ändert also nur dort. Mit neuer Linienführung müssen die Zugtests neu laufen: enge Kurven lassen Züge aufeinander warten und Wagenenden überlappen.
+
+**Geplant:** `spiel.volk` für Bewohner. Wer sie sind und wie sie sich verhalten, steht in den [Bewohnerprofilen](BEWOHNER.md).
 
 ## Für Änderungen an der Karte
 - Dateien: `gelaende.js` (Höhen), `stadtplan.js` (Daten, Kollision), `stadtteile.js` (Liste), `stadt_*.js` (Viertel), `stadtbild.js` und `stadthaus.js` (Zeichnen).

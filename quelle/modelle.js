@@ -37,7 +37,8 @@ function vorbereiten(mesh, m4) {
   // Formen (Shape Keys, z. B. Oris Hand): als Abweichung von der Grundform
   const mo = g.morphAttributes; if (mo.position) { out.morphTargetsRelative = true; for (const k of ['position', 'normal']) if (mo[k]) out.morphAttributes[k] = mo[k].map((a) => { const f = alsFloat(a); if (m4 && k === 'position') f.applyMatrix4(new THREE.Matrix4().extractRotation(m4).scale(new THREE.Vector3().setFromMatrixScale(m4))); return f; }); }
   out.setIndex(g.index);
-  return { art, geo: out, bild: (mesh.material && mesh.material.map) || null };   // bild: painted sheet (Funke), else null
+  const bild = (mesh.material && mesh.material.map) || null; if (bild && mesh.material.normalMap) bild.userData.relief = mesh.material;   // Normal Map zum Blatt
+  return { art, geo: out, bild };   // bild: painted sheet (Funke), else null
 }
 
 function legeZusammen(liste) {
@@ -119,7 +120,7 @@ function mitBild(m, bild) {
     const n = new m.constructor();   // ohne clone(): userData enthält die Karte selbst
     const u = m.userData; m.userData = {}; n.copy(m); m.userData = u;
     n.onBeforeCompile = m.onBeforeCompile; n.customProgramCacheKey = m.customProgramCacheKey;
-    bild.anisotropy = 4; n.map = bild; alle.set(bild, n);
+    bild.anisotropy = 4; n.map = bild; const r = bild.userData.relief; if (r) { n.normalMap = r.normalMap; n.normalScale = r.normalScale.clone(); } alle.set(bild, n);
   }
   return alle.get(bild);
 }
