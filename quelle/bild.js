@@ -159,7 +159,7 @@ export class Bild {
     this.skala = 1;          // share of the level's resolution (the frame-rate regulator in stufen.js sets it)
     this.schattenTakt = 1;   // 2: the shadow map is drawn every second frame only
     this.bildNr = 0;
-    this.schlagUhr = 0; this.schlagPause = 0; this.hiebUhr = 0; this.hiebNeigung = 0; this.blitze = true;   // blitze: the player allows shake and flashes
+    this.schlagUhr = 0; this.schlagPause = 0; this.hiebUhr = 0; this.hiebNeigung = 0; this.blitze = true; this.effekte = 1;   // blitze: the player allows shake and flashes
     this.fx = new URLSearchParams(window.location.search).get('fx') || '';   // ?fx=schlag,tempo,hieb holds an effect for a picture
   }
 
@@ -237,7 +237,7 @@ export class Bild {
 
   // impact frame for a truly strong hit (finisher, big blast): about three frames, never more than one a second (flashes are tiring
   // and can be dangerous), and none at all when the player turned shake and flashes off
-  schlag(dauer = 0.055) { if (!this.blitze || this.schlagPause > 0 || !COMIC.x) return; this.schlagUhr = dauer; this.schlagPause = 1; }
+  schlag(dauer = 0.055) { if (!this.blitze || this.effekte < 0.1 || this.schlagPause > 0 || !COMIC.x) return; this.schlagUhr = dauer; this.schlagPause = 1; }
   // smear of a melee swing; neigung in radians, sign = side it comes from
   hieb(neigung = 0.35) { if (COMIC.x) { this.hiebUhr = 1; this.hiebNeigung = neigung; } }
 
@@ -258,11 +258,11 @@ export class Bild {
       u.uZeit.value += dt; u.uTreffer.value = Math.min(1, w.treffer); u.uNot.value = w.not; u.uStimmung.value = w.stimmung;
       const an = COMIC.x, fx = this.fx;
       this.schlagUhr -= dt; this.schlagPause -= dt; this.hiebUhr = Math.max(0, this.hiebUhr - dt / 0.17);
-      u.uSchlag.value = this.schlagUhr > 0 || fx.includes('schlag') ? 1 : 0;
-      u.uTempo.value += ((fx.includes('tempo') ? 1 : w.tempo * an) - u.uTempo.value) * Math.min(1, dt * 9);
+      u.uSchlag.value = this.schlagUhr > 0 || fx.includes('schlag') ? (fx ? 1 : 0.4 + 0.6 * this.effekte) : 0;
+      u.uTempo.value += ((fx.includes('tempo') ? 1 : w.tempo * an * this.effekte) - u.uTempo.value) * Math.min(1, dt * 9);
       const h = fx.includes('hieb') ? 0.45 : this.hiebUhr;
-      u.uHieb.value.set(1 - h, this.hiebNeigung, h > 0 ? Math.min(1, h * 4) : 0);
-      u.uRiss.value.set(w.riss.x, w.riss.y, w.riss.stark * an); u.uSeite.value = this.kamera ? this.kamera.aspect : 1.7;
+      u.uHieb.value.set(1 - h, this.hiebNeigung, h > 0 ? Math.min(1, h * 4) * this.effekte : 0);
+      u.uRiss.value.set(w.riss.x, w.riss.y, w.riss.stark * an * this.effekte); u.uSeite.value = this.kamera ? this.kamera.aspect : 1.7;
     }
     if (this.strahlen) {
       const u = this.strahlen.uniforms, so = w.sonne;
