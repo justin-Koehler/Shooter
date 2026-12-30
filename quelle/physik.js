@@ -45,7 +45,7 @@ export class Physik {
     this.teile = [];        // Wrackteile, ältestes zuerst
     this.dinge = [];        // Dinge auf der Straße
     this.schieber = new Map();   // Größe -> [{ body, benutzt, da }]
-    this.feste = [];
+    this.feste = []; this.festVon = new Map();   // Kasten der Karte -> sein Körper
     this.e = [];
     this.nr = 0;
     this.formen = new Map();
@@ -81,8 +81,8 @@ export class Physik {
   // Feste Welt: der Boden (Oberkante y = 0) und Kästen { x0, x1, z0, z1, y0, y1 }
   welt(kaesten, weite = 1200, gruben = []) {
     const J = this.J;
-    for (const b of this.feste) { const id = b.GetID(); this.bi.RemoveBody(id); this.bi.DestroyBody(id); }
-    this.feste.length = 0;
+    for (const b of this.feste) { const id = b.GetID(); if (!b._raus) this.bi.RemoveBody(id); this.bi.DestroyBody(id); }
+    this.feste.length = 0; this.festVon.clear();
     // the ground, open where a pit lies; what stands in pits is marked unter
     for (const [x0, x1, z0, z1] of ohne([-weite, weite, -weite, weite], gruben.map((g) => [g.x0, g.x1, g.z0, g.z1]))) if (x1 - x0 > 0.1 && z1 - z0 > 0.1) this.feste.push(this._koerper(this._kasten((x1 - x0) / 2, 2, (z1 - z0) / 2), (x0 + x1) / 2, -2, (z0 + z1) / 2, null, J.EMotionType_Static, FEST, { reib: 0.8 }));
     for (const g of gruben) this.feste.push(this._koerper(this._kasten((g.x1 - g.x0) / 2, 0.5, (g.z1 - g.z0) / 2), (g.x0 + g.x1) / 2, -g.tief - 0.5, (g.z0 + g.z1) / 2, null, J.EMotionType_Static, FEST, { reib: 0.8 }));
@@ -94,13 +94,22 @@ export class Physik {
         // gedrehter Kasten: echte Maße, um die Hochachse gedreht (Jolt: Drehung um +y ist gegen unsere dreh-Richtung)
         const hw = k.hw, hd = k.hd, v2 = new J.Vec3(hw, hy, hd), f2 = new J.BoxShape(v2, Math.min(0.03, Math.min(hw, hy, hd) * 0.4), null); J.destroy(v2); J.destroy(f);
         const h = -k.dreh / 2;
-        this.feste.push(this._koerper(f2, k.cx, (k.y0 + k.y1) / 2, k.cz, { x: 0, y: Math.sin(h), z: 0, w: Math.cos(h) }, J.EMotionType_Static, FEST, { reib: 0.8 }));
+        this.feste.push(this._koerper(f2, k.cx, (k.y0 + k.y1) / 2, k.cz, { x: 0, y: Math.sin(h), z: 0, w: Math.cos(h) }, J.EMotionType_Static, FEST, { reib: 0.8 })); this.festVon.set(k, this.feste[this.feste.length - 1]);
         continue;
       }
-      this.feste.push(this._koerper(f, (k.x0 + k.x1) / 2, (k.y0 + k.y1) / 2, (k.z0 + k.z1) / 2, null, J.EMotionType_Static, FEST, { reib: 0.8 }));
+      this.feste.push(this._koerper(f, (k.x0 + k.x1) / 2, (k.y0 + k.y1) / 2, (k.z0 + k.z1) / 2, null, J.EMotionType_Static, FEST, { reib: 0.8 })); this.festVon.set(k, this.feste[this.feste.length - 1]);
     }
     return this.feste.length;
   }
+  // Ein fester Kasten löst sich aus der Karte (weltdinge.js) und kommt später wieder
+  festWeg(kasten) { const b = this.festVon.get(kasten); if (!b || b._raus) return; b._raus = true; this.bi.RemoveBody(b.GetID()); }
+  festDazu(kasten) { const b = this.festVon.get(kasten); if (!b || !b._raus) return; b._raus = false; this.bi.AddBody(b.GetID(), this.J.EActivation_DontActivate); }
+  // Ein loses Ding der Karte: halbe Kanten h, Mitte m, Drehung q
+  frei(h, m, q, masse) {
+    const k = { nr: ++this.nr, ding: true, art: 'karte', x: m.x, y: m.y + 0.01, z: m.z, qx: q.x, qy: q.y, qz: q.z, qw: q.w, hx: h.x, hy: h.y, hz: h.z, masse, leben: 0, lunte: -1, wach: true, weg: false };
+    k.body = this._koerper(this._kasten(h.x, h.y, h.z), k.x, k.y, k.z, q, this.J.EMotionType_Dynamic, LOS, { masse, reib: 0.65, prall: 0.12, wach: true }); this.dinge.push(k); return k;
+  }
+  dingWeg(k) { if (k.weg) return; this._weg(k); this.dinge = this.dinge.filter((q) => q !== k); }
 
   // Ein Ding auf die Straße stellen (bleibt, bis leeren('dinge') es wegnimmt). y = Unterkante.
   ding(art, x, y, z, gier = 0) {
@@ -146,12 +155,12 @@ export class Physik {
       const id = k.body.GetID();
       this.bi.ActivateBody(id); this.bi.AddLinearAndAngularVelocity(id, this._v, this._w);
       k.wach = true; n++;
-      if (schaden && k.leben > 0) this._schaden(k, schaden * (1 - 0.6 * d / radius));
+      if (schaden && (k.leben > 0 || k.beiSchaden)) this._schaden(k, schaden * (1 - 0.6 * d / radius));
     }
     return n;
   }
   _z(n) { const s = Math.sin(n * 12.9898 + this.nr * 0.37) * 43758.5453; return s - Math.floor(s); }
-  _schaden(k, s) { if (k.leben <= 0 || k.lunte >= 0) return; k.leben -= s; if (k.leben <= 0) { k.leben = 0; k.lunte = SPRENG.lunte * (0.6 + this._z(k.nr) * 0.8); this.e.push({ typ: 'fassZischt', k }); } }
+  _schaden(k, s) { if (k.beiSchaden) { k.beiSchaden(s); return; } if (k.leben <= 0 || k.lunte >= 0) return; k.leben -= s; if (k.leben <= 0) { k.leben = 0; k.lunte = SPRENG.lunte * (0.6 + this._z(k.nr) * 0.8); this.e.push({ typ: 'fassZischt', k }); } }
 
   // Strahl gegen die losen Körper: liefert den nächsten Treffer { t, k, x, y, z } oder null.
   strahl(ox, oy, oz, dx, dy, dz, max) {

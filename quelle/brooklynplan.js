@@ -263,7 +263,7 @@ export function planeBrooklyn() {
   { const [rx, rz] = RISS_B.streifen, Q = SZENEN_B.baustelle; k(rx - 0.75, rx + 0.75, rz - 3, rz + 2.8, 0, 1.2, { ding: true }); kaesten.push(schraegerKasten(Q.x, Q.z, Q.w, Q.l, -Q.a, 0, 1.1, { ding: true, deckung: true }), schraegerKasten(SZENEN_B.telefon[0], SZENEN_B.telefon[1], 1.05, 1.05, 0, 0, BORD + 2.7, { ding: true, deckung: true })); }
   for (const [bx, bz] of BAEUME) k(bx - 0.28, bx + 0.28, bz - 0.28, bz + 0.28, 0, 4, { baum: true });
   for (const [lx, lz] of [...LAMPEN, ...RISS_B.lampen, RISS_B.ampel]) k(lx - 0.14, lx + 0.14, lz - 0.14, lz + 0.14, 0, 4.6, { laterne: true });
-  for (const [n, dx, dz, a] of DINGE_B) { const g = KIT[n]; if (g) kaesten.push(schraegerKasten(dx, dz, g[0], g[1], -a, 0, BORD + g[2], { ding: true, deckung: g[2] > 0.9 })); }
+  for (const [n, dx, dz, a] of DINGE_B) { const g = KIT[n]; if (g) kaesten.push(schraegerKasten(dx, dz, g[0], g[1], -a, 0, BORD + g[2], { ding: true, was: n, deckung: g[2] > 0.9 })); }
   { const { brush: [bx, bz, a], motorrad: [mx, mz, ma], laden: [lx, lz] } = VORPLATZ_B; kaesten.push(schraegerKasten(bx, bz, 4.3, 1.9, -a, 0, BORD + 1.35, { deckung: true, art: 'stahl', stahl: true }), schraegerKasten(bx, bz, 1.4, 1.6, -a, 1.4, BORD + 2.1, { art: 'stahl', stahl: true }), schraegerKasten(mx, mz, 2.2, 0.6, -ma, 0, BORD + 1.1, { ding: true, deckung: true })); k(lx - 0.95, lx, lz - 1.05, lz + 1.05, 0, BORD + 1.7, { ding: true, deckung: true }); }
   for (const [x, z, a] of RAD_P) kaesten.push(schraegerKasten(x, z, 1.75, 0.5, -a, 0, BORD + 0.9, { ding: true })); for (const [x, z, a, n] of ZEITUNG_P) kaesten.push(schraegerKasten(x, z, n * 0.56, 0.46, -a, 0, BORD + 1.15, { ding: true, deckung: true }));
   // scaffold: steps up at both ends

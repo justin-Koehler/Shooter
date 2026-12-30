@@ -311,9 +311,10 @@ export class Gefecht {
       this.schuss.funkenWurf(punkt, _n.copy(d).multiplyScalar(-1), t.kopf || t.kern ? 16 : 9, t.kern ? [1.0, 0.6, 0.2] : (opt && opt.farbe) || [0.5, 0.85, 1.0], 6);
       return { punkt, normale: null, kasten: null, robot: t, tot: t.g.leben <= 0, weit: a.t };
     }
-    const ding = !!(a.kasten && a.kasten.ding);
+    const ding = !!(a.kasten && a.kasten.ding && a.kasten.wd === undefined);
     if (ding) this.dinge.treffe(a.kasten.ding, wert(null));
     else if (this.bruch && a.kasten && a.kasten.bruch !== undefined) this.bruch.schuss(a.kasten.bruch, wert(null), d, punkt);
+    else if (this.weltdinge && a.kasten && a.kasten.wd !== undefined) { this.weltdinge.treffe(a.kasten.wd, wert(null), 'schuss', { x: d.x, y: 0.15, z: d.z }, 3.2, punkt); this.schuss.funkenWurf(punkt, _n.copy(d).multiplyScalar(-1), 6, [0.9, 0.8, 0.6], 4); }   // interactive map (weltdinge.js)
     else if (this.bruch && a.kasten) this.bruch.beruehrt(punkt.x, punkt.y, punkt.z);
     return { punkt, normale: a.normale, kasten: a.kasten, robot: null, tot: false, ding, weit: a.t };
   }
@@ -386,6 +387,7 @@ export class Gefecht {
       const dx = d.x - k.x, dz = d.z - k.z, l = Math.hypot(dx, dz);
       if (l < reichweite + 1.2 && (dx * fx + dz * fz) / (l || 1) > 0.5) { this.dinge.treffe(d.id, schaden); aus.push({ ding: d }); }
     }
+    if (this.weltdinge) for (const o of this.weltdinge.hieb(k.x, k.y, k.z, gier, reichweite, schaden)) aus.push({ ding: o });
     if (this.bruch) for (const o of this.bruch.hieb(k.x, k.y, k.z, gier, reichweite, schaden, this.bruch.axtHitze())) aus.push({ ding: o });
     // Fäuste schleudern lose Dinge weg (und zünden Sprengfässer – Vorsicht)
     if (this.physik) this.physik.stoss(k.x + fx * reichweite * 0.6, k.y + 0.7, k.z + fz * reichweite * 0.6, reichweite * 0.75 + 0.8, Math.min(13, 5 + stoss * 0.7), schaden * 0.7);
@@ -413,6 +415,7 @@ export class Gefecht {
 
   wucht(x, y, z, radius, schaden, stoss, wucht = 2, ohnePhysik = false) {
     const S = this.schlacht, aus = [];
+    if (this.weltdinge && !ohnePhysik) this.weltdinge.knall(x, y, z, radius, schaden, Math.min(13, 3 + stoss * 0.8));
     if (this.bruch) this.bruch.knall(x, y, z, radius, schaden);
     if (this.physik && !ohnePhysik) this.physik.stoss(x, y, z, radius, Math.min(13, 3 + stoss * 0.8), schaden * 0.5);
     for (const g of S.gegner) {
@@ -487,6 +490,7 @@ export class Gefecht {
       }
       const P = this.physik;
       for (const e of alle) {
+        if (this.weltdinge && (e.typ === 'explosion' || e.typ === 'stampf')) this.weltdinge.knall(e.x, e.y || 0.5, e.z, e.typ === 'stampf' ? 5 : e.radius || 5, 90);
         if (this.bruch && (e.typ === 'explosion' || e.typ === 'stampf')) this.bruch.knall(e.x, e.y || 0.5, e.z, e.typ === 'stampf' ? 6 : e.radius || 5, 90, e.typ === 'explosion');
         if (P) {
           if (e.typ === 'explosion') P.stoss(e.x, e.y, e.z, (e.radius || 5) + 1.5, 8, 30);
