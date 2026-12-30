@@ -6,9 +6,10 @@ import { PATCH, BONI } from './patch.js';
 import { ORI } from './ori.js';
 import { CHALK } from './chalk.js';
 import { DOODLE } from './doodle.js';
+import { BUTTON } from './button.js';
 
-export const TABELLE = { ballast: { T: BALLAST }, patch: { T: PATCH, B: BONI }, ori: { T: ORI }, chalk: { T: CHALK, D: DOODLE } };
-const alleGeraete = ['medi', 'buddy', 'bumper', 'dome'], alleBauten = ['linie', 'kreis', 'dreieck', 'stern'];
+export const TABELLE = { ballast: { T: BALLAST }, patch: { T: PATCH, B: BONI }, ori: { T: ORI }, chalk: { T: CHALK, D: DOODLE }, button: { T: BUTTON } };
+const alleGeraete = ['medi', 'buddy', 'bumper', 'dome'], alleBauten = ['linie', 'kreis', 'dreieck', 'stern', 'hand'];
 const L = {
   ballast: [
     ['faust', 0, 'Fists', 'Heavy Hands', 'Punches hit 15% harder', 3, [['T.faust.schaden', '*', 0.15, 'Punch damage']]],
@@ -62,42 +63,59 @@ const L = {
     ['luft', 2, 'Shapes', 'Tailwind', 'The Paper Plane flies one second longer', 1, [['T.flug.dauer', '+', 1, 'Paper Plane flies', ' s']]],
     ['taube', 2, 'Shapes', 'Carrier Pigeon', 'After a hit, cranes fly on to two more robots', 1, [['T.karte.brieftaube', '+', 2, 'More targets per crane']]],
     ['sturmwind', 3, 'Blades', 'Paper Storm', 'Blades you call back circle around you for a while and cut everything close', 1, [['T.karte.sturm', '+', 2.5, 'Blades circle for', ' s']]],
-    ['zoo', 4, 'Shapes', 'Menagerie', 'CRANE, FOX and TURTLE appear together', 1, [['T.karte.menagerie', '+', 1, 'All three shapes', '?']]],
+    ['zoo', 4, 'Folds', 'Whole Street', 'FOLD takes three more robots close to your target', 1, [['T.falten.zahl', '+', 3, 'Robots per fold'], ['T.falten.nah', '+', 3]]],
     ['endlos', 5, 'Folds', 'Endless Fold', 'Every fifth fallen robot unfolds into a small paper dragon that hunts for you', 1, [['T.karte.endlos', '+', 1, 'Small dragons', '?']]],
     ['bogen', 0, 'Blades', 'More Sheets', '+5 blades in the hand', 2, [['T.klinge.groesse', '+', 5, 'Blades'], ['T.klinge.hoechstens', '+', 10]]],
-    ['faecher', 0, 'Folds', 'Iron Fan', 'The fan hits 30% harder', 2, [['T.faecher.schaden', '*', 0.3, 'Fan damage'], ['T.faecher.gefaltet', '*', 0.3, 'Fan against folded robots']]],
+    ['faecher', 0, 'Folds', 'Sharp Beaks', 'Cranes hit 30% harder', 2, [['T.kranich.schaden', '*', 0.3, 'Crane damage']]],
     ['wurf', 1, 'Blades', 'Quick Wrist', 'Throw 10% faster', 2, [['T.klinge.takt', '/', 0.1, 'Seconds per blade', ' s']]],
-    ['ruf', 1, 'Blades', 'Come Back', 'Called-back blades cut 50% deeper', 2, [['T.rueck.schaden', '*', 0.5, 'Damage on the way back'], ['T.rueck.extra', '*', 0.5]]],
-    ['kante', 1, 'Folds', 'Firm Crease', 'Folded robots stay folded 2 s longer and take 10% more', 2, [['T.falte.dauer', '+', 2, 'Folded for', ' s'], ['T.falte.mehr', '+', 0.1]]],
+    ['ruf', 1, 'Blades', 'Come Back', 'Called-back blades cut 50% deeper', 2, [['T.rueck.schaden', '*', 0.5, 'Damage on the way back']]],
+    ['kante', 1, 'Folds', 'Firm Crease', 'Big robots can be folded earlier', 2, [['T.falten.gross', '+', 0.1, 'Big robots fold at', '%']]],
     ['wind', 1, 'Shapes', 'Quick Refold', 'Paper Plane is ready 25% sooner', 2, [['T.flug.abklingen', '*', -0.25, 'Paper Plane', ' s']]],
-    ['formen', 2, 'Shapes', 'Practised Hands', 'Shapes are ready 25% sooner', 2, [['T.formen.abklingen', '*', -0.25, 'Shapes', ' s']]],
-    ['schwarm', 2, 'Shapes', 'Flock', 'Two more cranes hunt with every CRANE', 1, [['T.kranich.anzahl', '+', 2, 'Cranes']]],
-    ['fuchs', 2, 'Shapes', 'Nine Tails', 'FOX and TURTLE hit 60% harder', 1, [['T.fuchs.schaden', '*', 0.6, 'Fox damage'], ['T.kroete.schaden', '*', 0.6, 'Turtle damage'], ['T.kroete.leben', '*', 0.5]]],
-    ['zwei', 3, 'Folds', 'Double Fold', 'Two hits fold a robot instead of three', 1, [['T.falte.noetig', '+', -1, 'Hits to fold']]],
+    ['formen', 2, 'Folds', 'Practised Hands', 'FOLD is ready 25% sooner', 2, [['T.falten.abklingen', '*', -0.25, 'Fold', ' s']]],
+    ['schwarm', 2, 'Shapes', 'Flock', 'Every folded robot becomes two cranes', 1, [['T.kranich.je', '+', 1, 'Cranes per robot']]],
+    ['fuchs', 2, 'Shapes', 'Paper Shrapnel', 'Cranes burst and cut everything within 3 metres', 1, [['T.kranich.radius', '+', 3, 'Burst radius', ' m']]],
+    ['zwei', 3, 'Folds', 'Double Fold', 'FOLD takes one more robot', 1, [['T.falten.zahl', '+', 1, 'Robots per fold']]],
     ['sturz', 3, 'Shapes', 'Dive', 'Coming down as a paper plane hits twice as hard', 1, [['T.flug.schaden', '*', 1, 'Dive damage']]],
     ['drache', 4, 'Shapes', 'A Thousand and One', 'The dragon stays 3 s longer and burns 30% hotter', 1, [['T.drache.dauer', '+', 3, 'Senbazuru', ' s'], ['T.drache.dps', '*', 0.3, 'Dragon damage', ' /s'], ['T.drache.jeZiel', '*', 0.6]]],
   ],
   chalk: [
-    ['farbe', 0, 'Spray', 'Strong Pigment', 'The Scribbler hits 12% harder', 3, [['T.scribbler.schaden', '*', 0.12, 'Scribbler damage']]],
-    ['topf', 0, 'Spray', 'Bigger Bucket', '+20 paint', 2, [['T.farbe.max', '+', 20, 'Paint']]],
-    ['tag', 0, 'Spray', 'Loud Tag', 'The tag up close hits 35% harder', 2, [['T.tag.schaden', '*', 0.35, 'Tag damage']]],
-    ['duese', 1, 'Spray', 'Fat Cap', 'The Scribbler shoots 10% faster', 2, [['T.scribbler.takt', '/', 0.1, 'Seconds per shot', ' s']]],
-    ['pinsel', 0, 'Drawings', 'Broad Brush', 'All drawings are 15% bigger', 2, [['T.bau.linie.breit', '*', 0.15, 'WALL width', ' m'], ['T.bau.kreis.radius', '*', 0.15, 'BUBBLE radius', ' m'], ['T.bau.dreieck.radius', '*', 0.15], ['T.bau.stern.radius', '*', 0.15]]],
+    ['farbe', 0, 'Spray', 'Strong Pigment', 'The spray can hits 25% harder', 3, [['T.spray.schaden', '*', 0.25, 'Spray damage']]],
+    ['topf', 0, 'Spray', 'Bigger Can', '+20 paint in every can', 2, [['T.farbe.max', '+', 20, 'Paint']]],
+    ['tag', 0, 'Spray', 'Slippery', 'Paint on the ground slows robots 20% more and refills more', 2, [['T.feld.gegner', '*', -0.2, 'Speed on paint'], ['T.feld.zurueck', '*', 0.3, 'Paint back']]],
+    ['duese', 1, 'Spray', 'Fat Cap', 'The spray cone is 20% wider and reaches 15% further', 2, [['T.spray.winkel', '*', 0.2], ['T.spray.weit', '*', 0.15, 'Spray reach', ' m']]],
+    ['pinsel', 0, 'Drawings', 'Broad Brush', 'All drawings are 15% bigger', 2, [['T.bau.linie.breit', '*', 0.15, 'WALL width', ' m'], ['T.bau.kreis.radius', '*', 0.15, 'BALL size', ' m'], ['T.bau.dreieck.radius', '*', 0.15], ['T.bau.stern.radius', '*', 0.15], ['T.bau.hand.radius', '*', 0.15]]],
     ['strasse', 2, 'Drawings', 'Street Art', 'Drawings stay 50% longer', 1, [['T.karte.haelt', '+', 0.5, 'Drawings stay longer', '%']]],
     ['ansteckung', 2, 'Spray', 'Paint Burst', 'A wet robot that falls soaks every robot within 6 m', 1, [['T.karte.ansteckung', '+', 6, 'Spreads within', ' m']]],
     ['fantasie', 3, 'Drawings', 'Boundless Imagination', 'Every fourth drawing is free', 1, [['T.karte.frei', '+', 1, 'Every fourth is free', '?']]],
     ['augen', 3, 'Drawings', 'Living Art', 'Walls open their eyes and shoot paint at robots', 1, [['T.karte.lebendig', '+', 1, 'Walls shoot', '?']]],
     ['geschwister', 4, 'Doodle', 'Sibling Love', 'Doodle brings a smaller second monster', 1, [['T.karte.geschwister', '+', 1, 'Second monster', '?']]],
-    ['meister', 5, 'Drawings', 'Master of All Colours', 'Every drawing does two things: WALL bursts at its end, BUBBLE throws robots out, BOUNCE explodes when you jump, POP leaves a bubble', 1, [['T.karte.meister', '+', 1, 'Two effects per drawing', '?']]],
-    ['nachschub', 0, 'Spray', 'Fresh Paint', 'Paint comes back 20% faster', 2, [['T.farbe.jeSek', '*', 0.2, 'Paint', ' /s']]],
+    ['meister', 5, 'Drawings', 'Master of All Colours', 'Every drawing does two things: WALL bursts at its end, BALL ends in a paint bomb, BOUNCE explodes when you jump, POP rolls out a small ball', 1, [['T.karte.meister', '+', 1, 'Two effects per drawing', '?']]],
+    ['nachschub', 0, 'Spray', 'Fresh Paint', 'Chalk grabs a new can 20% faster', 2, [['T.dose.wechsel', '*', -0.2, 'New can', ' s']]],
     ['duenn', 1, 'Drawings', 'Thin Lines', 'Drawings cost 15% less paint', 2, alleBauten.map((b, i) => [`T.bau.${b}.kosten`, '*', -0.15, ...(i ? [] : ['Paint for a WALL'])])],
     ['schwamm', 1, 'Drawings', 'New Eraser', 'The Eraser is ready 30% sooner', 1, [['T.radierer.abklingen', '*', -0.3, 'Eraser', ' s']]],
-    ['wand', 2, 'Drawings', 'Wet Concrete', 'WALL and BUBBLE hold 60% more and stand 3 s longer', 1, ['linie', 'kreis'].flatMap((b, i) => [[`T.bau.${b}.leben`, '*', 0.6, i ? 'BUBBLE strength' : 'WALL strength'], [`T.bau.${b}.dauer`, '+', 3]])],
+    ['wand', 2, 'Drawings', 'Wet Concrete', 'WALL holds 60% more, WALL and BALL last 3 s longer', 1, [['T.bau.linie.leben', '*', 0.6, 'WALL strength'], ['T.bau.linie.dauer', '+', 3], ['T.bau.kreis.dauer', '+', 3]]],
     ['pop', 2, 'Drawings', 'Big Pop', 'POP hits 50% harder and 20% wider', 2, [['T.bau.stern.schaden', '*', 0.5, 'POP damage'], ['T.bau.stern.radius', '*', 0.2, 'POP radius', ' m']]],
     ['spritzer', 2, 'Spray', 'Splash', 'The splash of wet robots hits three times as hard and 40% wider', 1, [['T.nass.knall.schaden', '*', 2, 'Splash damage'], ['T.nass.knall.radius', '*', 0.4, 'Splash radius', ' m']]],
     ['klatschnass', 3, 'Spray', 'Dripping', 'Robots are wet after one hit less and take 20% more', 1, [['T.nass.treffer', '+', -1, 'Hits until wet'], ['T.nass.bonus', '+', 0.2]]],
     ['faust', 3, 'Doodle', 'Growing Up', 'Doodle hits 50% harder', 1, [['D.schlag.schaden', '*', 0.5, 'Doodle punch'], ['D.stampf.schaden', '*', 0.5, 'Doodle stomp'], ['D.stern.schaden', '*', 0.5]]],
     ['freund', 4, 'Doodle', 'Best Friends', 'Doodle stays 8 s longer and comes 30% sooner', 1, [['D.dauer', '+', 8, 'Doodle stays', ' s'], ['D.ladung', '*', -0.3]]],
+  ],
+  button: [
+    ['tatze', 0, 'Paws', 'Heavier Paws', 'Paws hit 15% harder', 3, [['T.tatze.schaden', '*', 0.15, 'Paw damage']]],
+    ['fuelle', 0, 'Stuffing', 'Extra Cotton', '+45 stuffing', 3, [['T.fuellung.max', '+', 45, 'Stuffing']]],
+    ['arme', 0, 'Paws', 'Longer Arms', 'Paws reach 0.5 m further', 2, [['T.tatze.weite', '+', 0.5, 'Reach', ' m']]],
+    ['faden', 0, 'Stuffing', 'Good Thread', 'Stitch Up is ready 20% sooner', 2, [['T.flicken.abklingen', '*', -0.2, 'Stitch Up', ' s']]],
+    ['takt', 1, 'Paws', 'Left, Right', 'Swing 10% faster', 2, [['T.tatze.pause', '/', 0.1, 'Seconds per swing', ' s']]],
+    ['ruhe', 1, 'Stuffing', 'Quick Recovery', 'Stuffing comes back 1 s sooner after a fight and 25% faster', 2, [['T.fuellung.ruhe', '+', -1, 'Quiet time needed', ' s'], ['T.fuellung.zurueck', '*', 0.25, 'Stuffing', ' /s']]],
+    ['bauch', 1, 'Hugs', 'Softer Belly', 'Caught shots cost 25% less stuffing', 2, [['T.schutz.anteil', '*', -0.25, 'Stuffing lost per shot', '%']]],
+    ['weit', 1, 'Hugs', 'Wide Embrace', 'Protector catches shots 0.7 m further out', 2, [['T.schutz.radius', '+', 0.7, 'Protector reach', ' m']]],
+    ['druck', 2, 'Hugs', 'Bear Hug', 'Big Hug squeezes and throws 40% harder', 2, [['T.knuddler.drueckt', '*', 0.4, 'Squeeze damage'], ['T.knuddler.schaden', '*', 0.4, 'Throw damage']]],
+    ['plumps', 2, 'Stuffing', 'Belly Flop', 'Soft landings hit twice as hard and 40% wider', 1, [['T.landung.schaden', '*', 1, 'Landing damage'], ['T.landung.radius', '*', 0.4, 'Landing radius', ' m']]],
+    ['naht', 3, 'Stuffing', 'Double Seam', 'Stuffing takes 15% more of every hit', 1, [['T.fuellung.anteil', '+', 0.15, 'Taken by the stuffing', '%']]],
+    ['naehen', 3, 'Stuffing', 'Mia Showed Me', 'Stitch Up fills him completely and heals half as much again', 1, [['T.flicken.fuellung', '+', 0.4, 'Stuffing sewn in', '%'], ['T.flicken.leben', '*', 0.5, 'Health']]],
+    ['gross', 3, 'Paws', 'Bedtime Can Wait', 'Nobody Hurts You lasts 3 s longer', 1, [['T.ulti.dauer', '+', 3, 'Nobody Hurts You', ' s']]],
+    ['stampf', 4, 'Paws', 'The Street Shakes', 'As a giant his paws hit 60% harder and 30% wider', 1, [['T.ulti.stampfSchaden', '*', 0.6, 'Giant paw damage'], ['T.ulti.stampfRadius', '*', 0.3, 'Giant paw radius', ' m']]],
+    ['niemand', 4, 'Hugs', 'Nobody Means Nobody', 'Protector reaches half as far again and caught shots cost half', 1, [['T.schutz.radius', '*', 0.5, 'Protector reach', ' m'], ['T.schutz.anteil', '*', -0.5, 'Stuffing lost per shot', '%']]],
   ],
 };
 export const HELDENKARTEN = Object.entries(L).flatMap(([held, K]) => K.map(([id, rang, gruppe, name, text, max, w]) => ({ id: `${held}_${id}`, held, rang, gruppe, name, text, max, b: {}, w })));
@@ -120,7 +138,7 @@ export function werteMit(held, stufen, plus = {}) {
 export function wendeHeld(held, stufen, plus = {}, tempo = 0) {
   zurueck(); if (!TABELLE[held]) return;
   for (const [pfad, q] of werteMit(held, stufen, plus)) { const [o, z] = teile(held, pfad); alt.push([o, z, o[z]]); o[z] = q.neu; }
-  if (tempo) for (const pfad of { ballast: ['T.gehen.tempo', 'T.lauf.max'], patch: ['T.lauf', 'T.renn'], chalk: ['T.lauf', 'T.renn'] }[held] || []) { const [o, z] = teile(held, pfad); alt.push([o, z, o[z]]); o[z] *= 1 + tempo; }
+  if (tempo) for (const pfad of { ballast: ['T.gehen.tempo', 'T.lauf.max'], patch: ['T.lauf', 'T.renn'], chalk: ['T.lauf', 'T.renn'], button: ['T.renn'] }[held] || []) { const [o, z] = teile(held, pfad); alt.push([o, z, o[z]]); o[z] *= 1 + tempo; }
 }
 const schreib = (v, e) => {
   if (e === '?') return v ? 'yes' : 'no';
@@ -147,9 +165,12 @@ export const GRUPPENBILD = {
   Shapes: '<path d="M2 8l9 5 6-10 1 9 4 1-5 3-5 5-3-6z" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linejoin="round"/><path d="M11 13l7-1" stroke="currentColor" stroke-width="1.800"/>',
   Spray: '<path d="M7 9h8v12H7zM9 9V6h4v3" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/><path d="M16 5l1-.5M17 7.500h1.500M20 3l1.200-.8M20.500 7.500H22M20 11l1.200.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   Drawings: '<path d="M4 20l1-5L16.500 3.500l4 4L9 19z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/><path d="M13 21h8" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>',
+  Paws: '<circle cx="12" cy="15.500" r="5" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M4.500 10v.2M9 5.500v.2M15 5.500v.2M19.500 10v.2" stroke="currentColor" stroke-width="4.200" stroke-linecap="round"/>',
+  Stuffing: '<path d="M7 18a4 4 0 0 1-.500-7.900A5 5 0 0 1 16 8.500a4.500 4.500 0 0 1 1 9.500z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/>',
+  Hugs: '<path d="M12 20C5 15.500 3 12.500 3 9a4.500 4.500 0 0 1 9-1 4.500 4.500 0 0 1 9 1c0 3.500-2 6.500-9 11z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/>',
   Doodle: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M7.500 14.500q4.500 4.500 9 0M8.500 8v2M15.500 8v2" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>',
 };
-const FARBE = { ballast: ['#1b2647', '#ffb21f'], patch: ['#123a3a', '#4fe0b0'], ori: ['#3a1220', '#ff6a50'], chalk: ['#152a4a', '#2fd6c8'] };
+const FARBE = { ballast: ['#1b2647', '#ffb21f'], patch: ['#123a3a', '#4fe0b0'], ori: ['#3a1220', '#ff6a50'], chalk: ['#152a4a', '#2fd6c8'], button: ['#4a1d12', '#f2a53c'] };
 const NACH = new Map(HELDENKARTEN.map((k, i) => [k.id, [k, i]]));
 export const heldenZeichen = (id) => (NACH.has(id) ? GRUPPENBILD[NACH.get(id)[0].gruppe] : '');
 // the picture on the card: the hero's own poster behind a burst in his colour, the sign of the group large on top

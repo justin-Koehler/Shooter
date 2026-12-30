@@ -1,8 +1,10 @@
 # Heldenakte · Ori
 
-Stand: Figur in main (PR 43), zweiter Durchgang noch nicht in main. Vorgaben: [Art-Pass](../vorgaben/ori-art-pass.md), [Konzept](../vorgaben/chalk-und-ori.md).
+Stand: zweiter Art-Pass in main (PR 68), Justins Urteil steht aus. Bauweg und offene Liste: [umsetzung.md](../umsetzung.md), Abschnitt Ori. Vorgaben: [Art-Pass](../vorgaben/ori-art-pass.md), [Konzept](../vorgaben/chalk-und-ori.md).
 
 Maßgeblich ist die [Character Design Bible](../vorgaben/character-design-bible.md). „Lesart“ und „Vorschlag“ hat Justin nicht bestätigt. „Heute“ beschreibt den Code vom 30.12.2026.
+
+**Feste Regel (Justin, 30.12., 16:03): „ori ist immer papier und nie fähigkeiten ändern egal was ich sag“.** Sie geht auch vor späteren Texten, die Kristall, Stoff oder andere Fähigkeiten nennen.
 
 ## Identität und Hintergrund
 Ren Akiyama, Buchbinder und Origami-Künstler aus Kyoto, lebt in New York. Seine Schwester arbeitete für HELIOS. **Offen:** Das Konzept nennt 37 Jahre, der Art-Pass will ihn wie Anfang bis Mitte 20. Für das Aussehen gilt der neuere Art-Pass, das Alter in der Geschichte ist nicht entschieden.
@@ -29,39 +31,59 @@ Lider und Augen wie bei Funke, definierte Wangenknochen, etwas mehr Volumen, ein
 Schwarzer Knoten, unterschiedlich große Strähnen, weiße Strähne in drei bis fünf Teilen.
 
 ## Kleidung
-**Der Mantel ist gefaltetes Papier, kein Stoff** (Justin, 15:09, geht vor Abschnitt 5.3). Aus 5.3 übernommen, soweit es zu Papier passt (Lesart): sichtbare Dicke, umgeschlagene Kanten, Lagen, dunkelrote Innenseite, goldene Verschlüsse.
+**Der Mantel ist gefaltetes Papier, kein Stoff** (feste Regel oben, geht vor Abschnitt 5.3). Aus 5.3 übernommen, soweit es zu Papier passt (Lesart): sichtbare Dicke, umgeschlagene Kanten, Lagen, dunkelrote Innenseite, goldene Verschlüsse. Bekannte Schwächen: mehr kleine Falten als im Konzept, am Rücken sticht ein roter Zacken durch, der Übergang an der Taille steht ab.
 
 ## Materialien
-Rauheit je Material: [Character Design Bible](../vorgaben/character-design-bible.md), Abschnitt 12. Mantel: matte Washi-Struktur. Handschuhe und Stiefel: dunkles Leder.
+Rauheit je Material: [Character Design Bible](../vorgaben/character-design-bible.md), Abschnitt 12. Mantel: matte Washi-Struktur. Handschuhe und Stiefel: dunkles Leder. **Farbtexturen nicht ändern**, bis der [Charaktershader](../art/charaktershader.md) steht.
 
 ## Farbpalette
 Werte im Art-Pass, Abschnitt 4: Elfenbein `#E9DFC8`, Zinnober `#B82C32`, Pflaumenschwarz `#211B2C`, Gold `#BD9250`.
 
 ## Ausrüstung
-Kranich Sen auf der Schulter, Papiertasche, Notizbuch, Gürtel mit Messingschnalle. Schwebende Formen sind Papier statt Kristall (Lesart, Justin mitgeteilt). Formation, Rotation und innerer Kern aus Abschnitt 5.4 gelten dafür sinngemäß.
+Kranich Sen auf der Schulter, Papiertasche, Notizbuch, Gürtel mit Messingschnalle. Schwebende Formen sind Papier, nie Kristall. Formation, Rotation und innerer Kern aus Abschnitt 5.4 gelten dafür sinngemäß.
 
 ## Waffen
 Paper Cut: Papierklingen, Fächer im Nahkampf.
 
 ## Fähigkeiten
-Crease, Unfold, Paper Plane, A Thousand Shapes, Fold, SENBAZURU. Texte: `quelle/heldenkonfig.js`.
+Paper Cut, Unfold, Paper Plane, Fold, SENBAZURU. Texte: `quelle/heldenkonfig.js`.
 
 ## Animationen
-Ruhe: Papierformen lenken, Blatt falten. Lauf: fließend. Haltung: aufrecht. Vorhanden: Faltritual (`quelle/orifaltung.js`), Gang, Wind (`quelle/orifigur.js`). Offen: Drache mit Video der ganzen Ultimate.
+Ruhe: Papierformen lenken, Blatt falten. Lauf: fließend. Haltung: aufrecht. Vorhanden: Faltritual (`quelle/orifaltung.js`), Gang, Wind (`quelle/orifigur.js`). Gebaut, Justins Urteil offen: neuer Drache SENBAZURU mit Video der ganzen Ultimate (Abschnitt unten). Dazu Stand- und Kampfpose, Sen als Begleiter. Offen: Landen, wenig Leben, Verwandlung zur Ultimate.
+
+## Hände, Sen und Falten auf Gegnern
+Vorgabe: Justin, 30.12.: „wäre bei ori cool wenn er jeden schuss faltet und dann wirft und das zuvor das blat aus seinem Ärmel holt“, „er soll auch die handbewegungen immer machen wenn er etwas faltet auch bei seiner ulti“. Alles reine Optik, die Zahlen in `quelle/ori.js` bleiben.
+
+- **Werfen** (`quelle/orihand.js`): die Hände wechseln sich ab. Nach dem Wurf gleitet ein Blatt aus dem Ärmel, Ecken, Flanken und Mitte klappen an echten Falzen um, die Klinge liegt zwischen Zeige- und Mittelfinger bereit. Varianten: Daumenknick, Handgelenkdreher, zwei Blätter auf einmal (das zweite ist der nächste Wurf dieser Hand). Der frühere schwebende Fächer über der linken Hand entfällt (Vorschlag), die Klingen kommen jetzt aus den Ärmeln.
+- **Nachladen**: Griff in den linken Ärmel, Stapel falten, Fächer, die Klingen gleiten in beide Ärmel.
+- **Gesten**: `falteHaende('kranich' | 'flieger' | 'drache', Sekunden)`, Abläufe in `GESTEN`.
+- **Sen** (`quelle/orisen.js`, an der Figur `quelle/orifigur.js`): schaut zur nächsten Gefahr, duckt sich bei Treffern, fliegt beim Drachen als Erste los.
+- **Falten auf Gegnern** (`quelle/orifalz.js`): nach Stand 1 bis 3 mehr und breitere Knicke, dann Papierflächen; wen Ori besiegt, der faltet sich zusammen (nicht Bosse und Gegner über 4 m). Sitzt auch auf Figuren mit Skelett.
+- **Prüfen**: `node werkzeuge/handschau.mjs` (Hände allein), `BUCH=werkzeuge/oribuch.js SICHT=ego node werkzeuge/drachenfilm.mjs <ordner> 0 405` (Film im Spiel).
+
+## Drache SENBAZURU
+Vorgabe: Justin, 30.12., 10:54 (alter Drache: 5 von 10). Nur Aussehen, Bewegung, Klang und Umgebung sind neu. Schaden, Dauer, Breite, Tempo, Ladung und Steuerung in `quelle/ori.js` sind unverändert, auf jeder Grafikstufe (`tests/oridrache.test.mjs`).
+
+- **Figur** (`quelle/oridrache.js`): alles aus gefalteten Flächen im Code, kein Modell im Download. Kopf 20 % größer als vorher, Goldhörner, dreilagige Ohren, Schnurrhaare, beweglicher Kiefer mit Zahnreihen, Goldglut im Rachen, leuchtender Kranich auf der Stirn. Mähne außen elfenbein, innen dunkelrot. Schuppen, roter Rückenkamm, Bauchplatten, vier Beine, Schwanzbänder, keine Flügel. Zwei Netze, der Leib biegt sich auf der Grafikkarte. „Rote Kristallfaltungen“ am Rücken sind wegen der festen Regel als Papierfalten gebaut.
+- **Ablauf** (`quelle/oriulti.js`): Beschwörung nach Justins Zeitplan (Zahlen: `ABLAUF`), Leib entsteht aus dem Schwarm, Ende als Schwarm in den Himmel, ein roter Kranich setzt sich auf die linke Schulter. Mengen je Stufe: `MENGE`.
+- **Umgebung**: Zeitungen, Laub, Markisen und Bäume im Fahrtwind, Tonnen kippen, Schaufenster reißen, Spritzer über Wasser, Papierstreifen um getroffene Gegner, goldene Faltlinien am Boden.
+- **Lesarten**: Während der Beschwörung fliegt der Kopf schon, weil der Drache nach den Regeln sofort startet; er blickt dabei zu Ori zurück. Nahe an der Kamera fehlen einzelne Papierflächen, damit Ziele sichtbar bleiben. Beim Erscheinen ist der Kopf kurz bis zu 35 % größer, die Trefferbreite bleibt.
+- **Prüfen**: `node werkzeuge/drachenschau.mjs` (Figur allein), `node werkzeuge/drachenfilm.mjs` (ganze Ultimate Bild für Bild im Spiel).
 
 ## Weltinteraktionen
 Sechs Stadt-Interaktionen gebaut, aber nur auf `claude/project-thread-7iuucc`. Ideen: [Synergy](../synergy.md).
 
 ## Darstellung in der Ich-Sicht
-Beide Hände mit schwebenden Blättern (`modelle/ori_hand.glb`).
+Beide Hände falten und werfen im Wechsel (`modelle/ori_hand.glb`, `quelle/orihand.js`), Sen lugt links am Bildrand herein.
 
 ## Skelett und Griffpunkte
 38 Knochen (`modelle/ori.glb`), darunter `hand_*`, `finger_*`, `spitzen_*`, `daumen_*`, `klinge`, `kranich`, `schwinge_*`, vier `schoss_*` für den Mantel. Mimik: blinzeln, lächeln, ernst, sprechen, staunen.
 
 ## Technische Budgets
-Ziel 50.000–75.000 Dreiecke. Heute 56.755 nah, 13.614 fern (gemessen, Stand PR 43).
+Ziel 50.000–75.000 Dreiecke. Heute 62.388 nah, 14.960 fern (gemessen, `modelle/ori.glb`).
 
 ## Unverzichtbare Merkmale
+Anzeige an der Figur statt im HUD (Justin, Ich-Sicht): Stapel im Ärmel, Flieger am Handrücken, rotes Blatt in der linken Hand, glimmende Klingen, Faltlinien auf faltbaren Gegnern, Sens goldene Federn; Code in `quelle/orianzeige.js`, `orisen.js`, `orifalz.js`, `oribild.js`.
 Weißer Mantel, dunkle Hochsteckfrisur, rote schwebende Formen.
 
 ## Referenzbilder, positiv und negativ

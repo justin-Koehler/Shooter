@@ -2,20 +2,18 @@
 import { Blaster } from './blaster.js';
 export const ORI = {
   klinge: { groesse: 18, takt: 1 / 4, schaden: 38, kopf: 1.75, tempo: 110, ladezeit: 1.25, haelt: 14, hoechstens: 36, weit: 120 },
-  falte: { noetig: 3, dauer: 4, verfall: 6, mehr: 1.15 },
-  rueck: { schaden: 20, jeZiel: 5, tempo: 62, abklingen: 5, extra: 12, halt: 0.35, r: 0.5 },
-  flug: { dauer: 2.5, tempo: 16, abklingen: 9, schutz: 0.75, schaden: 65, koerper: { h: 0.5, r: 0.24, auge: 0.3 } },
-  formen: { abklingen: 10, halten: 0.22, rad: 0.6 },
-  kranich: { anzahl: 3, schaden: 25, tempo: 15, weit: 45, dauer: 9, zeigt: 4 },
-  fuchs: { dauer: 5, tempo: 8.5, schaden: 80, radius: 4.2, weit: 24 },
-  kroete: { leben: 400, dauer: 4, tempo: 1.1, breit: 1.9, hoch: 2.5, schaden: 70, weit: 9, winkel: 0.7 },
-  faecher: { schaden: 40, gefaltet: 70, weit: 2.9, stoss: 5, flach: 0.6, pause: 0.65, boss: 30 },
+  linien: { dauer: 6 },   // die goldenen Falten zeigen nur noch, wie viel Leben ein Gegner verloren hat (Knick weg: Justin, 19:13)
+  rueck: { schaden: 20, jeZiel: 5, tempo: 62, abklingen: 5, r: 0.5 },
+  flug: { dauer: 2.5, tempo: 16, abklingen: 9, schutz: 0.75, schaden: 45, falten: 0.18, koerper: { h: 0.5, r: 0.24, auge: 0.3 } },
+  // E faltet Gegner zu Kranichen, die auf andere fliegen (Justin, 18:32). gross: Große erst ab diesem Rest an Leben (Vorschlag); alle Zahlen eigen
+  falten: { abklingen: 10, weit: 24, winkel: 0.14, zahl: 2, nah: 5, dauer: 0.45, gross: 0.25, abLeben: 250 },
+  kranich: { je: 1, schaden: 90, radius: 0, tempo: 17, weit: 45, dauer: 9 },
+  feder: 2,   // Federleicht (19:13): so schnell fällt er höchstens, solange er wirft
   drache: { dauer: 6, dps: 110, breit: 4, jeZiel: 550, knall: 100, knallR: 5, lang: 18, tempo: 17, wende: 2.6 },
-  karte: { brieftaube: 0, sturm: 0, menagerie: 0, endlos: 0 },   // Schalter für Infinity (Heldenblatt, Abschnitt 12). Alles 0 = ohne Karten
+  karte: { brieftaube: 0, sturm: 0, endlos: 0 },   // Schalter für Infinity (Heldenblatt, Abschnitt 12). Alles 0 = ohne Karten
   jung: { dauer: 5, tempo: 13, dps: 90, nah: 1.3, je: 5, hoechstens: 3, laenge: 3 },   // Unendliche Faltung: der kleine Papierdrache (eigen)
   ladung: 1900,   // so viel Schaden füllt SENBAZURU
 };
-export const FORMEN = ['kranich', 'fuchs', 'kroete'];
 const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 
 // Magazin: 18 Klingen, alle Viertelsekunde eine
@@ -37,26 +35,28 @@ export class Magazin {
   }
 }
 
-// CREASE: goldene Faltlinien je Gegner. Drei Treffer: gefaltet markiert
+// Goldene Falten auf getroffenen Gegnern: eine reine Anzeige, wie nah sie am Ende sind. Kein Bonus
 export class Falten {
   constructor() { this.m = new Map(); }
   neu() { this.m.clear(); }
-  stand(g) { const f = this.m.get(g); return f ? f.n : 0; }
-  gefaltet(g) { const f = this.m.get(g); return !!f && f.rest > 0; }
-  // Ein Treffer. true: jetzt gerade gefaltet
-  treffer(g) {
-    let f = this.m.get(g); if (!f) this.m.set(g, f = { n: 0, ruhe: 0, rest: 0 });
-    f.ruhe = 0; if (f.rest > 0) return false;
-    if (++f.n < ORI.falte.noetig) return false;
-    f.rest = ORI.falte.dauer; return true;
+  treffer(g) { this.m.set(g, ORI.linien.dauer); }
+  stand(g) { return this.m.has(g) ? Math.min(3, Math.floor((1 - g.leben / (g.max || g.leben || 1)) * 4)) : 0; }
+  schritt(dt) { for (const [g, t] of this.m) if (g.leben <= 0 || t <= dt) this.m.delete(g); else this.m.set(g, t - dt); }
+}
+// Lässt sich g falten? Kleine sofort, Große erst fast besiegt, Bosse nie. Liefert 'ja' | 'spaeter' | 'nie'
+export function faltbar(g) {
+  if (g.leben <= 0 || g.friedlich || g.boss || g.art === 'koloss' || g.art === 'goliath') return 'nie';
+  const gross = g.a.schwer || g.a.r > 1 || (g.a.leben || 0) > ORI.falten.abLeben; return !gross || g.leben <= (g.max || g.leben) * ORI.falten.gross ? 'ja' : 'spaeter';
+}
+// Wen E faltet: den anvisierten Gegner (oder den nächsten am Fadenkreuz) und die nächsten neben ihm
+export function faltZiele(o, d, gegner, frei) {
+  const F = ORI.falten, mitte = (g) => ({ x: g.k.x - o.x, y: g.k.y + g.a.h * 0.5 - o.y, z: g.k.z - o.z }); let best = null, wert = Infinity, spaeter = null;
+  for (const g of gegner) {
+    const m = mitte(g), l = Math.hypot(m.x, m.y, m.z) || 1; if (g.leben <= 0 || l > F.weit) continue; const w = Math.acos(klemm((m.x * d.x + m.y * d.y + m.z * d.z) / l, -1, 1)); if (w > F.winkel + Math.atan2(g.a.r + 0.3, l) || !frei(g)) continue;
+    const f = faltbar(g); if (f === 'spaeter') spaeter = g; if (f === 'ja' && w * l < wert) { wert = w * l; best = g; }
   }
-  verbrauche(g) { return this.gefaltet(g) && this.m.delete(g); }
-  schritt(dt) {
-    for (const [g, f] of this.m) {
-      f.ruhe += dt; if (f.rest > 0) f.rest -= dt;
-      if (g.leben <= 0 || (f.n >= ORI.falte.noetig ? f.rest <= 0 : f.ruhe > ORI.falte.verfall)) this.m.delete(g);
-    }
-  }
+  if (!best) return { ziele: [], spaeter }; const rest = gegner.filter((g) => g !== best && faltbar(g) === 'ja').map((g) => [Math.hypot(g.k.x - best.k.x, g.k.y - best.k.y, g.k.z - best.k.z), g]).filter(([l, g]) => l < F.nah && frei(g)).sort((a, b) => a[0] - b[0]);
+  return { ziele: [best, ...rest.slice(0, F.zahl - 1).map((x) => x[1])], spaeter };
 }
 
 // Schnitt der Strecke a→b mit dem stehenden Zylinder eines Roboters (Fuß k, Radius r, Höhe h). Liefert 0..1 oder -1
@@ -106,26 +106,18 @@ export class Flieger {
   neu(ganz) { this.an = false; this.rest = 0; if (ganz) this.kuehl = 0; this.schon = new Set(); }
   starte() { if (this.an || this.kuehl > 0) return false; this.an = true; this.rest = ORI.flug.dauer; this.schon.clear(); return true; }
   lande() { if (!this.an) return false; this.an = false; this.rest = 0; this.kuehl = ORI.flug.abklingen; return true; }
+  bereit() { const war = this.kuehl > 0; this.kuehl = 0; return war; }   // Rückenwind: ein gefalteter Gegner macht ihn sofort wieder bereit (19:13)
   schritt(dt) { if (this.an) { this.rest -= dt; return this.rest <= 0; } this.kuehl = Math.max(0, this.kuehl - dt); return false; }
 }
 
-// Welchen Roboter ein Kranich nimmt: zuerst gefaltete, dann der nächste. frei: Sicht; genommen: Set der Ziele anderer Kraniche
-export function kranichZiel(p, gegner, falten, frei, genommen = new Set(), weit = ORI.kranich.weit) {
+// Welchen Roboter ein Kranich nimmt: den nächsten freien. frei: Sicht; genommen: Set der Ziele anderer Kraniche
+export function kranichZiel(p, gegner, frei, genommen = new Set(), weit = ORI.kranich.weit) {
   let best = null, wert = Infinity;
   for (const g of gegner) {
-    if (g.leben <= 0 || g.friedlich) continue;
-    const d = Math.hypot(g.k.x - p.x, g.k.y + g.a.h * 0.5 - p.y, g.k.z - p.z); if (d > weit) continue;
-    const w = d + (falten.gefaltet(g) ? -100 : 0) + (genommen.has(g) ? 40 : 0); if (w < wert && (falten.gefaltet(g) || frei(g))) { wert = w; best = g; }
+    if (g.leben <= 0 || g.friedlich || g.leise) continue; const d = Math.hypot(g.k.x - p.x, g.k.y + g.a.h * 0.5 - p.y, g.k.z - p.z); if (d > weit) continue;
+    const w = d + (genommen.has(g) ? 40 : 0); if (w < wert && frei(g)) { wert = w; best = g; }
   }
   return best;
-}
-
-// Schildkröte: fliegt der Schuss s in dieser Runde durch ihren Panzer (Fläche quer zu gier)? Von innen nach außen geht er durch
-export function trifftPanzer(t, s, dt) {
-  const K = ORI.kroete, vx = -Math.sin(t.gier), vz = -Math.cos(t.gier), a = (s.x - t.x) * vx + (s.z - t.z) * vz, b = a + (s.vx * vx + s.vz * vz) * dt;
-  if (a < 0 || b > 0.35 || b >= a) return false;
-  const f = a <= 0.35 ? 0 : klemm((a - 0.2) / Math.max(1e-6, a - b)), x = s.x + s.vx * dt * f - t.x, z = s.z + s.vz * dt * f - t.z, y = s.y + s.vy * dt * f - t.y;
-  return Math.abs(x * vz - z * vx) < K.breit && y > -0.2 && y < K.hoch;
 }
 
 // SENBAZURU: der Kopf fliegt dem Blick nach, der Körper folgt seiner Spur
@@ -161,12 +153,6 @@ export class Drache {
     for (let s = 0; s <= D.lang && !nah; s += 1) { this.punkt(s, q); nah = Math.hypot(q.x - g.k.x, q.z - g.k.z) < r && q.y > g.k.y - 2 && q.y < g.k.y + g.a.h + 2; }
     if (!nah) return 0; const v = this.summe.get(g) || 0, w = Math.min(D.dps * dt, D.jeZiel - v); if (w <= 0) return 0; this.summe.set(g, v + w); return w;
   }
-}
-
-// mouse wheel: a trackpad sends dozens of events per swipe; one step at most every ORI.formen.rad seconds
-export class Radbremse {
-  constructor(pause = ORI.formen.rad) { this.pause = pause; this.uhr = 0; }
-  schritt(dt, gedreht) { this.uhr = Math.max(0, this.uhr - dt); if (!gedreht || this.uhr > 0) return false; this.uhr = this.pause; return true; }
 }
 
 // Unendliche Faltung (Infinity): ein kleiner Papierdrache jagt von selbst. Der Körper folgt seiner Spur

@@ -51,5 +51,5 @@ export function wende(w, wurzel) {
   s.setProperty('--kreuzmass', MASS[w.kreuzGross]); s.setProperty('--kreuzfarbe', FARBE[w.kreuzFarbe]);
   s.setProperty('--kreuzkraft', { voll: 1, mittel: 0.7, zart: 0.45 }[w.kreuzKraft]); s.setProperty('--rot', FEIND[w.feind]);
   s.setProperty('--untertitel', MASS[w.schrift]); s.setProperty('--untergrund', { zart: 0.45, normal: 0.78, voll: 1 }[w.grund]);
-  s.setProperty('--kreuzrand', { stark: '3px', normal: '2px', aus: '0px' }[w.kreuzRand]); wurzel.dataset.kreuz = w.kreuz;
+  s.setProperty('--kreuzrand', { stark: '3px', normal: '2px', aus: '0px' }[w.kreuzRand]); wurzel.dataset.kreuz = w.kreuz; wurzel.dataset.sicht = 'frei';   // Justin 30.12.: no second, full HUD
 }

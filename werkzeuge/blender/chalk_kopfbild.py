@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'/home/user/shooter/werkzeuge/blender')
+import sys, os; HIER=os.path.dirname(os.path.abspath(__file__)); AUS=os.environ.get('SCHMIER','/tmp'); sys.path.insert(0,HIER)
 import numpy as np, bpy, types
 from gemeinsam import leeren; leeren()
 from held_studio import *; from held_koerper import netz, normalen, norm
@@ -10,6 +10,7 @@ t0=None
 if mi:
     t0=K.kopf(k,st)[0][0]; lid0=np.concatenate([k.fein(n,1)[0] for n in sorted(k.F) if 'eyelashes-2' in n]); k0=(k.fein('body',2)[0],); k.V=k.V+K.mimik(k,K.MIMIK[mi[0]])
 te,S,au=K.kopf(k,st)
+if 'mund' in sys.argv: te=[t for t in te if t.name in('gesicht','zahn') or t.name[:4]=='auge']
 BLICK=(.42,-.05) if mi else (.0,-.0)
 for q in 'lr':
     c,bl,r_=au[q]; b2=np.array(bl)+np.array([BLICK[0],0,BLICK[1]]); au[q]=(c,b2/np.linalg.norm(b2),r_)
@@ -40,4 +41,4 @@ bg=bpy.context.scene.world.node_tree.nodes['Background']; bpy.context.scene.rend
 bg.inputs['Color'].default_value=(.42,.34,.62,1); bpy.data.objects['kehle'].hide_render=True; bpy.data.objects['kehle'].visible_diffuse=False; bpy.data.objects['kehle'].visible_glossy=False
 from PIL import Image
 from mathutils import Matrix
-PROBE=5; exec(open('/home/user/shooter/werkzeuge/blender/chalk_deck.py').read()); decken('/tmp/dk%s.png'%(mi[0] if mi else ''),k.R['head'],k.mit('head',e*[0,1,1]),int(__import__('os').environ.get('SPP','16')),PROBE,(2,) if mi else (0,1,2))
+PROBE=14 if 'mund' in sys.argv else 5; exec(open(os.path.join(HIER,'chalk_deck.py')).read()); decken(AUS+'/dk%s.png'%(mi[0] if mi else ''),k.R['head'],k.mit('head',e*[0,1,1]),int(__import__('os').environ.get('SPP','16')),PROBE,(2,) if mi or 'mund' in sys.argv else (0,1,2))
