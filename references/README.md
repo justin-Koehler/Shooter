@@ -20,6 +20,7 @@ Urteile stammen von Justin. Wo „noch offen“ steht, ist das Bild ein Stand de
 | R11 | [Ballast, vorn und hinten](characters/ballast-30-12.jpg) | **Maßstab für Mechanik:** Kolben, Turbinen, Platten mit abgeplatzten Kanten | Kopf etwas größer, Kragen, einzelne Finger, breitere Füße | 9/10 im Gruppenbild (15:07) |
 | R12 | [Button](characters/button-30-12.jpg), Stand PR 31, nicht in main | Knopfauge, Kreuzauge, Schal, Nähte, Flicken | Fell in größere Büschel, weniger feine Haare | Idee 10/10, Stiltreue 6/10 (15:07) |
 | R13 | [Rundgang Industrieviertel](environment/industrieviertel-rundgang.jpg): Überblick, Schrottplatz, Halle, Hochofen | Klare Umrisse der Anlagen, Licht in der Halle | Leere Böden, glatte Tanks, Schrottautos zu einfach | noch offen |
+| R14 | [Bahnnetz 01](environment/bahnnetz-01.jpg), [südliches Gleisfeld](environment/bahnnetz-02-sueden.jpg) | Lage und Verbindungen der drei Bahnsysteme | Abstände und Radien sind schematisch ([Befunde](../doku/technical/GLEISNETZ.md#drei-befunde-zum-plan)) | [Vorgabe 15:51](../doku/vorgaben/eisenbahnnetz.md) |
 
 R11 und R12 sind mit dem Licht des Hauptmenüs vor neutralem Grund aufgenommen, nicht mit dem Stadtlicht. Farben deshalb nur in der Testszene (R6) vergleichen. Die Spalte „Ändern“ bei R13 ist eine Einschätzung des Art Directors.
 
