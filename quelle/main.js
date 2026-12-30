@@ -26,7 +26,7 @@ import { Verkehr, ampelPhase } from './verkehr.js';
 import { Fuhrpark } from './autos.js';
 import { planeAutos } from './autoplan.js';
 import { Himmel, ZEITEN } from './himmel.js';
-import { Himmelsriss, aetherAdern } from './goldriss.js';
+import { Himmelsriss, aetherAdern, rissPuls } from './goldriss.js';
 import { Bild } from './bild.js';
 import { Eingabe } from './eingabe.js';
 import { Spieler } from './spieler.js';
@@ -1747,7 +1747,8 @@ async function start() {
       so.farbe = so.farbe || new THREE.Color(); so.farbe.set(zt.sonne);
       // comic effects (bild.js): colour split around the rift, speed lines when dashing or charging
       const ri = bild.wirkung.riss; _sonne.copy(riss.dir).multiplyScalar(2000).add(kamera.position).project(kamera);
-      ri.x = _sonne.x * 0.5 + 0.5; ri.y = _sonne.y * 0.5 + 0.5; ri.stark = riss.netz.visible && _blick.dot(riss.dir) > 0.1 ? 1 : 0;
+      ri.x = _sonne.x * 0.5 + 0.5; ri.y = _sonne.y * 0.5 + 0.5; ri.stark = riss.netz.visible && _blick.dot(riss.dir) > 0.1 ? 0.45 + 1.0 * Math.sin(rissPuls.value * Math.PI) : 0;
+      bild.wirkung.tag = Math.min(1, (zt.sonneStark || 0) / 5);   // by day lamps hardly bloom
       bild.blitze = !!spieler.wackeln;
       bild.wirkung.tempo = imMenue || lauf.pause ? 0 : Math.max(spieler.dash > 0 ? 1 : 0, Math.min(1, Math.max(0, (spieler.tempo - 10) / 6)));
     }
@@ -1802,7 +1803,7 @@ async function start() {
     } else { selbstbild.zeige(null, dt); if (selbstFigur) selbstFigur.visible = false; schuss.halter.visible = lauf.art !== 'menue'; }   // no gun in the main menu
     filmSchritt(dt);
     himmel.kuppel.position.copy(kamera.position);   // the sky follows the film camera too (else the dome is seen from outside)
-    riss.stark = rissFest >= 0 ? rissFest : ZEITEN[himmel.zeit].riss || 0; riss.schritt(dt, kamera);
+    riss.stark = rissFest >= 0 ? rissFest : ZEITEN[himmel.zeit].riss || 0; if (riss.schritt(dt, kamera) && !imMenue && !lauf.pause) klang.donner(false);   // a surge: a deep rumble
     { const z = (spiel.adernTest || (!imMenue && grossAn())) ? 1 : 0; if (z || adern.value > 0) adern.value = Math.abs(z - adern.value) < 0.01 ? z : adern.value + (z - adern.value) * Math.min(1, dt * 4); }   // ultimate: gold veins over weapon and arms
     bild.zeichne(dt);
     // Bildrate messen, bei Ruckeln eine Stufe herunter

@@ -24,47 +24,43 @@ export function risslinien(seed = 7, { arme = 6, breit = 0.03, streck = 1 } = {}
   return aus;
 }
 
-// The great rift: reality broken like a pane of glass. An opening with a jagged rim, arms running out from its points,
-// chords between the arms (the rings of a glass break), the shards between them, and fine forks.
-// → { rand: [[x, y] …] (closed), linien: as risslinien, scherben: [{ p: [[x, y] …], ring: 0..1 }] }
-export function glasriss(seed = 11, { arme = 11, streck = 1.5, dreh = -0.2, offen = 0.13 } = {}) {
-  const r = rng(seed), linien = [], scherben = [], rand = [], A = [];
-  const cd = Math.cos(dreh), sd = Math.sin(dreh), um = ([x, y]) => [x * streck * cd - y * sd, x * streck * sd + y * cd];
-  const RINGE = [0, 0.1, 0.23, 0.4, 0.62, 1];
-  for (let i = 0; i < arme; i++) {
-    const w = (i + (r() - 0.5) * 0.5) / arme * 6.283, schlitz = Math.pow(Math.cos(w - 0.5), 2), r0 = offen * (0.55 + 0.35 * r() + 1.5 * schlitz), R = r0 + (r() < 0.45 ? 0.8 : 0.34) * (0.75 + 0.35 * r());   // the opening is a slanted slit, a few arms reach far
-    let ab = 0;
-    A.push({ w, r0, p: RINGE.map((k, j) => { if (j) ab += (r() - 0.5) * 0.17; const q = r0 + (R - r0) * k; return [Math.cos(w + ab) * q, Math.sin(w + ab) * q]; }) });
+// The great rift: one main fracture, a long gash with uneven rims, wide in the middle and running out at both ends.
+// From its rims a few branches of very different length and strength grow and fork like roots; broken pieces hang near it.
+// → { mitte, links, rechts: [[x, y] …] (same length; the rims meet at both ends), linien: as risslinien, scherben: [{ p, tiefe: 0..1 }] }
+export function hauptriss(seed = 5, { von = [-0.62, 0.8], bis = [0.12, -0.6], breit = 0.27 } = {}) {
+  const r = rng(seed), N = 22, mitte = [], links = [], rechts = [], linien = [], scherben = [];
+  const lx = bis[0] - von[0], ly = bis[1] - von[1], L = Math.hypot(lx, ly), tx = lx / L, ty = ly / L, nx = -ty, ny = tx;
+  const bogen = (r() - 0.5) * 0.12, w1 = r() * 6.283;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, rand = Math.pow(Math.sin(Math.PI * t), 0.75), ab = rand * (bogen + 0.035 * Math.sin(t * 9 + w1)) + (i % N ? (r() - 0.5) * 0.045 : 0);
+    const x = von[0] + lx * t + nx * ab, y = von[1] + ly * t + ny * ab, k = i % N ? breit * rand * (i % 2 ? 0.62 : 0.42) : 0;
+    const l = k * (0.6 + 0.75 * r()), q = k * (0.6 + 0.75 * r());
+    mitte.push([x, y]); links.push([x + nx * l, y + ny * l]); rechts.push([x - nx * q, y - ny * q]);
   }
-  const zack = (a, b, n, amp) => {   // a broken line from a to b
-    const p = [a], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l;
-    for (let i = 1; i < n; i++) { const t = (i + (r() - 0.5) * 0.5) / n, o = (r() - 0.5) * amp * l; p.push([a[0] + (b[0] - a[0]) * t + nx * o, a[1] + (b[1] - a[1]) * t + ny * o]); }
-    p.push(b); return p;
+  for (const R of [links, rechts]) linien.push({ p: R, w: R.map((_, i) => 0.005 + 0.014 * Math.sin(Math.PI * i / N) * (0.5 + r())) });
+  const ast = (x, y, a, lang, w, tiefe) => {
+    const n = Math.max(4, Math.round(lang / 0.045)), p = [[x, y]], ws = [w], kurve = (r() - 0.5) * 0.16; let zack = 0;
+    for (let i = 1; i <= n; i++) {
+      zack = (r() - 0.5) * 1.1 - zack * 0.4; a += kurve + (r() - 0.5) * 0.12;
+      const s = lang / n * (0.6 + 0.8 * r()), k = 1 - i / n;
+      x += Math.cos(a + zack) * s; y += Math.sin(a + zack) * s; p.push([x, y]); ws.push(w * Math.pow(k, 0.9) * (0.7 + 0.6 * r()));
+      if (tiefe < 2 && i > 1 && i < n - 1 && r() < 0.2) ast(x, y, a + (r() < 0.5 ? -1 : 1) * (0.5 + 0.5 * r()), lang * k * (0.35 + 0.45 * r()), w * k * 0.6, tiefe + 1);
+    }
+    ws[n] = 0; linien.push({ p, w: ws });
   };
-  const dazu = (p, w0, w1) => linien.push({ p: p.map(um), w: p.map((_, i) => w0 + (w1 - w0) * i / (p.length - 1)) });
-  A.forEach((a, i) => {
-    const b = A[(i + 1) % arme], wm = (a.w + b.w + (i === arme - 1 ? 6.283 : 0)) / 2, rm = Math.min(a.r0, b.r0) * (0.62 + 0.25 * r());
-    const mitte = [Math.cos(wm) * rm, Math.sin(wm) * rm];
-    rand.push(a.p[0], mitte);
-    // arm: thick at the rim, out to nothing
-    const p = [a.p[0]]; for (let k = 1; k < a.p.length; k++) p.push(...zack(a.p[k - 1], a.p[k], 3, 0.24).slice(1));
-    const n = p.length - 1; linien.push({ p: p.map(um), w: p.map((_, j) => 0.019 * Math.pow(1 - j / n, 0.85)) });
-    // chords, thinner and rarer outwards; the shards between them
-    for (let k = 1; k < 5; k++) {
-      if (r() < [0, 1, 0.6, 0.15, 0][k]) dazu(zack(a.p[k], b.p[k], 3, 0.16), 0.0042 - 0.0007 * k, 0.0034 - 0.0007 * k);
-      const innen = k === 1 ? [a.p[0], mitte, b.p[0]] : [a.p[k - 1], b.p[k - 1]];
-      if (k < 3 || r() < 0.5) scherben.push({ p: [...innen, b.p[k], a.p[k]].map(um), ring: (k - 1) / 4 });
-    }
-    // fine forks
-    for (let k = 2; k < 6; k++) if (r() < 0.62) {
-      const o = a.p[k - 1], z = a.p[k], t = r(), s = [o[0] + (z[0] - o[0]) * t, o[1] + (z[1] - o[1]) * t], wi = a.w + (r() < 0.5 ? -1 : 1) * (0.5 + 0.6 * r()), l = 0.07 + 0.15 * r();
-      const e = [s[0] + Math.cos(wi) * l, s[1] + Math.sin(wi) * l]; dazu(zack(s, e, 4, 0.3), 0.0062, 0);
-      if (r() < 0.35) { const w2 = wi + (r() - 0.5) * 1.6; dazu(zack(e, [e[0] + Math.cos(w2) * l * 0.6, e[1] + Math.sin(w2) * l * 0.6], 3, 0.3), 0.0018, 0); }
-    }
-  });
-  const R = rand.map(um);
-  linien.push({ p: [...R, R[0]], w: Array(R.length + 1).fill(0.013) });
-  return { rand: R, linien, scherben };
+  // the two ends run on, and branches leave the rims in uneven steps
+  const wt = Math.atan2(ty, tx); ast(...von, wt + Math.PI, 0.5, 0.008, 0); ast(...bis, wt, 0.22, 0.006, 0);
+  for (let i = 2 + Math.floor(r() * 2); i < N - 1; i += 2 + Math.floor(r() * 3)) {
+    const seite = r() < 0.5 ? 1 : -1, q = (seite > 0 ? links : rechts)[i], stark = Math.pow(r(), 1.5);
+    ast(q[0], q[1], Math.atan2(ny * seite, nx * seite) + (r() - 0.5) * 1.1, 0.18 + 0.75 * stark, 0.0055 + 0.013 * stark, 0);
+  }
+  // pieces of sky knocked out beside the rims, the near ones bigger
+  for (let i = 0; i < 26; i++) {
+    const k = 2 + Math.floor(r() * (N - 3)), seite = r() < 0.5 ? 1 : -1, q = (seite > 0 ? links : rechts)[k], tiefe = r(), ab = 0.015 + 0.13 * r() * r(), g = 0.008 + 0.03 * tiefe * tiefe, w0 = r() * 6.283, n = 3 + Math.floor(r() * 2);
+    const cx = q[0] + nx * seite * ab, cy = q[1] + ny * seite * ab;
+    scherben.push({ tiefe, p: Array.from({ length: n }, (_, j) => { const w = w0 + (j + (r() - 0.5) * 0.5) / n * 6.283, l = g * (0.6 + 0.8 * r()); return [cx + Math.cos(w) * l, cy + Math.sin(w) * l * 1.4]; }) });
+  }
+  return { mitte, links, rechts, linien, scherben };
 }
 
 // the same lines as SVG paths (one per arm, so each keeps its own width)
