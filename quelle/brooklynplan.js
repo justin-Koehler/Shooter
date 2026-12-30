@@ -8,7 +8,8 @@ import { planOben, DACH, dachHoehe } from './brooklynoben.js';
 import { planUnten, STATION, loch } from './brooklynuntenplan.js';
 import { planHof, platten } from './brooklynhof.js';
 import { planArena, SUEDTOR } from './brooklynarena.js';
-import { KARTE, GRENZE_S, LAND, STREIFEN, STRASSEN, stadtplan, netzS } from './stadtplan.js';
+import { UFER_LINIE } from './stadt_ufer.js';
+import { KARTE, GRENZE_S, LAND, STREIFEN, STRASSEN, DIAGONALEN, stadtplan, netzS, hoeheBei } from './stadtplan.js';
 
 export const GRENZE_B = { x0: -74, x1: 56.4, z0: -73, z1: 75 };
 export const STRASSE_B = { halb: 6, geh: 11, querNord: -46, querSued: -34, gehNord: -51, gehSued: -29 };
@@ -298,8 +299,9 @@ export function planeBrooklyn() {
   const punkte = netz.punkte(5).filter((p) => p.x > (KARTE.gross ? grenze.x0 : B.x0) + 3 && p.x < (KARTE.gross ? grenze.x1 : B.x1) - 2 && p.z > (KARTE.gross ? grenze.z0 : B.z0) + 3 && p.z < grenze.z1 - 3 && !inKasten(p) && autos.every((a) => Math.hypot(a.x - p.x, a.z - p.z) > 3.4) && Math.hypot(p.x - 1.5, p.z - 68) > 12);
   // parts for the minimap (same words as lichtgrau.js)
   const teile = [{ art: 'boden', umriss: [{ x: B.x0, z: B.z0 }, { x: 57, z: B.z0 }, { x: 57, z: B.z1 }, { x: B.x0, z: B.z1 }] }, ...mehr.filter((q) => q.boden).map((q) => ({ art: 'boden', umriss: q.boden })), { art: 'strasse', punkte: [B.z1, 44, 34, 24, 14, 4, -6, -16, -29, B.z0].map((z) => ({ x: mitte(z), z })), breite: 12 }, { art: 'strasse', punkte: [QUERGASSE.a, QUERGASSE.b].map(([x, z]) => ({ x, z })), breite: 6.4 }, { art: 'strasse', punkte: [{ x: B.x0, z: -40 }, { x: 57, z: -40 }], breite: 12 }, ...mehr.flatMap((q) => q.teile || [])];
-  if (KARTE.gross) { const R = (x0, x1, z0, z1) => [{ x: x0, z: z0 }, { x: x1, z: z0 }, { x: x1, z: z1 }, { x: x0, z: z1 }]; teile.unshift(...LAND.map((q) => ({ art: 'boden', umriss: R(...q) })), { art: 'park', umriss: R(...STREIFEN.park) }, ...STRASSEN.filter((q) => q[1] || q[0] === 'z').map(([ax, p, h, v, b]) => ({ art: 'strasse', breite: h * 2, punkte: ax === 'x' ? [{ x: p, z: v }, { x: p, z: b }] : [{ x: v, z: p }, { x: b, z: p }] })), { art: 'strasse', breite: 12, punkte: [{ x: 0, z: -420 }, { x: 0, z: -70 }] }, { art: 'strasse', breite: 12, punkte: [{ x: 0, z: 70 }, { x: 0, z: 380 }] }); }
+  if (KARTE.gross) { const R = (x0, x1, z0, z1) => [{ x: x0, z: z0 }, { x: x1, z: z0 }, { x: x1, z: z1 }, { x: x0, z: z1 }]; teile.unshift(...LAND.map((q) => ({ art: 'boden', umriss: R(...q) })), { art: 'park', umriss: R(...STREIFEN.park) }, { art: 'boden', umriss: UFER_LINIE.map(([x, z]) => ({ x, z })) }, { art: 'park', umriss: UFER_LINIE.map(([x, z]) => ({ x: Math.max(57.4, x - 5), z })) }, ...STRASSEN.filter((q) => q[1] || q[0] === 'z').map(([ax, p, h, v, b]) => ({ art: 'strasse', breite: h * 2, punkte: ax === 'x' ? [{ x: p, z: v }, { x: p, z: b }] : [{ x: v, z: p }, { x: b, z: p }] })), { art: 'strasse', breite: 12, punkte: [{ x: 0, z: -420 }, { x: 0, z: -70 }] }, { art: 'strasse', breite: 12, punkte: [{ x: 0, z: 70 }, { x: 0, z: 380 }] }); }
   const ziele = { station: { x: 33, z: 20 }, bodega: { x: -17.5, z: 54.6 }, kurve: { x: mitte(-24), z: -24 }, platz: { x: 34, z: 12 }, gasse: { x: 45, z: -4.5 }, cafe: { x: kp(-7)[0], z: kp(-7)[1] }, unterbahn: { x: 13.5 + mitte(24), z: 24 }, depot: { x: 43, z: 58 }, gleise: { x: 0, z: -68 }, hof: { x: -33, z: 20 }, ...Object.assign({}, ...mehr.map((q) => q.ziele)) };
-  _p = { teile, kaesten, netz, punkte, inKasten, grenze, start: { x: 1.5, z: 68, blick: { x: -0.5, z: 0 } }, stuetzen, linie, haken, spiegel, magnet, ziele, innen: mehr.flatMap((q) => q.innen || []) };
+  if (KARTE.gross) teile.push(...DIAGONALEN.map(([, h, L]) => ({ art: 'strasse', breite: h * 2, punkte: L.map(([x, z]) => ({ x, z })) })));
+  _p = { gelaende: KARTE.gross ? hoeheBei : null, teile, kaesten, netz, punkte, inKasten, grenze, start: { x: 1.5, z: 68, blick: { x: -0.5, z: 0 } }, stuetzen, linie, haken, spiegel, magnet, ziele, innen: mehr.flatMap((q) => q.innen || []) };
   return _p;
 }

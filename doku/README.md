@@ -5,6 +5,7 @@
 | Datei | Zweck |
 |---|---|
 | [Anweisungen](../Anweisungen.md) | Arbeitsauftrag für die Umsetzung |
+| [Art Bible](artbible.md) | **Maßgeblich für alles Sichtbare**: Justins Art Direction "Painted Fracture" im Wortlaut, 30.12. |
 | [Report](../Report.md) | Verbindliche Designrichtung, Bestandsanalyse, Story, Helden und Infinity |
 | [Missionsbuch](story/genesis-missionen.md) | 16 Missionen mit Szenen, Zielen, Wendungen und Checkpoints |
 | [Kampagne mit Funke](story/genesis-kampagne-funke.md) | Justins Kampagne mit Funke: drei Akte, 20 Missionen (Abschnitt 4), Figuren, Bosse, Enden |
