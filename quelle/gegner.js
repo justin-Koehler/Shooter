@@ -138,10 +138,11 @@ export class Schlacht {
   // von: Flugrichtung des Schusses { x, z } – der Schild fängt, was wirklich von vorn kommt (auch Abpraller); ohne: vom Helden her
   treffe(g, schaden, kopf, kern, wucht = 1, stoss = null, teil = null, von = null) {
     if (g.leben <= 0) return;
+    let schild = false, bruch = false;   // für Bild und Ton des Treffers: ein Schild fing ihn, Rüstung oder Schild brachen
     // the shield bearer's riot shield: a hit from the front (toward the hero) does a sixth, unless it is the head
     if (g.typ === 'schildtraeger' && !(g.ab && g.ab.arm_l) && !kopf && !(g.offen > 0) && (von || this._held)) {
       const hx = von ? -von.x : this._held.x - g.k.x, hz = von ? -von.z : this._held.z - g.k.z, hl = Math.hypot(hx, hz) || 1;
-      if ((hx * -Math.sin(g.gier) + hz * -Math.cos(g.gier)) / hl > 0.45) { schaden *= g.a.frontSchutz; this.e.push({ typ: 'schildBlock', g }); }
+      if ((hx * -Math.sin(g.gier) + hz * -Math.cos(g.gier)) / hl > 0.45) { schaden *= g.a.frontSchutz; schild = true; this.e.push({ typ: 'schildBlock', g }); }
     }
     if (g.a.aegis) {
       const t = aegisTreffer(this, g, schaden, wucht, stoss);
@@ -159,12 +160,13 @@ export class Schlacht {
     g.ruhe = 0;
     // Schild fängt zuerst
     let ab = 0;   // was Schild und Rüstung abbekommen (zählt für Zahl und Superkraft)
-    if (g.schild > 0) { const s = Math.min(g.schild, w); g.schild -= s; w -= s; ab += s; }
+    if (g.schild > 0) { const s = Math.min(g.schild, w); g.schild -= s; w -= s; ab += s; if (g.schild <= 0) bruch = true; else schild = true; }
     // Rüstung schluckt einen Teil (Kopf und Kern treffen voll)
     const panzer = g.ruestung > 0 && w > 0 && !kopf && !kern;
     if (g.ruestung > 0 && w > 0) {
       const f = panzer ? 1 - POOL.ruestungSchluckt : 1, r = Math.min(g.ruestung, w * f);
       g.ruestung -= r; w -= r / f; ab += r;
+      if (g.ruestung <= 0) bruch = true;
     }
     const art = kern ? 'kern' : kopf && g.a.kopf > 1 ? 'kopf' : g.frost ? 'frost' : panzer ? 'panzer' : 'normal';
     const echt = ab + Math.min(w, g.leben);
@@ -178,7 +180,7 @@ export class Schlacht {
     g.getroffen = 0.18;
     if (g.zustand === 'landet') { g.zustand = 'jagt'; }
     if (g.leben <= 0) { g.leben = 0; g.zustand = 'tot'; }
-    this.zahlen.push({ g, w: echt, art, tot: g.leben <= 0 });
+    this.zahlen.push({ g, w: echt, art, tot: g.leben <= 0, schild, bruch });
     if (this.zahlen.length > 400) this.zahlen.splice(0, 200);
   }
 

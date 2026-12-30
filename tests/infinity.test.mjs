@@ -40,7 +40,7 @@ test('Infinity cards: written into the hero they work and leave nothing behind',
   assert.ok(b.flasche() && b.flasche()); assert.equal(b.flasche(), null);
   setze({ restglut: 1 }); b.neu(); b.stufen = 6; assert.ok(b.ablassen()); assert.equal(b.stufen, 2);
   // the wildest build still loses damage with every bounce, and the bounces end
-  setze(Object.fromEntries(KARTEN.map((k) => [k.id, k.max])), OPFER); assert.ok(FUNKE.gewehr.prall.f < 1 && FUNKE.gewehr.prall.max <= 6);
+  setze(Object.fromEntries(KARTEN.map((k) => [k.id, k.max])), OPFER); assert.ok(FUNKE.gewehr.prall.f * 0.75 < 1 && FUNKE.gewehr.prall.max <= 6);   // steel keeps 75 %
   setze({}, [opfer('o_flasche'), opfer('o_panzer')]); assert.equal(FUNKE.flasche.abklingen, 16); assert.equal(FUNKE.gewehr.prall.max, 2); assert.equal(FUNKE.rutschen.ladungen, 3);
   setze({}); assert.equal(bild(), alt);
 });

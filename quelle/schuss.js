@@ -214,6 +214,8 @@ export class Schuss {
         if (!kopie.has(o.material)) { const m = o.material.clone(); m.emissive = new THREE.Color(0, 0, 0); kopie.set(o.material, m); this.koerperStoffe.push(m); }
         o.material = kopie.get(o.material);
       }); }
+    // hands and sleeves share their materials with cars and bins out in the city: own copies, or the gold veins of the ultimate crawl over the street
+    { const kopie = new Map(); blaster.traverse((o) => { if (!o.isMesh || !o.userData.hand || !o.material || Array.isArray(o.material)) return; if (!kopie.has(o.material)) kopie.set(o.material, o.material.clone()); o.material = kopie.get(o.material); }); }
     // a small LCD on the rifle (Justin, 10 Dec): the heat bonus in segment digits, SEC when the vent is ready
     const lc = document.createElement('canvas'); lc.width = 128; lc.height = 64;
     this.lcdC = lc; this.lcdTex = new THREE.CanvasTexture(lc); this.lcdTex.colorSpace = THREE.SRGBColorSpace;
@@ -296,6 +298,12 @@ export class Schuss {
     // thin trail from muzzle to the hit, lingers a moment
     this.spuren = []; this.spurNetz = bolzenNetz(24, [1.0, 0.62, 0.3], 0.22);
     scene.add(this.spurNetz.netz);
+    // Abpraller: ein türkisfarbener Winkel an der Stelle; Schild: eine sechseckige Welle; Hülsen und Panzersplitter
+    this.winkel = []; this.winkelNetz = bolzenNetz(16, [0.2, 0.95, 0.85], 1.5); this.winkelNetz.netz.visible = false; scene.add(this.winkelNetz.netz);
+    const hexBild = hexTextur(), hg = new THREE.PlaneGeometry(1, 1);
+    this.wellen = Array.from({ length: 4 }, () => { const m = new THREE.Mesh(hg, new THREE.MeshBasicMaterial({ map: hexBild, color: 0x58d8ff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false })); m.visible = false; m.renderOrder = 8; scene.add(m); return { m, t: 1 }; });
+    this.wellenNr = 0;
+    this.splitter = new Splitter(scene);
     // impact flash on robots (hit = small, kill = big)
     this.knalle = [];
     const knallBild = comicBlitz(8, 1234), km = () => new THREE.MeshBasicMaterial({ map: knallBild, transparent: true, depthWrite: false, opacity: 0, fog: false, toneMapped: false });
@@ -330,6 +338,25 @@ export class Schuss {
   knall(p, dir, gross) {
     const kn = this.knalle[this.knallNr = (this.knallNr + 1) % this.knalle.length];
     kn.m.position.copy(p).addScaledVector(dir, -0.25); kn.t = 0; kn.gross = gross; kn.dreh = Math.random() * 6.28; kn.m.visible = true;
+  }
+
+  // rein, raus: Richtungen vor und nach dem Abprallen
+  winkelBlitz(p, rein, raus) {
+    this.winkel.push({ p: p.clone(), a: rein.clone(), b: raus.clone(), t: 0 });
+    if (this.winkel.length > this.winkelNetz.n / 2) this.winkel.shift();
+  }
+  hexWelle(p, gross = 1) { const w = this.wellen[this.wellenNr = (this.wellenNr + 1) % this.wellen.length]; w.m.position.copy(p); w.t = 0; w.gross = gross; }
+  // Patronenhülse: fliegt rechts am Gewehr heraus
+  huelse(kamera) {
+    const q = kamera.quaternion; _a.set(0.3, -0.17, -0.62).applyQuaternion(q).add(kamera.position); _b.set(1.7 + Math.random(), 1.9 + Math.random() * 0.8, 0.3 - Math.random() * 0.6).applyQuaternion(q);
+    this.splitter.wirf(_a, _b, 0.012, 0.012, 0.04, HUELSE, 0.9);
+  }
+  // Rüstung bricht: eckige Platten fliegen auseinander
+  platten(p, dir, anzahl = 9) {
+    for (let i = 0; i < anzahl; i++) {
+      _b.set(Math.random() - 0.5, Math.random() * 0.8, Math.random() - 0.5).multiplyScalar(7).addScaledVector(dir, -1.5);
+      const s = 0.05 + Math.random() * 0.09; this.splitter.wirf(p, _b, s, s * (0.6 + Math.random()), 0.018, i % 3 ? PLATTE : PLATTE_BLAU, 1.1);
+    }
   }
 
   funkenWurf(p, n, anzahl, farbe, tempo = 7) {
@@ -368,12 +395,12 @@ export class Schuss {
     else c.copy(_glutA).lerp(_glutB, h * h).multiplyScalar(flacker);
     // the hot spots of the metal glow clearly (Justin, 10 Dec: the heat is shown by the rifle, not by a number):
     // dull red at the start, orange, then yellow, white at white heat; a soft light from the barrel lights the hand
-    const g = weiss ? 2.2 : (0.15 + h) * h * 2.6;
+    const g = weiss ? 1.1 : (0.15 + h) * h * 2.6;
     _glutMisch.copy(_glutBlech).lerp(_glutGelb, Math.max(0, (h - 0.45) / 0.55));
     for (const m of this.hitzeStoffe || []) { m.emissive.copy(weiss ? _glutBlechW : _glutMisch).multiplyScalar(g * flacker); }
-    const k = weiss ? 0.4 : h * h * h * h * 0.3;   // the body: dull red late, orange-white at white heat
+    const k = weiss ? 0.1 : h * h * h * h * 0.2;   // the body: dull red late, orange-white at white heat
     for (const m of this.koerperStoffe || []) { m.emissive.copy(weiss ? _glutBlechW : _glutBlech).multiplyScalar(k * flacker); }
-    if (this.hitzeLicht) { this.hitzeLicht.intensity = weiss ? 2.5 : h * h * 1.8; this.hitzeLicht.color.copy(weiss ? _glutBlechW : _glutMisch); }
+    if (this.hitzeLicht) { this.hitzeLicht.intensity = weiss ? 0.9 : h * h * 1.2; this.hitzeLicht.color.copy(weiss ? _glutBlechW : _glutMisch); }
   }
 
   // Die sechs Glutzellen an der Seite (Kinder zelle_0 … zelle_5): stand 0..6 mit Nachkommastelle.
@@ -584,6 +611,24 @@ export class Schuss {
       kn.m.quaternion.copy(kamera.quaternion); kn.m.rotateZ(kn.dreh);
     }
 
+    this.winkelNetz.netz.visible = this.winkel.length > 0;
+    if (this.winkel.length) {
+      const W = this.winkelNetz;
+      for (let k = this.winkel.length - 1; k >= 0; k--) if ((this.winkel[k].t += dt) > 0.26) this.winkel.splice(k, 1);
+      for (let k = 0; k < W.n / 2; k++) {
+        const w = this.winkel[k]; if (!w) { W.aus(k * 2); W.aus(k * 2 + 1); continue; }
+        const l = 0.5 + 0.5 * Math.min(1, w.t / 0.06), s = 1.6 * (1 - w.t / 0.26);
+        W.setze(k * 2, w.p.x - w.a.x * l, w.p.y - w.a.y * l, w.p.z - w.a.z * l, w.p.x, w.p.y, w.p.z, s); W.setze(k * 2 + 1, w.p.x, w.p.y, w.p.z, w.p.x + w.b.x * l, w.p.y + w.b.y * l, w.p.z + w.b.z * l, s);
+      }
+      W.fertig();
+    }
+    for (const w of this.wellen) {
+      if (w.t >= 1) continue;
+      w.t = Math.min(1, w.t + dt / 0.3); w.m.visible = w.t < 1;
+      w.m.material.opacity = (1 - w.t) ** 1.5; w.m.scale.setScalar(w.gross * (0.5 + 1.3 * (1 - (1 - w.t) ** 3))); w.m.quaternion.copy(kamera.quaternion);
+    }
+    this.splitter.schritt(dt);
+
     // Funken fallen
     let lebt = false;
     for (let i = 0; i < this.nF; i++) {
@@ -606,6 +651,45 @@ export class Schuss {
 }
 
 // Gezeichneter Comic-Knall: harte Zacken in drei Farbflächen statt weichem Leuchten
+// Hülsen und Splitter: ein fester Vorrat in einem einzigen Zeichenaufruf, nichts davon stößt an etwas an außer am Boden
+const HUELSE = new THREE.Color(0xe2a13c), PLATTE = new THREE.Color(0xe9e2d2), PLATTE_BLAU = new THREE.Color(0x4a7bb5);
+class Splitter {
+  constructor(scene, n = 72) {
+    this.n = n; this.nr = 0; this.liste = Array.from({ length: n }, () => ({ t: 0, p: new THREE.Vector3(), v: new THREE.Vector3(), g: new THREE.Vector3(), w: new THREE.Euler(), dw: 0, y0: 0 }));
+    this.netz = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: 0.4, metalness: 0.35 }), n);
+    this.netz.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.netz.frustumCulled = false; this.netz.visible = false;
+    for (let i = 0; i < n; i++) this.netz.setColorAt(i, PLATTE);
+    this.m = new THREE.Matrix4(); this.q = new THREE.Quaternion(); scene.add(this.netz);
+  }
+  wirf(p, v, x, y, z, farbe, dauer) {
+    const i = this.nr = (this.nr + 1) % this.n, s = this.liste[i];
+    s.t = dauer; s.p.copy(p); s.v.copy(v); s.g.set(x, y, z); s.w.set(Math.random() * 6, Math.random() * 6, 0); s.dw = 8 + Math.random() * 14; s.y0 = p.y - 1.55 - 0.1;
+    this.netz.setColorAt(i, farbe); this.netz.instanceColor.needsUpdate = true;
+  }
+  schritt(dt) {
+    let lebt = false;
+    for (let i = 0; i < this.n; i++) {
+      const s = this.liste[i];
+      if (s.t > 0) {
+        s.t -= dt; s.v.y -= 15 * dt; s.p.addScaledVector(s.v, dt); s.w.x += s.dw * dt; s.w.y += s.dw * 0.6 * dt;
+        if (s.p.y < s.y0 && s.v.y < 0) { s.p.y = s.y0; s.v.multiplyScalar(0.45); s.v.y *= -0.8; s.dw *= 0.5; }
+      }
+      const k = s.t > 0 ? Math.min(1, s.t / 0.2) : 0; if (k) lebt = true;
+      this.m.compose(s.p, this.q.setFromEuler(s.w), _c.copy(s.g).multiplyScalar(k)); this.netz.setMatrixAt(i, this.m);
+    }
+    if (lebt || this.netz.visible) this.netz.instanceMatrix.needsUpdate = true;
+    this.netz.visible = lebt;
+  }
+}
+// Schildtreffer: Wabenmuster in einem Sechseck, zum Rand hin kräftiger
+function hexTextur() {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  const hex = (mx, my, r) => { x.beginPath(); for (let i = 0; i <= 6; i++) x.lineTo(mx + Math.cos(i * Math.PI / 3) * r, my + Math.sin(i * Math.PI / 3) * r); };
+  x.fillStyle = '#000'; x.fillRect(0, 0, 128, 128); x.save(); hex(64, 64, 58); x.clip();
+  for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) { const mx = 64 + i * 21, my = 64 + (j + (i & 1) / 2) * 24.2; x.strokeStyle = `rgba(255,255,255,${Math.min(0.75, Math.hypot(mx - 64, my - 64) / 70)})`; x.lineWidth = 2.5; hex(mx, my, 13); x.stroke(); }
+  x.restore(); x.strokeStyle = '#fff'; x.lineWidth = 6; hex(64, 64, 58); x.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
 function comicBlitz(zacken, saat) {
   const c = document.createElement('canvas'); c.width = c.height = 128;
   const x = c.getContext('2d'); let r = saat; const z = () => (r = (r * 16807) % 2147483647) / 2147483647;

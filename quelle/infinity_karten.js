@@ -10,7 +10,7 @@ export const KARTEN = [
   { id: 'magazin', rang: 0, gruppe: 'Rifle', name: 'Big Magazine', text: '+6 rounds in the magazine', max: 2, b: { magazin: 6 } },
   { id: 'patronen', rang: 0, gruppe: 'Rifle', name: 'Hot Rounds', text: 'Rifle hits 12% harder', max: 3, b: { gewehr: 0.12 } },
   { id: 'takt', rang: 1, gruppe: 'Rifle', name: 'Rapid Cycle', text: 'Rifle fires 10% faster', max: 2, b: { feuerrate: 0.1 } },
-  { id: 'rueckprall', rang: 1, gruppe: 'Rifle', name: 'Rebound', text: 'Bounced rounds keep 75% damage instead of 60%', max: 1, b: { prall: 0.15 } },
+  { id: 'rueckprall', rang: 1, gruppe: 'Rifle', name: 'Rebound', text: 'Bounced rounds keep a quarter more of their damage', max: 1, b: { prall: 0.25 } },
   { id: 'winkel', rang: 2, gruppe: 'Rifle', name: 'Second Angle', text: 'Rounds bounce one more time', max: 1, b: { winkel: 1 } },
   { id: 'trick', rang: 2, gruppe: 'Rifle', name: 'Trick Shot', text: 'Bounced hits fill the ember cells much faster', max: 1, b: { trick: 80 } },
   { id: 'scherben', rang: 3, gruppe: 'Rifle', name: 'Shatter Rounds', text: 'A bouncing round throws 2 shards at robots near the wall', max: 1, b: { scherben: 2 } },
@@ -77,7 +77,7 @@ export const karte = (id) => KARTEN.find((k) => k.id === id) || GESETZE.find((k)
 
 // lower and upper limit of every value, whatever the cards add up to
 export const GRENZE = {
-  laden: [-0.5, 0], magazin: [0, 24], gewehr: [0, 1], feuerrate: [0, 0.5], prall: [0, 0.35], winkel: [0, 5],
+  laden: [-0.5, 0], magazin: [0, 24], gewehr: [0, 1], feuerrate: [0, 0.5], prall: [0, 0.3], winkel: [0, 5],
   trick: [0, 80], scherben: [0, 2], gewitter: [0, 2], schwungTakt: [0, 0.35],
   hitze: [0, 1], flammeWeit: [0, 6], flamme: [0, 0.6], restglut: [0, 2], glutherz: [0, 0.6], glutMin: [0, 5], ohneUlti: [0, 1],
   reserve: [0, 1], splitter: [0, 3], rakete: [0, 1], flascheLang: [0, 1],
@@ -136,7 +136,7 @@ export function wendeKarten(B, { FUNKE: F, AXT: A, blaster, spieler }, basis) {
   const b = basis.blaster, s = basis.spieler;
   Object.assign(blaster, { groesse: b.groesse + B.magazin, takt: b.takt / (1 + B.feuerrate), ladezeit: b.ladezeit * (1 + B.laden) });
   Object.assign(spieler, { laufTempo: s.laufTempo * (1 + B.tempo), rennTempo: s.rennTempo * (1 + B.tempo) });
-  F.gewehr.schaden *= 1 + B.gewehr; F.gewehr.ladezeitHeiss *= 1 + B.laden; F.gewehr.prall.f += B.prall; F.gewehr.prall.max += B.winkel;
+  F.gewehr.schaden *= 1 + B.gewehr; F.gewehr.ladezeitHeiss *= 1 + B.laden; F.gewehr.prall.f *= 1 + B.prall; F.gewehr.prall.max += B.winkel;
   F.ueberhitzen.jeTreffer *= 1 + B.hitze;
   F.rutschen.spur.dauer += 2 * B.spur; F.rutschen.spur.dps *= 1 + 0.5 * B.spur;
   F.rutschen.ladungen += B.ladung;
