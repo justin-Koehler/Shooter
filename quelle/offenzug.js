@@ -15,7 +15,7 @@ export class Zugkampf {
     if (this.aus || !this.tochter) return;
     const Z = this.M.zug, q = this._ort(); this.tochter.o.position.set(q.x, q.y, q.z); this.tochter.o.rotation.y = -Z.wagen[Z.n - 1].lage.w;
     if (this.frei !== null) { if ((this.frei -= dt) <= 0) this.ende(); return; }
-    if ((this.uhr -= dt) <= 0) { this.uhr = 3.2; this.L.A.hinweis('Front car: break the red lock with your axe (V)', 3); }
+    if ((this.uhr -= dt) <= 0) { this.uhr = 3.2; this.L.A.hinweis(`Front car: break the red lock with your axe${this.L.d.taste ? ` (${this.L.d.taste('nahkampf')})` : ''}`, 3); }
   }
   _ort() { const Z = this.M.zug, q = Z.punkt(Z.n - 1, 3.6, 0); return { x: q.x, y: q.y + 0.35, z: q.z }; }
   // the roofs are clear: now find her

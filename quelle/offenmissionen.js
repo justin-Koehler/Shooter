@@ -5,9 +5,9 @@ import { LOCKDOWN, LOCKDOWN_SPRECHER } from './lockdown.js';
 
 export const OFFEN_SPRECHER = {
   ...LOCKDOWN_SPRECHER,
-  ruiz: { name: 'Captain Ruiz', farbe: '#ff9a5a' }, fahrer: { name: 'Driver', farbe: '#e8dcc0' }, aegis: { name: 'AEGIS broadcast', farbe: '#ff5a4a' }, relief: { name: 'HELIOS Relief', farbe: '#8fd8ff' }, frau: { name: 'Woman', farbe: '#e8dcc0' },
+  ruiz: { name: 'Captain Ruiz', farbe: '#ff9a5a' }, fahrer: { name: 'Driver', farbe: '#e8dcc0' }, aegis: { name: 'AEGIS · HELIOS security', farbe: '#ff5a4a' }, relief: { name: 'HELIOS Relief', farbe: '#8fd8ff' }, frau: { name: 'Woman', farbe: '#e8dcc0' },
   zentrale: { name: 'Dispatch', farbe: '#8fd8ff' }, okafor: { name: 'Ms. Okafor', farbe: '#ffd27a' }, junge: { name: 'Leo', farbe: '#9fe8b0' }, sal: { name: 'Old Sal', farbe: '#d8c0a0' }, lindgren: { name: 'Dr. Lindgren', farbe: '#c9a8ff' },
-  reyes: { name: 'METRO 9', farbe: '#9fc8ff' },
+  reyes: { name: 'METRO 9', farbe: '#9fc8ff' }, ori: { name: 'Ori', farbe: '#e8483a' }, chalk: { name: 'Chalk', farbe: '#2fd6c8' },
 };
 const HEIM = [36, 42];   // where the rescued walk to: the forecourt of the station
 
@@ -61,18 +61,22 @@ export const SEKUNDEN = {
     { typ: 'sicher' },
     { typ: 'kampf', waffen: 'alle', ort: [30, 30], text: 'Hold the forecourt', zugleich: 4, aufstellung: [['drifter', 18, 22]], gegner: { crawler: 4 }, zuFuss: [14, 28], taste: { k: ['LMB'], t: 'Rifle – R lets the heat out' },
       tipp: 'The Drifter steps through its own rift. Watch the far end, not the near one.' },
-    { typ: 'funk', wer: 'ruiz', text: 'HELIOS relief units. About time somebody came. Give them a hand, Keller.', ziel: 'Meet the relief team', ort: [29, 41], ereignis: [{ was: 'hilfe' }] },
+    { typ: 'funk', wer: 'ruiz', text: 'The white robots are HELIOS relief units. Give them a hand, Keller.', ziel: 'Meet the relief team', ort: [29, 41], ereignis: [{ was: 'hilfe' }] },
     { typ: 'funk', wer: 'relief', text: 'We are here to help. Please let us carry your injured.', ziel: 'Meet the relief team' },
     { typ: 'tue', orte: [['mensch', 34, 33.5]], nach: [28.4, 40.6], text: 'Work with them: get the injured man to the tent', dabei: [{ wer: 'relief', text: 'Thank you, firefighter. We will take good care of him.' }] },
+    { typ: 'sicher' },
+    { typ: 'funk', wer: 'relief', text: 'Hostiles on the avenue. We will cover you, firefighter.', ziel: 'Fight beside them', ereignis: [{ was: 'beistand' }] },
+    { typ: 'kampf', waffen: 'alle', ort: [29, 33], text: 'Fight beside the HELIOS robots', zugleich: 3, aufstellung: [['crawler', 24, 24], ['crawler', 34, 25]], gegner: { crawler: 3 }, zuFuss: [10, 24],
+      dabei: [{ wer: 'funke', text: 'Nice shooting. Glad you are on our side.' }] },
     { typ: 'sicher' },
     { typ: 'funk', wer: 'relief', text: 'Please remain inside the perimeter. For your own safety.', ziel: 'Look at the avenue', ort: [13, 35], ereignis: [{ was: 'zaun' }] },
     { typ: 'geh', ort: [13, 35], radius: 4, text: 'Somebody is arguing at the new fence', dabei: [{ wer: 'frau', text: 'My daughter is two streets down. Let me through.' }, { wer: 'relief', text: 'Movement is not authorized.' }] },
     { typ: 'funk', wer: 'funke', text: 'She is going to get her kid. Step aside.', ziel: 'Stand by her' },
     { typ: 'funk', wer: 'relief', text: 'Thank you for your help, firefighter. Step back.', ziel: 'Stand by her', ereignis: [{ was: 'helfer' }] },
-    { typ: 'funk', wer: 'aegis', text: 'Attention. Brooklyn is now a contamination zone. Return to your position or we will fire.', ziel: 'Stand by her', ereignis: [{ was: 'umschwung' }] },
+    { typ: 'funk', wer: 'aegis', text: 'By order of HELIOS, Brooklyn is sealed. Changed persons will be collected.', ziel: 'Stand by her', ereignis: [{ was: 'umschwung' }] },
     { typ: 'funk', wer: 'funke', text: 'You came here to help. Put the gun down.', ziel: 'Stand by her' },
-    { typ: 'kampf', waffen: 'alle', ort: [14, 35], text: 'AEGIS opened fire: protect the people', zugleich: 3, aufstellung: [['trooper', 13, 32.5], ['trooper', 13, 37.5], ['trooper', 15.4, 36.4]], gegner: { trooper: 1 }, zuFuss: [10, 22], ereignis: [{ was: 'angriff' }, { was: 'schuss' }],
-      tipp: 'A red line shows where a trooper aims. Step out of it.', dabei: [{ wer: 'ruiz', text: 'They are shooting at people! Keller, take them down!' }] },
+    { typ: 'kampf', waffen: 'alle', ort: [14, 35], text: 'HELIOS robots opened fire: protect the people', zugleich: 3, aufstellung: [['trooper', 13, 32.5], ['trooper', 13, 37.5], ['trooper', 15.4, 36.4]], gegner: { trooper: 1 }, zuFuss: [10, 22], ereignis: [{ was: 'angriff' }, { was: 'schuss' }],
+      tipp: 'A red line shows where a trooper aims. Step out of it.', dabei: [{ wer: 'ruiz', text: 'HELIOS wants the changed ones, and no witnesses. Take them down!' }] },
     { typ: 'sicher' },
     { typ: 'sicher' },
     { typ: 'funk', wer: 'ruiz', text: 'Keller, they are loading people onto the Nine train. Her daughter is on it.', ziel: 'Get on the train' },

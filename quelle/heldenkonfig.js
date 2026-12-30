@@ -41,10 +41,10 @@ export const TRIO = {
 
   // Regeln in ballast.js, Verbindung zum Spiel in ballastspiel.js, Bild in ballastbild.js und ballastfigur.js
   ballast: {
-    id: 'ballast', name: 'Ballast', titel: 'The Last Train', mensch: 'Gabe Moreno', schwierig: 'Medium', spruch: 'My daughter was on the last train. I am still driving.', farbe: '#ffb21f', rolle: 'Tank', spielbar: true,
+    id: 'ballast', name: 'Ballast', titel: 'The Last Conductor', mensch: 'Elias Bennett', schwierig: 'Medium', spruch: 'My daughter was on the last train. I am still driving.', farbe: '#ffb21f', rolle: 'Tank', spielbar: true,
     leben: 450, panzer: 200, mass: MASS, ruestung: 0.7, lauf: 5.5, renn: 5.5, sprungKraft: 6.93, luftZug: 2.5, koerper: { h: 2.2, r: 0.45, auge: 2.1 }, ausdauer: false, autoRennen: true,
     waffe: 'PISTON FISTS', kraft: 'STEEL CABLE',
-    text: 'Gabe Moreno drove the train that vanished with his daughter on board. The salvage suit holds the momentum that was left in him. Once he is moving, nothing stops him.',
+    text: 'Elias Bennett drove the train that vanished with his daughter on board. The salvage suit holds the momentum that was left in him. Once he is moving, nothing stops him.',
     werte: { leben: 5, tempo: 5, reichweite: 1, wucht: 5 },
     tasten: ['Left click: Piston Fists – left, right, then both with a shock wave; from 10 m/s it becomes a shoulder ram', 'Right click: Rail Breaker – hold to charge, let go to launch them down the street', 'Shift: Steel Cable – hold to swing around pillars, walls and lamps, let go to keep the speed; aimed at a robot it pulls it in', 'Space: Hydraulic Jump – the faster you are, the farther it goes', 'E: Emergency Brake – turns your speed into a shock wave and a shield; from the air it slams down', 'Q: Derailment – when all three flywheels have locked in'],
     chips: [{ taste: 'RMB', name: 'Rail Breaker', touch: 'CHARGE', symbol: 'schienenbrecher' }, { taste: 'Shift', name: 'Steel Cable', touch: 'CABLE', symbol: 'stahlseil' }, { taste: 'E', name: 'Emergency Brake', touch: 'BRAKE', knopf: 't-kraft', symbol: 'notbremse' }],
