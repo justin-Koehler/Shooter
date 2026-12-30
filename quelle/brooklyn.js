@@ -31,6 +31,8 @@ import { bauePlakate } from './brooklynplakate.js';
 import { sonnenbaender, festerSchatten, Bodenschatten } from './brooklynlicht.js';
 import { kulisse } from './brooklynkulisse.js';
 import { Ferne } from './brooklynferne.js';
+import { KARTE, KERN } from './stadtplan.js';
+import { Stadt } from './stadtbild.js';
 import { artMaterial } from './material.js';
 
 const ZELLE = 40;
@@ -38,10 +40,12 @@ const TON = { hydrant: '#c9382a', zeitungsstand: '#2f6b55', papierkorb: '#2f5a4a
 
 function grund() {
   const f = new Form(), B = STRASSE_B, ASPHALT = F('#4a4c55'), GEH = F('#d2c0ab'), KANTE = F('#bdb8c4'), WEISS = F('#e8e0cc'), GELB = F('#e6ae2c');
-  const eben = (x0, x1, z0, z1, y, c, st) => { if (x1 - x0 < 0.01 || z1 - z0 < 0.01) return; for (const [a, b] of stuecke(z0, z1)) f.quad([biege(x0, b), y, b], [biege(x1, b), y, b], [biege(x1, a), y, a], [biege(x0, a), y, a], c, st, [0, 1, 0]); };
+  // the big city brings its own ground: here only what lies inside this block
+  const eben = (x0, x1, z0, z1, y, c, st) => { if (!KARTE.gross) { eben0(x0, x1, z0, z1, y, c, st); return; } const u = Math.max(x0, KERN.x0 + 11), v = Math.max(z0, KERN.z0); eben0(u, Math.min(x1, 6.3), v, Math.min(z1, KERN.z1), y, c, st); eben0(Math.max(u, 6.3), Math.min(x1, KERN.x1), v, Math.min(z1, KERN.suedOst), y, c, st); };
+  const eben0 = (x0, x1, z0, z1, y, c, st) => { if (x1 - x0 < 0.01 || z1 - z0 < 0.01) return; for (const [a, b] of stuecke(z0, z1)) f.quad([biege(x0, b), y, b], [biege(x1, b), y, b], [biege(x1, a), y, a], [biege(x0, a), y, a], c, st, [0, 1, 0]); };
   // cut along z on a common grid where the road bends
   const stuecke = (z0, z1) => { const e = [z0]; for (let i = 0; i <= 48; i++) { const z = -29 + i * 73 / 48; if (z > z0 + 1e-6 && z < z1 - 1e-6) e.push(z); } e.push(z1); return e.slice(1).map((q, i) => [e[i], q]); };
-  const kante = (x, z0, z1, n) => { for (const [a, b] of stuecke(z0, z1)) f.quad([biege(x, a), 0, a], [biege(x, b), 0, b], [biege(x, b), BORD, b], [biege(x, a), BORD, a], KANTE, 5, [n, 0, 0]); };
+  const kante = (x, z0, z1, n) => { if (KARTE.gross) { z0 = Math.max(z0, KERN.z0); z1 = Math.min(z1, KERN.z1); if (z1 <= z0) return; } for (const [a, b] of stuecke(z0, z1)) f.quad([biege(x, a), 0, a], [biege(x, b), 0, b], [biege(x, b), BORD, b], [biege(x, a), BORD, a], KANTE, 5, [n, 0, 0]); };
   eben(-6.4, 6.4, -260, 260, 0, ASPHALT, 0); eben(-260, -6.4, B.querNord - 0.4, B.querSued + 0.4, 0, ASPHALT, 0); eben(6.4, 70, B.querNord - 0.4, B.querSued + 0.4, 0, ASPHALT, 0);
   // pavements with kerbs: [x0, x1, z0, z1, kerb sides]
   for (const [x0, x1, z0, z1, k] of [[-11.5, -6, B.gehSued, 260, 'o'], [-11.5, -6, B.querSued, B.gehSued, 'on'], [-260, -11.5, B.querSued, B.gehSued + 0.5, 'n'], [-260, -11.5, B.gehNord - 0.5, B.querNord, 's'], [-11.5, -6, B.gehNord, B.querNord, 'os'], [-11.5, -6, -260, B.gehNord, 'o'], [6, 11.5, -260, B.gehNord, 'w'], [6, 57.2, B.gehNord - 0.5, B.querNord, 'ws']]) {
@@ -100,10 +104,11 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
   { const ort = { zelle, schilder, bilder, glas, bewegt, dunst, welt, stoff, gruen, nahe }; baueVorplatz(ort); baueGehweg(ort); baueStahl(ort); baueLaden(ort); baueAnomalie(ort); baueOben(ort); baueUnten(ort); baueHof(ort); baueArena(ort); }
   for (const [k, f] of zellen) { if (!f.i.length) continue; const me = new THREE.Mesh(f.geometrie(), stoff); me.name = 'b_bau_' + k; me.castShadow = me.receiveShadow = true; me.matrixAutoUpdate = false; welt.add(ferne.nimm(me)); }
   for (const [f, weit] of nah) { const me = new THREE.Mesh(f.geometrie(), stoff); me.name = 'b_nah'; me.receiveShadow = true; me.matrixAutoUpdate = false; welt.add(ferne.nimm(me, weit)); }
+  const stadt = KARTE.gross ? new Stadt(welt, { stoff, schilder, baeume: [2, 3].map((i) => ({ nah: baum(i), fern: baum(i, true) })), laub: ls }) : null; ferne.stadt = stadt;
   welt.add(bewegt.netz(), dunst.netz());
-  welt.add(grund(), kontakt(P.kaesten), schilderNetz(schilder), bilderNetz(bilder), kulisse(), ...ferndaecher().map((m) => ferne.nimm(m)));
+  welt.add(grund(), kontakt(P.kaesten), schilderNetz(schilder), bilderNetz(bilder), kulisse(KARTE.gross), ...(KARTE.gross ? [] : ferndaecher().map((m) => ferne.nimm(m))));
   { const g = new THREE.Mesh(glas.geometrie(), new THREE.MeshStandardMaterial({ color: '#bcd6dc', roughness: 0.05, metalness: 0.6, transparent: true, opacity: 0.2, depthWrite: false })); g.name = 'b_glas'; welt.add(g); }
-  { const w = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400).rotateX(-Math.PI / 2).translate(1257.4, -2.6, -300), new THREE.MeshStandardMaterial({ color: '#1f8fb0', roughness: 0.16, metalness: 0.1 })), n = new THREE.Mesh(new THREE.PlaneGeometry(1600, 900).rotateX(-Math.PI / 2).translate(-300, -2.65, -720), w.material); w.name = 'b_wasser'; n.name = 'b_wasser2'; welt.add(w, n); const q = new THREE.Mesh(new THREE.PlaneGeometry(520, 3).translate(0, -1.4, 0).rotateY(Math.PI / 2).translate(57.4, 0, 0), new THREE.MeshStandardMaterial({ color: '#8f887a', roughness: 0.9 })); q.name = 'b_kai'; welt.add(q); }
+  { const w = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400).rotateX(-Math.PI / 2).translate(1257.4, -2.6, -300), new THREE.MeshStandardMaterial({ color: '#1f8fb0', roughness: 0.16, metalness: 0.1 })), n = new THREE.Mesh(new THREE.PlaneGeometry(1600, 900).rotateX(-Math.PI / 2).translate(-300, -2.65, -720), w.material); if (KARTE.gross) n.position.z = -160; w.name = 'b_wasser'; n.name = 'b_wasser2'; welt.add(w, n); const q = new THREE.Mesh(new THREE.PlaneGeometry(520, 3).translate(0, -1.4, 0).rotateY(Math.PI / 2).translate(57.4, 0, 0), new THREE.MeshStandardMaterial({ color: '#8f887a', roughness: 0.9 })); q.name = 'b_kai'; welt.add(q); }
   const baender = sonnenbaender(); welt.add(baender);
   // trees
   { const g = new THREE.Mesh(gruen.geometrie(), ls); g.name = 'b_buesche'; g.castShadow = g.receiveShadow = true; welt.add(g); }

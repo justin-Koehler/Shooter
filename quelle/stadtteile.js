@@ -1,0 +1,7 @@
+// Landmarks and special places of the big city. A part stands on its own ground and says what it is made of:
+//   { id, x0, x1, z0, z1, h, plan({ k, schraeg, haken, knoten, kanten }), nah(f, { schilder, glas }), fern(f) }
+// plan: collision (no graphics); nah: the detailed picture (Form with the surfaces S of brooklynform.js), drawn near by;
+// fern: the simple picture for far away (surfaces WAND, GLATT, LEUCHT of brooklynferndaecher.js). World coordinates.
+import { DOWNTOWN } from './stadt_downtown.js';
+
+export const TEILE = [...DOWNTOWN];

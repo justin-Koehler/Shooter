@@ -33,7 +33,7 @@ import { PHASEN } from './malerhimmel.js';
 import { Himmelsleben } from './himmelsleben.js';
 import { menueKlang } from './menueklang.js';
 import { FractureKlang } from './fractureklang.js';
-import { ANOMALIEN } from './brooklynplan.js';
+import { ANOMALIEN, setzeGross } from './brooklynplan.js';
 import { Himmelsriss, aetherAdern, rissPuls } from './goldriss.js';
 import { Bild } from './bild.js';
 import { Eingabe, STANDARD, tausche, ladeBelegung, tastenName } from './eingabe.js';
@@ -202,6 +202,7 @@ async function start() {
   // Lighthaven is the city of the game (player's choice, 9 December). The old grid city only opens with ?stadt=alt.
   const nurMenue = !['stadt', 'auto', 'modus', 'seite', 'beitreten'].some((k) => url.get(k));   // plain start: the menu stands in Brooklyn, a mode of the other city loads it
   const brooklyn = url.get('stadt') === 'brooklyn' || nurMenue, lichthafen = !brooklyn && url.get('stadt') !== 'alt';   // Brooklyn: the new hand-made block (Report.md, section 4)
+  if (brooklyn && url.get('karte') === 'gross') setzeGross();   // the whole city (stadtplan.js) round the hand-made block
   const platzOrt = lichthafen || brooklyn;   // a map with a start and an open space: plaza waves, Infinity and the AEGIS trial run there
   // Story-Gebäude: wache9.glb und jede modelle/bau_<ort>.glb (Wurzelobjekt heißt wie der Ort in lichtgrau.js)
   const bauten = mWache9 && mWache9.wache9 ? { wache9: flach(mWache9.wache9) } : {};

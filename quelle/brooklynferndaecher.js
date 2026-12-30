@@ -3,8 +3,8 @@
 // the streets between them. Never reached, never in the city's shadow map; three meshes, so that at most two are in view.
 import * as THREE from 'three';
 import { Form, F, lcg } from './brooklynform.js';
+import { WAND, GLATT, LEUCHT } from './stadtfern.js';
 
-const WAND = 0, GLATT = 1, LEUCHT = 2;   // surface: brick with windows, plain, light
 const STREIFEN = [[24, 52], [-40, -12], [-104, -76], [-146, -118], [-188, -160], [-230, -202], [-272, -244], [-316, -288]], BLOECKE = [[-250, -192], [-180, -122], [-110, -52], [-28, 30], [42, 100], [112, 170], [182, 240], [252, 310]];
 const ZIEGEL = ['#c4543c', '#b5472f', '#cf6a48', '#d98b5c', '#e2b078', '#a8412f', '#c98a72', '#b8604e', '#8f4a52'], DACH = F('#8d7484'), STEIN = F('#ead2b4'), DUNKEL = F('#4a3f58'), HOLZ = F('#9c6238'), TUERKIS = F('#2f8f90');
 // letters as strokes on a field of 4 x 6
@@ -19,6 +19,32 @@ const schrift = (f, wort, x, y, z, s, farbe) => { const b = wort.length * 5.4 * 
 const kran = (f, x, z, h, a, c = F('#f0a92a')) => f.in(x, 0, z, a, () => { const s = 0.9; for (const [i, j] of [[-s, -s], [s, -s], [s, s], [-s, s]]) f.k(i - 0.14, i + 0.14, 0, h, j - 0.14, j + 0.14, c, GLATT, 'uo'); for (let y = 0, k = 0; y < h - 3; y += 3.2, k++) { const v = k % 2 ? 1 : -1; f.stab([-s * v, y, s], [s * v, y + 3.2, s], 0.16, c, GLATT); f.stab([s, y, s * v], [s, y + 3.2, -s * v], 0.16, c, GLATT); }
   f.k(-1.3, 1.3, h, h + 2.4, -1.2, 1.2, STEIN, GLATT); for (const q of [-0.7, 0.7]) f.k(-15, 40, h + 2.4, h + 2.7, q - 0.12, q + 0.12, c, GLATT); f.k(-15, 40, h + 4.1, h + 4.36, -0.13, 0.13, c, GLATT); for (let u = -15, k = 0; u < 40; u += 2.5, k++) f.stab([u, h + (k % 2 ? 4.2 : 2.6), 0], [u + 2.5, h + (k % 2 ? 2.6 : 4.2), 0], 0.14, c, GLATT); f.k(-15, -11, h - 0.6, h + 2.4, -1.1, 1.1, F('#8f8a92'), GLATT); f.stab([0, h + 9, 0], [36, h + 4.3, 0], 0.1, DUNKEL, GLATT); f.stab([0, h + 9, 0], [-13, h + 4.3, 0], 0.1, DUNKEL, GLATT); f.k(-0.2, 0.2, h + 2.4, h + 9, -0.2, 0.2, c, GLATT); f.k(26, 26.1, h - 13, h + 2.5, 0, 0.1, DUNKEL, GLATT); f.k(24, 28.2, h - 14.4, h - 13, -0.8, 0.8, F('#b06a42'), GLATT); });
 const rohbau = (f, w, d, n, r) => { const c = F('#c9bdb4'); for (let i = 0; i < n; i++) { const y = i * 3.6; f.k(0, w, y + 3.25, y + 3.6, -d, 0, c, GLATT); for (const x of [0.3, w / 2, w - 0.8]) for (const z of [-0.8, -d + 0.4]) f.k(x, x + 0.5, y, y + 3.25, z - 0.1, z + 0.4, c, GLATT, 'uo'); } for (let i = 0; i < 6; i++) f.k(0.5 + i * (w - 1) / 5, 0.6 + i * (w - 1) / 5, n * 3.6, n * 3.6 + 1.6, -0.6, -0.5, F('#a5573a'), GLATT); f.k(0, w * 0.55, (n - 2) * 3.6, (n - 1) * 3.6 + 3, 0, 0.1, F('#3f8fb8'), GLATT); };
+
+// uniforms.uNah: blocks drawn in detail right now (stadtbild.js) take no part here
+export function fernStoff(stadt = false) {
+  const stoff = new THREE.ShaderMaterial({ vertexColors: true, uniforms: { uLicht: { value: new THREE.Color(1, 1, 1) } },
+    vertexShader: 'attribute float aStoff; flat varying float vS; varying vec3 vP, vN, vC; void main() { vS = aStoff; vec4 w = modelMatrix * vec4( position, 1.0 ); vP = w.xyz; vN = normal; vC = color; gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: `uniform vec3 uLicht; flat varying float vS; varying vec3 vP, vN, vC; float hz( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * .1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
+      void main() { vec3 n = normalize( vN ); int s = int( vS + 0.5 ); float l = smoothstep( 0.18, 0.42, dot( n, normalize( vec3( 0.86, 0.42, 0.28 ) ) ) ), weit = distance( vP.xz, cameraPosition.xz );
+        vec3 c = vC * mix( vec3( 0.5, 0.42, 0.78 ), vec3( 1.22, 1.0, 0.82 ), l );
+        if ( s == 0 ) {   // windows with a light sill, some lit, some full of sky; the joints of the brick only as calm patches
+          float u = abs( n.x ) > abs( n.z ) ? vP.z : vP.x; vec2 q = vec2( u / 2.6, ( vP.y - 0.6 ) / 3.4 ), g = floor( q ), f = fract( q ); float h = hz( g + floor( vC.rg * 90.0 ) ), an = step( 0.0, q.y );
+          float fe = step( 0.27, f.x ) * step( f.x, 0.73 ) * step( 0.26, f.y ) * step( f.y, 0.8 ) * an, rahm = step( 0.21, f.x ) * step( f.x, 0.79 ) * step( 0.18, f.y ) * step( f.y, 0.87 ) * an;
+          c *= 0.95 + 0.1 * hz( floor( vec2( u * 0.7, vP.y * 1.6 ) ) ); c = mix( c, vec3( 0.86, 0.7, 0.6 ) * mix( vec3( 0.62, 0.55, 0.85 ), vec3( 1.1, 1.0, 0.85 ), l ), ( rahm - fe ) * 0.85 );
+          c = mix( c, h > 0.84 ? vec3( 1.15, 0.72, 0.3 ) : mix( vec3( 0.14, 0.15, 0.32 ), vec3( 0.5, 0.56, 0.78 ), smoothstep( 0.2, 1.0, f.y ) * ( 0.35 + 0.65 * h ) ), fe );
+          c *= 0.72 + 0.28 * smoothstep( 0.0, 9.0, vP.y ); }
+        if ( s == 2 ) c = vC * 1.5;
+        // haze lies in the streets and thickens with the distance: every row stands a little lighter behind the one before
+        float d = smoothstep( 60.0, 430.0, weit ); c = mix( c, mix( vec3( 0.86, 0.62, 0.74 ), vec3( 0.66, 0.6, 0.86 ), smoothstep( 0.0, 40.0, vP.y ) ), s == 2 ? d * 0.15 : clamp( d * 0.8 + ( 0.12 + d * 0.5 ) * exp( -max( vP.y - 3.0, 0.0 ) / 7.0 ), 0.0, 0.9 ) );
+        gl_FragColor = vec4( c * uLicht, 1.0 );
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }` });
+  stoff.customProgramCacheKey = () => 'brooklyn_ferndaecher';
+  if (stadt) { stoff.uniforms.uNah = { value: Array.from({ length: 16 }, () => new THREE.Vector4()) }; stoff.vertexShader = stoff.vertexShader.replace('attribute float aStoff;', 'attribute float aStoff, aBlock; uniform vec4 uNah[ 16 ];').replace(/ }$/, ' int b = int( aBlock + 0.5 ); if ( b < 64 && uNah[ b / 4 ][ b % 4 ] > 0.5 ) gl_Position = vec4( 0.0, 0.0, -2.0, 1.0 ); }'); stoff.customProgramCacheKey = () => 'stadt_fern'; }
+  return stoff;
+}
+export { tank, schuessel, kran, schrift, rohbau, WAND, GLATT, LEUCHT };
 
 export function ferndaecher() {
   const feld = { west: new Form(), sued: new Form(), nord: new Form() }, r = lcg(77), tafeln = [];
@@ -44,24 +70,6 @@ export function ferndaecher() {
   }
   for (const [wort, x, z, a, s, farbe] of [['FIZZY!', -80, 34, Math.PI / 2, 1, '#ff4fa0'], ['ORBIT', -80, 92, Math.PI / 2, 0.8, '#5ff0e4'], ['BOLT', -26, 186, Math.PI, 1, '#ffd23a']]) { const f = feld[z > 175 ? 'sued' : 'west'], b = wort.length * 5.4 * s + 3; f.in(x, 0, z, a, () => { f.k(-b / 2, b / 2, 0, 22, -13, 0, F('#b5472f'), WAND, 'u'); f.k(-b / 2 - 0.2, b / 2 + 0.2, 21.6, 22.4, -13.2, 0.5, STEIN, GLATT); schrift(f, wort, 0, 22.4, -0.6, s, farbe); }); }
   kran(feld.west, -132, -14, 46, 0.5); kran(feld.west, -112, 108, 38, 2.4, F('#d9482f')); kran(feld.sued, 34, 236, 44, 1.2); kran(feld.nord, -70, -150, 42, -0.6);
-  const stoff = new THREE.ShaderMaterial({ vertexColors: true, uniforms: { uLicht: { value: new THREE.Color(1, 1, 1) } },
-    vertexShader: 'attribute float aStoff; flat varying float vS; varying vec3 vP, vN, vC; void main() { vS = aStoff; vec4 w = modelMatrix * vec4( position, 1.0 ); vP = w.xyz; vN = normal; vC = color; gl_Position = projectionMatrix * viewMatrix * w; }',
-    fragmentShader: `uniform vec3 uLicht; flat varying float vS; varying vec3 vP, vN, vC; float hz( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * .1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
-      void main() { vec3 n = normalize( vN ); int s = int( vS + 0.5 ); float l = smoothstep( 0.18, 0.42, dot( n, normalize( vec3( 0.86, 0.42, 0.28 ) ) ) ), weit = distance( vP.xz, cameraPosition.xz );
-        vec3 c = vC * mix( vec3( 0.5, 0.42, 0.78 ), vec3( 1.22, 1.0, 0.82 ), l );
-        if ( s == 0 ) {   // windows with a light sill, some lit, some full of sky; the joints of the brick only as calm patches
-          float u = abs( n.x ) > abs( n.z ) ? vP.z : vP.x; vec2 q = vec2( u / 2.6, ( vP.y - 0.6 ) / 3.4 ), g = floor( q ), f = fract( q ); float h = hz( g + floor( vC.rg * 90.0 ) ), an = step( 0.0, q.y );
-          float fe = step( 0.27, f.x ) * step( f.x, 0.73 ) * step( 0.26, f.y ) * step( f.y, 0.8 ) * an, rahm = step( 0.21, f.x ) * step( f.x, 0.79 ) * step( 0.18, f.y ) * step( f.y, 0.87 ) * an;
-          c *= 0.95 + 0.1 * hz( floor( vec2( u * 0.7, vP.y * 1.6 ) ) ); c = mix( c, vec3( 0.86, 0.7, 0.6 ) * mix( vec3( 0.62, 0.55, 0.85 ), vec3( 1.1, 1.0, 0.85 ), l ), ( rahm - fe ) * 0.85 );
-          c = mix( c, h > 0.84 ? vec3( 1.15, 0.72, 0.3 ) : mix( vec3( 0.14, 0.15, 0.32 ), vec3( 0.5, 0.56, 0.78 ), smoothstep( 0.2, 1.0, f.y ) * ( 0.35 + 0.65 * h ) ), fe );
-          c *= 0.72 + 0.28 * smoothstep( 0.0, 9.0, vP.y ); }
-        if ( s == 2 ) c = vC * 1.5;
-        // haze lies in the streets and thickens with the distance: every row stands a little lighter behind the one before
-        float d = smoothstep( 60.0, 430.0, weit ); c = mix( c, mix( vec3( 0.86, 0.62, 0.74 ), vec3( 0.66, 0.6, 0.86 ), smoothstep( 0.0, 40.0, vP.y ) ), s == 2 ? d * 0.15 : clamp( d * 0.8 + ( 0.12 + d * 0.5 ) * exp( -max( vP.y - 3.0, 0.0 ) / 7.0 ), 0.0, 0.9 ) );
-        gl_FragColor = vec4( c * uLicht, 1.0 );
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }` });
-  stoff.customProgramCacheKey = () => 'brooklyn_ferndaecher';
+  const stoff = fernStoff();
   return Object.entries(feld).map(([k, f]) => { const m = new THREE.Mesh(f.geometrie(), stoff); m.name = 'b_ferndach_' + k; m.matrixAutoUpdate = false; return m; });
 }

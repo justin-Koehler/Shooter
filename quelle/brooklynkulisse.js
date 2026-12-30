@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { Form, F, lcg } from './brooklynform.js';
 
 // surface number: 0 near, 1 plain (bridge, masts), 2 middle, 3 far, 4 the tower, 5 floating pieces
-export function kulisse() {
+// gross: the big city stands where the first rows, the bridge's foot and the tower would be (stadtplan.js)
+export function kulisse(gross = false) {
   const f = new Form(), r = lcg(31), HELL = F('#ffffff');
   const kasten = (x, z, b, t, y0, y1, c, s) => f.k(x - b / 2, x + b / 2, y0, y1, z - t / 2, z + t / 2, c, s, 'u');
   const pyramide = (x, z, b, y0, y1, c, s, o = 0) => { const e = [[-1, 1], [1, 1], [1, -1], [-1, -1]]; for (let i = 0; i < 4; i++) { const [a, d] = [e[i], e[(i + 1) % 4]], A = [x + a[0] * b / 2, y0, z + a[1] * b / 2], B = [x + d[0] * b / 2, y0, z + d[1] * b / 2], C = [x + d[0] * o / 2, y1, z + d[1] * o / 2], D = [x + a[0] * o / 2, y1, z + a[1] * o / 2], n = [a[0] + d[0], 0.5, a[1] + d[1]]; f.dreieck(A, B, C, c, s, n); if (o) f.dreieck(A, C, D, c, s, n); } };
@@ -19,7 +20,7 @@ export function kulisse() {
     else { kasten(x, z, b, t, 0, h, c, s); kasten(x + b * 0.1, z, b * 0.5, t * 0.6, h, h + 5, c, 1); }
   };
   const hoch = (a) => Math.exp(-Math.pow((a - 0.13) / 0.24, 2)) + 0.7 * Math.exp(-Math.pow((a - 0.8) / 0.2, 2)) + 0.45 * Math.exp(-Math.pow((a + 0.5) / 0.16, 2));
-  const reihe = (n, d0, d1, s, grund, mehr, b0, b1) => { for (let i = 0; i < n; i++) { const a = -0.82 + (i + r() * 0.7) / n * 2.45, d = d0 + r() * (d1 - d0), h = grund * (0.6 + r() * 0.8) + hoch(a) * mehr * (0.25 + 0.75 * r()); if (s === 2 && Math.abs(a - 0.147) < 0.055) continue; turm(Math.sin(a) * d, -Math.cos(a) * d, b0 + r() * (b1 - b0), s === 0 && Math.abs(a - 0.147) < 0.1 ? Math.min(h, 34) : h, s, h > grund * 2 ? 1 + r() * 4 | 0 : r() < 0.4 ? 5 : 0); } };
+  const reihe = (n, d0, d1, s, grund, mehr, b0, b1) => { for (let i = 0; i < n; i++) { const a = -0.82 + (i + r() * 0.7) / n * 2.45, d = d0 + r() * (d1 - d0), h = grund * (0.6 + r() * 0.8) + hoch(a) * mehr * (0.25 + 0.75 * r()); if (s === 2 && Math.abs(a - 0.147) < 0.055) continue; if (gross && ((s === 0 && a < 0.72) || Math.sin(a) * d < -420)) continue; turm(Math.sin(a) * d, -Math.cos(a) * d, b0 + r() * (b1 - b0), s === 0 && Math.abs(a - 0.147) < 0.1 ? Math.min(h, 34) : h, s, h > grund * 2 ? 1 + r() * 4 | 0 : r() < 0.4 ? 5 : 0); } };
   reihe(62, 1150, 1400, 3, 90, 300, 40, 75); reihe(60, 760, 920, 2, 46, 190, 22, 42); reihe(66, 500, 590, 0, 17, 52, 15, 30);
   // landmarks to find one's way by: arched crown, stepped giant with mast, pencil tower, twins with a bridge, glass wedge
   { const ort = (a, d) => [Math.sin(a) * d, -Math.cos(a) * d], W = F('#f4e8e0'), G = F('#dfe6f4');
@@ -33,7 +34,7 @@ export function kulisse() {
     for (const a of [2.05, 2.12]) { const [x, z] = ort(a, 560), c = F('#e8785a'); f.in(x, 0, z, -a, () => { for (const q of [-7, 7]) f.k(q - 0.8, q + 0.8, 0, 38, -1, 1, c, 1); f.k(-12, 30, 28, 30, -1.4, 1.4, c, 1); f.stab([0, 46, 0], [28, 30, 0], 0.7, c, 1); f.k(-1, 1, 30, 46, -1, 1, c, 1); }); }
     { const [x, z] = ort(1.84, 520), c = F('#8fd6c0'); kasten(x, z, 13, 13, 0, 9, W, 1); kasten(x, z, 7, 7, 9, 20, W, 1); f.zyl(x, z, 20, 38, 3.2, 1.7, 8, c, 1, ''); f.kugel(x, 40, z, 1.7, 7, c, 1); f.stab([x, 35, z], [x + 2.6, 47, z], 0.9, c, 1); f.kugel(x + 2.7, 48, z, 1, 6, F('#ffd27a', 1.6), 1); } }
   // the tower: eight long triangles on a square base, taller than everything else, right below the rift
-  { const x = 104, z = -712, b = 34, o = 23, H = 372, c = HELL; kasten(x, z, b * 2, b * 2, 0, 74, c, 4); const a = [[x - b, 74, z + b], [x + b, 74, z + b], [x + b, 74, z - b], [x - b, 74, z - b]], q = [[x, H, z + o * 1.1], [x + o * 1.1, H, z], [x, H, z - o * 1.1], [x - o * 1.1, H, z]];
+  if (!gross) { const x = 104, z = -712, b = 34, o = 23, H = 372, c = HELL; kasten(x, z, b * 2, b * 2, 0, 74, c, 4); const a = [[x - b, 74, z + b], [x + b, 74, z + b], [x + b, 74, z - b], [x - b, 74, z - b]], q = [[x, H, z + o * 1.1], [x + o * 1.1, H, z], [x, H, z - o * 1.1], [x - o * 1.1, H, z]];
     for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; f.dreieck(a[i], a[j], q[i], c, 4, [(a[i][0] + a[j][0]) / 2 - x, 0, (a[i][2] + a[j][2]) / 2 - z]); f.dreieck(a[j], q[j], q[i], F('#c9c9e8'), 4, [a[j][0] - x, 0, a[j][2] - z]); }
     f.k(x - 9, x + 9, H, H + 8, z - 9, z + 9, c, 1); f.k(x - 1.8, x + 1.8, H + 8, H + 92, z - 1.8, z + 1.8, c, 1); }
   // high-rises come apart below the rift: stumps in the row, their upper floors tilted in the air, rubble between
@@ -42,7 +43,7 @@ export function kulisse() {
     for (let k = 0; k < n; k++) { const s = b * (0.98 - k * 0.14), l = 30 - k * 7; f.in(x + (r() - 0.35) * 22, y, z + (r() - 0.5) * 16, r() * 0.9, (g) => { g.k(-s / 2, s / 2, 0, l, -s / 2, s / 2, c, 5); }); for (let i = 0; i < 9; i++) { const e = 1.4 + r() * 3.6, px = x + (r() - 0.5) * b * 1.9, py = y - luft * 0.4 + r() * luft * 0.8, pz = z + (r() - 0.5) * b; pyramide(px, pz, e, py, py + e * 1.2, c, 1); pyramide(px, pz, e, py, py - e * 0.8, c, 1); } y += l + luft * (0.5 + k * 0.25); }
   }
   // bridge
-  const br = F('#8d8580'), A = [150, -330], B2 = [560, -430], L = Math.hypot(B2[0] - A[0], B2[1] - A[1]); f.in(A[0], 0, A[1], Math.atan2(-(B2[1] - A[1]), B2[0] - A[0]), () => {
+  const br = F('#8d8580'), A = gross ? [300, -150] : [150, -330], B2 = gross ? [720, -230] : [560, -430], L = Math.hypot(B2[0] - A[0], B2[1] - A[1]); f.in(A[0], 0, A[1], Math.atan2(-(B2[1] - A[1]), B2[0] - A[0]), () => {
     f.k(-160, L + 160, 26, 30, -6, 6, br, 1); for (const x of [90, L - 90]) { for (const z of [-7, 7]) f.k(x - 4, x + 4, -6, 84, z - 2.5, z + 2.5, br, 1); f.k(x - 4.6, x + 4.6, 76, 86, -10, 10, br, 1); f.k(x - 4, x + 4, 44, 50, -7, 7, br, 1); }
     const seil = (x0, y0, x1, y1, tief) => { let v = null; for (let i = 0; i <= 20; i++) { const u = i / 20, p = [x0 + (x1 - x0) * u, y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * tief]; for (const z of [-7, 7]) { if (v) f.stab([v[0], v[1], z], [p[0], p[1], z], 0.9, br, 1); f.k(p[0] - 0.22, p[0] + 0.22, 28, p[1], z - 0.2, z + 0.2, br, 1, 'uo'); } v = p; } };
     seil(90, 84, L - 90, 84, 50); seil(-130, 32, 90, 84, 14); seil(L - 90, 84, L + 130, 32, 14);
