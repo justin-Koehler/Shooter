@@ -126,11 +126,11 @@ form(bauch(96, 44, 174), '#ffd078', 42)
 form(bauch(66, 24, 192), '#fffae8', 43)
 fertig(im, 'patronen')
 # rare: Second Angle – he fires, the round leaves the muzzle, hits the ceiling, then the wall
-im = grund('#1b1c40', '#2f3f7a', '#4da3ff', 380, 90, 5)
+im = grund('#261a2e', '#6a3f34', '#d68a2a', 380, 90, 5)   # rifle colour, like the other rifle cards
 wand(im, [(150, 34), (440, 24), (455, -20), (140, -20)], '#49335f', '#7188bd', 81)
 wand(im, [(506, 92), (500, 350), (625, 360), (625, 62)], '#7d78a6', '#d5e2ff', 82)
 f = figur('funke_ziel'); hoehe = 330; k = setze(im, f, hoehe, 6, 34); m = muendung(k, 6, 34)
-blau = ('#2b49c9', '#4da3ff', '#eaf6ff')
+blau = ('#d65a27', '#ffc53d', '#fffae8')
 bahn(im, [m, (356, 40), (505, 170), (356, 300)], blau, 12, 30, 50)
 knall(im, 356, 42, 32, blau, 11); knall(im, 503, 170, 40, blau, 12); knall(im, m[0], m[1], 22, ('#ee792a', '#ffd078', '#fffae8'), 13)
 fertig(im, 'winkel')
