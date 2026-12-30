@@ -402,7 +402,7 @@ async function start() {
       if (film.nr >= q.length) return false;
       const s = q[film.nr];
       if (s.titel) anzeige.banner(s.titel[0], s.titel[1] || '', Math.min(4, (s.dauer || 3) - 0.3), 'film');
-      if (s.funk) welt.funk(s.funk.wer, s.funk.text, 'jetzt');
+      if (s.funk) welt.funk(s.funk.wer, s.funk.text, 'funk');   // queued: a cut must not swallow the line while the one before still talks
       if (s.zeit) setzeZeit(s.zeit);
       filmBlende(0, film.nr === 0 ? 0.6 : 0.25);
     }
