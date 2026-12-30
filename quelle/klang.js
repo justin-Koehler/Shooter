@@ -287,6 +287,11 @@ export class Klang {
   warnung(weit) { if (this.ctx) { const k = this._kanal(weit, 60, 0.1); if (k) this._ton('sawtooth', 220, 440, 0.3, 0.1, { ziel: k }); } }
   // a Screamer: for a few seconds the effects sound as if under water, then the world comes back
   taub(sek) { if (!this.ctx) return; const f = this.dumpf.frequency, t = this.ctx.currentTime; f.cancelScheduledValues(t); f.setValueAtTime(700, t); f.setValueAtTime(700, t + sek * 0.5); f.exponentialRampToValueAtTime(22000, t + sek); this._ton('sine', 3100, 3000, sek * 0.8, 0.03); }
+  // Reality Pulse: a swell, two seconds of muffled city, and voices that are not from here (breath shaped like short words)
+  echo(stark = 1) {
+    if (!this.ctx) return; this.taub(2.2); this._ton('sine', 46, 92, 2, 0.32 * stark, { an: 0.35 }); this._ton('triangle', 740, 370, 1.8, 0.05 * stark, { an: 0.5 });
+    for (let i = 0; i < 9; i++) { const b = 0.35 + i * 0.17 + Math.random() * 0.07, f = 420 + Math.random() * 620; this._stoss(0.13 + Math.random() * 0.1, f, 0.13 * stark, 'bandpass', 7, { bei: b, an: 0.04, bis: f * (0.7 + Math.random() * 0.7), ziel: this.ui }); }
+  }
   // AEGIS, Hollow and Goliath (aegis.js, goliath.js): every announced attack has a sound of its own
   aegis(art, weit) {
     if (!this.ctx) return;

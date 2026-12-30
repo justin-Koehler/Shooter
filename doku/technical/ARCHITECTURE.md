@@ -66,6 +66,9 @@ Reihenfolge (Vorschlag): Tests bei Pull Requests, Ruckler im Kampf, Fehlerprotok
 | Parameter | Wirkung |
 |---|---|
 | `stadt=brooklyn`, `karte=gross` | Brooklyn, große Karte |
+| `stunde=21`, `lage=gewitter` | Uhrzeit und Wetter der großen Karte festhalten (Namen in `tageszeit.js`) |
+| `echo=1` | Dimensionsrisse in der Fulton Avenue und in Ground Zero sofort zulassen (`dimensionsriss.js`) |
+| `puls=80` | Reality Pulse festhalten, Front so viele Meter hinter der Kamera (`weltpuls.js`) |
 | `modus=` | `offen`, `mission01`, `lockdown`, `infinity`, `training`, `referenz`, `aegis`, `patrouille` |
 | `held=` | `funke`, `ballast`, `patch`, `ori`, `chalk` |
 | `stufe=` | `kartoffel`, `niedrig`, `mittel`, `hoch` |

@@ -65,6 +65,7 @@ export class Offenspiel {
     const d = this.d, L = d.lauf; L.art = 'offen'; L.lockdown = null; L.kampagne = null; L.marke = null; L.siegUhr = 0; L.waffen = this.w.offen ? 'alle' : 'keine';
     d.anzeige.modus('offen'); d.leitAus(); d.gefecht.bossPlan = null; this.himmel = null; this.leine.neu(); this.karte.leine(null); this.griffe.weg('mission'); this.bild.raeume('mission'); this.ein.pause = Math.max(this.ein.pause, 30); if (!leise) d.verkehr.fuellen(); this.sichere(); if (!this.w.fertig('first') && d.szenen) d.szenen({ szenen: ['einsatz'] });   // the first mission opens with it at once
   }
+  get stadtFrei() { return this.an && this.w.phase === 'besatzung' && !this.w.s.aktiv && !this.himmel; }   // clock and weather run only between the missions (tageszeit.js)
   himmelsphase() { return this.himmel || { ruhe: 'prolog', katastrophe: 'eskalation', besatzung: 'fulton' }[this.w.phase]; }
 
   // ---------- missions ----------

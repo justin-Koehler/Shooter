@@ -25,6 +25,10 @@ export const PUNKTE = /brooklyn/.test(process.env.PAR || '') ? {
   vp_a: [20, 1.7, 16, 40, 3, 44], vp_b: [42, 1.7, 12, 36, 2.5, 44], vp_c: [54, 1.7, 32, 24, 2, 40], vp_luft: [36, 40, -2, 36, 0, 32],
   g_oben: [-50, 620, 420, -50, 0, -60], g_plan: [-50, 900, -19, -50, 0, -20], g_fulton: [0, 1.7, -112, 4, 14, -200], g_heights: [-135, 1.7, 36, -200, 5, 38], g_heights2: [-178, 1.7, 60, -182, 6, -20], g_down: [2, 1.7, -205, 12, 22, -300], g_down2: [60, 1.7, -297, 140, 18, -290],
   li_bahn: [-268, 1.7, -232, -280, 3, -290], li_stuetze: [-262, 1.7, -262, -270, 3, -285], li_grand: [-176, 1.7, 24, -120, 6, -70], li_prom: [80, 1.75, 52, 78, 2, 0], li_auto: [-3, 1.5, -128, 6, 1, -150],
+  // steam of the power station, the haze from above, Ground Zero (Brooklyn Alive)
+  dr_gesicht: [0.1, 0.9, 22.9, -0.85, 0.95, 20.4], dr_fern: [3.6, 1.7, 44, 0.2, 3.2, 24], dr_vorn: [2.4, 1.7, 32.6, 0.1, 2.6, 24], dr_nah: [1.4, 1.65, 28.2, -0.3, 1.1, 20], dr_links: [-4.4, 1.7, 30, 0.6, 2.4, 24], dr_rechts: [9, 1.7, 29.5, 0, 2.6, 24], dr_hinten: [-1, 1.7, 14, 0.2, 2.6, 24], dr_kind: [0.6, 1.5, 25.9, -1, 0.8, 20],   // the tear on Fulton Avenue (needs echo=1; ECHO=seconds)
+  nr_vorn: [218, 1.7, -297, 330, 26, -290], nr_nah: [306, 14.5, -282, 346, 26, -287], nr_down: [150, 1.7, -297, 330, 30, -290], nr_luft: [190, 46, -170, 340, 26, -290], nr_station: [30, 26, 30, 346, 34, -287], nr_zug: [296, 24, -271, 346, 30, -288], nr_oben: [300, 190, -285, 300, 0, -290.5],
+  kw_hof: [-300, 1.7, 250, -372, 52, 343], kw_luft: [-270, 92, 262, -360, 70, 343], kw_fern: [-190, 40, 160, -360, 60, 343], lu_heights: [-330, 70, 130, -200, 0, -20], lu_stadt: [-150, 95, 170, 60, 0, -190], gz_luft: [204, 34, -212, 262, 8, -310], gz_haus: [206, 1.7, -246, 236, 20, -268], gz_kern: [246, 1.7, -290, 280, 12, -300],
   // the model block on Grand Avenue
   ga_auf: [-170.5, 5.9, 31, -140, 7, -25], ga_ab: [-143, 1.9, -36, -160, 7, 12], ga_luft: [-190, 34, 48, -132, 2, -2], ga_ecke: [-171.5, 5.7, 37, -158, 9, 20], ga_kino: [-160.5, 3.6, 1, -146, 8, 5], ga_pizza: [-146, 2.0, -36, -129, 6, -26], ga_uhr: [-139, 2, -35.5, -164, 9, -22], ga_laeden: [-153.4, 3.4, -5, -137, 4.2, -14], ga_nord: [-96, 1.9, -46, -118, 5, -28], ga_ost: [-92, 1.9, 6, -99.5, 4, -20], ga_sued: [-128, 3.6, 40, -146, 6, 24], ga_hof: [-113.5, 1.8, 8, -134, 6, -4], ga_kiosk: [-171.5, 4.2, 11, -173, 5, -4], ga_oben: [-150, 60, 40, -146, 0, -2], ga_dach: [-142, 19.5, 13, -132, 13, -12], ga_terrasse: [-147.4, 17.4, 14, -156, 16, 24],
   gi_pizza: [-131.6, 2.2, -22, -124, 1.8, -17.5], gi_crown: [-134.2, 2.8, -13.6, -126, 2.0, -9.4], gi_kino: [-145.6, 4.0, 1.6, -137, 3.7, 6.6], gi_platten: [-149.8, 4.6, 11.8, -140.5, 4.0, 15.5], gi_lokal: [-157.2, 5.8, 23.6, -148.5, 5.2, 16.5], gi_eule: [-100.4, 1.9, -17, -112, 1.4, -24],
@@ -80,7 +84,7 @@ await s.waitForTimeout(1500);
 for (const [n, p] of Object.entries(PUNKTE)) {
   if (nur && !nur.split(',').includes(n)) continue;
   const t0 = Date.now();
-  const info = await s.evaluate(async ([p, nah, wert, uhr]) => {
+  const info = await s.evaluate(async ([p, nah, wert, uhr, echo]) => {
     const S = window.__spiel, T = S.THREE, k = S.kamera;
     k.position.set(p[0], p[1], p[2]); k.lookAt(p[3], p[4], p[5]); k.updateMatrixWorld();
     if (S.unterwegs) { for (let i = 0; i < 500; i++) S.unterwegs.vor(0.05, k, true, S.zeit); S.unterwegs.bild(1); }   // traffic and trains of the big map: 25 seconds on
@@ -91,13 +95,16 @@ for (const [n, p] of Object.entries(PUNKTE)) {
     if (wert) S.himmel.stufe = wert / 2;
     if (uhr && S.W.fest) S.scene.traverse((o) => { if (o.name === 'b_dunst') o.material.uniforms.uWind.value = +uhr; });
     if (S.W.fest) S.W.stufe((S.himmel.stufe ?? 0.5) * 2), S.W.fest.schritt(S.himmel, S.bild.r, S.scene, k, S.stufe), S.W.ferne.schritt(k.position, S.stufe), S.W.schritt(0, +uhr || S.uhr);
+    if (S.W.umgebung && /karte=gross/.test(location.search)) { if (S.W.stadtZeit) { S.W.stadtWetter(0.016); S.himmel.wetter(S.wetter.regen, S.wetter.nass); S.W.stadtZeit(0.016); if (S.luft) S.luft.schritt(0.4, k, S.himmel.zeitwerte, S.wetter.regen, S.wetter.nass, S.himmel.dir, 0.3); } S.W.umgebung(0.5); }
     const d = S.himmel.dir.clone().multiplyScalar(2000).add(k.position).project(k), bl = k.getWorldDirection(new T.Vector3()).dot(S.himmel.dir);
     S.bild.wirkung.sonne.stark = 0; S.bild.wirkung.treffer = 0; S.bild.wirkung.not = 0;
     for (const o of S.scene.children) if (o.isInstancedMesh && !o.name && o.count > 60) o.count = 0;   // pools of the fight are only sized once the game runs
+    if (S.W.pulse) S.W.pulse(0.6);
+    if (S.W.risse && /echo=1/.test(location.search)) S.W.risse(0.001, +echo || 12);
     S.bild.zeichne(0.016); const I = S.bild.r.info; I.autoReset = false; I.reset(); S.bild.zeichne(0.016); I.autoReset = true;   // all passes of one picture
     const i = I.render; return { aufrufe: i.calls, dreiecke: i.triangles };
-  }, [p, !!process.env.NAH, process.env.STUFENWERT, process.env.UHR]);
-  const url = await s.evaluate(() => { const S = window.__spiel; S.bild.zeichne(0.001); return document.getElementById('bild').toDataURL('image/jpeg', 0.92); });
+  }, [p, !!process.env.NAH, process.env.STUFENWERT, process.env.UHR, process.env.ECHO]);
+  const url = await s.evaluate(() => { const S = window.__spiel; S.bild.zeichne(0.001); const b = document.getElementById('bild'), f = b.style.filter; if (!f) return b.toDataURL('image/jpeg', 0.92); const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = b.width; c.height = b.height; x.filter = f; x.drawImage(b, 0, 0); return c.toDataURL('image/jpeg', 0.92); });   // low levels grade with a CSS filter, which toDataURL leaves out
   fs.writeFileSync(path.join(ziel, `${n}_${zeit}.jpg`), Buffer.from(url.split(',')[1], 'base64'));
   console.log(n, JSON.stringify(info), Date.now() - t0, 'ms');
 }

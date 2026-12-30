@@ -37,6 +37,18 @@ import { planeAutos } from './autoplan.js';
 import { Himmel, ZEITEN } from './himmel.js';
 import { PHASEN } from './malerhimmel.js';
 import { Himmelsleben } from './himmelsleben.js';
+import { Wolkendampf } from './wolkendampf.js';
+import { KARTE } from './stadtplan.js';
+import { VIERTELAN, nullTiefe } from './viertelton.js';
+import { Nullstaub } from './nullstaub.js';
+import { Weltpuls, Schemen } from './weltpuls.js';
+import { NULLPUNKT } from './viertelton.js';
+import { Dimensionsriss, GROSS } from './dimensionsriss.js';
+import { FERN } from './material.js';
+import { Tagesuhr, Stadtwetter, WETTERLAGEN } from './tageszeit.js';
+import { Windlaub } from './windlaub.js';
+import { Laternenlicht } from './laternenlicht.js';
+import { SKIZZE, SKIZZEZEIT } from './comic.js';
 import { menueKlang } from './menueklang.js';
 import { FractureKlang } from './fractureklang.js';
 import { ANOMALIEN, setzeGross } from './brooklynplan.js';
@@ -266,7 +278,39 @@ async function start() {
   melde('Lighting …', 0.88); await warte();
   const himmelFest = !!PHASEN[url.get('himmel')], HIMMEL_JE = { infinity: 'eskalation', platz: 'invasion', aegis: 'invasion', patrouille: 'invasion', kampagne: 'invasion' }; let himmelArt = null;
   const himmel = new Himmel(scene, bild.r, M, G); if (PHASEN[url.get('himmel')]) himmel.phase = url.get('himmel');   // ?himmel=prolog … danach: the sky of a story phase
-  let himmelsleben = null;   // birds, helicopters, aircraft, papers of the painted sky
+  let himmelsleben = null, dampf = null, nullstaub = null, laub = null, laternen = null;   // birds, helicopters, aircraft, papers of the painted sky
+  // the big map around the camera: steam of the power station, the other reality of Ground Zero (viertelton.js)
+  // ?stunde=21&lage=gewitter hold hour and weather for pictures and tests
+  const tag = new Tagesuhr(url.get('stunde') ? +url.get('stunde') : 17.4), lage = new Stadtwetter(), tagFest = !!url.get('stunde'), lageFest = WETTERLAGEN[url.get('lage')] ? url.get('lage') : ''; let donnerIn = 0, warFrei = false;
+  tag.steht = tagFest; if (lageFest) lage.setze(lageFest, true, true);
+  const stadtTag = () => KARTE.gross && lauf.art !== 'menue' && (tagFest || !!(offen && offen.stadtFrei));
+  W.stadtWetter = (dt) => {
+    const frei = KARTE.gross && (!!lageFest || !!(offen && offen.stadtFrei && !url.get('wetter'))), j = lage.jetzt; if (!frei) { if (warFrei) { warFrei = false; lage.setze('klar', true); wetter.erzwinge('trocken'); himmel.trueb = himmel.nebel = himmel.blitz = 0; } return; } warFrei = true;
+    if (lage.schritt(dt)) { himmel.blitz = bild.blitze ? 1 : 0.25; donnerIn = 0.6 + Math.random() * 2.4; } if (donnerIn > 0 && (donnerIn -= dt) <= 0) klang.donner(true);
+    wetter.ziel = j.regen; wetter.rest = 1e9; if (lageFest) { wetter.regen = j.regen; wetter.nass = j.regen > 0 ? 1 : 0; } himmel.trueb = j.trueb; himmel.nebelImStoff = !STUFEN[spiel.stufe].nachbearbeitung; himmel.nebel = j.nebel * (himmel.nebelImStoff ? 1 - 0.55 * Math.min(1, Math.max(0, (kamera.position.y - 20) / 80)) : 1);
+    himmel.blitz = Math.max(0, himmel.blitz - dt * 3.2);
+  };
+  W.stadtZeit = (dt) => { if (!stadtTag()) return false; tag.schritt(dt); const l = tag.lage(); himmel.setzeTag(l.von, l.nach, l.k); return true; };
+  // the tear into the other Brooklyn on Fulton Avenue: free city after mission 2 (Story Designer); ?echo=1 opens it for pictures and tests
+  let echoRiss = null, nullRiss = null; const echoFest = url.get('echo') === '1'; W.risse = (dt = 0, vor = 0) => {
+    const da = brooklyn && !lauf.pause && lauf.art !== 'menue' && (echoFest || !!(offen && offen.stadtFrei)); if (!echoRiss) { if (!da) return null; echoRiss = new Dimensionsriss(scene); }
+    if (vor) echoRiss.vor(vor, kamera); echoRiss.schritt(dt, bild.r, kamera, spiel.stufe, da, { licht: FERN.licht.value, blitze: bild.blitze });
+    if (KARTE.gross) { if (!nullRiss) nullRiss = new Dimensionsriss(scene, GROSS); if (vor) nullRiss.vor(vor, kamera); nullRiss.schritt(dt, bild.r, kamera, spiel.stufe, da, { licht: FERN.licht.value, blitze: bild.blitze }); } return echoRiss;
+  };
+  // Reality Pulse: free city only; ?puls=metres holds the front that far past the camera. W.beiPuls: what heroes and people do when it reaches the player (strength 0..1)
+  const weltpuls = new Weltpuls(), pulsFest = parseFloat(url.get('puls')); let schemen = null; W.beiPuls = []; W.weltpuls = weltpuls;
+  W.pulse = (dt = 0) => {
+    if (!KARTE.gross) return; const p = bild.wirkung.puls, k = kamera.position, frei = !!(offen && offen.stadtFrei) && !bild.fx.includes('puls'), fest = !Number.isNaN(pulsFest); let trifft = false;
+    if (fest) { weltpuls.r = Math.hypot(k.x - NULLPUNKT[0], k.z - NULLPUNKT[1]) + pulsFest; weltpuls.stark = 1; weltpuls.hier = pulsFest > 0 ? 1 : 0; trifft = !schemen || Math.hypot(schemen.mitte.x - k.x, schemen.mitte.z - k.z) > 4; } else trifft = weltpuls.schritt(dt, k.x, k.z, frei);
+    p.x = NULLPUNKT[0]; p.z = NULLPUNKT[1]; p.r = weltpuls.r; p.stark = weltpuls.r < 0 ? 0 : weltpuls.stark; p.hier = weltpuls.hier;
+    if (trifft) { if (!schemen) schemen = new Schemen(scene); schemen.stelle(k, (x, z) => (W.graubox && W.graubox.boden ? W.graubox.boden(x, z) : 0)); klang.echo(weltpuls.stark); for (const f of W.beiPuls) f(weltpuls.stark); } if (schemen) schemen.schritt(dt, weltpuls.hier);
+  };
+  W.umgebung = (dt = 0) => {
+    if (!dampf) dampf = new Wolkendampf(scene, himmel.maler ? himmel.maler.u : null); else if (himmel.maler) dampf.himmel(himmel.maler.u); if (himmel.maler ? false : dampf) dampf.ohneMaler(himmel); if (dampf) { const w = lage.jetzt.wind; dampf.schritt(spiel.stufe, w); if (!laub) laub = new Windlaub(scene); laub.schritt(dt, warFrei ? w : 0, dampf.boe.value, himmel.hemi.color, spiel.stufe); }
+    if (!laternen && W.ferne && W.ferne.stadt) laternen = new Laternenlicht(scene, [...W.ferne.stadt.plan.dinge.filter((d) => d.art === 'lampe'), ...W.lichter.map((l) => ({ x: l.x, y: 0.15, z: l.z - 1.2, a: 0 }))]); if (laternen) laternen.schritt();
+    VIERTELAN.value = 1; const k = kamera.position, n = nullTiefe(k.x, k.z), w = bild.wirkung; if (!nullstaub) nullstaub = new Nullstaub(scene); nullstaub.schritt(n, spiel.stufe, canvas.height); w.null = Math.max(n, 0.6 * (warFrei ? lage.jetzt.bruch : 0)); { const f = scene.fog.color; const h = Math.min(1, Math.max(0, (k.y - 20) / 80)), r = lage.jetzt.regen; w.nebel.set(f.r * (0.86 - 0.3 * r), f.g * (0.9 - 0.24 * r), f.b * (1.04 - 0.14 * r), himmel.nebel * (1 - 0.45 * h)); } w.uhr = WIND.value;
+    SKIZZE.x = 235; SKIZZE.y = 20; SKIZZE.z = -262; SKIZZE.w = n > 0 ? 9.5 + 0.5 * Math.sin(WIND.value * 0.6) : 0; SKIZZEZEIT.value = WIND.value;   // one corner of the shop house that hangs in the air is still a drawing
+  };
   const riss = new Himmelsriss(scene), rissFest = parseFloat(url.get('riss'));   // golden crack: a time of day shows it with riss: 0..1 (himmel.js); ?riss=1 for a look
   himmel.sichtweite = S.sichtweite;
   himmel.schatten(S.schatten);
@@ -1915,11 +1959,11 @@ async function start() {
     regie.umgebung(spiel.uhr); himmel.kuppel.position.copy(kamera.position);   // the sky follows the film camera too (else the dome is seen from outside)
     if (!himmelFest && !regie.haelt) {   // the menu shows the strongest sky, normal missions the invasion, a boss darkens it (Justin, 30 Dec, 04:27)
       if (lohnbild.schritt(dt)) spiel.maleWaffe(); const p = lauf.art === 'menue' ? (referenz ? 'invasion' : menue.seite === 'schwierig' ? HIMMEL_STUFE[schw.id] : 'finale') : anzeige.alt.bossKampf ? 'vorfinale' : offen && offen.an ? offen.himmelsphase() : lauf.lockdown ? 'invasion' : HIMMEL_JE[lauf.art] || 'fulton', gleich = himmelArt === lauf.art || !!(offen && offen.an && himmelArt && himmelArt !== 'menue'); himmelArt = lauf.art;
-      himmel.setzePhase(p, gleich ? (lauf.art === 'menue' ? 1.4 : 6) : 0);
+      if (!W.stadtZeit || !W.stadtZeit(dt)) himmel.setzePhase(p, gleich ? (lauf.art === 'menue' ? 1.4 : 6) : 0);
     }
     const rissKraft = rissFest >= 0 ? rissFest : regie.an && regie.riss !== null ? regie.riss : himmel.riss;
     himmel.setzeRiss(riss.feld, rissKraft); if (himmel.maler && himmel.maler.wolken.visible) { himmel.maler.schritt(dt, bild.blitze); riss.blitz = himmel.maler.u.uBlitz.value; }
-    if (brooklyn) { if (himmel.maler && !himmelsleben) himmelsleben = new Himmelsleben(scene, { luft: himmel.maler.u.uLuft.value[3], riss: riss.dir }); if (himmelsleben) himmelsleben.schritt(dt, himmel.maler.wolken.visible, rissKraft); } bild.wirkung.ferne = rissKraft > 0 ? 1 : 0;
+    if (brooklyn) { if (himmel.maler && !himmelsleben) himmelsleben = new Himmelsleben(scene, { luft: himmel.maler.u.uLuft.value[3], riss: riss.dir }); if (himmelsleben) himmelsleben.schritt(dt, himmel.maler.wolken.visible, rissKraft); if (KARTE.gross) W.umgebung(dt); } bild.wirkung.ferne = rissKraft > 0 ? 1 : 0;
     { const v = _blick.copy(riss.dir).transformDirection(kamera.matrixWorldInverse); RISSLICHT.x = v.x; RISSLICHT.y = v.y; RISSLICHT.z = v.z; RISSLICHT.w = rissKraft * (0.16 + 0.9 * Math.sin(rissPuls.value * Math.PI)); }
     if (referenz) { referenz.schritt(dt, bild.r, himmel); bild.wirkung.weich = referenz.weich || 0; bild.wirkung.schaerfe = referenz.weit || 3; riss.neige(33, 172); bild.andere = null; }
     else if (buehne && !regie.an) { const an = buehneAn(); if (an !== buehne.an) { document.body.classList.toggle('buehne', an); menue.lobby.an(!an && ['haupt', 'heldblatt', 'ende', 'sieg'].includes(menue.seite)); } buehne.zeige(an, menue.seite); buehne.schritt(dt); bild.wirkung.weich = an ? buehne.cam.scharf : 0; bild.wirkung.schaerfe = buehne.weit || 3; const [az, el] = an ? buehne.S.riss : [172, 33]; riss.neige(el, az); bild.andere = buehne.szene; if (an && !bild.andere) buehne.schatten.schritt(bild.r, buehne.figur, buehne.S.fuss[1], himmel.dir); if (bild.andere) { bild.wirkung.sonne.stark = 0; bild.wirkung.ferne = 0; } } else bild.andere = null;
@@ -2007,7 +2051,7 @@ async function start() {
       if (eingabe.war('wetter')) wetter.erzwinge(wetter.ziel > 0 ? 'trocken' : 'regen');
       if (eingabe.war('qualitaet')) naechsteStufeVon();
     }
-    wetter.schritt(dt);
+    W.stadtWetter(dt); wetter.schritt(dt);
     himmel.wetter(wetter.regen, wetter.nass);
     const phase = ampelPhase(spiel.uhr);
     himmel.ampel(phase);
@@ -2486,7 +2530,7 @@ async function start() {
       const vorn = _blick.dot(himmel.dir);
       const rand = Math.max(Math.abs(_sonne.x), Math.abs(_sonne.y));
       so.x = _sonne.x * 0.5 + 0.5; so.y = _sonne.y * 0.5 + 0.5;
-      so.stark = (zt.strahlen || 0) * (1 - 0.9 * wetter.regen) * Math.max(0, Math.min(1, (vorn - 0.05) * 3)) * Math.max(0, Math.min(1, (1.6 - rand) * 1.5));
+      so.stark = (himmel.strahlen ?? zt.strahlen ?? 0) * (1 - 0.9 * Math.max(wetter.regen, himmel.trueb * 0.8, himmel.nebel)) * Math.max(0, Math.min(1, (vorn - 0.05) * 3)) * Math.max(0, Math.min(1, (1.6 - rand) * 1.5));
       so.farbe = so.farbe || new THREE.Color(); so.farbe.set(zt.sonne);
       // comic effects (bild.js): colour split around the rift, speed lines when dashing or charging
       const ri = bild.wirkung.riss; _sonne.copy(riss.dir).multiplyScalar(2000).add(kamera.position).project(kamera);
@@ -2548,8 +2592,9 @@ async function start() {
     if (bild.fx.includes('puls')) rissPuls.value = 0.35;
     { const z = (spiel.adernTest || (!imMenue && grossAn())) ? 1 : 0; if (z || adern.value > 0) adern.value = Math.abs(z - adern.value) < 0.01 ? z : adern.value + (z - adern.value) * Math.min(1, dt * 4); }   // ultimate: gold veins over weapon and arms
     if (gegnerLabor) gegnerLabor.schritt(schlacht, kamera);
-    lichtvorrat.schritt(kamera); kontakt.schritt(STUFEN[spiel.stufe].kontakt ? schlacht.gegner : null, kamera);
+    if (echoRiss && !lauf.pause) echoRiss.halte(spieler.k); lichtvorrat.schritt(kamera); kontakt.schritt(STUFEN[spiel.stufe].kontakt ? schlacht.gegner : null, kamera);
     anzeige.randNot = bild.composer ? 0 : bild.wirkung.not * 0.4;
+    W.risse(dt); W.pulse(dt);
     if (studio && studio.offen && lauf.tot) studio.schritt();   // the comic page's pictures, one a frame
     bild.zeichne(dt);
     if (dev) dev.nach();
