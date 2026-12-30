@@ -4,6 +4,10 @@
 // kaesten: collision; netz/punkte: robots; haken/spiegel/magnet: surfaces for the heroes (hook points, ricochet, wall walk).
 import { schraegerKasten } from './kollision.js';
 import { Wegnetz } from './wegnetz.js';
+import { planOben } from './brooklynoben.js';
+import { planUnten } from './brooklynunten.js';
+import { planHof } from './brooklynhof.js';
+import { planArena } from './brooklynarena.js';
 
 export const GRENZE_B = { x0: -74, x1: 56.4, z0: -73, z1: 75 };
 export const STRASSE_B = { halb: 6, geh: 11, querNord: -46, querSued: -34, gehNord: -51, gehSued: -29 };
@@ -265,6 +269,7 @@ export function planeBrooklyn() {
   for (let i = 0; i < G.stufen - 1; i++) { const y = BORD + (G.h - BORD) * (i + 1) / G.stufen, o = (G.stufen - 1 - i) * tr; for (const [a, b] of [[G.x0 - o, G.x0 - o + tr], [G.x1 + o - tr, G.x1 + o]]) k(a, b, G.z0 + 0.6, G.z1 - 0.6, y - 0.3, y, { tritt: true }); }
   haken.push({ x: 43, y: 7.4, z: 44.2, r: 9 }, { x: 37, y: 8.4, z: 58, r: 9 }, { x: 49, y: 8.4, z: 58, r: 9 });
   for (const [z, sd] of WARTUNG) { const o = anLinie(z), q = sd * (HB.halb + 1.4); haken.push({ x: o.x + o.nx * q, y: 4.95, z: o.z + o.nz * q, r: 9 }); }
+  const mehr = [planOben, planUnten, planHof, planArena].map((f) => f({ k, kaesten, haken, spiegel, magnet }));   // each part of the level brings its own boxes and paths
   // edges
   k(B.x0 - 1, B.x0, -60, -20, -2, 12, { rand: true }); k(B.x0, 60, B.z1, B.z1 + 1, -2, 12, { rand: true }); k(B.x1, B.x1 + 1, -60, 80, -2, 12, { rand: true }); k(-12, 12, B.z0 - 1, B.z0, -2, 12, { rand: true });
 
@@ -275,7 +280,8 @@ export function planeBrooklyn() {
     t0: [-9, 54.9], t1: [-17.5, 54.6], t2: [-22, 51.4], t3: [-27, 51.4],
     o1: [18, -40], o2: [34, -44], o3: [52, -40], q1: [26, -1.4], q2: [35, -4.5], q3: [41, -6.6], q4: [53.6, -11.2], pl3: [48, 1.5], pl4: [34, 11.5], pl6: [35.4, 21.5], pl5: [28, 35], pl7: [46, 38], m1: [10, 36], m2: [21, 35], d1: [36.7, 48], d2: [43, 58], d3: [49.2, 48], d4: [27, 57], d5: [10, 60],
     u1: m(9.4, 23.9), u2: m(13.5, 23.9), u3: [24.4, 21], u4: [24.4, 10.4],
-  }, ['b3-k1-k2-k3-k4-h2', 's-a-b-b3-b2-c-c2-d-d6-e-x-n-n2', 'a-p0-p1-h1-h2-h3-h4-g-w1', 'x-w1-w2-w3', 'a-t0-t1-t2-t3-h1', 'x-o1-o2-o3', 'c2-q1-q2-q3-q4-o3', 'q1-pl4-pl6-pl5', 'q3-pl3-pl4', 'pl5-pl7-d3-d2-d1-pl5', 'b-m1-m2-pl5', 'd2-d4-d5-a', 'pl5-d4', 'b2-u1-u2-u3-u4-q1'], 5);
+    ...Object.assign({}, ...mehr.map((q) => q.knoten)),
+  }, [...mehr.flatMap((q) => q.kanten), 'b3-k1-k2-k3-k4-h2', 's-a-b-b3-b2-c-c2-d-d6-e-x-n-n2', 'a-p0-p1-h1-h2-h3-h4-g-w1', 'x-w1-w2-w3', 'a-t0-t1-t2-t3-h1', 'x-o1-o2-o3', 'c2-q1-q2-q3-q4-o3', 'q1-pl4-pl6-pl5', 'q3-pl3-pl4', 'pl5-pl7-d3-d2-d1-pl5', 'b-m1-m2-pl5', 'd2-d4-d5-a', 'pl5-d4', 'b2-u1-u2-u3-u4-q1'], 5);
   const inKasten = (p, r = 0.7) => kaesten.some((b) => {
     if (b.tritt || b.rand || b.y0 > 2 || b.y1 < 0.3) return false;
     if (b.dreh === undefined) return p.x > b.x0 - r && p.x < b.x1 + r && p.z > b.z0 - r && p.z < b.z1 + r;
@@ -285,7 +291,7 @@ export function planeBrooklyn() {
   const punkte = netz.punkte(5).filter((p) => p.x > B.x0 + 3 && p.x < B.x1 - 2 && p.z > B.z0 + 3 && p.z < B.z1 - 3 && !inKasten(p) && autos.every((a) => Math.hypot(a.x - p.x, a.z - p.z) > 3.4) && Math.hypot(p.x - 1.5, p.z - 68) > 12);
   // parts for the minimap (same words as lichtgrau.js)
   const teile = [{ art: 'boden', umriss: [{ x: B.x0, z: B.z0 }, { x: 57, z: B.z0 }, { x: 57, z: B.z1 }, { x: B.x0, z: B.z1 }] }, { art: 'strasse', punkte: [B.z1, 44, 34, 24, 14, 4, -6, -16, -29, B.z0].map((z) => ({ x: mitte(z), z })), breite: 12 }, { art: 'strasse', punkte: [QUERGASSE.a, QUERGASSE.b].map(([x, z]) => ({ x, z })), breite: 6.4 }, { art: 'strasse', punkte: [{ x: B.x0, z: -40 }, { x: 57, z: -40 }], breite: 12 }];
-  const ziele = { station: { x: 33, z: 20 }, bodega: { x: -17.5, z: 54.6 }, kurve: { x: mitte(-24), z: -24 }, platz: { x: 34, z: 12 }, gasse: { x: 45, z: -4.5 }, cafe: { x: kp(-7)[0], z: kp(-7)[1] }, unterbahn: { x: 13.5 + mitte(24), z: 24 }, depot: { x: 43, z: 58 }, gleise: { x: 0, z: -68 }, hof: { x: -33, z: 20 } };
+  const ziele = { station: { x: 33, z: 20 }, bodega: { x: -17.5, z: 54.6 }, kurve: { x: mitte(-24), z: -24 }, platz: { x: 34, z: 12 }, gasse: { x: 45, z: -4.5 }, cafe: { x: kp(-7)[0], z: kp(-7)[1] }, unterbahn: { x: 13.5 + mitte(24), z: 24 }, depot: { x: 43, z: 58 }, gleise: { x: 0, z: -68 }, hof: { x: -33, z: 20 }, ...Object.assign({}, ...mehr.map((q) => q.ziele)) };
   _p = { teile, kaesten, netz, punkte, inKasten, grenze: { ...B }, start: { x: 1.5, z: 68, blick: { x: -0.5, z: 0 } }, stuetzen, linie, haken, spiegel, magnet, ziele, innen: [] };
   return _p;
 }

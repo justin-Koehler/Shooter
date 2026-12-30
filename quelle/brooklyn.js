@@ -19,6 +19,10 @@ import { baueGehweg } from './brooklyngehweg.js';
 import { baueStahl } from './brooklynstahl.js';
 import { baueLaden } from './brooklynladen.js';
 import { baueAnomalie, taxiSteht } from './brooklynanomalie.js';
+import { baueOben } from './brooklynoben.js';
+import { baueUnten } from './brooklynunten.js';
+import { baueHof } from './brooklynhof.js';
+import { baueArena } from './brooklynarena.js';
 import { bauePlakate } from './brooklynplakate.js';
 import { sonnenbaender, festerSchatten, Bodenschatten } from './brooklynlicht.js';
 import { kulisse } from './brooklynkulisse.js';
@@ -88,7 +92,7 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
   for (const [typ, x, z, a] of AUTOS_B) if (SEDAN[typ] && !(typ === 'limo' && x < 0)) zelle(x, z).in(x, 0, z, a, (f) => limousine(f, x > 0 && typ === 'limo' ? '#a8352b' : SEDAN[typ], typ === 'taxi'));
   const bewegt = new Bewegt(), dunst = new Dunst(); welt.add(baueRiss(zelle, bewegt, dunst)); baueSzenen(zelle, bewegt, dunst);   // the rift's pull and the small scenes
   const stoff = bauStoff(), zug = baueUnfall(zelle, stoff), zeichen = baueZeichen(zelle, stoff); baueAtlas(zelle, bilder); bauePlakate(zelle, bilder);
-  { const ort = { zelle, schilder, bilder, glas, bewegt, dunst, welt, stoff }; baueVorplatz(ort); baueGehweg(ort); baueStahl(ort); baueLaden(ort); baueAnomalie(ort); }
+  { const ort = { zelle, schilder, bilder, glas, bewegt, dunst, welt, stoff }; baueVorplatz(ort); baueGehweg(ort); baueStahl(ort); baueLaden(ort); baueAnomalie(ort); baueOben(ort); baueUnten(ort); baueHof(ort); baueArena(ort); }
   for (const [k, f] of zellen) { if (!f.i.length) continue; const me = new THREE.Mesh(f.geometrie(), stoff); me.name = 'b_bau_' + k; me.castShadow = me.receiveShadow = true; me.matrixAutoUpdate = false; welt.add(ferne.nimm(me)); }
   welt.add(bewegt.netz(), dunst.netz());
   welt.add(grund(), kontakt(P.kaesten), schilderNetz(schilder), bilderNetz(bilder), kulisse());
