@@ -4,6 +4,8 @@ Stand: zweiter Art-Pass in main (PR 68), Justins Urteil steht aus. Bauweg und of
 
 Maßgeblich ist die [Character Design Bible](../vorgaben/character-design-bible.md). „Lesart“ und „Vorschlag“ hat Justin nicht bestätigt. „Heute“ beschreibt den Code vom 30.12.2026.
 
+**Feste Regel (Justin, 30.12., 16:03): „ori ist immer papier und nie fähigkeiten ändern egal was ich sag“.** Sie geht auch vor späteren Texten, die Kristall, Stoff oder andere Fähigkeiten nennen.
+
 ## Identität und Hintergrund
 Ren Akiyama, Buchbinder und Origami-Künstler aus Kyoto, lebt in New York. Seine Schwester arbeitete für HELIOS. **Offen:** Das Konzept nennt 37 Jahre, der Art-Pass will ihn wie Anfang bis Mitte 20. Für das Aussehen gilt der neuere Art-Pass, das Alter in der Geschichte ist nicht entschieden.
 
@@ -29,7 +31,7 @@ Lider und Augen wie bei Funke, definierte Wangenknochen, etwas mehr Volumen, ein
 Schwarzer Knoten, unterschiedlich große Strähnen, weiße Strähne in drei bis fünf Teilen.
 
 ## Kleidung
-**Der Mantel ist gefaltetes Papier, kein Stoff** (Justin, 15:09, geht vor Abschnitt 5.3). Aus 5.3 übernommen, soweit es zu Papier passt (Lesart): sichtbare Dicke, umgeschlagene Kanten, Lagen, dunkelrote Innenseite, goldene Verschlüsse. Bekannte Schwächen: mehr kleine Falten als im Konzept, am Rücken sticht ein roter Zacken durch, der Übergang an der Taille steht ab.
+**Der Mantel ist gefaltetes Papier, kein Stoff** (feste Regel oben, geht vor Abschnitt 5.3). Aus 5.3 übernommen, soweit es zu Papier passt (Lesart): sichtbare Dicke, umgeschlagene Kanten, Lagen, dunkelrote Innenseite, goldene Verschlüsse. Bekannte Schwächen: mehr kleine Falten als im Konzept, am Rücken sticht ein roter Zacken durch, der Übergang an der Taille steht ab.
 
 ## Materialien
 Rauheit je Material: [Character Design Bible](../vorgaben/character-design-bible.md), Abschnitt 12. Mantel: matte Washi-Struktur. Handschuhe und Stiefel: dunkles Leder. **Farbtexturen nicht ändern**, bis der [Charaktershader](../art/charaktershader.md) steht.
@@ -38,13 +40,13 @@ Rauheit je Material: [Character Design Bible](../vorgaben/character-design-bible
 Werte im Art-Pass, Abschnitt 4: Elfenbein `#E9DFC8`, Zinnober `#B82C32`, Pflaumenschwarz `#211B2C`, Gold `#BD9250`.
 
 ## Ausrüstung
-Kranich Sen auf der Schulter, Papiertasche, Notizbuch, Gürtel mit Messingschnalle. Schwebende Formen sind Papier statt Kristall (Lesart, Justin mitgeteilt). Formation, Rotation und innerer Kern aus Abschnitt 5.4 gelten dafür sinngemäß.
+Kranich Sen auf der Schulter, Papiertasche, Notizbuch, Gürtel mit Messingschnalle. Schwebende Formen sind Papier, nie Kristall. Formation, Rotation und innerer Kern aus Abschnitt 5.4 gelten dafür sinngemäß.
 
 ## Waffen
 Paper Cut: Papierklingen, Fächer im Nahkampf.
 
 ## Fähigkeiten
-Crease, Unfold, Paper Plane, A Thousand Shapes, Fold, SENBAZURU. Texte: `quelle/heldenkonfig.js`.
+Crease, Unfold, Paper Plane, A Thousand Shapes, Fold, SENBAZURU. Texte: `quelle/heldenkonfig.js`. Diese Fähigkeiten bleiben unverändert, es kommen keine neuen dazu. Bild und Bewegung dazu dürfen besser werden (Lesart).
 
 ## Animationen
 Ruhe: Papierformen lenken, Blatt falten. Lauf: fließend. Haltung: aufrecht. Vorhanden: Faltritual (`quelle/orifaltung.js`), Gang, Wind (`quelle/orifigur.js`). Dazu Stand- und Kampfpose, Sen als Begleiter. Offen: Landen, Nachladen, wenig Leben, Verwandlung zur Ultimate, Drache mit Video der ganzen Ultimate (nur Entwurf, nie gezeichnet).
