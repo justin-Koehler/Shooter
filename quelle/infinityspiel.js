@@ -286,7 +286,7 @@ export class InfinityLauf extends PlatzLauf {
     P.wahl = 2.2; if (pl.boss) this._scherben(25);
     this._scherben(5 + Math.floor(P.welle / 2));
     const r = P.s.geschafft(P.welle);
-    this.H(30); this.Z(1.2); this.K.geschafft(); this._fx('geschafft', { welle: P.welle });
+    this.H(60); this.Z(1.2); this.K.geschafft(); this._fx('geschafft', { welle: P.welle });
     if (M.art !== 'falsch') this.A.banner(`Level ${P.welle} cleared`, `+${en(r.bonus)}${r.unberuehrt ? '  ·  untouched ×1.5' : ''}${P.lohn.puenktlich ? '  ·  in time' : ''}`, 2.4, 'blau');
     this.d.platzAn(true);
   }

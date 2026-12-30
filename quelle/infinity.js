@@ -105,7 +105,7 @@ export function ebene(seed, n, weg = null) {
   return {
     ...w, drops, anzahl, aufgabe: art, farbe, name: (S && S.name) || A.name, text: (S && S.text) || A.text, neuText: neu && kampf && drops.length ? 'NEW: ' + neu.text : '',
     // deeper means new combinations, only a little more life (chapter 17): capped at 2.4 times
-    mods: [], punkte: 1, alle: { tempo: 1, ruestung: 1 }, leben: Math.min(2.4, 1 + 0.055 * (n - 1)) * (rot ? 1.15 : 1), schaden: Math.min(1.9, 0.8 + 0.045 * (n - 1)) * (rot ? 1.1 : 1),
+    mods: [], punkte: 1, alle: { tempo: 1, ruestung: 1 }, leben: Math.min(2.4, 1 + 0.045 * (n - 1)) * (rot ? 1.15 : 1), schaden: Math.min(1.7, 0.55 + 0.035 * (n - 1)) * (rot ? 1.1 : 1),
     boss: !!bossArt(n), hauptboss: art === 'boss', ruhig: !!A.ruhig, verdreht, eliteWerte: art === 'kopfgeld' ? KOPFGELD : null,
     // robots with a mark (infinity_wunder.js): from level 6 on, more behind a red portal, all of them in a twisted room
     marken: !kampf || art === 'boss' ? 0 : verdreht ? 99 : Math.min(8, Math.max(0, Math.floor((n - 3) / 3))) + (rot ? 2 + Math.floor(n / 4) : 0), doppelt: n >= 16,
