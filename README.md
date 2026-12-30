@@ -10,6 +10,14 @@ Der aktuelle Build enthält unter anderem eine prozedurale Stadt, Funke und Volt
 
 Die AEGIS-Gegner Trooper, Bulwark, Hound, Engineer und Drifter sowie der Boss Goliath sind im Menü unter **AEGIS Trial** spielbar, neun Runden auf der alten Karte. `?auto=1&modus=aegis&welle=9` startet direkt bei Goliath, `&debug=gegner` zeigt Zustand, Weg, Sicht und Warnzeit. In einer Mission stellt `gefecht.setze('trooper', x, z)` einen Gegner auf. Goliath nimmt zusätzlich einen Plan mit `mitte`, `radius`, `rueckzug` und `ausgang` (siehe `quelle/goliath.js`).
 
+**Training** im Menü (direkt: `?stadt=brooklyn&modus=training`) führt auf ein Stück Fulton Avenue mit Straße, Backsteinwand, Hochbahnträgern, Transporter und fünf Robotern, die nie angreifen und zwei Sekunden nach ihrem Fall wieder dastehen. Es gibt keine Punkte und keine Freischaltungen, nur die Anzeige für Schaden je Sekunde. Plätze stehen in `quelle/training.js`.
+
+## Entwicklermodus (F10)
+
+F10 (am Mac meist fn+F10) oder die Taste links neben der 1 öffnet im laufenden Spiel ein Feld mit Messwerten (FPS, Bildzeit, Draw Calls), Gegnern und Bossen zum Aufstellen, Schaltern (unverwundbar, Munition, Fähigkeiten ohne Wartezeit, Kollisionen, Wegenetz), Spieltempo, Tageszeit und Wetter sowie Reglern für alle Werte von Funke, Axt, Bewegung, Treffergefühl und Gegnern. Regler wirken sofort und bleiben im Browser gespeichert, bis „Alle zurück“ gedrückt wird. „Kopieren“ liefert die Änderungen als Text, dauerhaft werden sie erst im Quelltext. Neue Zahlen in den Tabellen erscheinen von selbst.
+
+Der Modus steckt nur im Entwicklungs-Build. `ENTWICKLUNG=false npm run bauen` baut ohne ihn, `werkzeuge/website.sh` und `werkzeuge/pantheon_hochladen.sh` tun das automatisch.
+
 ## Lokal starten
 
 Voraussetzungen sind Node.js mit npm und ein Browser mit WebGL. Im Repo-Ordner ausführen

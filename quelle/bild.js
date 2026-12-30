@@ -150,7 +150,7 @@ export class Bild {
     this.r.toneMapping = THREE.ACESFilmicToneMapping;
     this.r.shadowMap.enabled = true;
     this.r.shadowMap.type = THREE.PCFShadowMap;   // r187: PCF with shadow.radius (Vogel disk) is the soft one; PCFSoft was removed
-    this.r.info.autoReset = true;
+    this.r.info.autoReset = false;
     this.composer = null;
     this.stufe = null;
     this.schliff = null;
@@ -274,7 +274,8 @@ export class Bild {
       if (this.kamera) { u.uNahFern.value.set(this.kamera.near, this.kamera.far); u.uWinkel.value = 2 * Math.tan(this.kamera.fov * Math.PI / 360) / hoch * dick; }
       this.strahlen.enabled = so.stark > 0.01 || COMIC.x > 0.01;
     }
-    if (this.composer) { this.r.info.autoReset = false; this.r.info.reset(); this.composer.render(); return; }   // info zählt alle Pässe eines Bildes
+    this.r.info.reset();   // info zählt alle Pässe eines Bildes
+    if (this.composer) { this.composer.render(); return; }
     this.r.render(this.scene, this.kamera);
     if (this.vorn && this.vorn.sichtbar !== false) {
       this.r.autoClear = false; this.r.clearDepth();
