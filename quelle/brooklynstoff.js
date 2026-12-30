@@ -2,6 +2,7 @@
 // one for the ground, leaves with their own light, and the sign atlas.
 import { BODENFELD, LICHTNETZ, WIESE, bodenfeldAn } from './bodenfeld.js';
 import * as THREE from 'three';
+import { VIERTELTON, vierteltonAn } from './viertelton.js';
 import { G as GM, WIND } from './material.js';
 import { HAEUSER } from './brooklynplan.js';
 import { INNEN, ZIMMER } from './brooklynzimmer.js';
@@ -49,13 +50,13 @@ export function mitSturz(m) {
 export function bauStoff() {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1 }); m.defines.COMIC_NAHT = 1;
   m.onBeforeCompile = (sh) => {
-    bodenfeldAn(sh); sh.uniforms.uStufe = STUFE; sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uFenster = GM.uFenster; sh.uniforms.uAnteil = GM.uAnteil; sh.uniforms.uWind = WIND; sh.uniforms.uInnen = INNEN;
+    bodenfeldAn(sh); vierteltonAn(sh); sh.uniforms.uStufe = STUFE; sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uFenster = GM.uFenster; sh.uniforms.uAnteil = GM.uAnteil; sh.uniforms.uWind = WIND; sh.uniforms.uInnen = INNEN;
     // cloth of the awnings breathes in the wind
     sh.vertexShader = 'uniform float uWind;\n' + WELT_V(sh.vertexShader).replace('vStoff = aStoff;', 'vStoff = aStoff; if ( aStoff > 11.5 && aStoff < 12.5 ) transformed.y += ( sin( uWind * 1.7 + position.x * 1.1 + position.z * 1.7 ) + 0.5 * sin( uWind * 3.9 + position.z * 4.0 ) ) * ( 0.022 + 0.018 * sin( uWind * 0.37 + position.z * 0.1 ) );');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       flat varying float vStoff; varying vec3 vWP; varying vec3 vWN; varying vec3 vOP; varying vec3 vON; uniform float uFenster, uAnteil;
       const float RAUH[ 16 ] = float[ 16 ]( 0.86, 0.78, 0.68, 0.42, 0.28, 0.1, 1.0, 0.92, 0.85, 0.82, 1.0, 0.92, 0.9, 0.82, 0.46, 0.3 ); const float METALL[ 16 ] = float[ 16 ]( 0.0, 0.0, 0.0, 0.12, 0.35, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.45 );
-      float rauhPlus = 0.0; ` + RAUMLICHT + MALLICHT + BODENFELD + ` vec3 innenLicht = vec3( 0.0 );` + RAUSCH + LICHTNETZ + WIESE + `
+      float rauhPlus = 0.0; ` + RAUMLICHT + MALLICHT + BODENFELD + ` vec3 innenLicht = vec3( 0.0 );` + RAUSCH + VIERTELTON + LICHTNETZ + WIESE + `
       // painted bricks (doku/artbible.md, 7 and 10; Justin, 30 Dec, 13:44, section 12.1): several reds, a hand-painted light edge, uneven joints, faded areas,
       // repairs with newer stones, water marks, single broken bricks. Far away only the big tones stay
       vec3 ziegelwand( vec3 c, vec2 q ) {
@@ -148,9 +149,14 @@ export function bauStoff() {
           else c *= mix( 0.92, 1.07, strichP );
           // painted light: warm at the top, blue-violet at the foot
           float fuss = vWP.y - bodenBei( vWP.xz );
+          if ( an.y < 0.5 && ( stoff == 0 || stoff == 1 || stoff == 9 || stoff == 7 ) ) c = gebraucht( c, q, fuss, nn );
           if ( vWP.x > 56.0 && vWP.y < 1.2 && fuss < 0.1 && abs( nn.y ) < 0.6 || vWP.x > 56.0 && vWP.y < 0.2 && nn.y < -0.5 ) cSchein += ( c + 0.05 ) * vec3( 1.0, 0.85, 0.55 ) * lichtnetz( vec2( u, v * 0.6 ) * 0.8, uWind ) * smoothstep( 1.0, -1.4, vWP.y ) * 0.3;   // the river throws moving light on its walls and under the piers
           if ( nn.y < -0.5 ) { c *= vec3( 0.66, 0.64, 0.8 ); cSchein += c * vec3( 0.3, 0.2, 0.12 ) * smoothstep( 14.0, 3.0, fuss ); }   // undersides stay in shade, only the bright street shines up to them
-          if ( stoff != 8 && stoff != 12 ) { c *= mix( vec3( 0.9, 0.87, 1.02 ), vec3( 1.07, 1.03, 0.97 ), smoothstep( 0.5, 15.0, fuss ) ); c *= mix( vec3( 0.5, 0.44, 0.72 ), vec3( 1.0 ), smoothstep( -0.1, 1.2, fuss ) ); cRueck += c * vec3( 0.34, 0.2, 0.12 ) * smoothstep( 4.5, 0.0, fuss ); }
+          if ( stoff != 8 && stoff != 12 ) { c *= mix( vec3( 0.9, 0.87, 1.02 ), vec3( 1.07, 1.03, 0.97 ), smoothstep( 0.5, 15.0, fuss ) ); c *= mix( vec3( 0.5, 0.44, 0.72 ), vec3( 1.0 ), smoothstep( -0.1, 1.2, fuss ) ); cRueck += c * vec3( 0.4, 0.23, 0.13 ) * smoothstep( 6.5, 0.0, fuss ); }
+        }
+        if ( uViertel > 0.5 ) {
+          float ez = eisenTiefe( vWP.xz ), nz = nullTiefe( vWP.xz ); if ( ez > 0.0 && stoff != 5 ) c = eisenton( c, ez );
+          if ( nz > 0.01 && stoff != 6 ) { if ( stoff == 5 ) { float hh = hz( floor( vWP.xz / 1.55 ) + floor( vWP.y / 3.35 ) * 3.7 ); innenLicht = mix( innenLicht, ( hh > 0.5 ? vec3( 0.06, 0.75, 0.8 ) : vec3( 0.62, 0.16, 1.2 ) ) * ( 0.35 + 0.5 * pow( 0.5 + 0.5 * sin( uNullUhr * 1.5 + hh * 40.0 ), 4.0 ) ), nz * step( 0.52, hz( floor( vWP.xz / 1.55 ) + floor( vWP.y / 3.35 ) * 1.9 ) ) ); } else grundnull( c, innenLicht, vWP, nn, q, nz ); }
         }
         diffuseColor.rgb = stoff == 6 ? vec3( 0.0 ) : c; }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = min( 1.0, RAUH[ stoff ] + rauhPlus );').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = METALL[ stoff ];')
@@ -164,8 +170,8 @@ export function bauStoff() {
 export function grundStoff() {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, polygonOffset: false }); m.defines.COMIC_NAHT = 1;
   m.onBeforeCompile = (sh) => {
-    bodenfeldAn(sh); sh.uniforms.uStufe = STUFE; sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uNass = GM.uNass; sh.vertexShader = WELT_V(sh.vertexShader);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nflat varying float vStoff; varying vec3 vWP; varying vec3 vWN; uniform float uNass;' + RAUMLICHT + MALLICHT + RAUSCH + BODENFELD + WIESE + `
+    bodenfeldAn(sh); vierteltonAn(sh); sh.uniforms.uStufe = STUFE; sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uNass = GM.uNass; sh.vertexShader = WELT_V(sh.vertexShader);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nflat varying float vStoff; varying vec3 vWP; varying vec3 vWN; uniform float uNass;' + RAUMLICHT + MALLICHT + RAUSCH + VIERTELTON + BODENFELD + WIESE + `
       // distance to the rim of a slab with round corners, in metres
       // a puddle: the painted sky upside down in three clear tones, a cloud, dark fronts, the rift's violet; slightly wavy
       vec3 pfuetze( vec3 v, vec3 p ) { float w = 0.03 * sin( p.z * 7.0 + p.x * 3.0 ); vec3 r = vec3( v.x + w, -v.y, v.z ); float fr = 0.34 + 0.66 * pow( 1.0 + v.y, 2.0 ), rd = dot( r, uRissDir ), hoehe = r.y / length( r.xz );
@@ -264,6 +270,7 @@ export function grundStoff() {
           nassen = smoothstep( 0.72, 0.74, gross ) * uNass;
         } else if ( stoff == 7 && c.g > c.r * 0.98 ) { float fe; c = wiese( q, c, fe ); glatt = 0.2 * fe; }
         else if ( stoff != 14 ) c *= mix( 0.85, 1.12, ton );
+        if ( uViertel > 0.5 ) { float ez = eisenTiefe( q ), nz = nullTiefe( q ); if ( ez > 0.0 ) c = eisenton( c, ez * 0.7 ); if ( nz > 0.01 ) grundnull( c, risslicht, vWP, vec3( 0.0, 1.0, 0.0 ), q, nz ); }
         c = bodenlicht( c, q ); diffuseColor.rgb = c * mix( vec3( 1.0 ), vec3( 0.62 ), nassen ); }`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += risslicht + diffuseColor.rgb * ( raumlicht( vWP ) + malLicht( vWP, vec3( 0.0, 1.0, 0.0 ) ) ); if ( nassen > 0.0 ) totalEmissiveRadiance += pfuetze( normalize( vWP - cameraPosition ), vWP ) * nassen + vec3( 0.5, 0.42, 0.62 ) * ufer * 0.3;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix( stoff == 0 ? 0.88 : 0.8, 0.12, nassen ) - glatt;');
   };

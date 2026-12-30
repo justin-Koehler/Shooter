@@ -103,10 +103,10 @@ const SCHLIFF = {
 // So fällt Licht in Bahnen zwischen den Hochhäusern hindurch. Wirkt im HDR-Bild, vor dem Leuchten.
 const STRAHLEN = {
   uniforms: { tDiffuse: { value: null }, tTiefe: { value: null }, uSonne: { value: new THREE.Vector2(0.5, 0.5) }, uStark: { value: 0 }, uFarbe: { value: new THREE.Color(1, 0.8, 0.6) }, uSeite: { value: 1.7 },
-    uLinie: { value: 1 }, uSchritt: { value: new THREE.Vector2(1 / 1280, 1 / 720) }, uNahFern: { value: new THREE.Vector2(0.1, 1000) }, uWinkel: { value: 0.001 }, uFerne: { value: 0 }, uWeich: { value: 0 }, uSchaerfe: { value: 3 } },
+    uLinie: { value: 1 }, uSchritt: { value: new THREE.Vector2(1 / 1280, 1 / 720) }, uNahFern: { value: new THREE.Vector2(0.1, 1000) }, uWinkel: { value: 0.001 }, uFerne: { value: 0 }, uNull: { value: 0 }, uNullUhr: { value: 0 }, uWeich: { value: 0 }, uSchaerfe: { value: 3 } },
   vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `
-    uniform sampler2D tDiffuse, tTiefe; uniform vec2 uSonne; uniform float uStark, uSeite; uniform vec3 uFarbe; uniform float uLinie, uWinkel; uniform float uFerne, uWeich, uSchaerfe; uniform vec2 uSchritt, uNahFern; varying vec2 vUv;
+    uniform sampler2D tDiffuse, tTiefe; uniform vec2 uSonne; uniform float uStark, uSeite; uniform vec3 uFarbe; uniform float uLinie, uWinkel; uniform float uFerne, uWeich, uSchaerfe, uNull, uNullUhr; uniform vec2 uSchritt, uNahFern; varying vec2 vUv;
     float hell(vec2 p) {
       vec3 t = texture2D(tDiffuse, p).rgb;
       float l = dot(t, vec3(0.2126, 0.7152, 0.0722));
@@ -157,6 +157,12 @@ const STRAHLEN = {
           c = mix(c, luft, (0.08 * a + 0.34 * b) * figur * uFerne);
         }
       }
+      // Ground Zero (viertelton.js): violet shade, light that breathes with the core, colours that slip out of register now and then
+      if (uNull > 0.01) {
+        float ruck = smoothstep(0.93, 0.98, sin(uNullUhr * 0.7) * sin(uNullUhr * 1.13 + 1.0)), v = (0.7 + 3.6 * ruck) * uNull; vec2 o = vec2(uSchritt.x * v, 0.0);
+        c.r = max(c.r + texture2D(tDiffuse, vUv + o).r - texture2D(tDiffuse, vUv).r, 0.0); c.b = max(c.b + texture2D(tDiffuse, vUv - o).b - texture2D(tDiffuse, vUv).b, 0.0);
+        float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(c, vec3(l), 0.18 * uNull); c += vec3(0.035, 0.0, 0.085) * uNull * smoothstep(0.4, 0.0, l); c *= 1.0 + 0.05 * uNull * sin(uNullUhr * 1.5);
+      }
       // menu and cut scenes only: what lies behind the hero goes softly out of focus
       if (uWeich > 0.01) {
         float zm = min(1.0 / kehr(vUv), 60.0), r0 = clamp((zm - uSchaerfe - 0.8) / 14.0, 0.0, 1.0) * uWeich;
@@ -174,8 +180,8 @@ const STRAHLEN = {
       vec2 schritt = (uSonne - vUv) / 30.0 * 0.92;
       vec2 p = vUv; float summe = 0.0, gew = 1.0;
       float z = fract(sin(dot(vUv, vec2(12.9898, 78.233))) * 43758.5453);
-      p += schritt * z;
-      for (int i = 0; i < 30; i++) { summe += hell(p) * gew; gew *= 0.955; p += schritt; }
+      p += schritt * z; vec2 quer = vec2(-schritt.y, schritt.x) * uNull;
+      for (int i = 0; i < 30; i++) { summe += hell(p) * gew; gew *= 0.955; p += schritt + quer * 1.6 * sin(float(i) * 0.55 + uNullUhr * 0.8); }   // bent rays in Ground Zero
       vec2 d = (vUv - uSonne) * vec2(uSeite, 1.0);
       float nah = exp(-dot(d, d) * 1.6);
       gl_FragColor = vec4(c + uFarbe * summe / 30.0 * uStark * 1.6 * (0.35 + 0.65 * nah), 1.0);
@@ -221,7 +227,7 @@ export class Bild {
     this.stufe = null;
     this.schliff = null;
     if (comicAus()) COMIC.x = 0;
-    this.wirkung = { treffer: 0, not: 0, stimmung: 1, sonne: { x: 0.5, y: 0.5, stark: 0 }, tag: 0, tempo: 0, schrei: null, ferne: 0, kampf: 0, weich: 0, schaerfe: 3, riss: { x: 0.5, y: 0.5, stark: 0 }, zeichnung: 0 };   // von außen gesetzt; Treffer klingt von selbst ab
+    this.wirkung = { treffer: 0, not: 0, stimmung: 1, sonne: { x: 0.5, y: 0.5, stark: 0 }, tag: 0, tempo: 0, schrei: null, ferne: 0, null: 0, uhr: 0, kampf: 0, weich: 0, schaerfe: 3, riss: { x: 0.5, y: 0.5, stark: 0 }, zeichnung: 0 };   // von außen gesetzt; Treffer klingt von selbst ab
     this.skala = 1;          // share of the screen's resolution (the performance director in leistung.js sets it)
     this.nach = 0;           // post-processing taken back: 1 no ambient occlusion and sun shafts, 2 also no bloom
     this.uhr = null;         // GPU timer (gpuUhr below), if the browser has one
@@ -392,7 +398,7 @@ export class Bild {
       u.uSeite.value = (this.kamera ? this.kamera.aspect : 1.7);
       // ink lines live in the same pass: it is the only one that may read the depth of the picture just drawn
       const pr = this.r.getPixelRatio(), hoch = window.innerHeight * pr, dick = Math.max(1, hoch / 800);
-      u.uLinie.value = COMIC.x; u.uFerne.value = w.ferne * COMIC.x; u.uWeich.value = w.weich; u.uSchaerfe.value = w.schaerfe; u.uSchritt.value.set(dick / (window.innerWidth * pr), dick / hoch);
+      u.uLinie.value = COMIC.x; u.uFerne.value = w.ferne * COMIC.x; u.uNull.value = w.null; u.uNullUhr.value = w.uhr; u.uWeich.value = w.weich; u.uSchaerfe.value = w.schaerfe; u.uSchritt.value.set(dick / (window.innerWidth * pr), dick / hoch);
       if (this.kamera) { u.uNahFern.value.set(this.kamera.near, this.kamera.far); u.uWinkel.value = 2 * Math.tan(this.kamera.fov * Math.PI / 360) / hoch * dick; }
       if (this.ao) this.ao.enabled = w.weich < 0.3 && !this.nach;   // its crisp edges would speckle the soft background
       this.strahlen.enabled = (so.stark > 0.01 && !this.nach) || COMIC.x > 0.01 || w.weich > 0.01;

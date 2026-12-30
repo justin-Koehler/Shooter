@@ -48,14 +48,15 @@ float cSchattenDazu( vec3 v ) {
 // pencil drawing under the paint. o: place in the world, n: normal there, f: paint, l: light 0..1, s: sun. Returns colour, a = how much of it
 vec4 cSkizze( vec3 o, vec3 n, vec3 f, float l, float s, float weit ) {
 	vec3 an = abs( n ); vec2 p = an.y > max( an.x, an.z ) ? o.xz : ( an.x > an.z ? o.zy : o.xy );
-	float d = distance( o, uSkizze.xyz ), rau = ( cRausch( o.xy * 0.9 + o.z * 0.7 ) - 0.5 ) * 1.5 + ( cRausch( o.xy * 3.4 + o.z * 2.9 ) - 0.5 ) * 0.55 + ( cRausch( p * 31.0 ) - 0.5 ) * 0.07;
-	float k = uSkizze.w - d + rau * min( uSkizze.w, 2.6 ) * 0.42;   // metres inside the torn edge
+	float m = max( 1.0, uSkizze.w / 4.4 );   // a whole house: larger tears, lighter hand
+	float d = distance( o, uSkizze.xyz ), rau = ( cRausch( ( o.xy * 0.9 + o.z * 0.7 ) / m ) - 0.5 ) * 1.5 + ( cRausch( ( o.xy * 3.4 + o.z * 2.9 ) / m ) - 0.5 ) * 0.55 + ( cRausch( p * 31.0 ) - 0.5 ) * 0.07;
+	float k = ( uSkizze.w - d ) / m + rau * min( uSkizze.w, 2.6 ) * 0.42;   // metres inside the torn edge
 	if ( k < -0.16 ) return vec4( 0.0 );
 	vec3 hell = 0.36 * max( s * ( 0.42 + 0.58 * l ), 1.05 ) * mix( vec3( 0.86, 0.74, 1.4 ), vec3( 1.0 ), smoothstep( 0.0, 0.5, l * min( s, 1.0 ) ) );   // paper stays paper in the shade, only cooler
 	if ( k < 0.0 ) return k > -0.055 ? vec4( mix( vec3( 1.9, 1.15, 0.3 ), vec3( 1.7, 0.6, 0.06 ), - k / 0.055 ), 1.0 ) : vec4( vec3( 0.1, 0.04, 0.16 ) * hell, 0.75 * smoothstep( -0.16, -0.05, k ) );   // burning gold edge, shade of the lifted paint
 	vec3 papier = vec3( 1.0, 0.84, 0.64 ) * ( 0.94 + 0.1 * cRausch( p * 9.0 ) + 0.05 * cHasch( floor( p * 90.0 ) ) );
 	if ( k < 0.075 ) return vec4( papier * hell * 1.35, 1.0 );   // white core of the torn paper
-	vec3 w = sqrt( max( f, 0.0 ) ); float ton = dot( w, vec3( 0.3, 0.55, 0.15 ) ) * ( 0.6 + 0.4 * l );
+	vec3 w = sqrt( max( f, 0.0 ) ); float ton = dot( w, vec3( 0.3, 0.55, 0.15 ) ) * ( 0.6 + 0.4 * l ); ton += ( m - 1.0 ) * ( 0.1 + 0.25 * ton );
 	float takt = floor( uSkizzeZeit * 5.0 ), g = 0.045 * exp2( floor( log2( max( weit * uComic.y * 0.0115, 0.03 ) / 0.045 ) + 0.5 ) );   // width of a stroke follows the distance
 	vec2 q = p + 0.5 * g * vec2( cRausch( p * 1.3 + takt * 7.1 ) - 0.5, cRausch( p * 1.3 + 40.0 + takt * 3.7 ) - 0.5 );
 	float druck = smoothstep( 0.22, 0.6, cRausch( vec2( q.x * 0.62 + q.y * 0.78, ( q.x * 0.78 - q.y * 0.62 ) * 0.16 ) / g + takt ) ) * ( 0.45 + 0.75 * cRausch( q / ( g * 11.0 ) + 5.0 ) );   // the hand presses harder here, lighter there
@@ -69,7 +70,7 @@ vec4 cSkizze( vec3 o, vec3 n, vec3 f, float l, float s, float weit ) {
 	float kante = smoothstep( 0.025, 0.11, length( fwidth( w ) ) );
 	#endif
 	vec2 bau = abs( fract( p / 1.4 + 0.013 * vec2( sin( p.y * 0.7 ), sin( p.x * 0.6 ) ) ) - 0.5 ) * 1.4; float linie = max( smoothstep( g * 0.16, g * 0.05, bau.x ), smoothstep( g * 0.16, g * 0.05, bau.y ) );   // construction lines
-	farbe = mix( farbe, vec3( 0.3, 0.42, 0.62 ), linie * 0.5 ); farbe = mix( farbe, vec3( 0.075, 0.05, 0.13 ), clamp( max( h * druck, kante * 0.85 ), 0.0, 0.92 ) );
+	farbe = mix( farbe, vec3( 0.3, 0.42, 0.62 ), linie * 0.5 ); farbe = mix( farbe, vec3( 0.075, 0.05, 0.13 ), clamp( max( h * druck, kante * ( 0.85 + 0.3 * ( m - 1.0 ) ) ), 0.0, 0.92 ) );
 	return vec4( farbe * hell, 1.0 );
 }
 #ifdef COMIC_MEISTER

@@ -63,6 +63,7 @@ export class Wolkendampf {
   // the wind turns and gusts slowly; sturm 0..1 lays the plumes down
   schritt(stufe, sturm = 0) {
     const t = WIND.value, a = -0.3 + 0.35 * Math.sin(t * 0.021) + 0.12 * Math.sin(t * 0.07), k = (0.85 + 0.25 * Math.sin(t * 0.05)) * (1 + sturm * 0.9); this.boe.value.set(Math.cos(a) * k, Math.sin(a) * k);
+    this.stoff.blendDstAlpha = stufe === 'kartoffel' || stufe === 'niedrig' ? THREE.OneFactor : THREE.OneMinusSrcAlphaFactor;   // drawn straight to the page there: its alpha must stay whole
     const n = N[stufe] || N.hoch; if (this.stoff.defines.KOERPER !== n) { this.stoff.defines.KOERPER = n; this.stoff.needsUpdate = true; }
   }
 }

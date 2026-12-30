@@ -41,6 +41,15 @@ Bilder dazu: [Referenzordner](../../references/README.md).
 | Gold | `quelle/stil.js`, Menü und Art Bible weichen ab | `#FFBC48` als Sollwert. **Vorschlag** |
 | Rasen | Laubfarben | `#425A36 #718A45 #A4B85A #B7A065 #826347 #536F45` (14:55), im Shader heller aufgetragen |
 
+## Stadt nach Viertel (Justin, 30.12., 20:53; gebaut)
+| Thema | Regel | Datei |
+|---|---|---|
+| Ferne | Vordergrund behält seine Farbe, Mittelgrund wird rosa, Skyline kühl blau und dunkler als der Himmel. Nie weißer Schleier in der Mitte | `brooklynferndaecher.js`, `bild.js` |
+| Dampf | Eine gemalte Form in den Stufen der Himmelswolken, nie einzelne Kugeln. Unten dicht, oben löst er sich auf, folgt dem Wind | `wolkendampf.js` |
+| Fassaden | Jede Wand hat eigenen Farbton, Ruß am Fuß, Regenspuren, Moos nur auf der Schattenseite | `viertelton.js`, `gebraucht` |
+| Iron District | Halb entsättigt, Stahl blaugrau, Rost dunkel | `viertelton.js`, `eisenton` |
+| Ground Zero | Entsättigt, violette Schatten, Goldadern laufen vom Kern nach außen, wandernde Flächen aus drei Druckfarben, ein Haus halb Bleistift | `viertelton.js`, `nullstaub.js` |
+
 ## Zehn Prüffragen für jedes Bild (Justin, 15:35)
 | Kategorie | Frage |
 |---|---|

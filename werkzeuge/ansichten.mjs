@@ -26,7 +26,7 @@ export const PUNKTE = /brooklyn/.test(process.env.PAR || '') ? {
   g_oben: [-50, 620, 420, -50, 0, -60], g_plan: [-50, 900, -19, -50, 0, -20], g_fulton: [0, 1.7, -112, 4, 14, -200], g_heights: [-135, 1.7, 36, -200, 5, 38], g_heights2: [-178, 1.7, 60, -182, 6, -20], g_down: [2, 1.7, -205, 12, 22, -300], g_down2: [60, 1.7, -297, 140, 18, -290],
   li_bahn: [-268, 1.7, -232, -280, 3, -290], li_stuetze: [-262, 1.7, -262, -270, 3, -285], li_grand: [-176, 1.7, 24, -120, 6, -70], li_prom: [80, 1.75, 52, 78, 2, 0], li_auto: [-3, 1.5, -128, 6, 1, -150],
   // steam of the power station, the haze from above, Ground Zero (Brooklyn Alive)
-  kw_hof: [-300, 1.7, 250, -372, 52, 343], kw_luft: [-270, 92, 262, -360, 70, 343], kw_fern: [-190, 40, 160, -360, 60, 343], lu_heights: [-330, 70, 130, -200, 0, -20], lu_stadt: [-150, 95, 170, 60, 0, -190], gz_luft: [165, 60, -235, 260, 5, -330],
+  kw_hof: [-300, 1.7, 250, -372, 52, 343], kw_luft: [-270, 92, 262, -360, 70, 343], kw_fern: [-190, 40, 160, -360, 60, 343], lu_heights: [-330, 70, 130, -200, 0, -20], lu_stadt: [-150, 95, 170, 60, 0, -190], gz_luft: [204, 34, -212, 262, 8, -310], gz_haus: [206, 1.7, -246, 236, 20, -268], gz_kern: [246, 1.7, -290, 280, 12, -300],
   // the model block on Grand Avenue
   ga_auf: [-170.5, 5.9, 31, -140, 7, -25], ga_ab: [-143, 1.9, -36, -160, 7, 12], ga_luft: [-190, 34, 48, -132, 2, -2], ga_ecke: [-171.5, 5.7, 37, -158, 9, 20], ga_kino: [-160.5, 3.6, 1, -146, 8, 5], ga_pizza: [-146, 2.0, -36, -129, 6, -26], ga_uhr: [-139, 2, -35.5, -164, 9, -22], ga_laeden: [-153.4, 3.4, -5, -137, 4.2, -14], ga_nord: [-96, 1.9, -46, -118, 5, -28], ga_ost: [-92, 1.9, 6, -99.5, 4, -20], ga_sued: [-128, 3.6, 40, -146, 6, 24], ga_hof: [-113.5, 1.8, 8, -134, 6, -4], ga_kiosk: [-171.5, 4.2, 11, -173, 5, -4], ga_oben: [-150, 60, 40, -146, 0, -2], ga_dach: [-142, 19.5, 13, -132, 13, -12], ga_terrasse: [-147.4, 17.4, 14, -156, 16, 24],
   gi_pizza: [-131.6, 2.2, -22, -124, 1.8, -17.5], gi_crown: [-134.2, 2.8, -13.6, -126, 2.0, -9.4], gi_kino: [-145.6, 4.0, 1.6, -137, 3.7, 6.6], gi_platten: [-149.8, 4.6, 11.8, -140.5, 4.0, 15.5], gi_lokal: [-157.2, 5.8, 23.6, -148.5, 5.2, 16.5], gi_eule: [-100.4, 1.9, -17, -112, 1.4, -24],
@@ -92,6 +92,7 @@ for (const [n, p] of Object.entries(PUNKTE)) {
     if (wert) S.himmel.stufe = wert / 2;
     if (uhr && S.W.fest) S.scene.traverse((o) => { if (o.name === 'b_dunst') o.material.uniforms.uWind.value = +uhr; });
     if (S.W.fest) S.W.stufe((S.himmel.stufe ?? 0.5) * 2), S.W.fest.schritt(S.himmel, S.bild.r, S.scene, k, S.stufe), S.W.ferne.schritt(k.position, S.stufe), S.W.schritt(0, +uhr || S.uhr);
+    if (S.W.umgebung && /karte=gross/.test(location.search)) S.W.umgebung();
     const d = S.himmel.dir.clone().multiplyScalar(2000).add(k.position).project(k), bl = k.getWorldDirection(new T.Vector3()).dot(S.himmel.dir);
     S.bild.wirkung.sonne.stark = 0; S.bild.wirkung.treffer = 0; S.bild.wirkung.not = 0;
     for (const o of S.scene.children) if (o.isInstancedMesh && !o.name && o.count > 60) o.count = 0;   // pools of the fight are only sized once the game runs
