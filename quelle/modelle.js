@@ -5,6 +5,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { clone as klone } from 'three/addons/utils/SkeletonUtils.js';
 import { OriFigur } from './orifigur.js';
+import { ChalkFigur } from './chalkleben.js';
 
 const _c = new THREE.Color();
 // gepackte Modelle haben Normalen als 8-Bit-Zahlen: hier wieder Kommazahlen, damit sich alles zusammenlegen lässt
@@ -125,7 +126,7 @@ function mitBild(m, bild) {
 
 // Figuren mit Skelett (werkzeuge/blender/held_skelett.py): ein Netz, ein Material mit Bildern (Farbe, Relief, Rauheit), Knochen statt
 // Teile (o.teil[name]), dazu die leichte Stufe "fern". Jede Figur bekommt ihr eigenes Skelett. LEBEN: wer die Knochen bewegt.
-const LEBEN = { held_ori: OriFigur }, WEIT = 9, _o = new THREE.Vector3(), _k = new THREE.Vector3();
+const LEBEN = { held_ori: OriFigur, held_chalk: ChalkFigur }, WEIT = 9, _o = new THREE.Vector3(), _k = new THREE.Vector3();
 let LEICHT = false; export const leichteFiguren = (ja) => { LEICHT = ja; };   // schwache PCs: immer das leichte Netz
 function skelettModell(gltf) {
   const wurzel = gltf.scene.children.find((k) => { let b = false; k.traverse((o) => { b = b || o.isBone; }); return b; }), name = wurzel.name;

@@ -51,7 +51,7 @@ export class Referenz {
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: w[0], metalness: w[1] }); m.defines.COMIC_FIGUR = 1; m.defines.COMIC_GLATT = 1; if (art === 'bild') { m.color.setRGB(1.0, 0.95, 0.86); m.defines.COMIC_BUEHNE = 0.74; } return (this.stoffe[art] = m);
   }
   async _lade() {
-    const D = this.daten, M = D.helden ? await ladeGlb(D.helden) : {}; const ori = this.hole && await this.hole('ori'); if (ori) M.held_ori = (await ladeGlb(ori)).held_ori; if (D.patch) M.held_patch = (await ladeGlb(D.patch)).held_patch; M.held_chalk = chalkModell();
+    const D = this.daten, M = D.helden ? await ladeGlb(D.helden) : {}; const ori = this.hole && await this.hole('ori'); if (ori) M.held_ori = (await ladeGlb(ori)).held_ori; if (D.patch) M.held_patch = (await ladeGlb(D.patch)).held_patch; { const c = this.hole && await this.hole('chalk'); M.held_chalk = c ? (await ladeGlb(c)).held_chalk : chalkModell(); }
     for (const [n, f] of Object.entries(FIGUREN)) {
       if (!f.gegner && !M['held_' + n]) continue;
       const o = f.gegner ? aegisFigur(n) : alsObjekt(M['held_' + n], (a) => this._stoff(a)), w = f.dreh * G;

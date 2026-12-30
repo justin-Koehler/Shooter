@@ -67,7 +67,15 @@ def malen():
     im = lambda a, p: Image.fromarray((np.clip(a[::-1], 0, 1) * 255 + .5).astype('uint8')).save(S + p); im(F, 'farbe.png'); im(O, 'orm.png'); im(N, 'normal.png')
 
 
+def bauen():
+    t = teile('alle')
+    for x in t:   # nur die Ausdrücke, die quelle/chalkleben.js zeigt; der Rest bleibt in chalk_kopf.MIMIK
+        if x.name == 'gesicht': x.formen = {n: x.formen[n] for n in ('blinzeln', 'grinsen', 'kampfgrinsen')}
+    import held_skelett as K; m = mass(); kr = pickle.load(open(S + 'kram.pkl', 'rb')); locke = (m['auge'] * A(0, 1, 1) + A(.030, -.01, .100) - m['ko']) @ m['R'].T + m['o']
+    K.baue(S, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../modelle/chalk.glb'), t, m, dict(rucksack=('brust', kr['rucksack']), waffe=('hand_r', kr['waffe']), locke=('kopf', locke), auge_l=('kopf', m['augen']['l'][0]), auge_r=('kopf', m['augen']['r'][0])), .22)
+
+
 if __name__ == '__main__':
     a = sys.argv[1]; t0 = time.time()
     if a != 'bauen': leeren()
-    {'koerper': koerper, 'kleid': kleid, 'kopf': kopf, 'kram': kram, 'malen': malen, 'backen': lambda: backen(int(sys.argv[2]) if len(sys.argv) > 2 else 2048)}.get(a, lambda: stoff(a))(); print(a, '%.0f s' % (time.time() - t0))
+    {'koerper': koerper, 'kleid': kleid, 'kopf': kopf, 'kram': kram, 'malen': malen, 'bauen': bauen, 'backen': lambda: backen(int(sys.argv[2]) if len(sys.argv) > 2 else 2048)}.get(a, lambda: stoff(a))(); print(a, '%.0f s' % (time.time() - t0))
