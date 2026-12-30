@@ -51,8 +51,8 @@ export class Leben {
     if (weg(ort, P.kaffee.ort) < 2.3) return { text: 'Buy a coffee', tu: () => { d.held.heile(40); d.klang.sammeln(); d.anzeige.rede(P.kaffee.name, KAFFEE[ich] || KAFFEE.funke, 4); } };
     const b = SITZE.find((q) => weg(ort, q.ort) < 1.9); if (b) return { text: 'Sit down', tu: () => this.setze(b) };
     if (weg(ort, P.karussell.kasten) < 1.9 && !G.karussell) return { text: 'Repair the carousel', tu: () => { G.karussell = 1; if (this.kar) this.kar.an = true; this.lampe.material.color.setRGB(0.4, 3, 0.9); d.klang.zuendflamme(); d.anzeige.rede(d.name(ich), ich === 'ballast' ? 'There. She would have clapped now.' : KARUSSELL[ich], 5); S._vertrauen(this.w.vertraue('station', 5), 5); S.sichere(); } };
-    if (G.karussell_zu && weg(ort, P.karussell.ort) < 9) return { text: 'Ask the repair crew', tu: () => d.anzeige.rede('Mechanic', 'Fuse, belt, one bearing. Give us a few minutes. Nobody rides before I do.', 4) };
-    if (G.karussell && weg(ort, P.karussell.ort) < 6.4) return { text: 'Ride the carousel', tu: () => this.reite() };
+    if (G.karussell_zu && weg(ort, P.karussell.ort) < 10) return { text: 'Ask the repair crew', tu: () => d.anzeige.rede('Mechanic', 'Fuse, belt, one bearing. Give us a few minutes. Nobody rides before I do.', 4) };
+    if (G.karussell && weg(ort, P.karussell.ort) < 8) return { text: 'Ride the carousel', tu: () => this.reite() };
     const t = this.w.offen && P.halte.find((q) => weg(ort, q.ort) < 2.4); if (t) return { text: `Take the train to ${t.nach}`, tu: () => this.fahre(t) };
     return null;
   }
@@ -72,7 +72,7 @@ export class Leben {
   kamera(dt) {
     const s = this.sitz; if (!s) return; const d = this.S.d, C = d.kamera; s.t += dt; let x, y, z, g, n = 0;
     if (s.art === 'bank') { const f = [Math.sin(s.g), Math.cos(s.g)], [bx, bz] = s.b.ort; x = bx - f[1] * 0.45; z = bz + f[0] * 0.45; y = s.y + AUGE + 0.012 * Math.sin(s.t * 1.3); g = s.g + Math.PI; const k = s.gast ? weich(Math.max(0, Math.min(1, (s.t - s.gast) / 2))) * (1 - weich(Math.max(0, Math.min(1, (s.t - s.gast - 13.5) / 2.5)))) : 0; g += 0.92 * k; n = -0.03; this._gast(s); }
-    else if (s.art === 'pferd') { const v = this.kar ? this.kar.v : 0.42, r = 4.9, w = s.w = this.kar ? -this.kar.dreh + Math.PI / 6 : s.w - v * dt, [cx, cz] = LEBEN.karussell.ort; x = cx + Math.cos(w) * r; z = cz + Math.sin(w) * r; y = 2.35 + 0.06 * Math.sin(s.t * 1.7); g = Math.atan2(-Math.sin(w), Math.cos(w)); }
+    else if (s.art === 'pferd') { const v = this.kar ? this.kar.v : 0.42, r = 6.3, w = s.w = this.kar ? -this.kar.dreh + Math.PI / 6 : s.w - v * dt, [cx, cz] = LEBEN.karussell.ort; x = cx + Math.cos(w) * r; z = cz + Math.sin(w) * r; y = 2.35 + 0.06 * Math.sin(s.t * 1.7); g = Math.atan2(-Math.sin(w), Math.cos(w)); }
     else {
       const L = s.s[s.s.length - 1]; s.v += Math.max(-7 * dt, Math.min(5 * dt, Math.min(30, Math.sqrt(2 * 5 * Math.max(0.05, L - s.x))) - s.v)); s.x = Math.min(L, s.x + s.v * dt); while (s.i < s.W.length - 1 && s.s[s.i] < s.x) s.i++; const a = s.W[s.i - 1], b = s.W[s.i], u = Math.min(1, (s.x - s.s[s.i - 1]) / Math.max(0.01, s.s[s.i] - s.s[s.i - 1])), vor = s.W[Math.min(s.W.length - 1, s.i + 4)];
       x = a[0] + (b[0] - a[0]) * u; z = a[1] + (b[1] - a[1]) * u; y = 9.85 + 0.014 * Math.sin(s.x * 1.1) * Math.min(1, s.v / 12); const zg = Math.atan2(-(vor[0] - x), -(vor[1] - z)); s.kg = s.kg === undefined ? zg : s.kg + Math.atan2(Math.sin(zg - s.kg), Math.cos(zg - s.kg)) * Math.min(1, dt * 3); g = s.kg; n = -0.05; d.klang.bahn && d.klang.bahn(4, s.v / 30);

@@ -11,6 +11,7 @@ import { fernStoff } from './brooklynferndaecher.js';
 import { GLATT } from './stadtfern.js';
 import { TEILE } from './stadtteile.js';
 import './stadt_ga_bild.js';
+import './stadt_ufer_bild.js';
 import { grundStoff } from './brooklynstoff.js';
 import { sortiere, FEIN, BODEN } from './brooklynferne.js';
 import { beimBlick, blickNeu } from './sicht.js';
@@ -20,7 +21,7 @@ const KASTEN = 270;   // the far city in fields of this size
 
 // ground of the whole city, the hand-made block left out
 function boden() {
-  const f = new Form(), ASPHALT = F('#4a4c55'), GEH_F = F('#d2c0ab'), KANTE = F('#bdb8c4'), WEISS = F('#e8e0cc'), GELB = F('#e6ae2c'), HOF = { heights: ['#a8a07f', 10], iron: ['#8f8a7c', 6], downtown: ['#c4b4a8', 1], station: ['#9c9284', 2], zero: ['#6a5f78', 6], kraft: ['#8a8a86', 6], depot: ['#7f766c', 6], hafen: ['#8d8f96', 6] };
+  const f = new Form(), ASPHALT = F('#4a4c55'), GEH_F = F('#d2c0ab'), KANTE = F('#bdb8c4'), WEISS = F('#e8e0cc'), GELB = F('#e6ae2c'), HOF = { heights: ['#8f9a52', 7], iron: ['#8f8a7c', 6], downtown: ['#c4b4a8', 1], station: ['#9c9284', 2], zero: ['#6a5f78', 6], kraft: ['#8a8a86', 6], depot: ['#7f766c', 6], hafen: ['#8d8f96', 6] };
   // rectangle minus the hand-made block, cut into pieces so that the light of the fog stays smooth
   const HK = [HUEGEL.x0, HUEGEL.x1, HUEGEL.z0, HUEGEL.z1], K = [HK, [KERN.x0 + 11, 6.3, KERN.z0, KERN.z1], [6.3, KERN.x1, KERN.z0, KERN.suedOst]];
   const rest = (R) => { let L = [R]; for (const [a, b, c, d] of K) L = L.flatMap(([x0, x1, z0, z1]) => { if (x1 <= a || x0 >= b || z1 <= c || z0 >= d) return [[x0, x1, z0, z1]]; return [[x0, x1, z0, c], [x0, x1, d, z1], [x0, a, Math.max(z0, c), Math.min(z1, d)], [b, x1, Math.max(z0, c), Math.min(z1, d)]].filter(([p, q, u, v]) => q - p > 0.01 && v - u > 0.01); }); return L; };
@@ -37,7 +38,7 @@ function boden() {
       for (let i = 0; i + 1 < T.length; i++) { const p = [T[i], T[i + 1]].map((t) => [w.a[0] + w.dx * t, w.a[1] + w.dz * t]), m = (T[i] + T[i + 1]) / 2, y = p.map((q, k) => strassenHoehe(q[0] + (w.a[0] + w.dx * m - q[0]) * 1e-3 - w.nx * 0.01, q[1] + (w.a[1] + w.dz * m - q[1]) * 1e-3 - w.nz * 0.01)), I = p.map((q) => [q[0] - w.nx * 0.3, q[1] - w.nz * 0.3]); f.quad([p[0][0], y[0], p[0][1]], [p[1][0], y[1], p[1][1]], [p[1][0], y[1] + BORDSTEIN, p[1][1]], [p[0][0], y[0] + BORDSTEIN, p[0][1]], KANTE, 5, [w.nx, 0, w.nz]); f.quad([p[0][0], y[0] + 0.144, p[0][1]], [p[1][0], y[1] + 0.144, p[1][1]], [I[1][0], y[1] + 0.144, I[1][1]], [I[0][0], y[0] + 0.144, I[0][1]], KANTE, 5, [0, 1, 0]); } }
   }
   for (const [x0, x1, z0, z1, b] of platten()) {
-    const y = BORD_S; if (x1 - x0 > 60 && !b && x0 >= 57) { eben(x0, x1, z0, z1, y, F(z0 < 0 ? '#7fa04a' : '#8d8f96'), z0 < 0 ? 10 : 6); continue; }
+    const y = BORD_S; if (x1 - x0 > 60 && !b && x0 >= 57) { eben(x0, x1, z0, z1, y, F(z0 < 0 ? '#7fa04a' : '#8d8f96'), z0 < 0 ? 7 : 6); continue; }
     if (b) { const [c, s] = HOF[b.v] || HOF.station; eben(b.x0, b.x1, b.z0, b.z1, y, F(c), s); for (const q of [[x0, x1, z0, b.z0], [x0, x1, b.z1, z1], [x0, b.x0, b.z0, b.z1], [b.x1, x1, b.z0, b.z1]]) if (q[1] - q[0] > 0.01 && q[3] - q[2] > 0.01) eben(...q, y, GEH_F, 1); } else eben(x0, x1, z0, z1, y, GEH_F, 1);
     for (const [a, c, n] of [[[x0, z1], [x1, z1], [0, 0, 1]], [[x1, z0], [x0, z0], [0, 0, -1]], [[x0, z0], [x0, z1], [-1, 0, 0]], [[x1, z1], [x1, z0], [1, 0, 0]]]) { const m = [(a[0] + c[0]) / 2 + n[0], (a[1] + c[1]) / 2 + n[2]]; if (K.some(([p, q, u, v]) => m[0] > p && m[0] < q && m[1] > u && m[1] < v)) continue; f.quad([a[0], 0, a[1]], [c[0], 0, c[1]], [c[0], y, c[1]], [a[0], y, a[1]], KANTE, 5, n); const e = 0.3; eben(Math.min(a[0], c[0]) + (n[0] > 0 ? -e : 0), Math.max(a[0], c[0]) + (n[0] < 0 ? e : 0), Math.min(a[1], c[1]) + (n[2] > 0 ? -e : 0), Math.max(a[1], c[1]) + (n[2] < 0 ? e : 0), y + 0.004, KANTE, 5); }
   }
@@ -100,8 +101,8 @@ export class Stadt {
     const klein = {}; for (const d of P.dinge) (klein[d.art] || (klein[d.art] = [])).push(d);
     for (const [id, L] of Object.entries(klein)) { if (id === 'baum' || id.startsWith('auto')) continue; const f = new Form(); KLEINTEILE[id](f); this._gruppe(id, f, L.map((d) => ({ m: M(d.x, d.y, d.z, d.a), x: d.x, y: d.y + 1.5, z: d.z, r: 3, block: -1 })), 1, id !== 'lampe'); }
     // trees: near with leaves, far as a few coloured clumps in one mesh
-    const wald = klein.baum || []; baeume.forEach(({ nah, fern: weit }, i) => { const L = wald.filter((_, n) => n % baeume.length === i).map((d) => ({ m: M(d.x, d.y, d.z, d.a, 1, 0.9 + n2(d.x) * 0.3), x: d.x, y: d.y + 4, z: d.z, r: 4.5, block: -1 })); nah.forEach((g, k) => this._gruppe('baum' + i + k, null, L, 2, true, g, k ? laub : stoff)); weit.forEach((g, k) => this._gruppe('baumw' + i + k, null, L, 3, true, g, k ? laub : stoff)); });
-    { const f = new Form(), ort = []; for (const d of klein.baum || []) { const c = F(['#d98a2f', '#e8a838', '#c9622f', '#8fa03f'][Math.floor(n2(d.x + d.z) * 4)]); f.k(d.x - 0.15, d.x + 0.15, d.y - 0.14, d.y + 3, d.z - 0.15, d.z + 0.15, F('#6a4632'), GLATT, 'uo'); for (const [u, y, v, q] of [[0, 4.3, 0, 1.9], [0.9, 5.3, 0.5, 1.3], [-0.8, 5.5, -0.4, 1.35]]) f.kugel(d.x + u, d.y + y, d.z + v, q, 5, c, GLATT, 0.85); while (ort.length < f.s.length * 2) ort.push(d.x, d.z); }
+    const wald = klein.baum || []; baeume.forEach(({ nah, fern: weit }, i) => { const L = wald.filter((_, n) => n % baeume.length === i).map((d) => ({ m: M(d.x, d.y, d.z, d.a).scale(new THREE.Vector3(d.g || 1, (d.g || 1) * (0.9 + n2(d.x) * 0.3), d.g || 1)), x: d.x, y: d.y + 4, z: d.z, r: 4.5, block: -1 })); nah.forEach((g, k) => this._gruppe('baum' + i + k, null, L, 2, true, g, k ? laub : stoff)); weit.forEach((g, k) => this._gruppe('baumw' + i + k, null, L, 3, true, g, k ? laub : stoff)); });
+    { const f = new Form(), ort = []; for (const d of klein.baum || []) { const c = F(['#d98a2f', '#e8a838', '#c9622f', '#8fa03f'][Math.floor(n2(d.x + d.z) * 4)]); f.k(d.x - 0.15, d.x + 0.15, d.y - 0.14, d.y + 3, d.z - 0.15, d.z + 0.15, F('#6a4632'), GLATT, 'uo'); const e = d.g || 1; for (const [u, y, v, q] of [[0, 4.3, 0, 1.9], [0.9, 5.3, 0.5, 1.3], [-0.8, 5.5, -0.4, 1.35]]) f.kugel(d.x + u * e, d.y + y * e, d.z + v * e, q * e, 5, c, GLATT, 0.85); while (ort.length < f.s.length * 2) ort.push(d.x, d.z); }
       // these stand in only where no real tree is drawn: from this distance on
       const g = f.geometrie(), bs = fernStoff(); g.setAttribute('aOrt', new THREE.Float32BufferAttribute(ort, 2)); this.baumAb = bs.uniforms.uAb = { value: 70 }; bs.vertexShader = bs.vertexShader.replace('attribute float aStoff;', 'attribute float aStoff; attribute vec2 aOrt; uniform float uAb;').replace(/ }$/, ' if ( distance( aOrt, cameraPosition.xz ) < uAb ) gl_Position = vec4( 0.0, 0.0, -2.0, 1.0 ); }'); bs.customProgramCacheKey = () => 'stadt_baum';
       const me = new THREE.Mesh(g, bs); me.name = 'st_baumfern'; me.matrixAutoUpdate = false; this.baumfern = me; welt.add(me); }

@@ -22,6 +22,7 @@ Dateien: `offenplan.js` (alle Daten), `offenwelt.js` (Regeln), `offenmissionen.j
 - **Ereignisse**: fünf neue; `Einsaetze.wahl` richtet sich nach Ort, Tageszeit, Story, Häufigkeit und Größe. Es fehlen Verfolgungsjagd, entgleister Zug, Brückeneinsturz, Angriff auf AEGIS und der Stromausfall ganzer Viertel.
 - **Karussell**: Stromausfall, Rettung, Sperrung mit Reparaturtrupp für vier Minuten, danach läuft es wieder und METRO 9 berichtet.
 - **`spiel.lage`**: 'erkunden', 'innen', 'gespraech', 'interaktion', 'gefahr' oder 'kampf'; außerhalb der offenen Welt undefined.
+- **Offen, nur geplant** (Justin, 30.12. 15:02: erst alles abschließen, dann hochladen): Missionen 04 bis 20, Stromausfall ganzer Viertel, die fehlenden Ereignisse oben, die Ebene unter der Erde und die Schrägansicht der Karte, eigene Freischalt-Missionen der Helden, Bildrate auf echten Rechnern, Töne der neuen Ereignisse, Durchspielen durch einen Menschen.
 
 ## Lückenliste zur 15-Minuten-Erfahrung · 30.12.2026, 10:20
 
