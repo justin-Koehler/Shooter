@@ -14,7 +14,6 @@ import './stadt_ga_bild.js';
 import './stadt_ufer_bild.js';
 import { Gras } from './gras.js';
 import { LEBEN, markise } from './stadt_leben.js';
-import { gleisbild } from './gleisbild.js';
 import { rasen, UX0, UZ0, UZ1 } from './stadt_ufer.js';
 import { grundStoff } from './brooklynstoff.js';
 import { sortiere, FEIN, BODEN } from './brooklynferne.js';
@@ -83,8 +82,6 @@ export class Stadt {
   constructor(welt, { stoff, schilder, baeume, laub, ferne }) {
     const P = this.plan = stadtplan(), r = lcg(9); this.gruppen = []; this.stoff = stoff; this.stufe = ''; this.welt = welt;
     welt.add(boden());
-    { const PL = platten(), bl = BLOECKE.filter((b) => b.hang), in_ = (x, z, x0, x1, z0, z1) => x > x0 && x < x1 && z > z0 && z < z1, fest = (x, z) => PL.some(([a, b, u, v]) => in_(x, z, a, b, u, v)) || bl.some((q) => in_(x, z, q.x0 - GEH, q.x1 + GEH, q.z0 - GEH, q.z1 + GEH));
-      gleisbild(welt, stoff, (x, z) => (fest(x, z) ? BORD_S : 0), (x, z) => !fest(x, z), () => this.stufe || 'hoch'); }
     const M = (x, y, z, a, s = 1, t = 1) => new THREE.Matrix4().makeRotationY(a).setPosition(x, y, z).multiply(new THREE.Matrix4().makeScale(s, t, 1));
     // buildings: detail as instances, signs once for all, far blocks
     const fern = new Map(), nach = {}, fs = fernStoff(true); this.nahFeld = fs.uniforms.uNah.value;
