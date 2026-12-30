@@ -51,8 +51,9 @@ export class Trefferbild {
   schritt(dt) {
     this.zeit += dt; this.kombo.schritt(dt);
     for (const s of this.sterne) { if (!s.visible) continue; s.t += dt / s.dauer; if (s.t >= 1) { s.visible = false; continue; } const e = 1 - (1 - s.t) ** 3; s.scale.setScalar(s.gross * (0.45 + 0.85 * e)); s.material.opacity = Math.min(1, (1 - s.t) * 2.2); }
-    if (!this.linien) return; const ruhig = !this.spieler.wackeln || (this.sanft && this.sanft.matches), n = ruhig ? 0 : this.kombo.stufe, bild = n ? Math.floor(this.zeit * 11) : -1; if (bild === this.zeigt) return; this.zeigt = bild;
-    this.linien.style.opacity = n ? String(Math.min(1, this.kombo.rest) * (0.22 + 0.12 * n)) : '0'; if (!n) return;
+    if (!this.linien) return; const ruhig = !this.spieler.wackeln || (this.sanft && this.sanft.matches), stufe = this.kombo.stufe; if (stufe > (this.stufeAlt || 0)) this.blitz = 0.55; this.stufeAlt = stufe; this.blitz = Math.max(0, (this.blitz || 0) - dt);   // nur ein kurzer Blitz, wenn die Kombo steigt: dauernd im Bild störten sie (QA)
+    const n = ruhig || !(this.blitz > 0) ? 0 : stufe, bild = n ? Math.floor(this.zeit * 11) : -1; if (bild === this.zeigt) return; this.zeigt = bild;
+    this.linien.style.opacity = n ? String(Math.min(1, this.blitz / 0.35) * (0.2 + 0.1 * n)) : '0'; if (!n) return;
     const x = this.stift; x.clearRect(0, 0, 480, 270); x.fillStyle = '#fff'; for (let i = 0; i < 10 + n * 9; i++) { const w = Math.random() * 6.283, c = Math.cos(w), s = Math.sin(w), a = 1 + Math.random() * 0.25 - n * 0.045, d = 0.006 + Math.random() * 0.012; x.beginPath(); x.moveTo(240 + c * 230 * a, 135 + s * 128 * a); x.lineTo(240 + Math.cos(w - d) * 420, 135 + Math.sin(w - d) * 300); x.lineTo(240 + Math.cos(w + d) * 420, 135 + Math.sin(w + d) * 300); x.fill(); }
   }
 }
