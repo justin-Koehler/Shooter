@@ -97,13 +97,20 @@ const STRAHLEN = {
       float a = 2.0 * w - kehr(vUv + vec2(s.x, 0.0)) - kehr(vUv - vec2(s.x, 0.0));
       float b = 2.0 * w - kehr(vUv + vec2(0.0, s.y)) - kehr(vUv - vec2(0.0, s.y));
       float k = max(a, b) * z;
-      float umriss = smoothstep(0.07, 0.2, k) * (1.0 - 0.8 * smoothstep(30.0, 170.0, z));
-      float kante = smoothstep(1.0, 2.4, k / uWinkel) * (1.0 - smoothstep(8.0, 34.0, z)) * 0.5;
+      float umriss = smoothstep(0.12, 0.32, k) * (1.0 - 0.85 * smoothstep(25.0, 140.0, z));
+      float kante = smoothstep(1.0, 2.4, k / uWinkel) * (1.0 - smoothstep(6.0, 22.0, z)) * 0.28;
       return max(umriss, kante);
     }
     void main() {
       vec3 c = texture2D(tDiffuse, vUv).rgb;
-      if (uLinie > 0.01) c = mix(c, vec3(0.012, 0.02, 0.06) + c * 0.12, tinte() * uLinie * 0.9);
+      float t = uLinie > 0.01 ? tinte() : 0.0;
+      if (t > 0.01) {   // never black: the ink takes its colour from the thing it outlines (Justin, 30 Dec)
+        vec4 c4 = texture2D(tDiffuse, vUv); vec3 n = c / max(max(c.r, max(c.g, c.b)), 0.001);
+        vec3 f = mix(vec3(0.012, 0.03, 0.075), vec3(0.085, 0.02, 0.014), smoothstep(0.08, 0.35, n.r - n.b));   // metal dark blue, brick red-brown
+        f = mix(f, vec3(0.008, 0.05, 0.034), smoothstep(0.02, 0.16, n.g - max(n.r, n.b)));   // plants dark green
+        f = mix(vec3(0.05, 0.014, 0.11), f, smoothstep(0.6, 0.9, c4.a));                      // figures dark violet (define COMIC_FIGUR)
+        c = mix(c, f + c * 0.15, t * uLinie * 0.8);
+      }
       if (uStark < 0.01) { gl_FragColor = vec4(c, 1.0); return; }
       vec2 schritt = (uSonne - vUv) / 30.0 * 0.92;
       vec2 p = vUv; float summe = 0.0, gew = 1.0;
@@ -148,7 +155,7 @@ export class Bild {
     this.stufe = null;
     this.schliff = null;
     if (comicAus()) COMIC.x = 0;
-    this.wirkung = { treffer: 0, not: 0, stimmung: 1, sonne: { x: 0.5, y: 0.5, stark: 0 }, tempo: 0, riss: { x: 0.5, y: 0.5, stark: 0 } };   // von außen gesetzt; Treffer klingt von selbst ab
+    this.wirkung = { treffer: 0, not: 0, stimmung: 1, sonne: { x: 0.5, y: 0.5, stark: 0 }, tag: 0, tempo: 0, riss: { x: 0.5, y: 0.5, stark: 0 } };   // von außen gesetzt; Treffer klingt von selbst ab
     this.skala = 1;          // share of the level's resolution (the frame-rate regulator in stufen.js sets it)
     this.schattenTakt = 1;   // 2: the shadow map is drawn every second frame only
     this.bildNr = 0;
@@ -244,6 +251,7 @@ export class Bild {
       if (this.schattenTakt > 1 && this.bildNr % this.schattenTakt === 0) this.r.shadowMap.needsUpdate = true;
     }
     COMIC.y = Math.max(0.8, window.innerHeight * this.r.getPixelRatio() / 900);
+    if (this.bloom) this.bloom.threshold = 1.15 + 0.75 * w.tag;
     w.treffer = Math.max(0, w.treffer - dt * 2.2);
     if (this.schliff) {
       const u = this.schliff.uniforms;

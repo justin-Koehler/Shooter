@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { risslinien, rissSvg, glasriss } from '../quelle/risslinien.js';
+import { risslinien, rissSvg, hauptriss } from '../quelle/risslinien.js';
 
 test('crack: same seed same shape, starts at the centre, runs out to nothing', () => {
   const a = risslinien(11), b = risslinien(11);
@@ -17,11 +17,13 @@ test('crack: bounded size for many seeds', () => {
   }
   assert.match(rissSvg(3, 400, 200), /^<path class="hof" d="M/);
 });
-test('rift: closed rim around the centre, lines end thin, all finite', () => {
+test('rift: one gash whose rims meet at both ends, branches run out, all finite', () => {
   for (let s = 0; s < 40; s++) {
-    const g = glasriss(s); assert.deepEqual(g, glasriss(s));
-    assert.equal(g.rand.length, 22); assert.ok(g.scherben.length > 25);
-    for (const l of g.linien) { assert.equal(l.p.length, l.w.length); for (const [x, y] of l.p) assert.ok(Number.isFinite(x + y) && Math.hypot(x, y) < 2.2); }
-    assert.deepEqual(g.linien.at(-1).p[0], g.linien.at(-1).p.at(-1));
+    const g = hauptriss(s); assert.deepEqual(g, hauptriss(s));
+    assert.equal(g.links.length, g.rechts.length); assert.equal(g.links.length, g.mitte.length);
+    for (const i of [0, g.links.length - 1]) assert.deepEqual(g.links[i], g.rechts[i]);
+    assert.ok(g.linien.length > 6 && g.linien.length < 80);
+    for (const l of g.linien) { assert.equal(l.p.length, l.w.length); for (const [x, y] of l.p) assert.ok(Number.isFinite(x + y) && Math.hypot(x, y) < 2.4); }
+    for (const l of g.linien.slice(2)) assert.equal(l.w.at(-1), 0);
   }
 });
