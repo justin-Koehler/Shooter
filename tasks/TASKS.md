@@ -49,7 +49,7 @@ Nach der [Roadmap](../doku/core/ROADMAP.md) (Justin, 15:54 und 15:58). Die Liste
 | P0 | Webseiten-Fassungen bauen ([Ablauf](../doku/technical/ARCHITECTURE.md#builds-und-versionen)), ab Fassung 6 | bereit |
 | P1 | Granit (nicht wählbar) und Volta (nur Koop-Gast) liegen mit rund 1,5 MB im ersten Download (Meldung des Character Artists, ungeprüft) | bereit |
 | P0 | [Gleisnetz](../doku/technical/GLEISNETZ.md): Entwurf und Prüfliste geschrieben, Abgleich mit dem Gleisplan | läuft (nur Planung) |
-| P0 | Netz und automatische Gleisprüfung bauen | bereit |
+| P0 | [Netz und automatische Gleisprüfung](../doku/technical/GLEISNETZ.md): Kurven und Prüfungen 1, 2, A, D stehen; Wege, Stellwerk und die übrigen Prüfungen fehlen | läuft |
 | P0 | Streaming der Stadt entwerfen, zusammen mit Straßen- und Gleisplan | geplant |
 | P1 | [Mitlaufende Technik](../doku/technical/ARCHITECTURE.md#mitlaufende-technik): Ruckler im Kampf, Fehlerprotokoll, Sicherungskopie des Spielstands | bereit |
 | P0 | Zustand und Besitz von Weltobjekten festlegen, für [PAN-017](backlog/PAN-017-ballast-fahrzeugschild.md) | bereit |
