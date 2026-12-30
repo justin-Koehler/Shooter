@@ -86,7 +86,7 @@ Zum Ansehen hält `?fx=schlag`, `?fx=tempo`, `?fx=hieb` oder `?fx=puls` den Effe
 ## Oberfläche
 
 - Farben: Schrift `#f7f9ff`, Grund `#101725` und `#1b263b`, Gold `#ffc857`, aktiv `#42d9ff`, Bestätigung `#48e5ab`, Warnung `#ff614d`, legendär `#ff9d37`, Aether `#a66bff`. Schriften, nur diese drei: Barlow Condensed ExtraBold Italic (Titel, Namen), Rajdhani Bold (Zahlen, Tasten, Menü), Inter Medium (Text, Untertitel).
-- Im Spiel gilt Justins Konzept in `hud.md`: Mission oben links, Boss oben Mitte, Leben und Rüstung unten links, direkt darunter die Ultimate-Ladung als schmale Linie, Funk darüber, Fähigkeiten und Waffe mit Hitze unten rechts. HUD-Farben stehen als `--h-…` am Anfang von `hud.css`. Was fünf Sekunden nicht gebraucht wird, blendet aus (`quelle/hudruhe.js`).
+- Im Spiel gilt Justins Konzept in `hud.md`: Mission oben links, Boss oben Mitte, Leben und Rüstung unten links, direkt darunter die Ultimate-Ladung als schmale Linie, Funk darüber, Fähigkeiten und Waffe mit Hitze unten rechts. HUD-Farben stehen als `--h-…` am Anfang von `hud.css`. Was fünf Sekunden nicht gebraucht wird, blendet aus (`quelle/hudruhe.js`). In der offenen Welt entscheidet `spiel.lage` (erkunden, innen, gespraech, interaktion, gefahr, kampf); `body[data-hud]` nennt den Zustand für Teile außerhalb von `#pult`.
 - Größen im HUD sind Pixel bei 1920 × 1080, `#pult` skaliert sie als Ganzes. Keine losen Kästen: Schräge 7 Grad, abgeschnittene Ecke, Tinte `#101627`, eine Akzentfarbe je Held.
 - Logo: nur `quelle/logo.js` (Schriftzug `logoSvg`, Zeichen `zeichenSvg`), nie als Schrift gesetzt. Nach Änderungen `node werkzeuge/logo.mjs` (Ladebildschirm, Symbol im Tab, Dateien in `zeichen/`).
 - Logo, Regeln: flach, cremeweiß, versetzter dunkelvioletter Schatten, kein Glühen. Der goldene Riss bleibt im A, dem Dimensionszeichen. Keine Linie läuft durch Schriftzüge, auch nicht bei der Auswahl im Hauptmenü (Justin, 30.12.). Einfarbig: `logoEinfarbig`.
@@ -95,7 +95,7 @@ Zum Ansehen hält `?fx=schlag`, `?fx=tempo`, `?fx=hieb` oder `?fx=puls` den Effe
 - Play: vier Modusbilder (Story, Free Roam, Infinity, Co-op), kleine Modi unter Arcade.
 - Modus- und Heldenbilder entstehen aus den Spielmodellen. Nach jeder Änderung an einem Modell: `node werkzeuge/kartenbilder.mjs <ordner>`, dann `python3 werkzeuge/kartenbilder.py <ordner>`. Beide nehmen Namen an, um nur einzelne Bilder zu erneuern.
 - Intro beim ersten Start 8 Sekunden, danach kurz, jede Taste überspringt es (`?intro=0` aus, `?intro=1` lang).
-- Einstellungen in `quelle/anzeigewahl.js`: HUD-Größe, Fadenkreuz (Form, Größe, Farbe, Deckkraft), Comic-Effekte, Gegnerfarbe, HUD immer zeigen, Untertitelgröße und -grund, Abpraller-Vorschau.
+- Einstellungen in `quelle/anzeigewahl.js`: HUD-Größe, Fadenkreuz (Form, Größe, Farbe, Rand, Deckkraft, auch je Held), Comic-Effekte, Gegnerfarbe, HUD immer zeigen, Untertitelgröße und -grund, Abpraller-Vorschau.
 - `stil.css`, `hud.css`, `schrift/` und `zeichen/` müssen beim Veröffentlichen mit.
 
 ## Referenzszene und Materialien
@@ -127,3 +127,13 @@ Zum Ansehen hält `?fx=schlag`, `?fx=tempo`, `?fx=hieb` oder `?fx=puls` den Effe
 - `cRueck` und `cSchein` (nur mit `COMIC_RUECK`): Licht von Nachbarflächen, das erste nur in der Sonne, das zweite immer.
 - Verdeckung ist blauviolett, nie grau. Konturen (`tinte()`): Figuren rund 2 px, Architektur unter 1, Ferne keine; vorstehende Kanten von Dingen werden heller statt dunkler.
 - Stahl: Fasenfarben (hellere Petroltöne) blättern an Kanten ab, Rost nur wo Wasser läuft, jeder Träger etwas anders.
+- Rasen (`WIESE` in `bodenfeld.js`): Justins Palette vom 30.12. 14:55, heller aufgetragen, weil das goldene Licht Grün schluckt. Moos, Erde und Laub entstehen um Bäume, kahle Stellen um Bänke und Laternen, beides aus den Kästen des Plans. Gilt für `S.gras` auf ebenen Flächen und Boden 7.
+- `S.lackholz` und `S.messing`: bemaltes altes Holz und Messing, rechnen in Objektkoordinaten (drehen sich mit). Zuerst am Karussell.
+
+### Offen (Stand 30.12. 15:10, Arbeit auf Justins Wunsch vor dem Upload beendet)
+- Bildrate auf echter Grafikkarte nie gemessen. Ohne Grafikkarte kostet ein Bild auf Hoch mit den neuen Schatten rund 15 % mehr, der neue Rasen ist darin nicht enthalten.
+- Karusselllicht (Review 6.1): Lampenfassungen, kleine Lichtkegel, warme Flächen auf Plattform und Boden.
+- Wind als gemeinsames Richtungsfeld für Bäume, Gras und Laub (Review 5).
+- Funkes Waffe als Maßstab für Gebäude, Möbel und Fahrzeuge: bisher nur Stahl, Rasen und Karussell nachgezogen.
+- Feine gepunktete Linien auf der Fahrbahn der Grand Avenue (vermutlich Nähte im Bodennetz, war schon vorher da).
+- Gemeinsamer Charaktershader aus dem Funke-Thread noch nicht in der Referenzszene.

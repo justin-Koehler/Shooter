@@ -109,7 +109,7 @@ ShaderChunk.opaque_fragment = `
 	float cGrau = dot( cEigen, vec3( 0.2126, 0.7152, 0.0722 ) );
 	// what is blue already gets no more blue but calms down (petrol steel and cool asphalt must not turn ultramarine)
 	float cBlau = smoothstep( 1.05, 1.9, cEigen.b / max( cGrau, 0.001 ) );
-	cEigen = mix( cEigen, mix( cEigen, vec3( cGrau ), 0.2 + 0.24 * cBlau ) * mix( vec3( 1.04, 1.06, 1.6 ), vec3( 1.14, 1.16, 1.12 ), cBlau ), cSchatten * cAn );
+	cEigen = mix( cEigen, mix( cEigen, vec3( cGrau ), 0.2 + 0.24 * cBlau ) * mix( vec3( 1.12, 1.02, 1.78 ), vec3( 1.14, 1.16, 1.12 ), cBlau ), cSchatten * cAn );
 	// drawn tone: dots at the turn of the light, strokes in the deep. Only near enough to read, never on small screens' scale
 	float cNah = ( 1.0 - smoothstep( 18.0, 46.0, cWeit ) ) * cAn;
 	#if ! defined( COMIC_GLATT ) && ! defined( COMIC_FIGUR )

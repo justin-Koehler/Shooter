@@ -16,6 +16,14 @@ Vorgabe: [open-world-konzept.md](open-world-konzept.md). Öffnen: Hauptmenü, �
 
 Dateien: `offenplan.js` (alle Daten), `offenwelt.js` (Regeln), `offenmissionen.js`, `offenspiel.js` (Ablauf), `offenleben.js` (Alltag), `anomalie.js`, `offenbild.js`, `offenkarte.js`, `heldenwechsel.js`, `karussell.js`, `fahrt.js`, `offen.css`; Tests `tests/offenwelt.test.mjs`. Geprüft mit einem Automaten und Bildern im Browser, nie von einem Menschen gespielt. Lockdown wurde in der offenen Welt bis Schritt 8 und ab dem letzten Schritt geprüft, nicht am Stück. Bildrate auf echter Hardware nicht gemessen.
 
+### Zweite Lieferung (Review V3 und Spielersicht)
+- **Stadtkarte** (`offenkarte.js`, `offenweg.js`): Farben aus Abschnitt 13, drei Zoomstufen, Filter, GPS-Route über das Straßennetz. Es fehlen die Ebene unter der Erde und die Schrägansicht.
+- **Captain Ruiz** steht nach Mission 02 am Einsatztisch in Feuerwache 9: Missionen, drei Gesuchte (`FAHNDUNG`), Fragen (`RUIZ_WISSEN`), Stand der Ermittlung. Eine eigene Polizeiwache ist nicht gebaut.
+- **Ereignisse**: fünf neue; `Einsaetze.wahl` richtet sich nach Ort, Tageszeit, Story, Häufigkeit und Größe. Es fehlen Verfolgungsjagd, entgleister Zug, Brückeneinsturz, Angriff auf AEGIS und der Stromausfall ganzer Viertel.
+- **Karussell**: Stromausfall, Rettung, Sperrung mit Reparaturtrupp für vier Minuten, danach läuft es wieder und METRO 9 berichtet.
+- **`spiel.lage`**: 'erkunden', 'innen', 'gespraech', 'interaktion', 'gefahr' oder 'kampf'; außerhalb der offenen Welt undefined.
+- **Offen, nur geplant** (Justin, 30.12. 15:02: erst alles abschließen, dann hochladen): Missionen 04 bis 20, Stromausfall ganzer Viertel, die fehlenden Ereignisse oben, die Ebene unter der Erde und die Schrägansicht der Karte, eigene Freischalt-Missionen der Helden, Bildrate auf echten Rechnern, Töne der neuen Ereignisse, Durchspielen durch einen Menschen.
+
 ## Lückenliste zur 15-Minuten-Erfahrung · 30.12.2026, 10:20
 
 Ziel und Tabelle stehen in [qualitaetsziel.md](qualitaetsziel.md). Bewertet ist der zusammengeführte Stand vom 30.12.2026, 10:20 (Branch `claude/project-thread-6wvnrm`). „Fertig“ heißt hier erst: gebaut, geprüft und von Menschen gespielt. Das trifft bisher auf keine Zeile zu.
@@ -183,6 +191,16 @@ Grundlage ist das Sound- und Musikkonzept (`doku/sound-und-musik.md`), Abschnitt
 P1: Fracture-Klang (`quelle/fractureklang.js`: Bett, Glas, Impulse, kurz die normale Stadt direkt über einer Anomalie), Brooklyn-Einzelklänge von ihrer Seite plus Vögel, Fahrradklingel, Feuerleiter, Menü, Heldenwahl und Infinity-Karten (`quelle/menueklang.js`). Offen: Händler, Portale, Kartenfusion und Kartenseltenheiten gibt es im Spiel noch nicht, also auch keine Klänge dafür. Ungehört.
 
 ## HUD im Comic-Stil · 30.12.2026
+
+### Überarbeitung nach der Spielersicht (Abschnitt 8 und 9)
+
+Justin am 30.12.: „Nein umti Symbol und Portrait rauslassen“. Beides fehlt deshalb weiter, auch als Emblem.
+
+**Fertig.** Leben als große Zahl, Höchstwert klein, Rüstung (orange, schraffiert) und Schild (türkis) mit eigener Zahl, heller Rahmen, verzögerte Schadensspur. Fähigkeiten rund 28 % größer, Abklingzeit läuft wie eine Uhr um das Feld. Munition größer, gelb unter einem Drittel, rot bei knapp, mit Nachladehinweis. Fadenkreuz mit dunklem Rand, eigene Zeichen für kritische Treffer, Klammern bei der Axt, auf Wunsch je Held eigene Einstellung. Kompass größer mit dunklem Band und Entfernung neben dem Ziel. Die Anzeige folgt `spiel.lage`: beim Erkunden nur Karte, Kompass, Ziel und Punkt, bei Gefahr und Kampf alles, im Gespräch nichts davon.
+
+**Geplant, nicht begonnen.** Minimap: Höhenpfeile, Gefahrenbereiche, Hochbahnhalte mit Namen. Einheitliche Umrisse der Fähigkeitszeichen (Ori und Chalk stammen aus eigener Hand). Temporäre Lebenspunkte in Gold, sobald es sie im Spiel gibt. Fadenkreuz je Waffentyp einstellbar.
+
+Bilder: `node werkzeuge/hudwelt.mjs <Ordner> <Held> [erkunden bereit kampf not]`.
 
 Grundlage ist Justins Konzept in [hud.md](hud.md). Die Spielregeln sind unverändert, neu ist die Anzeige.
 
