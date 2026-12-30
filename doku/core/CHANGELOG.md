@@ -2,9 +2,7 @@
 
 Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die noch nicht online sind. Einzelheiten: [umsetzung.md](../umsetzung.md) und die Pull Requests.
 
-## Fassung 7 · 30.12.2026 · Commit 1d84122 (Build 33c93ac)
-Online. Auf Justins Wunsch ohne QA-Prüfung.
-
+## In main, noch nicht online
 
 - Mission 02: die Feuerwehrleute kämpfen mit Äxten mit, Gerettete gehen in die Wache; erster Start mit kurzem Vorspann, der lange Film läuft über „Intro film“ im Menü
 - **Infinity nur mit neuen Gegnern** (Justin, 15:43): AEGIS und Hollow statt der alten Roboter (`neueGegner` in `infinity.js`), Scrap King mit dem Körper des Breachers. Arcade-Wellen behalten die alten
