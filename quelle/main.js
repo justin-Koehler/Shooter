@@ -12,6 +12,7 @@ import { baueWelt } from './welt.js';
 import { baueLichtbild } from './lichtbild.js';
 import { baueBrooklyn } from './brooklyn.js';
 import { bruchFuer, Bruchspiel } from './bruchspiel.js';
+import { Baelle, korbKaesten } from './baelle.js';
 import { platzAufbau, platzKaesten } from './platzaufbau.js';
 import { nutzeNetz, naechstesZiel } from './pfad.js';
 import { Leitlicht } from './leitlicht.js';
@@ -29,6 +30,7 @@ import { ladePaket } from './paket.js';
 import { setzeFiguren } from './figuren.js';
 import { aegisFigur } from './aegisfigur.js';
 import { Raum } from './kollision.js';
+import { Unterwegs } from './unterwegs.js';
 import { Verkehr, ampelPhase } from './verkehr.js';
 import { Fuhrpark } from './autos.js';
 import { Axtwurf } from './axtwurf.js';
@@ -245,7 +247,7 @@ async function start() {
   const verkehr = new Verkehr(W.spuren, r, { dichte: mAutos ? S.verkehr : 0 });
   const fuhrpark = new Fuhrpark(scene, mAutos || {}, M, mAutos ? W.parken : [], verkehr, r, W, W.koll);
   const bruch = brooklyn && url.get('bruch') !== '0' ? bruchFuer(W.koll) : null;   // breakable things of the street (bruch.js)
-  let bruchspiel = null;
+  let bruchspiel = null, baelle = null;
   const raum = new Raum(W.koll);
   // empty plaza: cover and a high point, only switched on in that mode
   const platzStuecke = GB && lichthafen ? platzAufbau(GB.start) : [], platzKoll = platzKaesten(platzStuecke);
@@ -366,7 +368,7 @@ async function start() {
   const stelleDinge = () => {
     const P = gefecht.physik;
     if (!P) return;
-    if (bruchspiel) { bruchspiel.stelleLose(); return; }
+    if (bruchspiel) { bruchspiel.stelleLose(); if (baelle) baelle.aufstellen(P); return; }
     P.leeren('dinge');
     if (!GB) for (const d of strassendinge(freiIm(raum, GRENZE), zufall(4711))) P.ding(d.art, d.x, d.y, d.z, d.gier);
     gefecht.pbild.dinge(P.dinge);
@@ -400,7 +402,7 @@ async function start() {
       if (film.nr >= q.length) return false;
       const s = q[film.nr];
       if (s.titel) anzeige.banner(s.titel[0], s.titel[1] || '', Math.min(4, (s.dauer || 3) - 0.3), 'film');
-      if (s.funk) welt.funk(s.funk.wer, s.funk.text, 'jetzt');
+      if (s.funk) welt.funk(s.funk.wer, s.funk.text, 'funk');   // queued: a cut must not swallow the line while the one before still talks
       if (s.zeit) setzeZeit(s.zeit);
       filmBlende(0, film.nr === 0 ? 0.6 : 0.25);
     }
@@ -451,7 +453,7 @@ async function start() {
   if (url.get('physik') !== '0') {
     ladeJolt(() => import(new URL('./heldenphysik.js', import.meta.url).href)).then((J) => {
       const P = new Physik(J, { max: handy ? 36 : 90, koerper: W.koll.length + 1500 });
-      P.welt(bruch ? [...W.koll, ...bruch.feste] : W.koll, 1200, raum.gruben);
+      P.welt([...W.koll, ...(bruch ? bruch.feste : []), ...(baelle ? korbKaesten() : [])], 1200, raum.gruben);
       gefecht.physikAn(P, new Physikbild(scene, handy));
       stelleDinge();
       spiel.physik = P;
@@ -488,7 +490,7 @@ async function start() {
   const naechsteZeit = () => { const n = Object.keys(ZEITEN); setzeZeit(n[(n.indexOf(spiel.zeit) + 1) % n.length]); };
   $('k-zeit').textContent = ZEITEN[zeit].name;
   $('k-zeit').onclick = naechsteZeit;
-  const setzeStufe = (n) => { if (!STUFEN[n]) return; spiel.stufe = n; klang.stufe(n); himmel.schatten(STUFEN[n].schatten); bild.setze(n, scene, kamera); $('k-stufe').textContent = 'Grafik: ' + n; lichtvorrat.setze(STUFEN[n].lichter); leistung.neueStufe(n); };
+  const setzeStufe = (n) => { if (!STUFEN[n]) return; spiel.stufe = n; klang.stufe(n); himmel.schatten(STUFEN[n].schatten); bild.setze(n, scene, kamera); $('k-stufe').textContent = 'Grafik: ' + n; lichtvorrat.setze(STUFEN[n].lichter); if (spiel.unterwegs) spiel.unterwegs.stufe = n; leistung.neueStufe(n); };
   const naechsteStufeVon = () => { const n = Object.keys(STUFEN); setzeStufe(n[(n.indexOf(spiel.stufe) + 1) % n.length]); };
   // measures, regulates and shows (F3), stress test (F4): leistungsbild.js
   const kontakt = new Kontaktschatten(scene);
@@ -577,7 +579,7 @@ async function start() {
     landen: (x, z, fracht) => gefecht.landen(x, z, fracht),
     nahe: (x, z, r) => gefecht.schlacht.gegner.filter((g) => g.leben > 0 && !g.a.flug && Math.hypot(g.k.x - x, g.k.z - z) < r).length,
     plaetze: (n, um, min, max) => gefecht.plaetze(n, um, min, max),
-    griffe: (L, nach) => offen.setzeGriffe(L, nach), griffeOffen: () => offen.griffeOffen(),   // things to do with [F] held (open world)
+    griffe: (L, nach) => offen.setzeGriffe(L, nach), griffeOffen: () => offen.griffeOffen(), zugLaeuft: () => !!(offen && offen.zug && !offen.zug.aus),   // things to do with [F] held (open world)
     raeume: () => { if (offen && offen.an) offen.raeumeMission(); gefecht.raeume(); ereignisse.begleiter(null); gefecht.schlacht.schuetzlinge = []; },
     weg: (von, nach) => naechstesZiel(von, nach),
     begleiter: (o) => ereignisse.begleiter(o),
@@ -858,9 +860,13 @@ async function start() {
   const aegisTest = new AegisLauf(aegisD), patrouille = new Patrouille(aegisD); let aegisLauf = aegisTest;   // both share lauf.aegis
   const gegnerLabor = url.get('debug') === 'gegner' ? new Gegnerlabor() : null;
   const training = new Training({ gefecht, raum, anzeige, spieler, grenze: GRENZE });   // the training street (training.js), only in Brooklyn
+  // cars, trains and traffic lights of the big map (unterwegs.js)
+  const unterwegs = spiel.unterwegs = brooklyn && url.get('karte') === 'gross' && url.get('verkehr') !== '0' ? new Unterwegs({ W, raum, scene, spieler, klang, gefecht, hinweis: (t, s) => { if (lauf.art !== 'menue') anzeige.hinweis(t, s); }, stufe: spiel.stufe }) : null;
   // the open world (offenspiel.js): only on the big map
   const offen = spiel.offen = brooklyn && url.get('karte') === 'gross' ? new Offenspiel({
-    GB, scene, kamera, raum, spieler, eingabe, anzeige, klang, musik, gefecht, held, lauf, spiel, welt, merk, verkehr, schw, bild, handy, leute: mLeute, helden: mHelden, figurStoff: (a) => figurStoff(a), hole: (n) => partnerbild.hole(n), waehlbar: HELDEN_WAEHLBAR, waehleHeld, setzeZeit,
+    GB, scene, kamera, raum, spieler, eingabe, anzeige, klang, musik, gefecht, held, lauf, spiel, welt, merk, verkehr, schw, bild, handy, kulisse: rissKulisse, bahn: GB ? GB.linie : null,
+    blitz: (x, y, z) => { schuss.funkenWurf(_o.set(x, y, z), { x: 0, y: 1, z: 0 }, 14, FEUER, 9); klang.blech(0.5, true); },   // the car that comes off the train
+    schade: (w, x, z) => gefecht.eigenAua.push({ typ: 'spielerTreffer', schaden: w * gefecht.schlacht.staerke, x, z, art: 'feuer' }), versetze: (x, y, z, gier) => { Object.assign(spieler.k, { x, y, z, vy: 0 }); spieler.vx = spieler.vz = 0; if (spieler.slide) spieler.slideEnde(); if (gier !== undefined) { spieler.gier = gier; spieler.nick = 0; } }, leute: mLeute, helden: mHelden, figurStoff: (a) => figurStoff(a), hole: (n) => partnerbild.hole(n), waehlbar: HELDEN_WAEHLBAR, waehleHeld, setzeZeit,
     taste: (a) => tastenName(eingabe.belegung[a]), name: (h) => HELDEN[h].name, netz: () => netz.offen, film: () => !!film || regie.an, blende: (o, t) => filmBlende(o, t), leitAus: () => leit.aus(), leise: () => leiseKraefte(),
     leere: () => { gefecht.raeume(); ereignisse.leeren(); gefecht.schlacht.felder = []; flaschen.leeren(); brenner.neu(); gefecht.bossPlan = null; },
     entferneGegner: (g) => { const L = gefecht.schlacht.gegner, i = L.indexOf(g); if (i >= 0) { L.splice(i, 1); gefecht.bild.weg(g); } },
@@ -1504,6 +1510,7 @@ async function start() {
   const BAU_SPERRE = [77, 133].flatMap((z) => [-4.5, -1.5, 1.5, 4.5].map((x) => ({ x, z })));
   let waffe = 'gewehr', feuerAlt = false, axtGier = null, axtNick = null, duell = null, schulter = 0, weichBahn = null, axtGlut = 0;
   bruchspiel = spiel.bruch = bruch ? new Bruchspiel({ scene, bruch, raum, luft, gefecht, klang, schuss, spieler, anzeige, brenner, lauf, schattenNeu: () => { if (W.fest) W.fest.neu(); }, stufe: () => spiel.stufe, held, schlag: () => bild.schlag(), stil: (name) => stilRuf(name), axtHitze: () => (waffe === 'axt' ? axtGlut : 0), axtKuehle: (f) => { axtGlut = Math.max(0, axtGlut - f); } }) : null;
+  baelle = spiel.baelle = brooklyn ? new Baelle({ klang, schuss, anzeige, gefecht }) : null;   // the basketballs (baelle.js)
   // rescue moments (ereignisse.js 'rettung'): now and then a burning car with someone trapped – in fights and in the city
   let rettUhr = 25;
   ereignisse.w.gerettet = () => { lauf.gerettet = (lauf.gerettet || 0) + 1; held.heile(20); klang.sammeln(); anzeige.hinweis('Saved! +20 health', 1.8); stimme.sag('funke', 'Got you. Run – that way, away from the street.', 'leise'); };
@@ -1752,6 +1759,7 @@ async function start() {
       schuss.funkenWurf(_o.set(q.x + Math.sign(k.x - q.x) * 0.2, 1.4, q.z), { x: Math.sign(k.x - q.x), y: 0.5, z: 0 }, 30, [1.0, 0.75, 0.35], 10);
       spieler.beben = Math.min(1.4, spieler.beben + 0.35);
     }
+    offen?.zug?.hieb(k, spieler.gier, h.reichweite);
     if (bruch) dingHin = bruch.hieb(k.x, k.y, k.z, spieler.gier, h.reichweite, h.schaden, h.schmelz ? L.glut / 10 : h.brand ? 0.3 : 0).length;   // doors, glass, hydrants; only a hot blade melts metal
     if (gefecht.physik) gefecht.physik.stoss(k.x + d.x / lh * 1.6, k.y + 0.7, k.z + d.z / lh * 1.6, 2, h.schmelz ? 11 : 6, h.schaden * 0.4);
     if (n) { funkeKlang.axtTreffer({ heiss: h.brand > 0, schwer: h.schmelz || L.art === 'oben', bruch: gebrochen }); if (h.schmelz || h.brand) gefuehl.ton('schmelz'); anzeige.treffer(false, tot > 0, gebrochen ? 'bruch' : ''); if (gebrochen) gefuehl.ton('bruch'); haltBild = Math.max(haltBild, h.schmelz ? H.haltSchmelz : H.halt); }
@@ -2016,6 +2024,7 @@ async function start() {
     W.detailSchritt(kamera.position, STUFEN[spiel.stufe].fassade * leistung.w.fern);
     gefecht.vorbereiten();
     if (offen && offen.an) { offen.vor(offen.tempo < 1 ? dt / offen.tempo : dt); if (lauf.pause || !offen.an) return; }   // may open the map or leave for FRACTURE
+    if (unterwegs) unterwegs.vor(dt, kamera, imMenue, spiel.zeit);
     const blick = { bx: eingabe.bx, by: eingabe.by };
     if (imMenue) {
       // langsame Kamerafahrt über die Avenue als Hintergrund des Menüs
@@ -2031,7 +2040,7 @@ async function start() {
       // Ausweichen und Ausdauer (im freien Erkunden ohne Grenze)
       spieler.darfRennen = spiel.heldId !== 'volta' && (lauf.art === 'frei' || lauf.art === 'offen' || HELDEN[spiel.heldId].ausdauer === false || !held.erschoepft);   // Volta does not sprint   // bible v2: Funke has no stamina
       if (spiel.heldId === 'funke') { funkeBewegung(dt); hoerOrt(dt); }
-      spieler.schritt(dt, gefecht.extraSpieler);
+      spieler.schritt(dt, gefecht.extraSpieler); if (unterwegs) unterwegs.nach();
       schrittTon(dt);
       // tutorial counters (kampagne.js, step 'lerne')
       if (eingabe.vor || eingabe.seit) uebung.laufen += dt;
@@ -2148,6 +2157,7 @@ async function start() {
     }
 
     if (bruchspiel) bruchspiel.schritt(lauf.pause ? 0 : dt);
+    if (baelle) baelle.schritt(lauf.pause ? 0 : dt, gefecht.physik, spieler.flug || held.tot ? null : spieler.k);
     if (!imMenue) {
       // Gefecht: Roboter, Geschosse, Aufsammler
       if (eingabe.war('spray') && eingabe.aktiv && !spieler.gesperrt && !held.tot && schw.hat('recruit')) { kamera.getWorldDirection(_hd); if (sprays.spruehe(spiel.heldId, kamera.position, _hd, spieler.gier)) klang.zischen(0); }
@@ -2174,6 +2184,8 @@ async function start() {
         else if (e.typ === 'rufAus') { anzeige.hinweis('Call for help cut off', 1); klang.marker(true); }
         else if (e.typ === 'feldAus') { anzeige.hinweis('FIELD DOWN – full power', 1.2); klang.marker(true); }
         else if (e.typ === 'gedaempft') { if (spiel.uhr - (lauf.dampfUhr || -9) > 6) { lauf.dampfUhr = spiel.uhr; anzeige.hinweis('Dampened by the Warden’s field', 1.2); } }
+        else if (e.typ === 'abgefangen') { anzeige.hinweis('INTERCEPTED', 0.8); klang.marker(true); }
+        else if (e.typ === 'rissBruch') { anzeige.hinweis('RIFT BROKEN', 0.9); klang.marker(true); }
         else if (e.typ === 'kernAus') { anzeige.hinweis('CORE BROKEN', 0.7); klang.marker(true); }
         else if (e.typ === 'schreiAus') { anzeige.hinweis('Scream cut off', 0.9); klang.marker(true); }
         else if (e.typ === 'schrei') { const d = Math.hypot(e.x - spieler.k.x, e.z - spieler.k.z); if (d < 40) bild.wirkung.schrei = { ort: new THREE.Vector3(e.x, e.g.k.y + 1.1, e.z), t: 0, stark: Math.min(1, 14 / Math.max(d, 1)) }; if (e.hoert) { klang.taub(3); spieler.beben = Math.min(1.6, spieler.beben + 0.7); } }
@@ -2466,6 +2478,7 @@ async function start() {
     if (W.haeuser) W.haeuser.schritt(kamera.position);
     if (W.bahn) W.bahn.schritt(dt, kamera.position);
     if (W.schritt) W.schritt(dt, spiel.uhr);
+    if (unterwegs) unterwegs.bild(dt);
     if (W.hafen) W.hafen.schritt(kamera.position);
     if (W.tauben) { if (eingabe.feuer && !lauf.tot) W.tauben.schreck(spieler.k.x, spieler.k.z); if (dtFern) W.tauben.schritt(dtFern, spieler.k, kamera.position); }
     luft.schritt(dt, kamera, ZEITEN[spiel.zeit], wetter.regen, wetter.nass, himmel.dir, G.uNass.value);

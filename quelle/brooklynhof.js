@@ -56,7 +56,6 @@ export function planHof({ k, kaesten, haken, spiegel, magnet }) {
   const T = TRIBUENE, t = (T.x1 - T.x0) / T.stufen; for (let i = 0; i < T.stufen; i++) k(T.x0 + i * t, T.x1, T.z0, T.z1, 0, BORD + (i + 1) * T.h, { ding: true, deckung: i === 2, gitter: i > 0 });
   k(KORB.x - 0.14, KORB.x + 0.14, KORB.z - 0.14, KORB.z + 0.14, 0, KORB.y + 0.6, { laterne: true, ...stahl }); k(KORB.x - 0.92, KORB.x + 0.92, KORB.brett - 0.05, KORB.brett + 0.05, KORB.y - 0.15, KORB.y + 0.95, { art: 'stahl', stahl: true });
   for (const [x, z, s] of MASTEN) { k(x - 0.12, x + 0.12, z - 0.12, z + 0.12, 0, 7, { laterne: true, ...stahl }); haken.push({ x: x + s * 0.7, y: 6.2, z, r: 9 }); }
-  k(BALL[0] - 0.14, BALL[0] + 0.14, BALL[1] - 0.14, BALL[1] + 0.14, 0, BORD + 0.25, { tritt: true });
   for (const [x, z, a] of TONNEN) { dreh(x, z, 2.3, 1.3, a, 0, BORD + 1.35, { deckung: true, ...stahl }); spiegel.push({ x, y: BORD + 0.7, z: z - 0.65, n: { x: 0, y: 0, z: -1 }, b: 2.3, h: 1.3 }); }
   for (const [, x, z, w, d, h] of HINTEN) k(x - w / 2, x + w / 2, z - d / 2, z + d / 2, 0, BORD + h, D_);
   { const [x, b, h] = STAHLTOR, n = { x: 0, y: 0, z: 1 }; k(x - b / 2, x + b / 2, L.z0, L.z0 + 0.1, 0, BORD + h, stahl); magnet.push({ x, y: BORD + h / 2, z: L.z0 + 0.1, n, b, h }); spiegel.push({ x, y: BORD + h / 2, z: L.z0 + 0.1, n, b, h }); }
