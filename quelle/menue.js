@@ -1,4 +1,5 @@
 // Die Menüs: Hauptmenü, Kampagnen-Liste, Einstellungen, Pause, Ende einer Wellen-Runde, Abspann.
+import { AKTIONEN, tastenName } from './eingabe.js';
 import { SYMBOL } from './hudzeichen.js';
 import { rissBild, MODUS, ORDEN } from './menuebild.js';
 import { WAHL } from './anzeigewahl.js';
@@ -66,7 +67,7 @@ export class Menue {
     if (merken && this.seite && this.seite !== name) this.vorher.push(this.seite);
     this.seite = name;
     this.el.style.display = 'flex'; this.el.dataset.seite = name;
-    if (this.lobby) this.lobby.an(['haupt', 'helden', 'ende', 'sieg'].includes(name));
+    if (this.lobby) this.lobby.an(!document.body.classList.contains('buehne') && ['haupt', 'helden', 'ende', 'sieg'].includes(name));
     for (const t of this.tafeln) t.classList.toggle('an', t.id === 'm-' + name);
     const erster = this.el.querySelector('.tafel.an button');
     if (erster && !('ontouchstart' in window)) erster.focus({ preventScroll: true });
@@ -145,6 +146,16 @@ export class Menue {
     for (const b of $('e-anzeige').querySelectorAll('[data-w]')) { const [k, w] = b.dataset.w.split(':'); b.classList.toggle('an', d.wahl[k] === w); }
     $('e-empf').value = d.empf; $('e-laut').value = d.laut;
     for (const [n, v] of Object.entries(d.mix || {})) if ($('e-mix-' + n)) $('e-mix-' + n).value = v;
+    $('e-ziel').value = d.empfZiel; $('e-sicht').value = d.sicht; $('e-sicht-wert').textContent = d.sicht + '°';
+    for (const id of ['dynsicht', 'autosprint', 'autolade']) for (const b of $('e-' + id).children) b.classList.toggle('an', b.dataset.w === (d[id] ? 'an' : 'aus'));
+    for (const b of $('e-zielart').children) b.classList.toggle('an', b.dataset.w === d.zielart);
+    $('e-tasten').innerHTML = AKTIONEN.map(([a, name]) => `<div class="reihe"><label>${name}</label><div class="wahl"><button data-a="taste" data-w="${a}">${tastenName(d.tasten[a])}</button></div></div>`).join('');
+  }
+
+  // Feld der Aktion wartet auf die neue Taste
+  warteTaste(aktion) {
+    const b = $('e-tasten').querySelector(`[data-w="${aktion}"]`);
+    if (b) { b.classList.add('an'); b.textContent = 'Press a key…'; }
   }
 
   pause(mitAbbrechen) { $('b-abbrechen').style.display = mitAbbrechen ? '' : 'none'; }

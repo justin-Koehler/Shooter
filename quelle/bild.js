@@ -75,10 +75,10 @@ const SCHLIFF = {
 // So fällt Licht in Bahnen zwischen den Hochhäusern hindurch. Wirkt im HDR-Bild, vor dem Leuchten.
 const STRAHLEN = {
   uniforms: { tDiffuse: { value: null }, tTiefe: { value: null }, uSonne: { value: new THREE.Vector2(0.5, 0.5) }, uStark: { value: 0 }, uFarbe: { value: new THREE.Color(1, 0.8, 0.6) }, uSeite: { value: 1.7 },
-    uLinie: { value: 1 }, uSchritt: { value: new THREE.Vector2(1 / 1280, 1 / 720) }, uNahFern: { value: new THREE.Vector2(0.1, 1000) }, uWinkel: { value: 0.001 }, uFerne: { value: 0 } },
+    uLinie: { value: 1 }, uSchritt: { value: new THREE.Vector2(1 / 1280, 1 / 720) }, uNahFern: { value: new THREE.Vector2(0.1, 1000) }, uWinkel: { value: 0.001 }, uFerne: { value: 0 }, uWeich: { value: 0 }, uSchaerfe: { value: 3 } },
   vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `
-    uniform sampler2D tDiffuse, tTiefe; uniform vec2 uSonne; uniform float uStark, uSeite; uniform vec3 uFarbe; uniform float uLinie, uWinkel; uniform float uFerne; uniform vec2 uSchritt, uNahFern; varying vec2 vUv;
+    uniform sampler2D tDiffuse, tTiefe; uniform vec2 uSonne; uniform float uStark, uSeite; uniform vec3 uFarbe; uniform float uLinie, uWinkel; uniform float uFerne, uWeich, uSchaerfe; uniform vec2 uSchritt, uNahFern; varying vec2 vUv;
     float hell(vec2 p) {
       vec3 t = texture2D(tDiffuse, p).rgb;
       float l = dot(t, vec3(0.2126, 0.7152, 0.0722));
@@ -122,6 +122,19 @@ const STRAHLEN = {
           vec3 luft = mix(vec3(0.42, 0.43, 0.78), vec3(0.33, 0.4, 0.86), b);
           c = mix(c, mix(vec3(l), c, 0.75) * vec3(0.94, 0.95, 1.1), a * figur * uFerne);
           c = mix(c, luft, (0.2 * a + 0.4 * b) * figur * uFerne);
+        }
+      }
+      // menu and cut scenes only: what lies behind the hero goes softly out of focus
+      if (uWeich > 0.01) {
+        float zm = min(1.0 / kehr(vUv), 60.0), r0 = clamp((zm - uSchaerfe - 0.8) / 14.0, 0.0, 1.0) * uWeich;
+        if (r0 > 0.02) {
+          vec3 s = c * 0.2; float n = 0.2;
+          for (int i = 0; i < 30; i++) {
+            float k = float(i) + 0.5, r = sqrt(k / 30.0), w = k * 2.39996; vec2 p = vUv + vec2(cos(w), sin(w)) * r * r0 * 5.5 * uSchritt;
+            float z = 1.0 / kehr(p), g = step(uSchaerfe + 0.8, z);   // nothing sharp bleeds into the soft part
+            vec3 q = min(texture2D(tDiffuse, p).rgb, vec3(3.0)); g /= 1.0 + max(q.r, max(q.g, q.b)); s += q * g; n += g;
+          }
+          c = mix(c, s / n, smoothstep(0.02, 0.2, r0));
         }
       }
       if (uStark < 0.01) { gl_FragColor = vec4(c, 1.0); return; }
@@ -168,7 +181,7 @@ export class Bild {
     this.stufe = null;
     this.schliff = null;
     if (comicAus()) COMIC.x = 0;
-    this.wirkung = { treffer: 0, not: 0, stimmung: 1, sonne: { x: 0.5, y: 0.5, stark: 0 }, tag: 0, tempo: 0, ferne: 0, kampf: 0, riss: { x: 0.5, y: 0.5, stark: 0 } };   // von außen gesetzt; Treffer klingt von selbst ab
+    this.wirkung = { treffer: 0, not: 0, stimmung: 1, sonne: { x: 0.5, y: 0.5, stark: 0 }, tag: 0, tempo: 0, ferne: 0, kampf: 0, weich: 0, schaerfe: 3, riss: { x: 0.5, y: 0.5, stark: 0 } };   // von außen gesetzt; Treffer klingt von selbst ab
     this.skala = 1;          // share of the level's resolution (the frame-rate regulator in stufen.js sets it)
     this.schattenTakt = 1;   // 2: the shadow map is drawn every second frame only
     this.bildNr = 0;
@@ -286,9 +299,10 @@ export class Bild {
       u.uSeite.value = (this.kamera ? this.kamera.aspect : 1.7);
       // ink lines live in the same pass: it is the only one that may read the depth of the picture just drawn
       const pr = this.r.getPixelRatio(), hoch = window.innerHeight * pr, dick = Math.max(1, hoch / 800);
-      u.uLinie.value = COMIC.x; u.uFerne.value = w.ferne * COMIC.x; u.uSchritt.value.set(dick / (window.innerWidth * pr), dick / hoch);
+      u.uLinie.value = COMIC.x; u.uFerne.value = w.ferne * COMIC.x; u.uWeich.value = w.weich; u.uSchaerfe.value = w.schaerfe; u.uSchritt.value.set(dick / (window.innerWidth * pr), dick / hoch);
       if (this.kamera) { u.uNahFern.value.set(this.kamera.near, this.kamera.far); u.uWinkel.value = 2 * Math.tan(this.kamera.fov * Math.PI / 360) / hoch * dick; }
-      this.strahlen.enabled = so.stark > 0.01 || COMIC.x > 0.01;
+      if (this.ao) this.ao.enabled = w.weich < 0.3;   // its crisp edges would speckle the soft background
+      this.strahlen.enabled = so.stark > 0.01 || COMIC.x > 0.01 || w.weich > 0.01;
     }
     if (this.composer) { this.r.info.autoReset = false; this.r.info.reset(); this.composer.render(); return; }   // info zählt alle Pässe eines Bildes
     this.r.render(this.scene, this.kamera);

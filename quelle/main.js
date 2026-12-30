@@ -33,10 +33,10 @@ import { FractureKlang } from './fractureklang.js';
 import { ANOMALIEN } from './brooklynplan.js';
 import { Himmelsriss, aetherAdern, rissPuls } from './goldriss.js';
 import { Bild } from './bild.js';
+import { Eingabe, STANDARD, tausche, ladeBelegung, tastenName } from './eingabe.js';
 import { COMIC, RISSLICHT } from './comic.js';
 import { lies as liesWahl, schreib as schreibWahl, setze as setzeWahl, wende, comicKraft } from './anzeigewahl.js';
 import { intro } from './intro.js';
-import { Eingabe } from './eingabe.js';
 import { Spieler } from './spieler.js';
 import { STUFEN, startStufe, regle, neuerRegler } from './stufen.js';
 import { AegisLauf } from './aegislauf.js';
@@ -69,6 +69,7 @@ import { kernHalo } from './kampfbild.js';
 import { Anzeige, winkelZu } from './anzeige.js';
 import { Menue } from './menue.js';
 import { Lobby } from './lobby.js';
+import { Menuebuehne } from './menuebuehne.js';
 import { Flakbild } from './flakbild.js';
 import { LICHTHAFEN } from './lichthafen.js';
 import { Bahn } from './bahn.js';
@@ -206,6 +207,7 @@ async function start() {
   const platzAn = (an) => { platzBild.visible = an; for (const b of platzKoll) { b.aus = !an; b.netz.visible = true; } if (gefecht) gefecht.deckungNeu(); };
 
   melde('Lighting …', 0.88); await warte();
+  const himmelFest = !!PHASEN[url.get('himmel')], HIMMEL_JE = { infinity: 'eskalation', platz: 'invasion', aegis: 'invasion', patrouille: 'invasion', kampagne: 'invasion' }; let himmelArt = null;
   const himmel = new Himmel(scene, bild.r, M, G); if (PHASEN[url.get('himmel')]) himmel.phase = url.get('himmel');   // ?himmel=prolog … danach: the sky of a story phase
   let himmelsleben = null;   // birds, helicopters, aircraft, papers of the painted sky
   const riss = new Himmelsriss(scene), rissFest = parseFloat(url.get('riss'));   // golden crack: a time of day shows it with riss: 0..1 (himmel.js); ?riss=1 for a look
@@ -239,11 +241,18 @@ async function start() {
   const eingabe = new Eingabe(canvas);
   const spieler = new Spieler(kamera, raum, eingabe);
   eingabe.empf = parseFloat(merk.hol('empf')) || 1;
+  eingabe.empfZiel = parseFloat(merk.hol('empfZiel')) || 1;
+  eingabe.belegung = ladeBelegung(merk.hol('tasten'));
+  spieler.sicht = Math.max(80, Math.min(110, parseFloat(merk.hol('sicht')) || spieler.sicht));
+  spieler.sichtDynamisch = merk.hol('dynsicht') !== 'aus';
+  Blaster.selbst = merk.hol('autolade') !== 'aus';
+  let autoSprint = merk.hol('autosprint') !== 'aus', zielUm = merk.hol('zielart') === 'um';   // zielUm: Zielen umschalten statt halten
   spieler.wackeln = merk.hol('wackeln') !== 'aus';   // Bibel: Bildwackeln und Blitze lassen sich abschalten
   klang.laut(merk.hol('laut') === null ? 0.7 : parseFloat(merk.hol('laut')) || 0);
   klang.stufe(stufe);
   { let mix = {}; try { mix = JSON.parse(merk.hol('mix')) || {}; } catch (e) { /* noch nichts gemerkt */ } for (const n of REGLER) if (mix[n] !== undefined) klang.regler(n, mix[n]); }
   const anzeige = new Anzeige();
+  anzeige.tasten(eingabe.belegung, tastenName);
   if (GB) {
     // minimap of Lighthaven: water, core, park, streets, plaza, key places
     anzeige.stadtKarte = (x, X, Z) => {
@@ -390,12 +399,17 @@ async function start() {
 
   // Der gewählte Held: Werte, Bewegung, Bild, Anzeige
   let zielAn = false, zielt = false;   // Zielen: am Handy umgeschaltet, sonst gehalten
+  const setzeRennen = (h) => {   // am Handy rennt der Held immer von selbst (es gibt keinen Laufknopf)
+    spieler.autoRennen = !!h.autoRennen && (autoSprint || eingabe.touch);
+    eingabe.schiebtRennen = !h.autoRennen || autoSprint;
+  };
   const waehleHeld = (id) => {
     id = gueltigerHeld(id, HELDEN_ERLAUBT);
     const h = HELDEN[id];
     spiel.heldId = id; if (HELDEN_WAEHLBAR.includes(id)) merk.setz('held', id);
     held.setze(h);
-    Object.assign(spieler, { laufTempo: h.lauf, rennTempo: h.renn, luftZug: h.luftZug || 9, sprungKraft: h.sprungKraft || 7.4, schwebt: false, gleitet: false, fovPlus: 0, autoRennen: !!h.autoRennen, ruhig: false, antritt: h.antritt || 0, kannRollen: !!h.rollt, rolle: 0 });
+    Object.assign(spieler, { laufTempo: h.lauf, rennTempo: h.renn, luftZug: h.luftZug || 9, sprungKraft: h.sprungKraft || 7.4, schwebt: false, gleitet: false, fovPlus: 0, ruhig: false, antritt: h.antritt || 0, kannRollen: !!h.rollt, rolle: 0 });
+    setzeRennen(h);
     zielAn = false; zielt = false; eingabe.zoomF = 1;
     spieler.koerper(h.koerper || KOERPER);
     heldenbild.setze(id); bild2.setze(id); anzeige.held(h);
@@ -707,7 +721,9 @@ async function start() {
   let wahl = liesWahl(merk.hol('anzeige'));
   const nimmWahl = (w) => { wahl = w; wende(w, document.documentElement); [bild.raster, bild.effekte] = comicKraft(w); };
   nimmWahl(wahl);
-  const einstellInfo = () => menue.einstellungen({ wahl, wackeln: spieler.wackeln, stufe: spiel.stufe, schwer: spiel.schwer, empf: eingabe.empf, laut: klang.pegel, mix: klang.mix.pegel });
+  const einstellInfo = () => menue.einstellungen({ wahl, wackeln: spieler.wackeln, stufe: spiel.stufe, schwer: spiel.schwer, empf: eingabe.empf, laut: klang.pegel, mix: klang.mix.pegel,
+    empfZiel: eingabe.empfZiel, sicht: spieler.sicht, dynsicht: spieler.sichtDynamisch, autosprint: autoSprint, autolade: Blaster.selbst, zielart: zielUm ? 'um' : 'halten', tasten: eingabe.belegung });
+  const setzeTasten = (b) => { eingabe.belegung = b; merk.setz('tasten', JSON.stringify(b)); anzeige.tasten(b, tastenName); einstellInfo(); };
 
   const aegisD = { gefecht, anzeige, klang, held, spieler, fertig: () => zumMenue(), marke: (p) => { lauf.marke = p; }, glut: () => spiel.heldId === 'funke' && brenner.weiss, lebenVoll: () => held.max };
   const aegisTest = new AegisLauf(aegisD), patrouille = new Patrouille(aegisD); let aegisLauf = aegisTest;   // both share lauf.aegis
@@ -854,6 +870,12 @@ async function start() {
     else if (a === 'grafik') { bild.skala = 1; regler = neuerRegler(); setzeStufe(w); einstellInfo(); }
     else if (a === 'wackeln') { spieler.wackeln = w === 'an'; merk.setz('wackeln', w); einstellInfo(); }
     else if (a === 'schwer') { if (SCHWER[w]) { spiel.schwer = w; merk.setz('schwer', w); } einstellInfo(); }
+    else if (a === 'dynsicht') { spieler.sichtDynamisch = w === 'an'; merk.setz('dynsicht', w); einstellInfo(); }
+    else if (a === 'autosprint') { autoSprint = w === 'an'; merk.setz('autosprint', w); setzeRennen(HELDEN[spiel.heldId]); einstellInfo(); }
+    else if (a === 'autolade') { Blaster.selbst = w === 'an'; merk.setz('autolade', w); einstellInfo(); }
+    else if (a === 'zielart') { zielUm = w === 'um'; zielAn = false; merk.setz('zielart', w); einstellInfo(); }
+    else if (a === 'taste') { einstellInfo(); menue.warteTaste(w); eingabe.fang = (code) => setzeTasten(code ? tausche(eingabe.belegung, w, code) : eingabe.belegung); }
+    else if (a === 'tastenReset') setzeTasten({ ...STANDARD });
     else if (a === 'weiter') pause(false);
     else if (a === 'abbrechen' && lauf.lockdown) zumMenue();
     else if (a === 'lockdown' || a === 'lockdown-neu') {
@@ -864,6 +886,8 @@ async function start() {
     else if (a === 'hauptmenue') zumMenue();
   });
   $('e-empf').oninput = (e) => { eingabe.empf = parseFloat(e.target.value) || 1; merk.setz('empf', String(eingabe.empf)); };
+  $('e-ziel').oninput = (e) => { eingabe.empfZiel = parseFloat(e.target.value) || 1; merk.setz('empfZiel', String(eingabe.empfZiel)); };
+  $('e-sicht').oninput = (e) => { spieler.sicht = parseFloat(e.target.value) || 95; merk.setz('sicht', String(spieler.sicht)); $('e-sicht-wert').textContent = spieler.sicht + '°'; };
   $('e-laut').oninput = (e) => { klang.start(); klang.laut(parseFloat(e.target.value) || 0); merk.setz('laut', String(klang.pegel)); klang.marker(false); };
   for (const n of REGLER) $('e-mix-' + n).oninput = (e) => { klang.start(); klang.regler(n, parseFloat(e.target.value)); merk.setz('mix', JSON.stringify(klang.mix.pegel)); klang.marker(false); };
   $('k-pause').onclick = () => pause(true);
@@ -897,6 +921,12 @@ async function start() {
 
   waehleHeld(url.get('held') ? gueltigerHeld(url.get('held'), HELDEN_ERLAUBT) : gueltigerHeld(merk.hol('held')));   // alte Speicherwerte (volta …) fallen auf Funke zurück
   menue.lobby = spiel.lobby = new Lobby($('m-held').querySelector('.bild'), MODELLDATEN.helden || null);
+  // in Brooklyn the hero stands in the city itself; the lobby's own little picture is only for the other maps and the end screens
+  const buehne = brooklyn ? new Menuebuehne(scene, MODELLDATEN.helden || null, { werfe: (was) => { if (was === 'puls') riss.pulse(); else if (himmel.maler) himmel.maler.blitzUhr = 0; } }) : null; spiel.buehne = buehne;
+  const buehneAn = () => !!(buehne && buehne.bereit && lauf.art === 'menue' && menue.offen);
+  if (buehne) { buehne.held(spiel.heldId); let x0 = null, weit = 0; const el = $('m-held');
+    el.addEventListener('pointerdown', (e) => { x0 = e.clientX; weit = 0; }); addEventListener('pointermove', (e) => { if (x0 === null) return; weit += Math.abs(e.clientX - x0); buehne.zieh(e.clientX - x0); x0 = e.clientX; }); addEventListener('pointerup', () => { x0 = null; });
+    el.addEventListener('click', (e) => { if (weit > 5) { e.stopPropagation(); e.preventDefault(); } }, true); }
   menue.lobby.an(menue.seite === 'haupt');
   menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId, HELDEN_BALD);
   $('lade').style.display = 'none';
@@ -1331,9 +1361,11 @@ async function start() {
   const spurAb = { x: 0, z: 0 }, gerempelt = new Set(); let slideUhr = 0;
   const funkeBewegung = (dt) => {
     const darf = eingabe.aktiv && !spieler.gesperrt && !spieler.flug && !film, k = spieler.k, gewehr = waffe === 'gewehr' && lauf.waffen === 'alle', V = FUNKE.gewehr.visier;
-    if (gewehr) { const r = eingabe.war('rechts'); if (eingabe.touch && r) zielAn = !zielAn; }
-    zielt = gewehr && darf && (eingabe.touch ? zielAn : eingabe.zweit) && !brenner.weiss && !blaster.laedt;
-    spieler.tempoF = zielt ? V.tempo : brenner.weiss ? W_.tempo : 1; spieler.fovPlus = zielt ? V.fov : 0; eingabe.zoomF = zielt ? V.blick : 1;
+    const um = eingabe.touch || zielUm;
+    if (gewehr) { const r = eingabe.war('rechts'); if (um && r && (eingabe.touch || !brenner.weiss)) zielAn = !zielAn; }
+    else if (!eingabe.touch) zielAn = false;
+    zielt = gewehr && darf && (um ? zielAn : eingabe.zweit) && !brenner.weiss && !blaster.laedt;
+    spieler.tempoF = zielt ? V.tempo : brenner.weiss ? W_.tempo : 1; spieler.fovPlus = zielt ? V.fov : 0; eingabe.zoomF = zielt ? V.blick * eingabe.empfZiel : 1;
     spieler.ruhig = zielt || eingabe.feuer;
     slideUhr = Math.max(0, slideUhr - dt);
     // im Axtduell bleiben Shift und C der Seitschritt (axtSchritt)
@@ -1625,7 +1657,7 @@ async function start() {
       if (!lauf.pause && (p || e) && !lauf.tot) pause(true);
       else if (lauf.pause && p && menue.seite === 'pause' && jetzt - lauf.pauseSeit > 500) pause(false);
     }
-    if (lauf.pause) { bild.zeichne(); return; }
+    if (lauf.pause) { eingabe.lesen(); bild.zeichne(); return; }   // lesen: Start am Gamepad hebt die Pause auf
     spiel.uhr += dt; bildNr++; WIND.value += dt;
     if (lauf.art === 'frei') {
       if (eingabe.war('zeit')) naechsteZeit();
@@ -1649,8 +1681,9 @@ async function start() {
       const t = spiel.uhr;
       kamera.position.set(3.5 * Math.sin(t * 0.11), 6.5 + 1.8 * Math.sin(t * 0.07), 84 + 34 * Math.sin(t * 0.045));
       kamera.rotation.set(0, 0, 0); kamera.lookAt(-9 + 5 * Math.sin(t * 0.05), 15, -30);
-      if (brooklyn) { kamera.position.set(2.2 + 0.8 * Math.sin(t * 0.09), 2.3 + 0.35 * Math.sin(t * 0.07), 62 + 3 * Math.sin(t * 0.05)); kamera.lookAt(5.5 + 0.8 * Math.sin(t * 0.06), 14.5, 20); }   // down the street, the rift in the middle
-      if (kamera.fov !== 58) { kamera.fov = 58; kamera.updateProjectionMatrix(); }
+      if (buehneAn()) buehne.kamera(kamera, dt, menue.seite);
+      else if (brooklyn) { kamera.position.set(2.2 + 0.8 * Math.sin(t * 0.09), 2.3 + 0.35 * Math.sin(t * 0.07), 62 + 3 * Math.sin(t * 0.05)); kamera.lookAt(5.5 + 0.8 * Math.sin(t * 0.06), 14.5, 20); }   // down the street, the rift in the middle
+      if (!buehneAn() && kamera.fov !== 58) { kamera.fov = 58; kamera.updateProjectionMatrix(); }
       spieler.ort.copy(kamera.position); spieler.tempo = 0;
     } else {
       // Ausweichen und Ausdauer (im freien Erkunden ohne Grenze)
@@ -1688,6 +1721,7 @@ async function start() {
     if (ohneWaffe) { schuss.axtStellung(false); schuss.gelenk.visible = false; }
     if (istFunke && !mitAxt && lauf.waffen === 'alle' && darf && eingabe.einmal.has('nachladen') && funkeAblassen()) eingabe.war('nachladen');
     const n = istFunke && !mitAxt && !ohneWaffe ? blaster.schritt(brenner.weiss ? dt * W_.feuerrate : dt, darf && eingabe.feuer && !werferAn && !brenner.gesperrt && !hiebLauf, darf && eingabe.war('nachladen') && !brenner.weiss) : 0;
+    if (istFunke && !mitAxt && blaster.klick) klang.leer();
     if (brenner.weiss && istFunke) blaster.magazin = blaster.groesse;   // White Heat: endlose Munition
     if (mitAxt) { const vor = gefecht.schlacht.schadenSumme; axtSchritt(dt, darf); zelle(gefecht.schlacht.schadenSumme - vor); }
     else if (hiebLauf && istFunke) {
@@ -2149,10 +2183,15 @@ async function start() {
     } else { selbstbild.zeige(null, dt); if (selbstFigur) selbstFigur.visible = false; schuss.halter.visible = lauf.art !== 'menue'; }   // no gun in the main menu
     filmSchritt(dt);
     himmel.kuppel.position.copy(kamera.position);   // the sky follows the film camera too (else the dome is seen from outside)
+    if (!himmelFest) {   // the menu shows the strongest sky, normal missions the invasion, a boss darkens it (Justin, 30 Dec, 04:27)
+      const p = lauf.art === 'menue' ? 'finale' : anzeige.alt.bossKampf ? 'vorfinale' : lauf.lockdown ? 'invasion' : HIMMEL_JE[lauf.art] || 'fulton', gleich = himmelArt === lauf.art; himmelArt = lauf.art;
+      himmel.setzePhase(p, gleich ? 6 : 0);
+    }
     const rissKraft = rissFest >= 0 ? rissFest : himmel.riss;
     himmel.setzeRiss(riss.feld, rissKraft); if (himmel.maler && himmel.maler.wolken.visible) { himmel.maler.schritt(dt, bild.blitze); riss.blitz = himmel.maler.u.uBlitz.value; }
     if (brooklyn) { if (himmel.maler && !himmelsleben) himmelsleben = new Himmelsleben(scene, { luft: himmel.maler.u.uLuft.value[3], riss: riss.dir }); if (himmelsleben) himmelsleben.schritt(dt, himmel.maler.wolken.visible, rissKraft); } bild.wirkung.ferne = rissKraft > 0 ? 1 : 0;
     { const v = _blick.copy(riss.dir).transformDirection(kamera.matrixWorldInverse); RISSLICHT.x = v.x; RISSLICHT.y = v.y; RISSLICHT.z = v.z; RISSLICHT.w = rissKraft * (0.16 + 0.9 * Math.sin(rissPuls.value * Math.PI)); }
+    if (buehne) { const an = buehneAn(); if (an !== buehne.an) { document.body.classList.toggle('buehne', an); menue.lobby.an(!an && ['haupt', 'helden', 'ende', 'sieg'].includes(menue.seite)); } buehne.zeige(an, menue.seite); buehne.schritt(dt); bild.wirkung.weich = an ? buehne.cam.scharf : 0; bild.wirkung.schaerfe = buehne.weit || 3; riss.neige(an ? 25 : 33, dt); }
     riss.stark = rissKraft; if (riss.schritt(dt, kamera) && !imMenue && !lauf.pause) klang.donner(false);   // a surge: a deep rumble
     if (bild.fx.includes('puls')) rissPuls.value = 0.35;
     { const z = (spiel.adernTest || (!imMenue && grossAn())) ? 1 : 0; if (z || adern.value > 0) adern.value = Math.abs(z - adern.value) < 0.01 ? z : adern.value + (z - adern.value) * Math.min(1, dt * 4); }   // ultimate: gold veins over weapon and arms
