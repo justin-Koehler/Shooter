@@ -7,7 +7,7 @@ import { u, F, klemm } from './chalkkunst.js';
 
 const R = 0.0299, BODEN = 0.0215, DECKEL = 0.140, VORN = Math.PI - 0.6, N = 256, SAEULE = 0.114;
 // Platz je Skizze: Winkel neben der Mitte (links ist −), Höhe an der Dose
-const PLATZ = { linie: [-0.50, 0.0975], kreis: [0.50, 0.0975], dreieck: [-0.50, 0.0665], stern: [0.50, 0.0665], hand: [-0.04, 0.0375] }, BREIT = 1.06, HOCH = 0.0325;
+const PLATZ = { linie: [-0.26, 0.0945], kreis: [0.60, 0.0980], dreieck: [-0.50, 0.0665], stern: [0.50, 0.0665], hand: [-0.04, 0.0375] }, BREIT = 1.06, HOCH = 0.0325;
 const _u = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), AB = new THREE.Vector3(0, -1, 0), ein = (x) => { x = klemm(x); return x * x * (3 - 2 * x); };
 const leinwand = (b, h) => { const c = document.createElement('canvas'); c.width = b; c.height = h; const x = c.getContext('2d'); x.lineCap = x.lineJoin = 'round'; return x; };
 const bild = (x) => { const t = new THREE.CanvasTexture(x.canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
