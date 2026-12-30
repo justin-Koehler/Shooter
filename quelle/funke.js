@@ -1,7 +1,7 @@
 // Funke, überarbeitet (Justin, 30. Dezember: statt Ricochet; Werte und Regeln nach Report.md, Abschnitt 3, wo sie passen)
 //   Links        Sturmgewehr: 36 Schuss, 10 je Sekunde. Jeder Treffer heizt es auf: bis +60 % Schaden.
 //   Rechts       Zielen: enge Streuung, leichte Vergrößerung. Zeigt, wohin der Schuss abprallt.
-//   Abpraller    ein Glutschuss prallt genau einmal von Stahl oder Beton ab (60 % Schaden), im White Heat gar nicht nötig.
+//   Abpraller    ein Glutschuss prallt einmal ab: von Stahl mit 75 %, von Beton mit 50 % Schaden. Glas und dünnes Holz durchschlägt er.
 //   R            Nachladen. Ist das Gewehr heiß, reißt der Druck das Magazin heraus: alle Hitze als Feuerstoß nach vorn.
 //                Die Entscheidung: heiß bleiben und mehr Schaden machen, oder alles auf einmal ablassen.
 //   Shift        Powerslide, zwei Ladungen. Mit heißem Gewehr bleibt eine Feuerspur liegen. Rennen geht von selbst.
@@ -9,13 +9,14 @@
 //   2 / Mausrad  Feuerwehraxt mit drei Schlagrichtungen (axt.js); sie nimmt die Hitze des Gewehrs in die Klinge.
 //   V            Halligan: reißt Rüstung ab, schlägt der Flasche das Ventil ab
 //   Q            White Heat: sechs Glutzellen am Gewehr. Eine je 400 direktem Schaden (Gewehr, Axt) oder für ein Kunststück.
-//                Alle sechs voll: 8 Sekunden Flammenstrahl ohne Munition. Währenddessen lädt nichts.
+//                Alle sechs voll: 8 Sekunden ohne Munition. Links Dauerfeuer, anderthalbmal so schnell, drei Abpraller ohne Verlust,
+//                rechts der Flammenstrahl. Funke ist schneller. Währenddessen lädt nichts.
 export const FUNKE = {
-  gewehr: { schaden: 14, takt: 0.1, magazin: 36, ladezeit: 1.4, ladezeitHeiss: 0.9, prall: { max: 1, f: 0.6, weit: 60 }, visier: { streu: 0.3, fov: -16, tempo: 0.72, blick: 0.72 } },
+  gewehr: { schaden: 14, takt: 0.1, magazin: 36, ladezeit: 1.4, ladezeitHeiss: 0.9, prall: { max: 1, f: 1, weit: 60 }, visier: { streu: 0.3, fov: -16, tempo: 0.72, blick: 0.72 } },
   ueberhitzen: { jeStufe: 0.06, stufen: 10, jeTreffer: 0.14, kuehlNach: 2.5, kuehl: 1 },   // voll nach gut 70 Treffern = zwei Magazine
-  weissglut: { dauer: 8, fallAuf: 3, reichweite: 12, kegel: 0.5, dps: 320, brand: 3 },
+  weissglut: { dauer: 8, fallAuf: 3, reichweite: 12, kegel: 0.5, dps: 320, brand: 3, feuerrate: 1.5, abpraller: 3, tempo: 1.15 },
   zellen: { anzahl: 6, jeSchaden: 400, pause: 6 },   // pause: dasselbe Kunststück zählt erst nach so vielen Sekunden wieder
-  rutschen: { tempo: 14, dauer: 0.45, ladungen: 2, laden: 4, treffer: 3, spur: { abstand: 1.1, r: 0.9, dauer: 2, dps: 25 } },
+  rutschen: { tempo: 14, max: 15, rempeln: { schaden: 15, stoss: 7, weit: 1.2 }, dauer: 0.45, ladungen: 2, laden: 4, treffer: 3, spur: { abstand: 1.1, r: 0.9, dauer: 2, dps: 25 } },
   ablassen: { ab: 2.5, basis: 300, jeStufe: 180, max: 1200, abklingen: 1, reichweite: 11, kegel: 0.6, stoss: 12, rest: 0 },   // rest: heat levels that stay after venting (Infinity card)
   flasche: {
     reserve: 0,   // spare tanks on top of the first (Infinity card)
@@ -55,7 +56,7 @@ export class Brenner {
   get faktor() { return 1 + this.stufe * FUNKE.ueberhitzen.jeStufe; }
   // 0..100 for the glow of the rifle and the HUD
   get hitze() { return this.stufen / FUNKE.ueberhitzen.stufen * 100; }
-  // white heat: the rifle is the flamethrower
+  // white heat: right click is the flamethrower, left click fires without ammunition
   get flammenwerfer() { return this.weiss; }
   // a rifle hit on a robot heats the rifle
   treffer() { const U = FUNKE.ueberhitzen; this.stufen = Math.min(U.stufen, this.stufen + U.jeTreffer); this.ruhe = 0; }
