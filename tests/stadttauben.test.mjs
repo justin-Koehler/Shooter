@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Schwarm, TAUBE } from '../quelle/tauben.js';
+import { Schwarm, TAUBE } from '../quelle/stadttauben.js';
 
 const lauf = (s, sek, held = null, je = null) => { for (let t = 0; t < sek; t += 1 / 30) { s.schritt(1 / 30, held); if (je) je(t); } };
 const fliegen = (s) => s.v.filter((v) => v.az === 'fliegt').length;

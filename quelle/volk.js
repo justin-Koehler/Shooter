@@ -5,10 +5,10 @@ import { TREFF, SITZE } from './treffpunkte.js';
 import { BORD } from './brooklynplan.js';
 import { figurNetz } from './leute.js';
 
-export const VOLK = { tempo: 1.15, rennen: 3.6, schau: 3.5, schreck: 26, gegner: 14, ruhe: 7, sicht: { hoch: 55, mittel: 40, niedrig: 30, kartoffel: 22 } };
+export const VOLK = { tempo: 1.15, rennen: 3.6, schau: 3.5, schreck: 26, gegner: 14, ruhe: 7, sicht: { hoch: 45, mittel: 28, niedrig: 22, kartoffel: 16 } };
 // whose words fit whose face (leute.glb variants: 3 the old woman, 5 the old man with the cap)
 const GESICHT = { fuettern: 3, sitzen: 5, musik: 4, kaffee: 1, telefon: 0 };
-export const ANZAHL = { hoch: 19, mittel: 9, niedrig: 5, kartoffel: 3 };
+export const ANZAHL = { hoch: 19, mittel: 7, niedrig: 4, kartoffel: 3 };
 const EINGANG = [29.3, 27.4];                      // the subway stairs: commuters go down and come up again
 const FARBEN = [0x8a5a3a, 0x4a6a8a, 0x7a3a4a, 0x5a7a4a, 0x6a5a8a, 0x8a7a3a, 0x3f7d7a, 0xb0653f];
 // the pavement of Fulton Avenue and the plaza [x, z]
