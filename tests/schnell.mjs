@@ -19,7 +19,7 @@ const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-un
 const s = await b.newPage({ viewport: { width: 960, height: 540 } });
 const fehler = [];
 s.on('pageerror', (e) => fehler.push('page: ' + e.message + ' ' + (e.stack || '').split('\n')[1]));
-s.on('console', (m) => { if (m.type() === 'error' && !/404|Failed to load resource/.test(m.text())) fehler.push('console: ' + m.text()); });
+s.on('console', (m) => { if (m.type() === 'log' && process.env.LOG) console.log('log', m.text().slice(0, 900)); if (m.type() === 'error' && !/404|Failed to load resource/.test(m.text())) fehler.push('console: ' + m.text()); });
 await s.addInitScript(() => {
   const echt = window.requestAnimationFrame.bind(window), jetzt = performance.now.bind(performance);
   window.__raf = null; window.__uhr = null;
@@ -50,16 +50,17 @@ while (t < minuten * 60 && !fehler.length) {
       if (S.lauf.art === 'menue') return { zeilen, t: M.t, ende: 'main menu', M };
       if (!sterblich && H.leben < 40) H.leben = H.max;
       let ziel = null, nd = 1e9;
-      for (const g of G.schlacht.gegner) { if (g.leben <= 0) continue; const d = Math.hypot(g.k.x - k.x, g.k.z - k.z); if (d < nd) { nd = d; ziel = { x: g.k.x, y: g.k.y + g.a.h * 0.62, z: g.k.z }; } }
-      for (const d of G.dinge.liste) if (d.ziel) { const w = Math.hypot(d.x - k.x, d.z - k.z); if (w < nd) { nd = w; ziel = { x: d.x, y: 1.2, z: d.z }; } }
+      for (const g of G.schlacht.gegner) { if (g.leben <= 0 || g.friedlich) continue; const d = Math.hypot(g.k.x - k.x, g.k.z - k.z); if (d < nd) { nd = d; ziel = { x: g.k.x, y: g.k.y + g.a.h * 0.62, z: g.k.z }; } }
+      for (const d of G.dinge.liste) if (d.ziel) { const w = Math.hypot(d.x - k.x, d.z - k.z); if (w < nd) { nd = w; ziel = { x: d.x, y: 1.2, z: d.z, tuer: d.art === 'stahltuer' }; } }
       const marke = S.lauf.marke; let geh = null;
-      if (ziel && nd < 45) { geh = nd > 16 ? ziel : { x: k.x + (ziel.z - k.z) / nd * 5 * ((i + (M.r || 0) * 300) % 240 < 120 ? 1 : -1), z: k.z - (ziel.x - k.x) / nd * 5 * ((i + (M.r || 0) * 300) % 240 < 120 ? 1 : -1) }; }
+      if (ziel && nd < 45) { geh = ziel.tuer ? (S.lauf.marke ? { x: S.lauf.marke[0] + 1.6, z: S.lauf.marke[1] } : ziel) : nd > 16 ? ziel : { x: k.x + (ziel.z - k.z) / nd * 5 * ((i + (M.r || 0) * 300) % 240 < 120 ? 1 : -1), z: k.z - (ziel.x - k.x) / nd * 5 * ((i + (M.r || 0) * 300) % 240 < 120 ? 1 : -1) }; }
       else if (marke) geh = { x: marke[0], z: marke[1] }; else if (ziel) geh = ziel;
       const blick = ziel && nd < 45 ? ziel : geh;
       if (blick) { const dx = blick.x - k.x, dz = blick.z - k.z; sp.gier = Math.atan2(-dx, -dz); sp.nick = blick === ziel ? Math.atan2(ziel.y - (k.y + 1.66), Math.hypot(dx, dz)) : 0; }
-      S.eingabe.einmal.add('weiter');
+      if (!(S.lauf.kampagne && window.__film)) S.eingabe.einmal.add('weiter');
+      if (ziel && ziel.tuer) { if (S.lauf.marke && Math.hypot(S.lauf.marke[0] - ziel.x, S.lauf.marke[1] - ziel.z) > 1) ziel = null; else if (nd < 2.4 && i % 20 === 0) S.eingabe.einmal.add('nahkampf'); }
       if (steht) continue;
-      S.eingabe.feuer = !!ziel && nd < 40;
+      S.eingabe.feuer = !!ziel && !ziel.tuer && nd < 40;
       // the way along the walk net of the map, else straight on; blocked for a second: sideways for a while
       if (geh && !(ziel && nd < 16) && S.weg) { const p = S.weg(k.x, k.z, geh.x, geh.z); if (p) geh = p; }
       if (i % 30 === 0) { if (geh && Math.hypot(k.x - (M.ax ?? 1e9), k.z - (M.az ?? 1e9)) < 1.2) { M.um = 45; M.dreh = (M.dreh || 0) + 1; } M.ax = k.x; M.az = k.z; }

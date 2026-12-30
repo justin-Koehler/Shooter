@@ -146,6 +146,7 @@ export class Schlacht {
   // von: Flugrichtung des Schusses { x, z } – der Schild fängt, was wirklich von vorn kommt (auch Abpraller); ohne: vom Helden her
   treffe(g, schaden, kopf, kern, wucht = 1, stoss = null, teil = null, von = null) {
     if (g.leben <= 0) return;
+    if (g.friedlich) return;   // stray bullets do nothing to your own people
     let kernArt = false;   // a weak spot that only changes the colour of the number, the rules above already did the sums
     let schild = false, bruch = false;   // für Bild und Ton des Treffers: ein Schild fing ihn, Rüstung oder Schild brachen
     // the shield bearer's riot shield: a hit from the front (toward the hero) does a sixth, unless it is the head
@@ -206,6 +207,8 @@ export class Schlacht {
   zuende(g, t) { if (g.leben > 0) g.brand = Math.max(g.brand || 0, t); }
   // Gegenfeuer: Wand durch (x, z) mit Normale (nx, nz), Breite b, Dauer t
   // burning ground (Funke's grenade, flamethrower): round patches; robots inside catch fire
+  // own people who stood in peace turn on you
+  feindlich() { for (const g of this.gegner) if (g.friedlich) { g.friedlich = g.fest = false; g.gemeldet = 8; } }
   feuerfeld(x, z, r, t, dps = 0) { const f = { x, z, r, t, dps }; (this.felder || (this.felder = [])).push(f); return f; }
   imFeuer(x, z) { return !!this.felder && this.felder.some((f) => Math.hypot(x - f.x, z - f.z) < f.r); }
   // pressure blast: drive a patch forward along (nx, nz) by 'weit' metres
@@ -437,6 +440,7 @@ export class Schlacht {
       }
       g.getroffen = Math.max(0, g.getroffen - dt);
       this.erhole(g, dt);
+      if (g.friedlich) { g.tempo = 0; g.sieht = false; raum.bewege(k, 0, 0, dt, extra, GRENZE); continue; }   // your own squad, before it turns
       if (g.gesteuert) continue;   // ein Regler (z. B. Bosskampf) bewegt ihn gerade selbst
       if (g.stoss) {
         // zurückgeworfen: fliegt ein Stück, bremst ab, kann so lange nichts tun

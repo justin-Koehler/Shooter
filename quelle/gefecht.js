@@ -61,7 +61,7 @@ export class Gefecht {
   }
 
   // Roboter auf dem Feld plus die, die noch in Landeschiffen sitzen
-  lebend() { const w = this.landungen.wartet(); return this.schlacht.gegner.length + w.gross + w.schwarm; }
+  lebend() { const w = this.landungen.wartet(); return this.schlacht.gegner.filter((g) => !g.friedlich).length + w.gross + w.schwarm; }
   schwarmLebend() { let n = this.landungen.wartet().schwarm; for (const g of this.schlacht.gegner) if (g.a.schwarm) n++; return n; }
 
   // Ein Landeschiff bringt die Fracht [Arten] zum Punkt (x, z)
@@ -73,6 +73,7 @@ export class Gefecht {
     const g = this.schlacht.setze(art, x, z);
     g.stehtUhr = 0; g.altX = x; g.altZ = z;
     if (opt && opt.wache) { g.wacht = true; g.fest = true; }
+    if (opt && opt.friedlich) { g.friedlich = true; g.fest = true; g.gier = opt.gier || 0; g.zustand = 'jagt'; }   // stands there in peace until it turns (Lockdown: your own squad)
     if (opt && opt.ruestung) g.ruestung = opt.ruestung;   // an armoured one (the prologue's demolition robot): big enough for the axe duel
     if (opt && opt.y !== undefined) { g.k.y = opt.y; g.ausSchiff = true; g.uhr = g.a.flug ? 0.5 : 1.15; }
     if (opt && opt.h) { g.a = { ...g.a, h: opt.h }; g.k.h = opt.h; }   // its own size (the prologue's builders)
@@ -464,6 +465,7 @@ export class Gefecht {
     }
     for (const e of this.dinge.schritt(k, dt)) {
       const d = e.ding;
+      if (e.typ === 'haelt') { K.blech(0.2, false); aus.push(e); continue; }
       B.entferne(d);
       if (e.typ === 'zerstoert') {
         if (d.art === 'puppe') {   // a training dummy bursts into straw and splinters, no explosion
