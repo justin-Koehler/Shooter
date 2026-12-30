@@ -21,7 +21,7 @@ export const FUNKE = {
     // ein Magazin = 72 %; geladen: so viel bleibt nach dem Nachladen höchstens
   weissglut: { dauer: 8, fallAuf: 3, reichweite: 12, kegel: 0.5, dps: 320, brand: 3, feuerrate: 1.5, abpraller: 3, tempo: 1.15, rutschen: 1.2, aexte: 0 },
   zellen: { anzahl: 6, jeSchaden: 400, pause: 6 },   // pause: dasselbe Kunststück zählt erst nach so vielen Sekunden wieder
-  rutschen: { tempo: 14, max: 15, rempeln: { schaden: 15, stoss: 7, weit: 1.2 }, dauer: 0.45, ladungen: 2, laden: 4, treffer: 3, spur: { abstand: 1.1, r: 0.9, dauer: 2, dps: 25, immer: 0 } },
+  rutschen: { tempo: 14, max: 15, rempeln: { schaden: 15, stoss: 7, weit: 1.2 }, dauer: 0.45, weiterAb: 7, ladungen: 2, laden: 4, treffer: 3, spur: { abstand: 1.1, r: 0.9, dauer: 2, dps: 25, immer: 0 } },
   ablassen: { ab: 2.5, basis: 300, jeStufe: 180, max: 1200, abklingen: 1, reichweite: 11, kegel: 0.6, stoss: 12, rest: 0 },   // rest: heat levels that stay after venting (Infinity card)
   flasche: {
     reserve: 0,   // spare tanks on top of the first (Infinity card)
@@ -35,7 +35,9 @@ export const FUNKE = {
     // Kombo: quer, zurück, von oben; dazu der Schlag aus dem Sprung (kracht bei der Landung herunter) und der tiefe Schwung im Powerslide
     fenster: 0.7, arten: {
       seite: { mal: 1, ziele: 3, stoss: 5 }, rueck: { mal: 1.15, ziele: 3, stoss: 5, kegel: 0.95 }, oben: { mal: 1.9, ziele: 2, stoss: 9, kegel: 0.55 },
-      sprung: { mal: 1.9, ziele: 6, stoss: 8, reichweite: 3.6, kegel: 1.4, jeMeter: 0.18 }, rutsch: { mal: 1.4, ziele: 6, stoss: 8, kegel: 1.35 } },
+      sprung: { mal: 1.9, ziele: 6, stoss: 8, reichweite: 3.6, kegel: 1.4, jeMeter: 0.18 }, rutsch: { mal: 1.4, ziele: 6, stoss: 8, kegel: 1.35 }, wurf: { mal: 1.6, ziele: 1, stoss: 6 } },
+    // Zielen + V wirft die Axt: tempo in m/s, steckt: Sekunden bis sie zurückkommt
+    wurf: { tempo: 34, weit: 25, breit: 0.25, steckt: 0.12, dreh: 22 }, halt: 0.03, haltSchmelz: 0.06, abbrechen: 0.14,
     halten: 0.28, voll: 0.55, schmelz: { basis: 140, jeStufe: 46, reichweite: 3.8, kegel: 1.1, stoss: 12, tatAb: 4 },
     welle: { schaden: 170, reichweite: 10, kegel: 0.5, stoss: 7, brand: 3 } },
   panzer: 50,

@@ -183,7 +183,7 @@ export function wendeKarten(B, { FUNKE: F, AXT: A, blaster, spieler }, basis) {
   F.gewehr.prall.je += B.flipper; F.gewehr.prall.lenkt = B.lenkt; F.gewehr.prall.sprung = B.sprung;
   F.ueberhitzen.jeSchuss *= 1 + B.hitze; if (B.schmelz) { F.ueberhitzen.schmelz = B.schmelz; F.ueberhitzen.geladen = 10; }
   if (B.spurImmer) { const S = F.rutschen.spur; S.immer = 1; S.r = 1.5; S.dauer += 2; S.dps = 60; }
-  F.weissglut.aexte = B.aexte; F.hieb.wurf = B.wurf;
+  F.weissglut.aexte = B.aexte; F.hieb.valkyrie = B.wurf;
   const K = F.flasche.knall; for (const i of [0, 1]) { K.schaden[i] *= 1 + B.knall; K.radius[i] *= 1 + B.knallWeit; }
   F.rutschen.spur.dauer += 2 * B.spur; F.rutschen.spur.dps *= 1 + 0.5 * B.spur;
   F.rutschen.ladungen += B.ladung;

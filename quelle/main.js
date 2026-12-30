@@ -22,9 +22,11 @@ import { ladeGlb, flach, alsObjekt } from './modelle.js';
 import PAKET from './_paket.js';
 import { ladePaket } from './paket.js';
 import { setzeFiguren } from './figuren.js';
+import { aegisFigur } from './aegisfigur.js';
 import { Raum } from './kollision.js';
 import { Verkehr, ampelPhase } from './verkehr.js';
 import { Fuhrpark } from './autos.js';
+import { Axtwurf } from './axtwurf.js';
 import { planeAutos } from './autoplan.js';
 import { Himmel, ZEITEN } from './himmel.js';
 import { PHASEN } from './malerhimmel.js';
@@ -320,10 +322,10 @@ async function start() {
   const lauf = { art: 'menue', pause: false, pauseSeit: 0, tot: 0, wellen: null, punkte: 0, roboter: 0, kampagne: null, marke: null, siegUhr: 0 };
   const spiel = { scene, kamera, bild, himmel, wetter, luft, blaster, schuss, klang, spieler, verkehr, fuhrpark, raum, W, M, T, eingabe, gefecht, anzeige, lauf, zeit, stufe, uhr: 0, riss, modelle: { stadt: mStadt, autos: mAutos, kampf: mKampf, leute: mLeute, helden: mHelden, axt: mAxt } };
   const adern = aetherAdern(schuss.halter);
-  spiel.leit = leit; spiel.lauf = lauf; spiel.gefuehl = gefuehl; window.__spiel = spiel;
+  spiel.leit = leit; spiel.gegnerfigur = aegisFigur; spiel.lauf = lauf; spiel.gefuehl = gefuehl; window.__spiel = spiel;
   const kraefteC = { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, bild2, schuss, raum, lauf, blaster, faeuste, blitzK, handy };
   const kraefte = baueKraefte(kraefteC);
-  const brenner = spiel.brenner = new Brenner(), flaschen = spiel.flaschen = gefecht.flaschen = new Flaschen(), feuerbild = new Feuerbild(scene), qualm = new Flakbild(scene), glut = new Glut(), GLUT_WURF = 24;
+  const wurf = new Axtwurf(), brenner = spiel.brenner = new Brenner(), flaschen = spiel.flaschen = gefecht.flaschen = new Flaschen(), feuerbild = new Feuerbild(scene), qualm = new Flakbild(scene), glut = new Glut(), GLUT_WURF = 24;
   // story events of the campaign (pods, door strokes, the knocking Walker, the 44 bus, lanterns, bystanders)
   const sag = (wer, text) => {
     const st = { laeufer: 'Clearance crew', fahrer: 'Bus driver', kommissar: 'Inspector', schirm: 'Plaza screen' }[wer];
@@ -809,7 +811,7 @@ async function start() {
     if (fokus && art === 'kampagne' && spiel.heldId !== FOKUS.held) waehleHeld(FOKUS.held);   // the focus chapter is Funke's story
     if (gefecht.fern && art !== 'mit') gefecht.gastEnde();
     if (bruchspiel) bruchspiel.neu();
-    gefecht.raeume(); ereignisse.leeren(); held.neu(); brenner.neu(); funkeKlang.neu(); flaschen.leeren(); gefecht.schlacht.felder = []; klang.flammen(false); glut.neu(); leitung.neu(); vollesMagazin(); klang.musik(0); musik.beginne(); gefecht.bossPlan = null; stelleDinge(); zahlen.leeren(); schlacht.zahlen.length = 0;
+    gefecht.raeume(); ereignisse.leeren(); held.neu(); brenner.neu(); wurf.leeren(); funkeKlang.neu(); flaschen.leeren(); gefecht.schlacht.felder = []; klang.flammen(false); glut.neu(); leitung.neu(); vollesMagazin(); klang.musik(0); musik.beginne(); gefecht.bossPlan = null; stelleDinge(); zahlen.leeren(); schlacht.zahlen.length = 0;
     faeuste.neu(); blitzK.neu(); volta.neu(); heldenbild.stab(null); heldenbild.wolke(null); heldenbild.kettenblitz(null); kraefte.neu(); heldenspiel.neu(true);
     spiel.schirme = 'an'; if (W.schirme) W.schirme('an');
     Object.assign(lauf, { art, lockdown, tode: 0, pause: false, tot: 0, marke: null, siegUhr: 0, kampagne: null, wellen: null, platz: null, aegis: null, punkte: 0, roboter: 0, waffen: 'alle' });
@@ -930,8 +932,13 @@ async function start() {
       merk.setz(KAMPAGNE_SPEICHER, '0'); beginne('kampagne', { mission: 0 });
     }
     else if (a === 'helden') { menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId, HELDEN_BALD); menue.zeige('helden'); }
+    else if (a === 'heldtausch') { if (w !== spiel.heldId) { waehleHeld(w); klang.sammeln(); menue.zeigeHeld(HELDEN, w); if (spiel.buehne) spiel.buehne.held(w); } }   // the switch under the hero's name
     else if (a === 'vorschau') { klang.sammeln(); menue.zeigeHeld(HELDEN, w, true); setTimeout(() => { if (menue.seite === 'helden') menue.zurueck(); }, 260); }
-    else if (a === 'held') { waehleHeld(w); klang.sammeln(); menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId, HELDEN_BALD); setTimeout(() => { if (menue.seite === 'helden') menue.zurueck(); }, 260); }
+    else if (a === 'heldzeige') { klang.sammeln(); menue.heldBlatt(HELDEN, w); menue.zeigeHeld(HELDEN, w); if (spiel.buehne) spiel.buehne.held(w); menue.zeige('heldblatt'); }   // look at one, not chosen yet
+    else if (a === 'kraftzeig') { const t = menue.zeigKraft(w); if (spiel.buehne) spiel.buehne.kraft(t); }
+    else if (a === 'heldstory') menue.heldStory();
+    else if (a === 'held' || a === 'heldprobe') { waehleHeld(w); klang.sammeln(); menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId, HELDEN_BALD); if (a === 'heldprobe') menue.tu('training'); else { menue.vorher.length = 0; menue.zeige('haupt', false); } }
+    else if (a === 'arcade') { hauptInfo(); menue.zeige('arcade'); }
     else if (a === 'wellen') beginne('wellen');
     else if (a === 'gabe') { if (lauf.art === 'mit') platzGast.nimm(w); else platz.nimm(w); pause(false); }
     else if (a === 'platz') { if (!platzOrt) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('modus', 'platz'); location.href = u.href; return; } beginne('platz'); }
@@ -1009,15 +1016,16 @@ async function start() {
   };
 
   waehleHeld(url.get('held') ? gueltigerHeld(url.get('held'), HELDEN_ERLAUBT) : gueltigerHeld(merk.hol('held')));   // alte Speicherwerte (volta …) fallen auf Funke zurück
-  menue.heldenListe = [...HELDEN_WAEHLBAR, ...HELDEN_BALD];
+  menue.ton = () => klang.tick(); menue.heldenListe = [...HELDEN_WAEHLBAR, ...HELDEN_BALD];
   menue.neueOrden = (L) => { const o = liesOrden(); for (const n of L) o[n] = (o[n] || 0) + 1; merk.setz('orden', JSON.stringify(o)); };
   menue.lobby = spiel.lobby = new Lobby($('m-held').querySelector('.bild'), MODELLDATEN.helden || null, MODELLDATEN.patch || null);
   // in Brooklyn the hero stands in the city itself; the lobby's own little picture is only for the other maps and the end screens
-  const buehne = brooklyn ? new Menuebuehne(scene, MODELLDATEN.helden || null, { werfe: (was) => { if (was === 'puls') riss.pulse(); else if (himmel.maler) himmel.maler.blitzUhr = 0; } }) : null; spiel.buehne = buehne;
+  const buehne = brooklyn ? new Menuebuehne(scene, MODELLDATEN.helden || null, { patch: MODELLDATEN.patch || null, sonne: himmel.dir, werfe: (was) => { if (was === 'puls') riss.pulse(); else if (himmel.maler) himmel.maler.blitzUhr = 0; } }) : null; spiel.buehne = buehne;
   const buehneAn = () => !!(buehne && buehne.bereit && lauf.art === 'menue' && menue.offen);
   if (buehne) { buehne.held(spiel.heldId); let x0 = null, weit = 0; const el = $('m-held');
     el.addEventListener('pointerdown', (e) => { x0 = e.clientX; weit = 0; }); addEventListener('pointermove', (e) => { if (x0 === null) return; weit += Math.abs(e.clientX - x0); buehne.zieh(e.clientX - x0); x0 = e.clientX; }); addEventListener('pointerup', () => { x0 = null; });
-    el.addEventListener('click', (e) => { if (weit > 5) { e.stopPropagation(); e.preventDefault(); } }, true); }
+    addEventListener('wheel', (e) => { if (menue.seite === 'heldblatt') buehne.naeher(-e.deltaY * 0.0012); }, { passive: true });
+    el.addEventListener('click', (e) => { if (weit > 5 || menue.seite === 'heldblatt') { e.stopPropagation(); e.preventDefault(); } }, true); }
   menue.lobby.an(menue.seite === 'haupt');
   menue.helden(HELDEN, HELDEN_WAEHLBAR, spiel.heldId, HELDEN_BALD);
   $('lade').style.display = 'none';
@@ -1445,7 +1453,14 @@ async function start() {
       if (!darf || !k.boden || spieler.slide) { eingabe.halte(t); continue; }
       const R = brenner.rutsche();
       if (!R) { klang.leer(); continue; }
+      if (hiebLauf || blaster.laedt || schuss.schau) brichAb();
       spieler.rutsche(R); gerempelt.clear(); slideUhr = R.dauer + 0.4; spurAb.x = k.x; spurAb.z = k.z; funkeKlang.rutschen(undefined, bodenArt(k, { brooklyn, nass: wetter.nass > 0.4 }), brenner.ueberhitzt); uebung.slide = (uebung.slide || 0) + 1;
+    }
+    // Slide, Sprung, Taste gehalten: bei der Landung gleitet er mit dem Schwung weiter, ohne eine neue Ladung
+    if (spieler.gesprungen && (hiebLauf || blaster.laedt || schuss.schau)) brichAb();
+    if (spieler.slideSprung && k.boden && !spieler.slide && k.vy <= 0) {
+      spieler.slideSprung = false;
+      if (darf && eingabe.haelt('umschalt') && Math.hypot(spieler.vx, spieler.vz) > FUNKE.rutschen.weiterAb) { spieler.rutsche({ ...FUNKE.rutschen, dauer: FUNKE.rutschen.dauer * 0.6, weiter: true }); slideUhr = FUNKE.rutschen.dauer; funkeKlang.rutschen(); }
     }
     // der Slide geht mitten durch kleine Roboter und wirft sie zur Seite
     if (spieler.slide) {
@@ -1538,11 +1553,45 @@ async function start() {
   const hiebFolge = { n: 0, uhr: 0 };
   let hiebLauf = null, ladeAlt = false, ladeOffen = false;
   // Infinity (Valkyrie): the held strike throws the axe instead
-  const axtWurf = (L) => {
-    if (!(FUNKE.hieb.wurf && L.f > 0 && lauf.platz && platz.wirfAxt)) return false;
+  const valkyrieWurf = (L) => {
+    if (!(FUNKE.hieb.valkyrie && L.f > 0 && lauf.platz && platz.wirfAxt)) return false;
     const h = brenner.hieb(L.f, L.art, 0); if (!h) return true;
     kamera.getWorldDirection(_d); klang.schwung(true); platz.wirfAxt(h, kamera.position, _d); return true;
   };
+  // Die Klinge trifft einen Roboter: reißt Rüstung ab, zündet an. Liefert true, wenn die Rüstung bricht
+  const axtTrifft = (g, h, d, lh, art) => {
+    const S = gefecht.schlacht, r = Math.min(g.ruestung || 0, FUNKE.hieb.reisst); g.ruestung = (g.ruestung || 0) - r;
+    S.treffe(g, h.schaden, false, false, h.schmelz ? 5 : 2, { x: d.x / lh * h.stoss, z: d.z / lh * h.stoss, y: h.schmelz || art === 'rutsch' ? 4 : art === 'sprung' ? 5 : 2 });
+    if (h.brand) S.zuende(g, h.brand);
+    _o.set(g.k.x - d.x / lh * g.a.r * 0.7, g.k.y + g.a.h * 0.6, g.k.z - d.z / lh * g.a.r * 0.7);
+    schuss.funkenWurf(_o, { x: -d.x, y: 0.4, z: -d.z }, h.schmelz ? 34 : 18, h.brand ? FEUER : [1.0, 0.8, 0.45], 9); schuss.knall(_o, d, h.schmelz ? 1.3 : 0.7);
+    if (r > 0) schuss.platten(_o, d, 8);
+    return r > 0 && g.ruestung <= 0;
+  };
+  // Zielen + V: die Axt fliegt, trifft Roboter oder Druckflasche und kommt zurück in die Hand
+  const wurfBild = new THREE.Group(); wurfBild.visible = false; scene.add(wurfBild);
+  { const m = axtModell(); if (m) { m.rotation.x = Math.PI / 2; m.position.y = -0.35; wurfBild.add(m); } }
+  const axtWurf = () => {
+    const K = brenner.knall(), h = brenner.hieb(0, 'wurf'); if (!h) return;   // die Flasche platzt mit der Hitze, die die Klinge mitnimmt
+    kamera.getWorldDirection(_d); h.knall = K; wurf.wirf(_o.copy(kamera.position).addScaledVector(_d, 0.5), _d, h); funkeKlang.wurf();
+    uebung.axt = (uebung.axt || 0) + 1;
+  };
+  const axtFlug = (dt) => {
+    if (!wurf.unterwegs) { wurfBild.visible = false; return; }
+    const p = kamera.position, d = wurf.d, e = wurf.schritt(dt, raum, gefecht.schlacht.gegner, flaschen, { x: p.x, y: p.y - 0.4, z: p.z });
+    if (e && e.typ === 'robot') {
+      const kaputt = axtTrifft(e.g, wurf.h, d, Math.hypot(d.x, d.z) || 1, 'wurf'), tot = e.g.leben <= 0;
+      klang.blech(0.3, tot); anzeige.treffer(false, tot, kaputt ? 'bruch' : ''); if (kaputt) gefuehl.ton('bruch'); haltBild = Math.max(haltBild, FUNKE.hieb.halt);
+    } else if (e && e.typ === 'flasche') { const q = flaschen.platzt(e.f); flaschenKnallt(q.x, q.y, q.z, wurf.h.knall); }
+    else if (e && e.typ === 'wand') { klang.blech(1, false); schuss.funkenWurf(_o.set(wurf.p.x, wurf.p.y, wurf.p.z), { x: -d.x, y: 0.4 - d.y, z: -d.z }, 14, wurf.h.brand ? FEUER : [1.0, 0.8, 0.45], 7); }
+    else if (e && e.typ === 'da') { gefuehl.ton('axtgriff'); schuss.stoss(0.6); }
+    wurfBild.visible = wurf.unterwegs; if (!wurf.unterwegs) return;
+    wurfBild.position.set(wurf.p.x, wurf.p.y, wurf.p.z); wurfBild.rotation.set(0, Math.atan2(-d.x, -d.z), 0); wurfBild.rotateX(-wurf.dreh);
+    if (wurf.h.brand && wurf.zustand !== 'steckt') schuss.funkenWurf(_o.set(wurf.p.x, wurf.p.y, wurf.p.z), { x: 0, y: 0.4, z: 0 }, 1, FEUER, 1.5);
+  };
+  // Sinnvolles Unterbrechen: sitzt das Magazin, brechen Slide, Sprung, Axt und Flasche den Rest des Nachladens ab; nach dem Treffer auch das Ausschwingen
+  const brichAb = () => { schuss.ruhe(); blaster.abbrechen(); if (hiebLauf && hiebLauf.getan && hiebLauf.schlag > FUNKE.hieb.abbrechen) hiebEnde(); };
+  const hiebEnde = () => { const L = hiebLauf; hiebLauf = null; hiebFolge.n = L.art === 'seite' || L.art === 'rueck' ? hiebFolge.n + 1 : 0; hiebFolge.uhr = FUNKE.hieb.fenster; };
   const axtHieb = (L) => {
     const k = spieler.k, S = gefecht.schlacht, H = FUNKE.hieb, h = brenner.hieb(L.f, L.art, L.fall || 0);
     if (!h) return;
@@ -1550,10 +1599,11 @@ async function start() {
     const d = _d.clone(), lh = Math.hypot(d.x, d.z) || 1;
     funkeKlang.axtSchlag(h.schmelz, L.glut / FUNKE.ueberhitzen.stufen); bild.hieb({ seite: 0.5, rueck: -0.5, oben: 0.1, sprung: 0.05, rutsch: 0.7 }[L.art]);
     const tank = flaschen.nahe(k.x, k.z, h.reichweite + 0.6, d);
-    if (tank) {   // rips the valve off: the tank shoots like a rocket through the robots' line
+    if (tank && h.schmelz) { const f = tank; flaschen.platzt(f); flaschenKnallt(f.p.x, f.p.y, f.p.z, flaschenKnall(h.stufe)); }   // the melt strike blows it up on the spot
+    else if (tank) {   // rips the valve off: the tank shoots like a rocket through the robots' line
       flaschen.zuende(tank, d); klang.blech(0.8, false); klang.ansturm();
       _o.set(tank.p.x, tank.p.y, tank.p.z); schuss.funkenWurf(_o, { x: 0, y: 1, z: 0 }, 20, [0.95, 0.97, 1.0], 9);
-      anzeige.hinweis('Valve off!', 0.7); haltBild = 0.05; spieler.beben = Math.min(1.4, spieler.beben + 0.3);
+      anzeige.hinweis('Valve off!', 0.7); haltBild = Math.max(haltBild, H.halt); spieler.beben = Math.min(1.4, spieler.beben + 0.3);
     }
     let n = 0, tot = 0, weg = 0, gebrochen = false, dingHin = 0;
     for (const g of S.gegner) {
@@ -1561,12 +1611,7 @@ async function start() {
       const dx = g.k.x - k.x, dz = g.k.z - k.z, l = Math.hypot(dx, dz) - g.a.r;
       if (l > h.reichweite || (l > 0.3 && (dx * d.x + dz * d.z) / ((l + g.a.r) * lh) < Math.cos(h.kegel))) continue;
       if (n >= h.ziele) break;
-      const r = Math.min(g.ruestung || 0, H.reisst); if (r > 0) { g.ruestung -= r; weg += r; gebrochen = gebrochen || g.ruestung <= 0; }
-      S.treffe(g, h.schaden, false, false, h.schmelz ? 5 : 2, { x: d.x / lh * h.stoss, z: d.z / lh * h.stoss, y: h.schmelz || L.art === 'rutsch' ? 4 : L.art === 'sprung' ? 5 : 2 });
-      if (h.brand) S.zuende(g, h.brand);
-      _o.set(g.k.x - d.x / lh * g.a.r * 0.7, g.k.y + g.a.h * 0.6, g.k.z - d.z / lh * g.a.r * 0.7);
-      schuss.funkenWurf(_o, { x: -d.x, y: 0.4, z: -d.z }, h.schmelz ? 34 : 18, h.brand ? FEUER : [1.0, 0.8, 0.45], 9); schuss.knall(_o, d, h.schmelz ? 1.3 : 0.7);
-      if (r > 0) schuss.platten(_o, d, 8);
+      { const r = Math.min(g.ruestung || 0, H.reisst); weg += r; } gebrochen = axtTrifft(g, h, d, lh, L.art) || gebrochen;
       n++; if (g.leben <= 0) tot++;
     }
     const dinge = gefecht.dinge.liste.filter((q) => q.kasten && !q.weg && q.leben > 0 && Math.hypot(q.x - k.x, q.z - k.z) < h.reichweite + 0.8 && ((q.x - k.x) * d.x + (q.z - k.z) * d.z) > 0);
@@ -1578,7 +1623,7 @@ async function start() {
     }
     if (bruch) dingHin = bruch.hieb(k.x, k.y, k.z, spieler.gier, h.reichweite, h.schaden, h.schmelz ? L.glut / 10 : h.brand ? 0.3 : 0).length;   // doors, glass, hydrants; only a hot blade melts metal
     if (gefecht.physik) gefecht.physik.stoss(k.x + d.x / lh * 1.6, k.y + 0.7, k.z + d.z / lh * 1.6, 2, h.schmelz ? 11 : 6, h.schaden * 0.4);
-    if (n) { funkeKlang.axtTreffer({ heiss: h.brand > 0, schwer: h.schmelz || L.art === 'oben', bruch: gebrochen }); if (h.schmelz || h.brand) gefuehl.ton('schmelz'); anzeige.treffer(false, tot > 0, gebrochen ? 'bruch' : ''); if (gebrochen) gefuehl.ton('bruch'); haltBild = Math.max(haltBild, h.schmelz ? 0.09 : 0.05); }
+    if (n) { funkeKlang.axtTreffer({ heiss: h.brand > 0, schwer: h.schmelz || L.art === 'oben', bruch: gebrochen }); if (h.schmelz || h.brand) gefuehl.ton('schmelz'); anzeige.treffer(false, tot > 0, gebrochen ? 'bruch' : ''); if (gebrochen) gefuehl.ton('bruch'); haltBild = Math.max(haltBild, h.schmelz ? H.haltSchmelz : H.halt); }
     else if (dinge.length || dingHin) { klang.geblockt(); haltBild = Math.max(haltBild, 0.04); }
     spieler.beben = Math.min(1.6, spieler.beben + (h.schmelz ? 0.55 : n ? 0.3 : 0.06));
     // Feuerwelle: läuft vor ihm her
@@ -1622,7 +1667,7 @@ async function start() {
       else {
         kamera.getWorldDirection(_d); const p = kamera.position;
         flaschen.wirf({ x: p.x + _d.x * 0.7, y: p.y - 0.2, z: p.z + _d.z * 0.7 }, _d, w);
-        schuss.schlag = 0.6; funkeKlang.wurf();
+        brichAb(); schuss.schlag = 0.6; funkeKlang.wurf();
       }
     }
     for (const e of flaschen.schritt(dt, raum, S.gegner)) {
@@ -1640,8 +1685,9 @@ async function start() {
     }
     // V: the axe. A tap strikes at once, held it is drawn back and becomes the melt strike that burns up all the heat
     if (hiebFolge.uhr > 0 && !hiebLauf && (hiebFolge.uhr -= dt) <= 0) hiebFolge.n = 0;
-    if (hieb && lauf.platz && platz.axtRuf && platz.axtRuf()) { /* the thrown axe is still out: it comes back at once */ } else if (darf && hieb && !hiebLauf && brenner.hiebUhr <= 0 && !werferAn) {
-      const art = !k.boden ? 'sprung' : spieler.slide ? 'rutsch' : ['seite', 'rueck', 'oben'][hiebFolge.n % 3];
+    if (hieb && lauf.platz && platz.axtRuf && platz.axtRuf()) { /* the thrown axe is still out: it comes back at once */ } else if (darf && hieb && !hiebLauf && brenner.hiebUhr <= 0 && !werferAn && !wurf.unterwegs) {
+      brichAb();
+      const art = zielt && !(lauf.platz && FUNKE.hieb.valkyrie) ? 'wurf' : !k.boden ? 'sprung' : spieler.slide ? 'rutsch' : ['seite', 'rueck', 'oben'][hiebFolge.n % 3];
       hiebLauf = { t: 0, schlag: 0, f: 0, getan: false, art, erst: hiebFolge.n === 0, glut: brenner.weiss ? 10 : brenner.stufen, hoch: k.y }; gefuehl.ton('axtgriff');
     }
     spieler.neigung = spieler.beugung = 0;
@@ -1652,7 +1698,8 @@ async function start() {
         if (L.art === 'sprung') {   // aus der Luft: er reißt die Axt hoch und kracht mit ihr herunter
           if (L.t > 0.16) k.vy = Math.min(k.vy, -13);
           if (k.boden || L.t > 1.4) { L.fall = Math.max(0, L.hoch - k.y); L.schlag = 0.06; if (gehalten && L.t > H.halten) L.f = 1; }
-        } else if (gehalten) {
+        } else if (L.art === 'wurf') { if (L.t > 0.13) L.schlag = 1e-6; }
+        else if (gehalten) {
           const f = Math.min(1, Math.max(0, (L.t - H.halten) / H.voll));
           if (f > 0) L.art = spieler.slide ? 'rutsch' : 'oben';
           if (f > 0 && L.glut > 1 && Math.random() < 0.5) { _r.set(1, 0, 0).applyQuaternion(kamera.quaternion); kamera.getWorldDirection(_d); _o.copy(kamera.position).addScaledVector(_d, 0.7).addScaledVector(_r, 0.3); schuss.funkenWurf(_o, { x: 0, y: 1, z: 0 }, 2, FEUER, 2); }
@@ -1662,12 +1709,13 @@ async function start() {
       }
       if (L.schlag) {
         L.schlag += dt;
-        if (!L.getan && L.schlag > 0.07) { L.getan = true; if (!axtWurf(L)) axtHieb(L); }
+        if (!L.getan && L.schlag > 0.07) { L.getan = true; if (L.art === 'wurf') axtWurf(); else if (!valkyrieWurf(L)) axtHieb(L); }
         const p = Math.sin(Math.min(1, L.schlag / 0.3) * Math.PI), st = L.f > 0 || L.art === 'sprung' ? 1.6 : 1;
         if (L.art === 'seite' || L.art === 'rutsch') spieler.neigung = 0.045 * p; else if (L.art === 'rueck') spieler.neigung = -0.045 * p; else spieler.beugung = 0.05 * p * st;
-        if (L.schlag > 0.34) { hiebLauf = null; hiebFolge.n = L.art === 'seite' || L.art === 'rueck' ? hiebFolge.n + 1 : 0; hiebFolge.uhr = H.fenster; }
+        if (L.schlag > 0.34 || (L.getan && L.schlag > H.abbrechen && eingabe.feuer && darf)) hiebEnde();
       }
     }
+    axtFlug(dt);
     if (eingabe.war('schau') && darf && !hiebLauf && !blaster.laedt && !eingabe.feuer) schuss.inspiziere();
     // Hitze hört man: das Zischen wächst mit, die heiße Klinge knackt
     klang._dauer('hitzeZisch', 3000 + brenner.stufen * 260, 1.1, 0.012 * Math.max(0, brenner.stufen - 2.5), brenner.stufen > 2.6 && !brenner.weiss && darf, 'bandpass', 0.15);
@@ -1736,7 +1784,7 @@ async function start() {
     himmel.setzeRiss(riss.feld, rissKraft); if (himmel.maler && himmel.maler.wolken.visible) { himmel.maler.schritt(dt, bild.blitze); riss.blitz = himmel.maler.u.uBlitz.value; }
     if (brooklyn) { if (himmel.maler && !himmelsleben) himmelsleben = new Himmelsleben(scene, { luft: himmel.maler.u.uLuft.value[3], riss: riss.dir }); if (himmelsleben) himmelsleben.schritt(dt, himmel.maler.wolken.visible, rissKraft); } bild.wirkung.ferne = rissKraft > 0 ? 1 : 0;
     { const v = _blick.copy(riss.dir).transformDirection(kamera.matrixWorldInverse); RISSLICHT.x = v.x; RISSLICHT.y = v.y; RISSLICHT.z = v.z; RISSLICHT.w = rissKraft * (0.16 + 0.9 * Math.sin(rissPuls.value * Math.PI)); }
-    if (buehne && !regie.an) { const an = buehneAn(); if (an !== buehne.an) { document.body.classList.toggle('buehne', an); menue.lobby.an(!an && ['haupt', 'helden', 'ende', 'sieg'].includes(menue.seite)); } buehne.zeige(an, menue.seite); buehne.schritt(dt); bild.wirkung.weich = an ? buehne.cam.scharf : 0; bild.wirkung.schaerfe = buehne.weit || 3; riss.neige(an ? 25 : 33, dt); }
+    if (buehne && !regie.an) { const an = buehneAn(); if (an !== buehne.an) { document.body.classList.toggle('buehne', an); menue.lobby.an(!an && ['haupt', 'heldblatt', 'ende', 'sieg'].includes(menue.seite)); } buehne.zeige(an, menue.seite); buehne.schritt(dt); bild.wirkung.weich = an ? buehne.cam.scharf : 0; bild.wirkung.schaerfe = buehne.weit || 3; const [az, el] = an ? buehne.S.riss : [172, 33]; riss.neige(el, az); bild.andere = buehne.szene; if (an && !bild.andere) buehne.schatten.schritt(bild.r, buehne.figur, buehne.S.fuss[1], himmel.dir); if (bild.andere) { bild.wirkung.sonne.stark = 0; bild.wirkung.ferne = 0; } } else bild.andere = null;
     riss.stark = rissKraft; if (riss.schritt(dt, kamera) && !imMenue && !lauf.pause) klang.donner(false);   // a surge: a deep rumble
   };
   // the world without the game's rules: what a scene that holds the game shows (szenenregie.js calls it once a frame)
@@ -1885,7 +1933,7 @@ async function start() {
     else if (hiebLauf && istFunke) {
       const L = hiebLauf; duell = null;
       schuss.axtGlut(Math.round((L.getan && L.f > 0 && !brenner.weiss ? L.glut * Math.max(0, 1 - (L.schlag - 0.07) * 6) : L.glut) * 4) / 40);
-      schuss.axtHieb(L.art, L.t, L.schlag, L.f, L.erst);
+      schuss.axtHieb(L.art === 'wurf' ? 'oben' : L.art, L.t, L.schlag, L.f, L.erst); if (wurf.unterwegs) schuss.axt.visible = false;
     }
     else { duell = null; schuss.axtStellung(false); if (ohneWaffe) schuss.gelenk.visible = false; }
     if (blaster.laedt && !lud) { if (istFunke) funkeKlang.nachladen(blaster.dauer); else klang.nachladen(); }
