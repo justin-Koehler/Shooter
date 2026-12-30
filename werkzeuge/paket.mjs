@@ -10,6 +10,7 @@ import zlib from 'node:zlib';
 import crypto from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { figurfilter } from '../quelle/figurfilter.js';
 import { fileURLToPath } from 'node:url';
 const lauf = promisify(execFile);
 const wurzel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -25,7 +26,7 @@ await Promise.all(Array.from({ length: Math.min(4, os.cpus().length) }, async ()
     daten[n] = fs.readFileSync(ziel);
   }
 }));
-for (const f of fs.readdirSync(path.join(wurzel, 'modelle')).filter((q) => q.endsWith('.fig'))) { daten[f.slice(0, -4)] = fs.readFileSync(path.join(wurzel, 'modelle', f)); namen.push(f.slice(0, -4)); }   // the enemies: packed already
+for (const f of fs.readdirSync(path.join(wurzel, 'modelle')).filter((q) => q.endsWith('.fig'))) { daten[f.slice(0, -4)] = Buffer.from(figurfilter(new Uint8Array(fs.readFileSync(path.join(wurzel, 'modelle', f))), true)); namen.push(f.slice(0, -4)); }   // the enemies: packed already
 fs.rmSync(tmp, { recursive: true });
 
 const auf4 = (n) => (n + 3) & ~3;

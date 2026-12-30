@@ -33,7 +33,7 @@ import { PHASEN } from './malerhimmel.js';
 import { Himmelsleben } from './himmelsleben.js';
 import { menueKlang } from './menueklang.js';
 import { FractureKlang } from './fractureklang.js';
-import { ANOMALIEN } from './brooklynplan.js';
+import { ANOMALIEN, setzeGross } from './brooklynplan.js';
 import { Himmelsriss, aetherAdern, rissPuls } from './goldriss.js';
 import { Bild } from './bild.js';
 import { Eingabe, STANDARD, tausche, ladeBelegung, tastenName } from './eingabe.js';
@@ -210,6 +210,7 @@ async function start() {
   // Lighthaven is the city of the game (player's choice, 9 December). The old grid city only opens with ?stadt=alt.
   const nurMenue = !['stadt', 'auto', 'modus', 'seite', 'beitreten'].some((k) => url.get(k));   // plain start: the menu stands in Brooklyn, a mode of the other city loads it
   const brooklyn = url.get('stadt') === 'brooklyn' || nurMenue, lichthafen = !brooklyn && url.get('stadt') !== 'alt';   // Brooklyn: the new hand-made block (Report.md, section 4)
+  if (brooklyn && url.get('karte') === 'gross') setzeGross();   // the whole city (stadtplan.js) round the hand-made block
   const platzOrt = lichthafen || brooklyn;   // a map with a start and an open space: plaza waves, Infinity and the AEGIS trial run there
   // Story-Gebäude: wache9.glb und jede modelle/bau_<ort>.glb (Wurzelobjekt heißt wie der Ort in lichtgrau.js)
   const bauten = mWache9 && mWache9.wache9 ? { wache9: flach(mWache9.wache9) } : {};
@@ -964,7 +965,7 @@ async function start() {
     else if (a === 'inf') { if (!infinity.antwort(w)) pause(false); }
     else if (a === 'training') { if (!brooklyn) { zurStrasse(); return; } beginne('training'); }
     else if (a === 'aegis' || a === 'patrouille') { if (!platzOrt) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('modus', a); location.href = u.href; return; } beginne(a); }
-    else if (a === 'frei') beginne('frei');
+    else if (a === 'frei') { if (brooklyn && url.get('karte') !== 'gross') { const u = new URL(location.href); u.search = ''; for (const [k, v] of [['stadt', 'brooklyn'], ['karte', 'gross'], ['modus', 'frei']]) u.searchParams.set(k, v); location.href = u.href; return; } beginne('frei'); }   // free roam: the whole city
     else if (a === 'zusammen') { if (!lichthafen) { const u = new URL(location.href); u.searchParams.set('stadt', 'lichthafen'); u.searchParams.set('seite', 'zusammen'); location.href = u.href; return; } koop.zeige(); }
     else if (a === 'wirt') koop.oeffne();
     else if (a === 'beitreten') koop.tritt($('z-eingabe').value);
