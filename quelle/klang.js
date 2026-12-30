@@ -321,9 +321,10 @@ export class Klang {
     if (!this[name]) {
       const c = this.ctx, q = c.createBufferSource(); q.buffer = this.rauschen; q.loop = true;
       const f = c.createBiquadFilter(); f.type = art; f.frequency.value = freq; f.Q.value = guete;
-      const g = c.createGain(); g.gain.value = 0; q.connect(f); f.connect(g); g.connect(this.fx); q.start();
+      const g = c.createGain(); g.gain.value = 0; g.filter = f; q.connect(f); f.connect(g); g.connect(this.fx); q.start();
       this[name] = g;
     }
+    this[name].filter.frequency.setTargetAtTime(freq, this.ctx.currentTime, zeit);   // the hiss of the heat climbs
     this[name].gain.setTargetAtTime(an ? laut : 0, this.ctx.currentTime, zeit);
   }
   // --- Superkraft
@@ -365,6 +366,15 @@ export class Klang {
     } else if (boden === 'nass') {   // a splash and droplets
       this._ton('sine', 130 * v, 70, 0.06, l * 0.45, o); this._stoss(0.12, 2300 * v, l * 0.8, 'bandpass', 0.8, { ziel: k, an: 0.008 });
       this._stoss(0.1, 4500, l * 0.5, 'highpass', 0, { ziel: k, puffer: this.knister, bei: 0.02 });
+    } else if (boden === 'metall') { // steel deck, car roof: a short ringing plate
+      this._ton('sine', 160 * v, 80, 0.06, l * 0.6, o); this._metall([520 * v, 870 * v, 1390 * v], 0.16, l * 0.34, o);
+      this._stoss(0.02, 2400 * v, l * 0.45, 'bandpass', 3, zeh);
+    } else if (boden === 'laub') {   // dry leaves: two rustles and crackle
+      this._ton('sine', 120 * v, 70, 0.05, l * 0.4, o); this._stoss(0.13, 3600 * v, l * 0.55, 'bandpass', 0.7, { ziel: k, an: 0.012 });
+      this._stoss(0.14, 3000, l * 0.9, 'highpass', 0, { ziel: k, puffer: this.knister, bei: 0.02 });
+    } else if (boden === 'asphalt') { // softer, lower, hardly any grit
+      this._ton('sine', 120 * v, 58, 0.055, l * 0.85, o); this._stoss(0.035, 950 * v, l * 0.65, 'lowpass', 0, o);
+      this._stoss(0.04, 2000 * v, l * 0.25, 'bandpass', 1, zeh);
     } else {                         // stone: dull heel, gritty scuff
       this._ton('sine', 140 * v, 65, 0.05, l * 0.75, o); this._stoss(0.03, 1600 * v, l * 0.6, 'lowpass', 0, o);
       this._stoss(0.05, 2600 * v, l * 0.45, 'bandpass', 1.2, zeh); this._stoss(0.03, 5200, l * 0.15, 'highpass', 0, zeh);
