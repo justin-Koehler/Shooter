@@ -13,6 +13,11 @@ import { Laub, baum, laubBild, bodenBlaetter } from './brooklyngruen.js';
 import { baueAtlas, baueUnfall, baueZeichen } from './brooklynzeichen.js';
 import { baueRiss, Bewegt, Dunst } from './brooklynriss.js';
 import { baueSzenen } from './brooklynszenen.js';
+import { baueVorplatz } from './brooklynvorplatz.js';
+import { baueGehweg } from './brooklyngehweg.js';
+import { baueStahl } from './brooklynstahl.js';
+import { baueLaden } from './brooklynladen.js';
+import { baueAnomalie } from './brooklynanomalie.js';
 import { bauePlakate } from './brooklynplakate.js';
 import { bilderNetz } from './brooklynbilder.js';
 import { sonnenbaender, festerSchatten, Bodenschatten } from './brooklynlicht.js';
@@ -80,9 +85,11 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
   }
   baueHochbahn(zelle); baueRest(zelle, schilder, glas, bilder); baueFuelle(zelle, schilder, gruen, bilder); baueGeschichten(zelle);
   for (const [typ, x, z, a] of AUTOS_B) if (SEDAN[typ]) zelle(x, z).in(x, 0, z, a, (f) => limousine(f, x > 0 && typ === 'limo' ? '#a8352b' : SEDAN[typ], typ === 'taxi'));
-  const bewegt = new Bewegt(), dunst = new Dunst(); welt.add(baueRiss(zelle, bewegt, dunst)); baueSzenen(zelle, bewegt, dunst); welt.add(bewegt.netz(), dunst.netz());   // the rift's pull and the small scenes
+  const bewegt = new Bewegt(), dunst = new Dunst(); welt.add(baueRiss(zelle, bewegt, dunst)); baueSzenen(zelle, bewegt, dunst);   // the rift's pull and the small scenes
   const stoff = bauStoff(), zug = baueUnfall(zelle, stoff), zeichen = baueZeichen(zelle, stoff); baueAtlas(zelle, bilder); bauePlakate(zelle, bilder);
+  { const ort = { zelle, schilder, bilder, glas, bewegt, dunst, welt, stoff }; baueVorplatz(ort); baueGehweg(ort); baueStahl(ort); baueLaden(ort); baueAnomalie(ort); }
   for (const [k, f] of zellen) { if (!f.i.length) continue; const me = new THREE.Mesh(f.geometrie(), stoff); me.name = 'b_bau_' + k; me.castShadow = me.receiveShadow = true; me.matrixAutoUpdate = false; welt.add(ferne.nimm(me)); }
+  welt.add(bewegt.netz(), dunst.netz());
   welt.add(grund(), kontakt(P.kaesten), schilderNetz(schilder), bilderNetz(bilder), kulisse());
   { const g = new THREE.Mesh(glas.geometrie(), new THREE.MeshStandardMaterial({ color: '#bcd6dc', roughness: 0.05, metalness: 0.6, transparent: true, opacity: 0.2, depthWrite: false })); g.name = 'b_glas'; welt.add(g); }
   { const w = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400).rotateX(-Math.PI / 2).translate(1257.4, -2.6, -300), new THREE.MeshStandardMaterial({ color: '#1f8fb0', roughness: 0.16, metalness: 0.1 })), n = new THREE.Mesh(new THREE.PlaneGeometry(1600, 900).rotateX(-Math.PI / 2).translate(-300, -2.65, -720), w.material); w.name = 'b_wasser'; n.name = 'b_wasser2'; welt.add(w, n); const q = new THREE.Mesh(new THREE.PlaneGeometry(520, 3).translate(0, -1.4, 0).rotateY(Math.PI / 2).translate(57.4, 0, 0), new THREE.MeshStandardMaterial({ color: '#8f887a', roughness: 0.9 })); q.name = 'b_kai'; welt.add(q); }
