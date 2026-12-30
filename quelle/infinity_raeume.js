@@ -1,11 +1,9 @@
 // FRACTURE: the rooms that bring their own rules (infinityspiel.js runs the simple ones). Each: start(L, M, pl), schritt(L, M, pl, dt,
 // alive), text(M, pl, alive) for the HUD, optional weg(L, M). L: InfinityLauf, M: the room's state. A room ends with L._geschafft().
 import { zugRaum } from './infinity_zug.js';
-import { PORTALE } from './infinity.js';
 
 const ROT = [1.4, 0.3, 0.15], GELB = [1, 0.75, 0.2], TUERKIS = [0.2, 1, 0.9], s = (x) => Math.max(0, Math.ceil(x));
 const weit = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-const tor = (q, art, name, text) => ({ ...q, farbe: PORTALE.blau.farbe, zeilen: [art, name, text] });
 // late or lost: the run goes on, the reward is plain
 const verpasst = (L, titel) => { L.P.lohn.misslungen = true; L.A.banner(titel, 'Only a plain card this time', 2.6, 'rot'); L._abschalten(); };
 
@@ -56,25 +54,25 @@ export const RAUM = {
     },
     text: (M, pl, n) => (M.ab ? `${n} robots left` : 'Bring the runner down'),
   },
-  // from rift to rift while the ground behind you falls away
+  // from one safe spot to the next while the ground behind you falls away
   flucht: {
     start(L, M) { M.n = 0; M.alle = 5 + Math.min(4, Math.floor(L.P.welle / 6)); M.zuSpaet = 0; M.brennt = 0; M.ruhig = 0; RAUM.flucht._tor(L, M); L.K.warnung(0); },
     _tor(L, M) {
       const k = L.d.spieler.k; let b = null, bw = 1e9;
       for (let i = 0; i < 8; i++) { const q = L._ort(2, 32), w = Math.abs(weit(q, k) - 27); if (w < bw) { bw = w; b = q; } }
-      M.x = b.x; M.z = b.z; M.von = { x: k.x, z: k.z }; M.frist = weit(b, k) / 5 + 4.5; M.ganz = M.frist; L.d.marke([b.x, b.z]); L.d.bild.portale([tor(b, `Rift ${M.n + 1} / ${M.alle}`, 'RUN', 'Do not look back')]);
+      M.x = b.x; M.z = b.z; M.von = { x: k.x, z: k.z }; M.frist = weit(b, k) / 5 + 4.5; M.ganz = M.frist; L.d.marke([b.x, b.z]);
       if (M.n) for (let i = 0; i < 2; i++) { const w = i * 2 - 1; L.neu('trooper', b.x + w * 3, b.z + 3); }
     },
     schritt(L, M, pl, dt) {
       const k = L.d.spieler.k, d = L.d; if (!M.offen) { if (!d.gefecht.lebend()) L._geschafft(); return; }
       M.frist -= dt;
-      if ((L.P.markeUhr -= dt) <= 0) { L.P.markeUhr = 0.35; const f = 1 - Math.max(0, M.frist) / M.ganz; d.bild.gefahr(M.von.x, M.von.z, 3 + f * weit(M, M.von) * 0.9, 0.4, 0xff3b20); }
-      if (M.frist <= 0) { if ((M.brennt -= dt) <= 0) { M.brennt = 0.5; d.schade(6, M.von.x, M.von.z); d.knallBild(k.x + (Math.random() - 0.5) * 8, k.z + (Math.random() - 0.5) * 8, 3); } M.spaet = true; if ((M.zuSpaet += dt) > 12) { M.offen = false; d.bild.portale([]); verpasst(L, 'Pulled out at the last second'); return; } }
+      if ((L.P.markeUhr -= dt) <= 0) { L.P.markeUhr = 0.35; d.zone(M.x, M.z, 2, [0.4, 1.2, 0.7], 0.8); const f = 1 - Math.max(0, M.frist) / M.ganz; d.bild.gefahr(M.von.x, M.von.z, 3 + f * weit(M, M.von) * 0.9, 0.4, 0xff3b20); }
+      if (M.frist <= 0) { if ((M.brennt -= dt) <= 0) { M.brennt = 0.5; d.schade(6, M.von.x, M.von.z); d.knallBild(k.x + (Math.random() - 0.5) * 8, k.z + (Math.random() - 0.5) * 8, 3); } M.spaet = true; if ((M.zuSpaet += dt) > 12) { M.offen = false; verpasst(L, 'Pulled out at the last second'); return; } }
       if (weit(M, k) < 2 && k.y < 4) {
-        L.K.marker(true); L.H(8); if (++M.n >= M.alle) { M.offen = false; M.frist = 0; if (M.spaet) L.P.lohn.misslungen = true; else L._scherben(12); d.bild.portale([]); L._fertig('You made it', M.spaet ? 'Singed, but alive' : 'Not a scratch from the collapse'); L._abschalten(); } else RAUM.flucht._tor(L, M);
+        L.K.marker(true); L.H(8); if (++M.n >= M.alle) { M.offen = false; M.frist = 0; if (M.spaet) L.P.lohn.misslungen = true; else L._scherben(12); L._fertig('You made it', M.spaet ? 'Singed, but alive' : 'Not a scratch from the collapse'); L._abschalten(); } else RAUM.flucht._tor(L, M);
       }
     },
-    text: (M) => (M.offen ? `Rift ${Math.min(M.n + 1, M.alle)} / ${M.alle}${M.frist <= 0 ? ' · the ground is gone!' : ''}` : 'Out!'),
+    text: (M) => (M.offen ? `Safe spot ${Math.min(M.n + 1, M.alle)} / ${M.alle}${M.frist <= 0 ? ' · the ground is gone!' : ''}` : 'Out!'),
   },
   kopfgeld: {
     start(L, M, pl) {
@@ -148,20 +146,3 @@ export const RAUM = {
     text: (M, pl, n) => `${REGELN[M.regel].name} · ${n} robots left`,
   },
 };
-
-// Places a body can walk to from k (grid of 1.5 m, it may drop down but not jump), with room for a portal around them
-export function erreichbar(raum, k, extra = null, weit = 20) {
-  const S = 1.5, start = { x: k.x, y: k.y, z: k.z, i: 0, j: 0 }, war = new Set(['0,0']), L = [start], aus = [], R4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-  const geh = (q, dx, dz) => { const b = { x: q.x, y: q.y + 0.02, z: q.z, vy: 0, r: 0.4, h: 1.8, boden: true }; for (let n = 0; n < 3; n++) raum.bewege(b, dx / 3, dz / 3, 0.1, extra); return b; };
-  for (let n = 0; n < L.length && n < 700; n++) {
-    const q = L[n]; let frei = 0;
-    for (const [i, j] of R4) {
-      const b = geh(q, i * S, j * S); if (Math.hypot(b.x - q.x - i * S, b.z - q.z - j * S) > 0.3) continue;
-      if (Math.abs(b.y - q.y) < 0.3) frei++;
-      const w = `${q.i + i},${q.j + j}`; if (war.has(w) || Math.hypot(b.x - k.x, b.z - k.z) > weit) continue;
-      war.add(w); L.push({ x: b.x, y: b.y, z: b.z, i: q.i + i, j: q.j + j });
-    }
-    if (frei === 4) aus.push(q);
-  }
-  return aus;
-}

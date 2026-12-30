@@ -1,8 +1,8 @@
-// Infinity for two (online). One machine runs the world (the host): rooms, robots, bosses, portals. The other one (the guest) sees
+// Infinity for two (online). One machine runs the world (the host): rooms, robots, bosses. The other one (the guest) sees
 // its robots as pictures (koop.js) and keeps a run of its own beside it: same seed, same ways, its own hero, cards and points.
 // Everything the two halves tell each other goes through here as 'in' messages { t: 'in', k: kind, … }.
 //   ls level starts · ob/ow thing of the room appears/is gone · ot a hit on it · st place of the quiet room · rf done with the quiet
-//   room · lg level cleared · be card chosen, ready · as extract? · to portals · tw/tg through portal i · ef a picture or sound of the
+//   room · lg level cleared · be card chosen, ready · as extract? · ef a picture or sound of the
 //   host's room · bz blow on the ground · wa wall · bs boss · hd display · bo bomb · al alarm · fw fire on the ground
 // No knowledge of the network here: d.sende(m) sends, nachricht(m) takes. d.partner() → { x, y, z, tot, liegt, pause } or null.
 import { karte } from './infinity_karten.js';
@@ -13,7 +13,7 @@ export const KOOP = {
   ohne: ['zug', 'parkour', 'flucht', 'duell', 'anomalie'],   // rooms built around a single player
 };
 const TEILT_A = ['banner', 'hinweis', 'ziel'], TEILT_K = ['warnung', 'superkraft', 'marker', 'funk'];
-const TEILT_D = ['zone', 'knallBild', 'bossMusik', 'marke'], TEILT_B = ['gefahr', 'portale'];
+const TEILT_D = ['zone', 'knallBild', 'bossMusik', 'marke'], TEILT_B = ['gefahr'];
 const DINGE = ['sendemast', 'generator', 'magnet'];
 const hyp = Math.hypot, r2 = (v) => Math.round(v * 100) / 100;
 
@@ -118,12 +118,9 @@ export class InfinityKoop {
     const L = this.L, P = L.P, R = P.regeln;
     if (P.laeuft || P.wahl > 0) return false;
     if (R.phase === 'ausstieg') return this.wahl !== null;
-    if (!(R.phase === 'ruhe' || (R.phase === 'weg' && !P.tore))) return false;
+    if (R.phase !== 'ruhe') return false;
     if (this.bereit !== P.welle) { this.bereit = P.welle; this.wahl = this.partnerWahl = null; this.sende('be', { e: P.welle }); }
-    if (this.gast) {
-      const T = this.offeneTore; if (R.phase === 'weg' && T && T.e === P.welle) { P.tore = T.L; this.offeneTore = null; this.roh.bild.portale(P.tore); L.K.superkraft(); return false; }
-      P.pause = 1e9; return true;
-    }
+    if (this.gast) { P.pause = 1e9; return true; }
     if (!this.da() || this.partnerBereit >= P.welle) { if (this.zeigt) { this.zeigt = ''; this.roh.anzeige.ziel(''); } return false; }
     P.pause = Math.max(P.pause, 2.5); return true;
   }
@@ -143,10 +140,10 @@ export class InfinityKoop {
     if (this.hoch) { this.hoch = this.liegt = false; return false; }
     if (P.gespeichert) return true;
     if (!this.liegt) {
-      if (!p || p.liegt) return null;
+      if (!p || p.liegt || this.aus) { if (p) this.sende('au'); return null; }   // both are down: over, for the other one too
       this.liegt = true; this.hilfeUhr = 0; this.L.A.banner('YOU ARE DOWN', 'Your partner can help you up', 3, 'rot'); return true;
     }
-    return !p || (p.liegt && !this.hoch) ? null : true;
+    return !p || this.aus || (p.liegt && !this.hoch) ? null : true;
   }
   _hilfe(dt) {
     const p = this.partner(), k = this.roh.spieler.k, H = KOOP.hilfe;
@@ -201,14 +198,14 @@ export class InfinityKoop {
 }
 
 const gemeinsam = {
+  au() { this.aus = true; },
   as(m, L, P) { if (m.e !== P.welle) return; this.partnerWahl = !!m.raus; L.ausstieg(); },
 };
 const WIRT = {
   ...gemeinsam,
-  be(m, L, P) { this.partnerBereit = m.e; if (P.tore && m.e === P.welle) this.sende('to', { e: m.e, L: P.tore }); },
+  be(m) { this.partnerBereit = m.e; },
   rf(m) { this.partnerRuhig = m.e; },
   ot(m) { if (this.dinge.has(m.id) && m.s > 0) this.roh.gefecht.dinge.treffe(m.id, Math.min(+m.s, 5000), m.art || ''); },
-  tw(m, L, P) { if (P.tore && m.e === P.welle) L._durch(m.i); },
   al() { this.alarm(); },
 };
 const GAST = {
@@ -216,7 +213,7 @@ const GAST = {
   ls(m, L, P) {
     const R = P.regeln; if (m.e <= P.welle && P.laeuft) return;
     if (P.laeuft) L._raumWeg();
-    R.phase = 'ruhe'; R.ebene = P.welle = m.e - 1; P.laeuft = false; P.wahl = 0; P.tore = null; P.stand = null; this.offeneTore = null; this.roh.bild.portale([]); this.leere(); L._start();
+    R.phase = 'ruhe'; R.ebene = P.welle = m.e - 1; P.laeuft = false; P.wahl = 0; P.stand = null; this.leere(); L._start();
   },
   ob(m) {
     const G = this.roh.gefecht, art = String(m.typ); if (this.dinge.has(m.id) || !(DINGE.includes(art) || art === 'aether')) return;
@@ -225,8 +222,6 @@ const GAST = {
   ow(m) { const o = this.dinge.get(m.id); if (!o) return; this.dinge.delete(m.id); const x = this.roh.gefecht.dinge.alle.get(o.id); this.L._dingWeg(o.id); if (m.b && x) this.roh.knallBild(x.x, x.z, 4); },
   st(m, L, P) { const M = P.raum; if (!M || M.zu || !P.plan.ruhig) return; M.x = +m.x; M.z = +m.z; this.roh.bild.station(P.plan.aufgabe, M.x, M.z); this.roh.marke([M.x, M.z]); },
   lg(m, L, P) { if (m.e !== P.welle || !P.laeuft) return; this.erlaubt = m.e; P.lohn = m.lohn || {}; P.stand = null; L._geschafft(); },
-  to(m, L, P) { if (Array.isArray(m.L)) this.offeneTore = { e: m.e, L: m.L }; },
-  tg(m, L, P) { if (m.e !== P.welle) return; if (!P.tore) { P.tore = (this.offeneTore && this.offeneTore.L) || []; } L._durch(m.i, true); },
   ef(m, L) {
     const f = String(m.f), a = Array.isArray(m.a) ? m.a : [], d = this.roh, n = f.slice(2);
     if (f.startsWith('a_') && TEILT_A.includes(n)) { if (n === 'ziel') this.zielText = a[0]; d.anzeige[n](...a); }

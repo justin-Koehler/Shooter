@@ -7,7 +7,7 @@ import { sammlerSpruch, wuerfelPreis, mische, KARTEN_AUS_GRAB, REINIGEN, VERBESS
 import { zufall } from './zufall.js';
 
 const ICH = 'ich', S_ = '◆', AUTOMAT = 50;
-const zurueck = { id: 'zurueck', name: 'Back', text: 'What else do you have?', haupt: true }, fort = { id: 'fort', name: 'Leave', text: 'Back to the portals', haupt: true };
+const zurueck = { id: 'zurueck', name: 'Back', text: 'What else do you have?', haupt: true }, fort = { id: 'fort', name: 'Leave', text: 'On to the next level', haupt: true };
 const kbild = (L, k, mehr = {}) => ({ id: k.id, name: k.name, text: k.text, ...L._kartenBild(k), ...mehr });
 
 function haendler(L) {

@@ -682,7 +682,7 @@ async function start() {
       $('z-link').textContent = zeigCode ? koop.adresse(netz.code) : '';
       if (netz.zustand === 'fehler') koop.status(koop.fehlerText + ' – try again in a moment.');
       else if (!an) koop.status('One of you hosts, the other one joins with the code. Everybody picks their own hero.');
-      $('z-start').style.display = netz.offen && netz.rolle === 'wirt' ? '' : 'none'; $('z-held').textContent = `You: ${HELDEN[spiel.heldId].name}${netz.offen && koop.partner ? ` · Partner: ${(HELDEN[koop.partner.held] || HELDEN.funke).name}` : ''}`;
+      $('z-start').style.display = netz.offen && netz.rolle === 'wirt' ? '' : 'none'; $('z-wirt').style.display = netz.offen ? 'none' : ''; $('z-held').textContent = `You: ${HELDEN[spiel.heldId].name}${netz.offen && koop.partner ? ` · Partner: ${(HELDEN[koop.partner.held] || HELDEN.funke).name}` : ''}`;
       menue.zeige('zusammen');
     },
     oeffne: () => {
@@ -839,7 +839,7 @@ async function start() {
       lockdown: ld ? 'Continue from the last checkpoint' : 'Break the door, drink the fire, get everyone out', gesichert: !!ld,
       kampagne: st === 0 ? `${KAPITEL.length > 1 ? KAPITEL.length + ' chapters' : 'Chapter 1 · ' + KAPITEL[0]}, ${MISSIONEN.length} missions: Funke against the Steel Legion` : st >= MISSIONEN.length ? 'Completed – replay missions' : `Continue with mission ${st + 1}: ${MISSIONEN[st].titel}`,
       wellen: bw ? `Best: wave ${bw} · ${bp.toLocaleString('en-US')} points` : 'Hold the city as long as you can',
-      infinity: (() => { const r = liesInfinity(rekordMerk.hol(INFINITY_SPEICHER)); return r.ebene ? `Best: level ${r.ebene} · ${r.punkte.toLocaleString('en-US')} points` : 'Choose your portals, build something absurd, get out in time'; })(),
+      infinity: (() => { const r = liesInfinity(rekordMerk.hol(INFINITY_SPEICHER)); return r.ebene ? `Best: level ${r.ebene} · ${r.punkte.toLocaleString('en-US')} points` : 'Draw your cards, build something absurd, get out in time'; })(),
       platz: (() => { const w = parseInt(rekordMerk.hol('platzRekord') || '0', 10) || 0, p = parseInt(rekordMerk.hol('platzPunkte') || '0', 10) || 0; return w ? `Best: wave ${w}${p ? ` · ${p.toLocaleString('en-US')} points` : ''}` : 'Wave after wave, each one harder'; })(),
     });
   };
@@ -907,7 +907,7 @@ async function start() {
       else if (online) { infinity.kp.dabei = true; gefecht.fernRegel = (g, w) => infinity.P.wunder.fernTreffer(g, w, koop.beiMir()); }
       verkehr.raeumen = true;
       setzeZeit(url.get('zeit') || ZEIT0);
-      anzeige.ziel(art === 'infinity' ? 'Win the room, take a card, choose a portal. The way out opens after every tenth level.' : 'Plaza waves – use the cover and the high point. Every wave is harder.');
+      anzeige.ziel(art === 'infinity' ? 'Win the room, take a card, go on. The way out opens after every tenth level.' : 'Plaza waves – use the cover and the high point. Every wave is harder.');
     } else if (art === 'aegis' || art === 'patrouille') {
       // the new enemies one after another, on the plaza with its cover
       if (!startOrt()) spieler.setzeOrt(0, 10, 0);
