@@ -2,7 +2,7 @@
 // and high above the street the torn train and pieces of houses round the golden rift.
 import * as THREE from 'three';
 import { F, S, Form, lcg } from './brooklynform.js';
-import { BORD, BUS_B, AEGIS_B, ANOMALIEN, RAEDER_B, TUETEN_B, KABEL_B, mitte } from './brooklynplan.js';
+import { BORD, BUS_B, AEGIS_B, ANOMALIEN, RAEDER_B, TUETEN_B, mitte } from './brooklynplan.js';
 import { limousine } from './brooklynplatz.js';
 import { flaechenrisse } from './goldriss.js';
 
@@ -40,8 +40,6 @@ export function baueGeschichten(zelle) {
   for (const [x, z, a] of AEGIS_B) zelle(x, z).in(x, Math.abs(x - mitte(z)) < 6 || (z < -34 && z > -46) ? 0 : BORD, z, -a, aegis);
   RAEDER_B.forEach(([x, z, a], i) => zelle(x, z).mit(dreh(x, BORD + 0.06, z, a, Math.PI / 2 - 0.12), (f) => fahrrad(f, ['#c8452c', '#22a8a0', '#d9a21f'][i % 3])));
   for (const [x, z] of TUETEN_B) zelle(x, z).in(x, BORD, z, r() * 6, (f) => tuete(f, r));
-  // emergency power cables across the street, orange, with a lamp in the middle
-  for (const [a, b] of KABEL_B) { const f = zelle(a[0], a[2]); let v = null; for (let i = 0; i <= 16; i++) { const u = i / 16, p = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - Math.sin(u * Math.PI) * 1.3, a[2] + (b[2] - a[2]) * u]; if (v) for (const d of [0, 0.09]) f.stab([v[0], v[1] - d * Math.sin(i * 1.7), v[2] + d], [p[0], p[1] - d * Math.sin(i * 1.7 + 1.7), p[2] + d], 0.045, F(d ? '#d9641e' : EISEN), S.stoff); v = p; if (i === 8) { f.k(p[0] - 0.1, p[0] + 0.1, p[1] - 0.5, p[1] - 0.05, p[2] - 0.1, p[2] + 0.1, F(EISEN), S.lack); f.kugel(p[0], p[1] - 0.58, p[2], 0.13, 10, F('#ffd890'), S.leucht); } } }
 }
 
 // things that hang in the air over golden cracks in the ground; one mesh per place, it bobs slowly

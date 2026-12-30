@@ -169,7 +169,9 @@ function dach(f, h, o, r) {
   if (!h.kulisse && !h.terrasse) dachleben(f, h, y, r);
   if (h.tank) wassertank(f, w * 0.5 + (r() - 0.5) * w * 0.3, y - 0.25, -d * 0.42);
 }
+export const TANKS = [];   // where they stand in the world, for the drops (brooklynanomalie.js)
 export function wassertank(f, x, y, z) {
+  { const e = f.m.elements; TANKS.push([e[0] * x + e[8] * z + e[12], y, e[2] * x + e[10] * z + e[14]]); }
   const c = F('#3a3e42'), R = 1.75, u = y + 3.1;
   for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) f.stab([x + i * 1.35, y, z + j * 1.35], [x + i * 1.15, u, z + j * 1.15], 0.16, c, S.metall);
   for (const [a, b] of [[[-1, -1], [1, -1]], [[1, -1], [1, 1]], [[1, 1], [-1, 1]], [[-1, 1], [-1, -1]]]) { f.stab([x + a[0] * 1.35, y + 0.2, z + a[1] * 1.35], [x + b[0] * 1.17, u - 0.3, z + b[1] * 1.17], 0.06, c, S.metall); f.stab([x + b[0] * 1.35, y + 0.2, z + b[1] * 1.35], [x + a[0] * 1.17, u - 0.3, z + a[1] * 1.17], 0.06, c, S.metall); f.stab([x + a[0] * 1.24, y + 1.6, z + a[1] * 1.24], [x + b[0] * 1.24, y + 1.6, z + b[1] * 1.24], 0.09, c, S.metall); }

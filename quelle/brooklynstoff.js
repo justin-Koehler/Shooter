@@ -25,7 +25,7 @@ export function bauStoff() {
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uStufe = STUFE; sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uFenster = GM.uFenster; sh.uniforms.uAnteil = GM.uAnteil; sh.uniforms.uWind = WIND; sh.uniforms.uInnen = INNEN;
     // cloth of the awnings breathes in the wind
-    sh.vertexShader = 'uniform float uWind;\n' + WELT_V(sh.vertexShader).replace('vStoff = aStoff;', 'vStoff = aStoff; if ( aStoff > 11.5 && aStoff < 12.5 ) transformed.y += ( sin( uWind * 1.7 + position.x * 1.1 + position.z * 1.7 ) + 0.5 * sin( uWind * 3.9 + position.z * 4.0 ) ) * 0.018;');
+    sh.vertexShader = 'uniform float uWind;\n' + WELT_V(sh.vertexShader).replace('vStoff = aStoff;', 'vStoff = aStoff; if ( aStoff > 11.5 && aStoff < 12.5 ) transformed.y += ( sin( uWind * 1.7 + position.x * 1.1 + position.z * 1.7 ) + 0.5 * sin( uWind * 3.9 + position.z * 4.0 ) ) * ( 0.022 + 0.018 * sin( uWind * 0.37 + position.z * 0.1 ) );');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       flat varying float vStoff; varying vec3 vWP; varying vec3 vWN; uniform float uFenster, uAnteil;
       const float RAUH[ 14 ] = float[ 14 ]( 0.92, 0.78, 0.8, 0.5, 0.52, 0.1, 1.0, 0.95, 0.85, 0.9, 1.0, 0.95, 0.9, 0.88 ); const float METALL[ 14 ] = float[ 14 ]( 0.0, 0.0, 0.0, 0.12, 0.35, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 );
@@ -113,7 +113,7 @@ export function grundStoff() {
           float bz = floor( laengs / 13.0 ), bs = hz( vec2( bz, 71.0 ) ), sp = quer - ( bs > 0.5 ? 2.2 : -2.6 ) - ( bs - 0.5 ) * 0.22 * pow( fract( laengs / 13.0 ) * 3.0, 2.0 ), bl = fract( laengs / 13.0 );
           if ( bs > 0.35 ) a *= 1.0 - 0.42 * ( smoothstep( 0.13, 0.09, abs( sp - 0.75 ) ) + smoothstep( 0.13, 0.09, abs( sp + 0.75 ) ) ) * smoothstep( 0.05, 0.2, bl ) * smoothstep( 0.85, 0.5, bl ) * ( 0.75 + 0.25 * step( 0.5, fract( q.y * 5.0 ) ) );
           a *= 1.0 - 0.2 * smoothstep( 0.72, 0.74, rz( q * 0.9 + 60.0 ) ); a = mix( a, vec3( 0.3, 0.24, 0.2 ), 0.32 * smoothstep( 4.9, 6.0, abs( quer ) + 0.5 * rz( q * 1.4 ) ) ); { float rs = riss( q ); a = mix( a, vec3( 0.03, 0.035, 0.06 ), rs * 0.8 );   // some cracks glow gold, with a violet breath beside them
-            float gl = smoothstep( 0.5, 0.62, rz( q * 0.06 + 31.0 ) ) * uStufe; risslicht = vec3( 1.5, 0.75, 0.16 ) * rs * gl * smoothstep( 0.4, 0.62, rz( q * 0.9 + 3.0 ) ); }
+            float gl = smoothstep( 0.5, 0.62, rz( q * 0.06 + 31.0 ) + 0.25 * max( uStufe - 1.0, 0.0 ) ) * uStufe * smoothstep( 0.55, 0.9, uStufe ); risslicht = vec3( 1.5, 0.75, 0.16 ) * rs * gl * smoothstep( 0.4, 0.62, rz( q * 0.9 + 3.0 ) ); }
           float ab = smoothstep( 0.6, 0.62, rz( q * 2.6 + 2.0 ) * 0.7 + fein * 0.3 );
           c = stoff == 0 ? a : mix( c, a * 1.4, ab );
           nassen = smoothstep( 0.69, 0.7, gross * 0.62 + mittel * 0.3 + 0.1 * smoothstep( 4.0, 5.8, abs( q.x - mitte ) ) );   // puddles, mostly along the kerb
