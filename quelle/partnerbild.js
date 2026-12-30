@@ -29,7 +29,7 @@ export class Partnerbild {
     const g = this.gruppe; while (g.children.length) g.remove(g.children[0]);
     const f = FARBE[held] || 0xffffff;
     const m = this.modelle && this.modelle['held_' + held];
-    this.figur = null; if (!m && this.hole) this.hole(held).then((da) => { if (da && this.held === held) this._baue(held); });   // comes later: a simple body until then
+    this.figur = null;
     if (m) {
       const fig = this.figur = alsObjekt(m, this.stoff);
       fig.rotation.y = Math.PI;   // the models face +z, the player's yaw 0 looks down −z

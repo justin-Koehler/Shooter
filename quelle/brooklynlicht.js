@@ -39,17 +39,19 @@ export function sonnenbaender() {
 // (Bodenschatten). fest.neu() draws the map again, for example after something big has been destroyed.
 const MITTE = new THREE.Vector3(12, 0, 10), WEITE = 88, SUED = 126;   // SUED: the map reaches further along the river, down to the Transit Depot
 export function festerSchatten(welt, ferne) {
+  const gross = ferne && ferne.stadt; let sued = SUED;   // the big city: the map follows in steps, whenever the player nears its edge
   let karte = null, faellig = true; const klein = new THREE.WebGLRenderTarget(1, 1), dir = new THREE.Vector3();
   return {
     mitte: MITTE, neu() { faellig = true; },
     schritt(himmel, r, scene, kamera, stufe) {
+      if (gross) { const p = kamera.position, imKern = p.x > -60 && p.z > -65 && p.z < 90; const x = imKern ? 12 : Math.round(p.x / 45) * 45, z = imKern ? 10 : Math.round(p.z / 45) * 45; if ((x !== MITTE.x || z !== MITTE.z) && Math.hypot(p.x - MITTE.x, p.z - MITTE.z) > 38) { MITTE.set(x, 0, z); sued = imKern ? SUED : WEITE; faellig = true; } }
       const s = himmel.sonne, sh = s.shadow, groesse = stufe === 'hoch' ? 4096 : 2048;
       if (!faellig && karte && karte === sh.map && s.castShadow && sh.mapSize.x === groesse && dir.dot(himmel.dir) > 0.99999) return false;
       if (sh.map && sh.mapSize.x !== groesse) { sh.map.dispose(); sh.map = null; }
       s.castShadow = true; sh.mapSize.set(groesse, groesse); himmel.weite = WEITE; himmel.texel = 2 * WEITE / groesse;
-      const c = sh.camera; c.left = -SUED; c.bottom = -WEITE; c.right = c.top = WEITE; c.near = 500; c.far = 900; c.updateProjectionMatrix();
+      const c = sh.camera; c.left = -sued; c.bottom = -WEITE; c.right = c.top = WEITE; c.near = 500; c.far = 900; c.updateProjectionMatrix();
       sh.radius = groesse === 4096 ? 2.2 : 1.4; sh.bias = -0.0008; himmel.schritt(0, kamera, MITTE); dir.copy(himmel.dir);
-      if (ferne) ferne.voll(stufe === 'hoch' ? 0.04 : stufe === 'mittel' ? 0.07 : 0.12);   // thinner than about a shadow texel: not worth a triangle
+      if (ferne) ferne.voll(stufe === 'hoch' ? 0.04 : stufe === 'mittel' ? 0.07 : 0.12, MITTE);   // thinner than about a shadow texel: not worth a triangle
       const aus = scene.children.filter((o) => o.visible && o !== welt && !o.isLight && !o.userData.stehtFest); for (const o of aus) o.visible = false;
       const auto = r.shadowMap.autoUpdate, ziel = r.getRenderTarget(); r.shadowMap.needsUpdate = true; sh.autoUpdate = true;
       r.setRenderTarget(klein); r.render(scene, kamera); r.setRenderTarget(ziel); r.shadowMap.autoUpdate = auto;

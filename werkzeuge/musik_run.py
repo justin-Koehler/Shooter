@@ -2,9 +2,9 @@
 that can be swapped every eight bars, the build-up to White Heat, and the calm end of a mission. Cinematic hip-hop, funk rock, breakbeats."""
 from musik_noten import AKK, GEGEN, HOOK, JAZZ, SIRENE, Spur, bis, kicks, takte, trommler
 
-EBENEN = ['flaeche', 'schlagzeug', 'bass', 'perkussion', 'gitarre', 'held', 'orchester', 'glut', 'boss']
+EBENEN = ['flaeche', 'schlagzeug', 'bass', 'perkussion', 'gitarre', 'held', 'orchester', 'glut', 'boss', 'not']
 ZWEI = ['schlagzeug', 'bass', 'gitarre', 'held', 'orchester']           # these exist in two takes
-LAUT = {'flaeche': 6, 'schlagzeug': 8, 'bass': 3, 'perkussion': 9, 'gitarre': 6, 'held': 3.5, 'orchester': -3, 'glut': 1, 'boss': 0}    # balance in dB
+LAUT = {'flaeche': 6, 'schlagzeug': 8, 'bass': 3, 'perkussion': 9, 'gitarre': 6, 'held': 3.5, 'orchester': -3, 'glut': 1, 'boss': 0, 'not': 0}    # balance in dB
 # merged files for weaker machines: name -> stems
 GEMISCHT = {'grund': ['flaeche', 'perkussion', 'bass'], 'rhythmus': ['perkussion', 'bass'], 'oben': ['gitarre', 'held', 'orchester'], 'bruecke': ['held', 'orchester'], 'voll': ['schlagzeug', 'gitarre', 'held', 'orchester']}
 SCHRITTE = 128
@@ -142,6 +142,18 @@ def boss():                                                             # 9 the 
     return p
 
 
+def knapp():                                                            # 10 hardly any health left: a clock, one nervous string note, two high ones that rub, the motif alone
+    p = Spur()
+    for t in (0, 64):
+        for i in range(128): p.note('spicc', t + i / 2, 50 if i % 16 not in (6, 14) else 51 if i % 32 < 16 else 53, .45, 112 if i % 4 == 0 else 84); i % 2 or p.note('stopp', t + i / 2, 38, .4, 92 if i % 8 == 0 else 66)
+        p.schlag('wache', t, 8, [(i, .9 if i % 2 == 0 else .6) for i in range(8)], 1, 96)
+        for s, n in ((0, 81), (16, 82), (32, 81), (48, 85)): p.note('geigen', t + s, n, 15.5, 92); p.note('bratschen', t + s, 69 if n != 85 else 73, 15.5, 88)
+        p.wurzel('baesse', t, [(0, 64, 38, (62, 65, 69))], [(0, 0, 7.8, 1)], 92)
+        for s, a, b in ((4, 69, 74), (36, 69, 77)): p.note('altklavier', t + s, a, 1, 92); p.note('altklavier', t + s + 1, b, 6, 100)
+        for s in (13, 29, 45, 61): p.wirbel(t + s, 3, 24, 80)
+    return p
+
+
 def druck():                                                            # one bar before White Heat: the band is gone, a valve opens, something locks, the bass swells
     p = Spur(); p.note('ventil', 0, 60, 3.4, 112); p.note('wache', .1, 8, 1, 52); p.note('wache', 3, 1, 1, 104); p.note('wache', 3.5, 2, 1, 120); p.note('wache', 5, 2, 1, 124); p.note('wache', 6, 3, 1, 90)
     p.note('grollen', 0, 26, 8, 120); p.note('anstieg', 2, 50, 5.5, 118); p.note('atem', 1, 60, 3, 124); p.note('becken', 1, 50, 7, 96); p.note('feuer', 0, 60, 1, 127)
@@ -162,7 +174,7 @@ def schluss():                                                          # six ba
 
 # ---------------------------------------------------------------- hits on the grid
 FACH = 12                                                               # every hit has a slot of 12 steps
-AKZENTE = ['ende0', 'ende1', 'ende2', 'ende3', 'glut0', 'glut1', 'glut2', 'glut3', 'bereit', 'rang']
+AKZENTE = ['ende0', 'ende1', 'ende2', 'ende3', 'glut0', 'glut1', 'glut2', 'glut3', 'bereit', 'rang', 'kampf0', 'kampf1', 'kampf2', 'kampf3', 'not', 'heil']
 
 
 def akzente():
@@ -179,11 +191,24 @@ def akzente():
     p.note('ventil', o, 60, 1, 90); p.note('horn', o + 1.5, 62, 1, 84); p.note('horn', o + 2.5, 69, 4, 98)
     o = 9 * FACH
     for n in (62, 69, 74): p.note('trompete', o, n, .6, 108, 'kurz'); p.note('posaune', o, n - 12, .6, 106, 'kurz')
-    p.note('wache', o, 3, 1, 104); p.note('snare', o, 38, 1, 74); return p
+    p.note('wache', o, 3, 1, 104); p.note('snare', o, 38, 1, 74)
+    for i, (_, _, w, t) in enumerate(AKK[:4]):                          # a fight begins: the whole band on one hit, brass and guitars, the axe comes out
+        o = (10 + i) * FACH
+        for st, tr, v in (('trompete', 0, 118), ('trompgm', 0, 110), ('posaune', -12, 120), ('horn', -12, 116)): [p.note(st, o, n + tr, .5, v, 'kurz') for n in t]; [p.note(st, o + 1.5, n + tr, 1.6, v, 'fall') for n in t]
+        p.wand(o, [(0, 12, w, ())], [(0, .8), (1.5, 2.5)], 118); p.note('tief', o, w, 5, 116)
+        for s in (0, 1.5): p.note('kick', o + s, 36, 1, 122); p.note('gran', o + s, 36, 1, 108)
+        p.note('snare', o + 1.5, 38, 1, 112); p.note('crash', o, 49, 8, 118); p.note('schrott', o, 60, 1, 108); p.note('wache', o + .5, 3, 1, 112)
+    o = 14 * FACH                                                       # health runs out: the floor drops away
+    for n in (38, 39): p.note('posaune', o, n, 4, 108); p.note('tuba', o, n, 4, 108)
+    p.note('gran', o, 36, 1, 122); p.note('tief', o, 26, 8, 122); p.note('grollen', o, 26, 8, 108); p.note('bratschen', o, 63, 6, 104); p.note('geigen', o, 74, 6, 100); p.note('geigen', o, 75, 6, 100)
+    o = 15 * FACH                                                       # healed: a breath from the bottle, the brass opens up
+    p.note('atem', o, 60, 2, 116)
+    for i, n in enumerate((62, 69, 74, 81)): p.note('trompete', o + i / 2, n, 4 - i / 2, 104 + 4 * i); p.note('horn', o + i / 2, n - 12, 4 - i / 2, 108); p.note('glocken', o + i / 2, n, 4, 96)
+    p.note('crash', o + 1.5, 49, 6, 96); return p
 
 
 def alles():                                                            # {file: events}: the takes of every stem
-    T = {'flaeche': flaeche(), 'perkussion': perkussion(), 'glut': glut(), 'boss': boss()}
+    T = {'flaeche': flaeche(), 'perkussion': perkussion(), 'glut': glut(), 'boss': boss(), 'not': knapp()}
     for n, f in (('schlagzeug', schlagzeug), ('bass', bass), ('gitarre', gitarre), ('held', held), ('orchester', orchester)): T[n] = f(False); T[n + '_b'] = f(True)
     return {k: v.ev for k, v in T.items()}
 

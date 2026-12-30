@@ -8,25 +8,25 @@ MA = 'macrodetails/'
 def ziele():
     b = MA + 'universal-male-'
     z = {b + 'young-averagemuscle-averageweight': .35, b + 'young-maxmuscle-minweight': .30, b + 'young-averagemuscle-minweight': .35,
-         MA + 'asian-male-young': .70, MA + 'asian-male-old': .12, MA + 'caucasian-male-young': .24,
+         MA + 'asian-male-young': .70, MA + 'asian-male-old': .06, MA + 'caucasian-male-young': .24,
          'torso/torso-vshape-incr': .35, 'torso/measure-shoulder-dist-incr': .45, 'torso/measure-waist-circ-decr': .30, 'torso/torso-muscle-pectoral-incr': .45, 'torso/torso-muscle-dorsi-incr': .3,
          # Kopf: länglich, breiter kantiger Kiefer, hohe Wangenknochen, schmale lange Nase mit deutlichen Flügeln
-         'head/head-rectangular': .15, 'head/head-oval': .1, 'head/head-fat-decr': .50, 'head/head-age-incr': .05, 'head/head-scale-vert-incr': .05,
-         'chin/chin-width-incr': .12, 'chin/chin-prominent-incr': .45, 'chin/chin-bones-incr': .85, 'chin/chin-height-incr': .15, 'chin/chin-cleft-incr': .25,
-         'nose/nose-scale-horiz-decr': .40, 'nose/nose-hump-incr': .15, 'nose/nose-scale-depth-incr': .22, 'nose/nose-scale-vert-incr': .02, 'nose/nose-nostrils-width-incr': .15, 'nose/nose-flaring-incr': .25, 'nose/nose-width1-decr': .25, 'nose/nose-greek-incr': .15,
+         'head/head-rectangular': .15, 'head/head-oval': .2, 'head/head-fat-decr': .30, 'head/head-age-incr': .05, 'head/head-scale-vert-incr': .05,
+         'chin/chin-width-incr': .0, 'chin/chin-prominent-incr': .45, 'chin/chin-bones-incr': .55, 'chin/chin-height-incr': .15, 'chin/chin-cleft-incr': .25,
+         'nose/nose-scale-horiz-decr': .40, 'nose/nose-hump-incr': .15, 'nose/nose-scale-depth-incr': .22, 'nose/nose-scale-vert-decr': .10, 'nose/nose-nostrils-width-incr': .15, 'nose/nose-flaring-incr': .25, 'nose/nose-width1-decr': .25, 'nose/nose-greek-incr': .15,
          'neck/neck-scale-horiz-incr': .25, 'neck/neck-scale-depth-incr': .2, 'neck/measure-neck-height-decr': .15,
-         'mouth/mouth-upperlip-volume-decr': .45, 'mouth/mouth-lowerlip-volume-decr': .35, 'mouth/mouth-upperlip-height-decr': .15, 'mouth/mouth-lowerlip-height-decr': .0, 'mouth/mouth-scale-horiz-incr': .20, 'mouth/mouth-cupidsbow-incr': .35, 'mouth/mouth-philtrum-volume-incr': .3, 'mouth/mouth-laugh-lines-in': .15,
-         'forehead/forehead-temple-decr': .25, 'eyebrows/eyebrows-trans-down': .25, 'eyebrows/eyebrows-trans-forward': .75, 'eyebrows/eyebrows-angle-up': .15,
-         'browDownLeft': .45, 'browDownRight': .52, 'eyeSquintLeft': .10, 'eyeSquintRight': .16, 'mouthFrownLeft': .10, 'mouthFrownRight': .05, 'mouthDimpleRight': .18, 'mouthPressLeft': .05, 'mouthPressRight': .05}
+         'mouth/mouth-upperlip-volume-decr': .10, 'mouth/mouth-lowerlip-volume-decr': .05, 'mouth/mouth-upperlip-height-decr': .0, 'mouth/mouth-lowerlip-height-decr': .0, 'mouth/mouth-scale-horiz-incr': .12, 'mouth/mouth-cupidsbow-incr': .35, 'mouth/mouth-philtrum-volume-incr': .3, 'mouth/mouth-laugh-lines-in': .15,
+         'forehead/forehead-temple-decr': .25, 'eyebrows/eyebrows-trans-down': .25, 'eyebrows/eyebrows-trans-forward': .35, 'eyebrows/eyebrows-angle-up': .15,
+         'browDownLeft': .45, 'browDownRight': .52, 'eyeSquintLeft': .22, 'eyeSquintRight': .30, 'mouthFrownLeft': .10, 'mouthFrownRight': .05, 'mouthDimpleRight': .18, 'mouthPressLeft': .05, 'mouthPressRight': .05}
     for s in 'lr':
-        z.update({'cheek/%s-cheek-bones-incr' % s: .70, 'cheek/%s-cheek-volume-decr' % s: .62, 'cheek/%s-cheek-inner-decr' % s: .0, 'eyes/%s-eye-scale-incr' % s: .55, 'eyes/%s-eye-corner2-up' % s: .45, 'eyes/%s-eye-bag-incr' % s: .30, 'eyes/%s-eye-eyefold-down' % s: .15,
+        z.update({'cheek/%s-cheek-bones-incr' % s: .70, 'cheek/%s-cheek-volume-decr' % s: .45, 'cheek/%s-cheek-inner-decr' % s: .0, 'eyes/%s-eye-scale-incr' % s: .55, 'eyes/%s-eye-corner2-up' % s: .45, 'eyes/%s-eye-bag-incr' % s: .30, 'eyes/%s-eye-eyefold-down' % s: .15,
                   'hands/%s-hand-scale-incr' % s: .30, 'legs/%s-lowerleg-scale-vert-incr' % s: .0, 'feet/%s-foot-scale-incr' % s: .25, 'arms/%s-lowerarm-muscle-incr' % s: .5, 'arms/%s-upperarm-shoulder-muscle-incr' % s: .4, 'ears/%s-ear-lobe-decr' % s: .3})
     z['ears/l-ear-wing-decr'] = .25; z['ears/r-ear-wing-decr'] = .15; z['nose/nose-trans-in'] = .06; z['mouth/mouth-trans-out'] = .05      # kleine Ungleichheiten
     return z
 
 
 def koerper(haltung=True):
-    k = Koerper(ziele(), 1.82, beine=1.075, kopf=1.02, augen=1.22)
+    k = Koerper(ziele(), 1.82, beine=1.075, kopf=1.02, augen=1.14)
     if not haltung: return k
     # Stand: Gewicht auf dem hinteren (rechten) Bein, Hüfte dorthin geschoben und gekippt, Brust gegengedreht, Kopf leicht gesenkt
     k.versatz = A(-.022, .012, -.012); k.dreh('pelvis', 0, -3.0, -5); k.dreh('spine_01', -1, 1.5, 1); k.dreh('spine_02', -2, 1.5, 2); k.dreh('spine_03', -3, 1.5, 4); k.dreh('clavicle_l', 0, 1, 0); k.dreh('clavicle_r', 0, -1, 0); k.dreh('neck_01', 7, -.5, 0); k.dreh('head', 3, -1.5, -3)

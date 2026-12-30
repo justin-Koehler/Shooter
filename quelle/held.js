@@ -1,7 +1,8 @@
 import { nachsicht } from './gefuehl.js';
+import { NORMAL } from './schwierigkeit.js';
 // Lebensenergie und Ausdauer des Helden (ohne Grafik).
 export class Held {
-  constructor() { this.max = 100; this.ausdauerMax = 100; this.ruestung = 1; this.panzerMax = 0; this.mass = 1; this.neu(); }
+  constructor() { this.max = 100; this.ausdauerMax = 100; this.ruestung = 1; this.panzerMax = 0; this.mass = 1; this.schwer = NORMAL; this.neu(); }
   // Werte des gewählten Helden übernehmen (siehe helden.js)
   setze(def) { this.max = def.leben; this.ruestung = def.ruestung; this.panzerMax = def.panzer || 0; this.mass = def.mass || 1; this.neu(); }
   neu() { this.leben = this.max; this.panzer = this.panzerMax; this.ruhe = 0; this.tot = false; this.ausdauer = this.ausdauerMax; this.schutz = 0; this.atem = 0; this.erschoepft = false; this.block = false; this.geblockt = false; this.faktor = 1; }
@@ -10,7 +11,7 @@ export class Held {
   schaden(w, vonVorn = false) {
     this.geblockt = false;
     if (this.tot || this.schutz > 0) return false;
-    w *= this.ruestung * this.faktor * this.mass;   // faktor: Superkraft (Bergzorn, Kettenwirbel, Kampfanzug)
+    w *= this.ruestung * this.faktor * this.mass * this.schwer.schaden;   // faktor: Superkraft (Bergzorn, Kettenwirbel, Kampfanzug)
     if (this.block && vonVorn) {
       const kosten = w * 1.1;
       if (this.ausdauer >= kosten) { this.ausdauer -= kosten; this.atem = 0.9; this.geblockt = true; w *= 0.1; }
@@ -36,7 +37,7 @@ export class Held {
   // Ausweichrolle: kostet Ausdauer, schützt kurz vor jedem Treffer.
   ausweichen() {
     if (this.tot || this.ausdauer < 22) return false;
-    this.ausdauer -= 24; this.schutz = 0.42; this.atem = 0.75;
+    this.ausdauer -= 24; this.schutz = 0.42 * this.schwer.ausweichen; this.atem = 0.75;
     return true;
   }
   // Rennen zehrt; wer leer ist, muss erst verschnaufen.
@@ -54,6 +55,6 @@ export class Held {
     if (this.atem <= 0) this.ausdauer = Math.min(this.ausdauerMax, this.ausdauer + 30 * dt);
     if (this.erschoepft && this.ausdauer > 35) this.erschoepft = false;
     this.ruhe += dt;
-    if (this.ruhe > 5 && (this.leben < this.max || this.panzer < this.panzerMax)) this.heile(14 * dt, true);   // armour refills with health
+    if (this.ruhe > this.schwer.regenAb && (this.leben < this.max || this.panzer < this.panzerMax)) this.heile(this.schwer.regen * dt, true);   // armour refills with health
   }
 }

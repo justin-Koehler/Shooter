@@ -1,4 +1,5 @@
 // Ori, der Buchbinder: reine Regeln ohne Grafik. Verbindung zum Spiel: orispiel.js. Zahlen: Justin, 30.12. 05:12
+import { Blaster } from './blaster.js';
 export const ORI = {
   klinge: { groesse: 18, takt: 1 / 4, schaden: 38, kopf: 1.75, tempo: 110, ladezeit: 1.25, haelt: 14, hoechstens: 36, weit: 120 },
   falte: { noetig: 3, dauer: 4, verfall: 6, mehr: 1.15 },
@@ -28,7 +29,7 @@ export class Magazin {
     this.uhr = Math.max(e.feuer ? -0.05 : 0, this.uhr - dt);
     if (this.laedt > 0 && (this.laedt -= dt) <= 0) { this.laedt = 0; this.zahl = K.groesse; aus.push('geladen'); }
     if (e.nachladen && this.lade()) aus.push('laden');
-    if (e.feuer && this.laedt <= 0 && this.uhr <= 0 && this.zahl > 0) { this.zahl--; this.uhr += K.takt; aus.push('schuss'); }
+    if (e.feuer && this.laedt <= 0 && this.uhr <= 0 && this.zahl > 0) { if (!Blaster.endlos) this.zahl--; this.uhr += K.takt; aus.push('schuss'); }
     if (this.zahl <= 0 && this.lade()) aus.push('laden');
     return aus;
   }

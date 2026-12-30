@@ -8,6 +8,7 @@
 | [Report](../Report.md) | Verbindliche Designrichtung, Bestandsanalyse, Story, Helden und Infinity |
 | [Missionsbuch](story/genesis-missionen.md) | 16 Missionen mit Szenen, Zielen, Wendungen und Checkpoints |
 | [Kampagne mit Funke](story/genesis-kampagne-funke.md) | Justins Kampagne mit Funke: drei Akte, 20 Missionen (Abschnitt 4), Figuren, Bosse, Enden |
+| [Drehbuch: die ersten zehn Minuten](story/drehbuch-erste-zehn-minuten.md) | Justins roter Faden, Szenen 1 bis 4 bis zum ersten Kampf gegen AEGIS |
 | [Missionen 01–03](story/missionen-01-03.md) | Bauvorlage für die ersten drei Missionen: Szenen, Orte, Spielidee, Dialoge, Cutscenes |
 | [Spieldesign](spieldesign.md) | Justins Gameplay- und Game-Design im Wortlaut, mit Hinweis auf Funke statt Ricochet |
 | [Stadtleben](stadtleben.md) | Justins Entwurf zu Marken, Medien und versteckten Geschichten im Wortlaut; Brooklyn-Daten in quelle/stadtleben_*.js |
@@ -15,6 +16,7 @@
 | [Spielgefühl und Oberfläche](spielgefuehl-und-oberflaeche.md) | Justins Konzept zu Movement, Treffergefühl, Sound, Menü, HUD im Wortlaut |
 | [Prioritäten](prioritaeten.md) | Justins Spielspaß-Systeme, Entwicklermodus und Prioritäten im Wortlaut |
 | [Offene Welt](offene-welt.md) | Justins Semi-Open-World Brooklyn: fünf Viertel, Feuerwache 9, Ereignisse, Stabilität, vier Modi |
+| [Erzähler](erzaehler.md) | Stimme Nummer 7: wo sie spricht, wie neue Sätze entstehen |
 | [Fahrplan](fahrplan.md) | Reihenfolge, Prüfungen und Fortschrittsfelder |
 | [Zerstörbare Umgebung](zerstoerung.md) | Was vor Station 9 kaputtgeht, Dateien, Kosten, Offenes |
 | [PANTHEON SYNERGY](synergy.md) | Justins Konzept: wie jeder Held die Stadt benutzt, Kombinationen, gemeinsame Ultimates, Feuerwache, Dialoge, Regel für neue Helden |
