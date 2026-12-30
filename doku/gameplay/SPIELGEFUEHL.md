@@ -63,21 +63,21 @@ Lesart: das Gebiet um Station 9 auf der großen Karte, etwa 150 × 150 m, keine 
 | Patch | Schwebedüsen | fehlt. Heute Magnetstiefel an Stahlwänden, die bleiben |
 | Button, GL!TCH | Federn, Teleportation | Button nur auf seinem Branch, GL!TCH nicht begonnen |
 
-**Feste Regel von Justin (30.12., 16:03):** „ori ist immer papier und nie fähigkeiten ändern egal was ich sag“. Was die Vorgaben von 15:58 und 16:02 Ori an Neuem geben (Kristallplattformen, Teleportieren, in der Luft stehen, Dash), ist deshalb nicht im Plan. Änderungen für alle, etwa Sprunghöhe oder Ducken, dürfen seine Tasten, Werte und Fähigkeiten nicht berühren. Lesart: Die Regel gilt nur für Ori.
+**Feste Regel von Justin (30.12., 16:03):** „ori ist immer papier und nie fähigkeiten ändern egal was ich sag“. Was die Vorgaben von 15:58 und 16:02 Ori an Neuem geben (Kristallplattformen, Teleportieren, in der Luft stehen, Dash), ist deshalb nicht im Plan. Änderungen für alle, etwa Sprunghöhe oder Ducken, dürfen seine Tasten, Werte und Fähigkeiten nicht berühren. Auch seine fertigen Stadt-Interaktionen (Autos falten und andere) kommen deshalb nicht ins Spiel. Lesart: Die Regel gilt nur für Ori.
 
 ## 2. Interaktion, Physik, Zerstörung
 | Punkt | Stand | Was da ist, was fehlt |
 |---|---|---|
-| Aufnehmen, Werfen | fehlt | Lose Dinge gibt es (`DINGE` in `physik.js`), greifen kann sie niemand. Ori wirft gefaltete Autos (Branch) |
+| Aufnehmen, Werfen | fehlt | Lose Dinge gibt es (`DINGE` in `physik.js`), greifen kann sie niemand.  |
 | Türen, Fenster öffnen | halb | Sie gehen nur kaputt, nicht auf |
-| Fahrzeuge bewegen | fehlt | Geparkte Autos sind fest, außer für Ori und Chalk (Branch). Auftrag für Ballast: [PAN-017](../../tasks/backlog/PAN-017-ballast-fahrzeugschild.md) |
+| Fahrzeuge bewegen | fehlt | Geparkte Autos sind fest, außer für Chalk (Branch). Auftrag für Ballast: [PAN-017](../../tasks/backlog/PAN-017-ballast-fahrzeugschild.md) |
 | Möbel umwerfen | fehlt | Möbel gehören fest zum Raum |
 | Glas zerstören | da | Schaufenster, Splitter, Durchspringen |
 | Wände durchbrechen | fehlt | Nur Türen, Fenster und das Lager |
 | Maschinen, Lichtschalter | halb | Karussell und Getränkeautomat reagieren, Schalter fehlen |
 | Untersuchen | fehlt | |
 | Sitzen | halb | Bänke am Ufer |
-| Je Held verschieden | halb | Je sechs für Ori und Chalk (Branch), Funke über Hitze und Wasser |
+| Je Held verschieden | halb | Sechs für Chalk (Branch), Funke über Hitze und Wasser |
 | Kettenreaktionen | da | Aus Eigenschaften, nicht einzeln gebaut ([Zerstörung](../zerstoerung.md)) |
 | Bleibende Schäden | fehlt | Nach dem Neuladen ist alles heil |
 | Ort | halb | Das Zerbrechliche steht nur rund um Station 9 und Fulton Avenue, nicht auf der übrigen großen Karte |
@@ -145,7 +145,7 @@ Einzelheiten: [Ballast](faehigkeiten/ballast.md), [Funke](faehigkeiten/funke.md)
 | Vier Schwierigkeitsgrade | Heute fünf | Lesart: Die fünf bleiben |
 
 ## Reihenfolge
-Zuerst, wie schon geplant: Ballasts Schildkorrektur, dann [PAN-018](../../tasks/backlog/PAN-018-infinity-neue-gegner.md), dazu die fertigen Stadt-Interaktionen von Ori und Chalk. Danach arbeitet alles auf den Zehn-Minuten-Test hin, deshalb kommt Ballast früher als im ersten Entwurf und Schwimmen später:
+Zuerst, wie schon geplant: Ballasts Schildkorrektur, dann [PAN-018](../../tasks/backlog/PAN-018-infinity-neue-gegner.md), dazu Chalks fertige Stadt-Interaktionen. Danach arbeitet alles auf den Zehn-Minuten-Test hin, deshalb kommt Ballast früher als im ersten Entwurf und Schwimmen später:
 
 | Schritt | Inhalt | Fertig, wenn | Braucht |
 |---|---|---|---|

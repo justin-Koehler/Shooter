@@ -16,7 +16,8 @@ Die ersten drei Zeilen sind neuer und ersetzen die älteren „mindestens fünf 
 ## Stand
 | Teil | Zustand |
 |---|---|
-| Je sechs Stadt-Interaktionen für Ori und Chalk, Kettenreaktion | Gebaut und maschinell geprüft, nur auf `claude/project-thread-7iuucc` |
+| Sechs Stadt-Interaktionen für Chalk, Kettenreaktion | Gebaut und maschinell geprüft, nur auf `claude/project-thread-7iuucc` |
+| Stadt-Interaktionen für Ori | Gebaut, kommen **nicht** ins Spiel: Oris Fähigkeiten werden nie geändert (Justin, 30.12., 16:03) |
 | Prototyp mit Ballast und Funke | Geplant, nichts gebaut |
 | Dialoge, lebendige Feuerwache, Kombinationen, Wiederbelebungen, gemeinsame Ultimates | Nicht begonnen |
 | Helden-Echos | **Gestoppt** |
