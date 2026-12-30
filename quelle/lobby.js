@@ -2,6 +2,8 @@
 // to invite others or join, like in Fortnite"): the chosen hero in 3D on a glowing disc, idling and turning a little;
 // drag to turn him. Its own small renderer, running only while the main page of the menu is open.
 // Models: modelle/helden.glb (werkzeuge/blender/helden.py), roots held_<id> with the pivots rumpf, kopf, arm_l, arm_r.
+import { ladeButton } from './buttonform.js';
+import { buttonModell } from './buttonfigur.js';
 import { ballastModell } from './ballastfigur.js';
 import { chalkModell } from './chalkfigur.js';
 import { Display } from './patchgesicht.js';
@@ -33,7 +35,7 @@ export class Lobby {
   async _lade() {
     if (this.modelle !== undefined || !this.quelle) return;
     this.modelle = null;
-    try { this.modelle = await ladeGlb(this.quelle); this.modelle.held_ballast = ballastModell(true); this.modelle.held_chalk = chalkModell(); if (this.patch) this.modelle.held_patch = (await ladeGlb(this.patch)).held_patch; if (this.ori) for (const n of ['ori', 'chalk']) { const b = await this.ori(n); if (b) this.modelle['held_' + n] = (await ladeGlb(b))['held_' + n]; } } catch (e) { console.warn('helden.glb', e); }
+    try { this.modelle = await ladeGlb(this.quelle); this.modelle.held_ballast = ballastModell(true); this.modelle.held_chalk = chalkModell(); if (this.patch) this.modelle.held_patch = (await ladeGlb(this.patch)).held_patch; if (this.ori) for (const n of ['ori', 'chalk']) { const b = await this.ori(n); if (b) this.modelle['held_' + n] = (await ladeGlb(b))['held_' + n]; } if (this.ori && await ladeButton(this.ori)) this.modelle.held_button = buttonModell(true, 8); } catch (e) { console.warn('helden.glb', e); }
   }
 
   _baueSzene() {

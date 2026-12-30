@@ -28,18 +28,19 @@ const koi = () => new Blatt()      // Fisch, schwimmt nach −z; schlag = Schwan
 const fuchs = () => { const b = new Blatt(), setze = (g, x, y, z, m = 1) => { const p = g.attributes.position.array, c = g.attributes.color.array; for (let i = 0; i < p.length; i += 3) { b.p.push(p[i] * m + x, p[i + 1] * m + y, p[i + 2] * m + z); b.c.push(c[i], c[i + 1], c[i + 2]); } for (let i = 0; i < p.length / 3; i++) b.w.push(0); };
   setze(FORM.fuchsleib(), 0, 0, 0); setze(FORM.fuchskopf(), 0, 0.56, -0.34, 1.15); setze(FORM.fuchsschwanz(), 0, 0.46, 0.28, 1.1); for (const [x, z] of [[-0.08, -0.2], [0.08, -0.2], [-0.08, 0.26], [0.08, 0.26]]) setze(FORM.fuchsbein(), x, 0.4, z); return b.fertig(); };
 
-class Faltding {
-  constructor() {
+// nah: vor der Kamera statt auf der Bühne der Heldenauswahl
+export class Faltding {
+  constructor(nah = false) {
     const g = this.geo = new THREE.BufferGeometry(); this.p = new Float32Array(N * 9); this.c = new Float32Array(N * 9);
     g.setAttribute('position', new THREE.BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(N * 9), 3)); g.setAttribute('color', new THREE.BufferAttribute(this.c, 3));
-    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, side: THREE.DoubleSide, flatShading: true }); m.defines.COMIC_FIGUR = 1; m.defines.COMIC_BUEHNE = 1; m.defines.COMIC_GLATT = 1;
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, side: THREE.DoubleSide, flatShading: true }); m.defines.COMIC_FIGUR = 1; if (!nah) m.defines.COMIC_BUEHNE = 1; m.defines.COMIC_GLATT = 1;
     this.netz = new THREE.Mesh(g, m); this.netz.castShadow = true; this.netz.frustumCulled = false; const idx = []; for (let i = 0; i < N * 3; i += 3) idx.push(i, i + 1, i + 1, i + 2, i + 2, i);
     const lg = new THREE.BufferGeometry(); lg.setAttribute('position', g.attributes.position); lg.setIndex(idx); this.linie = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: new THREE.Color(1.5, 0.72, 0.14), transparent: true, opacity: 0, depthWrite: false })); this.linie.frustumCulled = false; this.netz.add(this.linie);
-    const S = 0.2; this.form = { bogen: zerlege(bogen(), S), kranich: zerlege(FORM.kranich(), S * 1.05, Math.PI), falter: zerlege(falter(), S, Math.PI), koi: zerlege(koi(), S, Math.PI), fuchs: zerlege(fuchs(), S * 0.95, Math.PI) };
+    const S = 0.2; this.form = { bogen: zerlege(bogen(), S), kranich: zerlege(FORM.kranich(), S * 1.05, Math.PI), falter: zerlege(falter(), S, Math.PI), koi: zerlege(koi(), S, Math.PI), fuchs: zerlege(fuchs(), S * 0.95, Math.PI), flieger: zerlege(FORM.flieger(), 0.13), drache: zerlege(FORM.drachenkopf(), 0.1) };
     for (const d of this.form.kranich) for (const e of d) { const h = (e.c.x + e.c.y + e.c.z) / 3; e.c.set(0.62 * h + 0.06, 0.035 * h + 0.008, 0.022 * h + 0.008); }   // der Kranich ist rot
     // jedes Dreieck der Gestalt sucht sich das nächste freie im Bogen
     const schwer = (d) => d[0].p.clone().add(d[1].p).add(d[2].p).divideScalar(3), B = this.form.bogen;
-    for (const n of ['kranich', 'falter', 'koi', 'fuchs']) { const frei = this.form[n].map((d) => [schwer(d), d]); this.form[n] = B.map((b) => { const s = schwer(b); let k = 0, best = 1e9; frei.forEach(([q], i) => { const e = Math.hypot(q.x * 1.6 - s.x, (q.z + q.y * 0.4) * 1.3 - s.z); if (e < best) { best = e; k = i; } }); return frei.splice(k, 1)[0][1]; }); }
+    for (const n of ['kranich', 'falter', 'koi', 'fuchs', 'flieger', 'drache']) { const frei = this.form[n].map((d) => [schwer(d), d]); this.form[n] = B.map((b) => { const s = schwer(b); let k = 0, best = 1e9; frei.forEach(([q], i) => { const e = Math.hypot(q.x * 1.6 - s.x, (q.z + q.y * 0.4) * 1.3 - s.z); if (e < best) { best = e; k = i; } }); return frei.splice(k, 1)[0][1]; }); }
     this.weite = B.map((b) => schwer(b).length() / 0.13);
   }
   // Gestalt a → b (u 0..1), schlag: Flügel, welle: Bogen biegt sich
