@@ -3,7 +3,7 @@ import { lcg } from './zufallsfolge.js';
 import * as THREE from 'three';
 
 // material numbers (brooklynstoff.js draws them)
-export const S = { ziegel: 0, stein: 1, holz: 2, lack: 3, metall: 4, glas: 5, leucht: 6, dach: 7, stoff: 8, putz: 9, gras: 10, rinde: 11, tuch: 12, beton: 13 };
+export const S = { ziegel: 0, stein: 1, holz: 2, lack: 3, metall: 4, glas: 5, leucht: 6, dach: 7, stoff: 8, putz: 9, gras: 10, rinde: 11, tuch: 12, beton: 13, lackholz: 16, messing: 17 };
 const _farben = new Map(), _v = new THREE.Vector3();
 export function F(hex, k = 1) {
   const key = hex + k; let c = _farben.get(key);
