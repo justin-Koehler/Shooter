@@ -1812,7 +1812,7 @@ async function start() {
   const himmelBild = (dt, imMenue) => {
     regie.umgebung(spiel.uhr); himmel.kuppel.position.copy(kamera.position);   // the sky follows the film camera too (else the dome is seen from outside)
     if (!himmelFest && !regie.haelt) {   // the menu shows the strongest sky, normal missions the invasion, a boss darkens it (Justin, 30 Dec, 04:27)
-      lohnbild.schritt(dt); const p = lauf.art === 'menue' ? (menue.seite === 'schwierig' ? HIMMEL_STUFE[schw.id] : 'finale') : anzeige.alt.bossKampf ? 'vorfinale' : lauf.lockdown ? 'invasion' : HIMMEL_JE[lauf.art] || 'fulton', gleich = himmelArt === lauf.art; himmelArt = lauf.art;
+      if (lohnbild.schritt(dt)) spiel.maleWaffe(); const p = lauf.art === 'menue' ? (menue.seite === 'schwierig' ? HIMMEL_STUFE[schw.id] : 'finale') : anzeige.alt.bossKampf ? 'vorfinale' : lauf.lockdown ? 'invasion' : HIMMEL_JE[lauf.art] || 'fulton', gleich = himmelArt === lauf.art; himmelArt = lauf.art;
       himmel.setzePhase(p, gleich ? (lauf.art === 'menue' ? 1.4 : 6) : 0);
     }
     const rissKraft = rissFest >= 0 ? rissFest : regie.an && regie.riss !== null ? regie.riss : himmel.riss;

@@ -66,7 +66,8 @@ export class Lohnbild {
     });
   }
   _waffe(q, o) { for (; q && q !== o; q = q.parent) if (/^(waffe|axt|gewehr)/.test(q.name)) return true; return false; }
-  schritt(dt) { this.t.value += dt; }
+  // true about once a second while a look is worn: hands and weapons loaded late get painted too
+  schritt(dt) { const t = this.t.value; this.t.value += dt; return !!this.look && Math.floor(t) !== Math.floor(this.t.value); }
 }
 
 // RECRUIT: the hero's emblem as a spray on walls and ground
