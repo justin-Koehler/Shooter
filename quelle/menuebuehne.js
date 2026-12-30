@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { zufall as rng } from './zufall.js';
 import { alsObjekt, ladeGlb } from './modelle.js';
 import { ballastModell } from './ballastfigur.js';
+import { chalkModell } from './chalkfigur.js';
 import { Display } from './patchgesicht.js';
 import { Figurenschatten } from './figurenschatten.js';
 import { baueDepot } from './depotszene.js';
@@ -21,6 +22,8 @@ const huelle = (t, d, rein = 0.5, raus = 0.6) => ein(klemm(Math.min(t / rein, (d
 export const SZENEN = {
   funke: { fuss: [39.6, 0.15, 34.8], hoch: 1.98, az: 331, auge: 1.15, fov: 52, riss: [301, 24], dreh: -22, blaetter: true },
   ballast: { fuss: [0, 0, 0], hoch: 2.2, az: 180, auge: 1.25, fov: 46, riss: [172, 33], dreh: -12, depot: true },
+  chalk: { fuss: [40.6, 0.15, 24.6], hoch: 1.9, az: 200, auge: 1.2, fov: 50, riss: [170, 26], dreh: -18, blaetter: true },
+  ori: { fuss: [40.4, 0.15, 30.2], hoch: 1.95, az: 160, auge: 1.2, fov: 50, riss: [150, 28], dreh: -16, blaetter: true },
   patch: { fuss: [50.6, 0.15, 60.5], hoch: 1.8, az: 28, auge: 1.4, fov: 44, riss: [322, 24], dreh: -16, bank: true },
 };
 // per page: how much of the picture height the hero fills, how far right he stands (-1..1), extra pitch, blur of the background
@@ -35,8 +38,8 @@ const SICHT = {
 
 export class Menuebuehne {
   // werfe: called with the name of an event that needs others ('blitz', 'puls'); klang(name) for small sounds
-  constructor(scene, quelle, { patch = null, sonne = null, werfe = () => {}, klang = () => {} } = {}) {
-    Object.assign(this, { quelle, patch, werfe, klang, t: 0, zug: 0, geste: null, naechste: 7, ereignis: 6, seite: 'haupt', bereit: false });
+  constructor(scene, quelle, { patch = null, ori = null, sonne = null, werfe = () => {}, klang = () => {} } = {}) {
+    Object.assign(this, { quelle, patch, ori, werfe, klang, t: 0, zug: 0, geste: null, naechste: 7, ereignis: 6, seite: 'haupt', bereit: false });
     this.stoffe = {}; this.cam = { p: new THREE.Vector3(), az: 350, nick: 5, fov: 42, scharf: 0.24, d: 3 }; this.neu = true; this.S = SZENEN.funke; this.vor = new THREE.Vector3(0, 0, 1); this.quer = new THREE.Vector3(-1, 0, 0);
     const g = this.gruppe = new THREE.Group(); g.name = 'menuebuehne'; g.visible = false; scene.add(g);
     this.schatten = new Figurenschatten(g, sonne); this._dampf(); this._drohne(); this._stueck(); this._blaetter();
@@ -83,7 +86,7 @@ void main() { float t = fract( aA.x + uZeit * ( 0.03 + 0.03 * aA.y ) ), w = uZei
     this.id = id; if (!this.quelle) return;
     if (this.modelle === undefined) {
       this.modelle = null;
-      try { const m = await ladeGlb(this.quelle); m.held_ballast = ballastModell(true); if (this.patch) { this.helfer = await ladeGlb(this.patch); m.held_patch = this.helfer.held_patch; } this.modelle = m; } catch (e) { console.warn('helden.glb', e); }
+      try { const m = await ladeGlb(this.quelle); m.held_ballast = ballastModell(true); m.held_chalk = chalkModell(); if (this.ori) m.held_ori = (await ladeGlb(this.ori)).held_ori; if (this.patch) { this.helfer = await ladeGlb(this.patch); m.held_patch = this.helfer.held_patch; } this.modelle = m; } catch (e) { console.warn('helden.glb', e); }
     }
     if (!this.modelle || !this.modelle['held_' + id] || this.zeigt === id || this.id !== id) return;
     if (this.figur) this.figur.removeFromParent();

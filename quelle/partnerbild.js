@@ -3,8 +3,8 @@
 import * as THREE from 'three';
 import { alsObjekt } from './modelle.js';
 
-const FARBE = { funke: 0xff7a1f, volta: 0xb48cff, granit: 0x9aa4b2, ballast: 0xffb21f, patch: 0x4fe0b0, chalk: 0x2fd6c8 };
-const NAME = { funke: 'FUNKE', volta: 'VOLTA', granit: 'GRANIT', ballast: 'BALLAST', patch: 'PATCH', chalk: 'CHALK' };
+const FARBE = { funke: 0xff7a1f, volta: 0xb48cff, granit: 0x9aa4b2, ballast: 0xffb21f, patch: 0x4fe0b0, chalk: 0x2fd6c8, ori: 0xe8483a };
+const NAME = { funke: 'FUNKE', volta: 'VOLTA', granit: 'GRANIT', ballast: 'BALLAST', patch: 'PATCH', chalk: 'CHALK', ori: 'ORI' };
 
 function schild(text, farbe) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 64;

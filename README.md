@@ -79,6 +79,17 @@ Die lokale Testinstallation kann die Lockdatei verändern. Vor einem Commit prü
 | V, R | Schraubenschlüssel, nachladen |
 | Q | Mech „Some Assembly Required“, wenn alle drei Bauteile fertig sind |
 
+**Ori** (`?held=ori`, am besten mit `&stadt=brooklyn`)
+
+| Taste | Wirkung |
+| --- | --- |
+| Linke Maustaste | Paper Cut: Papierklingen, bleiben stecken; drei Treffer falten ein Ziel (goldene Linien) |
+| Rechte Maustaste | Unfold: alle Klingen fliegen zurück und schneiden, was im Weg steht |
+| Shift | Paper Plane: fliegt dem Blick nach, noch einmal Shift landet, Shift halten gleitet danach weiter |
+| E tippen / halten | gewählte Form falten / wählen (Maus seitlich, Mausrad oder 1 bis 3): Kranich, Fuchs, Schildkröte |
+| V, R | Fächerschlag (gefaltete Ziele werden flach), neuen Fächer falten |
+| Q | Senbazuru: Papierdrache folgt sechs Sekunden dem Blick |
+
 **Ballast** (`?held=ballast`, am besten mit `&stadt=brooklyn`)
 
 | Aktion | Tastatur und Maus | Touch |

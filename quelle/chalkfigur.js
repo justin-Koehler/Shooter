@@ -2,7 +2,7 @@
 // Kleidung und Haut sind „Lofts“: Querschnitte entlang einer Achse, flach schattiert, damit der Stoff große kantige Falten wirft wie im Bild.
 // Gleiche Form wie Ballast (ballastfigur.js): { teile, kinder, pos, quat }, Eckpunktfarben, Blick nach +z. Linke Seite = +x.
 import * as THREE from 'three';
-import { Bau } from './ballastfigur.js';
+import { Bau } from './heldbau.js';
 
 const F = { haut: '#a8683f', hautD: '#8f5433', lippe: '#7d412c', haar: '#1b1822', fade: '#5a3a2b', tuerkis: '#1f9a94', tuerkisD: '#16706e', hell: '#2fd6c8', pink: '#f0468f', pinkD: '#c22f74', gelb: '#ffc02a', gelbD: '#d9921a', creme: '#efe4d2', shirt: '#26222e', hose: '#37324a', hoseD: '#282439', dunkel: '#1e1b27', sohle: '#e8dccb', weiss: '#ffffff', metall: '#8b909c', gold: '#f2b632', kreide: '#f3eee0', band: '#d8c8a8' };
 const _c = new THREE.Color(), rausch = (a, b, s) => { const x = Math.sin(a * 127.1 + b * 311.7 + s * 74.7) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; };
