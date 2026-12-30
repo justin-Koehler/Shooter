@@ -1253,7 +1253,7 @@ async function start() {
   }
   const BAU_SPERRE = [77, 133].flatMap((z) => [-4.5, -1.5, 1.5, 4.5].map((x) => ({ x, z })));
   let waffe = 'gewehr', hudAxt = false, feuerAlt = false, axtGier = null, axtNick = null, duell = null, schulter = 0, weichBahn = null, axtGlut = 0;
-  bruchspiel = spiel.bruch = bruch ? new Bruchspiel({ scene, bruch, raum, luft, gefecht, klang, schuss, spieler, anzeige, brenner, lauf, axtHitze: () => (waffe === 'axt' ? axtGlut : 0), axtKuehle: (f) => { axtGlut = Math.max(0, axtGlut - f); } }) : null;
+  bruchspiel = spiel.bruch = bruch ? new Bruchspiel({ scene, bruch, raum, luft, gefecht, klang, schuss, spieler, anzeige, brenner, lauf, schattenNeu: () => { if (W.fest) W.fest.neu(); }, axtHitze: () => (waffe === 'axt' ? axtGlut : 0), axtKuehle: (f) => { axtGlut = Math.max(0, axtGlut - f); } }) : null;
   // rescue moments (ereignisse.js 'rettung'): now and then a burning car with someone trapped – in fights and in the city
   let rettUhr = 25;
   ereignisse.w.gerettet = () => { lauf.gerettet = (lauf.gerettet || 0) + 1; held.heile(20); klang.sammeln(); anzeige.hinweis('Saved! +20 health', 1.8); stimme.sag('funke', 'Got you. Run – that way, away from the street.', 'leise'); };
@@ -2045,7 +2045,13 @@ async function start() {
       } else anzeige.superkraft(sk.ladung, sk.bereit, sk.aktiv > 0 ? sk.aktiv / sk.dauer : 0, handy ? '!' : 'Q');
     }
     klang.regen(wetter.regen);
-    himmel.schritt(dt, kamera, spieler.ort);
+    himmel.schritt(dt, kamera, W.fest ? W.fest.mitte : spieler.ort);
+    if (W.fest) {   // Brooklyn: the city's shadow is drawn once, what moves gets a soft spot
+      W.fest.schritt(himmel, bild.r, scene, kamera, spiel.stufe); W.boden.anfang();
+      for (const g of gefecht.schlacht.gegner) if (g.k && g.zustand !== 'landet') { const h = W.graubox.boden ? W.graubox.boden(g.k.x, g.k.z) : 0; W.boden.setze(g.k.x, g.k.boden ? g.k.y : h, g.k.z, (g.a.r || 0.45) * 1.5, g.k.boden ? 0 : Math.max(0, g.k.y - h)); }
+      if (bruchspiel) bruchspiel.flecken(W.boden);
+      W.boden.ende();
+    }
     // street life: only what is near is drawn; pigeons walk, peck and fly off from the player and from shots
     if (W.leben) W.leben.schritt(dt, kamera.position);
     if (W.haeuser) W.haeuser.schritt(kamera.position);

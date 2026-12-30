@@ -60,6 +60,9 @@ export class Bruchbild {
       for (const g of liste) { g.nr = m.addGeometry(g); } return m;
     };
     this.fest = batch(geos.fest, L.length + G.stuecke, bauStoff(), 'bruch_fest'); this.fest.castShadow = this.fest.receiveShadow = true;
+    // the city's shadow is drawn once (brooklynlicht.js): what stands counts, flying and lying pieces do not
+    this.fest.userData.stehtFest = true; const schatten = this.fest.onBeforeShadow, zeige = (an) => { for (const s of this.lose) if (s.art === 'fest') this.fest.setVisibleAt(s.id, an); };
+    this.fest.onBeforeShadow = (...x) => { zeige(false); schatten.apply(this.fest, x); }; this.fest.onAfterShadow = () => zeige(true);
     this.glas = batch(geos.glas, L.length + G.scherben, glas, 'bruch_glas'); this.glas.renderOrder = 2;
     this.dinge = L.map((o) => { const F = this.formen.get(o.formNr), i = this.fest.addInstance(F.zustand[0].fest.nr), g = F.zustand.some((z) => z.glas) ? this.glas.addInstance((F.zustand[0].glas || F.zustand[2].glas).nr) : -1; _w.makeRotationY(o.a).setPosition(o.x, o.y, o.z); this.fest.setMatrixAt(i, _w); if (g >= 0) this.glas.setMatrixAt(g, _w); return { o, F, i, g, m: _w.clone(), ruck: 0 }; });
     // pools of pieces
