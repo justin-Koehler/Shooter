@@ -6,7 +6,7 @@ import { ohne, schraegerKasten } from './kollision.js';
 import { Wegnetz } from './wegnetz.js';
 import { planOben, DACH, dachHoehe } from './brooklynoben.js';
 import { planUnten, STATION, loch } from './brooklynuntenplan.js';
-import { planHof } from './brooklynhof.js';
+import { planHof, platten } from './brooklynhof.js';
 import { planArena } from './brooklynarena.js';
 
 export const GRENZE_B = { x0: -74, x1: 56.4, z0: -73, z1: 75 };
@@ -46,7 +46,7 @@ export const HAEUSER = [
   { id: 'bodega', vorn: 'o', x: -11, z: 62, w: 14, d: 13, n: 3, farbe: '#d9583f', sims: '#3a3558', laden: 'bodega', treppe: 1, offen: true, seite: 'r', terrasse: true },
   { id: 'buch', vorn: 'o', x: -11, z: 44, w: 14, d: 14, n: 4, farbe: '#9a4650', sims: '#6a3f52', laden: 'buch', treppe: 1, tank: true, seite: 'l', erker: 1, eingang: true },
   { id: 'schmal', vorn: 'o', x: -11, z: 30, w: 12, d: 14, n: 3, farbe: '#dda070', sims: '#1f5a78', laden: 'cafe', treppe: 0, durch: true },
-  { id: 'musik', vorn: 'o', x: -11, z: 18, w: 16, d: 14, n: 6, farbe: '#c9503f', sims: '#6a5238', laden: 'musik', treppe: 2, tank: true, seite: 'lr', eingang: true, erker: 3 },
+  { id: 'musik', vorn: 'o', x: -11, z: 18, w: 16, d: 14, n: 6, farbe: '#c9503f', sims: '#6a5238', laden: 'musik', treppe: 2, tank: true, seite: 'lr', eingang: true, erker: 3, durch: true },
   { id: 'friseur', vorn: 'o', x: -11, z: 2, w: 14, d: 14, n: 2, farbe: '#e39a68', sims: '#176a70', laden: 'friseur', treppe: 1, terrasse: true },
   { id: 'eckhaus', vorn: 'o', x: -11, z: -12, w: 17, d: 16, n: 4, farbe: '#b8443c', sims: '#3a3558', laden: 'pizza', treppe: 2, tank: true, seite: 'r', eingang: true },
   // cross street, south side (fronts look north), west of a gap that opens the courtyard
@@ -54,10 +54,10 @@ export const HAEUSER = [
   { id: 'q2', vorn: 'n', x: -47, z: -29, w: 15, d: 13, n: 4, farbe: '#93402f', sims: '#1f5a78', laden: 'cafe', treppe: 1, tank: true },
   { id: 'q3', vorn: 'n', x: -62, z: -29, w: 15, d: 13, n: 3, farbe: '#ad4a32', sims: '#3a3558', laden: 'buch', treppe: 0 },
   // cross street, north side (fronts look south)
-  { id: 'n1', vorn: 's', x: -27, z: -51, w: 16, d: 14, n: 5, farbe: '#d9946c', sims: '#6a3f52', laden: 'eule', treppe: 1, tank: true, seite: 'r', erker: 1 },
-  { id: 'n2', vorn: 's', x: -41, z: -51, w: 14, d: 14, n: 3, farbe: '#d8644c', sims: '#176a70', laden: 'musik', treppe: 1, terrasse: true },
-  { id: 'n3', vorn: 's', x: -58, z: -51, w: 17, d: 14, n: 4, farbe: '#8a5068', sims: '#3a3558', laden: 'wascherei', treppe: 2, tank: true },
-  { id: 'n4', vorn: 's', x: -74, z: -51, w: 16, d: 14, n: 3, farbe: '#b5522f', sims: '#1f5a78', laden: 'lager', treppe: 1 },
+  { id: 'n1', vorn: 's', x: -27, z: -51, w: 16, d: 14, n: 5, farbe: '#d9946c', sims: '#6a3f52', laden: 'eule', treppe: 1, tank: true, seite: 'lr', erker: 1 },
+  // no n2: the vacant lot with the basketball court (brooklynhof.js)
+  { id: 'n3', vorn: 's', x: -58, z: -51, w: 17, d: 14, n: 4, farbe: '#8a5068', sims: '#3a3558', laden: 'wascherei', treppe: 2, tank: true, seite: 'l' },
+  { id: 'n4', vorn: 's', x: -74, z: -51, w: 11, d: 14, n: 3, farbe: '#b5522f', sims: '#1f5a78', laden: 'lager', treppe: 1, seite: 'r' },
   { id: 'o1', vorn: 's', x: 11, z: -51, w: 15, d: 14, n: 3, farbe: '#a84a4c', sims: '#3a3558', laden: 'friseur', treppe: 1, tank: true, seite: 'l', erker: 2, eingang: true },
   { id: 'o2', vorn: 's', x: 26, z: -51, w: 15, d: 14, n: 2, farbe: '#dd9a68', sims: '#176a70', laden: 'cafe', treppe: 0, terrasse: true },
   { id: 'o3', vorn: 's', x: 41, z: -51, w: 14, d: 14, n: 1, farbe: '#9a4230', sims: '#6a3f52', laden: 'helios', treppe: 0, seite: 'r' },
@@ -97,7 +97,7 @@ export function lage(h) {
   const p = welt(0, 0), q = welt(h.w, -h.d);
   return { a, welt, drin, x0: Math.min(p.x, q.x), x1: Math.max(p.x, q.x), z0: Math.min(p.z, q.z), z1: Math.max(p.z, q.z) };
 }
-export const cafe = (h) => ({ tuer: [h.w * 0.44, h.w * 0.44 + 1.7], hinten: [h.w * 0.44, h.w * 0.44 + 1.7], theke: [0.9, 4.2, -9.4, -8.6], tische: [[1.6, -2.2], [3.4, -4.6], [9.6, -2.4], [10.2, -5.4], [9.4, -8.6]] });   // room behind the coffee house
+export const cafe = (h) => (h.id === 'musik' ? platten(h) : { tuer: [h.w * 0.44, h.w * 0.44 + 1.7], hinten: [h.w * 0.44, h.w * 0.44 + 1.7], theke: [0.9, 4.2, -9.4, -8.6], tische: [[1.6, -2.2], [3.4, -4.6], [9.6, -2.4], [10.2, -5.4], [9.4, -8.6]] });   // room behind the coffee house
 export const H0 = 4.3, HS = 3.35;                          // ground floor, storey
 export const hoehe = (h) => (DACH[h.id] ? dachHoehe(h) : H0 + h.n * HS + 1.1);   // walkable roofs end at the surface: parapets come from brooklynoben.js
 
@@ -117,11 +117,11 @@ export const DINGE_B = mit([
   ['papierkorb', -7.4, 29, 0], ['papierkorb', 34.2, 25.5, 0], ['bank', 41, 28, 0], ['bank', 37, 33.4, Math.PI], ['bank', 44, 13, 0], ['bank', 54.6, -4, -Math.PI / 2], ['bank', 54.6, 18, -Math.PI / 2],
   ['zeitungsstand', 23.9, 50.4, Math.PI / 2], ['cafe_tisch', -12, 21, 0], ['cafe_tisch', -12.2, 24.4, 0.7], ['cafe_tisch', -10, 27.4, 0.3], ['blumenkuebel', -10, 29.4, 0], ['blumenkuebel', -10, 18.8, 0], ['fahrradstaender', -11.2, -5, Math.PI / 2],
   ['muellsack_haufen', -7.6, 5, 0.6], ['muellsack_haufen', -27, 41, 1.6], ['kiste_stapel', -28, 24, 0.2], ['fass_gruppe', -43.6, 20, 0], ['palette', -42, -2, 0.4], ['rohrstapel', -41, 44, 0.1], ['kiste_holz', -26.6, 14, 0.2],
-  ['briefkasten', -20, -51 + 1.4, 0], ['papierkorb', -34, -47.6, 0], ['hydrant', -48, -47.4, 0], ['blumenkuebel', 16, -49.8, 0], ['cafe_tisch', 31, -49, 0.4], ['muellsack_haufen', -60, -31, 0],
+  ['briefkasten', -20, -51 + 1.4, 0], ['papierkorb', -40.2, -47.6, 0], ['hydrant', -48, -47.4, 0], ['blumenkuebel', 16, -49.8, 0], ['cafe_tisch', 31, -49, 0.4], ['muellsack_haufen', -60, -31, 0],
   ['fass', 32, 70, 0], ['kiste_stapel', 53, 69, 0], ['kiste_holz', 52.6, 65, 0.5], ['palette', 33, 63, 0], ['werkzeugkiste', 44, 70.6, Math.PI], ['bauzaun', -3, 73.6, 0], ['bauzaun', 1, 73.6, 0], ['bauzaun', 5, 73.6, 0],
 ]);
-// cover for fights (area D): concrete barriers and containers; [x, z, turn]
-export const SPERREN = mit([[-3.4, 22, 0], [3.2, 22, 0], [-2.6, -10, 0.12], [3.4, -13, -0.1], [-20, -40, Math.PI / 2], [-38, -37.6, Math.PI / 2], [36, -40, Math.PI / 2], [38.5, -4.6, 1.24], [35.5, 8, 0.6], [47.6, 8.5, 1.2]], -1);
+// cover for fights (area D): the last three concrete barriers, far apart; everything else is in brooklynhof.js (hindernisse); [x, z, turn]
+export const SPERREN = [[-38, -37.6, Math.PI / 2], [36, -40, Math.PI / 2], [38.5, -4.6, 1.24]];
 export const BEETE = [[41.5, 11.4, 6, 2.2], [49.6, 22.5, 2.2, 6.5], [37, 30.6, 5, 2.2]];   // planters on the plaza [x, z, width, depth]
 export const BRUNNEN = [40, 22, 2.6];                           // Atlas monument [x, z, radius of the round bench]
 // small places where time and weight go wrong (brooklynzeichen.js)
@@ -129,7 +129,7 @@ export const ZEICHEN_B = { tassen: [-12.2 + mitte(24.4), 24.4], rad: [56.3, 5, M
 export const WAGEN_B = [29, 8.6, 0.5];                       // food cart
 // small stories (brooklyngeschichte.js): broken bus, AEGIS road blocks, fallen bicycles, shopping bags, cables, floating things
 export const BUS_B = [3.9, -60.5, 1.42];
-export const AEGIS_B = [[-3.9, -54.5, 0.12], [-9, -55.5, -0.1], [2.8, -51.2, -0.15], [51.5, 17.2, 0.1], [55, 14.6, 1.5], [18.6, -36.2, 1.3], [-19.5, -44, 1.6]];
+export const AEGIS_B = [[-3.9, -54.5, 0.12], [2.8, -51.2, -0.15], [51.5, 17.2, 0.1], [55, 14.6, 1.5], [18.6, -36.2, 1.3]];
 export const ANOMALIEN = [{ x: 3.6, y: 0, z: 47, taxi: true, a: 1.75 }, { x: 45.4, y: BORD, z: 5.4 }, { x: -40, y: BORD, z: 1 }];
 export const RAEDER_B = mit([[-10, 10, 0.7], [-7.9, 22.4, 2.0], [8.4, 40.6, 0.3], [35, 28.2, 1.2]], 0);
 export const TUETEN_B = mit([[-8.4, 54, 0], [8.4, 18, 0], [-10.2, -3, 0], [33, 26, 0]], 0);
@@ -141,7 +141,7 @@ export const CONTAINER_B = [[52, 34.4, 0], [-36, 28, Math.PI / 2], [36.5, 51, Ma
 export const WACHE_AUTO = [36.5, 51.7];                      // its middle; 7.4 m long, nose to the north gate
 // forecourt of Station 9 (brooklynvorplatz.js): brush truck on its jack, Funke's motorbike, Patch's charging station [x, z, turn]
 export const VORPLATZ_B = { brush: [54.0, 41.35, Math.PI / 2 + 0.1], motorrad: [29.05, 50.4, Math.PI / 2 + 0.1], laden: [29.95, 62.55, -Math.PI / 2] };
-export const AUTOS_B = mit([['taxi', -3.4, 40.6, 1.5], ['limo', -4.6, 33.6, 1.57], ['transporter', 4.7, 34, 1.57], ['limo', 4.7, 12, -1.57], ['transporter', -4.6, 1, -1.57], ['taxi', -30, -35.4, 0.02], ['gelaende', -58, -44.8, 3.13], ['polizei', -3.6, 14.6, 1.15], ['transporter', 45.5, -10.2, GASSE_A]]);
+export const AUTOS_B = mit([['taxi', -3.4, 40.6, 1.5], ['limo', -4.6, 33.6, 1.57], ['transporter', 4.7, 34, 1.57], ['limo', 4.7, 12, -1.57], ['transporter', -4.6, 1, -1.57], ['taxi', -30, -35.4, 0.02], ['gelaende', -68.5, -44.8, 3.13], ['polizei', -3.6, 14.6, 1.15], ['transporter', 45.5, -10.2, GASSE_A], ['polizei', -19.6, -43.2, 0.5]]);
 export const SEDAN = { taxi: '#eda60c', limo: '#2f5d78', polizei: '#dfe5ee', gelaende: '#4f7a68' };       // these are built here, the rest are the city's car models
 // what the shops put on the pavement, and HELIOS (brooklynladen.js): [kind, house, x and z in the space of its front, turn, width, depth, height]
 export const LADEN_D = [['roller', 'eckhaus', 3.1, 1.15, 0.12, 1.8, 0.7, 1.15], ['tafel', 'schmal', 4.5, 0.75, 0.25, 0.7, 0.6, 1.05], ['kuehl', 'bodega', 12.4, -12.2, 0, 1.9, 0.75, 2.2], ['generator', 'o3', -0.1, 0.85, 0, 2, 1, 1.4], ['plan', 'eck', 11.5, 4.2, -0.5, 1, 0.35, 2.2], ['behaelter', 'q1', 10.4, -15.2, 3.4, 2.3, 1.3, 1.3]];

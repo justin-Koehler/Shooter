@@ -213,7 +213,7 @@ export function baueHaus(f, h, glas, schilder) {
   }); else seite(h.w, -h.d, Math.PI, h.w, !h.kulisse || sicht.includes('h'));
   if (sicht.includes('h')) f.in(h.w, 0, -h.d, Math.PI, () => feuertreppe(f, h.w * 0.35, 4.2, o));
   dach(f, h, o, r);
-  if (h.offen) bodegaInnen(f, h, r); if (h.durch) cafeInnen(f, h, r);
+  if (h.offen) bodegaInnen(f, h, r); if (h.durch && h.id !== 'musik') cafeInnen(f, h, r);   // the record shop: brooklynplatten.js
 }
 
 function cafeInnen(f, h, r) {

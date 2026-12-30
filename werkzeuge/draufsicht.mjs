@@ -4,6 +4,7 @@ import { createRequire } from 'module';
 import * as B from '../quelle/brooklynplan.js';
 import { DACH, nachOben, teile, versetzt } from '../quelle/brooklynoben.js';
 import { RAEUME, KELLER } from '../quelle/brooklynuntenplan.js';
+import { LOT, ZAUN, KORB, LADEN_P, hindernisse } from '../quelle/brooklynhof.js';
 import { LOCKDOWN } from '../quelle/lockdown.js';
 const P = B.planeBrooklyn(), M = 11, X0 = -78, X1 = 66, Z0 = -80, Z1 = 81, W = (X1 - X0) * M, H = (Z1 - Z0) * M, RAND = 560, KOPF = 120;
 const X = (x) => +((x - X0) * M).toFixed(1), Z = (z) => +((z - Z0) * M).toFixed(1), o = [], namen = [];
@@ -22,14 +23,20 @@ poly(band(6), 'fill="#6d7390"'); recht(X0, 62, -46, -34, 'fill="#6d7390"');
 { const G = B.QUERGASSE, a = Math.atan2(G.b[1] - G.a[1], G.b[0] - G.a[0]), n = [-Math.sin(a) * G.halb, Math.cos(a) * G.halb]; poly([[G.a[0] + n[0], G.a[1] + n[1]], [G.b[0] + n[0], G.b[1] + n[1]], [G.b[0] - n[0], G.b[1] - n[1]], [G.a[0] - n[0], G.a[1] - n[1]]], 'fill="#6d7390"'); }
 linie(Array.from({ length: 81 }, (_, i) => [B.mitte(Z0 + i * 2), Z0 + i * 2]), 'stroke="#f0c04a" stroke-width="3" stroke-dasharray="16 14"'); linie([[X0, -40], [57, -40]], 'stroke="#f0c04a" stroke-width="3" stroke-dasharray="16 14"');
 // houses: rooms you can enter, closed ones, pure scenery
-const NAME = { eck: 'Waschsalon', bodega: 'BODEGA|begehbar', buch: 'Panel|Comics', schmal: 'BRICK & BEAN|Durchgang', musik: 'Blue Note|Records', friseur: 'Friseur', eckhaus: 'Pizzeria', e1: 'Pier Fish|Co.', e2: 'Fahrräder', q1: 'Lager', q2: 'Café', q3: 'Bücher', n1: 'Café', n2: 'Musik', n3: 'Waschsalon', n4: 'Lager', o1: 'Friseur', o2: 'Café', o3: 'Lager' };
+const NAME = { eck: 'Waschsalon', bodega: 'BODEGA|begehbar', buch: 'Panel|Comics', schmal: 'BRICK & BEAN|Durchgang', musik: 'BLUE NOTE|Studio dahinter', friseur: 'Friseur', eckhaus: 'Pizzeria', e1: 'Pier Fish|Co.', e2: 'Fahrräder', q1: 'Lager', q2: 'Café', q3: 'Bücher', n1: 'Café', n3: 'Waschsalon', n4: 'Lager', o1: 'Friseur', o2: 'Café', o3: 'Lager' };
 for (const h of B.HAEUSER) { const L = haus(h), offen = h.offen || h.durch, [mx, mz] = mitte(L); if (mz < Z0 || mz > Z1 + 4) continue; poly(L, `fill="${offen ? '#8fe0b0' : h.kulisse ? '#b9a9a6' : '#cf6a4c'}" stroke="#3a2c44" stroke-width="3"`); if (NAME[h.id]) { text(mx, mz - 0.6, NAME[h.id], offen ? 17 : 16, offen ? '#0f4a2c' : '#fff6e8', 'font-weight="700"'); text(mx, mz + (NAME[h.id].includes('|') ? 1.9 : 1.2), `${Math.round(B.hoehe(h))} m`, 13, offen ? '#0f4a2c' : '#ffe3cf'); } else text(mx, mz, 'Kulisse', 13, '#5b4a55'); }
 { const D = B.DEPOT; recht(D.x0, D.x1, D.z0, D.z1, 'fill="#8fe0b0" stroke="#3a2c44" stroke-width="5"'); for (const [a, b] of D.tore) linie([[a, D.z0], [b, D.z0]], 'stroke="#ffd23a" stroke-width="9"'); linie([[D.x0, D.westtor[0]], [D.x0, D.westtor[1]]], 'stroke="#ffd23a" stroke-width="9"'); text(43, 65.5, 'FEUERWACHE 9|Halle begehbar · 26 × 28 m', 19, '#0f4a2c', 'font-weight="700"'); }
 // doors of the two open houses
 for (const h of B.HAEUSER) if (h.offen || h.durch) { const l = B.lage(h), T = h.offen ? B.BODEGA : B.cafe(h); for (const [r, z] of [[T.tuer, 0], [T.hinten, -h.d]]) { const p = l.welt(r[0], z), q = l.welt(r[1], z); linie([[p.x, p.z], [q.x, q.z]], 'stroke="#ffd23a" stroke-width="9"'); } }
+// basketball lot with the alley behind n3, the studio of the record shop
+{ const L = LOT, a = 'fill="#a99db4"'; recht(L.west, L.ost, L.z0, L.hinten, a); recht(L.west, L.gasse, L.hinten, L.z1, a); recht(L.x0, L.x1, L.hinten, L.z1, a); recht(-40.2, -29.6, -72, -52.5, 'fill="#3aa3a6" stroke="#fff6e8" stroke-width="3"'); kreis(KORB.x, KORB.ring, 0.5, 'fill="#ff6a2a" stroke="#fff" stroke-width="2"');
+  for (const [p, q] of ZAUN.teile) linie([[p, ZAUN.front], [q, ZAUN.front]], 'stroke="#3a2c44" stroke-width="4" stroke-dasharray="6 3"'); for (const [p, q] of ZAUN.seite) linie([[L.x0, p], [L.x0, q]], 'stroke="#3a2c44" stroke-width="4" stroke-dasharray="6 3"');
+  text(-35, -59.6, 'BASKETBALL', 18, '#fff', 'font-weight="800"'); text(-51, -71, 'Gasse', 15, '#3a2c44', 'font-weight="700"');
+  const l = B.lage(B.HAEUSER.find((h) => h.id === 'musik')), U = LADEN_P.studio, w = (x, z) => { const q = l.welt(x, z); return [q.x, q.z]; }; for (const W of [[w(U.x, -14), w(U.x, U.tuer[0])], [w(U.x, U.tuer[1]), w(U.x, U.z), w(U.spalt[0], U.z)]]) linie(W, 'stroke="#3a2c44" stroke-width="3"'); }
 // solid things on the ground
 for (const b of P.kaesten) { if (b.tritt || b.rand || b.haus || b.viadukt || b.gitter || b.unter || b.y0 > 0.5) continue; const L = ecken(b), sperre = b.deckung && b.art === 'beton' && Math.abs((b.hw || 0) - 1.6) < 0.01, aegis = b.art === 'stahl' && b.hw === 1.5;
   poly(L, b.baum ? 'fill="#e8962c"' : sperre ? 'fill="#ff8a2c" stroke="#7a3208" stroke-width="2"' : aegis ? 'fill="#ffffff" stroke="#d13a2c" stroke-width="3"' : b.mauer ? 'fill="#3a2c44"' : b.stuetze ? 'fill="#0f4a50"' : b.stahl ? 'fill="#4c78a0" stroke="#1d2a44" stroke-width="2"' : 'fill="#8b7460" stroke="#4a3a30" stroke-width="1"'); }
+{ const T = { platte: 'Platte', geruest: 'Gerüstteil', baum: 'Baum', van: 'Van', drohne: 'Drohne', sand: 'Sandsäcke', stand: 'Marktstand' }; for (const [art, x, z] of hindernisse()) text(x, z + 2, T[art], 12, '#7a3208', 'font-weight="700"'); }
 for (const [x, z] of B.BAEUME) kreis(x, z, 1.9, 'fill="#f0a83a" fill-opacity="0.55" stroke="#c07718" stroke-width="2"');
 // station, railway and what stands under it
 { const T = B.STATION; recht(T.x0, T.x1, T.z0, T.z1, 'fill="#3f2f7a" stroke="#ffd23a" stroke-width="4"'); text(29.2, 19, 'SUBWAY|offen', 15, '#ffe9a8', 'font-weight="700"');
