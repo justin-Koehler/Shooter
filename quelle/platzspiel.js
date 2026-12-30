@@ -20,7 +20,7 @@ export const GABEN = [
   { id: 'flicken', name: 'Field Repair', text: 'full health now, +25 max health', max: 4 },
 ];
 // chance that a kill leaves an Overdrive power-up (health drops stay in gefecht.js)
-const KRAFT = { laeufer: 0.035, spaeher: 0.03, brecher: 0.35, krabbler: 0.004, koloss: 1 };
+const KRAFT = { trooper: 0.035, hound: 0.03, drifter: 0.035, crawler: 0.01, bulwark: 0.12, breacher: 0.25, warden: 0.25, laeufer: 0.035, spaeher: 0.03, brecher: 0.35, krabbler: 0.004, koloss: 1 };
 
 export class PlatzSpiel {
   constructor() {
