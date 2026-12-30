@@ -1470,8 +1470,10 @@ async function start() {
     const k = spieler.k, S = gefecht.schlacht;
     const b = brenner.schritt(dt, S.imFeuer(k.x, k.z));
     if (b === 'ende') { vollesMagazin(); klang.superEnde(); }
+    // the reload has to end before the next one may begin, else a rifle that opened by itself would load for ever
+    if (ladeAlt && !blaster.laedt) { brenner.geladen(ladeOffen); ladeOffen = false; }
     else if (b === 'offen' && !hiebLauf && !blaster.laedt) { ladeOffen = true; blaster.lade(FUNKE.gewehr.ladezeitHeiss); gefuehl.ton('druck'); anzeige.hinweis('OVERHEATED', 0.8); }
-    if (ladeAlt && !blaster.laedt) { brenner.geladen(ladeOffen); ladeOffen = false; } ladeAlt = blaster.laedt;
+    ladeAlt = blaster.laedt;
     const kraft = eingabe.war('kraft'), hieb = eingabe.war('nahkampf');
     if (!darf || brenner.hiebUhr > 0) { if (kraft && !darf) eingabe.halte('kraft'); if (hieb) eingabe.halte('nahkampf'); }   // vorgemerkte Eingabe
     // Q: White Heat

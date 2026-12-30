@@ -119,7 +119,11 @@ export class Goliath {
     } else if (this.zustand === 'rueckzug') {
       // walks to the exit; nobody can hurt it meanwhile, and it does not attack
       const dx = this.rueck.x - k.x, dz = this.rueck.z - k.z, l = Math.hypot(dx, dz); this.t -= dt;
-      if (l > 0.6 && this.t > 0) { vx = dx / l * 5; vz = dz / l * 5; schaut = blickZu(k.x, k.z, this.rueck.x, this.rueck.z); }
+      // something low in its way (a planter, a bench): it leaps over it and lands where it wanted to go
+      if (this.sprung) { this._springe(dt, e); return e; }
+      this.steckt = l > 0.6 && this.weg < 5 * dt * 0.3 ? (this.steckt || 0) + dt : 0;
+      if (this.steckt > 0.5) this.sprung = { x: k.x, z: k.z, y: k.y, t: 0 };
+      else if (l > 0.6 && this.t > 0) { vx = dx / l * 5; vz = dz / l * 5; schaut = blickZu(k.x, k.z, this.rueck.x, this.rueck.z); }
       else { this.zustand = 'kampf'; this.naechster = 1.6; this.haltung = 0; this.post = { x: k.x, z: k.z }; if (this.ausgang) e.push({ typ: 'seitenroute', g, x: this.ausgang.x, z: this.ausgang.z }); }
     } else if (this.zustand === 'taumelt') {
       this.t -= dt; this.haltung = Math.max(0, this.t / GOLIATH.fenster * 100);
@@ -149,6 +153,14 @@ export class Goliath {
     if (this.arena && this.phase < 3) this.arena.halte(k);
     this.weg = Math.hypot(k.x - x0, k.z - z0); g.tempo = this.weg / Math.max(dt, 1e-4); g.gang += this.weg;
     return e;
+  }
+
+  _springe(dt, e) {
+    const g = this.g, k = g.k, p = this.sprung, f = Math.min(1, (p.t += dt) / 1.1);
+    k.x = p.x + (this.rueck.x - p.x) * f; k.z = p.z + (this.rueck.z - p.z) * f; k.y = p.y + 4 * 4.5 * f * (1 - f); k.vy = 0;
+    if (f < 1) return;
+    k.y = p.y; this.sprung = null; this.steckt = 0; this.weg = 1;
+    e.push({ typ: 'stampf', g, x: k.x, z: k.z }, { typ: 'beben', stark: 1 });
   }
 
   // phase changes happen between attacks and also inside an open window
