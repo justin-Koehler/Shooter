@@ -19,7 +19,7 @@ export function bauStoff() {
     sh.vertexShader = WELT_V(sh.vertexShader);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       flat varying float vStoff; varying vec3 vWP; varying vec3 vWN; uniform float uFenster, uAnteil;
-      const float RAUH[ 11 ] = float[ 11 ]( 0.92, 0.78, 0.8, 0.5, 0.52, 0.1, 1.0, 0.95, 0.85, 0.9, 1.0 ); const float METALL[ 11 ] = float[ 11 ]( 0.0, 0.0, 0.0, 0.12, 0.35, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0 );
+      const float RAUH[ 14 ] = float[ 14 ]( 0.92, 0.78, 0.8, 0.5, 0.52, 0.1, 1.0, 0.95, 0.85, 0.9, 1.0, 0.95, 0.9, 0.88 ); const float METALL[ 14 ] = float[ 14 ]( 0.0, 0.0, 0.0, 0.12, 0.35, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 );
       float rauhPlus = 0.0; ` + RAUMLICHT + ` vec3 innenLicht = vec3( 0.0 );` + RAUSCH + `
       // painted bricks: calm colour, single bricks and small groups stand out in three clear tones
       vec3 ziegelwand( vec3 c, vec2 q ) {
@@ -49,6 +49,7 @@ export function bauStoff() {
             if ( eigen.g > eigen.r * 1.8 && abs( eigen.g - eigen.b ) < eigen.g * 0.4 && eigen.g > 0.05 ) { float a = rz( q * 0.9 + 5.0 ) * 0.7 + rz( q * 3.1 ) * 0.3, k = smoothstep( 0.745, 0.75, a ), rand = smoothstep( 0.728, 0.733, a ) - k; c = mix( mix( c, c * 1.7, rand ), vec3( 0.5, 0.2, 0.09 ), k ); }
           }
           else if ( stoff == 2 ) { float br = an.y > 0.6 ? floor( u / 0.26 ) : floor( v / 0.24 ), fu = an.y > 0.6 ? fract( u / 0.26 ) : 0.5; c *= 0.88 + 0.24 * hz( vec2( br, floor( ( an.y > 0.6 ? v : u ) / 2.3 + hz( vec2( br, 1.0 ) ) ) ) ); c *= mix( 0.62, 1.0, smoothstep( 0.0, 0.05, fu ) ); }
+          else if ( stoff == 11 ) { float fu = u * 7.0 + 1.5 * rz( vec2( u * 3.0, v * 1.1 ) ), h = hz( vec2( floor( fu ), floor( v * 1.3 + hz( vec2( floor( fu ), 3.0 ) ) ) ) ); c *= mix( 0.86, 1.14, h ) * mix( 0.7, 1.0, smoothstep( 0.0, 0.16, fract( fu ) ) ); }   // bark in long painted plates
           else if ( stoff == 10 ) c *= mix( 0.86, 1.12, smoothstep( 0.45, 0.55, rz( q * 2.2 ) ) );
           else c *= mix( 0.95, 1.05, strichP );
           // painted light: warm at the top, blue-violet at the foot
@@ -97,23 +98,23 @@ export function grundStoff() {
   return m;
 }
 
-// leaves: soft cluster cards, lit as one round crown, light shining through from behind
-export function laubBild() {
-  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  x.fillStyle = '#fff'; x.fillRect(0, 0, 10, 10); for (let i = 0; i < 13; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * 34, h = 216 + (r() * 3 | 0) * 19; x.save(); x.translate(64 + Math.cos(a) * d, 64 + Math.sin(a) * d); x.rotate(r() * 6.28); x.fillStyle = `rgb(${h},${h},${h})`; x.beginPath(); x.moveTo(-27, 0); x.quadraticCurveTo(-4, -23, 27, 0); x.quadraticCurveTo(-4, 23, -27, 0); x.fill(); x.restore(); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-}
+// leaves: painted sprigs (brooklyngruen.js), lit as one round crown, sun shining through from behind
 export function laubStoff(bild) {
   const m = new THREE.MeshStandardMaterial({ map: bild, vertexColors: true, roughness: 0.75, alphaTest: 0.45, side: THREE.DoubleSide });
+  m.defines = { ...m.defines, COMIC_GLATT: '' };
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uWind = WIND; sh.vertexShader = 'uniform float uWind;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       { vec3 wo = vec3( 0.0 );
         #ifdef USE_INSTANCING
           wo = instanceMatrix[ 3 ].xyz;
         #endif
-        float ph = wo.x * 0.21 + wo.z * 0.17, h = max( position.y - 2.5, 0.0 ); transformed.x += ( sin( uWind * 0.9 + ph ) * 0.035 + sin( uWind * 2.7 + position.x * 2.0 + position.y * 3.0 + ph ) * 0.018 ) * h; transformed.z += cos( uWind * 0.8 + ph * 1.3 + position.y ) * 0.03 * h; }`);
+        float ph = wo.x * 0.21 + wo.z * 0.17, h = max( position.y - 2.5, 0.35 ); transformed.x += ( sin( uWind * 0.9 + ph ) * 0.035 + sin( uWind * 2.7 + position.x * 2.0 + position.y * 3.0 + ph ) * 0.018 ) * h; transformed.z += cos( uWind * 0.8 + ph * 1.3 + position.y ) * 0.03 * h; }`);
     // the card's own back side must not turn the crown's normal round
-    sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3( 0.2, 0.16, 0.08 );');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+totalEmissiveRadiance += diffuseColor.rgb * vec3( 0.1, 0.11, 0.08 );
+      #if NUM_DIR_LIGHTS > 0
+        { float durch = pow( saturate( dot( normalize( vViewPosition ), -directionalLights[ 0 ].direction ) * 0.5 + 0.5 ), 3.0 ) * saturate( 0.55 - 0.45 * dot( normal, normalize( vViewPosition ) ) + 0.3 ); totalEmissiveRadiance += diffuseColor.rgb * diffuseColor.rgb * directionalLights[ 0 ].color * vec3( 1.0, 0.95, 0.5 ) * durch * 0.16; }
+      #endif`);
   };
   m.customProgramCacheKey = () => 'brooklyn_laub';
   return m;
