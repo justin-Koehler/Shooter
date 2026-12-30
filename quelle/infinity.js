@@ -119,13 +119,14 @@ export function ebene(seed, n, weg = null) {
     const F = TRUPPS.filter((t) => n >= t.ab);
     return F.length && d[0] !== 'krabbler' && !d.includes('brecher') && r() < 0.5 ? aus(r, F).wer.slice() : d.slice();
   });
+  if (n > 10 && drops.length && RAEUME.includes(art)) for (let i = 0; i < Math.min(3, Math.floor(n / 9)); i++) drops.push(aus(r, TRUPPS.filter((t) => t.ab > 5)).wer.slice());   // deeper: longer fights, not tougher robots
   if (farbe === 'violett') drops.push([ELITE_WER[Math.min(ELITE_WER.length - 1, Math.floor(n / 4))]]);
   const anzahl = drops.reduce((s, d) => s + d.length, 0), kampf = !A.ruhig;
   const verdreht = !!(weg && weg.verdreht && !bossArt(n));
   return {
     ...w, drops, anzahl, aufgabe: art, farbe, name: (S && S.name) || A.name, text: (S && S.text) || A.text, wer, neuText: neu && kampf && drops.length ? 'NEW: ' + neu.text : '',
     // deeper means new combinations, only a little more life (chapter 17): capped at 2.4 times
-    mods: [], punkte: 1, alle: { tempo: 1, ruestung: 1 }, leben: Math.min(2.4, 1 + 0.045 * (n - 1)) * hart, schaden: Math.min(1.7, 0.55 + 0.035 * (n - 1)) * Math.sqrt(hart),
+    mods: [], punkte: 1, alle: { tempo: 1, ruestung: 1 }, leben: Math.min(2.4, 1 + 0.045 * (n - 1)) * hart, schaden: Math.min(1.7, 0.55 + 0.042 * (n - 1)) * Math.sqrt(hart),
     boss: !!wer, hauptboss: art === 'boss', ruhig: !!A.ruhig, event: !!A.event, verdreht, finale: n === 30,
     // robots with a mark (infinity_wunder.js): from level 6 on, more behind a red portal, all of them in a twisted room
     marken: !kampf || wer ? 0 : verdreht ? 99 : Math.min(8, Math.max(0, Math.floor((n - 3) / 3))) + (farbe === 'rot' ? 2 + Math.floor(n / 4) : farbe === 'violett' ? 1 : 0), doppelt: n >= 16,

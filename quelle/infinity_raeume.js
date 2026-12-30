@@ -22,7 +22,7 @@ export const RAUM = {
   jagd: {
     start(L, M, pl) {
       const q = L._ort(12, 20), g = M.g = L.neu('trooper', q.x, q.z, { figur: L.d.figur('laeufer') });
-      Object.assign(g, { gesteuert: true, zustand: 'jagt', elite: 'The Runner', geprueft: true, ruestung: 0, zurueckGewesen: true }); g.leben = g.max = Math.round(620 * pl.leben);
+      Object.assign(g, { gesteuert: true, zustand: 'jagt', elite: 'The Runner', geprueft: true, ruestung: 0, zurueckGewesen: true }); g.leben = g.max = Math.round(720 * pl.leben);
       M.frist = 60; M.bombe = 3; M.stolpert = 0; M.stufe = 3; for (let i = 0; i < 2 + pl.wache; i++) { const p = L._ort(10, 22); L.neu('trooper', p.x, p.z); }
       L.A.banner('THE RUNNER', 'It carries your card. Do not lose it', 3, 'rot');
     },
@@ -46,7 +46,7 @@ export const RAUM = {
   },
   // from rift to rift while the ground behind you falls away
   flucht: {
-    start(L, M) { M.n = 0; M.alle = 5; M.brennt = 0; M.ruhig = 0; RAUM.flucht._tor(L, M); L.K.warnung(0); },
+    start(L, M) { M.n = 0; M.alle = 5 + Math.min(4, Math.floor(L.P.welle / 6)); M.zuSpaet = 0; M.brennt = 0; M.ruhig = 0; RAUM.flucht._tor(L, M); L.K.warnung(0); },
     _tor(L, M) {
       const k = L.d.spieler.k; let b = null, bw = 1e9;
       for (let i = 0; i < 8; i++) { const q = L._ort(2, 32), w = Math.abs(weit(q, k) - 27); if (w < bw) { bw = w; b = q; } }
@@ -56,8 +56,8 @@ export const RAUM = {
     schritt(L, M, pl, dt) {
       const k = L.d.spieler.k, d = L.d; if (!M.offen) { if (!d.gefecht.lebend()) L._geschafft(); return; }
       M.frist -= dt;
-      if ((L.P.markeUhr -= dt) <= 0) { L.P.markeUhr = 0.35; const f = 1 - Math.max(0, M.frist) / M.ganz; d.zone(M.von.x, M.von.z, 3 + f * weit(M, M.von) * 0.9, ROT, 0.5); }
-      if (M.frist <= 0) { if ((M.brennt -= dt) <= 0) { M.brennt = 0.5; d.schade(6, M.von.x, M.von.z); d.knallBild(k.x + (Math.random() - 0.5) * 8, k.z + (Math.random() - 0.5) * 8, 3); } M.spaet = true; }
+      if ((L.P.markeUhr -= dt) <= 0) { L.P.markeUhr = 0.35; const f = 1 - Math.max(0, M.frist) / M.ganz; d.bild.gefahr(M.von.x, M.von.z, 3 + f * weit(M, M.von) * 0.9, 0.4, 0xff3b20); }
+      if (M.frist <= 0) { if ((M.brennt -= dt) <= 0) { M.brennt = 0.5; d.schade(6, M.von.x, M.von.z); d.knallBild(k.x + (Math.random() - 0.5) * 8, k.z + (Math.random() - 0.5) * 8, 3); } M.spaet = true; if ((M.zuSpaet += dt) > 12) { M.offen = false; d.bild.portale([]); verpasst(L, 'Pulled out at the last second'); return; } }
       if (weit(M, k) < 2 && k.y < 4) {
         L.K.marker(true); L.H(8); if (++M.n >= M.alle) { M.offen = false; M.frist = 0; if (M.spaet) L.P.lohn.misslungen = true; else L._scherben(12); d.bild.portale([]); L._fertig('You made it', M.spaet ? 'Singed, but alive' : 'Not a scratch from the collapse'); L._abschalten(); } else RAUM.flucht._tor(L, M);
       }
@@ -103,7 +103,7 @@ export const RAUM = {
   duell: {
     start(L, M, pl) {
       const art = DUELLE[Math.min(DUELLE.length - 1, Math.floor(L.P.welle / 5))], q = L._ort(12, 20), g = M.g = L.neu(art, q.x, q.z);
-      g.elite = 'Duelist'; g.geprueft = true; g.leben = g.max = Math.round(g.max * 3.4 + 350); g.a = { ...g.a, tempo: g.a.tempo * 1.2 }; M.x0 = q.x;
+      g.elite = 'Duelist'; g.geprueft = true; g.leben = g.max = Math.round(g.max * 4.6 + 450); g.a = { ...g.a, tempo: g.a.tempo * 1.2 }; M.x0 = q.x;
       if (L.P.welle >= 7) L.P.wunder.zeichne(g, L.P.welle, 1); L.A.banner(art.toUpperCase(), 'One opponent. No help for either of you', 3, 'rot'); L.d.bossMusik(true);
     },
     schritt(L, M, pl, dt, lebend) { if ((L.P.markeUhr -= dt) <= 0) { L.P.markeUhr = 0.3; L.d.marke([M.g.k.x, M.g.k.z]); } if (!lebend && M.g.leben <= 0) L._geschafft(); },
@@ -114,7 +114,7 @@ export const RAUM = {
     start(L, M, pl) {
       const d = L.d, G = d.gefecht, q = L._ort(8, 18); M.x = q.x; M.z = q.z; M.nichtNah = true;
       for (let i = 0; i < 9; i++) { if (i % 3 === 0) continue; const w = i / 9 * 6.283; d.kulisse.kasten(q.x + Math.cos(w) * 7, 0, q.z + Math.sin(w) * 7, Math.abs(Math.sin(w)) > 0.7 ? 3.6 : 1.2, 1.9, Math.abs(Math.sin(w)) > 0.7 ? 1.2 : 3.6, { farbe: 0x3b4a6b, rand: 0xff3b30 }); }
-      M.max = Math.round(1400 * pl.leben); M.id = G.objekt('generator', q.x, q.z, M.max); d.marke([q.x, q.z]);
+      M.max = Math.round(1700 * pl.leben); M.id = G.objekt('generator', q.x, q.z, M.max); d.marke([q.x, q.z]);
       for (const a of L.P.welle < 9 ? ['bulwark', 'trooper', 'trooper', 'engineer'] : ['bulwark', 'marksman', 'trooper', 'trooper', 'engineer', 'warden']) L.neu(a, q.x + (Math.random() - 0.5) * 8, q.z + (Math.random() - 0.5) * 8);
       for (let i = 0; i < 2 + (L.P.welle > 12 ? 1 : 0); i++) { const w = i * 2.1 + 0.4, g = L.neu('turm', q.x + Math.cos(w) * 4, q.z + Math.sin(w) * 4); g.a = { ...g.a, dauer: 1e9, waise: 1e9 }; g.leben = g.max = Math.round(160 * pl.leben); }
     },

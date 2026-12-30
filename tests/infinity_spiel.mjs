@@ -45,8 +45,9 @@ for (;;) {
         if (S.menue.seite === 'pause') { S.pause(false); S.eingabe.einmal.clear(); continue; }   // no mouse lock without a real click
         if (S.menue.seite !== 'gabe') return { fehler: 'halted at ' + S.menue.seite, zeilen };
         const rang = (q) => ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Divine'].findIndex((n) => q.innerText.toLowerCase().includes(n.toLowerCase()));
-        const kn = [...document.querySelectorAll('#m-gabe button')], x = kn.find((q) => q.dataset.w.endsWith(':weiter')) || (L.P.stand && (M.kauf = (M.kauf || 0) + 1) % 3 === 0 ? kn.find((q) => q.dataset.w.endsWith(':fort')) : (mensch && L.P.regeln.phase === 'auswahl' && kn.slice().sort((a, c) => rang(c) - rang(a))[0]) || kn[(P.welle * 7) % kn.length]);
+        const kn = [...document.querySelectorAll('#m-gabe button')], x = kn.find((q) => q.dataset.w.endsWith(':weiter')) || (L.P.stand && (M.kauf = (M.kauf || 0) + 1) % 3 === 0 ? kn.find((q) => q.dataset.w.endsWith(':fort')) || kn[kn.length - 1] : (mensch && L.P.regeln.phase === 'auswahl' && kn.slice().sort((a, c) => rang(c) - rang(a))[0]) || kn[(P.welle * 7) % kn.length]);
         if (!L.P.stand && M.e !== P.welle) { M.e = P.welle; zeilen.push(`${P.welle} ${P.plan.name}${P.plan.farbe ? ` [${P.plan.farbe}${P.plan.mindest ? ' ' + P.plan.mindest : ''}]` : ''}${P.plan.blackout ? ' (blackout)' : ''} | ${P.plan.anzahl} robots | ${M.t.toFixed(0)} s${P.plan.frist ? ` of ${P.plan.frist}${P.lohn.puenktlich ? ' in time' : ' late'}` : ''}${P.lohn && P.lohn.misslungen ? ' LOST' : ''}${P.regeln ? ` | ◆ ${L.ich.scherben}` : ''} | health lost ${M.weg.toFixed(0)} | points ${P.s.punkte} | ${x.innerText.replace(/\n/g, ' / ')}`); M.t = 0; M.weg = 0; if (P.welle >= ebenen) return { fertig: true, zeilen: zeilen.splice(0), M }; }
+        if (!x) return { fehler: `a menu without buttons on level ${P.welle}: ${document.getElementById('m-gabe').innerText.slice(0, 200)} ${JSON.stringify(P.stand)} ${P.regeln.phase}`, zeilen: zeilen.splice(0) };
         x.click(); continue;
       }
       if (!sterblich && H.leben < 40) H.leben = H.max;

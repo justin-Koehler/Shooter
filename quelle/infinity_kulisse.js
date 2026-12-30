@@ -45,7 +45,7 @@ export class Kulisse {
     if (an) for (const s of [-1.1, 1.1]) this.gleis.push(achse === 'x' ? this._netz(mitte - 46, mitte + 46, 0.05, 0.13, quer + s - 0.12, quer + s + 0.12, f, true) : this._netz(quer + s - 0.12, quer + s + 0.12, 0.05, 0.13, mitte - 46, mitte + 46, f, true));
   }
   zugAn(achse, quer, mitte, richtung) {
-    this.zugWeg(); const Z = this.zug = { achse, quer, s: mitte - richtung * 62, richtung, wagen: [], v: 0 };
+    this.zugWeg(); const Z = this.zug = { achse, quer, mitte, s: mitte - richtung * 62, richtung, wagen: [], v: 0 };
     for (let i = 0; i < 4; i++) {
       const n = new THREE.Group(), t = (w, h, d, y, f, g) => { const q = new THREE.Mesh(this.wuerfel, this._stoff(f, g)); q.scale.set(w, h, d); q.position.y = y; n.add(q); };
       t(9.4, 1.35, 3, 1.05, i ? 0x35528f : 0xd8352a); t(9.5, 0.12, 3.1, 1.76, 0xffc53d, true); t(9, 0.35, 2.6, 0.3, 0x151b2b); if (!i) { t(1.4, 1.1, 2.4, 2.35, 0x8f2018); t(0.2, 0.5, 1.9, 1.1, 0xfff1b8, true); n.children[4].position.x = 4.8 * richtung; n.children[3].position.x = 3.6 * richtung; }
@@ -56,7 +56,7 @@ export class Kulisse {
   // moves the train by v; k: the player, carried along on the roof. Returns true when it runs into k
   zugSchritt(dt, v, k = null) {
     const Z = this.zug; if (!Z) return false; const weg = v * dt * Z.richtung; let traf = false;
-    if (k) for (const { b } of Z.wagen) if (k.boden && Math.abs(k.y - b.y1) < 0.25 && k.x > b.x0 - 0.3 && k.x < b.x1 + 0.3 && k.z > b.z0 - 0.3 && k.z < b.z1 + 0.3) { if (Z.achse === 'x') k.x += weg; else k.z += weg; break; }
+    if (k) for (const { b } of Z.wagen) if (k.boden && Math.abs(k.y - b.y1) < 0.25 && k.x > b.x0 - 0.3 && k.x < b.x1 + 0.3 && k.z > b.z0 - 0.3 && k.z < b.z1 + 0.3) { if (Math.abs(Z.s + weg - Z.mitte) > 40 && v > 10) k.vy = Math.max(k.vy, 8); else if (Z.achse === 'x') k.x += weg; else k.z += weg; break; }   // at the edge of the arena it throws you off
     Z.s += weg;
     Z.wagen.forEach((w, i) => {
       const m = Z.s - Z.richtung * i * 10, b = w.b; if (Z.achse === 'x') { b.x0 = m - 4.7; b.x1 = m + 4.7; b.z0 = Z.quer - 1.5; b.z1 = Z.quer + 1.5; } else { b.z0 = m - 4.7; b.z1 = m + 4.7; b.x0 = Z.quer - 1.5; b.x1 = Z.quer + 1.5; }

@@ -324,11 +324,13 @@ export class InfinityLauf extends PlatzLauf {
   }
   _toreAuf() {
     const P = this.P, d = this.d, L = P.regeln.wahlWege, k = d.spieler.k, orte = [];
-    // free places near the monument, not too close to each other
-    const F = d.gefecht.plaetze(24, d.mitte, 4, 17).filter((q) => Math.hypot(q.x - k.x, q.z - k.z) > 4);
-    for (const abstand of [8, 5, 0]) for (const q of F) if (orte.length < L.length && !orte.includes(q) && orte.every((o) => Math.hypot(o.x - q.x, o.z - q.z) >= abstand)) orte.push(q);
+    // free places you can see and walk to, those ahead of you first; none: near the middle of the arena
+    const frei = (q) => { const w = Math.hypot(q.x - k.x, q.z - k.z); return w > 4 && (!d.raum.sicht || [0.35, 1.3].every((h) => d.raum.sicht(k.x, k.y + h, k.z, q.x, k.y + h, q.z, d.gefecht.extra))); }, schief = (q) => Math.abs(Math.atan2(Math.sin(Math.atan2(k.x - q.x, k.z - q.z) - (d.spieler.gier || 0)), Math.cos(Math.atan2(k.x - q.x, k.z - q.z) - (d.spieler.gier || 0))));
+    let F = d.gefecht.plaetze(60, [k.x, k.z], 7, 15).filter(frei).sort((a, b) => (schief(a) > 1) - (schief(b) > 1));
+    if (F.length < L.length) F = [...F, ...d.gefecht.plaetze(24, d.mitte, 4, 17)];
+    for (const abstand of [6, 4, 0]) for (const q of F) if (orte.length < L.length && !orte.includes(q) && orte.every((o) => Math.hypot(o.x - q.x, o.z - q.z) >= abstand)) orte.push(q);
     while (orte.length < L.length) orte.push({ x: d.mitte[0] + 9, z: d.mitte[1] + 5 * orte.length });
-    P.tore = L.map((w, i) => { const v = vorschau(w); return { x: orte[i].x, z: orte[i].z, farbe: PORTALE[w.farbe].farbe, zeilen: [v.art, v.name, v.lohn] }; });
+    P.tore = L.map((w, i) => { const v = vorschau(w); return { x: orte[i].x, z: orte[i].z, farbe: PORTALE[w.farbe].farbe, gefahr: v.gefahr, raum: v.name === '???' ? null : w.raum, zeilen: [v.art, v.name, v.lohn] }; });
     P.pause = 1e9; d.bild.portale(P.tore); this.K.superkraft(); this.A.ziel('Choose a portal and step through');
   }
   _tore() {

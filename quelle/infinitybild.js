@@ -1,6 +1,7 @@
 // Infinity, what you see besides the fight: portals with their preview, the stations of the quiet rooms, crystals, the
 // generator, the marks over robots, helpers. Draws only what infinityspiel.js and infinity_wunder.js hand over. Few, shared
 // geometries: portals, stations and helpers are there or hidden, nothing is built during a fight.
+import { portalBild, portalStoff } from './infinity_portalbild.js';
 import * as THREE from 'three';
 import { bolzenNetz } from './schuss.js';
 import { ZIELBILD } from './kampfbild.js';
@@ -8,29 +9,25 @@ import { MARKEN } from './infinity_wunder.js';
 import { alsObjekt } from './modelle.js';
 
 const css = (f) => '#' + f.toString(16).padStart(6, '0');
-const NETZE = 48, HELFER = 4;
+const NETZE = 96, HELFER = 4;
 const stoff = (color, mehr = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0.15, ...mehr });
 const glut = (color) => new THREE.MeshBasicMaterial({ color, toneMapped: false });
 
 // words in the world: a dark plate with a coloured edge, readable from 25 m
-function tafel(zeilen, farbe) {
+function tafel(zeilen, farbe, gefahr = 0) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 220;
   const x = c.getContext('2d'), rahmen = farbe === 0x3a3350 ? '#8f7bd6' : css(farbe);
   x.fillStyle = 'rgba(12,16,30,0.88)'; x.strokeStyle = rahmen; x.lineWidth = 8; x.beginPath(); x.roundRect(6, 6, 500, 208, 22); x.fill(); x.stroke();
   x.textAlign = 'center'; x.textBaseline = 'middle';
   const groesse = [40, 72, 36], y = [46, 108, 172], ton = [rahmen, '#ffffff', '#e6dfd0'];
   zeilen.forEach((t, i) => { let g = groesse[i]; do { x.font = `${i === 1 ? 800 : 600} ${g}px "Barlow Condensed", sans-serif`; g -= 2; } while (x.measureText(t).width > 470 && g > 16); x.fillStyle = ton[i]; x.fillText(t, 256, y[i]); });
+  // how dangerous it is: up to three red teeth in the corner
+  for (let i = 0; i < gefahr; i++) { x.fillStyle = '#ff4a3a'; x.beginPath(); x.moveTo(480 - i * 30, 66); x.lineTo(466 - i * 30, 32); x.lineTo(494 - i * 30, 32); x.fill(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, fog: false, toneMapped: false }));
   s.scale.set(5, 2.15, 1); s.renderOrder = 9;
   return s;
 }
-
-const WIRBEL_V = 'varying vec2 vU; void main() { vU = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }';
-const WIRBEL_F = `uniform vec3 uFarbe; uniform float uZeit; varying vec2 vU;
-void main() { float r = length( vU ); if ( r > 1.0 ) discard; float a = atan( vU.y, vU.x );
-  float s = step( 0.5, fract( a * 0.955 + r * 2.2 - uZeit * 0.35 ) ), rand = smoothstep( 0.78, 0.98, r );
-  vec3 c = mix( uFarbe * 0.45, uFarbe, s * 0.55 + rand ); gl_FragColor = vec4( c + rand * 0.25, 0.62 + 0.3 * rand ); }`;
 
 ZIELBILD.kristall = () => {
   const o = new THREE.Group(), m = stoff(0x5fe6ff, { emissive: 0x1aa0d0, emissiveIntensity: 0.9, flatShading: true });
@@ -108,11 +105,13 @@ export class Infinitybild {
   constructor(scene) {
     this.scene = scene; this.zeit = 0; this.stationen = {}; this.offen = [];
     // portals
-    const ring = new THREE.TorusGeometry(1.45, 0.13, 8, 40), flaeche = new THREE.CircleGeometry(1.42, 40);
-    this.tore = [0, 1, 2].map(() => {
-      const o = new THREE.Group(), R = new THREE.Mesh(ring, glut(0xffffff)), F = new THREE.Mesh(flaeche, new THREE.ShaderMaterial({ uniforms: { uFarbe: { value: new THREE.Color() }, uZeit: { value: 0 } }, vertexShader: WIRBEL_V, fragmentShader: WIRBEL_F, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
-      R.position.y = F.position.y = 1.6; o.add(R, F); o.visible = false; scene.add(o);
-      return { o, R, F, tafel: null };
+    const ring = new THREE.TorusGeometry(1.62, 0.1, 7, 40), flaeche = new THREE.CircleGeometry(1.68, 48), stein = new THREE.DodecahedronGeometry(0.2, 0), fels = stoff(0x2a3150, { flatShading: true });
+    this.tore = [0, 1, 2].map((nr) => {
+      const o = new THREE.Group(), R = new THREE.Mesh(ring, glut(0xffffff)), F = new THREE.Mesh(flaeche, portalStoff()), S = new THREE.InstancedMesh(stein, fels, 16);
+      // broken stones hang around the rim and drift
+      for (let i = 0; i < 16; i++) { const w = i / 16 * 6.283, r = 1.86 + (i * 7 % 5) * 0.07; S.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(Math.cos(w) * r, Math.sin(w) * r, (i % 3 - 1) * 0.12), new THREE.Quaternion().setFromEuler(new THREE.Euler(i, i * 2.1, 0)), new THREE.Vector3(1 + i % 3 * 0.35, 0.8 + i % 4 * 0.25, 1))); }
+      R.position.y = F.position.y = S.position.y = 1.85; F.position.z = 0.02; S.castShadow = true; o.add(R, F, S); o.visible = false; scene.add(o);
+      return { o, R, F, S, tafel: null, t: 0 };
     });
     // marks: a diamond over the head and a ring at the feet
     const M = (g) => { const m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ toneMapped: false, transparent: true, opacity: 0.95 }), NETZE); m.count = 0; m.frustumCulled = false; m.setColorAt(0, new THREE.Color()); scene.add(m); return m; };
@@ -123,17 +122,21 @@ export class Infinitybild {
     // what the big cards set loose (infinity_effekte.js): axes, suns, pulls, small tanks; and what the fusions change on the rifle
     this.sonne = M(new THREE.IcosahedronGeometry(1, 1)); this.huelle = M(new THREE.IcosahedronGeometry(1, 1)); this.huelle.material.opacity = 0.35; this.huelle.material.depthWrite = false;
     this.ring2 = M(new THREE.TorusGeometry(1, 0.035, 5, 40).rotateX(Math.PI / 2)); this.kleine = M(new THREE.CapsuleGeometry(0.13, 0.3, 4, 8));
+    this.leer = new THREE.DataTexture(new Uint8Array(4), 1, 1); this.leer.needsUpdate = true;
+    // warnings on the ground: the whole area at once, a disc that fills it until the blow
+    this.scheibe = M(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2)); this.scheibe.material.opacity = 0.34; this.scheibe.material.depthWrite = false; this.gefahren = [];
     this.aexte = []; this.faden = []; this.kreisel = null; this.fs = null; this.wrack = M(new THREE.BoxGeometry(0.7, 0.45, 0.5)); this.zierde = new THREE.Group(); this.zierden = {}; this.fus = [];
     this._m = new THREE.Matrix4(); this._f = new THREE.Color(); this._q = new THREE.Quaternion(); this._p = new THREE.Vector3(); this._s = new THREE.Vector3();
   }
   // L: [{ x, z, farbe, zeilen: [colour name, room, reward] }]; empty: closed
   portale(L) {
     this.tore.forEach((T, i) => {
-      const p = L[i]; T.o.visible = !!p;
+      const p = L[i]; T.o.visible = !!p; const b = T.F.material.uniforms.uBild; if (b.value && b.value !== this.leer) b.value.dispose(); b.value = null;
       if (T.tafel) { T.o.remove(T.tafel); T.tafel.material.map.dispose(); T.tafel.material.dispose(); T.tafel = null; }
       if (!p) return;
-      T.o.position.set(p.x, p.y || 0, p.z); T.R.material.color.setHex(p.farbe === 0x3a3350 ? 0x8f7bd6 : p.farbe); T.F.material.uniforms.uFarbe.value.setHex(p.farbe);
-      T.tafel = tafel(p.zeilen, p.farbe); T.tafel.position.y = 4.3; T.o.add(T.tafel);
+      T.o.position.set(p.x, p.y || 0, p.z); T.R.material.color.setHex(p.farbe === 0x3a3350 ? 0x8f7bd6 : p.farbe); T.F.material.uniforms.uFarbe.value.setHex(p.farbe === 0x3a3350 ? 0x6a4fc0 : p.farbe); T.t = -0.12 * i;
+      T.o.scale.setScalar(p.raum === undefined ? 0.85 : 1.15); T.F.material.uniforms.uBild.value = p.raum === undefined ? this.leer : portalBild(p.raum, p.farbe);
+      T.tafel = tafel(p.zeilen, p.farbe, p.gefahr); T.tafel.position.y = 4.75; T.o.add(T.tafel);
     });
   }
   // the axe of the hero as a model for the flying ones: a function that makes one
@@ -144,6 +147,7 @@ export class Infinitybild {
       const d = new THREE.Group(); d.add(o, glutH); o.scale.setScalar(1.25); d.visible = false; this.scene.add(d); this.aexte.push(d);
     }
   }
+  gefahr(x, z, r, dauer, farbe = 0xff3b20, y = 0) { if (this.gefahren.length < 44) this.gefahren.push({ x, z, r, dauer, farbe, y, t: 0 }); }
   // bosses: beams from the magnets, scrap that circles the Scrap King, the echo's sun and axe
   baender(L, g) { this.faden = L.map((m) => [m.x, 1.3, m.z, g.k.x, g.k.y + g.a.h * 0.6, g.k.z]); }
   schrott(g, f) { this.kreisel = g && f > 0.02 ? { g, n: Math.ceil(f * 14) } : null; }
@@ -166,9 +170,9 @@ export class Infinitybild {
   }
   // a helper's or a card's extra round
   strahl(ax, ay, az, bx, by, bz) { this.spuren.push([ax, ay, az, bx, by, bz, 0.12]); if (this.spuren.length > this.schuesse.n) this.spuren.shift(); }
-  weg() { this.portale([]); this.station(null); this.spuren.length = 0; this.zier([]); this.schritt(0, null, null, null); }
+  weg() { this.portale([]); this.station(null); this.spuren.length = 0; this.gefahren.length = 0; this.zier([]); this.schritt(0, null, null, null); }
 
-  _effekte(P, k, kamera, t) {
+  _effekte(P, k, kamera, t, dt) {
     const E = P && P.effekte, S = E ? E.sonnen : [], F = E ? E.felder : [], kl = P ? P.spaeter : []; let n = 0, r = 0;
     for (const s of S) {
       const g = Math.min(1, s.uhr * 2) * (1 + 0.08 * Math.sin(t * 11)); this._f.setHex(0xffe08a); this._setze(this.sonne, n, s.x, 1.5, s.z, 0.75 * g, t * 3); this._f.setHex(0xff6a1a); this._setze(this.huelle, n++, s.x, 1.5, s.z, 1.35 * g, -t * 2);
@@ -176,6 +180,8 @@ export class Infinitybild {
     }
     for (const f of F) { const g = 0.3 + f.uhr % 0.8; this._f.setHex(0x1a0f33); this._setze(this.sonne, n, f.x, 1.1, f.z, 0.55, t * 4); this._f.setHex(0x8a4dff); this._setze(this.huelle, n++, f.x, 1.1, f.z, 0.85, -t * 5); this._setze(this.ring2, r++, f.x, 0.14, f.z, f.r * g, t); }
     if (this.fs) { const f = this.fs; this._f.setHex(0xf0dcff); this._setze(this.sonne, n, f.x, 1.5, f.z, 0.8, t * 3); this._f.setHex(0x8a35ff); this._setze(this.huelle, n++, f.x, 1.5, f.z, 1.4, -t * 2); this._setze(this.ring2, r++, f.x, 0.14, f.z, 2.6, t); }
+    let u = 0; this.gefahren = this.gefahren.filter((g) => (g.t += dt) < g.dauer);
+    for (const g of this.gefahren) { if (u > NETZE - 3) break; this._f.setHex(g.farbe); this._setze(this.scheibe, u++, g.x, g.y + 0.1, g.z, g.r, 0); this._setze(this.scheibe, u++, g.x, g.y + 0.12, g.z, g.r * Math.min(1, g.t / g.dauer), 0); if (r < NETZE) this._setze(this.ring2, r++, g.x, g.y + 0.14, g.z, g.r, 0); } this._fertig(this.scheibe, u);
     let q = 0; if (this.kreisel) { const { g, n: m } = this.kreisel; for (; q < m; q++) { this._f.setHex([0x8a93a6, 0xb5482f, 0x3d5a8c, 0xd9a63a][q % 4]); const a = t * 1.6 + q * 2.4; this._setze(this.wrack, q, g.k.x + Math.cos(a) * (1.7 + q % 3 * 0.35), g.k.y + 0.6 + q % 5 * 0.55, g.k.z + Math.sin(a) * (1.7 + q % 3 * 0.35), 1 + q % 2 * 0.6, a * 2); } } this._fertig(this.wrack, q);
     this._fertig(this.sonne, n); this._fertig(this.huelle, n); this._fertig(this.ring2, r);
     let m = 0; this._f.setHex(0xe4e9f0);
@@ -193,8 +199,8 @@ export class Infinitybild {
     }
   }
   schritt(dt, wunder, gegner, k, P = null, kamera = null) {
-    this.zeit += dt; const t = this.zeit; this._effekte(P, k, kamera, t);
-    for (const T of this.tore) if (T.o.visible && k) { T.o.rotation.y = Math.atan2(k.x - T.o.position.x, k.z - T.o.position.z); T.F.material.uniforms.uZeit.value = t; T.R.scale.setScalar(1 + 0.02 * Math.sin(t * 3)); }
+    this.zeit += dt; const t = this.zeit; this._effekte(P, k, kamera, t, dt);
+    for (const T of this.tore) if (T.o.visible && k) { T.o.rotation.y = Math.atan2(k.x - T.o.position.x, k.z - T.o.position.z); T.F.material.uniforms.uZeit.value = t + T.o.position.x; T.t += dt; const a = Math.max(0.01, Math.min(1, T.t / 0.45)), f = a < 1 ? a * (2 - a) * 1.08 : 1; T.F.material.uniforms.uAuf.value = Math.min(1, f); T.R.scale.setScalar(f * (1 + 0.015 * Math.sin(t * 3))); T.S.scale.setScalar(f); T.S.rotation.z = t * 0.12; }
     if (k) for (const o of Object.values(this.stationen)) if (o.visible && this.dreh) o.rotation.y = Math.atan2(k.x - o.position.x, k.z - o.position.z);
     let n = 0, b = 0;
     if (gegner) for (const g of gegner) {
