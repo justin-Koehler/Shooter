@@ -1,5 +1,20 @@
 # Stand der Umsetzung
 
+## Helden und Stadt · 30.12.2026 · nur auf dem Branch `claude/project-thread-7iuucc`, nicht in main
+
+Vorgabe: [synergy.md](synergy.md), Priorität 1 und 2. Taste F vor dem Ding, am Handy auf die Aufforderung tippen. Prüfen: `node tests/umwelt_browser.mjs` (mit `GROSS=1` auf der großen Karte), `tests/umwelt.test.mjs`. Beides besteht, auch mit den neuen Fahrzeugmodellen. Von keinem Menschen gespielt, Bildrate nicht gemessen. Zurückgestellt, weil der Upload vom 30.12. kurz gehalten wird.
+
+| Bereich | Gebaut | Fehlt |
+|---|---|---|
+| Gemeinsame Eigenschaften | Zehn Eigenschaften je Art von Ding (`umwelt.js`), Autos leiten Strom, Papier brennt und steckt Nachbarn an | Gewicht, Temperatur und Zustände aus [weltinteraktion.md](weltinteraktion.md) |
+| Ori | Auto falten und werfen, Straßenschild als Schutzschild, Zeitungen als Klingen, Plakat als Fuchs, Zerbrochenes zurückfalten, Kraniche holen Fundstücke | Treppen aus Wänden, Gleiten durch Fenster, Luftströme |
+| Chalk | Auto mit Gesicht fährt los, Zebrastreifen wirft hoch, gemalte Türen, übermalte Plakate, bleibende Unterschriften, sechs versteckte Zeichnungen | Brücken, Tunnel, Fenster zum Durchsehen |
+| Kettenreaktion | Auto bricht Hydrant, Wasser leitet Strom, Hitze macht Dampf, Drache geht hindurch; allein mit Ori spielbar | Kombinationen zwischen zwei Helden |
+| Ballast, Funke, Patch | Nichts davon | Prototyp mit Ballast und Funke ist Planung |
+| Karte | Autos, Schilder, Plakate und Wände im Block an der Fulton Avenue | Autos und Wände der übrigen großen Karte |
+
+Vor main noch: neuestes main einarbeiten, `npm test`, beide Browserproben, Handy ansehen, Video mit Ton. Eigene, unbestätigte Entscheidungen: Zahlen in `UMWELT`, Orte in `umweltplan.js`, Sprüche in `umweltspiel.js`. Neuer Held: Zeile in `TATEN` (`umwelt.js`) und je Tat eine Funktion unter `TU` (`umweltspiel.js`).
+
 ## Offene Welt, erster Prototyp · 30.12.2026
 
 Vorgabe: [open-world-konzept.md](open-world-konzept.md). Öffnen: Hauptmenü, „Continue“ oder „New Game“; direkt mit `?stadt=brooklyn&karte=gross&modus=offen&auto=1`.
