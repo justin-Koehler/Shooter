@@ -1,5 +1,5 @@
 // Die Roboter der Stahllegion als Regelwerk (ohne Grafik): anrücken, zielen, schießen, zuschlagen, getroffen werden.
-import { naechstesZiel } from './pfad.js';
+import { naechsterWeg } from './aegiskern.js';
 import { imBau, wegDurch } from './innen.js';
 import { GRENZE } from './plan.js';
 import { FUNKE } from './funke.js';
@@ -58,6 +58,7 @@ export class Schlacht {
     this.gegner = []; this.geschosse = [];
     this.e = [];          // Ereignisse dieser Runde
     this.nr = 0;
+    this.mass = 1;        // the player's life and armour against the 125 the AEGIS damage numbers are written for (gefecht.js)
     this.staerke = 1;     // Schaden der Roboter (Kapitel, Welle)
     this.klug = false;    // Schwierigkeit „schwer“ (Bibel): klüger und schneller, nicht zäher
     this.schadenSumme = 0;   // ausgeteilter Schaden (lädt die Superkraft)
@@ -290,7 +291,7 @@ export class Schlacht {
       dx += px * sd * q; dz += pz * sd * q; dy += 0.5;
     }
     const n = Math.hypot(dx, dy, dz) || 1;
-    const ku = { x, y, z, vx: dx / n * tempo, vy: dy / n * tempo, vz: dz / n * tempo, schaden: schaden * this.staerke, rest: art === 'rakete' ? 6 : 3, art: art || 'bolzen', ziel: falsch || (sp.partner ? sp : null) };
+    const ku = { x, y, z, vx: dx / n * tempo, vy: dy / n * tempo, vz: dz / n * tempo, schaden: schaden * this.staerke * (g.a.aegis ? this.mass : 1), rest: art === 'rakete' ? 6 : 3, art: art || 'bolzen', ziel: falsch || (sp.partner ? sp : null) };
     this.geschosse.push(ku);
     if (this.neuGeschosse) this.neuGeschosse.push({ s: ku, nr: g.nr });
     this.e.push({ typ: 'schuss', g, x, y, z, art: art || 'bolzen' });
@@ -303,7 +304,7 @@ export class Schlacht {
     g.wegUhr -= dt;
     if (g.wegUhr <= 0) {
       g.wegUhr = 0.45 + r() * 0.35;
-      g.ziel = weit < 22 ? { x: sp.x, z: sp.z, direkt: true } : naechstesZiel(k, sp);
+      g.ziel = weit < 22 ? { x: sp.x, z: sp.z, direkt: true } : naechsterWeg(this, k, sp);
     }
     let zx, zz;
     if (weit < 22) { zx = dx / weit; zz = dz / weit; } else { zx = g.ziel.x - k.x; zz = g.ziel.z - k.z; const l = Math.hypot(zx, zz) || 1; zx /= l; zz /= l; }
@@ -368,7 +369,7 @@ export class Schlacht {
       const aussen = bau.knoten.aussen;
       if (!ich) {
         const al = Math.hypot(aussen.x - k.x, aussen.z - k.z);
-        if (al > 3.5) { const z = al < 22 ? aussen : naechstesZiel(k, aussen); return { x: z.x, z: z.z, direkt: true }; }
+        if (al > 3.5) { const z = al < 22 ? aussen : naechsterWeg(this, k, aussen); return { x: z.x, z: z.z, direkt: true }; }
         // in front of the house: straight for the front door
         const t = bau.knoten.tuer || aussen;
         if (Math.hypot(t.x - k.x, t.z - k.z) > 0.6) return { x: t.x, z: t.z, direkt: true };
@@ -407,7 +408,7 @@ export class Schlacht {
     const e = this.e = [], r = this.r, raum = this.raum;
     const schein = opt && (opt.koeder || opt.blind) || null;
     this._baueGitter();
-    this.tick++; this._extra = extra; this.zeit += dt; this.markiert = Math.max(0, this.markiert - dt);
+    this.tick++; this.blicke = 6; this._extra = extra; this.zeit += dt; this.markiert = Math.max(0, this.markiert - dt);
     this.wracks = this.wracks.filter((w) => (w.t -= dt) > 0);
     this.lager = held && Math.hypot(held.vx || 0, held.vz || 0) < 1 ? this.lager + dt : 0;
     if (this.felder) this.felder = this.felder.filter((f) => (f.t -= dt) > 0);
@@ -523,7 +524,7 @@ export class Schlacht {
         // the squad only knows what it saw: unseen robots head for the last known spot and search around it
         const such = !g.sieht && !g.auftrag && !(g.gemeldet > 0) && !sp.falsch && sp === held ? this.trupp.suchOrt(g) : null;
         const hin = g.rueck > 0 ? g.rueckOrt : such || sp, hl = Math.hypot(hin.x - k.x, hin.z - k.z);
-        const z = hin === sp ? ((g.sieht && weit < 45) || g.gemeldet > 0 ? sp : naechstesZiel(k, sp)) : hl < 25 ? hin : naechstesZiel(k, hin);
+        const z = hin === sp ? ((g.sieht && weit < 45) || g.gemeldet > 0 ? sp : naechsterWeg(this, k, sp)) : hl < 25 ? hin : naechsterWeg(this, k, hin);
         g.ziel = z === hin ? { x: hin.x, z: hin.z, direkt: true } : z;
         if (such && Math.hypot(this.trupp.wissen.x - k.x, this.trupp.wissen.z - k.z) < 3 && !g.gesucht) { g.gesucht = true; this.trupp._ruf(e, g, 'suche'); }
         if (g.sieht) g.gesucht = false;
