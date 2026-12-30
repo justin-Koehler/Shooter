@@ -9,19 +9,24 @@ const RAUSCH = `
   float rz( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( hz( i ), hz( i + vec2( 1, 0 ) ), f.x ), mix( hz( i + vec2( 0, 1 ) ), hz( i + vec2( 1, 1 ) ), f.x ), f.y ); }`;
 // rooms have their own soft light (bodega, depot): no real lamps needed
 const RAUMLICHT = 'vec3 raumlicht( vec3 p ) { if ( p.x > -23.7 && p.x < -11.25 && p.z > 48.3 && p.z < 61.7 && p.y < 3.96 ) return vec3( 0.85, 0.66, 0.42 ) * ( 0.5 + 0.12 * p.y ); if ( p.x > 30.4 && p.x < 55.6 && p.z > 44.4 && p.z < 71.6 && p.y < 9.2 ) return vec3( 0.5, 0.43, 0.34 ) * ( 0.45 + 0.05 * p.y ); CAFE return vec3( 0.0 ); }\n'.replace('CAFE', () => { const h = HAEUSER.find((q) => q.durch), z = (v) => v.toFixed(4); return `{ vec2 k = p.xz - vec2( ${z(h.x)}, ${z(h.z)} ); vec2 q = vec2( k.x * ${z(Math.cos(h.a))} - k.y * ${z(Math.sin(h.a))}, k.x * ${z(Math.sin(h.a))} + k.y * ${z(Math.cos(h.a))} ); if ( q.x > 0.3 && q.x < ${z(h.w - 0.3)} && q.y < -0.25 && q.y > ${z(-h.d + 0.3)} && p.y < 3.96 ) return vec3( 0.8, 0.58, 0.34 ) * ( 0.5 + 0.12 * p.y ); }`; });
+// light that falls back from the city: the sunlit brick row glows red on pavement and road, the rift lays violet on what faces it
+const RISS_DIR = { value: new THREE.Vector3(0.117, 0.545, -0.83) };   // goldriss.js: az 172, el 33
+const MALLICHT = `uniform vec3 uRissDir; vec3 malLicht( vec3 p, vec3 n ) {
+    float m = p.z > 44.0 || p.z < -29.0 ? 0.0 : 3.75 * ( 1.0 - cos( ( 44.0 - p.z ) / 73.0 * 6.2831853 ) ), d = p.x - m + 11.0, wand = smoothstep( -0.4, 0.3, d ) * exp( -max( d, 0.0 ) / 5.5 ) * smoothstep( -34.0, -26.0, p.z ) * smoothstep( 82.0, 72.0, p.z );
+    return vec3( 1.15, 0.36, 0.2 ) * wand * exp( -max( p.y, 0.0 ) / 7.0 ) * ( 0.2 + 0.8 * saturate( 0.65 * n.y - 0.75 * n.x + 0.1 ) ) * 0.42 + vec3( 0.42, 0.1, 1.0 ) * pow( saturate( dot( n, uRissDir ) * 0.9 + 0.1 ), 3.0 ) * 0.26; }`;
 const WELT_V = (s) => s.replace('#include <common>', '#include <common>\nattribute float aStoff; flat varying float vStoff; varying vec3 vWP; varying vec3 vWN;')
   .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStoff = aStoff; vWP = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vWN = normalize( mat3( modelMatrix ) * objectNormal );');
 
 export function bauStoff() {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1 });
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uFenster = GM.uFenster; sh.uniforms.uAnteil = GM.uAnteil; sh.uniforms.uWind = WIND;
+    sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uFenster = GM.uFenster; sh.uniforms.uAnteil = GM.uAnteil; sh.uniforms.uWind = WIND;
     // cloth of the awnings breathes in the wind
     sh.vertexShader = 'uniform float uWind;\n' + WELT_V(sh.vertexShader).replace('vStoff = aStoff;', 'vStoff = aStoff; if ( aStoff > 11.5 && aStoff < 12.5 ) transformed.y += ( sin( uWind * 1.7 + position.x * 1.1 + position.z * 1.7 ) + 0.5 * sin( uWind * 3.9 + position.z * 4.0 ) ) * 0.018;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       flat varying float vStoff; varying vec3 vWP; varying vec3 vWN; uniform float uFenster, uAnteil;
       const float RAUH[ 14 ] = float[ 14 ]( 0.92, 0.78, 0.8, 0.5, 0.52, 0.1, 1.0, 0.95, 0.85, 0.9, 1.0, 0.95, 0.9, 0.88 ); const float METALL[ 14 ] = float[ 14 ]( 0.0, 0.0, 0.0, 0.12, 0.35, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 );
-      float rauhPlus = 0.0; ` + RAUMLICHT + ` vec3 innenLicht = vec3( 0.0 );` + RAUSCH + `
+      float rauhPlus = 0.0; ` + RAUMLICHT + MALLICHT + ` vec3 innenLicht = vec3( 0.0 );` + RAUSCH + `
       // painted bricks: calm colour, single bricks and small groups stand out in three clear tones
       vec3 ziegelwand( vec3 c, vec2 q ) {
         vec2 st = vec2( q.x / 0.52, q.y / 0.19 ); float reihe = floor( st.y ); st.x += mod( reihe, 2.0 ) * 0.5; vec2 id = floor( st ), f = fract( st );
@@ -30,6 +35,7 @@ export function bauStoff() {
         vec3 stein = c * ( h > 0.86 ? 1.2 : h < 0.16 ? 0.8 : 1.0 ) * ( 1.0 + 0.1 * smoothstep( 0.72, 0.8, f.y ) );
         return mix( c, mix( mix( c, c * vec3( 0.7, 0.62, 0.72 ), 0.35 + 0.55 * feld ), mix( c, stein, 0.3 + 0.7 * feld ), kante ), fein );
       }
+      vec3 lampe( float h ) { return h < 0.45 ? vec3( 1.0, 0.56, 0.22 ) : h < 0.7 ? vec3( 1.0, 0.74, 0.42 ) : h < 0.84 ? vec3( 0.95, 0.9, 0.78 ) : h < 0.94 ? vec3( 0.35, 0.62, 1.0 ) : vec3( 0.85, 0.35, 0.8 ); }   // bulbs, neutral tubes, a TV, a coloured lamp
       float lauf( float y, float oben, float l ) { return step( y, oben ) * smoothstep( oben - l, oben, y ); }
       float pinsel( vec2 q ) { return smoothstep( 0.42, 0.58, rz( q * vec2( 0.5, 0.17 ) + 0.35 * rz( q * 1.3 ) ) ); }   // broad brush strokes, two tones`)
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -41,8 +47,8 @@ export function bauStoff() {
           c = mix( vec3( 0.035, 0.07, 0.1 ), vec3( 0.13, 0.25, 0.33 ), smoothstep( 0.0, 0.7, y ) );
           float a1 = fract( s * 0.55 ); c = mix( c, vec3( 0.42, 0.6, 0.68 ), 0.5 * smoothstep( 0.6, 0.62, a1 ) * smoothstep( 0.76, 0.74, a1 ) + 0.3 * smoothstep( 0.82, 0.83, a1 ) * smoothstep( 0.88, 0.87, a1 ) );
           if ( hh > 0.45 ) c = mix( c, ( hz( w.zx + w.y * 2.3 ) > 0.6 ? vec3( 0.55, 0.2, 0.13 ) : hz( w.xz * 2.1 + w.y ) > 0.55 ? vec3( 0.25, 0.4, 0.42 ) : vec3( 0.62, 0.55, 0.42 ) ) * ( 0.8 + 0.2 * sin( u * 26.0 ) ), step( 0.32 + 0.3 * hz( w.xz + 2.0 ), y ) * 0.85 );   // blinds
-          if ( hz( w.xz * 1.7 + w.y ) > 0.8 ) innenLicht = vec3( 1.0, 0.6, 0.27 ) * ( 0.16 + 0.3 * uFenster ) * ( 0.5 + 0.6 * y );
-          if ( uFenster > 0.0 ) innenLicht += vec3( 1.0, 0.68, 0.36 ) * step( 1.0 - uAnteil, hz( w.xz + w.y * 7.1 ) ) * uFenster * 0.5;
+          if ( hz( w.xz * 1.7 + w.y ) > 0.8 ) innenLicht = lampe( hz( w.zx + w.y * 3.3 ) ) * ( 0.16 + 0.3 * uFenster ) * ( 0.5 + 0.6 * y );
+          if ( uFenster > 0.0 ) innenLicht += lampe( hz( w.zx + w.y * 3.3 ) ) * step( 1.0 - uAnteil, hz( w.xz + w.y * 7.1 ) ) * uFenster * 0.5;
         } else if ( stoff != 6 ) {
           float strichP = pinsel( vec2( u + v * 0.3, v - u * 0.15 ) );
           if ( stoff == 0 ) { c = pow( c, vec3( 0.9 ) ) * vec3( 1.12, 1.0, 1.02 ); c = ziegelwand( c * mix( 0.95, 1.05, strichP ), q ); }
@@ -62,7 +68,7 @@ export function bauStoff() {
         }
         diffuseColor.rgb = stoff == 6 ? vec3( 0.0 ) : c; }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = min( 1.0, RAUH[ stoff ] + rauhPlus );').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = METALL[ stoff ];')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif ( stoff == 6 ) totalEmissiveRadiance += eigen * ( 0.95 + uFenster ); totalEmissiveRadiance += innenLicht + diffuseColor.rgb * raumlicht( vWP );');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif ( stoff == 6 ) totalEmissiveRadiance += eigen * ( 0.95 + uFenster ); totalEmissiveRadiance += innenLicht + diffuseColor.rgb * ( raumlicht( vWP ) + malLicht( vWP, normalize( vWN ) ) );');
   };
   m.customProgramCacheKey = () => 'brooklyn_bau';
   return m;
@@ -72,8 +78,8 @@ export function bauStoff() {
 export function grundStoff() {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, polygonOffset: false });
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uNass = GM.uNass; sh.vertexShader = WELT_V(sh.vertexShader);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nflat varying float vStoff; varying vec3 vWP; varying vec3 vWN; uniform float uNass;' + RAUMLICHT + RAUSCH + `
+    sh.uniforms.uRissDir = RISS_DIR; sh.uniforms.uNass = GM.uNass; sh.vertexShader = WELT_V(sh.vertexShader);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nflat varying float vStoff; varying vec3 vWP; varying vec3 vWN; uniform float uNass;' + RAUMLICHT + MALLICHT + RAUSCH + `
       // distance to the rim of a slab with round corners, in metres
       float platte( vec2 f, vec2 g, float r ) { vec2 d = abs( f - 0.5 ) * g - ( g * 0.5 - r ); return r - length( max( d, 0.0 ) ) - min( max( d.x, d.y ), 0.0 ); }
       float fleck( vec2 q, float g, float r, float n ) { vec2 i = floor( q / g ), f = fract( q / g ) - 0.5 - 0.5 * ( vec2( hz( i + n ), hz( i + n + 7.0 ) ) - 0.5 ); return step( length( f * g ), r * ( 0.5 + hz( i + n + 3.0 ) ) ) * step( 0.62, hz( i + n + 5.0 ) ); }
@@ -83,7 +89,7 @@ export function grundStoff() {
       { vec2 q = vWP.xz; vec3 c = diffuseColor.rgb; float gross = rz( q * 0.13 ), mittel = rz( q * 0.7 + 7.0 ), fein = rz( q * 9.0 ), nah = clamp( 1.0 - fwidth( q.x ) * 14.0, 0.0, 1.0 );
         float ton = smoothstep( 0.44, 0.56, gross + 0.12 * ( mittel - 0.5 ) );
         if ( stoff == 0 || stoff == 3 || stoff == 4 ) {   // cool blue-grey road, two painted tones, a few clear patches and cracks
-          vec3 a = vec3( 0.118, 0.142, 0.196 ) * mix( 0.9, 1.1, ton );
+          vec3 a = vec3( 0.13, 0.152, 0.18 ) * mix( 0.9, 1.1, ton );
           vec2 fl = floor( q / vec2( 5.3, 7.1 ) + 0.3 ), fi = fract( q / vec2( 5.3, 7.1 ) + 0.3 ); if ( hz( fl ) > 0.84 ) a *= mix( 1.0, 0.8, step( 0.12, fi.x ) * step( fi.x, 0.62 ) * step( 0.2, fi.y ) * step( fi.y, 0.7 ) );
           float mitte = q.y > 44.0 || q.y < -29.0 ? 0.0 : 3.75 * ( 1.0 - cos( ( 44.0 - q.y ) / 73.0 * 6.2831853 ) );
           float spur = smoothstep( 0.75, 0.45, abs( abs( abs( q.x - mitte ) - 3.0 ) - 0.8 ) ) * step( abs( q.x - mitte ), 6.0 ); a *= 1.0 + 0.1 * spur;
@@ -118,7 +124,7 @@ export function grundStoff() {
           nassen = smoothstep( 0.72, 0.74, gross ) * uNass;
         } else c *= mix( 0.85, 1.12, ton );
         diffuseColor.rgb = c * mix( vec3( 1.0 ), vec3( 0.62 ), nassen ); }`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * raumlicht( vWP );').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix( stoff == 0 ? 0.88 : 0.8, 0.12, nassen );');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * ( raumlicht( vWP ) + malLicht( vWP, vec3( 0.0, 1.0, 0.0 ) ) );').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix( stoff == 0 ? 0.88 : 0.8, 0.12, nassen );');
   };
   m.customProgramCacheKey = () => 'brooklyn_grund';
   return m;
