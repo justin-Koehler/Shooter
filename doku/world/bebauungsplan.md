@@ -1,6 +1,6 @@
 # Grundstücke und Gebäude, Entwurf 1
 
-Pflege: World Designer. Stand 30.12.2026. **Reine Planung, nichts davon ist gebaut.** Setzt auf [Gleisplan](gleisplan.md) und [Straßenplan](strassenplan.md) auf. Alles hier ist ein **Vorschlag**.
+Pflege: World Designer. Stand 30.12.2026. **Reine Planung, nichts davon ist gebaut.** Setzt auf [Gleisplan](gleisplan.md) und [Straßenplan](strassenplan.md) auf. **Justin hat die Verteilung am 30.12., 16:12 Uhr, bestätigt** („ok“).
 
 Zahlen: [`bebauungsplan.json`](bebauungsplan.json). Quelle: `werkzeuge/stadtplanung/grundstuecke.mjs <ordner>`.
 
