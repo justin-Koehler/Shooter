@@ -9,10 +9,10 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const wurzel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), typ = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
 const srv = http.createServer((q, a) => { const p = path.join(wurzel, decodeURIComponent(q.url.split('?')[0].replace(/^\/$/, '/index.html'))); if (!p.startsWith(wurzel) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { a.statusCode = 404; a.end(); return; } a.setHeader('content-type', typ[path.extname(p)] || 'application/octet-stream'); fs.createReadStream(p).pipe(a); });
 await new Promise((r) => srv.listen(0, r));
-const [ordner, held = 'funke', ...nur] = process.argv.slice(2), wo = (process.env.WO || '8,60,1.6').split(',').map(Number); fs.mkdirSync(ordner, { recursive: true });
+const [ordner, held = 'funke', ...nur] = process.argv.slice(2), wo = (process.env.WO || '-160,30,-2.6').split(',').map(Number); fs.mkdirSync(ordner, { recursive: true });
 // name → what happens before the picture; S = game, laufe(seconds, { feuer, tasten })
 const SZENEN = {
-  erkunden: 'laufe(9, { tasten: ["KeyW"] }); laufe(1)',
+  erkunden: 'laufe(2.5, { tasten: ["KeyW"] }); laufe(6)',
   bereit: 'S.gefecht.held.leben = S.gefecht.held.max; laufe(1.2, { feuer: true }); laufe(0.2)',
   kampf: 'laufe(0.3); const L = S.gefecht.stelleAuf("trooper", { weit: 13, ruhig: true }); S.gefecht.held.leben = S.gefecht.held.max * 0.6; druck("kraft"); laufe(0.1, { tasten: ["KeyE"] }); laufe(1.6, { feuer: true })',
   not: 'S.gefecht.held.leben = S.gefecht.held.max * 0.18; S.gefecht.held.ruhe = -99; S.gefecht.held.panzer = 0; laufe(1.4, { feuer: true }); laufe(0.1)',
@@ -37,6 +37,6 @@ await s.evaluate(() => { const [held, wo] = window.__start, o = S.offen; if (o &
 for (const [n, js] of Object.entries(SZENEN)) {
   if (nur.length && !nur.includes(n)) continue;
   await s.evaluate(`(() => { ${js}; window.__malen = true; laufe(1 / 60); window.__malen = false; })()`);
-  await s.waitForTimeout(500); await s.screenshot({ path: path.join(ordner, `${held}_${n}.png`), timeout: 180000 }); console.log(held, n);
+  await s.waitForTimeout(400); await s.evaluate(() => { for (const a of document.getAnimations()) if (a.transitionProperty) a.finish(); }); await s.waitForTimeout(200); await s.screenshot({ path: path.join(ordner, `${held}_${n}.png`), timeout: 180000 }); console.log(held, n);
 }
 await b.close(); srv.close(); if (schlecht) process.exit(1);

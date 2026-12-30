@@ -467,7 +467,7 @@ async function start() {
     setzeRennen(h);
     zielAn = false; zielt = false; eingabe.zoomF = 1;
     spieler.koerper(h.koerper || KOERPER);
-    heldenbild.setze(id); bild2.setze(id); anzeige.held(h); if (spiel.nimmWahl) spiel.nimmWahl(); 
+    heldenbild.setze(id); bild2.setze(id); schuss.lcdSichtbar(false); anzeige.held(h); if (spiel.nimmWahl) spiel.nimmWahl(); 
     faeuste.neu(); blitzK.neu(); volta.neu(); heldenbild.stab(null); kraefte.neu(); heldenspiel.waehle(id); if (spiel.maleWaffe) spiel.maleWaffe();
   };
 
@@ -2312,7 +2312,7 @@ async function start() {
       else if (nah && schlacht.gegner.length <= 3 && (lauf.wellen ? !lauf.wellen.offen.length : lauf.platz && lauf.platz.laeuft && !lauf.platz.drops.length)) anzeige.zielmarke({ x: nah.k.x, y: nah.k.y + nah.a.h + 0.9, z: nah.k.z }, nd, true, kamera, _bv);
       else anzeige.zielmarke(null);
       if (lauf.kampagne) anzeige.fortschritt(lauf.kampagne.anteil);
-      anzeige.lage(nd, spiel.lage);
+      anzeige.lage(nd, spiel.lage); if (eingabe.feuer) anzeige.ruhe.regung();
       // lantern guidance: only on the way, not while robots are close
       leit.schritt(dt, k, lauf.art === 'kampagne' && !!lauf.marke && nd > 30 && spiel.zeit !== 'dunkel' && spiel.zeit !== 'stromlos');   // no lantern guidance while the power is out
       anzeige.leben(held);
