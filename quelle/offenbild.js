@@ -91,6 +91,11 @@ export class Offenbild {
   }
   // the turn: red eyes, rifle up, aimed at one spot
   scharf(d, x, z) { const o = d.o; if (o.userData.lampen) o.userData.lampen.material = LEUCHT; d.blick = [x, z]; d.g.az = 'zielen'; d.g.fix = { x, y: this.boden(x, z) + 1.3, z }; }
+  // a friendly robot's shot: a short blue line, so one sees whose side it is on
+  schuss(a, b) {
+    const v = new THREE.Vector3().subVectors(b, a), m = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, v.length()), HILFSBLAU); m.position.copy(a).addScaledVector(v, 0.5); m.lookAt(b); m.position.copy(a).addScaledVector(v, 0.5);
+    const d = this._dazu(m, (q, dt) => { if ((q.t += dt) > 0.12) this.weg(q); }, 'relief'); d.eigen = false; return d;
+  }
   // the relief tent of HELIOS and the fence that goes up behind it
   zelt(x, z, gruppe = 'relief') {
     const o = new THREE.Group(), weiss = stoff('#eef1f4', 0.8), dunkel = stoff('#4a515c', 0.6), dach = kiste(4.4, 0.18, 3.2, weiss); dach.position.y = 2.6; o.add(dach);

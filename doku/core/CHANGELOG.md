@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- Mission 02: vor dem Umschwung ein kurzer Kampf, in dem die HELIOS-Roboter mit dir gegen die Hollow kämpfen.
 - Mission 02: gleich beim Auftauchen und beim Umschwung wird gesagt, dass die weißen Roboter von HELIOS sind und warum sie schießen (Veränderte einsammeln, keine Zeugen).
 - Kleine Entdeckungen in der freien Stadt (quelle/entdeckungen.js): am Karussell, an der Tatze, an Kirche, Schule, Musikpavillon und Riss sagt der Held einmal einen Satz. Ballast heißt Elias Bennett.
 - Mission 02: die Tochter sitzt verriegelt auf dem vordersten Wagen und wird mit der Axt befreit; der Helfer-Roboter am Zelt schießt zuerst; das Ende zeigt PANTHEON über Brooklyn. Mission 03 beginnt mit Voss, der sich erklärt. Fehler behoben: das Abkoppeln des Wagens brach im Missions-Zugkampf ab. Neue Heldengeschichten in doku/story/heldengeschichten.md.
