@@ -2,23 +2,76 @@
 // light in soft-edged steps, blue-violet shadows, warm rims on curved forms, halftone dots where light turns to shadow,
 // hatching in deep shadow. It patches three's shader chunks, so it must be imported before the first material compiles
 // and costs no extra draw calls. Outlines and screen effects sit in bild.js. Rules: doku/stil.md.
-import { ShaderChunk, ShaderLib } from 'three';
+import { ShaderChunk, ShaderLib, DepthTexture, LessEqualCompare, LinearFilter, UnsignedIntType } from 'three';
 
 // shared by all materials (a plain object is passed by reference): x look 0..1, y size of a drawing dot in pixels,
 // z halftone, w hatching
 export const COMIC = { x: 1, y: 1, z: 1, w: 1 };
 // the rift's light on the city: direction as the camera sees it, w strength (main.js sets it every frame)
 export const RISSLICHT = { x: 0, y: 0, z: -1, w: 0 };
+// where reality loses its finished paint (doku/artbible.md, 11.2): a ball in the world in which everything lit is still the pencil drawing it was
+// made from. x, y, z centre, w radius in metres; 0 = off, then it costs one comparison. SKIZZEZEIT: seconds, the lines are redrawn five times each
+export const SKIZZE = { x: 0, y: 0, z: 0, w: 0 }, SKIZZEZEIT = { value: 0 };
+// second shadow map for everything that moves (wanderschatten.js): w 1 = on; and clouds that drift over the city as wide soft shade
+// (x, z: how far they have drifted in metres, w: strength; the sun's direction decides where a cloud's shade meets a wall)
+const karte = new DepthTexture(1, 1, UnsignedIntType); karte.compareFunction = LessEqualCompare; karte.minFilter = karte.magFilter = LinearFilter;
+karte.needsUpdate = true;   // must exist on the graphics card before anything is drawn into it: without it whole materials vanish where nothing moves or on Low
+karte.clone = () => karte;   // three copies the uniforms of every material, but there is only one map
+export const WANDER = { w: 0, schritt: 1 / 1024, karte, matrix: { elements: new Array(16).fill(0) } }; const AN = { get x() { return WANDER.w; }, get y() { return WANDER.schritt; } };
+export const WOLKENSCHATTEN = { x: 0, y: 0, z: 0, w: 0 }, SONNENRICHTUNG = { x: 0, y: 1, z: 0 };
 // ?comic=0: the plain look without any of this code, for before/after pictures and for measuring
 export const comicAus = () => typeof location !== 'undefined' && new URLSearchParams(location.search).get('comic') === '0';
 
 const KOPF = `
 #define COMIC
-uniform vec4 uComic, uRissLicht;
+uniform vec4 uComic, uRissLicht, uSkizze;
+uniform vec2 uSkizzeUhr;
+#define uSkizzeZeit uSkizzeUhr.x
+uniform highp sampler2DShadow uWander; uniform mat4 uWanderM; uniform vec2 uWanderAn; uniform vec4 uWolken; uniform vec3 uSonnenweg;
 float cFigur = 1.0;
 float cLicht = 0.0;   // how much sun arrives here (after steps and cast shadow)
 float cHasch( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * .1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
 float cRausch( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( cHasch( i ), cHasch( i + vec2( 1, 0 ) ), f.x ), mix( cHasch( i + vec2( 0, 1 ) ), cHasch( i + vec2( 1, 1 ) ), f.x ), f.y ); }
+// shade of what moves and of the clouds: factor on the sunlight. v: vector from the point to the eye, as the camera sees it
+float cSchattenDazu( vec3 v ) {
+	float s = 1.0;
+	vec3 o = ( vec4( - v, 0.0 ) * viewMatrix ).xyz + cameraPosition;
+	if ( uWanderAn.x > 0.5 ) {
+		vec4 q = uWanderM * vec4( o, 1.0 ); q.xyz /= q.w; vec2 r = abs( q.xy - 0.5 );
+		if ( max( r.x, r.y ) < 0.495 && q.z < 1.0 ) { float t = uWanderAn.y * 1.5; q.z -= 0.0007;
+			float d = ( texture( uWander, vec3( q.xy + vec2( t, 0.4 * t ), q.z ) ) + texture( uWander, vec3( q.xy + vec2( -0.4 * t, t ), q.z ) ) + texture( uWander, vec3( q.xy + vec2( -t, -0.4 * t ), q.z ) ) + texture( uWander, vec3( q.xy + vec2( 0.4 * t, -t ), q.z ) ) ) * 0.25;
+			s = mix( 0.12, 1.0, max( d, smoothstep( 0.42, 0.495, max( r.x, r.y ) ) ) ); }
+	}
+	if ( uWolken.w > 0.0 ) { vec2 p = ( o.xz - uSonnenweg.xz / max( uSonnenweg.y, 0.2 ) * o.y + uWolken.xz ) * 0.0085; float w = cRausch( p ) * 0.68 + cRausch( p * 2.7 + 7.0 ) * 0.32; s *= 1.0 - uWolken.w * smoothstep( 0.54, 0.7, w ); }
+	return s;
+}
+// pencil drawing under the paint. o: place in the world, n: normal there, f: paint, l: light 0..1, s: sun. Returns colour, a = how much of it
+vec4 cSkizze( vec3 o, vec3 n, vec3 f, float l, float s, float weit ) {
+	vec3 an = abs( n ); vec2 p = an.y > max( an.x, an.z ) ? o.xz : ( an.x > an.z ? o.zy : o.xy );
+	float d = distance( o, uSkizze.xyz ), rau = ( cRausch( o.xy * 0.9 + o.z * 0.7 ) - 0.5 ) * 1.5 + ( cRausch( o.xy * 3.4 + o.z * 2.9 ) - 0.5 ) * 0.55 + ( cRausch( p * 31.0 ) - 0.5 ) * 0.07;
+	float k = uSkizze.w - d + rau * min( uSkizze.w, 2.6 ) * 0.42;   // metres inside the torn edge
+	if ( k < -0.16 ) return vec4( 0.0 );
+	vec3 hell = 0.36 * max( s * ( 0.42 + 0.58 * l ), 1.05 ) * mix( vec3( 0.86, 0.74, 1.4 ), vec3( 1.0 ), smoothstep( 0.0, 0.5, l * min( s, 1.0 ) ) );   // paper stays paper in the shade, only cooler
+	if ( k < 0.0 ) return k > -0.055 ? vec4( mix( vec3( 1.9, 1.15, 0.3 ), vec3( 1.7, 0.6, 0.06 ), - k / 0.055 ), 1.0 ) : vec4( vec3( 0.1, 0.04, 0.16 ) * hell, 0.75 * smoothstep( -0.16, -0.05, k ) );   // burning gold edge, shade of the lifted paint
+	vec3 papier = vec3( 1.0, 0.84, 0.64 ) * ( 0.94 + 0.1 * cRausch( p * 9.0 ) + 0.05 * cHasch( floor( p * 90.0 ) ) );
+	if ( k < 0.075 ) return vec4( papier * hell * 1.35, 1.0 );   // white core of the torn paper
+	vec3 w = sqrt( max( f, 0.0 ) ); float ton = dot( w, vec3( 0.3, 0.55, 0.15 ) ) * ( 0.6 + 0.4 * l );
+	float takt = floor( uSkizzeZeit * 5.0 ), g = 0.045 * exp2( floor( log2( max( weit * uComic.y * 0.0115, 0.03 ) / 0.045 ) + 0.5 ) );   // width of a stroke follows the distance
+	vec2 q = p + 0.5 * g * vec2( cRausch( p * 1.3 + takt * 7.1 ) - 0.5, cRausch( p * 1.3 + 40.0 + takt * 3.7 ) - 0.5 );
+	float druck = smoothstep( 0.22, 0.6, cRausch( vec2( q.x * 0.62 + q.y * 0.78, ( q.x * 0.78 - q.y * 0.62 ) * 0.16 ) / g + takt ) ) * ( 0.45 + 0.75 * cRausch( q / ( g * 11.0 ) + 5.0 ) );   // the hand presses harder here, lighter there
+	#define STRICH( a, b, dick ) ( 1.0 - smoothstep( dick, dick + 0.16, abs( fract( ( q.x * a + q.y * b ) / g ) - 0.5 ) ) )
+	float h = STRICH( 0.62, 0.78, 0.09 ) * smoothstep( 0.62, 0.42, ton ) * 0.7 + STRICH( -0.7, 0.71, 0.09 ) * smoothstep( 0.34, 0.24, ton ) * 0.6 + STRICH( 0.12, 0.99, 0.12 ) * smoothstep( 0.22, 0.1, ton ) * 0.8;
+	vec3 farbe = mix( papier, papier * mix( vec3( 1.0 ), w / max( max( w.r, max( w.g, w.b ) ), 0.05 ), 0.5 ), 0.42 * smoothstep( 0.35, 0.65, cRausch( p * 0.8 + 3.0 ) ) );   // rests of a first wash of colour
+	// every seam of the painting is a drawn line: materials that know their joints say so (cNaht, brooklynstoff.js), for all others the change of colour does
+	#ifdef COMIC_NAHT
+	float kante = max( cNaht * 0.9, 0.7 * smoothstep( 0.09, 0.2, length( fwidth( w ) ) ) );
+	#else
+	float kante = smoothstep( 0.025, 0.11, length( fwidth( w ) ) );
+	#endif
+	vec2 bau = abs( fract( p / 1.4 + 0.013 * vec2( sin( p.y * 0.7 ), sin( p.x * 0.6 ) ) ) - 0.5 ) * 1.4; float linie = max( smoothstep( g * 0.16, g * 0.05, bau.x ), smoothstep( g * 0.16, g * 0.05, bau.y ) );   // construction lines
+	farbe = mix( farbe, vec3( 0.3, 0.42, 0.62 ), linie * 0.5 ); farbe = mix( farbe, vec3( 0.075, 0.05, 0.13 ), clamp( max( h * druck, kante * 0.85 ), 0.0, 0.92 ) );
+	return vec4( farbe * hell, 1.0 );
+}
 float cStufen( float x ) {   // three steps and shadow; each edge short and soft, a slight slope inside a step
 	float s = 0.36 * smoothstep( 0.02, 0.1, x ) + 0.32 * smoothstep( 0.3, 0.4, x ) + 0.26 * smoothstep( 0.64, 0.76, x );
 	#ifdef COMIC_HAUT
@@ -38,6 +91,10 @@ if (!comicAus()) {
 setze('lights_physical_pars_fragment', vorher);
 setze('lights_lambert_pars_fragment', vorher);
 
+{ // the sun also meets the moving shadows and the clouds; the darkest of the three counts, they do not add up
+  const t = ShaderChunk.lights_fragment_begin, m = t.match(/directLight\.color \*= (\( directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap\[ i \][^;]*);/); if (!m) throw new Error('comic.js: three changed lights_fragment_begin');
+  ShaderChunk.lights_fragment_begin = t.replace(m[0], `{ float cS = ${m[1]};\n#if defined( COMIC ) && ( UNROLLED_LOOP_INDEX == 0 )\nif ( receiveShadow ) cS = min( cS, cSchattenDazu( vViewPosition ) );\n#endif\ndirectLight.color *= cS; }`);
+}
 ShaderChunk.opaque_fragment = `
 #ifdef COMIC
 {
@@ -53,7 +110,7 @@ ShaderChunk.opaque_fragment = `
 	float cGrau = dot( cEigen, vec3( 0.2126, 0.7152, 0.0722 ) );
 	// what is blue already gets no more blue but calms down (petrol steel and cool asphalt must not turn ultramarine)
 	float cBlau = smoothstep( 1.05, 1.9, cEigen.b / max( cGrau, 0.001 ) );
-	cEigen = mix( cEigen, mix( cEigen, vec3( cGrau ), 0.2 + 0.24 * cBlau ) * mix( vec3( 1.04, 1.06, 1.6 ), vec3( 1.14, 1.16, 1.12 ), cBlau ), cSchatten * cAn );
+	cEigen = mix( cEigen, mix( cEigen, vec3( cGrau ), 0.2 + 0.24 * cBlau ) * mix( vec3( 1.12, 1.02, 1.78 ), vec3( 1.14, 1.16, 1.12 ), cBlau ), cSchatten * cAn );
 	// drawn tone: dots at the turn of the light, strokes in the deep. Only near enough to read, never on small screens' scale
 	float cNah = ( 1.0 - smoothstep( 18.0, 46.0, cWeit ) ) * cAn;
 	#if ! defined( COMIC_GLATT ) && ! defined( COMIC_FIGUR )
@@ -94,7 +151,14 @@ ShaderChunk.opaque_fragment = `
 	#ifdef COMIC_HAUT
 	cEigen *= mix( vec3( 1.0 ), vec3( 1.16, 0.94, 0.86 ), smoothstep( 0.0, 0.2, cL ) * ( 1.0 - smoothstep( 0.25, 0.6, cL ) ) * cAn );   // warmes Licht unter der Haut
 	#endif
+	#ifdef COMIC_RUECK   // light a surface gets back from its neighbours (bodenfeld.js): cRueck where the sun shines, cSchein always
+	cEigen += ( cRueck * ( 0.25 + 0.75 * cL ) + cSchein ) * min( cSonne, 3.0 ) * 0.5;
+	#endif
 	outgoingLight = cEigen + totalEmissiveRadiance;
+	#if ! defined( COMIC_FIGUR )
+	if ( uSkizze.w > 0.0 ) { vec3 sO = ( vec4( - vViewPosition, 0.0 ) * viewMatrix ).xyz + cameraPosition;
+		if ( distance( sO, uSkizze.xyz ) < uSkizze.w * 1.5 + 0.5 ) { vec4 sk = cSkizze( sO, ( vec4( geometryNormal, 0.0 ) * viewMatrix ).xyz, diffuseColor.rgb, cL, cSonne, cWeit ); outgoingLight = mix( outgoingLight, sk.rgb, sk.a ); } }
+	#endif
 	#if defined( COMIC_FIGUR ) && defined( OPAQUE )
 		cFigur = 0.4;   // marks figures in the picture's alpha: bild.js inks them dark violet
 	#endif
@@ -108,4 +172,4 @@ ShaderChunk.opaque_fragment = `
 
 }
 
-for (const n of ['physical', 'standard', 'lambert']) Object.assign(ShaderLib[n].uniforms, { uComic: { value: COMIC }, uRissLicht: { value: RISSLICHT } });
+for (const n of ['physical', 'standard', 'lambert']) Object.assign(ShaderLib[n].uniforms, { uComic: { value: COMIC }, uRissLicht: { value: RISSLICHT }, uSkizze: { value: SKIZZE }, uSkizzeUhr: { value: { get x() { return SKIZZEZEIT.value; }, y: 0 } }, uWander: { value: WANDER.karte }, uWanderM: { value: WANDER.matrix }, uWanderAn: { value: AN }, uWolken: { value: WOLKENSCHATTEN }, uSonnenweg: { value: SONNENRICHTUNG } });

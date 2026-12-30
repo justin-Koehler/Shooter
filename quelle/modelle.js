@@ -3,6 +3,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { clone as klone } from 'three/addons/utils/SkeletonUtils.js';
+import { OriFigur } from './orifigur.js';
+import { ChalkFigur } from './chalkleben.js';
 
 const _c = new THREE.Color();
 // gepackte Modelle haben Normalen als 8-Bit-Zahlen: hier wieder Kommazahlen, damit sich alles zusammenlegen lässt
@@ -34,7 +37,8 @@ function vorbereiten(mesh, m4) {
   // Formen (Shape Keys, z. B. Oris Hand): als Abweichung von der Grundform
   const mo = g.morphAttributes; if (mo.position) { out.morphTargetsRelative = true; for (const k of ['position', 'normal']) if (mo[k]) out.morphAttributes[k] = mo[k].map((a) => { const f = alsFloat(a); if (m4 && k === 'position') f.applyMatrix4(new THREE.Matrix4().extractRotation(m4).scale(new THREE.Vector3().setFromMatrixScale(m4))); return f; }); }
   out.setIndex(g.index);
-  return { art, geo: out, bild: (mesh.material && mesh.material.map) || null };   // bild: painted sheet (Funke), else null
+  const bild = (mesh.material && mesh.material.map) || null; if (bild && mesh.material.normalMap) bild.userData.relief = mesh.material;   // Normal Map zum Blatt
+  return { art, geo: out, bild };   // bild: painted sheet (Funke), else null
 }
 
 function legeZusammen(liste) {
@@ -94,10 +98,18 @@ export async function ladeGlb(quelle) {
   const gltf = typeof quelle === 'string' ? await lader.loadAsync(quelle)
     : await lader.parseAsync(quelle.buffer.slice(quelle.byteOffset, quelle.byteOffset + quelle.byteLength), '');
   const out = {};
+  let haut = false; gltf.scene.traverse((o) => { haut = haut || !!o.isSkinnedMesh; });
+  if (haut) { const m = skelettModell(gltf); return { [m.name]: m }; }
   KNOTEN = gltf.parser.json.nodes;
   for (const k of gltf.scene.children) out[k.name] = wandle(k, gltf.parser.associations, true);
   KNOTEN = null;
   return out;
+}
+
+// Modell mit gemalten Texturen: die Teile bleiben, wie sie in der Datei stehen, samt Material { name: Mesh }.
+export async function ladeBemalt(adresse) {
+  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(adresse);
+  return Object.fromEntries([...gltf.scene.children].map((o) => [o.name, o]));
 }
 
 // Bemalte Teile: das Material der Art, dazu das Texturblatt (je Material und Bild nur einmal).
@@ -108,13 +120,46 @@ function mitBild(m, bild) {
     const n = new m.constructor();   // ohne clone(): userData enthält die Karte selbst
     const u = m.userData; m.userData = {}; n.copy(m); m.userData = u;
     n.onBeforeCompile = m.onBeforeCompile; n.customProgramCacheKey = m.customProgramCacheKey;
-    bild.anisotropy = 4; n.map = bild; alle.set(bild, n);
+    bild.anisotropy = 4; n.map = bild; const r = bild.userData.relief; if (r) { n.normalMap = r.normalMap; n.normalScale = r.normalScale.clone(); } alle.set(bild, n);
   }
   return alle.get(bild);
 }
 
+// Figuren mit Skelett (werkzeuge/blender/held_skelett.py): ein Netz, ein Material mit Bildern (Farbe, Relief, Rauheit), Knochen statt
+// Teile (o.teil[name]), dazu die leichte Stufe "fern". Jede Figur bekommt ihr eigenes Skelett. LEBEN: wer die Knochen bewegt.
+const LEBEN = { held_ori: OriFigur, held_chalk: ChalkFigur }, WEIT = 9, _o = new THREE.Vector3(), _k = new THREE.Vector3();
+let LEICHT = false; export const leichteFiguren = (ja) => { LEICHT = ja; };   // schwache PCs: immer das leichte Netz
+function skelettModell(gltf) {
+  const wurzel = gltf.scene.children.find((k) => { let b = false; k.traverse((o) => { b = b || o.isBone; }); return b; }), name = wurzel.name;
+  gltf.scene.traverse((o) => { if (o.isSkinnedMesh) { o.userData.fern = o.name === 'fern' || !!(o.parent && o.parent.name === 'fern'); o.geometry.computeBoundingBox(); } });
+  return { name, teile: [], kinder: {}, haut: gltf.scene };
+}
+const mitKarten = (m, q) => {   // das Material der Art mit den Bildern der Figur; einfache Stoffe (schwache PCs) nehmen nur die Farbe
+  const alle = m.userData.karten || (m.userData.karten = new Map());
+  if (!alle.has(q)) {
+    const n = new m.constructor(), u = m.userData; m.userData = {}; n.copy(m); m.userData = u; n.onBeforeCompile = m.onBeforeCompile; n.customProgramCacheKey = m.customProgramCacheKey; if (m.defines) n.defines = { ...m.defines };   // copy() wirft die Comic-Schalter weg
+   
+    n.vertexColors = false; n.side = THREE.DoubleSide; n.shadowSide = THREE.FrontSide; n.map = q.map; if (q.map) q.map.anisotropy = 4;
+    if (n.isMeshStandardMaterial) { n.normalMap = q.normalMap; n.roughnessMap = n.metalnessMap = q.roughnessMap; n.aoMap = q.aoMap; n.roughness = n.metalness = 1; }
+    alle.set(q, n);
+  }
+  return alle.get(q);
+};
+function mitSkelett(modell, mat) {
+  const o = new THREE.Group(), k = klone(modell.haut), netze = []; o.name = modell.name; o.teil = {}; o.add(k);
+  k.traverse((x) => { if (x.isBone) o.teil[x.name] = x; if (x.isSkinnedMesh) netze.push(x); });
+  for (const x of netze) { x.material = mitKarten(mat('bild'), x.material); x.castShadow = x.receiveShadow = true; x.frustumCulled = false; x.userData.art = 'bild'; }
+  const nah = netze.filter((x) => !x.userData.fern), fern = netze.filter((x) => x.userData.fern); o.nah = nah; o.fern = fern;
+  // weit weg oder auf schwachen PCs das leichte Netz; stufe(true) erzwingt es
+  const stufe = (weit) => { const f = fern.length > 0 && (weit || LEICHT); for (const x of nah) x.visible = !f; for (const x of fern) x.visible = f; };
+  const pruefe = (r, s, kam) => { if (kam.isPerspectiveCamera) stufe(_o.setFromMatrixPosition(o.matrixWorld).distanceTo(_k.setFromMatrixPosition(kam.matrixWorld)) * Math.tan(kam.fov * Math.PI / 360) > WEIT * 0.7); }; for (const x of netze) x.onBeforeRender = pruefe; stufe(false);
+  const L = LEBEN[modell.name]; if (L) o.leben = new L(o);
+  return o;
+}
+
 // Bewegliches Modell als Object3D-Baum; mat(art) liefert das Material.
 export function alsObjekt(modell, mat) {
+  if (modell.haut) return mitSkelett(modell, mat);
   if (modell.baue) return modell.baue();   // Figur aus Code mit eigenem Skelett (ballastfigur.js)
   const o = new THREE.Group();
   o.name = modell.name;

@@ -51,7 +51,7 @@ export class Regie {
     this.uhr = new Uhr(s.dauer); this.frei = s.frei === undefined ? -1 : zeit(s.frei, s.marken); if (kurz && s.kurz !== undefined) this.uhr.t = zeit(s.kurz, s.marken);
     this.taten = new Taten(s.taten); while (this.taten.i < s.taten.length && s.taten[this.taten.i].t < this.uhr.t && !s.taten[this.taten.i].immer) this.taten.i++;
     this.nachher = ende; this.gesagt = -1; this.feld = null; this.seite = null; this.halt = 0; this.taste = false; this.hinweis = 2.5; this.warHalt = false; this.an = true;
-    this._frei(); M.bei(() => this._frei());
+    this._frei(); M.bei(() => this._frei()); this.warDunkel = new Set((s.schwarz || []).filter((e) => e.t < this.uhr.t)); this.nacht = null; M.bei(() => this._hell());
     // what is changed is remembered here and nowhere else
     const lage = [K.position.clone(), K.quaternion.clone(), K.fov]; M.bei(() => { if (!this.uebergabe) { K.position.copy(lage[0]); K.quaternion.copy(lage[1]); } K.fov = lage[2]; K.updateProjectionMatrix(); }); this.uebergabe = false;
     for (const k of ['zeichnung', 'weich', 'schaerfe', 'tempo', 'not', 'treffer', 'kampf']) if (k in w) M.setze(w, k, w[k]);
@@ -74,6 +74,7 @@ export class Regie {
   begleite(dt) { try { this._schritt(dt, false); } catch (e) { this._fehler(e); } }
 
   _schritt(dt, haelt) {
+    if (haelt && this._dunkel(dt)) return;
     const { d, s, v } = this, K = d.kamera; let t = this.uhr.schritt(dt, this._musik());
     // a panel is never left without keeping its last picture, however slow the machine is
     const alt = this.feld; if (alt && !this.comic.fertig.has(alt) && t >= alt.bis) t = this.uhr.t = Math.max(alt.t, alt.bis - 0.02);
@@ -103,6 +104,16 @@ export class Regie {
     this._worte(t); this._weiter(dt);
     if (this.an && this.uhr.aus) this.ende(false);
   }
+
+  // szene.schwarz: [{ t, d }]: at t the film holds its breath for d seconds, black and without a sound, and then goes on where it was. The
+  // scene's own clock and its music wait, so nothing behind it moves. Skipping works as always.
+  _dunkel(dt) {
+    let q = this.nacht; const a = this.s.musik && this.d.musik.thema, k = this.d.klang;
+    if (!q) { const n = (this.s.schwarz || []).find((e) => !this.warDunkel.has(e) && this.uhr.t >= e.t); if (!n) return false; this.warDunkel.add(n); q = this.nacht = { rest: n.d, laeuft: !!a && !a.paused }; if (a) a.pause(); if (k.ctx) k.master.gain.value = 0; if (this.d.stimme.still) this.d.stimme.still(); this.box.classList.add('dunkel'); }
+    this.schwarz(1); q.rest -= dt; this._weiter(dt); if (this.an && q.rest > 0) return true;
+    if (this.an) this._hell(); return false;
+  }
+  _hell() { const q = this.nacht; if (!q) return; this.nacht = null; this.box.classList.remove('dunkel'); this.schwarz(0); if (this.d.klang.ctx) this.d.klang.laut(this.d.klang.pegel); if (q.laeuft) this.d.musik.thema.play().catch(() => {}); }
 
   // the figures of a panel alone, white on nothing: once, when its picture is kept. The page cuts them out with it (szenencomic.js)
   _schneide(feld, L) {

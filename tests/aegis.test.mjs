@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { STUFEN } from '../quelle/schwierigkeit.js';
 import assert from 'node:assert/strict';
 import { zufall } from '../quelle/zufall.js';
 import { Raum } from '../quelle/kollision.js';
@@ -78,12 +79,12 @@ test('Bulwark: heavy blows and long fire break its stance; it opens when it atta
   assert.ok(offen);
 });
 
-test('Bulwark: turns slowly enough to be flanked and stands between the player and its squad', () => {
+test('Bulwark: turns slowly enough to be flanked and on LEGEND stands between the player and its squad', () => {
   const s = neu(), g = da(s, 'bulwark', 0, -8), sp = held(); lauf(s, sp, 1); g.fest = true; g.feuerUhr = 99;
   let w = 0, frei = false; const dt = 1 / 30;
   for (let t = 0; t < 3; t += dt) { w += 6.5 / 4 * dt * 1.25; sp.x = Math.sin(w) * 4; sp.z = -8 + Math.cos(w) * 4; s.schritt(dt, sp, null); const l = 4, v = ((sp.x - g.k.x) * -Math.sin(g.gier) + (sp.z - g.k.z) * -Math.cos(g.gier)) / l; if (v < g.a.schildWinkel) frei = true; }
   assert.ok(frei, 'running around it opens a line');
-  const s2 = neu(6), b = da(s2, 'bulwark', 9, -20), a1 = da(s2, 'trooper', -2, -20), a2 = da(s2, 'trooper', 2, -20); a1.fest = a2.fest = true;
+  const s2 = neu(6); s2.schwer = STUFEN.legend; const b = da(s2, 'bulwark', 9, -20), a1 = da(s2, 'trooper', -2, -20), a2 = da(s2, 'trooper', 2, -20); a1.fest = a2.fest = true;
   lauf(s2, held(), 8);
   assert.ok(b.k.z > -20 && Math.abs(b.k.x) < 3, `${b.k.x} ${b.k.z}`);
 });

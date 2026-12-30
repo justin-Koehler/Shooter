@@ -8,6 +8,8 @@ import { planOben, DACH, dachHoehe } from './brooklynoben.js';
 import { planUnten, STATION, loch } from './brooklynuntenplan.js';
 import { planHof, platten } from './brooklynhof.js';
 import { planArena, SUEDTOR } from './brooklynarena.js';
+import { UFER_LINIE } from './stadt_ufer.js';
+import { KARTE, GRENZE_S, LAND, STREIFEN, STRASSEN, DIAGONALEN, stadtplan, netzS, hoeheBei } from './stadtplan.js';
 
 export const GRENZE_B = { x0: -74, x1: 56.4, z0: -73, z1: 75 };
 export const STRASSE_B = { halb: 6, geh: 11, querNord: -46, querSued: -34, gehNord: -51, gehSued: -29 };
@@ -29,7 +31,7 @@ export function bahnlinie(schritt = 1) {
   for (let z = 230; z > 0; z -= schritt * (z > 48 ? 2 : 1)) p.push({ x: 13.5 + mitte(z), z });
   const a = [13.5 + mitte(0), 0], t = Math.tan(drall(0)), l = Math.hypot(t, 1), b = [a[0] - t / l * 24, -24 / l], c = [2, -40], d = [-22, -40], n = Math.round(62 / schritt);
   for (let i = 0; i <= n; i++) { const u = i / n, v = 1 - u, f = (k) => v * v * v * a[k] + 3 * v * v * u * b[k] + 3 * v * u * u * c[k] + u * u * u * d[k]; p.push({ x: f(0), z: f(1) }); }
-  for (let x = d[0] - schritt * 2; x > -260; x -= schritt * 2) p.push({ x, z: -40 });
+  for (let x = d[0] - schritt * 2; x > (KARTE.gross ? -246 : -260); x -= schritt * 2) p.push({ x, z: -40 });
   let s = 0;
   p.forEach((q, i) => {
     const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], l = Math.hypot(b.x - a.x, b.z - a.z);
@@ -88,6 +90,8 @@ for (const [id, z1, zurueck] of [['buch', 30, 0], ['schmal', 18, 3.4], ['musik',
   const h = HAEUSER.find((q) => q.id === id), dx = mitte(z1) - mitte(h.z), dz = z1 - h.z; h.x = -11 + mitte(h.z); h.w = Math.hypot(dx, dz); h.a = Math.atan2(-dz, dx); h.reihe = true;
   h.x -= Math.sin(h.a) * zurueck; h.z -= Math.cos(h.a) * zurueck;
 }
+// the big city round this block (?karte=gross): scenery houses that stand in its streets go
+export function setzeGross() { if (KARTE.gross) return; KARTE.gross = true; for (const id of ['n4', 'k8', 'k9']) HAEUSER.splice(HAEUSER.findIndex((h) => h.id === id), 1); }
 const RICHTUNG = { s: 0, o: Math.PI / 2, n: Math.PI, w: -Math.PI / 2 };
 // rotation.y of a house and its box on the ground; local x runs along the front to the right (seen from the street), local +z out
 export function lage(h) {
@@ -106,15 +110,15 @@ export const DEPOT = { x0: 30, x1: 56, z0: 44, z1: 72, h: 9.5, tore: [[34, 39.5]
 export { STATION };                                        // stairs down to the subway
 export const BODEGA = { tuer: [6.2, 8.0], hinten: [9.6, 11.2], fenster: [[1.0, 5.6], [8.6, 13.0]] };   // local x on front/back wall
 
-export const BAEUME = mit([[-8.6, 40.5], [-8.6, 26], [-8.6, 9], [-8.6, -7], [-8.6, -22], [39, 1], [52, -1.5], [52, 12], [36.5, 27], [45, 30], [53, 29], [52, 39], [23.5, 46], [24.6, -24.5], [-30, 34], [-38, 12], [-38, -8]]);
+export const BAEUME = mit([[-8.6, 40.5], [-8.6, 26], [-8.6, 9], [-8.6, -7], [-8.6, -22], [39, 1], [52, -1.5], [52, 12], [53, 29], [23.5, 46], [24.6, -24.5], [-30, 34], [-38, 12], [-38, -8]]);
 export const LAMPEN = mit([[-7.2, 47], [-7.2, 18], [-7.2, -14], [-24, -46.6], [-52, -46.6], [-44, -33.2], [20, -27.4], [46, -32.6], [33.5, 5.5], [46, 16], [36, 38], [47.5, -4.3]]);
 export const KUGELN = [[25.7, 26.3], [32.7, 26.3], [26.0, 13.2], [32.4, 13.2]];   // globes at the subway entrance
 // round Station 9: furniture and what the survivors brought [kind, x, z, turn, width, depth, height]
-export const STATION_D = [['automat', 25.6, 28.1, 1.2, 1.05, 0.8, 2], ['karte', 33.6, 28.3, -0.75, 2.2, 0.4, 2.4], ['tafel', 24.2, 13.3, 1.45, 2, 0.3, 2], ['schild', 26.1, 30, 0.35, 0.3, 0.3, 1.7], ['generator', 33.3, 23.6, Math.PI / 2, 1.7, 1, 1.1], ['sandsaecke', 26.3, 32.6, 0.2, 2.9, 0.65, 1.0], ['kisten', 33.1, 20.8, Math.PI / 2, 1.1, 0.9, 1], ['koffer', 32.9, 18.4, 1.1, 0.9, 0.7, 0.7]];
+export const STATION_D = [['automat', 25.6, 28.1, 1.2, 1.05, 0.8, 2], ['karte', 33.6, 28.3, -0.75, 2.2, 0.4, 2.4], ['schild', 26.1, 30, 0.35, 0.3, 0.3, 1.7], ['generator', 33.3, 23.6, Math.PI / 2, 1.7, 1, 1.1]];
 // things from the kits (strasse.glb, dinge.glb): [model, x, z, turn]
 export const DINGE_B = mit([
   ['obststand', -9.6, 60.2, Math.PI / 2], ['kiste_stapel', -9.9, 49.2, 0.3], ['briefkasten', -7.3, 34, Math.PI / 2], ['hydrant', -7.2, 52, 0], ['hydrant', 7.4, -27.5, 0],
-  ['papierkorb', -7.4, 29, 0], ['papierkorb', 34.2, 25.5, 0], ['bank', 41, 28, 0], ['bank', 37, 33.4, Math.PI], ['bank', 44, 13, 0], ['bank', 54.6, -4, -Math.PI / 2], ['bank', 54.6, 18, -Math.PI / 2],
+  ['papierkorb', -7.4, 29, 0], ['bank', 54.6, -4, -Math.PI / 2], ['bank', 54.6, 18, -Math.PI / 2],
   ['zeitungsstand', 23.9, 50.4, Math.PI / 2], ['cafe_tisch', -12, 21, 0], ['cafe_tisch', -12.2, 24.4, 0.7], ['cafe_tisch', -10, 27.4, 0.3], ['blumenkuebel', -10, 29.4, 0], ['blumenkuebel', -10, 18.8, 0], ['fahrradstaender', -11.2, -5, Math.PI / 2],
   ['muellsack_haufen', -7.6, 5, 0.6], ['muellsack_haufen', -27, 41, 1.6], ['kiste_stapel', -28, 24, 0.2], ['fass_gruppe', -43.6, 20, 0], ['palette', -42, -2, 0.4], ['rohrstapel', -41, 44, 0.1], ['kiste_holz', -26.6, 14, 0.2],
   ['briefkasten', -20, -51 + 1.4, 0], ['papierkorb', -40.2, -47.6, 0], ['hydrant', -48, -47.4, 0], ['blumenkuebel', 16, -49.8, 0], ['cafe_tisch', 31, -49, 0.4], ['muellsack_haufen', -60, -31, 0],
@@ -122,7 +126,7 @@ export const DINGE_B = mit([
 ]);
 // cover for fights (area D): the last three concrete barriers, far apart; everything else is in brooklynhof.js (hindernisse); [x, z, turn]
 export const SPERREN = [[-38, -37.6, Math.PI / 2], [36, -40, Math.PI / 2], [38.5, -4.6, 1.24]];
-export const BEETE = [[41.5, 11.4, 6, 2.2], [49.6, 22.5, 2.2, 6.5], [37, 30.6, 5, 2.2]];   // planters on the plaza [x, z, width, depth]
+export const BEETE = [[49.6, 22.5, 2.2, 6.5]];   // planters on the plaza [x, z, width, depth]
 export const BRUNNEN = [40, 22, 2.6];                           // Atlas monument [x, z, radius of the round bench]
 // small places where time and weight go wrong (brooklynzeichen.js)
 export const ZEICHEN_B = { tassen: [-12.2 + mitte(24.4), 24.4], rad: [56.3, 5, Math.PI / 2], wolke: [13.6 + mitte(11.8) - 4.2, 11.8], uhr: [22.6, 32.2, -0.5] };
@@ -131,13 +135,13 @@ export const WAGEN_B = [29, 8.6, 0.5];                       // food cart
 export const BUS_B = [3.9, -60.5, 1.42];
 export const AEGIS_B = [[-3.9, -54.5, 0.12], [2.8, -51.2, -0.15], [51.5, 17.2, 0.1], [55, 14.6, 1.5], [18.6, -36.2, 1.3]];
 export const ANOMALIEN = [{ x: 3.6, y: 0, z: 47, taxi: true, a: 1.75 }, { x: 45.4, y: BORD, z: 5.4 }, { x: -40, y: BORD, z: 1 }];
-export const RAEDER_B = mit([[-10, 10, 0.7], [-7.9, 22.4, 2.0], [8.4, 40.6, 0.3], [35, 28.2, 1.2]], 0);
-export const TUETEN_B = mit([[-8.4, 54, 0], [8.4, 18, 0], [-10.2, -3, 0], [33, 26, 0]], 0);
+export const RAEDER_B = mit([[-10, 10, 0.7], [-7.9, 22.4, 2.0], [8.4, 40.6, 0.3], [55, 2, 1.2]], 0);
+export const TUETEN_B = mit([[-8.4, 54, 0], [8.4, 18, 0], [-10.2, -3, 0], [55, 26, 0]], 0);
 // what the rift does to the street (brooklynriss.js) and the scenes (brooklynszenen.js)
 export const RISS_B = { streifen: [4.5, 60.9], ampel: [6.75, 53.1], lampen: mit([[-6.9, -4.6], [7.1, 8.2]]) };
-export const SZENEN_B = { telefon: [-9.0, 43.1, Math.PI / 2], baustelle: { x: biege(4.3, 28), z: 28, a: drall(28), w: 2.7, l: 5 }, tuete: [-7.6, 50.6], kinderwagen: [42.9, 28.3, 0.5], becher: [-8.6 + mitte(20.8), 20.8], deckel: [[-2.4, 48.5, 1], [biege(1.6, 9), 9, 1.2], [biege(-2.2, -11.5), -11.5, 1.2]] };
+export const SZENEN_B = { telefon: [-9.0, 43.1, Math.PI / 2], baustelle: { x: biege(4.3, 28), z: 28, a: drall(28), w: 2.7, l: 5 }, tuete: [-7.6, 50.6], kinderwagen: [55, 30, 0.5], becher: [-8.6 + mitte(20.8), 20.8], deckel: [[-2.4, 48.5, 1], [biege(1.6, 9), 9, 1.2], [biege(-2.2, -11.5), -11.5, 1.2]] };
 export const KABEL_B = [[[-11, 9.4, 54], [9.6, 7.4, 53]], [[-11 + mitte(20), 9.8, 20], [9.6 + mitte(18), 7.4, 18]], [[-11, 9, -30], [16, 9.4, -51.2]]];
-export const CONTAINER_B = [[52, 34.4, 0], [-36, 28, Math.PI / 2], [36.5, 51, Math.PI / 2]];   // the third one is the fire engine of Station 9
+export const CONTAINER_B = [[-36, 28, Math.PI / 2], [36.5, 51, Math.PI / 2]];   // the second one is the fire engine of Station 9
 export const WACHE_AUTO = [36.5, 51.7];                      // its middle; 7.4 m long, nose to the north gate
 // forecourt of Station 9 (brooklynvorplatz.js): brush truck on its jack, Funke's motorbike, Patch's charging station [x, z, turn]
 export const VORPLATZ_B = { brush: [54.0, 41.35, Math.PI / 2 + 0.1], motorrad: [29.05, 50.4, Math.PI / 2 + 0.1], laden: [29.95, 62.55, -Math.PI / 2] };
@@ -211,9 +215,9 @@ export function planeBrooklyn() {
       // never in the carriageway: columns slide out along the crossbeam to the kerb
       const st = { x: cx, z: cz, a: Math.atan2(q.dz, q.dx), sd, q: sd * HB.stuetze, nx: q.nx, nz: q.nz, s: q.s };
       const aufFahrbahn = (px, pz) => (Math.abs(px - mitte(pz)) < S.halb + 0.7) || inGasse(px, pz, 0.6) || (pz < S.querSued + 0.7 && pz > S.querNord - 0.7);
-      if (Math.abs(cx) < 80 && Math.abs(cz) < 80) for (let e = 0; e < 14 && aufFahrbahn(st.x, st.z); e += 0.5) { st.q = sd * (HB.stuetze + e); st.x = q.x + q.nx * st.q; st.z = q.z + q.nz * st.q; }
+      if (KARTE.gross || (Math.abs(cx) < 80 && Math.abs(cz) < 80)) for (let e = 0; e < 14 && aufFahrbahn(st.x, st.z); e += 0.5) { st.q = sd * (HB.stuetze + e); st.x = q.x + q.nx * st.q; st.z = q.z + q.nz * st.q; }
       if (aufFahrbahn(st.x, st.z) && Math.abs(st.x) < 80) continue;
-      if (st.z < 90 && st.x > -90) {
+      if (KARTE.gross || (st.z < 90 && st.x > -90)) {
         // keep them out of houses: no column inside a wall
         if (HAEUSER.some((h) => lage(h).drin(st.x, st.z, 0.5))) continue;
         const b = schraegerKasten(st.x, st.z, 0.72, 0.72, st.a, 0, HB.unten, { stuetze: true, art: 'stahl', stahl: true }); kaesten.push(b);
@@ -227,7 +231,7 @@ export function planeBrooklyn() {
   // column numbers count from the south end; every third foot wears a warning band (no gusset under it)
   stuetzen.filter((q) => Math.abs(q.x) < 80 && Math.abs(q.z) < 80).forEach((q, i) => { q.nr = i + 1; q.warn = i % 3 === 2 && i !== 11; });
   for (let i = 0; i + 6 < linie.length; i += 6) {
-    const a = linie[i], b = linie[i + 6]; if (Math.max(a.z, b.z) > 95 || Math.min(a.x, b.x) < -95) continue;
+    const a = linie[i], b = linie[i + 6]; if (!KARTE.gross && (Math.max(a.z, b.z) > 95 || Math.min(a.x, b.x) < -95)) continue;
     kaesten.push(schraegerKasten((a.x + b.x) / 2, (a.z + b.z) / 2, Math.hypot(b.x - a.x, b.z - a.z) + 0.6, HB.halb * 2, Math.atan2(b.z - a.z, b.x - a.x), HB.unten, HB.geh, { viadukt: true, art: 'stahl' }));
     magnet.push({ x: (a.x + b.x) / 2, y: HB.unten, z: (a.z + b.z) / 2, n: { x: 0, y: -1, z: 0 }, b: HB.halb * 2, h: Math.hypot(b.x - a.x, b.z - a.z) });
   }
@@ -270,9 +274,11 @@ export function planeBrooklyn() {
   const mehr = [planOben, planUnten, planHof, planArena].map((f) => f({ k, kaesten, haken, spiegel, magnet }));   // each part of the level brings its own boxes and paths
   // edges; the field reaches further south only between the railway and the river (brooklynarena.js)
   const grenze = Object.assign({ ...B }, ...mehr.map((q) => q.grenze));
-  k(B.x0 - 1, B.x0, -60, -20, -2, 12, { rand: true }); k(B.x0, 17.95, B.z1, B.z1 + 1, -2, 12, { rand: true }); k(B.x1, B.x1 + 1, -60, grenze.z1 + 1, -2, 12, { rand: true }); k(-12, 12, B.z0 - 1, B.z0, -2, 12, { rand: true });
+  if (KARTE.gross) { for (let i = kaesten.length; i--;) if (kaesten[i].rand) kaesten.splice(i, 1); Object.assign(grenze, GRENZE_S); for (const q of stadtplan().kaesten) kaesten.push(q); haken.push(...stadtplan().haken); } else {
+    k(B.x0 - 1, B.x0, -60, -20, -2, 12, { rand: true }); k(B.x0, 17.95, B.z1, B.z1 + 1, -2, 12, { rand: true }); k(B.x1, B.x1 + 1, -60, grenze.z1 + 1, -2, 12, { rand: true }); k(-12, 12, B.z0 - 1, B.z0, -2, 12, { rand: true }); }
 
   const m = (x, z) => [biege(x, z), z], K = HAEUSER.find((h) => h.durch), kl = lage(K), kt = K.w * 0.44 + 0.85, kp = (z) => { const p = kl.welt(kt, z); return [p.x, p.z]; };
+  const stadtnetz = KARTE.gross ? netzS() : { knoten: {}, kanten: [] };
   const netz = new Wegnetz({
     s: [0, 71], a: [0, 52], b: m(0, 34), b3: m(0, 27.6), k1: kp(4.5), k2: kp(-3), k3: kp(-11), k4: kp(-16.5), b2: m(0, 24), c: m(0, 14), c2: m(0, 5), d: m(0, -6), d6: m(0, -15), e: m(0, -24), x: [0, -40], n: [-0.6, -57], n2: [-0.6, -70],
     p0: [-9, 46], p1: [-26, 46], h1: [-33, 46], h2: [-33, 20], h3: [-34, 0], h4: [-30, -20], g: [-30, -26], w1: [-30, -40], w2: [-50, -40], w3: [-70, -40],
@@ -282,18 +288,20 @@ export function planeBrooklyn() {
     // around posts, containers, stalls and the store room: the straight line would lead through them (tests/brooklyn.test.mjs)
     ka: [-8.1, 22.9], ap: [-6.4, 46], gw: [-33.8, -33.4], gx: [-33.8, -37.6], xa: [-20, -39.4], xb: [-27.6, -38.6], qa: [37, -7], qb: [39.4, -7.4], pa: [36.9, 13.9], pb: [36.6, 19.1], pc: [34.7, 25.3], pd: [29.2, 29.1], pe: [30, 31.5],
     uv: [12.4, 26.4], pf: [42.8, 4.7], pg: [36.8, 10.3], da: [44.8, 53.2], dc: [34.7, 43.2], ma: [23.2, 36], mb: [26.8, 36], ua: [21.2, 24.5], ub: [25.3, 14.6], ue: [25.4, 12.9], uc: [26, 12.1], ud: [24.85, 7.1], uf: [26.2, 6.8],
-    ...Object.assign({}, ...mehr.map((q) => q.knoten)),
-  }, [...mehr.flatMap((q) => q.kanten), 'b3-k1-ka-k2-k3-k4-h2', 's-a-b-b3-b2-c-c2-d-d6-e-x-n-n2', 'a-ap-p0-p1-h1-h2-h3-h4-g-gw-gx-w1', 'x-xa-xb-w1-w2-w3', 'a-t0-t1-t2-t3-h1', 'x-o1-o2-o3', 'c2-q1-q2-qa-qb-q3-q4-o3', 'q1-pl4-pa-pb-pl6-pc-pd-pe-pl5', 'q3-pl3-pf-pg-pl4', 'pl5-pl7-d3-da-d2-d1-dc-pl5', 'b-m1-m2-ma-mb-pl5', 'd2-d4-d5-a', 'pl5-d4', 'u1-uv', 'b2-u1-u2-ua-u3-ub-ue-uc-u4-ud-uf-q1'], 5);
+    ...Object.assign({}, ...mehr.map((q) => q.knoten)), ...stadtnetz.knoten,
+  }, [...stadtnetz.kanten, ...mehr.flatMap((q) => q.kanten), 'b3-k1-ka-k2-k3-k4-h2', 's-a-b-b3-b2-c-c2-d-d6-e-x-n-n2', 'a-ap-p0-p1-h1-h2-h3-h4-g-gw-gx-w1', 'x-xa-xb-w1-w2-w3', 'a-t0-t1-t2-t3-h1', 'x-o1-o2-o3', 'c2-q1-q2-qa-qb-q3-q4-o3', 'q1-pl4-pa-pb-pl6-pc-pd-pe-pl5', 'q3-pl3-pf-pg-pl4', 'pl5-pl7-d3-da-d2-d1-dc-pl5', 'b-m1-m2-ma-mb-pl5', 'd2-d4-d5-a', 'pl5-d4', 'u1-uv', 'b2-u1-u2-ua-u3-ub-ue-uc-u4-ud-uf-q1'], 5);
   const inKasten = (p, r = 0.7) => loch.some(([x0, x1, z0, z1]) => p.x > x0 - r && p.x < x1 + r && p.z > z0 - r && p.z < z1 + r) || kaesten.some((b) => {
     if (b.tritt || b.rand || b.y0 > 2 || b.y1 < 0.3) return false;
     if (b.dreh === undefined) return p.x > b.x0 - r && p.x < b.x1 + r && p.z > b.z0 - r && p.z < b.z1 + r;
     const rx = p.x - b.cx, rz = p.z - b.cz; return Math.abs(rx * b.c + rz * b.s) < b.hw + r && Math.abs(-rx * b.s + rz * b.c) < b.hd + r;
   });
   const autos = AUTOS_B.map(([, ax, az, a]) => ({ x: ax, z: az, a }));
-  const punkte = netz.punkte(5).filter((p) => p.x > B.x0 + 3 && p.x < B.x1 - 2 && p.z > B.z0 + 3 && p.z < grenze.z1 - 3 && !inKasten(p) && autos.every((a) => Math.hypot(a.x - p.x, a.z - p.z) > 3.4) && Math.hypot(p.x - 1.5, p.z - 68) > 12);
+  const punkte = netz.punkte(5).filter((p) => p.x > (KARTE.gross ? grenze.x0 : B.x0) + 3 && p.x < (KARTE.gross ? grenze.x1 : B.x1) - 2 && p.z > (KARTE.gross ? grenze.z0 : B.z0) + 3 && p.z < grenze.z1 - 3 && !inKasten(p) && autos.every((a) => Math.hypot(a.x - p.x, a.z - p.z) > 3.4) && Math.hypot(p.x - 1.5, p.z - 68) > 12);
   // parts for the minimap (same words as lichtgrau.js)
   const teile = [{ art: 'boden', umriss: [{ x: B.x0, z: B.z0 }, { x: 57, z: B.z0 }, { x: 57, z: B.z1 }, { x: B.x0, z: B.z1 }] }, ...mehr.filter((q) => q.boden).map((q) => ({ art: 'boden', umriss: q.boden })), { art: 'strasse', punkte: [B.z1, 44, 34, 24, 14, 4, -6, -16, -29, B.z0].map((z) => ({ x: mitte(z), z })), breite: 12 }, { art: 'strasse', punkte: [QUERGASSE.a, QUERGASSE.b].map(([x, z]) => ({ x, z })), breite: 6.4 }, { art: 'strasse', punkte: [{ x: B.x0, z: -40 }, { x: 57, z: -40 }], breite: 12 }, ...mehr.flatMap((q) => q.teile || [])];
+  if (KARTE.gross) { const R = (x0, x1, z0, z1) => [{ x: x0, z: z0 }, { x: x1, z: z0 }, { x: x1, z: z1 }, { x: x0, z: z1 }]; teile.unshift(...LAND.map((q) => ({ art: 'boden', umriss: R(...q) })), { art: 'park', umriss: R(...STREIFEN.park) }, { art: 'boden', umriss: UFER_LINIE.map(([x, z]) => ({ x, z })) }, { art: 'park', umriss: UFER_LINIE.map(([x, z]) => ({ x: Math.max(57.4, x - 5), z })) }, ...STRASSEN.filter((q) => q[1] || q[0] === 'z').map(([ax, p, h, v, b]) => ({ art: 'strasse', breite: h * 2, punkte: ax === 'x' ? [{ x: p, z: v }, { x: p, z: b }] : [{ x: v, z: p }, { x: b, z: p }] })), { art: 'strasse', breite: 12, punkte: [{ x: 0, z: -420 }, { x: 0, z: -70 }] }, { art: 'strasse', breite: 12, punkte: [{ x: 0, z: 70 }, { x: 0, z: 380 }] }); }
   const ziele = { station: { x: 33, z: 20 }, bodega: { x: -17.5, z: 54.6 }, kurve: { x: mitte(-24), z: -24 }, platz: { x: 34, z: 12 }, gasse: { x: 45, z: -4.5 }, cafe: { x: kp(-7)[0], z: kp(-7)[1] }, unterbahn: { x: 13.5 + mitte(24), z: 24 }, depot: { x: 43, z: 58 }, gleise: { x: 0, z: -68 }, hof: { x: -33, z: 20 }, ...Object.assign({}, ...mehr.map((q) => q.ziele)) };
-  _p = { teile, kaesten, netz, punkte, inKasten, grenze, start: { x: 1.5, z: 68, blick: { x: -0.5, z: 0 } }, stuetzen, linie, haken, spiegel, magnet, ziele, innen: mehr.flatMap((q) => q.innen || []) };
+  if (KARTE.gross) teile.push(...DIAGONALEN.map(([, h, L]) => ({ art: 'strasse', breite: h * 2, punkte: L.map(([x, z]) => ({ x, z })) })));
+  _p = { gelaende: KARTE.gross ? hoeheBei : null, teile, kaesten, netz, punkte, inKasten, grenze, start: { x: 1.5, z: 68, blick: { x: -0.5, z: 0 } }, stuetzen, linie, haken, spiegel, magnet, ziele, innen: mehr.flatMap((q) => q.innen || []) };
   return _p;
 }

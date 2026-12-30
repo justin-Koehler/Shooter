@@ -18,7 +18,7 @@ export const LADEN = {   // awning colours (null: none), paint of the shop front
   apotheke: { markise: null, lack: '#14574a', schild: 'apotheke' }, eule: { markise: ['#6a3fb5', '#f0dc5a'], lack: '#33246a', schild: 'eule' }, helios: { markise: null, lack: '#2a3a78', schild: 'helios' },
 };
 
-function fenster(f, l, o, r) {
+export function fenster(f, l, o, r) {
   const [x0, x1, y0, y1] = l, t = 0.34, rf = F(o.rahmen), m = (x0 + x1) / 2, my = (y0 + y1) / 2 + 0.05;
   f.laibung(l, t, F(o.farbe, 0.8), S.ziegel);
   scheibe(f, [x0, y0, -t], [x1, y0, -t], [x1, y1, -t], [x0, y1, -t], x1 - x0);
@@ -44,7 +44,7 @@ function fenster(f, l, o, r) {
 }
 
 // bay window through all storeys: painted panels, three panes per storey, little roof
-function erker(f, m, o) {
+export function erker(f, m, o) {
   const c = F(o.sims, 1.5), d = F(o.sims, 1.1), b = 1.25, t = 0.85, y0 = H0 + 0.35, y1 = H0 + o.n * HS - 0.35, e = 0.45; const P = [[-b, 0], [-b + e, t], [b - e, t], [b, 0]].map(([x, z]) => [m + x, z]);
   for (let i = 0; i < 3; i++) {
     const [p, q] = [P[i], P[i + 1]], aus = [i - 1, 0, i === 1 ? 1 : 0.5]; f.quad([p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]], c, S.lack, aus);
@@ -54,7 +54,7 @@ function erker(f, m, o) {
   f.quad([P[0][0], y0, 0], [P[1][0], y0, t], [P[2][0], y0, t], [P[3][0], y0, 0], d, S.lack, [0, -1, 0]); for (let i = 0; i < 3; i++) f.dreieck([P[i][0], y1 + 0.2, P[i][1]], [P[i + 1][0], y1 + 0.2, P[i + 1][1]], [m, y1 + 0.75, 0], F('#4f7a68'), S.dach, [i - 1, 1, 1]);
 }
 // residential entrance between shop and corner: recessed door, canopy, lamps, two steps
-function eingang(f, x, o, r) {
+export function eingang(f, x, o, r) {
   const l = [x, x + 1.5, 0.3, 3.0], t = 0.55, c = F(o.sims, 1.3); f.laibung(l, t, F(STEIN, 0.85), S.stein); f.quad([l[0], 0.3, -t], [l[1], 0.3, -t], [l[1], 3, -t], [l[0], 3, -t], c, S.lack);
   for (const u of [l[0] + 0.08, l[0] + 0.79]) { f.k(u, u + 0.63, 0.35, 2.35, -t, -t + 0.07, F(o.sims, 1.7), S.lack, 'h', 0.03); f.k(u + 0.12, u + 0.51, 1.15, 2.2, -t + 0.07, -t + 0.08, F('#ffd394'), S.leucht); } f.k(l[0] + 0.08, l[1] - 0.08, 2.45, 2.92, -t, -t + 0.03, F('#ffd394'), S.leucht); f.kugel(l[0] + 0.7, 1.3, -t + 0.12, 0.05, 6, F('#d8a83c'), S.metall);
   for (const [a, b] of [[l[0] - 0.34, l[0]], [l[1], l[1] + 0.34]]) { f.k(a, b, 0, 3.05, 0, 0.16, F(STEIN), S.stein, 'h', 0.04); f.k(a + 0.09, b - 0.09, 2.05, 2.4, 0.16, 0.34, F('#ffdf9f'), S.leucht, '', 0.03); } f.k(l[0] - 0.45, l[1] + 0.45, 3.0, 3.25, 0, 0.3, F(STEIN, 1.08), S.stein, 'h', 0.05);
@@ -62,7 +62,7 @@ function eingang(f, x, o, r) {
 }
 
 // one wall with a grid of windows above the ground floor
-function stockwerke(f, w, o, r, licht = 1) {
+export function stockwerke(f, w, o, r, licht = 1) {
   const n = Math.max(1, Math.round(w / 3.1)), b = 1.25, lo = [], E = o.erker && o.erker < n ? o.erker : 0;
   for (let s = 0; s < o.n; s++) for (let i = 0; i < n; i++) { if (licht < 1 && r() > licht) continue; if (E && i === E) continue; const m = (i + 0.5) * w / n; lo.push([m - b / 2, m + b / 2, H0 + s * HS + 0.95, H0 + s * HS + 2.85]); }
   f.wand(w, H0, H0 + o.n * HS + 0.6, lo, F(o.farbe), S.ziegel);
@@ -75,7 +75,7 @@ function stockwerke(f, w, o, r, licht = 1) {
   return { n, breit: w / n };
 }
 
-function gesims(f, w, y, o, l, re) {   // stepped cornice with brackets, returned at the free corners
+export function gesims(f, w, y, o, l, re) {   // stepped cornice with brackets, returned at the free corners
   const c = F(o.sims), a = l ? -1 : 0, e = re ? 1 : 0;
   for (const [y0, y1, t, k] of [[-0.62, -0.5, 0.12, 1.1], [-0.5, 0.12, 0.07, 0.95], [0.12, 0.3, 0.42, 1], [0.3, 0.46, 0.55, 1.12], [0.46, 0.56, 0.62, 1.25]]) f.k(a * t, w + e * t, y + y0, y + y1, l || re ? -0.6 : -0.1, t, F(o.sims, k), S.lack, 'h');
   const n = Math.round(w / 0.85);
@@ -83,7 +83,7 @@ function gesims(f, w, y, o, l, re) {   // stepped cornice with brackets, returne
   f.quad([0, y + 0.56, -0.6], [w, y + 0.56, -0.6], [w, y + 0.56, 0], [0, y + 0.56, 0], c, S.lack, [0, 1, 0]);
 }
 
-function feuertreppe(f, x, w, o) {   // platforms per storey, zigzag stairs, drop ladder
+export function feuertreppe(f, x, w, o) {   // platforms per storey, zigzag stairs, drop ladder
   const c = F(o.eisen || EISEN), t = 1.15, dick = 0.035;
   for (let s = 0; s < o.n; s++) {
     const y = H0 + s * HS + 0.62, x1 = x + w;
@@ -168,7 +168,7 @@ function ladenfront(f, h, o, r, glas, schilder) {
   if (h.offen) schilder.push({ name: 'bodega_gross', m: f.m.clone(), x: 6.85, y: 3.95 - 0.68, z: 1.17, b: 5.6, h: 1.25, neig: Math.atan2(2.06, 1.25) });
 }
 
-function dach(f, h, o, r) {
+export function dach(f, h, o, r) {
   const y = H0 + h.n * HS + 0.6, w = h.w, d = h.d, c = F(o.farbe, 0.9), D = DACH[h.id] || {}, L = D.luecke || {};   // D: walkable roof, its things stand where the boxes are
   const mauer = (a, e, luecken, teil) => { let p = a; for (const [q, s] of [...(luecken || []), [e, e]]) { if (q - p > 0.05) teil(p, q); p = Math.max(p, s); } };
   f.quad([0, y - 0.25, 0], [w, y - 0.25, 0], [w, y - 0.25, -d], [0, y - 0.25, -d], F('#5d5a58'), S.dach, [0, 1, 0]);

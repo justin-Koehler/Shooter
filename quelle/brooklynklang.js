@@ -82,7 +82,7 @@ export class Kulisse {
     const klima = gain(0, K.fx), generator = gain(0, K.fx);
     osc('triangle', 119, klima);
     const tuckern = gain(0.6, generator), takt = c.createGain();        // Generator: tiefer Sägezahn, der stottert
-    takt.gain.value = 0.4; takt.connect(tuckern.gain); osc('square', 13, takt); osc('sawtooth', 52, filter('lowpass', 260, 0, tuckern));
+    takt.gain.value = 0.4; takt.connect(tuckern.gain); osc('sine', 13, takt); osc('sawtooth', 52, filter('lowpass', 260, 0, tuckern));
     this.dauer = { klima: klima.gain, generator: generator.gain, quellen };
   }
   // Filter vor dem Kanal (kleiner Lautsprecher, Mundraum)

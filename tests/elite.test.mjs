@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { zufall } from '../quelle/zufall.js';
 import { Raum } from '../quelle/kollision.js';
 import { Schlacht } from '../quelle/gegner.js';
+import { STUFEN } from '../quelle/schwierigkeit.js';
 import { gedaempft } from '../quelle/aegis.js';
 
 const held = (x = 0, z = 0) => ({ x, y: 0, z, h: 1.8, r: 0.36, vx: 0, vz: 0, boden: true, dx: 0, dz: -1 });
@@ -44,8 +45,8 @@ test('Marksman: 1.5 s of laser, then one shot; a hit or cover breaks it off', ()
   lauf(s2, held(), 25, (t, e) => { if (g2.az === 'zielen' && g2.at < 0.6) { s2.treffe(g2, 16, false, false); } if (e.some((x) => x.typ === 'zielAus')) { aus = true; assert.equal(g2.linie, null); return false; } assert.ok(!e.some((x) => x.typ === 'schuss')); });
   assert.ok(aus);
 });
-test('Marksman: takes a roof with a view, and another one after the shot', () => {
-  const D = [{ x0: -12, x1: -6, z0: -30, z1: -24, y0: 0, y1: 5 }, { x0: 6, x1: 12, z0: -30, z1: -24, y0: 0, y1: 5 }], s = neu(5, D), g = da(s, 'marksman', 0, -34); const orte = new Set();
+test('Marksman: takes a roof with a view, and on GODSLAYER another one after the shot', () => {
+  const D = [{ x0: -12, x1: -6, z0: -30, z1: -24, y0: 0, y1: 5 }, { x0: 6, x1: 12, z0: -30, z1: -24, y0: 0, y1: 5 }], s = neu(5, D); s.schwer = STUFEN.godslayer; const g = da(s, 'marksman', 0, -34); const orte = new Set();
   lauf(s, held(), 30, () => { if (g.oben && g.k.y > 4.5) orte.add(Math.sign(g.oben.x)); });
   assert.equal(orte.size, 2);
 });

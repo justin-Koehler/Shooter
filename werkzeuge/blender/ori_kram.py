@@ -43,35 +43,52 @@ def band(f, grund, mitte, z, h, w0, w1, ab, mat, dk=.005, n=70, kipp=0., kn='koe
     m = 5; T = np.array([x for i in range(n - 1) for j in range(m - 1) for x in ((i * m + j, i * m + m + j, i * m + m + 1 + j), (i * m + j, i * m + m + 1 + j, i * m + j + 1))]); return Teil('riemen', *dick(g.reshape(-1, 3), T, dk, mat, mat), kn, bud, dichte=1.2)
 
 
+def wickel(leib, a, b, t0, t1, bahnen, breit, ab, mat, kn='koerper', schraeg=.010, bud=170, dk=.0035):
+    """Stoffbinde: versetzt gewickelte, schräge Bahnen um Arm oder Bein (von a nach b)."""
+    d = norm(b - a); L = np.linalg.norm(b - a); u = norm(np.cross(d, A(0, .3, 1) if abs(d[2]) < .8 else A(0, -1, 0))); v = np.cross(d, u); m = 30; aus = []
+    for i, t in enumerate(np.linspace(t0, t1, bahnen)):
+        g = []; k = schraeg * (1 if i % 2 else -1) * (.8 + .3 * (i % 3))
+        for x in (-.5, 0, .5):
+            for j in range(m):
+                w = 2 * np.pi * j / m; e = u * np.cos(w) + v * np.sin(w); c = a + d * (L * t + breit * x + k * np.sin(w + i)); h = leib.ray_cast(Vector(c), Vector(e)); g.append(c + e * (min(h[3], .075) + ab + .0022 * (i % 2) + .0012 * (x == 0) if h[0] is not None else .035 + ab))
+        T = np.array([y for q in range(2) for j in range(m) for y in ((q * m + j, q * m + (j + 1) % m, q * m + m + (j + 1) % m), (q * m + j, q * m + m + (j + 1) % m, q * m + m + j))]); g = np.array(g); c = g[T].mean(1)
+        if (np.cross(g[T[:, 1]] - g[T[:, 0]], g[T[:, 2]] - g[T[:, 0]]) * (c - a - np.outer((c - a) @ d, d))).sum() < 0: T = T[:, ::-1]
+        g, T = teile_linear(g, T, 1); aus.append(Teil('binde', *dick(glaette(g, T, 2, .3), T, dk, mat, mat), kn, bud, dichte=1.2))
+    return aus
+
+
 def hemd_teile(f, he):
     H, F = he; J = f.J; nk = J['neck_01']; sx = J['spine_03'][0]; teile = []; hb = baum(H, F)
     vx = lambda X: np.where(X[:, 1] < nk[1], np.abs(X[:, 0] - nk[0]) - np.maximum(0, (X[:, 2] - 1.475)) * .40 + .0, 1); P, T = schneide(H, F, vx); P, T = verfeinere(P, T); teile.append(Teil('hemd', *dick(P, T, .004, 'hemd', 'hemd'), budget=2200))
     for i, (g, ab) in enumerate(((-1, .005), (1, .0115))):           # rechte Seite liegt unter der linken
         k0, k1 = (nk[0] + g * .066, 1.640), (sx - g * .105, 1.120); q = [k0, (sx + g * .055 - g * .055, 1.440), (sx - g * .055, 1.290), k1, (sx - g * .02, 1.09), (sx + g * .13, 1.09), (sx + g * .15, 1.30), (sx + g * .135, 1.50)]
-        P, T = auflage(q, 'v', hb, .010, ab); P = glaette(P, T, 3, .1); teile.append(Teil('wickel', *dick(P, T, .004, 'hemd', 'hemd'), budget=700)); wb = baum(P, T)
+        P, T = auflage(q, 'v', hb, .010, ab); P = glaette(P, T, 3, .1); teile.append(Teil('wickel', *dick(P, T, .004, 'hemd', 'hemd'), budget=1000)); wb = baum(P, T)
         k = np.array(q[:4]); d = np.array([(g * .030, -.004), (g * .028, -.012), (g * .024, -.018), (g * .012, -.022)]); P, T = auflage([*map(tuple, k), *map(tuple, (k + d)[::-1])], 'v', wb, .008, .0045); P = glaette(P, T, 2, .1); teile.append(Teil('kante', *dick(P, T, .0045, 'stoff', 'stoff'), budget=260))
     return teile
 
 
 def guertel(f, he, ho, bahnen):
+    """Schlicht und modern: ein schwarzer Gurt unter dem offenen Mantel, ein hängendes Band, eine flache Mappe mit Papier."""
     J = f.J; c = A(J['pelvis'][0], .012, 0); teile = []; hb = baum(np.concatenate([he[0], ho[0]]), np.concatenate([he[1], ho[1] + len(he[0])])); V = lambda w: A(np.sin(np.radians(w)), -np.cos(np.radians(w)), 0)
     def auf(b, w, z, ab): h = b.ray_cast(Vector(c + V(w) * .7 + A(0, 0, z)), Vector(-V(w))); return (np.array(h[0]) if h[0] is not None else c * A(1, 1, 0) + V(w) * .14 + A(0, 0, z)) + V(w) * ab
-    teile.append(band(f, hb, c, 1.128, .085, -180, 180, .010, 'hemd', .006, kipp=.004, bud=420)); teile.append(band(f, hb, c, 1.088, .042, -180, 180, .017, 'leder', .006, kipp=-.006)); teile.append(band(f, hb, c, 1.050, .030, -180, 180, .014, 'leder2', .005, kipp=.022))
-    b2 = baum(teile[1].P, teile[1].T); p = auf(b2, 2, 1.088, .004); teile.append(schnalle(p, rahmen(V(2)), .056, .054)); p = auf(b2, 26, 1.088, .004); teile.append(schnalle(p, rahmen(V(26)), .030, .050))
-    # hängender Riemen mit Schnalle
-    pts = [auf(hb, -26 - .4 * i, z, .020 + .004 * math.sin(i)) for i, z in enumerate(np.linspace(1.075, .745, 12))]; r = np.array([1, 0, 0]); g = np.array([[p + r * x + A(0, -.0012 * (abs(x) < .01), 0) for x in (-.017, -.0085, 0, .0085, .017)] for p in pts]); g[-1, 0] += A(0, 0, .014); g[-1, -1] += A(0, 0, .014); m = 5
-    T = np.array([x for i in range(11) for j in range(4) for x in ((i * m + j, i * m + m + j, i * m + m + 1 + j), (i * m + j, i * m + m + 1 + j, i * m + j + 1))]); P, T = teile_linear(g.reshape(-1, 3), T, 1); teile.append(Teil('riemen', *dick(P, T, .005, 'leder', 'leder'), 'bein_r', 180, dichte=1.2)); teile.append(schnalle(pts[5] + A(0, -.004, 0), rahmen((0, -1, 0)), .044, .040, kn='bein_r'))
-    # Bund, der Oberteil und Bahnen des Mantels zusammenhält
+    teile.append(band(f, hb, c, 1.108, .070, -80, 80, .008, 'hemd', .005, 40, .004, bud=300)); teile.append(band(f, hb, c, 1.078, .036, -80, 80, .014, 'leder', .005, 40, -.004, bud=220))
+    b2 = baum(teile[1].P, teile[1].T); teile.append(schnalle(auf(b2, 2, 1.078, .004), rahmen(V(2)), .062, .050))
+    teile.append(band(f, hb, c, 1.052, .018, -64, 64, .011, 'leder2', .004, 36, .016, bud=160))                       # zweiter, schräg sitzender Riemen
+    for w_ in (-15, 17): teile.append(Teil('schnalle', *setze(kasten((.012, .005, .040), .002, 5), auf(b2, w_, 1.078, .004), rahmen(V(w_))), 'messing', 'koerper', 60, dichte=1.3))
+    # rote Papierstreifen und ein kleiner Talisman am Gürtel
+    for i, (w_, l_, k_) in enumerate(((15.5, .150, .010), (18.5, .190, -.004), (21.5, .125, -.014))):
+        o = auf(hb, w_, 1.050, .017 + .003 * i); q_ = np.array([[o + A(x + k_ * t * 1.5 + .003 * math.sin(6 * t + i), -.004 * math.sin(5 * t + i) - .010 * t, -l_ * t - (.010 if t == 1 and x < 0 else 0)) for x in (-.0065, .0065)] for t in np.linspace(0, 1, 9)]).reshape(-1, 3)
+        T = np.array([y for j in range(8) for y in ((2 * j, 2 * j + 2, 2 * j + 3), (2 * j, 2 * j + 3, 2 * j + 1))]); q_, T = teile_linear(q_, T, 1); teile.append(Teil('riemen', *dick(q_, T, .0022, 'rot', 'rot'), 'bein_l', 60, dichte=1.1))
+    o = auf(hb, -10, 1.045, .018); P_, F_ = rohr([o + A(0, 0, .012), o + A(.001, -.003, -.020), o + A(0, -.003, -.050)], .0017, 6); teile.append(Teil('riemen', P_, F_, 'rot', 'bein_r', 60)); P_, F_ = rohr([o + A(.013 * math.cos(x), -.003, -.064 + .013 * math.sin(x)) for x in np.linspace(0, 2 * math.pi, 19)], .0030, 7); teile.append(Teil('riemen', P_, F_, 'messing', 'bein_r', 110, dichte=1.3)); P_, F_ = rohr([o + A(0, -.003, -.077), o + A(0, -.004, -.090), o + A(.001, -.004, -.128)], [.003, .0065, .0045], 7); teile.append(Teil('riemen', P_, F_, 'rot', 'bein_r', 80))
+    pts = [auf(hb, -24 - .3 * i, z, .018 + .003 * math.sin(i)) for i, z in enumerate(np.linspace(1.065, .700, 12))]; r = np.array([1, 0, 0]); g = np.array([[p + r * x for x in (-.015, -.0075, 0, .0075, .015)] for p in pts]); g[-1, 0] += A(0, 0, .022); m = 5
+    T = np.array([x for i in range(11) for j in range(4) for x in ((i * m + j, i * m + m + j, i * m + m + 1 + j), (i * m + j, i * m + m + 1 + j, i * m + j + 1))]); P, T = teile_linear(g.reshape(-1, 3), T, 1); teile.append(Teil('riemen', *dick(P, T, .004, 'leder', 'leder'), 'bein_r', 180, dichte=1.2)); teile.append(schnalle(pts[5] + A(0, -.004, 0), rahmen((0, -1, 0)), .040, .034, kn='bein_r'))
     sb = baum(np.concatenate([t.P for t in bahnen]), np.concatenate([t.T + sum(len(x.P) for x in bahnen[:i]) for i, t in enumerate(bahnen)]))
-    teile.append(band(f, sb, c, 1.112, .056, 24, 336, .009, 'papier', .010, kipp=.004, bud=420)); teile.append(band(f, sb, c, 1.112, .030, 26, 334, .015, 'leder', .006, kipp=.004)); b3 = baum(teile[-1].P, teile[-1].T)
-    for w in (118, 198, 242): teile.append(schnalle(auf(b3, w, 1.114, .003), rahmen(V(w)), .034, .042))
-    # Buchtasche mit Klappe, Naht, Messingverschluss und Papierlagen
-    w = 57; p = auf(sb, w, .985, .050); R = rahmen(V(w), (.05, 0, 1)); T_ = lambda PF, o, m, bud, dreh=0, de=1.5: teile.append(Teil('tasche', *setze(setze(PF, (0, 0, 0), np.array(Matrix.Rotation(np.radians(dreh), 3, 'Y'))), p + R @ np.array(o, float), R), m, 'schoss_vl', bud, dichte=de))
-    T_(kasten((.112, .058, .165), .016, 9, .0025, 1), (0, 0, 0), 'leder', 420); T_(kasten((.120, .020, .098), .009, 9, .002, 2), (0, -.027, .040), 'leder2', 320); T_(kasten((.122, .066, .018), .008, 7, .001, 3), (0, 0, .082), 'leder2', 200); T_(kasten((.024, .008, .085), .0035, 6, .0005, 4), (0, -.038, .022), 'leder', 140); T_(kasten((.032, .012, .028), .004, 5), (0, -.043, -.012), 'messing', 120)
-    for x in (-.042, .042): T_(kasten((.022, .009, .075), .004, 5), (x, .004, .112), 'leder', 80)
-    g = np.random.default_rng(3)
-    for i in range(9): T_(kasten((.0042, .050 + .008 * g.random(), .175 + .030 * g.random()), .0018, 5), (.063 + i * .0062, .002 * g.normal(), .012 + .012 * g.random()), 'seiten', 26, 2.0 * g.normal() + i * .9, .8)
-    T_(kasten((.066, .060, .012), .004, 5), (.088, 0, -.035), 'leder2', 80)
+    w = 62; p = auf(sb, w, .985, .030); R = rahmen(V(w), (.05, 0, 1)); T_ = lambda PF, o, m, bud, dreh=0, de=1.5: teile.append(Teil('tasche', *setze(setze(PF, (0, 0, 0), np.array(Matrix.Rotation(np.radians(dreh), 3, 'Y'))), p + R @ np.array(o, float), R), m, 'schoss_vl', bud, dichte=de))
+    T_(kasten((.104, .036, .165), .007, 7), (0, 0, 0), 'leder', 300); T_(kasten((.108, .012, .090), .004, 7), (0, -.019, .040), 'leder2', 200); T_(kasten((.020, .006, .034), .002, 5), (0, -.027, .004), 'messing', 90); T_(kasten((.030, .008, .090), .003, 5), (0, .006, .115), 'leder', 80)
+    # handgebundenes Notizbuch hinter der Tasche: zwei Deckel, Lagen, rote Fadenheftung, Goldverschluss
+    N = lambda PF, o, m, bud, de=1.3: T_(PF, (.074 + o[0], .010 + o[1], .014 + o[2]), m, bud, 5, de)
+    N(kasten((.040, .034, .186), .003, 5), (0, 0, 0), 'seiten', 110); N(kasten((.046, .005, .200), .002, 5), (0, -.0195, 0), 'leder2', 110); N(kasten((.046, .005, .200), .002, 5), (0, .0195, 0), 'leder2', 90); N(kasten((.050, .046, .010), .003, 5), (0, 0, -.045), 'messing', 90)
+    for i in range(5): N(kasten((.0035, .047, .0035), .0012, 5), (.012, 0, -.075 + .0375 * i), 'rot', 40)
     return teile
 
 
@@ -88,7 +105,7 @@ def haende(f):
             if len(G) > 20: Z, G = groesstes(Z, G); Z = Z + norm(glaette(normalen(Z, G), G, 3)) * .003; teile.append(Teil('polster', *dick(Z, G, .0030, 'leder2', 'leder2'), 'hand_' + s, 260, dichte=1.5))
         # Stulpe: drei gewickelte Lagen
         a0, b0 = J['lowerarm_' + s], J['hand_' + s]; d = norm(b0 - a0); L = np.linalg.norm(b0 - a0); ub = baum(P, T); u = norm(np.cross(d, A(0, 0, 1))); v = np.cross(d, u); m = 36
-        for i, (t0, t1, ab, mat) in enumerate(((.74, .99, .006, 'handschuh'), (.78, .845, .010, 'leder2'), (.90, .955, .010, 'leder2'))):
+        for i, (t0, t1, ab, mat) in enumerate(((.70, .99, .006, 'handschuh'), (.88, .945, .009, 'leder'))):
             gi = []
             for t_ in np.linspace(t0, t1, 5):
                 for j in range(m):
@@ -96,6 +113,28 @@ def haende(f):
             G = np.array([x for i_ in range(4) for j in range(m) for x in ((i_ * m + j, i_ * m + (j + 1) % m, i_ * m + m + (j + 1) % m), (i_ * m + j, i_ * m + m + (j + 1) % m, i_ * m + m + j))]); gi = np.array(gi); c = gi[G].mean(1)
             if (np.cross(gi[G[:, 1]] - gi[G[:, 0]], gi[G[:, 2]] - gi[G[:, 0]]) * (c - a0 - np.outer((c - a0) @ d, d))).sum() < 0: G = G[:, ::-1]
             gi = glaette(gi, G, 3, .4); teile.append(Teil('stulpe', *dick(gi, G, .004, mat, mat), 'koerper', 260, dichte=1.3))
+        # Verstärkung an Zeigefinger und Daumen, kleine Beschläge auf den Knöcheln
+        for n_, (t0, t1) in (('index', (.05, .95)), ('thumb', (.05, .95))):
+            a_, b_ = (J[n_ + '_01_' + s], J[n_ + '_02_' + s]) if n_ == 'index' else (J['thumb_01_' + s], J['thumb_02_' + s]); teile += wickel(hb, a_, b_, .30, .80, 2, .016, .0016, 'leder', schraeg=.002, bud=90, dk=.0026)
+        for n_ in ('index', 'middle', 'ring', 'pinky'):
+            o = J[n_ + '_01_' + s] - d * .010
+            for sg in (1, -1):
+                hh = hb.ray_cast(Vector(o), Vector(r * sg))
+                if hh[0] is not None and (normalen(X, F)[np.argmin(np.linalg.norm(X - np.array(hh[0]), axis=1))] @ (h - J['thumb_01_' + s])) is not None and sg * g * r[0] * 0 == 0 and hh[3] < .03 and sg == (1 if (r @ A(g, 0, 0)) > 0 else -1): teile.append(Teil('polster', *setze(kasten((.009, .005, .012), .002, 5), np.array(hh[0]) + r * sg * .0045, np.stack([q, r * sg, norm(np.cross(q, r * sg))], 1)), 'messing', 'finger_' + s, 60, dichte=1.4))
+        # links Stoffbinden bis in den halben Unterarm, rechts zwei schmale Lederriemen
+        teile += wickel(ub, J['lowerarm_' + s], J['hand_' + s], .60, .94, 6, .024, .0085, 'stoff', schraeg=.007) if s == 'l' else wickel(ub, J['lowerarm_' + s], J['hand_' + s], .66, .80, 2, .013, .0100, 'leder', schraeg=.002)
+    return teile
+
+
+def beine(f, ho):
+    """Kniebesatz und Stoffbinden an den Knöcheln."""
+    H, F = ho; J = f.J; teile = []; ub = baum(f.P, f.T)
+    for s, g in (('l', 1), ('r', -1)):
+        k = J['calf_' + s]; n = normalen(H, F); vo = A(g * .30, -1, 0) / np.linalg.norm([.30, 1]); se = np.cross(vo, A(0, 0, 1))
+        def feld(X): a = (X - k) @ se; z = X[:, 2] - k[2]; return np.where((X - k) @ vo > .015, np.minimum(.062 - np.abs(a) - .22 * np.abs(z - .01), .085 - np.abs(z - .01)), -1)
+        Z, G = schneide(H, F, feld)
+        if len(G) > 20: Z, G = groesstes(Z, G); Z = Z + norm(glaette(normalen(Z, G), G, 4)) * .0055; teile.append(Teil('hose', *dick(Z, G, .0045, 'stoff', 'stoff'), budget=260))
+        teile += wickel(ub, J['calf_' + s], J['foot_' + s], .47, .64, 5, .030, .0110, 'stoff', schraeg=.007)
     return teile
 
 
@@ -113,7 +152,7 @@ def stiefel(f):
             if len(G) > 10: Z, G = groesstes(Z, G); Z = Z + norm(glaette(normalen(Z, G), G, 4)) * ab_; Z = glaette(Z, G, 2, .5); teile.append(Teil('lage', *dick(Z, G, dk, mat, mat), 'fuss_' + s, bud, dichte=1.2))
         lage(lambda X: np.minimum(.075 - .5 * (hz(X) + .03) - X[:, 2], .0 - hz(X)), .0045, 'leder2', 260); lage(lambda X: np.minimum((X - ba) @ v - .012 - .3 * np.abs((X - zeh) @ q), .06 - X[:, 2]), .004, 'leder2', 320)
         lage(lambda X: np.minimum(.017 - np.abs((X - zeh) @ q), np.minimum(hz(X) - .015, X[:, 2] - .045)), .0055, 'stoff', 200)
-        for z0, k, ab_ in ((.178, .10, .0085), (.128, -.25, .0085), (.078, .55, .0085)): lage(lambda X: .0125 - np.abs(X[:, 2] - z0 + k * hz(X) * .8), ab_, 'leder', 260)
+        for z0, k, ab_ in ((.172, .10, .0070), (.100, .50, .0070)): lage(lambda X: .0125 - np.abs(X[:, 2] - z0 + k * hz(X) * .8), ab_, 'leder', 260); e_ = norm(q * .9 + v * .45); o_ = fu * A(1, 1, 0) + A(0, 0, z0 - k * .8 * .02); hh = hb.ray_cast(Vector(o_ + e_ * .2), Vector(-e_)); teile.append(Teil('lage', *setze(kasten((.017, .006, .030), .002, 5), np.array(hh[0]) + e_ * (ab_ + .006), rahmen(e_)), 'messing', 'fuss_' + s, 70, dichte=1.3))
         # mehrteilige Sohle: rote Zwischensohle, dunkle Laufsohle mit Profil
         S = H[H[:, 2] < .035]; r = S[convex_hull_2d([Vector(x) for x in S[:, :2]])][:, :2]; r = np.concatenate([r[i] + (r[(i + 1) % len(r)] - r[i]) * np.linspace(0, 1, 12, endpoint=False)[:, None] for i in range(len(r))]); m = 72; d_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(np.concatenate([r, r[:1]]), axis=0), axis=1))]); l = np.linspace(0, d_[-1], m, endpoint=False); rr = np.concatenate([r, r[:1]]); r = np.stack([np.interp(l, d_, rr[:, i]) for i in (0, 1)], 1)
         for _ in range(4): r = (np.roll(r, 1, 0) + 2 * r + np.roll(r, -1, 0)) / 4
@@ -142,10 +181,10 @@ def kranich(ort, s, gier=20):
     def stueck(name, tri, kn, bud):
         P, T = [], []
         for t in tri: i = len(P); P += [k(*p) for p in t]; T.append((i, i + 1, i + 2))
-        P, T = np.array(P), np.array(T); e = [np.concatenate([a + (b - a) * np.linspace(0, 1, 8)[:, None] for a, b in ((P[t[0]], P[t[1]]), (P[t[1]], P[t[2]]), (P[t[2]], P[t[0]]))]) for t in T]; X, F = teile_linear(P, T, 2); X, F, m = dick(X, F, .030 * s, 'rot', 'rot'); teile.append(Teil(name, X, F, m, kn, bud, gold=e, dichte=1.2))
+        P, T = np.array(P), np.array(T); e = [np.concatenate([a + (b - a) * np.linspace(0, 1, 8)[:, None] for a, b in ((P[t[0]], P[t[1]]), (P[t[1]], P[t[2]]), (P[t[2]], P[t[0]]))]) for t in T]; X, F = teile_linear(P, T, 2); X, F, m = dick(X, F, .030 * s, 'rot', 'rot'); teile.append(Teil(name, X, F, m, kn, bud, dichte=1.2))
     leib = []
     for x in (-1, 1):
         leib += [((x * .02, -.42, .06), (x * .05, -.30, .16), (0, 0, -.22)), ((x * .05, -.30, .16), (x * .05, .30, .16), (0, 0, -.22)), ((x * .05, .30, .16), (x * .02, .42, .06), (0, 0, -.22)), ((x * .05, -.30, .16), (0, 0, .28), (x * .05, .30, .16)),
                  ((x * .05, -.30, .14), (0, -.34, -.04), (0, -.80, .62)), ((x * .05, .30, .14), (0, .34, -.04), (0, .92, .56)), ((0, -.80, .62), (x * .035, -.80, .52), (0, -1.08, .50))]
-        stueck('schwinge', [((x * .05, -.30, .16), (x * .30, -.02, .34), (x * .62, -.18, .62)), ((x * .30, -.02, .34), (x * .05, .30, .16), (x * .72, .22, .52)), ((x * .30, -.02, .34), (x * .72, .22, .52), (x * 1.12, .10, .74)), ((x * .62, -.18, .62), (x * .30, -.02, .34), (x * 1.12, .10, .74))], 'schwinge_' + ('l' if x > 0 else 'r'), 200)
+        stueck('schwinge', [((x * .05, -.30, .16), (x * .30, -.02, .34), (x * .40, -.30, .60)), ((x * .30, -.02, .34), (x * .05, .30, .16), (x * .50, .34, .46)), ((x * .30, -.02, .34), (x * .50, .34, .46), (x * .72, .16, .86)), ((x * .40, -.30, .60), (x * .30, -.02, .34), (x * .72, .16, .86))], 'schwinge_' + ('l' if x > 0 else 'r'), 200)
     stueck('kranich', leib, 'kranich', 420); return teile

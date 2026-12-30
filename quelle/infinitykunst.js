@@ -1,3 +1,4 @@
+import { heldenKunst } from './infinity_helden.js';
 // Infinity: one comic panel per card (300 × 170, inline SVG as a string, no DOM, no files). kunst(id) → '<svg …>' or ''.
 // First the toolbox (ink limbs with three cel-shading steps, hero, robots, gear, fire, backgrounds), then one scene per card.
 // Light comes from the upper left; figures look to the right, a negative scale turns them round.
@@ -355,7 +356,7 @@ const SZ = {
 };
 const FERTIG = new Map();
 export function kunst(id) {
-  if (!Object.hasOwn(SZ, id)) return '';
+  if (!Object.hasOwn(SZ, id)) return heldenKunst(id);
   if (!FERTIG.has(id)) { ID = 'ik-' + id; NR = 0; RIM = id.startsWith('g_') ? I : CY; FERTIG.set(id, `<svg viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="${I}" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">${SZ[id]()}</g></svg>`); }
   return FERTIG.get(id);
 }

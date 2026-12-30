@@ -1,38 +1,39 @@
 // Chalk, der Straßenkünstler: reine Regeln ohne Grafik. Zeichenerkennung: chalkzeichen.js, Verbindung zum Spiel: chalkspiel.js
 // Werte aus Justins Heldenblatt (30. Dezember), Prototyp mit vier der acht Zeichnungen. „eigen“ = unser Startwert.
+import { Blaster } from './blaster.js';
 export const CHALK = {
   lauf: 6.2, renn: 8.6, sprung: 7.6,
-  scribbler: { groesse: 24, takt: 1 / 6, schaden: 24, ladezeit: 1.4, tempo: 85, kopf: 1.5, weit: 130 },
+  scribbler: { farbe: 1.5, wieder: 12, takt: 1 / 6, schaden: 24, tempo: 85, kopf: 1.5, weit: 130 },   // farbe je Schuss, wieder: eigen
   nass: { treffer: 4, dauer: 4, frist: 5, bonus: 1.15, knall: { radius: 2.5, schaden: 30 } },   // frist, knall: eigen
-  farbe: { max: 100, jeSek: 12, ruhe: 0.8, plaetze: 3 },   // ruhe: eigen
+  farbe: { max: 100, jeSek: 20, ruhe: 0.8, ruheSchuss: 0.45, grenze: 30 },   // Heldenblatt: 12 je Sekunde; 20, seit auch die Waffe daraus schießt (eigen). grenze: nur gegen Überlast, im Spiel nicht zu erreichen
   tag: { schaden: 45, weit: 2.6, stoss: 9, pause: 0.75 },
   slide: { weit: 9, dauer: 0.36, ladungen: 2, abklingen: 6, bremse: 0.8, spur: 5, breit: 1.1 },   // spur (s), breit: eigen
   radierer: { abklingen: 8, weit: 7, winkel: 0.75, zeit: 0.25, zurueck: 0.5, schildSchaden: 90, eigenWeit: 25 },   // außer abklingen und zurueck: eigen
-  // Reihenfolge = Tasten 1 bis 4. weit: bis dahin entsteht sie genau am Zielpunkt; weiter weg gezielt: notweit Meter vor ihm (0 = um ihn herum). Beides eigen
+  // Gebaut wird nur durch Zeichnen. weit: bis dahin entsteht sie genau am Zielpunkt; weiter weg gezielt: notweit Meter vor ihm (0 = um ihn herum). Beides eigen
   bau: {
-    linie: { name: 'WALL', kurz: 'Cover', kosten: 30, dauer: 7, leben: 450, breit: 4, hoch: 2.5, dick: 0.34, weit: 8, notweit: 4 },
-    kreis: { name: 'BUBBLE', kurz: 'Shield', kosten: 45, dauer: 5, leben: 500, radius: 3.5, weit: 6, notweit: 0 },
-    dreieck: { name: 'BOUNCE', kurz: 'Jump pad', kosten: 20, dauer: 12, hoehe: 9, benutzungen: 3, radius: 0.95, weit: 7, notweit: 3 },
-    stern: { name: 'POP', kurz: 'Trap', kosten: 35, dauer: 15, scharf: 0.7, radius: 3, schaden: 120, ausloeser: 1.5, weit: 22, notweit: 9 },
+    linie: { name: 'WALL', kurz: 'Blocks shots', tut: 'blocks shots for 7 seconds', kosten: 30, dauer: 7, leben: 450, breit: 4, hoch: 2.5, dick: 0.34, weit: 8, notweit: 4 },
+    kreis: { name: 'BUBBLE', kurz: 'Shield dome', tut: 'stops every shot from outside', kosten: 45, dauer: 5, leben: 500, radius: 3.5, weit: 6, notweit: 0 },
+    dreieck: { name: 'BOUNCE', kurz: 'Jump pad', tut: 'step on it and jump 9 metres', kosten: 20, dauer: 12, hoehe: 9, benutzungen: 3, radius: 0.95, weit: 7, notweit: 3 },
+    stern: { name: 'POP', kurz: 'Exploding trap', tut: 'explodes when an enemy gets close', kosten: 35, dauer: 15, scharf: 0.7, radius: 3, schaden: 120, ausloeser: 1.5, zuender: 0.28, weit: 22, notweit: 9 },
   },
   aufbau: 0.22,
+  // Schalter für Infinity (Heldenblatt, Abschnitt 12). Alles 0 = ohne Karten
+  karte: { haelt: 0, ansteckung: 0, frei: 0, lebendig: 0, geschwister: 0, meister: 0 },
+  auge: { takt: 0.55, weit: 24 },   // Lebendige Kunst: eine Mauer schießt so oft (s) und so weit (eigen)
 };
 export const ARTEN_C = Object.keys(CHALK.bau);
 const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 
+// Die Waffe hat kein Magazin: jeder Schuss zieht Farbe aus demselben Vorrat wie die Zeichnungen (Justin, 30. Dezember)
 export class Scribbler {
-  constructor() { this.neu(); }
-  neu() { this.zahl = CHALK.scribbler.groesse; this.uhr = 0; this.laedt = 0; }
-  get fortschritt() { return this.laedt > 0 ? 1 - this.laedt / CHALK.scribbler.ladezeit : 0; }
-  lade() { if (this.laedt > 0 || this.zahl >= CHALK.scribbler.groesse) return false; this.laedt = CHALK.scribbler.ladezeit; return true; }
-  // e: { feuer, nachladen } → Liste aus 'schuss' | 'leer' | 'laden' | 'geladen'
+  constructor(blatt) { this.blatt = blatt; this.neu(); }
+  neu() { this.uhr = 0; this.trocken = false; }
+  // e: { feuer } → Liste aus 'schuss' | 'leer' (einmal je Abzug, wenn die Farbe nicht reicht)
   schritt(dt, e) {
-    const aus = [], N = CHALK.scribbler; this.uhr -= dt;
-    if (this.laedt > 0 && (this.laedt -= dt) <= 0) { this.laedt = 0; this.zahl = N.groesse; aus.push('geladen'); }
-    if (e.nachladen && this.lade()) aus.push('laden');
-    if (!e.feuer || this.laedt > 0) { this.uhr = Math.max(this.uhr, 0); return aus; }
-    for (let n = 0; this.uhr <= 1e-9 && this.zahl > 0 && n < 4; n++) { this.zahl--; this.uhr += N.takt; aus.push('schuss'); }
-    if (this.zahl <= 0 && this.lade()) aus.push('leer', 'laden');
+    const aus = [], N = CHALK.scribbler, F = this.blatt; this.uhr -= dt;
+    if (!e.feuer) { this.uhr = Math.max(this.uhr, 0); this.trocken = false; return aus; }
+    if (this.trocken) { if (F.farbe < N.wieder) { this.uhr = Math.max(this.uhr, 0); return aus; } this.trocken = false; }   // leer geschossen: erst wieder ein paar Kugeln sammeln, statt zu stottern
+    for (let n = 0; this.uhr <= 1e-9 && n < 4; n++) { if (!Blaster.endlos && !F.nimm(N.farbe)) { this.trocken = true; this.uhr = 0; aus.push('leer'); break; } this.uhr += N.takt; aus.push('schuss'); }
     return aus;
   }
 }
@@ -57,13 +58,19 @@ let naechste = 1;
 // Farbvorrat und alles, was gerade steht
 export class Leinwand {
   constructor() { this.neu(); }
-  neu() { this.farbe = CHALK.farbe.max; this.ruhe = 0; this.liste = []; this.e = []; }
-  reicht(art) { return this.farbe >= CHALK.bau[art].kosten - 1e-6; }
-  // ort: { x, y, z, n, gier, dreh }. null: zu wenig Farbe. Steht schon das Höchstmaß, verblasst die älteste Zeichnung
+  neu() { this.farbe = CHALK.farbe.max; this.ruhe = 0; this.zahl = 0; this.liste = []; this.e = []; }
+  nimm(menge) { if (this.farbe < menge - 1e-6) return false; this.farbe = Math.max(0, this.farbe - menge); this.ruhe = Math.max(this.ruhe, CHALK.farbe.ruheSchuss); return true; }
+  get frei() { return CHALK.karte.frei > 0 && this.zahl % 4 === 3; }   // Unbegrenzte Fantasie: jede vierte Zeichnung kostet nichts
+  reicht(art) { return this.frei || this.farbe >= CHALK.bau[art].kosten - 1e-6; }
+  // ort: { x, y, z, n, gier, dreh }. null: zu wenig Farbe. Die Farbe ist die einzige Grenze
   zeichne(art, ort) {
     const B = CHALK.bau[art]; if (!B || !this.reicht(art)) return null;
-    this.farbe -= B.kosten; this.ruhe = CHALK.farbe.ruhe; while (this.liste.length >= CHALK.farbe.plaetze) this._ende(this.liste[0], 'platz');
-    const b = { id: naechste++, art, x: ort.x, y: ort.y, z: ort.z, n: ort.n || { x: 0, y: 1, z: 0 }, gier: ort.gier || 0, dreh: ort.dreh || 0, max: B.leben || 1, leben: B.leben || 1, rest: B.dauer, alter: 0, uebrig: B.benutzungen || 0, uhr: 0 };
+    if (!this.frei) this.farbe = Math.max(0, this.farbe - B.kosten); this.zahl++; this.ruhe = CHALK.farbe.ruhe; while (this.liste.length >= CHALK.farbe.grenze) this._ende(this.liste[0], 'platz');
+    return this.stelle(art, ort);
+  }
+  // ohne Farbe hingestellt (Meister aller Farben). rest: Sekunden
+  stelle(art, ort, rest = 0) {
+    const B = CHALK.bau[art], b = { id: naechste++, art, x: ort.x, y: ort.y, z: ort.z, n: ort.n || { x: 0, y: 1, z: 0 }, gier: ort.gier || 0, dreh: ort.dreh || 0, max: B.leben || 1, leben: B.leben || 1, rest: rest || B.dauer * (1 + CHALK.karte.haelt), alter: 0, uebrig: B.benutzungen || 0, uhr: 0 };
     this.liste.push(b); this.e.push({ typ: 'gebaut', b }); return b;
   }
   _ende(b, grund) { const i = this.liste.indexOf(b); if (i < 0) return false; this.liste.splice(i, 1); b.weg = grund; this.e.push({ typ: 'weg', b, grund }); return true; }
@@ -99,7 +106,7 @@ export const aufbau = (b) => klemm(b.alter / CHALK.aufbau);
 // Wie das Zeichnen im Kampf läuft: für den Prototyp-Test mitgezählt
 export class Probe {
   constructor() { this.neu(); }
-  neu() { this.gemalt = this.erkannt = this.tasten = 0; this.zeit = 0; }
+  neu() { this.gemalt = this.erkannt = 0; this.zeit = 0; }
   strich(name, sek) { this.gemalt++; this.zeit += sek; if (name) this.erkannt++; }
-  get text() { return this.gemalt || this.tasten ? `DRAWN ${this.gemalt} · READ ${this.gemalt ? Math.round(this.erkannt / this.gemalt * 100) : 0} % · ${this.gemalt ? (this.zeit / this.gemalt).toFixed(1) : '0.0'} s · KEYS ${this.tasten}` : ''; }
+  get text() { return this.gemalt ? `DRAWN ${this.gemalt} · READ ${Math.round(this.erkannt / this.gemalt * 100)} % · ${(this.zeit / this.gemalt).toFixed(1)} s` : ''; }
 }

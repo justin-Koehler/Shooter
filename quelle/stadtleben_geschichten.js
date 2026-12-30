@@ -73,7 +73,7 @@ export const RADIO = [
   { sprecher: 'orbit', ab: 0, text: 'BUNNY’S Big Hopper Tuesday! Hop in, pig out, and don’t ask what dimension the meat is from!' },
   { sprecher: 'frankie', ab: 0, text: 'NIGHT OWL is open when you need us. Nobody knows who pays their power bill. Please don’t ask. We need the hot dogs.' },
   { sprecher: 'benny', ab: 0, text: 'NIMBUS 16. Now in a slightly different blue. Still no signal. But a beautiful blue.' },
-  { sprecher: 'bell', ab: 0, text: 'Fun fact. The Fracture lasted eleven seconds. My microwave also says eleven seconds. Coincidence? Yes. Probably.' },
+  { sprecher: 'bell', ab: 0, text: 'Fun fact. The Fracture lasted seven seconds. My microwave also says seven seconds. Coincidence? Yes. Probably.' },
   { sprecher: 'frankie', ab: 0, text: 'Sports. Brawlers versus Meteors, Midnight Madness, postponed. Indefinitely. Brawlers fans say Meteors are scared.' },
   { sprecher: 'benny', ab: 2, text: 'Missing persons. Daniel Ortega, thirty-four, G train. Maria, wait at Station 9. Lily’s dad, she’s with Aunt Rosa. We read them every night.' },
   { sprecher: 'orbit', ab: 0, text: 'This next one goes out to everyone who was supposed to run the marathon. You still can. Slowly. Around the Hollow.' },

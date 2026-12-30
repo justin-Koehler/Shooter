@@ -7,7 +7,7 @@ Es gilt überall: Funke ist Jonas Keller, Fire Station 9 in Brooklyn. Im Spiel w
 
 | Nr. | Szene | Art | Stand |
 |---|---|---|---|
-| 01 | The City That Broke | Comic, dann 3D | gebaut: `quelle/szene_stadt.js`, 93 s, zweite Fassung, läuft beim allerersten Start |
+| 01 | The City That Broke | Comic, dann 3D | gebaut: `quelle/szene_stadt.js`, 93 s und sieben Sekunden Schwarz, dritte Fassung (neuer Anfang, 08:42 Uhr), läuft beim allerersten Start |
 | 02 | Der verweigerte Befehl | 3D mit Übergabe an den Spieler | gebaut: `quelle/szene_befehl.js`, 38 s, zweite Fassung, Mission 01 und Lockdown |
 | 03 | Der letzte Zug | Comic | offen |
 | 04 | Ein Ersatzteil | 3D | offen |
@@ -18,8 +18,26 @@ Es gilt überall: Funke ist Jonas Keller, Fire Station 9 in Brooklyn. Im Spiel w
 | – | Infinity-Kurzszenen (Tabelle in Abschnitt 5) | kurz | offen |
 | – | Letzter Bossangriff als Bild auf der persönlichen Comicseite | Standbild | offen; das Standbild selbst gibt es (`bild.wirkung.zeichnung`) |
 
-Musikmarken für 01, von Justin: 0:12 Hochbahn, 0:25 Funke, 0:40 Gesicht, 0:55 erste goldene Risse, 1:09 Himmel zerbricht, 1:16 Autos und Trümmer schweben, 1:25 Stille, 1:26 Logo.
+Musikmarken für 01, von Justin: 0:12 Hochbahn, 0:25 Funke (seit dem neuen Anfang das Café), 0:40 Gesicht, 0:55 erste goldene Risse (jetzt bleibt die Uhr stehen), 1:09 Himmel zerbricht, 1:16 Autos und Trümmer schweben, 1:25 Stille, 1:26 Logo.
 Danach übernimmt das Menü, die Musik läuft durch.
+
+### Der neue Anfang von 01 (30.12.), nach Justins rotem Faden
+
+Vorlage: [Drehbuch](story/drehbuch-erste-zehn-minuten.md), Szenen 1 und 2, gekürzt auf die Zeitachse der Musik.
+
+| Zeit | Bild |
+|---|---|
+| 0:00 | Brooklyn am Morgen, die Hochbahn |
+| 0:15 | Ballast verabschiedet Mia am Bahnsteig, die Bahnhofsuhr zeigt 8:42; danach ihre Zeichnung |
+| 0:25 | Café, Basketball, Chalk sprüht die halbe Sonne, Patch repariert den Fahrkartenautomaten |
+| 0:40 | Jonas frühstückt in der Feuerwache, ab 0:50 METRO 9 mit dem Satz über HELIOS |
+| 0:55 | 8:42: Fernseher steht, Ball und Tauben hängen in der Luft, der Becher schwebt |
+| 1:05 | Jonas schaut auf, die Seite reißt, der Himmel bricht |
+| 1:15 | **Sieben Sekunden Schwarz ohne Ton.** Uhr der Szene und Musik warten so lange (`schwarz: [{ t, d }]` an der Szene, `_dunkel` in `szenenregie.js`) |
+| 1:16 | Druckwelle, Autos fliegen, die Hochbahn entgleist |
+| 1:25 | Titel wie bisher, Funke jetzt mit Atemschutzmaske und Axt |
+
+Abweichungen vom Drehbuch (Vorschlag, von Justin nicht beurteilt): Der Titel steht am Ende des Films, nicht erst nach Mission 01. Die Musik bricht erst mit dem Schwarzbild ab. Der Spieler steuert in diesem Film nicht; Ruiz und die platzenden Fenster fehlen.
 
 ### Zweite Fassung (30.12.), was aus Justins Urteil geworden ist
 
@@ -28,7 +46,7 @@ Danach übernimmt das Menü, die Musik läuft durch.
 - **Goliath**: Stille und zitternde Steine, Fuß neben dem Soldaten, Fahrt nach oben, Visier, rot-schwarzes Standbild, Faustschlag, Spieler.
 - **Rauch** (`szenenteile.js`): vier gemalte Wolkenformen statt Kugeln, vier Schichten; dazu `strahlen`, `beton`, `einschlag`, `voegel`.
 - **Titelmoment**: goldene Splitter setzen den Namen in der Stille zusammen, danach geht die Kamera an Funkes Schulter vorbei in seine Augen.
-- **Gesicht**: `blick`, `blinzeln`, `sprechen` in `szene.js` (Mund folgt dem Text), Ruß nur in der Szene „befehl“. Anatomie, Bart aus Haargruppen, Stofffalten und Gebrauchsspuren brauchen das neue Funke-Modell; daran wird zurzeit nicht gearbeitet (pausiert).
+- **Gesicht**: `blick`, `blinzeln`, `sprechen` in `szene.js` (Mund folgt dem Text), dazu bewegt `Gesicht` in `szenenfigur.js` die modellierten Augen, Brauen, Lider und den Kiefer des neuen Funke-Modells. Die Maske ist abnehmbar (`maske(an)`): im Alltag ab, im Einsatz auf.
 - Ton als Datei: `node werkzeuge/szenenton.mjs goliath ton.webm`.
 
 ## Eine neue Szene bauen

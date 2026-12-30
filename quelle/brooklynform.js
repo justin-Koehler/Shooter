@@ -1,15 +1,16 @@
 // Geometry kit for the Brooklyn block: collects quads with a colour and a material number per corner, one mesh per area.
+import { lcg } from './zufallsfolge.js';
 import * as THREE from 'three';
 
 // material numbers (brooklynstoff.js draws them)
-export const S = { ziegel: 0, stein: 1, holz: 2, lack: 3, metall: 4, glas: 5, leucht: 6, dach: 7, stoff: 8, putz: 9, gras: 10, rinde: 11, tuch: 12, beton: 13 };
+export const S = { ziegel: 0, stein: 1, holz: 2, lack: 3, metall: 4, glas: 5, leucht: 6, dach: 7, stoff: 8, putz: 9, gras: 10, rinde: 11, tuch: 12, beton: 13, lackholz: 16, messing: 17 };
 const _farben = new Map(), _v = new THREE.Vector3();
 export function F(hex, k = 1) {
   const key = hex + k; let c = _farben.get(key);
   if (!c) { const q = new THREE.Color(hex); _farben.set(key, c = [q.r * k, q.g * k, q.b * k]); }
   return c;
 }
-export function lcg(saat) { let s = saat >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+export { lcg };
 
 export class Form {
   constructor() { this.p = []; this.n = []; this.c = []; this.s = []; this.i = []; this.m = new THREE.Matrix4(); this.stapel = []; }

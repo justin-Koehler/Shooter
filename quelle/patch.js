@@ -1,4 +1,5 @@
 // Patch, der Reparaturroboter: reine Regeln ohne Grafik. Verbindung zum Spiel: patchspiel.js, Magnetstiefel: patchhaft.js
+import { Blaster } from './blaster.js';
 export const PATCH = {
   lauf: 6, renn: 8.5, sprung: 8, antritt: 0.07, kante: 0.15, rueck: 0.9, quer: 1,
   nagel: { groesse: 40, takt: 1 / 8, schaden: 12, heilung: 15, ladezeit: 1.3, kopf: 1.5 },
@@ -23,6 +24,7 @@ export const ARTEN_G = ['medi', 'buddy', 'bumper', 'dome'];
 export const WAHL = { antrieb: ['beine', 'duesen'], waffe: ['minigun', 'raketen'], modul: ['heilung', 'schild'] };
 // Verbesserungen für Infinity (Report, Kapitel 7: P1 bis P10). Alles 0 = ohne Karten
 export const keineBoni = () => ({ mediDauer: 0, heilung: 0, magnetWeit: 0, plaetze: 0, buddyTempo: 0, bauzeit: 0, domeKnall: 0, bumperLadung: 0, reparaturKuehlt: 0, mechModul: 0 });
+export const BONI = keineBoni();   // die eine Tafel des eigenen Patch; FRACTURE trägt die Karten eines Laufs hier ein
 const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 
 export class Nagler {
@@ -38,7 +40,7 @@ export class Nagler {
     if (e.nachladen && this.lade()) aus.push('laden');
     if (!e.feuer || this.laedt > 0) { this.uhr = Math.max(this.uhr, 0); return aus; }
     let n = 0;
-    while (this.uhr <= 0 && this.zahl > 0 && n++ < 4) { this.zahl--; this.uhr += N.takt; aus.push('schuss'); }
+    while (this.uhr <= 0 && this.zahl > 0 && n++ < 4) { if (!Blaster.endlos) this.zahl--; this.uhr += N.takt; aus.push('schuss'); }
     if (this.zahl <= 0 && this.lade()) aus.push('leer', 'laden');
     return aus;
   }

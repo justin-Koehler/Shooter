@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { beimBlick, blickNeu } from './sicht.js';
 
-export const FEIN = { hoch: 0.0009, mittel: 0.0015, niedrig: 0.0026 }, BODEN = { hoch: 0, mittel: 0.008, niedrig: 0.021 };   // smallest height drawn: per metre of distance, and at least
+export const FEIN = { hoch: 0.0009, mittel: 0.0015, niedrig: 0.0026, kartoffel: 0.0034 }, BODEN = { hoch: 0, mittel: 0.008, niedrig: 0.021, kartoffel: 0.03 };   // smallest height drawn: per metre of distance, and at least
 
 export function sortiere(g) {
   const p = g.attributes.position.array, I = g.index.array, n = I.length / 3, h = new Float32Array(n), folge = new Uint32Array(n);
@@ -24,18 +24,19 @@ export class Ferne {
     this.x = Infinity; this.z = 0; this.stufe = ''; beimBlick((o, s) => this.waldSchritt(o, s)); }
   nimm(mesh, reichweite = 0) { this.liste.push({ mesh, reichweite, h: sortiere(mesh.geometry), box: mesh.geometry.boundingBox.clone() }); return mesh; }   // reichweite: small things in a room, not drawn at all from further away than this (half of it on low)
   baeume(orte, nah, fern) { this.wald.push({ orte, nah, fern }); }   // every tree is in the near or in the far mesh
-  voll(grenze = 0) { for (const w of this.wald) { w.orte.forEach((m, i) => { for (const im of w.nah) im.setMatrixAt(i, m); }); for (const im of w.nah) { im.count = w.orte.length; im.instanceMatrix.needsUpdate = true; } for (const im of w.nah) im.visible = true; for (const im of w.fern) im.count = 0; } for (const q of this.liste) { let n = q.h.length; if (grenze) { let a = 0; while (a < n) { const m = (a + n) >> 1; if (q.h[m] >= grenze) a = m + 1; else n = m; } } q.mesh.geometry.setDrawRange(0, n * 3); } this.x = Infinity; blickNeu(); }   // for the shadow map
+  voll(grenze = 0, mitte = null) { if (this.stadt) this.stadt.voll(mitte, grenze); if (this.park && mitte) this.park.voll(mitte); for (const w of this.wald) { w.orte.forEach((m, i) => { for (const im of w.nah) im.setMatrixAt(i, m); }); for (const im of w.nah) { im.count = w.orte.length; im.instanceMatrix.needsUpdate = true; } for (const im of w.nah) im.visible = true; for (const im of w.fern) im.count = 0; } for (const q of this.liste) { let n = q.h.length; if (grenze) { let a = 0; while (a < n) { const m = (a + n) >> 1; if (q.h[m] >= grenze) a = m + 1; else n = m; } } q.mesh.geometry.setDrawRange(0, n * 3); } this.x = Infinity; blickNeu(); }   // for the shadow map
   // near and far trees; whatever the camera does not see is left out (its shadow is in the city's map already)
   waldSchritt(ort, sieht) {
-    const weit = { hoch: 34, mittel: 24, niedrig: 14 }[this.stufe] || 34;
+    const weit = { hoch: 34, mittel: 24, niedrig: 14, kartoffel: 10 }[this.stufe] || 34;
     for (const w of this.wald) { let a = 0, b = 0; for (const m of w.orte) { const x = m.elements[12], z = m.elements[14]; if (!sieht(x, 4, z, 4.5)) continue; const nah = Math.hypot(x - ort.x, z - ort.z) < weit, n = nah ? a++ : b++; for (const im of nah ? w.nah : w.fern) im.setMatrixAt(n, m); }
       for (const [L, n] of [[w.nah, a], [w.fern, b]]) for (const im of L) { im.count = n; im.visible = n > 0; im.instanceMatrix.needsUpdate = true; } }
   }
   schritt(ort, stufe) {
+    if (this.stadt) this.stadt.setzeStufe(stufe); if (this.park) this.park.stufe = stufe;
     if (stufe === this.stufe && Math.hypot(ort.x - this.x, ort.z - this.z) < 2) return; this.x = ort.x; this.z = ort.z; if (stufe !== this.stufe) blickNeu(); this.stufe = stufe;
-    for (const im of this.streu) im.count = Math.round(im.userData.n * ({ mittel: 0.75, niedrig: 0.4 }[stufe] || 1));
+    for (const im of this.streu) im.count = Math.round(im.userData.n * ({ mittel: 0.75, niedrig: 0.4, kartoffel: 0.25 }[stufe] || 1));
     for (const q of this.liste) {
-      if (q.reichweite && !(q.mesh.visible = q.box.distanceToPoint(ort) < q.reichweite * ({ mittel: 0.7, niedrig: 0.45 }[stufe] || 1))) continue;
+      if (q.reichweite && !(q.mesh.visible = q.box.distanceToPoint(ort) < q.reichweite * ({ mittel: 0.7, niedrig: 0.45, kartoffel: 0.4 }[stufe] || 1))) continue;
       const grenze = (BODEN[stufe] || 0) + Math.max(0, q.box.distanceToPoint(ort) - 6) * (FEIN[stufe] || FEIN.hoch); let a = 0, b = q.h.length;
       while (a < b) { const m = (a + b) >> 1; if (q.h[m] >= grenze) a = m + 1; else b = m; }
       q.mesh.geometry.setDrawRange(0, a * 3);

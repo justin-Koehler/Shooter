@@ -6,7 +6,7 @@ import { klemm } from './szene.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), _a = V(), _b = V(), _c = V(), _d = V(), _e = V(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _f = new THREE.Color();
 // joint and end of each limb of held_funke, in the limb's own space (worked out from the pose STAND in werkzeuge/blender/helden_funke.py)
-const FUNKE = { arm_l: [[0.191, -0.199, -0.072], [0.08, -0.452, 0.095]], arm_r: [[-0.142, -0.245, 0.027], [-0.11, -0.2, 0.25]], bein_l: [[0.106, -0.373, 0.134], [0.152, -0.774, 0.087]], bein_r: [[0, -0.401, 0.086], [0.008, -0.798, 0.001]] };
+const FUNKE = { arm_l: [[0.188, -0.202, -0.059], [0.085, -0.451, 0.119]], arm_r: [[-0.125, -0.247, 0.052], [-0.129, -0.283, 0.255]], bein_l: [[0.105, -0.369, 0.133], [0.151, -0.766, 0.086]], bein_r: [[0, -0.397, 0.085], [0.008, -0.79, 0.001]] };
 
 // one limb: vertices beyond the joint follow a second bone, softly over a few centimetres
 class Glied {
@@ -49,7 +49,7 @@ function inseln(g) {
 }
 // The face of held_funke: eyeballs and brows are pieces of their own, lids and mouth are bent out of the sculpted skin. All measures come from
 // werkzeuge/blender/helden_funke_kopf.py (AUGEN, MUND), carried into the head's space. On another model it finds nothing and stays still.
-const RE = V(0.9907, 0.1045, -0.0867), AUF = V(-0.1071, 0.9939, -0.0257), VOR = V(0.0835, 0.0347, 0.9959), AUGE = [V(-0.045, 0.168, 0.111), V(0.027, 0.174, 0.105)], AR = 0.0193, O = V(-0.009, 0.171, 0.108);
+const RE = V(0.9907, 0.1045, -0.0867), AUF = V(-0.1071, 0.9939, -0.0257), VOR = V(0.0835, 0.0347, 0.9959), AUGE = [V(-0.0445, 0.166, 0.11), V(0.027, 0.172, 0.104)], AR = 0.0191, O = V(-0.009, 0.169, 0.107);
 const LINIE = [[-0.0287, -0.0714], [-0.0141, -0.0723], [0, -0.0716], [0.0151, -0.069], [0.0335, -0.059]], linie = (a) => { for (let i = 1; i < 5; i++) if (a <= LINIE[i][0] || i === 4) { const [x, y] = LINIE[i - 1], [u, v] = LINIE[i]; return y + (v - y) * klemm((a - x) / (u - x)); } };
 const glatt = (x) => { x = klemm(x); return x * x * (3 - 2 * x); };
 class Gesicht {
@@ -59,8 +59,8 @@ class Gesicht {
     for (const m of netze) {
       const I = inseln(m.geometry), A = AUGE.map((z) => I.find((q) => q.length > 90 && bei(m.geometry, q, z, AR * 1.25))); if (A[0] && A[1]) { augen = { ...nimm(m), A }; continue; }
       const mitte = (q) => { const s = V(); for (const i of q) s.add(_a.fromBufferAttribute(m.geometry.attributes.position, i)); return s.divideScalar(q.length).sub(O); };
-      const B = [-1, 1].map((s) => I.find((q) => { if (q.length < 200) return false; const c = mitte(q), x = c.dot(RE), y = c.dot(AUF); return x * s > 0.015 && x * s < 0.055 && y > 0.008 && y < 0.045 && c.dot(VOR) > 0; })); if (B[0] && B[1] && !brauen) { brauen = { ...nimm(m), B }; continue; }
-      if (!haut && I[0].length > 5000 && m.geometry.attributes.position.count > 8000) haut = m;
+      const B = [-1, 1].map((s) => I.find((q) => { if (q.length < 200) return false; const c = mitte(q), x = c.dot(RE), y = c.dot(AUF); return x * s > 0.015 && x * s < 0.055 && y > 0.008 && y < 0.04 && c.dot(VOR) > -0.03; })); if (B[0] && B[1] && !brauen) { brauen = { ...nimm(m), B }; continue; }
+      if (!haut && I[0].length > 3000 && I[0].some((i) => m.geometry.attributes.position.getY(i) < 0)) haut = m;
     }
     if (!augen || !haut || !brauen) return; this.da = true; this.augen = augen; this.brauen = brauen; const h = this.haut = { ...nimm(haut), L: [] };
     // corners around the mouth: how far each follows the jaw, the corners of the mouth, the width
@@ -94,8 +94,11 @@ export class Heldfigur {
     this.gesicht = T.kopf ? new Gesicht(T.kopf) : null; this.waffe(false);
     o.userData.figur = this; o.traverse((x) => { if (x.isMesh) { x.castShadow = x.receiveShadow = true; } });
   }
+  // the breathing mask: he wears it on duty, not at breakfast
+  maske(an) { for (const n of ['maske', 'glut_maske']) if (this.teil[n]) this.teil[n].visible = an; }
   // the axe on his back: pieces of the chest that lie behind it and reach over the shoulder
   rueckenaxt(an) {
+    if (this.teil.axt) { this.teil.axt.visible = an; return; }
     if (!this.ax) {
       this.ax = []; for (const m of this.teil.rumpf.children) if (m.isMesh) {
         const g = m.geometry, p = g.attributes.position, ix = g.index ? g.index.array : Uint32Array.from({ length: p.count }, (_, i) => i), par = Int32Array.from({ length: p.count }, (_, i) => i), f = (i) => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; }, K = new Map(), B = new Map();
