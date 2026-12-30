@@ -309,7 +309,58 @@ Ein Durchlauf startet mit einer Kennung und einem Zufallsseed. Gleiches Seed und
 
 Die folgenden Zahlen sind Startwerte für Spieltests. Boni werden mit einer Obergrenze und eindeutiger Reihenfolge berechnet. Ein Angebot enthält mindestens eine für den Helden nutzbare Wahl. Nicht verfügbare Fähigkeiten und inkompatible Kombinationen ausschließen. Jede Karte zeigt Wirkung, Stapelgrenze und bereits gewählte Stufen. Nach Auswahl auf dem Wirt genau einmal anwenden. Ein erneuter Verbindungsversuch darf keinen zweiten Bonus erzeugen.
 
-### Ricochet · Zehn Karten
+### Umgesetzter Stand · 30.12.2026
+
+Infinity ist im Hauptmenü und über `?modus=infinity` spielbar, vorerst solo mit Funke auf dem Platz. Justin hat Ricochet durch den überarbeiteten Funke ersetzt und Ballast und Patch zurückgestellt. Die 30 Karten sind deshalb für Funke oder allgemein nutzbar. Die ursprünglichen Karten der drei Helden stehen weiter unten als Vorlage.
+
+- **Regeln** in `quelle/infinity.js`, **Karten** in `quelle/infinity_karten.js`, **Verdrahtung** in `quelle/infinityspiel.js` auf Basis von PlatzLauf. Die Platzwellen bleiben unverändert spielbar.
+- **Aufgaben.** Räumen, Funkfeuer zerstören, Zone halten, Kopfgeld, ab Ebene 6 auch Landungsangriff und Schwarm. Zwischen zwei Bossen kommen vier verschiedene Aufgaben. Ebene 5, 15, … bringt den Iron Warden, Ebene 10, 20, … den Koloss. Ab Ebene 6 fällt manchmal der Strom aus.
+- **Auswahl.** Drei Karten aus möglichst verschiedenen Gruppen. Das Spiel wartet ohne Frist. Sind weniger als drei Karten übrig, füllen einmalige Vorräte auf (Heilung, Punkte, Extraleben). Diese zählen nicht zu den 30.
+- **Ausstieg** nach jedem Boss, auch nach dem Miniboss, vor der Kartenwahl. Er bringt 10 % der Punkte je besiegtem Boss, höchstens 100 %. Wer fällt, bekommt keinen Bonus.
+- **Niederschlag.** Jeder Lauf startet mit einem Extraleben, höchstens zwei sind möglich. Karten bleiben beim Aufstehen erhalten.
+- **Seed.** Er steht am Ende des Laufs und lässt sich mit `&seed=123` wiederholen. Aufgaben und Angebote sind dann gleich, die Landeplätze der Gegner nicht.
+- **Rechnung.** Stufen einer Karte werden addiert, danach begrenzt die Tabelle GRENZE die Summe. Feste Fertigkeiten gelten zuerst, Karten darüber. Karten erreichen den Spielstand nie, ein Lauf gibt keine festen Fertigkeitspunkte. Gespeichert werden nur Rekorde (Ebene, Punkte, Bosse, Läufe, Ausstiege).
+
+| Gruppe | Karte | Wirkung je Stufe | Stufen |
+|---|---|---|---|
+| Gewehr | Oiled Bolt | 12 % schneller nachladen (R1) | 2 |
+| Gewehr | Big Magazine | Sechs zusätzliche Patronen (R2) | 2 |
+| Gewehr | Hot Rounds | 12 % mehr Gewehrschaden | 3 |
+| Gewehr | Rapid Cycle | 10 % höhere Feuerrate | 2 |
+| Gewehr | Steady Hands | 25 % weniger Streuung | 2 |
+| Gewehr | Last Rounds | Die letzten sechs Patronen treffen 40 % härter | 1 |
+| Gewehr | Precision Cell | Drei Präzisionstreffer geben eine Hitzestufe, einmal je Magazin (R9) | 1 |
+| Gewehr | Ricochet | Treffer springen auf einen weiteren Gegner in 7 m, 35 % Schaden, nicht durch Wände (statt R3, R4) | 2 |
+| Hitze | Ember Core | Treffer erhitzen 20 % schneller | 2 |
+| Hitze | Heat Keeper | Abkühlung beginnt 1,5 s später | 2 |
+| Hitze | Long Burn | Weißglut hält 0,5 s länger ohne Treffer (statt R10) | 2 |
+| Hitze | Long Flame | Flamme reicht 2 m weiter, 12 % mehr Schaden | 2 |
+| Hitze | Pressure Valve | Ablassen trifft 25 % härter | 2 |
+| Hitze | Backdraft | Nach dem Ablassen bleiben zwei Hitzestufen | 1 |
+| Flasche | Spare Tank | Eine zusätzliche Druckflasche (statt R6) | 1 |
+| Flasche | Cluster Tank | Drei kleinere Explosionen rundherum (statt R8) | 1 |
+| Flasche | Compressor | Flasche 15 % früher bereit | 2 |
+| Flasche | Overpressure | Explosion 15 % weiter | 2 |
+| Flasche | Rocket Valve | Abgeschlagene Flasche trifft unterwegs doppelt | 1 |
+| Axt | Sharp Edge | 15 % mehr Axtschaden | 3 |
+| Axt | Glowing Edge | Axt glüht 6 s länger | 2 |
+| Axt | Quick Swing | Leichte Schläge 12 % schneller | 2 |
+| Axt | Wide Arc | Schwerer Schlag reicht 0,8 m weiter | 2 |
+| Axt | Harvest | Kills mit der Axt heilen 6 | 2 |
+| Held | Plating | 10 % weniger Schaden | 3 |
+| Held | Thick Coat | 20 mehr maximale Gesundheit | 3 |
+| Held | Light Boots | 7 % schneller | 2 |
+| Held | Leech | Jeder Kill heilt 2 | 2 |
+| Held | Chain | Kombo hält 1 s länger | 2 |
+| Held | Scavenger | Mehr Herzen und Power-ups | 2 |
+
+R5 und R7 brauchen einen Slide. Sie kommen infrage, sobald der überarbeitete Funke ihn hat.
+
+**Geprüft.** Regeltests in `tests/infinity.test.mjs`. `node tests/infinity_spiel.mjs [Seed] [Ebenen]` spielt das echte Spiel im Browser ohne Bild mit einem Automaten durch. Die Seeds 7, 11 und 42 liefen je 21 Ebenen mit vier Bossen ohne Fehler und ohne Blockade. Der Automat wurde dabei bei niedriger Gesundheit geheilt, das prüft also den Ablauf und nicht die Schwierigkeit.
+
+**Offen.** Alle Zahlen sind Startwerte ohne menschlichen Spieltest. Es fehlen Goliath und die neuen Gegnerrollen, die Brooklyn-Karte, die übrigen Ereignisse, Göttliche Gesetze, Opfergaben und Koop. Infinity startet nicht, solange eine Koop-Verbindung offen ist.
+
+### Ricochet · Zehn Karten (Vorlage)
 
 | Nr. | Name | Wirkung und Grenze |
 |---|---|---|
@@ -324,7 +375,7 @@ Die folgenden Zahlen sind Startwerte für Spieltests. Boni werden mit einer Ober
 | R9 | Präzisionszelle | Präzisionstreffer laden eine Sonderzelle nach drei Treffern, maximal einmal je Salve. |
 | R10 | Dauerfeuer | Bulletstorm dauert zwei Sekunden länger, maximal zweimal. |
 
-### Ballast · Zehn Karten
+### Ballast · Zehn Karten (zurückgestellt)
 
 | Nr. | Name | Wirkung und Grenze |
 |---|---|---|
@@ -339,7 +390,7 @@ Die folgenden Zahlen sind Startwerte für Spieltests. Boni werden mit einer Ober
 | B9 | Schutzkern | Ein geblockter Treffer verlängert den Schild kurz, höchstens einmal pro Schild. |
 | B10 | Entgleisung | Wandkontakt während des Awakenings erneuert einen kleinen Teil der Dauer, insgesamt höchstens vier Zusatzsekunden. |
 
-### Patch · Zehn Karten
+### Patch · Zehn Karten (zurückgestellt)
 
 | Nr. | Name | Wirkung und Grenze |
 |---|---|---|

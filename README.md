@@ -28,6 +28,7 @@ npm install --no-save playwright
 npx playwright install chromium
 npm run rauch
 node tests/probe.mjs "modus=wellen" 60
+node tests/infinity_spiel.mjs 11 21      # Automat spielt Infinity im Zeitraffer (Seed, Ebenen)
 ```
 
 Die lokale Testinstallation kann die Lockdatei verändern. Vor einem Commit prüfen.
