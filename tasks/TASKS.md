@@ -20,7 +20,8 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 | Heldenakten für Chalk, Ori, Funke, Ballast, Button, Patch, GL!TCH ([Akten](../doku/characters/CHARACTER_BIBLE.md#heldenakten)); Bildtafeln folgen nach dem Upload | Character Artist | geschrieben, Prüfung offen |
 | Viertelakten für neun Viertel ([WORLD_BIBLE](../doku/world/WORLD_BIBLE.md)) | World Designer | geschrieben, Prüfung offen |
 | Fähigkeitenblätter, zuerst Ballast und Funke ([Vorlage](../templates/faehigkeit.md)) | Gameplay Engineer | läuft |
-| Profile für Bewohner und Gegner ([Vorlage](../templates/npc.md)) | AI Engineer | bereit |
+| [Bewohnerprofile](../doku/world/BEWOHNER.md) | AI Engineer | geschrieben, Prüfung offen |
+| Gegnerprofile ([Vorlage](../templates/npc.md)) | AI Engineer | bereit |
 | Missionsblätter ([Vorlage](../templates/mission.md)): [04](../doku/missions/04-the-last-job.md) als Entwurf, danach 05 | Story Designer | läuft |
 | Fehlende Referenzbilder ergänzen ([Referenzen](../references/README.md)) | Art Director | fertig |
 
@@ -56,7 +57,7 @@ Die Zahlen sind die vorgeschlagene Reihenfolge.
 ## Art Director
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
-| P0 | Character Master Shader: vier Lichtstufen, Schattenfarben, Lichtkante, Rauheit je Material | nach Upload |
+| P0 | Character Master Shader: vier Lichtstufen, Schattenfarben, Lichtkante, Rauheit je Material ([Festlegung](../doku/art/charaktershader.md)) | nach Upload |
 | P0 | Haut- und Gesichtsstil (Form: Character Artist) | nach Upload |
 | P0 | Shader in Referenzszene und Heldenvergleich zeigen | nach Upload |
 | P1 | Häuser, Möbel und Fahrzeuge auf das Niveau von Funkes Waffe (Form: World Designer) | nach Upload |
@@ -109,11 +110,17 @@ Die Reihenfolge ist unser Vorschlag.
 | | FRACTURE: Helden-Echos, Instabilität 0 bis 10 | **pausiert** |
 
 ## AI Engineer
-| Vorrang | Aufgabe | Zustand |
-|---|---|---|
-| P1 | Fahrende Autos und Züge auf der großen Karte | nach Upload |
-| P1 | Weitere Bewohnertypen | nach Upload |
-| P2 | Gegnerverhalten je Schwierigkeitsgrad im Spieltest prüfen | geplant |
+Die Reihenfolge ist unser Vorschlag.
+| Nr. | Vorrang | Aufgabe | Zustand |
+|---|---|---|---|
+| 1 | P1 | Verkehr mit Ampeln und Hochbahn zum Mitfahren nach `main`: gebaut auf einem eigenen Branch (Grundlage vor PR 55), aktuelles `main` einarbeiten, alle Stufen neu ansehen | nach Upload |
+| 2 | P1 | Neue Bewohner nach [Bewohnerprofilen](../doku/world/BEWOHNER.md): erst Baukasten, Captain Ruiz und fünf bis sechs Menschen am Block Grand Avenue. Noch kein Modell und kein Code | nach Upload |
+| 3 | P1 | `spiel.volk`: gehen, reden, sitzen, auf Helden reagieren, fliehen, zurückkehren; füllt `leuteNah` in `offenspiel.js` | nach Upload |
+| 4 | P1 | Besucher, Familien und Verkäufer am Karussell | nach Upload |
+| 5 | P1 | Fahrer in Autos, Fahrgäste in Zügen (Plätze liefert der Verkehr schon) | nach Upload |
+| 6 | P1 | Verkehr nach Straßentyp, sobald die Karte die Typen liefert (V3, 3.1) | geplant |
+| 7 | P1 | Weitere Bewohnertypen, insgesamt etwa 20 | geplant |
+| 8 | P2 | Gegnerverhalten je Schwierigkeitsgrad im Spieltest prüfen | geplant |
 
 ## Story Designer
 | Vorrang | Aufgabe | Zustand |

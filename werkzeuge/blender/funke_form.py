@@ -62,6 +62,15 @@ def rahmen(x, z):
     return np.array([x, np.cross(z, x), z])
 
 
+def polyeder(P, punkte, fase=.004, ab=0.0):
+    """Kantiger Körper: konvexe Hülle der Punkte mit gefasten Kanten; ab: nach außen versetzt."""
+    from scipy.spatial import ConvexHull
+    e = ConvexHull(np.array(punkte, float)).equations; e = e[np.unique(np.round(e, 4), axis=0, return_index=True)[1]]
+    d = P @ e[0, :3] + e[0, 3]
+    for n in e[1:]: d = smax(d, P @ n[:3] + n[3], fase)
+    return d - ab
+
+
 def kapsel(P, a, b, ra, rb=None):
     rb = ra if rb is None else rb
     a, b = A(*a), A(*b); d = b - a
@@ -125,11 +134,14 @@ class Netz:
         s.innen = np.zeros(len(s.V))      # 1 = Futter, Unterseite
         s.art, s.farbe, s.mal, s.name, s.dichte, s.ziel = art, farbe, mal, name, dichte, ziel
         s.EN = ecken          # Normalen je Dreiecksecke (harte Kanten), sonst None
-        s.fein = None         # feines Netz (V, N, H, innen) für die Malerei
+        s.fein = None         # feines Netz (V, N, H, innen, Krümmung) für die Malerei
+        s.grobF = None        # fertiges leichtes Netz als Dreiecke auf Punkten des feinen
 
     def bewege(s, f):
         """f: Punkte -> Punkte; Normalen über das Netz neu."""
-        s.V = f(s.V); s._neu(); return s
+        N = f(s.V + s.N * 1e-4); s.V = f(s.V); s.N = norm(N - s.V)
+        if s.EN is not None: s._neu()
+        return s
 
     def _neu(s):
         s.N = eckennormalen(s.V, s.F)
@@ -166,8 +178,8 @@ def hartnormalen(V, F, winkel=40):
     return norm(out)
 
 
-def feld(f, lo, hi, h, **kw):
-    """Abstandsfeld f(P) in der Schachtel lo..hi mit Raster h -> feines Netz."""
+def feld(f, lo, hi, h, genau=False, **kw):
+    """Abstandsfeld f(P) in der Schachtel lo..hi mit Raster h -> feines Netz. genau: Punkte und Normalen aus dem Feld (klare Kanten)."""
     lo, hi = A(*lo), A(*hi)
     ax = [np.arange(lo[k], hi[k] + h, h) for k in range(3)]
     G = np.stack(np.meshgrid(*ax, indexing='ij'), -1); n = [len(a) for a in ax]
@@ -188,7 +200,14 @@ def feld(f, lo, hi, h, **kw):
     n = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
     if (V[F].mean(1) * n).sum() < 0:            # Umlauf nach außen
         F = F[:, ::-1]
-    m = Netz(V, F, **kw); glaette(m, 1); m.Q = m.V.copy()
+    m = Netz(V, F, **kw); glaette(m, 1)
+    if genau:
+        e = h * .35; E = np.array([(1, -1, -1), (-1, -1, 1), (-1, 1, -1), (1, 1, 1)], float)
+        for k in range(2):
+            g = sum(ruf(m.V + e * a)[:, None] * a for a in E) / (4 * e); l = (g * g).sum(1, keepdims=True)
+            m.V = m.V - np.clip(ruf(m.V)[:, None] * g / np.maximum(l, .2), -h, h) * .8
+        m.N = norm(g); m._n0 = True
+    m.Q = m.V.copy()
     return m
 
 
@@ -354,9 +373,20 @@ def von_bpy(o, loeschen=True):
     return V.reshape(-1, 3).astype(float), F.reshape(-1, 3).astype(np.int64)
 
 
+def kruemmung(m, n=1):
+    """Krümmung je Punkt (1/m): + Kante, − Kehle."""
+    i = np.r_[m.F[:, 0], m.F[:, 1], m.F[:, 2]]; j = np.r_[m.F[:, 1], m.F[:, 2], m.F[:, 0]]; i, j = np.r_[i, j], np.r_[j, i]
+    d = m.V[j] - m.V[i]; k = ((m.N[j] - m.N[i]) * d).sum(1) / np.maximum((d * d).sum(1), 1e-10); a = np.maximum(np.bincount(i, minlength=len(m.V)), 1); K = np.bincount(i, np.clip(k, -1500, 1500), len(m.V)) / a
+    for _ in range(n): K = .5 * K + .5 * np.bincount(i, K[j], len(m.V)) / a
+    return K
+
+
 def ausduennen(m, ziel):
     """Feines Netz -> 'ziel' Dreiecke; Normalen, Ruhelage und Faltenhöhe kommen vom feinen Netz."""
-    m.fein = (m.V, m.N, m.H, m.innen)
+    m.fein = (m.V, m.N, m.H, m.innen, kruemmung(m))
+    if m.grobF is not None:
+        u, i = np.unique(m.grobF, return_inverse=True); m.F = i.reshape(-1, 3); m.V, m.N, m.Q, m.H, m.innen = m.V[u], m.N[u], m.Q[u], m.H[u], m.innen[u]
+        return m
     if len(m.F) <= ziel:
         return m
     o = zu_bpy(m.V, m.F)

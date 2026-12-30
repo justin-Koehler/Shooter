@@ -5,7 +5,7 @@ import numpy as np
 from funke_form import (A, Netz, norm, stufe, smin, smax, kapsel, kette, ellipsoid, quaderf, rumpffeld, _zwischen, feld, versatz, bahn, kurve, glied, rahmen, rahmen_laengs, rausch, fbm)
 from funke_malen import hexf, mix
 from funke_schrift import text, naht
-from funke_koerper import kratzer, MANTEL, SHIRT, GELB, SILBER, auf, aussen, russ, schnalle, reflex
+from funke_koerper import kratzer, LEISTE, aufnaeher, MANTEL, SHIRT, GELB, SILBER, auf, aussen, russ, schnalle, reflex
 from helden_funke_kopf import polyfeld, relief
 
 GURT = '2c2833'
@@ -66,31 +66,15 @@ def vorne():
     # Sprechmuschel am Kragen, Wendelkabel
     k = g[1].C[34]; kn = g[1].NN[34]; ko = norm(-g[1].TT[34]); Rk = np.array([np.cross(ko, kn), ko, kn]); km = k + kn * .016
     T.append(dose(km, (.040, .046, .024), Rk, .009, 'kunst', '39343f', .0026, 150, lambda T_, c: np.where(((np.linalg.norm(((T_.Q - km) @ Rk.T)[:, :2], axis=1) < .013) & (((T_.Q - km) @ Rk.T)[:, 0] / .005 % 1 < .5))[:, None], hexf('0e0c14'), c), 'muschel'))
-    w = kurve([km - Rk[1] * .022, km - Rk[1] * .040 + Rk[0] * -.026 + kn * .012, p + R[0] * -.040 + hoch * .020 + n * .014, p + R[0] * -.026 + hoch * .040], 260); t_, v_, s_ = rahmen_laengs(w, (0, -1, .1)); a = np.linspace(0, 11 * 2 * np.pi, 260)[:, None]
-    W = w + (v_ * np.cos(a) + s_ * np.sin(a)) * .0065; T.append(glied(W[::2], lambda t, ph: .0024 + 0 * t, vorn=(.2, .3, 1), nt=190, nu=5, name='kabel', art='gummi', farbe='1f1b26', ziel=420))
+    w = kurve([km - Rk[1] * .022, km - Rk[1] * .040 + Rk[0] * -.026 + kn * .012, p + R[0] * -.040 + hoch * .020 + n * .014, p + R[0] * -.026 + hoch * .040], 260); t_, v_, s_ = rahmen_laengs(w, (0, -1, .1)); a = np.linspace(0, 8 * 2 * np.pi, 260)[:, None]
+    W = w + (v_ * np.cos(a) + s_ * np.sin(a)) * .0065; T.append(glied(W[::2], lambda t, ph: .0024 + 0 * t, vorn=(.2, .3, 1), nt=190, nu=5, name='kabel', art='gummi', farbe='1f1b26', ziel=330))
     # Namensschild rechts
-    m, nn = auf(-32, 1.262, ab=.013), norm(aussen(-32, 1.262)); R2 = rahmen(np.cross((0, 0, 1), nn), nn); R2 = np.array([R2[0], np.cross(nn, R2[0]), nn])
+    m, nn = auf(-27, 1.200, ab=.014), norm(aussen(-27, 1.200)); T.append(aufnaeher(auf(-20, 1.292, ab=.010), aussen(-20, 1.292), (0, 0, 1), .046, 3.0)); R2 = rahmen(np.cross((0, 0, 1), nn), nn); R2 = np.array([R2[0], np.cross(nn, R2[0]), nn])
     lies = R2[0]
     def mal_n(T_, c):
-        q = (T_.Q - m) @ R2.T; c = np.where((np.maximum(np.abs(q[:, 0]) - .0335, np.abs(q[:, 1]) - .0085) > 0)[:, None], hexf('d9a53e'), c)
-        return mix(c, hexf('ffe9b8') + 0 * c, text('KELLER', q[:, 0], q[:, 1], .0125) * (q[:, 2] > 0))
-    T.append(dose(m, (.074, .024, .008), R2, .0025, 'kunst', '1c2440', .0018, 90, mal_n, 'namensschild', dichte=2.4))
-    # Atemmaske hängt links am Gurt
-    pm = auf(41, 1.150, ab=.050); nm = norm(aussen(41, 1.150) + A(-.15, 0, .10)); Rm = np.array([np.cross((0, 0, 1), nm) / np.linalg.norm(np.cross((0, 0, 1), nm)), (0, 0, 0), nm]); Rm[1] = np.cross(nm, Rm[0])
-    def maske(q):
-        a = np.c_[np.abs(q[:, 0]), q[:, 1:]]
-        d = smin(ellipsoid(q, (0, .012, 0), (.030, .042, .034)), ellipsoid(q, (0, -.018, .002), (.043, .034, .032)), .014); d = smax(d, -ellipsoid(q, (0, 0, -.022), (.036, .044, .034)), .004); d = smax(d, -q[:, 2] - .016, .004)
-        return smin(d, kapsel(a, (.026, -.022, .016), (.046, -.030, .026), .015, .016), .006)
-    T.append(dose(pm, (.13, .11, .09), Rm, 0, 'gummi', '2f2a38', .0026, 460, lambda T_, c: np.where((np.abs(((T_.Q - pm) @ Rm.T)[:, 2] + .010) < .0028)[:, None], hexf('5a5468'), c), 'maske', maske))
-    for s in (-1, 1):
-        d = norm(A(s * .60, -.22, .55)); ort = A(s * .046, -.030, .026)
-        def filt(q, d=d, ort=ort):
-            v = q - ort; h = v @ d; r = np.linalg.norm(v - h[:, None] * d, axis=1); return smax(smax(r - .0245 + .0012 * (np.abs((h / .005) % 1 - .5) < .25), np.abs(h - .010) - .010, .003), -np.maximum(r - .017, .0165 - h), .0015)
-        mk = dose(pm, (.16, .13, .12), Rm, 0, 'kunst', 'e8651c', .0022, 190, None, 'filter', filt)
-        mk.mal = lambda T_, c, d=d, ort=ort: (lambda v: (lambda h, r: np.where(((r < .0165) & (h > .012))[:, None], np.where((((r / .0038) % 1) < .45)[:, None], hexf('1a1620'), hexf('6a6474')), c))(v @ d, np.linalg.norm(v - (v @ d)[:, None] * d, axis=1)))((T_.Q - pm) @ Rm.T - ort)
-        T.append(mk)
-    C = [pm + Rm.T @ A(-.03, .030, .0), pm + Rm.T @ A(-.026, .075, .004), g[1].C[56] + g[1].NN[56] * .010, pm + Rm.T @ A(.030, .080, .002), pm + Rm.T @ A(.034, .028, .0)]
-    T.append(glied(C, lambda t, ph: .0032 + .0034 * np.abs(np.sin(ph)), vorn=nm, nt=60, nu=12, name='maskenband', art='kunst', farbe='c9581c', ziel=190))
+        q = (T_.Q - m) @ R2.T; c = np.where((np.maximum(np.abs(q[:, 0]) - .0505, np.abs(q[:, 1]) - .0140) > 0)[:, None], hexf('d9a53e'), c)
+        return mix(c, hexf('ffe9b8') + 0 * c, text('KELLER', q[:, 0], q[:, 1], 0.0190) * (q[:, 2] > 0))
+    T.append(dose(m, (.110, .037, .009), R2, .0025, 'kunst', '1c2440', .0018, 90, mal_n, 'namensschild', dichte=2.4))
     # Karabiner rechts am Gurt mit Schlaufe
     k = g[-1].C[60] + g[-1].NN[60] * .010; T += karabiner(k, (0, -.10, -1), norm(np.cross(g[-1].NN[60], (0, 0, 1))), 'd9a53e', .070)
     k = g[-1].C[66] + g[-1].NN[66] * .010; T += karabiner(k, (0, -.02, -1), norm(np.cross(g[-1].NN[66], (0, 0, 1))), 'c8242a', .060)
@@ -109,19 +93,29 @@ def karabiner(c, tief, quer, farbe, h=.066, r=.0040):
 # ------------------------------------------------------------------------------------------------ Gürtel
 
 def guertel():
-    st = [(z, a, b, rx + .014, v + .014, h + .012, n) for z, a, b, rx, v, h, n in SHIRT if .85 < z < 1.2]
+    st = [(z, a, b, rx + .016, v + .016, h + .016, n) for z, a, b, rx, v, h, n in MANTEL if .85 < z < 1.2]      # Gürtel über der Jacke
     ph = np.linspace(0, 2 * np.pi, 120); v = np.linspace(-.5, .5, 6)
-    M = np.array([[auf(math.degrees(p), 1.010 + t * .050 - .008 * math.cos(p), st) for t in v] for p in ph])
+    M = np.array([[auf(math.degrees(p), 1.008 + t * .056 - .008 * math.cos(p), st) for t in v] for p in ph])
     g = bahn(M, .010, Q=np.stack([*np.meshgrid(ph * .16, v * .05, indexing='ij'), np.zeros((120, 6))], -1), name='guertel', art='leder', farbe='5a3828', ziel=420)
-    g.mal = lambda T, c: russ(naht(c, np.abs(T.Q[:, 1]) - .019, T.Q[:, 0], 'e0b27a'), T.Q, .3 + 0 * T.Q[:, 0], 55, 20); T = [g]
+    g.mal = lambda T, c: russ(naht(c, np.abs(T.Q[:, 1]) - .021, T.Q[:, 0], 'e0b27a'), T.Q, .3 + 0 * T.Q[:, 0], 55, 20); T = [g]
     p = auf(0, 1.002, st, .012); n = norm(A(0, -1, .05)); R = np.array([(1, 0, 0), np.cross(n, (1, 0, 0)), n])
     T.append(dose(p, (.078, .062, .02), R, 0, 'metall', 'd9a53e', .0022, 170, None, 'schnalle9', lambda q: np.minimum(smax(polyfeld(q[:, :2], [(-.036, .020), (-.024, .029), (.024, .029), (.036, .020), (.036, -.020), (.024, -.029), (-.024, -.029), (-.036, -.020)]), np.abs(q[:, 2]) - .0045, .0025),
                   1e3) + 0 - .0 * q[:, 0]))
     f = dose(p + n * .0035, (.062, .046, .006), R, .003, 'lack', 'a81a22', .0022, 60, None, 'schnallenfeld'); T.append(f)
     T.append(relief('9', p + n * .0072, R, .036, .004, name='neun', art='metall', farbe='f2bd4b', ziel=200))
     for x in (-.075, .080):
-        a = 32 if x > 0 else -30; q, nn = auf(a, 1.006, st, .008), aussen(a, 1.006, st); T.append(dose(q, (.020, .064, .011), rahmen(np.cross((0, 0, 1), nn), nn), .004, 'leder', '3b241c', .003, 60, None, 'schlaufe'))
-    return T + gluecksbringer(auf(19, .992, st, .016))
+        a = 40 if x > 0 else -34; q, nn = auf(a, 1.006, st, .008), aussen(a, 1.006, st); T.append(dose(q, (.020, .064, .011), rahmen(np.cross((0, 0, 1), nn), nn), .004, 'leder', '3b241c', .003, 60, None, 'schlaufe'))
+    return T + gluecksbringer(auf(24, .985, st, .016)) + leistenhaken()
+
+
+def leistenhaken():
+    """Drei Feuerwehr-Haken halten die Verschlussleiste."""
+    T = []
+    for z in (1.285, 1.195, .905):
+        a = math.degrees(math.atan2(LEISTE, .175)); p, n = auf(a, z, ab=.012), aussen(a, z); R = np.array([norm(np.cross((0, 0, 1), n)), (0, 0, 0), n]); R[1] = np.cross(n, R[0])
+        f = lambda q: np.minimum(np.minimum(quaderf(q, (.026, 0, 0), (.026, .030, .008), .003), quaderf(q, (-.026, 0, 0), (.022, .024, .008), .003)), np.maximum(quaderf(q, (0, 0, .005), (.052, .020, .007), .003), -quaderf(q, (.004, 0, .005), (.028, .008, .03), .002)))
+        k = dose(p, (.09, .035, .02), R, 0, 'metall', 'b98a3c', .0020, 120, None, 'haken', f, 1.4); k.mal = lambda T_, c: russ(c, T_.Q, .45 + 0 * T_.Q[:, 0], 76, 30); T.append(k)
+    return T
 
 
 def gluecksbringer(p):
@@ -195,12 +189,12 @@ def beintaschen(mess, links):
 # ------------------------------------------------------------------------------------------------ Rücken
 
 def ruecken():
-    T = []; Y = .182
+    T = []; Y = .196
     def platte(P):
         q = P - A(0, Y, 1.245); d = smax(polyfeld(q[:, [0, 2]], [(-.085, .175), (.085, .175), (.125, .120), (.118, -.10), (.085, -.170), (-.085, -.170), (-.118, -.10), (-.125, .120)]) - .008, np.abs(q[:, 1] + .9 * q[:, 0] ** 2) - .017, .008)
         for s in (-1, 1): d = smax(d, -quaderf(np.c_[np.abs(q[:, 0]), q[:, 1:]], (.088, 0, s * .055), (.030, .2, .066), .010), .004)
         return d
-    m = feld(platte, (-.15, .13, 1.05), (.15, .23, 1.45), .0044, name='gestell', art='kunst', farbe='3c3846', ziel=340)
+    m = feld(platte, (-.15, .13, 1.05), (.15, .23, 1.45), .0044, name='gestell', art='kunst', farbe='3c3846', ziel=280)
     m.mal = lambda T_, c: russ(np.where((np.abs(T_.Q[:, 2] - 1.245) < .004)[:, None], hexf('ea6a1e'), c), T_.Q, .3 + 0 * T_.Q[:, 0], 61, 14); T.append(m)
     # Hauptflasche: Kompositflasche mit Netz, Band, Aufkleber und Kinderzeichnung
     def r(t, ph): return .0660 * np.minimum(1, np.maximum(1 - np.clip(.13 - t, 0, 1) ** 2 / .13 ** 2 * .62, .0) ** .5) * np.maximum(1 - np.clip(t - .80, 0, 1) ** 2 / .20 ** 2 * .90, .02) ** .5
@@ -233,7 +227,11 @@ def ruecken():
         return np.where((vo & (((l > -.004) & (l < .0165) & (s < .0014)) | (r < .0034)))[:, None], hexf('1a1620'), c)
     g.mal = mal_m; T.append(g)
     # Schläuche: Hauptschlauch über die linke Schulter zur Maske, Hochdruck unten herum
-    T.append(schlauch([(fx + .012, fy, 1.476), (.100, .235, 1.512), (.158, .130, 1.532), (.176, .010, 1.516), (.178, -.105, 1.440), (.186, -.182, 1.300), (.196, -.212, 1.225), (.172, -.232, 1.160)], .0112, ziel=460, rippe=.0095, n=170))
+    import funke_maske as MA                                     # derselbe Rippenschlauch wie an der Maske, endet in der Kupplung auf der Schulter
+    o, ax = A(.176, -.100, 1.500), norm(A(.10, .75, .55)); s = MA.schlauch(kurve([(fx + .012, fy, 1.476), (.100, .235, 1.512), (.160, .130, 1.545), (.184, .020, 1.545), (.182, -.056, 1.524), tuple(o + ax * .012)], 130), .0126, .0200, 460); T.append(s)
+    kh = lambda P: (P - o) @ ax; kr = lambda P: np.linalg.norm(np.cross(P - o, ax), axis=1)
+    ku = feld(lambda P: np.minimum(smax(kr(P) - .0190, np.abs(kh(P)) - .0120, .003), smax(kr(P) - .0225, np.abs(np.abs(kh(P)) - .0105) - .0035, .002)), o - .035, o + .035, .0018, True, name='kupplung', art='metall', farbe='e0711f', ziel=230)
+    ku.mal = lambda T_, c: russ(np.where((np.abs(kh(T_.Q)) < .0065)[:, None], hexf('3c3846'), c), T_.Q, .4 + 0 * T_.Q[:, 0], 64, 30); T.append(ku)
     T.append(schlauch([(-.074, .236, 1.085), (-.080, .245, 1.035), (-.020, .265, 1.050), (fx, fy, 1.095)], .0078, 'c8242a', 150, .02, 50))
     # Rückenpolster mit großer Reflexfläche
     p = A(0, .190, 1.036); R = np.array([(-1, 0, 0), (0, 0, 1), (0, 1, 0)], float)
@@ -265,7 +263,7 @@ def axt(a, b, q=None, flach=(0, 1, 0)):
         for c, r in scharten: d = smax(d, -(np.linalg.norm(p[:, :2] - c, axis=1) - r), .0012)
         d = smin(d, quaderf(p, (0, 0, 0), (.058, .128, .050), .010), .006); return d - dick
     FENSTER = [(.036, .034), (.085, .038), (.126, .072), (.140, .060), (.140, -.050), (.122, -.064), (.085, -.040), (.036, -.036)]
-    e = .25; k = feld(kopf, b - A(e, .24 if abs(w[1]) > .8 else e, e), b + A(e, .24 if abs(w[1]) > .8 else e, e), .0030, name='axtkopf', art='lack', farbe='cf2620', ziel=1000, dichte=1.15) if abs(w[1]) < .8 else feld(kopf, b - A(e, .035, e), b + A(e, .035, e), .0027, name='axtkopf', art='lack', farbe='cf2620', ziel=1000, dichte=1.15)
+    e = .25; k = feld(kopf, b - A(e, .24 if abs(w[1]) > .8 else e, e), b + A(e, .24 if abs(w[1]) > .8 else e, e), .0030, name='axtkopf', art='lack', farbe='cf2620', ziel=900, dichte=1.15) if abs(w[1]) < .8 else feld(kopf, b - A(e, .035, e), b + A(e, .035, e), .0027, name='axtkopf', art='lack', farbe='cf2620', ziel=1000, dichte=1.15)
 
     def mal(T, c):
         p = lok(T.Q); ke = tr.query(p[:, :2])[0]; fe = polyfeld(p[:, :2], FENSTER); bl = p[:, 0] > .02; c = mix(c, hexf('e8412c') + 0 * c, .5 * stufe(0, .15, p[:, 1])); c = mix(c, hexf('8a1420') + 0 * c, .5 * stufe(0, -.12, p[:, 1]))
@@ -292,7 +290,9 @@ def axt(a, b, q=None, flach=(0, 1, 0)):
     def mal_s(T_, c):
         L = s.L; t = -T_.Q[:, 2] / L; ph = np.arctan2(T_.Q[:, 0], -T_.Q[:, 1]) % (2 * np.pi); d = dreh(t, ph, L); u = ((t * L / .072 + ph / (4 * np.pi)) % 1) < .5
         c = c * (1 + .16 * rausch(T_.Q * [6, 6, .5], 60, 3))[:, None]; b_ = band(t); c = np.where(b_[:, None], np.where(((t * L / .036 + ph / (2 * np.pi)) % 2 < 1)[:, None], hexf('f2c22a'), hexf('25212b')), c); c = np.where((t < .055)[:, None], hexf('b82420'), c); c = np.where((t > .86)[:, None], hexf('3c3848'), c); return russ(c, T_.Q, .30 + 0 * t, 66, 16)
-    s.mal = mal_s; return T + [s], R
+    s.mal = mal_s
+    for m in T: m.V = (m.V - b) * 1.16 + b
+    return T + [s], R
 
 
 def halterung(a, b, R):
