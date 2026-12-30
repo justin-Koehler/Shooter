@@ -121,21 +121,23 @@ export class Handgriffe {
 
 // Which event is on right now. One at a time; it waits, it is never lost (only the hurried ones run out once you are there).
 export class Einsaetze {
-  constructor(r = Math.random) { this.r = r; this.jetzt = null; this.pause = 25; this.zuletzt = []; }
-  // the pool from here: near enough to walk, not the last three
-  wahl(ort, welt) { const L = EINSAETZE.filter((e) => welt.fertig(e.nach) && !this.zuletzt.includes(e.id)), nah = L.filter((e) => { const d = weg(ort, e.ort); return d > 40 && d < 210; }); return nah.length ? nah[Math.floor(this.r() * nah.length)] : L.sort((a, b) => weg(ort, a.ort) - weg(ort, b.ort))[0] || null; }
+  constructor(r = Math.random) { this.r = r; this.jetzt = null; this.pause = 25; this.zuletzt = []; this.gemacht = {}; this.seitGross = 9; }
+  // The director: what fits here and now. Story and time of day decide what can happen; near, new and not twice the same size is likelier.
+  passt(e, welt, zeit) { return welt.fertig(e.nach) && !this.zuletzt.includes(e.id) && (!e.zeiten || !zeit || e.zeiten.includes(zeit)) && (!e.wenn || !!welt.s.gesagt[e.wenn]) && !(e.danach && welt.s.gesagt[e.danach + '_zu']); }
+  gewicht(e, ort) { const d = weg(ort, e.ort), g = e.groesse || 2; return (d > 40 && d < 210 ? 1 : 0.02 / (1 + d / 200)) / (1 + 1.6 * (this.gemacht[e.id] || 0)) * (g === 3 ? (this.seitGross < 3 ? 0 : 0.8) : g === 1 ? 1.2 : 1); }
+  wahl(ort, welt, zeit = null) { const L = EINSAETZE.filter((e) => this.passt(e, welt, zeit)), G = L.map((e) => this.gewicht(e, ort)); let r = this.r() * G.reduce((a, b) => a + b, 0); for (let i = 0; i < L.length; i++) if ((r -= G[i]) <= 0) return L[i]; return L[L.length - 1] || null; }
   // o: { an: may anything happen now } → events { typ: 'ruf'|'da'|'weg'|'zeit' }
   schritt(dt, ort, welt, o) {
     const aus = [], J = this.jetzt;
-    if (!J) { if (o.an && (this.pause -= dt) <= 0) { const e = this.wahl(ort, welt); if (e) { this.nimm(e); aus.push({ typ: 'ruf', e }); } else this.pause = 20; } return aus; }
+    if (!J) { if (o.an && (this.pause -= dt) <= 0) { const e = this.wahl(ort, welt, o.zeit); if (e) { this.nimm(e); aus.push({ typ: 'ruf', e }); } else this.pause = 20; } return aus; }
     const d = weg(ort, J.e.ort);
     if (!J.da && d < 32) { J.da = true; J.rest = J.e.eilig || null; aus.push({ typ: 'da', e: J.e }); }
     else if (J.da && J.rest !== null) { J.rest -= dt; if (J.rest <= 0) { aus.push({ typ: 'zeit', e: J.e }); this.ende(false); } }
-    else if (!J.da) { J.wartet += dt; if (J.wartet > 240 && d > 120) { aus.push({ typ: 'weg', e: J.e }); this.ende(false); } }   // others took care of it
+    else if (!J.da && !J.e.gesucht) { J.wartet += dt; if (J.wartet > 240 && d > 120) { aus.push({ typ: 'weg', e: J.e }); this.ende(false); } }   // others took care of it
     if (J.da && d > 95 && this.jetzt === J) { aus.push({ typ: 'weg', e: J.e }); this.ende(false); }
     return aus;
   }
-  nimm(e) { this.jetzt = { e, da: false, wartet: 0, rest: null }; }
+  nimm(e) { this.gemacht[e.id] = (this.gemacht[e.id] || 0) + 1; this.seitGross = e.groesse === 3 ? 0 : this.seitGross + 1; this.jetzt = { e, da: false, wartet: 0, rest: null }; }
   ende() { const J = this.jetzt; if (!J) return; this.zuletzt = [J.e.id, ...this.zuletzt].slice(0, 3); this.jetzt = null; this.pause = 45 + this.r() * 60; }
 }
 
