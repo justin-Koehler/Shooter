@@ -55,7 +55,7 @@ Ruhe: Helm richten, Brille hochschieben, Manometer prüfen, Axt kontrollieren, G
 Hydrant, Dampf, Metalltüren, Rauch und Wärmebild: [Weltinteraktion](../weltinteraktion.md), Abschnitt 2, und [Synergy](../synergy.md). Nichts davon gebaut.
 
 ## Darstellung in der Ich-Sicht
-Handschuhe, Streifen, Armbänder, Verschlüsse, Nummern und Waffe müssen mit der Figur übereinstimmen. Heute trägt die Figur ein anderes, dunkles Gewehr; sie bekommt das der Ich-Sicht. **Offen:** Der Ärmel ist in der Ich-Sicht rot, die Jacke der Figur orange. Waffenhaltung nach Lage: Gameplay Engineer, Zustand aus `spiel.lage`.
+Handschuhe, Streifen, Armbänder, Verschlüsse, Nummern und Waffe müssen mit der Figur übereinstimmen. Heute trägt die Figur ein anderes, dunkles Gewehr; sie bekommt das der Ich-Sicht. **Offen:** Der Ärmel ist in der Ich-Sicht rot, die Jacke der Figur orange. Waffenhaltung nach Lage: Gameplay, Zustand aus `spiel.lage`.
 
 ## Skelett und Griffpunkte
 Einzelteile ohne Haut: `rumpf`, `kopf`, `maske`, `arm_l/r`, `bein_l/r`, `axt`, `waffe`, `muendung`. Keine einzeln beweglichen Finger, keine Gelenke an Ellenbogen und Knie. **Das begrenzt Mimik und Greifen** und muss vor den P2-Bewegungen geklärt werden (Vorschlag: Skelett wie bei Ori).

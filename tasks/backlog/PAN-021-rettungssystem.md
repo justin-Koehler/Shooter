@@ -6,9 +6,9 @@ PAN-021 · Zivilisten und Rettung 3.0, erste Szene · Umsetzung
 
 Quelle: Justin, 30.12., 17:24, „Civilian & Rescue System 3.0“. Der Wortlaut liegt im Projekt-Chat und kommt nach `doku/vorgaben/`.
 
-## Priorität und verantwortliche Rolle
+## Priorität
 
-P1 · AI Engineer führt.
+P1.
 
 ## Spielerziel in einem Satz
 
@@ -26,14 +26,14 @@ Autounfall vor der Wache: eine Person eingeklemmt im Auto, eine zweite kniet pan
 
 Die anderen elf Rettungslagen, Chalk, Ori und Button, freie Gespräche über Claude, der Generator für viele Bewohner. Oris Fähigkeiten bleiben unverändert.
 
-## Betroffene Rollen und Reihenfolge
+## Betroffene Bereiche und Reihenfolge
 
-| Teil | Rolle | Wann |
+| Teil | Bereich | Wann |
 |---|---|---|
-| Verhalten: Schreck, Einschätzen, Fliehen, Warten, Rettung, Erinnerung (ohne Grafik, getestet) | AI Engineer | sofort |
-| Drei Referenzfiguren mit Gesicht, Augen, Kleidung, Skelett mit Rettungspunkten, Animationen | Character Artist | nach Funke |
-| Ballast hebt, Funke zieht, Patch versorgt, Hand-IK | Gameplay Engineer | nach dem Online-Stand |
-| Freie Fläche vor der Wache, Unfallwagen | World Designer | nach Absprache |
+| Verhalten: Schreck, Einschätzen, Fliehen, Warten, Rettung, Erinnerung (ohne Grafik, getestet) | KI | sofort |
+| Drei Referenzfiguren mit Gesicht, Augen, Kleidung, Skelett mit Rettungspunkten, Animationen | Figuren | nach Funke |
+| Ballast hebt, Funke zieht, Patch versorgt, Hand-IK | Gameplay | nach dem Online-Stand |
+| Freie Fläche vor der Wache, Unfallwagen | Stadt | nach Absprache |
 
 ## Budget (Vorschlag, vor dem Modellieren prüfen)
 

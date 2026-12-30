@@ -1,6 +1,6 @@
 # Heldenakte · Chalk
 
-Umfangreichste Überarbeitung. Stand 30.12.: Figur an das Konzeptbild angeglichen (Gesicht, Haare, Hose, Sneaker, Rucksack, Handschuhe), Spraydose in der Hand; Prüfung durch Art Director und QA sowie Justins Urteil stehen aus. Vorgaben: [Chalk V3](../vorgaben/chalk-v3.md), [Gesicht](../vorgaben/chalk-gesicht.md) (neuer), [Konzept](../vorgaben/chalk-und-ori.md).
+Umfangreichste Überarbeitung. Stand 30.12.: Figur an das Konzeptbild angeglichen (Gesicht, Haare, Hose, Sneaker, Rucksack, Handschuhe), Spraydose in der Hand; unabhängige Prüfung sowie Justins Urteil stehen aus. Vorgaben: [Chalk V3](../vorgaben/chalk-v3.md), [Gesicht](../vorgaben/chalk-gesicht.md) (neuer), [Konzept](../vorgaben/chalk-und-ori.md).
 
 Maßgeblich ist die [Character Design Bible](../vorgaben/character-design-bible.md). „Lesart“ und „Vorschlag“ hat Justin nicht bestätigt. „Heute“ beschreibt den Code vom 30.12.2026.
 

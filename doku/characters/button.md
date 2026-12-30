@@ -1,6 +1,6 @@
 # Heldenakte · Button
 
-Stand: spielbar im aktuellen Hauptstand (PR 31 eingearbeitet, 30.12.2026), Prüfung durch QA und Art Director offen. Konzept: [Die Erwachten](../vorgaben/die-erwachten.md).
+Stand: spielbar im aktuellen Hauptstand (PR 31 eingearbeitet, 30.12.2026), Prüfung von Funktion und Optik offen. Konzept: [Die Erwachten](../vorgaben/die-erwachten.md).
 
 Maßgeblich ist die [Character Design Bible](../vorgaben/character-design-bible.md). „Lesart“ und „Vorschlag“ hat Justin nicht bestätigt. „Heute“ beschreibt den Code vom 30.12.2026.
 

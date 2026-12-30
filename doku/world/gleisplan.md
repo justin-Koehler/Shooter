@@ -1,10 +1,10 @@
 # Gleisplan Brooklyn, Entwurf 1
 
-Pflege: World Designer. Stand 30.12.2026. **Reine Planung, nichts davon ist gebaut.** Auftrag: Justins Vorgabe zur Eisenbahn vom 30.12., 15:51 Uhr. Alles hier ist ein **Vorschlag**, bis Justin ihn bestätigt. **Die Aufteilung hat Justin am 30.12., 16:05 Uhr, bestätigt.** Darauf aufbauend: [Straßenplan](strassenplan.md).
+Stand 30.12.2026. **Reine Planung, nichts davon ist gebaut.** Auftrag: Justins Vorgabe zur Eisenbahn vom 30.12., 15:51 Uhr. Alles hier ist ein **Vorschlag**, bis Justin ihn bestätigt. **Die Aufteilung hat Justin am 30.12., 16:05 Uhr, bestätigt.** Darauf aufbauend: [Straßenplan](strassenplan.md).
 
 | Datei | Inhalt |
 |---|---|
-| [`gleisplan.json`](gleisplan.json) | Knoten, Gleise, Drehscheibe, Querungen im Format des Gleisnetzes (Architect) |
+| [`gleisplan.json`](gleisplan.json) | Knoten, Gleise, Drehscheibe, Querungen im Format des Gleisnetzes |
 | `werkzeuge/stadtplanung/` | Quelle des Plans und Prüfung. `ausgabe.mjs` schreibt die JSON-Datei, `matrix.mjs` fährt alle Verbindungen durch, `bild.mjs <ordner>` zeichnet die Bilder |
 
 ![Gesamtplan](../bilder/gleisplan/1-gesamtplan.jpg)
@@ -63,8 +63,8 @@ Pflege: World Designer. Stand 30.12.2026. **Reine Planung, nichts davon ist geba
 
 **Unberührt:** Station 9 mit Mission 01, Uferpark, Musterblock an der Grand Avenue, Downtown, Ground Zero.
 
-**Missionsorte aus der Planung:** 06 (The Last Train) liegt mitten im neuen Güterbahnhof und passt. 05 (Heavy Metal) liegt im östlichen Weichenfeld, 10 (Power Failure) auf der Harbor Road. Beide müssen mit dem Story Designer verlegt werden.
+**Missionsorte aus der Planung:** 06 (The Last Train) liegt mitten im neuen Güterbahnhof und passt. 05 (Heavy Metal) liegt im östlichen Weichenfeld, 10 (Power Failure) auf der Harbor Road. Beide müssen zusammen mit der Story verlegt werden.
 
 ## Nächste Schritte
-1. Architect: Gleisnetz gegen `gleisplan.json` prüfen.
+1. Gleisnetz gegen `gleisplan.json` prüfen.
 2. Nach dem Upload: Straßen, Höhen und Brücken aus der [Stadtplanung V3](../vorgaben/stadtplanung-v3.md) auf diesen Plan setzen, danach Gebäude als einfache Klötze.

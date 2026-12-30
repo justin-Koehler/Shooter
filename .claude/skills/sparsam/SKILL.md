@@ -30,8 +30,4 @@ Ziel: gleiche Qualität, weniger Tokens. Jede Lese- und Ausgabezeile kostet bei 
 - Fragen nur, wenn wirklich unklar (dann AskUserQuestion, eine Frage).
 
 ## Nicht sparen an
-- Tests vor dem Commit, Prüfung im Browser bei sichtbaren Änderungen, ehrliche Ergebnisse.
-
-## Veröffentlichen (Nutzer, 10. Dezember)
-- Nach jeder sichtbaren Änderung, die der Nutzer verlangt: bauen, testen, committen, pushen, dann die Website neu veröffentlichen und die URL nennen.
-- Website: Artefakt-Slug `28c9d0b1-a755-4d0e-a12a-d603d637056e`. `get_artifact` für base_version/read-Modus, dann `publish_files` mit index.html, heldenstadt.js (bei Bedarf heldenphysik.js, schrift/, stimmen.*).
+- Prüfung im Browser bei sichtbaren Änderungen, ehrliche Ergebnisse.

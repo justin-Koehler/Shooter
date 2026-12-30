@@ -1,6 +1,6 @@
 # Heldenakte · [Name]
 
-Für den Character Artist. Je Held eine Datei in `doku/characters/`. Werte verlinken, nicht kopieren.
+Je Held eine Datei in `doku/characters/`. Werte verlinken, nicht kopieren.
 
 ## Identität und Hintergrund
 
