@@ -22,7 +22,7 @@ test('Startprofil: Grafikkarte, sonst der Leistungstest, sonst das Gerät', () =
   assert.equal(k('ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11)'), 'niedrig');
   assert.equal(k('ANGLE (Intel, Intel(R) HD Graphics 620 Direct3D11)'), 'niedrig');
   assert.equal(k('ANGLE (Intel, Intel(R) Iris(R) Xe Graphics Direct3D11)'), 'mittel');
-  assert.equal(k('ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)'), 'hoch');
+  for (const m of ['M1', 'M3 Pro', 'M4 Max']) assert.equal(k(`ANGLE (Apple, ANGLE Metal Renderer: Apple ${m}, Unspecified Version)`), 'mittel');
   assert.equal(k('ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11)'), 'hoch');
   assert.equal(k('ANGLE (AMD, AMD Radeon(TM) Graphics Direct3D11)'), 'mittel');
   assert.equal(k('', { probeMs: 100 }), 'kartoffel'); assert.equal(k('', { probeMs: 3 }), 'hoch');
