@@ -106,7 +106,7 @@ export class Raum {
   strahl(ox, oy, oz, dx, dy, dz, max, extra = null) {
     let best = max, treffer = null;
     const pruef = (b) => {
-      if (b.aus) return;
+      if (b.aus || b.gitter) return;   // railings and grilles hold a body, shots and looks pass
       if (b.dreh !== undefined) { const t = strahlSchraeg(b, ox, oy, oz, dx, dy, dz, best); if (t !== null) { best = t; treffer = b; } return; }
       let t0 = 0, t1 = best;
       if (Math.abs(dx) < 1e-9) { if (ox < b.x0 || ox > b.x1) return; } else { let a = (b.x0 - ox) / dx, c = (b.x1 - ox) / dx; if (a > c) { const q = a; a = c; c = q; } if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) return; }

@@ -19,7 +19,7 @@ import { baueGehweg } from './brooklyngehweg.js';
 import { baueStahl } from './brooklynstahl.js';
 import { baueLaden } from './brooklynladen.js';
 import { baueAnomalie, taxiSteht } from './brooklynanomalie.js';
-import { baueOben } from './brooklynoben.js';
+import { baueOben } from './brooklynobenbild.js';
 import { baueUnten } from './brooklynunten.js';
 import { baueHof } from './brooklynhof.js';
 import { baueArena } from './brooklynarena.js';

@@ -4,7 +4,7 @@
 // kaesten: collision; netz/punkte: robots; haken/spiegel/magnet: surfaces for the heroes (hook points, ricochet, wall walk).
 import { schraegerKasten } from './kollision.js';
 import { Wegnetz } from './wegnetz.js';
-import { planOben } from './brooklynoben.js';
+import { planOben, DACH, dachHoehe } from './brooklynoben.js';
 import { planUnten } from './brooklynunten.js';
 import { planHof } from './brooklynhof.js';
 import { planArena } from './brooklynarena.js';
@@ -12,7 +12,7 @@ import { planArena } from './brooklynarena.js';
 export const GRENZE_B = { x0: -74, x1: 56.4, z0: -73, z1: 75 };
 export const STRASSE_B = { halb: 6, geh: 11, querNord: -46, querSued: -34, gehNord: -51, gehSued: -29 };
 export const BORD = 0.14;                                  // height of the pavement
-export const HB = { unten: 6.3, deck: 7.7, halb: 4.3, stuetze: 4.0 };   // elevated railway: girder, ties, half width, columns off the line
+export const HB = { unten: 6.3, deck: 7.7, geh: 7.87, halb: 4.3, stuetze: 4.0 };   // elevated railway: girder, ties, boards one walks on (level with the rails), half width, columns off the line
 
 // The road swings east and back again between the bodega and the crossing: centre line x = mitte(z).
 export function mitte(z) { return z >= 44 || z <= -29 ? 0 : 3.75 * (1 - Math.cos((44 - z) / 73 * Math.PI * 2)); }
@@ -99,7 +99,7 @@ export function lage(h) {
 }
 export const cafe = (h) => ({ tuer: [h.w * 0.44, h.w * 0.44 + 1.7], hinten: [h.w * 0.44, h.w * 0.44 + 1.7], theke: [0.9, 4.2, -9.4, -8.6], tische: [[1.6, -2.2], [3.4, -4.6], [9.6, -2.4], [10.2, -5.4], [9.4, -8.6]] });   // room behind the coffee house
 export const H0 = 4.3, HS = 3.35;                          // ground floor, storey
-export const hoehe = (h) => H0 + h.n * HS + 1.1;
+export const hoehe = (h) => (DACH[h.id] ? dachHoehe(h) : H0 + h.n * HS + 1.1);   // walkable roofs end at the surface: parapets come from brooklynoben.js
 
 // The depot (area E): walls with gates; [x0, x1, z0, z1, y0, y1]
 export const DEPOT = { x0: 30, x1: 56, z0: 44, z1: 72, h: 9.5, tore: [[34, 39.5], [46.5, 52]], westtor: [54, 60], torH: 5.2, saeulen: [[39, 53], [47, 53], [39, 63], [47, 63]] };
@@ -115,7 +115,7 @@ export const STATION_D = [['automat', 25.6, 28.1, 1.2, 1.05, 0.8, 2], ['karte', 
 export const DINGE_B = mit([
   ['obststand', -9.6, 60.2, Math.PI / 2], ['kiste_stapel', -9.9, 49.2, 0.3], ['briefkasten', -7.3, 34, Math.PI / 2], ['hydrant', -7.2, 52, 0], ['hydrant', 7.4, -27.5, 0],
   ['papierkorb', -7.4, 29, 0], ['papierkorb', 34.2, 25.5, 0], ['bank', 41, 28, 0], ['bank', 37, 33.4, Math.PI], ['bank', 44, 13, 0], ['bank', 54.6, -4, -Math.PI / 2], ['bank', 54.6, 18, -Math.PI / 2],
-  ['zeitungsstand', 24.4, 41, Math.PI / 2], ['cafe_tisch', -12, 21, 0], ['cafe_tisch', -12.2, 24.4, 0.7], ['cafe_tisch', -10, 27.4, 0.3], ['blumenkuebel', -10, 29.4, 0], ['blumenkuebel', -10, 18.8, 0], ['fahrradstaender', -11.2, -5, Math.PI / 2],
+  ['zeitungsstand', 23.9, 50.4, Math.PI / 2], ['cafe_tisch', -12, 21, 0], ['cafe_tisch', -12.2, 24.4, 0.7], ['cafe_tisch', -10, 27.4, 0.3], ['blumenkuebel', -10, 29.4, 0], ['blumenkuebel', -10, 18.8, 0], ['fahrradstaender', -11.2, -5, Math.PI / 2],
   ['muellsack_haufen', -7.6, 5, 0.6], ['muellsack_haufen', -27, 41, 1.6], ['kiste_stapel', -28, 24, 0.2], ['fass_gruppe', -43.6, 20, 0], ['palette', -42, -2, 0.4], ['rohrstapel', -41, 44, 0.1], ['kiste_holz', -26.6, 14, 0.2],
   ['briefkasten', -20, -51 + 1.4, 0], ['papierkorb', -34, -47.6, 0], ['hydrant', -48, -47.4, 0], ['blumenkuebel', 16, -49.8, 0], ['cafe_tisch', 31, -49, 0.4], ['muellsack_haufen', -60, -31, 0],
   ['fass', 32, 70, 0], ['kiste_stapel', 53, 69, 0], ['kiste_holz', 52.6, 65, 0.5], ['palette', 33, 63, 0], ['werkzeugkiste', 44, 70.6, Math.PI], ['bauzaun', -3, 73.6, 0], ['bauzaun', 1, 73.6, 0], ['bauzaun', 5, 73.6, 0],
@@ -227,7 +227,7 @@ export function planeBrooklyn() {
   stuetzen.filter((q) => Math.abs(q.x) < 80 && Math.abs(q.z) < 80).forEach((q, i) => { q.nr = i + 1; q.warn = i % 3 === 2 && i !== 11; });
   for (let i = 0; i + 6 < linie.length; i += 6) {
     const a = linie[i], b = linie[i + 6]; if (Math.max(a.z, b.z) > 95 || Math.min(a.x, b.x) < -95) continue;
-    kaesten.push(schraegerKasten((a.x + b.x) / 2, (a.z + b.z) / 2, Math.hypot(b.x - a.x, b.z - a.z) + 0.6, HB.halb * 2, Math.atan2(b.z - a.z, b.x - a.x), HB.unten, HB.deck + 0.5, { viadukt: true, art: 'stahl' }));
+    kaesten.push(schraegerKasten((a.x + b.x) / 2, (a.z + b.z) / 2, Math.hypot(b.x - a.x, b.z - a.z) + 0.6, HB.halb * 2, Math.atan2(b.z - a.z, b.x - a.x), HB.unten, HB.geh, { viadukt: true, art: 'stahl' }));
     magnet.push({ x: (a.x + b.x) / 2, y: HB.unten, z: (a.z + b.z) / 2, n: { x: 0, y: -1, z: 0 }, b: HB.halb * 2, h: Math.hypot(b.x - a.x, b.z - a.z) });
   }
   // shops under the railway: closed kiosks and one hall with doors to both sides; catwalk with steps at both ends
