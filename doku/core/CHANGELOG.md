@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Werkstatt innen neu** (Justin, 31.12.): ein Wagen auf der Hebebühne mit abgenommenem Vorderrad, Motorrad im Aufbau, Werkzeugwagen, Werkbank mit Lochwand, Familienfotos und Auftragsbrett, Wand aus beschrifteten Schubladen, ausgebaute Teile, Ölflecken; eigenes Licht (Arbeitslampe unter dem Wagen, Nachmittagssonne durch Tor und Fenster).
 - **Fehler behoben, Station 9:** ohne laufende Mission blieb im Story-Modus das Bild stehen (seit den Geldaufträgen, mit DASH erneut).
 - **Spielanfang** (Justin, 31.12.): New Game beginnt „First Response“ sofort in der Wache.
 - **Redaktion des Daily Pulse neu** (Justin, 31.12.): Maras voller Schreibtisch und eine Ermittlungswand als Blickfänge, dazu Empfang, Schreibtische, Kaffeeecke, Besprechungstisch, Aktenarchiv, Foto- und Aufnahmeecke und die Leiter zum Dach; Tageslicht durch Jalousien, Bürolampen, Backstein und Dunkelblau mit Senfgelb. Die Wand ist noch nicht bedienbar.

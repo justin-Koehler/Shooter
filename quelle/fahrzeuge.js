@@ -9,6 +9,7 @@ import { strassenHoehe } from './gelaende.js';
 import { LACKE, wagenFuer, _z } from './fahrzeugkasten.js';
 import PAKET from './_paket.js';
 export { FAHRZEUGE, LACKE, wagenFuer };
+export const STUFE = { jetzt: 'hoch' };   // the graphics level the parked cars are drawn at, for vehicles that stand elsewhere
 
 // ---- material: paint lies in the vehicle's own space, so nothing swims when it drives
 const KOPF = `
@@ -162,7 +163,7 @@ export class Parkplatz {
     this.liste = orte.map((o) => ({ ...o, farbe: new THREE.Color(o.farbe || LACKE[Math.floor(_z(o.x + o.z) * LACKE.length)]), m: neige(o.x, o.z, o.a), weg: _z(o.x * 3 + o.z) })); this.park = null; this.stufe = 'hoch';
     this.geladen = typeof document === 'undefined' ? Promise.resolve(false) : nachMenue.then(ladeFahrzeuge).then((n) => { this.park = new Wagenpark(welt, n); blickNeu(); return true; }).catch((e) => { console.warn('fahrzeuge.glb', e); return false; });
     this.mobil = []; let ort = null, blick = null, neu = false; beimBlick((o, sieht) => { ort = o; blick = sieht; neu = true; });   // mobil: those that drive (stadtverkehr.js), drawn along with the parked ones
-    jedesBild(() => { if (!this.park || !ort || !(neu || this.mobil.length || this.fuhr)) return; neu = false; this.fuhr = this.mobil.length > 0; this.park.weiten = WEIT[this.stufe] || WEIT.hoch; this.park.zeichne(this.liste, ort, blick, this.mobil); });
+    jedesBild(() => { if (!this.park || !ort || !(neu || this.mobil.length || this.fuhr)) return; neu = false; this.fuhr = this.mobil.length > 0; STUFE.jetzt = this.stufe; this.park.weiten = WEIT[this.stufe] || WEIT.hoch; this.park.zeichne(this.liste, ort, blick, this.mobil); });
   }
   // for the shadow map: everything round its middle, in the middle level
   voll(mitte) { if (!this.park) return; this.park.weiten = [-99, 130, 131]; this.park.zeichne(this.liste, { x: mitte.x, y: 0, z: mitte.z }); }
