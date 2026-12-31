@@ -2,6 +2,8 @@
 // these pages and for a moment after getting some. Rules in geld.js, goods in waren.js, pages drawn like the map (offenkarte.js).
 import { lies, kaufe, verkaufe, belohne, bank, benutze, finde, fundBeiRoboter, WARE, BEUTE } from './geld.js';
 import { WAREN, MARKEN, LAEDEN } from './waren.js';
+import { BANK, REDEN, UNRUHE } from './stadt_bank.js';
+import { WOHNUNGEN } from './wohnung.js';
 
 const SPEICHER = 'geld';
 // where one stands: [x, z, reach] on the shop floor, in front of each counter and of RESTWERT's old machine
@@ -10,6 +12,12 @@ export const STELLEN = {
   restwert: { ort: [-108, 1.6, 2], text: 'Trade at RESTWERT' },
   automat: { ort: [-110, 4, 1.4], text: 'Cash machine' },
   pixel: { ort: [-115.4, -20.8, 2], text: 'Shop at Pixel & Pappe' },
+  // the Meridian Bank (stadt_bank.js): its three counter windows and the two cash machines on the front
+  schalter1: { ort: [-21.5, -66.4, 1.3], text: 'Bank counter' },
+  schalter2: { ort: [-17.8, -66.4, 1.3], text: 'Bank counter' },
+  schalter3: { ort: [-14.1, -66.4, 1.3], text: 'Bank counter' },
+  bankautomat1: { ort: [-23.3, -55.9, 1.1], text: 'Cash machine' },
+  bankautomat2: { ort: [-14.4, -55.9, 1.1], text: 'Cash machine' },
 };
 export const stelleBei = (x, z, y = 0) => y < 2.5 && Object.keys(STELLEN).find((id) => { const [a, b, r] = STELLEN[id].ort; return Math.hypot(x - a, z - b) < r; }) || null;
 
@@ -20,15 +28,32 @@ const spalte = (titel, innen) => `<section><h3>${titel}</h3>${innen}</section>`;
 export class Handel {
   // o: the open world (offenspiel.js)
   constructor(o) { this.o = o; this.tempoF = 1; this.rest = 0; this.s = lies(o.d.merk.hol(SPEICHER)); this.seite = null;
+    // for trying things out on the own machine only (?geld=5000), never on the website
+    if (typeof ENTWICKLUNG !== 'undefined' && ENTWICKLUNG) { const g = +new URLSearchParams(location.search).get('geld'); if (g > 0) this.s.bar = Math.floor(g); }
     // on the phone the bag has its own button
     if (o.d.handy && !document.getElementById('of-beutel')) { const b = document.createElement('button'); b.id = 'of-beutel'; b.innerHTML = '<b>BAG</b>'; document.getElementById('hud').append(b); b.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); o.d.eingabe._druck('beutel'); }, { passive: false }); }
   }
   sichere() { this.o.d.merk.setz(SPEICHER, JSON.stringify(this.s)); }
   get ruhe() { return !(this.o.kampfUhr > 0) && !this.o.alarm?.stufe; }
-  schritt(dt) { if (this.rest > 0 && (this.rest -= dt) <= 0) this.tempoF = 1; }
+  schritt(dt) { if (this.rest > 0 && (this.rest -= dt) <= 0) this.tempoF = 1; this._bank(dt); }
+  // the people in the Meridian Bank say something when one comes by, each not again for a while
+  _bank(dt) {
+    BANK.alarm = !this.ruhe;
+    const k = this.o.d.spieler?.k; this.redePause = (this.redePause || 0) - dt;
+    if (!k || k.x < BANK.x0 || k.x > BANK.x1 || k.z < BANK.z0 || k.z > BANK.z1 || this.redePause > 0) return;
+    const i = REDEN.findIndex(([x, z, r, y]) => Math.abs(k.y - y) < 1 && Math.hypot(k.x - x, k.z - z) < r), jetzt = performance.now() / 1000;
+    this.gesagt ||= {};
+    if (i < 0 || jetzt - (this.gesagt[i + (BANK.alarm ? 'a' : '')] ?? -1e9) < 60) return;
+    const [wer, was] = BANK.alarm ? UNRUHE[i % 2] : REDEN[i].slice(4);
+    this.gesagt[i + (BANK.alarm ? 'a' : '')] = jetzt; this.redePause = 6; this.o.d.anzeige.rede(wer, was, 3.6);
+  }
 
   // the thing to do where the player stands, for the [F] prompt
-  nah(k) { const id = stelleBei(k.x, k.z, k.y); return id && { text: STELLEN[id].text, tu: () => this.oeffne(id) }; }
+  nah(k) {
+    const id = stelleBei(k.x, k.z, k.y); if (!id) return id;
+    if (id.startsWith('schalter') && !this.ruhe) return { text: 'Counter closed', tu: () => this.o.d.anzeige.hinweis('The counter is closed while the alarm is on', 2.2) };
+    return { text: STELLEN[id].text, tu: () => this.oeffne(id) };
+  }
   oeffne(seite) {
     if (this.o.d.lauf.tot || this.o.wechsel?.an) return;
     this.o._halt(true); this.seite = seite; this.zeige();
@@ -47,15 +72,15 @@ export class Handel {
         const B = Object.entries(s.beute).map(([b, n]) => knopf('g-weg', b, `${BEUTE[b].name} × ${n}`, `Sell for ${c(n * BEUTE[b].preis)}`));
         innen = spalte('Sell', B.join('') || '<p>Nothing to sell. Beaten AEGIS machines sometimes leave parts behind.</p>') + innen;
       }
-    } else if (id === 'automat') {
-      titel = 'Cash machine';
+    } else if (/automat|schalter/.test(id)) {
+      titel = id.startsWith('schalter') ? 'Meridian Bank' : 'Cash machine';
       innen = spalte('Pay in', [10, 100, 1e9].map((n) => knopf('g-bank', n, n > 1e8 ? 'Everything' : c(n), 'cash to account', !s.bar)).join(''))
         + spalte('Take out', [10, 100, 1e9].map((n) => knopf('g-bank', -n, n > 1e8 ? 'Everything' : c(n), 'account to cash', !s.konto)).join(''));
     } else {
       titel = 'Your bag';
       const T = Object.entries(s.tasche).map(([i, n]) => knopf('g-nimm', i, `${WARE[i].name} × ${n}`, WARE[i].wirkung.nurRuhe && !this.ruhe ? 'Not in the middle of a fight' : WARE[i].text, WARE[i].wirkung.nurRuhe && !this.ruhe));
       const B = Object.entries(s.beute).map(([b, n]) => `<p>${BEUTE[b].name} × ${n} · RESTWERT pays ${c(n * BEUTE[b].preis)}</p>`);
-      const H = Object.entries(s.besitz).map(([i, n]) => `<p>${WARE[i]?.name || i}${n > 1 ? ` × ${n}` : ''}</p>`);
+      const H = Object.entries(s.besitz).map(([i, n]) => `<p>${WARE[i]?.name || WOHNUNGEN[i]?.name || i}${n > 1 && !WOHNUNGEN[i] ? ` × ${n}` : ''}</p>`);
       innen = spalte('Food and drink', T.join('') || '<p>Empty. Nora has something.</p>') + spalte('Loot', B.join('') || '<p>No loot.</p>') + spalte('Yours', H.join('') || '<p>Nothing yet.</p>');
     }
     const blatt = this.o.karte, roll = document.querySelector('#of-blatt .spalten')?.scrollTop || 0;
@@ -65,7 +90,7 @@ export class Handel {
   // a click on one of the pages
   wahl(a, w) {
     const s = this.s, d = this.o.d;
-    if (a === 'g-kauf') { if (kaufe(s, w) === 'ok') d.klang.sammeln(); }
+    if (a === 'g-kauf') { if (kaufe(s, w) === 'ok') { d.klang.sammeln(); d.spiel?.bus.sende('ITEM_PURCHASED', { ort: d.spieler?.k, daten: { ware: w } }); } }
     else if (a === 'g-weg') { if (verkaufe(s, w)) d.klang.sammeln(); }
     else if (a === 'g-bank') bank(s, +w);
     else if (a === 'g-nimm') this.nimm(w);

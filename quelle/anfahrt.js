@@ -51,8 +51,8 @@ export class Anfahrt {
   treffer(w, schaden) {
     const V = this.V; if (w.typ !== 'aegis' || !V.liste.includes(w)) return null;
     const neu = !w.panzer; w.panzer = (w.panzer || 0) + schaden;
-    if (w.panzer < ANFAHRT.leben) return { neu, tot: false, x: w.x, y: w.y, z: w.z };
-    const aus = { neu, tot: true, x: w.x, y: w.y, z: w.z }, i = this.L.findIndex((a) => a.w === w && a.nr === w.nr);
+    if (w.panzer < ANFAHRT.leben) return { neu, tot: false, x: w.x, y: w.y, z: w.z, wagen: w };
+    const aus = { neu, tot: true, x: w.x, y: w.y, z: w.z, wagen: w }, i = this.L.findIndex((a) => a.w === w && a.nr === w.nr);
     if (i >= 0) this._ende(i, this.d); else V._weg(w);   // whoever still sat in it is gone with it
     return aus;
   }

@@ -34,6 +34,8 @@ import { setzeFiguren } from './figuren.js';
 import { aegisFigur } from './aegisfigur.js';
 import { Raum } from './kollision.js';
 import { Unterwegs } from './unterwegs.js';
+import { Weltbus } from './weltbus.js';
+import { viertelBei } from './stadtplan.js';
 import { Verkehr, ampelPhase } from './verkehr.js';
 import { Fuhrpark } from './autos.js';
 import { Breach } from './funkebreach.js';
@@ -265,6 +267,7 @@ async function start() {
   const lauf = { art: 'menue', pause: false, pauseSeit: 0, tot: 0, punkte: 0, roboter: 0, kampagne: null, marke: null, siegUhr: 0 };
   const spiel = { scene, kamera, bild, himmel, wetter, luft, blaster, schuss, klang, spieler, verkehr, fuhrpark, raum, W, M, T, eingabe, gefecht, anzeige, lauf, zeit, stufe, uhr: 0, riss, modelle: { autos: mAutos, kampf: mKampf, leute: mLeute, helden: mHelden, axt: mAxt } };
   const adern = aetherAdern(schuss.halter);
+  spiel.bus = new Weltbus({ viertel: viertelBei, held: () => spiel.heldId });
   spiel.trefferbild = trefferbild; spiel.leit = leit; spiel.gegnerfigur = aegisFigur; spiel.lauf = lauf; spiel.gefuehl = gefuehl; window.__spiel = spiel;
   const brenner = spiel.brenner = new Brenner(), flaschen = spiel.flaschen = gefecht.flaschen = new Flaschen(), feuerbild = new Feuerbild(scene), qualm = new Flakbild(scene);
   // story events of the campaign (pods, door strokes, the knocking Walker, the 44 bus, lanterns, bystanders)
@@ -631,10 +634,10 @@ async function start() {
   const gegnerLabor = url.get('debug') === 'gegner' ? new Gegnerlabor() : null;
   const training = new Training({ gefecht, raum, anzeige, spieler, grenze: GRENZE });   // the training street (training.js)
   // cars, trains and traffic lights of the big map (unterwegs.js)
-  const unterwegs = spiel.unterwegs = url.get('karte') === 'gross' && url.get('verkehr') !== '0' ? new Unterwegs({ W, raum, scene, spieler, klang, gefecht, leute: mLeute, eingabe, rede: (n, t) => anzeige.rede(n, t, 3.6), lage: () => ({ held: spiel.heldId, wetter: wetter.regen > 0.3 ? 'regen' : 'trocken', weg: !!(spiel.offen && spiel.offen.an && spiel.offen.story) }), ki: url.get('ki') === '1' ? 'http://127.0.0.1:8787' : null, hinweis: (t, s) => { if (lauf.art !== 'menue') anzeige.hinweis(t, s); }, stufe: spiel.stufe }) : null; if (unterwegs) spiel.volk = unterwegs.volk;
+  const unterwegs = spiel.unterwegs = url.get('karte') === 'gross' && url.get('verkehr') !== '0' ? new Unterwegs({ bus: spiel.bus, W, raum, scene, spieler, klang, gefecht, leute: mLeute, eingabe, rede: (n, t) => anzeige.rede(n, t, 3.6), lage: () => ({ held: spiel.heldId, wetter: wetter.regen > 0.3 ? 'regen' : 'trocken', weg: !!(spiel.offen && spiel.offen.an && spiel.offen.story) }), ki: url.get('ki') === '1' ? 'http://127.0.0.1:8787' : null, hinweis: (t, s) => { if (lauf.art !== 'menue') anzeige.hinweis(t, s); }, stufe: spiel.stufe }) : null; if (unterwegs) spiel.volk = unterwegs.volk;
   // the open world (offenspiel.js): only on the big map
   const offen = spiel.offen = url.get('karte') === 'gross' ? new (url.get('modus') === 'station9' ? Station9 : Offenspiel)({
-    GB, scene, kamera, raum, spieler, eingabe, anzeige, klang, musik, gefecht, held, lauf, spiel, welt, merk, verkehr, schw, bild, handy, kulisse: rissKulisse, bahn: GB ? GB.linie : null,
+    stadtBesetzt: () => !!W.besetzt, GB, scene, kamera, raum, spieler, eingabe, anzeige, klang, musik, gefecht, held, lauf, spiel, welt, merk, verkehr, schw, bild, handy, kulisse: rissKulisse, bahn: GB ? GB.linie : null,
     blitz: (x, y, z) => { schuss.funkenWurf(_o.set(x, y, z), { x: 0, y: 1, z: 0 }, 14, FEUER, 9); klang.blech(0.5, true); },   // the car that comes off the train
     schade: (w, x, z) => gefecht.eigenAua.push({ typ: 'spielerTreffer', schaden: w * gefecht.schlacht.staerke, x, z, art: 'feuer' }), versetze: (x, y, z, gier) => { Object.assign(spieler.k, { x, y, z, vy: 0 }); spieler.vx = spieler.vz = 0; if (spieler.slide) spieler.slideEnde(); if (gier !== undefined) { spieler.gier = gier; spieler.nick = 0; } }, leute: mLeute, helden: mHelden, figurStoff: (a) => figurStoff(a), hole: (n) => partnerbild.hole(n), waehlbar: HELDEN_WAEHLBAR, waehleHeld, setzeZeit,
     zeichnungen: () => heldenspiel.aktiv?.blatt?.liste || [],
@@ -644,7 +647,6 @@ async function start() {
     funken: (x, y, z) => schuss.funkenWurf(new THREE.Vector3(x, y, z), new THREE.Vector3(0, 1, 0), 3, [1.0, 0.7, 0.3], 4), glut: () => { brenner.stufen = FUNKE.ueberhitzen.stufen; axtGlut = 1; schuss.axtGlut(1); },
     fracture: () => beginne('infinity'), leuteNah: ([x, z]) => !!(spiel.volk && spiel.volk.nah && spiel.volk.nah(x, z, 7)),
   }) : null;
-  if (offen) { const B = gefecht.bild, knall = B.explosion.bind(B); B.explosion = (x, y, z, g) => { offen.knall(x, y, z, g); return knall(x, y, z, g); }; }   // the residents hear it
   const beginne = (art, opt = {}) => {
     const lockdown = EINZEL[art] || null; if (lockdown) art = 'kampagne'; else if (!['frei', 'offen', 'infinity', 'aegis', 'patrouille', 'training', 'mit'].includes(art)) art = 'frei';   // its own mission, run by the campaign machine
     const online = art === 'infinity' && netz.offen ? { gast: netz.rolle === 'gast', sende: (m) => netz.sende('in', m), partner: () => koop.beiMir(), ...(opt.online || {}) } : null;
@@ -1047,7 +1049,7 @@ async function start() {
   spiel.selbstfigur = () => ({ fig: selbstFigur, axt: selbstAxt });
   spiel.maleWaffe();
   let waffe = 'gewehr', feuerAlt = false, axtGier = null, axtNick = null, duell = null, schulter = 0, weichBahn = null, axtGlut = 0;
-  bruchspiel = spiel.bruch = bruch ? new Bruchspiel({ scene, bruch, raum, luft, gefecht, klang, schuss, spieler, anzeige, brenner, lauf, schattenNeu: () => { if (W.fest) W.fest.neu(); }, stufe: () => spiel.stufe, held, schlag: () => bild.schlag(), stil: (name) => stilRuf(name), axtHitze: () => (waffe === 'axt' ? axtGlut : 0), axtKuehle: (f) => { axtGlut = Math.max(0, axtGlut - f); } }) : null;
+  bruchspiel = spiel.bruch = bruch ? new Bruchspiel({ bus: spiel.bus, scene, bruch, raum, luft, gefecht, klang, schuss, spieler, anzeige, brenner, lauf, schattenNeu: () => { if (W.fest) W.fest.neu(); }, stufe: () => spiel.stufe, held, schlag: () => bild.schlag(), stil: (name) => stilRuf(name), axtHitze: () => (waffe === 'axt' ? axtGlut : 0), axtKuehle: (f) => { axtGlut = Math.max(0, axtGlut - f); } }) : null;
   baelle = spiel.baelle = new Baelle({ klang, schuss, anzeige, gefecht });   // the basketballs (baelle.js)
   // the city notices who walks by (resonanz.js): drawings wake up for Chalk, paper folds for Ori, warmth and water answer Funke. Decoration only; resonanz=0 turns it off
   const papierTon = oriKlang(klang), resonanz = spiel.resonanz = url.get('resonanz') !== '0' ? new Resonanzspiel({
@@ -1778,6 +1780,7 @@ async function start() {
         if (lauf.siegUhr > 0) { lauf.siegUhr -= dt; if (lauf.siegUhr <= 0) haltMit('sieg'); }
       }
       if (offen && offen.an) { if (lauf.art === 'offen') ereignisse.schritt(dt); offen.schritt(dt); }
+      spiel.bus.schritt(dt);   // after everybody has said what happened
       eingabe.einmal.delete('weiter');
       // Anzeige
       let nah = null, nd = 1e9;

@@ -19,7 +19,10 @@ Funkes Haltung richtet sich nach der Lage: beim Erkunden gesenkt, im Kampf berei
 Sie ist mehrfach belegt. Vorrang heute: offene Welt (reden, starten), dann Stadt-Interaktion, dann Waffe ansehen. Jede neue Belegung hier eintragen.
 
 ## Geld
-Regeln und Löhne: `quelle/geld.js`; Theken, Automat und Tasche: `quelle/handel.js`; Waren und Ankaufpreise: `quelle/waren.js`. Keine Daueranzeige (Justin, 31.12.). `besitz` ist für Dauerhaftes gedacht (später Wohnungen mit Stufen).
+Regeln und Löhne: `quelle/geld.js`; Theken, Automat und Tasche: `quelle/handel.js`; Waren und Ankaufpreise: `quelle/waren.js`. Keine Daueranzeige (Justin, 31.12.). `besitz` hält Dauerhaftes, auch Wohnungen mit Ausbaustufe.
+
+## Wohnungen
+Bisher das Zimmer über Sal’s Barber in The Heights: am Schild vor der Tür kaufen, durch die Haustür betreten (kurze Blende), am Bett ruhen und speichern, am Brett einrichten. Der gerade gespielte Held hinterlässt eigene Spuren an der Wand. Daten und Preise: `quelle/wohnung.js`. Loft (5.000 ₵) und Penthouse (15.000 ₵) fehlen noch (Justin, 31.12.).
 
 ## Gegner
 12 AEGIS- und Hollow-Einheiten und Goliath. Höhere Schwierigkeit heißt klügeres Verhalten: flankieren, Stellung wechseln, sich absprechen. Den Spannungsverlauf steuert `direktor.js`. Aufstellen und Bilder: [README](../../README.md). Vorgabe: [Schwierigkeit](../schwierigkeit.md).

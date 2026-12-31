@@ -11,7 +11,7 @@ export const TRIBUENE = { x0: -28.95, x1: -27, z0: -63.6, z1: -55.6, stufen: 3, 
 export const MASTEN = [[-27.5, -53.8, -1], [-40.5, -64.2, 1], [-27.5, -65.6, -1]];   // floodlights [x, z, side they lean to]
 export const BALL = [-32.6, -59.6];
 export const TONNEN = [[-46.2, -66.1, 0], [-55.4, -66.1, 0.05]];   // dumpsters against the back of n3
-export const HINTEN = [['kisten', -50.6, -71.6, 1.5, 1.3, 1.3], ['paletten', -43.2, -71.7, 1.4, 1.2, 0.9], ['kisten', -26.1, -70.6, 1.3, 1.5, 1.3], ['kuehl', -61.9, -66.6, 1.3, 0.9, 1.9]];   // [kind, x, z, width, depth, height]
+export const HINTEN = [['kisten', -50.6, -71.6, 1.5, 1.3, 1.3], ['paletten', -43.2, -71.7, 1.4, 1.2, 0.9], ['kisten', -29.6, -68.9, 1.3, 1.5, 1.3], ['kuehl', -61.9, -66.6, 1.3, 0.9, 1.9]];   // [kind, x, z, width, depth, height]
 export const STAHLTOR = [-60.5, 4.2, 4.3];                 // steel gate in the end wall: middle, width, height
 
 // --- Blue Note Records, in the space of its front (x along the street, z to the back is negative). The neighbours stand

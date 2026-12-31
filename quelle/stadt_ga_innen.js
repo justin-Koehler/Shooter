@@ -30,7 +30,7 @@ function huelle(f, h) {
   h.S.forEach((s, i) => { const l = s.l, { t, L } = h.seiten[i] === 'laden' ? oeffnungen(h, i) : { t: h.tuer[i], L: [] }, O = [...(t ? [[t[0], t[1], 0, 2.8]] : []), ...L].map(([a, b, u, v]) => [l - b, l - a, u, v]), teil = (y0, y1, c, st) => { const n = Math.max(1, Math.round(l / 1.4)); for (let i = 0; i < n; i++) { const p = i * l / n, q = (i + 1) * l / n; f.wand(q, y0, y1, O.map(([a, b, u, v]) => [Math.max(a, p), Math.min(b, q), Math.max(u, y0), Math.min(v, y1)]).filter((k) => k[1] - k[0] > 0.01 && k[3] - k[2] > 0.02), F(c), st, 0, p); } };
     f.in(s.a[0] + s.dx * l - s.nx * WAND, h.y, s.a[1] + s.dz * l - s.nz * WAND, s.w + PI, () => { teil(0, 1.2, unten, S.lack); teil(1.2, 2.6, oben, S.putz); teil(2.6, DECKE, oben, S.putz); let p = WAND; for (const [a, b] of [...O.filter((q) => q[2] < 1.2).sort((a, b) => a[0] - b[0]), [l - WAND, l]]) { if (a - p > 0.05) f.k(p, a, 1.17, 1.26, 0, 0.05, F(unten, 1.4), S.lack, 'h'); p = Math.max(p, b); } f.k(WAND, l - WAND, DECKE - 0.16, DECKE, 0, 0.1, F(oben, 0.85), S.putz, 'ho'); }); });
 }
-const LAMPEN = [], lampe = (f, x, y, z, k) => { const e = f.m.elements; LAMPEN.push([e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14], k]); };   // world places of the lamps
+export const LAMPEN = [], lampe = (f, x, y, z, k) => { const e = f.m.elements; LAMPEN.push([e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14], k]); };   // world places of the lamps
 const haenge = (f, x, z, c, y = 2.75, R = 0.26) => { lampe(f, x, y - 0.2, z, 1); f.stab([x, DECKE, z], [x, y + 0.3, z], 0.025, F(EISEN), S.metall); f.zyl(x, z, y, y + 0.32, R, 0.07, 10, F(c), S.lack, 'o'); f.zyl(x, z, y - 0.02, y + 0.02, R * 0.8, R * 0.8, 10, F('#ffe6b0'), S.leucht, 'ou'); };
 const roehre = (f, x0, x1, z) => { lampe(f, (x0 + x1) / 2, DECKE - 0.5, z, 0.9); f.k(x0, x1, DECKE - 0.1, DECKE, z - 0.14, z + 0.14, F('#e6e2ea'), S.lack, 'o'); f.k(x0 + 0.05, x1 - 0.05, DECKE - 0.14, DECKE - 0.1, z - 0.08, z + 0.08, F('#fffbea'), S.leucht, 'o'); };
 function tresen(f, [x0, x1, z0, z1, h], c, platte = CREME) { f.k(x0, x1, 0, h - 0.08, z0, z1, F(c), S.lack, 'u', 0.03); f.k(x0 - 0.07, x1 + 0.07, h - 0.08, h, z0 - 0.07, z1 + 0.09, F(platte), S.stein, '', 0.03); const n = Math.max(1, Math.round((x1 - x0) / 0.8)); for (let i = 0; i < n; i++) f.k(x0 + (i + 0.1) * (x1 - x0) / n, x0 + (i + 0.9) * (x1 - x0) / n, 0.18, h - 0.22, z1, z1 + 0.03, F(c, 1.45), S.lack, 'h', 0.02); }
@@ -90,6 +90,6 @@ export function innen(f, h, ort) {
   if (!RAEUME.some((q) => q.haus === h.id)) licht(f, von);   // rooms of raumlicht.js have their light in the shader
 }
 // the lamps' light painted into the colours: warm near a lamp, falling off; it also takes back the violet of the shade outside
-function licht(f, von) {
+export function licht(f, von) {
   const leer = [1.95, 1.66, 0.92]; for (let i = von; i < f.s.length; i++) { if (f.s[i] === S.leucht) continue; let e = 0; for (const [x, y, z, k] of LAMPEN) { const a = f.p[i * 3] - x, b = (f.p[i * 3 + 1] - y) * 0.8, c = f.p[i * 3 + 2] - z; e += k / (1 + (a * a + b * b + c * c) * 0.32); } e = Math.min(1.5, e); for (let q = 0; q < 3; q++) f.c[i * 3 + q] *= leer[q] * (0.55 + e * [1.15, 0.86, 0.46][q]); }
 }
