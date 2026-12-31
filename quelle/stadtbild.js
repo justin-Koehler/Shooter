@@ -9,6 +9,8 @@ import { eigenNah, eigenFern, mauernNah } from './stadt_eigen.js';
 import { baueNah, baueFern } from './stadthaus.js';
 import { fernStoff } from './brooklynferndaecher.js';
 import { GLATT } from './stadtfern.js';
+import { ORTE, belegt, umlandOrt } from './umland.js';
+import { tank } from './brooklynferndaecher.js';
 import { TEILE } from './stadtteile.js';
 import './stadt_ga_bild.js';
 import './stadt_ufer_bild.js';
@@ -26,7 +28,7 @@ import { WOHNUNGEN, grube } from './wohnung.js';
 const TEIL = { kartoffel: 45, hoch: 170, mittel: 110, niedrig: 60 }, WEIT = { kartoffel: 15, hoch: 62, mittel: 40, niedrig: 20 }, KLEIN = { kartoffel: 34, hoch: 95, mittel: 65, niedrig: 42 };
 const KASTEN = 270;   // the far city in fields of this size
 // weak levels: the far houses keep only walls, roofs and what is at least this high (no aerials, tank legs, parapets)
-const FERN = { mittel: 0.25, niedrig: 0.7, kartoffel: 1.1 };
+const FERN = { mittel: 0.3, niedrig: 0.7, kartoffel: 1.1 };
 
 // ground of the whole city, the hand-made block left out
 function boden() {
@@ -63,9 +65,9 @@ function boden() {
     let vor = true; for (let t = 1; t < l - 1; t += 1) { const zu = auf_(t); if (!zu) { for (const s of [-0.18, 0.09]) R(s, s + 0.1, t, t + 1, GELB, 4); if (halb > 7 && t % 6 < 3) for (const s of [-halb / 2, halb / 2]) R(s - 0.06, s + 0.06, t, t + 1, WEISS, 4); } if (zu !== vor && t > 2) for (let q = -halb + 0.4; q < halb - 0.5; q += 1.15) R(q, q + 0.62, zu ? t - 3.4 : t, zu ? t - 0.2 : t + 3.2, WEISS, 3); vor = zu; }
   }
   // far ground up to the horizon (west and south; east is the river)
-  for (const [x0, x1, z0, z1] of [[-1100, -430, -420, -51], [-1100, -430, 106, 1100], [-430, 57.4, 380, 1100]]) f.quad([x0, 0.02, z1], [x1, 0.02, z1], [x1, 0.02, z0], [x0, 0.02, z0], F('#a89a94'), 1, [0, 1, 0]);
+  for (const [x0, x1, z0, z1] of [[-1100, -430, -420, -51], [-1100, -430, 106, 1100], [-430, 57.4, 380, 1100]]) f.quad([x0, 0.02, z1], [x1, 0.02, z1], [x1, 0.02, z0], [x0, 0.02, z0], F('#6e7282'), 1, [0, 1, 0]);
   f.quad([-1100, -0.1, -51], [-430, -0.1, -51], [-430, 5.01, -51], [-1100, 5.01, -51], F('#a88f86'), 1, [0, 0, -1]);
-  for (const [a, b] of [[-51, -31], [-31, 27], [27, 45], [45, 106]]) { const Y = (z, m) => strassenHoehe(-430, z + (m - z) * 1e-3), m = (a + b) / 2; f.quad([-1100, Y(b, m), b], [-430, Y(b, m), b], [-430, Y(a, m), a], [-1100, Y(a, m), a], F('#a89a94'), 1, [0, 1, 0]); }
+  for (const [a, b] of [[-51, -31], [-31, 27], [27, 45], [45, 106]]) { const Y = (z, m) => strassenHoehe(-430, z + (m - z) * 1e-3), m = (a + b) / 2; f.quad([-1100, Y(b, m), b], [-430, Y(b, m), b], [-430, Y(a, m), a], [-1100, Y(a, m), a], F('#6e7282'), 1, [0, 1, 0]); }
   const me = new THREE.Mesh(f.geometrie(), grundStoff()); me.name = 'st_grund'; me.receiveShadow = true; return me;
 }
 
@@ -76,7 +78,9 @@ function umland() {
   const L = [], r = lcg(88), arten = Object.keys(ARTEN).filter((k) => 'zb'.includes(k[0]));
   const frei = (x, z) => !RING.some((q) => Math.abs(q.x - x) < 14 && Math.abs(q.z - z) < 14);
   const zeile = (x, z, a, len, gassen) => { let u = 0; while (u < len - 7) { const k = r() < 0.03 ? 't2' : arten[r() * arten.length | 0], w = ARTEN[k].w, c = Math.cos(a), s = Math.sin(a), mx = x + c * (u + w / 2), mz = z - s * (u + w / 2), q = Math.abs(c) > 0.5 ? mx : mz;
-    if (gassen.some((g) => Math.abs(q - g) < w / 2 + 7)) { u += 3; continue; } if (frei(mx - s * 6, mz - c * 6)) L.push({ art: k, x: x + c * u, z: z - s * u, a }); u += w; } };
+    if (gassen.some((g) => Math.abs(q - g) < w / 2 + 7)) { u += 3; continue; } // heights go up and down in neighbourhoods, a few stand out, some carry a water tower
+    const t = 0.72 + 0.5 * (0.5 + 0.5 * Math.sin(mx * 0.043 + 1.7) * Math.sin(mz * 0.031)) + (r() < 0.06 ? 0.45 : 0);
+    if (frei(mx - s * 6, mz - c * 6) && !belegt(mx - s * 6, mz - c * 6)) L.push({ art: k, x: x + c * u, z: z - s * u, a, t, tank: r() < 0.09 ? w / 2 : 0 }); u += w; } };
   for (let x = -212; x > -420; x -= 44) { zeile(x, 270, Math.PI / 2, 540, GASSEN_Z); zeile(x - 28, -270, -Math.PI / 2, 540, GASSEN_Z); }   // west
   for (let z = -150; z > -400; z -= 44) { zeile(-204, z, 0, 260, GASSEN_X); zeile(56, z - 28, Math.PI, 260, GASSEN_X); }                   // north
   for (let z = 148; z < 380; z += 44) { zeile(56, z, Math.PI, 260, GASSEN_X); zeile(-204, z + 28, 0, 260, GASSEN_X); }                     // south
@@ -106,7 +110,8 @@ export class Stadt {
       const stuecke = zerlege(f.geometrie(), 32).map((geo) => { const h = sortiere(geo), x = new THREE.Mesh(geo, stoff); x.name = me.name; x.castShadow = x.receiveShadow = true; x.matrixAutoUpdate = false; me.add(x); return { x, h, box: geo.boundingBox }; });
       if (T.glas) { const s = new THREE.Mesh(g.geometrie(), new THREE.MeshStandardMaterial({ color: '#bcd6dc', roughness: 0.05, metalness: 0.6, transparent: true, opacity: 0.16, depthWrite: false })); s.name = 'st_glas'; dazu.push(s); } if (dazu.length) me.add(...dazu); me.matrixAutoUpdate = false; me.visible = false; welt.add(me); return { T, nr, me, stuecke }; });
     for (const e of P.eigen) { const k = Math.floor(e.P[0][0] / KASTEN) + ',' + Math.floor(e.P[0][1] / KASTEN), g = fern.get(k) || fern.set(k, { f: new Form(), b: [] }).get(k); eigenFern(g.f, e); while (g.b.length < g.f.s.length) g.b.push(e.block); }
-    for (const h of umland()) { const hy = strassenHoehe(Math.max(h.x, -430), h.z); const A = ARTEN[h.art], k = 'um' + Math.floor(h.x / 400) + ',' + Math.floor(h.z / 400), g = fern.get(k) || fern.set(k, { f: new Form(), b: [] }).get(k); g.f.mit(M(h.x, hy, h.z, h.a), () => baueFern(g.f, A, h.art)); while (g.b.length < g.f.s.length) g.b.push(190); }   // 190: a block that is never "near" (Vector4 starts with w = 1, so 191 hid them)
+    for (const h of umland()) { const hy = strassenHoehe(Math.max(h.x, -430), h.z); const A = ARTEN[h.art], k = 'um' + Math.floor(h.x / 400) + ',' + Math.floor(h.z / 400), g = fern.get(k) || fern.set(k, { f: new Form(), b: [] }).get(k); g.f.mit(M(h.x, hy, h.z, h.a, 1, h.t), () => baueFern(g.f, A, h.art)); if (h.tank) g.f.mit(M(h.x, hy + A.h * h.t, h.z, h.a), () => tank(g.f, h.tank, 0, -5, 0.75)); while (g.b.length < g.f.s.length) g.b.push(190); }   // 190: a block that is never "near" (Vector4 starts with w = 1, so 191 hid them)
+    ORTE.forEach((o, i) => { const x = o[1], z = o[2], k = 'um' + Math.floor(x / 400) + ',' + Math.floor(z / 400), g = fern.get(k) || fern.set(k, { f: new Form(), b: [] }).get(k); umlandOrt(g.f, o, strassenHoehe(Math.max(x, -430), z), i); while (g.b.length < g.f.s.length) g.b.push(190); });
     for (const g of fern.values()) { const geo = g.f.geometrie(); geo.setAttribute('aBlock', new THREE.Float32BufferAttribute(g.b, 1)); const fest = new Uint8Array(geo.attributes.position.count); for (const [a, b] of g.f.halte || []) for (let i = a; i < b; i++) fest[g.f.i[i]] = 1; geo.setAttribute('aFest', new THREE.BufferAttribute(fest, 1)); for (const teil of zerlege(geo, 150)) { const h = sortiere(teil); teil.deleteAttribute('aFest'); const me = new THREE.Mesh(teil, fs); me.name = 'st_fern'; me.matrixAutoUpdate = false; welt.add(me); this.fernteile.push({ geo: teil, h }); } }
     // buildings of their own shape, one mesh for each block; walls and stairs of the terraces
     this.eigen = []; for (const b of new Set(P.eigen.map((e) => e.block))) { const L = P.eigen.filter((e) => e.block === b), g = new Form(); for (const e of L) eigenNah(g, e); const geo = g.geometrie(), h = sortiere(geo), me = new THREE.Mesh(geo, stoff); me.name = 'st_eigen'; me.castShadow = me.receiveShadow = true; me.matrixAutoUpdate = false; me.visible = false; welt.add(me); this.eigen.push({ b, me, h }); }

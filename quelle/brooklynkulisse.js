@@ -45,9 +45,11 @@ export function kulisse(gross = false) {
     for (let k = 0; k < n; k++) { const s = b * (0.98 - k * 0.14), l = 30 - k * 7; heil.k(x - s / 2, x + s / 2, h + k * 24 - k * k * 3, h + (k + 1) * 24 - (k + 1) * (k + 1) * 3, z - s / 2, z + s / 2, c, 2, 'u'); riss.in(x + (r() - 0.35) * 22, y, z + (r() - 0.5) * 16, r() * 0.9, (g) => { g.k(-s / 2, s / 2, 0, l, -s / 2, s / 2, c, 5); }); for (let i = 0; i < 5; i++) { const e = 1.4 + r() * 3.6, px = x + (r() - 0.5) * b * 1.9, py = y - luft * 0.4 + r() * luft * 0.8, pz = z + (r() - 0.5) * b; pyramide(px, pz, e, py, py + e * 1.2, c, 1, 0, riss); pyramide(px, pz, e, py, py - e * 0.8, c, 1, 0, riss); } y += l + luft * (0.5 + k * 0.25); }
   }
   // bridge
-  const br = F('#8d8580'), A = gross ? [300, -150] : [150, -330], B2 = gross ? [720, -230] : [560, -430], L = Math.hypot(B2[0] - A[0], B2[1] - A[1]); f.in(A[0], 0, A[1], Math.atan2(-(B2[1] - A[1]), B2[0] - A[0]), () => {
-    f.k(-160, L + 160, 26, 30, -6, 6, br, 1); for (const x of [90, L - 90]) { for (const z of [-7, 7]) f.k(x - 4, x + 4, -6, 84, z - 2.5, z + 2.5, br, 1); f.k(x - 4.6, x + 4.6, 76, 86, -10, 10, br, 1); f.k(x - 4, x + 4, 44, 50, -7, 7, br, 1); }
-    const seil = (x0, y0, x1, y1, tief) => { let v = null; for (let i = 0; i <= 20; i++) { const u = i / 20, p = [x0 + (x1 - x0) * u, y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * tief]; for (const z of [-7, 7]) { if (v) f.stab([v[0], v[1], z], [p[0], p[1], z], 0.9, br, 1); f.k(p[0] - 0.22, p[0] + 0.22, 28, p[1], z - 0.2, z + 0.2, br, 1, 'uo'); } v = p; } };
+  const br = F('#ffffff'), stein = F('#fff2e4'), stahl = F('#8fd0cc'), A = gross ? [300, -150] : [150, -330], B2 = gross ? [720, -230] : [560, -430], L = Math.hypot(B2[0] - A[0], B2[1] - A[1]); f.in(A[0], 0, A[1], Math.atan2(-(B2[1] - A[1]), B2[0] - A[0]), () => {
+    // three tones: brick towers with pale caps, teal steel, a lit edge along the deck
+    f.k(-160, L + 160, 26, 30, -6, 6, stahl, 6); for (const z of [-6.3, 6.3]) f.k(-160, L + 160, 30, 30.7, z - 0.3, z + 0.3, F('#ffd9a0', 1.3), 1, 'u');
+    for (const x of [90, L - 90]) { for (const z of [-7, 7]) { f.k(x - 4, x + 4, -6, 84, z - 2.5, z + 2.5, stein, 6); f.k(x - 4.4, x + 4.4, 84, 87, z - 2.9, z + 2.9, F('#ffe4bc', 1.3), 1, 'u'); } f.k(x - 4.6, x + 4.6, 76, 83, -10, 10, stein, 6); f.k(x - 4, x + 4, 44, 50, -7, 7, stein, 6); }
+    const seil = (x0, y0, x1, y1, tief) => { let v = null; for (let i = 0; i <= 20; i++) { const u = i / 20, p = [x0 + (x1 - x0) * u, y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * tief]; for (const z of [-7, 7]) { if (v) f.stab([v[0], v[1], z], [p[0], p[1], z], 0.9, stahl, 6); f.k(p[0] - 0.22, p[0] + 0.22, 28, p[1], z - 0.2, z + 0.2, stahl, 6, 'uo'); } v = p; } };
     seil(90, 84, L - 90, 84, 50); seil(-130, 32, 90, 84, 14); seil(L - 90, 84, L + 130, 32, 14);
   });
   const m = new THREE.ShaderMaterial({ vertexColors: true, uniforms: { uLicht: { value: new THREE.Color(1, 1, 1) } },
@@ -55,18 +57,18 @@ export function kulisse(gross = false) {
     fragmentShader: `uniform vec3 uLicht; flat varying float vS; varying vec3 vP, vN, vC; float hz( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * .1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
       void main() { vec3 n = normalize( vN ); int s = int( vS + 0.5 ); float l = smoothstep( 0.3, 0.5, dot( n, normalize( vec3( 0.9, 0.42, 0.2 ) ) ) ), fern = smoothstep( 420.0, 1300.0, length( vP.xz ) ), u = abs( n.x ) > abs( n.z ) ? vP.z : vP.x, wand = step( abs( n.y ), 0.5 );
         // shade and sunlit side per depth: dark blue, blue, lavender
-        vec3 sch = s == 0 ? vec3( 0.075, 0.095, 0.24 ) : s == 3 ? vec3( 0.44, 0.4, 0.76 ) : s == 4 ? vec3( 0.12, 0.26, 0.56 ) : s == 1 ? mix( vec3( 0.13, 0.13, 0.3 ), vec3( 0.42, 0.42, 0.78 ), fern ) : vec3( 0.17, 0.25, 0.56 ),
-             li = s == 0 ? vec3( 0.86, 0.36, 0.17 ) : s == 3 ? vec3( 0.86, 0.6, 0.66 ) : s == 4 ? vec3( 0.95, 0.72, 0.5 ) : s == 1 ? vec3( 0.9, 0.55, 0.36 ) : vec3( 0.95, 0.56, 0.36 );
+        vec3 sch = s == 0 ? vec3( 0.06, 0.09, 0.2 ) : s == 6 ? vec3( 0.075, 0.12, 0.19 ) : s == 3 ? vec3( 0.3, 0.42, 0.7 ) : s == 4 ? vec3( 0.12, 0.26, 0.56 ) : s == 1 ? mix( vec3( 0.13, 0.13, 0.3 ), vec3( 0.42, 0.42, 0.78 ), fern ) : vec3( 0.17, 0.25, 0.56 ),
+             li = s == 0 ? vec3( 0.86, 0.36, 0.17 ) : s == 6 ? vec3( 0.55, 0.22, 0.13 ) : s == 3 ? vec3( 0.66, 0.58, 0.72 ) : s == 4 ? vec3( 0.95, 0.72, 0.5 ) : s == 1 ? vec3( 0.9, 0.55, 0.36 ) : vec3( 0.95, 0.56, 0.36 );
         vec3 c = mix( sch, li, l ) * vC; c *= mix( 0.86, 1.12, smoothstep( 0.0, 160.0, vP.y ) );
-        if ( wand > 0.5 && s != 1 && s != 3 ) {
+        if ( wand > 0.5 && s != 1 && s != 3 && s != 6 ) {
           vec2 g = s == 0 ? vec2( 3.1, 4.2 ) : s == 4 ? vec2( 5.6, 8.0 ) : vec2( 5.2, 7.2 ), q = vec2( u, vP.y ) / g, f = fract( q ); float h = hz( floor( q ) ), fe = step( 0.28, f.x ) * step( 0.3, f.y );
           if ( s == 4 ) c = mix( c * 0.8, c * ( 0.94 + 0.2 * h ), step( 0.1, f.y ) ) + vec3( 0.36, 0.2, 0.1 ) * smoothstep( 0.35, 0.5, sin( u * 0.09 + vP.y * 0.03 ) * 0.5 + 0.1 ) * l;
           else c = mix( c * 1.06, c * ( 0.6 + 0.34 * h ), fe );
           if ( h > ( s == 0 ? 0.9 : 0.94 ) ) c = mix( c, vec3( 1.1, 0.66, 0.28 ), fe * ( s == 0 ? 0.9 : 0.55 ) );                 // lit rooms
           if ( l > 0.5 && hz( floor( q * vec2( 0.34, 0.12 ) ) + 5.0 ) > 0.78 ) c = mix( c, vec3( 1.25, 0.86, 0.45 ), fe * 0.6 );   // the sun in the glass
         } else if ( s == 3 ) c *= 0.97 + 0.06 * step( 0.5, fract( vP.y / 26.0 ) );
-        // haze: violet-pink over the water, thicker with distance
-        c = mix( c, vec3( 0.72, 0.58, 0.82 ), ( 0.04 + 0.42 * fern ) * ( 0.34 + 0.66 * exp( -max( vP.y, 0.0 ) / 60.0 ) ) );
+        // haze: cool blue over the water, thicker with distance
+        c = mix( c, vec3( 0.4, 0.55, 0.83 ), ( 0.03 + 0.44 * fern ) * ( 0.34 + 0.66 * exp( -max( vP.y, 0.0 ) / 60.0 ) ) );
         gl_FragColor = vec4( c * uLicht, 1.0 );
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

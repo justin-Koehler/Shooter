@@ -6,6 +6,7 @@ import { scheibe, WARE as WARE_L } from './brooklynzimmer.js';
 import { H0, HS, BODEGA, cafe } from './brooklynplan.js';
 import { DACH } from './brooklynoben.js';
 import { fensterEigen } from './bruchplan.js';
+import { wahl } from './farben.js';
 import { ZUSTAND, ZU, TIEFE, oeffnungen, nische } from './brooklynauslage.js';
 
 const STEIN = '#ecd0b4', EISEN = '#23262b';
@@ -20,7 +21,7 @@ export const LADEN = {   // awning colours (null: none), paint of the shop front
 
 export function fenster(f, l, o, r) {
   const [x0, x1, y0, y1] = l, t = 0.34, rf = F(o.rahmen), m = (x0 + x1) / 2, my = (y0 + y1) / 2 + 0.05;
-  f.laibung(l, t, F(o.farbe, 0.8), S.ziegel);
+  f.laibung(l, t, F(o.farbe, wahl(0.64, 0.8)), S.ziegel);   // contact shade painted into the reveal
   scheibe(f, [x0, y0, -t], [x1, y0, -t], [x1, y1, -t], [x0, y1, -t], x1 - x0);
   const b = 0.14, z0 = -t, z1 = -t + 0.13;
   f.k(x0, x0 + b, y0, y1, z0, z1, rf, S.lack, 'hlou'); f.k(x1 - b, x1, y0, y1, z0, z1, rf, S.lack, 'hrou'); f.k(x0, x1, y1 - b, y1, z0, z1, rf, S.lack, 'hlro'); f.k(x0, x1, y0, y0 + b, z0, z1, rf, S.lack, 'hlru');
@@ -204,7 +205,7 @@ export function baueHaus(f, h, glas, schilder) {
   const g = stockwerke(f, h.w, o, r);
   f.k(-0.01, h.w + 0.01, H0 - 0.02, H0 + 0.2, 0, 0.1, F(STEIN), S.stein, 'h', 0.03);
   for (const x of [0, h.w - 0.4]) for (let y = H0 + 0.3, i = 0; y < top - 0.9; y += 0.42, i++) { const b = i % 2 ? 0.62 : 0.4; f.k(x ? h.w - b : 0, x ? h.w : b, y, y + 0.38, 0, 0.07, F(o.farbe, 1.18), S.putz, 'h', 0.03); }
-  gesims(f, h.w, top, o, true, true);
+  if (!h.ohneSims) gesims(f, h.w, top, o, true, true);
   if (h.treppe) for (let i = 0; i < 1; i++) { const m = h.treppe === 1 ? 1 : Math.floor(g.n / 2); feuertreppe(f, (m - 0.0) * g.breit + 0.1 - g.breit * 0.0, Math.min(g.breit * 1.55, h.w - m * g.breit - 0.2), o); }
   const oo = { ...o, erker: 0, extra: false, auf: false, familie: 0, sturz: 1 };
   const seite = (x, z, a, w, zeigt) => f.in(x, 0, z, a, () => { f.wand(w, 0, H0, [], F(o.farbe, 0.92), S.ziegel); if (zeigt) stockwerke(f, w, oo, r, 0.75); else f.wand(w, H0, top, [], F(o.farbe, 0.92), S.ziegel); });

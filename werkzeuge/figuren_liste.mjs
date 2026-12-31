@@ -6,7 +6,9 @@ import { OFFEN_MISSIONEN } from '../quelle/offenmissionen.js';
 import { EINSAETZE, FAHNDUNG, RUIZ, METRO } from '../quelle/offenplan.js';
 import { finisherSpruch } from '../quelle/finisher.js';
 import { DURCHSAGEN } from '../quelle/stadt_propaganda.js';
+import { ZEILEN as RETTUNG } from '../quelle/rettung.js';
 import { stimmKey } from '../quelle/stimme.js';
+import { WACHE_ZEILEN } from '../quelle/erste_wache.js';
 
 // lines the code says itself (offenspiel.js, offenleben.js, main.js) – keep in step with the code
 export const FEST = [
@@ -27,7 +29,7 @@ export function figurenZeilen() {
     for (const v of Object.values(o)) geh(v);
   };
   geh([MISSION01, LOCKDOWN, OFFEN_MISSIONEN]);
-  for (const [wer, text] of FEST) dazu(wer, text);
+  for (const [wer, text] of [...FEST, ...RETTUNG, ...WACHE_ZEILEN]) dazu(wer, text);
   for (const t of DURCHSAGEN) dazu('aegis', t);
   for (const e of EINSAETZE) dazu('zentrale', e.text);
   for (const e of FAHNDUNG) dazu('ruiz', e.text);

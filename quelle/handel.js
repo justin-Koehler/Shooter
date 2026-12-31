@@ -33,6 +33,9 @@ export class Handel {
     // on the phone the bag has its own button
     if (o.d.handy && !document.getElementById('of-beutel')) { const b = document.createElement('button'); b.id = 'of-beutel'; b.innerHTML = '<b>BAG</b>'; document.getElementById('hud').append(b); b.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); o.d.eingabe._druck('beutel'); }, { passive: false }); }
   }
+  // traders and the underworld have their own opinion (ansehen.js)
+  preis(id) { return Math.round(WARE[id].preis * (this.o.ansehen?.preisfaktor() ?? 1)); }
+  beute(b, n) { return Math.round(n * BEUTE[b].preis * (this.o.ansehen?.beutefaktor() ?? 1)); }
   sichere() { this.o.d.merk.setz(SPEICHER, JSON.stringify(this.s)); }
   get ruhe() { return !(this.o.kampfUhr > 0) && !this.o.alarm?.stufe; }
   schritt(dt) { if (this.rest > 0 && (this.rest -= dt) <= 0) this.tempoF = 1; this._bank(dt); }
@@ -56,7 +59,9 @@ export class Handel {
   }
   oeffne(seite) {
     if (this.o.d.lauf.tot || this.o.wechsel?.an) return;
-    this.o._halt(true); this.seite = seite; this.zeige();
+    this.o._halt(true); this.seite = seite;
+    if (this.o.ansehen?.begruesst(seite)) { this.s.tasche.kaffee = (this.s.tasche.kaffee || 0) + 1; this.sichere(); this.o.d.anzeige.rede('Nora', 'Coffee is on me today.', 3); }
+    this.zeige();
   }
   zeige() {
     const s = this.s, id = this.seite, geld = `Cash ${c(s.bar)} · Account ${c(s.konto)}`;
@@ -64,12 +69,12 @@ export class Handel {
     if (LAEDEN[id]) {
       const L = WAREN.filter((w) => w.laden === id).map((w) => {
         const hat = w.wirkung.kosmetik && s.besitz[w.id], n = s.tasche[w.id] || s.besitz[w.id];
-        return knopf('g-kauf', w.id, `${w.name} · ${c(w.preis)}`, `${MARKEN[w.marke].name} · ${w.text}${hat ? ' · yours' : n ? ` · you have ${n}` : ''}`, hat || s.bar + s.konto < w.preis);
+        return knopf('g-kauf', w.id, `${w.name} · ${c(this.preis(w.id))}`, `${MARKEN[w.marke].name} · ${w.text}${hat ? ' · yours' : n ? ` · you have ${n}` : ''}`, hat || s.bar + s.konto < this.preis(w.id));
       });
       const h = Math.ceil(L.length / (id === 'restwert' ? 2 : 3));
       for (let i = 0; i < L.length; i += h) innen += spalte(i ? '&nbsp;' : 'Buy', L.slice(i, i + h).join(''));
       if (id === 'restwert') {
-        const B = Object.entries(s.beute).map(([b, n]) => knopf('g-weg', b, `${BEUTE[b].name} × ${n}`, `Sell for ${c(n * BEUTE[b].preis)}`));
+        const B = Object.entries(s.beute).map(([b, n]) => knopf('g-weg', b, `${BEUTE[b].name} × ${n}`, `Sell for ${c(this.beute(b, n))}`));
         innen = spalte('Sell', B.join('') || '<p>Nothing to sell. Beaten AEGIS machines sometimes leave parts behind.</p>') + innen;
       }
       innen = (this.o.auftraege?.spalte(id) || '') + innen;
@@ -80,7 +85,7 @@ export class Handel {
     } else {
       titel = 'Your bag';
       const T = Object.entries(s.tasche).map(([i, n]) => knopf('g-nimm', i, `${WARE[i].name} × ${n}`, WARE[i].wirkung.nurRuhe && !this.ruhe ? 'Not in the middle of a fight' : WARE[i].text, WARE[i].wirkung.nurRuhe && !this.ruhe));
-      const B = Object.entries(s.beute).map(([b, n]) => `<p>${BEUTE[b].name} × ${n} · RESTWERT pays ${c(n * BEUTE[b].preis)}</p>`);
+      const B = Object.entries(s.beute).map(([b, n]) => `<p>${BEUTE[b].name} × ${n} · RESTWERT pays ${c(this.beute(b, n))}</p>`);
       const H = Object.entries(s.besitz).map(([i, n]) => `<p>${WARE[i]?.name || WOHNUNGEN[i]?.name || i}${n > 1 && !WOHNUNGEN[i] ? ` × ${n}` : ''}</p>`);
       innen = spalte('Food and drink', T.join('') || '<p>Empty. Nora has something.</p>') + spalte('Loot', B.join('') || '<p>No loot.</p>') + spalte('Yours', H.join('') || '<p>Nothing yet.</p>');
     }
@@ -91,8 +96,8 @@ export class Handel {
   // a click on one of the pages
   wahl(a, w) {
     const s = this.s, d = this.o.d;
-    if (a === 'g-kauf') { if (kaufe(s, w) === 'ok') { d.klang.sammeln(); d.spiel?.bus.sende('ITEM_PURCHASED', { ort: d.spieler?.k, daten: { ware: w } }); } }
-    else if (a === 'g-weg') { if (verkaufe(s, w)) d.klang.sammeln(); }
+    if (a === 'g-kauf') { if (kaufe(s, w, this.preis(w)) === 'ok') { d.klang.sammeln(); d.spiel?.bus.sende('ITEM_PURCHASED', { ort: d.spieler?.k, daten: { ware: w } }); } }
+    else if (a === 'g-weg') { if (verkaufe(s, w, this.o.ansehen?.beutefaktor())) d.klang.sammeln(); }
     else if (a === 'g-bank') bank(s, +w);
     else if (a === 'g-nimm') this.nimm(w);
     else if (a === 'g-job') { this.o.auftraege.wahl(w); if (w.startsWith('nimm')) return; }
@@ -106,7 +111,7 @@ export class Handel {
     this.o.toene.kaffee();
   }
   // money for legal work; the amount shows after whatever the game says first
-  lohn(n, spaeter = 3) { if (!belohne(this.s, n)) return; this.sichere(); this.o._spaeter(spaeter, () => { this.o.d.anzeige.hinweis(this.o.d.handy ? `+${c(n)}` : `+${c(n)} · I: your bag`, 2.6); this.o.d.klang.sammeln(); }); }
+  lohn(n, spaeter = 3) { if (!belohne(this.s, n)) return; this.sichere(); this.o._spaeter(spaeter, () => { this.o.d.anzeige.hinweis(this.o.d.handy ? `+${c(n)}` : `+${c(n)} · J: phone · I: bag`, 2.6); this.o.d.klang.sammeln(); }); }
   abschuss(g) {
     const id = fundBeiRoboter(Math.random(), !!g.boss); if (!id) return;
     finde(this.s, id); this.sichere(); this.o.d.anzeige.hinweis(`Loot: ${BEUTE[id].name}`, 1.6);

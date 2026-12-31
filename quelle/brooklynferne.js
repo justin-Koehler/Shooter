@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { beimBlick, blickNeu } from './sicht.js';
 
-export const FEIN = { hoch: 0.0009, mittel: 0.0024, niedrig: 0.0045, kartoffel: 0.0065 }, BODEN = { hoch: 0, mittel: 0.012, niedrig: 0.021, kartoffel: 0.03 };   // smallest height drawn: per metre of distance, and at least
+export const FEIN = { hoch: 0.0009, mittel: 0.003, niedrig: 0.0045, kartoffel: 0.0065 }, BODEN = { hoch: 0, mittel: 0.012, niedrig: 0.021, kartoffel: 0.03 };   // smallest height drawn: per metre of distance, and at least
 
 export function sortiere(g) {
   const fest = g.attributes.aFest?.array, p = g.attributes.position.array, I = g.index.array, n = I.length / 3, h = new Float32Array(n), folge = new Uint32Array(n);

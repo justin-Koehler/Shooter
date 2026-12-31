@@ -7,6 +7,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { COMIC, comicAus } from './comic.js';
+import { ALT, v3 } from './farben.js';
 import { blickSchritt } from './sicht.js';
 import { STUFEN, pixelVerhaeltnis } from './stufen.js';
 
@@ -40,12 +41,14 @@ const SCHLIFF = {
       }
       // Stimmung (doku/stil.md): Schatten blauviolett und offen, Lichter golden, klare satte Farben
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-      vec3 ton = mix(vec3(0.99, 0.99, 1.04), vec3(1.05, 1.01, 0.94), smoothstep(0.1, 0.7, l));
+      // split grade: petrol shadows, calm mids, amber lights
+      vec3 ton = mix(mix(${v3([0.95, 1.01, 1.035], [0.99, 0.99, 1.04])}, ${v3([1.015, 1.0, 0.975], [1.02, 1.0, 0.99])}, smoothstep(0.05, 0.35, l)), ${v3([1.045, 1.01, 0.94], [1.05, 1.01, 0.94])}, smoothstep(0.35, 0.75, l));
       vec3 g = c * mix(vec3(1.0), ton, uStimmung);
-      g += vec3(0.012, 0.014, 0.034) * uStimmung * (1.0 - smoothstep(0.0, 0.25, l));   // open shadows, never black
+      g += ${v3([0.008, 0.017, 0.027], [0.012, 0.014, 0.034])} * uStimmung * (1.0 - smoothstep(0.0, 0.25, l));   // open shadows, never black
       float satt = max(g.r, max(g.g, g.b)); satt = (satt - min(g.r, min(g.g, g.b))) / max(satt, 0.001);
       g = mix(vec3(dot(g, vec3(0.2126, 0.7152, 0.0722))), g, 1.0 + uStimmung * smoothstep(0.03, 0.3, l) * (0.26 - 0.4 * satt));   // vibrance: pale colours gain, a red that is already red does not
       float winkel = atan(q.y, q.x), weit = length(q);
+      ${ALT ? '' : 'g = mix(g, 0.84 + 0.16 * (1.0 - exp(-(g - 0.84) / 0.16)), step(0.84, g));   // soft shoulder: bright walls keep their drawing'}
       // speed lines: cream strokes from the rim, redrawn twelve times a second like an animation on twos
       if (uTempo > 0.01) {
         float takt = floor(uZeit * 12.0), feld = floor(winkel * 28.0), z1 = zufall(vec2(feld, takt)), mitte = abs(fract(winkel * 28.0) - 0.5);
@@ -136,8 +139,8 @@ const STRAHLEN = {
           c = max(c + clamp(c - um * 0.25, -0.12, 0.12) * 0.45 * smoothstep(14.0, 8.0, z) * uFerne, 0.0);
         } else if (z < uNahFern.y * 0.98) {
           float l = dot(c, vec3(0.2126, 0.7152, 0.0722)), a = smoothstep(38.0, 125.0, z), b = smoothstep(115.0, 380.0, z);
-          vec3 luft = mix(vec3(0.42, 0.43, 0.78), vec3(0.33, 0.4, 0.86), b);
-          c = mix(c, mix(vec3(l), c, 0.75) * vec3(0.94, 0.95, 1.1), a * figur * uFerne);
+          vec3 luft = mix(${v3([0.4, 0.5, 0.7], [0.42, 0.43, 0.78])}, ${v3([0.3, 0.45, 0.72], [0.33, 0.4, 0.86])}, b);
+          c = mix(c, mix(vec3(l), c, 0.75) * ${v3([0.94, 0.98, 1.06], [0.94, 0.95, 1.1])}, a * figur * uFerne);
           c = mix(c, luft, (0.2 * a + 0.4 * b) * figur * uFerne);
         }
       }
@@ -245,7 +248,7 @@ export class Bild {
         const ao = new TiefenAO(scene, kamera, w, h, { depthTexture: ziel.depthTexture });
         ao.haupt = haupt; ao.anteil = s.verdeckung;
         // shade in corners is blue-violet, never grey or black, and a little firmer than measured (Justin, 30 Dec, 14:29, section 2.2)
-        ao.blendMaterial.fragmentShader = 'uniform float intensity; uniform sampler2D tDiffuse; varying vec2 vUv; void main() { float a = texture2D( tDiffuse, vUv ).r; a = mix( 1.0, a, intensity ); a = a * a * ( 1.35 - 0.35 * a ); gl_FragColor = vec4( mix( vec3( 0.3, 0.23, 0.52 ), vec3( 1.0 ), a ), 1.0 ); }';
+        ao.blendMaterial.fragmentShader = `uniform float intensity; uniform sampler2D tDiffuse; varying vec2 vUv; void main() { float a = texture2D( tDiffuse, vUv ).r; a = mix( 1.0, a, intensity ); a = a * a * ( 1.35 - 0.35 * a ); gl_FragColor = vec4( mix( ${v3([0.22, 0.3, 0.42], [0.3, 0.23, 0.52])}, vec3( 1.0 ), a ), 1.0 ); }`;
         ao.updateGtaoMaterial({ radius: 1.3, distanceExponent: 1.3, thickness: 1.4, scale: 1.2, samples: 8 });   // 12 -> 8: same look after the denoiser, far less work
         ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 8 });
         this.ao = ao;

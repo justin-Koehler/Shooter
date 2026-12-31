@@ -12,6 +12,9 @@ Der Stil heißt „Painted Fracture“: eine gemalt wirkende 3D-Comicwelt. Diese
 
 Bilder dazu: [Referenzordner](../../references/README.md).
 
+## Farbdramaturgie (Justin, 31.12., [Wortlaut](../vorgaben/visual-master-overhaul.md))
+Bernsteinsonne, petrolfarbene Schatten, warmer Backstein, Gold ist die Farbe des Risses. Warme Materialien bleiben im Schatten warm, kühle werden petrol. Die Töne stehen im Code (`quelle/farben.js` und die `v3(neu, alt)`-Stellen in den Shadern); `?farben=alt` zeigt den Stand davor.
+
 ## Regeln
 1. Keine durchgehenden und keine schwarzen Konturen. Ihre Farbe kommt aus dem Material, Richtung Dunkelblau oder Dunkelviolett. An Architektur unter 0,75 px.
 2. Schatten sind farbig (blauviolett), nie grau. Farben im Licht wählen, Schatten nicht selbst einmalen.
