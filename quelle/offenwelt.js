@@ -1,5 +1,6 @@
 // The rules of the open world without any picture: what is open, what is done, how angry AEGIS is, how much a quarter trusts you.
 // offenspiel.js connects them to the game; tests/offenwelt.test.mjs plays them without it.
+import { Suche } from './fahndung.js';
 import { HAUPT, NEBEN, EINSAETZE, LAEUFE, SICHER, SEITEN, VIERTEL_OFFEN, ALARM, VERTRAUEN } from './offenplan.js';
 
 const klemm = (x, a, b) => Math.max(a, Math.min(b, x)), weg = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -83,17 +84,29 @@ export const vertrauenStufe = (n) => VERTRAUEN.reduce((a, s, i) => (n >= s.ab ? 
 
 // How badly AEGIS wants you: heat 0–100 and the five levels.
 export class Alarm {
-  constructor() { this.hitze = 0; this.stufe = 0; this.ruhig = 0; this.uhr = 0; }
+  constructor() { this.suche = new Suche(); this.neu(); }
   tat(n) { this.hitze = klemm(this.hitze + n, 0, 100); this.ruhig = 0; }
-  neu() { this.hitze = 0; this.stufe = 0; this.ruhig = 0; this.uhr = 0; }
-  // o: { gesehen: an AEGIS unit sees you, sicher: in a safe place, unten: below ground or up on a roof } → events { typ: 'stufe'|'trupp' }
+  neu() { this.hitze = 0; this.stufe = 0; this.ruhig = 0; this.uhr = 0; this.gesehen = false; this.kuehlt = false; this.suche.neu(); }
+  // the states of section 4, read from level and contact
+  get zustand() {
+    if (!this.stufe) return this.hitze > 0 ? 'COOLDOWN' : 'IDLE';
+    if (!this.gesehen && this.stufe === 1) return 'INVESTIGATING';
+    if (!this.gesehen) return this.kuehlt ? 'COOLDOWN' : 'SEARCHING';
+    return ['SUSPICIOUS', 'PURSUIT', 'CONTAINMENT', 'LOCKDOWN', 'LOCKDOWN'][this.stufe - 1];
+  }
+  // something looked odd nearby: up to Suspicion, never beyond it
+  verdacht() { this.hitze = Math.max(this.hitze, ALARM[1].ab + 4); this.ruhig = 0; }
+  // o: { gesehen: an AEGIS unit sees you, sicher: in a safe place, unten: below ground or up on a roof, held: { x, y, z } } → events { typ: 'stufe'|'trupp' }
   schritt(dt, o) {
-    const aus = [];
+    const aus = [], A = ALARM[this.stufe], S = this.suche;
+    this.gesehen = !!o.gesehen; this.kuehlt = false; S.schritt(dt); if (o.gesehen && o.held) S.gesehen(o.held);
     if (o.sicher) this.hitze = Math.max(0, this.hitze - 40 * dt);
     else if (o.gesehen) { this.ruhig = 0; if (this.stufe) this.hitze = klemm(this.hitze + 0.35 * dt, 0, 100); }
-    else if ((this.ruhig += dt) > 6) this.hitze = Math.max(0, this.hitze - (o.unten ? 4.5 : 2.2) * dt);
+    // out of sight it cools only once you have left the search circle or they have searched long enough
+    else if ((this.ruhig += dt) > 6 && (this.ruhig > (A.suche || 0) || (o.held && S.entkommen(o.held, A.radius || 0)))) { this.kuehlt = true; this.hitze = Math.max(0, this.hitze - (o.unten ? 4.5 : 2.2) * dt); }
     const s = ALARM.reduce((a, q, i) => (this.hitze >= q.ab - (i <= this.stufe ? 6 : 0) && (i === 0 || this.hitze > 0) ? i : a), 0);
     if (s !== this.stufe) { aus.push({ typ: 'stufe', stufe: s, hoch: s > this.stufe }); if (s > this.stufe) this.uhr = Math.min(this.uhr, 4); this.stufe = s; }
+    if (this.stufe && !S.letzte && o.held) S.melde(o.held);   // nobody saw it and no report says where
     // hidden long enough: nobody new comes
     if (this.stufe && this.ruhig < 10 && (this.uhr -= dt) <= 0) { this.uhr = ALARM[this.stufe].takt; aus.push({ typ: 'trupp', arten: ALARM[this.stufe].trupp }); }
     return aus;

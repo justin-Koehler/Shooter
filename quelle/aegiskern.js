@@ -58,7 +58,7 @@ export function wahrnehmen(S, g, dt, sp, weit) {
   if (g.sichtUhr <= 0 && (S.blicke > 0 || g.sichtUhr < -0.25 || !g.gesehen)) {   // a few rays per tick for all of them together, far ones look less often
     g.sichtUhr = (weit > 50 ? 0.7 : weit > 25 ? 0.35 : 0.2) + S.r() * 0.12; if (weit < g.a.reichweite + 15) S.blicke--;
     const vorher = g.sieht;
-    g.sieht = weit < g.a.reichweite + 15 && S.raum.sicht(g.k.x, g.k.y + g.a.h * 0.85, g.k.z, sp.x, sp.y + sp.h * 0.7, sp.z);
+    g.sieht = !sp.such && weit < g.a.reichweite + 15 && S.raum.sicht(g.k.x, g.k.y + g.a.h * 0.85, g.k.z, sp.x, sp.y + sp.h * 0.7, sp.z);
     if (g.sieht && !vorher && (!g.gesehen || g.blind >= GEFUEHL.vorbeiPause)) { g.vorbei = true; if (!g.gesehen) S.e.push({ typ: 'spricht', g }); }
     if (g.sieht) { g.blind = 0; if (!g.gesehen) g.erstmals = true; g.gesehen = true; }
   }
