@@ -63,8 +63,9 @@ export class OffeneWelt {
   verlasse() { this.s.aktiv = null; this.s.sicher = null; }
   // mission done → { neu: missions that are open now, vertrauen }
   beende(id) {
-    const vor = new Set(HAUPT.concat(NEBEN).filter((m) => this.zustand(m) !== 'gesperrt').map((m) => m.id)), erst = !this.fertig(id);
-    this.s.fertig[id] = (this.s.fertig[id] || 0) + 1; this.verlasse();
+    // erst: pay and trust once per saved game, also when leaving the catastrophe resets `fertig` (offenspiel.js abbrechen)
+    const vor = new Set(HAUPT.concat(NEBEN).filter((m) => this.zustand(m) !== 'gesperrt').map((m) => m.id)), erst = !this.fertig(id) && !this.s.gesagt['erst_' + id];
+    this.s.gesagt['erst_' + id] = 1; this.s.fertig[id] = (this.s.fertig[id] || 0) + 1; this.verlasse();
     const neu = HAUPT.concat(NEBEN).filter((m) => !vor.has(m.id) && this.zustand(m) !== 'gesperrt'), m = MISSION[id];
     return { erst, neu, vertrauen: erst && m && m.v && VIERTEL_OFFEN.includes(m.v) ? this.vertraue(m.v, m.art === 'haupt' ? 12 : 18) : null };
   }

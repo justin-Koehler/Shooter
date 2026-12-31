@@ -24,7 +24,18 @@ vec3 reviersLicht( vec3 p ) { vec3 warm = vec3( 0.62, 0.47, 0.32 ), kalt = vec3(
     else c = warm * 0.72 + 0.24 * ( lichtfleck( p, vec2( 20.5, -54.2 ), 1.8 ) + lichtfleck( p, vec2( 24.3, -54.2 ), 1.8 ) ) * warm; }
   return c; }
 `;
-const RAUMLICHT = REVIERLICHT + 'vec3 raumlicht( vec3 p ) { if ( p.x > -23.7 && p.x < -11.25 && p.z > 48.3 && p.z < 61.7 && p.y < 3.96 ) return vec3( 0.85, 0.66, 0.42 ) * ( 0.5 + 0.12 * p.y ); if ( p.x > 30.4 && p.x < 55.6 && p.z > 44.4 && p.z < 71.6 && p.y < 9.2 ) return vec3( 0.5, 0.43, 0.34 ) * ( 0.45 + 0.05 * p.y ); if ( p.x > 11.35 && p.x < 32.65 && p.z > -66.65 && p.z < -51.35 && p.y < 7.14 ) return reviersLicht( p ); CAFE return vec3( 0.0 ); }\n'.replace('CAFE', () => { const z = (v) => v.toFixed(4); return HAEUSER.filter((q) => q.durch).map((h) => `{ vec2 k = p.xz - vec2( ${z(h.x)}, ${z(h.z)} ); vec2 q = vec2( k.x * ${z(Math.cos(h.a))} - k.y * ${z(Math.sin(h.a))}, k.x * ${z(Math.sin(h.a))} + k.y * ${z(Math.cos(h.a))} ); if ( q.x > 0.3 && q.x < ${z(h.w - 0.3)} && q.y < -0.25 && q.y > ${z(-h.d + 0.3)} && p.y < 3.96 ) return ${h.id === 'musik' ? '( q.x > 8.3 && q.y < -8.6 ? vec3( 0.55, 0.4, 0.62 ) : vec3( 0.82, 0.6, 0.42 ) )' : 'vec3( 0.8, 0.58, 0.34 )'} * ( 0.5 + 0.12 * p.y ); }`).join(' '); });
+// the Meridian Bank: each room its own light (hall warm, staff strip neutral, the manager's amber, deposit boxes cold, the vault dim with the gold lit)
+const BANKLICHT = `float bankDunkel( vec3 p ) { if ( !( p.x > -26.45 && p.x < -11.35 && p.z > -80.65 && p.z < -57.35 && p.y < 8.95 ) ) return 1.0;   // how much of the daylight gets into each room
+  return p.y > 4.55 ? 0.72 : p.z < -73.4 ? ( p.x < -18.6 ? 0.34 : 0.1 ) : p.z < -68.0 ? ( p.x > -16.4 ? 0.42 : 0.6 ) : 0.74; }
+vec3 bankLicht( vec3 p ) { vec3 c;
+  if ( p.y > 4.55 ) c = vec3( 0.5, 0.45, 0.4 ) + vec3( 0.3, 0.26, 0.12 ) * ( lichtfleck( p, vec2( -22.0, -71.0 ), 1.3 ) + lichtfleck( p, vec2( -18.0, -71.0 ), 1.3 ) + lichtfleck( p, vec2( -14.0, -71.0 ), 1.3 ) );
+  else if ( p.z < -73.4 && p.x < -18.6 ) c = vec3( 0.16, 0.28, 0.46 ) + vec3( 0.4, 0.5, 0.6 ) * lichtfleck( p, vec2( -22.4, -76.9 ), 1.4 );
+  else if ( p.z < -73.4 ) c = vec3( 0.06, 0.05, 0.11 ) + vec3( 1.05, 0.7, 0.24 ) * lichtfleck( p, vec2( -15.0, -77.3 ), 1.9 ) + vec3( 0.1, 0.45, 0.45 ) * lichtfleck( p, vec2( -18.6, -76.2 ), 1.1 );
+  else if ( p.z < -68.0 && p.x > -16.4 ) c = vec3( 0.36, 0.22, 0.13 ) + vec3( 0.55, 0.38, 0.18 ) * lichtfleck( p, vec2( -13.4, -71.0 ), 1.6 );
+  else if ( p.z < -68.0 ) c = vec3( 0.47, 0.5, 0.52 );
+  else c = vec3( 0.55, 0.41, 0.27 ) + vec3( 0.36, 0.27, 0.15 ) * ( lichtfleck( p, vec2( -18.9, -60.6 ), 2.8 ) + lichtfleck( p, vec2( -18.9, -64.8 ), 2.8 ) + 0.6 * ( lichtfleck( p, vec2( -21.5, -67.3 ), 1.2 ) + lichtfleck( p, vec2( -14.1, -67.3 ), 1.2 ) ) );
+  return c; }\n`;
+const RAUMLICHT = REVIERLICHT + BANKLICHT + 'vec3 raumlicht( vec3 p ) { if ( p.x > -26.45 && p.x < -11.35 && p.z > -80.65 && p.z < -57.35 && p.y < 8.95 ) return bankLicht( p ); if ( p.x > -23.7 && p.x < -11.25 && p.z > 48.3 && p.z < 61.7 && p.y < 3.96 ) return vec3( 0.85, 0.66, 0.42 ) * ( 0.5 + 0.12 * p.y ); if ( p.x > 30.4 && p.x < 55.6 && p.z > 44.4 && p.z < 71.6 && p.y < 9.2 ) return vec3( 0.5, 0.43, 0.34 ) * ( 0.45 + 0.05 * p.y ); if ( p.x > 11.35 && p.x < 32.65 && p.z > -66.65 && p.z < -51.35 && p.y < 7.14 ) return reviersLicht( p ); CAFE return vec3( 0.0 ); }\n'.replace('CAFE', () => { const z = (v) => v.toFixed(4); return HAEUSER.filter((q) => q.durch).map((h) => `{ vec2 k = p.xz - vec2( ${z(h.x)}, ${z(h.z)} ); vec2 q = vec2( k.x * ${z(Math.cos(h.a))} - k.y * ${z(Math.sin(h.a))}, k.x * ${z(Math.sin(h.a))} + k.y * ${z(Math.cos(h.a))} ); if ( q.x > 0.3 && q.x < ${z(h.w - 0.3)} && q.y < -0.25 && q.y > ${z(-h.d + 0.3)} && p.y < 3.96 ) return ${h.id === 'musik' ? '( q.x > 8.3 && q.y < -8.6 ? vec3( 0.55, 0.4, 0.62 ) : vec3( 0.82, 0.6, 0.42 ) )' : 'vec3( 0.8, 0.58, 0.34 )'} * ( 0.5 + 0.12 * p.y ); }`).join(' '); });
 // light that falls back from the city: the sunlit brick row glows red on pavement and road, the rift lays violet on what faces it
 export const RISS_DIR = { value: new THREE.Vector3(0.117, 0.545, -0.83) };   // goldriss.js: az 172, el 33
 export const STUFE = { value: 1 };   // how strongly the rift works on the city: 0 prologue, 1 normal story, 2 highest escalation
@@ -143,6 +154,7 @@ export function bauStoff() {
         }
         diffuseColor.rgb = stoff == 6 ? vec3( 0.0 ) : c; }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = min( 1.0, RAUH[ stoff ] + rauhPlus );').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = METALL[ stoff ];')
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n{ float bd = bankDunkel( vWP ); reflectedLight.indirectDiffuse *= bd; reflectedLight.directDiffuse *= bd; }')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif ( stoff == 6 ) totalEmissiveRadiance += eigen * ( 0.95 + uFenster ); totalEmissiveRadiance += innenLicht + diffuseColor.rgb * ( raumlicht( vWP ) + malLicht( vWP, normalize( vWN ) ) );');
   };
   m.customProgramCacheKey = () => 'brooklyn_bau';

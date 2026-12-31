@@ -92,7 +92,7 @@ for (const [id, z1, zurueck] of [['buch', 30, 0], ['schmal', 18, 3.4], ['musik',
   h.x -= Math.sin(h.a) * zurueck; h.z -= Math.cos(h.a) * zurueck;
 }
 // the big city round this block (?karte=gross): scenery houses that stand in its streets go
-export function setzeGross() { if (KARTE.gross) return; KARTE.gross = true; for (const h of HAEUSER) if (amKern(h.id)) Object.assign(h, { wohnung: true, tank: false }); for (const id of ['n4', 'k8', 'k9', 'o1', 'o2', 'k4']) HAEUSER.splice(HAEUSER.findIndex((h) => h.id === id), 1); RAD_P.splice(4, 1); ZEITUNG_P.splice(2, 1); for (let i = DINGE_B.length; i--;) { const [, x, z] = DINGE_B[i]; if (x > 11 && x < 41 && z > -51 && z < -46) DINGE_B.splice(i, 1); } }   // o1, o2, k4: the 9th Precinct (stadt_revier.js)
+export function setzeGross() { if (KARTE.gross) return; KARTE.gross = true; for (const h of HAEUSER) if (amKern(h.id)) Object.assign(h, { wohnung: true, tank: false }); for (const id of ['n4', 'k8', 'k9', 'o1', 'o2', 'k4', 'n1', 'k1']) HAEUSER.splice(HAEUSER.findIndex((h) => h.id === id), 1); RAD_P.splice(4, 1); ZEITUNG_P.splice(2, 1); for (let i = DINGE_B.length; i--;) { const [, x, z] = DINGE_B[i]; if (x > 11 && x < 41 && z > -51 && z < -46) DINGE_B.splice(i, 1); } }   // o1, o2, k4: the 9th Precinct (stadt_revier.js), n1, k1: the Meridian Bank (stadt_bank.js)
 const RICHTUNG = { s: 0, o: Math.PI / 2, n: Math.PI, w: -Math.PI / 2 };
 // rotation.y of a house and its box on the ground; local x runs along the front to the right (seen from the street), local +z out
 export function lage(h) {
