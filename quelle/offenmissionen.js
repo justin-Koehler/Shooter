@@ -1,81 +1,18 @@
-// The missions of the first stage of the open world: First Response, Seven Seconds, Lockdown from the plaza on, and one side mission.
+// The missions of the first stage of the open world: First Response (erste_first.js), Seven Seconds (erste_sekunden.js),
+// Lockdown from the plaza on, and one side mission.
 // Pure data for the machine in kampagne.js. Lines after doku/story/drehbuch-erste-zehn-minuten.md and Justin's concept of 30 Dec;
 // the wording is a proposal. Step 'tue': things to do with [F] held (offenwelt.js, Handgriffe): [what, x, z, prompt?].
 import { LOCKDOWN, LOCKDOWN_SPRECHER } from './lockdown.js';
+import { FIRST } from './erste_first.js';
+import { SEKUNDEN, SPRECHER as SEKUNDEN_SPRECHER } from './erste_sekunden.js';
+import { SPRECHER as RETTUNG_SPRECHER } from './rettung.js';
 
 export const OFFEN_SPRECHER = {
   ...LOCKDOWN_SPRECHER,
-  ruiz: { name: 'Captain Ruiz', farbe: '#ff9a5a' }, fahrer: { name: 'Driver', farbe: '#e8dcc0' }, aegis: { name: 'AEGIS broadcast', farbe: '#ff5a4a' }, relief: { name: 'HELIOS Relief', farbe: '#8fd8ff' }, frau: { name: 'Woman', farbe: '#e8dcc0' },
+  ruiz: { name: 'Captain Ruiz', farbe: '#ff9a5a' }, ...RETTUNG_SPRECHER, ...SEKUNDEN_SPRECHER,
   zentrale: { name: 'Dispatch', farbe: '#8fd8ff' }, sal: { name: 'Old Sal', farbe: '#d8c0a0' },
   reyes: { name: 'METRO 9', farbe: '#9fc8ff' },
 };
-const HEIM = [36, 42];   // where the rescued walk to: the forecourt of the station
-
-export const FIRST = {
-  id: 'first', nummer: 1, titel: 'First Response', unter: 'Brooklyn · 17 October 2034 · 08:42', kapitel: 1, stadt: 'brooklyn', start: [40.5, 34], zeit: 'gold', himmel: 'prolog', tipper: 'ruiz',
-  schluss: 'First Response complete', folgt: 'sekunden',
-  schritte: [
-    { typ: 'sicher' },
-    { typ: 'geh', ort: [7, 18], radius: 7, text: 'Run to Fulton Avenue and follow the smoke', taste: { k: ['Shift'], t: 'Slide' }, waffen: 'axt', ereignis: [{ was: 'autobrand', ort: [2.4, 10], dreh: 0.4 }], dabei: [{ wer: 'ruiz', text: 'Engine Nine, car fire on Fulton Avenue. Driver is still inside. Keller, with me.' }, { wer: 'funke', text: 'Coffee was just getting cold enough to drink.' }] },
-    { typ: 'tue', orte: [['feuer', 4.6, 12.6], ['feuer', 0.4, 12.4]], text: 'Put out the flames around the car', tipp: 'Go close to the flames and hold the key until they are out.' },
-    { typ: 'tue', orte: [['tuer', 4.4, 9.4, 'Force the door with the axe']], text: 'The door is jammed: use the axe', ereignis: [{ was: 'autoaus' }] },
-    { typ: 'tue', orte: [['mensch', 4.8, 8.4, 'Pull the driver out']], nach: HEIM, text: 'Get the driver out', dabei: [{ wer: 'fahrer', text: 'My hands. I could not open it. Thank you. Thank you.' }] },
-    { typ: 'sicher' },
-    { typ: 'geh', waffen: 'axt', ort: [23, 30], radius: 6, text: 'Bring the driver back to the station', dabei: [
-      { wer: 'reyes', text: 'This morning HELIOS presents what it calls the greatest breakthrough in human history. Live, in a few seconds.' },
-      { wer: 'ruiz', text: 'Unlimited energy. My electric bill will still go up.' }] },
-    { typ: 'funk', wer: 'funke', text: 'Captain? Do you hear that? I do not hear anything.', ziel: 'Look up', ereignis: [{ was: 'sekunden' }] },
-    { typ: 'funk', wer: 'ruiz', text: 'Keller! Get down!', ziel: 'Look up' },
-  ],
-};
-
-export const SEKUNDEN = {
-  id: 'sekunden', nummer: 2, titel: 'Seven Seconds', unter: 'Brooklyn · 08:42', kapitel: 1, stadt: 'brooklyn', start: [20, 29], blick: [38, 34], zeit: 'gold', himmel: 'eskalation', tipper: 'ruiz',
-  schluss: 'BROOKLYN', stadtfrei: true,
-  schritte: [
-    { typ: 'sicher' },
-    { typ: 'tue', waffen: 'axt', orte: [['truemmer', 26, 35.5], ['mensch', 25, 36.6], ['mensch', 34.5, 27.6], ['mensch', 14, 20.4]], nach: 'wache', text: 'Help the people on the plaza', ereignis: [{ was: 'truemmerfeld' }],
-      dabei: [{ wer: 'ruiz', text: 'Keller! Talk to me! Everybody who can walk, to the station. Everybody else, we carry.' }, { wer: 'funke', text: 'You are all right. Look at me. The station is right there, red doors, go.' }] },
-    { typ: 'sicher' },
-    { typ: 'tue', waffen: 'axt', orte: [['feuer', 7.6, 27.6], ['hitze', 5.2, 25]], text: 'The bus shelter is burning, someone is behind it', ereignis: [{ was: 'erwacht' }],
-      dabei: [{ wer: 'funke', text: 'No water. No hose. Fine. Then with my hands.' }], tipp: 'Stand in front of the big flame and hold the key. It will not hurt you.' },
-    { typ: 'funk', wer: 'funke', text: 'That should have hurt. It went into me. The axe is glowing.', ziel: 'Look at the axe' },
-    { typ: 'tue', orte: [['mensch', 4.4, 22.4]], nach: 'wache', text: 'Get the last one out' },
-    { typ: 'sicher' },
-    { typ: 'geh', waffen: 'axt', ort: [26, 27], radius: 6, text: 'Back to the station', dabei: [{ wer: 'ruiz', text: 'Something is coming up the subway stairs. Those are not people, Jonas.' }] },
-    { typ: 'kampf', ort: [29, 25], text: 'Keep them away from the station', zugleich: 3, aufstellung: [['crawler', 29, 27], ['crawler', 33, 22]], gegner: { crawler: 2 }, zuFuss: [12, 24], taste: { k: ['V'], t: 'Axe' },
-      tipp: 'They come low and fast. Step aside, then strike.', dabei: [{ wer: 'funke', text: 'What are you? What were you?' }] },
-    { typ: 'funk', wer: 'ruiz', text: 'Keller! Catch. We got rifles after the last anomaly. I never wanted you to need this.', ziel: 'Take the rifle' },
-    { typ: 'sicher' },
-    { typ: 'kampf', waffen: 'alle', ort: [30, 30], text: 'Hold the forecourt', zugleich: 4, aufstellung: [['drifter', 18, 22]], gegner: { crawler: 4 }, zuFuss: [14, 28], taste: { k: ['LMB'], t: 'Rifle – R lets the heat out' },
-      tipp: 'The Drifter steps through its own rift. Watch the far end, not the near one.' },
-    { typ: 'funk', wer: 'ruiz', text: 'HELIOS relief units. About time somebody came. Give them a hand, Keller.', ziel: 'Meet the relief team', ort: [29, 41], ereignis: [{ was: 'hilfe' }] },
-    { typ: 'funk', wer: 'relief', text: 'We are here to help. Please let us carry your injured.', ziel: 'Meet the relief team' },
-    { typ: 'tue', orte: [['mensch', 34, 33.5]], nach: [28.4, 40.6], text: 'Work with them: get the injured man to the tent', dabei: [{ wer: 'relief', text: 'Thank you, firefighter. We will take good care of him.' }] },
-    { typ: 'sicher' },
-    { typ: 'funk', wer: 'relief', text: 'Please remain inside the perimeter. For your own safety.', ziel: 'Look at the avenue', ort: [13, 35], ereignis: [{ was: 'zaun' }] },
-    { typ: 'geh', ort: [13, 35], radius: 4, text: 'Somebody is arguing at the new fence', dabei: [{ wer: 'frau', text: 'My daughter is two streets down. Let me through.' }, { wer: 'relief', text: 'Movement is not authorized.' }] },
-    { typ: 'funk', wer: 'funke', text: 'She is going to get her kid. Step aside.', ziel: 'Stand by her' },
-    { typ: 'funk', wer: 'relief', text: 'Thank you for your help, firefighter. Step back.', ziel: 'Stand by her', ereignis: [{ was: 'helfer' }] },
-    { typ: 'funk', wer: 'aegis', text: 'Attention. Brooklyn is now a contamination zone. Return to your position or we will fire.', ziel: 'Stand by her', ereignis: [{ was: 'umschwung' }] },
-    { typ: 'funk', wer: 'funke', text: 'You came here to help. Put the gun down.', ziel: 'Stand by her' },
-    { typ: 'kampf', waffen: 'alle', ort: [14, 35], text: 'AEGIS opened fire: protect the people', zugleich: 3, aufstellung: [['trooper', 13, 32.5], ['trooper', 13, 37.5], ['trooper', 15.4, 36.4]], gegner: { trooper: 1 }, zuFuss: [10, 22], ereignis: [{ was: 'angriff' }, { was: 'schuss' }],
-      tipp: 'A red line shows where a trooper aims. Step out of it.', dabei: [{ wer: 'ruiz', text: 'They are shooting at people! Keller, take them down!' }] },
-    { typ: 'sicher' },
-    { typ: 'sicher' },
-    { typ: 'funk', wer: 'ruiz', text: 'Keller, they are loading people onto the Nine train. Her daughter is on it.', ziel: 'Get on the train' },
-    { typ: 'zug', waffen: 'alle', text: 'Fight your way along the train', tipp: 'Slide under the low bridges. Stay on the roofs.', dabei: [{ wer: 'funke', text: 'Stay down, kid. I am coming.' }] },
-    { typ: 'funk', wer: 'frau', text: 'She is here. You brought her back. Thank you. Thank you.', ziel: 'Listen' },
-    { typ: 'funk', wer: 'funke', text: 'At 08:42 I had another girl by the wrist. Mia. By the carousel.', ziel: 'Remember' },   // the flashback (Justin, 30 Dec: the seven seconds stay at 08:42)
-    { typ: 'funk', wer: 'funke', text: 'Then white. When I could see again I was holding half a bracelet.', ziel: 'Remember' },
-    { typ: 'funk', wer: 'ruiz', text: 'Big white trucks on the bridge. They are not here to save us. They are here to keep us in.', ziel: 'Listen' },
-    { typ: 'funk', wer: 'funke', text: 'Then we get people out ourselves.', ziel: 'Listen' },
-    { typ: 'funk', wer: 'ruiz', text: 'Your hand is still smoking. What the hell are you now?', ziel: 'Listen' },
-    { typ: 'funk', wer: 'funke', text: 'Still a firefighter.', ziel: 'Listen', waffen: 'keine' },
-    { typ: 'funk', wer: 'ruiz', text: 'Good. Then the station door is open. Go where you are needed.' },
-  ],
-};
-
 // Lockdown as it was, from the plaza: the avenue fight, the bodega, the refusal, Goliath. The first walk down the avenue falls away.
 const LS = LOCKDOWN.schritte, ab = LS.findIndex((d) => d.typ === 'kampf' && d.aufstellung && d.aufstellung.some((a) => a[0] === 'drifter'));
 export const AUSNAHME = {
