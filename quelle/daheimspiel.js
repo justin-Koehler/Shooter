@@ -1,4 +1,4 @@
-// The homes of "Living Spaces" in the free city (data: wohnung.js, `daheim`; pictures: keller_bild.js, myrtle_bild.js): buy at the
+// The homes of "Living Spaces" in the free city (data: wohnung.js, `daheim`; pictures: keller_bild.js, myrtle_bild.js, stadt_enginehouse.js): buy at the
 // street door or after a free viewing; bed, sofa, television, fridge, wardrobe, workbench and windows; the street is heard. In the
 // cellar also steps overhead and the El in the glasses; upstairs on Myrtle Avenue the window to the fire escape.
 import { WOHNUNGEN, stufe } from './wohnung.js';
@@ -15,7 +15,7 @@ export class Daheim {
   get s() { return this.W.s; }
   get mein() { return stufe(this.s, this.id) > 0; }
   welt([x, z]) { return lokalGA(this.w.s, x, z); }
-  inDerWohnung(k) { const { a, dx, dz, nx, nz } = this.w.s, [x0, x1, z0, z1] = this.w.raum, u = k.x - a[0], v = k.z - a[1], x = u * dx + v * dz, z = u * nx + v * nz; return Math.abs(k.y - this.w.boden) < 1.5 && x > x0 - 0.1 && x < x1 + 0.1 && z > z0 - 0.1 && z < z1 + 0.1; }
+  inDerWohnung(k) { const { a, dx, dz, nx, nz } = this.w.s, [x0, x1, z0, z1] = this.w.raum, u = k.x - a[0], v = k.z - a[1], x = u * dx + v * dz, z = u * nx + v * nz; const dy = k.y - this.w.boden; return dy > -1.5 && dy < (this.w.oben || 0) + 1.5 && x > x0 - 0.1 && x < x1 + 0.1 && z > z0 - 0.1 && z < z1 + 0.1; }
   zeigeBild() { this.n.schild.visible = !this.mein; if (this.mein) this._wirt(false); }
 
   // the old caretaker or the owner: there while the flat is for sale and somebody looks at it
@@ -36,13 +36,14 @@ export class Daheim {
       if (!q) return { text: `${w.name} · for sale`, tu: () => this.oeffne('angebot') };
       return { text: `${w.hin} ${w.name}`, tu: () => this.drinnenNur(() => this.gehe(true)) };
     }
-    const orte = [[w.raus, w.innen, () => this.gehe(false), 0.9], ['Open the windows', w.orte.fenster, () => this.fenster(), 0.75], ['Watch the news', w.orte.fernseher, () => this.oeffne('fernseher'), 0.8]];
+    // a fifth entry names the thing, where the house has two floors (w.hoehen)
+    const orte = [[w.raus, w.innen, () => this.gehe(false), 0.9], ['Open the windows', w.orte.fenster, () => this.fenster(), 0.75, 'fenster'], ['Watch the news', w.orte.fernseher, () => this.oeffne('fernseher'), 0.8, 'fernseher']];
     if (this.offen) orte[1][0] = 'Close the windows';
     if (q && w.steig) orte.push(['Out onto the fire escape', w.steig.innen, () => this.steige(false), 0.8]);
     if (!q) orte.push([w.klopfen, w.plan, () => this.oeffne('angebot'), 1.2]);
-    else orte.push(['Rest', w.bett, () => this.o.oeffneSicher({ id: 'wohnung', name: w.name, text: 'Your own four walls.' }), w.bett[2]], ['Sit on the sofa', w.orte.sofa, () => this.sitze(), 0.7],
-      ['Open the fridge', w.orte.kuehlschrank, () => this.oeffne('kuehlschrank'), 0.75], ['Open the wardrobe', w.orte.schrank, () => this.oeffne('schrank'), 0.65], ['Workbench', w.orte.werkbank, () => this.W.werk(), 0.65]);
-    let best = null, nah = Infinity; for (const [text, p, tu, r] of orte) { const d = weg(p); if (d < r && d / r < nah) { nah = d / r; best = { text, tu }; } }
+    else orte.push(['Rest', w.bett, () => this.o.oeffneSicher({ id: 'wohnung', name: w.name, text: 'Your own four walls.' }), w.bett[2], 'bett'], ['Sit on the sofa', w.orte.sofa, () => this.sitze(), 0.7, 'sofa'],
+      ['Open the fridge', w.orte.kuehlschrank, () => this.oeffne('kuehlschrank'), 0.75], ['Open the wardrobe', w.orte.schrank, () => this.oeffne('schrank'), 0.65, 'schrank'], ['Workbench', w.orte.werkbank, () => this.W.werk(), 0.65]);
+    let best = null, nah = Infinity; for (const [text, p, tu, r, was] of orte) { const d = weg(p); if (Math.abs(k.y - w.boden - (w.hoehen?.[was] || 0)) < 1.5 && d < r && d / r < nah) { nah = d / r; best = { text, tu }; } }
     return best;
   }
 
@@ -58,7 +59,7 @@ export class Daheim {
   }
   sitze() {
     const [x, z] = this.welt(this.w.sitz.p);
-    this.o.leben._hin({ art: 'bank', b: { ort: [x, z] }, y: this.w.boden, g: this.w.sitz.g, allein: true, drinnen: true });   // eyes to the television
+    this.o.leben._hin({ art: 'bank', b: { ort: [x, z] }, y: this.w.boden + (this.w.hoehen?.sofa || 0), g: this.w.sitz.g, allein: true, drinnen: true });   // eyes to the television
   }
   fenster() { this.offen = !this.offen; this.o.toene.holz(); }
 
