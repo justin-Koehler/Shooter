@@ -24,6 +24,7 @@ import { weisseFlotte } from './flotte.js';
 import { Funkeanzeige } from './funkeanzeige.js';
 import { richteWehrEin } from './feuerwehr.js';
 import { richteKoepfeEin } from './koepfe.js';
+import { setzeDrohne } from './drohne.js';
 import { richteLaedenEin } from './stadt_laeden_innen.js';
 import { ladeGlb, ladeBemalt, flach, alsObjekt, leichteFiguren } from './modelle.js';
 import PAKET, { HELDEN as HELDENPAKET } from './_paket.js';
@@ -184,6 +185,7 @@ async function start() {
   const [mAutos, mKampfAlt, mWaffe, mDinge, mStrasse] = await Promise.all(['autos', 'kampf', 'waffe', 'dinge', 'strasse'].map(lade));
   // legion.glb (werkzeuge/blender/legion.py): Skyhook, the landing ship
   const mLegion = await lade('legion');
+  setzeDrohne((await lade('drohne'))?.drohne);
   weisseFlotte(mLegion);   // carriers and their drones in HELIOS white (flotte.js)
   const mLeute = { ...await lade('leute'), ...await lade('story') };   // people of the story events (leute.js)
   let mOri = null, heldenDatei = null; const spaeter = (n) => (heldenDatei ||= ladePaket(HELDENPAKET, import.meta.url).catch((e) => { heldenDatei = null; console.warn('helden.paket', e); return {}; })).then((p) => p[n] || null);   // figures with painted sheets come when they are needed
@@ -192,7 +194,7 @@ async function start() {
   const flachKit = (m) => (m ? Object.fromEntries(Object.entries(m).map(([k, v]) => [k, flach(v)])) : null);
   // Brooklyn is the only city
   if (url.get('karte') === 'gross') setzeGross();   // the whole city (stadtplan.js) round the hand-made block
-  const W = baueBrooklyn(scene, M, { schatten: stufe === 'hoch', leute: mLeute, legion: mLegion, drohne: await lade('fahndungsdrohne'), strasse: flachKit(mStrasse), dinge: flachKit(mDinge) });
+  const W = baueBrooklyn(scene, M, { schatten: stufe === 'hoch', leute: mLeute, legion: mLegion, strasse: flachKit(mStrasse), dinge: flachKit(mDinge) });
   const GB = W.graubox;
   if (GB) { Object.assign(GRENZE, GB.grenze); nutzeNetz(GB.netz, GB.punkte); }
 
