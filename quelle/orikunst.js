@@ -58,60 +58,6 @@ export class Falzpapier {
 }
 const _v = new THREE.Vector3(), _a = new THREE.Vector3();
 
-// ---------- der Papierflieger: oben elfenbein, unten rot, goldene Spitze, Kranich in Tusche
-const K = 0.055, SP = 0.29;
-export class Flieger {
-  constructor() {
-    const Q = [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]], O = [0, -0.5];
-    this.papier = new Falzpapier(Q, [{ p: O, r: [0.5, 0.5], w: 3.1 }, { p: O, r: [0.5, -0.5], w: 3.1 }, { p: O, r: [SP, 1], w: 3.08 }, { p: O, r: [SP, -1], w: 3.08 }, { p: [K, 0], r: [0, 1], w: -1.12 }, { p: [-K, 0], r: [0, -1], w: -1.12 }, { p: [0, 0], r: [0, 1], w: 1.2 }, { p: [0, 0], r: [0, -1], w: 1.2 }]);
-    const t = bild(1024, 512, (x) => {
-      const m = (q, s) => [(q[0] + 0.5) * 502 + 5 + s * 512, (q[1] + 0.5) * 512];
-      x.fillStyle = F.elfenbein; x.fillRect(0, 0, 512, 512); x.fillStyle = F.zinnober; x.fillRect(512, 0, 512, 512);
-      for (const s of [1, -1]) { const w = (a, b) => m([a * s, b], 1); flaeche(x, [w(0, -0.5), w(0.5, 0), w(0.5, 0.5), w(SP, 0.5)], '#EAD9B6'); zug(x, [w(0.5, 0), w(0.5, 0.5)], F.zinnober, 20); }
-      fasern(x, 1024, 512, 520, 0.1);
-      for (const s of [0, 1]) for (const v of [1, -1]) { const w = (a, b) => m([a * v, b], s); for (const [c, b] of [['rgba(60,30,25,0.10)', 16], ['rgba(60,30,25,0.42)', 2.5]]) { zug(x, [w(0, -0.5), w(0.5, 0)], c, b); zug(x, [w(0, -0.5), w(SP, 0.5)], c, b); zug(x, [w(K, -0.4), w(K, 0.5)], c, b); } }
-      for (const s of [0, 1]) { x.fillStyle = F.gold; x.beginPath(); x.arc(...m([0, -0.5], s), 122, 0, Math.PI); x.fill(); x.strokeStyle = F.dunkelrot; x.lineWidth = 3; x.stroke(); }
-      kranichzug(x, ...m([0.262, 0.23], 1), 62, F.tusche, 5); x.fillStyle = F.zinnober; x.fillRect(...m([-0.29, 0.2], 1), 22, 22); // nach dem Falten oben auf den Tragflächen
-      kranichzug(x, ...m([0.155, 0.2], 0), 74, F.tusche, 5); x.fillStyle = F.zinnober; x.fillRect(...m([-0.19, 0.27], 0), 26, 26); zug(x, [m([-0.17, 0.05], 0), m([-0.13, 0.17], 0)], F.tusche, 5); zug(x, [m([-0.2, 0.11], 0), m([-0.1, 0.09], 0)], F.tusche, 4);
-    });
-    this.netz = new THREE.Mesh(this.papier.geo, malstoff(t)); this.u = -1; this.setze(0);
-  }
-  // u 0..1 wie im Auftrag: 20 % erste Diagonale, 40 % beide Ecken, 60 % Spitze, 80 % Tragflächen, 100 % fertig; schlag: Flügel heben
-  setze(u, schlag = 0) { if (Math.abs(u - this.u) < 0.002 && u !== 1 && !schlag && !this.s) return; if (u === this.u && !schlag && !this.s) return; this.u = u; this.s = schlag; const f = ab(u, 0.62, 0.8); this.papier.falte([ab(u, 0.03, 0.2), ab(u, 0.22, 0.4), ab(u, 0.42, 0.52), ab(u, 0.49, 0.6), f - 0.45 * schlag, f - 0.45 * schlag, f, f]); }
-}
-
-// ---------- das Wunschpapier: ein Maskenbild (rot: Tusche, grün: Gold, blau: Fasern), der Stoff mischt Creme und Zinnober
-const BR = 6, HO = 9;
-export class Wunschpapier {
-  constructor() {
-    const g = this.geo = new THREE.PlaneGeometry(BR / HO, 1, BR, HO), maske = bild(256, 384, (x, b, h) => {
-      x.fillStyle = '#000'; x.fillRect(0, 0, b, h); x.globalCompositeOperation = 'lighter'; const r = wuerfel(11);
-      for (let i = 0; i < 900; i++) { const u = r() * b, v = r() * h, l = 14 + r() * 46; zug(x, [[u, v], [u + (r() - 0.5) * 22, v - l]], `rgba(0,0,255,${0.1 + 0.16 * r()})`, 1 + r() * 3); }
-      x.strokeStyle = 'rgb(0,255,0)'; x.lineWidth = 5; x.strokeRect(11, 11, b - 22, h - 22); for (const [a, c] of [[[0, 128], [b, h - 0]], [[b, 128], [0, h]], [[0, 0], [b, h * 0.667]], [[b, 0], [0, h * 0.667]]]) zug(x, [a, c], 'rgb(0,90,0)', 3);
-      kranichzug(x, b * 0.52, h * 0.52, 128, 'rgb(255,0,0)', 8); for (let i = 0; i < 3; i++) zug(x, [[b * 0.72, h * (0.76 + i * 0.045)], [b * 0.84, h * (0.755 + i * 0.045)]], 'rgb(255,0,0)', 5);
-    }, false);
-    this.w = { uFuell: { value: 1 }, uGold: { value: 1 }, uMaske: { value: maske } }; const s = this.stoff = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, flatShading: true, roughness: 0.85, map: maske, emissive: 0xffffff, emissiveIntensity: 0.13 }); this.netz = new THREE.Mesh(g, s);
-    s.onBeforeCompile = (c) => { Object.assign(c.uniforms, this.w); c.fragmentShader = c.fragmentShader.replace('#include <common>', 'uniform float uFuell, uGold; uniform sampler2D uMaske; vec3 blatt;\n#include <common>').replace('#include <map_fragment>', `
-      vec3 mk = texture2D( uMaske, vMapUv ).rgb; float saum = vMapUv.y * 0.75 + ( mk.b - 0.45 ) * 0.42, voll = smoothstep( saum - 0.05, saum + 0.05, uFuell * 1.3 - 0.22 );
-      vec3 creme = vec3( 0.86, 0.76, 0.58 ) * ( 0.9 + 0.2 * mk.b ), rot = vec3( 0.50, 0.030, 0.021 ) * ( 0.78 + 0.5 * mk.b ); blatt = mix( creme, rot, voll ); blatt = mix( blatt, vec3( 0.78, 0.47, 0.09 ), mk.g * ( 0.45 + 0.55 * voll ) );
-      blatt = mix( blatt, mix( vec3( 0.03, 0.02, 0.03 ), vec3( 0.95, 0.66, 0.2 ), uGold ), mk.r ); if ( !gl_FrontFacing ) blatt = mix( blatt, mix( creme, rot, voll ) * 0.55, 0.85 ); diffuseColor.rgb = blatt;`).replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= blatt * ( 1.0 + 2.5 * uGold * mk.r );'); };
-    this.grund = g.attributes.position.array.slice(); this.knick = -1; this.setze(0);
-  }
-  // knick 0..1: die Ecken falten sich ein Stück weiter ein
-  setze(knick) {
-    if (Math.abs(knick - this.knick) < 0.004) return; this.knick = knick; const P = this.geo.attributes.position, B = this.grund, e = 1 / HO, w = 2.35 + 0.5 * knick;
-    for (let i = 0; i < P.count; i++) {
-      let x = B[i * 3], y = B[i * 3 + 1], z = 0; const d = (y - x - (0.5 + BR / HO / 2 - 2 * e)) / Math.SQRT2; if (d > 1e-4) { const c = d * (1 - Math.cos(w)) / Math.SQRT2; x += c; y -= c; z = Math.sin(w) * d + 0.012; }
-      const d2 = (y + x - (0.5 + BR / HO / 2 - 2 * e)) / Math.SQRT2; if (d2 > 1e-4) z += Math.sin(1.5 * knick) * d2; P.setXYZ(i, x, y, z + 0.55 * x * x - 0.16 * (y + 0.5) ** 2);
-    }
-    P.needsUpdate = true; this.geo.computeVertexNormals();
-  }
-}
-// oberstes Blatt des Stapels: 0 normal, 1 roter Rand (die letzten drei), 2 goldener Kranichstempel (das letzte)
-export const stapelbild = (art) => bild(256, 256, (x, b) => {
-  x.fillStyle = F.elfenbein; x.fillRect(0, 0, b, b); fasern(x, b, b, 300, 0.12, 5 + art); zug(x, [[0, 0], [b, b]], 'rgba(110,70,50,.22)', 3); zug(x, [[b, 0], [0, b]], 'rgba(110,70,50,.22)', 3); x.lineWidth = art ? 44 : 9; x.strokeStyle = art ? F.zinnober : F.dunkelrot; x.strokeRect(0, 0, b, b);
-  if (art === 2) { x.fillStyle = F.gold; x.beginPath(); x.arc(b / 2, b / 2, 72, 0, 7); x.fill(); x.strokeStyle = F.dunkelrot; x.lineWidth = 4; x.stroke(); kranichzug(x, b / 2 + 4, b / 2 + 12, 96, F.dunkelrot, 8); }
-});
 // die Silhouette des Drachen, ein Schwung goldener Tusche
 export const drachenbild = () => bild(512, 512, (x) => {
   const K = [[40, 480], [150, 478], [290, 440], [350, 360], [290, 285], [170, 265], [90, 200], [120, 110], [215, 70], [300, 92]], P = new THREE.CatmullRomCurve3(K.map(([a, b]) => new THREE.Vector3(a, b, 0))).getPoints(120).map((p) => [p.x, p.y]), n = P.length - 1;

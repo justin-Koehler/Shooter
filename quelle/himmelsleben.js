@@ -51,8 +51,8 @@ void main() { float l = fract( uZeit * aA.w + aA.x * 0.17 ) * 2.6 - 1.0, s = l -
   float b = position.x < 0.02 ? 0.0016 : 0.0009 + 0.006 * position.x; d.y += position.y * b; gl_Position = projectionMatrix * vec4( mat3( viewMatrix ) * d * 90.0, 1.0 ); gl_Position.z = gl_Position.w * 0.999999; }`,
       'uniform vec3 uFarbe; varying vec2 vS; void main() { float a = smoothstep( 1.0, 0.2, vS.x ) * smoothstep( 1.0, 0.3, abs( vS.y ) + 0.5 * vS.x * sin( vS.x * 70.0 ) * 0.4 ); gl_FragColor = vec4( uFarbe * ( vS.x < 0.025 ? 1.5 : 1.0 ), a * 0.6 );\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}', { uFarbe: { value: new THREE.Color(1.5, 1.3, 1.1) } }, { transparent: true, depthWrite: false }); spur.renderOrder = -9.7;
     // newspapers and sheets: rise from the street in a slow spiral, faster the higher they are
-    const P = [], Q = []; for (let i = 0; i < 18; i++) { P.push((r() - 0.5) * 16, 24 - r() * 78, r(), 0.016 + 0.012 * r()); Q.push(r() * 6.28, 0.8 + r() * 2.4, 0.22 + 0.16 * r(), r()); }
-    setz(inst([-1, 0, -0.7, 0, 0.25, -0.7, 0, 0.25, 0.7, -1, 0, 0.7, 1, 0, -0.7, 1, 0, 0.7], [0, 1, 2, 0, 2, 3, 1, 4, 5, 1, 5, 2], 18, { aA: P, aB: Q }), `
+    const P = [], Q = []; for (let i = 0; i < 11; i++) { P.push((r() - 0.5) * 16, 24 - r() * 78, r(), 0.016 + 0.012 * r()); Q.push(r() * 6.28, 0.8 + r() * 2.4, 0.22 + 0.16 * r(), r()); }
+    setz(inst([-1, 0, -0.7, 0, 0.25, -0.7, 0, 0.25, 0.7, -1, 0, 0.7, 1, 0, -0.7, 1, 0, 0.7], [0, 1, 2, 0, 2, 3, 1, 4, 5, 1, 5, 2], 11, { aA: P, aB: Q }), `
 attribute vec4 aA, aB; uniform float uZeit; uniform vec3 uMitte, uRiss; varying float vD, vH;
 void main() { float t = fract( uZeit * aA.w + aA.z ), h = t * t * 58.0, w = uZeit * 0.7 + aB.x + t * 9.0; vec3 a = normalize( vec3( sin( aB.x ), 1.4, cos( aB.x ) ) ); float d = uZeit * ( 1.0 + aB.w ) + aB.x, c = cos( d ), s = sin( d );
   vec3 p = position * aB.z; p.y *= 1.0 + 0.8 * sin( uZeit * 6.0 + aB.x ); p = p * c + cross( a, p ) * s + a * dot( a, p ) * ( 1.0 - c );

@@ -9,7 +9,10 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 31.12.: Ungenutzte Verkehrs- und Stadtreste entfernt (`gleisnetz`, `gleisplan.json`, `stadtleben_*`; Stand davor `bbee5db`). PAN-019 müsste sie von dort holen.
 31.12.: Patch und Button archiviert (`archiv/patch-button`; Justin), Ballast bleibt ausgeblendet (`ARCHIV` in `quelle/heldenkonfig.js`). Offen: Menübilder `zeichen/karten/modus-*`, `sg-*` zeigen Patch noch.
 
-31.12.: Teststrecke 1 bis 3 (Justin): Unfallstelle und Noras Kiosk (`quelle/stadt_laeden*.js`, `station9bild.js`): fertig. Hinterhof mit drei Wegen (`quelle/stadt_hof*.js`): läuft (`claude/project-thread-pbir98`).
+31.12.: Stadt vor dem Riss friedlich (Justin; `claude/project-thread-wln8k2`; `quelle/brooklynriss.js`, `brooklynkulisse.js`, `friede` in `offenspiel.js`, `ruht` in `gegner.js`): fertig. Offen: Spielprobe von Hand; ob auch Zerstörung die Roboter reizt (Fahndung).
+
+31.12.: Teststrecke 1 bis 3 (Justin): Unfallstelle und Noras Kiosk (`quelle/stadt_laeden*.js`, `station9bild.js`): fertig. Hinterhof mit drei Wegen (`quelle/stadt_hof*.js`): fertig. Offen: Spielprobe von Hand; schließbares Hoftor, Hinterausgänge weiterer Läden.
+Nächste Schritte aus Justins Reihenfolge: Hochbahn mit Kampfbereich, Dachroute, Feuerwache 9, Aydins Wohnung, Daily Pulse (je ein Thread).
 31.12.: Ikonische Stadt, Phase 1 und 2 (Justin; `claude/project-thread-kikcoj`; `quelle/stadt_form.js`, Haushöhen in `stadtdaten.js`): fertig. [Bestand und Dateien je Phase](../doku/world/ikonische-stadt-bestand.md). Phase 3 kann beginnen.
 
 31.12.: Läden Spätschicht, Restwert, Pixel & Pappe begehbar, ohne Verkauf (Justin): in main (PR 132). Verkauf, Währung, Automat: später.
@@ -153,14 +156,16 @@ Die Reihenfolge ist unser Vorschlag.
 |---|---|---|
 | P0 | [Infinity Online](../doku/gameplay/GAMEPLAY.md#infinity-online-koop-für-zwei) und Portale weg (Justin, 16:48 und 17:13) | in Prüfung |
 | P0 | Chalk umbauen ([Justin, 18:43 bis 19:05](../doku/vorgaben/helden-umbau.md)), freies Zeichnen bleibt | in Prüfung |
-| P0 | Chalk: Ball härter mit Schubsen, Hand hält und wirft den Stern (Justin, 31.12.); Radierer nur saubere Löcher | in Prüfung |
+| P0 | Chalk: Ball härter mit Schubsen, Hand hält und wirft den Stern (Justin, 31.12.); Radierer nur saubere Löcher (ersetzt durch die Zeile darunter) | in Prüfung |
+| P0 | Chalk: Radierer geht überall bis zur anderen Seite, bei höherem Ausgang hinauf (Justin, 31.12.); Dateien `quelle/chalkloch.js`, `chalklochbild.js`, `kollision.js` | fertig (PR 168) |
 | P0 | Funke umbauen (Justin, 17:18) | Prüfung offen |
 | P0 | Funke: restliche Fähigkeiten und neuer Breach (Justin, 31.12.): Backblast, Abpraller, Nachladen, Flasche, Flamme | Prüfung offen (Spielgefühl, echter Rechner) |
 | P1 | Patch: Kuppel weg, Geschütz und Medi je eine Taste, haftet und läuft überall (Justin, 16:55) | gebaut, bei der QA |
 | 1 | Ballasts Schildfehler: behoben auf `claude/project-thread-7iuucc`, nach Prüfung in main, dann neu abstimmen ([KNOWN_BUGS](KNOWN_BUGS.md)) | bereit |
 | P0 | Ori umbauen ([Justin, 18:32 und 19:13](../doku/vorgaben/helden-umbau.md)) | in Prüfung |
 | P0 | Ori-Kopf im gemalten Stil (Justin, 31.12.); Datei `werkzeuge/blender/ori_stil.py`, Branch `claude/project-thread-glqb60` | Entwurf bei Justin, nicht im Spiel |
-| P1 | Oris Blattstapel an der Hand kleiner (Justin, 31.12.); Datei `quelle/orianzeige.js` | fertig, Justins Urteil offen |
+| P1 | Oris Ich-Sicht: Anzeige an der Kleidung, Magazin im Ärmel, Handhaltung, Sen ([Justin, 31.12.](../doku/vorgaben/ori-ich-sicht.md)); Dateien `quelle/orianzeige.js`, `orihand.js`, `orisen.js`, `werkzeuge/blender/held_ori_hand.py` | fertig, Justins Urteil offen |
+| P1 | Ori: Ultimate lädt langsamer, Falten der Gegner dauert länger (Justin, 31.12.); `quelle/ori.js` | fertig, Justins Urteil offen |
 | 2 | Stadt-Interaktionen von Ori und Chalk nach main (`claude/project-thread-7iuucc`) | bereit |
 | 3 | Funkes Waffenhaltung nach Lage (P0 von Justin) | bereit |
 | 4 | Prototyp Weltinteraktion mit Ballast und Funke, erster Auftrag [PAN-017](backlog/PAN-017-ballast-fahrzeugschild.md) | bereit |

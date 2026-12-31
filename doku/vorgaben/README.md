@@ -10,6 +10,7 @@ Alle vom 30.12.2026, Zeiten in Berlin, neueste zuerst. Der Text ist unverändert
 | 20:56 | [Environmental Storytelling](environmental-storytelling.md) | Konzept für Marken, Werbung, Nachrichten, Graffiti und versteckte Geschichten. |
 | 20:55 | [3D-Kulissen für die Heldenauswahl](heldenkulissen.md) | Konzept für die Heldenauswahl. Funke und Ballast so lassen, wenn ihm deren Hintergründe gefallen. |
 | 20:53 | [Brooklyn Alive und Art Direction](brooklyn-alive-art-direction.md) | Konzept für elf Bereiche der Karte und die HELIOS-Basis. |
+| 31.12., 14:17 | [Oris Ich-Sicht](ori-ich-sicht.md) | Gilt für Hände, Anzeige an der Kleidung und Sen in der Ich-Sicht. Fähigkeiten bleiben unverändert. |
 | 20:50 | [Ori und Chalk verändern ihre Umgebung](ori-chalk-weltveraenderung.md) | Konzept für Ori und Chalk. Oris heutige Fähigkeiten bleiben unverändert (feste Regel), er bleibt Papier. |
 | 18:32 bis 19:14 | [Umbau der Helden](helden-umbau.md) | Gilt für Fähigkeiten und Tasten, geht vor allen älteren Texten zu den Helden. |
 | 16:16 | [Character Art Direction 3.0](character-art-direction-3.md) | Gilt für das Aussehen der Figuren, zuerst Funke. Umbau erst nach dem Upload. |

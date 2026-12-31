@@ -8,7 +8,7 @@ import { Form, F, lcg } from './brooklynform.js';
 export function kulisse(gross = false) {
   const f = new Form(), r = lcg(31), HELL = F('#ffffff');
   const kasten = (x, z, b, t, y0, y1, c, s) => f.k(x - b / 2, x + b / 2, y0, y1, z - t / 2, z + t / 2, c, s, 'u');
-  const pyramide = (x, z, b, y0, y1, c, s, o = 0) => { const e = [[-1, 1], [1, 1], [1, -1], [-1, -1]]; for (let i = 0; i < 4; i++) { const [a, d] = [e[i], e[(i + 1) % 4]], A = [x + a[0] * b / 2, y0, z + a[1] * b / 2], B = [x + d[0] * b / 2, y0, z + d[1] * b / 2], C = [x + d[0] * o / 2, y1, z + d[1] * o / 2], D = [x + a[0] * o / 2, y1, z + a[1] * o / 2], n = [a[0] + d[0], 0.5, a[1] + d[1]]; f.dreieck(A, B, C, c, s, n); if (o) f.dreieck(A, C, D, c, s, n); } };
+  const pyramide = (x, z, b, y0, y1, c, s, o = 0, f2 = null) => { const g = f2 || f; const e = [[-1, 1], [1, 1], [1, -1], [-1, -1]]; for (let i = 0; i < 4; i++) { const [a, d] = [e[i], e[(i + 1) % 4]], A = [x + a[0] * b / 2, y0, z + a[1] * b / 2], B = [x + d[0] * b / 2, y0, z + d[1] * b / 2], C = [x + d[0] * o / 2, y1, z + d[1] * o / 2], D = [x + a[0] * o / 2, y1, z + a[1] * o / 2], n = [a[0] + d[0], 0.5, a[1] + d[1]]; g.dreieck(A, B, C, c, s, n); if (o) g.dreieck(A, C, D, c, s, n); } };
   // six silhouettes: slab, stepped deco tower with needle, pyramid crown, slanted roof, twin shafts, water-tower block
   const turm = (x, z, b, h, s, art) => {
     const g = 0.86 + r() * 0.28, c = [g, g * (0.96 + r() * 0.08), g * (0.96 + r() * 0.08)], t = b * (0.7 + r() * 0.5);
@@ -37,10 +37,12 @@ export function kulisse(gross = false) {
   if (!gross) { const x = 104, z = -712, b = 34, o = 23, H = 372, c = HELL; kasten(x, z, b * 2, b * 2, 0, 74, c, 4); const a = [[x - b, 74, z + b], [x + b, 74, z + b], [x + b, 74, z - b], [x - b, 74, z - b]], q = [[x, H, z + o * 1.1], [x + o * 1.1, H, z], [x, H, z - o * 1.1], [x - o * 1.1, H, z]];
     for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; f.dreieck(a[i], a[j], q[i], c, 4, [(a[i][0] + a[j][0]) / 2 - x, 0, (a[i][2] + a[j][2]) / 2 - z]); f.dreieck(a[j], q[j], q[i], F('#c9c9e8'), 4, [a[j][0] - x, 0, a[j][2] - z]); }
     f.k(x - 9, x + 9, H, H + 8, z - 9, z + 9, c, 1); f.k(x - 1.8, x + 1.8, H + 8, H + 92, z - 1.8, z + 1.8, c, 1); }
-  // high-rises come apart below the rift: stumps in the row, their upper floors tilted in the air, rubble between
+  // high-rises come apart below the rift: stumps in the row, their upper floors tilted in the air, rubble between.
+  // Before the rift the same towers stand whole: riss and heil are shown one at a time (rissDa in brooklyn.js).
+  const riss = new Form(), heil = new Form();
   for (const [x, z, b, h, luft, n] of [[8, -690, 34, 120, 46, 3], [196, -700, 32, 150, 34, 2], [-62, -640, 27, 84, 60, 3]]) {
     const c = F('#e6e0f4'); kasten(x, z, b, b, 0, h, c, 2); let y = h + luft * 0.5;
-    for (let k = 0; k < n; k++) { const s = b * (0.98 - k * 0.14), l = 30 - k * 7; f.in(x + (r() - 0.35) * 22, y, z + (r() - 0.5) * 16, r() * 0.9, (g) => { g.k(-s / 2, s / 2, 0, l, -s / 2, s / 2, c, 5); }); for (let i = 0; i < 9; i++) { const e = 1.4 + r() * 3.6, px = x + (r() - 0.5) * b * 1.9, py = y - luft * 0.4 + r() * luft * 0.8, pz = z + (r() - 0.5) * b; pyramide(px, pz, e, py, py + e * 1.2, c, 1); pyramide(px, pz, e, py, py - e * 0.8, c, 1); } y += l + luft * (0.5 + k * 0.25); }
+    for (let k = 0; k < n; k++) { const s = b * (0.98 - k * 0.14), l = 30 - k * 7; heil.k(x - s / 2, x + s / 2, h + k * 24 - k * k * 3, h + (k + 1) * 24 - (k + 1) * (k + 1) * 3, z - s / 2, z + s / 2, c, 2, 'u'); riss.in(x + (r() - 0.35) * 22, y, z + (r() - 0.5) * 16, r() * 0.9, (g) => { g.k(-s / 2, s / 2, 0, l, -s / 2, s / 2, c, 5); }); for (let i = 0; i < 5; i++) { const e = 1.4 + r() * 3.6, px = x + (r() - 0.5) * b * 1.9, py = y - luft * 0.4 + r() * luft * 0.8, pz = z + (r() - 0.5) * b; pyramide(px, pz, e, py, py + e * 1.2, c, 1, 0, riss); pyramide(px, pz, e, py, py - e * 0.8, c, 1, 0, riss); } y += l + luft * (0.5 + k * 0.25); }
   }
   // bridge
   const br = F('#8d8580'), A = gross ? [300, -150] : [150, -330], B2 = gross ? [720, -230] : [560, -430], L = Math.hypot(B2[0] - A[0], B2[1] - A[1]); f.in(A[0], 0, A[1], Math.atan2(-(B2[1] - A[1]), B2[0] - A[0]), () => {
@@ -70,6 +72,8 @@ export function kulisse(gross = false) {
         #include <colorspace_fragment>
       }` });
   m.customProgramCacheKey = () => 'brooklyn_kulisse';
-  const me = new THREE.Mesh(f.geometrie(), m); me.name = 'b_kulisse'; return me;
+  const me = new THREE.Mesh(f.geometrie(), m); me.name = 'b_kulisse';
+  for (const [n, g, da] of [['riss', riss, true], ['heil', heil, false]]) { const t = new THREE.Mesh(g.geometrie(), m); t.name = 'b_kulisse_' + n; t.visible = da; me.add(t); me.userData[n] = t; }
+  return me;
 }
 

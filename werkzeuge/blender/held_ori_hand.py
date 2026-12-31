@@ -45,7 +45,7 @@ class Stueck:   # Ecken je Haltung, Dreiecke, Farbe je Ecke (sRGB)
     def __init__(self, art, Q, T, farbe, glatt=True): self.art, self.Q, self.T, self.c, self.glatt = art, Q, np.asarray(T), farbe, glatt
     def netz(self, name):
         if not self.glatt: f = self.T.ravel(); self.Q = {h: q[f] for h, q in self.Q.items()}; self.c = self.c[f]; self.T = np.arange(len(f)).reshape(-1, 3)
-        m = bpy.data.materials.get(self.art + '_ffffff') or bpy.data.materials.new(self.art + '_ffffff'); o = netz(name, self.Q['ruhig'], self.T, m); a = o.data.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', np.concatenate([lin(self.c), np.ones((len(self.c), 1))], 1).astype(np.float32).ravel())
+        m = bpy.data.materials.get(self.art + '_ffffff') or bpy.data.materials.new(self.art + '_ffffff'); o = netz(name, self.Q['ruhig'], self.T, m); a = o.data.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', np.concatenate([self.c if self.art in ('stick', 'falz') else lin(self.c), np.ones((len(self.c), 1))], 1).astype(np.float32).ravel())
         if len(self.Q) > 1:
             o.shape_key_add(name='ruhig')
             for h in list(HALTUNG)[1:]: s = o.shape_key_add(name=h); s.data.foreach_set('co', self.Q[h].ravel())
@@ -94,29 +94,50 @@ def main():
             c = np.concatenate([c, c[rd] * .55]); c[rd] = np.clip(c[rd] * 1.45 + .05, 0, 1); t = np.concatenate([t, [q for x, y in r.tolist() for q in ((y, x, nr[x]), (y, nr[x], nr[y]))]])       # heller, abgewetzter Rand
         S.append(Stueck(art, Q, t, c))
     # ---- Haut: warme Knöchel und Kuppen, Nägel, Tuscheflecken
-    sch = np.minimum(.62 - fern, .050 - y0); c = np.tile(hx('E3AC84'), (len(Of), 1)); c = misch(c, hx('D98468'), .45 * weich(.55, 1, spitz) + .25 * weich(.3, .6, fern) * (1 - weich(.6, .8, spitz))); c = licht(c)
+    sch = np.minimum(.62 - fern, .050 - y0); strich = lambda saat, f=150: rausch(Of * A(1, .3, 1), f, saat); c = np.tile(hx('CB906C'), (len(Of), 1)) * (.94 + .12 * strich(21))[:, None]; c = misch(c, hx('D8A17A'), .5 * weich(.55, .8, strich(22, 230))); c = misch(c, hx('C37862'), .45 * weich(.55, 1, spitz) + .25 * weich(.3, .6, fern) * (1 - weich(.6, .8, spitz))); c = licht(c)
     fl = np.stack([ind, mit, rin, kl, dau], 1).argmax(1); nagel = np.full(len(Of), -1.)
     for j in range(5):
         w = (fl == j) & (spitz > .6)
         if w.sum() < 9: continue
         q = Of[w]; o = Of[(fl == j) & (fern > .3)]; d = norm(q.mean(0) - o.mean(0)); hoch = norm((A(0, 0, 1) if j < 4 else A(.55, .1, .75)) - d * ((A(0, 0, 1) if j < 4 else A(.55, .1, .75)) @ d)); sp = (q @ d).max(); se = np.cross(d, hoch); mi = (q @ se).mean()
         nagel[w] = 1 - np.hypot((q @ d - sp + .0085) / .0066, (q @ se - mi) / .0052); nagel[w] = np.where(NO[w] @ hoch > .35, nagel[w], -1)
-    c = misch(c, hx('F3CDB4'), weich(0, .12, nagel)); c = misch(c, hx('A8604E'), .7 * weich(-.28, -.05, nagel) * (nagel < 0)); r = rausch(Of, 330, 5); c = misch(c, hx('3A2A40'), .55 * weich(.86, .96, r) * weich(.45, .7, fern) * (nagel < 0)); flaeche('haut', np.minimum(.030 - sch, 1), 0, c, wand=False, rest=.16)
+    c = misch(c, hx('DCA691'), weich(0, .12, nagel)); c = misch(c, hx('A8604E'), .7 * weich(-.28, -.05, nagel) * (nagel < 0)); flaeche('haut', np.minimum(.030 - sch, 1), 0, c, wand=False, rest=.16)
     # ---- Handschuh: weiches dunkles Leder, darüber Rückenplatte, Daumen- und Zeigefingerverstärkung, Bund an jedem Finger, Handflächenpolster
-    ko = rausch(Of, 60, 1); na = lambda w: weich(.0009, .0004, np.abs(w)); g0 = np.tile(hx('3A2E42'), (len(Of), 1)) * (.86 + .3 * ko)[:, None]; g0 = misch(g0, hx('6A5A72'), .5 * weich(.42, .6, fern) * weich(.5, .7, rausch(Of, 210, 2))); g0 = misch(g0, hx('15101C'), .7 * na(Of[:, 0] * .8 + .012 + .004 * np.sin(Of[:, 1] * 60))); flaeche('leder', sch, .0026, licht(g0), dk=.0026, rest=.24)
-    br = np.tile(hx('6A4130'), (len(Of), 1)) * (.80 + .4 * rausch(Of, 85, 3))[:, None]; br = misch(br, hx('A5714A'), .5 * weich(.62, .8, rausch(Of, 160, 4))); br = licht(br); stich = lambda c, w, q: misch(c, hx('D9B27A'), .85 * (np.abs(w - .0035) < .0011) * (np.sin(q * 1500) > -.1))
-    mx = Of[(fern < .1) & (dau < .3) & (y0 < -.03) & (y0 > -.08)][:, 0].mean(); u, v = Of[:, 0] - mx, -Of[:, 1]; platte = np.minimum.reduce([.030 - np.abs(u) - .25 * np.maximum(0, .035 - v), v - .016, .078 - v, .105 - v - np.abs(u) * .9, (NO[:, 2] - .15) * .1, (.35 - dau) * .1]); flaeche('leder', platte, .0052, stich(br, platte, Of[:, 0] + Of[:, 1]), dk=.003)
+    ko = rausch(Of, 60, 1); na = lambda w: weich(.0009, .0004, np.abs(w)); g0 = np.tile(hx('1C2340'), (len(Of), 1)) * (.84 + .32 * rausch(Of * A(1, .3, 1), 130, 31))[:, None]; g0 = misch(g0, hx('2C365C'), .5 * weich(.42, .6, fern) * weich(.5, .7, rausch(Of, 210, 2))); g0 = misch(g0, hx('10152C'), .7 * na(Of[:, 0] * .8 + .012 + .004 * np.sin(Of[:, 1] * 60))); flaeche('leder', sch, .0026, licht(g0), dk=.0026, rest=.24)
+    br = np.tile(hx('20294A'), (len(Of), 1)) * (.82 + .36 * rausch(Of * A(1, .3, 1), 110, 3))[:, None]; br = misch(br, hx('303B62'), .5 * weich(.62, .8, rausch(Of, 160, 4))); br = licht(br); stich = lambda c, w, q: misch(c, hx('5A678F'), .7 * (np.abs(w - .0035) < .0011) * (np.sin(q * 1500) > -.1))
+    mx = Of[(fern < .1) & (dau < .3) & (y0 < -.03) & (y0 > -.08)][:, 0].mean(); u, v = Of[:, 0] - mx, -Of[:, 1]; platte = np.minimum.reduce([v - .036, .056 - v, (NO[:, 2] - .15) * .1, (.35 - dau) * .1]); flaeche('leder', platte, .0052, stich(br, platte, Of[:, 0] + Of[:, 1]), dk=.003)
     zp = np.minimum.reduce([(ind - .55) * .03, (.40 - fern) * .03, (NO[:, 2] + .15) * .05]); dp = np.minimum.reduce([(dau - .55) * .03, (.42 - fern) * .03, (NO @ norm(A(.6, 0, .6)) + .2) * .05])
     for w in (zp, dp): flaeche('leder', w, .0048, stich(br, w + .0025, Of[:, 1]), dk=.0026)
-    flaeche('leder', np.minimum.reduce([(-.35 - NO[:, 2]) * .05, .034 - np.abs(u), v - .018, .082 - v, (.4 - dau) * .1]), .0046, licht(np.tile(hx('4A3038'), (len(Of), 1)) * (.8 + .4 * ko)[:, None]), dk=.0022)
-    bund = np.minimum(fern - .40, .61 - fern); flaeche('leder', bund, .0044, licht(np.tile(hx('241B2C'), (len(Of), 1)) * (.9 + .4 * ko)[:, None]), dk=.003)
+    flaeche('leder', np.minimum.reduce([(-.35 - NO[:, 2]) * .05, .034 - np.abs(u), v - .018, .082 - v, (.4 - dau) * .1]), .0046, licht(np.tile(hx('171D36'), (len(Of), 1)) * (.8 + .4 * ko)[:, None]), dk=.0022)
+    bund = np.minimum(fern - .40, .61 - fern); flaeche('leder', bund, .0044, licht(np.tile(hx('181F3A'), (len(Of), 1)) * (.9 + .4 * ko)[:, None]), dk=.003)
     # ---- Goldnieten auf den Knöcheln, goldene Raute auf der Platte
     def niete(ort, r, hoehe, lang=1.):
         i = int(np.argmin(np.linalg.norm(Of - ort, axis=1) + (NO[:, 2] < .2))); j = int(np.argmin(np.linalg.norm(Of - (Of[i] + A(0, -.012, 0)), axis=1))); Q = {}
         for h in HALTUNG: n = gl(N[h], 2)[i]; n = norm(n); t = X[h][j] - X[h][i]; t = norm(t - n * (t @ n)); s = np.cross(n, t); o = X[h][i] + n * .0046; Q[h] = np.array([o + t * r * lang, o + s * r, o - t * r * lang, o - s * r, o + n * hoehe, o + t * r * lang - n * .003, o + s * r - n * .003, o - t * r * lang - n * .003, o - s * r - n * .003])
         S.append(Stueck('metall', Q, [q for e in range(4) for q in ((e, (e + 1) % 4, 4), (e + 5, (e + 1) % 4 + 5, (e + 1) % 4), (e + 5, (e + 1) % 4, e))], np.array([hx(x) for x in ('E0B25E', 'BD9250', 'A57A3E', 'BD9250', 'FFE3A0', '6E4A28', '6E4A28', '6E4A28', '6E4A28')]), False))
-    for w in (ind, mit, rin, kl): q = Of[(w > .35) & (w < .65) & (NO[:, 2] > .5) & (fern < .1)]; niete(q.mean(0) if len(q) else A(0, -.08, .02), .0052, .0040, 1.25)
-    niete(A(mx, -.040, .02), .0085, .0042, 1.5)
+    # ---- Goldstickerei auf der Seite des Handschuhs, die der Spieler sieht (Daumenseite vor dem Handgelenk): rechts ein gefalteter
+    # Flieger (Shift), links eine kleine Falzlinie (E). Jede Ecke hängt an einem Dreieck des Handschuhs und geht mit allen Haltungen mit
+    zu = norm(A(.92, .20, .12)); ey = norm(A(0, -1, 0) - zu * -zu[1]); ex = np.cross(ey, zu); UV = np.stack([Of @ ex, Of @ ey], 1)
+    platz = np.where((sch[T].min(1) > 0) & (NO[T].mean(1) @ zu > .45) & (dau[T].max(1) < .5) & (fern[T].max(1) < .2))[0]; tri = T[platz]; A_, B_, C_ = (UV[tri[:, i]] for i in range(3))
+    def ort(p):
+        v0, v1, v2 = B_ - A_, C_ - A_, p - A_; de = v0[:, 0] * v1[:, 1] - v1[:, 0] * v0[:, 1]; de = np.where(np.abs(de) < 1e-12, 1e-12, de); b1 = (v2[:, 0] * v1[:, 1] - v1[:, 0] * v2[:, 1]) / de; b2 = (v0[:, 0] * v2[:, 1] - v2[:, 0] * v0[:, 1]) / de
+        gut = np.where((b1 > -.02) & (b2 > -.02) & (b1 + b2 < 1.02))[0]
+        if not len(gut): raise SystemExit('Stickerei liegt neben dem Handschuh: %s' % p)
+        i = max(gut, key=lambda i: Of[tri[i]].mean(0) @ zu); return tri[i], np.array([1 - b1[i] - b2[i], b1[i], b2[i]])
+    def band(art, mitte, linien, breite=.0019, hoch=.0033):
+        P_, G_, tt = [], [], []; laenge = sum(np.hypot(*np.subtract(b_, a_)) for a_, b_ in linien); weit = 0.
+        for a_, b_ in linien:
+            a_, b_ = np.array(a_) + mitte, np.array(b_) + mitte; l = np.hypot(*(b_ - a_)); quer = np.array([-(b_ - a_)[1], (b_ - a_)[0]]) / l * breite / 2; n = max(2, int(l / .0015)); erst = len(P_)
+            for i in range(n + 1):
+                for s_ in (-1, 1): P_.append(ort(a_ + (b_ - a_) * i / n + quer * s_)); G_.append((weit + l * i / n) / laenge)
+            for i in range(n): j = erst + 2 * i; tt += [(j, j + 3, j + 2), (j, j + 1, j + 3)]
+            weit += l
+        Q = {h: np.array([(X[h][ix_] * w_[:, None]).sum(0) + norm((N[h][ix_] * w_[:, None]).sum(0)) * hoch for ix_, w_ in P_]) for h in HALTUNG}
+        return Stueck(art, Q, np.array(tt), np.stack([np.array(G_)] + [np.zeros(len(G_))] * 2, 1))
+    mitte = UV[int(np.argmin(np.linalg.norm(Of - A(.026, -.021, .001), axis=1)))]
+    s_, l_, r_, m_ = (0, .015), (-.0115, -.012), (.0115, -.012), (0, -.007)
+    stick = band('stick', mitte, [(s_, l_), (l_, m_), (m_, r_), (r_, s_), (s_, m_)])
+    falz = band('falz', mitte, [((-.009, -.009), (-.003, .006)), ((-.003, .006), (.003, -.005)), ((.003, -.005), (.009, .010))])
     # ---- starr am Unterarm: rechts Lederriemen mit Goldschnalle, links violette Stoffbinden; Bündchen; gefalteter Papierärmel
     d = norm(ell); teile = {'r': [], 'l': [], '': []}; from mathutils.bvhtree import BVHTree; lb = BVHTree.FromPolygons(X['ruhig'].tolist(), T.tolist())
     def ring(t0, t1, ab, art, farbe, seite, schraeg=0., saat=0, n=26):
@@ -127,16 +148,18 @@ def main():
         tt = [q for z in range(4) for j in range(n) for q in ((z * n + j, z * n + (j + 1) % n, (z + 1) * n + (j + 1) % n), (z * n + j, (z + 1) * n + (j + 1) % n, (z + 1) * n + j))]; g = np.array(g); q = np.array(tt)
         if (np.cross(g[q[:, 1]] - g[q[:, 0]], g[q[:, 2]] - g[q[:, 0]]) * (g[q].mean(1) - np.outer(g[q].mean(1) @ d, d))).sum() < 0: q = q[:, ::-1]
         teile[seite].append(Stueck(art, {'ruhig': g}, q, np.array(C)))
-    for i, t in enumerate((.010, .034, .060, .084)): ring(t, t + .019, .0066 + .0018 * (i % 2), 'leder', ('6A4130', '4A2E2A')[i % 2], 'r', .006 * (-1) ** i, i)
-    for i, t in enumerate((.006, .024, .044, .063, .083, .102)): ring(t, t + .024, .0052 + .0024 * (i % 2), 'stoff', ('5A4A78', '473A62', '6A5A88')[i % 3], 'l', .012 * (-1) ** i, i + 9)
-    ring(.142, .172, .010, 'stoff', '2B2339', '', 0, 5)
+    for seite in ('r', 'l'):
+        for i, t in enumerate((.006, .034, .062, .090, .116)): ring(t, t + .030, .0052 + .0012 * (i % 2), 'stoff', ('1D2544', '181F39')[i % 2], seite, .004 * (-1) ** i, i + (0 if seite == 'r' else 9))
+        if seite == 'r': ring(.040, .056, .0092, 'leder', '1D181F', seite, 0, 3)
+    ring(.142, .172, .010, 'stoff', '1D2544', '', 0, 5)
+    teile['l'].append(falz)
+    teile['r'].append(stick)
     def kasten(m_, ax, gr, farbe, seite):   # kleiner Kasten in Achsen ax
         q = np.array([[x, y, z] for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]) * np.array(gr) / 2; P = m_ + q @ ax; f = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]; teile[seite].append(Stueck('metall', {'ruhig': P}, [t for a_, b_, c_, d_ in f for t in ((a_, b_, c_), (a_, c_, d_))], np.array([hx(farbe) * (.75 + .5 * (y[2] > 0)) for y in q]).clip(0, 1), False))
     q = norm(np.cross(d, A(0, 0, 1))); up = norm(np.cross(q, d)); ax = np.stack([q, d, up])
-    for t in (.0195, .0695):
-        h = lb.ray_cast(Vector(d * t + up * .09), Vector(-up)); m_ = np.array(h[0]) + up * .0105
-        for s_ in (-1, 1): kasten(m_ + q * .0085 * s_, ax, (.0035, .021, .004), 'D3A65A', 'r'); kasten(m_ + d * .0095 * s_, ax, (.020, .0035, .004), 'D3A65A', 'r')
-        kasten(m_ + q * .001, ax, (.017, .0022, .003), 'F0CB82', 'r')
+    for seite in ('r',):   # links steckt dort das Papier (orianzeige.js)
+        h = lb.ray_cast(Vector(d * .048 + up * .09), Vector(-up)); m_ = np.array(h[0]) + up * .0125
+        for s_ in (-1, 1): kasten(m_ + q * .0075 * s_, ax, (.003, .018, .0035), 'BD9250', seite); kasten(m_ + d * .0080 * s_, ax, (.017, .003, .0035), 'BD9250', seite)
     # Ärmel: gefaltetes Papier, jede Fläche mit eigenem Ton, umgeschlagener Saum mit Goldkante, rotes Futter
     r = np.random.default_rng(4); n = 9; R = [(.168, .046), (.200, .056), (.255, .053), (.300, .062), (.365, .058), (.420, .068), (.500, .066)]; g = []
     for z, (t, w) in enumerate(R):
@@ -155,6 +178,7 @@ def main():
     w = H.wurzel('ori_hand'); alleO = []
     for art in ('haut', 'leder', 'metall'):                     # gleiche Stoffe zusammen, sonst zeichnet das Spiel jedes Teil einzeln
         L_ = [s for s in S if s.art == art]
+        if not L_: continue
         for s in L_:
             if not s.glatt: f = s.T.ravel(); s.Q = {h: x[f] for h, x in s.Q.items()}; s.c = s.c[f]; s.T = np.arange(len(f)).reshape(-1, 3)
         of = np.cumsum([0] + [len(s.c) for s in L_]); alleO.append(Stueck(art, {h: np.concatenate([s.Q[h] for s in L_]) for h in HALTUNG}, np.concatenate([s.T + o for s, o in zip(L_, of)]), np.concatenate([s.c for s in L_])).netz(art))
