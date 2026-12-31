@@ -79,7 +79,7 @@ function plan({ k, schraeg, prisma, haken, knoten, kanten, hoehe }) {
       prisma(h.P, (x, z, w, t, a) => { schraeg(x, z, w, t, -a, -2, y, { tritt: true, art: 'holz' }); schraeg(x, z, w, t, -a, y + DECKE, oben, MASSIV); });
       h.S.forEach((s, i) => { const l = h.tuer[i], e = i ? WAND : 0; if (l) { kasten(s, -0.01, l[0], -WAND, 0, y - 2, y + DECKE, MASSIV); kasten(s, l[1], s.l, -WAND, 0, y - 2, y + DECKE, MASSIV); kasten(s, l[0], l[1], -WAND, 0, y + 2.8, y + DECKE, MASSIV); } else kasten(s, 0, s.l, -WAND, 0, y - 2, y + DECKE, MASSIV); void e; });
       const s = h.S[0], M = MOEBEL[h.id], ding = { deckung: true, art: 'holz' }; const kiste = (q, e = ding) => kasten(s, q[0], q[1], q[2], q[3], y, y + (q[4] || 1.4), e);
-      for (const q of Object.values(MOEBEL_S9[h.id] || {})) k(q[0], q[1], q[2], q[3], y, y + q[4], ding);
+      for (const q of Object.values(MOEBEL_S9[h.id] || {})) k(q[0], q[1], q[2], q[3], y + (q[5] || 0), y + q[4], ding);
       for (const [n, q] of Object.entries(M || {})) { if (n === 'tische') for (const [x, z] of q) kasten(s, x - 0.42, x + 0.42, z - 0.42, z + 0.42, y, y + 0.8, { ...ding, ding: true }); else if (n === 'seile') for (const [x, z] of q) kasten(s, x - 0.08, x + 0.08, z - 1.2, z + 1.2, y, y + 0.95, ding); else if (Array.isArray(q[0])) q.forEach((p) => kiste(p)); else kiste(q, n === 'bank' || n === 'buehne' ? { tritt: true, art: 'holz' } : ding); }
     } else if (amHaus(h.id)) {   // a room over the ground floor: hollow where it is (wohnung.js)
       const W = amHaus(h.id), s = h.S[0], boden = y + W.hoch, [x0, x1, z0, z1] = W.raum, tief = Math.min(...h.P.map((p) => (p[0] - s.a[0]) * s.nx + (p[1] - s.a[1]) * s.nz));
@@ -116,5 +116,5 @@ function plan({ k, schraeg, prisma, haken, knoten, kanten, hoehe }) {
 }
 // built on the pavement and in the parking lane: [u, metres before the building line, width, depth, height]
 export const AUFBAU = [[2.2, 5.2, 5.6, 0.2, 1.0], [53, 5.9, 7, 0.2, 1.0], [23.4, 5.4, 4.4, 1.9, 2.3], [38, 5.2, 5.4, 2.1, 2.5]];
-export const GRANDAVENUE = { id: 'grandavenue', x0: -172, x1: -94, z0: -33, z1: 31, h: 22, glas: true, plan, nah() {}, fern() {} };
+export const GRANDAVENUE = { id: 'grandavenue', x0: -172, x1: -94, z0: -33, nord: -81,   /* nord: Frau Aydin's flat lies beyond the block; detail is measured from there too */ z1: 31, h: 22, glas: true, plan, nah() {}, fern() {} };
 export const lokalGA = lokal;
