@@ -17,13 +17,18 @@ export const LAMPEN_RESTWERT = [
   [1.55, 2.6, -2.3, [1.0, 0.6, 0.28], 1.0], [3.9, 2.75, -3.6, [1.0, 0.62, 0.3], 0.9], [1.6, 2.35, -6.4, [1.0, 0.7, 0.38], 1.6, 0.45], [6.2, 2.6, -7.6, [1.0, 0.62, 0.3], 1.2],
   [3.4, 2.3, -10.2, [1.0, 0.72, 0.4], 1.5, 0.3], [3.6, 3.4, -11.7, [1.0, 0.7, 0.4], 1.7, 0.35], [7.0, 2.55, -3.6, [1.0, 0.78, 0.48], 2.4, 0.8], [5.7, 2.5, -3.8, [1.0, 0.68, 0.34], 1.6, 0.65], [6.9, 1.9, -11.6, [0.55, 0.22, 1.0], 0.9],
 ];
+// Pixel & Pappe: violet dusk, warm islands over the comics and the table, turquoise and pink in the arcade corner and the cabinet.
+export const LAMPEN_PIXEL = [
+  [1.7, 2.75, -3.6, [1.0, 0.74, 0.42], 1.5, 0.2], [2.4, 2.75, -9.4, [1.0, 0.7, 0.4], 1.4], [5.5, 2.45, -8.1, [1.0, 0.76, 0.4], 1.9, 0.45], [4.1, 2.7, -5.4, [1.0, 0.6, 0.55], 1.2, 0.4],
+  [5.9, 2.9, -10.1, [0.35, 0.8, 0.9], 1.3], [6.2, 3.2, -3.0, [0.4, 0.85, 0.9], 0.9], [6.2, 3.2, -6.0, [1.0, 0.4, 0.7], 0.8], [1.3, 3.2, -7.6, [0.95, 0.45, 0.8], 0.8], [3.9, 3.5, -1.8, [1.0, 0.82, 0.55], 0.9],
+];
 // Frau Aydin's flat (stadt_aydin_innen.js), places in world coordinates: [x, y, z, strength, colour, what hangs there]
 export const LAMPEN_AYDIN = [
   [-166.6, 2.6, -76.2, 1.3, [1.0, 0.7, 0.36], 'haenge'], [-168.1, 1.55, -73.75, 0.9, [1.0, 0.62, 0.28], 'steht'], [-165.0, 2.5, -79.0, 0.5, [1.0, 0.66, 0.34], 'haenge'],
   [-160.6, 2.15, -77.1, 1.6, [1.0, 0.7, 0.36], 'haenge'], [-160.0, 2.75, -79.2, 0.7, [1.0, 0.82, 0.6], ''], [-158.2, 1.9, -76.4, 0.8, [1.0, 0.55, 0.3], ''], [-162.2, 2.7, -74.6, 0.45, [1.0, 0.7, 0.4], 'haenge'],
 ];
 const ayX = (wz) => wz + 80.6, ayZ = (wx) => -(wx + 169.4);   // world to the frame of her front
-const M = MOEBEL_LAEDEN.spaetschicht, R = MOEBEL_LAEDEN.restwert;
+const M = MOEBEL_LAEDEN.spaetschicht, R = MOEBEL_LAEDEN.restwert, P = MOEBEL_LAEDEN.pixel;
 
 // how a room's surfaces are painted (GLSL; in: p, n in the room, stoff; changes c and glanz)
 const BODEN_DIELEN = (r, a, b) => `
@@ -56,6 +61,19 @@ const ANSTRICH_RESTWERT = () => ({
         vec3 stein = mix( vec3( 0.14, 0.1, 0.09 ), vec3( 0.32, 0.13, 0.09 ) * ( 0.7 + 0.6 * rzahl( floor( t ) ) ), fuge ); c = mix( stein, c * ( 0.85 + 0.25 * rrausch( q * 5.0 ) ), putz );
         c *= 1.0 - 0.2 * smoothstep( 2.6, 3.9, p.y ) * rrausch( q * vec2( 3.0, 0.6 ) ); }
       else { float f = fract( q.x / 0.55 ); c *= mix( 0.6, 1.0, smoothstep( 0.0, 0.03, f ) ) * ( 0.85 + 0.3 * rrausch( q * vec2( 4.0, 2.0 ) ) ); c = mix( c, vec3( 0.2, 0.11, 0.07 ), 0.6 * smoothstep( 0.6, 0.84, rrausch( q * vec2( 3.0, 5.0 ) + 7.0 ) ) * smoothstep( 1.1, 0.0, p.y ) ); glanz = 0.3; }   // petrol sheet metal, rusting from the foot`,
+});
+const ANSTRICH_PIXEL = (r) => ({
+  boden: BODEN_DIELEN(r, ...r.weg) + `
+      if ( p.z < -9.0 && p.x > 4.2 ) { vec2 t = p.xz / 0.34, f = fract( t ) - 0.5; float h = rzahl( floor( t ) ); c = vec3( 0.07, 0.035, 0.14 ) * ( 0.85 + 0.3 * rrausch( p.xz * 30.0 ) );   // the arcade's carpet
+        float form = h < 0.33 ? step( abs( length( f ) - 0.2 ), 0.04 ) : h < 0.66 ? step( abs( f.x + f.y ), 0.05 ) * step( length( f ), 0.3 ) : step( length( f ), 0.09 );
+        c = mix( c, h < 0.33 ? vec3( 0.05, 0.55, 0.55 ) : h < 0.66 ? vec3( 0.8, 0.12, 0.35 ) : vec3( 0.85, 0.6, 0.05 ), form ); glanz = 0.0; }`,
+  decke: `c *= 0.8 + 0.3 * rrausch( p.xz * 1.6 ) + 0.1 * step( 0.5, fract( p.x / 0.4 ) );`,
+  wand: `( p.x > 7.58 || p.x < 0.32 || p.z < -11.66 )`,
+  waende: `
+      if ( p.y > 1.25 ) {   // violet paper with a faint pattern of little squares, painted by hand
+        vec2 t = q / 0.26; t.x += 0.5 * mod( floor( t.y ), 2.0 ); vec2 f = abs( fract( t ) - 0.5 ); c *= 1.0 + 0.16 * step( max( f.x, f.y ), 0.12 ) * step( 0.4, rzahl( floor( t ) ) );
+        c *= 0.86 + 0.3 * rrausch( q * vec2( 2.2, 1.3 ) ) - 0.14 * smoothstep( 2.8, 3.9, p.y ); }
+      else { float f = fract( q.x / 0.2 ); c *= mix( 0.55, 1.0, smoothstep( 0.0, 0.07, f ) ) * ( 0.85 + 0.3 * rrausch( vec2( q.x * 26.0, q.y * 1.4 ) ) ); glanz = 0.2; }   // warm boards`,
 });
 // her floor, walls and ceiling: honey boards and a tiled kitchen floor, papered living room over terracotta, tiles in the kitchen
 const ANSTRICH_AYDIN = () => ({
@@ -100,6 +118,12 @@ export const RAEUME = [{
   schatten: [[0.06, 0.13, 0.16], [0.13, 0.25, 0.28]], himmel: [[0.02, 0.04, 0.08], [0.28, 0.38, 0.4]], sonne: [1.7, 1.15, 0.6],
   fenster: [[0.55, 2.8, 0.65, 3.1], [5.2, 7.45, 0.65, 3.1], [3.2, 4.8, 0.0, 2.8]],
   moebel: [...R.regale, R.theke, R.bank, R.wuehl, R.tvs, R.schraenke, R.hinten, R.verboten, R.automat],
+}, {
+  haus: 'pixel', anstrich: ANSTRICH_PIXEL, markise: true, x: [0.29, 7.61], z: [-11.72, -0.28], staub: 0.03, lampen: LAMPEN_PIXEL,
+  schatten: [[0.13, 0.1, 0.25], [0.31, 0.27, 0.43]], himmel: [[0.02, 0.03, 0.08], [0.36, 0.36, 0.42]], sonne: [2.0, 1.35, 0.7],
+  fenster: [[0.55, 2.8, 0.65, 3.1], [5.2, 7.35, 0.65, 3.1], [3.2, 4.8, 0.0, 2.8]],
+  moebel: [P.kisten, P.figuren, P.vitrine, P.theke, P.automat, P.tisch, P.spiele],
+  weg: [[4.0, -0.4], [2.6, -8.2]],
 }];
 
 const z = (v) => v.toFixed(4), v3 = (a) => `vec3( ${a.map(z).join(', ')} )`, v4 = (a) => `vec4( ${a.map(z).join(', ')} )`;
