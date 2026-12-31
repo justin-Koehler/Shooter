@@ -1,5 +1,7 @@
 # Erzähler
 
+**Stand 31.12.:** Die Zwischensequenzen sind entfernt, der Erzähler ist derzeit nicht im Spiel.
+
 Der Erzähler spricht in Zwischensequenzen und auf Missionskarten, nie im Gefecht. Justin hat am 30.12.2026 aus neun Proben die Nummer 7 gewählt: tief, ruhig, eindringlich, am Satzende fast geflüstert. Er spricht Englisch wie alle Figuren.
 
 Die Stimme ist künstlich und keiner echten Person nachgebildet. Sie wurde mit Qwen3-TTS (Apache 2.0) nur aus einer Beschreibung entworfen.
