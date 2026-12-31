@@ -5,7 +5,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 ## In main, noch nicht online
 
 - **Station 9: zwei neue Räume** (31.12.): Frau Aydins Wohnung mit Balkon und Außentreppe in der Willow Street und die Redaktion Daily Pulse sind begehbar; die Szenen der Missionen 3 und 4 spielen jetzt dort.
-
+- **Die Stadt erinnert sich an Station 9** (Justin, 31.12.): nach jeder Mission bleibt etwas zurück, und mit dem Fortschritt kommt Leben dazu (Briefe an der Wache, Nachbarn, Händler, Café, Basketball, Park, Karussell, Gegendarstellung). `quelle/stadt_erwacht*.js`
 - **Station 9 – Die Kapsel** (Justin, 31.12.): neue Geschichte mit fünf Missionen in der offenen Stadt, im Menü unter „Station 9“, mit eigenem Spielstand ([Stand und Lücken](../missions/station9.md)).
 - **Jede Ecke klingt anders, etwas mehr Licht** (Justin, 31.12., Etappe 5 von 5): Geräusche für Wohnstraßen, Hochbahn, Avenue, Höfe, Uferpark, Steg, Feuerwache und die besonderen Stellen (`quelle/stadt_klang.js`); Lichtbahnen auch unter der Water Street, kleine spiegelnde Pfützen, warmer Schein vor Läden, violetter Ton in Höfen. Wandernde Laubschatten auf Fassaden fehlen noch.
 - **Sieben besondere Stellen** (Justin, 31.12., Etappe 4 von 5): erstarrter Wasserstrahl, schwebender Schirm, kreisende Papiere, Pfütze mit anderer Stadt, aufsteigendes Laub, rückwärts laufende Uhr, reglos stehender Ballon. `quelle/stadt_wunder.js`
