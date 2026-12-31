@@ -6,6 +6,7 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
+31.12.: Tierlaute, Miso und Spark in Feuerwache 9 (Justin; `claude/project-thread-c99amv`; neu `quelle/tierklang.js`, `quelle/stadt_wachtiere.js`, dazu `stadt_vierbeiner.js`, wenige Zeilen in `unterwegs.js`): fertig. **Justin prüft von Hand** (vor allem den Klang). Offen: Knurren vor dem ersten Riss, Streicheln, Spark beim Einsatzalarm.
 31.12.: Mrs. Alvarez mit eigenem Kopf und eigener Kleidung (Justin, erste 20 Minuten; `claude/project-thread-2o5w8s`; `werkzeuge/blender/leute_story.py`, `person_buerger.py`): fertig. **Justin prüft von Hand.**
 31.12.: Raubzug „The Last Withdrawal“ (Justin; `claude/project-thread-d0rn09`; `quelle/raubzug.js`, `raubzugspiel.js`, Anschlüsse in `offenspiel.js`, `unterweltspiel.js`): fertig. **Justin prüft von Hand.** Offen: eigene Vertonung und Ton für den Riss, Spieldauer (deutlich unter den gewünschten 20 bis 30 Minuten), die Storymission nach „Publish“.
 
