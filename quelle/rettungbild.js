@@ -111,6 +111,9 @@ export function abgeben(S, ort) {
   R.fahrer = null;
 }
 
+// after loading: as if he had just been handed over
+export function versorgt(S, ort) { ziel(S, ort); fahrer(S); abgeben(S, ort); }
+
 // the station's firefighter is back once the one at the car is gone
 export function takt(S) {
   const R = S.rettung; if (!R?.kollege || da(S, R.kollege)) return;
