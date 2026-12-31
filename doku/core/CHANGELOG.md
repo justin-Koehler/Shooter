@@ -4,6 +4,8 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Station 9: zwei neue Räume** (31.12.): Frau Aydins Wohnung mit Balkon und Außentreppe in der Willow Street und die Redaktion Daily Pulse sind begehbar; die Szenen der Missionen 3 und 4 spielen jetzt dort.
+
 - **Station 9 – Die Kapsel** (Justin, 31.12.): neue Geschichte mit fünf Missionen in der offenen Stadt, im Menü unter „Station 9“, mit eigenem Spielstand ([Stand und Lücken](../missions/station9.md)).
 - **Sieben besondere Stellen** (Justin, 31.12., Etappe 4 von 5): erstarrter Wasserstrahl, schwebender Schirm, kreisende Papiere, Pfütze mit anderer Stadt, aufsteigendes Laub, rückwärts laufende Uhr, reglos stehender Ballon. `quelle/stadt_wunder.js`
 - **Häuser und kleine Geschichten** (Justin, 31.12., Etappe 3 von 5): jedes fünfte Brownstone erzählt etwas (Kinderbilder, Klavier am Fenster, Dachpflanzen, Kaffee und Zeitung, Trikot, Fernseher, bewachsener Eingang); fünf stille Szenen (Geburtstag im Park, Umzug an der Depot Road, unterbrochenes Basketballspiel, halbes Wandbild, Schachpartie). Behoben: Schmuck an südlichen Hausreihen lag am falschen Ort. `quelle/stadt_geschichten.js`

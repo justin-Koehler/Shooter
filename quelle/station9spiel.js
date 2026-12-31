@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { Offenspiel } from './offenspiel.js';
 import { OffeneWelt, Handgriffe, Alarm, Einsaetze } from './offenwelt.js';
 import { Kampagne } from './kampagne.js';
-import { MISSIONEN, REIHE, EINSTIEG, SPEICHER9, ORT, DACH, DACH_HOEHE, DIALOG, STUHL, NACHREDE, leer9, lies9, naechste, Jagd, Wahrnehmung } from './station9.js';
+import { MISSIONEN, REIHE, EINSTIEG, SPEICHER9, ORT, DACH, DACH_HOEHE, WOHN_HOEHE, RED_HOEHE, BEN_DACH, DIALOG, STUHL, NACHREDE, leer9, lies9, naechste, Jagd, Wahrnehmung } from './station9.js';
 import * as B9 from './station9bild.js';
 import { UNFALL } from './unfallplan.js';
 
@@ -59,7 +59,9 @@ export class Station9 extends Offenspiel {
     // the wreck stays until the city takes it away after the video
     if (f('s9_1') && !f('s9_4') && M !== 's9_1') { this._wrack('dauer9', 6); }
     if (f('s9_2') && M !== 's9_2') this._tropfen(this._jagdWeg().slice(0, 4), 'dauer9');
-    if (f('s9_3')) { const z = B9.zeichnung(); z.position.set(DACH.x1 - 0.06, DACH_HOEHE + 1.0, 4.3); z.rotation.y = -Math.PI / 2; B._dazu(z, null, 'dauer9'); this._wohnung('dauer9'); }
+    // Frau Aydin's flat: Chalk's little drawing stays on the balcony, and somebody is at home
+    if (f('s9_3')) { this._ding(B9.zeichnung(), -169.47, WOHN_HOEHE + 1.0, -73.9, -Math.PI / 2, 'dauer9'); if (M !== 's9_3') { this._wohnung('dauer9'); this._figur('aydin', -164.8, -78.6, { gruppe: 'dauer9', gier: -1.2, y: WOHN_HOEHE }); } }
+    if (f('s9_4') && M !== 's9_4') this._figur('mara', -167.6, -16.4, { gruppe: 'dauer9', gier: Math.PI, y: RED_HOEHE });
     if (f('s9_4') && !s.mara) this._blaetter('dauer9');
   }
   _frei(leise = false) {
@@ -132,9 +134,8 @@ export class Station9 extends Offenspiel {
   _wrack(gruppe, zustand) { const [x, z] = ORT.unfall, q = this.bild.unfall(x, z, 0.45, gruppe, zustand); return q; }
   _tropfen(P, gruppe) { for (let i = 0; i + 1 < P.length; i++) { const [a, b] = P[i], [c, e] = P[i + 1], n = Math.floor(weg(P[i], P[i + 1]) / 1.4); for (let j = 0; j < n; j++) { const x = a + (c - a) * j / n + Math.sin(j * 7) * 0.3, z = b + (e - b) * j / n + Math.cos(j * 5) * 0.3; this._ding(B9.tropfen(), x, this.boden(x, z) + 0.03, z, 0, gruppe).o.rotation.x = -Math.PI / 2; } } }
   _blaetter(gruppe) { const [x, z] = ORT.redaktion; for (let i = 0; i < 6; i++) { const q = B9.zeitung(), a = x - 1.6 + i * 0.66, b = z + 0.9 + (i % 2) * 0.35; this._ding(q, a, this.boden(a, b) + 0.02 + i * 0.004, b, 0, gruppe); q.rotation.set(-Math.PI / 2, 0, i * 0.9 - 2.2); } }
-  _wohnung(gruppe) {
-    const y = DACH_HOEHE, w = this.bild._dazu(B9.wohnung(), null, gruppe); w.o.position.set(-108.6, y, 1); const g = this.bild._dazu(B9.gelaender(7.6), null, gruppe); g.o.position.set(DACH.x1 - 0.15, y, 1); return w.o;
-  }
+  // the television in Frau Aydin's living room (the room itself is part of the city)
+  _wohnung(gruppe) { const tv = B9.monitor(); this._ding(tv, -163.75, WOHN_HOEHE + 0.6, -76.8, -Math.PI / 2, gruppe); return tv; }
   _partner(name, x, z, y = null) { if (!this.partner || this.partner.name !== name) { if (this.partner) this.bild.weg(this.partner.d); const d = this._figur(name, x, z, { y }); this.partner = { name, d, ziel: null }; } return this.partner.d; }
 
   // ---------- the scenes
@@ -388,18 +389,20 @@ export class Station9 extends Offenspiel {
     return (dt) => { if (A) A(dt); return fertig && this._gesagt(); };
   }
   _wohnungHer() { return this._hol('wohnung', () => this._wohnung('mission')); }
-  _aydinHer() { return this._hol('aydin', () => this._figur('aydin', -106.9, 3.4, { gier: 2.4, y: DACH_HOEHE })); }
-  // 3.4: shoes off
+  _aydinHer() { return this._hol('aydin', () => this._figur('aydin', -168.4, -76.8, { gier: -1.6, y: WOHN_HOEHE })); }
+  // 3.4: shoes off. Over the roofs to Willow Street in one cut, then both come down on her balcony
   _s_schuhe() {
-    const d = this.d, y = DACH_HOEHE; this._wohnungHer(); const a = this._aydinHer(), p = this._dachPartner(); this.duo = null;
-    const kn = this._hol('kanne', () => this._ding(B9.kanne(), -101.6, y, 2.6)); let kippt = 0, A = null, fertig = false;
-    this._marke(-102.5, 1.5);
+    const d = this.d, y = WOHN_HOEHE; this._wohnungHer(); const a = this._aydinHer(), p = this._dachPartner(); this.duo = null;
+    const kn = this._hol('kanne', () => this._ding(B9.kanne(), -170.75, y, -74.2)); let kippt = 0, A = null, fertig = false, t = 0;
+    d.spieler.gesperrt = true; d.anzeige.hinweis('Über die Dächer zur Willow Street', 2.4); d.blende(1, 0.25); this._marke(...ORT.wohnung);
     return (dt) => {
-      if (!A && this._da([-102, 1.5], 3, y)) {
-        d.spieler.gesperrt = true; d.spieler.gier = blickt([d.spieler.k.x, d.spieler.k.z], [-106.9, 3.4]);
+      t += dt;
+      if (!A && t > 0.45) {
+        d.spieler.setzeOrt(-170.2, -74.9, blickt([-170.2, -74.9], [-170, -78]), y + 2.2); d.spieler.nick = -0.2; d.blende(0, 0.35);
+        p.fig.position.set(-170.3, y + 2.5, -77.4); a.fig.position.set(-168.4, y, -76.8);
         A = this._ablauf([
-          [0, () => { this._pfad(a, [[-104, 2.8, y]], 1.2, () => this._schau(a, d.spieler.k.x, d.spieler.k.z)); }],
-          [0.45, () => this._pfad(p, [[-102.4, 0.4, y]], 2)],
+          [0, () => this._pfad(a, [[-169.25, -76.8, y], [-169.9, -79, y]], 2.6, () => this._schau(a, d.spieler.k.x, d.spieler.k.z))],
+          [0.45, () => this._pfad(p, [[-170.3, -77.6, y]], 5)],
           [1.35, () => { kippt = 1; d.klang.blech(0.5, false); }],
           [1.55, () => { kippt = -1; }],
           [1.95, () => this._sag(['aydin', 'Schuhe aus.'])],
@@ -413,26 +416,25 @@ export class Station9 extends Offenspiel {
     };
   }
   _s_tee() {
-    const d = this.d, y = DACH_HOEHE, w = this._wohnungHer(), a = this._aydinHer(), p = this._dachPartner(); let A = null, fertig = false, tv = 0;
-    const [tx, tz] = ORT.tisch; this._marke(tx, tz); this._pfad(p, [[-108.8, 0.4, y]], 1.6, () => this._schau(p, tx, tz + 1.4));
-    this._punkt(-108.2, 1.6, 'An den Tisch setzen', () => {
-      this.P = []; d.spieler.gesperrt = true; d.lauf.waffen = 'keine'; d.spieler.gier = blickt([d.spieler.k.x, d.spieler.k.z], [-109.6, 1.4]); d.spieler.nick = -0.25; this.d.held.heile(999);
+    const d = this.d, y = WOHN_HOEHE, tv = this._wohnungHer(), a = this._aydinHer(), p = this._dachPartner(); let A = null, fertig = false, an = 0;
+    const [tx, tz] = ORT.tisch; this._marke(tx, tz); this._pfad(p, [[-169.25, -76.8, y], [-168, -77.2, y], [-166, -76.9, y], [-165.6, -75.6, y]], 1.8, () => this._schau(p, tx, tz)); this._pfad(a, [[-169.25, -76.8, y], [-167, -78.4, y]], 1.4);
+    this._punkt(tx, tz, 'An den Tisch setzen', () => {
+      this.P = []; d.spieler.gesperrt = true; d.lauf.waffen = 'keine'; d.spieler.gier = blickt([d.spieler.k.x, d.spieler.k.z], [-165.6, -75.6]); d.spieler.nick = -0.3; this.d.held.heile(999);
       this._sag(['chalk', 'Ich hab nur gesehen, wie du mit dem Bullen geredet hast.'], ['funke', 'Und der Kaffee?'], ['chalk', 'Der war einfach da.'], ['chalk', 'Levin sollte die Kapsel zum Daily Pulse bringen. Darauf sind die Aufzeichnungen der manipulierten Ampelanlage.']);
       A = () => {
-        if (!tv && this._gesagt()) { tv = 1; this._pfad(a, [[-108.6, -0.3, y]], 1.2); d.spieler.gier = blickt([d.spieler.k.x, d.spieler.k.z], [-109, -0.95]); d.spieler.nick = -0.1; w.userData.tv.userData.zeig(true, true, 'EILMELDUNG'); this._sag(['tv', 'Ein Angehöriger der Feuerwache 9 steht unter Verdacht, den Fahrzeugbrand selbst verursacht zu haben.']); }
-        else if (tv === 1 && this._gesagt()) { tv = 2; this._spaeter(2.5, () => { fertig = true; }); }
+        if (!an && this._gesagt()) { an = 1; this._pfad(a, [[-164.7, -77.9, y]], 1.2); d.spieler.gier = blickt([d.spieler.k.x, d.spieler.k.z], [-163.75, -76.8]); d.spieler.nick = -0.15; tv.userData.zeig(true, true, 'EILMELDUNG'); this._sag(['tv', 'Ein Angehöriger der Feuerwache 9 steht unter Verdacht, den Fahrzeugbrand selbst verursacht zu haben.']); }
+        else if (an === 1 && this._gesagt()) { an = 2; this._spaeter(2.5, () => { fertig = true; }); }
       };
-    }, { weit: 2.2 });
+    }, { weit: 1.6, y });
     return (dt) => { if (A) A(dt); if (fertig) { d.spieler.gesperrt = false; d.lauf.waffen = 'alle'; return true; } return false; };
   }
 
   // 4.1: the newspaper
   _redaktionHer() {
-    const [x, z] = ORT.redaktionTisch, y = this.boden(x, z);
+    const y = RED_HOEHE;
     this._hol('blaetter', () => { this._blaetter('mission'); return true; });
-    this._hol('pult', () => this._ding(B9.tisch(1.5, 0.7), x, y, z, 0.75));
-    const tv = this._hol('tv', () => this._ding(B9.monitor(), x, y + 0.8, z, 0.75));
-    const mara = this._hol('mara', () => this._figur('mara', x - 0.8, z + 0.9, { gier: 2.4 }));
+    const tv = this._hol('tv', () => this._ding(B9.monitor(), -166.3, y + 0.82, -16.1, Math.PI + 1.9));   // turned to Mara until she shows it
+    const mara = this._hol('mara', () => this._figur('mara', -167.6, -16.4, { gier: 2.3, y }));
     return { tv: tv.o, mara };
   }
   _s_zeitung() {
@@ -457,30 +459,32 @@ export class Station9 extends Offenspiel {
     let t = 0, i = -1; return (dt) => { t += dt; const n = Math.floor(t / 2.4); if (n !== i && n < L.length) { i = n; const [s, axt, feuer] = L[n]; tv.userData.zeig(axt, feuer, original ? 'ORIGINAL' : 'DAILY PULSE · VIDEO'); this.d.anzeige.rede('Video', s, 2.4); if (n < (original ? 1 : 2)) this._ton('bahn'); } if (t > L.length * 2.4) { dann && dann(); return true; } return false; };
   }
   _s_video() {
-    const d = this.d, { tv, mara } = this._redaktionHer(), [x, z] = ORT.redaktionTisch; this._partner('chalk', ORT.redaktion[0] + 3, ORT.redaktion[1] + 1);
+    const d = this.d, { tv, mara } = this._redaktionHer(), [x, z] = ORT.redaktionTisch, y = RED_HOEHE;
+    const c = this._partner('chalk', -168, -18.4, y); c.fig.position.set(-168, y, -18.4); this._schau(c, -166.3, -16.1);
     let V = null, gesehen = 0, fertig = false; this._marke(x, z);
-    // in front of the screen (it is turned 0.75), not inside the desk
-    const spiel = () => { d.spieler.setzeOrt(x + 0.9, z + 0.95, blickt([x + 0.9, z + 0.95], [x, z]), this.boden(x, z) + 0.1); d.spieler.nick = -0.27; V = this._video(tv, false, () => { V = null; if (!gesehen++) { this._sag(['funke', 'Die Bahn. Zweimal derselbe Schlag. Das ist geschnitten.'], ['mara', 'Der Mann, der das gebracht hat, wollte warten, bis es gedruckt ist.']); } this._punkt(x, z, 'Noch mal ansehen', () => { this.P = []; spiel(); }, { weit: 2.4 }); }); };
-    this._punkt(x, z, 'Kapsel übergeben und Video ansehen', () => { this.P = []; this.w.s.kapsel = 'mara'; this.w.s.variante || (this.w.s.variante = 'gefangen'); this._schau(mara, d.spieler.k.x, d.spieler.k.z); spiel(); }, { weit: 2.4 });
-    return (dt) => { if (V) V(dt); if (gesehen && !V && this._gesagt()) fertig = true; if (fertig) this.P = []; return fertig; };
+    const spiel = () => { d.lauf.waffen = 'keine'; d.spieler.setzeOrt(x, z, blickt([x, z], [x, z + 1]), y + 0.05); d.spieler.nick = -0.27; V = this._video(tv, false, () => { V = null; if (!gesehen++) { this._sag(['funke', 'Die Bahn. Zweimal derselbe Schlag. Das ist geschnitten.'], ['mara', 'Der Mann, der das gebracht hat, wollte warten, bis es gedruckt ist.']); } this._punkt(x, z, 'Noch mal ansehen', () => { this.P = []; spiel(); }, { weit: 2.4, y }); }); };
+    this._punkt(x, z, 'Kapsel übergeben und Video ansehen', () => { this.P = []; this.w.s.kapsel = 'mara'; this.w.s.variante || (this.w.s.variante = 'gefangen'); this._schau(mara, d.spieler.k.x, d.spieler.k.z); spiel(); }, { weit: 2.4, y });
+    return (dt) => { if (V) { tv.rotation.y += (Math.PI - tv.rotation.y) * Math.min(1, dt * 4); V(dt); } if (gesehen && !V && this._gesagt()) fertig = true; if (fertig) this.P = []; return fertig; };
   }
+  // 4.2: somebody on the barber's roof across the avenue
   _s_kamera() {
-    const d = this.d; this._redaktionHer(); const p = this._partner('chalk', ORT.redaktion[0] + 3, ORT.redaktion[1] + 1);
-    const ben = this._hol('ben', () => this._figur('ben', -142, -31.5, { gier: -1.4 })); this._schau(ben, ORT.redaktion[0], ORT.redaktion[1]);
-    const by = this.boden(-142, -31.5); let blitz = null, t = 0;
+    const d = this.d; this._redaktionHer(); const p = this._partner('chalk', -168, -18.4, RED_HOEHE);
+    const [bx, bz, by] = BEN_DACH, ben = this._hol('ben', () => this._figur('ben', bx - 0.45, bz - 0.25, { gier: -1.9, y: by + 0.75 })); this._hol('tritt', () => this._ding(B9.tisch(0.8, 0.8), bx - 0.45, by, bz - 0.25)); let blitz = null, luke = null, t = 0;
     const A = this._ablauf([
-      [0, () => { blitz = this._ding(new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 5, 4) })), -141.6, by + 1.5, -31.5); d.spieler.gier = blickt([d.spieler.k.x, d.spieler.k.z], [-142, -31.5]); d.klang.tick(); }],
-      [0.3, () => { if (blitz) this.bild.weg(blitz); this._schau(p, -142, -31.5); }],
+      [0, () => { blitz = this._ding(new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 5, 4) })), bx - 0.5, by + 1.5, bz); const x = -165.45, z = -16.75; d.lauf.waffen = 'keine'; d.spieler.setzeOrt(x, z, blickt([x, z], [bx, bz]), RED_HOEHE + 0.05); d.spieler.nick = Math.atan2(by + 1.2 - (RED_HOEHE + 1.7), Math.hypot(bx - x, bz - z)); d.klang.tick();
+        luke = this._ding(new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 1.1).translate(0, 0, 0.55), new THREE.MeshStandardMaterial({ color: '#4a4a50', roughness: 0.6, metalness: 0.4 })), bx + 1.4, by + 0.06, bz + 0.4).o; luke.rotation.x = -1.9; }],
+      [0.3, () => { if (blitz) this.bild.weg(blitz); this._schau(p, bx, bz); }],
       [0.65, () => this._sag(['chalk', 'Da! Der mit der Kamera!'])],
-      [1.15, () => this._pfad(ben, [[-134, -31], ORT.tor], 4.6)],
-      [1.8, () => { d.klang.blech(0.8, false); this._sag(['funke', 'Alte Jacke, altes Abzeichen. Feuerwache 9.']); }],
+      [1.15, () => this._pfad(ben, [[bx + 1.4, bz + 0.9, by]], 2.4)],
+      [1.9, () => { this.bild.weg(ben); delete this.cache.ben; d.klang.blech(0.8, false); this._sag(['funke', 'Alte Jacke, altes Abzeichen. Feuerwache 9.']); }],
     ]);
-    return (dt) => { t += dt; const z = A(dt); return z && t > 3; };
+    return (dt) => { t += dt; if (luke && t > 1.9) luke.rotation.x = Math.min(0, luke.rotation.x + dt * 8); const z = A(dt); return z && t > 3; };
   }
   // 4.3: two ways; the other one takes a sensible one on her own
   _s_verfolgung() {
     const d = this.d, ben = this._hol('ben', () => this._figur('ben', ...ORT.tor)), p = this._partner(this.d.spiel.heldId === 'chalk' ? 'funke' : 'chalk', ORT.redaktion[0] + 3, ORT.redaktion[1] + 1);
     this.duo = {}; const P = [ORT.tor, [-116, -36.5], [-104, -37], [-96, -33], [-95.4, -20], [-95.4, -34], ORT.benEnde]; ben.lauf = null;
+    d.lauf.waffen = 'alle'; p.fig.position.set(ORT.redaktion[0] + 2, this.boden(ORT.redaktion[0] + 2, ORT.redaktion[1] - 1), ORT.redaktion[1] - 1);   // out of the newsroom
     const J = new Jagd(P, { tempo: 6.6, verloren: 1e9, fang: 2.4 }); const alt = this._figur('alt', ORT.benEnde[0] - 1.4, ORT.benEnde[1] + 1.2);
     let t = 0, tor = false, pu = 0; this._pfad(p, [[-130, -30], [-105, -33], [-97, -36]], 4.8);
     this._punkt(-97, -31, 'Das Hoftor zuschlagen', () => { this.P = []; tor = true; d.klang.blech(1, true); this._ding(new THREE.Mesh(new THREE.BoxGeometry(0.15, 2.2, 3.4), new THREE.MeshStandardMaterial({ color: '#23262b', metalness: 0.6, roughness: 0.5 })), -96.6, this.boden(-96.6, -29) + 1.1, -29); this._sag(['funke', 'Hier geht\'s nicht weiter.']); }, { weit: 2.4 });
@@ -648,8 +652,8 @@ export class Station9 extends Offenspiel {
   _rufen() { if (this.w.s.fertig.s9_4 && !this.w.s.mara) { const [wer, satz] = NACHREDE[(this.nachNr = (this.nachNr || 0) + 1) % NACHREDE.length]; this.d.anzeige.rede(wer, satz, 3.4); return; } super._rufen(); }
   _reden(ort) {
     const s = this.w.s;
-    if (this.d.lauf.art === 'offen' && s.fertig.s9_5 && !s.mara && weg(ort, ORT.redaktion) < 4) return { text: 'Mara die Sicherung geben', tu: () => { s.mara = true; this.d.anzeige.rede('Mara', 'Morgen steht die Gegendarstellung auf Seite eins.', 4); this._stadt(); this.sichere(); } };
-    if (this.d.lauf.art === 'offen' && s.fertig.s9_3 && weg(ort, [ORT.wohnung[0] + 1, ORT.wohnung[1]]) < 4 && this.d.spieler.k.y > 6) return { text: 'Frau Aydin besuchen', tu: () => this.d.anzeige.rede('Frau Aydin', 'Schuhe aus. Dann gibt es Tee.', 3.4) };
+    if (this.d.lauf.art === 'offen' && s.fertig.s9_5 && !s.mara && weg(ort, ORT.redaktionTisch) < 3.5) return { text: 'Mara die Sicherung geben', tu: () => { s.mara = true; this.d.anzeige.rede('Mara', 'Morgen steht die Gegendarstellung auf Seite eins.', 4); this._stadt(); this.sichere(); } };
+    if (this.d.lauf.art === 'offen' && s.fertig.s9_3 && weg(ort, ORT.wohnung) < 3.5 && this.d.spieler.k.y > 2.5) return { text: 'Frau Aydin besuchen', tu: () => this.d.anzeige.rede('Frau Aydin', 'Schuhe aus. Dann gibt es Tee.', 3.4) };
     if (this.ruiz && weg(ort, this.ruizOrt) < 2.6) return { text: 'Mit Ruiz reden', tu: () => this.d.anzeige.rede('Ruiz', s.fertig.s9_5 ? 'Ich habe dich seit Tagen nicht gesehen. Offiziell.' : 'Fass nichts an.', 3.4) };
     return super._reden(ort);
   }
