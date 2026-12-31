@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Missionszeichen und Rennabschluss** (Justin, 31.12.): Story, Rennen und Rettung haben eigene Zeichen mit Wort und Lichtsäule, nah dran stehen Name und Taste daran. Im Ziel kommt eine Tafel mit Zeit, Bestzeit und Medaille.
 - **Infinity nur Überleben** (Justin, 31.12.): keine Zusatzaufgaben mehr (Verteidigen, Zone, Bergen, Stoppuhr, Leuchtfeuer), jedes Level sind nur Gegner; der Schaffner schickt nur noch Züge zum Ausweichen.
 - **Aufgeräumte freie Stadt** (Justin, 31.12.): auch mit offenem Himmel stehen ohne Mission keine kaputten Autos, Trümmer, schwebenden Dinge oder Anomalien (samt der sieben Stadtwunder) herum. In Story-Missionen sind sie wieder da.
 - **Weniger Vögel** (Justin, 31.12.): kleine Taubengruppen am Boden und nur noch ein paar Vögel und Möwen am Himmel.
