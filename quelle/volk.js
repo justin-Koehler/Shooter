@@ -19,7 +19,8 @@ export const VOLK = { tempo: 1.15, rennen: 3.6, schau: 3.5, schreck: 26, gegner:
 const GESICHT = { fuettern: 3, sitzen: 5, musik: 4, kaffee: 1, telefon: 0 };
 export const ANZAHL = { hoch: 52, mittel: 38, niedrig: 28, kartoffel: 18 };   // by day; how many of them have a fixed place:
 export const FEST = { hoch: 16, mittel: 10, niedrig: 6, kartoffel: 3 };
-const AUSSEHEN = { hoch: 12, mittel: 8, niedrig: 5, kartoffel: 4 };   // faces and coats: each one costs its own draw calls
+const AUSSEHEN = { hoch: 12, mittel: 8, niedrig: 6, kartoffel: 6 };   // faces and coats (coats are per instance and free)
+const NAHKOPF = { hoch: 11, mittel: 7 };   // metres up to which a townsperson wears the painted head; none below: low levels
 // share of the walkers who are out at this time of day
 export const ANTEIL = { abend: 0.8, nacht: 0.25, dunkel: 0.25, stromlos: 0.25 };
 const TEMPO = [0.85, 1.1, 1.2, 1.3, 1.15, 1.4, 1.5, 1.35, 1.8, 2.8];   // old, strolling, walking, in a hurry, jogging
@@ -321,6 +322,7 @@ export function koerperlage(g, v, uhr) {
   if (v.zuck > 0) g.rotation.x = -v.zuck * 1.2;
   if (v.hinkt > 0 && v.sw) g.rotation.z = Math.abs(Math.sin(uhr * 4 + v.nr)) * 0.13;
 }
+const _farbe = new THREE.Color();
 export class Volk {
   // wege: baueWege() of volk_wege.js, so that they walk the city with a goal
   constructor(scene, raum, leute, stufe = 'hoch', wege = null) {
@@ -339,7 +341,10 @@ export class Volk {
     if (alt) for (const k of ['autos', 'tueren', 'notruf', 'andere', 'opfer', 'ruf', 'zeit']) this.leben[k] = alt[k];
     // the figures are only posed here; schritt() draws them as instances
     const looks = AUSSEHEN[n] || AUSSEHEN.hoch;
-    this.figuren = this.leben.v.map((v) => { const i = v.nr % looks, g = figurNetz(FARBEN[i % FARBEN.length], this.leute, null, v.unterwegs ? i : GESICHT[v.rolle.tut] ?? i); g.scale.setScalar(v.rolle.tut === 'spielen' ? 0.72 : 0.95 + (v.nr % 3) * 0.04); return g; });
+    this.figuren = this.leben.v.map((v) => { const i = v.nr % looks, g = figurNetz(FARBEN[i % FARBEN.length], this.leute, null, v.unterwegs ? i : GESICHT[v.rolle.tut] ?? i, null, { fein: !!NAHKOPF[n], menge: true });
+      const h = v.rolle.tut === 'spielen' ? 0.72 : 0.95 + (v.nr % 3) * 0.04, b = h * (0.93 + ((v.nr * 7) % 5) * 0.04);   // slim and broad
+      g.scale.set(b, h, b); return g; });
+    this.nah_ = NAHKOPF[n] || 0;
     for (const m of this.netze.values()) { this.scene.remove(m); m.dispose(); } this.netze.clear();
   }
   melde(art, o) { this.leben.melde(art, o); }
@@ -355,6 +360,7 @@ export class Volk {
   _lege(o) {
     if (!o.isMesh) return; let m = this.netze.get(o.geometry);
     if (!m) { m = new THREE.InstancedMesh(o.geometry, o.material, ANZAHL.hoch); m.name = 'bewohner'; m.frustumCulled = false; m.count = 0; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.netze.set(o.geometry, m); this.scene.add(m); }
+    if (o.userData.ton !== undefined) m.setColorAt(m.count, _farbe.setHex(o.userData.ton));
     m.setMatrixAt(m.count++, o.matrixWorld);
   }
   // auge: the camera { x, z, dx, dz }; who stands behind it is not drawn
@@ -370,11 +376,13 @@ export class Volk {
       g.position.set(v.x, (v.y ?? this.boden(v.x + Math.sin(v.w) * vor, v.z + Math.cos(v.w) * vor)) - (sitzt ? 0.42 : 0), v.z); g.rotation.set(0, v.w, 0, 'YXZ'); koerperlage(g, v, this.uhr);
       if (u.tief !== tief) u.hocke((u.tief = tief));
       u.gehe(Math.sin(this.uhr * (rennt || v.tempo > 2 ? 13 : 7 * Math.min(1.3, v.tempo || 1)) + v.nr) * v.sw * (rennt || v.tempo > 2 ? 0.8 : 0.45));
-      const T = g.children[0] && g.children[0].teil; pose(g, v, az, this.uhr);
+      const T = g.children[0] && g.children[0].teil; pose(g, v, az, this.uhr, dt);
+      const kopf = T && T.kopf && T.kopf.userData;
+      if (kopf && kopf.nah) { const nah = !!auge && Math.hypot(v.x - auge.x, v.z - auge.z) < this.nah_; kopf.nah.visible = nah; kopf.fern.visible = !nah; }
       if (v.hinkt > 0 && v.sw && T && T.bein_r) T.bein_r.rotation.x *= 0.25;
       g.updateMatrixWorld(true); g.traverseVisible((o) => this._lege(o));
     });
-    for (const m of this.netze.values()) { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; }
+    for (const m of this.netze.values()) { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
   }
   // what is to be seen: what somebody does at their goal, on the way now and then the phone
   _zeigt(v) {

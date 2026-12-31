@@ -14,7 +14,7 @@ export function richteBankEin(welt, { leute = null } = {}) {
   const kunden = [];
   PERSONEN.forEach(([x, z, a, y], i) => {
     // the staff (tellers, manager, advisers) wear the bank's green
-    const dienst = i < 3 || i === 7 || i > 8, f = figurNetz(i === 7 ? 0x14161c : dienst ? MAENTEL[0] : MAENTEL[1 + i % 6], leute, null, i * 5 + 1);
+    const dienst = i < 3 || i === 7 || i > 8, f = figurNetz(i === 7 ? 0x14161c : dienst ? MAENTEL[0] : MAENTEL[1 + i % 6], leute, null, i * 5 + 1, null, { fein: true });
     if (!dienst) kunden.push(f);
     f.position.set(x, y, z); f.rotation.y = a; G.add(f);
   });

@@ -169,10 +169,10 @@ def beintaschen(mess, links):
             d = np.abs(r - soll) - .0050; d = smax(d, u - .002, .0045)
             for k in (-1, 0, 1): d = smax(d, -np.maximum(np.maximum(np.abs(q[:, 1] - .016 - k * .016) - .0030, np.abs(w) - .015), soll + .0015 - r), .0012)
             return d
-        m = dose(p, (.17, .20, .13), R, 0, 'stahl', '4a4656', .0027, 560, None, 'knieschale', knie)
+        m = dose(p, (.17, .20, .13), R, 0, 'stahl', '777570', .0027, 560, None, 'knieschale', knie)
         def mal(T_, c):
             q = (T_.Q - p) @ R.T; w = np.arctan2(q[:, 0], q[:, 2] + .070) * .096; c = np.where(((np.abs(q[:, 1] + .052) < .013) & (((w + q[:, 1]) / .018) % 1 < .5))[:, None], hexf('f0a81e'), c)
-            c = np.where((u_(q, w) > -.009)[:, None], hexf('8a8496') + 0 * c, c); c = np.where(kratzer(T_.Q, (.5, 0, 1), 170, .018, .2)[:, None], hexf('d6d2de'), c); c = mix(c, hexf('a86a3c') + 0 * c, .4 * stufe(.1, .6, fbm(T_.Q, 30, 6, 2)))
+            c = np.where((u_(q, w) > -.009)[:, None], hexf('96928a') + 0 * c, c); c = np.where(kratzer(T_.Q, (.5, 0, 1), 170, .018, .2)[:, None], hexf('d6d2de'), c); c = mix(c, hexf('a86a3c') + 0 * c, .4 * stufe(.1, .6, fbm(T_.Q, 30, 6, 2)))
             return russ(c, T_.Q, .35 + 0 * w, 59, 14)
         m.mal = mal; T.append(m)
     for h in (.055, -.058):                                                # Gurte ums Knie

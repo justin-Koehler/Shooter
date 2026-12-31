@@ -2,13 +2,27 @@
 // street, but sun through the shop windows (with the shadows of awning, mullions and furniture), lamps, cold fridges, soft corners
 // and painted floor, walls and ceiling. Follows the time of day (uFenster) and the rain (uRegen). Frame of the room as in
 // stadt_laeden_innen.js: x along the front, z < 0 inwards, y 0 = floor. Another room: one more entry in RAEUME.
-import { HAUS_GA, lokalGA, DECKE } from './stadt_grandavenue.js';
+import { HAUS_GA, lokalGA, DECKE as DECKE_GA } from './stadt_grandavenue.js';
+import { WOHNUNGEN } from './wohnung.js';
 import { MOEBEL_LAEDEN } from './stadt_laeden.js';
 import { MOEBEL_S9 } from './stadt_s9raeume.js';
 import { G as GM } from './material.js';
 import { WACHE_LICHT } from './raumlicht_wache.js';
+import { WERK_LICHT } from './raumlicht_werkstatt.js';
 import { PULSE_GLSL } from './raumlicht_pulse.js';
+import { REVIER_LICHT } from './raumlicht_revier.js';
+import { BANK_GLSL } from './raumlicht_bank.js';
 
+// The Basement: worn boards, old brick with what is left of the plaster, joists overhead
+const ANSTRICH_KELLER = (r) => ({
+  boden: BODEN_DIELEN(r, [13.75, -1.0], [10.6, -3.4]),
+  decke: `c *= 0.8 + 0.2 * rrausch( p.xz * 2.0 ) - 0.25 * smoothstep( 0.6, 0.75, rrausch( p.xz * 0.9 + 3.0 ) );`,
+  wand: `( p.x > ${z(r.x[1] - 0.03)} || p.x < ${z(r.x[0] + 0.03)} || p.z < ${z(r.z[0] + 0.03)} || p.z > ${z(r.z[1] - 0.03)} )`,
+  waende: `
+      vec2 t = vec2( q.x / 0.24, q.y / 0.08 ); t.x += 0.5 * mod( floor( t.y ), 2.0 ); vec2 f = fract( t ); float fuge = smoothstep( 0.0, 0.07, f.x ) * smoothstep( 0.0, 0.16, f.y ), putz = smoothstep( 0.76, 0.775, rrausch( q * 1.3 + 9.0 ) + 0.1 * rrausch( q * 14.0 ) );
+      vec3 stein = mix( vec3( 0.2, 0.14, 0.11 ), vec3( 0.42, 0.17, 0.1 ) * ( 0.65 + 0.7 * rzahl( floor( t ) ) ), fuge ); c = mix( stein, vec3( 0.36, 0.27, 0.2 ) * ( 0.8 + 0.3 * rrausch( q * 9.0 ) ), putz );
+      c *= 1.0 - 0.35 * smoothstep( 0.5, 0.75, rrausch( q * vec2( 2.0, 4.0 ) + 2.0 ) ) * smoothstep( 0.9, 0.0, p.y );   // damp at the foot`,
+});
 export const LAMPEN_KIOSK = [   // [x, y, z, colour, strength]: stadt_kiosk_innen.js hangs a lamp at every one of these
   [2.6, 2.75, -2.4, [1.0, 0.72, 0.4], 1.5], [2.0, 2.75, -5.6, [1.0, 0.72, 0.4], 1.1], [6.6, 2.55, -2.2, [1.0, 0.66, 0.36], 1.4], [6.6, 2.55, -4.6, [1.0, 0.66, 0.36], 1.4], [4.5, 3.0, -7.0, [1.0, 0.8, 0.55], 1.0], [8.2, 2.4, -3.4, [1.0, 0.6, 0.3], 0.6], [4.6, 3.2, -10.8, [0.9, 0.75, 0.6], 0.9],
 ];
@@ -29,7 +43,7 @@ export const LAMPEN_AYDIN = [
   [-160.6, 2.15, -77.1, 1.6, [1.0, 0.7, 0.36], 'haenge'], [-160.0, 2.75, -79.2, 0.7, [1.0, 0.82, 0.6], ''], [-158.2, 1.9, -76.4, 0.8, [1.0, 0.55, 0.3], ''], [-162.2, 2.7, -74.6, 0.45, [1.0, 0.7, 0.4], 'haenge'],
 ];
 const ayX = (wz) => wz + 80.6, ayZ = (wx) => -(wx + 169.4);   // world to the frame of her front
-const M = MOEBEL_LAEDEN.spaetschicht, R = MOEBEL_LAEDEN.restwert, P = MOEBEL_LAEDEN.pixel;
+const M = MOEBEL_LAEDEN.spaetschicht, R = MOEBEL_LAEDEN.restwert, P = MOEBEL_LAEDEN.pixel, K = WOHNUNGEN.keller;
 
 // how a room's surfaces are painted (GLSL; in: p, n in the room, stoff; changes c and glanz)
 const BODEN_DIELEN = (r, a, b) => `
@@ -119,6 +133,16 @@ export const RAEUME = [{
   schatten: [[0.06, 0.13, 0.16], [0.13, 0.25, 0.28]], himmel: [[0.02, 0.04, 0.08], [0.28, 0.38, 0.4]], sonne: [1.7, 1.15, 0.6],
   fenster: [[0.55, 2.8, 0.65, 3.1], [5.2, 7.45, 0.65, 3.1], [3.2, 4.8, 0.0, 2.8]],
   moebel: [...R.regale, R.theke, R.bank, R.wuehl, R.tvs, R.schraenke, R.hinten, R.verboten, R.automat],
+}, {   // The Basement: dim, warm by the sofa, a tube that will not make up its mind, headlights wandering over the ceiling
+  h: { y: K.boden, S: [K.s] }, decke: K.decke, anstrich: ANSTRICH_KELLER, x: [K.raum[0] - 0.01, K.raum[1] + 0.01], z: [K.raum[2] - 0.01, K.raum[3] + 0.01], staub: 0.03,
+  lampen: [[12.75, 1.45, -4.55, [1.0, 0.62, 0.3], 1.3], [9.05, 1.15, -4.7, [1.0, 0.66, 0.36], 0.7], [13.4, 1.75, -4.55, [1.0, 0.78, 0.5], 0.9], [13.8, 2.25, -2.6, [0.85, 0.9, 1.0], 0.7], [9.2, 1.6, -1.3, [1.0, 0.7, 0.4], 0.8, 0.45]],
+  schatten: [[0.11, 0.09, 0.14], [0.22, 0.2, 0.24]], himmel: [[0.03, 0.04, 0.09], [0.3, 0.3, 0.32]], sonne: [1.8, 1.2, 0.6],
+  fenster: K.fenster, moebel: Object.values(K.moebel),
+  extra: `
+    { float f = 1.0 - 0.75 * step( 0.9, fract( sin( floor( uUhr * 13.0 ) * 12.9898 ) * 43758.5453 ) ) * step( 0.55, sin( uUhr * 0.8 ) );   // the neon tube
+      vec3 w = vec3( clamp( p.x, 11.1, 12.3 ), 2.32, -2.4 ) - p; float e = dot( w, w ); licht += vec3( 0.62, 0.85, 0.78 ) * f * 0.85 / ( 1.0 + e * 1.1 ) * ( 0.35 + 0.65 * max( dot( n, w * inversesqrt( e + 1e-4 ) ), 0.0 ) ); }
+    if ( n.y < -0.5 || abs( n.z ) > 0.7 ) { float lauf = fract( uUhr / 8.0 ) * 3.2, mitte = 7.0 + lauf * 9.0;   // a car passes outside
+      licht += vec3( 1.0, 0.86, 0.6 ) * smoothstep( 0.5, 0.0, abs( p.x + p.z * 0.55 - mitte ) ) * smoothstep( 1.4, 2.3, p.y ) * ( 0.12 + 0.6 * ( 1.0 - tag ) ); }`,
 }, {
   haus: 'pixel', anstrich: ANSTRICH_PIXEL, markise: true, x: [0.29, 7.61], z: [-11.72, -0.28], staub: 0.03, lampen: LAMPEN_PIXEL,
   schatten: [[0.13, 0.1, 0.25], [0.31, 0.27, 0.43]], himmel: [[0.02, 0.03, 0.08], [0.36, 0.36, 0.42]], sonne: [2.0, 1.35, 0.7],
@@ -129,7 +153,7 @@ export const RAEUME = [{
 
 const z = (v) => v.toFixed(4), v3 = (a) => `vec3( ${a.map(z).join(', ')} )`, v4 = (a) => `vec4( ${a.map(z).join(', ')} )`;
 function raum(r, i) {
-  const h = HAUS_GA[r.haus], s = h.S[0], o = lokalGA(s, 0, 0), X = lokalGA(s, 1, 0), Z = lokalGA(s, 0, 1), ex = [X[0] - o[0], X[1] - o[1]], ez = [Z[0] - o[0], Z[1] - o[1]], A = r.anstrich(r);
+  const h = r.h || HAUS_GA[r.haus], s = h.S[0], DECKE = r.decke || DECKE_GA, o = lokalGA(s, 0, 0), X = lokalGA(s, 1, 0), Z = lokalGA(s, 0, 1), ex = [X[0] - o[0], X[1] - o[1]], ez = [Z[0] - o[0], Z[1] - o[1]], A = r.anstrich(r);
   return `
   float moebel${i}( vec3 p, vec3 l ) { float frei = 1.0;   // sun behind a piece of furniture
     ${r.moebel.map(([x0, x1, z0, z1, hh]) => `{ vec3 t0 = ( vec3( ${z(x0)}, 0.0, ${z(z0)} ) - p ) / l, t1 = ( vec3( ${z(x1)}, ${z(hh)}, ${z(z1)} ) - p ) / l, n = min( t0, t1 ), f = max( t0, t1 ); float a = max( max( n.x, n.y ), n.z ), e = min( min( f.x, f.y ), f.z ); frei *= 1.0 - smoothstep( 0.0, 0.08, e - max( a, 0.0 ) ); }`).join('\n    ')}
@@ -159,6 +183,7 @@ function raum(r, i) {
     float nl = dot( n, L ); if ( nl > 0.0 && sonne > 0.0 ) { vec3 q = p + n * 0.015; float s = fenster${i}( q, L ); if ( s > 0.001 ) licht += ${v3(r.sonne)} * s * moebel${i}( q, L ) * ( 0.35 + 0.65 * nl ) * sonne; }
     vec3 spitze = vec3( 0.0 );
     ${r.lampen.map(([x, y, zz, f, k, eng]) => `{ vec3 w = ${v3([x, y - 0.12, zz])} - p; float e = dot( w, w ); w *= inversesqrt( e + 1e-4 ); vec3 li = ${v3(f)} * ( ${z(k)} / ( 1.0 + e * 0.85 ) ) * ${eng ? `smoothstep( ${z(eng)}, ${z(eng + 0.12)}, w.y )` : '( 0.18 + 0.82 * smoothstep( -0.25, 0.55, w.y ) )'}; licht += li * ( 0.3 + 0.7 * max( dot( n, w ), 0.0 ) ) * ( 1.15 - 0.3 * tag ); spitze += li * pow( max( dot( n, normalize( w + v ) ), 0.0 ), 40.0 ); }`).join('\n    ')}
+    ${r.extra || ''}
     ${r.kalt ? `{ vec3 w = vec3( clamp( p.x, ${z(r.kalt[0])}, ${z(r.kalt[1])} ), clamp( p.y, 0.3, 1.9 ), ${z(r.kalt[2])} ) - p; float e = dot( w, w ); vec3 li = vec3( 0.16, 0.75, 0.78 ) * 1.1 / ( 1.0 + e * 1.7 ); licht += li * ( p.z > ${z(r.kalt[2] - 0.02)} ? 0.35 + 0.65 * max( dot( n, w * inversesqrt( e + 1e-4 ) ), 0.0 ) : 0.9 ); }` : ''}
     // corners and feet of things
     float ao = 1.0, ecke = min( p.x - ${z(r.x[0] + 0.01)}, ${z(r.x[1] - 0.01)} - p.x );
@@ -172,14 +197,15 @@ function raum(r, i) {
   }`;
 }
 export const RAUMFARBE = `
-  uniform float uRegen;
+  uniform float uRegen, uUhr;
   float rzahl( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
   float rrausch( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( rzahl( i ), rzahl( i + vec2( 1, 0 ) ), f.x ), mix( rzahl( i + vec2( 0, 1 ) ), rzahl( i + vec2( 1, 1 ) ), f.x ), f.y ); }
-  ${RAEUME.map(raum).join('')}${WACHE_LICHT}
+  ${RAEUME.map(raum).join('')}${WACHE_LICHT}${WERK_LICHT}${REVIER_LICHT}
   ${PULSE_GLSL}
-  void raumFarbe( inout vec3 farbe, vec3 albedo, int stoff, vec3 wp, vec3 wn ) { ${RAEUME.map((_, i) => `raum${i}( farbe, albedo, stoff, wp, wn );`).join(' ')} raumWache( farbe, albedo, stoff, wp, wn ); pulseFarbe( farbe, albedo, stoff, wp, wn ); }
+  ${BANK_GLSL}
+  void raumFarbe( inout vec3 farbe, vec3 albedo, int stoff, vec3 wp, vec3 wn ) { ${RAEUME.map((_, i) => `raum${i}( farbe, albedo, stoff, wp, wn );`).join(' ')} raumWache( farbe, albedo, stoff, wp, wn ); raumWerk( farbe, albedo, stoff, wp, wn ); pulseFarbe( farbe, albedo, stoff, wp, wn ); raumRevier( farbe, albedo, stoff, wp, wn ); bankFarbe( farbe, albedo, stoff, wp, wn ); }
 `;
-export const raumUniforms = (sh) => { sh.uniforms.uRegen = GM.uRegen; sh.uniforms.uFenster = GM.uFenster; };
+export const raumUniforms = (sh) => { sh.uniforms.uRegen = GM.uRegen; sh.uniforms.uFenster = GM.uFenster; sh.uniforms.uUhr = GM.uZeit; };
 // a textured material (signs, labels) under the same light: stands in the room like painted enamel
 export function raumStoff(m) {
   m.onBeforeCompile = (sh) => {

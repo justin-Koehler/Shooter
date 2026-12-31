@@ -48,9 +48,9 @@ async function seite(stufe, adresse) {
     // counting: every draw of every pass goes through here
     const r = S.bild.r, echt = r.renderBufferDirect;
     r.renderBufferDirect = function (k, sz, g, m, o, gr) {
-      const T = window.__teile;
-      if (T) { let n = o.name, x = o; while (!n && x.parent) { x = x.parent; n = x.name; } const v = (g.index ? g.index.count : g.attributes.position?.count || 0); const d = (Math.min(v, g.drawRange.count) / 3) * (o.isInstancedMesh ? o.count : 1); n = n || o.type; T[n] = (T[n] || 0) + d; }
-      return echt.apply(this, arguments);
+      const T = window.__teile; if (!T) return echt.apply(this, arguments);
+      const vorher = r.info.render.triangles; echt.apply(this, arguments);
+      let n = o.name, x = o; while (!n && x.parent) { x = x.parent; n = x.name; } n = n || o.type; T[n] = (T[n] || 0) + r.info.render.triangles - vorher;
     };
   });
   await s.waitForFunction('window.__da()', null, { timeout: 120000, polling: 200 });   // the game's own last frame has asked for the next
