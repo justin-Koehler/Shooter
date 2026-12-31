@@ -27,6 +27,8 @@ export const SPUREN = [
   // the move on Depot Road (the truck stands where a car was parked)
   ['geburtstag', 79.6, 119.4, -0.5, 0.17], ['stammgast', 59.6, 23, 0.4, 0.17], ['klemmball', -34.9, -69.83, 0, 3.27], ['anzeige', -34.9, -67.6, 0, 0.19],
   ['laster', -114, 118.8, 0, 0], ['umzugsgut', -118.4, 120.9, 3.1416],
+  // what should not be (stadt_wunder.js; the umbrella, the paper, the rising leaves and the hands move in stadt_regung.js)
+  ['wasserstrahl', -174.6, -30, 0], ['spiegelung', -55.5, -13, 0.3], ['rueckuhr', -14, -118.6, 0], ['stillballon', -118, 70, 0],
 ];
 // leaves drifted against the kerbs: [x0, z0, x1, z1, heaps]
 export const LAUB = [
@@ -35,7 +37,7 @@ export const LAUB = [
   [-125.1, -46.5, -99.1, -93, 6], [-142.7, -46.5, -116.7, -93, 5],
 ];
 // what one bumps into: [kind, width, depth, x in the thing, z in the thing, height]
-const FEST = { halte: [[3.4, 0.14, 0, -0.62, 2.5], [2.2, 0.5, -0.3, -0.3, 0.55]], container_offen: [[4.2, 2.3, 0, 0, 2.4]], grill: [[0.8, 0.6, 0, 0, 1]], laster: [[6, 2.2, 0.05, 0, 3]] };
+const FEST = { halte: [[3.4, 0.14, 0, -0.62, 2.5], [2.2, 0.5, -0.3, -0.3, 0.55]], container_offen: [[4.2, 2.3, 0, 0, 2.4]], grill: [[0.8, 0.6, 0, 0, 1]], laster: [[6, 2.2, 0.05, 0, 3]], wasserstrahl: [[0.36, 0.36, 0, 0, 0.7]], rueckuhr: [[0.3, 0.3, 0, 0, 3.6]] };
 export function spurenKaesten(boden) {
   const L = [];
   for (const [art, x, z, a] of SPUREN) for (const [w, d, u, v, h] of FEST[art] || []) {
