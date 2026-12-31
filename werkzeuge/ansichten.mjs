@@ -80,7 +80,8 @@ if (process.env.TUN) await s.evaluate(process.env.TUN);
 // the game's own frame loop stands still while we draw single pictures: fast even on a software renderer
 await s.evaluate(() => { window.__raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; for (const e of document.body.children) if (e.id !== 'bild' && e.tagName !== 'SCRIPT') e.style.visibility = 'hidden'; });
 await s.waitForTimeout(1500);
-for (const [n, p] of Object.entries(PUNKTE)) {
+// LISTE=datei.json: eigene Punkte statt der festen Liste
+for (const [n, p] of Object.entries(process.env.LISTE ? JSON.parse(fs.readFileSync(process.env.LISTE, 'utf8')) : PUNKTE)) {
   if (nur && !nur.split(',').includes(n)) continue;
   const t0 = Date.now();
   const info = await s.evaluate(async ([p, nah, wert, uhr]) => {
