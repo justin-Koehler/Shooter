@@ -14,14 +14,14 @@ const form = (x, n) => { if (n === 'kreis') { x.beginPath(); x.ellipse(0, 0, 0.9
 
 // what is drawn inside, in the dark colour of the ground
 const INNEN = {
-  haupt(x) { pfad(x, [[0, -0.46], [0.46, 0.02], [0, 0.48], [-0.46, 0]]); x.fill(); },
+  haupt(x) { pfad(x, [[-0.6, -0.34], [-0.05, -0.22], [-0.05, 0.46], [-0.6, 0.32]]); x.fill(); pfad(x, [[0.6, -0.34], [0.05, -0.22], [0.05, 0.46], [0.6, 0.32]]); x.fill(); },
   neben(x) { pfad(x, [[-0.17, -0.58], [0.19, -0.6], [0.1, 0.16], [-0.09, 0.16]]); x.fill(); x.beginPath(); x.arc(0.01, 0.45, 0.15, 0, 7); x.fill(); },
   unbekannt(x) { x.lineWidth = 0.2; x.beginPath(); x.arc(0, -0.24, 0.29, 3.5, 7.4); x.quadraticCurveTo(0, 0.1, 0, 0.22); x.stroke(); x.beginPath(); x.arc(0, 0.52, 0.13, 0, 7); x.fill(); },
   anomalie(x) { pfad(x, [[0.16, -0.62], [-0.34, 0.08], [-0.02, 0.06], [-0.16, 0.6], [0.36, -0.12], [0.04, -0.1]]); x.fill(); },
   rettung(x) { pfad(x, [[-0.17, -0.55], [0.18, -0.56], [0.17, -0.17], [0.56, -0.18], [0.55, 0.18], [0.17, 0.17], [0.17, 0.56], [-0.18, 0.55], [-0.17, 0.17], [-0.56, 0.17], [-0.55, -0.18], [-0.17, -0.17]]); x.fill(); },
   elite(x) { x.beginPath(); x.ellipse(0, -0.18, 0.44, 0.4, 0, 0, 7); x.fill(); x.fillRect(-0.24, 0.1, 0.48, 0.32); x.fillStyle = SYMBOLE.elite.farbe; x.beginPath(); x.ellipse(-0.18, -0.14, 0.12, 0.14, 0.3, 0, 7); x.ellipse(0.18, -0.14, 0.12, 0.14, -0.3, 0, 7); x.fill(); x.fillRect(-0.1, 0.2, 0.05, 0.22); x.fillRect(0.05, 0.2, 0.05, 0.22); },
   held(x) { pfad(x, Array.from({ length: 10 }, (_, i) => { const r = i % 2 ? 0.26 : 0.62, a = i * 0.6283 - 1.5708; return [Math.cos(a) * r, Math.sin(a) * r]; })); x.fill(); },
-  sport(x) { x.lineWidth = 0.17; x.beginPath(); x.arc(0, 0, 0.5, 0, 7); x.stroke(); x.beginPath(); x.arc(0, 0, 0.18, 0, 7); x.fill(); },
+  sport(x) { x.fillRect(-0.5, -0.52, 0.11, 1.1); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2 === 0) x.fillRect(-0.36 + i * 0.23, -0.52 + j * 0.23, 0.23, 0.23); x.lineWidth = 0.07; x.strokeRect(-0.36, -0.52, 0.92, 0.69); },
   fund(x) { x.lineWidth = 0.16; pfad(x, [[0, -0.44], [0.42, 0], [0, 0.44], [-0.42, 0]]); x.stroke(); },
   sicher(x) { pfad(x, [[-0.16, 0.86], [-0.16, 0.3], [0.17, 0.28], [0.17, 0.86]]); x.fill(); x.beginPath(); x.arc(0.01, -0.28, 0.16, 0, 7); x.fill(); },
 };
@@ -52,3 +52,34 @@ export function zeichne(c, art, x, y, r, o = {}) {
 }
 const _bild = {};
 export function alsUrl(art, wer = null, gross = 96) { const k = art + wer + gross; if (_bild[k]) return _bild[k]; const e = document.createElement('canvas'); e.width = e.height = gross; zeichne(e.getContext('2d'), art, gross / 2, gross / 2, gross * 0.4, { wer }); return (_bild[k] = e.toDataURL()); }
+
+// The sign in the world (Justin 31.12.): the shape, the word for the kind under it, and close by the name and the key.
+// nah: null or { name, info, taste, tun }. Canvas 512 × 384.
+export const WORT = { haupt: 'STORY', neben: 'SIDE JOB', unbekannt: 'UNKNOWN', anomalie: 'ANOMALY', rettung: 'RESCUE', elite: 'ELITE', held: 'HERO STORY', sport: 'RACE' };
+const SCHRIFT = '"Barlow Condensed", "Arial Narrow", sans-serif';
+const platte = (c, b, y, h, rand) => { c.fillStyle = 'rgba(17, 21, 37, 1)'; pfad(c, [[256 - b / 2 + 10, y], [256 + b / 2, y], [256 + b / 2 - 10, y + h], [256 - b / 2, y + h]]); c.fill(); c.fillStyle = rand; c.fillRect(256 - b / 2 + 2, y + h - 6, b - 14, 6); };
+const wort = (c, text, x, y, gross, farbe, max) => { c.font = `italic 900 ${gross}px ${SCHRIFT}`; c.fillStyle = farbe; c.fillText(text, x, y, max); };
+export function zeichneSchild(c, art, wer, nah = null) {
+  const farbe = SYMBOLE[art].farbe; c.clearRect(0, 0, 512, 384); c.textAlign = 'center'; c.textBaseline = 'middle';
+  zeichne(c, art, 256, 82, 68, { wer });
+  c.font = `italic 900 54px ${SCHRIFT}`; platte(c, c.measureText(WORT[art]).width + 52, 160, 64, farbe); wort(c, WORT[art], 256, 190, 54, farbe);
+  if (!nah) return;
+  platte(c, 500, 232, 150, farbe); wort(c, nah.name.toUpperCase(), 256, 262, 46, IVORY, 468); wort(c, nah.info, 256, 303, 28, 'rgba(245, 233, 211, 0.82)', 468);
+  if (!nah.tun) return;
+  c.font = `italic 900 34px ${SCHRIFT}`; const k = Math.max(40, c.measureText(nah.taste).width + 20), t = c.measureText(nah.tun).width, x = 256 - (k + 14 + t) / 2;
+  c.fillStyle = IVORY; c.fillRect(x, 324, k, 40); wort(c, nah.taste, x + k / 2, 345, 34, NAVY); c.textAlign = 'left'; wort(c, nah.tun, x + k + 14, 345, 34, IVORY);
+}
+// The board after a race: time, best, medal. Canvas 768 × 420.
+const METALL = { gold: '#ffc857', silver: '#d8dee8', bronze: '#d08a52' };
+export function zeichneErfolg(c, e) {
+  c.clearRect(0, 0, 768, 420); c.textAlign = 'center'; c.textBaseline = 'middle';
+  const farbe = e.medaille ? METALL[e.medaille] : '#ff565f';
+  c.fillStyle = 'rgba(17, 21, 37, 1)'; pfad(c, [[40, 20], [748, 6], [728, 400], [20, 414]]); c.fill(); c.strokeStyle = farbe; c.lineWidth = 10; c.stroke();
+  wort(c, e.kopf, 384, 74, 82, farbe, 660); wort(c, e.titel.toUpperCase(), 384, 134, 34, IVORY, 660);
+  if (e.medaille) {
+    c.fillStyle = farbe; c.beginPath(); c.arc(160, 268, 82, 0, 7); c.fill(); c.strokeStyle = TINTE; c.lineWidth = 9; c.beginPath(); c.arc(160, 268, 62, 0, 7); c.stroke();
+    wort(c, e.medaille.toUpperCase(), 160, 270, 38, NAVY, 110);
+  }
+  const mitte = e.medaille ? 490 : 384;
+  wort(c, e.zeit, mitte, 238, 128, IVORY, 440); wort(c, e.unten, mitte, 340, 40, e.neu ? '#4ee07a' : 'rgba(245, 233, 211, 0.85)', 440);
+}
