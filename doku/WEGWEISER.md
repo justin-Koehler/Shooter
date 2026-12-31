@@ -44,8 +44,10 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Wind, Tiere, bewegte Kleinigkeiten | `quelle/stadt_regung.js`, Bewegungsarten in `brooklynriss.js` | |
 | Häuser mit Eigenheiten, kleine Geschichten | `quelle/stadt_geschichten.js` | |
 | Besondere Stellen (erstarrtes Wasser, Uhr rückwärts) | `quelle/stadt_wunder.js` | |
+| Geräusche der kleinen Stadt je Ecke | `quelle/stadt_klang.js`, `brooklynklang.js` | |
 | Gemaltes Feuer (Brände) | `quelle/feuer.js`, `?feuer=0.7` | |
 | Läden Spätschicht, Restwert, Pixel & Pappe | `quelle/stadt_laeden.js`, `stadt_laeden_innen.js` | |
+| Wohnung Aydin, Redaktion Daily Pulse | `quelle/stadt_s9raeume.js`, `stadt_s9raeume_innen.js` | |
 | Bahn, Gleise | `quelle/stadt_bahn.js`, `hochbahn.js`, `bahn.js`, `gleisnetz.js` | `technical/GLEISNETZ.md` |
 | Verkehr, Fahrzeuge | `quelle/autos.js`, `fahrzeuge.js` | |
 | Unfallauto (Mission 1) | `quelle/unfallauto.js`, `werkzeuge/fahrzeuge/wrack.py` | |
@@ -59,6 +61,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Offene Welt, Missionen | `quelle/offenplan.js`, `offenwelt.js`, `offenmissionen.js` | `open-world-konzept.md`, `missions/MISSIONS.md` |
 | Erste 20 Minuten | `quelle/offenmissionen.js`, `mission01.js` | `missions/erste-20-minuten.md` |
 | Station 9 – Die Kapsel (fünf Missionen) | `quelle/station9.js`, `station9spiel.js`, `station9bild.js` | `missions/station9.md` |
+| Stadt erinnert sich an Station 9 | `quelle/stadt_erwacht.js`, `stadt_erwacht_bild.js` | `missions/station9.md` |
 | Missionsmaschine (Schritte; Lockdown, Mission 01) | `quelle/kampagne.js`, `lockdown.js`, `mission01.js` | `missions/MISSIONS.md` |
 | Story | | `story/LORE_BIBLE.md`, `story/heldengeschichten.md` |
 | Menü, Heldenauswahl | `quelle/menue.js`, `menuebuehne.js`, `menuebild.js` | `ui/BILDSCHIRME.md` |

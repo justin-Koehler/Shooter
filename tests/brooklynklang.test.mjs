@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Klang } from '../quelle/klang.js';
 import { Kulisse, QUELLEN, ZEITEN } from '../quelle/brooklynklang.js';
+import '../quelle/stadt_klang.js';   // the sounds of the corners of the small city
 
 const ok = (t) => assert.ok(Number.isFinite(t) && t >= 0, 'time ' + t);
 class Param {
