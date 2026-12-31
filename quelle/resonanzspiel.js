@@ -1,6 +1,7 @@
 // LIVING RESONANCE im laufenden Spiel: wählt mit resonanz.js, was gerade reagiert, und führt es vor. Reine Zierde: kein Schaden, keine Kollision,
 // keine Taste, keine Meldung. Eine Funktion je Tat; o: Ort, t: Alter, d: Dauer, k: Spieler, L: eigener Speicher.
 import { Resonanz } from './resonanz.js';
+import { Funkenbild, FUNKE_BILD } from './resonanzfunke.js';
 import { Kritzelbild, Papierbild, klemm, weich, feder, CREME, GOLD } from './resonanzbild.js';
 
 const PI = Math.PI, zuK = (o, k) => Math.atan2(k.x - o.x, k.z - o.z), rein = (t, s = 0.5) => klemm(t / s), raus = (t, d, s = 0.6) => klemm((d - t) / s), huepf = (u) => (u > 0 && u < 1 ? Math.sin(u * PI) : 0);
@@ -71,10 +72,11 @@ const ORI = {
     });
   },
 };
-export const VORFUEHRUNG = { chalk: CHALK, ori: ORI };
+export const VORFUEHRUNG = { chalk: CHALK, ori: ORI, funke: FUNKE_BILD };
+const BILD = { chalk: Kritzelbild, ori: Papierbild, funke: Funkenbild };
 
 export class Resonanzspiel {
-  // d: { scene, orte, raum, spieler, ton(held, tat), kampf(), aus() }
+  // d: { scene, orte, raum, spieler, ton(held, tat), kampf(), aus(), heiss() }
   constructor(d) { this.d = d; this.regeln = new Resonanz(d.orte); this.aktiv = []; this.bild = {}; }
   neu() { this.regeln.neu(); this.aktiv.length = 0; this._male(0); }
   _grund(x, y, z) { const u = this._strahl(x, y, z, 0, -1, 0, 3); return Math.max(this.d.raum.grund(x, z), u ? y - u.t : -99); }
@@ -103,11 +105,11 @@ export class Resonanzspiel {
   }
   zeige(held, { tat, ort, dauer }) {
     // Boden, auf dem gelaufen wird: bei Dingen und Plakaten die Höhe, auf der er steht, sonst die unter dem Ort
-    const L = { y: ort.art ? this._p.y : ort.y, sucht: () => this._wand(this._p, 7) };
+    const L = { y: ort.art ? this._p.y : ort.y, sucht: () => this._wand(this._p, 7), heiss: !!(this.d.heiss && this.d.heiss()) };
     this.aktiv.push({ held, tat, ort, t: 0, d: dauer, L }); if (this.d.ton) this.d.ton(held, tat);
   }
   _male(dt) {
     const h = this.held, A = this.aktiv; if (!A.length && !this.war) return; this.war = A.length > 0; if (!VORFUEHRUNG[h] && A.length) return;
-    for (const n of ['chalk', 'ori']) if (this.bild[n] || (n === h && A.length)) { const B = this.bild[n] || (this.bild[n] = n === 'chalk' ? new Kritzelbild(this.d.scene) : new Papierbild(this.d.scene)); B.anfang(dt); if (n === h) for (const q of A) { q.L.dt = dt; VORFUEHRUNG[n][q.tat](B, q.ort, q.t, q.d, this._p, q.L); } B.ende(); }
+    for (const n in BILD) if (this.bild[n] || (n === h && A.length)) { const B = this.bild[n] || (this.bild[n] = new BILD[n](this.d.scene)); B.anfang(dt); if (n === h) for (const q of A) { q.L.dt = dt; VORFUEHRUNG[n][q.tat](B, q.ort, q.t, q.d, this._p, q.L); } B.ende(); }
   }
 }

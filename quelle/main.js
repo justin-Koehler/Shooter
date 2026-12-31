@@ -1523,10 +1523,10 @@ async function start() {
   let waffe = 'gewehr', feuerAlt = false, axtGier = null, axtNick = null, duell = null, schulter = 0, weichBahn = null, axtGlut = 0;
   bruchspiel = spiel.bruch = bruch ? new Bruchspiel({ scene, bruch, raum, luft, gefecht, klang, schuss, spieler, anzeige, brenner, lauf, schattenNeu: () => { if (W.fest) W.fest.neu(); }, stufe: () => spiel.stufe, held, schlag: () => bild.schlag(), stil: (name) => stilRuf(name), axtHitze: () => (waffe === 'axt' ? axtGlut : 0), axtKuehle: (f) => { axtGlut = Math.max(0, axtGlut - f); } }) : null;
   baelle = spiel.baelle = brooklyn ? new Baelle({ klang, schuss, anzeige, gefecht }) : null;   // the basketballs (baelle.js)
-  // the city notices who walks by (resonanz.js): drawings wake up for Chalk, paper folds for Ori. Decoration only; resonanz=0 turns it off
+  // the city notices who walks by (resonanz.js): drawings wake up for Chalk, paper folds for Ori, warmth and water answer Funke. Decoration only; resonanz=0 turns it off
   const papierTon = oriKlang(klang), resonanz = spiel.resonanz = brooklyn && url.get('resonanz') !== '0' ? new Resonanzspiel({
-    scene, raum, spieler, orte: resonanzPlan(W.bilder), kampf: () => gefecht.lebend() > 0, aus: () => held.tot || !!spieler.gesperrt || spieler.flug || lauf.art === 'infinity',
-    ton: (h, tat) => { if (!klang.ctx || tat === 'still') return; if (h === 'ori') papierTon.knick(tat === 'schwarm' ? 1 : 0); else for (let i = 0; i < 4; i++) klang._stoss(0.06, 1500 + i * 260, 0.07, 'bandpass', 2.4, { bei: i * 0.085, bis: 2600 - i * 200 }); },
+    scene, raum, spieler, orte: resonanzPlan(W.bilder), heiss: () => brenner.hitze >= 50, kampf: () => gefecht.lebend() > 0, aus: () => held.tot || !!spieler.gesperrt || spieler.flug || lauf.art === 'infinity',
+    ton: (h, tat) => { if (!klang.ctx || tat === 'still') return; if (h === 'funke') { if (tat === 'funk') klang.funk(); else if (tat === 'melder') for (let i = 0; i < 4; i++) klang._ton('square', 2900, 2900, 0.07, 0.025, { bei: i * 0.45 }); else if (tat !== 'kerzen' && tat !== 'loeschzug' && tat !== 'streife') klang._stoss(tat === 'scheibe' ? 0.5 : 1.2, 3200, 0.05, 'highpass', 0.7, { an: 0.25 }); } else if (h === 'ori') papierTon.knick(tat === 'schwarm' ? 1 : 0); else for (let i = 0; i < 4; i++) klang._stoss(0.06, 1500 + i * 260, 0.07, 'bandpass', 2.4, { bei: i * 0.085, bis: 2600 - i * 200 }); },
   }) : null;
   // rescue moments (ereignisse.js 'rettung'): now and then a burning car with someone trapped – in fights and in the city
   let rettUhr = 25;

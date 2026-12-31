@@ -14,6 +14,11 @@ export const TATEN = {
     briefkasten: { braucht: 'briefkasten', dauer: 4 }, deckel: { braucht: 'deckel', dauer: 4 }, scheibe: { braucht: 'schaufenster', dauer: 7 }, riss: { braucht: 'riss', dauer: 3.5 }, spiegel: { braucht: 'pfuetze', dauer: 4 },
     dino: { ueberall: 'boden', dauer: 6 }, katze: { ueberall: 'wand', dauer: 14 },
   },
+  funke: {
+    hydrant: { braucht: 'hydrant', dauer: 4 }, loeschzug: { braucht: 'loeschzug', dauer: 3, weit: 11 }, streife: { braucht: 'streife', dauer: 3, weit: 11 }, pfuetze: { braucht: 'pfuetze', dauer: 4.5, weit: 8 },
+    scheibe: { braucht: 'schaufenster', dauer: 6, weit: 9 }, kerzen: { braucht: 'kerzen', dauer: 8, weit: 9 }, melder: { braucht: 'schaufenster', dauer: 3.5, weit: 10 }, sprinkler: { braucht: 'kuebel', dauer: 5 },
+    spuren: { ueberall: 'boden', dauer: 7 }, funk: { ueberall: 'luft', dauer: 1.6 },
+  },
   ori: {
     kraniche: { braucht: 'zeitung', dauer: 7 }, kroete: { braucht: 'karton', dauer: 8 }, schwaene: { braucht: 'cafe', dauer: 7 }, froesche: { braucht: 'cafe', dauer: 5 }, falter: { braucht: 'briefkasten', dauer: 7 },
     wurm: { braucht: 'muell', dauer: 7 }, blumen: { braucht: 'obst', dauer: 7 }, fuchs: { braucht: 'plakat', dauer: 7 }, boot: { braucht: 'pfuetze', dauer: 8 }, kueken: { braucht: 'tuete', dauer: 8 },

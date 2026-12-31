@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Die Stadt reagiert auch auf Funke** (Justin, 31.12.): zehn Reaktionen, darunter Wasserstoß am Hydranten, Lichtgruß von Engine 9 und Streifenwagen, dampfende Pfützen, beschlagende Scheiben, geneigte Kerzenflammen und glühende Fußspuren. Ohne Taste, Meldung oder Wirkung (`resonanzfunke.js`)
 - **Die Stadt reagiert von selbst auf Chalk und Ori** (Justin, 30.12., 21:13 und 22:00): zwölf lebendige Zeichnungen für Chalk (Zebrastreifen hüpfen, Katze läuft an der Wand mit, Kreide-Dino, Schnurrbart auf Plakaten, …), elf Faltungen für Ori (Boot in der Pfütze, Fuchs aus dem Plakat, Küken, Blätterschwarm, …). Alle 9 bis 16 Sekunden höchstens eine, nie im Kampf, ohne Taste, Meldung oder Wirkung; an der Wand der Vermissten wird die Zeichnung still und farblos (`resonanz*.js`, `resonanz=0` schaltet ab)
 - **Chalk: Radierer nur noch für saubere Löcher** (Justin, 31.12.): Keine Nische, nichts hoch oben in der Wand und nichts in den Hang hinein, sonst „No way through here“ ohne Abklingzeit. Geht ein Loch zu, während er darin steht, landet er nie in einer Wand.
 - **Chalk: Ball, Hand und Stern** (Justin, 31.12.): Der Ball trifft härter und schubst Gegner beim Überrollen und Platzen weg, große weniger weit. Die Hand hält den Stern sichtbar zwischen den Fingern und wirft ihn, wohin Chalk zielt; ohne Hand landet er nur knapp vor ihm. Weiten in `quelle/chalk.js`.
