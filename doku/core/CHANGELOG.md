@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Hinterhof mit drei Wegen** (Justin, 31.12.): hinter Noras Kiosk führen Boden (am Lieferwagen vorbei), Mitte (niedrige Kisten, halb offenes Rolltor) und Oben (Eisentreppe, Laufsteg mit Lücke, Markise) zur Avenue. Chalk flieht in Mission 2 jetzt durch die Hintertür und den Hof.
 - **Noras Kiosk und die Unfallstelle** (Justin, 31.12.): aus der Spätschicht wird „Nora’s Kiosk“ mit grün-weißer Markise, Bank, Rad, Zeitungsständer, Getränkekästen, Aushang und Eistafel; innen Fotos, Fernseher, Preisschilder, Regler für Oskar, Dosendeckel und eine Hintertür zum Hof. Um das Wrack stehen nach der Rettung Pylonen, Absperrband, Schlauch und Hydrant.
 - 31.12.: Stadt, räumliche Grundstruktur: ungleiche Dachlinie, Stege und Trägerbrücken über die Straßen, gegliederte Höfe in A1 und B1.
 - **Oris Blattstapel kleiner** (Justin, 31.12.): das Magazin an der linken Hand ist in der Ich-Sicht auf 60 % verkleinert. Blattzahl und Fähigkeiten unverändert.
