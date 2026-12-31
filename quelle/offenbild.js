@@ -7,6 +7,7 @@ import { aegisFigur, LEUCHT } from './aegisfigur.js';
 import { feuerwehr } from './feuerwehr.js';
 import { alsObjekt } from './modelle.js';
 import { auto } from './szenenteile.js';
+import { unfallauto } from './unfallauto.js';
 import { zeichne } from './offenzeichen.js';
 
 const DRINNEN = [[45, 49.5], [50.8, 49.6], [43, 52.5], [50.5, 53.6], [45, 56], [52.4, 57], [41.6, 49.8], [48.8, 56.6]];   // clear of the truck in the left bay and of the columns
@@ -121,6 +122,7 @@ export class Offenbild {
     stiel.position.z = -0.26; kopf.position.set(0, -0.07, -0.56); schneide.position.set(0, -0.23, -0.56); o.add(stiel, kopf, schneide); o.position.set(0, -0.6, 0); o.name = 'axt'; arm.add(o);
   }
   fertig(h, nach = null) {
+    if (h.was === 'tuer' && this.wagen) this.wagen.tuer(1.15);
     const d = this.zu.get(h.id); if (!d) return; this.zu.delete(h.id); d.gruppe = 'nach';
     if (d.fig && nach === 'wache') { this.inDieWache(d, h.was === 'kind' ? 2.8 : 2.1); }
     else if (d.fig) { if (h.was === 'schweber') { d.fig.rotation.set(0, d.fig.rotation.y, 0); this.ort(d.fig, h.x, h.z, d.fig.rotation.y); } this.geht(d, nach || [h.x + 14 * Math.sin(h.id), h.z + 14 * Math.cos(h.id)], h.was === 'kind' ? 2.8 : 2.1); }
@@ -129,6 +131,8 @@ export class Offenbild {
     else { const u = d.o; d.t = 0; const alt = d.lauf; d.lauf = (q, dt) => { q.t += dt; q.stand = 1; if (alt) alt(q, dt); if (q.t > 0.6) this.weg(d); }; u.visible = true; }
   }
   auto(x, z, gier, gruppe, farbe = '#c9453a', taxi = false) { const o = new THREE.Group(); auto({ gruppe: o }, farbe, taxi); this.ort(o, x, z, gier); return this._dazu(o, null, gruppe); }
+  // the crashed car (unfallauto.js); zustand 1 crash .. 6 burnt out. The door opens when the 'tuer' handle is done.
+  unfall(x, z, gier, gruppe, zustand = 1) { const u = unfallauto(); u.zustand(zustand); this.ort(u.o, x, z, gier); this.wagen = u; return this._dazu(u.o, (q, dt) => u.schritt(dt), gruppe); }
   // the sign over a place: small, in the world, only near by
   schild(id, art, wer, x, z, hoch) {
     let s = this.schilder.get(id); if (!s) { const c = document.createElement('canvas'); c.width = c.height = 128; zeichne(c.getContext('2d'), art, 64, 64, 50, { wer }); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, fog: false, toneMapped: false })); s.renderOrder = 8; this.g.add(s); this.schilder.set(id, s); s.userData.y = this.boden(x, z) + hoch; }

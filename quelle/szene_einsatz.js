@@ -33,7 +33,7 @@ export const EINSATZ = {
           const tr = 1 - weich(zwischen(6.9, 7.6, t)), bl = blick(t, 3, 0.3); setze(J.o, ...ICH, 0.05); J.dreh('rumpf', Math.sin(t * 1.8) * 0.008, 0, 0).dreh('kopf', -0.1 * tr + 0.06, 0.1, 0); J.bein('l', [0.14, 0.1, 0.06], 1).bein('r', [-0.15, 0.1, -0.03], 1);
           J.arm('r', [-0.14 - 0.1 * (1 - tr), 0.24 - 0.16 * (1 - tr), 0.36], 1, [-0.9, -0.2, 0]).arm('l', [0.34, -0.2, 0.1], 1); J.gesicht.zeige({ zorn: 0.5 * (1 - tr), brauen: 0.3 * tr, lid: blinzeln(t - 6.6, 3), x: bl.x, y: bl.y, laecheln: 0.3 * tr }); J.o.updateMatrixWorld(true); J.hand('r', _v); T.position.copy(_v).add({ x: 0.02, y: 0, z: 0.07 }); T.rotation.set(0, -PI / 2, 0);
         }
-        setze(hand, AUTO[0] - 0.35, AUTO[1] + 0.2, 0.9, -0.25); { const w = hand.children[0].teil; if (w) { w.arm_l.rotation.x = -1.7 + Math.max(0, Math.sin(t * 8.6)) * 0.5; w.arm_r.rotation.x = -1.5 + Math.max(0, Math.sin(t * 8.6 + 1.4)) * 0.4; } }
+        setze(hand, AUTO[0] + 0.3, AUTO[1] - 0.2, 2.0, -0.25); { const w = hand.children[0].teil; if (w) { w.arm_l.rotation.x = -1.7 + Math.max(0, Math.sin(t * 8.6)) * 0.5; w.arm_r.rotation.x = -1.5 + Math.max(0, Math.sin(t * 8.6 + 1.4)) * 0.4; } }
         RA.stelle((i) => { const u = (t * 0.07 + i / 26) % 1; return [AUTO[0] - 0.4 + Math.sin(i * 2.1 + t * 0.3) * (0.5 + u * 1.6) + u * 5, 1.4 + u * 24, AUTO[1] - 0.8 + Math.cos(i * 4.7) * (0.4 + u * 1.4), 1.6 + u * 8, 0.8 * Math.min(1, u * 9) * (1 - u) ** 0.7]; });
         c.regie.boden = (B) => { for (const [o, R] of [[J.o, 0.5], [ruiz, 0.4], ...leute.map((w) => [w, 0.4])]) if (o.visible) B.setze(o.position.x, boden(o.position.x, o.position.z), o.position.z, R, 0); };
       },

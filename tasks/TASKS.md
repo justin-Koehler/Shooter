@@ -48,6 +48,7 @@ Nach der [Roadmap](../doku/core/ROADMAP.md) (Justin, 15:54 und 15:58). Die Liste
 ## Technik
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
+| P0 | Unfallauto für „First Response“ (`werkzeuge/fahrzeuge/wrack.py`, `quelle/unfallauto.js`): sechs Zustände, Ansatzpunkte `u.ansatz` für Feuer und Rauch; 790 Tests grün, vier Stufen ohne echte Grafikkarte angesehen | wartet auf Zusammenführen |
 | P0 | PR 100, 102, 105, 106, 109, 111, 112, 113 und 119 nach main zusammengeführt (#118, #120, #121): 1015 Tests und Rauchtest grün, ohne Sichtprüfung auf echter Grafikkarte; offen: 101, 107, 108, 110 | fertig |
 | P0 | Altes Spiel entfernt (Kampagne, alte Stadt, alte Helden, Wellen, Comic-Regal): 790 Tests grün, im Browser auf allen vier Stufen, ohne echte Grafikkarte | fertig |
 | P0 | Webseiten-Fassungen bauen ([Ablauf](../doku/technical/ARCHITECTURE.md#builds-und-versionen)), ab Fassung 6 | bereit |

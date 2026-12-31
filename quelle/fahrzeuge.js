@@ -54,16 +54,29 @@ const FARBE = `#include <color_fragment>
     }
     if ( fz == 7 ) fzInnen = 0.6;
     diffuseColor.rgb = c; }`;
+// the crashed car (unfallauto.js): uUnfall = soot 0..1 spreading from the engine bay, wet, burnt out, lamp flicker
+const UNFALL_FARBE = `{ vec3 p = vRuhe; float r = fzR( p.xz * 3.1 + p.y * 4.7 ), r2 = fzR( p.zy * 9.0 + p.x * 7.0 );
+    float d = length( p - vec3( 1.75, 0.8, 0.1 ) ) + 0.8 * r + 0.3 * r2, russ = step( 0.01, uUnfall.x ) * ( 1.0 - smoothstep( uUnfall.x * 4.0 - 0.8, uUnfall.x * 4.0, d ) );
+    if ( fz != 4 && fz != 6 && fz != 11 && fz != 17 ) {
+      diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.016, 0.011, 0.012 ), russ * ( fz == 3 ? 0.7 : 0.88 ) ); fzRau += russ * 0.4;
+      // charred: nearly black, rust where the paint burnt through on the upper sheet, a little pale ash on what looks up
+      float g = fzR( p.xz * 1.3 + p.y * 0.9 ); vec3 kohle = mix( vec3( 0.014, 0.011, 0.012 ), vec3( 0.07, 0.028, 0.016 ), smoothstep( 0.66, 0.78, g + 0.14 * r2 ) * smoothstep( 0.45, 0.8, p.y ) );
+      kohle = mix( kohle, vec3( 0.13, 0.115, 0.11 ), smoothstep( 0.55, 0.9, normalize( vRuheN ).y ) * smoothstep( 0.6, 0.8, r ) * 0.7 );
+      diffuseColor.rgb = mix( diffuseColor.rgb, kohle, uUnfall.z ); fzRau += uUnfall.z * 0.6; diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.75, 0.8, 1.0 ), uUnfall.z );
+      diffuseColor.rgb *= 1.0 - 0.22 * uUnfall.y; fzRau -= uUnfall.y * ( 0.32 + 0.1 * r );
+    }
+    if ( uUnfall.z > 0.5 && ( fz == 3 || fz == 4 || fz == 5 || fz == 11 ) ) discard;
+    if ( fz == 6 ) fzLicht *= uUnfall.w; }`;
 let _oben = null;
 // bahn: the light of the ceiling strips fills the walk-in room of the train
 const RAUM = '{ vec3 p = vRuhe; float d = max( step( abs( p.z ), 1.345 ), step( p.z * vRuheN.z, -0.6 ) ) * step( 0.43, p.y ) * step( p.y, 2.72 ) * step( abs( p.x ), 7.34 ); fzInnen = max( fzInnen, d * 0.85 ); fzLicht += diffuseColor.rgb * d * vec3( 0.95, 0.74, 0.5 ) * ( 0.42 + 0.34 * smoothstep( 0.4, 2.6, p.y ) + 0.25 * saturate( vRuheN.y ) ); }';
-export function fahrzeugStoff({ schmutz = 1, bahn = false } = {}) {
+export function fahrzeugStoff({ schmutz = 1, bahn = false, unfall = null } = {}) {
   const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 1, transparent: true, side: THREE.FrontSide }); m.name = 'fahrzeug'; m.forceSinglePass = true;
   // the drawn dots and strokes of comic.js, but fixed to the vehicle instead of the world
   _oben = _oben || THREE.ShaderChunk.opaque_fragment.replace('vec3 cO = ( vec4( - vViewPosition, 0.0 ) * viewMatrix ).xyz + cameraPosition, cN = abs( ( vec4( geometryNormal, 0.0 ) * viewMatrix ).xyz );', 'vec3 cO = vRuhe, cN = abs( vRuheN );');
   m.userData.lack = { value: new THREE.Color(1, 1, 1) }; m.userData.zustand = { value: new THREE.Vector4() };
   m.onBeforeCompile = (s) => {
-    s.uniforms.uLack = m.userData.lack; s.uniforms.uZustand = m.userData.zustand;
+    s.uniforms.uLack = m.userData.lack; s.uniforms.uZustand = m.userData.zustand; if (unfall) s.uniforms.uUnfall = unfall;
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
       attribute vec4 aFarbe; attribute vec2 aStoff; flat varying float vStoff; varying float vRand; varying vec4 vFarbe; varying vec3 vRuhe, vRuheN; flat varying vec3 vLack; flat varying vec4 vZustand; flat varying float vSaat;
       #ifdef USE_INSTANCING
@@ -77,8 +90,8 @@ export function fahrzeugStoff({ schmutz = 1, bahn = false } = {}) {
       #else
         vLack = uLack; vZustand = uZustand; vSaat = 0.3;
       #endif`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>' + KOPF).replace('#include <color_fragment>', FARBE.replace('SCHMUTZ', schmutz.toFixed(2)) + (bahn ? RAUM : ''))
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = min( 1.0, FZ_RAU[ fz ] + fzRau );').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = FZ_MET[ fz ];')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>' + KOPF + (unfall ? ' uniform vec4 uUnfall;' : '')).replace('#include <color_fragment>', FARBE.replace('SCHMUTZ', schmutz.toFixed(2)) + (bahn ? RAUM : '') + (unfall ? UNFALL_FARBE : ''))
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp( FZ_RAU[ fz ] + fzRau, 0.07, 1.0 );').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = FZ_MET[ fz ];')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += fzLicht;').replace('#include <opaque_fragment>', _oben)
       // rooms under a roof: moving vehicles are not in the city's shadow map, so the sun would shine through
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
@@ -87,7 +100,7 @@ export function fahrzeugStoff({ schmutz = 1, bahn = false } = {}) {
           cLicht *= 1.0 - fzInnen;
         #endif`);
   };
-  m.customProgramCacheKey = () => 'fahrzeug' + schmutz + bahn; return m;
+  m.customProgramCacheKey = () => 'fahrzeug' + schmutz + bahn + !!unfall; return m;
 }
 
 // ---- file → { 'taxi_0': geometry, … }; glass and the contact shadow come last in every index, so it blends over what lies behind it in the same vehicle
@@ -103,7 +116,8 @@ export function bereite(teile) {
   return aus;
 }
 const EINS = new THREE.Matrix4(), pfad = (n) => new URL(`bemalt/${n}.glb?v=${PAKET.bemalt[n]}`, import.meta.url).href;
-let _fz = null, _bahn = null;
+let _fz = null, _bahn = null, _unfall = null;
+export const ladeUnfall = () => _unfall || (_unfall = ladeBemalt(pfad('unfallwagen')).then(bereite));
 export const ladeFahrzeuge = () => _fz || (_fz = ladeBemalt(pfad('fahrzeuge')).then(bereite));
 export const ladeBahn = () => _bahn || (_bahn = ladeBemalt(pfad('bahn_neu')).then(bereite));
 
