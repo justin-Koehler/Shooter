@@ -82,6 +82,8 @@ export class Anzeige {
   }
   // close combat changes the crosshair
   nahkampf(an) { $('kreuz').classList.toggle('nah', an); }
+  // start a short CSS animation once more
+  _neu(el, klasse, ms) { el.classList.remove(klasse); void el.offsetWidth; el.classList.add(klasse); setTimeout(() => el.classList.remove(klasse), ms); }
   // Schleier über dem Bild: Zielfernrohr, Tarnung, Zeitlupe, Schneesturm, Kampfanzug
   zustand(o) {
     const key = (o.zoom ? 'z' : '') + (o.getarnt ? 'g' : '') + (o.zeitlupe ? 'l' : '') + (o.sturm ? 's' : '') + (o.mech ? 'm' : '');

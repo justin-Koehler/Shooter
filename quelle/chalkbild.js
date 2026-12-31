@@ -22,7 +22,6 @@ export const ZEICHEN_C = {
   dreieck: '<svg viewBox="0 0 32 32"><path d="M17 4C13 12 8 19 4 27c8-2 16-1 25-1C24 19 20 12 15 5"/></svg>', stern: '<svg viewBox="0 0 32 32"><path d="M8 28C10 20 13 12 16 4c3 8 5 15 9 24C18 22 11 18 4 12c8 1 16 1 25 0-7 5-14 10-20 15"/></svg>',
   hand: '<svg viewBox="0 0 32 32"><path d="M4 26C5 19 6 13 8 7c2 5 3 10 4 14 1-6 2-11 4-16 2 5 3 11 4 16 1-5 3-9 5-12 1 6 2 11 3 17"/></svg>',
 };
-// Doodles gekröntes Gesicht: füllt sich mit der Ladung von MASTERPIECE
 // Lebendige Kunst (Infinity): die Mauer bekommt auf beiden Seiten zwei Augen
 let AUGEN = null;
 function augen() {
@@ -32,6 +31,16 @@ function augen() {
 }
 export const FARBE_C = { linie: HEX[0], kreis: '#2fd6c8', dreieck: HEX[2], stern: HEX[1], hand: '#5fe08a' };
 
+// ---------- Kreide
+let saat = 7; const zf = () => { saat = (saat * 16807) % 2147483647; return saat / 2147483647; };
+// ein Kreidestrich durch die Punkte: mehrere zittrige Züge, dazu Krümel
+export function kreide(x, P, farbe, dick = 8, zu = false) {
+  const W = zu ? [...P, P[0]] : P; x.save(); x.strokeStyle = x.fillStyle = farbe; x.lineCap = x.lineJoin = 'round';
+  for (let z = 0; z < 4; z++) { x.globalAlpha = z ? 0.5 : 0.85; x.lineWidth = dick * (z ? 0.55 : 0.8); x.beginPath(); W.forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](a + (zf() - 0.5) * dick * 0.7, b + (zf() - 0.5) * dick * 0.7)); x.stroke(); }
+  x.globalAlpha = 0.7; for (let i = 1; i < W.length; i++) { const l = Math.hypot(W[i][0] - W[i - 1][0], W[i][1] - W[i - 1][1]); for (let j = 0; j < l / 3; j++) { const t = zf(), g = 0.5 + zf() * dick * 0.16; x.fillRect(W[i - 1][0] + (W[i][0] - W[i - 1][0]) * t + (zf() - 0.5) * dick * 1.9, W[i - 1][1] + (W[i][1] - W[i - 1][1]) * t + (zf() - 0.5) * dick * 1.9, g, g); } }
+  x.globalCompositeOperation = 'destination-out'; x.globalAlpha = 0.5; for (let i = 1; i < W.length; i++) { const l = Math.hypot(W[i][0] - W[i - 1][0], W[i][1] - W[i - 1][1]); for (let j = 0; j < l / 5; j++) { const t = zf(); x.fillRect(W[i - 1][0] + (W[i][0] - W[i - 1][0]) * t + (zf() - 0.5) * dick, W[i - 1][1] + (W[i][1] - W[i - 1][1]) * t + (zf() - 0.5) * dick, 1.6, 1.6); } }
+  x.restore();
+}
 const bogen = (cx, cy, r, a = 0, b = 6.283, n = 26, ry = r) => Array.from({ length: n + 1 }, (_, i) => [cx + Math.cos(a + (b - a) * i / n) * r, cy + Math.sin(a + (b - a) * i / n) * ry]);
 const KRONE = [[0, 1], [-0.08, 0.05], [0.24, 0.5], [0.5, -0.1], [0.74, 0.5], [1.08, 0.05], [1, 1]];
 // Doodles Gesicht: Krone, schiefe Augen, breites Zackengrinsen
@@ -41,12 +50,6 @@ function doodle(x, cx, cy, g, farbe = PAPIER, krone = HEX[2], dick = 9) {
   x.save(); x.fillStyle = farbe; for (const [a, r] of [[-0.36, 0.085], [0.37, 0.06]]) { x.beginPath(); x.arc(cx + a * g, cy - g * 0.1, g * r, 0, 7); x.fill(); } x.restore();
   const o = bogen(cx, cy + g * 0.04, g * 0.78, 0.12, Math.PI - 0.12, 14, g * 0.24), u = bogen(cx, cy + g * 0.08, g * 0.78, 0.08, Math.PI - 0.08, 14, g * 0.68); kreide(x, [...o, ...u.reverse()], farbe, dick, true);
   for (const i of [3, 5, 7, 9, 11]) kreide(x, [o[i], u[14 - i]], farbe, dick * 0.7);
-}
-// Farbvorrat als Pinselstrich: Borstenbahnen, dicker Farbauftrag mit Lichtkante, Farbwechsel und trockenes Ende
-function pinselBild() {
-  return [false, true].map((leer) => { const c = document.createElement('canvas'); c.width = 900; c.height = 78; const x = c.getContext('2d'); saat = 23; x.lineCap = 'round'; const F = [[43, 190, 178], [47, 214, 200], [255, 95, 168], [224, 72, 140], [255, 201, 49]], farbe = (t, h) => { const p = Math.max(0, Math.min(3.999, t * 4)), i = Math.floor(p), f = Math.min(1, Math.max(0, (p - i - 0.35) * 3.3)); return `rgb(${[0, 1, 2].map((q) => Math.round(Math.max(0, Math.min(255, (F[i][q] + (F[i + 1][q] - F[i][q]) * f) * h)))).join()})`; };
-    for (let b = 0; b < 46; b++) { const y = 9 + b * 1.32, rand = Math.abs(b - 23) / 23, a = 6 + zf() * 20 * rand + 14 * rand * rand, e = 894 - zf() * 40 - 70 * rand * rand * zf(), w = 1.6 + zf() * 2.6, ph = zf() * 9, hell = 0.72 + zf() * 0.5 + (b < 12 ? 0.16 : b > 34 ? -0.2 : 0), luecke = zf() < 0.35 ? 0.55 + zf() * 0.35 : 2; let px = a, py = y; for (let q = a; q < e; q += 9) { const t = q / 900, yy = y + 4 * Math.sin(t * 5 + 0.4) + 1.2 * Math.sin(t * 23 + ph), aus = t > luecke && zf() < 0.6; x.strokeStyle = leer ? 'rgba(16,14,34,0.75)' : farbe(t + 0.02 * Math.sin(ph), hell); x.lineWidth = w; if (!aus) { x.beginPath(); x.moveTo(px, py); x.lineTo(q, yy); x.stroke(); } px = q; py = yy; } }
-    if (!leer) { x.globalAlpha = 0.5; x.strokeStyle = '#fff'; for (const [y, a, e] of [[20, 40, 300], [17, 380, 610], [24, 660, 800]]) { x.lineWidth = 2.6; x.beginPath(); for (let q = a; q < e; q += 10) x.lineTo(q, y + 4 * Math.sin(q / 180 + 0.4) + zf()); x.stroke(); } x.globalAlpha = 1; for (const [a, l, f] of [[150, 12, 0.1], [430, 9, 0.5], [700, 13, 0.75]]) { x.strokeStyle = farbe(f, 0.95); x.lineWidth = 6; x.beginPath(); x.moveTo(a, 60); x.lineTo(a + 1, 60 + l); x.stroke(); } } return c.toDataURL(); });
 }
 const BILDER = {
   wolke(x, w) { x.fillStyle = '#fff'; for (let i = 0; i < 15; i++) { const a = i * 0.42 * 2, r = w * (0.12 + 0.17 * zf()); x.beginPath(); x.ellipse(w / 2 + Math.cos(a) * r, w / 2 + Math.sin(a) * r, w * (0.07 + 0.1 * zf()), w * (0.05 + 0.09 * zf()), a, 0, 7); x.fill(); } x.beginPath(); x.arc(w / 2, w / 2, w * 0.24, 0, 7); x.fill(); for (let i = 0; i < 16; i++) { const a = zf() * 6.283, r = w * (0.34 + 0.13 * zf()); x.beginPath(); x.arc(w / 2 + Math.cos(a) * r, w / 2 + Math.sin(a) * r, w * (0.01 + 0.02 * zf()), 0, 7); x.fill(); } },
