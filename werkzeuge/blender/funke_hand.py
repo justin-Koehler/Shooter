@@ -7,7 +7,7 @@ from funke_malen import hexf, mix
 from funke_schrift import naht
 from funke_koerper import russ, schnalle, kratzer
 
-KOHLE, BRAUN = '3a3542', 'a5683a'
+KOHLE, BRAUN = '46302a', '8a5c3c'                  # beides Leder: dunkle Innenhand, abgegriffener Rücken (#60402E im Schatten)
 # Fingerlage am Griff im Rahmen des Gewehrs (x Lauf, y links, z oben), Griff im Ursprung
 GRIFF = dict(
     zeige=[(-.010, -.036, .045), (.044, -.031, .046), (.076, -.013, .045), (.083, .012, .043)], mittel=[(-.010, -.036, .024), (.040, -.028, .014), (.045, .004, .014), (.030, .026, .018)],
@@ -89,7 +89,7 @@ def handschuh(J, M, links):
         for i, q in enumerate(b):
             s = quaderf(P, q, ((.0225, .0225, .0235, .0225)[i] * k_, .034 * k_, .0165 * k_), .0050, R0); s = smin(s, ellipsoid(P, q + n * .004, (.0090, .0115, .0085)), .003); d = s if d is None else smin(d, s, .0016)
         return d
-    c = np.mean(b, 0); kp = feld(knoechel, c - .062, c + .062, .0019, name='knoechel', art='stahl', farbe='4a4656', ziel=330)
+    c = np.mean(b, 0); kp = feld(knoechel, c - .062, c + .062, .0019, name='knoechel', art='stahl', farbe='777570', ziel=330)
     kp.mal = lambda T_, c_: np.where((np.abs((T_.Q - c) @ u + .0085) < .0019)[:, None], hexf('ea6a1e'), c_); T.append(kp)
     return T
 
@@ -145,7 +145,7 @@ def armschutz(W, E, aus):
             if i < 2:                                                                       # Fenster für die Anzeigen
                 for k in (-1, 0, 1): d = smax(d, -np.maximum(np.maximum(np.abs(p[:, 0] - (t0 + t1) / 2 - .006 - k * .0125) - .0034, np.abs(w - .52) * r - .0135), .0005 * 0 + soll - .001 - r), .0012)
             return d
-        c = W + f * (t0 + t1) / 2 + a * .02; m = feld(g, c - .10, c + .10, .0023, name='armschutz', art='stahl', farbe='4a4656', ziel=(330, 330, 260)[i])
+        c = W + f * (t0 + t1) / 2 + a * .02; m = feld(g, c - .10, c + .10, .0023, name='armschutz', art='stahl', farbe='777570', ziel=(330, 330, 260)[i])
 
         def mal(T_, c_, i=i):
             p = (T_.Q - W) @ R.T; w = np.arctan2(p[:, 1], p[:, 2]); c_ = mix(c_, hexf('7a4a8a') + 0 * c_, .30 * stufe(0, .5, fbm(T_.Q, 24, 4, 2))); c_ = mix(c_, hexf('b5763c') + 0 * c_, .30 * stufe(.15, .6, fbm(T_.Q, 30, 14, 2)))
