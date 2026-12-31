@@ -1,10 +1,13 @@
 import { test } from 'node:test';
+import * as THREE from 'three';
 import assert from 'node:assert/strict';
 import { Brenner, FUNKE, flaschenKnall, flaschenSprung } from '../quelle/funke.js';
 import { Schlacht, ARTEN } from '../quelle/gegner.js';
 import { Raum } from '../quelle/kollision.js';
 import { Held } from '../quelle/held.js';
 import { HELDEN } from '../quelle/helden.js';
+import { imWeg, mauerbruch } from '../quelle/funkebreach.js';
+import { Spieler } from '../quelle/spieler.js';
 
 const spielerWeit = { x: 0, y: 0, z: 300, h: 1.8, r: 0.36, vx: 0, vz: 0, boden: true };
 
@@ -16,59 +19,47 @@ test('Gewehr: 17 Schaden, 10 Schuss je Sekunde, 36 im Magazin', () => {
   assert.ok(sum / 72 > 17 && sum / 72 < 22, String(sum / 72));
 });
 
-test('Hitze: jeder Schuss heizt, höchstens +30 %, kühlt nach 2,5 s ohne Schuss', () => {
-  const b = new Brenner(); let n = 0;
-  while (b.stufe < 10) { b.schuss(); n++; assert.ok(n < 200); }
-  assert.ok(n >= 48 && n <= 52, `${n} Schuss bis ganz heiß: mehr als ein Magazin`);
-  assert.ok(Math.abs(b.faktor - 1.3) < 1e-9);
-  assert.ok(!b.weiss, 'White Heat kommt nicht mehr von selbst');
-  b.schritt(0.5); assert.equal(b.stufe, 10);
-  b.stufen = 9.8; b.schritt(0.2); b.schritt(2); assert.ok(b.stufe >= 6 && b.stufe < 10);
-  for (let i = 0; i < 12; i++) b.schritt(1);
-  assert.equal(b.faktor, 1);
+test('Hitze: jeder Schuss heizt, sie bleibt beim Nachladen und kühlt erst nach einer Pause langsam', () => {
+  const b = new Brenner(), U = FUNKE.ueberhitzen; for (let i = 0; i < 100; i++) assert.equal(b.schuss(), false);
+  assert.ok(Math.abs(b.stufen - 7) < 1e-6 && Math.abs(b.faktor - 1.21) < 1e-9);
+  b.schritt(U.kuehlNach - 0.1); assert.ok(Math.abs(b.stufen - 7) < 1e-6); for (let i = 0; i < 25; i++) b.schritt(0.1); assert.ok(b.stufen < 6.3 && b.stufen > 5.5, String(b.stufen));
+  for (let i = 0; i < 30; i++) b.schritt(1); assert.equal(b.faktor, 1);
 });
 
-test('Glutzellen: eine je 400 Schaden mit Übertrag, sechs machen die Ulti bereit', () => {
-  const b = new Brenner(), Z = FUNKE.zellen;
-  assert.equal(b.schaden(390), 0); assert.equal(b.schaden(30), 1); assert.equal(b.rest, 20);
-  assert.ok(Math.abs(b.zellenStand - 1.05) < 1e-9);
-  assert.equal(b.schaden(800), 2, 'ein Riesentreffer füllt mehrere');
-  assert.equal(b.zuende(), false, 'vorher nicht');
-  b.schaden(5000); assert.equal(b.zellen, Z.anzahl); assert.ok(b.bereit); assert.equal(b.rest, 0);
-  assert.equal(b.schaden(400), 0, 'voll ist voll');
-});
-
-test('Kunststücke füllen je eine Zelle, dieselbe Art erst nach der Sperrzeit wieder', () => {
-  const b = new Brenner();
-  assert.ok(b.tat('abpraller')); assert.ok(!b.tat('abpraller')); assert.ok(b.tat('rutschen'));
-  assert.equal(b.zellen, 2);
-  for (let i = 0; i < 61; i++) b.schritt(0.1);
-  assert.ok(b.tat('abpraller'));
-});
-
-test('White Heat: 8 s Flammenstrahl, lädt sich nicht selbst, danach heiß statt kalt und wieder von vorn', () => {
-  const b = new Brenner(); b.schaden(2400);
-  assert.ok(b.zuende()); assert.ok(b.weiss && b.flammenwerfer && !b.bereit);
-  assert.equal(b.zuende(), false, 'nicht doppelt');
-  assert.equal(b.schaden(900), 0); assert.ok(!b.tat('finisher')); assert.equal(b.ablassen(), null);
+test('Ultimate: bei 100 % Hitze geht der Flammenwerfer von selbst an, danach ist das Gewehr kalt', () => {
+  const b = new Brenner(); let n = 0, an = false; while (!an && n < 400) { an = b.schuss(); n++; }
+  assert.ok(an && b.weiss, 'ohne Taste'); assert.ok(n > 3 * 36 && n < 5 * 36, `${n} Schuss`); assert.equal(b.glutStand, 6);
+  assert.equal(b.schuss(), false); assert.ok(!b.tat('finisher')); assert.equal(b.ablassen(), null);
   let t = 0, ende = false; while (!ende && t < 20) { ende = b.schritt(0.1) === 'ende'; t += 0.1; }
-  assert.ok(Math.abs(t - FUNKE.weissglut.dauer) < 0.15, String(t));
-  assert.deepEqual([b.weiss, b.zellen, b.rest, b.stufen], [false, 0, 0, FUNKE.weissglut.fallAuf]);
+  assert.ok(Math.abs(t - FUNKE.weissglut.dauer) < 0.15, String(t)); assert.deepEqual([b.weiss, b.stufen], [false, 0]);
+  b.heize(10); assert.ok(b.weiss); b.gefallen(); assert.ok(!b.weiss && b.stufen === 0, 'Niederschlag beendet ihn');
 });
 
-test('Niederschlag: volle Zellen bleiben, laufender White Heat endet; ein neuer Lauf setzt alles zurück', () => {
-  const b = new Brenner(); b.schaden(850); b.rutsche(); b.gefallen();
-  assert.deepEqual([b.zellen, b.rest, b.stufen, b.ladungen], [2, 50, 0, 2]);
-  b.schaden(2400); b.zuende(); b.gefallen(); assert.ok(!b.weiss);
-  b.neu(); assert.deepEqual([b.zellen, b.rest, b.ladungen], [0, 0, 2]);
+test('Kunststücke heizen, dieselbe Art erst nach der Sperrzeit wieder', () => {
+  const b = new Brenner(); assert.ok(b.tat('abpraller')); assert.ok(!b.tat('abpraller')); assert.ok(b.tat('rutschen')); assert.equal(b.stufen, 2 * FUNKE.taten.heizt);
+  for (let i = 0; i < 61; i++) b.schritt(0.1); assert.ok(b.tat('abpraller'));
 });
 
-test('Powerslide: zwei Ladungen, eine je 4 s nacheinander', () => {
-  const b = new Brenner();
-  assert.ok(b.rutsche() && b.rutsche()); assert.equal(b.rutsche(), null);
-  b.schritt(3.9); assert.equal(b.ladungen, 0); b.schritt(0.2); assert.equal(b.ladungen, 1);
-  b.schritt(3.9); assert.equal(b.ladungen, 2);
+test('Breach: zwei Ladungen, eine je 6 s nacheinander', () => {
+  const b = new Brenner(); assert.ok(b.rutsche() && b.rutsche()); assert.equal(b.rutsche(), null);
+  b.schritt(5.9); assert.equal(b.ladungen, 0); b.schritt(0.2); assert.equal(b.ladungen, 1); b.schritt(5.9); assert.equal(b.ladungen, 2);
   b.rutsche(); assert.ok(!b.trefferImSlide() && !b.trefferImSlide() && b.trefferImSlide() && !b.trefferImSlide(), 'genau beim dritten Treffer');
+});
+
+test('Breach: rund 9 m geradeaus, aufrecht, auch in der Luft ohne zu fallen, bei jeder Bildrate gleich', () => {
+  for (const hoch of [0, 5]) {
+    const weit = [30, 60, 144].map((hz) => { const s = new Spieler(new THREE.PerspectiveCamera(), new Raum([]), { vor: 0, seit: 0, rennen: false, einmal: new Set(), lesen: () => ({ bx: 0, by: 0 }), war: () => false, hoch: () => false, runter: () => false }); s.k.x = s.k.z = 0; s.k.y = hoch; s.k.boden = !hoch; s.gier = 0; s.rutsche(FUNKE.rutschen); assert.equal(s.k.h, 1.8); const z = s.k.z, y = s.k.y; let n = 0; while (s.slide && n++ < 200) s.schritt(1 / hz); assert.ok(s.k.y > y - 0.3, String(s.k.y)); return z - s.k.z; });
+    assert.ok(weit.every((w) => w > 8 && w < 10), String(weit));
+  }
+});
+
+test('Breach: bricht durch eine dünne Mauer, nicht durch ein volles Haus und nicht durch Niedriges; rammt, wer davor steht', () => {
+  const k = { x: 0, y: 0, z: 0, r: 0.36, h: 1.8 }, s = { dx: 1, dz: 0 }, wand = (x1, y1 = 6) => new Raum([{ x0: 1, x1, z0: -20, z1: 20, y0: 0, y1 }]);
+  const L = mauerbruch(wand(1.4), k, s, 2); assert.ok(L && L.glut && L.l > 0.3 && L.l < 1 && L.nx === -1, JSON.stringify(L));
+  assert.equal(mauerbruch(wand(30), k, s, 2), null); assert.equal(mauerbruch(wand(1.4, 1), k, s, 2), null); assert.equal(mauerbruch(wand(1.4), k, { dx: 0.3, dz: 0.954 }, 9), null, 'nur gestreift');
+  const V = new Raum([{ x0: 1, x1: 1.4, z0: -20, z1: 20, y0: 0, y1: 6 }, { x0: 1.2, x1: 2.2, z0: -20, z1: 20, y0: 0, y1: 6, rand: true }]); assert.equal(mauerbruch(V, k, s, 2), null, 'nie durch den Kartenrand');
+  const R = wand(1.4); R.loecher.push(L); const q = { x: 0, y: 0, z: 0, vy: 0, r: 0.36, h: 1.8, boden: true }; for (let i = 0; i < 20; i++) R.bewege(q, 28 / 60, 0, 1 / 60); assert.ok(q.x > 5, String(q.x));
+  const g = (x, z) => ({ leben: 10, a: { r: 0.4 }, k: { x, y: 0, z } }), G = [g(1.5, 0), g(1.5, 2), g(-1, 0), g(5, 0)]; assert.deepEqual(imWeg(G, k, { x: -2, z: 0 }, s, new Set(), 1.5), [G[0], G[2]]);
 });
 
 test('Eigene Druckwelle hebt hoch und weg, weit weg gar nicht', () => {
@@ -85,16 +76,14 @@ test('Heatproof: in burning ground the rifle does not cool down', () => {
   assert.equal(b.stufe, Math.floor(46 * FUNKE.ueberhitzen.jeSchuss));
 });
 
-test('Vent on reload (R): from a quarter of the heat (Justin 10 Dec), 300 there up to 1200 at full, then cold', () => {
+test('Vent on reload (R): from a quarter of the heat (Justin 10 Dec), 300 there up to 1200; costs one level', () => {
   const b = new Brenner();
   assert.equal(b.ablassen(), null, 'cold rifle: nothing');
-  for (let i = 0; i < 30; i++) b.schuss();
-  const p = b.ablassen(); assert.ok(p && Math.abs(p.schaden - (300 + 180 * (30 * FUNKE.ueberhitzen.jeSchuss - FUNKE.ablassen.ab))) < 1e-6, String(p && p.schaden));
-  assert.equal(b.stufe, 0, 'rifle is cold');
-  b.schritt(1.01);
-  for (let i = 0; i < 100; i++) b.schuss();
+  for (let i = 0; i < 60; i++) b.schuss();
+  const p = b.ablassen(); assert.ok(p && Math.abs(p.schaden - (300 + 180 * (60 * FUNKE.ueberhitzen.jeSchuss - FUNKE.ablassen.ab))) < 1e-6, String(p && p.schaden));
+  assert.ok(Math.abs(b.stufen - (60 * FUNKE.ueberhitzen.jeSchuss - 1)) < 1e-6); assert.equal(b.ablassen(), null, 'not twice at once');
+  for (let i = 0; i < 7; i++) b.schritt(1); b.stufen = 8;
   assert.equal(b.ablassen().schaden, 1200);
-  assert.ok(FUNKE.ablassen.max > 3 * FUNKE.weissglut.dps, 'one full vent beats three seconds of flamethrower');
 });
 
 test('Pressure tank (E): thrown far, every 8 s', () => {
@@ -112,7 +101,7 @@ test('Pressure tank blast grows with the heat of the rifle: 4.5 m / 240 cold, 12
   assert.deepEqual([weiss.radius, weiss.schaden], [12, 850]);
   assert.ok(halb.radius > kalt.radius && halb.radius < weiss.radius && halb.schaden > kalt.schaden);
   assert.deepEqual(flaschenKnall(0, true).radius, 12);
-  const b = new Brenner(); for (let i = 0; i < 100; i++) b.schuss();
+  const b = new Brenner(); b.heize(10);
   assert.equal(b.knall().schaden, 850);
 });
 
@@ -124,14 +113,6 @@ test('Axe (V): the hotter the rifle, the harder the blow; from 75 % a wave of fi
   assert.equal(heiss.schaden, Math.round(H.schaden * H.mehr)); assert.ok(heiss.welle && heiss.brand); assert.equal(b.stufen, 8 - H.kostet);
   b.schritt(1); b.stufen = 8; const s = b.hieb(1);
   assert.equal(s.schaden, H.schmelz.basis + 8 * H.schmelz.jeStufe); assert.equal(b.stufen, 0);
-});
-
-test('Heat: one magazine never locks the rifle; at 100 % it locks and opens by itself; reloading cools it quietly', () => {
-  const b = new Brenner(); for (let i = 0; i < 36; i++) b.schuss();
-  assert.ok(!b.gesperrt); b.geladen(); assert.equal(b.stufen, FUNKE.ueberhitzen.geladen);
-  for (let i = 0; i < 60; i++) b.schuss(); assert.ok(b.gesperrt);
-  let offen = false; for (let i = 0; i < 20 && !offen; i++) offen = b.schritt(0.05) === 'offen';
-  assert.ok(offen); b.geladen(true); assert.equal(b.stufen, 0); b.schritt(0.05); assert.ok(!b.gesperrt);
 });
 
 test('Leben: 225 plus 50 gelbe Rüstung; Treffer der Roboter zählen im Maß des Trios', () => {
@@ -171,14 +152,13 @@ test('Hitzering: kalt, glüht, überhitzt (R lässt ab), weiß, nach dem Ablasse
   const { Brenner, hitzeZustand, FUNKE } = await import('../quelle/funke.js');
   const b = new Brenner();
   assert.equal(hitzeZustand(b), '');
-  for (let i = 0; i < 10; i++) b.schuss();
+  b.heize(2.1);
   assert.equal(hitzeZustand(b), 'glut');
   while (!b.ueberhitzt) b.schuss();
   assert.equal(hitzeZustand(b), 'bereit', 'past half: blinks – the valve is ready');
   assert.ok(b.ablassen());
   assert.equal(hitzeZustand(b), 'kalt', 'just vented');
-  for (let i = 0; i < 120; i++) b.schuss();
-  b.schaden(2400); b.zuende();
+  b.heize(10);
   assert.equal(hitzeZustand(b), 'weiss');
   assert.ok(FUNKE.ablassen.ab / FUNKE.ueberhitzen.stufen <= 0.25, 'the vent is ready from a quarter of the heat (Justin, 10 Dec)');
 });

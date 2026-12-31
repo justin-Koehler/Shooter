@@ -8,6 +8,7 @@ import { Bossbild } from './bossbild.js';
 import { Rauch } from './rauch.js';
 import { Knallbild } from './knallbild.js';
 import { Schwarmbild } from './schwarmbild.js';
+import { PARTIKEL } from './partikel.js';
 import { aegisFigur, figurFrei, figurStufe } from './aegisfigur.js';
 import { Warnbild } from './warnbild.js';
 
@@ -335,6 +336,8 @@ export class Kampfbild {
     else if (e.typ === 'welleStart') { this.rauch.staub(e.x, e.z, 9); this.licht.position.set(e.x, 2, e.z); this.licht.intensity = 140; this.licht.distance = 50; }
   }
 
+  _truemmer(x, y, z, gross) { const t = this.tr[this.tNaechster]; this.tNaechster = (this.tNaechster + 1) % this.nT; t.rest = 3; t.p.set(x, y, z); t.v.set((Math.random() - 0.5) * 5, 2 + Math.random() * 2.5, (Math.random() - 0.5) * 5); t.w.set(Math.random() * 9, Math.random() * 9, Math.random() * 9); t.d.set(0, 0, 0); t.gross = gross; }
+
   // a robot leaves without dying (it fell back out of the fight): its picture goes, no explosion
   weg(g) {
     if (g.a && g.a.schwarm) { this.schwarm.weg(g); return; }
@@ -397,8 +400,13 @@ export class Kampfbild {
         o.userData.haut.castShadow = w < 45; if ((b.stufeUhr = (b.stufeUhr || 0) - dt) <= 0) { b.stufeUhr = 0.3; o.userData.stufe(figurStufe(w)); }
       } else if (o.userData.pose) o.userData.pose(g, b, dt);   // a figure's own moves (baustelle.js: the demolition unit's guard)
       if (g.boss && !g.a.aegis) this.boss.pose(g.boss, o, T, dt);
-      // schwer beschädigte Roboter rauchen
-      if (g.leben < g.max * 0.35 && Math.random() < dt * (g.art === 'koloss' || g.boss ? 10 : 4)) this.rauch.puff(k.x, k.y + g.a.h * 0.75, k.z, g.a.h * 0.35, 0.8, 'rauch');
+      // Schaden sieht man am Körper (aegisfigur.js): fällt etwas ab, fliegen Trümmer; danach ab und zu Funken, zuletzt feiner Rauch (Kartoffel: ohne)
+      if (o.userData.vorrat) {
+        const st = o.userData.stufeS || 0, y = k.y + g.a.h * 0.62, nah = Math.abs(k.x - kamera.position.x) + Math.abs(k.z - kamera.position.z) < 45, F = g.a.hollow ? [0.75, 0.4, 1.0] : [1.0, 0.7, 0.3];
+        if (st > (b.st || 0) && st > 1 && nah) { this.schuss.funkenWurf(_v.set(k.x, y, k.z), { x: 0, y: 0.8, z: 0 }, 10, F, 6); if (!g.a.hollow) for (let i = 0; i < 2; i++) this._truemmer(k.x, y, k.z, 0.6); } b.st = st;
+        if (st > 1 && nah && Math.random() < dt * (st > 2 ? 1.6 : 0.7)) for (let i = 0; i < 4; i++) this.schuss.funkenWurf(_v.set(k.x, y, k.z), { x: 0, y: 0.4, z: 0 }, 1, F, 3.5);
+        if (st > 2 && PARTIKEL.max > 100 && nah && !g.a.hollow && Math.random() < dt * 3) this.rauch.puff(k.x, k.y + g.a.h * 0.8, k.z, g.a.h * 0.16, 0.8, 'rauch');
+      } else if (g.leben < g.max * 0.35 && Math.random() < dt * (g.art === 'koloss' || g.boss ? 10 : 4)) this.rauch.puff(k.x, k.y + g.a.h * 0.75, k.z, g.a.h * 0.35, 0.8, 'rauch');
       // kurz weiß aufblitzen, wenn getroffen
       // 1 = getroffen (weiß), 2 = eingefroren (Eis), 3 = unterkühlt (bläulich bereift)
       const blitz = g.getroffen > 0.1 ? 1 : g.frost ? 2 : g.eis > 0.35 ? 3 : 0;

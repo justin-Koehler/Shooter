@@ -1,5 +1,5 @@
 // The earned looks: a painted layer over the materials of weapon, hands and hero. The models stay as they are.
-// lack = weapon finish (HERO), narben = field uniforms (LEGEND), gold = Golden Dimension (GODSLAYER), kollaps = Reality Collapse (FRACTURE 10)
+// lack = weapon finish (HERO), narben = field uniforms (GODSLAYER), gold = Golden Dimension (GODSLAYER), kollaps = Reality Collapse (FRACTURE 10)
 import * as THREE from 'three';
 import { normaleAn } from './kollision.js';
 import { WAPPEN } from './menue.js';
@@ -70,7 +70,7 @@ export class Lohnbild {
   schritt(dt) { const t = this.t.value; this.t.value += dt; return !!this.look && Math.floor(t) !== Math.floor(this.t.value); }
 }
 
-// RECRUIT: the hero's emblem as a spray on walls and ground
+// STORY: the hero's emblem as a spray on walls and ground
 export class Sprays {
   constructor(scene, raum, n = 8) { Object.assign(this, { scene, raum, n, bilder: {}, L: [], i: 0, geo: new THREE.PlaneGeometry(1.3, 1.3) }); }
   _bild(id) {

@@ -98,7 +98,7 @@ export class Leben {
   // the event at the carousel: it stops; afterwards the fire brigade and a repair crew, closed; then it turns again and METRO 9 says so
   sperre() { this.w.s.gesagt.karussell_zu = 1; this.zuUhr = 240; if (this.kar) this.kar.an = false; this._mannschaft(true); }
   _mannschaft(feuerwehr = false) {
-    const B = this.b, [x, z] = LEBEN.karussell.kasten; B.raeume('kar_zu'); for (const [a, b, i, h, f] of [[x - 2, z + 2.2, 3, '#ffbc48', 0x3f6f86], [x - 2.4, z - 1.7, 5, '#ffbc48', 0x8a5a3a], ...(feuerwehr ? [[x - 5, z + 4, 2, '#e0a92e', 0x3a3f52], [x - 6, z + 2.6, 1, '#e0a92e', 0x3a3f52]] : [])]) { const m = B.steht(B.mensch(a, b, i, { gruppe: 'kar_zu', farbe: f, gier: 1.4 }), 1.4); B.helm(m.fig, h); }
+    const B = this.b, [x, z] = LEBEN.karussell.kasten; B.raeume('kar_zu'); for (const [a, b, i, h, f] of [[x - 2, z + 2.2, 3, '#ffbc48', 0x3f6f86], [x - 2.4, z - 1.7, 5, '#ffbc48', 0x8a5a3a], ...(feuerwehr ? [[x - 5, z + 4, 'wehr3'], [x - 6, z + 2.6, 'wehr2']] : [])]) { if (!h) { B.steht(B.wehrmann(i, a, b, { gruppe: 'kar_zu', gier: 1.4 }), 1.4); continue; } const m = B.steht(B.mensch(a, b, i, { gruppe: 'kar_zu', farbe: f, gier: 1.4 }), 1.4); B.helm(m.fig, h); }
     for (let i = 0; i < 4; i++) { const o = new THREE.Group(), r = stoff('#ad3946', 0.5), w = stoff('#f5e3bc', 0.6); for (let k = 0; k < 6; k++) o.add(K(0.25, 0.2, 0.05, k % 2 ? w : r, -0.625 + k * 0.25, 0.86, 0)); for (const s of [-0.6, 0.6]) o.add(K(0.06, 0.95, 0.06, w, s, 0.48, 0), K(0.08, 0.05, 0.5, w, s, 0.03, 0)); B.ort(o, x - 3.2, z + [-1.6, 2.2, 5.2, 8.2][i], Math.PI / 2 + 0.06 * (i % 2)); B._dazu(o, null, 'kar_zu').eigen = true; }
   }
   schritt(dt, ort) {

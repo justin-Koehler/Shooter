@@ -3,13 +3,13 @@
 import * as THREE from 'three';
 import { comicAus } from './comic.js';
 
-const RAUSCH = `
+export const RAUSCH = `
 float fH( vec3 p ) { p = fract( p * vec3( .1031, .1030, .0973 ) ); p += dot( p, p.yxz + 33.33 ); return fract( ( p.x + p.y ) * p.z ); }
 float fN( vec3 p ) { vec3 i = floor( p ), f = p - i; f = f * f * ( 3.0 - 2.0 * f ); i += 311.0;
   return mix( mix( mix( fH( i ), fH( i + vec3( 1, 0, 0 ) ), f.x ), mix( fH( i + vec3( 0, 1, 0 ) ), fH( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( fH( i + vec3( 0, 0, 1 ) ), fH( i + vec3( 1, 0, 1 ) ), f.x ), mix( fH( i + vec3( 0, 1, 1 ) ), fH( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }`;
 // Fellbüschel in der Fläche: jede Zelle trägt eins, spitz in Strichrichtung; wo zwei sich decken, liegt das mit der Spitze oben.
 // Ergebnis: x = Weg Wurzel..Spitze, y = Abstand zum Rand (0 = Rand), z = Zufall je Büschel
-const BUESCHEL = `
+export const BUESCHEL = `
 vec3 fBueschel( vec3 p, vec3 kd, vec3 n, float g ) {
   vec3 q = p / g, i = floor( q ), aus = vec3( 0.0, 0.0, 0.5 ); float oben = -1.0;
   for ( int x = -1; x <= 1; x ++ ) for ( int y = -1; y <= 1; y ++ ) for ( int z = -1; z <= 1; z ++ ) {
@@ -32,11 +32,10 @@ vec3 sacke( vec3 p ) {
   return q;
 }`;
 
-// ego: die Tatzen dicht vor der Kamera: kleinere Büschel, im Schatten aufgehellt
 // art: 'fell' (Haut und Schalen), 'garn', 'stoff', 'watte'. u: { uSchlaff, uAtem, uRiss, uGold, uFell }
-export function buttonStoff(art, u, { schalen = false, buehne = false, ego = false } = {}) {
+export function buttonStoff(art, u, { schalen = false, buehne = false } = {}) {
   const m = new THREE.MeshStandardMaterial({ roughness: art === 'garn' ? 0.6 : 0.8, metalness: 0 });
-  m.defines = { ...m.defines, COMIC_FIGUR: 1, COMIC_GLATT: 1, ...(comicAus() ? {} : { COMIC_MEISTER: 1, COMIC_RAND: art === 'garn' ? '0.16' : '0.20' }), ...(buehne ? { COMIC_BUEHNE: 1 } : {}), ...(schalen ? { SCHALEN: 1 } : {}), ...(ego ? { EGO: 1, COMIC_HAUT: 1 } : {}) };
+  m.defines = { ...m.defines, COMIC_FIGUR: 1, COMIC_GLATT: 1, ...(comicAus() ? {} : { COMIC_MEISTER: 1, COMIC_RAND: art === 'garn' ? '0.16' : '0.20' }), ...(buehne ? { COMIC_BUEHNE: 1 } : {}), ...(schalen ? { SCHALEN: 1 } : {}) };
   if (art === 'stoff') { const b = bogen(); m.map = b.bild; m.bumpMap = b.hoehe; m.bumpScale = 2.2; }
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
@@ -62,11 +61,7 @@ export function buttonStoff(art, u, { schalen = false, buehne = false, ego = fal
       vec3 p = vRuhe; float cr = vFeld.x, na = abs( vFeld.y ), mn = vFeld.z, weit = length( vViewPosition ), fern = smoothstep( 5.0, 16.0, weit );
       float feld = smoothstep( -0.0025, 0.0025, cr + 0.006 * ( fN( p * 60.0 ) - 0.5 ) ), kurz = smoothstep( 0.02, 0.01, vFeld.w );
       vec3 kd = normalize( vKamm + 1e-4 ), nr = normalize( vNR ); kd = normalize( kd - nr * dot( kd, nr ) + 1e-4 ); 
-      #ifdef EGO
-        float bg = 0.105;
-      #else
-        float bg = 0.17;
-      #endif
+      float bg = 0.17;
       vec3 bu = fBueschel( p, kd, nr, bg ); float kern = smoothstep( 0.0, 0.16, bu.y );
       #ifdef SCHALEN
         if ( vFeld.w < 0.004 ) discard;
@@ -76,11 +71,8 @@ export function buttonStoff(art, u, { schalen = false, buehne = false, ego = fal
       float a = 0.0; for ( int i = -1; i <= 1; i ++ ) a += fN( ( p + kd * float( i ) * 0.02 ) * 46.0 ); a /= 3.0;
       float nah = 1.0 - smoothstep( 9.0, 26.0, weit ), strich = smoothstep( 0.5, 0.6, a ) * nah, fleck = fN( p * 5.0 + 2.0 );
       float stufe = smoothstep( 0.1, 0.26, bu.x + 0.3 * ( a - 0.5 ) ) * 0.45 + smoothstep( 0.52, 0.6, bu.x + 0.25 * ( a - 0.5 ) ) * 0.55; stufe = mix( 0.62, stufe, nah * smoothstep( -0.01, 0.02, bu.y ) );
-      vec3 honig = mix( vec3( 0.5, 0.19, 0.04 ), vec3( 0.7, 0.3, 0.06 ), min( stufe * 2.2, 1.0 ) ); honig = mix( honig, vec3( 0.88, 0.45, 0.11 ), smoothstep( 0.45, 1.0, stufe ) * ( 0.75 + 0.25 * strich ) );
+      vec3 honig = mix( vec3( 0.54, 0.19, 0.026 ), vec3( 0.76, 0.3, 0.036 ), min( stufe * 2.2, 1.0 ) ); honig = mix( honig, vec3( 0.95, 0.445, 0.066 ), smoothstep( 0.45, 1.0, stufe ) * ( 0.75 + 0.25 * strich ) );
       honig = mix( honig, honig * vec3( 0.8, 0.7, 0.66 ), 0.5 * strich * ( 1.0 - stufe ) ); honig *= ( 0.84 + 0.2 * fleck ) * ( 1.0 + 0.2 * ( bu.z - 0.5 ) * nah );
-      #ifdef EGO
-        honig *= vec3( 1.0, 0.97, 0.45 );   // gegen das Rosa im violetten Schatten
-      #endif
       vec3 creme = mix( vec3( 0.62, 0.43, 0.26 ), vec3( 0.78, 0.58, 0.37 ), smoothstep( 0.35, 0.6, fN( p * vec3( 9.0, 5.0, 9.0 ) + 9.0 ) ) ) * ( 0.95 + 0.07 * strich );
       vec3 fb = mix( honig, creme, feld );
       #ifdef SCHALEN
@@ -94,13 +86,13 @@ export function buttonStoff(art, u, { schalen = false, buehne = false, ego = fal
       diffuseColor.rgb = fb * vTon * ( 1.0 - 0.9 * fGlut );`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += mix( vec3( 1.0, 0.2, 0.004 ), vec3( 1.0, 0.42, 0.03 ), fGlut * fGlut ) * fGlut * ( 0.85 + 1.6 * uGold ) + vec3( 1.0, 0.5, 0.08 ) * uGold * 0.16 * exp( - pow( min( na + ( 1.0 - mn ), abs( cr ) ) / 0.012, 2.0 ) );');
   };
-  m.customProgramCacheKey = () => `button-${art}-${schalen}-${buehne}-${ego}`;
+  m.customProgramCacheKey = () => `button-${art}-${schalen}-${buehne}`;
   return m;
 }
 
 // ---------- gezeichneter Bogen 4 x 4: Karo, Jeans, Cord, Punkte, Strick, M, I, A
 let B = null;
-function bogen() {
+export function bogen() {
   if (B) return B; const G = 256, zwei = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = c.height = 1024; return c; }), [x, h] = zwei.map((c) => c.getContext('2d')); h.fillStyle = '#808080'; h.fillRect(0, 0, 1024, 1024);
   let z = 7; const r = () => (z = (z * 16807) % 2147483647) / 2147483647;
   const feld = (i, tu) => { for (const c of [x, h]) { c.save(); c.beginPath(); c.rect((i % 4) * G, (i >> 2) * G, G, G); c.clip(); c.translate((i % 4) * G, (i >> 2) * G); } tu(); x.restore(); h.restore(); };

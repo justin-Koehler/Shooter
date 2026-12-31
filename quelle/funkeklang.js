@@ -203,7 +203,7 @@ export class FunkeKlang {
     if (spieler.rolle > this.rolle + 0.5) this.rollen();
     this.hoch = spieler.hochzieh || 0; this.flug = spieler.hopp || 0; this.rolle = spieler.rolle || 0;
     // alle sechs Zellen voll: ein dezentes Summen bleibt
-    k._dauer('bereitSumm', 147, 9, 0.05, !!brenner.bereit, 'bandpass', 0.3);
+    k._dauer('bereitSumm', 147, 9, 0.05, brenner.stufen >= 8.5 && !brenner.weiss, 'bandpass', 0.3);
     // eine Flasche schlägt auf
     for (const f of flaschen) {
       const weit = Math.hypot(f.p.x - spieler.k.x, f.p.z - spieler.k.z), alt = this.tanks.get(f.nr);

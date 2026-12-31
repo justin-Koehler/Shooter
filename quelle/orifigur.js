@@ -3,7 +3,8 @@
 // anderes Tier, es fliegt davon und zerfällt zu Gold. Manchmal kreisen drei Papierklingen um die offene Hand.
 // Alle Knochen haben in Ruhe keine Drehung: Winkel gelten um die Achsen der Figur (x rechts/links kippen nach vorn, y drehen, z neigen).
 import * as THREE from 'three';
-import { Faltritual } from './orifaltung.js';
+import { Faltritual, SEN_GROSS, SEN_HOCH } from './orifaltung.js';
+import { senForm, senStoff } from './orisen.js';
 
 const klemm = (x) => Math.max(0, Math.min(1, x)), ein = (x) => { x = klemm(x); return x * x * (3 - 2 * x); };
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _e = new THREE.Euler(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _i = new THREE.Matrix4();
@@ -100,7 +101,12 @@ export class OriFigur {
       const kn = Math.sqrt(k) * 0.9; f[1] += ((Math.max(-0.7, Math.min(0.9, zx)) - f[0]) * k - f[1] * kn) * dt; f[0] += f[1] * dt; f[3] += ((Math.max(-0.6, Math.min(0.6, zz)) - f[2]) * k - f[3] * kn) * dt; f[2] += f[3] * dt;
       const h2 = kampf * (n[7] === 'h' ? 0.3 : n[7] === 'v' ? -0.25 : 0) + h * (n === 'schoss_vl' ? -0.34 : n === 'schoss_vr' ? -0.06 : 0) + (aus[n] || 0); this._dreh(n, (n[7] === 'v' ? Math.min(f[0], 0.1 + f[0] * (1 - g)) : f[0]) + h2, 0, f[2] + (n === 'schoss_vl' ? 0.1 * h : 0) + kampf * (n[7] ? (n[8] === 'l' ? 0.42 : -0.45) : 0));
     }
-    this._sen(dt, R, tempo, sw, o.gefahr, o.los);
+    this._sen(dt, R, tempo, sw, o.gefahr, o.los); this._neueSen();
+  }
+  // Sens Gestalt aus der Ich-Sicht ersetzt den alten Kranich im Modell; ihre Bewegung bleibt die des Knochens
+  _neueSen() {
+    const k = this.T.kranich; if (!k) return; let n = this.neu; if (!n) { n = this.neu = new THREE.Group(); const m = new THREE.Mesh(senForm(), senStoff({ value: 0 })); m.updateMorphTargets(); m.rotation.y = Math.PI / 2; m.scale.setScalar(SEN_GROSS); m.position.y = SEN_HOCH; m.castShadow = true; m.frustumCulled = false; n.add(m); n.form = m; }
+    if (n.parent !== k.parent) k.parent.add(n); n.position.copy(k.position); n.quaternion.copy(k.quaternion); n.scale.copy(k.scale); k.scale.setScalar(0.0001); const S = this._senS, w = S ? klemm(S.w) : 0, s = S ? Math.max(-0.7, Math.min(1, S.schlag / 0.8)) * w : 0; n.form.morphTargetInfluences[0] = w - s; n.form.morphTargetInfluences[1] = s;
   }
   // Sen, der Kranich: sitzt auf der Schulter, neigt neugierig den Kopf, legt die Flügel an, fliegt bei schneller Bewegung neben ihm her und
   // versteckt sich hinter dem Kragen, wenn etwas kracht (schreck(1)). Bei Gefahr schaut sie hin, beim Drachen fliegt sie als Erste los.
@@ -117,7 +123,7 @@ export class OriFigur {
     this.fort = (this.fort || 0) + ((los ? 1 : 0) - (this.fort || 0)) * Math.min(1, dt * (los ? 1.6 : 2.5));
     if (!S && this.fort > 0.01) { S = this._S ||= { p: new THREE.Vector3() }; const f = this.fort; Object.assign(S, { w: ein(f * 4), gier: Math.PI / 2, nick: 0, roll: 0.15 * Math.sin(t * 5), schlag: 0.8 * Math.sin(t * 21), gross: 1 }); S.p.set(0.2 + 0.25 * Math.sin(t * 2), 1.75 + 2.6 * ein(f), -0.1 + 2.8 * ein(f)); }
     else if (!S && this.flug > 0.01) { S = this._S ||= { p: new THREE.Vector3(), gier: 0, nick: 0, roll: 0, schlag: 0, w: 0, gross: 1 }; S.w = this.flug; S.p.set(0.42 + 0.05 * Math.sin(t * 1.7), 1.78 + 0.06 * Math.sin(t * 2.6), -0.2 + 0.08 * Math.sin(t * 1.1)); S.gier = Math.PI / 2; S.schlag = 0.7 * Math.sin(t * 19); S.roll = 0.1 * Math.sin(t * 1.7); }
-    if (!S) return; k.scale.setScalar(Math.max(0.001, S.gross)); if (S.schlag) { this._dreh('schwinge_l', 0, 0, S.schlag); this._dreh('schwinge_r', 0, 0, -S.schlag); }
+    this._senS = S; if (!S) return; k.scale.setScalar(Math.max(0.001, S.gross)); if (S.schlag) { this._dreh('schwinge_l', 0, 0, S.schlag); this._dreh('schwinge_r', 0, 0, -S.schlag); }
     if (S.w <= 0) return;
     this.fig.updateMatrixWorld(true); _m.multiplyMatrices(_i.copy(this.fig.matrixWorld).invert(), k.parent.matrixWorld).invert(); _a.copy(S.p).applyMatrix4(_m); _q2.setFromRotationMatrix(_m2.extractRotation(_m)).multiply(_q.setFromEuler(_e.set(S.roll, S.gier, S.nick, 'YXZ'))); _e.order = 'XYZ';
     k.position.lerp(_a, S.w); k.quaternion.slerp(_q2, S.w);

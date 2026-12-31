@@ -70,14 +70,13 @@ Die lokale Testinstallation kann die Lockdatei verändern. Vor einem Commit prü
 
 | Taste | Wirkung |
 | --- | --- |
-| Linke Maustaste | Nagelpistole FIX-IT 9000: schadet Robotern, repariert eigene Geräte |
-| Rechte Maustaste | Magnet: holt ein eigenes Gerät in den Rucksack zurück |
-| Shift | Magnetstiefel an Stahlwänden und Stahldecken; Leertaste stößt ab, Shift lässt los |
-| W an der Wand | hinauf, mit gesenktem Blick hinunter |
-| E tippen | gewähltes Gerät bauen |
-| E halten | Gerät wählen (Maus seitlich, Mausrad oder 1 bis 4), Mech umbauen (5, 6, 7) |
-| V, R | Schraubenschlüssel, nachladen |
-| Q | Mech „Some Assembly Required“, wenn alle drei Bauteile fertig sind |
+| Linke Maustaste | Nagelpistole FIX-IT 9000: schadet Robotern, repariert Freunde und eigene Geräte |
+| Rechte Maustaste | MEDI: eine Drohne, die mitfliegt und heilt |
+| E | BUDDY: Geschütz an Boden, Wand oder Decke, bis zu drei; halten zeigt den Platz |
+| Zwei BUDDYs, die sich sehen | Kurzschluss: ein Strahl aus Strom zwischen ihnen lähmt und schadet |
+| Shift | Magnetstiefel: läuft auf jeder Wand und Decke; Leertaste stößt ab, Shift lässt los |
+| R | nachladen |
+| Q | Mech „Some Assembly Required“, wenn alle drei Bauteile fertig sind; 1, 2, 3 bauen ihn um |
 
 **Ori** (`?held=ori`, am besten mit `&stadt=brooklyn`)
 
@@ -117,11 +116,11 @@ Die genaue Wirkung hängt im Bestand vom gewählten Helden und der Szene ab. Tou
 ## Dokumentation
 
 - [AGENTS.md](AGENTS.md) enthält die Regeln für die Zusammenarbeit und führt zu allen Fachdateien.
+- [Wegweiser](doku/WEGWEISER.md) führt je Bereich zu den ersten Dateien.
 - [Anweisungen.md](Anweisungen.md) enthält den Auftrag für die Umsetzung.
 - [Report.md](Report.md) enthält Spieldesign, Geschichte, Helden, Gegner, Infinity und die Bestandsanalyse.
 - [Missionsbuch](doku/story/genesis-missionen.md) beschreibt die 16 Story-Missionen.
-- [Fahrplan](doku/fahrplan.md) enthält die Reihenfolge und Abnahme.
-- [Technischer Plan](doku/plan.md) beschreibt Module, Daten und Tests.
+- [Roadmap](doku/core/ROADMAP.md) enthält die Reihenfolge, [Architektur](doku/technical/ARCHITECTURE.md) Module, Daten und Builds.
 - [Dokumentationsübersicht](doku/README.md) erklärt aktuelle und historische Dateien.
 - [Brooklyn-Zielbild](doku/bilder/pantheon-brooklyn-zielbild.jpg) zeigt die visuelle Richtung als Konzeptbild.
 

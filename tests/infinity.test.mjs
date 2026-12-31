@@ -47,7 +47,7 @@ test('Infinity cards: written into the hero they work and leave nothing behind',
   // spare tank: two throws in a row, not three; without the card only one
   setze({ reserve: 1 }); const b = new Brenner();
   assert.ok(b.flasche() && b.flasche()); assert.equal(b.flasche(), null);
-  setze({ restglut: 1 }); b.neu(); b.stufen = 6; assert.ok(b.ablassen()); assert.equal(b.stufen, 2);
+  setze({ restglut: 1 }); b.neu(); b.stufen = 6; assert.ok(b.ablassen()); assert.equal(b.stufen, 6);
   // the wildest build still loses damage with every bounce, and the bounces end
   setze(Object.fromEntries(KARTEN.map((k) => [k.id, k.max])), OPFER); assert.ok(FUNKE.gewehr.prall.f * 0.75 < 1 && FUNKE.gewehr.prall.max <= 6);   // steel keeps 75 %
   setze({}, [opfer('o_flasche'), opfer('o_panzer')]); assert.equal(FUNKE.flasche.abklingen, 16); assert.equal(FUNKE.gewehr.prall.max, 2); assert.equal(FUNKE.rutschen.ladungen, 3);
@@ -194,7 +194,7 @@ test('Infinity build overview: every card has a sign, real numbers match the rul
 function welt(seed = 11) {
   const log = [], alle = new Map(), gegner = [], speicher = {}; let nr = 0;
   const neu = (art, x, z) => { const g = { nr: ++nr, art, leben: 100, max: 100, ruestung: 0, k: { x, y: 0, z }, a: { h: 1.8, r: 0.4, schwarm: art === 'krabbler', salve: 3, schaden: 5, tempo: 4 } }; gegner.push(g); return g; };
-  const W = { log, gegner, speicher, boni: [], axt: false, knalle: [], slide: false, wund: 0, brenner: { rutschTreffer: 0, rutschUhr: 4, stufen: 0, zellen: 3, rest: 0, weiss: false, weissUhr: 0, schaden(w) { this.rest += w; } } };
+  const W = { log, gegner, speicher, boni: [], axt: false, knalle: [], slide: false, wund: 0, brenner: { rutschTreffer: 0, rutschUhr: 4, stufen: 0, rest: 0, weiss: false, weissUhr: 0, heize(w) { this.rest += w; } } };
   const gefecht = {
     schlacht: { gegner, mehr: 1, geschosse: [], schiesse(k) { this.geschosse.push(k); }, schuetzlinge: [], treffe: (g, s) => { g.leben -= s; }, feuerfeld: (x, z, r, t) => ({ x, z, r, t }), ziehe: () => true }, lebend: () => gegner.length, schwarmLebend: () => gegner.filter((g) => g.a.schwarm).length,
     plaetze: (n, um) => Array.from({ length: n }, (_, i) => ({ x: um[0] + 10, z: um[1] + i * 6 })), landen: (x, z, f) => { for (const a of f) neu(a, x, z); }, setze: neu, bild: { entferne() {} },
@@ -297,7 +297,7 @@ test('Infinity cards in the fight: momentum, trick shot, bullet storm, cluster t
   const g = W.gefecht.setze('laeufer', 0, 0), n = [1, 2, 3].map((i) => W.gefecht.setze('laeufer', i * 2, 0));
   nimm({ moment: 1 }); L.gewehrTreffer(false, g); assert.equal(W.brenner.rutschUhr, 4); W.slide = true;
   for (W.brenner.rutschTreffer = 1; W.brenner.rutschTreffer < 5; W.brenner.rutschTreffer++) L.gewehrTreffer(false, g); assert.equal(W.brenner.rutschUhr, 3, 'once per slide'); W.slide = false;
-  nimm({ trick: 1 }); L.gewehrTreffer(false, g, false); assert.equal(W.brenner.rest, 0); L.gewehrTreffer(false, g, true); assert.equal(W.brenner.rest, 80);
+  nimm({ trick: 1 }); L.gewehrTreffer(false, g, false); assert.equal(W.brenner.rest, 0); L.gewehrTreffer(false, g, true); assert.equal(W.brenner.rest, 0.14);
   nimm({ gewitter: 1 }); L.gewehrTreffer(true, g); assert.deepEqual(n.map((x) => x.leben < 100), [true, true, false], 'the two nearest'); assert.equal(g.leben, 100); L.gewehrTreffer(true, g); assert.equal(n[2].leben, 100, 'not every bullet');
   nimm({ scherben: 1 }); const v = n[0].leben; L.abprall(2, 1, 0); assert.ok(n[0].leben < v); W.gegner.length = 0;
   nimm({ splitter: 1 }); L.tankKnall(0, 0, 0, { radius: 10, schaden: 400, stoss: 10, f: 1 }); for (let i = 0; i < 10; i++) L.schritt(0.1);
@@ -307,7 +307,7 @@ test('Infinity cards in the fight: momentum, trick shot, bullet storm, cluster t
   nimm({ ernte: 1 }); L.schritt(0.1); W.held.leben = 50; P.plan = P.plan || {}; L.ereignis(tot); assert.equal(W.held.leben, 50);
   W.axt = true; L.ereignis(tot); assert.equal(W.held.leben, 62);
   nimm({}, ['o_leben']); L.schritt(0.1); assert.ok(Math.abs(W.held.max - 135) < 1e-9); assert.equal(P.wunder.raub, 0.03);
-  nimm({}, ['o_ulti']); L.schritt(0.1); assert.equal(W.brenner.zellen, 0); assert.equal(W.brenner.stufen, 3);
+  nimm({}, ['o_ulti']); L.schritt(0.1); assert.equal(W.brenner.stufen, 3);
 });
 
 // marks and laws with the real battle rules

@@ -17,7 +17,7 @@ export class Skala {
 }
 
 export class SchwierigSpiel {
-  // d: { fest: a level given by the address (tests), merk, gefecht, held, spieler, blaster, lauf, hinweis(text, s), T: { FUNKE, ORI, CHALK, PATCH, BALLAST } }
+  // d: { fest: a level given by the address (tests), merk, gefecht, held, spieler, blaster, lauf, hinweis(text, s), T: { FUNKE, ORI, CHALK, DOODLE, PATCH, BALLAST, BUTTON } }
   constructor(d) {
     this.d = d; this.id = gueltig(d.fest || d.merk.hol('schwer')); this.eigen = liesEigen(d.merk.hol('schwerEigen'));
     this.direktor = new Schwierigkeitsdirektor(parseFloat(d.merk.hol('schwerDirektor') || 'NaN')); this.lohn = liesLohn(d.merk.hol('lohn'));
@@ -37,11 +37,11 @@ export class SchwierigSpiel {
   skaliere() {
     const T = this.d.T, a = this.satz ? this.satz.abkling : 1, u = this.satz ? this.satz.ulti : 1; this.skala.zurueck();
     for (const t of Object.values(T)) this.skala.alle(t, ['abklingen'], a);
-    this.skala.setze(T.FUNKE.rutschen, 'laden', a); this.skala.setze(T.FUNKE.zellen, 'jeSchaden', 1 / u); this.skala.setze(T.ORI, 'ladung', 1 / u); this.skala.setze(T.BALLAST.rad, 'strecke', 1 / u); this.skala.setze(T.BALLAST.rad, 'abgefangen', 1 / u);
+    this.skala.setze(T.FUNKE.rutschen, 'laden', a); this.skala.setze(T.FUNKE.ueberhitzen, 'jeSchuss', u); this.skala.setze(T.ORI, 'ladung', 1 / u); this.skala.setze(T.DOODLE, 'ladung', 1 / u); this.skala.setze(T.DOODLE, 'stetig', u); this.skala.setze(T.BUTTON.ulti, 'ladung', 1 / u); this.skala.setze(T.BALLAST.rad, 'strecke', 1 / u); this.skala.setze(T.BALLAST.rad, 'abgefangen', 1 / u);
   }
   get hilfe() { return this.hilfeAn ? this.satz.hilfe : 0; }
   // --- a run
-  beginne(stand) { const L = this.d.lauf; this.genannt = new Set(); this.wende(); L.stufe = this.id; L.verbraucht = stand && Number.isFinite(stand.tode) ? stand.tode : 0; if (stand && stand.stufe && this._rang(stand.stufe) < this._rang(this.id)) L.stufe = stand.stufe; }
+  beginne(stand) { const L = this.d.lauf; this.genannt = new Set(); this.wende(); L.stufe = this.id; L.verbraucht = stand && Number.isFinite(stand.tode) ? stand.tode : 0; const alt = stand && stand.stufe && gueltig(stand.stufe); if (alt && this._rang(alt) < this._rang(this.id)) L.stufe = alt; }
   _rang(id) { const i = REIHE.indexOf(id); return i < 0 ? 0 : i; }
   // changed in the middle of a mission: the easiest level played is the one that counts
   _merke() { const L = this.d.lauf; if (L.art !== 'menue' && L.stufe && this._rang(this.id) < this._rang(L.stufe)) L.stufe = this.id; }
@@ -75,7 +75,7 @@ export class SchwierigSpiel {
   get look() { const id = this.d.merk.hol('look'), s = Object.keys(LOHN).find((k) => LOHN[k].id === id); return s && s !== 'story' && s !== 'recruit' && this.hat(s) ? id : null; }
   setzeLook(id) { this.d.merk.setz('look', this.look === id ? '' : id); return this.look; }
   // one cover per finished story, with the art of the hardest level it was finished on
-  covers() { return (this.lohn.story || []).map((was) => ({ was, stufe: REIHE.slice().reverse().find((s) => (this.lohn[s] || []).includes(was)) || 'story' })); }
+  covers() { return (this.lohn.story || []).map((was) => ({ was, stufe: REIHE.slice().reverse().find((s) => (this.lohn[s] || []).includes(was)) || ((this.lohn.legend || []).includes(was) ? 'hero' : 'story') })); }
   hat(stufe) { return !!(this.lohn[stufe] && this.lohn[stufe].length); }
 }
 export { STUFEN, NORMAL };

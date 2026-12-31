@@ -182,7 +182,7 @@ export class InfinityLauf extends PlatzLauf {
     if (P.turmBis) { const t = W.helfer.find((h) => h.art === 'turm'); if (P.turmBis < P.welle || (P.turmBis === P.welle && !P.laeuft && P.wahl <= 0 && R.phase === 'ruhe')) { P.turmBis = 0; if (t) t.uhr = 0; } else if (!t) W.helfe('turm', d.spieler.k.x + 2, d.spieler.k.z, 1e9); }
     if (B.schwungTakt) { P.schwung = d.imSlide() ? 3 : Math.max(0, P.schwung - dt); d.blaster.takt = P.takt0 / (P.schwung > 0 ? 1 + B.schwungTakt : 1); }
     P.sturmUhr = Math.max(0, P.sturmUhr - dt);
-    if (!br.weiss) { P.glutPlus = 0; if (B.glutMin) br.stufen = Math.max(br.stufen, B.glutMin); if (B.ohneUlti) { br.zellen = 0; br.rest = 0; } }
+    if (!br.weiss) { P.glutPlus = 0; if (B.glutMin) br.stufen = Math.max(br.stufen, B.glutMin); }
     W.schritt(dt);
     if (this.kp) { this.kp.schritt(dt); if (!P.stand && this.kp.wartet()) { this.kp.zeige(this.kp.wartetext()); P.s.schritt(dt); this._hud(d.gefecht.lebend()); return; } }
     // a choice is still open (its menu was closed some other way): ask again, never go on without it
@@ -393,7 +393,7 @@ export class InfinityLauf extends PlatzLauf {
     }
     if (!g) return;
     if (praezise) { if (B.rueck && d.blaster.magazin < d.blaster.groesse) d.blaster.magazin = Math.min(d.blaster.groesse, d.blaster.magazin + B.rueck); this._ewig(0.15); }
-    if (prall && B.trick) d.brenner.schaden(B.trick);
+    if (prall && B.trick) d.brenner.heize(B.trick);
     if (praezise && B.gewitter && P.sturmUhr <= 0) { P.sturmUhr = 0.12; W.streu(g.k.x, g.k.y + g.a.h * 0.8, g.k.z, B.gewitter, d.gewehrSchaden() * this.faktor * 0.6, 18, g); }
   }
   // Law of Eternity: up to 12 s more White Heat

@@ -8,7 +8,7 @@ import { innen } from './infinityzeichen.js';
 // partners: a card that gets better with the other one. Shown on the offer and as a line in the constellation
 export const PAARE = [
   ['rueckprall', 'winkel', 'more bounces, less loss'], ['rueckprall', 'unendlich', 'more bounces, less loss'], ['winkel', 'scherben', 'every bounce throws shards'], ['unendlich', 'scherben', 'every bounce throws shards'],
-  ['trick', 'winkel', 'more bounced hits, more embers'], ['trick', 'unendlich', 'more bounced hits, more embers'], ['trick', 'glutherz', 'White Heat comes sooner and stays'],
+  ['trick', 'winkel', 'more bounced hits, more embers'], ['trick', 'unendlich', 'more bounced hits, more embers'], ['trick', 'glutherz', 'the flamethrower comes sooner and stays'],
   ['takt', 'glutkern', 'more hits, more heat'], ['takt', 'magazin', 'the magazine lasts longer'], ['takt', 'gewitter', 'more precision hits per second'], ['patronen', 'gewitter', 'extra rounds hit harder, too'], ['patronen', 'scherben', 'shards hit harder, too'], ['verschluss', 'magazin', 'hardly ever empty'],
   ['stichflamme', 'glutherz', 'a longer flame that keeps burning'], ['glutkern', 'restglut', 'hot again at once'], ['restglut', 'spur', 'the slide stays hot'],
   ['reserve', 'splitter', 'two tanks, eight blasts'], ['splitter', 'rakete', 'fly in, burst apart'],
@@ -31,11 +31,11 @@ const z = (x) => String(Math.round(x * 10) / 10), pr = (x) => Math.round(x * 100
 const WERTE = {
   gewehr: ['Rifle damage', (B, G) => z(G.gewehr * (1 + B.gewehr) * (1 + B.wucht))], feuerrate: ['Rounds per second', (B, G) => z((1 + B.feuerrate) * (1 + B.rasend) / G.takt)], laden: ['Reload', (B, G) => (G.laden * (1 + B.laden)).toFixed(2) + ' s'], magazin: ['Magazine', (B, G) => z(Math.round((G.magazin + B.magazin) * (1 + B.magazinF)))],
   prall: ['Damage after a steel wall', (B) => pr(B.flipper ? 1 + B.flipper : Math.min(1, 0.75 * (1 + B.prall)))], winkel: ['Bounces', (B, G) => z(G.prall + B.winkel)], hitze: ['Heat per shot', (B) => pr(1 + B.hitze)],
-  flammeWeit: ['Flame reach', (B, G) => z(G.weit + B.flammeWeit) + ' m'], flamme: ['Flame damage', (B, G) => z(G.flamme * (1 + B.flamme)) + ' /s'], restglut: ['Heat after venting', (B) => z(B.restglut)],
+  flammeWeit: ['Flame reach', (B, G) => z(G.weit + B.flammeWeit) + ' m'], flamme: ['Flame damage', (B, G) => z(G.flamme * (1 + B.flamme)) + ' /s'], restglut: ['Heat lost by venting', (B) => z(B.restglut ? 0 : 1)],
   reserve: ['Pressure tanks', (B, G) => z(G.flaschen + B.reserve)], splitter: ['Blasts per tank', (B) => z(1 + B.splitter)], axt: ['Axe damage', (B, G) => z(G.axt * (1 + B.axt) * (1 + B.wucht))], axtTempo: ['Axe speed', (B) => pr(1 + B.axtTempo)], axtWeit: ['Sweep reach', (B, G) => z(G.axtWeit + B.axtWeit) + ' m'],
   ernte: ['Health per axe kill', (B) => z(B.ernte + B.heilung)], heilung: ['Health per kill', (B) => z(B.heilung)], schutz: ['Damage taken', (B) => pr(1 + B.schutz)], leben: ['Max health', (B, G) => z(G.leben * (1 + B.lebenF) + B.leben)], tempo: ['Sprint', (B, G) => z(G.tempo * (1 + B.tempo)) + ' m/s'],
   wucht: ['Damage of everything', (B) => pr(1 + B.wucht)], rasend: ['Rounds per second', (B, G) => z((1 + B.feuerrate) * (1 + B.rasend) / G.takt)], magazinF: ['Magazine', (B, G) => z(Math.round((G.magazin + B.magazin) * (1 + B.magazinF)))], lebenF: ['Max health', (B, G) => z(G.leben * (1 + B.lebenF) + B.leben)],
-  flipper: ['Damage per bounce', (B) => pr(B.flipper ? 1 + B.flipper : 0.75 * (1 + B.prall))], rueck: ['Rounds back', (B) => z(B.rueck)], schmelz: ['Flamethrower at 100%', (B) => z(B.schmelz) + ' s'], knall: ['Blast damage', (B) => pr(1 + B.knall)], knallWeit: ['Blast radius', (B) => pr(1 + B.knallWeit)], atem: ['Below 30% health', (B) => pr(1 + B.atem)],
+  flipper: ['Damage per bounce', (B) => pr(B.flipper ? 1 + B.flipper : 0.75 * (1 + B.prall))], rueck: ['Rounds back', (B) => z(B.rueck)], schmelz: ['Flamethrower burns', (B) => z(7 + B.schmelz) + ' s'], knall: ['Blast damage', (B) => pr(1 + B.knall)], knallWeit: ['Blast radius', (B) => pr(1 + B.knallWeit)], atem: ['Below 30% health', (B) => pr(1 + B.atem)],
   kette: ['Combo lasts', (B) => z(FENSTER + B.kette) + ' s'], schwungTakt: ['Fire rate after a slide', (B) => pr(1 + B.schwungTakt)], gewitter: ['Extra rounds', (B) => z(B.gewitter)], scherben: ['Shards per bounce', (B) => z(B.scherben)],
 };
 // what really changes if this card is taken: [{ name, alt, neu }]
