@@ -192,7 +192,7 @@ async function start() {
   const flachKit = (m) => (m ? Object.fromEntries(Object.entries(m).map(([k, v]) => [k, flach(v)])) : null);
   // Brooklyn is the only city
   if (url.get('karte') === 'gross') setzeGross();   // the whole city (stadtplan.js) round the hand-made block
-  const W = baueBrooklyn(scene, M, { schatten: stufe === 'hoch', leute: mLeute, strasse: flachKit(mStrasse), dinge: flachKit(mDinge) });
+  const W = baueBrooklyn(scene, M, { schatten: stufe === 'hoch', leute: mLeute, legion: mLegion, drohne: await lade('fahndungsdrohne'), strasse: flachKit(mStrasse), dinge: flachKit(mDinge) });
   const GB = W.graubox;
   if (GB) { Object.assign(GRENZE, GB.grenze); nutzeNetz(GB.netz, GB.punkte); }
 

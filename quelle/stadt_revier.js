@@ -16,14 +16,17 @@ export const REVIER = {
   garagentore: [{ x: 45, z0: -80, z1: -76, h: 3.2 }, { x: 45, z0: -73.5, z1: -69.5, h: 3.2 }],   // face west into the yard
   rolltor: { x: 11, z0: -77, z1: -72, h: 3 },                    // to Fulton Avenue, shut
   ausfahrt: { x0: 33, x1: 41, z: -52 },                          // to Water Street, rolled up
-  plattformen: [{ x: 15.3, z: -61.7 }, { x: 21.5, z: -61.7 }],   // drone pads on the roof (4.6 m square)
+  plattformen: [{ x: 19, z: -53.1 }, { x: 25.5, z: -53.1 }],   // drone charging pads at the front of the roof (3.6 x 2.6 m)
+  carrier: [{ x: 16, z: -59.6 }, { x: 24.8, z: -59.6 }],       // AEGIS parks its carriers here, noses to the street
+  ladeplaetze: [27.6, 30, 32.4, 34.8, 37.2].map((x) => ({ x, z: -79.8 })),   // robot charging stations on the north wall
   mast: { x: 30.6, z: -53.4, h: 7.5 },
 };
 
 // name, x, z, which way they look (rotation.y for a figure that looks along +z), floor, state: false police, true AEGIS
 export const WACHEN = [
   [15.4, -57.6, 0, EG, false], [25.2, -54.5, -0.9, EG, false], [21, -54.5, 0.4, OG, false], [27, -73, -1.6, EG, false],
-  [19.6, -50.1, 0, EG, true], [24.4, -50.1, 0, EG, true], [22, -55.5, 0, EG, true], [31.5, -79.8, 0, EG, true], [34.5, -79.8, 0, EG, true], [26, -56, -0.6, DACH, true],
+  [19.6, -50.1, 0, EG, true], [24.4, -50.1, 0, EG, true], [22, -55.5, 0, EG, true], [29.4, -56.2, -0.6, DACH, true],
+  ...REVIER.ladeplaetze.map((p) => [p.x, p.z, 0, EG + 0.12, true]),   // robots docked and charging
 ];
 
 const Z = (x0, x1, y0, y1, z0, z1, c, st, extra = null) => [x0, x1, y0, y1, z0, z1, c, st, extra];
@@ -99,7 +102,7 @@ function haus() {
   for (let x = 27; x < 30.4; x += 1.1) L.push(Z(x, x + 0.8, OG, OG + 2.3, -52.6, -51.4, '#20242e', S.metall, STAHL));       // server racks
 
   // roof: drone pads, the radio mast's foot, search lights
-  for (const P of REVIER.plattformen) L.push(Z(P.x - 2.3, P.x + 2.3, DACH, DACH + 0.22, P.z - 2.3, P.z + 2.3, '#4a4f5c', S.metall, { art: 'stahl', stahl: true, tritt: true }));
+  for (const P of REVIER.plattformen) L.push(Z(P.x - 1.8, P.x + 1.8, DACH, DACH + 0.22, P.z - 1.3, P.z + 1.3, '#4a4f5c', S.metall, { art: 'stahl', stahl: true, tritt: true }));
   L.push(Z(30, 31.2, DACH, DACH + 0.8, -54, -52.8, '#6d6874', S.beton, BETON));
   return L;
 }
@@ -129,8 +132,8 @@ function hof() {
     for (let y = 0.5; y < T.h; y += 0.38) L.push(Z(T.x + 0.08, T.x + 0.1, y, y + 0.05, T.z0, T.z1, '#6f7882', S.metall));
     L.push(Z(T.x - 0.05, T.x, T.h, T.h + 0.22, T.z0 - 0.2, T.z1 + 0.2, SIMS, S.stein));
   }
-  // charging posts for robots along the north wall, the repair bench in the north-east corner
-  for (const x of [28.8, 31.8, 34.8]) L.push(Z(x - 0.55, x + 0.55, EG, 0.26, -80.65, -79.3, '#3a404c', S.metall), Z(x - 0.45, x + 0.45, EG, 2.3, -80.65, -80.3, '#4a5262', S.metall, STAHL), Z(x - 0.08, x + 0.08, 1.2, 1.9, -80.3, -80.27, '#6af0e0', S.leucht));
+  // charging stations for the robots: a floor plate and the column behind it (dressing: stadt_revier_bild.js)
+  for (const { x } of REVIER.ladeplaetze) L.push(Z(x - 0.65, x + 0.65, EG, EG + 0.12, -80.65, -79.2, '#3a404c', S.metall, TRITT), Z(x - 0.5, x + 0.5, EG, 2.5, -80.65, -80.3, '#4a5262', S.metall, STAHL));
   L.push(Z(39, 43.4, 0.85, 0.97, -80.65, -79.8, HOLZF, S.holz, DECKUNG), Z(39.1, 39.25, EG, 0.85, -80.55, -79.9, EISEN, S.metall), Z(43.1, 43.25, EG, 0.85, -80.55, -79.9, EISEN, S.metall), Z(39, 43.4, 1.3, 2.4, -80.65, -80.6, '#3a5a4a', S.holz));
   for (let i = 0; i < 6; i++) L.push(Z(39.3 + i * 0.7, 39.42 + i * 0.7, 1.5, 2.2 - (i % 3) * 0.14, -80.6, -80.55, '#c8ced6', S.metall));
   L.push(Z(43.6, 44.6, EG, 1.2, -68.4, -67.4, '#c4522c', S.lack, DECKUNG));
@@ -151,6 +154,7 @@ export function planRevier(k, haken) {
     L.length = 0;
     const dazu = (x0, x1, z0, z1, y0, y1, e) => L.push([k(x0, x1, z0, z1, y0, y1, e), y0, y1]);
     for (const [x, z, a] of WAGEN) for (const b of wagenKaesten(i ? 'aegis' : 'polizei', x, z, a, EG, { deckung: true, art: 'stahl', stahl: true })) dazu(b.x0, b.x1, b.z0, b.z1, b.y0, b.y1, { deckung: true, art: 'stahl', stahl: true });
+    if (i) for (const C of REVIER.carrier) dazu(C.x - 0.95, C.x + 0.95, C.z - 4.4, C.z + 4.4, DACH, DACH + 3, { art: 'stahl', stahl: true });
     for (const [x, z, , y, s] of WACHEN) if (s === !!i) dazu(x - 0.3, x + 0.3, z - 0.3, z + 0.3, y, y + 1.8, { ding: true });
   });
   setzeAegis(REVIER.aegis);
