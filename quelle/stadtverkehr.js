@@ -10,6 +10,7 @@ import { verkehrsnetz, viertelBei } from './stadtplan.js';
 import { STRASSE_GA } from './stadt_grandavenue.js';
 import { Traeger } from './mitfahrt.js';
 import { lcg } from './zufallsfolge.js';
+import { fahrerDenkt, zuFussSchritt, steigAus, mut } from './fahrer.js';
 
 export const ANZAHL = { kartoffel: 7, niedrig: 14, mittel: 24, hoch: 34 };
 const WEIT = 150, WEG = 175, FEST = 45, FAHRER = 35, BREMS = 2.7, NOT = 9, ABSTAND = 1.9;
@@ -29,7 +30,8 @@ export class Stadtverkehr {
   // raum: Raum with the city; park: Parkplatz that draws (optional); zufall: () => 0..1
   constructor({ raum, park = null, stufe = 'hoch', klang = null, zufall = lcg(90210), netz = null } = {}) {
     Object.assign(this, { raum, park, stufe, klang, r: zufall }); this.uhr = 0; this.nr = 0; this.liste = []; this.lager = []; this.fahrer = []; this._sitz = []; this.an = true; this.radler = false; this.einsatzUhr = 45; this.einsatz = null; this.ort = null;
-    this.hindernis = () => false;   // (x, z, r) → somebody stands there; filled by the people of the street
+    this.zuFuss = []; this.leben = null; this.sag = null; this.rufBis = 0;   // who is out of the car, the residents' rules (volk.js), the line on screen
+    this.hindernis = (x, z, r) => this.zuFuss.some((p) => Math.hypot(p.x - x, p.z - z) < r + 0.3);   // (x, z, r) → somebody stands there
     this.netz = netz || baueNetz(verkehrsnetz(), { frei: (x, z, r, y) => this._frei(x, z, r, y), ampeln: STRASSE_GA.ampeln }); this.stellen = [];
     for (const k of this.netz.kanten) for (let s = 6; s < k.l - 4; s += 9) { k.bei(s, o1); this.stellen.push([k, s, o1.x, o1.z]); }
     this._nah = []; if (park) park.mobil = this.liste;
@@ -49,7 +51,7 @@ export class Stadtverkehr {
     const w = { typ, m: new THREE.Matrix4(), farbe: new THREE.Color(), bremse: 0, licht: 0, blinker: 0, blaulicht: 0, weg: 0, lenk: 0, va: Math.max(...X), ha: Math.min(...X), r: p.r, vorn: Math.max(...f.slice(1).map((q) => q[1])), hinten: -Math.min(...f.slice(1).map((q) => q[0])), breit: b, lang: f[1][1] - f[1][0] > 6.8, k: new Traeger(T, { art: 'auto' }), zug: ANZUG[typ] || 1.9 }; w.R = [{ w, g: null }, { w, g: null }]; return w;
   }
   setze(typ, b, s, v = null) {
-    const w = this._wagen(typ), r = this.r; Object.assign(w, { b, vor: null, n1: null, n2: null, s, a: 0, quer: 0, querZiel: 0, res: null, wart: 0, belegt: false, eng: false, vorher: false, angst: 0, flucht: 0, weiche: 0, ruck: 0, hupUhr: 0, steht: 0, einsatz: false, weg: r() * 3, saat: Math.floor(r() * 1e6), eile: 0.86 + r() * 0.24, her: null, probe: 0, mensch: 99, blinker: 0, bremse: 0, blaulicht: 0, licht: 0, alt: 0, x: 0, z: 0, y: 0 });
+    const w = this._wagen(typ), r = this.r; Object.assign(w, { b, vor: null, n1: null, n2: null, s, a: 0, quer: 0, querZiel: 0, res: null, wart: 0, belegt: false, eng: false, vorher: false, angst: 0, flucht: 0, weiche: 0, ruck: 0, hupUhr: 0, leer: false, im: 0, auf: 0, schuettel: 0, knapp: false, willRaus: null, nr: ++this.nr, steht: 0, einsatz: false, weg: r() * 3, saat: Math.floor(r() * 1e6), eile: 0.86 + r() * 0.24, her: null, probe: 0, mensch: 99, blinker: 0, bremse: 0, blaulicht: 0, licht: 0, alt: 0, x: 0, z: 0, y: 0 });
     w.farbe.set(LACKE[Math.floor(r() * LACKE.length)]); if (FAHRZEUGE[typ] && /taxi|polizei|bus|kranken|muell|aegis/.test(typ)) w.farbe.set('#ffffff'); w.k.da = false; w.k.wagen = w; w.n1 = this._wahl(w, b); w.n2 = w.n1.nach; b.autos.push(w); w.v = v === null ? b.vmax * 0.6 : v; this.liste.push(w); this._stelle(w, 0); return w;
   }
   _weg(w) { const L = this.liste, i = L.indexOf(w); if (i >= 0) { L[i] = L[L.length - 1]; L.length--; } this._raus(w.b, w); this._loslassen(w); this._frei2(w); w.k.da = false; if (this.einsatz === w) { this.einsatz = null; if (this.klang && this.klang.polizei) this.klang.polizei(false); } this.lager.push(w); }
@@ -97,7 +99,10 @@ export class Stadtverkehr {
   _hupe(w) { if (w.hupUhr > 0) return; w.hupUhr = 3.5 + this.r() * 4; const p = this.ort; if (this.klang && this.klang.hupe) this.klang.hupe(Math.hypot(w.x - p.x, w.z - p.z), w.typ === 'bus' || w.typ === 'muellwagen' || w.typ === 'kastenwagen' ? 'tief' : 'hell'); this.gehupt = (this.gehupt || 0) + 1; }
   // something happened: art 'explosion' | 'kampf'. Who has it before him brakes, who has it behind drives off, both flinch
   melde(art, { x, z, stark = 1 }) {
-    const R = art === 'explosion' ? 55 * Math.min(1.6, stark) : 24; for (const w of this.liste) { const dx = x - w.x, dz = z - w.z, d = Math.hypot(dx, dz); if (d > R || w.einsatz) continue; const vor = (dx * Math.cos(w.k.a) + dz * Math.sin(w.k.a)) > -2; if (w.angst > 0.5 || w.flucht > 0.5) { if (vor && w.angst > 0) w.angst = Math.max(w.angst, 2.5); continue; }
+    const R = art === 'explosion' ? 55 * Math.min(1.6, stark) : 24;
+    for (const p of this.zuFuss) if (Math.hypot(x - p.x, z - p.z) < R) { p.angst = Math.max(p.angst, 6); p.lauf = 2; p.von = [x, z]; p.art = p.az = 'flieht'; }
+    for (const w of this.liste) { const dx = x - w.x, dz = z - w.z, d = Math.hypot(dx, dz); if (d > R || w.einsatz) continue; const vor = (dx * Math.cos(w.k.a) + dz * Math.sin(w.k.a)) > -2; if (w.angst > 0.5 || w.flucht > 0.5) { if (vor && w.angst > 0) w.angst = Math.max(w.angst, 2.5); continue; }
+      if (d < (art === 'explosion' ? 20 : 12) && (mut(w) === 'angst' || art === 'explosion')) w.willRaus = { x, z };
       if (vor && d < R * 0.8) w.angst = 3 + this.r() * 3; else w.flucht = 4 + this.r() * 4; w.ruck = 0.9 + this.r() * 0.6; w.querZiel = (this.r() < 0.5 ? -1 : 1) * 0.24; if (this.r() < 0.6) { w.hupUhr = 0; this._hupe(w); } }
   }
 
@@ -107,7 +112,7 @@ export class Stadtverkehr {
     if (sprung) { for (let i = this.liste.length - 1; i >= 0; i--) { const w = this.liste[i]; if (Math.hypot(w.x - p.x, w.z - p.z) > WEIT) this._weg(w); } this._komme(true); } else if (this.liste.length < this.soll) this._komme(false);
     if (!this.einsatz && (this.einsatzUhr -= dt) < 0) { this.einsatzUhr = 70 + this.r() * 90; if (this.stufe !== 'kartoffel') this.ruf(); }
     for (const q of this.netz.kreuzungen) q.vorrang = undefined; const E = this.einsatz; if (E) this._vorrang(E, dt);
-    for (let i = 0; i < this.liste.length; i++) this._denke(this.liste[i], dt, k); for (let i = 0; i < this.liste.length; i++) this._fahre(this.liste[i], dt);
+    for (let i = 0; i < this.liste.length; i++) this._denke(this.liste[i], dt, k); for (let i = 0; i < this.liste.length; i++) this._fahre(this.liste[i], dt); if (this.zuFuss.length) zuFussSchritt(this, dt, k);
     for (let i = this.liste.length - 1; i >= 0; i--) { const w = this.liste[i], d = Math.hypot(w.x - p.x, w.z - p.z); if (d > WEG + 40 || (d > WEG && !this.sichtbar(w.x, w.z)) || (w.steht > 45 && d > 25 && !this.sichtbar(w.x, w.z)) || (this.liste.length > this.soll + 1 && d > 40 && !w.einsatz && !this.sichtbar(w.x, w.z))) this._weg(w); }
     this._mobil(); this._fahrer(auge || p);
   }
@@ -129,10 +134,10 @@ export class Stadtverkehr {
       if (w.res && (L === 'rot' || L === 'gelb') && !w.einsatz && !w.flucht && (D > 1 && w.v * w.v / (2 * 3) < D - 0.4 || L === 'rot' && D > -0.2 && w.v < 2.5 && w.v * w.v / 12 < D + 0.2)) this._loslassen(w); if (!w.res && (lang < 2 || D < -3) && D < w.v * w.v / (2 * BREMS) + 7 && !(l && l.b === b && !l.res)) this._nimm(w, L, D); if (!w.res) { if (w.wart > 16 && w.wart - dt <= Math.floor(w.wart / 16) * 16 && rest < w.vorn + 9) { w.n1 = this._wahl(w, b, w.n1); w.n2 = w.n1.nach; } bis(D, 0); hart = Math.min(hart, Math.max(0, D + 0.2)); w.rot = true; } }
     // people: the player and whoever the street reports
     w.probe -= dt; const nah = k && Math.hypot(k.x - w.x, k.z - w.z) < 26 && k.y < w.y + 2.6 && k.y > w.y - 1.2; if (nah || w.probe <= 0) { w.mensch = this._mensch(w, nah ? k : null, w.probe <= 0); if (w.probe <= 0) w.probe = 0.12; } if (w.mensch < 90) { bis(w.mensch - 1.3, 0, 4); hart = Math.min(hart, Math.max(0, w.mensch - 0.35)); }
-    const drauf = k && k.traeger === w.k && k.boden; if (drauf) soll = 0; if ((w.mensch < 6 || drauf) && w.v < 0.4) { w.gern = (w.gern || 0) + dt; if (w.gern > 2.2) { w.gern = -3; this._hupe(w); } } else w.gern = 0;
+    const drauf = k && k.traeger === w.k && k.boden; const F = fahrerDenkt(this, w, dt, k, !!drauf); if (F.tempo !== null) soll = Math.min(soll, F.tempo); if (F.halt) soll = 0; if ((w.mensch < 6 || drauf && F.halt && !w.leer) && w.v < 0.4) { w.gern = (w.gern || 0) + dt; if (w.gern > 2.2) { w.gern = -3; this._hupe(w); } } else w.gern = 0;
     if (w.angst > 0) soll = 0; if (w.weiche > 0 && b.kante) soll = Math.min(soll, w.quer > 0.45 ? 0 : 3);
     // aside: make room for blue lights, flinch, or drive in the middle of the street with them on
-    const platz = Math.max(0, w.b.halb - 2.3 - (b.m || 2) - w.breit); if (w.einsatz) { let mitte = b.kante && b.halb >= 6 && rest > 14 && w.s > 6, wer = false; if (mitte) { for (const q of b.autos) if (q !== w && q.s > w.s && q.s < w.s + 40) { wer = true; if (q.quer < 0.45) mitte = false; } if (b.gegen) for (const q of b.gegen.autos) if (b.gegen.l - q.s > w.s - 8 && q.quer < 0.45) mitte = false; } let neben = false; if (w.quer < -0.3) for (let n = 0; n < 2; n++) { const P = n ? w.n1 : b, d = n ? b.l : 0; for (const q of P.autos) if (q !== w && d + q.s - q.hinten < w.s + w.vorn + 2 && d + q.s + q.vorn > w.s - w.hinten - 1) neben = true; } w.querZiel = neben ? w.quer : mitte && wer ? -b.m : 0; } else if (w.weiche > 0 && b.kante && rest > 9) w.querZiel = Math.min(0.95, platz); else if (w.ruck <= 0) w.querZiel = 0; if (!b.kante && w.ruck <= 0 && !w.einsatz) w.querZiel = 0;
+    const platz = Math.max(0, w.b.halb - 2.3 - (b.m || 2) - w.breit); if (w.einsatz) { let mitte = b.kante && b.halb >= 6 && rest > 14 && w.s > 6, wer = false; if (mitte) { for (const q of b.autos) if (q !== w && q.s > w.s && q.s < w.s + 40) { wer = true; if (q.quer < 0.45) mitte = false; } if (b.gegen) for (const q of b.gegen.autos) if (b.gegen.l - q.s > w.s - 8 && q.quer < 0.45) mitte = false; } let neben = false; if (w.quer < -0.3) for (let n = 0; n < 2; n++) { const P = n ? w.n1 : b, d = n ? b.l : 0; for (const q of P.autos) if (q !== w && d + q.s - q.hinten < w.s + w.vorn + 2 && d + q.s + q.vorn > w.s - w.hinten - 1) neben = true; } w.querZiel = neben ? w.quer : mitte && wer ? -b.m : 0; } else if (w.weiche > 0 && b.kante && rest > 9) w.querZiel = Math.min(0.95, platz); else if (w.ruck <= 0) w.querZiel = w.schuettel > 0 && b.kante && rest > 9 ? Math.sin(this.uhr * 4.2 + w.saat) * 0.35 : 0; if (!b.kante && w.ruck <= 0 && !w.einsatz) w.querZiel = 0;
     // speed: gently up, down as hard as needed
     let a = (soll - w.v) / Math.max(dt, 1e-3); a = klemm(a, -NOT, w.zug * (w.flucht ? 1.6 : 1) * (0.55 + 0.45 * Math.min(1, w.v / 3))); w.v = Math.max(0, w.v + a * dt); w.a += (klemm(a, -6, 4) - w.a) * Math.min(1, dt * 9); w.ds = Math.min(w.v * dt, Math.max(0, hart)); if (w.ds < w.v * dt - 1e-6) w.v = Math.min(w.v, Math.max(0, w.ds / Math.max(dt, 1e-3))); if (w.v < 0.03 && soll < 0.1) { w.v = 0; w.ds = 0; }
     w.wart = w.v < 0.5 && w.rot ? w.wart + dt : 0; w.steht = w.v < 0.3 && !w.rot ? w.steht + dt : w.v < 0.3 ? w.steht + dt * 0.4 : 0;
@@ -158,6 +163,8 @@ export class Stadtverkehr {
   _mobil() { const M = this.raum.mobil; let n = 0; for (let i = 0; i < M.length; i++) if (M[i].art !== 'auto') M[n++] = M[i]; M.length = n; for (const w of this.liste) if (w.nah) M.push(w.k); }
   // who sits in the cars near the camera: { m, saat, typ, gast }
   _fahrer(a) {
-    let n = 0; for (const w of this.liste) { if (Math.hypot(w.x - a.x, w.z - a.z) > FAHRER) continue; const S = SITZE[w.typ]; for (let i = 0; i < S.length; i++) { if (i && ((w.saat >> i) & 7) > (w.typ === 'bus' ? 2 : i === 1 ? 2 : 0)) continue; if (w.typ === 'polizei' && i > 1) continue; const q = this._sitz[n] || (this._sitz[n] = { m: new THREE.Matrix4(), saat: 0, typ: '', gast: false }); q.m.multiplyMatrices(w.m, _m.makeTranslation(S[i][0], S[i][1], S[i][2]).multiply(_r.makeRotationY(Math.PI / 2))); q.saat = (w.saat + i * 7919) % 1e6; q.typ = w.typ; q.gast = i > 0; q.wagen = w; this.fahrer[n++] = q; } } this.fahrer.length = n;
+    let n = 0; for (const w of this.liste) { if (Math.hypot(w.x - a.x, w.z - a.z) > FAHRER) continue; const S = SITZE[w.typ]; for (let i = w.leer ? 1 : 0; i < S.length; i++) { if (i && ((w.saat >> i) & 7) > (w.typ === 'bus' ? 2 : i === 1 ? 2 : 0)) continue; if (w.typ === 'polizei' && i > 1) continue; const q = this._sitz[n] || (this._sitz[n] = { m: new THREE.Matrix4(), saat: 0, typ: '', gast: false }); // ducks when frightened, shakes when angry
+        const duckt = w.angst > 0 || w.flucht > 0, tobt = !i && mut(w) === 'wut' && (w.im > 1 || w.auf > 0);
+        q.m.multiplyMatrices(w.m, _m.makeTranslation(S[i][0] + (duckt ? 0.12 : 0), S[i][1] - (duckt ? 0.16 : 0), S[i][2]).multiply(_r.makeRotationY(Math.PI / 2 + (tobt ? Math.sin(this.uhr * 11) * 0.1 : 0)))); q.saat = (w.saat + i * 7919) % 1e6; q.typ = w.typ; q.gast = i > 0; q.wagen = w; this.fahrer[n++] = q; } } this.fahrer.length = n;
   }
 }
