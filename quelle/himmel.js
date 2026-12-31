@@ -332,7 +332,8 @@ export class Himmel {
     this.kuppel.position.copy(kamera.position);
     const s = this.sonne;
     if (s.castShadow) {
-      const d = this.dir, re = _a.set(0, 1, 0).cross(d).normalize(), ob = _b.copy(d).cross(re);
+      const d = this.schattenDreh ? _d.copy(this.dir).applyAxisAngle(_hoch, this.schattenDreh) : this.dir, re = _a.set(0, 1, 0).cross(d).normalize(),   // schattenDreh: only the shadows turn (risssequenz.js)
+ ob = _b.copy(d).cross(re);
       const t = this.texel, a = ziel.dot(re), b = ziel.dot(ob);
       _c.copy(ziel).addScaledVector(re, Math.round(a / t) * t - a).addScaledVector(ob, Math.round(b / t) * t - b);
       s.target.position.copy(_c);
@@ -342,5 +343,5 @@ export class Himmel {
     }
   }
 }
-const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3();
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3(), _hoch = new THREE.Vector3(0, 1, 0);
 const _f = new THREE.Color(), _g = new THREE.Color();

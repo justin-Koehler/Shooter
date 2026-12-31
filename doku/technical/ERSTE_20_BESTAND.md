@@ -35,7 +35,7 @@ Ein Teil hat `ereignisse` (nach Namen) und bei Bedarf `takt(S, dt)`; `offenspiel
 | 05 Intro | nichts (keinem P2-Auftrag zugeteilt) | ganze Sequenz, Übergang in die Ich-Sicht |
 | 06 Wache und Weg | begehbare Wache mit Kaffee, Karte, Spind, Ermittlungswand; Stadtleben | Ausrüstungsschritt, Zurufe, Handgruß, Becher, FIZZ!-Mango (nur andere Sorten), Foto, alte Frau, Rauchsäule als Ziel |
 | 06 Rettung | Unfallauto mit Zuständen, Feuer, Handgriffe | gestufte Tür mit Axtschlägen, Lastübergabe mit zweimal Klopfen, Stützen und Tragen (der Gerettete läuft allein), Daniel als gespeicherte Person |
-| 07 Sieben Sekunden | weißes Bild, Beben, Taubheit, Himmelswechsel | Zeitleiste, eingefrorene Welt, zweite Stadt, Mia, Spiegelbild |
+| 07 Sieben Sekunden | P2.3: Zeitleiste (`risssequenz.js`), eingefrorene Welt, Echo-Häuser und Geister, Mia, Risslinien, Kranich, Riss mit Jonas gegenüber | Spiegelung im Schaufenster, entgleisender Zug, Blick auf die Hand, mehrere Stimmen, Musik |
 | 08 Nach dem Riss | Trümmer, vier Rettungen in freier Reihenfolge | Aufstehen, Wiedererkennen der Menschen, optionale Rettungen mit Folgen |
 | 09 Erstes Hollow | Crawler steigen aus der U-Bahn | Einführung mit Ben, Zögern, Mitarbeiterausweis, Hinweise je Fähigkeit |
 | 10 HELIOS | Zelt, Roboter, gemeinsames Tragen | Fahrzeuge, mitkämpfender Trupp, Voss |
