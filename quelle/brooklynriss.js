@@ -15,8 +15,8 @@ const _p = new THREE.Vector3();
 // ways to move: number, then phase and two values (see the shader)
 export const B = { schweben: 1, flug: 2, pendel: 3, blinken: 4, funke: 5, fahne: 6, vogel: 7, klingel: 8, wechsel: 9, schleife: 10, rotor: 11, seil: 12, steigen: 13, tropfen: 14, treiben: 15, schub: 16, blatt: 17, wehen: 18, hang: 19 };
 // the kind carries the stage of the rift from which on a piece exists (+32 per stage): 0 always, 1 broken, 2 distorted, 3 collapse,
-// 4 unstable (first small things, none in the prologue); it grows from nothing. Values of STUFE in the game: 0 prologue, 0.3 first cracks, 0.6 free roam, 1 mission, 1.5 Infinity, 1.7 menu, 2 boss
-const STUFEN_G = 'float stufenG( int n ) { return n == 0 ? 1.0 : n == 1 ? smoothstep( 0.6, 0.9, uStufe ) : n == 2 ? smoothstep( 1.1, 1.5, uStufe ) : n == 3 ? smoothstep( 1.72, 2.0, uStufe ) : smoothstep( 0.02, 0.28, uStufe ); }\n', AB = [0.6, 1.1, 1.72];
+// 4 unstable (first small things, none in the prologue); 5 only while the city is whole (the other way round); it grows from nothing. Values of STUFE in the game: 0 prologue, 0.3 first cracks, 0.6 free roam, 1 mission, 1.5 Infinity, 1.7 menu, 2 boss
+const STUFEN_G = 'float stufenG( int n ) { return n == 0 ? 1.0 : n == 1 ? smoothstep( 0.6, 0.9, uStufe ) : n == 2 ? smoothstep( 1.1, 1.5, uStufe ) : n == 3 ? smoothstep( 1.72, 2.0, uStufe ) : n == 4 ? smoothstep( 0.02, 0.28, uStufe ) : 1.0 - smoothstep( 0.02, 0.28, uStufe ); }\n', AB = [0.6, 1.1, 1.72];
 // materials only this mesh knows: a trench with real depth (colour: across 0..1, width / 4), water that runs upwards, a winter night behind a pane (colour: u, v)
 export const BS = { tiefe: 40, wasser: 41, nacht: 42 };
 const BEWEGUNG = `
@@ -88,7 +88,7 @@ export class Bewegt extends Form {
   // what fn builds swings or slides: wie(x, y, z) gives every corner (in the world) its own way
   zug(art, phase, a, b, wie, fn) { const i = this.s.length; this.weg(art, phase, a, b, [0, 0, 0], fn); for (let k = i * 3; k < this.p.length; k += 3) this.o.splice(k, 3, ...wie(this.p[k], this.p[k + 1], this.p[k + 2])); }
   // triangles in the order of the stages, so that the later ones are not even sent to the graphics card (netz)
-  geometrie() { const T = [[], [], [], [], []]; for (let i = 0; i < this.i.length; i += 3) T[this.b[this.i[i] * 4] / 32 | 0].push(this.i[i], this.i[i + 1], this.i[i + 2]); T[0] = T[0].concat(T.pop()); let n = 0; this.ende = T.map((t) => (n += t.length)); this.i = T.flat();
+  geometrie() { const T = [[], [], [], [], [], []]; for (let i = 0; i < this.i.length; i += 3) T[this.b[this.i[i] * 4] / 32 | 0].push(this.i[i], this.i[i + 1], this.i[i + 2]); T[0] = T[0].concat(T.pop(), T.pop()); let n = 0; this.ende = T.map((t) => (n += t.length)); this.i = T.flat();
     const g = super.geometrie(); g.setAttribute('aOrt', new THREE.BufferAttribute(new Float32Array(this.o), 3)); g.setAttribute('aBew', new THREE.BufferAttribute(new Float32Array(this.b), 4)); return g; }
   netz() {
     const m = bauStoff(), vor = m.onBeforeCompile;
@@ -145,7 +145,7 @@ export function kabel(b, p, lang, phase, farbe = EISEN, funken = 10) {
 }
 
 function wirbel(b, x, y, z, n, r, saat) {   // leaves on their way up
-  for (let i = 0; i < n; i++) if (i % 3) b.weg(B.flug, (i + r() * 0.7) / n + saat, 0.021 + r() * 0.006, 38, [x, y, z], () => {
+  for (let i = 0; i < n; i++) if (i % 5 < 2) b.weg(B.flug, (i + r() * 0.7) / n + saat, 0.021 + r() * 0.006, 38, [x, y, z], () => {
     const c = F(['#f5ad38', '#e0702a', '#c94f2a', '#f0c44a'][i % 4]);
     b.in(x, y, z, r() * 6, () => {
       { const g = 0.22 + r() * 0.14, P = [[0, -1.25], [0.32, -0.5], [0.95, -0.35], [0.45, 0.2], [0.55, 0.85], [0, 0.6], [-0.55, 0.85], [-0.45, 0.2], [-0.95, -0.35], [-0.32, -0.5]].map(([u, v]) => [u * g, Math.abs(u) * g * 0.45, v * g]); for (const s of [1, -1]) for (let j = 0; j < 10; j++) b.dreieck([0, 0, 0], P[j], P[(j + 1) % 10], s > 0 ? c : c.map((q) => q * 0.75), S.stoff, [0, s, 0]); }
@@ -165,7 +165,7 @@ function strasse(b, d, r) {   // a strip of road marking with a manhole cover li
   d.schein(mx, 0.12, mz, 0.9, '#8a3ae0'); d.schein(x, 0.2, z, 1.6, '#5a22a8'); d.schatten(mx, 0.03, mz, 0.6);
 }
 function brocken(b, r) {   // the crumbs round it; every second one floats before the road breaks
-  const [x, z] = RISS_B.streifen, ASPHALT = '#6b7192'; for (let i = 0; i < 26; i++) b.ab(i % 2 || 4, () => { const u = (r() - 0.5) * 2.1, v = (r() - 0.5) * 5.4, y = 0.2 + r() * r() * 2.3, s = 0.035 + r() * 0.085; b.weg(B.schweben, r() * 6, (r() - 0.5) * 1.6, 0.09, [x + u, y, z + v], () => b.mit(eul(x + u, y, z + v, r() * 6, r() * 6), () => b.k(-s, s, -s * 0.6, s * 0.6, -s * 0.8, s * 0.8, F(i % 5 ? ASPHALT : '#f5b731', 0.8 + r() * 0.5), S.beton, '', s * 0.3))); });
+  const [x, z] = RISS_B.streifen, ASPHALT = '#6b7192'; for (let i = 0; i < 16; i++) b.ab(i % 2 || 4, () => { const u = (r() - 0.5) * 2.1, v = (r() - 0.5) * 5.4, y = 0.2 + r() * r() * 2.3, s = 0.035 + r() * 0.085; b.weg(B.schweben, r() * 6, (r() - 0.5) * 1.6, 0.09, [x + u, y, z + v], () => b.mit(eul(x + u, y, z + v, r() * 6, r() * 6), () => b.k(-s, s, -s * 0.6, s * 0.6, -s * 0.8, s * 0.8, F(i % 5 ? ASPHALT : '#f5b731', 0.8 + r() * 0.5), S.beton, '', s * 0.3))); });
 }
 function fassade(b, id, x, y, r, G = 1) {   // window, cornice and bricks hang in front of the wound they left
   const h = HAEUSER.find((q) => q.id === id), a = lage(h).a, m = eul(h.x, 0, h.z, a), farbe = h.farbe;
@@ -187,20 +187,27 @@ const GLYPHEN = [
 function ampel(zelle, b, d) {   // the head has left its bracket; its three lamps go through signs from somewhere else
   const [x, z] = RISS_B.ampel, f = zelle(x, z), c = F('#3c5a5e'), GELB = '#f2ad1f', kx = x - 0.95, ky = 3.75;
   f.k(x - 0.24, x + 0.24, BORD, BORD + 0.35, z - 0.24, z + 0.24, F('#8b94a0'), S.beton, 'u', 0.05); f.zyl(x, z, BORD + 0.35, 4.5, 0.1, 0.075, 10, c, S.lack); f.stab([x, 4.36, z], [x - 0.5, 4.5, z], 0.09, c, S.lack); f.stab([x - 0.5, 4.5, z], [x - 0.62, 4.42, z + 0.05], 0.05, F('#e07a3a'), S.metall); f.k(x - 0.17, x + 0.17, 1.15, 1.55, z + 0.08, z + 0.2, F(GELB), S.lack, '', 0.03); f.k(x - 0.07, x + 0.07, 1.25, 1.42, z + 0.2, z + 0.22, F('#ff5a3a'), S.leucht);
-  b.weg(B.schweben, 1.1, 0, 0.07, [kx, ky, z], () => b.mit(eul(kx, ky, z + 0.05, 0.12, 0.06, 0.2), () => {
+  const hx = x - 0.62, hy = 3.66;
+  b.ab(5, () => { b.stab([hx, hy + 0.7, z], [hx, 4.42, z + 0.05], 0.06, c, S.lack); b.k(hx - 0.24, hx + 0.24, hy - 0.7, hy + 0.7, z - 0.2, z + 0.2, F(GELB), S.lack, '', 0.05);
+    ['#e23b2e', '#6b5320', '#1f5a48'].forEach((q, i) => { for (const s of [1, -1]) b.in(hx, hy + 0.43 - i * 0.43, z + s * 0.2, s > 0 ? 0 : Math.PI, () => b.mit(eul(0, 0, 0, 0, Math.PI / 2), () => b.zyl(0, 0, 0, 0.03, 0.17, 0.16, 16, F(q), i ? S.glas : S.leucht))); }); }, [hx, hy, z]);
+  b.ab(4, () => b.weg(B.schweben, 1.1, 0, 0.07, [kx, ky, z], () => b.mit(eul(kx, ky, z + 0.05, 0.12, 0.06, 0.2), () => {
     b.k(-0.36, 0.36, -0.78, 0.78, -0.03, 0.03, F('#1d2136'), S.lack, '', 0.02); b.k(-0.24, 0.24, -0.68, 0.68, -0.2, 0.2, F(GELB), S.lack, '', 0.05);
     ['#ff4fa8', '#ffd23a', '#42e8da'].forEach((q, i) => { const y = 0.43 - i * 0.43; for (const s of [1, -1]) b.mit(eul(0, y, s * 0.2, s > 0 ? 0 : Math.PI, Math.PI / 2), () => { b.zyl(0, 0, 0, 0.03, 0.185, 0.175, 16, F(q), S.leucht); b.zyl(0, 0, 0.03, 0.034, 0.16, 0.16, 16, F('#160d2c'), S.stoff); for (let k = 0; k < 7; k++) { const a = Math.PI + k / 7 * Math.PI, e = a + Math.PI / 7; for (const o of [1, -1]) b.quad([Math.cos(a) * 0.185, 0, Math.sin(a) * 0.185], [Math.cos(e) * 0.185, 0, Math.sin(e) * 0.185], [Math.cos(e) * 0.185, 0.24, Math.sin(e) * 0.185], [Math.cos(a) * 0.185, 0.24, Math.sin(a) * 0.185], F('#c98a12'), S.lack, [Math.cos(a) * o, 0, Math.sin(a) * o]); } }); });
     ['#ff7cc0', '#ffe27a', '#7dfff2'].forEach((q, i) => { const y = 0.43 - i * 0.43; for (const s of [1, -1]) b.in(0, y, 0, s > 0 ? 0 : Math.PI, () => { for (let k = 0; k < 3; k++) b.weg(B.wechsel, k, 0.55, 3, [0, 0, 0.24], () => { for (const L of GLYPHEN[i * 3 + k]) for (let j = 0; j + 1 < L.length; j++) { const p = L[j], e = L[j + 1], l = Math.hypot(e[0] - p[0], e[1] - p[1]) || 1, u = (e[0] - p[0]) / l, v = (e[1] - p[1]) / l, w = 0.13, g = 0.135, o = (a, m, t) => [(a[0] + u * m * w - v * t * w) * g, (a[1] + v * m * w + u * t * w) * g, 0.24]; b.quad(o(p, -0.6, -1), o(e, 0.6, -1), o(e, 0.6, 1), o(p, -0.6, 1), F(q, 1.1), S.leucht, [0, 0, 1]); } }); }); });
-  }));
-  [['#a01c62', 0.43], ['#8a5a10', 0], ['#127a7c', -0.43]].forEach(([q, y], i) => d.schein(kx - y * 0.2, ky + y, z + 0.32, 0.5, q, 0, i));
-  kabel(b, [x - 0.62, 4.42, z + 0.05], 1.0, 0.7); kabel(b, [x - 0.5, 4.48, z], 0.65, 2.9, '#c9382a', 0);
+  })), [kx, ky, z]);
+  d.ab(4, () => [['#a01c62', 0.43], ['#8a5a10', 0], ['#127a7c', -0.43]].forEach(([q, y], i) => d.schein(kx - y * 0.2, ky + y, z + 0.32, 0.5, q, 0, i)));
+  b.ab(4, () => { kabel(b, [x - 0.62, 4.42, z + 0.05], 1.0, 0.7); kabel(b, [x - 0.5, 4.48, z], 0.65, 2.9, '#c9382a', 0); }, [x - 0.5, 4.48, z]);
 }
-function lampe(zelle, d, [x, z], links) {   // a street lamp drawn out like toffee towards the rift; its globe hangs on ahead
-  const f = zelle(x, z), c = F('#1f3a33'), P = []; f.zyl(x, z, BORD, 0.75, 0.2, 0.15, 10, c, S.lack); f.zyl(x, z, 0.75, 0.86, 0.17, 0.12, 10, F('#c39a3f'), S.metall);
+function lampe(zelle, f, d, [x, z], links) {   // a street lamp: upright before the rift, then drawn out like toffee towards it, its globe on ahead
+  const s = zelle(x, z), c = F('#1f3a33'), P = []; s.zyl(x, z, BORD, 0.75, 0.2, 0.15, 10, c, S.lack); s.zyl(x, z, 0.75, 0.86, 0.17, 0.12, 10, F('#c39a3f'), S.metall);
+  f.ab(5, () => { f.zyl(x, z, 0.86, 4.5, 0.1, 0.07, 10, c, S.lack); f.zyl(x, z, 4.5, 4.66, 0.06, 0.22, 10, c, S.lack); f.kugel(x, 4.86, z, 0.27, 14, F('#ffd27a', 1.1), S.leucht, 1); f.zyl(x, z, 5.08, 5.2, 0.24, 0.05, 10, c, S.lack); }, [x, 0.86, z]);
+  f.ab(4, () => {
   for (let i = 0; i <= 14; i++) { const u = i / 14, w = u * u * 1.25; P.push([x + 0.45 * u * u + links * 0.12 * Math.sin(u * 6), 0.8 + 4.6 * Math.sin(w) / 1.25 * (1 - 0.1 * u) + 1.1 * u, z - 2.9 * u * u * u]); }
   for (let i = 0; i < 14; i++) f.stab(P[i], P[i + 1], 0.2 - i * 0.007, c, S.lack); const e = P[14], q = [e[0] + 0.06, e[1] + 0.22, e[2] - 0.42];
   f.mit(eul(...e, 0, -0.9), () => { f.zyl(0, 0, -0.05, 0.16, 0.06, 0.22, 10, c, S.lack); for (let i = 0; i < 4; i++) { const a = i * 1.5708; f.stab([Math.cos(a) * 0.2, 0.16, Math.sin(a) * 0.2], [Math.cos(a) * 0.33, 0.42, Math.sin(a) * 0.33], 0.035, c, S.lack); } }); f.kugel(...q, 0.27, 14, F('#ffd27a', 1.1), S.leucht, 1); for (let i = 1; i < 4; i++) f.kugel(q[0] + i * 0.05, q[1] + i * 0.24, q[2] - i * 0.36, 0.13 - i * 0.028, 8, F(i > 1 ? '#c98aff' : '#ffc98a'), S.leucht);
-  d.schein(...q, 1.3, '#a8622a');
+  d.ab(4, () => d.schein(...q, 1.3, '#a8622a'));
+  }, [x, 0.86, z]);
+  d.ab(5, () => d.schein(x, 4.86, z, 1.3, '#a8622a'));
 }
 function vogel(b, r, x, y, z, n, R) { for (let i = 0; i < n; i++) b.weg(B.vogel, i * 6.2832 / 0.7 / n + r() * 0.5, 0.16, R, [x, y, z], () => b.in(x, y, z, 0, () => { const c = F(i % 4 ? '#5a5c86' : '#e8e4ee'), h = F('#8486ae'); for (const s of [1, -1]) for (const e of [-1, 1]) { b.quad([0, 0, -0.16], [e * 0.36, 0, -0.1], [e * 0.36, 0, 0.14], [0, 0, 0.2], c, S.stoff, [0, s, 0]); b.dreieck([e * 0.36, 0, -0.1], [e * 0.78, 0, 0.22], [e * 0.36, 0, 0.14], h, S.stoff, [0, s, 0]); } b.k(-0.07, 0.07, -0.07, 0.07, -0.34, 0.2, c, S.stoff, '', 0.03); b.k(-0.1, 0.1, -0.02, 0.02, 0.2, 0.42, h, S.stoff); })); }
 
@@ -208,11 +215,11 @@ function vogel(b, r, x, y, z, n, R) { for (let i = 0; i < n; i++) b.weg(B.vogel,
 export function abGebrochen(m) { m.material.uniforms.uStark = { get value() { return Math.min(1, Math.max(0, (STUFE.value - 0.6) / 0.3)); } }; return m; }
 export function baueRiss(zelle, b, d) {
   const r = lcg(172);
-  b.ab(1, () => d.ab(1, () => strasse(b, d, r)), [RISS_B.streifen[0], 0.02, RISS_B.streifen[1]]); brocken(b, r); ampel(zelle, b, d); RISS_B.lampen.forEach((q, i) => lampe(zelle, d, q, i ? -1 : 1));
+  b.ab(1, () => d.ab(1, () => strasse(b, d, r)), [RISS_B.streifen[0], 0.02, RISS_B.streifen[1]]); brocken(b, r); ampel(zelle, b, d); RISS_B.lampen.forEach((q, i) => lampe(zelle, b, d, q, i ? -1 : 1));
   b.ab(4, () => { wirbel(b, 3.6, 0.6, 46, 18, r, 0); wirbel(b, biege(-8.5, 21), 0.5, 21, 12, r, 0.11); wirbel(b, 45.4, 0.6, 5.4, 12, r, 0.23); });
   const wunden = [fassade(b, 'musik', 14.2, 14.5, r, 1.15), fassade(b, 'eckhaus', 15, 10.4, r)];
   // torn cables on the railway girder and over the road
-  for (const [x, z, l, p] of [[9.2, 53, 2.4, 1], [biege(9.3, 21), 21, 2.2, 4], [biege(8.9, 3), 3, 2.6, 2.4]]) kabel(b, [x, 6.3, z], l, p);
+  for (const [x, z, l, p] of [[9.2, 53, 2.4, 1], [biege(9.3, 21), 21, 2.2, 4], [biege(8.9, 3), 3, 2.6, 2.4]]) b.ab(4, () => kabel(b, [x, 6.3, z], l, p), [x, 6.3, z]);
   vogel(b, r, -24, 27, 8, 16, 17); vogel(b, r, 20, 24, -44, 14, 14);
   const [sx, sz] = RISS_B.streifen;
   return abGebrochen(flaechenrisse([{ x: biege(-4.6, 33.6), y: 0.02, z: 33.4, normal: [0, 1, 0], r: 2.6, seed: 47 }, { x: sx, y: 0.02, z: sz - 0.2, normal: [0, 1, 0], r: 3.3, seed: 31 }, { x: sx - 0.4, y: 0.02, z: sz - 3, normal: [0, 1, 0], r: 2.2, seed: 37 }, ...wunden, ...RISS_B.lampen.map(([x, z], i) => ({ x, y: BORD + 0.02, z, normal: [0, 1, 0], r: 1.5, seed: 41 + i }))]));

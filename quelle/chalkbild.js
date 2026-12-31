@@ -137,7 +137,7 @@ export class Chalkbild {
       o.rotation.set(f < 1 ? d.t * 26 : 2.7 + 0.3 * Math.sin(d.t * 30), d.t * 34, 0); if (q > 0 && q < 1) for (let i = 0; i < 2; i++) this.schuss.funkenWurf(_a.set(zx, d.y + 0.25, zz), OBEN, 3, [[0.18, 0.84, 0.78], [1, 0.37, 0.66], [1, 0.79, 0.19]][Math.floor(Math.random() * 3)], 3.5); } }
     const inHand = d && d.phase === 'schwung' && d.t > 0.14 && !d.getan && D.fertig ? D.hand(_b) : null, sterne = [...(z.sterne || []), ...(inHand ? [{ x: inHand.x, y: inHand.y + 0.4, z: inHand.z, t: 0 }] : [])]; sterne.forEach((q, i) => { const f = this.flieger[i] || (this.flieger[i] = (() => { const m = new KUNST.stern({ id: 900 + i, x: 0, y: 0, z: 0, n: OBEN, gier: 0, max: 1, leben: 1, alter: 3, uebrig: 0 }); this.welt.add(m.o); return m; })()); f.o.visible = true; f.kreis.visible = false; f.schritt(dt, this.zeit, { auf: 1, ende: 0, knapp: 1, naehe: 1, zuender: 0.5 }); f.o.position.set(q.x, q.y - 0.6, q.z); f.o.rotation.set(q.t * 13, q.t * 5, 0); });
     for (let i = sterne.length; i < this.flieger.length; i++) this.flieger[i].o.visible = false;
-    const l = this.lachen; if (l.visible) { l.t += dt; l.scale.setScalar(1.5 * Math.min(1, l.t * 4)); l.material.opacity = 0.55 * klemm((9 - l.t) / 0.5); if (l.t > 9) l.visible = false; }
+    const l = this.lachen; if (l.visible) { l.t += dt; l.scale.setScalar(1.5 * Math.min(1, l.t * 4)); l.material.opacity = 0.35 * klemm((9 - l.t) / 0.5); if (l.t > 9) l.visible = false; }
   }
   // ---------- Hände
   // Die alte Dose: hochgeworfen fällt sie vor ihm auf die Straße, über die Schulter geworfen liegt sie hinter ihm, oder sie bekommt Beine und läuft davon

@@ -192,7 +192,7 @@ async function start() {
   const flachKit = (m) => (m ? Object.fromEntries(Object.entries(m).map(([k, v]) => [k, flach(v)])) : null);
   // Brooklyn is the only city
   if (url.get('karte') === 'gross') setzeGross();   // the whole city (stadtplan.js) round the hand-made block
-  const W = baueBrooklyn(scene, M, { schatten: stufe === 'hoch', strasse: flachKit(mStrasse), dinge: flachKit(mDinge) });
+  const W = baueBrooklyn(scene, M, { schatten: stufe === 'hoch', leute: mLeute, strasse: flachKit(mStrasse), dinge: flachKit(mDinge) });
   const GB = W.graubox;
   if (GB) { Object.assign(GRENZE, GB.grenze); nutzeNetz(GB.netz, GB.punkte); }
 
@@ -1488,7 +1488,7 @@ async function start() {
     if (lauf.pause) { if (koop.online() && netz.offen) { koop.uhr += dt; koop.haltung(); } leistung.pause(); eingabe.lesen(); if (jetzt - pauseBild > 100 || jetzt < pauseBild) { pauseBild = jetzt; bild.zeichne(); } return; }   // nothing moves behind the menu: ten pictures a second are enough
     spiel.uhr += dt; bildNr++; WIND.value += dt;
     if (lauf.art === 'frei') {
-      if (eingabe.war('zeit')) naechsteZeit();
+      if (spiel.heldId !== 'chalk' && eingabe.war('zeit')) naechsteZeit();   // bei Chalk öffnet T die Graffitis
       if (eingabe.war('wetter')) wetter.erzwinge(wetter.ziel > 0 ? 'trocken' : 'regen');
       if (eingabe.war('qualitaet')) naechsteStufeVon();
     }

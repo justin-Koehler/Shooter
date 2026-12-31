@@ -3,12 +3,13 @@ import * as THREE from 'three';
 import { clone as klone } from 'three/addons/utils/SkeletonUtils.js';
 import { CHALK, ARTEN_C, Spray, Nass, Felder, Leinwand, Probe, strichGroesse, absprung, wandDrehung, inWand, aufbau } from './chalk.js';
 import { erkenne, weglaenge, ERKENNUNG } from './chalkzeichen.js';
-import { bohre, sauber, schacht, drin, hinaus } from './chalkloch.js';
+import { bohre, schacht, drin, hinaus } from './chalkloch.js';
 import { GRENZE } from './plan.js';
 import { schraegerKasten } from './kollision.js';
 import { SMILEY, Smileys } from './chalksmiley.js';
 import { Chalkbild } from './chalkbild.js';
 import { Doodle, DOODLE } from './doodle.js';
+import { Motive } from './chalkmotive.js';
 import { setzeHand } from './chalkhand.js';
 
 const V = () => new THREE.Vector3(), _o = V(), _d = V(), _p = V(), _q = V(), _n = V(), OBEN = new THREE.Vector3(0, 1, 0), B = CHALK.bau;
@@ -19,6 +20,7 @@ export function baueChalk(c) {
   const { eingabe, spieler, kamera, gefecht, held, anzeige, klang, heldenbild, schuss, raum, scene, handy } = c, k = spieler.k;
   const blatt = new Leinwand(), waffe = new Spray(blatt), nass = new Nass(), smileys = new Smileys(), felder = new Felder(), probe = new Probe();
   const bild = new Chalkbild({ schuss, scene, handy });
+  const motive = new Motive(bild.welt, bild.hud); let klick = false;   // klick: der Mausklick gehört dem Menü, nicht der Dose
   let geholt = false; const hole = () => { if (geholt) return; geholt = true; for (const [n, tu] of [['chalk_ego', (t) => bild.ego.setze(t)], ['chalk_hand', setzeHand], ['chalk_doodle', (t) => { const w = Object.values(t)[0], rein = klone(w); rein.traverse((o) => { if (o.isMesh) o.material = o.material.clone(); }); bild.kleinTeile = () => ({ w: rein }); bild.doodleBild.setze(t); }]]) c.modelle.bemalt(n).then(tu).catch((e) => { geholt = false; console.warn(n, e); }); };   // die gemalten Modelle laden erst, wenn jemand Chalk spielt
   const S = () => gefecht.schlacht;
   let farbNr = 0, malt = null, radUhr = 0, wischt = 0, erklaert = {}, spruch = 0, klebt = new Set(), zaeh = new Set(), rutschen = new Map(), loecher = [], kampf = { tote: 0, ruhe: 0, ort: null }, zischt = false;
@@ -41,7 +43,7 @@ export function baueChalk(c) {
     if (a.art === 'welt' && a.t < N.weit - 1e-3 && a.normale && !(a.kasten && (a.kasten.fangt || a.kasten.robot || a.kasten.rand))) { const n = a.normale, w = Math.random() * 6.283, l = 0.35 * Math.random(); if (n.y > 0.7) male(a.punkt.x, a.punkt.y, a.punkt.z); else bild.klecks(_q.copy(a.punkt).add(_n.set(Math.cos(w) * l * (1 - Math.abs(n.x)), Math.sin(w) * l, Math.cos(w) * l * (1 - Math.abs(n.z)))), n, farbNr, 0.4 + Math.random() * 0.25, CHALK.feld.dauer); }
   }
   // bunter Boden: wirkt eine Weile, danach bleibt ein mattes Graffiti
-  function male(x, y, z, r = CHALK.feld.radius) { if (!felder.dazu(x, y, z, r) && Math.random() > 0.12) return; farbNr = (farbNr + 1) % 3; bild.klecks(_q.set(x, y + 0.02, z), OBEN, farbNr, r * 1.05, CHALK.feld.bleibt, CHALK.feld.dauer); bild.klecks(_q.set(x + (Math.random() - 0.5) * r * 1.6, y + 0.02, z + (Math.random() - 0.5) * r * 1.6), OBEN, (farbNr + 1) % 3, r * 0.45, CHALK.feld.dauer); }
+  function male(x, y, z, r = CHALK.feld.radius) { if (!felder.dazu(x, y, z, r) && Math.random() > 0.12) return; farbNr = (farbNr + 1) % 3; bild.klecks(_q.set(x, y + 0.02, z), OBEN, farbNr, r * 0.9, CHALK.feld.bleibt, CHALK.feld.dauer); bild.klecks(_q.set(x + (Math.random() - 0.5) * r * 1.6, y + 0.02, z + (Math.random() - 0.5) * r * 1.6), OBEN, (farbNr + 1) % 3, r * 0.45, CHALK.feld.dauer); }
   const zischen = (an) => { if (an === zischt && !an) return; zischt = an; if (klang.ctx) { klang._dauer('chalkDose', 5200, 0.7, an ? 0.13 : 0, an, 'highpass', 0.03); klang._dauer('chalkDruck', 900, 0.8, an ? 0.05 : 0, an, 'bandpass', 0.03); } };
   function markiert(g) { ton('triangle', 660, 990, 0.12, 0.12); ton('triangle', 990, 1320, 0.14, 0.08, { bei: 0.07 }); schuss.funkenWurf(_p.set(g.k.x, g.k.y + g.a.h * 0.6, g.k.z), OBEN, 22, FARBEN[1], 5); }
 
@@ -303,19 +305,36 @@ export function baueChalk(c) {
     if (lebt) { kampf.ruhe = 0; return; } if (kampf.tote >= 4 && (kampf.ruhe += dt) > 1.6) { kampf.tote = 0; kampf.ruhe = 0; hinterlasse({ x: k.x, y: k.y, z: k.z, gier: spieler.gier, wand: true }); }
   }
 
+  // passt das Bild ganz auf die Wand? Sonst hinge es an Pfeilern und Kanten in der Luft
+  function flach(p, n) {
+    if (Math.abs(n.y) > 0.7) return true;
+    return [[0.45, 0.4], [-0.45, 0.4], [0.45, -0.4], [-0.45, -0.4]].every(([s, h]) => { const z = gefecht.abfrage(V().set(p.x + n.x * 0.3 - n.z * s, p.y + h, p.z + n.z * 0.3 + n.x * s), V().set(-n.x, 0, -n.z), 0.6); return z.art === 'welt' && Math.abs(z.t - 0.3) < 0.08; });
+  }
+  // ---------- Graffiti-Menü (T): Motiv wählen und dorthin sprühen, wohin er schaut
+  function motivMenue(darf) {
+    if (eingabe.war('zeit') && darf && !malt) motive.zeige(!motive.offen); if (motive.offen && (!darf || malt)) motive.zeige(false);
+    eingabe.rad = motive.offen ? eingabe.rad || { x: 0, y: 0 } : null;
+    if (!eingabe.feuer) klick = false; if (!motive.offen) return;
+    const R = eingabe.rad, kurz = motive.waehle(R.x, R.y); R.x *= kurz; R.y *= kurz;
+    const taste = eingabe.war('waffe1'); if (!taste && !(eingabe.feuer && !klick)) { klick = klick || eingabe.feuer; return; }
+    klick = eingabe.feuer; blick(); const a = gefecht.abfrage(_o, _d, 10), K = a.kasten;
+    if (a.art !== 'welt' || a.t > 9.999 || !a.normale || (K && (K.fangt || K.robot || K.rand || K.auto)) || !flach(a.punkt, a.normale) || !motive.spruehe(motive.wahl, a.punkt, a.normale, spieler.gier)) { klang.leer(); anzeige.hinweis('Aim at a flat wall or the ground', 1.2); return; }
+    motive.zeige(false); eingabe.rad = null; stoss(0.45, 5200, 0.14, 'highpass', 0.7);
+  }
+
   // ---------- Radierer: ein Loch in die Welt (18:46). Geschosse vor ihm verschwinden dabei
   function radiere() {
     const R = CHALK.radierer; if (radUhr > 0) { klang.leer(); return; } wischt = R.zeit; bild.radiere(); klang.schwung(true); stoss(0.28, 1100, 0.3, 'bandpass', 0.5); for (let i = 0; i < 4; i++) stoss(0.06, 2600, 0.14, 'highpass', 0.7, { bei: i * 0.07 }); blick();
     const a = gefecht.abfrage(_o, _d, R.weit), g = a.art === 'robot' ? a.robot.g : null, n = a.normale; let L = null;
-    if (g && !(g.a.flug > 1)) L = schacht({ x: g.k.x, y: boden(g.k.x, g.k.y + 0.5, g.k.z), z: g.k.z }); else if (a.art === 'welt' && a.t < R.weit - 1e-3 && n && !(a.kasten && a.kasten.chalk)) L = n.y > 0.7 ? schacht(a.punkt) : Math.abs(n.y) < 0.5 ? bohre(raum, a.punkt, n, gefecht.extra, GRENZE) : null;
-    const zuDick = L && !L.boden && !sauber(raum, L, gefecht.extra);   // kein sauberes Loch: nichts passiert und es kostet keine Abklingzeit
-    if (!L || zuDick) { wischt = 0; klang.leer(); anzeige.hinweis(zuDick ? 'No way through here' : 'Aim at a wall, a car or the ground', 1.2); return; }
+    // überall (Justin, 31. Dezember): jede Fläche gibt ein Loch, Waagrechtes einen Schacht, alles andere einen Gang bis zur anderen Seite
+    if (g) L = schacht({ x: g.k.x, y: boden(g.k.x, g.k.y + 0.5, g.k.z), z: g.k.z }); else if (a.art === 'welt' && a.t < R.weit - 1e-3 && n) L = n.y > 0.7 ? schacht(a.punkt) : bohre(raum, a.punkt, Math.hypot(n.x, n.z) > 0.1 ? n : { x: -_d.x, z: -_d.z }, gefecht.extra, GRENZE);
+    if (!L) { wischt = 0; klang.leer(); anzeige.hinweis('Aim at a wall, a car or the ground', 1.2); return; }
     radUhr = R.abklingen; L.davor = { x: k.x, y: k.y, z: k.z }; for (const alt of [...loecher]) if (!!alt.boden === !!L.boden) alt.rest = Math.min(alt.rest, 0); loecher.push(L); if (!L.boden) raum.loecher.push(L); else L.drin = new Map(); bild.loch(L); ton('sine', 700, 160, 0.4, 0.2); schuss.funkenWurf(_p.set(L.x, L.boden ? L.y + 0.1 : L.y0 + 1.2, L.z), L.boden ? OBEN : _n.set(L.nx, 0.2, L.nz), 40, WEISS, 5);
-    if (!L.boden) anzeige.hinweis('Through the wall!', 1.2);
+    if (!L.boden && !L.zu) anzeige.hinweis('Through the wall!', 1.2);
   }
   // aus dem Loch hinaus, bevor es zugeht. Landet er dabei in einer Wand oder unter der Erde, steht er wieder dort, wo er radiert hat
   function raus(L) {
-    hinaus(L, k); k.y = Math.max(k.y, raum.grund(k.x, k.z));
+    hinaus(L, k); k.y = Math.max(k.y, L.y2 === undefined ? raum.grund(k.x, k.z) : 0);
     if (raum.innen(k.x, k.y + 0.6, k.z) || raum.innen(k.x, k.y + 1.6, k.z)) { Object.assign(k, L.davor); k.vy = 0; }
   }
   function lochSchritt(dt) {
@@ -342,15 +361,15 @@ export function baueChalk(c) {
   return {
     waffe, blatt, nass, felder, smileys, probe, get loecher() { return loecher; }, get weltzeit() { return malt && !(c.zuZweit && c.zuZweit()) ? CHALK.malen.zeit : 1; }, ansicht: bild, nahkampf: false, baue, platz, get malt() { return malt; }, get doodle() { return doodle; }, laden(x = 1) { voll = x; },
     neu(ganz) { raeume(); waffe.neu(); blatt.neu(); if (ganz) { probe.neu(); voll = 0; } summe = S().schadenSumme; radUhr = 0; held.schirm = null; schuss.tritt = 0; hole(); bild.zeige(true); },
-    aufraeumen(grund) { if (grund === 'pause') { kratzen(false); zischen(false); if (malt) beende(false); return; } raeume(); if (grund === 'wechsel') bild.zeige(false); },
+    aufraeumen(grund) { if (grund === 'pause') { kratzen(false); zischen(false); if (malt) beende(false); return; } motive.leeren(); eingabe.rad = null; raeume(); if (grund === 'wechsel') bild.zeige(false); },
     schritt(dt, darf) {
       radUhr = Math.max(0, radUhr - dt); spruch -= dt;
       if (eingabe.war('schau') && darf) bild.ansehen(); if (eingabe.war('nachladen') && darf) blatt.wechsle(); if (spaeter && blatt.wechsel <= 0) { const q = spaeter; spaeter = null; if (darf) baue(q.art, q.winkel, q.s); }
       for (const t of ['umschalt', 'ausweichen', 'nahkampf']) eingabe.war(t); const kraft = eingabe.war('kraft'), ulti = eingabe.war('super');
-      zeichnen(dt, darf); for (const t of ['waffe1', 'waffe2', 'waffeRad']) eingabe.war(t);
+      zeichnen(dt, darf); motivMenue(darf); for (const t of ['waffe1', 'waffe2', 'waffeRad']) eingabe.war(t);
       if (darf && kraft) radiere();
-      spieler.ruhig = !!(darf && !malt && eingabe.feuer) && !unten();   // nach unten gesprüht rennt er weiter (20:05)
-      for (const e of waffe.schritt(dt, { feuer: darf && eingabe.feuer && !malt })) spruehe();
+      const dose = darf && eingabe.feuer && !malt && !klick && !motive.offen; spieler.ruhig = dose && !unten();   // nach unten gesprüht rennt er weiter (20:05)
+      for (const e of waffe.schritt(dt, { feuer: dose })) spruehe();
       zischen(waffe.an); meisterwerk(dt, darf && ulti); blatt.schritt(dt); melde(); arbeite(dt); wische(dt); farbSchritt(dt); lochSchritt(dt); graffiti(dt); melde();
       for (const g of nass.schritt(dt)) { const y = g.k.y + g.a.h * 0.5, N = CHALK.nass.knall; farbknall(g.k.x, y, g.k.z, N.radius); gefecht.wucht(g.k.x, y, g.k.z, N.radius, N.schaden, 5, 1); stoss(0.25, 1200, 0.3, 'lowpass', 0.6); if (Math.random() < 0.15) sprich('Now that is a splash of colour.'); }
     },

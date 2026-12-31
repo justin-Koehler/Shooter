@@ -43,7 +43,7 @@ function atlasBild() {
   atlas = new THREE.CanvasTexture(c); atlas.colorSpace = THREE.SRGBColorSpace; atlas.anisotropy = 4; atlas.flipY = false; return atlas;
 }
 
-const KRITZEL_N = 22;
+const KRITZEL_N = 22, DEZENT = { deck: 0.6, gross: 0.8 };   // Chalks lebende Graffitis: blasser und kleiner (Justin, 31. Dezember)
 export class Kritzelbild {
   constructor(scene) {
     const g = new THREE.PlaneGeometry(1, 1), m = new THREE.MeshBasicMaterial({ map: atlasBild(), transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
@@ -59,6 +59,7 @@ export class Kritzelbild {
   // flach: liegt am Boden; roll: Drehung im Bild; spiegel: blickt nach links
   setze(motiv, x, y, z, a, b, h, { da = 1, deck = 1, flach = false, roll = 0, spiegel = false, tempo = 5, versatz = 0, kipp = 0 } = {}) {
     if (this.i >= KRITZEL_N || deck < 0.01) return; const i = this.i++, nr = MOTIV[motiv], v = Math.floor(this.t * tempo + versatz) % 2;
+    if (motiv !== 'streifen') { deck *= DEZENT.deck; b *= DEZENT.gross; h *= DEZENT.gross; }   // die hüpfenden Zebrastreifen bleiben, wie die Straße sie hat
     _q.setFromEuler(_e.set(flach ? -PI / 2 + kipp : kipp, a, roll, 'YXZ')); _m.compose(_p.set(x, y, z), _q, _s.set(spiegel ? -b : b, h, 1)); this.netz.setMatrixAt(i, _m); this.z.setXYZW(i, nr % SPALTEN, Math.floor(nr / SPALTEN) * 2 + v, da, deck);
   }
   ende() { const n = this.netz; n.count = this.i; n.visible = this.i > 0; if (this.i) { n.instanceMatrix.needsUpdate = true; this.z.needsUpdate = true; } }

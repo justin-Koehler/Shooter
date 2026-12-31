@@ -22,8 +22,14 @@ Offen aus Phase 2, mit Grund:
 - Höfe B2 (Kern, `brooklynhof*.js`), B3, A3: unverändert. Die kahlen Hausrückseiten sind Phase 5.
 - Dachrouten und Durchgänge durch Häuser: Phase 6.
 
+## Kartenrand (`quelle/stadt_rand.js`)
+Wo kein Haus den Rand schließt, steht ein Bauzaun; an den Straßenmündungen Sperren, Gitter, Schild und dahinter die Baustelle (drei Kräne). Die offenen Stellen stehen in `OFFEN`; wer Häuser am Rand versetzt, passt sie an (`tests/stadtrand.test.mjs` findet Löcher).
+
 ## Freizuhaltende Plätze (Justin 13:43/13:44)
 Noras Kiosk und Hinterhof (Orange Street, eigener Thread: x -159..-99, z -29..27 und Kreuzung x -105..-70, z -5..55), Daily Pulse (dreieckiges Haus, Grand Avenue), Wohnung Aydin (A1), Ballasts Wohnung (A1), HELIOS-Ausstellung (C1), AEGIS-Außenposten (B2), Schule (A3), Werkstatt und Umspannwerk (B3), Transit-Depot (C3). HELIOS Tower, AEGIS-Hauptquartier und Metro 9 außerhalb; Labor unterirdisch.
+
+## 9th Precinct (31.12.)
+Haus x 11..33, z -67..-51, Hof x 11..45, z -81..-67, Garagentrakt x 45..55, Ausfahrt zur Water Street x 33..41. Dafür weichen in der großen Karte die Kulissenhäuser o1, o2 und k4. Startpunkte für die Fahndung (Garagentore, Rolltor, Drohnenplattformen, Funkmast): `REVIER` in `quelle/stadt_revier.js`. Polizei oder AEGIS folgt dem Riss (`rissDa`).
 
 ## Archiv `archiv/grosse-stadt`
 | Datei dort | Inhalt | Für | Aufwerten |

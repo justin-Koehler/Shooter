@@ -6,6 +6,8 @@ import { Form, F, lcg } from './brooklynform.js';
 import { bilderNetz } from './brooklynbilder.js';   // before the modules whose pictures it collects
 import { baueGeschichten, baueAnomalien, baueSchwebendes } from './brooklyngeschichte.js';
 import { baueFuelle } from './brooklynplatz.js';
+import { WAGEN as REVIER_WAGEN } from './stadt_revier.js';
+import { richteRevierEin } from './stadt_revier_leute.js';
 import { SEDAN, planeBrooklyn, lage, mitte, biege, QUERGASSE, HAEUSER, BAEUME, DINGE_B, AUTOS_B, STRASSE_B, STATION, DEPOT, BORD, LAMPEN, KUGELN } from './brooklynplan.js';
 import { baueHaus } from './brooklynhaus.js';
 import { EIGENE } from './bruchplan.js';
@@ -80,7 +82,7 @@ function grund() {
 }
 
 // painted contact shadows: a soft dark-violet skirt round everything that stands on the ground, taken from the collision boxes
-export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge = null } = {}) {
+export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge = null, leute = null } = {}) {
   const ferne = new Ferne(), P = planeBrooklyn(), welt = new THREE.Group(), zellen = new Map(), schilder = [], bilder = [], glas = new Form(), gruen = new Laub(), ls = laubStoff(laubBild()); welt.name = 'brooklyn'; scene.add(welt);
   const zelle = (x, z) => { const k = Math.floor(x / ZELLE) + ',' + Math.floor(z / ZELLE); let f = zellen.get(k); if (!f) zellen.set(k, f = new Form()); return f; };
   for (const h of HAEUSER) {
@@ -97,15 +99,19 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
   const stadt = KARTE.gross ? new Stadt(welt, { stoff, schilder, baeume: [2, 3].map((i) => ({ nah: baum(i), fern: baum(i, true) })), laub: ls }) : null; ferne.stadt = stadt;
   // everything parked: the block's own cars (the limousine on the left is cut open by an anomaly and stays there), then those of the big city
   const park = ferne.park = new Parkplatz(welt, [...AUTOS_B.filter(([t]) => SEDAN[t]).map(([t, x, z, a]) => ({ typ: { taxi: z > 30 ? 'taxi_offen' : 'taxi', limo: 'limousine', polizei: 'polizei_offen', gelaende: 'kombi' }[t], x, z, a, farbe: t === 'limo' ? '#a8352b' : SEDAN[t] })),
-    ...(stadt ? stadt.plan.dinge.filter((d) => d.art.startsWith('auto')).map((d) => ({ x: d.x, z: d.z, a: d.a, ...wagenFuer(viertelBei(d.x, d.z), d.x, d.z) })) : [])]);
+    ...(stadt ? stadt.plan.dinge.filter((d) => d.art.startsWith('auto')).map((d) => ({ x: d.x, z: d.z, a: d.a, ...wagenFuer(viertelBei(d.x, d.z), d.x, d.z) })) : []),
+    ...(stadt ? [false, true].flatMap((revier) => REVIER_WAGEN.map(([x, z, a]) => ({ typ: revier ? 'aegis' : 'polizei', x, z, a, revier }))) : [])]);
+  // the 9th Precinct goes with the rift: police before it, AEGIS after (?revier=polizei|aegis holds one of the two for a look)
+  const revier = stadt ? richteRevierEin(welt, park, leute) : null, haelt = typeof location !== 'undefined' && new URLSearchParams(location.search).get('revier');
+  if (haelt) revier?.(haelt === 'aegis');
   welt.add(bewegt.netz(), dunst.netz());
-  baueBodenfeld(P.kaesten); welt.add(grund(), kontakt(P.kaesten), schilderNetz(schilder), bilderNetz(bilder), kulisse(KARTE.gross), ...(KARTE.gross ? [] : ferndaecher().map((m) => ferne.nimm(m))));
+  const ufer = kulisse(KARTE.gross); baueBodenfeld(P.kaesten); welt.add(grund(), kontakt(P.kaesten), schilderNetz(schilder), bilderNetz(bilder), ufer, ...(KARTE.gross ? [] : ferndaecher().map((m) => ferne.nimm(m))));
   { const g = new THREE.Mesh(glas.geometrie(), new THREE.MeshStandardMaterial({ color: '#bcd6dc', roughness: 0.05, metalness: 0.6, transparent: true, opacity: 0.2, depthWrite: false })); g.name = 'b_glas'; welt.add(g); }
   { const w = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400).rotateX(-Math.PI / 2).translate(1257.4, -2.6, -300), flussStoff(P.kaesten)), n = new THREE.Mesh(new THREE.PlaneGeometry(1600, 900).rotateX(-Math.PI / 2).translate(-300, -2.65, -720), w.material); if (KARTE.gross) n.position.z = -160; w.receiveShadow = n.receiveShadow = true; w.name = 'b_wasser'; n.name = 'b_wasser2'; welt.add(w, n); const q = new THREE.Mesh(new THREE.PlaneGeometry(520, 3).translate(0, -1.4, 0).rotateY(Math.PI / 2).translate(57.4, 0, 0), new THREE.MeshStandardMaterial({ color: '#8f887a', roughness: 0.9 })); q.name = 'b_kai'; welt.add(q); }
   const baender = sonnenbaender(); welt.add(baender);
   // trees
   { const g = new THREE.Mesh(gruen.geometrie(), ls); g.name = 'b_buesche'; g.castShadow = g.receiveShadow = true; welt.add(g); }
-  { const r = lcg(3), sorten = [baum(1), baum(2), baum(3)], orte = [...BAEUME, [-8.6, 82], [-20, -80], [30, -74], [48, -78]];
+  { const r = lcg(3), sorten = [baum(1), baum(2), baum(3)], orte = [...BAEUME, [-8.6, 82], [-20, -80], ...(KARTE.gross ? [] : [[30, -74]]), [48, -78]];
     sorten.forEach((nah, i) => { const M4 = orte.filter((_, n) => n % 3 === i).map(([x, z]) => { const s = 0.98 + ((x * 7 + z * 13) % 5 + 5) % 5 * 0.05; return new THREE.Matrix4().compose(new THREE.Vector3(x, BORD, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.round(x * 3 + z) * Math.PI / 2), new THREE.Vector3(s, s, s)); });
       const macht = (g, weit) => g.map((q, k) => { const im = new THREE.InstancedMesh(q, k ? ls : stoff, M4.length); im.name = 'b_baum_' + (k ? 'laub' : 'stamm') + i + weit; M4.forEach((m, j) => im.setMatrixAt(j, m)); im.computeBoundingSphere(); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; welt.add(im); return im; }); ferne.baeume(M4, macht(nah, ''), macht(baum(i + 1, true), '_fern')); });
     // fallen leaves: thin at the trees, thicker along the kerb
@@ -135,6 +141,6 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
   const parken = AUTOS_B.filter(([typ]) => !SEDAN[typ]).map(([typ, x, z, ry]) => ({ typ, x, z, ry, farbe: linear(lack[typ]), laengs: Math.abs(Math.cos(ry)) > 0.5 }));
   return { welt, bilder, koll: P.kaesten, spuren: [], parken, dampf: [], karte: null, lichter, detail: { bloecke: [], anzahl: 0 }, detailSchritt: () => {}, AUTOFARBEN: ['#8f2f2a'], LIEFERFARBEN: ['#e9e2d0'], graubox: P, innen: P.innen, zug, stufe(v) {   // the rift's grip on the city; the lamps begin to falter
       STUFE.value = v; const L = M.lampe.color; if (this._l === undefined || Math.abs(L.r - this._l) > 1e-6) this._f = L.clone(); const t = this._t || 0, w = Math.max(0, v - 0.6) * 0.5, n = Math.sin(t * 1.7) * Math.sin(t * 5.3 + 1) * Math.sin(t * 13.1);
-      L.copy(this._f).multiplyScalar(n > 0.45 - w * 0.4 ? 1 - Math.min(0.85, w * 2) : 1); this._l = L.r; }, rissDa(da) { if (zug.visible !== da) for (const o of [zug, schwebt, anomalien]) o.visible = da; }, fest, ferne, boden: new Bodenschatten(scene),
+      L.copy(this._f).multiplyScalar(n > 0.45 - w * 0.4 ? 1 - Math.min(0.85, w * 2) : 1); this._l = L.r; }, rissDa(da) { if (!haelt) revier?.(da); if (zug.visible !== da) { for (const o of [zug, schwebt, anomalien, ufer.userData.riss]) o.visible = da; ufer.userData.heil.visible = !da; } }, fest, ferne, boden: new Bodenschatten(scene),
     schritt(dt, t) { this._t = t; baender.userData.schritt(t); schwebt.position.y = Math.sin(t * 0.25) * 1.2; zug.position.y = Math.sin(t * 0.21) * 0.25; zug.userData.licht.visible = Math.sin(t * 1.3) + Math.sin(t * 7.1) * 0.6 > -0.5; zeichen.userData.schritt(dt, t); anomalien.children.forEach((m, i) => { if (m.name === 'b_anomalie') { m.position.y = m.userData.y ??= m.position.y; m.position.y += 0.12 + Math.sin(t * 0.7 + i * 2) * 0.12; m.rotation.y = Math.sin(t * 0.31 + i) * 0.05; } }); taxiSteht(anomalien.children[0], STUFE.value); } };
 }

@@ -26,7 +26,7 @@ f.dazu(k([(0,-2.9,-5.8),(2,-2.6,-6.2),(3,-1.7,-7.4),(0,-2.9,-8),(1.6,-2.5,-8.8),
 f.dazu(k([(0,-3.15,-6.7),(1.1,-3.0,-6.7),(2.7,-2.1,-6.7),(0,-2.85,-6.3),(0,-2.3,-7.2),(2.4,-1.9,-6.6)], .14, True), .3)
 f.dazu(k([(0,-3.1,-7.6),(1.3,-2.9,-7.5),(2.4,-2.2,-7.0),(0,-2.7,-8.2),(0,-2.2,-7.2)], .2, True), .3)
 zm = -7.18 + .085 * X ** 2
-f.weg(np.maximum(np.abs(Z - zm) - .08, np.maximum(X - 2.7, Y + 1.5)), .05)
+f.weg(np.maximum(np.abs(Z - zm) - .08, np.maximum(X - 2.7, Y + 2.4)), .05)
 V, T = f.netz(); m = Malen(V, T, saat=41); S = m.S; x, y, z = S.T
 haut(m, ('b9846a', 'c39176', 'b86a5a', 'ae6655', '8d5c57', 'ad6c5a'), lippen='975052', augen=(2.9,-.3), nase=(-4.2,-4.2), mund=-7.18)
 falte = lambda P, br=.09, d=.6: m.linie(P, br, '7c4a3e', d)
@@ -36,7 +36,7 @@ falte([(1.7,-3.1,-4.0),(3.0,-2.8,-5.6),(3.3,-2.4,-7.0),(3.0,-2.2,-8.2)], .13, .7
 for u in (.4, 1.0): falte([(u,-3.1,-6.0),(u*1.15,-3.2,-6.6)], .05, .45)
 lidkanten(m, AC, AR, .42, .50, schraeg=-.12, oben=('4a2620', .11, .85))
 TOENE = ('a9a5a2', '6f6a68', 'cbc7c2', 'efece6'); teile = {'haut': (V, m.T, m.C, 'haut')}
-teile['braue'] = (*masse(m, S[:, [0, 2]], [(1.0,1.9),(1.6,2.5),(3.0,3.0),(4.4,2.5),(5.3,1.4),(4.2,2.0),(2.8,2.3),(1.5,1.9)], .22, (y < .5) & (z > .6) & (z < 4.4), (.95,.2), '8a8582', 'c9c5c0', rund=.3, zahn=.18), 'braue')
+teile['braue'] = (*masse(m, S[:, [0, 2]], [(1.0,1.9),(1.6,2.5),(3.0,3.0),(4.4,2.5),(5.3,1.4),(4.2,2.0),(2.8,2.3),(1.5,1.9)], 0.13, (y < .5) & (z > .6) & (z < 4.4), (.95,.2), '8a8582', 'c9c5c0', rund=.3, zahn=.18), 'braue')
 for s in (1, -1):
     teile['auge%d' % s] = (*auge(AC, AR, s, iris=('4b3624', '93704a', '20130a'), blick=(0, 0), weiss='ddcbbd'), 'auge')
     teile['ohrring%d' % s] = (*rohr([(s*(6.9+.3*np.sin(a)), 3.4+.45*np.sin(a), -4.6-.6*np.cos(a)) for a in np.linspace(0, 2*np.pi, 20)], .2, 'cfa24a'), 'auge')
@@ -54,4 +54,5 @@ for j in range(9):                                                              
 teile['kragen'] = (*stoff(ring(24, kragen(5.4, -12.6, 2.2, 1.6), 30), .7, 1, '5e3552', '7d4c70', '3c2035'), 'stoff')
 teile['jacke'] = (*stoff(ring(60, rumpf(5.6, 11, -13.6)), .6, 2, '6b3d5e', '8a5a7b', '45243d'), 'stoff')
 teile['bluse'] = (*stoff(ring(20, rumpf(5.0, 9, -13.2)), .3, 3, 'd8cdb6', 'efe7d4', 'a2957d'), 'stoff')
+teile = formen('aydin', teile)
 bilder(teile, o, 'FRAU AYDIN: bemalt', 'grau' in sys.argv)
