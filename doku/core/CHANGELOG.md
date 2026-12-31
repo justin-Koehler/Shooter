@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Bewohner: Kleidung, Blinzeln, weiche Bewegungen** (Grafik-Umbau Phase 3, zweiter Schritt, 31.12.): rundere Schultern, Stoff staut sich an Ellbogen und Schuhen, Gürtel, gemaltes Licht und Abnutzung auf dem Stoff; Bewohner blinzeln, gehen an und bremsen, wechseln die Haltung ohne Sprung.
 - **Meridian Bank innen neu** (Justin, 31.12.): eigenes Licht (Sonne durch die hohen Fenster, Kronleuchter, kalter Tresor, nachts blaue Fenster), Steinwände, geäderter Marmor, grüne Kassettendecke, offenes Galeriegeländer, Fahnen, Plakate, Standuhr, Tresor des Gründers, Werkzeug auf den Schaltern, Karteischränke, offenes Schließfach.
 - **The Basement** (Justin, 31.12.): Kellerwohnung für 1.200 ₵ unter der Hochbahn, vor dem Kauf frei zu besichtigen, dauerhafter Besitz; Fenster auf Gehweghöhe, Fernseher, Kühlschrank, Sofa, Schrank, Werkbank, Spuren der Helden.
 - **Straßenereignisse** (Justin, 31.12.): beim Herumlaufen liegt eine verlorene Brieftasche, ein Getränkeautomat ist kaputt, jemand ist gestürzt oder ein Taschendieb rennt los; 20–150 ₵, ohne Menü und Kartenmarke.
