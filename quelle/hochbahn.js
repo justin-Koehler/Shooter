@@ -92,6 +92,13 @@ export class Hochbahn {
       if (z.halt === h && z.zustand === 'offen') return 0; const s = h.s + KOPF; let t = g.zeit(s) - g.zeit(z.s); if (t < 0 || (z.zustand !== 'fahrt' && z.halt === h)) t += g.runde; let haelt = 0; for (const o of g.halte) if (o !== h && g._mod(o.s + KOPF - z.s) > 0.5 && g._mod(o.s + KOPF - z.s) < g._mod(s - z.s)) haelt++; t += haelt * (HALTEN + 2.4); if (z.zustand === 'fahrt') t += Math.max(0, (g.V[Math.floor(z.s / g.h) % g.n] - z.v) / AN * 0.5); else t += Math.max(0, HALTEN - z.uhr) + 2; if (t < best) best = t;
     } return best;
   }
+  // the open doors at a stop, for the residents: { x, z, y, ein(), aus() } — ein fills a place in the car, aus empties one
+  offeneTueren(name) {
+    const L = []; if (!this.dienst) return L; for (const z of this.zuege) if (z.zustand === 'offen' && z.halt && z.halt.name === name) for (const w of z.wagen) for (let j = 0; j < 3; j++) if (w.auf[j]) {
+      const v = w.dreh ? -1.6 : 1.6, c = Math.cos(w.a), s = Math.sin(w.a), P = w.plaetze, frei = (voll) => P.findIndex((p) => !p === !voll);
+      L.push({ x: w.x + TUEREN[j] * c - v * s, z: w.z + TUEREN[j] * s + v * c, y: Y + BAHN.boden, ein: () => { const i = frei(false); if (i >= 0) P[i] = 1 + Math.floor(this.r() * 1e6); }, aus: () => { const i = frei(true); if (i >= 0) P[i] = 0; } });
+    } return L;
+  }
   ort(name) { return this.orte.find((h) => h.name === name) || null; }
   // run the timetable ahead until a train is about to arrive there (only while nobody can see it)
   vorspulen(name, richtung, rest = 7) { for (let i = 0; i < 5000 && this.wartet(name, richtung) > rest; i++) this.schritt(0.1, null); }

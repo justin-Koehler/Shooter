@@ -1,5 +1,8 @@
-// The residents (Justin, 30 Dec): few, spread over Station 9, Fulton Avenue, Grand Avenue and the shore. Each one has something to do and a round of places, they look up
-// when a hero comes, run from fire and duck, and come back when it is quiet. Rules here (Leben), figures in Volk (leute.glb).
+// The residents (Justin, 30 and 31 Dec: like in GTA). A few have a fixed place (vendor, busker, the old man on his bench), the others
+// walk the streets with a goal (volk_wege.js): most of them to the hotspots. They use benches, shops, the subway and Line A, stop for a
+// chat, wait at the kerb, jump out of the way of cars and heroes, run from fire and duck, and come back when it is quiet.
+// Rules here (Leben), figures in Volk (leute.glb, one instanced mesh per body part and look).
+import * as THREE from 'three';
 import { zufall } from './zufall.js';
 import { TREFF } from './treffpunkte.js';
 import { BORD } from './brooklynplan.js';
@@ -7,12 +10,17 @@ import { ave, W_AVE } from './stadt_grandavenue.js';
 import { UFERBAENKE } from './stadt_ufer.js';
 import { hoeheBei } from './stadtplan.js';
 import { figurNetz } from './leute.js';
+import { ziele, route, naechster, TREPPE_HOCH, EINGANG } from './volk_wege.js';
 
-export const VOLK = { tempo: 1.15, rennen: 3.6, schau: 3.5, schreck: 26, gegner: 14, ruhe: 7, sicht: { hoch: 45, mittel: 28, niedrig: 22, kartoffel: 16 } };
+export const VOLK = { tempo: 1.15, rennen: 3.6, schau: 3.5, schreck: 26, gegner: 14, ruhe: 7, sicht: { hoch: 60, mittel: 42, niedrig: 34, kartoffel: 24 } };
 // whose words fit whose face (leute.glb variants: 3 the old woman, 5 the old man with the cap)
 const GESICHT = { fuettern: 3, sitzen: 5, musik: 4, kaffee: 1, telefon: 0 };
-export const ANZAHL = { hoch: 16, mittel: 9, niedrig: 5, kartoffel: 3 };
-const EINGANG = [29.3, 27.4];                      // the subway stairs: commuters go down and come up again
+export const ANZAHL = { hoch: 52, mittel: 38, niedrig: 28, kartoffel: 18 };   // by day; how many of them have a fixed place:
+export const FEST = { hoch: 16, mittel: 10, niedrig: 6, kartoffel: 3 };
+const AUSSEHEN = { hoch: 12, mittel: 8, niedrig: 5, kartoffel: 4 };   // faces and coats: each one costs its own draw calls
+// share of the walkers who are out at this time of day
+export const ANTEIL = { abend: 0.8, nacht: 0.25, dunkel: 0.25, stromlos: 0.25 };
+const TEMPO = [0.85, 1.1, 1.2, 1.3, 1.15, 1.4, 1.5, 1.35, 1.8, 2.8];   // old, strolling, walking, in a hurry, jogging
 const FARBEN = [0x8a5a3a, 0x4a6a8a, 0x7a3a4a, 0x5a7a4a, 0x6a5a8a, 0x8a7a3a, 0x3f7d7a, 0xb0653f];
 // rounds on foot [x, z]: Grand Avenue, the shore promenade, Fulton Avenue south and north
 const aufGA = (u, e) => ave(u, -e);                                   // e metres in front of the houses
@@ -57,13 +65,50 @@ export const SAETZE = {
 };
 
 export class Leben {
-  // frei(x1, z1, x2, z2): is the way clear
-  constructor(n, frei = () => true, r = zufall(31)) {
-    this.frei = frei; this.r = r; this.uhr = 0; this.gemerkt = {};
-    this.v = rollen().slice(0, n).map((q, i) => {
+  // frei(x1, z1, x2, z2): is the way clear; wege: baueWege() of volk_wege.js (without it only those with a fixed place)
+  constructor(n, frei = () => true, r = zufall(31), wege = null, fest = n) {
+    this.frei = frei; this.r = r; this.uhr = 0; this.gemerkt = {}; this.W = wege; this.treffUhr = 0;
+    this.autos = []; this.tueren = () => []; this.notruf = null;   // set by unterwegs.js: the traffic, open train doors, a call to the police
+    this.ruf = 0;                                                  // the hero's name in town: -1 feared … 1 loved (for the reputation system)
+    this.v = rollen().slice(0, wege ? Math.min(fest, n) : n).map((q, i) => {
       const a = q.weg ? { x: q.weg[i % q.weg.length][0], z: q.weg[i % q.weg.length][1], w: 0 } : q.orte[0];
       return { nr: i, rolle: q, x: a.x, z: a.z, w: a.w, az: q.weg ? 'geht' : q.tut, t: 4 + r() * 20, i: i % (q.weg ? q.weg.length : 1), hin: 1, angst: 0, weg: false, sw: 0 };
     });
+    if (!wege) return;
+    this.ziele = ziele(); this.stiege = naechster(wege, TREPPE_HOCH[0][0], TREPPE_HOCH[0][1]);
+    for (let i = this.v.length; i < n; i++) this.v.push(this._ankommt(i));
+  }
+  // a walker who is already somewhere when the game starts: at a goal, or on the way to one
+  _ankommt(nr) {
+    const v = { nr, unterwegs: true, rolle: { tut: 'bummeln' }, x: 0, z: 0, w: 0, az: 'geht', t: 0, angst: 0, weg: false, sw: 0, ziel: null, route: [], cool: this.r() * 20, tempo: TEMPO[nr % TEMPO.length] };
+    const z = this._waehle(v), drin = z.tut === 'laden' || z.tut === 'ubahn';
+    if (!drin && this.r() < 0.55) { this._belege(v, z); v.x = z.x; v.z = z.z; this._da(v); v.t *= this.r(); return v; }
+    const K = this.W.K, frei = this.W.dabei; let a; do a = Math.floor(this.r() * K.length); while (!frei[a]);
+    v.x = K[a][0]; v.z = K[a][1]; this._los(v, z); return v;
+  }
+  // a goal that nobody else has: the hotspots draw most, near ones more than far ones
+  _waehle(v) {
+    const Z = this.ziele, g = Z.map((z) => (z === v.ziel || (z.wer && z.wer !== v && !z.offen) ? 0 : v.nr % TEMPO.length === 9 && z.ort !== 'ufer' ? 0 : z.g / (1 + Math.hypot(z.x - v.x, z.z - v.z) / (v.ziel ? 45 : 1e4))));
+    let s = this.r() * g.reduce((a, b) => a + b, 0); for (let i = 0; i < Z.length; i++) if ((s -= g[i]) <= 0 && g[i]) return Z[i]; return Z[g.findIndex((x) => x > 0)];
+  }
+  _belege(v, z) { if (v.ziel && v.ziel.wer === v) v.ziel.wer = null; v.ziel = z; z.wer = v; }
+  // plan the way to a goal: down the stairs if up there, along the pavements, then the last steps
+  _los(v, z) {
+    this._belege(v, z); const W = this.W, L = [];
+    let ab = null; if (v.y !== undefined) { for (let i = TREPPE_HOCH.length - 1; i >= 0; i--) { const [x, zz, y] = TREPPE_HOCH[i]; L.push({ x, z: zz, y }); } ab = this.stiege; }
+    const a = ab ?? naechster(W, v.x, v.z), b = z.hoch ? this.stiege : naechster(W, z.x, z.z);
+    if (ab === null) L.push({ x: W.K[a][0], z: W.K[a][1] });
+    L.push(...route(W, a, b));
+    if (z.hoch) { for (const [x, zz, y] of TREPPE_HOCH) L.push({ x, z: zz, y }); L.push({ x: z.x, z: z.z, y: z.y }); }
+    else L.push(z.tut === 'sitzen' ? { x: z.x + Math.sin(z.w) * 0.8, z: z.z + Math.cos(z.w) * 0.8 } : { x: z.x, z: z.z });
+    v.route = L; v.az = 'geht'; v.wartet = 0; v.steck = 0;
+  }
+  // arrived: do what one came for
+  _da(v) {
+    const z = v.ziel, [a, b] = z.dauer; v.route = []; v.az = z.tut; v.t = a + this.r() * (b - a); v.w = z.w;
+    if (z.hoch) { v.y = z.y; v.az = 'bahnsteig'; v.t = 90; } else v.y = undefined;
+    if (z.tut === 'sitzen') { v.x = z.x; v.z = z.z; }
+    if (z.tut === 'laden' || z.tut === 'ubahn') v.weg = true;
   }
   // art 'explosion' | 'kampf' | 'gegner' | 'landung' | 'besiegt'
   melde(art, o) {
@@ -71,7 +116,7 @@ export class Leben {
     for (const v of this.v) {
       const d = Math.hypot(v.x - o.x, v.z - o.z); if (d > weit || v.weg) continue;
       if (art === 'landung') { v.schaut = 1.5; v.blick = Math.atan2(o.x - v.x, o.z - v.z); continue; }
-      if (v.angst <= 0) { v.az = 'flieht'; v.lauf = 1.2 + this.r() * 1.6; }
+      if (v.angst <= 0) { v.az = 'flieht'; v.lauf = 1.2 + this.r() * 1.6; v.gerufen = false; }
       v.angst = VOLK.ruhe + this.r() * 3; v.von = [o.x, o.z];
     }
   }
@@ -82,16 +127,25 @@ export class Leben {
     const art = v.angst > 0 ? 'angst' : bekannt && (v.sprach || 0) % 3 === 2 ? 'bekannt' : SAETZE[v.rolle.tut] ? v.rolle.tut : 'bummeln', L = SAETZE[art];
     v.sprach = (v.sprach || 0) + 1; v.schaut = 3; v.blick = Math.atan2(k.x - v.x, k.z - v.z); return L[(v.sprach - 1 + v.nr) % L.length];
   }
-  // fewer are out after dark
-  nacht(an) { for (const v of this.v) v.fort = an && v.nr % 3 !== 0 && v.rolle.tut !== 'musik'; }
+  // fewer are out after dark: true, false or the share of the walkers who are out
+  nacht(an) { const teil = typeof an === 'number' ? an : an ? ANTEIL.nacht : 1; for (const v of this.v) v.fort = v.unterwegs ? (v.nr * 0.618) % 1 >= teil : teil < 0.5 && v.nr % 3 !== 0 && v.rolle.tut !== 'musik'; }
+  // somebody is on the road there (the cars brake)
+  aufStrasse(x, z, r) { return this.v.some((v) => v.strasse && !v.weg && !v.fort && Math.hypot(v.x - x, v.z - z) < r + 0.3); }
   nah(x, z, r) { return this.v.some((v) => !v.weg && Math.hypot(v.x - x, v.z - z) < r); }
   // held: { x, z } or null
   schritt(dt, held) {
-    this.uhr += dt;
+    this.uhr += dt; const h = this.held, eile = held && h && dt > 0 ? Math.hypot(held.x - h.x, held.z - h.z) / dt : 0; this.held = held && { x: held.x, z: held.z };
+    if (this.W && (this.treffUhr -= dt) <= 0) { this.treffUhr = 0.4; this._treffen(); }
     for (const v of this.v) {
       v.sw *= Math.max(0, 1 - 8 * dt);
-      if (v.angst > 0) { this.flucht(v, dt); continue; }
+      if (v.fort) continue;
+      v.strasse = !!this.W && !v.weg && v.y === undefined && this.W.strasse(v.x, v.z);
+      if (held && !v.weg) this._held(v, held, eile);
+      if (v.angst > 0) { if (v.y !== undefined) { v.angst -= dt; v.az = 'duckt'; if (v.angst <= 0) v.az = 'zurueck'; } else this.flucht(v, dt); this._notruf(v); continue; }
+      if (v.sprung > 0) { this._spring(v, dt); continue; }
+      if (v.strasse) this._autos(v);
       v.t -= dt;
+      if (v.unterwegs) { this._unterwegs(v, dt, held); continue; }
       if (v.weg) { if (v.t <= 0) { v.weg = false; v.x = EINGANG[0]; v.z = EINGANG[1]; v.az = 'zurueck'; } continue; }
       const nah = held && Math.hypot(held.x - v.x, held.z - v.z) < VOLK.schau;
       if (v.schaut > 0 || nah) { v.schaut = (v.schaut || 0) - dt; if (v.az !== 'sitzen') this._dreh(v, nah ? Math.atan2(held.x - v.x, held.z - v.z) : v.blick, dt); v.gruss = nah; continue; }
@@ -112,6 +166,66 @@ export class Leben {
         if (Math.hypot(o.x - v.x, o.z - v.z) > 0.2) { v.az = 'geht'; this._geh(v, o.x, o.z, VOLK.tempo, dt); }
         else { v.az = q.tut; this._dreh(v, o.w, dt); }
       }
+    }
+  }
+  _unterwegs(v, dt, held) {
+    if (v.weg) {
+      if (v.t > 0) return;
+      if (v.zug) { const T = this.tueren(); if (T.length) { const d = T[v.nr % T.length]; v.x = d.x; v.z = d.z; v.y = d.y; d.aus?.(); } else if (v.t > -40) return; else { v.x = TREPPE_HOCH[0][0]; v.z = TREPPE_HOCH[0][1]; v.y = undefined; } v.zug = false; }
+      v.weg = false; this._los(v, this._waehle(v)); return;
+    }
+    if (v.az === 'ruft') { if (v.t > 0) return; v.az = 'zurueck'; }
+    // back after the danger
+    if (v.az === 'zurueck' || v.az === 'flieht' || v.az === 'duckt') { if (v.y === undefined) this._los(v, v.ziel); else v.az = v.route.length ? 'geht' : 'bahnsteig'; return; }
+    if (v.az === 'plaudert') { if (v.t > 0) return; v.az = 'geht'; v.gruss = false; }
+    const nah = held && v.az !== 'geht' && v.az !== 'sitzen' && Math.hypot(held.x - v.x, held.z - v.z) < VOLK.schau;
+    if (v.schaut > 0 || nah) { v.schaut = (v.schaut || 0) - dt; if (v.az !== 'sitzen' && v.az !== 'geht') { this._dreh(v, nah ? Math.atan2(held.x - v.x, held.z - v.z) : v.blick, dt); return; } }
+    if (v.az === 'bahnsteig') {
+      const d = this.tueren().find((d) => Math.hypot(d.x - v.x, d.z - v.z) < 12);
+      if (d) { v.route = [{ x: d.x, z: d.z, y: d.y, tuer: d }]; v.az = 'geht'; } else if (v.t <= 0) this._los(v, this._waehle(v)); else this._dreh(v, v.ziel.w, dt); return;
+    }
+    if (!v.route.length) { if (v.t <= 0) this._los(v, this._waehle(v)); else this._dreh(v, v.ziel.w, dt); return; }
+    const p = v.route[0], d = Math.hypot(p.x - v.x, p.z - v.z);
+    if (d < 0.3) {
+      v.route.shift(); v.steck = 0; v.drueber = false; if (p.y !== undefined) v.y = p.y > 1 ? p.y : undefined;
+      if (p.tuer) { if (this.tueren().some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 1)) { p.tuer.ein?.(); v.weg = true; v.zug = true; v.t = 25 + this.r() * 50; } else { v.az = 'bahnsteig'; v.route = []; } return; }
+      if (!v.route.length) this._da(v); return;
+    }
+    // at the kerb: look first
+    if (p.quer && !v.drueber) { if (v.wartet < 6 && this._kommt((v.x + p.x) / 2, (v.z + p.z) / 2)) { v.wartet += dt; v.az = 'wartet'; this._dreh(v, Math.atan2(p.x - v.x, p.z - v.z), dt); return; } v.drueber = true; v.wartet = 0; }
+    v.az = 'geht'; const s = v.tempo * (p.quer ? 1.25 : 1);
+    if (p.y !== undefined) { const t = Math.min(d, s * dt); v.y = (v.y ?? this.boden(v.x, v.z)) + (p.y - (v.y ?? this.boden(v.x, v.z))) * t / d; this._direkt(v, p, t, dt); return; }
+    // round small things in the way; whoever is stuck for good slips past
+    if (v.steck > 1.2 || (this._geh(v, p.x, p.z, s, dt) && d >= 0.3)) { v.steck += dt; this._direkt(v, p, Math.min(d, s * dt), dt); if (v.steck > 2.4) v.steck = 0; }
+  }
+  _direkt(v, p, t, dt) { const d = Math.hypot(p.x - v.x, p.z - v.z) || 1; v.x += (p.x - v.x) / d * t; v.z += (p.z - v.z) / d * t; this._dreh(v, Math.atan2(p.x - v.x, p.z - v.z), dt * 2); v.sw = 1; }
+  boden() { return 0.14; }
+  // is a car about to come past this spot
+  _kommt(x, z) { return this.autos.some((w) => { const dx = x - w.x, dz = z - w.z; return w.v > 2 && Math.hypot(dx, dz) < 13 && dx * Math.cos(w.k.a) + dz * Math.sin(w.k.a) > -2; }); }
+  // a car coming fast at somebody on the road: jump aside
+  _autos(v) {
+    for (const w of this.autos) { if (w.v < 3.5) continue; const dx = v.x - w.x, dz = v.z - w.z, c = Math.cos(w.k.a), s = Math.sin(w.k.a), vor = dx * c + dz * s, quer = dz * c - dx * s;
+      if (vor > 0 && vor < w.v * 0.7 + 2.5 && Math.abs(quer) < 1.5) { const seite = quer < 0 ? -1 : 1; this._weiche(v, -s * seite, c * seite); return; } }
+  }
+  _weiche(v, dx, dz) { v.sprung = 0.45; v.sx = dx; v.sz = dz; v.schaut = 1.2; v.blick = Math.atan2(-dx, -dz); if (v.az === 'sitzen') v.sprung = 0; }
+  _spring(v, dt) { v.sprung -= dt; const x = v.x + v.sx * 3.4 * dt, z = v.z + v.sz * 3.4 * dt; if (v.y !== undefined || this.frei(v.x, v.z, x + v.sx * 0.3, z + v.sz * 0.3)) { v.x = x; v.z = z; } this._dreh(v, v.blick, dt); v.sw = 1; }
+  // nobody walks through the hero; one who storms past makes them jump; a feared hero is avoided
+  _held(v, held, eile) {
+    const dx = v.x - held.x, dz = v.z - held.z, d = Math.hypot(dx, dz); if (d > 7) return;
+    if (this.ruf < -0.4 && d < 5 && v.angst <= 0 && v.y === undefined) { v.angst = 3; v.lauf = 1.5; v.az = 'flieht'; v.von = [held.x, held.z]; return; }
+    if (this.ruf > 0.4) v.gruss = true;
+    if (v.az === 'sitzen' || v.y !== undefined) return;
+    if (eile > 5 && eile < 40 && d < 2.2 && !(v.sprung > 0)) return this._weiche(v, dx / (d || 1), dz / (d || 1));
+    if (d < 0.7 && d > 0.01) { const x = held.x + dx / d * 0.7, z = held.z + dz / d * 0.7; if (this.frei(v.x, v.z, x, z)) { v.x = x; v.z = z; } }
+  }
+  // some of those who were just running call the police
+  _notruf(v) { if (v.az === 'zurueck' && v.unterwegs && v.nr % 4 === 1 && !v.gerufen) { v.gerufen = true; v.az = 'ruft'; v.t = 4; this.notruf?.(v); } }
+  // two who meet on the pavement sometimes stop for a word
+  _treffen() {
+    const L = this.v.filter((v) => v.unterwegs && !v.fort && !v.weg && v.az === 'geht' && v.y === undefined && !v.strasse && v.angst <= 0 && this.uhr > v.cool);
+    for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+      const a = L[i], b = L[j]; if (a.az !== 'geht' || b.az !== 'geht' || Math.hypot(a.x - b.x, a.z - b.z) > 1.8) continue; a.cool = b.cool = this.uhr + 30; if (this.r() > 0.5) continue;
+      a.az = b.az = 'plaudert'; a.t = b.t = 3 + this.r() * 5; a.w = Math.atan2(b.x - a.x, b.z - a.z); b.w = a.w + Math.PI; a.gruss = true;
     }
   }
   // run from v.von, then duck; also for who gets out of a car (fahrer.js)
@@ -139,20 +253,27 @@ export class Leben {
   _dreh(v, w, dt) { if (w === undefined) return; v.w += Math.atan2(Math.sin(w - v.w), Math.cos(w - v.w)) * Math.min(1, 5 * dt); }
 }
 
+const _weg = new THREE.Vector3();
 export class Volk {
-  constructor(scene, raum, leute, stufe = 'hoch') {
-    this.scene = scene; this.leute = leute; this.fest = new Map(); this.trauen = {};
+  // wege: baueWege() of volk_wege.js, so that they walk the city with a goal
+  constructor(scene, raum, leute, stufe = 'hoch', wege = null) {
+    this.scene = scene; this.leute = leute; this.fest = new Map(); this.trauen = {}; this.netze = new Map();
     const k = new Map();
     this.boden = raum ? (x, z) => { const id = Math.round(x * 4) + '|' + Math.round(z * 4); let y = k.get(id); if (y === undefined) { const q = { x, y: (hoeheBei(x, z) || 0) + 1, z, vy: 0, r: 0.2, h: 1.7, boden: false }; for (let i = 0; i < 20 && !q.boden; i++) raum.bewege(q, 0, 0, 0.05); k.set(id, (y = q.y)); } return y; } : () => BORD;
     this.frei = raum ? (x1, z1, x2, z2) => raum.sicht(x1, this.boden(x1, z1) + 0.5, z1, x2, this.boden(x2, z2) + 0.5, z2) : () => true;
+    this.wege = typeof wege === 'function' ? wege(this.frei) : wege;
     this.figuren = []; this.uhr = 0; this.stufe = stufe;
   }
   set stufe(n) {
     this.sicht = VOLK.sicht[n] || VOLK.sicht.hoch;
-    const anzahl = ANZAHL[n] || ANZAHL.hoch; if (this.leben && this.leben.v.length === anzahl) return;
-    for (const g of this.figuren) this.scene.remove(g);
-    this.leben = new Leben(anzahl, this.frei);
-    this.figuren = this.leben.v.map((v) => { const g = figurNetz(FARBEN[v.nr % FARBEN.length], this.leute, null, GESICHT[v.rolle.tut] ?? v.nr); g.name = 'bewohner'; g.scale.setScalar(v.rolle.tut === 'spielen' ? 0.72 : 0.95 + (v.nr % 3) * 0.04); this.scene.add(g); return g; });
+    const anzahl = ANZAHL[n] || ANZAHL.hoch, da = this.wege ? anzahl : Math.min(anzahl, rollen().length); if (this.leben && this.leben.v.length === da) return;
+    const alt = this.leben;
+    this.leben = new Leben(anzahl, this.frei, zufall(31), this.wege, FEST[n] || FEST.hoch); this.leben.boden = this.boden;
+    if (alt) for (const k of ['autos', 'tueren', 'notruf', 'ruf']) this.leben[k] = alt[k];
+    // the figures are only posed here; schritt() draws them as instances
+    const looks = AUSSEHEN[n] || AUSSEHEN.hoch;
+    this.figuren = this.leben.v.map((v) => { const i = v.nr % looks, g = figurNetz(FARBEN[i % FARBEN.length], this.leute, null, v.unterwegs ? i : GESICHT[v.rolle.tut] ?? i); g.scale.setScalar(v.rolle.tut === 'spielen' ? 0.72 : 0.95 + (v.nr % 3) * 0.04); return g; });
+    for (const m of this.netze.values()) { this.scene.remove(m); m.dispose(); } this.netze.clear();
   }
   melde(art, o) { this.leben.melde(art, o); }
   nah(x, z, r) { return this.leben.nah(x, z, r); }
@@ -164,27 +285,42 @@ export class Volk {
     if (!e) { e = figurNetz(q.farbe ?? 0x2f4a7a, this.leute, q.art || null, [...q.wer].reduce((a, c) => a + c.charCodeAt(0), 0)); e.name = q.wer; this.fest.set(q.wer, e); this.scene.add(e); }
     e.position.set(q.x, this.boden(q.x, q.z), q.z); e.rotation.y = q.w || 0; e.userData.hocke(!!q.hocken); return e;
   }
-  schritt(dt, held) {
-    this.uhr += dt; this.leben.schritt(dt, held);
+  _lege(o) {
+    if (!o.isMesh) return; let m = this.netze.get(o.geometry);
+    if (!m) { m = new THREE.InstancedMesh(o.geometry, o.material, ANZAHL.hoch); m.name = 'bewohner'; m.frustumCulled = false; m.count = 0; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.netze.set(o.geometry, m); this.scene.add(m); }
+    m.setMatrixAt(m.count++, o.matrixWorld);
+  }
+  // auge: the camera { x, z, dx, dz }; who stands behind it is not drawn
+  schritt(dt, held, auge = null) {
+    this.uhr += dt; this.leben.schritt(dt, held); for (const m of this.netze.values()) m.count = 0;
     this.leben.v.forEach((v, i) => {
       const g = this.figuren[i], u = g.userData;
-      g.visible = !v.weg && !v.fort && (!held || Math.hypot(held.x - v.x, held.z - v.z) < this.sicht); if (!g.visible) return;
-      const sitzt = v.az === 'sitzen', tief = v.az === 'duckt';
+      if (v.weg || v.fort || (held && Math.hypot(held.x - v.x, held.z - v.z) >= this.sicht)) return;
+      if (auge) { _weg.set(v.x - auge.x, 0, v.z - auge.z); if (_weg.x * auge.dx + _weg.z * auge.dz < -0.3 * _weg.length() && _weg.length() > 8) return; }
+      const sitzt = v.az === 'sitzen', tief = v.az === 'duckt', rennt = v.az === 'flieht';
       // who sits is on the bench: the ground is the one in front of it
       const vor = sitzt ? 0.9 : 0;
-      g.position.set(v.x, this.boden(v.x + Math.sin(v.w) * vor, v.z + Math.cos(v.w) * vor) - (sitzt ? 0.42 : 0), v.z); g.rotation.y = v.w;
+      g.position.set(v.x, (v.y ?? this.boden(v.x + Math.sin(v.w) * vor, v.z + Math.cos(v.w) * vor)) - (sitzt ? 0.42 : 0), v.z); g.rotation.y = v.w;
       if (u.tief !== tief) u.hocke((u.tief = tief));
-      u.gehe(Math.sin(this.uhr * (v.az === 'flieht' ? 13 : 7) + v.nr) * v.sw * (v.az === 'flieht' ? 0.8 : 0.45));
-      const T = g.children[0] && g.children[0].teil; if (!T || !T.arm_r || tief) return;
-      if (sitzt) { T.bein_l.rotation.x = T.bein_r.rotation.x = 1.45; T.arm_l.rotation.x = T.arm_r.rotation.x = 0.35; }
-      T.arm_r.rotation.z = v.gruss && !sitzt && v.nr % 3 === 0 ? 2.5 + Math.sin(this.uhr * 8) * 0.25 : 0;
-      if (v.az === 'reden') T.arm_r.rotation.x = Math.max(0, Math.sin(this.uhr * 2.3 + v.nr * 2)) * 0.9;
-      if (v.az === 'verkaufen') T.arm_l.rotation.x = 0.5 + Math.sin(this.uhr * 1.4 + v.nr) * 0.3;
-      if (v.az === 'fuettern') { T.arm_r.rotation.x = 0.5 + Math.max(0, Math.sin(this.uhr * 2.1)) * 1.1; }
-      if (v.az === 'musik') { T.arm_l.rotation.x = 1.0; T.arm_r.rotation.x = 0.9 + Math.sin(this.uhr * 7) * 0.22; }
-      if (v.az === 'telefon') { T.arm_r.rotation.x = 2.35; T.arm_r.rotation.z = 0.35; }
-      if (v.az === 'kaffee') T.arm_r.rotation.x = 0.7 + Math.max(0, Math.sin(this.uhr * 0.8 + v.nr) - 0.6) * 3.6;
-      if (v.az === 'spielen') { T.arm_l.rotation.x = T.arm_r.rotation.x = 1.1 + Math.abs(Math.sin(this.uhr * 4)) * 0.8; }
+      u.gehe(Math.sin(this.uhr * (rennt || v.tempo > 2 ? 13 : 7 * Math.min(1.3, v.tempo || 1)) + v.nr) * v.sw * (rennt || v.tempo > 2 ? 0.8 : 0.45));
+      const T = g.children[0] && g.children[0].teil; if (T && T.arm_r && !tief) this._geste(v, T, sitzt);
+      g.updateMatrixWorld(true); g.traverseVisible((o) => this._lege(o));
     });
+    for (const m of this.netze.values()) { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; }
+  }
+  // what the arms do
+  _geste(v, T, sitzt) {
+    const t = this.uhr, az = v.az === 'geht' && v.unterwegs && v.nr % 11 === 3 ? 'telefon' : v.az;
+    if (sitzt) { T.bein_l.rotation.x = T.bein_r.rotation.x = 1.45; T.arm_l.rotation.x = T.arm_r.rotation.x = 0.35; }
+    else if (!v.sw || az !== 'geht') T.arm_l.rotation.x = T.arm_r.rotation.x = 0;
+    T.arm_l.rotation.z = 0; T.arm_r.rotation.z = v.gruss && !sitzt && v.nr % 3 === 0 ? 2.5 + Math.sin(t * 8) * 0.25 : 0;
+    if (v.sprung > 0) { T.arm_l.rotation.z = -1.9; T.arm_r.rotation.z = 1.9; }
+    if (az === 'reden' || az === 'plaudert') T.arm_r.rotation.x = Math.max(0, Math.sin(t * 2.3 + v.nr * 2)) * 0.9;
+    if (az === 'verkaufen') T.arm_l.rotation.x = 0.5 + Math.sin(t * 1.4 + v.nr) * 0.3;
+    if (az === 'fuettern') T.arm_r.rotation.x = 0.5 + Math.max(0, Math.sin(t * 2.1)) * 1.1;
+    if (az === 'musik') { T.arm_l.rotation.x = 1.0; T.arm_r.rotation.x = 0.9 + Math.sin(t * 7) * 0.22; }
+    if (az === 'telefon' || az === 'ruft') { T.arm_r.rotation.x = 2.35; T.arm_r.rotation.z = 0.35; }
+    if (az === 'kaffee') T.arm_r.rotation.x = 0.7 + Math.max(0, Math.sin(t * 0.8 + v.nr) - 0.6) * 3.6;
+    if (az === 'spielen') T.arm_l.rotation.x = T.arm_r.rotation.x = 1.1 + Math.abs(Math.sin(t * 4)) * 0.8;
   }
 }
