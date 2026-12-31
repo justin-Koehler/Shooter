@@ -32,6 +32,8 @@ Spontane Straßenereignisse (Abschnitt 9 derselben Vorgabe): beim freien Herumla
 ## Wohnungen
 Drei Wohnungen: das Zimmer über Sal’s Barber (The Heights), das Loft auf dem Lagerhaus und das Penthouse mit Dachterrasse auf dem hohen Haus mit dem Plattenladen nördlich der Meridian Bank (beide im Block um Station 9). Am Schild vor der Tür kaufen, unten an der Tür betreten (kurze Blende), am Bett ruhen und speichern, am Brett ausbauen: einrichten, Trophäenregal (Rennmedaillen, erledigte Missionen, Sammelstücke), Werkbank (Beute zum RESTWERT-Preis zerlegen). Der gerade gespielte Held hinterlässt eigene Spuren an der Wand. Daten und Preise: `quelle/wohnung.js`.
 
+**The Basement** (erste der sechs Immobilien aus Justins „Living Spaces“): frühere Hausmeisterwohnung im Keller an der Water Street unter der Hochbahn. An der Kellertreppe frei besichtigen (der alte Hausmeister ist dann da), auf der Angebotsseite kaufen. Drinnen: ruhen, sitzen, Fenster öffnen und schließen, Nachrichten, Kühlschrank für Gekauftes, Schrank (zeigt nur den Besitz), Werkbank. Vorbeifahrende Züge lassen die Gläser klirren. Code: `quelle/keller_bild.js`, `quelle/kellerspiel.js`.
+
 **Lesart:** Der Plan nennt für Loft und Penthouse Iron District und Downtown. Beide liegen außerhalb der heutigen Karte, die nicht wachsen soll, deshalb die Häuser oben. Offen: Kleiderschrank, Heldenwechsel in der Wohnung, Tageszeit, Fernseher, Vitrinen, frei stellbare Möbel.
 
 ## Gegner

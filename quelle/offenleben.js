@@ -73,7 +73,7 @@ export class Leben {
     this.hq ||= new THREE.Quaternion(); this.he ||= new THREE.Euler(0, 0, 0, 'YXZ'); this.he.set(n + s.gy, g + s.gx, 0); this.hq.setFromEuler(this.he); const k = weich(Math.min(1, s.t / 0.9)); C.position.set(this.von.x + (x - this.von.x) * k, this.von.y + (y - this.von.y) * k, this.von.z + (z - this.von.z) * k); C.quaternion.copy(this.vonQ).slerp(this.hq, k);
   }
   _gast(s) {
-    const S = this.S, d = S.d, G = this.w.s.gesagt, [bx, bz] = s.b.ort, f = [Math.sin(s.g), Math.cos(s.g)]; if (!this.w.offen) return;
+    const S = this.S, d = S.d, G = this.w.s.gesagt, [bx, bz] = s.b.ort, f = [Math.sin(s.g), Math.cos(s.g)]; if (!this.w.offen || s.drinnen) return;   // at home nobody joins and no sky opens
     if (!s.gast && !s.allein && s.t > 9) {
       if (G.bank && Math.random() < 0.35) { s.allein = true; } else {
         const L = d.waehlbar.filter((h) => h !== d.spiel.heldId && h !== s.letzter && h !== G.bank && BANK[h]), h = eins(L), o = this.b.held(h); s.allein = !o; if (o) { const st = h === 'ballast', T = o.teil || {}; if (T.waffe) T.waffe.visible = false; if (T.chalk_waffe) T.chalk_waffe.visible = false; const [weit, tief, dreh] = SITZT[h]; this.b.ort(o, bx + f[1] * weit, bz - f[0] * weit, s.g - dreh); if (!st) { o.position.y -= tief; if (!o.leben) for (const b of ['bein_l', 'bein_r']) if (T[b]) T[b].rotation.x = -1.42; if (!o.leben) { if (T.arm_l) T.arm_l.rotation.x = -0.5; if (T.arm_r) T.arm_r.rotation.x = -0.5; } } const y0 = o.position.y; this.b._dazu(o, () => { o.position.y = y0 + 0.006 * Math.sin(this.b.t * 1.6); if (T.kopf && !o.leben) T.kopf.rotation.y = 0.35 * Math.sin(this.b.t * 0.35); }, 'bankgast').sitzt = !st; s.gast = s.t; s.wer = h; s.text = eins(BANK[h]); s.nr = 0; G.bank = h; } }
