@@ -9,6 +9,7 @@ import { baueFuelle } from './brooklynplatz.js';
 import { WAGEN as REVIER_WAGEN } from './stadt_revier.js';
 import { bauePropaganda } from './stadt_propaganda.js';
 import { richteRevierEin } from './stadt_revier_leute.js';
+import { richteBankEin } from './stadt_bank_leute.js';
 import { blickNeu } from './sicht.js';
 import { SEDAN, planeBrooklyn, lage, mitte, biege, QUERGASSE, HAEUSER, BAEUME, DINGE_B, AUTOS_B, STRASSE_B, STATION, DEPOT, BORD, LAMPEN, KUGELN } from './brooklynplan.js';
 import { baueHaus } from './brooklynhaus.js';
@@ -108,6 +109,7 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
   // AEGIS propaganda follows the precinct: friendly ads before the rift, occupation after
   const hetze = stadt && typeof document !== 'undefined' ? bauePropaganda() : null; if (hetze) { welt.add(...hetze.netze); if (haelt) hetze.stelle(haelt === 'aegis'); }
   if (haelt) revier?.(haelt === 'aegis');
+  if (stadt) richteBankEin(welt, { leute });
   welt.add(bewegt.netz(), dunst.netz());
   const ufer = kulisse(KARTE.gross); baueBodenfeld(P.kaesten); welt.add(grund(), kontakt(P.kaesten), schilderNetz(schilder), bilderNetz(bilder), ufer, ...(KARTE.gross ? [] : ferndaecher().map((m) => ferne.nimm(m))));
   { const g = new THREE.Mesh(glas.geometrie(), new THREE.MeshStandardMaterial({ color: '#bcd6dc', roughness: 0.05, metalness: 0.6, transparent: true, opacity: 0.2, depthWrite: false })); g.name = 'b_glas'; welt.add(g); }
@@ -115,7 +117,7 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
   const baender = sonnenbaender(); welt.add(baender);
   // trees
   { const g = new THREE.Mesh(gruen.geometrie(), ls); g.name = 'b_buesche'; g.castShadow = g.receiveShadow = true; welt.add(g); }
-  { const r = lcg(3), sorten = [baum(1), baum(2), baum(3)], orte = [...BAEUME, [-8.6, 82], [-20, -80], ...(KARTE.gross ? [] : [[30, -74]]), [48, -78]];
+  { const r = lcg(3), sorten = [baum(1), baum(2), baum(3)], orte = [...BAEUME, [-8.6, 82], [-20, -80], ...(KARTE.gross ? [] : [[30, -74]]), [48, -78]].filter(([x, z]) => !(KARTE.gross && x === -20 && z === -80));   // that one stood where the bank is
     sorten.forEach((nah, i) => { const M4 = orte.filter((_, n) => n % 3 === i).map(([x, z]) => { const s = 0.98 + ((x * 7 + z * 13) % 5 + 5) % 5 * 0.05; return new THREE.Matrix4().compose(new THREE.Vector3(x, BORD, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.round(x * 3 + z) * Math.PI / 2), new THREE.Vector3(s, s, s)); });
       const macht = (g, weit) => g.map((q, k) => { const im = new THREE.InstancedMesh(q, k ? ls : stoff, M4.length); im.name = 'b_baum_' + (k ? 'laub' : 'stamm') + i + weit; M4.forEach((m, j) => im.setMatrixAt(j, m)); im.computeBoundingSphere(); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; welt.add(im); return im; }); ferne.baeume(M4, macht(nah, ''), macht(baum(i + 1, true), '_fern')); });
     // fallen leaves: thin at the trees, thicker along the kerb

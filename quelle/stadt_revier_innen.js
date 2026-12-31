@@ -13,14 +13,14 @@ const PULTE = [[19.4, -55.6], [23.2, -55.6], [19.4, -53], [23.2, -53]];
 export function lampe(f, x, y, z, c = '#ffdf9f') { f.k(x - 0.35, x + 0.35, y, y + 0.08, z - 0.35, z + 0.35, F(EISEN), S.metall); f.k(x - 0.28, x + 0.28, y - 0.05, y, z - 0.28, z + 0.28, F(c), S.leucht, 'o'); }
 export function stuhl(f, x, y, z, a, c = BLAU) { f.in(x, y, z, a, () => { f.k(-0.25, 0.25, 0.44, 0.52, -0.23, 0.23, F(c), S.stoff, '', 0.04); f.k(-0.23, 0.23, 0.55, 1.05, -0.26, -0.19, F(c), S.stoff, '', 0.04); f.stab([0, 0, 0], [0, 0.45, 0], 0.07, F(EISEN), S.metall); f.k(-0.22, 0.22, 0, 0.05, -0.22, 0.22, F(EISEN), S.metall); }); }
 export function schirm(f, x, y, z, b, h, c = '#7fe0d8') { f.k(x - b / 2, x + b / 2, y, y + h, z - 0.04, z, F(EISEN), S.lack); f.k(x - b / 2 + 0.05, x + b / 2 - 0.05, y + 0.05, y + h - 0.05, z, z + 0.012, F(c), S.leucht, 'h'); }
-const tasse = (f, x, y, z, c) => { f.zyl(x, z, y, y + 0.12, 0.055, 0.065, 8, F(c), S.lack); f.zyl(x, z, y + 0.121, y + 0.122, 0.05, 0.05, 8, F('#4a2c1a'), S.lack); f.stab([x + 0.06, y + 0.03, z], [x + 0.11, y + 0.08, z], 0.018, F(c), S.lack); };
-const stapel = (f, x, y, z, n, b = 0.24, t = 0.32) => { for (let i = 0; i < n; i++) { const d = ((i * 37) % 7 - 3) * 0.008; f.k(x - b / 2 + d, x + b / 2 + d, y + i * 0.025, y + i * 0.025 + 0.022, z - t / 2 - d, z + t / 2 - d, F([PAPIER, '#e8dcc0', '#d9b46a', PAPIER, '#c4d4e0'][(i * 3) % 5]), S.stoff, 'u'); } };
-const tastatur = (f, x, y, z) => { f.k(x - 0.28, x + 0.28, y, y + 0.03, z - 0.1, z + 0.1, F('#3a3f4a'), S.lack, 'u', 0.008); for (let i = 0; i < 4; i++) f.k(x - 0.25, x + 0.25, y + 0.03, y + 0.036, z - 0.08 + i * 0.045, z - 0.05 + i * 0.045, F('#b9c0c8'), S.lack, 'u'); f.k(x + 0.34, x + 0.42, y, y + 0.035, z - 0.05, z + 0.07, F('#3a3f4a'), S.lack, 'u', 0.015); };
-const tischlampe = (f, x, y, z, c) => { f.zyl(x, z, y, y + 0.03, 0.1, 0.09, 8, F(EISEN), S.metall); f.stab([x, y, z], [x, y + 0.34, z - 0.06], 0.025, F(GOLD), S.messing); f.stab([x, y + 0.34, z - 0.06], [x, y + 0.42, z + 0.12], 0.025, F(GOLD), S.messing); f.zyl(x, z + 0.14, y + 0.33, y + 0.43, 0.11, 0.05, 9, F(c), S.lack); f.zyl(x, z + 0.14, y + 0.325, y + 0.33, 0.08, 0.08, 9, F('#ffeab0'), S.leucht, 'ou'); };
-const foto = (f, x, y, z, c, w = 0.15, h = 0.19) => { f.k(x - w / 2, x + w / 2, y, y + h, z - 0.015, z, F(GOLD), S.messing); f.k(x - w / 2 + 0.018, x + w / 2 - 0.018, y + 0.018, y + h - 0.018, z, z + 0.006, F(c), S.stoff, 'h'); f.kugel(x, y + h * 0.58, z + 0.008, w * 0.17, 6, F('#c89070'), S.stoff, 1.2); };
-const pflanze = (f, x, y, z, s = 1) => { f.zyl(x, z, y, y + 0.32 * s, 0.14 * s, 0.19 * s, 8, F('#a85a3a'), S.ziegel); for (let i = 0; i < 9; i++) { const a = i * 2.4, r = (0.08 + (i % 3) * 0.06) * s, h = (0.45 + (i % 4) * 0.13) * s; f.stab([x, y + 0.3 * s, z], [x + Math.cos(a) * r, y + h, z + Math.sin(a) * r], 0.015 * s, F('#4f7a3a'), S.lack); f.kugel(x + Math.cos(a) * r, y + h, z + Math.sin(a) * r, 0.09 * s, 6, F(i % 2 ? '#5f8f42' : '#3f6a34'), S.lack, 0.55); } };
+export const tasse = (f, x, y, z, c) => { f.zyl(x, z, y, y + 0.12, 0.055, 0.065, 8, F(c), S.lack); f.zyl(x, z, y + 0.121, y + 0.122, 0.05, 0.05, 8, F('#4a2c1a'), S.lack); f.stab([x + 0.06, y + 0.03, z], [x + 0.11, y + 0.08, z], 0.018, F(c), S.lack); };
+export const stapel = (f, x, y, z, n, b = 0.24, t = 0.32) => { for (let i = 0; i < n; i++) { const d = ((i * 37) % 7 - 3) * 0.008; f.k(x - b / 2 + d, x + b / 2 + d, y + i * 0.025, y + i * 0.025 + 0.022, z - t / 2 - d, z + t / 2 - d, F([PAPIER, '#e8dcc0', '#d9b46a', PAPIER, '#c4d4e0'][(i * 3) % 5]), S.stoff, 'u'); } };
+export const tastatur = (f, x, y, z) => { f.k(x - 0.28, x + 0.28, y, y + 0.03, z - 0.1, z + 0.1, F('#3a3f4a'), S.lack, 'u', 0.008); for (let i = 0; i < 4; i++) f.k(x - 0.25, x + 0.25, y + 0.03, y + 0.036, z - 0.08 + i * 0.045, z - 0.05 + i * 0.045, F('#b9c0c8'), S.lack, 'u'); f.k(x + 0.34, x + 0.42, y, y + 0.035, z - 0.05, z + 0.07, F('#3a3f4a'), S.lack, 'u', 0.015); };
+export const tischlampe = (f, x, y, z, c) => { f.zyl(x, z, y, y + 0.03, 0.1, 0.09, 8, F(EISEN), S.metall); f.stab([x, y, z], [x, y + 0.34, z - 0.06], 0.025, F(GOLD), S.messing); f.stab([x, y + 0.34, z - 0.06], [x, y + 0.42, z + 0.12], 0.025, F(GOLD), S.messing); f.zyl(x, z + 0.14, y + 0.33, y + 0.43, 0.11, 0.05, 9, F(c), S.lack); f.zyl(x, z + 0.14, y + 0.325, y + 0.33, 0.08, 0.08, 9, F('#ffeab0'), S.leucht, 'ou'); };
+export const foto = (f, x, y, z, c, w = 0.15, h = 0.19) => { f.k(x - w / 2, x + w / 2, y, y + h, z - 0.015, z, F(GOLD), S.messing); f.k(x - w / 2 + 0.018, x + w / 2 - 0.018, y + 0.018, y + h - 0.018, z, z + 0.006, F(c), S.stoff, 'h'); f.kugel(x, y + h * 0.58, z + 0.008, w * 0.17, 6, F('#c89070'), S.stoff, 1.2); };
+export const pflanze = (f, x, y, z, s = 1) => { f.zyl(x, z, y, y + 0.32 * s, 0.14 * s, 0.19 * s, 8, F('#a85a3a'), S.ziegel); for (let i = 0; i < 9; i++) { const a = i * 2.4, r = (0.08 + (i % 3) * 0.06) * s, h = (0.45 + (i % 4) * 0.13) * s; f.stab([x, y + 0.3 * s, z], [x + Math.cos(a) * r, y + h, z + Math.sin(a) * r], 0.015 * s, F('#4f7a3a'), S.lack); f.kugel(x + Math.cos(a) * r, y + h, z + Math.sin(a) * r, 0.09 * s, 6, F(i % 2 ? '#5f8f42' : '#3f6a34'), S.lack, 0.55); } };
 // a shelf full of files and books against a wall: x along the wall, front towards +z
-function regal(f, b, h, reihen, seed = 1) {
+export function regal(f, b, h, reihen, seed = 1) {
   f.k(-b / 2, b / 2, 0, h, -0.02, 0, F('#5a3a26'), S.holz, 'h');
   for (const x of [-b / 2, b / 2 - 0.05]) f.k(x, x + 0.05, 0, h, 0, 0.32, F(HOLZ), S.holz);
   for (let r = 0; r <= reihen; r++) { const y = r * (h - 0.05) / reihen; f.k(-b / 2, b / 2, y, y + 0.05, 0, 0.32, F(HOLZ), S.holz); if (r === reihen) break;
@@ -35,11 +35,11 @@ function pinnwand(f, b, h, n, faden = true) {
 }
 function heizung(f, b) { for (let x = -b / 2; x < b / 2; x += 0.11) f.k(x, x + 0.075, 0.14, 0.72, 0.03, 0.14, F('#d8d4cc'), S.metall, '', 0.03); f.stab([-b / 2, 0.2, 0.09], [b / 2 + 0.2, 0.2, 0.09], 0.04, F('#b9a88a'), S.metall); }
 // a dado round a room: [x0, x1, z0, z1] pieces of wall foot from y
-function sockel(f, y, c, teile) { for (const [x0, x1, z0, z1] of teile) { f.k(x0, x1, y, y + 1.0, z0, z1, F(c), S.putz, 'u'); f.k(x0 - 0.012, x1 + 0.012, y + 1.0, y + 1.09, z0 - 0.012, z1 + 0.012, F(HOLZ), S.holz); f.k(x0 - 0.008, x1 + 0.008, y, y + 0.14, z0 - 0.008, z1 + 0.008, F('#4a3428'), S.holz, 'u'); } }
+export function sockel(f, y, c, teile) { for (const [x0, x1, z0, z1] of teile) { f.k(x0, x1, y, y + 1.0, z0, z1, F(c), S.putz, 'u'); f.k(x0 - 0.012, x1 + 0.012, y + 1.0, y + 1.09, z0 - 0.012, z1 + 0.012, F(HOLZ), S.holz); f.k(x0 - 0.008, x1 + 0.008, y, y + 0.14, z0 - 0.008, z1 + 0.008, F('#4a3428'), S.holz, 'u'); } }
 // a flat picture on a wall (x along, out +z)
-const tafel = (f, b, h, grund, rand = EISEN) => { f.k(-b / 2 - 0.05, b / 2 + 0.05, -0.05, h + 0.05, -0.01, 0.02, F(rand), S.holz, 'h', 0.01); f.k(-b / 2, b / 2, 0, h, 0.02, 0.03, F(grund), S.stoff, 'h'); };
+export const tafel = (f, b, h, grund, rand = EISEN) => { f.k(-b / 2 - 0.05, b / 2 + 0.05, -0.05, h + 0.05, -0.01, 0.02, F(rand), S.holz, 'h', 0.01); f.k(-b / 2, b / 2, 0, h, 0.02, 0.03, F(grund), S.stoff, 'h'); };
 // on a wall: at = [x, y, z], way it looks: 0 south (+z), PI north, PI/2 east (+x), -PI/2 west
-const an = (f, x, y, z, a, fn) => f.in(x, y, z, a, fn);
+export const an = (f, x, y, z, a, fn) => f.in(x, y, z, a, fn);
 
 // ---- ground floor
 function lobby(f) {
