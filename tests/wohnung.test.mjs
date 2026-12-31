@@ -1,19 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { leer, lies } from '../quelle/geld.js';
-import { WOHNUNGEN, stufe, baueAus } from '../quelle/wohnung.js';
+import { WOHNUNGEN, stufe, baueAus, fensterDach, terrasse, terrassenTuer } from '../quelle/wohnung.js';
 
 test('a flat: buy, furnish, done; no money, nothing happens; it stays in the save', () => {
   const s = leer(), [kauf, moebel] = WOHNUNGEN.zimmer.stufen;
   assert.equal(baueAus(s, 'zimmer'), 'teuer'); assert.equal(stufe(s, 'zimmer'), 0);
   s.bar = kauf.preis + moebel.preis;
-  assert.equal(baueAus(s, 'zimmer'), 'ok'); assert.equal(baueAus(s, 'zimmer'), 'ok'); assert.equal(baueAus(s, 'zimmer'), 'fertig');
-  assert.equal(s.bar, 0); assert.equal(stufe(lies(JSON.stringify(s)), 'zimmer'), 2);
+  assert.equal(baueAus(s, 'zimmer'), 'ok'); assert.equal(baueAus(s, 'zimmer'), 'ok'); assert.equal(baueAus(s, 'zimmer'), 'teuer');
+  s.konto = 9999; assert.equal(baueAus(s, 'zimmer'), 'ok'); assert.equal(baueAus(s, 'zimmer'), 'ok'); assert.equal(baueAus(s, 'zimmer'), 'fertig');
+  assert.equal(stufe(lies(JSON.stringify(s)), 'zimmer'), 4);
 });
 test('furniture and the places one stands at lie inside the room', () => {
   for (const w of Object.values(WOHNUNGEN)) {
     const [x0, x1, z0, z1] = w.raum, drin = (x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
     for (const [a, b, c, d] of Object.values(w.moebel)) assert.ok(drin(a, c) && drin(b, d));
     for (const [x, z] of [w.innen, w.bett, w.plan]) assert.ok(drin(x, z) && !Object.values(w.moebel).some(([a, b, c, d]) => x > a && x < b && z > c && z < d));
+  }
+});
+test('every room has room for its door, and its windows stay inside their walls', () => {
+  for (const w of Object.values(WOHNUNGEN).filter((q) => q.dach)) {
+    const T = terrassenTuer(w); assert.ok(!w.terrasse || (T.aussen[1] < terrasse(w)[3] && T.innen[1] > w.raum[2]));
+    const [x0, x1, z0, z1] = w.raum, lang = { hinten: x1 - x0, vorn: x1 - x0, rechts: z1 - z0, links: z1 - z0 };
+    for (const [wand, L] of Object.entries(fensterDach(w))) for (const [a, b, u, o] of L) assert.ok(a > 0 && b > a + 0.5 && b < lang[wand] && o < w.decke && u < o, wand);
   }
 });

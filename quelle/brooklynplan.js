@@ -2,6 +2,7 @@
 // x east, z south, metres. The road runs north under a green elevated railway that bends west over the crossing.
 // West: bodega and brick houses with a courtyard behind them (second safe route). East: station, plaza, depot, river.
 // kaesten: collision; netz/punkte: robots; haken/spiegel/magnet: surfaces for the heroes (hook points, ricochet, wall walk).
+import { amKern, planRaum } from './wohnung.js';
 import { ohne, schraegerKasten } from './kollision.js';
 import { Wegnetz } from './wegnetz.js';
 import { planOben, DACH, dachHoehe } from './brooklynoben.js';
@@ -91,7 +92,7 @@ for (const [id, z1, zurueck] of [['buch', 30, 0], ['schmal', 18, 3.4], ['musik',
   h.x -= Math.sin(h.a) * zurueck; h.z -= Math.cos(h.a) * zurueck;
 }
 // the big city round this block (?karte=gross): scenery houses that stand in its streets go
-export function setzeGross() { if (KARTE.gross) return; KARTE.gross = true; for (const id of ['n4', 'k8', 'k9', 'o1', 'o2', 'k4', 'n1', 'k1']) HAEUSER.splice(HAEUSER.findIndex((h) => h.id === id), 1); RAD_P.splice(4, 1); ZEITUNG_P.splice(2, 1); for (let i = DINGE_B.length; i--;) { const [, x, z] = DINGE_B[i]; if (x > 11 && x < 41 && z > -51 && z < -46) DINGE_B.splice(i, 1); } }   // o1, o2, k4: the 9th Precinct (stadt_revier.js), n1, k1: the Meridian Bank (stadt_bank.js)
+export function setzeGross() { if (KARTE.gross) return; KARTE.gross = true; for (const h of HAEUSER) if (amKern(h.id)) Object.assign(h, { wohnung: true, tank: false }); for (const id of ['n4', 'k8', 'k9', 'o1', 'o2', 'k4', 'n1', 'k1']) HAEUSER.splice(HAEUSER.findIndex((h) => h.id === id), 1); RAD_P.splice(4, 1); ZEITUNG_P.splice(2, 1); for (let i = DINGE_B.length; i--;) { const [, x, z] = DINGE_B[i]; if (x > 11 && x < 41 && z > -51 && z < -46) DINGE_B.splice(i, 1); } }   // o1, o2, k4: the 9th Precinct (stadt_revier.js), n1, k1: the Meridian Bank (stadt_bank.js)
 const RICHTUNG = { s: 0, o: Math.PI / 2, n: Math.PI, w: -Math.PI / 2 };
 // rotation.y of a house and its box on the ground; local x runs along the front to the right (seen from the street), local +z out
 export function lage(h) {
@@ -180,6 +181,7 @@ export function planeBrooklyn() {
   // houses; the bodega is open: four walls with doors and a ceiling
   for (const h of HAEUSER) {
     const l = lage(h);
+    if (KARTE.gross && amKern(h.id)) planRaum(amKern(h.id), (x0, x1, z0, z1, y0, y1, ex) => { const m = l.welt((x0 + x1) / 2, (z0 + z1) / 2); kaesten.push(schraegerKasten(m.x, m.z, x1 - x0, z1 - z0, -l.a, hoehe(h) + y0, hoehe(h) + y1, ex)); }, h.w);   // a flat on the roof (wohnung.js)
     if (h.durch) {   // a room you can cross from the street to the courtyard
       const C = cafe(h), wk = (x0, x1, z0, z1, y0 = 0, y1 = H0, ex = { haus: true, art: 'ziegel' }) => { const m = l.welt((x0 + x1) / 2, (z0 + z1) / 2); kaesten.push(schraegerKasten(m.x, m.z, x1 - x0, z1 - z0, -h.a, y0, y1, ex)); };
       for (const [a, b, z0, z1, o] of [[...C.tuer, -0.4, 0, 2.8], [...C.hinten, -h.d, -h.d + 0.4, 2.6]]) { wk(0, a, z0, z1); wk(b, h.w, z0, z1); wk(a, b, z0, z1, o); }
