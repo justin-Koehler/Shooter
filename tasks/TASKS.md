@@ -7,6 +7,7 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
 31.12.: Ungenutzte Verkehrs- und Stadtreste entfernt (`gleisnetz`, `gleisplan.json`, `stadtleben_*`; Stand davor `bbee5db`). PAN-019 müsste sie von dort holen.
+31.12.: Häuserblock Noras Kiosk, Phase 1 Kiosk und Fassaden (Justin; `claude/project-thread-plub5k`; `quelle/stadt_kiosk.js`, `stadt_laeden*.js`, `stadt_ga_bild.js`, `npc/nora.js`): fertig. Offen: Spielprobe von Hand; Kauf mit Geld (Wirtschaft). Nächste: Phase 2 Werkstatt und Kreuzung mit Restwert.
 31.12.: Patch und Button archiviert (`archiv/patch-button`; Justin), Ballast bleibt ausgeblendet (`ARCHIV` in `quelle/heldenkonfig.js`). Offen: Menübilder `zeichen/karten/modus-*`, `sg-*` zeigen Patch noch.
 
 31.12.: 9th Precinct, das Polizeirevier an Fulton / Water Street (Justin; `claude/project-thread-r3uf4m`; `quelle/stadt_revier*.js`): Haus, Hof, Dach und die Übernahme durch AEGIS stehen. Offen: Fahndung (eigener Thread, Startpunkte in `REVIER`), Mission „Freund und Helfer“, Bürger betreten bzw. meiden das Haus.
