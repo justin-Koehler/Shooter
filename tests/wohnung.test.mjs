@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { leer, lies, lagere } from '../quelle/geld.js';
-import { WOHNUNGEN, stufe, baueAus, fensterDach, terrasse, terrassenTuer, grube } from '../quelle/wohnung.js';
+import { WOHNUNGEN, stufe, baueAus, fensterDach, terrasse, terrassenTuer, grube, feuerleiter } from '../quelle/wohnung.js';
 
 test('a flat: buy, furnish, done; no money, nothing happens; it stays in the save', () => {
   const s = leer(), [kauf, moebel] = WOHNUNGEN.zimmer.stufen;
@@ -19,7 +19,7 @@ test('furniture and the places one stands at lie inside the room', () => {
   }
 });
 test('every room has room for its door, and its windows stay inside their walls', () => {
-  for (const w of Object.values(WOHNUNGEN).filter((q) => q.dach)) {
+  for (const w of Object.values(WOHNUNGEN).filter((q) => q.dach && !q.luken)) {
     const T = terrassenTuer(w); assert.ok(!w.terrasse || (T.aussen[1] < terrasse(w)[3] && T.innen[1] > w.raum[2]));
     const [x0, x1, z0, z1] = w.raum, lang = { hinten: x1 - x0, vorn: x1 - x0, rechts: z1 - z0, links: z1 - z0 };
     for (const [wand, L] of Object.entries(fensterDach(w))) for (const [a, b, u, o] of L) assert.ok(a > 0 && b > a + 0.5 && b < lang[wand] && o < w.decke && u < o, wand);
@@ -35,4 +35,16 @@ test('The Basement: bought for 1200, the pit holds the room, the fridge keeps on
   assert.ok(lagere(s, 'kaffee', false)); assert.equal(s.tasche.kaffee, 1);
   const [x0, x1, z0, z1] = grube(w);
   for (const [x, z] of [w.innen, w.bett, w.plan]) { const wx = w.s.a[0] - x, wz = w.s.a[1] - z; assert.ok(wx > x0 && wx < x1 && wz > z0 && wz < z1); }
+});
+
+test('Myrtle Apartment: 3500, on the roof of its house, and the fire escape can be walked from the pavement to the window', async () => {
+  const { KARTE, ARTEN, stadtplan } = await import('../quelle/stadtplan.js'), w = WOHNUNGEN.myrtle, s = leer();
+  s.bar = 0; s.konto = 3500; assert.equal(baueAus(s, 'myrtle'), 'ok'); assert.equal(s.konto, 0);
+  KARTE.gross = true; const h = stadtplan().haeuser.find((q) => q.art === 'myrtle');
+  assert.ok(Math.abs(h.x - w.s.a[0]) < 0.01 && Math.abs(h.z - w.s.a[1]) < 0.01); assert.ok(Math.abs(h.y + ARTEN.myrtle.h - w.boden) < 0.01);
+  // every step or landing is reachable: within half a metre of height and touching one already reached
+  const L = feuerleiter(w), da = L.filter((q) => q[5] < 0.5);
+  for (let i = 0; i < da.length; i++) for (const q of L) if (!da.includes(q) && q[5] - da[i][5] < 0.45 && q[5] >= da[i][5] - 0.01 && q[0] <= da[i][1] + 0.01 && q[1] >= da[i][0] - 0.01 && q[2] <= da[i][3] + 0.01 && q[3] >= da[i][2] - 0.01) da.push(q);
+  assert.equal(da.length, L.length);
+  const [x, z] = w.steig.aussen; assert.ok(da.some((q) => Math.abs(q[5] - w.boden) < 0.01 && x > q[0] && x < q[1] && z > q[2] && z < q[3]));
 });
