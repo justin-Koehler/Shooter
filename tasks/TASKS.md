@@ -26,6 +26,8 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 
 31.12.: Absturz am Endbildschirm behoben (PR 149); erster Download bis zum Menü etwa 12 MB.
 
+31.12.: Bewohner mit KI-API, erster Schritt (Justin; `claude/project-thread-op0lnb`; `ki/`, `quelle/npc/`): Dienst, Regeln, Testperson Nora. `quelle/volk.js` unberührt. Offen: Levin, Ruiz, Aydin, Mara, Ben, Oskar; Gespräche und Gerüchte; City Director; F10-Ansicht; Probe mit echtem Ollama und Claude.
+
 ## Reihenfolge
 Nach der [Roadmap](../doku/core/ROADMAP.md) (Justin, 15:54 und 15:58). Die Listen je Bereich unten ordnen sich hier ein, bei Widerspruch gilt diese Tabelle.
 
