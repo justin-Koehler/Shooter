@@ -5,6 +5,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 ## In main, noch nicht online
 
 - **Lieferdienst DASH** (Justin, 31.12.): am Posten zwischen Feuerwache 9 und Rosas Wagen Bestellungen annehmen, bei vier Lokalen abholen und ausliefern, auch aufs Dach. 40–90 ₵ mit Trinkgeld, Sternebewertung; manchmal eine falsche Adresse oder ein Stammkunde.
+- **Referenzbilder und Messwerkzeug** (Grafik-Umbau Phase 1, 31.12.): 60 feste Blicke auf allen vier Stufen, mit Zeichenaufrufen und Dreiecken; die Referenzszene lässt sich wieder aufnehmen. Im Spiel ändert sich nichts.
 - **Feuerwache 9 innen neu** (Justin, 31.12.): Küche mit Jonas’ Tasse und FIZZ! Mango, Gemeinschaftstisch mit seinem Platz, Sofaecke mit Fernseher, Spinde mit Namen, Einsatzkarte, Werkbank, Leiter zum Dach, verbogene Torschiene; eigenes Licht (Lampen, Westsonne), Backstein, Holzvertäfelung, Bodenspuren. Kaffee, Karte und Spinde werden jetzt dort bedient, wo sie stehen.
 - **Fahndung: Suchdrohnen** (Justin, 31.12.): ab der aktiven Fahndung fliegen Drohnen an, kreisen um dich, schießen und sind abschießbar; je höher die Stufe, desto mehr und desto schneller kommt Ersatz. Keine Drohne mehr um dich und weg vom letzten bekannten Ort: die Fahndung ist verloren.
 - **RESTWERT innen** (Justin, 31.12.): Pfandhaus, Schrottladen und Werkstatt mit gedämpftem petrolfarbenem Licht; Regale voller Geräte, Fernsehturm, Uhrenwand, Werkbank mit beschrifteten Kisten, Lochwand hinter dem Tresen und ein verschlossener Schrank mit sechs Dingen aus der anderen Dimension.
