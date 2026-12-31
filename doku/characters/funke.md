@@ -46,7 +46,7 @@ Maske mit zwei Seitenfiltern und Schlauch, Druckflaschen, Axt am Rücken, Funkge
 Feuerwehraxt und das heutige Gewehr. **Justin hat entschieden (30.12., 16:05): „Heutiges Gewehr behalten“.** Die BREAKER-9 kommt nicht ins Spiel, der Entwurf (`claude/project-thread-kt2akh`, 1887bd2) dient als Vorlage für Einzelteile. Nach dem Upload kommen Manometer, Kupferleitungen und türkise Zellen nach und nach ans heutige Gewehr. Unverändert bleiben weiße Panzerung, Warnzeichen, Munitionsanzeige, Handschuhe und roter Ärmel ([Spielersicht](../vorgaben/spielersicht.md), Abschnitt 7).
 
 ## Fähigkeiten
-Gewehr, Zielen, Powerslide, Druckflasche, Axt und Schmelzschlag, Entlüften, White Heat. Texte: `quelle/heldenkonfig.js`.
+Gewehr, Backblast, Breach, Druckflasche, Axt, Entlüften und perfektes Nachladen, Flammenwerfer. Texte: `quelle/heldenkonfig.js`.
 
 ## Animationen
 Ruhe: Helm richten, Brille hochschieben, Manometer prüfen, Axt kontrollieren, Gewicht verlagern. Lauf: sportlich, kontrolliert. Haltung: selbstbewusst.

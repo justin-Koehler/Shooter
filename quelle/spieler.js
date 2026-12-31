@@ -146,7 +146,7 @@ export class Spieler {
       this.kante = k.boden ? this.kanteZeit : Math.max(0, (this.kante || 0) - dt);
       this.merkSprung = e.war('sprung') ? 0.12 : Math.max(0, (this.merkSprung || 0) - dt);
       this.schwungUhr = Math.max(0, this.schwungUhr - dt);
-      if (!this.gesperrt && !this.geduckt && this.merkSprung > 0 && this.kante > 0 && k.vy <= 0.5) {
+      if (!this.gesperrt && !this.geduckt && this.merkSprung > 0 && (this.kante > 0 && k.vy <= 0.5 || this.slide && this.slide.breach)) {   // ein Sprung bricht den Breach auch in der Luft ab
         if (this.slide) { const v = this.slide.breach ? this.slide.danach * 1.25 : this.slide.v * 0.95; this.vx = this.slide.dx * v; this.vz = this.slide.dz * v; this.schwungUhr = 0.7; this.slideEnde(extra); this.slideSprung = true; }   // der Sprung nimmt den Schwung mit
         k.vy = this.sprungKraft; k.boden = false; this.gesprungen = true; this.kante = 0; this.merkSprung = 0; }
       // pull up on a ledge: in the air, pushing forward against a wall whose top the hands can reach
