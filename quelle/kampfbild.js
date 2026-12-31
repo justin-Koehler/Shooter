@@ -357,6 +357,7 @@ export class Kampfbild {
       // den Treffer-Ausschlag vom letzten Bild abziehen, bevor die Haltung neu rechnet (sonst schaukelt er sich je nach Bildrate auf)
       if (b.zuck) for (const [j, x, z] of b.zuck.drauf.splice(0)) { j.rotation.x -= x; j.rotation.z -= z; }
       b.feuer = Math.max(0, b.feuer - dt);
+      o.userData.tick?.(dt, g);
       if (g.art === 'spaeher') {
         const dreh = g.frost ? 0 : 40 * dt;
         if (T.rotor_l) T.rotor_l.rotation.y += dreh;
