@@ -1,0 +1,25 @@
+# Station 9 – Die Kapsel
+
+Eigene Geschichte in der offenen Stadt, fünf Missionen (Justin, 31.12., Masterprompt). Start im Hauptmenü **Station 9** oder `?stadt=brooklyn&karte=gross&modus=station9` (`&neu=1` beginnt von vorn). Eigener Spielstand (`station9`), die Kampagne bleibt unberührt.
+
+Code: `quelle/station9.js` (Daten, Orte, Dialoge, Jagd, Wahrnehmung), `station9spiel.js` (Szenen), `station9bild.js` (Figuren und Gegenstände). Tests: `tests/station9.test.mjs`.
+
+Steuerung: **F** handeln (bei verbindlichen Aktionen 0,6 s halten oder zweimal drücken), **TAB** Held wechseln in Mission 3 und 4. Am Seitentor der Wache: halten ist leise, kurz drücken knarrt laut.
+
+| Mission | Szenen |
+|---|---|
+| 1 Der schlechteste Feuerwehrmann | schwarze Wand, Einsatzrekorder, Unfall, Rettung, Tragen, Übergabe |
+| 2 Das war meiner! | Kiosk, Diebstahl, Verfolgung, Abfangen, schwarze Wagen, Deckung |
+| 3 Zwei Idioten, eine Kapsel | Treppe, Wechsel, Sprungfeld, gemalte Tür, Schuhe aus, Tee und Nachrichten |
+| 4 Schlechte Presse | Zeitung, Video, Kamera, Verfolgung, Ben |
+| 5 Hausverbot | Suspendierung, Schlüssel, Nacht, Einbruch, Aufnahme, Stuhl, Wand |
+
+## Abweichungen und Platzhalter
+- Figuren außer Funke, Ruiz und Feuerwehr sind vorhandene Bewohnermodelle; Chalk hat noch die heutige Figur (die neue kommt aus eigenem Thread).
+- Frau Aydins Wohnung steht auf dem Dach von „Restwert“ an der Grand Avenue, nicht im Nordwestblock.
+- Der Daily Pulse ist ein Tisch vor dem Eingang, weil das Haus nicht begehbar ist.
+- Keine Sprachaufnahmen, nur Untertitel. Dialoge deutsch, übrige Oberfläche englisch.
+- Animationen sind einfach (Gehen, Hocken, Armschwung); keine Hand-IK, keine Mimik.
+
+## Stand der Prüfung (31.12.)
+Alle fünf Missionen liefen im Browser ohne Grafikkarte bis zum Ende, gesteuert von einem Testskript, das an die Punkte springt. **Nicht geprüft:** von Hand gelaufene Verfolgung und Schleichen, Bildfolgen der Bewegungen, die meisten der 25 Bildsituationen, Bildrate, Klang.
