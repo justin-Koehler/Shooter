@@ -72,7 +72,7 @@ Vorgabe: Justin, 30.12., 10:54 (alter Drache: 5 von 10). Nur Aussehen, Bewegung,
 Sechs Stadt-Interaktionen gebaut, aber nur auf `claude/project-thread-7iuucc`. Ideen: [Synergy](../synergy.md).
 
 ## Darstellung in der Ich-Sicht
-Beide Hände falten und werfen im Wechsel (`modelle/ori_hand.glb`, `quelle/orihand.js`), Sen fliegt am Bildrand um ihn herum und landet links neben dem Ärmel (`quelle/orisen.js`). Bei Q wird das Blatt in sieben Falzen zum Drachen (`quelle/orifaltdrache.js`).
+Beide Hände falten und werfen im Wechsel (`modelle/ori_hand.glb`, `quelle/orihand.js`), Sen fliegt selbst (klebt nicht am Sichtfeld), meist links unten (`quelle/orisen.js`). Statt schwebender Zeichen zeigen seine Sachen den Stand (`quelle/orianzeige.js`, [Vorgabe](../vorgaben/ori-ich-sicht.md)): Blätter in der linken Manschette = Magazin, so breit wie das Blatt, das er faltet; goldener Flieger auf dem rechten Handschuh = Shift; Falzlinie links und Sens Flügel, Goldkanten und Blick = E. Die Hände stehen je nach `spiel.lage` tiefer oder weiter auseinander (`quelle/orihand.js`). Bei Q wird das Blatt in sieben Falzen zum Drachen (`quelle/orifaltdrache.js`).
 
 ## Skelett und Griffpunkte
 38 Knochen (`modelle/ori.glb`), darunter `hand_*`, `finger_*`, `spitzen_*`, `daumen_*`, `klinge`, `kranich`, `schwinge_*`, vier `schoss_*` für den Mantel. Mimik: blinzeln, lächeln, ernst, sprechen, staunen.

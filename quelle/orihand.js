@@ -75,7 +75,7 @@ const FOLGE = ['daumen', 'dreher', 'daumen', 'zwei'];
 
 export class Orihand {
   constructor(vorn, zahl) {
-    const nah = new THREE.Group(); nah.position.set(0, -0.034, -0.06); vorn.add(nah);   // Hände bleiben im unteren Bilddrittel
+    const nah = this.nah = new THREE.Group(); nah.position.set(0, -0.034, -0.06); vorn.add(nah); this.tief = 0.025; this.weit = 0.015; this.ruht = false;   // Hände bleiben im unteren Bilddrittel
     this.zahl = zahl; this.t = 0; this.naechste = 'r'; this.nr = 0; this.geste = null; this.hand = {};
     const S = this.stoff = papierStoff({ schein: 0.2 }); S.side = THREE.FrontSide;
     for (const s of ['r', 'l']) {
@@ -100,7 +100,7 @@ export class Orihand {
   falte(art, sek) { this.stoffG.color.set(art === 'kranich' ? 0xc23a30 : 0xffffff); this.geste = { art, sek, t: 0 }; }
   raeume() { this.geste = null; for (const s of ['r', 'l']) Object.assign(this.hand[s], { p: 1, u: 9, vorrat: false }); }
 
-  // z: { feuer, laden: −1 | 0..1, rueck: 0..1, ulti, lauf: 0..1, schritt, weg: 0..1 (Papierflieger), zahl }
+  // z: { feuer, laden: −1 | 0..1, rueck: 0..1, ulti, lauf: 0..1, schritt, weg: 0..1 (Papierflieger), zahl, lage (spiel.lage) }
   schritt(dt, z) {
     if (!this.geste || this.geste.art !== 'drache') this.drache.netz.visible = false; const t = (this.t += dt), H = this.hand, G = this.geste; if (G && (G.t += dt) >= G.sek) this.geste = null; const q = this.geste ? G.t / G.sek : -1, lad = z.laden, wirft = !this.geste && lad < 0 && !z.ulti;
     for (const s of ['r', 'l']) { const g = H[s]; g.u += dt; g.p = Math.min(1, g.p + dt / (z.feuer ? FEUER : RUHIG)); if (!wirft && g.p < 1) g.p = Math.min(1, g.p + dt * 3); spur(g.art === 'dreher' ? DREHER : WURF, g.p, g); }
@@ -108,15 +108,18 @@ export class Orihand {
     if (z.ulti && !this.geste) { const w = Math.sin(t * 2.2) * 0.02; for (const s of ['r', 'l']) { H[s].z = [0.27, -0.2 + w * H[s].w, -0.5, 0.85, 0.05, -0.35]; H[s].pose = 'offen'; } }
     // links ein Stück weiter ins Bild: Manschette und Stapel bleiben lesbar; „Inspect“: der rechte Zeigefinger wird zum Landeplatz
     if (lad < 0 && !this.geste && !z.ulti) { H.l.z[1] += 0.03; H.l.z[2] -= 0.05; if (z.schau) { H.r.z = [0.13, -0.17, -0.5, 0.5, 0.5, -0.35]; H.r.pose = 'wurf'; } }
+    // Höhe und Abstand je nach Lage (Justin, 31.12.), weich übergeblendet: erkunden tief und entspannt, Gefahr etwas höher, Kampf weiter auseinander
+    const L = z.lage, friedlich = L === 'erkunden' || L === 'innen' || L === 'gespraech' || L === 'interaktion', tut = z.feuer || lad >= 0 || this.geste || z.ulti || z.schau || z.rueck > 0; this.ruht = friedlich && !tut;
+    const tief = lad >= 0 || this.geste ? 0.04 : tut ? 0.025 : friedlich ? 0.07 : L === 'gefahr' ? 0.045 : 0.025, weit = !tut && friedlich ? 0 : 0.015, k = 1 - Math.exp(-6 * dt); this.tief += (tief - this.tief) * k; this.weit += (weit - this.weit) * k; this.nah.position.y = -0.034 - this.tief;
     if (lad >= 0) this._laden(lad); else if (this.geste) this._gesten(q); else { this.falzNr = 0; this.ding.netz.visible = false; for (const m of this.stapel) m.visible = false; }
     this._stelle(dt, z, this.geste || lad >= 0 ? 26 : 32); this._blaetter(wirft && !(z.rueck > 0)); if (z.schau) for (const m of H.r.blatt) m.visible = false; this._faecher(z, lad);
   }
   _stelle(dt, z, schnell) {
     const t = this.t;
     for (const s of ['r', 'l']) {
-      const g = this.hand[s], q = g.z, f = 1 - Math.exp(-schnell * dt); _a.set((q[0] + Math.sin(z.schritt) * 0.006 * z.lauf) * g.w, q[1] + Math.abs(Math.cos(z.schritt)) * 0.009 * z.lauf + Math.sin(t * 1.6 + g.w) * 0.003 - klemm(z.weg * 2) * 0.4, q[2]);
+      const g = this.hand[s], q = g.z, f = 1 - Math.exp(-schnell * dt); _a.set((q[0] + this.weit + Math.sin(z.schritt) * 0.006 * z.lauf) * g.w, q[1] + Math.abs(Math.cos(z.schritt)) * 0.009 * z.lauf + Math.sin(t * 1.6 + g.w) * 0.003 - klemm(z.weg * 2) * 0.4, q[2]);
       _q.setFromEuler(_e.set(q[3], q[4] * g.w, q[5] * g.w, 'YXZ')); if (!g.da) { g.da = true; g.position.copy(_a); g.quaternion.copy(_q); } g.position.lerp(_a, f); g.quaternion.slerp(_q, f);
-      if (g.formen) POSEN.forEach((x, i) => { g.werte[i] += ((x === g.pose ? 1 : 0) - g.werte[i]) * (1 - Math.exp(-24 * dt)); for (const m of g.formen) m.morphTargetInfluences[i] = g.werte[i]; });
+      if (g.formen) POSEN.forEach((x, i) => { g.werte[i] += ((x === g.pose && !(this.ruht && g.p >= 1) ? 1 : 0) - g.werte[i]) * (1 - Math.exp(-24 * dt)); for (const m of g.formen) m.morphTargetInfluences[i] = g.werte[i]; });
     }
   }
   // Blätter in den Händen: aus dem Ärmel über die Handfläche in die Finger, Falz für Falz zur Klinge

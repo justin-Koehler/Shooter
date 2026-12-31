@@ -168,7 +168,7 @@ export function alsObjekt(modell, mat, meister = MEISTER.has(modell.name)) {
   if (modell.baue) return modell.baue();   // Figur aus Code mit eigenem Skelett (ballastfigur.js)
   const o = new THREE.Group();
   o.name = modell.name;
-  for (const t of modell.teile) { const m0 = mat(t.art), m1 = mitBild(m0, t.bild), me = new THREE.Mesh(t.geo, meister ? meisterStoff(m1, t.art, modell.name === 'offen' ? { ...m0.defines, COMIC_GEMALT: 1 } : m0.defines) : m1); me.castShadow = true; me.userData.art = t.art; o.add(me); }
+  for (const t of modell.teile) { const m0 = mat(t.art), m1 = mitBild(m0, t.bild), me = new THREE.Mesh(t.geo, meister ? meisterStoff(m1, t.art, modell.name === 'offen' || modell.gemalt ? { ...m0.defines, COMIC_GEMALT: 1 } : m0.defines) : m1); me.castShadow = true; me.userData.art = t.art; o.add(me); }
   o.teil = {};
   for (const n in modell.kinder) {
     const k = alsObjekt(modell.kinder[n], mat, meister);

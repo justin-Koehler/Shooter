@@ -3,7 +3,8 @@
 // A house: { id, P: polygon (first side: the front, left to right), y: floor of the shop, n: storeys above it, seiten: what every
 // side is ('laden' front, 'wand' party wall, 'hof' towards the yard), tuer: { side: [x0, x1] }, offen: one can walk in }
 import { seiten, strassenHoehe, BORDSTEIN } from './gelaende.js';
-import { MOEBEL_LAEDEN } from './stadt_laeden.js';
+import { MOEBEL_LAEDEN, KIOSK_AUSSEN } from './stadt_laeden.js';
+import { planHof } from './stadt_hof.js';
 import { AYDIN, MOEBEL_S9, planS9 } from './stadt_s9raeume.js';
 
 export const H0 = 4.3, HS = 3.35, DECKE = 3.95, WAND = 0.3;                            // as brooklynplan.js: ground floor, storey; ceiling, wall
@@ -30,7 +31,7 @@ export const HAEUSER_GA = [
   { id: 'baecker', P: sued(-131, -121.5), y: 1.85, n: 3, seiten: [lad, wa, hof, wa], tuer: { 0: [3.9, 5.5] }, farbe: '#c8745a', sims: '#1f5a78', familie: 2, sturz: 0, laden: 'cafe', erker: 1 },
   { id: 'spielzeug', P: sued(-121.5, -112), y: 1.15, n: 2, seiten: [lad, wa, hof, wa], tuer: { 0: [3.9, 5.5] }, farbe: '#8fa8a0', sims: '#8a3a5a', familie: 0, sturz: 3, laden: 'buch' },
   { id: 'diner', P: [[-112, 27], [-99, 27], [-99, 14], [-112, 14]], y: 0.62, n: 3, seiten: [lad, lad, wa, hof], tuer: { 0: [8.9, 10.7] }, farbe: '#d98a62', sims: '#176a70', familie: 1, sturz: 1, laden: 'cafe' },
-  { id: 'spaetschicht', P: ost(13, 22), y: 0.3, n: 2, seiten: [lad, wa, hof, wa], tuer: { 0: [3.7, 5.3] }, farbe: '#c9ae8a', sims: '#1f4a55', familie: 0, sturz: 2, offen: true },
+  { id: 'spaetschicht', P: ost(13, 22), y: 0.3, n: 2, seiten: [lad, wa, hof, wa], tuer: { 0: [3.7, 5.3], 2: [1.6, 2.8] }, farbe: '#c9ae8a', sims: '#1f4a55', familie: 0, sturz: 2, offen: true },
   { id: 'restwert', P: ost(22, 30), y: 0.3, n: 1, seiten: [lad, wa, hof, wa], tuer: { 0: [3.2, 4.8] }, farbe: '#93402f', sims: '#8a4a1c', familie: 3, sturz: 1, offen: true },
   { id: 'apotheke', P: ost(33.4, 42), y: 0.3, n: 3, seiten: [lad, wa, hof, wa], tuer: { 0: [3.5, 5.1] }, farbe: '#d9a878', sims: '#14574a', familie: 2, sturz: 3, laden: 'apotheke' },
   { id: 'eule', P: [[-99, -15], [-99, -29], [-113, -29], [-113, -15]], y: 0.3, n: 2, seiten: [lad, lad, wa, hof], tuer: { 0: [1.2, 3], 1: [5.4, 7.4] }, offen: true, farbe: '#6a5a9a', sims: '#33246a', familie: 1, sturz: 0 },
@@ -61,7 +62,7 @@ export const MOEBEL = {
 export const TREPPE = { u: 14.2, t: 15.6, l: 4.4, b: 1.25, st: 11 };                      // iron stair in the yard behind Crown and the barber: middle, flight, width, steps
 export const STRASSE_GA = { ampeln: [], schilder: [], hydranten: [], uhren: [], buegel: [], kaesten: [], post: [], muell: [], baeume: [], lampen: [], autos: [], baenke: [], tonnen: [], kegel: [], poller: [] };
 const P_ = (u, e) => ave(u, -e), T = STRASSE_GA;                                          // e: metres in front of the building line (kerb: 4)
-T.baeume.push(P_(17.6, 3), P_(26.6, 3), P_(41, 3), [-134, 30.1], [-117.5, 30.1], [-96, 8], [-96, -20]); T.lampen.push([...P_(10, 3.2), W_AVE], [...P_(24, 3.2), W_AVE], [...P_(37.5, 3.2), W_AVE], [...P_(50, 3.2), W_AVE], [-126, 30.2, 0], [-108, 30.2, 0], [-95.8, 17, Math.PI / 2], [-95.8, -8, Math.PI / 2], [-106, -32.2, Math.PI], [-118, -32.2, Math.PI]);
+T.baeume.push(P_(17.6, 3), P_(26.6, 3), P_(41, 3), [-134, 30.1], [-117.5, 30.1], [-96, 17.6], [-96, -20]); T.lampen.push([...P_(10, 3.2), W_AVE], [...P_(24, 3.2), W_AVE], [...P_(37.5, 3.2), W_AVE], [...P_(50, 3.2), W_AVE], [-126, 30.2, 0], [-108, 30.2, 0], [-95.8, 17, Math.PI / 2], [-95.8, -8, Math.PI / 2], [-106, -32.2, Math.PI], [-118, -32.2, Math.PI]);
 T.hydranten.push(P_(29.6, 3.2), [-122, 30.2], [-95.8, -14]); T.uhren.push(...[6, 12.6, 18.9, 28.8, 34.4, 40.8, 46.6].map((u) => [...P_(u, 3.45), W_AVE])); T.buegel.push([...P_(21, 2.9), W_AVE], [-95.9, 1.6, Math.PI / 2]); T.kaesten.push([...P_(1.2, 3), W_AVE], [-103, -32, Math.PI]); T.post.push([...P_(8, 3), W_AVE], [-129.6, 30, 0]);
 T.muell.push(P_(14, 3.1), P_(43, 3.1), [-114.5, 30], [-95.9, -24]); T.baenke.push([...P_(33, 2.8), W_AVE], [...P_(45.4, 2.8), W_AVE]); T.tonnen.push([-129.6, 15.4], [-127.4, 15.4], [-113.9, 3.4], [-114.1, -9]);
 T.ampeln.push([...P_(-1.8, 3), W_AVE, 0], [-161.2, 27.4, 0, 1], [-157.6, -33, Math.PI, 0], [-96.2, 29.8, 0, 1]);
@@ -83,6 +84,8 @@ function plan({ k, schraeg, prisma, haken, knoten, kanten, hoehe }) {
     h.S.forEach((s, i) => { const L = LUECKEN.filter((q) => q[0] === h.id && q[1] === i).map((q) => [q[2], q[3]]); let p = 0; for (const [a, b] of [...L, [s.l, s.l]]) { if (a - p > 0.1) kasten(s, p, a, -0.32, 0, oben, oben + 0.95, { art: 'ziegel', deckung: true }); p = b; } });
   }
   planS9(k);
+  planHof(k);
+  for (const q of KIOSK_AUSSEN) kasten(HAUS_GA.spaetschicht.S[0], q[0], q[1], q[2], q[3], -0.3, q[4], { ding: true, art: 'holz' });
   // the stair to the roofs, planks over the passage, steps between roofs of different height
   { const s = HAUS_GA.crown.S[0], q = TREPPE, y0 = BORDSTEIN, ziel = HAUS_GA.friseur.dach, n = q.st * 4, ho = (ziel - y0) / n, tief = q.l / q.st, t = { tritt: true, art: 'stahl' };
     for (let f = 0; f < 4; f++) { const hin = f % 2 ? -1 : 1, z = -q.t - (f % 2 ? q.b + 0.1 : 0); for (let i = 0; i < q.st; i++) { const y = y0 + (f * q.st + i + 1) * ho, x = q.u - 10 + hin * (-q.l / 2 + (i + 0.5) * tief); kasten(s, x - tief / 2, x + tief / 2, z - q.b / 2, z + q.b / 2, y - 0.25, y, t); }

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { RISSE } from './figuren.js';
 import { ORI, faltZiele } from './ori.js';
-import { Orianzeige } from './orianzeige.js';
+import { Orianzeige, stickStoff } from './orianzeige.js';
 import { Orisen } from './orisen.js';
 import { Orihand } from './orihand.js';
 import { Oriulti } from './oriulti.js';
@@ -15,7 +15,7 @@ const FLUG_N = 40, BLATT_N = 260, KRANICH_N = 180;
 const MISCH = [WEISS, WEISS, CREME, ROT, GOLD].map((f) => new THREE.Color(f));
 const stoffe = {};
 export function oriStoff(art) {
-  if (stoffe[art]) return stoffe[art]; if (art === 'leucht') return (stoffe[art] = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
+  if (art === 'stick' || art === 'falz') return stickStoff(art); if (stoffe[art]) return stoffe[art]; if (art === 'leucht') return (stoffe[art] = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
   const W = { papier: [0.82, 0], haut: [0.58, 0], haar: [0.5, 0.05], leder: [0.82, 0], metall: [0.35, 0.7], gummi: [0.85, 0] }[art] || [0.8, 0], m = stoffe[art] = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: W[0], metalness: W[1], side: art === 'papier' ? THREE.DoubleSide : THREE.FrontSide }); return m;
 }
 
@@ -77,10 +77,10 @@ export class Oribild {
   _haende(dt, z) {
     const N = this.nah, s = z.spieler; N.visible = this.an && this.schuss.gelenk.visible && this.faltF < 0.5; if (!N.visible) return;
     const ruhig = !z.feuer && !(z.mag.laedt > 0) && !this.H.geste && z.rueckruf <= 0; if (!ruhig || z.drache.an) this.schuss.ruhe(); const schau = !!this.schuss.schau;   // „Inspect“: Sen landet auf der Fingerspitze
-    this.H.schritt(dt, { schau, feuer: z.feuer, laden: z.mag.laedt > 0 ? z.mag.fortschritt : -1, rueck: z.rueckruf > 0 ? z.rueckruf / 0.7 : 0, ulti: z.drache.an, lauf: Math.min(1, s.tempo / 8), schritt: s.schritt_ || 0, weg: this.faltF });
-    this.anzeige.schritt(dt, { mag: z.mag.zahl, laden: z.mag.laedt > 0 ? z.mag.fortschritt : -1, shift: 1 - z.flug.kuehl / ORI.flug.abklingen, faltE: z.faltE, ziel: this.ziele.length > 0, geste: this.H.geste && this.H.geste.art, weg: this.H.geste ? this.H.geste.t / this.H.geste.sek : 0 });
+    this.H.schritt(dt, { schau, feuer: z.feuer, laden: z.mag.laedt > 0 ? z.mag.fortschritt : -1, rueck: z.rueckruf > 0 ? z.rueckruf / 0.7 : 0, ulti: z.drache.an, lauf: Math.min(1, s.tempo / 8), schritt: s.schritt_ || 0, weg: this.faltF, lage: z.lage });
+    this.anzeige.schritt(dt, { mag: z.mag.zahl, laden: z.mag.laedt > 0 ? z.mag.fortschritt : -1, shift: 1 - z.flug.kuehl / ORI.flug.abklingen, faltE: z.faltE });
     const g = z.sen && !z.sen.da && !z.sen.getroffen && z.sen.ziel; if (g && g !== this.senZiel) this.sen.fliegZu({ get x() { return g.k.x; }, get y() { return g.k.y + g.a.h * 0.75; }, get z() { return g.k.z; } }, ORI.sen.hin, 0.12); this.senZiel = g || null;   // ihr Angriff: dieselbe Sen fliegt hin
-    this.sen.schritt(dt, z, z.drache.an || this.ulti.endeT < 90, this.H.hand, ruhig, schau);
+    this.sen.schritt(dt, z, z.drache.an || this.ulti.endeT < 90, this.H.hand, ruhig, schau, { bereit: z.faltE >= 1, ziel: z.faltE >= 1 && this.ziele[0] || null });
   }
   // wen E jetzt falten würde: dieselbe Regel wie die Fähigkeit (faltZiele), zehnmal je Sekunde
   _ziele(dt, z) {

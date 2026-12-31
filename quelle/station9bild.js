@@ -11,7 +11,7 @@ const AUSSEHEN = { levin: [0x3f6f86, 0], nora: [0x9a4a6a, 1], aydin: [0x6a5a8a, 
 export function person(name, leute) {
   if (name === 'ruiz') return feuerwehr('ruiz');
   if (name.startsWith('wehr')) return feuerwehr(name);
-  const [farbe, i] = AUSSEHEN[name] || [0x666a7a, 0], f = figurNetz(farbe, leute, null, i);
+  const [farbe, i] = AUSSEHEN[name] || [0x666a7a, 0], f = figurNetz(farbe, leute, null, i, name);
   if (name === 'kind') f.scale.setScalar(0.66); if (name === 'aydin') f.scale.setScalar(0.93);
   f.traverse((m) => { if (m.isMesh) m.castShadow = true; }); return f;
 }
@@ -71,6 +71,21 @@ export function kanne() { const g = new THREE.Group(), s = stoff('#3f9d58', 0.4,
 export function topf() { const g = new THREE.Group(), k = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.11, 0.24, 12), stoff('#b5603a', 0.85)), b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.19, 0), stoff('#3f7a3a', 0.8)); k.position.y = 0.12; b.position.y = 0.38; g.add(k, b); return g; }
 export function stufe() { const g = new THREE.Group(), s = stoff('#8a8078', 0.9), a = kiste(1.4, 0.45, 0.55, s); a.position.set(0, 0.22, -0.12); g.add(a); return g; }
 export function getraenkekasten() { const g = new THREE.Group(); const k = kiste(0.52, 0.26, 0.34, stoff('#c4322c', 0.6)); g.add(k); for (let i = 0; i < 8; i++) { const f = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.2, 8), stoff('#3f7a3a', 0.2)); f.position.set(-0.18 + (i % 4) * 0.12, 0.2, -0.07 + (i / 4 | 0) * 0.14); g.add(f); } return g; }
+// the cordon the fire brigade leaves round the wreck: cones, tape between them, the hose lying to the hydrant (seen only, walked through)
+export function absperrung() {
+  const g = new THREE.Group(), o = stoff('#ff7a2a', 0.7), w = stoff('#fff4e0', 0.7), band = stoff('#ffd23e', 0.6), rot = stoff('#c4322c', 0.5), tuch = stoff('#c9b48a', 0.95);
+  const stab = (a, b, dick, m, hoch = dick) => { const d = new THREE.Vector3().subVectors(b, a), q = new THREE.Mesh(new THREE.BoxGeometry(dick, hoch, d.length()), m); q.position.copy(a).addScaledVector(d, 0.5); q.lookAt(b); g.add(q); }, V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const K = [[-3.6, -2.9], [-0.4, -3.4], [3.3, -2.8], [3.6, 2.6], [0.2, 3.3], [-3.4, 2.8]];
+  K.forEach(([x, z], i) => {
+    const fuss = kiste(0.38, 0.04, 0.38, o), k = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.14, 0.62, 10), o), r = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.096, 0.16, 10), w);
+    fuss.position.set(x, 0.02, z); k.position.set(x, 0.33, z); r.position.set(x, 0.34, z); g.add(fuss, k, r);
+    if (i !== 2) { const [a, b] = K[(i + 1) % K.length]; stab(V(x, 0.62, z), V((x + a) / 2, 0.5, (z + b) / 2), 0.012, band, 0.07); stab(V((x + a) / 2, 0.5, (z + b) / 2), V(a, 0.62, b), 0.012, band, 0.07); }
+  });
+  const H = [[5.4, 3.6], [4.2, 2.2], [3.1, 2.6], [2.0, 1.7], [2.3, 0.6]]; for (let i = 0; i + 1 < H.length; i++) stab(V(H[i][0], 0.05, H[i][1]), V(H[i + 1][0], 0.05, H[i + 1][1]), 0.09, tuch);
+  const fass = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.62, 10), rot), kappe = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 6), rot), arm = kiste(0.42, 0.13, 0.13, rot);
+  fass.position.set(5.4, 0.31, 3.6); kappe.position.set(5.4, 0.62, 3.6); arm.position.set(5.4, 0.44, 3.6); g.add(fass, kappe, arm);
+  g.traverse((m) => { if (m.isMesh) m.castShadow = true; }); return g;
+}
 export function scherben(n = 40) { const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: '#cfe8f0', roughness: 0.1, metalness: 0.4, side: THREE.DoubleSide }); for (let i = 0; i < n; i++) { const q = new THREE.Mesh(new THREE.CircleGeometry(0.03 + (i % 4) * 0.012, 3), m); q.rotation.set(-Math.PI / 2 + (i % 5) * 0.05, 0, i); const r = 0.4 + (i % 9) * 0.17, a = i * 2.4; q.position.set(Math.cos(a) * r, 0.02, Math.sin(a) * r); g.add(q); } return g; }
 export function ball() { return new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 10), stoff('#e06a2a', 0.8)); }
 
