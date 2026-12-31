@@ -138,7 +138,7 @@ export function baueRegung(welt, stoff) {
   let mat = null; const meshes = [...felder].map(([k, f]) => { const me = f.netz(); if (mat) me.material = mat; else mat = me.material; me.name = 'st_regung_' + k; me.geometry.computeBoundingSphere(); me.geometry.boundingSphere.radius += 6; me.geometry.computeBoundingBox(); me.frustumCulled = true; me.visible = false; welt.add(me); return me; });
   welt.add(dunst.netz());
   // a few birds far above the roofs, gulls over the river
-  { const f = new Bewegt(), r = lcg(8); for (const [cx, cy, cz, n, rad] of [[-90, 40, -20, 9, 9], [112, 9, 40, 5, 10]]) for (let i = 0; i < n; i++) { const p = [cx, cy, cz]; f.weg(B.vogel, i * 0.9 + r(), cy > 20 ? 0.16 : 0.24, rad, p, () => { const g = cy > 20 ? 1.0 : 0.45; for (const s of [-1, 1]) f.dreieck([cx, cy, cz - 0.15], [cx + s * g, cy, cz], [cx, cy, cz + 0.2], F(cy > 20 ? '#3a3448' : '#f4f2ec'), S.stoff, [0, 1, 0]); }); }
+  { const f = new Bewegt(), r = lcg(8); for (const [cx, cy, cz, n, rad] of [[-90, 40, -20, 3, 9], [112, 9, 40, 5, 4]]) for (let i = 0; i < n; i++) { const p = [cx, cy, cz]; f.weg(B.vogel, i * 0.9 + r(), cy > 20 ? 0.16 : 0.24, rad, p, () => { const g = cy > 20 ? 1.0 : 0.45; for (const s of [-1, 1]) f.dreieck([cx, cy, cz - 0.15], [cx + s * g, cy, cz], [cx, cy, cz + 0.2], F(cy > 20 ? '#3a3448' : '#f4f2ec'), S.stoff, [0, 1, 0]); }); }
     const me = f.netz(); me.material = mat || me.material; me.name = 'st_voegel'; welt.add(me); }
   tiere(welt, stoff);
   let weit = WEIT.hoch; beimBlick((o) => { for (const me of meshes) { const b = me.geometry.boundingBox; me.visible = Math.hypot(Math.max(b.min.x - o.x, 0, o.x - b.max.x), Math.max(b.min.z - o.z, 0, o.z - b.max.z)) < weit; } });
