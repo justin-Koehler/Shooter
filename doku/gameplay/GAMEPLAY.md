@@ -21,6 +21,8 @@ Sie ist mehrfach belegt. Vorrang heute: offene Welt (reden, starten), dann Stadt
 ## Geld
 Regeln und Löhne: `quelle/geld.js`; Theken, Automat und Tasche: `quelle/handel.js`; Waren und Ankaufpreise: `quelle/waren.js`. Keine Daueranzeige (Justin, 31.12.). `besitz` hält Dauerhaftes, auch Wohnungen mit Ausbaustufe.
 
+Bezahlte Aufträge in der offenen Stadt: Paket für Nora (Angebot an ihrer Theke) und Kopfgeld auf eine AEGIS-Einheit (bei RESTWERT, erst wenn die Stadt besetzt ist). Ziele und Beträge: `quelle/auftraege.js`; im Spiel: `quelle/auftragspiel.js`. Ein laufender Auftrag wird nicht gespeichert.
+
 ## Wohnungen
 Drei Wohnungen: das Zimmer über Sal’s Barber (The Heights), das Loft auf dem Lagerhaus und das Penthouse mit Dachterrasse auf dem hohen Haus mit dem Plattenladen nördlich der Meridian Bank (beide im Block um Station 9). Am Schild vor der Tür kaufen, unten an der Tür betreten (kurze Blende), am Bett ruhen und speichern, am Brett ausbauen: einrichten, Trophäenregal (Rennmedaillen, erledigte Missionen, Sammelstücke), Werkbank (Beute zum RESTWERT-Preis zerlegen). Der gerade gespielte Held hinterlässt eigene Spuren an der Wand. Daten und Preise: `quelle/wohnung.js`.
 
