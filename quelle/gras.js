@@ -13,7 +13,11 @@ export const dichte = (d, r) => (d < r * 0.2 ? 1 : d > r ? 0 : Math.pow(1 - (d -
 // cells { x, z, n, d: [x, y, z, turn, size, tint, rank] }, sorted by rank; felder: [x0, x1, z0, z1, y, mask(x, z)]
 export function pflanze(felder, jeQm = 8) {
   const Z = []; for (const [x0, x1, z0, z1, y, maske] of felder) for (let cx = x0; cx < x1; cx += ZELLE) for (let cz = z0; cz < z1; cz += ZELLE) {
-    const L = [], n = ZELLE * ZELLE * jeQm; for (let i = 0; i < n; i++) { const x = cx + hz(cx * 3 + i, cz) * ZELLE, z = cz + hz(cz * 5 + i, cx) * ZELLE, m = maske(x, z); if (!m || hz(x, z + 7) > m) continue; const w = welle(x * 0.23, z * 0.23), t = welle(x * 0.09 + 40, z * 0.09), h = (0.6 + w * 0.85) * (m < 1 ? 0.7 : 1) * (0.75 + hz(i, x) * 0.5); L.push([x, y, z, hz(x, z) * 6.283, h, t, 0]); }
+    const L = [], n = ZELLE * ZELLE * jeQm; for (let i = 0; i < n; i++) { const x = cx + hz(cx * 3 + i, cz) * ZELLE, z = cz + hz(cz * 5 + i, cx) * ZELLE, m = maske(x, z); if (!m || hz(x, z + 7) > m) continue;
+      // large patches: tall and short meadow, trodden spots that are nearly bare, short along every edge
+      const w = welle(x * 0.23, z * 0.23), t = welle(x * 0.09 + 40, z * 0.09), tritt = welle(x * 0.17 + 9, z * 0.17 + 23), rand = m < 1 || !maske(x - 0.7, z) || !maske(x + 0.7, z) || !maske(x, z - 0.7) || !maske(x, z + 0.7);
+      if (tritt > 0.72 && hz(z, i) < 0.85) continue;
+      const h = (0.3 + w * w * 1.25) * (rand ? 0.5 : 1) * (tritt > 0.64 ? 0.55 : 1) * (0.75 + hz(i, x) * 0.5); L.push([x, y, z, hz(x, z) * 6.283, h, t, 0]); }
     if (!L.length) continue; L.forEach((q, i) => { q[6] = i / L.length; }); Z.push({ x: cx + ZELLE / 2, y, z: cz + ZELLE / 2, n: L.length, d: Float32Array.from(L.flat()) });
   }
   return Z;
@@ -34,9 +38,9 @@ export class Gras {
         vec3 transformed = vec3( position.x * cs - position.z * sn, position.y, position.x * sn + position.z * cs ) * vec3( 1.0 + weit * 0.035, 1.0, 1.0 + weit * 0.035 ) * gr;
         float wl = sin( uWind * 1.1 + aOrt.x * 0.22 + aOrt.z * 0.31 ) * 0.6 + sin( uWind * 2.3 + aOrt.x * 0.7 - aOrt.z * 0.4 ) * 0.3, bg = aHoch * aHoch * gr;
         transformed.x += ( 0.05 + 0.075 * wl + 0.018 * sin( uWind * 7.0 + aOrt.x * 9.0 ) ) * bg; transformed.z += 0.04 * wl * bg; transformed += aOrt.xyz;
-        vec3 satt = mix( vec3( 0.105, 0.17, 0.045 ), vec3( 0.2, 0.3, 0.07 ), clamp( aHoch * 1.6, 0.0, 1.0 ) ); satt = mix( satt, vec3( 0.371, 0.479, 0.102 ), smoothstep( 0.35, 1.0, aHoch ) );
-        vGras = mix( satt, satt * vec3( 1.75, 1.05, 0.9 ) + vec3( 0.05, 0.02, 0.0 ), smoothstep( 0.62, 0.9, aArt.y ) ); vGras = mix( vGras, vGras * vec3( 0.72, 0.9, 0.9 ), smoothstep( 0.4, 0.15, aArt.y ) );`);
-      sh.fragmentShader = 'varying vec3 vGras;\n' + sh.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb = vGras;').replace('#include <normal_fragment_begin>', 'vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vGras * 0.34;');
+        vec3 satt = mix( vec3( 0.045, 0.095, 0.04 ), vec3( 0.15, 0.25, 0.07 ), clamp( aHoch * 1.6, 0.0, 1.0 ) ); satt = mix( satt, vec3( 0.27, 0.4, 0.1 ), smoothstep( 0.35, 1.0, aHoch ) );
+        vGras = mix( satt, satt * vec3( 1.5, 1.05, 0.85 ) + vec3( 0.03, 0.012, 0.0 ), smoothstep( 0.62, 0.9, aArt.y ) ); vGras = mix( vGras, vGras * vec3( 0.66, 0.86, 0.95 ), smoothstep( 0.45, 0.2, aArt.y ) );`);
+      sh.fragmentShader = 'varying vec3 vGras;\n' + sh.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb = vGras;').replace('#include <normal_fragment_begin>', 'vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vGras * 0.22;');
     };
     m.customProgramCacheKey = () => 'gras'; const me = this.me = new THREE.Mesh(g, m); me.name = 'gras'; me.frustumCulled = false; me.receiveShadow = true; me.matrixAutoUpdate = false; welt.add(me); beimBlick((o, s) => this.blick(o, s));
   }

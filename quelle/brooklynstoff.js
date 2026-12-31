@@ -292,14 +292,16 @@ export function laubStoff(bild) {
   const m = new THREE.MeshStandardMaterial({ map: bild, vertexColors: true, roughness: 0.75, alphaTest: 0.45, side: THREE.DoubleSide });
   m.defines = { ...m.defines, COMIC_GLATT: '' };
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uWind = WIND; sh.vertexShader = 'uniform float uWind;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    sh.uniforms.uWind = WIND; sh.vertexShader = 'uniform float uWind; varying vec2 vLaubTon;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       { vec3 wo = vec3( 0.0 );
         #ifdef USE_INSTANCING
           wo = instanceMatrix[ 3 ].xyz;
         #endif
-        float ph = wo.x * 0.21 + wo.z * 0.17, h = max( position.y - 2.5, 0.35 ); transformed.x += ( sin( uWind * 0.9 + ph ) * 0.035 + sin( uWind * 2.7 + position.x * 2.0 + position.y * 3.0 + ph ) * 0.018 ) * h; transformed.z += cos( uWind * 0.8 + ph * 1.3 + position.y ) * 0.03 * h; }`);
+        float ph = wo.x * 0.21 + wo.z * 0.17, h = max( position.y - 2.5, 0.35 ); transformed.x += ( sin( uWind * 0.9 + ph ) * 0.035 + sin( uWind * 2.7 + position.x * 2.0 + position.y * 3.0 + ph ) * 0.018 ) * h; transformed.z += cos( uWind * 0.8 + ph * 1.3 + position.y ) * 0.03 * h;
+        // every tree (and every patch of shrubs) has a tone of its own
+        vec2 q = wo.xz + ( wo.x == 0.0 && wo.z == 0.0 ? floor( position.xz / 3.0 ) * 3.0 : vec2( 0.0 ) ); vLaubTon = fract( sin( vec2( dot( q, vec2( 12.9898, 78.233 ) ), dot( q, vec2( 39.346, 11.135 ) ) ) ) * 43758.5453 ); }`);
     // the card's own back side must not turn the crown's normal round
-    sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+    sh.fragmentShader = 'varying vec2 vLaubTon;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix( 0.84, 1.14, vLaubTon.x ) * mix( vec3( 0.93, 1.02, 1.08 ), vec3( 1.12, 0.98, 0.86 ), vLaubTon.y );').replace('#include <normal_fragment_begin>', 'vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 totalEmissiveRadiance += diffuseColor.rgb * vec3( 0.1, 0.11, 0.08 );
       #if NUM_DIR_LIGHTS > 0
         { float durch = pow( saturate( dot( normalize( vViewPosition ), -directionalLights[ 0 ].direction ) * 0.5 + 0.5 ), 3.0 ) * saturate( 0.55 - 0.45 * dot( normal, normalize( vViewPosition ) ) + 0.3 ); totalEmissiveRadiance += diffuseColor.rgb * diffuseColor.rgb * directionalLights[ 0 ].color * vec3( 1.0, 0.95, 0.5 ) * durch * 0.16; }

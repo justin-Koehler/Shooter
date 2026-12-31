@@ -4,6 +4,8 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Skyline, Grün und Fahrzeuge** (Grafik-Umbau Phase 6, 31.12.): die Ferne ist nicht mehr rosa, sondern kühl blau mit dunklen Dächern; hinter dem Kartenrand stehen Kirchen, Werke mit Schornsteinen, Parks und unterschiedlich hohe Häuser; die Brücke hat Backsteintürme, türkisen Stahl und eine helle Kante; Gras in hohen und kurzen Flecken mit ausgetretenen Stellen und kurzen Rändern, Baumkronen in eigenen Tönen; ruhigere Autoscheiben, manche Wagen ausgeblichen und schmutziger.
+
 - **Neue Farben und Oberflächen** (Grafik-Umbau Phase 2, 31.12.): bernsteinfarbene Sonne, petrolfarbene Schatten statt Violett, roter Backstein, gemalte Farbfelder und Pinselstriche auf Wänden und Gehwegen, tiefere Fensterlaibungen. Die alte Farbgebung bleibt mit `?farben=alt` zu sehen.
 - **Bewohner: Kleidung, Blinzeln, weiche Bewegungen** (Grafik-Umbau Phase 3, zweiter Schritt, 31.12.): rundere Schultern, Stoff staut sich an Ellbogen und Schuhen, Gürtel, gemaltes Licht und Abnutzung auf dem Stoff; Bewohner blinzeln, gehen an und bremsen, wechseln die Haltung ohne Sprung.
 - **Die Rettung am Unfallauto** (Justin, 31.12.): die Fahrertür mit der Axt in vier Hieben aufbrechen, die Last vom Kollegen übernehmen und zweimal klopfen, Daniel herausziehen und zur Sanitäterin stützen.
