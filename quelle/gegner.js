@@ -251,15 +251,25 @@ export class Schlacht {
   _ruhen(g, dt, extra) {
     const k = g.k; g.sieht = false; g.salve = 0; g.misst = 0;
     if (g.zustand === 'landet' && (g.uhr -= dt) <= 0) g.zustand = 'jagt';
+    const P = g.streife && g.runde;   // a squad of the city (streifen.js): it sets the next spot itself, a post or the one in front
     let v = g.zustand === 'jagt' && !g.fest ? Math.min(1.3, g.a.tempo * 0.4) : 0, vx = 0, vz = 0;
     if (v) {
-      if (!g.runde || (g.rundeUhr -= dt) <= 0) { g.runde = { x: k.x + (this.r() - 0.5) * 40, z: k.z + (this.r() - 0.5) * 40 }; g.rundeUhr = 9 + this.r() * 9; g.wegUhr = 0; }
-      if ((g.wegUhr -= dt) <= 0) { g.wegUhr = 0.6; g.ziel = naechsterWeg(this, k, g.runde); }
-      const zx = g.ziel.x - k.x, zz = g.ziel.z - k.z, l = Math.hypot(zx, zz);
-      if (l < 1 || Math.hypot(g.runde.x - k.x, g.runde.z - k.z) < 2) v = 0;   // there: stands and looks about until the next round
-      else { vx = zx / l * v; vz = zz / l * v; g.gier = Math.atan2(-vx, -vz); }
+      if (!g.streife && (!g.runde || (g.rundeUhr -= dt) <= 0)) { g.runde = { x: k.x + (this.r() - 0.5) * 40, z: k.z + (this.r() - 0.5) * 40 }; g.rundeUhr = 9 + this.r() * 9; g.wegUhr = 0; }
+      const r = g.runde, weit = r ? Math.hypot(r.x - k.x, r.z - k.z) : 0;
+      if (!r || weit < (P ? r.abstand ?? 1 : 2)) v = 0;   // there: stands and looks about until the next round
+      else {
+        if (P && (weit < 30 || this.raum.sicht(k.x, k.y + 0.6, k.z, r.x, k.y + 0.6, r.z))) g.ziel = r; else if ((g.wegUhr -= dt) <= 0 || !g.ziel) { g.wegUhr = 0.6; g.ziel = naechsterWeg(this, k, r); }
+        const zx = g.ziel.x - k.x, zz = g.ziel.z - k.z, l = Math.hypot(zx, zz);
+        if (l < 1 && g.ziel !== r) v = 0;
+        else {
+          if (P && r.abstand === 2) v = Math.min(g.a.tempo, v + (weit - 2) * 0.4);   // catches up with the one in front
+          vx = zx / l * v; vz = zz / l * v; g.gier = Math.atan2(-vx, -vz);
+        }
+      }
+      if (!v && P && r.blick) g.gier = Math.atan2(k.x - r.blick[0], k.z - r.blick[1]);
     }
-    g.tempo = v; this.raum.bewege(k, vx * dt, vz * dt, g.a.flug ? 0.0001 : dt, extra, GRENZE);
+    const x0 = k.x, z0 = k.z; this.raum.bewege(k, vx * dt, vz * dt, g.a.flug ? 0.0001 : dt, extra, GRENZE);
+    g.tempo = v ? Math.hypot(k.x - x0, k.z - z0) / Math.max(dt, 1e-4) : 0; g.gang += g.tempo * dt;   // the legs move with the ground covered
   }
   // you touched one: it and every peaceful one close by stop being peaceful
   reize(g) {

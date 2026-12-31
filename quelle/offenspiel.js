@@ -1,18 +1,24 @@
 // The open world in the game: puts missions, events, alert, trust, safe places and the change of hero together. The rules are in
 // offenwelt.js, the data in offenplan.js, the pictures in offenbild.js / offenkarte.js. main.js calls: beginne, zeit, vor, schritt, kamera.
 import { Zugkampf } from './offenzug.js';
+import { Handel } from './handel.js';
+import { LOHN } from './geld.js';
 import { Fahndungswelt } from './fahndungswelt.js';
 import { Durchsagen } from './stadt_propaganda.js';
-import { OffeneWelt, liesStand, leererStand, Alarm, Handgriffe, Einsaetze, Rennen, Leine, medaille, vertrauenStufe } from './offenwelt.js';
+import { OffeneWelt, MISSION, liesStand, leererStand, Alarm, Handgriffe, Einsaetze, Rennen, Leine, medaille, vertrauenStufe } from './offenwelt.js';
 import { EINSAETZE, FAHNDUNG, RUIZ_WISSEN, RUIZTISCH, LEBEN, HELDENORTE, HALLE, GRUSS, SCHEU, RUIZ, METRO, SICHER, WACHE, SEITEN, VIERTELNAME, VIERTEL_OFFEN, PERSONEN } from './offenplan.js';
 import { OFFEN_MISSIONEN } from './offenmissionen.js';
 import { weich, Offenbild, SCHILD_WEIT } from './offenbild.js';
 import { Offenkarte } from './offenkarte.js';
 import { Heldenwechsel } from './heldenwechsel.js';
 import { Leben } from './offenleben.js';
+import { Streifen } from './streifen.js';
+import { Anfahrt } from './anfahrt.js';
+import { polizistNetz } from './leute.js';
 import { Kampagne } from './kampagne.js';
 import { viertelBei, hoeheBei } from './stadtplan.js';
 
+const MEDAILLEN = ['bronze', 'silver', 'gold'];
 const SPEICHER = 'offen', weg = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), eins = (L) => L[Math.floor(Math.random() * L.length)];
 export const ZEITEN_OFFEN = [['gold', 'Golden hour'], ['tag', 'Midday'], ['abend', 'Dusk'], ['nacht', 'Night']];
 // AEGIS only: Hollow do not report to anybody
@@ -30,7 +36,7 @@ export class Offenspiel {
     this.bild = new Offenbild(d.scene, { leute: d.leute, helden: d.helden, figurStoff: d.figurStoff, boden: this.boden, funken: d.funken, stufe: () => d.spiel.stufe, kamera: d.kamera || d.spiel.kamera, wirkung: d.bild.wirkung });
     this.wechsel = new Heldenwechsel({ kamera: d.kamera, bild: this.bild, boden: this.boden, da: (h) => this._heldDa(h), ende: (h) => this._heldFrei(h) });
     this.leben = new Leben(this); this.toene = this.leben.klang; this.karte.wahl = (a, w) => this._wahl(a, w); this.finger = {}; this.karte.hand = (id, an) => { if (id === 'of-hand') { this.finger.f = an; if (an) this.fDruck = true; } else if (id === 'of-plan') { if (an) this.oeffneKarte(); } else if (id === 'of-wer') { if (an) this.radTipp = true; } else if (id === 'of-rad' && this.rad) { if (an === null) this.radTipp = true; else this.radFinger = an; } };
-    addEventListener('keydown', (e) => { if (!this.karte.offen || e.repeat) return; if (['Escape', 'KeyM', 'Tab'].includes(e.code)) { e.preventDefault(); this.schliesse(); } }); this.an = false; this.himmel = null;
+    addEventListener('keydown', (e) => { if (!this.karte.offen || e.repeat) return; if (['Escape', 'KeyM', 'Tab', 'KeyI'].includes(e.code)) { e.preventDefault(); this.schliesse(); } }); this.an = false; this.himmel = null;
   }
   stand() { return liesStand(this.d.merk.hol(SPEICHER)); }
   // one line for the main menu
@@ -38,7 +44,8 @@ export class Offenspiel {
 
   beginne({ neu = false } = {}) {
     const d = this.d; if (neu) d.merk.setz(SPEICHER, ''); this.w = new OffeneWelt(neu ? leererStand() : this.stand()); const s = this.w.s; this.an = true;
-    Object.assign(this, { alarm: new Alarm(), griffe: new Handgriffe(), ein: new Einsaetze(), leine: new Leine(), rennen: null, marke: null, tempo: 1, uhr: 0, langsam: 0, sag: 6, radio: [], patrouille: 40, sichtUhr: 0, gesehen: false, sicherHier: null, fUhr: 0, spaeter: [], viertel: null, himmel: null, rad: null, warten: null });
+    this.handel = new Handel(this);
+    Object.assign(this, { alarm: new Alarm(), griffe: new Handgriffe(), ein: new Einsaetze(), leine: new Leine(), rennen: null, marke: null, tempo: 1, uhr: 0, langsam: 0, sag: 6, radio: [], streifen: new Streifen(), anfahrt: null, anrufe: 0, sichtUhr: 0, gesehen: false, sicherHier: null, fUhr: 0, spaeter: [], viertel: null, himmel: null, rad: null, warten: null });
     this.bild.raeume(null); for (const g of ['ruiz', 'halle', 'leute', 'dank', 'mission', 'dauer', 'einsatz', 'heldszene', 'rennen', 'nach', 'drinnen']) this.bild.raeume(g); for (const q of [...this.bild.dinge]) this.bild.weg(q);
     document.body.classList.add('offen'); this.karte.zu();
     const held = this.w.offen && d.waehlbar.includes(s.held) ? s.held : 'funke'; if (d.spiel.heldId !== held) d.waehleHeld(held); d.setzeZeit(s.zeit);
@@ -50,7 +57,7 @@ export class Offenspiel {
     this.sichere();
   }
   art() { return this.an && this.d.lauf.art === 'offen'; }
-  schluss() { if (!this.an) return; this.zug?.ende(); this.zug = null; this.sichere(); this.an = false; this.d.spiel.lage = undefined; this.karte.rad(null); this.karte.zu(); document.body.classList.remove('offen', 'of-still', 'film'); this.karte.tafel(null); this.karte.griff(null); this.karte.leine(null); this.fahndung.aus(); this.tempo = 1; this.bild.g.visible = false; this.wechsel.l = null; this.leben.auf(true); }
+  schluss() { if (!this.an) return; this.zug?.ende(); this.zug = null; this.sichere(); this.an = false; this.d.spiel.lage = undefined; this.karte.rad(null); this.karte.zu(); document.body.classList.remove('offen', 'of-still', 'film'); this.karte.tafel(null); this.karte.griff(null); this.karte.leine(null); this.fahndung.aus(); this.anfahrt?.leere(this._anDer); this.tempo = 1; this.bild.g.visible = false; this.wechsel.l = null; this.leben.auf(true); }
   sichere() { const s = this.w.s, k = this.d.spieler.k; if (this.art() && !this.wechsel.an && k.boden && !this.leben.sitz) { s.ort = [+k.x.toFixed(1), +k.z.toFixed(1), +k.y.toFixed(1), +this.d.spieler.gier.toFixed(2)]; } s.held = this.d.spiel.heldId; this.d.merk.setz(SPEICHER, JSON.stringify(s)); }
   _spaeter(t, tu) { this.spaeter.push({ t, tu }); }
   _funk(wer, text) { this.d.welt.funk(wer, text); }
@@ -78,7 +85,7 @@ export class Offenspiel {
   starteMission(id) {
     const d = this.d, m = OFFEN_MISSIONEN[id]; if (!m || !(this.w.starte(id) || this.w.fertig(id))) return false; const L = d.lauf, S = this.w.s;
     if (this.w.s.aktiv !== id) this.w.s.aktiv = id;   // a finished one, once more from the wall
-    this.nochmal = this.w.fertig(id); this.spaeter = []; this.leben.auf(true); this.ein.ende(); this.griffe = new Handgriffe(); for (const g of ['einsatz', 'rennen', 'dauer', 'mission', 'drinnen', 'relief']) this.bild.raeume(g); this.rennen = null; this.alarm.neu(); this.fahndung.aus(); d.leere(); this.karte.tafel(null); this.karte.griff(null);
+    this.nochmal = this.w.fertig(id); this.spaeter = []; this.leben.auf(true); this.ein.ende(); this.griffe = new Handgriffe(); for (const g of ['einsatz', 'rennen', 'dauer', 'mission', 'drinnen', 'relief']) this.bild.raeume(g); this.rennen = null; this.alarm.neu(); this.fahndung.aus(); this.anfahrt?.leere(this._anDer); d.leere(); this.karte.tafel(null); this.karte.griff(null);
     if (d.spiel.heldId !== 'funke') d.waehleHeld('funke');   // these are Funke's
     const K0 = S.sicher ? { schritt: S.sicher.schritt, ort: S.sicher.ort } : {}; this.himmel = m.himmel; d.held.neu();
     Object.assign(L, { art: 'kampagne', lockdown: { ...m, sieg: { titel: m.titel, text: '' } }, missionUhr: 0, roboter: 0, tode: 0, waffen: 'alle', marke: null }); d.schw.beginne(S.sicher ? { tode: S.sicher.tode } : null); d.anzeige.modus('kampagne');
@@ -90,7 +97,7 @@ export class Offenspiel {
   gesichert() { const K = this.d.lauf.kampagne; if (K && K.sicherOrt && this.w.s.aktiv) { this.w.sichere(K.sicherNr, K.sicherOrt); this.w.s.sicher.tode = this.d.lauf.verbraucht || 0; this.d.held.heile(60); this.sichere(); } }
   // the last step is done: rewards, what is open now, and on with it (no menu, no jump)
   missionFertig() {
-    const d = this.d, m = d.lauf.lockdown, r = this.w.beende(m.id); this.bild.raeume('mission'); d.schw.geschafft(m.id);
+    const d = this.d, m = d.lauf.lockdown, r = this.w.beende(m.id); this.bild.raeume('mission'); d.schw.geschafft(m.id); if (r.erst) this.handel.lohn(MISSION[m.id]?.art === 'neben' ? LOHN.neben : LOHN.haupt, m.stadtfrei ? 14 : 3);
     if (m.folgt && !this.nochmal) { this.sichere(); this.starteMission(m.folgt); return; }
     this._frei(); this.bild.raeume('dauer'); this._stadt(); if (m.id === 'sekunden') { this.alarm.neu(); this.ein.pause = 70; }
     if (METRO[m.id] && !this.nochmal) this.radio.push(m.id);
@@ -166,6 +173,7 @@ export class Offenspiel {
   _wahl(a, w) {
     const d = this.d;
     if (a === 'zu') this.schliesse();
+    else if (a.startsWith('g-')) this.handel.wahl(a, w);
     else if (a === 'marke') { if (typeof w === 'string') { const q = this._zeichen().find((x) => x.id === w); this.zielZeichen = this.zielZeichen === w ? null : w; this.marke = this.zielZeichen && q ? [q.x, q.z] : null; if (this.karte.S.reise && q && q.art === 'sicher') { this.reise(w); return; } } else { this.zielZeichen = null; this.marke = this.marke && weg(this.marke, w) < 12 ? null : w; } this.karte.S.marke = this.marke; this.karte.S.Z = this._zeichen(); this.karte._male(document.querySelector('#of-blatt canvas')); }
     else if (a === 'karte') { this.karte.zu(); d.lauf.pause = false; this.oeffneKarte(true); }
     else if (a === 'reise') this.reise(w);
@@ -220,7 +228,7 @@ export class Offenspiel {
     if (this.wechsel.an) { if (druck || e.war('weiter')) this.wechsel.weiter(); e.einmal.clear(); return; }
     if (this.leben.vor(dt, druck)) return;
     if (d.lauf.tot) { this.karte.griff(null); this.karte.tafel(null); return; }
-    this._radSchritt(dt); if (this.rad) return; if (e.war('karte')) { this.oeffneKarte(); return; } if (e.war('wo')) { this.woFrage = true; } if (e.war('hudaus')) { this.stillAn = !this.stillAn; this.karte.still(this.stillAn); d.anzeige.hinweis(this.stillAn ? 'Display off · H' : 'Display on', 1.4); }
+    this._radSchritt(dt); if (this.rad) return; if (e.war('karte')) { this.oeffneKarte(); return; } if (e.war('beutel')) { this.handel.oeffne('beutel'); return; } this.handel.schritt(dt); if (e.war('wo')) { this.woFrage = true; } if (e.war('hudaus')) { this.stillAn = !this.stillAn; this.karte.still(this.stillAn); d.anzeige.hinweis(this.stillAn ? 'Display off · H' : 'Display on', 1.4); }
     const nimm = () => e.einmal.delete('schau');
     // 1. things to do with the key held
     if (this._sperre()) for (const h of this.griffe.liste) h.sperre = h.gruppe === 'einsatz'; else for (const h of this.griffe.liste) h.sperre = false;
@@ -248,6 +256,7 @@ export class Offenspiel {
     else if (w.id === 'labor') this._blende(() => { this.schluss(); d.fracture(); });
   }
   _reden(ort) {
+    const laden = this.handel.nah(this.d.spieler.k); if (laden) return laden;
     const l = this.leben.nah(ort); if (l) return l; const h = this.leben.halle().find((q) => q[0] !== this.d.spiel.heldId && this.w.offen && weg(ort, [q[1], q[2]]) < 2.3), k = this.d.spieler.k;
     if (h) return { text: `Talk to ${this.d.name(h[0])}`, tu: () => this.d.anzeige.rede(this.d.name(h[0]), h[4], 3.4) };
     if (this.ruizDrin && weg(ort, this.ruizOrt) < 2.8) return { text: 'Report to Captain Ruiz', tu: () => this.oeffneRuiz() };
@@ -272,7 +281,7 @@ export class Offenspiel {
     const d = this.d, k = d.spieler.k, ort = [k.x, k.z], L = d.lauf, W = this.w; this.uhr += dt; this.bild.schritt(dt, k); this.fahndung.schritt(dt, this.alarm.stufe, k, d.spiel.heldId); this._wehr(dt);
     if (this.zug) { if (L.art !== 'kampagne' || L.kampagne?.s?.d.typ !== 'zug') this.zug.ende(); else this.zug.schritt(dt); if (this.zug.aus) this.zug = null; }
     for (const q of [...this.spaeter]) if (this.spaeter.includes(q) && (q.t -= dt) <= 0) { this.spaeter.splice(this.spaeter.indexOf(q), 1); q.tu(); if (!this.an) return; }
-    friede(d.gefecht.schlacht.gegner, L.art === 'offen' && W.offen && !this.alarm.stufe);
+    friede(d.gefecht.schlacht.gegner, L.art === 'offen' && W.offen && !this.alarm.stufe); this._streifen(dt); this._anfahrt(dt);
     d.spiel.lage = this.lage(dt); if (this.wechsel.an) return; const frei = L.art === 'offen'; this.leben.schritt(dt, ort); this._melde(dt);
     // signs over heads
     if (frei) this._schilder(ort);
@@ -312,7 +321,7 @@ export class Offenspiel {
     const v = viertelBei(...ort); if (v && v !== this.viertel) { const erst = this.viertel === null; this.viertel = v; if (!erst && VIERTELNAME[v]) d.anzeige.hinweis(VIERTELNAME[v], 2.2); }
     this.sicherHier = this.w.zeichen().find((q) => q.art === 'sicher' && weg(ort, [q.x, q.z]) < 13) || null; if (this.sicherHier) d.held.heile(1.5);
     if (this.marke && weg(ort, this.marke) < 6) { this.marke = null; this.zielZeichen = null; }
-    for (const g of [...d.gefecht.schlacht.gegner]) if (weg(ort, [g.k.x, g.k.z]) > 135 && g.leben > 0) { g.weit = (g.weit || 0) + dt; if (g.weit > 4) d.entferneGegner(g); } else g.weit = 0;
+    for (const g of [...d.gefecht.schlacht.gegner]) if (!g.streife && weg(ort, [g.k.x, g.k.z]) > 135 && g.leben > 0) { g.weit = (g.weit || 0) + dt; if (g.weit > 4) d.entferneGegner(g); } else g.weit = 0;
   }
   // clean display: beam and cracks instead of compass and minimap
   _fuehrung(k, ort, z) {
@@ -334,7 +343,7 @@ export class Offenspiel {
   _baueEinsatz(e) { this._raeumEinsatz(); for (const [was, x, z, knopf] of e.aufgaben) this.bild.handgriff(this.griffe.dazu(was, x, z, { gruppe: 'einsatz', knopf })); for (const [x, z, g] of e.autos || []) this.bild.auto(x, z, g, 'einsatz', x > 0 ? '#d6a23c' : '#8a3f4a', x > 0); this.wacht = (e.wacht || []).map(([a, x, z]) => this.d.gefecht.setze(a, x, z, { wache: true })).filter(Boolean); }
   _raeumEinsatz() { this.griffe.weg('einsatz'); this.bild.raeume('einsatz'); this.wacht = null; }
   probe(id) { this.ein.nimm(EINSAETZE.find((e) => e.id === id)); } // for tests and pictures
-  _einsatzFertig(e) { const d = this.d; this.ein.ende(); this.zielZeichen = null; this.w.s.gesagt[e.id] = 1; if (e.danach === 'karussell') this.leben.sperre(); d.klang.geschafft(); this._vertrauen(this.w.vertraue(e.v, e.lohn), 3.4); if (METRO[e.id]) this.radio.push(e.id); this._spaeter(20, () => { if (!this.ein.jetzt || !this.ein.jetzt.da) this._raeumEinsatz(); }); this._stadtLeute = true; this.sichere(); }
+  _einsatzFertig(e) { const d = this.d; this.handel.lohn(LOHN.einsatz[(e.groesse || 2) - 1] || LOHN.einsatz[1]); this.ein.ende(); this.zielZeichen = null; this.w.s.gesagt[e.id] = 1; if (e.danach === 'karussell') this.leben.sperre(); d.klang.geschafft(); this._vertrauen(this.w.vertraue(e.v, e.lohn), 3.4); if (METRO[e.id]) this.radio.push(e.id); this._spaeter(20, () => { if (!this.ein.jetzt || !this.ein.jetzt.da) this._raeumEinsatz(); }); this._stadtLeute = true; this.sichere(); }
   _vertrauen(r, nach) { if (!r || r.von === r.bis) return; this._spaeter(nach, () => { this.d.anzeige.hinweis(`${VIERTELNAME[r.v]}: trust ${Math.round(r.bis)}${r.stufe ? `. ${r.stufe.text}` : ''}`, r.stufe ? 5 : 3); if (r.stufe) this._stadt(); }); }
   // AEGIS
   _alarm(dt, ort) {
@@ -342,12 +351,35 @@ export class Offenspiel {
     if ((this.sichtUhr -= dt) <= 0) { this.sichtUhr = 0.35; const vor = this.gesehen; this.gesehen = G.some((g) => g.leben > 0 && !g.wacht && !g.ruht && vonAegis(g) && weg(ort, [g.k.x, g.k.z]) < 45 && d.raum.sicht(g.k.x, g.k.y + 1.5, g.k.z, k.x, k.y + 1.4, k.z)); if (this.gesehen && !vor && A.stufe === 0) A.tat(13); }
     for (const e of A.schritt(dt, { gesehen: this.gesehen, sicher: !!this.sicherHier && !this.gesehen, unten: k.y < -1.5 || k.y > this.boden(k.x, k.z) + 5 || k.y > 6.5 })) {
       if (e.typ === 'stufe') { if (e.hoch) { d.klang.warnung(4); if (e.stufe === 1) this._funk('aegis', 'Unregistered activity. A unit has been sent to verify.'); else if (e.stufe === 5) this._funk('aegis', 'Extermination protocol. All units. No more questions.'); } else if (e.stufe === 0) { for (const g of G) g.gereizt = false; d.anzeige.hinweis('They lost you', 2.4); } }
-      else if (d.gefecht.lebend() + e.arten.length <= 10) this._trupp(e.arten);
+      else if (d.gefecht.lebend() + (this.anfahrt?.wartet() || 0) - G.filter((g) => g.ruht).length + e.arten.length <= 10) this._trupp(e.arten);
     }
-    if (!A.stufe && !this.sicherHier && !this.ein.jetzt?.da && (this.patrouille -= dt) <= 0) { this.patrouille = 80 + Math.random() * 60; const v = this.viertel; if (d.gefecht.lebend() < 3 && VIERTEL_OFFEN.includes(v)) { if ((this.w.s.vertrauen[v] || 0) >= 80) d.anzeige.rede('Neighbor', 'Two white suits, coming your way. You did not hear it from me.', 3.4); this._trupp(['trooper', 'trooper'], true); } }
   }
-  _trupp(arten, wache = false) { const d = this.d, o = d.gefecht.ortFuerGruppe(null, wache ? 6 : 3); if (!o) return; if (!wache) d.gefecht.bringe(arten, o); else arten.forEach((a, i) => d.gefecht.setze(a, o.x + i * 1.6, o.z, { wache: true })); }
-  abschuss(g) { const V = this.d.spiel.volk; if (V && V.melde && g.k) V.melde('besiegt', { x: g.k.x, y: g.k.y, z: g.k.z, stark: g.boss ? 1 : 0.5 }); if (this.w.offen && this.d.lauf.art === 'offen' && vonAegis(g)) this.alarm.tat(this.wacht && this.wacht.includes(g) ? 4 : 9); }
+  // Nobody appears out of thin air (Justin, 31 Dec): every other squad drives up in an AEGIS transporter, the rest (and any
+  // squad no road leads to) comes by carrier; the police send a car of their own along
+  _trupp(arten) {
+    const k = this.d.spieler.k, V = this.d.spiel.unterwegs?.verkehr;
+    if (V && !this.anfahrt) this.anfahrt = new Anfahrt(V);
+    const A = this.anfahrt;
+    if (A && !A.hat('polizei')) A.ruf('polizei', [], k);
+    if (!(++this.anrufe % 2 && A && A.ruf('aegis', arten, k))) this._carrier(arten);
+  }
+  _carrier(arten) { const d = this.d, k = d.spieler.k, o = d.gefecht.ortFuerGruppe(null, 3) || d.gefecht.plaetze(1, [k.x, k.z], 14, 30)[0]; if (o) d.gefecht.landen(o.x, o.z, arten); }
+  _anfahrt(dt) {
+    if (!this.anfahrt) return; const d = this.d;
+    this._anDer ||= {
+      setze: (art, x, z) => { const p = { x, y: this.boden(x, z) + 0.3, z, vy: 0, r: 0.6, h: 2, boden: false }; d.raum.bewege(p, 0, 0, 1e-4); d.gefecht.setze(art, p.x, p.z); },
+      aussteigen: (x, z, blick) => { const f = polizistNetz(d.leute); f.position.set(x, this.boden(x, z), z); f.rotation.y = blick + Math.PI; d.scene.add(f); return f; },   // the officer looks along −z
+      einsteigen: (f) => d.scene.remove(f),
+      ersatz: (fracht) => this._carrier(fracht),
+    };
+    if (d.lauf.art !== 'offen') this.anfahrt.leere(this._anDer); else this.anfahrt.schritt(dt, d.spieler.k, this._anDer, this.alarm.stufe > 0);
+  }
+  // the squads that are always out (streifen.js): only in the free city once AEGIS holds it
+  _streifen(dt) {
+    const d = this.d, k = d.spieler.k; if (this.story || !this.w.offen || d.lauf.art !== 'offen') return;
+    this.streifen.schritt(dt, k, { gegner: () => d.gefecht.schlacht.gegner, setze: (a, x, z) => d.gefecht.setze(a, x, z), entferne: (g) => d.entferneGegner(g), sieht: (x, z) => d.raum.sicht(k.x, k.y + 1.6, k.z, x, this.boden(x, z) + 1.4, z) });
+  }
+  abschuss(g) { if (vonAegis(g)) this.handel.abschuss(g); const V = this.d.spiel.volk; if (V && V.melde && g.k) V.melde('besiegt', { x: g.k.x, y: g.k.y, z: g.k.z, stark: g.boss ? 1 : 0.5 }); if (this.w.offen && this.d.lauf.art === 'offen' && vonAegis(g)) this.alarm.tat(this.wacht && this.wacht.includes(g) ? 4 : 9); }
   // races
   _rennen(q) { this.bild.erfolgWeg(); this.rennen = new Rennen(q); this.ein.ende(); this._raeumEinsatz(); this._ring(); }
   _ring() { this.bild.raeume('rennen'); const p = this.rennen && this.rennen.ziel; if (p) this.bild.ring(p[0], p[1], 'rennen'); }
@@ -359,8 +391,10 @@ export class Offenspiel {
   _rennEnde(R, da) {
     const d = this.d, id = R.d.id;
     if (!da) { this.bild.erfolg({ kopf: 'OUT OF TIME', titel: R.d.titel, zeit: `${R.nr} / ${R.d.punkte.length}`, unten: 'Try again at the start' }); return; }
-    const neu = this.w.renne(id, R.t), best = this.w.s.rekord[id];
-    this.bild.erfolg({ kopf: 'FINISH!', titel: R.d.titel, zeit: `${R.t.toFixed(1)} s`, medaille: medaille(R.d, R.t), neu, unten: neu ? 'NEW BEST TIME' : `Best ${best.toFixed(1)} s` });
+    const vor = this.w.s.rekord[id], neu = this.w.renne(id, R.t), best = this.w.s.rekord[id], m = medaille(R.d, R.t);
+    // the medal's money the first time one reaches it, a little for every other finish
+    const geld = !vor || MEDAILLEN.indexOf(m) > MEDAILLEN.indexOf(medaille(R.d, vor)) ? LOHN.rennen[m] : LOHN.rennenNochmal; this.handel.lohn(geld);
+    this.bild.erfolg({ kopf: 'FINISH!', titel: R.d.titel, zeit: `${R.t.toFixed(1)} s`, medaille: m, neu, unten: `${neu ? 'NEW BEST TIME' : `Best ${best.toFixed(1)} s`} · +${geld} ₵` });
     d.klang.geschafft(); if (neu) this._vertrauen(this.w.vertraue(R.d.v, 5), 3); this.sichere();
   }
   // AEGIS talks over the street while it holds the city; never over a fight, a call or a mission

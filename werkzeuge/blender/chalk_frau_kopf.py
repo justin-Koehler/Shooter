@@ -55,6 +55,9 @@ f.dazu(kapsel(f, (4.3, 4.8, -3.4), (1.1, 2.1, -14.9), .6, .4), 1.6)             
 f.dazu(K([(0,7,-8),(2.8,7,-9.5),(3.4,6,-12),(9,6,-16.5),(9,8,-18.5),(0,9,-10),(0,10,-19),(3,8,-10)], 1.0), 1.4)
 f.dazu(K([(0,1.6,-16.1),(4,2,-15.9),(8.6,4,-16.1),(9,7,-16.5),(0,8,-14.5),(0,2,-23),(8,3,-23),(9,9,-23),(0,9,-23)], 1.0), 1.5)
 f.dazu(kapsel(f, (.95, 1.9, -15.2), (7.6, 3.6, -14.7), .34, .42), 1.0)                                 # Schlüsselbein
+# Nacken: der Hinterkopf läuft in den Hals, statt wie ein Helm darüber zu stehen (Justin, 31.12.)
+NACKEN = ((0, 8.0, .4), (0, 5.4, -7.6), 4.1, 2.9)
+f.dazu(kapsel(f, *NACKEN), 2.4)
 # ---------------------------------------------------------------- Augen: tiefe Höhlen, Lider liegen über dem Augapfel
 hoehle = K([(1.05,-6,-.1),(2.1,-6,1.35),(3.8,-6,1.65),(5.0,-6,.7),(4.8,-6,-1.0),(3.5,-6,-1.8),(2.0,-6,-1.65),(1.15,-6,-.95),(1.4,.1,0),(3,.6,1),(4.6,.4,.2),(3,.4,-1.4)], .3, False)
 f.weg(hoehle, 1.0)
@@ -93,10 +96,9 @@ f.weg(f.kugel((2.55, -1.95, MZ + .42), .16), .45)                               
 
 
 def schief(v):
-    """Die linke Braue und der linke Mundwinkel der Figur sitzen etwas höher."""
+    """Die linke Braue sitzt etwas höher; der Mund ist gerade (Justin, 31.12.: „ihr Lächeln ist komplett schief“)."""
     v = v.copy(); x, y, z = v.T.copy(); vorn = y < .8
     v[:, 2] += .05 * np.clip(x, 0, 5) * np.exp(-((z - 2.2) / .9) ** 2) * vorn
-    v[:, 2] += .17 * np.clip(x, -.6, 3) * np.exp(-((z - MZ) / 1.3) ** 2) * vorn
     return v
 
 
@@ -268,7 +270,9 @@ h2.X = HX
 links = stufe(-2, 4, HX); oben_ = stufe(3, 9, h2.Z)
 hl = np.interp(h2.Y, [-3, -1, 1.2, 2.6, 3.6, 5.5, 7.5, 9, 14], [6.3, 6.0, 3.6, 1.0, 2.6, 2.6, 1.0, -2.2, -3.4]) - .075 * HX ** 2 * (h2.Y < 1.5) + .08 * np.sin(2.4 * HX) * (h2.Y < 0)
 rasiert = -3.3 + .35 * np.clip(h2.Z - 6, 0, None) + .08 * h2.Z
-voll = smax(kopf - (.55 + .5 * links * oben_ + .25 * oben_), rasiert - HX, .7)
+kopf = smin(kopf, kapsel(h2, *NACKEN) , 2.4)
+duenn = np.maximum(stufe(-.4, 4.0, h2.Z - hl), stufe(7.5, 5.0, h2.Y))                                  # zum Nacken hin liegt das Haar an
+voll = smax(kopf - (.14 + (.41 + .5 * links * oben_ + .25 * oben_) * duenn), rasiert - HX, .7)
 haar = smin(kopf - .1, voll, .5)
 haar = smin(haar, ei(h2, (4.6, 6.5, 3.2), (3.4, 4.6, 4.8)), 1.2)
 haar = smax(haar, (hl - h2.Z) * .7, .35)
@@ -348,6 +352,12 @@ grosse = [
 ]
 for i, (pts, br, di, we, dr, tk) in enumerate(grosse):
     strang('locke%02d' % i, pts, br, di, 1.9 * i + .7, we, 2.6, dr, tk, kr=.85 + .3 * (i % 3), wind=1.6 + .3 * (i % 3))
+# Hinterkopf: dicht gelegte Partien vom Wirbel bis in den Nacken, keine kahle Lücke zwischen den Locken (Justin, 31.12.)
+for i, az in enumerate((132, 147, 161, 175, 189, 203, 218)):
+    ende = (-22, -33, -27, -36, -29, -34, -24)[i]; schief_ = 7 * np.sin(2.3 * i + 1)
+    unten = pol(az, 4, .7); ziel = unten + A(.2 * schief_ * .1, -.5, -4.6 - .12 * -ende)
+    strang('locke_hinten%d' % i, [pol(az - schief_, 70, -.3), pol(az, 48, .5), pol(az + schief_, 26, .7), tuple(unten), tuple(ziel)],
+           1.9, .75, 2.2 * i + .9, .45, 3.0, .7 * (-1) ** i, .6 if i in (1, 5) else None, kr=.75 + .2 * (i % 3), wind=1.5 + .3 * (i % 2))
 # Ansatz: vom Scheitel rechts quer über die Stirnhöhe, verdeckt die Kante der Grundform
 for i, (pts, br) in enumerate((([pol(-30,22,-.5), pol(-16,27,.15), pol(4,28,.45), pol(24,27,.55), pol(44,22,.75), (7.2,-.8,2.2)], 1.0),
                                ([pol(-33,30,-.5), pol(-18,38,.2), pol(8,39,.6), pol(36,36,.7), pol(64,26,.8), (8.2,1.6,1.2)], 1.25),
@@ -472,7 +482,18 @@ for s, n_ in ((1, 'l'), (-1, 'r')):
     rohr('ph_buegel_' + n_, [(5.5 * s, 6.5, -9.75), (2.8 * s, 9.0, -9.5), (0, 9.6, -9.4)], .78, '35303c', 'polster')
 rohr('ph_kabel', [(7.0, -.2, -16.2), (6.6, -.9, -17.6), (5.0, -.2, -17.8), (3.6, .1, -19.6), (4.2, .4, -23.2)], .2, '1d1a20', 'gummi')
 
-teile = {k: ((v if k.startswith(('ph_', 'locke', 'dutt', 'kappe', 'band')) else schief(v if k == 'haut' else schmal(v))).astype('f'), t, np.asarray(c, 'f'), mat) for k, (v, t, c, mat) in teile.items()}
+def tiefe(v):
+    """Räumliche Proportionen (Justin, 31.12.: „Das Gesicht ist zu flach“): Nase, Mund und Kinn treten vor, die Wangen weichen zurück."""
+    v = v.copy(); x, y, z = v.T.copy(); ax = np.abs(x); vorn = stufe(2.5, -.5, y)
+    mitte = np.exp(-(x / 2.4) ** 2) * stufe(.8, -2.0, z) * stufe(-12.5, -9.6, z)
+    nase = np.exp(-(x / 1.0) ** 2 - ((z + 2.5) / 1.1) ** 2) * stufe(-1.6, -3.0, y)
+    kinn = np.exp(-(x / 2.2) ** 2 - ((z + 8.4) / 1.5) ** 2)
+    wange = np.exp(-((ax - 4.3) / 1.6) ** 2) * stufe(-.3, -2.2, z) * stufe(-10, -7.5, z)
+    v[:, 1] += vorn * (-.45 * mitte - .22 * nase - .5 * kinn + .5 * wange)
+    return v
+
+
+teile = {k: ((v if k.startswith(('ph_', 'locke', 'dutt', 'kappe', 'band')) else tiefe(schief(v if k == 'haut' else schmal(v)))).astype('f'), t, np.asarray(c, 'f'), mat) for k, (v, t, c, mat) in teile.items()}
 np.savez(os.path.join(ORDNER, 'kopf.npz'), **{n + '|' + k: a for n, q in teile.items() for k, a in zip('vtcm', q)})
 RAU.update(zahn=(.35, .4), gold=(.35, .5), metall=(.4, .5), plastik=(.52, .4), gummi=(.75, .25), polster=(.8, .15))
 zeige(teile, {'vorn': 0, 'schraeg': 35, 'seite': 90, 'hinten': 180, 'schraeg_r': -40, 'seite_r': -90}, ORDNER, ton=GRAU, brenn=2250, hoehe=-1.5, proben=8 if GRAU else 32)

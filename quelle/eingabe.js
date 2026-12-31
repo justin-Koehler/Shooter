@@ -25,7 +25,7 @@ export function ladeBelegung(json) {
 const NAMEN = { ShiftLeft: 'Shift', ShiftRight: 'R-Shift', ControlLeft: 'Ctrl', ControlRight: 'R-Ctrl', AltLeft: 'Alt', AltRight: 'R-Alt', CapsLock: 'Caps', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' };
 export const tastenName = (code) => NAMEN[code] || code.replace(/^(Key|Digit)/, '').replace(/^Numpad/, 'Num ');
 // feste Tasten; eine Belegung aus der Tabelle geht vor
-const FEST = { KeyU: 'flug', KeyT: 'zeit', KeyG: 'wetter', KeyO: 'qualitaet', KeyM: 'karte', KeyN: 'wo', KeyH: 'hudaus', Escape: 'pause', KeyP: 'pause', Enter: 'weiter', KeyC: 'ausweichen' };
+const FEST = { KeyU: 'flug', KeyT: 'zeit', KeyG: 'wetter', KeyO: 'qualitaet', KeyM: 'karte', KeyN: 'wo', KeyH: 'hudaus', KeyI: 'beutel', Escape: 'pause', KeyP: 'pause', Enter: 'weiter', KeyC: 'ausweichen' };
 const HALTEN = ['vor', 'zurueck', 'links', 'seitrechts', 'rennen'];   // nur gehalten, kein Druck
 
 // Eingabe: Tastatur + Maus am Rechner, zwei Daumen am Handy. Liefert für alle dieselben Werte.

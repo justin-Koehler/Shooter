@@ -30,8 +30,8 @@ export class Stadtverkehr {
   // raum: Raum with the city; park: Parkplatz that draws (optional); zufall: () => 0..1
   constructor({ raum, park = null, stufe = 'hoch', klang = null, zufall = lcg(90210), netz = null } = {}) {
     Object.assign(this, { raum, park, stufe, klang, r: zufall }); this.uhr = 0; this.nr = 0; this.liste = []; this.lager = []; this.fahrer = []; this._sitz = []; this.an = true; this.radler = false; this.einsatzUhr = 45; this.einsatz = null; this.ort = null;
-    this.zuFuss = []; this.leben = null; this.sag = null; this.rufBis = 0;   // who is out of the car, the residents' rules (volk.js), the line on screen
-    this.hindernis = (x, z, r) => this.zuFuss.some((p) => Math.hypot(p.x - x, p.z - z) < r + 0.3);   // (x, z, r) → somebody stands there
+    this.zuFuss = []; this.dienst = []; this.leben = null; this.sag = null; this.rufBis = 0;   // who is out of the car, the residents' rules (volk.js), the line on screen
+    this.hindernis = (x, z, r) => this.zuFuss.some((p) => Math.hypot(p.x - x, p.z - z) < r + 0.3) || this.dienst.some((w) => Math.hypot(w.x - x, w.z - z) < r + 3);   // (x, z, r) → somebody stands there
     this.netz = netz || baueNetz(verkehrsnetz(), { frei: (x, z, r, y) => this._frei(x, z, r, y), ampeln: STRASSE_GA.ampeln }); this.stellen = [];
     for (const k of this.netz.kanten) for (let s = 6; s < k.l - 4; s += 9) { k.bei(s, o1); this.stellen.push([k, s, o1.x, o1.z]); }
     this._nah = []; if (park) park.mobil = this.liste;
@@ -51,7 +51,7 @@ export class Stadtverkehr {
     const w = { typ, m: new THREE.Matrix4(), farbe: new THREE.Color(), bremse: 0, licht: 0, blinker: 0, blaulicht: 0, weg: 0, lenk: 0, va: Math.max(...X), ha: Math.min(...X), r: p.r, vorn: Math.max(...f.slice(1).map((q) => q[1])), hinten: -Math.min(...f.slice(1).map((q) => q[0])), breit: b, lang: f[1][1] - f[1][0] > 6.8, k: new Traeger(T, { art: 'auto' }), zug: ANZUG[typ] || 1.9 }; w.R = [{ w, g: null }, { w, g: null }]; return w;
   }
   setze(typ, b, s, v = null) {
-    const w = this._wagen(typ), r = this.r; Object.assign(w, { b, vor: null, n1: null, n2: null, s, a: 0, quer: 0, querZiel: 0, res: null, wart: 0, belegt: false, eng: false, vorher: false, angst: 0, flucht: 0, weiche: 0, ruck: 0, hupUhr: 0, leer: false, im: 0, auf: 0, schuettel: 0, knapp: false, willRaus: null, nr: ++this.nr, steht: 0, einsatz: false, weg: r() * 3, saat: Math.floor(r() * 1e6), eile: 0.86 + r() * 0.24, her: null, probe: 0, mensch: 99, blinker: 0, bremse: 0, blaulicht: 0, licht: 0, alt: 0, x: 0, z: 0, y: 0 });
+    const w = this._wagen(typ), r = this.r; Object.assign(w, { b, vor: null, n1: null, n2: null, s, a: 0, quer: 0, querZiel: 0, res: null, wart: 0, belegt: false, eng: false, vorher: false, angst: 0, flucht: 0, weiche: 0, ruck: 0, hupUhr: 0, leer: false, im: 0, auf: 0, schuettel: 0, knapp: false, willRaus: null, nr: ++this.nr, steht: 0, einsatz: false, dienst: false, weg: r() * 3, saat: Math.floor(r() * 1e6), eile: 0.86 + r() * 0.24, her: null, probe: 0, mensch: 99, blinker: 0, bremse: 0, blaulicht: 0, licht: 0, alt: 0, x: 0, z: 0, y: 0 });
     w.farbe.set(LACKE[Math.floor(r() * LACKE.length)]); if (FAHRZEUGE[typ] && /taxi|polizei|bus|kranken|muell|aegis/.test(typ)) w.farbe.set('#ffffff'); w.k.da = false; w.k.wagen = w; w.n1 = this._wahl(w, b); w.n2 = w.n1.nach; b.autos.push(w); w.v = v === null ? b.vmax * 0.6 : v; this.liste.push(w); this._stelle(w, 0); return w;
   }
   _weg(w) { const L = this.liste, i = L.indexOf(w); if (i >= 0) { L[i] = L[L.length - 1]; L.length--; } this._raus(w.b, w); this._loslassen(w); this._frei2(w); w.k.da = false; if (this.einsatz === w) { this.einsatz = null; if (this.klang && this.klang.polizei) this.klang.polizei(false); } this.lager.push(w); }
@@ -112,8 +112,9 @@ export class Stadtverkehr {
     if (sprung) { for (let i = this.liste.length - 1; i >= 0; i--) { const w = this.liste[i]; if (Math.hypot(w.x - p.x, w.z - p.z) > WEIT) this._weg(w); } this._komme(true); } else if (this.liste.length < this.soll) this._komme(false);
     if (!this.einsatz && (this.einsatzUhr -= dt) < 0) { this.einsatzUhr = 70 + this.r() * 90; if (this.stufe !== 'kartoffel') this.ruf(); }
     for (const q of this.netz.kreuzungen) q.vorrang = undefined; const E = this.einsatz; if (E) this._vorrang(E, dt);
-    for (let i = 0; i < this.liste.length; i++) this._denke(this.liste[i], dt, k); for (let i = 0; i < this.liste.length; i++) this._fahre(this.liste[i], dt); if (this.zuFuss.length) zuFussSchritt(this, dt, k);
-    for (let i = this.liste.length - 1; i >= 0; i--) { const w = this.liste[i], d = Math.hypot(w.x - p.x, w.z - p.z); if (d > WEG + 40 || (d > WEG && !this.sichtbar(w.x, w.z)) || (w.steht > 45 && d > 25 && !this.sichtbar(w.x, w.z)) || (this.liste.length > this.soll + 1 && d > 40 && !w.einsatz && !this.sichtbar(w.x, w.z))) this._weg(w); }
+    for (const w of this.liste) if (!w.dienst) this._denke(w, dt, k); for (const w of this.liste) if (!w.dienst) this._fahre(w, dt);   // the backup drives itself (anfahrt.js)
+    if (this.zuFuss.length) zuFussSchritt(this, dt, k);
+    for (let i = this.liste.length - 1; i >= 0; i--) { const w = this.liste[i], d = Math.hypot(w.x - p.x, w.z - p.z); if (w.dienst) continue; if (d > WEG + 40 || (d > WEG && !this.sichtbar(w.x, w.z)) || (w.steht > 45 && d > 25 && !this.sichtbar(w.x, w.z)) || (this.liste.length > this.soll + 1 && d > 40 && !w.einsatz && !this.sichtbar(w.x, w.z))) this._weg(w); }
     this._mobil(); this._fahrer(auge || p);
   }
   _vorrang(E, dt) {
