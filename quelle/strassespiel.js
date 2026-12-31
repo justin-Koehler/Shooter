@@ -9,7 +9,7 @@ export class Strassenspiel extends Strasse {
   // o: the open world (offenspiel.js)
   constructor(o) { super(); this.o = o; this.stand = null; }
   schritt(dt, ort) {
-    const o = this.o, was = super.schritt(dt, ort, o.w.offen && !o.alarm.stufe && !o.rennen && !o.ein.jetzt && !o.dash.lauf), q = this.jetzt;
+    const o = this.o, was = super.schritt(dt, ort, o.w.offen && !o.alarm.stufe && !o.rennen && !o.ein.jetzt && !o.dash.lauf && !o.second?.lauf), q = this.jetzt;
     if (was === 'weg') this._raeume();
     if (!q) return;
     // a mission or a change of hero clears figures and handles: set them up again
