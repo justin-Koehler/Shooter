@@ -5,6 +5,7 @@ import { Handel } from './handel.js';
 import { Wohnen } from './wohnungspiel.js';
 import { LOHN } from './geld.js';
 import { Fahndungswelt } from './fahndungswelt.js';
+import { Durchsagen } from './stadt_propaganda.js';
 import { OffeneWelt, MISSION, liesStand, leererStand, Alarm, Handgriffe, Einsaetze, Rennen, Leine, medaille, vertrauenStufe } from './offenwelt.js';
 import { EINSAETZE, FAHNDUNG, RUIZ_WISSEN, RUIZTISCH, LEBEN, HELDENORTE, HALLE, GRUSS, SCHEU, RUIZ, METRO, SICHER, WACHE, SEITEN, VIERTELNAME, VIERTEL_OFFEN, PERSONEN } from './offenplan.js';
 import { OFFEN_MISSIONEN } from './offenmissionen.js';
@@ -291,7 +292,7 @@ export class Offenspiel {
     // mission area
     if (L.art === 'kampagne') { const s = !L.tot ? this.leine.schritt(dt, L.marke ? weg(ort, L.marke) : null) : 'gut'; this.fern = s !== 'gut'; this.karte.leine(this.fern ? `<b>You are leaving the mission</b><span>Go back to the marker, or hold <kbd>${d.taste('schau')}</kbd> to leave it</span>` : null); }
     if ((this.langsam -= dt) <= 0) { this.langsam = 0.25; this._selten(0.25, ort, frei); }
-    if (frei) { this._einsatz(dt, ort); this._alarm(dt, ort); this._laufen(dt, ort); this._stimmen(dt, ort); if ((this.sicherUhr = (this.sicherUhr || 0) + dt) > 20) { this.sicherUhr = 0; this.sichere(); } }
+    if (frei) { this._einsatz(dt, ort); this._alarm(dt, ort); this._laufen(dt, ort); this._stimmen(dt, ort); this._ansage(dt, ort); if ((this.sicherUhr = (this.sicherUhr || 0) + dt) > 20) { this.sicherUhr = 0; this.sichere(); } }
     this._flach(ort);
   }
   // the signs of missions, races and rescues in the world
@@ -417,6 +418,11 @@ export class Offenspiel {
     const geld = !vor || MEDAILLEN.indexOf(m) > MEDAILLEN.indexOf(medaille(R.d, vor)) ? LOHN.rennen[m] : LOHN.rennenNochmal; this.handel.lohn(geld);
     this.bild.erfolg({ kopf: 'FINISH!', titel: R.d.titel, zeit: `${R.t.toFixed(1)} s`, medaille: m, neu, unten: `${neu ? 'NEW BEST TIME' : `Best ${best.toFixed(1)} s`} · +${geld} ₵` });
     d.klang.geschafft(); if (neu) this._vertrauen(this.w.vertraue(R.d.v, 5), 3); this.sichere();
+  }
+  // AEGIS talks over the street while it holds the city; never over a fight, a call or a mission
+  _ansage(dt, ort) {
+    const text = (this.durchsagen ||= new Durchsagen()).schritt(dt, ort[0], ort[1], this.d.stadtBesetzt?.() && !this.alarm.stufe && !this.ein.jetzt?.da);
+    if (text) this.d.welt.funk('aegis', text, 'leise');
   }
   // people call after a hero they know; METRO 9 talks about what really happened
   _stimmen(dt, ort) {
