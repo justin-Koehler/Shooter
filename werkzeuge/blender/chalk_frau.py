@@ -36,6 +36,22 @@ L.Koerper = lambda z, h, **kw: _K(z, HOEHE, **kw)
 
 import held_chalk as H
 
+# Stoff weich statt in ebenen Facetten: rundere Falten, mehr Dreiecke für Jacke und Hose, zweiter Schultergurt
+import chalk_kleid as KL, chalk_kram as KR
+KL.facette = lambda X, F, ziel, weichheit=2, st=1.: KL.glaette(X, F, 5, .5)
+_falten = KL.zellfalten
+KL.zellfalten = lambda X, F, mass, tiefe, saat, wo=1.: KL.glaette(_falten(X, F, mass, tiefe * .75, saat, wo), F, 7, .5)
+H.SPAR.update(jacke=.85, hose=.85, kragen=1., bund=.8, hemd=.5)
+_taschen = KR.taschen
+
+
+def taschen(f, bvh, jb, sch):
+    g, _ = KR.gurt(bvh, KR.A(f.J['upperarm_r'][0] + .085, .020, 1.400), (-.10, 0, 1), (0, -1, 0), -40, 128, .046, .009, 'gurtdunkel', 60, .012, 'brust', 420)
+    return _taschen(f, bvh, jb, sch) + [g]
+
+
+KR.taschen = taschen
+
 if __name__ == '__main__':
     a = sys.argv[1]; t0 = time.time(); H.leeren()
     {'koerper': H.koerper, 'kleid': H.kleid, 'kopf': H.kopf, 'kram': H.kram, 'malen': H.malen, 'backen': lambda: H.backen(2048)}.get(a, lambda: H.stoff(a))(); print(a, '%.0f s' % (time.time() - t0))

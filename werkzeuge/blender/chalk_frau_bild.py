@@ -8,7 +8,7 @@ from mathutils import Vector
 
 blend, farbe, kopf, ordner = map(os.path.abspath, sys.argv[1:5]); os.makedirs(ordner, exist_ok=True)
 MASS, VOR, AUGE = .0108, -.050, 1.650                 # Kopf-cm in Meter, Lage der Kopfmitte
-RAU = dict(haut=(.72, .28), braue=(.85, .12), haar=(.70, .25), stoff=(.82, .15), auge=(.12, .5))
+RAU = dict(haut=(.72, .28), braue=(.85, .12), haar=(.70, .25), stoff=(.82, .15), auge=(.12, .5), zahn=(.35, .4), gold=(.35, .5), metall=(.4, .5), plastik=(.52, .4), gummi=(.75, .25), polster=(.8, .15))
 bpy.ops.wm.open_mainfile(filepath=blend); S = bpy.context.scene
 figur = bpy.data.objects['figur']
 for o in list(S.objects):
@@ -17,7 +17,7 @@ m = bpy.data.materials.new('fig'); m.use_nodes = True; b = m.node_tree.nodes['Pr
 m.node_tree.links.new(tx.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .78; b.inputs['Specular IOR Level'].default_value = .2
 figur.data.materials.clear(); figur.data.materials.append(m)
 for p in figur.data.polygons: p.material_index = 0; p.use_smooth = True
-figur.data.set_sharp_from_angle(angle=np.radians(38))          # weiche Falten, klare Kanten
+figur.data.set_sharp_from_angle(angle=np.radians(62))          # weiche Falten, klare Kanten
 figur.hide_render = False
 # Silhouette: Schultern und Taille schmaler, Hüfte etwas breiter, Brust angedeutet
 me = figur.data; v = np.empty(len(me.vertices) * 3, 'f'); me.vertices.foreach_get('co', v); v = v.reshape(-1, 3); x, y, z = v.T
@@ -27,7 +27,7 @@ v[:, 1] -= .030 * np.exp(-(((ax - .065) / .06) ** 2)) * g(1.31, .065) * (y < -.0
 me.vertices.foreach_set('co', v.ravel()); me.update()
 E = np.load(kopf); mats = {}
 for n, (ro, sz) in RAU.items():
-    q = bpy.data.materials.new(n); q.use_nodes = True; bs = q.node_tree.nodes['Principled BSDF']; bs.inputs['Roughness'].default_value = ro; bs.inputs['Specular IOR Level'].default_value = sz
+    q = bpy.data.materials.new(n); q.use_nodes = True; bs = q.node_tree.nodes['Principled BSDF']; bs.inputs['Roughness'].default_value = ro; bs.inputs['Specular IOR Level'].default_value = sz; bs.inputs['Metallic'].default_value = 1. if n == 'gold' else .6 if n == 'metall' else 0.
     at = q.node_tree.nodes.new('ShaderNodeVertexColor'); at.layer_name = 'c'; q.node_tree.links.new(at.outputs[0], bs.inputs['Base Color']); mats[n] = q
 for n in sorted({k.split('|')[0] for k in E.files}):
     v, t, c, mat = E[n + '|v'], E[n + '|t'], E[n + '|c'], str(E[n + '|m']); w = v * MASS; w[:, 1] += -4 * MASS + VOR; w[:, 2] += AUGE

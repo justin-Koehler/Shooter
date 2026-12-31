@@ -43,8 +43,8 @@ f.dazu(kette(f, [(1.1,-1.75,1.6),(1.6,-1.95,1.85),(3.0,-1.9,2.15),(4.3,-1.25,1.9
 f.dazu(ei(f, (3.4, -1.0, -2.9), (1.6, 1.05, 1.35)), 1.1)                                              # Wangenapfel
 f.dazu(kapsel(f, (3.4, -.8, -2.3), (5.6, 1.8, -1.7), .7, .55), 1.2)                                    # Jochbein
 f.dazu(ei(f, (3.1, -.2, -4.9), (2.1, 1.7, 2.1)), 1.3)                                                # weiche Wange
-f.dazu(ei(f, (4.4, 2.6, -2.8), (1.7, 3.0, 3.0)), 1.8)                                                # Seite vor dem Ohr ohne Delle
-f.dazu(ei(f, (4.0, .9, -3.6), (1.9, 2.2, 2.3)), 1.5)
+f.dazu(ei(f, (4.15, 2.6, -2.8), (1.7, 3.0, 3.0)), 1.8)                                                # Seite vor dem Ohr ohne Delle
+f.dazu(ei(f, (3.8, .9, -3.6), (1.85, 2.2, 2.3)), 1.5)
 f.dazu(kapsel(f, (1.3, -.8, -8.0), (5.2, 2.8, -4.6), .65, .7), 1.4)                                   # Kieferlinie
 f.dazu(ei(f, (0, -.95, -5.7), (2.7, 1.65, 1.7)), 1.0)                                                 # Mundbogen
 f.dazu(ei(f, (0, -1.35, 1.9), (1.1, .75, 1.3)), .9)                                                   # glatte Stirnmitte
@@ -323,7 +323,7 @@ grosse = [
     ([pol(-30,48,-.2), pol(-48,58,.5), pol(-68,62,.5), pol(-100,58,.4), pol(-135,44,.3), pol(-160,30,.2)], 1.3, .65, .15, .3, None),
 ]
 for i, (pts, br, di, we, dr, tk) in enumerate(grosse):
-    strang('locke%02d' % i, pts, br, di, 1.9 * i + .7, we, 2.6, dr, tk, kr=.55 + .25 * (i % 3), wind=1.2 + .25 * (i % 3))
+    strang('locke%02d' % i, pts, br, di, 1.9 * i + .7, we, 2.6, dr, tk, kr=.85 + .3 * (i % 3), wind=1.6 + .3 * (i % 3))
 # Ansatz: vom Scheitel rechts quer über die Stirnhöhe, verdeckt die Kante der Grundform
 for i, (pts, br) in enumerate((([pol(-30,22,-.5), pol(-16,27,.15), pol(4,28,.45), pol(24,27,.55), pol(44,22,.75), (7.2,-.8,2.2)], 1.0),
                                ([pol(-33,30,-.5), pol(-18,38,.2), pol(8,39,.6), pol(36,36,.7), pol(64,26,.8), (8.2,1.6,1.2)], 1.25),
@@ -332,7 +332,7 @@ for i, (pts, br) in enumerate((([pol(-30,22,-.5), pol(-16,27,.15), pol(4,28,.45)
 strang('locke_stirn', [pol(-10,54,-.3), pol(14,45,.6), pol(33,36,.9), (5.5,-2.7,2.6), (6.0,-2.5,.2), (5.2,-2.6,-1.2)], .72, .46, 2.2, .35, 1.6, 1.1, .6, kr=.5)
 strang('locke_fein', [pol(36,42,0), pol(52,28,.8), (7.3,-.5,.6), (6.6,-.8,-2.4), (7.4,-1.0,-4.2), (6.6,-1.2,-5.6)], .42, .3, 4.1, .4, 1.5, 1.6, .55, kr=.45, wind=2.0)
 for i, (pts, br) in enumerate((([pol(98,15,0), (8.4,6.0,-2.4), (7.0,6.0,-5.6), (8.2,5.0,-8.4)], .85), ([pol(128,10,0), (6.6,10.6,-4.0), (7.6,9.0,-7.4), (6.0,8.6,-9.6)], 1.0), ([pol(172,0,-.1), (.6,12.6,-5.0), (-1.4,12.0,-7.6), (.2,11.0,-9.4)], .9))):
-    strang('locke_ab%d' % i, pts, br, br * .55, 3.3 * i + 1, .45, 1.5, 1.4 - i, .55 if i != 2 else None, kr=.8, wind=1.7)
+    strang('locke_ab%d' % i, pts, br, br * .55, 3.3 * i + 1, .45, 1.5, 1.4 - i, .55 if i != 2 else None, kr=1.0, wind=2.2)
 # Dutt: Bänder, die vom Haargummi aus um den Knoten laufen und oben eingeschlagen sind
 R = A(3.3, 3.1, 2.75)
 
@@ -369,7 +369,7 @@ def ring_(name, c, Rr, r, achse, farbe, mat, **kw):
     schlauch(name, A(*c) + (np.cos(th)[:, None] * e1 + np.sin(th)[:, None] * e2) * Rr, r, farbe, mat, **kw)
 
 
-ring_('band', DUTT + A(.1, -.15, -1.9), 2.05, .55, (-.05, .2, 1), 'e84187', 'stoff', rippe=.16)
+ring_('band', DUTT + A(.1, -.2, -1.55), 3.3, .55, (-.06, .22, 1), 'e84187', 'stoff', rippe=.16)
 for s in (1, -1):
     ring_('creole%d' % s, (s * 6.45, 4.4, -3.85), 1.15, .17, (1, .3 * s, 0), 'e8b13c', 'gold')
 ring_('creole_klein', (7.3, 6.2, .3), .34, .09, (.3, 1, 0), 'e8b13c', 'gold')
@@ -382,6 +382,7 @@ def drehkoerper(name, profil, c, achse, farbe, mat, kratzer=0, k=64):
     s_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; ss = np.linspace(0, s_[-1], 70); pr = np.c_[np.interp(ss, s_, p[:, 0]), np.interp(ss, s_, p[:, 1])]
     for _ in range(3): pr[1:-1] = .5 * pr[1:-1] + .25 * (pr[:-2] + pr[2:])
     ph = 2 * np.pi * np.arange(k) / k
+    pr = pr * (1.18 if name.startswith(('ph_schale', 'ph_deckel', 'ph_polster')) else 1.)
     P = (A(*c) + a_ * pr[:, 1][:, None, None] + (e1 * np.cos(ph)[:, None] + e2 * np.sin(ph)[:, None])[None] * pr[:, 0][:, None, None]).reshape(-1, 3)
     I = np.arange(len(pr) * k).reshape(len(pr), k); J = np.roll(I, -1, 1); q = np.stack([I[:-1], J[:-1], J[1:], I[1:]], -1).reshape(-1, 4); t = np.r_[q[:, [0, 1, 2]], q[:, [0, 2, 3]]]; t = richten(P, t)[0]
     col = np.broadcast_to(hexf(farbe), P.shape).copy()
@@ -405,20 +406,20 @@ def krone(name, c, achse, g, farbe):
 
 
 for s, n_ in ((1, 'l'), (-1, 'r')):
-    a_ = norm(A(.62 * s, -.72, .32)); c_ = A(7.0 * s, .6, -13.4)
+    a_ = norm(A(.62 * s, -.72, .32)); c_ = A(7.4 * s, .4, -13.6)
     drehkoerper('ph_schale_' + n_, [(0, -.3), (2.6, -.3), (3.05, .1), (3.0, .9), (2.65, 1.35), (2.2, 1.45), (2.05, 1.2), (0, 1.2)], c_, a_, 'f2bc35', 'plastik', 1)
     drehkoerper('ph_deckel_' + n_, [(1.95, 1.15), (1.9, 1.5), (1.65, 1.62), (0, 1.66)], c_, a_, 'e0a826', 'plastik', 1)
-    ring_('ph_gummi_' + n_, c_ + a_ * 1.3, 2.1, .2, a_, '201c24', 'gummi')
+    ring_('ph_gummi_' + n_, c_ + a_ * 1.55, 2.48, .23, a_, '201c24', 'gummi')
     drehkoerper('ph_polster_' + n_, [(1.3, -.2), (1.6, -1.4), (2.4, -1.75), (3.0, -1.35), (3.05, -.6), (2.6, -.25), (1.3, -.2)], c_, a_, '2b2630', 'polster')
-    ring_('ph_naht_' + n_, c_ + a_ * -1.6, 2.72, .05, a_, '6a6270', 'polster', k=8, rippe=.9)
+    ring_('ph_naht_' + n_, c_ + a_ * -1.9, 3.2, .06, a_, '6a6270', 'polster', k=8, rippe=.9)
     e1 = norm(np.cross(a_, A(0, 0, 1))); e2 = np.cross(e1, a_)
     for i, w_ in enumerate((.6, 2.2, 3.9, 5.5)):
-        p_ = c_ + a_ * 1.42 + (e1 * np.cos(w_) + e2 * np.sin(w_)) * 2.45
+        p_ = c_ + a_ * 1.68 + (e1 * np.cos(w_) + e2 * np.sin(w_)) * 2.9
         drehkoerper('ph_schraube%d_%s' % (i, n_), [(.24, -.1), (.22, .1), (.1, .16), (0, .1)], p_, a_, '9a9aa2', 'metall', k=16)
-    krone('ph_krone_' + n_, c_ + a_ * 1.6, a_, 1.0, '1d1a20')
-    q1 = c_ + e2 * 3.4 + a_ * .2
-    rohr('ph_gabel_' + n_, [c_ + e1 * 3.0 + a_ * .3, c_ + (e1 + e2) * 2.45 + a_ * .2, q1, c_ + (-e1 + e2) * 2.45 + a_ * .2, c_ - e1 * 3.0 + a_ * .3], .34, '35303c', 'plastik')
-    for e in (e1, -e1): drehkoerper('ph_gelenk%d_%s' % (int(e @ e1 > 0), n_), [(0, -.55), (.55, -.45), (.55, .45), (0, .55)], c_ + e * 3.02 + a_ * .3, e, '8a8a94', 'metall', k=20)
+    krone('ph_krone_' + n_, c_ + a_ * 1.88, a_, 1.2, '1d1a20')
+    q1 = c_ + e2 * 4.0 + a_ * .2
+    rohr('ph_gabel_' + n_, [c_ + e1 * 3.55 + a_ * .3, c_ + (e1 + e2) * 2.9 + a_ * .2, q1, c_ + (-e1 + e2) * 2.9 + a_ * .2, c_ - e1 * 3.55 + a_ * .3], .34, '35303c', 'plastik')
+    for e in (e1, -e1): drehkoerper('ph_gelenk%d_%s' % (int(e @ e1 > 0), n_), [(0, -.55), (.55, -.45), (.55, .45), (0, .55)], c_ + e * 3.57 + a_ * .3, e, '8a8a94', 'metall', k=20)
     drehkoerper('ph_fuss_' + n_, [(0, -.6), (.65, -.5), (.6, .6), (0, .7)], q1, e2, '8a8a94', 'metall', k=20)
     rohr('ph_arm_' + n_, [q1, (6.4 * s, 3.4, -10.4), (5.2 * s, 7.0, -9.6), (2.8 * s, 9.2, -9.3), (0, 9.8, -9.2)], .55, 'f2bc35', 'plastik')
     rohr('ph_buegel_' + n_, [(5.5 * s, 6.5, -9.75), (2.8 * s, 9.0, -9.5), (0, 9.6, -9.4)], .78, '35303c', 'polster')
