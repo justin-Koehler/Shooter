@@ -8,6 +8,10 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 
 31.12.: Grafik-Umbau Phase 7, Riss: Risswände im Bankraub (Justin; `claude/project-thread-encddi`; `quelle/risswand.js`, `_riss` in `raubzugspiel.js`): fertig. **Justin prüft von Hand** (Bewegung nur als Standbild gesehen). Offen: Riss-Ton, Hollow-Riss in Missionen (`offenbild.js`), Kampfeffekte.
 
+31.12.: Ferne Bewohner auf Niedrig und Kartoffel vereinfacht (Justin; `claude/project-thread-ivlvbu`; `quelle/fernfigur.js`, `volk.js`, `leute.js`, eine Zeile in `main.js`): fertig. **Justin prüft von Hand.** Offen: Fahrer in den Autos, grobe Häuser für die Nähe.
+31.12.: Grafik-Umbau Phase 4: Brandwände, Hofmauern, Fahrbahn, Möbelgruppen (Justin; `claude/project-thread-iih4sj`; `quelle/brooklynstoff.js` (`brandwand`), `brooklynform.js` (`S.brand`), `brooklynhaus.js`, `stadthaus.js`, `stadt_form.js`, `stadtbild.js`, `stadt_leben.js` (`MEHR`), `stadt_werkstatt.js`): fertig. **Justin prüft von Hand.** Offen: Sockel, Gesimse und Fensterformen je Viertel (Abschnitte 5, 6, 11), Gehwege, Bildrate auf echter Grafikkarte.
+
+31.12.: Mrs. Alvarez mit eigenem Kopf und eigener Kleidung (Justin, erste 20 Minuten; `claude/project-thread-2o5w8s`; `werkzeuge/blender/leute_story.py`, `person_buerger.py`): fertig. **Justin prüft von Hand.**
 31.12.: Raubzug „The Last Withdrawal“ (Justin; `claude/project-thread-d0rn09`; `quelle/raubzug.js`, `raubzugspiel.js`, Anschlüsse in `offenspiel.js`, `unterweltspiel.js`): fertig. **Justin prüft von Hand.** Offen: eigene Vertonung und Ton für den Riss, Spieldauer (deutlich unter den gewünschten 20 bis 30 Minuten), die Storymission nach „Publish“.
 
 31.12.: Erste 20 Minuten, Handgruß von Jonas und ältere Nachbarin (Justin; `claude/project-thread-1s97l0`; `quelle/erste_wache.js`, `rettunghand.js`): fertig. **Justin prüft von Hand.**
@@ -17,6 +21,8 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 31.12.: Erste 20 Minuten, Greifen und Stützen bei der Rettung (Justin; `claude/project-thread-1s97l0`; `quelle/rettunghand.js`, `rettungbild.js`, `rettung.js`, eine Zeile in `main.js`): fertig. **Justin prüft von Hand.** Offen: Jonas' Handgruß, ältere Nachbarin, Kameraannäherung.
 31.12.: Feuerwehr-Einsätze SECOND ALARM (Justin; `claude/project-thread-j91xwe`; `quelle/secondalarm.js`, `secondalarmspiel.js`, Anschlüsse in `offenspiel.js`, `ansehen.js`, `strassespiel.js`, `unterweltspiel.js`): fertig. **Justin prüft von Hand.** Offen: vier weitere Einsatzarten, Rabatt durch Gerettete, Ton am Einsatzort.
 31.12.: Hunde und Ratten in der Stadt (Justin; `claude/project-thread-7opme6`; `quelle/stadt_vierbeiner.js`, Anschluss in `unterwegs.js`): fertig. **Justin prüft von Hand.** Nicht geprüft: Bildrate auf echtem Rechner. Offen: Bellen und Quieken (Ton), Hunde Miso/Spark der Wache.
+31.12.: Erste 20 Minuten, Abschnitt 09 „Das erste Hollow“ mit CP06 (Justin; `claude/project-thread-fkfx9e`; `quelle/erstes_hollow.js`, `erste_sekunden.js`, `hollow.js`): fertig. **Justin prüft von Hand.** Offen: Stimmen für vier neue Zeilen; Abschnitte 08 und 10 bis 13 als eigene Aufträge ([Bestand](../doku/technical/ERSTE_20_BESTAND.md)).
+
 31.12.: Leistung auf Mittel, Niedrig, Kartoffel (Justin; `claude/project-thread-lebyyk`; `quelle/brooklynferne.js`, `stadtbild.js`, `brooklynferndaecher.js`, `stadt_regung.js`): fertig, Mittel im Dreiecksbudget. Offen: Niedrig und Kartoffel darüber ([PERFORMANCE](../doku/technical/PERFORMANCE.md)); nächster Schritt einteilige Fernfigur für Bewohner.
 
 31.12.: Erste 20 Minuten, Sieben Sekunden vollendet (Justin; `claude/project-thread-t7k6v8`; `quelle/risssequenz*.js`, `hochbahn.js`, `stimme.js`, `schuss.js`): Zug steht und entgleist, Schaufenster-Spiegelung, Blick auf die Hand, fünf Stimmen: fertig. **Justin prüft von Hand** (Ton ungehört). Offen: Musik, Spiegelbild bewegt den Mund, Fenster zeigen andere Innenräume.

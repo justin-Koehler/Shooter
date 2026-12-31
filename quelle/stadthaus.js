@@ -23,7 +23,7 @@ function braun(f, A, id) {
   for (let i = 0; i < 5; i++) f.kugel(1.6 + tuer + r() * (w - 2.6 - tuer), 0.3 + r() * 0.2, 0.5 + r() * 0.8, 0.28 + r() * 0.14, 7, F(['#5f9a3a', '#7fae3f', '#d98a2f'][i % 3]), S.gras, 0.9);
   stockwerke(f, w, o, r); f.k(-0.01, w + 0.01, 4.42, 4.6, 0, 0.12, st, S.stein, 'h', 0.03);
   const top = 4.3 + o.n * HS + 0.6; gesims(f, w, top, o, false, false);
-  for (const [x, z, a, b] of [[w, 0, Math.PI / 2, d], [0, -d, -Math.PI / 2, d], [w, -d, Math.PI, w]]) f.in(x, 0, z, a, () => { f.wand(b, 0, 4.3, [], F(A.farbe, 0.9), S.ziegel); if (b === w) stockwerke(f, w, { ...o, extra: false, sturz: 1 }, r, 0.8); else f.wand(b, 4.3, top, [], F(A.farbe, 0.9), S.ziegel); });
+  for (const [x, z, a, b] of [[w, 0, Math.PI / 2, d], [0, -d, -Math.PI / 2, d], [w, -d, Math.PI, w]]) f.in(x, 0, z, a, () => { f.wand(b, 0, 4.3, [], F(A.farbe, 0.9), S.brand); if (b === w) stockwerke(f, w, { ...o, extra: false, sturz: 1 }, r, 0.8); else f.wand(b, 4.3, top, [], F(A.farbe, 0.9), S.brand); });
   dach(f, { id, n: o.n, w, d, kulisse: true, terrasse: false, tank: false }, o, r);
 }
 
