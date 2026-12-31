@@ -61,6 +61,9 @@ function technik(dazu, dunst) {
   });
   // one manhole on Water Street steams
   dazu(-106, -38, (f) => f.zyl(-106, -38, 0.005, 0.02, 0.45, 0.45, 12, F('#3a3f48'), S.metall)); dunst.dampf(-106, 0.05, -38, 0.5, 2.4, 6);
+  // light (section 7): warm on the pavement before some shop windows, cooler violet in the shaded back yards
+  for (const [x, z] of [[-96.4, -12], [-96.4, 8], [-96.4, 22], [66.5, 17]]) dunst.schein(x, 0.7, z, 2.0, '#6a4214');
+  for (const [x, z] of [[-60, 18], [-47, -66], [-142, -92]]) dunst.schein(x, 0.3, z, 3.2, '#1a0e3a');
   // running lights round the cinema's canopy
   { const k = HAUS_GA.kino, t = k.S[0]; for (let i = 0; i <= 30; i++) { const u = 1.4 + i * (t.l - 2.8) / 30, x = t.a[0] + t.dx * u + t.nx * 2.86, z = t.a[1] + t.dz * u + t.nz * 2.86; dunst.schein(x, k.y + 4.86, z, 0.17, '#fff0b8', 1.5, (i % 4) / 4); } }
 }

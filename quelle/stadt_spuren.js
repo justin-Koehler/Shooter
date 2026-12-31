@@ -32,6 +32,9 @@ const DINGE = {
     for (const x of [-1.3, 0.7]) f.k(x - 0.04, x + 0.04, 0, 0.45, -0.45, -0.15, F(EISEN), S.metall, 'u'); f.k(-1.45, 0.85, 0.45, 0.52, -0.52, -0.08, F(HOLZ), S.stein, '', 0.02);
     f.zyl(2.25, 0.3, 0, 2.6, 0.04, 0.04, 6, F(EISEN), S.metall, ''); f.k(1.95, 2.55, 2.2, 2.75, 0.27, 0.33, F('#2a4f8f'), S.lack, '', 0.03); schrift(f, 'BUS', 2.25, 2.38, 0.345, 0.03, F(CREME), S.lack, 0.02);
   },
+  lache(f) {   // a small puddle that mirrors the sky
+    const r = lcg(7), P = Array.from({ length: 11 }, (_, i) => { const a = i / 11 * 6.283, k = 0.7 + r() * 0.5; return [Math.cos(a) * 0.75 * k, 0.008, Math.sin(a) * 0.45 * k]; });
+    for (let i = 0; i < 11; i++) f.dreieck([0, 0.008, 0], P[i], P[(i + 1) % 11], F('#2c3862'), S.lack, [0, 1, 0]); for (const [x, z, l] of [[-0.2, 0.06, 0.45], [0.1, -0.1, 0.28]]) f.quad([x - l / 2, 0.01, z], [x, 0.01, z - 0.025], [x + l / 2, 0.01, z], [x, 0.01, z + 0.025], F('#a9c4f0'), S.lack, [0, 1, 0]); },
   busfeld(f) { const w = '#e8e0cc'; for (const z of [-1.3, 1.1]) f.k(-4, 4, 0.012 - BORD_S, 0.018 - BORD_S, z, z + 0.12, F(w), S.stein, 'u'); for (let x = -3.9; x < 4; x += 1.3) f.stab([x, 0.015 - BORD_S, -1.2], [x + 0.6, 0.015 - BORD_S, 1.1], 0.008, F(w), S.stein, 0.1); },
   pfeil(f) { const w = F('#e8e0cc'), y = 0.015 - BORD_S; f.k(-0.13, 0.13, y - 0.003, y, -1.6, 0.6, w, S.stein, 'u'); f.dreieck([-0.55, y, 0.6], [0.55, y, 0.6], [0, y, 1.8], w, S.stein, [0, 1, 0]); },
   tor(f) {   // the factory's roller gate, left half open: dark below, a work light, tools
