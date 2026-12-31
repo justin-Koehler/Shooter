@@ -7,7 +7,7 @@ const ZELLEN = [587.3, 698.5, 784, 880, 1046.5, 1174.7];
 // Gruppe und Priorität im Mischpult (audiomixer.js); was hier fehlt, ist Oberfläche
 export const TON_KLASSE = Object.fromEntries([
   ['bewegung', 80, 'sprung sprint ausruestung'], ['waffen', 95, 'zelle druck axtgriff axtvoll'], ['waffen', 70, 'knacks'],
-  ['treffer', 95, 'panzer bruch schild ping schmelz schwach schildbruch elite immun parade serie kombo'],
+  ['treffer', 95, 'panzer bruch schild ping schmelz schwach schildbruch elite immun parade serie kombo wucht'],
 ].flatMap(([g, p, namen]) => namen.split(' ').map((n) => [n, [g, p]])));
 const nah = (k) => ({ ziel: k._kanal(0, 1, 0.06) });
 
@@ -38,6 +38,13 @@ export const TOENE = {
     TOENE.fund(k);
   },
   gerettet(k) { const o = { ziel: k.ui }; k._ton('sine', 440, 442, 0.18, 0.09, o); k._ton('sine', 660, 662, 0.35, 0.09, { ...o, bei: 0.11 }); },
+  // Gewicht: ein tiefer Körperschlag unter dem Trefferton, schwere Schläge mit langem Grollen
+  wucht(k, s) {
+    if (!k._frei('wucht', 0.08, s)) return;
+    const o = nah(k), v = schwank(1, 0.07);
+    k._ton('sine', 125 * v, 44, 0.09 + 0.16 * s, 0.1 + 0.34 * s, o); k._stoss(0.05 + 0.14 * s, 280 * v, 0.1 + 0.36 * s, 'lowpass', 0, o);
+    if (s >= 0.6) { k._ton('sine', 62 * v, 27, 0.3 + 0.35 * s, 0.4 * s, o); k._stoss(0.3, 130, 0.3 * s, 'lowpass', 0, { ...o, bei: 0.04 }); }
+  },
   // Treffer auf Rüstung: dumpfer, kürzer als Blech – man hört, dass weniger durchgeht
   panzer(k) {
     if (!k._frei('panzer', 0.05)) return;

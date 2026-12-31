@@ -4,6 +4,8 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Treffer und Fähigkeiten haben Gewicht** (Justin, 31.12.): getroffene Gegner rucken zurück und sacken ein (auch bei Funkes Gewehr), Kameraruck, Sichtfeld-Stoß, tiefer Körperschlag und kurzes Haltebild bei Abschuss und Panzerbruch; Oris Falten und Senbazuru, Chalks Hand und Doodle mit Beben, Staub und Grollen. Schadenswerte unverändert.
+- **Eigene Kleidung für die Story-Personen** (31.12.): Noras Schürze, Aydins Strickjacke, Maras Trenchcoat mit Presseausweis und Ledertasche, Bens alte Jacke mit dem Abzeichen der Wache 9, Oskars Werkzeuggurt (`leute_story.py`, `modelle/story.glb`).
 - **Noras Kiosk, Häuserblock Phase 1** (Justin, 31.12.): neue Markisen mit Falten und Lichterketten, Eistruhe, Kreidetafel, Wassernapf, Dosenpflanzen, schlafende Katze, persönliche Zettel und Bilder; Nora steht hinter dem Tresen, mit F holt man sich etwas (angeschrieben, noch ohne Geld). Die oberen Fenster von Kiosk, Restwert und Pixel zeigen, wer dahinter wohnt.
 - **Chalk ist eine Frau** (Justin, 31.12.): neuer gemalter Kopf mit Locken, Mimik und Kopfhörern, neues Spielmodell.
 - **Chalks Ich-Sicht lebt** (Justin, 31.12.): Atmen, Gehen, Sprinten, Springen; nach längerer Ruhe dreht, schüttelt, prüft und wirft sie die Dose. Tropfen an der Düse, neues Nachladen (1,4 s), kleines Gesicht auf der Dose, drei Armbänder, Metallkante und Dellen.

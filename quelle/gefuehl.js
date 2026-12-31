@@ -132,6 +132,12 @@ export const trefferArt = (t) => (t.tot ? 'tot' : t.bruch ? 'bruch' : t.schild ?
 const RANG = ['normal', 'kritisch', 'panzer', 'immun', 'schild', 'bruch', 'tot'];
 export const wichtigster = (L) => L.reduce((a, t) => (!a || RANG.indexOf(trefferArt(t)) > RANG.indexOf(trefferArt(a)) ? t : a), null);
 
+// Gewicht (Justin, 31.12.: Treffer wirken dumpf): eine Stärke 0..1 wird zu Kameraruck, Sichtfeld-Stoß, Haltebild und Körperton.
+// Nur Gefühl, kein Schaden. trefferWucht: wie schwer die Treffer einer Runde wiegen.
+const WIEGT = { normal: 0.15, panzer: 0.18, immun: 0.08, kritisch: 0.25, schild: 0.22, bruch: 0.62, tot: 0.72 };
+export const trefferWucht = (L) => (L.length ? Math.min(1, WIEGT[trefferArt(wichtigster(L))] + Math.min(0.14, L.reduce((s, t) => s + t.w, 0) / 300)) : 0);
+export const wuchtWerte = (s) => ({ beben: 0.25 + 0.95 * s, kick: 0.5 + 2.6 * s, halt: s >= 0.4 ? 0.01 + 0.08 * s * s : 0 });
+
 // Kombo: wer dranbleibt, sammelt Punkte. takt: Dauerfeuer zählt höchstens so oft (s), pause: so lange ohne Treffer, und sie ist vorbei (Zahlen eigen)
 export const KOMBO = { takt: 0.14, pause: 2.2, punkte: { normal: 1, panzer: 1, schild: 1, immun: 0, kritisch: 2, bruch: 4, tot: 6 }, stufen: [12, 28, 50, 80] };
 export class Kombo {

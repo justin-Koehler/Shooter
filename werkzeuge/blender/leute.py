@@ -155,6 +155,16 @@ def techniker():
     R += S.zipper('zip', st, 0.74, 1.49, F['dunkel'], F['metall'])
     R += kragen(st, J, 0.06)
     R.append(band('bund', st, 0.73, 0.76, 0.012, Jd, 22))
+    guertel, stahl, griff = mat('leder', '5a3a22'), mat('metall', 'a8adb4'), mat('gummi', 'c42a1e')     # Werkzeughalter mit Schlüssel
+    R.append(band('werkzeuggurt', st, 0.85, 0.92, 0.055, guertel, 22))
+    for sx in (-1, 1):
+        R.append(klotz('halter', (0.085, 0.05, 0.12), auf_rumpf(st, sx * 0.13, 0.82, True, 0.085)[0], (1, 0, 0), (0, 0, 1), guertel, 0.012, 1))
+    p = auf_rumpf(st, -0.13, 0.88, True, 0.118)[0]
+    R.append(glied('schluessel', [p + V(0, 0, -0.09), p + V(0, 0, 0.09)], [(0.011, 0.007)] * 2, stahl, (0, -1, 0), 6, 2.0, True, 1))
+    R.append(S.bogen('maul', p + V(0, 0, 0.115), (0, 1, 0), (1, 0, 0), 0.024, 140, 400, 0.010, stahl, 10))
+    for dx in (-0.018, 0.02):
+        q = auf_rumpf(st, 0.13 + dx, 0.88, True, 0.118)[0]
+        R.append(glied('dreher', [q + V(0, 0, -0.04), q + V(0, 0, 0.06)], [0.010] * 2, griff, (0, -1, 0), 6, 2.0, True, 1))
     F['kopfab'] = len(R)    # ab hier Kopf (eigener Knoten)
     Kt, kst = kopf(F, 1.0, 1.08, 0.18, alter=1.0, tiefe=0.6)
     R += Kt + K.schnauzer(F, 1.0, 1.15)
@@ -276,7 +286,8 @@ def kommissar():
 
 def modelle():
     import leute_buerger as B
-    return [techniker, polizist, kommissar] + B.BUERGER
+    from leute_story import PERSONEN
+    return [techniker, polizist, kommissar] + B.BUERGER + PERSONEN
 
 
 def main():
@@ -288,7 +299,13 @@ def main():
             continue
         w = f()
         wurzeln.append(w[0] if isinstance(w, tuple) else w)
-    L.ausgabe(wurzeln, ZIEL if not nur else os.path.join(os.environ.get('SCHMIER', '/tmp'), 'leute_probe.glb'))
+    if nur:
+        L.ausgabe(wurzeln, os.path.join(os.environ.get('SCHMIER', '/tmp'), 'leute_probe.glb'))
+    else:                                          # die Menge in leute.glb (klein gehalten), die eigens gekleideten in story.glb
+        from leute_story import PERSONEN
+        eigene = {f.__name__ for f in PERSONEN}
+        L.ausgabe([w for w in wurzeln if w.name not in eigene], ZIEL)
+        L.ausgabe([w for w in wurzeln if w.name in eigene], os.path.join(os.path.dirname(ZIEL), 'story.glb'))
     if '+bild' in sys.argv or nur:
         import leute_bild
         leute_bild.bild(wurzeln, BILD if not nur else os.path.join(os.environ.get('SCHMIER', '/tmp'), 'leute_probe.png'))

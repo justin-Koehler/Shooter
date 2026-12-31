@@ -7,7 +7,7 @@ import { stoff, kiste, maltafel, klemm } from './offenbild.js';
 
 // The one place that says how somebody looks: better models can go in here (same interface as figurNetz: front +z, feet on y 0,
 // userData.gehe(swing), userData.hocke(on)).
-const AUSSEHEN = { levin: [0x3f6f86, 0], nora: [0x9a4a6a, 1], aydin: [0x6a5a8a, 3], mara: [0x2f6a5a, 4], ben: [0x5a6a4a, 0], gegner: [0x1c1c26, 5], kind: [0xb07a3a, 4], nachbar: [0x666a7a, 2], nachbarin: [0x8a5a3a, 1], alt: [0x7a6a5a, 3], dieb: [0x2a8a6a, 1] };
+const AUSSEHEN = { levin: [0x3f6f86, 0], nora: [0x9a4a6a, 1], aydin: [0x6a5a8a, 3], mara: [0xb8996a, 4], ben: [0x6e6a52, 0], gegner: [0x1c1c26, 5], kind: [0xb07a3a, 4], nachbar: [0x666a7a, 2], nachbarin: [0x8a5a3a, 1], alt: [0x7a6a5a, 3], dieb: [0x2a8a6a, 1] };
 export function person(name, leute) {
   if (name === 'ruiz') return feuerwehr('ruiz');
   if (name.startsWith('wehr')) return feuerwehr(name);
