@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Zwei Fehler aus der Bestandsaufnahme Open World 2.0** (31.12.): Wer „Seven Seconds“ verlässt, bekommt „First Response“ nicht mehr erneut bezahlt; Bewohner hören jede Explosion nur noch einmal.
 - **Truppentransporter greift an** (Justin, 31.12.): Kanone auf dem Dach mit roter Ziellinie (wer weggeht, wird nicht getroffen), zerstörbar wie die Carrier; ein Streifen-Transporter in der Nähe greift bei Fahndung selbst ein.
 - **Verstärkung kommt an statt zu erscheinen** (Justin, 31.12.): bei Fahndung fährt ein AEGIS-Truppentransporter von außer Sicht an und lässt den Trupp aussteigen, jeder zweite Trupp kommt per Carrier; ein Polizeiauto bringt zwei Beamte.
 - **Geld, Kaufen und Verkaufen** (Justin, 31.12.): Credits als Bargeld, Konto und Beute, für alle Helden gemeinsam und gespeichert. Einkaufen bei Nora, RESTWERT und Pixel & Pappe, Beute aus besiegten AEGIS-Robotern bei RESTWERT verkaufen, Geldautomat dort, Tasche mit `I`. Missionen, Einsätze und Rennen zahlen. Nichts davon steht dauerhaft im Bild.
