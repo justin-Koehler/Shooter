@@ -1,5 +1,5 @@
-// Sen, Oris Kranich, in der Ich-Sicht: fliegt gemächlich um ihn herum, immer am Bildrand, manchmal kurz hinaus und hinter ihm vorbei, und
-// landet zwischendurch neben dem linken Ärmel (Justin). Mit SENBAZURU läuft Blattgold wie Tinte an ihren Falzen entlang; ist es voll,
+// Sen, Oris Kranich, in der Ich-Sicht: klebt nicht am Sichtfeld, sondern fliegt selbst (dreht Ori sich, bleibt sie in der Welt stehen und
+// kommt nach) und hält sich meist links unten auf, die Mitte bleibt frei (Justin, 31.12.). Ab und zu eine Runde um ihn. Mit SENBAZURU läuft Blattgold wie Tinte an ihren Falzen entlang; ist es voll,
 // kommt sie sofort ins Bild und breitet einmal die Flügel aus. Reine Optik.
 import * as THREE from 'three';
 import { F, klemm, weich, ab, drachenbild } from './orikunst.js';
@@ -69,13 +69,13 @@ const RUNDEN = {
   links: [[-0.82, -0.4, -0.66, 0.8], [-0.76, -0.02, -0.85, 1.1], [-1.35, 0.05, -0.8, 0.8], hinter, [-1.2, -0.35, -0.72, 0.45], [-0.84, -0.4, -0.68, 0.8]],
   nah: [[-0.8, -0.38, -0.65, 0.8], [-0.78, -0.05, -0.76, 0.9], [-0.76, -0.28, -0.68, 0.9]],
 };
-const TAN = Math.tan(26 * Math.PI / 180), _z = new THREE.Vector3(), _n = new THREE.Vector3();
+const TAN = Math.tan(26 * Math.PI / 180), _z = new THREE.Vector3(), _n = new THREE.Vector3(), _k = new THREE.Vector3(), _q = new THREE.Quaternion(), _i = new THREE.Quaternion(), _s = new THREE.Vector3();
 
 export class Orisen {
   constructor(nah) {
     this.voll = { value: 0 }; const m = this.m = new THREE.Mesh(senForm(), senStoff(this.voll)); m.frustumCulled = false; m.visible = false; m.updateMorphTargets(); nah.add(m);
     this.drache = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: drachenbild(), transparent: true, depthWrite: false, toneMapped: false })); this.drache.frustumCulled = false; this.drache.visible = false; nah.add(this.drache);
-    this.p = new THREE.Vector3(-0.42, -0.215, -0.62); this.v = new THREE.Vector3(); this.traeg = new THREE.Vector3(); this.weg = []; this.t = this.angst = this.finger = this.flug = this.roll = this.phase = 0; this.pause = 3; this.nr = 0; this.gier = -0.98; this.feier = 9; this.fest = 0; this.war = this.los = false; this.auftrag = null; this.kurve = null;
+    this.p = new THREE.Vector3(-0.42, -0.215, -0.62); this.v = new THREE.Vector3(); this.kamQ = null; this.kamP = new THREE.Vector3(); this.weg = []; this.t = this.angst = this.finger = this.flug = this.roll = this.phase = 0; this.pause = 3; this.nr = 0; this.gier = -0.98; this.feier = 9; this.fest = 0; this.war = this.los = false; this.auftrag = null; this.kurve = null;
   }
   schreck() { this.angst = 1; }
   // ---------- Schnittstelle für einen Angriff (Gameplay): die Bahn setzt aus, Sen fliegt in `dauer` Sekunden zum Weltpunkt (Objekt mit
@@ -86,12 +86,20 @@ export class Orisen {
   zurueck() { if (this.auftrag) this.auftrag.t = 1e3; }
   get unterwegs() { return !!this.auftrag; }
   // ----------
+  // was die Kamera seit dem letzten Bild gedreht und zurückgelegt hat, macht Sen nicht mit: sie bleibt in der Welt. Vom Weg nur ein
+  // Fünftel (sie fliegt ja mit ihm mit)
+  _loese(kamera) {
+    kamera.updateMatrixWorld(); kamera.matrixWorld.decompose(_k, _q, _s); if (this.kamQ && !this.los && this.kurve !== 'fort') {
+      _i.copy(_q).invert(); _s.copy(this.kamP).sub(_k).applyQuaternion(_i).multiplyScalar(0.2).clampLength(0, 0.012); _i.multiply(this.kamQ); this.p.applyQuaternion(_i).add(_s); this.v.applyQuaternion(_i); if (this.a) this.a.applyQuaternion(_i);
+      _s.set(0, 0, -1).applyQuaternion(_i); this.gier += Math.atan2(-_s.x, -_s.z);
+    } else this.kamQ = new THREE.Quaternion(); this.kamQ.copy(_q); this.kamP.copy(_k);
+  }
   _ort(q, seit, ziel) { return ziel.set(q[0] * TAN * -q[2] * seit, q[1] * TAN * -q[2], q[2]); }
   // nächste Runde; aufs Geratewohl leicht versetzt, damit keine der anderen gleicht
   _starte(name) { this.kurve = name; this.weg = RUNDEN[name].map((q) => (q === hinter ? q : [q[0] + (Math.abs(q[0]) < 1 ? 0.05 : 0.1) * (Math.random() - 0.5), q[1] + 0.14 * (Math.random() - 0.5), q[2], q[3] * (0.9 + 0.35 * Math.random())])); this.weg.push([...SITZ, 0.9]); this.s = 0; this.a = this.b = null; }
   // hand: Oris Hände (für die Fingerspitze); ruhig: kein Wurf, kein Laden; schau: gerade „Inspect“; fort: Sen ist der Drache
   schritt(dt, z, fort, hand = null, ruhig = true, schau = false) {
-    this.t += dt; const m = this.m, D = z.drache, seit = z.kamera.aspect || 1.78, S = z.spieler, kampf = !ruhig || !!(z.gegner.length && gefahr(z.gegner, S.k, S.gier)); this.angst = Math.max(0, this.angst - dt * 1.6); if (!ruhig) this.kampfUhr = 0; this.kampfUhr = (this.kampfUhr ?? 9) + dt;
+    this.t += dt; this._loese(z.kamera); const m = this.m, D = z.drache, seit = z.kamera.aspect || 1.78, S = z.spieler, kampf = !ruhig || !!(z.gegner.length && gefahr(z.gegner, S.k, S.gier)); this.angst = Math.max(0, this.angst - dt * 1.6); if (!ruhig) this.kampfUhr = 0; this.kampfUhr = (this.kampfUhr ?? 9) + dt;
     if (!fort) this.voll.value = D.bereit ? 1 : klemm(D.voll); else if (!this.m.visible) this.voll.value = 0;
     // der Drache beginnt: hinaus über den linken Rand. Ist er vorbei, kommt sie von oben links zurück
     if (fort && !this.los) { this.los = true; this.auftrag = null; this.weg = [[-0.86, 0.1, -0.7, 0.3], [-1.5, 0.75, -0.8, 0.35]]; this.kurve = 'fort'; this.a = this.b = null; } if (!fort && this.los) { this.los = false; this.p.set(-0.75, 0.42, -0.8); this.v.set(0.5, -0.4, 0); this.weg = [[-0.88, 0.3, -0.85, 0.5], [-0.9, -0.3, -0.7, 0.7], [...SITZ, 0.6]]; this.kurve = 'heim'; this.a = this.b = null; this.pause = 4; }
@@ -104,13 +112,14 @@ export class Orisen {
     } else if (this.kurve) {
       if (!this.b) { this.b = this.weg.shift(); this.a = this.p.clone(); this.s = 0; if (this.b === hinter) { const n = this.weg[0]; this.p.set(Math.sign(n[0]) * 1.4 * TAN * 0.7 * seit, 0, 0.5); this.v.set(0, 0, 0); this.b = this.weg.shift(); this.a.copy(this._ort(this.b, seit, _n)); } }
       this.s += dt / Math.max(0.05, this.b[3]); ziel.copy(this.a).lerp(this._ort(this.b, seit, _n), klemm(this.s)); if (this.s >= 1) { this.b = null; if (!this.weg.length) { if (this.kurve !== 'fort') this.kurve = null; else this.weg = [[-1.6, 0.9, -0.8, 1]]; } }
-    } else { sitzt = true; this._ort(SITZ, seit, ziel); ziel.y -= 0.018 * weich(this.angst); this.pause -= dt; if (this.fest > 0 || schau) this.pause = Math.max(this.pause, 1.5); if (this.pause <= 0 && this.angst <= 0 && this.feier > 1.6) { this._starte(D.bereit ? 'nah' : kampf ? 'links' : ++this.nr % 3 ? 'gross' : 'links'); this.pause = kampf ? 6 + 4 * Math.random() : 3.5 + 3 * Math.random(); } }
+    } else {   // Schweben links unten, nie auf derselben Stelle; im Q-bereit-Moment ruhig auf dem Platz am Ärmel
+      sitzt = true; const t = this.t; this._ort(this.fest > 0 || this.feier < 4 ? SITZ : [-0.8 + 0.12 * Math.sin(0.7 * t) + 0.05 * Math.sin(1.9 * t + 1), -0.56 + 0.16 * Math.sin(0.53 * t + 2) + 0.05 * Math.sin(2.3 * t), -0.76 + 0.09 * Math.sin(0.37 * t)], seit, ziel); ziel.y -= 0.018 * weich(this.angst); this.pause -= dt; if (this.fest > 0 || schau) this.pause = Math.max(this.pause, 1.5); if (this.pause <= 0 && this.angst <= 0 && this.feier > 1.6) { this._starte(D.bereit ? 'nah' : kampf || ++this.nr % 3 ? 'links' : 'gross'); this.pause = kampf ? 8 + 4 * Math.random() : 7 + 5 * Math.random(); } }
     // weich hinterher: sie hat Masse
     const alt = _n.copy(this.p), k = A ? 16 : sitzt ? 9 : this.kurve === 'heim' || this.kurve === 'fort' ? 9 : 4.5; if (dt > 0) { this.v.addScaledVector(ziel.sub(this.p), k * k * dt).multiplyScalar(Math.exp(-1.9 * k * dt)); this.p.addScaledVector(this.v, dt); }
-    const nah = sitzt && this.v.length() < 0.12; this.flug += ((nah ? 0 : 1) - this.flug) * (1 - Math.exp(-(nah ? 7 : 9) * dt)); if (this.fest > 0 && nah && !this.kurve) { this.fest = 0; this.feier = 0; } this.feier += dt;
-    // Trägheit: dreht Ori sich oder läuft er, bleibt sie im Flug ein Stück zurück
-    const dg = this.gAlt === undefined ? 0 : dreh(S.gier - this.gAlt), dn = (S.nick || 0) - (this.nAlt ?? (S.nick || 0)); this.gAlt = S.gier; this.nAlt = S.nick || 0; const T = this.traeg, W = 0.1 + 0.9 * this.flug; T.x = klemm(T.x + dg * 0.22 * W, -0.12, 0.12); T.y = klemm(T.y - dn * 0.18 * W - Math.abs(Math.sin((S.schritt_ || 0))) * 0.0012 * Math.min(1, (S.tempo || 0) / 8) * W, -0.08, 0.08); T.multiplyScalar(Math.exp(-4 * dt)); if (this.finger > 0.01) T.multiplyScalar(0.5);
-    const f = this.feier, auf = ab(f, 0, 0.28) * (1 - ab(f, 0.95, 1.5)), F_ = this.flug, rand = TAN * -this.p.z * seit; let x = this.p.x + T.x; if (!A && this.kurve !== 'fort' && Math.abs(x) < rand * 0.6) x = rand * 0.6 * Math.sign(this.p.x); _p.set(x + 0.05 * auf, this.p.y + T.y + 0.055 * auf + 0.006 * F_ * Math.sin(this.phase - 1), this.p.z); m.visible = this.p.z < -0.2 && Math.abs(x) < rand * 1.45;
+    // Leine: beim Schweben nie in die Mitte, nie weit hinaus; hinter der Kamera kommt sie von links zurück
+    if (sitzt) { if (this.p.z > -0.3) { this._ort([-1.25, -0.5, -0.72], seit, this.p); this.v.set(0, 0, 0); } this.p.z = klemm(this.p.z, -1.05, -0.55); const r = TAN * -this.p.z; this.p.x = klemm(this.p.x, -1.3 * seit * r, -0.58 * seit * r); this.p.y = klemm(this.p.y, -0.95 * r, 0.3 * r); }
+    const nah = sitzt && (this.fest > 0 || this.feier < 4) && this.v.length() < 0.2; this.flug += ((nah ? 0 : 1) - this.flug) * (1 - Math.exp(-(nah ? 7 : 9) * dt)); if (this.fest > 0 && nah && !this.kurve) { this.fest = 0; this.feier = 0; } this.feier += dt;
+    const f = this.feier, auf = ab(f, 0, 0.28) * (1 - ab(f, 0.95, 1.5)), F_ = this.flug, rand = TAN * -this.p.z * seit; let x = this.p.x; if (!A && this.kurve !== 'fort' && Math.abs(x) < rand * 0.6) x = rand * 0.6 * Math.sign(this.p.x); _p.set(x + 0.05 * auf, this.p.y + 0.055 * auf + 0.006 * F_ * Math.sin(this.phase - 1), this.p.z); m.visible = this.p.z < -0.2 && Math.abs(x) < rand * 1.45;
     // gemächlicher Flügelschlag in Gruppen, dazwischen gleitet sie
     const eile = A || this.kurve === 'heim' || this.kurve === 'fort', kraft = eile ? 1 : ab(Math.sin(this.t * 1.9) + 1.6 * klemm(this.v.y * 6, -0.6, 1), -0.2, 0.5); this.phase += dt * (eile ? 17 : 11.5); const schlag = (0.12 + 0.62 * Math.sin(this.phase) * kraft) * F_, w = Math.max(F_, auf);
     // Flugrichtung, Neigung in die Kurve

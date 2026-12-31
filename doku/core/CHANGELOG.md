@@ -5,6 +5,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 ## In main, noch nicht online
 
 - **Nora, erste Bewohnerin mit eigenem Kopf** (Justin, 31.12.): steht vor dem Kiosk an der Grand Avenue, grüßt, redet (F), geht bei Regen hinein, duckt sich bei Kampf und merkt es sich. Ohne Dienst nach Regeln; mit `npm run spiel` und `?ki=1` entscheidet Ollama oder Claude ([ki/LIESMICH](../../ki/LIESMICH.md)).
+- **Sen fliegt selbst** (Justin, 31.12.): der rote Kranich klebt nicht mehr am Sichtfeld. Dreht oder läuft Ori, bleibt Sen in der Welt und kommt nach; meist schwebt er links unten. Schaden und Angriff unverändert.
 - **Noras Kiosk und die Unfallstelle** (Justin, 31.12.): aus der Spätschicht wird „Nora’s Kiosk“ mit grün-weißer Markise, Bank, Rad, Zeitungsständer, Getränkekästen, Aushang und Eistafel; innen Fotos, Fernseher, Preisschilder, Regler für Oskar, Dosendeckel und eine Hintertür zum Hof. Um das Wrack stehen nach der Rettung Pylonen, Absperrband, Schlauch und Hydrant.
 - 31.12.: Stadt, räumliche Grundstruktur: ungleiche Dachlinie, Stege und Trägerbrücken über die Straßen, gegliederte Höfe in A1 und B1.
 - **Oris Blattstapel kleiner** (Justin, 31.12.): das Magazin an der linken Hand ist in der Ich-Sicht auf 60 % verkleinert. Blattzahl und Fähigkeiten unverändert.
