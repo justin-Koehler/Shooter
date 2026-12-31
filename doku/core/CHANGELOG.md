@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Neues Unfallauto in „First Response“** (Justin, 31.12., Abschnitt 7): die rote Limousine gegen eine Laterne gefahren, gemalt, mit Innenraum, Umgebungsteilen und sechs Schadenszuständen an einem Objekt; die Fahrertür öffnet getrennt. Lädt erst bei Bedarf. Feuer, Rauch, Rettung und Personen sind eigene Aufgaben.
 - **Drei begehbare Läden** (Justin, 31.12.): Kiosk „Spätschicht“, Werkstattladen „Restwert“ und „Pixel & Pappe“ an der Grand Avenue (statt Waschsalon, Radladen und zugemauertem Comicladen), je mit Einrichtung, Schaufenster und Verkäufer. Verkauft wird noch nichts. Nebenbei: Der Pizzaofen ragt nicht mehr durch die Wand ins Nachbarhaus.
 - **Funkes Fähigkeiten ergänzt** (Justin, 31.12.): Rechtsklick ist der Backblast statt Zielen (Druckstoß, wirft Schüsse zurück, Rückstoß als Sprung); zweiter Abpraller ab 75 % Hitze; perfektes Nachladen (Fadenkreuz türkis, nochmal R); E zündet die Flasche, sie prallt ab, rollt, haftet; Breach mit Sprungabbruch, Spur und Druckwelle ab 75 %; Bodenschlag rundum; Flamme unter dem Fadenkreuz. Zahlen: `quelle/funke.js`.
 - **Menschen auf der Straße** (Justin, 31.12.): Bewohner auf Station 9, Fulton, Grand Avenue und Uferstreifen, mit [F] ansprechbar, sie fliehen und kommen zurück; Tauben; Gegner arbeiten zusammen; die Fahndungsstufe steht auf Stadtbildschirmen statt im HUD-Balken. Zahlen in `quelle/volk.js`.
