@@ -11,5 +11,5 @@ test('Finisher: nur angeschlagene Roboter vorn und nah, nie Bosse', () => {
   assert.equal(finisherZiel([g(0, 3, 30)], k, vorn), null, 'behind: no');
   assert.equal(finisherZiel([g(0, -8, 30)], k, vorn), null, 'too far');
   assert.ok(!angeschlagen(g(0, -2, 10, { boss: true })));
-  assert.ok(finisherSpruch('granit', 0).length > 2);
+  assert.ok(finisherSpruch('funke', 0).length > 2);
 });
