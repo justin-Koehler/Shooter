@@ -5,10 +5,11 @@ Umfangreichste Überarbeitung. Stand 30.12.: Figur an das Konzeptbild angegliche
 Maßgeblich ist die [Character Design Bible](../vorgaben/character-design-bible.md). „Lesart“ und „Vorschlag“ hat Justin nicht bestätigt. „Heute“ beschreibt den Code vom 30.12.2026.
 
 ## Identität und Hintergrund
-Mateo Rivera, 24, Straßenkünstler aus Brooklyn.
+Chalk ist seit dem 31.12. eine Frau und heißt Marisol Rivera (Justin). Ältere Angaben zu Gesicht, Bart und Körper weiter unten sind überholt; die Texte in `doku/vorgaben/` nennen noch Mateo.
+Marisol Rivera, 24, Straßenkünstlerin aus Brooklyn.
 
 ## Persönlichkeit
-Humorvoll, impulsiv, frech. Überspielt Angst mit Witzen. Wirkt immer, als habe er gerade eine verrückte Idee.
+Humorvoll, impulsiv, frech. Überspielt Angst mit Witzen. Wirkt immer, als habe sie gerade eine verrückte Idee.
 
 ## Gameplay-Rolle
 Controller. Zeichnet unter Gefechtsstress. Zahlen: `quelle/chalk.js`, `quelle/doodle.js`.

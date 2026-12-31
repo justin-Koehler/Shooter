@@ -20,7 +20,7 @@ function koffer(f, c, offen) {
 }
 function autos(zelle, b, d) {
   for (const [typ, x, z, a] of AUTOS_B) {
-    if (typ === 'taxi' && z > 30) zelle(x, z).in(x, 0, z, a, (f) => { f.in(-1.15, 0, 1.75, 0.5, () => koffer(f, '#2f7f8a')); f.in(-2.5, 0, 1.75, -0.5, () => koffer(f, ROT, true)); });
+    if (typ === 'taxi' && z > 30) b.ab(4, () => b.in(x, 0, z, a, () => { b.in(-1.15, 0, 1.75, 0.5, () => koffer(b, '#2f7f8a')); b.in(-2.5, 0, 1.75, -0.5, () => koffer(b, ROT, true)); }));   // spilled only when the rift strikes
     if (typ !== 'polizei') continue;
     zelle(x, z).in(x, 0, z, a, (f) => { kegel(f, -3.3, 0.6); kegel(f, -3.4, -0.7); f.in(0.7, 0, 1.9, 0.6, () => { f.zyl(0, 0, 0, 0.05, 0.17, 0.16, 12, F('#22304e'), S.stoff); f.zyl(0, 0, 0.05, 0.13, 0.13, 0.15, 12, F('#22304e'), S.stoff); f.k(-0.04, 0.04, 0.07, 0.12, 0.13, 0.16, F('#f0c060'), S.metall); }); });   // a cap left on the road
     b.in(x, 0, z, a, () => { for (const s of [-1, 1]) { b.weg(B.blinken, s > 0 ? 0 : 0.5, 1.1, 0, [0, 0, 0], () => b.k(-0.43, -0.19, 1.55, 1.74, s > 0 ? 0.08 : -0.54, s > 0 ? 0.54 : -0.08, F(s > 0 ? '#ff3326' : '#3b86ff'), S.leucht, 'u', 0.03)); } });

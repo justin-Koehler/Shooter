@@ -33,7 +33,8 @@ export const WUNDER_FEST = {
 };
 
 // what moves: an umbrella over the back alley, sheets of paper circling without weight, leaves that fall upward, the hands of the clock
-export function wunderBewegt(dazu, B) {
+export function wunderBewegt(jeder, B) {
+  const dazu = (x, z, fn) => jeder(x, z, (f) => f.ab(4, () => fn(f)));   // only when the story lets the rift loose
   { const x = -47, y = 4.6, z = -64; dazu(x, z, (f) => f.weg(B.rotor, 0, 0.22, 9, [x, y, z], () => {
     const u = x + 0.7; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, b = (i + 1) / 8 * 6.283, p = (w, rr, h) => [u + Math.cos(w) * rr, y + h, z + Math.sin(w) * rr], c = F(i % 2 ? GELB : ROT); for (const n of [1, -1]) f.dreieck([u, y + 0.34 + n * 0.005, z], p(a, 0.8, n * 0.005), p(b, 0.8, n * 0.005), c, S.stoff, [0, n, 0]); }
     f.stab([u, y + 0.45, z], [u, y - 0.65, z], 0.025, F(EISEN), S.metall); f.stab([u, y - 0.65, z], [u + 0.14, y - 0.72, z], 0.035, F('#8a5a36'), S.stoff); f.stab([u + 0.14, y - 0.72, z], [u + 0.18, y - 0.6, z], 0.035, F('#8a5a36'), S.stoff);

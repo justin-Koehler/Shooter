@@ -35,3 +35,9 @@ test('both states: the vehicles and who stands there change, the shut doors stay
   setzeAegis(false); assert.equal(da(), 0); setzeAegis(true); assert.equal(da() > 0, true); setzeAegis(false);
   for (const T of REVIER.garagentore) assert.equal(lauf([[T.x - 3, (T.z0 + T.z1) / 2], [T.x + 3, (T.z0 + T.z1) / 2]]), null);
 });
+test('the carriers park on the roof only while AEGIS holds the house, the stair still arrives beside them', () => {
+  const C = REVIER.carrier[0], da = () => P.kaesten.some((b) => b.y1 > DACH + 1 && b.y0 < DACH + 1 && b.x0 < C.x && b.x1 > C.x && b.z0 < C.z && b.z1 > C.z);
+  setzeAegis(false); assert.equal(da(), false); setzeAegis(true); assert.equal(da(), true);
+  const k = lauf([[30, -65.8], [31.7, -65], [31.7, -55.5], [29, -54.2]], OG); assert.ok(k && Math.abs(k.y - DACH) < 0.3);
+  setzeAegis(false);
+});

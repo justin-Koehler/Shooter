@@ -58,7 +58,7 @@ Vorgabe: Justin, 30.12.: „wäre bei ori cool wenn er jeden schuss faltet und d
 - **Nachladen**: Griff in den linken Ärmel, Stapel falten, Fächer, die Klingen gleiten in beide Ärmel.
 - **Gesten**: `falteHaende('kranich' | 'flieger' | 'drache', Sekunden)`, Abläufe in `GESTEN`.
 - **Sen** (`quelle/orisen.js`, an der Figur `quelle/orifigur.js`): schaut zur nächsten Gefahr, duckt sich bei Treffern, fliegt beim Drachen als Erste los.
-- **Falten auf Gegnern** (`quelle/orifalz.js`): nach Stand 1 bis 3 mehr und breitere Knicke, dann Papierflächen; wen Ori besiegt, der faltet sich zusammen (nicht Bosse und Gegner über 4 m). Sitzt auch auf Figuren mit Skelett.
+- **Falten auf Gegnern** (`quelle/orifalz.js`): der erste Treffer markiert, E faltet alle markierten in Reichweite (Regel: `faltZiele` in `quelle/ori.js`); nach Stand 1 bis 3 mehr und breitere Knicke, dann Papierflächen; wen Ori besiegt, der faltet sich zusammen (nicht Bosse und Gegner über 4 m). Sitzt auch auf Figuren mit Skelett.
 
 ## Drache SENBAZURU
 Vorgabe: Justin, 30.12., 10:54 (alter Drache: 5 von 10). Nur Aussehen, Bewegung, Klang und Umgebung sind neu. Schaden, Dauer, Breite, Tempo, Ladung und Steuerung in `quelle/ori.js` sind unverändert, auf jeder Grafikstufe (`tests/oridrache.test.mjs`).

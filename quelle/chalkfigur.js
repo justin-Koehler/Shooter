@@ -1,4 +1,4 @@
-// Chalk (Mateo Rivera) nach Justins Konzeptbild, ganz im Code gebaut: Figur, Spraydose, Ego-Arm, Kreidehand.
+// Chalk (Marisol Rivera) nach Justins Konzeptbild, ganz im Code gebaut: Figur, Spraydose, Ego-Arm, Kreidehand.
 // Kleidung und Haut sind „Lofts“: Querschnitte entlang einer Achse, flach schattiert, damit der Stoff große kantige Falten wirft wie im Bild.
 // Gleiche Form wie Ballast (ballastfigur.js): { teile, kinder, pos, quat }, Eckpunktfarben, Blick nach +z. Linke Seite = +x.
 import * as THREE from 'three';
