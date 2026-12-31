@@ -18,6 +18,9 @@ Funkes Haltung richtet sich nach der Lage: beim Erkunden gesenkt, im Kampf berei
 ## Taste F
 Sie ist mehrfach belegt. Vorrang heute: offene Welt (reden, starten), dann Stadt-Interaktion, dann Waffe ansehen. Jede neue Belegung hier eintragen.
 
+## Geld
+Regeln und Löhne: `quelle/geld.js`; Theken, Automat und Tasche: `quelle/handel.js`; Waren und Ankaufpreise: `quelle/waren.js`. Keine Daueranzeige (Justin, 31.12.). `besitz` ist für Dauerhaftes gedacht (später Wohnungen mit Stufen).
+
 ## Gegner
 12 AEGIS- und Hollow-Einheiten und Goliath. Höhere Schwierigkeit heißt klügeres Verhalten: flankieren, Stellung wechseln, sich absprechen. Den Spannungsverlauf steuert `direktor.js`. Aufstellen und Bilder: [README](../../README.md). Vorgabe: [Schwierigkeit](../schwierigkeit.md).
 

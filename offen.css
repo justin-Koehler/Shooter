@@ -47,6 +47,7 @@ body.film :is(#of-weiss) { visibility: visible !important; }
 .s-wand.an { grid-template-rows: auto 1fr auto; } .nochmal { padding: 14px 34px 28px; } .nochmal button { display: inline-flex; margin: 0 10px 8px 0; }
 
 /* phone */
+#of-beutel { display: none; } body.offen.handy #of-beutel { display: block; position: absolute; left: 112px; top: 150px; z-index: 5; width: 52px; height: 40px; border: none; background: rgba(17, 21, 37, 0.72); color: var(--o-ivory); pointer-events: auto; }
 body.offen.handy :is(#of-hand, #of-plan, #of-wer) { display: block; position: absolute; z-index: 5; width: 62px; height: 62px; padding: 0; border: none; background: rgba(17, 21, 37, 0.72); color: var(--o-ivory); clip-path: polygon(8% 0, 100% 6%, 92% 100%, 0 94%); pointer-events: auto; } body.handy #of-hand { left: 50%; bottom: 18px; margin-left: -31px; } body.offen.handy :is(#of-plan, #of-wer) { left: 112px; top: 62px; width: 52px; height: 40px; } body.offen.handy #of-wer { top: 106px; } body.offen.handy #of-hand { opacity: 0.35; } body.offen.handy #of-hand.jetzt { opacity: 1; background: var(--o-gold); color: var(--o-navy); } body.handy :is(#of-griff, #of-tafel) kbd { display: none; } body.handy #of-rad.an { pointer-events: auto; touch-action: none; } :is(#of-hand, #of-plan, #of-wer) b { font: italic 800 17px/1 var(--o-schrift); }
  body.handy #figur::before { content: none; }
  body.offen.handy #figur { left: 20px; } body.handy #of-tafel { left: 50%; top: 34%; } body.offen.handy #funk { bottom: 14px; }
