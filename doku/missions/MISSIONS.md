@@ -27,6 +27,8 @@ Es gilt die Liste aus dem [Open-World-Konzept, Abschnitt 5](../open-world-konzep
 
 Vorschlag, Antwort von Justin offen: Mission 12 endet auf der ganz begehbaren Brooklyn Bridge.
 
+Die fünf Missionen der Geschichte „Station 9 – Die Kapsel“ stehen für sich: [station9.md](station9.md).
+
 ## Dazu in main
 Einsätze, AEGIS ALERT, Vertrauen, drei Gesuchte, vier Ereignisse, Karussell-Stromausfall, eine Anomalie, Captain Ruiz am Einsatztisch. Nebenmissionen: Class Dismissed (The Heights), Lights in the Park (Riverside), Weightless (Ground Zero).
 

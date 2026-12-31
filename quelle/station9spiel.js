@@ -143,7 +143,7 @@ export class Station9 extends Offenspiel {
 
   // 1.1 and 1.2: the black wall, Ruiz, the station
   _s_wand() {
-    const d = this.d, [x, z] = ORT.wand; d.spieler.setzeOrt(x, z - 1, Math.PI, 0.1); d.spieler.gesperrt = true; d.lauf.waffen = 'keine';
+    const d = this.d, [x, z] = ORT.wand; d.spieler.setzeOrt(x, z - 1, Math.PI, 0.1); d.spieler.gesperrt = true; d.lauf.waffen = 'keine'; d.welt.marke(null);   // the beam would stand in front of the soot
     const russ = this._hol('russ', () => this._russ(0, 'mission')), lp = this._hol('lappen', () => this._ding(B9.lappen(), x - 0.2, 1.25, 71.25)), r = this._hol('ruiz', () => this._figur('ruiz', 44.5, 66.2, { gier: -0.6 }));
     this._tasse(r.fig);
     const kollege = this._hol('k1', () => this._figur('wehr3', 33, 58.5, { gier: -1.6 }));
