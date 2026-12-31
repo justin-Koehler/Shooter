@@ -66,6 +66,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Smartphone (J): MAPS, DASH, BOUNTY, VAULT | `quelle/telefonspiel.js`, Aussehen am Ende von `offen.css` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Feuerwehr-Einsätze SECOND ALARM (Funkposten an Station 9) | `quelle/secondalarm.js`, `secondalarmspiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Lieferdienst DASH | `quelle/dash.js`, `dashspiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
+| Raubzug „The Last Withdrawal“ (bei Moth; `?raub=besuche\|team\|bank\|wahl`) | `quelle/raubzug.js`, `raubzugspiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Unterwelt: Kontakte, DEAD LETTER, Lauf, Tipps (GHOST) | `quelle/unterwelt.js`, `unterweltspiel.js` | `gameplay/GAMEPLAY.md` |
 | Ruf bei den Gruppen der Stadt (Taten, Folgen) | `quelle/ansehen.js`, `ansehenspiel.js` | `gameplay/GAMEPLAY.md` |
 | Geld, Kaufen, Verkaufen, Tasche (I) | `quelle/geld.js`, `handel.js`, `waren.js` | `gameplay/GAMEPLAY.md` |
@@ -92,7 +93,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Bereich | Hier anfangen | Gilt |
 |---|---|---|
 | Offene Welt, Missionen | `quelle/offenplan.js`, `offenwelt.js`, `offenmissionen.js` | `open-world-konzept.md`, `missions/MISSIONS.md` |
-| Erste 20 Minuten | `technical/ERSTE_20_BESTAND.md`, `quelle/intro.js` und `introbild.js` (Intro), `quelle/erste_first.js`, `rettung.js`, `rettungbild.js`, `risssequenz.js` (Bilder: `risssequenzbild.js`), `erste_sekunden.js` | `vorgaben/erste-20-minuten.md` |
+| Erste 20 Minuten | `technical/ERSTE_20_BESTAND.md`, `quelle/intro.js` und `introbild.js` (Intro), `quelle/erste_first.js`, `rettung.js`, `rettungbild.js`, `risssequenz.js` (Bilder: `risssequenzbild.js`), `erste_sekunden.js`, `erstes_hollow.js` (erster Gegner) | `vorgaben/erste-20-minuten.md` |
 | Station 9 – Die Kapsel (fünf Missionen) | `quelle/station9.js`, `station9spiel.js`, `station9bild.js` | `missions/station9.md` |
 | Stadt erinnert sich an Station 9 | `quelle/stadt_erwacht.js`, `stadt_erwacht_bild.js` | `missions/station9.md` |
 | Missionsmaschine (Schritte; Lockdown, Mission 01) | `quelle/kampagne.js`, `lockdown.js`, `mission01.js` | `missions/MISSIONS.md` |

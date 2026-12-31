@@ -36,7 +36,7 @@ export class SecondAlarmspiel extends SecondAlarm {
   }
   _nein() {
     const o = this.o;
-    return o.alarm.stufe ? 'Not with AEGIS on your heels.' : o.rennen ? 'Finish the race first.' : o.dash.lauf ? 'Finish your delivery first.' : o.unterwelt?.lauf ? 'Finish the other job first.' : o.ein.jetzt?.da ? 'Finish what you started first.' : null;
+    return o.alarm.stufe ? 'Not with AEGIS on your heels.' : o.rennen ? 'Finish the race first.' : o.dash.lauf ? 'Finish your delivery first.' : o.unterwelt?.lauf ? 'Finish the other job first.' : o.ein.jetzt?.da ? 'Finish what you started first.' : o.raubzug?.stufe === 'drin' ? 'Not in the middle of a heist.' : null;
   }
   wahl(a) {
     if (a === 'f-lass') { this.lass(); this._raeume(); this._seite(); return; }
