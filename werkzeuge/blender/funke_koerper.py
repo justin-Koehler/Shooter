@@ -13,10 +13,10 @@ SHIRT = [  # (z, cx, cy, rx, ry_vorn, ry_hinten, n)
     (0.80, 0, 0.010, 0.120, 0.085, 0.100, 2.2), (0.88, 0, 0.010, 0.166, 0.112, 0.128, 2.3), (0.96, 0, 0.008, 0.166, 0.114, 0.120, 2.3), (1.03, 0, 0.004, 0.152, 0.106, 0.106, 2.2),
     (1.12, 0, 0.000, 0.158, 0.112, 0.106, 2.2), (1.22, 0, -0.004, 0.180, 0.128, 0.116, 2.3), (1.31, 0, -0.004, 0.196, 0.136, 0.124, 2.3), (1.39, 0, 0.004, 0.190, 0.112, 0.118, 2.3),
     (1.44, 0, 0.012, 0.140, 0.080, 0.100, 2.2), (1.475, 0, 0.018, 0.086, 0.066, 0.076, 2.0), (1.51, 0, 0.022, 0.068, 0.062, 0.066, 2.0)]
-MANTEL = [  # schwere, kurze Einsatzjacke, in der Taille gegürtet
-    (0.80, 0, 0.008, 0.252, 0.208, 0.200, 2.5), (0.86, 0, 0.009, 0.244, 0.196, 0.190, 2.5), (0.94, 0, 0.008, 0.224, 0.172, 0.168, 2.4), (1.005, 0, 0.005, 0.198, 0.148, 0.146, 2.3),
-    (1.07, 0, 0.002, 0.216, 0.164, 0.156, 2.3), (1.15, 0, -0.002, 0.238, 0.180, 0.166, 2.4), (1.24, 0, -0.004, 0.250, 0.186, 0.170, 2.5), (1.33, 0, -0.002, 0.254, 0.180, 0.168, 2.5),
-    (1.41, 0, 0.006, 0.240, 0.150, 0.158, 2.4), (1.46, 0, 0.012, 0.184, 0.112, 0.132, 2.2), (1.50, 0, 0.018, 0.136, 0.098, 0.110, 2.0), (1.53, 0, 0.022, 0.116, 0.090, 0.100, 2.0)]
+MANTEL = [  # schwere Einsatzjacke: gerader Schnitt bis über die Hüfte, Taille nur vom Gürtel gerafft
+    (0.74, 0, 0.008, 0.236, 0.190, 0.188, 2.6), (0.86, 0, 0.009, 0.232, 0.184, 0.182, 2.6), (0.94, 0, 0.008, 0.222, 0.172, 0.170, 2.5), (1.005, 0, 0.005, 0.212, 0.158, 0.154, 2.4),
+    (1.07, 0, 0.002, 0.224, 0.170, 0.160, 2.4), (1.15, 0, -0.002, 0.238, 0.180, 0.166, 2.5), (1.24, 0, -0.004, 0.250, 0.186, 0.170, 2.7), (1.33, 0, -0.002, 0.254, 0.180, 0.168, 2.8),
+    (1.41, 0, 0.006, 0.236, 0.150, 0.158, 2.6), (1.46, 0, 0.012, 0.176, 0.112, 0.132, 2.2), (1.50, 0, 0.018, 0.136, 0.098, 0.110, 2.0), (1.53, 0, 0.022, 0.116, 0.090, 0.100, 2.0)]
 OFFEN = [(0.70, 0, -0.06), (1.28, 0, -0.060), (1.34, 0, -0.004), (1.40, 0.004, 0.030), (1.46, 0.004, 0.062), (1.53, 0.004, 0.086)]      # nur der Hals steht als V offen
 SCHULTER = 0.246                                        # Gelenk ±x bei z 1.415
 SZ = 1.415
@@ -89,15 +89,28 @@ def _oeffnung(Q):
 def mantelband(Q):
     """Abstände zu den Bandmitten der Jacke: Brust und Saum (leicht durchhängend)."""
     welle = 0.004 * np.sin(np.arctan2(Q[:, 0], -Q[:, 1]) * 3)
-    return Q[:, 2] - 1.128 - welle, Q[:, 2] - 0.858 - welle * 1.4
+    return Q[:, 2] - 1.128 - welle, Q[:, 2] - 0.797 - welle
+
+
+def koller(Q):
+    """Höhe über der Kollernaht (verstärkte Schultern)."""
+    return Q[:, 2] - (1.338 + 0.022 * np.cos(2 * np.arctan2(Q[:, 0], -Q[:, 1])))
+
+
+def taschen(Q):
+    """Zwei große aufgesetzte Taschen unter dem Gürtel: (Abstand zur Taschenkante, Abstand zur Klappenkante), innen negativ."""
+    b = (np.abs(np.arctan2(Q[:, 0], -Q[:, 1])) - 0.90) * 0.20; z = Q[:, 2]
+    return np.maximum(np.abs(b) - 0.078, np.abs(z - 0.888) - 0.056), np.maximum(np.abs(b) - 0.084, np.abs(z - 0.935 + 0.10 * np.maximum(0.03 - np.abs(b), 0)) - 0.019)
 
 
 def mal_mantel(T, c):
     Q, x, y, z = T.Q, T.Q[:, 0], T.Q[:, 1], T.Q[:, 2]
     w = np.arctan2(x, -y); e = _oeffnung(Q); aussenseite = T.innen < 0.5; vorn = (y < 0) & aussenseite
-    c = mix(c, hexf('c86a36') + 0 * c, stufe(1.10, 1.45, z) * 0.45); c = mix(c, hexf('7e3718') + 0 * c, (1 - stufe(0.80, 1.02, z)) * np.where(y > 0, .35, .60))
-    koller = z - (1.345 + 0.018 * np.cos(2 * w)); c = mix(c, hexf('8a3d1c') + 0 * c, stufe(0.0, 0.002, koller) * 0.70)      # Koller
-    c = naht(c, koller + 0.007, w * 0.2, 'ffc68a'); c = np.where((np.abs(koller) < 0.0018)[:, None], hexf('5e2008'), c)
+    c = mix(c, hexf('c86a36') + 0 * c, stufe(1.10, 1.34, z) * 0.30); c = mix(c, hexf('7e3718') + 0 * c, (1 - stufe(0.80, 1.02, z)) * np.where(y > 0, .35, .60))
+    ko = koller(Q); le_ = (ko > 0) & aussenseite
+    c = np.where(le_[:, None], mix(hexf('60402e') + 0 * c, hexf('7d5940') + 0 * c, stufe(1.40, 1.47, z)), c)
+    c = naht(c, np.where(aussenseite, ko - 0.008, 1.0), w * 0.2, 'e8c99a'); c = naht(c, np.where(aussenseite, ko + 0.007, 1.0), w * 0.2, 'ffc68a')
+    c = np.where((np.abs(ko) < 0.0028)[:, None] & aussenseite[:, None], hexf('2e1c16'), c)
     b1, b2 = mantelband(Q)
     for d, b in ((b1, .030), (b2, .025)): c = np.where(aussenseite[:, None], band(c, Q, d, b, w * 0.2), c)
     c = np.where(((np.abs(np.abs(w) - 1.62) * 0.2 < 0.0016) & (z < 1.3))[:, None], hexf('6a240a'), c)
@@ -105,12 +118,15 @@ def mal_mantel(T, c):
     c = np.where((le & (l < .037) & (np.abs(b1) > .030) & (np.abs(b2) > .025))[:, None], mix(hexf('9a4a24') + 0 * c, hexf('b95b2d') + 0 * c, stufe(.9, 1.3, z)), c)
     c = np.where((le & (np.abs(l - .0375) < .0016))[:, None], hexf('5e2008'), c); c = naht(c, np.where(le, l - .031, 1.0), z, 'ffc68a')
     c = np.where((np.abs(e - 0.006) < 0.006)[:, None], hexf('2b2734'), c)
+    tt, tk = taschen(Q); am = (y < 0.05) & aussenseite
+    c = np.where((am & (tt < 0))[:, None], mix(c, hexf('98481f') + 0 * c, 0.55), c); c = naht(c, np.where(am, tt + 0.008, 1.0), w * 0.2 + z, 'ffc68a'); c = np.where((am & (np.abs(tt) < 0.0025))[:, None], hexf('4a1c08'), c)
+    c = np.where((am & (tk < 0))[:, None], hexf('8a3d1c'), c); c = naht(c, np.where(am, tk + 0.007, 1.0), w * 0.2 + z, 'ffc68a'); c = np.where((am & (np.abs(tk) < 0.0028))[:, None], hexf('3a1606'), c)
     f = hexf('33365a') * (0.9 + 0.25 * (np.abs(((x + z) / 0.045) % 1 - 0.5) > 0.06) * (np.abs(((x - z) / 0.045) % 1 - 0.5) > 0.06))[:, None]; c = np.where((T.innen > 0.5)[:, None], f, c)
     a = text('KELLER', x, z - 0.930, 0.074, -1) * (y > 0.05) * aussenseite; c = mix(c, hexf('ffd84a') + 0 * c, a * (.80 + .20 * stufe(-.35, -.1, fbm(Q, 120, 74, 3))))
-    p, q = x + 0.168, z - 0.945; g = (np.abs(p + 0.15 * q) < 0.030) & (np.abs(q) < 0.030) & vorn; c = np.where(g[:, None], hexf('8f3110'), c)        # Flicken
+    p, q = x + 0.150, z - 1.215; g = (np.abs(p + 0.15 * q) < 0.030) & (np.abs(q) < 0.030) & vorn; c = np.where(g[:, None], hexf('8f3110'), c)        # Flicken
     rand = np.maximum(np.abs(p + 0.15 * q) - 0.030, np.abs(q) - 0.030); kreuz = (np.abs(rand) < 0.0045) & ((np.where(np.abs(q) > 0.027, p, q) / 0.0105) % 1 < 0.34) & vorn; c = np.where(kreuz[:, None], hexf('f6e3b8'), c)
     for ph, zz, r in ((40, 0.945, 0.0058), (-30, 0.825, 0.0068), (62, 0.83, 0.0070)): c = brandloch(c, Q, auf(ph, zz), r)
-    u = (1 - stufe(0.80, 0.96, z)) * np.where(y > 0, .30, .80) + 0.55 * np.exp(-((z - 1.06) / .05) ** 2) + 0.30 * stufe(0.0, 0.6, fbm(Q, 6, 3, 2)) + 0.45 * stufe(0.9, 1.5, np.abs(w)) * (z > 1.15)
+    u = (1 - stufe(0.76, 0.92, z)) * np.where(y > 0, .30, .80) + 0.55 * np.exp(-((z - 1.06) / .05) ** 2) + 0.30 * stufe(0.0, 0.6, fbm(Q, 6, 3, 2)) + 0.45 * stufe(0.9, 1.5, np.abs(w)) * (z > 1.15)
     return russ(c, Q, u * 0.85, 1, 7)
 
 
@@ -124,7 +140,7 @@ def mantel(ur, ul):
         d = rumpffeld(P, MANTEL) - 0.004
         for s, u in arme:
             S = A(s * SCHULTER, 0.004, SZ)
-            k = kette(P, [A(s * 0.130, 0.010, 1.398), S + A(-s * 0.014, 0, 0.004), S + u * lang], [0.082, 0.0960, 0.110])
+            k = kette(P, [A(s * 0.130, 0.010, 1.398), S + A(-s * 0.014, 0, -0.004), S + u * lang], [0.074, 0.0840, 0.100])
             if zu: k = smax(k, (P - S) @ u - 0.082, 0.010)
             d = smin(d, k, 0.050)
         return d
@@ -135,21 +151,19 @@ def mantel(ur, ul):
     def f(P):
         O, I = huelle(P, 0.10, True) - leiste(P), huelle(P, 0.16, False)
         d = smax(O, -(I + 0.026), 0.010); w = _zwischen(OFFEN, P[:, 2]); auf_ = np.where(P[:, 1] < 0.03, np.abs(P[:, 0] - w[:, 0]) - w[:, 1], 0.05)
-        d = smax(d, -auf_, 0.014); d = smax(d, 0.815 + 0.010 * np.cos(np.arctan2(P[:, 0], -P[:, 1])) - P[:, 2], 0.016)
+        d = smax(d, -auf_, 0.014); d = smax(d, 0.748 + 0.006 * np.cos(np.arctan2(P[:, 0], -P[:, 1])) - P[:, 2], 0.016)
         return smax(d, P[:, 2] - 1.505, 0.008)
-    m = feld(f, (-0.40, -0.26, 0.78), (0.40, 0.26, 1.53), 0.0045, name='mantel', art='stoff', farbe=ORANGE)
+    m = feld(f, (-0.40, -0.26, 0.71), (0.40, 0.26, 1.53), 0.0045, name='mantel', art='stoff', farbe=ORANGE)
     e = 0.004; g = np.stack([huelle(m.V + e * v, 0.16, False) - huelle(m.V - e * v, 0.16, False) for v in np.eye(3)], 1); g = norm(g)
     innen = stufe(-0.2, 0.2, -(g * m.N).sum(1)); m.innen = innen
     Q, x, y, z = m.Q, m.V[:, 0], m.V[:, 1], m.V[:, 2]; w = np.arctan2(x, -y); aw = np.abs(w)
     unten = 1 - stufe(0.83, 0.99, z); h = 0.008 * unten * np.sin(w * 4 + 0.9 + 0.5 * np.sin(z * 9)) * (0.65 + 0.35 * np.sin(w * 2 + 1)); L = []
     for s in (-1, 1):
         q = lambda *l: [auf(s * a, b) for a, b in l]
-        L += [(q((72, 1.345), (54, 1.285), (30, 1.255)), 0.024, 0.0150), (q((86, 1.235), (68, 1.175), (44, 1.185)), 0.022, 0.0120), (q((34, 1.10), (46, 1.055), (62, 1.03)), 0.017, 0.0130), (q((76, 1.115), (84, 1.06), (92, 1.03)), 0.018, 0.0140), 
-              (q((106, 1.34), (124, 1.26), (142, 1.235)), 0.024, 0.0150), (q((112, 1.12), (124, 1.07), (142, 1.03)), 0.019, 0.0130), (q((40, .985), (46, .93), (44, .86)), 0.018, 0.0110), (q((112, .985), (116, .92), (112, .86)), 0.020, 0.0110)]
-        S = A(s * SCHULTER, 0.004, SZ); u = arme[0 if s < 0 else 1][1]
-        for a, b, ho in ((-0.075, 0.03, 0.0120), (0.070, 0.04, 0.0120)):                                          # Zug von der Schulter in den Ärmel
-            p0 = S + A(-s * 0.050, a * 0.8, 0.090 - abs(a) * 0.45); p1 = S + u * 0.075 + A(s * 0.094, a * 0.9, 0.0); L.append(([p0, (p0 + p1) / 2 + A(s * 0.022, 0, 0.018), p1], 0.020, ho))
-    fern = 1 - stufe(0.02, 0.06, np.abs(huelle(m.V, 0.16, False))); h = h + punktgrate(m.V, L) * fern + 0.0040 * fbm(Q, [6, 6, 9], 21, 1)
+        L += [(q((86, 1.235), (68, 1.175), (44, 1.185)), 0.022, 0.0100), (q((34, 1.075), (48, 1.050), (66, 1.040)), 0.017, 0.0090), (q((112, 1.12), (124, 1.07), (142, 1.045)), 0.019, 0.0100)]
+    fern = 1 - stufe(0.02, 0.06, np.abs(huelle(m.V, 0.16, False))); h = h + punktgrate(m.V, L) * fern + 0.0015 * fbm(Q, [6, 6, 9], 21, 1)
+    tt, tk = taschen(Q); am = (y < 0.05) & (innen < .5)
+    h = h + 0.0060 * stufe(-.002, .004, koller(Q)) * (innen < .5) + am * (0.0110 * stufe(.004, -.004, tt) + 0.0070 * stufe(.004, -.003, tk))
     lm = 1 - .75 * stufe(.052, .036, np.abs(x - LEISTE)) * (y < 0); h = h * (0.35 + 0.65 * stufe(0.0, 0.03, _oeffnung(Q))) * lm
     m.V = m.V + g * h[:, None]; m.H = h; m._neu(); m.mal = mal_mantel; m.ziel = 4700; m.dichte = 1.35
     return m
@@ -247,16 +261,17 @@ def aermel(S, E, W, ende, links):
     la, lb = np.linalg.norm(E - S), np.linalg.norm(Z - E); tE = la / (la + lb)
     beuge = norm(f - u)                                                     # Innenseite des Ellbogens
     pts = [S + u * 0.012, S + u * la * 0.5 - beuge * 0.004, E - u * 0.045 - beuge * 0.002, E + f * 0.045 - beuge * 0.002, E + (Z - E) * 0.75, Z]
-    st = [(0, .090, .090), (tE * .35, .1010, .0960), (tE * .70, .0930, .0900), (tE, .0880, .0930), (tE + (1 - tE) * .30, .0930, .0910), (tE + (1 - tE) * .62, .0940, .0900), (tE + (1 - tE) * .86, .0860, .0830), (1, .0790, .0765)]
+    st = [(0, .080, .080), (tE * .35, .0930, .0900), (tE * .70, .0900, .0880), (tE, .0880, .0930), (tE + (1 - tE) * .30, .0930, .0910), (tE + (1 - tE) * .62, .0940, .0900), (tE + (1 - tE) * .86, .0860, .0830), (1, .0790, .0765)]
 
     def r(t, ph):
         w = _zwischen(st, t.ravel()).reshape(*t.shape, 2); c = np.cos(ph)          # 0 = Beuge, 180 = Ellbogen
-        bizeps = 0.006 * np.exp(-((t - tE * .55) / 0.13) ** 2) * np.maximum(c, 0) ** 1.5
+        leder = 0.0050 * stufe(1, .85, np.hypot((t - tE) / .11, np.arccos(np.clip(-c, -1, 1)) / .75))
+        bizeps = leder + 0.006 * np.exp(-((t - tE * .55) / 0.13) ** 2) * np.maximum(c, 0) ** 1.5
         spitze = 0.012 * np.exp(-((t - tE) / 0.075) ** 2) * np.maximum(-c, 0) ** 3
         muskel = 0.009 * np.exp(-((t - tE - (1 - tE) * .38) / 0.11) ** 2) * np.maximum(np.sin(ph * (1 if links else -1)), 0) ** 1.5
         return w[..., 0] * np.abs(c) ** 1 * 0.5 + w[..., 1] * (1 - 0.5 * np.abs(c)) + bizeps + spitze + muskel
     k = 1 if links else -1                                                  # wenige große Falten
-    F = [(tE - .105, 0, .030, .012, 85, .022, .0150), (tE - .005, 0, -.004, .012, 105, .020, .0170), (tE + .100, 0, -.030, .012, 85, .021, .0140), (tE - .235, 60 * k, .055 * k, 0, 95, .024, .0150), (tE - .33, -110 * k, -.045, 0, 85, .024, .0120),
+    F = [(tE - .105, 0, .030, .012, 85, .022, .0150), (tE - .005, 0, -.004, .012, 105, .020, .0170), (tE + .100, 0, -.030, .012, 85, .021, .0140),
          (tE + (1 - tE) * .66, 70, .014, 0, 130, .017, .0120), (tE + (1 - tE) * .80, 250, -.016, 0, 130, .016, .0120)]
     zug = faltenzug(F)
 
@@ -277,17 +292,14 @@ def aermel(S, E, W, ende, links):
         c = np.where((np.abs(np.abs(w) - 1.9) * .08 < 0.0013)[:, None] & ~(np.abs(s - tB * L) < .025)[:, None], hexf('7a2c0a'), c)
         c = np.where((s > L - .040)[:, None], hexf('b9430f'), c); c = naht(c, s - L + .034, w * .08, 'ffc68a'); c = naht(c, s - L + .008, w * .08, 'ffc68a')
         fl = np.exp(-((s - tE * L) / .06) ** 2) * stufe(.3, .9, -np.cos(w)) 
-        if links:                                                      # links: Ellbogen lederverstärkt, versengt
-            e = ((s - tE * L) / .066) ** 2 + ((np.abs(np.abs(w) - np.pi)) * .08 / .044) ** 2
-            c = np.where((e < 1)[:, None], hexf('5b3a2a'), c); c = naht(c, (np.sqrt(e) - .90) * .05, w * .08 + s, 'e8c99a')
-            for a, b_, rr in ((.6, tE * L - .06, .004), (1.0, tE * L - .075, .0026), (-.4, tE * L + .075, .0035)):
+        c = np.where((s < .030)[:, None], hexf('60402e'), c); c = naht(c, s - .022, w * .08, 'e8c99a')                  # Ansatz des Kollers
+        if not links: c = mix(c, hexf('f2a067') + 0 * c, fl * .35)        # rechts: ausgeblichen
+        e = ((s - tE * L) / .072) ** 2 + ((np.abs(np.abs(w) - np.pi)) * .08 / .056) ** 2
+        c = np.where((e < 1)[:, None], hexf('60402e'), c); c = naht(c, (np.sqrt(e) - .88) * .05, w * .08 + s, 'e8c99a'); c = np.where((np.abs(np.sqrt(e) - 1) < .03)[:, None], hexf('2e1c16'), c)
+        if links:                                                      # links versengt
+            for a, b_, rr in ((.6, tE * L - .06, .004), (1.0, tE * L - .085, .0026), (-.4, tE * L + .085, .0035)):
                 c = brandloch(c, Q, (math.sin(a) * .08, -math.cos(a) * .08, -b_), rr)
-            return russ(c, Q, .34 + .6 * stufe(L * .55, L, s), 12, 9)
-        c = mix(c, hexf('f2a067') + 0 * c, fl * .5)                       # rechts: ausgeblichen und abgewetzt
-        g = (np.abs(w - .9) * .08 < .022) & (np.abs(s - tE * L - .085) < .020)
-        c = np.where(g[:, None], hexf('394a72'), c); rd = np.maximum(np.abs(w - .9) * .08 - .022, np.abs(s - tE * L - .085) - .020)
-        c = np.where(((np.abs(rd) < .0035) & (((s + w * .08) / .008) % 1 < .35))[:, None], hexf('f6e3b8'), c)
-        return russ(c, Q, .26 + .5 * stufe(L * .60, L, s), 13, 9)
+        return russ(c, Q, (.34 if links else .26) + .55 * stufe(L * .58, L, s), 12 if links else 13, 9)
     m.mal = mal; m.ziel = 1300
     return m, dict(E=E, W=W, Z=Z, f=f, beuge=beuge)
 
