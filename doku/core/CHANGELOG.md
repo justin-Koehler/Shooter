@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Intro „Ein gewöhnlicher Tag“** (Justin, 31.12.): New Game zeigt 25 Sekunden in Feuerwache 9 (Kaffeetasse „JONAS“, FIZZ! Mango, Spinde, Garagentor, Alarm), dann beginnt „First Response“. Leertaste überspringt. Zeilen nur als Untertitel.
 - **Werkstatt innen neu** (Justin, 31.12.): ein Wagen auf der Hebebühne mit abgenommenem Vorderrad, Motorrad im Aufbau, Werkzeugwagen, Werkbank mit Lochwand, Familienfotos und Auftragsbrett, Wand aus beschrifteten Schubladen, ausgebaute Teile, Ölflecken; eigenes Licht (Arbeitslampe unter dem Wagen, Nachmittagssonne durch Tor und Fenster).
 - **Fehler behoben, Station 9:** ohne laufende Mission blieb im Story-Modus das Bild stehen (seit den Geldaufträgen, mit DASH erneut).
 - **Spielanfang** (Justin, 31.12.): New Game beginnt „First Response“ sofort in der Wache.
