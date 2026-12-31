@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Gemaltes Feuer** (Justin, 31.12., Stilvorgabe Abschnitte 10 bis 12): Flammen als geformte Körper, Glut, Funken, Asche, Rauchsäule, Flimmern und flackerndes Licht, Stärke stufenlos von 0 bis 1 (`quelle/feuer.js`). Noch an keiner Mission; Probe mit `?feuer=0.7`.
 - **Altes Spiel entfernt** (Justin, 31.12.): Lighthaven-Kampagne samt alter Stadt und Stahllegion, die alten Helden (Volta, Granit, Haken, Frost, Kurbel, Schatten), der Wellen-Modus „Plaza Waves“, Comic-Seite und Sammelregal, Fertigkeitenbaum und Missionssterne sind weg. Brooklyn, Infinity, Koop und Zerstörung bleiben; im Koop behält der Gast seinen Helden, beide brauchen den neuen Stand. Modelle 68 → 35 MB.
 - **Chalk: Radierer nur noch für saubere Löcher** (Justin, 31.12.): Keine Nische, nichts hoch oben in der Wand und nichts in den Hang hinein, sonst „No way through here“ ohne Abklingzeit. Geht ein Loch zu, während er darin steht, landet er nie in einer Wand.
 - **Chalk: Ball, Hand und Stern** (Justin, 31.12.): Der Ball trifft härter und schubst Gegner beim Überrollen und Platzen weg, große weniger weit. Die Hand hält den Stern sichtbar zwischen den Fingern und wirft ihn, wohin Chalk zielt; ohne Hand landet er nur knapp vor ihm. Weiten in `quelle/chalk.js`.
