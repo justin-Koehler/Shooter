@@ -120,14 +120,15 @@ export const HELDENORTE = [
   H('chalk', [-162, 52], 'wand', 'Needs more yellow. Everything needs more yellow.'), H('chalk', [-20, -36], 'wand', 'Do not lean on the sun. It is wet.'),
   H('ori', [72, 58], 'kraniche', 'Nine hundred and twelve. Nine hundred and thirteen.'), H('ori', [-166, 52], 'kraniche', 'One for everyone who was here.'),
 ];
-// AEGIS alert (section 9). ab: heat from which the level holds; trupp: who comes; takt: seconds between two squads.
+// AEGIS alert (Open World 2.0, section 4). ab: heat from which the level holds; trupp: who comes; takt: seconds between two
+// squads; suche: seconds they search before it cools; radius: how far the search circle grows.
 export const ALARM = [
   { name: 'Undetected', ab: 0 },
-  { name: 'Suspicion', ab: 12, trupp: ['trooper'], takt: 34 },
-  { name: 'Identified', ab: 28, trupp: ['trooper', 'trooper', 'hound'], takt: 30 },
-  { name: 'Contained', ab: 48, trupp: ['trooper', 'trooper', 'bulwark', 'marksman'], takt: 28 },
-  { name: 'High risk', ab: 70, trupp: ['trooper', 'bulwark', 'hound', 'hound', 'engineer'], takt: 26 },
-  { name: 'Extermination protocol', ab: 90, trupp: ['bulwark', 'bulwark', 'trooper', 'trooper', 'marksman', 'engineer'], takt: 26 },
+  { name: 'Suspicion', ab: 10, trupp: ['trooper'], takt: 34, radius: 35 },
+  { name: 'Identified', ab: 25, trupp: ['trooper', 'trooper', 'hound'], takt: 30, suche: 20, radius: 50 },
+  { name: 'Contained', ab: 45, trupp: ['trooper', 'trooper', 'bulwark', 'marksman'], takt: 28, suche: 30, radius: 65 },
+  { name: 'High risk', ab: 65, trupp: ['trooper', 'bulwark', 'hound', 'hound', 'engineer'], takt: 26, suche: 40, radius: 80 },
+  { name: 'Extermination protocol', ab: 85, trupp: ['bulwark', 'bulwark', 'trooper', 'trooper', 'marksman', 'engineer'], takt: 26, suche: 50, radius: 95 },
 ];
 // Trust per quarter (section 10)
 export const VERTRAUEN = [
