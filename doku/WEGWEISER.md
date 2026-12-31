@@ -47,6 +47,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Häuser mit Eigenheiten, kleine Geschichten | `quelle/stadt_geschichten.js` | |
 | Besondere Stellen (erstarrtes Wasser, Uhr rückwärts) | `quelle/stadt_wunder.js` | |
 | Polizeirevier 9th Precinct (Polizei / AEGIS, `?revier=`) | `quelle/stadt_revier.js`, `stadt_revier_bild.js`, `stadt_revier_leute.js`, `stadt_revier_innen.js` (Einrichtung; Licht je Raum in `brooklynstoff.js`) | `world/ikonische-stadt-bestand.md` |
+| Meridian Bank (Halle, Tresor, Konto) | `quelle/stadt_bank.js`, `stadt_bank_bild.js`, `stadt_bank_leute.js` (Licht je Raum in `brooklynstoff.js`, Konto in `handel.js`) | `world/ikonische-stadt-bestand.md` |
 | Geräusche der kleinen Stadt je Ecke | `quelle/stadt_klang.js`, `brooklynklang.js` | |
 | Gemaltes Feuer (Brände) | `quelle/feuer.js`, `?feuer=0.7` | |
 | Läden Spätschicht, Restwert, Pixel & Pappe | `quelle/stadt_laeden.js`, `stadt_laeden_innen.js` | |

@@ -11,5 +11,6 @@ import { GRANDAVENUE } from './stadt_grandavenue.js';
 import { FORM } from './stadt_form.js';
 import { RAND } from './stadt_rand.js';
 import { REVIER_TEILE } from './stadt_revier_bild.js';
+import { BANK_TEILE } from './stadt_bank_bild.js';
 
-export const TEILE = [SPIELPLATZ, GARAGEN, ...UFER, GRANDAVENUE, ...BAHN, ...FORM, ...RAND, ...REVIER_TEILE];
+export const TEILE = [SPIELPLATZ, GARAGEN, ...UFER, GRANDAVENUE, ...BAHN, ...FORM, ...RAND, ...REVIER_TEILE, ...BANK_TEILE];
