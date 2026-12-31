@@ -5,8 +5,8 @@ import { gefahr } from './orisen.js';
 import { alsObjekt } from './modelle.js';
 import { bolzenNetz } from './schuss.js';
 
-const FARBE = { funke: 0xff7a1f, ballast: 0xffb21f, patch: 0x4fe0b0, chalk: 0x2fd6c8, ori: 0xe8483a, button: 0xf2a53c };
-const NAME = { funke: 'FUNKE', ballast: 'BALLAST', patch: 'PATCH', chalk: 'CHALK', ori: 'ORI', button: 'BUTTON' };
+const FARBE = { funke: 0xff7a1f, ballast: 0xffb21f, chalk: 0x2fd6c8, ori: 0xe8483a };
+const NAME = { funke: 'FUNKE', ballast: 'BALLAST', chalk: 'CHALK', ori: 'ORI' };
 
 function schild(text, farbe) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 64;
@@ -43,7 +43,7 @@ export class Partnerbild {
       const licht = new THREE.PointLight(f, 6, 9, 2); licht.position.y = 2.3;
       const ring = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.7, 28), new THREE.MeshBasicMaterial({ color: f, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }));
       ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04;
-      const name = schild(NAME[held] || held.toUpperCase(), f); name.position.y = held === 'button' ? 2.75 : 2.45;
+      const name = schild(NAME[held] || held.toUpperCase(), f); name.position.y = 2.45;
       g.add(fig, licht); z.add(ring, name);
       this.ring = ring; this.name = name; this.held = held;
       return;
@@ -69,7 +69,7 @@ export class Partnerbild {
     const N = this.netz || (this.netz = bolzenNetz(12, [1, 0.8, 0.5], 0.5)); if (!N.netz.parent) this.scene.add(N.netz);
     this.spuren = (this.spuren || []).filter((s) => (s.t += dt) < 0.16); this.takt = Math.max(0, (this.takt || 0) - dt);
     if (p && p.feuer && !p.tot && p.held !== 'ballast' && !this.takt) {
-      this.takt = 0.12; const c = Math.cos(p.nick || 0), d = [-Math.sin(p.gier) * c, Math.sin(p.nick || 0), -Math.cos(p.gier) * c], h = p.held === 'patch' ? 0.75 : 1.4, o = [p.x + d[0] * 0.8 + d[2] * -0.25, p.y + h, p.z + d[2] * 0.8 + d[0] * 0.25];
+      this.takt = 0.12; const c = Math.cos(p.nick || 0), d = [-Math.sin(p.gier) * c, Math.sin(p.nick || 0), -Math.cos(p.gier) * c], h = 1.4, o = [p.x + d[0] * 0.8 + d[2] * -0.25, p.y + h, p.z + d[2] * 0.8 + d[0] * 0.25];
       const w = this.raum ? Math.min(45, (this.raum.strahl(...o, ...d, 45) || { t: 45 }).t) : 30; if (this.spuren.length < 12) this.spuren.push({ o, d, w, t: 0 });
     }
     let n = 0; for (const s of this.spuren) { const a = Math.min(s.w, s.t / 0.16 * s.w), b = Math.min(s.w, a + 5); N.setze(n++, s.o[0] + s.d[0] * a, s.o[1] + s.d[1] * a, s.o[2] + s.d[2] * a, s.o[0] + s.d[0] * b, s.o[1] + s.d[1] * b, s.o[2] + s.d[2] * b, 0.9); }
@@ -86,7 +86,7 @@ export class Partnerbild {
     this._schuesse(p, dt);
     this.zeichen.visible = !!p; if (!p) { this.gruppe.visible = false; return; }
     if (p.held !== this.held) this._baue(p.held || 'funke');
-    const g = this.gruppe; g.visible = true; this.name.position.y = p.tot ? 1.35 : p.held === 'patch' ? 1.75 : p.held === 'ballast' ? 2.95 : 2.45; this._balken(p);
+    const g = this.gruppe; g.visible = true; this.name.position.y = p.tot ? 1.35 : p.held === 'ballast' ? 2.95 : 2.45; this._balken(p);
     g.position.set(p.x, p.y, p.z); this.zeichen.position.copy(g.position); g.rotation.y = p.gier || 0;
     this.schritt += dt * Math.min(12, (p.tempo || 0) * 1.6);
     this.t += dt;

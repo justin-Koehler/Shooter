@@ -31,7 +31,7 @@ fs.rmSync(tmp, { recursive: true });
 
 // Figuren mit Bildern liegen in einer zweiten Datei (helden.paket), die das Spiel erst holt, wenn eine davon gebraucht wird:
 // der erste Download bleibt klein (Budget in quelle/stufen.js)
-const SPAETER = ['ori', 'ori_hand', 'chalk', 'button', 'feuerwehr'];
+const SPAETER = ['ori', 'ori_hand', 'chalk', 'feuerwehr'];
 const auf4 = (n) => (n + 3) & ~3;
 function schreibe(datei, namen) {
   const verzeichnis = {};

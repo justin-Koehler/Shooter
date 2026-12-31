@@ -16,7 +16,7 @@ const srv = http.createServer((q, a) => {
   if (!p.startsWith(wurzel) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { a.statusCode = 404; a.end(); return; }
   a.setHeader('content-type', typ[path.extname(p)] || 'application/octet-stream'); fs.createReadStream(p).pipe(a);
 }).listen(0);
-const ebenen = parseInt(process.argv[2] || '4', 10), helden = [process.argv[3] || 'funke', process.argv[4] || 'patch'], AB = parseInt(process.env.AB || '0', 10), SEED = process.env.SEED || '11', BILD = process.env.BILD;
+const ebenen = parseInt(process.argv[2] || '4', 10), helden = [process.argv[3] || 'funke', process.argv[4] || 'ori'], AB = parseInt(process.env.AB || '0', 10), SEED = process.env.SEED || '11', BILD = process.env.BILD;
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), c = await b.newContext({ viewport: { width: 960, height: 540 } });
 const PEER = process.env.PEER;
 if (PEER) {

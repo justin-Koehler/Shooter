@@ -26,7 +26,7 @@ function vorbereiten(mesh, m4) {
   const art = k > 0 ? name.slice(0, k) : name, hex = k > 0 ? name.slice(k + 1, k + 7) : 'ffffff';
   _c.set('#' + (/^[0-9a-f]{6}$/i.test(hex) ? hex : 'ffffff'));
   const n = g.attributes.position.count, col = new Float32Array(n * 3);
-  // Bemalte Modelle: Eckfarbe = eingebackene Schatten; bei Patch (held_patch_form.py) ist Alpha die Kante, bei Gewehr und Axt (waffe_form.py) ist es überall 1
+  // Bemalte Modelle: Eckfarbe = eingebackene Schatten; bei Gewehr und Axt (waffe_form.py) ist es überall 1
   const F = g.attributes.color, kante = F && F.itemSize === 4 ? new Float32Array(n) : null;
   for (let i = 0; i < n; i++) { col[i * 3] = _c.r * (F ? F.getX(i) : 1); col[i * 3 + 1] = _c.g * (F ? F.getY(i) : 1); col[i * 3 + 2] = _c.b * (F ? F.getZ(i) : 1); if (kante) kante[i] = F.getW(i); }
   const out = new THREE.BufferGeometry();

@@ -1,7 +1,7 @@
 // Lockdown (Report.md, section 4; doku/story/genesis-missionen.md 03; doku/story/genesis-kampagne-funke.md 02–03): the first
 // story mission of the new version, played by Funke alone in Brooklyn. Pure data for the machine in kampagne.js, in Brooklyn metres.
 // Seven scenes: end of shift, safe passage, refusal, three ways, under the city, Goliath, the message.
-// Ballast and Patch are only voices here. Lines marked (C) in the story documents are proposals.
+// Ballast and Patch are only voices here (Patch as a hero is archived, his three story lines stay). Lines marked (C) in the story documents are proposals.
 export const LOCKDOWN_SPRECHER = {
   voss: { name: 'Commander Voss', farbe: '#ff5a4a' },
   funke: { name: 'Funke', farbe: '#ffb02e' },

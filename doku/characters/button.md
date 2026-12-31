@@ -1,6 +1,6 @@
 # Heldenakte · Button
 
-Stand: spielbar im aktuellen Hauptstand (PR 31 eingearbeitet, 30.12.2026), Prüfung von Funktion und Optik offen. Konzept: [Die Erwachten](../vorgaben/die-erwachten.md).
+Stand: **archiviert** (Justin, 31.12.): nicht mehr im Spiel. Code, Modell und Töne liegen auf dem Branch `archiv/patch-button`. Die Akte bleibt zum Nachlesen; „Heute“ meint den Archivstand.
 
 Maßgeblich ist die [Character Design Bible](../vorgaben/character-design-bible.md). „Lesart“ und „Vorschlag“ hat Justin nicht bestätigt. „Heute“ beschreibt den Code vom 30.12.2026.
 
