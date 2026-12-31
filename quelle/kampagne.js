@@ -9,7 +9,7 @@ import { aufStrasse, netzAn } from './pfad.js';
 import { ARTEN } from './gegner.js';
 import { DAUER } from './offenwelt.js';
 
-export const SCHRITTE = ['funk', 'geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'setze', 'warte', 'sicher', 'begleite', 'lerne', 'schleiche', 'bruch', 'hitze', 'tue', 'zug'];
+export const SCHRITTE = ['funk', 'geh', 'kampf', 'halte', 'zerstoere', 'sammle', 'boss', 'setze', 'warte', 'sicher', 'begleite', 'lerne', 'schleiche', 'bruch', 'hitze', 'tue', 'zug', 'szene'];
 // sneaking (The Depot): guards sweep their gaze; inside a cone (reach, half angle) with a free line of sight you are seen
 export const SICHT = { weit: 15, winkel: 0.42, schwenk: 0.55 };
 export function wacheBlick(w, t) { return w[2] + Math.sin(t * SICHT.schwenk + (w[4] || 0)) * (w[3] === undefined ? 0.8 : w[3]); }
@@ -103,6 +103,7 @@ export function pruefe(missionen, sprecher) {
       if (s.typ === 'boss') { gegner(s.begleit, w, 10, false); if (!['koloss', 'goliath'].includes(s.art)) f.push(`${w}: art muss "koloss" oder "goliath" sein`); kampf++; }
       if (s.typ === 'bruch') { ort(s.ort, w); if (typeof s.art !== 'string') f.push(`${w}: bruch braucht art`); }
       if (s.typ === 'tue') { if (!Array.isArray(s.orte) || !s.orte.length || s.orte.length > 8) f.push(`${w}: tue braucht ein bis acht orte`); else for (const o of s.orte) { ort([o[1], o[2]], w); if (!(o[0] in DAUER)) f.push(`${w}: unbekannter Handgriff "${o[0]}"`); } kampf++; }   // [what, x, z, prompt?] (offenwelt.js)
+      if (s.typ === 'szene') kampf++;
       if (s.typ === 'hitze') { ort(s.ort, w); if (!(s.ab > 0 && s.ab < 10)) f.push(`${w}: hitze braucht ab zwischen 0 und 10`); }
       if (s.typ === 'zerstoere' || s.typ === 'sammle') {
         if (!Array.isArray(s.orte) || s.orte.length < 1 || s.orte.length > 6) f.push(`${w}: ein bis sechs Orte`);
@@ -213,6 +214,7 @@ export class Kampagne {
     else if (d.typ === 'schleiche') { w.marke(d.ort); s.t = 0; if (w.ereignis) w.ereignis({ was: 'wachen', liste: d.wachen }); }
     else if (d.typ === 'lerne') { s.uhr = d.sekunden || 20; s.ab = w.uebung ? w.uebung(d.was) : null; if (d.ort) w.marke(d.ort); }
     else if (d.typ === 'sicher') this._sichere(nr);
+    else if (d.typ === 'szene') { if (d.ort) w.marke(d.ort); if (w.szeneAn) w.szeneAn(d, s); }   // the game plays it (station9spiel.js)
     else if (d.typ === 'zug') { w.marke(null); if (w.ereignis) w.ereignis({ was: 'zugkampf' }); }
   }
 
@@ -501,6 +503,7 @@ export class Kampagne {
     let fertig = false;
     if (d.typ === 'funk') { if (s.gesagt) { s.uhr -= dt; fertig = s.uhr <= 0 || (weiter && !(frisch && frisch.schritt === s)); } }
     else if (d.typ === 'zug') fertig = !w.zugLaeuft || !w.zugLaeuft();   // the fight on the train (offenzug.js)
+    else if (d.typ === 'szene') fertig = !w.szene || w.szene(d, s, dt);
     else if (d.typ === 'bruch') fertig = !w.zerbrochen || w.zerbrochen(d.art, d.ort);   // one breakable thing of the street (bruch.js) is broken
     else if (d.typ === 'hitze') fertig = !w.hitze || w.hitze() >= d.ab;   // the rifle and the axe have taken in that much heat
     else if (d.typ === 'tue') { const L = w.griffeOffen(); fertig = !L.length; if (!fertig) { const o = L.reduce((a, b) => (Math.hypot(b.x - hier.x, b.z - hier.z) < Math.hypot(a.x - hier.x, a.z - hier.z) ? b : a)); if (s.markeId !== o.id) { s.markeId = o.id; w.marke([o.x, o.z]); } if (L.length !== s.rest) { s.rest = L.length; if (d.orte.length > 1) w.ziel(`${d.text} – ${L.length} left`); } } }

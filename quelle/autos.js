@@ -12,7 +12,7 @@ const _r = new THREE.Matrix4(), _a = new THREE.Vector3();
 const WURF = { hoch: 5.5, rollen: 5.8, weit: 7 };
 export { WURF };
 export const NAMEN = ['limo', 'taxi', 'gelaende', 'transporter', 'bus', 'polizei'];
-const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color();
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
 const nichtIndiziert = (g) => (g.index ? g.toNonIndexed() : g);
 const SCHATTEN = ['lack', 'matt', 'metall'];
 // All lamps in one batch (lichtvorn): himmel.js keeps rear lights at 3/4 of the front lights at every hour, so they get 3/4 here.

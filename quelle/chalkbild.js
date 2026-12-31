@@ -22,13 +22,6 @@ export const ZEICHEN_C = {
   dreieck: '<svg viewBox="0 0 32 32"><path d="M17 4C13 12 8 19 4 27c8-2 16-1 25-1C24 19 20 12 15 5"/></svg>', stern: '<svg viewBox="0 0 32 32"><path d="M8 28C10 20 13 12 16 4c3 8 5 15 9 24C18 22 11 18 4 12c8 1 16 1 25 0-7 5-14 10-20 15"/></svg>',
   hand: '<svg viewBox="0 0 32 32"><path d="M4 26C5 19 6 13 8 7c2 5 3 10 4 14 1-6 2-11 4-16 2 5 3 11 4 16 1-5 3-9 5-12 1 6 2 11 3 17"/></svg>',
 };
-// Lebendige Kunst (Infinity): die Mauer bekommt auf beiden Seiten zwei Augen
-let AUGEN = null;
-function augen() {
-  if (!AUGEN) { AUGEN = new THREE.Group(); const w = new THREE.MeshStandardMaterial({ color: '#fff6e0', roughness: 0.5, emissive: '#fff6e0', emissiveIntensity: 0.35 }), s = new THREE.MeshBasicMaterial({ color: '#1a0f2a' }), r = new THREE.MeshBasicMaterial({ color: HEX[1] }), K = new THREE.SphereGeometry(1, 18, 12);
-    for (const z of [-1, 1]) for (const x of [-1, 1]) for (const [m, g, t] of [[s, 0.425, 0], [w, 0.385, 0.035], [r, 0.2, 0.235], [s, 0.115, 0.325]]) { const o = new THREE.Mesh(K, m); o.position.set(x * 0.6, 1.5 - t * 0.1, z * (0.12 + t)); o.scale.set(g * (x > 0 ? 1.12 : 0.9), g * (x > 0 ? 1.12 : 0.9), g * 0.62); AUGEN.add(o); } }
-  return AUGEN.clone();
-}
 export const FARBE_C = { linie: HEX[0], kreis: '#2fd6c8', dreieck: HEX[2], stern: HEX[1], hand: '#5fe08a' };
 
 // ---------- Kreide
@@ -67,7 +60,7 @@ function kreideBild(art, w, h = w, n = 3) {
   if (!TEX[art]) { const c = document.createElement('canvas'); c.width = w * n; c.height = h; const x = c.getContext('2d'); for (let i = 0; i < n; i++) { const e = document.createElement('canvas'); e.width = w; e.height = h; saat = 7 + i * 131; BILDER[art](e.getContext('2d'), w, h, i); x.drawImage(e, i * w, 0); } const t = TEX[art] = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.repeat.set(1 / n, 1); t.userData.n = n; }
   return TEX[art];
 }
-const NEBEL_N = 26, KLECKS_N = 480, KUGEL_N = 24, MARKE_N = 40, FLECKEN = [[0.05, 0.66, 0.5, 0], [-0.3, 0.5, 0.36, 1], [0.32, 0.42, 0.34, 2], [-0.12, 0.84, 0.3, 1], [0.12, 0.24, 0.32, 0]], KNALL_N = 5;
+const NEBEL_N = 26, KLECKS_N = 480, MARKE_N = 40, FLECKEN = [[0.05, 0.66, 0.5, 0], [-0.3, 0.5, 0.36, 1], [0.32, 0.42, 0.34, 2], [-0.12, 0.84, 0.3, 1], [0.12, 0.24, 0.32, 0]], KNALL_N = 5;
 
 const _matt = new THREE.Color('#5a5078'), _blick = V(), _quer = V();
 export class Chalkbild {
@@ -81,8 +74,7 @@ export class Chalkbild {
     // ---- Welt
     const W = this.welt = new THREE.Group(); W.visible = false; scene.add(W);
     this.farbZeit = { value: 0 }; this.lagen = farbLagen(KLECKS_N, this.farbZeit); this.klecksM = this.lagen.farbe; this.lagen.tusche.frustumCulled = false; W.add(this.lagen.tusche);
-    this.kugelM = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.055, 1).scale(1, 1, 3.4), new THREE.MeshBasicMaterial({ toneMapped: false }), KUGEL_N);
-    for (const m of [this.klecksM, this.kugelM]) { m.frustumCulled = false; for (let i = 0; i < m.count; i++) { m.setMatrixAt(i, _m.makeScale(0, 0, 0)); m.setColorAt(i, _f.set('#fff')); } W.add(m); }
+    for (const m of [this.klecksM]) { m.frustumCulled = false; for (let i = 0; i < m.count; i++) { m.setMatrixAt(i, _m.makeScale(0, 0, 0)); m.setColorAt(i, _f.set('#fff')); } W.add(m); }
     this.kleckse = Array.from({ length: KLECKS_N }, () => ({ rest: 0 })); this.klecksNr = 0;
     // Treffer: Farbkleckse auf dem Gegner, ohne Zeichen (Justin, 30. Dezember, 19:57)
     const T = [0, 1, 2].map((i) => { const t = kreideBild('spritzer', 128).clone(); t.offset.x = i / 3; t.needsUpdate = true; return t; }); this.marken = Array.from({ length: MARKE_N }, (_, i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: T[i % 3], color: HEX[i % 3], transparent: true, depthWrite: false })); s.renderOrder = 3; s.visible = false; W.add(s); return s; });
@@ -91,7 +83,7 @@ export class Chalkbild {
     this.smileyBild = new SmileyBild(W, HEX); this.wurf = new Wurf(); this.comic = new Knall(W); this.loecher = []; this.nebelNr = 0; this.nebel = Array.from({ length: NEBEL_N }, () => { const q = new THREE.Sprite(new THREE.SpriteMaterial({ map: kreideBild('wolke', 128, 128, 1), transparent: true, depthWrite: false, toneMapped: false })); q.visible = false; q.t = 9; q.v = V(); q.renderOrder = 6; W.add(q); return q; }); vorladen(); this.hud = document.getElementById('hud'); this._baueHud();
   }
   zeige(an) { this.an = an; this.nah.visible = an; this.welt.visible = an; if (!an) { this.linksG.visible = this.maennchen.o.visible = false; this.maennchen.phase = null; this.maennchen.ruhe = 0; this.feld.hidden = true; } }
-  leeren() { if (this.kleinBild) this.kleinBild.o.visible = false; this.doodleBild.o.visible = this.lachen.visible = false; for (const o of this.dosen) o.visible = false; for (const f of this.flieger) f.o.visible = false; for (const id of [...this.figuren.keys()]) this._entferne(id); for (const r of this.reste) this.welt.remove(r.o); this.reste = []; for (const k of this.kleckse) k.rest = 0; this.kleben.clear(); for (const g of this.knaelle) { g.t = 9; g.visible = false; } this.wurf.leeren(); this.comic.leeren(); for (const q of this.nebel) { q.t = 9; q.visible = false; } }
+  leeren() { this.doodleBild.o.visible = this.lachen.visible = false; for (const o of this.dosen) o.visible = false; for (const f of this.flieger) f.o.visible = false; for (const id of [...this.figuren.keys()]) this._entferne(id); for (const r of this.reste) this.welt.remove(r.o); this.reste = []; for (const k of this.kleckse) k.rest = 0; this.kleben.clear(); for (const g of this.knaelle) { g.t = 9; g.visible = false; } this.wurf.leeren(); this.comic.leeren(); for (const q of this.nebel) { q.t = 9; q.visible = false; } }
   muendung(kamera, ziel) {
     const S = this.schuss, E = this.ego; E.g.updateMatrix(); this.nah.updateMatrix(); S.gelenk.updateMatrix(); ziel.copy(E.muendung).applyMatrix4(E.g.matrix).applyMatrix4(this.nah.matrix).applyMatrix4(S.gelenk.matrix);
     const f = Math.tan(kamera.fov * Math.PI / 360) / Math.tan(S.kamera.fov * Math.PI / 360); ziel.x *= f; ziel.y *= f; return ziel.applyQuaternion(kamera.quaternion).add(kamera.position);
@@ -109,7 +101,7 @@ export class Chalkbild {
   // ---------- Die Zeichnungen
   neu(b) {
     const F = new KUNST[b.art](b), o = F.o, w = F.wurzel = new THREE.Group(); F.warte = 0; if (b.art === 'dreieck' || b.art === 'stern') w.quaternion.setFromUnitVectors(OBEN, _a.set(b.n.x, b.n.y, b.n.z)); w.add(o); w.position.set(b.x, b.y, b.z);
-    if (b.art === 'linie') { w.rotation.y = -b.dreh; w.scale.set(b.s, b.w, Math.sqrt(b.w)); } else w.scale.setScalar(b.w * (b.art === 'dreieck' ? B.dreieck.radius / 0.95 : 1)); if (b.art === 'dreieck') o.rotation.y = b.gier; if (b.art === 'linie' && CHALK.karte.lebendig) o.add(augen());
+    if (b.art === 'linie') { w.rotation.y = -b.dreh; w.scale.set(b.s, b.w, Math.sqrt(b.w)); } else w.scale.setScalar(b.w * (b.art === 'dreieck' ? B.dreieck.radius / 0.95 : 1)); if (b.art === 'dreieck') o.rotation.y = b.gier;
     F.lauf = 0; this.welt.add(w); this.figuren.set(b.id, F);
   }
   weg(b, grund) {
@@ -135,7 +127,7 @@ export class Chalkbild {
   wandbild(p, n, frei = false) { if (!this.wand) { this.wand = new Wandbild(); this.welt.add(this.wand.o); } if (frei && (this.wand.o.visible || this.lachen.visible)) return; if (this.lachen.visible) this.lachen.t = Math.max(this.lachen.t, 8.5); this.wand.haenge(p, n); }
   _doodle(dt, z) {
     if (z.doodle && z.doodle.phase === 'auf') { if (this.wand) { this.wand.dann = null; this.wand.loese(); } this.lachen.t = Math.max(this.lachen.t || 0, 8.5); } if (this.wand) this.wand.schritt(dt);
-    const d = z.doodle, D = this.doodleBild; D.schritt(dt, d); if (z.klein && !this.kleinBild && this.kleinTeile) { this.kleinBild = new DoodleBild(); this.welt.add(this.kleinBild.o); this.kleinBild.setze(this.kleinTeile()); } if (this.kleinBild) this.kleinBild.schritt(dt, z.klein); const malt = d && d.phase === 'auf' && d.t < 0.98;
+    const d = z.doodle, D = this.doodleBild; D.schritt(dt, d); const malt = d && d.phase === 'auf' && d.t < 0.98;
     if (malt && !this.dosen.length && this.ego.vorlage) { const o = new THREE.Group(), m = this.ego.vorlage.clone(); m.scale.setScalar(4.5); m.position.set(0, -0.35, 0); o.add(m); this.dosen.push(o); this.welt.add(o); }
     // eine Spraydose: von Chalk geworfen, tanzt sie rasend schnell den Umriss entlang und springt dann weg
     const o = this.dosen[0]; if (o) { o.visible = !!malt; if (malt) {
@@ -162,7 +154,7 @@ export class Chalkbild {
   }
   radiere() { this.wisch = 1; }
 
-  // z: { kamera, spieler, waffe, blatt, nass, schuesse, malt, strich, gegner, probe, boden }
+  // z: { kamera, spieler, waffe, blatt, nass, malt, strich, gegner, probe, boden }
   schritt(dt, z) {
     this.zeit += dt; const t = this.zeit, S = this.schuss, kam = z.kamera; S.lcdSichtbar(false); this.nah.visible = this.an;
     this.kick += ((z.waffe.an ? 0.45 + 0.2 * Math.sin(t * 47) : 0) - this.kick) * Math.min(1, dt * 18); if (this.kick < 0.01) this.kick = 0; this.hieb = Math.max(0, this.hieb - dt * 3.4); this.wisch = Math.max(0, this.wisch - dt * 1.7); this.malF += ((z.malt ? 1 : 0) - this.malF) * Math.min(1, dt * (z.malt ? 16 : 7));
@@ -173,15 +165,12 @@ export class Chalkbild {
     const kampf = this.wisch || z.waffe.an || z.malt || W || z.gegner.some((g) => g.leben > 0 && !g.friedlich); this.friede = kampf ? 0 : (this.friede || 0) + dt; this.ego.werte.ruhig = this.friede > 2.5; this.ego.werte.auftritt = z.doodle && z.doodle.phase === 'auf' ? z.doodle.t : -1; if (kampf || this.kick) this.ego.sehen = 9;
     this.ego.schritt(dt, this.ego.stand, kam, this.nah, this.kick, z.waffe.an, this.wisch > 0);
     // linke Hand mit der Kreide folgt dem Strich
-    const p = z.spieler.k, ort = p.x + p.z * 1.7 + p.y * 0.3 + z.spieler.gier * 9 + z.spieler.nick * 7, still = this.an && !z.malt && !this.kick && !this.hieb && !this.wisch && S.gelenk.visible && !z.waffe.an && !z.schuesse.length && !z.doodle && !z.gegner.some((g) => g.leben > 0 && !g.friedlich) && Math.abs(ort - this.ort) < 1e-3; this.ort = ort;
+    const p = z.spieler.k, ort = p.x + p.z * 1.7 + p.y * 0.3 + z.spieler.gier * 9 + z.spieler.nick * 7, still = this.an && !z.malt && !this.kick && !this.hieb && !this.wisch && S.gelenk.visible && !z.waffe.an && !z.doodle && !z.gegner.some((g) => g.leben > 0 && !g.friedlich) && Math.abs(ort - this.ort) < 1e-3; this.ort = ort;
     const M = this.maennchen, luft = M.schritt(dt, still); this.luftF = (this.luftF || 0) + ((luft ? 1 : 0) - (this.luftF || 0)) * Math.min(1, dt * 7); M.lege(-0.2, 0.03, -0.62, 0.26);
     const hoch = Math.max(this.malF, this.luftF); this.linksG.visible = this.an && S.gelenk.visible && hoch > 0.03;
     if (this.linksG.visible) { const w = 0.6, q = 2 * w * Math.tan(S.kamera.fov * Math.PI / 360) / innerHeight, e = Math.min(1, dt * 40), P = z.malt && this.spitze; let x = this.lx || 0, y = this.ly || 0; if (P) { x = P.x * q; y = -P.y * q; } else if (luft) { x = -0.2 + (luft[0] - 0.5) * 0.26; y = 0.03 + (0.5 - luft[1]) * 0.26; } this.lx = (this.lx || 0) + (x - (this.lx || 0)) * e; this.ly = (this.ly || 0) + (y - (this.ly || 0)) * e; this.linksG.position.set(this.lx, this.ly - 0.5 * (1 - hoch), -w); this.linksG.rotation.set(0, 0, -this.lx * 0.4); }
     // Radiergummi: schnappt ihn sich an der Dose und rubbelt unter der Bildmitte zwei Mal hin und her
     if (this.wisch > 0 && this.an) { const w = 1 - this.wisch, hin = klemm((w - 0.04) / 0.22), weg = klemm((w - 0.84) / 0.16), r = Math.sin((w - 0.26) * 34) * (w > 0.26 && w < 0.86 ? 1 : 0); this.linksG.visible = S.gelenk.visible; this.ego.hin = w > 0.26 && w < 0.86 ? Math.cos((w - 0.26) * 34) : 0; this.linksG.position.set(0.10 * (1 - hin) - 0.03 + 0.085 * r, -0.16 * (1 - hin) - 0.075 - 0.42 * weg + 0.03 * r, -0.66); this.linksG.rotation.set(0, 0, 0.18 * r - 0.12); this.lx = this.ly = 0; }
-    // Farbkugeln: starten an der Mündung und schwenken auf die Schusslinie
-    for (let i = 0; i < KUGEL_N; i++) { const s = z.schuesse[i]; if (!s) { this.kugelM.setMatrixAt(i, _m.makeScale(0, 0, 0)); continue; } const w = Math.max(0, 1 - s.t * CHALK.auge.tempo / 14); this.kugelM.setMatrixAt(i, _m.compose(_a.copy(s.p).addScaledVector(s.ab, w), _q.setFromUnitVectors(VORN, s.d), _s.setScalar(1 + 0.25 * Math.sin(t * 40 + i)))); this.kugelM.setColorAt(i, _f.set(HEX[s.farbe])); }
-    this.kugelM.instanceMatrix.needsUpdate = this.kugelM.instanceColor.needsUpdate = true;
     this.farbZeit.value += dt;
     for (let i = 0; i < KLECKS_N; i++) { const k = this.kleckse[i]; if (k.rest <= 0) { if (k.da) { k.da = false; this.klecksM.setMatrixAt(i, _m.makeScale(0, 0, 0)); this.neuK = true; } continue; } k.rest -= dt; k.t += dt; if (k.wirkt && k.t > k.wirkt) { k.wirkt = 0; this.lagen.setze(i, k.form, 1); this.klecksM.setColorAt(i, _f.set(HEX[k.farbe]).lerp(_matt, 0.55)); this.klecksM.instanceColor.needsUpdate = true; }   // getrocknet: nur noch Graffiti
       const g = k.gross * 2 * Math.min(1, 0.3 + k.t * 9) * Math.min(1, k.rest); if (k.g !== g) { k.g = g; k.da = true; this.klecksM.setMatrixAt(i, _m.compose(k.p, k.q, _s.setScalar(g))); this.neuK = true; } }

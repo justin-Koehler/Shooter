@@ -6,11 +6,22 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
-31.12.: Patch, Ballast und Button sind ausgeblendet (`ARCHIV` in `quelle/heldenkonfig.js`); Archivieren des Codes ist eine eigene, spätere Aufgabe.
+31.12.: Ungenutzte Verkehrs- und Stadtreste entfernt (`gleisnetz`, `gleisplan.json`, `stadtleben_*`; Stand davor `bbee5db`). PAN-019 müsste sie von dort holen.
+31.12.: Patch und Button archiviert (`archiv/patch-button`; Justin), Ballast bleibt ausgeblendet (`ARCHIV` in `quelle/heldenkonfig.js`). Offen: Menübilder `zeichen/karten/modus-*`, `sg-*` zeigen Patch noch.
 
 31.12.: Läden Spätschicht, Restwert, Pixel & Pappe begehbar, ohne Verkauf (Justin): in main (PR 132). Verkauf, Währung, Automat: später.
-31.12.: Bewohner im gemalten Stil (`werkzeuge/blender/person_*.py`): Köpfe von Levin, Ruiz, Nora, Frau Aydin, Mara, Ben und Oskar warten auf Justins Urteil, noch nicht im Spiel.
+31.12.: Bewohner im gemalten Stil (`werkzeuge/blender/person_*.py`): Köpfe von Levin, Ruiz, Nora, Frau Aydin, Mara, Ben und Oskar von Justin mit „Ok“ angenommen (31.12.), Einbau ins Spiel läuft.
+31.12.: Station 9, Bewegungen der Figuren, Mission 1 bis 5 (`claude/project-thread-pa0zk4`; `quelle/station9regung.js`); offen: Spielprobe von Hand.
+31.12.: Station 9 – Die Kapsel, fünf Missionen spielbar (`claude/project-thread-5z2j6v`; `quelle/station9*.js`): [Stand und Lücken](../doku/missions/station9.md). Offen: Prüfung von Hand, Bewegungen, neue Figuren.
+31.12.: Stadt auf den kleinen Ausschnitt verkleinert (Justin), großer Stand auf `archiv/grosse-stadt`. Station-9-Story kann darauf aufsetzen.
 31.12.: Altes HUD samt Code entfernt, nach den Löschungen von altem Spiel und Zwischensequenzen eingearbeitet (PR 128).
+31.12.: Stadt lebt mit Station 9 auf (Justin): in main, `quelle/stadt_erwacht*.js`, [Stand](../doku/missions/station9.md). Offen: Sätze und Zuordnung bestätigen, von Hand spielen.
+
+31.12.: Station-9-Fehler vor Fassung 11 behoben (Missionsfeld, Karte, Übergabe, Hinweis über Untertitel; `claude/project-thread-xd5d1t`).
+
+31.12.: Infinity ohne Karten und Sonderräume (Justin; `claude/project-thread-wv2nbc`; `quelle/infinity*.js`, Kartenreste in den Heldendateien, `platzlauf.js`): fertig. Dabei HUD-Absturz von Infinity behoben. Offen: von Hand spielen, Schwierigkeit bestätigen.
+
+31.12.: Absturz am Endbildschirm behoben (PR 149); erster Download bis zum Menü etwa 12 MB.
 
 ## Reihenfolge
 Nach der [Roadmap](../doku/core/ROADMAP.md) (Justin, 15:54 und 15:58). Die Listen je Bereich unten ordnen sich hier ein, bei Widerspruch gilt diese Tabelle.
@@ -96,9 +107,12 @@ Reihenfolge der Helden: Justin, 30.12., 15:58. Die Schritte 1 bis 3 davor sind e
 | P1 | Konturen und Lichtkanten aller Figuren gleich | bereit |
 | P1 | 3D-Grasbüschel heller | bereit |
 | P2 | Gemeinsames Windfeld für Bäume, Gras und Laub | geplant |
+| P1 | Gemaltes Feuer mit Rauch, Funken und Licht (`quelle/feuer.js`, brennt am Unfallauto, Probe `?feuer=0.7`; offen: Justins Urteil, Löschszene mit Dampf, Bildrate) | Justin |
 | | Urteil zu Referenzszene, Licht und Rasen | Justin |
 
 ## Stadt
+
+31.12.: Straßen mit kleinen Details beleben (Justin), 5 Etappen; alle 5 Etappen in main (offen: wandernde Laubschatten, Abschnitt 10 mit den Missionen), Dateien `quelle/stadt_spuren*.js`, `stadt_regung.js`, `stadt_geschichten.js`, `stadt_wunder.js`, `stadt_klang.js`, `stadtdaten.js`.
 | Vorrang | Aufgabe | Zustand |
 |---|---|---|
 | P1 | Living Resonance: die Stadt reagiert auf Chalk, Ori und Funke (PR 129) (Justin, 30.12., 21:13 und 31.12.); Dateien `quelle/resonanz*.js` | fertig (PR 129) |
@@ -198,3 +212,6 @@ Straße vor Station 9 aufgeräumt (31.12., `claude/project-thread-x44rvu`; `broo
 | `claude/project-thread-7iuucc` | Stadt-Interaktionen |
 | `claude/project-thread-xqi9ec` | Button, PR 31 |
 | `claude/project-thread-4862i5` | Zwischensequenzen, PR 27 |
+
+Gemalter Figurenstil, Funke-Kopf (31.12.): Aussehen von Justin bestätigt, Ablauf in `doku/art/gemalter-stil.md`, Werkzeuge `werkzeuge/blender/stil_figur.py` und `funke_grau_*.py`. Funkes Kopf ist auf `claude/project-thread-aie3bp` im Spiel (Menü, Endbildschirme, Station), PR 136. Offen: Plakat der Heldenauswahl, Mimik, Fernstufe.
+31.12.: Station 9: Frau Aydins Wohnung mit Balkon und die Redaktion Daily Pulse begehbar, Szenen 3.4, 4.1, 4.2 dorthin verlegt (`claude/project-thread-qfa73y`; `quelle/stadt_s9raeume*.js`).

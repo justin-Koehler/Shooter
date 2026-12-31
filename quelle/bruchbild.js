@@ -166,7 +166,7 @@ export class Bruchbild {
     this.glas = batch(geos.glas, L.length + SCHERBEN, glas, 'bruch_glas'); this.glas.renderOrder = 2;
     this.dinge = L.map((o) => { const F = this.formen.get(o.formNr), i = this.fest.addInstance(F.zustand[0].fest.nr), g = F.zustand.some((z) => z.glas) ? this.glas.addInstance((F.zustand[0].glas || F.zustand[2].glas).nr) : -1; _w.makeRotationY(o.a).setPosition(o.x, o.y, o.z); this.fest.setMatrixAt(i, _w); if (g >= 0) this.glas.setMatrixAt(g, _w); return { o, F, i, g, m: _w.clone(), ruck: 0 }; });
     // pools of pieces
-    this.vorrat = { fest: [], glas: [] }; this.lose = []; this._zaehl = 0;
+    this.vorrat = { fest: [], glas: [] }; this.lose = [];
     for (const [k, m, n, g] of [['fest', this.fest, GRENZEN.hoch.stuecke, geos.fest[0]], ['glas', this.glas, SCHERBEN, geos.glas[0]]]) for (let i = 0; i < n; i++) { const id = m.addInstance(g.nr); m.setVisibleAt(id, false); this.vorrat[k].push({ id, m, art: k, p: new THREE.Vector3(), q: new THREE.Quaternion(), v: new THREE.Vector3(), w: new THREE.Vector3(), t: 0, dauer: 0, h: 0.1, boden: 0, ruht: false, k: null }); }
     this._wolke(d.scene); this._wasser(d.scene); this.masten = []; this._strasse(d);
   }

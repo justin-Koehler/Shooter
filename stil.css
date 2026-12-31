@@ -80,9 +80,6 @@
 #m-gabe > button::before, #m-gabe > button::after { display: none; }
 #m-gabe > button:hover, #m-gabe > button:focus-visible, #m-gabe > button.haupt:hover, #m-gabe > button.haupt:focus-visible { transform: translateY(-6px); padding: 20px; border: 2px solid var(--gold); background: linear-gradient(0deg, rgba(30, 28, 38, 0.96), rgba(70, 56, 44, 0.86)); box-shadow: 0 0 28px rgba(255, 211, 106, 0.3); }
 #m-gabe > button:focus-visible b, #m-gabe > button.haupt:focus-visible b { color: #fff; }
-/* Infinity: the rarity of a card colours its edge and its first line */
-#m-gabe > button.rang { border-color: var(--rang); border-top-width: 8px; } #m-gabe > button.rang small.art, #m-gabe > button.rang:hover small.art, #m-gabe > button.rang:focus-visible small.art { color: var(--rang); }
-#m-gabe > button.rang:hover, #m-gabe > button.rang:focus-visible { border-color: var(--rang); border-top-width: 8px; }
 @media (max-width: 700px) { #m-gabe.an { grid-template-columns: 1fr; } #m-gabe > button { min-height: 0; } }
 
 /* hero: large figure on the right, warm rim light */
@@ -244,62 +241,15 @@
 @media (max-height: 520px), (max-width: 760px) { #menue[data-seite="helden"] #m-held { display: none !important; } #h-blatt h2 { font-size: 44px; } }
 @media (prefers-reduced-motion: reduce) { #m-riss { animation: none; } }
 
-/* Infinity (design of 30 Dec, chapter 22): violet and cyan, run panel, cards with sign and numbers, build overview */
+/* Infinity (design of 30 Dec, chapter 22): violet and cyan, run panel, */
 #inf-lauf { display: none; position: absolute; right: max(18px, env(safe-area-inset-right)); top: 132px; width: 200px; padding: 4px 0 6px; box-sizing: border-box; font-family: var(--schrift); color: #f7f9ff; text-shadow: var(--schatten); }
 #inf-lauf.an { display: block; } #inf-zeilen { display: flex; justify-content: flex-end; align-items: center; gap: 14px; font: 800 20px/1 var(--schrift); }
 #inf-zeilen span { display: inline-flex; align-items: center; gap: 5px; } #inf-zeilen .boss { color: #ff7a5c; } #inf-zeilen svg { width: 22px; height: 22px; } #inf-zeilen em { font-style: normal; color: #c9a2ff; order: -1; }
 #inf-uhr { display: none; margin-top: 8px; font: 800 44px/1 var(--zahl, var(--schrift)); color: var(--gold); text-shadow: var(--schatten); text-align: center; } #inf-uhr.an { display: block; } #inf-uhr.knapp { color: #ff5a3c; animation: knapp 1s infinite; } @keyframes knapp { 50% { transform: scale(1.12); } }
 #p-lauf { margin: 0 0 10px; font: 600 15px/1.3 var(--schrift); opacity: 0.75; } #p-lauf:empty { display: none; }
-#inf-karten, .habe { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; margin-top: 8px; }
-#inf-karten span, .habe span { position: relative; width: 26px; height: 26px; border-radius: 6px; background: rgba(16, 23, 37, 0.82); border: 1.5px solid currentColor; display: grid; place-items: center; } #inf-karten svg, .habe svg { width: 18px; height: 18px; }
-#inf-karten b, .habe b { position: absolute; right: -4px; bottom: -5px; font: 800 12px/14px var(--schrift); min-width: 13px; text-align: center; color: #101725; background: currentColor; border-radius: 4px; } #inf-karten b, .habe b { color: #fff; background: #101725; }
 body.handy #inf-lauf { display: none; }
-body:has(#inf-bau.an) #hud { visibility: hidden; } #menue[style*="flex"][data-seite="gabe"] ~ #hud :is(#inf-lauf, #hinweis) { visibility: hidden; }
-#m-gabe > .habe { grid-column: 1 / -1; justify-content: center; margin-top: 6px; }
-#m-gabe .bild { display: block; width: 74px; height: 74px; margin-bottom: auto; color: var(--rang, #f7f9ff); } #m-gabe .bild svg { width: 100%; height: 100%; display: block; }
-#m-gabe > button.rang { background: linear-gradient(180deg, color-mix(in srgb, var(--rang) 26%, rgba(16, 23, 37, 0.94)), rgba(16, 23, 37, 0.95) 55%); }
-#m-gabe > button.rang:hover, #m-gabe > button.rang:focus-visible { box-shadow: 0 0 30px color-mix(in srgb, var(--rang) 45%, transparent); }
-#m-gabe > button small.wert, #m-gabe > button:hover small.wert { font-size: 15px; color: #b9c6da; margin-top: 5px; } #m-gabe .wert i { font-style: normal; } #m-gabe .wert em { font-style: normal; font-weight: 700; color: #48e5ab; }
-#m-gabe > button small.bund, #m-gabe > button:hover small.bund { font-size: 14px; color: #42d9ff; margin-top: 4px; } #m-gabe > button small.stapel, #m-gabe > button:hover small.stapel { position: absolute; top: 14px; right: 16px; font: 700 17px/1 var(--schrift); color: #f7f9ff; }
-#m-gabe > button { position: relative; }
-#inf-bau { display: none; position: fixed; inset: 0; z-index: 60; padding: 3vh 5vw; box-sizing: border-box; color: #f7f9ff; font: 500 15px/1.4 var(--text); background: radial-gradient(circle at 34% 50%, rgba(92, 48, 170, 0.62), rgba(16, 23, 37, 0.95) 62%); grid-template: auto 1fr auto / minmax(0, 1.65fr) minmax(280px, 1fr); gap: 1vh 3vw; }
-#inf-bau.an { display: grid; } #inf-bau header { grid-column: 1 / -1; } #inf-bau h2 { font: italic 800 clamp(34px, 5vh, 52px)/1 var(--schrift); margin: 0; } #inf-bau header p { margin: 4px 0 0; font-size: 17px; color: #d5c6ff; } #inf-bau header b { color: #ffc857; }
-#inf-bau .stern { min-height: 0; } #inf-bau .stern > svg { width: 100%; height: 100%; } #inf-bau text { font: 600 13px var(--schrift); fill: #f7f9ff; paint-order: stroke; stroke: #101725; stroke-width: 3px; } #inf-bau .bund { stroke: #42d9ff; stroke-width: 2; opacity: 0.75; }
-#inf-bau section { overflow: auto; min-height: 0; } #inf-bau h3 { font: italic 700 20px/1 var(--schrift); color: #42d9ff; margin: 14px 0 6px; } #inf-bau h3:first-child { margin-top: 0; } #inf-bau ul { list-style: none; margin: 0; padding: 0; } #inf-bau li { padding: 2px 0; } #inf-bau ul.bund { opacity: 1; }
-#inf-bau dl { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; margin: 0; } #inf-bau dd { margin: 0; text-align: right; font: 700 17px/1.25 var(--schrift); font-variant-numeric: tabular-nums; } #inf-bau dd.neu { color: #48e5ab; } #inf-bau footer { grid-column: 1 / -1; font-size: 15px; color: #d5c6ff; }
-#inf-bau kbd { padding: 1px 8px; border: 1px solid currentColor; border-radius: 4px; font: 700 14px var(--schrift); }
-.bruch { position: fixed; inset: 0; z-index: 70; pointer-events: none; overflow: hidden; } .bruch .blitz { position: absolute; inset: 0; }
-.bruch .strahl { position: absolute; left: 50%; top: 50%; width: 75vmax; height: 5px; transform-origin: 0 50%; } .bruch b { position: absolute; left: 0; right: 0; top: 40%; text-align: center; font: italic 800 clamp(48px, 9vh, 96px)/1 var(--schrift); color: #fff; text-shadow: 0 4px 0 #7a1712, 0 0 40px #ff5a4a; }
-
-/* FRACTURE: frames by rarity, fusions, the star map */
-#m-gabe > button.rang { border: 3px solid var(--rang); }
-#m-gabe > button.r-common { border-image: linear-gradient(150deg, #fff, #8d99a8 30%, #f4f7fb 50%, #7c8898 72%, #fff) 1; }
-#m-gabe > button.r-uncommon { border-color: #5fd36a; box-shadow: inset 0 0 0 2px rgba(20, 60, 30, 0.9); }
-#m-gabe > button.r-rare { border-color: #4da3ff; box-shadow: 0 0 14px #2f8dff, inset 0 0 18px rgba(77, 163, 255, 0.45); animation: strom 1.7s steps(5) infinite; }
-@keyframes strom { 0%, 100% { box-shadow: 0 0 14px #2f8dff, inset 0 0 18px rgba(77, 163, 255, 0.45); } 40% { box-shadow: 0 0 26px #7cc4ff, inset 0 0 30px rgba(120, 200, 255, 0.6); } 60% { box-shadow: 0 0 9px #2f8dff, inset 0 0 10px rgba(77, 163, 255, 0.35); } }
-#m-gabe > button.r-epic { border-color: #b56bff; } #m-gabe > button:is(.r-epic, .r-divine, .r-cursed)::before { content: ''; position: absolute; inset: -11px; pointer-events: none; z-index: 1; }
-#m-gabe > button.r-epic::before { background: #b56bff; clip-path: polygon(0 0, 13% 0, 4% 6%, 0 17%, 0 0, 100% 100%, 84% 100%, 96% 93%, 100% 80%, 100% 100%, 100% 0, 100% 24%, 97% 12%, 88% 3%, 78% 0, 100% 0, 0 100%, 0 78%, 3% 90%, 12% 97%, 22% 100%, 0 100%, 0 0); filter: drop-shadow(0 0 7px #a45cff); }
-#m-gabe > button.r-legendary { border-image: linear-gradient(var(--gw, 0deg), #7a4a10, #ffc53d 30%, #fff6cf 50%, #ffc53d 70%, #7a4a10) 1; animation: gold 2.6s linear infinite; box-shadow: 0 0 26px rgba(255, 197, 61, 0.45); }
-@property --gw { syntax: '<angle>'; inherits: false; initial-value: 0deg; } @keyframes gold { to { --gw: 360deg; } }
-#m-gabe > button.r-divine { border-color: transparent; animation: schwebe 3.4s ease-in-out infinite; box-shadow: 0 0 40px rgba(255, 241, 184, 0.35); }
-#m-gabe > button.r-divine::before { border: 4px solid #fff1b8; clip-path: polygon(0 0, 38% 0, 34% 5%, 46% 5%, 42% 0, 100% 0, 100% 30%, 96% 33%, 96% 40%, 100% 37%, 100% 100%, 63% 100%, 66% 96%, 55% 96%, 58% 100%, 0 100%, 0 71%, 4% 68%, 4% 60%, 0 63%); filter: drop-shadow(0 0 8px #ffe08a); animation: bruchrahmen 3.4s ease-in-out infinite; }
-@keyframes schwebe { 50% { transform: translateY(-7px); } } @keyframes bruchrahmen { 50% { transform: rotate(0.7deg) scale(1.012); } }
-#m-gabe > button.r-cursed { border-color: #7d0a1c; background: radial-gradient(circle at 30% 10%, rgba(196, 18, 47, 0.5), rgba(18, 4, 10, 0.97) 62%); }
-#m-gabe > button.r-cursed::before { background: #050308; clip-path: polygon(0 0, 30% 0, 27% 4%, 20% 3%, 15% 8%, 9% 5%, 6% 16%, 3% 12%, 4% 26%, 0 34%, 0 0, 100% 100%, 100% 60%, 97% 72%, 95% 66%, 94% 86%, 88% 90%, 86% 97%, 74% 94%, 68% 100%, 100% 100%); }
-#m-gabe > button small.fluchpreis, #m-gabe > button:hover small.fluchpreis { color: #ff6d7d; font-weight: 700; font-size: 16px; } #m-gabe > button small.fluchpreis::before { content: '✖ '; }
-#m-gabe > button small.fusion, #m-gabe > button:hover small.fusion { font: italic 800 16px/1.2 var(--schrift); color: #ffe08a; margin-top: 6px; }
-#m-gabe.dicht > button { padding-block: 10px; } #m-gabe.dicht .bild { width: 44px; height: 44px; } #m-gabe.dicht > button small.bund { display: none; }
-.fusion-show { position: fixed; inset: 0; z-index: 71; pointer-events: none; display: grid; place-items: center; color: #ffe08a; } .fusion-show > * { grid-area: 1 / 1; } .fusion-show > i svg { width: 110px; height: 110px; }
-.fusion-show .ring { width: 160px; height: 160px; border: 10px solid #ffe08a; border-radius: 50%; } .fusion-show div { display: grid; justify-items: center; gap: 4px; margin-top: -16vh; } .fusion-show div svg { width: 120px; height: 120px; filter: drop-shadow(0 0 16px #ff8a2a); }
-.fusion-show small { font: 700 20px/1 var(--schrift); color: #fff; } .fusion-show b { font: italic 800 clamp(48px, 9vh, 92px)/1 var(--schrift); text-shadow: 0 4px 0 #101725, 0 0 30px #ff7a1f; text-transform: uppercase; } .fusion-show em { font: 600 19px/1.3 var(--text); color: #fff; text-shadow: 0 1px 3px #101725; }
-#inf-bau .fusion { stroke: #ffe08a; stroke-width: 3; fill: none; } #inf-bau .gross { filter: drop-shadow(0 0 8px #ff8a2a); } #inf-bau [data-t] { cursor: help; pointer-events: all; } #inf-bau [data-t]:hover circle { stroke-width: 4; } #inf-tipp { margin: 0; min-height: 3em; font-size: 16px; text-align: center; }
-#inf-bau .stern { display: grid; grid-template-rows: 1fr auto; }
-@media (prefers-reduced-motion: reduce) { #m-gabe > button { animation: none !important; } }
-#m-gabe .kunst { display: block; margin: -4px -6px 12px; border-radius: 3px; overflow: hidden; aspect-ratio: 300 / 170; border-bottom: 3px solid var(--rang); flex: none; } #m-gabe .kunst svg { display: block; width: 100%; height: 100%; transition: transform 0.35s ease-out; }
-#m-gabe > button:is(:hover, :focus-visible) .kunst svg { transform: scale(1.07) rotate(-0.6deg); } #m-gabe .mit-kunst .bild { display: none; }
-#m-gabe > button.mit-kunst small.stapel, #m-gabe > button.mit-kunst:hover small.stapel { background: rgba(16, 23, 37, 0.85); padding: 4px 8px; border-radius: 4px; }
-#m-gabe.dicht .kunst { aspect-ratio: 300 / 120; margin-bottom: 6px; }
-#m-gabe > button.mit-kunst { justify-content: flex-start; }
+#menue[style*="flex"][data-seite="gabe"] ~ #hud :is(#inf-lauf, #hinweis) { visibility: hidden; }
+#m-gabe .bild { display: block; width: 74px; height: 74px; margin-bottom: auto; color: #f7f9ff; } #m-gabe .bild svg { width: 100%; height: 100%; display: block; }
 /* ---- the hero stands in the city (menuebuehne.js): the box on the right only catches the mouse and carries the name */
 body.buehne #m-held .bild { visibility: hidden; }
 
@@ -310,14 +260,6 @@ body.buehne #m-held .bild { visibility: hidden; }
 #kreuz.b-ziel .b-klammer::before { border-color: var(--tuerkis, #3fe0d0); transform: translateX(4px); } #kreuz.b-ziel .b-klammer::after { border-color: var(--tuerkis, #3fe0d0); transform: translateX(-4px); }
 #kreuz.b-dran .b-klammer::before { border-color: #ffb21f; transform: translateX(8px); } #kreuz.b-dran .b-klammer::after { border-color: #ffb21f; transform: translateX(-8px); }
 body.handy #hud.held-ballast #t-laden, body.handy #hud.held-ballast #t-wechsel, body.handy:has(#hud.held-ballast) #t-laden, body.handy:has(#hud.held-ballast) #t-wechsel { display: none; }   /* no magazine, no axe */
-
-/* ---------- Patch: build choice, round visor crosshair (patchbild.js); device slots: hud.css ---------- */
-.p-visier { display: none; } #hud.held-patch #kreuz i { display: none; } #hud.held-patch #kreuz b { width: 4px; height: 4px; left: -2px; top: -2px; border-radius: 50%; }
-#hud.held-patch .p-visier { display: block; position: absolute; box-sizing: border-box; width: calc(2 * var(--spalt)); height: calc(2 * var(--spalt)); left: calc(-1 * var(--spalt)); top: calc(-1 * var(--spalt)); border-radius: 50%; border: 2.5px solid #fff; filter: drop-shadow(0 0 1px rgba(5, 10, 20, 0.9)); -webkit-mask: conic-gradient(#000 0 40deg, transparent 0 50deg, #000 0 130deg, transparent 0 140deg, #000 0 220deg, transparent 0 230deg, #000 0 310deg, transparent 0 320deg, #000 0); mask: conic-gradient(#000 0 40deg, transparent 0 50deg, #000 0 130deg, transparent 0 140deg, #000 0 220deg, transparent 0 230deg, #000 0 310deg, transparent 0 320deg, #000 0); }
-#kreuz.p-heil .p-visier { border-color: #42f5be; } #hud.held-patch #kreuz.p-heil b { background: #42f5be; width: 14px; height: 4px; left: -7px; border-radius: 1px; box-shadow: none; } #hud.held-patch #kreuz.p-heil b::after { content: ''; position: absolute; left: 5px; top: -5px; width: 4px; height: 14px; background: #42f5be; }
-#kreuz.p-mechkreuz .p-visier { border-color: #ff7a1f; border-radius: 4px; }
-body.handy #hud.held-patch #t-wechsel, body.handy:has(#hud.held-patch) #t-wechsel { display: none; }
-body.handy #hud.held-button #t-wechsel, body.handy:has(#hud.held-button) #t-wechsel { display: none; }
 
 /* ---------- Chalk: Zeichenfläche, Farbvorrat, Schnellauswahl (chalkbild.js) ---------- */
 #hud.held-chalk #super { display: none; }   /* dafür Doodles Gesicht neben dem Farbbalken */

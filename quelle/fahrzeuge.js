@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { FAHRZEUGE } from './fahrzeugplan.js';
 import { ladeBemalt } from './modelle.js';
+import { nachMenue } from './spaeter.js';
 import { beimBlick, blickNeu, jedesBild } from './sicht.js';
 import { strassenHoehe } from './gelaende.js';
 import { LACKE, wagenFuer, _z } from './fahrzeugkasten.js';
@@ -159,7 +160,7 @@ export function neige(x, z, a, l = 1.4, m = new THREE.Matrix4()) { const c = Mat
 export class Parkplatz {
   constructor(welt, orte) {
     this.liste = orte.map((o) => ({ ...o, farbe: new THREE.Color(o.farbe || LACKE[Math.floor(_z(o.x + o.z) * LACKE.length)]), m: neige(o.x, o.z, o.a), weg: _z(o.x * 3 + o.z) })); this.park = null; this.stufe = 'hoch';
-    this.geladen = typeof document === 'undefined' ? Promise.resolve(false) : ladeFahrzeuge().then((n) => { this.park = new Wagenpark(welt, n); blickNeu(); return true; }).catch((e) => { console.warn('fahrzeuge.glb', e); return false; });
+    this.geladen = typeof document === 'undefined' ? Promise.resolve(false) : nachMenue.then(ladeFahrzeuge).then((n) => { this.park = new Wagenpark(welt, n); blickNeu(); return true; }).catch((e) => { console.warn('fahrzeuge.glb', e); return false; });
     this.mobil = []; let ort = null, blick = null, neu = false; beimBlick((o, sieht) => { ort = o; blick = sieht; neu = true; });   // mobil: those that drive (stadtverkehr.js), drawn along with the parked ones
     jedesBild(() => { if (!this.park || !ort || !(neu || this.mobil.length || this.fuhr)) return; neu = false; this.fuhr = this.mobil.length > 0; this.park.weiten = WEIT[this.stufe] || WEIT.hoch; this.park.zeichne(this.liste, ort, blick, this.mobil); });
   }

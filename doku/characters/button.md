@@ -1,6 +1,6 @@
 # Heldenakte · Button
 
-Stand: spielbar im aktuellen Hauptstand (PR 31 eingearbeitet, 30.12.2026), Prüfung von Funktion und Optik offen. Konzept: [Die Erwachten](../vorgaben/die-erwachten.md).
+Stand: **archiviert** (Justin, 31.12.): nicht mehr im Spiel. Code, Modell und Töne liegen auf dem Branch `archiv/patch-button`. Die Akte bleibt zum Nachlesen; „Heute“ meint den Archivstand.
 
 Maßgeblich ist die [Character Design Bible](../vorgaben/character-design-bible.md). „Lesart“ und „Vorschlag“ hat Justin nicht bestätigt. „Heute“ beschreibt den Code vom 30.12.2026.
 
@@ -11,7 +11,7 @@ Mias Kuscheltier, durch den Riss lebendig. Sucht Mia und trägt ihr Armband.
 Liebevoll, mutig, tollpatschig. „Solange ich da bin, musst du keine Angst haben.“
 
 ## Gameplay-Rolle
-Tank für Einsteiger. Kernmechanik Füllung. Zahlen: `quelle/button.js`, Karten für FRACTURE: `quelle/infinity_helden.js` (**Vorschlag**, 15 Karten in den Gruppen Paws, Stuffing, Hugs).
+Tank für Einsteiger. Kernmechanik Füllung. Zahlen: `quelle/button.js`.
 
 ## Körpergröße und Proportionen
 225 cm (älter: 235 cm, so ist er gebaut). Bauch vom Brustvolumen absetzen, Arme weiter vom Körper, Pfoten größer, Füße breiter. Kollision 2,20 m, Radius 0,50 m, Augen 1,95 m. Muss durch die Missionszugänge passen.

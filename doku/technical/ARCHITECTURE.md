@@ -82,6 +82,6 @@ Reihenfolge (Vorschlag): Tests bei Pull Requests, Ruckler im Kampf, Fehlerprotok
 
 ## Technische Schulden (gemessen am 30.12., main 4b391cc)
 - `main.js` hat 2.516 Zeilen und bindet 136 Module ein.
-- Kreise beim Einbinden: `brooklynarena/hof/oben/plan` (4 Module), die Brooklyn-Bilddateien rund um `brooklynplatz.js` und `brooklynhaus.js` (11), `stadt_ga_strasse/innen/bild` (3), `infinity_zug/raeume` (2), `stresstest/leistungsbild` (2).
-- Vom Spiel nicht erreichbar: `bahnplan.js`, `orte.js`, `stadtleben_daten.js`, `stadtleben_geschichten.js`. Vor dem Löschen prüfen, ob Tests oder geplante Arbeit sie brauchen.
+- Kreise beim Einbinden: `brooklynarena/hof/oben/plan` (4 Module), die Brooklyn-Bilddateien rund um `brooklynplatz.js` und `brooklynhaus.js` (11), `stadt_ga_strasse/innen/bild` (3), `stresstest/leistungsbild` (2).
+- Vom Spiel nicht erreichbar: `bahnplan.js`, `orte.js`. Vor dem Löschen prüfen, ob Tests oder geplante Arbeit sie brauchen.
 - Es gibt keine automatische Prüfung bei Pull Requests.

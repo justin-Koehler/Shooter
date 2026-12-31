@@ -1,10 +1,9 @@
-// The trains of Line A on the elevated ring: the hand-made line and RING (stadt_bahn.js) are one closed loop of two kilometres. Three
-// trains in each direction, each on its right-hand track, so the platform is always on the right of the train. They stop at every
-// station, open the doors that stand at the platform, and one can walk in, along the train, ride it, stand on its roof. The cars are
+// The trains of Line A: the hand-made line and RING (stadt_bahn.js) are one closed loop. Their only stop is Station 9. Three
+// trains in each direction, each on its right-hand track, so the platform is always on the right of the train. They stop there, open the doors that stand at the platform, and one can walk in, along the train, ride it, stand on its roof. The cars are
 // Traeger (mitfahrt.js). Picture: Wagenpark with the meshes of bahn_neu.glb, the bellows between the cars are one mesh made anew.
 import * as THREE from 'three';
 import { bahnlinie, HB } from './brooklynplan.js';
-import { RING, HALTE } from './stadt_bahn.js';
+import { RING } from './stadt_bahn.js';
 import { PLATTFORM, gleis } from './brooklynoben.js';
 import { BAHN, BAHN_KOLLISION } from './bahnplan.js';
 import { Traeger } from './mitfahrt.js';
@@ -62,7 +61,7 @@ export class Hochbahn {
     const hand = bahnlinie(), linie = hand.slice(0, -1).filter((q, i) => !(i > hand.length - 6 && q.x < RING[0].x + 1)).concat(RING.slice(0, -1).map((q) => ({ x: q.x, z: q.z, nx: q.nx, nz: q.nz }))), n = linie.length;
     linie.forEach((q, i) => { const a = linie[(i + n - 1) % n], b = linie[(i + 1) % n], l = Math.hypot(b.x - a.x, b.z - a.z); q.nx = -(b.z - a.z) / l; q.nz = (b.x - a.x) / l; });
     this.gleise = [new Gleis(linie, 1), new Gleis(linie, -1)];
-    const orte = HALTE.map((h) => ({ name: h.name, x: h.x, z: h.z, l: h.l, seiten: h.seiten || [-1, 1] })), m = gleis((PLATTFORM.z0 + PLATTFORM.z1) / 2); orte.push({ name: 'STATION 9', x: m.x, z: m.z, l: (PLATTFORM.z0 - PLATTFORM.z1) / 2 + 0.2, seiten: [1] }); this.orte = orte;
+    const m = gleis((PLATTFORM.z0 + PLATTFORM.z1) / 2), orte = [{ name: 'STATION 9', x: m.x, z: m.z, l: (PLATTFORM.z0 - PLATTFORM.z1) / 2 + 0.2, seiten: [1] }]; this.orte = orte;
     for (const g of this.gleise) { for (const h of orte) if (h.seiten.includes(g.seite)) g.halte.push({ name: h.name, l: h.l, s: g.nah(h.x, h.z, _q).s }); g.halte.sort((a, b) => a.s - b.s); g.fahrplan(); }
     // where two trains would touch in passing: the tight curves. One direction at a time.
     this.engen = []; { const [A, B] = this.gleise; let i = 0; const eng = (k) => A.K[(k + A.n) % A.n] > 1 / 28; while (eng(i)) i++; for (let k = i; k < i + A.n; k++) if (eng(k)) { let e = k; while (eng(e)) e++; const q = { a: [A._mod(k * A.h - 5), 0], b: [A._mod(e * A.h + 5), 0], richtung: 0, n: 0 }; A.punkt(q.b[0], _a); q.a[1] = B.nah(_a.x, _a.z, _q).s; A.punkt(q.a[0], _a); q.b[1] = B.nah(_a.x, _a.z, _q).s; const v = this.engen[this.engen.length - 1]; if (v && A._mod(q.a[0] - v.b[0]) < 60) { v.b[0] = q.b[0]; v.a[1] = q.a[1]; } else this.engen.push(q); k = e; } }
@@ -111,7 +110,7 @@ export class Hochbahn {
       z.v = 0; z.a = 0; if (z.zustand === 'oeffnet') { z.tuer = Math.min(1, z.tuer + dt / TUER_ZEIT); if (z.tuer === 1) { z.zustand = 'offen'; z.uhr = 0; z.wechsel = 0; z.gong = false; } }
       else if (z.zustand === 'offen') { this._wechsel(z, dt); const dabei = this._inTuer(z, k); if (!z.gong && z.uhr > HALTEN - 2.4) { z.gong = true; this._ton(z, 'tuerGong'); } if (z.uhr > HALTEN && !dabei) { z.zustand = 'schliesst'; z.uhr = 0; } }
       else if (z.zustand === 'schliesst') { if (this._inTuer(z, k)) { z.zustand = 'oeffnet'; z.gong = false; } else { z.tuer = Math.max(0, z.tuer - dt / TUER_ZEIT); if (z.tuer === 0) { z.zustand = 'bereit'; z.uhr = 0; } } }
-      else if (z.uhr > 0.9) { z.zustand = 'fahrt'; z.letzter = z.halt; z.halt = this._naechster(z); }
+      else if (z.uhr > 0.9) { z.zustand = 'fahrt'; z.letzter = z.halt; z.s = g._mod(z.s + 0.04); z.halt = this._naechster(z); }   // past the mark: with only one stop the next is this one, a round later
       return;
     }
     // free way: the next stop, the train ahead, a tight curve with somebody coming the other way, a person on the track

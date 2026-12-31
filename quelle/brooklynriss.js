@@ -8,12 +8,12 @@ import { bauStoff, STUFE } from './brooklynstoff.js';
 import { rissPuls, flaechenrisse } from './goldriss.js';
 import { BORD, HAEUSER, RISS_B, biege, lage } from './brooklynplan.js';
 
-export const RISS = [0.117, 0.545, -0.83], GOLD = '#ffe58b', VIOLETT = '#a344ff', EISEN = '#23262b';
+export const GOLD = '#ffe58b', EISEN = '#23262b';
 export const eul = (x, y, z, a = 0, b = 0, c = 0) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(b, a, c, 'YXZ')).setPosition(x, y, z);
 const _p = new THREE.Vector3();
 
 // ways to move: number, then phase and two values (see the shader)
-export const B = { schweben: 1, flug: 2, pendel: 3, blinken: 4, funke: 5, fahne: 6, vogel: 7, klingel: 8, wechsel: 9, schleife: 10, rotor: 11, seil: 12, steigen: 13, tropfen: 14, treiben: 15, schub: 16 };
+export const B = { schweben: 1, flug: 2, pendel: 3, blinken: 4, funke: 5, fahne: 6, vogel: 7, klingel: 8, wechsel: 9, schleife: 10, rotor: 11, seil: 12, steigen: 13, tropfen: 14, treiben: 15, schub: 16, blatt: 17, wehen: 18, hang: 19 };
 // the kind carries the stage of the rift from which on a piece exists (+32 per stage): 0 always, 1 broken, 2 distorted, 3 collapse,
 // 4 unstable (first small things, none in the prologue); it grows from nothing. Values of STUFE in the game: 0 prologue, 0.3 first cracks, 0.6 free roam, 1 mission, 1.5 Infinity, 1.7 menu, 2 boss
 const STUFEN_G = 'float stufenG( int n ) { return n == 0 ? 1.0 : n == 1 ? smoothstep( 0.6, 0.9, uStufe ) : n == 2 ? smoothstep( 1.1, 1.5, uStufe ) : n == 3 ? smoothstep( 1.72, 2.0, uStufe ) : smoothstep( 0.02, 0.28, uStufe ); }\n', AB = [0.6, 1.1, 1.72];
@@ -21,6 +21,8 @@ const STUFEN_G = 'float stufenG( int n ) { return n == 0 ? 1.0 : n == 1 ? smooth
 export const BS = { tiefe: 40, wasser: 41, nacht: 42 };
 const BEWEGUNG = `
   float bh( float n ) { return fract( sin( n * 91.345 ) * 4785.31 ); }
+  const vec2 bW = vec2( 0.94, 0.34 );   // one wind for the whole city; a gust runs along it, so things answer one after another
+  float boe( vec3 p, float t ) { return pow( 0.5 + 0.5 * sin( t * 0.7 - dot( p.xz, bW ) * 0.08 ), 6.0 ); }
   mat3 bRot( vec3 a, float w ) { float s = sin( w ), c = cos( w ), o = 1.0 - c; return mat3( o * a.x * a.x + c, o * a.x * a.y + a.z * s, o * a.z * a.x - a.y * s, o * a.x * a.y - a.z * s, o * a.y * a.y + c, o * a.y * a.z + a.x * s, o * a.z * a.x + a.y * s, o * a.y * a.z - a.x * s, o * a.z * a.z + c ); }
 `;
 const SCHRITT = `
@@ -51,6 +53,13 @@ const SCHRITT = `
   else if ( bN == 15 ) {   // litter: a gust takes it along the street, a later one brings it back
     float u = fract( bT * bA + bP ), w = smoothstep( 0.0, 0.2, u ) - smoothstep( 0.5, 0.75, u ); bV = vec3( 0.12 * sin( w * 7.0 ), 0.16 * abs( sin( w * 11.0 ) ), -w ) * bB; bV.y *= 0.5; bR = bRot( normalize( vec3( 1.0, 0.25, 0.1 ) ), -w * bB * 3.0 ); }
   else if ( bN == 16 ) bV = aOrt * ( bG - 1.0 + 0.02 * sin( bT * 0.5 + bP ) );   // slides out of the wall along aOrt
+  else if ( bN == 17 ) {   // a leaf lets go of its crown and tumbles down with the wind
+    float u = fract( bP + bT * bA ), w = ( 1.6 + 1.4 * boe( aOrt, bT ) ) * u; bV = vec3( bW.x * w + sin( u * 13.0 + bP * 40.0 ) * 0.35, -bB * u, bW.y * w + cos( u * 9.0 + bP * 20.0 ) * 0.3 );
+    bR = bRot( normalize( vec3( bh( bP ) - 0.5, 0.5, 0.3 ) ), bT * 2.2 + bP * 30.0 ); bQ *= smoothstep( 0.0, 0.06, u ) * smoothstep( 1.0, 0.92, u ); }
+  else if ( bN == 18 ) {   // leaves on the ground, carried on by the gust as it passes
+    float u = fract( ( bT * 0.7 - dot( aOrt.xz, bW ) * 0.08 ) / 6.2832 + 0.25 + bh( bP ) * 0.1 ), m = smoothstep( 0.4, 0.72, u ); bV = vec3( bW.x * m * bB, abs( sin( m * 12.6 + bP * 9.0 ) ) * 0.2 * step( 0.01, m ) * step( m, 0.99 ), bW.y * m * bB );
+    bR = bRot( vec3( 0.0, 1.0, 0.0 ), m * 9.0 + bP * 20.0 ); bQ *= smoothstep( 0.0, 0.12, u ) * smoothstep( 1.0, 0.88, u ); }
+  else if ( bN == 19 ) bR = bRot( vec3( -bW.y, 0.0, bW.x ), bA * ( 0.35 * sin( bT * 1.9 + bP ) + boe( aOrt, bT ) ) );   // hangs from aOrt and swings with the gusts
 `;
 const BESONDERS = `
   vec3 besonders( int a, vec3 e, vec3 p ) { vec3 d = normalize( p - cameraPosition );

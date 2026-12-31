@@ -34,7 +34,6 @@ export function logoSvg(p = 'lo', einfarbig = null) {
 <g fill="${FARBE.schatten}"><use href="#${p}b"/></g><g mask="url(#${p}m)"><use href="#${p}b" fill="url(#${p}f)"/></g>
 <g transform="translate(${ORT[1]})">${riss(p)}</g>`) + '</g></svg>';
 }
-export const logoEinfarbig = (farbe = '#fff', p = 'le') => logoSvg(p, farbe);
 
 // the sign alone: the A as Fracture. rahmen: on its tile (app icon), else free standing for loading, challenges, cosmetics
 export function zeichenSvg(p = 'ze', rahmen = false) {

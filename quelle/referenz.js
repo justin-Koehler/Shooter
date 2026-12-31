@@ -1,5 +1,5 @@
 // The reference scene of the look (doku/artbible.md, section 23): every kind of thing the game is made of stands together before Fire
-// Station 9 under one light: Funke, Ori, Chalk, Patch, a Trooper, a Hollow, the engine, the elevated railway, a small tear in reality.
+// Station 9 under one light: Funke, Ori, Chalk, a Trooper, a Hollow, the engine, the elevated railway, a small tear in reality.
 // Nothing gets a light or a shader of its own here, only so do the models show whether they belong to one world. Open with ?modus=referenz
 //   1–9 views · S black figures · G greys · L sun / shade / light of the fracture · drag to look around · wheel nearer
 // Figures come from the game's own loaders: a new model of a hero is here as soon as it is in the game.
@@ -7,7 +7,6 @@ import * as THREE from 'three';
 import { alsObjekt, ladeGlb } from './modelle.js';
 import { chalkModell } from './chalkfigur.js';
 import { aegisFigur } from './aegisfigur.js';
-import { Display } from './patchgesicht.js';
 import { Figurenschatten } from './figurenschatten.js';
 import { SKIZZE, SKIZZEZEIT } from './comic.js';
 import { Papierriss } from './papierriss.js';
@@ -18,7 +17,6 @@ export const FIGUREN = {
   funke: { p: [32.3, 34.7], dreh: 176, hoch: 1.95 },
   ori: { p: [33.7, 35.3], dreh: 160, hoch: 1.9 },
   chalk: { p: [31.1, 35.2], dreh: 194, hoch: 1.85 },
-  patch: { p: [34.6, 34.1], dreh: 150, hoch: 1.1, pose: { arm_l: [-0.5, 0.2, 2.2] }, gesicht: 'freude' },
   trooper: { p: [27.9, 37.0], dreh: 185, hoch: 1.9, gegner: true },
   drifter: { p: [29.5, 38.9], dreh: 172, hoch: 1.9, gegner: true },
 };
@@ -45,13 +43,12 @@ export class Referenz {
   }
   _stoff(art) {
     if (this.stoffe[art]) return this.stoffe[art];
-    if (art === 'display') return (this.stoffe[art] = (this.gesicht = new Display(THREE)).stoff);
     if (/^(leucht|licht|glimm)/.test(art)) return (this.stoffe[art] = new THREE.MeshBasicMaterial({ vertexColors: true }));
     const w = { scheibe: [0.1, 0.2], lack: [0.32, 0.1], panzer: [0.42, 0.15], metall: [0.3, 0.75], chrom: [0.15, 0.9], glas: [0.08, 0.2], gummi: [0.8, 0], stoff: [0.9, 0], matt: [0.85, 0] }[art.split('_')[0]] || [0.6, 0.05];
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: w[0], metalness: w[1] }); m.defines.COMIC_FIGUR = 1; m.defines.COMIC_GLATT = 1; if (art === 'bild') { m.color.setRGB(1.0, 0.95, 0.86); m.defines.COMIC_BUEHNE = 0.74; } return (this.stoffe[art] = m);
   }
   async _lade() {
-    const D = this.daten, M = D.helden ? await ladeGlb(D.helden) : {}; const ori = this.hole && await this.hole('ori'); if (ori) M.held_ori = (await ladeGlb(ori)).held_ori; if (D.patch) M.held_patch = (await ladeGlb(D.patch)).held_patch; { const c = this.hole && await this.hole('chalk'); M.held_chalk = c ? (await ladeGlb(c)).held_chalk : chalkModell(); }
+    const D = this.daten, M = D.helden ? await ladeGlb(D.helden) : {}; const ori = this.hole && await this.hole('ori'); if (ori) M.held_ori = (await ladeGlb(ori)).held_ori; { const c = this.hole && await this.hole('chalk'); M.held_chalk = c ? (await ladeGlb(c)).held_chalk : chalkModell(); }
     for (const [n, f] of Object.entries(FIGUREN)) {
       if (!f.gegner && !M['held_' + n]) continue;
       const o = f.gegner ? aegisFigur(n) : alsObjekt(M['held_' + n], (a) => this._stoff(a)), w = f.dreh * G;
@@ -82,7 +79,6 @@ export class Referenz {
       for (const [k, w] of Object.entries(f.pose || {})) d(k, ...w);
       const a = Math.sin(t * 1.7 + ph); d('rumpf', 0.012 * a, 0.03 * Math.sin(t * 0.4 + ph)); d('kopf', -0.01 * a, 0.12 * Math.sin(t * 0.37 + ph) * Math.sin(t * 0.13 + ph)); d('arm_l', 0.015 * a); d('arm_r', 0.012 * a); d('antenne', 0, 0, 0.12 * Math.sin(t * 2.1));
     }
-    if (this.gesicht) this.gesicht.zeige(FIGUREN.patch.gesicht, t, dt);
     SKIZZE.x = RISS_ORT.p[0]; SKIZZE.y = RISS_ORT.p[1]; SKIZZE.z = RISS_ORT.p[2]; SKIZZE.w = RISS_ORT.skizze + 0.12 * Math.sin(t * 0.6); SKIZZEZEIT.value = t; this.riss.schritt(t);
     // light: the city's own sun; "schatten" and "riss" show the figures without it
     if (himmel.licht) himmel.licht[0] = this.licht === 'sonne' ? 1 : 0.07; const gl = this.licht === 'riss' ? 1 : 0; this.glut.intensity = gl * (46 + 6 * Math.sin(t * 2.3)); this.glut2.intensity = gl * 9;

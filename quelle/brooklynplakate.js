@@ -1,7 +1,7 @@
 // Where Brooklyn's posters, boards and graffiti hang, and what tells one shop from the next (pictures: brooklynbilder.js).
 import * as THREE from 'three';
-import { S, F, lcg } from './brooklynform.js';
-import { HAEUSER, H0, HS, lage, LAMPEN, BORD, DEPOT, AUTOS_B, LAEDEN_H, LADEN_H, anLinie } from './brooklynplan.js';
+import { S, F } from './brooklynform.js';
+import { HAEUSER, H0, HS, lage, LAMPEN, BORD, DEPOT, AUTOS_B } from './brooklynplan.js';
 import { plakate } from './brooklynbilder.js';
 
 const NAVY = '#283d54', EISEN = '#23262b';
@@ -44,7 +44,6 @@ export function bauePlakate(zelle, bilder) {
   // hints at the next heroes (brooklynteaser.js): where the first missions lead past
   seite('e1', -1, (f) => bilder.push({ name: 't_wick', m: f.m.clone(), x: 2.6, y: 2.5, z: 0.04, b: 3, h: 4 }));
   seite('eckhaus', 1, (f) => bilder.push({ name: 't_glitch', m: f.m.clone(), x: 14.4, y: 2.2, z: 0.04, b: 3, h: 4 }));
-  { const f = zelle(37, 13); f.in(37, BORD + 0.014, 13, Math.PI, () => bilder.push({ name: 't_button', m: f.m.clone().multiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2)), x: 0, y: 0, z: 0, b: 3.6, h: 4.8 })); }   // chalked on the plaza
   // Mr. Pickles is looked for on every second lamp
   LAMPEN.forEach(([x, z], i) => { if (i % 2) return; const f = zelle(x, z); f.in(x, BORD, z, i * 1.1 + 1.57, () => { bilder.push({ name: i % 4 ? 'frau' : 'pickles', m: f.m.clone(), x: 0, y: 1.62, z: 0.095, b: 0.36, h: 0.54, schief: (i % 3 - 1) * 0.06 }); f.k(-0.17, 0.17, 1.36, 1.88, 0.05, 0.09, F('#d8cdb4'), S.putz); }); });
   // delivery vans carry their firm
