@@ -61,7 +61,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Spontane Straßenereignisse (Brieftasche, Automat, Dieb, Sturz) | `quelle/strasse.js`, `strassespiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Lieferdienst DASH | `quelle/dash.js`, `dashspiel.js` | `vorgaben/wirtschaft-und-lieferdienst.md` |
 | Geld, Kaufen, Verkaufen, Tasche (I) | `quelle/geld.js`, `handel.js`, `waren.js` | `gameplay/GAMEPLAY.md` |
-| Wohnungen kaufen und ausbauen (Zimmer, Loft, Penthouse) | `quelle/wohnung.js`, `wohnungspiel.js`, `wohnung_bild.js`; The Basement: `keller_bild.js`, `kellerspiel.js` | `gameplay/GAMEPLAY.md` |
+| Wohnungen kaufen und ausbauen (Zimmer, Loft, Penthouse) | `quelle/wohnung.js`, `wohnungspiel.js`, `wohnung_bild.js`; The Basement und Myrtle Apartment: `daheimspiel.js`, Bilder `keller_bild.js`, `myrtle_bild.js` | `gameplay/GAMEPLAY.md` |
 | Marken, Waren, Preise | `quelle/waren.js` | `world/marken-und-waren.md` |
 | Noras Kiosk außen, bewohnte Fenster der Ladenzeile | `quelle/stadt_kiosk.js` | `tasks/TASKS.md` |
 | Noras Kiosk innen; Verpackungen als Modelle und Regalfächer; eigenes Raumlicht | `quelle/stadt_kiosk_innen.js`, `warenbild.js`, `raumlicht.js` (weiterer Raum: Eintrag in `RAEUME`) | `tasks/TASKS.md` |

@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Myrtle Apartment** (Justin, 31.12.): 52 m² an der Myrtle Avenue für 3.500 ₵, vor dem Kauf frei zu besichtigen; Fenster zur Straße, begehbare Feuerleiter vom Gehweg bis auf die Dächer, Schlafzimmer, offene Küche, Spuren der Helden.
 - **The Basement** (Justin, 31.12.): Kellerwohnung für 1.200 ₵ unter der Hochbahn, vor dem Kauf frei zu besichtigen, dauerhafter Besitz; Fenster auf Gehweghöhe, Fernseher, Kühlschrank, Sofa, Schrank, Werkbank, Spuren der Helden.
 - **Straßenereignisse** (Justin, 31.12.): beim Herumlaufen liegt eine verlorene Brieftasche, ein Getränkeautomat ist kaputt, jemand ist gestürzt oder ein Taschendieb rennt los; 20–150 ₵, ohne Menü und Kartenmarke.
 - **Werkstatt innen neu** (Justin, 31.12.): ein Wagen auf der Hebebühne mit abgenommenem Vorderrad, Motorrad im Aufbau, Werkzeugwagen, Werkbank mit Lochwand, Familienfotos und Auftragsbrett, Wand aus beschrifteten Schubladen, ausgebaute Teile, Ölflecken; eigenes Licht (Arbeitslampe unter dem Wagen, Nachmittagssonne durch Tor und Fenster).
