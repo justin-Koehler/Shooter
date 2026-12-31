@@ -200,7 +200,6 @@ Justin am 30.12.: „Nein umti Symbol und Portrait rauslassen“. Beides fehlt d
 
 **Geplant, nicht begonnen.** Minimap: Höhenpfeile, Gefahrenbereiche, Hochbahnhalte mit Namen. Einheitliche Umrisse der Fähigkeitszeichen (Ori und Chalk stammen aus eigener Hand). Temporäre Lebenspunkte in Gold, sobald es sie im Spiel gibt. Fadenkreuz je Waffentyp einstellbar.
 
-Bilder: `node werkzeuge/hudwelt.mjs <Ordner> <Held> [erkunden bereit kampf not]`.
 
 Grundlage ist Justins Konzept in [hud.md](hud.md). Die Spielregeln sind unverändert, neu ist die Anzeige.
 

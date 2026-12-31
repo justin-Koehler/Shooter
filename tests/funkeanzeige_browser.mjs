@@ -55,6 +55,6 @@ r = await E((o) => { const R = __spiel.funkeRegeln, a = R.rutschen.ladungen, b =
 pruef('Infinity-Karten: vier Rutscher, Reserveflasche steckt, dreistellige Munition', r.streifen[0] === 4 && r.streifen[1] > 3.3 && r.tank && r.s.flaschen === 1 && r.s.text === '120', JSON.stringify(r)); await E(() => zurueck());
 r = await E((o) => { halte(o, 0.3); __spiel.brenner.heize(99); laufe(2); const t = teile(); __spiel.brenner.weissUhr = 0.01; laufe(0.5); return t; }, kalt); pruef('Flammenwerfer: ∞, alle sechs Zellen weiß, Balken zeigt den Rest', r.s.text === '∞' && r.zellen.every((z) => z > 0.95) && r.s.balken < 0.75 && r.s.balken > 0.65 && !r.dampf, JSON.stringify(r));
 r = await E((o) => { halte(o); __spiel.eingabe.einmal.add('nahkampf'); laufe(0.15); return teile(); }, kalt); await bild('axt'); pruef('Axtschlag: alles hängt am Gewehr', r.bei && r.lcd, '');
-r = await E(() => getComputedStyle(document.querySelector('#waffe')).display + getComputedStyle(document.querySelector('#faehig')).display); pruef('unten rechts kein HUD', r === 'nonenone', r);
+r = await E(() => !document.querySelector('#waffe, #faehig')); pruef('unten rechts kein HUD', r);
 pruef('keine Fehler', !fehler.length, fehler.join(' | '));
 await b.close(); srv.close(); process.exit(schlecht ? 1 : 0);

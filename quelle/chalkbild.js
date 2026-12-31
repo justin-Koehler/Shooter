@@ -3,7 +3,7 @@
 // Liest nur Zustände aus chalk.js und chalkspiel.js, entscheidet nichts.
 import { SmileyBild } from './chalksmileybild.js';
 import * as THREE from 'three';
-import { CHALK, ARTEN_C, aufbau, kostet, strichGroesse } from './chalk.js';
+import { CHALK, ARTEN_C, kostet, strichGroesse } from './chalk.js';
 import { ChalkEgo, Maennchen } from './chalkego.js';
 import { beine } from './chalkdose.js';
 import { DoodleBild } from './doodlebild.js';
@@ -22,8 +22,6 @@ export const ZEICHEN_C = {
   dreieck: '<svg viewBox="0 0 32 32"><path d="M17 4C13 12 8 19 4 27c8-2 16-1 25-1C24 19 20 12 15 5"/></svg>', stern: '<svg viewBox="0 0 32 32"><path d="M8 28C10 20 13 12 16 4c3 8 5 15 9 24C18 22 11 18 4 12c8 1 16 1 25 0-7 5-14 10-20 15"/></svg>',
   hand: '<svg viewBox="0 0 32 32"><path d="M4 26C5 19 6 13 8 7c2 5 3 10 4 14 1-6 2-11 4-16 2 5 3 11 4 16 1-5 3-9 5-12 1 6 2 11 3 17"/></svg>',
 };
-// Doodles gekröntes Gesicht: füllt sich mit der Ladung von MASTERPIECE
-const DOODLE_S = '<svg viewBox="0 0 64 64"><g class="kr"><path d="M18 21L12 5l11 8 8-11 7 11 12-7-5 15z"/></g><g class="ge"><path d="M10 27l17 9M55 25L38 36"/><circle cx="22" cy="39" r="2.6"/><circle cx="44" cy="38" r="1.8"/><path d="M7 43c8 5 38 5 50-2-2 24-46 27-50 2zM18 46l1 10M28 47v13M38 47v12M48 45l-2 10"/></g></svg>';
 // Lebendige Kunst (Infinity): die Mauer bekommt auf beiden Seiten zwei Augen
 let AUGEN = null;
 function augen() {
@@ -52,12 +50,6 @@ function doodle(x, cx, cy, g, farbe = PAPIER, krone = HEX[2], dick = 9) {
   x.save(); x.fillStyle = farbe; for (const [a, r] of [[-0.36, 0.085], [0.37, 0.06]]) { x.beginPath(); x.arc(cx + a * g, cy - g * 0.1, g * r, 0, 7); x.fill(); } x.restore();
   const o = bogen(cx, cy + g * 0.04, g * 0.78, 0.12, Math.PI - 0.12, 14, g * 0.24), u = bogen(cx, cy + g * 0.08, g * 0.78, 0.08, Math.PI - 0.08, 14, g * 0.68); kreide(x, [...o, ...u.reverse()], farbe, dick, true);
   for (const i of [3, 5, 7, 9, 11]) kreide(x, [o[i], u[14 - i]], farbe, dick * 0.7);
-}
-// Farbvorrat als Pinselstrich: Borstenbahnen, dicker Farbauftrag mit Lichtkante, Farbwechsel und trockenes Ende
-function pinselBild() {
-  return [false, true].map((leer) => { const c = document.createElement('canvas'); c.width = 900; c.height = 78; const x = c.getContext('2d'); saat = 23; x.lineCap = 'round'; const F = [[43, 190, 178], [47, 214, 200], [255, 95, 168], [224, 72, 140], [255, 201, 49]], farbe = (t, h) => { const p = Math.max(0, Math.min(3.999, t * 4)), i = Math.floor(p), f = Math.min(1, Math.max(0, (p - i - 0.35) * 3.3)); return `rgb(${[0, 1, 2].map((q) => Math.round(Math.max(0, Math.min(255, (F[i][q] + (F[i + 1][q] - F[i][q]) * f) * h)))).join()})`; };
-    for (let b = 0; b < 46; b++) { const y = 9 + b * 1.32, rand = Math.abs(b - 23) / 23, a = 6 + zf() * 20 * rand + 14 * rand * rand, e = 894 - zf() * 40 - 70 * rand * rand * zf(), w = 1.6 + zf() * 2.6, ph = zf() * 9, hell = 0.72 + zf() * 0.5 + (b < 12 ? 0.16 : b > 34 ? -0.2 : 0), luecke = zf() < 0.35 ? 0.55 + zf() * 0.35 : 2; let px = a, py = y; for (let q = a; q < e; q += 9) { const t = q / 900, yy = y + 4 * Math.sin(t * 5 + 0.4) + 1.2 * Math.sin(t * 23 + ph), aus = t > luecke && zf() < 0.6; x.strokeStyle = leer ? 'rgba(16,14,34,0.75)' : farbe(t + 0.02 * Math.sin(ph), hell); x.lineWidth = w; if (!aus) { x.beginPath(); x.moveTo(px, py); x.lineTo(q, yy); x.stroke(); } px = q; py = yy; } }
-    if (!leer) { x.globalAlpha = 0.5; x.strokeStyle = '#fff'; for (const [y, a, e] of [[20, 40, 300], [17, 380, 610], [24, 660, 800]]) { x.lineWidth = 2.6; x.beginPath(); for (let q = a; q < e; q += 10) x.lineTo(q, y + 4 * Math.sin(q / 180 + 0.4) + zf()); x.stroke(); } x.globalAlpha = 1; for (const [a, l, f] of [[150, 12, 0.1], [430, 9, 0.5], [700, 13, 0.75]]) { x.strokeStyle = farbe(f, 0.95); x.lineWidth = 6; x.beginPath(); x.moveTo(a, 60); x.lineTo(a + 1, 60 + l); x.stroke(); } } return c.toDataURL(); });
 }
 const BILDER = {
   wolke(x, w) { x.fillStyle = '#fff'; for (let i = 0; i < 15; i++) { const a = i * 0.42 * 2, r = w * (0.12 + 0.17 * zf()); x.beginPath(); x.ellipse(w / 2 + Math.cos(a) * r, w / 2 + Math.sin(a) * r, w * (0.07 + 0.1 * zf()), w * (0.05 + 0.09 * zf()), a, 0, 7); x.fill(); } x.beginPath(); x.arc(w / 2, w / 2, w * 0.24, 0, 7); x.fill(); for (let i = 0; i < 16; i++) { const a = zf() * 6.283, r = w * (0.34 + 0.13 * zf()); x.beginPath(); x.arc(w / 2 + Math.cos(a) * r, w / 2 + Math.sin(a) * r, w * (0.01 + 0.02 * zf()), 0, 7); x.fill(); } },
@@ -98,7 +90,7 @@ export class Chalkbild {
     this.doodleBild = new DoodleBild(); W.add(this.doodleBild.o); this.dosen = []; this.flieger = []; this.wand = null; this.lachen = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: kreideBild('gesicht', 160, 160, 1), color: HEX[1], transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 })); this.lachen.visible = false; W.add(this.lachen);
     this.smileyBild = new SmileyBild(W, HEX); this.wurf = new Wurf(); this.comic = new Knall(W); this.loecher = []; this.nebelNr = 0; this.nebel = Array.from({ length: NEBEL_N }, () => { const q = new THREE.Sprite(new THREE.SpriteMaterial({ map: kreideBild('wolke', 128, 128, 1), transparent: true, depthWrite: false, toneMapped: false })); q.visible = false; q.t = 9; q.v = V(); q.renderOrder = 6; W.add(q); return q; }); vorladen(); this.hud = document.getElementById('hud'); this._baueHud();
   }
-  zeige(an) { this.an = an; this.nah.visible = an; this.welt.visible = an; this.P.hidden = !an; if (!an) { this.linksG.visible = this.maennchen.o.visible = false; this.maennchen.phase = null; this.maennchen.ruhe = 0; this.feld.hidden = true; } }
+  zeige(an) { this.an = an; this.nah.visible = an; this.welt.visible = an; if (!an) { this.linksG.visible = this.maennchen.o.visible = false; this.maennchen.phase = null; this.maennchen.ruhe = 0; this.feld.hidden = true; } }
   leeren() { if (this.kleinBild) this.kleinBild.o.visible = false; this.doodleBild.o.visible = this.lachen.visible = false; for (const o of this.dosen) o.visible = false; for (const f of this.flieger) f.o.visible = false; for (const id of [...this.figuren.keys()]) this._entferne(id); for (const r of this.reste) this.welt.remove(r.o); this.reste = []; for (const k of this.kleckse) k.rest = 0; this.kleben.clear(); for (const g of this.knaelle) { g.t = 9; g.visible = false; } this.wurf.leeren(); this.comic.leeren(); for (const q of this.nebel) { q.t = 9; q.visible = false; } }
   muendung(kamera, ziel) {
     const S = this.schuss, E = this.ego; E.g.updateMatrix(); this.nah.updateMatrix(); S.gelenk.updateMatrix(); ziel.copy(E.muendung).applyMatrix4(E.g.matrix).applyMatrix4(this.nah.matrix).applyMatrix4(S.gelenk.matrix);
@@ -214,14 +206,8 @@ export class Chalkbild {
 
   // ---------- Zeichenfläche und Anzeige
   _baueHud() {
-    const P = this.P = document.createElement('div'); P.id = 'chalk'; P.hidden = true;
-    P.innerHTML = `<div class="c-karten">${ARTEN_C.map((a, i) => `<div class="k" data-c="${a}" style="--c:${FARBE_C[a]}">${ZEICHEN_C[a]}<b>${B[a].name}</b><small>${B[a].kosten}</small><span>${B[a].kurz}</span><em></em></div>`).join('')}</div><div class="c-farbe"><u></u></div><div class="c-doodle"><div>${DOODLE_S}</div><div class="c-voll">${DOODLE_S}</div><small>Q</small></div><div class="c-lebt" hidden><svg viewBox="0 0 100 100"><circle class="r0" cx="50" cy="54" r="43"/><circle class="r" cx="50" cy="54" r="43" pathLength="100"/><g class="kopf"><path class="ko" d="M18 50c0-20 14-28 33-28s32 9 31 29-12 34-32 34-32-15-32-35z"/><path class="kr" d="M34 25l-5-19 13 9 9-14 8 14 14-8-6 20z"/><g class="a1"><circle cx="37" cy="44" r="8"/><circle class="p" cx="38" cy="45" r="4"/></g><g class="a2"><circle cx="62" cy="42" r="12"/><circle class="p" cx="62" cy="43" r="6"/></g><path class="b1" d="M26 33l18 5"/><path class="b2" d="M77 26l-23 8"/><g class="mu"><path class="m" d="M25 57c14 6 36 6 51-3-3 19-13 27-26 27S28 73 25 57z"/><path class="z" d="M29 59l5 8 5-6 6 9 6-9 6 8 6-9 5 6 4-9"/></g></g></svg><b></b></div><p></p>`; if (!new URLSearchParams(location.search).has('probe')) P.classList.add('ohne-probe');
-    { const [a, b] = pinselBild(); P.style.setProperty('--pinsel', `url(${a})`); P.style.setProperty('--pinsel-leer', `url(${b})`); }
-    this.hud.append(P); this.karten = [...P.querySelectorAll('.k')]; this.balken = P.querySelector('.c-farbe u'); this.steht = [...P.querySelectorAll('em')]; this.zeile = P.querySelector('p'); this.ulti = P.querySelector('.c-doodle'); this.lebt = P.querySelector('.c-lebt'); this.lebtRing = this.lebt.querySelector('.r'); this.lebtZahl = this.lebt.querySelector('b');
     const F = this.feld = document.createElement('div'); F.id = 'chalk-malen'; F.hidden = true; F.innerHTML = '<canvas width="640" height="640"></canvas><b></b>'; this.hud.append(F); this.mal = F.querySelector('canvas').getContext('2d'); this.malText = F.querySelector('b'); this.alt = {}; this.nachUhr = 0;
   }
-  // art: diese Zeichnung ist zu teuer; null: die Waffe hat keine Farbe mehr
-  zuWenig(art) { const k = art ? this.karten[ARTEN_C.indexOf(art)] : this.balken.parentNode; if (k) { k.classList.remove('leer'); void k.offsetWidth; k.classList.add('leer'); } }
   // b: die fertige Zeichnung. Dann fliegt der Strich aus der Luft an ihren Platz, sonst zerbröselt er
   strichWeg(name, p = null, b = null) {
     this.nachUhr = p && !b ? 0.28 : 0; this.feld.className = p ? 'daneben' : ''; if (p) this._male(p, name); if (!this.nachUhr) this.feld.hidden = true; this.funken = []; this.war = null; if (!b || !this.kamera) return;
@@ -248,11 +234,6 @@ export class Chalkbild {
     for (let i = L.length - 1; i >= 0; i--) { const q = L[i]; if ((q.t += dt) > q.d) { L.splice(i, 1); continue; } if (!q.s) q.vy += 420 * dt; q.x += q.vx * dt; q.y += q.vy * dt; x.globalAlpha = 1 - q.t / q.d; x.fillStyle = x.strokeStyle = q.f; if (q.s) { x.lineWidth = q.g; x.beginPath(); x.moveTo(q.x, q.y); x.lineTo(q.x - q.vx * 0.06, q.y - q.vy * 0.06); x.stroke(); } else x.fillRect(q.x, q.y, q.g, q.g); } x.globalAlpha = 1;
   }
   _hud(dt, z) {
-    const M = z.malt, F = this.feld, A = this.alt, B_ = z.blatt; this.kamera = z.kamera; if (A.m !== !!M) { A.m = !!M; this.P.classList.toggle('malt', !!M); this.alteSpitze = null; } if (M && z.strich) { F.className = 'malt'; F.hidden = false; this.nachUhr = 0; this._staub(dt, this._male(z.strich, M.name), M.name); this.malText.classList.toggle('arm', !!M.name && B_.farbe < kostet(M.name, strichGroesse(z.strich))); } else if (this.nachUhr > 0) { F.hidden = false; if ((this.nachUhr -= dt) <= 0) F.hidden = true; }
-    const w = Math.round(B_.farbe); if (A.w !== w) { A.w = w; this.balken.style.setProperty('--w', w + '%'); this.balken.parentNode.classList.toggle('knapp', w < 15); }
-    const u = z.ulti, q = Math.round((u.aktiv > 0 ? u.aktiv : u.voll) * 50) * 2, qk = q + (u.bereit ? 'b' : '') + (u.aktiv > 0 ? 'a' : ''); if (A.q !== qk) { A.q = qk; this.ulti.style.setProperty('--q', q + '%'); this.ulti.classList.toggle('bereit', u.bereit); this.ulti.classList.toggle('da', u.aktiv > 0); }
-    const sek = u.aktiv > 0 ? Math.ceil(u.sek) : 0, lk = sek + u.laune; if (A.lk !== lk) { A.lk = lk; this.lebt.hidden = !sek; this.ulti.hidden = !!sek; this.lebtZahl.textContent = sek || ''; this.lebt.className = 'c-lebt ' + u.laune + (sek < 4 ? ' knapp' : ''); } if (sek) { const f = Math.round(u.aktiv * 100); if (A.lf !== f) { A.lf = f; this.lebtRing.setAttribute('stroke-dasharray', f + ' 100'); } }
-    const an = M ? M.name : null, key = ARTEN_C.map((a) => (B_.reicht(a) ? 1 : 0)).join('') + an; if (A.k !== key) { A.k = key; this.karten.forEach((k, i) => { k.classList.toggle('arm', !B_.reicht(ARTEN_C[i])); k.classList.toggle('an', ARTEN_C[i] === an); }); }
-    if ((this.hudUhr = (this.hudUhr || 0) - dt) <= 0) { this.hudUhr = 0.1; ARTEN_C.forEach((a, i) => { let r = 0; for (const b of B_.liste) if (b.art === a) r = Math.max(r, Math.ceil(klemm(b.rest / B[a].dauer) * 50) * 2); if (A['r' + i] !== r) { A['r' + i] = r; this.steht[i].style.setProperty('--r', r + '%'); this.karten[i].classList.toggle('steht', r > 0); } }); const p = z.probe.text; if (A.p !== p) { A.p = p; this.zeile.textContent = p; } }
+    const M = z.malt, F = this.feld, A = this.alt, B_ = z.blatt; this.kamera = z.kamera; if (A.m !== !!M) { A.m = !!M; this.alteSpitze = null; } if (M && z.strich) { F.className = 'malt'; F.hidden = false; this.nachUhr = 0; this._staub(dt, this._male(z.strich, M.name), M.name); this.malText.classList.toggle('arm', !!M.name && B_.farbe < kostet(M.name, strichGroesse(z.strich))); } else if (this.nachUhr > 0) { F.hidden = false; if ((this.nachUhr -= dt) <= 0) F.hidden = true; }
   }
 }
