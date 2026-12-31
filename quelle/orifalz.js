@@ -28,13 +28,13 @@ const falzStoff = () => new THREE.ShaderMaterial({
       float l = 0.0, mulde = 0.0, zelle = 1.0, d[ 6 ];
       d[ 0 ] = vW.y - 0.62 + vW.x * 0.55; d[ 1 ] = vW.y - 0.5 - vW.x * 0.7; d[ 2 ] = vW.y - 0.32 + vW.z * 0.5 + vW.x * 0.2; d[ 3 ] = vW.y - 0.8 - vW.z * 0.4 - vW.x * 0.25; d[ 4 ] = vW.x + vW.z * 0.3; d[ 5 ] = vW.y - 0.42 + vW.x * 1.5 - vW.z * 0.6;
       for ( int i = 0; i < 6; i++ ) {
-        float an = clamp( uStand * 2.0 - float( i ), 0.0, 1.0 ); if ( an <= 0.0 ) break; float a = fwidth( d[ i ] ) * 0.9, b = 0.0018 + 0.0006 * uStand;
+        float an = clamp( uStand * 2.0 - float( i ), 0.0, 1.0 ); if ( an <= 0.0 ) break; float a = fwidth( d[ i ] ) * 0.9, b = 0.0034 + 0.0006 * uStand;
         l = max( l, an * ( 1.0 - smoothstep( b, b + a, abs( d[ i ] ) ) ) ); mulde = max( mulde, an * ( 1.0 - smoothstep( 0.0, 0.02 + 0.018 * uStand, d[ i ] ) ) * step( 0.0, d[ i ] ) ); zelle = zelle * 1.7 + ( d[ i ] > 0.0 ? 1.0 : 0.37 );
       }
       float papier = 0.0, rot = step( h( zelle + 3.0 ), 0.2 ), licht = ( 0.5 + 0.32 * max( 0.0, dot( normalize( vN ), vec3( -0.35, 0.8, 0.45 ) ) ) ) * ( 0.8 + 0.3 * h( zelle + 7.0 ) );
       papier = max( papier, uWeiss ); vec3 blatt = mix( vec3( 0.93, 0.86, 0.72 ), vec3( 0.72, 0.09, 0.05 ), rot * ( 1.0 - uWeiss ) ) * licht * ( 1.0 - 0.35 * mulde );
       vec3 gold = mix( vec3( 0.9, 0.5, 0.08 ), vec3( 1.1, 0.68, 0.16 ), 0.5 );
-      vec4 f = vec4( mix( vec3( 0.05, 0.02, 0.05 ), blatt, papier ), max( papier * 0.93, mulde * 0.14 ) ); f = mix( f, vec4( gold * 0.8, 1.0 ), l * ( uWeiss > 0.5 ? 1.0 : 0.38 ) * ( 1.0 - uZiel ) ); 
+      vec4 f = vec4( mix( vec3( 0.05, 0.02, 0.05 ), blatt, papier ), max( papier * 0.93, mulde * 0.14 ) ); f = mix( f, vec4( gold * 1.15, 1.0 ), l * ( uWeiss > 0.5 ? 1.0 : 0.85 ) * ( 1.0 - uZiel ) ); 
       // jetzt faltbar (E bereit): Muster wie eine Faltanleitung: Mitte und Diagonalen durchgezogen, Quer- und Seitenfalz gestrichelt, kleine Pfeile, ein Kranich auf der Brust
       if ( uZiel > 0.0 ) {
         vec2 p = vW.xy - vec2( 0.0, 0.5 ), q = vec2( abs( p.x ), p.y ); float a = fwidth( vW.y ) + 0.0008, brust = length( ( vW.xy - vec2( 0.0, 0.715 ) ) * vec2( 1.0, 1.15 ) ) , vorn = smoothstep( 0.15, 0.4, abs( vL.z ) );
