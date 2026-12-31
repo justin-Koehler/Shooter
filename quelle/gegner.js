@@ -703,6 +703,19 @@ export class Schlacht {
     return e;
   }
 
+  // Druckstoß (Funke): Schüsse im Kegel fliegen in Blickrichtung zurück und treffen ab jetzt Roboter. Liefert die Zahl
+  reflektiere(o, d, weit, winkel) {
+    const c = Math.cos(winkel); let n = 0;
+    for (const s of this.geschosse) {
+      if (s.freund) continue;
+      const x = s.x - o.x, y = s.y - o.y, z = s.z - o.z, l = Math.hypot(x, y, z) || 1;
+      if (l > weit || (x * d.x + y * d.y + z * d.z) / l < c) continue;
+      const v = Math.hypot(s.vx, s.vy, s.vz);
+      s.vx = d.x * v; s.vy = d.y * v; s.vz = d.z * v; s.freund = true; s.ziel = null; s.rest = Math.max(s.rest, 1.5); n++;
+    }
+    return n;
+  }
+
   // Moves the robots' shots; 'ziele' are the players they can hit (none on a co-op guest: there they are only pictures).
   fliegen(dt, ziele, extra) {
     const e = this.e, raum = this.raum;
@@ -710,7 +723,7 @@ export class Schlacht {
       const s = this.geschosse[i];
       s.rest -= dt;
       const v = Math.hypot(s.vx, s.vy, s.vz) || 1, weg = v * dt, dx = s.vx / v, dy = s.vy / v, dz = s.vz / v;
-      if (s.art === 'rakete' && (s.ziel || ziele[0])) {
+      if (s.art === 'rakete' && !s.freund && (s.ziel || ziele[0])) {
         // Raketen lenken leicht nach
         const zp = s.ziel || ziele[0];
         const tx = zp.x - s.x, ty = zp.y + zp.h * 0.5 - s.y, tz = zp.z - s.z, tl = Math.hypot(tx, ty, tz) || 1, f = Math.min(1, 1.1 * dt);
@@ -721,9 +734,14 @@ export class Schlacht {
       let t = wand ? wand.t : weg;
       { const tb = raum.bodenStrahl(s.x, s.y - 0.02, s.z, dx, dy, dz); if (tb < t) { t = Math.max(0, tb); ende = true; } }
       if (wand) { ende = true; if (wand.kasten.fangt) wand.kasten.fangt(s); }   // fangt: a wall with its own life (Chalk)
+      // zurückgeworfen: trifft den ersten Roboter auf dem Weg
+      if (s.freund) {
+        const r = this.strahl(s.x, s.y, s.z, dx, dy, dz, t);
+        if (r) { this.treffe(r.g, s.art === 'rakete' ? 150 : 25, false, false, 2); this.geschosse.splice(i, 1); e.push({ typ: 'einschlag', x: s.x + dx * r.t, y: s.y + dy * r.t, z: s.z + dz * r.t, held: false }); continue; }
+      }
       // Spieler: Abstand der Flugstrecke zur Körperachse
       let wen = null;
-      for (const sp of ziele) {
+      for (const sp of s.freund ? [] : ziele) {
         const px = sp.x - s.x, pz = sp.z - s.z;
         const u = Math.max(0, Math.min(t, px * dx + pz * dz));
         const qx = s.x + dx * u, qy = s.y + dy * u, qz = s.z + dz * u;
@@ -734,7 +752,7 @@ export class Schlacht {
         this.geschosse.splice(i, 1);
         if (s.art === 'rakete') {
           e.push({ typ: 'explosion', ...punkt, radius: 5 });
-          for (const sp of ziele) {
+          for (const sp of s.freund ? [] : ziele) {
             const d = Math.hypot(punkt.x - sp.x, punkt.y - (sp.y + sp.h * 0.5), punkt.z - sp.z);
             if (d < 5) e.push({ typ: 'spielerTreffer', schaden: s.schaden * (1 - 0.7 * d / 5), art: 'rakete', x: punkt.x, z: punkt.z, partner: !!sp.partner });
           }

@@ -69,12 +69,28 @@ export class Flaschen {
       const f = this.liste[i]; f.t += dt;
       if (f.zustand === 'fliegt') {
         f.v.y -= f.schwere * dt; f.dreh += dt * 9;
-        const l = Math.hypot(f.v.x, f.v.y, f.v.z) * dt || 1e-6;
-        const wand = raum ? raum.strahl(f.p.x, f.p.y, f.p.z, f.v.x * dt / l, f.v.y * dt / l, f.v.z * dt / l, l) : null;
-        const s = wand ? Math.max(0, wand.t - 0.05) / l : 1;
-        f.p.x += f.v.x * dt * s; f.p.y += f.v.y * dt * s; f.p.z += f.v.z * dt * s;
-        if (wand && f.v.y > 0 && Math.abs(f.v.x) + Math.abs(f.v.z) > 1) { f.v.x *= -0.25; f.v.z *= -0.25; f.v.y = 0; continue; }   // off a wall: drops
-        if (wand || f.p.y <= 0.15) { f.zustand = 'liegt'; f.t = 0; f.v = { x: 0, y: 0, z: 0 }; if (f.p.y < 0.15) f.p.y = 0.15; }
+        // waagerecht: an der Wand prallt sie zurück
+        const h = Math.hypot(f.v.x, f.v.z) * dt;
+        if (h > 1e-6) {
+          const wand = raum ? raum.strahl(f.p.x, f.p.y, f.p.z, f.v.x * dt / h, 0, f.v.z * dt / h, h + 0.1) : null;
+          if (wand) { f.v.x *= -0.4; f.v.z *= -0.4; } else { f.p.x += f.v.x * dt; f.p.z += f.v.z * dt; }
+        }
+        // senkrecht: hart aufgesetzt springt sie nochmal, dann rollt sie aus
+        const dy = f.v.y * dt, unten = dy < 0 && raum ? raum.strahl(f.p.x, f.p.y, f.p.z, 0, -1, 0, 0.15 - dy) : null;
+        if (unten || (dy < 0 && f.p.y + dy <= 0.15)) {
+          f.p.y = unten ? f.p.y - unten.t + 0.15 : 0.15;
+          if (f.v.y < -5) { f.v.y *= -0.35; f.v.x *= 0.7; f.v.z *= 0.7; }
+          else { f.v.y = 0; const r = Math.exp(-3 * dt); f.v.x *= r; f.v.z *= r; if (Math.hypot(f.v.x, f.v.z) < 2.5) { f.zustand = 'liegt'; f.t = 0; f.v = { x: 0, y: 0, z: 0 }; } }
+        } else f.p.y += dy;
+        // an einem Gegner bleibt sie hängen
+        if (f.zustand === 'fliegt') for (const g of gegner) {
+          if (g.leben <= 0 || g.friedlich || f.p.y < g.k.y || f.p.y > g.k.y + g.a.h || Math.hypot(g.k.x - f.p.x, g.k.z - f.p.z) > g.a.r + 0.25) continue;
+          f.zustand = 'haftet'; f.t = 0; f.an = g; f.ab = { x: f.p.x - g.k.x, y: f.p.y - g.k.y, z: f.p.z - g.k.z }; f.v = { x: 0, y: 0, z: 0 }; break;
+        }
+      } else if (f.zustand === 'haftet') {
+        const g = f.an;
+        if (g.leben <= 0) { f.zustand = 'fliegt'; f.t = 0; }
+        else { f.p.x = g.k.x + f.ab.x; f.p.y = g.k.y + f.ab.y; f.p.z = g.k.z + f.ab.z; if (f.t > F.liegt) { this.liste.splice(i, 1); aus.push({ typ: 'aus', f }); } }
       } else if (f.zustand === 'liegt') {
         if (f.t > F.liegt) { this.liste.splice(i, 1); aus.push({ typ: 'aus', f }); }
       } else if (f.zustand === 'rakete') {

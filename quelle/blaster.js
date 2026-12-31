@@ -36,7 +36,15 @@ export class Blaster {
     return n;
   }
 
-  lade(dauer = this.ladezeit) { this.rest = this.dauer = dauer; }
+  lade(dauer = this.ladezeit) { this.rest = this.dauer = dauer; this.versucht = false; }
+  // Perfektes Nachladen: ein Versuch je Nachladen. P: { ab, fenster, bonus }. Daneben kostet nichts
+  imFenster(P) { const t = this.dauer - this.rest - P.ab * this.dauer; return this.laedt && !this.versucht && t >= 0 && t <= P.fenster; }
+  perfekt(P) {
+    if (!this.laedt || this.versucht) return false;
+    const gut = this.imFenster(P); this.versucht = true;
+    if (!gut) return false;
+    this.rest = Math.max(0.02, this.rest - P.bonus); return true;
+  }
   // Abbrechen erlaubt: ab hier sitzt das neue Magazin schon, der Rest ist nur noch Handgriff
   abbrechen() { if (!this.laedt || this.fortschritt < 0.72) return false; this.rest = 0; this.magazin = this.groesse; this.warte = 0; return true; }
   // 0 = lädt nicht, sonst bis 1
