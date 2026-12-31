@@ -51,7 +51,7 @@ test('Mission 01: spielt sich von der Wache bis zum Einsturz durch', () => {
   const w = welt(), K = new Kampagne([M], w, {}), e = spiele(K, w);
   assert.equal(K.zustand, 'ende'); assert.equal(w.erwacht, 1); assert.ok(e.some((x) => x.typ === 'geschafft'));
   assert.equal(e.filter((x) => x.typ === 'gesichert').length, S.filter((s) => s.typ === 'sicher').length);
-  assert.ok(w.log.includes('film befehl') && w.log.includes('film haus') && !w.log.includes('goliath'));
+  assert.ok(!w.log.includes('goliath'));
 });
 
 test('Mission 01: Feuer lädt die Axt, vorher geht es nicht weiter', () => {

@@ -6,7 +6,9 @@ import { figurNetz } from './leute.js';
 import { aegisFigur, LEUCHT } from './aegisfigur.js';
 import { feuerwehr } from './feuerwehr.js';
 import { alsObjekt } from './modelle.js';
-import { auto } from './szenenteile.js';
+import { Form } from './brooklynform.js';
+import { bauStoff } from './brooklynstoff.js';
+import { limousine } from './brooklynplatz.js';
 import { zeichne } from './offenzeichen.js';
 
 const DRINNEN = [[45, 49.5], [50.8, 49.6], [43, 52.5], [50.5, 53.6], [45, 56], [52.4, 57], [41.6, 49.8], [48.8, 56.6]];   // clear of the truck in the left bay and of the columns
@@ -128,7 +130,7 @@ export class Offenbild {
     else if (h.was === 'truemmer') { const o = d.o, y0 = o.position.y; d.t = 0; d.lauf = (q, dt) => { q.t += dt; o.position.y = y0 - weich(klemm(q.t / 0.7)) * 1.4; if (q.t > 0.7) this.weg(d); }; }
     else { const u = d.o; d.t = 0; const alt = d.lauf; d.lauf = (q, dt) => { q.t += dt; q.stand = 1; if (alt) alt(q, dt); if (q.t > 0.6) this.weg(d); }; u.visible = true; }
   }
-  auto(x, z, gier, gruppe, farbe = '#c9453a', taxi = false) { const o = new THREE.Group(); auto({ gruppe: o }, farbe, taxi); this.ort(o, x, z, gier); return this._dazu(o, null, gruppe); }
+  auto(x, z, gier, gruppe, farbe = '#c9453a', taxi = false) { const o = new THREE.Group(); const f = new Form(); limousine(f, farbe, taxi); const m = new THREE.Mesh(f.geometrie(), bauStoff()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; o.add(m); this.ort(o, x, z, gier); return this._dazu(o, null, gruppe); }
   // the sign over a place: small, in the world, only near by
   schild(id, art, wer, x, z, hoch) {
     let s = this.schilder.get(id); if (!s) { const c = document.createElement('canvas'); c.width = c.height = 128; zeichne(c.getContext('2d'), art, 64, 64, 50, { wer }); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, fog: false, toneMapped: false })); s.renderOrder = 8; this.g.add(s); this.schilder.set(id, s); s.userData.y = this.boden(x, z) + hoch; }
