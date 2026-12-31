@@ -122,3 +122,16 @@ test('viele Roboter und große Zeitschritte: alles bleibt endlich und sie stehen
   for (const a of s.gegner) for (const b of s.gegner) if (a !== b && Math.hypot(a.k.x - b.k.x, a.k.z - b.k.z) < (a.a.r + b.a.r) * 0.5) eng++;
   assert.equal(eng, 0, 'Roboter stehen ineinander');
 });
+
+test('Friedlich (ruht): kein Schuss, bis man ihn trifft; dann wehren sich auch die daneben', () => {
+  const s = new Schlacht(new Raum([]), zufall(3));
+  const sp = held(avX(2), stZ(2));
+  const a = s.setze('trooper', avX(2), stZ(2) + 14), b = s.setze('trooper', avX(2) + 3, stZ(2) + 16), fern = s.setze('trooper', avX(2), stZ(2) + 90);
+  for (const g of [a, b, fern]) { g.ruht = true; g.zustand = 'jagt'; }
+  const ruhe = lauf(s, sp, 15);
+  assert.ok(!ruhe.some((x) => x.typ === 'schuss' || x.typ === 'spielerTreffer'), 'greift ohne Anlass an');
+  s.treffe(a, 5, false, false);
+  lauf(s, sp, 0.2);
+  assert.ok(!a.ruht && !b.ruht && a.gereizt, 'bleibt friedlich, obwohl getroffen');
+  assert.ok(fern.ruht, 'der weit entfernte weiß davon nichts');
+});
