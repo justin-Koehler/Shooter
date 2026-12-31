@@ -38,7 +38,7 @@ Der Schweregrad ist nicht der Vorrang in [TASKS](TASKS.md). Ausführliche Berich
 
 ## Chalk (31.12.)
 - Die Figur hat im Spiel rund 58.000 Dreiecke, die Vorgabe in der Doku ist 24.000 bis 32.000.
-- Unter der Spielbeleuchtung wirken Wange, Kiefer und Kopfhörer kantig; die Sparfassung (Stufe kartoffel) zeigt dunkle Flecken auf der Hose.
+- Auf der Stufe kartoffel sind die Kopfhörer kantig und die Hose zeigt dunkle Flecken.
 - Beim Nachladen reicht die linke Hand die neue Dose nur angedeutet, sie hält weiter die Kreide.
 
 ## Lücke in den Tests

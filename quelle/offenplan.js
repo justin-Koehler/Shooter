@@ -117,7 +117,7 @@ export const HELDENORTE = [
   H('funke', [34, 36], 'feuer', 'Small one. Go back to sleep.'), H('funke', [-173.5, 61], 'feuer', 'Who barbecues during an invasion?'),
   H('ballast', [72, -98], 'zug', 'Hold still, old lady. Nearly there.'), H('ballast', [58, -92], 'zug', 'They built these to last. Somebody should.'),
   
-  H('chalk', [-164, 46], 'wand', 'Needs more yellow. Everything needs more yellow.'), H('chalk', [-20, -36], 'wand', 'Do not lean on the sun. It is wet.'),
+  H('chalk', [-162, 52], 'wand', 'Needs more yellow. Everything needs more yellow.'), H('chalk', [-20, -36], 'wand', 'Do not lean on the sun. It is wet.'),
   H('ori', [72, 58], 'kraniche', 'Nine hundred and twelve. Nine hundred and thirteen.'), H('ori', [-166, 52], 'kraniche', 'One for everyone who was here.'),
 ];
 // AEGIS alert (section 9). ab: heat from which the level holds; trupp: who comes; takt: seconds between two squads.
