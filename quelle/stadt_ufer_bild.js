@@ -1,6 +1,7 @@
 // The shore as a picture: paving in worn slabs, a railing that has seen the seven seconds, six parts from sport ground to pier.
 // Numbers and collision: stadt_ufer.js, single things: stadt_ufer_dinge.js, carousel: stadt_ufer_karussell.js.
 import { S, F } from './brooklynform.js';
+import { Bewegt } from './brooklynriss.js';
 import { WAND, GLATT } from './stadtfern.js';
 import { B, U, TK, STEIN, WEISS, GELB, KORALLE, HOLZ, laub, weg, lampe, bank, busch, bueschel, beet, hecke } from './stadt_riverside_bild.js';
 import { tafelNetz, TAFELN, satz, grund, kreis, eck, plakat } from './stadt_ga_tafeln.js';
@@ -117,12 +118,14 @@ function aussicht(f, o) {
   for (const z of [41.4, 46.6]) f.in(D.x1 - 0.6, y, z, PI / 2, () => fernrohr(f)); bank(f, 75.7, 44, y, PI / 2); f.in(D.x1 - 0.32, y, 44, PI / 2, () => { f.quad([-1.3, 1.0, 0.2], [1.3, 1.0, 0.2], [1.3, 1.3, -0.12], [-1.3, 1.3, -0.12].slice(), F('#176064'), S.lack, [0, 1, -0.6]); }); f.in(D.x1 - 0.1, y, 44, -PI / 2, () => { f.k(-1.4, 1.4, 1.12, 1.68, -0.03, 0.02, F('#176064'), S.lack, '', 0.02); o.t(f, 'u_sicht', 0, 1.4, 0.03, 2.6, 0.5); });
   f.in(D.x0 - 0.01, 0, 44, -PI / 2, () => { ['u_vermisst', 'u_buendnis', 'u_versich'].forEach((n, i) => o.t(f, n, -1.1 + i * 1.05, 0.93, 0.03, 0.7, 1.05)); });
 }
-// crystal growth where the wave went through the quay; the crack in the slabs was mended with gold
+// crystal growth where the wave went through the quay; the crack in the slabs was mended with gold.
+// The crystals are a mesh of their own (stage 4): only the story shows them, the calm city does not (Justin, 31.12.)
 function kristall(f, o) {
-  const [x, z] = KRISTALL; for (let i = 0; i < 15; i++) { const a = i * 2.4, r = Math.sqrt(i / 15) * 0.95, h = (2.7 - r * 1.9) * (0.7 + z1_(i) * 0.6), b = 0.09 + z1_(i, 2) * 0.12; f.in(x + Math.cos(a) * r, B - 0.1, z + Math.sin(a) * r, i, () => { const S5 = 5, P = (k, y, q, d) => [Math.cos(k / S5 * 2 * PI) * q + d * y * 0.24 * Math.min(1, r * 1.4), y, Math.sin(k / S5 * 2 * PI) * q]; for (let k = 0; k < S5; k++) { const n = [Math.cos((k + 0.5) / S5 * 2 * PI), 0.2, Math.sin((k + 0.5) / S5 * 2 * PI)], c = F(['#a344ff', '#7a35d8', '#c78aff', '#8a3af0', '#b86aff'][(k + i) % 5]), st = (k + i) % 2 ? S.lack : S.leucht; f.quad(P(k, 0, b, 1), P(k + 1, 0, b, 1), P(k + 1, h * 0.75, b * 0.9, 1), P(k, h * 0.75, b * 0.9, 1), c, st, n); f.dreieck(P(k, h * 0.75, b * 0.9, 1), P(k + 1, h * 0.75, b * 0.9, 1), P(0, h, 0.001, 1), F('#e8c8ff'), S.leucht, n); } }); }
+  const [x, z] = KRISTALL, k4 = new Bewegt(); k4.ab(4, () => k4.mit(f.m, () => { for (let i = 0; i < 15; i++) { const a = i * 2.4, r = Math.sqrt(i / 15) * 0.95, h = (2.7 - r * 1.9) * (0.7 + z1_(i) * 0.6), b = 0.09 + z1_(i, 2) * 0.12; k4.in(x + Math.cos(a) * r, B - 0.1, z + Math.sin(a) * r, i, () => { const S5 = 5, P = (k, y, q, d) => [Math.cos(k / S5 * 2 * PI) * q + d * y * 0.24 * Math.min(1, r * 1.4), y, Math.sin(k / S5 * 2 * PI) * q]; for (let k = 0; k < S5; k++) { const n = [Math.cos((k + 0.5) / S5 * 2 * PI), 0.2, Math.sin((k + 0.5) / S5 * 2 * PI)], c = F(['#a344ff', '#7a35d8', '#c78aff', '#8a3af0', '#b86aff'][(k + i) % 5]), st = (k + i) % 2 ? S.lack : S.leucht; k4.quad(P(k, 0, b, 1), P(k + 1, 0, b, 1), P(k + 1, h * 0.75, b * 0.9, 1), P(k, h * 0.75, b * 0.9, 1), c, st, n); k4.dreieck(P(k, h * 0.75, b * 0.9, 1), P(k + 1, h * 0.75, b * 0.9, 1), P(0, h, 0.001, 1), F('#e8c8ff'), S.leucht, n); } }); } }), [x, B, z]);   // crystals end
   const riss = (L, b, hex) => { for (let i = 0; i + 1 < L.length; i++) { const [a, c] = [L[i], L[i + 1]], l = Math.hypot(c[0] - a[0], c[1] - a[1]), nx = -(c[1] - a[1]) / l, nz = (c[0] - a[0]) / l, p = b * (1 - i / L.length) + 0.01, q = b * (1 - (i + 1) / L.length) + 0.01; f.quad([a[0] + nx * p, B + 0.044, a[1] + nz * p], [c[0] + nx * q, B + 0.044, c[1] + nz * q], [c[0] - nx * q, B + 0.044, c[1] - nz * q], [a[0] - nx * p, B + 0.044, a[1] - nz * p], F(hex), S.leucht, [0, 1, 0]); } };
   for (const [a, n, h] of [[2.5, 9, '#ffcf5a'], [3.3, 8, '#ffcf5a'], [4.2, 9, '#c78aff'], [1.7, 7, '#c78aff']]) { const L = [[x, z]]; for (let i = 1; i < n; i++) { const w = a + (z1_(i, a) - 0.5) * 1.1; L.push([L[i - 1][0] + Math.cos(w) * 0.55, L[i - 1][1] + Math.sin(w) * 0.55]); } riss(L, 0.055, h); }
   an(f, o, 'mess'); an(f, o, 'sperr1', 'sperr'); an(f, o, 'sperr2', 'sperr'); for (let i = 0; i < 7; i++) { const a = i * 1.7, r = 1.3 + z1_(i) * 0.7; f.in(x - Math.abs(Math.cos(a)) * r, B, z + Math.sin(a) * r, i, () => f.k(-0.2, 0.2, 0, 0.14 + z1_(i, 4) * 0.14, -0.14, 0.14, F('#a89a94', 0.8 + z1_(i) * 0.3), S.stein, '', 0.05)); }
+  return k4;
 }
 function familie(f, o) {
   { const [a, b, c, d] = PLATZ.spiel; f.k(a, b, B - 0.05, B + 0.03, c, d, U('#e8b070', B), S.beton, 'u', 0.02); for (const [x, z, r, h] of [[62.4, 94.6, 1.5, '#42b8c8'], [68.6, 88, 1.9, '#ff8fa8'], [64, 87.6, 2.1, '#8fc86a']]) scheibe(f, x, z, r, B + 0.036, U(h, B), S.beton, 20); for (let i = 0; i < 6; i++) { const z = 85 + i * 0.62; f.quad([61, B + 0.045, z + 0.55], [61.6 + (i % 2) * 0.6, B + 0.045, z + 0.55], [61.6 + (i % 2) * 0.6, B + 0.045, z], [61, B + 0.045, z], U(['#ff6f5a', '#fff0d2', '#42e8da'][i % 3], B), S.lack, [0, 1, 0]); } }
@@ -174,18 +177,18 @@ function gruen(f) {
 }
 function nah(f, { schilder } = {}) {
   void schilder; const L = [], o = { t: (q, name, x, y, z, b, h) => L.push({ name, m: q.m.clone(), x, y, z, b, h }) };
-  boden(f); kante(f, S.stein); for (const [W, w] of WEGE) weg(f, W, w, B + 0.014); gelaenderAlle(f); holz(f, S.holz); pierhaus(f, o); sport(f, o); ruhe(f, o); ankunft(f, o); aussicht(f, o); kristall(f, o); haus(f, true); familie(f, o); rondell(f, o); pavillon(f); teich(f); for (const n of ['popcorn', 'watte', 'laden', 'tafel']) an(f, o, n); an(f, o, 'wagen1', 'wagen', 0); an(f, o, 'wagen2', 'wagen', 1); an(f, o, 'radst2', 'raeder'); an(f, o, 'brunnen2', 'brunnen'); sued(f, o);
+  boden(f); kante(f, S.stein); for (const [W, w] of WEGE) weg(f, W, w, B + 0.014); gelaenderAlle(f); holz(f, S.holz); pierhaus(f, o); sport(f, o); ruhe(f, o); ankunft(f, o); aussicht(f, o); const k4 = kristall(f, o); haus(f, true); familie(f, o); rondell(f, o); pavillon(f); teich(f); for (const n of ['popcorn', 'watte', 'laden', 'tafel']) an(f, o, n); an(f, o, 'wagen1', 'wagen', 0); an(f, o, 'wagen2', 'wagen', 1); an(f, o, 'radst2', 'raeder'); an(f, o, 'brunnen2', 'brunnen'); sued(f, o);
   LAMPEN.forEach(([x, z], i) => { lampe(f, x, z, B, 0); if (i % 3 === 1) f.in(x, B, z, PI / 2, () => { o.t(f, i % 2 ? 'u_vermisst' : 'u_schutz', 0, 1.7, 0.1, i % 2 ? 0.36 : 0.6, i % 2 ? 0.54 : 0.4); f.k(-0.31, 0.31, 1.44, 1.98, 0.075, 0.09, F('#d8ccb8'), S.stoff); }); if (i % 2) f.in(x + 0.15, B, z + 0.95, 0, () => eimer(f, i % 4 === 1 ? '#1f6f74' : '#c8433a')); });
   for (const [x, z] of BAENKE) bank(f, x, z, B, PI / 2); for (const [x, z, g] of PIERBAENKE) bank(f, x, z, B, g);
   for (const z of [-64, -36, -2, 36, 70, 94, 118]) f.in(uferX(z) - 0.75, B, z, -PI / 2, () => rettung(f)); for (const z of [-48, 30, 84, 110]) f.in(uferX(z) - 0.36, B, z, -PI / 2, () => { f.k(-0.22, 0.22, 0.42, 0.86, 0.05, 0.07, F('#23262b'), S.lack); o.t(f, 'u_tief', 0, 0.64, 0.075, 0.4, 0.4); });
-  gruen(f); return [tafelNetz(L)];
+  gruen(f); const kn = k4.netz(); kn.name = 'uf_kristall'; return [tafelNetz(L), kn];
 }
 function fern(f) {
   f.zyl(...KAR, B, B + 0.05, 12, 12, 24, F('#d8bc98'), GLATT); f.zyl(PAVILLON[0], PAVILLON[1], 3.5, 5.3, PAVILLON[2] + 0.4, 0.3, 8, F('#4aa898'), GLATT, 'u'); f.zyl(PAVILLON[0], PAVILLON[1], 0, B + 0.5, PAVILLON[2], PAVILLON[2], 8, F('#ad3946'), GLATT);
   for (let i = 0; i + 1 < RAND.length; i++) { const [ax, a] = RAND[i], [bx, b] = RAND[i + 1]; f.quad([UX0, B, b], [bx - PROM, B, b], [ax - PROM, B, a], [UX0, B, a], F('#93a758'), GLATT, [0, 1, 0]); f.quad([bx - PROM, B, b], [bx, B, b], [ax, B, a], [ax - PROM, B, a], F('#e2cdb2'), GLATT, [0, 1, 0]); f.quad([bx - 0.3, B, b], [ax - 0.3, B, a], [ax - 0.3, B + 1, a], [bx - 0.3, B + 1, b], F(TK), GLATT, [1, 0, 0]); }
   kante(f, GLATT); holz(f, GLATT); haus(f, false); for (const [L] of WEGE) for (let i = 0; i + 1 < L.length; i++) { const [a, b] = [L[i], L[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = (b[1] - a[1]) / l * 1.3, v = -(b[0] - a[0]) / l * 1.3; f.quad([a[0] + u, B + 0.03, a[1] + v], [b[0] + u, B + 0.03, b[1] + v], [b[0] - u, B + 0.03, b[1] - v], [a[0] - u, B + 0.03, a[1] - v], F('#d9c09c'), GLATT, [0, 1, 0]); }
   for (const [n, h] of [['sport', '#c8603f'], ['station', '#dcc09e'], ['spiel', '#e8b070']]) { const [a, b, c, d] = PLATZ[n]; f.quad([a, B + 0.04, d], [b, B + 0.04, d], [b, B + 0.04, c], [a, B + 0.04, c], F(h), GLATT, [0, 1, 0]); }
-  f.k(DECK.x0, DECK.x1, 0, DECK.y, DECK.z0, DECK.z1, F('#b8573f'), GLATT, 'u'); { const [x, z] = DINGE_U.wc; f.k(x - 1.6, x + 1.6, 0, 2.8, z - 2.3, z + 2.3, F('#d8c4a4'), GLATT, 'u'); const [kx, kz] = KRISTALL; f.zyl(kx, kz, 0, 2, 0.7, 0.1, 5, F('#a344ff'), GLATT); }
+  f.k(DECK.x0, DECK.x1, 0, DECK.y, DECK.z0, DECK.z1, F('#b8573f'), GLATT, 'u'); { const [x, z] = DINGE_U.wc; f.k(x - 1.6, x + 1.6, 0, 2.8, z - 2.3, z + 2.3, F('#d8c4a4'), GLATT, 'u'); }
   { const [x, z] = HUETTE; f.k(x - 2.1, x + 2.1, B, 2.9, z - 1.6, z + 1.6, F('#3f8f9a'), WAND, 'u'); f.k(x - 2.4, x + 2.4, 2.9, 3.4, z - 1.9, z + 1.9, F(KORALLE), GLATT, 'u'); }
 }
 Object.assign(UFER[0], { nah, fern });

@@ -4,7 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
-- **Aufgeräumte freie Stadt** (Justin, 31.12.): auch mit offenem Himmel stehen ohne Mission keine kaputten Autos, Trümmer, schwebenden Dinge oder Anomalien (samt der sieben Stadtwunder) herum. In Story-Missionen sind sie wieder da.
+- **Aufgeräumte freie Stadt** (Justin, 31.12.): auch mit offenem Himmel stehen ohne Mission keine kaputten Autos, Trümmer, schwebenden Dinge oder Anomalien (samt der sieben Stadtwunder und des Kristallwuchses am Ufer) herum. In Story-Missionen sind sie wieder da.
 - **Chalks Dose ohne Gesicht** (Justin, 31.12.): „entferne den smiley auf der dose“. Der Smiley auf dem Handschuh bleibt.
 - **Ori: erst treffen, dann falten** (Justin, 31.12.): ein Treffer markiert einen Gegner mit goldenen Falten, E faltet alle markierten in Reichweite auf einmal, auch große. Bosse bleiben unfaltbar, Abklingzeit wie vorher.
 - **Chalk heißt Marisol Rivera** (Justin, 31.12.), auch in den englischen Texten im Spiel.
