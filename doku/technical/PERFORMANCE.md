@@ -39,6 +39,20 @@ Vor dem Grafik-Umbau (main b09e56b), `node werkzeuge/grafikpruefung.mjs <ordner>
 
 „Nachher“: Große Netze sind in Felder geteilt (`zerlege`, `quelle/brooklynferne.js`), damit Sichtfeld und Entfernung je Feld wirken, und das Karussell zeichnet nur eine Fassung seiner Pferde. Das kostet im Median 7 bis 19 Zeichenaufrufe je Bild, auf Kartoffel liegen dadurch 51 statt 44 Blicke über den 80 Aufrufen. Weiter über dem Budget sind vor allem Niedrig und Kartoffel: dafür braucht es eigene, gröbere Fassungen der Häuser.
 
+## Schwache Stufen, zweiter Schritt (31.12.2026)
+Gleiche 60 Blicke, gegen main mit der neuen Skyline, Median je Bild. Software-Grafik: die Bildrate ist nicht gemessen.
+
+| Stufe | Dreiecke vorher → nachher (Budget) | Zeichenaufrufe vorher → nachher (Budget) |
+|---|---|---|
+| Hoch | 787.000 → 782.000 (1.000.000) | 238 → 234 (400) |
+| Mittel | 670.000 → 577.000 (600.000) | 204 → 207 (275) |
+| Niedrig | 494.000 → 425.000 (250.000) | 153 → 150 (150) |
+| Kartoffel | 418.000 → 324.000 (100.000) | 151 → 145 (80) |
+
+Was wegfällt, je schwächer die Stufe desto mehr: Kleinteile an den fernen Häusern (`FERN` in `quelle/stadtbild.js`; Wassertürme und Schüsseln bleiben, `halte` in `brooklynferndaecher.js`), dünne Teile in der Ferne (`FEIN`, `BODEN` in `quelle/brooklynferne.js`), ein Teil der Laubsorten, ferne Möwen, auf Kartoffel die kleinen Kronen der fernen Bäume. Geländer in der Nähe bleiben: die Mindesthöhe `BODEN` auf Niedrig und Kartoffel nicht anheben.
+
+Noch offen: Bewohner als Figuren kosten auf Kartoffel an belebten Blicken etwa 60 Zeichenaufrufe (je Körperteil einer), dazu je Häuserfeld einer (`b_bau`). Ohne eine einteilige Fernfigur und grobe Häuser für die Nähe sind 80 Aufrufe und 100.000 Dreiecke nicht erreichbar.
+
 ## Budgets und letzter Stresstest
 Budgets stehen in `quelle/stufen.js`. Die Messwerte stammen aus einem Software-Renderer, aus [leistung-technik.md](../leistung-technik.md) und älter als die große Karte.
 
