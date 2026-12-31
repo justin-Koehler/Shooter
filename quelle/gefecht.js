@@ -18,8 +18,7 @@ import { Goliath } from './goliath.js';
 const NAMEN = ['Battering Ram', 'Blast Furnace', 'Girder', 'Anvil', 'Rolling Mill', 'Pillar', 'Crane Hook', 'Forge Hammer'];
 import { ziele } from './schuss.js';
 import { STOFFE, dicke, spiegeln, stoffVon } from './kollision.js';
-import { imSchlag, kette, BLITZ } from './helden.js';
-import { Bauten, SCHATTEN } from './helden2.js';
+import { imSchlag } from './helden.js';
 import { SPRENG } from './physik.js';
 import { WURF } from './autos.js';
 import { Landungen } from './landung.js';
@@ -47,7 +46,6 @@ export class Gefecht {
     this.extraSpieler = [];    // dazu die Roboter selbst – der Held läuft nicht durch sie hindurch
     this.sp = { x: 0, y: 0, z: 0, h: 1.8, r: 0.36, vx: 0, vz: 0, boden: true };
     this.bosse = []; this.arena = null; this.bossPlan = null; this.bossNr = 0;
-    this.bauten = new Bauten();   // Geschütz, Minen, Eiswände, Köder der Helden
     this.lockt = null;            // Scheinziel eines Helden, das sich selbst bewegt (Oris Fuchs): { x, y, z, h, r, vx, vz, boden, falsch }
     this.blind = null;            // getarnter Held: die Stelle, an der ihn die Roboter zuletzt sahen
     this.zeitF = 1;               // Zeitlupe (Superkraft): Roboter und ihre Schüsse laufen langsamer
@@ -167,7 +165,7 @@ export class Gefecht {
     this.bosse.length = 0; this.arena = null; this.schlacht.trupp.wissen = null;   // nobody remembers where you were before
     this.dinge.leeren(); this.armee.leeren(); this.abild.schritt(this.armee);
     this.bild.leeren();
-    this.bauten.leeren(); this.blind = this.lockt = null; this.zeitF = 1;
+    this.blind = this.lockt = null; this.zeitF = 1;
     this.landungen.leeren(); this.lbild.leeren(); this._schiffWeg.length = 0;
     if (this.physik) { this.physik.leeren('teile'); this.pbild.leeren(); }
   }
@@ -195,7 +193,6 @@ export class Gefecht {
     E.length = 0; S.length = 0;
     for (const k of this.fuhrpark.kaesten) { E.push(k); S.push(k); }
     for (const k of this.dinge.kaesten) { E.push(k); S.push(k); }
-    for (const k of this.bauten.kaesten) { E.push(k); S.push(k); }
     if (this.mobil) for (const k of this.mobil) { E.push(k); S.push(k); }   // Infinity: the train that can be ridden
     for (const k of this.heldKaesten) { E.push(k); S.push(k); }
     // cover the Breaker may tear down (only gathered while a Breaker is on the field)
@@ -426,38 +423,6 @@ export class Gefecht {
     return aus;
   }
 
-  // Das Trugbild der getarnten Schatten platzt und reißt Roboter in der Nähe mit
-  koederPlatzt(e) {
-    const k = this.spieler.k, w = Math.hypot(e.x - k.x, e.z - k.z);
-    e.getroffen = this.wucht(e.x, e.y + 1, e.z, SCHATTEN.koeder.radius, SCHATTEN.koeder.schaden, 8, 2);
-    this.schuss.funkenWurf(_p.set(e.x, e.y + 1, e.z), OBEN, 40, [0.45, 1.0, 0.7], 9);
-    this.klang.explosion(w, 1.1);
-    return e.getroffen;
-  }
-
-  // Kettenblitz (Volta): das Ziel unter dem Fadenkreuz (großzügig gesucht), dann Sprünge zu Nachbarn.
-  // Liefert { ziele: [g …], punkt } – punkt ist das Ende, wenn kein Roboter getroffen wurde.
-  blitz(o, d, schaden) {
-    const S = this.schlacht;
-    const z = ziele(this.raum, o, d, BLITZ.reichweite, this.extra);
-    let erst = null, kern = false;
-    const t = S.strahl(o.x, o.y, o.z, d.x, d.y, d.z, z.t);
-    if (t) { erst = t.g; kern = t.kern; }
-    else {
-      const h = S.imKegel(o.x, o.y, o.z, d.x, d.y, d.z, this.handy ? 0.16 : 0.11, BLITZ.reichweite);
-      if (h && this.raum.sicht(o.x, o.y, o.z, o.x + h.dx * h.t, o.y + h.dy * h.t, o.z + h.dz * h.t, this.extra)) erst = h.g;
-    }
-    if (!erst) {
-      const lose = this.physik && this.physik.strahl(o.x, o.y, o.z, d.x, d.y, d.z, z.t);
-      if (lose) { this.physik.treffe(lose.k, schaden, d.x, d.y, d.z, lose.x, lose.y, lose.z, 0.6); return { ziele: [], punkt: new THREE.Vector3(lose.x, lose.y, lose.z), ding: false }; }
-      if (z.kasten && z.kasten.ding) this.dinge.treffe(z.kasten.ding, schaden);
-      return { ziele: [], punkt: z.punkt, ding: !!(z.kasten && z.kasten.ding) };
-    }
-    const L = kette(S.gegner, erst), f = [1, ...BLITZ.kette];
-    L.forEach((g, i) => { S.treffe(g, schaden * f[i], false, i === 0 && kern, 0.5, null); g.kopfZuletzt = i === 0 && kern; });
-    return { ziele: L, punkt: null, kern };
-  }
-
   // Liefert, was das Spiel wissen muss: { typ: 'treffer', schaden, x, z } (Held getroffen), { typ: 'tot', g, kopf },
   // { typ: 'gesammelt', ding }, { typ: 'zerstoert', ding }, { typ: 'beben', stark }.
   schritt(dt) {
@@ -469,10 +434,9 @@ export class Gefecht {
     const weit = (x, z) => Math.hypot(x - k.x, z - k.z);
     if (this.fern) this._fern(dt, aus, weit);
     else if (!this.held.tot || (S.partner && !S.partner.tot)) {   // co-op: the robots go on while the partner lives
-      const zt = dt * this.zeitF, B2 = this.bauten;
+      const zt = dt * this.zeitF;
       if (this.armee.zahl) for (const m of this.armee.schritt(zt, sp, ARMEE.echt - S.gegner.length)) this._herauf(m);
-      const alle = S.schritt(zt, sp, this.extra, B2.koeder || this.lockt || this.blind ? { koeder: B2.koeder || this.lockt, blind: this.blind } : null);
-      this._bauten(dt, aus, weit);
+      const alle = S.schritt(zt, sp, this.extra, this.lockt || this.blind ? { koeder: this.lockt, blind: this.blind } : null);
       for (const b of this.bosse) for (const e of b.schritt(zt, sp)) {
         if (e.typ === 'erwacht') { K.bruellen(weit(e.g.k.x, e.g.k.z)); aus.push({ typ: 'bossErwacht', boss: b }, { typ: 'beben', stark: 1.2 }); }
         else if (e.typ === 'phase') { K.bruellen(weit(e.g.k.x, e.g.k.z), true); aus.push({ typ: 'bossPhase', boss: b }, { typ: 'beben', stark: 1.6 }); }
@@ -579,17 +543,6 @@ export class Gefecht {
     return aus;
   }
 
-  // Bauten der Helden: Geschütz feuert, Minen zünden, Eiswände schmelzen, der Köder platzt
-  _bauten(dt, aus, weit) {
-    const S = this.schlacht, B = this.bild, K = this.klang;
-    for (const e of this.bauten.schritt(dt, S.gegner, (ax, ay, az, bx, by, bz) => this.raum.sicht(ax, ay, az, bx, by, bz, this.fuhrpark.kaesten))) {
-      if (e.typ === 'gSchuss') { S.treffe(e.g, e.schaden, false, false, 0.5); e.tot = e.g.leben <= 0; }
-      else if (e.typ === 'koederBumm') this.koederPlatzt(e);
-      else if (e.typ === 'mineBumm') { e.getroffen = this.wucht(e.x, e.y + 0.6, e.z, e.radius, e.schaden, 9, 2); B.explosion(e.x, e.y + 0.6, e.z, 1.3); K.explosion(weit(e.x, e.z), 1.5); aus.push({ typ: 'beben', stark: Math.max(0, 1 - weit(e.x, e.z) / 22) }); }
-      aus.push(e);
-    }
-  }
-
   // a robot hit the player (here, or on the co-op guest: the host sends it)
   _aua(e, aus, k) {
     if (this.held.tot) return;
@@ -665,7 +618,7 @@ export class Gefecht {
     const S = this.schlacht, B = this.bild, K = this.klang, jetzt = performance.now() / 1000;
     this.fernSchiffe = this.spiegel.schritt(S, jetzt, dt);
     S.e = []; S.fliegen(dt * this.zeitF, this.online && !this.held.tot ? [this.sp] : [], this.extra);
-    if (this.online) { if (S.felder) S.felder = S.felder.filter((f) => (f.t -= dt) > 0); S.zonen = S.zonen.filter((z) => (z.t -= dt) > 0); this._bauten(dt, aus, weit); }
+    if (this.online) { if (S.felder) S.felder = S.felder.filter((f) => (f.t -= dt) > 0); S.zonen = S.zonen.filter((z) => (z.t -= dt) > 0); }
     // robots the guest itself brought down: gone at once (the host will agree)
     for (let i = S.gegner.length - 1; i >= 0; i--) {
       const g = S.gegner[i];

@@ -17,7 +17,7 @@ export class Skala {
 }
 
 export class SchwierigSpiel {
-  // d: { fest: a level given by the address (tests), merk, gefecht, held, spieler, blaster, lauf, hinweis(text, s), T: { FUNKE, ORI, CHALK, DOODLE, PATCH, BALLAST, BUTTON, VOLTA } }
+  // d: { fest: a level given by the address (tests), merk, gefecht, held, spieler, blaster, lauf, hinweis(text, s), T: { FUNKE, ORI, CHALK, DOODLE, PATCH, BALLAST, BUTTON } }
   constructor(d) {
     this.d = d; this.id = gueltig(d.fest || d.merk.hol('schwer')); this.eigen = liesEigen(d.merk.hol('schwerEigen'));
     this.direktor = new Schwierigkeitsdirektor(parseFloat(d.merk.hol('schwerDirektor') || 'NaN')); this.lohn = liesLohn(d.merk.hol('lohn'));
