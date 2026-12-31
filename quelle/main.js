@@ -1543,9 +1543,9 @@ async function start() {
       if (neu !== waffe) { waffe = neu; if (waffe === 'axt' && brenner.stufen >= AXT.glut.ab && !brenner.weiss) { axtGlut = Math.max(axtGlut, brenner.stufen / FUNKE.ueberhitzen.stufen); brenner.stufen = 0; anzeige.hinweis('The heat runs into the blade', 1.2); funkeKlang.glutInKlinge(); } if (waffe === 'axt') axt.ziehe(); klang.schwung(false); anzeige.hinweis(waffe === 'axt' ? 'Fire axe – left click strike, right click sweep, flick the mouse to guard' : 'Rifle', 1.4); }
     } else waffe = 'gewehr';
     const mitAxt = istFunke && waffe === 'axt' && lauf.waffen !== 'keine';
-    const ohneWaffe = lauf.waffen === 'keine';   // prologue: Jonas starts with empty hands
+    const ohneWaffe = istFunke && lauf.waffen === 'keine';   // prologue: Jonas starts with empty hands (only he: Chalk keeps her can)
     $('hud').classList.toggle('axt', mitAxt && !imMenue);
-    $('hud').classList.toggle('leer', lauf.waffen === 'keine');
+    $('hud').classList.toggle('leer', ohneWaffe);
     if (ohneWaffe) { schuss.axtStellung(false); schuss.gelenk.visible = false; }
     if (istFunke && !mitAxt && darf && eingabe.einmal.has('nachladen') && blaster.perfekt(FUNKE.gewehr.perfekt)) { eingabe.war('nachladen'); gefuehl.ton('zelle', 6); }
     if (istFunke && !mitAxt && lauf.waffen === 'alle' && darf && eingabe.einmal.has('nachladen') && funkeAblassen()) eingabe.war('nachladen');

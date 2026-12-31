@@ -14,7 +14,8 @@ const HOCH = 0.114, WEG = 0.0032, glatt = (sek) => ein((sek - 1.2) / 0.06) * ein
 export class ChalkEgo {
   constructor(arten, kosten, farben) {
     this.kram = new DosenKram(arten, kosten, farben); this.regung = new Regung(); this.rubbel = new Rubbel(); this.art = 'hoch'; this.sehen = 9; this.vy = 0; this.hin = 0; this.gummi = radiergummi(); this.wechsel = 0; this.wurf = 0.35; this.stoss = [0, 0]; this.werte = { ulti: 0, bereit: false, gummi: 1, farbe: 100, ruhig: false, auftritt: -1 };
-    this.g = new THREE.Group(); this.g.rotation.y = Math.PI; this.links = new THREE.Group(); this.links.rotation.y = Math.PI; this.muendung = new THREE.Vector3(0, 0.1, 0.1);
+    this.g = new THREE.Group(); this.g.rotation.y = Math.PI; this.g.scale.setScalar(1.07);   // Justin, 31.12.: Dose und Hand etwas größer
+    this.links = new THREE.Group(); this.links.rotation.y = Math.PI; this.muendung = new THREE.Vector3(0, 0.1, 0.1);
     this.kipp = [0, 0]; this.tempo = [0, 0]; this.fertig = false; this.g.visible = false; this.halt = new THREE.Group(); this.g.add(this.halt); this.dose = new THREE.Group(); this.halt.add(this.dose); this.druck = 0; this.lage = [0.012, 0, 0, 0, 0.24];   // Justin, 31.12.: etwas weiter rechts, rund 10 Grad mehr Neigung
     this.druckZeit = 0; this.war = false; this.tropfen = 9;
     const U = this.U = { hoehe: { value: 1 }, kipp: { value: new THREE.Vector2() }, zeit: { value: 0 } };
@@ -33,7 +34,10 @@ export class ChalkEgo {
   setze(teile) {
     for (const o of Object.values(teile)) o.traverse((m) => { if (!m.isMesh) return; const M = m.material; M.side = THREE.FrontSide; M.aoMap = M.metalnessMap; M.aoMapIntensity = 0.8; M.metalness = 0.85; M.defines = { ...M.defines, COMIC_FIGUR: 1 }; for (const t of [M.map, M.normalMap]) if (t) t.anisotropy = 4; });
     const { dose, knopf, stand, duese } = teile; this.hand = teile.arm_r; this.g.add(teile.arm_r);
-    this.tropfenM = new THREE.Mesh(new THREE.SphereGeometry(0.0035, 8, 6), new THREE.MeshBasicMaterial({ color: '#d9447f', toneMapped: false })); this.tropfenM.visible = false; this.g.add(this.tropfenM); this.dose.add(dose, knopf, stand);
+    this.tropfenM = new THREE.Mesh(new THREE.SphereGeometry(0.0035, 8, 6), new THREE.MeshBasicMaterial({ color: '#d9447f', toneMapped: false })); this.tropfenM.visible = false; this.g.add(this.tropfenM);
+    // der kleine Smiley, den sie selten auf den Handschuh malt (Ort und Richtung des Handrückens aus chalk_ego.py)
+    { const c = document.createElement('canvas'); c.width = c.height = 128; this.smileyX = c.getContext('2d'); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = this.smiley = new THREE.Mesh(new THREE.PlaneGeometry(0.028, 0.028), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
+      const n = new THREE.Vector3(-0.15, 0.2, -1).normalize(); m.position.set(-0.101, 0.023, 0.060).addScaledVector(n, 0.016); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n); m.visible = false; m.renderOrder = 4; this.g.add(m); this.smileyStand = -1; } this.dose.add(dose, knopf, stand);
     this.knopf = knopf; this.ruhe = knopf.position.clone(); this.hoch = new THREE.Vector3(0, 1, 0).applyQuaternion(knopf.quaternion); this.muendung.copy(duese.position); this.saeule = stand; stand.scale.y = 1; stand.traverse((m) => { if (m.isMesh) m.material = this.farbe; });
     // Glas, Skizzen, Krone und Radiergummi stehen auf der Dose; ein zweiter Radiergummi liegt in der linken Hand über der Kreide
     this.kram.o.position.copy(dose.position); this.kram.o.quaternion.copy(dose.quaternion); this.halt.add(this.kram.o); { const h = new THREE.Group(); h.position.copy(dose.position); h.quaternion.copy(dose.quaternion); h.add(this.kram.haken); this.g.add(h); } this.mitte = new THREE.Vector3(0, 0.08, 0).applyQuaternion(dose.quaternion).add(dose.position); this.links.add(this.rubbel.o); this.gummi.scale.setScalar(1.35); this.gummi.position.set(0, 0.014, 0.004); this.gummi.visible = false; this.links.add(this.gummi);
@@ -41,11 +45,21 @@ export class ChalkEgo {
     const v = this.vorlage = new THREE.Group(); for (const o of [dose, knopf]) { const m = o.clone(); m.position.set(0, 0, 0); m.quaternion.identity(); v.add(m); } v.add(glasMantel());
      this.links.add(teile.arm_l); this.g.traverse((o) => { o.frustumCulled = false; }); this.links.traverse((o) => { o.frustumCulled = false; }); this.g.visible = this.fertig = true;
   }
+  // q 0..1: Kreis, zwei Augen, Mund, Strich für Strich
+  maleSmiley(q) {
+    this.smiley.visible = true; const stand = Math.round(q * 40); if (stand === this.smileyStand) return; this.smileyStand = stand;
+    const x = this.smileyX, k = stand / 40; x.clearRect(0, 0, 128, 128); x.strokeStyle = x.fillStyle = '#fffaf0'; x.lineWidth = 11; x.lineCap = 'round';
+    x.beginPath(); x.arc(64, 64, 52, -1.6, -1.6 + 6.3 * klemm(k / 0.5)); x.stroke();
+    for (const [i, cx] of [[0, 46], [1, 82]]) if (k > 0.55 + i * 0.1) { x.beginPath(); x.arc(cx, 48, 8, 0, 7); x.fill(); }
+    if (k > 0.75) { x.beginPath(); x.arc(64, 68, 28, 0.4, 0.4 + 2.35 * klemm((k - 0.75) / 0.25)); x.stroke(); }
+    this.smiley.material.map.needsUpdate = true;
+  }
   // voll: Farbvorrat 0..1, so hoch steht die Farbe in der Dose; kam/nah: Lage der Kamera und der Hände
   // sprueht: der Zeigefinger drückt den Sprühkopf. wechsel (0..1, bis wurf ist die alte Dose weg), art: hoch | leer | beine; hin: Richtung beim Rubbeln
   schritt(dt, voll, kam, nah, kick, sprueht = false, rubbelt = false) {
     const w = this.werte, R = this.regung.schritt(dt, { tempo: w.tempo, rennt: w.rennt, boden: w.boden, vy: w.vy, still: !sprueht && !rubbelt && !this.wechsel && w.ruhig && !(w.auftritt >= 0) });
     if (R && this.regung.neu === 'ansehen') this.sehen = 0;
+    if (this.smiley) { if (R.malt > 0) this.maleSmiley(R.malt); else if (!this.regung.ruhe) this.smiley.visible = false; }   // er bleibt, bis sie sich wieder rührt
     this.druck += ((sprueht ? 1 : R.tipp) - this.druck) * Math.min(1, dt * 26); if (this.fertig) { this.knopf.position.copy(this.ruhe).addScaledVector(this.hoch, -WEG * this.druck); this.hand.traverse((m) => { if (m.morphTargetInfluences) m.morphTargetInfluences[0] = this.druck; }); }
     // beim Loslassen bleibt ein Tropfen an der Düse hängen, wächst und fällt
     this.druckZeit = sprueht ? this.druckZeit + dt : 0; if (this.war && !sprueht) this.tropfen = 0; this.war = sprueht; this.tropfen += dt;
