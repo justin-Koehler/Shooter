@@ -7,7 +7,7 @@ Von Justin freigegeben (20:59: „mach auch die story elemente dazu“). Kurzfas
 | Funke | Jonas Keller, 32, aus Hamburg, Feuerwehrmann Station 9; verlor in den sieben Sekunden das Mädchen Mia, behielt ihr Armband | STATION 9 NEEDS YOU, THANK YOU STATION 9, Keller Special |
 | Ballast | Elias Bennett, 49, Lokführer der Linie 9 (Brooklyn Transit), Mias Vater, Anzug nach ihrer Zeichnung | HAVE YOU SEEN MIA?, MIA + DAD |
 | Ori | Ren Akiyama, 25, aus Kyoto, Buchbinderei Paper Moon in The Heights; Schwester Hana, 999 Kraniche, Kranich Sen | PAPER MOON, AKIYAMA PAPERWORKS |
-| Chalk | Mateo Rivera, 24, Doodle erwacht | CROWN: THE CITY IS YOUR CANVAS |
+| Chalk | Marisol Rivera, 24, Doodle erwacht | CROWN: THE CITY IS YOUR CANVAS |
 | Patch | P-4TCH, HELIOS-Haushaltsroboter, vom Schrottplatz; Buddy und Medi | SMALL ROBOT. BIG HELP., PRODUCT RECALL |
 | Wick | Gedenkkerze aus St. Gabriel's, für Mia angezündet | EVERGLOW CANDLES, KEEP THE LIGHT ALIVE |
 | Button | Mias Teddy (Mr. Button), trägt ihre Erinnerung | LITTLE GIANT TOYS |

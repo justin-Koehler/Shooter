@@ -15,6 +15,7 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 31.12.: Freie Stadt mit offenem Himmel aufgeräumt (Justin; `claude/project-thread-epc0wt`; `W.ruhig` in `quelle/brooklyn.js`, gesetzt in `main.js`): keine Wracks, Trümmer oder Anomalien ohne laufende Mission: fertig. Offen: Kristallwuchs am Ufer steht noch (Frage an Justin).
 31.12.: Fahndungsdrohne (Justin abgenommen; `claude/project-thread-tmonbb`; `quelle/drohne.js`, `modelle/drohne.glb`): Modell im Spiel, ersetzt den Klotz der Fahndung. Offen: abschießbar machen und rot beim Angriff (Fahndungs-Thread), geparkte Drohnen am Revier.
 31.12.: 9th Precinct, das Polizeirevier an Fulton / Water Street (Justin; `claude/project-thread-r3uf4m`; `quelle/stadt_revier*.js`): Haus, Hof, Dach und die Übernahme durch AEGIS stehen. Offen: Fahndung (eigener Thread, Startpunkte in `REVIER`), Mission „Freund und Helfer“, Bürger betreten bzw. meiden das Haus.
+31.12.: 9th Precinct ausgebaut (Ladestationen, geparkte Drohnen, Carrier auf dem Dach; `claude/project-thread-r3uf4m`). Offen: Ankunft der Verstärkung beim Fahndungs-Thread.
 31.12.: Stadt vor dem Riss friedlich (Justin; `claude/project-thread-wln8k2`; `quelle/brooklynriss.js`, `brooklynkulisse.js`, `friede` in `offenspiel.js`, `ruht` in `gegner.js`): fertig. Offen: Spielprobe von Hand; ob auch Zerstörung die Roboter reizt (Fahndung).
 
 31.12.: Kartenrand (Justin; `claude/project-thread-0gn22f`; `quelle/stadt_rand.js`, Randklemme in `kollision.js`, `mitfahrt.js`): Bauzaun und Baustellen an allen offenen Stellen, über die kein Held kommt: fertig. Offen: Spielprobe von Hand. Phase 3 (Umland) baut hinter dem Zaun weiter.
@@ -169,6 +170,7 @@ Die Reihenfolge ist unser Vorschlag.
 | P0 | Chalk: Ball härter mit Schubsen, Hand hält und wirft den Stern (Justin, 31.12.); Radierer nur saubere Löcher (ersetzt durch die Zeile darunter) | in Prüfung |
 | P0 | Chalk: Radierer geht überall bis zur anderen Seite, bei höherem Ausgang hinauf (Justin, 31.12.); Dateien `quelle/chalkloch.js`, `chalklochbild.js`, `kollision.js` | fertig (PR 168) |
 | P0 | Chalk: Graffitis dezenter, T-Menü mit freischaltbaren Motiven, erstes eine Krone (Justin, 31.12.); Dateien `quelle/chalkmotive.js`, `chalkfarbe.js` | gebaut, Justins Urteil offen |
+| P0 | Chalk: Gesichtsform, Wechsel zu ihr (Kamera, Hände), Dose, Farbe an Wänden, Smiley (Justin, 31.12.) | gebaut, Justins Urteil offen |
 | P0 | Funke umbauen (Justin, 17:18) | Prüfung offen |
 | P0 | Funke: restliche Fähigkeiten und neuer Breach (Justin, 31.12.): Backblast, Abpraller, Nachladen, Flasche, Flamme | Prüfung offen (Spielgefühl, echter Rechner) |
 | P1 | Patch: Kuppel weg, Geschütz und Medi je eine Taste, haftet und läuft überall (Justin, 16:55) | gebaut, bei der QA |
@@ -177,6 +179,7 @@ Die Reihenfolge ist unser Vorschlag.
 | P0 | Ori-Kopf im gemalten Stil (Justin, 31.12.); Datei `werkzeuge/blender/ori_stil.py`, Branch `claude/project-thread-glqb60` | Entwurf bei Justin, nicht im Spiel |
 | P1 | Oris Ich-Sicht: Anzeige an der Kleidung, Magazin im Ärmel, Handhaltung, Sen ([Justin, 31.12.](../doku/vorgaben/ori-ich-sicht.md)); Dateien `quelle/orianzeige.js`, `orihand.js`, `orisen.js`, `werkzeuge/blender/held_ori_hand.py` | fertig, Justins Urteil offen |
 | P1 | Ori: Ultimate lädt langsamer, Falten der Gegner dauert länger (Justin, 31.12.); `quelle/ori.js` | fertig, Justins Urteil offen |
+| P2 | Oris loses Papier in der Stadt: liegt am Weg, wird im Vorbeilaufen zu Kranichen (Justin, 31.12.); `quelle/resonanzspiel.js`, `resonanz.js` | fertig, Justins Urteil offen |
 | 2 | Stadt-Interaktionen von Ori und Chalk nach main (`claude/project-thread-7iuucc`) | bereit |
 | 3 | Funkes Waffenhaltung nach Lage (P0 von Justin) | bereit |
 | 4 | Prototyp Weltinteraktion mit Ballast und Funke, erster Auftrag [PAN-017](backlog/PAN-017-ballast-fahrzeugschild.md) | bereit |

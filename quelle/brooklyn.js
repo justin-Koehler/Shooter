@@ -83,7 +83,7 @@ function grund() {
 }
 
 // painted contact shadows: a soft dark-violet skirt round everything that stands on the ground, taken from the collision boxes
-export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge = null, leute = null } = {}) {
+export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge = null, leute = null, legion = null } = {}) {
   const ferne = new Ferne(), P = planeBrooklyn(), welt = new THREE.Group(), zellen = new Map(), schilder = [], bilder = [], glas = new Form(), gruen = new Laub(), ls = laubStoff(laubBild()); welt.name = 'brooklyn'; scene.add(welt);
   const zelle = (x, z) => { const k = Math.floor(x / ZELLE) + ',' + Math.floor(z / ZELLE); let f = zellen.get(k); if (!f) zellen.set(k, f = new Form()); return f; };
   for (const h of HAEUSER) {
@@ -103,7 +103,7 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
     ...(stadt ? stadt.plan.dinge.filter((d) => d.art.startsWith('auto')).map((d) => ({ x: d.x, z: d.z, a: d.a, ...wagenFuer(viertelBei(d.x, d.z), d.x, d.z) })) : []),
     ...(stadt ? [false, true].flatMap((revier) => REVIER_WAGEN.map(([x, z, a]) => ({ typ: revier ? 'aegis' : 'polizei', x, z, a, revier }))) : [])]);
   // the 9th Precinct goes with the rift: police before it, AEGIS after (?revier=polizei|aegis holds one of the two for a look)
-  const revier = stadt ? richteRevierEin(welt, park, leute) : null, haelt = typeof location !== 'undefined' && new URLSearchParams(location.search).get('revier');
+  const revier = stadt ? richteRevierEin(welt, park, { leute, legion }) : null, haelt = typeof location !== 'undefined' && new URLSearchParams(location.search).get('revier');
   if (haelt) revier?.(haelt === 'aegis');
   welt.add(bewegt.netz(), dunst.netz());
   const ufer = kulisse(KARTE.gross); baueBodenfeld(P.kaesten); welt.add(grund(), kontakt(P.kaesten), schilderNetz(schilder), bilderNetz(bilder), ufer, ...(KARTE.gross ? [] : ferndaecher().map((m) => ferne.nimm(m))));
