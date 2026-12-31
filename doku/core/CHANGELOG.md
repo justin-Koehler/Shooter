@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Handgruß und Mrs. Alvarez** (Justin, 31.12.): geht Jonas an einem Kollegen vorbei, hebt er kurz die Hand und der Kollege erwidert den Gruß; die Nachbarin am Weg ist jetzt sichtbar alt (grauer Bob, gebeugt, Gehstock).
 - **Rettung am Auto: Greifen und Stützen** (Justin, 31.12.): Jonas' Hände greifen unter den Rahmen, die rechte klopft zweimal, beide ziehen den Fahrer heraus und halten ihn; Daniel legt den Arm über Jonas' Schulter, der Kopf hängt, ein Bein trägt kaum.
 - **Second Alarm** (Justin, 31.12.): am Funkposten vor Feuerwache 9 als Freiwillige melden; Küchenbrand, brennendes Auto, eingestürzte Halle, vermisster Bewohner; Lohn 120–350 ₵ und Sterne.
 - **Hunde und Ratten** (Justin, 31.12.): Bewohner gehen mit Hund an der Leine; der Hund schnüffelt, setzt sich, wedelt, wenn man nahe kommt, und wartet vor der Ladentür. Ratten huschen an Mülltonnen und am U-Bahn-Abgang und verschwinden vor Held, Schüssen und Explosionen. Zwei gemalte Hunde, eine Ratte.

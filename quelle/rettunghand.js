@@ -35,6 +35,10 @@ export function handPose(szene, s, t, nah) {
   return null;
 }
 
+// Jonas lifts his open left hand as he passes a colleague (erste_wache.js); t: seconds since then
+export const GRUSS_DAUER = 1.1;
+export const grussPose = (t) => (t >= 0 && t < GRUSS_DAUER ? { l: [-0.36, -0.14 + Math.sin(Math.min(1, t / 0.5) * Math.PI) * 0.04, -0.74, 1.25, 0.1, -0.15 + Math.sin(t * 9) * 0.12], r: null } : null);
+
 // hand_r is modelled round the pistol grip at the origin, hand_l under the handguard: these points become the glove's middle
 const MITTE = { r: [0, 0, 0], l: [0.18, 0, 0.05] };
 
@@ -57,8 +61,9 @@ export class Rettungshaende {
     if (pose) this.letzte = pose;
     const tief = (1 - weich(this.da)) * 0.35, q = neu ? 1 : Math.min(1, 14 * dt);
     for (const s of ['l', 'r']) {
-      const g = this.h[s], [x, y, z, rx, ry, rz] = this.letzte[s]; g.visible = this.da > 0;
-      g.userData.y = neu ? y : g.userData.y + (y - g.userData.y) * q;
+      const g = this.h[s], p = this.letzte[s]; g.visible = !!p && this.da > 0; if (!p) continue;
+      const [x, y, z, rx, ry, rz] = p;
+      g.userData.y = neu || g.userData.y === undefined ? y : g.userData.y + (y - g.userData.y) * q;
       g.position.set(neu ? x : g.position.x + (x - g.position.x) * q, g.userData.y - tief, neu ? z : g.position.z + (z - g.position.z) * q);
       g.rotation.set(rx, ry, rz);
     }
