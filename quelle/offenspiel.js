@@ -19,6 +19,7 @@ import { OFFEN_MISSIONEN } from './offenmissionen.js';
 import { ERSTE_FIRST } from './erste_first.js';
 import { ERSTE_SEKUNDEN } from './erste_sekunden.js';
 import { RISSSEQUENZ } from './risssequenz.js';
+import { RETTUNGSTEIL } from './rettung.js';
 import { weich, Offenbild, SCHILD_WEIT } from './offenbild.js';
 import { Offenkarte } from './offenkarte.js';
 import { Heldenwechsel } from './heldenwechsel.js';
@@ -35,7 +36,7 @@ import { Intro } from './intro.js';
 import { Introbild } from './introbild.js';
 import { viertelBei, hoeheBei, VIERTEL } from './stadtplan.js';
 
-const TEILE = [ERSTE_FIRST, ERSTE_SEKUNDEN, RISSSEQUENZ];   // the parts of the first 20 minutes: their events and their own step
+const TEILE = [ERSTE_FIRST, ERSTE_SEKUNDEN, RISSSEQUENZ, RETTUNGSTEIL];   // the parts of the first 20 minutes: their events and their own step
 const MEDAILLEN = ['bronze', 'silver', 'gold'];
 const SPEICHER = 'offen', weg = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), eins = (L) => L[Math.floor(Math.random() * L.length)];
 export const ZEITEN_OFFEN = [['gold', 'Golden hour'], ['tag', 'Midday'], ['abend', 'Dusk'], ['nacht', 'Night']];
@@ -166,6 +167,11 @@ export class Offenspiel {
     const teil = TEILE.find((t) => Object.hasOwn(t.ereignisse, e.was)); if (!teil) return false; teil.ereignisse[e.was](this, e, still); return true;
   }
 
+  // 'szene' steps (kampagne.js) and axe blows (main.js) go to the parts
+  szeneAn(d, s) { for (const t of TEILE) t.szeneAn?.(this, d, s); }
+  szene(d, s, dt) { return TEILE.every((t) => t.szene?.(this, d, s, dt) !== false); }
+  hieb(k, gier, schwer) { for (const t of TEILE) t.hieb?.(this, k, gier, schwer); }
+
   // ---------- pages ----------
   _halt(an) { const d = this.d; d.lauf.pause = an; d.eingabe.aktiv = !an; d.eingabe.feuer = false; d.eingabe.einmal.clear(); if (an) { d.eingabe.freigeben(); d.leise(); } else d.eingabe.sperren(); }
   schliesse() { this.karte.zu(); this._halt(false); }
@@ -250,6 +256,7 @@ export class Offenspiel {
     if (this._sperre()) for (const h of this.griffe.liste) h.sperre = h.gruppe === 'einsatz'; else for (const h of this.griffe.liste) h.sperre = false;
     const r = this.griffe.schritt(dt, ort, haelt && Math.abs(k.vy || 0) < 9); for (const h of this.griffe.liste) this.bild.stand(h);
     if (r.h) { nimm(); this.karte.tafel(null); this.karte.griff(r.fertig ? null : r.h.knopf, r.h.stand); if (haelt && !r.fertig) this._wirkt(r.h, dt); if (r.fertig) this._getan(r.fertig); return; }
+    if (TEILE.some((t) => t.vor?.(this, dt, druck, haelt))) { nimm(); this.karte.tafel(null); return; }
     // 2. leaving a mission from far outside
     if (d.lauf.art === 'kampagne') { this.karte.tafel(null); if (this.fern) { this.karte.griff('Leave the mission', this.fUhr / 1.4); this.fUhr = haelt ? this.fUhr + dt : 0; nimm(); if (this.fUhr > 1.4) { this.fUhr = 0; this.fern = false; this.abbrechen(); } } else this.karte.griff(null); return; }
     if (d.lauf.art !== 'offen' || this.rennen) { this.karte.griff(null); this.karte.tafel(null); return; }
