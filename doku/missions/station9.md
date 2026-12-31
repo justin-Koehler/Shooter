@@ -29,6 +29,7 @@ Regeln: `quelle/stadt_erwacht.js` (was bei welchem Stand zu sehen ist), Bild und
 Nicht gebaut: Reparatur der Hochbahn (im Spiel ist sie nicht beschädigt), ein Hund auf dem Gehweg.
 
 ## Abweichungen und Platzhalter
+- Verfolgung (Mission 2): Chalk nimmt Noras Hintertür, den Hof (`quelle/stadt_hof.js`, drei Wege) und den Durchgang zur Grand Avenue.
 - Figuren außer Funke, Ruiz und Feuerwehr sind vorhandene Bewohnermodelle; Chalk hat noch die heutige Figur (die neue kommt aus eigenem Thread).
 - Frau Aydins Wohnung (Willow Street, Nordwestblock, mit Balkon und Außentreppe) und die Redaktion des Daily Pulse sind begehbare Räume: `quelle/stadt_s9raeume.js` (Kollision), `stadt_s9raeume_innen.js` (Bild). Von der Dachjagd zum Balkon führt ein Schnitt, keine durchgehende Dachstrecke.
 - Keine Sprachaufnahmen, nur Untertitel. Dialoge deutsch, übrige Oberfläche englisch.
