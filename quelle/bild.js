@@ -367,7 +367,7 @@ export class Bild {
       u.uScharf.value = Math.max(0, Math.min(0.5, (1 - pr / voll) * 1.2)); u.uPunkt.value.set(1 / (window.innerWidth * pr), 1 / (window.innerHeight * pr));
       const sr = w.schrei;   // { ort: Vector3, t, stark }
       if (sr) { sr.t += dt; const p = _schrei.copy(sr.ort).project(this.kamera), da = p.z < 1 && Math.abs(p.x) < 1.6 && Math.abs(p.y) < 1.6, f = sr.t / 0.9; u.uSchrei.value.set(p.x * 0.5 + 0.5, p.y * 0.5 + 0.5, sr.t * 1.5, da && f < 1 ? (1 - f) * sr.stark * this.effekte : 0); if (f >= 1) w.schrei = null; }
-      if (w.hitze) u.uHitze.value.copy(w.hitze); else u.uHitze.value.w = 0;
+      if (w.hitze) { u.uHitze.value.copy(w.hitze); w.hitze = null; } else u.uHitze.value.w = 0;
       u.uRiss.value.set(w.riss.x, w.riss.y, w.riss.stark * an * this.effekte); u.uSeite.value = this.kamera ? this.kamera.aspect : 1.7;
     }
     if (this.strahlen) {

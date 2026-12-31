@@ -224,7 +224,6 @@ export class Feuer {
   weg() {
     this.scene.remove(this.gruppe); this.licht.visible = false; this.zahl = 0;
     this.gruppe.traverse((o) => { if (o.material) o.material.dispose(); if (o.geometry) o.geometry.dispose(); });
-    if (this.wirkung) this.wirkung.hitze = null;
   }
 
   // Ein Ansatzpunkt, der bei der jetzigen Stärke brennt, mit seinem Anteil 0..1 (blendet ein)
@@ -359,7 +358,7 @@ export class Feuer {
     this.licht.position.set(this.mitte.x + 0.25 * Math.sin(t * 7.1) * Math.sin(t * 2.3), this.mitte.y + 0.6 + 1.2 * s + 0.15 * Math.sin(t * 9.7), this.mitte.z + 0.25 * Math.sin(t * 5.9 + 3));
 
     if (wirkung) {
-      this.wirkung = wirkung; wirkung.hitze = null;
+      // bild.js nimmt den Wert je Bild und leert ihn: ein zweites, erloschenes Feuer überschreibt nichts
       if (Q.flimmern && kamera && s > 0.05) {
         const p = this._p.copy(this.mitte); p.y += 1 + 2 * s;
         const weit = p.distanceTo(kamera.position); p.project(kamera);
