@@ -1,4 +1,6 @@
 // Kollision ohne Grafik: Kästen (achsparallel) in einem Gitter, ein stehender Zylinder als Körper, Strahlen für Schüsse und Sicht.
+import { rampe } from './chalkloch.js';
+
 const G = 20;        // Schwerkraft m/s²
 const STUFE = 0.5;   // so hoch darf eine Kante sein, um einfach hinaufzusteigen
 const NICHTS = -Infinity;   // _stoss: nothing to stand on
@@ -72,7 +74,8 @@ export class Raum {
       let boden = this.gruben.length || this.gelaende ? this.grund(k.x, k.z) : 0, auf = null;
       if (k.faellt) boden = -60;   // falls through the ground (a hole under a robot)
       for (let lauf = 0; lauf < 2 && !k.faellt; lauf++) {
-        const L = this.loecher.length ? this._imLoch(k) : null; if (L) boden = Math.max(boden, L.y0);
+        const L = this.loecher.length ? this._imLoch(k) : null;
+        if (L) { const a = -((k.x - L.x) * L.nx + (k.z - L.z) * L.nz), f = rampe(L, a); boden = L.y2 !== undefined && a > 0 && a < L.l ? f : Math.max(boden, f); }   // in a rising tunnel the ramp counts, not the hill above it
         const z = this.z, m = ++this.marke;
         const ix0 = Math.floor((k.x - k.r) / z), ix1 = Math.floor((k.x + k.r) / z), iz0 = Math.floor((k.z - k.r) / z), iz1 = Math.floor((k.z + k.r) / z);
         if (!this.nurMobil) for (let ix = ix0; ix <= ix1; ix++) for (let iz = iz0; iz <= iz1; iz++) {
@@ -109,7 +112,7 @@ export class Raum {
   _durchLoch(b, ox, oy, oz, dx, dy, dz, t) {
     const p = { x: ox + dx * (t + 1e-3), y: oy + dy * (t + 1e-3), z: oz + dz * (t + 1e-3) };
     for (const L of this.loecher) {
-      const x = p.x - L.x, z = p.z - L.z, a = -(x * L.nx + z * L.nz), q = -x * L.nz + z * L.nx, l = L.l + (L.zu ? 0 : 0.4); if (a < -0.2 || a > l || Math.abs(q) > L.w || p.y < L.y0 || p.y > L.y1) continue;
+      const x = p.x - L.x, z = p.z - L.z, a = -(x * L.nx + z * L.nz), q = -x * L.nz + z * L.nx, l = L.l + (L.zu ? 0 : 0.4); if (a < -0.2 || a > l || Math.abs(q) > L.w || p.y < rampe(L, a) || p.y > rampe(L, a) + L.y1 - (L.y2 ?? L.y0)) continue;
       const da = -(dx * L.nx + dz * L.nz), dq = -dx * L.nz + dz * L.nx; let s = Infinity; for (const [o, r, lo, hi] of [[a, da, -1, l], [q, dq, -L.w, L.w], [p.y, dy, L.y0, L.y1]]) if (Math.abs(r) > 1e-9) s = Math.min(s, ((r > 0 ? hi : lo) - o) / r);
       return s >= dicke(b, p, { x: dx, y: dy, z: dz }) - 0.01 ? Infinity : t + s;
     }

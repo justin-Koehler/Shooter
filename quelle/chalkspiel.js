@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { clone as klone } from 'three/addons/utils/SkeletonUtils.js';
 import { CHALK, ARTEN_C, Spray, Nass, Felder, Leinwand, Probe, strichGroesse, absprung, wandDrehung, inWand, aufbau } from './chalk.js';
 import { erkenne, weglaenge, ERKENNUNG } from './chalkzeichen.js';
-import { bohre, sauber, schacht, drin, hinaus } from './chalkloch.js';
+import { bohre, schacht, drin, hinaus } from './chalkloch.js';
 import { GRENZE } from './plan.js';
 import { schraegerKasten } from './kollision.js';
 import { SMILEY, Smileys } from './chalksmiley.js';
@@ -307,15 +307,15 @@ export function baueChalk(c) {
   function radiere() {
     const R = CHALK.radierer; if (radUhr > 0) { klang.leer(); return; } wischt = R.zeit; bild.radiere(); klang.schwung(true); stoss(0.28, 1100, 0.3, 'bandpass', 0.5); for (let i = 0; i < 4; i++) stoss(0.06, 2600, 0.14, 'highpass', 0.7, { bei: i * 0.07 }); blick();
     const a = gefecht.abfrage(_o, _d, R.weit), g = a.art === 'robot' ? a.robot.g : null, n = a.normale; let L = null;
-    if (g && !(g.a.flug > 1)) L = schacht({ x: g.k.x, y: boden(g.k.x, g.k.y + 0.5, g.k.z), z: g.k.z }); else if (a.art === 'welt' && a.t < R.weit - 1e-3 && n && !(a.kasten && a.kasten.chalk)) L = n.y > 0.7 ? schacht(a.punkt) : Math.abs(n.y) < 0.5 ? bohre(raum, a.punkt, n, gefecht.extra, GRENZE) : null;
-    const zuDick = L && !L.boden && !sauber(raum, L, gefecht.extra);   // kein sauberes Loch: nichts passiert und es kostet keine Abklingzeit
-    if (!L || zuDick) { wischt = 0; klang.leer(); anzeige.hinweis(zuDick ? 'No way through here' : 'Aim at a wall, a car or the ground', 1.2); return; }
+    // überall (Justin, 31. Dezember): jede Fläche gibt ein Loch, Waagrechtes einen Schacht, alles andere einen Gang bis zur anderen Seite
+    if (g) L = schacht({ x: g.k.x, y: boden(g.k.x, g.k.y + 0.5, g.k.z), z: g.k.z }); else if (a.art === 'welt' && a.t < R.weit - 1e-3 && n) L = n.y > 0.7 ? schacht(a.punkt) : bohre(raum, a.punkt, Math.hypot(n.x, n.z) > 0.1 ? n : { x: -_d.x, z: -_d.z }, gefecht.extra, GRENZE);
+    if (!L) { wischt = 0; klang.leer(); anzeige.hinweis('Aim at a wall, a car or the ground', 1.2); return; }
     radUhr = R.abklingen; L.davor = { x: k.x, y: k.y, z: k.z }; for (const alt of [...loecher]) if (!!alt.boden === !!L.boden) alt.rest = Math.min(alt.rest, 0); loecher.push(L); if (!L.boden) raum.loecher.push(L); else L.drin = new Map(); bild.loch(L); ton('sine', 700, 160, 0.4, 0.2); schuss.funkenWurf(_p.set(L.x, L.boden ? L.y + 0.1 : L.y0 + 1.2, L.z), L.boden ? OBEN : _n.set(L.nx, 0.2, L.nz), 40, WEISS, 5);
-    if (!L.boden) anzeige.hinweis('Through the wall!', 1.2);
+    if (!L.boden && !L.zu) anzeige.hinweis('Through the wall!', 1.2);
   }
   // aus dem Loch hinaus, bevor es zugeht. Landet er dabei in einer Wand oder unter der Erde, steht er wieder dort, wo er radiert hat
   function raus(L) {
-    hinaus(L, k); k.y = Math.max(k.y, raum.grund(k.x, k.z));
+    hinaus(L, k); k.y = Math.max(k.y, L.y2 === undefined ? raum.grund(k.x, k.z) : 0);
     if (raum.innen(k.x, k.y + 0.6, k.z) || raum.innen(k.x, k.y + 1.6, k.z)) { Object.assign(k, L.davor); k.vy = 0; }
   }
   function lochSchritt(dt) {

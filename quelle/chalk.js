@@ -14,7 +14,7 @@ export const CHALK = {
   malen: { zeit: 0.35, nah: 16, gegner: 0.45 },   // beim Zeichnen läuft alles langsamer; zu zweit nur die Gegner in der Nähe (19:05)
   groesse: { bezug: 210, min: 0.5, max: 2 },   // größer gemalt = stärker und teurer (19:04). bezug: Bildpunkte für Größe 1 (eigen)
   // Radierer: ein Loch in die Welt (18:46), wischt dabei Geschosse weg. boden: kleine Gegner fallen hinein, große stecken fest
-  radierer: { abklingen: 8, weit: 9, winkel: 0.6, zeit: 0.25, breit: 1.8, hoch: 2.4, dauer: 5, tief: 14, nische: 2.2, frei: 6, boden: { radius: 1.35, fall: 0.45, steckt: 2, schaden: 80 } },
+  radierer: { abklingen: 8, weit: 9, winkel: 0.6, zeit: 0.25, breit: 1.8, hoch: 2.4, dauer: 5, durch: true, tief: 300, nische: 2.2, frei: 6, boden: { radius: 1.35, fall: 0.45, steckt: 2, schaden: 80 } },
   // Gebaut wird nur durch Zeichnen, fünf Formen (18:59). Alle Werte für Größe 1. weit: bis dahin entsteht sie genau am Zielpunkt; weiter weg gezielt: notweit Meter vor ihm (0 = um ihn herum)
   bau: {
     linie: { name: 'WALL', kurz: 'Blocks shots', tut: 'blocks shots for 7 seconds', kosten: 30, dauer: 7, leben: 650, breit: 4, hoch: 2.5, dick: 0.34, weit: 8, notweit: 4 },
