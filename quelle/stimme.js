@@ -13,7 +13,7 @@ export function stimmKey(wer, text) {
 
 
 // bump after every new recording: the server keeps .mp3 for 7 days, and an old mp3 with a new json plays the wrong lines
-export const STIMMEN_V = '3112r';
+export const STIMMEN_V = '3112s';
 
 // who may interrupt whom: radio lines (funk) queue, barks only play when nobody talks
 export class Stimme {
@@ -88,6 +88,22 @@ export class Stimme {
       if (this.klang.ducken) this.klang.ducken(t0, dauer + 0.2);
     });
     return true;
+  }
+
+  // several people at once (risssequenz.js): past the queue and past the effects mix, which is silent then. zeilen: [who, text, delay, loudness]
+  chor(zeilen) {
+    const c = this.klang.ctx; if (!c || !this.kopf || this.klang.pegel <= 0) return;
+    const t = c.currentTime + 0.05, gen = this.gen;
+    for (const [wer, text, ab, laut] of zeilen) {
+      const key = stimmKey(wer, text); if (!this.kopf.liste[key]) continue;
+      const take = this.take(key);
+      this._klang(key, take).then((b) => {
+        if (!b || !this.klang.ctx || gen !== this.gen) return;
+        const q = c.createBufferSource(), g = c.createGain(); q.buffer = b; g.gain.value = laut * (this.klang.mix?.pegel.stimmen ?? 1);
+        q.connect(g); g.connect(this.klang.master || this.klang.aus); q.start(Math.max(t + ab, c.currentTime));
+        const v = { q, art: 'ruf', knack: [] }; this.quellen.push(v); q.onended = () => { this.quellen = this.quellen.filter((o) => o !== v); };
+      });
+    }
   }
 
   // radio squelch, quiet: a band-passed noise burst with a fast edge – short when the key opens, longer and darker when it lets go

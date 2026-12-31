@@ -514,6 +514,13 @@ export class Schuss {
 
   lcdSichtbar(an) { if (this.lcd) this.lcd.visible = an; }
   // the Blender axe (modelle/axt.glb) replaces the stand-in: handle along the hand, blade forward
+  // a copy of the left glove, centred, to hold before the eyes (risssequenz.js): hangs in the camera; null without the model
+  handKopie() {
+    if (!this.handL) return null; const h = this.handL.clone(true), dreh = new THREE.Group(), g = new THREE.Group(); h.position.set(0, 0, 0); h.visible = true;
+    dreh.rotation.y = Math.PI / 2; dreh.add(h); g.add(dreh);
+    const b = new THREE.Box3().setFromObject(g), m = b.getCenter(new THREE.Vector3()); dreh.position.set(-m.x, -m.y, -b.min.z - 0.1);   // the glove (front end) at the middle, the forearm trails behind
+    this.halter.add(g); g.userData.weg = () => this.halter.remove(g); return g;
+  }
   setzeAxtModell(o, faust) {
     if (!this.axt) return;
     this.axt.rotation.order = 'XZY';
