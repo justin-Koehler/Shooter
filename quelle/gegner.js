@@ -13,6 +13,8 @@ import { kernZone } from './hollow.js';
 export const ARTEN = {
   // Flugdrohne: schwach, schnell, umkreist den Helden
   spaeher: { leben: 60, tempo: 7.5, r: 0.55, h: 0.6, flug: 6.5, reichweite: 40, halte: 15, schaden: 4, takt: 1.5, salve: 1, bolzen: 36, streu: 0.05, punkte: 50, kopf: 1 },
+  // pursuit drone (jagddrohnen.js): circles you, `halte` m out and `ueber` m above
+  jagddrohne: { leben: 45, tempo: 9, r: 0.75, h: 0.7, flug: 6, ueber: 4.5, jagd: true, reichweite: 32, halte: 10, schaden: 3, takt: 2.4, salve: 2, bolzen: 32, streu: 0.06, punkte: 50, kopf: 1 },
   // Soldat: hält Abstand und schießt Salven
   laeufer: { leben: 150, ruestung: 50, tempo: 3.8, r: 0.45, h: 1.9, reichweite: 34, halte: 15, schaden: 5, takt: 1.5, salve: 3, bolzen: 44, streu: 0.045, punkte: 100, kopf: 2 },
   // Schwerer Nahkämpfer: rennt los und schlägt zu
@@ -245,6 +247,35 @@ export class Schlacht {
     g.eis = 1; g.frost = true; g.starr = KAELTE.starr; g.salve = 0; g.schlag = 0;
     this.e.push({ typ: 'gefroren', g });
     return true;
+  }
+
+  // Pursuit drone: flies a ring around its target (you, or the spot they search), climbs over what is in the way, fires in
+  // short bursts while it sees you. g.heim: called off, it climbs away.
+  _jagddrohne(g, dt, sp, extra) {
+    const a = g.a, k = g.k, r = this.r, raum = this.raum, dx = sp.x - k.x, dz = sp.z - k.z, d = Math.hypot(dx, dz) || 0.001, nx = dx / d, nz = dz / d;
+    g.sichtUhr -= dt;
+    if (g.sichtUhr <= 0) { g.sichtUhr = 0.3; g.sieht = !sp.such && d < a.reichweite && raum.sicht(k.x, k.y + 0.3, k.z, sp.x, sp.y + sp.h * 0.6, sp.z) && !(this.verdeckt && this.verdeckt(k.x, k.y + 0.3, k.z, sp.x, sp.y + sp.h * 0.6, sp.z)); }
+    const zug = g.heim ? -a.tempo : Math.max(-a.tempo, Math.min(a.tempo, (d - a.halte) * 1.2)), um = g.heim ? 0 : g.seit * a.tempo * 0.6;
+    let vx = nx * zug - nz * um, vz = nz * zug + nx * um;
+    for (const o of this.gegner) {   // not into each other
+      if (o === g || !o.a.jagd) continue;
+      const ax = k.x - o.k.x, az = k.z - o.k.z, w = Math.hypot(ax, az);
+      if (w < 3 && w > 1e-4) { vx += ax / w * (3 - w) * 2; vz += az / w * (3 - w) * 2; }
+    }
+    g.gier = Math.atan2(-dx, -dz); g.phase += dt;
+    const x0 = k.x, z0 = k.z;
+    raum.bewege(k, vx * dt, vz * dt, 0.0001, extra, GRENZE);
+    const weg = Math.hypot(k.x - x0, k.z - z0), soll = Math.hypot(vx, vz) * dt;
+    g.hoch = weg < soll * 0.5 ? Math.min(22, (g.hoch || 0) + 10 * dt) : Math.max(0, (g.hoch || 0) - 3 * dt);
+    k.y += (sp.y + a.ueber + g.hoch + (g.heim ? 20 : 0) + Math.sin(g.phase * 1.7) * 0.5 - k.y) * Math.min(1, 2 * dt); k.vy = 0;
+    g.tempo = weg / Math.max(dt, 1e-4);
+    if (!g.sieht || g.heim || g.still || g.verwirrt > 0) { if (g.verwirrt > 0) g.verwirrt -= dt; g.salve = 0; g.angelegt = false; return; }
+    if (g.salve > 0) { g.salveUhr -= dt; if (g.salveUhr <= 0) { g.salve--; g.salveUhr = 0.15; this._feuer(g, sp, a.bolzen, a.schaden); } return; }
+    g.feuerUhr -= dt;
+    if (!g.angelegt && g.feuerUhr > 0 && g.feuerUhr < 0.4) { g.angelegt = true; this.e.push({ typ: 'anlegen', g }); }
+    if (g.feuerUhr > 0) return;
+    if (this._feuernd >= this.schwer.schuetzen) g.feuerUhr = 0.3 + r() * 0.4;
+    else { g.angelegt = false; g.salve = a.salve; this._feuernd++; g.salveUhr = 0; g.feuerUhr = (a.takt + r() * 1.2) * this.schwer.pause; }
   }
 
   // A robot at peace (ruht, set by the open city while nobody has done anything): it walks its round and looks past you.
@@ -538,6 +569,7 @@ export class Schlacht {
         if (g.uhr <= 0) g.zustand = 'jagt';
         continue;
       }
+      if (a.jagd) { this._jagddrohne(g, dt, sp, extra); continue; }
       if (a.aegis) { aegisSchritt(this, g, g.zeitF ? dt * g.zeitF : dt, sp, extra); continue; }   // zeitF: time runs slower for this one (Chalk)
       // Sicht prüfen (nicht jede Runde – das ist teuer)
       g.sichtUhr -= dt;
