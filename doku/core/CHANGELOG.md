@@ -5,6 +5,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 ## In main, noch nicht online
 
 - **Zwei Fehler aus der Bestandsaufnahme Open World 2.0** (31.12.): Wer „Seven Seconds“ verlässt, bekommt „First Response“ nicht mehr erneut bezahlt; Bewohner hören jede Explosion nur noch einmal.
+- **Erste eigene Wohnung** (Justin, 31.12.): das Zimmer über Sal’s Barber kaufen (1.500 ₵), betreten, dort ruhen und speichern, für 600 ₵ (Vorschlag) einrichten; Funke, Ori und Chalk hinterlassen je eigene Sachen.
 - **AEGIS-Propaganda** (Justin, 31.12.): hält AEGIS die Stadt, hängen Plakate über den alten, Banner an den Laternen, zwei Bildschirme an der Kreuzung wechseln Sprüche und eine Stimme macht Durchsagen. Davor nur freundliche Werbung für Heimschutz. `quelle/stadt_propaganda.js`
 - **Truppentransporter greift an** (Justin, 31.12.): Kanone auf dem Dach mit roter Ziellinie (wer weggeht, wird nicht getroffen), zerstörbar wie die Carrier; ein Streifen-Transporter in der Nähe greift bei Fahndung selbst ein.
 - **Verstärkung kommt an statt zu erscheinen** (Justin, 31.12.): bei Fahndung fährt ein AEGIS-Truppentransporter von außer Sicht an und lässt den Trupp aussteigen, jeder zweite Trupp kommt per Carrier; ein Polizeiauto bringt zwei Beamte.
