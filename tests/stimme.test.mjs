@@ -12,7 +12,7 @@ test('voice key: speaker + text hash, stable', () => {
   assert.match(stimmKey('mara', 'Hello'), /^mara:[0-9a-f]{8}$/);
 });
 
-test('stimmen.mp3 has a recording for every chapter 1 line (run werkzeuge/stimmen.py after changing a line)', () => {
+test('stimmen.mp3 has a recording for every line the code speaks (run werkzeuge/stimmen.py after changing a line)', () => {
   const b = readFileSync(new URL('../stimmen.mp3', import.meta.url)), daten = 0;
   const liste = JSON.parse(readFileSync(new URL('../stimmen.json', import.meta.url), 'utf8'));
   const fehlt = zeilen().filter((z) => !liste[z.key]).map((z) => `${z.wer}: ${z.text}`);

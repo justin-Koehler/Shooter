@@ -1,6 +1,9 @@
 // Plaza waves as a run (11 Dec): score with a combo multiplier, upgrades between waves, power-ups, run stats.
 // Pure rules, no picture; platzlauf.js wires it to the fight.
-import { punkteFuer } from './wellen.js';
+import { ARTEN } from './gegner.js';
+
+// Punkte für einen erledigten Roboter: spätere Level zählen mehr, Kopftreffer geben einen Zuschlag.
+export const punkteFuer = (art, welle, kopf) => Math.round(ARTEN[art].punkte * (1 + (Math.max(1, welle) - 1) * 0.1) * (kopf ? 1.25 : 1));
 
 export const FENSTER = 3.5;                 // seconds between kills that keep the combo alive
 export const KRAFT_DAUER = 10;              // Overdrive power-up: double damage
