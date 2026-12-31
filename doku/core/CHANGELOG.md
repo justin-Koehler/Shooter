@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Wände, Höfe, Straßen** (Grafik-Umbau Phase 4, 31.12.): blinde Brandwände und Hofmauern tragen gemalte Geschichten (zugemauerte Fenster, alte Werbung, Wandbilder, Putzflicken, Fallrohre, Plakate); Rinnsteine und Fahrspuren; die dunklen Platten auf der Fahrbahn sind jetzt ausgebesserte Stellen; ein paar Räder, Bänke und Cafétische erzählen etwas.
 - **Flüssiger auf schwachen Rechnern** (31.12.): Mittel, Niedrig und Kartoffel zeichnen 14 bis 22 % weniger Dreiecke; Hoch sieht aus wie vorher.
 - **Die sieben Sekunden, zweiter Teil** (Justin, 31.12.): der Zug über der Straße bleibt ruckartig stehen und springt am Ende halb aus dem Gleis; im Schaufenster bewegt sich das Spiegelbild weiter; Jonas sieht auf seine Hand; in der sechsten Sekunde reden mehrere Menschen durcheinander.
 - **Die Unterwelt** (Justin, 31.12.): sieben Kontakte mit eigener Geschichte und Vertrauensstufe, Moths Pakete mit Wahl des Empfängers, Rooks Teile, Mints Ankauf, Junes Lauf gegen die Uhr, Echos Tipps, Mother Mercy; neue Smartphone-App GHOST.

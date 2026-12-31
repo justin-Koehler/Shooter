@@ -208,7 +208,7 @@ export function baueHaus(f, h, glas, schilder) {
   if (!h.ohneSims) gesims(f, h.w, top, o, true, true);
   if (h.treppe) for (let i = 0; i < 1; i++) { const m = h.treppe === 1 ? 1 : Math.floor(g.n / 2); feuertreppe(f, (m - 0.0) * g.breit + 0.1 - g.breit * 0.0, Math.min(g.breit * 1.55, h.w - m * g.breit - 0.2), o); }
   const oo = { ...o, erker: 0, extra: false, auf: false, familie: 0, sturz: 1 };
-  const seite = (x, z, a, w, zeigt) => f.in(x, 0, z, a, () => { f.wand(w, 0, H0, [], F(o.farbe, 0.92), S.ziegel); if (zeigt) stockwerke(f, w, oo, r, 0.75); else f.wand(w, H0, top, [], F(o.farbe, 0.92), S.ziegel); });
+  const seite = (x, z, a, w, zeigt) => f.in(x, 0, z, a, () => { f.wand(w, 0, H0, [], F(o.farbe, 0.92), S.brand); if (zeigt) stockwerke(f, w, oo, r, 0.75); else f.wand(w, H0, top, [], F(o.farbe, 0.92), S.brand); });
   seite(h.w, 0, Math.PI / 2, h.d, sicht.includes('r')); seite(0, -h.d, -Math.PI / 2, h.d, sicht.includes('l'));
   if (h.durch) f.in(h.w, 0, -h.d, Math.PI, () => { const [a, b] = cafe(h).hinten, l = [h.w - b, h.w - a, 0, 2.6]; f.wand(h.w, 0, H0, [l], F(o.farbe, 0.92), S.ziegel); f.laibung(l, 0.4, F('#4a2a20'), S.lack); stockwerke(f, h.w, oo, r, 0.75); f.k(l[0] - 0.2, l[1] + 0.2, 2.6, 2.95, 0, 0.1, F(STEIN), S.stein, 'h', 0.03); f.in(l[0], 0, 0.02, 1.9, () => f.k(-1.55, 0, 0.05, 2.55, -0.06, 0, F('#2f5a50'), S.lack)); });
   else if (h.offen) f.in(h.w, 0, -h.d, Math.PI, () => {   // bodega: the back door to the yard
