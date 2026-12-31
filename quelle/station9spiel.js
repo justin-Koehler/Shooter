@@ -5,11 +5,15 @@ import * as THREE from 'three';
 import { Offenspiel } from './offenspiel.js';
 import { OffeneWelt, Handgriffe, Alarm, Einsaetze } from './offenwelt.js';
 import { Kampagne } from './kampagne.js';
-import { MISSIONEN, REIHE, EINSTIEG, SPEICHER9, ORT, DACH, DACH_HOEHE, DIALOG, STUHL, NACHREDE, leer9, lies9, naechste, Jagd, Wahrnehmung } from './station9.js';
+import { MISSIONEN, REIHE, EINSTIEG, SPEICHER9, ORT, DACH, DACH_HOEHE, WOHN_HOEHE, RED_HOEHE, BEN_DACH, DIALOG, STUHL, NACHREDE, leer9, lies9, naechste, Jagd, Wahrnehmung } from './station9.js';
 import * as B9 from './station9bild.js';
+import { regung, geste, halte, blick, hand, zwischen, HALTUNG } from './station9regung.js';
+import { erwacht } from './stadt_erwacht.js';
+import { erwache, erwachtReden } from './stadt_erwacht_bild.js';
 import { UNFALL } from './unfallplan.js';
 
 const weg = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), weich = B9.weich;
+const klemm = (x) => Math.max(0, Math.min(1, x));
 const zu = (von, nach) => Math.atan2(nach[0] - von[0], nach[1] - von[1]);   // figures look along +z
 const blickt = (von, nach) => Math.atan2(von[0] - nach[0], von[1] - nach[1]);   // the player looks along -z
 
@@ -54,14 +58,17 @@ export class Station9 extends Offenspiel {
   _stadt() {
     const B = this.bild, s = this.w.s, f = (id) => !!s.fertig[id]; B.g.visible = true; this.wehr = []; for (const g of ['ruiz', 'halle', 'leute', 'dauer9']) B.raeume(g); this.ruizDrin = false; this.ruizOrt = null; this.ruiz = null;
     const M = this.w.s.aktiv;
-    if (!M) { const r = this._figur('ruiz', ORT.schreibtisch[0] - 1, ORT.schreibtisch[1] - 0.6, { gruppe: 'ruiz', gier: Math.PI }); this._tasse(r.o); this.bild.steht(r); this.ruizOrt = [ORT.schreibtisch[0] - 1, ORT.schreibtisch[1] - 0.6]; this.ruiz = r; this.ruizDrin = false; }
+    if (!M) { const r = this._figur('ruiz', ORT.schreibtisch[0] - 1, ORT.schreibtisch[1] - 0.6, { gruppe: 'ruiz', gier: Math.PI }); this._tasse(r); this.bild.steht(r); this.ruizOrt = [ORT.schreibtisch[0] - 1, ORT.schreibtisch[1] - 0.6]; this.ruiz = r; this.ruizDrin = false; }
     if (M !== 's9_5') { for (const [x, z, n, g] of [[53, 62.5, 'wehr1', -1.6], [32.4, 65.4, 'wehr2', 1.2]]) B.steht(this._figur(n, x, z, { gruppe: 'ruiz', gier: g }), g); }
     if (M !== 's9_1') this._russ(f('s9_5') && s.wand ? 2 : 0, 'dauer9');
     // the wreck stays until the city takes it away after the video
     if (f('s9_1') && !f('s9_4') && M !== 's9_1') { this._wrack('dauer9', 6); }
-    if (f('s9_2') && M !== 's9_2') this._tropfen(this._jagdWeg().slice(0, 4), 'dauer9');
-    if (f('s9_3')) { const z = B9.zeichnung(); z.position.set(DACH.x1 - 0.06, DACH_HOEHE + 1.0, 4.3); z.rotation.y = -Math.PI / 2; B._dazu(z, null, 'dauer9'); this._wohnung('dauer9'); }
+    if (erwacht(s).farbe && M !== 's9_2') this._tropfen(this._jagdWeg().slice(0, 4), 'dauer9');
+    // Frau Aydin's flat: Chalk's little drawing stays on the balcony, and somebody is at home
+    if (f('s9_3')) { this._ding(B9.zeichnung(), -169.47, WOHN_HOEHE + 1.0, -73.9, -Math.PI / 2, 'dauer9'); if (M !== 's9_3') { this._wohnung('dauer9'); this._figur('aydin', -164.8, -78.6, { gruppe: 'dauer9', gier: -1.2, y: WOHN_HOEHE }); } }
+    if (f('s9_4') && M !== 's9_4') this._figur('mara', -167.6, -16.4, { gruppe: 'dauer9', gier: Math.PI, y: RED_HOEHE });
     if (f('s9_4') && !s.mara) this._blaetter('dauer9');
+    erwache(this);
   }
   _frei(leise = false) {
     const d = this.d, L = d.lauf; L.art = 'offen'; L.lockdown = null; L.kampagne = null; L.marke = null; L.siegUhr = 0; L.waffen = 'alle'; this.tempoF = 1; this.duo = null; this.P = [];
@@ -78,7 +85,8 @@ export class Station9 extends Offenspiel {
     this.himmel = m.himmel; this.duo = null; this.tempoF = 1; this._leeren(); this._stadt(); d.schw.beginne(S.sicher ? { tode: S.sicher.tode } : null); d.anzeige.modus('kampagne');
     if (m.zeit && !S.sicher) d.setzeZeit(id === 's9_5' && S.zeit === 'nacht' ? 'nacht' : m.zeit);
     const K0 = S.sicher ? { schritt: S.sicher.schritt, ort: S.sicher.ort } : {};
-    const K = d.lauf.kampagne = new Kampagne([{ ...m, zeit: null, startNah: 1e9 }], d.welt, K0); K.freiUhr = 0; this.leine.neu(); d.verkehr.raeumen = id !== 's9_1'; return true;
+    const welt = Object.create(d.welt); welt.funk = (wer, text) => { this.redner = wer; d.welt.funk(wer, text); };
+    const K = d.lauf.kampagne = new Kampagne([{ ...m, zeit: null, startNah: 1e9 }], welt, K0); K.freiUhr = 0; this.leine.neu(); d.verkehr.raeumen = id !== 's9_1'; return true;
   }
   gesichert() { const K = this.d.lauf.kampagne; if (K && K.sicherOrt && this.w.s.aktiv) { this.w.sichere(K.sicherNr, K.sicherOrt); this.w.s.sicher.tode = this.d.lauf.verbraucht || 0; this.w.s.sicher.held = this.d.spiel.heldId; this.d.held.heile(60); this.sichere(); } }
   missionFertig() {
@@ -99,20 +107,22 @@ export class Station9 extends Offenspiel {
   _hol(key, fn) { return this.cache[key] || (this.cache[key] = fn()); }
   _figur(name, x, z, { gier = 0, gruppe = 'mission', y = null } = {}) {
     let f = null; const h = name === 'chalk' || name === 'funke' ? this.bild.held(name) : null;
-    if (h) { f = h; f.userData.gehe = (sw) => { const T = f.teil || {}; for (const [n, v] of [['bein_l', sw], ['bein_r', -sw], ['arm_l', -sw * 0.7], ['arm_r', sw * 0.7]]) if (T[n]) T[n].rotation.x = v; }; }
+    if (h) f = h;
     else f = B9.person(name === 'chalk' ? 'dieb' : name === 'funke' ? 'kind' : name, this.d.leute);
-    this.bild.ort(f, x, z, gier); if (y !== null) f.position.y = y; return Object.assign(this.bild._dazu(f, null, gruppe), { fig: f });
+    this.bild.ort(f, x, z, gier); if (y !== null) f.position.y = y; return Object.assign(this.bild._dazu(f, null, gruppe), { fig: f, wer: name, nach: (q, dt) => regung(q, dt, this._um) });
   }
+  // what the figures look at: the player, and whoever is speaking right now
+  get _um() { const k = this.d.spieler.k, K = this.d.lauf.kampagne, wer = K && K.funkUhr > 0.3 ? this.redner : null; return { spieler: k, spricht: wer ? this.bild.dinge.find((q) => q.wer && q.wer.startsWith(wer) && q.o.visible) || null : null }; }
   _ding(o, x, y, z, gier = 0, gruppe = 'mission') { o.position.set(x, y, z); o.rotation.y = gier; return this.bild._dazu(o, null, gruppe); }
-  _tasse(f) { const a = B9.rechterArm(f), t = B9.tasse(); if (a) { t.position.set(0, -0.62, 0.12); a.add(t); a.rotation.x = 0.55; } else { t.position.set(0.25, 1.05, 0.22); f.add(t); } return t; }
+  _tasse(d) { if (d.hatTasse) return; d.hatTasse = true; const a = B9.rechterArm(d.fig), t = B9.tasse(); if (a) { t.position.set(0, -0.62, 0.12); a.add(t); halte(d, 'tasse', HALTUNG.tasse); } else { t.position.set(0.25, 1.05, 0.22); d.fig.add(t); } }
   // walk a figure along [x, z, y?] points; a change of height is a jump
-  _pfad(d, punkte, tempo = 2.6, dann = null, gesicht = null) {
+  _pfad(d, punkte, tempo = 2.6, dann = null, gesicht = null, zurueck = false) {
     const f = d.fig; let i = 0, von = null, u = 0; f.userData.hocke && f.userData.hocke(false);
     d.lauf = (q, dt) => {
       q.t += dt; const p = punkte[i]; if (!p) { f.userData.gehe && f.userData.gehe(0); d.lauf = null; if (gesicht !== null) f.rotation.y = gesicht; dann && dann(d); return; }
       von || (von = [f.position.x, f.position.z, f.position.y]); const ziel = p[2] ?? this.bild.boden(p[0], p[1]), l = Math.max(0.01, weg(von, p)), hoch = Math.abs(ziel - von[2]) > 0.7;
       u = Math.min(1, u + dt * tempo / Math.max(l, hoch ? 2 : 0.01)); f.position.x = von[0] + (p[0] - von[0]) * u; f.position.z = von[1] + (p[1] - von[1]) * u; f.position.y = von[2] + (ziel - von[2]) * u + (hoch ? Math.sin(u * Math.PI) * 1.6 : 0);
-      if (l > 0.3) { const a = zu(von, p); f.rotation.y += Math.atan2(Math.sin(a - f.rotation.y), Math.cos(a - f.rotation.y)) * Math.min(1, dt * 10); }
+      if (l > 0.3) { const a = zu(von, p) + (zurueck ? Math.PI : 0); f.rotation.y += Math.atan2(Math.sin(a - f.rotation.y), Math.cos(a - f.rotation.y)) * Math.min(1, dt * 10); }
       f.userData.gehe && f.userData.gehe(hoch ? 0.6 : Math.sin(q.t * tempo * 2.6) * Math.min(0.7, tempo * 0.16));
       if (u >= 1) { i++; von = null; u = 0; }
     };
@@ -133,10 +143,15 @@ export class Station9 extends Offenspiel {
   _wrack(gruppe, zustand) { const [x, z] = ORT.unfall, q = this.bild.unfall(x, z, 0.45, gruppe, zustand); return q; }
   _tropfen(P, gruppe) { for (let i = 0; i + 1 < P.length; i++) { const [a, b] = P[i], [c, e] = P[i + 1], n = Math.floor(weg(P[i], P[i + 1]) / 1.4); for (let j = 0; j < n; j++) { const x = a + (c - a) * j / n + Math.sin(j * 7) * 0.3, z = b + (e - b) * j / n + Math.cos(j * 5) * 0.3; this._ding(B9.tropfen(), x, this.boden(x, z) + 0.03, z, 0, gruppe).o.rotation.x = -Math.PI / 2; } } }
   _blaetter(gruppe) { const [x, z] = ORT.redaktion; for (let i = 0; i < 6; i++) { const q = B9.zeitung(), a = x - 1.6 + i * 0.66, b = z + 0.9 + (i % 2) * 0.35; this._ding(q, a, this.boden(a, b) + 0.02 + i * 0.004, b, 0, gruppe); q.rotation.set(-Math.PI / 2, 0, i * 0.9 - 2.2); } }
-  _wohnung(gruppe) {
-    const y = DACH_HOEHE, w = this.bild._dazu(B9.wohnung(), null, gruppe); w.o.position.set(-108.6, y, 1); const g = this.bild._dazu(B9.gelaender(7.6), null, gruppe); g.o.position.set(DACH.x1 - 0.15, y, 1); return w.o;
-  }
+  // the television in Frau Aydin's living room (the room itself is part of the city)
+  _wohnung(gruppe) { const tv = B9.monitor(); this._ding(tv, -163.75, WOHN_HOEHE + 0.6, -76.8, -Math.PI / 2, gruppe); return tv; }
   _partner(name, x, z, y = null) { if (!this.partner || this.partner.name !== name) { if (this.partner) this.bild.weg(this.partner.d); const d = this._figur(name, x, z, { y }); this.partner = { name, d, ziel: null }; } return this.partner.d; }
+
+  // Funke's right hand on the rag (null: put away)
+  _wischhand(lp) {
+    if (!lp) { if (this.cache.wisch) { this.bild.weg(this.cache.wisch); delete this.cache.wisch; } return; }
+    const k = this.d.spieler.k, p = lp.position; this._hol('wisch', () => this._ding(hand(), 0, 0, 0)).o.userData.setze([k.x - 0.3, k.y + 1.12, k.z + 0.22], [p.x, p.y, p.z - 0.04], 0.5);
+  }
 
   // ---------- the scenes
   szeneAn(d, s) { s.lauf = this['_s_' + d.name](d, s) || (() => true); }
@@ -144,28 +159,33 @@ export class Station9 extends Offenspiel {
 
   // 1.1 and 1.2: the black wall, Ruiz, the station
   _s_wand() {
-    const d = this.d, [x, z] = ORT.wand; d.spieler.setzeOrt(x, z - 1, Math.PI, 0.1); d.spieler.gesperrt = true; d.lauf.waffen = 'keine'; d.welt.marke(null);   // the beam would stand in front of the soot
-    const russ = this._hol('russ', () => this._russ(0, 'mission')), lp = this._hol('lappen', () => this._ding(B9.lappen(), x - 0.2, 1.25, 71.25)), r = this._hol('ruiz', () => this._figur('ruiz', 44.5, 66.2, { gier: -0.6 }));
-    this._tasse(r.fig);
-    const kollege = this._hol('k1', () => this._figur('wehr3', 33, 58.5, { gier: -1.6 }));
-    const nebenbei = this._hol('k2', () => this._figur('wehr1', 33.5, 66, { gier: 1.2 }));
-    let t = 0, quietsch = 0, frei = false; void russ; void nebenbei;
+    const d = this.d, [x, z] = ORT.wand; d.spieler.setzeOrt(x, z + 0.3, Math.PI, 0.1); d.spieler.gesperrt = true; d.lauf.waffen = 'keine'; d.welt.marke(null);   // the beam would stand in front of the soot
+    const russ = this._hol('russ', () => this._russ(0, 'mission')), lp = this._hol('lappen', () => this._ding(B9.lappen(), x - 0.2, 1.25, 71.25)), r = this._hol('ruiz', () => this._figur('ruiz', 38.6, 70.6, { gier: -1.6 }));
+    this._tasse(r);
+    // she carries a box through the side gate; the two at the lockers talk and check their gear
+    const kollegin = this._hol('k1', () => { const q = this._figur('wehr1', 33, 58.5, { gier: -1.6 }), kiste = B9.karton(); kiste.position.set(0, 0.95, 0.42); kiste.scale.setScalar(0.8); q.fig.add(kiste); halte(q, 'kiste', HALTUNG.tragen); return q; });
+    const pruefer = this._hol('k2', () => this._figur('wehr3', 33.5, 66, { gier: 2.2 })), dazu = this._hol('k3', () => this._figur('wehr2', 34.7, 65, { gier: -0.9 }));
+    let t = 0, quietsch = 0, frei = false; void russ;
     const A = this._ablauf([
-      [0.45, () => this._pfad(r, [[x + 1.8, 68.6]], 1.7, () => this._schau(r, x, z))],
-      [1.7, () => this._sag(...DIALOG.wand.map((l) => [l.wer, l.text]))],
-      [2.4, () => this._pfad(kollege, [[31.4, 57]], 1.4, () => { this._ton('knarren'); this._tor = 1; d.anzeige.hinweis('Eine Kollegin stößt das Seitentor mit der Hüfte auf. Es knarrt.', 3.2); this._pfad(kollege, [[33.5, 61]], 1.2); })],
+      [0.45, () => this._pfad(r, [[x + 0.95, 71.1]], 1.5, () => this._schau(r, x, z))],
+      [0.8, () => geste(pruefer, 'buecken')],
+      [1.1, () => blick(r, [x, 71.4])],   // he looks at the damage …
+      [1.7, () => { blick(r, [x, z - 1]); this._sag(...DIALOG.wand.map((l) => [l.wer, l.text])); }],   // … and then at you
+      [2.4, () => this._pfad(kollegin, [[31.4, 57]], 1.4, () => { geste(kollegin, 'huefte'); this._spaeter(0.35, () => { this._ton('knarren'); d.anzeige.hinweis('Eine Kollegin stößt das Seitentor mit der Hüfte auf. Es knarrt.', 3.2); }); this._spaeter(1.4, () => this._pfad(kollegin, [[33.5, 61]], 1.2)); })],
+      [3.6, () => geste(dazu, 'nicken')],
+      [5.5, () => geste(r, 'atmen')],
     ]);
     return (dt) => {
       t += dt; const zuende = A(dt);
-      if (!frei) { lp.o.position.set(x - 0.15 + Math.sin(t * 5.5) * 0.42, 1.3 + Math.cos(t * 11) * 0.14, 71.28); if ((quietsch -= dt) <= 0) { quietsch = 0.55; this._ton('wischen'); } }
+      if (!frei) { lp.o.position.set(x - 0.15 + Math.sin(t * 5.5) * 0.42, 1.3 + Math.cos(t * 11) * 0.14, 71.28); this._wischhand(lp.o); if ((quietsch -= dt) <= 0) { quietsch = 0.55; this._ton('wischen'); } }
       if (zuende && t > 3 && this._gesagt() && !frei) { frei = true; }
-      if (frei) { d.spieler.gesperrt = false; lp.o.position.set(x + 0.9, 0.05, 71); lp.o.rotation.x = -1.5; return true; }
+      if (frei) { this._wischhand(null); d.spieler.gesperrt = false; lp.o.position.set(x + 0.9, 0.05, 71); lp.o.rotation.x = -1.5; return true; }
       return false;
     };
   }
   _s_rekorder() {
     const d = this.d, [x, z] = ORT.rekorder, L = this._hol('lade', () => this._ding(B9.ladestation(), 30.55, 1.3, z, Math.PI / 2)); let fertig = false;
-    const r = this._hol('ruiz', () => this._figur('ruiz', ...ORT.schreibtisch, { gier: Math.PI })); this._tasse(r.fig);
+    const r = this._hol('ruiz', () => this._figur('ruiz', ...ORT.schreibtisch, { gier: Math.PI })); this._tasse(r);
     this._punkt(x, z, 'Einsatzrekorder nehmen', () => { this._ton('doppelton'); L.o.userData.rek.visible = false; d.anzeige.hinweis('Zwei Lichtimpulse, ein Doppelton. Der Rekorder ist an.', 3); this.w.s.rekorder = 'funke'; fertig = true; });
     const schau = (px, pz, knopf, satz) => this._punkt(px, pz, knopf, () => d.anzeige.rede('Funke', satz, 3.4));
     schau(31.6, 69, 'Spind ansehen', 'Meiner klemmt seit März. Ich habe Ruiz nichts davon gesagt.');
@@ -183,14 +203,18 @@ export class Station9 extends Offenspiel {
     const d = this.d, [ux, uz] = ORT.unfall, k = d.spieler.k;
     const von = k.x > ux ? [ux - 26, uz + 0.3] : [ux + 26, uz + 0.3];   // comes from the side the player is not on
     const wagen = this._hol('wagen', () => this._wrack('mission', 1)), u = this.bild.wagen; wagen.o.position.set(von[0], this.boden(...von), von[1]); wagen.o.rotation.y = von[0] < ux ? Math.PI / 2 : -Math.PI / 2;
-    const nora = this._hol('nora', () => this._figur('nora', -92, 33.5, { gier: 1.2 })), kasten = B9.getraenkekasten(); kasten.position.set(0, 1.0, 0.36); nora.fig.add(kasten);
-    const gaffer = this._hol('gaffer', () => this._figur('alt', ux + 3.4, uz - 4.2, { gier: 0 })), kind = this._hol('kind', () => this._figur('kind', -88, 47, { gier: 2.5 })), ball = this._hol('ball', () => this._ding(B9.ball(), -88, this.boden(-88, 46) + 0.13, 46));
+    const nora = this._hol('nora', () => this._figur('nora', -92, 33.5, { gier: 1.2 })), kasten = B9.getraenkekasten(); kasten.position.set(0, 1.0, 0.36); if (!nora.kasten) { nora.kasten = true; nora.fig.add(kasten); halte(nora, 'kiste', HALTUNG.tragen); }
+    const dritter = this._hol('dritter', () => this._figur('nachbar', ux - 10, uz + 8, { gier: 2 })), ruft = this._hol('ruft', () => this._figur('nachbarin', ux - 7.5, uz - 1.5, { gier: 1.4 }));
+    const gaffer = this._hol('gaffer', () => this._figur('alt', ux - 3.2, uz - 4.2, { gier: 0 })), kind = this._hol('kind', () => this._figur('kind', -88, 47, { gier: 2.5 })), ball = this._hol('ball', () => this._ding(B9.ball(), -88, this.boden(-88, 46) + 0.13, 46));
     let t = 0, da = false, rollt = 0; this.levin = null;
     const A = this._ablauf([
       [0, () => this._ton('hupe')], [0.35, () => this._ton('hupe', 0.8)], [0.55, () => this._ton('reifen')],
       [1.1, () => { d.klang.blech(1, true); d.klang.explosion(10, 0.5); d.spieler.beben = 0.5; u.zustand(3); da = true; wagen.o.position.set(ux, this.boden(ux, uz), uz); wagen.o.rotation.y = 0.45; const s = this._ding(B9.scherben(), ux + 1.6, this.boden(ux, uz) + 0.02, uz); void s; d.funken(ux + 1.8, this.boden(ux, uz) + 0.9, uz); }],
-      [1.35, () => this._schau(nora, ux, uz)],
-      [1.65, () => { this._schau(gaffer, ux, uz); this._pfad(gaffer, [[ux + 4.6, uz - 5.4]], 2.4, () => this._schau(gaffer, ux, uz)); }],
+      [1.15, () => { geste(gaffer, 'schreck'); this._schau(gaffer, ux, uz); }],
+      [1.35, () => { this._schau(nora, ux, uz); geste(nora, 'schreck', 0.8); }],
+      [1.65, () => this._pfad(gaffer, [[ux - 4.8, uz - 5.6]], 1.6, () => this._schau(gaffer, ux, uz), null, true)],
+      [1.9, () => this._pfad(dritter, [[ux - 5.5, uz + 3.2]], 2.6, () => { this._schau(dritter, ux, uz); blick(dritter, [ux, uz]); })],
+      [2.8, () => { this._schau(ruft, ux, uz); halte(ruft, 'telefon', HALTUNG.telefon); this._sag(['nachbarin', 'Ja, hallo? Unfall an der Orange Street, da sitzt noch einer drin!']); }],
       [2.1, () => { const [mx, my, mz] = UNFALL.ansatz.motorraum, g = 0.45, c = Math.cos(g), sn = Math.sin(g); const f = this.bild.feuer(ux + c * mx + sn * mz, uz - sn * mx + c * mz, 0.55, 'mission'); void my; this.cache.feuer = f; d.klang.zuendflamme(); }],
       [2.5, () => this._sag(['levin', 'Hey! Hier drinnen! Die Tür klemmt!'])],
       [2.6, () => { rollt = 1; this._schau(kind, ux, uz); }],
@@ -204,38 +228,63 @@ export class Station9 extends Offenspiel {
   }
   // 1.4: the door
   _wagenHer() { const [ux, uz] = ORT.unfall; this._hol('wagen', () => this._wrack('mission', 3)); if (!this.cache.feuer) { const [mx, , mz] = UNFALL.ansatz.motorraum, c = Math.cos(0.45), s = Math.sin(0.45); this.cache.feuer = this.bild.feuer(ux + c * mx + s * mz, uz - s * mx + c * mz, 0.55, 'mission'); } }
-  _fahrerseite(ab = 1.55) { const [ux, uz] = ORT.unfall, g = 0.45; return [ux - Math.cos(g) * ab, uz + Math.sin(g) * ab]; }   // left side of the car
+  // a place on the wreck in car space (front +x, right +z, unfallplan.js); the driver's door is on the left
+  _amAuto(x, z) { const [ux, uz] = ORT.unfall, c = Math.cos(0.45), s = Math.sin(0.45); return [ux + c * x + s * z, uz - s * x + c * z]; }
+  _fahrerseite(ab = 1.55) { return this._amAuto(0.35, -ab); }
   _s_rettung() {
     const d = this.d; this._wagenHer(); const u = this.bild.wagen, [dx, dz] = this._fahrerseite(), [ux, uz] = ORT.unfall;
-    this._marke(dx, dz); let A = null, fertig = false;
+    this._marke(dx, dz); let A = null, fertig = false, t = 0, H = null;
     this._punkt(dx, dz, 'Fahrertür aufbrechen', () => {
-      d.spieler.gesperrt = true; d.lauf.waffen = 'keine';
-      const s = this._fahrerseite(2.1); d.welt.marke(null); d.spieler.setzeOrt(s[0], s[1], blickt(s, this._fahrerseite(0.5)), this.boden(...s) + 0.1); d.spieler.nick = -0.22;   // to the door, eyes on Levin
-      const L = this.levin = this._figur('levin', ...this._fahrerseite(0.55), { gier: zu([ux, uz], [dx, dz]) }); this.cache.levin = L; L.fig.userData.hocke && L.fig.userData.hocke(true); L.fig.visible = false;
+      d.spieler.gesperrt = true; d.lauf.waffen = 'keine'; d.welt.waffen('keine');
+      const s = this._fahrerseite(1.95); d.welt.marke(null); d.spieler.setzeOrt(s[0], s[1], blickt(s, this._fahrerseite(0.5)), this.boden(...s) + 0.1); d.spieler.nick = -0.25;   // to the door, eyes on Levin
+      const vorn = Math.atan2(Math.cos(0.45), -Math.sin(0.45));   // the way the car looks
+      const L = this.levin = this._figur('levin', ...this._fahrerseite(0.45), { gier: vorn }); this.cache.levin = L; L.fig.userData.hocke && L.fig.userData.hocke(true); L.fig.visible = false; halte(L, 'rad', HALTUNG.lenkrad);
+      H = [this._ding(hand(), 0, 0, 0), this._ding(hand(), 0, 0, 0)]; t = 0;
       A = this._ablauf([
         [0.35, () => { u.tuer(0.25); d.klang.blech(0.6, false); }],
         [0.7, () => { u.tuer(0.12); this._ton('knarren'); d.anzeige.rede('', 'Die Tür federt zurück. Funke setzt die Axt an.', 1.4); }],
         [0.95, () => { d.lauf.waffen = 'axt'; d.welt.waffen('axt'); }],
-        [1.65, () => { u.tuer(1.2); d.klang.blech(1, true); d.spieler.beben = 0.35; this._ding(B9.scherben(22), dx, this.boden(dx, dz) + 0.02, dz); L.fig.visible = true; }],
+        [1.65, () => { u.tuer(1.2); d.klang.blech(1, true); d.spieler.beben = 0.35; this._ding(B9.scherben(22), dx, this.boden(dx, dz) + 0.02, dz); L.fig.visible = true; d.welt.waffen('keine'); d.lauf.waffen = 'keine'; geste(L, 'husten'); }],
         [1.8, () => this._sag(['funke', 'Levin? Schau mich an.'])],
-        [2.3, () => { d.welt.waffen('keine'); L.fig.userData.hocke && L.fig.userData.hocke(false); this._pfad(L, [this._fahrerseite(1.25)], 0.8); }],
-        [3.8, () => { fertig = true; }],
+        [2.3, () => { blick(L, [d.spieler.k.x, d.spieler.k.z]); halte(L, 'rad', null); L.fig.rotation.y = zu(this._fahrerseite(0.45), this._fahrerseite(1.95)); }],   // belt off, legs to the door
+        [2.9, () => { L.fig.userData.hocke && L.fig.userData.hocke(false); geste(L, 'landen', 0.9); }],
+        [3.2, () => { halte(L, 'schwach', { rumpf: [-0.18, 0, 0.06], kopf: [-0.15, 0] }); this._pfad(L, [this._fahrerseite(1.35)], 0.8); }],
+        [4.3, () => { fertig = true; }],
       ]);
       this.P = [];
     }, { halten: 0.6, weit: 2.4 });
-    return (dt) => { if (A) A(dt); if (fertig && this._gesagt()) { d.spieler.gesperrt = false; return true; } return false; };
+    return (dt) => {
+      if (A) {
+        t += dt; A(dt);
+        // Funke's hands: left on the frame, right on the handle; they pull with the door, then take him by the shoulder
+        const k = d.spieler.k, g = d.spieler.gier, fx = -Math.sin(g), fz = -Math.cos(g), schulter = (seite) => [k.x - fz * 0.3 * seite + fx * 0.1, k.y + 1.15, k.z + fx * 0.3 * seite + fz * 0.1];
+        const ab = (vor, seite, hoch) => [k.x + fx * vor - fz * seite, k.y + hoch, k.z + fz * vor + fx * seite];
+        const amTuer = (x, z, y) => { const p = this._amAuto(x, z); return [p[0], this.boden(...p) + y, p[1]]; };
+        const auf = 0.25 * Math.sin(klemm((t - 0.35) / 0.6) * Math.PI), rahmen = amTuer(1.05, -0.98, 1.2), klinke = amTuer(1 - 0.85 * Math.cos(auf), -0.98 - 0.85 * Math.sin(auf), 0.98);
+        for (const [i, seite] of [[0, -1], [1, 1]]) {
+          const q = H[i].o, ruhe = ab(0.25, 0.3 * seite, 0.7);
+          let z = i ? klinke : rahmen, u9 = t / 0.3;
+          if (t >= 0.95) { z = ruhe; u9 = 1; }                                  // the axe has the picture
+          if (t >= 1.85 && i) z = zwischen(ruhe, amTuer(0.35, -0.75, 1.2), (t - 1.85) / 0.4);
+          q.visible = t < 0.95 || (i === 1 && t >= 1.85 && t < 3.3);
+          q.userData.setze(schulter(seite), zwischen(ruhe, z, u9), t > 0.25 ? 0.9 : 0.15);
+        }
+      }
+      if (fertig && this._gesagt()) { for (const h of H) this.bild.weg(h); d.spieler.gesperrt = false; return true; }
+      return false;
+    };
   }
   // Levin leans on you: slower, no jumping, no shooting
   _s_tragen() {
     const d = this.d; this._wagenHer(); this.bild.wagen.tuer(1.2);
     if (this.cache.ruiz) { this.bild.weg(this.cache.ruiz); delete this.cache.ruiz; }   // the one from the station: he waits at the kiosk now
-    const L = this._hol('levin', () => this._figur('levin', ...this._fahrerseite(1.25))), r = this._hol('ruiz', () => this._figur('ruiz', ORT.uebergabe[0] - 0.4, ORT.uebergabe[1] + 0.6, { gier: 1.5 })); this._tasse(r.fig);
-    this.tempoF = 0.6; d.lauf.waffen = 'keine'; d.welt.waffen('keine'); this._marke(...ORT.uebergabe); let gier = 0, schritt = 0;
+    const L = this._hol('levin', () => this._figur('levin', ...this._fahrerseite(1.25))), r = this._hol('ruiz', () => this._figur('ruiz', ORT.uebergabe[0] - 0.4, ORT.uebergabe[1] + 0.6, { gier: 1.5 })); this._tasse(r);
+    this.tempoF = 0.6; d.lauf.waffen = 'keine'; d.welt.waffen('keine'); this._marke(...ORT.uebergabe); halte(L, 'arm', HALTUNG.verletzt);
     this._sag(['funke', 'Ich hab dich. Ein Fuß, dann der andere.'], ['ruiz', 'Funke, ich bin am Kiosk. Bring ihn her.']);
     return (dt) => {
       const sp = d.spieler, k = sp.k, g = sp.gier, fx = -Math.sin(g), fz = -Math.cos(g), x = k.x + fz * 0.68 + fx * 0.4, z = k.z - fx * 0.68 + fz * 0.4, f = L.fig; L.lauf = null;
-      const v = Math.hypot(x - f.position.x, z - f.position.z) / Math.max(dt, 1e-3); f.position.set(x, k.y, z); gier = g + Math.PI + 0.25; f.rotation.y = gier; f.rotation.z = 0.12; schritt += dt * Math.min(5, v) * 2.2; f.userData.gehe && f.userData.gehe(Math.sin(schritt) * Math.min(0.35, v * 0.12));
-      if (this._da(ORT.uebergabe, 2.6)) { this.tempoF = 1; f.rotation.z = 0; return true; }
+      f.position.set(x, k.y, z); f.rotation.y = g + Math.PI + 0.25; blick(L, [x + fx * 4, z + fz * 4]);   // he looks where you both go
+      if (this._da(ORT.uebergabe, 2.6)) { this.tempoF = 1; return true; }
       return false;
     };
   }
@@ -243,18 +292,30 @@ export class Station9 extends Offenspiel {
   _s_uebergabe() {
     const d = this.d, [x, z] = ORT.uebergabe; this._wagenHer(); d.lauf.waffen = 'keine'; d.spieler.gesperrt = true; d.welt.marke(null);
     const r = this._hol('ruiz', () => this._figur('ruiz', x - 0.4, z + 0.6, { gier: 1.5 })), L = this._hol('levin', () => this._figur('levin', x + 0.4, z, { gier: -1.5 }));
-    const cop = this._hol('cop', () => this._figur('gegner', x - 3.3, z + 3.4, { gier: 2.4 })), k = d.spieler.k;
-    d.spieler.setzeOrt(x, z - 1.9, blickt([x, z - 1.9], [x, z + 0.4]), this.boden(x, z - 1.9) + 0.1); d.spieler.nick = -0.12; let kap = null;   // two steps back: all of the hand-over in the picture
+    const cop = this._hol('cop', () => this._figur('gegner', x + 1.1, z + 5, { gier: -2.9, y: this.boden(x, z) })   /* at the curb, never on a car */), k = d.spieler.k;
+    d.spieler.setzeOrt(x, z - 1.9, blickt([x, z - 1.9], [x, z + 0.4]), this.boden(x, z - 1.9) + 0.1); d.spieler.nick = -0.12;   // two steps back: all of the hand-over in the picture
+    let kap = null, H = null, t = 0;
     const A = this._ablauf([
-      [0, () => { this._pfad(r, [[x - 0.85, z + 0.2]], 1, () => this._schau(r, x + 0.4, z)); this._pfad(L, [[x + 0.15, z + 0.55]], 0.7); }],
-      [0.6, () => this._schau(L, x + 3, z + 3)],
-      [0.95, () => { this._schau(L, k.x, k.z); const fx = -Math.sin(d.spieler.gier), fz = -Math.cos(d.spieler.gier); kap = this._ding(B9.kapsel(), k.x + fx * 0.55, k.y + 1.3, k.z + fz * 0.55, d.spieler.gier); kap.o.scale.setScalar(1.7); d.anzeige.hinweis('Levin drückt dir eine Metallkapsel in die Hand und schließt deine Finger darüber.', 4); this.w.s.kapsel = 'funke'; }],
+      [0, () => { this._pfad(r, [[x - 0.95, z - 0.45]], 1.4, () => { this._schau(r, x - 0.2, z - 0.7); halte(r, 'stuetzen', HALTUNG.stuetzen); }); this._pfad(L, [[x - 0.27, z - 0.78]], 1.4, () => this._schau(L, k.x, k.z)); geste(L, 'husten'); }],
+      [0.45, () => { halte(L, 'arm', null); halte(L, 'schwach', { rumpf: [-0.12, 0, 0.08] }); blick(L, [x + 3, z + 3]); }],   // past you, to the officer
+      [0.95, () => {
+        blick(L, [k.x, k.z]); halte(L, 'reichen', HALTUNG.reichen); H = this._ding(hand(), 0, 0, 0); kap = this._ding(B9.kapsel(), 0, 0, 0, d.spieler.gier); t = 0;
+        d.anzeige.hinweis('Levin drückt dir eine Metallkapsel in die Hand und schließt deine Finger darüber.', 4); this.w.s.kapsel = 'funke';
+      }],
       [1.6, () => this._sag(['levin', 'Wenn die fragen, ich hatte nichts dabei.'])],
-      [2.6, () => { this._pfad(cop, [[x - 2.5, z + 1.6]], 1.2, () => this._schau(cop, k.x, k.z)); }],
-      [3.4, () => { const f = this.cache.feuer; if (f) { const alt = f.lauf; f.lauf = (q, dt) => { q.t += dt; q.stand = Math.min(1, q.t / 2.5); alt(q, dt); if (q.t > 3.2) this.bild.weg(f); }; f.t = 0; } this.bild.wagen.zustand(5); d.klang.zischen(1); const [ux, uz] = ORT.unfall; for (const [n, a, b] of [['wehr1', ux - 3, uz - 2.5], ['wehr2', ux + 3.5, uz - 1.5]]) { const q = this._figur(n, a - 7, b - 3); this._pfad(q, [[a, b]], 3, () => { this._schau(q, ux, uz); q.fig.userData.beuge?.(0.8); }); } if (!this.w.s.gerettet.includes('levin')) this.w.s.gerettet.push('levin'); }],
+      [2.6, () => { halte(L, 'reichen', null); this._pfad(cop, [[x + 0.55, z + 2.9, this.boden(x, z)]], 1.2, () => this._schau(cop, k.x, k.z)); }],
+      [3.4, () => { const f = this.cache.feuer; if (f) { const alt = f.lauf; f.lauf = (q, dt) => { q.t += dt; q.stand = Math.min(1, q.t / 2.5); alt(q, dt); if (q.t > 3.2) this.bild.weg(f); }; f.t = 0; } this.bild.wagen.zustand(5); d.klang.zischen(1); const [ux, uz] = ORT.unfall; for (const [n, a, b] of [['wehr1', ux - 3, uz - 2.5], ['wehr2', ux + 3.5, uz - 1.5]]) { const q = this._figur(n, a - 7, b - 3); this._pfad(q, [[a, b]], 3, () => { this._schau(q, ux, uz); q.fig.userData.beuge?.(0.8); geste(q, 'buecken', 60); }); } if (!this.w.s.gerettet.includes('levin')) this.w.s.gerettet.push('levin'); }],
     ]);
     this.P = [];
-    return (dt) => { const zuende = A(dt); if (kap) kap.o.rotation.z += dt * 0.8; if (zuende && this._gesagt()) { if (kap) this.bild.weg(kap); d.spieler.gesperrt = false; d.lauf.waffen = 'alle'; d.welt.waffen('alle'); d.anzeige.hinweis('Die Kapsel trägt eine offene, mit Kreide gezeichnete Neun.', 4); return true; } return false; };
+    return (dt) => {
+      const zuende = A(dt);
+      if (H) {   // your open hand comes up, takes the capsule, closes, goes down to the pocket
+        t += dt; const g = d.spieler.gier, fx = -Math.sin(g), fz = -Math.cos(g), ab = (vor, seite, hoch) => [k.x + fx * vor - fz * seite, k.y + hoch, k.z + fz * vor + fx * seite];
+        const unten = ab(0.3, 0.3, 0.75), oben = ab(0.52, 0.07, 1.36), in9 = zwischen(unten, oben, t / 0.4), pos = t < 1.5 ? in9 : zwischen(oben, unten, (t - 1.5) / 0.7);
+        H.o.userData.setze(ab(0.05, 0.3, 1.12), pos, klemm((t - 0.55) / 0.35)); kap.o.position.set(pos[0], pos[1] + 0.045, pos[2]); kap.o.rotation.z = 1.2; kap.o.visible = t > 0.25 && t < 2;
+        if (t > 2.3) { this.bild.weg(H); this.bild.weg(kap); H = null; }
+      }
+      if (zuende && !H && this._gesagt()) { d.spieler.gesperrt = false; d.lauf.waffen = 'alle'; d.welt.waffen('alle'); d.anzeige.hinweis('Die Kapsel trägt eine offene, mit Kreide gezeichnete Neun.', 4); return true; } return false; };
   }
 
   // 2.1: the kiosk
@@ -390,18 +451,20 @@ export class Station9 extends Offenspiel {
     return (dt) => { if (A) A(dt); return fertig && this._gesagt(); };
   }
   _wohnungHer() { return this._hol('wohnung', () => this._wohnung('mission')); }
-  _aydinHer() { return this._hol('aydin', () => this._figur('aydin', -106.9, 3.4, { gier: 2.4, y: DACH_HOEHE })); }
-  // 3.4: shoes off
+  _aydinHer() { return this._hol('aydin', () => this._figur('aydin', -168.4, -76.8, { gier: -1.6, y: WOHN_HOEHE })); }
+  // 3.4: shoes off. Over the roofs to Willow Street in one cut, then both come down on her balcony
   _s_schuhe() {
-    const d = this.d, y = DACH_HOEHE; this._wohnungHer(); const a = this._aydinHer(), p = this._dachPartner(); this.duo = null;
-    const kn = this._hol('kanne', () => this._ding(B9.kanne(), -101.6, y, 2.6)); let kippt = 0, A = null, fertig = false;
-    this._marke(-102.5, 1.5);
+    const d = this.d, y = WOHN_HOEHE; this._wohnungHer(); const a = this._aydinHer(), p = this._dachPartner(); this.duo = null;
+    const kn = this._hol('kanne', () => this._ding(B9.kanne(), -170.75, y, -74.2)); let kippt = 0, A = null, fertig = false, t = 0;
+    d.spieler.gesperrt = true; d.anzeige.hinweis('Über die Dächer zur Willow Street', 2.4); d.blende(1, 0.25); this._marke(...ORT.wohnung);
     return (dt) => {
-      if (!A && this._da([-102, 1.5], 3, y)) {
-        d.spieler.gesperrt = true; d.spieler.gier = blickt([d.spieler.k.x, d.spieler.k.z], [-106.9, 3.4]);
+      t += dt;
+      if (!A && t > 0.45) {
+        d.spieler.setzeOrt(-170.2, -74.9, blickt([-170.2, -74.9], [-170, -78]), y + 2.2); d.spieler.nick = -0.2; d.blende(0, 0.35);
+        p.fig.position.set(-170.3, y + 2.5, -77.4); a.fig.position.set(-168.4, y, -76.8);
         A = this._ablauf([
-          [0, () => { this._pfad(a, [[-104, 2.8, y]], 1.2, () => this._schau(a, d.spieler.k.x, d.spieler.k.z)); }],
-          [0.45, () => this._pfad(p, [[-102.4, 0.4, y]], 2)],
+          [0, () => this._pfad(a, [[-169.25, -76.8, y], [-169.9, -79, y]], 2.6, () => this._schau(a, d.spieler.k.x, d.spieler.k.z))],
+          [0.45, () => this._pfad(p, [[-170.3, -77.6, y]], 5)],
           [1.35, () => { kippt = 1; d.klang.blech(0.5, false); }],
           [1.55, () => { kippt = -1; }],
           [1.95, () => this._sag(['aydin', 'Schuhe aus.'])],
@@ -415,26 +478,25 @@ export class Station9 extends Offenspiel {
     };
   }
   _s_tee() {
-    const d = this.d, y = DACH_HOEHE, w = this._wohnungHer(), a = this._aydinHer(), p = this._dachPartner(); let A = null, fertig = false, tv = 0;
-    const [tx, tz] = ORT.tisch; this._marke(tx, tz); this._pfad(p, [[-108.8, 0.4, y]], 1.6, () => this._schau(p, tx, tz + 1.4));
-    this._punkt(-108.2, 1.6, 'An den Tisch setzen', () => {
-      this.P = []; d.spieler.gesperrt = true; d.lauf.waffen = 'keine'; d.spieler.gier = blickt([d.spieler.k.x, d.spieler.k.z], [-109.6, 1.4]); d.spieler.nick = -0.25; this.d.held.heile(999);
+    const d = this.d, y = WOHN_HOEHE, tv = this._wohnungHer(), a = this._aydinHer(), p = this._dachPartner(); let A = null, fertig = false, an = 0;
+    const [tx, tz] = ORT.tisch; this._marke(tx, tz); this._pfad(p, [[-169.25, -76.8, y], [-168, -77.2, y], [-166, -76.9, y], [-165.6, -75.6, y]], 1.8, () => this._schau(p, tx, tz)); this._pfad(a, [[-169.25, -76.8, y], [-167, -78.4, y]], 1.4);
+    this._punkt(tx, tz, 'An den Tisch setzen', () => {
+      this.P = []; d.spieler.gesperrt = true; d.lauf.waffen = 'keine'; d.spieler.gier = blickt([d.spieler.k.x, d.spieler.k.z], [-165.6, -75.6]); d.spieler.nick = -0.3; this.d.held.heile(999);
       this._sag(['chalk', 'Ich hab nur gesehen, wie du mit dem Bullen geredet hast.'], ['funke', 'Und der Kaffee?'], ['chalk', 'Der war einfach da.'], ['chalk', 'Levin sollte die Kapsel zum Daily Pulse bringen. Darauf sind die Aufzeichnungen der manipulierten Ampelanlage.']);
       A = () => {
-        if (!tv && this._gesagt()) { tv = 1; this._pfad(a, [[-108.6, -0.3, y]], 1.2); d.spieler.gier = blickt([d.spieler.k.x, d.spieler.k.z], [-109, -0.95]); d.spieler.nick = -0.1; w.userData.tv.userData.zeig(true, true, 'EILMELDUNG'); this._sag(['tv', 'Ein Angehöriger der Feuerwache 9 steht unter Verdacht, den Fahrzeugbrand selbst verursacht zu haben.']); }
-        else if (tv === 1 && this._gesagt()) { tv = 2; this._spaeter(2.5, () => { fertig = true; }); }
+        if (!an && this._gesagt()) { an = 1; this._pfad(a, [[-164.7, -77.9, y]], 1.2); d.spieler.gier = blickt([d.spieler.k.x, d.spieler.k.z], [-163.75, -76.8]); d.spieler.nick = -0.15; tv.userData.zeig(true, true, 'EILMELDUNG'); this._sag(['tv', 'Ein Angehöriger der Feuerwache 9 steht unter Verdacht, den Fahrzeugbrand selbst verursacht zu haben.']); }
+        else if (an === 1 && this._gesagt()) { an = 2; this._spaeter(2.5, () => { fertig = true; }); }
       };
-    }, { weit: 2.2 });
+    }, { weit: 1.6, y });
     return (dt) => { if (A) A(dt); if (fertig) { d.spieler.gesperrt = false; d.lauf.waffen = 'alle'; return true; } return false; };
   }
 
   // 4.1: the newspaper
   _redaktionHer() {
-    const [x, z] = ORT.redaktionTisch, y = this.boden(x, z);
+    const y = RED_HOEHE;
     this._hol('blaetter', () => { this._blaetter('mission'); return true; });
-    this._hol('pult', () => this._ding(B9.tisch(1.5, 0.7), x, y, z, 0.75));
-    const tv = this._hol('tv', () => this._ding(B9.monitor(), x, y + 0.8, z, 0.75));
-    const mara = this._hol('mara', () => this._figur('mara', x - 0.8, z + 0.9, { gier: 2.4 }));
+    const tv = this._hol('tv', () => this._ding(B9.monitor(), -166.3, y + 0.82, -16.1, Math.PI + 1.9));   // turned to Mara until she shows it
+    const mara = this._hol('mara', () => this._figur('mara', -167.6, -16.4, { gier: 2.3, y }));
     return { tv: tv.o, mara };
   }
   _s_zeitung() {
@@ -459,30 +521,32 @@ export class Station9 extends Offenspiel {
     let t = 0, i = -1; return (dt) => { t += dt; const n = Math.floor(t / 2.4); if (n !== i && n < L.length) { i = n; const [s, axt, feuer] = L[n]; tv.userData.zeig(axt, feuer, original ? 'ORIGINAL' : 'DAILY PULSE · VIDEO'); this.d.anzeige.rede('Video', s, 2.4); if (n < (original ? 1 : 2)) this._ton('bahn'); } if (t > L.length * 2.4) { dann && dann(); return true; } return false; };
   }
   _s_video() {
-    const d = this.d, { tv, mara } = this._redaktionHer(), [x, z] = ORT.redaktionTisch; this._partner('chalk', ORT.redaktion[0] + 3, ORT.redaktion[1] + 1);
+    const d = this.d, { tv, mara } = this._redaktionHer(), [x, z] = ORT.redaktionTisch, y = RED_HOEHE;
+    const c = this._partner('chalk', -168, -18.4, y); c.fig.position.set(-168, y, -18.4); this._schau(c, -166.3, -16.1);
     let V = null, gesehen = 0, fertig = false; this._marke(x, z);
-    // in front of the screen (it is turned 0.75), not inside the desk
-    const spiel = () => { d.spieler.setzeOrt(x + 0.9, z + 0.95, blickt([x + 0.9, z + 0.95], [x, z]), this.boden(x, z) + 0.1); d.spieler.nick = -0.27; V = this._video(tv, false, () => { V = null; if (!gesehen++) { this._sag(['funke', 'Die Bahn. Zweimal derselbe Schlag. Das ist geschnitten.'], ['mara', 'Der Mann, der das gebracht hat, wollte warten, bis es gedruckt ist.']); } this._punkt(x, z, 'Noch mal ansehen', () => { this.P = []; spiel(); }, { weit: 2.4 }); }); };
-    this._punkt(x, z, 'Kapsel übergeben und Video ansehen', () => { this.P = []; this.w.s.kapsel = 'mara'; this.w.s.variante || (this.w.s.variante = 'gefangen'); this._schau(mara, d.spieler.k.x, d.spieler.k.z); spiel(); }, { weit: 2.4 });
-    return (dt) => { if (V) V(dt); if (gesehen && !V && this._gesagt()) fertig = true; if (fertig) this.P = []; return fertig; };
+    const spiel = () => { d.lauf.waffen = 'keine'; d.spieler.setzeOrt(x, z, blickt([x, z], [x, z + 1]), y + 0.05); d.spieler.nick = -0.27; V = this._video(tv, false, () => { V = null; if (!gesehen++) { this._sag(['funke', 'Die Bahn. Zweimal derselbe Schlag. Das ist geschnitten.'], ['mara', 'Der Mann, der das gebracht hat, wollte warten, bis es gedruckt ist.']); } this._punkt(x, z, 'Noch mal ansehen', () => { this.P = []; spiel(); }, { weit: 2.4, y }); }); };
+    this._punkt(x, z, 'Kapsel übergeben und Video ansehen', () => { this.P = []; this.w.s.kapsel = 'mara'; this.w.s.variante || (this.w.s.variante = 'gefangen'); this._schau(mara, d.spieler.k.x, d.spieler.k.z); spiel(); }, { weit: 2.4, y });
+    return (dt) => { if (V) { tv.rotation.y += (Math.PI - tv.rotation.y) * Math.min(1, dt * 4); V(dt); } if (gesehen && !V && this._gesagt()) fertig = true; if (fertig) this.P = []; return fertig; };
   }
+  // 4.2: somebody on the barber's roof across the avenue
   _s_kamera() {
-    const d = this.d; this._redaktionHer(); const p = this._partner('chalk', ORT.redaktion[0] + 3, ORT.redaktion[1] + 1);
-    const ben = this._hol('ben', () => this._figur('ben', -142, -31.5, { gier: -1.4 })); this._schau(ben, ORT.redaktion[0], ORT.redaktion[1]);
-    const by = this.boden(-142, -31.5); let blitz = null, t = 0;
+    const d = this.d; this._redaktionHer(); const p = this._partner('chalk', -168, -18.4, RED_HOEHE);
+    const [bx, bz, by] = BEN_DACH, ben = this._hol('ben', () => this._figur('ben', bx - 0.45, bz - 0.25, { gier: -1.9, y: by + 0.75 })); this._hol('tritt', () => this._ding(B9.tisch(0.8, 0.8), bx - 0.45, by, bz - 0.25)); let blitz = null, luke = null, t = 0;
     const A = this._ablauf([
-      [0, () => { blitz = this._ding(new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 5, 4) })), -141.6, by + 1.5, -31.5); d.spieler.gier = blickt([d.spieler.k.x, d.spieler.k.z], [-142, -31.5]); d.klang.tick(); }],
-      [0.3, () => { if (blitz) this.bild.weg(blitz); this._schau(p, -142, -31.5); }],
+      [0, () => { blitz = this._ding(new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 5, 4) })), bx - 0.5, by + 1.5, bz); const x = -165.45, z = -16.75; d.lauf.waffen = 'keine'; d.spieler.setzeOrt(x, z, blickt([x, z], [bx, bz]), RED_HOEHE + 0.05); d.spieler.nick = Math.atan2(by + 1.2 - (RED_HOEHE + 1.7), Math.hypot(bx - x, bz - z)); d.klang.tick();
+        luke = this._ding(new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 1.1).translate(0, 0, 0.55), new THREE.MeshStandardMaterial({ color: '#4a4a50', roughness: 0.6, metalness: 0.4 })), bx + 1.4, by + 0.06, bz + 0.4).o; luke.rotation.x = -1.9; }],
+      [0.3, () => { if (blitz) this.bild.weg(blitz); this._schau(p, bx, bz); }],
       [0.65, () => this._sag(['chalk', 'Da! Der mit der Kamera!'])],
-      [1.15, () => this._pfad(ben, [[-134, -31], ORT.tor], 4.6)],
-      [1.8, () => { d.klang.blech(0.8, false); this._sag(['funke', 'Alte Jacke, altes Abzeichen. Feuerwache 9.']); }],
+      [1.15, () => this._pfad(ben, [[bx + 1.4, bz + 0.9, by]], 2.4)],
+      [1.9, () => { this.bild.weg(ben); delete this.cache.ben; d.klang.blech(0.8, false); this._sag(['funke', 'Alte Jacke, altes Abzeichen. Feuerwache 9.']); }],
     ]);
-    return (dt) => { t += dt; const z = A(dt); return z && t > 3; };
+    return (dt) => { t += dt; if (luke && t > 1.9) luke.rotation.x = Math.min(0, luke.rotation.x + dt * 8); const z = A(dt); return z && t > 3; };
   }
   // 4.3: two ways; the other one takes a sensible one on her own
   _s_verfolgung() {
     const d = this.d, ben = this._hol('ben', () => this._figur('ben', ...ORT.tor)), p = this._partner(this.d.spiel.heldId === 'chalk' ? 'funke' : 'chalk', ORT.redaktion[0] + 3, ORT.redaktion[1] + 1);
     this.duo = {}; const P = [ORT.tor, [-116, -36.5], [-104, -37], [-96, -33], [-95.4, -20], [-95.4, -34], ORT.benEnde]; ben.lauf = null;
+    d.lauf.waffen = 'alle'; p.fig.position.set(ORT.redaktion[0] + 2, this.boden(ORT.redaktion[0] + 2, ORT.redaktion[1] - 1), ORT.redaktion[1] - 1);   // out of the newsroom
     const J = new Jagd(P, { tempo: 6.6, verloren: 1e9, fang: 2.4 }); const alt = this._figur('alt', ORT.benEnde[0] - 1.4, ORT.benEnde[1] + 1.2);
     let t = 0, tor = false, pu = 0; this._pfad(p, [[-130, -30], [-105, -33], [-97, -36]], 4.8);
     this._punkt(-97, -31, 'Das Hoftor zuschlagen', () => { this.P = []; tor = true; d.klang.blech(1, true); this._ding(new THREE.Mesh(new THREE.BoxGeometry(0.15, 2.2, 3.4), new THREE.MeshStandardMaterial({ color: '#23262b', metalness: 0.6, roughness: 0.5 })), -96.6, this.boden(-96.6, -29) + 1.1, -29); this._sag(['funke', 'Hier geht\'s nicht weiter.']); }, { weit: 2.4 });
@@ -613,15 +677,15 @@ export class Station9 extends Offenspiel {
     const d = this.d, { r, x } = this._wandSzene(), lp = this._hol('lappen', () => this._ding(B9.lappen(), x - 0.2, 0.9, 71.25));
     this.bild.raeume('ruiz'); this.cache.russ || (this.cache.russ = this._russ(0, 'mission'));
     let putzt = -1, gegangen = false, t = 0;
-    this._punkt(x - 0.2, 70, 'Wand weiter sauber machen', () => { this.P = []; putzt = 0; d.spieler.setzeOrt(x - 0.2, 69.8, Math.PI, 0.1); d.spieler.gesperrt = true; r.fig.userData.hocke?.(false); this._pfad(r, [[x - 1.5, 70.4]], 1.2, () => { r.fig.rotation.y = 0; }); }, { weit: 2.4 });
+    this._punkt(x - 0.2, 70, 'Wand weiter sauber machen', () => { this.P = []; putzt = 0; d.spieler.setzeOrt(x - 0.2, 70.2, Math.PI, 0.1); d.spieler.gesperrt = true; r.fig.userData.hocke?.(false); this._pfad(r, [[x - 1.5, 70.4]], 1.2, () => { r.fig.rotation.y = 0; }); }, { weit: 2.4 });
     this._ziel('Mach die Wand sauber (F) oder geh');
     return (dt) => {
       t += dt;
       if (putzt >= 0) {
-        putzt += dt; lp.o.position.set(x - 0.15 + Math.sin(putzt * 5.5) * 0.42, 1.3 + Math.cos(putzt * 11) * 0.14, 71.28); if (Math.floor(putzt / 0.55) !== Math.floor((putzt - dt) / 0.55)) this._ton('wischen');
-        const a = B9.rechterArm(r.fig); if (a) a.rotation.x = 1.6 + Math.sin(putzt * 5.5) * 0.4;
+        putzt += dt; lp.o.position.set(x - 0.15 + Math.sin(putzt * 5.5) * 0.42, 1.3 + Math.cos(putzt * 11) * 0.14, 71.28); this._wischhand(lp.o); if (Math.floor(putzt / 0.55) !== Math.floor((putzt - dt) / 0.55)) this._ton('wischen');
+        halte(r, 'putzt', { arm_r: [1.6 + Math.sin(putzt * 5.5) * 0.4, -0.1] });
         if (putzt > 2.5 && !this.cache.streif) { this.cache.streif = this._russ(2, 'mission'); this.cache.russ.visible = false; this.w.s.wand = true; this._ton('knarren'); this._sag(['chalk', 'Ich hab die Klinke unten gehalten!']); }
-        if (putzt > 5 && this._gesagt()) { d.spieler.gesperrt = false; return true; }
+        if (putzt > 5 && this._gesagt()) { this._wischhand(null); d.spieler.gesperrt = false; return true; }
       } else if (d.spieler.k.z < 62 && t > 2) { if (!gegangen) { gegangen = true; this._ton('knarren'); this._sag(['chalk', 'Ich hab die Klinke unten gehalten!']); } return this._gesagt(); }
       return false;
     };
@@ -650,8 +714,9 @@ export class Station9 extends Offenspiel {
   _rufen() { if (this.w.s.fertig.s9_4 && !this.w.s.mara) { const [wer, satz] = NACHREDE[(this.nachNr = (this.nachNr || 0) + 1) % NACHREDE.length]; this.d.anzeige.rede(wer, satz, 3.4); return; } super._rufen(); }
   _reden(ort) {
     const s = this.w.s;
-    if (this.d.lauf.art === 'offen' && s.fertig.s9_5 && !s.mara && weg(ort, ORT.redaktion) < 4) return { text: 'Mara die Sicherung geben', tu: () => { s.mara = true; this.d.anzeige.rede('Mara', 'Morgen steht die Gegendarstellung auf Seite eins.', 4); this._stadt(); this.sichere(); } };
-    if (this.d.lauf.art === 'offen' && s.fertig.s9_3 && weg(ort, [ORT.wohnung[0] + 1, ORT.wohnung[1]]) < 4 && this.d.spieler.k.y > 6) return { text: 'Frau Aydin besuchen', tu: () => this.d.anzeige.rede('Frau Aydin', 'Schuhe aus. Dann gibt es Tee.', 3.4) };
+    if (this.d.lauf.art === 'offen' && s.fertig.s9_5 && !s.mara && weg(ort, ORT.redaktionTisch) < 3.5) return { text: 'Mara die Sicherung geben', tu: () => { s.mara = true; this.d.anzeige.rede('Mara', 'Morgen steht die Gegendarstellung auf Seite eins.', 4); this._stadt(); this.sichere(); } };
+    const e = this.d.lauf.art === 'offen' && erwachtReden(this, ort); if (e) return e;
+    if (this.d.lauf.art === 'offen' && s.fertig.s9_3 && weg(ort, ORT.wohnung) < 3.5 && this.d.spieler.k.y > 2.5) return { text: 'Frau Aydin besuchen', tu: () => this.d.anzeige.rede('Frau Aydin', 'Schuhe aus. Dann gibt es Tee.', 3.4) };
     if (this.ruiz && weg(ort, this.ruizOrt) < 2.6) return { text: 'Mit Ruiz reden', tu: () => this.d.anzeige.rede('Ruiz', s.fertig.s9_5 ? 'Ich habe dich seit Tagen nicht gesehen. Offiziell.' : 'Fass nichts an.', 3.4) };
     return super._reden(ort);
   }
