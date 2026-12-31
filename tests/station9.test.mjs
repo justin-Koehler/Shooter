@@ -40,3 +40,15 @@ test('Wachen: unbemerkt, Verdacht, erkannt', () => {
   assert.equal(w.schritt(1, k, { x: 0, z: 5 }), 'erkannt');
   assert.equal(new Wahrnehmung().schritt(2, k, { x: 0, z: -5 }, true), 'verdacht');   // heard, not seen
 });
+
+test('Figuren: die Schritte folgen dem Weg, im Stand hängen die Beine gerade, die Gesten enden', async () => {
+  const THREE = await import('three'), { regung, geste } = await import('../quelle/station9regung.js');
+  const f = new THREE.Group(), innen = new THREE.Group(); f.add(innen); innen.teil = {};
+  for (const n of ['rumpf', 'arm_l', 'arm_r', 'bein_l', 'bein_r']) innen.add(innen.teil[n] = new THREE.Group());
+  const d = { fig: f }, w = { spieler: null, spricht: null }; let weit = 0;
+  for (let i = 0; i < 90; i++) { f.position.z += 1.4 / 30; regung(d, 1 / 30, w); weit = Math.max(weit, Math.abs(innen.teil.bein_l.rotation.x)); }
+  assert.ok(weit > 0.25 && weit < 0.7, String(weit));
+  geste(d, 'schreck');
+  for (let i = 0; i < 90; i++) regung(d, 1 / 30, w);
+  assert.ok(Math.abs(innen.teil.bein_l.rotation.x) < 0.02); assert.equal(d.gesten.length, 0);
+});
