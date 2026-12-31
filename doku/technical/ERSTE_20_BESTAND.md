@@ -1,0 +1,76 @@
+# Erste 20 Minuten: Bestand und Aufteilung (Phase 1)
+
+Stand 31.12.2026, `main` ce6d53f. Auftrag: [vorgaben/erste-20-minuten.md](../vorgaben/erste-20-minuten.md). Den allgemeinen Bestand der offenen Welt nennt [OPEN_WORLD_2_BESTAND](OPEN_WORLD_2_BESTAND.md).
+
+## Wie geprüft wurde
+
+- Automatischer Durchlauf in Chromium ohne Grafikkarte, Stufe `niedrig`. `first` und `sekunden` liefen bis zur freien Stadt, keine Seitenfehler.
+- **Abgekürzt:** Held an die Zielorte gesetzt, Gegner per Code besiegt, Held unverwundbar, die Kapsel im Zug per Code geöffnet, in Abschnitten über gesetzte Sicherungspunkte.
+- 24 Missionsorte angesprungen: keiner schiebt den Helden weg oder hebt ihn an.
+- Regeltests `offenwelt`, `kampagne`, `weltbus`, `lockdown`, `mission01`: 47 grün.
+- **Nicht geprüft:** Laufwege zu Fuß, echte Spielzeit, Kampfgefühl, Bildrate, andere Grafikstufen, Ton, Menüweg „New Game“ (nur im Code gelesen).
+
+## Ablauf heute
+
+1. **New Game** stellt Jonas in die Wache `[43, 55]`, ohne Waffe und ohne Mission. Nach 5 s ruft Ruiz. Die Mission beginnt erst, wenn man draußen das Zeichen annimmt.
+2. **`first`:** zum Auto an der Fulton Avenue, zwei Feuer löschen, Tür aufbrechen, Fahrer holen (je eine gehaltene Taste), zurücklaufen, weißer Blitz.
+3. **`sekunden`:** Platz räumen, Haltestelle, Funkes Feuer erwacht, Crawler mit der Axt, Gewehr, Vorplatz halten, HELIOS-Zelt, Zaun, AEGIS schießt, Zugkampf mit Kapsel, Rückblende zu Mia, freie Stadt.
+4. Danach wartet `ausnahme` (Lockdown). Der Spieler startet sie selbst.
+
+Die Daten stehen in `quelle/offenmissionen.js`, die Schritte in `quelle/kampagne.js`, die Ereignisse in `quelle/offenspiel.js` (`ereignis`).
+
+## Soll und Ist je Abschnitt
+
+| Abschnitt | Heute vorhanden | Fehlt |
+|---|---|---|
+| 05 Intro | nichts: `offenspiel._frei` ruft `d.szenen`, das es seit dem Entfernen der Zwischensequenzen nicht gibt | ganze Sequenz, Übergang in die Ich-Sicht |
+| 06 Wache und Weg | begehbare Wache mit Kaffee, Karte, Spind, Ermittlungswand; Stadtleben | Ausrüstungsschritt, Zurufe, Handgruß, Becher, FIZZ!-Mango (nur andere Sorten), Foto, alte Frau, Rauchsäule als Ziel |
+| 06 Rettung | Unfallauto mit Zuständen, Feuer, Handgriffe | gestufte Tür mit Axtschlägen, Lastübergabe mit zweimal Klopfen, Stützen und Tragen (der Gerettete läuft allein), Daniel als gespeicherte Person |
+| 07 Sieben Sekunden | weißes Bild, Beben, Taubheit, Himmelswechsel | Zeitleiste, eingefrorene Welt, zweite Stadt, Mia, Spiegelbild |
+| 08 Nach dem Riss | Trümmer, vier Rettungen in freier Reihenfolge | Aufstehen, Wiedererkennen der Menschen, optionale Rettungen mit Folgen |
+| 09 Erstes Hollow | Crawler steigen aus der U-Bahn | Einführung mit Ben, Zögern, Mitarbeiterausweis, Hinweise je Fähigkeit |
+| 10 HELIOS | Zelt, Roboter, gemeinsames Tragen | Fahrzeuge, mitkämpfender Trupp, Voss |
+| 11 Grenze | Zaun, Frau, Umschwung | Mutter und Tochter als Weg-Aufgabe, Voss' Gründe, gewaltfreie erste Stufe |
+| 12 Zug | Zugkampf aus FRACTURE, Kapsel | Kletterweg (heute Sprung aufs Dach), Mädchen im Waggon, Gespräch, Lastübergabe, Drohne |
+| 13 Schluss | Funkzeilen, Banner `BROOKLYN` | Kamerafahrt, Elias' Stimme, Titel |
+| 14 Weltzustände | drei Phasen (`ruhe`, `katastrophe`, `besatzung`) | fünf Zustände |
+| 25 Checkpoints | Schritte `sicher` und nach Kämpfen, Speicherstand `v: 1` | Zuordnung CP01 bis CP11, Zustand von Personen und Gebäuden |
+
+Vorhanden und nutzbar: Klettern an Kanten (`kante.js`), Rutschen, Hitze, Druckflasche, Abpraller, Ereignisbus, Trupps auf Streife, Fahndung in Grundform.
+
+## Risiken und Abhängigkeiten
+
+- `offenspiel.js` und `offenmissionen.js` sind die Nadelöhre: Ohne vorherige Aufteilung stoßen parallele Threads dort zusammen.
+- `offenwelt.js` enthält Speicherstand **und** Fahndung. Checkpoints erst nach dem Fahndungs-Thread anfassen.
+- Eingefrorene Bewohner und Autos brauchen einen Zeitfaktor in `unterwegs.js`, `volk.js`, `stadtverkehr.js` (Bewohner-Thread).
+- Die Budgets für Dreiecke und Aufrufe sind schon überschritten (KNOWN_BUGS). Die zweite Stadt darf nichts doppelt zeichnen.
+- Alte Spielstände müssen ladbar bleiben (`liesStand`).
+
+## Widersprüche zu Früherem (neueste Aussage gilt: der Masterprompt)
+
+| Punkt | Früher | Umgang (Vorschlag, wo offen) |
+|---|---|---|
+| Sprache | Spiel, Stimmen und Menü sind englisch | **Justin entscheidet** |
+| Zwischensequenzen | 30.12., 11:31 angehalten, später entfernt | wieder freigegeben für Intro, Sieben Sekunden, Schluss |
+| Name | FRACTURE ist der Infinity-Modus | Titel „PANTHEON – FRACTURE“ wie verlangt, Modus vorerst unverändert |
+| HUD | 30.12.: alles an Figur und Waffe, kein Ultimate-Symbol | Anzeigen nach Abschnitt 23 an der Waffe lassen, kein Symbol |
+| Mia | Jonas erinnert sich am Ende von `sekunden` an ihren Namen | Rückblende streichen: Der Name fällt erst durch Elias |
+| Funkes Erwachen | Feuer geht an der Haltestelle in ihn | behalten, im Masterprompt nicht erwähnt |
+| AEGIS | schießt gleich auf Menschen, keine Stimme von Voss | Warnungen zuerst, Voss spricht |
+| Ballast | LORE-Tabelle: Gabe Moreno | Elias Bennett |
+| Zerstörung | 31.12., 16:42: keine kaputten Autos und Anomalien außer aus der Story | die Schäden hier sind Story, nur an diesen Orten |
+| Anfang | daneben `Day One` (`mission01`) und `Station 9 – Die Kapsel` | New Game ist dieser Ablauf, die anderen bleiben im Menü |
+
+## Phase 2: kleine Aufträge
+
+P2.0 läuft allein und zuerst. Danach P2.1 bis P2.3 gleichzeitig, P2.4 zuletzt.
+
+| Auftrag | Ziel | Eigene Dateien |
+|---|---|---|
+| P2.0 Gerüst und Start | New Game beginnt `first` in der Wache; Missionsdaten und Ereignisse in eigene Module, damit die nächsten sich nicht treffen | `offenmissionen.js`, `offenspiel.js`, neu `erste_first.js`, `erste_sekunden.js` |
+| P2.1 First Response | Wache einsatzbereit, Zurufe, Weg, Abschluss mit Ruhe, Übergang | `erste_first.js`, neu `erste_wache.js` |
+| P2.2 Rettung | Tür in Stufen, Lastübergabe mit zweimal Klopfen, Stützen; als wiederverwendbare Schritte | neu `rettung.js`, `rettungbild.js`, `kampagne.js`, `unfallauto.js` |
+| P2.3 Sieben Sekunden | Zeitleiste mit Riss, zuerst spielbar mit einfachen Mitteln | neu `risssequenz.js`, `risssequenzbild.js`; Zeitfaktor mit dem Bewohner-Thread |
+| P2.4 Checkpoints und Weltzustände | CP01 bis CP05, Daniel gespeichert, Laden stellt alles her | `offenwelt.js`, Tests; erst nach Fahndung |
+
+Alle Module liegen in `quelle/`. Die Abschnitte 09 bis 13 (zweite Hälfte) gehören in die Phasen 4 und 5.

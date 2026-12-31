@@ -14,6 +14,7 @@ Der Schweregrad ist nicht der Vorrang in [TASKS](TASKS.md). Ausführliche Berich
 
 | Schwere | Fehler | Bereich | Zustand |
 |---|---|---|---|
+| P2 | New Game startet `first` nicht: `offenspiel._frei` ruft `d.szenen`, das es nicht mehr gibt. Man steht ohne Mission in der Wache (aus dem Code gelesen) | Story | offen (P2.0) |
 | P1 | **Ballast ist unverwundbar, solange sein Bremsschild steht.** `anzeige()` in `ballastspiel.js` schreibt die Schildpunkte in `held.schutz`, `held.schaden()` bricht bei `schutz > 0` vor `held.schirm` ab. Der Schild leert sich nie, das dritte Schwungrad und die Ultimate laden kaum | Gameplay | offen: die Behebung (41e146c) ist nicht in `main`; Ballast ist zurzeit ausgeblendet |
 | P2 | Budgets für Dreiecke und Aufrufe weit überschritten ([PERFORMANCE](../doku/technical/PERFORMANCE.md)) | Stadt, Technik | offen |
 | P2 | Ruckler im Kampf auf Hoch und Mittel, gemessen auf einem M3 Pro (längstes Bild 135 ms). Teils neue Shader, Ursache sonst offen ([PERFORMANCE](../doku/technical/PERFORMANCE.md)) | Technik, Optik | offen |
