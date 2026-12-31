@@ -63,7 +63,7 @@ Die Schritte 1 und 2 passen überall. Rig und Shader sind nur an Funke erprobt; 
 | Figur | Heutiger Aufbau | Vorschlag |
 |---|---|---|
 | Ori, Chalk | Ein Netz mit Knochengewichten, dazu die einfachere Fassung `fern` | Schritt 4 von `funke_spielkopf.py` nicht verwenden. Kopf im eigenen Bauskript (`ori_kopf.py`, `chalk_kopf.py`) ersetzen, ganz an den Knochen `kopf` binden, am Hals weich zu `hals` übergehen, Augen an `auge_l` und `auge_r`. `fern` mit erneuern und `COMIC_GEMALT` auch auf dem Weg für Figuren mit Knochen setzen |
-| Bewohner (`leute.glb`) | Starre Teile, kein eigener Knoten `kopf`, der Kopf steckt in `rumpf` | Kopf in `leute_kopf.py` ersetzen. Deutlich weniger Dreiecke als bei Funke, weil viele zugleich zu sehen sind. Texturgröße gegen den ersten Download prüfen (Grenze in `tests/stufen.test.mjs`) |
+| Story-Personen (Levin, Nora, Frau Aydin, Mara, Ben, Oskar, Ruiz) | Starre Körper aus `leute.glb` und `feuerwehr.glb` mit eigenem Knoten `kopf` | `person_spielkopf.py` baut `modelle/koepfe.glb`, `quelle/koepfe.js` tauscht den Kopf. Lädt mit `helden.paket`, nicht mit dem ersten Download. Bei Ruiz steht der Mund dabei still |
 
 ### Neu bauen
 Nach `helden.py` und `glb_klein.py` muss `funke_spielkopf.py` erneut laufen. Vorher `modelle/helden.glb` ohne den Kopf zurückholen, das Skript bricht sonst ab. `modelle.paket`, `helden.paket` und `heldenstadt.js` bei Konflikten nie von Hand zusammenführen, sondern neu bauen.

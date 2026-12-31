@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { figurNetz } from './leute.js';
 import { alsObjekt, istLeicht } from './modelle.js';
+import { setzeKopf } from './koepfe.js';
 
 export const WEHR = ['ruiz', 'wehr1', 'wehr2', 'wehr3'];
 const ALT = { ruiz: [0x2b3350, 2], wehr1: [0x3a3f52, 1], wehr2: [0x3a3f52, 4], wehr3: [0x3a3f52, 2] }, FERN = 7;   // the bystander until then; metres (at 90 degrees) to the light mesh
@@ -49,6 +50,7 @@ function setze(o) {
   const Y = {}; for (const n of ['rumpf', 'bein_l', 'bein_r']) Y[n] = T[n].position.y;
   let axt = null;
   o.userData.alt = false;
+  setzeKopf(T.kopf, z.wer);
   o.userData.lauf = (sw, d) => {                       // the leg that comes forward bends its knee
     T.bein_l.rotation.x = sw; T.bein_r.rotation.x = -sw; T.arm_l.rotation.x = -sw * 0.7; T.arm_r.rotation.x = sw * 0.7;
     for (const [s, k] of [['l', d], ['r', -d]]) { const soll = k > 1e-4 ? 1 - Math.min(1, Math.abs(sw) / 0.6) : 0; z.knie[s] += (soll - z.knie[s]) * 0.35; if (sw === 0) z.knie[s] = 0; form('bein_' + s, 1, z.hocke ? 0 : z.knie[s]); }
