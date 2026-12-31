@@ -27,6 +27,7 @@ Speicher im Browser: Schlüssel beginnen mit `heldenstadt.`. Die Namen bleiben, 
 - `spiel.leistung.daten()`: Messwerte. Neue Partikel über `partikelTopf` in `partikel.js`.
 - `offenplan.js`: alle Orte der offenen Welt.
 - `umwelt.js` (`TATEN`) und `umweltspiel.js` (`TU`): Stadt-Interaktionen, noch auf dem Branch.
+- `resonanz.js` (Regeln, `TATEN`), `resonanzplan.js` (Orte), `resonanzspiel.js` (Vorführung), `resonanzbild.js`/`resonanzpapier.js`/`resonanzfunke.js` (Netze): die Stadt reagiert von selbst auf Funke, Chalk und Ori.
 
 ## Gemeinsame Grundlage für Weltobjekte (geplant)
 Justins Handbuch nennt Bausteine wie `InteractableObject`, `DamageableComponent` und `ObjectState`. Wir haben kein Komponentensystem. Vorschlag: denselben Zweck mit dem erfüllen, was es gibt, und keine zweite Verwaltung daneben bauen.

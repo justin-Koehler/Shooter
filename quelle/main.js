@@ -11,6 +11,9 @@ import { baueMaterial, G, WIND } from './material.js';
 import { baueBrooklyn } from './brooklyn.js';
 import { bruchFuer, Bruchspiel } from './bruchspiel.js';
 import { Baelle, korbKaesten } from './baelle.js';
+import { Resonanzspiel } from './resonanzspiel.js';
+import { resonanzPlan } from './resonanzplan.js';
+import { oriKlang } from './oriklang.js';
 import { nutzeNetz, naechstesZiel } from './pfad.js';
 import { Leitlicht } from './leitlicht.js';
 import { Brenner, FUNKE, TATEN, flaschenKnall, flaschenSprung } from './funke.js';
@@ -1067,6 +1070,11 @@ async function start() {
   let waffe = 'gewehr', feuerAlt = false, axtGier = null, axtNick = null, duell = null, schulter = 0, weichBahn = null, axtGlut = 0;
   bruchspiel = spiel.bruch = bruch ? new Bruchspiel({ scene, bruch, raum, luft, gefecht, klang, schuss, spieler, anzeige, brenner, lauf, schattenNeu: () => { if (W.fest) W.fest.neu(); }, stufe: () => spiel.stufe, held, schlag: () => bild.schlag(), stil: (name) => stilRuf(name), axtHitze: () => (waffe === 'axt' ? axtGlut : 0), axtKuehle: (f) => { axtGlut = Math.max(0, axtGlut - f); } }) : null;
   baelle = spiel.baelle = new Baelle({ klang, schuss, anzeige, gefecht });   // the basketballs (baelle.js)
+  // the city notices who walks by (resonanz.js): drawings wake up for Chalk, paper folds for Ori, warmth and water answer Funke. Decoration only; resonanz=0 turns it off
+  const papierTon = oriKlang(klang), resonanz = spiel.resonanz = url.get('resonanz') !== '0' ? new Resonanzspiel({
+    scene, raum, spieler, orte: resonanzPlan(W.bilder), heiss: () => brenner.hitze >= 50, kampf: () => gefecht.lebend() > 0, aus: () => held.tot || !!spieler.gesperrt || spieler.flug || lauf.art === 'infinity',
+    ton: (h, tat) => { if (!klang.ctx || tat === 'still') return; if (h === 'funke') { if (tat === 'funk') klang.funk(); else if (tat === 'melder') for (let i = 0; i < 4; i++) klang._ton('square', 2900, 2900, 0.07, 0.025, { bei: i * 0.45 }); else if (tat !== 'kerzen' && tat !== 'loeschzug' && tat !== 'streife') klang._stoss(tat === 'scheibe' ? 0.5 : 1.2, 3200, 0.05, 'highpass', 0.7, { an: 0.25 }); } else if (h === 'ori') papierTon.knick(tat === 'schwarm' ? 1 : 0); else for (let i = 0; i < 4; i++) klang._stoss(0.06, 1500 + i * 260, 0.07, 'bandpass', 2.4, { bei: i * 0.085, bis: 2600 - i * 200 }); },
+  }) : null;
   const LICHT = { tag: 1, abend: 0.62, nacht: 0.34 };
   // --- Funke (player's table, 9 December): overheat, vent pressure (RMB), pressure tank (E), Halligan (V), flamethrower ultimate
   // a pressure tank goes off: the blast was worked out from the rifle's heat (or full force when a Breaker tore it open)
@@ -1655,6 +1663,7 @@ async function start() {
     }
 
     if (bruchspiel) bruchspiel.schritt(lauf.pause ? 0 : dt);
+    if (resonanz) resonanz.schritt(lauf.pause || imMenue ? 0 : dt, spiel.heldId);
     if (baelle) baelle.schritt(lauf.pause ? 0 : dt, gefecht.physik, spieler.flug || held.tot ? null : spieler.k);
     if (!imMenue) {
       // Gefecht: Roboter, Geschosse, Aufsammler
