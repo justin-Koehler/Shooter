@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Kampagne, pruefe, lesezeit } from '../quelle/kampagne.js';
-import { MISSIONEN, SPRECHER, KAPITEL } from '../quelle/kampagne_daten.js';
 import { aufStrasse } from '../quelle/pfad.js';
 
 // Eine gespielte Welt: der "Spieler" läuft zur Marke, erledigt Roboter, zerstört und sammelt nach kurzer Zeit.
@@ -28,50 +27,6 @@ function spielwelt(opt = {}) {
   };
   return w;
 }
-
-test('die Missionsdaten sind fehlerfrei', () => {
-  const f = pruefe(MISSIONEN, SPRECHER);
-  assert.deepEqual(f, []);
-  assert.equal(Math.max(...MISSIONEN.map((m) => m.kapitel)), KAPITEL.length);
-});
-
-test('pruefe findet kaputte Daten', () => {
-  const m = (schritte, mehr = {}) => [{ id: 'x', kapitel: 1, titel: 'T', start: [0, 0], schritte, ...mehr }];
-  const gut = [{ typ: 'funk', wer: 'mara', text: 'Los.' }, { typ: 'geh', ort: [0, 30], text: 'Geh' }, { typ: 'kampf', ort: [0, 40], gegner: { laeufer: 2 }, text: 'Kampf' }, { typ: 'funk', wer: 'mara', text: 'Gut.' }];
-  assert.deepEqual(pruefe(m(gut), SPRECHER), []);
-  assert.ok(pruefe(m(gut, { start: [50, 40] }), SPRECHER).length, 'Start im Haus');
-  assert.ok(pruefe(m([...gut.slice(0, 2), { typ: 'kampf', ort: [0, 40], gegner: { panzer: 2 }, text: 'K' }, gut[3]]), SPRECHER).length, 'unbekannter Roboter');
-  assert.ok(pruefe(m([...gut.slice(0, 2), { typ: 'kampf', ort: [0, 40], gegner: { koloss: 1 }, text: 'K' }, gut[3]]), SPRECHER).length, 'Koloss außerhalb boss');
-  assert.ok(pruefe(m([{ typ: 'funk', wer: 'niemand', text: 'Hallo' }, ...gut.slice(1)]), SPRECHER).length, 'unbekannter Sprecher');
-  assert.ok(pruefe(m([gut[0], gut[1], gut[0], gut[3]]), SPRECHER).length, 'keine Aufgabe');
-  assert.ok(pruefe(m([...gut.slice(0, 3), { typ: 'tanz' }, gut[3]]), SPRECHER).length, 'unbekannter Schritt');
-});
-
-test('die ganze Kampagne lässt sich durchspielen', () => {
-  const w = spielwelt();
-  const gespeichert = [];
-  const k = new Kampagne(MISSIONEN, w, { mission: 0 });
-  let geschafft = 0, t = 0;
-  for (; t < 3600 * 6 && k.zustand !== 'ende'; t += 0.1) {
-    w.spiele(0.1); w.lichthafen = !!(k.aktuell && k.aktuell.lichthafen);
-    for (const e of k.schritt(0.1)) { if (e.typ === 'geschafft') geschafft++; if (e.typ === 'speichern') gespeichert.push(e.stand.mission); }
-  }
-  assert.equal(k.zustand, 'ende', `hängt in Mission ${k.mission + 1}, Schritt ${k.schrittNr + 1}: ${w.zielText}`);
-  assert.equal(geschafft, MISSIONEN.length);
-  assert.deepEqual(gespeichert, MISSIONEN.map((_, i) => i + 1));
-  assert.ok(w.funkZahl >= MISSIONEN.length * 2);
-  assert.ok(!w.bossAn);
-});
-
-test('gespeicherter Stand: es geht bei der richtigen Mission weiter; nach der letzten ist Schluss', () => {
-  const w = spielwelt();
-  const k = new Kampagne(MISSIONEN, w, { mission: MISSIONEN.length });
-  assert.equal(k.zustand, 'ende');
-  const w2 = spielwelt();
-  const k2 = new Kampagne(MISSIONEN, w2, { mission: 0 });
-  assert.equal(k2.zustand, 'frei');
-  assert.deepEqual(w2.markeOrt, MISSIONEN[0].start);
-});
 
 test('Scheitern setzt auf den letzten sicheren Punkt zurück und räumt das Feld', () => {
   const mission = [{ id: 't', kapitel: 1, titel: 'Test', start: [0, 0], schritte: [

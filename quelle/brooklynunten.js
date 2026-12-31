@@ -8,7 +8,6 @@ import { ohne, Raum } from './kollision.js';
 import { BORD, planeBrooklyn } from './brooklynplan.js';
 import { RAEUME, STUFEN, STATION, KELLER, TIEF, WANDHOCH, DINGE_U, LAMPEN_U, loch } from './brooklynuntenplan.js';
 import { MOEBEL, wandschmuck } from './brooklynuntending.js';
-import { HZ, RZ } from './glsl.js';
 import { BILDER, text, kreis, spruehen, mensch, HAND } from './brooklynbilder.js';
 
 // The picture sheet of the way below (512 px): mosaic, boards, notes. The shared sheet of the street is full of other things;
@@ -108,8 +107,8 @@ function stoffUnten() {
     vertexShader: `attribute float aStoff; attribute vec3 aLicht; flat varying int vS; varying vec3 vC, vL, vW, vN;
       void main() { vS = int( aStoff + 0.5 ); vC = color; vL = aLicht; vW = position; vN = normal; gl_Position = projectionMatrix * viewMatrix * vec4( position, 1.0 ); }`,
     fragmentShader: `uniform sampler2D uBild; flat varying int vS; varying vec3 vC, vL, vW, vN;
-      ${HZ}
-      ${RZ}
+      float hz( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * .1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
+      float rz( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( hz( i ), hz( i + vec2( 1, 0 ) ), f.x ), mix( hz( i + vec2( 0, 1 ) ), hz( i + vec2( 1, 1 ) ), f.x ), f.y ); }
       float fuge( vec2 f, vec2 g, float b ) { vec2 d = min( f, 1.0 - f ) * g; return smoothstep( b * 0.4, b, min( d.x, d.y ) ); }
       void main() {
         vec3 c = vC, an = abs( vN ); vec2 q = an.y > 0.6 ? vW.xz : an.x > an.z ? vW.zy : vW.xy; float ton = smoothstep( 0.42, 0.58, rz( q * vec2( 0.55, 0.4 ) + 3.0 ) ), fern = clamp( fwidth( q.x ) * 22.0, 0.0, 1.0 ), eigen = 0.0;

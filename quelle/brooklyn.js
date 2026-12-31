@@ -96,7 +96,7 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
   for (const [f, weit] of nah) { const me = new THREE.Mesh(f.geometrie(), stoff); me.name = 'b_nah'; me.receiveShadow = true; me.matrixAutoUpdate = false; welt.add(ferne.nimm(me, weit)); }
   const stadt = KARTE.gross ? new Stadt(welt, { stoff, schilder, baeume: [2, 3].map((i) => ({ nah: baum(i), fern: baum(i, true) })), laub: ls }) : null; ferne.stadt = stadt;
   // everything parked: the block's own cars (the limousine on the left is cut open by an anomaly and stays there), then those of the big city
-  const park = ferne.park = new Parkplatz(welt, [...AUTOS_B.filter(([t, x]) => SEDAN[t] && !(t === 'limo' && x < 0)).map(([t, x, z, a]) => ({ typ: { taxi: z > 30 ? 'taxi_offen' : 'taxi', limo: 'limousine', polizei: 'polizei_offen', gelaende: 'kombi' }[t], x, z, a, farbe: t === 'limo' ? '#a8352b' : SEDAN[t] })),
+  const park = ferne.park = new Parkplatz(welt, [...AUTOS_B.filter(([t]) => SEDAN[t]).map(([t, x, z, a]) => ({ typ: { taxi: z > 30 ? 'taxi_offen' : 'taxi', limo: 'limousine', polizei: 'polizei_offen', gelaende: 'kombi' }[t], x, z, a, farbe: t === 'limo' ? '#a8352b' : SEDAN[t] })),
     ...(stadt ? stadt.plan.dinge.filter((d) => d.art.startsWith('auto')).map((d) => ({ x: d.x, z: d.z, a: d.a, ...wagenFuer(viertelBei(d.x, d.z), d.x, d.z) })) : [])]);
   welt.add(bewegt.netz(), dunst.netz());
   baueBodenfeld(P.kaesten); welt.add(grund(), kontakt(P.kaesten), schilderNetz(schilder), bilderNetz(bilder), kulisse(KARTE.gross), ...(KARTE.gross ? [] : ferndaecher().map((m) => ferne.nimm(m))));
@@ -111,7 +111,7 @@ export function baueBrooklyn(scene, M, { schatten = false, strasse = null, dinge
     // fallen leaves: thin at the trees, thicker along the kerb
     const arten = bodenBlaetter(), LM = new THREE.MeshStandardMaterial({ roughness: 0.8, side: THREE.DoubleSide }), c = new THREE.Color(), q = new THREE.Quaternion(), e = new THREE.Euler(), haufen = Array.from({ length: 46 }, () => { const [bx, bz] = BAEUME[r() * BAEUME.length | 0], w = r() < 0.5; return bx < 0 && bx > -14 ? [w ? 1 : 2, bx, bz + (r() - 0.5) * 16] : [0, bx + (r() - 0.5) * 6, bz + (r() - 0.5) * 6]; });
     for (const g of arten) {   // half of them lie in small drifts along kerbs and house fronts
-      const n = 110, im = new THREE.InstancedMesh(g, LM, n); im.name = 'b_blaetter';
+      const n = 45, im = new THREE.InstancedMesh(g, LM, n); im.name = 'b_blaetter';
       for (let i = 0; i < n; i++) {
         let x, z; if (r() < 0.55) { const [k, hx, hz] = haufen[r() * haufen.length | 0], d = (r() + r() - 1); z = hz + d * 1.1; x = k === 1 ? biege(-5.95 + r() * r() * 0.5, z) : k === 2 ? biege(-10.9 + r() * r() * 0.6, z) : hx + (r() + r() - 1) * 0.9; } else { const [bx, bz] = BAEUME[r() * BAEUME.length | 0]; x = bx + (r() + r() - 1) * 4.6; z = bz + (r() + r() - 1) * 5; }
         const strasse = Math.abs(x - mitte(z)) < 6 || (z < STRASSE_B.querSued && z > STRASSE_B.querNord), s = 0.55 + r() * 0.65; im.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(x, (strasse ? 0.012 : BORD + 0.01) + r() * 0.02, z), q.setFromEuler(e.set((r() - 0.5) * 0.5, r() * 6.3, (r() - 0.5) * 0.5)), new THREE.Vector3(s, s, s))); im.setColorAt(i, c.set(['#e9a52c', '#cf7a22', '#f0c04a', '#a8501e', '#8f9a3a', '#c4602a'][r() * 6 | 0]));

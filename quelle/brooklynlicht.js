@@ -5,7 +5,6 @@ import { anLinie } from './brooklynplan.js';
 import { lcg } from './brooklynform.js';
 import { Wanderschatten } from './wanderschatten.js';
 import { SONNENRICHTUNG, WOLKENSCHATTEN } from './comic.js';
-import { HZ } from './glsl.js';
 
 export function sonnenbaender() {
   const r = lcg(77), p = [], a = [], ix = [];
@@ -22,7 +21,7 @@ export function sonnenbaender() {
         p += q / max( quer, 0.05 ) * aBand.y * aBand.z * ( 1.0 + 0.5 * aBand.x ); vB = vec3( aBand.x, aBand.y, aBand.w ); vW = p; vNah = smoothstep( 0.12, 0.5, quer ) * smoothstep( 1.5, 5.0, distance( cameraPosition, p ) );
         gl_Position = projectionMatrix * viewMatrix * vec4( p, 1.0 ); }`,
     fragmentShader: `uniform vec3 uFarbe; uniform float uZeit; varying vec3 vB; varying vec3 vW; varying float vNah;
-      ${HZ}
+      float hz( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * .1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
       void main() { float rand = 1.0 - vB.y * vB.y, lang = smoothstep( 0.0, 0.1, vB.x ) * smoothstep( 1.0, 0.35, vB.x );
         vec2 q = vec2( vB.y * 7.0 + vB.z * 30.0 + sin( uZeit * 0.2 + vB.x * 9.0 ), vB.x * 60.0 + uZeit * 0.35 ), i = floor( q ), f = fract( q ) - 0.5 - 0.5 * ( vec2( hz( i ), hz( i + 9.0 ) ) - 0.5 );
         float korn = smoothstep( 0.16, 0.05, length( f * vec2( 1.0, 0.8 ) ) ) * step( 0.86, hz( i + 4.0 ) );

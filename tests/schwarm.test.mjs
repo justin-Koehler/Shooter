@@ -4,7 +4,6 @@ import { zufall } from '../quelle/zufall.js';
 import { Raum } from '../quelle/kollision.js';
 import { avX, stZ } from '../quelle/plan.js';
 import { Schlacht, ARTEN } from '../quelle/gegner.js';
-import { welle, Wellen } from '../quelle/wellen.js';
 
 const held = (x, z) => ({ x, y: 0, z, h: 1.8, r: 0.36, vx: 0, vz: 0, boden: true });
 
@@ -56,24 +55,3 @@ test('hundert Krabbler kosten wenig Rechenzeit', () => {
   assert.ok(ms < 3, ms.toFixed(2) + ' ms je Schritt');
 });
 
-test('Wellen bringen Schwärme: viele schwache, mit jeder Welle mehr', () => {
-  assert.ok(welle(1).krabbler >= 15);
-  assert.ok(welle(4).krabbler >= 80);
-  for (let n = 1; n < 12; n++) assert.ok(welle(n).krabbler <= 110);
-  assert.ok(welle(1).laeufer >= 5);
-});
-
-test('der Schwarm kommt in Rudeln; große Roboter haben ihre eigene Obergrenze', () => {
-  const w = new Wellen(zufall(6), { gleichzeitig: 8, schwarm: 60 });
-  let gross = 0, schwarm = 0, maxG = 0, maxS = 0, rudel = 0;
-  for (let t = 0; t < 60; t += 0.1) {
-    const a = w.schritt(0.1, gross + schwarm, schwarm);
-    const k = a.setze.filter((x) => x === 'krabbler').length;
-    if (k >= 8) rudel++;
-    schwarm += k; gross += a.setze.length - k;
-    maxG = Math.max(maxG, gross); maxS = Math.max(maxS, schwarm);
-  }
-  assert.ok(rudel >= 1, 'kein Rudel');
-  assert.ok(maxG <= 8, 'große: ' + maxG);
-  assert.ok(maxS <= 60, 'Schwarm: ' + maxS);
-});

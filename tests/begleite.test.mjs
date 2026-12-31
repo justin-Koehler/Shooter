@@ -2,8 +2,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Kampagne, pruefe } from '../quelle/kampagne.js';
-import { MISSIONEN, SPRECHER } from '../quelle/kampagne_daten.js';
-import { fokusMissionen } from '../quelle/fokus.js';
 
 function welt() {
   return {
@@ -109,18 +107,3 @@ test('begleite: he calls out robots relative to where the player looks', () => {
   assert.ok(w.funke.some(([wer, t]) => wer === 'oskar' && /left/i.test(t) && /high/i.test(t)), JSON.stringify(w.funke));
 });
 
-test('mission 2 of chapter 1: escort the technician from the Plaza to the West Substation, then the power comes back', () => {
-  const ids = fokusMissionen(MISSIONEN).map((m) => m.id);
-  assert.ok(MISSIONEN.some((m) => m.id === 'techniker'), 'parked for a later chapter (big story draft, 10 Dec)');
-  assert.ok(MISSIONEN.some((m) => m.id === 'sendepause'), 'the old mission stays in the code for later');
-  const m = MISSIONEN.find((x) => x.id === 'techniker');
-  assert.equal(m.kapitel, 1);
-  const b = m.schritte.find((s) => s.typ === 'begleite');
-  assert.ok(b && SPRECHER[b.wer], 'a new figure with a voice');
-  assert.ok(Math.hypot(b.von[0], b.von[1]) < 40, 'he starts at the Plaza');
-  assert.ok(b.ort[0] < -300, 'the West Substation is far west');
-  assert.ok(b.unterwegs && b.unterwegs.mehr > 0, 'more robots the further you go');
-  const i = m.schritte.indexOf(b);
-  assert.ok(m.schritte.slice(i).some((s) => s.typ === 'setze' && s.zeit === 'nacht'), 'the lights come back');
-  assert.deepEqual(pruefe([m], SPRECHER), []);
-});

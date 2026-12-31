@@ -14,6 +14,7 @@ Der Schweregrad ist nicht der Vorrang in [TASKS](TASKS.md). Ausführliche Berich
 
 | Schwere | Fehler | Bereich | Zustand |
 |---|---|---|---|
+| P3 | Kommt ein Sieg- oder Endbildschirm, während das Menübild noch Heldenmodelle lädt (erste Sekunden nach dem Start), erscheint „Something went wrong“ (`lobby.js`, `_zeichne` ohne `r`). War schon vor dem Entfernen des alten Spiels so | Oberfläche | offen |
 | P1 | **Ballast ist unverwundbar, solange sein Bremsschild steht.** `anzeige()` in `ballastspiel.js` schreibt die Schildpunkte in `held.schutz`, `held.schaden()` bricht bei `schutz > 0` vor `held.schirm` ab. Der Schild leert sich nie, das dritte Schwungrad und die Ultimate laden kaum | Gameplay | behoben auf `claude/project-thread-7iuucc` (41e146c, mit Test), wartet auf Upload und Prüfung |
 | P2 | Budgets für Dreiecke und Aufrufe weit überschritten ([PERFORMANCE](../doku/technical/PERFORMANCE.md)) | Stadt, Technik | offen |
 | P2 | Ruckler im Kampf auf Hoch und Mittel, gemessen auf einem M3 Pro (längstes Bild 135 ms). Teils neue Shader, Ursache sonst offen ([PERFORMANCE](../doku/technical/PERFORMANCE.md)) | Technik, Optik | offen |
