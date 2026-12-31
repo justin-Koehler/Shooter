@@ -2,7 +2,7 @@
 // alive), text(M, pl, alive) for the HUD, optional weg(L, M). L: InfinityLauf, M: the room's state. A room ends with L._geschafft().
 import { zugRaum } from './infinity_zug.js';
 
-const ROT = [1.4, 0.3, 0.15], GELB = [1, 0.75, 0.2], TUERKIS = [0.2, 1, 0.9], s = (x) => Math.max(0, Math.ceil(x));
+const ROT = [1.4, 0.3, 0.15], s = (x) => Math.max(0, Math.ceil(x));
 const weit = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // late or lost: the run goes on, the reward is plain
 const verpasst = (L, titel) => { L.P.lohn.misslungen = true; L.A.banner(titel, 'Only a plain card this time', 2.6, 'rot'); L._abschalten(); };
@@ -100,7 +100,7 @@ export const RAUM = {
   // a fort: walls with three gaps, turrets, a generator in the middle
   belagerung: {
     start(L, M, pl) {
-      const d = L.d, G = d.gefecht, q = L._ort(8, 18); M.x = q.x; M.z = q.z; M.nichtNah = true;
+      const d = L.d, G = d.gefecht, q = L._ort(8, 18); M.x = q.x; M.z = q.z;
       for (let i = 0; i < 9; i++) { if (i % 3 === 0) continue; const w = i / 9 * 6.283; L.kasten(q.x + Math.cos(w) * 7, 0, q.z + Math.sin(w) * 7, Math.abs(Math.sin(w)) > 0.7 ? 3.6 : 1.2, 1.9, Math.abs(Math.sin(w)) > 0.7 ? 1.2 : 3.6, { farbe: 0x3b4a6b, rand: 0xff3b30 }); }
       M.max = Math.round(1700 * pl.leben); M.id = G.objekt('generator', q.x, q.z, M.max); d.marke([q.x, q.z]);
       for (const a of L.P.welle < 9 ? ['bulwark', 'trooper', 'trooper', 'engineer'] : ['bulwark', 'marksman', 'trooper', 'trooper', 'engineer', 'warden']) L.neu(a, q.x + (Math.random() - 0.5) * 8, q.z + (Math.random() - 0.5) * 8);

@@ -9,6 +9,7 @@ Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrad
 31.12.: Patch, Ballast und Button sind ausgeblendet (`ARCHIV` in `quelle/heldenkonfig.js`); Archivieren des Codes ist eine eigene, spätere Aufgabe.
 
 31.12.: Läden Spätschicht, Restwert, Pixel & Pappe begehbar, ohne Verkauf (Justin): in main (PR 132). Verkauf, Währung, Automat: später.
+31.12.: Stadt auf den kleinen Ausschnitt verkleinert (Justin), großer Stand auf `archiv/grosse-stadt`. Station-9-Story kann darauf aufsetzen.
 31.12.: Altes HUD samt Code entfernt, nach den Löschungen von altem Spiel und Zwischensequenzen eingearbeitet (PR 128).
 
 ## Reihenfolge
@@ -95,6 +96,7 @@ Reihenfolge der Helden: Justin, 30.12., 15:58. Die Schritte 1 bis 3 davor sind e
 | P1 | Konturen und Lichtkanten aller Figuren gleich | bereit |
 | P1 | 3D-Grasbüschel heller | bereit |
 | P2 | Gemeinsames Windfeld für Bäume, Gras und Laub | geplant |
+| P1 | Gemaltes Feuer mit Rauch, Funken und Licht (`quelle/feuer.js`, brennt am Unfallauto, Probe `?feuer=0.7`; offen: Justins Urteil, Löschszene mit Dampf, Bildrate) | Justin |
 | | Urteil zu Referenzszene, Licht und Rasen | Justin |
 
 ## Stadt
@@ -197,3 +199,5 @@ Straße vor Station 9 aufgeräumt (31.12., `claude/project-thread-x44rvu`; `broo
 | `claude/project-thread-7iuucc` | Stadt-Interaktionen |
 | `claude/project-thread-xqi9ec` | Button, PR 31 |
 | `claude/project-thread-4862i5` | Zwischensequenzen, PR 27 |
+
+Gemalter Figurenstil, Funke-Kopf (31.12.): Aussehen von Justin bestätigt, Ablauf in `doku/art/gemalter-stil.md`, Werkzeuge `werkzeuge/blender/stil_figur.py` und `funke_grau_*.py`. Funkes Kopf ist auf `claude/project-thread-aie3bp` im Spiel (Menü, Endbildschirme, Station), PR 136. Offen: Plakat der Heldenauswahl, Mimik, Fernstufe.

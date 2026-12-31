@@ -15,11 +15,11 @@ import { STUFEN, pixelVerhaeltnis } from './stufen.js';
 const _schrei = new THREE.Vector3();
 const SCHLIFF = {
   uniforms: { tDiffuse: { value: null }, uZeit: { value: 0 }, uTreffer: { value: 0 }, uNot: { value: 0 }, uKorn: { value: 0.004 }, uStimmung: { value: 1 },
-    uSchlag: { value: 0 }, uTempo: { value: 0 }, uHieb: { value: new THREE.Vector3() }, uRiss: { value: new THREE.Vector3(0.5, 0.5, 0) }, uSchrei: { value: new THREE.Vector4(0.5, 0.5, 0, 0) }, uSeite: { value: 1.7 }, uScharf: { value: 0 }, uPunkt: { value: new THREE.Vector2(1 / 1280, 1 / 720) } },
+    uSchlag: { value: 0 }, uTempo: { value: 0 }, uHieb: { value: new THREE.Vector3() }, uRiss: { value: new THREE.Vector3(0.5, 0.5, 0) }, uSchrei: { value: new THREE.Vector4(0.5, 0.5, 0, 0) }, uSeite: { value: 1.7 }, uHitze: { value: new THREE.Vector4(0.5, 0.5, 0.1, 0) }, uScharf: { value: 0 }, uPunkt: { value: new THREE.Vector2(1 / 1280, 1 / 720) } },
   vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `
     uniform float uScharf; uniform vec2 uPunkt;
-    uniform sampler2D tDiffuse; uniform float uZeit, uTreffer, uNot, uKorn, uStimmung, uSchlag, uTempo, uSeite; uniform vec3 uHieb, uRiss; uniform vec4 uSchrei; varying vec2 vUv;
+    uniform sampler2D tDiffuse; uniform float uZeit, uTreffer, uNot, uKorn, uStimmung, uSchlag, uTempo, uSeite; uniform vec3 uHieb, uRiss; uniform vec4 uSchrei, uHitze; varying vec2 vUv;
     float zufall(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
     void main() {
       vec2 m = vUv - 0.5; float r2 = dot(m, m);
@@ -30,6 +30,8 @@ const SCHLIFF = {
       // the Screamer's voice: three rings run outwards from its mouth and bend the picture
       vec2 zs = (vUv - uSchrei.xy) * vec2(uSeite, 1.0), orte = vUv;
       if (uSchrei.w > 0.001) { float ds = length(zs) + 1e-4, w = 0.0; for (int i = 0; i < 3; i++) { float x = (ds - uSchrei.z + float(i) * 0.13) / 0.045; w += x * exp(-x * x); } vec2 ab = zs / ds * w * uSchrei.w / vec2(uSeite, 1.0); orte += ab * 0.05; saum += ab * 0.012; }
+      // Hitze über einem Feuer (feuer.js): die Luft flimmert, nur dort
+      if (uHitze.w > 0.001) { vec2 h = (vUv - uHitze.xy) * vec2(uSeite, 1.0) / vec2(uHitze.z * 0.6, uHitze.z); float m2 = max(0.0, 1.0 - dot(h, h)); orte += vec2(sin(h.y * 13.0 - uZeit * 11.0 + h.x * 4.0), 0.5 * sin(h.x * 11.0 + h.y * 7.0 - uZeit * 8.0)) * 0.0032 * m2 * uHitze.w; }
       vec3 c = vec3(texture2D(tDiffuse, orte + saum).r, texture2D(tDiffuse, orte).g, texture2D(tDiffuse, orte - saum).b);
       // reduced resolution: sharpen a little before the browser scales the picture up, never beyond the neighbours (no halos)
       if (uScharf > 0.01) {
@@ -365,6 +367,7 @@ export class Bild {
       u.uScharf.value = Math.max(0, Math.min(0.5, (1 - pr / voll) * 1.2)); u.uPunkt.value.set(1 / (window.innerWidth * pr), 1 / (window.innerHeight * pr));
       const sr = w.schrei;   // { ort: Vector3, t, stark }
       if (sr) { sr.t += dt; const p = _schrei.copy(sr.ort).project(this.kamera), da = p.z < 1 && Math.abs(p.x) < 1.6 && Math.abs(p.y) < 1.6, f = sr.t / 0.9; u.uSchrei.value.set(p.x * 0.5 + 0.5, p.y * 0.5 + 0.5, sr.t * 1.5, da && f < 1 ? (1 - f) * sr.stark * this.effekte : 0); if (f >= 1) w.schrei = null; }
+      if (w.hitze) { u.uHitze.value.copy(w.hitze); w.hitze = null; } else u.uHitze.value.w = 0;
       u.uRiss.value.set(w.riss.x, w.riss.y, w.riss.stark * an * this.effekte); u.uSeite.value = this.kamera ? this.kamera.aspect : 1.7;
     }
     if (this.strahlen) {

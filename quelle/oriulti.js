@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { ORI } from './ori.js';
 import { Senbazuru, FARBEN } from './oridrache.js';
 import { form, papierStoff } from './oripapier.js';
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), weich = (x) => { x = klemm(x); return x * x * (3 - 2 * x); }, _a = V(), _b = V(), _s = V(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4(), _c = new THREE.Color(), NULL = new THREE.Matrix4().makeScale(0, 0, 0), HOCH = V(0, 1, 0);
+import { klemm, weich } from './mathe.js';
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), _a = V(), _b = V(), _s = V(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4(), _c = new THREE.Color(), HOCH = V(0, 1, 0);
 // Sekunden ab Tastendruck: Linien am Boden, Kopf entsteht, Augen, Standbild, frei; auf: so schnell wächst der Leib (m/s); weg: Auflösung
 const VOR = ORI.drache.vorlauf;
 export const ABLAUF = { linien: 0.3, kopf: 0.7 + VOR, augen: 0.95 + VOR, tusche: 1.1 + VOR, frei: 1.4 + VOR, auf: 22, weg: 1.85, sitzt: 3 };

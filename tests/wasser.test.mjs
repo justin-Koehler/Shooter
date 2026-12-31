@@ -8,6 +8,4 @@ const feld = uferfeld(P.kaesten), bei = (x, z) => feld[Math.floor(z - FELD.z0) *
 test('Wasser: der Abstand zum Ufer stimmt am Uferpark, an Land ist er 0', () => {
   for (const z of [-60, -20, 40, 90, 120]) { assert.equal(bei(uferX(z) - 4, z), 0); assert.ok(bei(uferX(z) + 6, z) > 3.5 && bei(uferX(z) + 6, z) < 8, `z ${z}: ${bei(uferX(z) + 6, z)}`); }
 });
-test('Wasser: der Frachter und die Pfeiler der Hochbahn bekommen eine Schaumkante, das offene Wasser nicht', () => {
-  assert.equal(bei(162, 300), 0); assert.ok(bei(200, 300) > 20); const p = P.kaesten.find((k) => k.y0 <= -3.9 && k.x0 > 150); assert.ok(p && bei((p.x0 + p.x1) / 2, (p.z0 + p.z1) / 2) < 1);
-});
+test('Wasser: das offene Wasser bekommt keine Schaumkante', () => { assert.ok(bei(200, 100) > 20); });

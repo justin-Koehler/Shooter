@@ -2,7 +2,7 @@
 // rules no longer hold. Moving parts are few and cheap; schritt() runs them.
 import * as THREE from 'three';
 import { S, F, Form, lcg } from './brooklynform.js';
-import { BORD, BRUNNEN, HB, bahnlinie, mitte, ZEICHEN_B } from './brooklynplan.js';
+import { BORD, BRUNNEN, HB, bahnlinie, ZEICHEN_B } from './brooklynplan.js';
 import { wagen } from './brooklyngeschichte.js';
 import { flaechenrisse, rissPuls } from './goldriss.js';
 import { KARTE } from './stadtplan.js';

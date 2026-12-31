@@ -1,7 +1,7 @@
 // Station 9: the way down to the Sanctuary. A green and gold entrance of 1904 with a glass vault, and what the survivors
 // have put round it in the three months since the Fracture (STATION_D in brooklynplan.js holds the places).
 import * as THREE from 'three';
-import { S, F, lcg } from './brooklynform.js';
+import { S, F } from './brooklynform.js';
 import { BORD, STATION, STATION_D, KUGELN } from './brooklynplan.js';
 import { GITTER, RAEUME, STUFEN, TIEF as UNTEN } from './brooklynuntenplan.js';
 
@@ -71,7 +71,6 @@ export const DING = {
     // the cat that likes it warm
     f.kugel(0.1, 1.2, 0, 0.17, 10, F('#f08a2c'), S.stoff, 0.62); f.kugel(0.28, 1.24, 0.06, 0.095, 9, F('#f59a3c'), S.stoff); for (const s of [-1, 1]) f.dreieck([0.27, 1.3, 0.06 + s * 0.03], [0.27, 1.3, 0.06 + s * 0.085], [0.27, 1.38, 0.06 + s * 0.07], F('#d9702a'), S.stoff, [1, 0, 0]); f.zyl(0.21, 0.04, 1.17, 1.22, 0.085, 0.085, 8, F('#2f6fd0'), S.stoff);
   },
-  sandsaecke(f, r) { for (let j = 0; j < 4; j++) for (let i = 0; i < 5 - (j >> 1); i++) f.mit(new THREE.Matrix4().makeRotationY((r() - 0.5) * 0.2).setPosition(-1.25 + i * 0.6 + (j % 2) * 0.3, 0.14 + j * 0.23, (r() - 0.5) * 0.08), () => { f.kugel(0, 0, 0, 0.33, 10, F('#b99a6c', 0.88 + r() * 0.22), S.stoff, 0.42); }); },
   kisten(f, r, bild) { kiste(f, -0.55, 0.45, 0, 0.6, -0.4, 0.4, '#e9e2d2'); f.k(-0.13, 0.03, 0.1, 0.5, 0.43, 0.44, F('#d6322c'), S.lack); f.k(-0.25, 0.15, 0.22, 0.38, 0.43, 0.44, F('#d6322c'), S.lack); f.mit(new THREE.Matrix4().makeRotationY(0.3).setPosition(-0.1, 0.6, 0), () => { kiste(f, -0.4, 0.4, 0, 0.45, -0.3, 0.3, '#e9e2d2'); f.k(-0.06, 0.06, 0.07, 0.39, 0.33, 0.34, F('#d6322c'), S.lack); f.k(-0.16, 0.16, 0.17, 0.29, 0.33, 0.34, F('#d6322c'), S.lack); }); for (let i = 0; i < 4; i++) f.zyl(0.75 + (i % 2) * 0.26, -0.2 + (i >> 1) * 0.28, 0, 0.34, 0.11, 0.11, 10, F('#4aa3c8'), S.glas); },
   koffer(f) { for (const [x, z, a, w, h, c] of [[-0.35, 0, 0.2, 0.62, 0.72, '#a8452f'], [0.3, 0.1, -0.35, 0.5, 0.56, '#2f6f7a'], [0.05, 0.62, 1.3, 0.55, 0.3, '#c99a3a']]) f.in(x, 0, z, a, () => { f.k(-w / 2, w / 2, 0.03, h, -0.12, 0.12, F(c), S.lack, '', 0.06); for (const u of [-w * 0.28, w * 0.28]) f.k(u - 0.03, u + 0.03, 0.02, h + 0.01, -0.13, 0.13, F(c, 0.6), S.stoff, '', 0.02); f.k(-0.09, 0.09, h, h + 0.06, -0.02, 0.02, F(NAVY), S.lack); }); },
 };

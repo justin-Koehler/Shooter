@@ -19,6 +19,7 @@ import { Leitlicht } from './leitlicht.js';
 import { Brenner, FUNKE, TATEN, flaschenKnall, flaschenSprung } from './funke.js';
 import { Flaschen } from './flasche.js';
 import { Feuerbild } from './feuerbild.js';
+import { feuerProbe } from './feuer.js';
 import { imBau } from './innen.js';
 import { Ereignisse } from './ereignisse.js';
 import { weisseFlotte } from './flotte.js';
@@ -745,7 +746,7 @@ async function start() {
     if (online && !online.gast) koop.ruf(); else if (koop.wirt()) netz.sende('start', koop.startDaten());
   };
 
-  const leiseKraefte = () => { if (offen) offen.leise(); funkeKlang.leise(); kulisse.aus(); fracture.aus(); klang._dauer('hitzeZisch', 3000, 1, 0, false); heldenspiel.aufraeumen('pause'); };
+  const leiseKraefte = () => { funkeKlang.leise(); kulisse.aus(); fracture.aus(); klang._dauer('hitzeZisch', 3000, 1, 0, false); heldenspiel.aufraeumen('pause'); };
   const zumMenue = () => {
     if (offen) offen.schluss();
     klang.musik(0); musik.schnitt(); stimme.still(); sendung.aus(); if (W.sendung) W.sendung(null, false); leiseKraefte();
@@ -1987,6 +1988,7 @@ async function start() {
     if (bild.fx.includes('puls')) rissPuls.value = 0.35;
     { const z = (spiel.adernTest || (!imMenue && grossAn())) ? 1 : 0; if (z || adern.value > 0) adern.value = Math.abs(z - adern.value) < 0.01 ? z : adern.value + (z - adern.value) * Math.min(1, dt * 4); }   // ultimate: gold veins over weapon and arms
     if (gegnerLabor) gegnerLabor.schritt(schlacht, kamera);
+    if (url.has('feuer') && lauf.art !== 'menue') { spiel.feuerprobe ||= feuerProbe(scene, spieler, { stufe: spiel.stufe, staerke: parseFloat(url.get('feuer')) || 0 }); spiel.feuerprobe.stufe = spiel.stufe; spiel.feuerprobe.schritt(dt, kamera, bild.wirkung); }
     lichtvorrat.schritt(kamera); kontakt.schritt(STUFEN[spiel.stufe].kontakt ? schlacht.gegner : null, kamera);
     anzeige.randNot = bild.composer ? 0 : bild.wirkung.not * 0.4;
     bild.zeichne(dt);

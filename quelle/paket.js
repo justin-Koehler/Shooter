@@ -1,26 +1,8 @@
 // Holt die Modelle (modelle.paket, gebaut von werkzeuge/paket.mjs): gzip, darin 'PAK1', Länge des Verzeichnisses (u32),
 // Verzeichnis als JSON { name: [ort, länge, bereiche?] } und die Dateien hintereinander.
-// bereiche (nur .fig): je vier Zahlen ort, Bytes je Wert, Werte je Eintrag, Einträge. Diese Stücke liegen für gzip vorsortiert
-// (ordne) und werden beim Lesen verlustfrei zurückgestellt (stelleZurueck).
+// bereiche (nur .fig): je vier Zahlen ort, Bytes je Wert, Werte je Eintrag, Einträge (quelle/figurfilter.js).
 import { gunzipSync } from 'three/addons/libs/fflate.module.js';
 import { figurfilter } from './figurfilter.js';
-
-// each component on its own: difference to the entry before, zigzag, low bytes first, then high bytes
-export function ordne(b, o, w, k, n) {
-  const z = new Uint8Array(w * k * n), bit = w * 8, m = 2 ** bit - 1;
-  for (let c = 0, p = 0; c < k; c++, p += n * w) for (let i = 0, a = 0; i < n; i++) {
-    const j = o + (i * k + c) * w, v = w === 2 ? b[j] | b[j + 1] << 8 : b[j], d = (v - a) << (32 - bit) >> (32 - bit), q = ((d << 1) ^ (d >> 31)) & m; a = v;
-    z[p + i] = q; if (w === 2) z[p + n + i] = q >> 8;
-  }
-  return z;
-}
-export function stelleZurueck(b, o, w, k, n) {
-  const z = b.slice(o, o + w * k * n);
-  for (let c = 0, p = 0; c < k; c++, p += n * w) for (let i = 0, a = 0; i < n; i++) {
-    const q = w === 2 ? z[p + i] | z[p + n + i] << 8 : z[p + i], j = o + (i * k + c) * w; a += (q >> 1) ^ -(q & 1);
-    b[j] = a; if (w === 2) b[j + 1] = a >> 8;
-  }
-}
 
 export function lesePaket(bytes) {
   const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
