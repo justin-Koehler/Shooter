@@ -54,3 +54,4 @@ body.offen.handy :is(#of-hand, #of-plan, #of-wer) { display: block; position: ab
 #m-haupt > button#b-offen small { display: block; font: 500 clamp(14px, 2.2vh, 19px)/1.2 var(--o-lese); color: #e8dcc6; text-shadow: 0 1px 4px #1d0d44; }
 @media (prefers-reduced-motion: reduce) { #of-tafel.an, #of-weiss.an { animation: none; } }
 /* the train: a window, rounded, with a bar across; the city moves past behind it */
+body.offen #mission.dringend #auftrag-text { font-size: calc(30px * max(var(--hz, 1), 1)); }   /* the race clock, readable while running */

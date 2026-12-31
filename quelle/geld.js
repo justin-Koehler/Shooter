@@ -4,7 +4,7 @@ import { WAREN, ANKAUF } from './waren.js';
 
 export const STARTGELD = 40;
 // what legal work pays (proposals after Justin's table)
-export const LOHN = { haupt: 500, neben: 300, einsatz: [50, 90, 150], rennen: 150, rennenNochmal: 40 };
+export const LOHN = { haupt: 500, neben: 300, einsatz: [50, 90, 150], rennen: { bronze: 150, silver: 250, gold: 400 }, rennenNochmal: 40 };
 export const WARE = Object.fromEntries(WAREN.map((w) => [w.id, w]));
 export const BEUTE = Object.fromEntries(ANKAUF.map((a) => [a.id, a]));
 export const verbrauch = (w) => !w.wirkung.kosmetik && !w.wirkung.sammeln;   // eaten and drunk; everything else is kept

@@ -113,3 +113,9 @@ test('event director: time of day and story decide, big events are rare, the car
   assert.ok(!E.passt(id('karussell_aus'), w, 'tag')); w.s.gesagt.karussell = 1; assert.ok(E.passt(id('karussell_aus'), w, 'tag')); w.s.gesagt.karussell_zu = 1; assert.ok(!E.passt(id('karussell_aus'), w, 'tag'));
   let s = 7; const D = new Einsaetze(() => (s = (s * 16807) % 2147483647) / 2147483647), L = []; for (let i = 0; i < 300; i++) { const e = D.wahl([-20, 20], w, 'nacht'); D.nimm(e); L.push(e); D.ende(); } for (let i = 1; i < L.length; i++) assert.ok(!(L[i].groesse === 3 && L[i - 1].groesse === 3)); assert.ok(new Set(L.map((e) => e.id)).size > 12); assert.ok(!L.some((e) => e.gesucht));
 });
+
+test('race medals: fast is gold, slow is bronze', async () => {
+  const { medaille } = await import('../quelle/offenwelt.js');
+  const d = { ort: [0, 0], punkte: [[90, 0]] };   // 90 m: 10 s at sprint speed
+  assert.equal(medaille(d, 11), 'gold'); assert.equal(medaille(d, 13), 'silver'); assert.equal(medaille(d, 20), 'bronze');
+});
