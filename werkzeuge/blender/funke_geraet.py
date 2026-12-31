@@ -69,7 +69,7 @@ def vorne():
     w = kurve([km - Rk[1] * .022, km - Rk[1] * .040 + Rk[0] * -.026 + kn * .012, p + R[0] * -.040 + hoch * .020 + n * .014, p + R[0] * -.026 + hoch * .040], 260); t_, v_, s_ = rahmen_laengs(w, (0, -1, .1)); a = np.linspace(0, 8 * 2 * np.pi, 260)[:, None]
     W = w + (v_ * np.cos(a) + s_ * np.sin(a)) * .0065; T.append(glied(W[::2], lambda t, ph: .0024 + 0 * t, vorn=(.2, .3, 1), nt=190, nu=5, name='kabel', art='gummi', farbe='1f1b26', ziel=330))
     # Namensschild rechts
-    m, nn = auf(-27, 1.200, ab=.014), norm(aussen(-27, 1.200)); T.append(aufnaeher(auf(-20, 1.292, ab=.010), aussen(-20, 1.292), (0, 0, 1), .046, 3.0)); R2 = rahmen(np.cross((0, 0, 1), nn), nn); R2 = np.array([R2[0], np.cross(nn, R2[0]), nn])
+    m, nn = auf(-27, 1.200, ab=.014), norm(aussen(-27, 1.200)); R2 = rahmen(np.cross((0, 0, 1), nn), nn); R2 = np.array([R2[0], np.cross(nn, R2[0]), nn])
     lies = R2[0]
     def mal_n(T_, c):
         q = (T_.Q - m) @ R2.T; c = np.where((np.maximum(np.abs(q[:, 0]) - .0505, np.abs(q[:, 1]) - .0140) > 0)[:, None], hexf('d9a53e'), c)
@@ -96,10 +96,8 @@ def guertel():
     g = bahn(M, .010, Q=np.stack([*np.meshgrid(ph * .16, v * .05, indexing='ij'), np.zeros((120, 6))], -1), name='guertel', art='leder', farbe='5a3828', ziel=420)
     g.mal = lambda T, c: russ(naht(c, np.abs(T.Q[:, 1]) - .021, T.Q[:, 0], 'e0b27a'), T.Q, .3 + 0 * T.Q[:, 0], 55, 20); T = [g]
     p = auf(0, 1.002, st, .012); n = norm(A(0, -1, .05)); R = np.array([(1, 0, 0), np.cross(n, (1, 0, 0)), n])
-    T.append(dose(p, (.078, .062, .02), R, 0, 'metall', 'd9a53e', .0022, 170, None, 'schnalle9', lambda q: np.minimum(smax(polyfeld(q[:, :2], [(-.036, .020), (-.024, .029), (.024, .029), (.036, .020), (.036, -.020), (.024, -.029), (-.024, -.029), (-.036, -.020)]), np.abs(q[:, 2]) - .0045, .0025),
+    T.append(dose(p, (.078, .062, .02), R, 0, 'metall', 'd9a53e', .0022, 170, None, 'guertelschnalle', lambda q: np.minimum(smax(polyfeld(q[:, :2], [(-.036, .020), (-.024, .029), (.024, .029), (.036, .020), (.036, -.020), (.024, -.029), (-.024, -.029), (-.036, -.020)]), np.abs(q[:, 2]) - .0045, .0025),
                   1e3) + 0 - .0 * q[:, 0]))
-    f = dose(p + n * .0035, (.062, .046, .006), R, .003, 'lack', 'a81a22', .0022, 60, None, 'schnallenfeld'); T.append(f)
-    T.append(relief('9', p + n * .0072, R, .036, .004, name='neun', art='metall', farbe='f2bd4b', ziel=200))
     for x in (-.075, .080):
         a = 40 if x > 0 else -34; q, nn = auf(a, 1.006, st, .008), aussen(a, 1.006, st); T.append(dose(q, (.020, .064, .011), rahmen(np.cross((0, 0, 1), nn), nn), .004, 'leder', '3b241c', .003, 60, None, 'schlaufe'))
     return T + leistenhaken()

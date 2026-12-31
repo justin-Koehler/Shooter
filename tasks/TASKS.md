@@ -6,7 +6,9 @@ Stand 30.12.2026, 17:00 (Berlin). Fassung 5 ist online, die Sperre ist aufgehobe
 
 Vorrang: P0 zuerst, P1 danach, P2 wenn Zeit ist. Fehler haben eigene Schweregrade in [KNOWN_BUGS](KNOWN_BUGS.md). Größere Aufgaben bekommen einen [Auftrag](../templates/auftrag.md) mit PAN-Nummer in `backlog/`, der bei Beginn nach `active/`, zur Prüfung nach `review/` und am Ende nach `completed/` wandert.
 
-31.12.: Funke neu, Schritt 1: Anatomie, Gesicht, Haare (Justin; `claude/project-thread-burztc`; `werkzeuge/blender/funke_*.py`, `helden_funke.py`, `modelle/helden.glb`): im Pull Request. **Justin prüft das Gesicht.** Offen: neuer Jackenschnitt, Materialien, Gewehrhitze, Pose.
+31.12.: Funke, Jackenschnitt (Justin; `claude/project-thread-j0orwc`; `werkzeuge/blender/funke_koerper.py`, `funke_geraet.py`, `modelle/helden.glb`): im Pull Request. Als Nächstes im selben Thread Materialien, dann Gewehr und Axt.
+
+31.12.: Funke neu, Schritt 1: Anatomie, Gesicht, Haare (Justin; `claude/project-thread-burztc`; `werkzeuge/blender/funke_*.py`, `helden_funke.py`, `modelle/helden.glb`): im Pull Request. **Justin prüft das Gesicht.** Offen: Materialien, Gewehrhitze, Pose.
 
 31.12.: Aufträge zum Geldverdienen (Justin; `claude/project-thread-d9uwi8`; `quelle/auftraege.js`, `auftragspiel.js`, Anschlüsse in `handel.js`, `offenspiel.js`): Lieferung für Nora, Kopfgeld bei RESTWERT, fertig. **Justin prüft von Hand.** Offen: Werttransport, Schrott sammeln als Auftrag, mehr Ziele.
 31.12.: Noras Kiosk innen, Schritt 1 „der Raum“ (Justin; `claude/project-thread-e5iv8q`; `quelle/stadt_kiosk_innen.js`, `warenbild.js`, `raumlicht.js`): Verpackungen mit Form und Marke, Regalfächer, eigenes Licht, Möbel, Kasse, Katze, Pinnwand. **Justin prüft von Hand.** Offen (Schritt 2, nach dem Ereignissystem): Noras Tätigkeiten, Kunden, Weltzustände, wechselnde Pinnwand; Nora selbst hat nachts noch wenig Licht.
