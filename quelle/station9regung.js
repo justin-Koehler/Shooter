@@ -43,6 +43,8 @@ export const HALTUNG = {
   beschaemt: { rumpf: [-0.16, 0, 0], kopf: [-0.35, 0] },
   verschraenkt: { arm_l: [0.75, 0.55], arm_r: [0.85, -0.55] },
   skeptisch: { arm_l: [0.75, 0.55], arm_r: [0.85, -0.55], kopf: [0.05, 0], rumpf: [0.08, 0, 0.06] },
+  kamera: { arm_l: [1.45, 0.3], arm_r: [1.45, -0.3], kopf: [-0.1, 0] },
+  abzeichen: { arm_r: [0.95, -0.75], arm_l: [0.55, 0.15], kopf: [-0.3, 0], rumpf: [-0.18, 0, 0] },   // the thumb on the old badge
   tisch: { arm_l: [0.65, 0.12], arm_r: [0.65, -0.12], rumpf: [-0.08, 0, 0] },
 };
 
@@ -75,6 +77,7 @@ export function regung(d, dt, w) {
   // held poses, then gestures on top
   for (const h of Object.values(d.haltung || {})) { if (h.arm_l) P.arm_l = [...h.arm_l]; if (h.arm_r) P.arm_r = [...h.arm_r]; for (const n of ['rumpf', 'kopf']) if (h[n]) P[n] = P[n].map((x, i) => x + h[n][i]); }
   if (d.haltung?.tasse) P.arm_r[0] += 0.05 * Math.max(0, Math.sin(t * 0.8)) * Math.sin(t * 7);   // the thumb along the notch
+  if (d.haltung?.abzeichen) { P.arm_r[0] += 0.07 * Math.sin(t * 5); P.arm_r[1] += 0.05 * Math.cos(t * 5); }
   const spricht = w.spricht === d;
   if (spricht) { P.kopf[0] += 0.07 * Math.sin(t * 7.3) * Math.sin(t * 2.1); P.rumpf[0] += 0.02 * Math.sin(t * 3.1); const g = Math.max(0, Math.sin(t * 1.9)); if (!d.haltung?.tasse && !d.haltung?.tragen) { P.arm_l[0] += 0.55 * g * ruhe; P.arm_l[1] -= 0.18 * g * ruhe; } else P.arm_r[0] += 0.12 * g; }
   f.userData.mund && f.userData.mund(spricht ? Math.abs(Math.sin(t * 11)) * (0.5 + 0.5 * Math.sin(t * 4.3)) : 0);

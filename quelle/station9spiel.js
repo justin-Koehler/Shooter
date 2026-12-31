@@ -567,15 +567,17 @@ export class Station9 extends Offenspiel {
   _s_zeitung() {
     const d = this.d, [x, z] = ORT.redaktion; d.setzeZeit('tag'); this.w.s.zeit = 'tag'; this._redaktionHer();
     const kind = this._hol('kind', () => this._figur('kind', x + 2.6, z - 1.6)), erw = this._hol('erw', () => this._figur('alt', x + 3.4, z - 1.3)), nora = this._hol('nora', () => this._figur('nora', x + 1.4, z - 3));
-    const blatt = B9.zeitung(0.9); blatt.position.set(0, 1.15, 0.35); erw.fig.add(blatt); let A = null;
+    const blatt = B9.zeitung(0.9); blatt.position.set(0, 1.15, 0.35); erw.fig.add(blatt); halte(erw, 'blatt', HALTUNG.tragen); let A = null, klappt = 0;
     this._marke(x, z); this.partner = null; this._partner('chalk', x + 3, z + 1);
     return (dt) => {
       const k = d.spieler.k;
       if (!A && this._da(ORT.redaktion, 6)) A = this._ablauf([
-        [0, () => { this._schau(kind, k.x, k.z); this._sag(['kind', 'Guck mal. Das ist der!']); }],
-        [0.9, () => { blatt.visible = false; this._pfad(erw, [[x + 7, z - 3]], 2.2); this._pfad(kind, [[x + 7.6, z - 3.4]], 2.4); }],
-        [1.8, () => { this._schau(nora, k.x, k.z); this._sag(['nora', 'Der hat den Jungen aus dem Feuer gezogen! Lest doch mal richtig!'], ['mara', 'Funke? Ich bin Mara. Komm her, das musst du sehen.']); }],
+        [0, () => { this._schau(kind, k.x, k.z); geste(kind, 'zeig', 1.1); this._sag(['kind', 'Guck mal. Das ist der!']); }],
+        [0.5, () => { klappt = 0.001; this._schau(erw, k.x, k.z); }],   // the grown-up shuts the paper in a hurry
+        [1.1, () => { halte(erw, 'blatt', null); halte(erw, 'scham', HALTUNG.beschaemt); this._pfad(erw, [[x + 7, z - 3]], 2.2); this._pfad(kind, [[x + 7.6, z - 3.4]], 2.4); }],
+        [1.8, () => { this._pfad(nora, [[x + 1.2, z - 2.1]], 2, () => { this._schau(nora, k.x, k.z); geste(nora, 'zeig', 1.6); this._spaeter(1.7, () => geste(nora, 'huefte', 2)); }); this._sag(['nora', 'Der hat den Jungen aus dem Feuer gezogen! Lest doch mal richtig!'], ['mara', 'Funke? Ich bin Mara. Komm her, das musst du sehen.']); }],
       ]);
+      if (klappt && klappt < 1) { klappt = Math.min(1, klappt + dt * 2.5); blatt.scale.x = 1 - klappt * 0.85; if (klappt === 1) blatt.visible = false; }
       return !!A && A(dt) && this._gesagt();
     };
   }
@@ -589,23 +591,24 @@ export class Station9 extends Offenspiel {
     const d = this.d, { tv, mara } = this._redaktionHer(), [x, z] = ORT.redaktionTisch, y = RED_HOEHE;
     const c = this._partner('chalk', -168, -18.4, y); c.fig.position.set(-168, y, -18.4); this._schau(c, -166.3, -16.1);
     let V = null, gesehen = 0, fertig = false; this._marke(x, z);
-    const spiel = () => { d.lauf.waffen = 'keine'; d.spieler.setzeOrt(x, z, blickt([x, z], [x, z + 1]), y + 0.05); d.spieler.nick = -0.27; V = this._video(tv, false, () => { V = null; if (!gesehen++) { this._sag(['funke', 'Die Bahn. Zweimal derselbe Schlag. Das ist geschnitten.'], ['mara', 'Der Mann, der das gebracht hat, wollte warten, bis es gedruckt ist.']); } this._punkt(x, z, 'Noch mal ansehen', () => { this.P = []; spiel(); }, { weit: 2.4, y }); }); };
+    const spiel = () => { geste(mara, 'greifen', 0.9); d.lauf.waffen = 'keine'; d.spieler.setzeOrt(x, z, blickt([x, z], [x, z + 1]), y + 0.05); d.spieler.nick = -0.27; V = this._video(tv, false, () => { V = null; if (!gesehen++) { this._sag(['funke', 'Die Bahn. Zweimal derselbe Schlag. Das ist geschnitten.'], ['mara', 'Der Mann, der das gebracht hat, wollte warten, bis es gedruckt ist.']); } this._punkt(x, z, 'Noch mal ansehen', () => { this.P = []; spiel(); }, { weit: 2.4, y }); }); };
     this._punkt(x, z, 'Kapsel übergeben und Video ansehen', () => { this.P = []; this.w.s.kapsel = 'mara'; this.w.s.variante || (this.w.s.variante = 'gefangen'); this._schau(mara, d.spieler.k.x, d.spieler.k.z); spiel(); }, { weit: 2.4, y });
     return (dt) => { if (V) { tv.rotation.y += (Math.PI - tv.rotation.y) * Math.min(1, dt * 4); V(dt); } if (gesehen && !V && this._gesagt()) fertig = true; if (fertig) this.P = []; return fertig; };
   }
   // 4.2: somebody on the barber's roof across the avenue
   _s_kamera() {
     const d = this.d; this._redaktionHer(); const p = this._partner('chalk', -168, -18.4, RED_HOEHE);
-    const [bx, bz, by] = BEN_DACH, ben = this._hol('ben', () => this._figur('ben', bx - 0.45, bz - 0.25, { gier: -1.9, y: by + 0.75 })); this._hol('tritt', () => this._ding(B9.tisch(0.8, 0.8), bx - 0.45, by, bz - 0.25)); let blitz = null, luke = null, t = 0;
+    const [bx, bz, by] = BEN_DACH, ben = this._hol('ben', () => this._figur('ben', bx - 0.45, bz - 0.25, { gier: -1.9, y: by + 0.75 })); this._hol('tritt', () => this._ding(B9.tisch(0.8, 0.8), bx - 0.45, by, bz - 0.25)); let blitz = null, luke = null, t = 0, klappt = 0;
+    const kam = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.2, 0.16), new THREE.MeshStandardMaterial({ color: '#1b1d22', roughness: 0.4, metalness: 0.5 })); kam.position.set(0, 1.42, 0.42); ben.fig.add(kam); halte(ben, 'kamera', HALTUNG.kamera);
     const A = this._ablauf([
       [0, () => { blitz = this._ding(new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 5, 4) })), bx - 0.5, by + 1.5, bz); const x = -165.45, z = -16.75; d.lauf.waffen = 'keine'; d.spieler.setzeOrt(x, z, blickt([x, z], [bx, bz]), RED_HOEHE + 0.05); d.spieler.nick = Math.atan2(by + 1.2 - (RED_HOEHE + 1.7), Math.hypot(bx - x, bz - z)); d.klang.tick();
         luke = this._ding(new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 1.1).translate(0, 0, 0.55), new THREE.MeshStandardMaterial({ color: '#4a4a50', roughness: 0.6, metalness: 0.4 })), bx + 1.4, by + 0.06, bz + 0.4).o; luke.rotation.x = -1.9; }],
       [0.3, () => { if (blitz) this.bild.weg(blitz); this._schau(p, bx, bz); }],
-      [0.65, () => this._sag(['chalk', 'Da! Der mit der Kamera!'])],
-      [1.15, () => this._pfad(ben, [[bx + 1.4, bz + 0.9, by]], 2.4)],
+      [0.65, () => { klappt = 0.001; geste(p, 'zeig', 1.2); this._sag(['chalk', 'Da! Der mit der Kamera!']); }],
+      [1.15, () => { kam.visible = false; halte(ben, 'kamera', null); this._pfad(ben, [[bx + 1.4, bz + 0.9, by]], 2.4); }],
       [1.9, () => { this.bild.weg(ben); delete this.cache.ben; d.klang.blech(0.8, false); this._sag(['funke', 'Alte Jacke, altes Abzeichen. Feuerwache 9.']); }],
     ]);
-    return (dt) => { t += dt; if (luke && t > 1.9) luke.rotation.x = Math.min(0, luke.rotation.x + dt * 8); const z = A(dt); return z && t > 3; };
+    return (dt) => { t += dt; d.spieler.fovPlus = t < 2.9 ? -38 : 0; if (klappt && klappt < 1) { klappt = Math.min(1, klappt + dt * 2.2); kam.scale.x = 1 - klappt * 0.6; kam.position.y = 1.42 - klappt * 0.35; } if (luke && t > 1.9) luke.rotation.x = Math.min(0, luke.rotation.x + dt * 8); const z = A(dt); return z && t > 3; };
   }
   // 4.3: two ways; the other one takes a sensible one on her own
   _s_verfolgung() {
@@ -623,7 +626,10 @@ export class Station9 extends Offenspiel {
       if (this.partner && !this.partner.d.lauf && (pu -= dt) <= 0) { pu = 1.5; this._pfad(this.partner.d, [P[Math.min(P.length - 1, J.i + 1)]], 4.8); }
       const spaet = r === 'wartet' || t > 45;
       if (r === 'gefangen' || tor && J.i >= 4 || nahP && t > 12 || spaet) {
-        if (spaet && r !== 'gefangen') { this._schau(alt, J.x, J.z); this._sag(['ben', 'Nach Ihnen.'], ['alt', 'Sehr aufmerksam, junger Mann. Wissen Sie, früher hat man das noch gelernt, mein Vater hat immer gesagt …'], ['ben', '… Verdammt.']); f.position.set(ORT.benEnde[0], this.boden(...ORT.benEnde), ORT.benEnde[1]); }
+        if (spaet && r !== 'gefangen') {
+          this._spaeter(0.1, () => { this._schau(alt, ...ORT.benEnde); this._schau(ben, alt.fig.position.x, alt.fig.position.z); halte(ben, 'tuer', HALTUNG.reichen); geste(alt, 'nicken', 1.4); this._spaeter(2.5, () => geste(alt, 'zeig', 1.6)); this._spaeter(5, () => { halte(ben, 'tuer', null); geste(ben, 'schreck'); halte(ben, 'scham', HALTUNG.beschaemt); }); });
+          this._sag(['ben', 'Nach Ihnen.'], ['alt', 'Sehr aufmerksam, junger Mann. Wissen Sie, früher hat man das noch gelernt, mein Vater hat immer gesagt …'], ['ben', '… Verdammt.']); f.position.set(ORT.benEnde[0], this.boden(...ORT.benEnde), ORT.benEnde[1]);
+        }
         else this._sag(['ben', 'Schon gut! Schon gut. Ich setz mich.']);
         this.duo = null; this.P = []; f.userData.gehe && f.userData.gehe(0); return true;
       }
@@ -631,11 +637,13 @@ export class Station9 extends Offenspiel {
     };
   }
   _s_ben() {
-    const d = this.d, [bx, bz] = ORT.benEnde, ben = this._hol('ben', () => this._figur('ben', bx, bz)); ben.lauf = null; ben.fig.userData.hocke && ben.fig.userData.hocke(true);
+    const d = this.d, [bx, bz] = ORT.benEnde, ben = this._hol('ben', () => this._figur('ben', bx, bz)); ben.lauf = null; ben.fig.position.set(bx, this.boden(bx, bz), bz); ben.sitzt = true; halte(ben, 'tuer', null); halte(ben, 'scham', null); halte(ben, 'abzeichen', HALTUNG.abzeichen);
+    this._hol('stufe', () => this._ding(B9.stufe(), bx, this.boden(bx, bz), bz));
     this._partner(this.d.spiel.heldId === 'chalk' ? 'funke' : 'chalk', bx + 1.6, bz + 1); let fertig = false, sprich = false;
+    this._schau(ben, bx + 1.6, bz + 1);
     const jetzt = [ben.fig.position.x, ben.fig.position.z]; this._marke(...jetzt);
-    this._punkt(jetzt[0], jetzt[1], 'Mit Ben reden', () => { this.P = []; sprich = true; this._schau(ben, d.spieler.k.x, d.spieler.k.z); this._sag(['ben', 'HELIX hat mich für Aufnahmen einer Übung bezahlt.'], ['ben', 'Als ich gesehen hab, wen ihr da aus dem Wagen zieht, lief die Kamera schon.'], ['funke', 'Und dann hast du\'s trotzdem abgegeben.'], ['ben', 'Ich brauchte das Geld. Dein Rekorder sichert sich selbst, in der Wache.'], ['ben', 'Ruiz hat uns immer die Rekorder doppelt sichern lassen.']); }, { weit: 2.6 });
-    return () => { if (sprich && this._gesagt()) fertig = true; return fertig; };
+    this._punkt(jetzt[0], jetzt[1], 'Mit Ben reden', () => { this.P = []; sprich = true; d.welt.marke(null); this._schau(ben, d.spieler.k.x, d.spieler.k.z); this._sag(['ben', 'HELIX hat mich für Aufnahmen einer Übung bezahlt.'], ['ben', 'Als ich gesehen hab, wen ihr da aus dem Wagen zieht, lief die Kamera schon.'], ['funke', 'Und dann hast du\'s trotzdem abgegeben.'], ['ben', 'Ich brauchte das Geld. Dein Rekorder sichert sich selbst, in der Wache.'], ['ben', 'Ruiz hat uns immer die Rekorder doppelt sichern lassen.']); }, { weit: 2.6 });
+    return () => { if (weg([d.spieler.k.x, d.spieler.k.z], jetzt) < 6) d.welt.marke(null); if (sprich && this._gesagt()) fertig = true; return fertig; };   // the beam would hide him
   }
 
   // 5.1: suspended
