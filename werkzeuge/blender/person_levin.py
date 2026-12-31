@@ -68,9 +68,11 @@ m.linie([(1.2,-3,1.0),(3,-3.2,1.55),(4.8,-2.4,.9)], .12, '9c6253', .45)
 schramme = lambda V_: np.linalg.norm((V_ - A(-3.0, -2.5, 5.4)) / A(1.5, 2.0, .34), axis=1)
 m.C = mix(m.C, hexf('c8756a'), stufe(2.2, 1, schramme(V)) * .5); m.C = mix(m.C, hexf('8e2f28'), stufe(1, .55, schramme(V) + .25 * rausch(V, 2.5, 3)) * .85)
 russ = stufe(.05, .55, rausch(V, .8, 21)) * stufe(1, .2, np.linalg.norm((V - A(4.6, -2.0, -5.2)) / 2.0, axis=1)); m.C = mix(m.C, hexf('4b3a36'), russ * .6)
+for _ in range(90):                                                                                                        # dezente Sommersprossen
+    c_ = A(m.rng.uniform(-4.2, 4.2), 0, m.rng.uniform(-4.4, -1.8)); d = np.hypot(V[:, 0] - c_[0], V[:, 2] - c_[2]); m.C = mix(m.C, hexf('8a5540'), stufe(1, .4, d / m.rng.uniform(.07, .14)) * (V[:, 1] < 0) * .45)
 teile = {'haut': (V, m.T, m.C, 'haut')}
 # ---------------------------------------------------------------- Brauen: dünn, innen hochgezogen
-teile['braue'] = (*masse(m, S[:, [0, 2]], [(.8,3.0),(1.6,3.9),(2.6,3.8),(3.8,3.1),(5.0,2.1),(5.6,1.3),(4.6,1.8),(3.4,2.4),(2.2,2.7),(1.2,2.6)], .34, (y < .5) & (z > .8) & (z < 5), (.95,-.3), '6b4a30', '9c7750', rund=.45, zahn=.16), 'braue')
+teile['braue'] = (*masse(m, S[:, [0, 2]], [(.8,3.0),(1.6,3.9),(2.6,3.8),(3.8,3.1),(5.0,2.1),(5.6,1.3),(4.6,1.8),(3.4,2.4),(2.2,2.7),(1.2,2.6)], 0.20, (y < .5) & (z > .8) & (z < 5), (.95,-.3), '6b4a30', '9c7750', rund=.45, zahn=.16), 'braue')
 for s in (1, -1): teile['auge%d' % s] = (*auge(AC, AR, s, iris=('6b4526', 'b88c55', '2a180c'), blick=(0, -.02), weiss='e6d8c8'), 'auge')
 # ---------------------------------------------------------------- Haar: hohe Stirn, Kranz und eine gekämmte Strähne darüber
 TOENE = ('7a5433', '452d1c', 'a87a4c', 'd4ad72'); mitte = A(0, 4.5, 3.0)

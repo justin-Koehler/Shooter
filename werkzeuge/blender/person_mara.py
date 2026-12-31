@@ -33,7 +33,7 @@ m.linie([(1.6,-2.0,-1.7),(3,-2.6,-2.0),(4.4,-1.8,-1.4)], .1, '8a5864', .35)
 teile = {'haut': (V, m.T, m.C, 'haut')}
 def braue(sx, heben): return [(a, b + heben * np.clip(a / 4, 0, 1)) for a, b in [(.8,1.9),(1.4,2.6),(3.0,3.1),(4.6,3.2),(5.8,2.3),(4.6,2.65),(3.0,2.55),(1.6,2.15),(.9,1.6)]]
 for s, h in ((1, .9), (-1, -.15)):
-    teile['braue%d' % s] = (*masse(m, V[:, [0, 2]] * [s, 1], braue(s, h), .24, (V[:, 0] * s > 0) & (y < .5) & (z > .8) & (z < 5.6), (.97, .2), '17131a', '342c3c', rund=.3, zahn=.07), 'braue')
+    teile['braue%d' % s] = (*masse(m, V[:, [0, 2]] * [s, 1], braue(s, h), .15, (V[:, 0] * s > 0) & (y < .5) & (z > .8) & (z < 5.6), (.97, .2), '17131a', '342c3c', rund=.3, zahn=.07), 'braue')
     teile['auge%d' % s] = (*auge(AC, AR, s, iris=('2f5a3e', '86a96a', '10240f'), blick=(.05, 0), weiss='e6dad2'), 'auge')
 TOENE = ('1d1a26', '0b0a10', '33304a', '6a6a90'); mitte = A(0, 4.5, 2.0)
 teile['kappe'] = kappe(f, schaedel, .5, ([0,30,55,75,95,120,150,180], [6.8,6.0,3.6,1.6,1.0,-3,-5,-5]), TOENE, 7)

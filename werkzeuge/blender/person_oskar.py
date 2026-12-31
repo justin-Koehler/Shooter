@@ -36,7 +36,7 @@ for c_, r_ in ((A(-3.8,-2.2,-4.0), (1.7,2,.8)), (A(2.0,-2.4,6.6), (1.0,2,.5))): 
     m.C = mix(m.C, hexf('33291f'), stufe(1.1, .4, np.linalg.norm((V - c_) / A(*r_), axis=1) + .4 * rausch(V, 1.6, 5)) * .75)
 lidkanten(m, AC, AR, .55, .50, schraeg=-.05)
 teile = {'haut': (V, m.T, m.C, 'haut')}; TOENE = ('c9c5bf', '8c8781', 'e6e3de', 'ffffff')
-teile['braue'] = (*masse(m, S[:, [0, 2]], [(.7,2.4),(1.0,4.2),(2.2,3.9),(3.2,5.0),(3.9,3.7),(5.4,4.0),(5.4,2.9),(6.4,2.2),(4.8,2.0),(3.0,2.1),(1.6,1.8)], .8, (y < .5) & (z > 1) & (z < 6), (.8,.6), 'b6b1aa', 'f2efe9', rund=.6, zahn=.35), 'braue')
+teile['braue'] = (*masse(m, S[:, [0, 2]], [(.7,2.4),(1.0,4.2),(2.2,3.9),(3.2,5.0),(3.9,3.7),(5.4,4.0),(5.4,2.9),(6.4,2.2),(4.8,2.0),(3.0,2.1),(1.6,1.8)], .48, (y < .5) & (z > 1) & (z < 6), (.8,.6), 'b6b1aa', 'f2efe9', rund=.6, zahn=.35), 'braue')
 teile['zaehne'] = (*stoff(np.stack([np.c_[np.linspace(-1.9, 1.9, 40), -2.55 + .14 * np.linspace(-1.9, 1.9, 40) ** 2, -7.55 - h + .06 * np.linspace(-1.9, 1.9, 40) ** 2 + .07 * np.linspace(-1.9, 1.9, 40) - .08 * (h > 0) * (np.abs(np.linspace(-1.9, 1.9, 40) - .35) < .22)] for h in np.linspace(0, .62, 6)]), .3, 9, 'e9dfc6', 'f6efdd', 'c3b595'), 'stoff')
 for s in (1, -1): teile['auge%d' % s] = (*auge(AC, AR, s, iris=('3b6a78', '8fc0c6', '143038'), blick=(s * -.02, .02), weiss='e2d6c8'), 'auge')
 mitte = A(0, 4.5, 2.0)

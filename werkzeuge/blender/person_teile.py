@@ -148,8 +148,23 @@ def formen(name, teile):
         z, f = p['breite']; w[:, 0] *= np.interp(v[:, 2], z[::-1], f[::-1])
         alt_, neu = p['hoehe']; o = w[:, 2]; z_ = np.interp(o, alt_[::-1], neu[::-1])
         w[:, 2] = np.where(o > alt_[0], o, np.where(o < alt_[-1], o + neu[-1] - alt_[-1], z_)); return w
+    haut_alt = teile['haut'][0]; haut_neu = glaetten(haut_alt, teile['haut'][1]); baum = cKDTree(haut_alt)
     aus = {}
     for n, q in teile.items():
-        v = glaetten(q[0], q[1]) if n == 'haut' else q[0]
-        aus[n] = (forme(v), *q[1:])
+        v, rest = q[0], list(q[1:])
+        if n == 'haut': v, rest[1] = haut_neu, ruhige_farbe(haut_alt, q[1], rest[1])
+        elif n.startswith(('braue', 'bart', 'schnurrbart')): i = baum.query(v)[1]; v = v + haut_neu[i] - haut_alt[i]   # wandert mit der Haut
+        aus[n] = (forme(v), *rest)
     return aus
+
+
+def ruhige_farbe(V, T, C, n=40, anteil=.65):
+    """Weniger fleckig: die Pinselstriche zur weichen Farbfläche ziehen. Augen und Mund behalten ihre Zeichnung."""
+    from scipy.sparse import coo_matrix
+    E = np.r_[T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]; L_ = coo_matrix((np.ones(len(E)), (E[:, 0], E[:, 1])), (len(V), len(V))).tocsr(); L_ = L_ + L_.T; L_.data[:] = 1
+    grad = np.maximum(np.asarray(L_.sum(1)).ravel(), 1)[:, None]; W = C
+    for i in range(n): W = .3 * W + .7 * (L_ @ W) / grad
+    frei = np.ones(len(V))
+    for c, r in (((3, -2.2, -.2), 2.6), ((-3, -2.2, -.2), 2.6), ((0, -3, -7.8), 2.8)):
+        frei = np.minimum(frei, np.clip(np.linalg.norm((V - A(*c)) / A(1, 1.6, 1), axis=1) / r - .5, 0, 1))
+    return C + (W - C) * (anteil * frei)[:, None]
