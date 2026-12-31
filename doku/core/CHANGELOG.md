@@ -4,6 +4,7 @@ Webseiten-Fassungen mit Commit. Darunter die größeren Änderungen in main, die
 
 ## In main, noch nicht online
 
+- **Friedliche Stadt** (Justin, 31.12.): Vor dem Riss schwebt nichts mehr (Hochhäuser am anderen Ufer stehen ganz, Ampel und Laternen hängen normal), mit Riss etwa 40 % weniger Kleinteile am Himmel. In der freien Stadt lassen AEGIS-Roboter den Helden in Ruhe, bis er einen trifft oder gesucht wird.
 - **Oris Ich-Sicht aufgeräumt** (Justin, 31.12.): rote Karte und Flieger an den Händen sind weg; Goldstickerei, Falzlinie und Sen zeigen, was bereit ist. Das Magazin steckt in der linken Manschette, dunkelblaue Handschuhe, Hände je nach Lage tiefer. Fähigkeiten und Werte unverändert.
 - **Hinterhof mit drei Wegen** (Justin, 31.12.): hinter Noras Kiosk führen Boden (am Lieferwagen vorbei), Mitte (niedrige Kisten, halb offenes Rolltor) und Oben (Eisentreppe, Laufsteg mit Lücke, Markise) zur Avenue. Chalk flieht in Mission 2 jetzt durch die Hintertür und den Hof.
 - **Nora, erste Bewohnerin mit eigenem Kopf** (Justin, 31.12.): steht vor dem Kiosk an der Grand Avenue, grüßt, redet (F), geht bei Regen hinein, duckt sich bei Kampf und merkt es sich. Ohne Dienst nach Regeln; mit `npm run spiel` und `?ki=1` entscheidet Ollama oder Claude ([ki/LIESMICH](../../ki/LIESMICH.md)).

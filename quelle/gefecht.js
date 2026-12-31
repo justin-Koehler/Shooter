@@ -485,7 +485,7 @@ export class Gefecht {
       // Wer festhängt und den Helden nicht sieht, wird neu abgesetzt – so hängt keine Welle an einem verirrten Roboter.
       for (const g of S.gegner) {
         if (g.wacht && (g.sieht || g.getroffen > 0 || g.gemeldet > 0 || weit(g.k.x, g.k.z) < 36)) { g.wacht = false; g.fest = false; }
-        if (g.zustand !== 'jagt' || g.fest || g.boss) continue;
+        if (g.zustand !== 'jagt' || g.fest || g.boss || g.ruht) continue;
         g.stehtUhr += dt;
         if (Math.hypot(g.k.x - g.altX, g.k.z - g.altZ) > 1.5 || g.sieht) { g.stehtUhr = 0; g.altX = g.k.x; g.altZ = g.k.z; }
         if (g.stehtUhr > 7 || (weit(g.k.x, g.k.z) > 150 && g.stehtUhr > 2)) {

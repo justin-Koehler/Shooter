@@ -84,3 +84,6 @@ Mindestradius, tiefe Regionalbahn und Kreuzungen im Iron District: [Gleisnetz](.
 ## Offene Fragen an Justin
 - Brooklyn Bridge: ganz begehbar als Ende von Mission 12?
 - Voss und Sophie: so übernehmen?
+
+## 31.12.: Friedliche Stadt
+Justin: „wenn der ris noch nicht da ist sollen auch keine gebäude schweben und wenn man nichts gemacht hat sollen die roboter einen in ruhe lassen“. Lesart (nicht bestätigt): „etwas gemacht“ = einen Roboter treffen (oder schon gesucht werden); Gesehenwerden und Zerstörung allein zählen nicht. Gilt in der freien Stadt, nicht in Missionen und Arenen. Hollow bleiben feindlich.

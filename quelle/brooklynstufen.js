@@ -47,7 +47,7 @@ function graben(b, d, q, z0, z1, breit, r) {
     });
     if (i % 3 === 1) d.ab(3, () => d.schein(mx, 0.35, mz, breit * 0.7, '#3a1480', 0, i));
   }
-    for (let i = 0; i < n * 1.2; i++) { const K = R[1 + (r() * (n - 1) | 0)], s = 0.05 + r() * 0.16, x = K[0] + (K[1] - K[0]) * r(), y = 0.3 + r() * r() * 3.2, z = K[2]; b.weg(B.schweben, r() * 6, r() - 0.5, 0.12, [x, y, z], () => b.mit(eul(x, y, z, r() * 6, r() * 6), () => b.k(-s, s, -s * 0.6, s * 0.6, -s * 0.8, s * 0.8, F(i % 4 ? ASPHALT : '#a344ff', 0.8 + r() * 0.5), i % 4 ? S.beton : S.leucht, ''))); }
+    for (let i = 0; i < n * 0.72; i++) { const K = R[1 + (r() * (n - 1) | 0)], s = 0.05 + r() * 0.16, x = K[0] + (K[1] - K[0]) * r(), y = 0.3 + r() * r() * 3.2, z = K[2]; b.weg(B.schweben, r() * 6, r() - 0.5, 0.12, [x, y, z], () => b.mit(eul(x, y, z, r() * 6, r() * 6), () => b.k(-s, s, -s * 0.6, s * 0.6, -s * 0.8, s * 0.8, F(i % 4 ? ASPHALT : '#a344ff', 0.8 + r() * 0.5), i % 4 ? S.beton : S.leucht, ''))); }
   });
 }
 // a patch of the front shows the same house in another world: night, stepped gold ribs, tall lit windows
