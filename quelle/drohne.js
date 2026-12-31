@@ -1,5 +1,6 @@
 // HELIOS pursuit drone (modelle/drohne.glb, werkzeuge/blender/fahndungsdrohne.py): painted sheet, glowing sensor, two rotors.
-// setzeDrohne(model) once at load; then baueDrohne() for single drones, drohnenSchwarm(n) for many (instanced).
+// setzeDrohne(model) once at load; then baueDrohne() for single drones (one by one), drohnenSchwarm(n) for many (instanced),
+// jagdFigur() in a fight.
 // Origin = middle of the body, nose along +z, about 1 m across. FUSS: height of the claws below the origin (parking).
 import * as THREE from 'three';
 
@@ -62,4 +63,13 @@ export function drohnenSchwarm(max) {
       netz.glut.instanceColor.needsUpdate = true;
     },
   };
+}
+
+// A pursuit drone as a robot figure of the battle (gegner.js 'jagddrohne'): nose along +x, red while it aims and fires.
+export function jagdFigur() {
+  const o = new THREE.Group(), d = baueDrohne(); o.teil = {}; o.userData.eigen = true;
+  if (!d) return o;   // tests in Node: no model
+  d.rotation.y = Math.PI / 2; d.position.y = 0.35; d.scale.setScalar(1.5); o.add(d);   // larger than life, to be seen and hit
+  o.userData.tick = (dt, g) => { d.angriff(!!(g.angelegt || g.salve > 0)); if (!(g.starr > 0)) d.drehe(dt); };
+  return o;
 }
