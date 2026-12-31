@@ -30,7 +30,6 @@ Object.assign(TAFELN, {
   w_zettel: blatt(192, 128, '#fff0a0', [['label your food', 30, 24], ['that means you,', 68, 20], ['Jonas', 98, 26, '#c4322c']]),
   w_bild1: [192, 160, (x, w, h) => { grund(x, w, h, '#fdfaf0'); x.fillStyle = '#d6322c'; x.fillRect(26, 66, 118, 44); x.fillRect(132, 82, 32, 28); for (const a of [52, 130]) kreis(x, a, 116, 13, '#2a2438'); x.strokeStyle = '#8a8f98'; x.lineWidth = 5; x.beginPath(); x.moveTo(30, 58); x.lineTo(128, 40); x.stroke(); kreis(x, 164, 28, 16, '#ffc42e'); satz(x, 'for Jonas, from Emil', w, h, { y: 144, c: '#2f5f8a', gr: 17, f: HAND }); }],
   w_bild2: [160, 192, (x, w, h) => { grund(x, w, h, '#fdfaf0'); mensch(x, 80, 76, '#f0c4a0', '#c8702a', '#d9a862', 1.5); satz(x, 'MY HERO', w, h, { y: 172, c: '#c4322c', gr: 28, f: HAND }); }],
-  w_jonas: [128, 64, (x, w, h) => { grund(x, w, h, '#f6f1e4'); satz(x, 'JONAS', w, h, { c: '#c4322c', gr: 40, f: HAND }); x.strokeStyle = '#4a3a3a'; x.lineWidth = 3; x.beginPath(); x.moveTo(104, 0); x.lineTo(96, 16); x.lineTo(108, 27); x.lineTo(100, 46); x.stroke(); }],
   w_fizz: [128, 144, (x, w, h) => { grund(x, w, h, '#ff9a1e'); eck(x, '#ff5a7a', [0, 96], [w, 62], [w, 90], [0, 124]); kreis(x, 64, 84, 24, '#ffd23e'); satz(x, 'FIZZ!', w, h, { y: 30, c: '#fff7e4', gr: 40, dick: 900 }); satz(x, 'MANGO', w, h, { y: 124, c: '#2a2438', gr: 26, dick: 900 }); }],
   w_pizza: [160, 160, (x, w, h) => { grund(x, w, h, '#d8c098'); kreis(x, 80, 72, 42, '#c4322c'); satz(x, 'LUCKY SLICE', w, h, { y: 136, c: '#8a1f1a', gr: 22, dick: 900 }); satz(x, '★', w, h, { y: 72, c: '#ffe27a', gr: 44 }); }],
   w_poster: blatt(192, 256, '#c4322c', [['STOP.', 50, 54, '#fff6e2'], ['CHECK', 116, 36, '#ffd23e'], ['YOUR AIR', 156, 30, '#ffd23e'], ['before every run', 220, 18, '#fff6e2']]),
@@ -80,9 +79,7 @@ export function wacheInnen(f, schilder, bilder, T) {
     for (let i = 0; i < 4; i++) f.zyl(a + 0.3, c + 0.25 + i * 0.001, y + 0.96 + i * 0.022, y + 0.975 + i * 0.022, 0.13, 0.16, 12, F(i % 2 ? CREME : '#f8f4ea'), S.lack);
     // coffee machine: a drop just fell, the cup is pushed aside next to it
     const z = 47.6; f.k(a + 0.1, b - 0.05, y + 0.96, y + 1.04, z - 0.24, z + 0.24, F(EISEN), S.metall, 'u', 0.015); f.k(b - 0.28, b - 0.05, y + 1.04, y + 1.52, z - 0.24, z + 0.24, F(STAHL), S.metall, 'u', 0.035); f.k(a + 0.12, b - 0.05, y + 1.34, y + 1.56, z - 0.24, z + 0.24, F(ROT), S.lack, '', 0.04); f.zyl(a + 0.26, z, y + 1.25, y + 1.34, 0.05, 0.08, 10, F(EISEN), S.metall);
-    f.zyl(a + 0.26, z, y + 1.05, y + 1.21, 0.085, 0.08, 12, F('#5a3018'), S.glas); f.zyl(a + 0.26, z, y + 1.21, y + 1.24, 0.09, 0.09, 12, F(EISEN), S.lack); f.kugel(a + 0.11, y + 1.45, z + 0.14, 0.022, 6, F('#ff4a3a'), S.leucht);
-    becher(a + 0.2, y + 0.96, z + 0.55, '#f6f1e4', 1.35); f.in(a + 0.2, 0, z + 0.55, OST, () => tafel(T, f, 'w_jonas', 0, y + 1.04, 0.067, 0.11, 0.055));
-    dose(a + 0.22, y + 0.96, z - 0.55);
+    f.kugel(a + 0.11, y + 1.45, z + 0.14, 0.022, 6, F('#ff4a3a'), S.leucht);   // his cup and can: introbild.js, they move in the intro
     // two shelves of mismatched mugs and jars
     for (const s of [1.85, 2.32]) { f.k(b - 0.3, b, y + s, y + s + 0.04, c + 0.2, d - 1.7, F(HOLZ2), S.holz, 'r', 0.01); for (let zz = c + 0.4; zz < d - 1.9; zz += 0.24 + r() * 0.1) { const col = [ROT, CREME, '#2f7f9a', '#e8b13a', '#3f9d58', '#8f3fa0'][r() * 6 | 0]; if (r() > 0.72) { f.zyl(b - 0.16, zz, y + s + 0.04, y + s + 0.28, 0.07, 0.07, 9, F(col, 0.8), S.glas, ''); f.zyl(b - 0.16, zz, y + s + 0.28, y + s + 0.32, 0.075, 0.075, 9, F(GOLD), S.metall); } else becher(b - 0.16, y + s + 0.04, zz, col); } }
     rahmen(x1 - 0.01, 1.75, 50, OST, 'w_dienst', 0.5, 0.64, HOLZ2);

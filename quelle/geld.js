@@ -25,14 +25,14 @@ export function zahle(s, preis) {
   const bar = Math.min(s.bar, preis); s.bar -= bar; s.konto -= preis - bar; return true;
 }
 // → 'ok' | 'teuer' | 'schon' (a look is only bought once)
-export function kaufe(s, id) {
+export function kaufe(s, id, preis = WARE[id].preis) {
   const w = WARE[id]; if (w.wirkung.kosmetik && s.besitz[id]) return 'schon';
-  if (!zahle(s, w.preis)) return 'teuer';
+  if (!zahle(s, preis)) return 'teuer';
   const wo = verbrauch(w) ? s.tasche : s.besitz; wo[id] = (wo[id] || 0) + 1; return 'ok';
 }
 export function finde(s, id) { s.beute[id] = (s.beute[id] || 0) + 1; return BEUTE[id]; }
 // all pieces of one kind → what was paid, in cash
-export function verkaufe(s, id) { const n = s.beute[id] || 0, c = n * (BEUTE[id]?.preis || 0); delete s.beute[id]; s.bar += c; return c; }
+export function verkaufe(s, id, faktor = 1) { const n = s.beute[id] || 0, c = Math.round(n * (BEUTE[id]?.preis || 0) * faktor); delete s.beute[id]; s.bar += c; return c; }
 export function belohne(s, c) { s.bar += zahl(c); return zahl(c); }
 // positive: pay in, negative: take out; never more than is there
 export function bank(s, betrag) { const n = betrag > 0 ? Math.min(betrag, s.bar) : -Math.min(-betrag, s.konto); s.bar -= n; s.konto += n; return n; }
