@@ -19,9 +19,11 @@ stil_figur.zeige = person_teile.zeige = person_teile.bilder = lambda *a, **k: No
 # Name -> (Körper, Knoten darin, Material der alten Augen)
 KOERPER = dict(levin=('leute', 'buerger_a', 'glanz_f4eee6'), nora=('leute', 'buerger_b', 'glanz_f4eee6'), aydin=('leute', 'buerger_d', 'glanz_f4eee6'),
                mara=('leute', 'buerger_e', 'glanz_f4eee6'), ben=('leute', 'buerger_a', 'glanz_f4eee6'), oskar=('leute', 'techniker', 'glanz_f4eee6'),
-               ruiz=('feuerwehr', 'ruiz', 'auge_'))
+               ruiz=('feuerwehr', 'ruiz', 'auge_'),
+               **{'buerger_' + c: ('leute', 'buerger_' + c, 'glanz_f4eee6') for c in 'abcdef'})   # die Straße (person_buerger.py)
 # cm -> m und wie weit die Augen über den alten liegen: etwas größer als echt, wie die Comic-Körper, das Kinn über dem Kragen
-MASS = dict(levin=(.0128, .03), nora=(.0130, .03), aydin=(.0122, .03), mara=(.0128, .03), ben=(.0130, .035), oskar=(.0124, .025), ruiz=(.0132, .005))
+MASS = dict(levin=(.0128, .03), nora=(.0130, .03), aydin=(.0122, .03), mara=(.0128, .03), ben=(.0130, .035), oskar=(.0124, .025), ruiz=(.0132, .005),
+            buerger_a=(.0128, .03), buerger_b=(.0124, .03), buerger_c=(.0132, .03), buerger_d=(.0122, .03), buerger_e=(.0124, .03), buerger_f=(.0128, .03))
 KLEIDUNG = re.compile(r'(kragen|jacke|bluse|rolli|revers|mantel|hemd|pulli|traeger|overall|latz|abz|neun|gurt)')
 GR, GUETE = 768, 86
 norm = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
@@ -62,8 +64,8 @@ def alt(datei, figur, augen):
 
 
 def teile_von(name):
-    sys.argv = ['x', tempfile.mkdtemp()]
-    return runpy.run_path(os.path.join(HIER, 'person_%s.py' % name))['teile']
+    sys.argv = ['x', tempfile.mkdtemp(), name]
+    return runpy.run_path(os.path.join(HIER, 'person_%s.py' % name.split('_')[0]))['teile']
 
 
 def ziel(n, art, anteil):
@@ -75,6 +77,7 @@ def ziel(n, art, anteil):
 
 
 def kopf(name):
+    menge = name.startswith('buerger'); GR = 512 if menge else globals()['GR']
     E = teile_von(name); bpy.ops.wm.read_factory_settings(use_empty=True)
     E = {n: q for n, q in E.items() if not (q[3] == 'stoff' and KLEIDUNG.match(n))}
     kurz = lambda n: n in ('haut', 'kappe', 'bart', 'schnurrbart') or n.startswith(('auge', 'braue'))
@@ -84,7 +87,7 @@ def kopf(name):
         art = dict(braue='haar').get(mat, mat); N = normalen(v, t); vt = t
         if n == 'haut': vt = t[v[t][:, :, 2].max(1) > mitte[2] - 17]                       # tief im Kragen sieht man nichts
         if re.match(r'auge-?1$', n): vt = t[v[t][:, :, 1].mean(1) < v[:, 1].mean() - .3]   # nur die vordere Hälfte der Augen
-        u, inv = np.unique(vt, return_inverse=True); a, b = weniger(v[u], inv.reshape(-1, 3), ziel(n, art, len(t) / max(haare, 1)))
+        u, inv = np.unique(vt, return_inverse=True); a, b = weniger(v[u], inv.reshape(-1, 3), max(40, int(ziel(n, art, len(t) / max(haare, 1)) * (.6 if menge else 1))))
         k = cKDTree(v); _, i = k.query(a, k=4); an = norm(N[i].mean(1)); g = np.cross(a[b[:, 1]] - a[b[:, 0]], a[b[:, 2]] - a[b[:, 0]])
         if (g * an[b].mean(1)).sum() < 0: b = b[:, ::-1]
         teile.append(dict(n=n, art=art, v=a, t=b, N=an, k=k, c=c))
