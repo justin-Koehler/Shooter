@@ -1,8 +1,40 @@
-// The seven seconds: what happens when the sky opens. P2.3 of doku/technical/ERSTE_20_BESTAND.md builds the timeline here.
-// A part of the story (offenspiel.js TEILE): ereignisse by name, and takt(S, dt) every step of the open world if it needs one.
+// The seven seconds: what happens when the sky opens (doku/vorgaben/erste-20-minuten.md, section 07). The timeline is
+// here, what one sees of it in risssequenzbild.js.
+// A part of the story (offenspiel.js TEILE): ereignisse by name (S: the Offenspiel; still: restoring after a checkpoint),
+// and takt(S, dt) every step of the open world.
+import { Rissbild } from './risssequenzbild.js';
+
+export const DAUER = 7;
+
+// how fast the world runs at second t (1: as always). The player is not part of the world: he keeps looking around.
+export function weltTempo(t) { return t < 0 || t >= DAUER ? 1 : Math.max(0.001, 1 - t / 1.2); }
+
+// the seconds (1..7; second n starts at n-1) that begin after t0, up to t1
+export function neueSekunden(t0, t1) { const L = []; for (let n = Math.floor(t0) + 2; n <= Math.min(DAUER, Math.floor(t1) + 1); n++) L.push(n); return L; }
+
+function ende(S, A, bruch) {
+  A.bild.ende(bruch); S.rissSpur ||= bruch; S.weltFaktor = 1; S.d.spieler.gesperrt = false; S.riss = null;
+}
+
 export const RISSSEQUENZ = {
   ereignisse: {
-    sekunden(S, e, still) { const d = S.d; S.himmel = 'eskalation'; if (still) return; d.lauf.waffen = 'keine';
-      S.karte.weiss(); d.bild.schlag(); d.spieler.beben = 2; d.klang.explosion(20, 2); d.klang.taub(5); d.klang.donner(true); },
+    sekunden(S, e, still) {
+      S.himmel = 'eskalation'; if (still) return;
+      const d = S.d; d.lauf.waffen = 'keine';
+      if (S.riss) ende(S, S.riss, false);
+      S.riss = { t: -1e-6, w: S.w, schritt: d.lauf.kampagne?.s, bild: new Rissbild(S) };
+      d.spieler.gesperrt = true; d.eingabe.feuer = false; d.anzeige.taste(null);
+    },
+  },
+  takt(S, dt) {
+    const A = S.riss; if (!A) { if (S.rissSpur && !['first', 'sekunden'].includes(S.w.s.aktiv)) { S.bild.raeume('riss'); S.rissSpur = false; } return; }
+    const d = S.d, K = d.lauf.kampagne;
+    if (A.w !== S.w || d.lauf.art !== 'kampagne' || d.lauf.tot) { ende(S, A, false); return; }   // left, fell or started anew
+    const t0 = A.t; A.t = Math.max(0, t0) + dt;
+    const weiter = A.schritt && K?.s !== A.schritt;   // skipped with the radio "next" key
+    if (weiter || A.t >= DAUER) { ende(S, A, true); return; }
+    if (A.schritt?.gesagt) A.schritt.uhr = Math.max(A.schritt.uhr, DAUER - A.t);   // the mission waits for the seven seconds
+    for (const n of neueSekunden(t0, A.t)) A.bild.sekunde(n);
+    S.weltFaktor = weltTempo(A.t); A.bild.schritt(dt, A.t);
   },
 };
