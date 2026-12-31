@@ -15,7 +15,7 @@ export const ORT = {
   wand: [36, 69.6], rekorder: [31.2, 63], schreibtisch: [46, 65], seitentor: [30.8, 57], seitentorAussen: [28, 57], haupttor: [36.7, 42.5], rueckseite: [43, 73.6],
   unfall: [-83, 40.5], unfallNaehe: [-72, 38], kiosk: [-97, 9.6], kioskDrin: [-104, 9.6], uebergabe: [-95.5, 13],
   hochbahn: [-132, -37], treppe: [-95.8, 1], dachTuer: [-108, -1], wohnung: [-168.2, -76.8], tisch: [-167.9, -75.6],
-  redaktion: [-158.6, -29.2], redaktionTisch: [-166.3, -17.3], tor: [-124, -33], benEnde: [-112, -34],
+  redaktion: [-158.6, -29.2], redaktionTisch: [-166.3, -17.3], tor: [-124, -33], benEnde: [-112, -32.6],
 };
 export const DACH_HOEHE = 8.3;   // the flat roof of the junk shop (stadt_grandavenue.js, 'restwert')
 export const DACH = { x0: -112, x1: -99, z0: -3, z1: 5 };
