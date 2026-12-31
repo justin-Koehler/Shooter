@@ -44,6 +44,7 @@ Justins Wortlaut in `vorgaben/` geht bei Widerspruch vor der Kurzfassung, seine 
 | Läden Spätschicht, Restwert, Pixel & Pappe | `quelle/stadt_laeden.js`, `stadt_laeden_innen.js` | |
 | Bahn, Gleise | `quelle/stadt_bahn.js`, `bahn.js`, `gleisnetz.js` | `technical/GLEISNETZ.md` |
 | Verkehr, Fahrzeuge | `quelle/autos.js`, `fahrzeuge.js` | |
+| Unfallauto (Mission 1) | `quelle/unfallauto.js`, `werkzeuge/fahrzeuge/wrack.py` | |
 | Bewohner | `quelle/leute.js` | `world/BEWOHNER.md` |
 | Material, Comic-Shader, Farben | `quelle/comic.js`, `material.js`, `stil.js`, `brooklynstoff.js` | `art/ART_BIBLE.md`, ausführlich `artbible.md` |
 
