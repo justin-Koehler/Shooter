@@ -315,7 +315,6 @@ export class Offenspiel {
     if ((this.meldUhr = (this.meldUhr || 0) - dt) > 0) return; this.meldUhr = 0.5; if (!k.boden && hoch > 5) m('flug', Math.min(1, hoch / 15)); if (d.eingabe.feuer || d.gefecht.schlacht.gegner.some((g) => g.leben > 0 && !g.friedlich && !g.ruht && !g.wacht && weg([g.k.x, g.k.z], [k.x, k.z]) < 40)) m('kampf');
     if (V.vertrauen) for (const v of VIERTEL_OFFEN) V.vertrauen(v, (this.w.s.vertrauen[v] || 0) / 100);
   }
-  knall(x, y, z, stark = 1) { const V = this.d.spiel.volk; if (this.an && V && V.melde) V.melde('explosion', { x, y, z, stark: Math.min(1, stark / 2) }); }
   _selten(dt, ort, frei) {
     const d = this.d; if (!frei) return;
     for (const q of this.w.entdecke(ort)) { d.anzeige.hinweis(`Discovered: ${q.name}`, 2.6); this.toene.entdeckt(); this.sichere(); }

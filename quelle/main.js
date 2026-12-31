@@ -644,7 +644,6 @@ async function start() {
     funken: (x, y, z) => schuss.funkenWurf(new THREE.Vector3(x, y, z), new THREE.Vector3(0, 1, 0), 3, [1.0, 0.7, 0.3], 4), glut: () => { brenner.stufen = FUNKE.ueberhitzen.stufen; axtGlut = 1; schuss.axtGlut(1); },
     fracture: () => beginne('infinity'), leuteNah: ([x, z]) => !!(spiel.volk && spiel.volk.nah && spiel.volk.nah(x, z, 7)),
   }) : null;
-  if (offen) { const B = gefecht.bild, knall = B.explosion.bind(B); B.explosion = (x, y, z, g) => { offen.knall(x, y, z, g); return knall(x, y, z, g); }; }   // the residents hear it
   const beginne = (art, opt = {}) => {
     const lockdown = EINZEL[art] || null; if (lockdown) art = 'kampagne'; else if (!['frei', 'offen', 'infinity', 'aegis', 'patrouille', 'training', 'mit'].includes(art)) art = 'frei';   // its own mission, run by the campaign machine
     const online = art === 'infinity' && netz.offen ? { gast: netz.rolle === 'gast', sende: (m) => netz.sende('in', m), partner: () => koop.beiMir(), ...(opt.online || {}) } : null;
