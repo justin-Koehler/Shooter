@@ -15,10 +15,11 @@ import { HB } from './brooklynplan.js';
 const DUNKEL = new Set(['abend', 'nacht', 'fest', 'stromlos', 'dunkel']);
 export class Unterwegs {
   // W: the city (brooklyn.js), gefecht: its explosions scare the drivers, hinweis(text, seconds): the line in the middle of the screen
-  constructor({ W, raum, scene, spieler, klang, gefecht = null, hinweis = () => {}, stufe = 'hoch', leute = null, eingabe = null, rede = () => {}, lage = () => ({}), ki = null }) {
+  constructor({ W, raum, scene, spieler, klang, gefecht = null, hinweis = () => {}, stufe = 'hoch', leute = null, eingabe = null, rede = () => {}, lage = () => ({}), ki = null, bus = null }) {
     Object.assign(this, { W, spieler, klang, hinweis, gefecht }); this.tauben = new Tauben(scene, stufe); this.stoerer = []; this.volk = new Volk(scene, raum, leute, stufe, (frei) => baueWege(verkehrsnetz(), frei)); this.verkehr = new Stadtverkehr({ raum, park: W.ferne.park, stufe, klang }); this.bahn = new Hochbahn({ raum, scene, stufe, klang }); this.mitfahrt = new Mitfahrt(raum, spieler); this.insassen = new Insassen(scene, leute, this.volk.boden); this.verkehr.sag = (n, t) => rede(n, t); Object.assign(this, { eingabe, rede }); this.gewittert = new WeakSet();
     // the residents use the trains, the cars brake for them, some call the police
     const V = this.volk.leben; V.andere = () => this.verkehr.zuFuss; if (gefecht) gefecht.zivil = () => this.volk.leben; V.tueren = () => this.bahn.offeneTueren('STATION 9'); V.notruf = (v) => { if (this.ort && Math.hypot(v.x - this.ort.x, v.z - this.ort.z) < 18) rede('Neighbor', 'Police? There is fighting on our street!'); };
+    V.opfer = (v) => bus?.sende('CIVILIAN_INJURED', { ziel: bus.kennung(v, 'bewohner'), ort: v, taeter: null, verletzte: 1 });   // gunfire or a blast, ours or theirs
     const sonst = this.verkehr.hindernis; this.verkehr.hindernis = (x, z, r) => sonst(x, z, r) || this.volk.leben.aufStrasse(x, z, r);
     this.nora = new Nora({ volk: this.volk, rede, hinweis, lage, url: ki, speicher: globalThis.localStorage });
     this.ampeln = new Ampelbild(W.welt, W.welt.children.find((o) => o.name.startsWith('b_bau_')).material, this.verkehr); this.auge = { x: 0, y: 0, z: 0, dx: 0, dz: -1 }; this.halt = null; this.steig = null; this.schuss = 0; this.schussUhr = 0;

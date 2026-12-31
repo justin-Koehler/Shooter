@@ -90,7 +90,7 @@ export class Handel {
   // a click on one of the pages
   wahl(a, w) {
     const s = this.s, d = this.o.d;
-    if (a === 'g-kauf') { if (kaufe(s, w) === 'ok') d.klang.sammeln(); }
+    if (a === 'g-kauf') { if (kaufe(s, w) === 'ok') { d.klang.sammeln(); d.spiel?.bus.sende('ITEM_PURCHASED', { ort: d.spieler?.k, daten: { ware: w } }); } }
     else if (a === 'g-weg') { if (verkaufe(s, w)) d.klang.sammeln(); }
     else if (a === 'g-bank') bank(s, +w);
     else if (a === 'g-nimm') this.nimm(w);
