@@ -431,12 +431,6 @@ body.handy #k-fps { display: none; }
   body:not(.handy) #leiste { display: none; }
 
 /* Balken über getroffenen Gegnern: Leben weiß, Rüstung gelb, Schild hell gestreift */
-#gegner-balken { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
-#gegner-balken .gb { position: absolute; left: 0; top: 0; height: 7px; display: flex; background: rgba(10,14,22,.55); clip-path: var(--schraeg, none); box-shadow: 0 0 0 1px rgba(255,122,31,.55); will-change: transform; }
-#gegner-balken .gb i { height: 100%; display: block; }
-#gegner-balken .gl { background: #f4f1ea; }
-#gegner-balken .gr { background: var(--gelb, #ffc531); }
-#gegner-balken .gs { background: repeating-linear-gradient(115deg, #e8eef8 0 4px, #9fb0c8 4px 6px); }
 /* Funke: Hitze als Bogen ums Fadenkreuz (Bibel: Ressourcenbogen), Lagebild am Rand */
 #w-liste { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: min(980px, 92vw); }
 #w-liste .ast { background: rgba(10, 14, 22, .72); border: 1px solid rgba(255,255,255,.12); padding: 10px; text-align: left; }
@@ -611,8 +605,8 @@ body.handy #k-fps { display: none; }
     <h3 class="kapitel">Keys</h3>
     <div id="e-tasten"></div>
     <button class="klein" data-a="tastenReset"><b>Reset keys</b></button>
-    <p>Gamepad: sticks move and look · A jump · B slide · X reload · Y axe (hold: charge) · RB tank · LB White Heat · LT aim · RT fire · left stick click sprint · D-pad right inspect · Start pause</p>
-    <p>Computer (default keys): WASD move · mouse look · Space jump · Enter next radio line · P pause. V melee (every hero). Funke: hold left click ember rifle (hits heat it, rounds bounce once off walls and steel), hold right click aim, R reload (hot rifle: vents all the heat as fire), Shift power slide, E pressure tank (shoot it, or V on it: a rocket), 1 / 2 rifle / fire axe, V Halligan tool, Q White Heat when the six cells on the rifle glow. O quality. Volta: hold left click chain lightning, hold Space hover, C/right click blink, R thunderclap.</p>
+    <p>Gamepad: sticks move and look · A jump · B slide · X reload · Y axe · RB tank · LB ultimate · LT aim · RT fire · left stick click sprint · D-pad right inspect · Start pause</p>
+    <p>Computer (default keys): WASD move · mouse look · Space jump · Enter next radio line · P pause. V melee (every hero). Funke: hold left click ember rifle (hits heat it, rounds bounce once off walls and steel), hold right click aim, R reload (hot rifle: a blast of fire), Shift Breach (rams through doors and walls), E pressure tank (shoot it, or V on it: a rocket), V fire axe (burning enemies explode), the flamethrower starts by itself when the rifle is 100% hot. O quality. Volta: hold left click chain lightning, hold Space hover, C/right click blink, R thunderclap.</p>
     <p>Phone: left thumb move · right thumb look · buttons on the right (ROLL to dodge) · aim assist helps when shooting</p>
     <button class="klein" data-a="zurueck"><b>Back</b></button>
   </nav>
@@ -659,7 +653,6 @@ body.handy #k-fps { display: none; }
   <div id="heilung"></div>
   <div id="marker"><i></i><i></i><i></i><i></i></div>
   <div id="mitte-oben"><div id="welle"><span id="welle-text"></span><span id="welle-rest"></span></div><div id="inf-uhr"></div></div>
-  <div id="gegner-balken"></div>
   <div id="sieg"><div><b id="sieg-gross">DEFEATED</b><span id="sieg-klein"></span></div></div>
   <div id="banner"><span id="banner-gross"></span><span id="banner-klein"></span></div>
   <div id="hinweis"></div>

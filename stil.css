@@ -39,8 +39,6 @@
 #taste kbd { background: #fff; color: var(--nacht); box-shadow: 0 3px 0 #a9a396; } #taste.fertig kbd { background: var(--mint); box-shadow: 0 3px 0 #1f8f68; } #taste.fertig span::after { color: var(--mint); }
 
 /* enemies: red is theirs */
-#gegner-balken .gb { height: 5px; background: rgba(10, 14, 26, 0.5); box-shadow: none; clip-path: none; transform-origin: 0 0; border-radius: 1px; }
-#gegner-balken .gl { background: var(--rot); } #gegner-balken .gr { background: #e6e8ea; } #gegner-balken .gs { background: repeating-linear-gradient(115deg, #cfe2f6 0 4px, #8fb0d2 4px 6px); }
 
 #rot { background: radial-gradient(ellipse at center, rgba(255, 59, 48, 0) 60%, rgba(255, 59, 48, 0.4) 100%); }
 

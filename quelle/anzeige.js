@@ -127,7 +127,7 @@ export class Anzeige {
 
   // art: '' | 'panzer' (blue, short) | 'schild' (cyan) | 'bruch' (blue, bursts); prall: the round had bounced – a turquoise angle beside it
   treffer(kopf, tot, art = '', prall = false) {
-    this.ruhe.regung();
+    this.ruhe.regung(); this.markerNeu = true;   // the hero hit something himself this frame (trefferbild.js)
     if (!tot && this.markerUhr > 0 && this.markerTot) return;   // a kill is not wiped by the next round
     this.markerTot = tot; this.markerUhr = tot ? 0.32 : art === 'bruch' ? 0.24 : 0.14;
     const n = (tot ? 'tot' : art === 'bruch' ? 'bruch' : kopf ? 'kopf' : art) + (prall ? ' prall' : '') + ' an';
@@ -195,34 +195,6 @@ export class Anzeige {
   rede(name, text, dauer = 2.4, farbe = '#ffc857', optional = false) {
     if (optional && text.length > 60 && this.ruhe.uhr < 2) { this.redeWarten = [name, text, dauer, farbe]; return; }
     this._text('rede-wer', name); this._text('rede-text', text); this.e.rede.style.setProperty('--farbe', farbe); this._an('rede', true); this.redeUhr = dauer;
-  }
-
-  // Balken über Gegnern, die gerade getroffen wurden (Bibel: vorher steht nichts über ihnen). Auch Bosse.
-  // Segmente: Leben weiß, Rüstung gelb, Schild hell gestreift. Krabbler (Schwarm) bekommen keinen.
-  gegnerBalken(gegner, kamera, v) {
-    const box = this._balken || (this._balken = document.getElementById('gegner-balken'));
-    if (!box) return;
-    const W = innerWidth, H = innerHeight, zeige = [];
-    for (const g of gegner) if (g.leben > 0 && (g.ruhe || 0) < 3 && !g.a.schwarm) zeige.push(g);
-    zeige.length = Math.min(zeige.length, 14);
-    while (box.children.length < zeige.length) {
-      const d = document.createElement('div'); d.className = 'gb';
-      d.innerHTML = '<i class="gl"></i><i class="gr"></i><i class="gs"></i>'; box.appendChild(d);
-    }
-    for (let i = 0; i < box.children.length; i++) {
-      const d = box.children[i], g = zeige[i];
-      if (!g) { if (d.style.display !== 'none') d.style.display = 'none'; continue; }
-      v.set(g.k.x, g.k.y + g.a.h + 0.45, g.k.z).project(kamera);
-      if (v.z > 1) { d.style.display = 'none'; continue; }
-      const voll = g.max + (g.a.ruestung || 0) + (g.a.schild || 0), b = Math.max(34, Math.min(120, voll / 6));
-      d.style.display = ''; d.style.width = b + 'px';
-      d.style.transform = `translate(${((v.x + 1) / 2 * W - b / 2).toFixed(0)}px,${((1 - v.y) / 2 * H).toFixed(0)}px)`;
-      d.style.opacity = Math.min(1, 3 - (g.ruhe || 0)).toFixed(2);
-      const [l, r, s] = d.children;
-      l.style.width = (100 * g.leben / voll).toFixed(1) + '%';
-      r.style.width = (100 * (g.ruestung || 0) / voll).toFixed(1) + '%';
-      s.style.width = (100 * (g.schild || 0) / voll).toFixed(1) + '%';
-    }
   }
 
   dunkel(an) { if (this.alt.dunkel !== an) { this.alt.dunkel = an; this.hud.classList.toggle('dunkel', an); } }

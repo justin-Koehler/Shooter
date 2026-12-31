@@ -44,6 +44,8 @@ export class Offenkarte {
     return (this.grund = c);
   }
   _mensch(c, x, y, gier, r) { c.save(); c.translate(x, y); c.rotate(-gier); c.beginPath(); c.moveTo(0, -r * 1.25); c.lineTo(r * 0.8, r); c.lineTo(0, r * 0.5); c.lineTo(-r * 0.8, r); c.closePath(); c.lineWidth = r * 0.5; c.strokeStyle = '#111525'; c.stroke(); c.fillStyle = '#f5e9d3'; c.fill(); c.restore(); }
+  _html(id, h) { if (this.alt[id] !== h) { this.alt[id] = h; $(id).innerHTML = h; } }
+  _an(id, an) { const k = id + '.an'; if (this.alt[k] !== an) { this.alt[k] = an; $(id).classList.toggle('an', an); } }
   // the card of a mission near its starting point (section 2)
   tafel(q) {
     this._an('of-tafel', !!q); if (!q) return; const d = q.d, nr = d.nr ? String(d.nr).padStart(2, '0') : null, t = this.taste('schau');

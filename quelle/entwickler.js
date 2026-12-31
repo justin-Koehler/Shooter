@@ -133,7 +133,7 @@ export class Entwickler {
 
     const B = S.brenner, flug = knopf('Freiflug an/aus', () => { if (this._spielt()) S.spieler.flug = !S.spieler.flug; });
     const held = teil('Held', true, haken('unverwundbar', 'Unverwundbar'), haken('munition', 'Unbegrenzte Munition'), haken('bereit', 'Fähigkeiten ohne Wartezeit'),
-      reihe(knopf('Weißglut aufladen', () => { B.zellen = FUNKE.zellen.anzahl; B.rest = 0; }), knopf('Gewehr heiß', () => { B.stufen = FUNKE.ueberhitzen.stufen; B.ruhe = 0; }), knopf('Heilen', () => this.d.held.heile(999)), flug));
+      reihe(knopf('Fast Flammenwerfer', () => { B.stufen = FUNKE.ueberhitzen.stufen - 0.2; B.ruhe = 0; }), knopf('Gewehr heiß', () => { B.stufen = 7.6; B.ruhe = 0; }), knopf('Heilen', () => this.d.held.heile(999)), flug));
 
     const tempo = el('label', {}, 'Spieltempo', liste([['1', 'normal'], ['0.5', 'halb'], ['0.25', 'viertel'], ['0.1', 'zehntel']], '1', (v) => { this.tempo = +v; }));
     const welt = teil('Welt', false, tempo,

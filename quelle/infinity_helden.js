@@ -3,13 +3,14 @@
 //   w: [path in the hero's table, how, amount per level, label, unit]   how: '*' value × (1 + amount × level), '/' value ÷ (…), '+' value + amount × level
 import { BALLAST } from './ballast.js';
 import { PATCH, BONI } from './patch.js';
+import { HAFT } from './patchhaft.js';
 import { ORI } from './ori.js';
 import { CHALK } from './chalk.js';
 import { DOODLE } from './doodle.js';
 import { BUTTON } from './button.js';
 
-export const TABELLE = { ballast: { T: BALLAST }, patch: { T: PATCH, B: BONI }, ori: { T: ORI }, chalk: { T: CHALK, D: DOODLE }, button: { T: BUTTON } };
-const alleGeraete = ['medi', 'buddy', 'bumper', 'dome'], alleBauten = ['linie', 'kreis', 'dreieck', 'stern', 'hand'];
+export const TABELLE = { ballast: { T: BALLAST }, patch: { T: PATCH, B: BONI, H: HAFT }, ori: { T: ORI }, chalk: { T: CHALK, D: DOODLE }, button: { T: BUTTON } };
+const alleGeraete = ['medi', 'buddy'], alleBauten = ['linie', 'kreis', 'dreieck', 'stern', 'hand'];
 const L = {
   ballast: [
     ['faust', 0, 'Fists', 'Heavy Hands', 'Punches hit 15% harder', 3, [['T.faust.schaden', '*', 0.15, 'Punch damage']]],
@@ -39,22 +40,22 @@ const L = {
     ['naegel', 0, 'Nails', 'Long Nails', 'Nails hit and repair 12% better', 3, [['T.nagel.schaden', '*', 0.12, 'Nail damage'], ['T.nagel.heilung', '*', 0.12]]],
     ['kiste', 0, 'Nails', 'Bigger Box', '+10 nails in the magazine', 2, [['T.nagel.groesse', '+', 10, 'Magazine']]],
     ['akku', 0, 'Machines', 'Spare Battery', 'MEDI stays 25% longer', 2, [['B.mediDauer', '+', 0.25, 'MEDI time', '%']]],
-    ['magnet', 0, 'Machines', 'Stronger Magnets', 'Call machines back from 25% further away', 2, [['B.magnetWeit', '+', 0.25, 'Magnet reach', '%']]],
+    ['magnet', 0, 'Machines', 'Magnet Soles', 'Runs 15% faster on walls and ceilings', 2, [['H.tempo', '*', 0.15, 'Wall speed', ' m/s'], ['H.sprint', '*', 0.15]]],
     ['aufbau', 1, 'Machines', 'Instant Build', 'Machines unfold in half the time', 1, [['B.bauzeit', '+', 1, 'Unfolds in half the time', '?']]],
-    ['sprung', 1, 'Machines', 'Second Spring', 'BUMPER holds a second charge', 1, [['B.bumperLadung', '+', 1, 'Extra BUMPER charge']]],
+    ['sprung', 1, 'Machines', 'Bad Wiring', 'The beam between two BUDDYs hits 40% harder', 1, [['T.kurzschluss.schaden', '*', 0.4, 'Beam damage']]],
     ['waerme', 2, 'Machines', 'Heat Recovery', 'Good repairs make a machine ready up to 20% sooner', 1, [['B.reparaturKuehlt', '+', 1, 'Repairs cool machines', '?']]],
-    ['notfall', 2, 'Machines', 'Emergency Dome', 'DOME ends with a shock wave', 1, [['B.domeKnall', '+', 1, 'DOME shock wave', '?']]],
+    ['notfall', 2, 'Machines', 'Last Word', 'BUDDY ends with a shock wave', 1, [['B.buddyKnall', '+', 1, 'BUDDY shock wave', '?']]],
     ['reserve', 3, 'Mech', 'Mech Reserve', 'The mech carries a spare module: 25% more armor', 1, [['B.mechModul', '+', 1, 'Spare module', '?']]],
-    ['schluessel', 0, 'Mech', 'Heavy Wrench', 'The wrench hits 35% harder', 2, [['T.nah.schaden', '*', 0.35, 'Wrench damage']]],
+    ['schluessel', 0, 'Machines', 'Thicker Tin', 'MEDI and BUDDY can take 30% more', 2, [['T.geraete.buddy.leben', '*', 0.3, 'BUDDY armor'], ['T.geraete.medi.leben', '*', 0.3]]],
     ['sturm', 1, 'Nails', 'Nail Storm', 'The nail gun fires 10% faster', 2, [['T.nagel.takt', '/', 0.1, 'Seconds per nail', ' s']]],
     ['buddy', 1, 'Machines', 'Proud Father', 'BUDDY hits 30% harder and fires 15% faster', 2, [['B.buddyTempo', '+', 0.15], ['T.geraete.buddy.schaden', '*', 0.3, 'BUDDY damage']]],
     ['medi', 1, 'Machines', 'Fine Solder', 'MEDI and repairs heal 15% more', 2, [['B.heilung', '+', 0.15, 'Healing', '%']]],
     ['ersatz', 1, 'Machines', 'Spare Parts', 'All machines are ready again 20% sooner', 2, alleGeraete.map((g, i) => [`T.geraete.${g}.abklingen`, '*', -0.2, ...(i === 1 ? ['BUDDY ready after', ' s'] : [])])],
     ['pause', 2, 'Machines', 'No Coffee Break', 'BUDDY pauses 40% shorter between bursts and stays 10 s longer', 1, [['T.geraete.buddy.pause', '*', -0.4, 'BUDDY pause', ' s'], ['T.geraete.buddy.dauer', '+', 10, 'BUDDY stays', ' s']]],
-    ['kuppel', 2, 'Machines', 'Thick Dome', 'DOME holds twice as much and stands 4 s longer', 1, [['T.geraete.dome.leben', '*', 1, 'DOME strength'], ['T.geraete.dome.dauer', '+', 4, 'DOME stands', ' s'], ['T.geraete.dome.dauerMax', '+', 4]]],
+    ['kuppel', 2, 'Machines', 'Long Cable', 'The beam reaches 6 m further and holds enemies twice as long', 1, [['T.kurzschluss.weit', '+', 6, 'Beam reach', ' m'], ['T.kurzschluss.laehmt', '*', 1]]],
     ['schicht', 3, 'Mech', 'Overtime', 'The mech runs 5 s longer with 50% more armor', 1, [['T.mech.dauer', '+', 5, 'Mech', ' s'], ['T.mech.leben', '*', 0.5, 'Mech armor']]],
     ['schnell', 3, 'Mech', 'Assembly Line', 'The mech is put together a third faster', 1, ['wandweg', 'laufweg', 'schaden', 'reparatur'].map((x, i) => [`T.bauteile.${x}`, '*', -0.33, ...(i === 2 ? ['Damage for the weapon part'] : [])])],
-    ['hand', 4, 'Machines', 'Double Rail', 'One more machine at the same time', 1, [['B.plaetze', '+', 1, 'Extra machines at once']]],
+    ['hand', 4, 'Machines', 'Double Rail', 'One more BUDDY at the same time', 1, [['B.plaetze', '+', 1, 'Extra BUDDY']]],
     ['kaliber', 4, 'Mech', 'Wrong Calibre', 'Minigun and rockets of the mech hit 60% harder', 1, [['T.mech.minigun.schaden', '*', 0.6, 'Minigun damage'], ['T.mech.raketen.schaden', '*', 0.6, 'Rocket damage']]],
   ],
   ori: [
@@ -102,7 +103,7 @@ const L = {
   ],
   button: [
     ['tatze', 0, 'Paws', 'Heavier Paws', 'Paws hit 15% harder', 3, [['T.tatze.schaden', '*', 0.15, 'Paw damage']]],
-    ['fuelle', 0, 'Stuffing', 'Extra Cotton', '+45 stuffing', 3, [['T.fuellung.max', '+', 45, 'Stuffing']]],
+    ['fuelle', 0, 'Stuffing', 'Extra Cotton', '+90 stuffing', 3, [['T.fuellung.max', '+', 90, 'Stuffing']]],
     ['arme', 0, 'Paws', 'Longer Arms', 'Paws reach 0.5 m further', 2, [['T.tatze.weite', '+', 0.5, 'Reach', ' m']]],
     ['faden', 0, 'Stuffing', 'Good Thread', 'Stitch Up is ready 20% sooner', 2, [['T.flicken.abklingen', '*', -0.2, 'Stitch Up', ' s']]],
     ['takt', 1, 'Paws', 'Left, Right', 'Swing 10% faster', 2, [['T.tatze.pause', '/', 0.1, 'Seconds per swing', ' s']]],

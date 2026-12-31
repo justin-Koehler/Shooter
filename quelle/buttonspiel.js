@@ -72,7 +72,7 @@ export function baueButton(c) {
   const melde = () => { for (const e of b.ereignisse()) if (TU[e.typ]) TU[e.typ](e); };
   const auf = (an) => { for (const q of kaesten) q.aus = !an; };
   return {
-    b, sofas, nahkampf: false,
+    b, sofas, tatzen: bild, nahkampf: false,
     neu(ganz) { if (c.modelle.button) c.modelle.button().catch(() => {}); b.neu(ganz); held.schirm = schirm; bild.zeige(true); auf(true); form = ''; koerper(true); hoch = k.y; if (!ganz) sag('wieder', 0.8, true); },
     aufraeumen(grund) { if (grund === 'pause') return; if (b.griff) b.griff.g.gesteuert = false; b.abbruch(); if (grund === 'wechsel' || grund === 'menue') { held.schirm = null; bild.zeige(false); auf(false); form = ''; } if (grund === 'wechsel') Object.assign(spieler, { laufTempo: 5, rennTempo: 8.6 }); },
     schritt(dt, darf) {

@@ -5,6 +5,7 @@ import { SmileyBild } from './chalksmileybild.js';
 import * as THREE from 'three';
 import { CHALK, ARTEN_C, kostet, strichGroesse } from './chalk.js';
 import { ChalkEgo, Maennchen } from './chalkego.js';
+import { beine } from './chalkdose.js';
 import { DoodleBild } from './doodlebild.js';
 import { Wandbild } from './doodlekunst.js';
 import { KUNST, Wurf, Knall, vorladen } from './chalkkunst.js';
@@ -70,7 +71,7 @@ export class Chalkbild {
   constructor({ schuss, scene, handy }) {
     Object.assign(this, { schuss, scene, handy }); this.zeit = 0; this.kick = 0; this.hieb = 0; this.wisch = 0; this.malF = 0; this.kochen = 0; this.an = false; this.figuren = new Map(); this.reste = []; this.kleben = new Map();
     // ---- in der Hand
-    const G = this.nah = new THREE.Group(); G.visible = false; schuss.gelenk.add(G); this.ego = new ChalkEgo(Object.fromEntries(ARTEN_C.map((a) => [a, /d="([^"]+)"/.exec(ZEICHEN_C[a])[1]])), Object.fromEntries(ARTEN_C.map((a) => [a, B[a].kosten]))); this.ego.g.scale.setScalar(1.36); G.add(this.ego.g);
+    const G = this.nah = new THREE.Group(); G.visible = false; schuss.gelenk.add(G); this.ego = new ChalkEgo(Object.fromEntries(ARTEN_C.map((a) => [a, /d="([^"]+)"/.exec(ZEICHEN_C[a])[1]])), Object.fromEntries(ARTEN_C.map((a) => [a, B[a].kosten])), FARBE_C); this.ego.g.scale.setScalar(1.36); G.add(this.ego.g);
     this.linksG = new THREE.Group(); this.linksG.add(this.ego.links); this.ego.links.scale.setScalar(0.86); this.linksG.visible = false; schuss.halter.add(this.linksG);
     this.maennchen = new Maennchen(kreide, HEX); schuss.halter.add(this.maennchen._bild());
     for (const g of [G, this.linksG]) g.traverse((o) => { o.frustumCulled = false; o.castShadow = false; });
@@ -83,7 +84,7 @@ export class Chalkbild {
     // Treffer: Farbkleckse auf dem Gegner, ohne Zeichen (Justin, 30. Dezember, 19:57)
     const T = [0, 1, 2].map((i) => { const t = kreideBild('spritzer', 128).clone(); t.offset.x = i / 3; t.needsUpdate = true; return t; }); this.marken = Array.from({ length: MARKE_N }, (_, i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: T[i % 3], color: HEX[i % 3], transparent: true, depthWrite: false })); s.renderOrder = 3; s.visible = false; W.add(s); return s; });
     this.knaelle = Array.from({ length: KNALL_N }, () => { const g = new THREE.Group(); for (let i = 0; i < 3; i++) g.add(new THREE.Sprite(new THREE.SpriteMaterial({ map: kreideBild('wolke', 128, 128, 1), color: HEX[i], transparent: true, depthWrite: false, toneMapped: false }))); g.visible = false; g.t = 9; W.add(g); return g; });
-    this.doodleBild = new DoodleBild(); W.add(this.doodleBild.o); this.dosen = []; this.flieger = []; this.waende = []; this.lachen = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: kreideBild('gesicht', 160, 160, 1), color: HEX[1], transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 })); this.lachen.visible = false; W.add(this.lachen);
+    this.doodleBild = new DoodleBild(); W.add(this.doodleBild.o); this.dosen = []; this.flieger = []; this.wand = null; this.lachen = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: kreideBild('gesicht', 160, 160, 1), color: HEX[1], transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 })); this.lachen.visible = false; W.add(this.lachen);
     this.smileyBild = new SmileyBild(W, HEX); this.wurf = new Wurf(); this.comic = new Knall(W); this.loecher = []; this.nebelNr = 0; this.nebel = Array.from({ length: NEBEL_N }, () => { const q = new THREE.Sprite(new THREE.SpriteMaterial({ map: kreideBild('wolke', 128, 128, 1), transparent: true, depthWrite: false, toneMapped: false })); q.visible = false; q.t = 9; q.v = V(); q.renderOrder = 6; W.add(q); return q; }); vorladen(); this.hud = document.getElementById('hud'); this._baueHud();
   }
   zeige(an) { this.an = an; this.nah.visible = an; this.welt.visible = an; if (!an) { this.linksG.visible = this.maennchen.o.visible = false; this.maennchen.phase = null; this.maennchen.ruhe = 0; this.feld.hidden = true; } }
@@ -123,13 +124,14 @@ export class Chalkbild {
     for (let i = this.reste.length - 1; i >= 0; i--) if (this.reste[i].t > (this.reste[i].b.art === 'linie' ? 0.75 : 0.3)) { this._frei(this.reste[i]); this.reste.splice(i, 1); }
     this.wurf.schritt(dt, (o) => { if (Math.random() < 0.8) this.schuss.funkenWurf(o, OBEN, 2, [0.95, 0.93, 0.86], 1.2); }); this.comic.schritt(dt);
     for (let i = this.loecher.length - 1; i >= 0; i--) if (!this.loecher[i].schritt(dt, z.kamera.position)) { this.scene.remove(this.loecher[i].o); this.loecher[i].frei(); this.loecher.splice(i, 1); }
-    for (const q of this.nebel) { if (q.t > 1) { q.visible = false; continue; } q.t += dt; if (q.t < 0) continue; const l = Math.min(q.weit, 0.15 + q.t * 34), e = klemm(q.t / 0.34); q.visible = e < 1; q.position.copy(q.ab).addScaledVector(q.v, l); q.scale.setScalar(0.1 + l * 0.17); q.material.opacity = 0.85 * (1 - e) * klemm(l / 0.8); if (e >= 1) q.t = 9; }
+    for (const q of this.nebel) { if (q.t > 1) { q.visible = false; continue; } q.t += dt; if (q.t < 0) continue; const l = Math.min(q.weit, 0.15 + q.t * 34), e = klemm(q.t / 0.34); q.visible = e < 1; q.position.copy(q.ab).addScaledVector(q.v, l); q.scale.setScalar(0.1 + l * 0.12); q.material.opacity = 0.6 * (1 - e) * klemm(l / 0.8); if (e >= 1) q.t = 9; }
   }
   // ---------- Doodle: Bild, Spraydosen beim Auftritt, geschlagene Sterne, das Lächeln, das bleibt
-  laecheln(x, y, z, gier) { const l = this.lachen; l.position.set(x, y, z); l.rotation.y = gier + Math.PI; l.t = 0; l.visible = true; }
-  wandbild(p, n) { let w = this.waende.find((x) => !x.o.visible); if (!w) { if (this.waende.length < 3) { w = new Wandbild(); this.waende.push(w); this.welt.add(w.o); } else w = this.waende.reduce((a, b) => (b.zeit > a.zeit ? b : a)); } w.haenge(p, n); }
+  // Höchstens ein Doodle-Graffiti in der Welt: entweder an der Wand oder als Lächeln am Boden. frei: nur, wenn noch keines da ist
+  laecheln(x, y, z, gier) { const l = this.lachen; if (this.wand) { this.wand.dann = null; this.wand.loese(); } l.position.set(x, y, z); l.rotation.y = gier + Math.PI; l.t = 0; l.visible = true; }
+  wandbild(p, n, frei = false) { if (!this.wand) { this.wand = new Wandbild(); this.welt.add(this.wand.o); } if (frei && (this.wand.o.visible || this.lachen.visible)) return; if (this.lachen.visible) this.lachen.t = Math.max(this.lachen.t, 8.5); this.wand.haenge(p, n); }
   _doodle(dt, z) {
-    for (const w of this.waende) w.schritt(dt);
+    if (z.doodle && z.doodle.phase === 'auf') { if (this.wand) { this.wand.dann = null; this.wand.loese(); } this.lachen.t = Math.max(this.lachen.t || 0, 8.5); } if (this.wand) this.wand.schritt(dt);
     const d = z.doodle, D = this.doodleBild; D.schritt(dt, d); if (z.klein && !this.kleinBild && this.kleinTeile) { this.kleinBild = new DoodleBild(); this.welt.add(this.kleinBild.o); this.kleinBild.setze(this.kleinTeile()); } if (this.kleinBild) this.kleinBild.schritt(dt, z.klein); const malt = d && d.phase === 'auf' && d.t < 0.98;
     if (malt && !this.dosen.length && this.ego.vorlage) { const o = new THREE.Group(), m = this.ego.vorlage.clone(); m.scale.setScalar(4.5); m.position.set(0, -0.35, 0); o.add(m); this.dosen.push(o); this.welt.add(o); }
     // eine Spraydose: von Chalk geworfen, tanzt sie rasend schnell den Umriss entlang und springt dann weg
@@ -139,17 +141,21 @@ export class Chalkbild {
       o.rotation.set(f < 1 ? d.t * 26 : 2.7 + 0.3 * Math.sin(d.t * 30), d.t * 34, 0); if (q > 0 && q < 1) for (let i = 0; i < 2; i++) this.schuss.funkenWurf(_a.set(zx, d.y + 0.25, zz), OBEN, 3, [[0.18, 0.84, 0.78], [1, 0.37, 0.66], [1, 0.79, 0.19]][Math.floor(Math.random() * 3)], 3.5); } }
     const inHand = d && d.phase === 'schwung' && d.t > 0.14 && !d.getan && D.fertig ? D.hand(_b) : null, sterne = [...(z.sterne || []), ...(inHand ? [{ x: inHand.x, y: inHand.y + 0.4, z: inHand.z, t: 0 }] : [])]; sterne.forEach((q, i) => { const f = this.flieger[i] || (this.flieger[i] = (() => { const m = new KUNST.stern({ id: 900 + i, x: 0, y: 0, z: 0, n: OBEN, gier: 0, max: 1, leben: 1, alter: 3, uebrig: 0 }); this.welt.add(m.o); return m; })()); f.o.visible = true; f.kreis.visible = false; f.schritt(dt, this.zeit, { auf: 1, ende: 0, knapp: 1, naehe: 1, zuender: 0.5 }); f.o.position.set(q.x, q.y - 0.6, q.z); f.o.rotation.set(q.t * 13, q.t * 5, 0); });
     for (let i = sterne.length; i < this.flieger.length; i++) this.flieger[i].o.visible = false;
-    const l = this.lachen; if (l.visible) { l.t += dt; l.scale.setScalar(2.4 * Math.min(1, l.t * 4)); l.material.opacity = klemm((9 - l.t) / 2); if (l.t > 9) l.visible = false; }
+    const l = this.lachen; if (l.visible) { l.t += dt; l.scale.setScalar(1.5 * Math.min(1, l.t * 4)); l.material.opacity = 0.55 * klemm((9 - l.t) / 0.5); if (l.t > 9) l.visible = false; }
   }
   // ---------- Hände
-  // Die leere Dose fliegt nach vorn weg, hüpft und bleibt liegen
-  wirfDose(kam, d) {
-    if (!this.ego.vorlage) return; if (!this.leerDose) { const o = this.leerDose = new THREE.Group(), m = this.ego.vorlage.clone(); m.scale.setScalar(2.2); m.position.set(0, -0.1, 0); o.add(m); o.traverse((q) => { q.frustumCulled = false; }); this.welt.add(o); }
-    const o = this.leerDose; o.t = 0; o.v = V().set(d.x * 6 - d.z * -1.5, 3.4, d.z * 6 - d.x * 1.5); o.position.set(0.25, -0.2, -0.6).applyQuaternion(kam.quaternion).add(kam.position); o.visible = false;
+  // Die alte Dose: hochgeworfen fällt sie vor ihm auf die Straße, über die Schulter geworfen liegt sie hinter ihm, oder sie bekommt Beine und läuft davon
+  wirfDose(kam, d) { this.wurfD = { x: d.x, z: d.z }; }
+  ansehen() { if (this.ego.sehen > 3 && !this.kick && !this.wisch) this.ego.sehen = 0; }
+  _losDose(kam) {
+    if (!this.ego.vorlage) return; if (!this.leerDose) { const o = this.leerDose = new THREE.Group(), m = this.ego.vorlage.clone(); m.scale.setScalar(2.2); m.position.set(0, -0.1, 0); o.add(m, o.beine = beine()); o.beine.position.y = -0.09; o.traverse((q) => { q.frustumCulled = false; }); this.welt.add(o); }
+    const o = this.leerDose, d = this.wurfD || VORN, a = o.art = this.ego.art; o.t = 0; o.scale.setScalar(1); o.rotation.set(0, 0, 0); o.beine.visible = a === 'beine'; o.ab = a === 'hoch' ? 0.5 : 0.3; o.v = V(); if (a === 'hoch') o.v.set(d.x * 2.5, 0.5, d.z * 2.5); else if (a === 'leer') o.v.set(-d.x * 4, 2.5, -d.z * 4); else o.v.set(d.x * 3.2 - d.z * 0.5, 0, d.z * 3.2 + d.x * 0.5);
+    o.position.set(a === 'beine' ? 0.42 : 0.45, a === 'hoch' ? 0.75 : -0.3, a === 'leer' ? 0.5 : -1.1).applyQuaternion(kam.quaternion).add(kam.position); o.visible = false;
   }
   _leerDose(dt, z) {
-    const o = this.leerDose; if (!o || o.t > 6) return; o.t += dt; if (o.t < 0.16) return; o.visible = o.t < 6; o.v.y -= 16 * dt; o.position.addScaledVector(o.v, dt); const h = z.boden(o.position.x, o.position.y + 0.4, o.position.z) + 0.07;
-    if (o.position.y < h) { o.position.y = h; o.v.y = Math.abs(o.v.y) > 1.2 ? -o.v.y * 0.4 : 0; o.v.x *= 0.6; o.v.z *= 0.6; } const v = Math.hypot(o.v.x, o.v.y, o.v.z); o.rotation.x += v * 2.4 * dt; o.rotation.z += (1.57 - o.rotation.z) * Math.min(1, dt * 5); if (o.t > 5.5) o.scale.setScalar(Math.max(0.01, (6 - o.t) * 2)); else o.scale.setScalar(1);
+    const o = this.leerDose; if (!o || o.t > 6) return; o.t += dt; if (o.t < o.ab) return; o.visible = o.t < 6; const v = Math.hypot(o.v.x, o.v.y, o.v.z), beine_ = o.art === 'beine', h = z.boden(o.position.x, o.position.y + 0.4, o.position.z) + (beine_ ? 0.25 : 0.07); o.v.y -= 16 * dt; o.position.addScaledVector(o.v, dt);
+    if (o.position.y < h) { o.position.y = h; if (beine_) o.v.y = 1.1; else { o.v.y = Math.abs(o.v.y) > 1.2 ? -o.v.y * 0.4 : 0; o.v.x *= 0.6; o.v.z *= 0.6; } }
+    if (beine_) { o.rotation.set(0.22, Math.atan2(o.v.x, o.v.z), 0.16 * Math.sin(o.t * 22), 'YXZ'); o.beine.b.forEach((b, i) => { b.rotation.x = Math.sin(o.t * 22 + i * 3.14) * 0.9; }); } else { o.rotation.x += v * 2.4 * dt; o.rotation.z += (1.57 - o.rotation.z) * Math.min(1, dt * 5); } if (o.t > 5.5) o.scale.setScalar(Math.max(0.01, (6 - o.t) * 2));
   }
   radiere() { this.wisch = 1; }
 
@@ -158,16 +164,18 @@ export class Chalkbild {
     this.zeit += dt; const t = this.zeit, S = this.schuss, kam = z.kamera; S.lcdSichtbar(false); this.nah.visible = this.an;
     this.kick += ((z.waffe.an ? 0.45 + 0.2 * Math.sin(t * 47) : 0) - this.kick) * Math.min(1, dt * 18); if (this.kick < 0.01) this.kick = 0; this.hieb = Math.max(0, this.hieb - dt * 3.4); this.wisch = Math.max(0, this.wisch - dt * 1.7); this.malF += ((z.malt ? 1 : 0) - this.malF) * Math.min(1, dt * (z.malt ? 16 : 7));
     this.nah.position.set(-0.1 + 0.08 * this.malF - this.hieb * 0.1, 0.115 - 0.14 * this.malF + 0.05 * Math.sin(this.hieb * 3.1), -0.05 + 0.035 * this.kick + 0.05 * this.malF - 0.22 * Math.sin(this.hieb * 3.14)); this.nah.rotation.set(0.06 * this.kick - 0.12 * this.malF, 0.12 * this.malF, 0.5 * Math.sin(this.hieb * 3.14));
-    this._leerDose(dt, z); const D = CHALK.dose, W = z.blatt.wechsel > 0 ? (D.wechsel - z.blatt.wechsel) / D.wechsel : 0;
+    const D = CHALK.dose, W = z.blatt.wechsel > 0 ? (D.wechsel - z.blatt.wechsel) / D.wechsel : 0;
     Object.assign(this.ego.werte, { farbe: z.blatt.farbe, ulti: z.ulti ? z.ulti.voll : 0, bereit: !!(z.ulti && z.ulti.bereit), gummi: 1 - (z.radierer || 0) }); this.ego.stand = z.blatt.farbe / CHALK.farbe.max; this.ego.wechsel = W; this.ego.wurf = D.wurf / D.wechsel;
+    if (W > 0 && !this.warW) { this.wechselNr = (this.wechselNr || 0) + 1; this.ego.art = this.wechselNr % 5 === 0 ? 'beine' : z.blatt.farbe < 1 ? 'leer' : 'hoch'; this._losDose(kam); } this.warW = W; this._leerDose(dt, z);
+    const kampf = this.wisch || z.waffe.an || z.malt || W || z.gegner.some((g) => g.leben > 0 && !g.friedlich); this.friede = kampf ? 0 : (this.friede || 0) + dt; this.ego.werte.ruhig = this.friede > 2.5; this.ego.werte.auftritt = z.doodle && z.doodle.phase === 'auf' ? z.doodle.t : -1; if (kampf || this.kick) this.ego.sehen = 9;
     this.ego.schritt(dt, this.ego.stand, kam, this.nah, this.kick, z.waffe.an, this.wisch > 0);
     // linke Hand mit der Kreide folgt dem Strich
     const p = z.spieler.k, ort = p.x + p.z * 1.7 + p.y * 0.3 + z.spieler.gier * 9 + z.spieler.nick * 7, still = this.an && !z.malt && !this.kick && !this.hieb && !this.wisch && S.gelenk.visible && !z.waffe.an && !z.schuesse.length && !z.doodle && !z.gegner.some((g) => g.leben > 0 && !g.friedlich) && Math.abs(ort - this.ort) < 1e-3; this.ort = ort;
     const M = this.maennchen, luft = M.schritt(dt, still); this.luftF = (this.luftF || 0) + ((luft ? 1 : 0) - (this.luftF || 0)) * Math.min(1, dt * 7); M.lege(-0.2, 0.03, -0.62, 0.26);
     const hoch = Math.max(this.malF, this.luftF); this.linksG.visible = this.an && S.gelenk.visible && hoch > 0.03;
     if (this.linksG.visible) { const w = 0.6, q = 2 * w * Math.tan(S.kamera.fov * Math.PI / 360) / innerHeight, e = Math.min(1, dt * 40), P = z.malt && this.spitze; let x = this.lx || 0, y = this.ly || 0; if (P) { x = P.x * q; y = -P.y * q; } else if (luft) { x = -0.2 + (luft[0] - 0.5) * 0.26; y = 0.03 + (0.5 - luft[1]) * 0.26; } this.lx = (this.lx || 0) + (x - (this.lx || 0)) * e; this.ly = (this.ly || 0) + (y - (this.ly || 0)) * e; this.linksG.position.set(this.lx, this.ly - 0.5 * (1 - hoch), -w); this.linksG.rotation.set(0, 0, -this.lx * 0.4); }
-    // Radiergummi: schnappt ihn sich an der Dose und rubbelt in der Bildmitte zwei Mal hin und her
-    if (this.wisch > 0 && this.an) { const w = 1 - this.wisch, hin = klemm((w - 0.04) / 0.22), weg = klemm((w - 0.84) / 0.16), r = Math.sin((w - 0.26) * 34) * (w > 0.26 && w < 0.86 ? 1 : 0); this.linksG.visible = S.gelenk.visible; this.linksG.position.set(0.10 * (1 - hin) - 0.02 + 0.115 * r, -0.16 * (1 - hin) + 0.02 - 0.42 * weg + 0.04 * r, -0.6); this.linksG.rotation.set(0, 0, 0.25 * r); this.lx = this.ly = 0; }
+    // Radiergummi: schnappt ihn sich an der Dose und rubbelt unter der Bildmitte zwei Mal hin und her
+    if (this.wisch > 0 && this.an) { const w = 1 - this.wisch, hin = klemm((w - 0.04) / 0.22), weg = klemm((w - 0.84) / 0.16), r = Math.sin((w - 0.26) * 34) * (w > 0.26 && w < 0.86 ? 1 : 0); this.linksG.visible = S.gelenk.visible; this.ego.hin = w > 0.26 && w < 0.86 ? Math.cos((w - 0.26) * 34) : 0; this.linksG.position.set(0.10 * (1 - hin) - 0.03 + 0.085 * r, -0.16 * (1 - hin) - 0.075 - 0.42 * weg + 0.03 * r, -0.66); this.linksG.rotation.set(0, 0, 0.18 * r - 0.12); this.lx = this.ly = 0; }
     // Farbkugeln: starten an der Mündung und schwenken auf die Schusslinie
     for (let i = 0; i < KUGEL_N; i++) { const s = z.schuesse[i]; if (!s) { this.kugelM.setMatrixAt(i, _m.makeScale(0, 0, 0)); continue; } const w = Math.max(0, 1 - s.t * CHALK.auge.tempo / 14); this.kugelM.setMatrixAt(i, _m.compose(_a.copy(s.p).addScaledVector(s.ab, w), _q.setFromUnitVectors(VORN, s.d), _s.setScalar(1 + 0.25 * Math.sin(t * 40 + i)))); this.kugelM.setColorAt(i, _f.set(HEX[s.farbe])); }
     this.kugelM.instanceMatrix.needsUpdate = this.kugelM.instanceColor.needsUpdate = true;
