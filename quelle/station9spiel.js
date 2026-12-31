@@ -20,7 +20,8 @@ const blickt = (von, nach) => Math.atan2(von[0] - nach[0], von[1] - nach[1]);   
 export class Welt9 extends OffeneWelt {
   get phase() { return 'ruhe'; }
   get offen() { return false; }   // no patrols and no events: the story has its own
-  naechstes() { const id = this.s.aktiv || naechste(this.s); return id ? { id, titel: MISSIONEN[id].titel } : null; }
+  naechstes() { const id = this.s.aktiv || naechste(this.s); return id ? { ...MISSIONEN[id], nr: MISSIONEN[id].nummer, art: 'haupt', wer: 'ruiz' } : null; }
+  zustand(m) { return this.s.aktiv === m.id ? this.s.sicher ? 'checkpoint' : 'aktiv' : this.fertig(m.id) ? 'fertig' : 'verfuegbar'; }
   zeichen() {
     const id = !this.s.aktiv && naechste(this.s); if (!id) return [];
     const [x, z] = EINSTIEG[id], m = MISSIONEN[id];
@@ -276,6 +277,7 @@ export class Station9 extends Offenspiel {
   // Levin leans on you: slower, no jumping, no shooting
   _s_tragen() {
     const d = this.d; this._wagenHer(); this.bild.wagen.tuer(1.2);
+    if (this.cache.ruiz) { this.bild.weg(this.cache.ruiz); delete this.cache.ruiz; }   // the one from the station: he waits at the kiosk now
     const L = this._hol('levin', () => this._figur('levin', ...this._fahrerseite(1.25))), r = this._hol('ruiz', () => this._figur('ruiz', ORT.uebergabe[0] - 0.4, ORT.uebergabe[1] + 0.6, { gier: 1.5 })); this._tasse(r);
     this.tempoF = 0.6; d.lauf.waffen = 'keine'; d.welt.waffen('keine'); this._marke(...ORT.uebergabe); halte(L, 'arm', HALTUNG.verletzt);
     this._sag(['funke', 'Ich hab dich. Ein Fuß, dann der andere.'], ['ruiz', 'Funke, ich bin am Kiosk. Bring ihn her.']);
@@ -290,7 +292,7 @@ export class Station9 extends Offenspiel {
   _s_uebergabe() {
     const d = this.d, [x, z] = ORT.uebergabe; this._wagenHer(); d.lauf.waffen = 'keine'; d.spieler.gesperrt = true; d.welt.marke(null);
     const r = this._hol('ruiz', () => this._figur('ruiz', x - 0.4, z + 0.6, { gier: 1.5 })), L = this._hol('levin', () => this._figur('levin', x + 0.4, z, { gier: -1.5 }));
-    const cop = this._hol('cop', () => this._figur('gegner', x + 3, z + 3, { gier: -2.4 })), k = d.spieler.k;
+    const cop = this._hol('cop', () => this._figur('gegner', x + 1.1, z + 5, { gier: -2.9, y: this.boden(x, z) })   /* at the curb, never on a car */), k = d.spieler.k;
     d.spieler.setzeOrt(x, z - 1.9, blickt([x, z - 1.9], [x, z + 0.4]), this.boden(x, z - 1.9) + 0.1); d.spieler.nick = -0.12;   // two steps back: all of the hand-over in the picture
     let kap = null, H = null, t = 0;
     const A = this._ablauf([
@@ -301,7 +303,7 @@ export class Station9 extends Offenspiel {
         d.anzeige.hinweis('Levin drückt dir eine Metallkapsel in die Hand und schließt deine Finger darüber.', 4); this.w.s.kapsel = 'funke';
       }],
       [1.6, () => this._sag(['levin', 'Wenn die fragen, ich hatte nichts dabei.'])],
-      [2.6, () => { halte(L, 'reichen', null); this._pfad(cop, [[x + 1.8, z + 2]], 1.2, () => this._schau(cop, k.x, k.z)); }],
+      [2.6, () => { halte(L, 'reichen', null); this._pfad(cop, [[x + 0.55, z + 2.9, this.boden(x, z)]], 1.2, () => this._schau(cop, k.x, k.z)); }],
       [3.4, () => { const f = this.cache.feuer; if (f) { const alt = f.lauf; f.lauf = (q, dt) => { q.t += dt; q.stand = Math.min(1, q.t / 2.5); alt(q, dt); if (q.t > 3.2) this.bild.weg(f); }; f.t = 0; } this.bild.wagen.zustand(5); d.klang.zischen(1); const [ux, uz] = ORT.unfall; for (const [n, a, b] of [['wehr1', ux - 3, uz - 2.5], ['wehr2', ux + 3.5, uz - 1.5]]) { const q = this._figur(n, a - 7, b - 3); this._pfad(q, [[a, b]], 3, () => { this._schau(q, ux, uz); q.fig.userData.beuge?.(0.8); geste(q, 'buecken', 60); }); } if (!this.w.s.gerettet.includes('levin')) this.w.s.gerettet.push('levin'); }],
     ]);
     this.P = [];

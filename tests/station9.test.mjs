@@ -41,6 +41,10 @@ test('Wachen: unbemerkt, Verdacht, erkannt', () => {
   assert.equal(new Wahrnehmung().schritt(2, k, { x: 0, z: -5 }, true), 'verdacht');   // heard, not seen
 });
 
+test('every mission card has a giver and a place', () => {
+  for (const id of REIHE) assert.ok(MISSIONEN[id].geber && MISSIONEN[id].stelle, id);
+});
+
 test('Figuren: die Schritte folgen dem Weg, im Stand hängen die Beine gerade, die Gesten enden', async () => {
   const THREE = await import('three'), { regung, geste } = await import('../quelle/station9regung.js');
   const f = new THREE.Group(), innen = new THREE.Group(); f.add(innen); innen.teil = {};
