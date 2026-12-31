@@ -157,7 +157,7 @@ function treppe(f) {   // iron stair in the yard and the gratings
   const a = HAUS_GA.friseur.dach, b = HAUS_GA.kino.dach; lokalAuf(f, HAUS_GA.friseur.S[0], a, () => { for (let i = 0; i < 5; i++) f.k(5.6, 9.5, -0.1, 0, -5 + i * 0.32, -4.7 + i * 0.32, F('#b98a5a', 0.85 + (i % 3) * 0.12), S.holz); f.k(7.9, 9.4, 0, (b - a) / 2, -5, -3.4, F('#a9764a'), S.holz, 'u', 0.02); });
 }
 function nah(f, { glas: g }) {
-  const tafeln = [], ort = { tafeln, g }; for (const h of HAEUSER_GA) { haus(f, h, g, tafeln); if (EIGEN[h.id]) EIGEN[h.id](f, h, g, tafeln); if (h.offen) innen(f, h, ort); } daecher(f); treppe(f); hofBild(f); deckel(f, BLOECKE.filter((b) => b.art === 'muster')[0].P, 0.152, F('#b9a392'), S.stein); strasse(f, ort);
+  const tafeln = [], ort = { tafeln, g }; for (const h of HAEUSER_GA) { haus(f, h, g, tafeln); if (EIGEN[h.id]) EIGEN[h.id](f, h, g, tafeln); if (h.offen) innen(f, h, ort); } daecher(f); treppe(f); hofBild(f, tafeln); deckel(f, BLOECKE.filter((b) => b.art === 'muster')[0].P, 0.152, F('#b9a392'), S.stein); strasse(f, ort);
   const dazu = [tafelNetz(tafeln), zeiger(), keeperGruppe()]; return dazu;
 }
 function zeiger() {   // the hands of the big clock show the real time of day
