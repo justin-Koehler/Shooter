@@ -4,6 +4,7 @@ werkzeuge/figuren_stimmen.py) into stimmen.mp3 + stimmen.json.
 
   python3 werkzeuge/erzaehler_packen.py      (needs ffprobe; run again after a clip was added, changed or removed)
 
+Recordings of lines the game no longer says (not in stimmen_liste.mjs / figuren_liste.mjs) are left out, so they are not downloaded.
 Every other (Kokoro) voice stays byte for byte as it is. A clip is named like its key in the game: <speaker>_<hash>.mp3 (stimmKey in
 quelle/stimme.js). Afterwards raise STIMMEN_V there, or browsers keep the old file.
 """
@@ -23,6 +24,9 @@ def packe():
     clips = sorted(
         f for f in glob.glob(os.path.join(HIER, 'figurenstimmen', '*.mp3')) if not os.path.basename(f).startswith('vorlage_'))
     neu = {os.path.basename(f)[:-4].replace('_', ':'): f for f in clips}
+    listen = "Promise.all([import('./werkzeuge/stimmen_liste.mjs'), import('./werkzeuge/figuren_liste.mjs')]).then(([a, b]) => console.log(JSON.stringify([...a.zeilen(), ...b.figurenZeilen()].map((z) => z.key))))"
+    gesagt = set(json.loads(subprocess.check_output(['node', '-e', listen], cwd=WURZEL)))
+    alt, neu = ({k: v for k, v in d.items() if k in gesagt} for d in (alt, neu))
     for key, e in alt.items():
         if key.startswith('erzaehler:') or key in neu: continue
         n = [dazu(quelle[e[0]:e[0] + e[1]])] + e[1:]
