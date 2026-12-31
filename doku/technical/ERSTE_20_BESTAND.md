@@ -32,7 +32,7 @@ Ein Teil hat `ereignisse` (nach Namen) und bei Bedarf `takt(S, dt)`; `offenspiel
 
 | Abschnitt | Heute vorhanden | Fehlt |
 |---|---|---|
-| 05 Intro | nichts (keinem P2-Auftrag zugeteilt) | ganze Sequenz, Übergang in die Ich-Sicht |
+| 05 Intro | fünf Einstellungen in der Wache, Übergang in die Ich-Sicht, überspringbar (`intro.js` Zeitleiste, `introbild.js` Bild und Ton) | Stimmen für die Zeilen; Jonas greift nicht sichtbar nach Ausrüstung |
 | 06 Wache und Weg | begehbare Wache mit Kaffee, Karte, Spind, Ermittlungswand; Stadtleben | Ausrüstungsschritt, Zurufe, Handgruß, Becher, FIZZ!-Mango (nur andere Sorten), Foto, alte Frau, Rauchsäule als Ziel |
 | 06 Rettung | Unfallauto mit Zuständen, Feuer, Handgriffe | gestufte Tür mit Axtschlägen, Lastübergabe mit zweimal Klopfen, Stützen und Tragen (der Gerettete läuft allein), Daniel als gespeicherte Person |
 | 07 Sieben Sekunden | weißes Bild, Beben, Taubheit, Himmelswechsel | Zeitleiste, eingefrorene Welt, zweite Stadt, Mia, Spiegelbild |

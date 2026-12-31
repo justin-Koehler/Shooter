@@ -122,9 +122,12 @@ def mal_mantel(T, c):
     c = np.where((am & (tt < 0))[:, None], mix(c, hexf('98481f') + 0 * c, 0.55), c); c = naht(c, np.where(am, tt + 0.008, 1.0), w * 0.2 + z, 'ffc68a'); c = np.where((am & (np.abs(tt) < 0.0025))[:, None], hexf('4a1c08'), c)
     c = np.where((am & (tk < 0))[:, None], hexf('8a3d1c'), c); c = naht(c, np.where(am, tk + 0.007, 1.0), w * 0.2 + z, 'ffc68a'); c = np.where((am & (np.abs(tk) < 0.0028))[:, None], hexf('3a1606'), c)
     f = hexf('33365a') * (0.9 + 0.25 * (np.abs(((x + z) / 0.045) % 1 - 0.5) > 0.06) * (np.abs(((x - z) / 0.045) % 1 - 0.5) > 0.06))[:, None]; c = np.where((T.innen > 0.5)[:, None], f, c)
+    c = russ(c, Q, .95 * (1 - stufe(.77, .90, z)) * stufe(.0, .5, fbm(Q, 11, 83, 3) + .25), 6, 14)      # verrußter Saum
     a = text('KELLER', x, z - 0.930, 0.074, -1) * (y > 0.05) * aussenseite; c = mix(c, hexf('ffd84a') + 0 * c, a * (.80 + .20 * stufe(-.35, -.1, fbm(Q, 120, 74, 3))))
     p, q = x + 0.150, z - 1.215; g = (np.abs(p + 0.15 * q) < 0.030) & (np.abs(q) < 0.030) & vorn; c = np.where(g[:, None], hexf('8f3110'), c)        # Flicken
     rand = np.maximum(np.abs(p + 0.15 * q) - 0.030, np.abs(q) - 0.030); kreuz = (np.abs(rand) < 0.0045) & ((np.where(np.abs(q) > 0.027, p, q) / 0.0105) % 1 < 0.34) & vorn; c = np.where(kreuz[:, None], hexf('f6e3b8'), c)
+    sng = np.linalg.norm((Q - auf(74, 1.395)) * [1, .8, 1.3], axis=1) + .022 * fbm(Q, 40, 81, 3)      # Hitzeschaden an der linken Schulter
+    c = mix(c, hexf('8a5a2c') + 0 * c, (1 - stufe(.075, .130, sng)) * .85); c = mix(c, hexf('241712') + 0 * c, 1 - stufe(.035, .080, sng))
     for ph, zz, r in ((40, 0.945, 0.0058), (-30, 0.825, 0.0068), (62, 0.83, 0.0070)): c = brandloch(c, Q, auf(ph, zz), r)
     u = (1 - stufe(0.76, 0.92, z)) * np.where(y > 0, .30, .80) + 0.55 * np.exp(-((z - 1.06) / .05) ** 2) + 0.30 * stufe(0.0, 0.6, fbm(Q, 6, 3, 2)) + 0.45 * stufe(0.9, 1.5, np.abs(w)) * (z > 1.15)
     return russ(c, Q, u * 0.85, 1, 7)
@@ -296,10 +299,13 @@ def aermel(S, E, W, ende, links):
         if not links: c = mix(c, hexf('f2a067') + 0 * c, fl * .35)        # rechts: ausgeblichen
         e = ((s - tE * L) / .072) ** 2 + ((np.abs(np.abs(w) - np.pi)) * .08 / .056) ** 2
         c = np.where((e < 1)[:, None], hexf('60402e'), c); c = naht(c, (np.sqrt(e) - .88) * .05, w * .08 + s, 'e8c99a'); c = np.where((np.abs(np.sqrt(e) - 1) < .03)[:, None], hexf('2e1c16'), c)
+        if not links:                                                  # rechts: geflickter Riss am Oberarm
+            p, q = (w + 1.35) * .09, s - tE * L * .52; rd = np.maximum(np.abs(p + .2 * q) - .030, np.abs(q) - .034)
+            c = np.where((rd < 0)[:, None], hexf('7a4a30'), c); c = np.where(((np.abs(rd) < .0045) & (((p + q) / .011) % 1 < .4))[:, None], hexf('f6e3b8'), c)
         if links:                                                      # links versengt
             for a, b_, rr in ((.6, tE * L - .06, .004), (1.0, tE * L - .085, .0026), (-.4, tE * L + .085, .0035)):
                 c = brandloch(c, Q, (math.sin(a) * .08, -math.cos(a) * .08, -b_), rr)
-        return russ(c, Q, (.34 if links else .26) + .55 * stufe(L * .58, L, s), 12 if links else 13, 9)
+        return russ(c, Q, (.34 if links else .26) + .80 * stufe(L * .62, L * .92, s), 12 if links else 13, 9)      # Ruß am Bund
     m.mal = mal; m.ziel = 1300
     return m, dict(E=E, W=W, Z=Z, f=f, beuge=beuge)
 
@@ -337,6 +343,8 @@ def hosenbein(P, K, Kn, links):
             c = np.where((np.abs(w - a) * .09 < .0014)[:, None], hexf('1a2038'), c); c = naht(c, (w - a) * .09 - .006, s, '6f7896'); c = naht(c, (w - a) * .09 + .006, s, '6f7896')
         c = band(c, Q, s - tB * L, .029, w * .09)
         c = mix(c, hexf('6a7490') + 0 * c, .28 * np.exp(-((s - tK * L) / .05) ** 2) * stufe(.5, 1, np.cos(w)))       # Knie ausgeblichen
+        ab = np.exp(-((s - tK * L) / .065) ** 2) * stufe(.55, .95, np.cos(w))                          # Knie durchgescheuert
+        c = mix(c, hexf('8b8a92') + 0 * c, ab * stufe(-.05, .3, fbm(Q * [1, 1, 3.5], 45, 82 + links, 3)) * .85)
         c = russ(c, Q, .15 + .55 * stufe(tK * L + .04, L, s), 20 + links, 10)
         for a, b, rr in (((.5, .30, .005), (.75, .325, .003)) if links else ((-.9, .18, .004), (.3, .42, .0045))):
             c = brandloch(c, Q, (math.sin(a) * .1, -math.cos(a) * .1, -b), rr)
